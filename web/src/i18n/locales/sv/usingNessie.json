@@ -1,0 +1,48 @@
+{
+  "sections": {
+    "navigation": {
+      "title": "Hitta runt",
+      "text": [
+        "När du öppnar teamets Nessie-adress börjar du i <strong>Kanaler</strong>. Använd navigationen till vänster på en dator eller flikarna längst ner på en telefon för att flytta mellan områden. I en telefonwebbläsare kontrollerar du <strong>Mer</strong> om en flik inte syns.",
+        "Återvänd till <strong>Kanaler</strong> för att <conversations>ta upp en konversation</conversations>, öppna <strong>Projekt</strong> för att <projects>hitta ett projekt</projects> eller öppna <strong>Dokument</strong> för att <documents>hitta en fil</documents>.",
+        "Använd <strong>Senaste kanaler</strong> för att gå tillbaka till en konversation du besökt. På en dator använder du <strong>Bakåt</strong> och <strong>Framåt</strong> i det övre fältet för att följa dina tidigare steg."
+      ]
+    },
+    "search": {
+      "title": "Sök i teamet",
+      "steps": [
+        "Öppna <strong>Sök</strong>. På en dator använder du det övre fältet eller trycker på <strong>Ctrl+K</strong> (<strong>⌘K</strong> på Mac) när sökfältet visas. I en telefonwebbläsare använder du <strong>Sök</strong> i den nedre navigationen.",
+        "Ange minst två tecken. Använd <strong>Fulltext</strong> när du vet vilka ord du letar efter. Välj <strong>Semantisk</strong> för att behålla dessa träffar och även hitta meddelanden, ärenden, dokument och minnen efter betydelse där det finns.",
+        "Välj ett resultat för att öppna det. Från resultaten i det övre fältet väljer du <strong>Visa alla resultat</strong> för att öppna hela söksidan."
+      ],
+      "after": [
+        "Sökningen körs i det valda teamet. Om du letar efter något i ett annat team byter du till det teamet och söker igen."
+      ]
+    },
+    "alerts": {
+      "title": "Kom ikapp med aviseringar",
+      "text": [
+        "Klockan <strong>Aviseringar</strong> visar vad som behöver din uppmärksamhet, till exempel omnämnanden, inbjudningar och begäranden om godkännande. På en dator väljer du den i det övre fältet för att se aktuella aviseringar och väljer sedan <strong>Visa alla</strong> för hela listan. På en telefon går du till <strong>Kanaler</strong> och trycker på klockan i rubriken för att öppna listan."
+      ],
+      "items": [
+        "Öppna en avisering för att markera den som läst och gå till objektet den hänvisar till.",
+        "Välj <strong>Endast olästa</strong> på sidan <strong>Aviseringar</strong> för att se vad som återstår. Välj <strong>Markera alla som lästa</strong> för att rensa alla olästa aviseringar tillsammans."
+      ],
+      "after": [
+        "För olästa konversationer och svar öppnar du <strong>Olästa meddelanden</strong> eller <strong>Trådar</strong> i <strong>Kanaler</strong>. Se <conversations>läsa och hantera konversationer</conversations> för kontrollerna eller <settings>dina inställningar</settings> för aviseringsinställningar."
+      ]
+    },
+    "teams": {
+      "title": "Byt till ett annat team",
+      "text": [
+        "Välj det aktuella teamets ikon eller namn för att öppna <strong>Byt team</strong>. Välj teamet du vill arbeta i. En bock markerar ditt aktuella team. Om Nessie ber dig logga in igen eller teamet inte öppnas läser du <switching>Byta team</switching>."
+      ]
+    },
+    "help": {
+      "title": "Hitta hjälp eller skicka feedback",
+      "text": [
+        "Sök i <docs>Nessie-dokumentationen</docs> efter steg för en uppgift. Om du vill rapportera ett problem eller föreslå en förbättring öppnar du kontomenyn och väljer <strong>Skicka feedback</strong>. På en telefon hittar du kontomenyn högst upp i <strong>Kanaler</strong>."
+      ]
+    }
+  }
+}

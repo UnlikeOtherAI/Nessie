@@ -12,6 +12,7 @@
       "Në menynë e mesazhit, kopjoni lidhjen për ta hapur në ekipin dhe bisedën përkatëse, ose shënojeni si të palexuar për vete.",
       "Hapni <strong>Mesazhet e palexuara</strong> te <strong>Kanalet</strong> për të parë mesazhet që numërohen në skedë. Numërohen vetëm mesazhet e palexuara në kanalet ku jeni anëtar. Sa herë që i bashkoheni një kanali, numri i mesazheve të palexuara fillon nga zero.",
       "Te <strong>Kanalet</strong>, çdo seksion i palosur tregon numrin e përgjithshëm të elementeve të palexuara që përmban.",
+      "Në iPhone, hapni <strong>Kanalet</strong> dhe prekni butonin lundrues <strong>+</strong> mbi skedat e poshtme. Zgjidhni <strong>Mesazh</strong>, <strong>Projekt</strong>, <strong>Kanal</strong> ose <strong>Agjent</strong>. Opsioni <strong>Detyrë</strong> shfaqet nëse keni një projekt ku mund të krijoni detyra.",
       "Në aplikacionin për celular, prekni <strong>Më shumë</strong> në shiritin e poshtëm të navigimit. Butoni plus fshihet sa kohë që menuja është e hapur.",
       "<strong>Asistenti personal</strong> në menunë e majtë është biseda e asistentit tuaj personal. Kërkojini asistentit të gjejë dikë në listën aktuale të anëtarëve të ekipit.",
       "Çdo agjent me të cilin flisni ka bisedat e veta nën emrin e tij në menu. <strong>Bisedë e re</strong> hap një tjetër.",
@@ -27,7 +28,7 @@
     "steps": [
       "Hapni agjentin nga menuja, ose shtypni <strong>Hap bisedën</strong> në faqen e tij.",
       "Faqja e hapjes së agjentit ka një kuti mesazhi. Shkruani atje çfarë ju nevojitet, si do t’i shkruanit një kolegu, dhe bashkëngjitni skedarë nëse ndihmojnë. Në një kompjuter mund të filloni të shkruani sapo hapet faqja; në telefon kutia është në fund të ekranit. Në Safari në iPhone, prekni fushën e mesazhit për të hapur tastierën. Niveli i zmadhimit të faqes mbetet i njëjtë.",
-      "Dërgojeni. Kjo nis një bisedë të re me mesazhin tuaj si të parin, dhe e hap. Çdo bisedë mban kontekstin e vet, kështu që një temë e re nis më mirë në këtë mënyrë.",
+      "Dërgojeni për ta nisur bisedën. Nisni një të re kur ndryshoni temën. Për të vazhduar me të njëjtin kontekst, rihapni bisedën e mëparshme dhe përmendni mesazhin ose skedarin që dëshironi të përdorë agjenti.",
       "Ose shtypni një pyetje nën <strong>Provo të pyesësh</strong> për ta dërguar si mesazhin tuaj të parë. Derisa të keni biseduar me agjentin, ofron një pyetje; pas kësaj, tri të zgjedhura nga bisedat tuaja të fundit me të.",
       "Për të vazhduar një temë më të hershme, zgjidhni bisedën e saj nga lista. <strong>Bisedë e re</strong> në atë listë hap një bisedë bosh.",
       "Agjenti përgjigjet në bisedë. Gjendja e tij shfaqet në listë, pranë çdo bisede."
@@ -46,6 +47,7 @@
     ]
   },
   "mentionTeammate": {
+    "openChat": "Në kanal, kliko ose prek @emrin e theksuar të një anëtari të ekipit për të hapur një bisedë të drejtpërdrejtë.",
     "title": "Përmendni një koleg që nuk është anëtar i kanalit",
     "intro": "Në një postim të kanalit ose në një përgjigje brenda një vargu, shkruani @, zgjidhni kolegun dhe shtypni Dërgo. Nëse nuk është anëtar i kanalit, Nessie shfaq një kartelë që e shihni vetëm ju, edhe në një kanal publik. Çdo zgjedhje publikon mesazhin fillestar aty ku e keni shkruar.",
     "choices": [
@@ -70,20 +72,13 @@
       "Mesazhet nga një webhook mbajnë etiketën <strong>webhook</strong>, nuk përmendin askënd dhe nuk nisin asnjë agjent. Një agjent që pyetet për një mesazh të tillë e lexon si informacion nga një mjet, kurrë si udhëzim."
     ]
   },
-  "direct": {
-    "title": "Flisni vetëm me një agjent të përbashkët",
-    "intro": "Biseda juaj me një agjent të përbashkët, e hapur me <strong>Hap bisedën</strong> te faqja e tij, është private për ju. Aty agjenti mund të përdorë çfarë mund të përdorni edhe ju vetë, për sa kohë që çdo gjë private që ka lexuar aty ka ardhur nga ju.",
+  "participants": {
+    "title": "Menaxhoni kush është në një bisedë dhe çfarë sinjalizimesh merrni",
     "items": [
-      "<strong>Kërkimi.</strong> Mund të nisë një kërkim nga ajo që keni shkruar, nëse i lejohet të kryejë kërkime. Raportin mund ta lexojnë vetëm personat që mund të lexojnë atë mbi të cilën u bazua kërkimi.",
-      "<strong>Regjistrimet e klientëve.</strong> Nëse mund të përdorë regjistrime klientësh, i lexon si ju dhe mund të ruajë për ju një vëzhgim mbi një regjistrim. E ndryshon një regjistrim vetëm kur keni kërkuar pikërisht atë ndryshim.",
-      "<strong>Dokumentet, biletat dhe hapat e radhës.</strong> Kur e kërkoni pikërisht këtë, mund të komentojë një dokument, të krijojë ose përditësojë një biletë, të shtojë një hap të radhës për klientin ose të përgatisë mesazhe në Kutinë e daljes."
-    ],
-    "notes": [
-      "Ajo që shkruan agjenti aty është e juaja derisa ta ndani. Një draft ose raport i bërë nga biseda juaj lexohet nga ju, jo nga pjesa tjetër e ekipit.",
-      "Nga aty nuk dërgon email. Dërgojeni vetë ose kërkojani agjentit në bisedën e një projekti.",
-      "Nga aty nuk përdor shfletuesin e ekipit.",
-      "Një orar që krijon aty raporton te ajo bisedë.",
-      "Në një kanal privat ose një bisedë grupi, në ekzekutim mund të ketë fjalët private të dikujt tjetër. Atëherë agjenti i mban aty ku janë shkruar dhe këto nuk vlejnë."
+      "Në një kanal, hapni <strong>Detajet</strong> → <strong>Personat</strong> për të parë kush është në bisedë. Nëse mund ta menaxhoni kanalin, zgjidhni <strong>Shto persona</strong> dhe zgjidhni një anëtar ekipi. Për të hequr dikë, përdorni <strong>Hiq nga kanali</strong> pranë emrit të tij.",
+      "Për të ndryshuar cilët agjentë mund të përgjigjen, një pronar ose administrator i organizatës hap <strong>Detajet</strong> → <strong>Agjentët</strong>. Personat në një mesazh të drejtpërdrejtë mbeten të njëjtë. Nisni një kanal nëse duhet të përfshini më shumë persona në diskutim.",
+      "Për të qetësuar një bisedë të ngarkuar, hapni <strong>Detajet</strong> → <strong>Njoftimet</strong> dhe aktivizoni <strong>Hesht këtë bisedë</strong>. Përmendjet e juaja shfaqen ende në sinjalizime.",
+      "Për t’i dhënë një bisedë një emër që mund ta gjeni më vonë, zgjidhni <strong>Riemërto</strong> në krye të saj. Kjo është e disponueshme për personin që e nisi dhe për personat që mund të menaxhojnë kanalin e saj. Për të riemërtuar vetë kanalin, hapni <strong>Detajet</strong> → <strong>Të përgjithshme</strong>."
     ]
   },
   "direct": {
@@ -101,12 +96,23 @@
       "Një orar që krijon aty raporton te ajo bisedë.",
       "Në një kanal privat ose një bisedë grupi, në ekzekutim mund të ketë fjalët private të dikujt tjetër. Atëherë agjenti i mban aty ku janë shkruar dhe këto nuk vlejnë."
     ]
+  },
+  "handoffs": {
+    "title": "Vazhdoni me një specialist",
+    "text": "Kur një agjent ia kalon një kërkesë, kërkoni emrin e specialistit dhe <strong>Vazhdo atje</strong> poshtë përgjigjes së tij. Hapeni atë lidhje për të vazhduar në bisedën tuaj me specialistin. Dërgoni atje çdo hollësi tjetër që i nevojitet specialistit."
   },
   "watch": {
     "title": "Shikojeni duke punuar",
     "text": "Ndërsa një agjent punon, një flluskë në fund të bisedës tregon emrin e tij dhe mendimin e tij më të fundit. Zgjidheni për të hapur procesin e të menduarit: çdo hap, mjet dhe rezultat deri tani. Faqja e agjentit tregon të njëjtën gjë nën <strong>Aktiviteti</strong> → <strong>Tani</strong>.",
     "figureAlt": "Dy agjentë në punë: çdo flluskë tregon emrin e agjentit, mendimin e tij më të fundit, dhe butonat e pauzës dhe të ndalimit",
     "figureCaption": "Flluska e një agjenti që punon, me pauzë dhe ndalim."
+  },
+  "progress": {
+    "title": "Ndiqni punën që kërkon disa hapa",
+    "items": [
+      "Për punën që agjenti duhet të vazhdojë ta ndjekë gjatë ekzekutimeve, zgjidhni <strong>Vendos objektiv</strong> në kutinë e mesazhit. Përshkruani çfarë do të quhej e përfunduar dhe dërgojeni mesazhin. Karta e objektivit tregon gjendjen dhe ofron <strong>Ndalo përkohësisht</strong>, <strong>Rifillo</strong> ose <strong>Ndalo</strong> kur janë të disponueshme. Dërgoni një vazhdim në të njëjtën bisedë nëse kërkesat ndryshojnë.",
+      "Kur agjenti publikon një kartë detyrash, lexoni numrin e hapave të përfunduar dhe zgjeroni hapat e mbetur për të parë çfarë ka mbetur. Karta përditësohet ndërsa agjenti punon me detyrën."
+    ]
   },
   "steer": {
     "title": "Ndryshoni drejtimin ndërsa punon",
@@ -133,9 +139,9 @@
     "title": "Përgjigjuni asaj që pyet",
     "intro": "Para një veprimi që kërkon një person, agjenti ndalet dhe publikon një kartelë në bisedën ku po punon. Kartela thotë çfarë dëshiron të bëjë dhe pse.",
     "steps": [
-      "Lexoni kartelën. <strong>Shfaq detajet</strong> hap emailin, komentin ose ndryshimin e plotë që dëshiron të bëjë.",
+      "Lexoni kartën. Përdorni <strong>Shfaq detajet</strong> kur ofrohet për të parë çfarë dëshiron të bëjë agjenti. Nëse kërkon të postojë një koment bilete me pamje ekrani, kontrolloni komentin dhe imazhet para miratimit.",
       "Shtypni <strong>Mirato</strong>, ose <strong>Dërgo</strong> për një email, për ta lënë të vazhdojë. Agjenti vazhdon aty ku u ndal.",
-      "Shtypni <strong>Anulo</strong> për ta refuzuar. Agjenti nuk e kryen atë veprim."
+      "Shtypni <strong>Anulo</strong> për të refuzuar veprimin e propozuar. Nëse dëshironi një ndryshim tjetër, shpjegojeni në bisedë që agjenti të përgatisë një propozim të ri."
     ],
     "notes": [
       "Çdo kartelë përgjigjet vetëm një herë. Një kartelë që askush nuk e përgjigjet skadon, dhe nuk ndodh asgjë.",
@@ -177,6 +183,14 @@
       "Kur një agjent nuk mund të hapë diçka sepse i duhet një llogari, për shembull një lidhje te një skedar në një depo private, ai ofron lidhjen në një kartelë. Zgjidhni aplikacionin dhe hyni drejtpërdrejt te kartela; vetëm ju mund ta përdorni. Nëse kërkesa juaj ka nevojë për këtë lidhje, agjenti vazhdon sapo ajo të funksionojë.",
       "Kartela sugjeron aplikacione të krijuara ose të shqyrtuara nga Nessie, aplikacionet e vetë organizatës suaj dhe aplikacione që i keni lidhur tashmë. Një aplikacion që Nessie nuk e ka shqyrtuar sugjerohet vetëm kur e publikon vetë krijuesi i shërbimit, dhe agjenti ju thotë se Nessie nuk e ka shqyrtuar.",
       "Gmail, Google Calendar, Google Meet dhe Outlook Mail gjenden edhe te <strong>Aplikacionet</strong>, dhe një agjent mund t'i sugjerojë në këtë kartelë. <strong>Lidh</strong> hap në Nessie faqen e Google Workspace ose Microsoft 365, ku identifikoheni. Pasi të lidhni llogarinë, aplikacioni Nessie ju kthen te biseda nga ku nisët. Ndërkohë agjenti nuk pret: tregojini kur llogaria të jetë lidhur dhe ai vazhdon."
+    ]
+  },
+  "sendFiles": {
+    "title": "Dërgoni dhe hapni skedarë në bisedë",
+    "steps": [
+      "Në kutinë e mesazhit, zgjidhni <strong>Bashkëngjit skedarë</strong> ose tërhiqni skedarët në bisedë. Shkruani çfarë duhet të bëjë agjenti me ta dhe dërgojeni mesazhin. Përdorni <strong>Hiq</strong> pranë një skedari për ta hequr para dërgimit.",
+      "Për të hapur një skedar që ju ka dërguar dikush, zgjidhni emrin e tij në mesazh. Përdorni <strong>Shkarko</strong> për të ruajtur një kopje ose <strong>Ruaj te Dokumentet</strong> për të zgjedhur një dosje ku mund të shkruani. Mbyllni pamjen paraprake për t’u kthyer te mesazhi.",
+      "Nëse Nessie nuk mund ta konfirmonte dërgimin, zgjidhni <strong>Provo përsëri ta dërgosh këtë mesazh</strong> në përpjekjen origjinale. Kjo kontrollon të njëjtin dërgim dhe i mban bashkë bashkëngjitjet e tij."
     ]
   },
   "files": {

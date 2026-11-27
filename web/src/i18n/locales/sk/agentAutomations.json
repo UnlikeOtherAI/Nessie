@@ -7,6 +7,7 @@
       "Stránka agenta → <strong>Spúšťače</strong>: všetko, čo tohto agenta prebudí, a jednorazové plány, ktoré už bežali, sú uvedené pod <strong>Hotovo</strong>. <strong>Opýtať sa … na nový plán</strong> otvorí vašu konverzáciu s agentom, ktorý si plán vie nastaviť sám; <strong>Pridať spúšťač sami</strong> otvorí formulár pre ľubovoľný druh spúšťača.",
       "<strong>Admin</strong> → <strong>Automatizácie</strong> → <strong>Plány a spúšťače</strong>: všetky spúšťače v tíme s filtrami podľa agenta, projektu, typu a stavu.",
       "Konverzácia s vaším <strong>Osobným asistentom</strong> → <strong>Spúšťače</strong>: spúšťače, ktoré ste nastavili pre svojho asistenta. Vidíte ich len vy.",
+      "V kanáli otvorte <strong>Podrobnosti</strong> → <strong>Automatizácie</strong>, aby ste videli, čo je pre tento kanál nastavené.",
       "Nastavenia stĺpca projektovej nástenky, priečinok dokumentov a e-mailové nastavenia schránky ponúkajú spúšťače, ktoré k nim patria: zmena tiketu, zmena dokumentu a prijatý e-mail."
     ]
   },
@@ -49,8 +50,8 @@
     "title": "Naplánujte z konverzácie",
     "items": [
       "Požiadajte ľubovoľného agenta, aby niečo urobil neskôr alebo opakovane. Ak vaše časové pásmo nepozná, opýta sa na neho.",
-      "Požiadajte ho, aby poslal presnú správu v určený čas — pripomienku, odkaz tímu — a uloží ju slovo po slove.",
-      "Opýtajte sa „Čo si naplánoval?“, aby vám ich vypísal, a požiadajte ho o zrušenie, ak chcete niektorý zastaviť. Zobrazujú sa aj medzi jeho spúšťačmi."
+      "Pri pripomienke alebo tímovej poznámke uveďte presný text, cieľ, čas a časové pásmo. Napríklad požiadajte, aby sem každý piatok o 15:00 v časovom pásme Europe/London odoslal „Pošlite svoje aktualizácie“. Všetci v zdieľanom kanáli dostanú rovnakú správu v rovnakom čase.",
+      "Opýtajte sa „čo máte naplánované?“ a skontrolujte uložený text a najbližšie doručenie. Plány sa zobrazujú aj medzi spúšťačmi agenta. Ak chcete zmeniť znenie presnej správy, požiadajte agenta, aby ju zrušil a uložil náhradu."
     ]
   },
   "manage": {
@@ -62,6 +63,22 @@
       "Na karte <strong>Spúšťače</strong> agenta sa živé spúšťače vždy zobrazia všetky, nad tými hotovými. Zoznam hotových je stránkovaný; prepínajte strany dole. V <strong>Automatizáciách</strong> filter <strong>Hotovo</strong> ich zobrazí pre celý tím.",
       "<strong>Vymazať spúšťač</strong> ho natrvalo odstráni. Spúšťač, ktorý už niekedy bežal, nie je možné vymazať; pozastavte ho.",
       "Keď sa plán zastaví sám, jeho stránka hovorí prečo a čo máte urobiť. <strong>Znovu autorizovať</strong> ho spustí znova ako vás, keď odstránite príčinu."
+    ]
+  },
+  "history": {
+    "title": "Zistite, prečo sa spúšťač spustil alebo nespustil",
+    "steps": [
+      "Otvorte spúšťač podľa názvu. Pri plánovaní alebo intervale skontrolujte <strong>Ďalšie spustenie</strong>. Spúšťač môže byť <strong>Zapnutý</strong>, aj keď jeho posledné spustenie zlyhalo, preto skontrolujte aj najnovší výsledok.",
+      "V časti <strong>Posledné doručenia</strong> nájdite čas a zdroj pokusu. <strong>Doručené</strong> znamená, že sa spustenie začalo. Skontrolujte stav jeho spustenia a cieľovú konverzáciu, či sa v nej nachádza výsledok. <strong>Zlyhané</strong> pri doručení znamená, že spustenie sa nemohlo začať. <strong>Preskočené</strong> môže znamenať, že nebolo čo urobiť alebo že predchádzajúce spustenie ešte prebiehalo. Keď sa zobrazí, prečítajte si dôvod vedľa výsledku.",
+      "Pri staršom pokuse použite <strong>Ďalšia strana</strong> alebo zmeňte <strong>Počet položiek na stránku</strong>. Ak spúšťač potrebuje pozornosť, pred ďalším pokusom postupujte podľa pokynov na jeho stránke."
+    ]
+  },
+  "subscriptions": {
+    "title": "Dostávajte aktualizácie agenta e-mailom",
+    "steps": [
+      "Na stránke zdieľaného agenta otvorte <strong>Prístup</strong> a zapnite možnosť <strong>Posielať mi, čo odosiela</strong>. Prepínač je dostupný pri agentoch, ktorí môžu odosielať e-maily odberateľom.",
+      "Keď agent odošle aktualizáciu odberateľom, príde z jeho vlastnej e-mailovej adresy. Ak aktualizácia používa materiál, ktorý nemôžu čítať všetci odberatelia, agent si pred odoslaním vyžiada kontrolu v konverzácii.",
+      "Vráťte sa do <strong>Prístup</strong> a vypnutím prepínača zastavte svoje aktualizácie. Každý člen tímu spravuje svoje vlastné odoberanie."
     ]
   },
   "words": {

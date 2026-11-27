@@ -30,7 +30,7 @@
       "Kirjaudu Microsoftiin ja hyväksy. Palaat Nessieen, ja tilisi näkyy kohdassa <strong>Tilit</strong>."
     ],
     "after": [
-      "Jos haluat lisätä käyttöoikeuden myöhemmin, avaa tili ja valitse sen vierestä <strong>Myönnä</strong>. <strong>Estä</strong> poistaa sen käytöstä Nessiessä."
+      "Jos haluat muuttaa käyttöoikeutta myöhemmin, avaa tilin <strong>Luvat</strong>. Valitse <strong>Anna</strong> pyytääksesi lupaa Microsoftilta tai <strong>Estä</strong>, jos haluat poistaa sen käytöstä Nessiessä."
     ]
   },
   "products": {
@@ -77,6 +77,16 @@
       "Tiedostot luetaan, niitä ei kopioida Nessieen, eikä yli 20 Mt:n tiedostoa lueta.",
       "Agentit muuttavat vain OneDrivesi työkirjoja. SharePointin työkirjoja voi lukea mutta ei muuttaa.",
       "Nessie lukee Outlook-sähköpostisi, mutta ei koskaan lähetä, siirrä tai poista sitä."
+    ]
+  },
+  "recovery": {
+    "title": "Palauta käyttöoikeudet tai muuta Microsoft-tilejä",
+    "items": [
+      "Jos tilissäsi lukee <strong>Vaatii valtuutuksen</strong>, avaa se kohdasta <strong>Asetuksesi › Yhdistetyt tilit</strong>. Valitse <strong>Tila ja tiedot</strong> -kohdassa <strong>Kirjaudu Microsoftiin uudelleen</strong> ja käytä samaa tiliä.",
+      "Jos luvassa lukee <strong>Vaatii järjestelmänvalvojan hyväksynnän</strong>, pyydä Microsoft 365 -järjestelmänvalvojaa hyväksymään Nessie organisaatiollesi. Palaa sitten kohtaan <strong>Luvat</strong> ja pyydä sitä uudelleen.",
+      "Käyttöoikeudet, jotka on merkitty <strong>Estetty täällä</strong>, pysyvät estettyinä toisen Microsoft-sisäänkirjautumisen jälkeen. Valitse <strong>Kumoa esto</strong>, jotta edustajat voivat käyttää sitä uudelleen.",
+      "Jos haluat yhdistää toisen tilin, avaa <strong>Apps › Microsoft 365</strong> ja valitse <strong>Kirjaudu sisään toisella Microsoft-tilillä</strong>.",
+      "Voit poistaa yhteyden avaamalla tilin kohdasta <strong>Asetuksesi › Yhdistetyt tilit</strong> ja valitsemalla <strong>Tila ja tiedot</strong> -kohdasta <strong>Katkaise yhteys</strong>. Jos haluat peruuttaa Nessien luvan myös Microsoftissa, poista Nessie Microsoft-tililtäsi."
     ]
   }
 }

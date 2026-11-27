@@ -1,30 +1,70 @@
 {
+  "access": {
+    "title": "Ko može videti naplatu",
+    "text": [
+      "Otvorite <strong>Admin</strong> → <strong>Stanje i naplata</strong> ili slijedite poveznicu za naplatu u upozorenju ili obaveštenja o pristupu.",
+      "Vlasnici i administratori organizacije mogu videti račun, kredite, pretplate i istorija plaćanja za sve timove u organizaciji. Ako upravljate samo timom, pređite na taj tim i otvorite <strong>Stanje i naplata</strong> da biste videli njegovu <strong>Upotrebu tima</strong>. Samo upravitelji naplate organizacije mogu videti deljeno stanje ili izvršiti plaćanja."
+    ]
+  },
   "setup": {
     "title": "Podešavanje naplate",
-    "text": [
-      "Otvorite Credits & billing u administratorskom meniju ili pratite obaveštenje o pristupu. Vlasnik organizacije ili osoba zadužena za naplatu bira region, pregleda redovni plan i dodaje karticu."
+    "steps": [
+      "Kao vlasnik ili administrator organizacije otvorite <strong>Stanje i naplata</strong>. Ako se zatraži, postavite <strong>Regiju naplate</strong>. Time se postavlja valuta i kasnije se ne može promijeniti.",
+      "Provjerite <strong>Vaš plan</strong> za cijenu, ono šta se zasebno naplaćuje i radnje koje možete poduzeti. Ako se zatraži <strong>Broj sjedala za kupnju</strong>, unesite broj sjedala prije nastavka.",
+      "Slijedite dostupnu radnju plaćanja da biste dodali karticu ili odobrili plaćanje. Po povratku pričekajte da Nessie provjeri plaćanje. Koristite <strong>Provjeri ponovo</strong> ako je potrebna još jedna provera."
+    ],
+    "after": [
+      "Ako koristite verziju Nessie iz trgovine aplikacija, otvorite svoj tim u web-pregledniku da biste izvršili plaćanja."
     ]
   },
   "seats": {
     "title": "Mesta i pozivnice",
     "text": [
-      "Nove organizacije i one koje prelaze sa besplatnog na plaćeni plan dobijaju 7 dana besplatnih mesta za postojeće članove. Pozivanje nove osobe završava taj period: sva mesta, uključujući novo, moraju biti plaćena pre slanja pozivnice. Na plaćenom planu novo mesto se naplaćuje pri slanju. Nakon plaćanja zadržane pozivnice pošaljite je ponovo. Prihvatanje se ne naplaćuje ponovo.",
-      "Ако поновно слање позивнице захтева плаћање, прозор остаје отворен и приказује следећи корак. Власник или администратор организације може да отвори Кредити и наплата, плати, врати се и поново пошаље позивницу. Ако није наведен тачан разлог, проверите подешавања наплате и потребне кораке у одељку Кредити и наплата пре поновног слања позивнице."
+      "Zahtjevi za sjedala ovise o vašem planu. Na planu s fiksnim brojem sjedala pozivnica može zahtijevati dostupno sjedalo. Ako Nessie kaže da ih nema, otkažite neiskorištenu pozivnicu ili se obratite podršci za dodatna sjedala.",
+      "Ako slanje ili ponovo slanje zahtijeva plaćanje, slijedite sledeći korak prikazan u pozivnici. Vlasnik ili administrator organizacije može otvoriti <strong>Stanje i naplata</strong>, dovršiti plaćanje, zatim se vratiti i ponovo poslati pozivnicu."
     ]
   },
   "credits": {
     "title": "Unapred plaćena potrošnja",
     "text": [
-      "Kupite kredite pre korišćenja VI, istraživanja i drugih usluga koje plaća Nessie. Sačuvana kartica i besplatna mesta ne uključuju kredite. Bez kredita novi plaćeni rad ne počinje. Dopuna ga ne ponavlja automatski. Telefonski brojevi zahtevaju posebnu plaćenu pretplatu. Pregledači koji se naplaćuju na vaš nalog i lokalni modeli zadržavaju odvojeno finansiranje.",
-      "Када се кредити потроше, сви виде исту поруку: организацији су понестали токени и потребна је допуна. Власници и администратори организације добијају и дугме за наплату; сви остали се моле да контактирају администратора свог тима."
+      "Krediti plaćaju rad po mjerenju, kao šta su AI i preglednici u oblaku. Prije početka plaćenog rada proverite <strong>Stanje kredita</strong>. Telefonski brojevi imaju zasebnu pretplatu. Vaši računi davatelja i lokalni modeli imaju vlastito financiranje.",
+      "Kada ponestane kredita, rad koji ih zahtijeva se pauzira. Koristite <strong>Zatraži kredite</strong> gde je ponuđeno da biste obaveštenjali upravitelja naplate ili se obratite administratoru tima. Kada krediti postanu dostupni, sami ponovo pokušajte radnju."
+    ]
+  },
+  "topUp": {
+    "title": "Kupite kredite ili postavite automatsku nadoplatu",
+    "steps": [
+      "U odeljku <strong>Stanje i naplata</strong> pritisnite <strong>Kupi kredite</strong> i izaberite dostupnu ponudu.",
+      "Dovršite naplatu u pregledniku. Nakon šta Nessie potvrdi plaćanje, proverite <strong>Stanje kredita</strong> prije ponovog pokušaja rada.",
+      "Ako je dostupno, otvorite <strong>Automatska nadoplata</strong> da biste odabrali kada dodati kredite, koliko ih dodati i mjesečni limit."
+    ],
+    "after": [
+      "Ako se ponuda promijeni, pritisnite <strong>Pregledaj ažurirane mogućnosti</strong> i ponovo izaberite. Ako se automatska nadoplata zaustavi, proverite način plaćanja i upozorenje o naplati za sledeći korak."
+    ]
+  },
+  "history": {
+    "title": "Pregledajte ciklus naplate ili preuzmite račun",
+    "steps": [
+      "Otvorite <strong>Stanje i naplata</strong> → <strong>Istorija naplate</strong>.",
+      "Pritisnite <strong>Prikaži cikluse naplate</strong> i otvorite mjesec da biste videli pretplate, upotrebu i kredite za to razdoblje.",
+      "Za zapise o plaćanju i pravne dokumente pritisnite <strong>Računi i plaćanja</strong>. Izaberite <strong>Mjesec naplate</strong>, otvorite <strong>Prikaži račun</strong> i pritisnite <strong>Preuzmi pravni račun u PDF-u</strong> kada je dostupan."
+    ],
+    "after": [
+      "Ako se istorija još usklađuje, pritisnite <strong>Osvježi istorija</strong> da biste ponovo provjerili. Ako vidite zasebne istorijai <strong>Aktivna naplata</strong> i <strong>Sandbox · testna plaćanja</strong>, izaberite onu koja vam treba."
+    ]
+  },
+  "addOns": {
+    "title": "Upravljajte pretplatama i dodacima",
+    "text": [
+      "Kada se <strong>Pretplate i dodaci</strong> pojave u odeljku <strong>Stanje i naplata</strong>, vlasnici i administratori organizacije mogu pregledati dostupne ponude i trenutačne pretplate. Ako odlučite otkazati dodatak, proverite <strong>Završava</strong>, zatim pritisnite <strong>Potvrdi otkazivanje</strong>."
     ]
   },
   "recovery": {
     "title": "Vraćanje pristupa",
     "text": [
-      "Otvorite Obaveštenja iz menija naloga ili preko ikone zvona da vidite podsetnike o probnom periodu, rokove za plaćanje i upozorenja o kreditima.",
-      "Osobe zadužene za naplatu vide podatke o plaćanju i rokove; ostali članovi treba da se obrate administratoru organizacije. Posle roka niko u organizaciji ne može da koristi Nessie dok mesta ne budu plaćena. Naplata i odjava ostaju dostupne. Platite, proverite ponovo i ponovite prvobitnu radnju.",
-      "Чак и када је приступ обустављен, отварање или освежавање адресе тима омогућава приступ обавештењу и одељку Кредити и наплата."
+      "Otvorite <strong>Upozorenja</strong> iz izbornika računa ili koristite zvono da biste videli podsetnike za probno razdoblje, rokove plaćanja i upozorenja o kreditima.",
+      "Ako pretplata nije plaćena i pristup je pauziran, otvorite adresu svog tima da biste došli do obaveštenja. Rad tima je spremljen. Ako upravljate naplatom, slijedite prikazanu radnju, poput <strong>Ažuriraj način plaćanja</strong> ili <strong>Odobri plaćanje</strong>. Pritisnite <strong>Provjeri ponovo</strong> i vratite se radu kada se pristup obnovi.",
+      "Ako ne upravljate naplatom, zatražite od vlasnika ili administratora organizacije da obnovi pristup."
     ]
   }
 }

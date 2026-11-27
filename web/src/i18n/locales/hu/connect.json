@@ -2,8 +2,8 @@
   "address": {
     "heading": "A cím",
     "intro": "Minden MI-alkalmazás egyetlen címen kapcsolódik a Nessie-hez:",
-    "summary": "Több sem kell nekik. A bejelentkezés, az alkalmazás regisztrálása és annak kiválasztása, hogy mit tehet, mind a Nessie-ben történik, egy képernyőn, amely megnevezi az alkalmazást, és azt, hová irányítja vissza. Soha nem másol kulcsot vagy tokent.",
-    "apiAddress": "A <code>{{apiEndpoint}}</code> ugyanaz a szerver az API-címén, amelyet a Nessie a Beállítások › Biztonság alatt mutat; mindkettő működik. Saját Nessie-t üzemeltet? Használja az Ön API-címét, a végén a <code>/mcp</code> résszel."
+    "summary": "Ha egy MI-alkalmazás támogatja az OAuth-alapú távoli MCP-t, másold ki ezt a címet. A Nessie bejelentkezési és jóváhagyási oldalt nyit meg, amely megmutatja az alkalmazást és azt, hová térsz vissza.",
+    "apiAddress": "A <code>{{apiEndpoint}}</code> címet is használhatod. Vállalati telepítésnél másold ki a szerver címét a <strong>Saját beállítások › Biztonság › Nessie MCP</strong> menüből."
   },
   "chatgpt": {
     "steps": [
@@ -11,17 +11,17 @@
       "Nevezze el <strong>Nessie</strong>-nek, a <strong>Kapcsolat</strong> alatt pedig adja meg a <code>{{endpoint}}</code> címet.",
       "A hitelesítéshez válassza az OAuth-ot. A ChatGPT maga regisztrál a Nessie-nél; más mezőt nem kell kitöltenie.",
       "Erősítse meg az egyéni kiszolgálókra vonatkozó figyelmeztetést, majd válassza a <strong>Létrehozás bővítményként</strong> lehetőséget.",
-      "A ChatGPT megnyitja a Nessie-t. Ha kéri, jelentkezzen be, válassza ki, mit tehet, és nyomja meg az <strong>Engedélyezés</strong> gombot."
+      "Telepítsd a Nessie-t a bővítményeidből, és egy beszélgetésben a <code>@</code> beírásával válaszd ki. Amikor a ChatGPT megnyitja a Nessie-t, ha kéri, jelentkezz be, nézd át, mit tehet, majd válaszd az <strong>Engedélyezés</strong> lehetőséget."
     ],
     "plans": "Az, hogy hozzáadhat-e egyéni kiszolgálót, a ChatGPT-csomagjától függ, céges munkaterületen pedig attól, mit engedélyeznek az adminisztrátorai. Az OpenAI időnként áthelyezi ezeket a vezérlőket; ha az Önéi másképp néznek ki, a fenti címmel kövesse az <openai>OpenAI aktuális lépéseit</openai>."
   },
   "claude": {
-    "intro": "A claude.ai-n, az asztali alkalmazásban vagy a mobilalkalmazásban:",
+    "intro": "A Claude webes vagy asztali változatában:",
     "steps": [
-      "Lépjen a <strong>Testreszabás › Összekötők</strong> menüpontra, és válassza az <strong>Egyéni összekötő hozzáadása</strong> lehetőséget.",
-      "A kiszolgáló URL-jeként adja meg a <code>{{endpoint}}</code> címet. Az OAuth-kliensazonosítót és a titkot hagyja üresen.",
-      "Ha a Claude azt kérdezi, hogyan azonosítsa magát, válassza az <strong>Automatikus regisztráció</strong> lehetőséget.",
-      "Válassza a <strong>Csatlakozás</strong> lehetőséget. A Claude megnyitja a Nessie-t, ahol kiválaszthatja, mit tehet, és megnyomhatja az <strong>Engedélyezés</strong> gombot."
+      "A <strong>Testreszabás › Csatlakozók</strong> alatt válaszd a <strong>Hozzáadás</strong> lehetőséget, majd az egyéni webes csatlakozó opciót.",
+      "Nevezd el a csatlakozót <strong>Nessie</strong>-nek, írd be a <code>{{endpoint}}</code> címet URL-ként, majd válaszd a <strong>Folytatás</strong> lehetőséget.",
+      "Nézd át az észlelt beállításokat. Válaszd a <strong>Bejelentkezés most</strong> és az OAuth-ügyfélhez a <strong>Regisztráció automatikusan</strong> lehetőséget.",
+      "Fejezd be a csatlakozó hozzáadását. Amikor a Claude megnyitja a Nessie-t, nézd át a hozzáférést, és válaszd az <strong>Engedélyezés</strong> lehetőséget."
     ],
     "teamPlans": "Team vagy Enterprise csomagnál a tulajdonos egyszer adja hozzá az összekötőt a <strong>Szervezeti beállítások › Összekötők</strong> alatt, majd mindenki a saját Nessie-fiókjával csatlakoztatja. Az Anthropic útmutatója: <anthropic>Címtárban nem szereplő összekötő hozzáadása</anthropic>."
   },
@@ -34,10 +34,10 @@
   },
   "decide": {
     "heading": "Amit Ön dönt el a csatlakozáskor",
-    "intro": "Az alkalmazás az Ön nevében dolgozik a Nessie-ben, és csak azt éri el, amit Ön is elér. Az engedélyezési képernyőn Ön választ:",
+    "intro": "A <strong>Program csatlakoztatása</strong> oldalon ellenőrizd a fiókot, a csapatot és a visszatérési címet. Csak akkor folytasd, ha éppen most indítottad el a kapcsolatot ebben az alkalmazásban.",
     "items": [
       "<strong>Mit tehet.</strong> Táblákat olvashat és módosíthat, dokumentumokat olvashat és piszkozatként írhat, olvashatja és dolgozhatja a Clients-et, üzeneteket küldhet ügyfeleknek, üzemeltetheti a csapata weboldalát, olvashatja az ügynökeit, illetve létrehozhat és módosíthat ügynököket. Az ügyfeleknek küldött üzenetek, a weboldal üzemeltetése, valamint az ügynökök létrehozása és módosítása ki van kapcsolva, amíg be nem kapcsolja. Dokumentum közzététele soha nem engedély: az alkalmazás csak kérhet, és minden egyes közzétételt Ön hagy jóvá.",
-      "<strong>Melyik csapatok.</strong> Az a csapat, amelyben van, és a szervezetének minden más csapata, amelyet bejelöl. Az alkalmazás egyszerre csak egy csapatban dolgozik, és soha nem mozgat semmit csapatok között."
+      "<strong>Mely csapatok.</strong> Ha a kapcsolat választást kínál, kezdd az aktuális csapatoddal, vagy válaszd az <strong>Összes csapatom</strong> lehetőséget. Ez a később csatlakozó csapatokat is tartalmazza. Az alkalmazás egyszerre egy csapatban működik, és minden csapat szabályai érvényesek."
     ],
     "lifetime": "A kapcsolat addig érvényes, amíg Ön vissza nem vonja, vagy amíg az alkalmazás 90 napig nem használja. Az alkalmazás minden használatakor a 90 nap újrakezdődik."
   },
@@ -46,7 +46,7 @@
     "items": [
       "<strong>Jegyek:</strong> projektek és táblák keresése, jegyek létrehozása, szerkesztése és áthelyezése, hozzászólás, fájlok csatolása, valamint címkék, jegytípusok és ellenőrzőlisták kezelése.",
       "<strong>Dokumentumok:</strong> tudástereinek olvasása, dokumentumok és spreadsheetek piszkozatainak írása és szerkesztése, valamint kérés egy dokumentum közzétételére.",
-      "<strong>Clients:</strong> mindaz, amit a Clients-ben elvégezhet: az ügyfél-postaláda e-mailen, SMS-en, Facebookon, Instagramon és a weboldali csevegésen keresztül, az Outbox, a kapcsolatok és ügyféladatok, az ügyfélmegkeresések, a hírlevelek, az űrlapok, a csatornák, a telefonszámok és a céges e-mail-aláírás. Néhány lépést mindig Ön végez: bejelentkezés a szolgáltató oldalán, jelszó megadása, fizetés, dokumentum nyilvános megosztása és jóváhagyási kártya megválaszolása."
+      "<strong>Ügyfelek:</strong> olvasd a megengedett ügyfélbeszélgetéseket és névjegyeket, kezeld a beszélgetéseket és listákat, valamint készíts hírleveleket vagy megkereséseket. Az ügyfélválaszokhoz és megkeresések küldéséhez a <strong>Ügyfelek üzenete</strong> engedély kell. A hírlevelek küldése továbbra is személyhez kötött."
     ],
     "phoneVerification": "A telefonszámod ellenőrzéséhez nyisd meg az alkalmazástól kapott hivatkozást, és írd be az SMS-kódot a Nessie-ben.",
     "start": "Kezdjen beszélgetést valami ilyesmivel: „sorold fel a Nessie-projektjeimet”."
@@ -56,7 +56,7 @@
     "intro": "Egy alkalmazás kereshet és olvashat a Nessie-hez csatlakoztatott postafiókjaidban, hogy megválaszolja például: „Melyik postafiókomba érkezett meg a módosított árajánlat?”. Nyisd meg a <strong>Clients › Postafiókok</strong> oldalt, és válaszd a <strong>Set up in Your settings › Security › Nessie MCP</strong> lehetőséget. Az alkalmazás nem olvas leveleket, amíg nem engedélyezed:",
     "items": [
       "<strong>Minden postafiókot te jelölsz be.</strong> A jóváhagyó képernyőn jelöld be a <strong>Kiválasztott postafiókok olvasása</strong> lehetőséget, majd minden postafiókot, amelyet az alkalmazás olvashat. Látod mindegyik címét, és azt, hogy a tiéd vagy a csapattal megosztott. Kezdetben semmi sincs bejelölve, és minden további csapat külön választást kap.",
-      "<strong>Később semmi nem kerül hozzá.</strong> Az utóbb csatlakoztatott postafiók soha nem kerül bele. A lista módosításához vond vissza az alkalmazást itt: <strong>Beállítások › Biztonság › Nessie MCP</strong>, majd csatlakoztasd újra.",
+      "<strong>Postafióklista módosítása.</strong> Nyisd meg a <strong>Saját beállítások › Biztonság › Nessie MCP</strong> menüt, vond vissza a programot, majd csatlakoztasd újra az új kijelöléssel. Az újonnan kapcsolt postafiókok jelöletlenül maradnak.",
       "<strong>Csak olvas.</strong> Az alkalmazás anélkül kereshet a kiválasztott postafiókokban, hogy minden alkalommal megkérdezne. Leveleket nem küldhet, nem törölhet, és nem jelölhet olvasottnak.",
       "<strong>A Clients e-mail-csatornái külön vannak.</strong> Az alkalmazás egy csatorna beszélgetéseit a <strong>Clients olvasása</strong> engedéllyel olvassa, és csak azt, amit a Clients megkapott."
     ],
@@ -64,7 +64,7 @@
   },
   "manage": {
     "heading": "Az Ön által csatlakoztatott dolgok megtekintése és bontása",
-    "body": "Minden csatlakoztatott alkalmazás szerepel a Nessie-ben a <strong>Beállítások › Biztonság › Nessie MCP</strong> alatt, megmutatva, mit tehet, mely csapatokat éri el, és mikor használták utoljára. A Visszavonás azonnal megszünteti. A szervezet tulajdonosa a szervezet minden kapcsolatát látja, és az <strong>Admin › Biztonság › Nessie MCP</strong> alatt teljesen kikapcsolhatja a csatlakozást. A hozzáférési kulcsok a Biztonság első lapján találhatók."
+    "body": "Nyisd meg a <strong>Saját beállítások › Biztonság › Nessie MCP</strong> menüt, és válaszd ki a programot az engedélyek és a csapatok áttekintéséhez. A hozzáférés megszüntetéséhez válaszd a <strong>Visszavonás</strong> lehetőséget. A szervezet tulajdonosai és adminisztrátorai a szervezeti kapcsolatokat az <strong>Admin › Biztonság › Nessie MCP</strong> menüben kezelhetik."
   },
   "trouble": {
     "heading": "Ha valami hibásan működik",
@@ -76,6 +76,12 @@
       "Ha a bejelentkezés a jóváhagyás után sikertelen, indítsa újra a csatlakozást ugyanabból az alkalmazásból. A Claude Code esetén azon a számítógépen fejezze be a bejelentkezést, amelyen a Claude Code fut."
     ]
   },
+  "externalServices": {
+    "title": "Szolgáltatás csatlakoztatása a Nessie ügynökeihez",
+    "text": [
+      "Ha azt szeretnéd, hogy a Nessie-ben lévő ügynökök külső szolgáltatást használjanak, nyisd meg az <strong>Alkalmazások</strong> részt. Kövesd a <mcp>szolgáltatás csatlakoztatásának lépéseit</mcp> egy fiók csatlakoztatásához vagy távoli MCP-szerver hozzáadásához."
+    ]
+  },
   "discover": {
     "heading": "Felderítő ügynökök és eszközök számára",
     "intro": "A Nessie közzéteszi azokat a szabványos dokumentumokat, amelyeket egy ügynök keres:",
@@ -83,5 +89,16 @@
     "oauth": "<code>{{protectedResource}}</code> és <code>{{authorizationServer}}</code> — a bejelentkezés módja (RFC 9728 és RFC 8414). A hitelesítés nélküli hívás az MCP-végponton az elsőre mutat.",
     "registry": "<code>{{registryName}}</code> a hivatalos MCP-regiszterben.",
     "llms": "<code>{{llms}}</code> — ez az oldal és a dokumentáció többi része, nyelvi modell számára olvasható formában."
+  },
+  "teamAccess": {
+    "title": "Csapat hozzáadása egy kapcsolt programhoz",
+    "steps": [
+      "Válts arra a csapatra, amelyet hozzá szeretnél adni.",
+      "Nyisd meg a <strong>Saját beállítások › Biztonság › Nessie MCP</strong> menüt, nyisd meg a programot, és válaszd ki a csapatnál a <strong>Hozzáadás</strong> gombot.",
+      "Ha a program képes leveleket olvasni, válaszd ki a csapat postafiókjait, majd válaszd a <strong>Csapat hozzáadása ezekkel a postafiókokkal</strong> vagy a <strong>Csapat hozzáadása levél nélkül</strong> lehetőséget."
+    ],
+    "after": [
+      "Minden használható csapatod felvételéhez nyisd meg a programot abban a csapatban, ahol csatlakoztattad, és ha elérhető, válaszd az <strong>Összes csapat engedélyezése</strong> lehetőséget."
+    ]
   }
 }

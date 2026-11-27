@@ -61,7 +61,7 @@
       "Ett kort dokument som säger vad du säljer och vad du får påstå: produkter, vad de gör, och vad du inte ska lova. Agentens meddelanden får inte säga något som inte finns i det.",
       "Teamets CRM. Se <crm>Kontakter och CRM</crm>.",
       "En e-postkanal eller ett telefonnummer i Clients som meddelandena ska skickas från. Se <channels>Kundkanaler</channels>.",
-      "En ägare eller administratör i organisationen att räcka över, för verktygen som bara de kan bevilja."
+      "Någon som kan skapa agenter i det valda teamet, en kanalansvarig som kan lägga till agenten och en ägare eller administratör för eventuella begränsade verktyg."
     ]
   },
   "hire": {
@@ -71,11 +71,11 @@
     ],
     "steps": [
       "Öppna <strong>Admin</strong> › <strong>Agent Store</strong> och tryck under <strong>Tillhandahålls av Nessie</strong> på <strong>Anlita</strong> på kortet <strong>Säljchef</strong>.",
-      "Gå igenom <strong>Kom igång</strong> på dess sida: lägg till den i ett projekts konversation, ge den en roll på en Clients-kanal, låt den göra research och låt den läsa kundposter. Varje rad öppnar stället där det ställs in.",
+      "Arbeta igenom <strong>Kom igång</strong> på sidan. Lägg till agenten i ett projekts konversation, ge den en roll på en Clients-kanal och tillåt forskning samt åtkomst till kundposter. Vissa rader har ett reglage. Andra öppnar relevanta inställningar eller anger vem som kan hjälpa till.",
       "Ge den sedan listan i Docs och uppdraget, som i stegen nedan."
     ],
     "after": [
-      "Tills Nessie har publicerat säljmetoden säger kortet att Säljchefen inte är tillgänglig ännu, och den kan inte anlitas. Mer om att anlita och varje rad: <hire>Anlita en agent som Nessie tillhandahåller</hire>."
+      "Om kortet säger att Säljchefen inte är tillgänglig skapar du en delad agent med nästa avsnitt. Se <hire>Anlita en agent som Nessie tillhandahåller</hire> för kraven."
     ]
   },
   "create": {
@@ -166,12 +166,22 @@
     ],
     "after": [
       "Orden fel? <strong>Skicka tillbaka till agenten…</strong> med en anteckning. Agenten läser den med <strong>Read The Outbox</strong> och returnerar en omskrivning markerad <strong>Omskriven</strong>.",
-      "Underlaget fel, till exempel fel rad eller fel företag? En omskrivning ändrar bara ämnet, texten och skälet, inte underlaget. Tryck på <strong>Hoppa över</strong>, berätta för agenten vad som var fel, och be den förbereda ett ersättningsmeddelande som en ny begäran, och ange i skälet vilket meddelande det ersätter. Den gamla begäran håller redan den adressen och tar den inte två gånger. Ett överhoppat meddelande ligger kvar under <strong>Hoppade över</strong>; det läggs åt sidan, det raderas inte."
+      "Är beviset fel, till exempel fel rad eller företag? En omskrivning ändrar ämne, text och orsak. Om du vill ersätta beviset trycker du på <strong>Hoppa över</strong> och ber agenten om ett ersättningsförslag i en ny begäran. Be den nämna det gamla meddelandet i orsaken. Den gamla begäran innehåller redan adressen och det gamla utkastet finns under <strong>Överhoppade</strong>.",
+      "När kunden svarar öppnar du konversationen i <strong>Klienter</strong> för att <followUp>förbereda din uppföljning i utkorgen</followUp>."
     ],
     "figure": {
       "alt": "Utkorgen: förberedda e-postmeddelanden att granska till vänster, ett öppet till höger med e-postmeddelandet först, sedan varför agenten valde den personen, vad den hittade och dess underlag.",
       "caption": "Varje förberett meddelande visar agentens skäl och underlag. Hoppa över, Skicka tillbaka till agenten…, Schemalägg… och Skicka e-post är alla personens val."
     }
+  },
+  "recovery": {
+    "title": "När agenten inte kan slutföra",
+    "items": [
+      "Om agenten inte kan öppna kalkylbladet kontrollerar du att du valt rätt team och delat dess mapp under <strong>Agenter med åtkomst</strong>. På agentens sida öppnar du <strong>Avancerat</strong> → <strong>Åtkomst</strong> och kontrollerar att <strong>Kunskapsbas</strong> och <strong>Kalkylblad</strong> är aktiverade. Försök sedan med en rad igen.",
+      "Om <strong>Kom igång</strong> säger att kanalrollen behöver förnyas ber du kanalens ansvariga att förnya den. Om agenten kan läsa kundposter men inte spara sina resultat kontrollerar du CRM-verktygen för att skapa och uppdatera poster samt den begärande personens åtkomst.",
+      "Om ett e-postmeddelande är klart men <strong>Skicka e-post</strong> inte är tillgängligt ber du någon som kan svara på kanalen att granska det. För en <strong>Skrivskyddad</strong> e-postkanal aktiverar du sändning innan du försöker igen.",
+      "Efter en delvis genomförd körning kontrollerar du de sparade CRM-posterna och utkorgen innan du startar om. Berätta för agenten vilka rader som fortfarande återstår och återanvänd den ursprungliga begäran för dem om den fortfarande är tillgänglig."
+    ]
   },
   "learn": {
     "title": "Rätta den en gång, och behåll lärdomen",
@@ -239,7 +249,6 @@
     "title": "Bra att veta",
     "items": [
       "Att förbereda skickar ingenting. Alla i teamet kan läsa Utkorgen, men bara en person som kan svara på den kanalen kan skicka dess meddelanden.",
-      "<strong>Kontrollera åtkomst</strong> på agentens flik <strong>Åtkomst</strong> säger med enkla ord vad den kan nå och varför.",
       "Agentens research körs på dess modell och använder ditt teams krediter, om inte dess modell körs på en dator du äger: se <localModels>AI-modeller på dina egna datorer</localModels>.",
       "Utkorgsmeddelanden är till en person i taget. För att skicka samma meddelande till en hel lista, använd ett utskicksbatch: se <outreach>Utskick och utkorgen</outreach>.",
       "Agenten läser Utkorgen för sina kanaler i varje lista, även vad som skickades, om det kom fram och om kunden svarade. Dess schemalagda arbete kan också läsa Clients, så en veckogranskning kräver att ingen är närvarande. Kundposter läses i schemalagt arbete som den person som skapade schemat.",

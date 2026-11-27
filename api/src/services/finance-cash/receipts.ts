@@ -1,5 +1,3 @@
-import { createHash } from 'node:crypto'
-import { buffer } from 'node:stream/consumers'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { FileService } from '@nessie/runtime'
 import {
@@ -10,6 +8,7 @@ import {
   type FinanceCashReceiptSnapshot,
 } from '@nessie/schemas/finance-cash'
 import { loadActiveCashAccount } from './accounts.js'
+import { cashOriginalSha256, readCashOriginal } from './original.js'
 import { calculateReceiptLines, readReceiptLines } from './receipt-lines.js'
 import { cashReceiptMatch, cashReceiptPeriodLocked, receiptBankLine } from './receipt-matching.js'
 import { assertCashPeriodOpen } from './bank-period.js'
@@ -33,7 +32,6 @@ type ReceiptRecord = Prisma.FinanceCashReceiptGetPayload<{ select: typeof receip
 type CashEntryCommand = Extract<FinanceCashCommand, { action: 'entry' }>
 type VoidCommand = Extract<ReceiptAction, { action: 'voidReceipt' }>
 
-const hashOriginal = (value: Uint8Array) => createHash('sha256').update(value).digest('hex')
 /** Digest of the downloadable evidence after the organisation's image metadata policy. */
 export const receiptFileSha256 = (receipt: { originalSha256: string; storedSha256: string | null }) =>
   receipt.storedSha256?.replace(/^sha256:/, '') ?? receipt.originalSha256
@@ -43,7 +41,7 @@ export async function verifiedReceiptHash(tx: Tx, bookId: string, receiptId: str
     select: { original: true, originalSha256: true, originalAttachmentId: true, storedSha256: true } })
   if (!source) throw new FinanceCashError('not_found')
   const retainedDigest = receiptFileSha256(source)
-  const hash = source.originalAttachmentId ? retainedDigest : source.original && hashOriginal(source.original)
+  const hash = source.originalAttachmentId ? retainedDigest : source.original && cashOriginalSha256(source.original)
   if (!hash || !/^[0-9a-f]{64}$/.test(hash) || retainedDigest && retainedDigest !== hash)
     throw new FinanceCashError('conflict')
   return hash
@@ -250,10 +248,6 @@ export async function readCashReceiptOriginal(db: PrismaClient, scope: CashBookS
     filename: true, mime: true, original: true, originalSha256: true,
     originalAttachmentId: true, storedSha256: true } })
   if (!receipt) throw new FinanceCashError('not_found')
-  const { filename, mime, originalAttachmentId } = receipt
-  const stored = originalAttachmentId ? await files?.openStream(originalAttachmentId, scope.organizationId) : null
-  const original = stored ? await buffer(stored.stream) : receipt.original && Buffer.from(receipt.original)
-  if (!original) throw new Error('Receipt original is missing from storage')
-  if (hashOriginal(original) !== receiptFileSha256(receipt)) throw new Error('Receipt original checksum mismatch')
-  return { filename, mime, original }
+  const original = await readCashOriginal(files, scope.organizationId, receipt, receiptFileSha256(receipt))
+  return { filename: receipt.filename, mime: receipt.mime, original }
 }

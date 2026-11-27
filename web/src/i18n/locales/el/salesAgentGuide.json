@@ -166,12 +166,22 @@
     ],
     "after": [
       "Δεν είναι σωστό; <strong>Επιστροφή στον agent…</strong> με μια σημείωση. Ο agent τη διαβάζει με το <strong>Read The Outbox</strong> και επιστρέφει ένα ξαναγράψιμο με την ένδειξη <strong>Ξαναγράφτηκε</strong>.",
-      "Λάθος τεκμήρια, όπως λάθος γραμμή ή λάθος εταιρεία; Μια ξαναγραφή αλλάζει μόνο το θέμα, το κείμενο και τον λόγο, όχι τα τεκμήρια. Πατήστε <strong>Παράλειψη</strong>, πείτε στον agent τι ήταν λάθος, και ζητήστε του να ετοιμάσει αντικαταστάτη ως νέο αίτημα, γράφοντας στον λόγο του ποιο μήνυμα αντικαθιστά. Το παλιό αίτημα κρατά ήδη εκείνη τη διεύθυνση και δεν θα τη δεχτεί δεύτερη φορά. Ένα παραλειμμένο μήνυμα μένει στο <strong>Παραλειφθέντα</strong>· τίθεται στην άκρη, δεν διαγράφεται."
+      "Λάθος τεκμήρια, όπως λάθος γραμμή ή λάθος εταιρεία; Μια ξαναγραφή αλλάζει μόνο το θέμα, το κείμενο και τον λόγο, όχι τα τεκμήρια. Πατήστε <strong>Παράλειψη</strong>, πείτε στον agent τι ήταν λάθος, και ζητήστε του να ετοιμάσει αντικαταστάτη ως νέο αίτημα, γράφοντας στον λόγο του ποιο μήνυμα αντικαθιστά. Το παλιό αίτημα κρατά ήδη εκείνη τη διεύθυνση και δεν θα τη δεχτεί δεύτερη φορά. Ένα παραλειμμένο μήνυμα μένει στο <strong>Παραλειφθέντα</strong>· τίθεται στην άκρη, δεν διαγράφεται.",
+      "Στα ελληνικά: When the customer replies, open their conversation in <strong>Clients</strong> to <followUp>prepare your follow-up in the Outbox</followUp>."
     ],
     "figure": {
       "alt": "Το Outbox: ετοιμασμένα email προς έλεγχο αριστερά, ένα ανοιχτό δεξιά με πρώτο το email, και μετά γιατί ο agent επέλεξε αυτό το άτομο, τι βρήκε και τα τεκμήρια του.",
       "caption": "Κάθε ετοιμασμένο μήνυμα δείχνει τους λόγους και τα τεκμήρια του agent. Η Παράλειψη, το Επιστροφή στον agent…, το Προγραμματισμός… και το Αποστολή email είναι όλα του ατόμου."
     }
+  },
+  "recovery": {
+    "title": "Όταν ο agent δεν μπορεί να ολοκληρώσει",
+    "items": [
+      "Στα ελληνικά: If the agent cannot open the spreadsheet, check that you selected the right team and shared its folder under <strong>Agents with access</strong>. On the agent’s page, open <strong>Advanced</strong> → <strong>Access</strong> and check that <strong>Knowledge base</strong> and <strong>Spreadsheets</strong> are enabled. Then try one row again.",
+      "Στα ελληνικά: If <strong>Getting started</strong> says the channel role needs renewing, ask that channel’s manager to renew it. If the agent can read client records but cannot save its findings, check the CRM tools for creating and updating records and the requesting person’s access.",
+      "Στα ελληνικά: If an email is ready but <strong>Send email</strong> is unavailable, ask someone who can answer on the channel to review it. For a <strong>Read only</strong> email channel, activate sending before trying again.",
+      "Στα ελληνικά: After a partial run, check the saved CRM records and the Outbox before restarting. Tell the agent which rows are still outstanding and reuse the original request for those rows if it is still available."
+    ]
   },
   "learn": {
     "title": "Διορθώστε το μία φορά, και κρατήστε το μάθημα",
@@ -239,7 +249,6 @@
     "title": "Καλό είναι να γνωρίζετε",
     "items": [
       "Η ετοιμασία δεν στέλνει τίποτα. Όλοι στην ομάδα μπορούν να διαβάσουν το Outbox, αλλά μόνο ένα άτομο που μπορεί να απαντά σε εκείνο το κανάλι μπορεί να στείλει τα μηνύματά του.",
-      "Το <strong>Έλεγχος πρόσβασης</strong> στην καρτέλα <strong>Πρόσβαση</strong> του agent λέει με απλά λόγια τι μπορεί να φτάσει και γιατί.",
       "Η έρευνα του agent τρέχει στο μοντέλο του και χρησιμοποιεί τις πιστώσεις της ομάδας σας, εκτός αν το μοντέλο του τρέχει σε υπολογιστή σας: δείτε <localModels>μοντέλα AI στους δικούς σας υπολογιστές</localModels>.",
       "Τα μηνύματα του Outbox προορίζονται για ένα άτομο το καθένα. Για να στείλετε το ίδιο μήνυμα σε ολόκληρη τη λίστα, χρησιμοποιήστε μια παρτίδα προσέγγισης: δείτε <outreach>Προσέγγιση και το Outbox</outreach>.",
       "Ο agent διαβάζει το Outbox των καναλιών του σε κάθε λίστα, και ό,τι στάλθηκε, αν έφτασε και αν ο πελάτης απάντησε. Η προγραμματισμένη δουλειά του μπορεί να διαβάζει και τα Clients, οπότε μια εβδομαδιαία ανασκόπηση δεν χρειάζεται κανέναν παρόντα. Οι εγγραφές πελατών στην προγραμματισμένη δουλειά διαβάζονται ως το άτομο που δημιούργησε το πρόγραμμα.",

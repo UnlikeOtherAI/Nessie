@@ -1,9 +1,9 @@
 {
   "what": {
     "heading": "Mikä Nessie Computer on",
-    "agentHasNoComputer": "Nessien agentilla ei ole tietokonetta. Se voi lukea Nessiessä olevaa, puhua ihmisille ja kutsua yhdistettyjä työkaluja verkon yli — mutta se ei voi avata tiedostoa kannettavalta, ajaa komentoa tai katsoa sivua, joka on olemassa vain jonkun kirjautumisen takana. Nessie Computer on tapa antaa sille kone, jolla työskennellä.",
-    "daemon": "Nessie Computer on pieni sovellus, jonka asennat tietokoneelle, jota hallitset. Se yhdistyy ulospäin Nessie-ilmentymääsi, todistaa, mikä kone se on avaimella, joka ei koskaan poistu isännästä, ja tarjoaa sen jälkeen kiinteän, nimetyn joukon toimintoja — ei mitään muuta. Työ saapuu yksittäisinä allekirjoitettuina komentoina; tulokset palaavat rajattuina, rakenteisina kuitteina. Kone ei koskaan hyväksy saapuvaa yhteyttä Nessieltä.",
-    "isNot": "On syytä olla tarkka siitä, mitä Nessie Computer <strong>ei</strong> ole, koska useimmat etäkäyttötyökalut ovat jotain tätä, ja Nessie Computer ei ole sitä tarkoituksella. Siinä ei ole SSH:ta, ei yleistä etäkuorta, ei liittymistä jo auki olevaan päätteen moniajoon, ei pilvipuolen vakiosyötettä eikä yleistä lähiverkkoa välittävää välityspalvelinta. Se ei ole MCP-palvelin, eikä se ole säiliö tai pilvisuoritusympäristö — Nessiellä niitä jo on, ja ne ovat eri asia. Kone on kyvykkyyksiä kantava päätepiste, jolla on suljettu luettelo toimintoja, ja se luettelo on koko pinta.",
+    "agentHasNoComputer": "Nessie Computerin avulla hyväksymäsi agentit voivat käyttää hallitsemassasi tietokoneessa olevia kansioita, ohjelmia ja tekoälyä.",
+    "daemon": "Asenna se koneeseen, joka tekee työn ja yhdistä se Nessie-tiimiisi. Sovellus muodostaa yhteyden Nessieen Internetin kautta.",
+    "isNot": "Sinä päätät, mitä joukkue voi käyttää koneessa. Aloita työhön tarvittavista kansioista ja ohjelmista.",
     "development": "Koodaustyön antamiseen koneelle — agentin ottamat tiketit sekä Claude Code- ja Codex-sessiot, joita seuraat ja joihin vastaat Devissä — katso <development>Kehitys</development>. Jotta agenttisi voivat käyttää siitä tekoälyä — Codexia, Claude Codea tai itse ylläpitämääsi mallia — katso <localModels>Tekoälymallit omilla tietokoneillasi</localModels>.",
     "owner": {
       "heading": "Kuka voi käyttää konetta",
@@ -16,7 +16,7 @@
       "rows": [
         {
           "scope": "Omistaja",
-          "invoke": "Käyttää sitä, hallinnoi sitä ja vastaa sen koodaussessioihin ja sulkee ne. Jokainen sen sessio ajetaan tämän henkilön nimissä.",
+          "invoke": "Käyttää sitä, hallitsee sitä ja vastaa ja sulkee sen koodausistunnot. Work käyttää tietokoneelle asetettua tiliä ja käyttöoikeuksia.",
           "manage": "Koneen yhdistäminen. Omistajuus ei siirry kenellekään muulle."
         },
         {
@@ -49,7 +49,7 @@
     "yes": "Kyllä",
     "no": "Ei",
     "rows": {
-      "fileRead": "Listaa ja lukee tiedostoja yhden työtilan juuren alla, joka valittiin yhdistettäessä.",
+      "fileRead": "Luettele ja lue valitun tiimin kanssa jaetuissa kansioissa olevia tiedostoja.",
       "fileWrite": "Kirjoittaa kyseisen työtilan kopiointi-kirjoitus-luonnokseen. Se ei koskaan avaa oikeaa juurta kirjoittamista varten.",
       "review": "Raportoi, mitä luonnos muutti — enintään 100 suhteellista polkua tyyppeineen ja tavumäärineen sekä manifestin tiivisteen. Se ei sisällä tiedostojen sisältöä.",
       "stop": "Purkaa sen ajon omistaman session.",
@@ -66,14 +66,14 @@
     "heading": "Miten se toimii",
     "outbound": {
       "heading": "Yhteys on aina ulospäin",
-      "body": "Nessie Computer muodostaa ulospäin suuntautuvia HTTPS- ja WSS-yhteyksiä Nessien API:lle eikä mihinkään muuhun. Nessie ei koskaan soita kannettavalle, ei pidä osoitetta sille eikä käsittele mitään luettelopäätepistettä koneen kuljetuksena. Siksi se toimii kotiverkosta, NAT:n takaa, yrityksen VPN:stä, ilman porttiohjausta ja ilman saapuvaa palomuurisääntöä — ja siksi Nessie Computerin sulkeminen on täydellinen ja välitön katkaisu.",
+      "body": "Nessie-tietokone muodostaa yhteyden Nessie-palvelimeesi. Tätä yhteyttä varten voit jättää saapuvan palomuurin portit kiinni ja käyttää tietokonetta kotireitittimen takana tai yrityksen VPN:ssä, joka mahdollistaa pääsyn Nessielle.",
       "https": "API-alkuperän on oltava HTTPS. Ainoa poikkeus on loopback-osoite ihmisille, jotka ajavat Nessietä omalla koneellaan, oman ympäristömuuttujansa takana; mikään tavallinen lippu ei muuta tuotantoalkuperää tavalliseksi HTTP:ksi."
     },
     "pairing": {
       "heading": "Yhdistäminen todistaa koneen, ja henkilö vahvistaa sen",
       "twoSided": "Yhdistäminen on kaksipuolinen todiste. Nessie Computer pyytää Nessieltä kahdeksanmerkkistä yhdistämiskoodia, joka on voimassa kymmenen minuuttia ja toimii kerran; Nessie säilyttää vain sen, mitä se tarvitsee löytääkseen tuon yrityksen. Koodin vanheneminen ei katkaise jo pariksi liitetyn tietokoneen yhteyttä.",
       "machine": "Koneella Nessie Computer luo Ed25519-avainparin, tallentaa sen vain omistajalle käytettävään, käyttöjärjestelmän suojaamaan tallennustilaan ja kirjoittaa tarkan allekirjoitetun pyynnön levylle <em>ennen</em> kuin tekee mitään verkkokutsua — joten kadonnutta vastausta voidaan yrittää uudelleen samalla valmistellulla avaimella sen sijaan, että yhdistyttäisiin hiljaa kahdesti. Nessie tallentaa julkisen avaimen ja sen sormenjäljen. Se ei koskaan tallenna yksityistä avainta.",
-      "confirm": "Kirjautunut henkilö syöttää sitten koodin Nessiessä tai seuraa sovelluksen omaa linkkiä. Nessie näyttää hänelle koneen nimen ja järjestelmän ja kysyy <strong>Yhdistä</strong>; mitään ei väitetä ennen tuota painallusta. Yhdistämistä ei voi koskaan viedä loppuun chat-tekstistä tai päätteen tulosteesta: se vaatii tarkoituksellisen ihmisen toimen verkko- tai työpöytäkäyttöliittymässä.",
+      "confirm": "Avaa <strong>Lisää tietokone</strong> kohdassa <strong>Tietokonet</strong> tai seuraa sovelluksesta <strong>Avaa Nessie lopettaaksesi</strong>. Syötä koodi ja tarkista näytettävä tietokone ja tiimi ennen yhteyden muodostamista.",
       "lostKey": "Kone, joka menettää avaimensa, ei voi palauttaa tietuettaan. Se katkaistaan ja yhdistetään uudelleen uutena tietokoneena. Avainten kierrätys sen sijaan on yksi tapahtuma, jonka allekirjoittavat sekä vanha että uusi avain."
     },
     "descriptor": {
@@ -129,7 +129,7 @@
   },
   "install": {
     "heading": "Nessie Computerin asentaminen ja tiimin yhdistäminen",
-    "summary": "Asenna Mac-komentorivityökalu Homebrew'llä, Mac-sovellukset Homebrew-caskeilla, Linux-komentorivityökalu APT:n tai DNF:n kautta tai Nessie Computer Windowsille WinGetillä. Jokaisella yhdistetyllä tiimillä on omat oikeutensa, jotka on tallennettu koneelle. Nessie hallitsee pääsyä tiimin sisällä; se ei voi muuttaa paikallisia resursseja.",
+    "summary": "Lataa Nessie Computer Apple Silicon Macille tai x64 Windowsille tai käytä x64 Debian- tai Fedora-paketteja. Jokaisella yhdistetyllä tiimillä on omat paikalliset asetukset. Nessien avulla voit hallita, kuka voi käyttää tietokonetta, ja Nessie Computerin avulla hallita, mitä paikallisia resursseja he voivat käyttää.",
     "guide": "<setup>Asennusoppaassa</setup> on tarkat komennot, kahdeksanmerkkisen koodin kulku, paikalliset asetukset, käynnistys, päivitykset ja poisto.",
     "proven": {
       "heading": "Kuinka pitkälle kukin alusta on oikeasti todistettu",
@@ -139,8 +139,8 @@
   "security": {
     "heading": "Turvallisuus ja eristys",
     "root": {
-      "heading": "Yksi työtilan juuri, ja sen polku pysyy koneella",
-      "selection": "Yhdistäminen valitsee täsmälleen yhden kanonisen työtilan juuren: yhden hakemiston, ei joukkoa kansioita eikä niiden lähintä yhteistä vanhempaa. Nessielle kerrotaan juuren kantanimi, jotta henkilö tunnistaa rajan käyttöliittymästä; täysi polku pysyy vain omistajalle tarkoitetussa koneen tilassa eikä sitä koskaan lähetetä. Juuren vaihtaminen on mahdollista, mutta vasta kun jokainen paikallinen luonnos ja hiekkalaatikko on poistettu, ja se tuottaa uuden kuvaajan revision, joka kulkee samasta ihmisen tarkistuksesta kuin mikä tahansa muu käytännön muutos. Se ei voi koskaan hiljaa laajentua ylähakemistoon.",
+      "heading": "Kansiot, jotka jaat tietokoneelta",
+      "selection": "Valitse Nessie Computerissa tiimi ja avaa <strong>Pääsy</strong> › <strong>Kansiot</strong>. Jaa vain kansioita, joita tiimi tarvitsee. Sandbox-komennot, koodausistunnot ja hiekkalaatikkoselain vaativat täsmälleen yhden kansion.",
       "paths": "Tiedostotoiminnot hyväksyvät vain suhteelliset polut. Ne hylkäävät läpikulun ja jokaisen symbolisen linkin osan, tarkistavat uudelleen, että määritetty juuri on yhä tavallinen hakemisto, ja palauttavat rajatut rakenteiset tulokset, joissa ei ole isännän polkua."
     },
     "writes": {
@@ -167,7 +167,7 @@
       "immediate": "Agentin pääsy ja jakaminen tulevat voimaan heti itse sivulla, ilman hyväksyntäjatkoa, salasanakehotetta tai uudelleentodennusvaihetta. Koneen <strong>Agentit</strong>-välilehdellä ylläpitäjä kytkee agentin pääsyn koneeseen päälle tai pois suoraan; <strong>Ihmiset</strong>-välilehdellä he antavat henkilölle Voi käyttää tai Ylläpitäjä -oikeuden tai laajentavat käytön projektiin tai kaikille nykyisen tiimin jäsenille samalla tavalla. Vain omassa henkilökohtaisessa avustajakeskustelussasi — ei koskaan jaetulla kanavalla, ajastetussa työssä tai toisen agentin ajossa — avustaja voi valmistella agentin pääsy- tai tehtävämuutoksen sen sijaan; se lähettää vahvistuskortin siihen keskusteluun, eikä mikään muutu, ennen kuin painat sen kohdalla Salli pääsy, eikä chat-teksti ole koskaan vahvistus.",
       "password": "Kaksi muutosta vaatii yhä, että syötät nykyisen salasanasi uudelleen vahvistushetkellä: avustajan valmistelema tehtävä, joka antaa koneen henkilölle agentin sijaan; ja pysyvä käytäntö, joka antaa kollegoille oikeuden käynnistää komentoja sillä omistajana, valvomattoman tiketityön käytäntö. Koneen irrottaminen tai poistaminen ei tarkoituksella vaadi kumpaakaan, koska hätäkatkaisimen on oltava aina helpommin saavutettavissa kuin se, minkä se pysäyttää. Tarkistetun luonnoksen julkaisu vaatii sen aina. Tarkastuslokki kirjaa toimivan henkilön ja avustajan osallisuuden erikseen.",
       "states": "Kone siirtyy pieneen, selkeään tilojoukkoon:",
-      "lifecycle": "Koneen sivun valikko <strong>Sammuta tai poista</strong> sisältää jokaisen elinkaarimuutoksen: <strong>Sammuta toistaiseksi</strong>, <strong>Kytke päälle</strong>, <strong>Katkaise yhteys</strong> ja <strong>Poista Nessiestä</strong>. Sammuttaminen pitää koneen verkossa, mutta pysäyttää komentojen vastaanoton; Nessie näyttää sen tilassa <strong>Sammutettu</strong>. Sen omistaja voi myös keskeyttää sen itse Nessie Computerissa; Nessie näyttää sen silloin tilassa <strong>Keskeytetty koneella</strong> eikä lähetä sille mitään, ennen kuin se jatketaan siellä. Yhteyden katkaiseminen mitätöi sen tunnistetiedot ja jokaisen avoimen ehdokaskahvan, eikä sitä voi perua — katkaistu kone yhdistetään uudelleen uutena koneena. Poistaminen tekee saman ja poistaa lisäksi koneen luettelosta; toisin kuin katkaisu, se tarjotaan riippumatta koneen tilasta, myös kesken jääneenä ja jo katkaistuna, koska se on ainoa tapa, jolla kone poistuu luettelosta. Tyhjentäminen — olemassa olevan työn loppuun saattaminen ennen kuin se lopettaa uuden työn vastaanottamisen — on protokollassa todellinen kolmas tila, ja käyttöliittymä voi näyttää koneen siinä, mutta mikään tässä ei käynnistä sitä: vain suora API-kutsu käynnistää sen. Jokainen vahvistettu pääsymuutos ja elinkaarisiirtymä, tyhjennys mukaan lukien, kasvattaa myös koneen yhteysjaksoa, joten sen seuraava ohjauskysely — enintään sekunnin kuluttua — epäonnistuu suljettuna ja pysäyttää jokaisen elävän vieraan ennen kuin se voi yhdistyä uudelleen. Peruutus ei ole pyyntö, jonka kone voi jättää huomiotta."
+      "lifecycle": "Avaa <strong>Poista tai poista</strong> tietokoneen sivulla. Käytä <strong>Poista käytöstä toistaiseksi</strong> lopettaaksesi uuden työn ja <strong>Ota käyttöön</strong> jatkaaksesi. <strong>Katkaise yhteys</strong> lopettaa pariliitoksen. <strong>Poista Nessiestä</strong> poistaa myös tietokoneen luettelosta. Jos keskeytit sen tietokoneella, jatka sitä siellä."
     }
   },
   "operating": {
@@ -198,7 +198,7 @@
       "stopping": "Pysäyttäminen on sujuva polku, jonka Nessie Computer itse omistaa, ei tappamista. Se vastaanottaa lopetussignaalin, pysäyttää jokaisen vieraan istunnon, vapauttaa vuokransa ja poistuu. Linuxilla yksikkö odottaa viisitoista sekuntia kymmenen sekunnin purkubudjettia varten, eikä koskaan tarkoituksella siirry tappamattomaan tappamiseen — koska prosessi, joka tapetaan kesken purkamisen, jättää mikrovirtuaalikoneen ja työtilapeitteen ilman, että mikään voisi siivota niitä. Pysähtynyt pysäyttäminen näkyy siis <code>systemctl --user status</code> -komennossa eikä ole hiljaista, ja sen tappaminen on nimenomainen ihmisen päätös.",
       "linux": "Linux-paketin poistamiseksi:",
       "windows": "Windowsilla <code>msiexec /x</code> pysäyttää ja poistaa palvelun, sen rekisterimerkinnät ja käynnistysmerkinnän. Molemmilla alustoilla yhteyden tila jätetään tarkoituksella jäljelle — <linuxState/> Linuxilla ja <windowsState/> Windowsilla. Yhteys on koneavain ja allekirjoitettu käytännön revisio, eikä ohjelman poistaminen ole pyyntö tuhota niitä; uudelleenasennus löytää ne siitä, mihin ne jäivät. Poista hakemisto käsin unohtaaksesi yhteyden, ja katkaise koneen yhteys Nessiessä lopettaaksesi se toiselta puolelta.",
-      "forget": "Nessie Computer tarjoaa jokaiselle tiimille <strong>Katkaise yhteys</strong> -toiminnon ensiluokkaisena toimena: se pysäyttää tiimin työn, poistaa koneavaimen ja kansiovalinnan ja poistaa paikalliset luonnoskopiot pysyvästi yhden vahvistuksen jälkeen — ja jättää palvelimen tietueen ja sen tarkastushistorian omistajan säilytettäväksi tai peruttavaksi."
+      "forget": "Lopeta ryhmän käyttö koneelta valitsemalla kyseinen tiimi Nessie Computerissa ja valitsemalla <strong>Katkaise yhteys…</strong>. Tämä poistaa paikallisen yhteyden ja hyväksymättömät tiedostomuutokset. Jos tietokone oli offline-tilassa, vanha tietue voi silti näkyä Nessiessä. Poista se luettelosta valitsemalla kyseisessä tietueessa <strong>Poista Nessieltä</strong>."
     },
     "failures": {
       "heading": "Yleisiä vikoja",
@@ -233,5 +233,17 @@
         }
       ]
     }
+  },
+  "computers": {
+    "title": "Etsi tietokoneesi",
+    "text": [
+      "Valitse tiimisi ja avaa sitten <strong>Järjestelmänvalvoja</strong> › <strong>Tietokonet</strong> tai avatar-valikko ja valitse <strong>Asetuksesi</strong> › <strong>Omat tietokoneet</strong>. Jos et ole yhdistänyt tietokonetta, siirryt asennusvälilehdelle. Valitse <strong>Tietokonet</strong> nähdäksesi koneet, jotka on jo jaettu kanssasi.",
+      "Luettelossa näkyy kunkin tietokoneen tila, milloin se on viimeksi nähty, kuinka voit käyttää sitä ja kuinka monta istuntoa voit avata. <strong>Sinun</strong> tunnistaa yhdistämäsi laitteen. Jaettu tietokone nimeää omistajansa, tiiminsä tai projektinsa, jossa sinulla on pääsy näihin tietoihin."
+    ],
+    "items": [
+      "Avaa rivi <strong>Yleiskatsaus</strong>, tietokoneen yhteyden tila ja sen toiminnot. Käytä otsikon <strong>Istunnot</strong>-kohtaa löytääksesi istunnot eri tietokoneillasi.",
+      "Jos kyseessä on projektin tietokone, avaa projektin <strong>Asetukset</strong> › <strong>Tietokonet</strong>. Jos paikallisen kansion muutos vaatii hyväksynnän, valitse luettelon yläpuolella oleva <strong>Tarkista muokkaukset</strong>.",
+      "<strong>Online</strong> tarkoittaa, että laite on yhdistetty. Tarkista käyttöoikeudet tietokoneen sivulta <strong>Ihmiset</strong> ja <strong>Agentit</strong>. Jos laite on <strong>Offline</strong> tai <strong>Pois päältä</strong>, noudata ohjeita <recovery>Tietokoneen palauttaminen verkkoon</recovery>."
+    ]
   }
 }

@@ -1,0 +1,48 @@
+{
+  "sections": {
+    "navigation": {
+      "title": "Spoznajte okolje",
+      "text": [
+        "Ko odprete naslov svoje ekipe Nessie, začnete v <strong>Kanali</strong>. Z navigacijo na levi v računalniku ali zavihki na dnu v telefonu se premikate med območji. V brskalniku telefona preverite <strong>Več</strong>, če zavihka ni na zaslonu.",
+        "Vrnite se v <strong>Kanali</strong>, da <conversations>nadaljujete pogovor</conversations>, odprite <strong>Projekte</strong>, da <projects>poiščete projekt</projects>, ali odprite <strong>Dokumente</strong>, da <documents>poiščete datoteko</documents>.",
+        "Uporabite <strong>Nedavni kanali</strong>, da se vrnete v pogovor, ki ste ga obiskali. V računalniku uporabite <strong>Nazaj</strong> in <strong>Naprej</strong> v zgornji vrstici, da sledite prejšnjim mestom."
+      ]
+    },
+    "search": {
+      "title": "Iščite po svoji ekipi",
+      "steps": [
+        "Odprite <strong>Iskanje</strong>. V računalniku uporabite zgornjo vrstico ali pritisnite <strong>Ctrl+K</strong> (<strong>⌘K</strong> v Macu), ko je iskalno polje vidno. V brskalniku telefona uporabite <strong>Iskanje</strong> v spodnji navigaciji.",
+        "Vnesite vsaj dva znaka. Uporabite <strong>Celotno besedilo</strong>, ko poznate besede, ki jih iščete. Izberite <strong>Semantično</strong>, da ohranite ta ujemanja in po pomenu, kjer je na voljo, poiščete tudi sporočila, vstopnice, dokumente in spomine.",
+        "Izberite rezultat, da ga odprete. Med rezultati zgornje vrstice izberite <strong>Prikaži vse rezultate</strong>, da odprete celotno iskalno stran."
+      ],
+      "after": [
+        "Iskanje poteka v izbrani ekipi. Če nekaj iščete v drugi ekipi, preklopite nanjo in iščite znova."
+      ]
+    },
+    "alerts": {
+      "title": "Nadoknadite opozorila",
+      "text": [
+        "Zvonec <strong>Opozorila</strong> prikazuje, kaj potrebuje vašo pozornost, na primer omembe, povabila in zahteve za odobritev. V računalniku ga izberite v zgornji vrstici, da vidite nedavna opozorila, nato izberite <strong>Prikaži vse</strong> za celoten seznam. V telefonu pojdite v <strong>Kanali</strong> in tapnite zvonec v glavi, da odprete seznam."
+      ],
+      "items": [
+        "Odprite opozorilo, da ga označite kot prebrano in odprete element, na katerega se nanaša.",
+        "Na strani <strong>Opozorila</strong> izberite <strong>Samo neprebrano</strong>, da vidite, kaj je ostalo. Izberite <strong>Označi vse kot prebrano</strong>, da skupaj počistite neprebrana opozorila."
+      ],
+      "after": [
+        "Pri neprebranih pogovorih in odgovorih odprite <strong>Neprebrana sporočila</strong> ali <strong>Niti</strong> v <strong>Kanali</strong>. Za te kontrolnike glejte <conversations>branje in upravljanje pogovorov</conversations> ali <settings>Vaše nastavitve</settings> za nastavitve obvestil."
+      ]
+    },
+    "teams": {
+      "title": "Preklopite na drugo ekipo",
+      "text": [
+        "Izberite ikono ali ime trenutne ekipe, da odprete <strong>Preklopi ekipo</strong>. Izberite ekipo, v kateri želite delati. Kljukica označuje trenutno ekipo. Če vas Nessie prosi, da se znova prijavite, ali se ekipa ne odpre, glejte <switching>Preklapljanje ekip</switching>."
+      ]
+    },
+    "help": {
+      "title": "Poiščite pomoč ali pošljite povratne informacije",
+      "text": [
+        "V <docs>dokumentih Nessie</docs> poiščite korake za opravilo. Če želite prijaviti težavo ali predlagati izboljšavo, odprite meni računa in izberite <strong>Pošlji povratne informacije</strong>. V telefonu meni računa poiščite na vrhu <strong>Kanalov</strong>."
+      ]
+    }
+  }
+}

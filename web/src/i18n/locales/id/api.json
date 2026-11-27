@@ -1,8 +1,8 @@
 {
   "what": {
     "heading": "Apa itu API",
-    "oneApi": "Nessie memiliki satu API HTTP. Aplikasi web admin, klien macOS dan iOS, serta Nessie Computer semuanya adalah klien biasa dari API ini, dan tidak ada yang dapat mereka lakukan melalui jalur lain. Ini adalah API JSON di atas server Fastify, bukan GraphQL, dan tidak memiliki subset “publik” yang terpisah: permukaan yang dipanggil skrip Anda sendiri adalah permukaan yang dipanggil produk.",
-    "versioning": "Tidak ada segmen versi dalam jalur. Setiap rute berada di bawah <code>/api</code>, kecuali endpoint MCP masuk di <code>POST /mcp</code> dan beberapa dokumen penemuan <code>/.well-known/</code>. Kompatibilitas dijaga dengan hanya pernah menambahkan field, sehingga klien yang mengabaikan hal yang tidak dikenalnya tetap dapat bekerja."
+    "oneApi": "API HTTP Nessie mengembalikan JSON. Gunakan rute dan format permintaan yang dijelaskan di sini untuk integrasi yang masuk sebagai seseorang.",
+    "versioning": "Rute HTTP yang dijelaskan di sini menggunakan <code>/api</code> tanpa segmen versi. Klien MCP jarak jauh menggunakan <code>POST /mcp</code> dan dokumen penemuannya."
   },
   "baseUrl": {
     "heading": "URL dasar",
@@ -12,11 +12,11 @@
   "auth": {
     "heading": "Autentikasi",
     "intro": "Setiap permintaan di luar sejumlah kecil rute publik yang memang sengaja dibuat membawa token akses dalam header standar:",
-    "token": "Token adalah JWT bertanda tangan yang dibuat oleh API. Masa berlakunya singkat — secara default tiga puluh menit (<code>NESSIE_AUTH_TOKEN_TTL</code>) — dan itulah satu-satunya kredensial yang pernah ditunjukkan pemanggil biasa. <strong>Nessie tidak memiliki kunci API pribadi yang berlaku lama.</strong> Jika Anda ingin skrip memanggil API, skrip itu masuk dengan cara yang sama seperti peramban seseorang dan memperbarui tokennya selama berjalan.",
+    "token": "API menerbitkan token sesi berumur singkat setelah login. Gunakan token tersebut sebagai kredensial bearer dan perbarui sesi sesuai kebutuhan. <strong>Kunci akses</strong> di Nessie menyimpan rahasia untuk alat dan integrasi. Untuk akses API HTTP, gunakan alur login di bawah.",
     "getting": {
       "heading": "Mendapatkan token",
       "session": "<code>POST /api/auth/session</code> membuat sesi. Ia merespons dengan token akses dan identitas pemanggil, serta mengatur token pembaruan sebagai cookie HTTP-only yang terpisah.",
-      "modes": "Cara Anda membuktikan identitas bergantung pada cara instans di-deploy. Instans yang berjalan dalam mode <code>local</code> menerima email dan kata sandi. Pada instans <code>hosted</code> atau <code>selfHosted</code>, masuk dengan kata sandi langsung ditolak dengan <code>403 PASSWORD_AUTH_DISABLED</code>, dan satu-satunya jalan masuk adalah penyedia identitas yang dikonfigurasi — sehingga akun tidak akan pernah memiliki jalur identitas kedua yang lebih lemah di sampingnya."
+      "modes": "Gunakan penyedia identitas yang dikonfigurasi pada deployment ter-host dan enterprise. Mode lokal hanya menerima email dan kata sandi untuk akun lokal dalam organisasi tanpa pengikatan identitas eksternal."
     },
     "sso": {
       "heading": "Masuk melalui penyedia identitas",
@@ -27,7 +27,7 @@
     },
     "renewing": {
       "heading": "Memperbarui sesi",
-      "cookie": "Token pembaruan tidak pernah berada dalam badan respons. Token ini diatur sebagai cookie HTTP-only bernama <code>nessie_refresh</code>, dengan cakupan jalur <code>/api/auth</code>, dan masa berlaku tiga puluh hari secara default (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Memanggil <code>POST /api/auth/refresh</code> dengan cookie tersebut menghabiskannya, menerbitkan token akses baru, dan mengatur cookie baru menggantikannya — token dirotasi, sehingga token yang dicuri hanya berlaku sampai klien asli memperbaruinya berikutnya.",
+      "cookie": "Token pembaruan ditetapkan sebagai cookie HTTP-only <code>nessie_refresh</code> di bawah <code>/api/auth</code>. <code>POST /api/auth/refresh</code> yang berhasil menggunakan cookie tersebut dan menerbitkan token akses serta cookie baru. Gunakan cookie terbaru pada pembaruan berikutnya.",
       "slots": "Peramban yang masuk ke beberapa akun menyimpan satu cookie seperti itu untuk setiap masuk, bernama <slotCookie/>, dan menyebutkan cookie mana yang dimaksud permintaan dengan header <code>x-nessie-account-slot</code>. Klien yang tidak mengirim header tersebut dianggap menggunakan <code>nessie_refresh</code>, yang sudah cukup bagi klien baris perintah.",
       "cookieJar": "Oleh karena itu, klien baris perintah membutuhkan cookie jar. Dengan <code>curl</code>, itu adalah <code>--cookie-jar</code> pada panggilan masuk dan <code>--cookie</code> pada pembaruan, seperti dalam contoh lengkap di bawah."
     },
@@ -39,6 +39,23 @@
       "heading": "Kredensial yang bukan token sesi",
       "body": "Ada dua kredensial bearer lain, dan tidak satu pun adalah kunci serba guna. Kredensial perangkat suara hanya diterima pada rute panggilan suara; kredensial akses agen hanya diterima pada endpoint MCP. Menyerahkan salah satunya di tempat lain ditolak dengan <code>403</code> yang menyebut kredensial tersebut, dan tidak diulangi sebagai sesi yang lebih lemah — lihat <mcp>MCP dan alat terhubung</mcp> untuk cara kredensial agen diterbitkan."
     }
+  },
+  "firstRequest": {
+    "title": "Periksa koneksi API Anda",
+    "text": [
+      "Coba endpoint kesehatan publik untuk memeriksa host API sebelum mengirim token. Untuk hosting enterprise, ganti dengan host API deployment Anda."
+    ],
+    "after": [
+      "Setelah login, panggil <code>GET /api/auth/me</code> dengan token bearer sesi Anda dan periksa identitas serta tim yang dikembalikan sebelum membaca atau menulis data tim. Simpan token bearer dan cookie pembaruan di penyimpanan pribadi klien Anda. Untuk aplikasi AI yang menggunakan MCP, ikuti <mcp>MCP dan alat terhubung</mcp>."
+    ]
+  },
+  "recovery": {
+    "title": "Pulihkan akses API",
+    "items": [
+      "Untuk <code>TOKEN_EXPIRED</code> atau <code>REFRESH_REAUTH_REQUIRED</code> pada permintaan, coba perbarui sekali dengan cookie pembaruan saat ini. Simpan cookie pengganti dan gunakan token akses baru.",
+      "Jika pembaruan meminta login, atau sesi telah dicabut, mulai login lagi. Jika akses tim dihapus, minta administrator tim memeriksa keanggotaan Anda.",
+      "Untuk <code>429 RATE_LIMITED</code>, tunggu selama waktu yang tercantum di <code>Retry-After</code>. Saat mencoba kembali pengiriman pesan, gunakan kembali <code>Idempotency-Key</code> aslinya agar tidak memposting duplikat."
+    ]
   },
   "envelope": {
     "heading": "Amplop respons",
@@ -87,7 +104,7 @@
   },
   "families": {
     "heading": "Keluarga sumber daya",
-    "intro": "Ada lebih dari seribu endpoint, terlalu banyak untuk didaftar. Endpoint itu dikelompokkan ke dalam keluarga, dan setelah Anda mengetahui awalan sebuah keluarga, rute individualnya dapat diprediksi — sebuah koleksi di awalan itu, sebuah catatan di bawahnya, dan tindakan bernama sebagai sub-jalur <code>POST</code>.",
+    "intro": "Awalan ini mengelompokkan rute yang berkaitan. Gunakan kontrak yang didokumentasikan untuk rute tertentu yang Anda panggil.",
     "columns": {
       "family": "Keluarga",
       "prefix": "Awalan",

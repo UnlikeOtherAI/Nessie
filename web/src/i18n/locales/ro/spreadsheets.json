@@ -25,7 +25,8 @@
         "Citiți nota de la finalul importului: <strong>Imported with nothing dropped.</strong>, sau o listă cu orice nu poate duce această versiune."
       ],
       "after": [
-        "Fișierele .xls vechi nu pot fi importate. Deschideți-le în Excel, salvați-le ca .xlsx și încărcați-le pe acesta."
+        "Fișierele .xls vechi nu pot fi importate. Deschideți-le în Excel, salvați-le ca .xlsx și încărcați-le pe acesta.",
+        "Pentru a utiliza foaia de calcul ca o listă cu coloane tastate, alegeți <strong>Faceți un tabel din acest </strong>. <tables>Importă-l în Tables</tables> pentru a lucra cu o copie separată a ultimei versiuni salvate."
       ]
     },
     "edit": {
@@ -41,7 +42,8 @@
     "together": {
       "title": "Lucrați împreună în ea",
       "text": [
-        "Toți cei care au spreadsheetul deschis văd modificările celorlalți pe măsură ce au loc și văd, în partea de sus, cine se află în el. Dacă conexiunea dvs. se întrerupe, puteți continua să tastați: modificările așteaptă și sunt trimise când reveniți online."
+        "Toți cei care au foaia de calcul deschisă văd schimbările reciproce pe măsură ce se întâmplă și văd cine este în ea în partea de sus. Dacă se întrerupe conexiunea, puteți continua să tastați. Nessie trimite editările tale din coadă când ești din nou online.",
+        "Dacă cineva mută sau șterge rânduri în timp ce o editare așteaptă, Nessie încearcă să o aplice în locul potrivit. Dacă raportează că o modificare nu a putut fi reaplicată, verificați rândurile afectate înainte de a o introduce din nou."
       ]
     },
     "versions": {
@@ -63,7 +65,8 @@
         "Apăsați <strong>Descarcă</strong>."
       ],
       "after": [
-        "Rândurile ascunse de un filtru rămân ascunse în fișier, dar filtrul în sine nu se salvează."
+        "În registrul de lucru Excel, rândurile ascunse de un filtru rămân ascunse. Registrul de lucru nu păstrează regulile de filtrare.",
+        "În aplicația pentru telefon instalată, urmați <downloads>aceiași pași de salvare ca pentru alte descărcări Docs</downloads>."
       ]
     },
     "agents": {

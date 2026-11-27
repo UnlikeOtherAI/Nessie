@@ -19,7 +19,7 @@
     "title": "Før du begynder",
     "items": [
       "En teampostkasse at sende fra, forbundet under <strong>Admin</strong> › <strong>Mailadresser</strong>. Svar sendes tilbage til den.",
-      "En kontaktliste. Se <lists>Kontakter og CRM</lists>.",
+      "En kontaktliste i dit valgte team. Se <lists>Kontakter og CRM</lists>. Kontrollér, at du kan læse modtagerne og sende fra postkassen, før du planlægger en kampagne.",
       "Din postadresse under <strong>Nyhedsbrev</strong> › <strong>Indstillinger</strong> › <strong>Afsendelse</strong>. Den trykkes i sidefoden på hver mail."
     ]
   },
@@ -135,6 +135,17 @@
       "Tryk på <strong>Vælg et billede</strong> på en blok, der har et. <strong>Dine billeder</strong> viser teamets billedmappe, hvor <strong>Upload</strong> tilføjer et nyt. <strong>Nessies billeder</strong> er stockbilleder, du må bruge, grupperet efter <strong>Branche</strong>."
     ]
   },
+  "resume": {
+    "title": "Genoptag en kampagne, der er sat på pause",
+    "steps": [
+      "Åbn kampagnen under <strong>Nyhedsbrev</strong> › <strong>Kampagner</strong>. Hvis din udbyder bad om en pause, viser rapporten, hvornår Nessie prøver igen. Hvis postkassen skal forbindes igen, skal du kontrollere den under <strong>Admin</strong> › <strong>Mailadresser</strong>.",
+      "Hvis rapporten siger, at den oprindelige sendetilladelse ikke længere er tilgængelig, skal du trykke på <strong>Genoptag</strong>. Du skal have adgang til de resterende modtagere og tilladelse til at sende fra den oprindelige postkasse.",
+      "Kontrollér mailen, afsenderen og antallet af resterende modtagere under <strong>Genoptag afsendelse</strong>, og tryk derefter på <strong>Bekræft og genoptag</strong>. Hvis gennemgangen udløber, skal du bekræfte igen. Hvis adgangskontrollen mislykkes, skal du logge ind igen efter behov, kontrollere din adgang til listen og postkassen og prøve igen."
+    ],
+    "after": [
+      "Kampagnen fortsætter med den samme mail. Mails, der allerede er sendt, eller hvor leveringsresultatet er ukendt, udelukkes fra forsøget igen."
+    ]
+  },
   "report": {
     "title": "Se hvordan en kampagne gik",
     "text": [
@@ -162,6 +173,17 @@
     ],
     "after": [
       "Hver tilmelding bekræftes via mail, før den tæller, så ingen kan blive tilføjet af en anden, der skriver deres adresse. Fanen <strong>Tilmeldinger</strong> viser hver enkelt, markerer engangs- eller mistænkelige, og kan sende bekræftelsen igen."
+    ]
+  },
+  "subscriberAlerts": {
+    "title": "Få underretninger om nye abonnenter",
+    "steps": [
+      "Åbn <strong>Kunder</strong> › <strong>Nyhedsbrev</strong> › <strong>Indstillinger</strong>, og find <strong>Underretninger om nye abonnenter</strong>.",
+      "Under <strong>Fortæl mig via</strong> skal du vælge <strong>Besked i Nessie</strong>, <strong>Mail</strong> eller <strong>Giv mig ikke besked</strong>. Det er din indstilling for det valgte team. Underretninger tæller personer, efter de har bekræftet deres adresse.",
+      "Brug <strong>Hvor ofte</strong> til at vælge individuelle underretninger eller en oversigt. For en besked i Nessie skal du bruge <strong>Besked fra</strong> til at vælge din personlige assistent eller en anden agent, du kan chatte med i dette team."
+    ],
+    "after": [
+      "Hvis den valgte agent bliver utilgængelig, skal du vælge en tilgængelig agent for at genoptage beskeder. Mailunderretninger venter på en forbundet teampostkasse og genoptages automatisk, når en er tilgængelig."
     ]
   },
   "contact": {
@@ -193,7 +215,7 @@
       },
       {
         "term": "Pauset",
-        "meaning": "Din mailudbyder bad om en pause, eller postkassen kunne ikke nås. Siden siger, hvornår den fortsætter."
+        "meaning": "Rapporten giver begrundelsen og viser enten et tidspunkt for at prøve igen eller den handling, du skal foretage."
       },
       {
         "term": "Udeladt",

@@ -1,9 +1,9 @@
 {
   "what": {
     "heading": "Cad is Nessie Computer ann",
-    "agentHasNoComputer": "Níl ríomhaire ag gníomhaire in Nessie. Is féidir leis an méid atá in Nessie a léamh, labhairt le daoine agus uirlisí ceangailte a ghlaoch thar an líonra — ach ní féidir leis comhad a oscailt ar ghléas glúine, ordú a rith, nó leathanach a fheiceáil nach bhfuil ann ach taobh thiar de logáil isteach duine éigin. Is é Nessie Computer an bealach a thugann tú meaisín dó chun oibriú air.",
-    "daemon": "Is aip bheag é Nessie Computer a shuiteálann tú ar ríomhaire a rialaíonn tú. Nascann sé amach go dtí do chás Nessie, cruthaíonn sé cén meaisín é le heochair nach bhfágann an óstach riamh, agus ansin tairgeann sé tacar seasta, ainmnithe oibríochtaí — rud ar bith eile ní thairgeann. Tagann obair mar ordaithe sínithe aonair; tagann torthaí ar ais mar admhálacha struchtúrtha teoranta. Ní ghlacann an meaisín le nasc isteach ó Nessie riamh.",
-    "isNot": "Is fiú a bheith cruinn faoi cad <strong>nach</strong> é Nessie Computer, mar is ceann de na rudaí seo is mó a bhíonn ina uirlisí rochtana iargúlta, agus is ar mhaithe leis sin nach ceann de na rudaí seo é Nessie Computer. Níl SSH ann, ná sliogán iargúlta ginearálta, ná ceangal le multiplexer teirminéil atá oscailte cheana agat, ná ionchur caighdeánach ón scamall, ná seachfhreastalaí ginearálta don líonra áitiúil. Níl sé ina fhreastalaí MCP, agus níl sé ina chomhshuí ná ina thimpeallacht rithe scamall — tá sin ag Nessie cheana, agus is rud difriúil iad. Is críochphointe é ríomhaire le cumas, le liosta dúnta oibríochtaí, agus is é an liosta sin an dromchla iomlán.",
+    "agentHasNoComputer": "Ligeann Nessie Computer do ghníomhairí a cheadaíonn tú fillteáin, cláir agus AI a chuireann tú ar fáil a úsáid ar ríomhaire atá faoi do smacht.",
+    "daemon": "Suiteáil é ar an meaisín a dhéanfaidh an obair agus ceangail le d’fhoireann Nessie é. Ceanglaíonn an aip amach le Nessie ar an idirlíon.",
+    "isNot": "Is tusa a shocraíonn cad is féidir leis an bhfoireann a úsáid ar an meaisín sin. Tosaigh leis na fillteáin agus na cláir a theastaíonn don obair.",
     "development": "Chun obair chódaithe a thabhairt do ríomhaire — ticéid a bhfuil gníomhaire ag tógáil, agus seisiúin Claude Code agus Codex a fhaireann tú agus a fhreagraíonn tú i Dev — féach <development>Forbairt</development>. Chun ligean do do ghníomhairí AI a úsáid as — Codex, Claude Code nó samhail a óstálann tú — féach <localModels>samhlacha AI ar do ríomhairí féin</localModels>.",
     "owner": {
       "heading": "Cé a fhéadfaidh ríomhaire a úsáid",
@@ -16,7 +16,7 @@
       "rows": [
         {
           "scope": "Úinéir",
-          "invoke": "Úsáideann sé é, bainistíonn sé é, agus freagraíonn sé a sheisiúin chódaithe agus dúnann sé iad. Ritheann gach seisiún air mar an duine seo.",
+          "invoke": "Úsáideann sé é, bainistíonn sé é, agus freagraíonn agus dúnann sé a sheisiúin códaithe. Úsáideann an obair an cuntas agus na ceadanna atá socraithe ar an ríomhaire.",
           "manage": "Ag nascadh an ríomhaire. Ní théann úinéireacht chuig éinne eile."
         },
         {
@@ -49,7 +49,7 @@
     "yes": "Tá",
     "no": "Níl",
     "rows": {
-      "fileRead": "Liostáil agus léigh comhaid faoin bhfréamh spás oibre amháin a roghnaítear le péireáil.",
+      "fileRead": "Liostaigh agus léigh comhaid sna fillteáin atá comhroinnte leis an bhfoireann roghnaithe.",
       "fileWrite": "Scríobh isteach i dhréacht cóip-ar-scríobh den spás oibre sin. Ní osclaíonn sé an fhréamh fhíor le scríobh riamh.",
       "review": "Tuairiscigh cad a d’athraigh an dréacht — suas le 100 cosán coibhneasta le cineál agus líon bearta, chomh maith le díleá manifeasta. Ní iompraíonn sé ábhar comhad ar bith.",
       "stop": "Scoir an seisiún a éilíonn an rith seo.",
@@ -66,14 +66,14 @@
     "heading": "Conas a oibríonn sé",
     "outbound": {
       "heading": "Is amach atá an nasc i gcónaí",
-      "body": "Déanann Nessie Computer naisc HTTPS agus WSS amach chuig d’API Nessie agus chuig rud ar bith eile. Ní dhialann Nessie glúinríomhaire riamh, ní choinníonn sé seoladh do cheann ar bith, agus ní mheasann sé aon chríochphointe catalóige mar iompar meaisín. Sin an fáth a n-oibríonn sé ó líonra baile, taobh thiar de NAT, ar VPN corparáideach, gan aistriú calafoirt ná riail balla dúnta isteach — agus sin an fáth gurb é scor de Nessie Computer dínasc iomlán agus láithreach.",
+      "body": "Ceanglaíonn Nessie Computer le do fhreastalaí Nessie. Don cheangal sin, is féidir leat calafoirt balla dóiteáin isteach a fhágáil dúnta agus an ríomhaire a úsáid taobh thiar de ródaire baile nó ar VPN cuideachta a cheadaíonn rochtain ar Nessie.",
       "https": "Caithfidh bunús an API a bheith HTTPS. Is é an t-aon eisceacht seoladh loopback do dhaoine a reáchtálann Nessie ar a meaisín féin, taobh thiar dá athraitheach timpeallachta féin; ní iompaíonn bratach ghnáth bunús táirgthe go HTTP simplí."
     },
     "pairing": {
       "heading": "Cruthaíonn nasc meaisín, agus deimhníonn duine é",
       "twoSided": "Is cruthúnas dhá thaobh é nascadh. Iarrann Nessie Computer cód péireála ocht ndigit ar Nessie, a mhaireann deich nóiméad agus a oibríonn uair amháin; coinníonn Nessie an méid a theastaíonn chun an iarracht sin a aimsiú amháin. Ní dhícheanglaítear ríomhaire atá péireáilte cheana nuair a théann an cód in éag.",
       "machine": "Ar an meaisín, giniúnn Nessie Computer péire eochracha Ed25519, stórálann sé i stóras cosanta OS ag úinéir amháin é, agus scríobhann sé an t-iarratas sínithe beacht ar an diosca <em>sula</em> ndéanann sé aon ghlao líonra — ionas gur féidir freagra caillte a athrialú leis an eochair ullmhaithe chéanna in ionad nascadh faoi cheilt faoi dhó. Stórálann Nessie an eochair phoiblí agus a mhéarlorg. Ní stórálann sé an eochair phríobháideach riamh.",
-      "confirm": "Ansin cuireann duine logáilte isteach an cód in Nessie, nó leanann sé nasc na haipe féin. Taispeánann Nessie dóibh ainm agus córas an ríomhaire agus iarrann <strong>Nasc</strong>; ní éilítear aon rud roimh an mbrú sin. Ní féidir nascadh a chríochnú ó théacs comhrá nó ó thrascríbhinn teirminéil riamh: teastaíonn gníomh d’aon ghnó daonna sa chomhéadan gréasáin nó deisce.",
+      "confirm": "Oscail <strong>Add a computer</strong> in <strong>Computers</strong>, nó lean <strong>Open Nessie to finish</strong> ón aip. Cuir an cód isteach agus seiceáil an ríomhaire agus an fhoireann a thaispeántar sula gceanglaíonn tú.",
       "lostKey": "Ní féidir le meaisín a chaill a eochair a thaifead a éileamh arís. Déantar dínasc air agus nascadh arís mar ríomhaire nua. Ar an taobh eile, is idirbheart amháin é athrú eochair, sínithe ag an sean-eochair agus ag an eochair nua araon."
     },
     "descriptor": {
@@ -129,7 +129,7 @@
   },
   "install": {
     "heading": "Nessie Computer a shuiteáil agus foireann a nascadh",
-    "summary": "Suiteáil CLI Mac le Homebrew, aipeanna Mac le casks Homebrew, CLI Linux trí APT nó DNF, nó Nessie Computer do Windows le WinGet. Tá a cheadanna féin ag gach foireann nasctha, stóráilte ar an ríomhaire. Rialaíonn Nessie rochtain laistigh den fhoireann; ní féidir leis acmhainní áitiúla a athrú.",
+    "summary": "Íoslódáil Nessie Computer do Mac Apple silicon nó Windows x64, nó úsáid na pacáistí x64 Debian nó Fedora. Tá a shocruithe áitiúla féin ag gach foireann nasctha. Úsáid Nessie chun bainistíocht a dhéanamh ar cé atá in ann an ríomhaire a úsáid, agus Nessie Computer chun na hacmhainní áitiúla is féidir leo a úsáid a bhainistiú.",
     "guide": "Tá treoir na <setup>suiteála</setup> ina bhfuil na orduithe beachta, sreabhadh an chóid ocht ndigit, socruithe áitiúla, tosú, nuashonruithe agus baint.",
     "proven": {
       "heading": "Cé chomh fada agus a cruthaíodh gach ardán i ndáiríre",
@@ -139,8 +139,8 @@
   "security": {
     "heading": "Slándáil agus coimeád",
     "root": {
-      "heading": "Fréamh spás oibre amháin, agus fanann a chosán ar an meaisín",
-      "selection": "Roghnaíonn péireáil fréamh spás oibre canónach amháin dó go díreach: eolaire amháin, ní tacar fillteán, agus ní a sinsear is gaire dá chéile riamh. Insítear do Nessie ainm bunúsach na fréimhe, ionas gur féidir le duine an teorainn a aithint sa chomhéadan; fanann an cosán iomlán sa staid mheaisín nach bhfeiceann ach an t-úinéir agus ní uaslódáiltear riamh é. Is féidir an fhréamh a athrú, ach amháin tar éis gach dréacht agus gaineamhbhosca áitiúil a bhaint, agus cruthaítear leagan nua den tuairisceoir a théann tríd an athbhreithniú daonna céanna is a dhéanfaí ar aon athrú beartais eile. Ní féidir leis leathnú ina thost go dtí eolaire sinsir.",
+      "heading": "Fillteáin a chomhroinneann tú ón ríomhaire",
+      "selection": "In Nessie Computer, roghnaigh an fhoireann agus oscail <strong>Access</strong> › <strong>Folders</strong>. Comhroinn na fillteáin a theastaíonn ón bhfoireann amháin. Teastaíonn fillteán amháin go díreach ó orduithe bosctha gainimh, seisiúin códaithe agus an brabhsálaí bosctha gainimh.",
       "paths": "Ní ghlacann oibríochtaí comhaid ach le cosáin choibhneasta. Diúltaíonn siad do thrasnú agus do gach comhpháirt nasc siombalach, athseiceálann siad go bhfuil an fhréamh chumraithe fós ina eolaire simplí, agus tugann siad ar ais torthaí struchtúrtha teoranta nach bhfuil cosán óstaigh iontu."
     },
     "writes": {
@@ -167,7 +167,7 @@
       "immediate": "Tagann rochtain gníomhaire agus roinnt i bhfeidhm láithreach ar an leathanach féin, gan leanúint ceadaithe, gan spreagadh pasfhocail nó céim fíordheimhnithe nua. Ar chluaisín <strong>Gníomhairí</strong> an ríomhaire, casann bainisteoir rochtain gníomhaire chuig an meaisín ar nó as go díreach; ar <strong>Daoine</strong> tugann siad Is féidir leo úsáid nó Riarthóir do dhuine, nó leathnaíonn siad úsáid go tionscadal nó go gach duine san fhoireann reatha, ar an mbealach céanna. I do chomhrá cúntóra pearsanta féin — ann amháin, ní riamh i gcainéal comhroinnte, i bpost sceidealta nó i rith gníomhaire eile — is féidir leis an gcúntóir athrú rochtana gníomhaire nó sannta a ullmhú ina ionad, rud a phostálann cárta deimhnithe sa chomhrá sin; ní athraíonn rud ar bith go dtí go brúann tú Ceadaigh rochtain air, agus ní deimhniú é téacs comhrá riamh.",
       "password": "Teastaíonn athiontráil do phasfhocail reatha ó dhá athrú fós ag an nóiméad na deimhnithe: sannadh a ullmhaíonn cúntóir a thugann an meaisín do dhuine, seachas do ghníomhaire; agus beartas seasta a ligeann do chomhghleacaithe orduithe a thosú air mar a úinéir, an beartas oibre ticéad gan mhaoirsiú. Ní iarrtar aon cheann de sin ar dhíchnascadh nó ar bhaint meaisín d’aon ghnó, mar ní chóir go mbeadh lasc marfach níos deacra a bhaint amach ná an rud a stopann sé. Tarraingíonn athbhreithniú an ardaithe cuid de i gcónaí. Taifeadann an rian iniúchta an duine gníomhach agus ranníocaíocht an chúntóra ar leithligh.",
       "states": "Bogann ríomhaire trí thacar beag, follasach de stáit:",
-      "lifecycle": "Coinníonn roghchlár <strong>Cas as nó bain</strong> ar leathanach an ríomhaire gach athrú saolré: <strong>Cas as go ceann tamaill</strong>, <strong>Cas air</strong>, <strong>Dínasc</strong> agus <strong>Bain ó Nessie</strong>. Fágann casadh as an ríomhaire ar líne, ach stopann sé ó orduithe a ghlacadh; taispeánann Nessie <strong>Casta as</strong> é. Is féidir lena úinéir é a chur ar sos i Nessie Computer féin freisin; taispeánann Nessie <strong>Curtha ar sos ar an ríomhaire</strong> é ansin agus ní sheolann sé aon rud chuige go dtí go n-atosaítear é ann. Cuireann dínasc a dhintiúir neamhbhailí agus gach láimhseán iarrthóra fhanacháin, agus ní féidir é a chur ar ceal — déantar ríomhaire dínasctha a nascadh arís mar cheann nua. Déanann Bain an rud céanna agus baineann sé an ríomhaire den liosta freisin; murab ionann agus dínasc, cuirtear ar fáil é cibé staid a bhíonn ar an ríomhaire, críochnaithe agus dínasctha cheana san áireamh, mar is é an t-aon bhealach as an liosta. Tá draenáil — obair atá aige a chríochnú sula stopann sé ag glacadh níos mó — ina staid thríú fíor sa phrótacal, agus is féidir leis an gcomhéadan staid a thaispeáint ar ríomhaire, ach ní thosaíonn aon rud anseo ceann: ní thosaíonn ach glao díreach chuig an API. Gach athrú rochtana deimhnithe agus gach aistriú saolré, draenáil san áireamh, méadaíonn freisin dobharsc nasctha an ríomhaire, ionas go dteipeann ar a chéad vótaíocht rialaithe eile — ar a mhéad soicind amháin ina dhiaidh sin — agus stopann sé gach aoi bheo sula bhféadfaidh sé athnascadh. Ní iarratas é cúlghairm nach féidir leis an meaisín neamhaird a dhéanamh de."
+      "lifecycle": "Oscail <strong>Turn off or remove</strong> ar leathanach an ríomhaire. Úsáid <strong>Turn off for now</strong> chun obair nua a stopadh agus <strong>Turn on</strong> chun atosú. Cuireann <strong>Disconnect</strong> deireadh leis an bpéireáil. Baineann <strong>Remove from Nessie</strong> an ríomhaire den liosta freisin. Má chuir tú ar sos é ar an ríomhaire, atosaigh ansin é."
     }
   },
   "operating": {
@@ -198,7 +198,7 @@
       "stopping": "Is cosán grámhar é stopadh atá faoi úinéireacht Nessie Computer, ní marú. Glacann sé comhartha scoir, stopann sé gach seisiún aoi, scaoileann sé a léasa agus scoireann sé. Ar Linux fanann an aonad cúig soicind dhéag ar bhuiséad scriosta deich soicind, agus ní ardaíonn sé go marú do-ghabhála riamh — mar go bhfágann próiseas a maraíodh le linn an scriosta micre-VM agus forleagan spáis oibre gan aon rud fágtha chun iad a ghlanadh. Is féidir stop a bhíonn ag crochadh a fheiceáil sa <code>systemctl --user status</code> in ionad a bheith ciúin, agus is cinneadh daonna d’aon ghnó é ardú.",
       "linux": "Chun pacáiste Linux a bhaint:",
       "windows": "Ar Windows, stopann agus baineann <code>msiexec /x</code> an tseirbhís, a iontrálacha clárlainne agus an iontráil tosaithe. Ar an dá ardán fágtar staid an nasc d’aon ghnó ina dhiaidh — <linuxState/> ar Linux agus <windowsState/> ar Windows. Is eochair mheaisín agus athbhreithniú beartais sínithe é nasc, agus ní iarraidh é clár a dhí-shuiteáil chun iad a scriosadh; aimsíonn athshuiteáil iad san áit a raibh siad. Scrios an eolaire de láimh chun nasc a dhearmad, agus dínasc an ríomhaire in Nessie chun deireadh a chur leis ón taobh eile.",
-      "forget": "Tairgeann Nessie Computer <strong>Dínasc</strong> do gach foireann mar ghníomh den chéad scoth: stopann sé obair na foirne sin, baineann sé an eochair mheaisín agus roghnú an fhillteáin, agus scriosann sé go buan na cóipeanna dréacht áitiúla tar éis deimhnithe amháin — agus fágtar taifead an fhreastalaí agus a stair iniúchta ag úinéir le coinneáil nó le cúlghairm."
+      "forget": "Chun rochtain foirne a chríochnú ón meaisín, roghnaigh an fhoireann sin in Nessie Computer agus roghnaigh <strong>Disconnect…</strong>. Baineann sé seo an ceangal áitiúil agus athruithe comhaid neamhcheadaithe. Má bhí an ríomhaire as líne, d’fhéadfadh an sean-taifead a bheith le feiceáil in Nessie fós. Úsáid <strong>Remove from Nessie</strong> ar an taifead sin chun é a bhaint den liosta."
     },
     "failures": {
       "heading": "Teipeanna coitianta",
@@ -233,5 +233,17 @@
         }
       ]
     }
+  },
+  "computers": {
+    "title": "Aimsigh do ríomhairí",
+    "text": [
+      "Roghnaigh d’fhoireann, ansin oscail <strong>Admin</strong> › <strong>Computers</strong> nó oscail roghchlár d’avatar agus roghnaigh <strong>Your settings</strong> › <strong>Your computers</strong>. Mura bhfuil ríomhaire ceangailte agat, tiocfaidh tú ar an gcluaisín suiteála. Roghnaigh <strong>Computers</strong> chun meaisíní atá comhroinnte leat cheana a fheiceáil.",
+      "Taispeánann an liosta stádas gach ríomhaire, cathain a chonacthas an uair dheireanach é, conas is féidir leat é a úsáid agus cé mhéad seisiún is féidir leat a oscailt. Aithníonn <strong>Yours</strong> meaisín a cheangail tú. Ainmníonn ríomhaire comhroinnte a úinéir, foireann nó tionscadal nuair a bhfuil rochtain agat ar an eolas sin."
+    ],
+    "items": [
+      "Oscail sraith le haghaidh <strong>Overview</strong>, stádas ceangail an ríomhaire agus cad is féidir leis a dhéanamh. Úsáid <strong>Sessions</strong> sa cheanntásc chun seisiúin trasna do ríomhairí a aimsiú.",
+      "Maidir le ríomhairí tionscadail, oscail <strong>Settings</strong> › <strong>Computers</strong> an tionscadail sin. Má theastaíonn do chead ó athrú fillteáin áitiúil, úsáid <strong>Review edits</strong> os cionn an liosta.",
+      "Ciallaíonn <strong>Online</strong> go bhfuil an meaisín ceangailte. Seiceáil <strong>People</strong> agus <strong>Agents</strong> ar leathanach an ríomhaire le haghaidh rochtana. Má tá an meaisín <strong>Offline</strong> nó <strong>Turned off</strong>, lean <recovery>Athchuir ríomhaire ar líne</recovery>."
+    ]
   }
 }

@@ -25,7 +25,8 @@
         "Lees de notitie wanneer de import klaar is: <strong>Geïmporteerd zonder dat er iets verloren ging.</strong>, of een lijst met alles wat deze versie niet kan overnemen."
       ],
       "after": [
-        "Oude .xls-bestanden kunnen niet worden geïmporteerd. Open ze in Excel, sla ze op als .xlsx en upload dat."
+        "Oude .xls-bestanden kunnen niet worden geïmporteerd. Open ze in Excel, sla ze op als .xlsx en upload dat.",
+        "Kies <strong>Hiervan een tabel maken</strong> om de spreadsheet als lijst met getypeerde kolommen te gebruiken. <tables>Importeer hem in Tabellen</tables> om met een afzonderlijke kopie van de laatst opgeslagen versie te werken."
       ]
     },
     "edit": {
@@ -41,7 +42,8 @@
     "together": {
       "title": "Samen werken",
       "text": [
-        "Iedereen met de spreadsheet open ziet elkaars wijzigingen terwijl ze gebeuren, en ziet bovenaan wie erin zit. Valt je verbinding weg, dan kun je doortypen: je bewerkingen wachten en worden verzonden zodra je weer online bent."
+        "Iedereen die de spreadsheet open heeft, ziet elkaars wijzigingen terwijl ze gebeuren en ziet bovenaan wie erin zit. Valt je verbinding weg, dan kun je blijven typen. Nessie verstuurt je in de wachtrij geplaatste bewerkingen zodra je weer online bent.",
+        "Verplaatst of verwijdert iemand rijen terwijl een bewerking wacht, dan probeert Nessie die op de juiste plek toe te passen. Meldt Nessie dat een bewerking niet opnieuw kon worden toegepast, controleer dan de betrokken rijen voordat je die opnieuw invoert."
       ]
     },
     "versions": {
@@ -63,7 +65,8 @@
         "Druk op <strong>Downloaden</strong>."
       ],
       "after": [
-        "Rijen die een filter verbergt, blijven in het bestand verborgen, maar het filter zelf wordt niet opgeslagen."
+        "In de Excel-werkmap blijven door een filter verborgen rijen verborgen. De werkmap bewaart de filterregels niet.",
+        "Volg in de geïnstalleerde telefoonapp de <downloads>zelfde opslagstappen als voor andere Docs-downloads</downloads>."
       ]
     },
     "agents": {

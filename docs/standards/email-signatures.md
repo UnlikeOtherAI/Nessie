@@ -1,8 +1,11 @@
 # Company email signatures
 
-An organisation owner or admin designs one company signature for people's and
-agents' outgoing email. Each address can follow the company setting or make
-its own choice. The wire contract is
+The company default is used for people and agents who follow the company's
+signature settings. Organisation admins can also publish named signatures for
+everyone. Team admins can manage named signatures for their own team, and
+organisation admins can manage those signatures from the same team. Each
+person can select their own template for the current team. An address can
+still control whether a signature is included. The wire contract is
 `packages/schemas/src/email-signature.ts`; the plan that introduced it is
 [docs/plans/2026-10-21-email-signatures.md](../plans/2026-10-21-email-signatures.md).
 
@@ -11,6 +14,8 @@ its own choice. The wire contract is
 | What | Store | Written by |
 | --- | --- | --- |
 | Template, design and company default | `EmailSignatureTemplate`, one row per organisation, with Markdown, `{KEY}` merge fields, `design` and `applyToAll` | Owner/admin, `PUT /api/email-signature/template` |
+| Named signatures | `NamedEmailSignature`, scoped to the organisation or selected team | Organisation and team managers, `POST /api/email-signature/templates` and `PUT` / `DELETE /api/email-signature/templates/:signatureId` |
+| Personal template choice | `EmailSignatureChoice`, keyed by team and person | The signed-in person, `PUT /api/email-signature/choice` |
 | Merge fields (key + label) | `EmailSignatureField`; `POSITION` and `PHONE` seeded with the template row on the first read | Owner/admin, `POST`/`PATCH`/`DELETE /api/email-signature/fields` |
 | A person's values | `EmailSignatureValue` (organisation, person, field); deleting a field deletes its values | The person, or an owner/admin, `PUT /api/email-signature/values/:userId` |
 | Published pictures | `EmailSignatureImage`: an unguessable id → the attachment | Saving the template |
@@ -31,19 +36,28 @@ reads a stale local profile mirror. A line containing only the empty field is
 omitted.
 The person selector reads the current team roster in UOA mode and shows a
 translated unnamed-member label when the provider has no display name or
-address. The signature previews apply the same empty-name rule as the sender.
+address. The previews of actual sender details apply the same empty-name rule as the sender.
 
 ## Design and coverage
 
-**Admin › Email addresses › Company signature** owns the template. **Start from a design** or **Change design** offers **Simple**, **Logo on the left**, **With a banner** and **Compact**. The gallery sets the design and can seed an empty template with sample merge fields. It preserves existing wording. A design arranges the logo above or to the left of the details, with an optional accent colour, divider, linked logo or banner, and small print. Select a picture in the details to use **Add link** or **Describe the picture**.
+**Admin › Email addresses › Email signatures** owns the template. **Start from a design** or **Change design** offers **Simple**, **Logo on the left**, **With a banner** and **Compact**. The gallery sets the design and can seed an empty template with sample merge fields. It preserves existing wording. A design arranges the logo above or to the left of the details, with an optional accent colour, divider, linked logo or banner, and small print. Select a picture in the details to use **Add link** or **Describe the picture**.
 
 **Use on every email address** sets `applyToAll` for inherited addresses. The migration sets it to `false` for templates that already have non-blank Markdown. Existing blank templates and new rows default to `true`. **Use the company signature** on an address saves an explicit choice. **Follow company setting** clears that override. Coverage counts addresses visible through the reader's selected-team account and hosted-mailbox authority, using the effective setting and whether the template has content. A failed count shows **Address count unavailable**. A body-only save from an older client preserves the current design, its published pictures and `applyToAll` when those fields are omitted.
 
 The address settings are a second doorway into the template. In a composer with no configured template, an owner or admin sees **Add a company signature**. For an address whose effective setting is off, a manager can use **Turn on signature** beside **The signature is off for this address.** Mail compose also supports a one-email override.
 
+The same tab lists signatures by scope and labels the example preview. A
+person can choose in **Your settings › Profile** or under the composer.
+`GET /api/email-signature/catalog` returns organisation signatures and the
+selected team's signatures, plus that person's choice. Deleting a signature
+clears the choices that refer to it. Human sends resolve the choice against
+the sending team and fall back to the company default. The mailbox switch
+still decides inclusion. The picture publisher keeps an attachment available
+while any saved template references it.
+
 ## Paired MCP tools
 
-Use **Admin › Email addresses › Company signature** to see the design and the
+Use **Admin › Email addresses › Email signatures** to see the design and the
 company default. The signature section of each address shows its own switch.
 A paired program uses the same permissions as the person who connected it.
 

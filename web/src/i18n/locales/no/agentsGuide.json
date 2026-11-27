@@ -3,9 +3,9 @@
   "where": {
     "title": "Slik finner du den",
     "items": [
-      "<strong>Admin</strong> i den venstre menyen → <strong>Agenter</strong>. Listen har tre faner: <strong>Mine</strong>, <strong>Delte</strong> og <strong>Innebygde</strong>.",
+      "Velg teamet ditt, og åpne deretter <strong>Admin</strong> → <strong>Agenter</strong>. Bruk <strong>Mine</strong> for dine private agenter, <strong>Delte</strong> for teamagentene du kan se, og <strong>Innebygde</strong> for agenter som følger med Nessie.",
       "<strong>Ny agent</strong> øverst i listen, eller menyen <strong>Opprett</strong> → <strong>Agent</strong>, starter en ny.",
-      "Velg en agent i listen for å åpne siden. <strong>Åpne samtale</strong> på siden snakker med den.",
+      "Velg en agent i listen for å åpne siden. Hvis den tilbyr <strong>Åpne samtale</strong>, bruker du det for å snakke med den. Bytt til <strong>Agentbutikken</strong> fra samme skjerm for å finne agenter du kan legge til i teamet ditt.",
       "I en samtale med én agent åpner <strong>Åpne agentside</strong> i tittellinjen siden. På en liten skjerm ligger den under <strong>Flere sidehandlinger</strong>."
     ]
   },
@@ -93,6 +93,32 @@
       "note": "Salgssjefen ber ikke om noe av dette."
     }
   },
+  "store": {
+    "title": "Finn og del kopier i Agentbutikken",
+    "intro": "Agentbutikken lar deg legge til en kopi av en agent noen har publisert, eller klargjøre en av dine egne agenter for andre. Kopien har egne innstillinger og egen tilgang i teamet som legger den til.",
+    "install": {
+      "title": "Legg til en agent noen har publisert",
+      "figureAlt": "En oppføring i Agentbutikken med fanen Kontroller åpen og knappen Legg til i teamet mitt synlig.",
+      "figureCaption": "Åpne Kontroller for å se når oppføringen ble kontrollert, og om Nessies ansatte har gjennomgått den.",
+      "steps": [
+        "Bytt til teamet som trenger agenten. Åpne <strong>Admin</strong> → <strong>Agenter</strong> → <strong>Agentbutikken</strong> → <strong>Bla gjennom</strong>. Søk etter navn, eller avgrens resultatene med <strong>Hvem er den for</strong> og <strong>Kategori</strong>.",
+        "Åpne oppføringen og les <strong>Hva er inni</strong> for de nøyaktige instruksjonene. Se på <strong>Kontroller</strong> for å se hva som ble kontrollert, og om Nessies ansatte har gjennomgått det.",
+        "Velg <strong>Legg til i teamet mitt</strong>. Angi navn, modell og <strong>Hvem kan bruke den</strong>. Velg hvilket valgfritt materiale som skal tas med, og hvilke verktøy eller tilkoblede apper den kan bruke. Instruksjonene blir alltid tatt med. I dette trinnet velger du om kopien skal være privat eller delt.",
+        "Trykk på <strong>Legg til agent</strong>. Åpne fanen <strong>Om</strong> og se under <strong>Fra Agentbutikken</strong> etter tilkoblinger eller tillatelser den fortsatt trenger. Hvis noen av minnene du valgte, ikke ble lastet inn, bruker du <strong>Last inn resten</strong>."
+      ],
+      "after": "Utgiverens legitimasjon, historikk og tillatelser blir hos originalen. Eventuelle inkluderte tidsplaner kommer avslått. Hvis <strong>Se hva som er endret</strong> vises, finnes en nyere versjon. Kopien din beholder den nåværende versjonen."
+    },
+    "publish": {
+      "title": "Publiser en kopi av agenten din",
+      "steps": [
+        "Åpne en agent du administrerer, og velg <strong>Publiser til Agentbutikken</strong>, eller åpne <strong>Agentbutikken</strong> og velg <strong>Publiser agenten din</strong>.",
+        "Fyll ut oppføringen. Under <strong>Hvem kan legge den til</strong> velger du <strong>Teamet ditt</strong> eller <strong>Organisasjonen din</strong>. En organisasjonseier eller administrator kan også velge <strong>Offentlig</strong> for innloggede medlemmer i hele denne Nessie-instansen. Offentlige oppføringer må gjennomgås av Nessies ansatte.",
+        "Under <strong>Hva blir med</strong> velger du materialet du vil dele, og deretter <strong>Klargjør for publisering</strong>. Begge instruksjonsdokumentene blir tatt med. Velg bare dokumenter og innlært materiale som målgruppen din kan lese.",
+        "Les den klargjorte teksten. Rediger eller utelat alt kontrollene krever at du retter. Når du blir bedt om å ta en avgjørelse, går du gjennom avsnittet før du godkjenner det. Publiser når kontrollene er fullført, eller send en offentlig versjon til gjennomgang."
+      ],
+      "after": "Gå tilbake til <strong>Agentbutikken</strong> → <strong>Dine</strong> for å fortsette på et utkast eller kontrollere en innsending. På en agent som er oppført, åpner du <strong>Administrer</strong> for å publisere en ny versjon eller velge <strong>Trekk tilbake fra butikken</strong>. Tilbaketrekking stopper nye installasjoner. Kopier som allerede er lagt til, fortsetter å fungere. Innebygde agenter, midlertidige hjelpere, agenter for eksterne produkter og agenter som bruker en modell på din egen datamaskin, kan ikke publiseres."
+    }
+  },
   "page": {
     "portrait": "Velg blyanten på en agents portrett for å laste opp et bilde eller tegne et nytt i teamets portrettstil, eller i en annen stil for det ene portrettet. Forhåndsvis det før du lagrer. En ny tegning belastes teamet.",
     "title": "Agentens side",
@@ -105,7 +131,7 @@
       "<strong>Utløsere</strong> — alt som vekker den: planer, hendelser, webhooks og manuelle starter. Se <automations>utløsere og automatisering</automations>.",
       "<strong>Avansert</strong> — det du sjelden åpner: <strong>Dokumenter</strong>, <strong>Minner</strong>, <strong>Tilgang</strong> (hva den kan bruke og hvem som kan bruke den) og <strong>Aktivitet</strong> (samtaler og kjøringer som mislyktes), deretter bryteren for gjøremål og sletting av agenten."
     ],
-    "header": "Øverst på siden snakker <strong>Åpne samtale</strong> med agenten, og <strong>Publiser til Agentbutikken</strong> tilbyr en kopi av den til andre. På en agent du ikke kan endre, lager <strong>Opprett en kopi du eier</strong> din egen kopi å tilpasse. Under navnet, på hver fane, viser siden hva agenten gjør nå, med <strong>Stopp</strong> mens den jobber, og hvem som administrerer den.",
+    "header": "Øverst på siden er <strong>Åpne samtale</strong> tilgjengelig for agenter du kan snakke direkte med. Hvis du kan se en delt agent, men ikke redigere den, bruker du <strong>Opprett en kopi du eier</strong> for å lage din egen kopi. Under navnet, på hver fane, kan du se hva agenten gjør og hvem som administrerer den. <strong>Stopp</strong> vises mens den arbeider.",
     "figureAlt": "Agentens side på fanen Om, med raden av faner fra Om til Avansert",
     "figureCaption": "En agents side. Hver fane er én del av oppsettet.",
     "assistantTitle": "Få hjelp til å endre en agent",
@@ -140,7 +166,8 @@
       "<strong>Instruksjonene</strong>, på fanen <strong>Om</strong>, er der hver kjøring starter. Si hva agenten er til for, hvordan den skal jobbe og når den skal spørre. De lagres som agentens dokument <code>AGENTS.md</code>. Preferanser som agenten lærer i en samtale, blir i minnet. Du kan endre agentens faste instruksjoner her.",
       "<strong>Flere alternativer</strong> under instruksjonene inneholder <strong>Stemme og tone</strong>: hvordan agenten snakker med folk (velg en stil, for eksempel <strong>Kort og direkte</strong>, og rediger ordlyden etterpå), og stemmen den snakker med i et anrop. Arbeidsstilen lagres i <code>personality.md</code>.",
       "<strong>Avansert</strong> → <strong>Dokumenter</strong> er agentens eget dokumentområde. Legg referansemateriale der, så leser den det når den jobber. Et dokument kan deles smalere enn agenten.",
-      "Hold hemmeligheter utenfor instruksjoner og dokumenter: alle som kan lese agentens dokumenter, kan lese dem."
+      "Hvis <strong>Om</strong> viser <strong>Gjenopprett nødvendige instruksjoner</strong>, har noen arkivert en fil agenten trenger. Personen som administrerer agenten, kan velge <strong>Gjenopprett nødvendig fil</strong> for å gjenopprette den med den lagrede historikken.",
+      "Hold hemmeligheter borte fra instruksjoner og dokumenter. Alle som kan lese agentens dokumenter, kan lese dem."
     ]
   },
   "skills": {
@@ -161,10 +188,10 @@
       "<strong>Kodingsøkter</strong> — separate tillatelser for å lese og styre økter. Å slå på en tillatelse gjør ikke en operasjon som ikke støttes, tilgjengelig.",
       "<strong>Skybrowser</strong> — lar agenten bruke nettsteder i teamets nettleser. En eier eller administrator i organisasjonen slår den på. Se <browsers>agenter med nettlesere</browsers>.",
       "<strong>E-post</strong> — gir agenten en egen e-postadresse.",
-      "<strong>Maskiner, apper og forskning</strong> — hvilke maskiner den kan jobbe på, velges på hver maskins fane <strong>Agenter</strong>, hvilke tilkoblede apper på hver apps <strong>Agenter med tilgang</strong>, og forskning på forskningstjenestens side. Hver linje lenker dit.",
+      "<strong>Datamaskiner, apper og research</strong> lenker til stedene der du gir tilgang. Bruk fanen <strong>Agenter</strong> på en datamaskin, <strong>Agenter med tilgang</strong> for en app, eller researchtjenestens side. Hvis du vil la agenten bruke en konto du har koblet til, følger du lenken til <strong>Tilkoblede kontoer</strong> og administrerer tilgangen på selve kontoen.",
       "<strong>Clients-kanaler</strong> — hver Clients-kanal agenten er på i dette teamet: typen, agentens rolle der, om agenten har instruksjoner for den, og for en nettsidechat mappene den svarer fra og dagens automatiske svar. Hver rad åpner kanalens side, der rollen og instruksjonene endres. Delen sier også: “Når denne agenten svarer besøkende på nettsiden, kan den bare bruke de valgte svarmappene og verktøyene for kundesvar.”"
     ],
-    "check": "<strong>Kontroller tilgang</strong> forklarer med enkle ord hva agenten kan nå, og hvorfor.",
+    "check": "Hvis du har systemadministratortilgang i UnlikeOtherAI, tilbyr <strong>Verktøy og apper</strong> <strong>Sjekk tilgang</strong> for å se hva agenten kan nå, og hvorfor.",
     "protected": "Skynettleser, prosjekter og andre beskyttede verktøy er det en eier eller administrator i organisasjonen som gir tilgang til.",
     "figureAlt": "Agentens tilgang, åpnet fra Avansert, med brytere for verktøyene og de tilkoblede appene",
     "figureCaption": "Tilgang: hver bryter lagres når du trykker på den."
@@ -300,15 +327,22 @@
       "<strong>Delt</strong> — agenten kan jobbe i delte kanaler. Folk som kan se disse kanalene, kan finne den; folk som kan legge ut der, kan henvende seg til den. Legg den til i en kanal fra kanalens <strong>Detaljer</strong> → <strong>Agenter</strong>.",
       "Om en agent er privat eller delt, velges når den opprettes, og kan ikke endres etterpå."
     ],
-    "ownershipIntro": "<strong>Avansert</strong> → <strong>Tilgang</strong> → <strong>Hvem som kan bruke den</strong> sier hvem som administrerer agenten:",
+    "ownershipIntro": "Åpne <strong>Avansert</strong> → <strong>Tilgang</strong> → <strong>Hvem kan endre den</strong> for å se hvem som administrerer agenten:",
     "ownership": [
-      "<strong>Eid av deg</strong> — du, og eiere og administratorer i organisasjonen, kan endre den.",
+      "<strong>Du eier</strong> betyr at du kan endre agenten. Organisasjonseiere og administratorer kan også endre en delt agent du eier.",
       "<strong>Overfør eierskap til teamet</strong> — alle som kan nå agenten gjennom en kanal, kan da redigere instruksjonene, modellen, verktøyene og grensene. Den vises som <strong>Eid av teamet</strong>.",
       "<strong>Ta eierskap</strong> — gjør en teameid agent til din igjen, slik at bare du og eiere og administratorer i organisasjonen kan redigere den."
     ],
-    "store": "For å gi andre team en kopi, publiser den i <strong>Agentbutikken</strong> (<strong>Admin</strong> → <strong>Agentbutikken</strong>). Publisering lager en ferdig kopi: den som installerer den, får en egen, uavhengig agent, og din agent og dens tilgang forblir dine. For å beholde en agent som en fil, åpne <strong>Avansert</strong> på siden til agenten og velg <strong>Last ned som pakke</strong>. Filen inneholder agenten og underagentene med instruksjonene, innstillingene, verktøyene, dokumentene, sjekklistene, ferdighetene og bildene, men ikke det agenten og underagentene har samlet inn mens de jobbet: ingen samtaler, minner, poster, innlogginger eller nøkler.",
+    "store": "Hvis du vil gi andre en kopi, <store>publiserer du den i Agentbutikken</store>. Hvis du vil beholde en agent som fil, åpner du <strong>Avansert</strong> og velger <strong>Last ned som pakke</strong>. Pakken kan inneholde underagentene, instruksjonene, innstillingene, dokumentene, sjekklistene, ferdighetene og bildene. Samtaler, minner, kundeposter, innlogginger og nøkler blir ikke med i pakken.",
     "figureAlt": "Agentens tilgang, åpnet fra Avansert: hvem som kan bruke den, hvem som kan endre den, og knappen Overfør eierskap til teamet",
     "figureCaption": "Tilgang: hvem som kan bruke agenten og hvem som kan endre den."
+  },
+  "supervision": {
+    "title": "Velg hvilke agenter et medlem under tilsyn kan bruke",
+    "items": [
+      "Teamadministratorer kan åpne <strong>Admin</strong> → <strong>Personer</strong> → <strong>Medlemmer</strong> i medlemmets team og velge personen. Under <strong>Agenter de kan bruke</strong> krysser du av for agentene de kan snakke med. La alle boksene stå tomme for å tillate alle agentene de ellers kan bruke. Deres personlige assistent er fortsatt tilgjengelig. Se <memberRules>veiledning, tidsrom og tillatte agenter</memberRules>.",
+      "Når en samtale er under tilsyn, ser medlemmet <strong>Administratorer i dette teamet kan lese denne samtalen.</strong> Administratorer har skrivebeskyttet tilgang gjennom <strong>Les samtaler</strong> på medlemmets side. Medlemmets egne samtaler med den personlige assistenten forblir private. Se <supervision>hvordan tilsyn fungerer</supervision>."
+    ]
   },
   "memories": {
     "title": "Det den husker",
@@ -316,11 +350,11 @@
     "items": [
       "<strong>Dine</strong> inneholder hvordan du vil bli behandlet, og det agenten lærte sammen med deg. <strong>Delt med teamet</strong> inneholder det den tar vare på for alle.",
       "Noe du nevner om deg selv i forbifarten, for eksempel et kosthold, timene du er borte eller en beløpsgrense, huskes atskilt fra oppgaven du spurte om. Agenten har det deretter i tankene når du spør om noe annet, og bare når det er du som spør.",
-      "Velg et minne for å se hvor det ble lært. <strong>Korriger</strong> lagrer rettelsen din som et utkast, og versjonen som er i bruk, forblir i bruk til da. <strong>Glem</strong> fjerner det for alle det ble lagret for.",
-      "Bryteren <strong>Behold minner for denne agenten</strong> stopper læringen. Eksisterende minner er fortsatt lesbare, så du kan glemme dem.",
+      "Velg et minne for å se hvor det ble lært. For et innlært minne lagrer <strong>Korriger</strong> vanligvis et utkast mens den nåværende versjonen fortsatt er i bruk. En korrigering av en ubekreftet lokal prosedyre må kontrolleres på nytt. For et minne du uttrykkelig ba agenten lagre, erstatter <strong>Oppdater minne</strong> den lagrede versjonen.",
+      "Slå av <strong>Behold minner for denne agenten</strong> for å hindre den i å lære gjenbrukbare prosedyrer og bruke minnetjenesten. Du kan fortsatt lese eller glemme eksisterende minner. <strong>Lagrede minner</strong> du ba den beholde, er fortsatt tilgjengelige når innlærte minner er slått av eller frakoblet.",
       "Når du forteller en agent at noe den har lært har endret seg, som en ny prosess eller en ny verdi, beholder den den nye versjonen og slutter å bruke den gamle. For å se hvordan noe var tidligere, spør du agenten; den kan liste de tidligere versjonene med datoene de ble endret."
     ],
-    "note": "Du ser bare minner som er lært der du kan åpne.",
+    "note": "Du ser bare minner som er lært på steder du kan åpne. Bruk Glem for å fjerne hver versjon for alle den ble beholdt for. Meldinger som allerede er sendt i samtaler, blir der.",
     "figureAlt": "Agentens minner, åpnet fra Avansert: bryteren Behold minner for denne agenten, og listene Dine og Delt med teamet",
     "figureCaption": "Minner: les, korriger eller glem det agenten har lært."
   },

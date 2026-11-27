@@ -30,7 +30,7 @@
       "Zaloguj się w Microsoft i zaakceptuj. Wrócisz do Nessie, a Twoje konto pojawi się w sekcji <strong>Konta</strong>."
     ],
     "after": [
-      "Aby później dodać uprawnienie, otwórz konto i wybierz obok niego <strong>Przyznaj</strong>. <strong>Zablokuj</strong> wyłącza je w Nessie."
+      "Aby później zmienić dostęp, otwórz <strong>Uprawnienia</strong> konta. Wybierz <strong>Przyznaj</strong>, aby poprosić Microsoft o uprawnienie, lub <strong>Zablokuj</strong>, aby wyłączyć je w Nessie."
     ]
   },
   "products": {
@@ -77,6 +77,16 @@
       "Pliki są czytane, a nie kopiowane do Nessie, a plik większy niż 20 MB nie jest czytany.",
       "Agenci zmieniają tylko skoroszyty w Twoim OneDrive. Skoroszyty w SharePoincie można czytać, ale nie zmieniać.",
       "Nessie czyta Twoją pocztę w Outlooku, ale nigdy jej nie wysyła, nie przenosi ani nie usuwa."
+    ]
+  },
+  "recovery": {
+    "title": "Przywróć dostęp lub zmień konta Microsoft",
+    "items": [
+      "Jeśli Twoje konto wskazuje <strong>Wymaga ponownej autoryzacji</strong>, otwórz je z <strong>Twoje ustawienia › Połączone konta</strong>. W sekcji <strong>Status i dane</strong> wybierz <strong>Zaloguj się do Microsoft ponownie</strong> i użyj tego samego konta.",
+      "Jeśli uprawnienie wskazuje <strong>Wymaga zatwierdzenia administratora</strong>, poproś administratora Microsoft 365 o zatwierdzenie Nessie dla Twojej organizacji. Następnie wróć do <strong>Uprawnienia</strong> i poproś o nie ponownie.",
+      "Uprawnienia oznaczone jako <strong>Zablokowane tutaj</strong> pozostają zablokowane po kolejnym logowaniu do Microsoft. Wybierz <strong>Odblokuj</strong>, aby umożliwić agentom ponowne użycie jednego.",
+      "Aby połączyć inne konto, otwórz <strong>Aplikacje › Microsoft 365</strong> i wybierz <strong>Zaloguj się za pomocą innego konta Microsoft</strong>.",
+      "Aby usunąć połączenie, otwórz konto z <strong>Twoje ustawienia › Połączone konta</strong> i wybierz <strong>Rozłącz</strong> w sekcji <strong>Status i dane</strong>. Aby również cofnąć uprawnienie Nessie w Microsoft, usuń Nessie z Twojego konta Microsoft."
     ]
   }
 }

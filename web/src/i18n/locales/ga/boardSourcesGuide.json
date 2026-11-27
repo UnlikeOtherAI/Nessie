@@ -59,7 +59,16 @@
   "linear": {
     "title": "Foirne Linear thar roinnt clár",
     "text": [
-      "Is féidir le nasc Linear foireann iomlán nó tionscadail roghnaithe Linear a iompórtáil, agus clár dá chuid féin a thabhairt do gach tionscadal, sa tionscadal seo nó i dtionscadal eile. Ní féidir ach leis an duine a nasc an cuntas Linear é seo a shocrú. Ar na cláir sin bainistíonn Linear na colúin: a n-ainmneacha, a n-ordú agus stáit nua a leanann Linear, agus úsáidtear an stát beacht Linear le haghaidh bogtha."
+      "Má cheangail tú an cuntas Linear, oscail <strong>Connected sources</strong>, roghnaigh an fhoinse Linear shábháilte agus aimsigh <strong>Linear boards</strong>. Úsáideann an socrú an cuntas atá nasctha cheana."
+    ],
+    "steps": [
+      "Faoi <strong>What to import</strong>, roghnaigh <strong>Whole Linear team</strong> nó <strong>Selected Linear projects</strong>. Maidir le tionscadail roghnaithe, cuir tic leis na tionscadail Linear is mian leat a iompórtáil.",
+      "Roghnaigh tionscadal Nessie agus clár do gach bealach. Roghnaigh clár incháilithe atá ann cheana nó <strong>Create a separate board</strong>.",
+      "Socraigh ceann scríbe do <strong>General</strong> agus <strong>All</strong>. Maidir le hiompórtáil foirne iomláine, coinníonn <strong>General</strong> saincheisteanna gan bealach tionscadail gníomhach. Taispeánann <strong>All</strong> na saincheisteanna is féidir leis an léitheoir a rochtain ar fud na gclár a cuireadh ar bhealach.",
+      "Roghnaigh <strong>Create Linear boards</strong>. Nuair a fhilleann tú ar an socrú seo, sábhálfar athruithe ar na bealaí sábháilte agus tú á ndéanamh."
+    ],
+    "after": [
+      "Rialaíonn Linear ainmneacha agus ord na gcolún. Chun ticéad a bhogadh, tarraing é nó úsáid a réimse <strong>Column</strong>. Roghnaigh staid reatha ó shreabhadh oibre Linear an ticéid sin."
     ]
   },
   "remove": {
@@ -103,6 +112,20 @@
       "Is féidir leat an riail a chumrú tú féin freisin: <strong>Admin</strong> → <strong>Uathoibriúcháin</strong> → <strong>Spreagadh nua</strong>. Roghnaigh an gníomhaire, <strong>Imeacht</strong>, ansin <strong>Saincheist GitHub nua</strong>.",
       "Ní cháilíonn ach saincheisteanna a cruthaíodh tar éis na riail a shuiteáil. Ní thosaíonn iompórtáil saincheisteanna níos sine, tuairimí, eagarthóireachtaí ná seachadtaí athfhillteacha webhook scagadh eile. Faigheann gach saincheist a thagann isteach a comhrá féin sa chainéal roghnaithe.",
       "Is féidir leis an ngníomhaire ticéid an tionscadail a chur i gcomparáid agus lipéid, tosaíocht, tuairimí agus stádas dúnta na saincheiste a theacht isteach a athrú. Scríobhtar lipéid, tuairimí agus dúnadh ar ais chuig GitHub. Fanann tosaíocht in Nessie. Ní thugann scagadh rochtain ríomhaire don ghníomhaire, ná ní thosaíonn sé obair chur chun feidhme."
+    ]
+  },
+  "githubWorkflow": {
+    "title": "Bog saincheisteanna GitHub trí chlár stórtha",
+    "text": [
+      "Tosaíonn clár atá tiomnaithe do stór amháin GitHub le <strong>Open</strong>, <strong>In Progress</strong> agus <strong>Closed</strong>. Má tá ticéid áitiúla nó foinsí eile sa chlár cheana, coinníonn sé a leagan amach."
+    ],
+    "items": [
+      "Bog saincheist go <strong>In Progress</strong> chun an lipéad <code>in-progress</code> a chur in GitHub.",
+      "Bog go <strong>Open</strong> í chun an lipéad a ghlanadh agus an tsaincheist a athoscailt má bhí sí dúnta.",
+      "Bog go <strong>Closed</strong> í chun an lipéad a ghlanadh agus an tsaincheist a dhúnadh in GitHub."
+    ],
+    "after": [
+      "Teastaíonn <strong>Read & write</strong> ó na gluaiseachtaí seo. Nuair a dhúnann duine saincheist in GitHub, feictear í in <strong>Closed</strong> is cuma cén chaoi ar dúnadh í nó an bhfuil an lipéad dul chun cinn fós uirthi."
     ]
   }
 }

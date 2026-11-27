@@ -145,8 +145,11 @@ const parseTeamDirectoryEntries = (
     // product's own domain and 404s silently for the rest.
     const teamSlug = trimString(entry.slug)
     const orgSlug = trimString(entry.orgSlug)
-    const avatarImageUrl = parseAvatarImageUrl(entry.avatarImageUrl, baseUrl)
     if (!organizationId || !teamId || !label) return []
+    // Older directory responses omit the image. The public team URL also serves UOA's generated artwork.
+    const avatarImageUrl = parseAvatarImageUrl(
+      entry.avatarImageUrl ?? `/teams/${encodeURIComponent(teamId)}/avatar`, baseUrl,
+    )
     return [{
       organizationId,
       teamId,

@@ -11,6 +11,23 @@
       "<strong>Dohodno.</strong> Nessie je tudi strežnik MCP <em>server</em>. Agent, ki teče nekje drugje – Claude Code ali Codex na računalniku razvijalca –, lahko kliče vaše table in dokumente. Ta končna točka je <code>POST /mcp</code>, namerno zunaj <code>/api</code>, zato dva nasprotna pomena nista en segment poti narazen."
     ]
   },
+  "connectService": {
+    "title": "Povežite storitev v Aplikacijah",
+    "steps": [
+      "Odprite <strong>Aplikacije › Javna trgovina</strong> in poiščite storitev. Če vam je ponudnik, ki mu zaupate, poslal naslov oddaljenega MCP, izberite <strong>Dodaj aplikacijo po meri</strong>, prilepite URL HTTPS v <strong>Naslov aplikacije</strong> in izberite <strong>Dodaj aplikacijo</strong>.",
+      "Na seznamu aplikacije izberite <strong>Poveži zase</strong>, da jo uporabite v svojih pogovorih. Če aplikacija ponuja <strong>Poveži za projekt ali kanal</strong>, jo izberite, da nastavite povezavo za ta projekt ali kanal.",
+      "Preglejte povezavo in dokončajte prijavo ponudnika. Če aplikacija zahteva ključ, izberite <strong>Dodaj ključ</strong> in ga vnesite v <strong>Ključ API-ja ali žeton</strong>. Nessie ga shrani šifrirano in ga ne prikaže znova.",
+      "Pri povezavi projekta ali kanala uporabite <strong>Agenti z dostopom</strong>, da izberete agente, ki jo lahko uporabljajo."
+    ]
+  },
+  "reconnectService": {
+    "title": "Popravite ali prekinite povezavo storitve",
+    "items": [
+      "Če je bilo okno ponudnika blokirano, v pogovornem oknu povezave izberite <strong>Odpri prijavo ↗</strong>. Prijavite se z računom, ki ste ga nameravali povezati.",
+      "Če povezava pravi <strong>Potrebna je ponovna povezava</strong>, jo odprite na strani aplikacije in izberite <strong>Poveži znova</strong>. Dokončajte prijavo ponudnika ali po pozivu vnesite nov ključ.",
+      "Če želite ustaviti prihodnjo uporabo računa prek aplikacije, odprite povezavo in izberite <strong>Prekini povezavo</strong>."
+    ]
+  },
   "outbound": {
     "heading": "Povezovanje strežnika MCP z Nessie",
     "objects": {
@@ -20,7 +37,7 @@
         "<strong>Vnos v katalogu</strong> je opis strežnika – njegovo ime, prenos, način overjanja. Napisan je enkrat in ga je mogoče deliti.",
         "<strong>Primerek</strong> je ta vnos, nameščen na eni ravni, z poverilnicami, ki do njega sežejo. Namestitev istega vnosa za dve različni ekipi ustvari dva primerka."
       ],
-      "appStore": "Večina ljudi se ne dotika nobenega neposredno. Vrata v skrbniški plošči so trgovina aplikacij na <code>/admin/apps</code>: brska po istem katalogu s skritimi podrobnostmi povezave, <code>Poveži</code> na seznamu pa ustvari primerek. Upravljavci, ki želijo surove predmete, uporabljajo <code>/api/mcp/catalog</code> in <code>/api/mcp/instances</code>.",
+      "appStore": "Odprite <strong>Aplikacije</strong>, da poiščete seznam in upravljate njegove povezave. Operaterji lahko osnovne vnose in primerke berejo na <code>/api/mcp/catalog</code> in <code>/api/mcp/instances</code>.",
       "discovery": "Če strežnika še ni v katalogu, <code>POST /api/mcp/discover</code> sprejme naslov in prebere, kaj strežnik pove o sebi, <code>POST /api/mcp/library/import</code> pa povleče vnos iz javne knjižnice strežnikov. Povezavo ob prvem zagonu je mogoče ustvariti tudi neposredno iz naslova s <code>POST /api/apps/custom</code>."
     },
     "transports": {
@@ -65,77 +82,6 @@
         "<strong>Vrata politike</strong> prihajajo iz pravil politike na paru <code>tool</code>/<code>invoke</code>. Pravilo, ki dovoli klic, lahko nosi <code>requiresApproval</code>, brez preverjene odobritve pa ocena vrne <code>APPROVAL_REQUIRED</code> namesto da bi zagnala. Pravila se ocenjujejo najprej zavrnitev in urejena po ravni."
       ],
       "gap": "Kateri skrbniški zaslon ustvari pravilo politike <code>requiresApproval</code> za orodje – podatkovni model in uveljavljanje sta na mestu, vendar nismo mogli potrditi zaslona, ki takšno pravilo zapiše."
-    }
-  },
-  "inbound": {
-    "heading": "Povezovanje zunanjega agenta z Nessie",
-    "intro": "Drugi smer. Nessie poganja lasten strežnik MCP na <code>POST /mcp</code> prek streamable HTTP in je brez stanja: vsak klic nosi svojo poverilnico in razreši svojega akterja, zato ni seje, s katero bi odjemalca pripeli na eno kopijo. ChatGPT, Claude, Claude Code, Codex ali agent na nečjem prenosniku lahko delajo na vaših tablah, dokumentih in strankah iz katerega koli orodja, ki ga oseba že uporablja. Korak za korakom za vsako aplikacijo je <connect>Povežite ChatGPT, Claude in druge aplikacije z UI</connect>.",
-    "credential": {
-      "heading": "Kaj je povezana poverilnica v resnici",
-      "intro": "To je del, ki ga je treba prav razumeti, ker je očitni miselni model – ključ API s pripetimi dovoljenji – napačen.",
-      "notIdentity": "<strong>Povezana poverilnica ni nikoli identiteta.</strong> Imenuje človeka, vsak klic orodja pa teče kot ta človek, proti istim servisnim funkcijam, ki jih kličejo poti HTTP. Agent zato ne more doseči ničesar, kar oseba, ki mu je posodila poverilnico, ne bi mogla doseči s klikom. Obsegi lahko ta doseg samo zožijo; ni obsega, ki bi ga razširil.",
-      "liveness": "Živost se preveri ob vsakem posameznem klicu, nikoli se ne zaupa žetonu: preklic, poteklost, različica žetona uporabnika, njegovo članstvo v organizaciji in njegova trenutna vloga. Degradacija, deaktivacija ali »odjavi me povsod« pride do naslednjega klica agenta, ne šele ob poteku poverilnice.",
-      "token": "Žeton je neprozoren, z predpono <code>nag1_</code>, shranjen samo kot zgoščevalna vrednost SHA-256. Povezava, ki se osvežuje, velja, dokler je ne prekličete ali dokler ni 90 dni neuporabljena; povezava, ki se ne osvežuje, velja do konca prijave odobritelja. Na vsaki poti razen končne točke MCP je zavrnjen z natančnim <code>403</code> – predložitev drugje ni delni uspeh, ki bi ga bilo treba ponoviti, in prav to preprečuje, da bi »posodil sem agentu svoje table« pomenilo »posodil sem mu svoj račun«."
-    },
-    "connect": {
-      "heading": "Dva načina povezave",
-      "browser": "Aplikacija, ki lahko odpre brskalnik – ChatGPT, Claude, Claude Code, Codex – uporablja profil overjanja MCP: OAuth 2.1 s PKCE (S256), dinamično registracijo odjemalca na <code>POST /mcp/oauth/register</code>, žetone za obnovo in indikatorje virov. Aplikacija osebo pošlje na <code>/settings/security</code>, oseba izbere, kaj sme početi in katere njene ekipe doseže, brskalnik pa se z kodo vrne v aplikacijo. Njen dostopni žeton velja eno uro, vsak žeton za obnovo pa deluje le enkrat; povezava traja, dokler je ne prekličete ali dokler ni 90 dni neuporabljena.",
-      "device": "Ukazni agent ne upravlja brskalnika in ne more gostiti URL-ja za povratni klic, zato se namesto tega poveže z odobritveno kodo za napravo (RFC 8628).",
-      "steps": [
-        "Agent pokliče <code>POST /mcp/auth/device</code> z <code>clientName</code> in <code>scopes</code>, ki jih želi. Dobi nazaj <code>device_code</code>, kratko <code>user_code</code>, <code>verification_uri</code> in <code>verification_uri_complete</code> z že vpisano kodo v poizvedbi ter interval anketiranja <code>interval</code> in <code>expires_in</code>. Izpiše URI.",
-        "Oseba, prijavljena, odpre ta URI na <code>/settings/security</code>. Vidi, kateri agent sprašuje, v čigavem imenu bi deloval, do kdaj in natančno, kaj bi lahko počel – in izbere <strong>Dovoli</strong> ali <strong>Ne dovoli</strong>.",
-        "Agent anketira <code>POST /mcp/auth/token</code> z <code>deviceCode</code>, pri čemer upošteva <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> in <code>access_denied</code>. Ob uspehu prejme <code>{ access_token, token_type, scope, expires_at }</code>. Agent, ki je začel z <code>\"refresh\": true</code>, prejme tudi <code>refresh_token</code> in <code>expires_in</code>, se osvežuje na isti poti in ohrani povezavo, dokler jo uporablja."
-      ],
-      "humanStep": "Vedno obstaja človeški korak, ker poverilnica podeduje upravičenja osebe, zato se mora oseba odločiti, da jih posodi. Tukaj nič ne ustvari dostopa iz nič. Povezovanje lahko za celo organizacijo izklopite na <code>/admin/security?tab=programs</code>, ta odgovor pa se preveri, ko nekdo dovoli povezavo, ne ko agent začne eno."
-    },
-    "discovery": {
-      "heading": "Odkrivanje",
-      "chain": "Nepreverjen <code>POST /mcp</code> odgovori <code>401</code> z glavo <code>WWW-Authenticate</code>, ki kaže na <code>/.well-known/oauth-protected-resource</code> (RFC 9728), ta pa navaja ta izvor kot strežnik overjanja; njegovi metapodatki na <code>/.well-known/oauth-authorization-server</code> (RFC 8414) navajajo končne točke za registracijo, overjanje, žeton in preklic. Ta veriga je vse, kar odjemalec potrebuje, ko ima naslov. Da agent iz domene najde naslov, prebere <code>/.well-known/ai-catalog.json</code>, ki imenuje kartico strežnika na <code>/mcp/server-card</code> (MCP Server Cards, SEP-2127). Končne točke odobritve za napravo so navedene v dokumentu za zaščiten vir pod <code>x-nessie-device-authorization</code>.",
-      "alias": "Namestitev lahko odgovori tudi na drugem, krajšem naslovu: <code>https://nessie.works/mcp</code> Nessie Cloud se posreduje API-ju, odjemalec, ki je prišel na ta način, pa dobi ta naslov nazaj kot vir, prijava pa ostane na API-ju. Preusmeritev ne bi zadostovala, ker odjemalec zavrne metapodatke, ki navajajo kateri koli naslov razen tistega, ki ga je dobil. Upravljavec te izvore navede v <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
-    },
-    "scopes": {
-      "heading": "Obsegi in orodja",
-      "intro": "Dodajte ekipo v Nastavitve → Varnost → Nessie MCP. Vse moje ekipe vključuje tudi ekipe, ki se jim pridružite pozneje. <code>nessie_team_list</code> prikaže ekipe, <code>nessie_team_target</code> pa vrne naslov in <code>teamId</code> izbrane ekipe.",
-      "scopeHeader": "Obseg",
-      "reachesHeader": "Doseže",
-      "rows": {
-        "boardsRead": "Projekte, table in naloge z njihovimi komentarji, datotekami, oznakami, vrstami in kontrolnimi seznami",
-        "boardsWrite": "Ustvarjanje, urejanje in premikanje nalog ter vse na njih. Zahtevek v aplikaciji Nessie lahko tudi trajno izbrišete.",
-        "documentsRead": "Prostore znanja, dokumente in spreadsheete. Zahtevajte tabele projekta ali obseg celic v preglednici.",
-        "documentsWrite": "Pisanje in urejanje teh ter zahtevanje objave enega",
-        "clientsRead": "Nabiralnik strank, stike, sezname stikov, e-novice in stične obrazce",
-        "clientsWrite": "Opombe, prevzemanje, dodeljevanje in zapiranje pogovorov, sezname stikov in pripravo e-novic",
-        "clientsSend": "Vse, kar stranka prejme: odgovor, prvo e-pošto ali SMS. Nikoli ni označeno, dokler ga oseba ne označi",
-        "websiteTools": "Orodja strani registriranega spletnega mesta vaše ekipe, upravljana v gostovanem brskalniku, ki ga lahko nadzirate. Nikoli ni označeno, dokler ga oseba ne označi",
-        "agentsRead": "Agenti, ki jih vidite, kako je vsak nastavljen in katerim podagentom vsak preda delo",
-        "agentsWrite": "Ustvarjanje agentov, spreminjanje njihovih navodil in ravni modela ter dodeljevanje podagentov. Nikoli ni označeno, dokler oseba ne označi",
-        "calendarRead": "Koledar vaše ekipe, kakor ga vsaka oseba prikazuje, kdaj so ljudje skupaj prosti ter vaš lastni delovni čas in dopust",
-        "calendarWrite": "Vaš delovni čas, dopust in to, kaj ekipa vidi iz vašega koledarja, ter načrtovanje sestanka v vašem koledarju, ki povabi goste. Nikoli ni označeno, dokler oseba ne označi"
-      },
-      "missingScope": "Klic brez obsega, ki ga potrebuje, se vrne kot rezultat orodja, ki imenuje obseg, ki ga je treba zahtevati, ne kot napaka prenosa, zato lahko model poroča o nečem uporabnem, namesto da bi se ponavljal ob zid.",
-      "trackers": "Za zunanje sledilnike ni ločene družine orodij. Tabla je tabla, ne glede na to, ali njene naloge izvirajo v Nessie ali se zrcalijo iz Linearja, Jire, GitHuba ali Trella, zato en nabor orodij pokriva oboje, vsaka naloga pa pove, katera je. Razlika je pri pisanju: tabla, zrcaljena iz vira samo za branje, zavrne pisanje z besedami in agentu sporoči, da ima drugi sistem nalogo v lasti in da ponovni poskus ne bo pomagal."
-    },
-    "publishing": {
-      "heading": "Objava dokumenta je odobritev, nikoli obseg",
-      "rule": "Agenti pišejo osnutke; objavi oseba. To pravilo za lastne agente Nessie uveljavlja zavrnitev agentskega akterja kar tako – vendar se povezana poverilnica razreši kot <em>oseba</em>, zato ta zavrnitev tega ne more ujeti. Vrata morajo biti drugje.",
-      "approval": "Zato <code>nessie_doc_publish</code> ne objavi. Odpre odobritev <code>knowledge.page.publish</code> – isto, kot jo odpre agent Nessie – in vrne <code>{ status: \"awaiting_approval\", approvalId }</code>. Anketiranje vrne isto zahtevo namesto da bi odprlo drugo. Odločitev se sprejme na enak način kot vsaka druga odločitev o objavi v Nessie: oseba, o tem dokumentu, v trenutku, ko obstaja.",
-      "noScope": "<strong>Namenoma ni obsega za objavo.</strong> Nekoč je bil – potrditveno polje ob seznanitvi, ki pove, da sme ta agent objavljati – in je bil odstranjen. Enkrat in za devetdeset dni je odločal o vprašanju, ki ga izdelek povsod drugje postavi za vsak dokument posebej, in je odločal, preden je dokument obstajal, zato oseba, ki ga je označila, ni mogla vedeti, kaj je s tem soglašala, da se objavi. <code>nessie_doc_publish</code> potrebuje <code>documents_write</code>, ker vprašanje ni brezplačno – prebere stran in postavi odločitev pred nekoga –, vendar ta obseg ne daje ničesar glede objave.",
-      "identities": "Na zahtevi se beležita dve identiteti, razlika pa nosi težo. <strong>Zahtevnik je poverilnica</strong>, nikoli človek, v čigavem imenu deluje. <strong>Zahtevani odobritelj je ta človek</strong> in samo on sme odgovoriti. Če bi zahteva imenovala osebo kot svojega zahtevnika, bi pravilo, ki preprečuje, da bi kdo odobril svojo zahtevo, diskvalificiralo edino osebo, upravičeno do odločitve."
-    },
-    "revoking": {
-      "heading": "Pregled in preklic tistega, kar je povezano",
-      "list": "Lastne povezane agente osebe so našteti na <code>/settings/security</code>, z oznako in nadzorom za preklic pri vsakem. Lastnik ali skrbnik organizacije vidi vsako poverilnico v organizaciji na <code>/admin/security?tab=programs</code> – kako se vsaka imenuje, kaj sme početi, ali je živa in čigav račun si izposoja – ter lahko katero koli prekliče. Osebni seznam ostane samo za lastnika: seznam živih poverilnic je seznam opornih točk, ne splošno branje.",
-      "audit": "Zapisi, narejeni prek poverilnice, se pripišejo človeku, ki si jo je izposodil, in nosijo identifikator poverilnice v metapodatkih revizije, zato lahko dnevnik loči osebno urejanje človeka od tistega, ki ga je zanj naredil njegov agent."
-    },
-    "gaps": {
-      "heading": "Kar še ni na voljo",
-      "intro": "Izrecno, ker je razlika med zmogljivostmi protokola in zmogljivostmi danega strežnika tam, kjer dokumentacija običajno laže:",
-      "items": [
-        "Klepet, kanali, zagoni in upravljanje agentov niso izpostavljeni prek MCP.",
-        "Program pripravi e-novico, oseba jo pošlje: nič ne pošlje, načrtuje ali izbriše kampanje, sama e-pošta pa je napisana v oblikovalniku.",
-        "Povezovanje in združevanje stikov, spremembe sheme CRM-ja, uvozi in nastavitev kanalov ostanejo pri osebi v brskalniku.",
-        "Stikalo za povezovanje je nastavitev na ravni organizacije. Nastavitev na ravni ekipe in osebne prepise ekipa ali oseba danes ne more nastaviti."
-      ]
     }
   },
   "officialConnectors": {
@@ -397,6 +343,77 @@
     "stripeApi": {
       "heading": "Stripe",
       "body": "V aplikacijah odprite Stripe in dodajte omejeni ključ. Če ga želite ustvariti v storitvi Stripe, odprite <strong>Developers → API keys → Create secret key</strong>, izberite <strong>Sharing with a third-party service</strong> in določite njegova dovoljenja. Nessie zahteva odobritev vsake spremembe, tudi vračila denarja. Z produkcijskim ključem Nessie samo bere, zato za spremembe uporabite ključ preizkusnega okolja."
+    }
+  },
+  "inbound": {
+    "heading": "Povezovanje zunanjega agenta z Nessie",
+    "intro": "Drugi smer. Nessie poganja lasten strežnik MCP na <code>POST /mcp</code> prek streamable HTTP in je brez stanja: vsak klic nosi svojo poverilnico in razreši svojega akterja, zato ni seje, s katero bi odjemalca pripeli na eno kopijo. ChatGPT, Claude, Claude Code, Codex ali agent na nečjem prenosniku lahko delajo na vaših tablah, dokumentih in strankah iz katerega koli orodja, ki ga oseba že uporablja. Korak za korakom za vsako aplikacijo je <connect>Povežite ChatGPT, Claude in druge aplikacije z UI</connect>.",
+    "credential": {
+      "heading": "Kaj je povezana poverilnica v resnici",
+      "intro": "To je del, ki ga je treba prav razumeti, ker je očitni miselni model – ključ API s pripetimi dovoljenji – napačen.",
+      "notIdentity": "<strong>Povezana poverilnica ni nikoli identiteta.</strong> Imenuje človeka, vsak klic orodja pa teče kot ta človek, proti istim servisnim funkcijam, ki jih kličejo poti HTTP. Agent zato ne more doseči ničesar, kar oseba, ki mu je posodila poverilnico, ne bi mogla doseči s klikom. Obsegi lahko ta doseg samo zožijo; ni obsega, ki bi ga razširil.",
+      "liveness": "Živost se preveri ob vsakem posameznem klicu, nikoli se ne zaupa žetonu: preklic, poteklost, različica žetona uporabnika, njegovo članstvo v organizaciji in njegova trenutna vloga. Degradacija, deaktivacija ali »odjavi me povsod« pride do naslednjega klica agenta, ne šele ob poteku poverilnice.",
+      "token": "Žeton je neprozoren, z predpono <code>nag1_</code>, shranjen samo kot zgoščevalna vrednost SHA-256. Povezava, ki se osvežuje, velja, dokler je ne prekličete ali dokler ni 90 dni neuporabljena; povezava, ki se ne osvežuje, velja do konca prijave odobritelja. Na vsaki poti razen končne točke MCP je zavrnjen z natančnim <code>403</code> – predložitev drugje ni delni uspeh, ki bi ga bilo treba ponoviti, in prav to preprečuje, da bi »posodil sem agentu svoje table« pomenilo »posodil sem mu svoj račun«."
+    },
+    "connect": {
+      "heading": "Dva načina povezave",
+      "browser": "Aplikacija, ki lahko odpre brskalnik – ChatGPT, Claude, Claude Code, Codex – uporablja profil overjanja MCP: OAuth 2.1 s PKCE (S256), dinamično registracijo odjemalca na <code>POST /mcp/oauth/register</code>, žetone za obnovo in indikatorje virov. Aplikacija osebo pošlje na <code>/settings/security</code>, oseba izbere, kaj sme početi in katere njene ekipe doseže, brskalnik pa se z kodo vrne v aplikacijo. Njen dostopni žeton velja eno uro, vsak žeton za obnovo pa deluje le enkrat; povezava traja, dokler je ne prekličete ali dokler ni 90 dni neuporabljena.",
+      "device": "Ukazni agent ne upravlja brskalnika in ne more gostiti URL-ja za povratni klic, zato se namesto tega poveže z odobritveno kodo za napravo (RFC 8628).",
+      "steps": [
+        "Agent pokliče <code>POST /mcp/auth/device</code> z <code>clientName</code> in <code>scopes</code>, ki jih želi. Dobi nazaj <code>device_code</code>, kratko <code>user_code</code>, <code>verification_uri</code> in <code>verification_uri_complete</code> z že vpisano kodo v poizvedbi ter interval anketiranja <code>interval</code> in <code>expires_in</code>. Izpiše URI.",
+        "Oseba, prijavljena, odpre ta URI na <code>/settings/security</code>. Vidi, kateri agent sprašuje, v čigavem imenu bi deloval, do kdaj in natančno, kaj bi lahko počel – in izbere <strong>Dovoli</strong> ali <strong>Ne dovoli</strong>.",
+        "Agent anketira <code>POST /mcp/auth/token</code> z <code>deviceCode</code>, pri čemer upošteva <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> in <code>access_denied</code>. Ob uspehu prejme <code>{ access_token, token_type, scope, expires_at }</code>. Agent, ki je začel z <code>\"refresh\": true</code>, prejme tudi <code>refresh_token</code> in <code>expires_in</code>, se osvežuje na isti poti in ohrani povezavo, dokler jo uporablja."
+      ],
+      "humanStep": "Vedno obstaja človeški korak, ker poverilnica podeduje upravičenja osebe, zato se mora oseba odločiti, da jih posodi. Tukaj nič ne ustvari dostopa iz nič. Povezovanje lahko za celo organizacijo izklopite na <code>/admin/security?tab=programs</code>, ta odgovor pa se preveri, ko nekdo dovoli povezavo, ne ko agent začne eno."
+    },
+    "discovery": {
+      "heading": "Odkrivanje",
+      "chain": "Nepreverjen <code>POST /mcp</code> odgovori <code>401</code> z glavo <code>WWW-Authenticate</code>, ki kaže na <code>/.well-known/oauth-protected-resource</code> (RFC 9728), ta pa navaja ta izvor kot strežnik overjanja; njegovi metapodatki na <code>/.well-known/oauth-authorization-server</code> (RFC 8414) navajajo končne točke za registracijo, overjanje, žeton in preklic. Ta veriga je vse, kar odjemalec potrebuje, ko ima naslov. Da agent iz domene najde naslov, prebere <code>/.well-known/ai-catalog.json</code>, ki imenuje kartico strežnika na <code>/mcp/server-card</code> (MCP Server Cards, SEP-2127). Končne točke odobritve za napravo so navedene v dokumentu za zaščiten vir pod <code>x-nessie-device-authorization</code>.",
+      "alias": "Namestitev lahko odgovori tudi na drugem, krajšem naslovu: <code>https://nessie.works/mcp</code> Nessie Cloud se posreduje API-ju, odjemalec, ki je prišel na ta način, pa dobi ta naslov nazaj kot vir, prijava pa ostane na API-ju. Preusmeritev ne bi zadostovala, ker odjemalec zavrne metapodatke, ki navajajo kateri koli naslov razen tistega, ki ga je dobil. Upravljavec te izvore navede v <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
+    },
+    "scopes": {
+      "heading": "Obsegi in orodja",
+      "intro": "Uporabite <strong>Vaše nastavitve › Varnost › Nessie MCP</strong>, da pregledate dostop programa in dodate trenutno ekipo. <strong>Vse moje ekipe</strong> vključujejo ekipe, ki se jim pridružite pozneje. Uporabite <code>nessie_team_list</code>, da vidite povezane ekipe, in <code>nessie_team_target</code>, da poiščete ekipo.",
+      "scopeHeader": "Obseg",
+      "reachesHeader": "Doseže",
+      "rows": {
+        "boardsRead": "Projekte, table in naloge z njihovimi komentarji, datotekami, oznakami, vrstami in kontrolnimi seznami",
+        "boardsWrite": "Ustvarjanje, urejanje in premikanje nalog ter vse na njih. Zahtevek v aplikaciji Nessie lahko tudi trajno izbrišete.",
+        "documentsRead": "Prostore znanja, dokumente in spreadsheete. Zahtevajte tabele projekta ali obseg celic v preglednici.",
+        "documentsWrite": "Pisanje in urejanje teh ter zahtevanje objave enega",
+        "clientsRead": "Nabiralnik strank, stike, sezname stikov, e-novice in stične obrazce",
+        "clientsWrite": "Opombe, prevzemanje, dodeljevanje in zapiranje pogovorov, sezname stikov in pripravo e-novic",
+        "clientsSend": "Vse, kar stranka prejme: odgovor, prvo e-pošto ali SMS. Nikoli ni označeno, dokler ga oseba ne označi",
+        "websiteTools": "Orodja strani registriranega spletnega mesta vaše ekipe, upravljana v gostovanem brskalniku, ki ga lahko nadzirate. Nikoli ni označeno, dokler ga oseba ne označi",
+        "agentsRead": "Agenti, ki jih vidite, kako je vsak nastavljen in katerim podagentom vsak preda delo",
+        "agentsWrite": "Ustvarjanje agentov, spreminjanje njihovih navodil in ravni modela ter dodeljevanje podagentov. Nikoli ni označeno, dokler oseba ne označi",
+        "calendarRead": "Koledar vaše ekipe, kakor ga vsaka oseba prikazuje, kdaj so ljudje skupaj prosti ter vaš lastni delovni čas in dopust",
+        "calendarWrite": "Vaš delovni čas, dopust in to, kaj ekipa vidi iz vašega koledarja, ter načrtovanje sestanka v vašem koledarju, ki povabi goste. Nikoli ni označeno, dokler oseba ne označi"
+      },
+      "missingScope": "Klic brez obsega, ki ga potrebuje, se vrne kot rezultat orodja, ki imenuje obseg, ki ga je treba zahtevati, ne kot napaka prenosa, zato lahko model poroča o nečem uporabnem, namesto da bi se ponavljal ob zid.",
+      "trackers": "Za zunanje sledilnike ni ločene družine orodij. Tabla je tabla, ne glede na to, ali njene naloge izvirajo v Nessie ali se zrcalijo iz Linearja, Jire, GitHuba ali Trella, zato en nabor orodij pokriva oboje, vsaka naloga pa pove, katera je. Razlika je pri pisanju: tabla, zrcaljena iz vira samo za branje, zavrne pisanje z besedami in agentu sporoči, da ima drugi sistem nalogo v lasti in da ponovni poskus ne bo pomagal."
+    },
+    "publishing": {
+      "heading": "Objava dokumenta je odobritev, nikoli obseg",
+      "rule": "Agenti pišejo osnutke; objavi oseba. To pravilo za lastne agente Nessie uveljavlja zavrnitev agentskega akterja kar tako – vendar se povezana poverilnica razreši kot <em>oseba</em>, zato ta zavrnitev tega ne more ujeti. Vrata morajo biti drugje.",
+      "approval": "Zato <code>nessie_doc_publish</code> ne objavi. Odpre odobritev <code>knowledge.page.publish</code> – isto, kot jo odpre agent Nessie – in vrne <code>{ status: \"awaiting_approval\", approvalId }</code>. Anketiranje vrne isto zahtevo namesto da bi odprlo drugo. Odločitev se sprejme na enak način kot vsaka druga odločitev o objavi v Nessie: oseba, o tem dokumentu, v trenutku, ko obstaja.",
+      "noScope": "<strong>Namenoma ni obsega za objavo.</strong> Nekoč je bil – potrditveno polje ob seznanitvi, ki pove, da sme ta agent objavljati – in je bil odstranjen. Enkrat in za devetdeset dni je odločal o vprašanju, ki ga izdelek povsod drugje postavi za vsak dokument posebej, in je odločal, preden je dokument obstajal, zato oseba, ki ga je označila, ni mogla vedeti, kaj je s tem soglašala, da se objavi. <code>nessie_doc_publish</code> potrebuje <code>documents_write</code>, ker vprašanje ni brezplačno – prebere stran in postavi odločitev pred nekoga –, vendar ta obseg ne daje ničesar glede objave.",
+      "identities": "Na zahtevi se beležita dve identiteti, razlika pa nosi težo. <strong>Zahtevnik je poverilnica</strong>, nikoli človek, v čigavem imenu deluje. <strong>Zahtevani odobritelj je ta človek</strong> in samo on sme odgovoriti. Če bi zahteva imenovala osebo kot svojega zahtevnika, bi pravilo, ki preprečuje, da bi kdo odobril svojo zahtevo, diskvalificiralo edino osebo, upravičeno do odločitve."
+    },
+    "revoking": {
+      "heading": "Pregled in preklic tistega, kar je povezano",
+      "list": "Odprite <strong>Vaše nastavitve › Varnost › Nessie MCP</strong>, da si ogledate in prekličete svoje povezave. Lastniki in skrbniki organizacije si lahko ogledajo in prekličejo povezave organizacije v <strong>Skrbništvo › Varnost › Nessie MCP</strong>.",
+      "audit": "Zapisi, narejeni prek poverilnice, se pripišejo človeku, ki si jo je izposodil, in nosijo identifikator poverilnice v metapodatkih revizije, zato lahko dnevnik loči osebno urejanje človeka od tistega, ki ga je zanj naredil njegov agent."
+    },
+    "gaps": {
+      "heading": "Kar še ni na voljo",
+      "intro": "Izrecno, ker je razlika med zmogljivostmi protokola in zmogljivostmi danega strežnika tam, kjer dokumentacija običajno laže:",
+      "items": [
+        "Za upravljanje kanalov in njihovih nastavitev uporabite samo Nessie.",
+        "Program pripravi e-novico, oseba jo pošlje: nič ne pošlje, načrtuje ali izbriše kampanje, sama e-pošta pa je napisana v oblikovalniku.",
+        "Povezovanje in združevanje stikov, spremembe sheme CRM-ja, uvozi in nastavitev kanalov ostanejo pri osebi v brskalniku.",
+        "Stikalo za povezovanje je nastavitev na ravni organizacije. Nastavitev na ravni ekipe in osebne prepise ekipa ali oseba danes ne more nastaviti."
+      ]
     }
   }
 }

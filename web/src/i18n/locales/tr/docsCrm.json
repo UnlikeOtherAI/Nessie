@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Ne için",
     "text": [
-      "CRM, ekibinizin birlikte çalıştığı kişiler ve işletmelere dair kaydıdır: ayrıntıları, yaşam döngüsü aşaması, yaptığınız konuşmalar ve bir sonraki adım için verdiğiniz sözler. Bir kanala yazan herkes bir kişi olur; bu yüzden müşteriler yazdıkça kayıt kendiliğinden dolar. Ajanlar, çalıştıkları kişi adına aynı kayıtları okur ve günceller."
+      "The CRM olur sizin ekip’s record of kişiler ve businesses siz çalışma ile. It holds their ayrıntılar, lifecycle stage, konuşmalar ve follow-ups. kişiler who write içiçinde connected kanallar become contacts. You ebilir link bir contact içiçinde bir existing person veya create bir person şuradan contact."
     ]
   },
   "where": {
@@ -23,7 +23,7 @@
   "add": {
     "title": "Kişi ekleyin",
     "text": [
-      "Kanallarınızdan birine yazan kişiler kendiliğinden eklenir. Diğerlerini eklemek için <strong>Kişiler</strong>’in yanındaki <strong>+</strong>’ya basın ve <strong>Kişi ekle</strong>’yi seçin."
+      "kişiler who write içiçinde bir connected kanal appear as contacts. To ekle kişiler yourself, press <strong>+</strong> beside <strong>Contacts</strong> ve choose <strong>Ekleyin contacts</strong>."
     ],
     "steps": [
       "<strong>Nasıl</strong> altında <strong>Elle</strong>, <strong>İçe aktar</strong> ya da <strong>Metin yapıştır</strong>’ı seçin.",
@@ -48,7 +48,7 @@
     "title": "Bir kişinin kaydı üzerinde çalışın",
     "text": [
       "<strong>İnsanlar</strong>’dan birini açın. <strong>Genel bakış</strong> kim olduklarını, takiplerini, en son notu ve ilişkilerini gösterir. <strong>Zaman çizelgesi</strong> geçmiştir: <strong>Not ekle</strong>’ye ya da bir arama, toplantı ya da e-posta için <strong>Etkileşimi kaydet</strong>’e basın. <strong>Konuşmalar</strong>, kanallar boyunca onlarla yapılan her konuşmayı listeler; <strong>Ayrıntılar</strong> ise alanlarını tutar.",
-      "Daha sonra yapılacak bir şey için <strong>Takip ekle</strong>’ye basın; bu <strong>Clients</strong> › <strong>Görevler</strong> altında görünür. Bir kaydın ne zaman değiştiğini öğrenmek için göz düğmesine basın ve <strong>Değişiklikleri izle</strong>’yi seçin: hangi değişikliklerin sayılacağını ve size mesaj mı gönderileceğini yoksa bir ajana mı söylenileceğini belirtin."
+      "Basın <strong>Ekleyin follow-up</strong> for something içiçinde do later. It appears içinde <strong>Clients</strong> › <strong>Tasks</strong>."
     ],
     "figure": {
       "alt": "CRM’de bir kişinin kaydı; ayrıntıları, yaşam döngüsü aşaması, takipleri ve en son notuyla.",
@@ -68,7 +68,7 @@
     "title": "Kayıtları düzenli tutun",
     "items": [
       "<strong>CRM’inizde henüz yok</strong>, kayıtı olmadan size yazmış kişileri listeler. Onları doğru kişiye bağlamak için <strong>Bağla</strong>’ya ya da <strong>Kişi oluştur</strong>’a basın.",
-      "<strong>Birleştirme önerileri</strong> ekranını <strong>Kişiler</strong> altında açın ya da <strong>Gösterge paneli</strong>’ndeki kartı kullanın. Her satır bir kişiyi başka bir kişi ya da bir CRM kaydıyla karşılaştırır. Fotoğrafları merkezdeki okların iki yanında, aralarında net boşluk ve metin dışarı doğru uzanacak biçimde durur. Aynı telefon, e-posta ya da ad gibi neden, eşleşip eşleşmediklerine karar vermenize yardımcı olur. <strong>Birleştir</strong>, hangi kişinin tutulacağını seçeceğiniz bir inceleme açar; <strong>Birleştirmeyi geri al</strong>, bir birleştirmeyi geri alır. <strong>Bağla</strong>, kişiyi açarak CRM kaydını seçmenizi sağlar. Kapat düğmesi açık listeden bir öneriyi kaldırır.",
+      "Açın <strong>Merge suggestions</strong> under <strong>Contacts</strong>, veya use card üzerinde <strong>Dashboard</strong>. Kontrol edin why records olur matched, such as bir paylaşılan telefon number, e-posta address veya ad. <strong>Merge</strong> opens bir review where siz choose which contact içiçinde keep. <strong>Unmerge</strong> undoes bir merge. <strong>Link</strong> opens contact so siz ebilir choose its CRM record. Dismiss bir suggestion içiçinde kaldır it şuradan open list.",
       "Bir müşteri bir iletide yeni bir ayrıntı — yeni bir meslektaş, bir telefon numarası — bahsettiğinde, <strong>Bu iletide bulundu</strong> bloğu bunu eklemeyi önerir. <strong>Ekle</strong>’ye basın ya da kapatın.",
       "Kişiler ve İşletmeler’in en üstündeki <strong>Alanlar</strong>, bir ekip sahibinin ya da yöneticisinin üyelik numarası ya da sözleşme tarihi gibi özel alanlar eklemesini sağlar.",
       "Bir kişiyi ya da işletmeyi açın ve sayfa işlemlerinden <strong>Sil</strong>’i seçin (dar ekranlarda <strong>Diğer</strong> altında). Onaylayın; bu, kaydı silmeden etkin görünümlerden kaldırır. İlişki kuralları silmeyi engelleyebilir ya da ilgili kayıtları ve bağlantıları da kaldırabilir. Notlar bağımsız kayıtlardır: birini ayrıca silmek için bir Zaman çizelgesi girdisinde <strong>Kaydı aç</strong>’ı kullanın.",
@@ -115,8 +115,39 @@
     "items": [
       "Listeler ve kişiler seçili ekibe aittir. Kuruluşunuzdaki başka bir ekip bunları görmez.",
       "Kişileri birleştirmek, kişilerin geldiği her kanalın bir yöneticisini gerektirir.",
-      "Bir içe aktarma asla kimseye mesaj göndermez. Pazarlama, insanlara yalnızca onayları kayıtlarında doğrulandıktan sonra ulaşır.",
-      "Bir kayıt izleme, değişiklikleri geldikçe kontrol etmek için ekibinizin kredilerini kullanır."
+      "Bir içe aktarma asla kimseye mesaj göndermez. Pazarlama, insanlara yalnızca onayları kayıtlarında doğrulandıktan sonra ulaşır."
+    ]
+  },
+  "watch": {
+    "title": "Watch bir CRM record for changes",
+    "steps": [
+      "Açın record, select eye button, then choose <strong>Watch changes</strong>.",
+      "Describe changes that matter under <strong>Ne olur siz looking for?</strong>.",
+      "Under <strong>Kim should olur told?</strong>, choose <strong>mesaj me</strong> for bir mesaj içinde sizin Personal Assistant konuşma, veya <strong>Tell bir ajan</strong> ve choose ajan.",
+      "Seçiçinde <strong>başlat watching</strong>. The watch checks yeni changes şuradan then üzerinde ve uses sizin ekip’s credits when changes arrive."
+    ],
+    "after": [
+      "Kullanın <strong>Pause watch</strong> içiçinde suspend checks ve <strong>Resume watching</strong> içiçinde başlat again. Changes made while paused olur skipped.",
+      "Eğer siz gör <strong>Watch retrying</strong>, Nessie will check again automatically. Eğer sizin erişim needs renewing, sign içinde again, reopen record ve select <strong>Kaydedin ve resume</strong>. Eğer selected ajan olur unavailable, choose another ajan veya switch içiçinde <strong>mesaj me</strong>.",
+      "Eğer someone saved newer ayarlar while siz olur editing, select <strong>Reload en son ayarlar</strong>. Bu replaces sizin unsaved edits."
+    ]
+  },
+  "affiliations": {
+    "title": "Record someone’s position at bir business",
+    "text": [
+      "Kullanın bir affiliation içiçinde record bir rol, job başlık veya dates. A person ebilir hold several positions, including at same business. Bu guide applies when sizin CRM has bir affiliation record type set up."
+    ],
+    "steps": [
+      "Açın bir business şuradan <strong>Clients</strong> › <strong>Businesses</strong> › <strong>Tümü</strong>, then open <strong>kişiler</strong> ve select <strong>Ekleyin affiliation</strong>.",
+      "Under <strong>Person</strong>, select <strong>Seçiçinde bir record</strong> ve choose person. <strong>ad</strong> starts ile their ad. Edit it if siz want bir different label for position.",
+      "Doldurun position ayrıntılar, such as <strong>rol</strong>, <strong>Job başlık</strong> ve <strong>başlat tarih</strong>, then select <strong>Ekleyin affiliation</strong>.",
+      "To review someone’s positions, open their record ve go içiçinde <strong>Affiliations</strong>. Açın position when it ends, enter its <strong>End tarih</strong> ve select <strong>End affiliation</strong>. The end tarih must olur üzerinde veya after başlat tarih."
+    ]
+  },
+  "createRecovery": {
+    "title": "Recover bir interrupted record creation",
+    "text": [
+      "Eğer bir create dialog says istek olur awaiting bir sonuç, use <strong>Retry</strong> içinde that dialog. Nessie checks same istek ve keeps its ayrıntılar locked until it knows sonuç. Bekleyin for original sonuç before starting bir yeni record."
     ]
   }
 }

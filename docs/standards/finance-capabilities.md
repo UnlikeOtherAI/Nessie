@@ -4,6 +4,14 @@ The foundation defines machine-readable configuration and availability. It enabl
 
 This standard implements the independent W05 contract in the [Clients–Finance plan](../plans/2026-11-07-clients-finance/architecture.md). Source modules are [finance-issuer.ts](../../packages/schemas/src/finance-issuer.ts) and [finance-capabilities.ts](../../packages/schemas/src/finance-capabilities.ts). W02 owns the CRM reference and resolver; the money foundation owns arithmetic, currencies and document amounts. These modules import neither foundation.
 
+## Cash originals
+
+New receipt and bank CSV originals use the shared file service, with quota and usage charged to the
+selected team. The private attachment and Finance record commit together. Finance checks current team
+access and the saved checksum before returning the original bytes. Existing inline originals remain
+readable. Account lists and detail use PostgreSQL numeric addition so all supported minor units carry
+through to the displayed balance.
+
 ## Issuer configuration and readiness
 
 FinanceIssuerConfigurationSchema holds product-specific commercial issuer data inside one selected team. Its reference pins organizationId, teamId, issuerId and configurationVersion. Keep issuerId stable across configuration revisions. A changed legal creditor requires a deliberate new identity or a separately supported continuity decision; changing a name cannot prove continuity. Retain the original configuration version and accepted commercial evidence with an issued document.

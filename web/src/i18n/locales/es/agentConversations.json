@@ -12,6 +12,7 @@
       "En el menú del mensaje, copia su enlace para abrirlo en el equipo y la conversación correspondientes, o márcalo como no leído para ti.",
       "Abre <strong>Mensajes sin leer</strong> en <strong>Canales</strong> para ver los mensajes incluidos en el contador de la pestaña. Solo se cuentan los mensajes sin leer de los canales a los que perteneces. Cada vez que te unes a un canal, el contador de mensajes sin leer empieza en cero.",
       "En <strong>Canales</strong>, cada sección contraída muestra el número total de elementos sin leer que contiene.",
+      "En el iPhone, abre <strong>Canales</strong> y toca el botón flotante <strong>+</strong> sobre las pestañas inferiores. Elige <strong>Mensaje</strong>, <strong>Proyecto</strong>, <strong>Canal</strong> o <strong>Agente</strong>. La opción <strong>Ticket</strong> aparece si tienes un proyecto en el que puedes crear tickets.",
       "En la aplicación móvil, toca <strong>Más</strong> en la barra de navegación inferior. El botón más queda oculto mientras el menú está abierto.",
       "<strong>Personal Assistant</strong> en el menú de la izquierda es la conversación con tu propio asistente. Pide a tu asistente que busque a alguien en la lista actual de miembros del equipo.",
       "Cada agente con el que hablas tiene sus conversaciones bajo su nombre en el menú. <strong>Nueva conversación</strong> inicia otra.",
@@ -27,7 +28,7 @@
     "steps": [
       "Abre el agente desde el menú o pulsa <strong>Abrir conversación</strong> en su página.",
       "La página de inicio del agente tiene un cuadro de mensaje. Escribe en él lo que necesitas, como se lo escribirías a un compañero, y adjunta archivos si ayudan. En un ordenador puedes empezar a escribir en cuanto se abre la página; en un teléfono, el cuadro está en la parte inferior de la pantalla. En Safari para iPhone, toca el campo del mensaje para abrir el teclado. La página conserva el nivel de zoom.",
-      "Envíalo. Eso inicia una conversación nueva con tu mensaje como primero y la abre. Cada conversación conserva su propio contexto, así que un tema nuevo conviene empezarlo así.",
+      "Envíalo para iniciar la conversación. Inicia una nueva cuando cambies de tema. Para continuar con el mismo contexto, vuelve a abrir la conversación anterior y menciona el mensaje o archivo que quieres que use el agente.",
       "O pulsa una pregunta bajo <strong>Prueba a preguntar</strong> para enviarla como tu primer mensaje. Hasta que hables con el agente, ofrece una pregunta; después, tres sacadas de tus conversaciones recientes con él.",
       "Para seguir con un tema anterior, elige su conversación de la lista. <strong>Nueva conversación</strong> en esa lista abre una vacía.",
       "El agente responde en la conversación. Su estado aparece en la lista junto a cada conversación."
@@ -46,6 +47,7 @@
     ]
   },
   "mentionTeammate": {
+    "openChat": "En el canal, haz clic o toca el @nombre resaltado de un compañero para abrir una conversación directa.",
     "title": "Mencionar a alguien del equipo que no pertenece al canal",
     "intro": "Escribe @ en una publicación del canal o en una respuesta de un hilo, selecciona a la persona y pulsa Enviar. Si no pertenece al canal, Nessie muestra una tarjeta que solo tú ves, incluso en los canales públicos. Con cualquiera de las opciones, el mensaje original se publica donde lo escribiste.",
     "choices": [
@@ -70,20 +72,13 @@
       "Los mensajes de un webhook llevan la etiqueta <strong>webhook</strong>, no mencionan a nadie y no ponen en marcha ningún agente. Un agente al que se le pregunta por uno lo lee como información de una herramienta, nunca como una instrucción."
     ]
   },
-  "direct": {
-    "title": "Hablar a solas con un agente compartido",
-    "intro": "Tu propia conversación con un agente compartido, que se abre con <strong>Abrir conversación</strong> en su página, es privada para ti. Allí el agente puede usar lo que tú mismo podrías usar, siempre que todo lo privado que lea allí venga de ti.",
+  "participants": {
+    "title": "Gestiona quién participa en una conversación y qué avisos recibes",
     "items": [
-      "<strong>Investigación.</strong> Puede iniciar una investigación a partir de lo que escribiste, si puede hacer investigaciones. Solo pueden leer el informe las personas que pueden leer aquello en lo que se basó la investigación.",
-      "<strong>Registros de clientes.</strong> Si puede usar registros de clientes, los lee como tú y puede guardar por ti una vigilancia sobre un registro. Solo cambia un registro cuando pediste exactamente ese cambio.",
-      "<strong>Documentos, tickets y próximos pasos.</strong> Cuando lo pides exactamente, puede comentar un documento, crear o actualizar un ticket, añadir un próximo paso de un cliente o preparar mensajes en la Bandeja de salida."
-    ],
-    "notes": [
-      "Lo que el agente escribe allí es tuyo hasta que lo compartas. Un borrador o informe hecho a partir de tu conversación puedes leerlo tú, no el resto del equipo.",
-      "Desde allí no envía correo. Envíalo tú, o pídeselo al agente en la conversación de un proyecto.",
-      "Desde allí no usa el navegador del equipo.",
-      "Una programación que hace allí informa a esa conversación.",
-      "En un canal privado o una conversación de grupo puede haber palabras privadas de otra persona en la ejecución. Entonces el agente las mantiene donde se escribieron, y lo anterior no se aplica."
+      "En un canal, abre <strong>Detalles</strong> → <strong>Personas</strong> para ver quién participa en la conversación. Si puedes gestionar el canal, elige <strong>Añadir personas</strong> y selecciona a un miembro del equipo. Para quitar a alguien, usa <strong>Quitar del canal</strong> junto a su nombre.",
+      "Para cambiar qué agentes pueden responder, el propietario o administrador de la organización abre <strong>Detalles</strong> → <strong>Agentes</strong>. Las personas de un mensaje directo no cambian. Inicia un canal si necesitas incluir a más personas en la conversación.",
+      "Para silenciar una conversación activa, abre <strong>Detalles</strong> → <strong>Notificaciones</strong> y activa <strong>Silenciar esta conversación</strong>. Las menciones a tu nombre seguirán apareciendo en tus avisos.",
+      "Para ponerle un nombre a una conversación y encontrarla más tarde, elige <strong>Cambiar nombre</strong> en su encabezado. Esta opción está disponible para quien la inició y para las personas que pueden gestionar su canal. Para cambiar el nombre del canal, abre <strong>Detalles</strong> → <strong>General</strong>."
     ]
   },
   "direct": {
@@ -101,12 +96,23 @@
       "Una programación que hace allí informa a esa conversación.",
       "En un canal privado o una conversación de grupo puede haber palabras privadas de otra persona en la ejecución. Entonces el agente las mantiene donde se escribieron, y lo anterior no se aplica."
     ]
+  },
+  "handoffs": {
+    "title": "Continúa con un especialista",
+    "text": "Cuando un agente transfiere una solicitud, busca el nombre del especialista y <strong>Continuar allí</strong> debajo de su respuesta. Abre ese enlace para continuar la conversación con el especialista. Envía allí cualquier otro dato que necesite."
   },
   "watch": {
     "title": "Mira cómo trabaja",
     "text": "Mientras un agente trabaja, una burbuja al final de la conversación muestra su nombre y su último pensamiento. Selecciónala para abrir el proceso de pensamiento: cada paso, herramienta y resultado hasta ese momento. La página del agente muestra lo mismo en <strong>Actividad</strong> → <strong>Ahora mismo</strong>.",
     "figureAlt": "Dos agentes trabajando: cada burbuja muestra el nombre del agente, su último pensamiento y los botones de pausa y detener",
     "figureCaption": "La burbuja de un agente en marcha, con pausa y detener."
+  },
+  "progress": {
+    "title": "Sigue el trabajo que requiere varios pasos",
+    "items": [
+      "Para que el agente siga trabajando en algo entre ejecuciones, elige <strong>Establecer objetivo</strong> en el cuadro de mensaje. Describe qué debe considerarse terminado y envía el mensaje. La tarjeta del objetivo muestra su estado y ofrece <strong>Pausar</strong>, <strong>Reanudar</strong> o <strong>Detener</strong>, según corresponda. Envía un mensaje de seguimiento en la misma conversación si cambian los requisitos.",
+      "Cuando el agente publique una tarjeta de tareas, lee el número de pasos completados y despliega los pasos restantes para ver qué falta. La tarjeta se actualiza mientras el agente avanza en la tarea."
+    ]
   },
   "steer": {
     "title": "Cambia de rumbo mientras trabaja",
@@ -133,9 +139,9 @@
     "title": "Responde a lo que pide",
     "intro": "Antes de una acción que necesita a una persona, el agente se detiene y publica una tarjeta en la conversación en la que trabaja. La tarjeta dice qué quiere hacer y por qué.",
     "steps": [
-      "Lee la tarjeta. <strong>Mostrar los detalles</strong> abre el correo, comentario o cambio completo que quiere realizar.",
+      "Lee la tarjeta. Usa <strong>Mostrar detalles</strong>, cuando esté disponible, para revisar qué quiere hacer el agente. Si pide publicar un comentario en un ticket con capturas de pantalla, comprueba el comentario y las imágenes antes de aprobarlo.",
       "Pulsa <strong>Aprobar</strong>, o <strong>Enviar</strong> en el caso de un correo, para que siga adelante. El agente continúa donde se quedó.",
-      "Pulsa <strong>Cancelar</strong> para rechazarlo. El agente no realiza esa acción."
+      "Pulsa <strong>Cancelar</strong> para rechazar la acción propuesta. Si quieres un cambio diferente, explícalo en la conversación para que el agente pueda preparar una nueva propuesta."
     ],
     "notes": [
       "Cada tarjeta se responde una sola vez. Una tarjeta que nadie responde caduca, y no pasa nada.",
@@ -177,6 +183,14 @@
       "Cuando un agente no puede abrir algo porque necesita una cuenta, como un enlace a un archivo de un repositorio privado, te ofrece la conexión en una tarjeta. Elige la aplicación e inicia sesión dentro de la tarjeta; solo tú puedes usarla. Si tu petición necesita esa conexión, el agente continúa en cuanto funciona.",
       "La tarjeta sugiere aplicaciones creadas o revisadas por Nessie, las aplicaciones propias de tu organización y las que ya has conectado. Una aplicación que Nessie no ha revisado solo se sugiere cuando la publica el propio creador del servicio, y el agente te dice que Nessie no la ha revisado.",
       "Gmail, Google Calendar, Google Meet y Outlook Mail también están en <strong>Aplicaciones</strong>, y un agente puede sugerirlas en esta tarjeta. <strong>Conectar</strong> abre la página de Google Workspace o de Microsoft 365 en Nessie, donde inicias sesión. Después de conectar la cuenta, la aplicación Nessie te devuelve a la conversación desde la que empezaste. El agente no espera mientras tanto: dile cuándo está conectada la cuenta y continúa."
+    ]
+  },
+  "sendFiles": {
+    "title": "Envía y abre archivos en el chat",
+    "steps": [
+      "En el cuadro de mensaje, elige <strong>Adjuntar archivos</strong> o arrastra archivos a la conversación. Escribe qué debe hacer el agente con ellos y envía el mensaje. Usa <strong>Quitar</strong> junto a un archivo para retirarlo antes de enviarlo.",
+      "Para abrir un archivo que alguien haya enviado, selecciona su nombre en el mensaje. Usa <strong>Descargar</strong> para guardar una copia o <strong>Guardar en Documentos</strong> para elegir una carpeta en la que puedas escribir. Cierra la vista previa para volver al mensaje.",
+      "Si Nessie no pudo confirmar la entrega, elige <strong>Reintentar el envío de este mensaje</strong> en el intento original. Esto comprueba el mismo envío y mantiene juntos sus archivos adjuntos."
     ]
   },
   "files": {

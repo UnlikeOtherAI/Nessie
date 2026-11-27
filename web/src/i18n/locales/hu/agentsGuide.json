@@ -3,9 +3,9 @@
   "where": {
     "title": "Hol találja",
     "items": [
-      "A bal oldali sávban: <strong>Admin</strong> → <strong>Ügynökök</strong>. A listának három lapja van: <strong>Sajátjaim</strong>, <strong>Megosztott</strong> és <strong>Beépített</strong>.",
+      "Válaszd ki a csapatodat, majd nyisd meg az <strong>Adminisztráció</strong> → <strong>Ügynökök</strong> menüt. A <strong>Saját</strong> nézetben a privát ügynökeidet, a <strong>Megosztott</strong> nézetben a látható csapatszintű ügynököket, a <strong>Beépített</strong> nézetben pedig a Nessie részeként elérhető ügynököket találod.",
       "A lista tetején az <strong>Új ügynök</strong>, vagy a <strong>Létrehozás</strong> menü → <strong>Ügynök</strong> új ügynököt indít.",
-      "Válasszon ki egy ügynököt a listából az oldalának megnyitásához. Az oldalon a <strong>Beszélgetés megnyitása</strong> gombbal beszélhet vele.",
+      "A lap megnyitásához válassz egy ügynököt a listából. Ha felajánlja a <strong>Beszélgetés megnyitása</strong> lehetőséget, használd az ügynökkel való kommunikációhoz. Ugyanerről a képernyőről válts az <strong>Ügynökáruház</strong> nézetre, hogy megtaláld a csapatodhoz hozzáadható ügynököket.",
       "Egy ügynökkel folytatott beszélgetésben az <strong>Ügynök oldalának megnyitása</strong> a címsorban megnyitja az oldalát. Kis képernyőn a <strong>További oldalműveletek</strong> alatt található."
     ]
   },
@@ -93,6 +93,32 @@
       "note": "Az Értékesítési vezető ezek közül semmit nem kér."
     }
   },
+  "store": {
+    "title": "Keress és ossz meg példányokat az Ügynökáruházban",
+    "intro": "Az Ügynökáruházban hozzáadhatsz egy olyan ügynök példányát, amelyet valaki közzétett, vagy előkészítheted valamelyik saját ügynöködet, hogy mások hozzáadhassák. A példány saját beállításokkal és hozzáféréssel rendelkezik az azt hozzáadó csapatban.",
+    "install": {
+      "title": "Valaki által közzétett ügynök hozzáadása",
+      "figureAlt": "Az Ügynökáruház egyik listája a Megjegyzések lappal megnyitva; látható a Hozzáadás a csapatomhoz gomb.",
+      "figureCaption": "Nyisd meg az Ellenőrzések lapot, hogy lásd, mikor ellenőrizték a listát, és átnézte-e a Nessie csapata.",
+      "steps": [
+        "Válts arra a csapatra, amelynek szüksége van az ügynökre. Nyisd meg az <strong>Admin</strong> → <strong>Ügynökök</strong> → <strong>Agent Store</strong> → <strong>Böngészés</strong> menüt. Keress név szerint, vagy szűkítsd a találatokat a <strong>Kinek szól</strong> és a <strong>Kategória</strong> mezővel.",
+        "Nyisd meg a listát, és a pontos útmutatóért olvasd el a <strong>Mi van benne</strong> részt. Az <strong>Ellenőrzések</strong> alatt nézd meg, mit ellenőriztek, és átnézte-e a Nessie csapata.",
+        "Válaszd a <strong>Hozzáadás a csapatomhoz</strong> lehetőséget. Állítsd be a nevet, a modellt és a <strong>Ki használhatja</strong> mezőt. Válaszd ki, mely opcionális anyagokat tartalmazza, és mely eszközöket vagy kapcsolt alkalmazásokat használhatja. Az utasítások mindig bekerülnek. Itt döntöd el, hogy a másolat privát vagy megosztott legyen.",
+        "Nyomd meg az <strong>Ügynök hozzáadása</strong> gombot. Nyisd meg az <strong>Információk</strong> lapját, és a <strong>Az Agent Store-ból</strong> részben nézd meg, milyen kapcsolatokra vagy engedélyekre van még szüksége. Ha a kiválasztott emlékek némelyike nem töltődött be, használd a <strong>Többi betöltése</strong> lehetőséget."
+      ],
+      "after": "A közzétevő hitelesítő adatai, előzményei és engedélyei az eredetinél maradnak. A mellékelt ütemezések kikapcsolva érkeznek. Ha megjelenik a <strong>Mi változott</strong> lehetőség, újabb verzió van a listán. A másolatod megtartja a jelenlegi verzióját."
+    },
+    "publish": {
+      "title": "Ügynökmásolat közzététele",
+      "steps": [
+        "Nyiss meg egy általad kezelt ügynököt, és válaszd a <strong>Közzététel az Agent Store-ban</strong> lehetőséget, vagy nyisd meg az <strong>Agent Store</strong>-t, és válaszd a <strong>Saját ügynök közzététele</strong> lehetőséget.",
+        "Töltsd ki a listát. A <strong>Ki adhatja hozzá</strong> résznél válaszd a <strong>Saját csapat</strong> vagy a <strong>Saját szervezet</strong> lehetőséget. A szervezet tulajdonosa vagy adminisztrátora a <strong>Nyilvános</strong> lehetőséget is választhatja az adott Nessie-be bejelentkezett tagok számára. A nyilvános listákat a Nessie csapatának át kell néznie.",
+        "A <strong>Mi kerül át</strong> résznél válaszd ki a megosztandó anyagot, majd válaszd a <strong>Előkészítés közzétételhez</strong> lehetőséget. Mindkét utasításdokumentum bekerül. Csak olyan dokumentumokat és megtanult anyagokat válassz, amelyeket a célközönséged olvashat.",
+        "Olvasd el az előkészített szöveget. Szerkeszd vagy zárd ki mindazt, amit az ellenőrzések javítani kérnek. Ahol döntést kér a rendszer, jóváhagyás előtt nézd át a részt. Akkor tedd közzé, amikor az ellenőrzések befejeződtek, vagy küldd el a nyilvános verziót ellenőrzésre."
+      ],
+      "after": "Térj vissza az <strong>Agent Store</strong> → <strong>Sajátjaim</strong> részhez egy piszkozat folytatásához vagy egy beküldés ellenőrzéséhez. Egy listázott ügynöknél nyisd meg a <strong>Kezelés</strong> menüt új verzió közzétételéhez, vagy válaszd a <strong>Eltávolítás az áruházból</strong> lehetőséget. Az eltávolítás leállítja az új telepítéseket. A már hozzáadott másolatok tovább működnek. A beépített ügynökök, az ideiglenes segítők, a külső termékek ügynökei és a saját számítógépeden futó modellt használó ügynökök nem tehetők közzé."
+    }
+  },
   "page": {
     "portrait": "Az ügynök portréján válassza a ceruzát, hogy képet töltsön fel, vagy újat rajzoljon a csapata portréstílusában, illetve egy másik stílusban, csak arra a portréra. Mentés előtt nézze meg az előnézetet. Az új rajz díját a csapat fizeti.",
     "title": "Az ügynök oldala",
@@ -105,7 +131,7 @@
       "<strong>Triggerek</strong> — minden, ami felébreszti: ütemezések, események, webhookok és kézi indítások. Lásd: <automations>triggerek és automatizálás</automations>.",
       "<strong>Speciális</strong> — ritkán megnyitott dolgok: a <strong>Dokumentumok</strong>, az <strong>Emlékek</strong>, a <strong>Hozzáférés</strong> (mit használhat és ki használhatja) és az <strong>Aktivitás</strong> (beszélgetések és sikertelen futtatások), majd a teendők kapcsolója és az ügynök törlése."
     ],
-    "header": "Az oldal tetején a <strong>Beszélgetés megnyitása</strong> gombbal beszélhet az ügynökkel, a <strong>Közzététel az Ügynök-áruházban</strong> pedig másoknak is felajánlhatja. Olyan ügynöknél, amelyet nem módosíthat, a <strong>Saját másolat létrehozása</strong> gombbal készíthet egy saját másolatot a módosításhoz. A név alatt minden lapon megmondja az oldal, mit csinál az ügynök éppen, a munka közben a <strong>Leállítás</strong> gombbal, és azt is, ki kezeli.",
+    "header": "Az oldal tetején a <strong>Beszélgetés megnyitása</strong> elérhető azoknál az ügynököknél, akikkel közvetlenül beszélhetsz. Ha meg tudsz nézni egy megosztott ügynököt, de nem szerkesztheted, a <strong>Saját másolat létrehozása</strong> lehetőséggel készíthetsz saját példányt. A név alatt, minden lapon láthatod, mit csinál az ügynök, és ki kezeli. Munka közben megjelenik a <strong>Leállítás</strong> gomb.",
     "figureAlt": "Egy ügynök oldala a Névjegy lapon, a lapok sorával a Névjegytől a Speciálisig",
     "figureCaption": "Egy ügynök oldala. Minden lap a beállítás egy részét fedi le.",
     "assistantTitle": "Segítség egy ügynök módosításához",
@@ -140,7 +166,8 @@
       "Az <strong>Utasítások</strong>, a <strong>Névjegy</strong> lapon, adják minden futtatás kiindulópontját. Írja le, mire való az ügynök, hogyan dolgozzon, és mikor kérdezzen rá. Ezek az ügynök <code>AGENTS.md</code> dokumentumaként mentődnek. A beszélgetésekből megismert preferenciák az ügynök memóriájában maradnak. Az ügynök állandó utasításait itt szerkesztheti.",
       "Az utasítások alatti <strong>További beállítások</strong> tartalmazza a <strong>Hang és modor</strong> részt: ebből derül ki, hogyan beszél az ügynök az emberekkel (válasszon stílust, például a <strong>Tömör és egyenes</strong> lehetőséget, majd szerkessze a szöveget), és milyen hangon beszél hívásban. A munkastílusa a <code>personality.md</code> fájlban van.",
       "A <strong>Speciális</strong> → <strong>Dokumentumok</strong> az ügynök saját dokumentumtere. Ide tegye a referenciaanyagokat, és munka közben ezeket olvassa. Egy dokumentum szűkebb körben is megosztható, mint maga az ügynök.",
-      "Ne tegyen titkokat az utasításokba és a dokumentumokba: bárki, aki olvassa az ügynök dokumentumait, elolvashatja azokat."
+      "Ha az <strong>Információk</strong> alatt a <strong>Kötelező utasítások visszaállítása</strong> jelenik meg, valaki archivált egy fájlt, amelyre az ügynöknek szüksége van. Az ügynök kezelője a <strong>Kötelező fájl visszaállítása</strong> lehetőséggel állíthatja vissza a mentett előzményekkel együtt.",
+      "Ne tegyél titkokat az utasításokba és a dokumentumokba. Bárki elolvashatja őket, aki hozzáfér az ügynök dokumentumaihoz."
     ]
   },
   "skills": {
@@ -161,10 +188,10 @@
       "<strong>Programozási munkamenetek</strong> — külön jogosultságok a munkamenetek olvasásához és vezérléséhez. Egy jogosultság engedélyezése nem tesz elérhetővé egy nem támogatott műveletet.",
       "<strong>Felhőböngésző</strong> — lehetővé teszi, hogy az ügynök a csapat böngészőjében használjon weboldalakat. Szervezeti tulajdonos vagy adminisztrátor kapcsolja be. Lásd: <browsers>böngészőt használó ügynökök</browsers>.",
       "<strong>E-mail</strong> — saját e-mail-címet ad az ügynöknek.",
-      "<strong>Számítógépek, alkalmazások és kutatás</strong> — hogy mely számítógépeken dolgozhat, azt minden számítógép <strong>Ügynökök</strong> lapján választja ki, a csatlakoztatott alkalmazásokét azok <strong>Hozzáféréssel rendelkező ügynökök</strong> részében, a kutatásét pedig a kutatási szolgáltatás oldalán. Minden sor oda hivatkozik.",
+      "A <strong>Számítógépek, alkalmazások és kutatás</strong> azokra a helyekre mutat, ahol hozzáférést adhatsz. Használd egy számítógép <strong>Ügynökök</strong> lapját, egy alkalmazás <strong>Hozzáféréssel rendelkező ügynökök</strong> részét vagy a kutatási szolgáltatás oldalát. Ha engedélyezni akarod, hogy az ügynök egy kapcsolt fiókot használjon, kövesd a <strong>Kapcsolt fiókok</strong> hivatkozást, és magán a fiókon kezeld a hozzáférést.",
       "<strong>Clients csatornák</strong> — minden Clients csatorna, amelyen az ügynök ebben a csapatban szerepel: a fajtája, az ügynök szerepköre ott, van-e az ügynöknek utasítása hozzá, weboldali csevegésnél pedig a mappák, amelyekből válaszol, és a mai automatikus válaszok. Minden sor megnyitja a csatorna oldalát, ahol a szerepkör és az utasítások módosíthatók. A szakasz ezt is mondja: „When answering website visitors, this agent can use only the selected answer folders and the customer-reply tools.”"
     ],
-    "check": "A <strong>Hozzáférés ellenőrzése</strong> egyszerű szavakkal elmagyarázza, mit érhet el az ügynök, és miért.",
+    "check": "Ha van UnlikeOtherAI-rendszergazdai hozzáférésed, az <strong>Eszközök és alkalmazások</strong> részben a <strong>Hozzáférés ellenőrzése</strong> megmutatja, mit érhet el az ügynök, és miért.",
     "protected": "A felhőböngészőt, a projekt- és más védett eszközöket szervezeti tulajdonosnak vagy adminisztrátornak kell megadnia.",
     "figureAlt": "Egy ügynök Hozzáférés része a Speciálisból megnyitva, az eszközei és csatlakoztatott alkalmazásai kapcsolóival",
     "figureCaption": "Hozzáférés: minden kapcsoló a megnyomáskor mentődik."
@@ -300,15 +327,22 @@
       "<strong>Megosztott</strong> — az ügynök megosztott csatornákban dolgozhat. Akik látják ezeket a csatornákat, megtalálhatják; akik ide írhatnak, megszólíthatják. A csatornához a csatorna <strong>Részletek</strong> → <strong>Ügynökök</strong> menüpontjából adhatja hozzá.",
       "Hogy egy ügynök privát vagy megosztott, azt létrehozáskor választja ki, és utólag nem lehet megváltoztatni."
     ],
-    "ownershipIntro": "A <strong>Speciális</strong> → <strong>Hozzáférés</strong> → <strong>Ki használhatja</strong> menüpontban látható, ki kezeli az ügynököt:",
+    "ownershipIntro": "Nyisd meg a <strong>Speciális</strong> → <strong>Hozzáférés</strong> → <strong>Ki módosíthatja</strong> menüt annak megtekintéséhez, ki kezeli az ügynököt:",
     "ownership": [
-      "<strong>Az Ön tulajdonában</strong> — Ön, valamint a szervezet tulajdonosai és adminisztrátorai módosíthatják.",
+      "A <strong>Te tulajdonodban</strong> azt jelenti, hogy módosíthatod az ügynököt. A szervezet tulajdonosai és adminisztrátorai a tulajdonodban lévő megosztott ügynököt is módosíthatják.",
       "<strong>Tulajdonjog átadása a csapatnak</strong> — mindenki, aki csatornán keresztül elérheti az ügynököt, szerkesztheti annak utasításait, modelljét, eszközeit és korlátait. A <strong>Csapat tulajdona</strong> jelöléssel szerepel.",
       "<strong>Tulajdonjog átvétele</strong> — a csapat tulajdonában lévő ügynököt ismét Önéve teszi, így azt csak Ön és a szervezet tulajdonosai és adminisztrátorai szerkeszthetik."
     ],
-    "store": "Ha más csapatoknak is másolatot szeretne adni, tegye közzé az <strong>Ügynök-áruházban</strong> (<strong>Admin</strong> → <strong>Ügynök-áruház</strong>). A közzététel előkészített másolatot készít: aki telepíti, saját, független ügynököt kap, az Ön ügynöke és annak hozzáférése pedig az Öné marad. Ha egy ügynököt fájlként szeretne megőrizni, nyissa meg az oldalán a <strong>Speciális</strong> részt, és válassza a <strong>Letöltés csomagként</strong> lehetőséget. A fájl tartalmazza az ügynököt és al-ügynökeit az utasításaikkal, beállításaikkal, eszközeikkel, dokumentumaikkal, ellenőrzőlistáikkal, készségeikkel és képeikkel, de nem tartalmazza azt, amit az ügynök és al-ügynökei a munka közben gyűjtöttek: sem beszélgetéseket, emlékeket, rekordokat, bejelentkezéseket vagy kulcsokat.",
+    "store": "Másoknak másolat adásához <store>tedd közzé az Agent Store-ban</store>. Ha az ügynököt fájlként akarod megtartani, nyisd meg a <strong>Speciális</strong> menüt, és válaszd a <strong>Letöltés csomagként</strong> lehetőséget. A csomag tartalmazhat alügynököket, utasításokat, beállításokat, dokumentumokat, ellenőrzőlistákat, készségeket és képeket. A beszélgetések, emlékek, ügyfélrekordok, bejelentkezések és kulcsok nem kerülnek a csomagba.",
     "figureAlt": "Egy ügynök Hozzáférés része a Speciálisból megnyitva: ki használhatja, ki módosíthatja, és a Csapatnak átadás gomb",
     "figureCaption": "Hozzáférés: ki használhatja az ügynököt, és ki módosíthatja."
+  },
+  "supervision": {
+    "title": "Válaszd ki, mely ügynököket használhatja egy felügyelt tag",
+    "items": [
+      "A csapat adminisztrátorai a tag csapatában megnyithatják az <strong>Admin</strong> → <strong>Személyek</strong> → <strong>Tagok</strong> menüt, majd kiválaszthatják a személyt. Az <strong>Az általa használható ügynökök</strong> alatt jelöld be azokat, akikkel beszélhet. Hagyd az összes jelölőnégyzetet üresen, hogy minden egyébként elérhető ügynököt használhasson. A Személyi asszisztense továbbra is elérhető marad. Lásd: <memberRules>útmutató, órák és engedélyezett ügynökök</memberRules>.",
+      "Ha egy beszélgetés felügyelet alá esik, a tag ezt látja: <strong>A csapat adminisztrátorai olvashatják ezt a beszélgetést.</strong> Az adminisztrátorok a tag oldalán a <strong>Beszélgetések olvasása</strong> lehetőséggel csak olvasási hozzáférést kapnak. A tag saját Személyi asszisztensével folytatott beszélgetései privátak maradnak. Lásd: <supervision>így működik a felügyelet</supervision>."
+    ]
   },
   "memories": {
     "title": "Mire emlékszik",
@@ -316,11 +350,11 @@
     "items": [
       "Az <strong>Öné</strong> tartalmazza, hogyan szeretné, ha bánnának Önnel, és amit az ügynök Önnel együtt tanult. A <strong>Megosztva a csapattal</strong> azt tartalmazza, amit mindenki számára megőriz.",
       "Amit mellékesen megemlít magáról, például egy étrendet, azokat az órákat, amikor nem elérhető, vagy egy költési keretet, az ügynök külön jegyzi meg attól a feladattól, amelyről kérdezett. Ezután figyelembe veszi, amikor másról kérdez, és csak akkor, ha ön kérdez.",
-      "Válasszon ki egy emléket, és lássa, hol tanulta meg. A <strong>Javítás</strong> a javítását piszkozatként menti, a használatban lévő változat addig használatban marad. Az <strong>Elfelejtés</strong> eltávolítja mindenki számára, akinek megőrizték.",
-      "Az <strong>Emlékek megtartása ehhez az ügynökhöz</strong> kapcsoló megállítja a tanulását. A meglévő emlékek olvashatók maradnak, így azokat továbbra is elfelejttetheti.",
+      "Válassz ki egy emléket, hogy lásd, hol tanult az ügynök. Egy megtanult emléknél a <strong>Javítás</strong> általában piszkozatot ment, miközben a jelenlegi verzió marad használatban. Egy nem ellenőrzött helyi eljárás javítását újra ellenőrizni kell. Egy olyan emléknél, amelynek mentését kifejezetten kérted, az <strong>Emlék frissítése</strong> lecseréli a mentett verziót.",
+      "Kapcsold ki az <strong>Emlékek megőrzése ennél az ügynöknél</strong> lehetőséget, hogy ne tanuljon újrahasználható eljárásokat, és ne használja az emlékszolgáltatást. A meglévő emlékeket továbbra is olvashatod vagy elfelejtetheted. A <strong>Mentett emlékek</strong>, amelyek megőrzését kérted, akkor is elérhetők maradnak, ha a megtanult emlékek ki vannak kapcsolva vagy nincs kapcsolat.",
       "Ha azt mondja egy ügynöknek, hogy megváltozott valami, amit megtanult, például egy új folyamat vagy egy új érték, az új változatot tartja meg, és abbahagyja a régi használatát. Ha látni szeretné, hogyan volt korábban, kérdezze meg az ügynököt; felsorolhatja a korábbi változatokat a módosítás dátumával."
     ],
-    "note": "Csak olyan helyeken tanult emlékeket lát, amelyeket meg tud nyitni.",
+    "note": "Csak azokon a helyeken megtanult emlékeket látod, amelyeket meg tudsz nyitni. Az Elfelejtés mindenki számára eltávolítja az összes megőrzött verziót. A beszélgetésekben már elküldött üzenetek ott maradnak.",
     "figureAlt": "Egy ügynök Emlékek része a Speciálisból megnyitva: az Emlékek megtartása ehhez az ügynökhöz kapcsoló, valamint az Öné és a Megosztva a csapattal listák",
     "figureCaption": "Emlékek: olvassa, javítsa vagy felejtesse el, amit az ügynök tanult."
   },

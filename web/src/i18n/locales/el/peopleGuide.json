@@ -11,6 +11,39 @@
     }
   },
   "sections": {
+    "signIn": {
+      "title": "Συνδεθείτε στην ομάδα σας",
+      "steps": [
+        "Ανοίξτε τη διεύθυνση ομάδας που σας έδωσε ο οργανισμός. Αν σας προσκάλεσαν με email, ξεκινήστε από τον σύνδεσμο σε εκείνο το email.",
+        "Στα ελληνικά: Press <strong>Get in</strong> when offered and follow the sign-in steps. If your organisation provides a separate sign-in option, use that option.",
+        "Στα ελληνικά: If you are asked to choose a team, select the one you want to open. If your device offers <strong>Continue in browser</strong>, finish signing in there."
+      ],
+      "after": [
+        "Στα ελληνικά: If you cannot open the team, check that you used the account your organisation expects. If you still cannot get in, ask the team administrator to check your access."
+      ]
+    },
+    "switchTeams": {
+      "title": "Αλλάξτε ομάδα ή λογαριασμό",
+      "steps": [
+        "Ανοίξτε το όνομα ή την εικόνα της τρέχουσας ομάδας για να ανοίξετε τις <strong>Ομάδες</strong>.",
+        "Επιλέξτε την ομάδα που θέλετε. Η επιλογή μπορεί να περιλαμβάνει ομάδες από άλλους λογαριασμούς που είναι ήδη συνδεδεμένοι σε αυτή τη συσκευή.",
+        "Για σύνδεση με άλλο λογαριασμό, ανοίξτε το μενού λογαριασμού και επιλέξτε <strong>Προσθήκη άλλου λογαριασμού</strong>."
+      ],
+      "after": [
+        "Στα ελληνικά: If Nessie asks for further verification when you switch, sign in again for that team. After switching, check the team name before opening People or sharing work."
+      ]
+    },
+    "acceptInvitation": {
+      "title": "Αποδεχτείτε μια πρόσκληση",
+      "steps": [
+        "Ανοίξτε το email πρόσκλησης και ακολουθήστε τον σύνδεσμό του. Συνδεθείτε με τη διεύθυνση email που τη έλαβε.",
+        "Στα ελληνικά: If you are already signed in with that account, you can also open <strong>Teams</strong> → <strong>Invitations</strong> and press <strong>Accept</strong> beside the team.",
+        "Ελέγξτε το όνομα της ομάδας όταν ανοίξει το Nessie."
+      ],
+      "after": [
+        "Στα ελληνικά: If an invitation is no longer valid, ask the person who invited you to check <strong>Pending invitations</strong> or send a fresh invitation."
+      ]
+    },
     "where": {
       "title": "Πού να το βρείτε",
       "items": [
@@ -42,8 +75,23 @@
         "Επιλέξτε το άτομο ή πατήστε <strong>Αποστολή πρόσκλησης</strong>. Όποιος ανήκει ήδη στον οργανισμό μπαίνει αμέσως στην ομάδα. Όποιος είναι νέος λαμβάνει email με σύνδεσμο για να συμμετάσχει."
       ],
       "after": [
+        "Ανοίξτε το μενού επιλογής ομάδας για να αποδεχτείτε ή να απορρίψετε μια πρόσκληση που λάβατε.",
         "Μια πρόσκληση παραμένει στις <strong>Εκκρεμείς προσκλήσεις</strong> μέχρι να γίνει αποδεκτή. Ανοίξτε την εκεί για να πατήσετε <strong>Επαναποστολή</strong> ή <strong>Ακύρωση πρόσκλησης</strong>.",
         "Ένα νέο άτομο χρειάζεται πληρωμένη θέση. Δείτε <billing>Θέσεις και προσκλήσεις</billing>."
+      ]
+    },
+    "automaticAccess": {
+      "title": "Δώστε αυτόματη πρόσβαση ομάδας σε άτομα",
+      "text": [
+        "Στα ελληνικά: If <strong>Automatic team access after sign-in</strong> appears under <strong>Admin</strong> → <strong>People</strong>, you can use a verified company email domain to add people to teams when they sign in."
+      ],
+      "steps": [
+        "Ως διαχειριστής οργανισμού, πατήστε <strong>Προσθήκη τομέα</strong> και εισαγάγετε έναν τομέα που ελέγχει ο οργανισμός σας.",
+        "Στα ελληνικά: Add the TXT record Nessie gives you to your DNS. Press <strong>Check DNS now</strong>, then check again at least ten minutes later.",
+        "Στα ελληνικά: Choose <strong>Teams to add people to</strong>. Turn on <strong>Add people from [domain] automatically</strong> and confirm with <strong>Turn on and add people</strong>."
+      ],
+      "after": [
+        "Στα ελληνικά: People join as members of the chosen teams. Existing members who match are added in the background when you turn it on. Pausing the rule stops new people being added. People who already joined keep their access."
       ]
     },
     "organisation": {
@@ -58,6 +106,20 @@
       ],
       "after": [
         "Για ιδιοκτήτες και διαχειριστές, οι <strong>Εκκρεμείς προσκλήσεις</strong> εμφανίζουν τις προσκλήσεις όλων των ομάδων του οργανισμού, καθεμία με το όνομα της ομάδας της."
+      ]
+    },
+    "accessLevels": {
+      "title": "Επιλέξτε το σωστό επίπεδο πρόσβασης",
+      "text": [
+        "Στα ελληνικά: Use <strong>Role</strong> on <strong>Members</strong> to change access in this team. Use <strong>Organisation role</strong> on <strong>Everyone in the organisation</strong> for organisation-wide responsibilities. The available roles and actions depend on your permissions."
+      ],
+      "items": [
+        "Στα ελληνικά: <strong>Owner</strong> and <strong>Admin</strong> are management roles. Organisation owners and admins can administer the organisation and, for hosted billing, manage its payments. A team management role applies to that team.",
+        "Στα ελληνικά: <strong>Member</strong> is the ordinary role for someone working in the team. <strong>Viewer</strong>, where offered, grants more limited access.",
+        "Στα ελληνικά: <strong>Organisation-wide</strong> teams include everyone in the organisation, including future members. Their owners and admins come from the organisation, so People has no separate membership list for that team."
+      ],
+      "after": [
+        "Στα ελληνικά: Switch to the team the work belongs to before opening it. Within that team, what someone can open still depends on their access to the project, conversation or other item."
       ]
     },
     "inactive": {

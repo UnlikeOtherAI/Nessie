@@ -1,7 +1,7 @@
 {
   "needs": {
-    "heading": "Det skal du bruge, før du går i gang",
-    "intro": "Denne guide er til erhvervskunder, der udruller Nessie-platformen på deres organisations infrastruktur. Hvis du vil lade agenter arbejde på din egen maskine, skal du i stedet <computers>installere Nessie Computer</computers> og forbinde den med dit team. Erhvervsinstallationer kræver følgende tjenester. Skriv til <email/> for at få en udrulning sat op med vores support.",
+    "heading": "Host platformen på enterprise-infrastruktur",
+    "intro": "Enterprisekunder kan implementere Nessie-platformen på deres organisations infrastruktur. Skriv til <email/> for hjælp til implementering. Hvis agenter skal arbejde på din egen maskine, skal du <computers>installere Nessie Computer</computers> og forbinde den til dit team.",
     "items": [
       "<strong>PostgreSQL med <code>pgvector</code>.</strong> Det er påkrævet og kan ikke erstattes — migreringerne kører <code>CREATE EXTENSION vector</code> og opretter kolonner af typen <code>vector(1024)</code>. Produktion bruger <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 og pnpm.</strong> Alle Dockerfiles i <code>infrastructure/docker/</code> bygger på <code>node:22-slim</code>, og pakkemanageren er fastlåst i roden af <code>package.json</code> (<code>pnpm@10.22.0</code>).",
@@ -13,7 +13,11 @@
   },
   "components": {
     "heading": "Komponenterne, og hvordan de hænger sammen",
-    "columns": { "component": "Komponent", "whatItIs": "Beskrivelse", "ingress": "Indgående trafik" },
+    "columns": {
+      "component": "Komponent",
+      "whatItIs": "Beskrivelse",
+      "ingress": "Indgående trafik"
+    },
     "yes": "Ja",
     "no": "Nej",
     "objectStorageName": "Objektlager",
@@ -51,7 +55,10 @@
     "layers": "Runtimekonfigurationen har flere lag: en <code>nessie.config.json</code>-fil, der monteres skrivebeskyttet i API'et og workeren, med miljøvariabler ovenpå. Koblingen mellem dem er <code>ConfigEnvMap</code> i <code>packages/config</code>, som er den autoritative liste.",
     "mode": "<code>NESSIE_MODE</code> vælger installationstypen: <code>local</code> (standard og udviklingsvejen), <code>hosted</code> eller <code>selfHosted</code> — det er den sidste, en selvhostet installation bruger. Den deaktiverer udviklerlogin og kræver en CORS-tilladelsesliste.",
     "tableIntro": "Dette er de indstillinger, som en <code>selfHosted</code>-installation ikke kan starte eller fungere uden:",
-    "columns": { "variable": "Variabel", "why": "Hvorfor" },
+    "columns": {
+      "variable": "Variabel",
+      "why": "Hvorfor"
+    },
     "rows": {
       "authSecret": "32 bytes hex (<code>openssl rand -hex 32</code>). Signerer sessioner og bootstrap-tokens. Opstarten fejler uden den uden for tilstanden <code>local</code>. Værdien skal være ens på alle replikaer og på tværs af udrulninger, ellers udløber alle sessioner ved hver udgivelse.",
       "cors": "Adminens origin. Admin og API bruger forskellige origins, og API'et skal tillade den origin, admin bruger.",
@@ -85,14 +92,15 @@
     "accounting": "Nessies eget forbrugsregnskab — tokenoversigten pr. organisation og budgetkontrollen — påvirkes ikke af, hvilket endpoint du bruger. Det fungerer ens, uanset om signeret tilskrivning pr. kald er konfigureret."
   },
   "signIn": {
-    "mobileLaunch": "Når du åbner Nessie på en telefon eller tablet, vises en illustration med bånd, mens appen starter.",
+    "mobileLaunch": "Når du åbner Nessie på en telefon eller tablet, vises en illustration med bånd, mens appen starter. På iPhone gendanner kanaler automatisk din session. Hvis du skal logge ind igen, åbner appen loginskærmen. Alle faner deler samme login. Brug teamvælgeren øverst til at skifte team i hele appen. Når du ændrer tema eller fokustilstand på én enhed, kan du også se ændringen på de andre enheder, hvor du er logget ind.",
     "heading": "Log ind",
-    "intro": "Nessie godkender personer gennem UnlikeOtherAI, som også administrerer organisations- og teamstrukturen. Adminens loginside viser én knap: “Log ind / Registrér”. Hvis Nessie beder dig om at logge ind, når du åbner appen på din telefon, skal du bruge din eksisterende konto.",
+    "intro": "På en telefon eller tablet skal du bruge den samme UnlikeOtherAI-konto, som du bruger med Nessie Cloud i browseren.",
     "flow": "Integrationen bruger et config-JWT-flow frem for standard-OIDC: API'et leverer et signeret RS256-konfigurationsdokument på <code>GET /api/auth/sso/config</code> og det tilhørende JWKS på <code>GET /.well-known/jwks.json</code>, begge på API-værten. Opsætningen udføres én gang — generér et RSA-2048-nøglepar, og angiv <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> og <code>UOA_CONTACT_EMAIL</code>. Klik én gang på knappen for at oprette en integrationsanmodning. Når den godkendes, sendes et engangslink med klienthemmeligheden til kontaktadressen. Angiv <code>UOA_CLIENT_SECRET</code>, og genstart API'et. <code>kid</code> skal være unikt for hvert domæne.",
     "iphoneDuo": "På iPhone Duo kan du åbne og dreje telefonen for at bruge Nessie i stående eller liggende format. Den ydre skærm forbliver i stående format. Alle tilgængelige sektioner vises i sidepanelet på begge skærme.",
     "switchHeading": "Skift team",
     "switchSteps": "Vælg teamikonet i Nessie, og vælg derefter et team på listen. Når du skifter team, bruger Nessie dit nuværende login. Hvis teamet kræver et nyt login, åbner Nessie loginsiden. Et flueben viser dit aktuelle team.",
-    "switchRecovery": "Vent, til statuslinjen forsvinder, før du logger ind eller prøver igen. Hvis der vises en forbindelsesfejl, skal du vente og prøve at åbne teamet igen. Log kun ind igen, når Nessie beder dig om det. Hvis teamet ikke er tilgængeligt, skal du bede organisationens administrator om at kontrollere din adgang."
+    "switchRecovery": "Vent, til statuslinjen forsvinder, før du logger ind eller prøver igen. Hvis der vises en forbindelsesfejl, skal du vente og prøve at åbne teamet igen. Log kun ind igen, når Nessie beder dig om det. Hvis teamet ikke er tilgængeligt, skal du bede organisationens administrator om at kontrollere din adgang.",
+    "enterpriseHeading": "Konfigurér UnlikeOtherAI single sign-on"
   },
   "domain": {
     "heading": "Brug et domæne med TLS",
@@ -102,7 +110,10 @@
     "subdomains": "Det er muligt at bruge et separat subdomæne til hver organisation og hvert team, men funktionen er som standard slået fra. Den styres af <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code>; uden en værdi dirigeres lejere slet ikke efter værtsnavn. Kontrollen ved udstedelse af certifikater, <code>NESSIE_TLS_CHECK_KEY</code>, afviser alt, så længe den ikke er angivet — det er den rigtige standard for installationer, der ikke bruger funktionen.",
     "health": {
       "heading": "Helbredstjek",
-      "columns": { "endpoint": "Endpoint", "question": "Spørgsmål" },
+      "columns": {
+        "endpoint": "Endpoint",
+        "question": "Spørgsmål"
+      },
       "rows": {
         "alive": "Kører processen? Fejler kun, når nedlukningen er begyndt.",
         "ops": "Hvordan går det med installationen? En rapport til en person om worker-heartbeats, kødybde og fejlslagne jobs — ikke et kontrolkald.",
@@ -114,7 +125,7 @@
   "upgrading": {
     "heading": "Opgrader",
     "steps": "En opgradering består af <code>prisma migrate deploy</code> mod den eksisterende database, derefter seed-data og så <code>reconcile</code>. Det er de samme tre kommandoer som ved den første udrulning.",
-    "appUpdate": "Åbn din avatarmenu → Opdater i Nessie-appen for at åbne en tilgængelig opdatering igen, også efter at du har valgt Ikke nu.",
+    "appUpdate": "Åbn din avatarmenu → Opdater i Nessie-appen for at åbne en tilgængelig opdatering igen, også efter at du har valgt Ikke nu. Efter opdateringen er du stadig logget ind på den samme konto.",
     "tested": "Opgraderingsforløbet testes ud fra det forløb, en eksisterende udrulning faktisk følger, ikke mod en tom database: CI gendanner et snapshot fra tyve migreringer tidligere, migrerer det til den aktuelle version, validerer skemaet og kører en hurtig kontrol af kernetabellerne. Alle udgivelser inden for dette vindue er dermed afprøvede udgangspunkter for opgradering. Når en migreringsmappe først er indsendt, må den ikke ændres. Et linttrin stopper bygningen, hvis en mappe omdøbes, omnummereres, slettes eller ændres, da alle fire handlinger ødelægger <code>migrate deploy</code> for databaser, der allerede har registreret den gamle række.",
     "parked": "<strong>Én fejlslagen migrering blokerer alle efterfølgende udrulninger.</strong> <code>migrate deploy</code> stopper ved den første fejl og afviser senere migreringer med <code>P3009</code>. Installationen bliver på den gamle version, indtil nogen rydder op manuelt. Projektets egen produktion afviste alle udrulninger på denne måde i en hel dag. Før du rydder op, skal du bekræfte, at den fejlslagne migrering faktisk blev rullet tilbage — objekter, den opretter, må ikke findes, og ændrede objekter skal have deres oprindelige form. Først derefter må den markeres som rullet tilbage. En migrering, der kun blev anvendt delvist, kan ikke behandles sådan.",
     "backupGap": "Repositoryet dokumenterer ikke sikkerhedskopiering og gendannelse for en selvhostet Compose-installation, så denne side beskriver ingen fremgangsmåde."
@@ -126,5 +137,25 @@
     "cloud": "Til en administreret cloud indeholder repositoryet et Terraform-træ i <code>infrastructure/terraform/</code>, der er rettet mod Google Cloud: API'et som en Cloud Run-tjeneste med mindst én instans — den holder en vedvarende Postgres-<code>LISTEN</code>-forbindelse og kører vedligeholdelsesopgaver, så realtidslevering stopper, hvis den skaleres til nul — workeren som en Cloud Run-worker-pool, fordi den ikke åbner en port og derfor aldrig ville blive klar som en Service, et migreringsjob, der blokerer hver udrulning, Cloud SQL til PostgreSQL 17 og en GCS-bucket via den S3-kompatible backend.",
     "unwalked": "<strong>Den løsning er beskrevet, men ikke afprøvet.</strong> Repositoryet siger det tydeligt, og det gør denne side også: Der findes ikke noget Google Cloud-projekt til den, intet i træet er planlagt eller anvendt mod et rigtigt projekt, multipart-upload til GCS er ikke testet mod en rigtig bucket, worker-pool-ressourcetypen er ikke valideret, og antallet af betroede proxyhop er en pladsholder, der skal måles. Admin og den offentlige hjemmeside er heller ikke modelleret dér. Betragt løsningen som et udgangspunkt, du selv skal verificere, ikke som en understøttet installation.",
     "dataPage": "Hvor en installation opbevarer sine data, hvad softwaren gemmer, og hvad den bevidst ikke gemmer, beskrives på en separat side: <eu>Lavet i EU, og hvor dine data befinder sig</eu>."
+  },
+  "hosted": {
+    "title": "Kom godt i gang med Nessie Cloud",
+    "text": [
+      "Brug Nessie Cloud i browseren. Hvis nogen har inviteret dig til et eksisterende team, skal du starte med deres invitation."
+    ],
+    "steps": [
+      "Vælg <signIn><strong>Log ind</strong></signIn> på Nessies website, eller åbn din invitation.",
+      "Log ind via UnlikeOtherAI. Hvis du blev inviteret, skal du bruge den konto, der matcher invitationen.",
+      "Åbn det team, du vil arbejde i. Brug teamikonet for at kontrollere, hvilket team der er valgt."
+    ],
+    "after": [
+      "Hvis du vil starte en separat organisation fra Nessie, skal du åbne teammenuen og vælge <strong>Tilføj et team eller en familie</strong>. Vælg <strong>Ny organisation</strong>, udfyld oplysningerne, og vælg <strong>Opret organisation</strong>. <people>Personvejledningen</people> forklarer, hvordan du inviterer holdkammerater."
+    ]
+  },
+  "hostedRecovery": {
+    "title": "Find det team, du blev inviteret til",
+    "text": [
+      "Hvis du ikke kan se teamet efter login, skal du kontrollere, at du brugte den inviterede konto, og åbne den oprindelige invitation igen. Hvis du stadig ikke kan komme ind, skal du bede personen, der inviterede dig, om at kontrollere adressen og din teamadgang."
+    ]
   }
 }

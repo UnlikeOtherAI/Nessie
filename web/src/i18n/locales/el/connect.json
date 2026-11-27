@@ -3,7 +3,7 @@
     "heading": "Η διεύθυνση",
     "intro": "Κάθε εφαρμογή τεχνητής νοημοσύνης συνδέεται με το Nessie σε μία διεύθυνση:",
     "summary": "Τίποτα άλλο δεν χρειάζεται καμία από αυτές. Η σύνδεση, η εγγραφή της εφαρμογής και η επιλογή του τι μπορεί να κάνει γίνονται όλα στο Nessie, σε οθόνη που ονομάζει την εφαρμογή και το σημείο όπου θα σας επιστρέψει. Ποτέ δεν αντιγράφετε κλειδί ή διακριτικό.",
-    "apiAddress": "Το <code>{{apiEndpoint}}</code> είναι ο ίδιος διακομιστής στη διεύθυνση του API, αυτή που εμφανίζει το Nessie στις Ρυθμίσεις › Ασφάλεια· και τα δύο λειτουργούν. Εγκαθιστάτε το Nessie μόνοι σας; Χρησιμοποιήστε τη δική σας διεύθυνση API με το <code>/mcp</code> στο τέλος."
+    "apiAddress": "Μπορείτε επίσης να χρησιμοποιήσετε το <code>{{apiEndpoint}}</code>. Για εταιρική εγκατάσταση, αντιγράψτε τη διεύθυνση διακομιστή στις <strong>Οι ρυθμίσεις σας › Ασφάλεια › Nessie MCP</strong>."
   },
   "chatgpt": {
     "steps": [
@@ -11,7 +11,7 @@
       "Δώστε του το όνομα <strong>Nessie</strong>, και στο <strong>Σύνδεση</strong> γράψτε <code>{{endpoint}}</code>.",
       "Επιλέξτε OAuth για ταυτοποίηση. Το ChatGPT εγγράφεται μόνο του στο Nessie· δεν χρειάζεται να συμπληρώσετε τίποτα άλλο.",
       "Επιβεβαιώστε την προειδοποίηση για τους προσαρμοσμένους διακομιστές και μετά <strong>Δημιουργία ως plugin</strong>.",
-      "Το ChatGPT ανοίγει το Nessie. Συνδεθείτε αν σας ζητηθεί, επιλέξτε τι μπορεί να κάνει και πατήστε <strong>Να επιτραπεί</strong>."
+      "Στα ελληνικά: Install Nessie from your plugins and select it in a conversation by typing <code>@</code>. When ChatGPT opens Nessie, sign in if asked, review what it may do and select <strong>Allow</strong>."
     ],
     "plans": "Το αν μπορείτε να προσθέσετε προσαρμοσμένο διακομιστή εξαρτάται από το πρόγραμμά σας στο ChatGPT και, σε χώρο εργασίας εταιρείας, από όσα επιτρέπουν οι διαχειριστές του. Η OpenAI αλλάζει αυτά τα στοιχεία κατά καιρούς· αν τα δικά σας φαίνονται διαφορετικά, ακολουθήστε τα <openai>τρέχοντα βήματα της OpenAI</openai> με τη διεύθυνση παραπάνω."
   },
@@ -19,9 +19,9 @@
     "intro": "Στο claude.ai, στην εφαρμογή για υπολογιστή ή στην εφαρμογή για κινητό:",
     "steps": [
       "Μεταβείτε στο <strong>Προσαρμογή › Connectors</strong> και επιλέξτε <strong>Προσθήκη προσαρμοσμένου connector</strong>.",
-      "Εισαγάγετε το <code>{{endpoint}}</code> ως URL διακομιστή. Αφήστε κενά το αναγνωριστικό πελάτη και το μυστικό του OAuth.",
-      "Αν το Claude ζητήσει πώς να αναγνωρίζεται, επιλέξτε <strong>Εγγραφή αυτόματα</strong>.",
-      "Επιλέξτε <strong>Σύνδεση</strong>. Το Claude ανοίγει το Nessie, όπου επιλέγετε τι μπορεί να κάνει και πατάτε <strong>Να επιτραπεί</strong>."
+      "Στα ελληνικά: Name the connector <strong>Nessie</strong>, enter <code>{{endpoint}}</code> as its URL and select <strong>Continue</strong>.",
+      "Στα ελληνικά: Review the detected settings. Choose <strong>Sign in now</strong> and <strong>Register automatically</strong> for the OAuth client.",
+      "Στα ελληνικά: Finish adding the connector. When Claude opens Nessie, review the access and select <strong>Allow</strong>."
     ],
     "teamPlans": "Σε πρόγραμμα Team ή Enterprise, ένας Owner προσθέτει το connector μία φορά, στις <strong>Ρυθμίσεις οργανισμού › Connectors</strong>, και κάθε άτομο το συνδέει στη συνέχεια με τον δικό του λογαριασμό Nessie. Ο οδηγός της Anthropic: <anthropic>Προσθήκη connector που δεν υπάρχει στον κατάλογο</anthropic>."
   },
@@ -34,10 +34,10 @@
   },
   "decide": {
     "heading": "Τι αποφασίζετε όταν συνδέεστε",
-    "intro": "Η εφαρμογή δουλεύει στο Nessie ως εσείς, και φτάνει μόνο ό,τι μπορείτε να φτάσετε. Στην οθόνη έγκρισης επιλέγετε:",
+    "intro": "Στα ελληνικά: On <strong>Connect a program</strong>, check the account, team and return address. Continue only if you just started the connection in that app.",
     "items": [
       "<strong>Τι μπορεί να κάνει.</strong> Ανάγνωση και αλλαγή πινάκων, ανάγνωση εγγράφων και εγγραφή τους ως προσχέδια, ανάγνωση των Clients, εργασία στα Clients, μηνύματα προς πελάτες, λειτουργία του ιστότοπου της ομάδας σας, ανάγνωση των agents σας, και δημιουργία και αλλαγή agents. Τα μηνύματα προς πελάτες, η λειτουργία του ιστότοπου και η δημιουργία και αλλαγή agents είναι απενεργοποιημένα εκτός αν τα ενεργοποιήσετε. Η δημοσίευση εγγράφου δεν είναι ποτέ δικαίωμα: η εφαρμογή μπορεί μόνο να ζητήσει, και εσείς εγκρίνετε καθένα.",
-      "<strong>Ποιες ομάδες.</strong> Η ομάδα στην οποία βρίσκεστε, και όποια άλλη ομάδα του οργανισμού σας επιλέξετε. Η εφαρμογή δουλεύει σε μία ομάδα κάθε φορά και δεν μεταφέρει ποτέ τίποτα ανάμεσά τους."
+      "Στα ελληνικά: <strong>Which teams.</strong> For connections that offer a choice, start with your current team or select <strong>All my teams</strong>. That includes teams you join later. The app works in one team at a time and each team’s rules apply."
     ],
     "lifetime": "Μια σύνδεση ισχύει έως ότου την ανακαλέσετε, ή έως ότου η εφαρμογή μείνει 90 ημέρες χωρίς να τη χρησιμοποιήσει. Κάθε φορά που η εφαρμογή τη χρησιμοποιεί, οι 90 ημέρες ξεκινούν ξανά."
   },
@@ -46,7 +46,7 @@
     "items": [
       "<strong>Tickets:</strong> εύρεση έργων και πινάκων, δημιουργία, επεξεργασία και μετακίνηση tickets, σχόλια, επισύναψη αρχείων, και διαχείριση ετικετών, τύπων tickets και λιστών ελέγχου.",
       "<strong>Έγγραφα:</strong> ανάγνωση των χώρων γνώσης σας, σύνταξη και επεξεργασία εγγράφων και spreadsheets, και αίτημα προς εσάς για δημοσίευση ενός εγγράφου.",
-      "<strong>Clients:</strong> όλα όσα μπορείτε να κάνετε στα Clients: τα εισερχόμενα πελατών σε email, SMS, Facebook, Instagram και chat ιστοσελίδας, το Outbox, τις επαφές και τα αρχεία πελατών, την επικοινωνία με πελάτες, τα newsletter, τις φόρμες, τα κανάλια, τους αριθμούς τηλεφώνου και την υπογραφή email της εταιρείας. Ορισμένα βήματα παραμένουν πάντα σε εσάς: σύνδεση στη σελίδα του παρόχου, πληκτρολόγηση κωδικού πρόσβασης, πληρωμή, δημόσια κοινοποίηση εγγράφου και απάντηση σε κάρτα έγκρισης."
+      "Στα ελληνικά: <strong>Clients:</strong> read permitted customer conversations and contacts, manage conversations and lists, and prepare newsletters or outreach. Customer replies and outreach sends need <strong>Message customers</strong>. Newsletter sending stays with a person."
     ],
     "phoneVerification": "Για να επαληθεύσεις τον αριθμό τηλεφώνου σου, άνοιξε τον σύνδεσμο που σου δίνει η εφαρμογή και πληκτρολόγησε τον κωδικό του SMS στο Nessie.",
     "start": "Ξεκινήστε μια συνομιλία με κάτι σαν «παρουσίασε τα έργα μου στο Nessie»."
@@ -64,7 +64,7 @@
   },
   "manage": {
     "heading": "Βλέπετε και αποσυνδέετε ό,τι συνδέσατε",
-    "body": "Κάθε συνδεδεμένη εφαρμογή εμφανίζεται στο Nessie στις <strong>Ρυθμίσεις › Ασφάλεια › Nessie MCP</strong>, με όσα μπορεί να κάνει, ποιες ομάδες φτάνει και πότε χρησιμοποιήθηκε τελευταία φορά. Η Ανάκληση τη σταματά αμέσως. Ένας ιδιοκτήτης οργανισμού βλέπει κάθε σύνδεση του οργανισμού και μπορεί να απενεργοποιήσει εντελώς τις συνδέσεις, στο <strong>Admin › Ασφάλεια › Nessie MCP</strong>. Τα κλειδιά πρόσβασης βρίσκονται στην πρώτη καρτέλα της Ασφάλειας."
+    "body": "Στα ελληνικά: Open <strong>Your settings › Security › Nessie MCP</strong> and select the program to review its permissions and teams. Select <strong>Revoke</strong> to end its access. Organisation owners and admins can manage organisation connections in <strong>Admin › Security › Nessie MCP</strong>."
   },
   "trouble": {
     "heading": "Αν κάτι πάει στραβά",
@@ -76,6 +76,12 @@
       "Αν η σύνδεση αποτύχει μετά την έγκριση, ξεκινήστε ξανά τη διαδικασία από την ίδια εφαρμογή. Για το Claude Code, ολοκληρώστε τη σύνδεση στον υπολογιστή όπου εκτελείται το Claude Code."
     ]
   },
+  "externalServices": {
+    "title": "Συνδέστε μια υπηρεσία για agents στο Nessie",
+    "text": [
+      "Για να επιτρέψετε στους agents μέσα στο Nessie να χρησιμοποιούν εξωτερική υπηρεσία, ανοίξτε τις <strong>Εφαρμογές</strong>. Ακολουθήστε τα <mcp>βήματα σύνδεσης υπηρεσίας</mcp> για να συνδέσετε λογαριασμό ή να προσθέσετε απομακρυσμένο διακομιστή MCP."
+    ]
+  },
   "discover": {
     "heading": "Για agents και εργαλεία που ανακαλύπτουν διακομιστές",
     "intro": "Το Nessie δημοσιεύει τα τυποποιημένα έγγραφα που αναζητά ένας agent:",
@@ -83,5 +89,16 @@
     "oauth": "<code>{{protectedResource}}</code> και <code>{{authorizationServer}}</code> — πώς γίνεται η σύνδεση (RFC 9728 και RFC 8414). Μια μη ταυτοποιημένη κλήση στο endpoint MCP δείχνει στο πρώτο.",
     "registry": "<code>{{registryName}}</code> στο επίσημο MCP Registry.",
     "llms": "<code>{{llms}}</code> — αυτή η σελίδα και το υπόλοιπο της τεκμηρίωσης, για να τα διαβάζει ένα γλωσσικό μοντέλο."
+  },
+  "teamAccess": {
+    "title": "Προσθέστε ομάδα σε συνδεδεμένο πρόγραμμα",
+    "steps": [
+      "Μεταβείτε στην ομάδα που θέλετε να προσθέσετε.",
+      "Ανοίξτε <strong>Οι ρυθμίσεις σας › Ασφάλεια › Nessie MCP</strong>, ανοίξτε το πρόγραμμα και επιλέξτε το κουμπί <strong>Προσθήκη</strong> για αυτή την ομάδα.",
+      "Αν το πρόγραμμα μπορεί να διαβάζει email, επιλέξτε τα γραμματοκιβώτια αυτής της ομάδας και πατήστε <strong>Προσθήκη ομάδας με αυτά τα γραμματοκιβώτια</strong> ή <strong>Προσθήκη ομάδας χωρίς email</strong>."
+    ],
+    "after": [
+      "Για να συμπεριλάβετε κάθε ομάδα που μπορείτε να χρησιμοποιήσετε, ανοίξτε το πρόγραμμα στην ομάδα όπου το συνδέσατε και επιλέξτε <strong>Να επιτρέπονται όλες οι ομάδες</strong>, όταν είναι διαθέσιμο."
+    ]
   }
 }

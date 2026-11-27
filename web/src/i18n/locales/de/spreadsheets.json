@@ -25,7 +25,8 @@
         "Lesen Sie den Hinweis, wenn der Import fertig ist: <strong>Ohne Verlust importiert.</strong> oder eine Liste dessen, was diese Version nicht übernehmen kann."
       ],
       "after": [
-        "Alte .xls-Dateien lassen sich nicht importieren. Öffnen Sie sie in Excel, speichern Sie sie als .xlsx und laden Sie diese Datei hoch."
+        "Alte .xls-Dateien lassen sich nicht importieren. Öffnen Sie sie in Excel, speichern Sie sie als .xlsx und laden Sie diese Datei hoch.",
+        "Um die Tabelle als Liste mit festgelegten Spaltentypen zu verwenden, wählen Sie <strong>In Tabelle umwandeln</strong>. Mit <tables>In Tabellen importieren</tables> arbeiten Sie mit einer separaten Kopie der zuletzt gespeicherten Version."
       ]
     },
     "edit": {
@@ -41,7 +42,8 @@
     "together": {
       "title": "Gemeinsam daran arbeiten",
       "text": [
-        "Alle, die das Spreadsheet geöffnet haben, sehen einander Änderungen in dem Moment, in dem sie passieren, und oben sehen sie, wer darin ist. Bricht Ihre Verbindung ab, können Sie weiterschreiben: Ihre Eingaben warten und werden gesendet, sobald Sie wieder online sind."
+        "Alle Personen, die die Tabelle geöffnet haben, sehen gegenseitig ihre Änderungen, während sie vorgenommen werden, und oben, wer gerade daran arbeitet. Wenn die Verbindung abbricht, können Sie weiterschreiben. Nessie sendet die vorgemerkten Änderungen, sobald Sie wieder online sind.",
+        "Wenn jemand Zeilen verschiebt oder löscht, während eine Änderung noch aussteht, versucht Nessie, sie an der richtigen Stelle anzuwenden. Meldet Nessie, dass eine Änderung nicht erneut angewendet werden konnte, prüfen Sie die betroffenen Zeilen, bevor Sie sie nochmals eingeben."
       ]
     },
     "versions": {
@@ -63,7 +65,8 @@
         "Drücken Sie <strong>Herunterladen</strong>."
       ],
       "after": [
-        "Zeilen, die ein Filter ausblendet, bleiben in der Datei ausgeblendet, der Filter selbst wird aber nicht gespeichert."
+        "In der Excel-Arbeitsmappe bleiben durch einen Filter ausgeblendete Zeilen verborgen. Die Filterregeln werden nicht übernommen.",
+        "Folgen Sie in der installierten Smartphone-App den <downloads>gleichen Speicherschritten wie bei anderen Docs-Downloads</downloads>."
       ]
     },
     "agents": {

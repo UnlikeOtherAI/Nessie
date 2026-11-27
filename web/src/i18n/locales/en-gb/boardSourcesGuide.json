@@ -59,7 +59,16 @@
   "linear": {
     "title": "Linear teams across several boards",
     "text": [
-      "A Linear connection can import a whole team or selected Linear projects, and send each project to a board of its own, in this project or another. Only the person who connected the Linear account can set this up. On those boards Linear manages the columns: their names, order and new states follow Linear, and moves use the exact Linear state."
+      "If you connected the Linear account, open <strong>Connected sources</strong>, select the saved Linear source and find <strong>Linear boards</strong>. Setup uses the account already connected."
+    ],
+    "steps": [
+      "Under <strong>What to import</strong>, choose <strong>Whole Linear team</strong> or <strong>Selected Linear projects</strong>. For selected projects, tick the Linear projects you want to import.",
+      "Choose the Nessie project and a board for each route. Choose an eligible existing board or <strong>Create a separate board</strong>.",
+      "Set destinations for <strong>General</strong> and <strong>All</strong>. For a whole-team import, <strong>General</strong> holds issues without an active project route. <strong>All</strong> shows the issues the reader can access across the routed boards.",
+      "Choose <strong>Create Linear boards</strong>. When you return to this setup, changes to the saved routes save as you make them."
+    ],
+    "after": [
+      "Linear controls the names and order of the columns. To move a ticket, drag it or use its <strong>Column</strong> field. Choose a current state from that ticket’s Linear workflow."
     ]
   },
   "remove": {
@@ -103,6 +112,20 @@
       "You can also configure the rule yourself: <strong>Admin</strong> → <strong>Automations</strong> → <strong>New trigger</strong>. Choose the agent, <strong>Event</strong>, then <strong>New GitHub issue</strong>.",
       "Only issues created after the rule was installed qualify. Importing older issues, comments, edits and repeated webhook deliveries do not start another triage. Each arriving issue gets its own conversation in the chosen channel.",
       "The agent can compare project tickets and change the arriving issue’s labels, priority, comments and closed status. Labels, comments and closing are written back to GitHub. Priority remains in Nessie. Triage does not give the agent computer access or start implementation work."
+    ]
+  },
+  "githubWorkflow": {
+    "title": "Move GitHub issues through a repository board",
+    "text": [
+      "A board dedicated to one GitHub repository starts with <strong>Open</strong>, <strong>In Progress</strong> and <strong>Closed</strong>. If the board already contains local tickets or other sources, it keeps its layout."
+    ],
+    "items": [
+      "Move an issue to <strong>In Progress</strong> to add the <code>in-progress</code> label in GitHub.",
+      "Move it to <strong>Open</strong> to clear the label and reopen the issue if it was closed.",
+      "Move it to <strong>Closed</strong> to clear the label and close the issue in GitHub."
+    ],
+    "after": [
+      "These moves need <strong>Read & write</strong>. When someone closes an issue in GitHub, it appears in <strong>Closed</strong> regardless of how it was closed or whether it still has the progress label."
     ]
   }
 }

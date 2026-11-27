@@ -2,6 +2,7 @@ import type { FastifyInstance, FastifyReply } from 'fastify'
 import { z } from 'zod'
 import { recordStorageTransferUsage } from '@nessie/runtime'
 import {
+  CreateNamedSignatureBodySchema, NamedSignatureBodySchema, SignatureChoiceSchema,
   CreateSignatureFieldBodySchema, UpdateSignatureFieldBodySchema, UpdateSignatureTemplateBodySchema,
   UpdateSignatureValuesBodySchema,
 } from '@nessie/schemas'
@@ -15,6 +16,7 @@ import {
 import type { RouteDeps } from './types.js'
 
 const IdParams = z.object({ fieldId: z.string().uuid() }).strict()
+const SignatureParams = z.object({ signatureId: z.string().uuid() }).strict()
 const UserParams = z.object({ userId: z.string().uuid() }).strict()
 const ImageParams = z.object({ imageId: z.string().uuid() }).strict()
 
@@ -42,6 +44,57 @@ export const registerEmailSignatureRoutes = (
     const actor = requirePerson(request, reply)
     if (!actor) return reply
     return createApiResponse(await service.overview(actor, request.log))
+  })
+
+  app.get('/api/email-signature/catalog', async (request, reply) => {
+    const actor = requirePerson(request, reply)
+    if (!actor) return reply
+    try {
+      return createApiResponse(await service.catalog(actor))
+    } catch (error) { return refused(reply, error) }
+  })
+
+  app.post('/api/email-signature/templates', async (request, reply) => {
+    const actor = requirePerson(request, reply)
+    if (!actor) return reply
+    const body = parseInput(CreateNamedSignatureBodySchema, request.body, reply)
+    if (!body) return reply
+    try {
+      const saved = await service.createNamed(actor, body.scope, body.template, request.log)
+      return reply.code(201).send(createApiResponse(saved))
+    } catch (error) { return refused(reply, error) }
+  })
+
+  app.put('/api/email-signature/templates/:signatureId', async (request, reply) => {
+    const actor = requirePerson(request, reply)
+    if (!actor) return reply
+    const params = parseInput(SignatureParams, request.params, reply, 'params')
+    const body = params && parseInput(NamedSignatureBodySchema, request.body, reply)
+    if (!params || !body) return reply
+    try {
+      return createApiResponse(await service.updateNamed(actor, params.signatureId, body, request.log))
+    } catch (error) { return refused(reply, error) }
+  })
+
+  app.delete('/api/email-signature/templates/:signatureId', async (request, reply) => {
+    const actor = requirePerson(request, reply)
+    if (!actor) return reply
+    const params = parseInput(SignatureParams, request.params, reply, 'params')
+    if (!params) return reply
+    try {
+      await service.deleteNamed(actor, params.signatureId, request.log)
+      return reply.code(204).send()
+    } catch (error) { return refused(reply, error) }
+  })
+
+  app.put('/api/email-signature/choice', async (request, reply) => {
+    const actor = requirePerson(request, reply)
+    if (!actor) return reply
+    const body = parseInput(SignatureChoiceSchema, request.body, reply)
+    if (!body) return reply
+    try {
+      return createApiResponse(await service.choose(actor, body.signatureId))
+    } catch (error) { return refused(reply, error) }
   })
 
   app.put('/api/email-signature/template', async (request, reply) => {

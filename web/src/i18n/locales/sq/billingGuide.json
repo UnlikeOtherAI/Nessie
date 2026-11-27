@@ -1,30 +1,70 @@
 {
+  "access": {
+    "title": "Kush mund ta shohë faturimin",
+    "text": [
+      "Hapni <strong>Administrimi</strong> → <strong>Kredite dhe faturimi</strong> ose ndiqni lidhjen e faturimit në një sinjalizim ose njoftim qasjeje.",
+      "Pronarët dhe administratorët e organizatës mund të shohin faturën, kreditë, abonimet dhe historikun e pagesave për të gjitha ekipet në organizatë. Nëse administroni vetëm një ekip, kaloni te ai ekip dhe hapni <strong>Kredite dhe faturimi</strong> për të parë <strong>Përdorimin e ekipit</strong>. Vetëm menaxherët e faturimit të organizatës mund të shohin bilancin e përbashkët ose të bëjnë pagesa."
+    ]
+  },
   "setup": {
     "title": "Konfigurimi i faturimit",
-    "text": [
-      "Hapni Credits & billing nga menuja e administrimit ose ndiqni njoftimin e qasjes. Pronari i organizatës ose një menaxher faturimi zgjedh rajonin, kontrollon planin e zakonshëm dhe shton një kartë."
+    "steps": [
+      "Si pronar ose administrator i organizatës, hapni <strong>Kredite dhe faturimi</strong>. Nëse kërkohet, vendosni <strong>Rajoni i faturimit</strong>. Kjo vendos monedhën dhe nuk mund të ndryshohet më vonë.",
+      "Kontrolloni <strong>Plani juaj</strong> për çmimin, çfarë tarifohet veçmas dhe veprimet që mund të kryeni. Nëse kërkon <strong>Vende për t’u blerë</strong>, vendosni numrin e vendeve para se të vazhdoni.",
+      "Ndiqni veprimin e disponueshëm të pagesës për të shtuar një kartë ose për të miratuar pagesën. Kur të ktheheni, prisni që Nessie ta kontrollojë pagesën. Përdorni <strong>Kontrollo përsëri</strong> nëse nevojitet një kontroll tjetër."
+    ],
+    "after": [
+      "Nëse përdorni versionin e Nessie nga App Store, hapni ekipin tuaj në një shfletues uebi për të bërë pagesa."
     ]
   },
   "seats": {
     "title": "Vende dhe ftesa",
     "text": [
-      "Organizatat e reja dhe ato që kalojnë nga falas në pagesë marrin 7 ditë vende falas për anëtarët aktualë. Ftesa e një personi të ri e mbyll këtë periudhë: të gjitha vendet, përfshirë të riun, duhen paguar para dërgimit të ftesës. Në një plan me pagesë, vendi i ri tarifohet kur dërgohet ftesa. Pasi të paguani një ftesë të mbajtur pezull, dërgojeni sërish. Pranimi nuk tarifohet sërish.",
-      "Nëse ridërgimi i një ftese kërkon pagesë, dritarja mbetet e hapur dhe tregon hapin tjetër. Një pronar ose administrator i organizatës mund të hapë Kredite dhe faturim, të paguajë, pastaj të kthehet dhe ta ridërgojë ftesën. Nëse nuk shfaqet një arsye e caktuar, kontrolloni konfigurimin e faturimit dhe hapat e nevojshëm te Kredite dhe faturim përpara se ta ridërgoni ftesën."
+      "Kërkesat për vende varen nga plani juaj. Në një plan me numër fiks vendesh, një ftesë mund të ketë nevojë për një vend të disponueshëm. Nëse Nessie thotë se nuk ka vende, anuloni një ftesë të papërdorur ose kontaktoni mbështetjen për më shumë vende.",
+      "Nëse dërgimi ose ridërgimi kërkon pagesë, ndiqni hapin tjetër të treguar në ftesë. Një pronar ose administrator organizate mund të hapë <strong>Kredite dhe faturimi</strong>, të kryejë pagesën, pastaj të kthehet dhe ta dërgojë përsëri ftesën."
     ]
   },
   "credits": {
     "title": "Përdorimi i parapaguar",
     "text": [
-      "Blini kredite para përdorimit të IA-së, kërkimit dhe shërbimeve të tjera që paguan Nessie. Një kartë e ruajtur dhe vendet falas nuk përfshijnë kredite. Pa kredite nuk nis punë e re me pagesë. Shtimi i krediteve nuk e riprovon automatikisht. Numrat e telefonit kërkojnë abonim të veçantë me pagesë. Shfletuesit e faturuar në llogarinë tuaj dhe modelet lokale ruajnë financimin e veçantë.",
-      "Kur kreditet mbarojnë, të gjithë shohin të njëjtin mesazh: organizatës i kanë mbaruar tokenat dhe duhet të rimbushë. Pronarët dhe administratorët e organizatës marrin gjithashtu një buton për faturimin; të gjithë të tjerëve u kërkohet të kontaktojnë administratorin e ekipit të tyre."
+      "Kreditë paguajnë për punë të matur si AI dhe shfletuesit në re. Kontrolloni <strong>Bilancin e kredive</strong> para se të nisni punë me pagesë. Numrat e telefonit kanë abonim të veçantë. Llogaritë e ofruesve tuaj dhe modelet lokale kanë financimin e tyre.",
+      "Kur mbarojnë kreditë, puna që kërkon kredi ndalet. Përdorni <strong>Kërko kredi</strong> kur ofrohet për të njoftuar një menaxher faturimi ose kontaktoni administratorin e ekipit. Pasi kreditë të jenë të disponueshme, provojeni përsëri veprimin vetë."
+    ]
+  },
+  "topUp": {
+    "title": "Blini kredi ose konfiguroni rimbushjen automatike",
+    "steps": [
+      "Te <strong>Kredite dhe faturimi</strong>, shtypni <strong>Blini kredi</strong> dhe zgjidhni një ofertë të disponueshme.",
+      "Përfundoni pagesën në shfletues. Pasi Nessie të konfirmojë pagesën, kontrolloni <strong>Bilancin e kredive</strong> para se ta provoni përsëri punën.",
+      "Kur është e disponueshme, hapni <strong>Rimbushja automatike</strong> për të zgjedhur kur të shtohen kreditë, sa të shtohen dhe kufirin mujor."
+    ],
+    "after": [
+      "Nëse një ofertë ndryshon, shtypni <strong>Rishiko opsionet e përditësuara</strong> dhe zgjidhni përsëri. Nëse rimbushja automatike ndalet, kontrolloni mënyrën e pagesës dhe sinjalizimin e faturimit për hapin tjetër."
+    ]
+  },
+  "history": {
+    "title": "Rishikoni një cikël faturimi ose shkarkoni një faturë",
+    "steps": [
+      "Hapni <strong>Kredite dhe faturimi</strong> → <strong>Historiku i faturimit</strong>.",
+      "Shtypni <strong>Shih ciklet e faturimit</strong> dhe hapni muajin për të parë tarifat e abonimit, përdorimin dhe kreditë për atë periudhë.",
+      "Për regjistrat e pagesave dhe dokumentet ligjore, shtypni <strong>Faturat dhe pagesat</strong>. Zgjidhni një <strong>Muaj tarifimi</strong>, hapni <strong>Shih faturën</strong> dhe shtypni <strong>Shkarko PDF-në ligjore të faturës</strong> kur të jetë e disponueshme."
+    ],
+    "after": [
+      "Nëse historiku ende po rakordohet, shtypni <strong>Rifresko historikun</strong> për ta kontrolluar përsëri. Nëse shihni histori të ndara <strong>Faturimi aktiv</strong> dhe <strong>Sandbox · pagesa testuese</strong>, zgjidhni atë që ju nevojitet."
+    ]
+  },
+  "addOns": {
+    "title": "Menaxhoni abonimet dhe shtesat",
+    "text": [
+      "Kur <strong>Abonimet dhe shtesat</strong> shfaqet te <strong>Kredite dhe faturimi</strong>, pronarët dhe administratorët e organizatës mund të rishikojnë ofertat e disponueshme dhe abonimet aktuale. Nëse zgjidhni të anuloni një shtesë, kontrolloni <strong>Përfundon</strong> dhe shtypni <strong>Konfirmo anulimin</strong>."
     ]
   },
   "recovery": {
     "title": "Rikthimi i qasjes",
     "text": [
-      "Hapni njoftimet nga menyja e llogarisë ose ikona e ziles për të parë kujtesat e provës falas, afatet e pagesave dhe paralajmërimet për kreditet.",
-      "Menaxherët e faturimit shohin hollësitë e pagesës dhe afatet; anëtarët e tjerë drejtohen te administratori i organizatës. Pas afatit, askush në organizatë nuk mund të përdorë Nessie derisa vendet të paguhen. Faturimi dhe dalja mbeten të disponueshme. Paguani, kontrolloni sërish dhe përsëritni veprimin fillestar.",
-      "Edhe kur qasja është pezulluar, hapja ose ringarkimi i adresës së ekipit lejon qasjen te njoftimi dhe te Kredite dhe faturim."
+      "Hapni <strong>Sinjalizimet</strong> nga menyja e llogarisë ose përdorni zilen për të parë kujtesat e provës, afatet e pagesave dhe paralajmërimet e kredive.",
+      "Nëse abonimi është i papaguar dhe qasja është pezulluar, hapni adresën e ekipit tuaj për të arritur te njoftimi. Puna e ekipit ruhet. Nëse menaxhoni faturimin, ndiqni veprimin e treguar, si <strong>Përditëso mënyrën e pagesës</strong> ose <strong>Mirato pagesën</strong>. Shtypni <strong>Kontrollo përsëri</strong> dhe kthehuni te puna kur qasja të rikthehet.",
+      "Nëse nuk menaxhoni faturimin, kërkojini një pronari ose administratori të organizatës të rikthejë qasjen."
     ]
   }
 }

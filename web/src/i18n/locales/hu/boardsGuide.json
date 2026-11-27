@@ -65,7 +65,8 @@
       "Az <strong>Összes jegy törlése</strong> a táblát és az összes jegyét törli, a hozzászólásokkal együtt, egy második megerősítés után. A GitHubon, a Jirán, a Linearen vagy a Trellón lévő ügyeket nem érinti."
     ],
     "after": [
-      "Egy projektben mindig marad legalább egy tábla. Az alapértelmezett tábla eltávolításakor egyszerre kell kiválasztania az új alapértelmezettet."
+      "Mindhárom lehetőség a teljes táblára érvényes, beleértve az archivált és a szűrő által elrejtett jegyeket is. Egy projektben legalább egy aktív tábla marad. Az alapértelmezett tábla archiválásakor vagy törlésekor válassz helyettesítőt. Ha az alapértelmezett táblát a jegyek áthelyezésével távolítod el, a cél lesz az alapértelmezett.",
+      "Ha később munkát szeretnél kivenni egy archivált táblából, nyisd meg a projekt <strong>Beállítások</strong> → <strong>Táblák</strong> → <strong>Archivált táblák</strong> menüjét, és nyisd meg a beállításait. Az áthelyezett források szüneteltetve maradnak."
     ]
   },
   "views": {

@@ -68,9 +68,9 @@
       "summary": "Így dolgozhat a Nessie-vel és ügynökeivel, állíthatja be, és kapcsolhatja össze a már használt eszközeivel."
     },
     "installation": {
-      "navLabel": "Vállalati üzemeltetés",
-      "title": "A Nessie üzemeltetése vállalati ügyfeleknek",
-      "summary": "Telepítse a Nessie platformot szervezete infrastruktúrájára vállalati használatra. Személyes vagy csapatgép csatlakoztatásához ehelyett a Nessie Computert telepítse."
+      "navLabel": "Kezdés",
+      "title": "Kezdj hozzá a Nessie-hez",
+      "summary": "Jelentkezz be a Nessie Cloudba, keresd meg a csapatodat, vagy vállalati ügyfélként telepítsd a Nessie-platformot a szervezeted infrastruktúrájára."
     },
     "api": {
       "navLabel": "API",
@@ -251,6 +251,11 @@
       "navLabel": "Személyek",
       "title": "A csapat személyei",
       "summary": "Nézze meg, kik vannak a csapatában, hívjon meg valakit újat, és kezelje a szervezet összes személyét."
+    },
+    "usingNessie": {
+      "title": "A Nessie használata",
+      "summary": "Találd meg a munkádat, keress a csapatodban, nézd át a riasztásokat, és kérj segítséget a Nessie-ben.",
+      "navLabel": "A Nessie használata"
     },
     "yourSettings": {
       "navLabel": "Az Ön beállításai",

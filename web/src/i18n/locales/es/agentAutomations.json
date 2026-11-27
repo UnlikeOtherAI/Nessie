@@ -7,6 +7,7 @@
       "En la página de un agente → <strong>Disparadores</strong>: todo lo que despierta a este agente, con las programaciones de una sola vez que ya se han ejecutado en <strong>Hecho</strong>. <strong>Pide … una nueva programación</strong> abre tu conversación con el agente, que puede configurar una programación por sí mismo; <strong>Añade un disparador tú mismo</strong> abre el formulario para cualquier tipo de disparador.",
       "<strong>Admin</strong> → <strong>Automatizaciones</strong> → <strong>Programaciones y disparadores</strong>: todos los disparadores del equipo, con filtros por agente, proyecto, tipo y estado.",
       "Tu conversación con <strong>Personal Assistant</strong> → <strong>Disparadores</strong>: los disparadores que configuras para tu propio asistente. Solo tú los ves.",
+      "En un canal, abre <strong>Detalles</strong> → <strong>Automatizaciones</strong> para ver qué está configurado para ese canal.",
       "La configuración de columnas del tablero de un proyecto, una carpeta de documentos y los ajustes de correo de un buzón ofrecen los disparadores que les corresponden: cambio de ticket, cambio de documento y correo recibido."
     ]
   },
@@ -49,8 +50,8 @@
     "title": "Programar desde una conversación",
     "items": [
       "Pide a cualquier agente que haga algo más tarde o de forma repetida. Te pedirá tu zona horaria si no la conoce.",
-      "Pídele que envíe un mensaje exacto a una hora fijada —un recordatorio, una nota para el equipo— y lo guardará palabra por palabra.",
-      "Pregunta «¿qué has programado?» para verlas todas, y pídele que cancele una para detenerla. También aparecen en sus disparadores."
+      "Para un recordatorio o una nota del equipo, indica el texto exacto, el destino, la hora y la zona horaria. Por ejemplo, pídele que publique «Enviad vuestras actualizaciones» aquí todos los viernes a las 15:00, hora de Europa/Londres. Todas las personas de un canal compartido reciben la misma publicación a la misma hora.",
+      "Pregunta «¿qué tienes programado?» para comprobar el texto guardado y la próxima entrega. Las programaciones también aparecen en los activadores del agente. Para cambiar el texto de un mensaje exacto, pídele al agente que lo cancele y guarde el reemplazo."
     ]
   },
   "manage": {
@@ -62,6 +63,22 @@
       "En la pestaña <strong>Disparadores</strong> de un agente siempre se muestran todos los disparadores activos, por encima de los terminados. La lista de terminados está paginada; cambia de página en la parte inferior. En <strong>Automatizaciones</strong>, el filtro <strong>Hecho</strong> los muestra para todo el equipo.",
       "<strong>Eliminar disparador</strong> lo borra de forma definitiva. Un disparador que ya se ha ejecutado no se puede eliminar; en ese caso, pausarlo.",
       "Cuando una programación se detiene por sí sola, su página indica el motivo y qué hacer. <strong>Volver a autorizar</strong> la inicia de nuevo en tu nombre una vez corregida la causa."
+    ]
+  },
+  "history": {
+    "title": "Comprueba por qué se ejecutó o no un activador",
+    "steps": [
+      "Abre el activador por su nombre. Si es una programación o un intervalo, comprueba <strong>Próxima ejecución</strong>. Un activador puede estar <strong>Activado</strong> aunque su última ejecución haya fallado, así que comprueba también el resultado más reciente.",
+      "En <strong>Entregas recientes</strong>, busca la hora y el origen del intento. <strong>Entregado</strong> significa que una ejecución comenzó. Comprueba su estado y la conversación de destino para ver el resultado. <strong>Fallido</strong> en una entrega significa que la ejecución no pudo comenzar. <strong>Omitido</strong> puede significar que no había nada que hacer o que la ejecución anterior aún estaba en curso. Lee el motivo que aparece junto al resultado, si lo hay.",
+      "Para consultar un intento anterior, usa <strong>Página siguiente</strong> o cambia <strong>Elementos por página</strong>. Si el activador necesita atención, sigue las instrucciones de su página antes de volver a intentarlo."
+    ]
+  },
+  "subscriptions": {
+    "title": "Recibe por correo las actualizaciones de un agente",
+    "steps": [
+      "En la página de un agente compartido, abre <strong>Acceso</strong> y activa <strong>Enviarme lo que envía</strong>. El interruptor está disponible para los agentes autorizados a enviar correos a sus suscriptores.",
+      "Cuando el agente envía una actualización a los suscriptores, procede de su propia dirección de correo. Si la actualización incluye material que no todas las personas suscritas pueden leer, el agente pide una revisión en la conversación antes de enviarla.",
+      "Vuelve a <strong>Acceso</strong> y desactiva el interruptor para dejar de recibir tus actualizaciones. Cada miembro del equipo gestiona su propia suscripción."
     ]
   },
   "words": {

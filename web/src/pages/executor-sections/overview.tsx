@@ -3,7 +3,8 @@ import { Fragment } from 'react'
 
 import { useCopy } from '../../i18n/catalog'
 import { DownloadCard } from '../docs-card'
-import { Para, Table } from './parts'
+import { GuideSection } from '../guide-section'
+import { Para, Table, tags } from './parts'
 
 /** Operation names are protocol identifiers; the catalog keys the words about each. */
 const operations = [
@@ -18,7 +19,7 @@ const operations = [
 ] as const
 
 export const ExecutorOverview = () => {
-  const { what, operations: ops } = useCopy('executors')
+  const { what, computers, operations: ops } = useCopy('executors')
   const { owner } = what
   return (
     <>
@@ -36,6 +37,8 @@ export const ExecutorOverview = () => {
         rows={owner.rows.map((row) => [row.scope, row.invoke, row.manage])}
       />
       <p>{owner.lastAdmin}</p>
+
+      <GuideSection copy={computers} id="find-your-computers" tags={tags} />
 
       <h2 id="operations">{ops.heading}</h2>
       <p>{ops.intro}</p>

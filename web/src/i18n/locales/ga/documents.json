@@ -31,6 +31,17 @@
         "<strong>Sórtáil</strong> ordaíonn fillteán de réir ainm, dáta athraithe, dáta cruthaithe, méide nó cineáil. Comhaireann an stiall ag an mbun an méid atá sa fhillteán agus taispeánann sé cé mhéad de stóras d’eagraíochta atá in úsáid."
       ]
     },
+    "search": {
+      "title": "Aimsigh doiciméad",
+      "steps": [
+        "Oscail <strong>Search</strong> sa bharra barr agus clóscríobh dhá charachtar ar a laghad.",
+        "Roghnaigh <strong>Full text</strong> chun na focail a chuir tú isteach a lorg, nó <strong>Semantic</strong> chun meaitseálacha de réir brí a áireamh nuair atá siad ar fáil.",
+        "Oscail doiciméad ó thorthaí <strong>Knowledge</strong>. Úsáideann an cuardach an fhoireann roghnaithe agus do rochtain."
+      ],
+      "after": [
+        "Má tá comhad uaslódáilte ar iarraidh ó na torthaí, deaschliceáil a shraith agus oscail <strong>Get Info</strong>. Taispeánann <strong>Searchable</strong> an bhfuil Nessie tar éis é a innéacsú nó cén fáth nach bhféadfadh sé."
+      ]
+    },
     "places": {
       "title": "Is déanaí, Roinnte liom, Mo Dhoiciméid, Tablaí, Gníomhairí agus spásanna",
       "items": [
@@ -101,17 +112,23 @@
         "<strong>Doiciméid Word.</strong> Uaslódáil comhad .docx chun a théacs agus a bhunstruchtúr a iompórtáil isteach i ndoiciméad Nessie is féidir leat a chur in eagar. D’fhéadfadh an fhormáidiú a bheith éagsúil. Beidh an bunchomhad fós ar fáil le híoslódáil tar éis duit an doiciméad a chur in eagar.",
         "<strong>Comhaid spreadsheet.</strong> Déantar spreadsheet a bhfuil tú in ann a chur in eagar anseo de chomhad .xlsx, .csv nó .tsv a uaslódáiltear. Féach <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Comhaid téacs.</strong> Is féidir comhaid Markdown, HTML agus téacs simplí a chur in eagar ina n-áit le <strong>Cuir Markdown in eagar</strong>, <strong>Cuir HTML in eagar</strong> nó <strong>Cuir comhad téacs in eagar</strong>.",
-        "<strong>Leagan nua de chomhad.</strong> Roghnaigh <strong>Uaslódáil leagan nua…</strong> ó roghchlár an chomhaid. Fanann na leaganacha níos sine ina stair.",
+        "<strong>Leagan nua de chomhad.</strong> Má chuireann tú comhad in eagar in aip eile, roghnaigh <strong>Upload new version…</strong> ó roghchlár an chomhaid agus roghnaigh an comhad athbhreithnithe. Fanann a nasc agus stair a leagain leis.",
         "<strong>Cartlanna.</strong> Taispeánann comhad .zip nó cartlann eile a ábhar le <strong>Féach ar ábhar na cartlainne</strong>. Cuireann <strong>Díchartlannaigh</strong> iad i bhfillteán nua in aice leis."
-      ],
-      "after": [
-        "Léann cuardach téacs an rud a uaslódáil tú. Insíonn <strong>Faigh faisnéis</strong> an chomhaid an bhfuil sé <strong>Inchuardaithe</strong> go fóill, agus cén fáth nach bhfuil nuair nach bhfuil — mar shampla dréacht, íomhá gan téacs, nó comhad ró-mhór le léamh."
+      ]
+    },
+    "saveAttachment": {
+      "title": "Sábháil comhad ó chomhrá",
+      "steps": [
+        "Oscail an ceangaltán sa chomhrá agus brúigh <strong>Save to Docs</strong>.",
+        "Roghnaigh fillteán ar féidir leat scríobh chuige. Glacann an comhad sábháilte rialacha rochtana an fhillteáin sin, mar sin seiceáil cé atá in ann é a léamh sula sábhálann tú é."
       ]
     },
     "wireframes": {
       "title": "Wireframes",
       "text": [
-        "Is dréacht inchliceáilte de láithreán gréasáin nó aip é wireframe: leathanaigh a bhfuil tú in ann cliceáil eatarthu, tarraingthe mar <strong>Cártaí</strong> nó <strong>Línte</strong>. Roghnaigh <strong>Nua</strong> → <strong>Wireframe</strong>, ansin brúigh <strong>Cuir in eagar le gníomhaire</strong> agus abair cad atá le hathrú; cuireann gníomhaire in eagar é i gcomhrá nach bhfeiceann ach tusa, agus feiceann gach duine a osclaíonn an wireframe an toradh sábháilte. Easporthálann <strong>Íoslódáil .wf.zip</strong> é, agus tugann comhad a uaslódáiltear an wireframe ar ais mar wireframe inathraithe."
+        "Roghnaigh <strong>New</strong> → <strong>Wireframe</strong> chun suíomh gréasáin nó aip a sceitseáil. Lean naisc sa réamhamharc nó úsáid <strong>Files</strong> chun léim go leathanach. Athraíonn <strong>Wireframe style</strong> go <strong>Cards</strong> nó <strong>Lines</strong> é do gach duine a osclaíonn an sreangfhráma.",
+        "Brúigh <strong>Edit with agent</strong> agus abair cad atá le hathrú. Is príobháideach duit an comhrá. Feictear athruithe sábháilte do gach duine atá in ann an sreangfhráma a oscailt.",
+        "Chun cóip a bhogadh, roghnaigh <strong>Download .wf.zip</strong>. San fhillteán ceann scríbe roghnaigh <strong>New</strong> → <strong>Upload…</strong> agus roghnaigh an pacáiste. Tá an sreangfhráma iompórtáilte in-eagarthóireachta agus áiríonn sé a chomhpháirteanna comhroinnte."
       ]
     },
     "versions": {
@@ -165,6 +182,22 @@
         "<strong>Cóipeáil nasc</strong> i roghchlár doiciméid a sheoladh. Déanann <strong>Roinn nasc</strong> ag barr doiciméid oscailte an rud céanna, agus ar ghuthán osclaíonn sé painéal roinnte an ghutháin féin. Caithfidh an faighteoir síniú isteach agus rochtain a bheith aige cheana."
       ]
     },
+    "publicLinks": {
+      "title": "Roinn doiciméad le nasc",
+      "text": [
+        "Roinn doiciméad nó comhad le duine nach bhfuil cuntas Nessie aige. Is féidir leat doiciméad foirne nó tionscadail ar féidir leat é a oscailt agus a chur in eagar a roinnt, nó doiciméad a bhfuil úinéireacht agat air i <strong>Mo Dhoiciméid</strong>, má cheadaíonn do fhoireann roinnt le nasc. Ní féidir doiciméid íogaira agus doiciméid atá príobháideach do ghníomhaire a roinnt ar an mbealach seo."
+      ],
+      "steps": [
+        "Oscail roghchlár an doiciméid i <strong>Doiciméid</strong> agus roghnaigh <strong>Roinnt…</strong>.",
+        "Cas ar <strong>Is féidir le gach duine a bhfuil an nasc acu féachaint</strong>.",
+        "Brúigh <strong>Cóipeáil</strong> agus seol an nasc. Feiceann an faighteoir réamhamharc nó íoslódáil, ag brath ar chineál an chomhaid.",
+        "Chun an nasc a chur as feidhm, téigh ar ais go <strong>Roinnt…</strong> agus cas as <strong>Is féidir le gach duine a bhfuil an nasc acu féachaint</strong>. Ní féidir le duine ar bith a bhfuil an nasc acu é a oscailt a thuilleadh."
+      ],
+      "after": [
+        "Is féidir le nasc leaganacha níos déanaí den doiciméad a thaispeáint. Stopann sé ag oscailt má chartlannaítear, má scriostar nó má dhéantar íogair den doiciméad. Cúlghairtear an nasc má bhogtar an doiciméad go foireann eile.",
+        "Is féidir le húinéir nó riarthóir na heagraíochta <strong>Security</strong> → <strong>Document sharing</strong> a oscailt san fhoireann roghnaithe. Cuireann múchadh comhroinnte naisc bac ar naisc atá ann cheana agus an socrú múchta. Chun URL ar leith a scor go buan, roghnaigh <strong>Stop sharing</strong> don nasc sin. Cruthaíonn comhroinnt an doiciméid arís URL nua."
+      ]
+    },
     "organise": {
       "title": "Athainmnigh, bog agus scrios",
       "text": [
@@ -179,18 +212,29 @@
     "bulk": {
       "title": "Íoslódáil, bog nó scrios roinnt ag an am céanna",
       "steps": [
-        "Oscail an fillteán agus brúigh <strong>Roghnaigh doiciméid</strong>.",
+        "Oscail an fillteán iarbhír agus brúigh <strong>Select documents</strong>. Ar ghuthán, seiceáil a roghchlár <strong>More</strong>. Ó <strong>Latest</strong> nó <strong>Shared with me</strong>, téigh chuig fillteán na míre ar dtús.",
         "Tic na míreanna ar mian leat, nó <strong>Roghnaigh uile</strong>.",
         "Brúigh <strong>Íoslódáil ZIP</strong>, <strong>Bog go…</strong> nó <strong>Scrios</strong>."
       ],
       "after": [
-        "Coinníonn ZIP suas le 500 mír agus 60 MiB. Tagann fillteáin leis gach rud laistigh díobh is féidir leat a fheiceáil. Tagann doiciméid mar Markdown nó HTML, spreadsheets mar .xlsx, wireframes mar .wf.zip agus comhaid mar a uaslódáladh iad. Má theipeann ar mhír amháin a bhogadh nó a scriosadh, fanann na cinn eile déanta agus is féidir leat an chuid eile a athrialú."
+        "Is féidir leat míreanna is féidir leat a léamh a íoslódáil. Teastaíonn rochtain scríofa chun iad a bhogadh nó a scriosadh. Má theipeann ar mhír bogadh nó scriosadh, is féidir leat na míreanna neamhchríochnaithe a athiarracht ón bhfillteán céanna.",
+        "Coinníonn ZIP suas le 500 mír agus 60 MiB. Áiríonn sé ábhar na bhfillteán roghnaithe is féidir leat a léamh. Tagann doiciméid mar Markdown nó HTML, scarbhileoga mar .xlsx, sreangfhrámaí mar .wf.zip agus comhaid ina bhformáid bhunaidh. Má tá an rogha ró-mhór, íoslódáil i mbaisceanna níos lú í."
       ]
     },
     "phone": {
       "title": "Ar do ghuthán",
       "text": [
         "Oibríonn Doiciméid mar an gcéanna ar ghuthán. Osclaíonn fillteáin ceann amháin ag an am; cuireann <strong>Nua</strong> → <strong>Uaslódáil…</strong> grianghraif agus comhaid ón nguthán leis an bhfillteán ina bhfuil tú, agus seolann <strong>Roinn nasc</strong> doiciméad tríd painéal roinnte an ghutháin."
+      ]
+    },
+    "download": {
+      "title": "Íoslódáil comhad chuig do ghléas",
+      "steps": [
+        "Oscail comhad uaslódáilte ó <strong>Docs</strong> nó <strong>Docs</strong> tionscadail, ansin brúigh <strong>Download</strong>. Is féidir leat <strong>Download</strong> a roghnú ó roghchlár shraith an chomhaid freisin.",
+        "San aip Android, roghnaigh fillteán ceann scríbe. In aip iPhone nó iPad, roghnaigh <strong>Save to Files</strong> sa bhileog chomhroinnte. I mbrabhsálaí, téann an comhad trí íoslódálacha do bhrabhsálaí."
+      ],
+      "after": [
+        "Má iarrann an aip ort nuashonrú a dhéanamh le haghaidh íoslódálacha, suiteáil an nuashonrú nó oscail Nessie i do bhrabhsálaí. Maidir le comhaid os cionn 64 MiB, úsáid an brabhsálaí."
       ]
     },
     "project": {
@@ -280,21 +324,6 @@
         "Tá an t-iarratas nár tosaíodh fós príobháideach. Tá foilsiú ar research.deepwater.live múchta de réir réamhshocraithe; má chuireann tú ar siúl é, beidh an tuarascáil chríochnaithe poiblí.",
         "I sonraí na tuarascála, roghnaíonn Tráchtas caibidlí cuimsitheacha le cumadóireacht leathnaithe agus athbhreithniú ar an bhfianaise. D’fhéadfadh sé níos mó ama a ghlacadh, gan fad seasta. Fanann doimhneacht an taighde neamhspleách. Fágann Achoimre amháin an tuarascáil deiridh ar lár, an tráchtas san áireamh. Tugann Lig do DeepWater roghnú an dá rogha sonraí ar ais don phleanálaí."
       ]
-    },
-    "publicLinks": {
-      "text": [
-        "Roinn doiciméad nó comhad le duine nach bhfuil cuntas Nessie aige. Is féidir leat doiciméad foirne nó tionscadail ar féidir leat é a oscailt agus a chur in eagar a roinnt, nó doiciméad a bhfuil úinéireacht agat air i <strong>Mo Dhoiciméid</strong>, má cheadaíonn do fhoireann roinnt le nasc. Ní féidir doiciméid íogaira agus doiciméid atá príobháideach do ghníomhaire a roinnt ar an mbealach seo."
-      ],
-      "steps": [
-        "Oscail roghchlár an doiciméid i <strong>Doiciméid</strong> agus roghnaigh <strong>Roinnt…</strong>.",
-        "Cas ar <strong>Is féidir le gach duine a bhfuil an nasc acu féachaint</strong>.",
-        "Brúigh <strong>Cóipeáil</strong> agus seol an nasc. Feiceann an faighteoir réamhamharc nó íoslódáil, ag brath ar chineál an chomhaid.",
-        "Chun an nasc a chur as feidhm, téigh ar ais go <strong>Roinnt…</strong> agus cas as <strong>Is féidir le gach duine a bhfuil an nasc acu féachaint</strong>. Ní féidir le duine ar bith a bhfuil an nasc acu é a oscailt a thuilleadh."
-      ],
-      "after": [
-        "Is féidir le húinéir nó riarthóir na heagraíochta <strong>Slándáil</strong> › <strong>Roinnt doiciméad</strong> a oscailt chun a rialú an gceadaítear roinnt le nasc, agus <strong>Stop roinnt</strong> a úsáid ar nasc sa fhoireann roghnaithe."
-      ],
-      "title": "Roinn doiciméad le nasc"
     }
   },
   "figures": {

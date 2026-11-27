@@ -31,6 +31,17 @@
         "<strong>Ordina</strong> dispone una cartella per nome, data di modifica, data di creazione, dimensione o tipo. La barra in basso conta ciò che è nella cartella e mostra quanto spazio della tua organizzazione è in uso."
       ]
     },
+    "search": {
+      "title": "Trova un documento",
+      "steps": [
+        "Apri <strong>Ricerca</strong> nella barra superiore e digita almeno due caratteri.",
+        "Scegli <strong>Testo completo</strong> per cercare le parole inserite, oppure <strong>Semantico</strong> per includere corrispondenze per significato quando disponibile.",
+        "Apri un documento dai risultati di <strong>Knowledge</strong>. La ricerca usa il team selezionato e il tuo accesso."
+      ],
+      "after": [
+        "Se un file caricato manca dai risultati, fai clic con il pulsante destro sulla sua riga e apri <strong>Get Info</strong>. <strong>Searchable</strong> mostra se Nessie l'ha indicizzato o perché non ha potuto."
+      ]
+    },
     "places": {
       "title": "Recenti, Condivisi con me, I miei Documenti, Tabelle, Agenti e spazi",
       "items": [
@@ -101,17 +112,23 @@
         "<strong>Documenti Word.</strong> Carica un file .docx per importarne il testo e la struttura di base in un documento Nessie modificabile. La formattazione può variare. Il file originale resta disponibile per il download anche dopo aver modificato il documento.",
         "<strong>File di spreadsheet.</strong> Un file .xlsx, .csv o .tsv caricato diventa uno spreadsheet che puoi modificare qui. Vedi <spreadsheets>Spreadsheet</spreadsheets>.",
         "<strong>File di testo.</strong> I file Markdown, HTML e di testo semplice si possono modificare sul posto con <strong>Modifica Markdown</strong>, <strong>Modifica HTML</strong> o <strong>Modifica file di testo</strong>.",
-        "<strong>Una nuova versione di un file.</strong> Scegli <strong>Carica nuova versione…</strong> dal menu del file. Le versioni precedenti restano nella sua cronologia.",
+        "<strong>Una nuova versione di un file.</strong> Se modifichi un file in un'altra app, scegli <strong>Carica nuova versione…</strong> dal menu del file e seleziona il file revisionato. Il suo collegamento e la cronologia delle versioni restano con esso.",
         "<strong>Archivi.</strong> Uno .zip o un altro archivio mostra il suo contenuto con <strong>Visualizza contenuto dell’archivio</strong>. <strong>Estrai</strong> li mette in una nuova cartella accanto."
-      ],
-      "after": [
-        "La ricerca legge il testo di ciò che carichi. Il <strong>Mostra info</strong> di un file indica se è già <strong>Ricercabile</strong>, e perché no quando non lo è — per esempio una bozza, un’immagine senza testo, o un file troppo grande da leggere."
+      ]
+    },
+    "saveAttachment": {
+      "title": "Salva un file da una conversazione",
+      "steps": [
+        "Apri l'allegato nella conversazione e premi <strong>Salva in Docs</strong>.",
+        "Scegli una cartella in cui puoi scrivere. Il file salvato assume le regole di accesso di quella cartella, quindi verifica chi può leggerlo prima di salvarlo."
       ]
     },
     "wireframes": {
       "title": "Wireframe",
       "text": [
-        "Un wireframe è uno schizzo cliccabile di un sito web o di un’app: pagine tra cui puoi passare cliccando, disegnate come <strong>Schede</strong> o <strong>Righe</strong>. Scegli <strong>Nuovo</strong> → <strong>Wireframe</strong>, poi premi <strong>Modifica con agente</strong> e di’ cosa cambiare; un agente lo modifica in una conversazione che vedi solo tu, e chiunque apra il wireframe vede il risultato salvato. <strong>Scarica .wf.zip</strong> lo esporta, e caricare quel file lo riporta come wireframe modificabile."
+        "Scegli <strong>Nuovo</strong> → <strong>Wireframe</strong> per tracciare un sito o un'app. Segui i collegamenti nella preview o usa <strong>Files</strong> per saltare a una pagina. Cambiare <strong>Stile wireframe</strong> in <strong>Cards</strong> o <strong>Lines</strong> lo cambia per tutti quelli che aprono il wireframe.",
+        "Premi <strong>Modifica con agente</strong> e indica cosa cambiare. La conversazione è privata per te. Le modifiche salvate appaiono per tutti quelli che possono aprire il wireframe.",
+        "Per spostare una copia, scegli <strong>Download .wf.zip</strong>. Nella cartella di destinazione scegli <strong>Nuovo</strong> → <strong>Carica…</strong> e seleziona il pacchetto. Il wireframe importato è modificabile e include i suoi componenti condivisi."
       ]
     },
     "versions": {
@@ -165,6 +182,22 @@
         "<strong>Copia link</strong> nel menu di un documento copia il suo indirizzo. <strong>Condividi link</strong>, in alto in un documento aperto, fa lo stesso e su un telefono apre il foglio di condivisione del telefono. Il destinatario deve accedere e avere già l’accesso."
       ]
     },
+    "publicLinks": {
+      "title": "Condividere un documento tramite link",
+      "text": [
+        "Condividi un documento o un file con qualcuno che non ha un account Nessie. Puoi condividere un documento di team o di progetto che puoi aprire e modificare, oppure un documento di tua proprietà in <strong>I miei documenti</strong>, se il tuo team consente la condivisione tramite link. I documenti sensibili e i documenti privati di un agente non possono essere condivisi in questo modo."
+      ],
+      "steps": [
+        "Apri il menu del documento in <strong>Documenti</strong> e scegli <strong>Condivisione…</strong>.",
+        "Attiva <strong>Chiunque abbia il link può visualizzare il documento</strong>.",
+        "Premi <strong>Copia</strong> e invia il link. Il destinatario vede un’anteprima o un download, a seconda del tipo di file.",
+        "Per far smettere di funzionare lo stesso link, torna in <strong>Condivisione…</strong> e disattiva <strong>Chiunque abbia il link può visualizzare il documento</strong>. Chi ha già il link non potrà più aprirlo."
+      ],
+      "after": [
+        "Un collegamento può mostrare versioni successive del documento. Si interrompe se il documento viene archiviato, eliminato o reso sensibile. Spostare il documento in un altro team revoca il collegamento.",
+        "Un proprietario o un amministratore dell'organizzazione può aprire <strong>Security</strong> → <strong>Document sharing</strong> nel team selezionato. Disattivare la condivisione dei collegamenti lì blocca i collegamenti esistenti mentre l'impostazione è disattivata. Per porre fine a un URL specifico in modo permanente, scegli <strong>Stop sharing</strong> per quel collegamento. Condividere di nuovo il documento crea un nuovo URL."
+      ]
+    },
     "organise": {
       "title": "Rinominare, spostare ed eliminare",
       "text": [
@@ -179,18 +212,29 @@
     "bulk": {
       "title": "Scaricare, spostare o eliminare più elementi insieme",
       "steps": [
-        "Apri la cartella e premi <strong>Seleziona documenti</strong>.",
+        "Apri la cartella effettiva e premi <strong>Seleziona documenti</strong>. Su un telefono, controlla il suo menu <strong>More</strong>. Da <strong>Latest</strong> o <strong>Shared with me</strong>, vai prima alla cartella dell'elemento.",
         "Seleziona gli elementi che vuoi, oppure <strong>Seleziona tutto</strong>.",
         "Premi <strong>Scarica ZIP</strong>, <strong>Sposta in…</strong> o <strong>Elimina</strong>."
       ],
       "after": [
-        "Uno ZIP contiene fino a 500 elementi e 60 MiB. Le cartelle arrivano con tutto ciò che contengono e che puoi vedere. I documenti arrivano come Markdown o HTML, gli spreadsheet come .xlsx, i wireframe come .wf.zip e i file come sono stati caricati. Se un elemento non riesce a essere spostato o eliminato, gli altri restano fatti e puoi riprovare con il resto."
+        "Puoi scaricare gli elementi che puoi leggere. Spostarli o eliminarli richiede accesso in scrittura. Se un elemento non riesce a spostarsi o eliminarsi, puoi riprovare gli elementi non finiti dalla stessa cartella.",
+        "Un ZIP contiene fino a 500 elementi e 60 MiB. Include il contenuto delle cartelle selezionate che puoi leggere. I documenti arrivano come Markdown o HTML, le fogli di calcolo come .xlsx, i wireframe come .wf.zip e i file nel loro formato originale. Se la selezione è troppo grande, scaricala in batch più piccoli."
       ]
     },
     "phone": {
       "title": "Sul tuo telefono",
       "text": [
         "Documenti funziona allo stesso modo su un telefono. Le cartelle si aprono una alla volta; <strong>Nuovo</strong> → <strong>Carica…</strong> aggiunge foto e file dal telefono alla cartella in cui sei, e <strong>Condividi link</strong> invia un documento attraverso il foglio di condivisione del telefono."
+      ]
+    },
+    "download": {
+      "title": "Scarica un file sul tuo dispositivo",
+      "steps": [
+        "Apri un file caricato da <strong>Docs</strong> o da <strong>Docs</strong> di un progetto, quindi premi <strong>Download</strong>. Puoi anche scegliere <strong>Download</strong> dal menu della riga del file.",
+        "Nell'app Android, scegli una cartella di destinazione. Nell'app iPhone o iPad, scegli <strong>Save to Files</strong> nel foglio di condivisione. In un browser, il file passa attraverso i download del browser."
+      ],
+      "after": [
+        "Se l'app ti chiede di aggiornare per i download, installa l'aggiornamento o apri Nessie nel browser. Per file oltre 64 MiB, usa il browser."
       ]
     },
     "project": {
@@ -280,21 +324,6 @@
         "La richiesta non ancora avviata è privata. La pubblicazione su research.deepwater.live è disattivata per impostazione predefinita; attivandola, il rapporto completato diventa pubblico.",
         "In Dettaglio del rapporto, Dissertazione seleziona capitoli esaustivi con una stesura più ampia e una revisione delle prove. Può richiedere più tempo, senza una lunghezza fissa. La profondità della ricerca resta indipendente. Solo riepilogo esclude il rapporto finale, anche con Dissertazione. Lascia scegliere DeepWater restituisce entrambe le scelte di dettaglio al pianificatore."
       ]
-    },
-    "publicLinks": {
-      "text": [
-        "Condividi un documento o un file con qualcuno che non ha un account Nessie. Puoi condividere un documento di team o di progetto che puoi aprire e modificare, oppure un documento di tua proprietà in <strong>I miei documenti</strong>, se il tuo team consente la condivisione tramite link. I documenti sensibili e i documenti privati di un agente non possono essere condivisi in questo modo."
-      ],
-      "steps": [
-        "Apri il menu del documento in <strong>Documenti</strong> e scegli <strong>Condivisione…</strong>.",
-        "Attiva <strong>Chiunque abbia il link può visualizzare il documento</strong>.",
-        "Premi <strong>Copia</strong> e invia il link. Il destinatario vede un’anteprima o un download, a seconda del tipo di file.",
-        "Per far smettere di funzionare lo stesso link, torna in <strong>Condivisione…</strong> e disattiva <strong>Chiunque abbia il link può visualizzare il documento</strong>. Chi ha già il link non potrà più aprirlo."
-      ],
-      "after": [
-        "Un proprietario o amministratore dell’organizzazione può aprire <strong>Sicurezza</strong> › <strong>Condivisione dei documenti</strong> per decidere se la condivisione tramite link è consentita e usare <strong>Interrompi condivisione</strong> su un link del team selezionato."
-      ],
-      "title": "Condividere un documento tramite link"
     }
   },
   "figures": {

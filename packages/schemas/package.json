@@ -16,6 +16,10 @@
       "types": "./src/chat-cards.ts",
       "default": "./dist/chat-cards.js"
     },
+    "./chat-mentions": {
+      "types": "./src/chat-mentions.ts",
+      "default": "./dist/chat-mentions.js"
+    },
     "./colour": {
       "types": "./src/colour.ts",
       "default": "./dist/colour.js"

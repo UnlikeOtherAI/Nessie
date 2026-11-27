@@ -1,5 +1,5 @@
 {
-  "intro": "Ľudia ukazujú, kto je v tíme, v ktorom pracujete. Odtiaľ pozvete nového človeka a sledujete pozvánky, ktoré ešte čakajú. Vlastníci a správcovia organizácie tu spravujú aj všetkých ľudí v organizácii.",
+  "intro": "Prihláste sa do tímu, prijmite pozvánku alebo prepnite na iný tím, ku ktorému máte prístup. Otvorte Ľudia a pozrite si, kto je v aktuálnom tíme, a ak ho spravujete, udeľte alebo odoberte prístup.",
   "figures": {
     "calendar": {
       "alt": "Stránka Kalendár s jedným riadkom pre každú osobu: obsadené bloky, šrafovaný čas mimo práce a mimo pracovných hodín, tri riadky, ktoré vysvetľujú, prečo sa nezobrazuje žiadny kalendár, a zelený voľný blok v prvom riadku.",
@@ -11,6 +11,39 @@
     }
   },
   "sections": {
+    "signIn": {
+      "title": "Prihláste sa do tímu",
+      "steps": [
+        "Otvorte adresu tímu, ktorú vám dala organizácia. Ak ste dostali pozvánku e-mailom, začnite odkazom v tomto e-maile.",
+        "Keď sa zobrazí, stlačte <strong>Vstúpiť</strong> a postupujte podľa krokov prihlásenia. Ak vaša organizácia poskytuje samostatnú možnosť prihlásenia, použite ju.",
+        "Ak sa zobrazí výzva na výber tímu, vyberte ten, ktorý chcete otvoriť. Ak zariadenie ponúka <strong>Pokračovať v prehliadači</strong>, dokončite prihlásenie tam."
+      ],
+      "after": [
+        "Ak tím nemôžete otvoriť, skontrolujte, či ste použili účet, ktorý vaša organizácia očakáva. Ak sa stále nemôžete dostať dnu, požiadajte správcu tímu, aby skontroloval váš prístup."
+      ]
+    },
+    "switchTeams": {
+      "title": "Prepínajte tímy alebo účty",
+      "steps": [
+        "Otvorte názov alebo obrázok aktuálneho tímu a otvorte <strong>Tímy</strong>.",
+        "Vyberte požadovaný tím. Výber môže obsahovať tímy z iných účtov, ktoré sú už na tomto zariadení prihlásené.",
+        "Ak sa chcete prihlásiť iným účtom, otvorte ponuku účtu a vyberte <strong>Pridať ďalší účet</strong>."
+      ],
+      "after": [
+        "Ak Nessie pri prepnutí vyžiada ďalšie overenie, znova sa pre daný tím prihláste. Po prepnutí skontrolujte názov tímu a až potom otvorte Ľudí alebo zdieľajte prácu."
+      ]
+    },
+    "acceptInvitation": {
+      "title": "Prijmite pozvánku",
+      "steps": [
+        "Otvorte e-mail s pozvánkou a postupujte podľa odkazu. Prihláste sa e-mailovou adresou, na ktorú pozvánka prišla.",
+        "Ak ste už prihlásení týmto účtom, môžete tiež otvoriť <strong>Tímy</strong> → <strong>Pozvánky</strong> a pri tíme stlačiť <strong>Prijať</strong>.",
+        "Keď Nessie tím otvorí, skontrolujte jeho názov."
+      ],
+      "after": [
+        "Ak pozvánka už nie je platná, požiadajte osobu, ktorá vás pozvala, aby skontrolovala <strong>Čakajúce pozvánky</strong> alebo odoslala novú pozvánku."
+      ]
+    },
     "where": {
       "title": "Kde to nájdete",
       "items": [
@@ -28,7 +61,7 @@
       ],
       "steps": [
         "Stlačte človeka a otvorte ho.",
-        "Zmeňte jeho <strong>Rolu</strong> alebo stlačte <strong>Odobrať z tímu</strong>. Opustí iba tento tím; jeho ostatné tímy sa nezmenia."
+        "Vyberte <strong>Úlohu</strong> a uložte ju okamžite alebo stlačte <strong>Odstrániť z tímu</strong> a potvrďte. Odstránenie platí iba pre tento tím."
       ],
       "after": [
         "Tieto ovládacie prvky uvidíte, iba ak smiete meniť členov tímu."
@@ -39,11 +72,26 @@
       "steps": [
         "Stlačte <strong>Pozvať ľudí</strong>.",
         "Zvoľte <strong>Z vašej organizácie</strong> a vyhľadajte meno, alebo zvoľte <strong>Pozvať e-mailom</strong> a zadajte adresu.",
-        "Vyberte osobu alebo stlačte <strong>Odoslať pozvánku</strong>. Niekto, kto je už vo vašej organizácii, sa do tímu pridá hneď. Niekto nový dostane e-mail s odkazom na pripojenie."
+        "Vyberte existujúceho člena a pridajte ho do tohto tímu alebo stlačte <strong>Odoslať pozvánku</strong> a novému človeku pošlite e-mailom odkaz na pripojenie."
       ],
       "after": [
-        "Pozvánka zostáva na <strong>Čakajúce pozvánky</strong>, kým ju niekto neprijme. Otvorte ju tam a stlačte <strong>Poslať znova</strong> alebo <strong>Zrušiť pozvánku</strong>.",
-        "Nová osoba potrebuje platené miesto. Pozrite <billing>Miesta a pozvánky</billing>."
+        "V ponuke na prepnutie tímu môžete prijať alebo odmietnuť doručenú pozvánku.",
+        "Otvorte pozvánku v časti <strong>Čakajúce pozvánky</strong> a skontrolujte jej tím a dátum platnosti, ak sa zobrazuje. Ak túto pozvánku spravujete, stlačte <strong>Odoslať znova</strong> alebo <strong>Zrušiť pozvánku</strong>.",
+        "Ak Nessie požiada o platbu alebo oznámi, že nie sú dostupné miesta, pozrite si <billing>Miesta a pozvánky</billing>."
+      ]
+    },
+    "automaticAccess": {
+      "title": "Udeľte ľuďom automatický prístup k tímu",
+      "text": [
+        "Ak sa v časti <strong>Správa</strong> → <strong>Ľudia</strong> zobrazí <strong>Automatický prístup k tímu po prihlásení</strong>, overenú firemnú e-mailovú doménu môžete použiť na pridanie ľudí do tímov pri ich prihlásení."
+      ],
+      "steps": [
+        "Ako správca organizácie stlačte <strong>Pridať doménu</strong> a zadajte doménu, ktorú vaša organizácia spravuje.",
+        "Pridajte záznam TXT, ktorý vám dá Nessie, do DNS. Stlačte <strong>Skontrolovať DNS teraz</strong> a potom skontrolujte znova aspoň o desať minút.",
+        "Vyberte <strong>Tímy, do ktorých pridať ľudí</strong>. Zapnite <strong>Pridávať ľudí z [domain] automaticky</strong> a potvrďte pomocou <strong>Zapnúť a pridať ľudí</strong>."
+      ],
+      "after": [
+        "Ľudia sa pripoja ako členovia vybraných tímov. Existujúci zhodní členovia sa po zapnutí pridajú na pozadí. Pozastavenie pravidla zastaví pridávanie nových ľudí. Ľudia, ktorí sa už pripojili, si prístup ponechajú."
       ]
     },
     "organisation": {
@@ -53,11 +101,25 @@
       ],
       "steps": [
         "Otvorte <strong>Všetci v organizácii</strong> a stlačte človeka.",
-        "Zmeňte jeho <strong>Rolu v organizácii</strong> alebo vyberte jeho tímy v časti <strong>Prístup k tímom</strong>.",
+        "Zmeňte ich <strong>Úlohu v organizácii</strong> alebo ich vyberte z tímov, ktoré spravujete, v časti <strong>Prístup k tímu</strong>. Každá zmena sa ukladá priebežne.",
         "Stlačte <strong>Deaktivovať v organizácii</strong>, čím pozastavíte jeho prístup do každého tímu. Neskôr ho môžete znova aktivovať."
       ],
       "after": [
         "Pre vlastníkov a správcov <strong>Čakajúce pozvánky</strong> zobrazuje pozvánky všetkých tímov v organizácii, každú s menom jej tímu."
+      ]
+    },
+    "accessLevels": {
+      "title": "Vyberte správnu úroveň prístupu",
+      "text": [
+        "Pomocou položky <strong>Úloha</strong> v časti <strong>Členovia</strong> zmeňte prístup v tomto tíme. Pomocou položky <strong>Úloha v organizácii</strong> v časti <strong>Všetci v organizácii</strong> nastavte povinnosti pre celú organizáciu. Dostupné úlohy a akcie závisia od vašich povolení."
+      ],
+      "items": [
+        "<strong>Vlastník</strong> a <strong>Správca</strong> sú riadiace úlohy. Vlastníci a správcovia organizácie môžu spravovať organizáciu a pri hostovanej fakturácii aj jej platby. Úloha správy tímu platí pre daný tím.",
+        "<strong>Člen</strong> je bežná úloha pre človeka pracujúceho v tíme. <strong>Prehliadač</strong>, ak sa ponúka, udeľuje obmedzenejší prístup.",
+        "Tímy <strong>Celá organizácia</strong> zahŕňajú všetkých v organizácii vrátane budúcich členov. Ich vlastníci a správcovia pochádzajú z organizácie, preto Ľudia nemajú pre tento tím samostatný zoznam členstva."
+      ],
+      "after": [
+        "Pred otvorením prepnite na tím, ku ktorému práca patrí. V rámci tohto tímu stále závisí od prístupu k projektu, konverzácii alebo inej položke, čo môže človek otvoriť."
       ]
     },
     "inactive": {

@@ -2,16 +2,16 @@
   "purpose": {
     "title": "Til hvers verkefni eru",
     "text": [
-      "Verkefni geymir eitt verk frá upphafi til enda: borð og verkmiða þess, skjöl þess, samtöl þess og mælaborð. Fólk og umboðsmenn vinna í því hlið við hlið, og allir sem opna það sjá sömu mynd af því sem er búið, því sem er seint og hver heldur á hverju."
+      "Verkefni sameinar borð, verkmiða, skjöl, samtöl og mælaborð fyrir eitt verk."
     ]
   },
   "where": {
     "title": "Hvar þau eru",
     "items": [
       "<strong>Verkefni</strong> í aðalleiðsögninni listar verkefnin í teyminu þínu. Opnaðu eitt til að komast í <strong>Yfirlit</strong>, <strong>Borð</strong>, <strong>Skjöl</strong>, <strong>Mælaborð</strong> og <strong>Stillingar</strong>.",
-      "<strong>Skoða öll verkefni</strong>, undir listanum, sýnir öll verkefni í fyrirtækinu þínu, þar með talin þau sem þú ert ekki í.",
+      "<strong>Browse all projects</strong>, undir listanum, sýnir verkefni í núverandi teyminu þínu, þar á meðal opinber verkefni sem þú hefur ekki gengið í.",
       "<strong>Nýtt verkefni</strong>, undir listanum, og <strong>Búa til nýtt</strong> → <strong>Verkefni</strong> byrja bæði nýtt.",
-      "Í síma opnar það borð verkefnisins að ýta á verkefni; hinir hlutarnir eru í sama lista."
+      "Í síma skaltu nota útvíkkaða verkefnið í <strong>Projects</strong> til að velja hluta þess."
     ]
   },
   "before": {
@@ -36,8 +36,7 @@
   "overview": {
     "title": "Yfirlitið",
     "text": [
-      "<strong>Yfirlit</strong> er forsíða verkefnisins. Flísar þess opna <strong>Borð</strong>, <strong>Skjöl</strong>, <strong>Mælaborð</strong>, <strong>Rásir</strong>, <strong>Fólk</strong> og <strong>Stillingar</strong>, hver með stuttri talningu: opna verkmiða, hvenær skjölin breyttust síðast, hversu margar rásir og manneskjur eru.",
-      "Fyrir neðan flísarnar listar <strong>Þín vinna</strong> opna verkmiða sem eru úthlutaðir þér, með teljurum fyrir <strong>Á tíma</strong>, <strong>Brýnt</strong>, <strong>Mistókst</strong> og <strong>Bíður samþykkis</strong>. <strong>Nýjustu skjöl</strong> listar það sem var skrifað eða breytt síðast."
+      "<strong>Overview</strong> er forsíða verkefnisins. Flísar hennar opna <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> og <strong>Settings</strong>."
     ]
   },
   "people": {
@@ -60,8 +59,8 @@
   "visibility": {
     "title": "Opið eða varið",
     "items": [
-      "<strong>Opið</strong>: hver sem er í fyrirtækinu getur fundið verkefnið og opnað það.",
-      "<strong>Varið</strong>: aðeins meðlimir og stjórnendur geta opnað það. Allir aðrir sjá það með lás í <strong>Skoða öll verkefni</strong>, með heiti þess, lýsingu og meðlimum, þannig að þeir viti við hvern á að spyrja."
+      "<strong>Public</strong> veitir fólki í núverandi teyminu aðgang að verkefninu, samkvæmt heimildum á efni þess.",
+      "<strong>Protected</strong> veitir verkefnismeðlimum og eigendum og stjórnendum fyrirtækis í núverandi teyminu aðgang. Ef þú hefur ekki gengið í verkefnið skaltu nota <strong>Search</strong> til að leita að því eftir heiti. Niðurstaðan getur sýnt heiti, lýsingu og meðlimi svo þú vitir hvern þú átt að spyrja."
     ],
     "after": [
       "Breyttu því í <strong>Stillingar</strong> → <strong>Almennt</strong> → <strong>Sýnileiki</strong>. Síðan segir hvað breytingin þýðir um leið og þú gerir hana."
@@ -77,7 +76,7 @@
   "docs": {
     "title": "Skjöl, samtöl og mælaborð",
     "items": [
-      "<strong>Skjöl</strong> er eigið skjalasvæði verkefnisins: minnispunktar, spreadsheet, skrár og möppur. Allir sem geta opnað verkefnið geta lesið þau, og umboðsmenn sem vinna að verkmiðum verkefnisins geta notað þau.",
+      "Veldu <strong>Docs</strong> undir verkefninu í hliðarstikunni eða úr <strong>Overview</strong>-flís þess til að skoða glósur, töflureikna, skrár og möppur. Sjá <documents>Skjöl</documents> fyrir vinnu með þau.",
       "<strong>Rásir</strong> á yfirlitinu opna annasamasta samtal verkefnisins. Til að bæta við einni ferðu í <strong>Rásir</strong> í aðalleiðsögninni, opnar valmyndina á línu verkefnisins og velur <strong>Bæta rás við verkefni</strong>.",
       "<strong>Mælaborð</strong> sýnir lifandi tölur úr þjónustunum sem verkefnið tengir. Byrjaðu á <strong>Autt mælaborð</strong>, eða lýstu því sem þú vilt með <strong>Spyrja Mælaborðshönnuðinn</strong>; sjá <dashboards>Mælaborð</dashboards>."
     ]
@@ -85,7 +84,7 @@
   "general": {
     "title": "Heiti, lýsing og mynd",
     "text": [
-      "<strong>Stillingar</strong> → <strong>Almennt</strong> geymir <strong>Heiti</strong>, <strong>Lýsingu</strong> og <strong>Mynd verkefnis</strong> verkefnisins: tákn eða innhlaðna mynd. Breytingar vistast um leið og þú gerir þær. Allir í fyrirtækinu geta lesið heiti, lýsingu og meðlimi, jafnvel verkefnis sem er varið."
+      "Undir <strong>Settings</strong> → <strong>General</strong> skaltu breyta <strong>Name</strong>, <strong>Description</strong> eða <strong>Project picture</strong> verkefnisins. Veldu emoji eða hlaðið upp mynd. Breytingar vistast um leið og þú gerir þær."
     ]
   },
   "shortcut": {
@@ -95,7 +94,8 @@
       "Kveiktu á <strong>Bæta við hliðarstiku/flipastiku</strong>."
     ],
     "after": [
-      "Verkefnið hefur nú sinn eigin stað í hliðarstikunni þinni, eða í flipastikunni í síma, með myndinni sinni. Flýtileiðin er eingöngu þín: hún breytir engri annarri leiðsögn, og þú þarft ekki að geta breytt verkefninu til að bæta henni við. Verkefni sem er geymt, eða sem þú getur ekki lengur opnað, dettur út."
+      "Verkefnið fær sína eigin færslu í hliðarstikunni eða símastikunni. Slökktu á rofanum til að fjarlægja hana eða endurraðaðu henni í <strong>Appearance</strong> → <strong>Sections</strong>. Í síma skaltu athuga <strong>More</strong> ef flipastikan er full.",
+      "Allir sem geta opnað verkefnið geta stillt eigin flýtileið. Verkefni í geymslu eða verkefni sem þú missir aðgang að hverfur úr leiðsögninni þinni."
     ]
   },
   "archive": {
@@ -151,5 +151,13 @@
       "alt": "Gluggi með heitinu Geyma Spring menu launch? sem útskýrir að allt sé enn hægt að skoða en enginn geti breytt, með hnöppunum Hætta við og Geyma verkefni.",
       "caption": "Geymsla heldur öllu læsilegu."
     }
+  },
+  "activity": {
+    "title": "Finndu nýlega vinnu og skjöl",
+    "items": [
+      "Opnaðu <strong>Overview</strong> og líttu fyrir neðan flísarnar. <strong>Your work</strong> sýnir opna verkmiða sem þér eru úthlutaðir. Ef enga slíka finnur listinn <strong>To do</strong>-verkmiða ef einhverjir eru og síðan <strong>Open work</strong>.",
+      "Veldu verkmiða til að opna hann á eigin borði. Notaðu borðheitin fyrir ofan listann til að sjá afganginn af vinnunni. Fjöldar <strong>Overdue</strong>, <strong>Urgent</strong>, <strong>Failed</strong> og <strong>Awaiting approval</strong> flagga vinnu sem þarfnast athygli.",
+      "<strong>Latest documents</strong> sýnir nýlega breytt skjöl. Veldu eitt til að opna það eða veldu <strong>Docs</strong> til að skoða möppur verkefnisins."
+    ]
   }
 }

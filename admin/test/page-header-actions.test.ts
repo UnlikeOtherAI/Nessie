@@ -225,8 +225,10 @@ test('the header geometry is tokenised and split by pointer', () => {
   // them. Same token: the header is one scale.
   assert.match(styles, /\.admin-page-menu-row \{[^}]*font-size: var\(--page-header-action-font-size\)/)
   const menuSource = source('../src/components/shared/PageHeaderMenu.tsx')
-  assert.match(menuSource, /admin-page-menu-row/)
-  assert.doesNotMatch(menuSource, /text-xs/, 'a menu row never sizes itself with a utility')
+  const rowClass = menuSource.match(/const className = \[([\s\S]*?)\]\.join\(' '\)/)?.[1]
+  assert.ok(rowClass, 'the menu defines a shared row class for buttons and links')
+  assert.match(rowClass, /\badmin-page-menu-row\b/)
+  assert.doesNotMatch(rowClass, /\btext-xs\b/, 'the row inherits its token size independently of the badge')
   assert.doesNotMatch(header, /admin-page-action inline-flex[^']*text-xs/)
 
   // The compact geometry is the fine-pointer case; a coarse pointer restores

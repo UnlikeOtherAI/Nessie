@@ -2,7 +2,14 @@
   "intro": "Når en agent bruger en browser — til at booke, bestille, poste eller slå noget op på en hjemmeside — kan du følge hvert trin fra samtalen, holde browseren i sit eget vindue, mens du laver noget andet, og overtage den når som helst. Agenten venter, mens du har kontrollen, og fortsætter, når du giver den tilbage.",
   "desktop": {
     "title": "Brug Kelpie på din computer",
-    "text": "Lad Nessie være åben på din Mac eller Windows-pc, og forbliv logget ind. Når du beder en agent om at bruge browseren på computeren, åbnes Kelpie i et Nessie-vindue. Fra telefonen kan du skrive computerens navn i beskeden eller vælge den på samtalens liste over browsere. På Mac kan du også åbne browseren fra vinduesmenuen. Den indbyggede Kelpie-browser bruger den samme UnlikeOtherAI-konto som Nessie."
+    "text": "Lad Nessie være åben og logget ind på din Mac eller Windows-pc, så agenten kan bruge Kelpie dér. Du kan sende anmodningen fra en anden enhed, herunder din telefon. På Mac kan du også åbne Kelpie fra Vindue → Åbn browser. I kontoens menu i skrivebordsappen finder du Åbn browser ved siden af Diktering. På Mac ligger begge også under Nessie → Værktøjer."
+  },
+  "computer": {
+    "steps": [
+      "Åbn <strong>Vælg en browser</strong> i beskedfeltet, og tryk på <strong>Brug</strong> ved siden af din computer. Kontrollér den valgte browser, før du sender anmodningen. Valget gælder for beskeder, du sender i den samtale.",
+      "Hvis din computer mangler, er offline eller er logget ud, skal du åbne Nessie eller Kelpie på den og logge ind med den samme UnlikeOtherAI-konto. Åbn vælgeren igen for at se, om computeren er tilgængelig. Agenten skal have en klar tekstmodel på computeren for at udtrække oplysninger med lokal AI.",
+      "Hvis du vil skifte computer, skal du åbne vælgeren igen og vælge en anden. <strong>Ryd browservalg</strong> fjerner valget for fremtidige beskeder. Brug <strong>Aktivitet i denne samtale</strong> for at kontrollere et browserjob, eller tryk på <strong>Stop</strong>, mens det arbejder."
+    ]
   },
   "where": {
     "title": "Sådan finder du den",
@@ -63,6 +70,21 @@
     "alt": "Browservinduet med teksten „Du har kontrollen“ og en knap Giv tilbage til Ada, en grøn kant om vinduet og sæde 12A valgt på flyselskabets side.",
     "someone": "Siger linjen <strong>Nogen andre har kontrollen</strong>, bruger en anden person browseren. <strong>Overtag kontrollen</strong> er nedtonet, indtil de giver den tilbage."
   },
+  "recovery": {
+    "title": "Gendan kontrollerne, hvis forbindelsen falder ud",
+    "items": [
+      "Hvis kontrolforbindelsen stopper, skal du trykke på <strong>Forbind igen</strong>. Kontrollér siden, før du prøver det seneste klik eller den seneste tekst igen. Nessie afspiller det ikke igen.",
+      "Hvis kontrollen udløb, skal du trykke på <strong>Overtag kontrollen</strong> igen. Hvis et andet af dine vinduer har kontrollen, skal du trykke på <strong>Overtag kontrollen her</strong> for at flytte den."
+    ]
+  },
+  "handoff": {
+    "title": "Log ind, når agenten giver dig browseren",
+    "steps": [
+      "På agentens login-kort i chatten skal du vælge <strong>Åbn computer</strong>. Agentens <strong>Browser</strong> åbner og viser de websteder, der kræver, at du logger ind.",
+      "Log ind på hvert vist websted. Indtast adgangskoder og koder direkte på siden.",
+      "Vælg knappen <strong>Giv tilbage til</strong> med din agents navn. Det besvarer kortet, så agenten kan fortsætte."
+    ]
+  },
   "signIn": {
     "title": "Logins og adgangskoder",
     "items": [
@@ -75,13 +97,34 @@
     "title": "Hvad ordene betyder",
     "note": "Ada står for agentens navn.",
     "items": [
-      { "term": "Ada har kontrollen", "meaning": "Agenten arbejder i browseren. Du kan følge med eller overtage kontrollen." },
-      { "term": "Du har kontrollen", "meaning": "Du bruger browseren. Agenten venter, indtil du giver den tilbage." },
-      { "term": "Du har kontrollen i et andet vindue", "meaning": "Du overtog kontrollen i et andet vindue eller en anden fane. <strong>Overtag kontrollen her</strong> flytter den til dette." },
-      { "term": "Nogen andre har kontrollen", "meaning": "En anden person bruger browseren. Du kan følge med, indtil de giver den tilbage." },
-      { "term": "Ingen har kontrollen", "meaning": "Browseren er åben, og ingen bruger den." },
-      { "term": "Kun visning", "meaning": "Du kan se denne browser, men ikke bruge den; kun dens private ejer kan." },
-      { "term": "Browseren er lukket", "meaning": "Agenten er færdig med browseren. Et vindue for sig selv lukker af sig selv et øjeblik senere." }
+      {
+        "term": "Ada har kontrollen",
+        "meaning": "Agenten arbejder i browseren. Du kan følge med eller overtage kontrollen."
+      },
+      {
+        "term": "Du har kontrollen",
+        "meaning": "Du bruger browseren. Agenten venter, indtil du giver den tilbage."
+      },
+      {
+        "term": "Du har kontrollen i et andet vindue",
+        "meaning": "Du overtog kontrollen i et andet vindue eller en anden fane. <strong>Overtag kontrollen her</strong> flytter den til dette."
+      },
+      {
+        "term": "Nogen andre har kontrollen",
+        "meaning": "En anden person bruger browseren. Du kan følge med, indtil de giver den tilbage."
+      },
+      {
+        "term": "Ingen har kontrollen",
+        "meaning": "Browseren er åben, og ingen bruger den."
+      },
+      {
+        "term": "Kun visning",
+        "meaning": "Du kan se denne browser, men ikke bruge den; kun dens private ejer kan."
+      },
+      {
+        "term": "Browseren er lukket",
+        "meaning": "Agenten er færdig med browseren. Et vindue for sig selv lukker af sig selv et øjeblik senere."
+      }
     ]
   },
   "good": {

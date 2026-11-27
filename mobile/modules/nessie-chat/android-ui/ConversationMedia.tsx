@@ -6,27 +6,32 @@ import emojiCatalog from '../ios/Emoji.json'
 import { type ChatRecord, records, string } from './conversation-model'
 import { chatMedia } from './ConversationDraft'
 import { useChatForeground } from './foreground'
-import { type InlineToken, parseInlineMarkdown } from './inline-markdown'
+import { type InlineMentionScanner, type InlineToken, parseInlineMarkdown } from './inline-markdown'
 import type { ChatSession } from './session'
 import { chatText } from './strings'
 import { describeError } from './useTranscript'
 
 export type ConversationPalette = Readonly<Record<string, string>>
 
-export function InlineChatMarkdown({ text, palette }: { text: string; palette: ConversationPalette }) {
+export function InlineChatMarkdown({ text, palette, scanMention, onMention }: {
+  text: string; palette: ConversationPalette; scanMention?: InlineMentionScanner; onMention?: (userId: string) => void
+}) {
   const draw = (token: InlineToken, key: number): ReactNode => {
     switch (token.kind) {
       case 'text': return token.value
       case 'code': return <Text key={key} style={styles.code}>{token.value}</Text>
       case 'strong': return <Text key={key} style={styles.bold}>{token.children.map(draw)}</Text>
       case 'emphasis': return <Text key={key} style={styles.italic}>{token.children.map(draw)}</Text>
+      case 'mention': return <Text key={key} accessibilityRole="link"
+        style={[styles.mention, { color: palette.text, backgroundColor: palette.controlSurface }]}
+        onPress={() => onMention?.(token.userId)}>{token.value}</Text>
       case 'link': return <Text key={key} accessibilityRole="link"
         style={{ color: palette.link, textDecorationLine: 'underline' }}
         onPress={() => { void Linking.openURL(token.href).catch(() => undefined) }}>{token.children.map(draw)}</Text>
     }
   }
   return <Text selectable style={[styles.messageText, { color: palette.text }]}>
-    {parseInlineMarkdown(text).map(draw)}
+    {parseInlineMarkdown(text, scanMention).map(draw)}
   </Text>
 }
 
@@ -240,6 +245,7 @@ export function ChatEmojiPicker({ palette, choose, close }: {
 
 const styles = StyleSheet.create({
   messageText: { fontSize: 15, lineHeight: 21 }, bold: { fontWeight: '700' }, italic: { fontStyle: 'italic' },
+  mention: { fontWeight: '600', textDecorationLine: 'underline' },
   code: { fontFamily: 'monospace' }, glyph: { fontSize: 22 }, buttonText: { fontSize: 14, fontWeight: '600' },
   backdrop: { flex: 1, justifyContent: 'flex-end' },
   sheet: { paddingHorizontal: 16, paddingBottom: 24, maxHeight: '85%', borderTopLeftRadius: 22, borderTopRightRadius: 22 },

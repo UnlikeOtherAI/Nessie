@@ -68,9 +68,9 @@
       "summary": "Slik arbeider du med Nessie og agentene, setter opp tjenesten og kobler til verktøyene du allerede bruker."
     },
     "installation": {
-      "navLabel": "Drift for bedriftskunder",
-      "title": "Drift av Nessie for bedriftskunder",
-      "summary": "Installer Nessie-plattformen på organisasjonens infrastruktur for bedriftsbruk. Installer Nessie Computer for å koble til en personlig maskin eller en teammaskin."
+      "navLabel": "Kom i gang",
+      "title": "Kom i gang med Nessie",
+      "summary": "Logg inn på Nessie Cloud, finn teamet ditt, eller distribuer Nessie-plattformen på organisasjonens infrastruktur som bedriftskunde."
     },
     "api": {
       "navLabel": "API",
@@ -246,6 +246,11 @@
       "navLabel": "Personer",
       "title": "Personer i teamet ditt",
       "summary": "Se hvem som er i teamet ditt, inviter noen nye og administrer alle i organisasjonen."
+    },
+    "usingNessie": {
+      "title": "Bruk Nessie",
+      "summary": "Finn arbeidet ditt, søk i teamet, ta igjen varsler og få hjelp i Nessie.",
+      "navLabel": "Bruk Nessie"
     },
     "yourSettings": {
       "navLabel": "Dine innstillinger",

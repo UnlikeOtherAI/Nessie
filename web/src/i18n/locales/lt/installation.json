@@ -1,7 +1,7 @@
 {
   "needs": {
-    "heading": "Ko reikia prieš pradedant",
-    "intro": "Šis vadovas skirtas įmonių klientams, diegiantiems Nessie platformą savo organizacijos infrastruktūroje. Jei norite, kad agentai dirbtų jūsų kompiuteryje, <computers>įdiekite Nessie Computer</computers> ir prijunkite jį prie savo komandos. Įmonės diegimui reikia šių paslaugų. Norėdami paruošti diegimą su mūsų palaikymu, parašykite adresu <email/>.",
+    "heading": "Talpinkite platformą įmonės infrastruktūroje",
+    "intro": "Įmonės klientai gali diegti Nessie platformą savo organizacijos infrastruktūroje. Jei reikia pagalbos diegiant, rašykite <email/>. Norėdami leisti agentams dirbti jūsų kompiuteryje, <computers>įdiekite Nessie Computer</computers> ir prijunkite jį prie komandos.",
     "items": [
       "<strong>PostgreSQL su <code>pgvector</code>.</strong> Tai būtina ir nepakeičiama: migracijos vykdo <code>CREATE EXTENSION vector</code> ir sukuria <code>vector(1024)</code> stulpelius. Produkcinėje aplinkoje naudojamas <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 ir pnpm.</strong> Kiekvienas <code>infrastructure/docker/</code> esantis Dockerfile naudoja <code>node:22-slim</code>, o saugyklos šakniniame <code>package.json</code> nurodyta konkreti paketų tvarkyklės versija (<code>pnpm@10.22.0</code>).",
@@ -92,14 +92,15 @@
     "accounting": "Nessie išlaidų apskaita – kiekvienos organizacijos žetonų registras ir biudžeto riba – nuo pasirinktos galinės prieigos nepriklauso ir veikia vienodai, nesvarbu, ar sukonfigūruotas pasirašytas kiekvieno iškvietimo priskyrimas."
   },
   "signIn": {
-    "mobileLaunch": "Atidarius „Nessie“ telefone arba planšetėje, kol programa paleidžiama, rodoma juostelių iliustracija.",
+    "mobileLaunch": "Atidarius „Nessie“ telefone arba planšetėje, kol programa paleidžiama, rodoma juostelių iliustracija. Atidarius kanalus „iPhone“ telefone, sesija atkuriama automatiškai. Jei reikia prisijungti iš naujo, programa atveria prisijungimo ekraną. Visuose skirtukuose naudojamas tas pats prisijungimas. Viršuje pasirinkite komandą, kad ją pakeistumėte visoje programėlėje. Kai viename įrenginyje pakeičiate temą ar susikaupimo režimą, pakeitimas matomas ir kituose įrenginiuose, kuriuose esate prisijungę.",
     "heading": "Prisijungimas",
-    "intro": "Nessie autentifikuoja žmones per UnlikeOtherAI, kuri taip pat valdo organizacijų ir komandų struktūrą. Administravimo prisijungimo puslapyje rodomas vienas mygtukas „Prisijungti / registruotis“. Jei telefone atidarius „Nessie“ prašoma prisijungti, naudokite turimą paskyrą.",
+    "intro": "Telefone arba planšetėje naudokite tą pačią UnlikeOtherAI paskyrą, kurią su Nessie Cloud naudojate naršyklėje.",
     "flow": "Integracija naudoja config-JWT, o ne standartinį OIDC: API savo serveryje pateikia RS256 pasirašytą konfigūracijos dokumentą per <code>GET /api/auth/sso/config</code> ir atitinkamą JWKS per <code>GET /.well-known/jwks.json</code>. Sąranka atliekama vieną kartą: sukurkite RSA-2048 raktų porą ir nustatykite <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> ir <code>UOA_CONTACT_EMAIL</code>; vieną kartą paspauskite mygtuką, kad sukurtumėte integracijos užklausą; ją patvirtinus kontaktiniu adresu bus išsiųsta vienkartinė nuoroda su kliento paslaptimi; nustatykite <code>UOA_CLIENT_SECRET</code> ir paleiskite API iš naujo. Kiekvieno domeno <code>kid</code> turi būti unikalus.",
     "iphoneDuo": "Išskleiskite ir pasukite „iPhone Duo“, jei norite naudoti „Nessie“ vertikaliai arba horizontaliai. Išorinis ekranas išlieka vertikalus. Visos pasiekiamos skiltys rodomos abiejų ekranų šoninėje juostoje.",
     "switchHeading": "Komandos keitimas",
     "switchSteps": "Nessie pasirinkite komandos piktogramą, tada sąraše pasirinkite komandą. Kai pakeičiate komandą, „Nessie“ naudoja esamą prisijungimo seansą. Jei komanda reikalauja prisijungti iš naujo, „Nessie“ atidaro prisijungimo puslapį. Dabartinė komanda pažymėta varnele.",
-    "switchRecovery": "Prieš prisijungdami ar bandydami dar kartą palaukite, kol išnyks eigos juosta. Jei rodoma ryšio klaida, palaukite ir bandykite komandą atverti dar kartą. Prisijunkite iš naujo tik tada, kai Nessie to paprašo. Jei komanda nepasiekiama, paprašykite organizacijos administratoriaus patikrinti jūsų prieigą."
+    "switchRecovery": "Prieš prisijungdami ar bandydami dar kartą palaukite, kol išnyks eigos juosta. Jei rodoma ryšio klaida, palaukite ir bandykite komandą atverti dar kartą. Prisijunkite iš naujo tik tada, kai Nessie to paprašo. Jei komanda nepasiekiama, paprašykite organizacijos administratoriaus patikrinti jūsų prieigą.",
+    "enterpriseHeading": "Sukonfigūruokite UnlikeOtherAI vieningą prisijungimą"
   },
   "domain": {
     "heading": "Domeno ir TLS nustatymas",
@@ -124,7 +125,7 @@
   "upgrading": {
     "heading": "Atnaujinimas",
     "steps": "Atnaujinant esamai duomenų bazei vykdoma <code>prisma migrate deploy</code>, tada įrašomi pradiniai duomenys ir vykdoma <code>reconcile</code>. Tai tos pačios trys komandos kaip pirmą kartą diegiant.",
-    "appUpdate": "Nessie programėlėje atverkite savo avataro meniu → Atnaujinti, kad vėl atvertumėte galimą naujinimą, net pasirinkę Ne dabar.",
+    "appUpdate": "Nessie programėlėje atverkite savo avataro meniu → Atnaujinti, kad vėl atvertumėte galimą naujinimą, net pasirinkę Ne dabar. Atnaujinus programą, prisijungimas prie tos pačios paskyros išlieka.",
     "tested": "Atnaujinimo kelias tikrinamas taip, kaip juo naudojasi esamas diegimas, o ne su tuščia duomenų baze: CI atkuria dvidešimčia migracijų senesnę momentinę kopiją, pritaiko migracijas iki dabartinės versijos, patikrina schemą ir pagrindines lenteles. Bet kuri šio laikotarpio versija yra patikrintas atnaujinimo pradžios taškas. Įtrauktų į Git migracijų aplankų keisti negalima; lint nutraukia kūrimą, jei kuris nors pervadintas, pernumeruotas, ištrintas ar pakeistas, nes visi šie veiksmai sugadina <code>migrate deploy</code> duomenų bazei, kurioje jau įrašyta senoji eilutė.",
     "parked": "<strong>Viena nepavykusi migracija sustabdo visus vėlesnius diegimus.</strong> <code>migrate deploy</code> sustoja ties pirma klaida ir atmeta visas vėlesnes migracijas su <code>P3009</code>, todėl lieka senoji sistemos versija, kol kas nors problemą pašalina rankiniu būdu. Paties projekto produkcinė aplinka dėl to visą dieną atmetė diegimus. Prieš pažymint migraciją atšaukta būtina įsitikinti, kad ji tikrai atšaukta: neturi būti nė vieno jos sukurto objekto, o pakeisti objektai turi būti pradinės būsenos. Iš dalies pritaikytai migracijai to daryti negalima.",
     "backupGap": "Savarankiškai diegiamai Compose sistemai atsarginių kopijų kūrimas ir atkūrimas saugykloje neaprašytas, todėl šiame puslapyje procedūros nepateikiame."
@@ -136,5 +137,25 @@
     "cloud": "Valdomai debesijos aplinkai saugykloje yra Google Cloud skirta Terraform konfigūracija <code>infrastructure/terraform/</code>: API veikia kaip Cloud Run paslauga su bent vienu egzemplioriumi – ji palaiko nuolatinį Postgres <code>LISTEN</code> klientą ir atlieka priežiūros darbus, todėl sumažinus iki nulio sustotų realiojo laiko pranešimai; darbo procesas veikia Cloud Run darbo procesų telkinyje, nes neatidaro prievado ir įprasta paslauga niekada netaptų parengta; migracijos užduotis yra būtina kiekvieno diegimo sąlyga; naudojama Cloud SQL for PostgreSQL 17 ir per su S3 suderinamą sąsają pasiekiama GCS saugykla.",
     "unwalked": "<strong>Šis kelias aprašytas, bet neišbandytas.</strong> Tai aiškiai nurodyta saugykloje ir šiame puslapyje: jam nesukurtas Google Cloud projektas, konfigūracija neplanuota ir nepritaikyta tikram projektui, daugiadalis įkėlimas į GCS neišbandytas su tikra saugykla, darbo procesų telkinio ištekliaus tipas nepatvirtintas, o patikimų tarpinių serverių skaičius yra tik vieta būsimam matavimui. Administravimo sąsaja ir viešoji svetainė ten apskritai neaprašytos. Laikykite tai pradžios tašku, kurį turite patikrinti, o ne palaikomu diegimo būdu.",
     "dataPage": "Apie tai, kur laikomi diegimo duomenys, ką programinė įranga saugo ir ko sąmoningai nesaugo, skaitykite atskirame puslapyje: <eu>Sukurta ES ir kur laikomi jūsų duomenys</eu>."
+  },
+  "hosted": {
+    "title": "Pradėkite naudoti Nessie Cloud",
+    "text": [
+      "Naudokite Nessie Cloud naršyklėje. Jei kas nors pakvietė jus į esamą komandą, pradėkite nuo jų kvietimo."
+    ],
+    "steps": [
+      "Nessie svetainėje pasirinkite <signIn><strong>Prisijungti</strong></signIn> arba atidarykite kvietimą.",
+      "Prisijunkite per UnlikeOtherAI. Jei buvote pakviesti, naudokite su kvietimu sutampančią paskyrą.",
+      "Atidarykite komandą, kurioje norite dirbti. Komandos piktograma padeda patikrinti, kuri komanda pasirinkta."
+    ],
+    "after": [
+      "Norėdami Nessie viduje pradėti atskirą organizaciją, atidarykite komandos meniu ir pasirinkite <strong>Pridėti komandą arba šeimą</strong>. Pasirinkite <strong>New organisation</strong>, užpildykite informaciją ir pasirinkite <strong>Create organisation</strong>. <people>Žmonių vadove</people> paaiškinta, kaip pakviesti komandos narius."
+    ]
+  },
+  "hostedRecovery": {
+    "title": "Raskite komandą, į kurią buvote pakviesti",
+    "text": [
+      "Jei prisijungę nematote komandos, patikrinkite, ar naudojote pakviestą paskyrą, ir dar kartą atidarykite pradinį kvietimą. Jei vis tiek negalite patekti, paprašykite kvietusio asmens patikrinti adresą ir jūsų prieigą prie komandos."
+    ]
   }
 }

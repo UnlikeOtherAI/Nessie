@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Open the browser beside Dictation",
+  "changes": [
+    "On Mac, choose Nessie → Tools → Open Browser. Icons identify Dictation and the browser.",
+    "On Mac and Windows, you can also open the integrated browser from your account menu."
+  ]
+}

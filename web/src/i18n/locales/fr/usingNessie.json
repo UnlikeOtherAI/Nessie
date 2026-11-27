@@ -1,0 +1,48 @@
+{
+  "sections": {
+    "navigation": {
+      "title": "Trouver votre chemin",
+      "text": [
+        "Quand vous ouvrez l’adresse Nessie de votre équipe, vous commencez dans <strong>Canaux</strong>. Utilisez la navigation à gauche sur un ordinateur, ou les onglets en bas sur un téléphone, pour passer d’une zone à l’autre. Dans un navigateur de téléphone, vérifiez <strong>Plus</strong> si un onglet est hors de vue.",
+        "Revenez à <strong>Canaux</strong> pour <conversations>reprendre une conversation</conversations>, ouvrez <strong>Projets</strong> pour <projects>trouver un projet</projects>, ou ouvrez <strong>Docs</strong> pour <documents>trouver un fichier</documents>.",
+        "Utilisez <strong>Canaux récents</strong> pour revenir à une conversation que vous avez visitée. Sur un ordinateur, utilisez <strong>Retour</strong> et <strong>Avant</strong> dans la barre supérieure pour retracer votre parcours."
+      ]
+    },
+    "search": {
+      "title": "Rechercher votre équipe",
+      "steps": [
+        "Ouvrez <strong>Recherche</strong>. Sur un ordinateur, utilisez la barre supérieure ou appuyez sur <strong>Ctrl+K</strong> (<strong>⌘K</strong> sur un Mac) lorsque le champ de recherche est visible. Dans un navigateur de téléphone, utilisez <strong>Recherche</strong> dans la navigation inférieure.",
+        "Saisissez au moins deux caractères. Utilisez <strong>Texte intégral</strong> lorsque vous connaissez les mots à rechercher. Choisissez <strong>Sémantique</strong> pour conserver ces correspondances et trouver aussi des messages, des tickets, des documents et des souvenirs par sens, là où c’est disponible.",
+        "Sélectionnez un résultat pour l’ouvrir. Depuis les résultats de la barre supérieure, choisissez <strong>Voir tous les résultats</strong> pour ouvrir la page de recherche complète."
+      ],
+      "after": [
+        "La recherche s’exécute dans l’équipe sélectionnée. Si vous cherchez quelque chose dans une autre équipe, passez à cette équipe et recherchez à nouveau."
+      ]
+    },
+    "alerts": {
+      "title": "Saisir les alertes",
+      "text": [
+        "La cloche <strong>Alertes</strong> montre ce qui nécessite votre attention, comme les mentions, les invitations et les demandes d’approbation. Sur un ordinateur, sélectionnez-la dans la barre supérieure pour voir les alertes récentes, puis choisissez <strong>Afficher tout</strong> pour la liste complète. Sur un téléphone, allez dans <strong>Canaux</strong> et touchez la cloche dans l’en-tête pour ouvrir la liste."
+      ],
+      "items": [
+        "Ouvrez une alerte pour la marquer comme lue et aller à l’élément qu’elle renvoie.",
+        "Choisissez <strong>Non lus uniquement</strong> sur la page <strong>Alertes</strong> pour voir ce qui reste. Choisissez <strong>Tout marquer comme lu</strong> pour effacer les alertes non lues ensemble."
+      ],
+      "after": [
+        "Pour les conversations et réponses non lues, ouvrez <strong>Messages non lus</strong> ou <strong>Fils</strong> dans <strong>Canaux</strong>. Voir <conversations>lire et gérer les conversations</conversations> pour ces contrôles, ou <settings>Vos paramètres</settings> pour les préférences de notification."
+      ]
+    },
+    "teams": {
+      "title": "Passer à une autre équipe",
+      "text": [
+        "Sélectionnez l’icône ou le nom de votre équipe actuelle pour ouvrir <strong>Changer d’équipe</strong>. Choisissez l’équipe dans laquelle vous voulez travailler. Une coche marque votre équipe actuelle. Si Nessie vous demande de vous reconnecter ou si l’équipe ne s’ouvre pas, voir <switching>Changer d’équipe</switching>."
+      ]
+    },
+    "help": {
+      "title": "Trouver de l’aide ou envoyer des commentaires",
+      "text": [
+        "Recherchez les <docs>Nessie Docs</docs> pour des étapes sur une tâche. Pour signaler un problème ou suggérer une amélioration, ouvrez votre menu de compte et choisissez <strong>Envoyer des commentaires</strong>. Sur un téléphone, trouvez le menu de compte en haut de <strong>Canaux</strong>."
+      ]
+    }
+  }
+}

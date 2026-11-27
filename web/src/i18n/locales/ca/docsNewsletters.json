@@ -19,7 +19,7 @@
     "title": "Abans de començar",
     "items": [
       "Una bústia de l'equip des de la qual enviar, connectada a <strong>Admin</strong> › <strong>Adreces de correu</strong>. Les respostes hi tornen.",
-      "Una llista de contactes. Consulta <lists>Contactes i el CRM</lists>.",
+      "Una llista de contactes de l'equip seleccionat. Consulta <lists>Contactes i el CRM</lists>. Comprova que puguis llegir els destinataris i enviar des de la bústia abans de programar una campanya.",
       "La teva adreça postal a <strong>Butlletí</strong> › <strong>Configuració</strong> › <strong>Enviament</strong>. S'imprimeix al peu de cada correu electrònic."
     ]
   },
@@ -135,6 +135,17 @@
       "Prem <strong>Tria una imatge</strong> a qualsevol bloc que en tingui. <strong>Les teves imatges</strong> mostra la carpeta d'imatges de l'equip, on <strong>Puja</strong> n'afegeix una de nova. <strong>Imatges de Nessie</strong> són imatges d'estoc que pots usar, agrupades per <strong>Sector</strong>."
     ]
   },
+  "resume": {
+    "title": "Reprèn una campanya en pausa",
+    "steps": [
+      "Obre la campanya a <strong>Butlletí</strong> › <strong>Campanyes</strong>. Si el proveïdor ha demanat una pausa, l'informe mostra quan Nessie ho tornarà a intentar. Si cal tornar a connectar la bústia, comprova-la a <strong>Administració</strong> › <strong>Adreces electròniques</strong>.",
+      "Si l'informe diu que el permís d'enviament original ja no està disponible, prem <strong>Reprèn</strong>. Necessites accés als destinataris restants i permís per enviar des de la bústia original.",
+      "Comprova el correu electrònic, el remitent i el nombre de destinataris restants a <strong>Reprèn l'enviament</strong> i després prem <strong>Confirma i reprèn</strong>. Si la revisió caduca, confirma-ho de nou. Si la comprovació d'accés falla, torna a iniciar sessió si cal, comprova l'accés a la llista i a la bústia i torna-ho a provar."
+    ],
+    "after": [
+      "La campanya continua amb el mateix correu electrònic. Els correus ja enviats o amb un resultat de lliurament desconegut s'exclouen del reintent."
+    ]
+  },
   "report": {
     "title": "Mira com ha anat una campanya",
     "text": [
@@ -162,6 +173,17 @@
     ],
     "after": [
       "Cada subscripció es confirma per correu electrònic abans de comptar, de manera que ningú no s'afegeix perquè algú altre escrigui la seva adreça. La pestanya <strong>Subscripcions</strong> mostra cadascuna, marca les adreces d'un sol ús o sospitoses, i pot tornar a enviar la confirmació."
+    ]
+  },
+  "subscriberAlerts": {
+    "title": "Rep alertes de nous subscriptors",
+    "steps": [
+      "Obre <strong>Clients</strong> › <strong>Butlletí</strong> › <strong>Configuració</strong> i troba <strong>Alertes de nous subscriptors</strong>.",
+      "A <strong>Avisa'm per</strong>, tria <strong>Missatge a Nessie</strong>, <strong>Correu electrònic</strong> o <strong>No m'avisis</strong>. Aquesta és la teva preferència per a l'equip seleccionat. Les alertes compten les persones després que confirmin l'adreça.",
+      "Fes servir <strong>Amb quina freqüència</strong> per triar alertes individuals o un resum. Per a un missatge a Nessie, fes servir <strong>Missatge de</strong> per triar el teu Assistent personal o un altre agent amb qui puguis xatejar en aquest equip."
+    ],
+    "after": [
+      "Si l'agent que has triat deixa d'estar disponible, selecciona un agent disponible per reprendre els missatges. Les alertes per correu esperen una bústia d'equip connectada i es reprenen automàticament quan n'hi ha una de disponible."
     ]
   },
   "contact": {
@@ -193,7 +215,7 @@
       },
       {
         "term": "En pausa",
-        "meaning": "El teu proveïdor de correu ha demanat una pausa, o no s'ha pogut arribar a la bústia. La pàgina indica quan continua."
+        "meaning": "L'informe dona el motiu i mostra una hora per tornar-ho a provar o l'acció que has de fer."
       },
       {
         "term": "Fora de la llista",

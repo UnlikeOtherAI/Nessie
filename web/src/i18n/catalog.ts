@@ -76,6 +76,7 @@ import type tablesGuide from './locales/en-gb/tablesGuide.json'
 import type terms from './locales/en-gb/terms.json'
 import type pageMeta from './locales/en-gb/pageMeta.json'
 import type yourSettings from './locales/en-gb/yourSettings.json'
+import type usingNessie from './locales/en-gb/usingNessie.json'
 import { useCopyLocale } from './locale-context'
 import type { LocaleCode } from './locales'
 
@@ -143,6 +144,7 @@ export type Catalogs = {
   tablesGuide: typeof tablesGuide
   terms: typeof terms
   yourSettings: typeof yourSettings
+  usingNessie: typeof usingNessie
 }
 
 export type Namespace = keyof Catalogs

@@ -2,7 +2,14 @@
   "intro": "Kai agentas naudoja naršyklę — rezervuoja, užsako, skelbia ar ieško ko nors svetainėje —, galite stebėti kiekvieną žingsnį iš pokalbio, laikyti naršyklę atskirame lange, kol darote ką nors kita, ir bet kuriuo metu perimti valdymą. Kol turite valdymą, agentas laukia, o grąžinus jį tęsia darbą.",
   "desktop": {
     "title": "Naudokite „Kelpie“ savo kompiuteryje",
-    "text": "Palikite „Nessie“ atvertą „Mac“ arba „Windows“ kompiuteryje ir likite prisijungę. Kai paprašysite agento naršyti tame kompiuteryje, „Kelpie“ atsivers „Nessie“ lange. Telefone įrašykite kompiuterio pavadinimą žinutėje arba pasirinkite jį iš pokalbio naršyklių sąrašo. „Mac“ kompiuteryje naršyklę galite atverti ir iš langų meniu. Integruota „Kelpie“ naršyklė naudoja tą pačią „UnlikeOtherAI“ paskyrą kaip „Nessie“."
+    "text": "Palikite Nessie atidarytą ir prisijungusią savo Mac arba Windows kompiuteryje, kad agentas galėtų ten naudoti Kelpie. Užklausą galite siųsti iš kito įrenginio, taip pat iš telefono. Mac kompiuteryje Kelpie galite atidaryti ir per Langas → Atidaryti naršyklę. Darbalaukio programos paskyros meniu naršyklės atidarymo komanda yra šalia diktavimo. „Mac“ kompiuteryje abi komandos taip pat yra meniu „Nessie“ → „Įrankiai“."
+  },
+  "computer": {
+    "steps": [
+      "Žinutės laukelyje atidarykite <strong>Pasirinkti naršyklę</strong> ir šalia savo kompiuterio paspauskite <strong>Naudoti</strong>. Prieš siųsdami užklausą patikrinkite pasirinktą naršyklę. Pasirinkimas taikomas žinutėms, kurias siunčiate tame pokalbyje.",
+      "Jei kompiuterio nėra, jis neprisijungęs arba atsijungęs, atidarykite jame Nessie arba Kelpie ir prisijunkite ta pačia UnlikeOtherAI paskyra. Dar kartą atidarykite pasirinkiklį, kad patikrintumėte, ar kompiuteris pasiekiamas. Agentui reikia paruošto tekstinio modelio tame kompiuteryje, kad galėtų išgauti informaciją naudodamas vietinį AI.",
+      "Norėdami pakeisti kompiuterį, iš naujo atidarykite pasirinkiklį ir pasirinkite kitą. <strong>Išvalyti naršyklės pasirinkimą</strong> pašalina pasirinkimą iš būsimų žinučių. Naudokite <strong>Veikla šiame pokalbyje</strong>, kad patikrintumėte naršyklės darbą, arba kol jis vykdomas paspauskite <strong>Stabdyti</strong>."
+    ]
   },
   "where": {
     "title": "Kur tai rasti",
@@ -63,6 +70,21 @@
     "alt": "Naršyklės langas su „Turite valdymą“ ir mygtuku Grąžinti Adai, žaliu kontūru aplink langą ir pasirinkta 12A vieta oro linijos puslapyje.",
     "someone": "Jei eilutėje parašyta <strong>Valdo kitas asmuo</strong>, naršyklę naudoja kitas žmogus. <strong>Perimti valdymą</strong> lieka pilka, kol jis negrąžina."
   },
+  "recovery": {
+    "title": "Atkūrus ryšį atkurkite valdiklius",
+    "items": [
+      "Jei valdymo ryšys nutrūksta, paspauskite <strong>Prisijungti iš naujo</strong>. Prieš kartodami paskutinį spustelėjimą ar tekstą patikrinkite puslapį. Nessie jo neatkartoja.",
+      "Jei valdymo laikas baigėsi, dar kartą paspauskite <strong>Perimti valdymą</strong>. Jei valdymą turi kitas jūsų langas, paspauskite <strong>Perimti valdymą čia</strong>, kad jį perkeltumėte."
+    ]
+  },
+  "handoff": {
+    "title": "Prisijunkite, kai agentas perduoda jums naršyklę",
+    "steps": [
+      "Pokalbyje agento prisijungimo kortelėje pasirinkite <strong>Atidaryti kompiuterį</strong>. Atsidaro agento <strong>Naršyklė</strong> ir pateikia svetaines, prie kurių turite prisijungti.",
+      "Prisijunkite kiekvienoje parodytoje svetainėje. Slaptažodžius ir kodus įveskite tiesiai puslapyje.",
+      "Pasirinkite mygtuką <strong>Grąžinti</strong>, kuriame nurodytas jūsų agento vardas. Taip atsakoma kortelei ir agentas gali tęsti darbą."
+    ]
+  },
   "signIn": {
     "title": "Prisijungimai ir slaptažodžiai",
     "items": [
@@ -75,13 +97,34 @@
     "title": "Ką reiškia žodžiai",
     "note": "Ada yra agento vardas.",
     "items": [
-      { "term": "Ada turi valdymą", "meaning": "Agentas dirba naršyklėje. Galite stebėti arba perimti valdymą." },
-      { "term": "Turite valdymą", "meaning": "Naudojate naršyklę. Agentas laukia, kol grąžinsite." },
-      { "term": "Turite valdymą kitame lange", "meaning": "Valdymą perėmėte kitame lange ar skirtuke. <strong>Perimti valdymą čia</strong> perkelia jį į šį." },
-      { "term": "Valdo kitas asmuo", "meaning": "Naršyklę naudoja kitas žmogus. Galite stebėti, kol jis grąžins." },
-      { "term": "Niekas nevaldo", "meaning": "Naršyklė atidaryta, ir niekas ja nesinaudoja." },
-      { "term": "Tik peržiūra", "meaning": "Šią naršyklę galite stebėti, bet ja naudotis negalite; tai gali tik jos privatus savininkas." },
-      { "term": "Naršyklė uždaryta", "meaning": "Agentas baigė darbą su naršykle. Atskiras langas po akimirkos užsidaro pats." }
+      {
+        "term": "Ada turi valdymą",
+        "meaning": "Agentas dirba naršyklėje. Galite stebėti arba perimti valdymą."
+      },
+      {
+        "term": "Turite valdymą",
+        "meaning": "Naudojate naršyklę. Agentas laukia, kol grąžinsite."
+      },
+      {
+        "term": "Turite valdymą kitame lange",
+        "meaning": "Valdymą perėmėte kitame lange ar skirtuke. <strong>Perimti valdymą čia</strong> perkelia jį į šį."
+      },
+      {
+        "term": "Valdo kitas asmuo",
+        "meaning": "Naršyklę naudoja kitas žmogus. Galite stebėti, kol jis grąžins."
+      },
+      {
+        "term": "Niekas nevaldo",
+        "meaning": "Naršyklė atidaryta, ir niekas ja nesinaudoja."
+      },
+      {
+        "term": "Tik peržiūra",
+        "meaning": "Šią naršyklę galite stebėti, bet ja naudotis negalite; tai gali tik jos privatus savininkas."
+      },
+      {
+        "term": "Naršyklė uždaryta",
+        "meaning": "Agentas baigė darbą su naršykle. Atskiras langas po akimirkos užsidaro pats."
+      }
     ]
   },
   "good": {

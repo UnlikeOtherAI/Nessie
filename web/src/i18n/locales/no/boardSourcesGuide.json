@@ -59,7 +59,16 @@
   "linear": {
     "title": "Linear-team på flere tavler",
     "text": [
-      "En Linear-tilkobling kan importere et helt team eller utvalgte Linear-prosjekter, og sende hvert prosjekt til en egen tavle, i dette prosjektet eller et annet. Bare personen som koblet til Linear-kontoen, kan sette dette opp. På disse tavlene styrer Linear kolonnene: navnene, rekkefølgen og nye tilstander følger Linear, og flytting bruker den nøyaktige Linear-tilstanden."
+      "Hvis du koblet til Linear-kontoen, åpner du <strong>Tilkoblede kilder</strong>, velger den lagrede Linear-kilden og finner <strong>Linear-tavler</strong>. Oppsettet bruker kontoen som allerede er koblet til."
+    ],
+    "steps": [
+      "Under <strong>Hva skal importeres</strong> velger du <strong>Hele Linear-teamet</strong> eller <strong>Valgte Linear-prosjekter</strong>. For valgte prosjekter krysser du av for Linear-prosjektene du vil importere.",
+      "Velg Nessie-prosjektet og en tavle for hver rute. Velg en kvalifisert eksisterende tavle eller <strong>Opprett en separat tavle</strong>.",
+      "Angi mål for <strong>Generelt</strong> og <strong>Alle</strong>. Ved import av et helt team inneholder <strong>Generelt</strong> saker uten en aktiv prosjektrute. <strong>Alle</strong> viser sakene leseren har tilgang til på tvers av de rutede tavlene.",
+      "Velg <strong>Opprett Linear-tavler</strong>. Når du kommer tilbake til dette oppsettet, lagres endringer i de lagrede rutene etter hvert som du gjør dem."
+    ],
+    "after": [
+      "Linear styrer navnene og rekkefølgen på kolonnene. Hvis du vil flytte en sak, drar du den eller bruker feltet <strong>Kolonne</strong>. Velg en gjeldende tilstand fra sakens Linear-arbeidsflyt."
     ]
   },
   "remove": {
@@ -103,6 +112,20 @@
       "Du kan også sette opp regelen selv: <strong>Admin</strong> → <strong>Automatisering</strong> → <strong>Ny utløser</strong>. Velg agenten, <strong>Hendelse</strong>, og deretter <strong>Ny GitHub-sak</strong>.",
       "Bare saker opprettet etter at regelen ble installert, kvalifiserer. Import av eldre saker, kommentarer, redigeringer og gjentatte webhook-leveranser starter ingen ny triagering. Hver innkommende sak får sin egen samtale i den valgte kanalen.",
       "Agenten kan sammenligne prosjektets saker og endre den innkommende sakens etiketter, prioritet, kommentarer og lukkestatus. Etiketter, kommentarer og lukking skrives tilbake til GitHub. Prioritet blir i Nessie. Triagering gir ikke agenten tilgang til maskiner og starter ikke implementeringsarbeid."
+    ]
+  },
+  "githubWorkflow": {
+    "title": "Flytt GitHub-saker gjennom en repositorietavle",
+    "text": [
+      "En tavle som er viet til ett GitHub-repositorium, starter med <strong>Åpen</strong>, <strong>Pågår</strong> og <strong>Lukket</strong>. Hvis tavlen allerede inneholder lokale saker eller andre kilder, beholder den oppsettet."
+    ],
+    "items": [
+      "Flytt en sak til <strong>Pågår</strong> for å legge til etiketten <code>in-progress</code> i GitHub.",
+      "Flytt den til <strong>Åpen</strong> for å fjerne etiketten og åpne saken igjen hvis den var lukket.",
+      "Flytt den til <strong>Lukket</strong> for å fjerne etiketten og lukke saken i GitHub."
+    ],
+    "after": [
+      "Disse flyttingene trenger <strong>Lesing og skriving</strong>. Når noen lukker en sak i GitHub, vises den i <strong>Lukket</strong>, uansett hvordan den ble lukket eller om den fortsatt har fremdriftsetiketten."
     ]
   }
 }

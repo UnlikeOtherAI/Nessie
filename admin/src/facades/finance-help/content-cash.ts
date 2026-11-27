@@ -53,6 +53,9 @@ export const cashHelp: Record<CashHelpPage, FinanceHelpPageContent> = {
       entry(act('receipt'), 'receipts.add', { original: fin('cash.original'), description: fin('cash.description'),
         date: fin('cash.date'), currency: fin('cash.currency'), amount: fin('cash.amount'),
         number: fin('cash.receiptNumber'), supplier: fin('cash.supplier') }),
+      entry(fin('cash.receiptCategory.title'), 'receipts.suggestion', {
+        skip: fin('cash.receiptCategory.skipOnUpload'), suggest: fin('cash.receiptCategory.suggest'),
+      }),
       openRow('receipts.open'), searchEntry,
       entry(own('terms.clientPayments'), 'receipts.clientPayments', { settlements: summaryKey('settlements') }),
     ]),
@@ -101,8 +104,10 @@ export const cashHelp: Record<CashHelpPage, FinanceHelpPageContent> = {
   ])] },
   supplierBill: { title: fin('payables.billDetailsLabel'), summary: own('supplierBill.summary'), groups: [
     group('here', [
-      entry(fin('payables.payment'), 'supplierBill.payment', { reference: fin('cash.reference'),
+      entry(fin('payables.payment'), 'supplierBill.payment', { source: fin('payables.paymentSource'),
+        link: fin('payables.linkDebit'), new: fin('payables.newDebit'), reference: fin('cash.reference'),
         date: fin('cash.date'), amount: fin('cash.amount'), account: fin('cash.account') }),
+      { term: fin('payables.detachDebit'), text: fin('payables.detachDebitHelp'), labels: {} },
       entry(fin('payables.credit'), 'supplierBill.credit'),
       entry(fin('payables.reversal'), 'supplierBill.reversal', { activity: fin('payables.activity') }),
       entry(fin('payables.openMovement'), 'supplierBill.movement'),

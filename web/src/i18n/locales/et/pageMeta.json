@@ -68,9 +68,9 @@
       "summary": "Kuidas kasutada Nessiet ja selle agente, seadistada Nessie ning ühendada see juba kasutatavate tööriistadega."
     },
     "installation": {
-      "navLabel": "Ettevõtte majutus",
-      "title": "Nessie majutamine äriklientidele",
-      "summary": "Juurutage Nessie platvorm ettevõtte kasutuseks oma organisatsiooni taristusse. Isikliku või meeskonna arvuti ühendamiseks installige selle asemel Nessie Computer."
+      "navLabel": "Alusta",
+      "title": "Alusta Nessiega",
+      "summary": "Logi Nessie Cloudi sisse, leia oma meeskond või juuruta ettevõttekliendina Nessie platvorm oma organisatsiooni taristus."
     },
     "api": {
       "navLabel": "API",
@@ -251,6 +251,11 @@
       "navLabel": "Inimesed",
       "title": "Inimesed sinu meeskonnas",
       "summary": "Vaata, kes on sinu meeskonnas, kutsu uus inimene ja halda kõiki organisatsioonis."
+    },
+    "usingNessie": {
+      "title": "Nessie kasutamine",
+      "summary": "Leia oma töö, otsi meeskonnast, vaata hoiatusi ja saa Nessies abi.",
+      "navLabel": "Nessie kasutamine"
     },
     "yourSettings": {
       "navLabel": "Sinu seaded",

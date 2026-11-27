@@ -7,18 +7,18 @@
     ]
   },
   "kinds": {
-    "title": "Du skirtingi dalykai",
+    "title": "Kur veikia modelis",
     "text": [
-      "Modelių sąraše jie atrodo panašūs, bet jie nėra tas pats, ir skirtumas svarbus tam, kur keliauja jūsų duomenys."
+      "Pasirinkite ryšį pagal tai, kur norite, kad modelis apdorotų jūsų užklausas."
     ],
     "terms": [
       {
         "term": "Jūsų pačių DI planas: Codex ar Claude Code",
-        "meaning": "Codex ar Claude Code įdiegta ir prisijungta jūsų kompiuteryje. Nessie Computer perduoda jai kiekvieną užklausą, o programa ją siunčia OpenAI ar Anthropic pagal jūsų pačių planą. Modelis veikia jų debesyje, o ne jūsų kompiuteryje. „Nessie“ už tai nemokestį nepriima ir komandos kreditų nenaudoja."
+        "meaning": "Kompiuteryje įdiekite ir prisijunkite prie Codex arba Claude Code. Nessie Computer perduoda užklausas tai programai, kuri jas siunčia OpenAI arba Anthropic apdoroti pagal jūsų planą."
       },
       {
         "term": "Modelis, kurį talpinate patys: Ollama ar kitas modelių serveris",
-        "meaning": "Modelio svoriai veikia jūsų kontroliuojamoje aparatinėje įrangoje: Ollama ar bet kuris serveris, atsakantis į OpenAI pokalbių API, pavyzdžiui llama.cpp, LM Studio, vLLM ar Strata. Jis gali būti pačiame kompiuteryje arba kitoje mašinoje jūsų vietiniame tinkle. Užklausos keliauja iš Nessie Computer tik į tą serverį ir niekur kitur."
+        "meaning": "Savo aparatinėje įrangoje paleiskite Ollama arba su OpenAI suderinamą modelio serverį, pavyzdžiui, llama.cpp, LM Studio, vLLM ar Strata. Nessie Computer užklausas siunčia tiesiogiai į tą serverį – toje pačioje mašinoje arba vietiniame tinkle."
       }
     ],
     "after": [
@@ -29,7 +29,7 @@
     "title": "Kur tai rasti",
     "items": [
       "<strong>Administravimas</strong> › <strong>DI modeliai</strong> › <strong>DI žmonių kompiuteriuose</strong>: ar žmonės apskritai gali naudoti DI savo kompiuteriuose. Tik organizacijos savininkai ir administratoriai.",
-      "Nessie Computer kompiuteryje, viršuje — komanda, tada skirtukas <strong>DI</strong>: Claude Code ir Codex skiltyje <strong>Šiame kompiuteryje</strong>, ir <strong>Modelių serveriai</strong>.",
+      "Mac ir Windows kompiuteriuose atidarykite Nessie Computer, viršuje pasirinkite komandą, tada atidarykite skirtuką <strong>AI</strong>. Claude Code ir Codex raskite skiltyje <strong>Šiame kompiuteryje</strong>, o serverius – skiltyje <strong>Modelių serveriai</strong>.",
       "Agento skirtukas <strong>Nustatymai</strong> › <strong>Modelis</strong>, skiltyje <strong>Jūsų kompiuteriai</strong>: kur jį pasirenkate.",
       "<strong>Jūsų nustatymai</strong> › <strong>Prijungtos paskyros</strong> › <strong>DI inferencijos teikėjas</strong>: kiekvieno kompiuterio vietiniai modeliai su <strong>Pristabdyti vietinius modelius</strong> ir <strong>Atjungti vietinius modelius</strong>."
     ]
@@ -39,7 +39,7 @@
     "items": [
       "Nessie Computer įdiegta kompiuteryje ir pridėta prie komandos, su kuria dirbate. Žr. <setup>Nustatyti Nessie Computer</setup>.",
       "Planui: Codex ar Claude Code įdiegta ir prisijungta tame kompiuteryje.",
-      "Talpinamam modeliui: Ollama ar kitas modelių serveris veikia, su modeliu, kurį norite įkelti. „Nessie“ niekada neatsisiunčia ir nepaleidžia modelio jūsų vietoje.",
+      "Jei modelis veikia jūsų aparatinėje įrangoje, prieš pridėdami jo adresą paleiskite Ollama arba modelio serverį ir įkelkite norimą modelį.",
       "Agentas, kurį valdote. Tik kompiuterio savininkas gali pasirinkti jo DI savo agentams."
     ]
   },
@@ -90,7 +90,8 @@
     ],
     "after": [
       "<strong>Patikrinti ryšius</strong> kiekvieną serverį patikrina iš naujo. <strong>Tvarkyti</strong> serveryje pakeičia jo pavadinimą, adresą ar raktą arba jį pašalina.",
-      "„Nessie“ naudoja modelius, kuriuos serveris sako turintis, su konteksto dydžiu ir vaizdų palaikymu, kuriuos jis nurodo. Adresas turi būti tikras modelių serveris jūsų aparatinėje įrangoje, o ne tarpinis ryšys į debesies paslaugą; „Nessie“ skirtumo nepastebi."
+      "„Nessie“ naudoja modelius, kuriuos serveris sako turintis, su konteksto dydžiu ir vaizdų palaikymu, kuriuos jis nurodo. Adresas turi būti tikras modelių serveris jūsų aparatinėje įrangoje, o ne tarpinis ryšys į debesies paslaugą; „Nessie“ skirtumo nepastebi.",
+      "Jei <strong>Patikrinti ryšius</strong> vis dar rodo <strong>Neprisijungęs</strong>, atidarykite modelio serverį ir patikrinkite, ar jo adresas ir prievadas sutampa. Jei serveris veikia kitame kompiuteryje, patikrinkite adresą iš mašinos, kurioje veikia Nessie Computer."
     ],
     "figure": {
       "alt": "Nessie Computer DI skirtukas su atidaryta modelio serverio forma: Pavadinimas, Serverio adresas, Kur veikia nustatyta į Šiame kompiuteryje, ir neprivalomas API raktas.",
@@ -187,12 +188,12 @@
   "chatgpt": {
     "title": "Prijunkite ChatGPT planą",
     "text": [
-      "Nessie Computer gali prisijungti prie jums priklausančios ChatGPT paskyros ir naudoti jos planą jūsų pačių agentams. Prisijungimas ir OpenAI užklausos lieka jūsų kompiuteryje. Nessie serveris planuoja darbą ir gauna atsakymus per kompiuterio ryšį."
+      "Jei jūsų įdiegta Nessie Computer siūlo <strong>Pridėti ChatGPT planą</strong>, galite prijungti jums priklausančią ChatGPT paskyrą savo agentams. Prisijungimas ir OpenAI užklausos lieka jūsų kompiuteryje. Priglobta Nessie suplanuoja darbą ir gauna atsakymus."
     ],
     "steps": [
       "Atidarykite Nessie Computer, pasirinkite komandą ir atidarykite skirtuką <strong>DI</strong>.",
       "Pasirinkite <strong>Pridėti ChatGPT planą</strong>. Suteikite ryšiui pažįstamą pavadinimą, pavyzdžiui, „ChatGPT OR Main“ arba „Darbo paskyra“.",
-      "Pasirinkite <strong>Prisijungti su ChatGPT</strong>. Nessie Computer iki 1.0.40 versijos pirmiausia paprašo patvirtinti pastabą apie terminalus ir kodavimo įrankius. Vėlesnėse versijose to nereikalaujama: planas ir tie įrankiai veikia tuo pačiu metu.",
+      "Pasirinkite <strong>Prisijungti su ChatGPT</strong> ir vykdykite bet kokį jūsų įdiegtoje versijoje rodomą patvirtinimą.",
       "Jūsų naršyklė atidaro OpenAI prisijungimą. Pasirinkite paskyrą su norimu planu ir baikite prisijungti.",
       "Grįžkite į Nessie Computer. Kai planas rodo <strong>Prisijungta</strong>, atidarykite Nessie <strong>Jūsų nustatymai</strong> › <strong>Prijungtos paskyros</strong> › <strong>DI planai</strong>.",
       "Raskite savo pavadintą ChatGPT ryšį ir pasirinkite jo <strong>Modelis</strong>. Sąrašas gaunamas iš kompiuteryje prisijungtos paskyros; pavyzdžiui, Sol, Terra ar Luna pasirodo tik tuo atveju, jei paskyra juos siūlo."
@@ -208,36 +209,50 @@
   "dictation": {
     "title": "Vietinis diktavimas anglų kalba",
     "text": [
-      "Vietinėje Nessie programėlėje atverkite Admin → DI modeliai → Balsas ir garsas ir atsisiųskite nemokamą anglų kalbos modelį. Programėlė rodo atsisiuntimo dydį. Kalba apdorojama jūsų įrenginyje be naudojimo mokesčių.",
-      "Norėdami diktuoti, palieskite mikrofoną. Uždarius langą siuntimas tęsiamas, kol Nessie veikia. Mac ir Windows kompiuteriuose kitos programos gali naudoti vietinį diktavimą be sąrankos: adresą ir prieigos raktą jos nuskaito iš failo, kurį gali atidaryti tik jūsų paskyra. Bendrinimą išjungti arba naują raktą sukurti galite skiltyje Kitos programos, esančioje Balsas ir garsas.",
-      "Atverkite diktavimą ir istoriją, kad įrašytumėte arba nukopijuotumėte išsaugotą tekstą. Telefone vadovaukitės klaviatūros nustatymu. Apple įrenginiuose istorija sinchronizuojama per iCloud, kai jis pasiekiamas; programėlė rodo būseną. Ištrynimai taip pat sinchronizuojami. Garsas niekada nesinchronizuojamas.",
-      "Mac ir Windows sistemoje atverkite naudotojo meniu apačioje kairėje → Nessie Dictation. Mac sistemoje meniu juostoje taip pat galite rinktis Nessie → Tools → Dictation. Atskira Nessie Dictation programėlė veikia ir be paskyros. Kompiuteryje atverkite diktavimo langą iš skilties Balsas ir garsas. Ieškokite istorijoje ir spustelėkite transkripciją, kad ją nukopijuotumėte. Šoninės juostos nustatymuose galite pakeisti spartųjį klavišą, istorijos saugojimą ar bendrinimą su kitomis programomis.",
-      "Pirmą kartą naudodami kompiuteryje pasirinkite įjungti visose programose bendram sparčiajam klavišui arba tik „Nessie“. Keiskite pasirinkimą: Diktavimas → Nustatymai → Bendrieji → Naudoti diktavimą visose programose. „Mac“ atverkite pritaikymo neįgaliesiems nustatymus, kad leistumėte rašyti kitose programose. Įjungimas nepaleidžia mikrofono; leidimo prašoma įrašant. Šis pasirinkimas taikomas tik į „Nessie“ įtrauktam diktavimui. Atskira „Nessie Dictation“ visada veikia visose programose ir neturi jungiklio. Norėdami išsaugoti derinį be raidės, pasirinkite Keisti, paspauskite Alt+Shift sistemoje „Windows“ arba Option+Shift „Mac“ ir atleiskite abu klavišus.",
-      "Norėdami rašyti kompiuteryje iš telefono, diktavimo lange atverkite Nustatymai → Telefonas ir įjunkite Telefonas kaip klaviatūra. Pasirinkite Rodyti susiejimo kodą ir nuskaitykite jį programa Nessie Dictation tame pačiame tinkle esančiu telefonu arba įveskite šešių skaitmenų kodą ir patikrinkite, ar telefonas rodo tą patį kontrolinį kodą. Kiekvienas kodas galioja vieną kartą, dvi minutes. Telefonu įvestas tekstas atsiranda programoje, kurią naudojate; „Mac“ kompiuteryje pirmiausia leiskite programą skiltyje Pritaikymas neįgaliesiems. Ten galite ir pašalinti telefoną.",
-      "„iOS“ pridėkite „Nessie Dictation“ per Nustatymai → Bendrieji → Klaviatūra → Klaviatūros ir leiskite visą prieigą vietiniam teksto perdavimui. Įrašykite „Nessie“, grįžkite ir per dvi minutes palieskite tekstą, net jei istorija išjungta. Niekas nekopijuojama automatiškai. Rašymas veikia be visos prieigos; slaptažodžių laukai naudoja „Apple“ klaviatūrą.",
-      "Norėdami diktuoti neatverdami Nessie kaskart, klaviatūros sąrankoje įjunkite mikrofoną penkioms minutėms ir grįžkite į teksto lauką. Įrašykite, užbaikite ir atšaukite klaviatūroje. Mikrofoną išjunkite bet kuriame ekrane. Garsas tarp diktavimų atmetamas; pasibaigęs laikas, pertrūkiai ir ekrano užrakinimas sustabdo mikrofoną.",
-      "Jei ryšys nutrūksta arba programa uždaroma, modelio atsisiuntimas tęsiamas nuo tos vietos, kur sustojo, kai Nessie vėl atidaroma. Užbaigti failai patikrinami prieš naudojimą.",
-      "„Android“ įrenginyje įjunkite Nessie Dictation telefono klaviatūros nustatymuose ir perjunkite į ją bet kuriame teksto lauke. Palieskite Diktuoti, kalbėkite, tada palieskite Sustabdyti ir įterpti: kalba paverčiama tekstu telefone, o tekstas iš karto patenka į lauką neatidarius Nessie. Kiekvienas diktavimas taip pat atsiranda programos istorijoje, nebent istorija išjungta. Jei klaviatūra rodo Leisti mikrofoną arba Nustatyti diktavimą, palieskite tai ir užbaikite programoje. Slaptažodžių laukuose nėra nei diktavimo, nei išsaugoto teksto."
+      "Nessie programoje atidarykite <strong>Administravimas</strong> › <strong>AI modeliai</strong> › <strong>Balsas ir garsas</strong>. Jei jūsų įrenginyje galima <strong>Vietinis anglų kalbos diktavimas</strong>, atsisiųskite jo modelį ir pirmą kartą įrašydami leiskite naudoti mikrofoną. Pokalbyje naudokite mikrofoną diktuoti ir prieš siųsdami peržiūrėkite tekstą.",
+      "Mac ir Windows versijose, kurių avataro meniu yra <strong>Nessie Dictation</strong>, pasirinkite ją, kad atidarytumėte diktavimo langą. Mac taip pat galite rasti <strong>Nessie</strong> › <strong>Įrankiai</strong> skiltyje <strong>Diktavimas</strong>. Vietiniam diktavimui iš naršyklės nustatyti naudokite vietinę programą.",
+      "Atpažinimas vykdomas jūsų įrenginyje. Atsisiuntimas tęsiamas, kol programa atidaryta, ir atnaujinamas, kai ją atidarote iš naujo. Prieš pateikdama modelį programa patikrina failus."
     ]
   },
   "article": {
-    "caption": "Angliškas įrašas virsta redaguojamu juodraščiu. Tai tik iliustracija; šis puslapis nenaudoja jūsų mikrofono.",
-    "limits": "Diktuokite angliškai tiek, kiek reikia, iki valandos vienu kartu. Reikia 64 bitų įrenginio su bent 8 GB atminties ir 2 GB laisvos vietos. Įrašas lieka jūsų įrenginyje. Išsiuntus tekstą taikomos įprastos pokalbio taisyklės.",
+    "caption": "Angliškas įrašas tampa redaguojamu juodraščiu.",
+    "limits": "Programoje patikrinkite atsisiuntimo dydį ir įrenginio reikalavimus. Tai, ką siunčiate, vadovaujasi įprastomis pokalbio prieigos taisyklėmis.",
     "guide": "Nustatyti vietinį diktavimą",
     "cta": "Atsisiųsti Nessie"
   },
   "phoneKeyboard": {
-    "title": "Kompiuterio klaviatūra",
+    "title": "Diktuokite į teksto lauką telefone",
     "text": [
-      "„Android“ atverkite Nessie Dictation → Computer keyboard. Paleiskite klaviatūrą, padarykite įrenginį matomą ir patvirtinkite susiejimą kompiuterio „Bluetooth“ nustatymuose. Čia pasirinkite tą kompiuterį. Padiktuokite peržiūrą, patikrinkite ją ir pasirinkite Type on computer.",
-      "Naudokite standartinį JAV išdėstymą su išjungtu Caps Lock. Palaikomi tik spausdinami ASCII ženklai; diakritiniai ženklai, jaustukai ir eilučių lūžiai atmetami. Cancel sustabdo siuntimą; Disconnect arba išėjimas iš programėlės nutraukia ryšį. Prieš bandydami dar kartą patikrinkite dalinį tekstą. Fizinis rašymas PC ir „Mac“ dar nepatikrintas.",
-      "„iPhone“ negali būti „Bluetooth“ klaviatūra, todėl rašo per „Wi‑Fi“. Kompiuteryje atidarykite „Nessie“ diktavimo programėlę ir pradėkite telefono susiejimą. „iPhone“ atidarykite Computer keyboard ir pasirinkite Scan pairing code arba Enter code by hand: pasirinkite kompiuterį, patikrinkite, ar piršto atspaudas sutampa, ir įveskite jo 6 skaitmenų kodą. Laikykite didelį klavišą, kad kalbėtumėte, arba bakstelėkite, kad pradėtumėte, ir dar kartą, kad baigtumėte; tekstas keliauja tiesiai į kompiuterio priekyje esančią programėlę. Forget computer pašalina susiejimą."
+      "Jei jūsų įdiegta Nessie programa diktavimo skiltyje siūlo <strong>Klaviatūros sąranka</strong>, pirmiausia atsisiųskite modelį ir leiskite Nessie naudoti mikrofoną. Atidarykite <strong>Klaviatūros sąranka</strong>, kad įjungtumėte klaviatūrą.",
+      "Android telefone įjunkite <strong>Nessie Dictation</strong> telefono klaviatūros nustatymuose ir pasirinkite ją teksto lauke. Palieskite <strong>Diktuoti</strong>, kalbėkite, tada palieskite <strong>Stabdyti ir įterpti</strong>. Jei matote <strong>Leisti mikrofoną</strong> arba <strong>Nustatyti diktavimą</strong>, atidarykite tai, kad užbaigtumėte sąranką Nessie.",
+      "iPhone telefone pridėkite <strong>Nessie Dictation</strong> skiltyje <strong>Nustatymai</strong> › <strong>Bendra</strong> › <strong>Klaviatūra</strong> › <strong>Klaviatūros</strong> ir įjunkite diktavimo <strong>Leisti visą prieigą</strong>. Įprastame teksto lauke pasirinkite ją gaublio klavišu. Pasirinkite <strong>Diktuoti Nessie</strong>, įrašykite Nessie, tada grįžkite ir per dvi minutes palieskite stenogramą, kad ją įterptumėte."
     ]
   },
+  "dictationAppearance": "Sistemose „Windows“ ir „Mac“ pasirinkite temą skiltyje Jūsų nustatymai → Išvaizda → Spalvos. Diktavimo langas ir įrašymo juosta atnaujinami, net kai yra atverti. Atidarius diktavimą iš „Nessie“ sistemoje „iOS“ arba „Android“, taip pat naudojama ta pati tema.",
   "dictationLibrary": {
-    "title": "Užrašai, žodynas ir modeliai",
+    "title": "Pastabos, žodynas ir modeliai",
+    "items": [
+      "Mac arba Windows kompiuteryje atidarykite <strong>Pastabos</strong> › <strong>Nauja pastaba</strong>, kad transkribuotumėte, ką girdi mikrofonas. Pasirinkite <strong>Stabdyti ir išsaugoti</strong>, tada pervadinkite arba nukopijuokite pastabą. Pastabos lieka šiame kompiuteryje.",
+      "Atidarykite <strong>Žodynas</strong> ir pasirinkite <strong>Pridėti žodį</strong>. Įveskite pageidaujamą rašybą ir, jei reikia, rašybos variantus, kuriuos diktavimas paprastai sukuria. Diktavimas ir Pastabos naudoja šiuos pakeitimus šiame įrenginyje.",
+      "Skiltyje <strong>Nustatymai</strong> › <strong>Modeliai</strong> pasirinkite <strong>Jūsų kalbos</strong> ir palyginkite modelių įvertinimus. Brūkšnys reiškia, kad matavimo nėra. Suderinamam modeliui pasirinkite <strong>Atsisiųsti</strong>, tada <strong>Naudoti</strong>. Telefonai naudoja anglų kalbos modelį."
+    ],
     "text": [
-      "Kompiuteryje Notes išsaugo mikrofono transkripcijas: sustabdykite įrašymą, tada pervadinkite arba nukopijuokite užrašą. Užrašai lieka šiame įrenginyje. Dictionary pakeičia pridėtas rašybos formas pasirinktais žodžiais. Skiltyje Settings → Models pasirinkite kalbas, palyginkite išmatuotus įvertinimus, atsisiųskite suderinamą modelį ir pasirinkite Use. Brūkšnys reiškia, kad matavimo nėra. Katalogas atnaujinamas automatiškai. Telefonuose šiuo metu siūlomas anglų kalbos modelis."
+      "Atidarykite diktavimo langą Mac arba Windows. Naudokite šiuos įrankius, kai jie rodomi šoninėje juostoje arba skiltyje <strong>Nustatymai</strong>."
+    ]
+  },
+  "desktopDictation": {
+    "title": "Naudokite diktavimą kitose darbalaukio programose",
+    "steps": [
+      "Pirmą kartą pasirinkite <strong>Įjungti bet kurioje programoje</strong>, jei norite visuotinio sparčiojo klavišo, arba <strong>Tik Nessie</strong>. Vėliau pakeiskite skiltyje <strong>Nustatymai</strong> › <strong>Bendra</strong> › <strong>Naudoti diktavimą bet kurioje programoje</strong> diktavimo lange.",
+      "Mac kompiuteryje pasirinkite <strong>Atidaryti pritaikymo neįgaliesiems nustatymus</strong> ir leiskite Nessie rašyti į kitas programas. Jei įrašyti nepavyksta, sistemos nustatymuose patikrinkite prieigą prie mikrofono.",
+      "Įdėkite žymeklį į programą, kurioje norite rašyti, ir naudokite diktavimo nustatymuose rodomą spartųjį klavišą. Norėdami nustatyti tik modifikatoriaus spartųjį klavišą, pasirinkite <strong>Keisti</strong>, sistemoje Windows paspauskite Alt+Shift arba Mac sistemoje Option+Shift, tada atleiskite abu klavišus."
+    ],
+    "after": [
+      "Naudokite <strong>Istorija</strong>, kad rastumėte ir nukopijuotumėte stenogramą. Norėdami pakeisti, kiek laiko ji saugoma, atidarykite <strong>Nustatymai</strong>. Palaikomuose Apple leidimuose istorijos ekrane rodoma, ar tekstas sinchronizuojamas per iCloud. Ištrynimai taip pat sinchronizuojami. Garsas lieka įrenginyje.",
+      "Mac ir Windows suderinamos vietinės programos gali naudoti diktavimo paslaugą. Skiltyje <strong>Balsas ir garsas</strong> › <strong>Kitos programos</strong> išjunkite prieigą arba sukurkite naują raktą."
+    ],
+    "text": [
+      "Kai Mac arba Windows matote <strong>Įjungti bet kurioje programoje</strong>, galite nustatyti diktavimą programoje ties žymekliu."
     ]
   }
 }

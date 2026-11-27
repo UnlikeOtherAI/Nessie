@@ -7,18 +7,18 @@
     ]
   },
   "kinds": {
-    "title": "Divas dažādas lietas",
+    "title": "Kur darbojas modelis",
     "text": [
-      "Modeļu sarakstā tās izskatās līdzīgi, bet nav vienādas, un atšķirība ir svarīga tam, kur nonāk jūsu dati."
+      "Izvēlieties savienojumu atkarībā no tā, kur vēlaties apstrādāt pieprasījumus."
     ],
     "terms": [
       {
         "term": "Jūsu pašu MI plāns: Codex vai Claude Code",
-        "meaning": "Codex vai Claude Code ir instalēts un pieteikts jūsu datorā. Nessie Computer programmai nodod katru pieprasījumu, un programma to nosūta uz OpenAI vai Anthropic saskaņā ar jūsu pašu plānu. Modelis darbojas viņu mākonī, nevis jūsu datorā. Nessie par to neiekasē maksu un neizmanto komandas kredītus."
+        "meaning": "Instalējiet un piesakieties Codex vai Claude Code savā datorā. Nessie Computer nodod pieprasījumus šai programmai, kas tos apstrādāšanai nosūta OpenAI vai Anthropic saskaņā ar jūsu plānu."
       },
       {
         "term": "Modelis, ko mitināt jūs: Ollama vai cits modeļu serveris",
-        "meaning": "Modeļa svari darbojas uz aparatūras, ko kontrolējat jūs: Ollama vai jebkurš serveris, kas atbild uz OpenAI tērzēšanas API, piemēram, llama.cpp, LM Studio, vLLM vai Strata. Tas var atrasties pašā datorā vai citā mašīnā jūsu lokālajā tīklā. Pieprasījumi iet no Nessie Computer uz šo serveri un nekur citur."
+        "meaning": "Palaidiet Ollama vai ar OpenAI saderīgu modeļa serveri, piemēram, llama.cpp, LM Studio, vLLM vai Strata, savā aparatūrā. Nessie Computer nosūta pieprasījumus tieši uz šo serveri tajā pašā datorā vai jūsu lokālajā tīklā."
       }
     ],
     "after": [
@@ -29,7 +29,7 @@
     "title": "Kur to atrast",
     "items": [
       "<strong>Admin</strong> › <strong>MI modeļi</strong> › <strong>MI cilvēku paša datoros</strong>: vai personas vispār drīkst izmantot MI savos datoros. Tikai organizācijas īpašnieki un administratori.",
-      "Nessie Computer datorā, komanda augšā, pēc tam cilne <strong>AI</strong>: Claude Code un Codex sadaļā <strong>Šajā datorā</strong> un <strong>Modeļu serveri</strong>.",
+      "Mac un Windows datorā atveriet Nessie Computer, augšdaļā izvēlieties komandu un pēc tam atveriet cilni <strong>AI</strong>. Sadaļā <strong>On this computer</strong> atrodiet Claude Code un Codex, bet sadaļā <strong>Model servers</strong> — serverus.",
       "Aģenta cilne <strong>Iestatījumi</strong> › <strong>Modelis</strong>, sadaļā <strong>Jūsu datori</strong>: kur to izvēlaties.",
       "<strong>Jūsu iestatījumi</strong> › <strong>Savienotie konti</strong> › <strong>AI inference nodrošinātājs</strong>: katra datora lokālie modeļi, ar <strong>Pauzēt lokālos modeļus</strong> un <strong>Atvienot lokālos modeļus</strong>."
     ]
@@ -39,7 +39,7 @@
     "items": [
       "Nessie Computer ir instalēts datorā un pievienots komandai, ar kuru strādājat. Skatiet <setup>Nessie Computer iestatīšana</setup>.",
       "Plānam: Codex vai Claude Code ir instalēts un pieteikts tajā datorā.",
-      "Mitinātam modelim: Ollama vai cits modeļu serveris darbojas, ar modeli, ko vēlaties ielādētu. Nessie nekad nelejupielādē un neiedarbina modeli jūsu vietā.",
+      "Aparatūrā darbojošam modelim pirms adreses pievienošanas palaidiet Ollama vai savu modeļa serveri un ielādējiet vajadzīgo modeli.",
       "Aģents, kas jums pieder. Tikai datora īpašnieks var izvēlēties tā MI saviem aģentiem."
     ]
   },
@@ -90,7 +90,8 @@
     ],
     "after": [
       "<strong>Pārbaudīt savienojumus</strong> pārbauda katru serveri vēlreiz. <strong>Pārvaldīt</strong> serverī maina tā nosaukumu, adresi vai atslēgu vai to noņem.",
-      "Nessie izmanto modeļus, ko serveris apgalvo, ka tam ir, ar konteksta izmēru un attēlu atbalstu, ko tas ziņo. Adresei jābūt īstam modeļa serverim jūsu aparatūrā, nevis pārsūtītājam uz mākoņa pakalpojumu; Nessie nevar to atšķirt."
+      "Nessie izmanto modeļus, ko serveris apgalvo, ka tam ir, ar konteksta izmēru un attēlu atbalstu, ko tas ziņo. Adresei jābūt īstam modeļa serverim jūsu aparatūrā, nevis pārsūtītājam uz mākoņa pakalpojumu; Nessie nevar to atšķirt.",
+      "Ja <strong>Check connections</strong> joprojām rāda <strong>Offline</strong>, atveriet modeļa serveri un pārbaudiet, vai tā adrese un ports sakrīt. Serverim citā datorā pārbaudiet adresi no mašīnas, kurā darbojas Nessie Computer."
     ],
     "figure": {
       "alt": "Nessie Computer cilne AI ar atvērtu modeļa servera veidlapu: Nosaukums, Servera adrese, Kur tas darbojas iestatīts uz Šajā datorā un neobligāta API atslēga.",
@@ -187,12 +188,12 @@
   "chatgpt": {
     "title": "Pievienojiet ChatGPT plānu",
     "text": [
-      "Nessie Computer var pieteikties jums piederošā ChatGPT kontā un izmantot tā plānu jūsu pašu aģentiem. Pieteikšanās un OpenAI pieprasījumi paliek jūsu datorā. Nessie serveris plāno darbu un saņem atbildes caur datora savienojumu."
+      "Ja jūsu instalētais Nessie Computer piedāvā <strong>Add a ChatGPT plan</strong>, varat pievienot sev piederošu ChatGPT kontu saviem aģentiem. Pieteikšanās un OpenAI pieprasījumi paliek jūsu datorā. Mitinātais Nessie ieplāno darbu un saņem atbildes."
     ],
     "steps": [
       "Atveriet Nessie Computer, izvēlieties komandu un atveriet cilni <strong>AI</strong>.",
       "Izvēlieties <strong>Pievienot ChatGPT plānu</strong>. Dodiet savienojumam nosaukumu, ko atpazīsit, piemēram, „ChatGPT OR Main” vai „Darba konts”.",
-      "Izvēlieties <strong>Pieteikties ar ChatGPT</strong>. Nessie Computer līdz versijai 1.0.40 vispirms lūdz apstiprināt piezīmi par termināļiem un kodēšanas rīkiem. Jaunākajās versijās to neprasa: plāns un šie rīki darbojas vienlaikus.",
+      "Izvēlieties <strong>Sign in with ChatGPT</strong> un izpildiet apstiprinājumu, ko parāda jūsu instalētā versija.",
       "Jūsu pārlūkprogramma atver OpenAI pieteikšanos. Izvēlieties kontu ar plānu, ko vēlaties izmantot, un pabeidziet pieteikšanos.",
       "Atgriezieties Nessie Computer. Kad plāns rāda <strong>Pieteicies</strong>, atveriet Nessie <strong>Jūsu iestatījumi</strong> › <strong>Savienotie konti</strong> › <strong>AI plāni</strong>.",
       "Atrodiet savu nosaukto ChatGPT savienojumu un izvēlieties tā <strong>Modelis</strong>. Saraksts nāk no datorā pieteiktā konta; piemēram, Sol, Terra vai Luna parādās tikai tad, ja konts tos piedāvā."
@@ -208,36 +209,50 @@
   "dictation": {
     "title": "Lokāla diktēšana angļu valodā",
     "text": [
-      "Nessie vietējā lietotnē atveriet Admin → MI modeļi → Balss un audio un lejupielādējiet bezmaksas angļu valodas modeli. Lietotne rāda lejupielādes apjomu. Runa tiek apstrādāta jūsu ierīcē bez lietošanas maksas.",
-      "Pieskarieties mikrofonam, lai diktētu. Aizverot logu, lejupielāde turpinās, kamēr Nessie ir atvērta. Mac un Windows datoros citas lietotnes var izmantot lokālo diktēšanu bez iestatīšanas: tās nolasa adresi un piekļuves atslēgu no faila, ko var atvērt tikai jūsu konts. Kopīgošanu var izslēgt vai izveidot jaunu atslēgu sadaļā Citas lietotnes, kas atrodas Balss un audio.",
-      "Atveriet diktēšanu un vēsturi, lai ierakstītu vai kopētu saglabāto tekstu. Tālrunī izpildiet tastatūras iestatīšanas norādes. Apple ierīcēs vēsture tiek sinhronizēta ar iCloud, kad tas ir pieejams; lietotne rāda statusu. Tiek sinhronizēta arī dzēšana. Audio nekad netiek sinhronizēts.",
-      "Mac un Windows atveriet lietotāja izvēlni apakšējā kreisajā stūrī → Nessie Dictation. Mac izvēļņu joslā varat arī izvēlēties Nessie → Tools → Dictation. Atsevišķā Nessie Dictation lietotne darbojas arī bez konta. Datorā atveriet diktēšanas logu sadaļā Balss un audio. Meklējiet vēsturē un noklikšķiniet uz transkripcijas, lai to kopētu. Sānjoslas iestatījumos varat mainīt īsinājumtaustiņu, vēstures saglabāšanu vai kopīgošanu ar citām lietotnēm.",
-      "Pirmoreiz lietojot datorā, izvēlieties ieslēgt visās lietotnēs vispārējam īsinājumtaustiņam vai tikai Nessie. Mainiet izvēli sadaļā Diktēšana → Iestatījumi → Vispārīgi → Lietot diktēšanu visās lietotnēs. Mac datorā atveriet pieejamības iestatījumus, lai atļautu rakstīt citās lietotnēs. Ieslēgšana neiedarbina mikrofonu; atļauja tiek prasīta ierakstot. Šī izvēle attiecas tikai uz Nessie iebūvēto diktēšanu. Atsevišķā Nessie Dictation vienmēr darbojas visās lietotnēs bez slēdža. Lai saglabātu īsinājumtaustiņu bez burta, izvēlieties Mainīt, nospiediet Alt+Shift sistēmā Windows vai Option+Shift Mac datorā un atlaidiet abus taustiņus.",
-      "Lai rakstītu datorā no tālruņa, diktēšanas logā atveriet Iestatījumi → Tālrunis un ieslēdziet Tālrunis kā tastatūra. Izvēlieties Rādīt savienošanas kodu un noskenējiet to ar Nessie Dictation tālrunī tajā pašā tīklā vai ievadiet sešciparu kodu un pārbaudiet, vai tālrunis rāda to pašu pirkstu nospiedumu. Katrs kods derīgs vienu reizi, divas minūtes. Tālrunī rakstītais teksts parādās lietotnē, kuru izmantojat; Mac datorā vispirms atļaujiet lietotni sadaļā Pieejamība. Tur var arī noņemt tālruni.",
-      "iOS pievienojiet Nessie Dictation sadaļā Iestatījumi → Vispārīgi → Tastatūra → Tastatūras un atļaujiet pilnu piekļuvi vietējai teksta pārsūtīšanai. Ierakstiet Nessie, atgriezieties un divu minūšu laikā pieskarieties tekstam arī ar izslēgtu vēsturi. Nekas netiek kopēts automātiski. Rakstīšana darbojas bez pilnas piekļuves; paroļu lauki izmanto Apple tastatūru.",
-      "Lai diktētu, katru reizi neatverot Nessie, tastatūras iestatīšanā ieslēdziet mikrofonu uz piecām minūtēm un atgriezieties teksta laukā. Ierakstiet, pabeidziet un atceliet tastatūrā. Mikrofonu var izslēgt abos ekrānos. Skaņa starp diktēšanām tiek atmesta; laika beigas, pārtraukumi un ekrāna bloķēšana aptur mikrofonu.",
-      "Ja savienojums pārtrūkst vai lietotne tiek aizvērta, modeļa lejupielāde turpinās no vietas, kur tā apstājās, kad Nessie atkal ir atvērta. Pabeigtie faili tiek pārbaudīti pirms lietošanas.",
-      "Android ierīcē ieslēdziet Nessie Dictation tālruņa tastatūras iestatījumos un pārslēdzieties uz to jebkurā teksta laukā. Pieskarieties Diktēt, runājiet un pēc tam pieskarieties Apturēt un ievietot: runa tiek pārrakstīta tālrunī, un teksts nonāk tieši laukā, neatverot Nessie. Katrs diktāts parādās arī lietotnes vēsturē, ja vien vēsture nav izslēgta. Ja tastatūra rāda Atļaut mikrofonu vai Iestatīt diktēšanu, pieskarieties tam, lai pabeigtu lietotnē. Paroļu laukos nav ne diktēšanas, ne saglabāta teksta."
+      "Dabiskajā Nessie lietotnē atveriet <strong>Admin</strong> › <strong>AI models</strong> › <strong>Voice and audio</strong>. Ja jūsu ierīcē pieejama <strong>Local English dictation</strong>, lejupielādējiet tās modeli un pirmajā ierakstā atļaujiet piekļuvi mikrofonam. Sarunā izmantojiet mikrofonu diktēšanai un pirms nosūtīšanas pārskatiet tekstu.",
+      "Mac un Windows būvējumos ar <strong>Nessie Dictation</strong> avatāra izvēlnē izvēlieties to, lai atvērtu diktēšanas logu. Mac datorā varat meklēt arī sadaļā <strong>Nessie</strong> › <strong>Tools</strong> vienumu <strong>Dictation</strong>. Vietējās diktēšanas iestatīšanai no pārlūkprogrammas izmantojiet vietējo lietotni.",
+      "Atpazīšana notiek jūsu ierīcē. Lejupielāde turpinās, kamēr lietotne ir atvērta, un atsākas, kad to atverat no jauna. Pirms modeļa pieejamības lietotne pārbauda failus."
     ]
   },
   "article": {
-    "caption": "Ieraksts angļu valodā kļūst par rediģējamu melnrakstu. Šī ir tikai ilustrācija; lapa neizmanto jūsu mikrofonu.",
-    "limits": "Diktējiet angliski tik ilgi, cik nepieciešams, līdz vienai stundai vienā reizē. Vajadzīga 64 bitu ierīce ar vismaz 8 GB atmiņas un 2 GB brīvas vietas. Ieraksts paliek ierīcē. Nosūtot tekstu, tiek piemēroti sarunas parastie noteikumi.",
+    "caption": "Angļu valodas ieraksts kļūst par rediģējamu melnrakstu.",
+    "limits": "Lietotnē pārbaudiet lejupielādes lielumu un ierīces prasības. Nosūtītais saturs ievēro sarunas parastos piekļuves noteikumus.",
     "guide": "Iestatīt lokālo diktēšanu",
     "cta": "Lejupielādēt Nessie"
   },
   "phoneKeyboard": {
-    "title": "Datora tastatūra",
+    "title": "Diktējiet tālruņa teksta laukā",
     "text": [
-      "Android ierīcē atveriet Nessie Dictation → Computer keyboard. Palaidiet tastatūru, padariet ierīci redzamu un apstipriniet savienošanu pārī datora Bluetooth iestatījumos. Šeit izvēlieties šo datoru. Iediktējiet priekšskatījumu, pārbaudiet to un izvēlieties Type on computer.",
-      "Izmantojiet standarta ASV izkārtojumu ar izslēgtu Caps Lock. Atbalstītas tikai drukājamas ASCII rakstzīmes; diakritiskās zīmes, emocijzīmes un rindu pārtraukumi tiek noraidīti. Cancel aptur sūtīšanu; Disconnect vai lietotnes atstāšana pārtrauc savienojumu. Pirms atkārtota mēģinājuma pārbaudiet daļējo tekstu. Fiziska rakstīšana PC un Mac vēl nav pārbaudīta.",
-      "iPhone nevar būt Bluetooth tastatūra, tāpēc tas raksta pa Wi‑Fi. Datorā atveriet Nessie diktēšanas lietotni un sāciet tālruņa savienošanu pārī. iPhone atveriet Computer keyboard un izvēlieties Scan pairing code vai Enter code by hand: izvēlieties datoru, pārbaudiet, vai pirkstu nospiedums sakrīt, un ievadiet tā 6 ciparu kodu. Turiet lielo taustiņu, lai runātu, vai pieskarieties, lai sāktu, un vēlreiz, lai beigtu; teksts nonāk tieši datora priekšplānā esošajā lietotnē. Forget computer noņem savienojumu pārī."
+      "Ja instalētā Nessie lietotne sadaļā Dictation piedāvā <strong>Keyboard setup</strong>, vispirms lejupielādējiet modeli un atļaujiet Nessie piekļuvi mikrofonam. Atveriet <strong>Keyboard setup</strong>, lai iespējotu tastatūru.",
+      "Android ierīcē tālruņa tastatūras iestatījumos iespējojiet <strong>Nessie Dictation</strong> un atlasiet to teksta laukā. Pieskarieties <strong>Dictate</strong>, runājiet un pēc tam pieskarieties <strong>Stop and insert</strong>. Ja redzat <strong>Allow microphone</strong> vai <strong>Set up dictation</strong>, atveriet to, lai pabeigtu iestatīšanu Nessie.",
+      "iPhone tālrunī pievienojiet <strong>Nessie Dictation</strong> sadaļā <strong>Settings</strong> › <strong>General</strong> › <strong>Keyboard</strong> › <strong>Keyboards</strong> un diktēšanai ieslēdziet <strong>Allow Full Access</strong>. Parastā teksta laukā atlasiet to ar globusa taustiņu. Izvēlieties <strong>Dictate in Nessie</strong>, ierakstiet Nessie un divu minūšu laikā atgriezieties, lai ievietošanai pieskartos stenogrammai."
     ]
   },
+  "dictationAppearance": "Windows un Mac datoros izvēlieties motīvu sadaļā Jūsu iestatījumi → Izskats → Krāsas. Diktēšanas logs un ierakstīšanas josla atjauninās arī tad, ja tie ir atvērti. Arī iOS vai Android lietotnē Nessie atvērtā diktēšana izmanto to pašu motīvu.",
   "dictationLibrary": {
     "title": "Piezīmes, vārdnīca un modeļi",
+    "items": [
+      "Mac vai Windows datorā atveriet <strong>Notes</strong> › <strong>New note</strong>, lai pārrakstītu mikrofona dzirdēto. Izvēlieties <strong>Stop and save</strong>, pēc tam pārdēvējiet vai kopējiet piezīmi. Piezīmes paliek šajā datorā.",
+      "Atveriet <strong>Dictionary</strong> un izvēlieties <strong>Add word</strong>. Ievadiet vēlamo rakstību un, ja nepieciešams, rakstības variantus, ko diktēšana parasti rada. Šajā ierīcē diktēšana un Notes izmanto šos aizstājumus.",
+      "Sadaļā <strong>Settings</strong> › <strong>Models</strong> izvēlieties <strong>Your languages</strong> un salīdziniet modeļu vērtējumus. Domuzīme nozīmē, ka mērījuma nav. Saderīgam modelim izvēlieties <strong>Download</strong> un pēc tam <strong>Use</strong>. Tālruņi izmanto angļu modeli."
+    ],
     "text": [
-      "Datorā Notes saglabā mikrofona transkripcijas: pārtrauciet ierakstīšanu, tad pārdēvējiet vai kopējiet piezīmi. Piezīmes paliek šajā ierīcē. Dictionary aizstāj pievienotos rakstības variantus ar izvēlētajiem vārdiem. Sadaļā Settings → Models izvēlieties valodas, salīdziniet izmērētos vērtējumus, lejupielādējiet saderīgu modeli un izvēlieties Use. Svītra nozīmē, ka mērījuma nav. Katalogs atjauninās automātiski. Tālruņos pašlaik pieejams angļu valodas modelis."
+      "Atveriet diktēšanas logu Mac vai Windows datorā. Izmantojiet šos rīkus, kad tie parādās sānjoslā vai sadaļā <strong>Settings</strong>."
+    ]
+  },
+  "desktopDictation": {
+    "title": "Izmantojiet diktēšanu citās datora lietotnēs",
+    "steps": [
+      "Pirmajā lietošanas reizē izvēlieties <strong>Enable in any app</strong> globālajai saīsnei vai <strong>Only in Nessie</strong>. Vēlāk to mainiet diktēšanas logā sadaļā <strong>Settings</strong> › <strong>General</strong> › <strong>Use dictation in any app</strong>.",
+      "Mac datorā izvēlieties <strong>Open Accessibility settings</strong> un atļaujiet Nessie rakstīt citās lietotnēs. Ja ieraksts neizdodas, sistēmas iestatījumos pārbaudiet piekļuvi mikrofonam.",
+      "Novietojiet kursoru lietotnē, kurā vēlaties rakstīt, un izmantojiet diktēšanas iestatījumos parādīto saīsni. Lai iestatītu tikai modifikatora saīsni, izvēlieties <strong>Change</strong>, operētājsistēmā Windows nospiediet Alt+Shift vai Mac datorā Option+Shift un pēc tam atlaidiet abus taustiņus."
+    ],
+    "after": [
+      "Izmantojiet <strong>History</strong>, lai atrastu un kopētu stenogrammu. Lai mainītu glabāšanas ilgumu, atveriet <strong>Settings</strong>. Atbalstītās Apple versijās vēstures ekrāns rāda, vai teksts tiek sinhronizēts, izmantojot iCloud. Arī dzēšana tiek sinhronizēta. Audio paliek ierīcē.",
+      "Mac un Windows datorā saderīgas vietējās lietotnes var izmantot diktēšanas pakalpojumu. Sadaļā <strong>Voice and audio</strong> › <strong>Other apps</strong> izslēdziet piekļuvi vai izveidojiet jaunu atslēgu."
+    ],
+    "text": [
+      "Kad Mac vai Windows datorā redzat <strong>Enable in any app</strong>, varat iestatīt diktēšanu lietotnē pie kursora."
     ]
   }
 }

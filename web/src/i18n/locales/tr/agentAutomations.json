@@ -7,6 +7,7 @@
       "Bir ajanın sayfası → <strong>Tetikleyiciler</strong>: bu ajanı uyandıran her şey; önceden çalışmış tek seferlik zamanlamalar <strong>Tamamlananlar</strong> altında listelenir. <strong>Yeni zamanlama için sor…</strong> ajanla sohbetinizi açar; ajan kendisi bir zamanlama kurabilir. <strong>Kendin bir tetikleyici ekle</strong> her tür tetikleyici için formu açar.",
       "<strong>Yönetici</strong> → <strong>Otomasyonlar</strong> → <strong>Zamanlamalar ve tetikleyiciler</strong>: ekipteki her tetikleyici; ajana, projeye, türe ve duruma göre süzebilirsiniz.",
       "<strong>Kişisel Asistan</strong> sohbetiniz → <strong>Tetikleyiciler</strong>: kendi asistanınız için kurduğunuz tetikleyiciler. Yalnızca siz görürsünüz.",
+      "Kanalda, o kanal için yapılandırılanları görmek üzere <strong>Details</strong> → <strong>Automations</strong> seçeneklerini açın.",
       "Bir proje panosunun sütun ayarları, bir belge klasörü ve bir posta kutusunun e-posta ayarları, ait oldukları tetikleyicileri sunar: görev değişikliği, belge değişikliği ve e-posta alındı."
     ]
   },
@@ -49,8 +50,8 @@
     "title": "Bir sohbetten zamanlayın",
     "items": [
       "Herhangi bir ajandan bir şeyi daha sonra ya da tekrarlı olarak yapmasını isteyin. Saat dilimini bilmiyorsa sizden ister.",
-      "Belirli bir saatte tam bir mesajın gönderilmesini isteyin — bir hatırlatma, ekibe bir not — ve ajan mesajı kelimesi kelimesine kaydeder.",
-      "Ne zamanlandığını listelemek için “ne zamanladın?” diye sorun; birini durdurmak için iptal etmesini isteyin. Bunlar ajanın tetikleyicileri arasında da görünür."
+      "Bir hatırlatıcı veya ekip notu için tam metni, hedefi, saati ve saat dilimini belirtin. Örneğin, her cuma 15:00 Europe/London'da buraya “Güncellemelerinizi gönderin” yazmasını isteyin. Paylaşılan kanaldaki herkes aynı gönderiyi aynı anda alır.",
+      "Kaydedilen metni ve bir sonraki teslimatı kontrol etmek için “neyi planladın?” diye sorun. Planlar, ajanın tetikleyicileri altında da görünür. Tam bir mesajın ifadesini değiştirmek için ajandan bunu iptal etmesini ve yenisini kaydetmesini isteyin."
     ]
   },
   "manage": {
@@ -62,6 +63,22 @@
       "Bir ajanın <strong>Tetikleyiciler</strong> sekmesinde etkin tetikleyiciler her zaman tamamlananların üstünde hepsi gösterilir. Tamamlananlar listesi sayfalara bölünür; sayfa değiştirmek için en altı kullanın. <strong>Otomasyonlar</strong> bölümünde <strong>Tamamlananlar</strong> filtresi bunları tüm ekip için gösterir.",
       "<strong>Tetikleyiciyi sil</strong> onu kalıcı olarak kaldırır. Daha önce çalışmış bir tetikleyici silinemez; onun yerine duraklatın.",
       "Bir zamanlama kendiliğinden durduğunda, sayfası nedenini ve ne yapılması gerektiğini gösterir. Nedeni düzelttikten sonra <strong>Yeniden yetkilendir</strong>, zamanlamayı sizin adınıza yeniden başlatır."
+    ]
+  },
+  "history": {
+    "title": "Bir tetikleyicinin neden çalıştığını veya çalışmadığını kontrol edin",
+    "steps": [
+      "Tetikleyiciyi adına göre açın. Bir program veya aralık için <strong>Next run</strong> seçeneğini kontrol edin. Son çalıştırması başarısız olsa bile bir tetikleyici <strong>On</strong> durumunda olabilir; bu nedenle en son sonucu da kontrol edin.",
+      "<strong>Recent deliveries</strong> altında denemenin saatini ve kaynağını bulun. <strong>Delivered</strong>, bir çalıştırmanın başladığı anlamına gelir. Çalıştırma durumunu ve sonuç için hedef konuşmayı kontrol edin. Bir teslimatta <strong>Failed</strong>, çalıştırmanın başlayamadığı anlamına gelir. <strong>Skipped</strong>, yapılacak bir şey olmadığı veya önceki çalıştırmanın hâlâ devam ettiği anlamına gelebilir. Bir sonuç görüntülendiğinde yanındaki nedeni okuyun.",
+      "Daha eski bir deneme için <strong>Next page</strong> seçeneğini kullanın veya <strong>Items per page</strong> değerini değiştirin. Tetikleyicinin ilgilenilmesi gerekiyorsa yeniden denemeden önce sayfasındaki talimatları izleyin."
+    ]
+  },
+  "subscriptions": {
+    "title": "Bir ajanın güncellemelerini e-postayla alın",
+    "steps": [
+      "Paylaşılan bir ajanın sayfasında <strong>Access</strong> seçeneğini açın ve <strong>Email me what it sends</strong> düğmesini etkinleştirin. Bu düğme, abonelere e-posta göndermesine izin verilen ajanlarda kullanılabilir.",
+      "Ajan abonelere bir güncelleme gönderdiğinde, bu güncelleme ajanın kendi e-posta adresinden gelir. Güncellemede tüm abonelerin okuyamayacağı materyaller varsa ajan, göndermeden önce konuşmada inceleme ister.",
+      "Güncellemelerinizi durdurmak için <strong>Access</strong> seçeneğine dönün ve düğmeyi kapatın. Her ekip arkadaşı kendi aboneliğini yönetir."
     ]
   },
   "words": {

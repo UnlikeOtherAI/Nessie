@@ -1,15 +1,15 @@
 {
   "purpose": {
     "title": "Per a què serveix",
-    "text": "La feina de programari a Nessie s'executa en ordinadors que connectes. Un agent —normalment un que anomenes CTO— escriu i organitza els tiquets en un tauler de projecte, els agafa quan els assignes, i fa la feina en un dels teus ordinadors amb Claude Code, Codex o un altre programa instal·lat allà. Segueixes cada sessió de programació a mesura que passa, i respons el que demana, des del navegador o des del telèfon."
+    "text": "La feina de programació a Nessie s’executa en ordinadors que connectes. Un agent al qual dones el rol de CTO pot organitzar tiquets en un tauler de projecte, fer-se càrrec de la feina assignada i iniciar un assistent de programació en un ordinador que pugui fer servir. Obre una sessió comunicada des del navegador o el telèfon per seguir la feina i respondre les peticions que tens permís per gestionar."
   },
   "where": {
     "title": "On trobar-ho",
     "items": [
       "<strong>L'agent CTO:</strong> obre'l des d'<strong>Agents</strong>, o parla'n en un canal de projecte on sigui.",
       "<strong>Fluxos de treball de tiquets:</strong> obre el tauler del projecte, després <strong>Configura → Configuració del tauler… → Configura amb el Gestor de projectes</strong>.",
-      "<strong>Sessions de programació:</strong> <strong>Dev</strong>, sota Projectes a la barra lateral. La mateixa pàgina de sessió s'obre des d'<strong>Admin › Ordinadors</strong> → un ordinador → <strong>Sessions</strong> → <strong>Segueix</strong>.",
-      "<strong>Inicia tu mateix una sessió de Codex:</strong> <strong>Dev</strong> → un ordinador sota <strong>Ordinadors</strong> → <strong>Sessió nova</strong>. Només la persona que ha connectat l'ordinador la veu.",
+      "<strong>Sessions de programació:</strong> <strong>Admin → Ordinadors</strong> → tria l’ordinador → <strong>Sessions</strong> → obre la sessió.",
+      "<strong>Inicia tu una sessió de Codex:</strong> si veus <strong>Dev</strong> a la barra lateral principal, tria l’ordinador a <strong>Ordinadors</strong> i prem <strong>Nova sessió</strong>. Aquesta acció és per a la persona que ha connectat l’ordinador.",
       "<strong>Qui pot fer servir un ordinador:</strong> <strong>Admin › Ordinadors</strong> → l'ordinador → <strong>Agents</strong> i <strong>Persones</strong>. Un projecte enumera els seus ordinadors a <strong>Configuració › Ordinadors</strong>."
     ]
   },
@@ -21,6 +21,11 @@
       "A Nessie Computer d'aquell ordinador, obre <strong>Accés</strong> i afegeix la carpeta del projecte a <strong>Carpetes</strong>. Claude Code, Codex i T3 Code poden executar-se de seguida; qualsevol altre programa et demana permís primer a l'ordinador.",
       "Ten un projecte amb un tauler per a la feina. Qualsevol membre del projecte pot canviar la configuració del seu tauler."
     ]
+  },
+  "repositories": {
+    "title": "Fes servir un repositori de Git",
+    "checkout": "Clona el repositori a l’ordinador on s’executarà l’assistent de programació. A Nessie Computer, obre <strong>Accés → Carpetes</strong> i afegeix el checkout o una carpeta que el contingui. Si la tasca implica pujar una branca o obrir una sol·licitud d’extracció, comprova que el compte de l’ordinador pugui fer servir el remot de Git i que el seu compte de GitHub tingui l’accés necessari al repositori.",
+    "issues": "Per portar les incidències de GitHub a un tauler de Nessie, connecta el repositori a <strong>Configuració del tauler… → Fonts connectades</strong>. Tria <strong>Només lectura</strong> per seguir les incidències o <strong>Lectura i escriptura</strong> per enviar-hi els canvis compatibles. <boardSources>Connecta GitHub a un tauler</boardSources> explica la configuració del compte i els permisos."
   },
   "cto": {
     "title": "Configura l'agent CTO",
@@ -40,36 +45,36 @@
       "Obre el tauler, després <strong>Configura → Configuració del tauler…</strong>, i prem <strong>Configura amb el Gestor de projectes</strong>.",
       "Digues al Gestor de projectes què ha de passar —per exemple, «Quan un tiquet s'assigni al CTO, construeix-lo en un ordinador, obre una sol·licitud de canvi i mou el tiquet a Revisió». Configura el flux de treball i te'l llegeix.",
       "Assigna un tiquet al CTO, o mou-lo a una columna d'on el flux de treball el recull. La feina comença aleshores: la columna mostra <strong>Flux de treball d'agent: CTO</strong>, i el tiquet mostra l'agent, el seu estat i quan va començar.",
-      "L'agent obre una sessió de programació en un dels ordinadors que pot fer servir. Apareix de seguida a <strong>Dev</strong>."
+      "Quan l’agent obri una sessió de programació, busca-la a <strong>Admin → Ordinadors</strong> → l’ordinador → <strong>Sessions</strong>."
     ],
     "rules": "La feina nova només comença quan una persona assigna un tiquet o el mou a una columna de recollida. Els tiquets que un agent crea o mou per si mateix no inicien feina, de manera que un pla que escriu el CTO espera a tu. Moure el tiquet a Fet —o a la columna final que indiqui el flux de treball— acaba la feina. També pots configurar un flux de treball des de la pàgina de l'agent: <strong>Programació → Afegeix un disparador tu mateix → Canvi de tasca</strong>.",
-    "computers": "Cada execució s'ofereix a cada ordinador disponible que l'agent pot fer servir. Si cap no està en línia, l'agent pot triar-ne un altre o tornar a mirar més tard, tal com indiqui el seu flux de treball. A la teva conversa pròpia amb el CTO, també pots demanar-li que faci alguna cosa en un dels seus ordinadors; no cal cap tiquet."
+    "computers": "Per a una màquina o un checkout concret, indica tots dos al tiquet o a la conversa amb el CTO. Tria un ordinador que estigui en línia, disponible per a l’agent i que tingui el checkout a les carpetes permeses. Si està fora de línia, espera que es torni a connectar o fes servir un altre ordinador amb accés al mateix repositori."
   },
   "dev": {
-    "title": "Mira i respon a Dev",
-    "intro": "<strong>Dev</strong> enumera la feina de programació de cada ordinador al qual arribes: la feina que han iniciat els agents, i la que has iniciat tu mateix. Obre una sessió per veure'n la conversa i, per a una finestra de comandes simple, la seva pantalla en directe.",
-    "first": "Fins que no es connecta un ordinador, Dev mostra una sola pantalla que ho diu, amb un botó cap a <strong>Admin › Ordinadors</strong>. Allà instal·les Nessie Computer i hi afegeixes la teva màquina.",
-    "sections": "La llista té quatre parts. <strong>Ordinadors</strong> mostra cada màquina i quanta de la teva feina hi ha; obre'n una per veure'n les lectures i, als teus propis ordinadors, els límits de Claude Code i Codex. <strong>Sessions actives</strong> és el que s'està executant, amb qualsevol cosa que et necessiti primer. <strong>Sessions inactives</strong> i <strong>Sessions acabades</strong> s'obren plegades.",
-    "rollout": "Dev arriba als equips per etapes. Si encara no el veus a la barra lateral, obre <strong>Admin › Ordinadors</strong>, tria l'ordinador i després <strong>Sessions → Segueix</strong>: és la mateixa pàgina, amb els mateixos botons."
+    "title": "Troba una sessió i consulta’n els resultats",
+    "intro": "A <strong>Admin → Ordinadors</strong>, obre <strong>Sessions d’ordinadors</strong> per consultar tots els ordinadors, o tria un ordinador i obre la pestanya <strong>Sessions</strong>. Obre la teva sessió o una que s’hagi compartit amb tu per llegir-ne els missatges i els resultats d’eines comunicats, o per veure la pantalla en directe d’una sessió de terminal.",
+    "first": "Si tens accés a la previsualització <strong>Dev</strong>, també hi pots trobar sessions. Per limitar la llista a una màquina, selecciona-la a <strong>Ordinadors</strong> i obre <strong>Sessions d’ordinadors</strong>.",
+    "sections": "Fes servir <strong>Totes</strong> per veure les sessions comunicades per font, o selecciona <strong>Codex</strong> o <strong>Claude</strong> per limitar la llista. Fes servir <strong>Carrega més sessions</strong> si apareix. És possible que faltin converses antigues si l’ordinador encara no les ha comunicat.",
+    "rollout": "Si <strong>T3</strong> diu que l’historial no està disponible, Nessie no té cap historial T3 autoritzat per mostrar-te. Canvia a <strong>Totes</strong> per veure altres sessions comunicades."
   },
   "start": {
     "title": "Inicia tu mateix una sessió de Codex",
-    "intro": "No cal un tiquet per posar Codex a treballar. La persona que ha connectat un ordinador hi pot iniciar una sessió de Codex des de Dev, i el teu Assistent personal la inicia per a tu.",
+    "intro": "Si tens la previsualització Dev, pots iniciar Codex en un ordinador que hagis connectat. El teu Assistent personal envia la petició d’inici a aquell ordinador.",
     "steps": [
-      "Obre <strong>Dev</strong>, després l'ordinador sota <strong>Ordinadors</strong>.",
+      "Obre <strong>Dev</strong> i tria la màquina amb el checkout a <strong>Ordinadors</strong>.",
       "Prem <strong>Sessió nova</strong> a la part superior de la pàgina.",
       "Tria una <strong>Carpeta</strong> —les carpetes que has afegit a <strong>Accés</strong> de Nessie Computer— i, si la feina és més endins, una <strong>Subcarpeta</strong> com <code>apps/web</code>.",
       "Descriu la tasca a <strong>Què ha de fer Codex?</strong> i prem <strong>Inicia</strong>.",
       "El diàleg mostra <strong>S'està iniciant Codex a …</strong>, i després obre la sessió. Envia seguiments, prem <strong>Interromp</strong> per aturar un torn, i <strong>Tanca</strong> per acabar-la, com en qualsevol sessió."
     ],
-    "assistant": "La teva petició apareix a la conversa del teu Assistent personal com a missatge teu, i l'assistent hi respon. L'assistent necessita un model disponible abans de poder iniciar Codex; si l'ordinador local que ha escollit està fora de línia, obre Configuració → Model de l'assistent per reparar la connexió. Si primer necessita la teva aprovació, el diàleg ho indica i enllaça la conversa. Si Codex no ha iniciat, el diàleg explica per què, i l'assistent ho explica a la conversa.",
-    "before": "El teu Assistent personal ha de tenir permís a l'ordinador: a la pàgina de l'ordinador, obre <strong>Agents</strong> i activa'l. Si <strong>Sessió nova</strong> no hi és, la pàgina diu per què —per exemple, l'ordinador és fora de línia o en pausa, o Codex no està configurat. Si l’ordinador es va connectar anteriorment, obre Administració → Ordinadors i confirma que és teu quan se’t demani. Això permet noves sessions de programació sense donar accés a l’historial conservat."
+    "assistant": "Tria el model de l’Assistent personal a <strong>Configuració → Model</strong>. Si el model s’executa en un amfitrió local, comprova que l’amfitrió estigui en línia. El diàleg d’inici fa servir Codex a l’ordinador seleccionat. Si l’inici necessita aprovació o Nessie no pot saber si Codex s’ha iniciat, selecciona <strong>Obre la conversa</strong> i comprova la resposta de l’assistent abans de tornar-ho a iniciar.",
+    "before": "Permet que el teu Assistent personal faci servir l’ordinador a <strong>Agents</strong>. Si <strong>Nova sessió</strong> no està disponible, segueix el missatge de la pàgina de l’ordinador. Torna a posar en línia un ordinador desconnectat, reprèn un ordinador pausat a Nessie Computer o afegeix una carpeta permesa si en falta una. Si la petició d’inici no ha arribat a Nessie i el diàleg ofereix <strong>Ho torna a provar</strong>, fes-la servir per repetir la mateixa petició."
   },
   "answer": {
     "title": "Respon el que demana una sessió",
     "intro": "Els assistents de programació s'aturen a demanar permís abans d'executar una comanda, canviar fitxers, fer servir una eina, necessitar una resposta o una clau. Cada pregunta és una targeta al final de la conversa de la sessió.",
     "steps": [
-      "Obre la sessió des de <strong>Sessions actives</strong>. La seva fila diu <strong>Necessita aprovació</strong>, <strong>Té una pregunta</strong> o <strong>Demana un secret</strong>.",
+      "Obre la sessió marcada com a <strong>Necessita aprovació</strong>, <strong>Té una pregunta</strong> o <strong>Demana un secret</strong>.",
       "Llegeix la targeta: la comanda exacta i la carpeta, els fitxers amb <strong>Mostra els canvis</strong>, o la pregunta.",
       "Prem un dels botons que ofereix l'assistent. La targeta indica quan l'ordinador ha acceptat la teva resposta.",
       "Per dirigir en lloc de respondre, escriu al camp de missatges i prem <strong>Envia</strong>. Mentre una aprovació espera, el botó diu <strong>Refusa i envia</strong>: refusa la petició i dona el teu missatge a l'assistent com a següent instrucció."
@@ -153,7 +158,7 @@
   },
   "existing": {
     "title": "Sessions de Claude Code i Codex ja a l'ordinador",
-    "text": "Nessie també troba les converses de Claude Code i Codex que has iniciat tu mateix en un ordinador connectat. Apareixen a Dev marcades com a <strong>iniciades fora de Nessie</strong>, normalment sota Inactives, perquè l'ordinador no sempre pot saber si estan treballant. Els agents amb accés a aquell ordinador les poden llegir i enviar-les un missatge.",
+    "text": "Quan un ordinador connectat comunica una conversa de Claude Code o Codex que hi has iniciat, busca-la a les <strong>Sessions</strong> d’aquell ordinador. Nessie la marca com a <strong>iniciada fora de Nessie</strong>. Pot aparèixer com a inactiva quan l’ordinador no pot saber si l’assistent està treballant.",
     "switch": "L'interruptor és a l'ordinador: a Nessie Computer, <strong>Accés → Assistents de programació → Permet que els agents llegeixin i enviïn missatges a les teves converses de Claude Code i Codex</strong>. Desactivar-lo deixa les converses en execució.",
     "send": "Enviar-les missatges és experimental: <strong>Posa a la cua per a Codex</strong> afegeix el teu missatge a la cua de Codex, i <strong>Envia a Claude</strong> arriba a una sessió de Claude Code preparada per rebre missatges de Nessie. Nessie no pot confirmar quan cap dels dos el llegeix. Una petició que espera en un d'aquests programes es respon en aquell programa."
   },
@@ -166,7 +171,7 @@
       "A <strong>Agents</strong>, activa cada agent que pot fer-lo servir."
     ],
     "who": "Les persones que poden fer servir un ordinador poden iniciar qualsevol agent que hi estigui permès, per a la seva pròpia feina. Un <strong>Administrador</strong> també gestiona els seus agents, la compartició i el cicle de vida. Compartir amb l'equip o amb un projecte també permet que els administradors de l'equip el gestionin. Fer servir un ordinador no obre les converses de ningú més que hi hagi.",
-    "drive": "Cada sessió d'un ordinador s'executa com la persona que l'ha connectat. Aquesta persona respon a les seves peticions, li envia entrada i la tanca. Les persones amb qui es comparteix una sessió poden llegir la conversa i les targetes, sense botons."
+    "drive": "Si la capçalera de la sessió ofereix <strong>Comparteix</strong>, obre-la, introdueix el correu electrònic de la persona que la veurà i tria <strong>Afegeix un observador</strong>. L’observador pot obrir la sessió des de <strong>Sessions d’ordinadors</strong> o des del seu enllaç. Els observadors poden seguir la sortida i les peticions. La persona que controla la sessió envia l’entrada i respon les peticions."
   },
   "pause": {
     "title": "Posa en pausa o apaga un ordinador",
@@ -200,7 +205,7 @@
       "<strong>Les regles viuen a l'ordinador.</strong> Les carpetes, els programes, els llocs web i les aplicacions locals es configuren a Nessie Computer i en cap altre lloc. Nessie decideix quines persones i quins agents de l'equip poden fer servir l'ordinador.",
       "<strong>Els terminals es miren, no s'escriu a dins.</strong> Una finestra de comandes simple mostra la seva pantalla en directe a Nessie; ningú no hi pot escriure des de Nessie.",
       "<strong>Cada equip és independent.</strong> Un ordinador connectat a un equip mai no apareix en un altre, ni tan sols per a la mateixa persona.",
-      "<strong>Mirar no inicia res.</strong> Obrir una sessió només la llegeix. Només la persona que ha connectat l'ordinador pot prémer <strong>Tanca</strong>."
+      "<strong>Mirar no inicia res.</strong> Obre la sessió per comprovar-ne l’estat. Si l’ordinador no respon, espera que es torni a connectar abans d’enviar-hi entrada. Fes servir <strong>Tanca</strong> si la sessió ho ofereix i vols acabar-la."
     ],
     "more": "Per saber com Nessie Computer manté segura una màquina, consulta <computers>Nessie Computer</computers>. Per instal·lar-lo, consulta <setup>Configura Nessie Computer</setup>. Per a la visió més àmplia, llegeix <article>Desenvolupament de programari amb Nessie</article>."
   },

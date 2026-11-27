@@ -68,9 +68,9 @@
       "summary": "Conas Nessie agus a gníomhairí a úsáid, iad a shocrú agus iad a nascadh leis na huirlisí atá in úsáid agat cheana féin."
     },
     "installation": {
-      "navLabel": "Óstáil fiontraíochta",
-      "title": "Óstáil ardán Nessie d’fhiontair",
-      "summary": "Imscar ardán Nessie ar bhonneagar d’eagraíochta le haghaidh úsáide fiontraíochta. Chun ríomhaire pearsanta nó ríomhaire foirne a nascadh, suiteáil Nessie Computer ina ionad."
+      "navLabel": "Tosaigh",
+      "title": "Tosaigh le Nessie",
+      "summary": "Sínigh isteach in Nessie Cloud, aimsigh d’fhoireann, nó imscar ardán Nessie ar bhonneagar d’eagraíochta mar chustaiméir fiontraíochta."
     },
     "api": {
       "navLabel": "API",
@@ -246,6 +246,11 @@
       "navLabel": "Daoine",
       "title": "Daoine i do fhoireann",
       "summary": "Féach cé atá i do fhoireann, tabhair cuireadh do dhuine nua agus bainistigh gach duine san eagraíocht."
+    },
+    "usingNessie": {
+      "title": "Ag úsáid Nessie",
+      "summary": "Aimsigh do chuid oibre, cuardaigh d’fhoireann, tabhair faoi deara foláirimh agus faigh cabhair in Nessie.",
+      "navLabel": "Ag úsáid Nessie"
     },
     "yourSettings": {
       "navLabel": "Do shocruithe",

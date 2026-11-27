@@ -90,7 +90,8 @@
     ],
     "after": [
       "Το <strong>Έλεγχος συνδέσεων</strong> ρωτά ξανά κάθε διακομιστή. Το <strong>Διαχείριση</strong> σε έναν διακομιστή αλλάζει το όνομα, τη διεύθυνσή του ή το κλειδί του, ή τον αφαιρεί.",
-      "Το Nessie χρησιμοποιεί τα μοντέλα που λέει ο διακομιστής ότι έχει, με το μέγεθος πλαισίου και την υποστήριξη εικόνων που αναφέρει. Η διεύθυνση πρέπει να είναι πραγματικός διακομιστής μοντέλων στο δικό σας υλικό, και όχι αναμεταδότης προς υπηρεσία cloud· το Nessie δεν μπορεί να το διακρίνει."
+      "Το Nessie χρησιμοποιεί τα μοντέλα που λέει ο διακομιστής ότι έχει, με το μέγεθος πλαισίου και την υποστήριξη εικόνων που αναφέρει. Η διεύθυνση πρέπει να είναι πραγματικός διακομιστής μοντέλων στο δικό σας υλικό, και όχι αναμεταδότης προς υπηρεσία cloud· το Nessie δεν μπορεί να το διακρίνει.",
+      "Στα ελληνικά: If <strong>Check connections</strong> still shows <strong>Offline</strong>, open the model server and verify that its address and port match. For a server on another computer, check the address from the machine running Nessie Computer."
     ],
     "figure": {
       "alt": "Η καρτέλα AI του Nessie Computer, με ανοιχτή τη φόρμα Διακομιστή μοντέλου: Όνομα, Διεύθυνση διακομιστή, Πού τρέχει ρυθμισμένο σε Σε αυτόν τον υπολογιστή, και ένα προαιρετικό κλειδί API.",
@@ -187,7 +188,7 @@
   "chatgpt": {
     "title": "Σύνδεση συνδρομής ChatGPT",
     "text": [
-      "Το Nessie Computer μπορεί να συνδεθεί σε λογαριασμό ChatGPT που σας ανήκει και να χρησιμοποιήσει τη συνδρομή του για τους δικούς σας agents. Η σύνδεση και τα αιτήματα προς το OpenAI παραμένουν στον υπολογιστή σας. Ο διακομιστής του Nessie προγραμματίζει τη δουλειά και λαμβάνει τις απαντήσεις μέσω της σύνδεσης του υπολογιστή."
+      "Στα ελληνικά: If your installed Nessie Computer offers <strong>Add a ChatGPT plan</strong>, you can connect a ChatGPT account you own for your own agents. The sign-in and OpenAI requests stay on your computer. Hosted Nessie schedules the work and receives the replies."
     ],
     "steps": [
       "Ανοίξτε το Nessie Computer, επιλέξτε την ομάδα σας και ανοίξτε την καρτέλα <strong>AI</strong>.",
@@ -208,16 +209,9 @@
   "dictation": {
     "title": "Τοπική υπαγόρευση στα αγγλικά",
     "text": [
-      "Στην εγγενή εφαρμογή Nessie, ανοίξτε Admin → Μοντέλα AI → Φωνή και ήχος και κατεβάστε το δωρεάν αγγλικό μοντέλο. Η εφαρμογή δείχνει το μέγεθος λήψης. Η ομιλία επεξεργάζεται στη συσκευή σας χωρίς χρέωση χρήσης.",
-      "Πατήστε το μικρόφωνο για υπαγόρευση. Η λήψη συνεχίζεται όταν κλείσετε το παράθυρο, όσο το Nessie παραμένει ανοιχτό. Σε Mac και Windows, άλλες εφαρμογές στον υπολογιστή μπορούν να χρησιμοποιούν την τοπική υπαγόρευση χωρίς ρύθμιση: διαβάζουν τη διεύθυνση και το κλειδί πρόσβασης από ένα αρχείο που μπορεί να ανοίξει μόνο ο λογαριασμός σας. Απενεργοποιήστε την κοινή χρήση ή δημιουργήστε νέο κλειδί στην ενότητα Άλλες εφαρμογές της καρτέλας Φωνή και ήχος.",
-      "Ανοίξτε την υπαγόρευση και το ιστορικό για εγγραφή ή αντιγραφή αποθηκευμένου κειμένου. Στα τηλέφωνα, ακολουθήστε τη ρύθμιση πληκτρολογίου. Στις συσκευές Apple, το ιστορικό συγχρονίζεται μέσω iCloud όταν είναι διαθέσιμο· η εφαρμογή δείχνει την κατάσταση. Συγχρονίζονται και οι διαγραφές. Ο ήχος δεν συγχρονίζεται ποτέ.",
-      "Σε Mac και Windows, ανοίξτε το μενού χρήστη κάτω αριστερά → Nessie Dictation. Σε Mac μπορείτε επίσης να επιλέξετε Nessie → Tools → Dictation από τη γραμμή μενού. Η αυτόνομη εφαρμογή Nessie Dictation λειτουργεί και χωρίς λογαριασμό. Στον υπολογιστή, ανοίξτε το παράθυρο υπαγόρευσης από την καρτέλα Φωνή και ήχος. Μπορείτε να αναζητήσετε στο ιστορικό και να αντιγράψετε οποιοδήποτε κείμενο. Ανοίξτε τις ρυθμίσεις στην πλαϊνή στήλη για να αλλάξετε τη συντόμευση, την αποθήκευση ιστορικού ή την κοινή χρήση με άλλες εφαρμογές.",
-      "Στην πρώτη χρήση σε υπολογιστή, επιλέξτε ενεργοποίηση σε όλες τις εφαρμογές για την καθολική συντόμευση ή μόνο στο Nessie. Αλλάξτε το από Υπαγόρευση → Ρυθμίσεις → Γενικά → Χρήση υπαγόρευσης σε όλες τις εφαρμογές. Σε Mac, ανοίξτε τις ρυθμίσεις προσβασιμότητας για να επιτρέψετε πληκτρολόγηση σε άλλες εφαρμογές. Η ενεργοποίηση δεν ξεκινά το μικρόφωνο· η άδεια ζητείται κατά την εγγραφή. Η επιλογή αφορά μόνο την υπαγόρευση μέσα στο Nessie. Το αυτόνομο Nessie Dictation λειτουργεί πάντα σε όλες τις εφαρμογές χωρίς διακόπτη. Για συντόμευση χωρίς γράμμα, επιλέξτε Αλλαγή, πατήστε Alt+Shift στα Windows ή Option+Shift στο Mac και αφήστε και τα δύο πλήκτρα.",
-      "Για να πληκτρολογείτε στον υπολογιστή από το τηλέφωνο, ανοίξτε Ρυθμίσεις → Τηλέφωνο στο παράθυρο υπαγόρευσης και ενεργοποιήστε το Τηλέφωνο ως πληκτρολόγιο. Επιλέξτε Εμφάνιση κωδικού σύζευξης και σαρώστε τον με το Nessie Dictation σε τηλέφωνο στο ίδιο δίκτυο ή πληκτρολογήστε τον εξαψήφιο κωδικό και ελέγξτε ότι το τηλέφωνο δείχνει το ίδιο αποτύπωμα. Κάθε κωδικός ισχύει μία φορά, για δύο λεπτά. Ό,τι πληκτρολογείτε στο τηλέφωνο εμφανίζεται στην εφαρμογή που χρησιμοποιείτε· σε Mac, επιτρέψτε πρώτα την εφαρμογή στην Προσβασιμότητα. Από εκεί αφαιρείτε και ένα τηλέφωνο.",
-      "Στο iOS, προσθέστε το Nessie Dictation στις Ρυθμίσεις → Γενικά → Πληκτρολόγιο → Πληκτρολόγια και επιτρέψτε πλήρη πρόσβαση για τοπική μεταφορά κειμένου. Ηχογραφήστε στο Nessie, επιστρέψτε και πατήστε το κείμενο μέσα σε δύο λεπτά, ακόμη και χωρίς ιστορικό. Τίποτα δεν αντιγράφεται αυτόματα. Η πληκτρολόγηση λειτουργεί χωρίς πλήρη πρόσβαση· τα πεδία κωδικών χρησιμοποιούν το πληκτρολόγιο της Apple.",
-      "Για υπαγόρευση χωρίς να ανοίγετε ξανά το Nessie, ενεργοποιήστε το μικρόφωνο για πέντε λεπτά στη ρύθμιση πληκτρολογίου και επιστρέψτε στο πεδίο κειμένου. Κάντε εγγραφή, ολοκλήρωση και ακύρωση από το πληκτρολόγιο. Απενεργοποιήστε το μικρόφωνο από οποιαδήποτε οθόνη. Ο ήχος ανάμεσα στις υπαγορεύσεις απορρίπτεται· λήξη χρόνου, διακοπές και κλείδωμα οθόνης σταματούν το μικρόφωνο.",
-      "Αν η σύνδεση διακοπεί ή η εφαρμογή κλείσει, η λήψη του μοντέλου συνεχίζεται από εκεί που σταμάτησε όταν το Nessie ανοίξει ξανά. Τα ολοκληρωμένα αρχεία ελέγχονται πριν από τη χρήση.",
-      "Στο Android, ενεργοποιήστε το Nessie Dictation στις ρυθμίσεις πληκτρολογίου του τηλεφώνου και επιλέξτε το σε οποιοδήποτε πεδίο κειμένου. Πατήστε Υπαγόρευση, μιλήστε και μετά πατήστε Διακοπή και εισαγωγή: η ομιλία σας μεταγράφεται στο τηλέφωνο και το κείμενο μπαίνει κατευθείαν στο πεδίο, χωρίς να ανοίξετε το Nessie. Κάθε υπαγόρευση εμφανίζεται επίσης στο ιστορικό της εφαρμογής, εκτός αν το ιστορικό είναι απενεργοποιημένο. Αν το πληκτρολόγιο δείχνει Να επιτρέπεται το μικρόφωνο ή Ρύθμιση υπαγόρευσης, πατήστε το για να ολοκληρώσετε στην εφαρμογή. Τα πεδία κωδικών πρόσβασης δεν δείχνουν υπαγόρευση ούτε αποθηκευμένο κείμενο."
+      "Στα ελληνικά: In the native Nessie app, open <strong>Admin</strong> › <strong>AI models</strong> › <strong>Voice and audio</strong>. If <strong>Local English dictation</strong> is available on your device, download its model and allow microphone access when you first record. Use the microphone in a conversation to dictate and review the text before sending.",
+      "Στα ελληνικά: On Mac and Windows builds with <strong>Nessie Dictation</strong> in the avatar menu, choose it to open the dictation window. On Mac you can also look under <strong>Nessie</strong> › <strong>Tools</strong> for <strong>Dictation</strong>. Use a native app to set up local dictation from the browser.",
+      "Ανοίξτε την υπαγόρευση και το ιστορικό για εγγραφή ή αντιγραφή αποθηκευμένου κειμένου. Στα τηλέφωνα, ακολουθήστε τη ρύθμιση πληκτρολογίου. Στις συσκευές Apple, το ιστορικό συγχρονίζεται μέσω iCloud όταν είναι διαθέσιμο· η εφαρμογή δείχνει την κατάσταση. Συγχρονίζονται και οι διαγραφές. Ο ήχος δεν συγχρονίζεται ποτέ."
     ]
   },
   "article": {
@@ -229,15 +223,36 @@
   "phoneKeyboard": {
     "title": "Πληκτρολόγιο για υπολογιστή",
     "text": [
-      "Στο Android ανοίξτε Nessie Dictation → Computer keyboard. Εκκινήστε το πληκτρολόγιο, κάντε τη συσκευή ορατή και εγκρίνετε τη σύζευξη στις ρυθμίσεις Bluetooth του υπολογιστή. Επιλέξτε αυτόν τον υπολογιστή εδώ. Υπαγορεύστε μια προεπισκόπηση, ελέγξτε την και επιλέξτε Type on computer.",
-      "Χρησιμοποιήστε την τυπική αμερικανική διάταξη με απενεργοποιημένο Caps Lock. Υποστηρίζεται μόνο εκτυπώσιμο ASCII· τόνοι, emoji και αλλαγές γραμμής απορρίπτονται. Το Cancel σταματά την αποστολή· το Disconnect ή η έξοδος από την εφαρμογή τερματίζει τη σύνδεση. Ελέγξτε το μερικό κείμενο πριν ξαναδοκιμάσετε. Η φυσική πληκτρολόγηση σε PC και Mac δεν έχει επαληθευτεί ακόμη.",
-      "Ένα iPhone δεν μπορεί να γίνει πληκτρολόγιο Bluetooth, οπότε πληκτρολογεί μέσω Wi‑Fi. Στον υπολογιστή, ανοίξτε την εφαρμογή υπαγόρευσης του Nessie και ξεκινήστε τη σύζευξη ενός τηλεφώνου. Στο iPhone, ανοίξτε το Computer keyboard και επιλέξτε Scan pairing code ή Enter code by hand: επιλέξτε τον υπολογιστή, ελέγξτε ότι το αποτύπωμα ταιριάζει και πληκτρολογήστε τον 6ψήφιο κωδικό του. Κρατήστε πατημένο το μεγάλο πλήκτρο για να μιλήσετε ή πατήστε για έναρξη και ξανά για τέλος· το κείμενο πηγαίνει απευθείας στην εφαρμογή που είναι μπροστά στον υπολογιστή. Το Forget computer καταργεί τη σύζευξη."
+      "Στα ελληνικά: If your installed Nessie app offers <strong>Keyboard setup</strong> in Dictation, download the model and allow microphone access in Nessie first. Open <strong>Keyboard setup</strong> to enable the keyboard.",
+      "Στα ελληνικά: On Android, enable <strong>Nessie Dictation</strong> in the phone’s keyboard settings and select it in a text field. Tap <strong>Dictate</strong>, speak, then tap <strong>Stop and insert</strong>. If you see <strong>Allow microphone</strong> or <strong>Set up dictation</strong>, open it to finish setup in Nessie.",
+      "Στα ελληνικά: On iPhone, add <strong>Nessie Dictation</strong> under <strong>Settings</strong> › <strong>General</strong> › <strong>Keyboard</strong> › <strong>Keyboards</strong> and turn on <strong>Allow Full Access</strong> for dictation. Select it with the globe key in a normal text field. Choose <strong>Dictate in Nessie</strong>, record in Nessie, then return and tap the transcript within two minutes to insert it."
     ]
   },
+  "dictationAppearance": "Στα Windows και στο Mac, επιλέξτε θέμα από τις Ρυθμίσεις σας → Εμφάνιση → Χρώματα. Το παράθυρο υπαγόρευσης και η γραμμή εγγραφής ενημερώνονται ενώ παραμένουν ανοιχτά. Η υπαγόρευση χρησιμοποιεί το ίδιο θέμα όταν ανοίγει από το Nessie σε iOS ή Android.",
   "dictationLibrary": {
     "title": "Σημειώσεις, λεξικό και μοντέλα",
+    "items": [
+      "Στα ελληνικά: On Mac or Windows, open <strong>Notes</strong> › <strong>New note</strong> to transcribe what the microphone hears. Choose <strong>Stop and save</strong>, then rename or copy the note. Notes stay on this computer.",
+      "Στα ελληνικά: Open <strong>Dictionary</strong> and choose <strong>Add word</strong>. Enter your preferred spelling and, if needed, the spellings dictation usually produces. Dictation and Notes use those replacements on this device.",
+      "Στα ελληνικά: Under <strong>Settings</strong> › <strong>Models</strong>, choose <strong>Your languages</strong> and compare the models’ grades. A dash means there is no measurement. Choose <strong>Download</strong> for a compatible model, then <strong>Use</strong>. Phones use the English model."
+    ],
     "text": [
-      "Στον υπολογιστή, το Notes αποθηκεύει απομαγνητοφωνήσεις από το μικρόφωνο: σταματήστε την εγγραφή και μετονομάστε ή αντιγράψτε τη σημείωση. Οι σημειώσεις μένουν στη συσκευή. Το Dictionary αντικαθιστά τις γραφές που προσθέτετε με τις επιλεγμένες λέξεις. Στο Settings → Models επιλέξτε γλώσσες, συγκρίνετε μετρημένους βαθμούς, κατεβάστε συμβατό μοντέλο και επιλέξτε Use. Η παύλα σημαίνει ότι δεν υπάρχει μέτρηση. Ο κατάλογος ενημερώνεται αυτόματα. Τα τηλέφωνα προσφέρουν προς το παρόν το αγγλικό μοντέλο."
+      "Στα ελληνικά: Open the dictation window on Mac or Windows. Use these tools when they appear in the sidebar or under <strong>Settings</strong>."
+    ]
+  },
+  "desktopDictation": {
+    "title": "Χρησιμοποιήστε υπαγόρευση σε άλλες εφαρμογές υπολογιστή",
+    "steps": [
+      "Στα ελληνικά: On first use, choose <strong>Enable in any app</strong> for the global shortcut or <strong>Only in Nessie</strong>. Change it later under <strong>Settings</strong> › <strong>General</strong> › <strong>Use dictation in any app</strong> in the dictation window.",
+      "Στα ελληνικά: On Mac, choose <strong>Open Accessibility settings</strong> and allow Nessie to type into other apps. If recording fails, check microphone access in your system settings.",
+      "Στα ελληνικά: Put the cursor in the app you want to type in and use the shortcut shown in Dictation settings. To set a modifier-only shortcut, choose <strong>Change</strong>, press Alt+Shift on Windows or Option+Shift on Mac, then release both keys."
+    ],
+    "after": [
+      "Στα ελληνικά: Use <strong>History</strong> to find and copy a transcript. To change how long it’s kept, open <strong>Settings</strong>. On supported Apple builds, the history screen shows whether text is syncing through iCloud. Deletions sync too. Audio stays on the device.",
+      "Στα ελληνικά: On Mac and Windows, compatible local apps can use the dictation service. In <strong>Voice and audio</strong> › <strong>Other apps</strong>, turn access off or make a new key."
+    ],
+    "text": [
+      "Όταν βλέπετε <strong>Ενεργοποίηση σε οποιαδήποτε εφαρμογή</strong> σε Mac ή Windows, μπορείτε να ρυθμίσετε υπαγόρευση στην εφαρμογή στη θέση του δρομέα."
     ]
   }
 }

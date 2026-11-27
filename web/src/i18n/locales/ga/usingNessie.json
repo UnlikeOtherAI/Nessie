@@ -1,0 +1,48 @@
+{
+  "sections": {
+    "navigation": {
+      "title": "Faigh do bhealach thart",
+      "text": [
+        "Nuair a osclaíonn tú seoladh Nessie d’fhoirne, tosaíonn tú in <strong>Channels</strong>. Úsáid an nascleanúint ar chlé ar ríomhaire, nó na cluaisíní ag an mbun ar ghuthán, chun bogadh idir réimsí. I mbrabhsálaí gutháin, seiceáil <strong>More</strong> má tá cluaisín as amharc.",
+        "Fill ar <strong>Channels</strong> chun <conversations>comhrá a leanúint</conversations>, oscail <strong>Projects</strong> chun <projects>tionscadal a aimsiú</projects>, nó oscail <strong>Docs</strong> chun <documents>comhad a aimsiú</documents>.",
+        "Úsáid <strong>Recent channels</strong> chun filleadh go tapa ar chomhrá ar thug tú cuairt air. Ar ríomhaire, úsáid <strong>Back</strong> agus <strong>Forward</strong> sa bharra barr chun do bhealach roimhe seo a athrianú."
+      ]
+    },
+    "search": {
+      "title": "Cuardaigh d’fhoireann",
+      "steps": [
+        "Oscail <strong>Search</strong>. Ar ríomhaire, úsáid an barra barr nó brúigh <strong>Ctrl+K</strong> (<strong>⌘K</strong> ar Mac) nuair atá an réimse cuardaigh le feiceáil. I mbrabhsálaí gutháin, úsáid <strong>Search</strong> sa nascleanúint ag an mbun.",
+        "Cuir dhá charachtar ar a laghad isteach. Úsáid <strong>Full text</strong> nuair atá a fhios agat na focail atá le lorg. Roghnaigh <strong>Semantic</strong> chun na meaitseálacha sin a choinneáil agus teachtaireachtaí, ticéid, doiciméid agus cuimhní a aimsiú de réir brí nuair atá siad ar fáil.",
+        "Roghnaigh toradh chun é a oscailt. Ó thorthaí an bharra barr, roghnaigh <strong>See all results</strong> chun an leathanach cuardaigh iomlán a oscailt."
+      ],
+      "after": [
+        "Ritheann an cuardach san fhoireann roghnaithe. Má tá rud á lorg agat i bhfoireann eile, athraigh go dtí an fhoireann sin agus cuardaigh arís."
+      ]
+    },
+    "alerts": {
+      "title": "Tabhair faoi na foláirimh",
+      "text": [
+        "Taispeánann cloigín <strong>Alerts</strong> cad a dteastaíonn d’aird uaidh, amhail tagairtí, cuirí agus iarratais cheadaithe. Ar ríomhaire, roghnaigh é sa bharra barr chun foláirimh le déanaí a fheiceáil, ansin roghnaigh <strong>Show all</strong> don liosta iomlán. Ar ghuthán, téigh chuig <strong>Channels</strong> agus tapáil an cloigín sa cheanntásc chun an liosta a oscailt."
+      ],
+      "items": [
+        "Oscail foláireamh chun é a mharcáil mar léite agus dul chuig an mír dá dtagraíonn sé.",
+        "Roghnaigh <strong>Unread only</strong> ar an leathanach <strong>Alerts</strong> chun a bhfuil fágtha a fheiceáil. Roghnaigh <strong>Mark all read</strong> chun na foláirimh neamh-léite a ghlanadh le chéile."
+      ],
+      "after": [
+        "Maidir le comhráite agus freagraí neamh-léite, oscail <strong>Unread messages</strong> nó <strong>Threads</strong> in <strong>Channels</strong>. Féach <conversations>léamh agus bainistíocht comhráite</conversations> le haghaidh na rialuithe sin, nó <settings>Do shocruithe</settings> le haghaidh roghanna fógraí."
+      ]
+    },
+    "teams": {
+      "title": "Athraigh go foireann eile",
+      "text": [
+        "Roghnaigh deil nó ainm d’fhoirne reatha chun <strong>Switch team</strong> a oscailt. Roghnaigh an fhoireann inar mian leat obair. Marcálann tic d’fhoireann reatha. Má iarrann Nessie ort síniú isteach arís nó mura n-osclaíonn an fhoireann, féach <switching>Athrú foirne</switching>."
+      ]
+    },
+    "help": {
+      "title": "Aimsigh cabhair nó seol aiseolas",
+      "text": [
+        "Cuardaigh <docs>doiciméid Nessie</docs> le haghaidh céimeanna ar thasc. Chun fadhb a thuairisciú nó feabhsúchán a mholadh, oscail roghchlár do chuntais agus roghnaigh <strong>Send feedback</strong>. Ar ghuthán, aimsigh roghchlár an chuntais ag barr <strong>Channels</strong>."
+      ]
+    }
+  }
+}

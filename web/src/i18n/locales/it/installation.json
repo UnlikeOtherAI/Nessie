@@ -1,7 +1,7 @@
 {
   "needs": {
-    "heading": "Cosa serve prima di iniziare",
-    "intro": "Questa guida è rivolta ai clienti enterprise che distribuiscono la piattaforma Nessie sull'infrastruttura della propria organizzazione. Per consentire agli agenti di lavorare sul tuo computer, <computers>installa Nessie Computer</computers> e collegalo invece al tuo team. Le distribuzioni enterprise richiedono i seguenti servizi. Per configurare un’installazione con il nostro supporto, scrivi a <email/>.",
+    "heading": "Ospita la piattaforma su infrastrutture aziendali",
+    "intro": "I clienti Enterprise possono distribuire la piattaforma Nessie sull'infrastruttura della loro organizzazione. Per assistenza alla distribuzione, scrivi a <email/>. Per far lavorare gli agenti sulla tua macchina, <computers>installa Nessie Computer</computers> e collegala al tuo team.",
     "items": [
       "<strong>PostgreSQL con <code>pgvector</code>.</strong> È obbligatorio e non sostituibile: le migrazioni eseguono <code>CREATE EXTENSION vector</code> e creano colonne <code>vector(1024)</code>. In produzione viene usato <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 e pnpm.</strong> Ogni Dockerfile in <code>infrastructure/docker/</code> usa <code>node:22-slim</code> come base e il repository fissa la versione del gestore dei pacchetti nel <code>package.json</code> alla radice (<code>pnpm@10.22.0</code>).",
@@ -92,14 +92,15 @@
     "accounting": "La contabilizzazione della spesa di Nessie, cioè il registro dei token per organizzazione e il controllo del budget, non dipende dall'endpoint scelto e funziona allo stesso modo con o senza attribuzione firmata per ogni chiamata."
   },
   "signIn": {
-    "mobileLaunch": "Quando apri Nessie su un telefono o un tablet, mentre l’app si avvia compare un’illustrazione con nastri.",
+    "mobileLaunch": "Quando apri Nessie su un telefono o un tablet, mentre l’app si avvia compare un’illustrazione con nastri. Su iPhone la sezione dei canali ripristina automaticamente la sessione. Se devi accedere di nuovo, l’app apre la schermata di accesso. Tutte le schede condividono la stessa sessione. Usa il selettore in alto per cambiare squadra in tutta l’app. Se cambi il tema o la modalità concentrazione su un dispositivo, la modifica appare anche sugli altri dispositivi da cui hai effettuato l’accesso.",
     "heading": "Accesso",
-    "intro": "Nessie autentica le persone tramite UnlikeOtherAI, che gestisce anche la struttura delle organizzazioni e dei team. La pagina di accesso all'admin mostra un unico pulsante «Login / Register». Se Nessie ti chiede di accedere quando apri l’app sul telefono, usa il tuo account abituale.",
+    "intro": "Su un telefono o un tablet, usa lo stesso account UnlikeOtherAI che usi con Nessie Cloud nel browser.",
     "flow": "L'integrazione usa un flusso config-JWT anziché OIDC standard: l'API serve un documento di configurazione firmato con RS256 a <code>GET /api/auth/sso/config</code> e il JWKS corrispondente a <code>GET /.well-known/jwks.json</code>, entrambi sull'host API. La configurazione richiede una sequenza da eseguire una sola volta: genera una coppia di chiavi RSA-2048 e imposta <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> e <code>UOA_CONTACT_EMAIL</code>; fai clic una volta sul pulsante, che invia una richiesta di integrazione; falla approvare, così verrà inviato all'indirizzo di contatto un link monouso contenente il segreto client; imposta <code>UOA_CLIENT_SECRET</code> e riavvia l'API. Il <code>kid</code> deve essere univoco per dominio.",
     "iphoneDuo": "Su iPhone Duo, apri e ruota il telefono per usare Nessie in verticale o in orizzontale. Lo schermo esterno rimane in verticale. La barra laterale mostra tutte le sezioni disponibili su entrambi gli schermi.",
     "switchHeading": "Cambiare team",
     "switchSteps": "Seleziona l’icona del team in Nessie, poi scegli un team dall’elenco. Quando cambi team, Nessie usa la sessione corrente. Se il team richiede un nuovo accesso, Nessie apre la pagina di accesso. Un segno di spunta indica il tuo team attuale.",
-    "switchRecovery": "Attendi che la barra di avanzamento scompaia prima di accedere o riprovare. Se compare un errore di connessione, attendi e riprova ad aprire il team. Accedi di nuovo solo quando Nessie te lo chiede. Se il team non è disponibile, chiedi all’amministratore della tua organizzazione di verificare il tuo accesso."
+    "switchRecovery": "Attendi che la barra di avanzamento scompaia prima di accedere o riprovare. Se compare un errore di connessione, attendi e riprova ad aprire il team. Accedi di nuovo solo quando Nessie te lo chiede. Se il team non è disponibile, chiedi all’amministratore della tua organizzazione di verificare il tuo accesso.",
+    "enterpriseHeading": "Configura il single sign-on di UnlikeOtherAI"
   },
   "domain": {
     "heading": "Configurare un dominio con TLS",
@@ -124,7 +125,7 @@
   "upgrading": {
     "heading": "Aggiornamento",
     "steps": "Un aggiornamento consiste nell'eseguire <code>prisma migrate deploy</code> sul database esistente, poi i seed e infine <code>reconcile</code>: gli stessi tre comandi della prima distribuzione.",
-    "appUpdate": "Nell’app Nessie, apri il menu del tuo avatar → Aggiorna Nessie per riaprire un aggiornamento disponibile, anche dopo aver scelto Non ora.",
+    "appUpdate": "Nell’app Nessie, apri il menu del tuo avatar → Aggiorna Nessie per riaprire un aggiornamento disponibile, anche dopo aver scelto Non ora. Dopo l’aggiornamento, la sessione resta aperta con lo stesso account.",
     "tested": "Il percorso viene testato su quello effettivamente seguito da una distribuzione esistente, anziché su un database nuovo: CI ripristina uno snapshot risalente a venti migrazioni prima, lo migra alla versione corrente, convalida lo schema ed esegue uno smoke test sulle tabelle principali. Ogni rilascio compreso in quella finestra è una sorgente di aggiornamento verificata. Le cartelle delle migrazioni sono immutabili dopo il commit e un controllo di lint fa fallire la compilazione se una viene rinominata, rinumerata, eliminata o modificata, perché tutte e quattro le azioni interrompono <code>migrate deploy</code> su un database che ha già registrato la vecchia riga.",
     "parked": "<strong>Una migrazione fallita blocca tutte le distribuzioni successive.</strong> <code>migrate deploy</code> si ferma al primo errore e rifiuta ogni migrazione successiva con <code>P3009</code>; l'installazione rimane quindi sul vecchio rilascio finché qualcuno non risolve il problema manualmente. La stessa produzione del progetto ha rifiutato ogni distribuzione per un giorno per questo motivo. Per risolvere il problema occorre verificare che la migrazione fallita sia stata davvero annullata — nessuno degli oggetti che crea deve esistere e quelli che modifica devono conservare la struttura originale — e solo allora registrarla come annullata. Non farlo se la migrazione è stata applicata parzialmente.",
     "backupGap": "Il repository non documenta backup e ripristino per la distribuzione Compose self-hosted, quindi questa pagina non descrive una procedura."
@@ -136,5 +137,25 @@
     "cloud": "Per un cloud gestito il repository contiene una configurazione Terraform in <code>infrastructure/terraform/</code> destinata a Google Cloud: l'API come servizio Cloud Run con almeno un'istanza — mantiene un client Postgres <code>LISTEN</code> persistente ed esegue controlli periodici di manutenzione, quindi ridurla a zero interrompe la consegna in tempo reale —, il worker come pool di worker Cloud Run, perché non apre porte e un Service non sarebbe mai pronto, un job di migrazione che controlla ogni rilascio, Cloud SQL per PostgreSQL 17 e un bucket GCS raggiunto tramite il backend compatibile con S3.",
     "unwalked": "<strong>Questo percorso è stato scritto ma non sperimentato.</strong> Il repository lo dice chiaramente, come questa pagina: non esiste un progetto Google Cloud dedicato, nessuna parte della configurazione è stata pianificata o applicata a un progetto reale, il caricamento multipart su GCS non è stato testato con un bucket reale, il tipo di risorsa del pool di worker non è stato convalidato e il numero di passaggi dei proxy attendibili è un segnaposto da misurare, non una misura. Admin e sito pubblico non sono affatto modellati. Consideralo un punto di partenza da verificare, non una distribuzione supportata.",
     "dataPage": "Una pagina separata spiega dove risiedono i dati di una distribuzione, cosa conserva il software e cosa sceglie di non conservare: <eu>Realizzato nell'UE e dove risiedono i tuoi dati</eu>."
+  },
+  "hosted": {
+    "title": "Inizia con Nessie Cloud",
+    "text": [
+      "Usa Nessie Cloud nel browser. Se qualcuno ti ha invitato a un team esistente, inizia con l'invito."
+    ],
+    "steps": [
+      "Seleziona <signIn><strong>Accedi</strong></signIn> sul sito Nessie, oppure apri il tuo invito.",
+      "Accedi tramite UnlikeOtherAI. Se sei stato invitato, usa l'account che corrisponde all'invito.",
+      "Apri il team in cui vuoi lavorare. Usa l'icona del team per verificare quale team è selezionato."
+    ],
+    "after": [
+      "Per avviare un'organizzazione separata dall'interno di Nessie, apri il menu del team e scegli <strong>Aggiungi un team o una famiglia</strong>. Seleziona <strong>Nuova organizzazione</strong>, compila i dettagli e scegli <strong>Crea organizzazione</strong>. La <people>Guida alle persone</people> spiega come invitare i compagni di team."
+    ]
+  },
+  "hostedRecovery": {
+    "title": "Trova il team a cui sei stato invitato",
+    "text": [
+      "Se non puoi vedere il team dopo l'accesso, verifica che hai usato l'account invitato e apri di nuovo l'invito originale. Se ancora non riesci ad entrare, chiedi alla persona che ti ha invitato di verificare l'indirizzo e il tuo accesso al team."
+    ]
   }
 }

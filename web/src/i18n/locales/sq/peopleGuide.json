@@ -1,5 +1,5 @@
 {
-  "intro": "Njerëzit tregojnë kush është në ekipën ku punoni. Që andej ftoni një person të ri dhe ndiqni ftesat që presin ende. Pronarët dhe administratorët e organizatës menaxhojnë gjithashtu të gjithë në organizatë në të njëjtën faqe.",
+  "intro": "Hyni në ekipin tuaj, pranoni një ftesë ose kaloni te një ekip tjetër ku keni qasje. Hapni Personat për të parë kush është në ekipin aktual dhe, nëse e menaxhoni, jepni ose hiqni qasjen.",
   "figures": {
     "calendar": {
       "alt": "Faqja Kalendari me një rresht për çdo person: blloqe të zëna, kohë me vija diagonale jashtë orarit të punës dhe kur personi është larg, tre rreshta që thonë pse nuk shfaqet asnjë kalendar, dhe një bllok jeshil i lirë në rreshtin e parë.",
@@ -11,6 +11,39 @@
     }
   },
   "sections": {
+    "signIn": {
+      "title": "Hyni në ekipin tuaj",
+      "steps": [
+        "Hapni adresën e ekipit që ju dha organizata juaj. Nëse jeni ftuar me email, nisni me lidhjen në atë email.",
+        "Shtypni <strong>Hyr</strong> kur ofrohet dhe ndiqni hapat e hyrjes. Nëse organizata juaj ofron një mundësi të veçantë hyrjeje, përdoreni atë.",
+        "Nëse ju kërkohet të zgjidhni një ekip, zgjidhni atë që dëshironi të hapni. Nëse pajisja juaj ofron <strong>Vazhdo në shfletues</strong>, përfundoni hyrjen atje."
+      ],
+      "after": [
+        "Nëse nuk mund ta hapni ekipin, kontrolloni që përdorët llogarinë që pret organizata juaj. Nëse ende nuk mund të hyni, kërkojini administratorit të ekipit të kontrollojë qasjen tuaj."
+      ]
+    },
+    "switchTeams": {
+      "title": "Ndërroni ekipet ose llogaritë",
+      "steps": [
+        "Hapni emrin ose fotografinë e ekipit aktual për të hapur <strong>Ekipet</strong>.",
+        "Zgjidhni ekipin që dëshironi. Zgjedhësi mund të përfshijë ekipe nga llogari të tjera ku jeni identifikuar tashmë në këtë pajisje.",
+        "Për të hyrë me një llogari tjetër, hapni menynë e llogarisë dhe zgjidhni <strong>Shto një llogari tjetër</strong>."
+      ],
+      "after": [
+        "Nëse Nessie kërkon verifikim të mëtejshëm kur ndërroni, hyni përsëri për atë ekip. Pas ndërrimit, kontrolloni emrin e ekipit para se të hapni Personat ose të ndani punë."
+      ]
+    },
+    "acceptInvitation": {
+      "title": "Pranoni një ftesë",
+      "steps": [
+        "Hapni email-in e ftesës dhe ndiqni lidhjen e tij. Hyni me adresën e emailit që e mori.",
+        "Nëse jeni identifikuar tashmë me atë llogari, mund të hapni edhe <strong>Ekipet</strong> → <strong>Ftesat</strong> dhe të shtypni <strong>Prano</strong> pranë ekipit.",
+        "Kontrolloni emrin e ekipit kur Nessie e hap."
+      ],
+      "after": [
+        "Nëse një ftesë nuk është më e vlefshme, kërkojini personit që ju ftoi të kontrollojë <strong>Ftesat në pritje</strong> ose të dërgojë një ftesë të re."
+      ]
+    },
     "where": {
       "title": "Ku ta gjeni",
       "items": [
@@ -28,7 +61,7 @@
       ],
       "steps": [
         "Prekni një person për ta hapur.",
-        "Ndryshoni <strong>Rolin</strong> e tij ose shtypni <strong>Hiqe nga ekipa</strong>. Ai largohet vetëm nga kjo ekipë; ekipat e tjera të tij nuk preken."
+        "Zgjidhni një <strong>Rol</strong> për ta ruajtur menjëherë ose shtypni <strong>Hiq nga ekipi</strong> dhe konfirmoni. Heqja zbatohet vetëm për këtë ekip."
       ],
       "after": [
         "Këto kontrolle i shihni vetëm kur keni leje të ndryshoni anëtarët e ekipës."
@@ -39,11 +72,26 @@
       "steps": [
         "Shtypni <strong>Fto persona</strong>.",
         "Zgjidhni <strong>Nga organizata juaj</strong> dhe kërkoni një emër, ose zgjidhni <strong>Fto me email</strong> dhe shkruani adresën.",
-        "Zgjidhni personin ose shtypni <strong>Dërgo ftesën</strong>. Dikush që është tashmë në organizatën tuaj bashkohet menjëherë me ekipën. Një person i ri merr një email me një lidhje për t’u bashkuar."
+        "Zgjidhni një anëtar ekzistues për ta shtuar në këtë ekip ose shtypni <strong>Dërgo ftesën</strong> për t’i dërguar me email një personi të ri një lidhje për t’u bashkuar."
       ],
       "after": [
-        "Një ftesë mbetet te <strong>Ftesat në pritje</strong> derisa të pranohet. Hapeni atje për të shtypur <strong>Ridërgo</strong> ose <strong>Anulo ftesën</strong>.",
-        "Një person i ri ka nevojë për një vend të paguar. Shihni <billing>Vende dhe ftesa</billing>."
+        "Hapni menunë e përzgjedhjes së ekipit për të pranuar ose refuzuar një ftesë që keni marrë.",
+        "Hapni ftesën te <strong>Ftesat në pritje</strong> për të kontrolluar ekipin dhe datën e skadimit kur shfaqet. Nëse e menaxhoni atë ftesë, shtypni <strong>Ridërgo</strong> ose <strong>Anulo ftesën</strong>.",
+        "Nëse Nessie kërkon pagesë ose thotë se nuk ka vende të disponueshme, shihni <billing>Vendet dhe ftesat</billing>."
+      ]
+    },
+    "automaticAccess": {
+      "title": "Jepuni personave qasje automatike në ekip",
+      "text": [
+        "Nëse <strong>Qasje automatike në ekip pas hyrjes</strong> shfaqet nën <strong>Administrimi</strong> → <strong>Personat</strong>, mund të përdorni një domen të verifikuar emaili të kompanisë për t’i shtuar personat në ekipe kur identifikohen."
+      ],
+      "steps": [
+        "Si administrator i organizatës, shtypni <strong>Shto një domen</strong> dhe vendosni një domen që kontrollon organizata juaj.",
+        "Shtoni regjistrimin TXT që ju jep Nessie në DNS-në tuaj. Shtypni <strong>Kontrollo DNS tani</strong>, pastaj kontrollojeni përsëri të paktën dhjetë minuta më vonë.",
+        "Zgjidhni <strong>Ekipet ku të shtohen personat</strong>. Aktivizoni <strong>Shto automatikisht persona nga [domain]</strong> dhe konfirmoni me <strong>Aktivizo dhe shto persona</strong>."
+      ],
+      "after": [
+        "Personat bashkohen si anëtarë të ekipeve të zgjedhura. Anëtarët ekzistues që përputhen shtohen në sfond kur e aktivizoni. Pezullimi i rregullit ndalon shtimin e personave të rinj. Personat që u bashkuan tashmë e ruajnë qasjen."
       ]
     },
     "organisation": {
@@ -53,11 +101,25 @@
       ],
       "steps": [
         "Hapni <strong>Të gjithë në organizatë</strong> dhe shtypni një person.",
-        "Ndryshoni <strong>Rolin në organizatë</strong> të tij, ose zgjidhni ekipat e tij te <strong>Qasja në ekipe</strong>.",
+        "Ndryshoni <strong>Rolin e organizatës</strong> së tyre ose zgjidhni nga ekipet që menaxhoni te <strong>Qasja në ekip</strong>. Çdo ndryshim ruhet ndërsa e bëni.",
         "Shtypni <strong>Çaktivizo në organizatë</strong> për të pezulluar qasjen e tij në të gjitha ekipat. Më vonë mund ta riaktivizoni."
       ],
       "after": [
         "Për pronarët dhe administratorët, <strong>Ftesat në pritje</strong> liston ftesat e çdo ekipe në organizatë, secila me emrin e ekipës së vet."
+      ]
+    },
+    "accessLevels": {
+      "title": "Zgjidhni nivelin e duhur të qasjes",
+      "text": [
+        "Përdorni <strong>Roli</strong> te <strong>Anëtarët</strong> për të ndryshuar qasjen në këtë ekip. Përdorni <strong>Roli i organizatës</strong> te <strong>Të gjithë në organizatë</strong> për përgjegjësi në të gjithë organizatën. Rolet dhe veprimet e disponueshme varen nga lejet tuaja."
+      ],
+      "items": [
+        "<strong>Pronari</strong> dhe <strong>Administratori</strong> janë role menaxhimi. Pronarët dhe administratorët e organizatës mund ta administrojnë organizatën dhe, për faturimin e hostuar, të menaxhojnë pagesat e saj. Një rol menaxhimi ekipi zbatohet për atë ekip.",
+        "<strong>Anëtari</strong> është roli i zakonshëm për dikë që punon në ekip. <strong>Shikuesi</strong>, kur ofrohet, jep qasje më të kufizuar.",
+        "Ekipet <strong>Në të gjithë organizatën</strong> përfshijnë të gjithë në organizatë, përfshirë anëtarët e ardhshëm. Pronarët dhe administratorët e tyre vijnë nga organizata, prandaj Personat nuk ka listë të veçantë anëtarësimi për atë ekip."
+      ],
+      "after": [
+        "Kaloni te ekipi të cilit i përket puna para se ta hapni. Brenda atij ekipi, çfarë mund të hapë dikush ende varet nga qasja e tij në projekt, bisedë ose artikull tjetër."
       ]
     },
     "inactive": {

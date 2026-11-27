@@ -212,7 +212,7 @@
     "steps": [
       "Otwórz <strong>Skrzynkę</strong> › <strong>Nieprzydzielone</strong>, by zobaczyć to, czego nikt nie przejął, albo <strong>Moje</strong>, by zobaczyć własne. Użyj <strong>Pokaż</strong>, by sortować według <strong>Czeka najdłużej</strong>.",
       "Otwórz rozmowę. Dane klienta są obok: jego rekord, inne kanały, adresy e-mail i numery.",
-      "Naciśnij przycisk przypisanej osoby i wybierz <strong>Przypisz do mnie</strong>, żeby zespół wiedział, że to twoje.",
+      "Jeśli przejmujesz nieprzypisaną rozmowę zespołu, otwórz menu osoby przypisanej i wybierz <strong>Przypisz mnie</strong>.",
       "Napisz w polu pod <strong>Odpowiedz</strong> i naciśnij <strong>Wyślij</strong>. Wpisz / , aby wstawić zapisaną odpowiedź. W e-mailu <strong>Napisz szkic z AI</strong> przygotowuje pierwszą wersję do edycji.",
       "Przełącz na <strong>Notatkę</strong>, by zostawić coś, co widzi tylko twój zespół, i naciśnij <strong>Dodaj notatkę</strong>.",
       "Gdy sprawa jest załatwiona, naciśnij <strong>Rozwiąż</strong>. Jeśli czekasz na klienta, wybierz <strong>Czeka na klienta</strong> ze strzałki obok."
@@ -229,7 +229,7 @@
     "title": "Pracuj z agentem w rozmowie",
     "text": [
       "Wiersz nad polem odpowiedzi mówi, co robi agent kanału: odpowiada automatycznie, przygotowuje szkice do zatwierdzenia albo czeka, aż o to poprosisz. Gdy agent nie jest pewny, mówi o tym właśnie tam — <em>poprosił o pomoc</em> — a rozmowa pojawia się w Skrzynce.",
-      "Naciśnij <strong>Przejmij</strong>, by odpowiedzieć samemu; agent przestaje odpowiadać w tej rozmowie. Naciśnij <strong>Wznów automatyczne odpowiedzi</strong>, by oddać ją agentowi, albo <strong>Wznów przygotowywanie szkiców</strong> w przypadku e-maila. Szkic czekający na ciebie ma przycisk <strong>Przejrzyj</strong>. <strong>Aktywność agenta</strong> pokazuje wszystko, co agent zrobił na kanale."
+      "Naciśnij <strong>Przejmij</strong>, aby odpowiadać samodzielnie i wstrzymać agenta w tej rozmowie. Naciśnij <strong>Wznów automatyczne odpowiedzi</strong>, aby przekazać ją z powrotem, lub <strong>Wznów tworzenie wersji roboczej</strong> w przypadku e-maila. Wersja robocza oczekująca na Ciebie ma opcję <strong>Sprawdź</strong>."
     ]
   },
   "records": {
@@ -287,8 +287,10 @@
     ],
     "after": [
       "Jeśli szkic mówi, że wysłanie udostępni dokument lub wideo z <strong>Dokumentów</strong>, wysłanie lub zaplanowanie utworzy link, który może otworzyć każdy. Aby go wyłączyć, otwórz <publicDocument>ustawienia udostępniania dokumentu</publicDocument> i wyłącz <strong>Każdy z linkiem może wyświetlić</strong>.",
-      "Właściciel lub administrator organizacji konfiguruje stopkę w <strong>Administracja</strong> › <strong>Adresy e-mail</strong> › <strong>Podpis firmowy</strong>. Zacznij od projektu albo użyj <strong>Zmień projekt</strong>, a potem wybierz układ, logo, kolor akcentu, separator, połączony baner i drobny druk. Wybierz obraz w danych podpisu, aby użyć <strong>Dodaj link</strong> lub <strong>Opisz obraz</strong>. Włącz <strong>Używaj we wszystkich adresach e-mail</strong>, aby ustawić go jako domyślny podpis firmy. Każdy adres może wybrać własne ustawienie w <strong>Używaj podpisu firmowego</strong>.",
-      "Uzupełnij swoje dane w podpisie w <strong>Twoje ustawienia</strong> › <strong>Profil</strong>."
+      "Właściciel lub administrator organizacji konfiguruje stopkę w <strong>Administracja</strong> › <strong>Adresy e-mail</strong> › <strong>Podpisy e-mail</strong>. Zacznij od projektu albo użyj <strong>Zmień projekt</strong>, a potem wybierz układ, logo, kolor akcentu, separator, połączony baner i drobny druk. Wybierz obraz w danych podpisu, aby użyć <strong>Dodaj link</strong> lub <strong>Opisz obraz</strong>. Włącz <strong>Używaj we wszystkich adresach e-mail</strong>, aby ustawić go jako domyślny podpis firmy. Każdy adres może wybrać własne ustawienie w <strong>Używaj podpisu firmowego</strong>.",
+      "W miarę możliwości używaj w podpisie obrazów mniejszych niż 100 KB. Limit przesyłania wynosi 500 KB na obraz.",
+      "Uzupełnij swoje dane w podpisie w <strong>Twoje ustawienia</strong> › <strong>Profil</strong>.",
+      "Administratorzy organizacji mogą dodawać podpisy dla wszystkich, a administratorzy zespołu dla swojego zespołu. Wybierz podpis dla tego zespołu w profilu lub podczas pisania wiadomości."
     ]
   },
   "translate": {
@@ -375,6 +377,29 @@
       "Facebook, Instagram i WhatsApp pozwalają na odpowiedź tylko w ciągu 24 godzin od ostatniej wiadomości klienta. Pole odpowiedzi informuje, gdy to okno się zamknęło.",
       "W sekcji Klienci otwórz <strong>Skrzynka odbiorcza</strong> › <strong>Konta</strong>. Twoje osobiste skrzynki pojawiają się obok kanałów zespołu, oznaczone jako <strong>Tylko ty</strong>. Otwórz menu skrzynki i wybierz <strong>Otwórz ustawienia skrzynki</strong>, aby nią zarządzać.",
       "W ustawieniach skrzynki możesz zezwolić wybranemu agentowi na dostęp, przekazać własność innej osobie lub udostępnić skrzynkę zespołowi; zobacz <share>Udostępnij kanał swojemu zespołowi</share>. Nowy właściciel konta Gmail musi się zalogować."
+    ]
+  },
+  "assignment": {
+    "title": "Przypisz rozmowę",
+    "steps": [
+      "Otwórz <strong>Clients</strong> › <strong>Inbox</strong> › <strong>Unassigned</strong> i wybierz rozmowę zespołu.",
+      "Otwórz menu <strong>Assignee</strong> nad wiadomościami i wybierz <strong>Assign to me</strong>. Jeśli agent odpowiada i widzisz <strong>Take over</strong>, użyj tego elementu, aby przejąć rozmowę i wstrzymać agenta.",
+      "Aby przekazać rozmowę komuś innemu, menedżer kanału otwiera to samo menu i wybiera osobę, która może odpowiadać. Wybierz <strong>Unassigned</strong>, aby zwrócić ją do kolejki."
+    ],
+    "after": [
+      "Użyj <strong>Mine</strong>, aby znaleźć rozmowy przypisane do ciebie. Przypisanie rejestruje, kto obsługuje rozmowę. Kanał nadal decyduje, kto może czytać i odpowiadać.",
+      "Na prywatnym kanale, <strong>Only you</strong> zastępuje menu przypisań. Jeśli przypisanie nie zapisuje się, odśwież, aby zobaczyć, kto posiada rozmowę, a potem spróbuj ponownie."
+    ]
+  },
+  "activity": {
+    "title": "Przeglądaj aktywność agenta na kanale",
+    "steps": [
+      "Otwórz ustawienia kanału z <strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> i wybierz <strong>Open agent activity</strong>.",
+      "W <strong>Agent activity</strong> otwórz wiersz, aby przeczytać pracę i przejrzeć każdą zatwierdzenie pokazane tam. Użyj <strong>Next page</strong>, aby znaleźć starszą pracę.",
+      "Wybierz <strong>Back to agent activity</strong>, aby wrócić do tej samej strony historii. Aby napisać do klienta, otwórz rozmowę w <strong>Inbox</strong>."
+    ],
+    "after": [
+      "Osoby z dostępem do odczytu aktywności mogą ją otworzyć bez kontrolerów zarządzania agentami. Historia aktywności nie ma kompozytora wiadomości."
     ]
   },
   "financeGeneralLedger": {

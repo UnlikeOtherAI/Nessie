@@ -1,0 +1,48 @@
+{
+  "sections": {
+    "navigation": {
+      "title": "Snađite se u aplikaciji",
+      "text": [
+        "Kada otvorite adresu Nessie svog tima, počinjete u odeljku <strong>Kanali</strong>. Na računaru se za kretanje između područja koristite navigacijom levo, a na telefonu karticama pri dnu. U pregledaču telefona proverite <strong>Više</strong> ako kartica nije vidljiva.",
+        "Vratite se u <strong>Kanale</strong> da biste <conversations>nastavili razgovor</conversations>, otvorite <strong>Projekte</strong> da biste <projects>pronašli projekat</projects> ili otvorite <strong>Dokumente</strong> da biste <documents>pronašli datoteku</documents>.",
+        "Koristite <strong>Nedavne kanale</strong> za povratak u razgovor koji ste posetili. Na računaru koristite <strong>Nazad</strong> i <strong>Napred</strong> u gornjoj traci da biste pratili kojim ste se putem kretali."
+      ]
+    },
+    "search": {
+      "title": "Pretražite svoj tim",
+      "steps": [
+        "Otvorite <strong>Pretraži</strong>. Na računaru koristite gornju traku ili pritisnite <strong>Ctrl+K</strong> (<strong>⌘K</strong> na Macu) kada je polje za pretraživanje vidljivo. U pregledniku telefona koristite <strong>Pretraži</strong> u donjoj navigaciji.",
+        "Unesite najmanje dva znaka. Koristite <strong>Puni tekst</strong> kada znate reči koje tražite. Izaberite <strong>Semantičko</strong> da biste zadržali ta podudaranja i, gde je dostupno, pronašli poruke, tikete, dokumente i sećanja prema značenju.",
+        "Izaberite rezultat da biste ga otvorili. U rezultatima gornje trake izaberite <strong>Prikaži sve rezultate</strong> da biste otvorili celu stranicu pretrage."
+      ],
+      "after": [
+        "Pretraga se izvršava u izabranom timu. Ako nešto tražite u drugom timu, pređite u taj tim i ponovo pretražite."
+      ]
+    },
+    "alerts": {
+      "title": "Pratite upozorenja",
+      "text": [
+        "Zvono <strong>Upozorenja</strong> prikazuje šta zahteva vašu pažnju, na primer pominjanja, pozivnice i zahteve za odobrenje. Na računaru ga izaberite u gornjoj traci da biste videli nedavna upozorenja, a zatim izaberite <strong>Prikaži sve</strong> za ceo spisak. Na telefonu otvorite <strong>Kanale</strong> i dodirnite zvono u zaglavlju da biste otvorili spisak."
+      ],
+      "items": [
+        "Otvorite upozorenje da biste ga označili kao pročitano i otišli na stavku na koju se odnosi.",
+        "Na stranici <strong>Upozorenja</strong> izaberite <strong>Samo nepročitano</strong> da biste videli šta je preostalo. Izaberite <strong>Označi sve kao pročitano</strong> da biste zajedno uklonili nepročitana upozorenja."
+      ],
+      "after": [
+        "Za nepročitane razgovore i odgovore otvorite <strong>Nepročitane poruke</strong> ili <strong>Niti</strong> u odeljku <strong>Kanali</strong>. Pogledajte <conversations>čitanje i upravljanje razgovorima</conversations> za te kontrole ili <settings>Vaša podešavanja</settings> za podešavanja obaveštenja."
+      ]
+    },
+    "teams": {
+      "title": "Pređite u drugi tim",
+      "text": [
+        "Izaberite ikonu ili naziv trenutnog tima da biste otvorili <strong>Promeni tim</strong>. Izaberite tim u kojem želite da radite. Kvačica označava trenutni tim. Ako Nessie zatraži ponovnu prijavu ili se tim ne otvori, pogledajte <switching>Promena timova</switching>."
+      ]
+    },
+    "help": {
+      "title": "Pronađite pomoć ili pošaljite povratne informacije",
+      "text": [
+        "U <docs>Nessie dokumentima</docs> potražite uputstva za zadatak. Da biste prijavili problem ili predložili poboljšanje, otvorite meni naloga i izaberite <strong>Pošalji povratne informacije</strong>. Na telefonu meni naloga pronađite pri vrhu odeljka <strong>Kanali</strong>."
+      ]
+    }
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "intro": "Cilvēki parāda, kas ir komandā, ar kuru jūs strādājat. Šeit varat uzaicināt jaunu cilvēku un sekot uzaicinājumiem, kas vēl gaida atbildi. Organizācijas īpašnieki un administratori šajā pašā lapā pārvalda arī visus organizācijas cilvēkus.",
+  "intro": "Piesakieties komandā, pieņemiet uzaicinājumu vai pārslēdzieties uz citu komandu, kurai varat piekļūt. Atveriet People, lai redzētu, kas ir pašreizējā komandā, un, ja to pārvaldāt, piešķirtu vai noņemtu piekļuvi.",
   "figures": {
     "calendar": {
       "alt": "Kalendāra lapa ar vienu rindu katram cilvēkam: aizņemti bloki, svītrots laiks prombūtnē un ārpus darba laika, trīs rindas, kas skaidro, kāpēc kalendārs nav rādīts, un zaļš brīvs bloks pirmajā rindā.",
@@ -11,6 +11,39 @@
     }
   },
   "sections": {
+    "signIn": {
+      "title": "Piesakieties savā komandā",
+      "steps": [
+        "Atveriet organizācijas piešķirto komandas adresi. Ja uzaicinājums saņemts e-pastā, sāciet ar saiti šajā e-pastā.",
+        "Kad tiek piedāvāts, nospiediet <strong>Get in</strong> un izpildiet pieteikšanās darbības. Ja organizācija nodrošina atsevišķu pieteikšanās iespēju, izmantojiet to.",
+        "Ja tiek lūgts izvēlēties komandu, atlasiet to, kuru vēlaties atvērt. Ja ierīce piedāvā <strong>Continue in browser</strong>, pabeidziet pieteikšanos tur."
+      ],
+      "after": [
+        "Ja nevarat atvērt komandu, pārbaudiet, vai izmantojāt organizācijai vajadzīgo kontu. Ja joprojām nevarat piekļūt, lūdziet komandas administratoram pārbaudīt jūsu piekļuvi."
+      ]
+    },
+    "switchTeams": {
+      "title": "Pārslēdzieties starp komandām vai kontiem",
+      "steps": [
+        "Atveriet pašreizējās komandas nosaukumu vai attēlu, lai atvērtu <strong>Teams</strong>.",
+        "Atlasiet vajadzīgo komandu. Izvēlē var būt arī komandas no citiem kontiem, kas šajā ierīcē jau ir pieteikti.",
+        "Lai pieteiktos ar citu kontu, atveriet konta izvēlni un izvēlieties <strong>Add another account</strong>."
+      ],
+      "after": [
+        "Ja pārslēgšanās laikā Nessie lūdz papildu pārbaudi, vēlreiz piesakieties šai komandai. Pēc pārslēgšanās pirms People atvēršanas vai darba kopīgošanas pārbaudiet komandas nosaukumu."
+      ]
+    },
+    "acceptInvitation": {
+      "title": "Pieņemiet uzaicinājumu",
+      "steps": [
+        "Atveriet uzaicinājuma e-pastu un sekojiet tā saitei. Piesakieties ar e-pasta adresi, uz kuru tas saņemts.",
+        "Ja ar šo kontu jau esat pieteicies, varat arī atvērt <strong>Teams</strong> → <strong>Invitations</strong> un blakus komandai nospiest <strong>Accept</strong>.",
+        "Kad Nessie atver komandu, pārbaudiet tās nosaukumu."
+      ],
+      "after": [
+        "Ja uzaicinājums vairs nav derīgs, lūdziet uzaicinātājam pārbaudīt <strong>Pending invitations</strong> vai nosūtīt jaunu uzaicinājumu."
+      ]
+    },
     "where": {
       "title": "Kur to atrast",
       "items": [
@@ -28,7 +61,7 @@
       ],
       "steps": [
         "Nospiediet uz cilvēka, lai to atvērtu.",
-        "Mainiet viņa <strong>Loma</strong> vai nospiediet <strong>Noņemt no komandas</strong>. Cilvēks atstāj tikai šo komandu; viņa citas komandas netiek ietekmētas."
+        "Izvēlieties <strong>Role</strong>, lai to uzreiz saglabātu, vai nospiediet <strong>Remove from team</strong> un apstipriniet. Noņemšana attiecas tikai uz šo komandu."
       ],
       "after": [
         "Šīs vadības pogas redzat tikai tad, ja drīkstat mainīt komandas dalībniekus."
@@ -39,11 +72,26 @@
       "steps": [
         "Nospiediet <strong>Uzaicināt cilvēkus</strong>.",
         "Izvēlieties <strong>No jūsu organizācijas</strong> un meklējiet vārdu, vai izvēlieties <strong>Uzaicināt pa e-pastu</strong> un ievadiet adresi.",
-        "Izvēlieties cilvēku vai nospiediet <strong>Nosūtīt uzaicinājumu</strong>. Organizācijas cilvēks uzreiz pievienojas komandai. Jaunais cilvēks saņem e-pastu ar saiti, lai pievienotos."
+        "Atlasiet esošu dalībnieku, lai pievienotu to šai komandai, vai nospiediet <strong>Send invitation</strong>, lai jaunai personai pa e-pastu nosūtītu pievienošanās saiti."
       ],
       "after": [
-        "Uzaicinājums paliek sadaļā <strong>Gaidošie uzaicinājumi</strong>, līdz to pieņem. Atveriet to tur, lai nospiestu <strong>Nosūtīt vēlreiz</strong> vai <strong>Atcelt uzaicinājumu</strong>.",
-        "Jaunam cilvēkam nepieciešama maksas vieta. Skatiet <billing>Vietas un uzaicinājumi</billing>."
+        "Lai pieņemtu vai noraidītu saņemtu uzaicinājumu, atveriet komandu izvēlni.",
+        "Atveriet uzaicinājumu sadaļā <strong>Pending invitations</strong>, lai pārbaudītu tā komandu un derīguma termiņu, ja tas redzams. Ja pārvaldāt šo uzaicinājumu, nospiediet <strong>Resend</strong> vai <strong>Cancel invitation</strong>.",
+        "Ja Nessie lūdz maksājumu vai norāda, ka vietu nav, skatiet <billing>Vietas un uzaicinājumi</billing>."
+      ]
+    },
+    "automaticAccess": {
+      "title": "Piešķiriet cilvēkiem automātisku komandas piekļuvi",
+      "text": [
+        "Ja sadaļā <strong>Admin</strong> → <strong>People</strong> parādās <strong>Automatic team access after sign-in</strong>, varat izmantot verificētu uzņēmuma e-pasta domēnu, lai cilvēkus pievienotu komandām, kad viņi piesakās."
+      ],
+      "steps": [
+        "Kā organizācijas administrators nospiediet <strong>Add a domain</strong> un ievadiet domēnu, ko kontrolē jūsu organizācija.",
+        "Pievienojiet Nessie piešķirto TXT ierakstu savam DNS. Nospiediet <strong>Check DNS now</strong> un pēc tam pārbaudiet vēlreiz vismaz pēc desmit minūtēm.",
+        "Izvēlieties <strong>Teams to add people to</strong>. Ieslēdziet <strong>Add people from [domain] automatically</strong> un apstipriniet ar <strong>Turn on and add people</strong>."
+      ],
+      "after": [
+        "Cilvēki pievienojas kā atlasīto komandu dalībnieki. Esošie atbilstošie dalībnieki fonā tiek pievienoti, kad to ieslēdzat. Noteikuma apturēšana pārtrauc jaunu cilvēku pievienošanu. Cilvēki, kas jau pievienojušies, saglabā piekļuvi."
       ]
     },
     "organisation": {
@@ -53,11 +101,25 @@
       ],
       "steps": [
         "Atveriet <strong>Visi organizācijā</strong> un nospiediet uz cilvēka.",
-        "Mainiet viņa <strong>Loma organizācijā</strong> vai izvēlieties viņa komandas sadaļā <strong>Piekļuve komandām</strong>.",
+        "Mainiet viņu <strong>Organisation role</strong> vai sadaļā <strong>Team access</strong> izvēlieties kādu no pārvaldītajām komandām. Katra izmaiņa tiek saglabāta uzreiz.",
         "Nospiediet <strong>Deaktivizēt organizācijā</strong>, lai apturētu viņa piekļuvi visām komandām. Vēlāk varat to reaktivizēt."
       ],
       "after": [
         "Īpašniekiem un administratoriem sadaļa <strong>Gaidošie uzaicinājumi</strong> rāda visu organizācijas komandu uzaicinājumus, katru ar tās komandas nosaukumu."
+      ]
+    },
+    "accessLevels": {
+      "title": "Izvēlieties pareizo piekļuves līmeni",
+      "text": [
+        "Izmantojiet <strong>Role</strong> sadaļā <strong>Members</strong>, lai mainītu piekļuvi šajā komandā. Izmantojiet <strong>Organisation role</strong> sadaļā <strong>Everyone in the organisation</strong> visorganizācijas pienākumiem. Pieejamās lomas un darbības ir atkarīgas no jūsu atļaujām."
+      ],
+      "items": [
+        "<strong>Owner</strong> un <strong>Admin</strong> ir pārvaldības lomas. Organizācijas īpašnieki un administratori var pārvaldīt organizāciju un mitinātos norēķinos arī tās maksājumus. Komandas pārvaldības loma attiecas uz šo komandu.",
+        "<strong>Member</strong> ir parastā loma personai, kas strādā komandā. <strong>Viewer</strong>, ja pieejams, piešķir ierobežotāku piekļuvi.",
+        "<strong>Organisation-wide</strong> komandas ietver visus organizācijas dalībniekus, arī nākamos. To īpašnieki un administratori nāk no organizācijas, tāpēc People šai komandai nav atsevišķa dalībnieku saraksta."
+      ],
+      "after": [
+        "Pirms atvēršanas pārslēdzieties uz komandu, kurai pieder darbs. Šajā komandā tas, ko persona drīkst atvērt, joprojām ir atkarīgs no tās piekļuves projektam, sarunai vai citam vienumam."
       ]
     },
     "inactive": {

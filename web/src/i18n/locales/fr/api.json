@@ -1,8 +1,8 @@
 {
   "what": {
     "heading": "Ce qu’est l’API",
-    "oneApi": "Nessie dispose d’une seule API HTTP. L’application web d’administration, les clients macOS et iOS et Nessie Computer sont tous des clients ordinaires de cette API, et rien de ce qu’ils peuvent faire n’est accessible autrement. Il s’agit d’une API JSON reposant sur un serveur Fastify ; ce n’est pas du GraphQL, et elle ne comporte aucun sous-ensemble « public » distinct : la surface que vos propres scripts appellent est celle que le produit appelle.",
-    "versioning": "Le chemin ne comporte aucun segment de version. Chaque route se trouve sous <code>/api</code>, à l’exception du point d’entrée MCP entrant <code>POST /mcp</code> et de quelques documents de découverte <code>/.well-known/</code>. La compatibilité est assurée en n’ajoutant que des champs, de sorte qu’un client qui ignore ce qu’il ne reconnaît pas continue de fonctionner."
+    "oneApi": "L’API HTTP de Nessie renvoie du JSON. Utilisez les routes et les formats de requête décrits ici pour les intégrations qui se connectent en tant que personne.",
+    "versioning": "Les routes HTTP décrites ici utilisent <code>/api</code> sans segment de version. Les clients MCP distants utilisent <code>POST /mcp</code> et leurs documents de découverte."
   },
   "baseUrl": {
     "heading": "URL de base",
@@ -12,11 +12,11 @@
   "auth": {
     "heading": "Authentification",
     "intro": "Chaque requête, hormis un petit ensemble de routes volontairement publiques, transporte un jeton d’accès dans l’en-tête standard :",
-    "token": "Le jeton est un JWT signé émis par l’API. Sa durée de vie est courte — trente minutes par défaut (<code>NESSIE_AUTH_TOKEN_TTL</code>) — et c’est le seul identifiant qu’un appelant ordinaire présente. <strong>Nessie ne propose aucune clé d’API personnelle de longue durée.</strong> Si vous voulez qu’un script appelle l’API, il se connecte comme le ferait le navigateur d’une personne et renouvelle son jeton au fur et à mesure.",
+    "token": "L’API émet un jeton de session de courte durée après la connexion. Utilisez ce jeton comme votre credential bearer et renouvelez votre session au besoin. <strong>Clés d’accès</strong> dans Nessie stocke les secrets pour les outils et les intégrations. Pour l’accès à l’API HTTP, utilisez le flux de connexion ci-dessous.",
     "getting": {
       "heading": "Obtenir un jeton",
       "session": "<code>POST /api/auth/session</code> crée une session. La réponse contient le jeton d’accès et l’identité de l’appelant, et le jeton de renouvellement est placé dans un cookie HTTP distinct, inaccessible au JavaScript.",
-      "modes": "La manière de prouver votre identité dépend du mode de déploiement de l’instance. Une instance en mode <code>local</code> accepte une adresse e-mail et un mot de passe. Sur une instance <code>hosted</code> ou <code>selfHosted</code>, la connexion par mot de passe est refusée d’emblée avec <code>403 PASSWORD_AUTH_DISABLED</code> ; le seul accès possible est le fournisseur d’identité configuré. Ainsi, un compte ne peut jamais acquérir une seconde voie d’identité, plus faible, à côté de celle-ci."
+      "modes": "Utilisez le fournisseur d’identité configuré sur les déploiements hébergés et d’entreprise. Le mode local accepte un e-mail et un mot de passe uniquement pour un compte local dans une organisation sans liaison externe d’identité."
     },
     "sso": {
       "heading": "Se connecter via un fournisseur d’identité",
@@ -27,7 +27,7 @@
     },
     "renewing": {
       "heading": "Renouveler une session",
-      "cookie": "Le jeton de renouvellement n’apparaît jamais dans le corps d’une réponse. Il est placé dans un cookie HTTP uniquement, nommé <code>nessie_refresh</code>, limité au chemin <code>/api/auth</code>, avec une durée de vie de trente jours par défaut (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Un appel à <code>POST /api/auth/refresh</code> avec ce cookie consomme celui-ci, délivre un nouveau jeton d’accès et place un nouveau cookie à sa place : les jetons tournent, de sorte qu’un jeton volé ne reste valable que jusqu’au prochain renouvellement du vrai client.",
+      "cookie": "Le jeton de renouvellement est défini comme un cookie HTTP-only <code>nessie_refresh</code> sous <code>/api/auth</code>. Un <code>POST /api/auth/refresh</code> réussi consomme le cookie et émet un nouveau jeton d’accès et un nouveau cookie. Utilisez le dernier cookie lors de votre prochaine renouvellement.",
       "slots": "Un navigateur connecté à plusieurs comptes conserve un tel cookie par connexion, nommé <slotCookie/>, et indique celui concerné par une requête avec l’en-tête <code>x-nessie-account-slot</code>. Un client qui n’envoie pas cet en-tête vise <code>nessie_refresh</code>, ce qui suffit à un client en ligne de commande.",
       "cookieJar": "Un client en ligne de commande a donc besoin d’un fichier de cookies. Avec <code>curl</code>, il s’agit de <code>--cookie-jar</code> sur l’appel de connexion et de <code>--cookie</code> sur le renouvellement, comme dans l’exemple détaillé ci-dessous."
     },
@@ -39,6 +39,23 @@
       "heading": "Identifiants qui ne sont pas des jetons de session",
       "body": "Deux autres identifiants porteurs existent, et aucun n’est une clé à usage général. Un identifiant d’appareil vocal n’est accepté que sur les routes d’appel vocal ; un identifiant d’accès d’agent n’est accepté que sur le point d’entrée MCP. Présenter l’un d’eux ailleurs est refusé par un <code>403</code> qui nomme l’identifiant, et il n’est pas retenté comme une session plus faible — voir <mcp>MCP et outils connectés</mcp> pour la manière dont l’identifiant d’agent est délivré."
     }
+  },
+  "firstRequest": {
+    "title": "Vérifier votre connexion API",
+    "text": [
+      "Essayez le point de terminaison public de santé pour vérifier l’hôte de l’API avant d’envoyer un jeton. Pour l’hébergement d’entreprise, remplacez l’hôte de l’API de votre déploiement."
+    ],
+    "after": [
+      "Après la connexion, appelez <code>GET /api/auth/me</code> avec votre jeton bearer de session et vérifiez l’identité et l’équipe renvoyées avant de lire ou d’écrire des données d’équipe. Gardez le jeton bearer et le cookie de renouvellement dans le stockage privé de votre client. Pour une application IA qui utilise MCP, suivez <mcp>MCP et outils connectés</mcp>."
+    ]
+  },
+  "recovery": {
+    "title": "Récupérer l’accès à l’API",
+    "items": [
+      "Pour <code>TOKEN_EXPIRED</code> ou <code>REFRESH_REAUTH_REQUIRED</code> sur une requête, essayez de renouveler une fois avec le cookie de renouvellement actuel. Enregistrez le cookie de remplacement et utilisez le nouveau jeton d'accès.",
+      "Si le renouvellement demande une connexion, ou si la session a été révoquée, recommencez la connexion. Si l'accès à l'équipe a été retiré, demandez à l'administrateur de l'équipe de vérifier votre appartenance.",
+      "Pour <code>429 RATE_LIMITED</code>, attendez l'heure indiquée dans <code>Retry-After</code>. Lors d'une nouvelle tentative de soumission d'un message, réutilisez son <code>Idempotency-Key</code> d'origine pour éviter de publier un doublon."
+    ]
   },
   "envelope": {
     "heading": "L’enveloppe des réponses",
@@ -87,7 +104,7 @@
   },
   "families": {
     "heading": "Les familles de ressources",
-    "intro": "Il existe bien plus d’un millier de points de terminaison, bien trop pour les lister. Ils se regroupent en familles, et une fois le préfixe d’une famille connu, les routes individuelles sont prévisibles : une collection au préfixe, un enregistrement en dessous, et des actions nommées sous forme de sous-chemins <code>POST</code>.",
+    "intro": "Ces préfixes regroupent des routes liées. Utilisez le contrat documenté pour la route particulière que vous appelez.",
     "columns": {
       "family": "Famille",
       "prefix": "Préfixe",

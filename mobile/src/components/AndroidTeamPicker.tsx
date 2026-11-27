@@ -103,14 +103,22 @@ export const AndroidTeamPicker = ({ model, presentation, send }: {
                       {model.invitationsTitle}
                     </Text>
                     {model.invitations.map(row => (
-                      <View style={styles.row} key={row.id}>
+                      <View style={styles.invitation} key={row.id}>
                         {renderLabel(row)}
-                        <Pressable accessibilityLabel={[model.acceptLabel, row.title].join(', ')} accessibilityRole="button"
-                          accessibilityState={{ busy: row.busy, disabled: model.busy }} disabled={model.busy}
-                          android_ripple={{ color: theme.ripple }} onPress={() => send(row.id)}
-                          style={[styles.accept, { backgroundColor: accent }]}>
-                          <Text style={{ color: onAccent }}>{row.busy ? model.acceptingLabel : model.acceptLabel}</Text>
-                        </Pressable>
+                        <View style={styles.actions}>
+                          <Pressable accessibilityLabel={[model.acceptLabel, row.title].join(', ')} accessibilityRole="button"
+                            accessibilityState={{ disabled: model.busy }} disabled={model.busy}
+                            android_ripple={{ color: theme.ripple }} onPress={() => send(row.id)}
+                            style={[styles.accept, { backgroundColor: accent }]}>
+                            <Text style={{ color: onAccent }}>{model.acceptLabel}</Text>
+                          </Pressable>
+                          {model.declineLabel ? <Pressable accessibilityRole="button" disabled={model.busy}
+                            accessibilityLabel={[model.declineLabel, row.title].join(', ')}
+                            onPress={() => send('decline/' + row.id)} style={styles.accept}>
+                            <Text style={{ color: theme.text }}>{model.declineLabel}</Text>
+                          </Pressable> : null}
+                          {row.busy ? <ActivityIndicator color={glyph} /> : null}
+                        </View>
                       </View>
                     ))}
                   </>
@@ -151,6 +159,8 @@ const styles = StyleSheet.create({
   scroll: { flexGrow: 0, flexShrink: 1 },
   list: { paddingBottom: 12 },
   row: { alignItems: 'center', flexDirection: 'row', gap: 12, minHeight: 54, paddingHorizontal: 20, paddingVertical: 8 },
+  invitation: { paddingHorizontal: 20, paddingVertical: 12, gap: 6 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   rowLabel: { flex: 1, gap: 2 },
   teamName: { fontSize: 16, fontWeight: '500' },
   section: { fontWeight: '600', paddingHorizontal: 20, paddingTop: 12, paddingBottom: 4 },

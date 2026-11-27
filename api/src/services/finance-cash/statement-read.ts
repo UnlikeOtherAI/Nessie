@@ -1,8 +1,9 @@
 import type { PrismaClient } from '@prisma/client'
-import { collectStream, type FileService } from '@nessie/runtime'
+import type { FileService } from '@nessie/runtime'
 import { FinanceCashStatementReviewSchema, type FinanceCashStatementInput } from '@nessie/schemas/finance-cash'
 import { inspectBankSource } from './bank-import.js'
 import { bankOriginalFilename, bankStatementContentHash } from './bank-original.js'
+import { readCashOriginal } from './original.js'
 import { dayString, FinanceCashError } from './values.js'
 
 type Scope = { organizationId: string; teamId: string }
@@ -26,14 +27,9 @@ export const readBankStatementOriginal = async (db: PrismaClient, scope: Scope, 
       events: { where: { action: 'corrected' }, select: { previousEndOn: true }, orderBy: { sequence: 'asc' }, take: 1 },
     } })
   if (!row) throw new FinanceCashError('not_found')
-  const stored = row.originalAttachmentId
-    ? await files?.openStream(row.originalAttachmentId, scope.organizationId) : null
-  const original = stored ? await collectStream(stored.stream) : row.original
-  if (!original) throw new Error('Bank statement original is missing from storage')
   // Quiet periods include the original cutoff in their identity, even after a correction.
   const originalEnd = dayString(row.events[0]?.previousEndOn ?? row.endOn)
-  if (bankStatementContentHash(original) !== row.contentHash
-    && bankStatementContentHash(original, originalEnd) !== row.contentHash)
-    throw new Error('Bank statement original checksum mismatch')
+  const original = await readCashOriginal(files, scope.organizationId, row, row.contentHash,
+    bytes => bankStatementContentHash(bytes, originalEnd))
   return { filename: row.filename ?? bankOriginalFilename, original }
 }

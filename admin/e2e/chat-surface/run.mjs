@@ -20,7 +20,7 @@ const once = async (locator) => {
 async function visit(page, fixture, adjustHistory) {
   const history = url => url.pathname === `/api/threads/${fixture.threadId}/messages`
   let messages
-  // Capture the authenticated response before Chromium can discard its navigation resources.
+  // Capture the initial history. Later refreshes can finish normally when this tab closes.
   await page.route(history, async route => {
     if (route.request().method() !== 'GET') return route.continue()
     const response = await route.fetch()
@@ -29,7 +29,7 @@ async function visit(page, fixture, adjustHistory) {
     if (adjustHistory) adjustHistory(json.data)
     messages = new Map(json.data.map(message => [message.id, message]))
     await route.fulfill({ response, json })
-  })
+  }, { times: 1 })
   await Promise.all([
     page.waitForResponse(response => response.request().method() === 'GET' && history(new URL(response.url())),
       { timeout: 120_000 }),

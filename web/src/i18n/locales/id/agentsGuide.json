@@ -3,9 +3,9 @@
   "where": {
     "title": "Di mana menemukannya",
     "items": [
-      "<strong>Admin</strong> di bilah kiri → <strong>Agen</strong>. Daftarnya memiliki tiga tab: <strong>Milik saya</strong>, <strong>Bersama</strong>, dan <strong>Bawaan</strong>.",
+      "Pilih tim Anda, lalu buka <strong>Admin</strong> → <strong>Agen</strong>. Gunakan <strong>Milik saya</strong> untuk agen pribadi Anda, <strong>Dibagikan</strong> untuk agen tim yang dapat Anda lihat, dan <strong>Bawaan</strong> untuk agen yang disertakan bersama Nessie.",
       "<strong>Agen baru</strong> di bagian atas daftar itu, atau menu <strong>Buat</strong> → <strong>Agen</strong>, untuk membuat agen baru.",
-      "Pilih agen di daftar untuk membuka halamannya. <strong>Buka percakapan</strong> di halaman itu untuk berbicara dengannya.",
+      "Pilih agen dari daftar untuk membuka halamannya. Jika tersedia <strong>Buka percakapan</strong>, gunakan itu untuk berbicara dengannya. Beralih ke <strong>Agent Store</strong> dari layar yang sama untuk menemukan agen yang dapat Anda tambahkan ke tim.",
       "Dalam percakapan dengan satu agen, <strong>Buka halaman agen</strong> di bilah judul membuka halamannya. Di layar kecil, tombol itu ada di bawah <strong>Tindakan halaman lainnya</strong>."
     ]
   },
@@ -93,6 +93,32 @@
       "note": "Direktur Penjualan tidak meminta satu pun dari ini."
     }
   },
+  "store": {
+    "title": "Temukan dan bagikan salinan di Agent Store",
+    "intro": "Agent Store memungkinkan Anda menambahkan salinan agen yang diterbitkan orang lain atau menyiapkan salah satu agen Anda sendiri agar dapat ditambahkan orang lain. Salinan tersebut memiliki pengaturan dan aksesnya sendiri di tim yang menambahkannya.",
+    "install": {
+      "title": "Tambahkan agen yang diterbitkan seseorang",
+      "figureAlt": "Daftar Agent Store dengan tab Checks terbuka dan tombol Add to my team terlihat.",
+      "figureCaption": "Buka Checks untuk melihat kapan daftar diperiksa dan apakah staf Nessie telah meninjaunya.",
+      "steps": [
+        "Beralih ke tim yang membutuhkan agen tersebut. Buka <strong>Admin</strong> → <strong>Agen</strong> → <strong>Agent Store</strong> → <strong>Jelajahi</strong>. Cari berdasarkan nama atau persempit hasil dengan <strong>Untuk siapa</strong> dan <strong>Kategori</strong>.",
+        "Buka daftar tersebut dan baca <strong>Apa isinya</strong> untuk melihat petunjuk yang tepat. Lihat <strong>Checks</strong> untuk mengetahui apa yang diperiksa dan apakah staf Nessie telah meninjaunya.",
+        "Pilih <strong>Tambahkan ke tim saya</strong>. Tetapkan nama, model, dan <strong>Siapa yang dapat menggunakannya</strong>. Pilih materi opsional yang akan disertakan serta alat atau aplikasi terhubung yang boleh digunakannya. Petunjuk selalu disertakan. Pada langkah ini Anda memilih apakah salinannya pribadi atau dibagikan.",
+        "Tekan <strong>Tambah agen</strong>. Buka tab <strong>Tentang</strong> dan lihat bagian <strong>Dari Agent Store</strong> untuk koneksi atau izin yang masih dibutuhkan. Jika sebagian memori yang Anda pilih tidak dimuat, gunakan <strong>Muat sisanya</strong>."
+      ],
+      "after": "Kredensial, riwayat, dan izin penerbit tetap bersama sumber aslinya. Jadwal yang disertakan tiba dalam keadaan nonaktif. Jika <strong>Lihat yang berubah</strong> muncul, versi yang lebih baru telah terdaftar. Salinan Anda tetap menggunakan versi saat ini."
+    },
+    "publish": {
+      "title": "Terbitkan salinan agen Anda",
+      "steps": [
+        "Buka agen yang Anda kelola lalu pilih <strong>Terbitkan ke Agent Store</strong>, atau buka <strong>Agent Store</strong> dan pilih <strong>Terbitkan agen Anda</strong>.",
+        "Isi daftar tersebut. Di bagian <strong>Siapa yang dapat menambahkannya</strong>, pilih <strong>Tim Anda</strong> atau <strong>Organisasi Anda</strong>. Pemilik atau admin organisasi juga dapat memilih <strong>Publik</strong> untuk anggota yang telah masuk di seluruh Nessie ini. Daftar publik memerlukan peninjauan staf Nessie.",
+        "Di bagian <strong>Apa yang ikut dibagikan</strong>, pilih materi yang ingin Anda bagikan, lalu pilih <strong>Siapkan untuk diterbitkan</strong>. Kedua dokumen petunjuk disertakan. Pilih hanya dokumen dan materi yang dipelajari yang boleh dibaca oleh audiens Anda.",
+        "Baca teks yang telah disiapkan. Edit atau kecualikan apa pun yang menurut pemeriksaan harus diperbaiki. Jika Anda diminta mengambil keputusan, tinjau bagian tersebut sebelum menyetujuinya. Terbitkan saat pemeriksaan selesai, atau kirim versi publik untuk ditinjau."
+      ],
+      "after": "Kembali ke <strong>Agent Store</strong> → <strong>Milik Anda</strong> untuk melanjutkan draf atau memeriksa pengiriman. Pada agen yang terdaftar, buka <strong>Kelola</strong> untuk menerbitkan versi baru atau pilih <strong>Tarik dari store</strong>. Penarikan menghentikan instalasi baru. Salinan yang sudah ditambahkan tetap berfungsi. Agen bawaan, pembantu sementara, agen produk eksternal, dan agen yang menggunakan model di komputer Anda sendiri tidak dapat diterbitkan."
+    }
+  },
   "page": {
     "portrait": "Pilih ikon pensil pada potret agen untuk mengunggah gambar atau menggambar yang baru dengan gaya potret tim Anda, atau gaya lain untuk potret itu saja. Pratinjau sebelum menyimpan. Gambar baru dikenakan biaya ke tim.",
     "title": "Halaman agen",
@@ -105,7 +131,7 @@
       "<strong>Pemicu</strong> — semua yang membangunkannya: jadwal, peristiwa, webhook, dan pemicu manual. Lihat <automations>pemicu dan otomatisasi</automations>.",
       "<strong>Lanjutan</strong> — hal-hal yang jarang Anda buka: <strong>Dokumen</strong>-nya, <strong>Memori</strong>-nya, <strong>Akses</strong>-nya (yang boleh dipakainya dan siapa yang boleh memakainya), dan <strong>Aktivitas</strong>-nya (percakapan dan eksekusi yang gagal), lalu sakelar daftar tugas dan menghapus agen."
     ],
-    "header": "Di bagian atas halaman, <strong>Buka percakapan</strong> untuk berbicara dengan agen dan <strong>Terbitkan ke Toko Agen</strong> menawarkan salinannya kepada orang lain. Pada agen yang tidak dapat Anda ubah, <strong>Buat salinan yang Anda miliki</strong> membuat salinan milik Anda untuk disesuaikan. Di bawah nama, di setiap tab, halaman menampilkan apa yang sedang dikerjakan agen, dengan <strong>Berhenti</strong> saat ia bekerja, dan siapa yang mengelolanya.",
+    "header": "Di bagian atas halaman, <strong>Buka percakapan</strong> tersedia untuk agen yang dapat Anda ajak bicara langsung. Jika Anda dapat melihat agen bersama tetapi tidak dapat mengeditnya, gunakan <strong>Buat salinan milik Anda</strong> untuk membuat salinan sendiri. Di bawah nama, pada setiap tab, Anda dapat melihat apa yang sedang dilakukan agen dan siapa yang mengelolanya. <strong>Hentikan</strong> muncul saat agen bekerja.",
     "figureAlt": "Halaman agen pada tab Tentang, dengan deretan tab dari Tentang sampai Lanjutan",
     "figureCaption": "Halaman agen. Setiap tab adalah satu bagian dari pengaturannya.",
     "assistantTitle": "Dapatkan bantuan untuk mengubah agen",
@@ -140,7 +166,8 @@
       "<strong>Instruksi</strong>, di tab <strong>Tentang</strong>, adalah tempat setiap eksekusi dimulai. Jelaskan untuk apa agen itu, bagaimana ia harus bekerja, dan kapan ia harus bertanya. Instruksi disimpan sebagai dokumen <code>AGENTS.md</code> milik agen. Preferensi yang dipelajari agen dari percakapan tersimpan dalam memori. Untuk mengubah instruksi tetap agen, edit instruksi tersebut di sini.",
       "<strong>Opsi lainnya</strong> di bawah instruksi berisi <strong>Suara dan gaya</strong>: cara agen berbicara dengan orang (pilih gaya seperti <strong>Singkat dan langsung</strong>, lalu edit kalimatnya) dan suara yang digunakannya dalam panggilan. Gaya kerjanya disimpan di <code>personality.md</code>.",
       "<strong>Lanjutan</strong> → <strong>Dokumen</strong> adalah ruang dokumen milik agen itu. Simpan materi referensi di sana, dan agen akan membacanya saat bekerja. Sebuah dokumen dapat dibagikan lebih sempit daripada agennya.",
-      "Jauhkan rahasia dari instruksi dan dokumen: siapa pun yang dapat membaca dokumen agen dapat membacanya."
+      "Jika <strong>Tentang</strong> menampilkan <strong>Pulihkan petunjuk yang diperlukan</strong>, seseorang telah mengarsipkan file yang dibutuhkan agen. Orang yang mengelola agen dapat memilih <strong>Pulihkan file yang diperlukan</strong> untuk mengembalikannya beserta riwayat yang tersimpan.",
+      "Jauhkan rahasia dari petunjuk dan dokumen. Siapa pun yang dapat membaca dokumen agen dapat membacanya."
     ]
   },
   "skills": {
@@ -161,10 +188,10 @@
       "<strong>Sesi pemrograman</strong> — izin terpisah untuk membaca dan mengendalikan sesi. Mengaktifkan izin tidak membuat operasi yang tidak didukung menjadi tersedia.",
       "<strong>Peramban cloud</strong> — membiarkan agen menggunakan situs web di peramban tim. Pemilik atau admin organisasi yang mengaktifkannya. Lihat <browsers>agen dengan peramban</browsers>.",
       "<strong>Email</strong> — memberi agen alamat email sendiri.",
-      "<strong>Komputer, aplikasi, dan riset</strong> — komputer mana yang boleh dikerjakannya dipilih di tab <strong>Agen</strong> pada setiap komputer, aplikasi terhubung mana di <strong>Agen dengan akses</strong> pada setiap aplikasi, dan riset di halaman layanan riset. Setiap baris menautkan ke sana.",
+      "<strong>Komputer, aplikasi, dan riset</strong> mengarah ke tempat Anda memberikan akses. Gunakan tab <strong>Agen</strong> pada komputer, <strong>Agen dengan akses</strong> pada aplikasi, atau halaman layanan riset. Untuk mengizinkan agen menggunakan akun yang Anda hubungkan, ikuti tautan ke <strong>Akun terhubung</strong> lalu kelola akses di akun itu sendiri.",
       "<strong>Saluran Klien</strong> — setiap saluran Klien yang diikuti agen di tim ini: jenisnya, peran agen di sana, apakah agen memiliki instruksi untuknya, dan untuk obrolan situs web, folder tempatnya menjawab serta balasan otomatis hari ini. Setiap baris membuka halaman saluran, tempat peran dan instruksi diubah. Bagian ini juga menyebut: “Saat menjawab pengunjung situs web, agen ini hanya dapat memakai folder jawaban yang dipilih dan alat balasan pelanggan.”"
     ],
-    "check": "<strong>Periksa akses</strong> menjelaskan dengan kata-kata sederhana apa yang dapat dijangkau agen dan mengapa.",
+    "check": "Jika Anda memiliki akses administrator sistem UnlikeOtherAI, <strong>Alat dan aplikasi</strong> menyediakan <strong>Periksa akses</strong> untuk melihat apa yang dapat dijangkau agen dan alasannya.",
     "protected": "Peramban cloud, proyek, dan alat terlindungi lainnya diberikan oleh pemilik atau admin organisasi.",
     "figureAlt": "Akses agen, dibuka dari Lanjutan, dengan sakelar untuk alat dan aplikasi terhubungnya",
     "figureCaption": "Akses: setiap sakelar tersimpan saat Anda menekannya."
@@ -300,15 +327,22 @@
       "<strong>Bersama</strong> — agen dapat bekerja di saluran bersama. Orang yang dapat melihat saluran tersebut dapat menemukannya; orang yang dapat memposting di sana dapat menyapanya. Tambahkan ke saluran dari <strong>Rincian</strong> → <strong>Agen</strong> pada saluran itu.",
       "Apakah agen pribadi atau bersama dipilih saat dibuat dan tidak dapat diubah setelahnya."
     ],
-    "ownershipIntro": "<strong>Lanjutan</strong> → <strong>Akses</strong> → <strong>Siapa yang boleh menggunakannya</strong> menjelaskan siapa yang mengelola agen:",
+    "ownershipIntro": "Buka <strong>Lanjutan</strong> → <strong>Akses</strong> → <strong>Siapa yang boleh mengubahnya</strong> untuk melihat siapa yang mengelola agen:",
     "ownership": [
-      "<strong>Dimiliki oleh Anda</strong> — Anda, serta pemilik dan admin organisasi, dapat mengubahnya.",
+      "<strong>Dimiliki oleh Anda</strong> berarti Anda dapat mengubah agen tersebut. Pemilik dan admin organisasi juga dapat mengubah agen bersama yang Anda miliki.",
       "<strong>Serahkan kepemilikan ke tim</strong> — semua orang yang dapat menjangkau agen melalui saluran kemudian dapat mengedit instruksi, model, alat, dan batasannya. Statusnya ditampilkan sebagai <strong>Dimiliki tim</strong>.",
       "<strong>Ambil kepemilikan</strong> — mengembalikan agen yang dimiliki tim menjadi milik Anda, sehingga hanya Anda serta pemilik dan admin organisasi yang dapat mengeditnya."
     ],
-    "store": "Untuk memberikan salinan kepada tim lain, terbitkan di <strong>Toko Agen</strong> (<strong>Admin</strong> → <strong>Toko Agen</strong>). Penerbitan membuat salinan yang sudah disiapkan: siapa pun yang memasangnya mendapatkan agen mandiri miliknya sendiri, dan agen Anda beserta aksesnya tetap menjadi milik Anda. Untuk menyimpan agen sebagai file, buka <strong>Lanjutan</strong> di halaman agen tersebut dan pilih <strong>Unduh sebagai paket</strong>. File ini berisi agen beserta sub-agennya, dengan instruksi, pengaturan, alat, dokumen, daftar tugas, keterampilan, dan gambarnya. Namun, file ini tidak berisi apa pun yang dikumpulkan agen dan sub-agennya saat bekerja: tidak ada percakapan, memori, catatan, login, atau kunci.",
+    "store": "Untuk memberikan salinan kepada orang lain, <store>terbitkan di Agent Store</store>. Untuk menyimpan agen sebagai file, buka <strong>Lanjutan</strong> lalu pilih <strong>Unduh sebagai paket</strong>. Paket dapat mencakup sub-agen, petunjuk, pengaturan, dokumen, daftar periksa, keahlian, dan gambar. Percakapan, memori, catatan pelanggan, login, dan kunci tidak disertakan dalam paket.",
     "figureAlt": "Akses agen, dibuka dari Lanjutan: siapa yang boleh menggunakannya, siapa yang boleh mengubahnya, dan tombol Serahkan kepemilikan ke tim",
     "figureCaption": "Akses: siapa yang boleh menggunakan agen dan siapa yang boleh mengubahnya."
+  },
+  "supervision": {
+    "title": "Pilih agen yang boleh digunakan anggota yang diawasi",
+    "items": [
+      "Admin tim dapat membuka <strong>Admin</strong> → <strong>Orang</strong> → <strong>Anggota</strong> di tim anggota tersebut lalu memilih orangnya. Di bagian <strong>Agen yang boleh mereka gunakan</strong>, centang agen yang boleh diajak bicara. Kosongkan semua kotak untuk mengizinkan semua agen yang seharusnya dapat mereka gunakan. Asisten Pribadi mereka tetap tersedia. Lihat <memberRules>panduan, jam, dan agen yang diizinkan</memberRules>.",
+      "Jika percakapan berada dalam pengawasan, anggota melihat <strong>Admin tim ini dapat membaca percakapan ini.</strong> Admin memiliki akses baca-saja melalui <strong>Baca percakapan</strong> di halaman anggota. Percakapan Asisten Pribadi anggota tetap pribadi. Lihat <supervision>cara kerja pengawasan</supervision>."
+    ]
   },
   "memories": {
     "title": "Apa yang diingatnya",
@@ -316,11 +350,11 @@
     "items": [
       "<strong>Milik Anda</strong> berisi cara Anda ingin diperlakukan dan apa yang dipelajari agen bersama Anda. <strong>Dibagikan dengan tim</strong> berisi apa yang disimpannya untuk semua orang.",
       "Sesuatu yang Anda sebutkan sambil lalu tentang diri Anda, seperti pola makan, jam-jam ketika Anda tidak ada, atau batas pengeluaran, diingat terpisah dari tugas yang sedang Anda tanyakan. Agen kemudian mempertimbangkannya saat Anda bertanya tentang hal lain, dan hanya ketika Anda sendiri yang bertanya.",
-      "Pilih sebuah memori untuk melihat di mana ia dipelajari. <strong>Koreksi</strong> menyimpan koreksi Anda sebagai draf, dan versi yang sedang dipakai tetap dipakai sampai saat itu. <strong>Lupakan</strong> menghapusnya untuk semua orang yang disimpan untuknya.",
-      "Sakelar <strong>Simpan memori untuk agen ini</strong> menghentikannya dari belajar. Memori yang sudah ada tetap dapat dibaca, sehingga Anda tetap dapat melupakannya.",
+      "Pilih memori untuk melihat tempat memori itu dipelajari. Untuk memori yang dipelajari, <strong>Perbaiki</strong> biasanya menyimpan draf sementara versi saat ini tetap digunakan. Koreksi pada prosedur lokal yang belum diverifikasi perlu diperiksa lagi. Untuk memori yang secara eksplisit Anda minta agar disimpan agen, <strong>Perbarui memori</strong> menggantikan versi tersimpan.",
+      "Nonaktifkan <strong>Simpan memori untuk agen ini</strong> untuk menghentikan pembelajaran prosedur yang dapat digunakan kembali dan penggunaan layanan memori. Anda masih dapat membaca atau melupakan memori yang ada. <strong>Memori tersimpan</strong> yang Anda minta untuk disimpan tetap tersedia saat memori yang dipelajari dinonaktifkan atau terputus.",
       "Saat Anda memberi tahu agen bahwa sesuatu yang dipelajarinya telah berubah, seperti proses baru atau nilai baru, ia menyimpan versi baru dan berhenti menggunakan versi lama. Untuk melihat bagaimana sesuatu dahulu, tanyakan kepada agen; ia dapat mencantumkan versi sebelumnya beserta tanggal perubahannya."
     ],
-    "note": "Anda hanya melihat memori yang dipelajari di tempat yang dapat Anda buka.",
+    "note": "Anda hanya melihat memori yang dipelajari di tempat yang dapat Anda buka. Gunakan Lupakan untuk menghapus setiap versi bagi semua orang yang menjadi tujuan penyimpanannya. Pesan yang sudah dikirim dalam percakapan tetap berada di sana.",
     "figureAlt": "Memori agen, dibuka dari Lanjutan: sakelar Simpan memori untuk agen ini, serta daftar Milik Anda dan Dibagikan dengan tim",
     "figureCaption": "Memori: baca, koreksi, atau lupakan apa yang dipelajari agen."
   },

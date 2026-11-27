@@ -69,7 +69,6 @@
     "after": [
       "La disposition s’enregistre à la fin de chaque glissement ou redimensionnement : la ligne sous le titre indique <strong>Enregistrement…</strong>, puis <strong>Enregistré</strong>. <strong>Terminé</strong> se contente de quitter la modification : il n’y a donc rien à enregistrer ni à annuler. Si quelqu’un d’autre a modifié le tableau de bord pendant que vous l’agenciez, la ligne indique <strong>Mis à jour par une autre personne à l’instant</strong> et le tableau de bord se recharge avec sa modification.",
       "Un tableau de bord conserve une disposition distincte pour les écrans larges, moyens et de la largeur d’un téléphone. Vous agencez celle que vous regardez.",
-      "<strong>Historique</strong> ouvre les <strong>Versions</strong>, la liste des modifications du tableau de bord : la date de chacune, ce qui a changé et si un agent en est l’auteur. Une séance de réagencement compte pour une seule version. Cette liste est un registre ; elle ne permet pas de revenir à une version antérieure.",
       "Un tableau de bord ouvert à côté d’une conversation s’agence de la même façon, avec <strong>Modifier la disposition</strong> et <strong>Terminé</strong>."
     ]
   },
@@ -141,8 +140,7 @@
       "Un tableau de bord appartient à un seul projet. Les membres du projet, ainsi que les propriétaires et administrateurs de l’organisation, peuvent l’ouvrir ainsi que sa conversation. Personne dans une autre équipe ne le voit.",
       "La modification d’un tableau de bord est réservée à la personne qui l’a créé, ainsi qu’aux propriétaires et administrateurs de l’organisation.",
       "Lorsqu’un projet est archivé, ses tableaux de bord restent consultables, mais personne ne peut les modifier, et ils conservent les données qu’ils avaient jusqu’à la restauration du projet.",
-      "Un tableau de bord n’est construit qu’à partir des huit types de widgets. Il ne peut pas exécuter de code personnalisé, charger un autre site web à l’intérieur de lui-même, ni définir ses propres couleurs et son propre style ; les couleurs proviennent de la palette de Nessie.",
-      "Pour supprimer un tableau de bord, choisissez <strong>Modifier</strong>, puis <strong>Supprimer le tableau de bord</strong>, et confirmez. Cela supprime définitivement le tableau de bord, sa conversation partagée et ses mises à jour planifiées. Le bouton n’est présent que pour les personnes autorisées à le supprimer."
+      "Un tableau de bord n’est construit qu’à partir des huit types de widgets. Il ne peut pas exécuter de code personnalisé, charger un autre site web à l’intérieur de lui-même, ni définir ses propres couleurs et son propre style ; les couleurs proviennent de la palette de Nessie."
     ]
   },
   "figures": {
@@ -154,5 +152,25 @@
       "alt": "Le même tableau de bord Fiabilité sur un téléphone, en une seule colonne : la note, puis les cartes chiffrées des événements d’erreur et des plantages, chacune avec sa courbe de tendance, et des problèmes ouverts et des versions avec erreurs.",
       "caption": "Sur un téléphone, les widgets s’empilent en une seule colonne."
     }
+  },
+  "versions": {
+    "title": "Vérifiez ce qui a changé sur un tableau de bord",
+    "steps": [
+      "Ouvrez le tableau de bord et choisissez <strong>Historique</strong>.",
+      "Dans <strong>Versions</strong>, vérifiez quand le tableau de bord a changé, ce qui a changé et si un agent a effectué le changement."
+    ],
+    "after": [
+      "Une session de déplacement ou de redimensionnement de widgets apparaît comme une version. Pour changer à nouveau la disposition, utilisez <strong>Modifier</strong>."
+    ]
+  },
+  "deleteDashboard": {
+    "title": "Supprimer un tableau de bord",
+    "steps": [
+      "Ouvrez le tableau de bord et choisissez <strong>Modifier</strong>.",
+      "Choisissez <strong>Supprimer le tableau de bord</strong> et confirmez."
+    ],
+    "after": [
+      "Seuls les personnes autorisées à supprimer le tableau de bord voient cette action. La suppression le supprime définitivement, ainsi que sa conversation partagée et ses mises à jour planifiées."
+    ]
   }
 }

@@ -7,18 +7,18 @@
     ]
   },
   "kinds": {
-    "title": "Kaksi eri asiaa",
+    "title": "Missä malli kulkee",
     "text": [
-      "Nämä näyttävät samanlaisilta malliluettelossa, mutta ne eivät ole sama asia, ja ero on tärkeä sen kannalta, minne datasi menee."
+      "Valitse yhteys sen mukaan, missä haluat mallin käsittelevän pyyntösi."
     ],
     "terms": [
       {
         "term": "Oma tekoälytilauksesi: Codex tai Claude Code",
-        "meaning": "Codex tai Claude Code on asennettu ja kirjauduttu sisään tietokoneellasi. Nessie Computer välittää sille jokaisen pyynnön, ja ohjelma lähettää sen OpenAI:lle tai Anthropicille omalla tilauksellasi. Malli toimii heidän pilvessään, ei tietokoneellasi. Nessie ei peri siitä maksua eikä käytä siihen tiimin krediittejä."
+        "meaning": "Asenna Codex tai Claude Code tietokoneellesi ja kirjaudu sisään. Nessie Computer luovuttaa pyynnöt kyseiselle ohjelmalle, joka lähettää ne OpenAI:lle tai Anthropicille käsiteltäväksi suunnitelmasi mukaisesti."
       },
       {
         "term": "Itse ylläpitämäsi malli: Ollama tai muu mallipalvelin",
-        "meaning": "Mallin painot toimivat laitteistolla, jota hallitset: Ollama tai mikä tahansa palvelin, joka vastaa OpenAI-chat-rajapintaan, kuten llama.cpp, LM Studio, vLLM tai Strata. Se voi olla tietokoneella itsellään tai toisella koneella lähiverkossasi. Pyynnöt menevät Nessie Computerista kyseiselle palvelimelle eikä minnekään muualle."
+        "meaning": "Suorita Ollama tai OpenAI-yhteensopiva mallipalvelin, kuten llama.cpp, LM Studio, vLLM tai Strata laitteistollasi. Nessie Computer lähettää pyynnöt suoraan kyseiselle palvelimelle, samalle koneelle tai paikalliseen verkkoosi."
       }
     ],
     "after": [
@@ -29,7 +29,7 @@
     "title": "Mistä sen löytää",
     "items": [
       "<strong>Ylläpito</strong> › <strong>Tekoälymallit</strong> › <strong>Tekoäly ihmisten omilla tietokoneilla</strong>: saako ihmiset käyttää tekoälyä omilla tietokoneillaan ylipäätään. Vain organisaation omistajat ja ylläpitäjät.",
-      "Nessie Computer tietokoneella, valitse tiimi ylhäältä ja avaa sitten <strong>Tekoäly</strong>-välilehti: Claude Code ja Codex kohdassa <strong>Tällä tietokoneella</strong>, sekä <strong>Mallipalvelimet</strong>.",
+      "Avaa Macissa ja Windowsissa Nessie Computer, valitse tiimi yläreunasta ja avaa sitten <strong>AI</strong>-välilehti. Etsi Claude Code ja Codex kohdasta <strong>Tässä tietokoneessa</strong> ja palvelimet kohdasta <strong>Mallipalvelimet</strong>.",
       "Agentin <strong>Asetukset</strong>-välilehti › <strong>Malli</strong>, kohdassa <strong>Sinun tietokoneesi</strong>: missä valitset sen.",
       "<strong>Asetuksesi</strong> › <strong>Yhdistetyt tilit</strong> › <strong>Tekoälypalveluntarjoaja</strong>: kunkin tietokoneen paikalliset mallit, sekä <strong>Keskeytä paikalliset mallit</strong> ja <strong>Katkaise paikallisten mallien yhteys</strong>."
     ]
@@ -39,7 +39,7 @@
     "items": [
       "Nessie Computer asennettu tietokoneelle ja lisätty tiimiin, jossa työskentelet. Katso <setup>Nessie Computerin asentaminen</setup>.",
       "Tilausta varten: Codex tai Claude Code asennettuna ja kirjauduttuna sisään sillä tietokoneella.",
-      "Isännöityä mallia varten: Ollama tai muu mallipalvelin käynnissä, ja haluamasi malli ladattuna. Nessie ei koskaan lataa tai käynnistä mallia puolestasi.",
+      "Käynnistä Ollama tai mallipalvelin ja lataa haluamasi malli ennen kuin lisäät sen osoitteen.",
       "Agentti, joka on sinun. Vain tietokoneen omistaja voi valita sen tekoälyn omille agenteilleen."
     ]
   },
@@ -90,7 +90,8 @@
     ],
     "after": [
       "<strong>Tarkista yhteydet</strong> kysyy jokaiselta palvelimelta uudelleen. <strong>Hallitse</strong> palvelimen kohdalla muuttaa sen nimeä, osoitetta tai avainta tai poistaa sen.",
-      "Nessie käyttää palvelimen ilmoittamia malleja sen ilmoittamalla konteksti- ja kuvatuella. Osoitteen pitää olla todellinen mallipalvelin omalla laitteistollasi, ei välitys pilvipalveluun; Nessie ei pysty erottamaan näitä toisistaan."
+      "Nessie käyttää palvelimen ilmoittamia malleja sen ilmoittamalla konteksti- ja kuvatuella. Osoitteen pitää olla todellinen mallipalvelin omalla laitteistollasi, ei välitys pilvipalveluun; Nessie ei pysty erottamaan näitä toisistaan.",
+      "Jos <strong>Tarkista yhteydet</strong> näkyy edelleen <strong>Offline</strong>, avaa mallipalvelin ja varmista, että sen osoite ja portti täsmäävät. Jos kyseessä on toisessa tietokoneessa oleva palvelin, tarkista osoite Nessie Computeria käyttävästä koneesta."
     ],
     "figure": {
       "alt": "Nessie Computerin Tekoäly-välilehti, jolla Mallipalvelin-lomake on auki: Nimi, Palvelimen osoite, Missä se toimii asetettuna Tällä tietokoneella ja valinnainen API-avain.",
@@ -187,12 +188,12 @@
   "chatgpt": {
     "title": "Yhdistä ChatGPT-tilaus",
     "text": [
-      "Nessie Computer voi kirjautua ChatGPT-tiliin, joka on sinun, ja käyttää sen tilausta omissa agenteissasi. Kirjautuminen ja OpenAI-pyynnöt pysyvät tietokoneellasi. Nessien palvelin ajoittaa työn ja vastaanottaa vastaukset tietokoneen yhteyden kautta."
+      "Jos asennettu Nessie-tietokoneesi tarjoaa <strong>Lisää ChatGPT-suunnitelman</strong>, voit yhdistää omistamasi ChatGPT-tilin omille agenteillesi. Kirjautumis- ja OpenAI-pyynnöt pysyvät tietokoneellasi. Isännöity Nessie ajoittaa työn ja vastaanottaa vastaukset."
     ],
     "steps": [
       "Avaa Nessie Computer, valitse tiimi ja avaa <strong>Tekoäly</strong>-välilehti.",
       "Valitse <strong>Lisää ChatGPT-tilaus</strong>. Anna yhteydelle tunnistettava nimi, esimerkiksi ”ChatGPT OR Main” tai ”Työtili”.",
-      "Valitse <strong>Kirjaudu ChatGPT:llä</strong>. Nessie Computer versioon 1.0.40 asti kysyy ensin, vahvistatko huomautuksen päätteistä ja koodaustyökaluista. Myöhemmissä versioissa ei kysytä: tilaus ja nämä työkalut toimivat samaan aikaan.",
+      "Valitse <strong>Kirjaudu sisään ChatGPT:llä</strong> ja seuraa asennetun version näyttämiä vahvistuksia.",
       "Selaimesi avaa OpenAI:n kirjautumisen. Valitse tili, jolla on haluamasi tilaus, ja viimeistele kirjautuminen.",
       "Palaa Nessie Computeriin. Kun tilaus näyttää <strong>Kirjautunut sisään</strong>, avaa Nessien <strong>Asetuksesi</strong> › <strong>Yhdistetyt tilit</strong> › <strong>Tekoälytilaukset</strong>.",
       "Etsi nimeämäsi ChatGPT-yhteys ja valitse sen <strong>Malli</strong>. Lista tulee tietokoneellesi kirjautuneelta tililtä; esimerkiksi Sol, Terra tai Luna näkyvät vain, jos tili tarjoaa ne."
@@ -208,36 +209,50 @@
   "dictation": {
     "title": "Paikallinen englanninkielinen sanelu",
     "text": [
-      "Avaa Nessien natiivisovelluksessa Admin → Tekoälymallit → Puhe ja ääni ja lataa maksuton englannin malli. Sovellus näyttää latauksen koon. Puhe käsitellään laitteellasi ilman käyttömaksuja.",
-      "Aloita sanelu napauttamalla mikrofonia. Lataus jatkuu ikkunan sulkemisen jälkeen, kun Nessie on auki. Macissa ja Windowsissa tietokoneen muut sovellukset voivat käyttää paikallista sanelua ilman asetuksia: ne lukevat osoitteen ja käyttöavaimen tiedostosta, jonka vain tilisi voi avata. Voit poistaa jakamisen käytöstä tai luoda uuden avaimen kohdassa Muut sovellukset Ääni-välilehdellä.",
-      "Avaa sanelu ja historia tallentaaksesi tai kopioidaksesi tallennettua tekstiä. Noudata puhelimessa näppäimistön käyttöönotto-ohjeita. Apple-laitteilla historia synkronoituu iCloudin kautta, kun se on käytettävissä; sovellus näyttää tilan. Myös poistot synkronoituvat. Ääntä ei koskaan synkronoida.",
-      "Avaa Macissa ja Windowsissa vasemman alakulman käyttäjävalikko → Nessie Dictation. Macissa voit valita myös valikkoriviltä Nessie → Tools → Dictation. Erillinen Nessie Dictation -sovellus toimii myös ilman tiliä. Avaa tietokoneella saneluikkuna Ääni-välilehdeltä. Voit hakea historiasta ja kopioida tekstin napsauttamalla sitä. Avaa sivupalkin asetukset muuttaaksesi pikanäppäintä, historian tallennusta tai jakamista muille sovelluksille.",
-      "Valitse ensimmäisellä käyttökerralla tietokoneella käyttö kaikissa sovelluksissa yleistä pikanäppäintä varten tai vain Nessiessä. Muuta valintaa kohdassa Sanelu → Asetukset → Yleiset → Käytä sanelua kaikissa sovelluksissa. Avaa Macin käyttöapu-asetukset salliaksesi kirjoittamisen muihin sovelluksiin. Käyttöönotto ei käynnistä mikrofonia; lupa pyydetään tallennettaessa. Valinta koskee vain Nessieen sisältyvää sanelua. Erillinen Nessie Dictation toimii aina kaikissa sovelluksissa ilman kytkintä. Tallenna kirjaimeton pikanäppäin valitsemalla Muuta, painamalla Windowsissa Alt+Shift tai Macissa Option+Shift ja vapauttamalla molemmat näppäimet.",
-      "Jos haluat kirjoittaa tietokoneelle puhelimesta, avaa saneluikkunassa Asetukset → Puhelin ja ota käyttöön Puhelin näppäimistönä. Valitse Näytä pariliitoskoodi ja skannaa se Nessie Dictationilla samassa verkossa olevalla puhelimella, tai syötä kuusinumeroinen koodi ja tarkista, että puhelin näyttää saman sormenjäljen. Kukin koodi toimii kerran, kahden minuutin ajan. Puhelimella kirjoittamasi teksti näkyy käyttämässäsi sovelluksessa; Macissa salli sovellus ensin kohdassa Käyttöapu. Samassa paikassa voit myös poistaa puhelimen.",
-      "Lisää iOS:ssä Nessie Dictation kohdassa Asetukset → Yleiset → Näppäimistö → Näppäimistöt ja salli täysi käyttöoikeus tekstin paikallista siirtoa varten. Äänitä Nessiessä, palaa ja napauta tekstiä kahden minuutin kuluessa, myös ilman historiaa. Mitään ei kopioida automaattisesti. Kirjoittaminen toimii ilman täyttä käyttöoikeutta; salasanakentät käyttävät Applen näppäimistöä.",
-      "Jos haluat sanella avaamatta Nessietä uudelleen, käynnistä näppäimistön mikrofoni viideksi minuutiksi näppäimistön asetuksissa ja palaa tekstikenttään. Tallenna, lopeta ja peruuta näppäimistöllä. Mikrofonin voi sammuttaa kummastakin näkymästä. Sanelujen välinen ääni hylätään; ajan loppuminen, keskeytykset ja näytön lukitus pysäyttävät mikrofonin.",
-      "Jos yhteys katkeaa tai sovellus suljetaan, mallin lataus jatkuu siitä, mihin se jäi, kun Nessie on taas auki. Valmiit tiedostot tarkistetaan ennen käyttöä.",
-      "Ota Androidissa Nessie Dictation käyttöön puhelimen näppäimistöasetuksista ja vaihda siihen missä tahansa tekstikentässä. Napauta Sanele, puhu ja napauta sitten Lopeta ja lisää: puheesi litteroidaan puhelimessa ja teksti menee suoraan kenttään avaamatta Nessietä. Jokainen sanelu näkyy myös sovelluksen historiassa, ellei historia ole pois päältä. Jos näppäimistö näyttää Salli mikrofoni tai Ota sanelu käyttöön, napauta sitä ja viimeistele sovelluksessa. Salasanakentissä ei näytetä sanelua eikä tallennettua tekstiä."
+      "Avaa alkuperäisessä Nessie-sovelluksessa <strong>Järjestelmänvalvoja</strong> › <strong>AI-mallit</strong> › <strong>Ääni ja ääni</strong>. Jos <strong>paikallinen englannin sanelu</strong> on saatavilla laitteessasi, lataa sen malli ja salli mikrofonin käyttö, kun tallennat ensimmäisen kerran. Käytä mikrofonia keskustelussa tekstin sanelemiseen ja tarkistamiseen ennen lähettämistä.",
+      "Mac- ja Windows-versioissa avatar-valikossa on <strong>Nessie Dictation</strong>. Valitse se avataksesi saneluikkunan. Macissa voit myös etsiä <strong>Nessie</strong> › <strong>Työkalut</strong> -kohdasta <strong>Sanelu</strong>. Käytä natiivisovellusta paikallisen sanelun määrittämiseen selaimesta.",
+      "Tunnistus toimii laitteellasi. Lataus jatkuu, kun sovellus on auki, ja jatkuu, kun avaat sen uudelleen. Sovellus tarkistaa tiedostot ennen mallin julkaisemista."
     ]
   },
   "article": {
-    "caption": "Englanninkielisestä tallenteesta tulee muokattava luonnos. Tämä on vain havainnollistus; sivu ei käytä mikrofoniasi.",
-    "limits": "Sanele englanniksi niin kauan kuin tarvitset, enintään tunnin kerrallaan. Tarvitset 64-bittisen laitteen, jossa on vähintään 8 Gt muistia ja 2 Gt vapaata tallennustilaa. Tallenne pysyy laitteellasi. Kun lähetät tekstin, siihen sovelletaan keskustelun tavallisia sääntöjä.",
+    "caption": "Englanninkielisestä tallenteesta tulee muokattava luonnos.",
+    "limits": "Tarkista latauskoko ja laitevaatimukset sovelluksesta. Lähettämäsi tiedot noudattavat keskustelun tavallisia pääsysääntöjä.",
     "guide": "Ota paikallinen sanelu käyttöön",
     "cta": "Lataa Nessie"
   },
   "phoneKeyboard": {
-    "title": "Tietokoneen näppäimistö",
+    "title": "Sanele puhelimesi tekstikenttään",
     "text": [
-      "Avaa Androidissa Nessie Dictation → Computer keyboard. Käynnistä näppäimistö, aseta laite näkyväksi ja hyväksy pariliitos tietokoneen Bluetooth-asetuksissa. Valitse kyseinen tietokone tästä. Sanele esikatselu, tarkista se ja valitse Type on computer.",
-      "Käytä tavallista yhdysvaltalaista näppäinasettelua ja poista Caps Lock käytöstä. Vain tulostettavat ASCII-merkit toimivat; aksentit, emojit ja rivinvaihdot hylätään. Cancel lopettaa lähettämisen; Disconnect tai sovelluksesta poistuminen katkaisee yhteyden. Tarkista osittainen teksti ennen uutta yritystä. Fyysistä kirjoittamista PC:llä ja Macilla ei ole vielä vahvistettu.",
-      "iPhone ei voi toimia Bluetooth-näppäimistönä, joten se kirjoittaa sen sijaan Wi‑Fin kautta. Avaa tietokoneella Nessien sanelusovellus ja aloita puhelimen pariliitos. Avaa iPhonessa Computer keyboard ja valitse Scan pairing code tai Enter code by hand: valitse tietokone, tarkista että sormenjälki täsmää, ja kirjoita sen 6-numeroinen koodi. Pidä isoa näppäintä painettuna puhuaksesi tai napauta aloittaaksesi ja uudelleen lopettaaksesi; teksti menee suoraan tietokoneen edustalla olevaan sovellukseen. Forget computer poistaa pariliitoksen."
+      "Jos asennettu Nessie-sovellus tarjoaa <strong>Näppäimistön asetukset</strong> sanelussa, lataa malli ja salli ensin Nessien mikrofonin käyttö. Ota näppäimistö käyttöön avaamalla <strong>Näppäimistön asetukset</strong>.",
+      "Androidissa ota <strong>Nessie Dictation</strong> käyttöön puhelimen näppäimistöasetuksista ja valitse se tekstikentästä. Napauta <strong>Sanele</strong>, puhu ja napauta sitten <strong>Pysäytä ja lisää</strong>. Jos näet <strong>Salli mikrofoni</strong> tai <strong>Määritä sanelu</strong>, avaa se viimeistelläksesi asetukset Nessiessä.",
+      "Lisää iPhonessa <strong>Nessie Dictation</strong> kohtaan <strong>Asetukset</strong> › <strong>Yleiset</strong> › <strong>Näppäimistö</strong> › <strong>Näppäimistöt</strong> ja ota käyttöön <strong>Allow Full Access</strong> sanelulle. Valitse se maapallonäppäimellä tavallisesta tekstikentästä. Valitse <strong>Sanella Nessiessä</strong>, nauhoita Nessiessä, palaa sitten ja lisää se napauttamalla transkriptiota kahden minuutin kuluessa."
     ]
   },
+  "dictationAppearance": "Valitse Windowsissa ja Macissa teema kohdasta Omat asetukset → Ulkoasu → Värit. Saneluikkuna ja tallennuspalkki päivittyvät myös silloin, kun ne ovat auki. Sanelu käyttää samaa teemaa myös silloin, kun avaat sen Nessiessä iOS:llä tai Androidilla.",
   "dictationLibrary": {
-    "title": "Muistiinpanot, sanasto ja mallit",
+    "title": "Muistiinpanot, sanakirja ja mallit",
+    "items": [
+      "Macissa tai Windowsissa avaa <strong>Muistiinpanot</strong> › <strong>Uusi muistiinpano</strong> litteroidaksesi mikrofonin kuulema ääni. Valitse <strong>Lopeta ja tallenna</strong> ja nimeä sitten muistiinpano uudelleen tai kopioi se. Muistiinpanot pysyvät tällä tietokoneella.",
+      "Avaa <strong>Sanakirja</strong> ja valitse <strong>Lisää sana</strong>. Kirjoita haluamasi oikeinkirjoitus ja tarvittaessa oikeinkirjoitussanelu yleensä tuottaa. Sanelu ja Muistiinpanot käyttävät näitä korvauksia tässä laitteessa.",
+      "Valitse kohdasta <strong>Asetukset</strong> › <strong>Mallit</strong> <strong>Omat kielet</strong> ja vertaa mallien arvosanoja. Viiva tarkoittaa, että mittausta ei ole. Valitse <strong>Lataa</strong> yhteensopivalle mallille ja valitse <strong>Käytä</strong>. Puhelimet käyttävät englanninkielistä mallia."
+    ],
     "text": [
-      "Tietokoneella Notes tallentaa mikrofonin puheen tekstiksi: pysäytä tallennus ja nimeä muistiinpano uudelleen tai kopioi se. Muistiinpanot pysyvät laitteella. Dictionary korvaa lisäämäsi kirjoitusasut valitsemillasi sanoilla. Valitse kielet kohdassa Settings → Models, vertaile mitattuja arvosanoja, lataa yhteensopiva malli ja valitse Use. Viiva tarkoittaa, että mittaus puuttuu. Luettelo päivittyy automaattisesti. Puhelimissa on tällä hetkellä englannin malli."
+      "Avaa saneluikkuna Macissa tai Windowsissa. Käytä näitä työkaluja, kun ne näkyvät sivupalkissa tai kohdassa <strong>Asetukset</strong>."
+    ]
+  },
+  "desktopDictation": {
+    "title": "Käytä sanelua muissa työpöytäsovelluksissa",
+    "steps": [
+      "Valitse ensimmäisellä käyttökerralla yleiseksi pikakuvakkeeksi <strong>Ota käyttöön missä tahansa sovelluksessa</strong> tai <strong>Vain Nessiessä</strong>. Muuta sitä myöhemmin kohdassa <strong>Asetukset</strong> › <strong>Yleiset</strong> › <strong>Käytä sanelua missä tahansa sovelluksessa</strong> saneluikkunassa.",
+      "Valitse Macissa <strong>Avaa esteettömyysasetukset</strong> ja anna Nessien kirjoittaa muihin sovelluksiin. Jos tallennus epäonnistuu, tarkista mikrofonin käyttöoikeus järjestelmäasetuksista.",
+      "Aseta kohdistin sovellukseen, johon haluat kirjoittaa, ja käytä Saneluasetuksissa näkyvää pikakuvaketta. Jos haluat määrittää vain muokkaajaa sisältävän pikanäppäimen, valitse <strong>Muuta</strong>, paina Alt+Vaihto (Windows) tai Optio+Shift (Mac) ja vapauta sitten molemmat näppäimet."
+    ],
+    "after": [
+      "Käytä <strong>Historiaa</strong> löytääksesi ja kopioidaksesi transkription. Voit muuttaa sen säilytysaikaa avaamalla <strong>Asetukset</strong>. Tuetuissa Apple-versioissa historianäyttö näyttää, synkronoidaanko teksti iCloudin kautta. Myös poistot synkronoidaan. Ääni pysyy laitteella.",
+      "Macissa ja Windowsissa yhteensopivat paikalliset sovellukset voivat käyttää sanelupalvelua. Poista käyttö käytöstä kohdassa <strong>Ääni ja ääni</strong> › <strong>Muut sovellukset</strong> tai luo uusi avain."
+    ],
+    "text": [
+      "Kun näet <strong>Ota käyttöön missä tahansa sovelluksessa</strong> Macissa tai Windowsissa, voit määrittää sanelun sovelluksessa kohdistimen kohdalta."
     ]
   }
 }

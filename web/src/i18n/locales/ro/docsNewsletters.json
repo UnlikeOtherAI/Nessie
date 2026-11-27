@@ -19,7 +19,7 @@
     "title": "Înainte de a începe",
     "items": [
       "O cutie poștală a echipei de pe care să trimiteți, conectată sub <strong>Admin</strong> › <strong>Adrese de e-mail</strong>. Răspunsurile se întorc acolo.",
-      "O listă de contacte. Vedeți <lists>Contacte și CRM</lists>.",
+      "O listă de contacte din echipa selectată. Consultați <lists>Contacts și CRM</lists>. Verificați dacă puteți citi destinatarii și trimiteți din căsuța poștală înainte de a programa o campanie.",
       "Adresa dvs. poștală sub <strong>Buletin informativ</strong> › <strong>Setări</strong> › <strong>Se trimite</strong>. Apare în subsolul fiecărui e-mail."
     ]
   },
@@ -135,6 +135,17 @@
       "Apăsați <strong>Alegeți o imagine</strong> pe orice bloc care are una. <strong>Imaginile dvs.</strong> arată dosarul de imagini al echipei, unde <strong>Încărcați</strong> adaugă una nouă. <strong>Imaginile Nessie</strong> sunt imagini de stoc pe care le puteți folosi, grupate după <strong>Industrie</strong>."
     ]
   },
+  "resume": {
+    "title": "Reluați o campanie întreruptă",
+    "steps": [
+      "Deschideți campania sub <strong>Newsletter</strong> › <strong>Campaigns</strong>. Dacă furnizorul dvs. a cerut o pauză, raportul arată când Nessie va încerca din nou. Dacă cutia poștală trebuie reconectată, verificați-o sub <strong>Admin</strong> › <strong>Adrese de e-mail</strong>.",
+      "Dacă raportul spune că permisiunea de trimitere inițială nu mai este disponibilă, apăsați <strong>Resume</strong>. Aveți nevoie de acces la destinatarii rămași și de permisiunea de a trimite din căsuța poștală originală.",
+      "Verificați numărul de e-mailuri, expeditori și destinatari rămași în <strong>Reluați trimiterea</strong>, apoi apăsați <strong>Confirmați și reluați</strong>. Dacă revizuirea expiră, confirmați din nou. Dacă verificarea accesului eșuează, conectați-vă din nou dacă este necesar, verificați accesul la listă și la căsuța poștală și încercați din nou."
+    ],
+    "after": [
+      "Campania continuă cu același e-mail. E-mailurile deja trimise sau cu un rezultat de livrare necunoscut sunt excluse din reîncercare."
+    ]
+  },
   "report": {
     "title": "Vedeți cum a mers o campanie",
     "text": [
@@ -162,6 +173,17 @@
     ],
     "after": [
       "Fiecare înscriere este confirmată prin e-mail înainte să conteze, astfel încât nimeni nu este adăugat pentru că altcineva și-a scris adresa. Fila <strong>Înscrieri</strong> arată fiecare înscriere, semnalează adresele de unică folosință sau suspecte și poate retrimite confirmarea."
+    ]
+  },
+  "subscriberAlerts": {
+    "title": "Primiți alerte pentru noii abonați",
+    "steps": [
+      "Deschideți <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Settings</strong> și găsiți <strong>Noi alerte pentru abonați</strong>.",
+      "Sub <strong>Spune-mi de</strong>, alege <strong>Message în Nessie</strong>, <strong>Email</strong> sau <strong>Nu mă avertiza</strong>. Aceasta este preferința dvs. pentru echipa selectată. Alertele numără persoanele după ce le confirmă adresa.",
+      "Utilizați <strong>Cât de des</strong> pentru a alege alerte individuale sau un rezumat. Pentru un mesaj în Nessie, utilizați <strong>Message de la </strong> pentru a vă alege Asistentul personal sau un alt agent cu care puteți discuta în această echipă."
+    ],
+    "after": [
+      "Dacă agentul ales de dvs. devine indisponibil, selectați un agent disponibil pentru a relua mesajele. Alertele prin e-mail așteaptă o cutie poștală de echipă conectată și se reiau automat când una este disponibilă."
     ]
   },
   "contact": {
@@ -193,7 +215,7 @@
       },
       {
         "term": "Pus pe pauză",
-        "meaning": "Furnizorul dvs. de e-mail a cerut o pauză, sau cutia poștală nu a putut fi contactată. Pagina arată când continuă."
+        "meaning": "Raportul oferă motivul și arată fie un timp de reîncercare, fie acțiunea pe care trebuie să o întreprindeți."
       },
       {
         "term": "Left out",

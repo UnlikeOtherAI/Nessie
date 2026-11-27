@@ -69,7 +69,6 @@
     "after": [
       "Asettelu tallentuu jokaisen vedon tai koon muutoksen lopussa: otsikon alla oleva rivi kertoo <strong>Tallennetaan…</strong>, sitten <strong>Tallennettu</strong>. <strong>Valmis</strong> vain poistuu muokkaamisesta, joten tallennettavaa tai hylättävää ei ole. Jos joku muu muutti kojelautaa, kun järjestit sitä, rivi kertoo <strong>Joku muu päivitti juuri nyt</strong> ja kojelauta latautuu uudelleen hänen muutoksensa kanssa.",
       "Kojelauta säilyttää erillisen asettelun leveille, keskikokoisille ja puhelimen leveyden näytöille. Järjestät sen, jota katsot.",
-      "<strong>Historia</strong> avaa <strong>Versiot</strong>-luettelon kojelaudan muutoksista: milloin kukin tehtiin, mitä muuttui ja teki sen agentti vai ei. Yksi järjestelyistunto lasketaan yhdeksi versioksi. Luettelo on kirjaus; siinä ei ole painiketta palata aiempaan versioon.",
       "Keskustelun viereen avattu kojelauta järjestetään samalla tavalla, <strong>Muokkaa asettelua</strong> ja <strong>Valmis</strong> -painikkeilla."
     ]
   },
@@ -141,8 +140,7 @@
       "Kojelauta kuuluu yhteen projektiin. Projektin jäsenet sekä organisaation omistajat ja ylläpitäjät voivat avata sen ja sen keskustelun. Kukaan toisen tiimin jäsen ei näe sitä.",
       "Kojelaudan muuttaminen on sen luoneen henkilön sekä organisaation omistajien ja ylläpitäjien tehtävä.",
       "Kun projekti arkistoidaan, sen kojelautoja voi yhä lukea, mutta kukaan ei voi muokata niitä, ja ne säilyttävät datansa, kunnes projekti palautetaan.",
-      "Kojelauta rakennetaan vain kahdeksasta widgetilajista. Se ei voi ajaa omaa koodia, ladata toista verkkosivustoa sisäänsä eikä ottaa omia värejään ja tyylejään; värit tulevat Nessien omasta sarjasta.",
-      "Kojelaudan poistamiseksi valitse <strong>Muokkaa</strong>, sitten <strong>Poista kojelauta</strong> ja vahvista. Tämä poistaa pysyvästi kojelaudan, sen jaetun keskustelun ja sen aikataulutetut päivitykset. Painike on vain niille, joilla on oikeus poistaa."
+      "Kojelauta rakennetaan vain kahdeksasta widgetilajista. Se ei voi ajaa omaa koodia, ladata toista verkkosivustoa sisäänsä eikä ottaa omia värejään ja tyylejään; värit tulevat Nessien omasta sarjasta."
     ]
   },
   "figures": {
@@ -154,5 +152,25 @@
       "alt": "Sama Reliability-kojelauta puhelimella yhdessä sarakkeessa: huomautus, sitten lukukortit virhetapahtumille ja kaatumisille, kummallakin trendiviiva, sekä avoimille ongelmille ja julkaisuille virheillä.",
       "caption": "Puhelimella widgetit pinoutuvat yhteen sarakkeeseen."
     }
+  },
+  "versions": {
+    "title": "Tarkista, mikä muuttui kojelaudalta",
+    "steps": [
+      "Avaa hallintapaneeli ja valitse <strong>Historia</strong>.",
+      "Tarkista <strong>Versiot</strong>-kohdasta, milloin hallintapaneeli muuttui, mikä muuttui ja onko agentti tehnyt muutoksen."
+    ],
+    "after": [
+      "Yksi widgetien siirtämisen tai koon muuttamisen istunto näkyy yhtenä versiona. Voit muuttaa asettelua uudelleen <strong>Muokkaa</strong>-toiminnolla."
+    ]
+  },
+  "deleteDashboard": {
+    "title": "Poista kojelauta",
+    "steps": [
+      "Avaa hallintapaneeli ja valitse <strong>Muokkaa</strong>.",
+      "Valitse <strong>Poista hallintapaneeli</strong> ja vahvista."
+    ],
+    "after": [
+      "Vain ihmiset, joilla on lupa poistaa hallintapaneeli, näkevät tämän toiminnon. Sen poistaminen poistaa pysyvästi kojelaudan, sen jaetun keskustelun ja sen ajoitetut päivitykset."
+    ]
   }
 }

@@ -25,7 +25,8 @@
         "Ko se uvoz konča, preberite opombo: <strong>Uvoženo, nič ni izpuščeno.</strong> ali seznam tistega, kar ta različica ne more prenesti."
       ],
       "after": [
-        "Stare datoteke .xls ni mogoče uvoziti. Odprite jih v Excelu, shranite kot .xlsx in naložite to."
+        "Stare datoteke .xls ni mogoče uvoziti. Odprite jih v Excelu, shranite kot .xlsx in naložite to.",
+        "Če želite preglednico uporabiti kot seznam z vnesenimi stolpci, izberite <strong>Iz tega naredi tabelo</strong>. <tables>Uvozite jo v Tabele</tables>, da delate z ločeno kopijo zadnje shranjene različice."
       ]
     },
     "edit": {
@@ -41,7 +42,8 @@
     "together": {
       "title": "Delajte skupaj",
       "text": [
-        "Vsi, ki imajo spreadsheet odprt, vidijo spremembe drug drugega takoj, ko se zgodijo, na vrhu pa vidijo, kdo je v njem. Če vaša povezava pade, lahko še naprej tipkate: vaša urejanja počakajo in se pošljejo, ko ste spet na spletu."
+        "Vsi, ki imajo preglednico odprto, vidijo spremembe drug drugega sproti in na vrhu vidijo, kdo je v njej. Če povezava pade, lahko še naprej tipkate. Nessie pošlje vaše čakajoče spremembe, ko ste spet povezani.",
+        "Če nekdo med čakanjem spremembe premakne ali izbriše vrstice, jih Nessie poskuša uporabiti na pravem mestu. Če poroča, da spremembe ni bilo mogoče znova uporabiti, pred ponovnim vnosom preverite prizadete vrstice."
       ]
     },
     "versions": {
@@ -63,7 +65,8 @@
         "Pritisnite <strong>Prenesi</strong>."
       ],
       "after": [
-        "Vrstice, ki jih filter skriva, ostanejo v datoteki skrite, vendar sam filter ni shranjen."
+        "V delovnem zvezku Excel vrstice, skrite s filtrom, ostanejo skrite. Delovni zvezek ne ohrani pravil filtra.",
+        "V nameščeni telefonski aplikaciji sledite <downloads>istim korakom shranjevanja kot pri drugih prenosih Dokumentov</downloads>."
       ]
     },
     "agents": {

@@ -3,7 +3,7 @@
     "title": "Kam tai skirta",
     "text": [
       "Yra du būdai rašyti daugeliui klientų nereikiant kam nors spausdinti tos pačios žinutės keturiasdešimt kartų. <strong>Siuntimo paketas</strong> — tai viena trumpa žinutė visiems kontaktų sąrašo asmenims vienu SMS ar el. pašto kanalu, patikrinta ir išsiųsta vieną kartą. <strong>Siuntimo dėžutė</strong> laiko agento parašytas žinutes, po vieną kiekvienam asmeniui, pavyzdžiui pristatymą kiekvienai rastai kavinei, ir jas tikrinate po vieną.",
-      "Nieko neišeina, kol žmogus nepaspaus Siųsti ar nesuplanuos. Dizainuotam laiškui visam sąrašui naudokite <newsletters>naujienlaiškį</newsletters>."
+      "Kiekvieną paketą arba Gautųjų žinutę Klientuose peržiūri ir išsiunčia arba suplanuoja žmogus. Jei sukurtą el. laišką reikia siųsti visam sąrašui, naudokite <newsletters>naujienlaiškį</newsletters>."
     ]
   },
   "where": {
@@ -19,9 +19,10 @@
   "before": {
     "title": "Prieš pradedant",
     "items": [
-      "SMS ar el. pašto kanalas, prijungtas prie Klientų, ir leidimas jame atsakyti. Žr. <channels>Klientų kanalai</channels>.",
+      "Aktyvus teksto arba el. pašto kanalas pasirinktoje komandoje. Norint siųsti reikia leidimo atsakyti kanale arba jį tvarkyti. Žr. <channels>Klientų kanalai</channels>.",
+      "Kanalų tvarkytojai ir organizacijos savininkai bei administratoriai gali nustatyti paketus ir redaguoti šablonus. Komandos nariai gali juos skaityti. Siunčiant vis tiek reikia prieigos prie kanalo.",
       "Kontaktų sąrašas su žmonėmis, kuriuos norite pasiekti. Žr. <lists>Kontaktai ir CRM</lists>.",
-      "Rinkodaros žinutėms — kiekvieno asmens įraše patvirtintas sutikimas. Be jo esantys žmonės jums yra praleidžiami."
+      "Rinkodaros žinutėms kiekvieno asmens įraše turi būti patvirtintas sutikimas. Jo neturintys žmonės neįtraukiami. Norint išversti paketą, komandoje turi būti nustatytas vertimas."
     ]
   },
   "batch": {
@@ -31,7 +32,7 @@
       "Suteikite <strong>Pavadinimą</strong>. Jį mato tik jūsų komanda.",
       "Skiltyje <strong>Siųsti iš</strong> pasirinkite kanalą, o skiltyje <strong>Kam</strong> — kontaktų sąrašą.",
       "Pasirinkite <strong>Paskirtį</strong>. <strong>Rinkodara</strong> pasiekia tik žmones, kurių rinkodaros sutikimas patvirtintas. <strong>Paslauga</strong> skirta tam, ką žmonės turi žinoti, pavyzdžiui uždarymui, ir niekada nepasiekia nė vieno, kas atsakė STOP.",
-      "Pasirinkite patvirtintą šabloną arba pasirinkite <strong>Rašyti savo žinutę</strong> ir parašykite ją. Laiškui taip pat reikia <strong>Temos</strong>. Pridėkite lauką, pavyzdžiui vardą, ir kiekvienas asmuo gaus savo variantą.",
+      "Pasirinkite šabloną arba pasirinkite <strong>Rašyti savo žinutę</strong>. El. laiškui taip pat reikia <strong>Temos</strong>. Pridėkite lauką, pavyzdžiui, vardą, kad pritaikytumėte žinutę. Asmuo, kuriam trūksta privalomo lauko, neįtraukiamas.",
       "Paspauskite <strong>Sukurti juodraštį</strong>. Atsidaro paketo puslapis ir išsaugo kiekvieną jūsų pakeitimą.",
       "Kad pasiektumėte kiekvieną jo kalba, įjunkite <strong>Versti kiekvienam asmeniui</strong>. Skiltyje <strong>Kada</strong> pasirinkite <strong>Kai tik paspausiu Siųsti</strong> arba <strong>Pasirinktu laiku</strong>.",
       "Paspauskite <strong>Peržiūrėti…</strong>. „Nessie“ perskaito sąrašą ir parodo, kas jį gauna, kas ne ir kodėl, po vieną pavyzdį kiekviena kalba ir apskaičiuotą kainą.",
@@ -45,11 +46,20 @@
       "caption": "Peržiūra parodo tiksliai, ką pasakys kiekviena kalba ir kas praleistas, prieš išeinant bet kam."
     }
   },
+  "approval": {
+    "title": "Patvirtinkite agento pasiūlytą paketą",
+    "steps": [
+      "Jei agentas pasiūlo paketą, jį tvirtinti pasirinktas kanalo tvarkytojas gauna kortelę pokalbyje arba savo <strong>Asmeninio asistento</strong> pokalbyje, jei negali atidaryti tos erdvės.",
+      "Atidarykite kortelę kaip tas tvarkytojas. Palaukite, kol auditorija bus įkelta, tada patikrinkite formuluotę, pavyzdžius ir kas ją gaus. Paspauskite <strong>Siųsti</strong>, kad patvirtintumėte peržiūrėtą paketą, arba <strong>Atšaukti</strong>, kad jį atmestumėte.",
+      "Jei sąrašas ar juodraštis pasikeitė, prieš siųsdami peržiūrėkite dabartinę versiją. Atidarykite paketą iš išspręstos kortelės, kad patikrintumėte pristatymą. Jei kortelėje nurodyta, kad peržiūrėto paketo išsiųsti nepavyko, atidarykite paketą ir peržiūrėkite dar kartą."
+    ]
+  },
   "delivery": {
     "title": "Sekite paketą, kol jis siunčiamas",
     "text": [
       "Atidarykite paketą iš <strong>Paketai</strong>. Puslapyje suskaičiuota, kas išsiųsta, atsakyta, nepavyko, neišsiųsta ir nepatvirtinta, o <strong>Gavėjai</strong> išvardija kiekvieną asmenį su tuo, kas įvyko. <strong>Rodyti gavėjus</strong> susiaurina sąrašą, o eilutė atveria to asmens pokalbį.",
-      "Jei siuntimas sustoja — pavyzdžiui, trūksta SMS kredito —, puslapyje parašyta, kodėl. Ištaisykite ir paspauskite <strong>Tęsti</strong>. Pristabdymas dėl teikėjo limito tęsiasi pats. Norėdami sustabdyti paketą, atidarykite <strong>Daugiau</strong> › <strong>Sustabdyti siuntimą</strong>; jau išsiųstų žinučių nebegalima atšaukti."
+      "Jei baigiasi SMS kreditas, naudokite <strong>Papildyti</strong> ir paspauskite <strong>Tęsti</strong>. Jei pradinis siuntėjas prarado prieigą, asmuo, galintis siųsti iš kanalo, gali paspausti <strong>Tęsti</strong>. Puslapyje rodomas pakartojimo laikas, kai teikėjas prašo Nessie sulėtinti arba kanalas laikinai nepasiekiamas.",
+      "Norėdami sustabdyti jau siunčiamą paketą, pasirinkite <strong>Daugiau</strong> › <strong>Stabdyti siuntimą</strong>. Teikėjui jau perduotos žinutės vis tiek gali būti išsiųstos. Norėdami sustabdyti suplanuotą paketą prieš jam prasidedant, pasirinkite <strong>Daugiau</strong> › <strong>Atšaukti paketą</strong>. Jei norite siųsti kitokią formuluotę, sukurkite naują paketą."
     ]
   },
   "templates": {
@@ -68,7 +78,7 @@
   "outbox": {
     "title": "Patikrinkite, ką parengė agentas",
     "steps": [
-      "Kanalo tvarkytojas prideda jūsų komandos agentą prie SMS ar el. pašto kanalo su <strong>Pagal prašymą</strong>. Pokalbyje su tuo agentu paprašykite, kad jis paruoštų žinutes jums patikrinti, o ne siųstų jas.",
+      "Paprašykite kanalo tvarkytojo pridėti jūsų bendrą agentą prie el. pašto kanalo su <strong>Pagal prašymą</strong> arba prie SMS kanalo su <strong>Padeda paprašius</strong>. Pokalbyje su tuo agentu paprašykite jo paruošti žinutes peržiūrai.",
       "Agentas paskelbia kortelę, kurioje nurodyta, kiek parengė. Paspauskite <strong>Peržiūrėti Siuntimo dėžutėje</strong> arba atidarykite <strong>Klientai</strong> › <strong>Siuntimo dėžutė</strong> › <strong>Peržiūrėti</strong>.",
       "Atidarykite žinutę. Pirmiausia matoma žinutė, su tuo, kam ji skirta ir kas ją siunčia. Žemiau <strong>Kodėl ši žinutė</strong> parodo, kodėl agentas pasirinko juos, ką rado ir įrodymus.",
       "Baigėte su dalimi samprotavimo? Paspauskite jos antraštę, kad ją suskleistumėte. Ji lieka suskleista kiekvienai žinutei, kurią atidarote šiame įrenginyje; paspauskite dar kartą, kad išskleistumėte.",
@@ -89,6 +99,17 @@
       "caption": "Kiekviena parengta žinutė turi agento priežastis ir įrodymus, todėl galite greitai nuspręsti."
     }
   },
+  "followUp": {
+    "title": "Paruoškite atsakymą Gautuosiuose",
+    "steps": [
+      "Atidarykite kliento pokalbį skiltyje <strong>Klientai</strong>. Pasirinkite el. pašto arba SMS atsakymo kanalą ir parašykite atsakymą.",
+      "Tinkamame pokalbyje paspauskite <strong>Paruošti Gautuosiuose</strong>. Taip juodraštis atidaromas skiltyje <strong>Peržiūrėti</strong>, kur galite jį patikrinti prieš siųsdami.",
+      "Jei Nessie sako, kad juodraštis jau gali egzistuoti, paspauskite <strong>Patikrinti paruoštą juodraštį</strong>. Jei pokalbis pasikeitė, perskaitykite naujausią žinutę ir prieš bandydami dar kartą patikrinkite savo atsakymą."
+    ],
+    "after": [
+      "Jei mygtukas nepasiekiamas, patikrinkite, ar parašėte atsakymą, užpildėte visus šablono laukus ir pašalinote priedus."
+    ]
+  },
   "words": {
     "title": "Ką reiškia žodžiai",
     "terms": [
@@ -102,7 +123,7 @@
       },
       {
         "term": "Suplanuota",
-        "meaning": "Paketas išeina nurodytu laiku. Atšaukite, kad ką nors pakeistumėte."
+        "meaning": "Paketas išsiunčiamas nurodytu laiku. Atšaukus šis paketas užbaigiamas."
       },
       {
         "term": "Siunčiama",
@@ -135,7 +156,6 @@
     "items": [
       "Paketas pasiekia ne daugiau nei 500 žmonių, ir niekas negauna daugiau nei vieno paketo per 24 valandas.",
       "Rinkodaros SMS gauna atsisakymo eilutę, o rinkodaros laiškai — atsisakymo nuorodą, pridedamą jums.",
-      "Kai agentas pasiūlo paketą, to kanalo tvarkytojas jį patvirtina iš kortelės savo pokalbyje.",
       "Galite nustatyti WhatsApp paketus ir gauti jų šablonus patvirtintus, bet WhatsApp paketai dar nepristatomi. Kol kas naudokite SMS ar el. paštą.",
       "Siuntimo dėžutė veikia SMS ir el. pašto kanaluose. Asmeninis asistentas nerengia Siuntimo dėžutės žinučių; tai daro kanalo agentas."
     ]

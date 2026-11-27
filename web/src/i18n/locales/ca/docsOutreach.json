@@ -3,7 +3,7 @@
     "title": "Per a què serveix",
     "text": [
       "Dues maneres d'escriure a molts clients sense que ningú hagi de teclejar el mateix missatge quaranta vegades. Un <strong>lot de contacte</strong> és un missatge curt per a tothom d'una llista de contactes, per un canal de SMS o de correu, revisat i enviat una sola vegada. La <strong>Safata de sortida</strong> conté missatges que un agent ha escrit per a cada persona, com una presentació a cada cafè que ha trobat, i els revises un a un.",
-      "Res no surt fins que una persona prem Envia o el programa. Per a un correu dissenyat per a una llista sencera, fes servir un <newsletters>butlletí</newsletters>."
+      "Una persona revisa i envia o programa cada lot o missatge de la safata de sortida a Clients. Per a un correu dissenyat per a tota una llista, fes servir un <newsletters>butlletí</newsletters>."
     ]
   },
   "where": {
@@ -19,9 +19,10 @@
   "before": {
     "title": "Abans de començar",
     "items": [
-      "Un canal de SMS o de correu connectat a Clients, i permís per respondre-hi. Consulta <channels>Canals de clients</channels>.",
+      "Un canal de text o correu electrònic actiu en l'equip seleccionat. Per enviar, necessites permís per respondre o administrar aquest canal. Consulta <channels>Canals de clients</channels>.",
+      "Els administradors de canals i els propietaris o administradors de l'organització poden configurar lots i editar plantilles. Els membres de l'equip els poden llegir. Per enviar encara cal accés al canal.",
       "Una llista de contactes amb les persones a les quals vols arribar. Consulta <lists>Contactes i el CRM</lists>.",
-      "Per als missatges de màrqueting, el consentiment confirmat al registre de cada persona. Les persones que no el tenen queden excloses per a tu."
+      "Per als missatges de màrqueting, cal que el consentiment estigui confirmat al registre de cada persona. Les persones que no el tinguin queden excloses. Per traduir un lot, l'equip ha de tenir configurada la traducció."
     ]
   },
   "batch": {
@@ -31,7 +32,7 @@
       "Posa-li un <strong>Nom</strong>. Només el veu el teu equip.",
       "A <strong>Envia des de</strong>, tria el canal, i a <strong>A</strong>, la llista de contactes.",
       "Tria la <strong>Finalitat</strong>. <strong>Màrqueting</strong> només arriba a les persones el consentiment de màrqueting de les quals està confirmat. <strong>Servei</strong> és per a alguna cosa que la gent ha de saber, com un tancament, i mai no arriba a ningú que hagi respost STOP.",
-      "Tria una plantilla aprovada, o escull <strong>Escriu el meu propi missatge</strong> i escriu-lo. Un correu també necessita un <strong>Assumpte</strong>. Afegeix un camp, com el nom, i cada persona en rep un de propi.",
+      "Tria una plantilla o selecciona <strong>Escriu el meu propi missatge</strong>. Un correu electrònic també necessita un <strong>Assumpte</strong>. Afegeix un camp com el nom per personalitzar el missatge. Una persona a qui li falti un camp obligatori queda exclosa.",
       "Prem <strong>Crea l'esborrany</strong>. S'obre la pàgina del lot i desa cada canvi a mesura que el fas.",
       "Per arribar a cada persona en la seva pròpia llengua, activa <strong>Tradueix per a cada persona</strong>. A <strong>Quan</strong>, tria <strong>Tan aviat com premi Envia</strong> o <strong>En un moment que triï</strong>.",
       "Prem <strong>Revisa…</strong>. Nessie llegeix la llista i mostra qui la rep, qui no i per què, una mostra en cada llengua, i el cost estimat.",
@@ -45,11 +46,20 @@
       "caption": "Revisa mostra exactament què diu cada llengua, i qui queda fora, abans que res no surti."
     }
   },
+  "approval": {
+    "title": "Aprova un lot proposat per un agent",
+    "steps": [
+      "Si l'agent proposa un lot, l'administrador del canal triat per aprovar-lo rep una targeta a la conversa o a la seva conversa de l'<strong>Assistent personal</strong> si no pot obrir aquella sala.",
+      "Obre la targeta com a administrador. Espera que es carregui el públic i després comprova el text, les mostres i qui el rebrà. Prem <strong>Envia</strong> per aprovar el lot revisat o <strong>Cancel·la</strong> per rebutjar-lo.",
+      "Si la llista o l'esborrany ha canviat, revisa la versió actual abans d'enviar. Obre el lot des de la targeta resolta per comprovar el lliurament. Si la targeta diu que el lot revisat no s'ha pogut enviar, obre el lot i torna'l a revisar."
+    ]
+  },
   "delivery": {
     "title": "Segueix un lot mentre s'envia",
     "text": [
       "Obre el lot des de <strong>Lots</strong>. La pàgina compta què s'ha enviat, què ha respost, què ha fallat, què no s'ha enviat i què no està confirmat, i <strong>Destinataris</strong> enumera cada persona amb el que ha passat. <strong>Mostra els destinataris</strong> redueix la llista, i en una fila s'obre la conversa d'aquella persona.",
-      "Si l'enviament s'atura —per exemple, per falta de crèdit de SMS—, la pàgina indica el motiu. Soluciona'l i prem <strong>Reprèn</strong>. Una pausa pel límit d'un proveïdor continua sola. Per aturar un lot, obre <strong>Més</strong> › <strong>Atura l'enviament</strong>; els missatges ja enviats no es poden retirar."
+      "Si s'acaba el crèdit d'SMS, fes servir <strong>Recarrega</strong> i prem <strong>Reprèn</strong>. Si el remitent original ha perdut l'accés, algú que pugui enviar des del canal pot prémer <strong>Reprèn</strong>. La pàgina mostra l'hora del reintent quan el proveïdor demana a Nessie que redueixi el ritme o el canal no està disponible temporalment.",
+      "Per aturar un lot que ja s'està enviant, tria <strong>Més</strong> › <strong>Atura l'enviament</strong>. Els missatges ja lliurats al proveïdor encara poden acabar d'enviar-se. Per aturar un lot programat abans que comenci, tria <strong>Més</strong> › <strong>Cancel·la el lot</strong>. Crea un lot nou si vols enviar un text diferent."
     ]
   },
   "templates": {
@@ -68,7 +78,7 @@
   "outbox": {
     "title": "Revisa el que ha preparat un agent",
     "steps": [
-      "Demana a un gestor del canal que afegeixi l'agent del teu equip al canal de SMS o de correu amb <strong>A petició</strong>. En una conversa amb aquest agent, demana-li que prepari missatges perquè els revisis en lloc d'enviar-los.",
+      "Demana a un administrador del canal que afegeixi el teu agent compartit al canal de correu amb <strong>A petició</strong> o al canal d'SMS amb <strong>Ajuda quan se li demana</strong>. En una conversa amb aquest agent, demana-li que prepari missatges per revisar.",
       "L'agent publica una targeta que indica quants n'ha preparat. Prem <strong>Revisa a la Safata de sortida</strong>, o obre <strong>Clients</strong> › <strong>Safata de sortida</strong> › <strong>Per revisar</strong>.",
       "Obre un missatge. El missatge va primer, amb a qui va dirigit i de qui procedeix. A sota, <strong>Per què aquest missatge</strong> mostra per què l'agent les ha triat, què ha trobat i les proves.",
       "Has acabat amb una part del raonament? Prem el seu encapçalament per plegar-lo. Es manté plegat per a cada missatge que obris en aquest dispositiu; torna a prémer-lo per obrir-lo.",
@@ -89,6 +99,17 @@
       "caption": "Cada missatge preparat porta els motius i les proves de l'agent, perquè puguis decidir de seguida."
     }
   },
+  "followUp": {
+    "title": "Prepara una resposta a la safata de sortida",
+    "steps": [
+      "Obre la conversa del client a <strong>Clients</strong>. Selecciona el canal de resposta per correu o SMS i escriu la resposta.",
+      "En una conversa apta, prem <strong>Prepara a la safata de sortida</strong>. Això obre l'esborrany a <strong>Per revisar</strong>, on el pots comprovar abans d'enviar-lo.",
+      "Si Nessie diu que l'esborrany ja podria existir, prem <strong>Comprova l'esborrany preparat</strong>. Si la conversa ha canviat, llegeix l'últim missatge i comprova la resposta abans de tornar-ho a provar."
+    ],
+    "after": [
+      "Si el botó no està disponible, comprova que hagis escrit una resposta, omplert tots els camps de la plantilla i eliminat qualsevol fitxer adjunt."
+    ]
+  },
   "words": {
     "title": "Què volen dir les paraules",
     "terms": [
@@ -102,7 +123,7 @@
       },
       {
         "term": "Programat",
-        "meaning": "El lot surt a l'hora indicada. Cancel·la'l per canviar-ne qualsevol cosa."
+        "meaning": "El lot s'envia a l'hora que es mostra. Cancel·lar-lo posa fi a aquest lot."
       },
       {
         "term": "S'està enviant",
@@ -135,7 +156,6 @@
     "items": [
       "Un lot arriba com a màxim a 500 persones, i ningú no rep més d'un lot en 24 hores.",
       "Els SMS de màrqueting porten una línia per donar-se de baixa, i els correus de màrqueting un enllaç de baixa, afegits per a tu.",
-      "Quan un agent proposa un lot, un gestor d'aquell canal l'aprova des de la targeta de la seva conversa.",
       "Pots configurar lots de WhatsApp i aconseguir que s'aproven les seves plantilles, però els lots de WhatsApp encara no s'entreguen. Fes servir de moment SMS o correu.",
       "La Safata de sortida funciona per als canals de SMS i de correu. L'Assistent personal no prepara missatges de la Safata de sortida; ho fa un agent del canal."
     ]

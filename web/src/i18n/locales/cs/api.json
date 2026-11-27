@@ -1,8 +1,8 @@
 {
   "what": {
     "heading": "Co je API",
-    "oneApi": "Nessie má jedno HTTP API. Webová aplikace pro administraci, klienti pro macOS a iOS i Nessie Computer jsou běžní klienti tohoto API a nic, co umějí, není dostupné jinou cestou. Je to JSON API nad serverem Fastify, nejde o GraphQL a nemá žádnou samostatnou „veřejnou“ podmnožinu: to, co volají vaše vlastní skripty, je totéž, co volá samotný produkt.",
-    "versioning": "V cestě není žádný segment s verzí. Každý koncový bod leží pod <code>/api</code>, kromě příchozího koncového bodu MCP na <code>POST /mcp</code> a několika dokumentů pro zjišťování na <code>/.well-known/</code>. Kompatibilitu zajišťujeme tím, že pouze přidáváme pole, takže klient, který neznámá pole ignoruje, dál funguje."
+    "oneApi": "HTTP API Nessie vrací JSON. Pro integrace, které se přihlašují jako osoba, použijte zde popsané trasy a formáty požadavků.",
+    "versioning": "Zde popsané HTTP trasy používají <code>/api</code> bez části s verzí. Vzdálení klienti MCP používají <code>POST /mcp</code> a jeho dokumenty pro zjišťování."
   },
   "baseUrl": {
     "heading": "Základní URL",
@@ -12,11 +12,11 @@
   "auth": {
     "heading": "Ověřování",
     "intro": "Každý požadavek mimo malou sadu záměrně veřejných tras nese přístupový token ve standardní hlavičce:",
-    "token": "Token je podepsaný JWT, který vydává API. Je krátkodobý — ve výchozím nastavení třicet minut (<code>NESSIE_AUTH_TOKEN_TTL</code>) — a je to jediné přihlašovací údaje, které běžný volající kdy předkládá. <strong>Nessie nemá dlouhodobé osobní API klíče.</strong> Pokud chcete, aby skript volal API, přihlásí se stejným způsobem jako prohlížeč osoby a průběžně si obnovuje token.",
+    "token": "API po přihlášení vydá krátkodobý token relace. Použijte ho jako nosný údaj a relaci podle potřeby obnovujte. <strong>Přístupové klíče</strong> v Nessie uchovávají tajemství pro nástroje a integrace. Pro přístup k HTTP API použijte níže uvedený postup přihlášení.",
     "getting": {
       "heading": "Získání tokenu",
       "session": "<code>POST /api/auth/session</code> vytvoří relaci. Odpoví přístupovým tokenem a identitou volajícího a obnovovací token nastaví jako samostatnou cookie typu HTTP-only.",
-      "modes": "Jak prokážete, kdo jste, závisí na tom, jak je instance nasazená. Instance běžící v režimu <code>local</code> přijímá e-mail a heslo. Na instanci <code>hosted</code> nebo <code>selfHosted</code> je přihlášení heslem zcela odmítnuto s chybou <code>403 PASSWORD_AUTH_DISABLED</code> a jediná cesta dovnitř vede přes nastavenou službu pro identitu — účet tak nikdy nemůže vedle ní získat druhou, slabší cestu k identitě."
+      "modes": "Na hostovaných a podnikových nasazeních použijte nastaveného poskytovatele identity. Místní režim přijímá e-mail a heslo pouze pro místní účet v organizaci bez externí vazby identity."
     },
     "sso": {
       "heading": "Přihlášení přes poskytovatele identity",
@@ -27,7 +27,7 @@
     },
     "renewing": {
       "heading": "Obnovení relace",
-      "cookie": "Obnovovací token nikdy není v těle odpovědi. Je nastaven jako cookie typu HTTP-only s názvem <code>nessie_refresh</code>, omezená na cestu <code>/api/auth</code>, s výchozí platností třicet dní (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Volání <code>POST /api/auth/refresh</code> s touto cookie ji spotřebuje, vydá nový přístupový token a místo ní nastaví novou cookie — tokeny se střídají, takže ukradený je platný jen do chvíle, kdy skutečný klient příště obnoví.",
+      "cookie": "Obnovovací token se nastaví jako HTTP-only cookie <code>nessie_refresh</code> pod <code>/api/auth</code>. Úspěšné <code>POST /api/auth/refresh</code> cookie spotřebuje a vydá nový přístupový token i cookie. Při dalším obnovení použijte nejnovější cookie.",
       "slots": "Prohlížeč přihlášený k více účtům si drží jednu takovou cookie pro každé přihlášení, pojmenovanou <slotCookie/>, a požadavek, který se týká konkrétního z nich, pojmenuje hlavičkou <code>x-nessie-account-slot</code>. Klient, který takovou hlavičku neposílá, se týká <code>nessie_refresh</code>, což příkazovému klientovi stačí.",
       "cookieJar": "Příkazový klient proto potřebuje cookie jar. S <code>curl</code> je to <code>--cookie-jar</code> u volání přihlášení a <code>--cookie</code> u obnovení, jak ukazuje příklad níže."
     },
@@ -39,6 +39,23 @@
       "heading": "Přihlašovací údaje, které nejsou relačními tokeny",
       "body": "Existují dva další bearer přihlašovací údaje a žádný z nich není obecný klíč. Přihlašovací údaj hlasového zařízení je přijímán jen na trasách hlasových hovorů; přístupový přihlašovací údaj agenta je přijímán jen na koncovém bodu MCP. Předložení kteréhokoli jinde je odmítnuto chybou <code>403</code>, která přihlašovací údaj pojmenuje, a nezkouší se jako slabší relace — jak se přístupový údaj agenta vydává, popisuje <mcp>MCP a připojené nástroje</mcp>."
     }
+  },
+  "firstRequest": {
+    "title": "Zkontrolujte připojení k API",
+    "text": [
+      "Před odesláním tokenu zkuste veřejný health endpoint a ověřte hostitele API. U podnikového hostingu nahraďte hostitele API adresou svého nasazení."
+    ],
+    "after": [
+      "Po přihlášení zavolejte <code>GET /api/auth/me</code> s nosným tokenem relace a před čtením či zápisem týmových dat zkontrolujte vrácenou identitu a tým. Nosný token i obnovovací cookie uchovávejte v soukromém úložišti klienta. U AI aplikace používající MCP postupujte podle <mcp>MCP a připojené nástroje</mcp>."
+    ]
+  },
+  "recovery": {
+    "title": "Obnovte přístup k API",
+    "items": [
+      "U <code>TOKEN_EXPIRED</code> nebo <code>REFRESH_REAUTH_REQUIRED</code> u požadavku zkuste jednou obnovit relaci pomocí aktuální obnovovací cookie. Uložte náhradní cookie a použijte nový přístupový token.",
+      "Pokud obnovení vyžaduje přihlášení nebo byla relace zrušena, začněte se přihlašovat znovu. Pokud byl odebrán přístup k týmu, požádejte týmového administrátora o kontrolu členství.",
+      "U <code>429 RATE_LIMITED</code> počkejte dobu uvedenou v <code>Retry-After</code>. Při opakování odeslání zprávy znovu použijte původní <code>Idempotency-Key</code>, abyste nevytvořili duplikát."
+    ]
   },
   "envelope": {
     "heading": "Obálka odpovědi",
@@ -87,7 +104,7 @@
   },
   "families": {
     "heading": "Skupiny zdrojů",
-    "intro": "Koncových bodů je přes tisíc, což je příliš mnoho na výpis. Seskupují se do skupin a jakmile znáte předponu skupiny, jednotlivé trasy jsou předvídatelné — kolekce pod předponou, záznam pod ní a pojmenované akce jako podcesty <code>POST</code>.",
+    "intro": "Tyto předpony seskupují související trasy. Pro konkrétní trasu, kterou voláte, použijte popsaný kontrakt.",
     "columns": {
       "family": "Skupina",
       "prefix": "Předpona",

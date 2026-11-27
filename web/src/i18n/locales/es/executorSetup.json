@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computer conecta a Nessie un ordenador que controlas. Instálalo con la cuenta del sistema operativo cuyos archivos y programas debe usar.",
+  "intro": "Instala Nessie Computer en la máquina que hará el trabajo, con la cuenta propietaria de las carpetas y los programas que quieres usar. Se conecta a tu equipo de Nessie. Alojar la propia plataforma de Nessie es una configuración empresarial independiente.",
   "downloads": "Descargas",
   "guide": "Instalar Nessie Computer",
   "macos": {
@@ -9,19 +9,53 @@
   },
   "windows": {
     "heading": "Nessie Computer para Windows",
-    "body": "Requiere Windows 10 22H2 o posterior, x64. Abra el MSI, autorice la instalación y abra Nessie Computer desde Inicio. El icono puede estar entre los iconos ocultos del área de notificación."
+    "body": "Requiere Windows 10 22H2 o posterior, x64. Abre el MSI y comprueba que el editor sea UnlikeOtherAI s.r.o. antes de aprobarlo. Abre Nessie Computer desde Inicio. Su icono puede estar en los iconos ocultos del área de notificaciones."
   },
-  "linux": "Descarga el paquete de Linux correspondiente de la página de versiones y ejecuta el comando desde la carpeta donde lo guardaste.",
+  "linux": "Descarga el paquete x64 y ejecuta el comando desde la carpeta donde lo guardaste. La configuración de Linux usa la línea de comandos.",
   "debianHeading": "Debian y Ubuntu",
   "fedoraHeading": "Fedora",
-  "linuxServices": "Los servicios de segundo plano de Linux requieren systemd. Los paquetes incluyen el entorno de ejecución; APT o DNF instalan Git y tmux como dependencias.",
+  "linuxServices": "Usa el RPM x64 en Fedora. Los servicios en segundo plano de Linux requieren systemd. Los paquetes incluyen el entorno de ejecución y APT o DNF instala Git y tmux.",
   "cli": "Tras la instalación, abre un terminal nuevo y comprueba el comando.",
   "pair": {
     "heading": "Conecta un equipo",
-    "intro": "Use el código de la aplicación para añadir este ordenador al equipo deseado en Nessie. Revise los permisos antes de que trabajen los agentes. Para un servidor empresarial con una dirección propia, copie la dirección que aparece en Administración › Ordenadores.",
-    "permissions": "Un equipo nuevo puede ejecutar aplicaciones de UnlikeOtherAI, Claude Code, Codex y T3 Code; cualquier otro programa te pregunta antes en el ordenador, donde respondes Permitir una vez, Permitir siempre o No permitir. Cada aplicación local instalada en el ordenador es utilizable salvo que la desactives. Las carpetas, los programas, las webs y las aplicaciones locales se configuran solo en este ordenador, en Acceso, y Nessie no puede cambiarlos. Nessie decide qué personas y agentes del equipo pueden usarlo. Los cambios se aplican de inmediato, sin reiniciar.",
+    "intro": "Inicia sesión en Nessie y selecciona el equipo que quieres conectar. Si tu organización aloja Nessie, abre <strong>Administración</strong> › <strong>Ordenadores</strong> › <strong>Añadir un ordenador</strong> para consultar la dirección de su servidor.",
+    "permissions": "En Nessie Computer, selecciona el equipo y abre <strong>Acceso</strong>. Añade en <strong>Carpetas</strong> las carpetas que necesitan los agentes. En <strong>Programas</strong>, usa <strong>Solo estos programas</strong> para limitar qué programas se ejecutan con tu cuenta. Revisa también <strong>Sitios web</strong> y <strong>Aplicaciones locales</strong> de ese equipo. En la línea de comandos, usa los comandos de acceso siguientes. En Nessie, usa las pestañas <strong>Personas</strong> y <strong>Agentes</strong> del ordenador para decidir quién puede usarlo.",
     "next": "A continuación, dale trabajo: <development>Desarrollo</development> muestra cómo dejar que un agente use el ordenador, enviarle tickets y responder a sus sesiones de programación. Para ejecutar agentes con Codex, Claude Code o un modelo que alojes allí, consulta <localModels>modelos de IA en tus propios ordenadores</localModels>.",
-    "recovery": "Al añadir de nuevo el mismo equipo, se conservan su conexión y sus permisos existentes. La cancelación se completa automáticamente cuando se restablece la conexión. En Windows, Claude Code y Codex instalados mediante npm se detectan automáticamente."
+    "steps": [
+      "En Mac o Windows, abre Nessie Computer y elige <strong>Añadir otro equipo</strong>. Copia el código de ocho dígitos. Para el servidor propio de una organización, elige <strong>Servidor de Nessie propio</strong> e introduce primero su dirección. En Linux, ejecuta el comando siguiente.",
+      "En Nessie, ve a <strong>Administración</strong> › <strong>Ordenadores</strong> y elige <strong>Añadir un ordenador</strong>, o elige <strong>Abrir Nessie para terminar</strong> en el cuadro de diálogo de vinculación.",
+      "Introduce el código y elige <strong>Continuar</strong>. Comprueba el nombre del ordenador y el equipo seleccionado y, después, elige <strong>Conectar</strong>. El código funciona una sola vez y caduca después de diez minutos. Si caduca, elige <strong>Obtener un código nuevo</strong> en Nessie Computer.",
+      "Mantén Nessie Computer abierto y la máquina activa mientras Nessie prueba la conexión. Cuando veas <strong>Ordenador conectado</strong>, revisa las carpetas y los programas mostrados."
+    ],
+    "desktop": "En Nessie Desktop para Windows o Linux, si la pestaña de instalación ofrece <strong>Conectar este ordenador</strong>, selecciónala para conectar la máquina que estás usando."
   },
-  "startupHeading": "Inicio, estado y actualizaciones"
+  "startupHeading": "Inicio, estado y actualizaciones",
+  "reconnect": {
+    "title": "Vuelve a conectar un ordenador",
+    "text": [
+      "Abre <computers>Ordenadores</computers> en Nessie y selecciona la máquina. Comprueba su estado y cuándo se vio por última vez."
+    ],
+    "terms": [
+      {
+        "term": "Sin conexión",
+        "meaning": "Activa el ordenador, comprueba su conexión de red y abre Nessie Computer. Selecciona el equipo afectado. Si indica <strong>Pausado</strong>, elige <strong>Reanudar</strong>. Si Nessie Computer te pide <strong>Volver a conectar</strong>, sigue esa indicación. En Linux, usa <code>nessie-computer status</code>."
+      },
+      {
+        "term": "Desactivado",
+        "meaning": "En Nessie, abre <strong>Desactivar o eliminar</strong> y elige <strong>Activar</strong>. Si el ordenador se pausó localmente, reanúdalo en la máquina."
+      },
+      {
+        "term": "Desconectado",
+        "meaning": "Vuelve a vincular la máquina. La conexión anterior y sus permisos no se pueden reanudar."
+      },
+      {
+        "term": "Problema",
+        "meaning": "Abre Nessie Computer en la máquina afectada y lee el mensaje de ese equipo. Si falla un cambio de configuración local, usa <strong>Volver a intentarlo</strong> cuando se te solicite."
+      }
+    ],
+    "after": [
+      "Si añades un equipo que ya está conectado, Nessie Computer abre su conexión existente y conserva sus permisos. Si cancelas la vinculación sin conexión, puedes cerrar el cuadro de diálogo. La cancelación termina cuando vuelve la conexión."
+    ]
+  },
+  "startup": "En Mac y Windows, usa <strong>Configuración</strong> › <strong>Abrir Nessie Computer al iniciar sesión</strong> si quieres que se inicie al entrar. <strong>Reiniciar un equipo si se detiene</strong> reinicia una conexión interrumpida. Un equipo que pauses seguirá pausado hasta que lo reanudes."
 }

@@ -2,16 +2,16 @@
   "purpose": {
     "title": "A cosa servono i progetti",
     "text": [
-      "Un progetto contiene un pezzo di lavoro dall’inizio alla fine: le sue bacheche e i suoi ticket, i suoi documenti, le sue conversazioni e le sue dashboard. Persone e agenti vi lavorano fianco a fianco, e chiunque lo apra vede lo stesso quadro di ciò che è fatto, di ciò che è in ritardo e di chi tiene cosa."
+      "Un progetto riunisce i board, i ticket, i documenti, le conversazioni e i dashboard per un'unica parte di lavoro."
     ]
   },
   "where": {
     "title": "Dove trovarli",
     "items": [
       "<strong>Progetti</strong> nella navigazione principale elenca i progetti del tuo team. Espandine uno per raggiungere la sua <strong>Panoramica</strong>, <strong>Bacheche</strong>, <strong>Docs</strong>, <strong>Dashboard</strong> e <strong>Impostazioni</strong>.",
-      "<strong>Sfoglia tutti i progetti</strong>, sotto l’elenco, mostra ogni progetto della tua organizzazione, inclusi quelli a cui non partecipi.",
+      "<strong>Browse all projects</strong>, sotto la lista, mostra i progetti nel tuo team attuale, inclusi i progetti pubblici a cui non hai aderito.",
       "<strong>Nuovo progetto</strong>, sotto l’elenco, e <strong>Crea nuovo</strong> → <strong>Progetto</strong> avviano entrambi un progetto nuovo.",
-      "Su un telefono, toccando un progetto si apre la sua bacheca; le altre sezioni si trovano nello stesso elenco."
+      "Su un telefono, usare il progetto espanduto in <strong>Projects</strong> per scegliere la sua sezione."
     ]
   },
   "before": {
@@ -36,8 +36,7 @@
   "overview": {
     "title": "La panoramica",
     "text": [
-      "<strong>Panoramica</strong> è la prima pagina del progetto. I suoi riquadri aprono <strong>Bacheche</strong>, <strong>Docs</strong>, <strong>Dashboard</strong>, <strong>Canali</strong>, <strong>Persone</strong> e <strong>Impostazioni</strong>, ciascuno con un breve conteggio: ticket aperti, quando i documenti sono cambiati l’ultima volta, quanti canali e quante persone ci sono.",
-      "Sotto i riquadri, <strong>Il tuo lavoro</strong> elenca i ticket aperti assegnati a te, con contatori per <strong>In ritardo</strong>, <strong>Urgenti</strong>, <strong>Falliti</strong> e <strong>In attesa di approvazione</strong>. <strong>Ultimi documenti</strong> elenca ciò che è stato scritto o modificato più di recente."
+      "<strong>Overview</strong> è la pagina principale del progetto. I suoi tile aprono <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> e <strong>Settings</strong>."
     ]
   },
   "people": {
@@ -60,8 +59,8 @@
   "visibility": {
     "title": "Pubblico o protetto",
     "items": [
-      "<strong>Pubblico</strong>: chiunque nell’organizzazione può trovare il progetto e aprirlo.",
-      "<strong>Protetto</strong>: solo i membri e gli amministratori possono aprirlo. Tutti gli altri lo vedono con un lucchetto in <strong>Sfoglia tutti i progetti</strong>, con nome, descrizione e membri, così sanno a chi chiedere."
+      "<strong>Public</strong> dà alle persone nel team attuale accesso al progetto, soggetto alle autorizzazioni sui suoi contenuti.",
+      "<strong>Protetta</strong> concede accesso ai membri del progetto e ai proprietari e amministratori dell'organizzazione nel team attuale. Se non hai aderito, usa <strong>Ricerca</strong> per cercare il progetto per nome. Il risultato può mostrare il nome, la descrizione e i membri, così sai a chi chiedere."
     ],
     "after": [
       "Cambialo in <strong>Impostazioni</strong> → <strong>Generale</strong> → <strong>Visibilità</strong>. La pagina spiega il significato della modifica non appena la fai."
@@ -77,7 +76,7 @@
   "docs": {
     "title": "Docs, conversazioni e dashboard",
     "items": [
-      "<strong>Docs</strong> è lo spazio documentale proprio del progetto: note, spreadsheet, file e cartelle. Chiunque possa aprire il progetto può leggerli, e gli agenti che lavorano sui ticket del progetto possono usarli.",
+      "Scegli <strong>Docs</strong> sotto il progetto nella barra laterale o dalla sua riquadri <strong>Overview</strong> per esplorare le sue note, fogli di calcolo, file e cartelle. Vedi <documents>Documenti</documents> per lavorare con essi.",
       "<strong>Canali</strong> nella panoramica apre la conversazione più attiva del progetto. Per aggiungerne una, vai su <strong>Canali</strong> nella navigazione principale, apri il menu sulla riga del progetto e scegli <strong>Aggiungi canale al progetto</strong>.",
       "<strong>Dashboard</strong> mostra numeri in tempo reale dai servizi che il progetto collega. Avviane una da una <strong>Dashboard vuota</strong>, oppure descrivi ciò che vuoi con <strong>Chiedi a Dashboard Designer</strong>; vedi <dashboards>Dashboard</dashboards>."
     ]
@@ -85,7 +84,7 @@
   "general": {
     "title": "Nome, descrizione e immagine",
     "text": [
-      "<strong>Impostazioni</strong> → <strong>Generale</strong> contiene il <strong>Nome</strong>, la <strong>Descrizione</strong> e l’<strong>Immagine del progetto</strong> del progetto: un’emoji oppure una foto caricata. Le modifiche si salvano man mano che le fai. Chiunque nell’organizzazione può leggere nome, descrizione e membri, anche di un progetto protetto."
+      "In <strong>Impostazioni</strong> → <strong>Generale</strong>, cambia il <strong>Nome</strong>, la <strong>Descrizione</strong> o l'<strong>Immagine del progetto</strong> del progetto. Scegli un emoji o carica un'immagine. Le modifiche vengono salvate mentre le fai."
     ]
   },
   "shortcut": {
@@ -95,7 +94,8 @@
       "Attiva <strong>Aggiungi alla barra laterale/barra delle schede</strong>."
     ],
     "after": [
-      "Il progetto ha ora un suo posto nella barra laterale, o nella barra delle schede su un telefono, con la sua immagine. La scorciatoia è solo tua: non cambia la navigazione di nessun altro, e non serve poter modificare il progetto per aggiungerla. Un progetto archiviato, o che non puoi più aprire, scompare."
+      "Il progetto ottiene la sua propria voce nella tua barra laterale o nella barra delle schede del telefono. Spegni l'interruttore per rimuoverlo, o riordinalo in <strong>Aspetto</strong> → <strong>Sezioni</strong>. Su un telefono, controlla <strong>Altro</strong> se la barra delle schede è piena.",
+      "Chiunque possa aprire il progetto può impostare la propria scorciatoia. Un progetto archiviato o un progetto a cui perdi l'accesso scompare dalla tua navigazione."
     ]
   },
   "archive": {
@@ -151,5 +151,13 @@
       "alt": "Una finestra intitolata Archiviare il lancio del menu Primavera? che spiega che tutto può ancora essere consultato ma nessuno può modificarlo, con i pulsanti Annulla e Archivia progetto.",
       "caption": "Archiviare mantiene tutto leggibile."
     }
+  },
+  "activity": {
+    "title": "Trova il lavoro recente e i documenti",
+    "items": [
+      "Apri <strong>Overview</strong> e guarda sotto i riquadri. <strong>Il tuo lavoro</strong> mostra i ticket aperti assegnati a te. Se non ne hai, la lista mostra i ticket <strong>Da fare</strong> se ce ne sono, poi <strong>Lavoro aperto</strong>.",
+      "Scegli un ticket per aprirlo sulla sua bacheca. Usa i nomi delle bacheche sopra la lista per vedere il resto del lavoro. I conteggi <strong>Scaduto</strong>, <strong>Urgente</strong>, <strong>Fallito</strong> e <strong>In attesa di approvazione</strong> segnalano il lavoro che richiede attenzione.",
+      "<strong>Documenti recenti</strong> mostra i documenti modificati più recentemente. Scegli uno per aprirlo, o scegli <strong>Docs</strong> per esplorare le cartelle del progetto."
+    ]
   }
 }

@@ -59,7 +59,16 @@
   "linear": {
     "title": "Team Linear su più bacheche",
     "text": [
-      "Una connessione Linear può importare un intero team o progetti Linear selezionati, e inviare ciascun progetto a una bacheca propria, in questo progetto o in un altro. Solo la persona che ha collegato l’account Linear può configurarlo. Su quelle bacheche le colonne sono gestite da Linear: i loro nomi, l’ordine e i nuovi stati seguono Linear, e gli spostamenti usano lo stato Linear esatto."
+      "Se hai collegato l'account Linear, apri <strong>Fonti collegate</strong>, seleziona la fonte Linear salvata e trova <strong>Linear boards</strong>. La configurazione usa l'account già collegato."
+    ],
+    "steps": [
+      "In <strong>Cosa importare</strong>, scegli <strong>Team Linear completo</strong> o <strong>Progetti Linear selezionati</strong>. Per i progetti selezionati, seleziona i progetti Linear che vuoi importare.",
+      "Scegli il progetto Nessie e un pannello per ogni route. Scegli un pannello esistente idoneo o <strong>Crea un pannello separato</strong>.",
+      "Imposta le destinazioni per <strong>Generale</strong> e <strong>Tutti</strong>. Per un'importazione di team completo, <strong>Generale</strong> contiene i problemi senza una route di progetto attiva. <strong>Tutti</strong> mostra i problemi che il lettore può accedere attraverso i pannelli con route.",
+      "Scegli <strong>Crea Linear boards</strong>. Quando torni a questa configurazione, le modifiche alle route salvate vengono salvate mentre le fai."
+    ],
+    "after": [
+      "Linear controlla i nomi e l'ordine delle colonne. Per spostare un ticket, trascinalo o usa il campo <strong>Colonna</strong>. Scegli uno stato attuale dal workflow di Linear di quel ticket."
     ]
   },
   "remove": {
@@ -103,6 +112,20 @@
       "Puoi anche configurare la regola da solo: <strong>Admin</strong> → <strong>Automazioni</strong> → <strong>Nuovo trigger</strong>. Scegli l’agente, <strong>Evento</strong>, poi <strong>Nuova issue GitHub</strong>.",
       "Qualificano solo le issue create dopo l’installazione della regola. L’importazione di issue più vecchie, i commenti, le modifiche e le consegne di webhook ripetute non avviano un altro smistamento. Ogni issue in arrivo ottiene una propria conversazione nel canale scelto.",
       "L’agente può confrontare i ticket del progetto e modificare le etichette, la priorità, i commenti e lo stato di chiusura della issue in arrivo. Etichette, commenti e chiusura vengono riscritti su GitHub. La priorità resta in Nessie. Lo smistamento non dà all’agente accesso ai computer né avvia lavoro di implementazione."
+    ]
+  },
+  "githubWorkflow": {
+    "title": "Sposta le issue di GitHub attraverso una board del repository",
+    "text": [
+      "Una board dedicata a un repository di GitHub inizia con <strong>Aperto</strong>, <strong>In corso</strong> e <strong>Chiuso</strong>. Se la board contiene già ticket locali o altre fonti, mantiene il suo layout."
+    ],
+    "items": [
+      "Sposta un'issue in <strong>In corso</strong> per aggiungere l'etichetta <code>in-progress</code> in GitHub.",
+      "Spostala in <strong>Aperto</strong> per rimuovere l'etichetta e riaperta l'issue se era chiusa.",
+      "Spostala in <strong>Chiuso</strong> per rimuovere l'etichetta e chiudere l'issue in GitHub."
+    ],
+    "after": [
+      "Questi spostamenti richiedono <strong>Lettura e scrittura</strong>. Quando qualcuno chiude un'issue in GitHub, essa appare in <strong>Chiuso</strong> indipendentemente dal modo in cui è stata chiusa o dal fatto che abbia ancora l'etichetta di progresso."
     ]
   }
 }

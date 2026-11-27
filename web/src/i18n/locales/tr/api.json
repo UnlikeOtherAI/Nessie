@@ -1,8 +1,8 @@
 {
   "what": {
     "heading": "API nedir",
-    "oneApi": "Nessie’nin tek bir HTTP API’si vardır. Yönetici web uygulaması, macOS ve iOS istemcileri ile Nessie Computer, hepsi bunun sıradan istemcileridir ve yapabildikleri hiçbir şeye başka bir yoldan ulaşılamaz. Fastify sunucusu üzerinde çalışan bir JSON API’dir, GraphQL değildir ve ayrı bir “herkese açık” alt kümesi yoktur: kendi betiklerinizin çağırdığı yüzey, ürünün çağırdığı yüzeyle aynıdır.",
-    "versioning": "Yolda bir sürüm bölümü yoktur. Her rota <code>/api</code> altındadır; tek istisnalar gelen MCP uç noktası <code>POST /mcp</code> ve birkaç <code>/.well-known/</code> keşif belgesidir. Uyumluluk yalnızca alan eklenerek sağlanır; bu yüzden tanımadığı şeyleri yok sayan bir istemci çalışmaya devam eder."
+    "oneApi": "The Nessie HTTP API returns JSON. Kullanın routes ve istek formats described here for integrations that sign içinde as bir person.",
+    "versioning": "The HTTP routes described here use <code>/api</code> ile no sürüm segment. Remote MCP clients use <code>POST /mcp</code> ve its discovery belgeler."
   },
   "baseUrl": {
     "heading": "Temel URL",
@@ -12,11 +12,11 @@
   "auth": {
     "heading": "Kimlik doğrulama",
     "intro": "Özellikle herkese açık tanımlanmış küçük bir rota kümesi dışındaki her istek, standart başlıkta bir erişim belirteci taşır:",
-    "token": "Belirteç, API’nin ürettiği imzalı bir JWT’dir. Kısa ömürlüdür — varsayılan olarak otuz dakika (<code>NESSIE_AUTH_TOKEN_TTL</code>) — ve sıradan bir çağıranın sunduğu tek kimlik bilgisidir. <strong>Nessie’de uzun ömürlü kişisel API anahtarı yoktur.</strong> Bir betiğin API’yi çağırmasını istiyorsanız, bir kişinin tarayıcısının yaptığı gibi oturum açar ve belirtecini ilerledikçe yeniler.",
+    "token": "The API issues bir short-lived session token after sign-içinde. Kullanın that token as sizin bearer credential ve renew sizin session as needed. <strong>erişim keys</strong> içinde Nessie stores secrets for tools ve integrations. İçiçinde HTTP API erişim, use sign-içinde flow below.",
     "getting": {
       "heading": "Belirteç almak",
       "session": "<code>POST /api/auth/session</code> bir oturum üretir. Erişim belirtecini ve çağıranın kimliğini yanıtlar; yenileme belirtecini ise ayrı bir HTTP-only çerez olarak ayarlar.",
-      "modes": "Kim olduğunuzu nasıl kanıtladığınız, örneğin kurulumun nasıl dağıtıldığına bağlıdır. <code>local</code> modunda çalışan bir örnek e-posta ve parola kabul eder. <code>hosted</code> ya da <code>selfHosted</code> bir örnekte parolayla oturum açma <code>403 PASSWORD_AUTH_DISABLED</code> ile tamamen reddedilir ve tek giriş yolu yapılandırılmış kimlik sağlayıcısıdır; böylece hesap, yanında ikinci ve daha zayıf bir kimlik yolu geliştiremez."
+      "modes": "Kullanın configured identity provider üzerinde hosted ve enterprise deployments. Local mode accepts bir e-posta ve password only for bir local hesap içinde bir kuruluş olmadan bir external identity binding."
     },
     "sso": {
       "heading": "Bir kimlik sağlayıcısı üzerinden oturum açma",
@@ -27,7 +27,7 @@
     },
     "renewing": {
       "heading": "Bir oturumu yenileme",
-      "cookie": "Yenileme belirteci hiçbir zaman bir yanıt gövdesinde bulunmaz. <code>nessie_refresh</code> adlı, <code>/api/auth</code> yoluna kapsamlı, HTTP-only bir çerez olarak ayarlanır; varsayılan geçerlilik süresi otuz gündür (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Bu çerezle <code>POST /api/auth/refresh</code> çağrıldığında o tüketilir, yeni bir erişim belirteci verilir ve yerine yeni bir çerez ayarlanır — belirteçler döner; bu yüzden çalınmış bir belirteç yalnızca gerçek istemci bir sonraki yenilemesine kadar geçerlidir.",
+      "cookie": "The renewal token olur set as bir HTTP-only <code>nessie_refresh</code> cookie under <code>/api/auth</code>. A successful <code>POST /api/auth/refresh</code> consumes cookie ve issues bir yeni erişim token ve cookie. Kullanın en son cookie üzerinde sizin sonraki renewal.",
       "slots": "Birden fazla hesapla oturum açmış bir tarayıcı, her oturum açma için <slotCookie/> adlı bir çerez tutar ve bir isteğin hangisiyle ilgili olduğunu <code>x-nessie-account-slot</code> başlığıyla belirtir. Böyle bir başlık göndermeyen istemci <code>nessie_refresh</code> ile ilgilidir; komut satırı istemcisinin ihtiyacı olan tek şey budur.",
       "cookieJar": "Bu yüzden bir komut satırı istemcisinin bir çerez kavanozuna ihtiyacı vardır. <code>curl</code> ile bu, oturum açma çağrısında <code>--cookie-jar</code> ve yenilemede <code>--cookie</code> demektir; aşağıdaki örnekte olduğu gibi."
     },
@@ -39,6 +39,23 @@
       "heading": "Oturum belirteci olmayan kimlik bilgileri",
       "body": "Başka iki taşıyıcı kimlik bilgisi vardır ve ikisi de genel amaçlı bir anahtar değildir. Bir ses cihazı kimlik bilgisi yalnızca sesli arama rotalarında kabul edilir; bir ajan erişim kimlik bilgisi yalnızca MCP uç noktasında kabul edilir. Bunlardan birini başka bir yerde sunmak, kimlik bilgisinin adını belirten bir <code>403</code> ile reddedilir; daha zayıf bir oturum olarak yeniden denenmez. Ajan kimlik bilgisinin nasıl verildiği için bkz. <mcp>MCP ve bağlı araçlar</mcp>."
     }
+  },
+  "firstRequest": {
+    "title": "Kontrol edin sizin API connection",
+    "text": [
+      "Deneyin herkese açık health endpoint içiçinde check API host before sending bir token. İçiçinde enterprise hosting, substitute sizin deployment’s API host."
+    ],
+    "after": [
+      "Sonra signing içinde, call <code>GET /api/auth/me</code> ile sizin session bearer token ve check returned identity ve ekip before reading veya writing ekip data. Tutun bearer token ve renewal cookie içinde sizin client’s özel storage. İçiçinde bir AI app that uses MCP, follow <mcp>MCP ve connected tools</mcp>."
+    ]
+  },
+  "recovery": {
+    "title": "Recover API erişim",
+    "items": [
+      "İçiçinde <code>TOKEN_EXPIRED</code> veya <code>REFRESH_REAUTH_REQUIRED</code> üzerinde bir istek, try renewing once ile geçerli renewal cookie. Kaydedin replacement cookie ve use yeni erişim token.",
+      "Eğer renewal asks for sign-içinde, veya session olur revoked, başlat sign-içinde again. Eğer ekip erişim olur removed, ask ekip administrator içiçinde check sizin membership.",
+      "İçiçinde <code>429 RATE_LIMITED</code>, wait for saat içinde <code>Retry-Sonra</code>. Ne zaman retrying bir mesaj submission, reuse its original <code>Idempotency-Key</code> içiçinde avoid posting bir duplicate."
+    ]
   },
   "envelope": {
     "heading": "Yanıt zarfı",
@@ -87,7 +104,7 @@
   },
   "families": {
     "heading": "Kaynak aileleri",
-    "intro": "Bin’den fazla uç nokta vardır; bunların hepsini listelemek çok fazla olurdu. Aileler halinde gruplanırlar ve bir ailenin önekini öğrendiğinizde tekil rotalar öngörülebilir olur — önekte bir koleksiyon, altında bir kayıt ve <code>POST</code> alt yolları olarak adlandırılmış işlemler.",
+    "intro": "Bunlar prefixes group related routes. Kullanın documented contract for particular route siz call.",
     "columns": {
       "family": "Aile",
       "prefix": "Önek",

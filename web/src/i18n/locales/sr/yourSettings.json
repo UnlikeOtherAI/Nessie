@@ -1,5 +1,5 @@
 {
-  "intro": "Vaša podešavanja sadrže ono što je samo vaše: kako izgledate, šta vaš tim vidi iz vašeg kalendara, povezane naloge i sačuvane ključeve. Niko drugi ih ne može promeniti umesto vas.",
+  "intro": "Otvorite Vaše postavke da biste promijenili profil, izmenili aplikaciju i odabrali kako vas Nessie obavještava.",
   "sections": {
     "where": {
       "title": "Gde to pronaći",
@@ -9,8 +9,51 @@
       "items": [
         "<strong>Profil</strong> — kako izgledate.",
         "<strong>Povezani nalozi</strong> → <strong>E-pošta</strong> — vaši nalozi e-pošte i kalendara te ono što vaš tim vidi iz vašeg kalendara.",
-        "<strong>Obaveštenja</strong> — šta stiže u vaše zvono i na vaše uređaje.",
+        "<strong>Izgled</strong> — boje, navigacija, veličina teksta i druge postavke prikaza.",
+        "<strong>Obavijesti</strong> — koje se obaveštenja dostavljaju i kada.",
         "<strong>Bezbednost</strong> → <strong>Pristupni ključevi</strong> — ključevi i prijave sačuvani za integracije."
+      ]
+    },
+    "appearance": {
+      "title": "Promijenite izgled Nessie",
+      "items": [
+        "Otvorite <strong>Vaše postavke</strong> → <strong>Izgled</strong> → <strong>Boje</strong> da biste odabrali <strong>Temu</strong> za svoj račun.",
+        "U odeljku <strong>Stilovi</strong> izaberite <strong>Veličinu teksta</strong> ili <strong>Stil navigacije</strong>. <strong>Klasični</strong> prikazuje razgovore agenta uz razgovor. <strong>Stablo</strong> ih prikazuje ispod agenta u lijevom izborniku i otvara dokumente kao stablo.",
+        "Ako je podržano, promijenite <strong>Ikonu aplikacije</strong> u odeljku <strong>Stilovi</strong>."
+      ],
+      "after": [
+        "<strong>Portreti agenata</strong> prikazuju postavke portreta tima. Vlasnici i administratori organizacije mogu ih promijeniti za tim."
+      ]
+    },
+    "navigation": {
+      "title": "Promijenite redoslijed navigacije i dodajte prečace projekata",
+      "steps": [
+        "Otvorite <strong>Vaše postavke</strong> → <strong>Izgled</strong> → <strong>Odjeljci</strong>.",
+        "Povucite odeljak da biste ga premjestili ili koristite kontrole za pomicanje gore i dolje.",
+        "Pritisnite <strong>Dodaj projekt</strong>, izaberite projekt i pritisnite <strong>Dodaj prečac</strong> da biste ga stavili u navigaciju. Kada vam prečac više nije potreban, koristite kontrolu za uklanjanje pored njega."
+      ],
+      "after": [
+        "Vaš redoslijed i prečaci spremaju se za ovaj tim i prate vas na svim uređajima."
+      ]
+    },
+    "notifications": {
+      "title": "Izaberite koje vam obaveštenja stižu",
+      "text": [
+        "Otvorite <strong>Vaše postavke</strong> → <strong>Obavijesti</strong>. Iste su kontrole dostupne i u odeljku <strong>Profil</strong>. Promjene se spremaju čim ih napravite."
+      ],
+      "items": [
+        "U odeljku <strong>Push</strong> pomoću opcije <strong>Push omogućen</strong> upravljajte dostavom. U odeljku <strong>Obavijesti me o</strong> izaberite vrste koje želite, primjerice <strong>Poruke kanala</strong> ili <strong>Spominjanja</strong>. Isključite <strong>Prikaži tekst poruke</strong> da biste uklonili tekst poruke iz push obaveštenja.",
+        "Uključite <strong>Tihe sate</strong> i izaberite <strong>Početak</strong>, <strong>Završetak</strong> i <strong>Vremensku zonu</strong> da biste prema rasporedu utišali dostavu.",
+        "Za pauzu na svim svojim uređajima Nessie koristite <strong>Način fokusiranja</strong> → <strong>Pauziraj ometanja</strong>. Time se pauziraju push obaveštenja, značke aplikacije i isticanje nepročitanog dok to ne isključite.",
+        "U podržanom pregledniku uključite <strong>Obavijesti preglednika</strong> i dozvolite obaveštenja kada ih preglednik zatraži. Ako ste ih ranije blokirali, promijenite dozvolu u postavkama preglednika."
+      ]
+    },
+    "muteConversation": {
+      "title": "Utišajte ili ponovo uključite razgovor",
+      "steps": [
+        "Otvorite razgovor i otvorite <strong>Pojedinosti</strong> → <strong>Obavijesti</strong>.",
+        "Uključite <strong>Utišaj ovaj razgovor</strong>.",
+        "Da biste poništili, vratite se u postavke razgovora ili otvorite <strong>Vaše postavke</strong> → <strong>Obavijesti</strong> → <strong>Utišani razgovori</strong> i pritisnite <strong>Uključi zvuk</strong> pored njega."
       ]
     },
     "appear": {
@@ -32,7 +75,8 @@
         "U odeljku <strong>Povezani nalozi</strong> → <strong>E-pošta</strong> podešavanje <strong>Šta vaš tim vidi iz vašeg kalendara</strong> određuje koliko vašeg povezanog kalendara vide kolege. Čuva se kada pritisnete i važi za sve timove organizacije."
       ],
       "items": [
-        "<strong>Sve</strong> — naslov, vreme i mesto svakog događaja. Događaji koje ste označili kao privatne prikazuju se samo kao zauzeto.",
+        "<strong>Naslovi, mesta i gosti</strong> — pojedinosti događaja, uključujući goste.",
+        "<strong>Naslovi i mesta</strong> — pojedinosti događaja bez spiska gostiju. Događaji koje ste označili privatnima prikazuju se samo kao zauzeto.",
         "<strong>Samo zauzetost</strong> — kada ste zauzeti, i ništa o tome šta je to. Ovde svi počinju.",
         "<strong>Ništa</strong> — ništa iz vašeg kalendara."
       ],

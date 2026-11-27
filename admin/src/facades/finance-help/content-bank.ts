@@ -9,7 +9,8 @@ const importFields = {
 }
 const csv = entry(own('terms.csv'), 'bank.csv')
 const matchLine = entry(fin('bank.unmatched'), 'reconciliation.unmatched', { candidates: fin('bank.candidates'),
-  match: matchAction, transactions: fin('bank.viewTransactionList') })
+  match: matchAction, combine: fin('bank.combine'), transactions: fin('bank.viewTransactionList') })
+const combineLine = entry(fin('bank.combine'), 'statementLine.combine', { confirm: fin('bank.matchSelected') })
 const closeStatement = entry(fin('bank.statements'), 'reconciliation.statements', { close: fin('bank.action.close'),
   difference: fin('bank.difference') })
 
@@ -20,6 +21,7 @@ export const bankHelp: Record<BankHelpPage, FinanceHelpPageContent> = {
     group('upload', [entry(importAction, 'reconciliation.import', importFields), csv]),
     group('reconcile', [
       matchLine,
+      combineLine,
       entry(fin('bank.matched'), 'reconciliation.matched', { view: fin('bank.viewTransaction'),
         unmatch: fin('cash.action.unmatch'), statements: fin('bank.statements'), reopen: fin('bank.action.reopen'),
         order: fin('bank.reopenOrder') }),
@@ -42,7 +44,10 @@ export const bankHelp: Record<BankHelpPage, FinanceHelpPageContent> = {
   statementLine: { title: fin('bank.line'), summary: own('statementLine.summary'), groups: [group('reconcile', [
     entry(fin('bank.candidates'), 'statementLine.candidates', { match: matchAction }),
     entry(fin('bank.findTransaction'), 'statementLine.find'),
-    entry(fin('bank.viewTransactionList'), 'statementLine.missing'),
+    combineLine,
+    entry(fin('bank.viewTransactionList'), 'statementLine.missing', { combine: fin('bank.combine') }),
+    entry(fin('bank.matchSelected'), 'statementLine.groupRequest', { before: fin('bankHistory.before'),
+      after: fin('bankHistory.after'), confirm: fin('bank.matchSelected'), decline: 'emailTriggerReplies:decline' }),
     entry(fin('cash.action.unmatch'), 'statementLine.unmatch', { statements: fin('bank.statements'),
       reopen: fin('bank.action.reopen'), order: fin('bank.reopenOrder') }),
     entry(fin('bank.statement'), 'statementLine.statement'),

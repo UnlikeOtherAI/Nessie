@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computer, kontrol ettiğiniz bir bilgisayarı Nessie’ye bağlar. Dosyalarının ve programlarının kullanılması gereken işletim sistemi hesabı altına kurun.",
+  "intro": "Install Nessie Computer üzerinde machine that will do çalışma, under hesap that owns folders ve programs siz want içiçinde use. It connects içiçinde sizin Nessie ekip. Hosting Nessie platform itself olur bir separate enterprise setup.",
   "downloads": "İndirmeler",
   "guide": "Nessie Computer kurulumu",
   "macos": {
@@ -9,19 +9,53 @@
   },
   "windows": {
     "heading": "Windows için Nessie Computer",
-    "body": "Windows 10 22H2 veya üzeri, x64 gerekir. MSI dosyasını açın, kurulumu onaylayın ve Başlat’tan Nessie Computer’ı açın. Simge, bildirim alanının gizli simgeleri arasında olabilir."
+    "body": "Requires Windows 10 22H2 veya later, x64. Açın MSI ve check that publisher olur UnlikeOtherAI s.r.o. before approving. Açın Nessie Computer şuradan başlat. Its icon ebilir olur under notification area’s hidden icons."
   },
-  "linux": "Sürümler sayfasından uygun Linux paketini indirin, ardından komutu paketi kaydettiğiniz klasörden çalıştırın.",
+  "linux": "Download x64 package ve run command şuradan folder where siz saved it. Linux setup uses command line.",
   "debianHeading": "Debian ve Ubuntu",
   "fedoraHeading": "Fedora",
-  "linuxServices": "Linux arka plan hizmetleri systemd gerektirir. Paketler çalışma zamanını içerir; APT ya da DNF, Git ve tmux’u bağımlılık olarak kurar.",
+  "linuxServices": "Kullanın x64 RPM üzerinde Fedora. Linux background services require systemd. The packages içer runtime, ve APT veya DNF installs Git ve tmux.",
   "cli": "Kurulumdan sonra yeni bir terminal açın ve komutu kontrol edin.",
   "pair": {
     "heading": "Bir ekip bağlayın",
-    "intro": "Uygulamadaki kodu kullanarak bilgisayarı Nessie’de istediğiniz takıma ekleyin. Ajanlar çalışmadan önce erişim izinlerini gözden geçirin. Özel adres kullanan bir kurumsal sunucu için Yönetim › Bilgisayarlar altında gösterilen adresi kopyalayın.",
-    "permissions": "Yeni bir ekip, UnlikeOtherAI, Claude Code, Codex ve T3 Code uygulamalarını çalıştırabilir; başka herhangi bir program önce bilgisayarda sizi sorar ve orada bir kez izin ver, her zaman izin ver ya da izin verme diye yanıtlarsınız. Bilgisayarda kurulu her yerel uygulama, kapatmadığınız sürece kullanılabilir. Klasörler, programlar, web siteleri ve yerel uygulamalar yalnızca bu bilgisayarda, Erişim altında ayarlanır ve Nessie bunları değiştiremez. Ekipteki hangi kişilerin ve ajanların onu kullanabileceğine Nessie karar verir. Değişiklikler yeniden başlatmaya gerek kalmadan hemen uygulanır.",
+    "intro": "Sign içinde içiçinde Nessie ve select ekip siz want içiçinde connect. Eğer sizin kuruluş hosts Nessie, open <strong>yönetici</strong> › <strong>Computers</strong> › <strong>Ekleyin bir computer</strong> for its server address.",
+    "permissions": "In Nessie Computer, select ekip ve open <strong>erişim</strong>. Ekleyin folders ajanlar need under <strong>Folders</strong>. Under <strong>Programs</strong>, use <strong>Yalnızca these programs</strong> içiçinde limit which programs run as sizin hesap. Review <strong>Websites</strong> ve <strong>Local apps</strong> for that ekip too. On command line, use erişim commands below. In Nessie, use computer’s <strong>kişiler</strong> ve <strong>ajanlar</strong> tabs içiçinde decide who ebilir use it.",
     "next": "Sırada, ona iş verin: <development>Geliştirme</development>, bir ajanın bilgisayarı nasıl kullanacağını, ona görevler nasıl göndereceğinizi ve kodlama oturumlarını nasıl yanıtlayacağınızı gösterir. Ajanları orada Codex, Claude Code ya da barındırdığınız bir modelle çalıştırmak için bkz. <localModels>kendi bilgisayarlarınızdaki yapay zekâ modelleri</localModels>.",
-    "recovery": "Aynı ekibi tekrar eklemek mevcut bağlantısını ve izinlerini korur. Bağlantı yeniden kurulduğunda iptal işlemi otomatik olarak tamamlanır. Windows'ta npm üzerinden yüklenen Claude Code ve Codex otomatik olarak algılanır."
+    "steps": [
+      "On Mac veya Windows, open Nessie Computer ve choose <strong>Ekleyin another ekip</strong>. kopya eight-digit code. İçiçinde bir kuruluş’s own server, choose <strong>Own Nessie server</strong> ve enter its address first. On Linux, run command below.",
+      "In Nessie, go içiçinde <strong>yönetici</strong> › <strong>Computers</strong> ve choose <strong>Ekleyin bir computer</strong>, veya choose <strong>Açın Nessie içiçinde finish</strong> içinde pairing dialog.",
+      "Enter code ve choose <strong>Continue</strong>. Kontrol edin computer ad ve selected ekip, then choose <strong>Connect</strong>. The code works once ve expires after ten minutes. Eğer it expires, choose <strong>Get bir yeni code</strong> içinde Nessie Computer.",
+      "Tutun Nessie Computer open ve machine awake while Nessie tests connection. Ne zaman siz gör <strong>Computer connected</strong>, review folders ve programs shown."
+    ],
+    "desktop": "In Nessie Desktop üzerinde Windows veya Linux, if install tab offers <strong>Connect this computer</strong>, choose it içiçinde connect machine siz olur using."
   },
-  "startupHeading": "Başlangıç, durum ve güncellemeler"
+  "startupHeading": "Başlangıç, durum ve güncellemeler",
+  "reconnect": {
+    "title": "Get bir computer back online",
+    "text": [
+      "Açın <computers>Computers</computers> içinde Nessie ve select machine. Kontrol edin its durum ve when it olur last seen."
+    ],
+    "terms": [
+      {
+        "term": "Türkçe: Offline",
+        "meaning": "Wake computer, check its network connection ve open Nessie Computer. Seçiçinde affected ekip. Eğer it says <strong>Paused</strong>, choose <strong>Resume</strong>. Eğer Nessie Computer asks siz içiçinde <strong>Connect again</strong>, follow that prompt. On Linux use <code>nessie-computer durum</code>."
+      },
+      {
+        "term": "Türkçe: Turned off",
+        "meaning": "In Nessie, open <strong>Kapatın veya kaldır</strong> ve choose <strong>Açın</strong>. Eğer computer olur paused locally, resume it üzerinde machine."
+      },
+      {
+        "term": "Türkçe: Disconnected",
+        "meaning": "Pair machine again. The önceki connection ve its permissions cannot olur resumed."
+      },
+      {
+        "term": "Türkçe: Problem",
+        "meaning": "Açın Nessie Computer üzerinde affected machine ve read mesaj for that ekip. Eğer bir local ayarlar change failed, use <strong>Deneyin again</strong> when prompted."
+      }
+    ],
+    "after": [
+      "Eğer siz ekle bir ekip that olur already connected, Nessie Computer opens its existing connection ve keeps its permissions. Eğer siz cancel pairing while offline, siz ebilir close dialog. Cancellation finishes when connection returns."
+    ]
+  },
+  "startup": "On Mac ve Windows, use <strong>ayarlar</strong> › <strong>Açın Nessie Computer when I log içinde</strong> if siz want it içiçinde başlat at sign-içinde. <strong>Restart bir ekip if it stops</strong> restarts bir interrupted connection. A ekip siz pause stays paused until siz resume it."
 }

@@ -46,9 +46,13 @@ test('every default is exactly one of restored or protected', () => {
 
 const rulesPrisma = (seedKey: string | null | undefined) => {
   const deleted: string[] = []
+  const rule = seedKey === undefined ? null : { seedKey, resourceType: seedKey?.split(':')[1] ?? 'channel' }
   const prisma = {
     policyRule: {
-      findFirst: async () => (seedKey === undefined ? null : { seedKey }),
+      findFirst: async ({ where }: { where: { organizationId: string; resourceType?: string } }) => {
+        const matchesResource = !where.resourceType || where.resourceType === rule?.resourceType
+        return where.organizationId === ORG && matchesResource ? rule : null
+      },
       delete: async ({ where }: { where: { id: string } }) => {
         deleted.push(where.id)
         return {}

@@ -1,7 +1,7 @@
 {
   "needs": {
-    "heading": "Co przygotować przed rozpoczęciem",
-    "intro": "Ten przewodnik jest przeznaczony dla klientów korporacyjnych wdrażających platformę Nessie we własnej infrastrukturze organizacji. Aby agenci pracowali na Twoim komputerze, <computers>zainstaluj Nessie Computer</computers> i połącz go ze swoim zespołem. Wdrożenia korporacyjne wymagają następujących usług. Aby przygotować wdrożenie z naszym wsparciem, napisz do <email/>.",
+    "heading": "Uruchom platformę na infrastrukturze przedsiębiorstwa",
+    "intro": "Klienci Enterprise mogą wdrażać platformę Nessie na infrastrukturze swojej organizacji. W sprawie pomocy przy wdrożeniu napisz do <email/>. Aby umożliwić agentom pracę na własnym komputerze, <computers>zainstaluj Nessie Computer</computers> i połącz go z zespołem.",
     "items": [
       "<strong>PostgreSQL z <code>pgvector</code>.</strong> Jest wymagany i nie można go zastąpić: migracje wykonują <code>CREATE EXTENSION vector</code> i tworzą kolumny <code>vector(1024)</code>. Produkcja używa <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 i pnpm.</strong> Każdy Dockerfile w <code>infrastructure/docker/</code> bazuje na <code>node:22-slim</code>, a repozytorium przypina wersję menedżera pakietów w głównym <code>package.json</code> (<code>pnpm@10.22.0</code>).",
@@ -92,14 +92,15 @@
     "accounting": "Wewnętrzne rozliczanie wydatków Nessie — rejestr tokenów dla każdej organizacji i kontrola budżetu — nie zależy od wybranego punktu końcowego i działa tak samo z podpisanym przypisaniem każdego wywołania lub bez niego."
   },
   "signIn": {
-    "mobileLaunch": "Gdy otworzysz Nessie na telefonie lub tablecie, podczas uruchamiania aplikacji zobaczysz ilustrację ze wstążkami.",
+    "mobileLaunch": "Gdy otworzysz Nessie na telefonie lub tablecie, podczas uruchamiania aplikacji zobaczysz ilustrację ze wstążkami. Na iPhonie sesja jest przywracana automatycznie po otwarciu kanałów. Jeśli trzeba zalogować się ponownie, aplikacja otworzy ekran logowania. Wszystkie karty korzystają z tej samej sesji. Wybierz zespół u góry ekranu, aby zmienić go w całej aplikacji. Gdy zmienisz motyw lub tryb skupienia na jednym urządzeniu, zmiana pojawi się także na innych urządzeniach, na których się zalogowano.",
     "heading": "Logowanie",
-    "intro": "Nessie uwierzytelnia osoby przez UnlikeOtherAI, które zarządza również strukturą organizacji i zespołów. Strona logowania panelu administracyjnego wyświetla jeden przycisk „Login / Register”. Jeśli po otwarciu aplikacji Nessie na telefonie pojawi się prośba o zalogowanie, użyj dotychczasowego konta.",
+    "intro": "Na telefonie lub tablecie używaj tego samego konta UnlikeOtherAI, którego używasz z Nessie Cloud w przeglądarce.",
     "flow": "Integracja wykorzystuje przepływ config-JWT zamiast standardowego OIDC: API udostępnia podpisany dokument konfiguracji RS256 pod <code>GET /api/auth/sso/config</code> i odpowiadający mu JWKS pod <code>GET /.well-known/jwks.json</code>, oba na hoście API. Konfigurację wykonuje się raz: wygeneruj parę kluczy RSA-2048 i ustaw <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> i <code>UOA_CONTACT_EMAIL</code>; kliknij przycisk, aby wysłać prośbę o integrację; po jej zatwierdzeniu na adres kontaktowy zostanie wysłany jednorazowy link zawierający sekret klienta; ustaw <code>UOA_CLIENT_SECRET</code> i uruchom ponownie API. <code>kid</code> musi być unikalny dla każdej domeny.",
     "iphoneDuo": "Rozłóż i obróć iPhone’a Duo, aby korzystać z Nessie w orientacji pionowej lub poziomej. Ekran zewnętrzny pozostaje w orientacji pionowej. Na obu ekranach wszystkie dostępne sekcje są na pasku bocznym.",
     "switchHeading": "Przełączanie zespołów",
     "switchSteps": "Wybierz ikonę zespołu w Nessie, a następnie zespół z listy. Podczas przełączania zespołu Nessie korzysta z bieżącej sesji. Jeśli zespół wymaga ponownego zalogowania, Nessie otwiera stronę logowania. Bieżący zespół jest oznaczony haczykiem.",
-    "switchRecovery": "Przed zalogowaniem się lub ponowieniem próby poczekaj, aż pasek postępu zniknie. Jeśli pojawi się błąd połączenia, poczekaj i spróbuj ponownie otworzyć zespół. Zaloguj się ponownie tylko wtedy, gdy Nessie o to poprosi. Jeśli zespół jest niedostępny, poproś administratora organizacji o sprawdzenie Twojego dostępu."
+    "switchRecovery": "Przed zalogowaniem się lub ponowieniem próby poczekaj, aż pasek postępu zniknie. Jeśli pojawi się błąd połączenia, poczekaj i spróbuj ponownie otworzyć zespół. Zaloguj się ponownie tylko wtedy, gdy Nessie o to poprosi. Jeśli zespół jest niedostępny, poproś administratora organizacji o sprawdzenie Twojego dostępu.",
+    "enterpriseHeading": "Konfiguruj pojedyncze logowanie UnlikeOtherAI"
   },
   "domain": {
     "heading": "Udostępnianie pod domeną z TLS",
@@ -124,7 +125,7 @@
   "upgrading": {
     "heading": "Aktualizacja",
     "steps": "Aktualizacja polega na wykonaniu <code>prisma migrate deploy</code> na istniejącej bazie, następnie wprowadzeniu danych początkowych i wykonaniu <code>reconcile</code>. To te same trzy polecenia co przy pierwszym wdrożeniu.",
-    "appUpdate": "W aplikacji Nessie otwórz menu swojego awatara → Aktualizuj, aby ponownie otworzyć dostępną aktualizację, nawet po wybraniu Nie teraz.",
+    "appUpdate": "W aplikacji Nessie otwórz menu swojego awatara → Aktualizuj, aby ponownie otworzyć dostępną aktualizację, nawet po wybraniu Nie teraz. Po aktualizacji sesja na tym samym koncie pozostaje aktywna.",
     "tested": "Testowana jest ścieżka rzeczywistej aktualizacji istniejącego wdrożenia, a nie nowej bazy: CI przywraca migawkę sprzed dwudziestu migracji, aktualizuje ją do bieżącej wersji, sprawdza schemat i wykonuje test dymny podstawowych tabel. Każde wydanie z tego zakresu jest sprawdzonym punktem wyjścia aktualizacji. Foldery migracji są niezmienne po zatwierdzeniu, a lint przerywa budowanie, jeśli któryś zostanie przemianowany, przenumerowany, usunięty lub zmodyfikowany, ponieważ każda z tych zmian psuje <code>migrate deploy</code> dla bazy, która zapisała już poprzedni wpis.",
     "parked": "<strong>Jedna nieudana migracja blokuje każde kolejne wdrożenie.</strong> <code>migrate deploy</code> zatrzymuje się przy pierwszym błędzie i odrzuca każdą późniejszą migrację z kodem <code>P3009</code>, więc instalacja pozostaje na starej wersji, dopóki ktoś ręcznie nie usunie blokady. Produkcja projektu przez cały dzień odrzucała w ten sposób wszystkie wdrożenia. Usunięcie blokady wymaga potwierdzenia, że nieudana migracja rzeczywiście została wycofana — żaden z tworzonych przez nią obiektów nie powinien istnieć, a wszystkie zmieniane obiekty powinny zachować pierwotny stan — i dopiero wtedy oznaczenia jej jako wycofanej. Nie dotyczy to migracji zastosowanej częściowo.",
     "backupGap": "Repozytorium nie dokumentuje tworzenia i przywracania kopii zapasowych samodzielnie hostowanego wdrożenia Compose, więc ta strona nie opisuje takiej procedury."
@@ -136,5 +137,25 @@
     "cloud": "Dla chmury zarządzanej repozytorium zawiera konfigurację Terraform w <code>infrastructure/terraform/</code> dla Google Cloud: API jako usługę Cloud Run z co najmniej jedną instancją — utrzymuje ona stałego klienta Postgres <code>LISTEN</code> i wykonuje przeglądy konserwacyjne, więc skalowanie do zera zatrzymuje dostarczanie zdarzeń w czasie rzeczywistym — workera jako pulę workerów Cloud Run, ponieważ nie nasłuchuje na porcie i usługa Service nigdy nie osiągnęłaby gotowości, zadanie migracji warunkujące każde wdrożenie, Cloud SQL for PostgreSQL 17 oraz zasobnik GCS dostępny przez backend zgodny z S3.",
     "unwalked": "<strong>Ta ścieżka została opisana, ale nie została sprawdzona w praktyce.</strong> Repozytorium i ta strona mówią to wprost: nie istnieje dla niej projekt Google Cloud, żadna część konfiguracji nie została zaplanowana ani zastosowana w rzeczywistym projekcie, wieloczęściowe przesyłanie do GCS nie zostało przetestowane na rzeczywistym zasobniku, typ zasobu puli workerów nie został zweryfikowany, a liczba zaufanych przeskoków proxy jest wartością zastępczą wymagającą pomiaru. Panel i publiczna strona nie są tam w ogóle modelowane. Traktuj tę konfigurację jako punkt wyjścia do własnej weryfikacji, a nie obsługiwane wdrożenie.",
     "dataPage": "Informacje o tym, gdzie znajdują się dane wdrożenia, co przechowuje oprogramowanie i czego celowo nie przechowuje, znajdują się na osobnej stronie: <eu>Stworzone w UE i miejsce przechowywania danych</eu>."
+  },
+  "hosted": {
+    "title": "Rozpocznij korzystanie z Nessie Cloud",
+    "text": [
+      "Używaj Nessie Cloud w przeglądarce. Jeśli ktoś zaprosił Cię do istniejącego zespołu, zacznij od jego zaproszenia."
+    ],
+    "steps": [
+      "Wybierz <signIn><strong>Zaloguj się</strong></signIn> na stronie Nessie lub otwórz swoje zaproszenie.",
+      "Zaloguj się przez UnlikeOtherAI. Jeśli zostałeś zaproszony, użyj konta, które odpowiada zaproszeniu.",
+      "Otwórz zespół, w którym chcesz pracować. Użyj ikony zespołu, aby sprawdzić, który zespół jest wybrany."
+    ],
+    "after": [
+      "Aby rozpocząć odrębną organizację z poziomu Nessie, otwórz menu zespołu i wybierz <strong>Dodaj zespół lub rodzinę</strong>. Wybierz <strong>Nowa organizacja</strong>, uzupełnij szczegóły i wybierz <strong>Utwórz organizację</strong>. <people>Przewodnik dla osób</people> wyjaśnia, jak zaprosić współpracowników."
+    ]
+  },
+  "hostedRecovery": {
+    "title": "Znajdź zespół, do którego zostałeś zaproszony",
+    "text": [
+      "Jeśli po zalogowaniu nie możesz zobaczyć zespołu, sprawdź, że użyłeś zaproszonego konta i otwórz oryginalne zaproszenie ponownie. Jeśli nadal nie możesz się dostać, poproś osobę, która cię zaprosiła, aby sprawdziła adres i twój dostęp do zespołu."
+    ]
   }
 }

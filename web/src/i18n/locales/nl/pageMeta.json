@@ -68,9 +68,9 @@
       "summary": "Zo werk je met Nessie en de agents, stel je het in en verbind je het met de tools die je al gebruikt."
     },
     "installation": {
-      "navLabel": "Hosting voor zakelijke klanten",
-      "title": "Nessie hosten voor zakelijke klanten",
-      "summary": "Implementeer het Nessie-platform voor zakelijk gebruik op de infrastructuur van je organisatie. Wil je een persoonlijke computer of teamcomputer verbinden, installeer dan Nessie Computer."
+      "navLabel": "Aan de slag",
+      "title": "Aan de slag met Nessie",
+      "summary": "Log in bij Nessie Cloud, vind je team of implementeer het Nessie-platform als enterprise-klant op de infrastructuur van je organisatie."
     },
     "api": {
       "navLabel": "API",
@@ -246,6 +246,11 @@
       "navLabel": "Mensen",
       "title": "Mensen in je team",
       "summary": "Zie wie er in je team zit, nodig iemand nieuw uit en beheer iedereen in de organisatie."
+    },
+    "usingNessie": {
+      "title": "Nessie gebruiken",
+      "summary": "Vind je werk, zoek in je team, werk meldingen bij en krijg hulp in Nessie.",
+      "navLabel": "Nessie gebruiken"
     },
     "yourSettings": {
       "navLabel": "Jouw instellingen",

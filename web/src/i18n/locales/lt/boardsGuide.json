@@ -65,7 +65,8 @@
       "<strong>Ištrinti visas užduotis</strong> ištrina lentą ir visas jos užduotis, įskaitant komentarus, po antro patvirtinimo. Problemos GitHub, Jira, Linear ar Trello nepaliečiamos."
     ],
     "after": [
-      "Projektas visada turi bent vieną lentą. Pašalinus numatytąją lentą, tuo pat metu pasirenkate naują numatytąją."
+      "Visi trys pasirinkimai taikomi visai lentai, įskaitant suarchyvuotus bilietus ir filtru paslėptus bilietus. Projekte lieka bent viena aktyvi lenta. Archyvuodami arba ištrindami numatytąją lentą pasirinkite pakaitalą. Jei numatytąją lentą pašalinate perkeldami jos bilietus, paskirties lenta tampa numatytąja.",
+      "Norėdami vėliau iškelti darbą iš suarchyvuotos lentos, eikite į projekto <strong>Nustatymai</strong> → <strong>Lentos</strong> → <strong>Archyvuotos lentos</strong> ir atidarykite jos nustatymus. Perkelti šaltiniai lieka pristabdyti."
     ]
   },
   "views": {

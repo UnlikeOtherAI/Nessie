@@ -33,12 +33,22 @@
         "Iftaħ <strong>Tabelli</strong> fid-Dokumenti u agħfas <strong>Importa</strong>, jew uża <strong>Oħloq tabella minn dan</strong> fuq fajl fid-Dokumenti.",
         "Taħt <strong>Fejn hi l-lista?</strong>, agħżel <strong>Tella' fajl</strong> għal fajl CSV jew Excel, jew <strong>Agħżel minn Dokumenti</strong>. Għal fajl Excel b'diversi sheets, agħżel wieħed taħt <strong>Liema sheet?</strong>.",
         "Taħt <strong>Iċċekkja l-kolonni</strong>, ara kull kolonna: jekk għandhiex tidħol, l-isem tagħha u t-tip tagħha, b'tliet valuri ta' kampjun. Nessie jissuġġerixxi tip mill-valuri u jgħid għaliex, pereżempju “Il-valuri kollha huma dati, għalhekk jistgħu jiġu ordnati skont id-data.” Ibdel dak li mhuwiex korrett. <strong>Inkludi kollha</strong>, <strong>Ma tinkludi xejn</strong> u <strong>Sib kolonna</strong> jgħinu f'fajls wiesgħa. Jekk il-fajl m'għandux ringiela tat-titli, itfi <strong>L-ewwel ringiela fiha t-titli</strong>. L-ewwel ringiela mbagħad tiġi importata bħala ringiela, u l-kolonni jissejħu Kolonna 1, Kolonna 2 u hekk 'il quddiem sakemm tibdlilhom isimhom.",
-        "Agħti l-<strong>Isem tat-tabella</strong>, agħżel min jista' jarah u jbiddlu, u agħfas <strong>Importa</strong>.",
+        "Agħti l-<strong>Isem tat-tabella</strong>, agħżel min jista’ jaraha u jibdilha, u agħfas il-buttuna <strong>Importa</strong> li turi l-għadd tar-ringieli. Iċċekkja l-udjenza tat-tabella qabel timporta minn dokument ristrett.",
         "Tista’ titlaq mill-paġna waqt l-importazzjoni. Jekk titlef l-aċċess għat-tim, l-importazzjoni tieqaf. Ir-ringieli li diġà ġew importati jibqgħu fit-tabella."
       ],
       "after": [
-        "Meta tispiċċa, Nessie jgħid kemm ringieli ġew importati. Ringieli b'valur li ma jaqbilx mal-kolonna tiegħu jitħallew barra: <strong>Ara għaliex</strong> jelenka kull wieħed bir-raġuni, u <strong>Niżżel ir-ringieli mitlufa</strong> jagħtuhom bħala fajl biex tikkoreġihom.",
-        "Biex iżżid ringieli ma' tabella li diġà għandek, iftaħha u mill-menu <strong>Aktar</strong> agħżel <strong>Importa ringieli</strong>. Kull kolonna tal-fajl tiġi mmatchjata ma' kolonna tat-tabella, jew tintgħażel bħala <strong>Ma timportax</strong> jew <strong>Kolonna ġdida</strong>."
+        "Meta tispiċċa l-importazzjoni, iċċekkja kemm ġew importati jew maqbuża ringieli, imbagħad agħżel <strong>Iftaħ it-tabella</strong>."
+      ]
+    },
+    "retryImport": {
+      "title": "Irranġa u erġa’ pprova ringieli maqbuża",
+      "steps": [
+        "Fir-riżultat tal-importazzjoni, agħżel <strong>Ara għaliex</strong> biex tiċċekkja liema valuri ma daħlux fil-kolonni tagħhom. <strong>Niżżel ir-ringieli maqbuża</strong> jagħtik l-iżbalji rrappurtati bħala CSV.",
+        "Ikkoreġi r-rekords maqbuża fis-sors tiegħek. Issejvja fajl li fih biss dawk ir-rekords u l-intestaturi tal-kolonni. Ringieli diġà importati jibqgħu fit-tabella.",
+        "Iftaħ it-tabella u agħżel <strong>Aktar</strong> → <strong>Importa ringieli</strong>. Iċċekkja f’liema kolonna tat-tabella tidħol kull kolonna tas-sors. Agħżel <strong>Importax</strong> biex tħalli kolonna barra jew <strong>Kolonna ġdida</strong> biex iżżid waħda."
+      ],
+      "after": [
+        "Jekk ir-riżultat juri biss l-ewwel ringieli maqbuża, uża l-fajl oriġinali biex tiċċekkja għal aktar żbalji qabel terġa’ tipprova."
       ]
     },
     "edit": {

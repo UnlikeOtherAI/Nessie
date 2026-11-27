@@ -25,7 +25,8 @@
         "Læs noten, når importen er færdig: <strong>Importeret uden at noget er faldet ud.</strong>, eller en liste over alt, denne version ikke kan bære."
       ],
       "after": [
-        "Gamle .xls-filer kan ikke importeres. Åbn dem i Excel, gem dem som .xlsx, og upload den."
+        "Gamle .xls-filer kan ikke importeres. Åbn dem i Excel, gem dem som .xlsx, og upload den.",
+        "Hvis du vil bruge regnearket som en liste med typede kolonner, skal du vælge <strong>Lav en tabel ud fra dette</strong>. <tables>Importér det til Tabeller</tables> for at arbejde med en separat kopi af den senest gemte version."
       ]
     },
     "edit": {
@@ -41,7 +42,8 @@
     "together": {
       "title": "Arbejd sammen i det",
       "text": [
-        "Alle med spreadsheetet åbent ser hinandens ændringer, mens de sker, og ser, hvem der er i det, øverst. Hvis din forbindelse bryder, kan du blive ved med at skrive: dine redigeringer venter og sendes, når du er online igen."
+        "Alle, der har regnearket åbent, kan se hinandens ændringer, mens de sker, og se, hvem der er i det, øverst. Hvis din forbindelse falder ud, kan du fortsætte med at skrive. Nessie sender dine kølagte redigeringer, når du er online igen.",
+        "Hvis nogen flytter eller sletter rækker, mens en redigering venter, prøver Nessie at anvende den det rigtige sted. Hvis den rapporterer, at en redigering ikke kunne anvendes igen, skal du kontrollere de berørte rækker, før du indtaster den igen."
       ]
     },
     "versions": {
@@ -63,7 +65,8 @@
         "Tryk på <strong>Download</strong>."
       ],
       "after": [
-        "Rækker, et filter skjuler, forbliver skjulte i filen, men selve filteret gemmes ikke."
+        "I Excel-projektmappen forbliver rækker, der er skjult af et filter, skjulte. Projektmappen gemmer ikke filterreglerne.",
+        "I den installerede telefonapp skal du følge de <downloads>samme gemmetrin som for andre Docs-downloads</downloads>."
       ]
     },
     "agents": {

@@ -59,7 +59,16 @@
   "linear": {
     "title": "Equips de Linear en diversos taulers",
     "text": [
-      "Una connexió amb Linear pot importar un equip sencer o projectes de Linear seleccionats, i enviar cada projecte a un tauler propi, en aquest projecte o en un altre. Només la persona que ha connectat el compte de Linear ho pot configurar. En aquests taulers, Linear gestiona les columnes: els seus noms, l'ordre i els estats nous segueixen Linear, i els moviments usen l'estat exacte de Linear."
+      "Si has connectat el compte de Linear, obre <strong>Fonts connectades</strong>, selecciona la font de Linear desada i troba <strong>Taulers de Linear</strong>. La configuració fa servir el compte ja connectat."
+    ],
+    "steps": [
+      "A <strong>Què vols importar</strong>, tria <strong>Tot l’equip de Linear</strong> o <strong>Projectes de Linear seleccionats</strong>. Per als projectes seleccionats, marca els projectes de Linear que vols importar.",
+      "Tria el projecte de Nessie i un tauler per a cada ruta. Tria un tauler existent apte o <strong>Crea un tauler separat</strong>.",
+      "Estableix les destinacions per a <strong>General</strong> i <strong>Tot</strong>. En una importació de tot l’equip, <strong>General</strong> conté les incidències sense una ruta de projecte activa. <strong>Tot</strong> mostra les incidències a què el lector pot accedir en tots els taulers amb ruta.",
+      "Tria <strong>Crea taulers de Linear</strong>. Quan tornis a aquesta configuració, els canvis a les rutes desades es desaran a mesura que els facis."
+    ],
+    "after": [
+      "Linear controla els noms i l'ordre de les columnes. Per moure un tiquet, arrossega'l o fes servir el camp <strong>Columna</strong>. Tria un estat actual del flux de treball de Linear d'aquest tiquet."
     ]
   },
   "remove": {
@@ -103,6 +112,20 @@
       "També pots configurar tu mateix la regla: <strong>Admin</strong> → <strong>Automatitzacions</strong> → <strong>Disparador nou</strong>. Tria l'agent, l'<strong>Esdeveniment</strong> i després <strong>Nova incidència de GitHub</strong>.",
       "Només compten les incidències creades després d'instal·lar la regla. Importar incidències antigues, comentaris, edicions i lliuraments repetits de webhooks no inicia un altre triatge. Cada incidència que arriba té la seva pròpia conversa al canal triat.",
       "L'agent pot comparar les tasques del projecte i canviar les etiquetes, la prioritat, els comentaris i l'estat de tancament de la incidència que arriba. Les etiquetes, els comentaris i el tancament es tornen a escriure a GitHub. La prioritat es queda a Nessie. El triatge no dona a l'agent accés als ordinadors ni inicia feina d'implementació."
+    ]
+  },
+  "githubWorkflow": {
+    "title": "Mou les incidències de GitHub per un tauler del repositori",
+    "text": [
+      "Un tauler dedicat a un repositori de GitHub comença amb <strong>Obert</strong>, <strong>En curs</strong> i <strong>Tancat</strong>. Si el tauler ja conté tiquets locals o altres fonts, conserva la seva disposició."
+    ],
+    "items": [
+      "Mou una incidència a <strong>En curs</strong> per afegir l'etiqueta <code>in-progress</code> a GitHub.",
+      "Mou-la a <strong>Obert</strong> per eliminar l'etiqueta i tornar a obrir la incidència si estava tancada.",
+      "Mou-la a <strong>Tancat</strong> per eliminar l'etiqueta i tancar la incidència a GitHub."
+    ],
+    "after": [
+      "Aquests moviments necessiten <strong>Lectura i escriptura</strong>. Quan algú tanca una incidència a GitHub, apareix a <strong>Tancat</strong>, independentment de com s'hagi tancat o de si encara té l'etiqueta de progrés."
     ]
   }
 }

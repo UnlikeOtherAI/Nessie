@@ -34,6 +34,12 @@ export const agentMedia = {
   page: { height: 620, src: media('agent-page'), width: 1280 },
   schedule: { height: 440, src: media('trigger-schedule'), width: 640 },
   settings: { height: 380, src: media('agent-settings'), width: 1087 },
+  storeChecks: {
+    height: 814,
+    narrow: { height: 998, src: media('agent-store-checks-phone'), width: 390 },
+    src: media('agent-store-checks'),
+    width: 1280,
+  },
   team: { height: 505, src: media('specialist-team'), width: 1280 },
   working: { height: 145, src: media('agent-working'), width: 1280 },
 } as const

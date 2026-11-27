@@ -1,0 +1,48 @@
+{
+  "sections": {
+    "navigation": {
+      "title": "Löydä tiesi ympärillesi",
+      "text": [
+        "Kun avaat tiimisi Nessie-osoitteen, aloitat kohdassa <strong>Kanavat</strong>. Käytä tietokoneen vasemmalla olevaa navigointipainiketta tai puhelimen alareunassa olevia välilehtiä liikkuaksesi alueiden välillä. Valitse puhelimen selaimessa <strong>Lisää</strong>, jos välilehti ei ole näkyvissä.",
+        "Palaa kohtaan <strong>Kanavat</strong> <conversations>poimiaksesi keskustelun</conversations>, avaamalla <strong>Projektit</strong> <projects>etsiksesi projektin</projects> tai avaamalla <strong>Dokumentit</strong> <documents>etsiksesi tiedoston</documents>.",
+        "Käytä <strong>Viimeaikaisia ​​kanavia</strong> palataksesi keskusteluun, jossa olet käynyt. Käytä tietokoneessa yläpalkin <strong>Takaisin</strong>- ja <strong>Eteenpäin</strong>-painikkeita jäljittääksesi, missä olet ollut."
+      ]
+    },
+    "search": {
+      "title": "Etsi joukkuettasi",
+      "steps": [
+        "Avaa <strong>Haku</strong>. Käytä tietokoneessa yläpalkkia tai paina <strong>Ctrl+K</strong> (Macissa <strong>⌘K</strong>), kun hakukenttä on näkyvissä. Käytä puhelimen selaimessa alaosan navigointipalkin <strong>Hakua</strong>.",
+        "Kirjoita vähintään kaksi merkkiä. Käytä <strong>koko tekstiä</strong>, kun tiedät etsittävät sanat. Valitse <strong>Semanttinen</strong>, jos haluat säilyttää kyseiset osumat ja etsiä myös viestejä, lippuja, asiakirjoja ja muistoja merkityksen mukaan, jos mahdollista.",
+        "Valitse tulos avataksesi sen. Avaa koko hakusivu valitsemalla yläpalkin tuloksista <strong>Näytä kaikki tulokset</strong>."
+      ],
+      "after": [
+        "Haku suoritetaan valitussa joukkueessa. Jos etsit jotain toisesta joukkueesta, vaihda kyseiseen tiimiin ja hae uudelleen."
+      ]
+    },
+    "alerts": {
+      "title": "Ota kiinni hälytyksistä",
+      "text": [
+        "<strong>Hälytykset</strong>-kello näyttää asiat, jotka tarvitsevat huomiota, kuten maininnat, kutsut ja hyväksyntäpyynnöt. Jos käytät tietokonetta, valitse se yläpalkista nähdäksesi viimeisimmät hälytykset, ja valitse sitten <strong>Näytä kaikki</strong> nähdäksesi koko luettelon. Siirry puhelimessa kohtaan <strong>Kanavat</strong> ja avaa luettelo napauttamalla kellokuvaketta otsikossa."
+      ],
+      "items": [
+        "Avaa hälytys ja merkitse se luetuksi ja siirry kohteeseen, johon se viittaa.",
+        "Valitse <strong>Varoitukset</strong>-sivulta <strong>Vain lukemattomat</strong> nähdäksesi, mitä on jäljellä. Tyhjennä lukemattomat ilmoitukset yhdessä valitsemalla <strong>Merkitse kaikki luetuiksi</strong>."
+      ],
+      "after": [
+        "Jos haluat lukea lukemattomia keskusteluja ja vastauksia, avaa <strong>Lukemattomat viestit</strong> tai <strong>Säikeet</strong> kohdassa <strong>Kanavat</strong>. Katso <conversations>lue ja hallitse keskusteluja</conversations> tai <settings>Omat asetukset</settings> ilmoitusasetuksista."
+      ]
+    },
+    "teams": {
+      "title": "Vaihda toiseen joukkueeseen",
+      "text": [
+        "Avaa <strong>Vaihda tiimiä</strong> valitsemalla nykyisen tiimisi kuvake tai nimi. Valitse tiimi, jossa haluat työskennellä. Rasti merkitsee nykyisen tiimisi. Jos Nessie pyytää sinua kirjautumaan uudelleen sisään tai tiimi ei avaudu, katso <switching>Tiimin vaihtaminen</switching>."
+      ]
+    },
+    "help": {
+      "title": "Etsi apua tai lähetä palautetta",
+      "text": [
+        "Hae tehtävän vaiheita <docs>Nessie docsista</docs>. Jos haluat ilmoittaa ongelmasta tai ehdottaa parannusta, avaa tilivalikko ja valitse <strong>Lähetä palautetta</strong>. Etsi puhelimella tilivalikko <strong>Kanavat</strong>-kohdan yläosasta."
+      ]
+    }
+  }
+}

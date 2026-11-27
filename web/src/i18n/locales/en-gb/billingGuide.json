@@ -1,30 +1,70 @@
 {
+  "access": {
+    "title": "Who can see billing",
+    "text": [
+      "Open <strong>Admin</strong> → <strong>Credits and billing</strong>, or follow the billing link in an alert or access notice.",
+      "Organisation owners and admins can see the bill, credits, subscriptions and payment history for all teams in the organisation. If you only administer a team, switch to that team and open <strong>Credits and billing</strong> to see its <strong>Team usage</strong>. Only organisation billing managers can see the shared balance or make payments."
+    ]
+  },
   "setup": {
     "title": "Set up billing",
-    "text": [
-      "Open Credits & billing in the admin menu, or follow the access notice. An organisation owner or billing manager chooses the region, reviews the regular plan and registers a card."
+    "steps": [
+      "As an organisation owner or admin, open <strong>Credits and billing</strong>. If asked, set the <strong>Billing region</strong>. This sets the currency and cannot be changed later.",
+      "Check <strong>Your plan</strong> for the price, what is charged separately and the actions you can take. If it asks for <strong>Seats to purchase</strong>, enter the number of seats before continuing.",
+      "Follow the available payment action to add a card or approve the payment. On return, wait for Nessie to check the payment. Use <strong>Check again</strong> if it needs another check."
+    ],
+    "after": [
+      "If you are using an App Store version of Nessie, open your team in a web browser to make payments."
     ]
   },
   "seats": {
     "title": "Seats and invitations",
     "text": [
-      "New organisations and those moving from free to paid get 7 days of free seats for their current members. Inviting someone new ends the free period: everyone’s seats, including the new person’s, must be paid before the invitation is sent. On a paid plan, the new seat is charged when you send the invitation. After paying for a held invitation, send it again. Acceptance does not charge again.",
-      "If resending an invitation requires payment, the invitation stays open and shows the next step. An organisation owner or admin can open Credits and billing there, complete payment, then return and resend it. If no specific reason is shown, check billing setup and any required steps in Credits and billing before resending the invitation."
+      "Seat requirements depend on your plan. On a fixed-seat plan, an invitation can need an available seat. If Nessie says there are none, cancel an unused invitation or contact support for more seats.",
+      "If sending or resending requires payment, follow the next step shown in the invitation. An organisation owner or admin can open <strong>Credits and billing</strong>, complete payment, then return and send the invitation again."
     ]
   },
   "credits": {
     "title": "Prepaid usage",
     "text": [
-      "Buy credits before using AI, research and other services that Nessie pays for. A saved card and free seats do not include credits. Without credits, new paid work does not start. Adding credits does not retry it automatically. Telephone numbers need a separate paid subscription. Browsers billed to your own account and local models keep their separate funding.",
-      "When credits run out, everyone sees the same message: the organisation has run out of tokens and needs a top-up. Organisation owners and admins also get a button to billing; everyone else is asked to contact their team admin."
+      "Credits pay for metered work such as AI and cloud browsers. Check <strong>Credit balance</strong> before starting paid work. Telephone numbers have a separate subscription. Your own provider accounts and local models keep their own funding.",
+      "When credits run out, work that needs credits pauses. Use <strong>Ask for credits</strong> where offered to notify a billing manager, or contact your team admin. Once credits are available, retry the action yourself."
+    ]
+  },
+  "topUp": {
+    "title": "Buy credits or set up automatic top-up",
+    "steps": [
+      "In <strong>Credits and billing</strong>, press <strong>Buy credits</strong> and choose an available offer.",
+      "Complete checkout in the browser. After Nessie confirms the payment, check <strong>Credit balance</strong> before retrying the work.",
+      "Where available, open <strong>Automatic top-up</strong> to choose when to add credits, how much to add and the monthly cap."
+    ],
+    "after": [
+      "If an offer changes, press <strong>Review updated options</strong> and choose again. If automatic top-up stops, check the payment method and the billing alert for the next step."
+    ]
+  },
+  "history": {
+    "title": "Review a billing cycle or download an invoice",
+    "steps": [
+      "Open <strong>Credits and billing</strong> → <strong>Billing history</strong>.",
+      "Press <strong>View billing cycles</strong> and open the month to see subscription charges, usage and credits for that period.",
+      "For payment records and legal documents, press <strong>Invoices and payments</strong>. Choose a <strong>Charge month</strong>, open <strong>View invoice</strong> and press <strong>Download legal invoice PDF</strong> when available."
+    ],
+    "after": [
+      "If history is still being reconciled, press <strong>Refresh history</strong> to check again. If you see separate <strong>Live billing</strong> and <strong>Sandbox · test payments</strong> history, choose the one you need."
+    ]
+  },
+  "addOns": {
+    "title": "Manage subscriptions and add-ons",
+    "text": [
+      "When <strong>Subscriptions & add-ons</strong> appears in <strong>Credits and billing</strong>, organisation owners and admins can review the available offers and current subscriptions. If you choose to cancel an add-on, check <strong>Ends</strong>, then press <strong>Confirm cancellation</strong>."
     ]
   },
   "recovery": {
     "title": "Restore access",
     "text": [
-      "Open Alerts from the account menu or the bell to see free trial reminders, payment deadlines and credit warnings.",
-      "Billing managers see payment details and deadlines; other members are asked to contact their organisation administrator. After the seat deadline, nobody in the organisation can use Nessie until the seats are paid. Credits and billing and Sign out remain available. Complete payment, check again, then retry your original action.",
-      "Opening or reloading your team address still lets you reach the access notice and Credits and billing while access is paused."
+      "Open <strong>Alerts</strong> from the account menu or use the bell to see trial reminders, payment deadlines and credit warnings.",
+      "If the subscription is unpaid and access is paused, open your team’s address to reach the notice. The team’s work is saved. If you manage billing, follow the action shown, such as <strong>Update payment method</strong> or <strong>Approve payment</strong>. Press <strong>Check again</strong> and return to your work when access is restored.",
+      "If you do not manage billing, ask an organisation owner or admin to restore access."
     ]
   }
 }

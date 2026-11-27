@@ -19,10 +19,11 @@ takes no argument for the page on screen, or one page kind from its list.
 
 The page assistant can explain where to find a record and which controls to use.
 Its page guide contains no balances or record details and performs no writes.
-A person starts a suggestion with **Suggest category** on the saved receipt.
-If the team’s model cannot read the image, use **Choose a category** and
-**Save category**. A person confirms the category before it can be applied to
-an expense.
+**Add receipt** defaults to **Skip suggestion**. Choosing **Suggest category**
+requests a suggestion after the receipt is saved. A person can also request one
+from the saved receipt. If the model cannot read the image, use **Choose a
+category** and **Save category**. Both paths require a person to confirm the
+category before it can be applied to an expense.
 
 In the signed Nessie pilot, a repeated read of the same written guide or an
 invalid completion can end with an extract labelled **Finance Help**. The
@@ -56,14 +57,14 @@ starts. An address that matches no page says so.
 | Account ledger | `/live/cash/accounts/:id` | Record transaction, period |
 | Transactions | `/live/cash/transactions` | Record, transfer, filters |
 | Transaction | `/live/cash/transactions/:id` | Categories, links, corrections |
-| Receipts | `/live/cash/receipts` | Add receipt, original file |
+| Receipts | `/live/cash/receipts` | Save the original, optionally request a category suggestion |
 | Expense receipt | `/live/cash/receipts/:id` | Request a suggestion, choose and confirm a category, enter prices with or without VAT, record the expense |
 | Suppliers | `/live/cash/suppliers` | Add supplier |
 | Supplier | `/live/cash/suppliers/:id` | Bills, balances |
-| Supplier bill | `/live/cash/suppliers/:id?bill=` | Payments and credits |
-| Bank reconciliation | `/live/cash/reconciliation` | Tabs, matching, undo |
-| Import statement | `/live/cash/reconciliation/import` | File, review, import |
-| Statement line | `/live/cash/reconciliation/:id` | Match, remove match |
+| Supplier bill | `/live/cash/suppliers/:id?bill=` | Record a new payment, link or detach an existing debit, apply a credit |
+| Bank reconciliation | `/live/cash/reconciliation` | Single and grouped matches, undo, close |
+| Import statement | `/live/cash/reconciliation/import` | Review and import a CSV, including a header-only period at the previous closing or first opening balance |
+| Statement line | `/live/cash/reconciliation/:id` | Match, remove a match, review the before and after of a requested group |
 | Bank statement | the same with `?tab=statements` | Close, reopen, download |
 | Scheduled entries | `/live/cash/schedules` | New schedule |
 | Schedule | `/live/cash/schedules/:id` | Due items, changes |
@@ -91,7 +92,7 @@ starts. An address that matches no page says so.
 | Prepared invoices | `/live/invoices/preparations` | Issue state |
 | Invoice preparation | `/live/invoices/preparations/:id` | PDF, issue, email |
 | Credit notes | `/live/credits` | Open a credit note |
-| Credit note | `/live/credits/:id` | Use of the credit |
+| Credit note | `/live/credits/:id` | Apply credit to an invoice or record an observed refund with evidence. Dated snapshots show the saved activity. |
 | Prepared credit notes | `/live/credits/preparations` | Issue state |
 | Credit preparation | `/live/credits/preparations/:id` | PDF, issue |
 | Recorded receipts | `/live/settlements` | Record received money |
@@ -172,16 +173,23 @@ writes during this check.
   address and **Freeze export** became reachable. On the phone layout,
   opening **Import statement** showed **Review import**.
 
+In a later signed run, the Assistant explained the receipt upload default
+**Skip**, when an optional suggestion runs, and who confirms the category.
+For a quiet bank period it gave the four CSV headers, the date and opening
+balance checks, and the two import controls. For a transfer and fee it
+explained how to select entries from the same account and currency whose
+signed amounts add up to the bank line.
+
+On a saved supplier bill, a repeated guide read displayed the attributed
+**Finance Help** extract. It named **Link a recorded debit** and explained
+how detaching restores the bill balance and keeps the original cash entry.
+The signed bill form offered both payment sources and opened the debit
+picker. The Assistant made no Finance writes during these checks.
+
 ## Known gaps
 
-- Issued credit notes now open the shared allocation and observed-refund controls at
-  `/finance/live/credits/:id`. Dated snapshots stay read-only. A refund records money
-  already paid and requires evidence.
 - A private Finance read that takes longer than its 30 second lease never
   renders, and a hidden tab retires reads.
 - Finance navigation is redrawn on each 25 second read cycle. An assistant
   click that overlaps it can still be refused as `stale_page` or
   `stale_capability`.
-- The journey fixture mounts no payables routes, so supplier bills could not be
-  opened with data.
-- The public documentation on nessie.works is not covered by this change.

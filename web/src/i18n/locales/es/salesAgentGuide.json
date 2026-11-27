@@ -61,7 +61,7 @@
       "Un documento breve que indique lo que vendes y lo que puedes afirmar: productos, lo que hacen y lo que no debes prometer. Los mensajes del agente no deben decir nada que no esté en él.",
       "El CRM del equipo. Consulta <crm>Contactos y el CRM</crm>.",
       "Un canal de correo o un número de teléfono en Clientes desde el que saldrán los mensajes. Consulta <channels>Canales de clientes</channels>.",
-      "Un propietario o administrador de la organización que conceda las herramientas que solo ellos pueden otorgar."
+      "Alguien que pueda crear agentes en el equipo seleccionado, un responsable del canal que añada el agente y un propietario o administrador para las herramientas restringidas."
     ]
   },
   "hire": {
@@ -71,11 +71,11 @@
     ],
     "steps": [
       "Abre <strong>Admin</strong> › <strong>Tienda de agentes</strong> y, en <strong>De Nessie</strong>, pulsa <strong>Contratar</strong> en la tarjeta del <strong>Director de ventas</strong>.",
-      "En su página, recorre <strong>Primeros pasos</strong>: añádelo a la conversación de un proyecto, dale un rol en un canal de Clientes, permítele hacer investigaciones y leer registros de clientes. Cada fila abre el lugar donde se configura.",
+      "En su página, sigue <strong>Primeros pasos</strong>. Añádelo a la conversación de un proyecto, asígnale un rol en un canal de Clientes y permite la investigación y el acceso a los registros de clientes. Algunas filas tienen un interruptor. Otras abren la configuración correspondiente o indican quién puede ayudar.",
       "Después dale la lista en Documentos y el trabajo, como en los pasos siguientes."
     ],
     "after": [
-      "Hasta que Nessie publique el método de ventas, la tarjeta dice que el Director de ventas aún no está disponible y no se puede contratar. Más sobre contratar y cada fila: <hire>Contratar un agente que ofrece Nessie</hire>."
+      "Si la tarjeta indica que el Director de ventas no está disponible, crea un agente compartido usando la sección siguiente. Consulta <hire>Contrata un agente que proporciona Nessie</hire> para conocer los requisitos de contratación."
     ]
   },
   "create": {
@@ -166,12 +166,22 @@
     ],
     "after": [
       "¿Las palabras están mal? <strong>Devolver al agente…</strong> con una nota. El agente la lee con <strong>Read The Outbox</strong> y devuelve una reescritura marcada como <strong>Reescrito</strong>.",
-      "¿Las pruebas están mal, como una fila equivocada o una empresa equivocada? Una reescritura cambia solo el asunto, el texto y el motivo, no las pruebas. Pulsa <strong>Omitir</strong>, dile al agente qué estaba mal y pídele que prepare un sustituto como una solicitud nueva, indicando en su motivo qué mensaje sustituye. La solicitud anterior ya tiene esa dirección y no la aceptará dos veces. Un mensaje omitido permanece en <strong>Omitidos</strong>; queda apartado, no eliminado."
+      "¿La evidencia es incorrecta, como una fila o una empresa equivocadas? Una reescritura cambia el asunto, el texto y el motivo. Para sustituir la evidencia, pulsa <strong>Omitir</strong> y pide al agente un reemplazo en una solicitud nueva. Pídele que mencione el mensaje antiguo en su motivo. La solicitud antigua ya contiene esa dirección y el borrador antiguo permanece en <strong>Omitidos</strong>.",
+      "Cuando el cliente responda, abre su conversación en <strong>Clientes</strong> para <followUp>preparar tu seguimiento en la Bandeja de salida</followUp>."
     ],
     "figure": {
       "alt": "La Bandeja de salida: correos preparados por revisar a la izquierda, uno abierto a la derecha con el correo primero, y después por qué el agente eligió a esa persona, lo que encontró y sus pruebas.",
       "caption": "Cada mensaje preparado muestra los motivos y las pruebas del agente. Omitir, Devolver al agente…, Programar… y Enviar correo son decisiones de la persona."
     }
+  },
+  "recovery": {
+    "title": "Cuando el agente no puede terminar",
+    "items": [
+      "Si el agente no puede abrir la hoja de cálculo, comprueba que has seleccionado el equipo correcto y compartido su carpeta en <strong>Agentes con acceso</strong>. En la página del agente, abre <strong>Avanzado</strong> → <strong>Acceso</strong> y comprueba que <strong>Base de conocimientos</strong> y <strong>Hojas de cálculo</strong> estén activadas. Después, vuelve a intentar una fila.",
+      "Si <strong>Primeros pasos</strong> indica que el rol del canal necesita renovarse, pide al responsable de ese canal que lo renueve. Si el agente puede leer registros de clientes pero no puede guardar sus resultados, comprueba las herramientas del CRM para crear y actualizar registros y el acceso de la persona solicitante.",
+      "Si un correo está listo pero <strong>Enviar correo</strong> no está disponible, pide a alguien que pueda responder en el canal que lo revise. En un canal de correo de <strong>Solo lectura</strong>, activa el envío antes de volver a intentarlo.",
+      "Después de una ejecución parcial, comprueba los registros de CRM guardados y la Bandeja de salida antes de reiniciar. Indica al agente qué filas siguen pendientes y reutiliza la solicitud original para esas filas si sigue disponible."
+    ]
   },
   "learn": {
     "title": "Corrígelo una vez, y guarda la lección",
@@ -239,7 +249,6 @@
     "title": "Conviene saber",
     "items": [
       "Preparar no envía nada. Todo el equipo puede leer la Bandeja de salida, pero solo una persona que puede responder en ese canal puede enviar sus mensajes.",
-      "<strong>Comprobar acceso</strong> en la pestaña <strong>Acceso</strong> del agente indica con palabras sencillas a qué puede llegar y por qué.",
       "La investigación del agente se ejecuta en su modelo y usa los créditos de tu equipo, salvo que su modelo se ejecute en un ordenador tuyo: consulta <localModels>modelos de IA en tus propios ordenadores</localModels>.",
       "Los mensajes de la Bandeja de salida son para una persona cada uno. Para enviar el mismo mensaje a una lista entera, usa un lote de envío masivo: consulta <outreach>Envíos masivos y la bandeja de salida</outreach>.",
       "El agente lee la Bandeja de salida de sus canales en cada lista, incluido lo enviado, si llegó y si el cliente respondió. Su trabajo programado también puede leer Clientes, así que una revisión semanal no necesita a nadie presente. Los registros de clientes en el trabajo programado se leen como la persona que creó la programación.",

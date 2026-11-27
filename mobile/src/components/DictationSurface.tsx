@@ -1,8 +1,48 @@
-import { Pressable, StyleSheet, Text, useColorScheme, type TextProps } from 'react-native'
+import { createContext, useContext, useMemo, type ReactNode } from 'react'
+import { Pressable, processColor, StyleSheet, Text, useColorScheme, type TextProps } from 'react-native'
+import { isDark } from '../lib/native-colour'
 
-export const useDictationColours = () => useColorScheme() === 'dark'
+const defaultColours = (dark: boolean) => dark
   ? { background: '#1d1e1b', card: '#282a25', text: '#f1f2ec', muted: '#afb2a7', line: '#45483e', accent: '#d9e3c3', onAccent: '#22271c', danger: '#ffb4a4', tray: '#141512' }
   : { background: '#f4f4ee', card: '#ffffff', text: '#292c23', muted: '#686e5f', line: '#dfe2d6', accent: '#303a25', onAccent: '#ffffff', danger: '#a83725', tray: '#dcdfd3' }
+
+const readDictationPalette = (palette: Record<string, string> | undefined) => {
+  const color = (key: string) => {
+    const value = palette?.[key]
+    return typeof value === 'string' && processColor(value) != null ? value : undefined
+  }
+  const background = color('surface')
+  const text = color('text')
+  const accent = color('contentAccent')
+  const onAccent = color('contentOnAccent')
+  if (!background || !text || !accent || !onAccent) return undefined
+  const fallback = defaultColours(isDark(background))
+  const line = color('divider') ?? fallback.line
+  return {
+    background, text, accent, onAccent, line,
+    card: color('controlSurface') ?? fallback.card,
+    muted: color('textMuted') ?? fallback.muted,
+    danger: color('danger') ?? fallback.danger,
+    tray: color('controlPressed') ?? fallback.tray,
+    switchTrack: { false: line, true: accent },
+  }
+}
+
+const DictationPalette = createContext<ReturnType<typeof readDictationPalette>>(undefined)
+
+export const DictationPaletteProvider = ({ palette, children }: {
+  palette: Record<string, string> | undefined
+  children: ReactNode
+}) => {
+  const colours = useMemo(() => readDictationPalette(palette), [palette])
+  return <DictationPalette.Provider value={colours}>{children}</DictationPalette.Provider>
+}
+
+export const useDictationColours = () => {
+  const palette = useContext(DictationPalette)
+  const systemDark = useColorScheme() === 'dark'
+  return palette ?? { ...defaultColours(systemDark), switchTrack: undefined }
+}
 export const DictationText = ({ style, ...props }: TextProps) => {
   const colours = useDictationColours()
   return <Text {...props} style={[{ color: colours.text, fontSize: 15, lineHeight: 22 }, style]} />

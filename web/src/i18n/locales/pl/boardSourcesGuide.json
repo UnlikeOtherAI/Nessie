@@ -59,7 +59,16 @@
   "linear": {
     "title": "Zespoły Linear na kilku tablicach",
     "text": [
-      "Połączenie z Linear może zaimportować cały zespół albo wybrane projekty Linear i przypisać każdy projekt do osobnej tablicy, w tym projekcie lub innym. Konfigurować to może tylko osoba, która połączyła konto Linear. Na tych tablicach kolumny zarządza Linear: ich nazwy, kolejność i nowe stany podążają za Linear, a przeniesienia używają dokładnego stanu z Linear."
+      "Jeśli połączyłeś konto Linear, otwórz <strong>Connected sources</strong>, wybierz zapisany źródło Linear i znajdź <strong>Linear boards</strong>. Konfiguracja używa już połączonego konta."
+    ],
+    "steps": [
+      "W <strong>Co importować</strong>, wybierz <strong>Cały zespół Linear</strong> lub <strong>Wybrane projekty Linear</strong>. Dla wybranych projektów, zaznacz projekty Linear, które chcesz zaimportować.",
+      "Wybierz projekt Nessie i tablicę dla każdej trasy. Wybierz kwalifikującą się istniejącą tablicę lub <strong>Create a separate board</strong>.",
+      "Ustaw przeznaczenia dla <strong>General</strong> i <strong>All</strong>. Dla importu całego zespołu, <strong>General</strong> zawiera problemy bez aktywnej trasy projektu. <strong>All</strong> pokazuje problemy, do których czytelnik może mieć dostęp na trasowanych tablicach.",
+      "Wybierz <strong>Create Linear boards</strong>. Gdy powrócisz do tej konfiguracji, zmiany w zapisanych trasach zapisują się, gdy je tworzysz."
+    ],
+    "after": [
+      "Linear kontroluje nazwy i kolejność kolumn. Aby przenieść ticket, przeciągnij go lub użyj jego pola <strong>Column</strong>. Wybierz aktualny stan z Linear workflow tego ticketu."
     ]
   },
   "remove": {
@@ -103,6 +112,20 @@
       "Regułę możesz też skonfigurować samodzielnie: <strong>Administracja</strong> → <strong>Automatyzacje</strong> → <strong>Nowy wyzwalacz</strong>. Wybierz agenta, <strong>Zdarzenie</strong>, a potem <strong>Nowy problem GitHub</strong>.",
       "Kwalifikują się tylko problemy utworzone po zainstalowaniu reguły. Import starszych problemów, komentarzy, edycji i powtórzonych dostarczeń webhooków nie uruchamia kolejnej segregacji. Każdy nadchodzący problem dostaje własną rozmowę w wybranym kanale.",
       "Agent może porównać zgłoszenia projektu i zmienić etykiety, priorytet, komentarze oraz status zamknięcia nadchodzącego problemu. Etykiety, komentarze i zamknięcie są zapisywane z powrotem w GitHub. Priorytet pozostaje w Nessie. Segregacja nie daje agentowi dostępu do komputera ani nie uruchamia pracy wdrożeniowej."
+    ]
+  },
+  "githubWorkflow": {
+    "title": "Przenieś issues GitHub przez board repozytorium",
+    "text": [
+      "Board poświęcony jednej repozytorium GitHub zaczyna się od <strong>Open</strong>, <strong>In Progress</strong> i <strong>Closed</strong>. Jeśli board już zawiera lokalne tickets lub inne źródła, zachowuje swój układ."
+    ],
+    "items": [
+      "Przenieś issue do <strong>In Progress</strong>, aby dodać label <code>in-progress</code> w GitHub.",
+      "Przenieś go do <strong>Open</strong>, aby usunąć label i ponownie otworzyć issue, jeśli było zamknięte.",
+      "Przenieś go do <strong>Closed</strong>, aby usunąć label i zamknąć issue w GitHub."
+    ],
+    "after": [
+      "Te przeniesienia wymagają <strong>Read & write</strong>. Gdy ktoś zamknie issue w GitHub, pojawia się w <strong>Closed</strong> niezależnie od tego, jak zostało zamknięte lub czy nadal ma label postępu."
     ]
   }
 }

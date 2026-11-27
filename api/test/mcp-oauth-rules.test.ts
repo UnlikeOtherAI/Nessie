@@ -137,9 +137,18 @@ test('every MCP tool that only looks is declared a read', async () => {
     'nessie_clients_sms_status', 'nessie_clients_sms_directory', 'nessie_clients_sms_team_numbers',
     'nessie_clients_sms_countries', 'nessie_clients_sms_eligibility', 'nessie_clients_sms_register_lookup',
     'nessie_clients_sms_inventory', 'nessie_clients_sms_payment_status',
+    'nessie_finance_overview', 'nessie_finance_client_search', 'nessie_finance_issuer_reconcile',
+    'nessie_finance_association_review', 'nessie_finance_credit_review', 'nessie_finance_invoice_review',
+    'nessie_finance_document_mail_review', 'nessie_finance_settlement_review', 'nessie_finance_statement_review',
+    'nessie_finance_conversion_preview', 'nessie_finance_report_download', 'nessie_finance_ledger_statement_download',
     'nessie_table_query', 'nessie_mail_search',
   ])
   for (const tool of nessieMcpTools()) {
+    if (tool.name === 'nessie_finance_report_export') {
+      // Freezing an export creates a saved report version.
+      assert.equal(tool.effect, 'write')
+      continue
+    }
     const looksOnly = /_(list|get|read|read_range|export|describe|find|inspect)$/.test(tool.name)
       || readNamesWithoutReadSuffix.has(tool.name)
     assert.equal(tool.effect === 'read', looksOnly, `${tool.name} is declared ${tool.effect}`)

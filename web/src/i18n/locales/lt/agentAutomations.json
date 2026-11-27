@@ -7,6 +7,7 @@
       "Agento puslapis → <strong>Paleidikliai</strong>: viskas, kas pažadina šį agentą; vienkartiniai tvarkaraščiai, kurie jau įvykdyti, rodomi skiltyje <strong>Atlikta</strong>. <strong>Paprašyti … naujo tvarkaraščio</strong> atveria jūsų pokalbį su agentu, kuris pats gali nustatyti tvarkaraštį; <strong>Pridėti paleidiklį pačiam</strong> atveria formą bet kokiam paleidikliui.",
       "<strong>Administravimas</strong> → <strong>Automatizavimas</strong> → <strong>Tvarkaraščiai ir paleidikliai</strong>: visi komandos paleidikliai su filtrais pagal agentą, projektą, tipą ir būseną.",
       "Jūsų <strong>Asmeninio asistento</strong> pokalbis → <strong>Paleidikliai</strong>: paleidikliai, kuriuos nustatėte savo asistentui. Juos mato tik jūs.",
+      "Atidarykite kanale <strong>Išsami informacija</strong> → <strong>Automatizavimas</strong>, kad pamatytumėte, kas nustatyta šiam kanalui.",
       "Projekto lentos stulpelių nustatymuose, dokumentų aplanke ir pašto dėžutės el. pašto nustatymuose siūlomi paleidikliai, kurie čia priklauso: užduoties pokytis, dokumento pokytis ir gauto laiško paleidiklis."
     ]
   },
@@ -49,8 +50,8 @@
     "title": "Planuokite iš pokalbio",
     "items": [
       "Paprašykite bet kurio agento ką nors atlikti vėliau ar kartojamai. Jei nežino jūsų laiko juostos, jis ją paklaus.",
-      "Paprašykite jo išsiųsti tikslią žinutę nustatytu laiku — priminimą, pranešimą komandai — ir jis įrašys tą žinutę žodis į žodį.",
-      "Klauskite „ką suplanavai?“, kad pamatytumėte sąrašą, ir paprašykite vieno atšaukti, jei norite jį sustabdyti. Jie taip pat rodomi po agento paleidikliais."
+      "Priminimui ar komandos pastabai pateikite tikslų tekstą, paskirties vietą, laiką ir laiko juostą. Pavyzdžiui, paprašykite čia kas penktadienį 15:00 Europe/London paskelbti „Prašome atsiųsti naujienas“. Visi bendro kanalo nariai tą patį įrašą gauna tuo pačiu metu.",
+      "Paklauskite „ką suplanavai?“, kad patikrintumėte išsaugotą tekstą ir kitą pristatymą. Tvarkaraščiai taip pat rodomi agento paleidikliuose. Norėdami pakeisti tikslios žinutės formuluotę, paprašykite agento ją atšaukti ir išsaugoti pakaitalą."
     ]
   },
   "manage": {
@@ -62,6 +63,22 @@
       "Agento skirtuke <strong>Paleidikliai</strong> aktyvūs paleidikliai visada rodomi visi, virš atliktų. Atliktų sąrašas skirstomas į puslapius, o puslapius keičiate apačioje. Skiltyje <strong>Automatizavimas</strong> filtras <strong>Atlikta</strong> parodo juos visai komandai.",
       "<strong>Ištrinti paleidiklį</strong> pašalina jį visam laikui. Paleidiklio, kuris jau yra paleistas, ištrinti negalima; vietoj to jį pristabdykite.",
       "Kai tvarkaraštis sustoja pats, jo puslapyje parašyta, kodėl ir ką daryti. <strong>Iš naujo autorizuoti</strong> paleidžia jį iš naujo jūsų vardu, kai ištaisote priežastį."
+    ]
+  },
+  "history": {
+    "title": "Patikrinkite, kodėl paleidiklis suveikė arba nesuveikė",
+    "steps": [
+      "Atidarykite paleidiklį pagal pavadinimą. Tvarkaraščio ar intervalo atveju patikrinkite <strong>Kitas paleidimas</strong>. Paleidiklis gali būti <strong>Įjungtas</strong>, net jei paskutinis paleidimas nepavyko, todėl patikrinkite ir naujausią rezultatą.",
+      "Skiltyje <strong>Naujausi pristatymai</strong> raskite bandymo laiką ir šaltinį. <strong>Pristatyta</strong> reiškia, kad paleidimas prasidėjo. Patikrinkite jo būseną ir paskirties pokalbį, kad pamatytumėte rezultatą. Jei pristatymas pažymėtas <strong>Nepavyko</strong>, paleidimas negalėjo prasidėti. <strong>Praleista</strong> gali reikšti, kad nebuvo ką atlikti arba ankstesnis paleidimas dar vyko. Kai rodoma priežastis, perskaitykite ją šalia rezultato.",
+      "Senesniam bandymui naudokite <strong>Kitas puslapis</strong> arba pakeiskite <strong>Elementų puslapyje</strong> reikšmę. Jei paleidikliui reikia dėmesio, prieš bandydami dar kartą vykdykite jo puslapyje pateiktas instrukcijas."
+    ]
+  },
+  "subscriptions": {
+    "title": "Gaukite agento naujienas el. paštu",
+    "steps": [
+      "Bendro agento puslapyje atidarykite <strong>Prieiga</strong> ir įjunkite <strong>Siųsti man, ką jis siunčia</strong>. Jungiklis galimas agentams, kuriems leidžiama siųsti laiškus prenumeratoriams.",
+      "Kai agentas siunčia naujieną prenumeratoriams, ji gaunama iš paties agento el. pašto adreso. Jei naujienoje naudojama medžiaga, kurios negali perskaityti visi prenumeratoriai, agentas prieš siųsdamas paprašo pokalbyje ją peržiūrėti.",
+      "Grįžkite į <strong>Prieiga</strong> ir išjunkite jungiklį, kad naujienos jums nebūtų siunčiamos. Kiekvienas komandos narys tvarko savo prenumeratą."
     ]
   },
   "words": {

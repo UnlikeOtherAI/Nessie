@@ -68,9 +68,9 @@
       "summary": "Nessie ve ajanlarıyla çalışma, kurulumu ve kullandığınız araçlara bağlama."
     },
     "installation": {
-      "navLabel": "Kurulum",
-      "title": "Nessie'yi kurma",
-      "summary": "Nessie'yi tek bir makineden yönetilen buluta kadar seçtiğiniz altyapıda çalıştırın."
+      "navLabel": "Get başladı",
+      "title": "Get başladı ile Nessie",
+      "summary": "Sign içinde içiçinde Nessie Cloud, find sizin ekip, veya deploy Nessie platform üzerinde sizin kuruluş’s infrastructure as bir enterprise customer."
     },
     "api": {
       "navLabel": "API",
@@ -187,6 +187,11 @@
       "title": "Spreadsheet’ler",
       "summary": "İnsanların ve ajanların aynı anda çalışabileceği spreadsheet’ler oluşturun, içe aktarın, düzenleyin ve dışa aktarın."
     },
+    "tablesGuide": {
+      "navLabel": "Tablolar",
+      "title": "Tablolar",
+      "summary": "Ekibinizin listelerini tablolarda tutun: içe aktarın, filtreleyin ve sayın, kendi kelimelerinizle soru sorun ve ajanların güncel tutmasını sağlayın."
+    },
     "folderSync": {
       "navLabel": "Belgeleri bilgisayarınızla eşitleme",
       "title": "Belgeleri bilgisayarınızla eşitleme",
@@ -227,11 +232,6 @@
       "title": "Nessie’yi indirin",
       "summary": "Mac ve Windows için Nessie uygulaması ile ajanlarınızın seçtiğiniz bir bilgisayarda çalışmasını sağlayan Nessie Computer."
     },
-    "tablesGuide": {
-      "navLabel": "Tablolar",
-      "title": "Tablolar",
-      "summary": "Ekibinizin listelerini tablolarda tutun: içe aktarın, filtreleyin ve sayın, kendi kelimelerinizle soru sorun ve ajanların güncel tutmasını sağlayın."
-    },
     "dictation": {
       "title": "Ücretsiz İngilizce dikte",
       "summary": "Bir taslak dikte edin, metni kontrol edin ve hazır olduğunuzda gönderin. Dakika başına ücret yok.",
@@ -246,6 +246,11 @@
       "navLabel": "Kişiler",
       "title": "Ekibinizdeki kişiler",
       "summary": "Ekibinizde kimlerin olduğunu görün, yeni birini davet edin ve kuruluştaki herkesi yönetin."
+    },
+    "usingNessie": {
+      "title": "Türkçe: Using Nessie",
+      "summary": "Bulun sizin çalışma, arama sizin ekip, catch up üzerinde alerts ve get yardım içinde Nessie.",
+      "navLabel": "Türkçe: Using Nessie"
     },
     "yourSettings": {
       "navLabel": "Ayarlarınız",

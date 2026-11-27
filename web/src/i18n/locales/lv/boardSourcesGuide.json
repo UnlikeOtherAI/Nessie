@@ -59,7 +59,16 @@
   "linear": {
     "title": "Linear komandas vairākos dēļos",
     "text": [
-      "Linear savienojums var importēt visu komandu vai izvēlētus Linear projektus un katru projektu nosūtīt uz savu dēli — šajā projektā vai citā. To var iestatīt tikai persona, kas savienoja Linear kontu. Šajos dēļos kolonnas pārvalda Linear: to nosaukumi, kārtība un jauni stāvokļi seko Linear, un pārvietojumi izmanto precīzo Linear stāvokli."
+      "Ja pievienojāt Linear kontu, atveriet <strong>Connected sources</strong>, atlasiet saglabāto Linear avotu un atrodiet <strong>Linear boards</strong>. Iestatīšanai tiek izmantots jau pievienotais konts."
+    ],
+    "steps": [
+      "Sadaļā <strong>What to import</strong> izvēlieties <strong>Whole Linear team</strong> vai <strong>Selected Linear projects</strong>. Atlasītiem projektiem atzīmējiet importējamos Linear projektus.",
+      "Katram maršrutam izvēlieties Nessie projektu un dēli. Izvēlieties piemērotu esošu dēli vai <strong>Create a separate board</strong>.",
+      "Iestatiet <strong>General</strong> un <strong>All</strong> galamērķus. Visas komandas importā <strong>General</strong> satur jautājumus bez aktīva projekta maršruta. <strong>All</strong> rāda jautājumus, kuriem lasītājs var piekļūt visos maršrutētajos dēļos.",
+      "Izvēlieties <strong>Create Linear boards</strong>. Atgriežoties šajā iestatīšanā, izmaiņas saglabātajos maršrutos tiek saglabātas uzreiz."
+    ],
+    "after": [
+      "Linear nosaka kolonnu nosaukumus un secību. Lai pārvietotu biļeti, velciet to vai izmantojiet tās lauku <strong>Column</strong>. Izvēlieties pašreizējo stāvokli no šīs biļetes Linear darbplūsmas."
     ]
   },
   "remove": {
@@ -103,6 +112,20 @@
       "Noteikumu varat konfigurēt arī paši: <strong>Admin</strong> → <strong>Automatizācija</strong> → <strong>Jauns trigeris</strong>. Izvēlieties aģentu, <strong>Notikums</strong> un pēc tam <strong>Jauna GitHub problēma</strong>.",
       "Kvalificējas tikai problēmas, kas izveidotas pēc noteikuma uzstādīšanas. Vecāku problēmu, komentāru, labojumu un atkārtotu webhook piegāžu importēšana neuzsāk jaunu sašķirošanu. Katrai ienākošajai problēmai ir sava saruna izvēlētajā kanālā.",
       "Aģents var salīdzināt projekta uzdevumus un mainīt ienākošās problēmas etiķetes, prioritāti, komentārus un slēgtu statusu. Etiķetes, komentāri un slēgšana tiek rakstīti atpakaļ GitHub. Prioritāte paliek Nessie. Sašķirošana aģentam nedod piekļuvi datoram un nesāk implementācijas darbu."
+    ]
+  },
+  "githubWorkflow": {
+    "title": "Pārvietojiet GitHub jautājumus repozitorija dēlī",
+    "text": [
+      "Dēlis, kas paredzēts vienam GitHub repozitorijam, sākas ar <strong>Open</strong>, <strong>In Progress</strong> un <strong>Closed</strong>. Ja dēlī jau ir vietējās biļetes vai citi avoti, tas saglabā savu izkārtojumu."
+    ],
+    "items": [
+      "Pārvietojiet jautājumu uz <strong>In Progress</strong>, lai GitHub pievienotu etiķeti <code>in-progress</code>.",
+      "Pārvietojiet to uz <strong>Open</strong>, lai notīrītu etiķeti un atkārtoti atvērtu jautājumu, ja tas bija aizvērts.",
+      "Pārvietojiet to uz <strong>Closed</strong>, lai notīrītu etiķeti un aizvērtu jautājumu GitHub."
+    ],
+    "after": [
+      "Šīm pārvietošanām nepieciešama <strong>Read & write</strong> piekļuve. Kad kāds aizver jautājumu GitHub, tas parādās sadaļā <strong>Closed</strong> neatkarīgi no aizvēršanas veida vai tā, vai tam joprojām ir progresa etiķete."
     ]
   }
 }

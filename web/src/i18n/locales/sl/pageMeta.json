@@ -68,9 +68,9 @@
       "summary": "Kako delati z Nessie in njegovimi agenti ter kako ga nastaviti in povezati z orodji, ki jih že uporabljate."
     },
     "installation": {
-      "navLabel": "Gostovanje za podjetja",
-      "title": "Gostovanje Nessie za poslovne stranke",
-      "summary": "Namestite platformo Nessie na infrastrukturo svoje organizacije za uporabo v podjetju. Za povezavo osebnega ali ekipnega računalnika namestite Nessie Computer."
+      "navLabel": "Začnite",
+      "title": "Začnite z Nessie",
+      "summary": "Prijavite se v Nessie Cloud, poiščite svojo ekipo ali kot poslovna stranka namestite platformo Nessie na infrastrukturo svoje organizacije."
     },
     "api": {
       "navLabel": "API",
@@ -246,6 +246,11 @@
       "navLabel": "Osebe",
       "title": "Osebe v vaši ekipi",
       "summary": "Poglejte, kdo je v vaši ekipi, povabite novo osebo in upravljajte vse osebe v organizaciji."
+    },
+    "usingNessie": {
+      "title": "Uporaba Nessie",
+      "summary": "Poiščite svoje delo, iščite po ekipi, nadoknadite opozorila in poiščite pomoč v Nessie.",
+      "navLabel": "Uporaba Nessie"
     },
     "yourSettings": {
       "navLabel": "Vaše nastavitve",

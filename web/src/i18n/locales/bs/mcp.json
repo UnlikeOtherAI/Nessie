@@ -11,6 +11,23 @@
       "<strong>Dolazno.</strong> Nessie je takođe MCP <em>server</em>. Agent koji radi negdje drugdje — Claude Code ili Codex na mašini programera — može pristupiti vašim tablama i dokumentima. Taj endpoint je <code>POST /mcp</code>, van <code>/api</code> namjerno, da dva suprotna značenja nisu jedan segment putanje jedan od drugog."
     ]
   },
+  "connectService": {
+    "title": "Povežite uslugu u Aplikacijama",
+    "steps": [
+      "Otvorite <strong>Aplikacije › Javna prodavnica</strong> i pretražite uslugu. Ako vam provajder kojem vjerujete da udaljenu MCP adresu, izaberite <strong>Dodaj prilagođenu aplikaciju</strong>, zalijepite HTTPS URL u <strong>Adresa aplikacije</strong> i izaberite <strong>Dodaj aplikaciju</strong>.",
+      "Na listi aplikacije izaberite <strong>Poveži za sebe</strong> da je koristite u vlastitim razgovorima. Ako aplikacija nudi <strong>Poveži za projekat ili kanal</strong>, izaberite to da postavite vezu za taj projekat ili kanal.",
+      "Pregledajte vezu i dovršite prijavu kod provajdera. Ako aplikacija traži ključ, izaberite <strong>Dodaj ključ</strong> i unesite ga u <strong>API ključ ili token</strong>. Nessie ga čuva šifriranog i više ga ne prikazuje.",
+      "Za vezu s projektom ili kanalom koristite <strong>Agenti s pristupom</strong> da izaberete koji je agenti mogu koristiti."
+    ]
+  },
+  "reconnectService": {
+    "title": "Popravite ili prekinite vezu s uslugom",
+    "items": [
+      "Ako je prozor provajdera bio blokiran, izaberite <strong>Otvori prijavu ↗</strong> u dijalogu veze. Prijavite se nalogom koji ste namjeravali povezati.",
+      "Ako veza kaže <strong>Potrebno je ponovno povezivanje</strong>, otvorite je na stranici aplikacije i izaberite <strong>Ponovo poveži</strong>. Dovršite prijavu provajdera ili unesite novi ključ ako se zatraži.",
+      "Da zaustavite buduću upotrebu naloga kroz aplikaciju, otvorite vezu i izaberite <strong>Prekini vezu</strong>."
+    ]
+  },
   "outbound": {
     "heading": "Povezivanje MCP servera s Nessiejem",
     "objects": {
@@ -20,7 +37,7 @@
         "<strong>Stavka kataloga</strong> je definicija servera — njegov naziv, njegov transport, kako se autentifikuje. Piše se jednom i može se dijeliti.",
         "<strong>Instanca</strong> je ta stavka instalirana na jednom obimu, s vjerodajnicama koje do nje dopiru. Instaliranje iste stavke za dva različita tima daje dvije instance."
       ],
-      "appStore": "Većina ljudi ne dira nijedno direktno. Ulaz u administraciji je prodavnica aplikacija na <code>/admin/apps</code>: pregledava isti katalog s skrivenim detaljima veze, a <code>Poveži</code> na oglasu kreira instancu. Operateri koji žele sirove objekte koriste <code>/api/mcp/catalog</code> i <code>/api/mcp/instances</code>.",
+      "appStore": "Otvorite <strong>Aplikacije</strong> da pronađete stavku i upravljate njenim vezama. Operateri mogu pročitati osnovne unose i instance na <code>/api/mcp/catalog</code> i <code>/api/mcp/instances</code>.",
       "discovery": "Ako server još nije u katalogu, <code>POST /api/mcp/discover</code> prima URL i čita šta server kaže o sebi, a <code>POST /api/mcp/library/import</code> preuzima stavku iz javne biblioteke servera. Veza pri prvom pokretanju može se takođe kreirati direktno iz URL-a pomoću <code>POST /api/apps/custom</code>."
     },
     "transports": {
@@ -65,77 +82,6 @@
         "<strong>Kapije politike</strong> dolaze iz pravila politike na paru <code>tool</code>/<code>invoke</code>. Pravilo koje dozvoljava poziv može nositi <code>requiresApproval</code>, a bez provjerenog odobrenja evaluacija vraća <code>APPROVAL_REQUIRED</code> umjesto da pokrene. Pravila se evaluiraju prvo zabranom i sortirana su po obimu."
       ],
       "gap": "Koji ekran administracije piše pravilo politike <code>requiresApproval</code> za alat — model podataka i provođenje su oba na mjestu, ali nismo mogli potvrditi koji ekran piše takvo pravilo."
-    }
-  },
-  "inbound": {
-    "heading": "Povezivanje spoljnog agenta s Nessiejem",
-    "intro": "Drugi smjer. Nessie pokreće sopstveni MCP server na <code>POST /mcp</code>, preko streamable HTTP-a, i on je bez stanja: svaki poziv nosi vlastitu vjerodajnicu i sam razrješava svog aktera, pa nema sesije za koju bi se klijent vezao za jednu repliku. ChatGPT, Claude, Claude Code, Codex ili agent na nečijem laptopu mogu raditi s vašim tablama, dokumentima i klijentima iz bilo kojeg alata koji ta osoba već koristi. Korak po korak za svaku aplikaciju je <connect>Povežite ChatGPT, Claude i druge AI aplikacije</connect>.",
-    "credential": {
-      "heading": "Šta je zaista uparena vjerodajnica",
-      "intro": "Ovo treba dobro razumjeti, jer je očigledan mentalni model — API ključ s pridruženim dozvolama — pogrešan.",
-      "notIdentity": "<strong>Uparena vjerodajnica nikad nije identitet.</strong> Ona imenuje osobu, a svaki poziv alata radi kao ta osoba, protiv istih servisnih funkcija koje pozivaju HTTP rute. Agent zato ne može doći do ičega do čega osoba koja mu ga je posudila ne bi mogla doći klikom. Obimi samo suzuju taj domet; ne postoji obim koji ga proširuje.",
-      "liveness": "Živost se provjerava pri svakom pozivu, nikad se ne preuzima iz tokena: opoziv, istek, verzija tokena korisnika, njegovo članstvo u organizaciji i njegova trenutna uloga. Degradacija, deaktivacija ili „odjavi me svuda“ stižu na sljedeći poziv agenta, a ne tek na istek vjerodajnice.",
-      "token": "Token je neproziran, s prefiksom <code>nag1_</code>, čuva se samo kao SHA-256 heš. Veza koja se obnavlja traje dok se ne opozove ili dok aplikacija ne ostane 90 dana bez korištenja; ona koja se ne obnavlja traje dok ne završi prijava odobravatelja. Odbija se s posebnim <code>403</code> na svakoj ruti osim MCP endpointa — predstavljanje na drugom mjestu nije djelimičan uspjeh koji se ponavlja, a upravo to sprječava da „posudio sam agentu svoje table“ znači „posudio sam mu svoj nalog“."
-    },
-    "connect": {
-      "heading": "Dva načina povezivanja",
-      "browser": "Aplikacija koja može otvoriti pregledač — ChatGPT, Claude, Claude Code, Codex — koristi MCP profil autorizacije: OAuth 2.1 s PKCE (S256), dinamičku registraciju klijenta na <code>POST /mcp/oauth/register</code>, tokene za obnavljanje i indikatore resursa. Aplikacija šalje osobu na <code>/settings/security</code>, ona izabere šta smije raditi i kojim svojim timovima pristupa, i pregledač se vraća aplikaciji s kodom. Pristupni token traje sat vremena, a svaki token za obnavljanje vrijedi samo jednom; veza traje dok se ne opozove ili dok ne prođe 90 dana bez korištenja.",
-      "device": "Agent komandne linije ne kontroliše pregledač i ne može hostovati URL za povratni poziv, pa se umjesto toga uparuje preko grant-a za uređaj (RFC 8628).",
-      "steps": [
-        "Agent poziva <code>POST /mcp/auth/device</code> s <code>clientName</code> i <code>scopes</code> koje želi. Dobija nazad <code>device_code</code>, kratak <code>user_code</code>, <code>verification_uri</code> i <code>verification_uri_complete</code> s kodom već u upitu, plus <code>interval</code> za anketiranje i <code>expires_in</code>. Ispisuje URI.",
-        "Osoba otvara taj URI dok je prijavljena, na <code>/settings/security</code>. Vidi koji agent traži, čiji nalog bi koristio, dokle, i tačno šta bi mogao uraditi — i bira <strong>Dozvoli</strong> ili <strong>Ne dozvoli</strong>.",
-        "Agent anketira <code>POST /mcp/auth/token</code> s <code>deviceCode</code>, poštujući <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> i <code>access_denied</code>. Po uspjehu dobija <code>{ access_token, token_type, scope, expires_at }</code>. Agent koji je počeo s <code>\"refresh\": true</code> dobija i <code>refresh_token</code> i <code>expires_in</code>, obnavlja na istoj ruti i zadržava vezu dok se koristi."
-      ],
-      "humanStep": "Ni u jednom slučaju nema ljudskog koraka, jer vjerodajnica nasljeđuje ovlašćenja osobe, pa osoba mora odlučiti da ih posudi. Ovdje ništa ne proizvodi pristup iz ničega. Povezivanje se takođe može isključiti za cijelu organizaciju na <code>/admin/security?tab=programs</code>, a taj odgovor se provjerava kad neko odobri vezu, a ne kad agent pokrene jednu."
-    },
-    "discovery": {
-      "heading": "Otkrivanje",
-      "chain": "Neautentifikovani <code>POST /mcp</code> odgovara <code>401</code> sa zaglavljem <code>WWW-Authenticate</code> koje pokazuje na <code>/.well-known/oauth-protected-resource</code> (RFC 9728), koji imenuje ovaj izvor kao server za autorizaciju; njegovi metapodaci na <code>/.well-known/oauth-authorization-server</code> (RFC 8414) imenuju endpointe za registraciju, autorizaciju, token i opoziv. Taj lanac je sve što klijentu treba kad ima adresu. Da iz domena pronađe adresu, agent čita <code>/.well-known/ai-catalog.json</code>, koji imenuje Server Card na <code>/mcp/server-card</code> (MCP Server Cards, SEP-2127). Endpointi grant-a za uređaj navedeni su u dokumentu zaštićenog resursa pod <code>x-nessie-device-authorization</code>.",
-      "alias": "Instalacija može odgovarati i na drugoj, kraćoj adresi: <code>https://nessie.works/mcp</code> Nessie Clouda prosljeđuje se API-ju, a klijent koji je tako došao dobija tu adresu nazad kao resurs, dok prijava ostaje na API-ju. Preusmjeravanje ne bi pomoglo, jer klijent odbija metapodatke koji imenuju bilo koju adresu osim one koju je dobio. Operater navodi te izvore u <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
-    },
-    "scopes": {
-      "heading": "Obimi i alati",
-      "intro": "Dodajte tim u Postavke → Sigurnost → Nessie MCP. Svi moji timovi uključuje i timove kojima se pridružite kasnije. <code>nessie_team_list</code> prikazuje timove, a <code>nessie_team_target</code> vraća adresu i <code>teamId</code> odabranog tima.",
-      "scopeHeader": "Obim",
-      "reachesHeader": "Dopire do",
-      "rows": {
-        "boardsRead": "Projekti, table i tiketi, s njihovim komentarima, datotekama, oznakama, tipovima i spiskovima zadataka",
-        "boardsWrite": "Kreiranje, uređivanje i pomjeranje tiketa, i sve na njima. Možete i trajno izbrisati tiket u aplikaciji Nessie.",
-        "documentsRead": "Prostori znanja, dokumenti i spreadsheets. Zatražite tabele za određeni projekt ili raspon ćelija u proračunskoj tabeli.",
-        "documentsWrite": "Pisanje nacrta i njihovo uređivanje, i traženje objavljivanja jednog",
-        "clientsRead": "Sanduče kupaca, kontakti, spiskovi kontakata, newsletteri i kontakt formulari",
-        "clientsWrite": "Bilješke, preuzimanje, dodjeljivanje i zatvaranje razgovora, spiskovi kontakata i priprema newsletera",
-        "clientsSend": "Sve što kupac dobija: odgovor, prvi e-mail ili tekst. Nikad se ne štrikira osim ako to osoba ne uradi",
-        "websiteTools": "Alati stranica registrovane web stranice vašeg tima, rade u hostovanom pregledaču kojim možete upravljati. Nikad se ne štrikira osim ako to osoba ne uradi",
-        "agentsRead": "Agenti koje vidite, kako je podešen svaki od njih i kojim pod-agentima predaje posao",
-        "agentsWrite": "Kreiranje agenata, promjena njihovih uputstava i nivoa modela, i dodjeljivanje pod-agenata. Nikad nije označeno, osim ako osoba ne označi.",
-        "calendarRead": "Kalendar vašeg tima onoliko koliko ga svaka osoba prikazuje, vrijeme kada su ljudi slobodni zajedno, te vaše radno vrijeme i odsustva",
-        "calendarWrite": "Vaše radno vrijeme, odsustva i ono što tim vidi u vašem kalendaru, te zakazivanje sastanka u vašem kalendaru sa pozivnicama za goste. Nikad nije označeno, osim ako osoba ne označi."
-      },
-      "missingScope": "Poziv bez obima koji mu treba vraća se kao rezultat alata koji imenuje obim koji treba zatražiti, a ne kao greška transporta, pa model može prijaviti nešto korisno umjesto da ponavlja pokušaje u zid.",
-      "trackers": "Za eksterne pratioce ne postoji zasebna porodica alata. Tabla je tabla bez obzira na to da li njeni zadaci potiču iz Nessieja ili se preslikavaju iz Lineara, Jire, GitHuba ili Trella, pa jedan skup alata pokriva oboje, a svaki zadatak kaže iz kog dolazi. Razlikuje se pisanje: tabla preslikana iz izvora samo za čitanje odbija pisanje riječima, govoreći agentu da drugi sistem posjeduje tiket i da ponavljanje neće pomoći."
-    },
-    "publishing": {
-      "heading": "Objavljivanje dokumenta je odobrenje, nikad obim",
-      "rule": "Agenti pišu nacrte; objavljuje osoba. To pravilo se za Nessieove vlastite agente provodi tako što se agent-akter odbija bez izuzetka — ali uparena vjerodajnica se razrješava kao <em>osoba</em>, pa to odbijanje ne može da je uhvati. Kapija mora biti negdje drugdje.",
-      "approval": "Zato <code>nessie_doc_publish</code> ne objavljuje. Otvara zahtjev za odobrenje <code>knowledge.page.publish</code> — isti koji otvara i Nessie agent — i vraća <code>{ status: \"awaiting_approval\", approvalId }</code>. Anketiranje vraća isti zahtjev, umjesto da otvori drugi. Odluku donosi isti način na koji se donose sve odluke o objavljivanju u Nessieju: osoba, o tom dokumentu, u trenutku kad on postoji.",
-      "noScope": "<strong>Namjerno ne postoji obim za objavljivanje.</strong> Nekad je postojao — kvačica pri uparivanju koja kaže da ovaj agent smije objavljivati — i ukinut je. Odlučivao je jednom, na devedeset dana, o pitanju koje proizvod inače postavlja po dokumentu, i odlučivao je prije nego što je dokument postojao, pa osoba koja ga je štiklirala nije mogla znati šta odobrava da se objavi. <code>nessie_doc_publish</code> zahtijeva <code>documents_write</code>, jer traženje nije besplatno — čita stranicu i stavlja odluku pred nekoga — ali taj obim ništa ne daje u pogledu objavljivanja.",
-      "identities": "Dva identiteta se bilježe na zahtjevu, i razlika je nosiva. <strong>Podnosilac je vjerodajnica</strong>, nikad čovjek u čije ime djeluje. <strong>Potrebni odobravatelj je taj čovjek</strong>, i samo on smije odgovoriti. Da je osoba navedena kao podnosilac, pravilo koje sprječava da bilo ko odobri vlastiti zahtjev diskvalifikovalo bi jedinu osobu koja ima pravo da odlučuje."
-    },
-    "revoking": {
-      "heading": "Pregled i opoziv onoga što je upareno",
-      "list": "Uparene agente osobe navedeni su na <code>/settings/security</code>, sa oznakom i kontrolom opoziva za svakog. Vlasnik ili administrator organizacije vidi svaku vjerodajnicu u organizaciji na <code>/admin/security?tab=programs</code> — kako se svaka zove, šta smije, je li aktivna i čiji nalog posuđuje — i može opozvati bilo koju. Lični spisak ostaje samo za osobu: spisak aktivnih vjerodajnica je spisak uporišta, a ne opšte čitanje.",
-      "audit": "Izmjene napravljene preko vjerodajnice pripisuju se osobi koja ju je posudila i nose ID vjerodajnice u metapodacima revizije, pa dnevnik može razlikovati izmjenu koju je osoba sama napravila od one koju je za nju napravio njen agent."
-    },
-    "gaps": {
-      "heading": "Šta još nije dostupno",
-      "intro": "Eksplicitno, jer se razlika između mogućnosti protokola i mogućnosti određenog servera obično tu krije u dokumentaciji:",
-      "items": [
-        "Razgovori, kanali, pokretanja i upravljanje agentima nisu izloženi preko MCP-a.",
-        "Program priprema newsletter, a osoba ga šalje: ništa ne šalje, ne zakazuje niti briše kampanju, a sam e-mail se piše u dizajneru.",
-        "Povezivanje i spajanje kontakata, promjene CRM šeme, uvozi i podešavanje kanala ostaju kod osobe u pregledaču.",
-        "Prekidač za povezivanje je postavka na nivou organizacije. Postavke na nivou tima i lična odstupanja tim ili osoba trenutno ne mogu sami podesiti."
-      ]
     }
   },
   "officialConnectors": {
@@ -397,6 +343,77 @@
     "stripeApi": {
       "heading": "Stripe",
       "body": "U aplikacijama otvorite Stripe i dodajte ograničeni ključ. Da ga napravite u servisu Stripe, otvorite <strong>Developers → API keys → Create secret key</strong>, odaberite <strong>Sharing with a third-party service</strong> i postavite njegove dozvole. Nessie traži odobrenje za svaku promjenu, uključujući povrat novca. S ključem za produkciju Nessie samo čita, pa za izmjene koristite ključ testnog okruženja."
+    }
+  },
+  "inbound": {
+    "heading": "Povezivanje spoljnog agenta s Nessiejem",
+    "intro": "Drugi smjer. Nessie pokreće sopstveni MCP server na <code>POST /mcp</code>, preko streamable HTTP-a, i on je bez stanja: svaki poziv nosi vlastitu vjerodajnicu i sam razrješava svog aktera, pa nema sesije za koju bi se klijent vezao za jednu repliku. ChatGPT, Claude, Claude Code, Codex ili agent na nečijem laptopu mogu raditi s vašim tablama, dokumentima i klijentima iz bilo kojeg alata koji ta osoba već koristi. Korak po korak za svaku aplikaciju je <connect>Povežite ChatGPT, Claude i druge AI aplikacije</connect>.",
+    "credential": {
+      "heading": "Šta je zaista uparena vjerodajnica",
+      "intro": "Ovo treba dobro razumjeti, jer je očigledan mentalni model — API ključ s pridruženim dozvolama — pogrešan.",
+      "notIdentity": "<strong>Uparena vjerodajnica nikad nije identitet.</strong> Ona imenuje osobu, a svaki poziv alata radi kao ta osoba, protiv istih servisnih funkcija koje pozivaju HTTP rute. Agent zato ne može doći do ičega do čega osoba koja mu ga je posudila ne bi mogla doći klikom. Obimi samo suzuju taj domet; ne postoji obim koji ga proširuje.",
+      "liveness": "Živost se provjerava pri svakom pozivu, nikad se ne preuzima iz tokena: opoziv, istek, verzija tokena korisnika, njegovo članstvo u organizaciji i njegova trenutna uloga. Degradacija, deaktivacija ili „odjavi me svuda“ stižu na sljedeći poziv agenta, a ne tek na istek vjerodajnice.",
+      "token": "Token je neproziran, s prefiksom <code>nag1_</code>, čuva se samo kao SHA-256 heš. Veza koja se obnavlja traje dok se ne opozove ili dok aplikacija ne ostane 90 dana bez korištenja; ona koja se ne obnavlja traje dok ne završi prijava odobravatelja. Odbija se s posebnim <code>403</code> na svakoj ruti osim MCP endpointa — predstavljanje na drugom mjestu nije djelimičan uspjeh koji se ponavlja, a upravo to sprječava da „posudio sam agentu svoje table“ znači „posudio sam mu svoj nalog“."
+    },
+    "connect": {
+      "heading": "Dva načina povezivanja",
+      "browser": "Aplikacija koja može otvoriti pregledač — ChatGPT, Claude, Claude Code, Codex — koristi MCP profil autorizacije: OAuth 2.1 s PKCE (S256), dinamičku registraciju klijenta na <code>POST /mcp/oauth/register</code>, tokene za obnavljanje i indikatore resursa. Aplikacija šalje osobu na <code>/settings/security</code>, ona izabere šta smije raditi i kojim svojim timovima pristupa, i pregledač se vraća aplikaciji s kodom. Pristupni token traje sat vremena, a svaki token za obnavljanje vrijedi samo jednom; veza traje dok se ne opozove ili dok ne prođe 90 dana bez korištenja.",
+      "device": "Agent komandne linije ne kontroliše pregledač i ne može hostovati URL za povratni poziv, pa se umjesto toga uparuje preko grant-a za uređaj (RFC 8628).",
+      "steps": [
+        "Agent poziva <code>POST /mcp/auth/device</code> s <code>clientName</code> i <code>scopes</code> koje želi. Dobija nazad <code>device_code</code>, kratak <code>user_code</code>, <code>verification_uri</code> i <code>verification_uri_complete</code> s kodom već u upitu, plus <code>interval</code> za anketiranje i <code>expires_in</code>. Ispisuje URI.",
+        "Osoba otvara taj URI dok je prijavljena, na <code>/settings/security</code>. Vidi koji agent traži, čiji nalog bi koristio, dokle, i tačno šta bi mogao uraditi — i bira <strong>Dozvoli</strong> ili <strong>Ne dozvoli</strong>.",
+        "Agent anketira <code>POST /mcp/auth/token</code> s <code>deviceCode</code>, poštujući <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> i <code>access_denied</code>. Po uspjehu dobija <code>{ access_token, token_type, scope, expires_at }</code>. Agent koji je počeo s <code>\"refresh\": true</code> dobija i <code>refresh_token</code> i <code>expires_in</code>, obnavlja na istoj ruti i zadržava vezu dok se koristi."
+      ],
+      "humanStep": "Ni u jednom slučaju nema ljudskog koraka, jer vjerodajnica nasljeđuje ovlašćenja osobe, pa osoba mora odlučiti da ih posudi. Ovdje ništa ne proizvodi pristup iz ničega. Povezivanje se takođe može isključiti za cijelu organizaciju na <code>/admin/security?tab=programs</code>, a taj odgovor se provjerava kad neko odobri vezu, a ne kad agent pokrene jednu."
+    },
+    "discovery": {
+      "heading": "Otkrivanje",
+      "chain": "Neautentifikovani <code>POST /mcp</code> odgovara <code>401</code> sa zaglavljem <code>WWW-Authenticate</code> koje pokazuje na <code>/.well-known/oauth-protected-resource</code> (RFC 9728), koji imenuje ovaj izvor kao server za autorizaciju; njegovi metapodaci na <code>/.well-known/oauth-authorization-server</code> (RFC 8414) imenuju endpointe za registraciju, autorizaciju, token i opoziv. Taj lanac je sve što klijentu treba kad ima adresu. Da iz domena pronađe adresu, agent čita <code>/.well-known/ai-catalog.json</code>, koji imenuje Server Card na <code>/mcp/server-card</code> (MCP Server Cards, SEP-2127). Endpointi grant-a za uređaj navedeni su u dokumentu zaštićenog resursa pod <code>x-nessie-device-authorization</code>.",
+      "alias": "Instalacija može odgovarati i na drugoj, kraćoj adresi: <code>https://nessie.works/mcp</code> Nessie Clouda prosljeđuje se API-ju, a klijent koji je tako došao dobija tu adresu nazad kao resurs, dok prijava ostaje na API-ju. Preusmjeravanje ne bi pomoglo, jer klijent odbija metapodatke koji imenuju bilo koju adresu osim one koju je dobio. Operater navodi te izvore u <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
+    },
+    "scopes": {
+      "heading": "Obimi i alati",
+      "intro": "Koristite <strong>Vaše postavke › Sigurnost › Nessie MCP</strong> da pregledate pristup programa i dodate trenutni tim. <strong>Svi moji timovi</strong> uključuju timove kojima se kasnije pridružite. Koristite <code>nessie_team_list</code> da vidite povezane timove, a <code>nessie_team_target</code> da pronađete tim.",
+      "scopeHeader": "Obim",
+      "reachesHeader": "Dopire do",
+      "rows": {
+        "boardsRead": "Projekti, table i tiketi, s njihovim komentarima, datotekama, oznakama, tipovima i spiskovima zadataka",
+        "boardsWrite": "Kreiranje, uređivanje i pomjeranje tiketa, i sve na njima. Možete i trajno izbrisati tiket u aplikaciji Nessie.",
+        "documentsRead": "Prostori znanja, dokumenti i spreadsheets. Zatražite tabele za određeni projekt ili raspon ćelija u proračunskoj tabeli.",
+        "documentsWrite": "Pisanje nacrta i njihovo uređivanje, i traženje objavljivanja jednog",
+        "clientsRead": "Sanduče kupaca, kontakti, spiskovi kontakata, newsletteri i kontakt formulari",
+        "clientsWrite": "Bilješke, preuzimanje, dodjeljivanje i zatvaranje razgovora, spiskovi kontakata i priprema newsletera",
+        "clientsSend": "Sve što kupac dobija: odgovor, prvi e-mail ili tekst. Nikad se ne štrikira osim ako to osoba ne uradi",
+        "websiteTools": "Alati stranica registrovane web stranice vašeg tima, rade u hostovanom pregledaču kojim možete upravljati. Nikad se ne štrikira osim ako to osoba ne uradi",
+        "agentsRead": "Agenti koje vidite, kako je podešen svaki od njih i kojim pod-agentima predaje posao",
+        "agentsWrite": "Kreiranje agenata, promjena njihovih uputstava i nivoa modela, i dodjeljivanje pod-agenata. Nikad nije označeno, osim ako osoba ne označi.",
+        "calendarRead": "Kalendar vašeg tima onoliko koliko ga svaka osoba prikazuje, vrijeme kada su ljudi slobodni zajedno, te vaše radno vrijeme i odsustva",
+        "calendarWrite": "Vaše radno vrijeme, odsustva i ono što tim vidi u vašem kalendaru, te zakazivanje sastanka u vašem kalendaru sa pozivnicama za goste. Nikad nije označeno, osim ako osoba ne označi."
+      },
+      "missingScope": "Poziv bez obima koji mu treba vraća se kao rezultat alata koji imenuje obim koji treba zatražiti, a ne kao greška transporta, pa model može prijaviti nešto korisno umjesto da ponavlja pokušaje u zid.",
+      "trackers": "Za eksterne pratioce ne postoji zasebna porodica alata. Tabla je tabla bez obzira na to da li njeni zadaci potiču iz Nessieja ili se preslikavaju iz Lineara, Jire, GitHuba ili Trella, pa jedan skup alata pokriva oboje, a svaki zadatak kaže iz kog dolazi. Razlikuje se pisanje: tabla preslikana iz izvora samo za čitanje odbija pisanje riječima, govoreći agentu da drugi sistem posjeduje tiket i da ponavljanje neće pomoći."
+    },
+    "publishing": {
+      "heading": "Objavljivanje dokumenta je odobrenje, nikad obim",
+      "rule": "Agenti pišu nacrte; objavljuje osoba. To pravilo se za Nessieove vlastite agente provodi tako što se agent-akter odbija bez izuzetka — ali uparena vjerodajnica se razrješava kao <em>osoba</em>, pa to odbijanje ne može da je uhvati. Kapija mora biti negdje drugdje.",
+      "approval": "Zato <code>nessie_doc_publish</code> ne objavljuje. Otvara zahtjev za odobrenje <code>knowledge.page.publish</code> — isti koji otvara i Nessie agent — i vraća <code>{ status: \"awaiting_approval\", approvalId }</code>. Anketiranje vraća isti zahtjev, umjesto da otvori drugi. Odluku donosi isti način na koji se donose sve odluke o objavljivanju u Nessieju: osoba, o tom dokumentu, u trenutku kad on postoji.",
+      "noScope": "<strong>Namjerno ne postoji obim za objavljivanje.</strong> Nekad je postojao — kvačica pri uparivanju koja kaže da ovaj agent smije objavljivati — i ukinut je. Odlučivao je jednom, na devedeset dana, o pitanju koje proizvod inače postavlja po dokumentu, i odlučivao je prije nego što je dokument postojao, pa osoba koja ga je štiklirala nije mogla znati šta odobrava da se objavi. <code>nessie_doc_publish</code> zahtijeva <code>documents_write</code>, jer traženje nije besplatno — čita stranicu i stavlja odluku pred nekoga — ali taj obim ništa ne daje u pogledu objavljivanja.",
+      "identities": "Dva identiteta se bilježe na zahtjevu, i razlika je nosiva. <strong>Podnosilac je vjerodajnica</strong>, nikad čovjek u čije ime djeluje. <strong>Potrebni odobravatelj je taj čovjek</strong>, i samo on smije odgovoriti. Da je osoba navedena kao podnosilac, pravilo koje sprječava da bilo ko odobri vlastiti zahtjev diskvalifikovalo bi jedinu osobu koja ima pravo da odlučuje."
+    },
+    "revoking": {
+      "heading": "Pregled i opoziv onoga što je upareno",
+      "list": "Otvorite <strong>Vaše postavke › Sigurnost › Nessie MCP</strong> da vidite i opozovete vlastite veze. Vlasnici i administratori organizacije mogu vidjeti i opozvati organizacijske veze pod <strong>Admin › Sigurnost › Nessie MCP</strong>.",
+      "audit": "Izmjene napravljene preko vjerodajnice pripisuju se osobi koja ju je posudila i nose ID vjerodajnice u metapodacima revizije, pa dnevnik može razlikovati izmjenu koju je osoba sama napravila od one koju je za nju napravio njen agent."
+    },
+    "gaps": {
+      "heading": "Šta još nije dostupno",
+      "intro": "Eksplicitno, jer se razlika između mogućnosti protokola i mogućnosti određenog servera obično tu krije u dokumentaciji:",
+      "items": [
+        "Koristite sam Nessie da upravljate kanalima i njihovim postavkama.",
+        "Program priprema newsletter, a osoba ga šalje: ništa ne šalje, ne zakazuje niti briše kampanju, a sam e-mail se piše u dizajneru.",
+        "Povezivanje i spajanje kontakata, promjene CRM šeme, uvozi i podešavanje kanala ostaju kod osobe u pregledaču.",
+        "Prekidač za povezivanje je postavka na nivou organizacije. Postavke na nivou tima i lična odstupanja tim ili osoba trenutno ne mogu sami podesiti."
+      ]
     }
   }
 }

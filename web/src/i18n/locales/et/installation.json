@@ -1,7 +1,7 @@
 {
   "needs": {
-    "heading": "Mida enne alustamist vaja läheb",
-    "intro": "See juhend on mõeldud ettevõtetele, kes majutavad Nessie platvormi oma taristus. Kui soovite, et agendid töötaksid teie enda arvutis, <computers>paigaldage Nessie Computer</computers> ja ühendage see oma tiimiga. Ettevõtte juurutus vajab järgmisi teenuseid. Meie toel juurutuse seadistamiseks kirjutage aadressile <email/>.",
+    "heading": "Hosti platvorm ettevõtte taristus",
+    "intro": "Ettevõttekliendid saavad juurutada Nessie platvormi oma organisatsiooni taristus. Juurutamisabi saamiseks kirjuta aadressile <email/>. Agentide oma masinas töötamiseks <computers>paigalda Nessie Computer</computers> ja ühenda see oma meeskonnaga.",
     "items": [
       "<strong>PostgreSQL koos <code>pgvector</code>-iga.</strong> See on kohustuslik ja seda ei saa millegagi asendada: migratsioonid käivitavad <code>CREATE EXTENSION vector</code> ning loovad <code>vector(1024)</code> veerud. Tootmiskeskkond kasutab <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 ja pnpm.</strong> Kõik kataloogi <code>infrastructure/docker/</code> Dockerfile'id põhinevad kujutisel <code>node:22-slim</code> ning hoidla paketihaldur on määratud juurkataloogi failis <code>package.json</code> (<code>pnpm@10.22.0</code>).",
@@ -92,14 +92,15 @@
     "accounting": "Nessie enda kulude arvestus — organisatsioonipõhine tokenite pearaamat ja eelarvepiirang — ei sõltu valitud lõpp-punktist. See toimib ühtemoodi nii allkirjastatud päringupõhise arvestusega kui ka ilma selleta."
   },
   "signIn": {
-    "mobileLaunch": "Kui avad Nessie telefonis või tahvelarvutis, kuvatakse rakenduse käivitumise ajal paeltega illustratsioon.",
+    "mobileLaunch": "Kui avad Nessie telefonis või tahvelarvutis, kuvatakse rakenduse käivitumise ajal paeltega illustratsioon. iPhone’is taastab kanalite vaade sinu seansi automaatselt. Kui pead uuesti sisse logima, avab rakendus sisselogimiskuva. Kõik vahekaardid kasutavad sama sisselogimist. Rakenduses meeskonna vahetamiseks kasuta ülaosas olevat meeskonnavalikut. Kui muudad ühes seadmes teemat või keskendumisrežiimi, näed muudatust ka teistes seadmetes, kuhu oled sisse loginud.",
     "heading": "Sisselogimine",
-    "intro": "Nessie autentib inimesi teenuse UnlikeOtherAI kaudu, mis haldab ka organisatsioonide ja tiimide struktuuri. Haldusliidese sisselogimislehel on üks nupp „Logi sisse / Registreeru”. Kui Nessie palub telefonis avamisel sisse logida, kasuta oma olemasolevat kontot.",
+    "intro": "Telefonis või tahvelarvutis kasuta sama UnlikeOtherAI kontot, mida kasutad brauseris Nessie Cloudiga.",
     "flow": "Ühendus kasutab seadistuse JWT voogu, mitte standardset OIDC-d: API pakub allkirjastatud RS256 seadistusdokumenti aadressil <code>GET /api/auth/sso/config</code> ja sellele vastavat JWKS-i aadressil <code>GET /.well-known/jwks.json</code>; mõlemad asuvad API hostis. Seadistamine toimub üks kord: looge RSA-2048 võtmepaar ja määrake <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> ja <code>UOA_CONTACT_EMAIL</code>. Klõpsake nuppu üks kord, et esitada integratsioonitaotlus. Pärast selle heakskiitmist saadetakse kontakt-aadressile ühekordne link, mis sisaldab kliendi saladust. Määrake <code>UOA_CLIENT_SECRET</code> ja taaskäivitage API. <code>kid</code> peab olema iga domeeni puhul kordumatu.",
     "iphoneDuo": "Ava iPhone Duo ja pööra telefoni, et kasutada Nessiet püsti- või rõhtpaigutuses. Väline ekraan jääb püstpaigutusse. Kõik saadaolevad jaotised on mõlema ekraani külgribal.",
     "switchHeading": "Meeskonna vahetamine",
     "switchSteps": "Vali Nessies meeskonna ikoon ja seejärel loendist meeskond. Meeskonda vahetades kasutab Nessie sinu praegust seanssi. Kui meeskond nõuab uut sisselogimist, avab Nessie sisselogimislehe. Linnuke tähistab sinu praegust meeskonda.",
-    "switchRecovery": "Enne sisselogimist või uuesti proovimist oodake, kuni edenemisriba kaob. Kui ilmub ühenduse viga, oota veidi ja proovi meeskond uuesti avada. Logi uuesti sisse ainult siis, kui Nessie seda palub. Kui meeskond pole saadaval, palu oma organisatsiooni administraatoril juurdepääsu kontrollida."
+    "switchRecovery": "Enne sisselogimist või uuesti proovimist oodake, kuni edenemisriba kaob. Kui ilmub ühenduse viga, oota veidi ja proovi meeskond uuesti avada. Logi uuesti sisse ainult siis, kui Nessie seda palub. Kui meeskond pole saadaval, palu oma organisatsiooni administraatoril juurdepääsu kontrollida.",
+    "enterpriseHeading": "Seadista UnlikeOtherAI ühekordne sisselogimine"
   },
   "domain": {
     "heading": "Domeen ja TLS",
@@ -124,7 +125,7 @@
   "upgrading": {
     "heading": "Uuendamine",
     "steps": "Uuendamiseks käivitage olemasoleva andmebaasi vastu <code>prisma migrate deploy</code>, seejärel laadige algandmed ja käivitage <code>reconcile</code>. Need on samad kolm käsku mis esmasel juurutamisel.",
-    "appUpdate": "Avage Nessie rakenduses oma avatari menüü → Uuenda, et avada saadaolev uuendus uuesti ka pärast valikut Mitte praegu.",
+    "appUpdate": "Avage Nessie rakenduses oma avatari menüü → Uuenda, et avada saadaolev uuendus uuesti ka pärast valikut Mitte praegu. Pärast värskendust oled endiselt sama kontoga sisse logitud.",
     "tested": "Uuendust testitakse olemasoleva juurutuse tegeliku töövoo, mitte tühja andmebaasiga: CI taastab kakskümmend migratsiooni vana hetktõmmise, viib selle praeguse versioonini, valideerib skeemi ja teeb põhitabelites suitsutesti. Kõik selle ajavahemiku väljalasked on kontrollitud uuenduse lähteversioonid. Migratsioonikaustad muutuvad pärast sissekandmist muutmatuks. Lintimise samm peatab ehituse, kui kaust ümber nimetatakse, nummerdatakse ümber, kustutatakse või muudetakse, sest kõik need muudatused lõhuvad käsu <code>migrate deploy</code> andmebaasis, kuhu vana rida on juba salvestatud.",
     "parked": "<strong>Üks ebaõnnestunud migratsioon peatab kõik järgnevad juurutused.</strong> <code>migrate deploy</code> peatub esimese vea korral ja keeldub veaga <code>P3009</code> kõigist hilisematest migratsioonidest. Seega jääb paigaldus vana väljalaske juurde, kuni keegi vea käsitsi lahendab. Projekti enda tootmiskeskkonnas lükati sel põhjusel terve päeva kõik juurutused tagasi. Enne vea lahendamist kontrollige, et nurjunud migratsioon tõesti tagasi pöörati: selle loodud objektid ei tohi alles olla ning muudetud objektid peavad olema algsel kujul. Alles siis märkige migratsioon tagasipööratuks. Osaliselt rakendunud migratsiooni ei tohi selliselt märkida.",
     "backupGap": "Hoidlas pole isemajutatud Compose'i juurutuse varundamist ega taastamist dokumenteeritud, seega ei kirjelda see leht ka vastavat toimingut."
@@ -136,5 +137,25 @@
     "cloud": "Hallatava pilve jaoks sisaldab hoidla Google Cloudi sihtivat Terraformi kataloogi <code>infrastructure/terraform/</code>. Seal käitatakse API-d Cloud Runi teenusena vähemalt ühe eksemplariga — see hoiab püsivat Postgresi <code>LISTEN</code>-ühendust ja käivitab hooldustöid, nii et nullini skaleerimine peataks reaalajas edastuse. Töötleja on Cloud Runi töötajate kogum, sest see ei ava porti ja teenusena ei muutuks kunagi valmisolevaks. Iga väljalaset piirab migratsioonitöö. Lisaks on kasutusel Cloud SQL for PostgreSQL 17 ja GCS-i salvestusruum, millele pääseb ligi S3-ühilduva taustsüsteemi kaudu.",
     "unwalked": "<strong>See lahendus on kirja pandud, kuid läbi proovimata.</strong> Nii ütleb hoidla ja nii ütleb ka see leht: selle jaoks pole Google Cloudi projekti loodud, ühtki konfiguratsiooni pole päris projekti põhjal kavandatud ega rakendatud, GCS-i mitmeosalise üleslaadimise rada pole päris salvestusruumis testitud, töötajate kogumi ressursitüüp on valideerimata ja usaldatud puhverserveri hüpete arv on mõõtmata kohatäitja. Ka haldusliidest ega avalikku veebisaiti pole seal kirjeldatud. Käsitlege seda kontrollimist vajava lähtekohana, mitte toetatud juurutusena.",
     "dataPage": "Eraldi lehel kirjeldatakse, kus juurutuse andmed asuvad, mida tarkvara talletab ja mida teadlikult ei talleta: <eu>Valmistatud EL-is ja teie andmete asukoht</eu>."
+  },
+  "hosted": {
+    "title": "Alusta Nessie Cloudiga",
+    "text": [
+      "Kasuta Nessie Cloudi brauseris. Kui keegi kutsus sind olemasolevasse meeskonda, alusta tema kutsest."
+    ],
+    "steps": [
+      "Vali Nessie veebisaidil <signIn><strong>Sign in</strong></signIn> või ava kutse.",
+      "Logi sisse UnlikeOtherAI kaudu. Kutse korral kasuta kontot, mis kutsega kokku langeb.",
+      "Ava meeskond, milles soovid töötada. Kontrolli meeskonnaikooni abil, milline meeskond on valitud."
+    ],
+    "after": [
+      "Nessies eraldi organisatsiooni alustamiseks ava meeskonnamenüü ja vali <strong>Add a team or a family</strong>. Vali <strong>New organisation</strong>, täida andmed ja vali <strong>Create organisation</strong>. <people>Inimeste juhend</people> selgitab, kuidas meeskonnakaaslasi kutsuda."
+    ]
+  },
+  "hostedRecovery": {
+    "title": "Leia meeskond, kuhu sind kutsuti",
+    "text": [
+      "Kui sa ei näe meeskonda pärast sisselogimist, kontrolli, et kasutasid kutsutud kontot, ja ava algne kutse uuesti. Kui ikka sisse ei saa, palu kutsujal kontrollida aadressi ja sinu meeskonna juurdepääsu."
+    ]
   }
 }

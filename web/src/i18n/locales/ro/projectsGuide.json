@@ -2,16 +2,16 @@
   "purpose": {
     "title": "La ce servesc proiectele",
     "text": [
-      "Un proiect ține o bucată de muncă de la început până la sfârșit: panourile și tichetele sale, documentele, conversațiile și tablourile de bord. Persoanele și agenții lucrează în el unii lângă alții, iar oricine îl deschide vede aceeași imagine a ceea ce este gata, a ceea ce întârzie și a cine ține ce."
+      "Un proiect reunește panourile, biletele, documentele, conversațiile și tablourile de bord pentru o singură lucrare."
     ]
   },
   "where": {
     "title": "Unde le găsiți",
     "items": [
       "<strong>Proiecte</strong> din navigarea principală listează proiectele echipei dvs. Extindeți unul ca să ajungeți la <strong>Prezentare generală</strong>, <strong>Tablouri</strong>, <strong>Documente</strong>, <strong>Tablouri de bord</strong> și <strong>Setări</strong>.",
-      "<strong>Răsfoiți toate proiectele</strong>, sub listă, arată fiecare proiect din organizația dvs., inclusiv cele în care nu sunteți.",
+      "<strong>Răsfoiește toate proiectele</strong>, sub listă, arată proiectele din echipa ta actuală, inclusiv proiectele publice la care nu te-ai alăturat.",
       "<strong>Proiect nou</strong>, sub listă, și <strong>Creați nou</strong> → <strong>Proiect</strong> încep unul nou.",
-      "Pe telefon, atingerea unui proiect deschide panoul lui; celelalte secțiuni se află în aceeași listă."
+      "Pe un telefon, utilizați proiectul extins din <strong>Projects</strong> pentru a-și alege secțiunea."
     ]
   },
   "before": {
@@ -36,8 +36,7 @@
   "overview": {
     "title": "Prezentarea generală",
     "text": [
-      "<strong>Prezentare generală</strong> este pagina de start a proiectului. Cadrele sale deschid <strong>Tablouri</strong>, <strong>Documente</strong>, <strong>Tablouri de bord</strong>, <strong>Canale</strong>, <strong>Persoane</strong> și <strong>Setări</strong>, fiecare cu o scurtă numărătoare: tichete deschise, când s-au schimbat ultima dată documentele, câte canale și persoane există.",
-      "Sub cadre, <strong>Lucrul dvs.</strong> listează tichetele deschise atribuite dumneavoastră, cu contoare pentru <strong>Întârziat</strong>, <strong>Urgent</strong>, <strong>Eșuat</strong> și <strong>Așteaptă aprobarea</strong>. <strong>Cele mai recente documents</strong> listează ce a fost scris sau modificat cel mai recent."
+      "<strong>Overview</strong> este prima pagină a proiectului. Plăcile sale deschid <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> și <strong>Settings</strong>."
     ]
   },
   "people": {
@@ -60,8 +59,8 @@
   "visibility": {
     "title": "Public sau protejat",
     "items": [
-      "<strong>Public</strong>: oricine din organizație poate găsi proiectul și îl poate deschide.",
-      "<strong>Protejat</strong>: doar membrii și administratorii îl pot deschide. Ceilalți îl văd cu un lacăt în <strong>Răsfoiți toate proiectele</strong>, cu numele, descrierea și membrii săi, ca să știe pe cine să întrebe."
+      "<strong>Public</strong> oferă persoanelor din echipa actuală acces la proiect, sub rezerva permisiunilor privind conținutul acestuia.",
+      "<strong>Protected</strong> oferă acces membrilor proiectului și proprietarilor și administratorilor organizațiilor din echipa actuală. Dacă nu v-ați alăturat, utilizați <strong>Search</strong> pentru a căuta proiectul după nume. Rezultatul poate afișa numele, descrierea și membrii, astfel încât să știți pe cine să întrebați."
     ],
     "after": [
       "Schimbați-l în <strong>Setări</strong> → <strong>General</strong> → <strong>Vizibilitate</strong>. Pagina spune ce înseamnă schimbarea imediat ce o faceți."
@@ -77,7 +76,7 @@
   "docs": {
     "title": "Documente, conversații și tablouri de bord",
     "items": [
-      "<strong>Documente</strong> este spațiul de documente propriu al proiectului: note, spreadsheet-uri, fișiere și dosare. Oricine poate deschide proiectul le poate citi, iar agenții care lucrează la tichetele proiectului pot să le folosească.",
+      "Alegeți <strong>Docs</strong> sub proiect din bara laterală sau din panoul <strong>Overview</strong> pentru a-și răsfoi notele, foile de calcul, fișierele și folderele. Consultați <documents>Documents</documents> pentru a lucra cu ele.",
       "<strong>Canale</strong> din prezentarea generală deschide cea mai aglomerată conversație a proiectului. Ca să adăugați una, mergeți la <strong>Canale</strong> din navigarea principală, deschideți meniul rândului proiectului și alegeți <strong>Add channel to project</strong>.",
       "<strong>Tablouri de bord</strong> arată cifre live din serviciile conectate de proiect. Porniți unul dintr-un <strong>Tablou de bord gol</strong>, sau descrieți ce doriți cu <strong>Întrebați Dashboard Designer</strong>; vedeți <dashboards>Tablouri de bord</dashboards>."
     ]
@@ -85,7 +84,7 @@
   "general": {
     "title": "Nume, descriere și imagine",
     "text": [
-      "<strong>Setări</strong> → <strong>General</strong> păstrează <strong>Nume</strong>, <strong>Descriere</strong> și <strong>Imaginea proiectului</strong> ale proiectului: un emoji sau o fotografie încărcată. Modificările se salvează pe măsură ce le faceți. Toată lumea din organizație poate citi numele, descrierea și membrii, chiar și ai unui proiect protejat."
+      "Sub <strong>Settings</strong> → <strong>General</strong>, modificați <strong>Name</strong>, <strong>Description</strong> sau <strong>Imaginea proiectului</strong>. Alegeți un emoji sau încărcați o imagine. Modificările se salvează pe măsură ce le faci."
     ]
   },
   "shortcut": {
@@ -95,7 +94,8 @@
       "Activați <strong>Add to sidebar/tab bar</strong>."
     ],
     "after": [
-      "Proiectul are acum locul lui propriu în bara laterală, sau în bara de file de pe telefon, cu imaginea sa. Scurtătura vă aparține doar dumneavoastră: nu schimbă navigarea nimănui altcuiva și nu trebuie să puteți edita proiectul ca s-o adăugați. Un proiect arhivat sau pe care nu îl mai puteți deschide dispare."
+      "Proiectul primește propria sa intrare în bara laterală sau în bara de file a telefonului. Opriți comutatorul pentru a-l elimina sau reordonați-l în <strong>Aspect</strong> → <strong>Sections</strong>. Pe un telefon, verificați <strong>More</strong> dacă bara de file este plină.",
+      "Oricine poate deschide proiectul își poate seta propria comandă rapidă. Un proiect arhivat sau un proiect la care pierzi accesul iese din navigare."
     ]
   },
   "archive": {
@@ -151,5 +151,13 @@
       "alt": "Un dialog intitulat Arhivează Spring menu launch? care explică faptul că totul mai poate fi răsfoit, dar nimeni nu poate edita, cu butoanele Anulează și Arhivează project.",
       "caption": "Arhivarea păstrează totul lizibil."
     }
+  },
+  "activity": {
+    "title": "Găsiți lucrări și documente recente",
+    "items": [
+      "Deschideți <strong>Overview</strong> și priviți sub plăci. <strong>Lucrul tău</strong> arată biletele deschise care ți-au fost atribuite. Dacă nu aveți niciunul, lista arată biletele <strong>To do</strong> dacă există, apoi <strong>Open work</strong>.",
+      "Alegeți un bilet pentru a-l deschide pe propria tablă. Utilizați numele panourilor de deasupra listei pentru a vedea restul lucrării. <strong>Overdue</strong>, <strong>Urgent</strong>, <strong>Failed</strong> și <strong>Awaiting approval</strong> numără lucrările care necesită atenție.",
+      "<strong>Ultimele documente</strong> afișează cele mai recente documente modificate. Alegeți unul pentru al deschide sau alegeți <strong>Docs</strong> pentru a răsfoi folderele proiectului."
+    ]
   }
 }

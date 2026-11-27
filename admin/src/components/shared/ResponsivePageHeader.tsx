@@ -161,6 +161,17 @@ export const ResponsivePageHeader = ({
     onBack,
     handlers,
   })
+  const overflowAlerts = overflowActions.find(action => action.id === 'alerts' && 'badge' in action)
+  const alertCount = overflowAlerts && 'badge' in overflowAlerts ? (overflowAlerts.badge ?? 0) : 0
+  const moreLabel = alertCount <= 0 ? t('header.moreActions') : `${t('header.moreActions')}, ${alertCount}`
+  const moreGlyph = <span className="relative inline-flex">
+    <Icon name="ellipsis" size="sm" />
+    {alertCount > 0 ? (
+      <span className="absolute -right-2 -top-2 rounded-full bg-[color:var(--danger-soft)] px-1 text-[10px] font-bold text-[color:var(--danger-text)]">
+        {alertCount}
+      </span>
+    ) : null}
+  </span>
   const renderAction = (action: HeaderRenderItem, measuring = false): ReactNode => {
     if (action.kind === 'link') {
       return (
@@ -295,13 +306,13 @@ export const ResponsivePageHeader = ({
               aria-controls={`${menuIdPrefix}-${MORE_ACTION_ID}`}
               aria-expanded={openMenu === MORE_ACTION_ID}
               aria-haspopup="menu"
-              aria-label={t('header.moreActions')}
+              aria-label={moreLabel}
               className={actionClassName(moreAction, openMenu === MORE_ACTION_ID)}
               onClick={() => toggleMenu(MORE_ACTION_ID)}
               ref={(element) => { triggerRefs.current[MORE_ACTION_ID] = element }}
               title={t('header.moreActions')}
               type="button"
-            ><Icon name="ellipsis" size="sm" /></button>
+            >{moreGlyph}</button>
             <PageHeaderActionMenu
               anchorRef={anchorRefFor(MORE_ACTION_ID)}
               id={`${menuIdPrefix}-${MORE_ACTION_ID}`}
@@ -321,7 +332,7 @@ export const ResponsivePageHeader = ({
                 {renderAction(action, true)}
               </div>
             ))}
-            <div ref={moreMeasureRef}><button className={actionClassName(moreAction, false)} type="button"><Icon name="ellipsis" size="sm" /></button></div>
+            <div ref={moreMeasureRef}><button className={actionClassName(moreAction, false)} type="button">{moreGlyph}</button></div>
           </div>
         </div>
         </div>
@@ -419,14 +430,14 @@ export const ResponsivePageHeader = ({
                   aria-controls={`${menuIdPrefix}-${MORE_ACTION_ID}`}
                   aria-expanded={openMenu === MORE_ACTION_ID}
                   aria-haspopup="menu"
-                  aria-label={t('header.moreActions')}
+                  aria-label={moreLabel}
                   className={actionClassName(moreAction, openMenu === MORE_ACTION_ID)}
                   onClick={() => toggleMenu(MORE_ACTION_ID)}
                   ref={(element) => { triggerRefs.current[MORE_ACTION_ID] = element }}
                   title={t('header.moreActions')}
                   type="button"
                 >
-                  <Icon name="ellipsis" size="sm" />
+                  {moreGlyph}
                 </button>
                 <PageHeaderActionMenu
                   anchorRef={anchorRefFor(MORE_ACTION_ID)}

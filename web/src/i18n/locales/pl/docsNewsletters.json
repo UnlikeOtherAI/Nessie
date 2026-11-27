@@ -19,7 +19,7 @@
     "title": "Zanim zaczniesz",
     "items": [
       "Wspólną skrzynkę zespołu, z której wysyłasz, podłączoną w <strong>Administracja</strong> › <strong>Adresy e-mail</strong>. Odpowiedzi wracają do niej.",
-      "Listę kontaktów. Zobacz <lists>Kontakty i CRM</lists>.",
+      "Lista kontaktów w wybranym zespole. Zobacz <lists>Kontakty i CRM</lists>. Sprawdź, że możesz odczytać odbiorców i wysyłać z skrzynki pocztowej przed zaplanowaniem kampanii.",
       "Twój adres pocztowy w <strong>Newsletter</strong> › <strong>Ustawienia</strong> › <strong>Wysyłanie</strong>. Jest drukowany w stopce każdego e-maila."
     ]
   },
@@ -135,6 +135,17 @@
       "Naciśnij <strong>Wybierz obraz</strong> na każdym bloku, który go ma. <strong>Twoje obrazy</strong> pokazuje folder obrazów zespołu, gdzie <strong>Prześlij</strong> dodaje nowy. <strong>Obrazy Nessie</strong> to zdjęcia stockowe, z których możesz korzystać, pogrupowane według <strong>Branży</strong>."
     ]
   },
+  "resume": {
+    "title": "Wznów wstrzymaną kampanię",
+    "steps": [
+      "Otwórz kampanię w <strong>Newsletter</strong> › <strong>Kampanie</strong>. Jeśli dostawca poprosił o wstrzymanie, raport pokazuje, kiedy Nessie spróbuje ponownie. Jeśli skrzynka pocztowa wymaga ponownego połączenia, sprawdź ją w <strong>Admin</strong> › <strong>Adresy e-mail</strong>.",
+      "Jeśli raport wskazuje, że oryginalna zgoda na wysyłanie nie jest już dostępna, naciśnij <strong>Wznów</strong>. Potrzebujesz dostępu do pozostałych odbiorców i zgody na wysyłanie z oryginalnej skrzynki pocztowej.",
+      "Sprawdź email, nadawcę i liczbę pozostałych odbiorców w <strong>Resume sending</strong>, a następnie naciśnij <strong>Confirm and resume</strong>. Jeśli przegląd wygaśnie, potwierdź ponownie. Jeśli sprawdzenie dostępu nie powiedzie się, zaloguj się ponownie, jeśli trzeba, sprawdź dostęp do listy i skrzynki pocztowej oraz ponów próbę."
+    ],
+    "after": [
+      "Kampania trwa dalej z tym samym emailem. Emails już wysłane lub z nieznanym wynikiem dostarczenia są wykluczone z ponownej próby."
+    ]
+  },
   "report": {
     "title": "Zobacz, jak poszła kampania",
     "text": [
@@ -162,6 +173,17 @@
     ],
     "after": [
       "Każdy zapis jest potwierdzany e-mailem, zanim się liczy, więc nikt nie zostanie dodany, bo ktoś inny wpisał jego adres. Karta <strong>Zapisy</strong> pokazuje każdy z nich, oznacza jednorazowe lub podejrzane i może ponownie wysłać potwierdzenie."
+    ]
+  },
+  "subscriberAlerts": {
+    "title": "Otrzymuj alerty o nowych subskrybentach",
+    "steps": [
+      "Otwórz <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Settings</strong> i znajdź <strong>New subscriber alerts</strong>.",
+      "Pod <strong>Tell me by</strong>, wybierz <strong>Message in Nessie</strong>, <strong>Email</strong> lub <strong>Do not alert me</strong>. To jest Twoja preferencja dla wybranego zespołu. Alerty liczą osoby po potwierdzeniu ich adresu.",
+      "Użyj <strong>How often</strong>, aby wybrać indywidualne alerty lub digest. Dla wiadomości w Nessie, użyj <strong>Message from</strong>, aby wybrać swojego Personal Assistant lub innego agenta, z którym możesz rozmawiać w tym zespole."
+    ],
+    "after": [
+      "Jeśli wybrany agent stanie się niedostępny, wybierz dostępny agent, aby wznowić wiadomości. Alerty e-mail czekają na połączoną skrzynkę pocztową zespołu i wznawiają się automatycznie, gdy jedna jest dostępna."
     ]
   },
   "contact": {
@@ -193,7 +215,7 @@
       },
       {
         "term": "Wstrzymana",
-        "meaning": "Dostawca poczty poprosił o pauzę albo nie udało się połączyć ze skrzynką. Strona mówi, kiedy wznowi."
+        "meaning": "Raport daje powód i pokazuje albo czas ponownej próby, albo działanie, które musisz wykonać."
       },
       {
         "term": "Pominięci",

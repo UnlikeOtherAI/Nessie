@@ -71,6 +71,7 @@
   "receipts": {
     "summary": "Les reçus de dépenses : le fichier d’origine et l’état de comptabilisation.",
     "add": "Choisissez « {{original}} » (PDF, JPEG ou PNG jusqu’à 5 Mio), puis saisissez « {{description}} », « {{date}} », « {{currency}} » et « {{amount}} ». « {{number}} » et « {{supplier}} » sont facultatifs.",
+    "suggestion": "Le formulaire présélectionne « {{skip}} ». Choisissez « {{suggest}} » pour demander une suggestion après l’enregistrement du reçu. Ouvrez le reçu enregistré pour vérifier et confirmer la catégorie.",
     "open": "Comptabiliser la dépense, modifier, lier ou annuler le reçu.",
     "clientPayments": "Ces reçus sont des dépenses. L’argent reçu des clients se saisit dans « {{settlements}} ».",
     "unposted": "Enregistré, sans écriture pour l’instant.",
@@ -105,7 +106,7 @@
   },
   "supplierBill": {
     "summary": "Une facture fournisseur avec ses paiements et avoirs.",
-    "payment": "Pour un paiement déjà effectué : « {{reference}} », « {{date}} », « {{amount}} » et « {{account}} ». Ajoute une sortie de trésorerie sans envoyer d’argent.",
+    "payment": "Pour un paiement déjà effectué, renseignez « {{reference}} ». Sous « {{source}} », choisissez « {{link}} » et sélectionnez l’écriture existante du livre de trésorerie. Si le paiement manque dans le livre, choisissez « {{new}} » et renseignez « {{date}} », « {{amount}} » et « {{account}} ».",
     "credit": "Réduit la facture sans mouvement d’argent.",
     "reversal": "À côté d’un paiement dans « {{activity}} ». Un motif est requis.",
     "movement": "Affiche le paiement dans le livre de trésorerie."
@@ -159,7 +160,7 @@
   "reconciliation": {
     "summary": "Contrôler le livre de trésorerie avec les relevés de l’équipe.",
     "import": "Le bouton en haut de cette page. Choisissez « {{account}} », « {{endDate}} » et « {{closing}} », ajoutez « {{file}} » (ou « {{paste}} »), cliquez sur « {{review}} », puis « {{save}} ».",
-    "unmatched": "Ouvrez une ligne. Dans « {{candidates}} », choisissez une opération non rapprochée du même compte, de même montant et de même signe, puis confirmez avec « {{match}} ». Si aucune opération ne convient, effacez la recherche, enregistrez-la via « {{transactions}} », puis revenez à la ligne.",
+    "unmatched": "Ouvrez une ligne. Sous « {{candidates}} », choisissez une transaction non rapprochée de ce compte dont le montant et le signe correspondent. Confirmez avec « {{match}} ». Si aucune ne convient, effacez la recherche et essayez « {{combine}} ». S’il manque une écriture, utilisez « {{transactions}} ».",
     "matched": "Ouvrez une ligne, utilisez « {{view}} » ou « {{unmatch}} », puis confirmez. Si son relevé est clôturé, ouvrez-le d’abord sous « {{statements}} », utilisez « {{reopen}} », indiquez un motif et confirmez. Si « {{reopen}} » n’est pas proposé, le relevé indique : « {{order}} »",
     "statements": "Ouvrez le relevé. Rapprochez toutes les lignes et opérations jusqu’à la date de fin et ramenez « {{difference}} » à zéro. La date de fin doit être postérieure à celle du dernier relevé clôturé du compte. Sélectionnez « {{close}} », puis confirmez avec le même bouton."
   },
@@ -168,15 +169,17 @@
     "account": "Le compte de trésorerie du relevé.",
     "endDate": "Le dernier jour couvert par le relevé.",
     "closing": "Le solde indiqué par la banque ce jour-là.",
-    "file": "Un fichier CSV. « {{paste}} » permet de coller ses lignes à la place.",
+    "file": "Importez le CSV ou utilisez « {{paste}} ». Pour une période sans mouvement bancaire, incluez uniquement la ligne d’en-tête.",
     "review": "Contrôle les lignes et marque chacune « {{new}} » ou « {{duplicate}} ». Corrigez les erreurs signalées dans le CSV et recommencez.",
-    "save": "Proposé quand « {{review}} » trouve de nouvelles lignes sans erreur. Les enregistre et ouvre le relevé."
+    "save": "Après « {{review}} », vous pouvez enregistrer un relevé avec de nouvelles lignes ou uniquement un en-tête valide. Pour un relevé sans mouvement, indiquez une nouvelle date de fin dans une période ouverte et le solde de clôture du relevé précédent. Pour le premier relevé, utilisez le solde d’ouverture du compte."
   },
   "statementLine": {
-    "summary": "Une ligne bancaire et l’opération rapprochée.",
+    "summary": "Une ligne du relevé bancaire et les écritures de trésorerie qui lui sont rattachées.",
     "candidates": "Seulement les opérations non rapprochées de ce compte au même montant, signe compris. Choisissez-en une et confirmez « {{match}} ».",
     "find": "Recherche parmi ces opérations.",
-    "missing": "Proposé quand aucune ne convient. Enregistrez-y l’opération manquante, puis revenez à cette ligne.",
+    "combine": "Sélectionnez au moins deux écritures non rapprochées du même compte et dans la même devise, par exemple un virement et ses frais. La somme de leurs montants signés doit correspondre à la ligne du relevé. Choisissez « {{confirm}} », puis confirmez.",
+    "missing": "Effacez la recherche et utilisez « {{combine}} » pour vérifier si les écritures existent déjà. Si une écriture manque, saisissez-la dans les transactions, puis revenez à la ligne du relevé.",
+    "groupRequest": "Pour une demande de rapprochement groupé, vérifiez les dates et les montants sous « {{before}} » et « {{after}} ». Choisissez « {{confirm}} » pour accepter la demande ou « {{decline}} » pour conserver le rapprochement actuel.",
     "unmatch": "Sur une ligne rapprochée, choisissez-le et confirmez dans la boîte de dialogue. Si la ligne est verrouillée, ouvrez d’abord son relevé sous « {{statements}} », utilisez « {{reopen}} », indiquez un motif et confirmez. Si « {{reopen}} » n’est pas proposé, le relevé indique : « {{order}} »",
     "statement": "Le bouton sous les détails de la ligne ouvre son relevé."
   },

@@ -1,3 +1,4 @@
+import { announceAppearance } from '../services/appearance-notification.js'
 import { organizationLiveSummary } from '../services/organization-live-summary.js'
 import { registerOrganizationSsoRoutes } from './organization-sso.js'
 import { Prisma } from '@prisma/client'
@@ -8,6 +9,7 @@ import { recordStorageTransferUsage } from '@nessie/runtime'
 import {
   type AuthorizedActionContext,
   evaluateOrganizationTheme,
+  parseOrganizationId,
   OrganizationSummarySchema,
   UpdateOrganizationRequestSchema,
 } from '@nessie/schemas'
@@ -303,6 +305,10 @@ export const registerOrganizationRoutes = (
         ...(body.theme !== undefined ? { theme: body.theme ?? Prisma.DbNull } : {}),
       },
     })
+
+    if (body.theme !== undefined) {
+      await announceAppearance(deps.realtimeHub, { kind: 'organization', organizationId: parseOrganizationId(organizationId) }, 'organization')
+    }
 
     return createApiResponse(
       OrganizationSummarySchema.parse({

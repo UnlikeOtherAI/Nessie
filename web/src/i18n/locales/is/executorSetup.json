@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computer tengir tölvu sem þú stjórnar við Nessie. Settu það upp undir stýrikerfisreikningnum sem skrár hennar og forrit á að nota.",
+  "intro": "Settu Nessie Computer upp á vélinni sem á að vinna verkið, undir reikningnum sem á möppurnar og forritin sem þú vilt nota. Það tengist Nessie-teyminu þínu. Hýsing Nessie-vettvangsins sjálfs er sérstök fyrirtækisuppsetning.",
   "downloads": "Niðurhal",
   "guide": "Setja upp Nessie Computer",
   "macos": {
@@ -9,19 +9,53 @@
   },
   "windows": {
     "heading": "Nessie Computer fyrir Windows",
-    "body": "Krefst Windows 10 22H2 eða nýrra, x64. Opnaðu MSI-skrána, samþykktu uppsetningu og opnaðu Nessie Computer úr Start. Táknið gæti verið meðal falinna tákna á tilkynningasvæðinu."
+    "body": "Krefst Windows 10 22H2 eða nýrra, x64. Opnaðu MSI-skrána og athugaðu að útgefandinn sé UnlikeOtherAI s.r.o. áður en þú samþykkir. Opnaðu Nessie Computer úr Start. Táknið gæti verið undir földum táknum tilkynningasvæðisins."
   },
-  "linux": "Sæktu viðeigandi Linux-pakka af útgáfusíðunni og keyrðu skipunina í möppunni þar sem þú vistaðir hann.",
+  "linux": "Sæktu x64-pakkann og keyrðu skipunina úr möppunni þar sem þú vistaðir hann. Linux-uppsetning notar skipanalínuna.",
   "debianHeading": "Debian og Ubuntu",
   "fedoraHeading": "Fedora",
-  "linuxServices": "Bakgrunnsþjónustur á Linux krefjast systemd. Pakkarnir innihalda keyrsluumhverfið; APT eða DNF setur upp Git og tmux sem undirpakka.",
+  "linuxServices": "Notaðu x64 RPM á Fedora. Linux-bakgrunnsþjónustur þurfa systemd. Pakkarnir innihalda keyrsluumhverfið og APT eða DNF setur upp Git og tmux.",
   "cli": "Opnaðu nýjan skjáhermi eftir uppsetningu og prófaðu skipunina.",
   "pair": {
     "heading": "Tengdu teymi",
-    "intro": "Notaðu kóðann úr forritinu til að bæta tölvunni við rétt teymi í Nessie. Farðu yfir aðgangsheimildir áður en fulltrúarnir vinna. Fyrir fyrirtækjaþjón með sérsniðnu vistfangi skaltu afrita vistfangið undir Stjórnun › Tölvur.",
-    "permissions": "Nýtt teymi mega keyra forrit frá UnlikeOtherAI, Claude Code, Codex og T3 Code; öll önnur forrit spyrja þig á tölvunni fyrst, þar sem þú svarar Leyfa einu sinni, Leyfa alltaf eða Ekki leyfa. Sérhvert staðbundið forrit sem sett er upp á tölvunni er nothæft nema þú slökkvir á því. Möppur, forrit, vefsíður og staðbundin forrit eru stillt aðeins á þessari tölvu, undir Aðgangur, og Nessie getur ekki breytt þeim. Nessie ákveður hvaða fólk og umboðsmenn í teyminu mega nota hana. Breytingar taka gildi strax, án endurræsingar.",
+    "intro": "Skráðu þig inn í Nessie og veldu teymið sem þú vilt tengja. Ef fyrirtækið þitt hýsir Nessie skaltu opna <strong>Admin</strong> › <strong>Computers</strong> › <strong>Add a computer</strong> fyrir vistfang netþjónsins.",
+    "permissions": "Í Nessie Computer skaltu velja teymið og opna <strong>Access</strong>. Bættu við möppum sem umboðsmenn þurfa undir <strong>Folders</strong>. Undir <strong>Programs</strong> skaltu nota <strong>Only these programs</strong> til að takmarka hvaða forrit keyra sem reikningurinn þinn. Farðu einnig yfir <strong>Websites</strong> og <strong>Local apps</strong> fyrir það teymi. Á skipanalínunni skaltu nota aðgangsskipanirnar hér að neðan. Í Nessie skaltu nota flipana <strong>People</strong> og <strong>Agents</strong> á tölvunni til að ákveða hverjir mega nota hana.",
     "next": "Næst þarftu að gefa henni verk: <development>Þróun</development> sýnir hvernig þú leyfir umboðsmanni að nota tölvuna, senda henni verkmiða og svara forritunarsetum hennar. Til að keyra umboðsmenn á Codex, Claude Code eða líkani sem þú hýsir þar, sjá <localModels>gervigreindarlíkön á þínum eigin tölvum</localModels>.",
-    "recovery": "Ef sama teymi er bætt við aftur haldast núverandi tenging þess og heimildir. Afturköllun lýkur sjálfkrafa þegar tengingin kemst aftur á. Í Windows greinast Claude Code og Codex sem sett eru upp með npm sjálfkrafa."
+    "steps": [
+      "Á Mac eða Windows skaltu opna Nessie Computer og velja <strong>Add another team</strong>. Afritaðu átta stafa kóðann. Fyrir eigin netþjón fyrirtækis skaltu velja <strong>Own Nessie server</strong> og slá fyrst inn vistfang hans. Á Linux skaltu keyra skipunina hér að neðan.",
+      "Í Nessie skaltu fara í <strong>Admin</strong> › <strong>Computers</strong> og velja <strong>Add a computer</strong> eða velja <strong>Open Nessie to finish</strong> í pörunarglugganum.",
+      "Sláðu inn kóðann og veldu <strong>Continue</strong>. Athugaðu heiti tölvunnar og valið teymi og veldu síðan <strong>Connect</strong>. Kóðinn virkar einu sinni og rennur út eftir tíu mínútur. Ef hann rennur út skaltu velja <strong>Get a new code</strong> í Nessie Computer.",
+      "Hafðu Nessie Computer opið og vélina vakandi meðan Nessie prófar tenginguna. Þegar þú sérð <strong>Computer connected</strong> skaltu fara yfir möppurnar og forritin sem sýnd eru."
+    ],
+    "desktop": "Í Nessie Desktop á Windows eða Linux skaltu velja <strong>Connect this computer</strong> ef uppsetningarflipinn býður upp á það, til að tengja vélina sem þú ert að nota."
   },
-  "startupHeading": "Ræsing, staða og uppfærslur"
+  "startupHeading": "Ræsing, staða og uppfærslur",
+  "reconnect": {
+    "title": "Komdu tölvu aftur á netið",
+    "text": [
+      "Opnaðu <computers>Tölvur</computers> í Nessie og veldu vélina. Athugaðu stöðu hennar og hvenær hún sást síðast."
+    ],
+    "terms": [
+      {
+        "term": "Ótengt",
+        "meaning": "Vektu tölvuna, athugaðu nettenginguna og opnaðu Nessie Computer. Veldu teymið sem á í vanda. Ef þar stendur <strong>Paused</strong> skaltu velja <strong>Resume</strong>. Ef Nessie Computer biður þig um <strong>Connect again</strong> skaltu fylgja þeim leiðbeiningum. Á Linux skaltu nota <code>nessie-computer status</code>."
+      },
+      {
+        "term": "Slökkt",
+        "meaning": "Í Nessie skaltu opna <strong>Turn off or remove</strong> og velja <strong>Turn on</strong>. Ef gert var hlé á tölvunni staðbundið skaltu halda áfram með hana á vélinni."
+      },
+      {
+        "term": "Aftengd",
+        "meaning": "Paraðu vélina aftur. Ekki er hægt að halda fyrri tengingu og heimildum áfram."
+      },
+      {
+        "term": "Vandamál",
+        "meaning": "Opnaðu Nessie Computer á vélinni sem á í vanda og lestu skilaboðin fyrir það teymi. Ef breyting á staðbundnum stillingum mistókst skaltu nota <strong>Try again</strong> þegar beðið er um það."
+      }
+    ],
+    "after": [
+      "Ef þú bætir við teymi sem er þegar tengt opnar Nessie Computer núverandi tengingu þess og heldur heimildunum. Ef þú hættir við pörun án nettengingar geturðu lokað glugganum. Afturköllun lýkur þegar tengingin kemur aftur."
+    ]
+  },
+  "startup": "Á Mac og Windows skaltu nota <strong>Settings</strong> › <strong>Open Nessie Computer when I log in</strong> ef þú vilt að það ræsist við innskráningu. <strong>Restart a team if it stops</strong> endurræsir rofna tengingu. Teymi sem þú setur í bið helst í bið þar til þú heldur áfram."
 }

@@ -212,7 +212,7 @@
     "steps": [
       "Hapni <strong>Kutia hyrëse</strong> › <strong>Të pacaktuara</strong> për të parë çfarë nuk e ka marrë askush, ose <strong>Të mijat</strong> për tuajat. Përdorni <strong>Shfaq</strong> për ta renditur sipas <strong>Pret më gjatë</strong>.",
       "Hapni një bisedë. Të dhënat e klientit janë pranë saj: regjistri i tij, kanalet e tjera dhe emailet dhe numrat e tij.",
-      "Shtypni butonin e të caktuarit dhe zgjidhni <strong>Cakto tek unë</strong>, që ekipi të dijë se është e juaja.",
+      "Nëse po merrni një bisedë ekipi të pacaktuar, hapni menynë e caktimit dhe zgjidhni <strong>Caktoje për mua</strong>.",
       "Shkruani në kutinë nën <strong>Përgjigju</strong> dhe shtypni <strong>Dërgo</strong>. Shkruani / për të futur një përgjigje të ruajtur. Te emaili, <strong>Harto me IA</strong> shkruan një version të parë që ju ta redaktoni.",
       "Kaloni te <strong>Shënim</strong> për të lënë diçka që e sheh vetëm ekipi juaj, dhe shtypni <strong>Shto shënim</strong>.",
       "Kur të mbarojë, shtypni <strong>Zgjidh</strong>. Nëse po pritni klientin, zgjidhni <strong>Pret klientin</strong> nga shigjeta pranë tij."
@@ -229,7 +229,7 @@
     "title": "Punoni me agjentin në një bisedë",
     "text": [
       "Një rresht mbi kutinë e përgjigjes thotë çfarë po bën agjenti i kanalit: përgjigjet automatikisht, harton përgjigje për miratim, ose pret deri sa t’i kërkohet. Kur agjenti nuk është i sigurt, e thotë aty — <em>kërkoi ndihmë</em> — dhe biseda shfaqet në Kutinë hyrëse.",
-      "Shtypni <strong>Merr përsipër</strong> për t’u përgjigjur vetë; agjenti ndalon së përgjigjuri në atë bisedë. Shtypni <strong>Rifillo përgjigjet automatike</strong> për ta kthyer, ose <strong>Rifillo hartimin</strong> te emaili. Një draft që pret ju ka <strong>Shqyrto</strong>. <strong>Aktiviteti i agjentit</strong> shfaq gjithçka që ka bërë agjenti në kanal."
+      "Shtypni <strong>Merr përsipër</strong> për t’u përgjigjur vetë dhe për ta pezulluar agjentin në atë bisedë. Shtypni <strong>Rifillo përgjigjet automatike</strong> për t’ia kthyer, ose <strong>Rifillo hartimin</strong> në email. Një draft që ju pret ka <strong>Rishiko</strong>."
     ]
   },
   "records": {
@@ -287,8 +287,10 @@
     ],
     "after": [
       "Nëse drafti thotë se dërgimi do të ndajë një dokument ose video nga <strong>Dokumentet</strong>, dërgimi ose planifikimi krijon një lidhje që mund ta hapë kushdo. Për ta hequr atë lidhje, hapni <publicDocument>kontrollet e ndarjes së dokumentit</publicDocument> dhe çaktivizoni <strong>Kushdo me lidhjen mund të shikojë</strong>.",
-      "Një pronar ose administrator i organizatës e cakton footer-in te <strong>Admin</strong> › <strong>Adresat e email-it</strong> › <strong>Nënshkrimi i kompanisë</strong>. Filloni nga një dizajn ose përdorni <strong>Ndrysho dizajnin</strong>, pastaj zgjidhni një paraqitje, logo, ngjyrë theksi, ndarës, banderolë me lidhje dhe tekst të vogël. Zgjidhni një figurë te të dhënat e nënshkrimit për të përdorur <strong>Shto lidhje</strong> ose <strong>Përshkruaj figurën</strong>. Aktivizoni <strong>Përdor në çdo adresë email-i</strong> për ta bërë atë parazgjedhjen e kompanisë. Çdo adresë mund të bëjë zgjedhjen e vet te <strong>Përdor nënshkrimin e kompanisë</strong>.",
-      "Plotësoni të dhënat tuaja të nënshkrimit te <strong>Cilësimet tuaja</strong> › <strong>Profili</strong>."
+      "Një pronar ose administrator i organizatës e cakton footer-in te <strong>Admin</strong> › <strong>Adresat e email-it</strong> › <strong>Nënshkrimet e email-it</strong>. Filloni nga një dizajn ose përdorni <strong>Ndrysho dizajnin</strong>, pastaj zgjidhni një paraqitje, logo, ngjyrë theksi, ndarës, banderolë me lidhje dhe tekst të vogël. Zgjidhni një figurë te të dhënat e nënshkrimit për të përdorur <strong>Shto lidhje</strong> ose <strong>Përshkruaj figurën</strong>. Aktivizoni <strong>Përdor në çdo adresë email-i</strong> për ta bërë atë parazgjedhjen e kompanisë. Çdo adresë mund të bëjë zgjedhjen e vet te <strong>Përdor nënshkrimin e kompanisë</strong>.",
+      "Kur të jetë e mundur, përdorni imazhe nën 100 KB për nënshkrimin. Kufiri i ngarkimit është 500 KB për imazh.",
+      "Plotësoni të dhënat tuaja të nënshkrimit te <strong>Cilësimet tuaja</strong> › <strong>Profili</strong>.",
+      "Administratorët e organizatës mund të shtojnë nënshkrime për të gjithë, ndërsa administratorët e ekipit për ekipin e tyre. Zgjidhni nënshkrimin për këtë ekip në profilin tuaj ose gjatë shkrimit të një emaili."
     ]
   },
   "translate": {
@@ -375,6 +377,29 @@
       "Facebook, Instagram dhe WhatsApp lejojnë një përgjigje vetëm brenda 24 orësh nga mesazhi i fundit i klientit. Kutia e përgjigjes ju tregon kur ka mbaruar ky afat.",
       "Te Klientët, hapni <strong>Kutia hyrëse</strong> › <strong>Llogaritë</strong>. Kutitë tuaja personale postare shfaqen pranë kanaleve të ekipit, të shënuara me <strong>Vetëm ju</strong>. Hapni menunë e një kutie postare personale dhe zgjidhni <strong>Hap cilësimet e kutisë postare</strong> për ta menaxhuar.",
       "Te cilësimet e kutisë postare mund t’i jepni qasje një agjenti të caktuar, t’ia kaloni pronësinë një personi tjetër ose ta ndani me ekipin; shihni <share>Ndaj një kanal me ekipin tuaj</share>. Pronari i ri i Gmail duhet të hyjë në llogari."
+    ]
+  },
+  "assignment": {
+    "title": "Caktoni një bisedë",
+    "steps": [
+      "Hapni <strong>Klientët</strong> › <strong>Posta hyrëse</strong> › <strong>Të pacaktuara</strong> dhe zgjidhni një bisedë ekipi.",
+      "Hapni menynë <strong>I caktuari</strong> mbi mesazhet dhe zgjidhni <strong>Caktoje për mua</strong>. Nëse agjenti po përgjigjet dhe shihni <strong>Merr përsipër</strong>, përdoreni këtë kontroll për ta marrë bisedën dhe për ta pezulluar agjentin.",
+      "Për t’ia kaluar bisedën dikujt tjetër, një menaxher kanali hap të njëjtën meny dhe zgjedh një person që mund të përgjigjet. Zgjidhni <strong>Të pacaktuara</strong> për ta kthyer në radhë."
+    ],
+    "after": [
+      "Përdorni <strong>Të miat</strong> për të gjetur bisedat që ju janë caktuar. Caktimi regjistron kush po e trajton bisedën. Kanali ende vendos kush mund të lexojë dhe të përgjigjet.",
+      "Në një kanal personal, <strong>Vetëm ti</strong> zëvendëson menynë e caktimit. Nëse caktimi nuk ruhet, rifreskoni për të parë kush e ka bisedën dhe provojeni përsëri."
+    ]
+  },
+  "activity": {
+    "title": "Rishikoni aktivitetin e agjentit në një kanal",
+    "steps": [
+      "Hapni cilësimet e kanalit nga <strong>Administrimi</strong> › <strong>Klientët</strong> › <strong>Kanalet</strong> dhe zgjidhni <strong>Hap aktivitetin e agjentit</strong>.",
+      "Te <strong>Aktiviteti i agjentit</strong>, hapni një rresht për të lexuar punën dhe për të rishikuar çdo miratim të shfaqur aty. Përdorni <strong>Faqja tjetër</strong> për të gjetur punë më të vjetër.",
+      "Zgjidhni <strong>Kthehu te aktiviteti i agjentit</strong> për t’u kthyer te e njëjta faqe e historikut. Për t’i shkruar klientit, hapni bisedën te <strong>Posta hyrëse</strong>."
+    ],
+    "after": [
+      "Personat me qasje për të lexuar aktivitetin mund ta hapin atë pa kontrollet për menaxhimin e agjentëve. Historiku i aktivitetit nuk ka kompozues mesazhesh."
     ]
   },
   "financeGeneralLedger": {

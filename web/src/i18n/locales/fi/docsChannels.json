@@ -23,6 +23,23 @@
       "WhatsAppia varten: WhatsApp Business -numero, jonka voit vahvistaa kirjautuessasi sisään Metan kautta."
     ]
   },
+  "audience": {
+    "title": "Henkilökohtainen vai tiimin",
+    "text": [
+      "Kun lisäät sähköpostiosoitteen, matkapuhelinnumeron tai WhatsApp-numeron, Nessie kysyy kohdassa <strong>Kenelle tämä on?</strong> Valitse ennen yhdistämistä."
+    ],
+    "items": [
+      "<strong>Henkilökohtainen</strong>, valittu aluksi: vain sinä voit lukea ja vastata. Kanava on merkitty <strong>Vain sinä</strong>.",
+      "<strong>Tiimi</strong>: kaikki tiimissäsi voivat lukea ja vastata riippumatta siitä, kenelle keskustelu on kohdistettu. Kohdistus kertoo, kuka keskustelua hoitaa."
+    ],
+    "after": [
+      "Paina <strong>Yhdistä minulle</strong> tai <strong>Yhdistä kohteelle</strong> ja tiimisi nimi. WhatsAppissa painike on <strong>Yhdistä</strong>.",
+      "Kukaan muu ei voi avata henkilökohtaista kanavaasi: ei henkilö, jolle keskustelu on kohdistettu, eikä organisaation omistaja tai ylläpitäjä. Vain sinä hallitset sitä.",
+      "Tiimin kanavaa hallitsevat sen yhdistänyt henkilö sekä tiimin organisaation omistajat ja ylläpitäjät. He voivat yhdistää sen uudelleen tai irrottaa sen ja valita sen agentit. Irrottaminen lopettaa uusien viestien saapumisen, mutta jo tiimillä olevat viestit jäävät tiimille.",
+      "Verkkosivun chatit, Facebook ja Instagram kuuluvat aina tiimille. Niihin ja kohdasta <strong>Ylläpito</strong> › <strong>Sähköpostiosoitteet</strong> lisättyyn tiimin postilaatikkoon vastaavat kohdassa <strong>Kuka voi vastata</strong> luetellut henkilöt.",
+      "Voit jakaa henkilökohtaisen kanavan tiimin kanssa myöhemmin. Tiimin kanavaa ei voi muuttaa henkilökohtaiseksi. Katso <share>Kanavan jakaminen tiimin kanssa</share>."
+    ]
+  },
   "websiteChat": {
     "title": "Laita chat verkkosivullesi",
     "steps": [
@@ -95,11 +112,54 @@
       "Tiimin numeron tekstiviestit maksetaan tiimin ennakkoon ostetuilla krediiteillä. Palvelimellasi on oltava tekstiviestien lähetys käytössä; jos ei ole, valintaikkuna kertoo sen."
     ]
   },
+  "whatsapp": {
+    "title": "Yhdistä WhatsApp",
+    "text": [
+      "Vastaa asiakkaille, jotka lähettävät viestejä WhatsApp Business -numeroosi. Kirjaudut sisään Metan kautta, ja Nessie tarkistaa numeron ennen kuin mikään viesti saapuu."
+    ],
+    "steps": [
+      "Paina kohdassa <strong>Lisää kanava</strong> <strong>WhatsApp</strong>-kohdan <strong>Yhdistä</strong>-painiketta.",
+      "Kohdassa <strong>Kenelle tämä on?</strong> valitse <strong>Henkilökohtainen</strong> tai <strong>Tiimi</strong> ja paina <strong>Yhdistä minulle</strong> tai <strong>Yhdistä kohteelle</strong> ja tiimisi nimi.",
+      "Paina <strong>Jatka Metalla</strong> ja noudata Metan ohjeita valitaksesi yrityksesi ja numerosi.",
+      "Palaa Nessieen ja tarkista numero. Se näkyy muodossa <strong>Numero päättyy</strong> ja sen neljä viimeistä numeroa, ja sen vieressä on valintasi <strong>Henkilökohtainen</strong> tai <strong>Tiimi</strong>.",
+      "Jos Meta vaatii numeron rekisteröimistä, Nessie pyytää sen kuusinumeroista <strong>WhatsApp-PIN-koodia</strong>. Jos numerolla ei vielä ole PIN-koodia, valitse se nyt. Viimeistele painamalla painiketta uudelleen."
+    ],
+    "after": [
+      "Kanava avautuu, ja numeroon saapuvat uudet viestit näkyvät postilaatikossa.",
+      "Jos PIN-koodi ei täsmää, Nessie kertoo sen ja tarjoaa painikkeen <strong>Avaa WhatsApp Manager</strong>, jossa voit nollata sen.",
+      "Jos Nessie sanoo <strong>Viimeistellään asetuksia</strong>, paina <strong>Yritä uudelleen</strong>. Vastaukset pysyvät pois käytöstä, kunnes Meta vahvistaa numeron.",
+      "Metan kirjautuminen on voimassa 15 minuuttia. Sen jälkeen kirjaudu Metaan uudelleen.",
+      "Voit vastata 24 tunnin sisällä asiakkaan viimeisimmästä viestistä, tekstinä enintään 4 096 merkin pituisena. Sen jälkeen luonnoksesi pysyy vastauskentässä, mutta <strong>Lähetä</strong> on pois käytöstä, kunnes asiakas kirjoittaa uudelleen.",
+      "Asiakkaiden lähettämät valokuvat, ääniviestit, videot ja tiedostot säilyvät viestin yhteydessä. Vastaukset ovat vain tekstiä.",
+      "Nessie ei koskaan lähetä vastausta kahdesti. Jos WhatsApp ei vahvista, että vastaus saapui, viesti näyttää tilan <strong>Toimitusta ei vahvistettu</strong>.",
+      "Agentit toimivat vain WhatsApp-numerolla, joka on yhdistetty tyypillä <strong>Tiimi</strong>."
+    ]
+  },
+  "share": {
+    "title": "Kanavan jakaminen tiimin kanssa",
+    "text": [
+      "Henkilökohtainen sähköpostiosoite, matkapuhelinnumero tai WhatsApp-numero voi tulla tiimin kanavaksi. Jakaminen toimii vain yhteen suuntaan: kanavaa ei voi tehdä jälleen henkilökohtaiseksi."
+    ],
+    "steps": [
+      "Avaa kanava. Sähköpostiosoitteelle avaa sen valikko kohdassa <strong>Postilaatikko</strong> › <strong>Tilit</strong> ja valitse <strong>Avaa postilaatikon asetukset</strong>, tai avaa se kohdasta <strong>Omat asetukset</strong> › <strong>Yhdistetyt tilit</strong>. Matkapuhelin- tai WhatsApp-numerolle avaa se kohdassa <strong>Postilaatikko</strong> › <strong>Tilit</strong>.",
+      "Paina <strong>Jaa kanssa</strong> ja tiimisi nimi.",
+      "Lue, mitä tiimi saa: aiemmat ja tulevat viestit, niiden tiedostot ja yhteystiedot sekä oikeuden vastata. Omat aiemmat yksityiset muistiinpanosi, luonnoksesi ja hyväksyntäsi pysyvät sinulla.",
+      "Vahvista painamalla uudelleen <strong>Jaa kanssa</strong> ja tiimisi nimi. <strong>Peru</strong> jättää kanavan henkilökohtaiseksi."
+    ],
+    "after": [
+      "Gmailissa Nessie voi ensin pyytää sinua painamaan <strong>Jatka Googlella</strong>, jotta lukeminen ja lähettäminen sallitaan. Tiimin kanava toimii sitten Google-yhteydelläsi. Tarrasi, keskustelusi agenttien kanssa, Drive ja Kalenteri pysyvät yksityisinä.",
+      "Muissa sähköpostiosoitteissa syötä <strong>Tiimiyhteyden salasana</strong> ja paina <strong>Lähetä vahvistusviestit</strong>. Nessie lähettää yhden viestin osoitteeseen ja yhden osoitteesta. Kun molemmat ovat saapuneet, paina <strong>Tarkista toimitus</strong> ja sitten <strong>Jaa kanssa</strong> ja tiimisi nimi.",
+      "Postilaatikon jakaminen sammuttaa siinä omat henkilökohtaiset saapuvien viestien toimintosi.",
+      "Matkapuhelinnumeron jakaminen jakaa sen tekstiviestit ulkopuolisille lähettäjille sekä avustajasi vastaukset heille, mukaan lukien mahdolliset tarjotut ajat. Omat keskustelusi avustajasi kanssa pysyvät yksityisinä. Tästä eteenpäin tiimi maksaa vastauksista, joten tarvitaan ennakkoon ostetut krediitit ja tiimin agentti, joka vastaa numeroon. Jos jompikumpi puuttuu, valintaikkuna pyytää määrittämään ne kohdassa <strong>Ylläpito</strong> › <strong>Puhelinnumerot</strong>.",
+      "Jos tiimilläsi on jo kanava kyseiselle sähköpostiosoitteelle, valintaikkuna tarjoaa sen sijaan painikkeen <strong>Avaa tiimin kanava</strong>, ja oma kopiosi pysyy yksityisenä.",
+      "Jos vastausta vielä lähetetään, odota, kunnes sen tila päivittyy, ja jaa sitten."
+    ]
+  },
   "agents": {
     "title": "Valitse, kuka vastaa",
     "text": [
       "Kanavan sivulla <strong>Kuka voi vastata</strong> listaa henkilöt: <strong>Vastaaja</strong> lukee ja vastaa, <strong>Manageri</strong> päättää lisäksi, kuka saa käyttöoikeuden ja miten kanava asetetaan. Paina <strong>Lisää henkilö</strong>, valitse <strong>Rooli</strong> ja paina <strong>Lisää käyttöoikeus</strong>.",
-      "Kohdassa <strong>Agentit</strong> paina <strong>Valitse agentti</strong>, valitse sen rooli ja paina <strong>Lisää agentti</strong>. Kanavalla yksi agentti luonnostelee tai vastaa; muut sen kanavan agentit auttavat pyydettäessä tai vain lukevat. Kuka tahansa tiimissä voi ottaa keskustelun haltuunsa siltä milloin tahansa.",
+      "Paina <strong>Agentit</strong>-kohdassa <strong>Valitse edustaja</strong>, valitse sen rooli ja paina <strong>Lisää agentti</strong>. Yksi agentti per kanavaluonnos tai vastaus; muut sen agentit auttavat kysyttäessä tai vain lukevat. Ihmiset, jotka voivat vastata kanavalla, voivat käyttää <strong>Ota haltuun</strong>-toimintoa keskustelussa.",
       "Jokainen kanavalla oleva agentti voi lukea sen: kanavan keskustelut, sen viestit Lähtevien jokaisessa listassa, myös lähetetyt, ja sen outreach-erät. Se lukee ne, kun joku pyytää, ja ajastetussa työssään. Agentti, jolla on <strong>Vain luku</strong>, pysähtyy siihen. Muut roolit myös auttavat, luonnostelevat tai vastaavat.",
       "Kun kanavalla kukaan ei luonnostele tai vastaa, agenttivalitsin tarjoaa <strong>Tai palkkaa Myyntijohtaja, jonka Nessie tarjoaa</strong>. Katso <hire>Palkkaa agentti, jonka Nessie tarjoaa</hire>."
     ],
@@ -175,70 +235,23 @@
     "title": "Hyvä tietää",
     "items": [
       "Tässä yhdistämäsi WhatsApp-numero on keskusteluja varten. Sitä ei tarjota Outreach-malleille kohdassa <strong>Lähetä hyväksyttäväksi</strong>.",
-      "Facebook, Instagram ja WhatsApp sallivat vastauksen 24 tunnin sisällä asiakkaan viimeisimmästä viestistä.",
+      "WhatsApp-vastaukset ovat saatavilla 24 tunnin ajan asiakkaan viimeisestä viestistä. Tarkista Facebookissa ja Instagramissa <strong>Vastaukset</strong> kanavasivulta. Se näyttää, milloin tiimisi ihmiset voivat vastata jopa seitsemän päivän ajan.",
       "Verkkosivun chat-agentti lukee vain valitsemasi kansiot, vaikka se näkisi muuta muualla.",
       "Agentti lähettää enintään 8 automaattista vastausta tunnissa ja 30 päivässä yhteen keskusteluun.",
       "Sähköpostiosoite, jonka yhdistät tyypillä <strong>Henkilökohtainen</strong>, pysyy omana postinasi, merkittynä <strong>Vain sinä</strong>. Siitä tulee tiimin kanava vain, jos jaat sen."
     ]
   },
-  "audience": {
-    "title": "Henkilökohtainen vai tiimin",
+  "recovery": {
+    "title": "Palauta kanava, kun viestit loppuvat",
     "text": [
-      "Kun lisäät sähköpostiosoitteen, matkapuhelinnumeron tai WhatsApp-numeron, Nessie kysyy kohdassa <strong>Kenelle tämä on?</strong> Valitse ennen yhdistämistä."
+      "Avaa <strong>Järjestelmänvalvoja</strong> › <strong>Asiakkaat</strong> › <strong>Kanavat</strong> ja valitse kanava, jota asia koskee. Jos palautusohjain puuttuu, pyydä jotakuta kanavan hallinnoijaa tarkistamaan se."
     ],
     "items": [
-      "<strong>Henkilökohtainen</strong>, valittu aluksi: vain sinä voit lukea ja vastata. Kanava on merkitty <strong>Vain sinä</strong>.",
-      "<strong>Tiimi</strong>: kaikki tiimissäsi voivat lukea ja vastata riippumatta siitä, kenelle keskustelu on kohdistettu. Kohdistus kertoo, kuka keskustelua hoitaa."
-    ],
-    "after": [
-      "Paina <strong>Yhdistä minulle</strong> tai <strong>Yhdistä kohteelle</strong> ja tiimisi nimi. WhatsAppissa painike on <strong>Yhdistä</strong>.",
-      "Kukaan muu ei voi avata henkilökohtaista kanavaasi: ei henkilö, jolle keskustelu on kohdistettu, eikä organisaation omistaja tai ylläpitäjä. Vain sinä hallitset sitä.",
-      "Tiimin kanavaa hallitsevat sen yhdistänyt henkilö sekä tiimin organisaation omistajat ja ylläpitäjät. He voivat yhdistää sen uudelleen tai irrottaa sen ja valita sen agentit. Irrottaminen lopettaa uusien viestien saapumisen, mutta jo tiimillä olevat viestit jäävät tiimille.",
-      "Verkkosivun chatit, Facebook ja Instagram kuuluvat aina tiimille. Niihin ja kohdasta <strong>Ylläpito</strong> › <strong>Sähköpostiosoitteet</strong> lisättyyn tiimin postilaatikkoon vastaavat kohdassa <strong>Kuka voi vastata</strong> luetellut henkilöt.",
-      "Voit jakaa henkilökohtaisen kanavan tiimin kanssa myöhemmin. Tiimin kanavaa ei voi muuttaa henkilökohtaiseksi. Katso <share>Kanavan jakaminen tiimin kanssa</share>."
-    ]
-  },
-  "whatsapp": {
-    "title": "Yhdistä WhatsApp",
-    "text": [
-      "Vastaa asiakkaille, jotka lähettävät viestejä WhatsApp Business -numeroosi. Kirjaudut sisään Metan kautta, ja Nessie tarkistaa numeron ennen kuin mikään viesti saapuu."
-    ],
-    "steps": [
-      "Paina kohdassa <strong>Lisää kanava</strong> <strong>WhatsApp</strong>-kohdan <strong>Yhdistä</strong>-painiketta.",
-      "Kohdassa <strong>Kenelle tämä on?</strong> valitse <strong>Henkilökohtainen</strong> tai <strong>Tiimi</strong> ja paina <strong>Yhdistä minulle</strong> tai <strong>Yhdistä kohteelle</strong> ja tiimisi nimi.",
-      "Paina <strong>Jatka Metalla</strong> ja noudata Metan ohjeita valitaksesi yrityksesi ja numerosi.",
-      "Palaa Nessieen ja tarkista numero. Se näkyy muodossa <strong>Numero päättyy</strong> ja sen neljä viimeistä numeroa, ja sen vieressä on valintasi <strong>Henkilökohtainen</strong> tai <strong>Tiimi</strong>.",
-      "Jos Meta vaatii numeron rekisteröimistä, Nessie pyytää sen kuusinumeroista <strong>WhatsApp-PIN-koodia</strong>. Jos numerolla ei vielä ole PIN-koodia, valitse se nyt. Viimeistele painamalla painiketta uudelleen."
-    ],
-    "after": [
-      "Kanava avautuu, ja numeroon saapuvat uudet viestit näkyvät postilaatikossa.",
-      "Jos PIN-koodi ei täsmää, Nessie kertoo sen ja tarjoaa painikkeen <strong>Avaa WhatsApp Manager</strong>, jossa voit nollata sen.",
-      "Jos Nessie sanoo <strong>Viimeistellään asetuksia</strong>, paina <strong>Yritä uudelleen</strong>. Vastaukset pysyvät pois käytöstä, kunnes Meta vahvistaa numeron.",
-      "Metan kirjautuminen on voimassa 15 minuuttia. Sen jälkeen kirjaudu Metaan uudelleen.",
-      "Voit vastata 24 tunnin sisällä asiakkaan viimeisimmästä viestistä, tekstinä enintään 4 096 merkin pituisena. Sen jälkeen luonnoksesi pysyy vastauskentässä, mutta <strong>Lähetä</strong> on pois käytöstä, kunnes asiakas kirjoittaa uudelleen.",
-      "Asiakkaiden lähettämät valokuvat, ääniviestit, videot ja tiedostot säilyvät viestin yhteydessä. Vastaukset ovat vain tekstiä.",
-      "Nessie ei koskaan lähetä vastausta kahdesti. Jos WhatsApp ei vahvista, että vastaus saapui, viesti näyttää tilan <strong>Toimitusta ei vahvistettu</strong>.",
-      "Agentit toimivat vain WhatsApp-numerolla, joka on yhdistetty tyypillä <strong>Tiimi</strong>."
-    ]
-  },
-  "share": {
-    "title": "Kanavan jakaminen tiimin kanssa",
-    "text": [
-      "Henkilökohtainen sähköpostiosoite, matkapuhelinnumero tai WhatsApp-numero voi tulla tiimin kanavaksi. Jakaminen toimii vain yhteen suuntaan: kanavaa ei voi tehdä jälleen henkilökohtaiseksi."
-    ],
-    "steps": [
-      "Avaa kanava. Sähköpostiosoitteelle avaa sen valikko kohdassa <strong>Postilaatikko</strong> › <strong>Tilit</strong> ja valitse <strong>Avaa postilaatikon asetukset</strong>, tai avaa se kohdasta <strong>Omat asetukset</strong> › <strong>Yhdistetyt tilit</strong>. Matkapuhelin- tai WhatsApp-numerolle avaa se kohdassa <strong>Postilaatikko</strong> › <strong>Tilit</strong>.",
-      "Paina <strong>Jaa kanssa</strong> ja tiimisi nimi.",
-      "Lue, mitä tiimi saa: aiemmat ja tulevat viestit, niiden tiedostot ja yhteystiedot sekä oikeuden vastata. Omat aiemmat yksityiset muistiinpanosi, luonnoksesi ja hyväksyntäsi pysyvät sinulla.",
-      "Vahvista painamalla uudelleen <strong>Jaa kanssa</strong> ja tiimisi nimi. <strong>Peru</strong> jättää kanavan henkilökohtaiseksi."
-    ],
-    "after": [
-      "Gmailissa Nessie voi ensin pyytää sinua painamaan <strong>Jatka Googlella</strong>, jotta lukeminen ja lähettäminen sallitaan. Tiimin kanava toimii sitten Google-yhteydelläsi. Tarrasi, keskustelusi agenttien kanssa, Drive ja Kalenteri pysyvät yksityisinä.",
-      "Muissa sähköpostiosoitteissa syötä <strong>Tiimiyhteyden salasana</strong> ja paina <strong>Lähetä vahvistusviestit</strong>. Nessie lähettää yhden viestin osoitteeseen ja yhden osoitteesta. Kun molemmat ovat saapuneet, paina <strong>Tarkista toimitus</strong> ja sitten <strong>Jaa kanssa</strong> ja tiimisi nimi.",
-      "Postilaatikon jakaminen sammuttaa siinä omat henkilökohtaiset saapuvien viestien toimintosi.",
-      "Matkapuhelinnumeron jakaminen jakaa sen tekstiviestit ulkopuolisille lähettäjille sekä avustajasi vastaukset heille, mukaan lukien mahdolliset tarjotut ajat. Omat keskustelusi avustajasi kanssa pysyvät yksityisinä. Tästä eteenpäin tiimi maksaa vastauksista, joten tarvitaan ennakkoon ostetut krediitit ja tiimin agentti, joka vastaa numeroon. Jos jompikumpi puuttuu, valintaikkuna pyytää määrittämään ne kohdassa <strong>Ylläpito</strong> › <strong>Puhelinnumerot</strong>.",
-      "Jos tiimilläsi on jo kanava kyseiselle sähköpostiosoitteelle, valintaikkuna tarjoaa sen sijaan painikkeen <strong>Avaa tiimin kanava</strong>, ja oma kopiosi pysyy yksityisenä.",
-      "Jos vastausta vielä lähetetään, odota, kunnes sen tila päivittyy, ja jaa sitten."
+      "<strong>Sähköposti.</strong> Valitse jaetussa postilaatikossa <strong>Saapuva posti</strong>. Jos siinä lukee <strong>Kiinnitä kiinni</strong>, lisää viestejä on jonossa. Käytä <strong>Synkronoi nyt</strong>, jos tarjotaan. Jos haluat <strong>Postilaatikon valvonta vaatii huomiota</strong>, valitse <strong>Lukee saapuvan postin nimellä</strong> joku, jolla on nykyiset postilaatikon käyttöoikeudet, tai pyydä nykyistä valvontaa kirjautumaan uudelleen sisään. Jos jaettu Google-yhteys on muodostettava uudelleen, pyydä sen jakanutta henkilöä yhdistämään Google-tilinsä uudelleen. Käytä muita jaettuja postilaatikoita varten <strong>Avaa postilaatikon asetukset</strong>, kun se tarjotaan.",
+      "<strong>Facebook ja Instagram.</strong> Tarkista <strong>Saapuvat viestit</strong>. Käytä <strong>Yritä uudelleen</strong>, jos palveluntarjoajaan ei saada yhteyttä tai kanava vaatii huomiota. Jos siinä lukee <strong>Tarvitsee yhteyden uudelleen</strong>, käytä <strong>Yhdistä uudelleen</strong>. Kun siinä lukee <strong>Vastaanotetaan viestejä</strong>, käytä <strong>Tuo viimeisimmät keskustelut</strong> -vaihtoehtoa, jos haluat tuoda viimeisimmät viestit.",
+      "<strong>WhatsApp.</strong> Jos asennus keskeytettiin, avaa numero ja valitse <strong>Lopeta asennus</strong>. Jos olemassa olevalla kanavalla lukee <strong>Tarvitsee yhteyden uudelleen</strong>, valitse <strong>Yhdistä uudelleen</strong> ja valitse sama numero Metasta säilyttääksesi kanavan historian.",
+      "<strong>Tekstiviestit.</strong> Avaa numero kohdassa <strong>Järjestelmänvalvoja</strong> › <strong>Puhelinnumerot</strong> ja tarkista sen <strong>Tiedot</strong>. Jos viestien määritys keskeytettiin, käytä <strong>Jatka määritystä</strong>, kun sitä tarjotaan. Jos palveluntarjoaja ei ole vahvistanut tulosta, käytä <strong>Tarkista tila</strong> ennen kuin yrität uudelleen. Jos tiimin teksti epäonnistuu ennakkoon maksetun saldon puutteen vuoksi, lisää saldo määrätylle tiimille ennen kuin yrität uudelleen.",
+      "<strong>Verkkosivuston chat.</strong> Avaa chatin suunnittelusivu ja valitse <strong>Näytä verkkosivustollasi</strong> kohdassa <strong>Liitä se verkkosivustollesi</strong>. Jos se on päällä eivätkä vierailijat vieläkään näe keskustelua, tarkista <strong>Kopioi koodi</strong> avulla, että sivustolla on tämän keskustelun upotus. Avaa julkaistu sivu ja lähetä testiviesti. Tarkista, että se näkyy kyseisen chatin tilin <strong>Asiakkaat</strong> › <strong>Postilaatikossa</strong>."
     ]
   }
 }

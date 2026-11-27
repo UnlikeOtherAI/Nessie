@@ -30,7 +30,7 @@
       "Prijavite se pri Microsoftu in sprejmite. Vrnete se v Nessie, vaš račun pa je naveden pod <strong>Računi</strong>."
     ],
     "after": [
-      "Če želite dovoljenje dodati pozneje, odprite račun in ob njem izberite <strong>Podeli</strong>. <strong>Blokiraj</strong> ga v Nessieju izklopi."
+      "Če želite dostop spremeniti pozneje, odprite <strong>Dovoljenja</strong> računa. Izberite <strong>Dovoli</strong>, da od Microsofta zahtevate dovoljenje, ali <strong>Blokiraj</strong>, da ga v Nessie izklopite."
     ]
   },
   "products": {
@@ -77,6 +77,16 @@
       "Datoteke se berejo, ne kopirajo se v Nessie, datoteka, večja od 20 MB, pa se ne prebere.",
       "Agenti spreminjajo samo delovne zvezke v vašem OneDrivu. Delovne zvezke v SharePointu je mogoče brati, ne pa spreminjati.",
       "Nessie bere vašo pošto v Outlooku, vendar je nikoli ne pošlje, premakne ali izbriše."
+    ]
+  },
+  "recovery": {
+    "title": "Obnovite dostop ali spremenite račune Microsoft",
+    "items": [
+      "Če vaš račun pravi <strong>Potrebna je ponovna avtorizacija</strong>, ga odprite v <strong>Vaše nastavitve › Povezani računi</strong>. Pod <strong>Stanje in podatki</strong> izberite <strong>Znova se prijavite v Microsoft</strong> in uporabite isti račun.",
+      "Če dovoljenje pravi <strong>Potrebna je odobritev skrbnika</strong>, prosite skrbnika Microsoft 365, naj odobri Nessie za vašo organizacijo. Nato se vrnite v <strong>Dovoljenja</strong> in ga znova zahtevajte.",
+      "Dovoljenja z oznako <strong>Tukaj blokirano</strong> ostanejo blokirana tudi po drugi prijavi v Microsoft. Izberite <strong>Odblokiraj</strong>, da agentom znova omogočite uporabo enega.",
+      "Če želite povezati drug račun, odprite <strong>Aplikacije › Microsoft 365</strong> in izberite <strong>Prijava z drugim računom Microsoft</strong>.",
+      "Če želite odstraniti povezavo, odprite račun v <strong>Vaše nastavitve › Povezani računi</strong> in pod <strong>Stanje in podatki</strong> izberite <strong>Prekini povezavo</strong>. Če želite dovoljenje Nessie preklicati tudi pri Microsoftu, jo odstranite iz svojega računa Microsoft."
     ]
   }
 }

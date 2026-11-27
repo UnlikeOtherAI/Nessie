@@ -1,5 +1,5 @@
 {
-  "intro": "Persoane arată cine face parte din echipa în care lucrați. De aici invitați o persoană nouă și urmăriți invitațiile care așteaptă încă. Proprietarii și administratorii organizației gestionează, pe aceeași pagină, și toate persoanele din organizație.",
+  "intro": "Conectați-vă la echipa dvs., acceptați o invitație sau treceți la o altă echipă pe care o puteți accesa. Deschideți Persoane pentru a vedea cine face parte din echipa actuală și, dacă o gestionați, acordați sau eliminați accesul.",
   "figures": {
     "calendar": {
       "alt": "Pagina Calendar cu un rând pentru fiecare persoană: blocuri ocupate, timp hașurat pentru plecare și în afara programului de lucru, trei rânduri care spun de ce nu se arată niciun calendar și un bloc liber verde în primul rând.",
@@ -11,6 +11,39 @@
     }
   },
   "sections": {
+    "signIn": {
+      "title": "Conectați-vă la echipa dvs",
+      "steps": [
+        "Deschideți adresa echipei pe care v-a dat-o organizația dvs. Dacă ați fost invitat prin e-mail, începeți cu linkul din acel e-mail.",
+        "Apăsați <strong>Intrați </strong> când vi se oferă și urmați pașii de conectare. Dacă organizația dvs. oferă o opțiune de conectare separată, utilizați acea opțiune.",
+        "Dacă vi se cere să alegeți o echipă, selectați-o pe cea pe care doriți să o deschideți. Dacă dispozitivul dvs. oferă <strong>Continuați în browser</strong>, terminați conectarea acolo."
+      ],
+      "after": [
+        "Dacă nu puteți deschide echipa, verificați dacă ați folosit contul la care se așteaptă organizația dvs. Dacă tot nu puteți intra, cereți administratorului echipei să vă verifice accesul."
+      ]
+    },
+    "switchTeams": {
+      "title": "Schimbați echipe sau conturi",
+      "steps": [
+        "Deschideți numele sau fotografia echipei curente pentru a deschide <strong>Teams</strong>.",
+        "Selectați echipa dorită. Selectorul poate include echipe din alte conturi deja conectate pe acest dispozitiv.",
+        "Pentru a vă conecta cu un alt cont, deschideți meniul contului și alegeți <strong>Adăugați alt cont</strong>."
+      ],
+      "after": [
+        "Dacă Nessie solicită o verificare suplimentară când schimbați, conectați-vă din nou pentru echipa respectivă. După schimbare, verificați numele echipei înainte de a deschide Persoane sau de a partaja munca."
+      ]
+    },
+    "acceptInvitation": {
+      "title": "Acceptați o invitație",
+      "steps": [
+        "Deschide e-mailul de invitație și urmărește linkul acestuia. Conectați-vă cu adresa de e-mail care a primit-o.",
+        "Dacă sunteți deja conectat cu acel cont, puteți deschide și <strong>Teams</strong> → <strong>Invitations</strong> și apăsați <strong>Accept</strong> lângă echipă.",
+        "Verificați numele echipei când Nessie îl deschide."
+      ],
+      "after": [
+        "Dacă o invitație nu mai este validă, cereți persoanei care v-a invitat să verifice <strong>Invitații în așteptare</strong> sau trimiteți o nouă invitație."
+      ]
+    },
     "where": {
       "title": "Unde o găsiți",
       "items": [
@@ -28,7 +61,7 @@
       ],
       "steps": [
         "Apăsați pe o persoană pentru a o deschide.",
-        "Schimbați <strong>Rolul</strong> acesteia sau apăsați <strong>Elimină din echipă</strong>. Persoana părăsește doar această echipă; celelalte echipe ale sale nu sunt afectate."
+        "Alegeți un <strong>Role</strong> pentru a-l salva imediat sau apăsați <strong>Eliminați din team</strong> și confirmați. Eliminarea se aplică numai acestei echipe."
       ],
       "after": [
         "Aceste comenzi apar doar dacă aveți voie să schimbați membrii echipei."
@@ -39,11 +72,26 @@
       "steps": [
         "Apăsați <strong>Invită persoane</strong>.",
         "Alegeți <strong>Din organizația dvs.</strong> și căutați un nume, sau alegeți <strong>Invită prin e-mail</strong> și introduceți adresa.",
-        "Alegeți persoana sau apăsați <strong>Trimite invitația</strong>. Cineva care este deja în organizația dvs. se alătură echipei imediat. Cineva nou primește un e-mail cu un link de înscriere."
+        "Selectați un membru existent pentru a-l adăuga la această echipă sau apăsați pe <strong>Trimiteți invitația</strong> pentru a trimite prin e-mail unei persoane noi un link pentru a se alătura."
       ],
       "after": [
-        "O invitație rămâne la <strong>Invitații în așteptare</strong> până este acceptată. Deschideți-o acolo pentru a apăsa <strong>Retrimite</strong> sau <strong>Anulează invitația</strong>.",
-        "O persoană nouă are nevoie de un loc plătit. Vedeți <billing>Locuri și invitații</billing>."
+        "Deschide meniul de selectare a echipei pentru a accepta sau a refuza o invitație primită.",
+        "Deschideți invitația sub <strong>Invitații în așteptare</strong> pentru a verifica echipa și data de expirare când sunt afișate. Dacă gestionați acea invitație, apăsați <strong>Retrimiteți</strong> sau <strong>Anulați invitația</strong>.",
+        "Dacă Nessie solicită plata sau spune că nu sunt locuri disponibile, consultați <billing>Locuri și invitații</billing>."
+      ]
+    },
+    "automaticAccess": {
+      "title": "Oferiți oamenilor acces automat la echipă",
+      "text": [
+        "Dacă <strong>Accesul automat al echipei după conectare</strong> apare sub <strong>Admin</strong> → <strong>People</strong>, puteți utiliza un domeniu de e-mail verificat al companiei pentru a adăuga persoane la echipe atunci când se conectează."
+      ],
+      "steps": [
+        "Ca administrator de organizație, apăsați <strong>Adăugați un domeniu</strong> și introduceți un domeniu controlat de organizația dvs.",
+        "Adaugă înregistrarea TXT pe care ți-o oferă Nessie la DNS-ul tău. Apăsați <strong>Verificați DNS acum</strong>, apoi verificați din nou cel puțin zece minute mai târziu.",
+        "Alegeți <strong>Teams pentru a adăuga persoane la </strong>. Activați <strong>Adăugați automat persoane de pe [domeniu]</strong> și confirmați cu <strong>Activați și adăugați persoane</strong>."
+      ],
+      "after": [
+        "Oamenii se alătură ca membri ai echipelor alese. Membrii existenți care se potrivesc sunt adăugați în fundal când îl porniți. Întreruperea regulii oprește adăugarea de persoane noi. Persoanele care s-au alăturat deja își păstrează accesul."
       ]
     },
     "organisation": {
@@ -53,11 +101,25 @@
       ],
       "steps": [
         "Deschideți <strong>Toți din organizație</strong> și apăsați pe o persoană.",
-        "Schimbați <strong>Rolul în organizație</strong> sau alegeți echipele persoanei la <strong>Acces la echipe</strong>.",
+        "Schimbați-le rolul <strong>Organizație</strong> sau alegeți din echipele pe care le gestionați în cadrul <strong>Team access</strong>. Fiecare modificare se salvează pe măsură ce o faci.",
         "Apăsați <strong>Dezactivează în organizație</strong> pentru a suspenda accesul persoanei la toate echipele. Puteți reactiva persoana mai târziu."
       ],
       "after": [
         "Pentru proprietari și administratori, <strong>Invitații în așteptare</strong> listează invitațiile tuturor echipelor din organizație, fiecare cu numele echipei sale."
+      ]
+    },
+    "accessLevels": {
+      "title": "Alegeți nivelul de acces potrivit",
+      "text": [
+        "Utilizați <strong>Role</strong> pe <strong>Members</strong> pentru a modifica accesul în această echipă. Utilizați <strong>Rolul organizației</strong> pe <strong>Toți cei din organizație</strong> pentru responsabilități la nivelul întregii organizații. Rolurile și acțiunile disponibile depind de permisiunile dvs."
+      ],
+      "items": [
+        "<strong>Owner</strong> și <strong>Admin</strong> sunt roluri de management. Proprietarii și administratorii organizației pot administra organizația și, pentru facturarea găzduită, pot gestiona plățile acesteia. Un rol de management de echipă se aplică acelei echipe.",
+        "<strong>Member</strong> este rolul obișnuit pentru cineva care lucrează în echipă. <strong>Viewer</strong>, acolo unde este oferit, oferă un acces mai limitat.",
+        "<strong>Echipele la nivel de organizație</strong> includ pe toți membrii organizației, inclusiv viitorii membri. Proprietarii și administratorii lor provin din organizație, așa că People nu are o listă separată de membri pentru acea echipă."
+      ],
+      "after": [
+        "Treceți la echipa căreia îi aparține lucrarea înainte de a o deschide. În cadrul acelei echipe, ceea ce poate deschide cineva depinde în continuare de accesul său la proiect, conversație sau alt element."
       ]
     },
     "inactive": {

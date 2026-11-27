@@ -1,7 +1,7 @@
-use std::ffi::OsStr;
+use std::{collections::BTreeMap, ffi::OsStr};
 
 use tauri::utils::config::Color;
-use tauri::{Theme, WebviewWindow};
+use tauri::{Manager, Theme, WebviewWindow};
 
 /// The desktop frame the admin paints is decided by the shell, never by a user
 /// agent string, so the platform is published before any other init script runs.
@@ -128,11 +128,25 @@ pub fn window_theme(scheme: &str) -> Option<Theme> {
 /// Best-effort like the badge: a platform that ignores either call is not a
 /// reason to fail the page's render.
 #[tauri::command]
-pub fn desktop_set_chrome(window: WebviewWindow, background: String, scheme: String) -> bool {
-    let painted = parse_css_colour(&background)
+pub fn desktop_set_chrome(
+    window: WebviewWindow,
+    background: String,
+    scheme: String,
+    appearance: Option<BTreeMap<String, String>>,
+) -> bool {
+    let background = parse_css_colour(&background);
+    let theme = window_theme(&scheme);
+    let painted = background
         .is_some_and(|colour| window.set_background_color(Some(colour)).is_ok());
-    if let Some(theme) = window_theme(&scheme) {
+    if let Some(theme) = theme {
         let _ = window.set_theme(Some(theme));
+    }
+    if let Some(appearance) = appearance {
+        if crate::local_inference::require_local_inference_caller(&window).is_ok() {
+            crate::dictation_native::NativeDictation::publish_appearance(
+                window.app_handle(), theme, background, &appearance,
+            );
+        }
     }
     painted
 }

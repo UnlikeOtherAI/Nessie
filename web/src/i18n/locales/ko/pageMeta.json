@@ -68,9 +68,9 @@
       "summary": "Nessie와 에이전트 사용법, 설정 방법, 기존 도구와 연결하는 방법을 알아보세요."
     },
     "installation": {
-      "navLabel": "설치",
-      "title": "Nessie 설치",
-      "summary": "단일 컴퓨터부터 관리형 클라우드까지 원하는 인프라에서 Nessie를 실행합니다."
+      "navLabel": "시작하기",
+      "title": "Nessie 시작하기",
+      "summary": "Nessie Cloud에 로그인하고 팀을 찾거나 엔터프라이즈 고객으로 조직 인프라에 Nessie 플랫폼을 배포하세요."
     },
     "api": {
       "navLabel": "API",
@@ -246,6 +246,11 @@
       "navLabel": "사람",
       "title": "팀의 사람",
       "summary": "팀에 누가 있는지 보고, 새 사람을 초대하고, 조직의 모든 사람을 관리하세요."
+    },
+    "usingNessie": {
+      "title": "Nessie 사용",
+      "summary": "작업을 찾고 팀을 검색하며 알림을 확인하고 Nessie에서 도움을 받으세요.",
+      "navLabel": "Nessie 사용"
     },
     "yourSettings": {
       "navLabel": "내 설정",

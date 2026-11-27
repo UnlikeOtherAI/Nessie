@@ -30,7 +30,7 @@
       "Idħol f’Microsoft u aċċetta. Terġa’ lura f’Nessie, u l-kont tiegħek jidher taħt <strong>Kontijiet</strong>."
     ],
     "after": [
-      "Biex iżżid permess aktar tard, iftaħ il-kont u agħżel <strong>Agħti</strong> ħdejh. <strong>Imblokka</strong> jitfih f’Nessie."
+      "Biex tibdel l-aċċess aktar tard, iftaħ <strong>Permessi</strong> tal-kont. Agħżel <strong>Agħti</strong> biex titlob permess mingħand Microsoft jew <strong>Imblokka</strong> biex titfih f’Nessie."
     ]
   },
   "products": {
@@ -77,6 +77,16 @@
       "Il-fajls jinqraw, ma jiġux ikkupjati f’Nessie, u fajl ta’ aktar minn 20 MB ma jinqarax.",
       "L-aġenti jbiddlu biss workbooks fl-OneDrive tiegħek. Il-workbooks f’SharePoint jistgħu jinqraw, imma mhux jinbidlu.",
       "Nessie jaqra l-posta tiegħek ta’ Outlook, imma qatt ma jibgħatha, iċċaqlaqha jew iħassarha."
+    ]
+  },
+  "recovery": {
+    "title": "Irrestawra l-aċċess jew ibdel il-kontijiet Microsoft",
+    "items": [
+      "Jekk il-kont tiegħek jgħid <strong>Jeħtieġ awtorizzazzjoni mill-ġdid</strong>, iftħu minn <strong>Settings tiegħek › Kontijiet konnessi</strong>. Taħt <strong>Status u dejta</strong>, agħżel <strong>Erġa’ idħol ma’ Microsoft</strong> u uża l-istess kont.",
+      "Jekk permess jgħid <strong>Jeħtieġ approvazzjoni tal-amministratur</strong>, staqsi lill-amministratur tal-Microsoft 365 biex japprova Nessie għall-organizzazzjoni tiegħek. Imbagħad erġa’ lura għal <strong>Permessi</strong> u erġa’ itlobh.",
+      "Permessi mmarkati <strong>Imblukkat hawn</strong> jibqgħu mblukkati wara dħul ieħor ta’ Microsoft. Agħżel <strong>Neħħi l-imblukkar</strong> biex tħalli lill-aġenti jużaw wieħed mill-ġdid.",
+      "Biex tikkonnettja kont differenti, iftaħ <strong>Apps › Microsoft 365</strong> u agħżel <strong>Idħol b’kont Microsoft ieħor</strong>.",
+      "Biex tneħħi l-konnessjoni, iftaħ il-kont minn <strong>Settings tiegħek › Kontijiet konnessi</strong> u agħżel <strong>Skonnettja</strong> taħt <strong>Status u dejta</strong>. Biex tirrevoka l-permess ta’ Nessie għand Microsoft ukoll, neħħi Nessie mill-kont Microsoft tiegħek."
     ]
   }
 }

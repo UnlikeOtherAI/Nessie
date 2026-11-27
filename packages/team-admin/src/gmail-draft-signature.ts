@@ -22,10 +22,10 @@ export const signGmailDraftMessage = async (
     author?: GmailDraftSignatureAuthor; message: OutboundMessage },
 ): Promise<OutboundMessage> => {
   const connection = await prisma.commsConnection.findFirst({ where: { id: input.connectionId,
-    organizationId: input.organizationId }, select: { externalUserId: true } })
+    organizationId: input.organizationId }, select: { externalUserId: true, teamId: true } })
   if (!connection) return input.message
   const author = input.author ?? { kind: 'person' }
-  const signed = await signOutgoingMail(prisma, { organizationId: input.organizationId, kind: 'comms',
+  const signed = await signOutgoingMail(prisma, { organizationId: input.organizationId, teamId: connection.teamId, kind: 'comms',
     mailboxId: input.connectionId, address: connection.externalUserId, body: input.message.body,
     author: author.kind === 'agent' ? author : { kind: 'person', userId: input.userId, include: author.include },
     // A Gmail draft is plain text both ways, so what was typed is what goes.

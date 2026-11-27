@@ -1,15 +1,15 @@
 {
   "purpose": {
     "title": "La ce servește",
-    "text": "Lucrul de software în Nessie rulează pe computere pe care le conectați. Un agent — de obicei unul pe care îl numiți CTO — scrie și organizează tichetele pe un panou de proiect, le preia când le atribuiți și face lucrul pe unul dintre computerele dvs. cu Claude Code, Codex sau alt program instalat acolo. Urmăriți fiecare sesiune de programare pe măsură ce are loc și răspundeți la ce cere, din browser sau de pe telefon."
+    "text": "Funcția software în Nessie rulează pe computerele pe care le conectați. Un agent căruia îi acordați rolul CTO poate organiza bilete pe un panou de proiect, poate prelua munca atribuită și poate începe un asistent de codificare pe un computer pe care îl poate folosi. Deschideți o sesiune raportată din browser sau telefon pentru a urmări activitatea și a răspunde solicitărilor pe care aveți permisiunea să le gestionați."
   },
   "where": {
     "title": "Unde îl găsiți",
     "items": [
       "<strong>Agentul CTO:</strong> deschideți-l din <strong>Agenți</strong> sau vorbiți cu el într-un canal de proiect în care se află.",
       "<strong>Fluxurile de lucru pentru tichete:</strong> deschideți panoul proiectului, apoi <strong>Configurați → Setările tabloului… → Configurați cu Project Manager</strong>.",
-      "<strong>Sesiunile de programare:</strong> <strong>Dezvoltare</strong>, sub Proiecte, în bara laterală. Aceeași pagină de sesiune se deschide din <strong>Admin › Computere</strong> → un computer → <strong>Sesiuni</strong> → <strong>Urmărește</strong>.",
-      "<strong>Porniți singur o sesiune Codex:</strong> <strong>Dezvoltare</strong> → un computer sub <strong>Computere</strong> → <strong>Sesiune nouă</strong>. O vede doar persoana care a conectat computerul.",
+      "<strong>Sesiuni de codare:</strong> <strong>Admin → Computers</strong> → alegeți computerul → <strong>Sessions</strong> → deschideți sesiunea.",
+      "<strong>Începeți singur o sesiune Codex:</strong> dacă vedeți <strong>Dev</strong> în bara laterală principală, alegeți computerul dvs. sub <strong>Computers</strong> și apăsați <strong>New session</strong>. Această acțiune este pentru persoana care a conectat computerul.",
       "<strong>Cine poate folosi un computer:</strong> <strong>Admin › Computere</strong> → computerul → <strong>Agenți</strong> și <strong>Persoane</strong>. Un proiect își listează computerele sub <strong>Setări › Computere</strong>."
     ]
   },
@@ -21,6 +21,11 @@
       "În Nessie Computer de pe acel computer, deschideți <strong>Acces</strong> și adăugați dosarul proiectului sub <strong>Dosare</strong>. Claude Code, Codex și T3 Code pot rula imediat; orice alt program vă întreabă mai întâi pe computer.",
       "Aveți nevoie de un proiect cu un panou pentru lucru. Orice membru al proiectului poate modifica setările panoului său."
     ]
+  },
+  "repositories": {
+    "title": "Utilizați un depozit Git",
+    "checkout": "Clonați depozitul de pe computerul pe care va rula asistentul de codare. În Nessie Computer, deschideți <strong>Access → Folders</strong> și adăugați checkout-ul sau un folder care îl conține. Dacă sarcina implică împingerea unei sucursale sau deschiderea unei cereri de extragere, verificați dacă contul de computer poate folosi telecomanda Git și dacă contul său GitHub are accesul necesar la depozit.",
+    "issues": "Pentru a aduce probleme GitHub într-o placă Nessie, conectați depozitul în setările <strong>Board... → Surse conectate</strong>. Alegeți <strong>Numai citire</strong> pentru a urmări problemele sau <strong>Citiți și scrieți</strong> pentru a trimite înapoi modificările acceptate. <boardSources>Conectează GitHub la o placă </boardSources> explică configurarea contului și permisiunile."
   },
   "cto": {
     "title": "Configurați agentul CTO",
@@ -40,36 +45,36 @@
       "Deschideți panoul, apoi <strong>Configurați → Setările tabloului…</strong> și apăsați <strong>Configurați cu Project Manager</strong>.",
       "Spuneți Project Manager ce trebuie să se întâmple — de exemplu, „Când un tichet este atribuit CTO, construiește-l pe un computer, deschide un pull request și mută tichetul în Revizuire”. Configurează fluxul de lucru și vi-l citește înapoi.",
       "Atribuiți un tichet CTO sau mutați-l într-o coloană de la care preia fluxul de lucru. Lucrul începe de acolo: coloana arată <strong>Agent workflow: CTO</strong>, iar tichetul arată agentul, starea lui și când a pornit.",
-      "Agentul deschide o sesiune de programare pe unul dintre computerele pe care le poate folosi. Apare imediat în <strong>Dezvoltare</strong>."
+      "Când agentul deschide o sesiune de codare, căutați-o în <strong>Admin → Computers</strong> → computer → <strong>Sessions</strong>."
     ],
     "rules": "Lucrul nou pornește doar când o persoană atribuie un tichet sau îl mută într-o coloană de preluare. Tichetele pe care un agent le creează sau le mută singur nu pornesc lucrul, așa că un plan scris de CTO așteaptă după dumneavoastră. Mutarea tichetului în Gata — sau în coloana finală numită de fluxul de lucru — încheie lucrul. Puteți configura un flux de lucru și de pe pagina agentului: <strong>Program → Declanșator nou → Modificarea unui tichet</strong>.",
-    "computers": "Fiecare rulare se oferă fiecărui computer disponibil pe care agentul îl poate folosi. Dacă niciunul nu este online, agentul poate alege altul sau poate reveni mai târziu, conform fluxului său de lucru. În propria conversație cu CTO, îi puteți cere pur și simplu să facă ceva pe unul dintre computerele lui; nu este nevoie de tichet."
+    "computers": "Pentru o anumită mașină sau casă, numiți atât în ​​bilet, cât și în conversația dvs. cu CTO. Alegeți un computer care este online, care este disponibil agentului și are finalizarea în dosarele permise. Dacă este offline, așteptați să se reconecteze sau utilizați un alt computer cu acces la același depozit."
   },
   "dev": {
-    "title": "Urmăriți și răspundeți în Dezvoltare",
-    "intro": "<strong>Dezvoltare</strong> listează lucrul de programare de pe fiecare computer la care aveți acces: lucrul pornit de agenți și lucrul pe care l-ați pornit singur. Deschideți o sesiune ca să vedeți conversația și, pentru o fereastră simplă de comandă, ecranul ei live.",
-    "first": "Până când este conectat un computer, Dezvoltare afișează un singur ecran care spune acest lucru, cu un buton către <strong>Admin › Computere</strong>. Acolo instalați Nessie Computer și adăugați mașina dvs.",
-    "sections": "Lista are patru părți. <strong>Computere</strong> arată fiecare mașină și cât din lucrul dvs. se află pe ea; deschideți una pentru citirile ei și, pe computerele dvs., pentru limitele Claude Code și Codex. <strong>Sesiuni active</strong> este ce rulează, cu tot ce are nevoie de dumneavoastră primul. <strong>Sesiuni inactive</strong> și <strong>Sesiuni încheiate</strong> pornesc strânse.",
-    "rollout": "Dezvoltare ajunge la echipe pe etape. Dacă nu îl vedeți încă în bara laterală, deschideți <strong>Admin › Computere</strong>, alegeți computerul, apoi <strong>Sesiuni → Watch</strong>: este aceeași pagină, cu aceleași butoane."
+    "title": "Găsiți o sesiune și vedeți rezultatele acesteia",
+    "intro": "În <strong>Admin → Computers</strong>, deschideți <strong>Computer sessions</strong> pentru a căuta peste computere sau alegeți un computer și deschideți fila <strong>Sessions</strong>. Deschideți propria dvs. sesiune sau una partajată cu dvs. pentru a citi mesajele acesteia și a raportat rezultatele instrumentului sau pentru a vedea ecranul live pentru o sesiune de terminal.",
+    "first": "Dacă aveți acces la previzualizarea <strong>Dev</strong>, puteți găsi și sesiuni acolo. Pentru a restrânge lista la o singură mașină, selectați-o sub <strong>Computers</strong> și deschideți <strong>Computer sessions</strong>.",
+    "sections": "Utilizați <strong>All</strong> pentru a vedea sesiunile raportate după sursă sau selectați <strong>Codex</strong> sau <strong>Claude</strong> pentru a restrânge lista. Folosiți <strong>Încărcați mai multe sesiuni</strong> dacă apare. Conversațiile mai vechi pot lipsi dacă computerul încă nu le-a raportat.",
+    "rollout": "Dacă <strong>T3</strong> spune că istoricul nu este disponibil, Nessie nu are un istoric autorizat T3 pentru a vă arăta acolo. Comutați la <strong>All</strong> pentru a vedea alte sesiuni raportate."
   },
   "start": {
     "title": "Porniți singur o sesiune Codex",
-    "intro": "Nu aveți nevoie de un tichet ca să puneți Codex la lucru. Persoana care a conectat un computer poate porni o sesiune Codex pe el din Dezvoltare, iar asistentul dvs. personal o pornește pentru dumneavoastră.",
+    "intro": "Dacă aveți previzualizarea Dev, puteți porni Codex pe un computer pe care l-ați conectat. Asistentul dvs. personal trimite cererea de pornire către computerul respectiv.",
     "steps": [
-      "Deschideți <strong>Dezvoltare</strong>, apoi computerul de sub <strong>Computere</strong>.",
+      "Deschideți <strong>Dev</strong> și alegeți mașina cu checkout sub <strong>Computers</strong>.",
       "Apăsați <strong>Sesiune nouă</strong> din partea de sus a paginii.",
       "Alegeți un <strong>Dosar</strong> — dosarele pe care le-ați adăugat în <strong>Acces</strong> din Nessie Computer — și, dacă lucrul este mai adânc în el, un <strong>Subdosar</strong>, cum ar fi <code>apps/web</code>.",
       "Descrieți sarcina sub <strong>Ce ar trebui să facă Codex?</strong> și apăsați <strong>Pornește</strong>.",
       "Dialogul arată <strong>Se pornește Codex pe …</strong>, apoi deschide sesiunea. Trimiteți continuări, apăsați <strong>Întrerupe</strong> ca să opriți o rundă și <strong>Închide</strong> ca să încheiați sesiunea, ca la orice sesiune."
     ],
-    "assistant": "Cererea dumneavoastră apare în conversația asistentului dvs. personal ca mesaj al dumneavoastră, iar asistentul răspunde acolo. Asistentul are nevoie de un model disponibil înainte să poată porni Codex; dacă gazda locală selectată este offline, deschideți Setări → Model ale asistentului ca să reparați conexiunea. Dacă are nevoie mai întâi de aprobarea dumneavoastră, dialogul o spune și trimite la conversație. Dacă Codex nu a pornit, dialogul spune de ce, iar asistentul explică în conversație.",
-    "before": "Asistentul dvs. personal trebuie să fie permis pe computer: pe pagina computerului, deschideți <strong>Agenți</strong> și activați-l. Dacă <strong>Sesiune nouă</strong> lipsește, pagina spune de ce în schimb — de exemplu, computerul este offline sau pus pe pauză, ori Codex nu este configurat pe el. Pentru un computer conectat anterior, deschide Administrare → Computere și confirmă că îți aparține, dacă ți se cere. Aceasta permite sesiuni noi de programare fără a acorda acces la istoricul păstrat."
+    "assistant": "Alegeți modelul Asistentului personal din Setări <strong> → Model</strong>. Dacă acel model rulează pe o gazdă locală, verificați dacă gazda este online. Dialogul de pornire folosește Codex pe computerul selectat. Dacă începerea necesită aprobare sau Nessie nu poate spune dacă Codex a pornit, selectați <strong>Deschideți conversația</strong> și verificați răspunsul asistentului înainte de a începe din nou.",
+    "before": "Permiteți Asistentului dvs. personal pe computer sub <strong>Agents</strong>. Dacă <strong>New session</strong> nu este disponibilă, urmați mesajul de pe pagina computerului. Readuceți un computer offline online, reluați un computer întrerupt în Nessie Computer sau adăugați un dosar permis dacă lipsește. Dacă solicitarea de pornire nu a reușit să ajungă la Nessie și dialogul oferă <strong>Încercați din nou</strong>, utilizați-o pentru a reîncerca aceeași solicitare."
   },
   "answer": {
     "title": "Răspundeți la ce cere o sesiune",
     "intro": "Asistenții de programare se opresc să întrebe înainte să ruleze o comandă, să modifice fișiere, să folosească un instrument, să aștepte un răspuns sau o cheie. Fiecare întrebare este un card la capătul conversației sesiunii.",
     "steps": [
-      "Deschideți sesiunea din <strong>Sesiuni active</strong>. Rândul ei spune <strong>Necesită aprobare</strong>, <strong>Are o întrebare</strong> sau <strong>Cere un secret</strong>.",
+      "Deschideți sesiunea marcată <strong>Necesită aprobare</strong>, <strong>Are o întrebare</strong> sau <strong>Solicită un secret</strong>.",
       "Citiți cardul: comanda exactă și dosarul, fișierele cu <strong>Afișați modificările</strong> sau întrebarea.",
       "Apăsați unul dintre butoanele pe care le oferă asistentul. Cardul spune când computerul a acceptat răspunsul dumneavoastră.",
       "Ca să îndrumați în schimb, scrieți în câmpul de mesaje și apăsați <strong>Trimite</strong>. Cât timp o aprobare așteaptă, butonul spune <strong>Refuză și trimite</strong>: refuză cererea și dă asistentului mesajul dumneavoastră ca instrucțiune următoare."
@@ -153,7 +158,7 @@
   },
   "existing": {
     "title": "Sesiunile Claude Code și Codex deja existente pe computerul dvs.",
-    "text": "Nessie găsește și conversațiile Claude Code și Codex pe care le-ați pornit singur pe un computer conectat. Apar în Dezvoltare marcate cu <strong>pornite în afara Nessie</strong>, de obicei sub Idle, pentru că computerul nu poate întotdeauna spune dacă lucrează. Agenții cu acces la acel computer le pot citi și le pot trimite un mesaj.",
+    "text": "Când un computer conectat raportează o conversație Claude Code sau Codex pe care ați început-o acolo, căutați-o sub <strong>Sessions</strong> al computerului respectiv. Nessie marchează că <strong> a început în afara Nessie</strong>. Poate fi inactiv atunci când computerul nu poate spune dacă asistentul funcționează.",
     "switch": "Comutatorul se află pe computer: în Nessie Computer, <strong>Acces → Coding assistants → Let agents read and message your Claude Code and Codex conversations</strong>. Dezactivarea lui lasă conversațiile să ruleze mai departe.",
     "send": "Trimiterea către ele este experimentală: <strong>Pune în coadă pentru Codex</strong> adaugă mesajul dvs. în coada Codex, iar <strong>Trimite către Claude</strong> ajunge la o sesiune Claude Code configurată să primească mesaje de la Nessie. Nessie nu poate confirma când citește vreuna dintre ele. O cerere care așteaptă într-un astfel de program primește răspuns în acel program."
   },
@@ -166,7 +171,7 @@
       "La <strong>Agenți</strong>, activați fiecare agent care îl poate folosi."
     ],
     "who": "Persoanele care pot folosi un computer pot porni orice agent permis pe el, pentru propriul lor lucru. Un <strong>Admin</strong> gestionează și agenții, partajarea și ciclul de viață. Partajarea cu echipa sau cu un proiect permite și administratorilor echipei să îl gestioneze. Folosirea unui computer nu deschide conversațiile altcuiva de pe el.",
-    "drive": "Fiecare sesiune de pe un computer rulează în numele persoanei care l-a conectat. Acea persoană răspunde cererilor sale, îi trimite date și o închide. Persoanele cu care este partajată o sesiune pot citi conversația și cardurile, fără butoane."
+    "drive": "Dacă antetul sesiunii oferă <strong>Share</strong>, deschideți-l, introduceți e-mailul utilizatorului și alegeți <strong>Add viewer</strong>. Vizualizatorul poate deschide sesiunea din <strong>Sesiuni de computer</strong> sau din linkul acestuia. Spectatorii pot urmări rezultatele și solicitările. Persoana care controlează sesiunea trimite intrări și răspunde solicitărilor."
   },
   "pause": {
     "title": "Puneți pe pauză sau opriți un computer",
@@ -200,7 +205,7 @@
       "<strong>Regulile trăiesc pe computer.</strong> Dosarele, programele, site-urile web și aplicațiile locale se setează în Nessie Computer și nicăieri altundeva. Nessie decide ce persoane și ce agenți din echipă pot folosi computerul.",
       "<strong>Terminalele sunt urmărite, nu se scrie în ele.</strong> O fereastră simplă de comandă își arată ecranul live în Nessie; nimeni nu poate scrie în ea din Nessie.",
       "<strong>Fiecare echipă este separată.</strong> Un computer conectat la o echipă nu apare niciodată în alta, nici măcar pentru aceeași persoană.",
-      "<strong>Urmărirea nu pornește nimic.</strong> Deschiderea unei sesiuni doar o citește. Doar persoana care a conectat computerul poate apăsa <strong>Închide</strong>."
+      "<strong>Vizionarea nu pornește nimic.</strong> Deschideți sesiunea pentru a verifica starea acesteia. Dacă computerul nu răspunde, așteptați să se reconecteze înainte de a trimite intrarea. Utilizați <strong>Close</strong> dacă sesiunea o oferă și doriți să încheiați sesiunea."
     ],
     "more": "Pentru cum păstrează Nessie Computer în siguranță o mașină, vedeți <computers>Nessie Computer</computers>. Pentru instalare, vedeți <setup>Configurarea Nessie Computer</setup>. Pentru imaginea de ansamblu, citiți <article>Dezvoltarea de software cu Nessie</article>."
   },

@@ -68,9 +68,9 @@
       "summary": "Si të punoni me Nessie dhe agjentët e tij, ta konfiguroni dhe ta lidhni me mjetet që përdorni tashmë."
     },
     "installation": {
-      "navLabel": "Hostimi për ndërmarrje",
-      "title": "Hostimi i Nessie për klientët e ndërmarrjeve",
-      "summary": "Vendosni platformën Nessie në infrastrukturën e organizatës suaj për përdorim në ndërmarrje. Për të lidhur një kompjuter personal ose të ekipit, instaloni Nessie Computer."
+      "navLabel": "Filloni",
+      "title": "Filloni me Nessie",
+      "summary": "Hyni në Nessie Cloud, gjeni ekipin tuaj ose vendosni platformën Nessie në infrastrukturën e organizatës suaj si klient ndërmarrjeje."
     },
     "api": {
       "navLabel": "API",
@@ -246,6 +246,11 @@
       "navLabel": "Njerëzit",
       "title": "Njerëzit në ekipën tuaj",
       "summary": "Shikoni kush është në ekipën tuaj, ftoni një person të ri dhe menaxhoni të gjithë në organizatë."
+    },
+    "usingNessie": {
+      "title": "Përdorimi i Nessie",
+      "summary": "Gjeni punën tuaj, kërkoni ekipin, ndiqni sinjalizimet dhe merrni ndihmë në Nessie.",
+      "navLabel": "Përdorimi i Nessie"
     },
     "yourSettings": {
       "navLabel": "Cilësimet tuaja",

@@ -1,9 +1,9 @@
 {
   "what": {
     "heading": "X’inhu Nessie Computer",
-    "agentHasNoComputer": "Aġent f’Nessie m’għandux kompjuter. Jista’ jaqra dak li hemm f’Nessie, jitkellem man-nies u jsejjaħ għodod konnessi fuq in-netwerk — imma ma jistax jiftaħ fajl fuq laptop, jmexxi kmand, jew jara paġna li teżisti biss wara login ta’ xi ħadd. Nessie Computer huwa l-mod kif tagħti magna lil wieħed biex jaħdem fuqha.",
-    "daemon": "Nessie Computer huwa app iċkna li tinstalla fuq kompjuter li tikkontrolla. Jikkonnettja ’l barra lejn l-istanza tiegħek ta’ Nessie, juri liema magna hija b’ċavetta li qatt ma titlaq mill-host, u mbagħad joffri sett fiss u bl-isem ta’ operazzjonijiet — xejn ieħor. Ix-xogħol jasal bħala kmandi individwali ffirmati; ir-riżultati jirritornaw bħala receipts strutturati u limitati. Il-magna qatt ma taċċetta konnessjoni ta’ ġewwa minn Nessie.",
-    "isNot": "Jiswa li nkunu preċiżi dwar dak li Nessie Computer <strong>mhuwiex</strong>, għax ħafna għodod ta’ aċċess mill-bogħod huma wieħed minn dawn l-affarijiet, u Nessie Computer huwa intenzjonalment xejn minnhom. M’hemm l-ebda SSH, l-ebda shell remota ambjentali, l-ebda attakk ma’ terminal multiplexer li diġà tiftaħ, l-ebda input standard fuq il-cloud u l-ebda proxy ġenerali tan-netwerk lokali. Mhuwiex MCP server, u mhuwiex container jew ambjent ta’ eżekuzzjoni fuq il-cloud — Nessie għandu dawk diġà, u huma affarijiet differenti. Kompjuter huwa endpoint li jġorr kapaċità bi lista magħluqa ta’ operazzjonijiet, u dik il-lista hija l-wiċċ kollu.",
+    "agentHasNoComputer": "Nessie Computer tħalli lill-aġenti li tapprova jużaw folders, programmi u AI li tagħmel disponibbli fuq kompjuter li tikkontrolla.",
+    "daemon": "Installaha fuq il-magna li se tagħmel ix-xogħol u qabbadha mat-tim Nessie tiegħek. L-app tikkonnettja ma’ Nessie fuq l-internet.",
+    "isNot": "Int tiddeċiedi x’jista’ juża t-tim fuq dik il-magna. Ibda bil-folders u l-programmi meħtieġa għax-xogħol.",
     "development": "Biex tagħti lill-kompjuter xogħol tal-kodifikazzjoni — biljetti li aġent jieħu, u sessjonijiet ta’ Claude Code u Codex li tara u twieġeb f’Dev — ara <development>Development</development>. Biex l-aġenti tiegħek jużaw l-IA minnu — Codex, Claude Code jew mudell li tospita int — ara <localModels>AI models on your own computers</localModels>.",
     "owner": {
       "heading": "Min jista’ juża kompjuter",
@@ -16,7 +16,7 @@
       "rows": [
         {
           "scope": "Is-sid",
-          "invoke": "Juża, jimmaniġġa, u iwieġeb u jagħlaq is-sessjonijiet tal-kodifikazzjoni tiegħu. Kull sessjoni fuqu taħdem bħala din il-persuna.",
+          "invoke": "Jużaha, jimmaniġġjaha, u jwieġeb u jagħlaq is-sessjonijiet ta’ kodifikazzjoni tagħha. Ix-xogħol juża l-kont u l-permessi stabbiliti fuq il-kompjuter.",
           "manage": "Ikkonnettjar tal-kompjuter. Is-sjieda ma tgħaddix lil ħadd ieħor."
         },
         {
@@ -49,7 +49,7 @@
     "yes": "Iva",
     "no": "Le",
     "rows": {
-      "fileRead": "Telenka u taqra fajls taħt l-għerq wieħed tax-xogħol magħżul meta sar il-pairing.",
+      "fileRead": "Elenka u aqra fajls fil-folders kondiviżi mat-tim magħżul.",
       "fileWrite": "Tikteb f’abbozz copy-on-write ta’ dak ix-xogħol. Qatt ma tiftaħ l-għerq reali għall-kitba.",
       "review": "Tirrapporta dak li l-abbozz bidel — sa 100 path relattiv bit-tip u l-għadd tal-bytes, flimkien ma’ digest tal-manifest. Ma jġorr l-ebda kontenut ta’ fajls.",
       "stop": "Iħassar is-sessjoni li l-kompitu jippossjedi.",
@@ -66,14 +66,14 @@
     "heading": "Kif taħdem",
     "outbound": {
       "heading": "Il-konnessjoni dejjem ’l barra",
-      "body": "Nessie Computer jagħmel konnessjonijiet ’l barra ta’ HTTPS u WSS lejn l-API tiegħek ta’ Nessie u lejn xejn ieħor. Nessie qatt ma jsejjaħ laptop, qatt ma jżomm indirizz għalih, u qatt ma jittratta endpoint tal-katalogu bħala transport tal-magna. Għalhekk jaħdem minn netwerk tad-dar, wara NAT, fuq VPN korporattiv, mingħajr port forward u mingħajr regola ta’ firewall għal ġewwa — u għalhekk li tieqaf Nessie Computer hija diskonnessjoni sħiħa u immedjata.",
+      "body": "Nessie Computer tikkonnettja mas-server Nessie tiegħek. Għal dik il-konnessjoni, tista’ tħalli l-portijiet inbound tal-firewall magħluqa u tuża l-kompjuter wara router tad-dar jew fuq VPN tal-kumpanija li jippermetti aċċess għal Nessie.",
       "https": "L-oriġini tal-API trid tkun HTTPS. L-eċċezzjoni waħda hija indirizz loopback għal nies li jħaddmu Nessie fuq il-magna tagħhom stess, bil-variabbli tal-ambjent tiegħu; ebda flag ordinarju ma jbiddel oriġini ta’ produzzjoni f’HTTP sempliċi."
     },
     "pairing": {
       "heading": "Il-konnessjoni tipprova l-magna, u persuna tikkonferma",
       "twoSided": "Il-konnessjoni hija prova b’żewġ naħat. Nessie Computer jitlob minn Nessie kodiċi ta’ pairing ta’ tmien ċifri, li jdum għaxar minuti u jaħdem darba waħda; Nessie iżomm biss dak li jeħtieġ biex isib dik il-prova. Meta jiskadi l-kodiċi, kompjuter li diġà ġie mqabbad ma jiġix skonnettjat.",
       "machine": "Fuq il-magna, Nessie Computer joħloq pari ta’ ċwievet Ed25519, iżommhom fi ħażna protetta mill-OS u għall-proprjetarju biss, u jikteb it-talba ffirmata eżatt fuq id-disk <em>qabel</em> ma jagħmel l-ebda sejħa tan-netwerk — sabiex talba mitlufa tkun tista’ terġa’ tintbagħat bl-istess ċavetta mħejjija minflok ma tikkonnettja darbtejn bil-moħbi. Nessie jaħżen iċ-ċavetta pubblika u l-fingerprint tagħha. Qatt ma jaħżen iċ-ċavetta privata.",
-      "confirm": "Persuna mdaħħla mbagħad tidħol il-kodiċi f’Nessie, jew issegwi l-link tal-app innifsa. Nessie juriha l-isem tal-kompjuter u s-sistema tiegħu u jistaqsi <strong>Ikkonnetti</strong>; xejn ma jitqies bħala miksub qabel dak il-pressjoni. Il-konnessjoni qatt ma tista’ tintemm minn test ta’ chat jew minn transkrizzjoni ta’ terminal: teħtieġ azzjoni umana deliberata fl-interface tal-web jew tad-desktop.",
+      "confirm": "Iftaħ <strong>Żid kompjuter</strong> f’<strong>Kompjuters</strong>, jew segwi <strong>Iftaħ Nessie biex tlesti</strong> mill-app. Daħħal il-kodiċi u ċċekkja l-kompjuter u t-tim murija qabel tikkonnettja.",
       "lostKey": "Magna li titlef iċ-ċavetta tagħha ma tistax terġa’ tikseb ir-rekord tagħha. Tiġi diskonnessa u konnessa mill-ġdid bħala kompjuter ġdid. Ir-rotazzjoni taċ-ċavetta, min-naħa l-oħra, hija tranżazzjoni waħda ffirmata miċ-ċavetta l-qadima u miċ-ċavetta l-ġdida."
     },
     "descriptor": {
@@ -129,7 +129,7 @@
   },
   "install": {
     "heading": "L-installazzjoni ta’ Nessie Computer u l-konnessjoni ta’ tim",
-    "summary": "Installa l-CLI tal-Mac bil-Homebrew, l-apps tal-Mac bil-Homebrew casks, il-CLI ta’ Linux permezz ta’ APT jew DNF, jew Nessie Computer għal Windows permezz ta’ WinGet. Kull tim konness għandu l-permessi tiegħu, miżmuma fuq il-kompjuter. Nessie jikkontrolla l-aċċess fi ħdan it-tim; ma jistax jibdel ir-riżorsi lokali.",
+    "summary": "Niżżel Nessie Computer għal Mac Apple silicon jew Windows x64, jew uża l-pakketti Debian jew Fedora x64. Kull tim konness għandu s-settings lokali tiegħu. Uża Nessie biex timmaniġġja min jista’ juża l-kompjuter, u Nessie Computer biex timmaniġġja liema riżorsi lokali jista’ juża.",
     "guide": "Il-<setup>gwida tal-installazzjoni</setup> fiha l-kmandi eżatti, il-fluss tal-kodiċi ta’ tmien ċifri, is-settings lokali, it-tnedija, l-aġġornamenti u t-tneħħija.",
     "proven": {
       "heading": "Sa fejn kull pjattaforma ġiet ippruvata verament",
@@ -139,8 +139,8 @@
   "security": {
     "heading": "Sigurtà u kontenzjoni",
     "root": {
-      "heading": "Għerq wieħed tax-xogħol, u l-path tiegħu jibqa’ fuq il-magna",
-      "selection": "Il-pairing jagħżel għerq wieħed kanonku tax-xogħol: direttorju wieħed, mhux sett ta’ folders, u qatt il-parent komuni l-eqreb tagħhom. Nessie jirċievi l-basename tal-għerq, sabiex persuna tkun tista’ tagħraf il-fruntiera fl-interface; il-path sħiħ jibqa’ fl-istat tal-magna protett għall-proprjetarju biss u qatt ma jitgħabba. Tibdil tal-għerq huwa possibbli, imma biss wara li titneħħa kull abbozz u sandbox lokali, u jipproduċi reviżjoni ġdida tad-deskrittur li tgħaddi mill-istess reviżjoni umana bħal kull bidla oħra fil-politika. Qatt ma jista’ jitwessa’ b’mod sieket għal direttorju parent.",
+      "heading": "Folders li taqsam mill-kompjuter",
+      "selection": "F’Nessie Computer, agħżel it-tim u iftaħ <strong>Aċċess</strong> › <strong>Folders</strong>. Aqsam biss folders li jeħtieġ it-tim. Kmandi sandboxed, sessjonijiet ta’ kodifikazzjoni u l-browser sandboxed jeħtieġu folder wieħed eżattament.",
       "paths": "L-operazzjonijiet tal-fajls jaċċettaw path relattivi biss. Jiċħdu traversal u kull komponent ta’ symbolic link, jerfgħu li l-għerq issettjat għadu direttorju ordinarju, u jirritornaw riżultati strutturati limitati li ma fihomx path tal-host."
     },
     "writes": {
@@ -167,7 +167,7 @@
       "immediate": "L-aċċess tal-aġent u l-qsim iseħħu minnufih fuq il-paġna nnifisha, mingħajr kontinwazzjoni ta’ approvazzjoni, talba għall-password jew pass ta’ awtentikazzjoni ġdida. Fuq it-tab <strong>Aġenti</strong> tal-kompjuter, maniġer jixgħel jew jitfi l-aċċess ta’ aġent għall-magna direttament; fuq <strong>Persuni</strong> jagħtu lil persuna Jista’ juża jew Amministratur, jew jestendu l-użu għal proġett jew għal kulħadd fit-tim attwali, bl-istess mod. Fil-konversazzjoni privata tal-assistent personali tiegħek — hemm biss, qatt f’kanal kondiviż, f’xogħol skedat jew f’tmexxija ta’ aġent ieħor — l-assistent jista’ minflok iħejji bidla fl-aċċess ta’ aġent jew fl-assenjament, li titlaq kartuna ta’ konferma f’dik il-konversazzjoni; xejn ma jinbidel sakemm tagħfas Ippermetti l-aċċess fuqha, u test ta’ chat qatt ma jsir konferma.",
       "password": "Tnejn mill-bidliet għadhom jeħtieġu li terġa’ tidħol il-password attwali tiegħek fil-mument tal-konferma: assenjament imħejji mill-assistent li jagħti lil persuna, u mhux lil aġent, il-magna; u politika permanenti li tħalli kollegi jibdew kmandi fuqha bħala sidha, il-politika tax-xogħol mingħajr superviżjoni tal-biljetti. Id-diskonnessjoni jew it-tneħħija ta’ magna intenzjonalment ma titlobx la wieħed u lanqas l-ieħor, għax kill switch qatt m’għandu jkun iktar iebes biex jintlaħaq minn dak li jwaqqaf. Il-promozzjoni ta’ abbozz irrivedut dejjem titlobhom. Il-ġurnal tal-audit jirrekordja l-persuna li taġixxi u l-involviment tal-assistent separatament.",
       "states": "Kompjuter jgħaddi minn sett żgħir u espliċitu ta’ stati:",
-      "lifecycle": "Il-menu <strong>Ittfi jew neħħi</strong> fuq il-paġna tal-kompjuter fih kull bidla tal-lifecycle: <strong>Ittfi għalissa</strong>, <strong>Ixgħel</strong>, <strong>Diskonnetti</strong> u <strong>Neħħi minn Nessie</strong>. It-tifi tħalli l-kompjuter online imma tieqaf milli jaċċetta kmandi; Nessie juriha bħala <strong>Mitfi</strong>. Is-sid tagħha jista’ jpawżaha wkoll f’Nessie Computer innifsu; Nessie mbagħad juriha bħala <strong>Ipawża fuq il-kompjuter</strong> u ma tibgħatilha xejn sakemm tiġi rkuprata hemm. Id-diskonnessjoni tinvalida l-kredenzjali tagħha u kull handle ta’ kandidat pendenti, u ma tistax tiġi mmarkata lura — kompjuter diskonness jiġi konness mill-ġdid bħala ieħor ġdid. Neħħi jagħmel l-istess u jneħħi wkoll il-kompjuter mil-lista; differenti minn disconnect, jiġi offrut irrispettivament mill-istat tal-kompjuter, inklużi dawk mhux lesti u diġà diskonnessi, għax hija l-unika triq biex titlaq mil-lista. Drain — li jtemm ix-xogħol li diġà għandu qabel ma jieqaf milli jaċċetta iktar — huwa stat ta’ tielet fil-protokoll, u l-interface tista’ turih, imma xejn hawn ma jibdieh: sejħa diretta għall-API biss. Kull bidla kkonfermata tal-aċċess u kull transizzjoni tal-lifecycle, drain inkluż, iżżid ukoll l-epoch tal-konnessjoni tal-kompjuter, sabiex l-ewwel poll tal-kontroll tiegħu li jmiss — l-iktar tard ta’ sekonda — jfalli fail-closed u jieqaf kull guest ħaj qabel ma jkun jista’ jerġa’ jikkonnettja. Ir-revoka mhijiex talba li l-magna tista’ tinjora."
+      "lifecycle": "Iftaħ <strong>Itfi jew neħħi</strong> fil-paġna tal-kompjuter. Uża <strong>Itfi għalissa</strong> biex twaqqaf xogħol ġdid u <strong>Ixgħel</strong> biex tkompli. <strong>Skonnettja</strong> ttemm it-tqabbil. <strong>Neħħi minn Nessie</strong> tneħħi wkoll il-kompjuter mil-lista. Jekk tqegħditu f’pawża fuq il-kompjuter, kompli hemm."
     }
   },
   "operating": {
@@ -198,7 +198,7 @@
       "stopping": "It-twaqqif huwa triq grazzjuża li Nessie Computer jippossjedi, mhux qtil. Jirċievi sinjal ta’ terminazzjoni, iwaqqaf kull sessjoni tal-guest, jerħi l-lease tiegħu u jispiċċa. Fuq Linux, l-unit jistenna ħmistax-il sekonda għal budget ta’ tmien sekondi tat-teardown u qatt ma jgħolli għal kill li ma jistax jinqabad — għaliex process maqtul f’nofs it-teardown jħalli micro-VM u overlay tax-xogħol mingħajr xejn li jnaddafhom. Twaqqif li jaqbad hu għalhekk viżibbli f’<code>systemctl --user status</code> minflok ma jkun b’moħbi, u tgħolli huwa deċiżjoni umana espliċita.",
       "linux": "Biex tneħħi l-pakkett ta’ Linux:",
       "windows": "Fuq Windows, <code>msiexec /x</code> iwaqqaf u jneħħi s-servizz, id-dħul tar-reġistru tiegħu u d-dħul tal-bidu. Fuż-żewġ pjattaformi, l-istat tal-konnessjoni jitħalla bil-quddiem intenzjonalment — <linuxState/> fuq Linux u <windowsState/> fuq Windows. Konnessjoni hija machine key u reviżjoni ffirmata tal-politika, u l-iskart ta’ programm ma jfissirx talba biex jinqerdu; l-installazzjoni mill-ġdid tsibhom fejn kienu. Ħassar id-direttorju bl-idejn biex tinsa konnessjoni, u iskonnettja l-kompjuter f’Nessie biex tagħlaqha min-naħa l-oħra.",
-      "forget": "Nessie Computer joffri <strong>Diskonnetti</strong> għal kull tim bħala azzjoni ewlenija: iwaqqaf ix-xogħol ta’ dak it-tim, jneħħi l-machine key u l-għażla tal-folder, u jħassar għal dejjem il-kopji lokali tal-abbozz wara konferma waħda — filwaqt li jħalli r-rekord fuq is-server u l-istorja tal-audit tiegħu għal sid biex iżommha jew irevokaha."
+      "forget": "Biex ittemm l-aċċess ta’ tim mill-magna, agħżel dak it-tim f’Nessie Computer u agħżel <strong>Skonnettja…</strong>. Dan ineħħi l-konnessjoni lokali u l-bidliet fil-fajls mhux approvati. Jekk il-kompjuter kien offline, ir-rekord il-qadim xorta jista’ jidher f’Nessie. Uża <strong>Neħħi minn Nessie</strong> fuq dak ir-rekord biex tneħħih mil-lista."
     },
     "failures": {
       "heading": "Falliment komuni",
@@ -233,5 +233,17 @@
         }
       ]
     }
+  },
+  "computers": {
+    "title": "Sib il-kompjuters tiegħek",
+    "text": [
+      "Agħżel it-tim tiegħek, imbagħad iftaħ <strong>Amministrazzjoni</strong> › <strong>Kompjuters</strong> jew iftaħ il-menu tal-avatar tiegħek u agħżel <strong>Settings tiegħek</strong> › <strong>Il-kompjuters tiegħek</strong>. Jekk għadek ma kkonnettjajt kompjuter, tispiċċa fit-tab tal-installazzjoni. Agħżel <strong>Kompjuters</strong> biex tara magni diġà kondiviżi miegħek.",
+      "Il-lista turi l-istatus ta’ kull kompjuter, meta deher l-aħħar, kif tista’ tużah u kemm-il sessjoni tista’ tiftaħ. <strong>Tiegħek</strong> tidentifika magna li kkonnettjajt int. Kompjuter kondiviż isemmi s-sid tiegħu, it-tim jew il-proġett fejn għandek aċċess għal dik l-informazzjoni."
+    ],
+    "items": [
+      "Iftaħ ringiela għal <strong>Ħarsa ġenerali</strong>, l-istatus tal-konnessjoni tal-kompjuter u x’jista’ jagħmel. Uża <strong>Sessjonijiet</strong> fl-intestatura biex issib sessjonijiet bejn il-kompjuters tiegħek.",
+      "Għall-kompjuters ta’ proġett, iftaħ <strong>Settings</strong> › <strong>Kompjuters</strong> ta’ dak il-proġett. Jekk bidla f’folder lokali teħtieġ l-approvazzjoni tiegħek, uża <strong>Irrevedi l-editji</strong> fuq il-lista.",
+      "<strong>Online</strong> tfisser li l-magna hija konnessa. Iċċekkja <strong>Nies</strong> u <strong>Aġenti</strong> fil-paġna tal-kompjuter għall-aċċess. Jekk il-magna tkun <strong>Offline</strong> jew <strong>Mitfi</strong>, segwi <recovery>Erġa’ ġib kompjuter online</recovery>."
+    ]
   }
 }

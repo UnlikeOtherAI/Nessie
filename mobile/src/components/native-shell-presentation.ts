@@ -10,6 +10,7 @@ import { TABS, type TabKey } from '../lib/tabs'
 import type { VariantChrome } from '../lib/variant-identity'
 
 type NativeAccount = {
+  userId?: string | null
   avatarUrl: string | null
   focusModeEnabled: boolean
   name: string | null
@@ -67,6 +68,7 @@ export type NativeShellPresentation = {
   phoneTextMuted: string
   statusBarStyle: 'dark' | 'light'
   strongAccent: string
+  teamContextId?: string | null
   teamAvatarUrl: string | null
   /** Bumped by the admin after a team avatar upload, whose URL does not change. */
   teamAvatarRevision: number
@@ -185,6 +187,7 @@ export const reduceNativeShellPresentation = (
     return {
       ...current,
       nativeAccount: {
+        userId: optionalText(message.userId),
         avatarUrl: optionalText(message.userAvatarUrl),
         focusModeEnabled: message.userFocusMode === true,
         name: optionalText(message.userName),
@@ -219,6 +222,7 @@ export const reduceNativeShellPresentation = (
   if (message.type === 'nessie:team') {
     return {
       ...current,
+      teamContextId: optionalText(message.teamContextId),
       teamAvatarUrl: optionalText(message.teamAvatarUrl),
       teamAvatarRevision: badgeCount(message.teamAvatarRevision),
       teamName: optionalText(message.name),

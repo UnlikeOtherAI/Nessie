@@ -18,7 +18,7 @@
   },
   "access": {
     "title": "Doar accesul pe care i-l acordați",
-    "text": "Un agent nu ajunge la nimic în afara instrumentelor proprii ale Nessie. Activați aplicațiile pe care le poate folosi, dacă poate folosi browserul echipei, computerele la care poate lucra și dacă are o adresă de e-mail. Fiecare comutator se salvează imediat ce îl apăsați, iar <strong>Verificați accesul</strong> explică în cuvinte simple ce poate atinge și de ce.",
+    "text": "În mod implicit, un agent nu ajunge la nimic dincolo de propriile instrumente Nessie. Activați aplicațiile pe care le poate folosi, dacă poate utiliza browserul echipei, computerele pe care poate lucra și dacă are o adresă de e-mail. Fiecare comutator se salvează când îl apăsați. Administratorii de sistem UnlikeOtherAI pot folosi <strong>Verificați accesul</strong> pentru a afla la ce poate ajunge agentul și de ce.",
     "figureAlt": "Fila Acces a unui agent, deschisă din fila Avansat, cu un comutator pentru fiecare instrument și aplicație",
     "link": "Vedeți <guide>alegeți ce poate folosi</guide> și <browsers>agenții cu browsere</browsers>."
   },

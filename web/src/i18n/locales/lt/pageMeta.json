@@ -68,9 +68,9 @@
       "summary": "Kaip dirbti su Nessie ir jos agentais, ją nustatyti bei prijungti prie jau naudojamų įrankių."
     },
     "installation": {
-      "navLabel": "Priegloba įmonėms",
-      "title": "Nessie platformos priegloba įmonių klientams",
-      "summary": "Įdiekite Nessie platformą savo organizacijos infrastruktūroje įmonės reikmėms. Norėdami prijungti asmeninį ar komandos kompiuterį, įdiekite Nessie Computer."
+      "navLabel": "Pradėkite",
+      "title": "Pradėkite naudoti Nessie",
+      "summary": "Prisijunkite prie Nessie Cloud, raskite savo komandą arba, kaip įmonės klientas, diekite Nessie platformą savo organizacijos infrastruktūroje."
     },
     "api": {
       "navLabel": "API",
@@ -251,6 +251,11 @@
       "navLabel": "Žmonės",
       "title": "Žmonės jūsų komandoje",
       "summary": "Peržiūrėkite, kas yra jūsų komandoje, pakvieskite naują žmogų ir tvarkykite visus organizacijoje."
+    },
+    "usingNessie": {
+      "title": "Nessie naudojimas",
+      "summary": "Raskite savo darbą, ieškokite komandoje, peržiūrėkite įspėjimus ir gaukite pagalbą Nessie.",
+      "navLabel": "Nessie naudojimas"
     },
     "yourSettings": {
       "navLabel": "Jūsų nustatymai",

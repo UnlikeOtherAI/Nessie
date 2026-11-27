@@ -65,7 +65,8 @@
       "<strong>Smazat všechny úkoly</strong> smaže nástěnku a všechny její úkoly včetně komentářů po druhém potvrzení. Problémy v GitHubu, Jiře, Linearu nebo Trellu se nemění."
     ],
     "after": [
-      "Projekt vždy zachovává alespoň jednu nástěnku. Když odstraníte výchozí nástěnku, současně zvolíte novou výchozí."
+      "Všechny tři možnosti platí pro celý panel včetně archivovaných tiketů a tiketů skrytých filtrem. Projekt musí mít alespoň jeden aktivní panel. Když archivujete nebo smažete výchozí panel, vyberte náhradu. Pokud výchozí panel odstraníte přesunem jeho tiketů, cílový panel se stane výchozím.",
+      "Chcete-li později přesunout práci z archivovaného panelu, přejděte do projektu na <strong>Nastavení</strong> → <strong>Panely</strong> → <strong>Archivované panely</strong> a otevřete jeho nastavení. Přesunuté zdroje zůstanou pozastavené."
     ]
   },
   "views": {

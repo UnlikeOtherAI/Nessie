@@ -7,18 +7,18 @@
     ]
   },
   "kinds": {
-    "title": "Dhá rud dhifriúla",
+    "title": "Cá ritheann an tsamhail",
     "text": [
-      "Is cosúil go bhfuil siad ag an liosta samhlacha, ach ní hionann iad, agus tá an difríocht tábhachtach maidir le cá dtéann do chuid sonraí."
+      "Roghnaigh ceangal bunaithe ar an áit ar mhaith leat go bpróiseálfadh an tsamhail d’iarratais."
     ],
     "terms": [
       {
         "term": "Do phlean AI féin: Codex nó Claude Code",
-        "meaning": "Tá Codex nó Claude Code suiteáilte agus logáilte isteach ar do ríomhaire. Tugann Nessie Computer gach iarratas don chlár, agus seolann an clár chuig OpenAI nó Anthropic é faoi do phlean féin. Ritheann an tsamhail ar a scamall siadsan, ní ar do ríomhaire. Ní chuireann Nessie táille leis agus ní úsáideann sé creidmheasanna foirne dó."
+        "meaning": "Suiteáil agus sínigh isteach i Codex nó Claude Code ar do ríomhaire. Tugann Nessie Computer iarratais don chlár sin, a sheolann chuig OpenAI nó Anthropic iad lena bpróiseáil faoi do phlean."
       },
       {
         "term": "Samhail a óstálann tú: Ollama nó freastalaí samhla eile",
-        "meaning": "Ritheann meáchain na samhla ar chrua-earraí a rialaíonn tú: Ollama, nó aon fhreastalaí a fhreagraíonn API comhrá OpenAI, mar llama.cpp, LM Studio, vLLM nó Strata. Is féidir é a bheith ar an ríomhaire féin nó ar mheaisín eile ar do líonra áitiúil. Téann iarratais ó Nessie Computer chuig an bhfreastalaí sin agus chuig áit ar bith eile."
+        "meaning": "Rith Ollama nó freastalaí samhail atá comhoiriúnach le OpenAI, amhail llama.cpp, LM Studio, vLLM nó Strata, ar do chrua-earraí. Seolann Nessie Computer iarratais go díreach chuig an bhfreastalaí sin, ar an meaisín céanna nó ar do líonra áitiúil."
       }
     ],
     "after": [
@@ -29,7 +29,7 @@
     "title": "Cá bhfaighear é",
     "items": [
       "<strong>Admin</strong> › <strong>Samhlacha AI</strong> › <strong>AI ar ríomhaire daoine</strong>: an gceadaítear do dhaoine AI a úsáid ar a ríomhairí féin ar chor ar bith. Úinéirí agus riarthóirí na heagraíochta amháin.",
-      "Nessie Computer ar an ríomhaire, an fhoireann ag barr, ansin an cluaisín <strong>AI</strong>: Claude Code agus Codex faoi <strong>Ar an ríomhaire seo</strong>, agus <strong>Freastalaithe samhla</strong>.",
+      "Ar Mac agus Windows, oscail Nessie Computer, roghnaigh an fhoireann ag an mbarr, ansin oscail an cluaisín <strong>AI</strong>. Aimsigh Claude Code agus Codex faoi <strong>On this computer</strong>, agus na freastalaithe faoi <strong>Model servers</strong>.",
       "Cluaisín <strong>Socruithe</strong> an ghníomhaire › <strong>Samhail</strong>, faoi <strong>Do ríomhairí</strong>: an áit a roghnaíonn tú é.",
       "<strong>Do shocruithe</strong> › <strong>Cuntais nasctha</strong> › <strong>Soláthraí tátail AI</strong>: samhlacha áitiúla gach ríomhaire, le <strong>Cuir samhlacha áitiúla ar sos</strong> agus <strong>Dínasc samhlacha áitiúla</strong>."
     ]
@@ -39,7 +39,7 @@
     "items": [
       "Nessie Computer suiteáilte ar an ríomhaire agus curtha leis an bhfoireann ar a n-oibríonn tú. Féach <setup>Socraigh Nessie Computer</setup>.",
       "Le haghaidh plean: Codex nó Claude Code suiteáilte agus logáilte isteach ar an ríomhaire sin.",
-      "Le haghaidh samhla óstáilte: Ollama nó freastalaí samhla eile ag rith, leis an tsamhail ba mhaith leat luchtaithe. Ní íoslódálann ná ní thosaíonn Nessie samhail duit riamh.",
+      "Maidir le samhail ar do chrua-earraí, cuir Ollama nó do fhreastalaí samhail ar bun agus lódáil an tsamhail atá uait sula gcuireann tú a seoladh leis.",
       "Gníomhaire ar leatsa é. Is é úinéir an ríomhaire amháin is féidir leis a AI a roghnú dá ghníomhairí féin."
     ]
   },
@@ -90,7 +90,8 @@
     ],
     "after": [
       "Iarrann <strong>Seiceáil naisc</strong> ar gach freastalaí arís. Athraíonn <strong>Bainistigh</strong> ar fhreastalaí a ainm, a sheoladh nó a eochair, nó baintear é.",
-      "Úsáideann Nessie na samhlacha a deir an freastalaí go bhfuil aige, leis an méid comhthéacs agus an tacaíocht íomhá a thuairiscíonn sé. Ba chóir go mbeadh an seoladh ina fhreastalaí samhla fíor ar do chrua-earraí, ní ina athsheachadadh chuig seirbhís scamaill; ní féidir le Nessie an difríocht a insint."
+      "Úsáideann Nessie na samhlacha a deir an freastalaí go bhfuil aige, leis an méid comhthéacs agus an tacaíocht íomhá a thuairiscíonn sé. Ba chóir go mbeadh an seoladh ina fhreastalaí samhla fíor ar do chrua-earraí, ní ina athsheachadadh chuig seirbhís scamaill; ní féidir le Nessie an difríocht a insint.",
+      "Má thaispeánann <strong>Check connections</strong> <strong>Offline</strong> fós, oscail an freastalaí samhail agus deimhnigh go meaitseálann a sheoladh agus a phort. Maidir le freastalaí ar ríomhaire eile, seiceáil an seoladh ón meaisín atá ag rith Nessie Computer."
     ],
     "figure": {
       "alt": "Cluaisín AI de Nessie Computer, leis an bhfoirm Freastalaí samhla ar oscailt: Ainm, Seoladh an fhreastalaí, Cá rithfidh sé socraithe go Ar an ríomhaire seo, agus eochair API roghnach.",
@@ -187,12 +188,12 @@
   "chatgpt": {
     "title": "Ceangail plean ChatGPT",
     "text": [
-      "Is féidir le Nessie Computer síniú isteach i gcuntas ChatGPT atá leat agus a phlean a úsáid do do ghníomhairí féin. Fanann an síniú isteach agus iarratais OpenAI ar do ríomhaire. Déanann freastalaí Nessie an obair a sceidealú agus faigheann sé na freagraí tríd an nasc ón ríomhaire."
+      "Má thairgeann do Nessie Computer suiteáilte <strong>Add a ChatGPT plan</strong>, is féidir leat cuntas ChatGPT ar leat é a cheangal do do ghníomhairí féin. Fanann na hiarratais sínithe isteach agus OpenAI ar do ríomhaire. Sceidealaíonn Nessie óstáilte an obair agus faigheann sé na freagraí."
     ],
     "steps": [
       "Oscail Nessie Computer, roghnaigh do fhoireann, agus oscail an cluaisín <strong>AI</strong>.",
       "Roghnaigh <strong>Cuir plean ChatGPT leis</strong>. Tabhair ainm ar an nasc ar féidir leat aithint, mar shampla “ChatGPT OR Main” nó “Cuntas oibre”.",
-      "Roghnaigh <strong>Logáil isteach le ChatGPT</strong>. Iarrann Nessie Computer go dtí leagan 1.0.40 san áireamh ort ar dtús nóta faoi theirminéil agus uirlisí códaithe a dhearbhú. Ní iarrann leaganacha níos déanaí é: oibríonn plean agus na huirlisí sin ag an am céanna.",
+      "Roghnaigh <strong>Sign in with ChatGPT</strong> agus lean aon deimhniú a thaispeánann do leagan suiteáilte.",
       "Osclaíonn do bhrabhsálaí sínithe isteach OpenAI. Roghnaigh an cuntas leis an bplean ba mhaith leat a úsáid agus críochnaigh an síniú isteach.",
       "Fill ar Nessie Computer. Nuair a thaispeánann an plean <strong>Logáilte isteach</strong>, oscail <strong>Do shocruithe</strong> › <strong>Cuntais nasctha</strong> › <strong>Pleananna AI</strong> i Nessie.",
       "Faigh do nasc ainmnithe ChatGPT agus roghnaigh a <strong>Samhail</strong>. Tagann an liosta ón gcuntas atá sínithe isteach ar do ríomhaire; mar shampla, nasctar Sol, Terra nó Luna ach amháin má thairgeann an cuntas sin iad."
@@ -208,36 +209,50 @@
   "dictation": {
     "title": "Deachtú áitiúil i mBéarla",
     "text": [
-      "San aip dhúchasach Nessie, oscail Admin → Samhlacha AI → Guth agus fuaim agus íoslódáil an tsamhail Bhéarla saor in aisce. Taispeánann an aip méid na híoslódála. Déantar an chaint a phróiseáil ar do ghléas gan táillí úsáide.",
-      "Tapáil an micreafón chun deachtú a dhéanamh. Leanann an íoslódáil nuair a dhúnann tú an fhuinneog fad atá Nessie ar oscailt. Ar Mac agus Windows, is féidir le haipeanna eile ar do ríomhaire an deachtú áitiúil a úsáid gan socrú: léann siad an seoladh agus an eochair rochtana ó chomhad nach féidir ach le do chuntas a oscailt. Múch an chomhroinnt nó déan eochair nua faoi Aipeanna eile i nGuth agus fuaim.",
-      "Oscail deachtú agus stair chun téacs a thaifeadadh nó téacs sábháilte a chóipeáil. Ar fhóin, lean socrú an mhéarchláir. Ar ghléasanna Apple, sioncronaítear an stair trí iCloud nuair atá sé ar fáil; taispeánann an aip an stádas. Sioncronaítear scriosadh freisin. Ní shioncronaítear fuaim riamh.",
-      "Ar Mac agus Windows, oscail roghchlár an úsáideora ag bun ar chlé → Nessie Dictation. Ar Mac is féidir Nessie → Tools → Dictation a roghnú ón mbarra roghchláir freisin. Oibríonn an aip neamhspleách Nessie Dictation gan chuntas freisin. Ar an ríomhaire, oscail an fhuinneog deachtaithe ó Ghuth agus fuaim. Cuardaigh an stair agus cliceáil ar aon tras-scríbhinn chun í a chóipeáil. Oscail na socruithe sa bharra taoibh chun an t-aicearra, coinneáil na staire nó comhroinnt le haipeanna eile a athrú.",
-      "Ar an gcéad úsáid ar ríomhaire, roghnaigh cumasú i ngach aip don aicearra domhanda, nó i Nessie amháin. Athraigh é in Deachtú → Socruithe → Ginearálta → Úsáid deachtú i ngach aip. Ar Mac, oscail na socruithe inrochtaineachta chun clóscríobh in aipeanna eile a cheadú. Ní thosaíonn cumasú an micreafón; iarrtar cead nuair a thaifeadann tú. Ní bhaineann an rogha seo ach leis an deachtú ionsuite i Nessie. Oibríonn Nessie Dictation neamhspleách i ngach aip i gcónaí, gan lasc. Chun aicearra gan litir a shábháil, roghnaigh Athraigh, brúigh Alt+Shift ar Windows nó Option+Shift ar Mac agus scaoil an dá eochair.",
-      "Chun clóscríobh ar do ríomhaire ó do ghuthán, oscail Socruithe → Guthán i bhfuinneog an deachtaithe agus cas air Guthán mar mhéarchlár. Roghnaigh Taispeáin cód péireála agus scanáil é le Nessie Dictation ar ghuthán ar an líonra céanna, nó cuir isteach an cód sé dhigit agus seiceáil go dtaispeánann an guthán an méarlorg céanna. Oibríonn gach cód uair amháin, ar feadh dhá nóiméad. Feictear an téacs a chlóscríobhann tú ar an nguthán san aip atá in úsáid agat; ar Mac, ceadaigh an aip faoi Inrochtaineacht ar dtús. Is féidir leat guthán a bhaint san áit chéanna.",
-      "Ar iOS, cuir Nessie Dictation leis in Socruithe → Ginearálta → Méarchlár → Méarchláir agus ceadaigh rochtain iomlán chun téacs a aistriú go háitiúil. Taifead in Nessie, fill ar ais agus tapáil an téacs laistigh de dhá nóiméad, fiú gan stair. Ní chóipeáiltear aon rud go huathoibríoch. Oibríonn clóscríobh gan rochtain iomlán; úsáideann réimsí pasfhocail méarchlár Apple.",
-      "Chun deachtú gan Nessie a athoscailt gach uair, cuir micreafón an mhéarchláir ar siúl ar feadh cúig nóiméad i socrú an mhéarchláir agus fill ar an réimse téacs. Taifead, críochnaigh agus cealaigh ar an méarchlár. Múch an micreafón ó cheachtar scáileán. Caitear fuaim idir deachtuithe amach; stopann dul in éag, cur isteach agus glasáil an scáileáin an micreafón.",
-      "Má thiteann an ceangal nó má dhúntar an aip, leanann íoslódáil an mhúnla ar aghaidh ón áit ar stop sí nuair a bhíonn Nessie oscailte arís. Seiceáiltear na comhaid chríochnaithe sula n-úsáidtear iad.",
-      "Ar Android, cas air Nessie Dictation i socruithe méarchláir do ghutháin agus athraigh chuige in aon réimse téacs. Tapáil Deachtaigh, labhair, agus ansin tapáil Stop agus cuir isteach: tras-scríobhtar do chaint ar an nguthán agus téann an téacs díreach isteach sa réimse, gan Nessie a oscailt. Feictear gach deachtú i stair na haipe freisin, mura bhfuil an stair múchta. Má thaispeánann an méarchlár Ceadaigh an micreafón nó Socraigh an deachtú, tapáil é chun críochnú san aip. Ní thaispeánann réimsí pasfhocail deachtú ná téacs sábháilte."
+      "San aip dhúchasach Nessie, oscail <strong>Admin</strong> › <strong>AI models</strong> › <strong>Voice and audio</strong>. Má tá <strong>Local English dictation</strong> ar fáil ar do ghléas, íoslódáil a shamhail agus ceadaigh rochtain micreafóin nuair a thaifeadann tú den chéad uair. Úsáid an micreafón i gcomhrá chun deachtú agus déan athbhreithniú ar an téacs sula seolann tú.",
+      "Ar leaganacha Mac agus Windows a bhfuil <strong>Nessie Dictation</strong> i roghchlár an avatar acu, roghnaigh é chun an fhuinneog deachtaithe a oscailt. Ar Mac is féidir leat breathnú faoi <strong>Nessie</strong> › <strong>Tools</strong> le haghaidh <strong>Dictation</strong> freisin. Úsáid aip dhúchasach chun deachtú áitiúil a shocrú ón mbrabhsálaí.",
+      "Ritheann aitheantas ar do ghléas. Leanann íoslódáil ar aghaidh agus an aip oscailte agus atosaíonn sé nuair a athosclaíonn tú é. Seiceálann an aip na comhaid sula gcuireann sé an tsamhail ar fáil."
     ]
   },
   "article": {
-    "caption": "Déantar dréacht ineagarthóireachta de thaifeadadh Béarla. Léiriú amháin atá anseo; ní úsáideann an leathanach seo do mhicreafón.",
-    "limits": "Deachtaigh i mBéarla chomh fada agus is gá, suas le uair an chloig ag an am. Teastaíonn gléas 64 giotán le 8 GB cuimhne agus 2 GB spáis stórála saor ar a laghad. Fanann an taifeadadh ar do ghléas. Nuair a sheolann tú an téacs, bíonn gnáthrialacha an chomhrá i bhfeidhm.",
+    "caption": "Éiríonn taifeadadh Béarla ina dhréacht in-eagarthóireachta.",
+    "limits": "Seiceáil méid na híoslódála agus riachtanais an ghléis san aip. Leanann an méid a sheolann tú gnáthrialacha rochtana an chomhrá.",
     "guide": "Socraigh deachtú áitiúil",
     "cta": "Íoslódáil Nessie"
   },
   "phoneKeyboard": {
-    "title": "Méarchlár don ríomhaire",
+    "title": "Deachtaigh isteach i réimse téacs ar do ghuthán",
     "text": [
-      "Ar Android, oscail Nessie Dictation → Computer keyboard. Tosaigh an méarchlár, déan an gléas infheicthe agus ceadaigh an phéireáil i socruithe Bluetooth an ríomhaire. Roghnaigh an ríomhaire sin anseo. Deachtaigh réamhamharc, seiceáil é agus roghnaigh Type on computer.",
-      "Úsáid leagan amach caighdeánach SAM agus Caps Lock múchta. Ní thacaítear ach le carachtair ASCII inphriontáilte; diúltaítear do shínte fada, emoji agus bristeacha líne. Stopann Cancel an seoladh; cuireann Disconnect nó fágáil na haipe deireadh leis an nasc. Seiceáil aon téacs páirteach sula ndéanann tú iarracht eile. Níl clóscríobh fisiciúil ar PC ná Mac fíoraithe fós.",
-      "Ní féidir le iPhone a bheith ina mhéarchlár Bluetooth, mar sin clóscríobhann sé thar Wi‑Fi ina ionad. Ar an ríomhaire, oscail aip deachtaithe Nessie agus tosaigh ag péireáil fóin. Ar an iPhone, oscail Computer keyboard agus roghnaigh Scan pairing code nó Enter code by hand: roghnaigh an ríomhaire, seiceáil go meaitseálann an méarlorg agus clóscríobh a chód 6 dhigit. Coinnigh an eochair mhór síos chun labhairt, nó tapáil chun tosú agus tapáil arís chun críochnú; téann an téacs díreach chuig an aip atá chun tosaigh ar an ríomhaire. Baineann Forget computer an péireáil."
+      "Má thairgeann d’aip Nessie suiteáilte <strong>Keyboard setup</strong> in Dictation, íoslódáil an tsamhail agus ceadaigh rochtain micreafóin in Nessie ar dtús. Oscail <strong>Keyboard setup</strong> chun an méarchlár a chumasú.",
+      "Ar Android, cumasaigh <strong>Nessie Dictation</strong> i socruithe méarchláir an ghutháin agus roghnaigh é i réimse téacs. Tapáil <strong>Dictate</strong>, labhair, ansin tapáil <strong>Stop and insert</strong>. Má fheiceann tú <strong>Allow microphone</strong> nó <strong>Set up dictation</strong>, oscail é chun an socrú in Nessie a chríochnú.",
+      "Ar iPhone, cuir <strong>Nessie Dictation</strong> leis faoi <strong>Settings</strong> › <strong>General</strong> › <strong>Keyboard</strong> › <strong>Keyboards</strong> agus cuir <strong>Allow Full Access</strong> ar siúl le haghaidh deachtaithe. Roghnaigh é leis an eochair dhomhain i ngnáthréimse téacs. Roghnaigh <strong>Dictate in Nessie</strong>, taifead in Nessie, ansin fill ar ais agus tapáil an tras-scríbhinn laistigh de dhá nóiméad chun í a chur isteach."
     ]
   },
+  "dictationAppearance": "Ar Windows agus ar Mac, roghnaigh téama faoi Do shocruithe → Cuma → Dathanna. Nuashonraítear fuinneog an deachtaithe agus an barra taifeadta agus iad ar oscailt. Úsáideann an deachtú an téama céanna freisin nuair a osclaíonn tú é ó Nessie ar iOS nó Android.",
   "dictationLibrary": {
-    "title": "Nótaí, foclóir agus samhlacha",
+    "title": "Nótaí, Foclóir agus samhlacha",
+    "items": [
+      "Ar Mac nó Windows, oscail <strong>Notes</strong> › <strong>New note</strong> chun an méid a chloiseann an micreafón a thras-scríobh. Roghnaigh <strong>Stop and save</strong>, ansin athainmnigh nó cóipeáil an nóta. Fanann nótaí ar an ríomhaire seo.",
+      "Oscail <strong>Dictionary</strong> agus roghnaigh <strong>Add word</strong>. Cuir do litriú roghnaithe isteach agus, más gá, na litrithe a ghineann deachtú de ghnáth. Úsáideann Dictation agus Notes na hathchuir sin ar an ngléas seo.",
+      "Faoi <strong>Settings</strong> › <strong>Models</strong>, roghnaigh <strong>Your languages</strong> agus cuir gráid na samhlacha i gcomparáid. Ciallaíonn daise nach bhfuil tomhas ann. Roghnaigh <strong>Download</strong> do shamhail chomhoiriúnach, ansin <strong>Use</strong>. Úsáideann fóin an tsamhail Bhéarla."
+    ],
     "text": [
-      "Ar an ríomhaire, sábhálann Notes tras-scríbhinní ón micreafón: stop an taifeadadh, ansin athainmnigh nó cóipeáil an nóta. Fanann nótaí ar an ngléas seo. Cuireann Dictionary na focail a roghnaíonn tú in ionad na litrithe a chuireann tú leis. In Settings → Models, roghnaigh do theangacha, cuir na gráid thomhaiste i gcomparáid, íoslódáil samhail chomhoiriúnach agus roghnaigh Use. Ciallaíonn dais nach bhfuil tomhas ar fáil. Nuashonraítear an chatalóg go huathoibríoch. Cuireann fóin an tsamhail Bhéarla ar fáil faoi láthair."
+      "Oscail an fhuinneog deachtaithe ar Mac nó Windows. Úsáid na huirlisí seo nuair a fheictear iad sa bharra taoibh nó faoi <strong>Settings</strong>."
+    ]
+  },
+  "desktopDictation": {
+    "title": "Úsáid deachtú in aipeanna deisce eile",
+    "steps": [
+      "Ar an gcéad úsáid, roghnaigh <strong>Enable in any app</strong> don aicearra domhanda nó <strong>Only in Nessie</strong>. Athraigh é níos déanaí faoi <strong>Settings</strong> › <strong>General</strong> › <strong>Use dictation in any app</strong> san fhuinneog deachtaithe.",
+      "Ar Mac, roghnaigh <strong>Open Accessibility settings</strong> agus ceadaigh do Nessie clóscríobh isteach in aipeanna eile. Má theipeann ar thaifeadadh, seiceáil rochtain an mhicreafóin i socruithe do chórais.",
+      "Cuir an cúrsóir san aip ar mhaith leat clóscríobh inti agus úsáid an t-aicearra a thaispeántar i socruithe Dictation. Chun aicearra a shocrú nach n-úsáideann ach mionathraitheoir, roghnaigh <strong>Change</strong>, brúigh Alt+Shift ar Windows nó Option+Shift ar Mac, ansin scaoil an dá eochair."
+    ],
+    "after": [
+      "Úsáid <strong>History</strong> chun tras-scríbhinn a aimsiú agus a chóipeáil. Chun an fad ama a choinnítear í a athrú, oscail <strong>Settings</strong>. Ar leaganacha Apple tacaithe, taispeánann scáileán na staire an bhfuil an téacs á shioncronú trí iCloud. Sioncronaítear scriosuithe freisin. Fanann fuaim ar an ngléas.",
+      "Ar Mac agus Windows, is féidir le haipeanna áitiúla comhoiriúnacha an tseirbhís deachtaithe a úsáid. In <strong>Voice and audio</strong> › <strong>Other apps</strong>, múch rochtain nó cruthaigh eochair nua."
+    ],
+    "text": [
+      "Nuair a fheiceann tú <strong>Enable in any app</strong> ar Mac nó Windows, is féidir leat deachtú a shocrú san aip ag do chúrsóir."
     ]
   }
 }

@@ -59,7 +59,16 @@
   "linear": {
     "title": "Linear-tiimit useammalla taululla",
     "text": [
-      "Linear-yhteys voi tuoda koko tiimin tai valitut Linear-projektit ja lähettää jokaisen projektin omalle taululleen tässä tai toisessa projektissa. Vain henkilö, joka yhdisti Linear-tilin, voi määrittää tämän. Näillä tauluilla Linear hallitsee sarakkeita: niiden nimet, järjestys ja uudet tilat seuraavat Linearia, ja siirrot käyttävät täsmälleen Linearin tilaa."
+      "Jos liitit Lineaarisen tilin, avaa <strong>Yhdistetyt lähteet</strong>, valitse tallennettu lineaarinen lähde ja etsi <strong>Lineaariset taulut</strong>. Asennus käyttää jo yhdistettyä tiliä."
+    ],
+    "steps": [
+      "Valitse <strong>Mitä tuotava</strong> -kohdassa <strong>Koko lineaarinen tiimi</strong> tai <strong>Valitut lineaariset projektit</strong>. Valitse valituista projekteista lineaariset projektit, jotka haluat tuoda.",
+      "Valitse Nessie-projekti ja taulu jokaiselle reitille. Valitse kelvollinen olemassa oleva taulu tai <strong>luo erillinen taulu</strong>.",
+      "Aseta kohteet <strong>Yleiset</strong> ja <strong>Kaikki</strong>. Koko tiimin tuonnissa <strong>Yleiset</strong> sisältää ongelmia ilman aktiivista projektireittiä. <strong>Kaikki</strong> näyttää ongelmat, joihin lukija voi päästä käsiksi reititetyiltä levyiltä.",
+      "Valitse <strong>Luo lineaarisia tauluja</strong>. Kun palaat tähän asetukseen, tallennettujen reittien muutokset tallentuvat sitä mukaa, kun teet niitä."
+    ],
+    "after": [
+      "Lineaarinen ohjaa sarakkeiden nimiä ja järjestystä. Voit siirtää lippua vetämällä sitä tai käyttämällä sen <strong>Sarake</strong>-kenttää. Valitse nykyinen tila kyseisen lipun Lineaarisesta työnkulusta."
     ]
   },
   "remove": {
@@ -103,6 +112,20 @@
       "Voit myös määrittää säännön itse: <strong>Ylläpito</strong> → <strong>Automaatiot</strong> → <strong>Uusi triggeri</strong>. Valitse agentti, <strong>Tapahtuma</strong> ja sitten <strong>Uusi GitHub-ongelma</strong>.",
       "Vain säännön asentamisen jälkeen luodut ongelmat kelpaavat. Vanhempien ongelmien, kommenttien, muokkausten ja toistuvien webhook-toimitusten tuominen ei käynnistä uutta lajittelua. Jokainen saapuva ongelma saa oman keskustelunsa valitulla kanavalla.",
       "Agentti voi verrata projektin tikettejä ja muuttaa saapuvan ongelman tunnisteita, prioriteettia, kommentteja ja suljettua tilaa. Tunnisteet, kommentit ja sulkeminen kirjoitetaan takaisin GitHubiin. Prioriteetti jää Nessieen. Lajittelu ei anna agentille pääsyä tietokoneelle eikä aloita toteutustyötä."
+    ]
+  },
+  "githubWorkflow": {
+    "title": "Siirrä GitHub-ongelmat arkistolevyn kautta",
+    "text": [
+      "Yhdelle GitHub-tietovarastoon omistettu taulu alkaa sanoilla <strong>Avoin</strong>, <strong>Käynnissä</strong> ja <strong>Suljettu</strong>. Jos taululla on jo paikallisia lippuja tai muita lähteitä, se säilyttää asettelun."
+    ],
+    "items": [
+      "Siirrä ongelma kohtaan <strong>Käynnissä</strong>, jotta voit lisätä <code>in-progress</code>-tunnisteen GitHubiin.",
+      "Siirrä se kohtaan <strong>Avaa</strong> tyhjentääksesi tunnisteen ja avataksesi ongelman uudelleen, jos se oli suljettu.",
+      "Siirrä se kohtaan <strong>Suljettu</strong> poistaaksesi tunnisteen ja sulkeaksesi ongelman GitHubissa."
+    ],
+    "after": [
+      "Nämä liikkeet vaativat <strong>Lue ja kirjoita</strong>. Kun joku sulkee ongelman GitHubissa, se näkyy <strong>Suljettu</strong> -tilassa riippumatta siitä, miten se suljettiin tai onko sillä edelleen edistymistunniste."
     ]
   }
 }

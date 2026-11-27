@@ -31,6 +31,17 @@
         "<strong>Lajittele</strong> järjestää kansion nimen, muokkauspäivän, luontipäivän, koon tai tyypin mukaan. Alareunan palkki laskee kansion sisällön ja näyttää, kuinka paljon organisaatiosi tallennustilaa on käytössä."
       ]
     },
+    "search": {
+      "title": "Etsi asiakirja",
+      "steps": [
+        "Avaa <strong>Haku</strong> yläpalkista ja kirjoita vähintään kaksi merkkiä.",
+        "Valitse <strong>Koko teksti</strong> etsiäksesi kirjoittamiasi sanoja tai <strong>Semanttinen</strong>, jos haluat sisällyttää osumia merkityksen mukaan, jos mahdollista.",
+        "Avaa asiakirja <strong>Tieto-tuloksista</strong>. Haku käyttää valittua tiimiä ja pääsyäsi."
+      ],
+      "after": [
+        "Jos ladattu tiedosto puuttuu tuloksista, napsauta sen riviä hiiren kakkospainikkeella ja avaa <strong>Hae tietoja</strong>. <strong>Haettavissa</strong> näyttää, onko Nessie indeksoinut sen vai miksi se ei ole voinut."
+      ]
+    },
     "places": {
       "title": "Viimeisimmät, Jaettu minulle, Omat dokumentit, Tietotaulut, Agentit ja tilat",
       "items": [
@@ -101,17 +112,23 @@
         "<strong>Word-asiakirjat.</strong> Lataa .docx-tiedosto, niin sen teksti ja perusrakenne tuodaan muokattavaan Nessie-asiakirjaan. Muotoilu voi poiketa alkuperäisestä. Alkuperäinen tiedosto on ladattavissa myös asiakirjan muokkaamisen jälkeen.",
         "<strong>Spreadsheet-tiedostot.</strong> Ladattu .xlsx-, .csv- tai .tsv-tiedosto muuttuu spreadsheetiksi, jota voit muokata täällä. Katso <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Tekstitiedostot.</strong> Markdown-, HTML- ja pelkkä teksti -tiedostoja voi muokata paikan päällä painikkeilla <strong>Muokkaa Markdownia</strong>, <strong>Muokkaa HTML:ää</strong> tai <strong>Muokkaa tekstitiedostoa</strong>.",
-        "<strong>Tiedoston uusi versio.</strong> Valitse tiedoston valikosta <strong>Lataa uusi versio…</strong>. Vanhemmat versiot säilyvät sen historiassa.",
+        "<strong>Tiedoston uusi versio.</strong> Jos muokkaat tiedostoa toisessa sovelluksessa, valitse tiedoston valikosta <strong>Lähetä uusi versio…</strong> ja valitse tarkistettu tiedosto. Sen linkki ja versiohistoria pysyvät mukana.",
         "<strong>Arkistot.</strong> .zip- tai muu arkisto näyttää sisältönsä kohdalla <strong>Näytä arkiston sisältö</strong>. <strong>Pura arkisto</strong> asettaa sisällön uuteen kansioon sen viereen."
-      ],
-      "after": [
-        "Haku lukee lataamasi tiedostojen tekstin. Tiedoston <strong>Tiedot</strong> kertoo, onko se jo <strong>Haettavissa</strong>, ja miksi ei, kun se ei ole — esimerkiksi luonnos, kuva ilman tekstiä tai liian suuri tiedosto luettavaksi."
+      ]
+    },
+    "saveAttachment": {
+      "title": "Tallenna tiedosto keskustelusta",
+      "steps": [
+        "Avaa liite keskustelussa ja paina <strong>Tallenna asiakirjoihin</strong>.",
+        "Valitse kansio, johon voit kirjoittaa. Tallennettu tiedosto ottaa kyseisen kansion käyttöoikeussäännöt, joten tarkista, kuka voi lukea sen ennen tallentamista."
       ]
     },
     "wireframes": {
       "title": "Wireframe-mallit",
       "text": [
-        "Wireframe on klikattava luonnos verkkosivustosta tai sovelluksesta: sivuja, joiden välillä voi klikata, piirrettynä <strong>Kortteina</strong> tai <strong>Riveinä</strong>. Valitse <strong>Uusi</strong> → <strong>Wireframe</strong>, paina sitten <strong>Muokkaa agentilla</strong> ja kerro, mitä muuttaa; agentti muokkaa sitä keskustelussa, jonka vain sinä näet, ja jokainen, joka avaa wireframen, näkee tallennetun tuloksen. <strong>Lataa .wf.zip</strong> vie sen tiedostoksi, ja kun lataat tuon tiedoston, se palaa muokattavaksi wireframeksi."
+        "Valitse <strong>Uusi</strong> → <strong>Wireframe</strong> luonnostellaksesi verkkosivuston tai sovelluksen. Seuraa esikatselussa olevia linkkejä tai siirry sivulle käyttämällä <strong>Tiedostot</strong>. Kun muutat <strong>Wireframe style</strong> -tyylin <strong>Cards</strong>- tai <strong>Lines</strong>-muotoon, se muuttaa sen kaikille, jotka avaavat metallikehyksen.",
+        "Paina <strong>Muokkaa agentin kanssa</strong> ja sano, mitä haluat muuttaa. Keskustelu on sinulle yksityinen. Tallennetut muokkaukset näkyvät kaikille, jotka voivat avata rautalankakehyksen.",
+        "Siirrä kopio valitsemalla <strong>Lataa .wf.zip</strong>. Valitse kohdekansiosta <strong>Uusi</strong> → <strong>Lähetä…</strong> ja valitse paketti. Tuotu teräskehys on muokattavissa ja sisältää sen jaetut komponentit."
       ]
     },
     "versions": {
@@ -165,6 +182,22 @@
         "<strong>Kopioi linkki</strong> dokumentin valikossa kopioi sen osoitteen. <strong>Jaa linkki</strong> avoimen dokumentin yläreunassa tekee saman, ja puhelimella se avaa puhelimen oman jakovalikon. Vastaanottajan täytyy kirjautua sisään, ja hänellä täytyy jo olla pääsy dokumenttiin."
       ]
     },
+    "publicLinks": {
+      "title": "Dokumentin jakaminen linkillä",
+      "text": [
+        "Jaa dokumentti tai tiedosto henkilölle, jolla ei ole Nessie-tiliä. Voit jakaa tiimin tai projektin dokumentin, jota voit avata ja muokata, tai oman dokumentin kohdasta <strong>Omat dokumentit</strong>, jos tiimisi sallii jakamisen linkillä. Arkaluonteisia dokumentteja ja agentille yksityisiä dokumentteja ei voi jakaa näin."
+      ],
+      "steps": [
+        "Avaa dokumentin valikko kohdassa <strong>Dokumentit</strong> ja valitse <strong>Jakaminen…</strong>.",
+        "Ota käyttöön <strong>Kuka tahansa linkin kanssa voi katsella</strong>.",
+        "Paina <strong>Kopioi</strong> ja lähetä linkki. Vastaanottaja näkee esikatselun tai latauksen tiedostotyypistä riippuen.",
+        "Jos haluat, että linkki lakkaa toimimasta, palaa kohtaan <strong>Jakaminen…</strong> ja poista käytöstä <strong>Kuka tahansa linkin kanssa voi katsella</strong>. Kuka tahansa, jolla linkki jo on, ei voi enää avata sitä."
+      ],
+      "after": [
+        "Linkki voi näyttää asiakirjan uudemmat versiot. Se pysähtyy, jos asiakirja arkistoidaan, poistetaan tai tehdään arkaluonteiseksi. Asiakirjan siirtäminen toiseen tiimiin peruuttaa linkin.",
+        "Organisaation omistaja tai järjestelmänvalvoja voi avata <strong>Turvallisuus</strong> → <strong>Asiakirjan jakaminen</strong> valitussa tiimissä. Linkkien jakamisen poistaminen käytöstä estää olemassa olevat linkit, kun asetus on pois päältä. Jos haluat poistaa tietyn URL-osoitteen pysyvästi käytöstä, valitse linkin kohdalla <strong>Lopeta jakaminen</strong>. Asiakirjan jakaminen uudelleen luo uuden URL-osoitteen."
+      ]
+    },
     "organise": {
       "title": "Nimeä uudelleen, siirrä ja poista",
       "text": [
@@ -179,18 +212,29 @@
     "bulk": {
       "title": "Lataa, siirrä tai poista useita kerralla",
       "steps": [
-        "Avaa kansio ja paina <strong>Valitse dokumentit</strong>.",
+        "Avaa varsinainen kansio ja paina <strong>Valitse asiakirjat</strong>. Tarkista puhelimessa sen <strong>Lisää</strong>-valikko. Siirry <strong>Viimeisin</strong>- tai <strong>Jaettu minun kanssani</strong> -kohdassa ensin kohteen kansioon.",
         "Rastita halutut kohteet tai valitse <strong>Valitse kaikki</strong>.",
         "Paina <strong>Lataa ZIP</strong>, <strong>Siirrä…</strong> tai <strong>Poista</strong>."
       ],
       "after": [
-        "ZIP sisältää enintään 500 kohdetta ja 60 MiB. Kansiot tulevat mukaan kaikkine sisältöineen, jonka näet. Dokumentit tulevat Markdown- tai HTML-muodossa, spreadsheetit .xlsx-muodossa, wireframet .wf.zip-muodossa ja tiedostot sellaisina kuin ne ladattiin. Jos yksi kohde ei siirry tai poistu, muut pysyvät tehtyinä ja voit yrittää loput uudelleen."
+        "Voit ladata kohteita, joita voit lukea. Niiden siirtäminen tai poistaminen vaatii kirjoitusoikeudet. Jos kohteen siirtäminen tai poistaminen epäonnistuu, voit yrittää uudelleen keskeneräisiä kohteita samasta kansiosta.",
+        "ZIP-korttiin mahtuu jopa 500 kohdetta ja 60 MiB. Se sisältää valittujen kansioiden sisällön, joita voit lukea. Asiakirjat saapuvat Markdown- tai HTML-muodossa, laskentataulukot .xlsx-muodossa, lankakehykset .wf.zip-muodossa ja tiedostot alkuperäisessä muodossaan. Jos valikoima on liian suuri, lataa se pienemmissä erissä."
       ]
     },
     "phone": {
       "title": "Puhelimellasi",
       "text": [
         "Dokumentit toimii puhelimella samalla tavalla. Kansiot avautuvat yksi kerrallaan; <strong>Uusi</strong> → <strong>Lataa…</strong> lisää kuvia ja tiedostoja puhelimesta kansioon, jossa olet, ja <strong>Jaa linkki</strong> lähettää dokumentin puhelimen jakovalikon kautta."
+      ]
+    },
+    "download": {
+      "title": "Lataa tiedosto laitteellesi",
+      "steps": [
+        "Avaa ladattu tiedosto <strong>Docsista</strong> tai projektin <strong>Docsista</strong> ja paina sitten <strong>Lataa</strong>. Voit myös valita tiedoston rivivalikosta <strong>Lataa</strong>.",
+        "Valitse Android-sovelluksessa kohdekansio. Valitse iPhone- tai iPad-sovelluksen jakotaulukosta <strong>Tallenna tiedostoihin</strong>. Selaimessa tiedosto kulkee selaimesi lataukset läpi."
+      ],
+      "after": [
+        "Jos sovellus pyytää sinua päivittämään latauksia, asenna päivitys tai avaa Nessie selaimessasi. Käytä selainta tiedostoille, joiden koko on yli 64 MiB."
       ]
     },
     "project": {
@@ -280,21 +324,6 @@
         "Aloittamaton tutkimuspyyntösi on yksityinen. Julkaiseminen osoitteessa research.deepwater.live on oletuksena pois käytöstä; sen käyttöönotto tekee valmiista raportista julkisen.",
         "Raportin yksityiskohtaisuusvalinta Väitöskirja tarkoittaa kattavia lukuja, laajempaa kirjoittamista ja näytön tarkastelua. Se voi kestää kauemmin, eikä pituus ole kiinteä. Tutkimuksen syvyys valitaan erikseen. Vain yhteenveto ohittaa loppuraportin, myös väitöskirjan. Anna DeepWaterin valita palauttaa molemmat yksityiskohtaisuusasetukset suunnittelijalle."
       ]
-    },
-    "publicLinks": {
-      "text": [
-        "Jaa dokumentti tai tiedosto henkilölle, jolla ei ole Nessie-tiliä. Voit jakaa tiimin tai projektin dokumentin, jota voit avata ja muokata, tai oman dokumentin kohdasta <strong>Omat dokumentit</strong>, jos tiimisi sallii jakamisen linkillä. Arkaluonteisia dokumentteja ja agentille yksityisiä dokumentteja ei voi jakaa näin."
-      ],
-      "steps": [
-        "Avaa dokumentin valikko kohdassa <strong>Dokumentit</strong> ja valitse <strong>Jakaminen…</strong>.",
-        "Ota käyttöön <strong>Kuka tahansa linkin kanssa voi katsella</strong>.",
-        "Paina <strong>Kopioi</strong> ja lähetä linkki. Vastaanottaja näkee esikatselun tai latauksen tiedostotyypistä riippuen.",
-        "Jos haluat, että linkki lakkaa toimimasta, palaa kohtaan <strong>Jakaminen…</strong> ja poista käytöstä <strong>Kuka tahansa linkin kanssa voi katsella</strong>. Kuka tahansa, jolla linkki jo on, ei voi enää avata sitä."
-      ],
-      "after": [
-        "Organisaation omistaja tai ylläpitäjä voi avata kohdan <strong>Tietoturva</strong> › <strong>Dokumenttien jakaminen</strong> ja säätää, onko linkillä jakaminen sallittua, sekä käyttää <strong>Lopeta jakaminen</strong> -toimintoa valitun tiimin linkille."
-      ],
-      "title": "Dokumentin jakaminen linkillä"
     }
   },
   "figures": {

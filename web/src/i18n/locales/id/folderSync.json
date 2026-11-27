@@ -39,7 +39,7 @@
         "<strong>Spreadsheet</strong> menjadi berkas .xlsx dari versi tersimpan terbarunya, dan bersifat hanya-baca di komputer. Sunting di Nessie."
       ],
       "after": [
-        "Tidak disalin: dokumen milik agen, dokumen yang dibagikan kepada Anda satu per satu, dokumen yang diarsipkan, tautan dan pintasan, serta berkas di atas 5 GB. Spreadsheet baru muncul setelah versi pertamanya disimpan."
+        "Folder tidak menyertakan dokumen milik agen, dokumen yang hanya dapat Anda baca melalui berbagi individual, dokumen yang diarsipkan, tautan, pintasan, wireframe, dan file berukuran lebih dari 5 GB. Perubahan spreadsheet masuk ke folder saat versi berikutnya disimpan."
       ]
     },
     "decide": {
@@ -48,12 +48,20 @@
         "Sinkronisasi menyelesaikan sebagian besar hal dengan sendirinya. Ketika tidak bisa, halaman Sinkronkan menampilkan <strong>Perlu Anda</strong> dan catatan di Dokumen menyebutkan bahwa sinkronisasi memerlukan Anda."
       ],
       "items": [
-        "<strong>Perlu keputusan Anda</strong> — sebuah berkas berubah di kedua tempat sekaligus. Kedua versi disimpan. Tekan <strong>Simpan milik saya</strong>, <strong>Simpan milik Nessie</strong>, atau <strong>Buka dokumen</strong> untuk melihat dulu.",
-        "<strong>Penghapusan menunggu Anda</strong> — banyak berkas dihapus di komputer sekaligus. Nessie menyimpannya sampai Anda memilih <strong>Kembalikan berkasnya</strong> atau <strong>Hapus juga di Nessie</strong>.",
-        "<strong>Catatan dari sinkronisasi</strong> — apa yang diselesaikan sinkronisasi dengan sendirinya, seperti suntingan pada berkas hanya-baca yang disimpan di sebelahnya. Tekan <strong>Tutup</strong> setelah Anda membacanya."
+        "<strong>Memerlukan keputusan Anda</strong> — jika perubahan di kedua sisi tidak dapat digabungkan, versi Nessie tetap berada di jalur asli dan editan Anda disimpan sebagai salinan yang berkonflik. Gunakan <strong>Buka dokumen</strong> untuk memeriksa versi Nessie sebelum memilih <strong>Pertahankan milik saya</strong> atau <strong>Pertahankan milik Nessie</strong>.",
+        "<strong>Catatan dari sinkronisasi</strong> — periksa apa yang ditangani sinkronisasi. Jika Anda mengedit file hanya-baca di komputer, sinkronisasi mengembalikan yang asli dan menyimpan editan Anda di sampingnya. Tekan <strong>Tutup</strong> setelah membaca catatan."
       ],
       "after": [
         "Nessie Computer memiliki daftar <strong>Berkas untuk diperiksa</strong> sendiri untuk keputusan yang sama, dan menyimpan berkas yang dihapus oleh sinkronisasi di bawah <strong>Berkas yang dihapus</strong> selama 30 hari."
+      ]
+    },
+    "deletions": {
+      "title": "Hapus file dari folder yang disinkronkan",
+      "text": [
+        "Menghapus file tersinkron yang dapat Anda edit juga dapat mengarsipkannya di Nessie. Untuk menghapus salinan lokal sambil mempertahankan dokumen di Nessie, gunakan <strong>Matikan</strong> sebelum menghapus salinan."
+      ],
+      "after": [
+        "Jika Anda menghapus banyak file sekaligus, periksa <strong>Penghapusan yang menunggu Anda</strong> di halaman <strong>Sinkronisasi</strong>. Pilih <strong>Kembalikan file</strong> untuk memulihkan file lokal, atau <strong>Hapus juga di Nessie</strong> untuk mengonfirmasi batch."
       ]
     },
     "stop": {

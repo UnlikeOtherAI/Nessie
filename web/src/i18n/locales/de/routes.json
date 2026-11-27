@@ -37,6 +37,7 @@
   "boards": "boards",
   "board-sources": "board-quellen",
   "installation": "installation",
+  "using-nessie": "nessie-verwenden",
   "api": "api",
   "connect": "verbinden",
   "mcp": "mcp",

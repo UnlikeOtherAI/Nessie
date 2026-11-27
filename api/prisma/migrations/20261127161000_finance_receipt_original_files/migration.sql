@@ -9,7 +9,7 @@ ALTER TABLE finance_cash_receipts
   ADD CONSTRAINT finance_cash_receipts_attachment_id_fkey FOREIGN KEY (attachment_id)
     REFERENCES attachments (id) ON DELETE RESTRICT ON UPDATE CASCADE,
   ADD CONSTRAINT finance_cash_receipts_original_custody_check CHECK (
-    (original IS NULL) = (attachment_id IS NOT NULL) AND (attachment_id IS NULL) = (stored_sha256 IS NULL)
+    num_nonnulls(original, original_attachment_id, attachment_id) = 1 AND (attachment_id IS NULL) = (stored_sha256 IS NULL)
   );
 
 CREATE UNIQUE INDEX finance_cash_receipts_attachment_id_key ON finance_cash_receipts (attachment_id);

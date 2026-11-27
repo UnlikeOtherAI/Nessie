@@ -7,6 +7,7 @@
       "Aģenta lapa → <strong>Trigeri</strong>: viss, kas pamodina šo aģentu; vienreizējie grafiki, kas jau ir izpildīti, uzskaitīti zem <strong>Pabeigts</strong>. <strong>Pajautāt … jauns grafiks</strong> atver jūsu sarunu ar aģentu, kurš pats var iestatīt grafiku; <strong>Pievienot trigeri pašam</strong> atver veidlapu jebkura veida trigerim.",
       "<strong>Admin</strong> → <strong>Automatizācija</strong> → <strong>Grafiki un trigeri</strong>: visi komandas trigeri ar filtriem pēc aģenta, projekta, veida un statusa.",
       "Jūsu <strong>Personīgā asistenta</strong> saruna → <strong>Trigeri</strong>: trigeri, ko esat iestatījis savam asistentam. Tos redz tikai jūs.",
+      "Kanālā atveriet <strong>Details</strong> → <strong>Automations</strong>, lai redzētu, kas šim kanālam ir iestatīts.",
       "Projektu dēļa kolonnu iestatījumos, dokumentu mapē un pastkastes e-pasta iestatījumos tiek piedāvāti trigeri, kas tur pieder: uzdevuma izmaiņas, dokumenta izmaiņas un saņemts e-pasts."
     ]
   },
@@ -49,8 +50,8 @@
     "title": "Ieplānojiet no sarunas",
     "items": [
       "Pajautājiet jebkuram aģentam kaut ko izdarīt vēlāk vai atkārtoti. Ja tas nezina jūsu laika joslu, tas to pajautās.",
-      "Pajautājiet tam nosūtīt precīzu ziņu noteiktā laikā — atgādinājumu, piezīmi komandai — un tas saglabās ziņu vārd pa vārdam.",
-      "Pajautājiet “ko jūs esat ieplānojis?”, lai saņemtu sarakstu, un pajautājiet atcelt vienu, lai to apturētu. Tie parādās arī pie tā trigeriem."
+      "Atgādinājumam vai komandas piezīmei norādiet precīzu tekstu, adresātu, laiku un laika joslu. Piemēram, lūdziet katru piektdienu plkst. 15:00 pēc Europe/London laika šeit publicēt “Lūdzu, nosūtiet savus jaunumus”. Visi koplietota kanāla dalībnieki saņems vienu un to pašu ziņu vienā laikā.",
+      "Lai pārbaudītu saglabāto tekstu un nākamo nosūtīšanas laiku, jautājiet “what have you scheduled?”. Grafiki ir redzami arī aģenta aktivizētājos. Lai mainītu precīzas ziņas formulējumu, lūdziet aģentam to atcelt un saglabāt aizstājēju."
     ]
   },
   "manage": {
@@ -62,6 +63,22 @@
       "Aģenta cilnē <strong>Trigeri</strong> aktīvie trigeri vienmēr ir redzami visi, virs pabeigtajiem. Pabeigto sarakstu sadala lappusēs; lappuses mainiet apakšā. Sadaļā <strong>Automatizācija</strong> filtrs <strong>Pabeigts</strong> rāda tos visai komandai.",
       "<strong>Dzēst trigeri</strong> to neatgriezeniski noņem. Trigeri, kas jau ir izpildījušies, nevar dzēst; tā vietā pauzējiet to.",
       "Kad grafiks apstājas pats, tā lapā ir norādīts iemesls un tas, ko darīt. <strong>Atkārtoti autorizēt</strong> to palaiž atkal kā jūs, kad esat novērsis cēloni."
+    ]
+  },
+  "history": {
+    "title": "Pārbaudiet, kāpēc aktivizētājs darbojās vai nedarbojās",
+    "steps": [
+      "Atveriet aktivizētāju pēc nosaukuma. Grafikam vai intervālam pārbaudiet <strong>Next run</strong>. Aktivizētājs var būt <strong>On</strong> arī tad, ja pēdējā darbība neizdevās, tāpēc pārbaudiet arī jaunāko rezultātu.",
+      "Sadaļā <strong>Recent deliveries</strong> atrodiet mēģinājuma laiku un avotu. <strong>Delivered</strong> nozīmē, ka darbība tika sākta. Pārbaudiet tās izpildes statusu un mērķa sarunu, lai redzētu rezultātu. Piegādes statuss <strong>Failed</strong> nozīmē, ka darbību nevarēja sākt. <strong>Skipped</strong> var nozīmēt, ka nebija ko darīt vai iepriekšējā darbība vēl turpinājās. Ja blakus rezultātam parādās iemesls, izlasiet to.",
+      "Vecākam mēģinājumam izmantojiet <strong>Next page</strong> vai mainiet <strong>Items per page</strong>. Ja aktivizētājam nepieciešama uzmanība, pirms mēģināt vēlreiz izpildiet tā lapā sniegtos norādījumus."
+    ]
+  },
+  "subscriptions": {
+    "title": "Saņemiet aģenta jaunumus e-pastā",
+    "steps": [
+      "Koplietota aģenta lapā atveriet <strong>Access</strong> un ieslēdziet <strong>Email me what it sends</strong>. Slēdzis ir pieejams aģentiem, kuriem atļauts sūtīt e-pastu abonentiem.",
+      "Kad aģents nosūta abonentiem jaunumu, tas tiek nosūtīts no paša aģenta e-pasta adreses. Ja jaunums izmanto materiālu, ko nevar izlasīt visi abonenti, aģents pirms nosūtīšanas sarunā lūdz pārskatīšanu.",
+      "Atgriezieties sadaļā <strong>Access</strong> un izslēdziet slēdzi, lai pārtrauktu jaunumus. Katrs komandas biedrs pārvalda savu abonementu."
     ]
   },
   "words": {

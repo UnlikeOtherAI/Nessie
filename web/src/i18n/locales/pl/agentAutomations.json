@@ -7,6 +7,7 @@
       "Strona agenta → <strong>Wyzwalacze</strong>: wszystko, co budzi tego agenta; jednorazowe harmonogramy, które już się wykonały, są na liście pod <strong>Zakończone</strong>. <strong>Zapytaj … o nowy harmonogram</strong> otwiera rozmowę z agentem, który może sam ustawić harmonogram; <strong>Dodaj wyzwalacz samodzielnie</strong> otwiera formularz dla dowolnego rodzaju wyzwalacza.",
       "<strong>Administracja</strong> → <strong>Automatyzacje</strong> → <strong>Harmonogramy i wyzwalacze</strong>: wszystkie wyzwalacze w zespole, z filtrami według agenta, projektu, typu i statusu.",
       "Rozmowa z twoim <strong>Osobistym asystentem</strong> → <strong>Wyzwalacze</strong>: wyzwalacze, które ustawiłeś dla swojego asystenta. Widzisz je tylko ty.",
+      "Na kanale otwórz <strong>Szczegóły</strong> → <strong>Automatyzacje</strong>, aby zobaczyć, co jest skonfigurowane dla tego kanału.",
       "Ustawienia kolumn tablicy projektu, folder dokumentów i ustawienia e-mail skrzynki oferują wyzwalacze, które tam pasują: zmianę zgłoszenia, zmianę dokumentu i otrzymanie wiadomości."
     ]
   },
@@ -49,8 +50,8 @@
     "title": "Planowanie z poziomu rozmowy",
     "items": [
       "Poproś dowolnego agenta, by coś zrobił później lub cyklicznie. Jeśli nie zna twojej strefy czasowej, zapyta o nią.",
-      "Poproś go o wysłanie dokładnej wiadomości o ustalonej godzinie — przypomnienia, notatki dla zespołu — a zapisze ją słowo w słowo.",
-      "Zapytaj „co zaplanowałeś?”, by zobaczyć listę, i poproś o anulowanie jednego z nich, by je zatrzymać. Pojawiają się też wśród jego wyzwalaczy."
+      "W przypadku przypomnienia lub notatki dla zespołu podaj dokładny tekst, miejsce docelowe, godzinę i strefę czasową. Na przykład poproś o opublikowanie tutaj co piątek o 15:00 czasu Europe/London wiadomości „Prześlijcie swoje aktualizacje”. Wszyscy w udostępnionym kanale zobaczą ten sam wpis o tej samej porze.",
+      "Zapytaj „co masz zaplanowane?”, aby sprawdzić zapisany tekst i następne dostarczenie. Harmonogramy są też widoczne w sekcji wyzwalaczy agenta. Aby zmienić treść dokładnej wiadomości, poproś agenta o jej anulowanie i zapisanie zastępczej wersji."
     ]
   },
   "manage": {
@@ -62,6 +63,22 @@
       "Na karcie <strong>Wyzwalacze</strong> agenta aktywne wyzwalacze są zawsze wszystkie widoczne, nad zakończonymi. Lista zakończonych jest podzielona na strony; zmieniasz je na dole. W <strong>Automatyzacjach</strong> filtr <strong>Zakończone</strong> pokazuje je dla całego zespołu.",
       "<strong>Usuń wyzwalacz</strong> usuwa go na dobre. Wyzwalacza, który już się uruchomił, nie można usunąć — zamiast tego go wstrzymaj.",
       "Gdy harmonogram zatrzyma się sam, jego strona podaje powód i to, co zrobić. <strong>Ponownie autoryzuj</strong> uruchamia go znowu jako ty, gdy usuniesz przyczynę."
+    ]
+  },
+  "history": {
+    "title": "Sprawdź, dlaczego wyzwalacz się uruchomił albo nie uruchomił",
+    "steps": [
+      "Otwórz wyzwalacz według nazwy. W przypadku harmonogramu lub interwału sprawdź <strong>Następne uruchomienie</strong>. Wyzwalacz może być <strong>Włączony</strong>, nawet gdy jego ostatnie uruchomienie się nie powiodło, dlatego sprawdź też najnowszy wynik.",
+      "W sekcji <strong>Ostatnie dostarczenia</strong> znajdź godzinę i źródło próby. <strong>Dostarczono</strong> oznacza, że uruchomienie się rozpoczęło. Sprawdź jego status oraz rozmowę docelową, aby zobaczyć wynik. <strong>Niepowodzenie</strong> dostarczenia oznacza, że uruchomienie nie mogło się rozpocząć. <strong>Pominięto</strong> może oznaczać, że nie było nic do zrobienia albo wcześniejsze uruchomienie wciąż trwało. Gdy pojawi się uzasadnienie, przeczytaj je obok wyniku.",
+      "W przypadku starszej próby użyj opcji <strong>Następna strona</strong> albo zmień ustawienie <strong>Elementów na stronę</strong>. Jeśli wyzwalacz wymaga uwagi, przed ponowną próbą wykonaj instrukcje na jego stronie."
+    ]
+  },
+  "subscriptions": {
+    "title": "Otrzymuj aktualizacje agenta e-mailem",
+    "steps": [
+      "Na stronie udostępnionego agenta otwórz <strong>Dostęp</strong> i włącz opcję <strong>Wysyłaj mi e-mailem to, co wysyła</strong>. Przełącznik jest dostępny dla agentów, którzy mogą wysyłać wiadomości do subskrybentów.",
+      "Gdy agent wyśle aktualizację do subskrybentów, wiadomość będzie pochodzić z jego własnego adresu e-mail. Jeśli aktualizacja zawiera materiały, których nie wszyscy subskrybenci mogą odczytać, agent poprosi o sprawdzenie w rozmowie przed wysłaniem.",
+      "Wróć do sekcji <strong>Dostęp</strong> i wyłącz przełącznik, aby zatrzymać swoje aktualizacje. Każdy członek zespołu zarządza własną subskrypcją."
     ]
   },
   "words": {

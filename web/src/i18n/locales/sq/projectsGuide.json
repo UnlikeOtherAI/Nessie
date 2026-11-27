@@ -2,16 +2,16 @@
   "purpose": {
     "title": "Për çfarë shërbejnë projektet",
     "text": [
-      "Një projekt mban një pjesë pune nga fillimi deri në fund: tabelat dhe biletat e saj, dokumentet, bisedat dhe panelet. Njerëzit dhe agjentët punojnë në të krah për krah, dhe kushdo që e hap sheh të njëjtën pamje të asaj që është bërë, çfarë vonohet dhe kush mban çfarë."
+      "Një projekt bashkon tabelat, biletat, dokumentet, bisedat dhe panelet për një pjesë pune."
     ]
   },
   "where": {
     "title": "Ku t’i gjeni",
     "items": [
       "<strong>Projektet</strong> në navigimin kryesor liston projektet e ekipit tuaj. Zgjeroni një prej tyre për të arritur te <strong>Përmbledhja</strong>, <strong>Tabelat</strong>, <strong>Dokumentet</strong>, <strong>Panelet</strong> dhe <strong>Cilësimet</strong>.",
-      "<strong>Shfleto të gjitha projektet</strong>, nën listë, shfaq çdo projekt të organizatës suaj, përfshirë ata ku nuk jeni.",
+      "<strong>Shfleto të gjitha projektet</strong>, nën listë, tregon projektet në ekipin tuaj aktual, përfshirë projektet publike ku nuk jeni bashkuar.",
       "<strong>Projekt i ri</strong>, nën listë, dhe <strong>Krijo të re</strong> → <strong>Projekt</strong> nisin një të ri.",
-      "Në telefon, prekja e një projekti hap tabelën e tij; seksionet e tjera janë në të njëjtën listë."
+      "Në telefon, përdorni projektin e zgjeruar te <strong>Projektet</strong> për të zgjedhur seksionin e tij."
     ]
   },
   "before": {
@@ -36,8 +36,7 @@
   "overview": {
     "title": "Përmbledhja",
     "text": [
-      "<strong>Përmbledhja</strong> është faqja kryesore e projektit. Pllakëzat e saj hapin <strong>Tabelat</strong>, <strong>Dokumentet</strong>, <strong>Panelet</strong>, <strong>Kanalet</strong>, <strong>Personat</strong> dhe <strong>Cilësimet</strong>, secila me një numërim të shkurtër: biletat e hapura, kur ndryshuan për herë të fundit dokumentet, sa kanale dhe persona ka.",
-      "Nën pllakëzat, <strong>Puna juaj</strong> liston biletat e hapura të caktuara tek ju, me numëruesit <strong>Me vonesë</strong>, <strong>Urgjente</strong>, <strong>Dështuar</strong> dhe <strong>Në pritje të miratimit</strong>. <strong>Dokumentet e fundit</strong> liston çfarë u shkruan ose u ndryshua më së fundmi."
+      "<strong>Përmbledhja</strong> është faqja kryesore e projektit. Pllakat e saj hapin <strong>Tabelat</strong>, <strong>Dokumentet</strong>, <strong>Panelet</strong>, <strong>Kanalet</strong>, <strong>Personat</strong> dhe <strong>Cilësimet</strong>."
     ]
   },
   "people": {
@@ -60,8 +59,8 @@
   "visibility": {
     "title": "Publik ose i mbrojtur",
     "items": [
-      "<strong>Publik</strong>: kushdo në organizatë mund ta gjejë projektin dhe ta hapë.",
-      "<strong>I mbrojtur</strong>: vetëm anëtarët dhe administratorët mund ta hapin. Të tjerët e shohin me një bllokim te <strong>Shfleto të gjitha projektet</strong>, me emrin, përshkrimin dhe anëtarët e tij, që të dinë kë të pyesin."
+      "<strong>Publik</strong> u jep personave në ekipin aktual qasje në projekt, sipas lejeve për përmbajtjen e tij.",
+      "<strong>I mbrojtur</strong> u jep qasje anëtarëve të projektit dhe pronarëve e administratorëve të organizatës në ekipin aktual. Nëse nuk jeni bashkuar, përdorni <strong>Kërko</strong> për ta gjetur projektin sipas emrit. Rezultati mund të tregojë emrin, përshkrimin dhe anëtarët që të dini kë të pyesni."
     ],
     "after": [
       "Ndryshojeni te <strong>Cilësimet</strong> → <strong>Të përgjithshme</strong> → <strong>Dukshmëria</strong>. Faqja thotë çfarë do të thotë ndryshimi sapo e bëni."
@@ -77,7 +76,7 @@
   "docs": {
     "title": "Dokumentet, bisedat dhe panelet",
     "items": [
-      "<strong>Dokumentet</strong> është hapësira e vetë dokumenteve të projektit: shënime, spreadsheet-e, skedarë dhe dosje. Kushdo që mund ta hapë projektin mund t’i lexojë, dhe agjentët që punojnë në biletat e projektit mund t’i përdorin.",
+      "Zgjidhni <strong>Dokumentet</strong> nën projektin në shiritin anësor ose nga pllaka e tij <strong>Përmbledhje</strong> për të shfletuar shënimet, tabelat, skedarët dhe dosjet. Shihni <documents>Dokumentet</documents> për të punuar me to.",
       "<strong>Kanalet</strong> në përmbledhje hap bisedën më të zënë të projektit. Për të shtuar një, shkoni te <strong>Kanalet</strong> në navigimin kryesor, hapni menunë te rreshti i projektit dhe zgjidhni <strong>Shto kanal në projekt</strong>.",
       "<strong>Panelet</strong> shfaq numra të drejtpërdrejtë nga shërbimet që lidh projekti. Nisni një nga një <strong>Panel bosh</strong>, ose përshkruajeni çfarë doni me <strong>Pyet Dizajnuesin e paneleve</strong>; shihni <dashboards>Panelet</dashboards>."
     ]
@@ -85,7 +84,7 @@
   "general": {
     "title": "Emri, përshkrimi dhe fotografia",
     "text": [
-      "<strong>Cilësimet</strong> → <strong>Të përgjithshme</strong> mbajnë <strong>Emrin</strong>, <strong>Përshkrimin</strong> dhe <strong>Fotografinë e projektit</strong> të projektit: një emoji ose një foto e ngarkuar. Ndryshimet ruhen ndërsa i bëni. Çdokush në organizatë mund të lexojë emrin, përshkrimin dhe anëtarët, edhe të një projekti të mbrojtur."
+      "Te <strong>Cilësimet</strong> → <strong>Të përgjithshme</strong>, ndryshoni <strong>Emrin</strong>, <strong>Përshkrimin</strong> ose <strong>Fotografinë e projektit</strong>. Zgjidhni një emoji ose ngarkoni një fotografi. Ndryshimet ruhen ndërsa i bëni."
     ]
   },
   "shortcut": {
@@ -95,7 +94,8 @@
       "Ndizni <strong>Shto në shiritin anësor/shiritin e skedave</strong>."
     ],
     "after": [
-      "Projekti tani ka vendin e vet në shiritin tuaj anësor, ose në shiritin e skedave në telefon, me fotografinë e tij. Shkurtorja është vetëm e juaja: nuk ndryshon navigimin e askujt tjetër, dhe nuk ju duhet të mund ta redaktoni projektin për ta shtuar. Një projekt që është arkivuar, ose që nuk mund ta hapni më, zhduket nga lista."
+      "Projekti merr hyrjen e vet në shiritin tuaj anësor ose shiritin e skedave të telefonit. Çaktivizoni çelësin për ta hequr ose rirenditeni te <strong>Pamja</strong> → <strong>Seksionet</strong>. Në telefon, kontrolloni <strong>Më shumë</strong> nëse shiriti i skedave është plot.",
+      "Kushdo që mund ta hapë projektin mund të vendosë shkurtoren e vet. Një projekt i arkivuar ose një projekt ku humbni qasjen largohet nga navigimi juaj."
     ]
   },
   "archive": {
@@ -151,5 +151,13 @@
       "alt": "Një dialog me titullin Të arkivohet Menaxhimi i lansimit të menusë së pranverës? që shpjegon se gjithçka mund të shfletohet akoma, por askush nuk mund ta redaktojë, me butonat Anulo dhe Arkivo projektin.",
       "caption": "Arkivimi e mban gjithçka të lexueshme."
     }
+  },
+  "activity": {
+    "title": "Gjeni punën dhe dokumentet e fundit",
+    "items": [
+      "Hapni <strong>Përmbledhje</strong> dhe shikoni poshtë pllakave. <strong>Puna juaj</strong> tregon biletat e hapura që ju janë caktuar. Nëse nuk keni asnjë, lista tregon biletat <strong>Për të bërë</strong> nëse ka, pastaj <strong>Punë e hapur</strong>.",
+      "Zgjidhni një biletë për ta hapur në tabelën e vet. Përdorni emrat e tabelave mbi listë për të parë pjesën tjetër të punës. Numërimet <strong>Me vonesë</strong>, <strong>Urgjente</strong>, <strong>Dështoi</strong> dhe <strong>Prêt miratimin</strong> sinjalizojnë punën që kërkon vëmendje.",
+      "<strong>Dokumentet e fundit</strong> tregojnë dokumentet e ndryshuara së fundmi. Zgjidhni njërin për ta hapur ose zgjidhni <strong>Dokumentet</strong> për të shfletuar dosjet e projektit."
+    ]
   }
 }

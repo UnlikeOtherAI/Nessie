@@ -8,6 +8,8 @@ import { resolve } from 'node:path'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import {
   MeResponseSchema,
+  parseUserId,
+  parseOrganizationId,
   TeamInterfaceSchema,
   UpdateMyAvatarRequestSchema,
   UpdatePreferencesSchema,
@@ -49,6 +51,7 @@ import { guardAuthRequest, rateLimitFor } from './auth-rate-limit.js'
 import { registerAuthLogoutRoute } from './auth-logout.js'
 import { registerAuthMeRoute } from './auth-me.js'
 import { registerNavigationSectionRoutes } from './auth-navigation-sections.js'
+import { announceAppearance } from '../services/appearance-notification.js'
 import { patchUserPreferences } from '../services/user-preferences.js'
 import type { IssueRefreshCookie } from './auth-shared.js'
 import type { RouteDeps } from './types.js'
@@ -196,6 +199,12 @@ export const registerAuthCoreRoutes = (
     const uoa = authenticatedState.claims.providerType === 'uoa'
     if (uoa) delete patch.language
     const updatedUser = await patchUserPreferences(prisma, authenticatedState.claims.sub, patch, uoa ? ['language'] : [])
+    if (body.theme !== undefined || body.focusModeEnabled !== undefined) {
+      await announceAppearance(deps.realtimeHub, {
+        kind: 'user', organizationId: parseOrganizationId(authenticatedState.actorContext.tenant.organizationId),
+        userId: parseUserId(authenticatedState.claims.sub),
+      }, 'preferences')
+    }
     return createApiResponse(MeResponseSchema.parse(
       await buildMeResponse(prisma, updatedUser, authenticatedState.claims, config, {
         assuranceResolver: deps.uoaAssuranceResolver,

@@ -1,6 +1,6 @@
 import type { SiteAgentChatInput, SiteAgentPage } from '@nessie/schemas'
 import { z } from 'zod'
-import { isPrivateFinanceSiteAgentRoute } from '../../navigation/site-agent-route'
+import { isPrivateFinanceSiteAgentRoute } from '../../lib/site-agent-page'
 import { FINANCE_PAGE_GUIDE_NAME } from './model'
 import { FINANCE_HELP_PAGES } from './pages'
 

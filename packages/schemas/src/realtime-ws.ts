@@ -35,6 +35,7 @@ export const WsEventNameSchema = z.enum([
   'agent.spawned',
   'agent.updated',
   'directory.updated',
+  'appearance.updated',
   'agent.todo.updated',
   'run.updated',
   'task.updated',
@@ -215,6 +216,12 @@ export const WsEventSchema = z.union([
     type: z.literal('event'),
     event: z.literal('agent.spawned'),
     data: AgentSpawnedEventSchema,
+    ts: TimestampSchema,
+  }),
+  z.object({
+    type: z.literal('event'),
+    event: z.literal('appearance.updated'),
+    data: z.object({ source: z.enum(['preferences', 'catalog', 'organization']) }),
     ts: TimestampSchema,
   }),
   z.object({

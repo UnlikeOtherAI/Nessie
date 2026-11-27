@@ -1,5 +1,5 @@
 {
-  "intro": "Innstillingene dine inneholder det som bare er ditt: hvordan du vises, hva teamet ser av kalenderen din, kontoene du har koblet til og nøklene du har lagret. Ingen andre kan endre dem for deg.",
+  "intro": "Åpne Dine innstillinger for å endre profilen din, ordne appen og velge hvordan Nessie varsler deg.",
   "sections": {
     "where": {
       "title": "Hvor du finner det",
@@ -9,8 +9,51 @@
       "items": [
         "<strong>Profil</strong> — hvordan du vises.",
         "<strong>Tilkoblede kontoer</strong> → <strong>E-post</strong> — e-post- og kalenderkontoene dine, og hva teamet ser av kalenderen din.",
-        "<strong>Varsler</strong> — hva som når varselklokken og enhetene dine.",
+        "<strong>Utseende</strong> — farger, navigasjon, tekststørrelse og andre visningsinnstillinger.",
+        "<strong>Varsler</strong> — hvilke varsler som leveres, og når.",
         "<strong>Sikkerhet</strong> → <strong>Tilgangsnøkler</strong> — nøkler og innlogginger lagret for integrasjoner."
+      ]
+    },
+    "appearance": {
+      "title": "Endre hvordan Nessie ser ut",
+      "items": [
+        "Åpne <strong>Dine innstillinger</strong> → <strong>Utseende</strong> → <strong>Farger</strong> for å velge et <strong>Tema</strong> for kontoen din.",
+        "Under <strong>Stiler</strong> velger du <strong>Tekststørrelse</strong> eller <strong>Navigasjonsstil</strong>. <strong>Klassisk</strong> lister en agents samtaler ved siden av chatten. <strong>Tre</strong> lister dem under agenten i venstremenyen og åpner dokumenter som et tre.",
+        "Når appen støtter det, endrer du <strong>Appikon</strong> under <strong>Stiler</strong>."
+      ],
+      "after": [
+        "<strong>Agentportretter</strong> viser teamets innstillinger for portretter. Organisasjonseiere og administratorer kan endre dem for teamet."
+      ]
+    },
+    "navigation": {
+      "title": "Endre rekkefølgen på navigasjonen og legg til prosjektsnarveier",
+      "steps": [
+        "Åpne <strong>Dine innstillinger</strong> → <strong>Utseende</strong> → <strong>Seksjoner</strong>.",
+        "Dra en seksjon for å flytte den, eller bruk kontrollene for å flytte den opp og ned.",
+        "Trykk på <strong>Legg til prosjekt</strong>, velg et prosjekt og trykk på <strong>Legg til snarvei</strong> for å plassere det i navigasjonen. Bruk fjernkontrollen ved siden av snarveien når du ikke trenger den lenger."
+      ],
+      "after": [
+        "Rekkefølgen og snarveiene dine lagres for dette teamet og følger deg på tvers av enheter."
+      ]
+    },
+    "notifications": {
+      "title": "Velg hvilke varsler som når deg",
+      "text": [
+        "Åpne <strong>Dine innstillinger</strong> → <strong>Varsler</strong>. De samme kontrollene finnes under <strong>Profil</strong>. Endringene lagres mens du gjør dem."
+      ],
+      "items": [
+        "Under <strong>Push</strong> bruker du <strong>Push aktivert</strong> for å styre leveringen. Under <strong>Varsle meg om</strong> velger du typene du ønsker, for eksempel <strong>Kanal meldinger</strong> eller <strong>Omtaler</strong>. Slå av <strong>Vis meldingstekst</strong> for å holde meldingstekst borte fra push-varsler.",
+        "Slå på <strong>Stille timer</strong> og velg <strong>Start</strong>, <strong>Slutt</strong> og <strong>Tidssone</strong> for å dempe leveringen etter en tidsplan.",
+        "Hvis du vil sette alt på pause på tvers av Nessie-enhetene dine, bruker du <strong>Fokusmodus</strong> → <strong>Sett distraksjoner på pause</strong>. Det setter push-varsler, appmerker og utheving av uleste på pause til du slår det av.",
+        "I en støttet nettleser slår du på <strong>Nettleservarsler</strong> og tillater varsler når nettleseren spør. Hvis du blokkerte dem tidligere, endrer du tillatelsen i nettleserinnstillingene."
+      ]
+    },
+    "muteConversation": {
+      "title": "Demp eller opphev demping av en samtale",
+      "steps": [
+        "Åpne samtalen og gå til <strong>Detaljer</strong> → <strong>Varsler</strong>.",
+        "Slå på <strong>Demp denne samtalen</strong>.",
+        "Hvis du vil oppheve det, går du tilbake til samtalens innstillinger eller åpner <strong>Dine innstillinger</strong> → <strong>Varsler</strong> → <strong>Dempede samtaler</strong> og trykker på <strong>Opphev demping</strong> ved siden av den."
       ]
     },
     "appear": {
@@ -32,7 +75,8 @@
         "Under <strong>Tilkoblede kontoer</strong> → <strong>E-post</strong> bestemmer <strong>Hva teamet ser av kalenderen din</strong> hvor mye av den tilkoblede kalenderen din kollegene kan se. Valget lagres når du trykker, og gjelder alle team i organisasjonen."
       ],
       "items": [
-        "<strong>Alt</strong> — tittel, tid og sted for hver hendelse. Hendelser du har merket som private, vises bare som opptatt.",
+        "<strong>Titler, steder og gjester</strong> — hendelsesdetaljer, inkludert gjester.",
+        "<strong>Titler og steder</strong> — hendelsesdetaljer uten gjestelisten. Hendelser du har merket som private, vises bare som opptatt.",
         "<strong>Bare opptatt</strong> — når du er opptatt, og ingenting om hva det er. Alle starter her.",
         "<strong>Ingenting</strong> — ingenting av kalenderen din."
       ],

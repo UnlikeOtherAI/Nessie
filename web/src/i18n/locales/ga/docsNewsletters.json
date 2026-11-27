@@ -19,7 +19,7 @@
     "title": "Sula dtosaíonn tú",
     "items": [
       "Bosca poist foirne chun seoladh uaidh, nasctha faoi <strong>Admin</strong> › <strong>Seoltaí ríomhphoist</strong>. Téann freagraí ar ais chuige.",
-      "Liosta teagmhálaithe. Féach <lists>Teagmhálaithe agus an CRM</lists>.",
+      "Liosta teagmhálaithe i d’fhoireann roghnaithe. Féach <lists>Teagmhálaithe agus an CRM</lists>. Seiceáil gur féidir leat na faighteoirí a léamh agus seoladh ón mbosca poist sula sceidealaíonn tú feachtas.",
       "Do sheoladh poist faoi <strong>Nuachlitir</strong> › <strong>Socruithe</strong> › <strong>Seoladh</strong>. Priontáiltear é i bhun gach ríomhphoist."
     ]
   },
@@ -135,6 +135,17 @@
       "Brúigh <strong>Roghnaigh pictiúr</strong> ar aon bhloc a bhfuil pictiúr aige. Taispeánann <strong>Do phictiúir</strong> fillteán pictiúr na foirne, a chuireann <strong>Uaslódáil</strong> pictiúr nua leis. Is pictiúir stoc iad <strong>Pictiúir Nessie</strong> ar féidir leat úsáid, grúpáilte de réir <strong>Tionscail</strong>."
     ]
   },
+  "resume": {
+    "title": "Atosaigh feachtas ar sos",
+    "steps": [
+      "Oscail an feachtas faoi <strong>Newsletter</strong> › <strong>Campaigns</strong>. Má d’iarr do sholáthraí sos, taispeánann an tuairisc cathain a dhéanfaidh Nessie iarracht eile. Má theastaíonn athcheangal ón mbosca poist, seiceáil é faoi <strong>Admin</strong> › <strong>Email addresses</strong>.",
+      "Má deir an tuairisc nach bhfuil cead seolta bunaidh ar fáil a thuilleadh, brúigh <strong>Resume</strong>. Teastaíonn rochtain uait ar na faighteoirí atá fágtha agus cead seoladh ón mbosca poist bunaidh.",
+      "Seiceáil an ríomhphost, an seoltóir agus líon na bhfaighteoirí atá fágtha in <strong>Resume sending</strong>, ansin brúigh <strong>Confirm and resume</strong>. Má théann an t-athbhreithniú in éag, deimhnigh arís. Má theipeann ar an seiceáil rochtana, sínigh isteach arís más gá, seiceáil do rochtain ar an liosta agus ar an mbosca poist, agus bain triail eile as."
+    ],
+    "after": [
+      "Leanann an feachtas ar aghaidh leis an ríomhphost céanna. Fágtar ríomhphoist a seoladh cheana nó a bhfuil toradh seachadta anaithnid acu amach as an athiarracht."
+    ]
+  },
   "report": {
     "title": "Féach ar an mbealach a d’éirigh le feachtas",
     "text": [
@@ -162,6 +173,17 @@
     ],
     "after": [
       "Deimhnítear gach clárúchán ar ríomhphost sula gcuntar é, ionas nach gcuirfeadh duine eile isteach aon duine trína sheoladh a chlóscríobh. Taispeánann cluaisín <strong>Clárúcháin</strong> gach ceann acu, cuireann sé bratach ar cheann a bhfuil cuma shealadach nó amhrasach air, agus is féidir leis an deimhniú a sheoladh arís."
+    ]
+  },
+  "subscriberAlerts": {
+    "title": "Faigh foláirimh do shíntiúsóirí nua",
+    "steps": [
+      "Oscail <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Settings</strong> agus aimsigh <strong>New subscriber alerts</strong>.",
+      "Faoi <strong>Tell me by</strong>, roghnaigh <strong>Message in Nessie</strong>, <strong>Email</strong> nó <strong>Do not alert me</strong>. Seo do rogha don fhoireann roghnaithe. Áiríonn foláirimh daoine tar éis dóibh a seoladh a dheimhniú.",
+      "Úsáid <strong>How often</strong> chun foláirimh aonair nó achoimre a roghnú. Maidir le teachtaireacht in Nessie, úsáid <strong>Message from</strong> chun do Chúntóir Pearsanta nó gníomhaire eile ar féidir leat comhrá a dhéanamh leis san fhoireann seo a roghnú."
+    ],
+    "after": [
+      "Má éiríonn do ghníomhaire roghnaithe neamh-infhaighte, roghnaigh gníomhaire atá ar fáil chun teachtaireachtaí a atosú. Fanann foláirimh ríomhphoist le bosca poist foirne nasctha agus atosaíonn siad go huathoibríoch nuair atá ceann ar fáil."
     ]
   },
   "contact": {
@@ -193,7 +215,7 @@
       },
       {
         "term": "Curtha ar sos",
-        "meaning": "D’iarr do sholáthraí poist sos, nó nach raibh an bosca poist ar fáil. Insíonn an leathanach nuair a leanann sé ar aghaidh."
+        "meaning": "Tugann an tuairisc an chúis agus taispeánann sí am athiarrachta nó an gníomh is gá duit a dhéanamh."
       },
       {
         "term": "Fágtha amach",

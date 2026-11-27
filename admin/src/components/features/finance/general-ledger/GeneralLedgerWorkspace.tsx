@@ -5,11 +5,11 @@ import { GeneralLedgerSourceKindSchema, type GeneralLedgerSourceKind } from '@ne
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { generalLedgerError, generalLedgerPath, useGeneralLedger, useGeneralLedgerCounterparts, useGeneralLedgerHistory,
   useGeneralLedgerJournal, useGeneralLedgerSources } from '../../../../facades/finance-general-ledger'
-import { ledgerJournalFacts, ledgerLines, ledgerSourceFacts, ledgerSourceFilter, ledgerSourceTable } from '../../../../facades/finance-ledger-presentation'
+import { ledgerChartTable, ledgerHistoryTable, ledgerJournalFacts, ledgerLines,
+  ledgerSourceFacts, ledgerSourceFilter, ledgerSourceTable } from '../../../../facades/finance-ledger-presentation'
 import { FinanceDataTable } from '../FinanceDataTable'
 import { LedgerSourceReferences } from './LedgerSourceReferences'
 import { FinanceFacts } from '../FinanceCatalogue'
-import { DataTable } from '../../../shared/DataTable'
 import { FinanceFieldControl } from '../FinanceFieldControl'
 import { PageBody } from '../../../shared/PageBody'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
@@ -52,14 +52,9 @@ function LedgerChart({ workspace, canUse }: ActiveWorkspace) {
     {workspace.canWrite && <button type="button" className={primary + ' justify-self-start'} onClick={() => {
       if (canUse()) void open(generalLedgerPath + '/accounts/new')
     }}>{t('ledger.addAccount')}</button>}
-    <DataTable label={t('ledger.accounts')} rows={workspace.accounts} rowKey={row => row.id} stackBelowSm expandable={false}
-      empty={t('ledger.noAccounts')} rowActionLabel={() => t('ledger.accountHistory')}
-      onRowClick={row => { if (canUse()) void open(generalLedgerPath + '/history?accountId=' + row.id) }}
-      columns={[
-        { key: 'code', header: t('ledger.code'), render: row => row.code },
-        { key: 'name', header: t('ledger.name'), render: row => row.name },
-        { key: 'kind', header: t('ledger.accountKind'), render: row => t('ledger.' + row.kind) },
-      ]} />
+    <FinanceDataTable layout="auto" model={ledgerChartTable(workspace.accounts, t)} onOpen={id => {
+      if (canUse()) void open(generalLedgerPath + '/history?accountId=' + id)
+    }} />
   </div>
 }
 
@@ -75,21 +70,12 @@ function LedgerHistory({ workspace, canUse }: ActiveWorkspace) {
       onClick={() => { if (canUse()) void open(generalLedgerPath + '/journals/new') }}>{t('ledger.newJournal')}</button>}
     {filter && <p>{filter.code} · {filter.name}</p>}
     {history.data ? <>
-      <DataTable label={t('ledger.history')} rows={history.data.rows} rowKey={row => row.id} stackBelowSm expandable={false}
-        empty={t('ledger.noHistory')} canOpenRow={row => row.action === 'post' || row.action === 'reverse'}
-        rowActionLabel={() => t('ledger.viewJournal')} onRowClick={row => {
+      <FinanceDataTable layout="auto" model={ledgerHistoryTable(history.data.rows, i18n.language, t)}
+        canOpen={(_id, row) => Boolean(row.openLabel)}
+        onOpen={id => {
           const search = query.toString()
-          if (history.canUse()) void open(journalPath(row.id) + (search ? '?' + search : ''))
-        }} columns={[
-          { key: 'entry', header: t('ledger.entry'), render: row => <>
-            {[t('ledger.' + (row.journalKind ?? row.action)), row.memo ?? row.account?.name].filter(Boolean).join(' · ')}
-            {row.closeCoverage && <div>{t('ledger.closeCoverage', { count: row.closeCoverage.pending,
-              from: row.closeCoverage.from, until: row.closeCoverage.until })}</div>}
-          </> },
-          { key: 'date', header: t('ledger.effectiveDate'), render: row => row.date },
-          { key: 'recorded', header: t('ledger.recorded'), render: row => new Date(row.recordedAt).toLocaleString(i18n.language) },
-          { key: 'actor', header: t('ledger.actor'), render: row => <bdi className="break-all">{row.actorId}</bdi> },
-        ]} />
+          if (history.canUse()) void open(journalPath(id) + (search ? '?' + search : ''))
+        }} />
       <div className="flex flex-wrap gap-2">
         {params.has('before') && <button type="button" className={secondary} onClick={() => {
           query.delete('before'); setParams(query, { replace: true })
@@ -154,7 +140,7 @@ function LedgerSources({ workspace, canUse, selection, onChange }: ActiveWorkspa
     }} />
     {sources.data ? <>
       <FinanceDataTable model={inventory.model} expandable={false}
-        canOpen={id => Boolean(inventory.model.rows.find(row => row.id === id)?.openLabel)}
+        canOpen={(_id, row) => Boolean(row.openLabel)}
         onOpen={id => {
           if (!sources.canUse()) return
           const row = sources.data?.rows.find(item => item.ref.id === id)

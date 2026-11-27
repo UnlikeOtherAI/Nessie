@@ -33,12 +33,22 @@
         "Open <strong>Tables</strong> in Docs and press <strong>Import</strong>, or use <strong>Make a table from this</strong> on a file in Docs.",
         "Under <strong>Where is the list?</strong>, choose <strong>Upload a file</strong> for a CSV or Excel file, or <strong>Choose from Documents</strong>. For an Excel file with several sheets, pick one under <strong>Which sheet?</strong>.",
         "Under <strong>Check the columns</strong>, look at each column: whether to include it, its name and its type, with three sample values. Nessie suggests a type from the values and says why, for example “Every value is a date, so it can be sorted by date.” Change anything that is wrong. <strong>Include all</strong>, <strong>Include none</strong> and <strong>Find a column</strong> help with wide files. If the file has no heading row, switch off <strong>The first row is the headings</strong>. Its first row is then imported as a row, and the columns are named Column 1, Column 2 and so on until you rename them.",
-        "Give the <strong>Table name</strong>, choose who can see and change it, and press <strong>Import</strong>.",
+        "Give the <strong>Table name</strong>, choose who can see and change it, and press the <strong>Import</strong> button showing the row count. Check the table’s audience before importing from a restricted document.",
         "You can leave the page during the import. If you lose access to the team, the import stops. Rows already imported stay in the table."
       ],
       "after": [
-        "When it is done, Nessie says how many rows were imported. Rows with a value that did not fit their column are skipped: <strong>See why</strong> lists each one with the reason, and <strong>Download the skipped rows</strong> gives you them as a file to fix.",
-        "To add rows to a table you already have, open it and choose <strong>Import rows</strong> from its <strong>More</strong> menu. Each column of the file is matched to a column of the table, or set to <strong>Don't import</strong> or <strong>New column</strong>."
+        "When the import finishes, check how many rows were imported or skipped, then choose <strong>Open table</strong>."
+      ]
+    },
+    "retryImport": {
+      "title": "Fix and retry skipped rows",
+      "steps": [
+        "On the import result, choose <strong>See why</strong> to check which values did not fit their columns. <strong>Download the skipped rows</strong> gives you the reported errors as a CSV.",
+        "Correct the skipped records in your source. Save a file containing just those records and the column headings. Rows already imported stay in the table.",
+        "Open the table and choose <strong>More</strong> → <strong>Import rows</strong>. Check which table column each source column goes into. Choose <strong>Don't import</strong> to leave a column out or <strong>New column</strong> to add one."
+      ],
+      "after": [
+        "If the result shows only the first skipped rows, use the original file to check for further errors before retrying."
       ]
     },
     "edit": {

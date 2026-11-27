@@ -1,5 +1,5 @@
 {
-  "intro": "Tus ajustes guardan lo que es solo tuyo: cómo apareces, qué ve tu equipo de tu calendario, las cuentas que conectaste y las claves que guardaste. Nadie más puede cambiarlo por ti.",
+  "intro": "Abre Tus ajustes para cambiar tu perfil, organizar la aplicación y elegir cómo te avisa Nessie.",
   "sections": {
     "where": {
       "title": "Dónde encontrarlo",
@@ -9,8 +9,51 @@
       "items": [
         "<strong>Perfil</strong> — cómo apareces.",
         "<strong>Cuentas conectadas</strong> → <strong>Correo electrónico</strong> — tus cuentas de correo y calendario, y lo que tu equipo ve de tu calendario.",
-        "<strong>Notificaciones</strong> — lo que llega a tu campana y a tus dispositivos.",
+        "<strong>Apariencia</strong> — colores, navegación, tamaño del texto y otros ajustes de visualización.",
+        "<strong>Avisos</strong> — qué avisos se entregan y cuándo.",
         "<strong>Seguridad</strong> → <strong>Claves de acceso</strong> — claves e inicios de sesión guardados para integraciones."
+      ]
+    },
+    "appearance": {
+      "title": "Cambia el aspecto de Nessie",
+      "items": [
+        "Abre <strong>Tus ajustes</strong> → <strong>Apariencia</strong> → <strong>Colores</strong> para elegir un <strong>Tema</strong> para tu cuenta.",
+        "En <strong>Estilos</strong>, elige el <strong>Tamaño del texto</strong> o el <strong>Estilo de navegación</strong>. <strong>Clásico</strong> muestra las conversaciones de un agente junto al chat. <strong>Árbol</strong> las muestra bajo el agente en el menú izquierdo y abre los documentos como un árbol.",
+        "Cuando la aplicación lo admita, cambia el <strong>Icono de la aplicación</strong> en <strong>Estilos</strong>."
+      ],
+      "after": [
+        "<strong>Retratos de agentes</strong> muestra la configuración de retratos del equipo. Los propietarios y administradores de la organización pueden cambiarla para el equipo."
+      ]
+    },
+    "navigation": {
+      "title": "Reordena la navegación y añade accesos directos a proyectos",
+      "steps": [
+        "Abre <strong>Tus ajustes</strong> → <strong>Apariencia</strong> → <strong>Secciones</strong>.",
+        "Arrastra una sección para moverla o usa sus controles para subirla y bajarla.",
+        "Pulsa <strong>Añadir proyecto</strong>, elige un proyecto y pulsa <strong>Añadir acceso directo</strong> para incorporarlo a tu navegación. Usa el control de eliminación junto al acceso directo cuando ya no lo necesites."
+      ],
+      "after": [
+        "Tu orden y tus accesos directos se guardan para este equipo y te siguen entre dispositivos."
+      ]
+    },
+    "notifications": {
+      "title": "Elige qué avisos recibes",
+      "text": [
+        "Abre <strong>Tus ajustes</strong> → <strong>Avisos</strong>. Los mismos controles están en <strong>Perfil</strong>. Los cambios se guardan al realizarlos."
+      ],
+      "items": [
+        "En <strong>Notificaciones push</strong>, usa <strong>Notificaciones push activadas</strong> para controlar la entrega. En <strong>Avisarme sobre</strong>, elige los tipos que quieras, como <strong>Mensajes de canales</strong> o <strong>Menciones</strong>. Desactiva <strong>Mostrar texto del mensaje</strong> para que el texto no aparezca en las notificaciones push.",
+        "Activa <strong>Horas de silencio</strong> y elige <strong>Inicio</strong>, <strong>Fin</strong> y <strong>Zona horaria</strong> para silenciar la entrega según un horario.",
+        "Para pausar las notificaciones en todos tus dispositivos de Nessie, usa <strong>Modo concentración</strong> → <strong>Pausar distracciones</strong>. Esto pausa las notificaciones push, las insignias de la aplicación y el énfasis en los elementos no leídos hasta que lo desactives.",
+        "En un navegador compatible, activa <strong>Notificaciones del navegador</strong> y permite las notificaciones cuando el navegador lo solicite. Si las bloqueaste anteriormente, cambia el permiso en la configuración del navegador."
+      ]
+    },
+    "muteConversation": {
+      "title": "Silencia o deja de silenciar una conversación",
+      "steps": [
+        "Abre la conversación y ve a <strong>Detalles</strong> → <strong>Notificaciones</strong>.",
+        "Activa <strong>Silenciar esta conversación</strong>.",
+        "Para deshacerlo, vuelve a la configuración de la conversación o abre <strong>Tus ajustes</strong> → <strong>Avisos</strong> → <strong>Conversaciones silenciadas</strong> y pulsa <strong>Dejar de silenciar</strong> junto a ella."
       ]
     },
     "appear": {
@@ -32,7 +75,8 @@
         "En <strong>Cuentas conectadas</strong> → <strong>Correo electrónico</strong>, <strong>Qué ve tu equipo de tu calendario</strong> define cuánto de tu calendario conectado pueden ver tus compañeros. Se guarda al pulsarlo y se aplica a todos los equipos de la organización."
       ],
       "items": [
-        "<strong>Todo</strong> — el título, la hora y el lugar de cada evento. Los eventos que marcaste como privados solo aparecen como ocupado.",
+        "<strong>Títulos, lugares e invitados</strong> — detalles del evento, incluidos los invitados.",
+        "<strong>Títulos y lugares</strong> — detalles del evento sin la lista de invitados. Los eventos que marcaste como privados solo aparecen como ocupado.",
         "<strong>Solo ocupado</strong> — cuándo estás ocupado, y nada sobre qué es. Así empieza todo el mundo.",
         "<strong>Nada</strong> — nada de tu calendario."
       ],

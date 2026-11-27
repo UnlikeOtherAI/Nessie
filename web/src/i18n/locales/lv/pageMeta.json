@@ -68,9 +68,9 @@
       "summary": "Kā strādāt ar Nessie un tās aģentiem, to iestatīt un savienot ar rīkiem, kurus jau izmantojat."
     },
     "installation": {
-      "navLabel": "Uzņēmumu mitināšana",
-      "title": "Nessie platformas mitināšana uzņēmumu klientiem",
-      "summary": "Izvietojiet Nessie platformu savas organizācijas infrastruktūrā uzņēmuma vajadzībām. Lai savienotu personālo vai komandas datoru, tā vietā instalējiet Nessie Computer."
+      "navLabel": "Sākt darbu",
+      "title": "Sāciet darbu ar Nessie",
+      "summary": "Piesakieties Nessie Cloud, atrodiet savu komandu vai kā uzņēmuma klients izvietojiet Nessie platformu savā organizācijas infrastruktūrā."
     },
     "api": {
       "navLabel": "API",
@@ -251,6 +251,11 @@
       "navLabel": "Cilvēki",
       "title": "Cilvēki jūsu komandā",
       "summary": "Skatiet, kas ir jūsu komandā, uzaiciniet jaunu cilvēku un pārvaldiet visus organizācijā."
+    },
+    "usingNessie": {
+      "title": "Nessie lietošana",
+      "summary": "Atrodiet savu darbu, meklējiet komandā, pārskatiet brīdinājumus un saņemiet palīdzību Nessie.",
+      "navLabel": "Nessie lietošana"
     },
     "yourSettings": {
       "navLabel": "Jūsu iestatījumi",

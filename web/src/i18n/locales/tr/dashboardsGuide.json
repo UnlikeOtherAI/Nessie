@@ -69,7 +69,6 @@
     "after": [
       "Düzenleme her sürükleme ya da yeniden boyutlandırmanın sonunda kaydedilir: başlığın altındaki satır önce <strong>Kaydediliyor…</strong>, ardından <strong>Kaydedildi</strong> yazar. <strong>Bitti</strong> yalnızca düzenlemeden çıkar; kaydedilecek ya da atılacak bir şey yoktur. Siz düzenlerken bir başkası gösterge panelini değiştirdiyse, satır <strong>Az önce bir başkası tarafından güncellendi</strong> der ve gösterge paneli onların değişikliğiyle yeniden yüklenir.",
       "Bir gösterge paneli geniş, orta ve telefon genişliğindeki ekranlar için ayrı bir düzen tutar. Baktığınız düzeni düzenlersiniz.",
-      "<strong>Geçmiş</strong>, gösterge paneline yapılan değişikliklerin listesi olan <strong>Sürümler</strong>’i açar: her birinin ne zaman yapıldığı, neyin değiştiği ve bunu bir ajanın yapıp yapmadığı. Yeniden düzenlemenin tek bir oturumu bir sürüm sayılır. Liste bir kayıttır; önceki bir sürüme geri dönmek için bir denetim yoktur.",
       "Bir sohbetin yanında açılan bir gösterge paneli de aynı şekilde düzenlenir; <strong>Düzeni düzenle</strong> ve <strong>Bitti</strong> ile."
     ]
   },
@@ -141,8 +140,7 @@
       "Bir gösterge paneli tek bir projeye aittir. Projenin üyeleri ile kuruluş sahipleri ve yöneticileri onu ve sohbetini açabilir. Başka bir ekipteki hiç kimse onu görmez.",
       "Bir gösterge panelini değiştirmek, onu oluşturan kişiye ve kuruluş sahiplerine ve yöneticilerine aittir.",
       "Bir proje arşivlendiğinde gösterge panelleri yine okunabilir, ama kimse onları düzenleyemez ve proje geri yüklenene kadar sahip oldukları verileri korurlar.",
-      "Bir gösterge paneli yalnızca sekiz bileşen türünden oluşturulur. Kendi kodunu çalıştıramaz, içinde başka bir web sitesi yükleyemez ya da kendi renklerini ve biçimlendirmesini alamaz; renkler Nessie’nin kendi setinden gelir.",
-      "Bir gösterge panelini silmek için <strong>Düzenle</strong>’yi, ardından <strong>Gösterge panelini sil</strong>’i seçin ve onaylayın. Bu, gösterge panelini, paylaşılan sohbetini ve zamanlanmış güncellemelerini kalıcı olarak siler. Düğme yalnızca silmeye yetkili olan kişilerde bulunur."
+      "Bir gösterge paneli yalnızca sekiz bileşen türünden oluşturulur. Kendi kodunu çalıştıramaz, içinde başka bir web sitesi yükleyemez ya da kendi renklerini ve biçimlendirmesini alamaz; renkler Nessie’nin kendi setinden gelir."
     ]
   },
   "figures": {
@@ -154,5 +152,25 @@
       "alt": "Aynı Reliability gösterge paneli telefonda, tek sütunda: not, ardından her biri trend çizgisiyle birlikte hata olayları ve çökmeler için sayı kartları ve açık sorunlar ile hatalı sürümler için kartlar.",
       "caption": "Telefonda bileşenler tek bir sütunda üst üste dizilir."
     }
+  },
+  "versions": {
+    "title": "Kontrol edin what changed üzerinde bir dashboard",
+    "steps": [
+      "Açın dashboard ve choose <strong>History</strong>.",
+      "In <strong>sürümler</strong>, check when dashboard changed, what changed ve whether bir ajan made change."
+    ],
+    "after": [
+      "One session of moving veya resizing widgets appears as one sürüm. To change layout again, use <strong>Edit</strong>."
+    ]
+  },
+  "deleteDashboard": {
+    "title": "sil bir dashboard",
+    "steps": [
+      "Açın dashboard ve choose <strong>Edit</strong>.",
+      "Seçiçinde <strong>sil dashboard</strong> ve confirm."
+    ],
+    "after": [
+      "Yalnızca kişiler ile permission içiçinde sil dashboard gör this action. Deleting it permanently removes dashboard, its paylaşılan konuşma ve its scheduled updates."
+    ]
   }
 }
