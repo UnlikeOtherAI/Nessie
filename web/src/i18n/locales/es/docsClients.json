@@ -47,7 +47,8 @@
     "after": [
       "Un administrador puede conceder permisos por separado para añadir y editar recibos, registrar gastos o anular recibos. Si Finanzas ofrece volver a abrir un duplicado, abre el recibo que subiste tú.",
       "Para desglosar en partidas un recibo sin contabilizar, abra <strong>Partidas</strong> y elija <strong>Añadir partida al recibo</strong> o <strong>Editar partidas</strong>. Compruebe que las partidas suman el importe del recibo guardado antes de registrarlo o vincularlo. Si el mismo archivo ya se había conservado, elija <strong>Abrir el recibo conservado</strong> para abrir el original y revisar sus datos.",
-      "Selecciona el archivo original para previsualizarlo o descargarlo. Si el precio unitario impreso incluye IVA, selecciona Con IVA e introduce el precio indicado."
+      "Selecciona el archivo original para previsualizarlo o descargarlo. Si el precio unitario impreso incluye IVA, selecciona Con IVA e introduce el precio indicado.",
+      "Al abrir un recibo sin categoría, Nessie lo lee con el modelo de IA de tu equipo y sugiere una de tus categorías de gasto. Compara la sugerencia con el original y acéptala o elige otra categoría. La categoría se aplica al gasto cuando lo registras o lo vinculas. Añade primero categorías de gasto en <strong>Finanzas</strong> › <strong>Preferencias</strong>. Si el archivo no se puede leer o no hay ningún modelo de IA disponible, elige tú la categoría."
     ]
   },
   "financeReceiptMatching": {

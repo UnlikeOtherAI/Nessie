@@ -9,14 +9,15 @@ export const pairedFinanceCredentialId = (actor: AuthorizedActionContext): strin
   actor.actionContext.agentCredentialId
 
 /**
- * A paired program acting for its person at a distance: the person is the actor
- * and no in-house agent, tool or delegation is involved. Everything else that
- * carries a credential id has no Finance standing.
+ * A paired program acting for its person at a distance, in the exact shape its
+ * credential admission builds: the person is the actor and names themself as
+ * the effective human, with no in-house agent, tool or delegation. Everything
+ * else that carries a credential id has no Finance standing.
  */
 export const isPairedFinanceHuman = (actor: AuthorizedActionContext): boolean =>
   Boolean(actor.actionContext.agentCredentialId) && actor.actor.actorType === 'user'
   && !actor.actionContext.agentId && !actor.actionContext.toolId
-  && (!actor.actionContext.effectiveUserId || actor.actionContext.effectiveUserId === actor.actor.actorId)
+  && actor.actionContext.effectiveUserId === actor.actor.actorId
 
 /**
  * The Finance permissions this live credential holds, read from its own row on

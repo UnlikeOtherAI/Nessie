@@ -3,6 +3,7 @@ import { APPROVAL_ACTIONS } from './approval-records.js'
 import { FinanceMoneySchema, FinanceNonnegativeAmountSchema, FinancePercentageSchema, FinanceQuantitySchema,
   FinanceUnitPriceSchema } from './finance-money.js'
 import { FinanceNativeRuleDateSchema as date } from './finance-native-rules.js'
+import { FinanceCashReceiptCategoryRefSchema } from './finance-cash-receipt-category.js'
 
 const id = z.string().uuid()
 const label = z.string().trim().min(1).max(240)
@@ -73,6 +74,10 @@ export const cashReceiptCommands = [
   FinanceCashPostReceiptSchema,
   z.object({ action: z.literal('setReceiptLines'), receiptId: id, expectedRevision: revision, lines: linesInput }).strict(),
   z.object({ action: z.literal('matchReceipt'), receiptId: id, expectedRevision: revision, entryId: id }).strict(),
+  // `entryId` names the recorded expense this decision also classifies, or null while there is none,
+  // so what a decision changes is known before it is admitted.
+  z.object({ action: z.literal('categoriseReceipt'), receiptId: id, expectedRevision: revision,
+    categoryId: id.nullable(), entryId: id.nullable() }).strict(),
   z.object({ action: z.literal('detachReceipt'), receiptId: id, expectedRevision: revision, entryId: id,
     reason: z.string().trim().min(1).max(500) }).strict(),
   z.object({ action: z.literal('voidReceipt'), receiptId: id, expectedRevision: revision,
@@ -93,10 +98,10 @@ export type FinanceCashReceiptMatchPage = z.infer<typeof FinanceCashReceiptMatch
 const movement = z.object({ id, account: z.string(), date, matched: z.boolean(),
   existing: z.boolean().optional(), locked: z.boolean().optional(),
   reversal: z.object({ id, date }).strict().nullable() }).strict()
-const receiptHistory = <Evidence extends z.ZodType, Fields extends z.ZodRawShape>(
+const receiptEvents = <Evidence extends z.ZodType, Fields extends z.ZodRawShape>(
   evidence: Evidence, fields: Fields) => {
   const commonEvent = z.object({ ...fields, revision, recordedAt: z.string().datetime() })
-  return z.array(z.discriminatedUnion('kind', [
+  return [
     commonEvent.extend({ kind: z.literal('saved') }).strict(),
     commonEvent.extend({ kind: z.literal('edited'), previous: snapshot }).strict(),
     commonEvent.extend({ kind: z.literal('posted') }).strict(),
@@ -104,7 +109,7 @@ const receiptHistory = <Evidence extends z.ZodType, Fields extends z.ZodRawShape
     commonEvent.extend({ kind: z.literal('matched'), movement: link }).strict(),
     commonEvent.extend({ kind: z.literal('detached'), movement: link, reason: z.string().min(1).max(500) }).strict(),
     commonEvent.extend({ kind: z.literal('voided'), reason: z.string().min(1).max(500) }).strict(),
-  ])).max(25)
+  ] as const
 }
 
 export const FinanceCashReceiptLegacyDetailSchema = z.object({
@@ -118,15 +123,20 @@ export const FinanceCashReceiptLegacyDetailSchema = z.object({
   payableBill: z.object({ id, supplierId: id }).strict().optional(),
   historyPage: z.number().int().positive(),
   historyTotal: z.number().int().nonnegative(),
-  history: receiptHistory(legacyLineEvidence, {}),
+  history: z.array(z.discriminatedUnion('kind', [...receiptEvents(legacyLineEvidence, {})])).max(25),
 }).strict()
 
+const actorFields = { actorId: id.nullable().optional(), actorName: z.string().optional() }
 export const FinanceCashReceiptDetailSchema = FinanceCashReceiptLegacyDetailSchema.extend({
   contractVersion: z.literal(2).optional(),
   post: z.boolean().optional(), void: z.boolean().optional(),
   originalMime: FinanceReceiptMimeSchema.optional(),
   lines: lineEvidence.optional(),
-  history: receiptHistory(lineEvidence, { actorId: id.nullable().optional(), actorName: z.string().optional() }),
+  history: z.array(z.discriminatedUnion('kind', [
+    ...receiptEvents(lineEvidence, actorFields),
+    z.object({ ...actorFields, recordedAt: z.string().datetime(), revision, kind: z.literal('categorised'),
+      category: FinanceCashReceiptCategoryRefSchema.nullable(), suggested: z.boolean() }).strict(),
+  ])).max(25),
 })
 export type FinanceCashReceiptDetail = z.infer<typeof FinanceCashReceiptDetailSchema>
 export type FinanceCashReceiptSnapshot = z.infer<typeof snapshot>

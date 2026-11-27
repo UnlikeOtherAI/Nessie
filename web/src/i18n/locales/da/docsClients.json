@@ -47,7 +47,8 @@
     "after": [
       "En administrator kan give særskilt adgang til at tilføje og redigere kvitteringer, registrere udgifter og annullere kvitteringer. Hvis Finans tilbyder at genåbne en dublet, åbnes den kvittering, du uploadede.",
       "For at opdele en ikke-bogført kvittering i linjer, åbn <strong>Linjeposter</strong> og vælg <strong>Tilføj kvitteringslinje</strong> eller <strong>Rediger linjer</strong>. Kontrollér, at linjerne summer til det gemte kvitteringsbeløb, før du registrerer eller forbinder kvitteringen. Hvis den samme fil allerede er gemt, skal du vælge <strong>Åbn gemt kvittering</strong> for at åbne originalen og kontrollere oplysningerne.",
-      "Vælg den originale fil for at se eller downloade den. Hvis den trykte enhedspris er inklusive moms, skal du vælge prisen med moms og indtaste den trykte pris."
+      "Vælg den originale fil for at se eller downloade den. Hvis den trykte enhedspris er inklusive moms, skal du vælge prisen med moms og indtaste den trykte pris.",
+      "Når du åbner et bilag uden kategori, læser Nessie det med dit teams AI-model og foreslår en af dine udgiftskategorier. Sammenlign forslaget med originalen, og accepter det, eller vælg en anden kategori. Kategorien anvendes på udgiften, når du bogfører eller tilknytter den. Tilføj først udgiftskategorier under <strong>Økonomi</strong> › <strong>Indstillinger</strong>. Hvis filen ikke kan læses, eller der ikke er en AI-model til rådighed, skal du selv vælge kategorien."
     ]
   },
   "financeReceiptMatching": {

@@ -47,7 +47,8 @@
     "after": [
       "Správce může zvlášť udělit oprávnění k přidávání a úpravám dokladů, zaúčtování výdajů a stornování dokladů. Pokud Finance nabídnou otevření duplicitního dokladu, otevře se doklad, který jste nahráli vy.",
       "Chcete-li rozepsat nezaúčtovanou účtenku na položky, otevřete <strong>Položky</strong> a zvolte <strong>Přidat položku účtenky</strong> nebo <strong>Upravit položky</strong>. Před zaúčtováním nebo propojením zkontrolujte, zda se položky sčítají na částku uložené účtenky. Pokud už byl stejný soubor uložen, zvolte <strong>Otevřít ponechanou účtenku</strong>, otevřete původní dokument a zkontrolujte jeho údaje.",
-      "Výběrem původního souboru jej zobrazíte nebo stáhnete. Pokud jednotková cena na účtence zahrnuje DPH, zvolte možnost Včetně DPH a zadejte uvedenou cenu."
+      "Výběrem původního souboru jej zobrazíte nebo stáhnete. Pokud jednotková cena na účtence zahrnuje DPH, zvolte možnost Včetně DPH a zadejte uvedenou cenu.",
+      "Když otevřete doklad bez kategorie, Nessie ho přečte pomocí modelu AI vašeho týmu a navrhne jednu z vašich kategorií výdajů. Návrh porovnejte s originálem a pak ho přijměte, nebo vyberte jinou kategorii. Kategorie se použije u výdaje, až ho zaúčtujete nebo připojíte. Kategorie výdajů nejprve přidejte v nabídce <strong>Finance</strong> › <strong>Předvolby</strong>. Pokud soubor nelze přečíst nebo není k dispozici žádný model AI, vyberte kategorii sami."
     ]
   },
   "financeReceiptMatching": {

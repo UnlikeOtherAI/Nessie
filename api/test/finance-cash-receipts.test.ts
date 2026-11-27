@@ -16,6 +16,7 @@ import { registerFinanceCashRoutes } from '../src/routes/finance-cash.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { createPolicyRule } from '../src/services/policy-rules.js'
 import { admitLocalFinanceHuman } from './finance-authority.fixture.js'
+import { createReceiptFiles } from './finance-cash-files.fixture.js'
 import { financeNamespaceDbAvailable } from './finance-clients-fixture.js'
 
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4//8/AAX+Av4N70a4AAAAAElFTkSuQmCC', 'base64')
@@ -31,7 +32,9 @@ test('selected-team receipts preserve original bytes, post exactly once, and com
   const capturer = await db.user.create({ data: { superAdmin: true } })
   const poster = await db.user.create({ data: { superAdmin: true, displayName: 'Receipt reviewer' } })
   const voider = await db.user.create({ data: { superAdmin: true } })
-  const org = await db.organization.create({ data: {} })
+  // This case compares the download with the uploaded bytes; metadata stripping has its own case.
+  const org = await db.organization.create({ data: { stripImageMetadata: false } })
+  const receiptFiles = await createReceiptFiles(db)
   const project = await db.project.create({ data: { organizationId: org.id, name: 'Receipt verification' } })
   const team = await db.team.create({ data: { projectId: project.id } })
   const other = await db.team.create({ data: { projectId: project.id } })
@@ -62,6 +65,7 @@ test('selected-team receipts preserve original bytes, post exactly once, and com
     let principal = actor
     registerFinanceCashRoutes(app, { prisma: db, requireActorContext: () => principal, requireUserActor: () => true,
       allowedCorsOrigins: new Set(['https://nessie.test']), config: { mode: 'local' },
+      fileService: receiptFiles.files,
       parseHeaderValue: (value: unknown) => typeof value === 'string' ? value : null, isJsonContentType: () => true,
       personDisplays: createLivePersonDisplayResolver(),
     } as unknown as RouteDeps)
@@ -178,6 +182,14 @@ test('selected-team receipts preserve original bytes, post exactly once, and com
     assert.equal(posted.history[0]?.actorName, 'Receipt reviewer')
     assert.equal(posted.history[1]?.kind === 'edited' && posted.history[1].previous.receiptNumber, 'PO-13')
     assert.equal((await accounts()).find(row => row.id === accountId)?.amount, '7.864')
+
+    principal = captureActor
+    const categorise = { action: 'categoriseReceipt', receiptId, expectedRevision: posted.revision,
+      entryId: posted.movement!.id, categoryId: null } as const
+    assert.equal((await send(categorise)).statusCode, 403)
+    assert.equal((await send({ ...categorise, entryId: null })).statusCode, 409)
+    assert.equal((await detail(receiptId)).revision, posted.revision)
+    principal = postActor
 
     const voidReceipt = { action: 'voidReceipt', receiptId, expectedRevision: 3,
       date: '2024-01-17', reason: 'Recorded from the wrong account' } as const
@@ -370,6 +382,6 @@ test('selected-team receipts preserve original bytes, post exactly once, and com
     assert.deepEqual((await app.inject(base + '/receipts/' + disputed + '/original')).rawPayload, png)
   } finally {
     // Match evidence is append-only and belongs to this test's synthetic organisation.
-    try { await app.close() } finally { await db.$disconnect() }
+    try { await app.close() } finally { await db.$disconnect(); await receiptFiles.close() }
   }
 })

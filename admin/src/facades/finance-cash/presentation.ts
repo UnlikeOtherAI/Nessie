@@ -1,6 +1,7 @@
 import type { FinanceCashArea, FinanceCashPage, FinanceCashRow } from '@nessie/schemas/finance-cash'
 import type { FinanceFactGroup, FinanceOption, FinanceWorkspaceModel } from '../../lib/interface/catalogue.generated'
 import { formatNativeSummaryAmount } from '../finance-native-summary/presentation'
+import { bankListPath } from './bank-model'
 
 export type CashText = (key: string) => string
 export const cashAreas = ['accounts', 'transactions', 'receipts', 'suppliers', 'reconciliation', 'schedules', 'templates', 'reports', 'preferences'] as const
@@ -61,7 +62,10 @@ export function cashAccountModel(row: FinanceCashRow, write: boolean, locale: st
   ] }
   const management = (['renameAccount', row.archived ? 'reactivateAccount' : 'archiveAccount'] as const)
     .map(id => ({ id, label: t('cash.action.' + id) }))
-  const links: FinanceOption[] = [{ id: cashPagePath('schedules') + '?account=' + row.id, label: cashAreaLabel('schedules', t) }]
+  const links: FinanceOption[] = [
+    { id: bankListPath('unmatched', row.id), label: cashAreaLabel('reconciliation', t) },
+    { id: cashPagePath('schedules') + '?account=' + row.id, label: cashAreaLabel('schedules', t) },
+  ]
   return { title: row.title, facts, management: write ? management : [], links }
 }
 
