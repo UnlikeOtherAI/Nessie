@@ -1,7 +1,7 @@
 {
   "needs": {
-    "heading": "Amire szüksége lesz a kezdés előtt",
-    "intro": "Ez az útmutató azoknak a vállalati ügyfeleknek szól, akik saját infrastruktúrájukon telepítik a Nessie platformot. Ha azt szeretné, hogy az ügynökök a saját gépén dolgozzanak, <computers>telepítse a Nessie Computert</computers>, majd csatlakoztassa a csapatához. A vállalati telepítéshez az alábbi szolgáltatások szükségesek. A telepítés általunk támogatott beállításához írjon ide: <email/>.",
+    "heading": "A platform hosztolása vállalati infrastruktúrán",
+    "intro": "A vállalati ügyfelek a Nessie-platformot saját szervezetük infrastruktúráján telepíthetik. Telepítési segítségért írj a <email/> címre. Ha azt szeretnéd, hogy az ügynökök a saját gépeden dolgozzanak, <computers>telepítsd a Nessie Computert</computers>, és csatlakoztasd a csapatodhoz.",
     "items": [
       "<strong>PostgreSQL <code>pgvector</code>-rel.</strong> Kötelező, és nem helyettesíthető: a migrációk lefuttatják a <code>CREATE EXTENSION vector</code> parancsot, és <code>vector(1024)</code> oszlopokat hoznak létre. Éles környezetben a <code>pgvector/pgvector:pg17</code> fut.",
       "<strong>Node 22 és pnpm.</strong> Az <code>infrastructure/docker/</code> minden Dockerfile-ja a <code>node:22-slim</code> alapra épít, a tároló pedig a gyökérben lévő <code>package.json</code>-ban rögzíti a csomagkezelő verzióját (<code>pnpm@10.22.0</code>).",
@@ -94,12 +94,13 @@
   "signIn": {
     "mobileLaunch": "Ha telefonon vagy táblagépen nyitod meg a Nessie-t, az alkalmazás indulásakor egy szalagokat ábrázoló illusztráció jelenik meg.",
     "heading": "Bejelentkezés",
-    "intro": "A Nessie az UnlikeOtherAI-n keresztül hitelesíti a felhasználókat; az UnlikeOtherAI kezeli a szervezetek és csapatok felépítését is. Az admin bejelentkezési oldalán egyetlen „Bejelentkezés / Regisztráció” gomb látható. Ha a telefonodon megnyitod a Nessie alkalmazást, és bejelentkezést kér, használd a meglévő fiókodat.",
+    "intro": "Telefonon vagy táblagépen ugyanazt az UnlikeOtherAI-fiókot használd, amellyel a böngészőben a Nessie Cloudot használod.",
     "flow": "Az integráció config-JWT-alapú, nem hagyományos OIDC: az API aláírt RS256-konfigurációs dokumentumot szolgál ki a <code>GET /api/auth/sso/config</code>, a hozzá tartozó JWKS-t pedig a <code>GET /.well-known/jwks.json</code> útvonalon; mindkettő az API-gépen érhető el. Egyszeri beállításként hozzon létre RSA-2048 kulcspárt, és állítsa be a <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> és <code>UOA_CONTACT_EMAIL</code> értékeket; kattintson egyszer a gombra az integrációs kérelem benyújtásához. Jóváhagyás után a kapcsolattartási címre egyszer használható hivatkozás érkezik az ügyféltitokkal. Állítsa be a <code>UOA_CLIENT_SECRET</code> értéket, majd indítsa újra az API-t. A <code>kid</code> értékének domainenként egyedinek kell lennie.",
     "iphoneDuo": "Az iPhone Duo készüléket nyisd ki és fordítsd el, ha a Nessie-t álló vagy fekvő nézetben szeretnéd használni. A külső kijelző álló nézetben marad. Mindkét kijelzőn az oldalsáv mutatja az összes elérhető részt.",
     "switchHeading": "Csapatváltás",
     "switchSteps": "Válaszd ki a csapat ikonját a Nessie-ben, majd válassz egy csapatot a listából. Csapatváltáskor a Nessie a jelenlegi bejelentkezését használja. Ha a csapat új bejelentkezést kér, a Nessie megnyitja a bejelentkezési oldalt. A jelenlegi csapatodat pipa jelzi.",
-    "switchRecovery": "Bejelentkezés vagy újrapróbálkozás előtt várja meg, amíg a folyamatjelző eltűnik. Ha kapcsolódási hiba jelenik meg, várj, és próbáld újra megnyitni a csapatot. Csak akkor jelentkezz be újra, ha a Nessie kéri. Ha a csapat nem érhető el, kérd meg a szervezeted rendszergazdáját, hogy ellenőrizze a hozzáférésedet."
+    "switchRecovery": "Bejelentkezés vagy újrapróbálkozás előtt várja meg, amíg a folyamatjelző eltűnik. Ha kapcsolódási hiba jelenik meg, várj, és próbáld újra megnyitni a csapatot. Csak akkor jelentkezz be újra, ha a Nessie kéri. Ha a csapat nem érhető el, kérd meg a szervezeted rendszergazdáját, hogy ellenőrizze a hozzáférésedet.",
+    "enterpriseHeading": "UnlikeOtherAI egyszeri bejelentkezés beállítása"
   },
   "domain": {
     "heading": "Domainnév és TLS beállítása",
@@ -136,5 +137,25 @@
     "cloud": "Felügyelt felhőhöz a tároló Google Cloudra célzó Terraform-fát tartalmaz az <code>infrastructure/terraform/</code> alatt: az API Cloud Run szolgáltatásként legalább egy példánnyal fut — tartós Postgres <code>LISTEN</code> kapcsolatot tart fenn és karbantartási feladatokat futtat, így nullára skálázva leállna a valós idejű kézbesítés —; a worker Cloud Run worker poolként fut, mert nem foglal portot, ezért szolgáltatásként sosem válna üzemképessé. A gördítést migrációs feladat kapuzza, az adatbázis Cloud SQL for PostgreSQL 17, a GCS tárolót pedig az S3-kompatibilis háttérrendszer éri el.",
     "unwalked": "<strong>Ez az útvonal le van írva, de nincs kipróbálva.</strong> A tároló és ez az oldal is egyértelműen jelzi: nincs hozzá Google Cloud-projekt, a konfigurációt nem tervezték meg és nem alkalmazták valódi projekten, a GCS-be irányuló többrészes feltöltést nem tesztelték valódi tárolóval, a worker pool erőforrástípusa nincs ellenőrizve, a megbízható proxyk száma pedig mérendő helyőrző, nem mérési eredmény. Az admin és a nyilvános webhely sincs modellezve. Kezelje ellenőrzendő kiindulópontként, ne támogatott telepítésként.",
     "dataPage": "Arról, hogy hol találhatók a telepítés adatai, mit tárol a szoftver, és mit nem tárol szándékosan, külön oldal szól: <eu>EU-ban készült, és itt találhatók az adatai</eu>."
+  },
+  "hosted": {
+    "title": "Kezdj hozzá a Nessie Cloudhoz",
+    "text": [
+      "Használd a Nessie Cloudot a böngésződben. Ha valaki meghívott egy meglévő csapatba, kezdd a meghívóval."
+    ],
+    "steps": [
+      "Válaszd a <signIn><strong>Bejelentkezés</strong></signIn> lehetőséget a Nessie webhelyén, vagy nyisd meg a meghívódat.",
+      "Jelentkezz be az UnlikeOtherAI-on keresztül. Ha meghívtak, a meghívónak megfelelő fiókot használd.",
+      "Nyisd meg azt a csapatot, amelyben dolgozni szeretnél. A csapatikon segítségével ellenőrizd, melyik csapat van kiválasztva."
+    ],
+    "after": [
+      "Külön szervezet indításához a Nessie-ben nyisd meg a csapatmenüt, és válaszd a <strong>Csapat vagy család hozzáadása</strong> lehetőséget. Válaszd az <strong>Új szervezet</strong> lehetőséget, töltsd ki az adatokat, majd válaszd a <strong>Szervezet létrehozása</strong> lehetőséget. A <people>Személyek útmutató</people> ismerteti a csapattársak meghívását."
+    ]
+  },
+  "hostedRecovery": {
+    "title": "A meghívott csapat megkeresése",
+    "text": [
+      "Ha bejelentkezés után nem látod a csapatot, ellenőrizd, hogy a meghívott fiókot használtad-e, és nyisd meg újra az eredeti meghívót. Ha továbbra sem tudsz belépni, kérd meg a meghívót küldő személyt, hogy ellenőrizze a címet és a csapathoz való hozzáférésedet."
+    ]
   }
 }

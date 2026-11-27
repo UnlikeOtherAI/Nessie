@@ -19,7 +19,7 @@
     "title": "Mielőtt elkezdi",
     "items": [
       "Egy csapat-postafiók, amelyről küldhet, az <strong>Admin</strong> › <strong>E-mail-címek</strong> alatt csatlakoztatva. A válaszok oda érkeznek vissza.",
-      "Egy kapcsolattartási lista. Lásd: <lists>Kapcsolatok és a CRM</lists>.",
+      "Egy névjegylista a kiválasztott csapatban. Lásd: <lists>Névjegyek és CRM</lists>. A kampány ütemezése előtt ellenőrizd, hogy olvashatod-e a címzetteket, és küldhetsz-e a postafiókból.",
       "A postacíme a <strong>Hírlevél</strong> › <strong>Beállítások</strong> › <strong>Küldés</strong> alatt. Minden e-mail láblécében megjelenik."
     ]
   },
@@ -135,6 +135,17 @@
       "Nyomja meg a <strong>Kép kiválasztása</strong> gombot bármelyik blokkon, amelynek van képe. Az <strong>Az Ön képei</strong> a csapat képmappáját mutatja, ahol a <strong>Feltöltés</strong> új képet ad hozzá. A <strong>Nessie képei</strong> használható készletképek, <strong>Iparág</strong> szerint csoportosítva."
     ]
   },
+  "resume": {
+    "title": "Szüneteltetett kampány folytatása",
+    "steps": [
+      "Nyisd meg a kampányt a <strong>Hírlevél</strong> › <strong>Kampányok</strong> alatt. Ha a szolgáltatód szüneteltetést kért, a jelentés megmutatja, mikor próbálkozik újra a Nessie. Ha a postafiókot újra kell csatlakoztatni, ellenőrizd az <strong>Admin</strong> › <strong>E-mail-címek</strong> alatt.",
+      "Ha a jelentés szerint az eredeti küldési engedély már nem érhető el, nyomd meg a <strong>Folytatás</strong> gombot. Hozzáférésre van szükséged a fennmaradó címzettekhez és az eredeti postafiókból való küldéshez.",
+      "A <strong>Küldés folytatása</strong> alatt ellenőrizd az e-mailt, a feladót és a fennmaradó címzettek számát, majd nyomd meg a <strong>Megerősítés és folytatás</strong> gombot. Ha az áttekintés lejár, erősítsd meg újra. Ha a hozzáférés-ellenőrzés sikertelen, szükség esetén jelentkezz be újra, ellenőrizd a listához és a postafiókhoz való hozzáférésedet, majd próbáld újra."
+    ],
+    "after": [
+      "A kampány ugyanazzal az e-maillel folytatódik. Az újrapróbálásból kimaradnak a már elküldött e-mailek, illetve azok, amelyek kézbesítési eredménye ismeretlen."
+    ]
+  },
   "report": {
     "title": "Hogyan teljesített egy kampány",
     "text": [
@@ -162,6 +173,17 @@
     ],
     "after": [
       "Minden feliratkozást e-mailben meg kell erősíteni, mielőtt számítana, így senkit sem vesz fel valaki más, aki beírja a címét. A <strong>Feliratkozások</strong> lap mindegyiket mutatja, megjelöli az eldobható vagy gyanús bejegyzéseket, és újra el tudja küldeni a megerősítést."
+    ]
+  },
+  "subscriberAlerts": {
+    "title": "Riasztások kérése új feliratkozókról",
+    "steps": [
+      "Nyisd meg az <strong>Ügyfelek</strong> › <strong>Hírlevél</strong> › <strong>Beállítások</strong> menüt, és keresd meg az <strong>Új feliratkozók riasztásai</strong> részt.",
+      "A <strong>Értesítsen engem ezzel</strong> alatt válaszd a <strong>Nessie-üzenet</strong>, az <strong>E-mail</strong> vagy a <strong>Ne értesítsen</strong> lehetőséget. Ez a kiválasztott csapatra vonatkozó beállításod. A riasztások azután számítják a személyt, hogy megerősítette a címét.",
+      "A <strong>Milyen gyakran</strong> segítségével választhatsz egyedi riasztásokat vagy összefoglalót. Nessie-üzenet esetén a <strong>Feladó</strong> mezőben válaszd ki a Személyi asszisztensedet vagy egy másik ügynököt, akivel beszélhetsz ebben a csapatban."
+    ],
+    "after": [
+      "Ha a kiválasztott ügynök elérhetetlenné válik, válassz egy elérhető ügynököt az üzenetek folytatásához. Az e-mailes riasztások megvárják a kapcsolt csapatpostafiókot, és automatikusan folytatódnak, amikor az elérhető."
     ]
   },
   "contact": {
@@ -193,7 +215,7 @@
       },
       {
         "term": "Szüneteltetve",
-        "meaning": "Az Ön levelezési szolgáltatója szünetet kért, vagy a postafiókot nem lehetett elérni. Az oldal megmondja, mikor folytatódik."
+        "meaning": "A jelentés megadja az okot, és vagy újrapróbálási időt, vagy az elvégzendő műveletet mutatja."
       },
       {
         "term": "Kimaradt",

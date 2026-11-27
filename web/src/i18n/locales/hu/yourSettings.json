@@ -1,5 +1,5 @@
 {
-  "intro": "Az Ön beállításai azt tartalmazzák, ami csak az Öné: hogyan jelenik meg, mit lát a csapata a naptárából, a csatlakoztatott fiókokat és a mentett kulcsokat. Senki más nem változtathatja meg ezeket Ön helyett.",
+  "intro": "A profilod módosításához, az alkalmazás elrendezéséhez és a Nessie értesítési módjának kiválasztásához nyisd meg a Saját beállításokat.",
   "sections": {
     "where": {
       "title": "Hol találja",
@@ -9,8 +9,51 @@
       "items": [
         "<strong>Profil</strong> — hogyan jelenik meg.",
         "<strong>Csatlakoztatott fiókok</strong> → <strong>E-mail</strong> — az e-mail- és naptárfiókjai, és hogy mit lát a csapata a naptárából.",
-        "<strong>Értesítések</strong> — mi érkezik a harangjába és az eszközeire.",
+        "<strong>Megjelenés</strong> — színek, navigáció, szövegméret és egyéb megjelenítési beállítások.",
+        "<strong>Értesítések</strong> — mely értesítések érkezzenek meg, és mikor.",
         "<strong>Biztonság</strong> → <strong>Hozzáférési kulcsok</strong> — integrációkhoz mentett kulcsok és bejelentkezési adatok."
+      ]
+    },
+    "appearance": {
+      "title": "A Nessie megjelenésének módosítása",
+      "items": [
+        "Nyisd meg a <strong>Saját beállítások</strong> → <strong>Megjelenés</strong> → <strong>Színek</strong> menüt, és válassz <strong>Témát</strong> a fiókodhoz.",
+        "A <strong>Stílusok</strong> alatt válaszd ki a <strong>Szövegméret</strong> vagy a <strong>Navigációs stílus</strong> értékét. A <strong>Klasszikus</strong> az ügynök beszélgetéseit a csevegés mellett listázza. A <strong>Fa</strong> az ügynök alatt sorolja őket a bal oldali menüben, és a dokumentumokat faként nyitja meg.",
+        "Ahol az alkalmazás támogatja, a <strong>Stílusok</strong> alatt módosítsd az <strong>Alkalmazásikont</strong>."
+      ],
+      "after": [
+        "Az <strong>Ügynökportrék</strong> a csapat portrébeállításait mutatja. A szervezet tulajdonosai és adminisztrátorai módosíthatják őket a csapat számára."
+      ]
+    },
+    "navigation": {
+      "title": "Navigáció átrendezése és projektparancsikonok hozzáadása",
+      "steps": [
+        "Nyisd meg a <strong>Saját beállítások</strong> → <strong>Megjelenés</strong> → <strong>Szakaszok</strong> menüt.",
+        "Húzd át a szakaszt, vagy használd a felfelé és lefelé mozgató vezérlőit.",
+        "Nyomd meg a <strong>Projekt hozzáadása</strong> gombot, válassz ki egy projektet, majd a navigációhoz való hozzáadáshoz nyomd meg a <strong>Parancsikon hozzáadása</strong> gombot. Ha már nincs szükséged rá, használd a parancsikon melletti eltávolító vezérlőt."
+      ],
+      "after": [
+        "A sorrended és parancsikonjaid ennél a csapatnál mentésre kerülnek, és minden eszközön követnek."
+      ]
+    },
+    "notifications": {
+      "title": "Válaszd ki, mely értesítések érjenek el",
+      "text": [
+        "Nyisd meg a <strong>Saját beállítások</strong> → <strong>Értesítések</strong> menüt. Ugyanezek a vezérlők a <strong>Profil</strong> alatt is megtalálhatók. A módosítások azonnal mentésre kerülnek."
+      ],
+      "items": [
+        "A <strong>Push</strong> alatt a <strong>Push engedélyezve</strong> lehetőséggel szabályozd a kézbesítést. Az <strong>Értesítsen erről</strong> alatt válaszd ki a kívánt típusokat, például a <strong>Csatornaüzenetek</strong> vagy az <strong>Említések</strong> lehetőséget. Kapcsold ki az <strong>Üzenetszöveg megjelenítése</strong> beállítást, hogy az üzenetszöveg ne kerüljön a pushértesítésekbe.",
+        "Kapcsold be a <strong>Csendes időszak</strong> lehetőséget, majd válaszd ki a <strong>Kezdés</strong>, <strong>Befejezés</strong> és <strong>Időzóna</strong> értékét az ütemezett kézbesítés elnémításához.",
+        "Nessie-eszközeid közötti szünethez használd a <strong>Fókuszmód</strong> → <strong>Zavaró tényezők szüneteltetése</strong> lehetőséget. Ez kikapcsolásig szünetelteti a pushértesítéseket, az alkalmazásjelvényeket és az olvasatlanság kiemelését.",
+        "Támogatott böngészőben kapcsold be a <strong>Böngészőértesítések</strong> lehetőséget, és amikor a böngésző kéri, engedélyezd az értesítéseket. Ha korábban blokkoltad őket, módosítsd az engedélyt a böngésző beállításaiban."
+      ]
+    },
+    "muteConversation": {
+      "title": "Beszélgetés némítása vagy némításának feloldása",
+      "steps": [
+        "Nyisd meg a beszélgetést, majd lépj a <strong>Részletek</strong> → <strong>Értesítések</strong> menübe.",
+        "Kapcsold be a <strong>Beszélgetés némítása</strong> lehetőséget.",
+        "Visszavonásához térj vissza a beszélgetés beállításaihoz, vagy nyisd meg a <strong>Saját beállítások</strong> → <strong>Értesítések</strong> → <strong>Némított beszélgetések</strong> menüt, és mellette nyomd meg a <strong>Némítás feloldása</strong> gombot."
       ]
     },
     "appear": {
@@ -32,7 +75,8 @@
         "A <strong>Csatlakoztatott fiókok</strong> → <strong>E-mail</strong> alatt a <strong>Mit lát a csapata a naptárából</strong> beállítás határozza meg, mennyit láthatnak a kollégák a csatlakoztatott naptárából. Koppintáskor mentődik, és a szervezet minden csapatára vonatkozik."
       ],
       "items": [
-        "<strong>Mindent</strong> — minden esemény címe, ideje és helye. A privátnak jelölt események csak foglaltként látszanak.",
+        "<strong>Címek, helyek és vendégek</strong> — eseményrészletek, a vendégekkel együtt.",
+        "<strong>Címek és helyek</strong> — eseményrészletek a vendéglista nélkül. A privátnak jelölt események csak elfoglaltságként jelennek meg.",
         "<strong>Csak foglaltságot</strong> — mikor foglalt, és semmit arról, mi az. Mindenki innen indul.",
         "<strong>Semmit</strong> — semmit a naptárából."
       ],
