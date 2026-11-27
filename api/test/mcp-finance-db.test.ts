@@ -95,7 +95,19 @@ dbTest('Finance over the real MCP endpoint: reads, preparation, person steps and
       assert.equal(overview.invoicing.ledger.id, ledgerId)
       assert.equal(overview.clients.state, 'ready')
       assert.equal(overview.cash.balances[0].currency, 'GBP')
-      assert.ok(overview.invoicing.admittedActions.every((item: Json) => item.action === 'view'))
+      assert.deepEqual(overview.invoicing.admittedActions,
+        ['issuer', 'invoice', 'credit', 'settlement', 'forecast'].map(kind => ({ resourceType: 'finance_' + kind,
+          action: 'view' })))
+      const reader = await connect('readOnly')
+      const readable = await ok('nessie_finance_overview', {}, reader)
+      assert.equal(readable.invoicing.ledger.id, ledgerId)
+      assert.deepEqual(readable.invoicing.admittedActions, overview.invoicing.admittedActions)
+      const sibling = await connect('sibling')
+      const other = await ok('nessie_finance_overview', {}, sibling)
+      assert.equal(other.teamId, siblingTeamId)
+      assert.equal(other.invoicing.ledger, null)
+      assert.equal((await call('nessie_finance_overview', {}, full, { teamId: siblingTeamId })).isError, true)
+      await refused('nessie_finance_overview', {}, 'finance_read', await connect('noFinance'))
       const operations = (await ok('nessie_finance_operation_list')).operations as Json[]
       const side = new Map(operations.map(item => [item.operation, item.completedBy]))
       assert.equal(side.get('cash.receipt'), 'program')
