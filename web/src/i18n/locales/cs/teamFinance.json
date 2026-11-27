@@ -11,11 +11,15 @@
   },
   "receipts": {
     "title": "Najděte účtenku k výdaji",
-    "text": "Kolega už zaznamenal jízdenku na vlak. Připojte k tomuto výdaji účtenku a původní soubor zůstane u záznamu. Pokud někdo nahraje stejný soubor znovu, může otevřít uloženou kopii. U dodavatelské faktury placené na splátky otevřete fakturu a uvidíte každou platbu i částku, která ještě zbývá zaplatit."
+    "text": "Kolega už zaznamenal jízdenku na vlak. Připojte k tomuto výdaji účtenku a původní soubor zůstane u záznamu. Když znovu nahrajete originál, který jste sami uložili, můžete účtenku znovu otevřít, dokud k ní máte přístup. U dodavatelské faktury placené na splátky otevřete fakturu a uvidíte každou platbu i částku, která ještě zbývá zaplatit."
   },
   "bank": {
     "title": "Uzavřete účetnictví podle bankovního výpisu",
     "text": "Importujte CSV soubor banky a spárujte jeho řádky s transakcemi na vašem peněžním účtu. Až se zůstatky shodují a řádky jsou zaúčtované, výpis můžete uzavřít. Pokud přijde později oprava, znovu jej otevřete s uvedením důvodu. Dřívější uzavření zůstane v historii."
+  },
+  "accounting": {
+    "title": "Účetní výkazy",
+    "text": "Otevřete <strong>Finance → Přehledy → Účetní výkazy</strong> a vyberte období. Předvaha, výkaz zisku a ztráty a rozvaha vycházejí pouze ze zaúčtovaných zápisů. Zvolte <strong>Zachovat tuto verzi v odkazu</strong> nebo si ji stáhněte jako CSV či JSON."
   },
   "schedules": {
     "title": "Rozhodněte, kdy zaúčtovat nájem na příští měsíc",

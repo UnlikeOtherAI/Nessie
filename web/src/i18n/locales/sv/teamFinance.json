@@ -11,11 +11,15 @@
   },
   "receipts": {
     "title": "Hitta kvittot bakom en utgift",
-    "text": "En kollega har redan registrerat en tågbiljett. Koppla kvittot till utgiften, så finns originalfilen kvar i posten. Om någon laddar upp samma fil igen kan hen öppna den sparade kopian. För en leverantörsfaktura som betalas i omgångar öppnar du fakturan för att se varje betalning och det belopp som återstår."
+    "text": "En kollega har redan registrerat en tågbiljett. Koppla kvittot till utgiften, så finns originalfilen kvar i posten. Om du laddar upp en originalfil som du själv sparat igen kan du öppna kvittot så länge du har tillgång till det. För en leverantörsfaktura som betalas i omgångar öppnar du fakturan för att se varje betalning och det belopp som återstår."
   },
   "bank": {
     "title": "Stäm av böckerna mot kontoutdraget",
     "text": "Importera bankens CSV-fil och matcha raderna mot transaktionerna på ditt bankkonto. När saldona stämmer och alla rader är bokförda kan du avsluta kontoutdraget. Kommer en korrigering senare öppnar du det igen med en motivering. Den tidigare avslutningen finns kvar i historiken."
+  },
+  "accounting": {
+    "title": "Bokföringsrapporter",
+    "text": "Öppna <strong>Ekonomi → Rapporter → Bokföringsrapporter</strong> och välj period. Saldobalansen, resultaträkningen och balansräkningen omfattar bara bokförda poster. Välj <strong>Behåll den här versionen i länken</strong> eller ladda ned den som CSV eller JSON."
   },
   "schedules": {
     "title": "Bestäm när nästa månads hyra ska bokföras",

@@ -11,11 +11,15 @@
   },
   "receipts": {
     "title": "Leidke kulu juurde kuitt",
-    "text": "Kolleeg on juba üles kandnud rongipileti hinna. Seostage kuitt selle kuluga, ja algne fail jääb kirje juurde. Kui keegi laadib sama faili uuesti üles, saab ta avada salvestatud koopia. Osade kaupa tasutud tarnijaarve puhul avage arve, et näha iga makset ja veel tasumata summat."
+    "text": "Kolleeg on juba üles kandnud rongipileti hinna. Seostage kuitt selle kuluga, ja algne fail jääb kirje juurde. Kui laadite enda salvestatud originaali uuesti üles, saate kviitungi avada seni, kuni teil on sellele juurdepääs. Osade kaupa tasutud tarnijaarve puhul avage arve, et näha iga makset ja veel tasumata summat."
   },
   "bank": {
     "title": "Sulgege raamatud pangaväljavõtte järgi",
     "text": "Importige panga CSV-fail ja sobitage selle read sularahakonto tehingutega. Kui saldod ühtivad ja read on arvestatud, võite väljavõtte sulgeda. Kui hiljem tuleb parandus, avage väljavõte põhjust märkides uuesti. Varasem sulgemine jääb ajalukku."
+  },
+  "accounting": {
+    "title": "Raamatupidamisaruanded",
+    "text": "Avage <strong>Finantsid → Aruanded → Raamatupidamisaruanded</strong> ja valige periood. Proovibilanss, kasumiaruanne ja bilanss sisaldavad ainult kirjendatud kandeid. Valige <strong>Säilita see versioon lingis</strong> või laadige versioon alla CSV- või JSON-failina."
   },
   "schedules": {
     "title": "Otsustage, millal kanda sisse järgmise kuu üür",

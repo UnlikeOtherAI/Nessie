@@ -11,11 +11,15 @@
   },
   "receipts": {
     "title": "Znajdź paragon do wydatku",
-    "text": "Kolega już zarejestrował bilet kolejowy. Połącz paragon z tym wydatkiem, a oryginalny plik pozostanie przy wpisie. Jeśli ktoś ponownie prześle ten sam plik, może otworzyć zapisaną kopię. Przy rachunku od dostawcy płaconym w ratach otwórz rachunek, aby zobaczyć każdą płatność i kwotę, która jeszcze pozostała."
+    "text": "Kolega już zarejestrował bilet kolejowy. Połącz paragon z tym wydatkiem, a oryginalny plik pozostanie przy wpisie. Jeśli ponownie prześlesz zapisany przez siebie oryginał, możesz otworzyć paragon, dopóki masz do niego dostęp. Przy rachunku od dostawcy płaconym w ratach otwórz rachunek, aby zobaczyć każdą płatność i kwotę, która jeszcze pozostała."
   },
   "bank": {
     "title": "Zamknij księgi według wyciągu bankowego",
     "text": "Zaimportuj plik CSV z banku i dopasuj jego pozycje do transakcji na koncie gotówkowym. Gdy salda się zgadzają, a pozycje są ujęte, wyciąg możesz zamknąć. Jeśli później przyjdzie korekta, otwórz go ponownie i podaj powód. Wcześniejsze zamknięcie pozostaje w historii."
+  },
+  "accounting": {
+    "title": "Zestawienia księgowe",
+    "text": "Otwórz <strong>Finanse → Raporty → Zestawienia księgowe</strong> i wybierz okres. Zestawienie obrotów i sald, rachunek zysków i strat i bilans obejmują wyłącznie zaksięgowane zapisy. Wybierz <strong>Zachowaj tę wersję w linku</strong> lub pobierz ją jako CSV albo JSON."
   },
   "schedules": {
     "title": "Zdecyduj, kiedy zaksięgować czynsz na przyszły miesiąc",

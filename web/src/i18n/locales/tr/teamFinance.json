@@ -11,11 +11,15 @@
   },
   "receipts": {
     "title": "Bir giderin arkasındaki fişi bulun",
-    "text": "Bir meslektaşınız zaten bir tren ücreti kaydetti. Fişi bu gidere bağlayın; özgün dosya kayıtla birlikte kalır. Aynı dosya tekrar yüklenirse, kaydedilmiş kopyayı açabilirler. Taksitle ödenen bir tedarikçi faturası için faturayı açarak her ödemeyi ve kalan tutarı görün."
+    "text": "Bir meslektaşınız zaten bir tren ücreti kaydetti. Fişi bu gidere bağlayın; özgün dosya kayıtla birlikte kalır. Kendi kaydettiğiniz özgün dosyayı yeniden yüklerseniz, erişiminiz sürdüğü sürece fişi tekrar açabilirsiniz. Taksitle ödenen bir tedarikçi faturası için faturayı açarak her ödemeyi ve kalan tutarı görün."
   },
   "bank": {
     "title": "Defterleri banka ekstresiyle karşılaştırarak kapatın",
     "text": "Bankanın CSV dosyasını içe aktarın ve satırlarını nakit hesabınızdaki işlemlerle eşleştirin. Bakiyeler tutar ve tüm satırlar hesaba katıldığında ekstreyi kapatabilirsiniz. Daha sonra bir düzeltme gelirse, gerekçesiyle birlikte yeniden açın. Önceki kapanış geçmişte kalır."
+  },
+  "accounting": {
+    "title": "Muhasebe tabloları",
+    "text": "<strong>Finans → Raporlar → Muhasebe tabloları</strong> bölümünü açıp dönemi seçin. Mizan, kâr ve zarar tablosu ve bilanço yalnızca deftere işlenmiş yevmiye kayıtlarını içerir. <strong>Bu sürümü bağlantıda sakla</strong> seçeneğini seçin ya da sürümü CSV veya JSON olarak indirin."
   },
   "schedules": {
     "title": "Gelecek ayın kirasını ne zaman kaydedeceğinize karar verin",

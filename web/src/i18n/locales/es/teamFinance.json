@@ -11,11 +11,15 @@
   },
   "receipts": {
     "title": "Encuentre el justificante de un gasto",
-    "text": "Un compañero ya ha registrado un billete de tren. Vincule el justificante a ese gasto y el archivo original queda unido al asiento. Si alguien vuelve a subir el mismo archivo, puede abrir la copia guardada. En una factura de proveedor pagada a plazos, ábrala para ver cada pago y el importe que queda pendiente."
+    "text": "Un compañero ya ha registrado un billete de tren. Vincule el justificante a ese gasto y el archivo original queda unido al asiento. Si vuelve a subir un original que guardó usted, puede abrir el justificante mientras siga teniendo acceso. En una factura de proveedor pagada a plazos, ábrala para ver cada pago y el importe que queda pendiente."
   },
   "bank": {
     "title": "Cierre los libros con el extracto bancario",
     "text": "Importe el CSV del banco y concilie sus líneas con los movimientos de su cuenta de caja. Cuando los saldos coincidan y todas las líneas estén contabilizadas, puede cerrar el extracto. Si más adelante llega una corrección, reábralo indicando un motivo. El cierre anterior queda en el historial."
+  },
+  "accounting": {
+    "title": "Informes contables",
+    "text": "Abra <strong>Finanzas → Informes → Informes contables</strong> y elija un periodo. El balance de comprobación, la cuenta de pérdidas y ganancias y el balance de situación solo incluyen asientos contabilizados. Elija <strong>Conservar esta versión en el enlace</strong> o descárguela en formato CSV o JSON."
   },
   "schedules": {
     "title": "Decida cuándo registrar el alquiler del mes siguiente",

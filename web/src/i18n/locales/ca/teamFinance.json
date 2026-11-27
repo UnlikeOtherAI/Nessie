@@ -11,11 +11,15 @@
   },
   "receipts": {
     "title": "Trobeu el justificant d’una despesa",
-    "text": "Un company ja ha registrat un bitllet de tren. Vinculeu-hi el justificant i el fitxer original es conserva amb l’assentament. Si algú torna a pujar el mateix fitxer, pot obrir la còpia desada. Per a una factura de proveïdor pagada a terminis, obriu-la per veure cada pagament i l’import que encara queda per pagar."
+    "text": "Un company ja ha registrat un bitllet de tren. Vinculeu-hi el justificant i el fitxer original es conserva amb l’assentament. Si torneu a pujar un original que heu desat vosaltres, podeu reobrir el justificant mentre hi tingueu accés. Per a una factura de proveïdor pagada a terminis, obriu-la per veure cada pagament i l’import que encara queda per pagar."
   },
   "bank": {
     "title": "Tanqueu els comptes amb l’extracte bancari",
     "text": "Importeu el CSV del banc i vinculeu-ne les línies amb les transaccions del compte de caixa. Quan els saldos coincideixin i totes les línies estiguin comptabilitzades, podeu tancar l’extracte. Si més endavant arriba una correcció, reobriu-lo amb un motiu. El tancament anterior es manté a l’historial."
+  },
+  "accounting": {
+    "title": "Estats comptables",
+    "text": "Obriu <strong>Finances → Informes → Estats comptables</strong> i trieu un període. El balanç de comprovació, el compte de pèrdues i guanys i el balanç de situació inclouen només assentaments comptabilitzats. Trieu <strong>Conserva aquesta versió a l’enllaç</strong> o descarregueu-la en CSV o JSON."
   },
   "schedules": {
     "title": "Decidiu quan registrar el lloguer del mes següent",

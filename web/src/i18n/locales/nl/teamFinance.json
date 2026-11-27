@@ -11,11 +11,15 @@
   },
   "receipts": {
     "title": "Vind het bonnetje achter een uitgave",
-    "text": "Een collega heeft al een treinkaartje geregistreerd. Koppel het bonnetje aan die uitgave, dan blijft het oorspronkelijke bestand bij de boeking. Als iemand hetzelfde bestand opnieuw uploadt, kan die de opgeslagen kopie openen. Voor een leveranciersfactuur die in termijnen wordt betaald, open je de factuur om elke betaling en het nog te betalen bedrag te zien."
+    "text": "Een collega heeft al een treinkaartje geregistreerd. Koppel het bonnetje aan die uitgave, dan blijft het oorspronkelijke bestand bij de boeking. Als je een origineel dat je zelf hebt opgeslagen opnieuw uploadt, kun je het bonnetje openen zolang je er toegang toe hebt. Voor een leveranciersfactuur die in termijnen wordt betaald, open je de factuur om elke betaling en het nog te betalen bedrag te zien."
   },
   "bank": {
     "title": "Sluit de boeken af met het bankafschrift",
     "text": "Importeer het csv-bestand van de bank en koppel de regels aan de transacties op je kasrekening. Als de saldi overeenkomen en alle regels zijn verwerkt, kun je het afschrift afsluiten. Komt er later een correctie binnen, heropen het dan met een reden. De eerdere afsluiting blijft in de geschiedenis staan."
+  },
+  "accounting": {
+    "title": "Boekhoudkundige overzichten",
+    "text": "Open <strong>Financiën → Rapporten → Boekhoudkundige overzichten</strong> en kies een periode. De proefbalans, winst-en-verliesrekening en balans bevatten alleen geboekte journaalposten. Kies <strong>Deze versie in de link bewaren</strong> of download de versie als CSV of JSON."
   },
   "schedules": {
     "title": "Bepaal wanneer de huur van volgende maand wordt geboekt",

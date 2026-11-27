@@ -11,11 +11,15 @@
   },
   "receipts": {
     "title": "Finnið kvittunina á bak við kostnað",
-    "text": "Samstarfsmaður hefur þegar skráð lestarmiða. Tengið kvittunina við kostnaðinn og upprunalega skráin geymist með færslunni. Ef einhver hleður sömu skrá aftur upp getur hann opnað vistaða afritið. Fyrir reikning frá birgja sem er greiddur í afborgunum opnið þið reikninginn til að sjá hverja greiðslu og það sem enn er ógreitt."
+    "text": "Samstarfsmaður hefur þegar skráð lestarmiða. Tengið kvittunina við kostnaðinn og upprunalega skráin geymist með færslunni. Ef þið hlaðið aftur upp frumskrá sem þið vistuðuð sjálf getið þið opnað kvittunina á ný svo lengi sem þið hafið enn aðgang að henni. Fyrir reikning frá birgja sem er greiddur í afborgunum opnið þið reikninginn til að sjá hverja greiðslu og það sem enn er ógreitt."
   },
   "bank": {
     "title": "Stemmið bókhaldið af við bankayfirlit",
     "text": "Flytjið inn CSV-skrá bankans og parið línurnar við færslurnar á bankareikningnum ykkar. Þegar stöðurnar stemma og allar línur eru bókaðar má loka yfirlitinu. Berist leiðrétting síðar opnið þið það aftur með ástæðu. Fyrri lokunin helst í sögunni."
+  },
+  "accounting": {
+    "title": "Bókhaldsskýrslur",
+    "text": "Opnið <strong>Fjármál → Skýrslur → Bókhaldsskýrslur</strong> og veljið tímabil. Prófjöfnuður, rekstrarreikningur og efnahagsreikningur sýna aðeins bókaðar færslur. Veljið <strong>Halda þessari útgáfu í tenglinum</strong> eða sækið hana sem CSV- eða JSON-skrá."
   },
   "schedules": {
     "title": "Ákveðið hvenær leiga næsta mánaðar er færð",

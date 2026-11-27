@@ -11,11 +11,15 @@
   },
   "receipts": {
     "title": "Find the receipt behind an expense",
-    "text": "A colleague has already recorded a train fare. Link the receipt to that expense and the original file stays with the entry. If someone uploads the same file again, they can open the saved copy. For a supplier bill paid in installments, open the bill to see each payment and the amount left to pay."
+    "text": "A colleague has already recorded a train fare. Link the receipt to that expense and the original file stays with the entry. If you re-upload your own saved original, you can reopen the receipt while you still have access. For a supplier bill paid in installments, open the bill to see each payment and the amount left to pay."
   },
   "bank": {
     "title": "Close the books against the bank statement",
     "text": "Import the bank’s CSV and match its lines to the transactions in your cash account. When the balances agree and the lines are accounted for, you can close the statement. If a correction comes in later, reopen it with a reason. The earlier closure stays in the history."
+  },
+  "accounting": {
+    "title": "Accounting statements",
+    "text": "Open <strong>Finance → Reports → Accounting statements</strong> and choose a period. The trial balance, profit and loss, and balance sheet show only posted journal entries. Choose <strong>Keep this version in the link</strong> or download it as CSV or JSON."
   },
   "schedules": {
     "title": "Decide when to record next month’s rent",
