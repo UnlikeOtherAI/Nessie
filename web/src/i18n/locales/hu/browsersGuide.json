@@ -2,7 +2,7 @@
   "intro": "Amikor egy ügynök böngészőt használ — foglal, rendel, közzétesz vagy keres valamit egy weboldalon —, végigkövetheti minden lépését a beszélgetésből, a böngészőt külön ablakban tarthatja, miközben mást csinál, és bármikor átveheti az irányítást. Az ügynök várakozik, amíg Ön irányít, és folytatja, amikor visszaadja neki.",
   "desktop": {
     "title": "A Kelpie használata a számítógépen",
-    "text": "Hagyd nyitva a Nessie-t a Macen vagy a Windows rendszerű gépen, és maradj bejelentkezve. Ha megkéred az ügynököt, hogy ezen a gépen böngésszen, a Kelpie a Nessie egyik ablakában nyílik meg. Telefonról írd be a gép nevét az üzenetbe, vagy válaszd ki a beszélgetés böngészőlistájából. Macen az ablakmenüből is megnyithatod a böngészőt. A beépített Kelpie ugyanazt az UnlikeOtherAI-fiókot használja, amellyel bejelentkezett a Nessie-be."
+    "text": "Hagyd nyitva a Nessie-t a Macen vagy a Windows rendszerű gépen, és maradj bejelentkezve. Ha megkéred az ügynököt, hogy ezen a gépen böngésszen, a Kelpie a Nessie egyik ablakában nyílik meg. Telefonról írd be a gép nevét az üzenetbe, vagy válaszd ki a beszélgetés böngészőlistájából. Macen az ablakmenüből is megnyithatod a böngészőt. A beépített Kelpie ugyanazt az UnlikeOtherAI-fiókot használja, amellyel bejelentkezett a Nessie-be. Az asztali alkalmazás fiókmenüjében a böngésző megnyitása a diktálás mellett található. Macen mindkét parancs elérhető a Nessie → Eszközök menüben is."
   },
   "where": {
     "title": "Hol találja",

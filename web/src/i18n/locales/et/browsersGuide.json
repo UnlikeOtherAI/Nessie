@@ -2,7 +2,7 @@
   "intro": "Kui agent kasutab brauserit — et broneerida, tellida, postitada või midagi veebilehel otsida — näed iga sammu vestlusest, võid hoida brauseri eraldi aknas, kui teed midagi muud, ja võtta juhtimise igal hetkel üle. Agent ootab, kuni sul on kontroll, ja jätkab, kui annad selle tagasi.",
   "desktop": {
     "title": "Kelpie kasutamine arvutis",
-    "text": "Jäta Nessie Macis või Windowsi arvutis avatuks ja püsi sisse logitud. Kui palud agendil selles arvutis veebi sirvida, avaneb Kelpie Nessie aknas. Telefonist kirjuta sõnumisse arvuti nimi või vali see vestluse brauserite loendist. Macis saad brauseri avada ka aknamenüüst. Sisseehitatud Kelpie kasutab sama UnlikeOtherAI kontot, millega Nessiesse sisse logisite."
+    "text": "Jäta Nessie Macis või Windowsi arvutis avatuks ja püsi sisse logitud. Kui palud agendil selles arvutis veebi sirvida, avaneb Kelpie Nessie aknas. Telefonist kirjuta sõnumisse arvuti nimi või vali see vestluse brauserite loendist. Macis saad brauseri avada ka aknamenüüst. Sisseehitatud Kelpie kasutab sama UnlikeOtherAI kontot, millega Nessiesse sisse logisite. Töölauarakenduse kontomenüüs on brauseri avamise käsk dikteerimise kõrval. Macis leiad mõlemad ka menüüst Nessie → Tööriistad."
   },
   "where": {
     "title": "Kust seda leida",

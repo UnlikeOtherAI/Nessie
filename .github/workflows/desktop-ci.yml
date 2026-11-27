@@ -243,7 +243,9 @@ jobs:
         if: steps.scope.outputs.windows_native == '1'
         shell: pwsh
         run: |
-          cargo test --manifest-path executor/service-windows/Cargo.toml
+          # Custody tests hold and watch the shared parent of their temporary directories.
+          # Other tests changing an ACL there can invalidate those held proofs.
+          cargo test --manifest-path executor/service-windows/Cargo.toml -- --test-threads=1
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Test Hyper-V bridge crate

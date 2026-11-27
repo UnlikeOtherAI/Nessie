@@ -375,6 +375,9 @@ The Windows executor tray and macOS executor app package the same
 `executor/packages/executor-console` assets. Keep that directory in both native bundle
 inputs and the Windows CI scope. Shared Windows runtime and lease verification
 live in `executor/windows-common`; run its tests as well as each native host.
+Run the Windows service crate with `cargo test --manifest-path executor/service-windows/Cargo.toml -- --test-threads=1`.
+Its custody tests watch the shared parent of their temporary directories and can reject
+the test setup when another case changes an ACL there.
 
 - Root `pnpm build`, `make build`, and production Dockerfiles are lint-gated. Do not replace them with raw build commands unless the replacement keeps an equivalent lint gate. Partial Docker build contexts must copy the root build/lint config files they invoke, including `eslint.config.js`, **and the root scripts those configs import** — `Dockerfile.admin` copies all of `scripts/` for that reason. A config that cannot load is not a lint failure but an unresolved import: it cannot be caught by any check that compiles on the runner, where the whole repo is on disk. CI's `Production Image` matrix builds each Deploy Dockerfile when its inputs change on branches or main, unpushed. Main reuses unchanged images from its verified baseline and saves all three exact-SHA artifacts; see [redeploying](../deployment/redeploying.md). A partial context that has gone wrong in a changed image now fails before merge rather than taking production promotion down after it — which is what a root-script import added to `admin/vite.config.ts` once did.
 - Root `pnpm build` and `pnpm typecheck` generate the Prisma client once, run
