@@ -101,15 +101,9 @@
       },
       "finance": {
         "label": "Finanza",
-        "title": "Chiudi i conti senza notti in bianco.",
-        "summary": "Fatture scadute sollecitate ogni settimana, con il tuo tono.",
-        "stages": [
-          "Controllo del lunedì",
-          "Trova gli scaduti",
-          "Prepara i solleciti",
-          "Tu approvi",
-          "Arrivano i soldi"
-        ]
+        "title": "Controlla le fatture scadute",
+        "summary": "Allega un’esportazione da Finanza per controllare le fatture scadute e preparare bozze di sollecito.",
+        "stages": ["Allega l’esportazione", "Trova gli scaduti", "Prepara i solleciti"]
       },
       "operations": {
         "label": "Operazioni",

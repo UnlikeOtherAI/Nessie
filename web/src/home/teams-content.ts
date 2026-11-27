@@ -3,7 +3,6 @@ import {
   faBoxesStacked,
   faBullhorn,
   faCalendarCheck,
-  faCalendarDays,
   faCheck,
   faCoins,
   faEnvelope,
@@ -28,7 +27,7 @@ import { useMemo } from 'react'
 
 import { useCopy, type Catalogs } from '../i18n/catalog'
 
-// "What they do all day": one line of work per team, five short stages and
+// "What they do all day": one line of work per team, short stages and
 // one sentence. `approve` marks where a person signs off; `rule` where rules
 // set up front let it go ahead alone.
 
@@ -86,11 +85,9 @@ const structure: { id: TeamId; icon: IconDefinition; stages: StageShape[] }[] = 
     id: 'finance',
     icon: faCoins,
     stages: [
-      { icon: faCalendarDays },
+      { icon: faFileLines },
       { icon: faFileInvoice },
-      { icon: faEnvelope },
-      { icon: faUserCheck, kind: 'approve' },
-      { icon: faCoins, kind: 'done' },
+      { icon: faPenToSquare, kind: 'done' },
     ],
   },
   {

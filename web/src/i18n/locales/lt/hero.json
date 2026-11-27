@@ -63,9 +63,9 @@
       },
       "finance": {
         "label": "Finansai",
-        "title": "Uždarykite knygas be vėlyvų vakarų.",
-        "summary": "Pradelstos sąskaitos primenamos kiekvieną savaitę, jūsų tonu.",
-        "stages": ["Pirmadienio patikra", "Randa pradelstas", "Parengia priminimus", "Jūs patvirtinate", "Pinigai ateina"]
+        "title": "Peržiūrėkite pradelstas sąskaitas",
+        "summary": "Pridėkite iš Finansų eksportuotą failą, kad peržiūrėtumėte pradelstas sąskaitas ir parengtumėte priminimų juodraščius.",
+        "stages": ["Pridėkite eksportuotą failą", "Randa pradelstas", "Parengia priminimus"]
       },
       "operations": {
         "label": "Operacijos",

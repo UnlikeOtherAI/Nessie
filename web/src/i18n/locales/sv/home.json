@@ -88,7 +88,6 @@
           "when": "Varje måndag · 08:00",
           "chores": {
             "report": "Veckorapport till #ledning",
-            "invoices": "Påminn om obetalda fakturor",
             "roadmap": "Uppdatera färdplansdokumentet"
           },
           "chip": "Klart för vecka 38 · nästa körning om 7 dagar"

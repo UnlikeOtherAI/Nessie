@@ -92,7 +92,6 @@
           "when": "În fiecare luni · 08:00",
           "chores": {
             "report": "Raportul săptămânal către #leadership",
-            "invoices": "Urmărirea facturilor neplătite",
             "roadmap": "Actualizarea documentului cu planul de dezvoltare"
           },
           "chip": "Gata pentru săptămâna 38 · următoarea rulare peste 7 zile"
