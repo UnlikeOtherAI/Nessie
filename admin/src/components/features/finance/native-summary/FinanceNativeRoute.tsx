@@ -5,6 +5,8 @@ import { FinanceNativeIssuerPage } from '../native-issuer'
 import { FinanceNativeDocumentInventory, FinanceNativeDocumentPage } from '../native-documents'
 import { DocumentDisputes } from '../native-documents/DocumentDisputes'
 import { FinanceNativeSettlementInventory, FinanceNativeSettlementPage } from '../native-settlements'
+import { FinanceNativeCreditSettlements } from '../native-settlements/FinanceNativeSettlementPage'
+import { useSettlementBinding } from '../../../../facades/finance-native-settlements/provider'
 import { FinanceNativeCreditAction } from '../native-actions'
 import { FinanceNativePreparationPage } from '../native-preparations/FinanceNativePreparationPage'
 import { FinanceNativePreparationInventory } from '../native-preparations/FinanceNativePreparationInventory'
@@ -35,6 +37,7 @@ export const FinanceNativeRoute = () => {
   const settlementId = params.settlementId
   const context = useFinanceNativeHomeContext(!settlementList && !settlementId)
   const ports = useFinanceNativeIntegration()
+  const settlementBinding = useSettlementBinding()
   const api = useApiClient()
   const reader = useMemo(() => createFinanceNativeDocumentsHttpReader(api, ports.documentOperation),
     [api, ports.documentOperation])
@@ -98,6 +101,9 @@ export const FinanceNativeRoute = () => {
   const canViewCredit = hasNativeAction(context.data, { resourceType: 'finance_credit', action: 'view' })
   return documentId ? <FinanceNativeDocumentPage key={admission.identity + kind + documentId}
     reader={reader} snapshot={snapshot} kind={kind} documentId={documentId} artifacts={ports.documentArtifacts}
+    renderLiveCreditAmounts={settlementBinding ? ({ document, canUse }) =>
+      <FinanceNativeCreditSettlements creditId={document.id} ledgerId={ledgerId}
+        canUse={() => canUse() && context.canUse()} /> : undefined}
     canDecideDebtAdjustment={action => Boolean(context.canUse() && context.data && hasNativeAction(context.data,
       { resourceType: 'finance_invoice', action: action === 'association.remap' ? 'assign' : 'edit' }))}
     renderDisputes={({ document, firstEffectiveDate, canUse }) => <DocumentDisputes invoice={document}

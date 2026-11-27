@@ -30,9 +30,11 @@ export type FinanceNativeDocumentPageProps = { reader: FinanceNativeDocumentsRea
   renderDisputes?: (context: {
     document: IssuedInvoice; firstEffectiveDate: string; canUse: () => boolean;
   }) => ReactNode;
-  renderActions?: (context: FinanceNativeDocumentActionContext) => ReactNode }
+  renderActions?: (context: FinanceNativeDocumentActionContext) => ReactNode;
+  renderLiveCreditAmounts?: (context: FinanceNativeDocumentActionContext) => ReactNode }
 export const FinanceNativeDocumentPage = ({ reader, kind, documentId, snapshot, artifacts,
-  renderActions, renderDisputes, canDecideDebtAdjustment }: FinanceNativeDocumentPageProps) => {
+  renderActions, renderLiveCreditAmounts, renderDisputes, canDecideDebtAdjustment,
+}: FinanceNativeDocumentPageProps) => {
   const { t, i18n } = useTranslation('financeNativeDocuments')
   const admission = useFinancePageAdmission(); const open = useOpenRoute()
   const [params, setParams] = useSearchParams()
@@ -67,7 +69,9 @@ export const FinanceNativeDocumentPage = ({ reader, kind, documentId, snapshot, 
                 detail.coverage.point)) }}>{t('credit.original')}</button>
           </Section> : null}
           <DocumentCommercial document={document} />
-          <DocumentAmounts reader={reader} detail={detail} enabled={query.canUse()} />
+          {live && document.kind === 'credit' && renderLiveCreditAmounts
+            ? renderLiveCreditAmounts({ document, snapshot, canUse: query.canUse })
+            : <DocumentAmounts reader={reader} detail={detail} enabled={query.canUse()} />}
           {query.canUse() && live && canDecideDebtAdjustment ? <DocumentDebtProposals document={document}
             snapshot={snapshot} canUse={query.canUse} proposalId={proposal.success ? proposal.data : undefined}
             canDecide={canDecideDebtAdjustment} onCompleted={id => {

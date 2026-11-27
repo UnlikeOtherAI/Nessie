@@ -226,7 +226,7 @@
     "original": "Abre la factura que corrige.",
     "balance": "«{{allocated}}», «{{refunds}}» y «{{available}}». Un abono sin usar no paga ninguna factura.",
     "pdf": "«{{pdf}}» guarda el documento emitido.",
-    "allocation": "Las páginas de Finanzas aún no tienen un botón para asignar o reembolsar un abono."
+    "allocation": "Abre la nota de crédito emitida para asignar el importe disponible a una factura o registrar un reembolso ya efectuado."
   },
   "invoicePreparations": {
     "summary": "Facturas numeradas pendientes de emisión y las ya emitidas."

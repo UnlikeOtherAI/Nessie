@@ -226,7 +226,7 @@
     "original": "Opens the invoice this note corrects.",
     "balance": "“{{allocated}}”, “{{refunds}}” and “{{available}}”. Unused credit does not pay an invoice.",
     "pdf": "“{{pdf}}” saves the issued document.",
-    "allocation": "Finance pages do not yet have a button to allocate or refund a credit note."
+    "allocation": "Open the issued credit note to allocate available credit to an invoice or record a refund already paid."
   },
   "invoicePreparations": {
     "summary": "Numbered invoices waiting to be issued, and those already issued."
