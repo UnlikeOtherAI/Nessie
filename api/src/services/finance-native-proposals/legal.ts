@@ -1,8 +1,9 @@
 import { APPROVAL_ACTIONS, FinanceNativeReceiptSchema, type AuthorizedActionContext,
-  type FinanceProposalApprovalAction } from '@nessie/schemas'
+  type FinanceNativeReceipt, type FinanceProposalApprovalAction } from '@nessie/schemas'
 import { FinanceNativeEvidenceProposalReviewSchema, FinanceNativeExistingEvidenceProposalSchema,
   FinanceNativeHumanDeclarationSchema, FinanceNativeLegalRecordCommandSchema, FinanceNativeResponsibilityRequestSchema,
   type FinanceNativeLegalRecordCommand, type FinanceNativeLegalTarget } from '@nessie/schemas/finance-native-legal'
+import type { z } from 'zod'
 import { financeNativeAttribution, lockFinanceNativeLedger } from '../finance-native-core/transaction.js'
 import { financeNativeHash } from '../finance-native-core/commitment.js'
 import { FinanceNativeAccessError } from '../finance-native-access.js'
@@ -19,6 +20,9 @@ type Kind = 'invoice' | 'credit'
 type Subject = 'availability' | 'retention' | 'responsibility'
 type DocumentTarget = Extract<FinanceNativeLegalTarget, { kind: 'document' }>
 type Scope = { organizationId: string; teamId: string }
+type ExistingEvidence = z.output<typeof FinanceNativeExistingEvidenceProposalSchema>
+type Responsibility = z.output<typeof FinanceNativeResponsibilityRequestSchema>
+type Review = z.output<typeof FinanceNativeEvidenceProposalReviewSchema>
 
 const bindings = {
   invoice: {
@@ -67,7 +71,8 @@ export function legalProposalServices(kind: Kind, runtime?: () => DocumentPropos
     lockReview: (tx: Parameters<typeof lockFinanceNativeLedger>[0], _scope: Scope, command: { ledgerId: string }) =>
       lockFinanceNativeLedger(tx, command.ledgerId),
   }
-  const fromExisting = (subject: Exclude<Subject, 'responsibility'>) => createFinanceProposalService({
+  const fromExisting = (subject: Exclude<Subject, 'responsibility'>) => createFinanceProposalService<
+    ExistingEvidence, Review, FinanceNativeReceipt>({
     ...base, action: bindings[kind][subject], command: FinanceNativeExistingEvidenceProposalSchema,
     reason: 'A connected program asked you to record the exact original Finance evidence.',
     verifyOpen: (actor, command) => owned().reviewLegalOriginal(actor, command),
@@ -92,7 +97,7 @@ export function legalProposalServices(kind: Kind, runtime?: () => DocumentPropos
     },
     apply: (_db, actor, _key, command, approval) => owned().record(actor, command, approval),
   })
-  const responsibility = createFinanceProposalService({
+  const responsibility = createFinanceProposalService<Responsibility, Review, FinanceNativeReceipt>({
     ...base, action: bindings[kind].responsibility, command: FinanceNativeResponsibilityRequestSchema,
     reason: 'A connected program asked you to make your own Finance responsibility declaration.',
     humanConfirmation: FinanceNativeHumanDeclarationSchema,
