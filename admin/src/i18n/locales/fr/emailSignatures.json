@@ -1,4 +1,21 @@
 {
+  "library": {
+    "title": "Signatures d’e-mail",
+    "default": "Signature par défaut de l’entreprise",
+    "organization": "Signatures de l’organisation",
+    "team": "Signatures de l’équipe",
+    "add": "Ajouter une signature",
+    "name": "Nom de la signature",
+    "myChoice": "Ma signature pour cette équipe",
+    "choiceError": "Impossible d’enregistrer votre choix de signature.",
+    "manage": "Gérer les signatures d’e-mail",
+    "delete": "Supprimer la signature",
+    "deleteTitle": "Supprimer « {{name}} » ?",
+    "deleteBody": "Les personnes qui utilisent cette signature retrouveront la signature par défaut de l’entreprise.",
+    "deleteError": "Impossible de supprimer la signature.",
+    "examplePreview": "Aperçu avec des données fictives",
+    "examplePosition": "Responsable marketing"
+  },
   "panel": {
     "loading": "Chargement de la signature d'entreprise…",
     "loadError": "Impossible de charger la signature d'entreprise.",

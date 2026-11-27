@@ -6,7 +6,8 @@ import { Readable } from 'node:stream'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { createFileService, getStorage } from '@nessie/runtime'
-import { DEFAULT_SIGNATURE_DESIGN, MailboxSignatureSettingsSchema, SignatureOverviewSchema } from '@nessie/schemas'
+import { signOutgoingMail } from '@nessie/team-admin'
+import { DEFAULT_SIGNATURE_DESIGN, MailboxSignatureSettingsSchema, SignatureCatalogSchema, SignatureOverviewSchema } from '@nessie/schemas'
 
 import { registerEmailSignatureRoutes } from '../src/routes/email-signature.js'
 import { registerUploadRoutes } from '../src/routes/uploads.js'
@@ -149,15 +150,96 @@ databaseTest('signature template, fields, values and published pictures', async 
     url: `/api/email-signature/images/${foreignField.id}` })).statusCode, 404)
   assert.equal((await h.app.inject({ method: 'GET', url: '/api/email-signature/images/nope' })).statusCode, 404)
 
-  // A template that no longer shows the picture unpublishes it.
+  // A shared picture stays published until the last template stops using it.
+  h.as('admin')
+  const named = await call('POST', '/api/email-signature/templates', { scope: 'organization',
+    template: { name: 'With logo', design: null, bodyMarkdown: withLogo } })
+  assert.equal(named.statusCode, 201)
   h.as('owner')
+  assert.equal((await call('PUT', `/api/email-signature/templates/${named.json().data.id}`,
+    { name: 'Kept logo', design: null, bodyMarkdown: withLogo })).statusCode, 200)
   assert.equal((await call('PUT', '/api/email-signature/template',
     { bodyMarkdown: '{FULL_NAME}', design: null, applyToAll: false })).statusCode, 200)
-  assert.equal(await prisma.emailSignatureImage.count({ where: { organizationId: h.ids.organizationId } }), 0)
+  assert.equal(await prisma.emailSignatureImage.count({ where: { organizationId: h.ids.organizationId } }), 1)
+  assert.equal((await h.app.inject({ method: 'GET',
+    url: `/api/email-signature/images/${publishedLogo.id}` })).statusCode, 200)
+  assert.equal((await call('DELETE', `/api/email-signature/templates/${named.json().data.id}`)).statusCode, 204)
   assert.equal((await h.app.inject({ method: 'GET',
     url: `/api/email-signature/images/${publishedLogo.id}` })).statusCode, 404)
   assert.equal(await prisma.auditLog.count({ where: { organizationId: h.ids.organizationId,
     action: 'email.signature.template.updated' } }), 3)
+})
+
+databaseTest('named signatures enforce scope and appear on the selecting person’s email', async (t) => {
+  const prisma = new PrismaClient()
+  let selectedTeam: string | undefined
+  const h = await createAccountsHarness(prisma, (app, deps) => registerEmailSignatureRoutes(app, {
+    ...deps, requireActorContext: (request, reply) => {
+      const actor = deps.requireActorContext(request, reply)
+      return actor && selectedTeam ? { ...actor, tenant: { ...actor.tenant, teamId: selectedTeam } } : actor
+    },
+  }))
+  t.after(async () => { await h.close(); await prisma.$disconnect() })
+  const { organizationId, team, users } = h.ids
+  const existing = await prisma.team.findUniqueOrThrow({ where: { id: team }, select: { projectId: true } })
+  const otherTeam = await prisma.team.create({ data: { projectId: existing.projectId, name: 'Other team' } })
+  await prisma.teamMember.createMany({ data: [
+    { teamId: team, userId: users.other }, { teamId: otherTeam.id, userId: users.other },
+  ] })
+  const base = '/api/email-signature'
+  const write = (method: 'POST' | 'PUT', path: string, payload: object) => h.app.inject({
+    method, url: base + path, payload,
+  })
+  const del = (id: string) => h.app.inject({ method: 'DELETE', url: base + '/templates/' + id })
+  const catalog = async () => SignatureCatalogSchema.parse(
+    (await h.app.inject({ method: 'GET', url: base + '/catalog' })).json().data)
+  const content = (name: string) => ({ name, bodyMarkdown: name + ' — {FULL_NAME}', design: null })
+  const create = (scope: 'organization' | 'team', name: string) =>
+    write('POST', '/templates', { scope, template: content(name) })
+  const choose = (signatureId: string | null) => write('PUT', '/choice', { signatureId })
+
+  h.as('admin')
+  assert.equal((await write('PUT', '/template', { bodyMarkdown: 'Default — {FULL_NAME}', design: null })).statusCode, 200)
+  const shared = await create('organization', 'Company')
+  assert.equal(shared.statusCode, 201)
+  const sharedId = shared.json().data.id
+  h.as('member')
+  assert.equal((await create('team', 'Support')).statusCode, 403)
+  await prisma.teamMember.update({ where: { teamId_userId: { teamId: team, userId: users.member } },
+    data: { role: 'admin' } })
+  assert.equal((await catalog()).canManageTeam, true)
+  assert.equal((await create('organization', 'Refused')).statusCode, 403)
+  assert.equal((await del(sharedId)).statusCode, 403)
+  assert.equal((await write('PUT', '/templates/' + sharedId, content('Refused'))).statusCode, 403)
+  const added = await create('team', 'Support')
+  assert.equal(added.statusCode, 201)
+  const teamSignature = added.json().data.id
+  assert.equal((await write('PUT', '/templates/' + teamSignature, content('Support team'))).statusCode, 200)
+  assert.equal((await catalog()).canManageOrganization, false)
+
+  h.as('other')
+  assert.deepEqual((await catalog()).templates.map(({ name }) => name), ['Company', 'Support team'])
+  assert.equal((await choose(teamSignature)).statusCode, 200)
+  const signed = (teamId: string, userId: string, include?: boolean) => signOutgoingMail(prisma, {
+    organizationId, teamId, kind: 'mailbox', mailboxId: h.ids.mailboxShared, address: 'support@example.test',
+    author: { kind: 'person', userId, include }, body: 'Hello', mediaAuthority: 'refuse',
+  })
+  assert.match((await signed(team, users.other)).text, /Support team — other /)
+  assert.match((await signed(team, users.member)).text, /Default — member /)
+  assert.equal((await signed(team, users.other, false)).text, 'Hello')
+  selectedTeam = otherTeam.id
+  assert.deepEqual((await catalog()).templates.map(({ id }) => id), [sharedId])
+  assert.equal((await choose(teamSignature)).statusCode, 404)
+  assert.equal((await choose(sharedId)).statusCode, 200)
+  assert.match((await signed(otherTeam.id, users.other)).text, /Company — other /)
+  h.as('admin')
+  assert.equal((await del(teamSignature)).statusCode, 404)
+  selectedTeam = team
+  assert.equal((await del(teamSignature)).statusCode, 204)
+  h.as('other')
+  assert.equal((await catalog()).signatureId, null)
+  assert.match((await signed(team, users.other)).text, /Default — other /)
+  assert.match((await signed(otherTeam.id, users.other)).text, /Company — other /)
 })
 
 databaseTest('account signature settings: readers read, managers write, validated contact', async (t) => {

@@ -116,8 +116,9 @@
     ],
     "after": [
       "Ako nacrt kaže da će slanje podijeliti dokument ili video iz <strong>Dokumenata</strong>, slanje ili zakazivanje stvara poveznicu koju može otvoriti bilo tko. Da biste zaustavili rad te poveznice, otvorite <publicDocument>postavke dijeljenja dokumenta</publicDocument> i isključite <strong>Svatko s poveznicom može pregledavati</strong>.",
-      "Vlasnik ili administrator organizacije postavlja podnožje u <strong>Administracija</strong> › <strong>Adrese e-pošte</strong> › <strong>Potpis tvrtke</strong>. Počnite od dizajna ili upotrijebite <strong>Promijeni dizajn</strong>, zatim odaberite izgled, logotip, boju naglaska, razdjelnik, povezani banner i sitni tisak. U pojedinostima potpisa odaberite sliku da biste upotrijebili <strong>Dodaj poveznicu</strong> ili <strong>Opiši sliku</strong>. Uključite <strong>Koristi na svim adresama e-pošte</strong> da bi potpis bio zadani potpis tvrtke. Svaka adresa može sama odabrati pod <strong>Koristi potpis tvrtke</strong>.",
-      "Upišite svoje podatke za potpis u <strong>Vaše postavke</strong> › <strong>Profil</strong>."
+      "Vlasnik ili administrator organizacije postavlja podnožje u <strong>Administracija</strong> › <strong>Adrese e-pošte</strong> › <strong>Potpisi e-pošte</strong>. Počnite od dizajna ili upotrijebite <strong>Promijeni dizajn</strong>, zatim odaberite izgled, logotip, boju naglaska, razdjelnik, povezani banner i sitni tisak. U pojedinostima potpisa odaberite sliku da biste upotrijebili <strong>Dodaj poveznicu</strong> ili <strong>Opiši sliku</strong>. Uključite <strong>Koristi na svim adresama e-pošte</strong> da bi potpis bio zadani potpis tvrtke. Svaka adresa može sama odabrati pod <strong>Koristi potpis tvrtke</strong>.",
+      "Upišite svoje podatke za potpis u <strong>Vaše postavke</strong> › <strong>Profil</strong>.",
+      "Administratori organizacije mogu dodavati potpise za sve, a administratori tima za svoj tim. Odaberite potpis za taj tim u profilu ili pri pisanju e-pošte."
     ]
   },
   "translate": {

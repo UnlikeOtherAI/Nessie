@@ -116,8 +116,9 @@
     ],
     "after": [
       "Se o rascunho indicar que o envio vai partilhar um documento ou um vídeo de <strong>Documentos</strong>, enviar ou agendar cria uma ligação que qualquer pessoa pode abrir. Para desativar essa ligação, abra <publicDocument>os controlos de partilha do documento</publicDocument> e desative <strong>Qualquer pessoa com a ligação pode ver</strong>.",
-      "Um proprietário ou administrador da organização configura o rodapé em <strong>Admin</strong> › <strong>Endereços de email</strong> › <strong>Assinatura da empresa</strong>. Comece por um modelo ou use <strong>Alterar modelo</strong>, depois escolha um esquema, logótipo, cor de destaque, separador, banner com ligação e texto legal. Selecione uma imagem nos dados da assinatura para usar <strong>Adicionar ligação</strong> ou <strong>Descrever a imagem</strong>. Ative <strong>Usar em todos os endereços de email</strong> para a tornar a predefinição da empresa. Cada endereço pode fazer a sua escolha em <strong>Usar a assinatura da empresa</strong>.",
-      "Preencha os seus próprios dados de assinatura em <strong>As suas definições</strong> › <strong>Perfil</strong>."
+      "Um proprietário ou administrador da organização configura o rodapé em <strong>Admin</strong> › <strong>Endereços de email</strong> › <strong>Assinaturas de email</strong>. Comece por um modelo ou use <strong>Alterar modelo</strong>, depois escolha um esquema, logótipo, cor de destaque, separador, banner com ligação e texto legal. Selecione uma imagem nos dados da assinatura para usar <strong>Adicionar ligação</strong> ou <strong>Descrever a imagem</strong>. Ative <strong>Usar em todos os endereços de email</strong> para a tornar a predefinição da empresa. Cada endereço pode fazer a sua escolha em <strong>Usar a assinatura da empresa</strong>.",
+      "Preencha os seus próprios dados de assinatura em <strong>As suas definições</strong> › <strong>Perfil</strong>.",
+      "Os administradores da organização podem adicionar assinaturas para todos e os administradores de equipa para a sua equipa. Escolha a sua assinatura para esta equipa no perfil ou ao escrever um e-mail."
     ]
   },
   "translate": {

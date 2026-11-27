@@ -116,8 +116,9 @@
     ],
     "after": [
       "Hvis udkastet siger, at afsendelse deler et dokument eller en video fra <strong>Dokumenter</strong>, opretter afsendelse eller planlægning et link, som alle kan åbne. For at standse linket skal du åbne <publicDocument>dokumentets delingsindstillinger</publicDocument> og slå <strong>Alle med linket kan se</strong> fra.",
-      "En ejer eller administrator i organisationen opsætter sidefoden under <strong>Admin</strong> › <strong>E-mailadresser</strong> › <strong>Firmasignatur</strong>. Start fra et design, eller brug <strong>Skift design</strong>, og vælg derefter layout, logo, accentfarve, skillelinje, linket banner og småt tryk. Markér et billede i signaturoplysningerne for at bruge <strong>Tilføj link</strong> eller <strong>Beskriv billedet</strong>. Slå <strong>Brug på alle e-mailadresser</strong> til for at gøre den til firmaets standard. Hver adresse kan træffe sit eget valg under <strong>Brug firmasignaturen</strong>.",
-      "Udfyld dine egne signaturoplysninger under <strong>Dine indstillinger</strong> › <strong>Profil</strong>."
+      "En ejer eller administrator i organisationen opsætter sidefoden under <strong>Admin</strong> › <strong>E-mailadresser</strong> › <strong>E-mailsignaturer</strong>. Start fra et design, eller brug <strong>Skift design</strong>, og vælg derefter layout, logo, accentfarve, skillelinje, linket banner og småt tryk. Markér et billede i signaturoplysningerne for at bruge <strong>Tilføj link</strong> eller <strong>Beskriv billedet</strong>. Slå <strong>Brug på alle e-mailadresser</strong> til for at gøre den til firmaets standard. Hver adresse kan træffe sit eget valg under <strong>Brug firmasignaturen</strong>.",
+      "Udfyld dine egne signaturoplysninger under <strong>Dine indstillinger</strong> › <strong>Profil</strong>.",
+      "Organisationens administratorer kan tilføje signaturer til alle, og teamets administratorer kan tilføje dem til deres team. Vælg din signatur til teamet i din profil eller mens du skriver en e-mail."
     ]
   },
   "translate": {
