@@ -92,7 +92,6 @@
           "when": "매주 월요일 · 08:00",
           "chores": {
             "report": "#leadership에 주간 보고서 발송",
-            "invoices": "미납 청구서 독촉",
             "roadmap": "로드맵 문서 업데이트"
           },
           "chip": "38주차 완료 · 7일 후 다음 실행"

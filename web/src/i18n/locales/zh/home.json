@@ -92,7 +92,6 @@
           "when": "每周一 · 08:00",
           "chores": {
             "report": "向 #leadership 发送周报",
-            "invoices": "催收未付发票",
             "roadmap": "更新路线图文档"
           },
           "chip": "第 38 周已完成 · 7 天后再次运行"

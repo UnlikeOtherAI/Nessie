@@ -63,9 +63,9 @@
       },
       "finance": {
         "label": "Pénzügy",
-        "title": "Zárd le a könyveket éjszakázás nélkül.",
-        "summary": "A lejárt számlákat hétről hétre sürgeti, a te stílusodban.",
-        "stages": ["Hétfői ellenőrzés", "Megtalálja a lejártakat", "Megfogalmazza az emlékeztetőket", "Te jóváhagyod", "Befut a pénz"]
+        "title": "Nézd át a lejárt számlákat",
+        "summary": "Csatolj egy Pénzügy-exportot a lejárt számlák áttekintéséhez és a fizetési emlékeztetők megírásához.",
+        "stages": ["Csatold az exportot", "Megtalálja a lejártakat", "Megfogalmazza az emlékeztetőket"]
       },
       "operations": {
         "label": "Működés",
