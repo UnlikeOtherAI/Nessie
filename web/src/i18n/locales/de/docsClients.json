@@ -96,6 +96,7 @@
     ]
   },
   "financeCashReports": {
+    "text": ["Neue Exporte enthalten Anfangs- und Schlussbestände für den Zeitraum. Stornos verwenden den Wechselkurs vom Datum der ursprünglichen Buchung. Der Stichtag für Forderungen richtet sich nach der Zeitzone des Berichts."],
     "title": "Kassenberichte prüfen und einen Export für die Buchhaltung festschreiben",
     "steps": [
       "Suchen Sie unter <strong>Finanzen</strong> die <strong>Kontostände</strong> und wählen Sie <strong>Berichte</strong>. Legen Sie <strong>Von</strong> und <strong>Bis</strong> fest, wählen Sie optional eine Berichtswährung und dann <strong>Zeitraum anwenden</strong>.",
@@ -106,6 +107,12 @@
     "after": [
       "Der Export enthält Details der Kontoauszüge, die im ausgewählten Zeitraum enden, sowie Links zu deren Originalen. Er umfasst Forderungen und Lieferantenrechnungen bis zum Enddatum, soweit verfügbar. Der Export listet alle Abschnitte auf, die nicht aufgenommen werden konnten. Um einen gespeicherten Export mit Forderungen herunterzuladen, benötigen Sie Zugriff auf diese Datensätze.",
       "Für ein Team mit erfassten Forderungen können Sie einen Export einfrieren, bevor Sie ein Kassenkonto hinzufügen. Sie benötigen die Berechtigung, Kassenbuchungen anzuzeigen und zu erstellen, und die Berechtigung, die Forderungen des Teams zu lesen."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Buchhaltungsberichte",
+    "text": [
+      "Öffne Finanzen → Berichte → Buchhaltungsberichte und wähle einen Zeitraum. Öffne ein Konto, um die Buchungen hinter dem Saldo zu sehen. Berichte und Downloads enthalten die Buchungen bis zur angezeigten Buchungsnummer."
     ]
   },
   "financeReporting": {
