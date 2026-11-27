@@ -30,7 +30,7 @@
       "Přihlaste se u Microsoftu a souhlas potvrďte. Vrátíte se do Nessie a váš účet se objeví v části <strong>Účty</strong>."
     ],
     "after": [
-      "Chcete-li oprávnění přidat později, otevřete účet a vedle něj zvolte <strong>Udělit</strong>. <strong>Zablokovat</strong> ho v Nessie vypne."
+      "Chcete-li přístup později změnit, otevřete <strong>Oprávnění</strong> účtu. Volbou <strong>Udělit</strong> požádáte Microsoft o oprávnění nebo volbou <strong>Blokovat</strong> přístup v Nessie vypnete."
     ]
   },
   "products": {
@@ -77,6 +77,16 @@
       "Soubory se čtou, nekopírují se do Nessie, a soubor větší než 20 MB se nečte.",
       "Agenti mění jen sešity na vašem OneDrivu. Sešity v SharePointu mohou číst, ale ne měnit.",
       "Nessie čte vaši poštu v Outlooku, ale nikdy ji neposílá, nepřesouvá ani nemaže."
+    ]
+  },
+  "recovery": {
+    "title": "Obnovte přístup nebo změňte účty Microsoft",
+    "items": [
+      "Pokud účet uvádí <strong>Vyžaduje opětovnou autorizaci</strong>, otevřete ho v <strong>Vaše nastavení › Připojené účty</strong>. V části <strong>Stav a data</strong> zvolte <strong>Znovu se přihlásit k Microsoftu</strong> a použijte stejný účet.",
+      "Pokud oprávnění uvádí <strong>Vyžaduje schválení administrátorem</strong>, požádejte svého administrátora Microsoftu 365, aby Nessie pro organizaci schválil. Potom se vraťte do <strong>Oprávnění</strong> a požádejte znovu.",
+      "Oprávnění označená <strong>Blokováno zde</strong> zůstanou zablokovaná i po dalším přihlášení k Microsoftu. Volbou <strong>Odblokovat</strong> umožníte agentům znovu jedno použít.",
+      "Chcete-li připojit jiný účet, otevřete <strong>Aplikace › Microsoft 365</strong> a zvolte <strong>Přihlásit se jiným účtem Microsoft</strong>.",
+      "Chcete-li připojení odebrat, otevřete účet v <strong>Vaše nastavení › Připojené účty</strong> a v části <strong>Stav a data</strong> zvolte <strong>Odpojit</strong>. Chcete-li oprávnění Nessie odvolat i u Microsoftu, odeberte Nessie ze svého účtu Microsoft."
     ]
   }
 }

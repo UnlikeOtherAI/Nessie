@@ -67,15 +67,10 @@
       "title": "Dokumentace Nessie",
       "summary": "Jak pracovat s Nessie a jejími agenty, nastavit je a propojit s nástroji, které už používáte."
     },
-    "usingNessie": {
-      "navLabel": "Používání Nessie",
-      "title": "Jak používat Nessie",
-      "summary": "Najděte svou práci, vyhledávejte ve svém týmu, projděte si upozornění a najděte pomoc v Nessie."
-    },
     "installation": {
-      "navLabel": "Firemní hosting",
-      "title": "Hosting Nessie pro firemní zákazníky",
-      "summary": "Nasazení platformy Nessie na infrastruktuře vaší organizace pro firemní použití. Chcete-li připojit osobní nebo týmový počítač, nainstalujte si místo toho Nessie Computer."
+      "navLabel": "Začínáme",
+      "title": "Začněte s Nessie",
+      "summary": "Přihlaste se do Nessie Cloud, najděte svůj tým nebo jako podnikový zákazník nasaďte platformu Nessie na infrastrukturu své organizace."
     },
     "api": {
       "navLabel": "API",
@@ -251,6 +246,11 @@
       "navLabel": "Lidé",
       "title": "Lidé ve vašem týmu",
       "summary": "Zjistěte, kdo je ve vašem týmu, pozvěte nového člověka a spravujte všechny v organizaci."
+    },
+    "usingNessie": {
+      "title": "Jak používat Nessie",
+      "summary": "Najděte svou práci, vyhledávejte ve svém týmu, projděte si upozornění a najděte pomoc v Nessie.",
+      "navLabel": "Používání Nessie"
     },
     "yourSettings": {
       "navLabel": "Vaše nastavení",

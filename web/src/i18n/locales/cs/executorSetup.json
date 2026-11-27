@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computer připojí počítač, který vlastníte, k Nessie. Nainstalujte ho pod účtem operačního systému, jehož soubory a programy má používat.",
+  "intro": "Nainstalujte Nessie Computer na počítač, který bude práci provádět, pod účtem vlastníka složek a programů, které chcete používat. Připojí se k vašemu týmu Nessie. Samotné hostování platformy Nessie je samostatné podnikové nastavení.",
   "downloads": "Ke stažení",
   "guide": "Instalace Nessie Computer",
   "macos": {
@@ -9,19 +9,53 @@
   },
   "windows": {
     "heading": "Nessie Computer pro Windows",
-    "body": "Vyžaduje Windows 10 22H2 nebo novější, x64. Otevřete MSI, potvrďte instalaci a spusťte Nessie Computer z nabídky Start. Ikona může být mezi skrytými ikonami oznamovací oblasti."
+    "body": "Vyžaduje Windows 10 22H2 nebo novější, x64. Otevřete MSI a před schválením ověřte, že vydavatelem je UnlikeOtherAI s.r.o. Otevřete Nessie Computer ze Startu. Jeho ikona může být mezi skrytými ikonami v oznamovací oblasti."
   },
-  "linux": "Stáhněte odpovídající balíček pro Linux ze stránky vydání a spusťte příkaz ze složky, kam jste jej uložili.",
+  "linux": "Stáhněte balíček x64 a spusťte příkaz ze složky, do které jste ho uložili. Nastavení Linuxu používá příkazový řádek.",
   "debianHeading": "Debian a Ubuntu",
   "fedoraHeading": "Fedora",
-  "linuxServices": "Linuxové služby na pozadí vyžadují systemd. Balíčky obsahují běhové prostředí; APT nebo DNF nainstalují Git a tmux jako závislosti.",
+  "linuxServices": "Ve Fedoře použijte x64 RPM. Služby Linuxu na pozadí vyžadují systemd. Balíčky obsahují běhové prostředí a APT nebo DNF nainstaluje Git a tmux.",
   "cli": "Po instalaci otevřete nový terminál a ověřte příkaz.",
   "pair": {
     "heading": "Připojte tým",
-    "intro": "Pomocí kódu z aplikace přidejte počítač do požadovaného týmu v Nessie. Než agenti začnou pracovat, zkontrolujte oprávnění. U podnikového serveru s vlastní adresou zkopírujte adresu z části Administrace › Počítače.",
-    "permissions": "Nový tým může spouštět aplikace od UnlikeOtherAI, Claude Code, Codex a T3 Code; jakýkoli jiný program se nejdřív zeptá vás na počítači, kde odpovíte Povolit jednou, Vždy povolit, nebo Nepovolit. Každá místní aplikace nainstalovaná na počítači je použitelná, dokud ji nevypnete. Složky, programy, webové stránky a místní aplikace se nastavují jen na tomto počítači, v části Přístup, a Nessie je nemůže změnit. Nessie rozhoduje, které lidi a agenty v týmu ho smějí používat. Změny platí hned, bez restartu.",
+    "intro": "Přihlaste se do Nessie a vyberte tým, který chcete připojit. Pokud vaši organizaci hostuje Nessie, otevřete na serverové adrese <strong>Administrace</strong> › <strong>Počítače</strong> › <strong>Přidat počítač</strong>.",
+    "permissions": "V Nessie Computer vyberte tým a otevřete <strong>Přístup</strong>. Ve <strong>Složkách</strong> přidejte složky, které agenti potřebují. V části <strong>Programy</strong> použijte <strong>Jen tyto programy</strong> k omezení programů, které poběží pod vaším účtem. Pro tento tým zkontrolujte také <strong>Weby</strong> a <strong>Místní aplikace</strong>. Na příkazovém řádku použijte níže uvedené příkazy pro přístup. V Nessie použijte karty počítače <strong>Lidé</strong> a <strong>Agenti</strong> a rozhodněte, kdo ho může používat.",
     "next": "Dál mu zadejte práci: <development>Vývoj</development> ukazuje, jak nechat agenta počítač použít, poslat mu úkoly a odpovídat na jeho programátorské relace. Chcete-li na něm spouštět agenty s Codexem, Claude Code nebo modelem, který tam hostujete, viz <localModels>modely AI na vašich vlastních počítačích</localModels>.",
-    "recovery": "Při opětovném přidání stejného týmu se zachová jeho stávající připojení a oprávnění. Zrušení se dokončí automaticky po obnovení spojení. Ve Windows se Claude Code a Codex nainstalované přes npm rozpoznají automaticky."
+    "steps": [
+      "Na Macu nebo Windows otevřete Nessie Computer a zvolte <strong>Přidat další tým</strong>. Zkopírujte osmimístný kód. U vlastního serveru organizace nejprve zvolte <strong>Vlastní server Nessie</strong> a zadejte jeho adresu. V Linuxu spusťte níže uvedený příkaz.",
+      "V Nessie přejděte do <strong>Administrace</strong> › <strong>Počítače</strong> a zvolte <strong>Přidat počítač</strong>, nebo v dialogu párování zvolte <strong>Otevřít Nessie a dokončit</strong>.",
+      "Zadejte kód a zvolte <strong>Pokračovat</strong>. Zkontrolujte název počítače a vybraný tým a potom zvolte <strong>Připojit</strong>. Kód funguje jednou a vyprší po deseti minutách. Pokud vyprší, zvolte v Nessie Computer <strong>Získat nový kód</strong>.",
+      "Nechte Nessie Computer otevřený a počítač probuzený, zatímco Nessie testuje připojení. Když uvidíte <strong>Počítač připojen</strong>, zkontrolujte zobrazené složky a programy."
+    ],
+    "desktop": "V Nessie Desktop pro Windows nebo Linux zvolte na kartě instalace <strong>Připojit tento počítač</strong>, pokud je tato možnost dostupná, a připojte používané zařízení."
   },
-  "startupHeading": "Spuštění, stav a aktualizace"
+  "startupHeading": "Spuštění, stav a aktualizace",
+  "reconnect": {
+    "title": "Dostaňte počítač znovu online",
+    "text": [
+      "V Nessie otevřete <computers>Počítače</computers> a vyberte zařízení. Zkontrolujte jeho stav a kdy bylo naposledy zaznamenáno."
+    ],
+    "terms": [
+      {
+        "term": "Offline",
+        "meaning": "Probuďte počítač, zkontrolujte síťové připojení a otevřete Nessie Computer. Vyberte dotčený tým. Pokud se zobrazuje <strong>Pozastaveno</strong>, zvolte <strong>Pokračovat</strong>. Pokud vás Nessie Computer vyzve k <strong>Opětovnému připojení</strong>, postupujte podle výzvy. V Linuxu použijte <code>nessie-computer status</code>."
+      },
+      {
+        "term": "Vypnuto",
+        "meaning": "V Nessie otevřete <strong>Vypnout nebo odebrat</strong> a zvolte <strong>Zapnout</strong>. Pokud byl počítač pozastaven místně, obnovte ho na zařízení."
+      },
+      {
+        "term": "Odpojeno",
+        "meaning": "Počítač znovu spárujte. Předchozí připojení a jeho oprávnění nelze obnovit."
+      },
+      {
+        "term": "Problém",
+        "meaning": "Na dotčeném počítači otevřete Nessie Computer a přečtěte si zprávu pro tento tým. Pokud selhala změna místního nastavení, po výzvě použijte <strong>Zkusit znovu</strong>."
+      }
+    ],
+    "after": [
+      "Pokud přidáte tým, který je už připojený, Nessie Computer otevře jeho existující připojení a ponechá jeho oprávnění. Pokud párování zrušíte v režimu offline, dialog můžete zavřít. Zrušení se dokončí po návratu připojení."
+    ]
+  },
+  "startup": "Na Macu a Windows použijte <strong>Nastavení</strong> › <strong>Otevřít Nessie Computer při přihlášení</strong>, pokud chcete spouštění při přihlášení. <strong>Restartovat tým po zastavení</strong> restartuje přerušené připojení. Tým, který pozastavíte, zůstane pozastavený, dokud ho neobnovíte."
 }
