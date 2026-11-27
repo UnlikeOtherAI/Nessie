@@ -15,6 +15,7 @@ export const tags: Record<string, (children: ReactNode) => ReactNode> = {
   linuxState: literal('~/.local/state/nessie-executor/'),
   macLog: literal('~/Library/Logs/NessieExecutor/<executorId>.log'),
   setup: (children) => <LocalLink to="/docs/executor-setup">{children}</LocalLink>,
+  recovery: (children) => <LocalLink to="/docs/executor-setup#connection-recovery">{children}</LocalLink>,
   windowsLog: literal('%ProgramData%\\Nessie Executor\\logs\\service.log'),
   windowsState: literal('%ProgramData%\\Nessie Executor'),
 }
