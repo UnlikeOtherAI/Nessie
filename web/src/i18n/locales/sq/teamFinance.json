@@ -11,11 +11,15 @@
   },
   "receipts": {
     "title": "Gjeni dëftesën pas një shpenzimi",
-    "text": "Një kolegë ka regjistruar tashmë një biletë treni. Lidhni dëftesën me atë shpenzim dhe skedari origjinal qëndron me regjistrimin. Nëse dikush ngarkon sërish të njëjtin skedar, mund të hapë kopjen e ruajtur. Për një faturë furnitori të paguar me këste, hapeni faturën për të parë çdo pagesë dhe shumën që mbetet për t’u paguar."
+    "text": "Një kolegë ka regjistruar tashmë një biletë treni. Lidhni dëftesën me atë shpenzim dhe skedari origjinal qëndron me regjistrimin. Nëse ngarkoni përsëri një origjinal që e keni ruajtur vetë, mund ta rihapni dëftesën për sa kohë keni qasje në të. Për një faturë furnitori të paguar me këste, hapeni faturën për të parë çdo pagesë dhe shumën që mbetet për t’u paguar."
   },
   "bank": {
     "title": "Mbyllni librat sipas ekstraktit bankar",
     "text": "Importoni CSV-në e bankës dhe përputhni rreshtat e saj me transaksionet e llogarisë suaj të arkës. Kur bilancet përputhen dhe rreshtat janë kontabilizuar, mund ta mbyllni ekstraktin. Nëse më vonë vjen një korrigjim, rihapeni me arsye. Mbyllja e mëparshme mbetet në histori."
+  },
+  "accounting": {
+    "title": "Pasqyrat kontabël",
+    "text": "Hapni <strong>Financat → Raportet → Pasqyrat kontabël</strong> dhe zgjidhni periudhën. Bilanci provues, pasqyra e fitimit dhe humbjes dhe bilanci përfshijnë vetëm regjistrimet e kontabilizuara. Zgjidhni <strong>Mbajeni këtë version në lidhje</strong> ose shkarkojeni si CSV ose JSON."
   },
   "schedules": {
     "title": "Vendosni kur të regjistroni qiranë e muajit të ardhshëm",

@@ -11,11 +11,15 @@
   },
   "receipts": {
     "title": "Find kvitteringen bag en udgift",
-    "text": "En kollega har allerede registreret en togbillet. Knyt kvitteringen til udgiften, så bliver den oprindelige fil liggende ved posten. Hvis nogen uploader den samme fil igen, kan de åbne den gemte kopi. Ved en leverandørregning, der betales i rater, åbner du regningen for at se hver betaling og det beløb, der stadig skal betales."
+    "text": "En kollega har allerede registreret en togbillet. Knyt kvitteringen til udgiften, så bliver den oprindelige fil liggende ved posten. Hvis du uploader en original, du selv har gemt, igen, kan du genåbne kvitteringen, så længe du stadig har adgang til den. Ved en leverandørregning, der betales i rater, åbner du regningen for at se hver betaling og det beløb, der stadig skal betales."
   },
   "bank": {
     "title": "Luk bøgerne mod kontoudskriften",
     "text": "Importér bankens CSV-fil, og match linjerne med transaktionerne på din kassekonto. Når saldiene stemmer, og alle linjer er behandlet, kan du lukke udskriften. Kommer der senere en rettelse, genåbner du den med en begrundelse. Den tidligere lukning bliver liggende i historikken."
+  },
+  "accounting": {
+    "title": "Regnskabsopgørelser",
+    "text": "Åbn <strong>Finans → Rapporter → Regnskabsopgørelser</strong>, og vælg en periode. Saldobalancen, resultatopgørelsen og balancen omfatter kun bogførte poster. Vælg <strong>Behold denne version i linket</strong>, eller download den som CSV eller JSON."
   },
   "schedules": {
     "title": "Bestem, hvornår næste måneds husleje bogføres",

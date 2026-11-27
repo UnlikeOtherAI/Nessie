@@ -11,11 +11,15 @@
   },
   "receipts": {
     "title": "Raskite išlaidoms priklausantį kvitą",
-    "text": "Kolega jau įregistravo traukinio bilieto kainą. Susiekite kvitą su šia išlaida, o originalus failas liks prie įrašo. Jei kas nors vėl įkels tą patį failą, galės atidaryti išsaugotą kopiją. Tiekėjo sąskaitai, apmokamai dalimis, atidarykite sąskaitą ir pamatysite kiekvieną mokėjimą bei dar likusią sumą."
+    "text": "Kolega jau įregistravo traukinio bilieto kainą. Susiekite kvitą su šia išlaida, o originalus failas liks prie įrašo. Jei vėl įkelsite savo pačių išsaugotą originalą, galėsite atverti kvitą, kol turėsite prieigą prie jo. Tiekėjo sąskaitai, apmokamai dalimis, atidarykite sąskaitą ir pamatysite kiekvieną mokėjimą bei dar likusią sumą."
   },
   "bank": {
     "title": "Uždarykite apskaitą pagal banko išrašą",
     "text": "Importuokite banko CSV failą ir sutapatinkite jo eilutes su pinigų sąskaitos operacijomis. Kai likučiai sutampa ir eilutės apskaitytos, išrašą galite uždaryti. Jei vėliau gausite korekciją, atidarykite jį iš naujo nurodydami priežastį. Ankstesnis uždarymas lieka istorijoje."
+  },
+  "accounting": {
+    "title": "Apskaitos ataskaitos",
+    "text": "Atverkite <strong>Finansai → Ataskaitos → Apskaitos ataskaitos</strong> ir pasirinkite laikotarpį. Bandomajame balanse, pelno (nuostolių) ataskaitoje ir balanse pateikiami tik užregistruoti apskaitos įrašai. Pasirinkite <strong>Išsaugoti šią versiją nuorodoje</strong> arba atsisiųskite versiją CSV ar JSON formatu."
   },
   "schedules": {
     "title": "Nuspręskite, kada įrašyti kito mėnesio nuomą",

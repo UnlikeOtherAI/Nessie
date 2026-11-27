@@ -11,11 +11,15 @@
   },
   "receipts": {
     "title": "Temukan kwitansi di balik biaya",
-    "text": "Rekan Anda sudah mencatat biaya tiket kereta. Tautkan kwitansi ke biaya itu, dan berkas aslinya tetap tersimpan bersama catatannya. Jika ada yang mengunggah berkas yang sama lagi, mereka bisa membuka salinan yang tersimpan. Untuk tagihan pemasok yang dibayar secara cicilan, buka tagihannya untuk melihat setiap pembayaran dan jumlah yang belum dibayar."
+    "text": "Rekan Anda sudah mencatat biaya tiket kereta. Tautkan kwitansi ke biaya itu, dan berkas aslinya tetap tersimpan bersama catatannya. Jika Anda mengunggah ulang berkas asli yang Anda simpan sendiri, Anda dapat membuka kembali kwitansinya selama masih memiliki akses. Untuk tagihan pemasok yang dibayar secara cicilan, buka tagihannya untuk melihat setiap pembayaran dan jumlah yang belum dibayar."
   },
   "bank": {
     "title": "Tutup pembukuan dengan rekening koran bank",
     "text": "Impor CSV dari bank dan cocokkan barisnya dengan transaksi di rekening kas Anda. Saat saldonya sama dan semua baris sudah diperhitungkan, Anda bisa menutup rekening koran. Jika koreksi datang kemudian, buka kembali dengan alasan. Penutupan sebelumnya tetap ada di riwayat."
+  },
+  "accounting": {
+    "title": "Laporan akuntansi",
+    "text": "Buka <strong>Keuangan → Laporan → Laporan akuntansi</strong> dan pilih periode. Neraca saldo, laporan laba rugi, dan neraca hanya memuat entri jurnal yang telah dibukukan. Pilih <strong>Pertahankan versi ini dalam tautan</strong> atau unduh versi tersebut sebagai CSV atau JSON."
   },
   "schedules": {
     "title": "Tentukan kapan mencatat sewa bulan depan",

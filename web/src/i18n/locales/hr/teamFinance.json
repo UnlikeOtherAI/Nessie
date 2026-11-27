@@ -11,11 +11,15 @@
   },
   "receipts": {
     "title": "Pronađite potvrdu iza troška",
-    "text": "Kolega je već evidentirao kartu za vlak. Povežite potvrdu s tim troškom i izvorna datoteka ostaje uz unos. Ako netko ponovno učita istu datoteku, može otvoriti spremljenu kopiju. Za račun dobavljača plaćen na obroke otvorite račun da vidite svaku uplatu i iznos koji još treba platiti."
+    "text": "Kolega je već evidentirao kartu za vlak. Povežite potvrdu s tim troškom i izvorna datoteka ostaje uz unos. Ako ponovno učitate original koji ste sami spremili, možete otvoriti potvrdu dok god joj imate pristup. Za račun dobavljača plaćen na obroke otvorite račun da vidite svaku uplatu i iznos koji još treba platiti."
   },
   "bank": {
     "title": "Zatvorite knjige prema bankovnom izvodu",
     "text": "Uvezite CSV datoteku banke i uskladite retke s transakcijama na vašem novčanom računu. Kad se salda podudaraju i svi su retci obračunati, možete zatvoriti izvod. Ako kasnije stigne ispravak, ponovno ga otvorite uz obrazloženje. Ranije zatvaranje ostaje u povijesti."
+  },
+  "accounting": {
+    "title": "Računovodstveni izvještaji",
+    "text": "Otvorite <strong>Financije → Izvještaji → Računovodstveni izvještaji</strong> i odaberite razdoblje. Bruto bilanca, račun dobiti i gubitka i bilanca obuhvaćaju samo proknjižene stavke. Odaberite <strong>Zadrži ovu verziju u poveznici</strong> ili preuzmite verziju kao CSV ili JSON."
   },
   "schedules": {
     "title": "Odlučite kada ćete evidentirati stanarinu za sljedeći mjesec",

@@ -11,11 +11,15 @@
   },
   "receipts": {
     "title": "Retrouvez le justificatif d’une dépense",
-    "text": "Un collègue a déjà enregistré un billet de train. Associez le justificatif à cette dépense : le fichier d’origine reste attaché à l’écriture. Si quelqu’un importe à nouveau le même fichier, il peut ouvrir la copie enregistrée. Pour une facture fournisseur réglée en plusieurs fois, ouvrez-la pour voir chaque paiement et le montant restant à payer."
+    "text": "Un collègue a déjà enregistré un billet de train. Associez le justificatif à cette dépense : le fichier d’origine reste attaché à l’écriture. Si vous importez à nouveau un original que vous avez vous-même enregistré, vous pouvez rouvrir le justificatif tant que vous y avez accès. Pour une facture fournisseur réglée en plusieurs fois, ouvrez-la pour voir chaque paiement et le montant restant à payer."
   },
   "bank": {
     "title": "Clôturez les comptes avec le relevé bancaire",
     "text": "Importez le fichier CSV de la banque et rapprochez ses lignes des opérations de votre compte de trésorerie. Lorsque les soldes concordent et que toutes les lignes sont justifiées, vous pouvez clôturer le relevé. Si une correction arrive plus tard, rouvrez-le en indiquant un motif. La clôture précédente reste dans l’historique."
+  },
+  "accounting": {
+    "title": "États comptables",
+    "text": "Ouvrez <strong>Finance → Rapports → États comptables</strong> et choisissez une période. La balance générale, le compte de résultat et le bilan couvrent uniquement les écritures comptabilisées. Choisissez <strong>Conserver cette version dans le lien</strong> ou téléchargez-la au format CSV ou JSON."
   },
   "schedules": {
     "title": "Décidez quand enregistrer le loyer du mois prochain",
