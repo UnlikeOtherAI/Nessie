@@ -23,3 +23,11 @@ export const requireBooksAccess = async (db: PrismaClient | Prisma.TransactionCl
 }
 export const canAdminBooks = async (db: PrismaClient | Prisma.TransactionClient, actor: AuthorizedActionContext) =>
   (await checkPolicy(db, financePolicyActor(actor), 'finance_books', 'admin')).allowed
+
+/** This admits a request for review. The human-only effect still uses requireBooksAccess. */
+export const requireBooksProposalAdmin = async (db: PrismaClient | Prisma.TransactionClient,
+  actor: AuthorizedActionContext) => {
+  const canonical = await requireFinanceHumanAccess(db, actor, reject)
+  if (!await canAdminBooks(db, canonical)) return booksFailure(403, 'policy_admin_denied')
+  return canonical
+}

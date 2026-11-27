@@ -17,7 +17,9 @@ const review = z.object({ decision: z.enum(['approved', 'declined']),
 const empty = z.object({}).strict()
 
 /** Re-admit the stored program's exact team. The check never becomes the effect's actor. */
-const verifyOrigin = (deps: RouteDeps, human: AuthorizedActionContext): FinanceProposalGrantCheck =>
+export const verifyFinanceProposalOrigin = (
+  deps: RouteDeps, human: AuthorizedActionContext,
+): FinanceProposalGrantCheck =>
   async credentialId => verifyCredentialTeam(deps, human, credentialId)
 
 async function verifyCredentialTeam(deps: RouteDeps, human: AuthorizedActionContext, credentialId: string) {
@@ -65,7 +67,8 @@ export function registerFinanceProposalRoutes(app: FastifyInstance, deps: RouteD
     const body = parse(review, request.body, reply)
     if (!body) return undefined
     const service = await financeProposalFor(deps.prisma, actor, target.proposalId)
+    if (service.view.resourceType === 'finance_books') throw new FinanceNativeAccessError('person_required')
     return service.decide(deps.prisma, actor, target.proposalId, body.decision, body.intentHash,
-      verifyOrigin(deps, actor))
+      verifyFinanceProposalOrigin(deps, actor))
   }))
 }

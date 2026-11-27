@@ -9,14 +9,15 @@ type Proposal = { id: string; organizationId: string; teamId: string; intentHash
 
 /** The owning Finance record supplies its strict review schema and record match. */
 export function useFinanceProposalReview<T extends Proposal>({
-  key, listPath, proposalId, schema, matches, onCompleted,
+  key, listPath, proposalId, schema, matches, onCompleted, submitDecision,
 }: {
   key: readonly unknown[]
   listPath: string
   proposalId?: string
   schema: z.ZodType<T>
   matches: (row: T) => boolean
-  onCompleted: () => void
+  onCompleted: (result: T) => void
+  submitDecision?: (row: T, decision: 'approved' | 'declined') => Promise<unknown>
 }) {
   const api = useApiClient()
   const admission = useFinancePageAdmission()
@@ -39,11 +40,12 @@ export function useFinanceProposalReview<T extends Proposal>({
     setSaving(true)
     setFailure(undefined)
     try {
-      const result = await runInAdmittedTeamContent(scope, async () => schema.parse(
-        await api.post(`${path}${row.id}/decision`, { decision, intentHash: row.intentHash })))
+      const result = await runInAdmittedTeamContent(scope, async () => schema.parse(submitDecision
+        ? await submitDecision(row, decision)
+        : await api.post(`${path}${row.id}/decision`, { decision, intentHash: row.intentHash })))
       if (!accepted(result) || result.id !== row.id) throw new Error('Proposal scope mismatch')
       setActive(row.id)
-      if (result.status === 'completed') onCompleted()
+      if (result.status === 'completed') onCompleted(result)
       proposals.refetch()
     } catch (error) {
       setFailure({ error })

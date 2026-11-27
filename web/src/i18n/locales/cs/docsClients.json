@@ -3,7 +3,8 @@
     "title": "Práce s financemi týmu",
     "text": [
       "Vyberte svůj tým a v hlavní navigaci otevřete <strong>Finance</strong>. Každý tým má vlastní záznamy. Vaše přístupová práva v daném týmu určují, co můžete zobrazit a měnit.",
-      "<strong>Ukázka s příklady záznamů</strong> je prohlídka o 547 obrazovkách s fiktivními daty. Do týmové pokladní knihy zapisujete peněžní pohyby, které už proběhly. I zápis převodu zaznamenává pohyb pouze ve vašich účetních knihách."
+      "<strong>Ukázka s příklady záznamů</strong> je prohlídka o 547 obrazovkách s fiktivními daty. Do týmové pokladní knihy zapisujete peněžní pohyby, které už proběhly. I zápis převodu zaznamenává pohyb pouze ve vašich účetních knihách.",
+      "Pokud připojený program požádá o změnu správy účetnictví v Xeru, otevřete <strong>Aplikace</strong> › <strong>Xero</strong> › <strong>Přehled</strong>. Vyberte připojení týmu, zkontrolujte organizaci v Xeru a žádost potvrďte nebo zamítněte. Finance v Nessie fungují i bez Xera."
     ],
     "items": [
       "<financeClientBalance>Zkontrolujte zůstatek klienta</financeClientBalance>",

@@ -3,7 +3,8 @@
     "title": "Praca z finansami zespołu",
     "text": [
       "Wybierz zespół i otwórz <strong>Finanse</strong> w głównej nawigacji. Każdy zespół ma własne rekordy. Twój dostęp w tym zespole określa, co możesz zobaczyć i zmienić.",
-      "<strong>Demo z przykładowymi rekordami</strong> to przewodnik składający się z 547 ekranów z fikcyjnymi danymi. W księdze kasowej zespołu rejestrujesz pieniądze, które już się przemieściły. Nawet wpis przelewu odnotowuje jedynie przepływ w Twoich księgach."
+      "<strong>Demo z przykładowymi rekordami</strong> to przewodnik składający się z 547 ekranów z fikcyjnymi danymi. W księdze kasowej zespołu rejestrujesz pieniądze, które już się przemieściły. Nawet wpis przelewu odnotowuje jedynie przepływ w Twoich księgach.",
+      "Jeśli połączony program prosi o zmianę własności ksiąg w Xero, otwórz <strong>Aplikacje</strong> › <strong>Xero</strong> › <strong>Przegląd</strong>. Wybierz połączenie zespołu, sprawdź organizację w Xero, a następnie potwierdź lub odrzuć wniosek. Finanse Nessie działają także bez Xero."
     ],
     "items": [
       "<financeClientBalance>Sprawdź saldo klienta</financeClientBalance>",
