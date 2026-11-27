@@ -349,7 +349,8 @@
   "financeGeneralLedger": {
     "title": "Registru contabil general",
     "text": [
-      "Deschide <strong>Finance › General ledger</strong> și alege moneda și data de început. Adaugă conturile și înregistrează soldurile inițiale la acea dată. Verifică documentele și cursurile de schimb înainte de înregistrare, stornează când e nevoie și închide perioada verificată."
+      "Deschide <strong>Finance › General ledger</strong> și alege moneda și data de început. Adaugă conturile și înregistrează soldurile inițiale la acea dată. Verifică documentele și cursurile de schimb înainte de înregistrare, stornează când e nevoie și închide perioada verificată.",
+      "Verifică propunerile programelor în registrul general. Verifică documentele neînregistrate înainte de închidere și înregistrează ajustările ulterioare într-o perioadă deschisă."
     ]
   }
 }

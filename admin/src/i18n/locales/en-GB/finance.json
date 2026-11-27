@@ -1651,6 +1651,13 @@
     "postedLater": "Posted after this report",
     "sourceReportPin": "These are current source records. Posting status is compared with journal sequence {{sequence}}.",
     "moreMatches": "More records share this date and amount. Review the original records before posting.",
+    "proposals": "Ledger approvals",
+    "viewPosting": "View saved record",
+    "closeCoverage": "Unposted source records from {{from}} to {{until}} ({{count}})",
+    "acknowledgeCloseCoverage": "I’ve reviewed the unposted source records for this close.",
+    "priorPeriodHelp": "This source belongs to a closed period. Record the adjustment on an open date and explain why.",
+    "priorPeriodReason": "Reason for the adjustment",
+    "sourceDate": "Original source date",
     "errors": {
       "invalid": "Check the account codes, amounts and accounting date.",
       "unbalanced": "Debit and credit totals must match.",

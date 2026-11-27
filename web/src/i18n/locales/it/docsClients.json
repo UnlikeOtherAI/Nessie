@@ -349,7 +349,8 @@
   "financeGeneralLedger": {
     "title": "Libro mastro",
     "text": [
-      "Apri <strong>Finanza › Libro mastro</strong> e scegli la valuta e la prima data contabile. Aggiungi i conti e contabilizza i saldi di apertura in quella data. Controlla i documenti e i tassi di cambio prima di contabilizzare. Dopo il controllo chiudi il periodo e registra eventuali storni in un periodo aperto."
+      "Apri <strong>Finanza › Libro mastro</strong> e scegli la valuta e la prima data contabile. Aggiungi i conti e contabilizza i saldi di apertura in quella data. Controlla i documenti e i tassi di cambio prima di contabilizzare. Dopo il controllo chiudi il periodo e registra eventuali storni in un periodo aperto.",
+      "Esamina le proposte dei programmi nel libro mastro. Controlla i documenti non contabilizzati prima della chiusura e registra le rettifiche successive in un periodo aperto."
     ]
   }
 }

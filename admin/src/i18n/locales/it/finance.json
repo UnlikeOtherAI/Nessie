@@ -1651,6 +1651,13 @@
     "postedLater": "Contabilizzato dopo questo prospetto",
     "sourceReportPin": "I documenti sono quelli attuali. Lo stato di contabilizzazione è confrontato con la registrazione numero {{sequence}}.",
     "moreMatches": "Altri documenti hanno la stessa data e lo stesso importo. Controlla gli originali prima di contabilizzare.",
+    "proposals": "Approvazioni del libro mastro",
+    "viewPosting": "Visualizza il record salvato",
+    "closeCoverage": "Documenti non contabilizzati dal {{from}} al {{until}} ({{count}})",
+    "acknowledgeCloseCoverage": "Ho esaminato i documenti non contabilizzati per questa chiusura.",
+    "priorPeriodHelp": "Il documento appartiene a un periodo chiuso. Contabilizza la rettifica in una data di un periodo aperto e indica il motivo.",
+    "priorPeriodReason": "Motivo della rettifica",
+    "sourceDate": "Data originale del documento",
     "errors": {
       "invalid": "Verifica i codici conto, gli importi e la data contabile.",
       "unbalanced": "I totali del dare e dell’avere devono coincidere.",

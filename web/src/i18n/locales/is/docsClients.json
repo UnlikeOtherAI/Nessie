@@ -349,7 +349,8 @@
   "financeGeneralLedger": {
     "title": "Fjárhagsbók",
     "text": [
-      "Opnaðu <strong>Finance › General ledger</strong> og veldu gjaldmiðil og upphafsdag. Bættu við reikningum og bókaðu upphafsstöðu á þeim degi. Yfirfarðu færslur og gengi fyrir bókun, bakfærðu eftir þörfum og lokaðu yfirförnu tímabili."
+      "Opnaðu <strong>Finance › General ledger</strong> og veldu gjaldmiðil og upphafsdag. Bættu við reikningum og bókaðu upphafsstöðu á þeim degi. Yfirfarðu færslur og gengi fyrir bókun, bakfærðu eftir þörfum og lokaðu yfirförnu tímabili.",
+      "Farðu yfir tillögur forrita í aðalbók. Yfirfarðu óbókuð fylgiskjöl fyrir lokun og bókaðu síðari leiðréttingar á opnu tímabili."
     ]
   }
 }

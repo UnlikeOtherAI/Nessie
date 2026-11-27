@@ -349,7 +349,8 @@
   "financeGeneralLedger": {
     "title": "Mórleabhar ginearálta",
     "text": [
-      "Oscail <strong>Finance › General ledger</strong> agus roghnaigh airgeadra agus dáta tosaithe. Cuir cuntais leis agus postáil na hiarmhéideanna tosaigh ar an dáta sin. Seiceáil na taifid agus na rátaí malairte sula bpostálann tú. Aisiompaigh iontrálacha de réir mar is gá agus dún an tréimhse a ndearnadh athbhreithniú uirthi."
+      "Oscail <strong>Finance › General ledger</strong> agus roghnaigh airgeadra agus dáta tosaithe. Cuir cuntais leis agus postáil na hiarmhéideanna tosaigh ar an dáta sin. Seiceáil na taifid agus na rátaí malairte sula bpostálann tú. Aisiompaigh iontrálacha de réir mar is gá agus dún an tréimhse a ndearnadh athbhreithniú uirthi.",
+      "Déan athbhreithniú ar mholtaí ó chláir sa mhórleabhar ginearálta. Seiceáil taifid foinse nár postáladh roimh an dúnadh agus taifead aon choigeartú níos déanaí i dtréimhse oscailte."
     ]
   }
 }
