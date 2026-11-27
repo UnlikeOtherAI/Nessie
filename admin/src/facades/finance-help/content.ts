@@ -21,6 +21,7 @@ export type FinanceHelpPageContent = {
 export const FINANCE_HELP_NAMESPACES = [
   'financeHelp', 'finance', 'financeNativeSummary', 'financeNativeDocuments', 'financeNativeSettlements',
   'financeNativeIssuer', 'financeNativeActions', 'financeNativeDelivery',
+  'channels', 'emailTriggerReplies',
 ] as const
 
 export const own = (path: string): FinanceHelpKey => `financeHelp:${path}`

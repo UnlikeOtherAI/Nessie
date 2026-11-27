@@ -84,7 +84,8 @@
     "edit": "Corrige los datos mientras no haya un gasto registrado.",
     "void": "El original se conserva. Un gasto registrado recibe además un asiento contrario. Quite antes la conciliación en «{{reconciliation}}».",
     "lines": "Use «{{add}}» o «{{edit}}» para indicar cantidad, precio e impuesto por línea.",
-    "download": "Guarda el archivo original."
+    "download": "Guarda el archivo original.",
+    "priceBasis": "Elige «{{inclusive}}» si el precio unitario impreso incluye IVA o «{{exclusive}}» si el precio es antes del IVA. Indica «{{rate}}» cuando sea necesario."
   },
   "suppliers": {
     "summary": "Las personas y empresas a las que paga el equipo.",
@@ -327,5 +328,57 @@
   },
   "unknown": {
     "summary": "Esta dirección de Finanzas no corresponde a ninguna página de este equipo. Vuelva a abrir el registro desde el menú Finanzas."
+  },
+  "ledgerHelp": {
+    "summary": "Configura la contabilidad del equipo, gestiona las cuentas y contabiliza asientos.",
+    "setup": "Si los libros son nuevos, selecciona «{{currency}}» y «{{date}}» y configura los libros.",
+    "chart": "Usa «{{add}}» para crear una cuenta del libro mayor. En la fila de la cuenta, elige «{{history}}» para ver sus asientos.",
+    "journals": "Usa «{{add}}» para registrar un saldo inicial, un devengo, un ajuste o un asiento manual.",
+    "sourcesLink": "Revisa los registros financieros guardados y su estado de contabilización.",
+    "closeLink": "Revisa los libros antes de cerrar un periodo contable.",
+    "accountSummary": "Añade una cuenta del libro mayor para usarla en las líneas de los asientos.",
+    "account": "Indica «{{code}}» y «{{name}}» y selecciona «{{type}}». Si ese código ya existe, comprueba el plan de cuentas antes de utilizar otro.",
+    "historySummary": "Busca asientos contabilizados y otras actividades. Un enlace a una cuenta limita la lista a esa cuenta.",
+    "history": "Abre el asiento desde su fila. Usa «{{older}}» o «{{first}}» para recorrer la lista.",
+    "create": "Inicia un asiento con el tipo apropiado para la operación que vas a registrar.",
+    "sourcesSummary": "Revisa los registros financieros guardados antes de contabilizarlos en el libro mayor.",
+    "sourceType": "Elige el tipo de registro que quieres revisar. Abre un registro contabilizado con «{{journal}}».",
+    "postedLater": "En la revisión de fuentes de un informe fechado, indica que el asiento se contabilizó después del estado guardado del informe.",
+    "review": "Si falta un tipo de cambio, registra el tipo exacto para esa fecha en «{{settings}}». Si los registros corresponden al mismo pago o reembolso, revisa «{{counterpart}}» antes de contabilizarlos. Para contabilizar por separado, elige «{{separate}}» e indica un motivo.",
+    "post": "Comprueba «{{date}}» y «{{description}}». Usa «{{line}}» y define «{{account}}» y «{{side}}» en cada línea. Los totales del debe y del haber deben coincidir. Si la fecha está cerrada, elige una fecha de un periodo abierto.",
+    "closeSummary": "Revisa las cuentas y los registros de origen antes de bloquear un periodo.",
+    "beforeClose": "Revisa el periodo y busca registros pendientes en «{{sources}}» antes de cerrarlo.",
+    "close": "Indica «{{date}}» y «{{reason}}». El cierre bloquea de forma permanente la fecha seleccionada y todas las anteriores.",
+    "newSummary": "Introduce un asiento equilibrado en la moneda contable del equipo.",
+    "journalKind": "Elige el tipo de asiento que corresponda a la operación.",
+    "journalSummary": "Consulta las cuentas, fechas, importes y enlaces guardados en un asiento contabilizado.",
+    "original": "Usa «{{reversal}}» para abrir la reversión desde el asiento original. Desde la reversión, abre el asiento original.",
+    "reverse": "Indica «{{date}}» en un periodo abierto e indica «{{reason}}». La reversión contabiliza líneas opuestas y conserva el asiento original en el historial.",
+    "where": "Abre «{{ledger}}» en Finanzas. Usa «{{sources}}» para los registros guardados o «{{history}}» para los asientos contabilizados. Busca los cambios pendientes en «{{approvals}}».",
+    "approvalsLink": "Abre un cambio pendiente para leer los datos guardados antes de decidir.",
+    "approvalSummary": "Revisa un cambio guardado del libro mayor antes de aprobarlo o rechazarlo.",
+    "approve": "Comprueba los datos guardados, incluidas las líneas, fechas y el alcance del cierre cuando corresponda. Aprueba solo si coinciden con lo que quieres hacer.",
+    "decline": "Rechaza la solicitud si es necesario cambiar los datos guardados.",
+    "viewSaved": "Tras aprobar, abre aquí el registro resultante cuando esté disponible.",
+    "approvalRetry": "Si no se puede cargar la solicitud, vuelve a abrir la misma revisión.",
+    "closeCoverage": "Usa «{{sources}}» para revisar los registros sin contabilizar de todos los tipos de origen para esas fechas y posición contable. Si quedan registros pendientes, confirma la revisión antes del cierre.",
+    "priorPeriod": "Para un registro de un periodo cerrado, usa «{{date}}» de un periodo abierto e indica el motivo. El ajuste conserva la fecha de origen y su tipo de cambio registrado."
+  },
+  "statementHelp": {
+    "summary": "Consulta un balance de comprobación, una cuenta de resultados o un balance fechado a partir de los asientos contabilizados en el libro mayor.",
+    "period": "Define «{{from}}» y «{{until}}» y aplica el periodo. Al cambiar las fechas se abre la versión actual del nuevo periodo.",
+    "trialBalance": "Comprueba los saldos del debe y el haber al cierre del periodo. Abre la fila de una cuenta para ver sus apuntes.",
+    "profitAndLoss": "Consulta los ingresos y gastos del periodo seleccionado. Abre la fila de una cuenta para ver sus apuntes.",
+    "balanceSheet": "Revisa los activos, pasivos y patrimonio al cierre del periodo. Abre «{{prior}}» o «{{period}}» para rastrear los resultados.",
+    "sources": "Abre «{{review}}» con las fechas y la posición de los asientos del informe. «{{later}}» marca los registros contabilizados después de esa versión.",
+    "pin": "Conserva en el enlace las fechas y la posición de los asientos de esta versión para reproducir sus cifras incluso después de otras contabilizaciones.",
+    "download": "Descarga la versión que ves con este botón o con «{{json}}». Si falla la descarga, vuelve a usar el botón del mismo formato.",
+    "activityTitle": "Actividad de la cuenta",
+    "activitySummary": "Revisa los apuntes de la cuenta seleccionada con las fechas y la posición de los asientos del informe.",
+    "journal": "Abre la fila de un apunte para ver su asiento en la misma posición guardada.",
+    "back": "Vuelve al estado contable conservando las fechas seleccionadas y la posición de los asientos.",
+    "retry": "Si la actividad de la cuenta no está disponible, intenta volver a cargar la misma selección.",
+    "switch": "Selecciona esta pestaña en Informes para consultar los estados basados en los asientos contabilizados.",
+    "where": "Abre «{{reports}}» y selecciona «{{statements}}»."
   }
 }

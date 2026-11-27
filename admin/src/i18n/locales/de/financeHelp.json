@@ -84,7 +84,8 @@
     "edit": "Korrigiert die Angaben, solange keine Ausgabe gebucht ist.",
     "void": "Das Original bleibt. Eine gebuchte Ausgabe erhält zusätzlich eine Gegenbuchung. Entfernen Sie zuerst eine Bankzuordnung unter „{{reconciliation}}“.",
     "lines": "Mit „{{add}}“ oder „{{edit}}“ erfassen Sie Menge, Preis und Steuer je Position.",
-    "download": "Speichert die Originaldatei."
+    "download": "Speichert die Originaldatei.",
+    "priceBasis": "Wählen Sie „{{inclusive}}“, wenn der aufgedruckte Stückpreis die MwSt. enthält, sonst „{{exclusive}}“. Geben Sie bei Bedarf „{{rate}}“ ein."
   },
   "suppliers": {
     "summary": "Die Personen und Unternehmen, die das Team bezahlt.",
@@ -327,5 +328,57 @@
   },
   "unknown": {
     "summary": "Diese Finanzadresse passt zu keiner Seite dieses Teams. Öffnen Sie den Datensatz erneut über das Menü Finanzen."
+  },
+  "ledgerHelp": {
+    "summary": "Richten Sie die Bücher des Teams ein, verwalten Sie Konten und erfassen Sie Buchungen.",
+    "setup": "Wählen Sie für neue Bücher „{{currency}}“ und „{{date}}“ und richten Sie die Bücher ein.",
+    "chart": "Legen Sie mit „{{add}}“ ein Hauptbuchkonto an. Wählen Sie in der Kontozeile „{{history}}“, um die Buchungen anzuzeigen.",
+    "journals": "Erfassen Sie mit „{{add}}“ eine Eröffnungsbuchung, Abgrenzung, Korrektur oder manuelle Buchung.",
+    "sourcesLink": "Prüfen Sie gespeicherte Finanzdatensätze und ihren Buchungsstatus.",
+    "closeLink": "Prüfen Sie die Bücher, bevor Sie eine Buchungsperiode abschließen.",
+    "accountSummary": "Fügen Sie ein Hauptbuchkonto für Buchungszeilen hinzu.",
+    "account": "Geben Sie „{{code}}“ und „{{name}}“ ein und wählen Sie „{{type}}“. Falls der Code bereits existiert, prüfen Sie den Kontenplan, bevor Sie einen anderen Code verwenden.",
+    "historySummary": "Hier finden Sie Buchungen und weitere Aktivitäten. Ein Kontolink grenzt die Liste auf dieses Konto ein.",
+    "history": "Öffnen Sie eine Buchung in ihrer Zeile. Wechseln Sie mit „{{older}}“ oder „{{first}}“ in der Liste.",
+    "create": "Beginnen Sie eine Buchung mit dem passenden Buchungstyp.",
+    "sourcesSummary": "Prüfen Sie gespeicherte Finanzdatensätze, bevor Sie sie im Hauptbuch buchen.",
+    "sourceType": "Wählen Sie die Datensatzart. Öffnen Sie einen gebuchten Datensatz mit „{{journal}}“.",
+    "postedLater": "In der Quellenprüfung eines datierten Berichts wurde diese Buchung nach dem gespeicherten Stand des Berichts erfasst.",
+    "review": "Erfassen Sie einen fehlenden Wechselkurs zum genauen Datum unter „{{settings}}“. Wenn Datensätze dieselbe Zahlung oder Erstattung betreffen, prüfen Sie vor dem Buchen „{{counterpart}}“. Um separat zu buchen, wählen Sie „{{separate}}“ und geben einen Grund an.",
+    "post": "Prüfen Sie „{{date}}“ und „{{description}}“. Nutzen Sie „{{line}}“ und legen Sie je Zeile „{{account}}“ und „{{side}}“ fest. Soll und Haben müssen gleich hoch sein. Ist das Datum gesperrt, wählen Sie ein Datum in einer offenen Periode.",
+    "closeSummary": "Prüfen Sie Konten und Quelldatensätze, bevor Sie eine Periode sperren.",
+    "beforeClose": "Prüfen Sie die Periode und suchen Sie unter „{{sources}}“ nach ausstehenden Datensätzen.",
+    "close": "Geben Sie „{{date}}“ und „{{reason}}“ ein. Der Abschluss sperrt das gewählte und alle früheren Daten dauerhaft.",
+    "newSummary": "Erfassen Sie eine ausgeglichene Buchung in der Buchwährung des Teams.",
+    "journalKind": "Wählen Sie den passenden Typ für den Geschäftsvorfall.",
+    "journalSummary": "Lesen Sie Konten, Daten, Beträge und Verknüpfungen einer erfassten Buchung.",
+    "original": "Öffnen Sie die Stornobuchung von der ursprünglichen Buchung aus mit „{{reversal}}“. Von der Stornobuchung aus öffnen Sie die ursprüngliche Buchung.",
+    "reverse": "Geben Sie „{{date}}“ in einer offenen Periode und „{{reason}}“ ein. Die Stornobuchung kehrt die Zeilen um und erhält die ursprüngliche Buchung im Verlauf.",
+    "where": "Öffnen Sie in Finanzen „{{ledger}}“. Gespeicherte Datensätze finden Sie unter „{{sources}}“ und Buchungen unter „{{history}}“. Ausstehende Änderungen finden Sie unter „{{approvals}}“.",
+    "approvalsLink": "Öffnen Sie eine ausstehende Änderung, um die gespeicherten Angaben vor Ihrer Entscheidung zu lesen.",
+    "approvalSummary": "Prüfen Sie eine gespeicherte Hauptbuchänderung, bevor Sie sie genehmigen oder ablehnen.",
+    "approve": "Prüfen Sie die gespeicherten Angaben einschließlich etwaiger Buchungszeilen, Daten und des Abschlussumfangs. Genehmigen Sie nur Angaben, die Ihrer Absicht entsprechen.",
+    "decline": "Lehnen Sie die Anfrage ab, wenn die gespeicherten Angaben geändert werden müssen.",
+    "viewSaved": "Nach der Genehmigung öffnen Sie hier den entstandenen Datensatz, sobald er verfügbar ist.",
+    "approvalRetry": "Kann die Anfrage nicht geladen werden, öffnen Sie dieselbe Prüfung erneut.",
+    "closeCoverage": "Prüfen Sie in „{{sources}}“ nicht gebuchte Datensätze aller Quellenarten für die angegebenen Daten und den Buchungsstand. Bestätigen Sie die Prüfung vor dem Abschluss, wenn nicht gebuchte Datensätze verbleiben.",
+    "priorPeriod": "Geben Sie für eine Quelle aus einer abgeschlossenen Periode „{{date}}“ in einer offenen Periode und einen Grund ein. Die Korrektur behält das ursprüngliche Quelldatum und den erfassten Kurs bei."
+  },
+  "statementHelp": {
+    "summary": "Lesen Sie eine datierte Saldenliste, Gewinn- und Verlustrechnung oder Bilanz aus gebuchten Hauptbucheinträgen.",
+    "period": "Legen Sie „{{from}}“ und „{{until}}“ fest und übernehmen Sie den Zeitraum. Andere Daten öffnen die aktuelle Version für den neuen Zeitraum.",
+    "trialBalance": "Prüfen Sie die Soll- und Habensalden bis zum Periodenende. Öffnen Sie eine Kontozeile, um ihre Buchungen anzuzeigen.",
+    "profitAndLoss": "Sehen Sie Erträge und Aufwendungen für die gewählte Periode. Öffnen Sie eine Kontozeile, um ihre Buchungen anzuzeigen.",
+    "balanceSheet": "Prüfen Sie Vermögen, Verbindlichkeiten und Eigenkapital zum Periodenende. Öffnen Sie „{{prior}}“ oder „{{period}}“, um das Ergebnis nachzuvollziehen.",
+    "sources": "Öffnen Sie „{{review}}“ mit den Daten und dem Buchungsstand des Berichts. „{{later}}“ kennzeichnet Datensätze, die nach dieser Version gebucht wurden.",
+    "pin": "Halten Sie Daten und Buchungsstand dieser Version im Link fest. Damit lassen sich die verlinkten Zahlen auch nach späteren Buchungen reproduzieren.",
+    "download": "Laden Sie die angezeigte Version mit dieser Schaltfläche oder „{{json}}“ herunter. Falls der Download fehlschlägt, wählen Sie erneut dieselbe Formatschaltfläche.",
+    "activityTitle": "Kontobewegungen",
+    "activitySummary": "Prüfen Sie die Buchungen des gewählten Kontos mit den Daten und dem Buchungsstand des Berichts.",
+    "journal": "Öffnen Sie eine Buchungszeile, um den Eintrag zum selben gespeicherten Stand anzuzeigen.",
+    "back": "Kehren Sie mit den gewählten Daten und demselben Buchungsstand zum Bericht zurück.",
+    "retry": "Falls die Kontobewegungen nicht verfügbar sind, laden Sie dieselbe Auswahl erneut.",
+    "switch": "Wählen Sie in Berichte diese Registerkarte für Auswertungen aus gebuchten Einträgen.",
+    "where": "Öffnen Sie „{{reports}}“ und wählen Sie „{{statements}}“."
   }
 }

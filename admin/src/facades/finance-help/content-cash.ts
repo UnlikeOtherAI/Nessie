@@ -69,6 +69,10 @@ export const cashHelp: Record<CashHelpPage, FinanceHelpPageContent> = {
     entry(act('voidReceipt'), 'receipt.void', { reconciliation: fin('cash.reconciliation') }),
     entry(fin('cash.receiptLines.title'), 'receipt.lines', { add: fin('cash.receiptLines.add'),
       edit: fin('cash.receiptLines.edit') }),
+    entry(fin('cash.receiptLines.priceBasis'), 'receipt.priceBasis', {
+      inclusive: fin('cash.receiptLines.price.inclusive'), exclusive: fin('cash.receiptLines.price.exclusive'),
+      rate: fin('cash.receiptLines.rate'),
+    }),
     entry(fin('cash.download'), 'receipt.download'),
   ])] },
   suppliers: { title: fin('menu.suppliers'), summary: own('suppliers.summary'), groups: [group('here', [
@@ -121,6 +125,7 @@ export const cashHelp: Record<CashHelpPage, FinanceHelpPageContent> = {
     group('here', [
       entry(fin('cashReports.period'), 'reports.period', { from: fin('cash.from'), through: fin('cash.to'),
         currency: fin('cashReports.reportingCurrency'), apply: fin('cashReports.apply') }),
+      entry(fin('ledgerStatements.title'), 'statementHelp.switch'),
       entry(fin('cashReports.cashFlow'), 'reports.flow', { sources: fin('cashReports.sourceEntries') }),
       entry(fin('cashReports.flow'), 'reports.flowType'),
       entry(fin('cashReports.missing_rate'), 'reports.missingRate', { preferences: fin('menu.preferences') }),

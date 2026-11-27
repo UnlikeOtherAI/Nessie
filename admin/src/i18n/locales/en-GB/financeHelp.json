@@ -84,7 +84,8 @@
     "edit": "Corrects the details while no expense is recorded.",
     "void": "Keeps the original. A recorded expense also gets an opposite entry. First remove a bank match in “{{reconciliation}}”.",
     "lines": "Use “{{add}}” or “{{edit}}” to enter quantity, price and tax for each line.",
-    "download": "Saves the original file."
+    "download": "Saves the original file.",
+    "priceBasis": "Choose “{{inclusive}}” if the printed unit price includes VAT, or “{{exclusive}}” for a price before VAT. Enter “{{rate}}” when required."
   },
   "suppliers": {
     "summary": "The people and businesses the team pays.",
@@ -327,5 +328,57 @@
   },
   "unknown": {
     "summary": "This Finance address does not match a page in this team. Open the record again from the Finance menu."
+  },
+  "ledgerHelp": {
+    "summary": "Set up the team's books, manage accounts and post journals.",
+    "setup": "If the books are new, choose “{{currency}}” and “{{date}}”, then set up the books.",
+    "chart": "Use “{{add}}” to create a ledger account. On an account row, choose “{{history}}” to see its journals.",
+    "journals": "Use “{{add}}” to enter an opening balance, accrual, adjustment or manual journal.",
+    "sourcesLink": "Review saved Finance records and their posting status.",
+    "closeLink": "Review the books before closing an accounting period.",
+    "accountSummary": "Add a general ledger account to use on journal lines.",
+    "account": "Enter “{{code}}” and “{{name}}”, then choose “{{type}}”. If the code already exists, check the chart before trying another code.",
+    "historySummary": "Find posted journals and other activity. An account link narrows this list to that account.",
+    "history": "Open a journal from its row. Use “{{older}}” or “{{first}}” to move through the list.",
+    "create": "Start a journal with the appropriate type for what you are recording.",
+    "sourcesSummary": "Review saved Finance records before posting them to the ledger.",
+    "sourceType": "Choose the kind of record to review. Open a posted record with “{{journal}}”.",
+    "postedLater": "In a dated report's source review, this means the journal was recorded after that report's saved position.",
+    "review": "For a missing exchange rate, record the exact dated rate in “{{settings}}”. If records refer to the same payment or refund, check “{{counterpart}}” before posting. To post separately, choose “{{separate}}” and give a reason.",
+    "post": "Check “{{date}}” and “{{description}}”. Use “{{line}}” and set “{{account}}” and “{{side}}” for each line. Debit and credit totals must match. If the date is closed, choose a date in an open period.",
+    "closeSummary": "Review the accounts and source records before locking a period.",
+    "beforeClose": "Review the period and check “{{sources}}” for pending records before closing.",
+    "close": "Enter “{{date}}” and “{{reason}}”. Closing locks the selected date and all earlier dates permanently.",
+    "newSummary": "Enter a balanced journal in the team's book currency.",
+    "journalKind": "Choose the journal type that matches what you are recording.",
+    "journalSummary": "Read the recorded accounts, dates, amounts and links for a posted journal.",
+    "original": "Use “{{reversal}}” to open the reversal from the original. From the reversal, open the original journal.",
+    "reverse": "Enter “{{date}}” in an open period and give a “{{reason}}”. A reversal posts opposite lines and keeps the original journal in history.",
+    "where": "Open “{{ledger}}” in Finance. Use “{{sources}}” for saved records or “{{history}}” for posted journals. Find pending changes under “{{approvals}}”.",
+    "approvalsLink": "Open a pending change to read the saved details before deciding.",
+    "approvalSummary": "Review a saved change to the general ledger before approving or declining it.",
+    "approve": "Check the saved details, including any journal lines, dates, and close coverage. Approve only if they match what you intend.",
+    "decline": "Decline the request if the saved details need to change.",
+    "viewSaved": "After approval, open the resulting saved record here when it is available.",
+    "approvalRetry": "If the request cannot be loaded, try opening the same review again.",
+    "closeCoverage": "Use “{{sources}}” to review the unposted records across all source types for the stated dates and journal position. Acknowledge the review when records remain unposted before closing.",
+    "priorPeriod": "For a source in a closed period, use “{{date}}” in an open period and enter the reason. The adjustment keeps the original source date and its recorded rate."
+  },
+  "statementHelp": {
+    "summary": "Read a dated trial balance, profit and loss, or balance sheet from posted general ledger journals.",
+    "period": "Set “{{from}}” and “{{until}}”, then apply the period. Changing the dates opens a current version for the new period.",
+    "trialBalance": "Check debit and credit balances through the end of the period. Open an account row to see its postings.",
+    "profitAndLoss": "See income and expenses for the selected period. Open an account row to see its postings.",
+    "balanceSheet": "Review assets, liabilities and equity at the end of the period. Open “{{prior}}” or “{{period}}” to trace earnings.",
+    "sources": "Open “{{review}}” for the report's dates and journal position. “{{later}}” identifies a record posted after that version.",
+    "pin": "Keep this version's dates and journal position in the link so later postings leave the linked figures reproducible.",
+    "download": "Download the version on screen using this button or “{{json}}”. If a download fails, use the same format button again.",
+    "activityTitle": "Account activity",
+    "activitySummary": "Review the postings behind the selected account using the statement's dates and journal position.",
+    "journal": "Open a posting row to view its journal at the same saved position.",
+    "back": "Return to the statement while keeping the selected dates and journal position.",
+    "retry": "If the account activity is unavailable, try loading the same selection again.",
+    "switch": "Choose this tab in Reports to read statements based on posted journals.",
+    "where": "Open “{{reports}}” and choose “{{statements}}”."
   }
 }

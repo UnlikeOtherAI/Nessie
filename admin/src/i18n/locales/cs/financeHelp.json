@@ -84,7 +84,8 @@
     "edit": "Opraví údaje, dokud není zaúčtovaný výdaj.",
     "void": "Původní soubor zůstává. Zaúčtovaný výdaj dostane i opačný zápis. Nejdřív zrušte bankovní spárování v části „{{reconciliation}}“.",
     "lines": "Pomocí „{{add}}“ nebo „{{edit}}“ zadáte množství, cenu a daň po položkách.",
-    "download": "Uloží původní soubor."
+    "download": "Uloží původní soubor.",
+    "priceBasis": "Pokud vytištěná jednotková cena zahrnuje DPH, vyberte „{{inclusive}}“. U ceny před zdaněním zvolte „{{exclusive}}“. Podle potřeby zadejte „{{rate}}“."
   },
   "suppliers": {
     "summary": "Lidé a firmy, kterým tým platí.",
@@ -327,5 +328,57 @@
   },
   "unknown": {
     "summary": "Tato adresa Financí neodpovídá žádné stránce tohoto týmu. Otevřete záznam znovu z nabídky Financí."
+  },
+  "ledgerHelp": {
+    "summary": "Nastavte účetnictví týmu, spravujte účty a účtujte zápisy.",
+    "setup": "Pokud jsou účetní knihy nové, vyberte „{{currency}}“ a „{{date}}“ a poté je nastavte.",
+    "chart": "Pomocí „{{add}}“ vytvoříte účet hlavní knihy. V řádku účtu zvolte „{{history}}“, chcete-li zobrazit jeho zápisy.",
+    "journals": "Pomocí „{{add}}“ zaúčtujete počáteční zůstatek, časové rozlišení, opravu nebo ruční zápis.",
+    "sourcesLink": "Zkontrolujte uložené finanční záznamy a stav jejich zaúčtování.",
+    "closeLink": "Před uzavřením účetního období zkontrolujte účetní knihy.",
+    "accountSummary": "Přidejte účet hlavní knihy pro použití v řádcích účetního zápisu.",
+    "account": "Zadejte „{{code}}“ a „{{name}}“ a poté vyberte „{{type}}“. Pokud kód již existuje, před použitím jiného zkontrolujte účtový rozvrh.",
+    "historySummary": "Vyhledejte zaúčtované zápisy a další aktivitu. Odkaz na účet omezí seznam na tento účet.",
+    "history": "Otevřete účetní zápis z jeho řádku. V seznamu se pohybujte pomocí „{{older}}“ nebo „{{first}}“.",
+    "create": "Začněte zápis typem, který odpovídá účtované operaci.",
+    "sourcesSummary": "Před zaúčtováním do hlavní knihy zkontrolujte uložené finanční záznamy.",
+    "sourceType": "Vyberte druh záznamu ke kontrole. Zaúčtovaný záznam otevřete pomocí „{{journal}}“.",
+    "postedLater": "Při kontrole zdrojů datovaného výkazu to znamená, že byl účetní zápis zaúčtován až po uloženém stavu výkazu.",
+    "review": "Pokud kurz chybí, zadejte v „{{settings}}“ přesný kurz k příslušnému datu. Pokud záznamy popisují stejnou platbu nebo vratku, před zaúčtováním zkontrolujte „{{counterpart}}“. Pro samostatné zaúčtování vyberte „{{separate}}“ a uveďte důvod.",
+    "post": "Zkontrolujte „{{date}}“ a „{{description}}“. Použijte „{{line}}“ a pro každý řádek vyplňte „{{account}}“ a „{{side}}“. Součty na stranách Má dáti a Dal se musí shodovat. Pokud je datum uzavřené, vyberte datum v otevřeném období.",
+    "closeSummary": "Před uzamčením období zkontrolujte účty a zdrojové záznamy.",
+    "beforeClose": "Před uzavřením zkontrolujte období a v části „{{sources}}“ vyhledejte čekající záznamy.",
+    "close": "Vyplňte „{{date}}“ a „{{reason}}“. Uzavření trvale uzamkne vybrané datum i všechna dřívější data.",
+    "newSummary": "Zadejte vyrovnaný účetní zápis v měně účetních knih týmu.",
+    "journalKind": "Vyberte typ zápisu odpovídající účtované operaci.",
+    "journalSummary": "Prohlédněte si účty, data, částky a odkazy zaúčtovaného zápisu.",
+    "original": "Pomocí „{{reversal}}“ otevřete storno z původního zápisu. Ze storna otevřete původní účetní zápis.",
+    "reverse": "Zadejte „{{date}}“ v otevřeném období a uveďte „{{reason}}“. Storno zaúčtuje řádky na opačné strany a zachová původní zápis v historii.",
+    "where": "Ve Financích otevřete „{{ledger}}“. Uložené záznamy najdete v „{{sources}}“ a zaúčtované zápisy v „{{history}}“. Čekající změny najdete v části „{{approvals}}“.",
+    "approvalsLink": "Otevřete čekající změnu a před rozhodnutím si přečtěte uložené údaje.",
+    "approvalSummary": "Před schválením či zamítnutím zkontrolujte uloženou změnu hlavní knihy.",
+    "approve": "Zkontrolujte uložené údaje včetně případných řádků zápisu, dat a rozsahu uzávěrky. Schvalte jen údaje odpovídající vašemu záměru.",
+    "decline": "Pokud je nutné uložené údaje změnit, žádost zamítněte.",
+    "viewSaved": "Po schválení zde otevřete výsledný uložený záznam, jakmile bude dostupný.",
+    "approvalRetry": "Pokud žádost nelze načíst, zkuste znovu otevřít stejnou kontrolu.",
+    "closeCoverage": "V „{{sources}}“ zkontrolujte nezaúčtované záznamy všech typů pro uvedená data a stav zápisů. Pokud některé záznamy zůstávají nezaúčtované, před uzavřením potvrďte jejich kontrolu.",
+    "priorPeriod": "U zdroje z uzavřeného období zadejte „{{date}}“ v otevřeném období a uveďte důvod. Oprava zachová původní datum zdroje a jeho zaznamenaný kurz."
+  },
+  "statementHelp": {
+    "summary": "Prohlédněte si datovanou obratovou předvahu, výkaz zisku a ztráty nebo rozvahu podle zaúčtovaných zápisů hlavní knihy.",
+    "period": "Nastavte „{{from}}“ a „{{until}}“ a potvrďte období. Změnou dat otevřete aktuální verzi pro nové období.",
+    "trialBalance": "Zkontrolujte zůstatky na stranách Má dáti a Dal ke konci období. Otevřete řádek účtu a zobrazte jeho zápisy.",
+    "profitAndLoss": "Prohlédněte si výnosy a náklady za zvolené období. Otevřete řádek účtu a zobrazte jeho zápisy.",
+    "balanceSheet": "Zkontrolujte aktiva, závazky a vlastní kapitál ke konci období. Pro dohledání výsledku hospodaření otevřete „{{prior}}“ nebo „{{period}}“.",
+    "sources": "Otevřete „{{review}}“ s daty a stavem zápisů výkazu. „{{later}}“ označuje záznam zaúčtovaný až po této verzi.",
+    "pin": "Uložte data a stav zápisů této verze do odkazu. Čísla ve výkazu pak lze z odkazu znovu zobrazit i po dalších zápisech.",
+    "download": "Stáhněte verzi na obrazovce tímto tlačítkem nebo tlačítkem „{{json}}“. Pokud se stahování nezdaří, použijte znovu tlačítko stejného formátu.",
+    "activityTitle": "Aktivita účtu",
+    "activitySummary": "Zkontrolujte zápisy vybraného účtu podle dat a stavu zápisů ve výkazu.",
+    "journal": "Otevřete řádek se zápisem a zobrazte jeho účetní zápis ke stejnému uloženému stavu.",
+    "back": "Vraťte se k výkazu se zvolenými daty a stejným stavem zápisů.",
+    "retry": "Pokud aktivita účtu není dostupná, zkuste znovu načíst stejný výběr.",
+    "switch": "Na této kartě v části Výkazy najdete výkazy založené na zaúčtovaných zápisech.",
+    "where": "Otevřete „{{reports}}“ a zvolte „{{statements}}“."
   }
 }
