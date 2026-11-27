@@ -27,7 +27,8 @@
       "Otvorite <strong>Finansije</strong> › <strong>Računi</strong> i izaberite <strong>Dodaj račun</strong>. Unesite naziv, valutu, datum početka i početno stanje. Za nove unose koristite aktivan račun.",
       "Otvorite račun da pregledate njegove transakcije. Postavite <strong>Do</strong> da vidite njegov saldo na taj datum knjiženja. Izaberite <strong>Upravljaj računom</strong> da preimenujete, arhivirate ili ponovo aktivirate račun. Pre arhiviranja okončajte preostale zakazane unose. Račun zadržava istoriju i saldo.",
       "Iz računa ili iz <strong>Transakcije</strong> otvorite unos koji želite da ispravite. Prvo uklonite eventualno poklapanje sa stavkom bankovnog izvoda, proverivši oba računa ako je reč o prenosu. Izaberite <strong>Storniraj transakciju</strong> ili <strong>Storniraj prenos</strong> i unesite datum i razlog. Storno prenosa poništava oba unosa. Ako transakcija potiče od priznanice, otvorite priznanicu da je ispravite.",
-      "Захтеве повезаних програма прегледајте у одељку <strong>Одобрења благајничке књиге</strong>."
+      "Захтеве повезаних програма прегледајте у одељку <strong>Одобрења благајничке књиге</strong>.",
+      "Да бисте проверили сачувану операцију, отворите <strong>Финансије</strong> › <strong>Трансакције</strong> › <strong>Пронађи финансијску операцију</strong> и унесите изворни кључ. Потребна су вам овлашћења изабраног тима за опоравак операција и преглед повезаног записа."
     ]
   },
   "financeCategories": {
@@ -99,7 +100,8 @@
     "steps": [
       "Otvorite <strong>Finansije</strong> › <strong>Zakazani unosi</strong> › <strong>Novi raspored</strong>. Izaberite aktivan račun i unesite pozitivan iznos za priliv novca ili negativan iznos za odliv novca.",
       "Podesite učestalost i prvi datum. Raspored možete okončati na određeni datum ili posle određenog broja ponavljanja. Pre čuvanja proverite <strong>Naredna ponavljanja</strong>.",
-      "Kada dospe unos, izaberite <strong>Evidentiraj unos</strong> i potvrdite stvarni iznos i opis da ga proknjižite, ili izaberite <strong>Preskoči unos</strong>. Koristite kontrole rasporeda da menjate buduće unose, pauzirate, nastavite ili otkažete raspored. Kada ga nastavite, izaberite da li želite da pregledate ili preskočite propuštene datume."
+      "Kada dospe unos, izaberite <strong>Evidentiraj unos</strong> i potvrdite stvarni iznos i opis da ga proknjižite, ili izaberite <strong>Preskoči unos</strong>. Koristite kontrole rasporeda da menjate buduće unose, pauzirate, nastavite ili otkažete raspored. Kada ga nastavite, izaberite da li želite da pregledate ili preskočite propuštene datume.",
+      "Povezana aplikacija može da zatraži evidentiranje dospele stavke. Otvorite raspored iz zahteva i proverite datum, račune i iznose pre odluke. Završeni zahtev vodi do evidentirane transakcije."
     ]
   },
   "financeCashReports": {

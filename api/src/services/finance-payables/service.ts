@@ -12,6 +12,7 @@ import { receiptFileSha256 } from '../finance-cash/receipts.js'
 import { loadActiveCashAccount } from '../finance-cash/accounts.js'
 import { assertCashPeriodOpen } from '../finance-cash/bank-period.js'
 import { canUseFinanceCashAction } from '../finance-cash/service.js'
+import { recordCashMutation } from '../finance-cash/mutation-record.js'
 import { postToCashAccount } from '../finance-cash/posting.js'
 import { reverseCashEntry } from '../finance-cash/reversal.js'
 import { amountWithCurrency, cashDate, dayString, entryAmount, FinanceCashError } from '../finance-cash/values.js'
@@ -395,7 +396,10 @@ export async function saveFinancePayable(db: PrismaClient, actor: AuthorizedActi
       if (!resultId) {
         const effect = await apply(tx, bookId, book.reportingTimezone, command, { key, actorId })
         resultId = effect.billId
-        await tx.financeCashMutation.create({ data: { bookId, key, actorId: sponsorUserId, inputHash, resultId } })
+        const { supplierId } = await tx.financePayableBill.findFirstOrThrow({ where: { bookId, id: resultId },
+          select: { supplierId: true } })
+        await recordCashMutation(tx, { bookId, key, actorId: sponsorUserId, inputHash, resultId },
+          'payable.' + command.action, { kind: 'bill', id: resultId, supplierId })
         await approval?.complete(tx, { key, actorId, ...effect })
       }
       await access.consume(tx)

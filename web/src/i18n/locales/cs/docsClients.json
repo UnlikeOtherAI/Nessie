@@ -27,7 +27,8 @@
       "Otevřete <strong>Finance</strong> › <strong>Účty</strong> a zvolte <strong>Přidat účet</strong>. Zadejte jeho název, měnu, datum zahájení a počáteční zůstatek. Pro nové zápisy používejte aktivní účet.",
       "Otevřete účet a zkontrolujte jeho transakce. Nastavte <strong>Do</strong> a zobrazí se zůstatek k tomuto datu zaúčtování. Zvolte <strong>Spravovat účet</strong>, kde účet můžete přejmenovat, archivovat nebo znovu aktivovat. Před archivací ukončete zbývající plány opakovaných zápisů. Účet si zachovává historii i zůstatek.",
       "Z účtu nebo ze sekce <strong>Transakce</strong> otevřete zápis, který chcete opravit. Nejprve zrušte případné spárování s výpisem a u převodu zkontrolujte oba účty. Zvolte <strong>Stornovat pohyb</strong> nebo <strong>Stornovat převod</strong>, zadejte datum a důvod. Storno převodu vyrovnává oba zápisy. Pokud transakce pochází z dokladu, opravte ji otevřením tohoto dokladu.",
-      "Požadavky připojených programů zkontrolujte v části <strong>Schvalování peněžních záznamů</strong>."
+      "Požadavky připojených programů zkontrolujte v části <strong>Schvalování peněžních záznamů</strong>.",
+      "Uloženou operaci ověříte v nabídce <strong>Finance</strong> › <strong>Transakce</strong> › <strong>Vyhledat finanční operaci</strong>. Zadejte původní klíč operace. Potřebujete oprávnění k dohledávání operací ve vybraném týmu a k zobrazení příslušného záznamu."
     ]
   },
   "financeCategories": {
@@ -99,7 +100,8 @@
     "steps": [
       "Otevřete <strong>Finance</strong> › <strong>Plánované zápisy</strong> › <strong>Nové plánování</strong>. Zvolte aktivní účet a zadejte kladnou částku pro příjem nebo zápornou částku pro výdaj.",
       "Nastavte četnost a první datum. Plánování můžete ukončit k určitému datu nebo po určitém počtu opakování. Před uložením zkontrolujte <strong>Nejbližší termíny</strong>.",
-      "Až nastane termín zápisu, zvolte <strong>Zaúčtovat pohyb</strong> a pro zaúčtování potvrďte skutečnou částku a popis, nebo zvolte <strong>Přeskočit pohyb</strong>. Pomocí ovládacích prvků plánování můžete upravovat budoucí zápisy, pozastavit, obnovit nebo zrušit plánování. Při obnovení zvolte, zda chcete zkontrolovat zmeškané termíny, nebo je přeskočit."
+      "Až nastane termín zápisu, zvolte <strong>Zaúčtovat pohyb</strong> a pro zaúčtování potvrďte skutečnou částku a popis, nebo zvolte <strong>Přeskočit pohyb</strong>. Pomocí ovládacích prvků plánování můžete upravovat budoucí zápisy, pozastavit, obnovit nebo zrušit plánování. Při obnovení zvolte, zda chcete zkontrolovat zmeškané termíny, nebo je přeskočit.",
+      "Připojená aplikace vás může požádat o zaúčtování splatné položky. Ze žádosti otevřete plán a před rozhodnutím zkontrolujte datum, účty a částky. Vyřízená žádost odkazuje na zaúčtovanou transakci."
     ]
   },
   "financeCashReports": {

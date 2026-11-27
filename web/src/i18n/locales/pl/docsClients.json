@@ -27,7 +27,8 @@
       "Otwórz <strong>Finanse</strong> › <strong>Konta</strong> i wybierz <strong>Dodaj konto</strong>. Wpisz nazwę, walutę, datę otwarcia i saldo początkowe. Do nowych wpisów używaj aktywnego konta.",
       "Otwórz konto, aby przejrzeć jego transakcje. Ustaw <strong>Do dnia</strong>, aby zobaczyć saldo na wskazaną datę księgowania. Wybierz <strong>Zarządzaj kontem</strong>, aby zmienić nazwę, zarchiwizować lub reaktywować konto. Przed archiwizacją zakończ pozostałe harmonogramy. Konto zachowuje historię i saldo.",
       "Z poziomu konta lub z <strong>Transakcje</strong> otwórz wpis, który chcesz skorygować. Najpierw usuń ewentualne dopasowanie do wyciągu bankowego, a w przypadku przelewu sprawdź oba konta. Wybierz <strong>Storno transakcji</strong> lub <strong>Storno przelewu</strong> i wpisz datę oraz powód. Storno przelewu równoważy oba wpisy. Jeśli transakcja pochodzi z rachunku, otwórz rachunek, aby go poprawić.",
-      "Przejrzyj wnioski połączonych programów w sekcji <strong>Zatwierdzenia księgi kasowej</strong>."
+      "Przejrzyj wnioski połączonych programów w sekcji <strong>Zatwierdzenia księgi kasowej</strong>.",
+      "Aby sprawdzić zapisaną operację, otwórz <strong>Finanse</strong> › <strong>Transakcje</strong> › <strong>Wyszukaj operację finansową</strong> i wprowadź pierwotny klucz. Potrzebujesz uprawnienia do odzyskiwania operacji w wybranym zespole i dostępu do powiązanego rekordu."
     ]
   },
   "financeCategories": {
@@ -99,7 +100,8 @@
     "steps": [
       "Otwórz <strong>Finanse</strong> › <strong>Zaplanowane wpisy</strong> › <strong>Nowy harmonogram</strong>. Wybierz aktywne konto i wpisz dodatnią kwotę dla wpływu lub ujemną kwotę dla wypływu.",
       "Ustaw częstotliwość i pierwszą datę. Harmonogram możesz zakończyć w określonym dniu lub po określonej liczbie wystąpień. Przed zapisaniem sprawdź <strong>Najbliższe wystąpienia</strong>.",
-      "Gdy wpis stanie się wymagalny, wybierz <strong>Zaksięguj wpis</strong> i potwierdź rzeczywistą kwotę oraz opis, aby go zaksięgować, albo wybierz <strong>Pomiń wpis</strong>. Za pomocą elementów sterujących harmonogramem edytujesz przyszłe wpisy, wstrzymujesz, wznawiasz lub anulujesz harmonogram. Przy wznowieniu wybierz, czy przejrzeć przegapione terminy, czy je pominąć."
+      "Gdy wpis stanie się wymagalny, wybierz <strong>Zaksięguj wpis</strong> i potwierdź rzeczywistą kwotę oraz opis, aby go zaksięgować, albo wybierz <strong>Pomiń wpis</strong>. Za pomocą elementów sterujących harmonogramem edytujesz przyszłe wpisy, wstrzymujesz, wznawiasz lub anulujesz harmonogram. Przy wznowieniu wybierz, czy przejrzeć przegapione terminy, czy je pominąć.",
+      "Połączona aplikacja może poprosić Cię o zaksięgowanie pozycji, której termin już nadszedł. Otwórz harmonogram z prośby i przed podjęciem decyzji sprawdź datę, konta i kwoty. Z ukończonej prośby możesz przejść do zaksięgowanej transakcji."
     ]
   },
   "financeCashReports": {

@@ -27,7 +27,8 @@
       "Oscail <strong>Airgeadas</strong> › <strong>Cuntais</strong> agus roghnaigh <strong>Cuir cuntas leis</strong>. Cuir a ainm, an t-airgeadra, an dáta oscailte agus an t-iarmhéid oscailte isteach. Úsáid cuntas gníomhach d’iontrálacha nua.",
       "Oscail cuntas chun a idirbhearta a athbhreithniú. Socraigh <strong>Go dtí</strong> chun a iarmhéid ar dháta na hiontrála sin a fheiceáil. Roghnaigh <strong>Bainistigh cuntas</strong> chun é a athainmniú, a chartlannú nó a athghníomhachtú. Cuir deireadh leis na sceidil atá fágtha sula gcartlannaítear é. Coinníonn an cuntas a stair agus a iarmhéid.",
       "Ón gcuntas nó ó <strong>Idirbhearta</strong>, oscail an iontráil ba mhaith leat a cheartú. Bain aon mheaitseáil ráitis bainc ar dtús, agus seiceáil an dá chuntas le haghaidh aistrithe. Roghnaigh <strong>Aisiompaigh idirbheart</strong> nó <strong>Aisiompaigh aistriú</strong> agus cuir isteach an dáta agus an chúis. Cruthaíonn aisiompú iontráil chúitimh. Cruthaíonn aisiompú aistrithe ceann do gach ceann den dá iontráil. Má tháinig an idirbheart ó admháil, oscail an admháil chun é a cheartú.",
-      "Déan athbhreithniú ar iarratais ó chláir nasctha i <strong>gCeaduithe an leabhair airgid</strong>."
+      "Déan athbhreithniú ar iarratais ó chláir nasctha i <strong>gCeaduithe an leabhair airgid</strong>.",
+      "Chun oibríocht shábháilte a sheiceáil, oscail <strong>Airgeadas</strong> › <strong>Idirbhearta</strong> › <strong>Aimsigh oibríocht airgeadais</strong> agus cuir isteach eochair bhunaidh na hoibríochta. Teastaíonn cead aisghabhála ón bhfoireann roghnaithe agus cead an taifead gaolmhar a fheiceáil."
     ]
   },
   "financeCategories": {
@@ -99,7 +100,8 @@
     "steps": [
       "Oscail <strong>Airgeadas</strong> › <strong>Iontrálacha sceidealaithe</strong> › <strong>Sceideal nua</strong>. Roghnaigh cuntas gníomhach agus cuir isteach méid dearfach le haghaidh airgid isteach nó méid diúltach le haghaidh airgid amach.",
       "Socraigh minicíocht agus an chéad dáta. Is féidir leat an sceideal a chríochnú ar dháta nó tar éis líon áirithe athruithe. Seiceáil <strong>Na chéad athrá eile</strong> sula sábhálann tú.",
-      "Nuair a bheidh iontráil dlite, roghnaigh <strong>Taifead iontráil</strong> agus deimhnigh an méid agus an tuairisc iarbhír chun í a phostáil, nó roghnaigh <strong>Scipeáil iontráil</strong>. Úsáid rialuithe an sceidil chun iontrálacha amach anseo a chur in eagar, an sceideal a chur ar sos, a atosú nó a chealú. Nuair a atosaíonn tú, roghnaigh idir dátaí caillte a athbhreithniú nó iad a scipeáil."
+      "Nuair a bheidh iontráil dlite, roghnaigh <strong>Taifead iontráil</strong> agus deimhnigh an méid agus an tuairisc iarbhír chun í a phostáil, nó roghnaigh <strong>Scipeáil iontráil</strong>. Úsáid rialuithe an sceidil chun iontrálacha amach anseo a chur in eagar, an sceideal a chur ar sos, a atosú nó a chealú. Nuair a atosaíonn tú, roghnaigh idir dátaí caillte a athbhreithniú nó iad a scipeáil.",
+      "Is féidir le haip nasctha iarraidh ort iontráil atá dlite a thaifeadadh. Oscail an sceideal ón iarratas agus seiceáil an dáta, na cuntais agus na méideanna sula ndéanann tú cinneadh. Tá nasc chuig an idirbheart taifeadta san iarratas comhlánaithe."
     ]
   },
   "financeCashReports": {

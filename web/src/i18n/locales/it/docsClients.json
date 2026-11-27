@@ -27,7 +27,8 @@
       "Apri <strong>Finanze</strong> › <strong>Conti</strong> e scegli <strong>Aggiungi conto</strong>. Inserisci nome, valuta, data di apertura e saldo iniziale. Usa un conto attivo per le nuove registrazioni.",
       "Apri un conto per verificarne i movimenti. Imposta <strong>Al</strong> per vedere il saldo alla data di registrazione indicata. Scegli <strong>Gestisci conto</strong> per rinominarlo, archiviarlo o riattivarlo. Termina le pianificazioni residue prima di archiviarlo. Il conto conserva la cronologia e il saldo.",
       "Dal conto o da <strong>Transazioni</strong>, apri il movimento da correggere. Rimuovi prima eventuali abbinamenti con l'estratto conto, controllando entrambi i conti in caso di trasferimento. Scegli <strong>Storna movimento</strong> o <strong>Storna trasferimento</strong> e inserisci data e motivo. Lo storno di un trasferimento compensa entrambe le registrazioni. Se il movimento deriva da un giustificativo, aprilo per correggerlo.",
-      "Esamina le richieste dei programmi connessi in <strong>Approvazioni del libro cassa</strong>."
+      "Esamina le richieste dei programmi connessi in <strong>Approvazioni del libro cassa</strong>.",
+      "Per verificare un’operazione salvata, apri <strong>Finanze</strong> › <strong>Transazioni</strong> › <strong>Cerca un’operazione finanziaria</strong> e inserisci la chiave originale. Ti servono l’autorizzazione alla ricerca delle operazioni nel team selezionato e il permesso di consultare il record corrispondente."
     ]
   },
   "financeCategories": {
@@ -99,7 +100,8 @@
     "steps": [
       "Apri <strong>Finanze</strong> › <strong>Registrazioni pianificate</strong> › <strong>Nuova pianificazione</strong>. Scegli un conto attivo e inserisci un importo positivo per le entrate o negativo per le uscite.",
       "Imposta la frequenza e la data di inizio. Puoi terminare la pianificazione a una data o dopo un certo numero di occorrenze. Verifica <strong>Prossime scadenze</strong> prima di salvare.",
-      "Quando una registrazione è in scadenza, scegli <strong>Registra movimento</strong> e conferma importo e descrizione effettivi per registrarla, oppure scegli <strong>Salta movimento</strong>. Usa i controlli della pianificazione per modificare le registrazioni future, sospendere, riprendere o annullare la pianificazione. Quando la riprendi, scegli se verificare o saltare le date mancate."
+      "Quando una registrazione è in scadenza, scegli <strong>Registra movimento</strong> e conferma importo e descrizione effettivi per registrarla, oppure scegli <strong>Salta movimento</strong>. Usa i controlli della pianificazione per modificare le registrazioni future, sospendere, riprendere o annullare la pianificazione. Quando la riprendi, scegli se verificare o saltare le date mancate.",
+      "Un’app collegata può chiederti di registrare un movimento arrivato a scadenza. Apri la pianificazione dalla richiesta e controlla la data, i conti e gli importi prima di decidere. La richiesta completata rimanda alla transazione registrata."
     ]
   },
   "financeCashReports": {

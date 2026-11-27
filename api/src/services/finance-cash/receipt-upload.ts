@@ -51,7 +51,7 @@ export async function uploadCashReceipt(db: PrismaClient, files: FileService, ac
   /** Answer from what is already saved, without storing the bytes again. */
   const saved = () => db.$transaction(async tx => {
     const { book, receiptId } = await find(tx)
-    if (receiptId) await closeCashCommand(tx, accesses, book, key, inputHash, receiptId)
+    if (receiptId) await closeCashCommand(tx, accesses, book, key, inputHash, receiptId, 'receipt')
     return receiptId
   }, { timeout: 30000 })
   const earlier = await saved()
@@ -71,7 +71,7 @@ export async function uploadCashReceipt(db: PrismaClient, files: FileService, ac
           filename: command.filename, mime: command.mime,
           changes: { create: { kind: 'saved', revision: 1, actorId: sponsorUserId } } },
         select: { id: true } })).id
-        await closeCashCommand(writer, accesses, book, key, inputHash, resultId)
+        await closeCashCommand(writer, accesses, book, key, inputHash, resultId, 'receipt')
       } })
   } catch (error) {
     if (error instanceof AlreadyKept) {

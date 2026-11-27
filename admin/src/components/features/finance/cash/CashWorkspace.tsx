@@ -26,6 +26,7 @@ import type { PageHeaderAction } from '../../../shared/ResponsivePageHeader'
 import { PayableWorkspace } from '../payables/PayableWorkspace'
 import { CashLabelFilters } from './CashLabelFilters'
 import { CashLabelPreferences } from './CashLabelPreferences'
+import { cashRecoveryPath, useCashRecoveryCapability } from '../../../../facades/finance-cash/recovery'
 
 type Editor = { action: CashAction; selection?: FinanceCashRow }
 function CashPreferencesWorkspace() {
@@ -54,6 +55,7 @@ function CashInventory({ area, accountId }: { area: FinanceCashArea; accountId?:
   })
   const open = useOpenRoute()
   const data = query.data
+  const recovery = useCashRecoveryCapability(area === 'transactions' && !accountId)
   const model = data && cashWorkspaceModel(data, i18n.language, t)
   const account = data?.selectedAccount
   const accountModel = account && cashAccountModel(account, Boolean(data?.write), i18n.language, t, until || undefined)
@@ -93,6 +95,10 @@ function CashInventory({ area, accountId }: { area: FinanceCashArea; accountId?:
   if (area === 'transactions' && data && !accountId) headerActions.push({
     id: 'templates', label: cashAreaLabel('templates', t), priority: 80,
     onSelect: () => { if (query.canUse()) void open(cashPagePath('templates')) },
+  })
+  if (recovery.data?.available) headerActions.push({
+    id: 'operationLookup', label: t('cash.operationLookup'), priority: 25,
+    onSelect: () => { if (recovery.canUse()) void open(cashRecoveryPath) },
   })
   if (accountModel?.management.length) {
     headerActions.push({ id: 'manageAccount', kind: 'menu', label: t('cash.manageAccount'), priority: 20,

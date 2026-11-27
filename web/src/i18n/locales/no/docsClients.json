@@ -27,7 +27,8 @@
       "Åpne <strong>Økonomi</strong> › <strong>Kontoer</strong> og velg <strong>Legg til konto</strong>. Skriv inn navn, valuta, åpningsdato og inngående saldo. Bruk en aktiv konto for nye poster.",
       "Åpne en konto for å gjennomgå transaksjonene. Sett <strong>Til og med</strong> for å se saldoen per bokføringsdato. Velg <strong>Administrer konto</strong> for å gi nytt navn til, arkivere eller aktivere kontoen på nytt. Avslutt gjenværende planer før du arkiverer. Kontoen beholder historikken og saldoen.",
       "Fra kontoen eller <strong>Transaksjoner</strong> åpner du posten du vil korrigere. Fjern først eventuell kobling til kontoutskriften, og kontroller begge kontoene hvis det gjelder en overføring. Velg <strong>Reverser transaksjon</strong> eller <strong>Reverser overføring</strong>, og skriv inn dato og årsak. En reversering av overføring motposterer begge postene. Hvis transaksjonen kom fra en kvittering, åpner du kvitteringen for å korrigere den.",
-      "Gjennomgå forespørsler fra tilkoblede programmer under <strong>Godkjenninger i kasseboken</strong>."
+      "Gjennomgå forespørsler fra tilkoblede programmer under <strong>Godkjenninger i kasseboken</strong>.",
+      "Åpne <strong>Økonomi</strong> › <strong>Transaksjoner</strong> › <strong>Slå opp en økonomihandling</strong>, og angi den opprinnelige handlingsnøkkelen. Du trenger tillatelse til oppslag i valgt team og tilgang til å se den tilknyttede posten."
     ]
   },
   "financeCategories": {
@@ -99,7 +100,8 @@
     "steps": [
       "Åpne <strong>Økonomi</strong> › <strong>Planlagte poster</strong> › <strong>Ny plan</strong>. Velg en aktiv konto og skriv inn et positivt beløp for innbetaling eller et negativt beløp for utbetaling.",
       "Angi frekvens og første dato. Du kan avslutte planen på en dato eller etter et antall forekomster. Kontroller <strong>Neste forekomster</strong> før du lagrer.",
-      "Når en post forfaller, velger du <strong>Registrer post</strong> og bekrefter det faktiske beløpet og beskrivelsen for å bokføre den, eller du velger <strong>Hopp over post</strong>. Bruk plankontrollene til å redigere kommende poster, sette på pause, gjenoppta eller avbryte planen. Når du gjenopptar, velger du om du vil gjennomgå eller hoppe over tapte datoer."
+      "Når en post forfaller, velger du <strong>Registrer post</strong> og bekrefter det faktiske beløpet og beskrivelsen for å bokføre den, eller du velger <strong>Hopp over post</strong>. Bruk plankontrollene til å redigere kommende poster, sette på pause, gjenoppta eller avbryte planen. Når du gjenopptar, velger du om du vil gjennomgå eller hoppe over tapte datoer.",
+      "En tilkoblet app kan be deg bokføre en oppføring som har forfalt. Åpne planen fra forespørselen og sjekk datoen, kontoene og beløpene før du tar stilling. Den fullførte forespørselen lenker til den bokførte transaksjonen."
     ]
   },
   "financeCashReports": {

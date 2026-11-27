@@ -10,6 +10,7 @@ const matrix = {
   finance_credit: ['view', 'create'], finance_settlement: ['view', 'create', 'link', 'revoke'],
   finance_forecast: ['view', 'create'],
   finance_cash: ['view', 'create', 'edit', 'link', 'revoke'],
+  finance_cash_recovery: ['view'],
 } as const
 const resources = Object.keys(matrix) as Array<keyof typeof matrix>
 const context = { organizationId: 'org', teamId: 'selected-team', projectId: 'ambient-project' }
@@ -59,6 +60,7 @@ test('every new native choice and scope explanation has nonempty policy copy in 
     const policy = JSON.parse(readFileSync(new URL('../src/i18n/locales/' + locale + '/operations.json', import.meta.url), 'utf8')).policy
     assert.ok(policy.financeNativeScope.trim())
     assert.ok(policy.financeCashReceiptScope.includes(policy.action.view))
+    assert.ok(policy.financeCashRecoveryScope.trim())
     for (const resourceType of resources) {
       assert.ok(policy.resource[resourceType].trim(), locale + ' ' + resourceType)
       assert.notEqual(policy.resource[resourceType], resourceType)

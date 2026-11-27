@@ -27,7 +27,8 @@
       "Avage <strong>Rahandus</strong> › <strong>Kontod</strong> ja valige <strong>Lisa konto</strong>. Sisestage konto nimi, valuuta, algkuupäev ja algsaldo. Uute kannete jaoks kasutage aktiivset kontot.",
       "Avage konto, et vaadata selle tehinguid. Määrake <strong>Kuni</strong>, et näha saldot selle kandekuupäeva seisuga. Konto nime muutmiseks, arhiveerimiseks või uuesti aktiveerimiseks valige <strong>Halda kontot</strong>. Enne arhiveerimist lõpetage selle alles jäänud ajastused. Konto säilitab oma ajaloo ja saldo.",
       "Kontolt või jaotisest <strong>Tehingud</strong> avage kanne, mida soovite parandada. Eemaldage esmalt kõik pangaväljavõtte seosed, kontrollides ülekande puhul mõlemat kontot. Valige <strong>Storneeri tehing</strong> või <strong>Storneeri ülekanne</strong> ning sisestage kuupäev ja põhjus. Ülekande storno kompenseerib mõlemad kanded. Kui tehing pärineb kviitungist, parandage see kviitungi avamisega.",
-      "Vaata ühendatud programmide taotlused üle jaotises <strong>Kassaraamatu kinnitused</strong>."
+      "Vaata ühendatud programmide taotlused üle jaotises <strong>Kassaraamatu kinnitused</strong>.",
+      "Salvestatud toimingu kontrollimiseks ava <strong>Finantsid</strong> › <strong>Tehingud</strong> › <strong>Otsi finantstoimingut</strong> ja sisesta toimingu algne võti. Vajad valitud tiimi toimingute taastamise õigust ja seotud kirje vaatamise õigust."
     ]
   },
   "financeCategories": {
@@ -99,7 +100,8 @@
     "steps": [
       "Avage <strong>Rahandus</strong> › <strong>Ajastatud kanded</strong> › <strong>Uus ajastus</strong>. Valige aktiivne konto ja sisestage sissetuleva raha jaoks positiivne summa või väljamineva raha jaoks negatiivne summa.",
       "Määrake sagedus ja esimene kuupäev. Ajastuse saate lõpetada kindla kuupäeva või kordade arvu järel. Enne salvestamist kontrollige <strong>Järgmised kuupäevad</strong>.",
-      "Kui kanne on tähtaegne, valige <strong>Kanna kanne</strong> ning kinnitage tegelik summa ja kirjeldus kandmiseks või valige <strong>Jäta kanne vahele</strong>. Tulevaste kannete muutmiseks, ajastuse peatamiseks, jätkamiseks või tühistamiseks kasutage ajastuse juhtnuppe. Jätkamisel valige, kas vaadata üle või vahele jäänud kuupäevad."
+      "Kui kanne on tähtaegne, valige <strong>Kanna kanne</strong> ning kinnitage tegelik summa ja kirjeldus kandmiseks või valige <strong>Jäta kanne vahele</strong>. Tulevaste kannete muutmiseks, ajastuse peatamiseks, jätkamiseks või tühistamiseks kasutage ajastuse juhtnuppe. Jätkamisel valige, kas vaadata üle või vahele jäänud kuupäevad.",
+      "Ühendatud rakendus võib paluda teil tähtajani jõudnud kande registreerida. Avage taotlusest ajakava ning kontrollige enne otsust kuupäeva, kontosid ja summasid. Lõpetatud taotlus lingib registreeritud tehingule."
     ]
   },
   "financeCashReports": {

@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client'
 import { advanceCashSchedule, cashBusinessDate, FINANCE_CASH_MAX_RESUME_SKIPS, previewCashSchedule,
-  type FinanceCashCommand, type FinanceCashRow, type FinanceCashScheduleHistoryRow } from '@nessie/schemas/finance-cash'
+  FinanceCashScheduledPostingReviewSchema, type FinanceCashCommand, type FinanceCashPostScheduled,
+  type FinanceCashRow, type FinanceCashScheduleHistoryRow } from '@nessie/schemas/finance-cash'
 import { cashTransferTerms, postCashTransfer } from './transfers.js'
 import { assertCashPeriodOpen } from './bank-period.js'
 import { cashAmount, cashCurrency, cashDate, dayString, entryAmount, FinanceCashError } from './values.js'
@@ -15,14 +16,52 @@ const transferDefaults = (schedule: Schedule) => ({
 })
 type Db = Prisma.TransactionClient
 
-export async function changeCashSchedule(tx: Db, bookId: string, command: ScheduleChange, now: Date, key: string) {
-  // The cash book writer holds the selected team's transaction lock for every lifecycle action.
+async function loadScheduleChange(tx: Db, bookId: string, command: ScheduleChange) {
   const schedule = await tx.financeCashSchedule.findFirst({ where: { id: command.scheduleId, bookId },
     include: accounts })
   if (!schedule) throw new FinanceCashError('not_found')
-  const { id, nextOn, remaining, state, timeZone, revision, account } = schedule
+  const { nextOn, revision } = schedule
   if (!nextOn || dayString(nextOn) !== command.expectedDate || (command.expectedRevision ?? 0) !== revision)
     throw new FinanceCashError('conflict')
+  return { ...schedule, nextOn }
+}
+
+async function scheduledPostingTerms(tx: Db, bookId: string, schedule: Schedule & { nextOn: Date },
+  command: Extract<ScheduleChange, { action: 'postScheduled' }>, today: string) {
+  if (schedule.state !== 'active') throw new FinanceCashError('conflict')
+  if (command.expectedDate > today) throw new FinanceCashError('invalid')
+  const { account, nextOn } = schedule
+  if (account.archivedAt) throw new FinanceCashError('account_archived')
+  const amount = entryAmount(account.currency, command.correction?.amount ?? schedule.amount.toFixed())
+  const description = command.correction?.description ?? schedule.description
+  const terms = await cashTransferTerms(tx, bookId, account, nextOn, amount,
+    { ...transferDefaults(schedule), ...command.correction })
+  return { amount, description, terms }
+}
+
+export async function readScheduledPostingReview(tx: Db, bookId: string, command: FinanceCashPostScheduled, now: Date) {
+  const schedule = await loadScheduleChange(tx, bookId, command)
+  const { account, destination, nextOn } = schedule
+  const { amount, description, terms } = await scheduledPostingTerms(tx, bookId, schedule, command,
+    cashBusinessDate(now, schedule.timeZone))
+  await assertCashPeriodOpen(tx, bookId, account.id, nextOn)
+  if (terms) await assertCashPeriodOpen(tx, bookId, terms.destinationId, nextOn)
+  const currency = cashCurrency(account.currency)
+  return FinanceCashScheduledPostingReviewSchema.parse({
+    scheduleId: schedule.id, revision: schedule.revision, dueDate: command.expectedDate, accountId: account.id,
+    accountName: account.name, description, money: { currency, amount: terms ? '-' + amount : amount },
+    transfer: terms && destination ? {
+      accountId: destination.id, accountName: destination.name,
+      received: { currency: cashCurrency(destination.currency), amount: terms.receivedAmount ?? amount },
+      fee: terms.feeAmount ? { currency, amount: '-' + terms.feeAmount } : null,
+    } : null,
+  })
+}
+
+export async function changeCashSchedule(tx: Db, bookId: string, command: ScheduleChange, now: Date, key: string) {
+  // The cash book writer holds the selected team's transaction lock for every lifecycle action.
+  const schedule = await loadScheduleChange(tx, bookId, command)
+  const { id, nextOn, remaining, state, timeZone, account } = schedule
 
   const update = async (data: Prisma.FinanceCashScheduleUpdateInput) => {
     await tx.financeCashSchedule.update({ where: { id }, data: { ...data, revision: { increment: 1 } } })
@@ -87,12 +126,7 @@ export async function changeCashSchedule(tx: Db, bookId: string, command: Schedu
     await tx.financeCashScheduleSkip.create({ data: skipped(nextOn) })
     return move(next)
   }
-  if (command.expectedDate > today) throw new FinanceCashError('invalid')
-  if (account.archivedAt) throw new FinanceCashError('account_archived')
-  const amount = entryAmount(account.currency, command.correction?.amount ?? schedule.amount.toFixed())
-  const description = command.correction?.description ?? schedule.description
-  const terms = await cashTransferTerms(tx, bookId, account, nextOn, amount,
-    { ...transferDefaults(schedule), ...command.correction })
+  const { amount, description, terms } = await scheduledPostingTerms(tx, bookId, schedule, command, today)
   let entryId: string
   if (terms) entryId = await postCashTransfer(tx, { bookId, accountId: account.id, bookedOn: nextOn,
     scheduleId: id, amount, description }, terms, key)

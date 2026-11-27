@@ -781,6 +781,7 @@ enum PolicyResourceType {
   finance_settlement
   finance_forecast
   finance_cash
+  finance_cash_recovery
 }
 
 enum PolicyAction {
@@ -19196,6 +19197,7 @@ model FinanceCashMutation {
   actorId   String @map("actor_id") @db.Uuid
   inputHash String @map("input_hash")
   resultId  String @map("result_id") @db.Uuid
+  recoveryRef Json? @map("recovery_ref")
   createdAt DateTime @default(now()) @map("created_at")
   book      FinanceCashBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
   payableAdjustment FinancePayableAdjustment?

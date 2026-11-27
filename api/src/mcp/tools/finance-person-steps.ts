@@ -5,6 +5,7 @@ import { FinanceCashEffectOperations } from '@nessie/schemas/finance-cash'
 import { readCashReceipt } from '../../services/finance-cash/receipts.js'
 import { proposeReceiptPosting } from './finance-proposals.js'
 import { proposeCashEffect } from './finance-cash-effect-proposals.js'
+import { proposeScheduledPosting } from './finance-schedule-proposals.js'
 import { readFinanceCash } from '../../services/finance-cash/service.js'
 import { readFinancePayables } from '../../services/finance-payables/service.js'
 import { admitAtRelease, FINANCE_CASH_VIEW, financePageUrl, financeRefusal, guardFinance, readCurrentSource,
@@ -119,10 +120,12 @@ export const financePersonStep = async (
   }
 }
 
+/** A receipt posting or a due scheduled entry opens an approval; any other handoff saves nothing under `key`. */
 export const financeCashPersonStep = (
   session: FinanceToolSession, command: Record<string, unknown> & { action: FinancePersonCashAction }, key: string,
 ) => {
   if (command.action === 'postReceipt') return proposeReceiptPosting(session, key, command)
+  if (command.action === 'postScheduled') return proposeScheduledPosting(session, key, command)
   if (command.action === 'entry' && command.receiptId)
     return financePersonStep(session, 'cash.postReceipt', 'receipt', { ...command, key } as FinanceHandoffSubject)
   if (Object.hasOwn(FinanceCashEffectOperations, command.action)) return proposeCashEffect(session, key, command)
