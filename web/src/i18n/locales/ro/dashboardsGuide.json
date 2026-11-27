@@ -69,7 +69,6 @@
     "after": [
       "Aranjamentul se salvează la sfârșitul fiecărei trageri sau redimensionări: linia de sub titlu spune <strong>Se salvează…</strong>, apoi <strong>Salvat</strong>. <strong>Gata</strong> doar iese din editare, așa că nu există nimic de salvat sau de anulat. Dacă altcineva a modificat tabloul cât timp l-ați aranjat, linia spune <strong>Actualizat chiar acum de altcineva</strong>, iar tabloul se reîncarcă cu modificarea lor.",
       "Un tablou de bord păstrează un aranjament separat pentru ecrane late, medii și de lățimea unui telefon. Aranjați-l pe cel pe care îl priviți.",
-      "<strong>Istoric</strong> deschide <strong>Versiuni</strong>, lista modificărilor tabloului: când a fost făcută fiecare, ce s-a schimbat și dacă a făcut-o un agent. O sesiune de rearanjare contează ca o singură versiune. Lista este un registru; nu are niciun control pentru a reveni la o versiune anterioară.",
       "Un tablou de bord deschis alături de o conversație se aranjează în același mod, cu <strong>Editați aspectul</strong> și <strong>Gata</strong>."
     ]
   },
@@ -141,8 +140,7 @@
       "Un tablou de bord aparține unui singur proiect. Membrii proiectului, precum și proprietarii și administratorii organizației, îl pot deschide împreună cu conversația lui. Nimeni dintr-o altă echipă nu îl vede.",
       "Modificarea unui tablou de bord este rezervată persoanei care l-a creat și proprietarilor și administratorilor organizației.",
       "Când un proiect este arhivat, tablourile sale de bord pot fi citite în continuare, dar nimeni nu le poate edita, iar ele păstrează datele pe care le aveau până la restaurarea proiectului.",
-      "Un tablou de bord este construit doar din cele opt tipuri de widget. Nu poate rula cod personalizat, nu poate încărca în interiorul său un alt site web și nu își poate stabili singur culorile și stilul; culorile vin din setul propriu al Nessie.",
-      "Ca să ștergeți un tablou de bord, alegeți <strong>Editați</strong>, apoi <strong>Șterge tabloul de bord</strong>, și confirmați. Aceasta șterge definitiv tabloul, conversația lui partajată și actualizările sale programate. Butonul există doar pentru persoanele care au voie să-l șteargă."
+      "Un tablou de bord este construit doar din cele opt tipuri de widget. Nu poate rula cod personalizat, nu poate încărca în interiorul său un alt site web și nu își poate stabili singur culorile și stilul; culorile vin din setul propriu al Nessie."
     ]
   },
   "figures": {
@@ -154,5 +152,25 @@
       "alt": "Același tablou de bord Reliability pe telefon, pe o singură coloană: nota, apoi number cards pentru evenimentele de eroare și blocări, fiecare cu linia sa de trend, și pentru probleme deschise și lansări cu erori.",
       "caption": "Pe telefon, widgeturile se așază una sub alta, pe o singură coloană."
     }
+  },
+  "versions": {
+    "title": "Verificați ce s-a schimbat pe un tablou de bord",
+    "steps": [
+      "Deschideți tabloul de bord și alegeți <strong>History</strong>.",
+      "În <strong>Versions</strong>, verificați când s-a schimbat tabloul de bord, ce s-a schimbat și dacă un agent a făcut modificarea."
+    ],
+    "after": [
+      "O sesiune de mutare sau redimensionare widget-uri apare ca o singură versiune. Pentru a schimba din nou aspectul, utilizați <strong>Edit</strong>."
+    ]
+  },
+  "deleteDashboard": {
+    "title": "Ștergeți un tablou de bord",
+    "steps": [
+      "Deschideți tabloul de bord și alegeți <strong>Edit</strong>.",
+      "Alegeți <strong>Delete dashboard</strong> și confirmați."
+    ],
+    "after": [
+      "Numai persoanele cu permisiunea de a șterge tabloul de bord văd această acțiune. Ștergerea acestuia elimină definitiv tabloul de bord, conversația sa partajată și actualizările programate."
+    ]
   }
 }

@@ -1,0 +1,48 @@
+{
+  "sections": {
+    "navigation": {
+      "title": "Găsește-ți drumul",
+      "text": [
+        "Când deschideți adresa Nessie a echipei dvs., începeți în <strong>Channels</strong>. Utilizați navigarea din stânga pe un computer sau filele din partea de jos a unui telefon, pentru a vă deplasa între zone. Într-un browser de telefon, verificați <strong>More</strong> dacă o filă nu este vizibilă.",
+        "Reveniți la <strong>Channels</strong> pentru a <conversations>relua o conversație</conversations>, deschideți <strong>Projects</strong> pentru a <projects>găsi un proiect</projects> sau deschideți <strong>Docs</strong> pentru a <documents>găsi un fișier</documents>.",
+        "Utilizați <strong>Canale recente</strong> pentru a reveni la o conversație pe care ați vizitat-o. Pe un computer, utilizați <strong>Back</strong> și <strong>Forward</strong> în bara de sus pentru a reveni unde ați fost."
+      ]
+    },
+    "search": {
+      "title": "Caută-ți echipa",
+      "steps": [
+        "Deschideți <strong>Search</strong>. Pe un computer, utilizați bara de sus sau apăsați <strong>Ctrl+K</strong> (<strong>⌘K</strong> pe un Mac) când câmpul de căutare este vizibil. Într-un browser de telefon, utilizați <strong>Search</strong> în navigarea de jos.",
+        "Introduceți cel puțin două caractere. Folosiți <strong>Text complet</strong> când știți cuvintele de căutat. Alegeți <strong>Semantic</strong> pentru a păstra acele potriviri și, de asemenea, pentru a găsi mesaje, bilete, documente și amintiri după semnificație, acolo unde sunt disponibile.",
+        "Selectați un rezultat pentru a-l deschide. Din rezultatele din bara de sus, alegeți <strong>Vedeți toate rezultatele</strong> pentru a deschide pagina completă de căutare."
+      ],
+      "after": [
+        "Căutarea rulează în echipa selectată. Dacă cauți ceva într-o altă echipă, comută la acea echipă și caută din nou."
+      ]
+    },
+    "alerts": {
+      "title": "Fiți din urmă cu alertele",
+      "text": [
+        "Clopoțelul <strong>Alerts</strong> arată ce necesită atenția dvs., cum ar fi mențiuni, invitații și solicitări de aprobare. Pe un computer, selectați-l în bara de sus pentru a vedea alertele recente, apoi alegeți <strong>Show all</strong> pentru lista completă. Pe un telefon, accesați <strong>Channels</strong> și atingeți clopoțelul din antet pentru a deschide lista."
+      ],
+      "items": [
+        "Deschideți o alertă pentru a o marca ca citită și accesați articolul la care se referă.",
+        "Alegeți <strong>Unumai citire</strong> pe pagina <strong>Alerts</strong> pentru a vedea ce a mai rămas. Alegeți <strong>Mark all read</strong> pentru a șterge împreună alertele necitite."
+      ],
+      "after": [
+        "Pentru conversații și răspunsuri necitite, deschideți mesajele <strong>Uncitite</strong> sau <strong>Threads</strong> în <strong>Channels</strong>. Consultați <conversations>Citiți și gestionați conversațiile</conversations> pentru aceste comenzi sau <settings>Setările dvs.</settings> pentru preferințele de notificare."
+      ]
+    },
+    "teams": {
+      "title": "Treceți la altă echipă",
+      "text": [
+        "Selectați pictograma sau numele echipei actuale pentru a deschide <strong>Switch team</strong>. Alege echipa în care vrei să lucrezi. O bifă marchează echipa ta actuală. Dacă Nessie vă cere să vă conectați din nou sau echipa nu se deschide, vedeți <switching>Schimbarea echipelor</switching>."
+      ]
+    },
+    "help": {
+      "title": "Găsiți ajutor sau trimiteți feedback",
+      "text": [
+        "Căutați în documentele <docs>Nessie</docs> pașii unei sarcini. Pentru a raporta o problemă sau a sugera o îmbunătățire, deschideți meniul contului și alegeți <strong>Trimiteți feedback</strong>. Pe un telefon, găsiți meniul contului în partea de sus a <strong>Channels</strong>."
+      ]
+    }
+  }
+}

@@ -2,7 +2,14 @@
   "intro": "Când un agent folosește un browser — pentru a rezerva, comanda, posta sau căuta ceva pe un site web —, puteți urmări fiecare pas din conversație, puteți ține browserul într-o fereastră proprie cât faceți altceva și puteți prelua controlul în orice moment. Agentul așteaptă cât timp aveți controlul și continuă când i-l predați înapoi.",
   "desktop": {
     "title": "Folosește Kelpie pe computerul tău",
-    "text": "Lasă Nessie deschis pe Mac sau pe computerul cu Windows și rămâi conectat. Când îi ceri unui agent să navigheze pe acel computer, Kelpie se deschide într-o fereastră Nessie. De pe telefon, scrie numele computerului în mesaj sau alege-l din lista de browsere a conversației. Pe Mac poți deschide browserul și din meniul ferestrelor. Kelpie folosește contul UnlikeOtherAI cu care te-ai conectat la Nessie."
+    "text": "Lăsați-l pe Nessie deschis și conectat pe computerul dvs. Mac sau Windows pentru a permite agentului să folosească Kelpie acolo. Puteți trimite cererea de pe alt dispozitiv, inclusiv de pe telefonul dvs. Pe Mac, puteți deschide Kelpie și din Window → Open Browser."
+  },
+  "computer": {
+    "steps": [
+      "În caseta de mesaj, deschideți <strong>Alegeți un browser</strong> și apăsați <strong>Use</strong> lângă computer. Verificați browserul selectat înainte de a trimite cererea. Alegerea se aplică mesajelor pe care le trimiteți în conversația respectivă.",
+      "Dacă computerul dvs. lipsește, este offline sau este deconectat, deschideți Nessie sau Kelpie pe el și conectați-vă cu același cont UnlikeOtherAI. Deschideți din nou selectorul pentru a verifica dacă computerul este disponibil. Agentul are nevoie de un model text gata pe acel computer pentru a extrage informații cu AI local.",
+      "Pentru a schimba computerele, redeschideți selectorul și alegeți altul. <strong>Șterge alegerea browserului</strong> elimină selecția pentru mesajele viitoare. Utilizați <strong>Activity în această conversație</strong> pentru a verifica o lucrare de browser sau apăsați <strong>Stop</strong> în timp ce funcționează."
+    ]
   },
   "where": {
     "title": "Unde îl găsiți",
@@ -63,6 +70,21 @@
     "alt": "Fereastra browserului cu „Aveți controlul” și un buton Predați înapoi către Ada, un contur verde în jurul ferestrei și locul 12A ales pe pagina companiei aeriene.",
     "someone": "Dacă linia spune <strong>Altcineva are controlul</strong>, o altă persoană folosește browserul. <strong>Preiați controlul</strong> rămâne estompat până își predă controlul înapoi."
   },
+  "recovery": {
+    "title": "Recuperați controalele dacă conexiunea se întrerupe",
+    "items": [
+      "Dacă conexiunea de control se oprește, apăsați <strong>Reconnect</strong>. Verificați pagina înainte de a încerca din nou ultimul clic sau text. Nessie nu o repetă.",
+      "Dacă controlul a expirat, apăsați <strong>Preia controlul</strong> din nou. Dacă o altă fereastră a dvs. deține controlul, apăsați <strong>Preia controlul aici</strong> pentru a o muta."
+    ]
+  },
+  "handoff": {
+    "title": "Conectați-vă când agentul vă înmânează browserul",
+    "steps": [
+      "Pe cardul de conectare al agentului în chat, alegeți <strong>Deschide computer</strong>. <strong>Browser</strong> al agentului se deschide și listează site-urile care au nevoie să vă conectați.",
+      "Conectați-vă pe fiecare site afișat. Introduceți parolele și codurile direct pe pagină.",
+      "Alegeți butonul <strong>Înapoi la </strong> cu numele agentului dvs. Acesta răspunde cardului, astfel încât agentul să poată continua."
+    ]
+  },
   "signIn": {
     "title": "Autentificări și parole",
     "items": [
@@ -75,13 +97,34 @@
     "title": "Ce înseamnă cuvintele",
     "note": "Ada este numele agentului.",
     "items": [
-      { "term": "Ada are controlul", "meaning": "Agentul lucrează în browser. Puteți urmări sau puteți prelua controlul." },
-      { "term": "Aveți controlul", "meaning": "Folosiți browserul. Agentul așteaptă până îi predați controlul înapoi." },
-      { "term": "Aveți controlul într-o altă fereastră", "meaning": "Ați preluat controlul într-o altă fereastră sau filă. <strong>Preiați controlul aici</strong> îl mută în aceasta." },
-      { "term": "Altcineva are controlul", "meaning": "O altă persoană folosește browserul. Puteți urmări până își predă controlul înapoi." },
-      { "term": "Nimeni nu are controlul", "meaning": "Răsfoițirul este deschis, iar nimeni nu îl folosește." },
-      { "term": "Vizualizare only", "meaning": "Puteți urmări acest browser, dar nu îl puteți folosi; doar proprietarul lui privat îl poate folosi." },
-      { "term": "Răsfoițir closed", "meaning": "Agentul a terminat cu browserul. O fereastră proprie se închide singură puțin mai târziu." }
+      {
+        "term": "Ada are controlul",
+        "meaning": "Agentul lucrează în browser. Puteți urmări sau puteți prelua controlul."
+      },
+      {
+        "term": "Aveți controlul",
+        "meaning": "Folosiți browserul. Agentul așteaptă până îi predați controlul înapoi."
+      },
+      {
+        "term": "Aveți controlul într-o altă fereastră",
+        "meaning": "Ați preluat controlul într-o altă fereastră sau filă. <strong>Preiați controlul aici</strong> îl mută în aceasta."
+      },
+      {
+        "term": "Altcineva are controlul",
+        "meaning": "O altă persoană folosește browserul. Puteți urmări până își predă controlul înapoi."
+      },
+      {
+        "term": "Nimeni nu are controlul",
+        "meaning": "Răsfoițirul este deschis, iar nimeni nu îl folosește."
+      },
+      {
+        "term": "Vizualizare only",
+        "meaning": "Puteți urmări acest browser, dar nu îl puteți folosi; doar proprietarul lui privat îl poate folosi."
+      },
+      {
+        "term": "Răsfoițir closed",
+        "meaning": "Agentul a terminat cu browserul. O fereastră proprie se închide singură puțin mai târziu."
+      }
     ]
   },
   "good": {
