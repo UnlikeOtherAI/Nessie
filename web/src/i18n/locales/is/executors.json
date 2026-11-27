@@ -1,9 +1,9 @@
 {
   "what": {
     "heading": "Hvað Nessie Computer er",
-    "agentHasNoComputer": "Umboðsmaður í Nessie hefur enga tölvu. Hann getur lesið það sem er í Nessie, talað við fólk og kallað á tengd verkfæri yfir netið — en hann getur hvorki opnað skrá á fartölvu, keyrt skipun né skoðað síðu sem er aðeins til bak við innskráningu einhvers. Nessie Computer er leiðin til að gefa honum vél til að vinna á.",
-    "daemon": "Nessie Computer er lítið forrit sem þú setur upp á tölvu sem þú stjórnar. Það tengist út á Nessie-tilvikið þitt, sannar hvaða vél það er með lykli sem yfirgefur aldrei hýsilinn, og býður síðan fast, nefnt sett af aðgerðum — ekkert annað. Verk berast sem einstakar undirritaðar skipanir; niðurstöður koma til baka sem takmarkaðar, skipulagðar kvittanir. Vélin tekur aldrei við innkomandi tengingu frá Nessie.",
-    "isNot": "Það skiptir máli að vera nákvæmur um hvað Nessie Computer er <strong>ekki</strong>, því flest tól fyrir fjaraðgang eru eitt af þessu og Nessie Computer er vísvitandi ekkert af þeim. Hér er enginn SSH, engin almenn fjarskel, engin tenging við flugstöðvarsýnarforrit sem þú hefur þegar opið, engin inntak úr skýinu og enginn almennur staðarnetsmilliþjónn. Það er ekki MCP-þjónn, og ekki gámur eða skýjakeyrsluumhverfi — Nessie hefur þau þegar, og þau eru annað mál. Tölva er endapunktur með getu og lokaðan lista yfir aðgerðir, og sá listi er allur flöturinn.",
+    "agentHasNoComputer": "Nessie Computer leyfir umboðsmönnum sem þú samþykkir að nota möppur, forrit og gervigreind sem þú gerir tiltæk á tölvu sem þú stjórnar.",
+    "daemon": "Settu það upp á vélinni sem á að vinna verkið og tengdu það við Nessie-teymið þitt. Forritið tengist Nessie út á internetið.",
+    "isNot": "Þú ákveður hvað teymið getur notað á þeirri vél. Byrjaðu á möppunum og forritunum sem vinnan þarf.",
     "development": "Til að gefa tölvu forritunarvinnu — verkmiða sem umboðsmaður tekur upp, og Claude Code- og Codex-setur sem þú fylgist með og svarar í Þróun — sjá <development>Þróun</development>. Til að leyfa umboðsmönnum þínum að nota gervigreind frá henni — Codex, Claude Code eða líkani sem þú hýsir — sjá <localModels>gervigreindarlíkön á þínum eigin tölvum</localModels>.",
     "owner": {
       "heading": "Hver getur notað tölvu",
@@ -16,7 +16,7 @@
       "rows": [
         {
           "scope": "Eigandi",
-          "invoke": "Notar hana, stýrir henni, og svarar og lokar forritunarsetum hennar. Sérhver seta á henni keyrir í nafni þessa aðila.",
+          "invoke": "Notar það, stjórnar því og svarar og lokar kóðalotum þess. Vinnan notar reikninginn og heimildirnar sem stilltar eru á tölvunni.",
           "manage": "Að tengja tölvuna. Eignarhald færist ekki til neins annars."
         },
         {
@@ -49,7 +49,7 @@
     "yes": "Já",
     "no": "Nei",
     "rows": {
-      "fileRead": "Listar og les skrár undir þeirri einu vinnumöppurót sem var valin við pörun.",
+      "fileRead": "Skráðu og lestu skrár í möppunum sem deilt er með völdu teyminu.",
       "fileWrite": "Skrifar í afrit með copy-on-write af þeirri vinnumöppu. Hún opnar aldrei raunverulegu rótina til skrifa.",
       "review": "Skilar því sem drögin breyttu — allt að 100 hlutfallslegum slóðum með gerð og bætafjölda, auk samantektar á manifesti. Hún ber engar skráarefni.",
       "stop": "Rífur niður setuna sem keyrslan á.",
@@ -66,14 +66,14 @@
     "heading": "Hvernig þetta virkar",
     "outbound": {
       "heading": "Tengingin er alltaf út á við",
-      "body": "Nessie Computer myndar útgáfutengingar um HTTPS og WSS við Nessie API-ið þitt og ekkert annað. Nessie hringir aldrei í fartölvu, geymir aldrei vistfang fyrir hana, og meðhöndlar aldrei vörulistaenda sem flutningsleið að vél. Þess vegna virkar þetta frá heimaneti, á bak við NAT, á fyrirtækja-VPN, án portframsendingar og án innkomandi eldveggsreglu — og þess vegna er það að hætta Nessie Computer fullkomin og tafarlaus aftenging.",
+      "body": "Nessie Computer tengist Nessie-netþjóninum þínum. Fyrir þá tengingu geturðu haft eldveggsport fyrir innleið lokað og notað tölvuna á bak við heimabeini eða á fyrirtækis-VPN sem leyfir aðgang að Nessie.",
       "https": "API-uppruninn verður að vera HTTPS. Eina undantekningin er lúpbakavistfang fyrir fólk sem keyrir Nessie á eigin vél, á bak við eigin umhverfisbreytu; ekkert venjulegt flagg breytir framleiðsluuppruna í venjulegt HTTP."
     },
     "pairing": {
       "heading": "Tenging sannar vél og manneskja staðfestir hana",
       "twoSided": "Tenging er tvíhliða sönnun. Nessie Computer biður Nessie um átta stafa parkóða sem gildir í tíu mínútur og virkar einu sinni; Nessie geymir aðeins það sem þarf til að finna þá tilraun. Þegar kóðinn rennur út rofnar ekki tenging við tölvu sem hefur þegar verið pöruð.",
       "machine": "Á vélinni býr Nessie Computer til Ed25519-lyklapar, geymir hann í geymslu sem stýrikerfið verndar og eigandinn einn hefur aðgang að, og skrifar nákvæmlega undirritaða beiðnina á disk <em>áður</em> en neitt netkall er gert — þannig að týnt svar er hægt að endurreyna með sama undirbúna lyklinum í stað þess að tengjast tvisvar án þess að nokkur viti. Nessie geymir opinberu lykilinn og fingrafar hans. Það geymir aldrei einkalykilinn.",
-      "confirm": "Innskráð manneskja slær síðan kóðann inn í Nessie, eða fylgir eigin tengli forritsins. Nessie sýnir þeim heiti tölvunnar og stýrikerfi hennar og biður um <strong>Tengja</strong>; ekkert er staðfest fyrr en sá hnappur er ýttur. Ekki er hægt að ljúka tengingu úr spjalltexta eða flugstöðvarskrá: hún krefst ásetts mannlegs verks í vef- eða skjáforritinu.",
+      "confirm": "Opnaðu <strong>Add a computer</strong> í <strong>Computers</strong> eða fylgdu <strong>Open Nessie to finish</strong> úr forritinu. Sláðu inn kóðann og athugaðu tölvuna og teymið sem birtast áður en þú tengist.",
       "lostKey": "Vél sem týnir lyklinum sínum getur ekki endurheimt skrána sína. Hún er aftengd og tengd aftur sem ný tölva. Lyklaskipti eru hins vegar ein færsla undirrituð bæði af gamla og nýja lyklinum."
     },
     "descriptor": {
@@ -129,7 +129,7 @@
   },
   "install": {
     "heading": "Uppsetning Nessie Computer og tenging teymis",
-    "summary": "Settu upp Mac CLI með Homebrew, Mac-forritin með Homebrew casks, Linux CLI með APT eða DNF, eða Nessie Computer fyrir Windows með WinGet. Sérhvert tengt teymi hefur sínar eigin heimildir, geymdar á tölvunni. Nessie stýrir aðgangi innan teymisins; það getur ekki breytt staðbundnum auðlindum.",
+    "summary": "Sæktu Nessie Computer fyrir Apple silicon Mac eða x64 Windows eða notaðu x64 Debian- eða Fedora-pakka. Hvert tengt teymi hefur sínar eigin staðbundnu stillingar. Notaðu Nessie til að stjórna hverjir mega nota tölvuna og Nessie Computer til að stjórna hvaða staðbundnu úrræði þeir mega nota.",
     "guide": "<setup>Uppsetningarleiðbeiningarnar</setup> hafa nákvæmar skipanir, flæði átta stafa kóðans, staðbundnar stillingar, ræsingu, uppfærslur og fjarlægingu.",
     "proven": {
       "heading": "Hversu langt hver vettvangur hefur í raun verið sannaður",
@@ -139,8 +139,8 @@
   "security": {
     "heading": "Öryggi og einangrun",
     "root": {
-      "heading": "Ein vinnumöppurót, og slóð hennar helst á vélinni",
-      "selection": "Pörun velur nákvæmlega eina staðlaða vinnumöppurót: eina möppu, ekki safn af möppum, og aldrei næsta sameiginlega foreldri þeirra. Nessie er sagt grunnheiti rótarinnar, þannig að manneskja getur þekkt mörkin í viðmótinu; öll slóðin helst í stöðu vélarinnar sem aðeins eigandinn hefur aðgang að og er aldrei send upp. Hægt er að breyta rótinni, en aðeins eftir að allar staðbundnar drög og sandkassar hafa verið fjarlægðir, og það býr til nýja lýsingarendurskoðun sem fer í gegnum sömu mannlegu yfirferð og hver önnur breyting á stefnu. Hún getur aldrei þanist þegjandi út í foreldramöppu.",
+      "heading": "Möppur sem þú deilir úr tölvunni",
+      "selection": "Í Nessie Computer skaltu velja teymið og opna <strong>Access</strong> › <strong>Folders</strong>. Deildu aðeins möppum sem teymið þarf. Sandkassaskipanir, kóðalotur og sandkassavafrinn þurfa nákvæmlega eina möppu.",
       "paths": "Skráaðgerðir taka aðeins við hlutfallslegum slóðum. Þær hafna yfirferð og sérhverjum táknrænum tengli í slóðinni, athuga aftur að stillta rótin sé enn venjuleg mappa, og skila afmörkuðum skipulögðum niðurstöðum sem innihalda enga hýsilslóð."
     },
     "writes": {
@@ -167,7 +167,7 @@
       "immediate": "Aðgangur umboðsmanna og deiling taka báðir gildi strax á síðunni sjálfri, án samþykkisskrefs, lykilorðsbeiðni eða nýrrar auðkenningar. Á flipanum <strong>Umboðsmenn</strong> tölvunnar slekkur stjórnandi eða kveikir á aðgangi umboðsmanns að vélinni beint; á <strong>Fólk</strong> veitir hann manneskju Getur notað eða Stjórnandi, eða víkkar notkun út í verkefni eða alla í núverandi teymi, á sama hátt. Í þínu eigin samtali við aðstoðarmanninn — aðeins þar, aldrei í sameiginlegri rás, áætluðu verki eða keyrslu annars umboðsmanns — getur aðstoðarmaðurinn í staðinn undirbúið breytingu á aðgangi umboðsmanns eða úthlutun, sem birtir staðfestingarspjald í því samtali; ekkert breytist fyrr en þú ýtir á Leyfa aðgang á því, og spjalltexti er aldrei staðfesting.",
       "password": "Tvær breytingar krefjast enn þess að þú slærð inn núverandi lykilorð aftur á þeirri stundu sem staðfest er: úthlutun sem aðstoðarmaðurinn undirbjó og gefur manneskju, en ekki umboðsmanni, vélina; og viðvarandi stefna sem leyfir samstarfsfólki að ræsa skipanir á henni í nafni eiganda hennar, eftirlitslaus verkstefnan. Aftenging eða fjarlæging vélar biður viljandi um hvorugt, því rofi til að stöðva ætti aldrei að vera erfiðari að ná í en það sem hann stöðvar. Birting yfirfarinna drasga krefst þess alltaf. Endurskoðunarslóðin skráir þann sem framkvæmdi og þátttöku aðstoðarmannsins sérstaklega.",
       "states": "Tölva fer í gegnum lítið og skýrt sett af stöðum:",
-      "lifecycle": "Valmyndin <strong>Slökkva eða fjarlægja</strong> á síðu tölvunnar geymir hverja lífsferilsbreytingu: <strong>Slökkva í bili</strong>, <strong>Kveikja</strong>, <strong>Aftengja</strong> og <strong>Fjarlægja úr Nessie</strong>. Slökkt á henni heldur tölvunni tengdri á netinu en stöðvar hana í að taka við skipunum; Nessie sýnir hana sem <strong>Slökkt</strong>. Eigandi hennar getur líka gert hlé á henni í Nessie Computer sjálfu; Nessie sýnir hana þá sem <strong>Í bið á tölvunni</strong> og sendir henni ekkert fyrr en hún er endurræst þar. Aftenging ógildir skilríki hennar og öll ólokin meðhöndlasöfn frambjóðenda, og er ekki hægt að afturkalla — aftengd tölva er tengd aftur sem ný. Fjarlæging gerir það sama og tekur tölvuna líka af listanum; ólíkt aftengingu er hún í boði hver sem staða tölvunnar er, þar með talið ólokin og þegar aftengd, því hún er eina leiðin af listanum. Tæming — að klára vinnuna sem hún hefur þegar áður en hún hættir að taka við meiru — er raunverulegt þriðja ástand í samskiptareglunum, og viðmótið getur sýnt tölvu í því, en ekkert hér ræsir slíkt: aðeins beint kall á API gerir það. Sérhver staðfest breyting á aðgangi og sérhver lífsferilsskipti, þar með talin tæming, færir líka tengingartímabil tölvunnar áfram, þannig að næsta stjórnkönnun hennar — í mesta lagi sekúndu síðar — mistekst lokað og stöðvar alla virka gesti áður en hún getur tengst aftur. Afturköllun er ekki beiðni sem vélin má hunsa."
+      "lifecycle": "Opnaðu <strong>Turn off or remove</strong> á síðu tölvunnar. Notaðu <strong>Turn off for now</strong> til að stöðva nýja vinnu og <strong>Turn on</strong> til að halda áfram. <strong>Disconnect</strong> lýkur pöruninni. <strong>Remove from Nessie</strong> fjarlægir einnig tölvuna af listanum. Ef þú gerðir hlé á henni á tölvunni skaltu halda áfram þar."
     }
   },
   "operating": {
@@ -198,7 +198,7 @@
       "stopping": "Stöðvun er mjúk leið sem Nessie Computer á, ekki drápsmerki. Það tekur á móti lokunarmerki, stöðvar sérhverja gestasetu, sleppir leigu sinni og hættir. Á Linux bíður einingin fimmtán sekúndur fyrir tíu sekúndna niðurrifsfjárhagsáætlun og eskalerar aldrei í óstöðvanlegt drápsmerki — því ferli sem er drepið í miðju niðurrifi skilur eftir sig örsýndarvél og vinnusvæðisyfirlag sem enginn er eftir til að hreinsa. Stöðvun sem hangir er því sýnileg í <code>systemctl --user status</code> í stað þess að vera þögul, og að eskalera er ákvörðun sem manneskja tekur af ásetningi.",
       "linux": "Til að fjarlægja Linux-pakkann:",
       "windows": "Á Windows stöðvar og fjarlægir <code>msiexec /x</code> þjónustuna, skráningarfærslur hennar og ræsifærsluna. Á báðum vettvöngum er ástand tengingarinnar vísvitandi skilið eftir — <linuxState/> á Linux og <windowsState/> á Windows. Tenging er lykill vélarinnar og undirrituð stefnuendurskoðun, og að fjarlægja forrit er ekki beiðni um að eyða þeim; ný uppsetning finnur þá þar sem þeir voru. Eyddu möppunni handvirkt til að gleyma tengingu, og aftengdu tölvuna í Nessie til að ljúka henni frá hinum endanum.",
-      "forget": "Nessie Computer býður <strong>Aftengja</strong> fyrir hvert teymi sem fyrsta flokks aðgerð: hún stöðvar vinnu þess teymis, fjarlægir vélarlykilinn og möppuvalið, og eyðir varanlega staðbundnum drögum eftir eina staðfestingu — en skilur eftir þjónsskrána og endurskoðunarsöguna fyrir eiganda til að geyma eða afturkalla."
+      "forget": "Til að ljúka aðgangi teymis úr vélinni skaltu velja það teymi í Nessie Computer og velja <strong>Disconnect…</strong>. Þetta fjarlægir staðbundnu tenginguna og ósamþykktar skráabreytingar. Ef tölvan var ótengd getur gamla færslan enn birst í Nessie. Notaðu <strong>Remove from Nessie</strong> á þeirri færslu til að taka hana af listanum."
     },
     "failures": {
       "heading": "Algengar bilanir",
@@ -233,5 +233,17 @@
         }
       ]
     }
+  },
+  "computers": {
+    "title": "Finndu tölvurnar þínar",
+    "text": [
+      "Veldu teymið þitt og opnaðu síðan <strong>Admin</strong> › <strong>Computers</strong> eða opnaðu avatarvalmyndina og veldu <strong>Your settings</strong> › <strong>Your computers</strong>. Ef þú hefur ekki tengt tölvu lendirðu á uppsetningarflipanum. Veldu <strong>Computers</strong> til að sjá vélar sem þegar er deilt með þér.",
+      "Listinn sýnir stöðu hverrar tölvu, hvenær hún sást síðast, hvernig þú getur notað hana og hversu margar lotur þú getur opnað. <strong>Yours</strong> auðkennir vél sem þú tengdir. Sameiginleg tölva nefnir eiganda sinn, teymið eða verkefnið þar sem þú hefur aðgang að þeim upplýsingum."
+    ],
+    "items": [
+      "Opnaðu línu fyrir <strong>Overview</strong>, tengistöðu tölvunnar og hvað hún getur gert. Notaðu <strong>Sessions</strong> í hausnum til að finna lotur á öllum tölvunum þínum.",
+      "Fyrir tölvur verkefnis skaltu opna <strong>Settings</strong> › <strong>Computers</strong> í því verkefni. Ef breyting á staðbundinni möppu þarf samþykki þitt skaltu nota <strong>Review edits</strong> fyrir ofan listann.",
+      "<strong>Online</strong> þýðir að vélin er tengd. Athugaðu <strong>People</strong> og <strong>Agents</strong> á síðu tölvunnar fyrir aðgang. Ef vélin er <strong>Offline</strong> eða <strong>Turned off</strong> skaltu fylgja <recovery>Komdu tölvu aftur á netið</recovery>."
+    ]
   }
 }

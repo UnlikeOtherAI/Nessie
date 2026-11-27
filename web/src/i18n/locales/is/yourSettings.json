@@ -1,5 +1,5 @@
 {
-  "intro": "Stillingarnar þínar geyma það sem er aðeins þitt: hvernig þú birtist, hvað teymið þitt sér af dagatalinu þínu, reikningana sem þú tengdir og lyklana sem þú vistaðir. Enginn annar getur breytt þeim fyrir þig.",
+  "intro": "Opnaðu Your settings til að breyta notandasniðinu þínu, raða forritinu og velja hvernig Nessie lætur þig vita.",
   "sections": {
     "where": {
       "title": "Hvar þú finnur það",
@@ -9,8 +9,51 @@
       "items": [
         "<strong>Prófíll</strong> — hvernig þú birtist.",
         "<strong>Tengdir reikningar</strong> → <strong>Tölvupóstur</strong> — póst- og dagatalsreikningarnir þínir og það sem teymið þitt sér af dagatalinu þínu.",
-        "<strong>Tilkynningar</strong> — það sem berst í bjölluna og tækin þín.",
+        "<strong>Appearance</strong> — litir, leiðsögn, textastærð og aðrar birtingarstillingar.",
+        "<strong>Notifications</strong> — hvaða tilkynningar berast og hvenær.",
         "<strong>Öryggi</strong> → <strong>Aðgangslyklar</strong> — lyklar og innskráningar vistaðar fyrir samþættingar."
+      ]
+    },
+    "appearance": {
+      "title": "Breyttu útliti Nessie",
+      "items": [
+        "Opnaðu <strong>Your settings</strong> → <strong>Appearance</strong> → <strong>Colours</strong> til að velja <strong>Theme</strong> fyrir reikninginn þinn.",
+        "Undir <strong>Styles</strong> skaltu velja <strong>Text size</strong> eða <strong>Navigation style</strong>. <strong>Classic</strong> sýnir samtöl umboðsmanns við hlið spjallsins. <strong>Tree</strong> sýnir þau undir umboðsmanninum í vinstri valmyndinni og opnar skjöl sem tré.",
+        "Þar sem forritið styður það skaltu breyta <strong>App icon</strong> undir <strong>Styles</strong>."
+      ],
+      "after": [
+        "<strong>Agent portraits</strong> sýnir myndstillingar teymisins. Eigendur og stjórnendur fyrirtækis geta breytt þeim fyrir teymið."
+      ]
+    },
+    "navigation": {
+      "title": "Endurraðaðu leiðsögn og bættu við flýtileiðum verkefna",
+      "steps": [
+        "Opnaðu <strong>Your settings</strong> → <strong>Appearance</strong> → <strong>Sections</strong>.",
+        "Dragðu hluta til að færa hann eða notaðu stjórntæki hans til að færa upp og niður.",
+        "Ýttu á <strong>Add project</strong>, veldu verkefni og ýttu á <strong>Add shortcut</strong> til að setja það í leiðsögnina. Notaðu fjarlægingarstjórnina við hlið flýtileiðarinnar þegar þú þarft hana ekki lengur."
+      ],
+      "after": [
+        "Röðin þín og flýtileiðir vistast fyrir þetta teymi og fylgja þér milli tækja."
+      ]
+    },
+    "notifications": {
+      "title": "Veldu hvaða tilkynningar berast þér",
+      "text": [
+        "Opnaðu <strong>Your settings</strong> → <strong>Notifications</strong>. Sömu stjórntæki eru á <strong>Profile</strong>. Breytingar vistast um leið og þú gerir þær."
+      ],
+      "items": [
+        "Undir <strong>Push</strong> skaltu nota <strong>Push enabled</strong> til að stjórna afhendingu. Undir <strong>Notify me about</strong> skaltu velja tegundirnar sem þú vilt, svo sem <strong>Channel messages</strong> eða <strong>Mentions</strong>. Slökktu á <strong>Show message text</strong> til að halda texta skilaboða utan ýtitilkynninga.",
+        "Kveiktu á <strong>Quiet hours</strong> og veldu <strong>Start</strong>, <strong>End</strong> og <strong>Time zone</strong> til að stilla afhendingu niður samkvæmt tímaáætlun.",
+        "Fyrir hlé á öllum Nessie-tækjunum þínum skaltu nota <strong>Focus mode</strong> → <strong>Pause distractions</strong>. Það setur ýtitilkynningar, forritamerki og áherslu á ólesið í bið þar til þú slekkur á því.",
+        "Í studdum vafra skaltu kveikja á <strong>Browser notifications</strong> og leyfa tilkynningar þegar vafrinn biður um það. Ef þú lokaðir þeim áður skaltu breyta heimildinni í stillingum vafrans."
+      ]
+    },
+    "muteConversation": {
+      "title": "Þaggaðu eða kveiktu aftur á samtali",
+      "steps": [
+        "Opnaðu samtalið og farðu í <strong>Details</strong> → <strong>Notifications</strong>.",
+        "Kveiktu á <strong>Mute this conversation</strong>.",
+        "Til að afturkalla þetta skaltu fara aftur í stillingar samtalsins eða opna <strong>Your settings</strong> → <strong>Notifications</strong> → <strong>Muted conversations</strong> og ýta á <strong>Unmute</strong> við hlið þess."
       ]
     },
     "appear": {
@@ -32,7 +75,8 @@
         "Í <strong>Tengdir reikningar</strong> → <strong>Tölvupóstur</strong> ræður <strong>Hvað teymið þitt sér af dagatalinu þínu</strong> hversu mikið af tengda dagatalinu þínu samstarfsfólk sér. Það vistast þegar þú ýtir og gildir fyrir öll teymi fyrirtækisins."
       ],
       "items": [
-        "<strong>Allt</strong> — titill, tími og staður hvers viðburðar. Viðburðir sem þú merktir sem einkamál birtast aðeins sem upptekinn.",
+        "<strong>Titles, places and guests</strong> — upplýsingar um atburði, þar með talið gestir.",
+        "<strong>Titles and places</strong> — upplýsingar um atburði án gestalistans. Atburðir sem þú merktir sem einkamál birtast aðeins sem upptekinn tími.",
         "<strong>Aðeins upptekinn</strong> — hvenær þú ert upptekin(n) og ekkert um hvað það er. Allir byrja hér.",
         "<strong>Ekkert</strong> — ekkert af dagatalinu þínu."
       ],

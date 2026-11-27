@@ -1,15 +1,97 @@
 {
   "intro": "Spreadsheet í Nessie eru í Skjölum ásamt öllu öðru sem teymið skrifar. Nokkrar manneskjur og umboðsmenn geta unnið í sama spreadsheet samtímis, allar breytingar birtast strax og útgáfur eru vistaðar sjálfkrafa svo mistök verða aldrei endanleg.",
   "sections": {
-    "find": { "title": "Hvar finn ég þetta?", "items": ["Opnaðu <strong>Skjöl</strong> í stikunni til vinstri, farðu í möppu og opnaðu spreadsheet. Tákn þess er reitur með hnitaneti.", "Opnaðu <strong>Skjöl</strong> í verkefnavalmyndinni þegar þú ert í verkefni.", "Stikan neðst í opnu spreadsheet sýnir aðgerðirnar: raða, sía, finna, <strong>Vista útgáfu</strong>, <strong>Saga</strong>, <strong>Flytja út</strong> og <strong>Heilskjár</strong>."] },
-    "create": { "title": "Búa til spreadsheet", "steps": ["Opnaðu möppuna þar sem hann á að vera.", "Ýttu á <strong>Nýtt</strong> → <strong>Spreadsheet</strong>.", "Sláðu inn <strong>Heiti</strong> og ýttu á <strong>Búa til</strong>. Tómur reitur opnast."] },
-    "import": { "title": "Flytja inn Excel- eða CSV-skrá", "steps": ["Opnaðu möppuna og veldu <strong>Nýtt</strong> → <strong>Hlaða upp…</strong> eða dragðu skrána í möppuna.", "Veldu .xlsx-, .csv- eða .tsv-skrá. Hún verður að spreadsheet sem þú getur breytt hér.", "Lestu athugasemdina þegar innflutningi lýkur: <strong>Ekkert féll út við innflutning.</strong> eða listann yfir það sem þessi útgáfa getur ekki tekið með."] , "after": ["Ekki er hægt að flytja inn gamlar .xls-skrár. Opnaðu þær í Excel, vistaðu sem .xlsx og hladdu þeirri skrá upp."] },
-    "edit": { "title": "Vinna í töflureikninum", "items": ["<strong>Formúlur og snið.</strong> Formúlur, talnasnið, letur, litir, rammar, frystar raðir og dálkar og mörg blöð í sama spreadsheet virka. <strong>Snið</strong> sýnir eða felur sniðstikuna.", "<strong>Raða.</strong> Veldu reitasvið og ýttu á <strong>Raða…</strong>. Raðaðu eftir einum eða fleiri dálkum og hakaðu við <strong>Gögnin eru með hausröð</strong> svo fyrirsagnir haldist efst.", "<strong>Sía.</strong> <strong>Sía</strong> bætir síu við hvern dálk. Síaðu eftir gildum sem þú merkir við eða skilyrði eins og <strong>Stærra en</strong> eða <strong>Texti inniheldur</strong>. Stikan fyrir ofan töfluna sýnir virkar síur; <strong>Hreinsa allt</strong> fjarlægir þær.", "<strong>Finna og skipta út.</strong> Leitaðu í þessu blaði, öllum blöðum eða reitasviði og veldu hvort hástafir skipti máli, hvort samsvörun nái til heilra reita, hvort leitað sé í formúlum eða hvort reglulegar segðir séu notaðar.", "<strong>Heilskjár.</strong> Lætur töfluna fylla gluggann."] },
-    "together": { "title": "Vinna saman í honum", "text": ["Allir sem hafa spreadsheet opið sjá breytingar hvers annars þegar þær gerast og sjá efst hverjir eru að vinna í því. Ef sambandið rofnar geturðu haldið áfram að skrifa; breytingarnar bíða og eru sendar þegar sambandið kemst aftur á."] },
-    "versions": { "title": "Útgáfur og endurheimt", "text": ["Spreadsheet er ekki með drög eða birtingu: það sem þú skrifar vistast samstundis. Útgáfur eru öryggisnetið þitt."] , "items": ["<strong>Vista útgáfu</strong> vistar nafngreinda útgáfu sem þú getur snúið aftur í.", "Nessie vistar líka útgáfu sjálfkrafa áður en eitthvað eyðileggjandi gerist, svo sem þegar raðir eru fjarlægðar, eftir nokkrar mínútur án breytinga og við hverjar 200 breytingar. Borði nefnir hvað gerðist og hver gerði það og sýnir <strong>Endurheimta</strong>.", "<strong>Saga</strong> sýnir útgáfurnar. Sæktu hverja þeirra sem .xlsx eða endurheimtu hana; núverandi staða er fyrst vistuð sem útgáfa svo endurheimt tapar aldrei neinu."] },
-    "export": { "title": "Sækja töflureikninn", "steps": ["Ýttu á <strong>Flytja út</strong>.", "Veldu <strong>Excel-vinnubók (.xlsx) — öll blöð</strong> eða <strong>CSV (.csv) — eitt blað, sýnd gildi</strong> og blaðið.", "Ýttu á <strong>Sækja</strong>."] , "after": ["Raðir sem sía felur eru áfram faldar í skránni en sían sjálf vistast ekki."] },
-    "agents": { "title": "Umboðsmenn í spreadsheet", "text": ["Biddu umboðsmann í samtali um að fylla út, snyrta eða yfirfara spreadsheet. Hann vinnur í sama spreadsheet í beinni og þú hefur opið svo þú sérð reitina breytast. Breytingar umboðsmanns bíða ekki samþykkis; sjálfvirku útgáfurnar gera þér kleift að afturkalla þær og borðinn sýnir hvaða umboðsmaður gerði hvað."] },
-    "good": { "title": "Gott að vita", "items": ["Sameinaðir reitir úr innfluttri skrá haldast í skránni en birtast ekki sameinaðir. Gagnastaðfesting, athugasemdir í reitum, gröf, myndir og snúningstöflur eru ekki studd enn.", "Spreadsheet fylgir aðgangi möppunnar sem það er í, eins og önnur skjöl. Sjá <documents>Hver sér hvað</documents>.", "Breyting á spreadsheet vekur ekki umboðsmann sem fylgist með breytingum í möppunni."] }
+    "find": {
+      "title": "Hvar finn ég þetta?",
+      "items": [
+        "Opnaðu <strong>Skjöl</strong> í stikunni til vinstri, farðu í möppu og opnaðu spreadsheet. Tákn þess er reitur með hnitaneti.",
+        "Opnaðu <strong>Skjöl</strong> í verkefnavalmyndinni þegar þú ert í verkefni.",
+        "Stikan neðst í opnu spreadsheet sýnir aðgerðirnar: raða, sía, finna, <strong>Vista útgáfu</strong>, <strong>Saga</strong>, <strong>Flytja út</strong> og <strong>Heilskjár</strong>."
+      ]
+    },
+    "create": {
+      "title": "Búa til spreadsheet",
+      "steps": [
+        "Opnaðu möppuna þar sem hann á að vera.",
+        "Ýttu á <strong>Nýtt</strong> → <strong>Spreadsheet</strong>.",
+        "Sláðu inn <strong>Heiti</strong> og ýttu á <strong>Búa til</strong>. Tómur reitur opnast."
+      ]
+    },
+    "import": {
+      "title": "Flytja inn Excel- eða CSV-skrá",
+      "steps": [
+        "Opnaðu möppuna og veldu <strong>Nýtt</strong> → <strong>Hlaða upp…</strong> eða dragðu skrána í möppuna.",
+        "Veldu .xlsx-, .csv- eða .tsv-skrá. Hún verður að spreadsheet sem þú getur breytt hér.",
+        "Lestu athugasemdina þegar innflutningi lýkur: <strong>Ekkert féll út við innflutning.</strong> eða listann yfir það sem þessi útgáfa getur ekki tekið með."
+      ],
+      "after": [
+        "Ekki er hægt að flytja inn gamlar .xls-skrár. Opnaðu þær í Excel, vistaðu sem .xlsx og hladdu þeirri skrá upp.",
+        "Til að nota töflureikninn sem lista með slegnum dálkum skaltu velja <strong>Make a table from this</strong>. <tables>Flyttu hann inn í Tables</tables> til að vinna með sérstakt afrit af síðustu vistuðu útgáfu hans."
+      ]
+    },
+    "edit": {
+      "title": "Vinna í töflureikninum",
+      "items": [
+        "<strong>Formúlur og snið.</strong> Formúlur, talnasnið, letur, litir, rammar, frystar raðir og dálkar og mörg blöð í sama spreadsheet virka. <strong>Snið</strong> sýnir eða felur sniðstikuna.",
+        "<strong>Raða.</strong> Veldu reitasvið og ýttu á <strong>Raða…</strong>. Raðaðu eftir einum eða fleiri dálkum og hakaðu við <strong>Gögnin eru með hausröð</strong> svo fyrirsagnir haldist efst.",
+        "<strong>Sía.</strong> <strong>Sía</strong> bætir síu við hvern dálk. Síaðu eftir gildum sem þú merkir við eða skilyrði eins og <strong>Stærra en</strong> eða <strong>Texti inniheldur</strong>. Stikan fyrir ofan töfluna sýnir virkar síur; <strong>Hreinsa allt</strong> fjarlægir þær.",
+        "<strong>Finna og skipta út.</strong> Leitaðu í þessu blaði, öllum blöðum eða reitasviði og veldu hvort hástafir skipti máli, hvort samsvörun nái til heilra reita, hvort leitað sé í formúlum eða hvort reglulegar segðir séu notaðar.",
+        "<strong>Heilskjár.</strong> Lætur töfluna fylla gluggann."
+      ]
+    },
+    "together": {
+      "title": "Vinna saman í honum",
+      "text": [
+        "Allir sem hafa töflureikninn opinn sjá breytingar hvers annars um leið og þær verða til og sjá hverjir eru í honum efst. Ef tengingin þín rofnar geturðu haldið áfram að skrifa. Nessie sendir breytingarnar í biðröðinni þegar þú ert aftur á netinu.",
+        "Ef einhver færir eða eyðir línum meðan breyting bíður reynir Nessie að beita henni á réttum stað. Ef það segir að ekki hafi verið hægt að beita breytingunni aftur skaltu athuga línurnar sem urðu fyrir áhrifum áður en þú slærð hana inn aftur."
+      ]
+    },
+    "versions": {
+      "title": "Útgáfur og endurheimt",
+      "text": [
+        "Spreadsheet er ekki með drög eða birtingu: það sem þú skrifar vistast samstundis. Útgáfur eru öryggisnetið þitt."
+      ],
+      "items": [
+        "<strong>Vista útgáfu</strong> vistar nafngreinda útgáfu sem þú getur snúið aftur í.",
+        "Nessie vistar líka útgáfu sjálfkrafa áður en eitthvað eyðileggjandi gerist, svo sem þegar raðir eru fjarlægðar, eftir nokkrar mínútur án breytinga og við hverjar 200 breytingar. Borði nefnir hvað gerðist og hver gerði það og sýnir <strong>Endurheimta</strong>.",
+        "<strong>Saga</strong> sýnir útgáfurnar. Sæktu hverja þeirra sem .xlsx eða endurheimtu hana; núverandi staða er fyrst vistuð sem útgáfa svo endurheimt tapar aldrei neinu."
+      ]
+    },
+    "export": {
+      "title": "Sækja töflureikninn",
+      "steps": [
+        "Ýttu á <strong>Flytja út</strong>.",
+        "Veldu <strong>Excel-vinnubók (.xlsx) — öll blöð</strong> eða <strong>CSV (.csv) — eitt blað, sýnd gildi</strong> og blaðið.",
+        "Ýttu á <strong>Sækja</strong>."
+      ],
+      "after": [
+        "Í Excel-vinnubókinni haldast línur sem sía felur áfram faldar. Vinnubókin geymir ekki síureglurnar.",
+        "Í uppsettu símaforriti skaltu fylgja <downloads>sömu vistunarskrefum og fyrir annað Docs-niðurhal</downloads>."
+      ]
+    },
+    "agents": {
+      "title": "Umboðsmenn í spreadsheet",
+      "text": [
+        "Biddu umboðsmann í samtali um að fylla út, snyrta eða yfirfara spreadsheet. Hann vinnur í sama spreadsheet í beinni og þú hefur opið svo þú sérð reitina breytast. Breytingar umboðsmanns bíða ekki samþykkis; sjálfvirku útgáfurnar gera þér kleift að afturkalla þær og borðinn sýnir hvaða umboðsmaður gerði hvað."
+      ]
+    },
+    "good": {
+      "title": "Gott að vita",
+      "items": [
+        "Sameinaðir reitir úr innfluttri skrá haldast í skránni en birtast ekki sameinaðir. Gagnastaðfesting, athugasemdir í reitum, gröf, myndir og snúningstöflur eru ekki studd enn.",
+        "Spreadsheet fylgir aðgangi möppunnar sem það er í, eins og önnur skjöl. Sjá <documents>Hver sér hvað</documents>.",
+        "Breyting á spreadsheet vekur ekki umboðsmann sem fylgist með breytingum í möppunni."
+      ]
+    }
   },
-  "figures": { "grid": { "alt": "Spreadsheet með síu á Eigandi-dálkinum, borða um sjálfvirka útgáfu, sniðstiku og aðgerðastiku.", "caption": "Sía er í notkun og borðinn sýnir útgáfuna sem Nessie vistaði áður en umboðsmaður eyddi röðum." }, "phone": { "alt": "Sama spreadsheet í síma.", "caption": "Spreadsheet virka líka í símum." } }
+  "figures": {
+    "grid": {
+      "alt": "Spreadsheet með síu á Eigandi-dálkinum, borða um sjálfvirka útgáfu, sniðstiku og aðgerðastiku.",
+      "caption": "Sía er í notkun og borðinn sýnir útgáfuna sem Nessie vistaði áður en umboðsmaður eyddi röðum."
+    },
+    "phone": {
+      "alt": "Sama spreadsheet í síma.",
+      "caption": "Spreadsheet virka líka í símum."
+    }
+  }
 }
