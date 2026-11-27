@@ -42,6 +42,7 @@ export const FINANCE_CASH_COMMAND_BOUNDARIES = {
   statementReopen: 'person',
   statementCorrect: 'person',
   match: 'program',
+  matchGroup: 'person',
   schedule: 'program',
   editSchedule: 'program',
   postScheduled: 'person',
@@ -169,6 +170,7 @@ export const FINANCE_PERSON_CASH_PAGES: Record<FinancePersonCashAction, FinanceP
   account: 'accounts', reverseEntry: 'transaction', entry: 'transactions', transfer: 'transactions',
   postReceipt: 'receipt', voidReceipt: 'receipt', import: 'reconciliation', statementImport: 'reconciliation',
   statementClose: 'statement', statementReopen: 'statement', statementCorrect: 'statement',
+  matchGroup: 'reconciliation',
   postScheduled: 'schedule',
 }
 

@@ -19296,7 +19296,8 @@ model FinanceCashEntry {
   supplier    FinanceCashSupplier? @relation(fields: [bookId, supplierId], references: [bookId, id], onDelete: Restrict)
   receipt     FinanceCashReceipt? @relation(fields: [bookId, receiptId], references: [bookId, id], onDelete: Restrict)
   schedule    FinanceCashSchedule? @relation(fields: [accountId, scheduleId], references: [accountId, id], onDelete: Restrict)
-  matchedLine FinanceCashStatementLine?
+  matchedLineId String? @map("matched_line_id") @db.Uuid
+  matchedLine FinanceCashStatementLine? @relation(fields: [accountId, matchedLineId], references: [accountId, id], onDelete: Restrict, map: "finance_cash_entries_matched_line_fkey")
   reverses    FinanceCashEntry? @relation("CashEntryReversal", fields: [accountId, reversesId], references: [accountId, id], onDelete: Restrict, onUpdate: NoAction)
   reversedBy  FinanceCashEntry? @relation("CashEntryReversal")
   classification FinanceCashClassification?
@@ -19312,6 +19313,7 @@ model FinanceCashEntry {
   @@unique([bookId, receiptId])
   @@unique([scheduleId, bookedOn])
   @@index([bookId, bookedOn, id])
+  @@index([accountId, matchedLineId])
   @@map("finance_cash_entries")
 }
 
@@ -19365,15 +19367,14 @@ model FinanceCashStatementLine {
   bookedOn    DateTime @map("booked_on") @db.Date
   description String
   amount      Decimal @db.Decimal(21, 3)
-  entryId     String? @map("entry_id") @db.Uuid
   statementId String? @map("statement_id") @db.Uuid
   sourceRow   Int? @map("source_row")
   statement   FinanceCashStatement? @relation(fields: [bookId, accountId, statementId], references: [bookId, accountId, id], onDelete: Restrict, map: "finance_cash_statement_lines_statement_scope_fkey")
   account     FinanceCashAccount @relation(fields: [bookId, accountId], references: [bookId, id], onDelete: Restrict)
-  entry       FinanceCashEntry? @relation(fields: [accountId, entryId], references: [accountId, id], onDelete: Restrict)
+  entries     FinanceCashEntry[]
   matchHistory FinanceCashBankMatchEvent[]
   @@unique([accountId, externalId])
-  @@unique([accountId, entryId])
+  @@unique([accountId, id])
   @@index([bookId, bookedOn, id])
   @@index([statementId])
   @@map("finance_cash_statement_lines")

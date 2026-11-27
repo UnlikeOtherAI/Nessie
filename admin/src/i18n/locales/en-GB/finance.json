@@ -91,6 +91,7 @@
     "receivedAmount": "Amount received",
     "feeAmount": "Transfer fee",
     "openTransferFee": "Open transfer fee",
+    "openFeeTransfer": "Open the transfer",
     "category": "Category",
     "receivedAmountHelp": "Enter the actual amount received in the destination account.",
     "reverseFeeHelp": "This also reverses any recorded transfer fee.",
@@ -1462,14 +1463,15 @@
     "issue": {
       "header": "Use reference, date, description and amount as the column headings.",
       "syntax": "The CSV could not be read. Check its encoding and quotation marks.",
-      "empty": "The CSV needs at least one statement line.",
       "rowLimit": "Split the CSV into files of up to 1,000 rows.",
       "rowFields": "Supply a reference and description and check the number of columns.",
       "rowDate": "Use a date within the account’s open period and on or before the statement end date.",
       "rowAmount": "Enter a signed amount other than zero with the account currency’s decimal precision.",
       "referenceConflict": "This reference already identifies a line with different details.",
       "endDate": "Check that the statement ends on a date when this account is open for reconciliation.",
-      "closingAmount": "Enter the balance using the account currency’s decimal precision."
+      "closingAmount": "Enter the balance using the account currency’s decimal precision.",
+      "samePeriod": "A statement for this account already ends on this date. Open Statements to review it.",
+      "emptyBalance": "Without statement lines, the closing balance must equal the previous statement’s closing balance, or the opening balance for a first statement."
     },
     "saveImport": "Import statement",
     "missing": "This record is unavailable in the selected team.",
@@ -1477,7 +1479,7 @@
     "viewTransaction": "View transaction",
     "viewTransactionList": "Open Transactions",
     "lockedLine": "Reopen the statement before changing this match.",
-    "candidateHelp": "Only unmatched transactions in this account with the same signed amount are shown.",
+    "candidateHelp": "Unmatched transactions in this account with the same signed amount. To match several that add up to this line, combine transactions.",
     "findTransaction": "Find a transaction",
     "position": "Balance check",
     "history": "Statement history",
@@ -1502,7 +1504,14 @@
       "correct": "Update the end date or the bank’s closing balance. The original CSV stays available."
     },
     "help": "Import a statement for an account in this team. Match each line to a recorded transaction, then close the statement once its closing balance agrees with the cash book.",
-    "reopened": "Reopened"
+    "reopened": "Reopened",
+    "combine": "Combine transactions",
+    "combineHelp": "Select unmatched transactions in this account whose signed amounts add up exactly to this line, such as a transfer and its fee.",
+    "exactOnly": "Show exact amounts",
+    "selectedTotal": "Selected {{selected}} of {{amount}}",
+    "matchSelected": "Match selected transactions",
+    "viewNamedTransaction": "View transaction {{name}}",
+    "emptyStatement": "This file has no statement lines. Import it to record a statement without bank activity."
   },
   "payables": {
     "reviewUpdatedBill": "Review updated bill",

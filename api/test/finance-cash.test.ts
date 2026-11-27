@@ -219,7 +219,7 @@ test('team cash book persists movements, matches and originals exactly once and 
     const matchKey = randomUUID()
     const [matched, replay] = await Promise.all([write(yenMatch, matchKey), write(yenMatch, matchKey)])
     assert.deepEqual(matched, replay)
-    assert.equal((await read({ statementView: 'matched', statementId })).rows[0]?.matchedEntry?.description, 'Printing')
+    assert.equal((await read({ statementView: 'matched', statementId })).rows[0]?.matchedEntries?.[0]?.description, 'Printing')
     await assert.rejects(write(close), { code: 'conflict' })
     const statementView = async () => (await read({ statementView: 'statements', statementId })).rows[0]?.statement
     assert.equal((await statementView())?.difference, '-1')
