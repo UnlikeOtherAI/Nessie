@@ -19,7 +19,7 @@
     "title": "Enne alustamist",
     "items": [
       "Meeskonna postkast, millelt saata, ühendatud jaotises <strong>Admin</strong> › <strong>E-posti aadressid</strong>. Vastused tulevad sinna tagasi.",
-      "Kontaktiloend. Vaata <lists>Kontaktid ja CRM</lists>.",
+      "Kontaktide loend sinu valitud meeskonnas. Vaata <lists>Kontakte ja CRM-i</lists>. Enne kampaania ajastamist kontrolli, et saad adressaate lugeda ja postkastist saata.",
       "Sinu postiaadress jaotises <strong>Uudiskiri</strong> › <strong>Seaded</strong> › <strong>Saatmine</strong>. See trükitakse iga e-kirja jalusesse."
     ]
   },
@@ -135,6 +135,17 @@
       "Vajuta <strong>Vali pilt</strong> igal plokil, millel see on. <strong>Sinu pildid</strong> näitab meeskonna pildikausta, kuhu <strong>Laadi üles</strong> lisab uue. <strong>Nessie pildid</strong> on kasutatavad varupildid, grupeeritud <strong>Valdkonna</strong> järgi."
     ]
   },
+  "resume": {
+    "title": "Jätka pausil kampaaniat",
+    "steps": [
+      "Ava kampaania valikus <strong>Newsletter</strong> › <strong>Campaigns</strong>. Kui teenusepakkuja palus pausi, näitab aruanne, millal Nessie uuesti proovib. Kui postkast vajab uuesti ühendamist, kontrolli seda valikus <strong>Admin</strong> › <strong>Email addresses</strong>.",
+      "Kui aruande järgi pole algne saatmisõigus enam saadaval, vajuta <strong>Resume</strong>. Sul peab olema juurdepääs ülejäänud adressaatidele ja õigus algsest postkastist saata.",
+      "Kontrolli jaotises <strong>Resume sending</strong> e-posti, saatjat ja allesjäänud adressaatide arvu ning vajuta <strong>Confirm and resume</strong>. Kui ülevaatus aegub, kinnita uuesti. Kui juurdepääsu kontroll ebaõnnestub, logi vajaduse korral uuesti sisse, kontrolli oma juurdepääsu loendile ja postkastile ning proovi uuesti."
+    ],
+    "after": [
+      "Kampaania jätkub sama e-kirjaga. Juba saadetud või teadmata kättetoimetamistulemusega kirjad jäetakse uuest katsest välja."
+    ]
+  },
   "report": {
     "title": "Vaata, kuidas kampaania läks",
     "text": [
@@ -162,6 +173,17 @@
     ],
     "after": [
       "Iga registreerumine kinnitatakse e-kirjaga enne, kui see loeb, nii et keegi ei lisa kedagi, kui teine inimene kirjutab tema aadressi. Vahekaart <strong>Registreerumised</strong> näitab igaüht, märgistab ajutised või kahtlased ning võib kinnituskirja uuesti saata."
+    ]
+  },
+  "subscriberAlerts": {
+    "title": "Saa uute tellijate kohta hoiatusi",
+    "steps": [
+      "Ava <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Settings</strong> ja leia <strong>New subscriber alerts</strong>.",
+      "Valikus <strong>Tell me by</strong> vali <strong>Message in Nessie</strong>, <strong>Email</strong> või <strong>Do not alert me</strong>. See on sinu eelistus valitud meeskonnas. Hoiatused arvestavad inimesed pärast aadressi kinnitamist.",
+      "Kasuta valikut <strong>How often</strong>, et valida üksikhoiatused või kokkuvõte. Nessie sõnumi puhul kasuta <strong>Message from</strong>, et valida oma Personal Assistant või muu agent, kellega saad selles meeskonnas vestelda."
+    ],
+    "after": [
+      "Kui valitud agent muutub kättesaamatuks, vali sõnumite jätkamiseks saadaolev agent. E-postihoiatused ootavad ühendatud meeskonna postkasti ja jätkuvad automaatselt, kui see on saadaval."
     ]
   },
   "contact": {
@@ -193,7 +215,7 @@
       },
       {
         "term": "Peatatud",
-        "meaning": "Sinu posteeri pakkuja palus pausi või postkastini ei saa jõuda. Leht ütleb, millal jätkub."
+        "meaning": "Aruanne annab põhjuse ja näitab kas uut katseaega või toimingut, mida pead tegema."
       },
       {
         "term": "Välja jäetud",

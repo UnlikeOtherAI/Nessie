@@ -7,18 +7,18 @@
     ]
   },
   "kinds": {
-    "title": "Kaks erinevat asja",
+    "title": "Kus mudel töötab",
     "text": [
-      "Need näevad mudelite loendis sarnased välja, kuid need ei ole sama asi, ja erinevus on oluline, kuhu sinu andmed lähevad."
+      "Vali ühendus selle põhjal, kus soovid, et mudel sinu päringuid töötleks."
     ],
     "terms": [
       {
         "term": "Sinu enda tehisintellekti pakett: Codex või Claude Code",
-        "meaning": "Codex või Claude Code on paigaldatud ja sisse logitud sinu arvutis. Nessie Computer annab iga päringu sellele, ja programm saadab selle OpenAI-sse või Anthropicu sinu enda paketi alusel. Mudel töötab nende pilves, mitte sinu arvutis. Nessie ei lisa tasu ega kasuta selleks meeskonna krediite."
+        "meaning": "Paigalda ja logi oma arvutis Codexisse või Claude Code'i sisse. Nessie Computer annab päringud sellele programmile, mis saadab need sinu paketi alusel töötlemiseks OpenAI-le või Anthropicule."
       },
       {
         "term": "Mudel, mida majutad ise: Ollama või muu mudeliserver",
-        "meaning": "Mudeli kaalud töötavad riistvaral, mida sa kontrollid: Ollama või mis tahes server, mis vastab OpenAI chat API-le, näiteks llama.cpp, LM Studio, vLLM või Strata. See võib olla arvutis endas või teises masinas sinu kohtvõrgus. Päringud lähevad Nessie Computerist sellele serverile ja kuhugi mujale."
+        "meaning": "Käivita oma riistvaras Ollama või OpenAI-ga ühilduv mudeliserver, näiteks llama.cpp, LM Studio, vLLM või Strata. Nessie Computer saadab päringud otse sellesse serverisse samas masinas või sinu kohalikus võrgus."
       }
     ],
     "after": [
@@ -29,7 +29,7 @@
     "title": "Kust seda leida",
     "items": [
       "<strong>Admin</strong> › <strong>Tehisintellekti mudelid</strong> › <strong>Tehisintellekt inimeste enda arvutites</strong>: kas inimesed tohivad üldse kasutada tehisintellekti oma arvutites. Ainult organisatsiooni omanikud ja administraatorid.",
-      "Nessie Computer arvutis, meeskond üleval, seejärel vahekaart <strong>Tehisintellekt</strong>: Claude Code ja Codex jaotises <strong>Selles arvutis</strong> ning <strong>Mudeliserverid</strong>.",
+      "Macis ja Windowsis ava Nessie Computer, vali ülaosas meeskond ja ava vahekaart <strong>AI</strong>. Leia Claude Code ja Codex jaotisest <strong>On this computer</strong> ning serverid jaotisest <strong>Model servers</strong>.",
       "Agendi vahekaart <strong>Seaded</strong> › <strong>Mudel</strong>, jaotises <strong>Sinu arvutid</strong>: kus sa selle valid.",
       "<strong>Sinu seaded</strong> › <strong>Ühendatud kontod</strong> › <strong>Tehisintellekti pakkuja</strong>: iga arvuti kohalikud mudelid koos nuppudega <strong>Peata kohalikud mudelid</strong> ja <strong>Katkesta kohalike mudelite ühendus</strong>."
     ]
@@ -39,7 +39,7 @@
     "items": [
       "Nessie Computer on paigaldatud arvutisse ja lisatud meeskonnale, kellega töötad. Vaata <setup>Nessie Computeri seadistamine</setup>.",
       "Paketi jaoks: Codex või Claude Code on paigaldatud ja sisse logitud selles arvutis.",
-      "Majutatud mudeli jaoks: Ollama või muu mudeliserver töötab, ja soovitud mudel on laaditud. Nessie ei laadi ega käivita mudelit kunagi sinu eest.",
+      "Riistvaras töötava mudeli puhul käivita Ollama või mudeliserver ja laadi soovitud mudel enne aadressi lisamist.",
       "Agent, mis on sinu oma. Ainult arvuti omanik saab valida tehisintellekti oma agentidele."
     ]
   },
@@ -90,7 +90,8 @@
     ],
     "after": [
       "<strong>Kontrolli ühendusi</strong> küsib iga serveri uuesti. Serveri juures <strong>Halda</strong> muudab selle nime, aadressi või võtme või eemaldab serveri.",
-      "Nessie kasutab mudeleid, mida server ütleb, et tal on, koos konteksti suuruse ja pildituge, mida ta teatab. Aadress peaks olema tegelik mudeliserver sinu riistvaral, mitte edasisuunamine pilveteenusesse; Nessie ei suuda vahet teha."
+      "Nessie kasutab mudeleid, mida server ütleb, et tal on, koos konteksti suuruse ja pildituge, mida ta teatab. Aadress peaks olema tegelik mudeliserver sinu riistvaral, mitte edasisuunamine pilveteenusesse; Nessie ei suuda vahet teha.",
+      "Kui <strong>Check connections</strong> näitab endiselt <strong>Offline</strong>, ava mudeliserver ja kontrolli, et selle aadress ja port ühtiksid. Teises arvutis töötava serveri puhul kontrolli aadressi Nessie Computeri masinast."
     ],
     "figure": {
       "alt": "Nessie Computeri vahekaart Tehisintellekt koos avatud mudeliserveri vormiga: Nimi, Serveri aadress, Kus see töötab on seatud valikule Selles arvutis ja valikuline API võti.",
@@ -187,12 +188,12 @@
   "chatgpt": {
     "title": "Ühenda ChatGPT pakett",
     "text": [
-      "Nessie Computer saab logida sisse sinule kuuluvale ChatGPT kontole ja kasutada selle paketti sinu enda agentide jaoks. Sisselogimine ja OpenAI päringud jäävad sinu arvutisse. Nessie server ajastab töö ja saab vastused arvuti ühenduse kaudu."
+      "Kui sinu paigaldatud Nessie Computer pakub valikut <strong>Add a ChatGPT plan</strong>, saad ühendada endale kuuluva ChatGPT konto enda agentide jaoks. Sisselogimine ja OpenAI päringud jäävad sinu arvutisse. Hostitud Nessie ajastab töö ja võtab vastused vastu."
     ],
     "steps": [
       "Ava Nessie Computer, vali meeskond ja ava vahekaart <strong>Tehisintellekt</strong>.",
       "Vali <strong>Lisa ChatGPT pakett</strong>. Anna ühendusele nimi, mille tunned ära, näiteks „ChatGPT OR Main” või „Töökonto”.",
-      "Vali <strong>Logi sisse ChatGPT-ga</strong>. Nessie Computer kuni versioonini 1.0.40 palub kõigepealt kinnitada märkuse terminalide ja kodeerimistööriistade kohta. Hilisemates versioonides seda ei küsita: pakett ja need tööriistad töötavad samal ajal.",
+      "Vali <strong>Sign in with ChatGPT</strong> ja järgi paigaldatud versiooni näidatud kinnitusi.",
       "Su brauser avab OpenAI sisselogimise. Vali konto, millel on soovitud pakett, ja lõpeta sisselogimine.",
       "Naase Nessie Computeri juurde. Kui pakett näitab <strong>Sisse logitud</strong>, ava Nessie’s <strong>Sinu seaded</strong> › <strong>Ühendatud kontod</strong> › <strong>AI paketid</strong>.",
       "Leia oma nimega ChatGPT ühendus ja vali selle <strong>Mudel</strong>. Loend tuleb arvutis sisse logitud kontolt; näiteks Sol, Terra või Luna ilmuvad ainult siis, kui konto neid pakub."
@@ -208,37 +209,50 @@
   "dictation": {
     "title": "Kohalik ingliskeelne dikteerimine",
     "text": [
-      "Avage Nessie omarakenduses Admin → Tehisintellekti mudelid → Hääl ja heli ning laadige alla tasuta inglise keele mudel. Rakendus näitab allalaadimise mahtu. Kõnet töödeldakse teie seadmes ilma kasutustasuta.",
-      "Dikteerimiseks puudutage mikrofoni. Allalaadimine jätkub pärast akna sulgemist, kuni Nessie on avatud. Macis ja Windowsis saavad teised arvuti rakendused kohalikku dikteerimist kasutada ilma seadistamiseta: nad loevad aadressi ja pääsuvõtme failist, mida saab avada ainult teie konto. Jagamise saate välja lülitada või uue võtme luua jaotises Teised rakendused vahekaardil Hääl ja heli.",
-      "Avage dikteerimine ja ajalugu, et salvestada või kopeerida salvestatud teksti. Telefonis järgige klaviatuuri seadistust. Apple’i seadmetes sünkroonitakse ajalugu iCloudi kaudu, kui see on saadaval; rakendus näitab olekut. Sünkroonitakse ka kustutamised. Heli ei sünkroonita kunagi.",
-      "Macis ja Windowsis avage vasakus alanurgas kasutajamenüü → Nessie Dictation. Macis võite valida ka menüüribalt Nessie → Tools → Dictation. Eraldiseisev rakendus Nessie Dictation töötab ka ilma kontota. Arvutis avage dikteerimisaken vahekaardilt Hääl ja heli. Saate ajaloost otsida ja teksti kopeerimiseks transkriptsioonil klõpsata. Külgriba seadetest saate muuta kiirklahvi, ajaloo salvestamist või jagamist teiste rakendustega.",
-      "Esimesel kasutamisel arvutis valige kõigis rakendustes lubamine globaalse kiirklahvi jaoks või ainult Nessies. Muutke valikut jaotises Dikteerimine → Seaded → Üldine → Kasuta dikteerimist kõigis rakendustes. Macis avage hõlbustusseaded, et lubada teksti sisestamine teistesse rakendustesse. Lubamine ei käivita mikrofoni; luba küsitakse salvestamisel. See valik kehtib ainult Nessiesse lisatud dikteerimisele. Eraldi Nessie Dictation töötab alati kõigis rakendustes ja lülitit ei ole. Täheta kiirklahvi salvestamiseks valige Muuda, vajutage Windowsis Alt+Shift või Macis Option+Shift ja vabastage mõlemad klahvid.",
-      "Telefonist arvutisse kirjutamiseks avage dikteerimisaknas Seaded → Telefon ja lülitage sisse Telefon klaviatuurina. Valige Näita sidumiskoodi ja skannige see sama võrgu telefonis rakendusega Nessie Dictation või sisestage kuuekohaline kood ja kontrollige, et telefon näitab sama sõrmejälge. Iga kood kehtib üks kord, kaks minutit. Telefonis kirjutatud tekst ilmub rakendusse, mida kasutate; Macis lubage rakendus esmalt jaotises Hõlbustus. Samas saate telefoni ka eemaldada.",
-      "iOS-is lisage Nessie Dictation menüüs Seaded → Üldine → Klaviatuur → Klaviatuurid ja lubage teksti kohalikuks edastamiseks täielik juurdepääs. Salvestage Nessies, naaske ja puudutage teksti kahe minuti jooksul, ka väljalülitatud ajalooga. Midagi ei kopeerita automaatselt. Tippimine töötab täieliku juurdepääsuta; parooliväljad kasutavad Apple’i klaviatuuri.",
-      "Nessie korduva avamiseta dikteerimiseks lülita klaviatuuri seadistuses mikrofon viieks minutiks sisse ja naase tekstiväljale. Salvesta, lõpeta ja tühista klaviatuuril. Mikrofoni saad välja lülitada mõlemalt kuvalt. Dikteerimiste vaheline heli visatakse ära; aja lõppemine, katkestused ja ekraani lukustamine peatavad mikrofoni.",
-      "Kui ühendus katkeb või rakendus suletakse, jätkub mudeli allalaadimine kohast, kus see peatus, kui Nessie on jälle avatud. Valmis faile kontrollitakse enne kasutamist.",
-      "Androidis lülitage Nessie Dictation telefoni klaviatuuriseadetes sisse ja valige see mis tahes tekstiväljal. Puudutage Dikteeri, rääkige ja seejärel puudutage Peata ja sisesta: kõne muudetakse tekstiks telefonis ja tekst läheb otse väljale ilma Nessiet avamata. Iga dikteering ilmub ka rakenduse ajalukku, kui ajalugu pole välja lülitatud. Kui klaviatuur näitab Luba mikrofon või Seadista dikteerimine, puudutage seda ja lõpetage rakenduses. Parooliväljadel pole dikteerimist ega salvestatud teksti."
+      "Ava algses Nessie rakenduses <strong>Admin</strong> › <strong>AI models</strong> › <strong>Voice and audio</strong>. Kui sinu seadmes on saadaval <strong>Local English dictation</strong>, laadi mudel alla ja luba esimesel salvestamisel mikrofonile juurdepääs. Dikteerimiseks kasuta vestluses mikrofoni ja vaata tekst enne saatmist üle.",
+      "Maci ja Windowsi versioonides, mille avatari menüüs on <strong>Nessie Dictation</strong>, vali see dikteerimisakna avamiseks. Macis saad vaadata ka <strong>Nessie</strong> › <strong>Tools</strong> alt valikut <strong>Dictation</strong>. Kohaliku dikteerimise seadistamiseks brauserist kasuta natiivset rakendust.",
+      "Tuvastamine toimub sinu seadmes. Allalaadimine jätkub rakenduse avatuna püsimisel ja jätkub rakenduse uuesti avamisel. Rakendus kontrollib faile enne mudeli kättesaadavaks tegemist."
     ]
   },
   "article": {
-    "caption": "Ingliskeelsest salvestisest saab muudetav mustand. See on ainult illustratsioon; leht ei kasuta sinu mikrofoni.",
-    "limits": "Dikteeri inglise keeles nii kaua, kui vaja, kuni tund korraga. Vaja on 64-bitist seadet vähemalt 8 GB mälu ja 2 GB vaba salvestusruumiga. Salvestis jääb sinu seadmesse. Teksti saatmisel kehtivad vestluse tavapärased reeglid.",
+    "caption": "Ingliskeelsest salvestisest saab muudetav mustand.",
+    "limits": "Kontrolli rakenduses allalaadimise suurust ja seadmenõudeid. Saadetule kehtivad vestluse tavapärased juurdepääsureeglid.",
     "guide": "Seadista kohalik dikteerimine",
     "cta": "Laadi Nessie alla"
   },
   "phoneKeyboard": {
-    "title": "Arvuti klaviatuur",
+    "title": "Dikteeri telefoni tekstiväljale",
     "text": [
-      "Avage Androidis Nessie Dictation → Computer keyboard. Käivitage klaviatuur, tehke seade nähtavaks ja kinnitage sidumine arvuti Bluetoothi seadetes. Valige siin see arvuti. Dikteerige eelvaade, kontrollige seda ja valige Type on computer.",
-      "Kasutage USA standardpaigutust, Caps Lock välja lülitatud. Toetatud on ainult prinditavad ASCII-märgid; diakriitikud, emotikonid ja reavahetused lükatakse tagasi. Cancel peatab saatmise; Disconnect või rakendusest lahkumine lõpetab ühenduse. Enne kordamist kontrollige osaliselt sisestatud teksti. Füüsilist tippimist PC-s ja Macis pole veel kontrollitud.",
-      "iPhone ei saa olla Bluetooth-klaviatuur, seega kirjutab see hoopis Wi‑Fi kaudu. Avage arvutis Nessie dikteerimisrakendus ja alustage telefoni sidumist. Avage iPhone’is Computer keyboard ja valige Scan pairing code või Enter code by hand: valige arvuti, kontrollige, et sõrmejälg ühtib, ja sisestage selle 6-kohaline kood. Rääkimiseks hoidke suurt klahvi all või puudutage alustamiseks ja lõpetamiseks uuesti; tekst läheb otse arvuti esiplaanil olevasse rakendusse. Forget computer eemaldab sidumise."
+      "Kui paigaldatud Nessie rakendus pakub dikteerimise all <strong>Keyboard setup</strong>-i, laadi mudel alla ja luba Nessies esmalt mikrofonile juurdepääs. Klaviatuuri lubamiseks ava <strong>Keyboard setup</strong>.",
+      "Androidis luba telefoni klaviatuuriseadetes <strong>Nessie Dictation</strong> ja vali see tekstiväljal. Vajuta <strong>Dictate</strong>, räägi ja vajuta seejärel <strong>Stop and insert</strong>. Kui näed <strong>Allow microphone</strong> või <strong>Set up dictation</strong>, ava see, et Nessies seadistus lõpetada.",
+      "iPhone'is lisa <strong>Nessie Dictation</strong> valikus <strong>Settings</strong> › <strong>General</strong> › <strong>Keyboard</strong> › <strong>Keyboards</strong> ja lülita dikteerimiseks sisse <strong>Allow Full Access</strong>. Vali see tavalises tekstiväljas maakera-klahviga. Vali <strong>Dictate in Nessie</strong>, salvesta Nessies ja naase kahe minuti jooksul, et ärakirja sisestamiseks sellele vajutada."
     ]
   },
   "dictationAppearance": "Vali Windowsis või Macis teema jaotises Sinu seaded → Välimus → Värvid. Dikteerimisaken ja salvestusriba uuenevad ka siis, kui need on avatud. Nessiest iOS-is või Androidis avatud dikteerimine kasutab samuti sama teemat.",
   "dictationLibrary": {
     "title": "Märkmed, sõnastik ja mudelid",
+    "items": [
+      "Macis või Windowsis ava <strong>Notes</strong> › <strong>New note</strong>, et transkribeerida mikrofoni kuuldut. Vali <strong>Stop and save</strong> ning nimeta märge ümber või kopeeri see. Märkmed jäävad sellesse arvutisse.",
+      "Ava <strong>Dictionary</strong> ja vali <strong>Add word</strong>. Sisesta eelistatud õigekiri ja vajaduse korral õigekirjad, mida dikteerimine tavaliselt tekitab. Dikteerimine ja märkmed kasutavad neid asendusi selles seadmes.",
+      "Valikus <strong>Settings</strong> › <strong>Models</strong> vali <strong>Your languages</strong> ja võrdle mudelite hindeid. Mõttekriips tähendab, et mõõtetulemust pole. Vali ühilduva mudeli juures <strong>Download</strong> ja seejärel <strong>Use</strong>. Telefonid kasutavad inglise mudelit."
+    ],
     "text": [
-      "Arvutis salvestab Notes mikrofoni transkriptsioone: lõpetage salvestamine, seejärel nimetage märge ümber või kopeerige see. Märkmed jäävad seadmesse. Dictionary asendab lisatud kirjapildid teie valitud sõnadega. Valige jaotises Settings → Models keeled, võrrelge mõõdetud hindeid, laadige alla ühilduv mudel ja valige Use. Kriips tähendab, et mõõtmine puudub. Kataloog uueneb automaatselt. Telefonides on praegu inglise keele mudel."
+      "Ava Macis või Windowsis dikteerimisaken. Kasuta neid tööriistu, kui need ilmuvad külgribal või jaotises <strong>Settings</strong>."
+    ]
+  },
+  "desktopDictation": {
+    "title": "Kasuta dikteerimist teistes töölauarakendustes",
+    "steps": [
+      "Esmakordsel kasutamisel vali ülemaailmse otsetee jaoks <strong>Enable in any app</strong> või <strong>Only in Nessie</strong>. Muuda seda hiljem dikteerimisaknas valikus <strong>Settings</strong> › <strong>General</strong> › <strong>Use dictation in any app</strong>.",
+      "Macis vali <strong>Open Accessibility settings</strong> ja luba Nessiel teistesse rakendustesse kirjutada. Kui salvestamine ebaõnnestub, kontrolli süsteemiseadetes mikrofoni juurdepääsu.",
+      "Aseta kursor rakendusse, kuhu soovid kirjutada, ja kasuta dikteerimisseadetes näidatud otseteed. Ainult muuteklahvidest koosneva otsetee määramiseks vali <strong>Change</strong>, vajuta Windowsis Alt+Shift või Macis Option+Shift ja vabasta mõlemad klahvid."
+    ],
+    "after": [
+      "Transkripti leidmiseks ja kopeerimiseks kasuta <strong>History</strong>. Säilitamisaja muutmiseks ava <strong>Settings</strong>. Toetatud Apple'i versioonides näitab ajalooekraan, kas tekst sünkroonitakse iCloudi kaudu. Kustutamised sünkroonitakse samuti. Heli jääb seadmesse.",
+      "Macis ja Windowsis saavad ühilduvad kohalikud rakendused dikteerimisteenust kasutada. Jaotises <strong>Voice and audio</strong> › <strong>Other apps</strong> lülita juurdepääs välja või loo uus võti."
+    ],
+    "text": [
+      "Kui Macis või Windowsis näed valikut <strong>Enable in any app</strong>, saad seadistada dikteerimise rakenduses, kus kursor asub."
     ]
   }
 }
