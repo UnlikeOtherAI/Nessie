@@ -342,5 +342,11 @@
       "Faoi <strong>Bosca isteach</strong> › <strong>Cuntais</strong>, tá do bhoscaí poist pearsanta taobh le cainéil na foirne, marcáilte <strong>Tusa amháin</strong>. Oscail roghchlár boscaí poist pearsanta agus roghnaigh <strong>Oscail socruithe an bhosca phoist</strong> chun é a bhainistiú.",
       "I socruithe an bhosca phoist, is féidir leat gníomhaire ar leith a cheadú, úinéireacht a aistriú chuig duine eile, nó an bosca a roinnt leis an bhfoireann; féach <share>Roinn cainéal leis an bhfoireann</share>. Caithfidh úinéir nua Gmail síniú isteach."
     ]
+  },
+  "financeGeneralLedger": {
+    "title": "Mórleabhar ginearálta",
+    "text": [
+      "Oscail <strong>Finance › General ledger</strong> agus roghnaigh airgeadra agus dáta tosaithe. Cuir cuntais leis agus postáil na hiarmhéideanna tosaigh ar an dáta sin. Seiceáil na taifid agus na rátaí malairte sula bpostálann tú. Aisiompaigh iontrálacha de réir mar is gá agus dún an tréimhse a ndearnadh athbhreithniú uirthi."
+    ]
   }
 }

@@ -342,5 +342,11 @@
       "Dans <strong>Boîte de réception</strong> › <strong>Comptes</strong>, vos canaux personnels apparaissent à côté des canaux d’équipe, marqués <strong>Vous uniquement</strong>. Ouvrez le menu d’une boîte mail personnelle et choisissez <strong>Ouvrir les réglages de la boîte</strong> pour la gérer.",
       "Dans les réglages de la boîte mail, vous pouvez autoriser un agent précis, transférer la propriété à une autre personne ou partager la boîte avec votre équipe ; voir <share>Partager un canal avec votre équipe</share>. Un nouveau propriétaire Gmail doit se connecter."
     ]
+  },
+  "financeGeneralLedger": {
+    "title": "Grand livre",
+    "text": [
+      "Ouvrez <strong>Finance › Grand livre</strong> et choisissez la monnaie et la première date comptable. Ajoutez les comptes et comptabilisez les soldes d’ouverture à cette date. Vérifiez les pièces et leurs taux avant de les comptabiliser. Après la vérification, clôturez la période. Effectuez toute contrepassation dans une période ouverte."
+    ]
   }
 }

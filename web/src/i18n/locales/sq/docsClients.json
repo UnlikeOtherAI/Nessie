@@ -342,5 +342,11 @@
       "Te Klientët, hapni <strong>Kutia hyrëse</strong> › <strong>Llogaritë</strong>. Kutitë tuaja personale postare shfaqen pranë kanaleve të ekipit, të shënuara me <strong>Vetëm ju</strong>. Hapni menunë e një kutie postare personale dhe zgjidhni <strong>Hap cilësimet e kutisë postare</strong> për ta menaxhuar.",
       "Te cilësimet e kutisë postare mund t’i jepni qasje një agjenti të caktuar, t’ia kaloni pronësinë një personi tjetër ose ta ndani me ekipin; shihni <share>Ndaj një kanal me ekipin tuaj</share>. Pronari i ri i Gmail duhet të hyjë në llogari."
     ]
+  },
+  "financeGeneralLedger": {
+    "title": "Libri i përgjithshëm",
+    "text": [
+      "Hap <strong>Finance › General ledger</strong> dhe zgjidh monedhën dhe datën e fillimit. Shto llogaritë dhe regjistro gjendjet fillestare në atë datë. Kontrollo dokumentet dhe kurset para regjistrimit, anulo me regjistrim të kundërt kur duhet dhe mbyll periudhën e kontrolluar."
+    ]
   }
 }

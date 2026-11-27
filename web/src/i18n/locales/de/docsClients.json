@@ -342,5 +342,11 @@
       "Unter <strong>Posteingang</strong> › <strong>Konten</strong> erscheinen Ihre persönlichen Kanäle neben den Team-Kanälen, markiert mit <strong>Nur Sie</strong>. Öffnen Sie das Menü eines persönlichen Postfachs und wählen Sie <strong>Postfacheinstellungen öffnen</strong>, um es zu verwalten.",
       "In den Postfacheinstellungen können Sie einem bestimmten Agenten Zugriff geben, die Inhaberschaft an eine andere Person übertragen oder das Postfach mit dem Team teilen. Siehe <share>Einen Kanal mit Ihrem Team teilen</share>. Ein neuer Gmail-Inhaber muss sich anmelden."
     ]
+  },
+  "financeGeneralLedger": {
+    "title": "Hauptbuch",
+    "text": [
+      "Öffnen Sie <strong>Finanzen › Hauptbuch</strong> und wählen Sie Währung und ersten Buchungstag. Legen Sie die Konten an und buchen Sie die Anfangsbestände zu diesem Datum. Prüfen Sie Belege und Kurse vor dem Buchen. Schließen Sie die geprüfte Periode ab und erfassen Sie nötige Stornos in einer offenen Periode."
+    ]
   }
 }

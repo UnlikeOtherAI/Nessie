@@ -342,5 +342,11 @@
       "In <strong>Posta in arrivo</strong> › <strong>Account</strong>, i tuoi canali personali compaiono accanto ai canali del team, contrassegnati con <strong>Solo tu</strong>. Apri il menu di una casella personale e scegli <strong>Apri impostazioni della casella</strong> per gestirla.",
       "Nelle impostazioni della casella puoi autorizzare un agente specifico, trasferire la proprietà a un’altra persona o condividere la casella con il team; vedi <share>Condividi un canale con il tuo team</share>. Il nuovo proprietario di una Gmail deve accedere."
     ]
+  },
+  "financeGeneralLedger": {
+    "title": "Libro mastro",
+    "text": [
+      "Apri <strong>Finanza › Libro mastro</strong> e scegli la valuta e la prima data contabile. Aggiungi i conti e contabilizza i saldi di apertura in quella data. Controlla i documenti e i tassi di cambio prima di contabilizzare. Dopo il controllo chiudi il periodo e registra eventuali storni in un periodo aperto."
+    ]
   }
 }

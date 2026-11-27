@@ -342,5 +342,11 @@
       "Skiltyje <strong>Gautieji</strong> › <strong>Paskyros</strong> jūsų asmeniniai kanalai rodomi šalia komandos kanalų, pažymėti <strong>Tik jums</strong>. Atidarykite pašto dėžutės meniu ir pasirinkite <strong>Atidaryti pašto dėžutės nustatymus</strong>, kad ją tvarkytumėte.",
       "Pašto dėžutės nustatymuose galite suteikti prieigą konkrečiam agentui, perduoti nuosavybę kitam asmeniui arba bendrinti pašto dėžutę su komanda; žr. <share>Kanalo bendrinimas su komanda</share>. Naujasis Gmail savininkas turi prisijungti."
     ]
+  },
+  "financeGeneralLedger": {
+    "title": "Didžioji knyga",
+    "text": [
+      "Atidarykite <strong>Finance › General ledger</strong> ir pasirinkite valiutą bei pradžios datą. Pridėkite sąskaitas ir tą dieną užregistruokite pradinius likučius. Prieš registruodami patikrinkite įrašus ir valiutų kursus, prireikus atšaukite įrašą atvirkštiniu įrašu ir uždarykite patikrintą laikotarpį."
+    ]
   }
 }

@@ -342,5 +342,11 @@
       "Under <strong>Indbakke</strong> › <strong>Konti</strong> vises dine personlige kanaler ved siden af teamkanalerne, markeret med <strong>Kun dig</strong>. Åbn menuen for en personlig postkasse og vælg <strong>Åbn postkasseindstillinger</strong> for at administrere den.",
       "I postkasseindstillingerne kan du give en bestemt agent adgang, overføre ejerskabet til en anden person eller dele postkassen med dit team. Se <share>Del en kanal med dit team</share>. En ny Gmail-ejer skal logge ind."
     ]
+  },
+  "financeGeneralLedger": {
+    "title": "Hovedbog",
+    "text": [
+      "Åbn <strong>Finance › General ledger</strong>, og vælg valuta og startdato. Tilføj konti, og bogfør startsaldi på den dato. Gennemgå gemte poster og valutakurser, før du bogfører, tilbagefør efter behov, og luk perioden efter gennemgangen."
+    ]
   }
 }
