@@ -1,8 +1,8 @@
 {
   "what": {
     "heading": "What the API is",
-    "oneApi": "Nessie has one HTTP API. The admin web app, the macOS and iOS clients and Nessie Computer are all ordinary clients of it, and nothing they can do is reachable any other way. It is a JSON API over a Fastify server, it is not GraphQL, and it has no separate “public” subset: the surface your own scripts call is the surface the product calls.",
-    "versioning": "There is no version segment in the path. Every route lives under <code>/api</code>, except the inbound MCP endpoint at <code>POST /mcp</code> and a handful of <code>/.well-known/</code> discovery documents. Compatibility is managed by only ever adding fields, so a client that ignores what it does not recognise keeps working."
+    "oneApi": "The Nessie HTTP API returns JSON. Use the routes and request formats described here for integrations that sign in as a person.",
+    "versioning": "The HTTP routes described here use <code>/api</code> with no version segment. Remote MCP clients use <code>POST /mcp</code> and its discovery documents."
   },
   "baseUrl": {
     "heading": "Base URL",
@@ -12,11 +12,11 @@
   "auth": {
     "heading": "Authenticating",
     "intro": "Every request outside a small set of deliberately public routes carries an access token in the standard header:",
-    "token": "The token is a signed JWT minted by the API. It is short-lived — thirty minutes by default (<code>NESSIE_AUTH_TOKEN_TTL</code>) — and it is the only credential an ordinary caller ever presents. <strong>Nessie has no long-lived personal API keys.</strong> If you want a script to call the API, it signs in the same way a person’s browser does and renews its token as it goes.",
+    "token": "The API issues a short-lived session token after sign-in. Use that token as your bearer credential and renew your session as needed. <strong>Access keys</strong> in Nessie stores secrets for tools and integrations. For HTTP API access, use the sign-in flow below.",
     "getting": {
       "heading": "Getting a token",
       "session": "<code>POST /api/auth/session</code> mints a session. It answers with the access token and the caller’s identity, and sets the renewal token as a separate HTTP-only cookie.",
-      "modes": "How you prove who you are depends on how the instance is deployed. An instance running in <code>local</code> mode accepts an email and password. On a <code>hosted</code> or <code>selfHosted</code> instance password sign-in is refused outright with <code>403 PASSWORD_AUTH_DISABLED</code>, and the only way in is the configured identity provider — so the account can never grow a second, weaker identity path beside it."
+      "modes": "Use the configured identity provider on hosted and enterprise deployments. Local mode accepts an email and password only for a local account in an organisation without an external identity binding."
     },
     "sso": {
       "heading": "Signing in through an identity provider",
@@ -27,7 +27,7 @@
     },
     "renewing": {
       "heading": "Renewing a session",
-      "cookie": "The renewal token is never in a response body. It is set as an HTTP-only cookie named <code>nessie_refresh</code>, scoped to the <code>/api/auth</code> path, with a thirty-day lifetime by default (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Calling <code>POST /api/auth/refresh</code> with that cookie consumes it, issues a fresh access token and sets a new cookie in its place — the tokens rotate, so a stolen one is good only until the real client next refreshes.",
+      "cookie": "The renewal token is set as an HTTP-only <code>nessie_refresh</code> cookie under <code>/api/auth</code>. A successful <code>POST /api/auth/refresh</code> consumes the cookie and issues a new access token and cookie. Use the latest cookie on your next renewal.",
       "slots": "A browser signed into several accounts keeps one such cookie per sign-in, named <slotCookie/>, and names the one a request is about with the <code>x-nessie-account-slot</code> header. A client that sends no such header is about <code>nessie_refresh</code>, which is all a command-line client needs.",
       "cookieJar": "A command-line client therefore needs a cookie jar. With <code>curl</code> that is <code>--cookie-jar</code> on the sign-in call and <code>--cookie</code> on the refresh, as in the worked example below."
     },
@@ -39,6 +39,19 @@
       "heading": "Credentials that are not session tokens",
       "body": "Two other bearer credentials exist, and neither is a general-purpose key. A voice device credential is accepted only on the voice call routes; an agent access credential is accepted only on the MCP endpoint. Presenting either anywhere else is refused with a <code>403</code> naming the credential, not retried as a weaker session — see <mcp>MCP and connected tools</mcp> for how the agent credential is issued."
     }
+  },
+  "firstRequest": {
+    "title": "Check your API connection",
+    "text": ["Try the public health endpoint to check the API host before sending a token. For enterprise hosting, substitute your deployment’s API host."],
+    "after": ["After signing in, call <code>GET /api/auth/me</code> with your session bearer token and check the returned identity and team before reading or writing team data. Keep the bearer token and renewal cookie in your client’s private storage. For an AI app that uses MCP, follow <mcp>MCP and connected tools</mcp>."]
+  },
+  "recovery": {
+    "title": "Recover API access",
+    "items": [
+      "For <code>TOKEN_EXPIRED</code> or <code>REFRESH_REAUTH_REQUIRED</code> on a request, try renewing once with the current renewal cookie. Save the replacement cookie and use the new access token.",
+      "If renewal asks for sign-in, or the session was revoked, start sign-in again. If team access was removed, ask the team administrator to check your membership.",
+      "For <code>429 RATE_LIMITED</code>, wait for the time in <code>Retry-After</code>. When retrying a message submission, reuse its original <code>Idempotency-Key</code> to avoid posting a duplicate."
+    ]
   },
   "envelope": {
     "heading": "The response envelope",
@@ -87,7 +100,7 @@
   },
   "families": {
     "heading": "The resource families",
-    "intro": "There are well over a thousand endpoints, which is far too many to list. They group into families, and once you know a family’s prefix the individual routes are predictable — a collection at the prefix, a record beneath it, and named actions as <code>POST</code> sub-paths.",
+    "intro": "These prefixes group related routes. Use the documented contract for the particular route you call.",
     "columns": {
       "family": "Family",
       "prefix": "Prefix",

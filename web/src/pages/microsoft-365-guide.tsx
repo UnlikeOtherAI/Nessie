@@ -17,6 +17,7 @@ export const Microsoft365GuidePage = () => {
       <GuideSection copy={copy.products} id="what-agents-can-do" />
       <GuideSection copy={copy.approvals} id="approvals" />
       <GuideSection copy={copy.words} id="what-the-words-mean" />
+      <GuideSection copy={copy.recovery} id="restore-or-change-account" />
       <GuideSection copy={copy.good} id="good-to-know" />
     </>
   )
