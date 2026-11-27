@@ -13,47 +13,56 @@ import { amountWithCurrency, cashDate, dayString, entryAmount, FinanceCashError 
 
 type Tx = Prisma.TransactionClient
 type Bill = Prisma.FinancePayableBillGetPayload<object>
-type Position = { id: string; due: Prisma.Decimal }
+type Position = { id: string; due: Prisma.Decimal; voidedOn: Date | null }
 const pageSize = FINANCE_PAYABLE_PAGE_SIZE
 
 // PostgreSQL numeric sums retain minor units across all records, including totals wider than a bill.
 const outstandingAt = (cutoff?: Date) => Prisma.sql`bill.amount - COALESCE((
-  SELECT sum(CASE WHEN adjustment.kind = 'reversal' THEN -adjustment.amount ELSE adjustment.amount END)
+  SELECT sum(CASE WHEN adjustment.kind IN ('reversal', 'credit_reversal') THEN -adjustment.amount ELSE adjustment.amount END)
   FROM finance_payable_adjustments adjustment WHERE adjustment.book_id = bill.book_id AND adjustment.bill_id = bill.id
   ${cutoff ? Prisma.sql`AND adjustment.recorded_on <= ${cutoff}::date` : Prisma.empty}
 ), 0)`
 const outstanding = outstandingAt()
 const position = (tx: Tx, bookId: string, billIds: string[]) => billIds.length
-  ? tx.$queryRaw<Position[]>`SELECT id, ${outstanding} AS due FROM finance_payable_bills bill
-    WHERE book_id = ${bookId}::uuid AND id IN (${Prisma.join(billIds.map(id => Prisma.sql`${id}::uuid`))})`
+  ? tx.$queryRaw<Position[]>`SELECT bill.id, ${outstanding} AS due, cancellation.recorded_on AS "voidedOn"
+    FROM finance_payable_bills bill
+    LEFT JOIN finance_payable_adjustments cancellation
+      ON cancellation.book_id = bill.book_id AND cancellation.bill_id = bill.id AND cancellation.kind = 'void'
+    WHERE bill.book_id = ${bookId}::uuid AND bill.id IN (${Prisma.join(billIds.map(id => Prisma.sql`${id}::uuid`))})`
   : Promise.resolve([] as Position[])
 
 export async function readCashReportPayables(tx: Tx, bookId: string, until: string) {
   const cutoff = cashDate(until)
   const rows = await tx.$queryRaw<{
     id: string; reference: string; dueDate: Date; issuedOn: Date; currency: string; amount: Prisma.Decimal;
-    outstanding: Prisma.Decimal; supplierId: string; supplierName: string; receiptId: string | null
+    outstanding: Prisma.Decimal; supplierId: string; supplierName: string; receiptId: string | null;
+    voidedOn: Date | null
   }[]>`
     SELECT bill.id, bill.reference, bill.due_on AS "dueDate", bill.issued_on AS "issuedOn", bill.currency,
       bill.amount, ${outstandingAt(cutoff)} AS outstanding, supplier.id AS "supplierId",
       supplier.name AS "supplierName",
-      bill.source_receipt_id AS "receiptId"
+      bill.source_receipt_id AS "receiptId", cancellation.recorded_on AS "voidedOn"
     FROM finance_payable_bills bill
     JOIN finance_cash_suppliers supplier ON supplier.book_id = bill.book_id AND supplier.id = bill.supplier_id
+    LEFT JOIN finance_payable_adjustments cancellation
+      ON cancellation.book_id = bill.book_id AND cancellation.bill_id = bill.id AND cancellation.kind = 'void'
+      AND cancellation.recorded_on <= ${cutoff}::date
     WHERE bill.book_id = ${bookId}::uuid AND bill.issued_on <= ${cutoff}::date
     ORDER BY bill.issued_on, bill.id`
-  return rows.map(row => ({ ...row, dueDate: dayString(row.dueDate), issuedOn: dayString(row.issuedOn),
+  return rows.map(({ voidedOn, ...row }) => ({ ...row,
+    dueDate: dayString(row.dueDate), issuedOn: dayString(row.issuedOn),
     ...amountWithCurrency(row.currency, row.amount),
-    outstanding: amountWithCurrency(row.currency, row.outstanding).amount }))
+    outstanding: amountWithCurrency(row.currency, row.outstanding).amount,
+    ...(voidedOn && { voidedOn: dayString(voidedOn) }) }))
 }
 
 function mapBill(bill: Bill, positions: Position[]) {
-  const due = positions.find(row => row.id === bill.id)?.due
-  if (!due) throw new FinanceCashError('not_found')
+  const current = positions.find(row => row.id === bill.id)
+  if (!current) throw new FinanceCashError('not_found')
   return { id: bill.id, reference: bill.reference, issuedOn: dayString(bill.issuedOn), dueOn: dayString(bill.dueOn),
     revision: bill.revision, sourceReceiptId: bill.sourceReceiptId,
     total: amountWithCurrency(bill.currency, bill.amount),
-    due: amountWithCurrency(bill.currency, due) }
+    due: amountWithCurrency(bill.currency, current.due), voidedOn: current.voidedOn && dayString(current.voidedOn) }
 }
 
 export async function readFinancePayables(
@@ -83,16 +92,22 @@ export async function readFinancePayables(
         const bill = await tx.financePayableBill.findFirst({ where: { ...where, id: billId } })
         if (!bill) throw new FinanceCashError('not_found')
         const rows = await tx.financePayableAdjustment.findMany({ where: { bookId, billId },
-          orderBy: { revision: 'desc' }, skip, take: pageSize, include: { entry: {
+          orderBy: { revision: 'desc' }, skip, take: pageSize, include: {
+            creditReversal: { select: { id: true } }, reversesCredit: { select: { reference: true } }, entry: {
             select: { reversedBy: { select: { id: true } }, matchedLine: { select: { id: true } },
               account: { select: { archivedAt: true } } },
           } } })
-        const selectedBill = { ...mapBill(bill, await position(tx, bookId, [bill.id])),
+        const positions = await position(tx, bookId, [bill.id])
+        const details = mapBill(bill, positions)
+        const canVoid = Boolean(write && !details.voidedOn && positions[0]?.due.equals(bill.amount))
+        const selectedBill = { ...details, canVoid,
           adjustmentCount: bill.revision - 1,
           adjustments: rows.map(row => ({ id: row.id, kind: row.kind, reference: row.reference,
             date: dayString(row.recordedOn), money: amountWithCurrency(bill.currency, row.amount), entryId: row.entryId,
-            canReverse: Boolean(write && row.kind === 'payment' && row.entry && !row.entry.reversedBy
-              && !row.entry.matchedLine && !row.entry.account.archivedAt) })) }
+            reversesReference: row.reversesCredit?.reference,
+            canReverse: Boolean(write && !details.voidedOn && (row.kind === 'credit' && !row.creditReversal
+              || row.kind === 'payment' && row.entry && !row.entry.reversedBy
+                && !row.entry.matchedLine && !row.entry.account.archivedAt)) })) }
         return FinancePayablePageSchema.parse({ ...base, bills: [], count: 0, selectedBill })
       }
       const bills = await tx.financePayableBill.findMany({
@@ -129,12 +144,33 @@ async function apply(tx: Tx, bookId: string, reportingTimezone: string, command:
   const bill = await tx.financePayableBill.findFirst({ where: { bookId, id: billId } })
   if (!bill) throw new FinanceCashError('not_found')
   if (bill.revision !== command.expectedRevision) throw new FinanceCashError('conflict')
+  const [current] = await position(tx, bookId, [billId])
+  if (!current || current.voidedOn) throw new FinanceCashError('conflict')
   const recordedOn = cashDate(date)
   if (recordedOn < bill.issuedOn || date > cashBusinessDate(new Date(), reportingTimezone))
     throw new FinanceCashError('invalid')
   let entryId: string | null = null
+  let reversesCreditId: string | null = null
+  const kind = action === 'reverseCredit' ? 'credit_reversal' : action === 'voidBill' ? 'void' : action
   let amount: Prisma.Decimal
-  if (action === 'reversal') {
+  if (action === 'voidBill') {
+    const later = await tx.financePayableAdjustment.findFirst({
+      where: { bookId, billId, recordedOn: { gt: recordedOn } }, select: { id: true },
+    })
+    if (later) throw new FinanceCashError('invalid')
+    if (!current.due.equals(bill.amount)) throw new FinanceCashError('conflict')
+    amount = bill.amount
+  } else if (action === 'reverseCredit') {
+    const credit = await tx.financePayableAdjustment.findFirst({
+      where: { bookId, billId, id: command.adjustmentId, kind: 'credit' },
+      select: { id: true, amount: true, recordedOn: true, creditReversal: { select: { id: true } } },
+    })
+    if (!credit) throw new FinanceCashError('not_found')
+    if (credit.creditReversal) throw new FinanceCashError('conflict')
+    if (recordedOn < credit.recordedOn) throw new FinanceCashError('invalid')
+    amount = credit.amount
+    reversesCreditId = credit.id
+  } else if (action === 'reversal') {
     const payment = await tx.financePayableAdjustment.findFirst({
       where: { bookId, billId, id: command.adjustmentId, kind: 'payment' },
       select: { amount: true, entry: { select: { id: true, accountId: true } } } })
@@ -148,7 +184,7 @@ async function apply(tx: Tx, bookId: string, reportingTimezone: string, command:
     // Backdated adjustments also have to fit the balance on each subsequent day.
     const [limit] = await tx.$queryRaw<{ available: Prisma.Decimal }[]>`
       WITH daily AS (
-        SELECT recorded_on AS day, sum(CASE WHEN kind = 'reversal' THEN amount ELSE -amount END) AS effect
+        SELECT recorded_on AS day, sum(CASE WHEN kind IN ('reversal', 'credit_reversal') THEN amount ELSE -amount END) AS effect
         FROM finance_payable_adjustments WHERE book_id = ${bookId}::uuid AND bill_id = ${billId}::uuid
         GROUP BY recorded_on
         UNION ALL SELECT ${recordedOn}::date, 0
@@ -165,8 +201,8 @@ async function apply(tx: Tx, bookId: string, reportingTimezone: string, command:
         supplierId: bill.supplierId }, key)
     }
   }
-  await tx.financePayableAdjustment.create({ data: { bookId, billId, kind: action, reference, recordedOn,
-    entryId, amount, revision: bill.revision + 1 } })
+  await tx.financePayableAdjustment.create({ data: { bookId, billId, kind, reference, recordedOn,
+    entryId, reversesCreditId, amount, revision: bill.revision + 1 } })
   await tx.financePayableBill.update({ where: { id: billId }, data: { revision: { increment: 1 } } })
   return billId
 }

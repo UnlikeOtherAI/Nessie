@@ -59,7 +59,8 @@
     "steps": [
       "<strong>Finans</strong> › <strong>Tedarikçiler</strong> bölümünü açın, tedarikçiyi seçin ve <strong>Faturayı kaydet</strong> seçeneğini kullanın. Fatura ayrıntılarını girin ve kaydedin. Orijinali faturayla birlikte saklamak için, aynı tutar ve para birimine sahip, işlenmemiş bir <strong>Kaynak makbuz</strong> seçin. Bu makbuz aynı tedarikçiyi belirtmeli veya tedarikçi alanı boş olmalıdır. Orijinali indirmek için kaynak makbuzu açın.",
       "Kaydedilmiş faturayı <strong>Tedarikçi faturaları</strong> bölümünde açın. Ödemeniz gereken tutarı azaltmak için <strong>Tedarikçi kredisi kaydet</strong> seçeneğini seçin ve kalan tutarı aşmayacak bir kredi girin. Zaten ödediğiniz bir tutar için <strong>Yapılmış ödemeyi kaydet</strong> seçeneğini seçin ve faturanın para biriminde etkin bir hesap seçin. Kısmi ödeme de kaydedebilirsiniz. Kaydetme işlemi, çıkan bir nakit kaydı ekler.",
-      "Bir ödeme kaydını düzeltmek için önce nakit kaydındaki banka eşleşmesini kaldırın. Tedarikçi faturasında <strong>Ödeme kaydını ters çevir</strong> seçeneğini seçin, bir neden girin ve açık bir dönemdeki bir tarihi kullanın. Ödeme ve düzeltme, fatura geçmişinde kalır."
+      "Bir ödeme kaydını düzeltmek için önce nakit kaydındaki banka eşleşmesini kaldırın. Tedarikçi faturasında <strong>Ödeme kaydını ters çevir</strong> seçeneğini seçin, bir neden girin ve açık bir dönemdeki bir tarihi kullanın. Ödeme ve düzeltme, fatura geçmişinde kalır.",
+      "Tedarikçi alacak kaydını düzeltmek için <strong>fatura geçmişinde ilgili kaydı tersine çevirin</strong>. <strong>Faturayı iptal etmeden</strong> önce ilişkili ödemeleri ve alacak kayıtlarını tersine çevirin. Fatura, orijinal belge ve işlem geçmişi saklanır."
     ]
   },
   "financeBank": {

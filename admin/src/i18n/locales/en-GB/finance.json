@@ -1509,7 +1509,13 @@
     "openMovement": "Open cash entry",
     "source": "Source receipt",
     "openBill": "Open supplier bill",
+    "voidBill": "Void bill",
+    "voidReason": "Reason for voiding",
+    "voidHelp": "Voiding removes this bill from what you owe. The bill, source receipt and activity stay on record.",
+    "reverseCredit": "Reverse supplier credit",
     "kind": {
+      "credit_reversal": "Supplier credit reversal",
+      "void": "Bill voided",
       "credit": "Supplier credit",
       "payment": "Payment",
       "reversal": "Payment reversal"
