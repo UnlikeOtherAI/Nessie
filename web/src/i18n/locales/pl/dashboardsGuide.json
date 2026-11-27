@@ -69,7 +69,6 @@
     "after": [
       "Układ zapisuje się po każdym przeciągnięciu lub zmianie rozmiaru: wiersz pod tytułem mówi <strong>Zapisuję…</strong>, a potem <strong>Zapisano</strong>. <strong>Gotowe</strong> tylko kończy edycję, więc nie ma nic do zapisania ani odrzucenia. Jeśli ktoś inny zmienił pulpit, gdy go układałeś, wiersz mówi <strong>Przed chwilą zaktualizowano przez kogoś innego</strong>, a pulpit wczytuje się ponownie z jego zmianą.",
       "Pulpit zachowuje osobny układ dla szerokich, średnich i telefonicznych ekranów. Układasz ten, który oglądasz.",
-      "<strong>Historia</strong> otwiera <strong>Wersje</strong>, listę zmian pulpitu: kiedy każda została dokonana, co się zmieniło i czy zrobił ją agent. Jedna sesja przestawiania to jedna wersja. Lista jest zapisem; nie ma w niej przycisku powrotu do wcześniejszej wersji.",
       "Pulpit otwarty obok rozmowy układa się tak samo, przez <strong>Edytuj układ</strong> i <strong>Gotowe</strong>."
     ]
   },
@@ -141,8 +140,7 @@
       "Pulpit należy do jednego projektu. Członkowie projektu oraz właściciele i administratorzy organizacji mogą go otworzyć wraz z jego rozmową. Nikt w innym zespole go nie widzi.",
       "Zmiana pulpitu należy do osoby, która go utworzyła, oraz do właścicieli i administratorów organizacji.",
       "Gdy projekt zostanie zarchiwizowany, jego pulpity nadal można czytać, ale nikt nie może ich edytować, a zachowują dane, które miały, aż projekt zostanie przywrócony.",
-      "Pulpit składa się wyłącznie z ośmiu rodzajów widżetów. Nie może uruchamiać własnego kodu, ładować w sobie innej strony internetowej ani przyjmować własnych kolorów i stylów; kolory pochodzą z zestawu Nessie.",
-      "Aby usunąć pulpit, wybierz <strong>Edytuj</strong>, a potem <strong>Usuń pulpit</strong>, i potwierdź. To trwale usuwa pulpit, jego wspólną rozmowę i zaplanowane aktualizacje. Przycisk jest widoczny tylko dla osób, które mogą go usunąć."
+      "Pulpit składa się wyłącznie z ośmiu rodzajów widżetów. Nie może uruchamiać własnego kodu, ładować w sobie innej strony internetowej ani przyjmować własnych kolorów i stylów; kolory pochodzą z zestawu Nessie."
     ]
   },
   "figures": {
@@ -154,5 +152,25 @@
       "alt": "Ten sam pulpit Niezawodność na telefonie, w jednej kolumnie: notatka, a potem karty liczbowe zdarzeń błędów i awarii, każda z linią trendu, oraz dla otwartych problemów i wydań z błędami.",
       "caption": "Na telefonie widżety układają się w jednej kolumnie."
     }
+  },
+  "versions": {
+    "title": "Sprawdź, co zmieniło się na pulpicie",
+    "steps": [
+      "Otwórz pulpit i wybierz <strong>Historia</strong>.",
+      "W <strong>Wersjach</strong> sprawdź, kiedy pulpit się zmienił, co się zmieniło i czy agent dokonał zmiany."
+    ],
+    "after": [
+      "Jedna sesja przesuwania lub zmiany rozmiaru widgetów pojawia się jako jedna wersja. Aby ponownie zmienić układ, użyj <strong>Edytuj</strong>."
+    ]
+  },
+  "deleteDashboard": {
+    "title": "Usuń pulpit",
+    "steps": [
+      "Otwórz pulpit i wybierz <strong>Edytuj</strong>.",
+      "Wybierz <strong>Usuń pulpit</strong> i potwierdź."
+    ],
+    "after": [
+      "Tylko osoby z uprawnieniem do usuwania pulpitu widzą tę akcję. Usunięcie go na stałe usuwa pulpit, jego wspólną rozmowę i jego zaplanowane aktualizacje."
+    ]
   }
 }

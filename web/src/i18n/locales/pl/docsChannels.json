@@ -23,6 +23,23 @@
       "Dla WhatsApp: numer WhatsApp Business, który możesz potwierdzić przy logowaniu przez Meta."
     ]
   },
+  "audience": {
+    "title": "Osobisty czy zespołowy",
+    "text": [
+      "Gdy dodajesz adres e-mail, numer komórkowy lub numer WhatsApp, Nessie pyta <strong>Dla kogo to jest?</strong> Wybierz przed połączeniem."
+    ],
+    "items": [
+      "<strong>Osobisty</strong>, wybrany na początku: tylko ty możesz czytać i odpowiadać. Kanał jest oznaczony jako <strong>Tylko ty</strong>.",
+      "<strong>Zespół</strong>: wszyscy w twoim zespole mogą czytać i odpowiadać, niezależnie od tego, komu przypisano rozmowę. Przypisanie rozmowy pokazuje, kto się nią zajmuje."
+    ],
+    "after": [
+      "Naciśnij <strong>Połącz dla mnie</strong> albo <strong>Połącz dla</strong> i nazwę swojego zespołu. Dla WhatsApp przycisk to <strong>Połącz</strong>.",
+      "Nikt inny nie może otworzyć twojego osobistego kanału: ani osoba, której przypisano rozmowę, ani właściciel czy administrator organizacji. Zarządzasz nim tylko ty.",
+      "Kanałem zespołu zarządza osoba, która go połączyła, oraz właściciele i administratorzy organizacji w zespole. Mogą go ponownie połączyć lub odłączyć i wybrać jego agentów. Odłączenie zatrzymuje nowe wiadomości, a to, co zespół już ma, zostaje w zespole.",
+      "Czaty na stronie, Facebook i Instagram zawsze należą do zespołu. Przy nich oraz przy wspólnej skrzynce dodanej w <strong>Administracja</strong> › <strong>Adresy e-mail</strong> odpowiadają osoby z sekcji <strong>Kto może odpowiadać</strong>.",
+      "Osobisty kanał możesz udostępnić zespołowi później. Kanał zespołu nie może stać się osobisty. Zobacz <share>Udostępnij kanał swojemu zespołowi</share>."
+    ]
+  },
   "websiteChat": {
     "title": "Umieść czat na swojej stronie",
     "steps": [
@@ -95,11 +112,54 @@
       "SMS-y na numerze zespołu są opłacane z przedpłaconych kredytów zespołu. Twój serwer musi mieć skonfigurowane wysyłanie wiadomości tekstowych; jeśli nie ma, okno o tym informuje."
     ]
   },
+  "whatsapp": {
+    "title": "Połącz WhatsApp",
+    "text": [
+      "Odpowiadaj klientom, którzy piszą na twój numer WhatsApp Business. Logujesz się przez Meta, a Nessie sprawdza numer, zanim przyjdzie jakakolwiek wiadomość."
+    ],
+    "steps": [
+      "W <strong>Dodaj kanał</strong> naciśnij <strong>Połącz</strong> przy <strong>WhatsApp</strong>.",
+      "W sekcji <strong>Dla kogo to jest?</strong> wybierz <strong>Osobisty</strong> lub <strong>Zespół</strong> i naciśnij <strong>Połącz dla mnie</strong> albo <strong>Połącz dla</strong> i nazwę zespołu.",
+      "Naciśnij <strong>Kontynuuj z Meta</strong> i wykonaj kroki Meta, aby wybrać firmę i numer.",
+      "Wróć do Nessie i sprawdź numer. Pojawi się jako <strong>Numer kończący się na</strong> z czterema ostatnimi cyframi, obok z wyborem <strong>Osobisty</strong> lub <strong>Zespół</strong>.",
+      "Jeśli Meta wymaga rejestracji numeru, Nessie prosi o sześciocyfrowy <strong>kod PIN WhatsApp</strong>. Jeśli numer nie ma jeszcze PIN-u, wybierz go teraz. Naciśnij przycisk ponownie, aby zakończyć."
+    ],
+    "after": [
+      "Kanał się otwiera, a nowe wiadomości na ten numer trafiają do skrzynki.",
+      "Jeśli PIN nie pasuje, Nessie o tym informuje i proponuje <strong>Otwórz WhatsApp Manager</strong>, gdzie możesz go zresetować.",
+      "Jeśli Nessie pokazuje <strong>Kończenie konfiguracji</strong>, naciśnij <strong>Ponów</strong>. Odpowiedzi pozostają wyłączone, dopóki Meta nie potwierdzi numeru.",
+      "Logowanie w Meta trwa 15 minut. Potem zaloguj się w Meta ponownie.",
+      "Możesz odpowiedzieć w ciągu 24 godzin od ostatniej wiadomości klienta, tekstem do 4 096 znaków. Potem twój szkic zostaje w polu odpowiedzi, ale <strong>Wyślij</strong> jest wyłączone, dopóki klient znowu nie napisze.",
+      "Zdjęcia, wiadomości głosowe, filmy i pliki wysyłane przez klientów są zachowywane przy ich wiadomości. Odpowiedzi są tylko tekstowe.",
+      "Nessie nigdy nie wysyła odpowiedzi dwa razy. Jeśli WhatsApp nie potwierdzi, że odpowiedź dotarła, wiadomość pokazuje <strong>Dostarczenie niepotwierdzone</strong>.",
+      "Agenci działają tylko na numerze WhatsApp połączonym jako <strong>Zespół</strong>."
+    ]
+  },
+  "share": {
+    "title": "Udostępnij kanał swojemu zespołowi",
+    "text": [
+      "Osobisty adres e-mail, numer komórkowy lub numer WhatsApp może stać się kanałem zespołu. Udostępnianie działa w jedną stronę: kanał nie może znowu stać się osobisty."
+    ],
+    "steps": [
+      "Otwórz kanał. W przypadku adresu e-mail otwórz jego menu w <strong>Skrzynka</strong> › <strong>Konta</strong> i wybierz <strong>Otwórz ustawienia skrzynki</strong>, albo otwórz go z <strong>Twoje ustawienia</strong> › <strong>Połączone konta</strong>. W przypadku numeru komórkowego lub WhatsApp otwórz go w <strong>Skrzynka</strong> › <strong>Konta</strong>.",
+      "Naciśnij <strong>Udostępnij dla</strong> i nazwę zespołu.",
+      "Przeczytaj, co zespół dostanie: wcześniejsze i przyszłe wiadomości, ich pliki i kontakty oraz prawo do odpowiedzi. Twoje wcześniejsze prywatne notatki, szkice i zatwierdzenia zostają przy tobie.",
+      "Naciśnij ponownie <strong>Udostępnij dla</strong> i nazwę zespołu, aby potwierdzić. <strong>Anuluj</strong> zachowuje kanał jako osobisty."
+    ],
+    "after": [
+      "W przypadku Gmaila Nessie może najpierw poprosić cię o naciśnięcie <strong>Kontynuuj z Google</strong>, aby zezwolić na czytanie i wysyłanie poczty. Kanał zespołu działa wtedy przez twoje połączenie z Google. Twoje etykiety, rozmowy z agentami, Dysk i Kalendarz pozostają prywatne.",
+      "Dla każdego innego adresu e-mail wpisz <strong>Hasło do połączenia zespołu</strong> i naciśnij <strong>Wyślij wiadomości weryfikacyjne</strong>. Nessie wysyła jedną wiadomość na ten adres i jedną z niego. Gdy obie dotrą, naciśnij <strong>Sprawdź dostarczenie</strong>, a potem <strong>Udostępnij dla</strong> i nazwę zespołu.",
+      "Udostępnienie skrzynki wyłącza twoje prywatne działania dotyczące przychodzącej poczty w niej.",
+      "Udostępnienie numeru komórkowego udostępnia jego SMS-y zewnętrznym nadawcom oraz odpowiedzi twojego asystenta do nich, w tym proponowane wolne terminy. Twoje własne rozmowy z asystentem pozostają prywatne. Od tej chwili zespół płaci za odpowiedzi, więc potrzebne są przedpłacone kredyty i agent zespołu odpowiadający na ten numer. Gdy czegoś brakuje, okno prosi o skonfigurowanie tego w <strong>Administracja</strong> › <strong>Numery telefonów</strong>.",
+      "Jeśli zespół ma już kanał dla tego adresu e-mail, okno zamiast tego oferuje <strong>Otwórz kanał zespołu</strong>, a twoja własna kopia pozostaje prywatna.",
+      "Jeśli odpowiedź nadal jest wysyłana, poczekaj, aż jej status się zaktualizuje, a potem udostępnij."
+    ]
+  },
   "agents": {
     "title": "Wybierz, kto odpowiada",
     "text": [
       "Na stronie kanału sekcja <strong>Kto może odpowiadać</strong> wymienia osoby: <strong>Odpowiadający</strong> czyta i odpowiada, a <strong>Zarządzający</strong> dodatkowo decyduje, kto ma dostęp i jak kanał jest ustawiony. Naciśnij <strong>Dodaj osobę</strong>, wybierz <strong>Rolę</strong> i naciśnij <strong>Dodaj dostęp</strong>.",
-      "W sekcji <strong>Agenci</strong> naciśnij <strong>Wybierz agenta</strong>, wybierz jego rolę i naciśnij <strong>Dodaj agenta</strong>. Jeden agent na kanał przygotowuje szkice lub odpowiada; inni agenci na nim pomagają na prośbę albo tylko czytają. Każdy w zespole może w każdej chwili przejąć od agenta rozmowę.",
+      "Pod <strong>Agents</strong> naciśnij <strong>Choose an agent</strong>, wybierz jego rolę i naciśnij <strong>Add agent</strong>. Jeden agent na kanale draftuje lub odpowiada; inne agenty na nim pomagają, gdy są proszeni, lub tylko czytają. Osoby, które mogą odpowiadać na kanale, mogą używać <strong>Take over</strong> w rozmowie.",
       "Każdy agent na kanale może go czytać: rozmowy kanału, jego wiadomości we wszystkich listach Skrzynki wychodzącej, także wysłane, oraz jego partie wysyłkowe. Czyta je, gdy ktoś o to poprosi, i w swojej zaplanowanej pracy. Agent z rolą <strong>Tylko czyta</strong> na tym poprzestaje. Pozostałe role także pomagają, przygotowują szkice lub odpowiadają.",
       "Gdy na kanale nikt nie przygotowuje szkiców ani nie odpowiada, wybór agenta proponuje <strong>Lub zatrudnij Dyrektora sprzedaży od Nessie</strong>. Zobacz <hire>Zatrudnij agenta od Nessie</hire>."
     ],
@@ -175,70 +235,23 @@
     "title": "Warto wiedzieć",
     "items": [
       "Numer WhatsApp połączony tutaj służy do rozmów. Nie jest oferowany dla szablonów Outreach w sekcji <strong>Wyślij do zatwierdzenia</strong>.",
-      "Facebook, Instagram i WhatsApp pozwalają na odpowiedź w ciągu 24 godzin od ostatniej wiadomości klienta.",
+      "Odpowiedzi w WhatsApp są dostępne przez 24 godziny od ostatniej wiadomości klienta. Na Facebooku i Instagramie sprawdź sekcję <strong>Odpowiedzi</strong> na stronie kanału. Pokazuje ona, kiedy osoby z Twojego zespołu mogą odpowiadać przez maksymalnie siedem dni.",
       "Agent czatu na stronie czyta tylko wybrane przez ciebie foldery, cokolwiek innego mógłby widzieć gdzie indziej.",
       "Agent wysyła najwyżej 8 automatycznych odpowiedzi na godzinę i 30 dziennie do jednej rozmowy.",
       "Adres e-mail połączony jako <strong>Osobisty</strong> pozostaje twoją prywatną pocztą, oznaczoną jako <strong>Tylko ty</strong>. Staje się kanałem zespołu tylko wtedy, gdy go udostępnisz."
     ]
   },
-  "audience": {
-    "title": "Osobisty czy zespołowy",
+  "recovery": {
+    "title": "Odzyskaj kanał, gdy wiadomości przestaną się pojawiać",
     "text": [
-      "Gdy dodajesz adres e-mail, numer komórkowy lub numer WhatsApp, Nessie pyta <strong>Dla kogo to jest?</strong> Wybierz przed połączeniem."
+      "<strong>Admin</strong> › <strong>Klienci</strong> › <strong>Kanały</strong> i wybierz kanał, którego dotyczy problem. Jeśli brakuje opcji odzyskiwania, poproś osobę zarządzającą kanałem o jego sprawdzenie."
     ],
     "items": [
-      "<strong>Osobisty</strong>, wybrany na początku: tylko ty możesz czytać i odpowiadać. Kanał jest oznaczony jako <strong>Tylko ty</strong>.",
-      "<strong>Zespół</strong>: wszyscy w twoim zespole mogą czytać i odpowiadać, niezależnie od tego, komu przypisano rozmowę. Przypisanie rozmowy pokazuje, kto się nią zajmuje."
-    ],
-    "after": [
-      "Naciśnij <strong>Połącz dla mnie</strong> albo <strong>Połącz dla</strong> i nazwę swojego zespołu. Dla WhatsApp przycisk to <strong>Połącz</strong>.",
-      "Nikt inny nie może otworzyć twojego osobistego kanału: ani osoba, której przypisano rozmowę, ani właściciel czy administrator organizacji. Zarządzasz nim tylko ty.",
-      "Kanałem zespołu zarządza osoba, która go połączyła, oraz właściciele i administratorzy organizacji w zespole. Mogą go ponownie połączyć lub odłączyć i wybrać jego agentów. Odłączenie zatrzymuje nowe wiadomości, a to, co zespół już ma, zostaje w zespole.",
-      "Czaty na stronie, Facebook i Instagram zawsze należą do zespołu. Przy nich oraz przy wspólnej skrzynce dodanej w <strong>Administracja</strong> › <strong>Adresy e-mail</strong> odpowiadają osoby z sekcji <strong>Kto może odpowiadać</strong>.",
-      "Osobisty kanał możesz udostępnić zespołowi później. Kanał zespołu nie może stać się osobisty. Zobacz <share>Udostępnij kanał swojemu zespołowi</share>."
-    ]
-  },
-  "whatsapp": {
-    "title": "Połącz WhatsApp",
-    "text": [
-      "Odpowiadaj klientom, którzy piszą na twój numer WhatsApp Business. Logujesz się przez Meta, a Nessie sprawdza numer, zanim przyjdzie jakakolwiek wiadomość."
-    ],
-    "steps": [
-      "W <strong>Dodaj kanał</strong> naciśnij <strong>Połącz</strong> przy <strong>WhatsApp</strong>.",
-      "W sekcji <strong>Dla kogo to jest?</strong> wybierz <strong>Osobisty</strong> lub <strong>Zespół</strong> i naciśnij <strong>Połącz dla mnie</strong> albo <strong>Połącz dla</strong> i nazwę zespołu.",
-      "Naciśnij <strong>Kontynuuj z Meta</strong> i wykonaj kroki Meta, aby wybrać firmę i numer.",
-      "Wróć do Nessie i sprawdź numer. Pojawi się jako <strong>Numer kończący się na</strong> z czterema ostatnimi cyframi, obok z wyborem <strong>Osobisty</strong> lub <strong>Zespół</strong>.",
-      "Jeśli Meta wymaga rejestracji numeru, Nessie prosi o sześciocyfrowy <strong>kod PIN WhatsApp</strong>. Jeśli numer nie ma jeszcze PIN-u, wybierz go teraz. Naciśnij przycisk ponownie, aby zakończyć."
-    ],
-    "after": [
-      "Kanał się otwiera, a nowe wiadomości na ten numer trafiają do skrzynki.",
-      "Jeśli PIN nie pasuje, Nessie o tym informuje i proponuje <strong>Otwórz WhatsApp Manager</strong>, gdzie możesz go zresetować.",
-      "Jeśli Nessie pokazuje <strong>Kończenie konfiguracji</strong>, naciśnij <strong>Ponów</strong>. Odpowiedzi pozostają wyłączone, dopóki Meta nie potwierdzi numeru.",
-      "Logowanie w Meta trwa 15 minut. Potem zaloguj się w Meta ponownie.",
-      "Możesz odpowiedzieć w ciągu 24 godzin od ostatniej wiadomości klienta, tekstem do 4 096 znaków. Potem twój szkic zostaje w polu odpowiedzi, ale <strong>Wyślij</strong> jest wyłączone, dopóki klient znowu nie napisze.",
-      "Zdjęcia, wiadomości głosowe, filmy i pliki wysyłane przez klientów są zachowywane przy ich wiadomości. Odpowiedzi są tylko tekstowe.",
-      "Nessie nigdy nie wysyła odpowiedzi dwa razy. Jeśli WhatsApp nie potwierdzi, że odpowiedź dotarła, wiadomość pokazuje <strong>Dostarczenie niepotwierdzone</strong>.",
-      "Agenci działają tylko na numerze WhatsApp połączonym jako <strong>Zespół</strong>."
-    ]
-  },
-  "share": {
-    "title": "Udostępnij kanał swojemu zespołowi",
-    "text": [
-      "Osobisty adres e-mail, numer komórkowy lub numer WhatsApp może stać się kanałem zespołu. Udostępnianie działa w jedną stronę: kanał nie może znowu stać się osobisty."
-    ],
-    "steps": [
-      "Otwórz kanał. W przypadku adresu e-mail otwórz jego menu w <strong>Skrzynka</strong> › <strong>Konta</strong> i wybierz <strong>Otwórz ustawienia skrzynki</strong>, albo otwórz go z <strong>Twoje ustawienia</strong> › <strong>Połączone konta</strong>. W przypadku numeru komórkowego lub WhatsApp otwórz go w <strong>Skrzynka</strong> › <strong>Konta</strong>.",
-      "Naciśnij <strong>Udostępnij dla</strong> i nazwę zespołu.",
-      "Przeczytaj, co zespół dostanie: wcześniejsze i przyszłe wiadomości, ich pliki i kontakty oraz prawo do odpowiedzi. Twoje wcześniejsze prywatne notatki, szkice i zatwierdzenia zostają przy tobie.",
-      "Naciśnij ponownie <strong>Udostępnij dla</strong> i nazwę zespołu, aby potwierdzić. <strong>Anuluj</strong> zachowuje kanał jako osobisty."
-    ],
-    "after": [
-      "W przypadku Gmaila Nessie może najpierw poprosić cię o naciśnięcie <strong>Kontynuuj z Google</strong>, aby zezwolić na czytanie i wysyłanie poczty. Kanał zespołu działa wtedy przez twoje połączenie z Google. Twoje etykiety, rozmowy z agentami, Dysk i Kalendarz pozostają prywatne.",
-      "Dla każdego innego adresu e-mail wpisz <strong>Hasło do połączenia zespołu</strong> i naciśnij <strong>Wyślij wiadomości weryfikacyjne</strong>. Nessie wysyła jedną wiadomość na ten adres i jedną z niego. Gdy obie dotrą, naciśnij <strong>Sprawdź dostarczenie</strong>, a potem <strong>Udostępnij dla</strong> i nazwę zespołu.",
-      "Udostępnienie skrzynki wyłącza twoje prywatne działania dotyczące przychodzącej poczty w niej.",
-      "Udostępnienie numeru komórkowego udostępnia jego SMS-y zewnętrznym nadawcom oraz odpowiedzi twojego asystenta do nich, w tym proponowane wolne terminy. Twoje własne rozmowy z asystentem pozostają prywatne. Od tej chwili zespół płaci za odpowiedzi, więc potrzebne są przedpłacone kredyty i agent zespołu odpowiadający na ten numer. Gdy czegoś brakuje, okno prosi o skonfigurowanie tego w <strong>Administracja</strong> › <strong>Numery telefonów</strong>.",
-      "Jeśli zespół ma już kanał dla tego adresu e-mail, okno zamiast tego oferuje <strong>Otwórz kanał zespołu</strong>, a twoja własna kopia pozostaje prywatna.",
-      "Jeśli odpowiedź nadal jest wysyłana, poczekaj, aż jej status się zaktualizuje, a potem udostępnij."
+      "<strong>E-mail.</strong> W udostępnionej skrzynce sprawdź <strong>Wiadomości przychodzące</strong>. Jeśli widzisz komunikat <strong>Nadrabianie zaległości</strong>, w kolejce czeka więcej wiadomości. Jeśli jest dostępna, użyj opcji <strong>Synchronizuj teraz</strong>. W przypadku komunikatu <strong>Monitor skrzynki odbiorczej wymaga uwagi</strong> wybierz osobę z bieżącym dostępem do skrzynki w sekcji <strong>Odczytuje pocztę przychodzącą jako</strong> albo poproś bieżącego monitora o ponowne zalogowanie. Jeśli udostępnione połączenie Google wymaga ponownego połączenia, poproś osobę, która je udostępniła, o ponowne połączenie konta Google. W przypadku innych udostępnionych skrzynek użyj dostępnej opcji <strong>Otwórz ustawienia skrzynki</strong>.",
+      "<strong>Facebook i Instagram.</strong> Sprawdź <strong>Wiadomości przychodzące</strong>. Użyj opcji <strong>Spróbuj ponownie</strong>, jeśli nie można było skontaktować się z dostawcą lub kanał wymaga uwagi. Jeśli widzisz komunikat <strong>Wymaga ponownego połączenia</strong>, użyj opcji <strong>Połącz ponownie</strong>. Gdy pojawi się komunikat <strong>Odbieranie wiadomości</strong>, użyj opcji <strong>Importuj ostatnie rozmowy</strong>, jeśli chcesz dodać najnowsze wiadomości.",
+      "<strong>WhatsApp.</strong> Jeśli konfiguracja została przerwana, otwórz numer i wybierz <strong>Dokończ konfigurację</strong>. Jeśli istniejący kanał pokazuje komunikat <strong>Wymaga ponownego połączenia</strong>, wybierz <strong>Połącz ponownie</strong> i wybierz ten sam numer w Meta, aby zachować historię kanału.",
+      "<strong>SMS.</strong> W sekcji <strong>Admin</strong> › <strong>Numery telefonów</strong> otwórz numer i sprawdź jego <strong>Szczegóły</strong>. Jeśli konfiguracja wiadomości została przerwana, użyj dostępnej opcji <strong>Kontynuuj konfigurację</strong>. Jeśli dostawca nie potwierdził wyniku, przed ponowieniem użyj opcji <strong>Sprawdź stan</strong>. Jeśli wiadomość zespołu nie została wysłana z powodu braku środków przedpłaconych, dodaj środki do przypisanego zespołu i spróbuj ponownie.",
+      "<strong>Czat na stronie.</strong> Otwórz stronę projektu czatu i w sekcji <strong>Umieść go na swojej stronie</strong> sprawdź opcję <strong>Pokaż na swojej stronie</strong>. Jeśli jest włączona, a odwiedzający nadal nie widzą czatu, użyj opcji <strong>Kopiuj kod</strong>, aby sprawdzić, czy strona zawiera kod osadzający tego czatu. Otwórz opublikowaną stronę i wyślij wiadomość testową. Sprawdź, czy pojawia się w sekcji <strong>Klienci</strong> › <strong>Skrzynka odbiorcza</strong> na koncie tego czatu."
     ]
   }
 }

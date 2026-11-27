@@ -31,6 +31,17 @@
         "<strong>Sortuj</strong> porządkuje folder według nazwy, daty modyfikacji, daty utworzenia, rozmiaru albo rodzaju. Pasek na dole liczy, co jest w folderze, i pokazuje, ile miejsca na dane zajmuje twoja organizacja."
       ]
     },
+    "search": {
+      "title": "Znajdź dokument",
+      "steps": [
+        "Otwórz <strong>Search</strong> na górnym pasku i wpisz co najmniej dwa znaki.",
+        "Wybierz <strong>Full text</strong>, aby szukać słów, które wpisałeś, lub <strong>Semantic</strong>, aby uwzględnić dopasowania według znaczenia, gdy są dostępne.",
+        "Otwórz dokument z wyników <strong>Knowledge</strong>. Wyszukiwanie używa wybranego zespołu i Twojego dostępu."
+      ],
+      "after": [
+        "Jeśli przesłany plik nie pojawia się w wynikach, kliknij prawym przyciskiem jego wiersz i otwórz <strong>Get Info</strong>. <strong>Searchable</strong> pokazuje, czy Nessie zindeksował go czy dlaczego nie mógł."
+      ]
+    },
     "places": {
       "title": "Ostatnie, Udostępnione mi, Moje dokumenty, Tabele, Agenci i przestrzenie",
       "items": [
@@ -101,17 +112,23 @@
         "<strong>Dokumenty Word.</strong> Prześlij plik .docx, aby zaimportować jego tekst i podstawową strukturę do edytowalnego dokumentu Nessie. Formatowanie może się różnić. Oryginalny plik będzie dostępny do pobrania także po edycji dokumentu.",
         "<strong>Pliki spreadsheetów.</strong> Wgrany plik .xlsx, .csv lub .tsv staje się spreadsheetem, który możesz tutaj edytować. Zobacz <spreadsheets>Spreadsheety</spreadsheets>.",
         "<strong>Pliki tekstowe.</strong> Pliki Markdown, HTML i zwykły tekst można edytować na miejscu przez <strong>Edytuj Markdown</strong>, <strong>Edytuj HTML</strong> albo <strong>Edytuj plik tekstowy</strong>.",
-        "<strong>Nowa wersja pliku.</strong> Wybierz <strong>Wgraj nową wersję…</strong> z menu pliku. Starsze wersje pozostają w jego historii.",
+        "<strong>Nowa wersja pliku.</strong> Jeśli edytujesz plik w innej aplikacji, wybierz <strong>Upload new version…</strong> z menu pliku i wybierz poprawiony plik. Jego link i historia wersji pozostają z nim.",
         "<strong>Archiwa.</strong> Plik .zip lub inne archiwum pokazuje swoją zawartość po wybraniu <strong>Pokaż zawartość archiwum</strong>. <strong>Rozpakuj</strong> umieszcza jej zawartość w nowym folderze obok."
-      ],
-      "after": [
-        "Wyszukiwarka odczytuje tekst tego, co wgrasz. <strong>Pokaż informacje</strong> pliku mówi, czy jest już <strong>Przeszukiwalny</strong>, a gdy nie jest — dlaczego; na przykład to szkic, obraz bez tekstu albo plik zbyt duży, by go odczytać."
+      ]
+    },
+    "saveAttachment": {
+      "title": "Zapisz plik z rozmowy",
+      "steps": [
+        "Otwórz załącznik w rozmowie i naciśnij <strong>Save to Docs</strong>.",
+        "Wybierz folder, do którego możesz zapisywać. Zapisany plik przyjmuje zasady dostępu tego folderu, więc sprawdź, kto może go czytać przed zapisaniem."
       ]
     },
     "wireframes": {
       "title": "Makiety",
       "text": [
-        "Makieta to klikalny szkic strony internetowej lub aplikacji: stron, między którymi można przechodzić, rysowanych jako <strong>Karty</strong> albo <strong>Wiersze</strong>. Wybierz <strong>Nowy</strong> → <strong>Makieta</strong>, potem naciśnij <strong>Edytuj z agentem</strong> i powiedz, co zmienić; agent edytuje ją w rozmowie widocznej tylko dla ciebie, a każdy, kto otworzy makietę, widzi zapisany wynik. <strong>Pobierz .wf.zip</strong> ją eksportuje, a wgranie tego pliku przywraca ją jako edytowalną makietę."
+        "Wybierz <strong>New</strong> → <strong>Wireframe</strong>, aby szkicować stronę internetową lub aplikację. Postępuj zgodnie z linkami w podglądzie lub użyj <strong>Files</strong>, aby przejść do strony. Zmiana <strong>Wireframe style</strong> na <strong>Cards</strong> lub <strong>Lines</strong> zmienia ją dla wszystkich, którzy otwierają wireframe.",
+        "Naciśnij <strong>Edit with agent</strong> i powiedz, co zmienić. Rozmowa jest prywatna dla ciebie. Zapisane zmiany są widoczne dla wszystkich, którzy mogą otworzyć wireframe.",
+        "Aby przenieść kopię, wybierz <strong>Download .wf.zip</strong>. W folderze docelowym wybierz <strong>New</strong> → <strong>Upload…</strong> i wybierz pakiet. Zaimportowany wireframe jest edytowalny i zawiera swoje współdzielone komponenty."
       ]
     },
     "versions": {
@@ -165,6 +182,22 @@
         "<strong>Kopiuj link</strong> w menu dokumentu kopiuje jego adres. <strong>Udostępnij link</strong> na górze otwartego dokumentu robi to samo, a na telefonie otwiera systemowe okno udostępniania. Odbiorca musi się zalogować i mieć już dostęp."
       ]
     },
+    "publicLinks": {
+      "title": "Udostępnij dokument przez link",
+      "text": [
+        "Udostępnij dokument lub plik komuś, kto nie ma konta Nessie. Możesz udostępnić dokument zespołu lub projektu, który możesz otwierać i edytować, albo dokument, którego jesteś właścicielem w <strong>Moje dokumenty</strong>, jeśli zespół zezwala na udostępnianie linkiem. Poufnych dokumentów i dokumentów prywatnych agenta w ten sposób udostępnić nie można."
+      ],
+      "steps": [
+        "Otwórz menu dokumentu w <strong>Dokumenty</strong> i wybierz <strong>Udostępnianie…</strong>.",
+        "Włącz <strong>Każdy z linkiem może wyświetlić</strong>.",
+        "Naciśnij <strong>Kopiuj</strong> i wyślij link. Odbiorca zobaczy podgląd lub pobieranie, zależnie od typu pliku.",
+        "Aby ten sam link przestał działać, wróć do <strong>Udostępnianie…</strong> i wyłącz <strong>Każdy z linkiem może wyświetlić</strong>. Osoby, które już mają link, nie mogą go już otworzyć."
+      ],
+      "after": [
+        "Link może pokazywać późniejsze wersje dokumentu. Przestaje się otwierać, jeśli dokument zostanie zarchiwizowany, usunięty lub uczyniony wrażliwym. Przeniesienie dokumentu do innego zespołu unieważnia link.",
+        "Właściciel lub administrator organizacji może otworzyć <strong>Security</strong> → <strong>Document sharing</strong> w wybranym zespole. Wyłączenie udostępniania linków tam blokuje istniejące linki, gdy ustawienie jest wyłączone. Aby na stałe wycofać konkretny URL, wybierz <strong>Stop sharing</strong> dla tego linku. Udostępnienie dokumentu ponownie tworzy nowy URL."
+      ]
+    },
     "organise": {
       "title": "Zmień nazwę, przenieś i usuń",
       "text": [
@@ -179,18 +212,29 @@
     "bulk": {
       "title": "Pobierz, przenieś lub usuń kilka naraz",
       "steps": [
-        "Otwórz folder i naciśnij <strong>Zaznacz dokumenty</strong>.",
+        "Otwórz rzeczywisty folder i naciśnij <strong>Select documents</strong>. Na telefonie sprawdź jego menu <strong>More</strong>. Z <strong>Latest</strong> lub <strong>Shared with me</strong>, najpierw przejdź do folderu elementu.",
         "Zaznacz pozycje, które chcesz, albo <strong>Zaznacz wszystko</strong>.",
         "Naciśnij <strong>Pobierz ZIP</strong>, <strong>Przenieś do…</strong> albo <strong>Usuń</strong>."
       ],
       "after": [
-        "ZIP może zawierać do 500 pozycji i 60 MiB. Foldery przychodzą wraz z całą zawartością, którą widzisz. Dokumenty trafiają jako Markdown lub HTML, spreadsheety jako .xlsx, makiety jako .wf.zip, a pliki w postaci, w jakiej zostały wgrane. Jeśli jedna pozycja nie przeniesie się albo nie usunie, pozostałe są gotowe, a resztę możesz ponowić."
+        "Możesz pobrać elementy, które możesz odczytać. Przenoszenie lub usuwanie ich wymaga uprawnienia do zapisu. Jeśli element nie zostanie przeniesiony lub usunięty, możesz ponowić nieukończone elementy z tego samego folderu.",
+        "ZIP zawiera do 500 elementów i 60 MiB. Obejmuje zawartość wybranych folderów, które możesz odczytać. Dokumenty są dostarczane jako Markdown lub HTML, arkusze kalkulacyjne jako .xlsx, wireframes jako .wf.zip i pliki w ich oryginalnym formacie. Jeśli wybór jest zbyt duży, pobierz go w mniejszych partiach."
       ]
     },
     "phone": {
       "title": "Na telefonie",
       "text": [
         "Dokumenty działają na telefonie tak samo. Foldery otwierają się jeden naraz; <strong>Nowy</strong> → <strong>Wgraj…</strong> dodaje zdjęcia i pliki z telefonu do folderu, w którym jesteś, a <strong>Udostępnij link</strong> wysyła dokument przez systemowe okno udostępniania telefonu."
+      ]
+    },
+    "download": {
+      "title": "Pobierz plik na urządzenie",
+      "steps": [
+        "Otwórz przesłany plik z <strong>Docs</strong> lub z <strong>Docs</strong> projektu, następnie naciśnij <strong>Download</strong>. Możesz też wybrać <strong>Download</strong> z menu wiersza pliku.",
+        "W aplikacji Android wybierz folder docelowy. W aplikacji iPhone lub iPad wybierz <strong>Save to Files</strong> w arkuszu udostępniania. W przeglądarce plik trafia do pobierania w przeglądarce."
+      ],
+      "after": [
+        "Jeśli aplikacja prosi o aktualizację do pobierania, zainstaluj aktualizację lub otwórz Nessie w przeglądarce. Dla plików większych niż 64 MiB użyj przeglądarki."
       ]
     },
     "project": {
@@ -280,21 +324,6 @@
         "Zlecenie przed uruchomieniem jest prywatne. Publikacja na research.deepwater.live jest domyślnie wyłączona; jej włączenie udostępnia gotowy raport publicznie.",
         "W szczegółowości raportu Rozprawa wybiera wyczerpujące rozdziały z obszerniejszym opracowaniem i przeglądem dowodów. Może to potrwać dłużej, bez stałej długości. Głębokość badania pozostaje niezależna. Tylko podsumowanie pomija raport końcowy, także rozprawę. Pozwól wybrać DeepWater oddaje oba ustawienia szczegółowości planiście."
       ]
-    },
-    "publicLinks": {
-      "text": [
-        "Udostępnij dokument lub plik komuś, kto nie ma konta Nessie. Możesz udostępnić dokument zespołu lub projektu, który możesz otwierać i edytować, albo dokument, którego jesteś właścicielem w <strong>Moje dokumenty</strong>, jeśli zespół zezwala na udostępnianie linkiem. Poufnych dokumentów i dokumentów prywatnych agenta w ten sposób udostępnić nie można."
-      ],
-      "steps": [
-        "Otwórz menu dokumentu w <strong>Dokumenty</strong> i wybierz <strong>Udostępnianie…</strong>.",
-        "Włącz <strong>Każdy z linkiem może wyświetlić</strong>.",
-        "Naciśnij <strong>Kopiuj</strong> i wyślij link. Odbiorca zobaczy podgląd lub pobieranie, zależnie od typu pliku.",
-        "Aby ten sam link przestał działać, wróć do <strong>Udostępnianie…</strong> i wyłącz <strong>Każdy z linkiem może wyświetlić</strong>. Osoby, które już mają link, nie mogą go już otworzyć."
-      ],
-      "after": [
-        "Właściciel lub administrator organizacji może otworzyć <strong>Bezpieczeństwo</strong> › <strong>Udostępnianie dokumentów</strong>, aby określić, czy udostępnianie linkiem jest dozwolone, i użyć <strong>Zatrzymaj udostępnianie</strong> przy linku w wybranym zespole."
-      ],
-      "title": "Udostępnij dokument przez link"
     }
   },
   "figures": {
