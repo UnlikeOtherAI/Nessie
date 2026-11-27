@@ -64,6 +64,15 @@ All authored package/DB cases remain pending parent Turbo/DB execution. These in
 
 Parent wiring adds the five Prisma resource enum values through a separate unapplied SQL candidate, plus test:finance-native-access and the focused catalog entry. It seeds no grants. Integrated Prisma generation, actual policy-form discovery and the Turbo/PostgreSQL cases remain pending.
 
+## Paired programs
+
+A paired credential acting for its person is admitted for views with
+`finance_read`. With `finance_write` it is admitted for cash create, edit or
+link only when the writer passes `{ pairedPreparation: true }`
+([paired agents](../standards/paired-agents.md#finance)). Every other write
+refuses `person_required`, a missing permission `agent_scope_missing`, and a
+credential id on an agent or tool actor `disclosure_unrepresentable`.
+
 ## Parent protected-read refusal ordering
 
 Agent reads without an exact consumed source selection refuse with

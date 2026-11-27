@@ -45,6 +45,7 @@ import { documentPublishTools } from './tools/document-publish.js'
 import { documentSharingTools } from './tools/document-sharing.js'
 import { documentTools } from './tools/documents.js'
 import { emailSignatureTools } from './tools/email-signatures.js'
+import { financeTools } from './tools/finance.js'
 import { labelTools } from './tools/labels.js'
 import { mailTools } from './tools/mail.js'
 import { phoneCallTools } from './tools/phone-calls.js'
@@ -141,6 +142,13 @@ export const nessieMcpToolSections = (
       ...t3CatalogTools(catalogServices),
       ...retainedImportTools(),
     ],
+  },
+  {
+    id: 'finance',
+    title: 'Finance',
+    summary: 'Read cash books, receipts, statements, reports, drafts, invoices, credits, settlements and clients, '
+      + 'and prepare the records a person can review.',
+    tools: financeTools(),
   },
   {
     id: 'website',
