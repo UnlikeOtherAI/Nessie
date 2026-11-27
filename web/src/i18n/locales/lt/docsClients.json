@@ -40,7 +40,7 @@
   "financeReceipts": {
     "title": "Įkelti ir įregistruoti išlaidų kvitą",
     "steps": [
-      "Atidarykite <strong>Finansai</strong> › <strong>Kvitai</strong>. Prireikus pridėkite tiekėją, tada pasirinkite <strong>Pridėti kvitą</strong> ir prikabinkite originalų PDF, JPEG arba PNG failą, iki 5 MiB. Įveskite kvite nurodytą sumą ir valiutą.",
+      "Atidarykite <strong>Finansai</strong> › <strong>Kvitai</strong>. Prireikus pridėkite tiekėją, tada pasirinkite <strong>Pridėti kvitą</strong> ir prikabinkite originalų PDF, JPEG arba PNG failą, iki 5 MiB. Įveskite kvite nurodytą sumą ir valiutą. Pasiūlymo galite paprašyti ir pridėdami kvitą.",
       "Atidarykite išsaugotą kvitą ir pasirinkite <strong>Įregistruoti išlaidas</strong>. Pasirinkite aktyvią sąskaitą kvito valiuta ir įveskite faktinę mokėjimo datą. Originalą galite atsisiųsti iš kvito.",
       "Norėdami ištaisyti įregistruotą kvitą, pirma pašalinkite banko išrašo atitikimą iš jo operacijos. Atidarykite kvitą, pasirinkite <strong>Anuliuoti kvitą</strong> ir nurodykite priežastį bei korekcijos datą. Originalas ir korekcija lieka skiltyje <strong>Kvitų istorija</strong>."
     ],

@@ -346,6 +346,7 @@
     "receiptCategory": {
       "suggest": "Suggest category",
       "readNotice": "Your team’s model reads the receipt. Scans may use the approved document reader first.",
+      "skipOnUpload": "Skip suggestion",
       "title": "Expense category",
       "reading": "Reading the receipt…",
       "suggested": "Suggested: {{category}}",

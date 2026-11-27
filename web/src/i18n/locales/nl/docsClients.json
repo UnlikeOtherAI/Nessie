@@ -40,7 +40,7 @@
   "financeReceipts": {
     "title": "Een uitgavenbon opslaan en boeken",
     "steps": [
-      "Open <strong>Financiën</strong> › <strong>Bonnen</strong>. Voeg indien nodig de leverancier toe, kies daarna <strong>Bon toevoegen</strong> en voeg het origineel als PDF, JPEG of PNG toe, tot 5 MiB. Vul het bedrag en de valuta in zoals die op de bon staan.",
+      "Open <strong>Financiën</strong> › <strong>Bonnen</strong>. Voeg indien nodig de leverancier toe, kies daarna <strong>Bon toevoegen</strong> en voeg het origineel als PDF, JPEG of PNG toe, tot 5 MiB. Vul het bedrag en de valuta in zoals die op de bon staan. Je kunt ook een suggestie vragen wanneer je de bon toevoegt.",
       "Open de opgeslagen bon en kies <strong>Uitgave boeken</strong>. Selecteer een actieve rekening in de valuta van de bon en vul de werkelijke betaaldatum in. Je kunt het origineel downloaden via de bon.",
       "Om een geboekte bon te corrigeren, verwijder je eerst de koppeling met een bankafschriftregel bij de transactie. Open de bon, kies <strong>Bon ongeldig maken</strong> en geef een reden en correctiedatum op. Het origineel en de correctie blijven staan in de <strong>Bongeschiedenis</strong>."
     ],

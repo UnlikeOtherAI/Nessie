@@ -40,7 +40,7 @@
   "financeReceipts": {
     "title": "Registar e lançar um recibo de despesa",
     "steps": [
-      "Abra <strong>Finanças</strong> › <strong>Recibos</strong>. Adicione o fornecedor, se necessário, e escolha <strong>Adicionar recibo</strong>. Anexe o PDF, JPEG ou PNG original, até 5 MiB. Introduza o valor e a moeda indicados no recibo.",
+      "Abra <strong>Finanças</strong> › <strong>Recibos</strong>. Adicione o fornecedor, se necessário, e escolha <strong>Adicionar recibo</strong>. Anexe o PDF, JPEG ou PNG original, até 5 MiB. Introduza o valor e a moeda indicados no recibo. Também pode pedir uma sugestão ao adicionar o recibo.",
       "Abra o recibo guardado e escolha <strong>Registar despesa</strong>. Selecione uma conta ativa na moeda do recibo e introduza a data real do pagamento. Pode transferir o original a partir do recibo.",
       "Para corrigir um recibo já lançado, remova primeiro qualquer associação ao extrato bancário na respetiva transação. Abra o recibo, escolha <strong>Anular recibo</strong> e indique o motivo e a data da correção. O original e a correção ficam em <strong>Histórico de recibos</strong>."
     ],

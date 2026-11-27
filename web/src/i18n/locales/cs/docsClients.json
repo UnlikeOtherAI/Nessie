@@ -40,7 +40,7 @@
   "financeReceipts": {
     "title": "Založení a zaúčtování výdajového dokladu",
     "steps": [
-      "Otevřete <strong>Finance</strong> › <strong>Účtenky</strong>. Je-li to potřeba, přidejte dodavatele, poté zvolte <strong>Přidat doklad</strong> a připojte originál ve formátu PDF, JPEG nebo PNG, nejvýše 5 MiB. Zadejte částku a měnu uvedenou na dokladu.",
+      "Otevřete <strong>Finance</strong> › <strong>Účtenky</strong>. Je-li to potřeba, přidejte dodavatele, poté zvolte <strong>Přidat doklad</strong> a připojte originál ve formátu PDF, JPEG nebo PNG, nejvýše 5 MiB. Zadejte částku a měnu uvedenou na dokladu. O návrh můžete požádat i při přidávání účtenky.",
       "Otevřete uložený doklad a zvolte <strong>Zaúčtovat výdaj</strong>. Vyberte aktivní účet v měně dokladu a zadejte skutečné datum platby. Originál si z dokladu můžete stáhnout.",
       "Zaúčtovaný doklad opravíte tak, že nejprve zrušíte případné spárování s výpisem u jeho transakce. Otevřete doklad, zvolte <strong>Stornovat doklad</strong> a uveďte důvod a datum opravy. Původní záznam i oprava zůstanou v sekci <strong>Historie dokladu</strong>."
     ],

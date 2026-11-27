@@ -40,7 +40,7 @@
   "financeReceipts": {
     "title": "Registrera och bokför ett utgiftskvitto",
     "steps": [
-      "Öppna <strong>Ekonomi</strong> › <strong>Kvitton</strong>. Lägg till leverantören vid behov, välj sedan <strong>Lägg till kvitto</strong> och bifoga originalet som PDF, JPEG eller PNG, upp till 5 MiB. Ange beloppet och valutan som visas på kvittot.",
+      "Öppna <strong>Ekonomi</strong> › <strong>Kvitton</strong>. Lägg till leverantören vid behov, välj sedan <strong>Lägg till kvitto</strong> och bifoga originalet som PDF, JPEG eller PNG, upp till 5 MiB. Ange beloppet och valutan som visas på kvittot. Du kan också be om ett förslag när du lägger till kvittot.",
       "Öppna det sparade kvittot och välj <strong>Registrera utgift</strong>. Välj ett aktivt konto i kvittots valuta och ange det faktiska betalningsdatumet. Du kan ladda ner originalet från kvittot.",
       "För att korrigera ett bokfört kvitto, ta först bort eventuell matchning mot kontoutdraget för dess transaktion. Öppna kvittot, välj <strong>Makulera kvitto</strong> och ange en anledning och korrigeringsdatum. Originalet och korrigeringen finns kvar i <strong>Kvittohistorik</strong>."
     ],

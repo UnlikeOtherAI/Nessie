@@ -40,7 +40,7 @@
   "financeReceipts": {
     "title": "Kiadási bizonylat rögzítése és könyvelése",
     "steps": [
-      "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Bizonylatok</strong> menüpontot. Szükség esetén adja hozzá a szállítót, majd válassza a <strong>Bizonylat hozzáadása</strong> lehetőséget, és csatolja az eredeti PDF, JPEG vagy PNG fájlt, legfeljebb 5 MiB méretben. Adja meg a bizonylaton szereplő összeget és pénznemet.",
+      "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Bizonylatok</strong> menüpontot. Szükség esetén adja hozzá a szállítót, majd válassza a <strong>Bizonylat hozzáadása</strong> lehetőséget, és csatolja az eredeti PDF, JPEG vagy PNG fájlt, legfeljebb 5 MiB méretben. Adja meg a bizonylaton szereplő összeget és pénznemet. A nyugta hozzáadásakor is kérhet javaslatot.",
       "Nyissa meg a mentett bizonylatot, és válassza a <strong>Kiadás rögzítése</strong> lehetőséget. Válasszon egy aktív számlát, amelynek pénzneme megegyezik a bizonylat pénznemével, majd adja meg a tényleges fizetés dátumát. Az eredeti fájl a bizonylatról tölthető le.",
       "Egy könyvelt bizonylat javításához először távolítsa el a tranzakcióhoz tartozó banki kivonat-párosítást. Nyissa meg a bizonylatot, válassza a <strong>Bizonylat érvénytelenítése</strong> lehetőséget, majd adjon meg okot és a javítás dátumát. Az eredeti bejegyzés és a javítás is megmarad a <strong>Bizonylat előzmények</strong> között."
     ],

@@ -40,7 +40,7 @@
   "financeReceipts": {
     "title": "File and post an expense receipt",
     "steps": [
-      "Open <strong>Finance</strong> › <strong>Receipts</strong>. Add the supplier if needed, then choose <strong>Add receipt</strong> and attach the original PDF, JPEG or PNG, up to 5 MiB. Enter the amount and currency shown on the receipt.",
+      "Open <strong>Finance</strong> › <strong>Receipts</strong>. Add the supplier if needed, then choose <strong>Add receipt</strong> and attach the original PDF, JPEG or PNG, up to 5 MiB. Enter the amount and currency shown on the receipt. You can also request a suggestion when you add the receipt.",
       "Open the saved receipt and choose <strong>Record expense</strong>. Select an active account in the receipt’s currency and enter the actual payment date. You can download the original from the receipt.",
       "To correct a posted receipt, remove any bank statement match from its transaction first. Open the receipt, choose <strong>Void receipt</strong> and give a reason and correction date. The original and the correction stay in <strong>Receipt history</strong>."
     ],

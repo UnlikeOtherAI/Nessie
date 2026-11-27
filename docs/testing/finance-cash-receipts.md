@@ -83,8 +83,10 @@ is an expense, the section reads and writes that transaction's classification
 and keeps its tags; a split across categories is edited on the transaction.
 Every decision joins **Receipt history** with whether it was the suggested one.
 
-People who can change the cash book choose **Suggest category** when they
-want a reading. Opening the receipt reads the saved suggestion and available
+People who can change the cash book choose **Suggest category** on **Add receipt**
+or on the saved receipt. The upload keeps the receipt first and requests a
+reading for that original under the selected team's grant. A refused duplicate
+opens the kept receipt only at the person's request. Opening a receipt reads its saved suggestion and available
 model input types. `POST …/category-suggestion` requests a reading through `resolveOrganisationModel`
 (the `medium` level under the team's residency) and the organisation-paid
 `organisationChatJson` call, so usage joins the token ledger as

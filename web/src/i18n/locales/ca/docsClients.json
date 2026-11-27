@@ -40,7 +40,7 @@
   "financeReceipts": {
     "title": "Arxiva i comptabilitza un justificant de despesa",
     "steps": [
-      "Obriu <strong>Finances</strong> › <strong>Justificants</strong>. Si cal, afegiu el proveïdor. Després trieu <strong>Afegeix justificant</strong> i adjunteu el PDF, JPEG o PNG original, de fins a 5 MiB. Introduïu l’import i la moneda que apareixen al justificant.",
+      "Obriu <strong>Finances</strong> › <strong>Justificants</strong>. Si cal, afegiu el proveïdor. Després trieu <strong>Afegeix justificant</strong> i adjunteu el PDF, JPEG o PNG original, de fins a 5 MiB. Introduïu l’import i la moneda que apareixen al justificant. També pots demanar un suggeriment quan afegeixes el rebut.",
       "Obriu el justificant desat i trieu <strong>Registra la despesa</strong>. Seleccioneu un compte actiu en la moneda del justificant i introduïu la data real del pagament. Podeu descarregar l’original des del justificant.",
       "Per corregir un justificant ja comptabilitzat, primer elimineu-ne la vinculació amb l’extracte bancari a la transacció corresponent. Obriu el justificant, trieu <strong>Anul·la el justificant</strong> i indiqueu el motiu i la data de la correcció. L’original i la correcció es mantenen a <strong>Historial de justificants</strong>."
     ],

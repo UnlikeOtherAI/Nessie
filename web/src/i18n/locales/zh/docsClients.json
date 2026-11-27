@@ -40,7 +40,7 @@
   "financeReceipts": {
     "title": "归档并入账支出收据",
     "steps": [
-      "打开<strong>财务</strong> › <strong>收据</strong>。如有需要，先添加供应商，然后选择<strong>添加收据</strong>，附上原始 PDF、JPEG 或 PNG 文件，大小不超过 5 MiB。输入收据上显示的金额和币种。",
+      "打开<strong>财务</strong> › <strong>收据</strong>。如有需要，先添加供应商，然后选择<strong>添加收据</strong>，附上原始 PDF、JPEG 或 PNG 文件，大小不超过 5 MiB。输入收据上显示的金额和币种。 添加收据时也可以请求类别建议。",
       "打开已保存的收据，选择<strong>记录支出</strong>。选择与收据币种相同且处于活动状态的账户，并输入实际付款日期。您可以从收据中下载原件。",
       "如需更正已入账的收据，请先取消其交易上的对账单匹配。打开收据，选择<strong>作废收据</strong>，并填写原因和更正日期。原始记录与更正记录均会保留在<strong>收据历史</strong>中。"
     ],
