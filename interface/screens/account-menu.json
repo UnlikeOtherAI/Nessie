@@ -1,4 +1,4 @@
 {
   "component": "ActionMenu",
-  "slots": ["alerts", "clients", "news", "update", "dictation", "settings", "feedback", "debug"]
+  "slots": ["alerts", "clients", "news", "update", "dictation", "browser", "settings", "feedback", "debug"]
 }

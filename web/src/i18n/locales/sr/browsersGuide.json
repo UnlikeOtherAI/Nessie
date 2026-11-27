@@ -2,7 +2,7 @@
   "intro": "Kada agent koristi pregledač — da rezerviše, naruči, objavi ili nešto potraži na sajtu — svaki korak možete pratiti iz razgovora, držati pregledač u sopstvenom prozoru dok radite nešto drugo i preuzeti kontrolu u bilo kom trenutku. Agent čeka dok vi imate kontrolu, a nastavlja kada mu je vratite.",
   "desktop": {
     "title": "Користите Kelpie на рачунару",
-    "text": "Оставите Nessie отворен на Mac рачунару или рачунару са Windows-ом и останите пријављени. Када затражите од агента да прегледа веб на том рачунару, Kelpie се отвара у прозору апликације Nessie. Са телефона напишите име рачунара у поруци или га изаберите са листе прегледача у разговору. На Mac рачунару можете отворити прегледач и из менија за прозоре. Уграђени Kelpie користи исти UnlikeOtherAI налог као Nessie."
+    "text": "Оставите Nessie отворен на Mac рачунару или рачунару са Windows-ом и останите пријављени. Када затражите од агента да прегледа веб на том рачунару, Kelpie се отвара у прозору апликације Nessie. Са телефона напишите име рачунара у поруци или га изаберите са листе прегледача у разговору. На Mac рачунару можете отворити прегледач и из менија за прозоре. Уграђени Kelpie користи исти UnlikeOtherAI налог као Nessie. У менију налога у апликацији за рачунар, опција за отварање прегледача налази се поред диктирања. На Mac-у су обе и у менију Nessie → Алатке."
   },
   "where": {
     "title": "Gde ga pronaći",
