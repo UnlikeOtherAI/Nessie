@@ -1,5 +1,7 @@
-import { PreparationDelivery } from './PreparationDelivery'
+import { PreparationDelivery, PreparationMailProposals } from './PreparationDelivery'
 import { useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { FinanceNativeIdSchema } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import type { NativeActionKind } from '../../../../facades/finance-native-actions/contracts'
 import { useFinancePageAdmission, useFinancePageRead } from '../../../../facades/finance-page-read'
@@ -20,6 +22,8 @@ import { PageBody, Section } from '../../../shared/PageBody'
 import { FinanceHelpLayout } from '../FinanceHelpLayout'
 import { FinanceFacts } from '../FinanceCatalogue'
 import { PreparationEvidence } from './PreparationEvidence'
+import { LegalEvidenceProposals } from './LegalEvidenceProposals'
+import { DocumentProposals } from './DocumentProposals'
 
 const button = 'admin-button admin-button-secondary admin-button-wrap min-h-11'
 
@@ -31,6 +35,10 @@ function PreparationDetail({ detail, canUse, canManage, reload, declaration, set
   const api = useApiClient()
   const session = useOptionalAuthSession()
   const open = useOpenRoute()
+  const [params] = useSearchParams()
+  const reviewingIssue = FinanceNativeIdSchema.safeParse(params.get('proposal')).success
+  const reviewingMail = FinanceNativeIdSchema.safeParse(params.get('mailProposal')).success
+  const reviewingEvidence = FinanceNativeIdSchema.safeParse(params.get('evidenceProposal')).success
   const [busy, setBusy] = useState(false)
   const pending = useRef(false)
   const [confirming, setConfirming] = useState(false)
@@ -46,17 +54,17 @@ function PreparationDetail({ detail, canUse, canManage, reload, declaration, set
   const candidates = canManage ? detail.state.records.filter(row => finalizationCandidate(detail, row.id)) : []
   const recordId = chosenId ?? (candidates.length === 1 ? candidates[0]?.id : undefined)
   const candidate = recordId ? finalizationCandidate(detail, recordId) : undefined
-  const save = async () => {
+  const save = async (selected = artifact) => {
     if (!canUse() || pending.current) return
     const context = readTeamContentContext()
     pending.current = true; setBusy(true); setError('')
     try {
-      const pdf = artifact ?? await runInTeamContent(context, () => createArtifact(api, { ledgerId, documentId, kind,
+      const pdf = selected ?? await runInTeamContent(context, () => createArtifact(api, { ledgerId, documentId, kind,
         locale: detail.issuingCountryCode === 'CZ' ? 'cs-CZ' : 'en-GB', format: 'pdf' }))
       if (!canUse()) return
       await downloadArtifact({ ledgerId, kind, artifact: pdf, filename: detail.number + '.pdf',
         token: session?.token ?? null, context, canUse })
-      if (canUse() && !artifact) reload()
+      if (canUse() && !selected) reload()
     } catch { if (canUse()) setError('preparation.downloadFailed') }
     finally { pending.current = false; setBusy(false) }
   }
@@ -82,17 +90,28 @@ function PreparationDetail({ detail, canUse, canManage, reload, declaration, set
           onSelect: () => { void save() } },
         ...(issued ? [{ id: 'open-issued', label: t('preparation.openIssued'), priority: 10, primary: true,
           disabled: !canUse(), onSelect: () => { if (canUse()) void open(nativeDocumentPath(kind, documentId)) } }]
-          : candidate ? [{ id: 'finalize-issue', label: t('preparation.finalize'), priority: 10, primary: true,
+          : candidate && !reviewingIssue ? [{ id: 'finalize-issue', label: t('preparation.finalize'), priority: 10, primary: true,
             disabled: busy || !canUse(), onSelect: () => { if (canUse()) setConfirming(true) } }] : []),
       ]} />
     <PageBody className="[overflow-wrap:anywhere]">
       <div className="grid min-w-0 gap-6" data-nessie-private>
         <p role="status">{t('preparation.lifecycle.' + detail.state.lifecycle)}</p>
+        <DocumentProposals ledgerId={ledgerId} subjectId={documentId}
+          stage={kind === 'invoice' ? 'invoiceIssue' : 'creditIssue'} canApprove={canManage && !issued}
+          onCompleted={id => { if (id && canUse()) void open(nativeDocumentPath(kind, id)); else reload() }} />
+        {artifacts.length ? <PreparationMailProposals detail={detail} artifacts={artifacts}
+          canUse={() => canUse() && canManage && !issued} onRecorded={reload}
+          onDownload={id => {
+            const exact = artifacts.find(item => item.artifactId === id)
+            if (exact) void save(exact)
+          }}
+        /> : null}
         <FinanceFacts group={{ id: 'issue-date', title: t('preparation.detailTitle', { number: detail.number }),
           facts: [{ label: t('fields.issueDate'), value: detail.issueDate }] }} />
-        {!issued && canManage && artifact ? <PreparationDelivery detail={detail} artifact={artifact}
+        {!issued && canManage && artifact && !reviewingMail ? <PreparationDelivery detail={detail} artifact={artifact}
           canUse={canUse} onRecorded={reload} /> : null}
-        {!issued && canManage ? <PreparationEvidence detail={detail} artifact={artifact}
+        <LegalEvidenceProposals detail={detail} canManage={canManage} canUse={canUse} onRecorded={reload} />
+        {!issued && canManage && !reviewingEvidence ? <PreparationEvidence detail={detail} artifact={artifact}
           canUse={canUse} onRecorded={reload} declaration={declaration} setDeclaration={setDeclaration} /> : null}
         {records.length > 0 ? <Section title={t('preparation.recordedEvidence')}>
           <div className="grid min-w-0 gap-4">

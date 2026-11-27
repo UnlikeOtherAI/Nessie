@@ -53,7 +53,11 @@ export function financeDocumentOperations(crm: CrmProfileDeps, files: FileServic
       await lifecycle.readPreparation(actor, original)
       return review
     },
-    prepareInvoice: (actor, input) => prepareNumberedFinanceInvoice(crm.prisma, actor, input, runtime),
-    prepareCredit: (actor, input) => prepareNumberedFinanceCredit(crm.prisma, actor, input, runtime),
+    prepareInvoice: (actor, input, approval) =>
+      prepareNumberedFinanceInvoice(crm.prisma, actor, input, runtime, approval),
+    prepareCredit: (actor, input, approval) =>
+      prepareNumberedFinanceCredit(crm.prisma, actor, input, runtime, approval),
+    record: (actor, input, approval) => lifecycle.record(actor, input, undefined, approval),
+    finalize: (actor, input, approval) => lifecycle.finalize(actor, input, undefined, approval),
   }
 }

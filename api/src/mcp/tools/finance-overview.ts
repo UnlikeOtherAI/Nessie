@@ -15,7 +15,7 @@ import { financePersonStep, type FinanceHandoffSubject } from './finance-person-
 type Operation = {
   operation: string
   completedBy: FinanceIntentBoundary
-  /** The tool that saves it, for what a program completes. */
+  /** The tool that runs the action or files the person's proposal. */
   tool?: string
   page: FinancePageId
 }
@@ -25,6 +25,28 @@ const entries = <K extends string>(map: Record<K, FinanceIntentBoundary>) =>
 const program = (operation: string, tool: string, page: FinancePageId): Operation =>
   ({ operation, completedBy: 'program', tool, page })
 const person = (operation: string, page: FinancePageId): Operation => ({ operation, completedBy: 'person', page })
+
+const nativeProposalTools: Record<string, string> = {
+  'settlement.record': 'nessie_finance_native_propose',
+  'issuer.configure': 'nessie_finance_issuer_propose',
+  'series.create': 'nessie_finance_issuer_propose',
+  'allocation.create': 'nessie_finance_application_propose',
+  'allocation.reverse': 'nessie_finance_application_propose',
+  'refund.record': 'nessie_finance_application_propose',
+  'dispute.record': 'nessie_finance_dispute_propose',
+  'dispute.resolve': 'nessie_finance_dispute_propose',
+  'association.remap': 'nessie_finance_association_propose',
+  'invoice.prepare': 'nessie_finance_document_propose',
+  'credit.prepare': 'nessie_finance_document_propose',
+  'invoice.issue': 'nessie_finance_document_propose',
+  'credit.issue': 'nessie_finance_document_propose',
+  'invoice.availability.record': 'nessie_finance_document_evidence_propose',
+  'credit.availability.record': 'nessie_finance_document_evidence_propose',
+  'invoice.responsibility.record': 'nessie_finance_document_evidence_propose',
+  'credit.responsibility.record': 'nessie_finance_document_evidence_propose',
+  'invoice.retention.extend': 'nessie_finance_document_evidence_propose',
+  'credit.retention.extend': 'nessie_finance_document_evidence_propose',
+}
 
 const cashProgramPage: Record<string, FinancePageId> = {
   renameAccount: 'accounts', archiveAccount: 'accounts', reactivateAccount: 'accounts', createTemplate: 'templates',
@@ -50,23 +72,20 @@ export const financeOperations = (): Operation[] => [
   program('draft.delete', 'nessie_finance_draft_delete', 'draft'),
   program('client.create', 'nessie_clients_crm_record_create', 'clients'),
   program('client.update', 'nessie_clients_crm_record_update', 'clients'),
-  ...entries(FINANCE_NATIVE_ACTION_BOUNDARIES).map(([action]) =>
-    action === 'settlement.record' ? { ...person(action, FINANCE_NATIVE_ACTION_PAGES[action]),
-      tool: 'nessie_finance_native_propose' }
-      : action === 'allocation.create' || action === 'allocation.reverse' || action === 'refund.record'
-        ? { ...person(action, FINANCE_NATIVE_ACTION_PAGES[action]), tool: 'nessie_finance_application_propose' }
-        : action === 'dispute.record' || action === 'dispute.resolve'
-          ? { ...person(action, 'invoice'), tool: 'nessie_finance_dispute_propose' }
-          : action === 'association.remap'
-            ? { ...person(action, 'invoice'), tool: 'nessie_finance_association_propose' }
-            : person(action, FINANCE_NATIVE_ACTION_PAGES[action])),
-  person('issuer.reconcile', 'issuer'),
-  person('invoice.pdf.prepare', 'invoicePreparation'),
-  person('invoice.pdf.download', 'invoice'),
-  person('credit.pdf.prepare', 'creditPreparation'),
-  person('credit.pdf.download', 'credit'),
-  person('invoice.email.send', 'invoicePreparation'),
-  person('credit.email.send', 'creditPreparation'),
+  ...entries(FINANCE_NATIVE_ACTION_BOUNDARIES).map(([action]) => ({
+    ...person(action, FINANCE_NATIVE_ACTION_PAGES[action]), tool: nativeProposalTools[action],
+  })),
+  program('issuer.reconcile', 'nessie_finance_issuer_reconcile', 'issuer'),
+  program('invoice.pdf.prepare', 'nessie_finance_document_pdf_prepare', 'invoicePreparation'),
+  program('invoice.pdf.download', 'nessie_finance_document_pdf_get', 'invoice'),
+  program('credit.pdf.prepare', 'nessie_finance_document_pdf_prepare', 'creditPreparation'),
+  program('credit.pdf.download', 'nessie_finance_document_pdf_get', 'credit'),
+  program('invoice.review', 'nessie_finance_invoice_review', 'draft'),
+  program('credit.review', 'nessie_finance_credit_review', 'invoice'),
+  { ...person('invoice.email.send', 'invoicePreparation'), tool: 'nessie_finance_document_mail_propose' },
+  { ...person('credit.email.send', 'creditPreparation'), tool: 'nessie_finance_document_mail_propose' },
+  program('invoice.email.review', 'nessie_finance_document_mail_review', 'invoicePreparation'),
+  program('credit.email.review', 'nessie_finance_document_mail_review', 'creditPreparation'),
   program('settlement.review', 'nessie_finance_settlement_review', 'settlements'),
   program('dispute.get', 'nessie_finance_dispute_get', 'invoice'),
   program('association.review', 'nessie_finance_association_review', 'invoice'),

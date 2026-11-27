@@ -24,9 +24,12 @@ const acceptsStatement = (file: FinanceDraftFileMetadata) =>
 type Selected = { filename: string; statement: FinanceNativeLegalStatement;
   evidence: { attachmentId: string; source: FinanceDraftEvidenceSource; sha256: string } }
 
-export function PreparationEvidence({ detail, artifact, canUse, onRecorded, declaration, setDeclaration }: {
+export function PreparationEvidence({ detail, artifact, canUse, onRecorded, declaration, setDeclaration, proposed }: {
   detail: NativePreparation; artifact?: NativePreparationArtifact; canUse: () => boolean; onRecorded: () => void;
   declaration: ResponsibilityDraft; setDeclaration: (value: ResponsibilityDraft) => void;
+  proposed?: {
+    role: ResponsibilityRole; record: (input: { text: string; source: Selected['evidence'] }) => Promise<void>
+  }
 }) {
   const { t } = useTranslation('financeNativeActions')
   const [picking, setPicking] = useState(false)
@@ -35,7 +38,8 @@ export function PreparationEvidence({ detail, artifact, canUse, onRecorded, decl
   const choices: ResponsibilityRole[] = []
   if (!roles.transactionRecordId) choices.push('transaction_responsible')
   if (!roles.accountingRecordId) choices.push('accounting_entry_responsible')
-  const selectedRole = declaration.role ? choices.find(item => item === declaration.role) : choices[0]
+  const selectedRole = proposed?.role
+    ?? (declaration.role ? choices.find(item => item === declaration.role) : choices[0])
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const pending = useRef(false)
@@ -55,8 +59,11 @@ export function PreparationEvidence({ detail, artifact, canUse, onRecorded, decl
         session?.token ?? null, 32768, context)
       const { statement, sha256 } = await readStatement(Uint8Array.from(bytes))
       if (!canUse()) return
-      if (bytes.length !== Number(file.sizeBytes) || !statementCanBeRecorded(detail, statement))
+      if (bytes.length !== Number(file.sizeBytes) || !statementCanBeRecorded(detail, statement, Boolean(proposed)))
         throw new Error('Evidence does not match the numbered preparation')
+      if (proposed && (statement.kind !== 'responsibility' || statement.role !== proposed.role
+        || statement.statement !== declaration.statement.trim() || source.kind !== 'ticket'))
+        throw new Error('Declaration does not match the signed person’s input')
       setSelected({ filename: file.filename, statement, evidence: { attachmentId, source, sha256 } })
     } catch { if (canUse()) setError('preparation.invalidFile') }
     finally { pending.current = false; setBusy(false) }
@@ -66,6 +73,12 @@ export function PreparationEvidence({ detail, artifact, canUse, onRecorded, decl
     const context = readTeamContentContext()
     pending.current = true; setBusy(true); setError('')
     try {
+      if (proposed) {
+        if (selected.statement.kind !== 'responsibility' || selected.statement.statement !== declaration.statement.trim()
+          || selected.statement.role !== proposed.role) return
+        await proposed.record({ text: declaration.statement, source: selected.evidence })
+        return
+      }
       const command = await legalRecordCommand(detail, selected.statement, selected.evidence)
       if (!canUse()) return
       const outcome = await runInTeamContent(context, () => recordLegalEvidence(api, command))
@@ -80,9 +93,9 @@ export function PreparationEvidence({ detail, artifact, canUse, onRecorded, decl
   const canDeclare = detail.issuingCountryCode === 'CZ' && detail.responsibilityReference && choices.length > 0
     && roles.status !== 'recorded'
   const canSign = Boolean(selectedRole && declaration.statement.trim())
-  const model = responsibilityForm(selectedRole, declaration.statement, choices, t)
+  const model = responsibilityForm(selectedRole, declaration.statement, proposed ? [proposed.role] : choices, t)
   return <>
-    {artifact ? <Section title={t('preparation.addEvidence')} description={t('preparation.originalFileHint')}>
+    {!proposed && artifact ? <Section title={t('preparation.addEvidence')} description={t('preparation.originalFileHint')}>
       <div className="flex flex-wrap gap-3">
         <button className={button} type="button" disabled={busy || !canUse()} onClick={() => setPicking(true)}>
           {t('preparation.chooseEvidence')}</button>
@@ -95,7 +108,7 @@ export function PreparationEvidence({ detail, artifact, canUse, onRecorded, decl
         <p>{t('preparation.templateHint')}</p>
         <p className="mt-2 break-words">{t('preparation.templateFields')}</p>
       </details>
-    </Section> : <p>{t('preparation.artifactRequired')}</p>}
+    </Section> : !proposed ? <p>{t('preparation.artifactRequired')}</p> : null}
     {canDeclare ? <Section title={model.title} description={t('preparation.declarationHint')}>
       <form className="grid min-w-0 gap-4" onSubmit={event => {
         event.preventDefault()
@@ -109,7 +122,7 @@ export function PreparationEvidence({ detail, artifact, canUse, onRecorded, decl
         <button className={button + ' justify-self-start'} type="submit" disabled={busy || !canUse() || !canSign}>
           {model.submitLabel}</button>
       </form>
-      {!artifact ? <button className={button} type="button" disabled={busy || !canUse()} onClick={() => setPicking(true)}>
+      {!artifact || proposed ? <button className={button} type="button" disabled={busy || !canUse()} onClick={() => setPicking(true)}>
         {t('preparation.chooseEvidence')}</button> : null}
     </Section> : null}
     {busy ? <p role="status">{t('preparation.working')}</p> : null}

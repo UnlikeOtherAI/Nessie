@@ -226,6 +226,13 @@
     "occurredAt": "Beobachtet um (UTC)",
     "plannedFor": "Geplant für (UTC)",
     "retention": "Aufbewahrungsnachweis",
+    "downloadOriginal": "Originalbeleg herunterladen",
+    "retentionReasons": {
+      "statutory_extension": "Gesetzliche Verlängerung",
+      "legal_hold": "Rechtliche Aufbewahrungssperre",
+      "unpaid_cz_claim": "Offene tschechische Forderung",
+      "cz_claim_settled": "Tschechische Forderung beglichen"
+    },
     "roles": {
       "transaction_responsible": "Für den Geschäftsvorfall verantwortlich",
       "accounting_entry_responsible": "Für die Buchung verantwortlich"

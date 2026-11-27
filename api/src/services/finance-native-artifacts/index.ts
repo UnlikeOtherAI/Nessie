@@ -3,6 +3,7 @@ import { Readable } from 'node:stream'
 import type { FileService } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { FinanceNativeAccessError, prepareFinanceNativeAccess, type FinanceNativeRuntime } from '../finance-native-access.js'
+import { isPairedFinanceHuman, pairedFinanceScopes } from '../finance-paired-access.js'
 import { FINANCE_NATIVE_RENDER_VERSION, FinanceNativeRenderError, renderFinanceNativeDocument,
   renderFinanceNativePrintable } from '../finance-native-render/index.js'
 import { FinanceNativeRenderInputSchema } from '../finance-native-render/contract.js'
@@ -24,9 +25,11 @@ const receipt = (artifact: ArtifactRow, output: ArtifactOutputRow) => FinanceNat
 /** Private, selected-team output only. A receipt/hash is never authority or evidence of customer delivery. */
 export function createFinanceNativeArtifactService(deps: FinanceNativeArtifactDeps) {
   const db = deps.prisma
-  const accessFor = (actor: AuthorizedActionContext, kind: 'invoice' | 'credit', runtime?: FinanceNativeRuntime) => {
+  const accessFor = (actor: AuthorizedActionContext, kind: 'invoice' | 'credit', runtime?: FinanceNativeRuntime,
+    pairedPdf = false) => {
     // Existing document receipts do not represent artifact bytes, retained file pins or format commitments.
-    if (actor.actor.actorType !== 'user' || actor.actionContext.agentId || actor.actionContext.toolId
+    if (pairedPdf ? !isPairedFinanceHuman(actor)
+      : actor.actor.actorType !== 'user' || actor.actionContext.agentId || actor.actionContext.toolId
       || actor.actionContext.agentCredentialId) throw new FinanceNativeAccessError('disclosure_unrepresentable')
     return prepareFinanceNativeAccess(db, actor, {
       resourceType: kind === 'invoice' ? 'finance_invoice' : 'finance_credit', action: 'view' }, runtime)
@@ -40,10 +43,16 @@ export function createFinanceNativeArtifactService(deps: FinanceNativeArtifactDe
       || artifact.inputHash !== artifactInputHash(input)) return refuseArtifact('integrity_failed')
     return input
   }
-  return Object.freeze({
-    async prepare(source: AuthorizedActionContext, raw: FinanceNativeArtifactPrepare, runtime?: FinanceNativeRuntime) {
+  const artifacts = {
+    async prepare(source: AuthorizedActionContext, raw: FinanceNativeArtifactPrepare, runtime?: FinanceNativeRuntime,
+      pairedPdf = false) {
       const query = parseArtifact(FinanceNativeArtifactPrepareSchema, raw)
-      const access = await accessFor(source, query.kind, runtime)
+      const access = await accessFor(source, query.kind, runtime, pairedPdf)
+      const affirmScope = async (client: Parameters<typeof access.consume>[0]) => {
+        if (pairedPdf && !await pairedFinanceScopes(client, source, ['finance_read', 'finance_write', 'clients_read']))
+          throw new FinanceNativeAccessError('agent_scope_missing')
+      }
+      await affirmScope(db)
       await access.recheckDelivery(db)
       let artifact: ArtifactRow | null = null
       try {
@@ -58,6 +67,7 @@ export function createFinanceNativeArtifactService(deps: FinanceNativeArtifactDe
           await recheckArtifactSources(deps, actor, input, runtime)
           artifact = await db.$transaction(async tx => {
             await access.lockForCommit(tx)
+            await affirmScope(tx)
             await fenceArtifactTicketSources(tx, await access.consume(tx), input)
             return freezeArtifact(tx, query.ledgerId, input)
           }, { timeout: 15_000 })
@@ -88,6 +98,7 @@ export function createFinanceNativeArtifactService(deps: FinanceNativeArtifactDe
               onStored: async (tx, attachment, written) => {
                 await lockArtifact(tx, artifactId)
                 await access.lockForCommit(tx)
+                await affirmScope(tx)
                 await fenceArtifactTicketSources(tx, await access.consume(tx), input)
                 if (await findOutput(tx, artifactId, query.format)) return refuseArtifact('input_collision')
                 if (written.contentDigest !== 'sha256:' + bytes.sha256
@@ -121,9 +132,9 @@ export function createFinanceNativeArtifactService(deps: FinanceNativeArtifactDe
       }
     },
     async open(source: AuthorizedActionContext, raw: FinanceNativeArtifactRead,
-      request: { range?: string; ifRange?: string } = {}, runtime?: FinanceNativeRuntime) {
+      request: { range?: string; ifRange?: string } = {}, runtime?: FinanceNativeRuntime, pairedPdf = false) {
       const query = parseArtifact(FinanceNativeArtifactReadSchema, raw)
-      const access = await accessFor(source, query.kind, runtime)
+      const access = await accessFor(source, query.kind, runtime, pairedPdf)
       await access.recheckDelivery(db)
       try {
         const scope = await db.financeNativeLedger.findFirst({ where: { id: query.ledgerId,
@@ -169,7 +180,7 @@ export function createFinanceNativeArtifactService(deps: FinanceNativeArtifactDe
             yield body.subarray(offset, offset + 1024 * 1024)
           }
         })())
-        return { statusCode: range ? 206 : 200, headers, stream,
+        return { statusCode: range ? 206 : 200, headers, stream, recheck: check,
           receipt: receipt(artifact, output), customerAvailability: 'not_asserted' as const }
       } catch (error) {
         await access.recheckDelivery(db)
@@ -177,6 +188,18 @@ export function createFinanceNativeArtifactService(deps: FinanceNativeArtifactDe
         throw new FinanceNativeArtifactError('storage_unavailable', error)
       }
     },
+  }
+  return Object.freeze({
+    prepare: (source: AuthorizedActionContext, input: FinanceNativeArtifactPrepare, runtime?: FinanceNativeRuntime) =>
+      artifacts.prepare(source, input, runtime),
+    preparePairedPdf: (source: AuthorizedActionContext, input: Omit<FinanceNativeArtifactPrepare, 'format'>) =>
+      artifacts.prepare(source, { ...input, format: 'pdf' }, undefined, true),
+    open: (source: AuthorizedActionContext, input: FinanceNativeArtifactRead,
+      request: { range?: string; ifRange?: string } = {}, runtime?: FinanceNativeRuntime) =>
+      artifacts.open(source, input, request, runtime),
+    openPairedPdf: (source: AuthorizedActionContext,
+      input: Pick<FinanceNativeArtifactRead, 'ledgerId' | 'documentId' | 'artifactId' | 'kind'>) =>
+      artifacts.open(source, { ...input, format: 'pdf', disposition: 'download' }, {}, undefined, true),
   })
 }
 export type FinanceNativeArtifactService = ReturnType<typeof createFinanceNativeArtifactService>

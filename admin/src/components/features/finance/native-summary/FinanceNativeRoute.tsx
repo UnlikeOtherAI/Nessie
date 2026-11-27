@@ -9,6 +9,7 @@ import { FinanceNativeCreditAction } from '../native-actions'
 import { FinanceNativePreparationPage } from '../native-preparations/FinanceNativePreparationPage'
 import { FinanceNativePreparationInventory } from '../native-preparations/FinanceNativePreparationInventory'
 import { PreparationDoorway } from '../native-preparations/PreparationDoorway'
+import { DocumentProposals } from '../native-preparations/DocumentProposals'
 import { preparationInventoryPath, preparationPath } from '../../../../facades/finance-native-preparations/api'
 import { useFinancePageAdmission } from '../../../../facades/finance-page-read'
 import { hasNativeAction, useFinanceNativeHomeContext } from '../../../../facades/finance-native-summary/reads'
@@ -103,7 +104,11 @@ export const FinanceNativeRoute = () => {
       firstEffectiveDate={firstEffectiveDate} canUse={canUse} canEditInvoice={() => Boolean(context.canUse()
         && context.data && hasNativeAction(context.data, { resourceType: 'finance_invoice', action: 'edit' }))} />}
     renderActions={kind === 'invoice' ? action => <>
-      {canCreateCredit ? <FinanceNativeCreditAction ledgerId={action.snapshot.ledgerId}
+      {canViewCredit ? <DocumentProposals ledgerId={ledgerId} subjectId={action.document.id} stage="creditPrepare"
+        canApprove={canCreateCredit} onCompleted={id => { if (id && action.canUse() && context.canUse())
+          void open(preparationPath('credit', id)) }} /> : null}
+      {canCreateCredit && !FinanceNativeIdSchema.safeParse(query.get('proposal')).success
+        ? <FinanceNativeCreditAction ledgerId={action.snapshot.ledgerId}
         invoiceId={action.document.id} gateway={ports.creditGateway}
         beforeOpen={async () => { if (!action.canUse() || !context.canUse()) throw new Error('Retired native credit doorway') }}
         onRecorded={id => { if (action.canUse() && context.canUse()) void open(preparationPath('credit', id)) }}

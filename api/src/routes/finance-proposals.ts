@@ -12,13 +12,18 @@ import { admitAgentTeam, agentConnectionTeams } from '../services/mcp-agent/agen
 import { admitStandingTeam, standingPathTeam, TeamDirectoryError } from '../services/mcp-agent/standing-teams.js'
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
 import { createFinanceNativeReviewedServices } from './finance-native-composition.js'
+import { FinanceNativeHumanDeclarationSchema } from '@nessie/schemas/finance-native-legal'
+import type { DocumentProposalPort } from '../services/finance-native-proposals/documents.js'
+import type { MailProposalPort } from '../services/finance-native-proposals/mail.js'
 import type { RouteDeps } from './types.js'
 import type { AssociationProposalPort } from '../services/finance-native-proposals/debt-adjustments.js'
 import { registerFinanceDebtAdjustmentProposalRoutes } from './finance-debt-adjustment-proposals.js'
 
 const params = z.object({ proposalId: z.string().uuid().transform(value => value.toLowerCase()) }).strict()
 const review = z.object({ decision: z.enum(['approved', 'declined']),
-  intentHash: z.string().regex(/^[0-9a-f]{64}$/) }).strict()
+  intentHash: z.string().regex(/^[0-9a-f]{64}$/),
+  declaration: FinanceNativeHumanDeclarationSchema.optional(),
+}).strict()
 const empty = z.object({}).strict()
 
 /** Re-admit the stored program's exact team. The check never becomes the effect's actor. */
@@ -58,6 +63,8 @@ async function verifyCredentialTeam(deps: RouteDeps, human: AuthorizedActionCont
 
 export function registerFinanceProposalRoutes(app: FastifyInstance, deps: RouteDeps,
   settlement: () => SettlementProposalPort = () => createFinanceNativeReviewedServices(deps).settlements,
+  lifecycle: () => DocumentProposalPort = () => createFinanceNativeReviewedServices(deps).lifecycle,
+  mail: () => MailProposalPort = () => createFinanceNativeReviewedServices(deps).delivery,
   association: () => AssociationProposalPort = () => createFinanceNativeReviewedServices(deps).association) {
   const run = createFinanceNativeRouteBoundary(deps)
   registerFinanceDebtAdjustmentProposalRoutes(app, deps)
@@ -72,9 +79,9 @@ export function registerFinanceProposalRoutes(app: FastifyInstance, deps: RouteD
     if (!target || !parse(empty, request.query, reply)) return undefined
     const body = parse(review, request.body, reply)
     if (!body) return undefined
-    const service = await financeProposalFor(deps.prisma, actor, target.proposalId, settlement, association)
+    const service = await financeProposalFor(deps.prisma, actor, target.proposalId, settlement, lifecycle, mail, association)
     return service.decide(deps.prisma, actor, target.proposalId, body.decision, body.intentHash,
-      verifyOrigin(deps, actor))
+      verifyOrigin(deps, actor), body.declaration)
   }))
   const list = z.object({ ledgerId: FinanceNativeIdSchema }).strict()
   app.get('/api/finance/native/settlements/proposals', (request, reply) => run(request, reply, false, async actor => {

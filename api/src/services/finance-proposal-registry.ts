@@ -7,6 +7,10 @@ import type { FinanceNativeRequirement } from './finance-native-access.js'
 import type { FinanceProposalGrantCheck } from './finance-proposals.js'
 import { receiptPostingProposals } from './finance-receipt-proposals.js'
 import { settlementRecordingProposals, type SettlementProposalPort } from './finance-native-proposals/settlement.js'
+import { issuerConfigurationProposals, seriesCreationProposals } from './finance-native-proposals/issuer.js'
+import { documentProposals, type DocumentProposalPort } from './finance-native-proposals/documents.js'
+import { financeMailProposal, type MailProposalPort } from './finance-native-proposals/mail.js'
+import { legalProposalRegistration } from './finance-native-proposals/legal.js'
 
 import { applicationProposals } from './finance-native-proposals/application.js'
 import { associationRemappingProposals, debtDisputeProposals, type AssociationProposalPort }
@@ -16,19 +20,24 @@ type FinanceProposalRegistration = {
   views: readonly FinanceNativeRequirement[]
   view: FinanceNativeRequirement
   read: (db: PrismaClient, actor: AuthorizedActionContext, id: string) => Promise<unknown>
+  requireReadGrant: (db: PrismaClient, actor: AuthorizedActionContext) => Promise<void>
+  verifyRead?: (db: PrismaClient, actor: AuthorizedActionContext, id: string) => Promise<void>
   cancel: (db: PrismaClient, actor: AuthorizedActionContext, id: string) => Promise<unknown>
   decide: (db: PrismaClient, actor: AuthorizedActionContext, id: string, decision: 'approved' | 'declined',
-    intentHash: string, checkOriginalGrant: FinanceProposalGrantCheck) => Promise<unknown>
+    intentHash: string, checkOriginalGrant: FinanceProposalGrantCheck, confirmation?: unknown) => Promise<unknown>
 }
 
 const services: Partial<Record<FinanceProposalApprovalAction, FinanceProposalRegistration>> = {
   [APPROVAL_ACTIONS.financeCashPostReceipt]: receiptPostingProposals,
+  [APPROVAL_ACTIONS.financeNativeConfigureIssuer]: issuerConfigurationProposals,
+  [APPROVAL_ACTIONS.financeNativeCreateSeries]: seriesCreationProposals,
   ...applicationProposals,
   ...debtDisputeProposals,
 }
 
 export async function financeProposalFor(db: PrismaClient, actor: AuthorizedActionContext, id: string,
-  settlement?: () => SettlementProposalPort, association?: () => AssociationProposalPort) {
+  settlement?: () => SettlementProposalPort, lifecycle?: () => DocumentProposalPort, mail?: () => MailProposalPort,
+  association?: () => AssociationProposalPort) {
   const { organizationId, teamId } = actor.tenant
   const credentialId = actor.actionContext.agentCredentialId
   if (!teamId) throw new FinanceCashError('not_found')
@@ -37,9 +46,19 @@ export async function financeProposalFor(db: PrismaClient, actor: AuthorizedActi
   select: { action: true } })
   if (row?.action === APPROVAL_ACTIONS.financeNativeRemapInvoice) return associationRemappingProposals('invoice', association)
   if (row?.action === APPROVAL_ACTIONS.financeNativeRemapCredit) return associationRemappingProposals('credit', association)
+  const docs = documentProposals(lifecycle)
+  const reviewed: Partial<Record<FinanceProposalApprovalAction, FinanceProposalRegistration>> = {
+    [APPROVAL_ACTIONS.financeNativePrepareInvoice]: docs.invoicePrepare,
+    [APPROVAL_ACTIONS.financeNativePrepareCredit]: docs.creditPrepare,
+    [APPROVAL_ACTIONS.financeNativeIssueInvoice]: docs.invoiceIssue,
+    [APPROVAL_ACTIONS.financeNativeIssueCredit]: docs.creditIssue,
+    [APPROVAL_ACTIONS.financeNativeSendInvoice]: financeMailProposal('invoice', mail),
+    [APPROVAL_ACTIONS.financeNativeSendCredit]: financeMailProposal('credit', mail),
+  }
   const service = row?.action === APPROVAL_ACTIONS.financeNativeRecordSettlement
     ? settlementRecordingProposals(settlement)
-    : row && isFinanceProposalApprovalAction(row.action) && services[row.action]
+    : row && isFinanceProposalApprovalAction(row.action)
+      && (services[row.action] ?? reviewed[row.action] ?? legalProposalRegistration(row.action, lifecycle))
   if (!service) throw new FinanceCashError('not_found')
   return service
 }

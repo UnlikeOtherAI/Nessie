@@ -1,5 +1,7 @@
 import { z } from 'zod'
-import { FinanceNativeInvoiceCommitSchema, FinanceNativeCreditCommitSchema } from './finance-native-operations.js'
+import { FinanceNativeInvoiceCommitSchema, FinanceNativeCreditCommitSchema,
+  FinanceNativeProposalEnvelopeSchema } from './finance-native-operations.js'
+import { FinanceNativeCalculationSchema } from './finance-native-ledger-documents.js'
 import { FinanceDraftEvidenceSourceSchema } from './finance-draft-evidence.js'
 import { FinanceNativeCommandBaseSchema, FinanceNativeDateSchema, FinanceNativeHashSchema,
   FinanceNativeIdSchema, FinanceNativeSequenceSchema, FinanceNativeTimeSchema, FinanceNativeVersionSchema } from './finance-native-ledger.js'
@@ -70,10 +72,11 @@ export const FinanceNativeLegalStatementSchema = z.discriminatedUnion('kind', [A
       } else if (v.settlementPeriodEnd) fail('settlementPeriodEnd', 'Settlement period requires settlement evidence')
     }
   })
-export const FinanceNativeLegalRecordCommandSchema = FinanceNativeCommandBaseSchema.extend({
+const LegalRecord = FinanceNativeCommandBaseSchema.extend({
   statement: FinanceNativeLegalStatementSchema, evidence: FinanceNativeLegalSourceSchema,
   expectedAttemptRevision: z.number().int().min(0).max(2147483646),
-}).strict().superRefine((v, ctx) => {
+}).strict()
+export const FinanceNativeLegalRecordCommandSchema = LegalRecord.superRefine((v, ctx) => {
   if (v.statement.kind !== 'availability' && v.expectedAttemptRevision !== 0)
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['expectedAttemptRevision'], message: 'Only attempts have revisions' })
 })
@@ -85,6 +88,47 @@ export type FinanceNativeLegalStatement = z.infer<typeof FinanceNativeLegalState
 export type FinanceNativeLegalSource = z.infer<typeof FinanceNativeLegalSourceSchema>
 export type FinanceNativeLegalArtifact = z.infer<typeof FinanceNativeLegalArtifactSchema>
 export type FinanceNativeLegalRecordCommand = z.infer<typeof FinanceNativeLegalRecordCommandSchema>
+
+const TicketEvidence = FinanceNativeLegalSourceSchema.extend({
+  source: z.object({ kind: z.literal('ticket'), id: FinanceNativeIdSchema }).strict(),
+})
+export const FinanceNativeAvailabilityProposalCommandSchema = LegalRecord.extend({
+  statement: Availability, evidence: TicketEvidence,
+}).superRefine((input, ctx) => {
+  const parsed = FinanceNativeLegalRecordCommandSchema.safeParse(input)
+  if (!parsed.success) parsed.error.issues.forEach(issue => ctx.addIssue(issue))
+})
+export const FinanceNativeRetentionProposalCommandSchema = LegalRecord.extend({
+  statement: Retention, evidence: TicketEvidence, expectedAttemptRevision: z.literal(0),
+}).superRefine((input, ctx) => {
+  const parsed = FinanceNativeLegalRecordCommandSchema.safeParse(input)
+  if (!parsed.success) parsed.error.issues.forEach(issue => ctx.addIssue(issue))
+})
+export const FinanceNativeExistingEvidenceProposalSchema = z.union([
+  FinanceNativeAvailabilityProposalCommandSchema, FinanceNativeRetentionProposalCommandSchema,
+])
+export const FinanceNativeResponsibilityRequestSchema = FinanceNativeCommandBaseSchema.extend({
+  target: FinanceNativeLegalTargetSchema.options[0], referenceId: FinanceNativeIdSchema,
+  role: Responsibility.shape.role,
+}).strict()
+export const FinanceNativeHumanDeclarationSchema = z.object({
+  text: z.string().trim().min(1).max(2000), source: FinanceNativeLegalSourceSchema,
+}).strict().superRefine((input, ctx) => {
+  if (input.source.source.kind !== 'ticket')
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'The person must select the original declaration file' })
+})
+export const FinanceNativeEvidenceProposalReviewSchema = z.object({
+  ledgerId: FinanceNativeIdSchema, target: FinanceNativeLegalTargetSchema.options[0],
+  documentNumber: Text, subject: z.enum(['availability', 'retention', 'responsibility']),
+  role: Responsibility.shape.role.nullable(), statement: FinanceNativeLegalStatementSchema.nullable(),
+  evidence: FinanceNativeLegalSourceSchema.nullable(), snapshotHash: FinanceNativeHashSchema,
+}).strict()
+export const FinanceNativeEvidenceProposalSchema = FinanceNativeProposalEnvelopeSchema.extend({
+  operation: z.enum(['finance.native.invoice.availability.record', 'finance.native.credit.availability.record',
+    'finance.native.invoice.retention.extend', 'finance.native.credit.retention.extend',
+    'finance.native.invoice.responsibility.record', 'finance.native.credit.responsibility.record']),
+  review: FinanceNativeEvidenceProposalReviewSchema,
+}).strict()
 
 /** Preparation retains full reviewed intent but creates no issued principal or available credit. */
 export const FinanceNativeInvoicePrepareSchema = FinanceNativeInvoiceCommitSchema
@@ -116,6 +160,19 @@ export const FinanceNativeLegalFinalizeSchema = z.union([
 ])
 export type FinanceNativeLegalFinalize = z.infer<typeof FinanceNativeLegalFinalizeSchema>
 
+export const FinanceNativeDocumentProposalReviewSchema = z.object({
+  ledgerId: FinanceNativeIdSchema, subjectId: FinanceNativeIdSchema,
+  kind: z.enum(['invoice', 'credit']), issueDate: FinanceNativeDateSchema,
+  documentNumber: z.string().min(1).max(100).nullable(),
+  calculation: FinanceNativeCalculationSchema, reason: z.string().min(1).max(500).nullable(),
+  artifact: FinanceNativeLegalArtifactSchema.nullable(), snapshotHash: FinanceNativeHashSchema,
+}).strict()
+export const FinanceNativeDocumentProposalSchema = FinanceNativeProposalEnvelopeSchema.extend({
+  operation: z.enum(['finance.native.invoice.prepare', 'finance.native.credit.prepare',
+    'finance.native.invoice.issue', 'finance.native.credit.issue']),
+  review: FinanceNativeDocumentProposalReviewSchema,
+}).strict()
+
 const MailId = FinanceNativeIdSchema.transform(value => value.toLowerCase())
 export const FinanceMailSelectionSchema = z.object({
   ledgerId: MailId, documentId: MailId, artifactId: MailId,
@@ -141,3 +198,17 @@ export const FinanceMailStatusSchema = FinanceMailSelectionSchema.omit({ documen
 export type FinanceMailSelection = z.infer<typeof FinanceMailSelectionSchema>
 export type FinanceMailSend = z.infer<typeof FinanceMailSendSchema>
 export type FinanceMailStatus = z.infer<typeof FinanceMailStatusSchema>
+
+export const FinanceMailProposalCommandSchema = z.object({ key: MailId,
+  selection: FinanceMailSelectionSchema, message: FinanceMailSendSchema }).strict()
+export const FinanceMailProposalReviewSchema = z.object({ selection: FinanceMailSelectionSchema,
+  message: FinanceMailSendSchema, snapshotHash: FinanceNativeHashSchema }).strict()
+export const FinanceMailProposalReceiptSchema = z.object({ attemptId: MailId, documentId: MailId,
+  artifactId: MailId, actionId: MailId, pdfSha256: FinanceNativeHashSchema,
+  observedAt: FinanceNativeTimeSchema, outcome: z.literal('smtp_accepted') }).strict()
+export type FinanceMailProposalReceipt = z.infer<typeof FinanceMailProposalReceiptSchema>
+export const FinanceMailProposalSchema = FinanceNativeProposalEnvelopeSchema.extend({
+  operation: z.enum(['finance.native.invoice.email.send', 'finance.native.credit.email.send']),
+  status: z.enum(['pending', 'completed', 'declined', 'cancelled', 'expired', 'dispatching', 'delivery_unknown']),
+  review: FinanceMailProposalReviewSchema, receipt: FinanceMailProposalReceiptSchema.nullable(),
+}).strict()
