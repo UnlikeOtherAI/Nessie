@@ -1,0 +1,28 @@
+{
+  "intro": "En kund betalar en del av en faktura, och sedan skickar du en kreditnota. Hur mycket återstår att betala innan du skickar en påminnelse? Öppna fakturan i Ekonomi för att se betalningen, kreditnotan och det belopp som återstår.",
+  "rollout": "Ekonomi är i begränsad utrullning. Om du har åtkomst väljer du ditt team och öppnar Ekonomi. Dina behörigheter avgör vilka av teamets poster du kan se och ändra.",
+  "example": {
+    "title": "Prova en exempelfaktura",
+    "invoice": "Fakturabelopp",
+    "entries": "Ingår i saldot",
+    "payment": "Mottagen betalning",
+    "credit": "Kreditnota",
+    "balance": "Återstår att betala"
+  },
+  "receipts": {
+    "title": "Hitta kvittot bakom en utgift",
+    "text": "En kollega har redan registrerat en tågbiljett. Koppla kvittot till utgiften, så finns originalfilen kvar i posten. Om någon laddar upp samma fil igen kan hen öppna den sparade kopian. För en leverantörsfaktura som betalas i omgångar öppnar du fakturan för att se varje betalning och det belopp som återstår."
+  },
+  "bank": {
+    "title": "Stäm av böckerna mot kontoutdraget",
+    "text": "Importera bankens CSV-fil och matcha raderna mot transaktionerna på ditt bankkonto. När saldona stämmer och alla rader är bokförda kan du avsluta kontoutdraget. Kommer en korrigering senare öppnar du det igen med en motivering. Den tidigare avslutningen finns kvar i historiken."
+  },
+  "schedules": {
+    "title": "Bestäm när nästa månads hyra ska bokföras",
+    "text": "Ett schema skickar hyran till granskning på förfallodagen. Någon i teamet kontrollerar posten och bekräftar den innan kontosaldot ändras. När perioden är klar sparar du en daterad rapport till din redovisningskonsult. Siffrorna blir desamma när du laddar ner den igen."
+  },
+  "start": {
+    "text": "Du kan fråga Nessies assistent hur du gör en uppgift från en Ekonomisida. <guide>teamguiden för Ekonomi</guide> går igenom kvitton, konton, avstämning och scheman.",
+    "cta": "Fråga om åtkomst till Ekonomi"
+  }
+}

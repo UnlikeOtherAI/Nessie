@@ -95,6 +95,9 @@
         "industries": {
           "label": "Sectoren",
           "summary": "Escape rooms, restaurants, architecten, bouwbedrijven, brouwerijen en meer."
+        },
+        "teamFinance": {
+          "label": "Teamfinanciën"
         }
       }
     },
@@ -150,7 +153,8 @@
       "support": "Klantenservice",
       "sharedDocuments": "Gedeelde documenten",
       "employees": "Digitale medewerkers",
-      "industries": "Sectoren"
+      "industries": "Sectoren",
+      "teamFinance": "Teamfinanciën"
     },
     "documentation": {
       "title": "Documentatie"

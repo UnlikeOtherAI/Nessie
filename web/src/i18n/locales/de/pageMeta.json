@@ -266,6 +266,11 @@
       "navLabel": "Kundensupport",
       "title": "Kundensupport, der aus Ihrem Wissen antwortet",
       "summary": "Alle Kundenkanäle in einem Posteingang. Ein Agent antwortet aus den Dokumenten, die Sie ausgewählt haben, in der Sprache des Kunden und übergibt an eine Person, wenn er unsicher ist."
+    },
+    "teamFinance": {
+      "navLabel": "Teamfinanzen",
+      "title": "Die Bücher des Teams mit Nessie Finanzen führen",
+      "summary": "Sehen Sie, was ein Kunde noch schuldet, finden Sie den Beleg zu einer Ausgabe und gleichen Sie die Bücher mit einem Kontoauszug ab."
     }
   }
 }
