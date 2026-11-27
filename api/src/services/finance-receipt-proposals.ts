@@ -1,10 +1,10 @@
-import { createHash } from 'node:crypto'
 import { APPROVAL_ACTIONS } from '@nessie/schemas'
 import { FinanceCashPostReceiptSchema, FinanceCashReceiptPostingReviewSchema,
   FinanceCashReceiptProposalSchema } from '@nessie/schemas/finance-cash'
 import type { z } from 'zod'
 
 import { createFinanceProposalService, type FinanceProposalDb as Db } from './finance-proposals.js'
+import { receiptFileSha256 } from './finance-cash/receipts.js'
 import { saveFinanceCash } from './finance-cash/service.js'
 import { cashAmount, cashCurrency, dayString, FinanceCashError } from './finance-cash/values.js'
 
@@ -17,7 +17,8 @@ async function postingReview(db: Db, scope: { organizationId: string; teamId: st
   const bookId = book.id
   const [receipt, account] = await Promise.all([
     db.financeCashReceipt.findUnique({ where: { bookId_id: { bookId, id: command.receiptId } },
-      select: { id: true, revision: true, label: true, originalSha256: true, amount: true, lineTotal: true,
+      select: { id: true, revision: true, label: true, originalSha256: true, storedSha256: true,
+        amount: true, lineTotal: true,
         currency: true, voidedAt: true, entries: { select: { id: true }, take: 1 },
         payableBill: { select: { id: true } } } }),
     db.financeCashAccount.findUnique({ where: { bookId_id: { bookId, id: command.accountId } },
@@ -32,10 +33,7 @@ async function postingReview(db: Db, scope: { organizationId: string; teamId: st
   if (receipt.currency !== account.currency) throw new FinanceCashError('receipt_currency')
   if (command.date < dayString(account.openedOn)) throw new FinanceCashError('invalid')
   const currency = cashCurrency(receipt.currency)
-  const originalSha256 = receipt.originalSha256 || createHash('sha256').update((
-    await db.financeCashReceipt.findUniqueOrThrow({
-    where: { bookId_id: { bookId, id: receipt.id } }, select: { original: true },
-  })).original).digest('hex')
+  const originalSha256 = receiptFileSha256(receipt)
   return FinanceCashReceiptPostingReviewSchema.parse({ receiptId: receipt.id, revision: receipt.revision,
     label: receipt.label, money: { currency, amount: cashAmount(currency, receipt.amount) }, originalSha256,
     accountId: account.id, accountName: account.name, date: command.date })
@@ -55,7 +53,7 @@ export const receiptPostingProposals = createFinanceProposalService({
   lockReview: async (tx, { organizationId, teamId }) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`finance-cash:${organizationId}:${teamId}`}, 0))`
   },
-  apply: (db, actor, key, command, approval) => saveFinanceCash(db, actor, key, command, {
+  apply: (db, actor, key, command, approval) => saveFinanceCash(db, actor, key, command, undefined, {
     check: (tx, _bookId, replaying) => approval.check(tx, replaying),
     complete: async (tx, bookId, resultId) => {
       const entry = await tx.financeCashEntry.findFirstOrThrow({ where: { bookId, receiptId: resultId },

@@ -31,6 +31,7 @@ export async function finalizeFixtureInvoice(args: {
   lifecycle: ReturnType<typeof financeDocumentLifecycleFor>
   files: FileService; prisma: PrismaClient; actor: AuthorizedActionContext; ledgerId: string; documentId: string
   ticketId?: string; issueDate?: string; kind?: 'invoice' | 'credit'
+  availabilityOccurredAt?: string
   beforeFinalize?: (command: FinanceNativeLegalFinalize) => Promise<void>
   finalizeVia?: (command: FinanceNativeLegalFinalize) => Promise<FinanceNativeMutationResult>
   recordVia?: (command: FinanceNativeLegalRecordCommand) => Promise<FinanceNativeMutationResult>
@@ -59,7 +60,8 @@ export async function finalizeFixtureInvoice(args: {
   const availability = await submit({
     kind: 'availability', target: saved.preparation.target, artifact,
     attemptId: randomUUID(), recipient: { economicDebtorHash: saved.economicDebtorHash, destination: 'accounts@example.invalid' },
-    method: 'recipient_availability', outcome: 'recipient_available', occurredAt: saved.issueDate + 'T00:00:00.000Z',
+    method: 'recipient_availability', outcome: 'recipient_available',
+    occurredAt: args.availabilityOccurredAt ?? saved.issueDate + 'T00:00:00.000Z',
     plannedFor: null, observation: 'The recipient confirmed receiving this numbered document.'
   })
   if (saved.issuingCountryCode === 'CZ' && saved.responsibilityReference && saved.state.responsibilities.status !== 'recorded') {

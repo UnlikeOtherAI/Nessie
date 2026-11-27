@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { APPROVAL_ACTIONS } from './approval-records.js'
 import { ClientCalendarDateSchema as date } from './clients-opening-hours.js'
 import { FinanceCurrencySchema, FinanceNonnegativeAmountSchema } from './finance-money.js'
 
@@ -19,7 +20,9 @@ export const GeneralLedgerPostingSourceSchema = z.object({
   aliases: z.array(GeneralLedgerSourceRefSchema).length(1).optional(),
   distinctReason: memo.optional(),
   rateId: id.optional(),
+  priorPeriod: z.object({ sourceDate: date, reason: memo }).strict().optional(),
 }).strict()
+const coverageHash = z.string().regex(/^[a-f0-9]{64}$/)
 export const GeneralLedgerCommandSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('setup'), currency: FinanceCurrencySchema, opensOn: date }).strict(),
   z.object({ action: z.literal('account'), code: z.string().trim().regex(/^[A-Z0-9][A-Z0-9.-]{0,23}$/),
@@ -28,7 +31,8 @@ export const GeneralLedgerCommandSchema = z.discriminatedUnion('action', [
     lines: z.array(GeneralLedgerLineSchema).min(2).max(100), source: GeneralLedgerPostingSourceSchema.optional(),
   }).strict(),
   z.object({ action: z.literal('reverse'), journalId: id, date, memo }).strict(),
-  z.object({ action: z.literal('close'), date, memo, expectedThroughSequence: z.string().regex(/^[1-9][0-9]{0,17}$/) }).strict(),
+  z.object({ action: z.literal('close'), date, memo, expectedThroughSequence: z.string().regex(/^[1-9][0-9]{0,17}$/),
+    expectedSourceCoverage: coverageHash }).strict(),
 ])
 export const GeneralLedgerRequestSchema = z.object({ key: id, command: GeneralLedgerCommandSchema }).strict()
 export const GeneralLedgerSequenceSchema = z.string().regex(/^[1-9][0-9]{0,17}$/)
@@ -50,11 +54,48 @@ export const GeneralLedgerWorkspaceSchema = z.object({
     throughSequence: GeneralLedgerSequenceSchema }).strict().nullable(),
   accounts: z.array(GeneralLedgerAccountSchema),
 }).strict()
+export const GeneralLedgerCloseQuerySchema = z.object({ until: date }).strict()
+export const GeneralLedgerCloseCoverageSchema = z.object({ from: date, until: date,
+  pending: z.number().int().nonnegative(), hash: coverageHash,
+}).strict()
+export const GeneralLedgerCloseReviewSchema = GeneralLedgerCloseCoverageSchema.extend(scope).strict()
+export const GeneralLedgerProposalActions = {
+  setup: APPROVAL_ACTIONS.financeGeneralLedgerSetup,
+  account: APPROVAL_ACTIONS.financeGeneralLedgerAccount,
+  post: APPROVAL_ACTIONS.financeGeneralLedgerPost,
+  reverse: APPROVAL_ACTIONS.financeGeneralLedgerReverse,
+  close: APPROVAL_ACTIONS.financeGeneralLedgerClose,
+} as const
+export const GeneralLedgerProposalReviewSchema = z.object({
+  command: GeneralLedgerCommandSchema,
+  book: GeneralLedgerWorkspaceSchema.shape.book,
+  lines: z.array(GeneralLedgerLineSchema.extend({ account: GeneralLedgerAccountSchema }).strict()),
+  sourceSnapshotHash: coverageHash.nullable(), closeCoverage: GeneralLedgerCloseCoverageSchema.nullable(),
+}).strict()
+export const GeneralLedgerProposalSchema = z.object({
+  ...scope, id, key: id, approverId: z.string(), intentHash: z.string().regex(/^[a-f0-9]{64}$/),
+  operation: z.nativeEnum(GeneralLedgerProposalActions), expiresAt: z.string().datetime(),
+  status: z.enum(['pending', 'completed', 'declined', 'cancelled', 'expired']),
+  review: GeneralLedgerProposalReviewSchema, receipt: GeneralLedgerReceiptSchema.nullable(),
+}).strict().refine(row => row.operation === GeneralLedgerProposalActions[row.review.command.action]
+  && (row.status === 'completed' ? row.receipt?.key === row.id : row.receipt === null))
+export type GeneralLedgerProposal = z.infer<typeof GeneralLedgerProposalSchema>
+
+export const GENERAL_LEDGER_PATH = '/finance/live/general-ledger'
+export function generalLedgerProposalRecordPath({ review, receipt }: GeneralLedgerProposal) {
+  if (!receipt) return null
+  switch (review.command.action) {
+    case 'setup': return GENERAL_LEDGER_PATH
+    case 'account': case 'close': return `${GENERAL_LEDGER_PATH}/history?throughSequence=${receipt.sequence}`
+    case 'post': case 'reverse': return `${GENERAL_LEDGER_PATH}/journals/${receipt.id}?throughSequence=${receipt.sequence}`
+  }
+}
 const auditOperation = z.object({
   id, sequence: GeneralLedgerSequenceSchema, actorId: z.string(), recordedAt: z.string().datetime(),
   action: z.enum(['setup', 'account', 'post', 'reverse', 'close']),
   journalKind: GeneralLedgerJournalKindSchema.or(z.literal('reversal')).nullable(),
   date: date.nullable(), memo: z.string().nullable(), reversesId: id.nullable(),
+  closeCoverage: GeneralLedgerCloseCoverageSchema.nullable(),
 })
 export const GeneralLedgerHistoryQuerySchema = z.object({
   accountId: id.optional(), from: date.optional(), until: date.optional(),
@@ -71,6 +112,7 @@ export const GeneralLedgerJournalSchema = z.object({
       account: GeneralLedgerAccountSchema, position: z.number().int().positive(),
     })),
     sources: z.array(GeneralLedgerSourceRefSchema),
+    priorPeriodSource: z.object({ sourceDate: date, reason: memo }).strict().nullable().optional(),
   }).strict(),
 }).strict()
 export const GeneralLedgerSourcePageQuerySchema = z.object({

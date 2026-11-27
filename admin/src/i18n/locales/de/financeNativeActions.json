@@ -183,7 +183,6 @@
       "issued": "Ausgestellt"
     },
     "unavailable": "Die Vorbereitung konnte nicht geöffnet werden. Prüfen Sie den Zugriff auf die Originaldatensätze und versuchen Sie es erneut.",
-    "help": "Laden Sie die festgeschriebene PDF herunter, verknüpfen Sie den Nachweis für den tatsächlichen Vorgang außerhalb von Nessie und bestätigen Sie anschließend die Ausstellung.",
     "downloadPdf": "Festgeschriebene PDF herunterladen",
     "openIssued": "Ausgestellten Beleg öffnen",
     "finalize": "Ausstellung abschließen",

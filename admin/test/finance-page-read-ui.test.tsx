@@ -5,9 +5,11 @@ import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { JSDOM } from 'jsdom'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
+import { MemoryRouter } from 'react-router-dom'
 import { parseTeamId } from '@nessie/schemas'
 import { makeMe } from '../e2e/live-entitlements/data'
 import { LedgerDrafts, LedgerSetupForm } from '../src/components/features/finance/general-ledger/LedgerForms'
+import { LedgerStatementsWorkspace } from '../src/components/features/finance/cash/LedgerStatementsWorkspace'
 import { useFinancePageRead } from '../src/facades/finance-page-read'
 import { activateTeamContent, retireTeamContent } from '../src/lib/team-content-context'
 import { OverlayLayerProvider } from '../src/navigation/overlay-layer'
@@ -51,6 +53,73 @@ test('ledger setup keeps typed fields while the same team read refreshes and cle
     assert.equal(currency()?.value, '')
   } finally {
     await act(async () => root.unmount())
+    window.close()
+    for (const [name, descriptor] of descriptors) {
+      if (descriptor) Object.defineProperty(globalThis, name, descriptor)
+      else Reflect.deleteProperty(globalThis, name)
+    }
+  }
+})
+
+test('statement date drafts survive a slow refresh and reset on a team change', async () => {
+  const dom = new JSDOM('<div id="root"></div>', { pretendToBeVisual: true })
+  const { window } = dom
+  // React loaded before the Node fixture's DOM uses its legacy input bridge.
+  Object.assign(window.HTMLInputElement.prototype, { attachEvent: () => undefined, detachEvent: () => undefined })
+  const descriptors = new Map<string, PropertyDescriptor | undefined>()
+  const globals = { window, document: window.document, MutationObserver: window.MutationObserver,
+    HTMLInputElement: window.HTMLInputElement, IS_REACT_ACT_ENVIRONMENT: true }
+  for (const [name, value] of Object.entries(globals)) {
+    descriptors.set(name, Object.getOwnPropertyDescriptor(globalThis, name))
+    Object.defineProperty(globalThis, name, { configurable: true, writable: true, value })
+  }
+  const root = createRoot(window.document.getElementById('root')!)
+  const queries = new QueryClient()
+  const me = makeMe()
+  me.user.superAdmin = true
+  const requests: Array<(response: { statement: null }) => void> = []
+  const client = { get: () => new Promise(resolve => requests.push(resolve)) } as ApiClient
+  const render = (through: string, teamId = me.context.teamId) => act(async () => {
+    activateTeamContent({ apiOrigin: 'http://localhost', userId: me.user.id, organizationId: me.context.organizationId, teamId })
+    const session = { me: { ...me, context: { ...me.context, teamId } } } as AuthSessionContextValue
+    root.render(<MemoryRouter><ApiClientProvider client={client}>
+      <QueryClientProvider client={queries}><AuthSessionContext.Provider value={session}>
+        <LedgerStatementsWorkspace through={through} />
+      </AuthSessionContext.Provider></QueryClientProvider>
+    </ApiClientProvider></MemoryRouter>)
+  })
+  const dates = () => Array.from(window.document.querySelectorAll<HTMLInputElement>('input[type="date"]'))
+  const values = () => dates().map(input => input.value)
+  const setDate = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')!.set!
+  const edit = (input: HTMLInputElement, value: string) => {
+    input.focus()
+    setDate.call(input, value)
+    input.dispatchEvent(new window.Event('input', { bubbles: true }))
+    input.dispatchEvent(new window.KeyboardEvent('keyup', { bubbles: true }))
+  }
+  try {
+    await render('2026-02-28')
+    assert.equal(requests.length, 1)
+    await act(async () => { requests[0]!({ statement: null }) })
+    const [from, until] = dates()
+    await act(async () => {
+      edit(from!, '2026-02-02')
+      edit(until!, '2026-02-27')
+      window.dispatchEvent(new window.Event('focus'))
+    })
+    await render('2026-03-01')
+    assert.ok(requests.length > 1, 'a replacement read is pending')
+    assert.deepEqual(values(), ['2026-02-02', '2026-02-27'])
+    assert.equal(dates()[0], from)
+    await render('2026-03-01', parseTeamId('20000000-0000-4000-8000-000000000001'))
+    assert.deepEqual(values(), ['2026-03-01', '2026-03-01'])
+  } finally {
+    await act(async () => {
+      root.unmount()
+      for (const finish of requests) finish({ statement: null })
+      queries.clear()
+    })
+    retireTeamContent()
     window.close()
     for (const [name, descriptor] of descriptors) {
       if (descriptor) Object.defineProperty(globalThis, name, descriptor)

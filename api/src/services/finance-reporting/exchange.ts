@@ -47,8 +47,10 @@ export function financeRateBook(rates: Iterable<FinanceExchangeRate>) {
 export type FinanceRateBook = ReturnType<typeof financeRateBook>
 
 export async function loadFinanceRateBook(tx: Prisma.TransactionClient, bookId: string,
-  since: string, until: string): Promise<FinanceRateBook> {
+  since: string, until: string, earlierDates: Date[] = []): Promise<FinanceRateBook> {
+  const period = { effectiveOn: { gte: cashDate(since), lte: cashDate(until) } }
   const rows = await tx.financeExchangeRate.findMany({ where: { bookId,
-    effectiveOn: { gte: cashDate(since), lte: cashDate(until) }, supersededBy: { none: {} } } })
+    ...(earlierDates.length ? { OR: [period, { effectiveOn: { in: earlierDates } }] } : period),
+    supersededBy: { none: {} } } })
   return financeRateBook(rows.map(exchangeRateRecord))
 }

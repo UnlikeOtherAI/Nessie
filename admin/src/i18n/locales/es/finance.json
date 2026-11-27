@@ -1,4 +1,39 @@
 {
+  "ledgerStatements": {
+    "sources": "Revisar los registros de origen",
+    "cash": "Informes de tesorería",
+    "title": "Informes contables",
+    "trial_balance": "Balance de comprobación",
+    "profit_and_loss": "Cuenta de pérdidas y ganancias",
+    "balance_sheet": "Balance de situación",
+    "earnings": "Resultado de periodos anteriores",
+    "total": "Total",
+    "debit": "Debe",
+    "credit": "Haber",
+    "account_type": "Tipo de cuenta",
+    "asset": "Activos",
+    "liability": "Pasivos",
+    "equity": "Patrimonio neto contabilizado",
+    "income": "Ingresos",
+    "expense": "Gastos",
+    "net": "Beneficio o pérdida neta",
+    "prior_earnings": "Resultado de periodos anteriores",
+    "period_earnings": "Resultado del periodo",
+    "liabilities_and_equity": "Pasivos y patrimonio neto",
+    "coverage": "Estos informes se basan en los asientos registrados en el libro mayor. Los movimientos de tesorería y las facturas de clientes y proveedores aparecen tras registrarse en el libro mayor.",
+    "position": "{{currency}} · Hasta el asiento número {{sequence}}",
+    "pin": "Conservar esta versión en el enlace",
+    "download": "Descargar los informes contables en {{format}}",
+    "unavailable": "El informe contable o la actividad de la cuenta no está disponible.",
+    "noBook": "Configura el libro mayor para generar informes contables.",
+    "ledger": "Libro mayor",
+    "back": "Volver a los informes",
+    "activityPeriod": {
+      "closing": "Asientos hasta el {{until}} inclusive",
+      "period": "Asientos del {{from}} al {{until}} inclusive",
+      "prior": "Asientos anteriores al {{from}}"
+    }
+  },
   "cashReports": {
     "cashBalances": "Saldos de tesorería",
     "balanceDate": "Hasta el {{date}}",
@@ -308,6 +343,33 @@
       "linked": "Vinculado a un gasto registrado.",
       "locked": "Este gasto pertenece a un periodo de tesorería cerrado. Vuelve a abrir el periodo para desvincular el recibo."
     },
+    "receiptCategory": {
+      "title": "Categoría del gasto",
+      "reading": "Leyendo el recibo…",
+      "suggested": "Sugerencia: {{category}}",
+      "use": "Usar {{category}}",
+      "choose": "Elegir una categoría",
+      "chooseAnother": "Elegir otra categoría",
+      "change": "Cambiar categoría",
+      "save": "Guardar categoría",
+      "carried": "Se aplicará al gasto cuando lo registres o lo vincules.",
+      "noMatch": "Ninguna de tus categorías encaja con este recibo. Elige una.",
+      "unreadable": "No se pudo leer este archivo. Elige tú la categoría o añade una foto nítida del recibo.",
+      "failed": "Esta vez no se pudo hacer una sugerencia. Elige tú la categoría o vuelve a pedirla.",
+      "again": "Sugerir de nuevo",
+      "noCategories": "Añade una categoría de gasto para recibir sugerencias para tus recibos.",
+      "addCategories": "Añadir categorías",
+      "noModel": "Este equipo no tiene configurado ningún modelo de IA, así que no hay sugerencia.",
+      "noPictures": "El modelo de IA del equipo no puede leer imágenes, así que no hay sugerencia.",
+      "split": "Este gasto está dividido entre varias categorías. Cámbialas en la transacción.",
+      "amountDiffers": "El archivo muestra {{read}}, pero el recibo se guardó con {{entered}}. Comprueba el importe.",
+      "dateDiffers": "El archivo tiene fecha {{read}}, pero el recibo se guardó con {{entered}}. Comprueba la fecha.",
+      "source": "Elegida a partir de",
+      "fromSuggestion": "Sugerencia"
+    },
+    "receiptFile": "Elige un archivo PDF, JPEG o PNG de hasta 5 MiB.",
+    "storageQuota": "El almacenamiento del equipo está lleno, así que el recibo no se guardó. Libera espacio o pide a un administrador que amplíe el límite y vuelve a añadirlo.",
+    "receiptCredits": "Al equipo no le quedan créditos de IA, así que no se hizo ninguna sugerencia.",
     "receiptHistory": {
       "lines": "Partidas editadas",
       "matched": "Vinculado a un gasto registrado",
@@ -317,7 +379,8 @@
       "edited": "Datos anteriores",
       "posted": "Gasto registrado",
       "voided": "Recibo anulado",
-      "recordedAt": "Fecha del registro"
+      "recordedAt": "Fecha del registro",
+      "categorised": "Categoría elegida"
     }
   },
   "invoicePresentation": {
@@ -1177,7 +1240,6 @@
     "viewDemo": "Ver la demo de Finanzas",
     "demoLabel": "Demo · datos ficticios",
     "intro": "Selecciona un cliente para ver sus datos y borradores de facturas.",
-    "help": "Selecciona un cliente del equipo para ver sus datos actuales de DeepCRM y sus borradores de facturas guardados. En Finanzas, abre Facturas para ver los documentos emitidos y los importes pendientes.",
     "recordsUnavailable": "Los datos financieros aún no están disponibles.",
     "unnamedClient": "Nombre no disponible",
     "nativeId": "ID del registro CRM",
@@ -1217,7 +1279,6 @@
     "new": "Nuevo borrador de factura",
     "editorTitle": "Borrador de factura",
     "intro": "Prepare un borrador de factura. Los cambios se guardan automáticamente cuando todos los campos obligatorios son válidos. Un borrador no crea una factura ni un importe pendiente de cobro.",
-    "help": "Los cambios se guardan automáticamente cuando todos los campos obligatorios son válidos. Si el guardado está en pausa, siga el mensaje que aparece sobre el borrador. Copiar nombre actual a este borrador sustituye el nombre del borrador por el nombre actual de Clientes. Un borrador no crea una factura ni registra un importe pendiente.",
     "clientFilter": "Filtrado por la referencia del cliente en este enlace. Los datos actuales del cliente no están disponibles.",
     "all": "Mostrar todos los borradores",
     "empty": "Aún no hay borradores de factura. Cree uno para empezar.",
@@ -1367,7 +1428,6 @@
       "payer": "El pagador guardado en este borrador, si lo hay.",
       "deliveryContact": "El contacto de entrega guardado en este borrador. Esto no confirma la entrega."
     },
-    "inventoryHelp": "Abra un borrador para seguir editándolo o elija Nuevo borrador de factura. Los nombres de facturación son contenido guardado del documento. El filtro usa la referencia exacta del cliente en el enlace; los datos actuales de Clientes requieren acceso independiente.",
     "inventoryIntro": "Abra un borrador de factura para revisar sus datos guardados. Un borrador no crea una factura ni registra un importe pendiente.",
     "clientFilterNamed": "Borradores de {{name}}",
     "savedNamesHint": "Los nombres de facturación siguientes son contenido guardado del documento.",
@@ -1375,8 +1435,7 @@
     "chooseBillTo": "Elegir a quién facturar",
     "choosePayer": "Elegir pagador",
     "chooseDeliveryContact": "Elegir contacto de entrega",
-    "emptyReadOnly": "Aún no hay borradores de factura.",
-    "inventoryHelpReadOnly": "Abra un borrador para revisar sus datos guardados. Los nombres de facturación son contenido guardado del documento. El filtro usa la referencia exacta del cliente en el enlace; los datos actuales de Clientes requieren acceso independiente."
+    "emptyReadOnly": "Aún no hay borradores de factura."
   },
   "evidence": {
     "title": "Elegir un archivo existente",
@@ -1501,7 +1560,6 @@
       "reopen": "Desbloquea este periodo para hacer correcciones. El cierre anterior queda en el historial.",
       "correct": "Actualiza la fecha de cierre o el saldo final del banco. El CSV original sigue disponible."
     },
-    "help": "Importa un extracto para una cuenta de este equipo. Concilia cada línea con una transacción registrada y cierra el extracto cuando su saldo final coincida con el libro de caja.",
     "reopened": "Reabierto"
   },
   "payables": {
@@ -1623,6 +1681,13 @@
     "postedLater": "Contabilizado después de este informe",
     "sourceReportPin": "Estos son los registros actuales. El estado contable se compara con la secuencia de asientos {{sequence}}.",
     "moreMatches": "Hay más registros con la misma fecha e importe. Revisa los registros originales antes de contabilizar.",
+    "proposals": "Aprobaciones del libro mayor",
+    "viewPosting": "Ver registro guardado",
+    "closeCoverage": "Registros sin contabilizar del {{from}} al {{until}} ({{count}})",
+    "acknowledgeCloseCoverage": "He revisado los registros sin contabilizar para este cierre.",
+    "priorPeriodHelp": "El registro pertenece a un período cerrado. Contabiliza el ajuste en una fecha de un período abierto e indica el motivo.",
+    "priorPeriodReason": "Motivo del ajuste",
+    "sourceDate": "Fecha original del registro",
     "errors": {
       "invalid": "Comprueba las cuentas, los importes y la fecha contable.",
       "unbalanced": "Los totales del debe y el haber deben coincidir.",

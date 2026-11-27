@@ -1,4 +1,5 @@
-import { FINANCE_CASH_COMMAND_BOUNDARIES, FINANCE_LABEL_COMMAND_BOUNDARIES, FINANCE_NATIVE_ACTION_BOUNDARIES,
+import { FINANCE_CASH_COMMAND_BOUNDARIES, FINANCE_GENERAL_LEDGER_COMMAND_BOUNDARIES,
+  FINANCE_LABEL_COMMAND_BOUNDARIES, FINANCE_NATIVE_ACTION_BOUNDARIES,
   FINANCE_NATIVE_ACTION_PAGES, FINANCE_PAGE_IDS, FINANCE_PAYABLE_COMMAND_BOUNDARIES, FINANCE_PERSON_CASH_PAGES,
   FINANCE_REPORTING_COMMAND_BOUNDARIES, type FinanceIntentBoundary, type FinancePageId,
   type FinancePersonCashAction } from '@nessie/schemas/finance-intents'
@@ -17,6 +18,7 @@ type Operation = {
   completedBy: FinanceIntentBoundary
   /** The tool that runs the action or files the person's proposal. */
   tool?: string
+  proposalTool?: string
   page: FinancePageId
 }
 
@@ -51,7 +53,8 @@ const nativeProposalTools: Record<string, string> = {
 const cashProgramPage: Record<string, FinancePageId> = {
   renameAccount: 'accounts', archiveAccount: 'accounts', reactivateAccount: 'accounts', createTemplate: 'templates',
   editTemplate: 'templates', archiveTemplate: 'templates', supplier: 'suppliers', receipt: 'receipts',
-  editReceipt: 'receipt', setReceiptLines: 'receipt', matchReceipt: 'receipt', detachReceipt: 'receipt',
+  editReceipt: 'receipt', setReceiptLines: 'receipt', categoriseReceipt: 'receipt',
+  matchReceipt: 'receipt', detachReceipt: 'receipt',
   match: 'reconciliation', schedule: 'schedules', editSchedule: 'schedule', stopSchedule: 'schedule',
   skipSchedule: 'schedule', pauseSchedule: 'schedule', resumeSchedule: 'schedule', preferences: 'preferences',
 }
@@ -64,10 +67,14 @@ export const financeOperations = (): Operation[] => [
   ...entries(FINANCE_LABEL_COMMAND_BOUNDARIES).map(([action]) =>
     program('label.' + action, 'nessie_finance_label_save', 'preferences')),
   program('classification.save', 'nessie_finance_classification_save', 'transaction'),
+  program('receipt.category.suggest', 'nessie_finance_receipt_category_suggest', 'receipt'),
   ...entries(FINANCE_REPORTING_COMMAND_BOUNDARIES).map(([action]) =>
     program('reporting.' + action, 'nessie_finance_reporting_save', 'preferences')),
   program('report.export', 'nessie_finance_report_export', 'reports'),
   ...entries(FINANCE_PAYABLE_COMMAND_BOUNDARIES).map(([action]) => person('payable.' + action, 'supplier')),
+  ...entries(FINANCE_GENERAL_LEDGER_COMMAND_BOUNDARIES).map(([action]) => ({
+    ...person('generalLedger.' + action, 'generalLedger'), proposalTool: 'nessie_finance_ledger_propose',
+  })),
   program('draft.save', 'nessie_finance_draft_save', 'draft'),
   program('draft.delete', 'nessie_finance_draft_delete', 'draft'),
   program('client.create', 'nessie_clients_crm_record_create', 'clients'),
@@ -170,6 +177,7 @@ export const financeOverviewTools = (): McpToolDefinition[] => [
       if (!found.length) return { code: 'FINANCE_OPERATION_UNKNOWN', error: 'List the operations without a name.' }
       return { operations: await Promise.all(found.map(async entry => ({
         operation: entry.operation, completedBy: entry.completedBy, ...(entry.tool ? { tool: entry.tool } : {}),
+        ...(entry.proposalTool ? { proposalTool: entry.proposalTool } : {}),
         url: await financePageUrl(session, entry.page, input.operation ? recordId : undefined),
       }))) }
     },

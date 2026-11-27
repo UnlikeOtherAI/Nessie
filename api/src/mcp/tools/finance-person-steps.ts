@@ -36,7 +36,7 @@ const cashRecord = async (session: FinanceToolSession, subject: FinanceHandoffSu
   const { prisma } = session.context
   const { receiptId, statementId, scheduleId, entryId, accountId } = subject
   if (receiptId) return guardFinance(session, FINANCE_CASH_VIEW, async () => {
-    const receipt = await readCashReceipt(prisma, session.scope, receiptId, 1, false)
+    const receipt = await readCashReceipt(prisma, session.scope, receiptId, 1, { write: false })
     return { kind: 'receipt', id: receipt.id, revision: receipt.revision, status: receipt.status,
       label: receipt.label, date: receipt.date, money: receipt.money }
   })

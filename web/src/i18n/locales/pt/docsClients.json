@@ -6,6 +6,7 @@
       "A <strong>Demonstração com registos de exemplo</strong> é um percurso de 547 ecrãs com dados fictícios. No livro de caixa da equipa, regista os movimentos de dinheiro que já ocorreram. Mesmo um lançamento de transferência apenas regista o movimento nos seus registos."
     ],
     "items": [
+      "<financeClientBalance>Consultar o saldo de um cliente</financeClientBalance>",
       "<financeAccounts>Rever contas e corrigir transações</financeAccounts>",
       "<financeCategories>Categorizar e etiquetar transações</financeCategories>",
       "<financeReceipts>Registar e lançar um recibo de despesa</financeReceipts>",
@@ -46,7 +47,8 @@
     "after": [
       "Um administrador pode conceder permissões distintas para adicionar e editar recibos, registar despesas ou anular recibos. Se a área Finanças oferecer a opção de reabrir um duplicado, é aberto o recibo que carregou.",
       "Para detalhar um recibo não lançado, abra <strong>Linhas de itens</strong> e escolha <strong>Adicionar linha de recibo</strong> ou <strong>Editar linhas</strong>. Confirme que as linhas somam o valor do recibo guardado antes de o registar ou associar. Se o mesmo ficheiro já tiver sido guardado, escolha <strong>Abrir recibo guardado</strong> para abrir o original e verificar os respetivos dados.",
-      "Selecione o ficheiro original para o pré-visualizar ou descarregar. Se o preço unitário impresso incluir IVA, escolha a opção com IVA e introduza o preço indicado."
+      "Selecione o ficheiro original para o pré-visualizar ou descarregar. Se o preço unitário impresso incluir IVA, escolha a opção com IVA e introduza o preço indicado.",
+      "Ao abrir um recibo sem categoria, o Nessie lê-o com o modelo de IA da sua equipa e sugere uma das suas categorias de despesa. Compare a sugestão com o original e aceite-a ou escolha outra categoria. A categoria é aplicada à despesa quando a regista ou associa. Adicione primeiro categorias de despesa em <strong>Finanças</strong> › <strong>Preferências</strong>. Se o ficheiro não puder ser lido ou não houver um modelo de IA disponível, escolha a categoria manualmente."
     ]
   },
   "financeReceiptMatching": {
@@ -69,7 +71,7 @@
   "financeBank": {
     "title": "Reconciliar um extrato bancário",
     "steps": [
-      "Abra <strong>Finanças</strong> › <strong>Reconciliação bancária</strong> › <strong>Importar extrato</strong>. Escolha a conta, introduza a data de fim do extrato e o saldo de fecho do banco, e anexe o CSV original em UTF-8.",
+      "Abra <strong>Finanças</strong> › <strong>Reconciliação bancária</strong> › <strong>Importar extrato</strong>. Escolha a conta, introduza a data de fim do extrato e o saldo de fecho do banco, e anexe o CSV original em UTF-8. Também pode abrir a conta em <strong>Contas</strong> e escolher <strong>Reconciliação bancária</strong>. A mesma conta mantém-se selecionada durante a importação e quando volta atrás.",
       "Use as colunas <code>reference,date,description,amount</code>, datas em <code>YYYY-MM-DD</code> e valores com ponto decimal. Use valores positivos para entradas de dinheiro e valores negativos para saídas de dinheiro.",
       "Escolha <strong>Rever importação</strong> e verifique as linhas inválidas, duplicadas ou em conflito. Corrija os erros no CSV e repita a importação. Abra uma linha não associada e escolha <strong>Associar transação</strong> para um lançamento na mesma conta, com o mesmo valor com sinal.",
       "Escolha <strong>Fechar extrato</strong> quando todas as linhas e transações até à data de fim estiverem associadas e os saldos coincidirem. Para fazer uma correção, use <strong>Reabrir extrato</strong> no extrato fechado mais recente e introduza o motivo. Pode consultar o histórico e transferir o original guardado.",
@@ -96,6 +98,7 @@
     ]
   },
   "financeCashReports": {
+    "text": ["As novas exportações incluem os saldos de caixa no início e no fim do período. Os estornos usam a taxa de câmbio da data do lançamento original. O fecho de contas a receber segue o fuso horário do relatório."],
     "title": "Rever relatórios de caixa e bloquear uma exportação para o contabilista",
     "steps": [
       "Em <strong>Finanças</strong>, localize <strong>Saldos de caixa</strong> e escolha <strong>Relatórios</strong>. Defina <strong>De</strong> e <strong>Até</strong>, opcionalmente escolha uma moeda de reporte e selecione <strong>Aplicar período</strong>.",
@@ -106,6 +109,12 @@
     "after": [
       "A exportação inclui os detalhes dos extratos bancários que terminam no período selecionado, com ligações para os respetivos originais. Inclui as contas a receber e as faturas de fornecedores até à data de fim, quando disponíveis. A exportação indica as secções que não foi possível incluir. Para transferir uma exportação guardada com contas a receber, é necessário ter acesso a esses registos.",
       "Para uma equipa com contas a receber registadas, pode congelar uma exportação antes de adicionar uma conta de caixa. É necessário ter permissão para ver e criar registos de caixa e ler as contas a receber da equipa."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Mapas contabilísticos",
+    "text": [
+      "Abre Finanças → Relatórios → Mapas contabilísticos e escolhe um período. Abre uma conta para veres os lançamentos que compõem o saldo. Os mapas e os ficheiros descarregados incluem os lançamentos contabilizados até ao número de sequência apresentado."
     ]
   },
   "financeReporting": {
@@ -129,12 +138,22 @@
       "Para enviar por email o PDF corrigido a partir da preparação numerada, escolha <strong>Enviar o PDF por email</strong> na data de emissão do documento (UTC). Selecione uma caixa de correio Mail partilhada com a equipa e verifique o destinatário guardado, o PDF e a mensagem. Escolha <strong>Rever email</strong> e, em seguida, <strong>Enviar email</strong>. Se o resultado não for claro, escolha <strong>Verificar estado do envio</strong>. A aceitação pelo servidor de correio regista a prova de transmissão. Regresse à preparação para confirmar a emissão."
     ]
   },
+  "financeClientBalance": {
+    "title": "Consultar o saldo de um cliente",
+    "text": [
+      "Abra <strong>Clientes</strong>, selecione o cliente e abra <strong>Finanças</strong>.",
+      "O <strong>Saldo de faturas</strong> mostra o montante ainda por pagar das faturas emitidas. O <strong>Saldo líquido</strong> subtrai os montantes disponíveis e ainda não aplicados de recebimentos registados e créditos do mesmo devedor. Cada moeda é apresentada separadamente. Um saldo líquido negativo é um crédito a favor do cliente. Sem os registos necessários, o saldo líquido fica indisponível.",
+      "Uma fatura em aberto de 120 GBP e um recebimento registado de 50 GBP ainda não aplicado para o mesmo devedor dão um saldo de faturas de 120 GBP e um saldo líquido de 70 GBP.",
+      "Consulte os montantes vencidos em <strong>Vencimentos contratuais</strong>. Se os montantes registados só permitirem uma repartição entre a parte contestada e a parte não contestada, a parte não contestada cujo prazo de pagamento passou aparece como vencida. Se forem possíveis várias repartições, a do saldo remanescente fica por determinar."
+    ]
+  },
   "financePayments": {
     "title": "Aplicar recebimentos e acompanhar faturas contestadas",
     "steps": [
       "Em <strong>Finanças</strong> › <strong>Recebimentos e reembolsos registados</strong>, escolha <strong>Registar dinheiro recebido</strong> para dinheiro já recebido. Introduza o devedor original, o montante, a moeda e a data, e identifique o extrato ou recibo original. Reveja e confirme o registo.",
       "Abra o recebimento e escolha <strong>Afetar a uma fatura</strong>. Selecione a fatura emitida e o montante. Para corrigir uma afetação, escolha <strong>Estornar afetação total</strong> e, se necessário, faça uma nova afetação. Utilize <strong>Registar um reembolso observado</strong> para o dinheiro devolvido anteriormente, a partir do montante não aplicado.",
       "Abra uma fatura emitida em <strong>Faturas</strong>. Escolha <strong>Registar contestação</strong> e indique o montante, a data, o motivo e a origem. Quando a contestação estiver resolvida, escolha <strong>Resolver contestação</strong> e registe a data, o motivo e a origem da resolução.",
+      "Em <strong>Finanças</strong> › <strong>Recebimentos e reembolsos registados</strong>, reveja os pedidos pendentes para registar dinheiro recebido, aplicar um pagamento ou crédito a uma fatura, reverter uma imputação na totalidade ou registar um reembolso já efetuado. Verifique o devedor, o montante e a data e confirme ou recuse o pedido. Se os registos contabilísticos tiverem mudado, peça uma nova revisão.",
       "O <strong>Calendário contratual</strong> em <strong>Finanças</strong> usa as datas de vencimento registadas, as afetações e as contestações para mostrar o que é devido. Apresenta as datas e os montantes acordados."
     ]
   },
@@ -348,7 +367,8 @@
   "financeGeneralLedger": {
     "title": "Razão geral",
     "text": [
-      "Abra <strong>Finance › General ledger</strong> e escolha a moeda e a data inicial. Adicione as contas e contabilize os saldos de abertura nessa data. Reveja os registos e as taxas de câmbio antes de contabilizar, estorne os lançamentos quando necessário e feche o período revisto."
+      "Abra <strong>Finance › General ledger</strong> e escolha a moeda e a data inicial. Adicione as contas e contabilize os saldos de abertura nessa data. Reveja os registos e as taxas de câmbio antes de contabilizar, estorne os lançamentos quando necessário e feche o período revisto.",
+      "Analise as propostas dos programas no razão geral. Verifique os documentos ainda não contabilizados antes do fecho e registe os ajustes posteriores num período aberto."
     ]
   }
 }

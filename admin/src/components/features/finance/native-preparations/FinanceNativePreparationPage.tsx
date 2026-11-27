@@ -19,7 +19,6 @@ import { Icon } from '../../../primitives/icons'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { Dialog } from '../../../shared/Dialog'
 import { PageBody, Section } from '../../../shared/PageBody'
-import { FinanceHelpLayout } from '../FinanceHelpLayout'
 import { FinanceFacts } from '../FinanceCatalogue'
 import { PreparationEvidence } from './PreparationEvidence'
 import { LegalEvidenceProposals } from './LegalEvidenceProposals'
@@ -160,16 +159,14 @@ export function FinanceNativePreparationPage({ ledgerId, kind, documentId, canMa
   const query = useFinancePageRead(['native-preparation', ledgerId, kind, documentId], () =>
     readPreparation(api, { ledgerId, kind, documentId, organizationId: admission.organizationId,
       teamId: admission.teamId }), true)
-  return <FinanceHelpLayout screenId={'native-' + kind + '-preparation'} help={<p>{t('preparation.help')}</p>}>
-    <div className="flex h-full min-h-0 min-w-0 flex-col">
-      {query.data ? <PreparationDetail detail={query.data} canUse={query.canUse}
-        canManage={canManage} reload={query.refetch} declaration={declaration} setDeclaration={setDeclaration} /> : <>
-        <ScreenHeader title={t('preparation.inventory')} onBack={() => { void open(preparationInventoryPath(kind)) }} />
-        <PageBody>
-          <p role={query.isError ? 'alert' : 'status'}>{t(query.isError ? 'preparation.unavailable' : 'loading')}</p>
-          {query.isError ? <button className={button} type="button" onClick={query.refetch}>{t('reload')}</button> : null}
-        </PageBody>
-      </>}
-    </div>
-  </FinanceHelpLayout>
+  return <div className="flex h-full min-h-0 min-w-0 flex-col">
+    {query.data ? <PreparationDetail detail={query.data} canUse={query.canUse}
+      canManage={canManage} reload={query.refetch} declaration={declaration} setDeclaration={setDeclaration} /> : <>
+      <ScreenHeader title={t('preparation.inventory')} onBack={() => { void open(preparationInventoryPath(kind)) }} />
+      <PageBody>
+        <p role={query.isError ? 'alert' : 'status'}>{t(query.isError ? 'preparation.unavailable' : 'loading')}</p>
+        {query.isError ? <button className={button} type="button" onClick={query.refetch}>{t('reload')}</button> : null}
+      </PageBody>
+    </>}
+  </div>
 }

@@ -183,7 +183,6 @@
       "issued": "Emesso"
     },
     "unavailable": "Impossibile aprire la preparazione. Verifica l’accesso ai record originali e riprova.",
-    "help": "Scarica il PDF definitivo, collega la prova di ciò che è accaduto fuori da Nessie e conferma l’emissione dopo aver registrato le prove richieste.",
     "downloadPdf": "Scarica PDF definitivo",
     "openIssued": "Apri documento emesso",
     "finalize": "Completa emissione",

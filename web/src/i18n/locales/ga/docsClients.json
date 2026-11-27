@@ -6,6 +6,7 @@
       "Is turas 547-scáileán é <strong>Demo le taifeadtaí samplacha</strong> le sonraí ficseanúla. Sa leabhar airgid na foirne, taifeadann tú airgead a bhog cheana féin. Fiú iontráil aistrithe ní thaifeadann sí ach an ghluaiseacht i do leabhair."
     ],
     "items": [
+      "<financeClientBalance>Seiceáil iarmhéid cliaint</financeClientBalance>",
       "<financeAccounts>Athbhreithnigh cuntais agus ceartaigh idirbhearta</financeAccounts>",
       "<financeCategories>Catagóiriú agus lipéadú idirbhearta</financeCategories>",
       "<financeReceipts>Comhdaigh agus postáil admháil chaiteachais</financeReceipts>",
@@ -46,7 +47,8 @@
     "after": [
       "Is féidir le riarthóir ceadanna ar leith a thabhairt chun admhálacha a chur leis agus a chur in eagar, speansais a thaifeadadh nó admhálacha a chur ar neamhní. Má thairgeann Airgeadas dúblach a athoscailt, osclaíonn sé an admháil a d’uaslódáil tú.",
       "Chun admháil nach bhfuil postáilte a mhíriú, oscail <strong>Míreanna líne</strong> agus roghnaigh <strong>Cuir líne admhála leis</strong> nó <strong>Cuir línte in eagar</strong>. Seiceáil go bhfuil suim na línte comhionann le suim na hadmhála sábháilte sula dtaifeadann tú í nó sula nascann tú í. Má tá an comhad céanna coinnithe cheana féin, roghnaigh <strong>Oscail admháil choinnithe</strong> chun an bunchóip a oscailt agus a sonraí a sheiceáil.",
-      "Roghnaigh an bunchomhad chun réamhamharc a fháil air nó é a íoslódáil. Má tá CBL san áireamh sa phraghas aonaid clóite, roghnaigh an praghas le CBL agus cuir isteach an praghas clóite."
+      "Roghnaigh an bunchomhad chun réamhamharc a fháil air nó é a íoslódáil. Má tá CBL san áireamh sa phraghas aonaid clóite, roghnaigh an praghas le CBL agus cuir isteach an praghas clóite.",
+      "Nuair a osclaíonn tú admháil gan chatagóir, léann Nessie í le múnla AI d’fhoirne agus molann sé ceann de do chatagóirí caiteachais. Cuir an moladh i gcomparáid leis an mbunchóip, ansin glac leis nó roghnaigh catagóir eile. Cuirtear an chatagóir i bhfeidhm ar an gcaiteachas nuair a thaifeadann nó a nascann tú é. Cuir catagóirí caiteachais leis ar dtús in <strong>Airgeadas</strong> › <strong>Sainroghanna</strong>. Mura féidir an comhad a léamh nó mura bhfuil aon mhúnla AI ar fáil, roghnaigh an chatagóir tú féin."
     ]
   },
   "financeReceiptMatching": {
@@ -69,7 +71,7 @@
   "financeBank": {
     "title": "Comhthreomhairigh ráiteas bainc",
     "steps": [
-      "Oscail <strong>Airgeadas</strong> › <strong>Comhthreomhairiú bainc</strong> › <strong>Iompórtáil ráiteas</strong>. Roghnaigh an cuntas, cuir isteach dáta deiridh an ráitis agus iarmhéid dúnta an bhainc, agus ceangail an CSV UTF-8 bunaidh.",
+      "Oscail <strong>Airgeadas</strong> › <strong>Comhthreomhairiú bainc</strong> › <strong>Iompórtáil ráiteas</strong>. Roghnaigh an cuntas, cuir isteach dáta deiridh an ráitis agus iarmhéid dúnta an bhainc, agus ceangail an CSV UTF-8 bunaidh. Is féidir an cuntas a oscailt in <strong>Cuntais</strong> freisin agus <strong>Comhthreomhairiú bainc</strong> a roghnú. Fanann an cuntas céanna roghnaithe le linn an iompórtála agus nuair a théann tú ar ais.",
       "Úsáid na colúin <code>reference,date,description,amount</code>, dátaí i bhformáid <code>YYYY-MM-DD</code>, agus méideanna le pointe deachúil. Úsáid méideanna dearfacha le haghaidh airgid isteach agus méideanna diúltacha le haghaidh airgid amach.",
       "Roghnaigh <strong>Athbhreithnigh an iompórtáil</strong> agus seiceáil aon línte neamhbhailí, dúblacha nó contrártha. Ceartaigh earráidí sa CSV agus bain triail eile as an iompórtáil. Oscail líne neamhmheaitseáilte agus roghnaigh <strong>Meaitseáil idirbheart</strong> le haghaidh iontrála sa chuntas céanna leis an méid comharthaithe céanna.",
       "Roghnaigh <strong>Dún an ráiteas</strong> nuair a bheidh na línte go léir agus na hidirbhearta go dtí an dáta deiridh meaitseáilte agus go n-aontaíonn na hiarmhéideanna. Chun ceartú a dhéanamh, úsáid <strong>Athoscail an ráiteas</strong> ar an ráiteas dúnta is déanaí agus cuir isteach cúis. Is féidir leat stair an ráitis a athbhreithniú agus an bunchóip choinnithe a íoslódáil.",
@@ -96,6 +98,7 @@
     ]
   },
   "financeCashReports": {
+    "text": ["Cuimsíonn easpórtálacha nua iarmhéideanna airgid ag tús agus ag deireadh na tréimhse. Úsáideann aisiompuithe an ráta malairte ar dháta na buniontrála. Leanann scoithphointe na suimeanna infhaighte crios ama na tuairisce."],
     "title": "Athbhreithnigh tuarascálacha airgid agus reoigh easpórtáil chuntasóra",
     "steps": [
       "I <strong>Airgeadas</strong>, aimsigh <strong>Iarmhéideanna airgid</strong> agus roghnaigh <strong>Tuairiscí</strong>. Socraigh <strong>Ó</strong> agus <strong>Go</strong>, roghnaigh airgeadra tuairiscithe más mian leat, agus roghnaigh <strong>Cuir an tréimhse i bhfeidhm</strong>.",
@@ -106,6 +109,12 @@
     "after": [
       "Cuimsíonn an t-easpórt sonraí ráitis bhainc a chríochnaíonn laistigh den tréimhse roghnaithe, agus naisc chuig a mbunchóipeanna. Cuimsíonn sé fáltais agus billí soláthraithe suas go dtí an dáta deiridh, nuair a bhíonn siad ar fáil. Liostaíonn an t-easpórt aon roinn nach raibh sé in ann a chur san áireamh. Chun easpórt sábháilte ina bhfuil fáltais a íoslódáil, ní mór duit rochtain ar na taifeadtaí sin.",
       "Má tá cuntais infhaighte taifeadta ag d’fhoireann, is féidir leat cóip sheasta den easpórtáil a shábháil sula gcuireann tú cuntas airgid leis. Teastaíonn cead uait chun taifid airgid a fheiceáil agus a chruthú, agus chun cuntais infhaighte na foirne a léamh."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Ráitis chuntasaíochta",
+    "text": [
+      "Oscail Airgeadas → Tuairiscí → Ráitis chuntasaíochta agus roghnaigh tréimhse. Oscail cuntas chun na hiontrálacha taobh thiar dá iarmhéid a fheiceáil. Cuimsíonn na ráitis agus na híoslódálacha na hiontrálacha postáilte suas go dtí an uimhir sheichimh a thaispeántar."
     ]
   },
   "financeReporting": {
@@ -129,12 +138,22 @@
       "Chun an PDF seasta ón ullmhúchán uimhrithe a sheoladh ar ríomhphost, roghnaigh <strong>Seol an PDF ar ríomhphost</strong> ar dháta eisiúna an doiciméid (UTC). Roghnaigh bosca poist Mail roinnte leis an bhfoireann agus seiceáil an faighteoir sábháilte, an PDF agus an teachtaireacht. Roghnaigh <strong>Athbhreithnigh an ríomhphost</strong>, agus ansin <strong>Seol an ríomhphost</strong>. Mura bhfuil an toradh soiléir, roghnaigh <strong>Seiceáil stádas seolta</strong>. Taifeadann glacadh an fhreastalaí Mail fianaithe an tarchurtha. Fill ar an ullmhúchán chun eisiúint a dhearbhú."
     ]
   },
+  "financeClientBalance": {
+    "title": "Seiceáil iarmhéid cliaint",
+    "text": [
+      "Oscail <strong>Cliaint</strong>, roghnaigh an cliant agus oscail <strong>Airgeadas</strong>.",
+      "Léiríonn <strong>Iarmhéid sonrasc</strong> an méid atá fós le híoc ar shonraisc eisithe. Baineann <strong>Glan-iarmhéid</strong> as na suimeanna atá fós ar fáil ó íocaíochtaí faighte agus ó chreidmheasanna neamh-leithdháilte don fhéichiúnaí céanna. Taispeántar gach airgeadra ar leithligh. Ciallaíonn glan-iarmhéid diúltach go bhfuil creidmheas ag an gcliant. Mura bhfuil na taifid riachtanacha ar fáil, ní bheidh an glan-iarmhéid ar fáil.",
+      "Má tá sonrasc oscailte 120 GBP agus íocaíocht thaifeadta neamh-leithdháilte 50 GBP ag an bhféichiúnaí céanna, is é 120 GBP iarmhéid na sonrasc agus 70 GBP an glan-iarmhéid.",
+      "Féach ar <strong>Sceideal conarthach</strong> chun na suimeanna atá thar téarma a sheiceáil. Mura gceadaíonn na suimeanna taifeadta ach aon deighilt amháin idir suimeanna faoi dhíospóid agus suimeanna nach bhfuil faoi dhíospóid, taispeántar mar shuim thar téarma an chuid neamhchonspóidte a bhfuil a dáta dlite caite. Má tá níos mó ná deighilt amháin indéanta, fanann deighilt an iarmhéid atá fágtha gan réiteach."
+    ]
+  },
   "financePayments": {
     "title": "Íocaíochtaí a chur i bhfeidhm agus cuntais a bhfuil díospóid fúthu a rianú",
     "steps": [
       "I <strong>Airgeadas</strong> › <strong>Admhálacha agus aisíocaíochtaí taifeadta</strong>, roghnaigh <strong>Taifead airgead faighte</strong> le haghaidh airgid a fuarthas cheana féin. Cuir isteach an fiachóir bunaidh, an méid, an t-airgeadra agus an dáta, agus sainaithin an ráiteas nó an admháil bhunaidh. Athbhreithnigh an taifead agus deimhnigh é.",
       "Oscail an admháil agus roghnaigh <strong>Leithdháil chuig sonraisc</strong>. Roghnaigh an sonraisc eisithe agus an méid. Chun leithdháileadh a cheartú, roghnaigh <strong>Cealaigh an leithdháileadh iomlán</strong>, agus ansin déan leithdháileadh nua más gá. Úsáid <strong>Taifead aisíocaíocht bhreathnaithe</strong> chun airgead a cuireadh ar ais roimhe seo a thaifeadadh ón méid nár cuireadh i bhfeidhm.",
       "Oscail sonraisc eisithe i <strong>Sonraiscí</strong>. Roghnaigh <strong>Taifead díospóid</strong> agus tabhair an méid, an dáta, an chúis agus an fhoinse. Nuair a réitítear an díospóid, roghnaigh <strong>Réitigh an díospóid</strong> agus taifead dáta, chúis agus foinse na réitigh.",
+      "In <strong>Airgeadas</strong> › <strong>Admhálacha agus aisíocaíochtaí taifeadta</strong>, déan athbhreithniú ar iarratais atá ar feitheamh chun airgead faighte a thaifeadadh, íocaíocht nó creidmheas a chur i leith sonraisc, leithdháileadh iomlán a aisiompú nó aisíocaíocht a rinneadh cheana a thaifeadadh. Seiceáil an féichiúnaí, an tsuim agus an dáta, ansin deimhnigh nó diúltaigh don iarratas. Má tá athrú tagtha ar an mórleabhar, iarr athbhreithniú nua.",
       "Úsáideann an <strong>Sceideal conarthach</strong> i <strong>Airgeadas</strong> dátaí dlite taifeadta, leithdháileadh agus díospóidí chun a thaispeáint cad atá dlite. Taispeánann sé dátaí agus méideanna comhaontaithe."
     ]
   },
@@ -348,7 +367,8 @@
   "financeGeneralLedger": {
     "title": "Mórleabhar ginearálta",
     "text": [
-      "Oscail <strong>Finance › General ledger</strong> agus roghnaigh airgeadra agus dáta tosaithe. Cuir cuntais leis agus postáil na hiarmhéideanna tosaigh ar an dáta sin. Seiceáil na taifid agus na rátaí malairte sula bpostálann tú. Aisiompaigh iontrálacha de réir mar is gá agus dún an tréimhse a ndearnadh athbhreithniú uirthi."
+      "Oscail <strong>Finance › General ledger</strong> agus roghnaigh airgeadra agus dáta tosaithe. Cuir cuntais leis agus postáil na hiarmhéideanna tosaigh ar an dáta sin. Seiceáil na taifid agus na rátaí malairte sula bpostálann tú. Aisiompaigh iontrálacha de réir mar is gá agus dún an tréimhse a ndearnadh athbhreithniú uirthi.",
+      "Déan athbhreithniú ar mholtaí ó chláir sa mhórleabhar ginearálta. Seiceáil taifid foinse nár postáladh roimh an dúnadh agus taifead aon choigeartú níos déanaí i dtréimhse oscailte."
     ]
   }
 }

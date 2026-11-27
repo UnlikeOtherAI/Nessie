@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FinanceCashCommandSchema } from '@nessie/schemas/finance-cash'
 import { useCashPage } from '../../../../facades/finance-cash/api'
-import { bankDate, bankDecisionModel, bankInstant, bankPath, bankStatementModel, type BankDecision } from '../../../../facades/finance-cash/bank-model'
+import { bankDate, bankDecisionModel, bankInstant, bankListPath, bankStatementModel, type BankDecision } from '../../../../facades/finance-cash/bank-model'
 import { downloadAuthedPath } from '../../../../lib/uploads'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
@@ -18,7 +18,7 @@ import { useBankMutation } from './useBankMutation'
 
 const commandFor = { close: 'statementClose', reopen: 'statementReopen', correct: 'statementCorrect' } as const
 
-export function BankStatementDetails({ id }: { id: string }) {
+export function BankStatementDetails({ id, accountId }: { id: string; accountId?: string }) {
   const { t, i18n } = useTranslation('finance')
   const { t: common } = useTranslation('common')
   const locale = i18n.language
@@ -28,7 +28,8 @@ export function BankStatementDetails({ id }: { id: string }) {
   const decision = selected?.decision
   const [values, setValues] = useState<Record<string, string>>({})
   const [problem, setProblem] = useState<unknown>()
-  const query = useCashPage('reconciliation', 1, '', { statementView: 'statements', statementId: id })
+  const query = useCashPage('reconciliation', 1, '', { statementView: 'statements', statementId: id,
+    ...(accountId && { accountId }) })
   const row = query.data?.rows[0]
   const statement = row?.statement
   const model = row && statement ? bankStatementModel(row, locale, t) : undefined
@@ -55,7 +56,7 @@ export function BankStatementDetails({ id }: { id: string }) {
   }
   return <div className="flex h-full min-h-0 min-w-0 flex-col" data-nessie-private>
     <ScreenHeader title={t('bank.statement')} leading={<Icon name="credits" size="lg" />}
-      onBack={() => { void open(bankPath + '?tab=statements') }}
+      onBack={() => { void open(bankListPath('statements', accountId)) }}
       actions={canWrite ? model?.decisions.map((action, index) => ({ id: action, label: t('bank.action.' + action),
         primary: index === 0, priority: 100 - index, onSelect: () => request(action) })) : []} />
     <PageBody>
@@ -82,7 +83,7 @@ export function BankStatementDetails({ id }: { id: string }) {
             <div className="flex flex-wrap gap-2">
               {(['unmatched', 'matched'] as const).map(tab => <button key={tab} type="button"
                 className="admin-button admin-button-secondary" onClick={() => {
-                  if (query.canUse()) void open(bankPath + '?tab=' + tab + '&statement=' + id)
+                  if (query.canUse()) void open(bankListPath(tab, accountId, id))
                 }}>{t('bank.statementLines.' + tab)}</button>)}
             </div>
           </Section>

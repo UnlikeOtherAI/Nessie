@@ -19,7 +19,7 @@ check both. The rules are in [paired agents](../standards/paired-agents.md#finan
 | Class | Meaning |
 | --- | --- |
 | Program | A tool saves it; the person can see and undo it |
-| Proposed | A program proposes and the person approves a correlated request. None on this branch |
+| Proposed | A program opens a saved request. The person reviews its terms, and the program can look up the decision and the resulting record. |
 | Handoff | Navigation only: `FINANCE_PERSON_REQUIRED` with the current record and page. Nothing is queued; read the record again to see whether it was done |
 | Unavailable | No tool and no handoff |
 
@@ -31,14 +31,17 @@ chooses a side. `saveFinanceCash` refuses a paired actor's posting itself.
 
 | Command (`nessie_finance_cash_save`) | Class | Policy action |
 | --- | --- | --- |
-| `receipt`, `editReceipt`, `setReceiptLines` | Program | cash create |
-| `matchReceipt`, `detachReceipt`, `match` | Program | cash link |
+| `receipt`, `editReceipt`, `setReceiptLines` | Program | cash view and edit |
+| `categoriseReceipt` | Program | cash view and edit, plus create on a posted expense. The request names the exact linked entry and receipt revision. |
+| `matchReceipt`, `detachReceipt` | Program | cash view and link |
+| `match` | Program | cash link |
 | `supplier`, `createTemplate`, `editTemplate`, `archiveTemplate` | Program | cash create |
 | `renameAccount`, `archiveAccount`, `reactivateAccount` | Program | cash create |
 | `schedule`, `editSchedule`, `pauseSchedule`, `resumeSchedule`, `skipSchedule`, `stopSchedule` | Program | cash create |
 | `preferences` | Program | cash create |
 | `account` (opening balance), `entry`, `transfer`, `reverseEntry` | Handoff (posting) | |
-| `postReceipt`, `voidReceipt`, `postScheduled` | Handoff (posting) | |
+| `postReceipt` | Proposed | The approving person needs cash view and create. The proposal keeps the reviewed account, date, amount, revision and file digest. |
+| `voidReceipt`, `postScheduled` | Handoff (posting) | |
 | `statementImport`, `import` | Handoff (permanent bank evidence) | |
 | `statementClose`, `statementReopen`, `statementCorrect` | Handoff (sign-off) | |
 
@@ -61,7 +64,7 @@ chooses a side. `saveFinanceCash` refuses a paired actor's posting itself.
 | Invoice or credit email send and record | Handoff | preparation page |
 | Books ownership declaration and retirement | Handoff | Apps |
 | CRM namespace transition | Unavailable (installation operator route) | |
-| General ledger, journals, accounting statements | Unavailable: not on this branch | |
+| General ledger setup, chart accounts, journal postings and reversals, period close | Proposed | `nessie_finance_ledger_propose` and General ledger |
 | In-house agents (`finance_native_read`, `finance_native_recover`) | Unavailable: handlers exist, no catalogue entry or runtime adapter | |
 
 ## Tool inventory
@@ -78,6 +81,8 @@ Policy is the person's `finance_*` Access rule. `r` is `finance_read`, `w` is
 | `cash_save` | write | w | cash create or link | `{ key, resultId }`, or a handoff |
 | `change_get` | read | r | cash view | whether your `key` committed |
 | `receipt_get` | read | r | cash view | receipt, lines, movement, history |
+| `receipt_category_get` | read | r | cash view | saved category and current suggestion for the receipt |
+| `receipt_category_suggest` | write | r w | cash view and edit | the configured model's reading or the reason a suggestion is unavailable. A separate `categoriseReceipt` accepts or changes the category. |
 | `receipt_match_list` | read | r w | cash view, link | match candidates |
 | `statement_review` | read | r w | cash view, link | parsed rows and problems; nothing imported |
 | `file_get` | read | r | cash view | receipt or statement original; no public address |
@@ -91,6 +96,9 @@ Policy is the person's `finance_*` Access rule. `r` is `finance_read`, `w` is
 | `report_get` | read | r | cash view | period report or today's balances |
 | `report_export` | write | r w | cash view, create | frozen export id |
 | `report_download` | read | r w | cash view, create | CSV or JSON |
+| `ledger_get` | read | r | cash view plus policies for source or close review | chart, pinned statements, journal detail, or saved-source coverage |
+| `ledger_propose` | write | r w | cash view plus source policies where applicable | frozen proposal, human review address, and receipt address after approval |
+| `proposal_get`, `proposal_cancel` | read, write | r, r w | current proposal view policies | status, retained approval receipt, and General ledger links |
 | `client_capability_get` | read | r c | CRM access | binding and record types |
 | `client_search` | read | r c | CRM access | permitted clients |
 | `client_get` | read | r c | CRM access | one current client |

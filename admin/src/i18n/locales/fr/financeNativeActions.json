@@ -183,7 +183,6 @@
       "issued": "Émis"
     },
     "unavailable": "Impossible d’ouvrir la préparation. Vérifiez l’accès aux enregistrements d’origine, puis réessayez.",
-    "help": "Téléchargez le PDF figé, liez la preuve des faits survenus hors de Nessie, puis confirmez l’émission une fois les preuves requises enregistrées.",
     "downloadPdf": "Télécharger le PDF figé",
     "openIssued": "Ouvrir le document émis",
     "finalize": "Finaliser l’émission",
