@@ -12,11 +12,15 @@ import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse 
 import type { RouteDeps } from './types.js'
 
 const params = z.object({ proposalId: z.string().uuid().transform(value => value.toLowerCase()) }).strict()
-const review = z.object({ decision: z.enum(['approved', 'declined']), intentHash: z.string().regex(/^[0-9a-f]{64}$/) }).strict()
+const review = z.object({ decision: z.enum(['approved', 'declined']),
+  intentHash: z.string().regex(/^[0-9a-f]{64}$/) }).strict()
 const empty = z.object({}).strict()
 
 /** Re-admit the stored program's exact team. The check never becomes the effect's actor. */
-const verifyOrigin = (deps: RouteDeps, human: AuthorizedActionContext): FinanceProposalGrantCheck => async credentialId => {
+const verifyOrigin = (deps: RouteDeps, human: AuthorizedActionContext): FinanceProposalGrantCheck =>
+  async credentialId => verifyCredentialTeam(deps, human, credentialId)
+
+async function verifyCredentialTeam(deps: RouteDeps, human: AuthorizedActionContext, credentialId: string) {
   const prisma = deps.prisma
   const credential = await prisma.agentAccessCredential.findFirst({ where: { id: credentialId,
     userId: human.actor.actorId, revokedAt: null, expiresAt: { gt: new Date() } } })
@@ -60,7 +64,8 @@ export function registerFinanceProposalRoutes(app: FastifyInstance, deps: RouteD
     if (!target || !parse(empty, request.query, reply)) return undefined
     const body = parse(review, request.body, reply)
     if (!body) return undefined
-    return (await financeProposalFor(deps.prisma, actor, target.proposalId)).decide(deps.prisma, actor, target.proposalId,
-      body.decision, body.intentHash, verifyOrigin(deps, actor))
+    const service = await financeProposalFor(deps.prisma, actor, target.proposalId)
+    return service.decide(deps.prisma, actor, target.proposalId, body.decision, body.intentHash,
+      verifyOrigin(deps, actor))
   }))
 }

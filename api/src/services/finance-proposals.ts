@@ -30,6 +30,8 @@ export type FinanceProposalAction<Command, Review, Receipt> = {
   receipt: z.ZodType<Receipt>
   view: FinanceNativeRequirement & { action: 'view' }
   normalize: (command: Command) => Command
+  /** Commands that carry their own canonical operation key keep it through approval. */
+  keyOf?: (command: Command) => string
   readReview: (db: FinanceProposalDb, scope: Scope, command: Command, actor: AuthorizedActionContext) => Promise<Review>
   lockReview: (tx: Prisma.TransactionClient, scope: Scope) => Promise<void>
   apply: (db: PrismaClient, human: AuthorizedActionContext, key: string, command: Command,
@@ -49,8 +51,9 @@ async function granted(db: FinanceProposalDb, actor: AuthorizedActionContext, cr
     OR: [{ allTeams: true, reachedOrgIds: { has: organizationId } }, { organizationId, teamId },
       { organizationId, teams: { some: { teamId } } }],
   }, select: { tokenVersion: true, resourceTeamId: true, user: { select: { tokenVersion: true } } } })
+  const teamReferences = [teamId, actor.actionContext.uoaIdentity?.teamId]
   if (!credential || credential.tokenVersion !== credential.user.tokenVersion
-    || credential.resourceTeamId && ![teamId, actor.actionContext.uoaIdentity?.teamId].includes(credential.resourceTeamId))
+    || credential.resourceTeamId && !teamReferences.includes(credential.resourceTeamId))
     throw new FinanceNativeAccessError('authority_denied')
 }
 
@@ -69,14 +72,16 @@ const stateOf = (row: ApprovalRequest, hasReceipt: boolean): Status => {
 }
 
 /** A proposal owns a decision and immutable receipt. The domain owns all economic rules and effects. */
-export function createFinanceProposalService<Command extends Prisma.InputJsonObject, Review extends Prisma.InputJsonObject,
+export function createFinanceProposalService<Command extends Prisma.InputJsonObject,
+  Review extends Prisma.InputJsonObject,
   Receipt extends Prisma.InputJsonObject>(domain: FinanceProposalAction<Command, Review, Receipt>) {
   const intent = z.object({ command: domain.command, review: domain.review }).strict()
   const stored = z.object({ intent, receipt: domain.receipt.nullable() }).strict()
-  const own = (actor: AuthorizedActionContext) => ({ ...scopeOf(actor.tenant), action: domain.action,
-    requiredApproverUserId: actor.actor.actorId,
-    ...(actor.actionContext.agentCredentialId ? { agentAccessCredentialId: actor.actionContext.agentCredentialId } : {}),
-  })
+  const own = (actor: AuthorizedActionContext) => {
+    const agentAccessCredentialId = actor.actionContext.agentCredentialId
+    return { ...scopeOf(actor.tenant), action: domain.action, requiredApproverUserId: actor.actor.actorId,
+      ...(agentAccessCredentialId ? { agentAccessCredentialId } : {}) }
+  }
   const find = async (db: FinanceProposalDb, actor: AuthorizedActionContext, id: string) => {
     const row = await db.approvalRequest.findFirst({ where: { ...own(actor), id } })
     if (!row) throw new FinanceCashError('not_found')
@@ -89,7 +94,8 @@ export function createFinanceProposalService<Command extends Prisma.InputJsonObj
     if (!row.argsHash || row.argsHash !== hashJsonValue(content.intent) || !row.teamId || !row.toolCallId
       || !row.requiredApproverUserId)
       throw new FinanceCashError('conflict')
-    return { ...content, teamId: row.teamId, key: row.toolCallId, intentHash: row.argsHash, approverId: row.requiredApproverUserId }
+    return { ...content, teamId: row.teamId, key: row.toolCallId, intentHash: row.argsHash,
+      approverId: row.requiredApproverUserId }
   }
   const project = (row: ApprovalRequest) => {
     const body = readStored(row)
@@ -105,9 +111,11 @@ export function createFinanceProposalService<Command extends Prisma.InputJsonObj
   }
   const read = (db: PrismaClient, actor: AuthorizedActionContext, id: string) =>
     readFor(db, actor, async () => project(await find(db, actor, id)))
-  const list = (db: PrismaClient, actor: AuthorizedActionContext, filter: Prisma.ApprovalRequestWhereInput['resumeState']) =>
+  const list = (db: PrismaClient, actor: AuthorizedActionContext,
+    filter: Prisma.ApprovalRequestWhereInput['resumeState']) =>
     readFor(db, actor, async () => (await db.approvalRequest.findMany({ where: { ...own(actor), status: 'pending',
-      expiresAt: { gt: new Date() }, resumeState: filter }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 25 })).map(project))
+      expiresAt: { gt: new Date() }, resumeState: filter },
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 25 })).map(project))
 
   const open = (db: PrismaClient, actor: AuthorizedActionContext, operationKey: string, input: Command) =>
     readFor(db, actor, async () => {
@@ -117,10 +125,12 @@ export function createFinanceProposalService<Command extends Prisma.InputJsonObj
       const scope = scopeOf(actor.tenant)
       const key = operationKey.toLowerCase()
       const command = domain.command.parse(domain.normalize(domain.command.parse(input)))
+      if (domain.keyOf && domain.keyOf(command) !== key) throw new FinanceCashError('conflict')
       const previous = async (source: FinanceProposalDb) => {
         const row = await source.approvalRequest.findFirst({ where: { ...own(actor),
           action: { in: [...FINANCE_PROPOSAL_APPROVAL_ACTIONS] }, toolCallId: key } })
-        if (row && (row.action !== domain.action || hashJsonValue(readStored(row).intent.command) !== hashJsonValue(command)))
+        if (row && (row.action !== domain.action
+          || hashJsonValue(readStored(row).intent.command) !== hashJsonValue(command)))
           throw new FinanceCashError('conflict')
         return row
       }
@@ -134,7 +144,7 @@ export function createFinanceProposalService<Command extends Prisma.InputJsonObj
         requester: { agentAccessCredentialId: credentialId, requiredApproverUserId: actor.actor.actorId },
         action: domain.action, reason: domain.reason, toolCallId: key, argsHash: hashJsonValue(content),
         resumeState: { intent: content, receipt: null }, lockKey: 'finance-proposal:' + credentialId,
-        matches: () => false, findExisting: previous,
+        matches: () => false, findExisting: previous, pendingActions: FINANCE_PROPOSAL_APPROVAL_ACTIONS,
         prepare: async tx => {
           await domain.lockReview(tx, scope)
           await inspect.lockForCommit(tx)
@@ -153,7 +163,8 @@ export function createFinanceProposalService<Command extends Prisma.InputJsonObj
     readFor(db, actor, async () => {
       const program = actor.actionContext.agentCredentialId
       if (Boolean(program) !== (decision === 'cancelled') || actor.actor.actorType !== 'user'
-        || actor.actionContext.agentId || actor.actionContext.toolId) throw new FinanceNativeAccessError('authority_denied')
+        || actor.actionContext.agentId || actor.actionContext.toolId)
+        throw new FinanceNativeAccessError('authority_denied')
       if (program) await granted(db, actor, program)
       const row = await find(db, actor, id)
       const initial = project(row)
@@ -162,7 +173,8 @@ export function createFinanceProposalService<Command extends Prisma.InputJsonObj
       if (initial.status === desired) return initial
       if (initial.status !== 'pending') throw new FinanceCashError('conflict')
       const inspect = await prepareFinanceNativeAccess(db, actor, domain.view)
-      const pending = (now: Date) => ({ id, status: 'pending' as const, expiresAt: { gt: now }, argsHash: initial.intentHash })
+      const pending = (now: Date) => ({ id, status: 'pending' as const, expiresAt: { gt: now },
+        argsHash: initial.intentHash })
       if (decision !== 'approved') {
         await db.$transaction(async tx => {
           await inspect.lockForCommit(tx)
@@ -180,17 +192,19 @@ export function createFinanceProposalService<Command extends Prisma.InputJsonObj
         await checkOriginalGrant(credentialId)
         const content = readStored(row).intent
         const scope = scopeOf(actor.tenant)
-        await domain.apply(db, actor, id, content.command, {
+        const operationKey = domain.keyOf?.(content.command) ?? id
+        await domain.apply(db, actor, operationKey, content.command, {
           check: async (tx, replaying) => {
+            // Revocation can also retire pending approvals. Lock the original grant before the approval row.
+            await inspect.lockForCommit(tx)
+            await lockGrant(tx, credentialId, initial.teamId)
+            await granted(tx, actor, credentialId)
+            await inspect.consume(tx)
             await tx.$queryRaw`SELECT id FROM approval_requests WHERE id = ${id}::uuid FOR UPDATE`
             const current = project(await find(tx, actor, id))
             if (current.intentHash !== initial.intentHash) throw new FinanceCashError('conflict')
             if (replaying && current.status === 'completed') return
             if (replaying || current.status !== 'pending') throw new FinanceCashError('conflict')
-            await inspect.lockForCommit(tx)
-            await lockGrant(tx, credentialId, initial.teamId)
-            await granted(tx, actor, credentialId)
-            await inspect.consume(tx)
             const review = await domain.readReview(tx, scope, content.command, actor)
             if (hashJsonValue(review) !== hashJsonValue(content.review)) throw new FinanceCashError('conflict')
           },

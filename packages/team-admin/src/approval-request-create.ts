@@ -388,6 +388,8 @@ export const createApprovalRequestOnce = async (
     lockKey: string
     /** Find an exact previously opened intent, including terminal decisions, under the same lock. */
     findExisting?: (tx: Prisma.TransactionClient) => Promise<ApprovalRequest | null>
+    /** Related action types counted together for this requester's pending ceiling. */
+    pendingActions?: readonly ApprovalAction[]
     /** True when an existing pending approval is for the same thing. */
     matches: (pending: PendingApprovalMatch) => boolean
     /**
@@ -416,7 +418,7 @@ export const createApprovalRequestOnce = async (
 
     const pending = await tx.approvalRequest.findMany({
       where: {
-        action: input.action,
+        action: input.pendingActions ? { in: [...input.pendingActions] } : input.action,
         organizationId: input.actorContext.tenant.organizationId,
         status: 'pending',
         ...('agentAccessCredentialId' in requester
