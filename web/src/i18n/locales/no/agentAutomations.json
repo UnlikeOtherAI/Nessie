@@ -7,6 +7,7 @@
       "Agentens side → <strong>Utløsere</strong>: alt som vekker denne agenten, med engangsplanlagte kjøringer som allerede har gått, vist under <strong>Ferdig</strong>. <strong>Spør … om en ny plan</strong> åpner samtalen din med agenten, som selv kan sette opp en plan; <strong>Legg til en utløser selv</strong> åpner skjemaet for alle typer utløsere.",
       "<strong>Admin</strong> → <strong>Automatisering</strong> → <strong>Tidsplaner og utløsere</strong>: alle utløsere i teamet, med filtre for agent, prosjekt, type og status.",
       "Samtalen med din <strong>Personlige assistent</strong> → <strong>Utløsere</strong>: utløserne du har satt opp for din egen assistent. Bare du ser dem.",
+      "I en kanal åpner du <strong>Detaljer</strong> → <strong>Automatisering</strong> for å se hva som er satt opp for kanalen.",
       "Innstillingene for en kolonne på en prosjekttavle, en dokumentmappe og e-postinnstillingene for en postboks tilbyr utløserne som hører til der: endring av sak, endring av dokument og e-post mottatt."
     ]
   },
@@ -49,8 +50,8 @@
     "title": "Planlegg fra en samtale",
     "items": [
       "Be en hvilken som helst agent om å gjøre noe senere eller gjentatt. Den spør etter tidssonen din hvis den ikke kjenner den.",
-      "Be den om å sende en nøyaktig melding på et fastsatt tidspunkt – en påminnelse, et notat til teamet – og den lagrer meldingen ord for ord.",
-      "Spør «Hva har du planlagt?» for å få en liste, og be den avbryte en for å stoppe den. De vises også under agentens utløsere."
+      "For en påminnelse eller et teamnotat oppgir du nøyaktig tekst, mål, tidspunkt og tidssone. Be for eksempel agenten legge ut «Vennligst send oppdateringene dine» her hver fredag kl. 15:00 Europe/London. Alle i en delt kanal får samme innlegg samtidig.",
+      "Spør «hva har du planlagt?» for å sjekke den lagrede teksten og neste levering. Tidsplanene vises også under agentens utløsere. Hvis du vil endre ordlyden i en nøyaktig melding, ber du agenten avbryte den og lagre erstatningen."
     ]
   },
   "manage": {
@@ -62,6 +63,22 @@
       "På en agents fane <strong>Utløsere</strong> vises alltid alle aktive utløsere, over de ferdige. Listen over ferdige er delt i sider; bytt side nederst. Under <strong>Automatisering</strong> viser filteret <strong>Ferdig</strong> dem for hele teamet.",
       "<strong>Slett utløser</strong> fjerner den for godt. En utløser som allerede har kjørt, kan ikke slettes; sett den på pause i stedet.",
       "Når en plan stopper av seg selv, forklarer siden hvorfor og hva du bør gjøre. <strong>Autoriser på nytt</strong> starter den igjen som deg når du har rettet årsaken."
+    ]
+  },
+  "history": {
+    "title": "Sjekk hvorfor en utløser ble eller ikke ble kjørt",
+    "steps": [
+      "Åpne utløseren etter navn. For en tidsplan eller et intervall sjekker du <strong>Neste kjøring</strong>. En utløser kan være <strong>På</strong> selv om siste kjøring mislyktes, så sjekk også siste resultat.",
+      "Under <strong>Nylige leveranser</strong> finner du tidspunktet og kilden til forsøket. <strong>Levert</strong> betyr at en kjøring startet. Sjekk kjøringsstatusen og målkonversasjonen for resultatet. <strong>Mislyktes</strong> for en levering betyr at kjøringen ikke kunne starte. <strong>Hoppet over</strong> kan bety at det ikke var noe å gjøre, eller at den forrige kjøringen fortsatt pågikk. Les årsaken ved siden av resultatet når en vises.",
+      "For et eldre forsøk bruker du <strong>Neste side</strong> eller endrer <strong>Elementer per side</strong>. Hvis utløseren trenger oppmerksomhet, følger du instruksjonene på siden før du prøver igjen."
+    ]
+  },
+  "subscriptions": {
+    "title": "Få en agents oppdateringer på e-post",
+    "steps": [
+      "På siden til en delt agent åpner du <strong>Tilgang</strong> og slår på <strong>E-post meg det den sender</strong>. Bryteren er tilgjengelig for agenter som har tillatelse til å sende e-post til abonnenter.",
+      "Når agenten sender en oppdatering til abonnenter, kommer den fra agentens egen e-postadresse. Hvis oppdateringen bruker materiale som ikke alle abonnentene kan lese, ber agenten om en gjennomgang i samtalen før den sender.",
+      "Gå tilbake til <strong>Tilgang</strong> og slå av bryteren for å stoppe oppdateringene dine. Hver lagkamerat administrerer sitt eget abonnement."
     ]
   },
   "words": {

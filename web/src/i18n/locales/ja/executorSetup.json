@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computerは、お使いのコンピューターをNessieに接続します。インストールは、そのコンピューターのファイルとプログラムを使うOSアカウントで行ってください。",
+  "intro": "作業を行うマシンに、使いたいフォルダーとプログラムを所有するアカウントでNessie Computerをインストールします。Nessieチームに接続します。Nessieプラットフォーム自体のホスティングは、別のエンタープライズ設定です。",
   "downloads": "ダウンロード",
   "guide": "Nessie Computer のインストール",
   "macos": {
@@ -9,19 +9,53 @@
   },
   "windows": {
     "heading": "Windows向けNessie Computer",
-    "body": "Windows 10 22H2 以降の x64 版が必要です。MSI を開いてインストールを許可し、スタートメニューから Nessie Computer を起動します。アイコンは通知領域の非表示アイコンに入っている場合があります。"
+    "body": "Windows 10 22H2以降、x64が必要です。MSIを開き、承認する前に公開元がUnlikeOtherAI s.r.o.であることを確認します。スタートからNessie Computerを開きます。アイコンは通知領域の隠しアイコンにある場合があります。"
   },
-  "linux": "リリースページから対応する Linux パッケージをダウンロードし、保存先のフォルダーでコマンドを実行してください。",
+  "linux": "x64パッケージをダウンロードし、保存したフォルダーからコマンドを実行します。Linuxの設定にはコマンドラインを使います。",
   "debianHeading": "DebianとUbuntu",
   "fedoraHeading": "Fedora",
-  "linuxServices": "Linuxのバックグラウンドサービスには、systemdが必要です。パッケージにはランタイムが含まれます。APTまたはDNFは、依存関係としてGitとtmuxもインストールします。",
+  "linuxServices": "Fedoraではx64 RPMを使います。Linuxのバックグラウンドサービスにはsystemdが必要です。パッケージにはランタイムが含まれ、APTまたはDNFがGitとtmuxをインストールします。",
   "cli": "インストール後、新しいターミナルを開いてコマンドを確認してください。",
   "pair": {
     "heading": "チームを接続する",
-    "intro": "アプリに表示されたコードを使って、Nessie の目的のチームにこのコンピューターを追加します。エージェントが作業する前にアクセス権限を確認してください。 独自のアドレスを持つ企業向けサーバーの場合は、「管理 › コンピューター」に表示されるアドレスをコピーしてください。",
-    "permissions": "新しいチームでは、UnlikeOtherAI、Claude Code、Codex、T3 Codeのアプリを実行できます。ほかのプログラムは、まずコンピューター上でご自身に確認されます。そこで「今回のみ許可」（今回のみ許可）、「常に許可」（常に許可）、「許可しない」（許可しない）のいずれかで回答します。コンピューターにインストールされたローカルアプリは、オフにしない限りすべて使用できます。フォルダー、プログラム、ウェブサイト、ローカルアプリは、このコンピューター上のアクセスでのみ設定され、Nessieが変更することはできません。チーム内でどの人とエージェントが利用できるかは、Nessieが決めます。変更は、再起動しなくても直ちに反映されます。",
+    "intro": "Nessieにサインインし、接続するチームを選びます。組織がNessieをホストしている場合は、サーバーアドレスの<strong>管理</strong> › <strong>コンピューター</strong> › <strong>コンピューターを追加</strong>を開きます。",
+    "permissions": "Nessie Computerでチームを選択して<strong>アクセス</strong>を開きます。<strong>フォルダー</strong>でエージェントが必要とするフォルダーを追加します。<strong>プログラム</strong>で<strong>これらのプログラムのみ</strong>を使い、アカウントで実行できるプログラムを制限します。そのチームの<strong>Webサイト</strong>と<strong>ローカルアプリ</strong>も確認します。コマンドラインでは、以下のアクセスコマンドを使います。Nessieでは、コンピューターの<strong>人</strong>タブと<strong>エージェント</strong>タブで、誰が使えるかを決めます。",
     "next": "次は、作業を割り当てます。<development>開発</development>では、エージェントにそのコンピューターを使わせ、チケットを送り、コーディングセッションに回答させる方法を説明しています。Codex、Claude Code、またはそこでホストしているモデルでエージェントを動かす場合は、<localModels>ご自身のコンピューター上のAIモデル</localModels>をご覧ください。",
-    "recovery": "同じチームを再度追加しても、既存の接続と権限は維持されます。接続が回復すると、キャンセルは自動的に完了します。Windows では、npm 経由でインストールした Claude Code と Codex が自動的に検出されます。"
+    "steps": [
+      "MacまたはWindowsでNessie Computerを開き、<strong>別のチームを追加</strong>を選びます。8桁のコードをコピーします。組織独自のサーバーでは、先に<strong>自分のNessieサーバー</strong>を選んでアドレスを入力します。Linuxでは、以下のコマンドを実行します。",
+      "Nessieで<strong>管理</strong> › <strong>コンピューター</strong>に移動して<strong>コンピューターを追加</strong>を選ぶか、ペアリングダイアログで<strong>Nessieを開いて完了</strong>を選びます。",
+      "コードを入力して<strong>続行</strong>を選びます。コンピューター名と選択したチームを確認して<strong>接続</strong>を選びます。コードは1回だけ使え、10分後に期限切れになります。期限切れの場合は、Nessie Computerで<strong>新しいコードを取得</strong>を選びます。",
+      "Nessie Computerを開いたままにし、Nessieが接続をテストしている間はマシンを起動したままにします。<strong>コンピューターが接続されました</strong>と表示されたら、表示されたフォルダーとプログラムを確認します。"
+    ],
+    "desktop": "WindowsまたはLinuxのNessie Desktopで、インストールタブに<strong>このコンピューターを接続</strong>が表示されている場合は、それを選んで使用中のマシンを接続します。"
   },
-  "startupHeading": "起動、状態、アップデート"
+  "startupHeading": "起動、状態、アップデート",
+  "reconnect": {
+    "title": "コンピューターをオンラインに戻す",
+    "text": [
+      "Nessieで<computers>コンピューター</computers>を開いてマシンを選びます。ステータスと最終確認時刻を確認します。"
+    ],
+    "terms": [
+      {
+        "term": "オフライン",
+        "meaning": "コンピューターを起動し、ネットワーク接続を確認してNessie Computerを開きます。影響を受けたチームを選びます。<strong>一時停止</strong>と表示される場合は<strong>再開</strong>を選びます。Nessie Computerから<strong>もう一度接続</strong>を求められた場合は、その指示に従います。Linuxでは<code>nessie-computer status</code>を使います。"
+      },
+      {
+        "term": "オフにしました",
+        "meaning": "Nessieで<strong>オフにする、または削除</strong>を開き、<strong>オンにする</strong>を選びます。コンピューターをローカルで一時停止した場合は、マシンで再開します。"
+      },
+      {
+        "term": "切断済み",
+        "meaning": "マシンをもう一度ペアリングします。以前の接続とその権限は再開できません。"
+      },
+      {
+        "term": "問題",
+        "meaning": "影響を受けたマシンでNessie Computerを開き、そのチームのメッセージを読みます。ローカル設定の変更に失敗した場合は、表示されたときに<strong>もう一度試す</strong>を使います。"
+      }
+    ],
+    "after": [
+      "すでに接続されているチームを追加すると、Nessie Computerは既存の接続を開き、その権限を維持します。オフライン中にペアリングをキャンセルした場合は、ダイアログを閉じられます。接続が戻るとキャンセルが完了します。"
+    ]
+  },
+  "startup": "MacとWindowsでは、サインイン時に起動したい場合は<strong>設定</strong> › <strong>サインイン時にNessie Computerを開く</strong>を使います。<strong>停止したらチームを再起動</strong>は、中断された接続を再起動します。一時停止したチームは、再開するまで一時停止したままです。"
 }

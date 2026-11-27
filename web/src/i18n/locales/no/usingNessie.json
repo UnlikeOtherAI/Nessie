@@ -1,0 +1,48 @@
+{
+  "sections": {
+    "navigation": {
+      "title": "Finn frem",
+      "text": [
+        "Når du åpner Nessie-adressen til teamet ditt, starter du i <strong>Kanaler</strong>. Bruk navigasjonen til venstre på en datamaskin, eller fanene nederst på en telefon, for å gå mellom områder. I en telefonnettleser kontrollerer du <strong>Mer</strong> hvis en fane ikke vises.",
+        "Gå tilbake til <strong>Kanaler</strong> for å <conversations>ta opp en samtale</conversations>, åpne <strong>Prosjekter</strong> for å <projects>finne et prosjekt</projects>, eller åpne <strong>Dokumenter</strong> for å <documents>finne en fil</documents>.",
+        "Bruk <strong>Nylige kanaler</strong> for å hoppe tilbake til en samtale du har besøkt. På en datamaskin bruker du <strong>Tilbake</strong> og <strong>Frem</strong> i topplinjen for å gå gjennom hvor du har vært."
+      ]
+    },
+    "search": {
+      "title": "Søk i teamet ditt",
+      "steps": [
+        "Åpne <strong>Søk</strong>. På en datamaskin bruker du topplinjen eller trykker på <strong>Ctrl+K</strong> (<strong>⌘K</strong> på Mac) når søkefeltet er synlig. I en telefonnettleser bruker du <strong>Søk</strong> i navigasjonen nederst.",
+        "Skriv inn minst to tegn. Bruk <strong>Full tekst</strong> når du vet hvilke ord du skal lete etter. Velg <strong>Semantisk</strong> for å beholde disse treffene og også finne meldinger, saker, dokumenter og minner etter betydning når det er tilgjengelig.",
+        "Velg et resultat for å åpne det. Fra resultatene i topplinjen velger du <strong>Se alle resultater</strong> for å åpne hele søkesiden."
+      ],
+      "after": [
+        "Søket kjører i det valgte teamet. Hvis du leter etter noe i et annet team, bytter du til det teamet og søker på nytt."
+      ]
+    },
+    "alerts": {
+      "title": "Ta igjen varsler",
+      "text": [
+        "<strong>Varsler</strong>-bjellen viser hva som trenger oppmerksomheten din, for eksempel omtaler, invitasjoner og forespørsler om godkjenning. På en datamaskin velger du den i topplinjen for å se nylige varsler, og velger deretter <strong>Vis alle</strong> for hele listen. På en telefon går du til <strong>Kanaler</strong> og trykker på bjellen i toppteksten for å åpne listen."
+      ],
+      "items": [
+        "Åpne et varsel for å merke det som lest og gå til elementet det gjelder.",
+        "Velg <strong>Kun uleste</strong> på siden <strong>Varsler</strong> for å se hva som gjenstår. Velg <strong>Merk alle som lest</strong> for å fjerne alle uleste varsler samtidig."
+      ],
+      "after": [
+        "For uleste samtaler og svar åpner du <strong>Uleste meldinger</strong> eller <strong>Tråder</strong> i <strong>Kanaler</strong>. Se <conversations>les og administrer samtaler</conversations> for disse kontrollene, eller <settings>Dine innstillinger</settings> for varselinnstillinger."
+      ]
+    },
+    "teams": {
+      "title": "Bytt til et annet team",
+      "text": [
+        "Velg ikonet eller navnet til det gjeldende teamet for å åpne <strong>Bytt team</strong>. Velg teamet du vil arbeide i. En hake markerer det gjeldende teamet. Hvis Nessie ber deg logge inn igjen, eller teamet ikke åpnes, ser du <switching>Bytte team</switching>."
+      ]
+    },
+    "help": {
+      "title": "Finn hjelp eller send tilbakemelding",
+      "text": [
+        "Søk i <docs>Nessie-dokumentasjonen</docs> etter trinn for en oppgave. Hvis du vil rapportere et problem eller foreslå en forbedring, åpner du kontomenyen og velger <strong>Send tilbakemelding</strong>. På en telefon finner du kontomenyen øverst i <strong>Kanaler</strong>."
+      ]
+    }
+  }
+}
