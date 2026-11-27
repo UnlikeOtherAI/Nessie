@@ -33,12 +33,22 @@
         "Odprite <strong>Tabele</strong> v Dokumentih in pritisnite <strong>Uvozi</strong>, ali uporabite <strong>Iz tega naredi tabelo</strong> pri datoteki v Dokumentih.",
         "Pod <strong>Kje je seznam?</strong> izberite <strong>Naloži datoteko</strong> za CSV ali Excel ali <strong>Izberi iz Dokumentov</strong>. Pri Excelu z več listi izberite enega pod <strong>Kateri list?</strong>.",
         "Pod <strong>Preverite stolpce</strong> si oglejte vsak stolpec: ali ga vključiti, njegovo ime in vrsto s tremi vzorčnimi vrednostmi. Nessie predlaga vrsto glede na vrednosti in razloži zakaj, na primer „Vse vrednosti so datumi, zato jih je mogoče razvrščati po datumu.“ Popravite, kar je napačno. <strong>Vključi vse</strong>, <strong>Ne vključi nobene</strong> in <strong>Poišči stolpec</strong> pomagajo pri širokih datotekah. Če datoteka nima vrstice z naslovi, izklopite <strong>Prva vrstica so naslovi</strong>. Prva vrstica se nato uvozi kot vrstica, stolpci pa se imenujejo Stolpec 1, Stolpec 2 in tako naprej, dokler jih ne preimenujete.",
-        "Vnesite <strong>Ime tabele</strong>, izberite, kdo jo lahko vidi in spreminja, ter pritisnite <strong>Uvozi</strong>.",
+        "Vnesite <strong>Ime tabele</strong>, izberite, kdo jo lahko vidi in spreminja, ter pritisnite gumb <strong>Uvozi</strong>, ki prikazuje število vrstic. Pred uvozom iz omejenega dokumenta preverite občinstvo tabele.",
         "Med uvozom lahko zapustite stran. Če izgubite dostop do ekipe, se uvoz ustavi. Že uvožene vrstice ostanejo v tabeli."
       ],
       "after": [
-        "Ko je končano, Nessie pove, koliko vrstic je bilo uvoženih. Vrstice z vrednostjo, ki ni ustrezala stolpcu, so preskočene: <strong>Poglej, zakaj</strong> našteje vsako z razlogom, <strong>Prenesi preskočene vrstice</strong> pa vam jih da v datoteki za popravilo.",
-        "Za dodajanje vrstic obstoječi tabeli jo odprite in v meniju <strong>Več</strong> izberite <strong>Uvozi vrstice</strong>. Vsak stolpec datoteke se ujame s stolpcem tabele ali pa se nastavi na <strong>Ne uvozi</strong> ali <strong>Nov stolpec</strong>."
+        "Ko je uvoz končan, preverite, koliko vrstic je bilo uvoženih ali preskočenih, nato izberite <strong>Odpri tabelo</strong>."
+      ]
+    },
+    "retryImport": {
+      "title": "Popravite in znova uvozite preskočene vrstice",
+      "steps": [
+        "Na rezultatu uvoza izberite <strong>Preveri zakaj</strong>, da preverite, katere vrednosti niso ustrezale svojim stolpcem. <strong>Prenesi preskočene vrstice</strong> vam napake prikaže kot CSV.",
+        "Preskočene zapise popravite v viru. Shranite datoteko, ki vsebuje samo te zapise in glave stolpcev. Že uvožene vrstice ostanejo v tabeli.",
+        "Odprite tabelo in izberite <strong>Več</strong> → <strong>Uvozi vrstice</strong>. Preverite, v kateri stolpec tabele gre vsak izvorni stolpec. Izberite <strong>Ne uvozi</strong>, da stolpec izpustite, ali <strong>Nov stolpec</strong>, da ga dodate."
+      ],
+      "after": [
+        "Če rezultat prikaže samo prve preskočene vrstice, pred ponovnim poskusom z izvirno datoteko preverite nadaljnje napake."
       ]
     },
     "edit": {

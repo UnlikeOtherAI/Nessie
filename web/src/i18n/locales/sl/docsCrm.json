@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Čemu služi",
     "text": [
-      "CRM je zapis vaše ekipe o osebah in podjetjih, s katerimi sodelujete: njihovi podatki, stopnja v življenjskem ciklu, pogovori, ki ste jih imeli, in kaj ste obljubili, da boste naredili naslednje. Vsak, ki piše kanalu, postane stik, zato se zapis sam polni, ko stranke pišejo. Agenti berejo in posodabljajo iste zapise kot oseba, za katero delajo."
+      "CRM je evidenca ljudi in podjetij, s katerimi dela vaša ekipa. Vsebuje njihove podrobnosti, stopnjo življenjskega cikla, pogovore in nadaljnja opravila. Ljudje, ki pišejo povezanim kanalom, postanejo stiki. Stik lahko povežete z obstoječo osebo ali iz stika ustvarite osebo."
     ]
   },
   "where": {
@@ -23,7 +23,7 @@
   "add": {
     "title": "Dodajte stike",
     "text": [
-      "Ljudje, ki pišejo enemu od vaših kanalov, se dodajo sami. Za dodajanje ostalih pritisnite <strong>+</strong> ob <strong>Stiki</strong> in izberite <strong>Dodaj stike</strong>."
+      "Ljudje, ki pišejo povezanemu kanalu, se prikažejo kot stiki. Če želite ljudi dodati sami, pritisnite <strong>+</strong> ob <strong>Stiki</strong> in izberite <strong>Dodaj stike</strong>."
     ],
     "steps": [
       "Pod <strong>Kako</strong> izberite <strong>Ročno</strong>, <strong>Uvoz</strong> ali <strong>Prilepi besedilo</strong>.",
@@ -48,7 +48,7 @@
     "title": "Delajte z zapisom osebe",
     "text": [
       "Odprite nekoga iz <strong>Oseb</strong>. <strong>Pregled</strong> prikazuje, kdo je, njihove naknadne naloge, zadnjo opombo in njihove odnose. <strong>Časovnica</strong> je zgodovina: pritisnite <strong>Dodaj opombo</strong> ali <strong>Zabeleži interakcijo</strong> za klic, sestanek ali e-pošto. <strong>Pogovori</strong> našteje vsak pogovor z njimi po kanalih, <strong>Podrobnosti</strong> pa hranijo njihova polja.",
-      "Pritisnite <strong>Dodaj naknadno opravilo</strong> za nekaj, kar je treba narediti pozneje; prikaže se v <strong>Clients</strong> › <strong>Naloge</strong>. Če želite izvedeti, kdaj se zapis spremeni, pritisnite gumb z očesom in izberite <strong>Spremljaj spremembe</strong>: povejte, katere spremembe štejejo, in ali naj vam sporoči ali pa povej agentu."
+      "Za nekaj, kar je treba opraviti pozneje, pritisnite <strong>Dodaj nadaljnje opravilo</strong>. Prikaže se v <strong>Stranke</strong> › <strong>Opravila</strong>."
     ],
     "figure": {
       "alt": "Zapis osebe v CRM z njenimi podatki, stopnjo življenjskega cikla, naknadnimi opravili in zadnjo opombo.",
@@ -68,7 +68,7 @@
     "title": "Ohranjajte zapise urejene",
     "items": [
       "<strong>Še ni v vašem CRM-ju</strong> našteva osebe, ki so vam pisale, vendar nimajo zapisa. Pritisnite <strong>Poveži</strong>, da jih pripnete k pravi osebi, ali <strong>Ustvari osebo</strong>.",
-      "Odprite <strong>Predloge za združitev</strong> pod <strong>Stiki</strong> ali uporabite kartico na <strong>Nadzorni plošči</strong>. Vsaka vrstica primerja stik z drugim stikom ali zapisom CRM. Njuni fotografiji sta na obeh straneh sredinskih puščic, z jasno vrzeljo in besedilom, ki sega navzven. Razlog, na primer ista telefonska številka, e-pošta ali ime, vam pomaga odločiti, ali se ujemata. <strong>Združi</strong> odpre pregled, kjer izberete, kateri stik obdržati; <strong>Razdruži</strong> razveljavi združitev. <strong>Poveži</strong> odpre stik, da izberete njegov zapis CRM. Gumb za zavrnitev odstrani predlog s seznama.",
+      "Odprite <strong>Predlogi za združitev</strong> pod <strong>Stiki</strong> ali uporabite kartico na <strong>Nadzorni plošči</strong>. Preverite, zakaj so bili zapisi združeni, na primer zaradi skupne telefonske številke, e-poštnega naslova ali imena. <strong>Združi</strong> odpre pregled, v katerem izberete, kateri stik obdržati. <strong>Razdruži</strong> razveljavi združitev. <strong>Poveži</strong> odpre stik, da lahko izberete njegov zapis CRM. Predlog opustite, da ga odstranite z odprtega seznama.",
       "Ko stranka v sporočilu omeni novo podrobnost – novega sodelavca, telefonsko številko –, se prikaže blok <strong>Najdeno v tem sporočilu</strong>, ki ponudi, da jo dodate. Pritisnite <strong>Dodaj</strong> ali jo zavrnite.",
       "<strong>Polja</strong> na vrhu Oseb in Podjetij omogočajo skrbniku ekipe ali lastniku, da doda polja po meri, na primer številko članstva ali datum pogodbe.",
       "Odprite osebo ali podjetje in izberite <strong>Izbriši</strong> med dejanji strani (pod <strong>Več</strong> na ozkih zaslonih). Potrdite, da ga odstranite iz aktivnih pogledov, ne da bi ga izbrisali. Pravila odnosov lahko brisanje preprečijo ali pa odstranijo tudi povezane zapise in povezave. Opombe so neodvisni zapisi: za njihovo posebno brisanje uporabite <strong>Odpri zapis</strong> pri vnosu na časovnici.",
@@ -115,8 +115,39 @@
     "items": [
       "Seznami in stiki pripadajo izbrani ekipi. Druga ekipa v vaši organizaciji jih ne vidi.",
       "Združevanje stikov zahteva upravljavca vsakega kanala, po katerem so stiki prišli.",
-      "Uvoz nikoli nikomur ne pošlje sporočila. Trženje doseže ljudi šele, ko je njihovo soglasje potrjeno v njihovem zapisu.",
-      "Spremljanje zapisa porabi kredite vaše ekipe, da preverja spremembe, ko prispejo."
+      "Uvoz nikoli nikomur ne pošlje sporočila. Trženje doseže ljudi šele, ko je njihovo soglasje potrjeno v njihovem zapisu."
+    ]
+  },
+  "watch": {
+    "title": "Spremljajte spremembe zapisa CRM",
+    "steps": [
+      "Odprite zapis, izberite gumb z očesom, nato izberite <strong>Spremljaj spremembe</strong>.",
+      "Pod <strong>Kaj iščete?</strong> opišite pomembne spremembe.",
+      "Pod <strong>Koga je treba obvestiti?</strong> izberite <strong>Sporoči meni</strong> za sporočilo v pogovoru z osebnim pomočnikom ali <strong>Povej agentu</strong> in izberite agenta.",
+      "Izberite <strong>Začni spremljanje</strong>. Spremljanje od takrat preverja nove spremembe in ob njihovem prihodu uporablja kredite vaše ekipe."
+    ],
+    "after": [
+      "Uporabite <strong>Začasno ustavi spremljanje</strong>, da zaustavite preverjanja, in <strong>Nadaljuj spremljanje</strong>, da jih znova začnete. Spremembe, izvedene med zaustavitvijo, se preskočijo.",
+      "Če vidite <strong>Spremljanje se znova poskuša</strong>, bo Nessie preverila znova samodejno. Če je treba vaš dostop obnoviti, se znova prijavite, odprite zapis in izberite <strong>Shrani in nadaljuj</strong>. Če izbrani agent ni na voljo, izberite drugega ali preklopite na <strong>Sporoči meni</strong>.",
+      "Če je nekdo med vašim urejanjem shranil novejše nastavitve, izberite <strong>Znova naloži najnovejše nastavitve</strong>. S tem zamenjate neshranjene spremembe."
+    ]
+  },
+  "affiliations": {
+    "title": "Zabeležite položaj nekoga v podjetju",
+    "text": [
+      "Zvezo uporabite za beleženje vloge, naziva delovnega mesta ali datumov. Oseba ima lahko več položajev, tudi v istem podjetju. Ta vodnik velja, ko je v vašem CRM nastavljen tip zapisa zveze."
+    ],
+    "steps": [
+      "Odprite podjetje v <strong>Stranke</strong> › <strong>Podjetja</strong> › <strong>Vse</strong>, nato odprite <strong>Osebe</strong> in izberite <strong>Dodaj zvezo</strong>.",
+      "Pod <strong>Oseba</strong> izberite <strong>Izberi zapis</strong> in izberite osebo. <strong>Ime</strong> se začne z njenim imenom. Uredite ga, če želite za položaj drugačno oznako.",
+      "Vnesite podrobnosti položaja, na primer <strong>Vloga</strong>, <strong>Naziv delovnega mesta</strong> in <strong>Začetni datum</strong>, nato izberite <strong>Dodaj zvezo</strong>.",
+      "Če želite pregledati položaje osebe, odprite njen zapis in pojdite na <strong>Zveze</strong>. Ko se položaj konča, ga odprite, vnesite <strong>Končni datum</strong> in izberite <strong>Končaj zvezo</strong>. Končni datum mora biti na začetni datum ali poznejši."
+    ]
+  },
+  "createRecovery": {
+    "title": "Obnovite prekinjeno ustvarjanje zapisa",
+    "text": [
+      "Če pogovorno okno za ustvarjanje pravi, da zahteva čaka na rezultat, v njem uporabite <strong>Poskusi znova</strong>. Nessie preveri isto zahtevo in ohrani njene podrobnosti zaklenjene, dokler ne pozna rezultata. Pred ustvarjanjem novega zapisa počakajte na izvirni rezultat."
     ]
   }
 }

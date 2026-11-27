@@ -39,7 +39,7 @@
         "<strong>Spreadsheeti</strong> postanejo datoteke .xlsx z zadnjo shranjeno različico in so na računalniku samo za branje. Urejajte jih v Nessie."
       ],
       "after": [
-        "Ne kopira se: lastni dokumenti agentov, dokumenti, deljeni z vami posamično, arhivirani dokumenti, povezave in bližnjice ter datoteke, večje od 5 GB. Nov spreadsheet se prikaže, ko se shrani njegova prva različica."
+        "Mapa izpušča lastne dokumente agentov, dokumente, ki jih lahko berete samo prek posamezne skupne rabe, arhivirane dokumente, povezave, bližnjice, žične modele in datoteke, večje od 5 GB. Spremembe preglednic dosežejo mapo, ko je shranjena naslednja različica."
       ]
     },
     "decide": {
@@ -48,12 +48,20 @@
         "Sinhronizacija večino stvari uredi sama. Kadar ne more, stran Sinhronizacija prikaže <strong>Potrebuje vas</strong>, opomba v Dokumentih pa pravi, da sinhronizacija potrebuje vas."
       ],
       "items": [
-        "<strong>Potrebna vaša odločitev</strong> – datoteka je bila spremenjena na obeh mestih hkrati. Obe različici se ohranita. Pritisnite <strong>Ohrani mojo</strong>, <strong>Ohrani Nessiejevo</strong> ali <strong>Odpri dokument</strong>, da najprej pogledate.",
-        "<strong>Brisanja, ki čakajo na vas</strong> – veliko datotek je bilo na računalniku izbrisanih naenkrat. Nessie jih hrani, dokler ne izberete <strong>Vrni datoteke</strong> ali <strong>Izbriši tudi v Nessie</strong>.",
-        "<strong>Opombe sinhronizacije</strong> – kaj je sinhronizacija uredila sama, na primer urejanje datoteke samo za branje, ohranjeno ob njej. Pritisnite <strong>Zavrzi</strong>, ko ga preberete."
+        "<strong>Potrebna je vaša odločitev</strong> — če sprememb na obeh straneh ni mogoče združiti, različica Nessie ostane na prvotni poti, vaša sprememba pa se shrani kot kopija v sporu. Uporabite <strong>Odpri dokument</strong>, da preverite različico Nessie, preden izberete <strong>Obdrži mojo</strong> ali <strong>Obdrži Nessiejino</strong>.",
+        "<strong>Opombe sinhronizacije</strong> — preverite, kaj je sinhronizacija obravnavala. Če v računalniku uredite datoteko samo za branje, sinhronizacija vrne izvirnik in vašo spremembo obdrži poleg njega. Po branju opombe pritisnite <strong>Opusti</strong>."
       ],
       "after": [
         "Nessie Computer ima svoj seznam <strong>Datoteke za pregled</strong> za iste odločitve, datoteke, ki jih sinhronizacija odstrani, pa hrani pod <strong>Izbrisane datoteke</strong> 30 dni."
+      ]
+    },
+    "deletions": {
+      "title": "Izbrišite datoteke iz sinhronizirane mape",
+      "text": [
+        "Če izbrišete sinhronizirano datoteko, ki jo lahko urejate, se lahko arhivira tudi v Nessie. Če želite odstraniti lokalne kopije in hkrati obdržati dokumente v Nessie, pred brisanjem kopij uporabite <strong>Izklopi</strong>."
+      ],
+      "after": [
+        "Če hkrati izbrišete veliko datotek, na strani <strong>Sinhronizacija</strong> preverite <strong>Brisanja čakajo na vas</strong>. Izberite <strong>Postavi datoteke nazaj</strong>, da obnovite lokalne datoteke, ali <strong>Izbriši tudi v Nessie</strong>, da potrdite serijo."
       ]
     },
     "stop": {
