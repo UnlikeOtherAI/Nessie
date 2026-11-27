@@ -39,7 +39,7 @@ const validNativeAction = (check: PolicyCheck) => !isNativeResource(check.resour
   || (NATIVE_ACTIONS[check.resourceType] as readonly PolicyAction[]).includes(check.action)
 
 export const checkPolicyBatch = async (
-  prisma: PrismaClient,
+  prisma: Pick<PrismaClient, '$queryRaw'>,
   actorContext: AuthorizedActionContext,
   checks: PolicyCheck[],
 ): Promise<PolicyDecision[]> => {

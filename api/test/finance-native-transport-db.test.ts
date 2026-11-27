@@ -7,8 +7,11 @@ import { FinanceNativeTransportContextSchema, FinanceNativeTransportDocumentsSch
 import { registerFinanceNativeRoutes, type FinanceNativeRouteOptions } from '../src/routes/finance-native.js'
 import { financeDocumentOperations } from '../src/routes/finance-native-composition.js'
 import { createFinanceNativeTransportServices } from '../src/services/finance-native-transport/services.js'
+import { createPolicyRule } from '../src/services/policy-rules.js'
+import { fenceTransactionBoundary } from './finance-native-commit-fence.fixture.js'
 import { createFinanceNativeCoreFixture } from './finance-native-core-fixture.js'
 import { financeNamespaceDbAvailable } from './finance-clients-fixture.js'
+import { issueJourneySession } from './fixtures/finance-journey-session.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 const dbTest = financeNamespaceDbAvailable ? test : test.skip
@@ -22,6 +25,66 @@ const appFor = (f: Awaited<ReturnType<typeof createFinanceNativeCoreFixture>>, o
   return app
 }
 const headers = { origin: 'https://nessie.test', 'content-type': 'application/json' }
+
+dbTest('signed context bounds discovery and rechecks authority and the exact grants after reading the ledger', async t => {
+  const f = await createFinanceNativeCoreFixture(); t.after(f.close)
+  await f.configure()
+  const revoked = await f.grant({ resourceType: 'finance_invoice', action: 'edit' })
+  await f.grant({ resourceType: 'finance_settlement', action: 'link' })
+  await createPolicyRule(f.prisma, { organizationId: f.org.id, scope: 'team', scopeId: f.sibling.id,
+    resourceType: 'finance_credit', action: 'create', effect: 'allow', createdBy: f.actor.actor.actorId,
+    bindings: [{ actorType: 'user', actorId: f.actor.actor.actorId }] })
+  const { session, authenticate } = await issueJourneySession(f)
+  let completedTransactions = 0
+  let afterFirstRead: (() => Promise<void>) | undefined
+  const prisma = fenceTransactionBoundary(f.prisma, { afterCommit: async () => {
+    if (++completedTransactions === 1) await afterFirstRead?.()
+  } })
+  const app = Fastify(); t.after(() => app.close())
+  app.addHook('preHandler', async (request, reply) => { await authenticate(request, reply) })
+  registerFinanceNativeRoutes(app, { prisma, requireActorContext: request => request.actorContext,
+    requireUserActor: actor => actor.actor.actorType === 'user' } as RouteDeps)
+  const read = (suffix = '') => {
+    completedTransactions = 0
+    return app.inject({ url: '/api/finance/native/context' + suffix,
+      headers: { authorization: 'Bearer ' + session.token } })
+  }
+  const beforeRequests = f.human.state.signedRequests
+  const initial = await read()
+  assert.equal(initial.statusCode, 200, initial.body)
+  assert.equal(initial.headers['cache-control'], 'private, no-store')
+  const data = FinanceNativeTransportContextSchema.parse(initial.json().data)
+  assert.deepEqual(data, { contractVersion: 1, organizationId: f.org.id, teamId: f.team.id,
+    ledger: { id: f.ledgerId }, effects: 'unavailable', customerAvailability: 'not_asserted',
+    admittedActions: [{ resourceType: 'finance_issuer', action: 'admin' },
+      { resourceType: 'finance_invoice', action: 'edit' }, { resourceType: 'finance_settlement', action: 'link' }] })
+  assert.equal(completedTransactions, 2)
+  const requests = f.human.state.signedRequests - beforeRequests
+  assert.ok(requests > 0 && requests <= 4, `Signed entitlement requests: ${requests}`)
+
+  const invalid = await read('?unexpected=1')
+  assert.equal(invalid.statusCode, 400, invalid.body)
+  assert.equal(invalid.json().error.code, 'FINANCE_NATIVE_INVALID_REQUEST')
+  assert.equal(completedTransactions, 0)
+
+  afterFirstRead = async () => {
+    await f.prisma.policyRule.update({ where: { id: revoked.id }, data: { effect: 'deny' } })
+    await f.grant({ resourceType: 'finance_credit', action: 'view' })
+  }
+  const changed = await read()
+  assert.equal(changed.statusCode, 200, changed.body)
+  assert.deepEqual(changed.json().data.admittedActions, [data.admittedActions[0], data.admittedActions[2]])
+  assert.equal(completedTransactions, 2)
+
+  afterFirstRead = async () => {
+    await f.prisma.uoaAssuranceCredential.update({ where: { id: f.human.identity.assuranceCredentialId },
+      data: { revokedAt: new Date() } })
+  }
+  const denied = await read()
+  assert.equal(denied.statusCode, 403, denied.body)
+  assert.equal(denied.json().error.code, 'FINANCE_NATIVE_AUTHORITY_DENIED')
+  assert.doesNotMatch(denied.body, new RegExp(f.ledgerId))
+})
 
 dbTest('signed UOA current member discovers independent actions and configures without a view grant', async t => {
   const f = await createFinanceNativeCoreFixture(); t.after(f.close)

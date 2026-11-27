@@ -59,11 +59,26 @@ journeys were not run.
 | The receipt list still said nothing was recorded after a record. | Reproduced. The fix has no live re-check: the next record attempt did not load on the saturated host. |
 | **Critical.** A refused allocation stayed "outcome not known" and blocked every settlement action in the ledger. | 409 `CAPACITY_EXCEEDED` reproduced. With the fix, the stuck attempt released through Check and Retry. |
 
+## Native context follow-up
+
+The hands-on review recorded about 1,900 database transactions and reads of
+3–40 seconds. At `298ee350ec`, discovery prepared and rechecked authority
+separately for each action. Revision `24f33abf13` batched the policy lookup.
+The context response gates native screens and form review. A separate Maxis
+run on the batched baseline and this follow-up sent four signed requests each to the
+`GET /api/finance/native/context` route on an exclusive synthetic PostgreSQL
+database over loopback. PostgreSQL counters showed 52–86 transactions per
+request on the batched baseline and 40–48 after this follow-up.
+Median elapsed time was 1,090 ms before and 784 ms after. Both runs returned
+all 14 grants and used two signed UOA requests per measurement.
+
+Discovery now uses one Finance admission on entry and two database transactions,
+one for the source and one for delivery. The signed route regression revokes
+policy and original session custody between those transactions and checks that
+the response withholds the affected grants or the full ledger as appropriate.
+
 ## Found and not fixed
 
-- Native context discovery ran about 1,900 database transactions in one call. It
-  gates every native screen and doorway, so slow hosts blank pages and close the
-  review dialog.
 - A rules refusal does not say which fact failed.
 - By code reading only: an expired source check at preparation reports as facts
   that cannot be used, and each read renewal clears a reviewed summary.
