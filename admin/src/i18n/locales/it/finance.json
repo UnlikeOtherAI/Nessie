@@ -343,6 +343,33 @@
       "linked": "Collegata a una spesa registrata.",
       "locked": "Questa spesa appartiene a un periodo di cassa chiuso. Riapri il periodo per scollegare la ricevuta."
     },
+    "receiptCategory": {
+      "title": "Categoria di spesa",
+      "reading": "Lettura della ricevuta…",
+      "suggested": "Suggerimento: {{category}}",
+      "use": "Usa {{category}}",
+      "choose": "Scegli una categoria",
+      "chooseAnother": "Scegli un’altra categoria",
+      "change": "Cambia categoria",
+      "save": "Salva categoria",
+      "carried": "Verrà applicata alla spesa quando la registri o la colleghi.",
+      "noMatch": "Nessuna delle tue categorie corrisponde a questa ricevuta. Scegline una.",
+      "unreadable": "Non è stato possibile leggere questo file. Scegli tu la categoria o aggiungi una foto nitida della ricevuta.",
+      "failed": "Questa volta non è stato possibile fare un suggerimento. Scegli tu la categoria o chiedi di nuovo.",
+      "again": "Suggerisci di nuovo",
+      "noCategories": "Aggiungi una categoria di spesa per ricevere suggerimenti per le tue ricevute.",
+      "addCategories": "Aggiungi categorie",
+      "noModel": "Per questo team non è configurato alcun modello di IA, quindi non c’è un suggerimento.",
+      "noPictures": "Il modello di IA del team non può leggere le immagini, quindi non c’è un suggerimento.",
+      "split": "Questa spesa è suddivisa tra più categorie. Modificale nella transazione.",
+      "amountDiffers": "Il file riporta {{read}}, ma la ricevuta è stata salvata con {{entered}}. Controlla l’importo.",
+      "dateDiffers": "Il file è datato {{read}}, ma la ricevuta è stata salvata con la data {{entered}}. Controlla la data.",
+      "source": "Scelta da",
+      "fromSuggestion": "Suggerimento"
+    },
+    "receiptFile": "Scegli un file PDF, JPEG o PNG di massimo 5 MiB.",
+    "storageQuota": "Lo spazio di archiviazione del team è pieno, quindi la ricevuta non è stata salvata. Libera spazio o chiedi a un amministratore di aumentare il limite, poi aggiungila di nuovo.",
+    "receiptCredits": "Il team non ha più crediti IA, quindi non è stato fatto alcun suggerimento.",
     "receiptHistory": {
       "lines": "Voci modificate",
       "matched": "Collegamento a una spesa registrata",
@@ -352,7 +379,8 @@
       "edited": "Dati precedenti",
       "posted": "Spesa registrata",
       "voided": "Ricevuta annullata",
-      "recordedAt": "Registrato il"
+      "recordedAt": "Registrato il",
+      "categorised": "Categoria scelta"
     }
   },
   "invoicePresentation": {

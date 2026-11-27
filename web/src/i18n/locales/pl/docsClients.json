@@ -46,7 +46,8 @@
     "after": [
       "Administrator może przyznać osobne uprawnienia do dodawania i edytowania dowodów zakupu, księgowania wydatków oraz anulowania dowodów zakupu. Jeśli w Finansach pojawi się opcja ponownego otwarcia duplikatu, otworzy ona dowód zakupu przesłany przez Ciebie.",
       "Aby rozbić na pozycje rachunek, który nie został zaksięgowany, otwórz <strong>Pozycje</strong> i wybierz <strong>Dodaj pozycję rachunku</strong> lub <strong>Edytuj pozycje</strong>. Przed zarejestrowaniem lub powiązaniem rachunku sprawdź, czy pozycje sumują się do zapisanej kwoty rachunku. Jeśli ten sam plik został już zachowany, wybierz <strong>Otwórz zachowany rachunek</strong>, aby otworzyć oryginał i sprawdzić jego dane.",
-      "Wybierz oryginalny plik, aby go wyświetlić lub pobrać. Jeśli wydrukowana cena jednostkowa zawiera VAT, wybierz cenę z VAT i wpisz cenę z paragonu."
+      "Wybierz oryginalny plik, aby go wyświetlić lub pobrać. Jeśli wydrukowana cena jednostkowa zawiera VAT, wybierz cenę z VAT i wpisz cenę z paragonu.",
+      "Po otwarciu paragonu bez kategorii Nessie odczytuje go modelem AI Twojego zespołu i proponuje jedną z Twoich kategorii wydatków. Porównaj propozycję z oryginałem, a potem ją zaakceptuj albo wybierz inną kategorię. Kategoria zostaje przypisana do wydatku, gdy go zaksięgujesz lub powiążesz. Najpierw dodaj kategorie wydatków w <strong>Finanse</strong> › <strong>Preferencje</strong>. Jeśli pliku nie można odczytać lub żaden model AI nie jest dostępny, wybierz kategorię samodzielnie."
     ]
   },
   "financeReceiptMatching": {
