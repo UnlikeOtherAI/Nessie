@@ -174,7 +174,9 @@ writes during this check.
 
 ## Known gaps
 
-- No screen allocates or refunds a credit note. Help says so.
+- Issued credit notes now open the shared allocation and observed-refund controls at
+  `/finance/live/credits/:id`. Dated snapshots stay read-only. A refund records money
+  already paid and requires evidence.
 - A private Finance read that takes longer than its 30 second lease never
   renders, and a hidden tab retires reads.
 - Finance navigation is redrawn on each 25 second read cycle. An assistant

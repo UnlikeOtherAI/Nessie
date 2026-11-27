@@ -226,7 +226,7 @@
     "original": "Öffnet die korrigierte Rechnung.",
     "balance": "„{{allocated}}“, „{{refunds}}“ und „{{available}}“. Ungenutztes Guthaben bezahlt keine Rechnung.",
     "pdf": "„{{pdf}}“ speichert den ausgestellten Beleg.",
-    "allocation": "Die Finanzseiten haben noch keine Schaltfläche, um eine Gutschrift zuzuordnen oder zu erstatten."
+    "allocation": "Wählen Sie auf der ausgestellten Gutschrift „{{allocate}}“, um Guthaben anzurechnen. Haben Sie das Geld bereits zurückgezahlt, wählen Sie „{{refund}}“."
   },
   "invoicePreparations": {
     "summary": "Nummerierte Rechnungen, die auf die Ausstellung warten, und bereits ausgestellte."

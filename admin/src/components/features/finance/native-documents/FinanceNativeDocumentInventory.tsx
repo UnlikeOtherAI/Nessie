@@ -50,6 +50,7 @@ export const FinanceNativeDocumentInventory = ({ reader, kind, snapshot,
   const state = !admission.enabled ? 'denied' : !valid ? 'invalidRoute' : query.isError
     ? nativeDocumentFailure(query.error) : !query.data ? 'pending' : null
   const data = query.data
+  const liveCredit = kind === 'credit' && !snapshot.throughSequence && !snapshot.knownThrough && !snapshot.effectiveThrough
   const reset = () => setParams(current => firstPageParams(current, names))
   return <div className="flex h-full min-h-0 min-w-0 flex-col" data-finance-native-inventory={kind}>
     <ScreenHeader title={t(kind + '.inventory')} leading={<Icon name="fileText" size="lg" />} wrapTitle
@@ -66,7 +67,7 @@ export const FinanceNativeDocumentInventory = ({ reader, kind, snapshot,
       {state ? <DocumentState state={state} retry={state === 'invalidRoute' ? reset : query.refetch} /> : data ?
         <div data-nessie-private><FinanceDataTable model={nativeDocumentsTable(kind, data.page.documents,
           Boolean(filter), i18n.language, t)} onOpen={id => { if (query.canUse())
-            void open(nativeDocumentPath(kind, id, data.snapshot)) }} /></div> : null}
+            void open(nativeDocumentPath(kind, id, liveCredit ? undefined : data.snapshot)) }} /></div> : null}
       {data ? <p className="text-sm text-[color:var(--tx2)]">{t('coverage.page')}</p> : null}
     </PageBody>
     {!state && data ? <PageFooter><PaginationFooter canNext={Boolean(data.nextCursor)} canPrevious={page > 0}

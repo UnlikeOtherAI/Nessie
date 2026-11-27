@@ -226,7 +226,7 @@
     "original": "Otevře fakturu, kterou tento doklad opravuje.",
     "balance": "„{{allocated}}“, „{{refunds}}“ a „{{available}}“. Nevyužitý dobropis fakturu neuhradí.",
     "pdf": "„{{pdf}}“ uloží vystavený doklad.",
-    "allocation": "Stránky Financí zatím nemají tlačítko pro přiřazení nebo vrácení dobropisu."
+    "allocation": "Na vystaveném dobropisu zvolte „{{allocate}}“, chcete-li částku přiřadit k faktuře. Pokud jste už peníze vrátili, zvolte „{{refund}}“."
   },
   "invoicePreparations": {
     "summary": "Očíslované faktury čekající na vystavení i už vystavené."
