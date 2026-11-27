@@ -30,7 +30,6 @@ export function CashReceiptCategory({ id, receipt, canUse, onSaved }: {
   const [choice, setChoice] = useState<string>()
   const [saving, setSaving] = useState(false)
   const pending = useRef(false)
-  const asked = useRef(new Set<string>())
   // The page's short read lease replaces the data every few seconds; actions use the latest.
   const latest = useRef({ query, canUse })
   latest.current = { query, canUse }
@@ -47,14 +46,6 @@ export function CashReceiptCategory({ id, receipt, canUse, onSaved }: {
       latest.current.query.refetch()
     }
   }, [api, id])
-
-  const dueKey = view && cashReceiptSuggestionDue(view)
-    ? view.revision + ':' + (view.suggestion?.requestedAt ?? '') : ''
-  useEffect(() => {
-    if (!dueKey || asked.current.has(dueKey) || !latest.current.query.canUse()) return
-    asked.current.add(dueKey)
-    void request(false)
-  }, [dueKey, request])
 
   const model = view && receipt ? cashReceiptCategoryModel(view, receipt, i18n.language, t) : null
   // Each poll starts a new read; the status keeps saying what the last one found meanwhile.
@@ -93,6 +84,8 @@ export function CashReceiptCategory({ id, receipt, canUse, onSaved }: {
   </Section>
   const reading = requesting || model.reading
   const failure = saveFailure || requestFailure
+  const canSuggest = Boolean(view && cashReceiptSuggestionDue(view))
+  const canRetry = model.retry || requestFailure === 'unavailable'
   const { picker, suggestion } = model
   const submit = (event: FormEvent) => {
     event.preventDefault()
@@ -111,6 +104,8 @@ export function CashReceiptCategory({ id, receipt, canUse, onSaved }: {
         {model.warnings.map(warning => <p key={warning} role="alert">{warning}</p>)}
       </>}
       {failure ? <p role="alert">{t('cash.' + failure)}</p> : null}
+      {!reading && (canSuggest || canRetry) ? <p className="text-sm text-[color:var(--tx2)]">
+        {t('cash.receiptCategory.readNotice')}</p> : null}
       {picker && choice !== undefined ? <form className="grid w-full max-w-md gap-3" onSubmit={submit}>
         <fieldset className="grid gap-3" disabled={saving}>
           <FinanceFieldControl change={(_, value) => setChoice(value)}
@@ -128,7 +123,9 @@ export function CashReceiptCategory({ id, receipt, canUse, onSaved }: {
           onClick={() => { void save(suggestion.category.id) }}>{suggestion.acceptLabel}</button> : null}
         {picker ? <button type="button" className={secondary} disabled={saving}
           onClick={() => { setSaveFailure(''); setChoice(picker.field.value) }}>{picker.openLabel}</button> : null}
-        {!reading && (model.retry || requestFailure === 'unavailable') ? <button type="button" className={secondary}
+        {!reading && canSuggest && !canRetry ? <button type="button" className={secondary}
+          onClick={() => { if (query.canUse()) void request(false) }}>{t('cash.receiptCategory.suggest')}</button> : null}
+        {!reading && canRetry ? <button type="button" className={secondary}
           onClick={() => { if (query.canUse()) void request(true) }}>{t('cash.receiptCategory.again')}</button> : null}
         {model.addCategories ? <button type="button" className={secondary}
           onClick={() => { if (query.canUse()) void open(cashPagePath('preferences')) }}>

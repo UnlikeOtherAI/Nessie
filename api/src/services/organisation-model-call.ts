@@ -1,5 +1,4 @@
 import type { PrismaClient } from '@prisma/client'
-import type { ModelConfig } from '@nessie/config'
 import { reasoningEffortForAgentEffort, type AgentEffort } from '@nessie/schemas'
 import {
   createModelClient,
@@ -7,6 +6,7 @@ import {
   type LedgerAttribution,
   type LedgerIdentityService,
   type ModelMessage,
+  type ModelProviderConfig,
 } from '@nessie/runtime'
 
 import { recordModelUsage } from './model-usage-recorder.js'
@@ -14,7 +14,7 @@ import { recordModelUsage } from './model-usage-recorder.js'
 /** One organisation-paid JSON call on an already-resolved model level. */
 export type OrganisationJsonCall = {
   attribution: LedgerAttribution
-  config: ModelConfig
+  config: ModelProviderConfig
   effort: AgentEffort
   ledgerIdentity: LedgerIdentityService | null
   logger: { warn: (bindings: unknown, message: string) => void }
