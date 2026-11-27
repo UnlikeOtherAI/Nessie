@@ -16,7 +16,7 @@ export function useCashLabels(enabled = true) {
     if (result.organizationId !== admission.organizationId || result.teamId !== admission.teamId)
       throw new Error('Cash labels scope mismatch')
     return result
-  }, enabled)
+  }, enabled, { renewInPlace: true })
 }
 
 export function useCashClassification(entryId: string, before?: number) {
@@ -28,7 +28,7 @@ export function useCashClassification(entryId: string, before?: number) {
     if (result.organizationId !== admission.organizationId || result.teamId !== admission.teamId
       || result.entryId !== entryId.toLowerCase()) throw new Error('Cash classification scope mismatch')
     return result
-  }, true)
+  }, true, { renewInPlace: true })
 }
 
 export const submitCashLabel = (api: ApiClient, command: FinanceCashLabelCommand, canUse: () => boolean) =>

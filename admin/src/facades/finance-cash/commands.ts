@@ -58,8 +58,6 @@ export async function cashCommand(action: CashAction, v: CashValues, selection?:
     case 'postReceipt': command = { action, receiptId, expectedRevision, date, accountId }; break
     case 'voidReceipt': command = { action, receiptId, expectedRevision, reason: v.reason, date: receipt?.movement ? date : undefined }; break
     case 'import': command = { action, accountId, lines: statementRows(v.statement ?? '') }; break
-    case 'match': command = { action, lineId: selection?.id, expectedEntryId: selection?.entryId ?? null,
-      entryId: selection?.entryId ? null : v.entry }; break
     case 'schedule':
       if (v.scheduleKind === 'transfer' && !v.destination) throw new Error('invalid')
       command = { action, ...entry, ...recurrence,

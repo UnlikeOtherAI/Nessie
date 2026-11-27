@@ -174,5 +174,9 @@
   {
     "migration": "20261123000000_agent_mail_for_every_agent",
     "reason": "Drops personal_assistant_mail_assignments, which the previous release still reads when it allocates a Personal Assistant mailbox, and starts screening inbound mail before indexing. Drain the previous API and worker generation so an older worker cannot index or wake on unscreened mail."
+  },
+  {
+    "migration": "20261127070000_finance_bank_grouped_matches",
+    "reason": "Moves bank matches from finance_cash_statement_lines.entry_id to finance_cash_entries.matched_line_id so one bank line can combine several movements. A previous Finance cash build reads and writes the dropped column; drain it first."
   }
 ]

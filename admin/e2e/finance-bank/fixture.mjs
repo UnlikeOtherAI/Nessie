@@ -28,7 +28,7 @@ export function bankFixture() {
     canClose: false, canReopen: false,
   }
   const sameBook = { organizationId: fixture.binding.organizationId, teamId: fixture.binding.teamId }
-  const match = { id: ids.entry, description: 'Recorded printing', date: '2026-11-01' }
+  const match = { id: ids.entry, description: 'Recorded printing', date: '2026-11-01', amount: '-22.40' }
   return { ...fixture, seen, readOnly: () => { readOnly = true }, async respond(route, request) {
     const url = new URL(request.url())
     const req = request.method()
@@ -67,11 +67,11 @@ export function bankFixture() {
           imported = true
           break
         }
-        case 'match': {
+        case 'matchGroup': {
           assert.equal(command.lineId, ids.line)
-          assert.equal(command.expectedEntryId, matched ? ids.entry : null)
+          assert.deepEqual(command.expectedEntryIds, matched ? [ids.entry] : [])
           assert.ok(!closed)
-          matched = command.entryId === ids.entry
+          matched = command.entryIds.includes(ids.entry)
           resultId = ids.line
           break
         }
@@ -106,9 +106,9 @@ export function bankFixture() {
     const filter = Object.fromEntries(url.searchParams)
     const amount = { accountId: ids.account, account: account.title, currency: 'GBP', amount: '-22.40' }
     const line = { ...amount, id: ids.line, title: 'Team printing, November', date: '2026-11-01',
-      reference: 'TEST-42', entryId: matched ? ids.entry : null, locked: closed, matched,
+      reference: 'TEST-42', locked: closed, matched,
       source: { statementId: ids.statement, endDate: date, filename: originalName, row: 2 },
-      ...(matched ? { matchedEntry: match } : {}),
+      ...(matched ? { matchedEntries: [match] } : {}),
     }
     let rows = []
     if (filter.area === 'accounts') rows = [account]
