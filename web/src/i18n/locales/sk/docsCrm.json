@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Na čo slúži",
     "text": [
-      "CRM je záznam vášho tímu o ľuďoch a firmách, s ktorými pracujete: ich podrobnosti, fáza životného cyklu, konverzácie, ktoré ste viedli, a to, čo ste sľúbili urobiť ďalej. Každý, kto napíše na kanál, sa stane kontaktom, takže záznam sa plní sám, keď zákazníci píšu. Agenti čítajú a aktualizujú tie isté záznamy ako osoba, pre ktorú pracujú."
+      "CRM je záznam ľudí a firiem, s ktorými váš tím pracuje. Uchováva ich údaje, fázu životného cyklu, konverzácie a následné kroky. Ľudia, ktorí píšu na pripojené kanály, sa stanú kontaktmi. Kontakt môžete prepojiť s existujúcou osobou alebo z neho osobu vytvoriť."
     ]
   },
   "where": {
@@ -23,7 +23,7 @@
   "add": {
     "title": "Pridajte kontakty",
     "text": [
-      "Ľudia, ktorí napíšu na niektorý z vašich kanálov, sa pridajú sami. Ak chcete pridať ostatných, stlačte <strong>+</strong> vedľa <strong>Kontakty</strong> a vyberte <strong>Pridať kontakty</strong>."
+      "Ľudia, ktorí píšu na pripojený kanál, sa zobrazia ako kontakty. Ak chcete ľudí pridať sami, stlačte <strong>+</strong> vedľa položky <strong>Kontakty</strong> a vyberte <strong>Pridať kontakty</strong>."
     ],
     "steps": [
       "Pod <strong>Ako</strong> vyberte <strong>Ručne</strong>, <strong>Import</strong> alebo <strong>Vložiť text</strong>.",
@@ -48,7 +48,7 @@
     "title": "Pracujte so záznamom osoby",
     "text": [
       "Otvorte niekoho z <strong>Osôb</strong>. <strong>Prehľad</strong> ukazuje, kto je, ich nadväzujúce kroky, najnovšiu poznámku a ich vzťahy. <strong>Časová os</strong> je história: stlačte <strong>Pridať poznámku</strong>, alebo <strong>Zaznamenať interakciu</strong> pri hovore, stretnutí alebo e-maile. <strong>Konverzácie</strong> vypisuje každú konverzáciu s ňou naprieč kanálmi a <strong>Podrobnosti</strong> obsahujú jej polia.",
-      "Stlačte <strong>Pridať nadväzujúci krok</strong> pre niečo, čo treba urobiť neskôr; objaví sa v <strong>Clients</strong> › <strong>Úlohy</strong>. Ak chcete vedieť, keď sa záznam zmení, stlačte tlačidlo oka a vyberte <strong>Sledovať zmeny</strong>: povedzte, ktoré zmeny sa počítajú, a či vám napísať správu, alebo povedať agentovi."
+      "Ak treba niečo urobiť neskôr, stlačte <strong>Pridať následný krok</strong>. Zobrazí sa v časti <strong>Klienti</strong> › <strong>Úlohy</strong>."
     ],
     "figure": {
       "alt": "Záznam osoby v CRM, s jej podrobnosťami, fázou životného cyklu, nadväzujúcimi krokmi a najnovšou poznámkou.",
@@ -68,7 +68,7 @@
     "title": "Udržujte záznamy v poriadku",
     "items": [
       "<strong>Ešte nie v CRM</strong> vypisuje ľudí, ktorí vám napísali, ale nemajú záznam. Stlačte <strong>Prepojiť</strong>, ak ich chcete pripojiť k správnej osobe, alebo <strong>Vytvoriť osobu</strong>.",
-      "Otvorte <strong>Návrhy na zlúčenie</strong> pod <strong>Kontakty</strong>, alebo použite kartu na <strong>Prehľade</strong>. Každý riadok porovnáva kontakt s iným kontaktom alebo záznamom CRM. Ich fotografie sú po oboch stranách stredových šípok s jasnou medzerou a text sa rozťahuje smerom von. Dôvod, napríklad rovnaký telefón, e-mail alebo meno, vám pomôže rozhodnúť, či sa zhodujú. <strong>Zlúčiť</strong> otvorí kontrolu, v ktorej vyberiete, ktorý kontakt ponechať; <strong>Zrušiť zlúčenie</strong> zlúčenie vráti späť. <strong>Prepojiť</strong> otvorí kontakt, aby ste mohli vybrať jeho záznam CRM. Tlačidlo na zamietnutie odstráni návrh zo zoznamu.",
+      "Otvorte <strong>Návrhy na zlúčenie</strong> pod položkou <strong>Kontakty</strong> alebo použite kartu na <strong>Tabuli</strong>. Skontrolujte, prečo sa záznamy zhodovali, napríklad podľa spoločného telefónneho čísla, e-mailovej adresy alebo mena. <strong>Zlúčiť</strong> otvorí kontrolu, v ktorej vyberiete kontakt, ktorý sa má ponechať. <strong>Rozdeliť</strong> zruší zlúčenie. <strong>Prepojiť</strong> otvorí kontakt, aby ste mohli vybrať jeho záznam CRM. Zamietnutím návrh odstránite z otvoreného zoznamu.",
       "Keď zákazník v správe spomenie nový údaj — nového kolegu, telefónne číslo —, blok <strong>Nájdené v tejto správe</strong> ponúkne jeho pridanie. Stlačte <strong>Pridať</strong>, alebo ho zamietnite.",
       "<strong>Polia</strong> v hornej časti Osôb a Firiem umožňujú vlastníkovi alebo správcovi tímu pridať vlastné polia, napríklad číslo členstva alebo dátum zmluvy.",
       "Otvorte osobu alebo firmu a vyberte <strong>Odstrániť</strong> z akcií stránky (na úzkych obrazovkách pod <strong>Ďalšie</strong>). Potvrdením ju odstránite z aktívnych zobrazení bez vymazania. Pravidlá vzťahov môžu odstránenie zablokovať alebo odstrániť aj súvisiace záznamy a prepojenia. Poznámky sú nezávislé záznamy: na položke Časovej osi použite <strong>Otvoriť záznam</strong>, ak ju chcete odstrániť samostatne.",
@@ -115,8 +115,39 @@
     "items": [
       "Zoznamy a kontakty patria vybranému tímu. Iný tím vo vašej organizácii ich nevidí.",
       "Zlúčenie kontaktov vyžaduje správcu každého kanála, cez ktorý kontakty prišli.",
-      "Import nikomu nepíše. Marketing osloví ľudí len vtedy, keď je ich súhlas potvrdený v ich zázname.",
-      "Sledovanie záznamu využíva kredity vášho tímu na kontrolu zmien, keď prichádzajú."
+      "Import nikomu nepíše. Marketing osloví ľudí len vtedy, keď je ich súhlas potvrdený v ich zázname."
+    ]
+  },
+  "watch": {
+    "title": "Sledujte zmeny v zázname CRM",
+    "steps": [
+      "Otvorte záznam, vyberte tlačidlo oka a potom zvoľte <strong>Sledovať zmeny</strong>.",
+      "V časti <strong>Čo hľadáte?</strong> opíšte zmeny, na ktorých záleží.",
+      "V časti <strong>Koho treba informovať?</strong> vyberte <strong>Napísať mi</strong> pre správu v konverzácii s Osobným asistentom alebo <strong>Povedať agentovi</strong> a vyberte agenta.",
+      "Vyberte <strong>Začať sledovanie</strong>. Sledovanie odteraz kontroluje nové zmeny a pri ich výskyte používa kredity vášho tímu."
+    ],
+    "after": [
+      "Pomocou možnosti <strong>Pozastaviť sledovanie</strong> kontroly pozastavíte a možnosťou <strong>Obnoviť sledovanie</strong> ich znova spustíte. Zmeny vykonané počas pozastavenia sa preskočia.",
+      "Ak sa zobrazí <strong>Sledovanie sa opakuje</strong>, Nessie skontroluje znova automaticky. Ak je potrebné obnoviť váš prístup, znova sa prihláste, znovu otvorte záznam a vyberte <strong>Uložiť a pokračovať</strong>. Ak vybraný agent nie je dostupný, vyberte iného agenta alebo prepnite na <strong>Napísať mi</strong>.",
+      "Ak niekto počas úprav uložil novšie nastavenia, vyberte <strong>Načítať najnovšie nastavenia</strong>. Tým sa nahradia vaše neuložené úpravy."
+    ]
+  },
+  "affiliations": {
+    "title": "Zaznamenajte pozíciu osoby vo firme",
+    "text": [
+      "Pomocou príslušnosti zaznamenajte úlohu, pracovnú pozíciu alebo dátumy. Osoba môže mať viacero pozícií, aj v rovnakej firme. Táto príručka platí, keď máte v CRM nastavený typ záznamu príslušnosti."
+    ],
+    "steps": [
+      "Otvorte firmu v časti <strong>Klienti</strong> › <strong>Firmy</strong> › <strong>Všetky</strong>, potom otvorte <strong>Ľudia</strong> a vyberte <strong>Pridať príslušnosť</strong>.",
+      "V časti <strong>Osoba</strong> vyberte <strong>Vybrať záznam</strong> a zvoľte osobu. <strong>Názov</strong> sa na začiatku nastaví podľa jej mena. Ak chcete pre pozíciu iné označenie, upravte ho.",
+      "Vyplňte podrobnosti o pozícii, napríklad <strong>Úloha</strong>, <strong>Pracovná pozícia</strong> a <strong>Dátum začatia</strong>, potom vyberte <strong>Pridať príslušnosť</strong>.",
+      "Ak chcete skontrolovať pozície osoby, otvorte jej záznam a prejdite do časti <strong>Príslušnosti</strong>. Keď pozícia skončí, otvorte ju, zadajte <strong>Dátum ukončenia</strong> a vyberte <strong>Ukončiť príslušnosť</strong>. Dátum ukončenia musí byť rovnaký alebo neskorší ako dátum začatia."
+    ]
+  },
+  "createRecovery": {
+    "title": "Obnovte prerušené vytváranie záznamu",
+    "text": [
+      "Ak dialóg vytvárania oznámi, že požiadavka čaká na výsledok, použite v ňom <strong>Skúsiť znova</strong>. Nessie skontroluje rovnakú požiadavku a jej podrobnosti ponechá uzamknuté, kým nebude poznať výsledok. Pred začatím nového záznamu počkajte na pôvodný výsledok."
     ]
   }
 }

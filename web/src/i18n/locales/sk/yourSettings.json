@@ -1,5 +1,5 @@
 {
-  "intro": "Vo vašich nastaveniach je to, čo patrí len vám: ako vás vidia ostatní, čo z vášho kalendára vidí tím, pripojené účty a uložené kľúče. Nikto iný to za vás zmeniť nemôže.",
+  "intro": "Otvorte Vaše nastavenia a zmeňte profil, usporiadajte aplikáciu a vyberte, ako vás Nessie upozorňuje.",
   "sections": {
     "where": {
       "title": "Kde to nájdete",
@@ -9,8 +9,51 @@
       "items": [
         "<strong>Profil</strong> — ako vás vidia ostatní.",
         "<strong>Pripojené účty</strong> → <strong>E-mail</strong> — vaše poštové a kalendárové účty a to, čo z vášho kalendára vidí tím.",
-        "<strong>Upozornenia</strong> — čo príde do vášho zvončeka a na vaše zariadenia.",
+        "<strong>Vzhľad</strong> — farby, navigácia, veľkosť textu a ďalšie nastavenia zobrazenia.",
+        "<strong>Upozornenia</strong> — ktoré upozornenia sa doručia a kedy.",
         "<strong>Zabezpečenie</strong> → <strong>Prístupové kľúče</strong> — kľúče a prihlasovacie údaje uložené pre integrácie."
+      ]
+    },
+    "appearance": {
+      "title": "Zmeňte vzhľad Nessie",
+      "items": [
+        "Otvorte <strong>Vaše nastavenia</strong> → <strong>Vzhľad</strong> → <strong>Farby</strong> a vyberte <strong>Tému</strong> svojho účtu.",
+        "V časti <strong>Štýly</strong> vyberte <strong>Veľkosť textu</strong> alebo <strong>Štýl navigácie</strong>. <strong>Klasický</strong> zobrazuje konverzácie agenta vedľa chatu. <strong>Strom</strong> ich zobrazuje pod agentom v ľavej ponuke a otvára dokumenty ako strom.",
+        "Ak to aplikácia podporuje, zmeňte v časti <strong>Štýly</strong> <strong>Ikonu aplikácie</strong>."
+      ],
+      "after": [
+        "<strong>Portréty agentov</strong> zobrazujú nastavenia portrétov tímu. Vlastníci a správcovia organizácie ich môžu zmeniť pre tím."
+      ]
+    },
+    "navigation": {
+      "title": "Zmeňte poradie navigácie a pridajte skratky projektov",
+      "steps": [
+        "Otvorte <strong>Vaše nastavenia</strong> → <strong>Vzhľad</strong> → <strong>Sekcie</strong>.",
+        "Presuňte sekciu myšou alebo použite ovládacie prvky na presun nahor a nadol.",
+        "Stlačte <strong>Pridať projekt</strong>, vyberte projekt a stlačte <strong>Pridať skratku</strong> a pridajte ho do navigácie. Keď skratku už nepotrebujete, použite ovládací prvok odstránenia vedľa nej."
+      ],
+      "after": [
+        "Vaše poradie a skratky sa uložia pre tento tím a nasledujú vás medzi zariadeniami."
+      ]
+    },
+    "notifications": {
+      "title": "Vyberte, ktoré upozornenia sa k vám dostanú",
+      "text": [
+        "Otvorte <strong>Vaše nastavenia</strong> → <strong>Upozornenia</strong>. Rovnaké ovládacie prvky sú aj v časti <strong>Profil</strong>. Zmeny sa ukladajú priebežne."
+      ],
+      "items": [
+        "V časti <strong>Push</strong> použite <strong>Push zapnuté</strong> na ovládanie doručovania. V časti <strong>Upozorniť ma na</strong> vyberte požadované druhy, napríklad <strong>Správy kanála</strong> alebo <strong>Zmienky</strong>. Vypnutím <strong>Zobrazovať text správy</strong> odstránite text správ z push upozornení.",
+        "Zapnite <strong>Tiché hodiny</strong> a vyberte <strong>Začiatok</strong>, <strong>Koniec</strong> a <strong>Časové pásmo</strong> na stíšenie doručovania podľa plánu.",
+        "Ak chcete pozastaviť upozornenia na všetkých zariadeniach Nessie, použite <strong>Režim sústredenia</strong> → <strong>Pozastaviť rozptýlenia</strong>. Pozastaví push upozornenia, odznaky aplikácie a zvýraznenie neprečítaných položiek, kým ho nevypnete.",
+        "V podporovanom prehliadači zapnite <strong>Upozornenia prehliadača</strong> a povoľte upozornenia, keď sa prehliadač opýta. Ak ste ich predtým zablokovali, zmeňte povolenie v nastaveniach prehliadača."
+      ]
+    },
+    "muteConversation": {
+      "title": "Stlmte alebo zrušte stlmenie konverzácie",
+      "steps": [
+        "Otvorte konverzáciu a prejdite do <strong>Podrobnosti</strong> → <strong>Upozornenia</strong>.",
+        "Zapnite <strong>Stlmiť túto konverzáciu</strong>.",
+        "Ak to chcete zrušiť, vráťte sa do nastavení konverzácie alebo otvorte <strong>Vaše nastavenia</strong> → <strong>Upozornenia</strong> → <strong>Stlmené konverzácie</strong> a pri nej stlačte <strong>Zrušiť stlmenie</strong>."
       ]
     },
     "appear": {
@@ -32,7 +75,8 @@
         "V časti <strong>Pripojené účty</strong> → <strong>E-mail</strong> určuje <strong>Čo z vášho kalendára vidí tím</strong>, koľko z vášho pripojeného kalendára uvidia kolegovia. Uloží sa po kliknutí a platí pre všetky tímy organizácie."
       ],
       "items": [
-        "<strong>Všetko</strong> — názov, čas a miesto každej udalosti. Udalosti označené ako súkromné sa zobrazia iba ako obsadený čas.",
+        "<strong>Názvy, miesta a hostia</strong> — podrobnosti udalosti vrátane hostí.",
+        "<strong>Názvy a miesta</strong> — podrobnosti udalosti bez zoznamu hostí. Udalosti označené ako súkromné sa zobrazia iba ako zaneprázdnený.",
         "<strong>Iba obsadené</strong> — kedy máte obsadené, ale nič o tom, čo to je. Takto začína každý.",
         "<strong>Nič</strong> — z vášho kalendára nič."
       ],
