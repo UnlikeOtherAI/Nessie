@@ -19,7 +19,7 @@
     "title": "开始之前",
     "items": [
       "一个用于发送的团队邮箱，需在<strong>管理后台</strong> › <strong>电子邮箱地址</strong>下连接。回复会返回到该邮箱。",
-      "一个联系人列表。参阅<lists>联系人与 CRM</lists>。",
+      "所选团队中的联系人列表。请参阅 <lists>Contacts and the CRM</lists>。安排活动前，确认你可以读取收件人并从该邮箱发送邮件。",
       "在<strong>新闻简报</strong> › <strong>设置</strong> › <strong>发送</strong>下填写你的邮寄地址。它会印在每封电子邮件的页脚中。"
     ]
   },
@@ -135,6 +135,17 @@
       "在任何带图片的模块上按下<strong>选择图片</strong>。<strong>你的图片</strong>显示团队的图片文件夹，在那里按下<strong>上传</strong>可添加新图片。<strong>Nessie 图片</strong>是可供使用的素材图片，按<strong>行业</strong>分组。"
     ]
   },
+  "resume": {
+    "title": "恢复已暂停的活动",
+    "steps": [
+      "在 <strong>Newsletter</strong> › <strong>Campaigns</strong> 下打开活动。如果提供商要求暂停，报告会显示 Nessie 何时重试。如果邮箱需要重新连接，请在 <strong>Admin</strong> › <strong>Email addresses</strong> 中检查。",
+      "如果报告显示原始发送权限已不可用，请按 <strong>Resume</strong>。你需要访问剩余收件人，并有权从原始邮箱发送。",
+      "在 <strong>Resume sending</strong> 中检查邮件、发件人和剩余收件人数，然后按 <strong>Confirm and resume</strong>。如果审核过期，请再次确认。如果访问检查失败，必要时重新登录，检查你对列表和邮箱的访问权限，然后重试。"
+    ],
+    "after": [
+      "活动会继续发送同一封邮件。已发送或投递结果未知的邮件不会包含在重试中。"
+    ]
+  },
   "report": {
     "title": "查看营销活动的成效",
     "text": [
@@ -162,6 +173,17 @@
     ],
     "after": [
       "每次注册都需先通过电子邮件确认才会生效，因此不会有人借由他人输入自己的地址而被添加。<strong>注册</strong>选项卡会显示每一条注册，标记一次性或可疑的注册，并可以重新发送确认邮件。"
+    ]
+  },
+  "subscriberAlerts": {
+    "title": "获取新订阅者提醒",
+    "steps": [
+      "打开 <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Settings</strong>，找到 <strong>New subscriber alerts</strong>。",
+      "在 <strong>Tell me by</strong> 下选择 <strong>Message in Nessie</strong>、<strong>Email</strong> 或 <strong>Do not alert me</strong>。这是你对所选团队的偏好。提醒会在人员确认地址后计入。",
+      "使用 <strong>How often</strong> 选择单独提醒或摘要。对于 Nessie 中的消息，使用 <strong>Message from</strong> 选择你的 Personal Assistant 或团队中可以聊天的其他代理。"
+    ],
+    "after": [
+      "如果所选代理变得不可用，请选择可用代理以恢复消息。电子邮件提醒会等待已连接的团队邮箱，并在邮箱可用时自动恢复。"
     ]
   },
   "contact": {
@@ -193,7 +215,7 @@
       },
       {
         "term": "已暂停",
-        "meaning": "你的邮件服务商要求暂停，或无法连接到该邮箱。页面会说明何时恢复。"
+        "meaning": "报告会给出原因，并显示重试时间或你需要采取的操作。"
       },
       {
         "term": "被排除",

@@ -1,0 +1,48 @@
+{
+  "sections": {
+    "navigation": {
+      "title": "熟悉界面",
+      "text": [
+        "打开团队的 Nessie 地址后会进入 <strong>Channels</strong>。在计算机上使用左侧导航，在手机上使用底部标签在各区域间移动。手机浏览器中，如果标签不可见，请查看 <strong>More</strong>。",
+        "返回 <strong>Channels</strong> <conversations>继续对话</conversations>，打开 <strong>Projects</strong> <projects>查找项目</projects>，或打开 <strong>Docs</strong> <documents>查找文件</documents>。",
+        "使用 <strong>Recent channels</strong> 跳回访问过的对话。在计算机上使用顶部栏中的 <strong>Back</strong> 和 <strong>Forward</strong> 回到之前的位置。"
+      ]
+    },
+    "search": {
+      "title": "搜索团队",
+      "steps": [
+        "打开 <strong>Search</strong>。在计算机上使用顶部栏，或在搜索框可见时按 <strong>Ctrl+K</strong>（Mac 上按 <strong>⌘K</strong>）。在手机浏览器中使用底部导航的 <strong>Search</strong>。",
+        "输入至少两个字符。知道要查找的词时使用 <strong>Full text</strong>。选择 <strong>Semantic</strong> 保留这些匹配，并在可用时按含义查找消息、工单、文档和记忆。",
+        "选择结果打开它。在顶部栏结果中选择 <strong>See all results</strong> 打开完整搜索页面。"
+      ],
+      "after": [
+        "搜索在所选团队中进行。如果要查找其他团队的内容，请切换到该团队后再次搜索。"
+      ]
+    },
+    "alerts": {
+      "title": "查看提醒",
+      "text": [
+        "<strong>Alerts</strong> 铃铛显示需要你注意的事项，例如提及、邀请和批准请求。在计算机上选择顶部栏中的铃铛查看最近提醒，再选择 <strong>Show all</strong> 查看完整列表。在手机上进入 <strong>Channels</strong>，点击标题中的铃铛打开列表。"
+      ],
+      "items": [
+        "打开提醒，将其标记为已读并前往所指项目。",
+        "在 <strong>Alerts</strong> 页面选择 <strong>Unread only</strong> 查看未读内容。选择 <strong>Mark all read</strong> 一次清除所有未读提醒。"
+      ],
+      "after": [
+        "对于未读对话和回复，在 <strong>Channels</strong> 中打开 <strong>Unread messages</strong> 或 <strong>Threads</strong>。有关这些控件，请参阅 <conversations>read and manage conversations</conversations>；通知偏好请参阅 <settings>Your settings</settings>。"
+      ]
+    },
+    "teams": {
+      "title": "切换到其他团队",
+      "text": [
+        "选择当前团队的图标或名称，打开 <strong>Switch team</strong>。选择要工作的团队。勾号表示当前团队。如果 Nessie 要求重新登录或团队无法打开，请参阅 <switching>Switching teams</switching>。"
+      ]
+    },
+    "help": {
+      "title": "获取帮助或发送反馈",
+      "text": [
+        "在 <docs>Nessie docs</docs> 中搜索任务步骤。要报告问题或建议改进，请打开账户菜单并选择 <strong>Send feedback</strong>。在手机上，账户菜单位于 <strong>Channels</strong> 顶部。"
+      ]
+    }
+  }
+}

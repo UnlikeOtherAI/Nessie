@@ -1,15 +1,15 @@
 {
   "purpose": {
     "title": "它的用途",
-    "text": "Nessie 中的软件工作运行在你连接的电脑上。一个智能体——通常是你称为 CTO 的那个——在项目看板上编写并整理工单，你指派工单时它便接手，并借助安装在你某台电脑上的 Claude Code、Codex 或其他程序完成工作。你可以通过浏览器或手机，实时观看每个编程会话，并回答它提出的问题。"
+    "text": "Nessie 中的软件工作在你连接的计算机上运行。你给予 CTO 角色的智能体可以在项目板上组织工单，接手分配的工作，并在它可使用的计算机上启动编码助手。从浏览器或手机打开已报告的会话，以跟进工作并处理你有权处理的请求。"
   },
   "where": {
     "title": "在哪里找到它",
     "items": [
       "<strong>CTO 智能体：</strong>从<strong>智能体</strong>中打开它，或在它所属的项目频道中与它交谈。",
       "<strong>工单工作流：</strong>打开项目的看板，然后选择<strong>配置 → 看板设置… → 借助项目经理设置</strong>。",
-      "<strong>编程会话：</strong><strong>Dev</strong>，位于侧边栏“项目”的下方。同一个会话页面也可以从<strong>管理后台 › 电脑</strong> → 某台电脑 → <strong>会话</strong> → <strong>观看</strong>打开。",
-      "<strong>自己启动 Codex 会话：</strong><strong>Dev</strong> → <strong>电脑</strong>下的某台电脑 → <strong>新建会话</strong>。只有连接该电脑的人才能看到它。",
+      "<strong>Coding sessions:</strong> <strong>Admin → Computers</strong> → 选择计算机 → <strong>Sessions</strong> → 打开会话。",
+      "<strong>自己启动一个 Codex 会话：</strong>如果你在主侧边栏看到 <strong>Dev</strong>，请在 <strong>Computers</strong> 下选择你的计算机并按 <strong>New session</strong>。此操作适用于连接该计算机的人。",
       "<strong>谁可以使用某台电脑：</strong><strong>管理后台 › 电脑</strong> → 该电脑 → <strong>智能体</strong>和<strong>人员</strong>。项目会在<strong>设置 › 电脑</strong>下列出它的电脑。"
     ]
   },
@@ -21,6 +21,11 @@
       "在该电脑上的 Nessie Computer 中，打开<strong>权限</strong>，并在<strong>文件夹</strong>下添加项目的文件夹。Claude Code、Codex 和 T3 Code 可以立即运行；其他任何程序都会先在电脑上询问你。",
       "拥有一个用于该工作的带看板的项目。项目的任何成员都可以更改其看板设置。"
     ]
+  },
+  "repositories": {
+    "title": "使用 Git 仓库",
+    "checkout": "在 coding assistant 将运行的计算机上克隆仓库。在 Nessie Computer 中，打开 <strong>Access → Folders</strong>，并添加 checkout 或包含它的文件夹。如果任务涉及推送分支或打开 pull request，请检查计算机账户是否可以使用 Git remote，以及其 GitHub 账户是否具有所需的仓库访问权限。",
+    "issues": "要将 GitHub issues 带入 Nessie board，请在 <strong>Board settings… → Connected sources</strong> 下连接仓库。选择 <strong>Read only</strong> 以跟踪 issues，或 <strong>Read & write</strong> 以发送受支持的更改回去。<boardSources>Connect GitHub to a board</boardSources> 解释账户设置和权限。"
   },
   "cto": {
     "title": "设置 CTO 智能体",
@@ -40,36 +45,36 @@
       "打开看板，然后选择<strong>配置 → 看板设置…</strong>，并按下<strong>借助项目经理设置</strong>。",
       "告诉项目经理应当发生什么——例如：“当工单被指派给 CTO 时，在某台电脑上构建它，开启一个拉取请求，并将工单移至“审阅”。”它会设置该工作流，并向你复述一遍。",
       "将工单指派给 CTO，或将其移入工作流接手的某一列。工作随即开始：该列会显示<strong>智能体工作流：CTO</strong>，工单上会显示智能体、其状态以及开始时间。",
-      "智能体会在它可以使用的某台电脑上开启一个编程会话。它会立即出现在 <strong>Dev</strong> 中。"
+      "当 agent 打开 coding session 时，请在 <strong>Admin → Computers</strong> → 计算机 → <strong>Sessions</strong> 下查找它。"
     ],
     "rules": "新工作只有在有人指派工单或将其移入接手列时才会开始。智能体自己创建或移动的工单不会启动工作，因此 CTO 编写的计划会等待你来确认。将工单移入“完成”，或工作流所指定的最后一列，即结束工作。你也可以在智能体的页面上设置工作流：<strong>计划 → 自行添加触发器 → 工单变更</strong>。",
-    "computers": "每次运行都会提供给智能体可以使用的每台可用电脑。如果没有任何电脑在线，智能体可以按照其工作流的规定改用其他电脑，或稍后再查看。在你与 CTO 的私人对话中，你也可以直接请它在其某台电脑上完成某件事；无需工单。"
+    "computers": "对于特定机器或 checkout，请在 ticket 或与 CTO 的对话中同时写明两者。选择一台在线、可供 agent 使用且其 checkout 位于允许文件夹中的计算机。如果它离线，请等待其重新连接，或使用另一台能访问同一 repository 的计算机。"
   },
   "dev": {
-    "title": "在 Dev 中观看并作答",
-    "intro": "<strong>Dev</strong> 会列出你可以访问的每台电脑上的编程工作：智能体启动的工作，以及你自己启动的工作。打开某个会话即可查看其对话，若是普通的命令窗口，还可以查看其实时画面。",
-    "first": "在连接电脑之前，Dev 只显示一个说明此情况的页面，并带有前往<strong>管理后台 › 电脑</strong>的按钮。你在那里安装 Nessie Computer 并添加你的机器。",
-    "sections": "列表分为四个部分。<strong>电脑</strong>显示每台机器，以及有多少工作在其上运行；打开某台电脑即可查看其读数，若是你自己的电脑，还可查看 Claude Code 和 Codex 的额度限制。<strong>活动会话</strong>显示正在运行的会话，并将任何需要你处理的内容排在最前。<strong>闲置会话</strong>和<strong>已结束的会话</strong>默认折叠。",
-    "rollout": "Dev 正分阶段向团队开放。如果你的侧边栏中尚未出现它，请打开<strong>管理后台 › 电脑</strong>，选择该电脑，然后选择<strong>会话 → 观看</strong>：它是同一个页面，按钮也完全相同。"
+    "title": "找到一个 session 并查看其结果",
+    "intro": "在 <strong>Admin → Computers</strong> 中，打开 <strong>Computer sessions</strong> 以跨计算机查看，或选择一台计算机并打开其 <strong>Sessions</strong> 标签页。打开自己的 session 或与你共享的 session，阅读其 messages 和 reported tool results，或查看 terminal session 的实时屏幕。",
+    "first": "如果你有权访问 <strong>Dev</strong> preview，也可以在那里找到 sessions。要将列表缩小到一台 machine，请在 <strong>Computers</strong> 下选择它，然后打开 <strong>Computer sessions</strong>。",
+    "sections": "使用 <strong>All</strong> 按 source 查看 reported sessions，或选择 <strong>Codex</strong> 或 <strong>Claude</strong> 来缩小列表。如果它出现，使用 <strong>Load more sessions</strong>。如果计算机尚未报告它们，较旧的 conversations 可能缺失。",
+    "rollout": "如果 <strong>T3</strong> 显示历史记录不可用，说明 Nessie 没有可在此显示的已授权 T3 历史。切换到 <strong>All</strong> 查看其他已报告的会话。"
   },
   "start": {
     "title": "自己启动 Codex 会话",
-    "intro": "让 Codex 开始工作无需工单。连接某台电脑的人可以在 Dev 中在该电脑上启动 Codex 会话，你的个人助理也可以替你启动。",
+    "intro": "如果你有 Dev 预览权限，可以在已连接的计算机上启动 Codex。你的 Personal Assistant 会向该计算机发送启动请求。",
     "steps": [
-      "打开 <strong>Dev</strong>，然后选择<strong>电脑</strong>下的那台电脑。",
+      "打开 <strong>Dev</strong>，在 <strong>Computers</strong> 下选择包含该检出的计算机。",
       "按下页面顶部的<strong>新建会话</strong>。",
       "选择一个<strong>文件夹</strong>——即你在 Nessie Computer 的<strong>权限</strong>中添加的文件夹——如果工作位于其更深的位置，再选择一个<strong>子文件夹</strong>，例如 <code>apps/web</code>。",
       "在<strong>Codex 应当做什么？</strong>下描述任务，然后按下<strong>开始</strong>。",
       "对话框会显示<strong>正在 … 上启动 Codex</strong>，然后打开该会话。与任何会话一样，你可以发送后续消息，按下<strong>中断</strong>以停止本轮，按下<strong>关闭</strong>以结束会话。"
     ],
-    "assistant": "你的请求会以你自己的消息形式出现在个人助理的对话中，助理会在那里回复。助理需要可用的模型才能启动 Codex；如果其所选的本地主机离线，请打开助理的设置 → 模型来修复该连接。如果它需要你先批准，对话框会说明此事，并链接到该对话。如果 Codex 未能启动，对话框会说明原因，助理则会在对话中予以解释。",
-    "before": "你的个人助理需要获准在该电脑上工作：在电脑的页面上，打开<strong>智能体</strong>并将其开启。如果缺少<strong>新建会话</strong>，页面会说明原因——例如电脑离线或已暂停，或该电脑上尚未设置 Codex。 对于之前已连接的电脑，请打开管理 → 电脑，并在提示时确认该电脑属于你。这会启用新的编程会话，但不会授予访问保留历史记录的权限。"
+    "assistant": "在 Personal Assistant 的 <strong>Settings → Model</strong> 下选择模型。如果模型在本地主机运行，请确认主机在线。启动对话框会在选定计算机上使用 Codex。如果启动需要批准，或 Nessie 无法确认 Codex 是否启动，请选择 <strong>Open the conversation</strong>，查看助手回复后再启动。",
+    "before": "在计算机的 <strong>Agents</strong> 下允许你的 Personal Assistant。如果 <strong>New session</strong> 不可用，请按照计算机页面上的消息操作。让离线计算机重新上线，在 Nessie Computer 中恢复暂停的计算机，或添加缺失的允许文件夹。如果启动请求未到达 Nessie 且对话框提供 <strong>Try again</strong>，请使用它重试同一请求。"
   },
   "answer": {
     "title": "回答会话提出的问题",
     "intro": "编程助手在运行命令、更改文件、使用工具、需要回答或需要密钥之前，都会停下来询问。每个问题都是会话对话末尾的一张卡片。",
     "steps": [
-      "从<strong>活动会话</strong>中打开该会话。它所在的行会显示<strong>需要批准</strong>、<strong>有一个问题</strong>或<strong>请求提供密钥</strong>。",
+      "打开标记为 <strong>Needs approval</strong>、<strong>Has a question</strong> 或 <strong>Asks for a secret</strong> 的会话。",
       "阅读卡片：具体的命令和文件夹、通过<strong>查看更改</strong>查看的文件，或该问题本身。",
       "按下助手提供的某个按钮。卡片会显示电脑何时接受了你的回答。",
       "若要改为引导，请在消息框中输入并按下<strong>发送</strong>。在批准等待期间，按钮会显示为<strong>拒绝并发送</strong>：它会拒绝该请求，并将你的消息作为助手的下一条指令。"
@@ -153,7 +158,7 @@
   },
   "existing": {
     "title": "电脑上已有的 Claude Code 和 Codex 会话",
-    "text": "Nessie 还会在已连接的电脑上找到你自己启动的 Claude Code 和 Codex 对话。它们会在 Dev 中显示，并标注为<strong>在 Nessie 之外启动</strong>，通常列在闲置之下，因为电脑并不总能判断它们是否仍在工作。有权访问该电脑的智能体可以读取它们，并向它们发送消息。",
+    "text": "当一台已连接的电脑报告你在那里启动的 Claude Code 或 Codex 对话时，在该电脑的 <strong>Sessions</strong> 下查找它。Nessie 会将其标记为 <strong>started outside Nessie</strong>。当电脑无法判断助手是否在工作时，它可能显示为 idle。",
     "switch": "开关位于电脑上：在 Nessie Computer 中，选择<strong>权限 → 编程助手 → 允许智能体读取并向你的 Claude Code 和 Codex 对话发送消息</strong>。将其关闭不会停止这些对话的运行。",
     "send": "向它们发送消息仍处于试验阶段：<strong>为 Codex 排队</strong>会将你的消息加入 Codex 队列，而<strong>发送给 Claude</strong>则会送达一个已设置为接收 Nessie 消息的 Claude Code 会话。Nessie 无法确认任何一方何时读取了消息。在此类程序中等待的请求，会在该程序中作答。"
   },
@@ -166,7 +171,7 @@
       "在<strong>智能体</strong>中，开启每一个可以使用该电脑的智能体。"
     ],
     "who": "可以使用某台电脑的人，可以为了自己的工作启动该电脑上获准的任何智能体。<strong>管理员</strong>还可以管理其智能体、共享设置和生命周期。与团队或某个项目共享，也会让团队的管理员能够管理该电脑。使用某台电脑并不会打开其他人在该电脑上的对话。",
-    "drive": "电脑上的每个会话都以连接该电脑之人的身份运行。该人负责回答会话的请求、向其发送输入以及关闭它。与某个会话共享的人可以阅读对话和卡片，但没有按钮。"
+    "drive": "如果会话头部提供 <strong>Share</strong>，打开它，输入查看者的邮箱并选择 <strong>Add viewer</strong>。查看者可以从 <strong>Computer sessions</strong> 或其链接打开该会话。查看者可以跟随输出和请求。控制该会话的人发送输入并回答请求。"
   },
   "pause": {
     "title": "暂停或关闭电脑",
@@ -200,7 +205,7 @@
       "<strong>规则保存在电脑上。</strong>文件夹、程序、网站和本地应用都只在 Nessie Computer 中设置，别处均不设置。Nessie 决定团队中哪些人员和智能体可以使用该电脑。",
       "<strong>终端只供观看，不能输入。</strong>普通的命令窗口会在 Nessie 中显示其实时画面；任何人都无法从 Nessie 向其中输入内容。",
       "<strong>每个团队彼此独立。</strong>连接到某个团队的电脑，绝不会出现在另一个团队中，即使对同一个人而言也是如此。",
-      "<strong>观看不会启动任何东西。</strong>打开会话只是读取它。只有连接该电脑的人才能按下<strong>关闭</strong>。"
+      "<strong>Watching does not start anything.</strong> 打开会话以检查其状态。如果电脑没有响应，在发送输入前等待它重新连接。如果会话提供该选项且你想结束会话，请使用 <strong>Close</strong>。"
     ],
     "more": "关于 Nessie Computer 如何保障一台机器的安全，请参阅<computers>Nessie Computer</computers>。关于安装，请参阅<setup>设置 Nessie Computer</setup>。若想了解整体情况，请阅读<article>借助 Nessie 进行软件开发</article>。"
   },
