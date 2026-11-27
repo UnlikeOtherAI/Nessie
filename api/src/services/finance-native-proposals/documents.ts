@@ -19,6 +19,8 @@ import { createFinanceProposalService, type FinanceProposalCommit, type FinanceP
 
 type Invoice = z.output<typeof FinanceNativeInvoicePrepareSchema>
 type Credit = z.output<typeof FinanceNativeCreditPrepareSchema>
+type InvoiceFinalize = z.output<typeof FinanceNativeInvoiceFinalizeSchema>
+type CreditFinalize = z.output<typeof FinanceNativeCreditFinalizeSchema>
 type Write<C> = (actor: AuthorizedActionContext, command: C,
   approval?: FinanceProposalCommit<FinanceNativeReceipt>) => Promise<FinanceNativeMutationResult>
 export type DocumentProposalPort = {
@@ -94,7 +96,7 @@ export function documentProposals(runtime?: () => DocumentProposalPort) {
       documentId: command.preparation.target.documentId, kind: command.documentKind })
   }
   return {
-    invoicePrepare: createFinanceProposalService({
+    invoicePrepare: createFinanceProposalService<Invoice, Review, FinanceNativeReceipt>({
       ...common, action: APPROVAL_ACTIONS.financeNativePrepareInvoice, command: FinanceNativeInvoicePrepareSchema,
       reason: 'A connected program prepared an invoice for numbering.', view: invoiceProposalView,
       additionalViews: [draftProposalView],
@@ -113,7 +115,7 @@ export function documentProposals(runtime?: () => DocumentProposalPort) {
       },
       apply: (_db, actor, _key, command, approval) => canonical().prepareInvoice(actor, command, approval),
     }),
-    creditPrepare: createFinanceProposalService({
+    creditPrepare: createFinanceProposalService<Credit, Review, FinanceNativeReceipt>({
       ...common, action: APPROVAL_ACTIONS.financeNativePrepareCredit, command: FinanceNativeCreditPrepareSchema,
       reason: 'A connected program prepared a credit note for numbering.', view: creditProposalView,
       additionalViews: [invoiceProposalView],
@@ -138,7 +140,7 @@ export function documentProposals(runtime?: () => DocumentProposalPort) {
       },
       apply: (_db, actor, _key, command, approval) => canonical().prepareCredit(actor, command, approval),
     }),
-    invoiceIssue: createFinanceProposalService({
+    invoiceIssue: createFinanceProposalService<InvoiceFinalize, Review, FinanceNativeReceipt>({
       ...common, action: APPROVAL_ACTIONS.financeNativeIssueInvoice, command: FinanceNativeInvoiceFinalizeSchema,
       reason: 'A connected program asked you to finalize a numbered invoice.', view: invoiceProposalView,
       additionalViews: [draftProposalView], verifyOpen: verifyFinalization,
@@ -149,7 +151,7 @@ export function documentProposals(runtime?: () => DocumentProposalPort) {
       },
       apply: (_db, actor, _key, command, approval) => canonical().finalize(actor, command, approval),
     }),
-    creditIssue: createFinanceProposalService({
+    creditIssue: createFinanceProposalService<CreditFinalize, Review, FinanceNativeReceipt>({
       ...common, action: APPROVAL_ACTIONS.financeNativeIssueCredit, command: FinanceNativeCreditFinalizeSchema,
       reason: 'A connected program asked you to finalize a numbered credit note.', view: creditProposalView,
       additionalViews: [invoiceProposalView], verifyOpen: verifyFinalization,
