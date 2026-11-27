@@ -3,7 +3,7 @@
     "title": "Untuk apa ini",
     "text": [
       "Dua cara untuk menulis kepada banyak pelanggan tanpa ada yang mengetik pesan yang sama empat puluh kali. <strong>Kumpulan penjangkauan</strong> adalah satu pesan singkat untuk semua orang dalam daftar kontak, melalui satu saluran pesan teks atau email, diperiksa dan dikirim sekali. <strong>Kotak Keluar</strong> menyimpan pesan yang ditulis agen untuk masing-masing orang, seperti perkenalan kepada setiap kafe yang ditemukannya, dan Anda memeriksanya satu per satu.",
-      "Tidak ada yang dikirim sampai seseorang menekan Kirim atau menjadwalkannya. Untuk email yang didesain kepada seluruh daftar, gunakan <newsletters>buletin</newsletters> sebagai gantinya."
+      "Seseorang meninjau lalu mengirim atau menjadwalkan setiap batch atau pesan Kotak keluar di Klien. Untuk email yang dirancang bagi seluruh daftar, gunakan <newsletters>newsletter</newsletters>."
     ]
   },
   "where": {
@@ -19,9 +19,10 @@
   "before": {
     "title": "Sebelum Anda mulai",
     "items": [
-      "Saluran pesan teks atau email yang terhubung ke Klien, serta izin untuk menjawab di sana. Lihat <channels>Saluran pelanggan</channels>.",
+      "Kanal teks atau email yang aktif di tim pilihan Anda. Untuk mengirim, Anda memerlukan izin untuk menjawab atau mengelola kanal tersebut. Lihat <channels>Kanal pelanggan</channels>.",
+      "Pengelola kanal dan pemilik atau admin organisasi dapat menyiapkan batch dan mengedit templat. Anggota tim dapat membacanya. Pengiriman tetap memerlukan akses ke kanal.",
       "Daftar kontak dengan orang-orang yang ingin Anda jangkau. Lihat <lists>Kontak dan CRM</lists>.",
-      "Untuk pesan pemasaran, persetujuan yang dikonfirmasi pada catatan setiap orang. Orang yang tidak memilikinya dikecualikan untuk Anda."
+      "Untuk pesan pemasaran, persetujuan harus dikonfirmasi pada catatan setiap orang. Orang yang tidak memilikinya tidak disertakan. Untuk menerjemahkan batch, tim Anda perlu menyiapkan terjemahan."
     ]
   },
   "batch": {
@@ -31,7 +32,7 @@
       "Beri <strong>Nama</strong>. Hanya tim Anda yang melihatnya.",
       "Di bawah <strong>Kirim dari</strong>, pilih saluran, dan di bawah <strong>Kepada</strong>, pilih daftar kontak.",
       "Pilih <strong>Tujuan</strong>. <strong>Pemasaran</strong> hanya menjangkau orang yang persetujuan pemasarannya dikonfirmasi. <strong>Layanan</strong> untuk sesuatu yang perlu diketahui orang, seperti penutupan, dan tidak pernah menjangkau siapa pun yang membalas STOP.",
-      "Pilih templat yang disetujui, atau pilih <strong>Tulis pesan saya sendiri</strong> dan tulislah. Email juga memerlukan <strong>Subjek</strong>. Tambahkan bidang, seperti nama depan, dan setiap orang mendapat pesannya sendiri.",
+      "Pilih templat, atau pilih <strong>Tulis pesan saya sendiri</strong>. Email juga memerlukan <strong>Subjek</strong>. Tambahkan bidang seperti nama depan untuk mempersonalisasi pesan. Orang yang tidak memiliki bidang wajib tidak disertakan.",
       "Tekan <strong>Buat draf</strong>. Halaman kumpulan terbuka dan menyimpan setiap perubahan saat Anda membuatnya.",
       "Untuk menjangkau setiap orang dalam bahasa mereka sendiri, aktifkan <strong>Terjemahkan untuk setiap orang</strong>. Di bawah <strong>Kapan</strong>, pilih <strong>Segera setelah saya tekan Kirim</strong> atau <strong>Pada waktu yang saya pilih</strong>.",
       "Tekan <strong>Tinjau…</strong>. Nessie membaca daftar dan menampilkan siapa yang menerimanya, siapa yang tidak dan mengapa, satu contoh dalam setiap bahasa, serta perkiraan biayanya.",
@@ -45,11 +46,20 @@
       "caption": "Tinjau menampilkan dengan tepat apa yang akan dikatakan setiap bahasa, dan siapa yang dikecualikan, sebelum ada yang dikirim."
     }
   },
+  "approval": {
+    "title": "Setujui batch yang diusulkan agen",
+    "steps": [
+      "Jika agen mengusulkan batch, pengelola kanal yang dipilih untuk menyetujuinya menerima kartu dalam percakapan atau percakapan <strong>Asisten Pribadi</strong> mereka jika tidak dapat membuka ruang tersebut.",
+      "Buka kartu sebagai pengelola tersebut. Tunggu audiens dimuat, lalu periksa kata-kata, contoh, dan siapa yang akan menerimanya. Tekan <strong>Kirim</strong> untuk menyetujui batch yang telah ditinjau, atau <strong>Batalkan</strong> untuk menolaknya.",
+      "Jika daftar atau draf berubah, tinjau versi saat ini sebelum mengirim. Buka batch dari kartu yang diselesaikan untuk memeriksa pengiriman. Jika kartu menyatakan batch yang ditinjau tidak dapat dikirim, buka batch dan tinjau lagi."
+    ]
+  },
   "delivery": {
     "title": "Pantau kumpulan saat dikirim",
     "text": [
       "Buka kumpulan dari <strong>Kumpulan</strong>. Halaman menghitung apa yang terkirim, dibalas, gagal, tidak terkirim, dan belum dikonfirmasi, dan <strong>Penerima</strong> mencantumkan setiap orang beserta apa yang terjadi. <strong>Tampilkan penerima</strong> mempersempit daftar, dan sebuah baris membuka percakapan orang tersebut.",
-      "Jika pengiriman berhenti — misalnya karena kredit pesan teks tidak cukup — halaman menyebutkan sebabnya. Perbaiki dan tekan <strong>Lanjutkan</strong>. Jeda karena batas penyedia akan berlanjut dengan sendirinya. Untuk menghentikan kumpulan, buka <strong>Lainnya</strong> › <strong>Hentikan pengiriman</strong>; pesan yang sudah terkirim tidak dapat ditarik kembali."
+      "Jika kredit SMS habis, gunakan <strong>Isi ulang</strong> lalu tekan <strong>Lanjutkan</strong>. Jika pengirim asli kehilangan akses, seseorang yang dapat mengirim dari kanal tersebut dapat menekan <strong>Lanjutkan</strong>. Halaman menampilkan waktu mencoba lagi ketika penyedia meminta Nessie untuk memperlambat atau kanal sementara tidak tersedia.",
+      "Untuk menghentikan batch yang sudah mulai dikirim, pilih <strong>Lainnya</strong> › <strong>Hentikan pengiriman</strong>. Pesan yang sudah diserahkan kepada penyedia masih dapat selesai. Untuk menghentikan batch terjadwal sebelum dimulai, pilih <strong>Lainnya</strong> › <strong>Batalkan batch</strong>. Buat batch baru jika ingin mengirim kata-kata yang berbeda."
     ]
   },
   "templates": {
@@ -68,7 +78,7 @@
   "outbox": {
     "title": "Periksa apa yang disiapkan agen",
     "steps": [
-      "Minta pengelola saluran menambahkan agen tim Anda ke saluran pesan teks atau email dengan <strong>Atas permintaan</strong>. Dalam percakapan dengan agen itu, mintalah ia menyiapkan pesan untuk Anda periksa, alih-alih mengirimnya.",
+      "Minta pengelola kanal menambahkan agen bersama Anda ke kanal email dengan <strong>Sesuai permintaan</strong> atau ke kanal SMS dengan <strong>Membantu saat diminta</strong>. Dalam percakapan dengan agen itu, minta agen menyiapkan pesan untuk ditinjau.",
       "Agen memposting kartu yang menyebutkan berapa banyak yang disiapkannya. Tekan <strong>Tinjau di Kotak Keluar</strong>, atau buka <strong>Klien</strong> › <strong>Kotak Keluar</strong> › <strong>Untuk ditinjau</strong>.",
       "Buka sebuah pesan. Pesannya ditampilkan lebih dulu, dengan siapa penerimanya dan siapa pengirimnya. Di bawahnya, <strong>Mengapa pesan ini</strong> menampilkan alasan agen memilih mereka, apa yang ditemukannya, dan buktinya.",
       "Sudah selesai dengan sebagian alasan? Tekan judulnya untuk melipatnya. Ia tetap terlipat untuk setiap pesan yang Anda buka di perangkat ini; tekan lagi untuk membukanya.",
@@ -89,6 +99,17 @@
       "caption": "Setiap pesan yang disiapkan memuat alasan dan bukti agen, sehingga Anda dapat memutuskan dengan cepat."
     }
   },
+  "followUp": {
+    "title": "Siapkan balasan di Kotak keluar",
+    "steps": [
+      "Buka percakapan pelanggan di <strong>Klien</strong>. Pilih kanal balasan email atau SMS lalu tulis balasan Anda.",
+      "Untuk percakapan yang memenuhi syarat, tekan <strong>Siapkan di Kotak keluar</strong>. Ini membuka draf di <strong>Untuk ditinjau</strong>, tempat Anda dapat memeriksanya sebelum mengirim.",
+      "Jika Nessie menyatakan draf mungkin sudah ada, tekan <strong>Periksa draf yang disiapkan</strong>. Jika percakapan berubah, baca pesan terbaru dan periksa balasan Anda sebelum mencoba lagi."
+    ],
+    "after": [
+      "Jika tombol tidak tersedia, periksa bahwa Anda telah menulis balasan, mengisi setiap bidang templat, dan menghapus semua lampiran."
+    ]
+  },
   "words": {
     "title": "Arti kata-katanya",
     "terms": [
@@ -102,7 +123,7 @@
       },
       {
         "term": "Dijadwalkan",
-        "meaning": "Kumpulan akan dikirim pada waktu yang ditampilkan. Batalkan untuk mengubah apa pun."
+        "meaning": "Batch dikirim pada waktu yang ditampilkan. Pembatalan mengakhiri batch tersebut."
       },
       {
         "term": "Mengirim",
@@ -135,7 +156,6 @@
     "items": [
       "Sebuah kumpulan menjangkau paling banyak 500 orang, dan tidak ada orang yang menerima lebih dari satu kumpulan dalam 24 jam.",
       "Pesan teks pemasaran mendapat baris berhenti berlangganan dan email pemasaran mendapat tautan berhenti berlangganan, yang ditambahkan untuk Anda.",
-      "Ketika agen mengusulkan sebuah kumpulan, pengelola saluran itu menyetujuinya dari kartu dalam percakapan mereka.",
       "Anda dapat menyiapkan kumpulan WhatsApp dan mendapatkan persetujuan templatnya, tetapi kumpulan WhatsApp belum dikirim. Gunakan pesan teks atau email untuk saat ini.",
       "Kotak Keluar berfungsi untuk saluran pesan teks dan email. Asisten Pribadi tidak menyiapkan pesan Kotak Keluar; agen pada saluran yang melakukannya."
     ]

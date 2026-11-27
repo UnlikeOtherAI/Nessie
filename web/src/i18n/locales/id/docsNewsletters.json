@@ -19,7 +19,7 @@
     "title": "Sebelum Anda mulai",
     "items": [
       "Sebuah kotak surat tim untuk mengirim, yang terhubung di <strong>Admin</strong> › <strong>Alamat email</strong>. Balasan dikirim kembali ke sana.",
-      "Sebuah daftar kontak. Lihat <lists>Kontak dan CRM</lists>.",
+      "Daftar kontak di tim yang Anda pilih. Lihat <lists>Kontak dan CRM</lists>. Pastikan Anda dapat membaca penerima dan mengirim dari kotak surat sebelum menjadwalkan kampanye.",
       "Alamat pos Anda di <strong>Buletin</strong> › <strong>Pengaturan</strong> › <strong>Pengiriman</strong>. Alamat itu dicetak di bagian bawah setiap email."
     ]
   },
@@ -135,6 +135,17 @@
       "Tekan <strong>Pilih gambar</strong> pada blok mana pun yang memiliki gambar. <strong>Gambar Anda</strong> menampilkan folder gambar tim, tempat <strong>Unggah</strong> menambahkan yang baru. <strong>Gambar Nessie</strong> adalah gambar stok yang boleh Anda gunakan, dikelompokkan menurut <strong>Industri</strong>."
     ]
   },
+  "resume": {
+    "title": "Lanjutkan kampanye yang dijeda",
+    "steps": [
+      "Buka kampanye di bawah <strong>Newsletter</strong> › <strong>Kampanye</strong>. Jika penyedia meminta jeda, laporan menunjukkan kapan Nessie akan mencoba lagi. Jika kotak surat perlu dihubungkan kembali, periksa di <strong>Admin</strong> › <strong>Alamat email</strong>.",
+      "Jika laporan menyatakan izin pengiriman asli tidak lagi tersedia, tekan <strong>Lanjutkan</strong>. Anda memerlukan akses ke penerima yang tersisa dan izin untuk mengirim dari kotak surat asli.",
+      "Periksa email, pengirim, dan jumlah penerima yang tersisa di <strong>Lanjutkan pengiriman</strong>, lalu tekan <strong>Konfirmasi dan lanjutkan</strong>. Jika peninjauan kedaluwarsa, konfirmasi lagi. Jika pemeriksaan akses gagal, login lagi bila perlu, periksa akses Anda ke daftar dan kotak surat, lalu coba lagi."
+    ],
+    "after": [
+      "Kampanye berlanjut dengan email yang sama. Email yang sudah dikirim atau memiliki hasil pengiriman yang tidak diketahui tidak disertakan dalam percobaan ulang."
+    ]
+  },
   "report": {
     "title": "Lihat hasil sebuah kampanye",
     "text": [
@@ -162,6 +173,17 @@
     ],
     "after": [
       "Setiap pendaftaran dikonfirmasi lewat email sebelum dihitung, sehingga tidak ada yang ditambahkan karena orang lain mengetikkan alamatnya. Tab <strong>Pendaftaran</strong> menampilkan setiap pendaftaran, menandai yang berasal dari email sekali pakai atau mencurigakan, dan dapat mengirim ulang email konfirmasi."
+    ]
+  },
+  "subscriberAlerts": {
+    "title": "Dapatkan peringatan untuk pelanggan baru",
+    "steps": [
+      "Buka <strong>Klien</strong> › <strong>Newsletter</strong> › <strong>Pengaturan</strong> lalu cari <strong>Peringatan pelanggan baru</strong>.",
+      "Di bagian <strong>Beri tahu saya melalui</strong>, pilih <strong>Pesan di Nessie</strong>, <strong>Email</strong>, atau <strong>Jangan beri tahu saya</strong>. Ini adalah preferensi Anda untuk tim yang dipilih. Peringatan menghitung orang setelah mereka mengonfirmasi alamatnya.",
+      "Gunakan <strong>Seberapa sering</strong> untuk memilih peringatan individual atau ringkasan. Untuk pesan di Nessie, gunakan <strong>Pesan dari</strong> untuk memilih Asisten Pribadi atau agen lain yang dapat Anda ajak chat dalam tim ini."
+    ],
+    "after": [
+      "Jika agen yang Anda pilih menjadi tidak tersedia, pilih agen yang tersedia untuk melanjutkan pesan. Peringatan email menunggu kotak surat tim yang terhubung dan dilanjutkan otomatis saat tersedia."
     ]
   },
   "contact": {
@@ -193,7 +215,7 @@
       },
       {
         "term": "Dijeda",
-        "meaning": "Penyedia email Anda meminta jeda, atau kotak surat tidak dapat dijangkau. Halaman menyebutkan kapan akan dilanjutkan."
+        "meaning": "Laporan memberikan alasannya dan menunjukkan waktu mencoba lagi atau tindakan yang perlu Anda lakukan."
       },
       {
         "term": "Dikecualikan",

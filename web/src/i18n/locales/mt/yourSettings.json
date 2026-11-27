@@ -1,5 +1,5 @@
 {
-  "intro": "L-impostazzjonijiet tiegħek iżommu dak li hu tiegħek biss: kif tidher, x’jara t-tim tiegħek mill-kalendarju tiegħek, il-kontijiet li qabbadt u ċ-ċwievet li ssejvjajt. Ħadd ieħor ma jista’ jbiddilhom minflokek.",
+  "intro": "Iftaħ Settings tiegħek biex tibdel il-profil tiegħek, torganizza l-app u tagħżel kif Nessie tinnotifikak.",
   "sections": {
     "where": {
       "title": "Fejn issibhom",
@@ -9,8 +9,51 @@
       "items": [
         "<strong>Profil</strong> — kif tidher.",
         "<strong>Kontijiet konnessi</strong> → <strong>Email</strong> — il-kontijiet tal-email u tal-kalendarju tiegħek, u x’jara t-tim tiegħek mill-kalendarju tiegħek.",
-        "<strong>Notifiki</strong> — x’jasal fil-qanpiena u fl-apparati tiegħek.",
+        "<strong>Dehra</strong> — kuluri, navigazzjoni, daqs tat-test u settings oħra tal-wiri.",
+        "<strong>Notifiki</strong> — liema notifiki jitwasslu u meta.",
         "<strong>Sigurtà</strong> → <strong>Ċwievet tal-aċċess</strong> — ċwievet u dettalji tad-dħul issejvjati għall-integrazzjonijiet."
+      ]
+    },
+    "appearance": {
+      "title": "Ibdel kif tidher Nessie",
+      "items": [
+        "Iftaħ <strong>Settings tiegħek</strong> → <strong>Dehra</strong> → <strong>Kuluri</strong> biex tagħżel <strong>Tema</strong> għall-kont tiegħek.",
+        "Taħt <strong>Stili</strong>, agħżel id-<strong>Daqs tat-test</strong> jew l-<strong>Istil tan-navigazzjoni</strong> tiegħek. <strong>Klassiku</strong> jelenka l-konverżazzjonijiet tal-aġent ħdejn iċ-chat. <strong>Siġra</strong> telenkahom taħt l-aġent fil-menu tax-xellug u tiftaħ id-dokumenti bħala siġra.",
+        "Fejn l-app tappoġġjaha, ibdel l-<strong>Ikona tal-app</strong> taħt <strong>Stili</strong>."
+      ],
+      "after": [
+        "<strong>Ritratti tal-aġenti</strong> turi s-settings tar-ritratti tat-tim. Is-sidien u l-amministraturi tal-organizzazzjoni jistgħu jbiddluhom għat-tim."
+      ]
+    },
+    "navigation": {
+      "title": "Ordna mill-ġdid in-navigazzjoni u żid shortcuts tal-proġetti",
+      "steps": [
+        "Iftaħ <strong>Settings tiegħek</strong> → <strong>Dehra</strong> → <strong>Sezzjonijiet</strong>.",
+        "Ikaxkar sezzjoni biex tmexxiha, jew uża l-kontrolli tagħha biex timxi ’l fuq u ’l isfel.",
+        "Agħfas <strong>Żid proġett</strong>, agħżel proġett u agħfas <strong>Żid shortcut</strong> biex tpoġġih fin-navigazzjoni tiegħek. Uża l-kontroll tat-tneħħija ħdejn is-shortcut meta ma jkollokx aktar bżonnu."
+      ],
+      "after": [
+        "L-ordni u s-shortcuts tiegħek jiġu ssejvjati għal dan it-tim u jsegwuk bejn it-tagħmir."
+      ]
+    },
+    "notifications": {
+      "title": "Agħżel liema notifiki jilħquk",
+      "text": [
+        "Iftaħ <strong>Settings tiegħek</strong> → <strong>Notifiki</strong>. L-istess kontrolli jinsabu fuq <strong>Profil</strong>. Il-bidliet jissejvjaw hekk kif tagħmilhom."
+      ],
+      "items": [
+        "Taħt <strong>Push</strong>, uża <strong>Push attivat</strong> biex tikkontrolla t-twassil. Taħt <strong>Innotifikani dwar</strong>, agħżel it-tipi li trid, bħal <strong>Messaġġi tal-kanali</strong> jew <strong>Mentions</strong>. Itfi <strong>Uri t-test tal-messaġġ</strong> biex iżżomm it-test tal-messaġġ barra min-notifiki push.",
+        "Ixgħel <strong>Sigħat kwieti</strong> u agħżel <strong>Bidu</strong>, <strong>Tmiem</strong> u <strong>Żona tal-ħin</strong> biex tikkalma t-twassil skont skeda.",
+        "Għal pawża fuq it-tagħmir Nessie kollu tiegħek, uża <strong>Modalità Fokus</strong> → <strong>Pawża d-distrazzjonijiet</strong>. Din tqiegħed f’pawża notifiki push, badges tal-app u enfasi mhux moqrija sakemm titfiha.",
+        "Fuq browser appoġġjat, ixgħel <strong>Notifiki tal-browser</strong> u ħalli n-notifiki meta jitlob il-browser. Jekk qabel imblukkajthom, ibdel il-permess fis-settings tal-browser tiegħek."
+      ]
+    },
+    "muteConversation": {
+      "title": "Sieket jew neħħi s-skiet ta’ konverżazzjoni",
+      "steps": [
+        "Iftaħ il-konverżazzjoni u mur għal <strong>Dettalji</strong> → <strong>Notifiki</strong>.",
+        "Ixgħel <strong>Sieket din il-konverżazzjoni</strong>.",
+        "Biex tneħħiha, erġa’ lura għas-settings tal-konverżazzjoni jew iftaħ <strong>Settings tiegħek</strong> → <strong>Notifiki</strong> → <strong>Konverżazzjonijiet siekta</strong> u agħfas <strong>Neħħi s-skiet</strong> ħdejha."
       ]
     },
     "appear": {
@@ -32,7 +75,8 @@
         "F’<strong>Kontijiet konnessi</strong> → <strong>Email</strong>, <strong>X’jara t-tim tiegħek mill-kalendarju tiegħek</strong> jiddeċiedi kemm mill-kalendarju konness tiegħek jistgħu jaraw il-kollegi. Jiġi ssejvjat meta tagħfas u japplika għat-timijiet kollha tal-organizzazzjoni."
       ],
       "items": [
-        "<strong>Kollox</strong> — it-titlu, il-ħin u l-post ta’ kull avveniment. Avvenimenti li mmarkajt bħala privati jidhru biss bħala okkupat.",
+        "<strong>Titli, postijiet u mistednin</strong> — dettalji tal-avveniment, inklużi l-mistednin.",
+        "<strong>Titli u postijiet</strong> — dettalji tal-avveniment mingħajr il-lista tal-mistednin. Avvenimenti li mmarkajt privati jidhru biss bħala okkupat.",
         "<strong>Okkupat biss</strong> — meta tkun okkupat, u xejn dwar x’inhu. Kulħadd jibda minn hawn.",
         "<strong>Xejn</strong> — xejn mill-kalendarju tiegħek."
       ],
