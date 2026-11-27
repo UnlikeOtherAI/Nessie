@@ -28,7 +28,7 @@ export const financeSurfaces: Surface[] = [
     parentOf: match => ({ label: 'Back', pathname: '/finance/live/general-ledger' + (match[1] === 'journals' ? '/history' : '') }),
     identityOf: match => 'general-ledger:' + match[1] + ':' + match[2] },
   { depth: 1, fillsViewport: true, pattern: /^\/finance\/live\/cash\/([^/]+)$/, root: '/finance', section: 'finance', type: 'detail',
-    intent: { state: ['page', 'search', 'since', 'until', 'account', 'schedule', 'tab', 'statement', 'rateFrom', 'rateTo', 'rateDate', 'ratePage', 'categoryId', 'tagId'] }, parent: 'origin',
+    intent: { state: ['page', 'search', 'since', 'until', 'account', 'schedule', 'tab', 'statement', 'rateFrom', 'rateTo', 'rateDate', 'ratePage', 'categoryId', 'tagId', 'proposal'] }, parent: 'origin',
     parentOf: () => ({ label: 'Back to Finance', pathname: '/finance' }), identityOf: m => 'finance-cash:' + m[1] },
   { depth: 2, fillsViewport: true, pattern: /^\/finance\/live\/cash\/([^/]+)\/([^/]+)$/,
     root: '/finance', section: 'finance', type: 'detail', parent: 'origin',

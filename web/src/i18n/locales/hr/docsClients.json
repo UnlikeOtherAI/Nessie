@@ -73,7 +73,8 @@
       "Koristite stupce <code>reference,date,description,amount</code>, datume u obliku <code>YYYY-MM-DD</code> i iznose s decimalnom točkom. Za uplate koristite pozitivne iznose, a za isplate negativne.",
       "Odaberite <strong>Pregledaj uvoz</strong> i provjerite neispravne, duplicirane ili proturječne retke. Ispravite greške u CSV-u i ponovno pokrenite uvoz. Otvorite nepovezani redak i odaberite <strong>Poveži transakciju</strong> za unos na istom računu s istim predznačenim iznosom.",
       "Odaberite <strong>Zatvori izvod</strong> kada su svi redci i transakcije do datuma završetka povezani i salda se podudaraju. Za ispravak upotrijebite <strong>Ponovno otvori izvod</strong> na posljednjem zatvorenom izvodu i unesite razlog. Možete pregledati njegovu povijest i preuzeti zadržani izvornik.",
-      "Otvorite redak izvoda pa u povijesti povezivanja provjerite transakcije prije i nakon promjene, ID korisnika i vrijeme promjene."
+      "Otvorite redak izvoda pa u povijesti povezivanja provjerite transakcije prije i nakon promjene, ID korisnika i vrijeme promjene.",
+      "Otvorite poveznicu na prijedlog iz povezanog programa. Provjerite stavke izvoda ili stanja pa odobrite ili odbijte promjenu."
     ]
   },
   "financeTemplates": {

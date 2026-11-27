@@ -1,4 +1,5 @@
-import type { FinanceCashPage, FinanceCashRow, FinanceCashStatementReview } from '@nessie/schemas/finance-cash'
+import type { FinanceCashPage, FinanceCashRow, FinanceCashStatementProposalReview,
+  FinanceCashStatementReview } from '@nessie/schemas/finance-cash'
 import { FINANCE_CURRENCY_PRECISION, type FinanceCurrency } from '@nessie/schemas/finance-money'
 import type { FinanceFactGroup, FinanceFormField, FinanceFormModel, FinanceTableModel, FinanceWorkspaceModel } from '../../lib/interface/catalogue.generated'
 import { formatNativeSummaryAmount } from '../finance-native-summary/presentation'
@@ -108,6 +109,30 @@ export function bankStatementModel(row: FinanceCashRow, locale: string, t: BankT
   const decisions: BankDecision[] = statement.closed ? statement.canReopen ? ['reopen'] : []
     : statement.canClose ? ['close', 'correct'] : ['correct']
   return { facts, history, decisions }
+}
+
+const proposedDecision = { statementClose: 'close', statementReopen: 'reopen', statementCorrect: 'correct' } as const
+
+/** The exact bank change a connected program proposed, in the words of the person's own controls. */
+export function bankProposalModel(review: FinanceCashStatementProposalReview, locale: string, t: BankText) {
+  const money = (value: string) => bankAmount(value, review.currency, locale)
+  const day = (value: string) => bankDate(value, locale)
+  const facts = (pairs: Array<[label: string, value: string]>) =>
+    pairs.map(([label, value]) => ({ label: t(label), value }))
+  if (review.action === 'statementImport') return { title: t('bank.saveImport'),
+    help: review.rows.length ? undefined : t('bank.emptyStatement'),
+    facts: facts([['cash.account', review.accountName], ['bank.file', review.filename ?? t('bank.pasted')],
+      ['bank.endDate', day(review.endDate)], ['bank.closingAmount', money(review.closingAmount)]]) }
+  const decision = proposedDecision[review.action]
+  const change = (from: string, to: string) => from === to ? from : from + ' → ' + to
+  const corrected = review.action === 'statementCorrect' ? review : undefined
+  return { title: t('bank.action.' + decision), help: t('bank.actionHelp.' + decision, { date: day(review.endDate) }),
+    facts: facts([['cash.account', review.accountName],
+      ['bank.endDate', change(day(review.endDate), day(corrected?.nextEndDate ?? review.endDate))],
+      ['bank.closingAmount', change(money(review.closingAmount),
+        money(corrected?.nextClosingAmount ?? review.closingAmount))],
+      ['bank.recordedBalance', money(review.recordedBalance)], ['bank.difference', money(review.difference)],
+      ...(review.action === 'statementClose' ? [] : [['bank.reason', review.reason] as [string, string]])]) }
 }
 
 export function bankDecisionModel(

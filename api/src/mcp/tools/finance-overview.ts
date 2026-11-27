@@ -68,7 +68,7 @@ const recordId = z.string().uuid().optional()
 const handoffSubject = z.object({
   ledgerId: recordId, documentId: recordId, documentKind: z.enum(['invoice', 'credit']).optional(),
   settlementId: recordId, draftId: recordId, supplierId: recordId, billId: recordId, receiptId: recordId,
-  statementId: recordId, scheduleId: recordId, entryId: recordId, accountId: recordId,
+  statementId: recordId, lineId: recordId, scheduleId: recordId, entryId: recordId, accountId: recordId,
 }).strict()
 const personOperations = () => financeOperations().filter(entry => entry.completedBy === 'person')
 
