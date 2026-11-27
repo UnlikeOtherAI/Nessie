@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { FinanceClientRef } from '@nessie/schemas'
-import { FinanceNativeSettlementProposalSchema, type FinanceNativeSettlementProposal } from '@nessie/schemas/finance-native-settlement'
+import { FinanceNativeSettlementProposalSchema } from '@nessie/schemas/finance-native-settlement'
 import { useFinanceClientResolution } from '../../../../facades/finance-clients/hooks'
 import { financeClientPath, sameFinanceReference } from '../../../../facades/finance-clients/model'
 import type { SettlementFilter } from '../../../../facades/finance-native-settlements/contracts'
@@ -8,12 +8,7 @@ import { formatNativeSummaryAmount } from '../../../../facades/finance-native-su
 import { useFinanceProposalReview } from '../../../../facades/finance-proposals'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { Section } from '../../../shared/PageBody'
-
-const statusKey = {
-  pending: 'child.approvalGate.statusPending', completed: 'child.approvalGate.statusApproved',
-  declined: 'child.approvalGate.statusRejected', cancelled: 'child.approvalGate.statusCancelled',
-  expired: 'child.approvalGate.statusExpired',
-} as const
+import { FinanceProposalDecision, FinanceProposalStatus } from '../FinanceProposalDecision'
 
 export function ReviewedDebtor({ debtor, expectedVersion, canUse }: {
   debtor: FinanceClientRef; expectedVersion?: string | null; canUse: () => boolean
@@ -27,32 +22,6 @@ export function ReviewedDebtor({ debtor, expectedVersion, canUse }: {
     <bdi>{label}</bdi>
     <button type="button" className="admin-button admin-button-secondary min-h-11" disabled={!canUse()}
       onClick={() => { if (canUse()) void open(financeClientPath(debtor)) }}>{t('openDebtor')}</button>
-  </div>
-}
-
-export function SettlementProposalStatus({ status, expiresAt }: {
-  status: FinanceNativeSettlementProposal['status']; expiresAt: string
-}) {
-  const { t: decision, i18n } = useTranslation('emailTriggerReplies')
-  const { t: approval } = useTranslation('channels')
-  return <>
-    <p role="status">{approval(statusKey[status])}</p>
-    <p>{decision('expires')} <time dateTime={expiresAt}>{new Intl.DateTimeFormat(i18n.language, {
-      dateStyle: 'medium', timeStyle: 'short',
-    }).format(new Date(expiresAt))}</time></p>
-  </>
-}
-
-export function SettlementProposalDecision({ approveLabel, canApprove, saving, canUse, decide }: {
-  approveLabel: string; canApprove: boolean; saving: boolean; canUse: () => boolean;
-  decide: (value: 'approved' | 'declined') => void
-}) {
-  const { t: decision } = useTranslation('emailTriggerReplies')
-  return <div className="flex flex-wrap gap-2">
-    <button type="button" className="admin-button admin-button-primary min-h-11"
-      disabled={saving || !canApprove || !canUse()} onClick={() => decide('approved')}>{approveLabel}</button>
-    <button type="button" className="admin-button admin-button-secondary min-h-11"
-      disabled={saving || !canUse()} onClick={() => decide('declined')}>{decision('decline')}</button>
   </div>
 }
 
@@ -78,7 +47,7 @@ export function SettlementProposals({ ledgerId, proposalId, filter, canRecord, o
     </div> : null}
     {review.target && review.isLoading ? <p role="status">{t('states.pending')}</p> : null}
     {review.data?.map(row => <section key={row.id} className="grid gap-3" data-nessie-private>
-      <SettlementProposalStatus status={row.status} expiresAt={row.expiresAt} />
+      <FinanceProposalStatus status={row.status} expiresAt={row.expiresAt} />
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
         <dt>{t('fields.amount')}</dt>
         <dd><bdi>{formatNativeSummaryAmount(row.review.money.amount, i18n.language)} {row.review.money.currency}</bdi>
@@ -90,7 +59,7 @@ export function SettlementProposals({ ledgerId, proposalId, filter, canRecord, o
         <dt>{t('fields.payerDescription')}</dt><dd><bdi>{row.review.payer.description}</bdi></dd>
         <dt>{t('statementReference')}</dt><dd><bdi>{row.review.evidence.reference}</bdi></dd>
       </dl>
-      {row.status === 'pending' ? <SettlementProposalDecision approveLabel={t('actions.settlement.record')}
+      {row.status === 'pending' ? <FinanceProposalDecision approveLabel={t('actions.settlement.record')}
         canApprove={canRecord} saving={review.saving} canUse={review.canUse}
         decide={choice => { void review.decide(row, choice) }} /> : null}
     </section>)}

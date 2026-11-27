@@ -51,13 +51,19 @@ export const APPROVAL_ACTIONS = {
   financeNativeAllocate: 'finance.native.allocation.create',
   financeNativeReverseAllocation: 'finance.native.allocation.reverse',
   financeNativeRecordRefund: 'finance.native.refund.record',
+  financeNativeRecordDispute: 'finance.native.dispute.record',
+  financeNativeResolveDispute: 'finance.native.dispute.resolve',
+  financeNativeRemapInvoice: 'finance.native.association.remap',
+  financeNativeRemapCredit: 'finance.native.association.remap_credit',
 } as const
 export type ApprovalAction = (typeof APPROVAL_ACTIONS)[keyof typeof APPROVAL_ACTIONS]
 
 /** Finance proposals complete inside their owning economic transaction. */
 export const FINANCE_PROPOSAL_APPROVAL_ACTIONS = [APPROVAL_ACTIONS.financeCashPostReceipt,
   APPROVAL_ACTIONS.financeNativeRecordSettlement, APPROVAL_ACTIONS.financeNativeAllocate,
-  APPROVAL_ACTIONS.financeNativeReverseAllocation, APPROVAL_ACTIONS.financeNativeRecordRefund] as const
+  APPROVAL_ACTIONS.financeNativeReverseAllocation, APPROVAL_ACTIONS.financeNativeRecordRefund,
+  APPROVAL_ACTIONS.financeNativeRecordDispute, APPROVAL_ACTIONS.financeNativeResolveDispute,
+  APPROVAL_ACTIONS.financeNativeRemapInvoice, APPROVAL_ACTIONS.financeNativeRemapCredit] as const
 export type FinanceProposalApprovalAction = (typeof FINANCE_PROPOSAL_APPROVAL_ACTIONS)[number]
 export const isFinanceProposalApprovalAction = (action: string): action is FinanceProposalApprovalAction =>
   FINANCE_PROPOSAL_APPROVAL_ACTIONS.some(candidate => candidate === action)

@@ -19,6 +19,7 @@ export type McpFinanceRuntime = {
   clients: () => ReturnType<typeof createFinanceClientService>
   drafts: () => ReturnType<typeof createFinanceDraftService>
   reviewed: () => Pick<ReturnType<typeof createFinanceNativeReviewedServices>, 'lifecycle' | 'settlements'>
+  association?: () => ReturnType<typeof createFinanceNativeReviewedServices>['association']
   native: () => ReturnType<typeof createFinanceNativeTransportServices>
   /** The browser address of the selected team's app, where a person completes their own steps. */
   appUrl: (actor: AuthorizedActionContext) => Promise<string | null>
@@ -42,6 +43,7 @@ export const createMcpFinanceRuntime = (
     drafts: once(() => createFinanceDraftService({ prisma: deps.prisma, fileService: deps.fileService,
       crmEndpoint: deepCrmConnectionFor(deps).mcpUrl, clients: clients() })),
     reviewed: once(() => createFinanceNativeReviewedServices(deps)),
+    association: once(() => createFinanceNativeReviewedServices(deps).association),
     native: once(() => createFinanceNativeTransportServices(deps.prisma)),
     appUrl: async actor => {
       const externalTeam = actor.actionContext.uoaIdentity?.teamId

@@ -7,6 +7,9 @@ import type { CrmProfileDeps } from '../services/comms/crm-records/access.js'
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import { deepCrmConnectionFor } from '../services/comms/customer-provider-resolution.js'
 import { createFinanceNativeSettlementService } from '../services/finance-native-settlement/index.js'
+import { remapFinanceNativeAssociation, reviewFinanceNativeAssociationProposal }
+  from '../services/finance-native-association/index.js'
+import type { AssociationProposalPort } from '../services/finance-native-proposals/debt-adjustments.js'
 import { prepareFinanceNativeInvoice, prepareNumberedFinanceInvoice } from '../services/finance-native-issue/index.js'
 import { readFinanceNativeCreditReview, prepareNumberedFinanceCredit } from '../services/finance-native-credit/index.js'
 import { financeDocumentLifecycleFor } from '../services/finance-native-legal/lifecycle.js'
@@ -27,7 +30,11 @@ export function financeReviewedFor(crm: CrmProfileDeps, files: FileService,
   const delivery = createFinanceNativeMailDelivery({
     prisma: crm.prisma, files, clients: createFinanceClientService(crm),
     artifacts: lifecycle.artifacts, mail, record: lifecycle.recordSmtpReceipt })
-  return { settlements: createFinanceNativeSettlementService(crm), lifecycle, delivery }
+  const association: AssociationProposalPort = {
+    review: (actor, kind, input) => reviewFinanceNativeAssociationProposal(crm.prisma, actor, kind, input, { crm }),
+    remap: (actor, input, approval) => remapFinanceNativeAssociation(crm.prisma, actor, input, { crm }, approval),
+  }
+  return { settlements: createFinanceNativeSettlementService(crm), lifecycle, delivery, association }
 }
 
 export function financeDocumentOperations(crm: CrmProfileDeps, files: FileService):

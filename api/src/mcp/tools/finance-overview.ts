@@ -55,7 +55,11 @@ export const financeOperations = (): Operation[] => [
       tool: 'nessie_finance_native_propose' }
       : action === 'allocation.create' || action === 'allocation.reverse' || action === 'refund.record'
         ? { ...person(action, FINANCE_NATIVE_ACTION_PAGES[action]), tool: 'nessie_finance_application_propose' }
-        : person(action, FINANCE_NATIVE_ACTION_PAGES[action])),
+        : action === 'dispute.record' || action === 'dispute.resolve'
+          ? { ...person(action, 'invoice'), tool: 'nessie_finance_dispute_propose' }
+          : action === 'association.remap'
+            ? { ...person(action, 'invoice'), tool: 'nessie_finance_association_propose' }
+            : person(action, FINANCE_NATIVE_ACTION_PAGES[action])),
   person('issuer.reconcile', 'issuer'),
   person('invoice.pdf.prepare', 'invoicePreparation'),
   person('invoice.pdf.download', 'invoice'),
@@ -64,6 +68,8 @@ export const financeOperations = (): Operation[] => [
   person('invoice.email.send', 'invoicePreparation'),
   person('credit.email.send', 'creditPreparation'),
   program('settlement.review', 'nessie_finance_settlement_review', 'settlements'),
+  program('dispute.get', 'nessie_finance_dispute_get', 'invoice'),
+  program('association.review', 'nessie_finance_association_review', 'invoice'),
   person('books.declare', 'books'),
   person('books.retire', 'books'),
 ]

@@ -22,6 +22,20 @@ these pending decisions in **Recorded receipts** or follow the returned link.
 If the ledger changes after review, read the current capacity and submit a
 fresh proposal. Approval never sends money to a bank.
 
+On an issued invoice, use `nessie_finance_dispute_get` for its recorded
+dispute history and current ledger sequence. Use
+`nessie_finance_dispute_propose` to propose recording dated component
+amounts or resolving an exact retained dispute. The approver reviews the
+original debtor, amounts, date and reported source on the invoice.
+
+For reviewed client grouping on an issued invoice or credit note, use
+`nessie_finance_association_review` and keep its review hash with the
+current association revision when calling `nessie_finance_association_propose`.
+The owning document shows both the previous and proposed grouping. The
+original debtor, document evidence and recorded balance remain tied to the
+issued document. If the ledger or reviewed Clients record changes, a fresh
+proposal is required. Use the original key to recover accepted changes.
+
 ## Classification
 
 | Operation | Canonical writer | Class |
@@ -38,8 +52,8 @@ fresh proposal. Approval never sends money to a bank.
 | Settlement record | `finance-native-settlement` | Bound to human approval. Records money already received. |
 | Refund record | `finance-native-allocation` | Bound to human approval. Records money already refunded. |
 | Allocation create and reverse | `finance-native-allocation` | Bound to human approval. |
-| Dispute record and resolve | `finance-native-disputes/commands.ts` | Approval-bound. |
-| Client association remap | `finance-native-association` | Approval-bound. |
+| Dispute record and resolve | `finance-native-disputes/commands.ts` | Bound to human approval on the issued invoice. |
+| Client association remap | `finance-native-association` | Bound to human approval on the issued invoice or credit. |
 | Invoice and credit mail send | `finance-native-delivery/service.ts` | Approval-bound, not bindable yet. See below. |
 | Czech responsibility signature | Named responsible person | Person only. |
 | Mailbox connection and provider consent | Comms connections | Outside program scope. |

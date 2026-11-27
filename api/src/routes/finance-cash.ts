@@ -23,6 +23,7 @@ import { registerFinanceReceiptProposalRoutes } from './finance-receipt-proposal
 import { registerFinanceProposalRoutes } from './finance-proposals.js'
 import { organizationPersonNames } from '../services/organization-person-names.js'
 import type { SettlementProposalPort } from '../services/finance-native-proposals/settlement.js'
+import type { AssociationProposalPort } from '../services/finance-native-proposals/debt-adjustments.js'
 
 const base = '/api/finance/cash'
 const empty = z.object({}).strict()
@@ -32,13 +33,13 @@ const receiptReadAccess = [{ resourceType: 'finance_cash', action: 'view' }] as 
 const bookScope = (tenant: { organizationId: string; teamId?: string | null }) =>
   ({ organizationId: tenant.organizationId, teamId: tenant.teamId! })
 export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps,
-  settlement?: () => SettlementProposalPort) {
+  settlement?: () => SettlementProposalPort, association?: () => AssociationProposalPort) {
   registerFinanceReportingRoutes(app, deps)
   registerFinanceCashReportRoutes(app, deps, readCashReportPayables)
   registerFinancePayableRoutes(app, deps)
   registerFinanceCashClassificationRoutes(app, deps)
   registerFinanceReceiptProposalRoutes(app, deps)
-  registerFinanceProposalRoutes(app, deps, settlement)
+  registerFinanceProposalRoutes(app, deps, settlement, association)
   const run = createFinanceNativeRouteBoundary(deps)
   app.get(base, (request, reply) => run(request, reply, false, async actor => {
     const query = parse(FinanceCashQuerySchema, request.query, reply)
