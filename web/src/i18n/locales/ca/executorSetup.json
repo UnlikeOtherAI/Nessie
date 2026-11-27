@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computer connecta a Nessie un ordinador que controles. Instal·la'l amb el compte del sistema operatiu les fitxers i programes del qual ha de fer servir.",
+  "intro": "Instal·la Nessie Computer a l'ordinador que farà la feina, amb el compte que és propietari de les carpetes i els programes que vols utilitzar. Es connecta al teu equip de Nessie. Allotjar la plataforma Nessie és una configuració empresarial separada.",
   "downloads": "Baixades",
   "guide": "Instal·lar Nessie Computer",
   "macos": {
@@ -9,19 +9,53 @@
   },
   "windows": {
     "heading": "Nessie Computer per a Windows",
-    "body": "Cal Windows 10 22H2 o posterior, x64. Obriu el MSI, autoritzeu la instal·lació i obriu Nessie Computer des d’Inici. La icona pot ser entre les icones ocultes de l’àrea de notificació."
+    "body": "Requereix Windows 10 22H2 o posterior, x64. Obre l'MSI i comprova que el publicador sigui UnlikeOtherAI s.r.o. abans d'aprovar-lo. Obre Nessie Computer des de l'Inici. La seva icona pot estar entre les icones ocultes de l'àrea de notificacions."
   },
-  "linux": "Baixeu el paquet de Linux adequat de la pàgina de versions i executeu l'ordre des de la carpeta on l'heu desat.",
+  "linux": "Baixa el paquet x64 i executa l'ordre des de la carpeta on l'has desat. La configuració de Linux utilitza la línia d'ordres.",
   "debianHeading": "Debian i Ubuntu",
   "fedoraHeading": "Fedora",
-  "linuxServices": "Els serveis de segon pla de Linux requereixen systemd. Els paquets inclouen el temps d'execució; APT o DNF instal·len Git i tmux com a dependències.",
+  "linuxServices": "Fes servir l'RPM x64 a Fedora. Els serveis en segon pla de Linux requereixen systemd. Els paquets inclouen el temps d'execució i APT o DNF instal·la Git i tmux.",
   "cli": "Després de la instal·lació, obriu un terminal nou i comproveu l'ordre.",
   "pair": {
     "heading": "Connecta un equip",
-    "intro": "Feu servir el codi de l’aplicació per afegir l’ordinador a l’equip desitjat a Nessie. Reviseu els permisos abans que treballin els agents. Per a un servidor empresarial amb una adreça pròpia, copieu l’adreça que es mostra a Administració › Ordinadors.",
-    "permissions": "Un equip nou pot executar aplicacions d'UnlikeOtherAI, Claude Code, Codex i T3 Code; qualsevol altre programa et demana permís primer a l'ordinador, on respons Permet una vegada, Permet sempre o No permetis. Cada aplicació local instal·lada a l'ordinador es pot fer servir tret que la desactivis. Les carpetes, els programes, els llocs web i les aplicacions locals només es configuren en aquest ordinador, a Accés, i Nessie no els pot canviar. Nessie decideix quines persones i quins agents de l'equip el poden fer servir. Els canvis s'apliquen de seguida, sense reiniciar.",
+    "intro": "Inicia sessió a Nessie i selecciona l'equip que vols connectar. Si la teva organització allotja Nessie, obre <strong>Administració</strong> › <strong>Ordinadors</strong> › <strong>Afegeix un ordinador</strong> per a la seva adreça de servidor.",
+    "permissions": "A Nessie Computer, selecciona l'equip i obre <strong>Accés</strong>. Afegeix les carpetes que necessiten els agents a <strong>Carpetes</strong>. A <strong>Programes</strong>, fes servir <strong>Només aquests programes</strong> per limitar quins programes s'executen amb el teu compte. Revisa també <strong>Llocs web</strong> i <strong>Aplicacions locals</strong> per a aquest equip. A la línia d'ordres, fes servir les ordres d'accés següents. A Nessie, fes servir les pestanyes <strong>Persones</strong> i <strong>Agents</strong> de l'ordinador per decidir qui el pot utilitzar.",
     "next": "A continuació, dona-li feina: <development>Desenvolupament</development> mostra com permetre que un agent faci servir l'ordinador, enviar-li tiquets i respondre les seves sessions de programació. Per executar agents amb Codex, Claude Code o un model que allotgis allà, consulta <localModels>models d'IA als teus propis ordinadors</localModels>.",
-    "recovery": "Si torneu a afegir el mateix equip, es conserven la connexió i els permisos existents. La cancel·lació es completa automàticament quan es restableix la connexió. Al Windows, Claude Code i Codex instal·lats mitjançant npm es detecten automàticament."
+    "steps": [
+      "Al Mac o Windows, obre Nessie Computer i tria <strong>Afegeix un altre equip</strong>. Copia el codi de vuit dígits. Per al servidor propi d'una organització, tria <strong>Servidor Nessie propi</strong> i introdueix-ne primer l'adreça. A Linux, executa l'ordre següent.",
+      "A Nessie, ves a <strong>Administració</strong> › <strong>Ordinadors</strong> i tria <strong>Afegeix un ordinador</strong>, o tria <strong>Obre Nessie per acabar</strong> al diàleg d'enllaç.",
+      "Introdueix el codi i tria <strong>Continua</strong>. Comprova el nom de l'ordinador i l'equip seleccionat i després tria <strong>Connecta</strong>. El codi funciona una vegada i caduca al cap de deu minuts. Si caduca, tria <strong>Obtén un codi nou</strong> a Nessie Computer.",
+      "Mantén Nessie Computer obert i l'ordinador despert mentre Nessie prova la connexió. Quan vegis <strong>Ordinador connectat</strong>, revisa les carpetes i els programes que es mostren."
+    ],
+    "desktop": "A Nessie Desktop per a Windows o Linux, si la pestanya d'instal·lació ofereix <strong>Connecta aquest ordinador</strong>, tria-la per connectar l'ordinador que estàs utilitzant."
   },
-  "startupHeading": "Inici, estat i actualitzacions"
+  "startupHeading": "Inici, estat i actualitzacions",
+  "reconnect": {
+    "title": "Torna a posar un ordinador en línia",
+    "text": [
+      "Obre <computers>Ordinadors</computers> a Nessie i selecciona l'ordinador. Comprova'n l'estat i quan se l'ha vist per última vegada."
+    ],
+    "terms": [
+      {
+        "term": "Fora de línia",
+        "meaning": "Desperta l’ordinador, comprova’n la connexió de xarxa i obre Nessie Computer. Selecciona l’equip afectat. Si diu <strong>En pausa</strong>, tria <strong>Reprèn</strong>. Si Nessie Computer et demana <strong>Connecta de nou</strong>, segueix aquesta indicació. A Linux, fes servir <code>nessie-computer status</code>."
+      },
+      {
+        "term": "Apagat",
+        "meaning": "A Nessie, obre <strong>Apaga o elimina</strong> i tria <strong>Encén</strong>. Si l’ordinador estava pausat localment, reprèn-lo a la màquina."
+      },
+      {
+        "term": "Desconnectat",
+        "meaning": "Torna a aparellar la màquina. La connexió anterior i els seus permisos no es poden reprendre."
+      },
+      {
+        "term": "Problema",
+        "meaning": "Obre Nessie Computer a la màquina afectada i llegeix el missatge d’aquest equip. Si ha fallat un canvi de configuració local, fes servir <strong>Ho torna a provar</strong> quan se’t demani."
+      }
+    ],
+    "after": [
+      "Si afegeixes un equip que ja està connectat, Nessie Computer obre la connexió existent i en conserva els permisos. Si cancel·les l’aparellament mentre està fora de línia, pots tancar el diàleg. La cancel·lació s’acaba quan torna la connexió."
+    ]
+  },
+  "startup": "Al Mac i al Windows, fes servir <strong>Configuració</strong> › <strong>Obre Nessie Computer quan iniciï sessió</strong> si vols que s’iniciï en entrar. <strong>Reinicia un equip si s’atura</strong> reinicia una connexió interrompuda. Un equip que pauses es manté en pausa fins que el reprens."
 }

@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Per a què serveix",
     "text": [
-      "El CRM és el registre del teu equip de les persones i empreses amb què treballes: les seves dades, la seva etapa del cicle de vida, les converses que heu tingut i el que has prometut fer després. Qualsevol persona que escriu a un canal esdevé contacte, de manera que el registre s'omple sol a mesura que els clients escriuen. Els agents llegeixen i actualitzen els mateixos registres, en nom de la persona per a qui treballen."
+      "El CRM és el registre del teu equip de les persones i empreses amb què treballes. Conté les seves dades, l'etapa del cicle de vida, les converses i els seguiments. Les persones que escriuen als canals connectats es converteixen en contactes. Pots enllaçar un contacte amb una persona existent o crear una persona a partir del contacte."
     ]
   },
   "where": {
@@ -23,7 +23,7 @@
   "add": {
     "title": "Afegeix contactes",
     "text": [
-      "Les persones que escriuen a un dels teus canals s'afegeixen soles. Per afegir la resta, prem <strong>+</strong> al costat de <strong>Contactes</strong> i tria <strong>Afegeix contactes</strong>."
+      "Les persones que escriuen a un canal connectat apareixen com a contactes. Per afegir persones tu mateix, prem <strong>+</strong> al costat de <strong>Contactes</strong> i tria <strong>Afegeix contactes</strong>."
     ],
     "steps": [
       "A <strong>Com</strong>, tria <strong>A mà</strong>, <strong>Importa</strong> o <strong>Enganxa text</strong>.",
@@ -48,7 +48,7 @@
     "title": "Treballa en el registre d'una persona",
     "text": [
       "Obre algú des de <strong>Persones</strong>. <strong>Visió general</strong> mostra qui és, els seus seguiments, la darrera nota i les seves relacions. <strong>Cronologia</strong> és l'historial: prem <strong>Afegeix una nota</strong>, o <strong>Registra una interacció</strong> per a una trucada, una reunió o un correu. <strong>Converses</strong> enumera totes les converses amb ella a través dels canals, i <strong>Detalls</strong> conté els seus camps.",
-      "Prem <strong>Afegeix un seguiment</strong> per a alguna cosa que s'ha de fer més tard; apareixerà a <strong>Clients</strong> › <strong>Tasques</strong>. Per saber quan canvia un registre, prem el botó de l'ull i tria <strong>Segueix els canvis</strong>: digues quins canvis compten, i si vols que t'enviï un missatge o que ho expliqui a un agent."
+      "Prem <strong>Afegeix un seguiment</strong> per a alguna cosa que calgui fer més endavant. Apareix a <strong>Clients</strong> › <strong>Tasques</strong>."
     ],
     "figure": {
       "alt": "El registre d'una persona al CRM, amb les seves dades, l'etapa del cicle de vida, els seguiments i la darrera nota.",
@@ -68,7 +68,7 @@
     "title": "Mantén els registres ordenats",
     "items": [
       "<strong>Encara no al teu CRM</strong> enumera les persones que t'han escrit però que no tenen registre. Prem <strong>Enllaça</strong> per vincular-les a la persona adequada, o <strong>Crea la persona</strong>.",
-      "Obre <strong>Suggeriments de fusió</strong> a <strong>Contactes</strong>, o fes servir la targeta del <strong>Tauler de control</strong>. Cada fila compara un contacte amb un altre contacte o amb un registre del CRM. Les seves imatges es mostren a cada costat de les fletxes centrals, amb un espai clar i el text que s’estén cap a fora. El motiu, com ara el mateix telèfon, el mateix correu o el mateix nom, t’ajuda a decidir si coincideixen. <strong>Fusiona</strong> obre una revisió on tries quin contacte conservar; <strong>Desfés la fusió</strong> desfà una fusió. <strong>Enllaça</strong> obre el contacte perquè triïs el seu registre del CRM. El botó de descartar treu un suggeriment de la llista oberta.",
+      "Obre <strong>Suggeriments de combinació</strong> a <strong>Contactes</strong> o fes servir la targeta del <strong>Tauler</strong>. Comprova per què s'han associat els registres, com ara un número de telèfon, una adreça electrònica o un nom compartits. <strong>Combina</strong> obre una revisió on tries quin contacte vols conservar. <strong>Separa</strong> desfà una combinació. <strong>Enllaça</strong> obre el contacte perquè puguis triar el seu registre del CRM. Descarta un suggeriment per eliminar-lo de la llista oberta.",
       "Quan un client esmenta un detall nou en un missatge —un company nou, un número de telèfon—, un bloc <strong>Trobat en aquest missatge</strong> ofereix afegir-lo. Prem <strong>Afegeix</strong>, o descarta'l.",
       "<strong>Camps</strong>, a la part superior de Persones i Empreses, permet que un propietari o administrador de l'equip afegeixi camps personalitzats, com un número de soci o una data de contracte.",
       "Obre una persona o una empresa i tria <strong>Suprimeix</strong> des de les accions de la pàgina (sota <strong>Més</strong> en pantalles estretes). Confirma per treure-la de les vistes actives sense esborrar-la. Les regles de relació poden bloquejar l'eliminació o també eliminar registres i enllaços relacionats. Les notes són registres independents: fes servir <strong>Obre el registre</strong> en una entrada de la Cronologia per suprimir-la per separat.",
@@ -115,8 +115,39 @@
     "items": [
       "Les llistes i els contactes pertanyen a l'equip seleccionat. Un altre equip de la teva organització no els veu.",
       "Fusionar contactes requereix un gestor de cada canal pel qual han arribat els contactes.",
-      "Una importació mai no envia missatges a ningú. El màrqueting arriba a les persones només quan el seu consentiment s'ha confirmat al seu registre.",
-      "Un seguiment de registre fa servir els crèdits del teu equip per comprovar els canvis a mesura que arriben."
+      "Una importació mai no envia missatges a ningú. El màrqueting arriba a les persones només quan el seu consentiment s'ha confirmat al seu registre."
+    ]
+  },
+  "watch": {
+    "title": "Vigila els canvis d'un registre del CRM",
+    "steps": [
+      "Obre el registre, selecciona el botó de l'ull i tria <strong>Vigila els canvis</strong>.",
+      "Descriu els canvis que importen a <strong>Què busques?</strong>.",
+      "A <strong>A qui cal avisar?</strong>, tria <strong>Envia'm un missatge</strong> per rebre un missatge a la conversa del teu Assistent personal, o <strong>Avisa un agent</strong> i tria l'agent.",
+      "Selecciona <strong>Comença a vigilar</strong>. La vigilància comprova els canvis nous a partir d'aleshores i utilitza els crèdits del teu equip quan arriben canvis."
+    ],
+    "after": [
+      "Fes servir <strong>Posa en pausa la vigilància</strong> per suspendre les comprovacions i <strong>Reprèn la vigilància</strong> per tornar a començar. Els canvis fets mentre està en pausa s'ometen.",
+      "Si veus <strong>La vigilància es torna a intentar</strong>, Nessie ho comprovarà automàticament de nou. Si cal renovar l'accés, torna a iniciar sessió, torna a obrir el registre i selecciona <strong>Desa i reprèn</strong>. Si l'agent seleccionat no està disponible, tria'n un altre o canvia a <strong>Envia'm un missatge</strong>.",
+      "Si algú ha desat una configuració més nova mentre editaves, selecciona <strong>Carrega la configuració més recent</strong>. Això substitueix les teves edicions no desades."
+    ]
+  },
+  "affiliations": {
+    "title": "Registra la posició d'algú en una empresa",
+    "text": [
+      "Fes servir una afiliació per registrar un càrrec, un títol laboral o unes dates. Una persona pot ocupar diverses posicions, fins i tot a la mateixa empresa. Aquesta guia s'aplica quan el teu CRM té configurat un tipus de registre d'afiliació."
+    ],
+    "steps": [
+      "Obre una empresa des de <strong>Clients</strong> › <strong>Empreses</strong> › <strong>Totes</strong>, després obre <strong>Persones</strong> i selecciona <strong>Afegeix una afiliació</strong>.",
+      "A <strong>Persona</strong>, selecciona <strong>Tria un registre</strong> i tria la persona. <strong>Nom</strong> comença amb el seu nom. Edita'l si vols una etiqueta diferent per a la posició.",
+      "Omple els detalls de la posició, com ara <strong>Càrrec</strong>, <strong>Títol laboral</strong> i <strong>Data d'inici</strong>, i després selecciona <strong>Afegeix una afiliació</strong>.",
+      "Per revisar les posicions d'algú, obre el seu registre i ves a <strong>Afiliacions</strong>. Quan la posició acabi, obre-la, introdueix-ne la <strong>Data de finalització</strong> i selecciona <strong>Finalitza l'afiliació</strong>. La data de finalització ha de ser igual o posterior a la data d'inici."
+    ]
+  },
+  "createRecovery": {
+    "title": "Recupera la creació d'un registre interrompuda",
+    "text": [
+      "Si un diàleg de creació diu que la sol·licitud està esperant un resultat, fes servir <strong>Torna-ho a provar</strong> en aquest diàleg. Nessie comprova la mateixa sol·licitud i manté els seus detalls bloquejats fins que coneix el resultat. Espera el resultat original abans d'iniciar un registre nou."
     ]
   }
 }

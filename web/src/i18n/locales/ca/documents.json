@@ -31,6 +31,17 @@
         "<strong>Ordena</strong> ordena una carpeta per nom, data de modificació, data de creació, mida o tipus. La franja de sota compta el que hi ha a la carpeta i mostra quant de l'emmagatzematge de la teva organització s'utilitza."
       ]
     },
+    "search": {
+      "title": "Troba un document",
+      "steps": [
+        "Obre <strong>Cerca</strong> a la barra superior i escriu com a mínim dos caràcters.",
+        "Tria <strong>Text complet</strong> per buscar les paraules que has introduït o <strong>Semàntica</strong> per incloure coincidències per significat quan estigui disponible.",
+        "Obre un document dels resultats de <strong>Coneixement</strong>. La cerca utilitza l'equip seleccionat i el teu accés."
+      ],
+      "after": [
+        "Si falta un fitxer pujat als resultats, fes clic dret a la seva fila i obre <strong>Obté informació</strong>. <strong>Es pot cercar</strong> mostra si Nessie l'ha indexat o per què no ha pogut fer-ho."
+      ]
+    },
     "places": {
       "title": "Recents, Compartits amb mi, Els meus documents, Taules, Agents i espais",
       "items": [
@@ -101,17 +112,23 @@
         "<strong>Documents de Word.</strong> Puja un fitxer .docx per importar-ne el text i l’estructura bàsica a un document de Nessie editable. El format pot variar. El fitxer original continuarà disponible per baixar-lo, fins i tot després d’editar el document.",
         "<strong>Fitxers de spreadsheet.</strong> Un fitxer .xlsx, .csv o .tsv pujat es converteix en un spreadsheet que pots editar aquí. Consulta <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Fitxers de text.</strong> Els fitxers Markdown, HTML i de text pla es poden editar al mateix lloc amb <strong>Edita el Markdown</strong>, <strong>Edita l'HTML</strong> o <strong>Edita el fitxer de text</strong>.",
-        "<strong>Una nova versió d'un fitxer.</strong> Tria <strong>Puja una versió nova…</strong> des del menú del fitxer. Les versions anteriors es mantenen al seu historial.",
+        "<strong>Una versió nova d'un fitxer.</strong> Si edites un fitxer en una altra aplicació, tria <strong>Puja una versió nova…</strong> al menú del fitxer i selecciona el fitxer revisat. L'enllaç i l'historial de versions es conserven.",
         "<strong>Arxius.</strong> Un .zip o un altre arxiu mostra el seu contingut amb <strong>Mostra el contingut de l'arxiu</strong>. <strong>Desarxiva</strong> els posa en una carpeta nova al costat."
-      ],
-      "after": [
-        "La cerca llegeix el text del que puges. El <strong>Obté informació</strong> d'un fitxer indica si ja és <strong>Cercable</strong>, i per què no ho és quan no ho és —per exemple, un esborrany, una imatge sense text o un fitxer massa gran per llegir-lo."
+      ]
+    },
+    "saveAttachment": {
+      "title": "Desa un fitxer d'una conversa",
+      "steps": [
+        "Obre el fitxer adjunt a la conversa i prem <strong>Desa a Documents</strong>.",
+        "Tria una carpeta on puguis escriure. El fitxer desat adopta les regles d'accés de la carpeta, així que comprova qui el pot llegir abans de desar-lo."
       ]
     },
     "wireframes": {
       "title": "Maquetes",
       "text": [
-        "Una maqueta és un esbós clicable d'un lloc web o d'una aplicació: pàgines entre les quals pots fer clic, dibuixades com a <strong>Targetes</strong> o <strong>Línies</strong>. Tria <strong>Nou</strong> → <strong>Maqueta</strong>, després prem <strong>Edita amb l'agent</strong> i digues què has de canviar; un agent l'edita en una conversa que només veus tu, i tothom que obre la maqueta veu el resultat desat. <strong>Descarrega .wf.zip</strong> l'exporta, i pujar aquest fitxer la torna a portar com a maqueta editable."
+        "Tria <strong>Nou</strong> → <strong>Wireframe</strong> per esbossar un lloc web o una aplicació. Segueix els enllaços de la previsualització o fes servir <strong>Fitxers</strong> per saltar a una pàgina. Canviar <strong>Estil del wireframe</strong> a <strong>Targetes</strong> o <strong>Línies</strong> el canvia per a tothom qui obri el wireframe.",
+        "Prem <strong>Edita amb l'agent</strong> i digues què vols canviar. La conversa és privada per a tu. Les edicions desades apareixen per a tothom qui pugui obrir el wireframe.",
+        "Per moure una còpia, tria <strong>Baixa .wf.zip</strong>. A la carpeta de destinació, tria <strong>Nou</strong> → <strong>Puja…</strong> i selecciona el paquet. El wireframe importat es pot editar i inclou els seus components compartits."
       ]
     },
     "versions": {
@@ -165,6 +182,22 @@
         "<strong>Copia l’enllaç</strong> al menú d’un document copia la seva adreça. <strong>Comparteix l’enllaç</strong>, a dalt d’un document obert, fa el mateix, i en un telèfon obre la fulla de compartició del propi telèfon. El destinatari ha d’iniciar sessió i ja ha de tenir accés."
       ]
     },
+    "publicLinks": {
+      "title": "Compartir un document amb un enllaç",
+      "text": [
+        "Comparteix un document o fitxer amb algú que no tingui un compte de Nessie. Pots compartir un document d’equip o de projecte que puguis obrir i editar, o un document que sigui teu a <strong>Els meus documents</strong>, si el teu equip permet compartir amb enllaç. Els documents sensibles i els documents privats d’un agent no es poden compartir d’aquesta manera."
+      ],
+      "steps": [
+        "Obre el menú del document a <strong>Documents</strong> i tria <strong>Compartir…</strong>.",
+        "Activa <strong>Qualsevol persona amb l’enllaç pot veure</strong>.",
+        "Prem <strong>Copia</strong> i envia l’enllaç. El destinatari veu una vista prèvia o una descàrrega, segons el tipus de fitxer.",
+        "Per aturar que l’enllaç funcioni, torna a <strong>Compartir…</strong> i desactiva <strong>Qualsevol persona amb l’enllaç pot veure</strong>. Qui ja tingui l’enllaç ja no el pot obrir."
+      ],
+      "after": [
+        "Un enllaç pot mostrar versions posteriors del document. Deixa d'obrir-se si el document s'arxiva, s'elimina o es marca com a sensible. Moure el document a un altre equip revoca l'enllaç.",
+        "Un propietari o administrador de l'organització pot obrir <strong>Seguretat</strong> → <strong>Compartició de documents</strong> a l'equip seleccionat. Desactivar-hi la compartició d'enllaços bloqueja els enllaços existents mentre la configuració estigui desactivada. Per retirar permanentment un URL concret, tria <strong>Atura la compartició</strong> per a aquest enllaç. Tornar a compartir el document crea un URL nou."
+      ]
+    },
     "organise": {
       "title": "Canvia de nom, mou i suprimeix",
       "text": [
@@ -179,18 +212,29 @@
     "bulk": {
       "title": "Descarrega, mou o suprimeix diversos alhora",
       "steps": [
-        "Obre la carpeta i prem <strong>Selecciona documents</strong>.",
+        "Obre la carpeta real i prem <strong>Selecciona documents</strong>. En un telèfon, comprova el menú <strong>Més</strong>. Des de <strong>Més recents</strong> o <strong>Compartit amb mi</strong>, ves primer a la carpeta de l'element.",
         "Marca els elements que vulguis, o <strong>Selecciona-ho tot</strong>.",
         "Prem <strong>Descarrega el ZIP</strong>, <strong>Mou a…</strong> o <strong>Suprimeix</strong>."
       ],
       "after": [
-        "Un ZIP conté fins a 500 elements i 60 MiB. Les carpetes arriben amb tot el que hi ha dins que puguis veure. Els documents arriben com a Markdown o HTML, els spreadsheets com a .xlsx, les maquetes com a .wf.zip i els fitxers tal com es van pujar. Si un element falla en moure's o suprimir-se, els altres es mantenen fets i pots tornar a intentar la resta."
+        "Pots baixar els elements que pots llegir. Per moure'ls o eliminar-los cal accés d'escriptura. Si no es pot moure o eliminar un element, pots tornar a intentar els elements inacabats des de la mateixa carpeta.",
+        "Un ZIP conté fins a 500 elements i 60 MiB. Inclou el contingut de les carpetes seleccionades que pots llegir. Els documents arriben com a Markdown o HTML, els fulls de càlcul com a .xlsx, els wireframes com a .wf.zip i els fitxers en el seu format original. Si la selecció és massa gran, baixa-la en lots més petits."
       ]
     },
     "phone": {
       "title": "Al teu telèfon",
       "text": [
         "Documents funciona igual en un telèfon. Les carpetes s'obren una a una; <strong>Nou</strong> → <strong>Puja…</strong> afegeix fotos i fitxers del telèfon a la carpeta en què ets, i <strong>Comparteix l'enllaç</strong> envia un document per la fulla de compartició del telèfon."
+      ]
+    },
+    "download": {
+      "title": "Baixa un fitxer al teu dispositiu",
+      "steps": [
+        "Obre un fitxer pujat des de <strong>Documents</strong> o els <strong>Documents</strong> d'un projecte i prem <strong>Baixa</strong>. També pots triar <strong>Baixa</strong> al menú de fila del fitxer.",
+        "A l'aplicació d'Android, tria una carpeta de destinació. A l'aplicació d'iPhone o iPad, tria <strong>Desa a Fitxers</strong> al full de compartició. En un navegador, el fitxer passa per les baixades del navegador."
+      ],
+      "after": [
+        "Si l'aplicació et demana que actualitzis per baixar fitxers, instal·la l'actualització o obre Nessie al navegador. Per als fitxers de més de 64 MiB, fes servir el navegador."
       ]
     },
     "project": {
@@ -280,21 +324,6 @@
         "L’encàrrec encara no iniciat és privat. La publicació a research.deepwater.live està desactivada per defecte; activar-la fa públic l’informe acabat.",
         "Al detall de l’informe, Dissertació selecciona capítols exhaustius amb una redacció més extensa i revisió de les proves. Pot trigar més, sense una extensió fixa. La profunditat de recerca continua sent independent. Només resum omet l’informe final, inclosa la dissertació. Deixa que DeepWater triï retorna les dues opcions de detall al planificador."
       ]
-    },
-    "publicLinks": {
-      "text": [
-        "Comparteix un document o fitxer amb algú que no tingui un compte de Nessie. Pots compartir un document d’equip o de projecte que puguis obrir i editar, o un document que sigui teu a <strong>Els meus documents</strong>, si el teu equip permet compartir amb enllaç. Els documents sensibles i els documents privats d’un agent no es poden compartir d’aquesta manera."
-      ],
-      "steps": [
-        "Obre el menú del document a <strong>Documents</strong> i tria <strong>Compartir…</strong>.",
-        "Activa <strong>Qualsevol persona amb l’enllaç pot veure</strong>.",
-        "Prem <strong>Copia</strong> i envia l’enllaç. El destinatari veu una vista prèvia o una descàrrega, segons el tipus de fitxer.",
-        "Per aturar que l’enllaç funcioni, torna a <strong>Compartir…</strong> i desactiva <strong>Qualsevol persona amb l’enllaç pot veure</strong>. Qui ja tingui l’enllaç ja no el pot obrir."
-      ],
-      "after": [
-        "Un propietari o administrador de l’organització pot obrir <strong>Seguretat</strong> › <strong>Compartició de documents</strong> per controlar si es permet compartir amb enllaç i fer servir <strong>Deixa de compartir</strong> en un enllaç de l’equip seleccionat."
-      ],
-      "title": "Compartir un document amb un enllaç"
     }
   },
   "figures": {

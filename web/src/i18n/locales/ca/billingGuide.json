@@ -1,30 +1,70 @@
 {
+  "access": {
+    "title": "Qui pot veure la facturació",
+    "text": [
+      "Obre <strong>Admin</strong> → <strong>Crèdits i facturació</strong> o segueix l’enllaç de facturació d’un avís o una notificació d’accés.",
+      "Els propietaris i administradors de l’organització poden veure la factura, els crèdits, les subscripcions i l’historial de pagaments de tots els equips de l’organització. Si només administres un equip, canvia a aquest equip i obre <strong>Crèdits i facturació</strong> per veure’n l’<strong>Ús de l’equip</strong>. Només els responsables de facturació de l’organització poden veure el saldo compartit o fer pagaments."
+    ]
+  },
   "setup": {
     "title": "Configurar la facturació",
-    "text": [
-      "Obre Credits & billing al menú d’administració o segueix l’avís d’accés. El propietari de l’organització o un responsable de facturació tria la regió, revisa el pla habitual i afegeix una targeta."
+    "steps": [
+      "Com a propietari o administrador de l’organització, obre <strong>Crèdits i facturació</strong>. Si t’ho demana, estableix la <strong>Regió de facturació</strong>. Això defineix la moneda i no es pot canviar més endavant.",
+      "Comprova <strong>El teu pla</strong> per veure el preu, què es cobra per separat i quines accions pots fer. Si demana <strong>Places per comprar</strong>, introdueix el nombre de places abans de continuar.",
+      "Segueix l’acció de pagament disponible per afegir una targeta o aprovar el pagament. Quan tornis, espera que Nessie comprovi el pagament. Fes servir <strong>Comprova-ho de nou</strong> si necessita una altra comprovació."
+    ],
+    "after": [
+      "Si fas servir una versió de Nessie de l’App Store, obre el teu equip en un navegador web per fer pagaments."
     ]
   },
   "seats": {
     "title": "Places i invitacions",
     "text": [
-      "Les organitzacions noves i les que passen de gratuït a pagament reben 7 dies de places gratuïtes per als membres actuals. Convidar una persona nova acaba aquest període: totes les places, inclosa la nova, s’han de pagar abans d’enviar la invitació. En un pla de pagament, la plaça nova es cobra en enviar-la. Després de pagar una invitació retinguda, torna-la a enviar. Acceptar-la no genera cap altre cobrament.",
-      "Si tornar a enviar una invitació requereix un pagament, el diàleg es manté obert i mostra el pas següent. Un propietari o administrador de l’organització pot obrir Crèdits i facturació, pagar, tornar i reenviar-la. Si no s’indica cap motiu concret, revisa la configuració de facturació i les accions pendents a Crèdits i facturació abans de tornar a enviar la invitació."
+      "Els requisits de places depenen del teu pla. En un pla amb places fixes, una invitació pot necessitar una plaça disponible. Si Nessie diu que no n’hi ha cap, cancel·la una invitació no utilitzada o posa’t en contacte amb assistència per obtenir més places.",
+      "Si enviar o tornar a enviar requereix un pagament, segueix el pas següent que es mostra a la invitació. Un propietari o administrador de l’organització pot obrir <strong>Crèdits i facturació</strong>, completar el pagament i tornar per enviar la invitació."
     ]
   },
   "credits": {
     "title": "Ús prepagat",
     "text": [
-      "Compra crèdits abans d’utilitzar IA, recerca i altres serveis pagats per Nessie. Una targeta desada i les places gratuïtes no inclouen crèdits. Sense crèdits no comença cap feina nova de pagament. Afegir-ne no la reintenta automàticament. Els números de telèfon necessiten una subscripció de pagament separada. Els navegadors facturats al teu compte i els models locals mantenen el seu finançament separat.",
-      "Quan s'acaben els crèdits, tothom veu el mateix missatge: l'organització s'ha quedat sense tokens i cal recarregar-los. Els propietaris i administradors de l'organització també reben un botó cap a la facturació; la resta de persones han de contactar amb l'administrador del seu equip."
+      "Els crèdits paguen la feina mesurada, com la IA i els navegadors al núvol. Comprova el <strong>Saldo de crèdits</strong> abans d’iniciar una feina de pagament. Els números de telèfon tenen una subscripció separada. Els teus comptes de proveïdor i els models locals mantenen el seu propi finançament.",
+      "Quan s’acaben els crèdits, la feina que en necessita es posa en pausa. Fes servir <strong>Demana crèdits</strong> quan s’ofereixi per avisar un responsable de facturació o posa’t en contacte amb l’administrador de l’equip. Quan hi hagi crèdits disponibles, torna a provar l’acció tu mateix."
+    ]
+  },
+  "topUp": {
+    "title": "Compra crèdits o configura una recàrrega automàtica",
+    "steps": [
+      "A <strong>Crèdits i facturació</strong>, prem <strong>Compra crèdits</strong> i tria una oferta disponible.",
+      "Completa el pagament al navegador. Quan Nessie confirmi el pagament, comprova el <strong>Saldo de crèdits</strong> abans de tornar a provar la feina.",
+      "Quan estigui disponible, obre <strong>Recàrrega automàtica</strong> per triar quan afegir crèdits, quants n’afegeixes i el límit mensual."
+    ],
+    "after": [
+      "Si canvia una oferta, prem <strong>Revisa les opcions actualitzades</strong> i torna a triar. Si la recàrrega automàtica s’atura, comprova el mètode de pagament i l’avís de facturació per veure el pas següent."
+    ]
+  },
+  "history": {
+    "title": "Revisa un cicle de facturació o baixa una factura",
+    "steps": [
+      "Obre <strong>Crèdits i facturació</strong> → <strong>Historial de facturació</strong>.",
+      "Prem <strong>Mostra els cicles de facturació</strong> i obre el mes per veure els càrrecs de subscripció, l’ús i els crèdits d’aquell període.",
+      "Per als registres de pagament i els documents legals, prem <strong>Factures i pagaments</strong>. Tria un <strong>Mes del càrrec</strong>, obre <strong>Mostra la factura</strong> i prem <strong>Baixa la factura legal en PDF</strong> quan estigui disponible."
+    ],
+    "after": [
+      "Si l’historial encara s’està conciliant, prem <strong>Actualitza l’historial</strong> per tornar-ho a comprovar. Si veus un historial separat de <strong>Facturació activa</strong> i <strong>Sandbox · pagaments de prova</strong>, tria el que necessitis."
+    ]
+  },
+  "addOns": {
+    "title": "Gestiona les subscripcions i els complements",
+    "text": [
+      "Quan aparegui <strong>Subscripcions i complements</strong> a <strong>Crèdits i facturació</strong>, els propietaris i administradors de l’organització poden revisar les ofertes disponibles i les subscripcions actuals. Si tries cancel·lar un complement, comprova <strong>Acaba</strong> i prem <strong>Confirma la cancel·lació</strong>."
     ]
   },
   "recovery": {
     "title": "Recuperar l’accés",
     "text": [
-      "Obriu Alertes des del menú del compte o des de la campana per veure els recordatoris de la prova, els terminis de pagament i els avisos sobre crèdits.",
-      "Els responsables de facturació veuen els detalls i terminis de pagament; els altres membres han de contactar amb l’administrador de l’organització. Després del termini, ningú de l’organització pot fer servir Nessie fins que es paguin les places. La facturació i la sortida de la sessió continuen disponibles. Paga, comprova-ho de nou i repeteix l’acció original.",
-      "Encara que l’accés estigui suspès, obrir o recarregar l’adreça de l’equip permet accedir a l’avís i a Crèdits i facturació."
+      "Obre <strong>Alertes</strong> des del menú del compte o fes servir la campana per veure recordatoris de proves, terminis de pagament i avisos de crèdits.",
+      "Si la subscripció no s’ha pagat i l’accés està en pausa, obre l’adreça del teu equip per arribar a l’avís. La feina de l’equip es conserva. Si gestiones la facturació, segueix l’acció indicada, com ara <strong>Actualitza el mètode de pagament</strong> o <strong>Aprova el pagament</strong>. Prem <strong>Comprova-ho de nou</strong> i torna a la feina quan es recuperi l’accés.",
+      "Si no gestiones la facturació, demana a un propietari o administrador de l’organització que recuperi l’accés."
     ]
   }
 }

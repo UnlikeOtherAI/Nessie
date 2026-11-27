@@ -61,7 +61,7 @@
       "Un document breu que digui què vens i què pots afirmar: productes, què fan i què no has de prometre. Els missatges de l'agent no haurien de dir res que no hi sigui.",
       "El CRM de l'equip. Consulta <crm>Contactes i el CRM</crm>.",
       "Un canal de correu o un número de telèfon a Clients des del qual sortiran els missatges. Consulta <channels>Canals de clients</channels>.",
-      "Un propietari o administrador de l'organització per concedir les eines que només ells poden donar."
+      "Algú que pugui crear agents a l’equip seleccionat, un gestor de canal per afegir-hi l’agent i un propietari o administrador per a les eines restringides."
     ]
   },
   "hire": {
@@ -71,11 +71,11 @@
     ],
     "steps": [
       "Obre <strong>Admin</strong> › <strong>Agent Store</strong> i, a <strong>Proporcionat per Nessie</strong>, prem <strong>Contracta</strong> a la targeta del <strong>Director de vendes</strong>.",
-      "A la seva pàgina, recorre <strong>Primers passos</strong>: afegeix-lo a la conversa d'un projecte, dona-li un rol en un canal de Clients, permet-li fer recerques i llegir registres de clients. Cada fila obre el lloc on es configura.",
+      "A la seva pàgina, recorre <strong>Primers passos</strong>. Afegeix-lo a la conversa d’un projecte, dona-li un rol en un canal de Clients i permet-li fer recerques i accedir als registres de clients. Algunes files tenen un interruptor. Les altres obren la configuració corresponent o indiquen qui pot ajudar.",
       "Després dona-li la llista a Documents i la feina, com als passos següents."
     ],
     "after": [
-      "Fins que Nessie no publiqui el mètode de vendes, la targeta diu que el Director de vendes encara no està disponible i no es pot contractar. Més sobre contractar i cada fila: <hire>Contracta un agent que ofereix Nessie</hire>."
+      "Si la targeta diu que el Director de vendes no està disponible, crea un agent compartit amb la secció següent. Consulta <hire>Contracta un agent que ofereix Nessie</hire> per als requisits de contractació."
     ]
   },
   "create": {
@@ -166,12 +166,22 @@
     ],
     "after": [
       "Paraules incorrectes? <strong>Envia-ho de nou a l'agent…</strong> amb una nota. L'agent la llegeix amb <strong>Read The Outbox</strong> i torna una reescriptura marcada com a <strong>Reescrit</strong>.",
-      "Proves incorrectes, com la fila equivocada o l'empresa equivocada? Una reescriptura només canvia l'assumpte, el text i el motiu, no les proves. Prem <strong>Omet</strong>, digues a l'agent què estava malament, i demana-li que prepari un substitut com una sol·licitud nova, indicant al seu motiu quin missatge substitueix. La sol·licitud anterior ja conté aquella adreça i no la tornarà a acceptar. Un missatge omès es queda a <strong>Omesos</strong>; s'aparta, no se suprimeix."
+      "Les proves són incorrectes, com ara la fila equivocada o l’empresa equivocada? Una reescriptura canvia l’assumpte, el text i el motiu. Per substituir les proves, prem <strong>Omet</strong> i demana a l’agent que les substitueixi en una petició nova. Demana-li que esmenti el missatge antic en el motiu. La petició antiga ja conté aquella adreça i l’esborrany antic es queda a <strong>Omesos</strong>.",
+      "Quan el client respongui, obre la seva conversa a <strong>Clients</strong> per <followUp>preparar el seguiment a la Safata de sortida</followUp>."
     ],
     "figure": {
       "alt": "La Safata de sortida: correus preparats per revisar a l'esquerra, un d'obert a la dreta amb el correu primer, i després per què l'agent ha triat aquella persona, què ha trobat i les seves proves.",
       "caption": "Cada missatge preparat mostra els motius i les proves de l'agent. Omet, Envia-ho de nou a l'agent…, Programa… i Envia el correu són decisions de la persona."
     }
+  },
+  "recovery": {
+    "title": "Quan l’agent no pot acabar",
+    "items": [
+      "Si l’agent no pot obrir el spreadsheet, comprova que has seleccionat l’equip correcte i n’has compartit la carpeta a <strong>Agents amb accés</strong>. A la pàgina de l’agent, obre <strong>Avançat</strong> → <strong>Accés</strong> i comprova que <strong>Base de coneixement</strong> i <strong>Spreadsheets</strong> estiguin activats. Després torna a provar una fila.",
+      "Si <strong>Primers passos</strong> diu que cal renovar el rol del canal, demana al gestor del canal que el renovi. Si l’agent pot llegir els registres de clients però no pot desar-hi les seves troballes, comprova les eines del CRM per crear i actualitzar registres i l’accés de la persona que ho demana.",
+      "Si un correu està preparat però <strong>Envia el correu</strong> no està disponible, demana a algú que pugui respondre al canal que el revisi. En un canal de correu de <strong>Només lectura</strong>, activa l’enviament abans de tornar-ho a provar.",
+      "Després d’una execució parcial, comprova els registres de clients desats i la Safata de sortida abans de reiniciar. Digues a l’agent quines files encara falten i reutilitza la petició original per a aquestes files si encara està disponible."
+    ]
   },
   "learn": {
     "title": "Corregeix-lo una vegada, i guarda la lliçó",
@@ -239,7 +249,6 @@
     "title": "Per saber-ho",
     "items": [
       "Preparar no envia res. Tot l'equip pot llegir la Safata de sortida, però només una persona que pot respondre en aquell canal pot enviar-ne els missatges.",
-      "<strong>Comprova l'accés</strong> a la pestanya <strong>Accés</strong> de l'agent diu en paraules senzilles a què pot arribar i per què.",
       "La recerca de l'agent s'executa amb el seu model i fa servir els crèdits del teu equip, tret que el seu model s'executi en un ordinador teu: consulta <localModels>Models d'IA als teus propis ordinadors</localModels>.",
       "Els missatges de la Safata de sortida són per a una persona cadascun. Per enviar el mateix missatge a una llista sencera, fes servir un lot de contacte: consulta <outreach>Contacte i la Safata de sortida</outreach>.",
       "L'agent llegeix la Safata de sortida dels seus canals a cada llista, inclòs el que s'ha enviat, si ha arribat i si el client ha respost. La seva feina programada també pot llegir Clients, així que una revisió setmanal no necessita ningú present. Els registres de clients a la feina programada es llegeixen com la persona que va crear la programació.",

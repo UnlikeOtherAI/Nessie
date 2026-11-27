@@ -39,7 +39,7 @@
         "Els <strong>spreadsheets</strong> es converteixen en fitxers .xlsx de la seva darrera versió desada, i són de només lectura a l'ordinador. Edita'ls a Nessie."
       ],
       "after": [
-        "No es copien: els documents propis dels agents, els documents que se't comparteixen un a un, els documents arxivats, els enllaços i les dreceres, i els fitxers de més de 5 GB. Un spreadsheet acabat de crear apareix quan es desa la seva primera versió."
+        "La carpeta exclou els documents propis dels agents, els documents que només pots llegir mitjançant un recurs compartit individual, els documents arxivats, els enllaços, les dreceres, els wireframes i els fitxers de més de 5 GB. Els canvis dels fulls de càlcul arriben a la carpeta quan es desa la versió següent."
       ]
     },
     "decide": {
@@ -48,12 +48,20 @@
         "La sincronització resol la majoria de coses per si mateixa. Quan no pot, la pàgina de Sincronització diu <strong>Et necessita</strong>, i la nota de Documents indica que la sincronització et necessita."
       ],
       "items": [
-        "<strong>Necessita la teva decisió</strong> — un fitxer ha canviat en tots dos llocs alhora. Es conserven les dues versions. Prem <strong>Mantén la meva</strong>, <strong>Mantén la de Nessie</strong>, o <strong>Obre el document</strong> per mirar-ho primer.",
-        "<strong>Eliminacions pendents de la teva decisió</strong> — molts fitxers s'han eliminat a l'ordinador de cop. Nessie els conserva fins que triïs <strong>Torna a posar els fitxers</strong> o <strong>Elimina també a Nessie</strong>.",
-        "<strong>Notes de la sincronització</strong> — el que la sincronització ha resolt per si mateixa, com una edició d'un fitxer de només lectura conservat al costat. Prem <strong>Descarta</strong> quan n'hagis llegit una."
+        "<strong>Necessita la teva decisió</strong> — si els canvis de totes dues bandes no es poden combinar, la versió de Nessie es queda al camí original i el teu canvi es desa com una còpia en conflicte. Fes servir <strong>Obre el document</strong> per comprovar la versió de Nessie abans de triar <strong>Conserva la meva</strong> o <strong>Conserva la de Nessie</strong>.",
+        "<strong>Notes de sincronització</strong> — comprova què ha gestionat la sincronització. Si edites un fitxer només de lectura a l’ordinador, la sincronització torna a posar l’original i conserva el teu canvi al costat. Prem <strong>Descarta</strong> després de llegir la nota."
       ],
       "after": [
         "Nessie Computer té la seva pròpia llista <strong>Fitxers per revisar</strong> per a les mateixes decisions, i conserva els fitxers que la sincronització ha eliminat sota <strong>Fitxers eliminats</strong> durant 30 dies."
+      ]
+    },
+    "deletions": {
+      "title": "Elimina fitxers de la carpeta sincronitzada",
+      "text": [
+        "Eliminar un fitxer sincronitzat que pots editar també el pot arxivar a Nessie. Per treure’n les còpies locals i conservar els documents a Nessie, fes servir <strong>Desactiva</strong> abans d’eliminar les còpies."
+      ],
+      "after": [
+        "Si elimines molts fitxers alhora, comprova <strong>Eliminacions pendents de la teva decisió</strong> a la pàgina <strong>Sincronització</strong>. Tria <strong>Torna a posar els fitxers</strong> per restaurar els fitxers locals, o <strong>Elimina també a Nessie</strong> per confirmar el lot."
       ]
     },
     "stop": {

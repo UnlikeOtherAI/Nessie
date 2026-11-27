@@ -1,5 +1,5 @@
 {
-  "intro": "Persones mostra qui hi ha a l’equip en què treballes. Des d’allà pots convidar algú de nou i seguir les invitacions que encara estan pendents. Els propietaris i administradors de l’organització també gestionen totes les persones de l’organització a la mateixa pàgina.",
+  "intro": "Inicia sessió al teu equip, accepta una invitació o canvia a un altre equip al qual tinguis accés. Obre Persones per veure qui forma part de l’equip actual i, si el gestiones, donar o retirar accés.",
   "figures": {
     "calendar": {
       "alt": "La pàgina Calendari amb una fila per persona: blocs ocupats, temps ratllat d’absència i fora de l’horari laboral, tres files que diuen per què no es mostra cap calendari, i un bloc verd de lliure a la primera fila.",
@@ -11,6 +11,39 @@
     }
   },
   "sections": {
+    "signIn": {
+      "title": "Inicia sessió al teu equip",
+      "steps": [
+        "Obre l’adreça de l’equip que t’ha donat la teva organització. Si t’han convidat per correu electrònic, comença per l’enllaç d’aquest correu.",
+        "Prem <strong>Entra</strong> quan s’ofereixi i segueix els passos d’inici de sessió. Si la teva organització ofereix una opció d’inici de sessió separada, fes servir aquesta opció.",
+        "Si se’t demana que triïs un equip, selecciona el que vols obrir. Si el dispositiu ofereix <strong>Continua al navegador</strong>, acaba d’iniciar sessió allà."
+      ],
+      "after": [
+        "Si no pots obrir l’equip, comprova que has fet servir el compte que espera la teva organització. Si encara no hi pots entrar, demana a l’administrador de l’equip que comprovi el teu accés."
+      ]
+    },
+    "switchTeams": {
+      "title": "Canvia d’equip o de compte",
+      "steps": [
+        "Obre el nom o la imatge de l’equip actual per obrir <strong>Equips</strong>.",
+        "Selecciona l’equip que vols. El selector pot incloure equips d’altres comptes que ja tenen sessió iniciada en aquest dispositiu.",
+        "Per iniciar sessió amb un altre compte, obre el menú del compte i tria <strong>Afegeix un altre compte</strong>."
+      ],
+      "after": [
+        "Si Nessie et demana una verificació addicional quan canvies, torna a iniciar sessió per a aquell equip. Després de canviar, comprova el nom de l’equip abans d’obrir Persones o compartir feina."
+      ]
+    },
+    "acceptInvitation": {
+      "title": "Accepta una invitació",
+      "steps": [
+        "Obre el correu d’invitació i segueix-ne l’enllaç. Inicia sessió amb l’adreça de correu que l’ha rebut.",
+        "Si ja has iniciat sessió amb aquest compte, també pots obrir <strong>Equips</strong> → <strong>Invitacions</strong> i prémer <strong>Accepta</strong> al costat de l’equip.",
+        "Comprova el nom de l’equip quan Nessie l’obri."
+      ],
+      "after": [
+        "Si una invitació ja no és vàlida, demana a la persona que t’ha convidat que comprovi <strong>Invitacions pendents</strong> o que enviï una invitació nova."
+      ]
+    },
     "where": {
       "title": "On trobar-ho",
       "items": [
@@ -28,7 +61,7 @@
       ],
       "steps": [
         "Prem una persona per obrir-la.",
-        "Canvia el seu <strong>Rol</strong>, o prem <strong>Treu de l’equip</strong>. Només surt d’aquest equip; els seus altres equips no es veuen afectats."
+        "Tria un <strong>Rol</strong> per desar-lo immediatament, o prem <strong>Treu de l’equip</strong> i confirma-ho. L’eliminació només s’aplica a aquest equip."
       ],
       "after": [
         "Només tens aquests controls si pots canviar els membres de l’equip."
@@ -39,11 +72,25 @@
       "steps": [
         "Prem <strong>Convida persones</strong>.",
         "Tria <strong>De la teva organització</strong> i cerca un nom, o tria <strong>Convida per correu electrònic</strong> i escriu l’adreça.",
-        "Tria la persona o prem <strong>Envia la invitació</strong>. Algú que ja és a la teva organització entra a l’equip de seguida. Algú de nou rep un correu amb un enllaç per unir-se."
+        "Selecciona un membre existent per afegir-lo a aquest equip, o prem <strong>Envia la invitació</strong> per enviar per correu a una persona nova un enllaç per unir-se."
       ],
       "after": [
-        "Una invitació es queda a <strong>Invitacions pendents</strong> fins que s’accepta. Obre-la allà per prémer <strong>Torna a enviar</strong> o <strong>Cancel·la la invitació</strong>.",
-        "Una persona nova necessita una plaça de pagament. Consulta <billing>Places i invitacions</billing>."
+        "Obre la invitació a <strong>Invitacions pendents</strong> per comprovar-ne l’equip i la data de caducitat quan es mostri. Si gestiones aquella invitació, prem <strong>Torna a enviar</strong> o <strong>Cancel·la la invitació</strong>.",
+        "Si Nessie et demana un pagament o diu que no hi ha places disponibles, consulta <billing>Places i invitacions</billing>."
+      ]
+    },
+    "automaticAccess": {
+      "title": "Dona accés automàtic a l’equip",
+      "text": [
+        "Si <strong>Accés automàtic a l’equip després d’iniciar sessió</strong> apareix a <strong>Admin</strong> → <strong>Persones</strong>, pots fer servir un domini de correu d’empresa verificat per afegir persones als equips quan iniciïn sessió."
+      ],
+      "steps": [
+        "Com a administrador de l’organització, prem <strong>Afegeix un domini</strong> i introdueix un domini que controli la teva organització.",
+        "Afegeix el registre TXT que et dona Nessie al DNS. Prem <strong>Comprova el DNS ara</strong> i torna-ho a comprovar almenys deu minuts més tard.",
+        "Tria <strong>Equips als quals afegir persones</strong>. Activa <strong>Afegeix automàticament persones de [domini]</strong> i confirma amb <strong>Activa i afegeix persones</strong>."
+      ],
+      "after": [
+        "Les persones s’uneixen com a membres dels equips triats. Els membres existents que coincideixin s’hi afegeixen en segon pla quan ho actives. Posar la regla en pausa impedeix afegir persones noves. Les persones que ja s’hi han unit conserven l’accés."
       ]
     },
     "organisation": {
@@ -53,11 +100,25 @@
       ],
       "steps": [
         "Obre <strong>Tothom a l’organització</strong> i prem una persona.",
-        "Canvia el seu <strong>Rol a l’organització</strong>, o tria els seus equips a <strong>Accés als equips</strong>.",
+        "Canvia el seu <strong>Rol a l’organització</strong>, o tria els equips que gestiones a <strong>Accés als equips</strong>. Cada canvi es desa quan el fas.",
         "Prem <strong>Desactiva a l’organització</strong> per pausar-ne l’accés a tots els equips. Més endavant la pots reactivar."
       ],
       "after": [
         "Per als propietaris i administradors, <strong>Invitacions pendents</strong> llista les invitacions de tots els equips de l’organització, cadascuna amb el nom del seu equip."
+      ]
+    },
+    "accessLevels": {
+      "title": "Tria el nivell d’accés adequat",
+      "text": [
+        "Fes servir <strong>Rol</strong> a <strong>Membres</strong> per canviar l’accés en aquest equip. Fes servir <strong>Rol a l’organització</strong> a <strong>Tothom a l’organització</strong> per a les responsabilitats de tota l’organització. Els rols i les accions disponibles depenen dels teus permisos."
+      ],
+      "items": [
+        "<strong>Propietari</strong> i <strong>Administrador</strong> són rols de gestió. Els propietaris i administradors de l’organització poden administrar l’organització i, per a la facturació allotjada, gestionar-ne els pagaments. Un rol de gestió d’equip s’aplica a aquell equip.",
+        "<strong>Membre</strong> és el rol habitual d’algú que treballa a l’equip. <strong>Observador</strong>, quan s’ofereix, dona un accés més limitat.",
+        "Els equips <strong>De tota l’organització</strong> inclouen tothom de l’organització, inclosos els membres futurs. Els seus propietaris i administradors provenen de l’organització, de manera que Persones no té una llista de membres separada per a aquest equip."
+      ],
+      "after": [
+        "Canvia a l’equip al qual pertany la feina abans d’obrir-la. Dins d’aquell equip, el que algú pot obrir continua depenent del seu accés al projecte, la conversa o l’altre element."
       ]
     },
     "inactive": {

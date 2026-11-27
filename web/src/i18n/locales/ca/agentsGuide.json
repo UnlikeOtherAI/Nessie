@@ -3,9 +3,9 @@
   "where": {
     "title": "On trobar-ho",
     "items": [
-      "<strong>Admin</strong> a la barra de l'esquerra → <strong>Agents</strong>. La llista té tres pestanyes: <strong>Els meus</strong>, <strong>Compartits</strong> i <strong>Integrats</strong>.",
+      "Selecciona el teu equip i obre <strong>Admin</strong> → <strong>Agents</strong>. Fes servir <strong>Els meus</strong> per als agents privats, <strong>Compartits</strong> per als agents de l’equip que pots veure i <strong>Integrats</strong> per als agents inclosos amb Nessie.",
       "<strong>Agent nou</strong> a la part superior d'aquesta llista, o el menú <strong>Crea</strong> → <strong>Agent</strong>, en comença un de nou.",
-      "Selecciona un agent de la llista per obrir la seva pàgina. <strong>Obre la conversa</strong> a aquesta pàgina et permet parlar-hi.",
+      "Selecciona un agent de la llista per obrir-ne la pàgina. Si ofereix <strong>Obre la conversa</strong>, fes-la servir per parlar-hi. Canvia a <strong>Botiga d’agents</strong> des de la mateixa pantalla per trobar agents que puguis afegir al teu equip.",
       "En una conversa amb un sol agent, <strong>Obre la pàgina de l’agent</strong> a la barra de títol obre la seva pàgina. En una pantalla petita és a <strong>Més accions de la pàgina</strong>."
     ]
   },
@@ -93,6 +93,32 @@
       "note": "El director de vendes no demana res d’això."
     }
   },
+  "store": {
+    "title": "Troba i comparteix còpies a la Botiga d’agents",
+    "intro": "La Botiga d’agents et permet afegir una còpia d’un agent que algú ha publicat o preparar un dels teus agents perquè altres persones l’afegeixin. La còpia té la seva pròpia configuració i accés a l’equip que l’afegeix.",
+    "install": {
+      "title": "Afegeix un agent que algú ha publicat",
+      "figureAlt": "Una fitxa de la Botiga d’agents amb la pestanya Comprovacions oberta i el botó Afegeix al meu equip visible.",
+      "figureCaption": "Obre Comprovacions per veure quan s'ha comprovat la fitxa i si l'equip de Nessie l'ha revisada.",
+      "steps": [
+        "Canvia a l'equip que necessita l'agent. Obre <strong>Administració</strong> → <strong>Agents</strong> → <strong>Botiga d'agents</strong> → <strong>Explora</strong>. Cerca per nom o limita els resultats amb <strong>Per a qui és</strong> i <strong>Categoria</strong>.",
+        "Obre la fitxa i llegeix <strong>Què inclou</strong> per consultar les instruccions exactes. Mira les <strong>Comprovacions</strong> per veure què s'ha comprovat i si l'equip de Nessie l'ha revisada.",
+        "Tria <strong>Afegeix-lo al meu equip</strong>. Defineix el nom, el model i <strong>Qui el pot utilitzar</strong>. Tria quin material opcional vols incloure i quines eines o aplicacions connectades pot utilitzar. Les instruccions sempre s'inclouen. En aquest pas tries si la còpia és privada o compartida.",
+        "Prem <strong>Afegeix l'agent</strong>. Obre la pestanya <strong>Sobre l'agent</strong> i mira a <strong>De la botiga d'agents</strong> quines connexions o autoritzacions encara necessita. Si alguna de les memòries que has seleccionat no s'ha carregat, fes servir <strong>Carrega la resta</strong>."
+      ],
+      "after": "Les credencials, l'historial i les autoritzacions del publicador es mantenen amb l'original. Qualsevol programació inclosa arriba desactivada. Si apareix <strong>Consulta què ha canviat</strong>, hi ha una versió més nova a la fitxa. La teva còpia conserva la versió actual."
+    },
+    "publish": {
+      "title": "Publica una còpia del teu agent",
+      "steps": [
+        "Obre un agent que administris i tria <strong>Publica a la botiga d'agents</strong>, o obre la <strong>Botiga d'agents</strong> i tria <strong>Publica el teu agent</strong>.",
+        "Omple la fitxa. A <strong>Qui el pot afegir</strong>, tria <strong>El teu equip</strong> o <strong>La teva organització</strong>. Un propietari o administrador de l'organització també pot triar <strong>Públic</strong> per als membres autenticats de tot aquest Nessie. Les fitxes públiques necessiten una revisió de l'equip de Nessie.",
+        "A <strong>Què es comparteix</strong>, tria el material que vols compartir i després tria <strong>Prepara per publicar</strong>. Els dos documents d'instruccions s'inclouen. Tria només documents i material après que el teu públic pugui llegir.",
+        "Llegeix el text preparat. Edita o exclou tot allò que les comprovacions t'obliguin a corregir. Quan se't demani que decideixis, revisa el fragment abans d'aprovar-lo. Publica quan les comprovacions s'hagin completat o envia una versió pública perquè es revisi."
+      ],
+      "after": "Torna a <strong>Botiga d'agents</strong> → <strong>Teus</strong> per continuar un esborrany o comprovar un enviament. En un agent publicat, obre <strong>Administra</strong> per publicar una versió nova o tria <strong>Retira de la botiga</strong>. La retirada atura les instal·lacions noves. Les còpies ja afegides continuen funcionant. Els agents integrats, els ajudants temporals, els agents de productes externs i els agents que utilitzen un model al teu propi ordinador no es poden publicar."
+    }
+  },
   "page": {
     "portrait": "Selecciona el llapis del retrat d’un agent per pujar una imatge o dibuixar-ne una de nova amb l’estil de retrats del teu equip, o amb un altre estil només per a aquell retrat. Previsualitza’l abans de desar-lo. Un dibuix nou es factura a l’equip.",
     "title": "La pàgina de l'agent",
@@ -105,7 +131,7 @@
       "<strong>Disparadors</strong> — tot el que el desperta: programacions, esdeveniments, webhooks i inicis manuals. Consulta <automations>disparadors i automatitzacions</automations>.",
       "<strong>Avançat</strong> — el que s’obre poques vegades: els seus <strong>Documents</strong>, les seves <strong>Memòries</strong>, el seu <strong>Accés</strong> (què pot fer servir i qui el pot fer servir) i la seva <strong>Activitat</strong> (converses i execucions que han fallat), després l’interruptor de tasques pendents i l’eliminació."
     ],
-    "header": "A la part superior de la pàgina, <strong>Obre la conversa</strong> parla amb l’agent i <strong>Publica a l’Agent Store</strong> n’ofereix una còpia a altres. En un agent que no pots canviar, <strong>Crea una còpia teva</strong> fa la teva pròpia còpia per ajustar. Sota el nom, en cada pestanya, la pàgina indica què fa ara l’agent, amb <strong>Atura</strong> mentre treballa, i qui el gestiona.",
+    "header": "A la part superior de la pàgina, <strong>Obre la conversa</strong> està disponible per als agents amb qui pots parlar directament. Si pots veure un agent compartit però no el pots editar, fes servir <strong>Crea una còpia que sigui teva</strong> per crear la teva pròpia còpia. Sota el nom, a cada pestanya, pots veure què està fent l'agent i qui l'administra. <strong>Atura</strong> apareix mentre treballa.",
     "figureAlt": "La pàgina d’un agent a la pestanya Quant a, amb la fila de pestanyes des de Quant a fins a Avançat",
     "figureCaption": "La pàgina d'un agent. Cada pestanya és una part de la seva configuració.",
     "assistantTitle": "Obtén ajuda per canviar un agent",
@@ -140,7 +166,8 @@
       "<strong>Instruccions</strong>, a la pestanya <strong>Quant a</strong>, és on comença cada execució. Explica per a què serveix l’agent, com ha de treballar i quan ha de preguntar. Es desen com el document <code>AGENTS.md</code> de l’agent. Les preferències que l’agent aprèn durant una conversa queden a la memòria. Per canviar les instruccions permanents de l’agent, edita-les aquí.",
       "<strong>Més opcions</strong> sota les instruccions conté <strong>Veu i manera</strong>: com parla l'agent amb les persones (tria un estil com <strong>Breu i directe</strong> i després edita la redacció) i la veu amb què parla en una trucada. El seu estil de treball es guarda a <code>personality.md</code>.",
       "<strong>Avançat</strong> → <strong>Documents</strong> és l’espai de documents propi de l’agent. Hi posa material de referència, i el llegeix quan treballa. Un document es pot compartir més restringidament que l’agent.",
-      "Mantén els secrets fora de les instruccions i dels documents: qualsevol persona que pugui llegir els documents de l'agent els podrà llegir."
+      "Si a <strong>Sobre l'agent</strong> apareix <strong>Cal restaurar les instruccions necessàries</strong>, algú ha arxivat un fitxer que l'agent necessita. La persona que administra l'agent pot triar <strong>Restaura el fitxer necessari</strong> per restaurar-lo amb l'historial desat.",
+      "No incloguis secrets a les instruccions ni als documents. Qualsevol persona que pugui llegir els documents de l'agent també els podrà llegir."
     ]
   },
   "skills": {
@@ -161,10 +188,10 @@
       "<strong>Sessions de programació</strong> — permisos separats per llegir i controlar sessions. Activar un permís no fa que una operació no compatible estigui disponible.",
       "<strong>Navegador al núvol</strong> — permet que l’agent faci servir llocs web al navegador de l’equip. Un propietari o administrador de l’organització l’activa. Consulta <browsers>agents amb navegador</browsers>.",
       "<strong>Correu</strong> — dona a l’agent una adreça de correu pròpia.",
-      "<strong>Ordinadors, aplicacions i recerca</strong> — els ordinadors on pot treballar es trien a la pestanya <strong>Agents</strong> de cada ordinador, les aplicacions connectades a <strong>Agents amb accés</strong> de cada aplicació, i la recerca a la pàgina del servei de recerca. Cada línia hi enllaça.",
+      "<strong>Ordinadors, aplicacions i recerca</strong> enllaça amb els llocs on concedeixes accés. Fes servir la pestanya <strong>Agents</strong> d'un ordinador, <strong>Agents amb accés</strong> d'una aplicació o la pàgina del servei de recerca. Per permetre que l'agent utilitzi un compte que has connectat, segueix l'enllaç a <strong>Comptes connectats</strong> i administra l'accés al mateix compte.",
       "<strong>Canals de Clients</strong> — tots els canals de Clients en què és l'agent en aquest equip: el tipus, el rol de l'agent, si l'agent hi té instruccions i, en un xat web, les carpetes des de les quals respon i les respostes automàtiques d'avui. Cada fila obre la pàgina del canal, on es canvien el rol i les instruccions. La secció també diu: «Quan respon els visitants del lloc web, aquest agent només pot fer servir les carpetes de respostes triades i les eines de resposta a clients.»"
     ],
-    "check": "<strong>Comprova l'accés</strong> explica en paraules senzilles a què pot arribar l'agent i per què.",
+    "check": "Si tens accés d'administrador del sistema de UnlikeOtherAI, <strong>Eines i aplicacions</strong> ofereix <strong>Comprova l'accés</strong> per veure a què pot arribar l'agent i per què.",
     "protected": "El navegador al núvol, els projectes i altres eines protegides els ha de concedir un propietari o administrador de l'organització.",
     "figureAlt": "L’Accés d’un agent, obert des d’Avançat, amb interruptors per a les seves eines i aplicacions connectades",
     "figureCaption": "Accés: cada interruptor es desa en prémer-lo."
@@ -300,15 +327,22 @@
       "<strong>Compartit</strong> — l'agent pot treballar en canals compartits. Les persones que poden veure aquests canals el poden trobar; les que hi poden publicar li poden adreçar missatges. Afegeix-lo a un canal des de <strong>Detalls</strong> → <strong>Agents</strong> del canal.",
       "Si un agent és privat o compartit s'escull en crear-lo i després no es pot canviar."
     ],
-    "ownershipIntro": "<strong>Avançat</strong> → <strong>Accés</strong> → <strong>Qui el pot fer servir</strong> indica qui gestiona l’agent:",
+    "ownershipIntro": "Obre <strong>Avançat</strong> → <strong>Accés</strong> → <strong>Qui ho pot canviar</strong> per veure qui administra l'agent:",
     "ownership": [
-      "<strong>Propietat teva</strong> — tu, i els propietaris i administradors de l'organització, el pots canviar.",
+      "<strong>És teu</strong> vol dir que pots canviar l'agent. Els propietaris i administradors de l'organització també poden canviar un agent compartit que és teu.",
       "<strong>Transfereix la propietat a l'equip</strong> — qualsevol persona que pugui arribar a l'agent a través d'un canal pot editar després les seves instruccions, model, eines i límits. Apareix com a <strong>Propietat de l'equip</strong>.",
       "<strong>Pren la propietat</strong> — torna a fer teu un agent de propietat de l'equip, de manera que només tu i els propietaris i administradors de l'organització el pugueu editar."
     ],
-    "store": "Per donar a altres equips una còpia, publica'l a l'<strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Publicar-lo crea una còpia preparada: qui l'instal·li obté un agent independent propi, i el teu agent i el seu accés continuen sent teus. Per guardar un agent com a fitxer, obre <strong>Avançat</strong> a la seva pàgina i tria <strong>Descarrega com a paquet</strong>. El fitxer conté l’agent i els seus subagents, amb les instruccions, la configuració, les eines, els documents, les llistes de comprovació, les habilitats i les imatges, però no inclou res del que l’agent i els seus subagents han recopilat mentre treballaven: cap conversa, cap memòria, cap registre, cap inici de sessió ni cap clau.",
+    "store": "Per donar una còpia a altres persones, <store>publica'l a la botiga d'agents</store>. Per conservar un agent com a fitxer, obre <strong>Avançat</strong> i tria <strong>Baixa'l com a paquet</strong>. El paquet pot incloure els seus subagents, instruccions, configuració, documents, llistes de comprovació, aptituds i imatges. Les converses, les memòries, els registres de clients, els inicis de sessió i les claus no s'inclouen al paquet.",
     "figureAlt": "L’Accés d’un agent, obert des d’Avançat: qui el pot fer servir, qui el pot canviar i el botó Transfereix la propietat a l’equip",
     "figureCaption": "Accés: qui pot fer servir l’agent i qui el pot canviar."
+  },
+  "supervision": {
+    "title": "Tria quins agents pot utilitzar un membre supervisat",
+    "items": [
+      "Els administradors de l'equip poden obrir <strong>Administració</strong> → <strong>Persones</strong> → <strong>Membres</strong> a l'equip del membre i seleccionar la persona. A <strong>Agents que pot utilitzar</strong>, marca els agents amb qui pot parlar. Deixa totes les caselles sense marcar per permetre tots els agents que pugui utilitzar d'altra manera. El seu Assistent personal continua disponible. Consulta les <memberRules>indicacions, l'horari i els agents permesos</memberRules>.",
+      "Quan una conversa està subjecta a supervisió, el membre veu <strong>Els administradors d'aquest equip poden llegir aquesta conversa.</strong> Els administradors hi tenen accés de només lectura mitjançant <strong>Llegeix les converses</strong> a la pàgina del membre. Les converses del seu propi Assistent personal continuen sent privades. Consulta <supervision>com funciona la supervisió</supervision>."
+    ]
   },
   "memories": {
     "title": "Què recorda",
@@ -316,11 +350,11 @@
     "items": [
       "<strong>Teves</strong> conté com t'agrada que et tractin i el que l'agent ha après amb tu. <strong>Compartides amb l'equip</strong> conté el que guarda per a tothom.",
       "Una cosa que esmentes de passada sobre tu, com ara una dieta, les hores en què no hi ets o un límit de despesa, es recorda a part de la tasca que demanaves. Després l’agent ho té present quan preguntes per una altra cosa, i només quan ets tu qui pregunta.",
-      "Tria una memòria per veure on es va aprendre. <strong>Corregeix</strong> desa la teva correcció com a esborrany, i la versió en ús es manté en ús fins llavors. <strong>Oblida</strong> l'elimina per a totes les persones per a qui es guardava.",
-      "L'interruptor <strong>Guarda memòries per a aquest agent</strong> atura l'aprenentatge. Les memòries existents continuen sent llegibles, de manera que encara les pots oblidar.",
+      "Selecciona una memòria per veure on s'ha après. En una memòria apresa, <strong>Corregeix</strong> normalment desa un esborrany mentre la versió actual continua en ús. Una correcció d'un procediment local no verificat s'ha de tornar a comprovar. En una memòria que has demanat explícitament que l'agent desi, <strong>Actualitza la memòria</strong> substitueix la versió desada.",
+      "Desactiva <strong>Conserva les memòries d'aquest agent</strong> per impedir que aprengui procediments reutilitzables i utilitzi el servei de memòries. Encara pots llegir o oblidar les memòries existents. Les <strong>Memòries desades</strong> que li has demanat que conservi continuen disponibles quan la memòria apresa està desactivada o desconnectada.",
       "Quan li dius a un agent que una cosa que ha après ha canviat, com ara un procés nou o un valor nou, conserva la versió nova i deixa d’usar la vella. Per veure com era abans, pregunta-li a l’agent; pot llistar les versions anteriors amb les dates en què van canviar."
     ],
-    "note": "Només veus les memòries apreses en llocs que pots obrir.",
+    "note": "Només veus les memòries apreses en llocs que pots obrir. Fes servir Oblida per eliminar totes les versions per a tothom per a qui es conservaven. Els missatges ja enviats a les converses hi continuen sent.",
     "figureAlt": "Les Memòries d’un agent, obertes des d’Avançat: l’interruptor Mantén les memòries d’aquest agent i les llistes Teves i Compartides amb l’equip",
     "figureCaption": "Memòries: llegeix, corregeix o oblida el que ha après l'agent."
   },
