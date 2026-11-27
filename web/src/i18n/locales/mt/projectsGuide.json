@@ -2,16 +2,16 @@
   "purpose": {
     "title": "Għall-xiex huma proġetti",
     "text": [
-      "Proġett iżomm biċċa xogħol waħda mill-bidu sat-tmiem: il-bordijiet u l-biljetti tiegħu, id-dokumenti tiegħu, il-konversazzjonijiet tiegħu u d-dashboards tiegħu. In-nies u l-aġenti jaħdmu fih fl-istess ħin, u kull min jiftaħ il-proġett jara l-istess stampa ta’ dak li hu lest, dak li hu fil-ritard u min għandu x’."
+      "Proġett jiġbor flimkien il-bordijiet, il-biljetti, id-dokumenti, il-konverżazzjonijiet u d-dashboards għal biċċa xogħol waħda."
     ]
   },
   "where": {
     "title": "Fejn issibhom",
     "items": [
       "<strong>Proġetti</strong> fin-navigazzjoni ewlenija jelenka l-proġetti tat-tim tiegħek. Espandi wieħed biex tasal għall-<strong>Ħarsa ġenerali</strong>, <strong>Bordijiet</strong>, <strong>Dokumenti</strong>, <strong>Dashboards</strong> u <strong>Impostazzjonijiet</strong> tiegħu.",
-      "<strong>Ibrawżja l-proġetti kollha</strong>, taħt il-lista, juri kull proġett fl-organizzazzjoni tiegħek, inkluż dawk li ma tinsabx fihom.",
+      "<strong>Ibbrawżja l-proġetti kollha</strong>, taħt il-lista, turi proġetti fit-tim kurrenti tiegħek, inklużi proġetti pubbliċi li ma ngħaqadtx magħhom.",
       "<strong>Proġett ġdid</strong>, taħt il-lista, u <strong>Oħloq ġdid</strong> → <strong>Proġett</strong> it-tnejn jibdew wieħed ġdid.",
-      "Fuq it-telefon, tikklikkja proġett jiftaħ il-bord tiegħu; it-taqsimiet l-oħra jinsabu fl-istess lista."
+      "Fuq telefon, uża l-proġett estiż f’<strong>Proġetti</strong> biex tagħżel is-sezzjoni tiegħu."
     ]
   },
   "before": {
@@ -36,8 +36,7 @@
   "overview": {
     "title": "L-overview",
     "text": [
-      "<strong>Ħarsa ġenerali</strong> hija l-paġna ewlenija tal-proġett. It-tiles tagħha jiftħu <strong>Bordijiet</strong>, <strong>Dokumenti</strong>, <strong>Dashboards</strong>, <strong>Kanali</strong>, <strong>Persuni</strong> u <strong>Impostazzjonijiet</strong>, kull wieħed b’għadd qasir: biljetti miftuħa, meta nbidlu d-dokumenti l-aħħar darba, kemm hemm kanali u nies.",
-      "Taħt it-tiles, <strong>Ix-xogħol tiegħek</strong> jelenka l-biljetti miftuħa assenjati lilek, b’għeluq għal <strong>Skadut</strong>, <strong>Urġenti</strong>, <strong>Falla</strong> u <strong>Qed jistenna approvazzjoni</strong>. <strong>L-aħħar dokumenti</strong> jelenka dak li nkiteb jew inbidel l-aktar reċentement."
+      "<strong>Ħarsa ġenerali</strong> hija l-paġna ta’ quddiem tal-proġett. Il-madum tagħha jiftaħ <strong>Bordijiet</strong>, <strong>Dokumenti</strong>, <strong>Dashboards</strong>, <strong>Kanali</strong>, <strong>Nies</strong> u <strong>Settings</strong>."
     ]
   },
   "people": {
@@ -60,8 +59,8 @@
   "visibility": {
     "title": "Pubbliku jew protett",
     "items": [
-      "<strong>Pubbliku</strong>: kulħadd fl-organizzazzjoni jista’ jsib il-proġett u jiftħu.",
-      "<strong>Protett</strong>: membri u amministraturi biss jistgħu jiftħuh. Kull ħadd ieħor jarah b’lukkett f’<strong>Ibrawżja l-proġetti kollha</strong>, bl-isem, id-deskrizzjoni u l-membri tiegħu, sabiex ikunu jafu lil min jitolbu."
+      "<strong>Pubbliċi</strong> tagħti lin-nies fit-tim kurrenti aċċess għall-proġett, soġġett għall-permessi fuq il-kontenut tiegħu.",
+      "<strong>Protett</strong> jagħti aċċess lill-membri tal-proġett u lis-sidien u l-amministraturi tal-organizzazzjoni fit-tim kurrenti. Jekk ma ngħaqadtx, uża <strong>Fittex</strong> biex tfittex il-proġett bl-isem. Ir-riżultat jista’ juri l-isem, id-deskrizzjoni u l-membri biex tkun taf lil min tistaqsi."
     ],
     "after": [
       "Ibdlu f’<strong>Impostazzjonijiet</strong> → <strong>Ġenerali</strong> → <strong>Viżibilità</strong>. Il-paġna tgħid x’tfisser il-bidla minnufih hekk kif tagħmilha."
@@ -77,7 +76,7 @@
   "docs": {
     "title": "Dokumenti, konversazzjonijiet u dashboards",
     "items": [
-      "<strong>Dokumenti</strong> huwa l-ispazju tad-dokumenti tal-proġett stess: noti, spreadsheets, fajls u folders. Kulmin jista’ jiftaħ il-proġett jista’ jaqrahom, u l-aġenti li jaħdmu fuq il-biljetti tal-proġett jistgħu jużawhom.",
+      "Agħżel <strong>Dokumenti</strong> taħt il-proġett fis-sidebar jew mill-madum <strong>Ħarsa ġenerali</strong> tiegħu biex tibbrawżja n-noti, l-ispreadsheets, il-fajls u l-folders tiegħu. Ara <documents>Dokumenti</documents> biex taħdem magħhom.",
       "<strong>Kanali</strong> fuq l-overview jiftaħ l-iktar konversazzjoni attiva tal-proġett. Biex iżid waħda, mur għal <strong>Kanali</strong> fin-navigazzjoni ewlenija, iftaħ il-menu fuq ir-ringiela tal-proġett u agħżel <strong>Żid kanal mal-proġett</strong>.",
       "<strong>Dashboards</strong> juri numri ħajjin mis-servizzi li l-proġett jikkonnettja. Ibda wieħed minn <strong>Dashboard vojt</strong>, jew iddeskrivi x’tixtieq b’<strong>Staqsi lid-Disinjatur tad-dashboards</strong>; ara <dashboards>Dashboards</dashboards>."
     ]
@@ -85,7 +84,7 @@
   "general": {
     "title": "Isem, deskrizzjoni u stampa",
     "text": [
-      "<strong>Impostazzjonijiet</strong> → <strong>Ġenerali</strong> fih l-<strong>Isem</strong>, id-<strong>Deskrizzjoni</strong> u l-<strong>Stampa tal-proġett</strong> tal-proġett: emoji jew stampa mgħobbija. Il-bidliet jisejvjaw hekk kif tagħmilhom. Kulmin fl-organizzazzjoni jista’ jaqra l-isem, id-deskrizzjoni u l-membri, anke ta’ proġett protett."
+      "Taħt <strong>Settings</strong> → <strong>Ġenerali</strong>, ibdel l-<strong>Isem</strong>, id-<strong>Deskrizzjoni</strong> jew l-<strong>Istampa tal-proġett</strong> tal-proġett. Agħżel emoji jew għabbi stampa. Il-bidliet jissejvjaw hekk kif tagħmilhom."
     ]
   },
   "shortcut": {
@@ -95,7 +94,8 @@
       "Ixgħel <strong>Żid mal-menu/bar tat-tabs</strong>."
     ],
     "after": [
-      "Il-proġett issa għandu post tiegħu stess fil-menu tax-xellug tiegħek, jew fil-bar tat-tabs fuq it-telefon, bl-istampa tiegħu. Is-shortcut huwa tiegħek biss: ma jbiddel in-navigazzjoni ta’ ħadd ieħor, u m’intix meħtieġ tkun tista’ tbiddel il-proġett biex iżżidu. Proġett arkivjat, jew li ma tistax iftaħ iktar, jitlef il-post tiegħu."
+      "Il-proġett jieħu entrata tiegħu fis-sidebar jew fil-bar tat-tabs tat-telefon tiegħek. Itfi l-iswiċċ biex tneħħiha, jew ordnaha mill-ġdid f’<strong>Dehra</strong> → <strong>Sezzjonijiet</strong>. Fuq telefon, iċċekkja <strong>Aktar</strong> jekk il-bar tat-tabs tkun mimlija.",
+      "Kull min jista’ jiftaħ il-proġett jista’ jissettja shortcut tiegħu stess. Proġett arkivjat jew proġett li titlef l-aċċess għalih jaqa’ barra min-navigazzjoni tiegħek."
     ]
   },
   "archive": {
@@ -151,5 +151,13 @@
       "alt": "Djalogu bit-titolu Archive Spring menu launch? li jispjega li kollox jista’ jibqa’ jinqara imma ħadd ma jista’ jeditja, b’buttuni Ikkanċella u Arkivja proġett.",
       "caption": "L-arkivjar iżomm kollox jinqara."
     }
+  },
+  "activity": {
+    "title": "Sib xogħol u dokumenti riċenti",
+    "items": [
+      "Iftaħ <strong>Ħarsa ġenerali</strong> u ħares taħt il-madum. <strong>Ix-xogħol tiegħek</strong> turi biljetti miftuħa assenjati lilek. Jekk m’għandekx, il-lista turi biljetti <strong>X’għandu jsir</strong> jekk hemm, imbagħad <strong>Xogħol miftuħ</strong>.",
+      "Agħżel biljett biex tiftaħ fuqu l-bord tiegħu. Uża l-ismijiet tal-bordijiet fuq il-lista biex tara l-bqija tax-xogħol. L-għadd ta’ <strong>Skaduti</strong>, <strong>Urġenti</strong>, <strong>Falluti</strong> u <strong>Jistennew approvazzjoni</strong> jimmarka xogħol li jeħtieġ attenzjoni.",
+      "<strong>Dokumenti l-aktar riċenti</strong> turi d-dokumenti mibdula l-aktar reċentement. Agħżel wieħed biex tiftaħ, jew agħżel <strong>Dokumenti</strong> biex tibbrawżja l-folders tal-proġett."
+    ]
   }
 }

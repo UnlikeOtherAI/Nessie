@@ -7,6 +7,7 @@
       "Il-paġna tal-aġent → <strong>Triggers</strong>: kull ħaġa li tqajjem dan l-aġent, b’skedi ta’ darba biss li diġà ħadmu elenkati taħt <strong>Lest</strong>. <strong>Staqsi … għal skeda ġdida</strong> jiftaħ il-konversazzjoni tiegħek mal-aġent, li jista’ jwaqqaf skeda waħdu; <strong>Żid trigger int stess</strong> jiftaħ il-formola għal kull tip ta’ trigger.",
       "<strong>Amministrazzjoni</strong> → <strong>Awtomazzjonijiet</strong> → <strong>Skedi u triggers</strong>: kull trigger fit-tim, b’filtri skont l-aġent, il-proġett, it-tip u l-istatus.",
       "Il-konversazzjoni tal-<strong>Assistent Personali</strong> tiegħek → <strong>Triggers</strong>: it-triggers li waqqaft għall-assistent personali tiegħek. Int biss tarahom.",
+      "Fil-kanal, iftaħ <strong>Dettalji</strong> → <strong>Awtomazzjonijiet</strong> biex tara x’inhu mwaqqaf għal dak il-kanal.",
       "L-issettjar tal-kolonni ta’ bord tal-proġett, il-kartella tad-dokumenti u l-issettjar tal-email ta’ kaxxa tal-posta joffru t-triggers li jappartjenu hemm: bidla fil-biljett, bidla fid-dokument u email riċevut."
     ]
   },
@@ -49,8 +50,8 @@
     "title": "Oħloq skeda minn konversazzjoni",
     "items": [
       "Itlob lil kwalunkwe aġent biex jagħmel xi ħaġa aktar tard jew fuq repetizzjoni. Jistaqsik għaż-żona taż-żmien tiegħek jekk ma jkunx jafha.",
-      "Itlobu jibgħat messaġġ eżatt f’ħin stabbilit — tfakkira, nota għat-tim — u hu jsejvja dak il-messaġġ kelma b’kelma.",
-      "Staqsi “x’skedajt?” biex jitfgħu l-lista, u itlobu jikkanċellahom biex jieqfu. Jidhru wkoll taħt it-triggers tiegħu."
+      "Għal tfakkira jew nota tat-tim, agħti t-test eżatt, id-destinazzjoni, il-ħin u ż-żona tal-ħin. Pereżempju, itlobha tippubblika “Jekk jogħġbok ibagħtu l-aġġornamenti tagħkom” hawn kull Ġimgħa fil-15:00 Europe/London. Kulħadd f’kanal kondiviż jirċievi l-istess post fl-istess ħin.",
+      "Staqsi “x’ippjanajt?” biex tiċċekkja t-test issejvjat u l-kunsinna li jmiss. L-iskedi jidhru wkoll taħt it-triggers tal-aġent. Biex tibdel il-kliem ta’ messaġġ eżatt, itlob lill-aġent jikkanċellah u jissejvja s-sostitut."
     ]
   },
   "manage": {
@@ -62,6 +63,22 @@
       "Fit-tab <strong>Triggers</strong> ta’ aġent dejjem jidhru t-triggers li għadhom attivi kollha, fuq dawk lesti. Il-lista tal-lesti hija mqassma f’paġni; ibdel il-paġna fil-qiegħ. F’<strong>Awtomazzjonijiet</strong>, il-filtru <strong>Lest</strong> juri dawn għat-tim kollu.",
       "<strong>Ħassar trigger</strong> jneħħih għal dejjem. Trigger li diġà mexa ma jistax jitħassar; ipawżah minflok.",
       "Meta skeda tieqaf waħedha, il-paġna tagħha tgħid għaliex u x’għandek tagħmel. <strong>Erġa’ awtorizza</strong> jerġa’ jibdiha bħalek wara li tkun issewwiet il-kawża."
+    ]
+  },
+  "history": {
+    "title": "Iċċekkja għaliex trigger ħadem jew ma ħadimx",
+    "steps": [
+      "Iftaħ it-trigger bl-isem. Għal skeda jew intervall, iċċekkja <strong>Ħidma li jmiss</strong>. Trigger jista’ jkun <strong>Mixgħul</strong> anke meta l-aħħar ħidma tiegħu falliet, għalhekk iċċekkja wkoll l-aħħar riżultat.",
+      "Taħt <strong>Kunsinni riċenti</strong>, sib il-ħin u s-sors tat-tentattiv. <strong>Imwassal</strong> tfisser li bdiet ħidma. Iċċekkja l-istatus tagħha u l-konverżazzjoni tad-destinazzjoni għar-riżultat. <strong>Falla</strong> f’kunsinna tfisser li l-ħidma ma setgħetx tibda. <strong>Maqbuż</strong> jista’ jfisser li ma kien hemm xejn x’isir jew li l-ħidma ta’ qabel kienet għadha għaddejja. Aqra r-raġuni ħdejn ir-riżultat meta tidher.",
+      "Għal tentattiv aktar antik, uża <strong>Paġna li jmiss</strong> jew ibdel <strong>Oġġetti għal kull paġna</strong>. Jekk it-trigger jeħtieġ attenzjoni, segwi l-istruzzjonijiet fil-paġna tiegħu qabel terġa’ tipprovah."
+    ]
+  },
+  "subscriptions": {
+    "title": "Irċievi l-aġġornamenti ta’ aġent bl-email",
+    "steps": [
+      "Fil-paġna ta’ aġent kondiviż, iftaħ <strong>Aċċess</strong> u ixgħel <strong>Ibgħatli dak li jibgħat</strong>. L-iswiċċ ikun disponibbli għal aġenti li għandhom permess jibagħtu email lill-abbonati.",
+      "Meta l-aġent jibgħat aġġornament lill-abbonati, dan jiġi mill-indirizz tal-email tiegħu stess. Jekk l-aġġornament juża materjal li mhux l-abbonati kollha jistgħu jaqraw, l-aġent jitlob reviżjoni fil-konverżazzjoni qabel jibgħatu.",
+      "Erġa’ lura għal <strong>Aċċess</strong> u itfi l-iswiċċ biex twaqqaf l-aġġornamenti tiegħek. Kull membru tat-tim jimmaniġġja l-abbonament tiegħu stess."
     ]
   },
   "words": {

@@ -41,7 +41,7 @@
     "steps": [
       "Iftaħ <strong>Inbox</strong> › <strong>Mhux assenjat</strong> biex tara dak li ħadd ma ħa, jew <strong>Tiegħi</strong> għal tiegħek. Uża <strong>Uri</strong> biex tordna skont <strong>L-iktar li ilu jistenna</strong>.",
       "Iftaħ konversazzjoni. Id-dettalji tal-klijent jinsabu ħdejha: ir-rekord tiegħu, il-kanali l-oħra tiegħu u l-emails u n-numri tiegħu.",
-      "Agħfas il-buttuna tal-assenjat u agħżel <strong>Assenjha lili</strong>, sabiex it-tim jaf li hi tiegħek.",
+      "Jekk qed tieħu konverżazzjoni tat-tim mhux assenjata, iftaħ il-menu tal-assenjat u agħżel <strong>Assenja lili</strong>.",
       "Ikteb fil-kaxxa taħt <strong>Tweġiba</strong> u agħfas <strong>Ibgħat</strong>. Ikteb / biex tidħol tweġiba mħejjija. Fuq l-email, <strong>Abbozza bl-IA</strong> jikteb verżjoni ewlenija għalik biex teditjaha.",
       "Ibdel għal <strong>Nota</strong> biex tħalli xi ħaġa li t-tim tiegħek biss jara, u agħfas <strong>Żid nota</strong>.",
       "Meta tkun lesta, agħfas <strong>Issolvi</strong>. Jekk qed tistenna lill-klijent, agħżel <strong>Qed jistenna l-klijent</strong> mill-frecċa ħdejha."
@@ -58,7 +58,7 @@
     "title": "Aħdem mal-aġent fuq konversazzjoni",
     "text": [
       "Linja ftit ’il fuq mill-kaxxa tat-tweġiba tgħid x’qed jagħmel l-aġent tal-kanal: iwieġeb awtomatikament, jabbozza tweġibiet għall-approvazzjoni, jew jistenna sakemm jintalab. Meta l-aġent ma jkunx ċert, jgħid dan hemm — <em>talab għajnuna</em> — u l-konversazzjoni tidher fl-Inbox.",
-      "Agħfas <strong>Ħu l-kontroll</strong> biex twieġeb int stess; l-aġent jieqaf jwieġeb f’dik il-konversazzjoni. Agħfas <strong>Erġa’ tibda t-tweġibiet awtomatiċi</strong> biex tagħtih lura, jew <strong>Erġa’ tibda l-abbozzar</strong> fuq l-email. Abbozz li jistenna lilek għandu <strong>Irrevedi</strong>. <strong>Attività tal-aġent</strong> juri kull ma għamel l-aġent fuq il-kanal."
+      "Agħfas <strong>Ħu f’idejk</strong> biex twieġeb int stess u tqiegħed l-aġent f’pawża f’dik il-konverżazzjoni. Agħfas <strong>Kompli t-tweġibiet awtomatiċi</strong> biex terġa’ tgħaddilha, jew <strong>Kompli l-abbozz</strong> fuq l-email. Abbozz li qed jistenniek għandu <strong>Reviżjoni</strong>."
     ]
   },
   "records": {
@@ -204,6 +204,29 @@
       "Facebook, Instagram u WhatsApp jippermettu tweġiba biss fi żmien 24 siegħa mill-aħħar messaġġ tal-klijent. Il-kaxxa tat-tweġiba tgħidlek meta dak iż-żmien ikun għadda.",
       "Taħt <strong>Inbox</strong> › <strong>Kontijiet</strong>, il-kanali personali tiegħek jidhru ħdejn il-kanali tat-tim, immarkati <strong>Tiegħi biss</strong>. Iftaħ il-menu ta’ kaxxa tal-posta personali u agħżel <strong>Iftaħ settings tal-kaxxa tal-posta</strong> biex timmaniġġjaha.",
       "Fis-settings tal-kaxxa tal-posta tista’ tagħti aċċess lil aġent partikolari, tittrasferixxi s-sjieda lil persuna oħra jew taqsam il-kaxxa tal-posta mat-tim tiegħek; ara <share>Aqsam kanal mat-tim tiegħek</share>. Is-sid il-ġdid tal-Gmail irid jidħol."
+    ]
+  },
+  "assignment": {
+    "title": "Assenja konverżazzjoni",
+    "steps": [
+      "Iftaħ <strong>Klijenti</strong> › <strong>Inbox</strong> › <strong>Mhux assenjati</strong> u agħżel konverżazzjoni tat-tim.",
+      "Iftaħ il-menu <strong>Assenjat</strong> fuq il-messaġġi u agħżel <strong>Assenja lili</strong>. Jekk l-aġent qed iwieġeb u tara <strong>Ħu f’idejk</strong>, uża dak il-kontroll biex tieħu l-konverżazzjoni u tqiegħed l-aġent f’pawża.",
+      "Biex tgħaddi l-konverżazzjoni lil xi ħadd ieħor, maniġer tal-kanal jiftaħ l-istess menu u jagħżel persuna li tista’ twieġeb. Agħżel <strong>Mhux assenjata</strong> biex terġa’ tibgħatha fil-kju."
+    ],
+    "after": [
+      "Uża <strong>Tiegħi</strong> biex issib konverżazzjonijiet assenjati lilek. L-assenjazzjoni tirreġistra min qed jimmaniġġja l-konverżazzjoni. Il-kanal xorta jiddeċiedi min jista’ jaqra u jwieġeb.",
+      "Fuq kanal personali, <strong>Int biss</strong> tieħu post il-menu tal-assenjat. Jekk assenjazzjoni tonqos milli tissejvja, aġġorna biex tara min għandu l-konverżazzjoni, imbagħad erġa’ pprova."
+    ]
+  },
+  "activity": {
+    "title": "Irrevedi l-attività tal-aġent fuq kanal",
+    "steps": [
+      "Iftaħ is-settings tal-kanal minn <strong>Amministrazzjoni</strong> › <strong>Klijenti</strong> › <strong>Kanali</strong> u agħżel <strong>Iftaħ l-attività tal-aġent</strong>.",
+      "F’<strong>Attività tal-aġent</strong>, iftaħ ringiela biex taqra x-xogħol u tirrevedi kwalunkwe approvazzjoni murija hemm. Uża <strong>Paġna li jmiss</strong> biex issib xogħol aktar antik.",
+      "Agħżel <strong>Lura għall-attività tal-aġent</strong> biex terġa’ lura għall-istess paġna tal-istorja. Biex tikteb lill-klijent, iftaħ il-konverżazzjoni f’<strong>Inbox</strong>."
+    ],
+    "after": [
+      "Nies b’aċċess biex jaqraw l-attività jistgħu jiftħuha mingħajr il-kontrolli għall-immaniġġjar tal-aġenti. L-istorja tal-attività m’għandhiex kaxxa biex tikkomponi messaġġ."
     ]
   }
 }
