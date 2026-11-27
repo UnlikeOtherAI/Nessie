@@ -389,6 +389,7 @@
     "ruleApplies": "S’applique à {{roles}} dans {{scope}} · priorité {{priority}}",
     "protectedDeleteBody": "Chaque organisation conserve cette règle, qui sera rétablie à la prochaine mise à jour.",
     "ruleDeleteBody": "La règle {{resource}}.{{action}} pour {{roles}} cessera de s’appliquer immédiatement.",
+    "financeCashReceiptScope": "S’applique à l’équipe sélectionnée. Les actions sur les justificatifs nécessitent également Voir. Modifier permet d’ajouter et de modifier des justificatifs, Créer d’enregistrer des dépenses, Lier d’associer les justificatifs aux dépenses et Révoquer d’annuler les justificatifs.",
     "financeNativeScope": "S’applique à l’équipe sélectionnée. Chaque action a son propre droit ; le droit Voir n’est pas nécessaire pour les autres actions. Aucun droit n’est accordé par défaut."
   },
   "rootPages": {

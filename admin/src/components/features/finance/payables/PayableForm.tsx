@@ -8,8 +8,8 @@ import { FormField } from '../../../shared/FormField'
 import { Input, Select } from '../../../shared/FormControls'
 import { CashRecordPicker } from '../cash/CashRecordPicker'
 
-export function PayableForm({ supplierId, editor, visible, canUse, onCancel, onSaved, onConflict }: {
-  supplierId: string; editor: PayableEditor; visible: boolean; canUse: () => boolean; onCancel: () => void;
+export function PayableForm({ supplierId, editor, visible, stale, canUse, onCancel, onSaved, onConflict }: {
+  supplierId: string; editor: PayableEditor; visible: boolean; stale: boolean; canUse: () => boolean; onCancel: () => void;
   onSaved: (id: string) => void; onConflict: () => void;
 }) {
   const { t } = useTranslation('finance')
@@ -53,13 +53,13 @@ export function PayableForm({ supplierId, editor, visible, canUse, onCancel, onS
           min={field.minDate} maxLength={field.maxLength} required={field.required} disabled={busy}
           onChange={event => change(field.id, event.target.value)} />}
       </FormField>)}
-    {error ? <p role="alert">{t('cash.' + error)}</p> : null}
+    {stale || error ? <p role="alert">{t('cash.' + (stale ? 'conflict' : error))}</p> : null}
     <div className="flex flex-wrap gap-2">
       <button type="submit" className="admin-button admin-button-primary" disabled={busy || !canUse()}>
         {model.submitLabel}
       </button>
       <button type="button" className="admin-button admin-button-secondary" disabled={busy} onClick={onCancel}>
-        {common('cancel')}
+        {stale ? t('payables.reviewUpdatedBill') : common('cancel')}
       </button>
     </div>
   </form>

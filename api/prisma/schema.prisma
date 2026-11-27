@@ -11167,6 +11167,7 @@ model McpOAuthClient {
 // message is a nullable scalar `messageId` set after upload when the message
 // is created; integrity is enforced at the application layer.
 model Attachment {
+  financeCashReceipt FinanceCashReceipt?
   financeRetainedFile FinanceRetainedFile?
   personalAssistantPortrait PersonalAssistantPortrait?
   nativeLegalRecords FinanceNativeLegalRecord[]
@@ -19246,14 +19247,24 @@ model FinanceCashReceipt {
   amount     Decimal @db.Decimal(21, 3)
   filename   String
   mime       String
-  original   Bytes
+  /// Retained bytes of receipts saved before originals moved to FileService; null for newer ones.
+  original   Bytes?
+  /// Digest of the file as the person uploaded it, which duplicate detection compares.
   originalSha256 String @default("") @map("original_sha256") @db.VarChar(64)
+  /// The original in FileService, and the digest of the bytes it stored.
+  attachmentId String? @unique @map("attachment_id") @db.Uuid
+  storedSha256 String? @map("stored_sha256") @db.VarChar(71)
+  attachment Attachment? @relation(fields: [attachmentId], references: [id], onDelete: Restrict)
   receiptNumber String @default("") @map("receipt_number")
   revision   Int @default(1)
   voidedAt   DateTime? @map("voided_at") @db.Timestamptz(3)
   matchedExisting Boolean @default(false) @map("matched_existing")
   lineEvidence Json? @map("line_evidence")
   lineTotal  Decimal? @map("line_total") @db.Decimal(21, 3)
+  /// The expense category chosen for this receipt before an expense carries its own.
+  categoryId String? @map("category_id") @db.Uuid
+  category   FinanceCashLabel? @relation(fields: [bookId, categoryId], references: [bookId, id], onDelete: Restrict, map: "finance_cash_receipts_category_fkey")
+  suggestions FinanceCashReceiptSuggestion[]
   changes    FinanceCashReceiptChange[]
   book       FinanceCashBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
   supplier   FinanceCashSupplier? @relation(fields: [bookId, supplierId], references: [bookId, id], onDelete: Restrict)
@@ -19275,9 +19286,29 @@ model FinanceCashReceiptChange {
   reason     String?
   movementLink Json? @map("movement_link")
   actorId    String? @map("actor_id") @db.Uuid
+  categoryDecision Json? @map("category_decision")
   receipt    FinanceCashReceipt @relation(fields: [bookId, receiptId], references: [bookId, id], onDelete: Restrict)
   @@id([bookId, receiptId, revision])
   @@map("finance_cash_receipt_changes")
+}
+
+/// One model reading of a receipt for one exact input. It proposes; a person decides.
+model FinanceCashReceiptSuggestion {
+  bookId      String   @map("book_id") @db.Uuid
+  receiptId   String   @map("receipt_id") @db.Uuid
+  inputHash   String   @map("input_hash") @db.VarChar(64)
+  state       String
+  categoryId  String?  @map("category_id") @db.Uuid
+  reason      String?
+  readFacts   Json?    @map("read_facts")
+  provider    String
+  model       String
+  requestedBy String   @map("requested_by") @db.Uuid
+  requestedAt DateTime @map("requested_at") @db.Timestamptz(3)
+  receipt     FinanceCashReceipt @relation(fields: [bookId, receiptId], references: [bookId, id], onDelete: Restrict, map: "finance_cash_receipt_suggestions_receipt_fkey")
+  category    FinanceCashLabel? @relation(fields: [bookId, categoryId], references: [bookId, id], onDelete: Restrict, map: "finance_cash_receipt_suggestions_category_fkey")
+  @@id([bookId, receiptId, inputHash])
+  @@map("finance_cash_receipt_suggestions")
 }
 
 model FinanceCashEntry {
@@ -19327,6 +19358,8 @@ model FinanceCashLabel {
   archived  Boolean @default(false)
   book      FinanceCashBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
   templates FinanceCashTemplate[]
+  receipts  FinanceCashReceipt[]
+  suggestions FinanceCashReceiptSuggestion[]
   @@unique([bookId, id])
   @@unique([bookId, group, nameKey])
   @@map("finance_cash_labels")

@@ -44,7 +44,10 @@
       "Norėdami ištaisyti įregistruotą kvitą, pirma pašalinkite banko išrašo atitikimą iš jo operacijos. Atidarykite kvitą, pasirinkite <strong>Anuliuoti kvitą</strong> ir nurodykite priežastį bei korekcijos datą. Originalas ir korekcija lieka skiltyje <strong>Kvitų istorija</strong>."
     ],
     "after": [
-      "Norėdami detalizuoti neįregistruotą kvitą, atidarykite <strong>Eilutės</strong> ir pasirinkite <strong>Pridėti kvito eilutę</strong> arba <strong>Redaguoti eilutes</strong>. Prieš įrašydami ar susiedami kvitą, patikrinkite, ar eilutės sudaro išsaugotą kvito sumą. Jei tas pats failas jau buvo išsaugotas, pasirinkite <strong>Atidaryti išsaugotą kvitą</strong>, kad atidarytumėte originalą ir patikrintumėte jo duomenis."
+      "Administratorius gali atskirai suteikti teises pridėti ir taisyti kvitus, registruoti išlaidas ir anuliuoti kvitus. Jei Finansų skiltyje siūloma dar kartą atverti dublikatą, atveriamas jūsų įkeltas kvitas.",
+      "Norėdami detalizuoti neįregistruotą kvitą, atidarykite <strong>Eilutės</strong> ir pasirinkite <strong>Pridėti kvito eilutę</strong> arba <strong>Redaguoti eilutes</strong>. Prieš įrašydami ar susiedami kvitą, patikrinkite, ar eilutės sudaro išsaugotą kvito sumą. Jei tas pats failas jau buvo išsaugotas, pasirinkite <strong>Atidaryti išsaugotą kvitą</strong>, kad atidarytumėte originalą ir patikrintumėte jo duomenis.",
+      "Pasirinkite originalų failą, jei norite jį peržiūrėti arba atsisiųsti. Jei kvite nurodyta vieneto kaina apima PVM, pasirinkite kainą su PVM ir įveskite nurodytą kainą.",
+      "Atvėrus kvitą be kategorijos, „Nessie“ jį perskaito jūsų komandos DI modeliu ir pasiūlo vieną iš jūsų išlaidų kategorijų. Palyginkite pasiūlymą su originalu, tada jį priimkite arba pasirinkite kitą kategoriją. Kategorija pritaikoma išlaidoms, kai jas užregistruojate arba susiejate. Pirmiausia pridėkite išlaidų kategorijas skiltyje <strong>Finansai</strong> › <strong>Nuostatos</strong>. Jei failo perskaityti nepavyksta arba DI modelis nepasiekiamas, kategoriją pasirinkite patys."
     ]
   },
   "financeReceiptMatching": {

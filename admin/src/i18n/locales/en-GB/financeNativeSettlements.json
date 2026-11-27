@@ -101,6 +101,7 @@
     "absent": "No committed receipt was found for that exact attempt. The original attempt is kept; retry is available only when recording is admitted.",
     "unknown": "The outcome is not known. The original attempt is retained; check its outcome before doing anything else.",
     "conflict": "The recorded history changed. Refresh it and review a new intent. The refused attempt remains in history.",
+    "capacity": "The amount is more than is available from this source or still due on the invoice. Check the amounts and review a new record. The refused attempt remains in history.",
     "source": "The original source or destination is unavailable or changed. Restore access and refresh; no replacement source was chosen.",
     "historical": "The historical position could not be admitted. Check the times and original evidence; no balance is assumed.",
     "effectsUnavailable": "Recording actions are unavailable for this ledger. Existing recorded history remains read-only.",

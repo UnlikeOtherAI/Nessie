@@ -113,7 +113,14 @@ export const useNativeAction = (kind: NativeActionKind, ledgerId: string, target
       }
       setReview(result); setState('reviewed')
     } catch { if (guard.current()) setState('failed') }
-    finally { lock.current = false; if (mounted.current) setBusy(false) }
+    finally {
+      lock.current = false
+      if (mounted.current) {
+        setBusy(false)
+        // An answer past its window is discarded, so the dialog must stop saying it is still checking.
+        setState(current => current === 'reviewing' ? 'failed' : current)
+      }
+    }
   }
   const settle = async (attempt: NativeActionAttempt, receipt: FinanceNativeReceipt, current: () => boolean) => {
     if (!receiptMatches(attempt.reviewed, receipt)) throw new Error('FINANCE_NATIVE_ACTION_MISMATCH')

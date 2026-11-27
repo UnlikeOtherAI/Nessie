@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+
+export async function verifyReceiptLines(page, width) {
+  await page.getByRole('button', { name: 'Receipts', exact: true })
+    .or(page.getByRole('link', { name: 'Receipts', exact: true })).first().click()
+  await page.getByRole('button', { name: 'Add receipt', exact: true }).click()
+  const label = 'Retail receipt ' + width + ' · ' + Date.now()
+  const filename = 'retail-receipt-' + width + '.png'
+  const encoded = await page.evaluate(text => {
+    const canvas = document.createElement('canvas')
+    const context = canvas.getContext('2d')
+    context.font = '14px sans-serif'
+    context.fillText(text, 4, 20)
+    context.fillText('10.05 GBP · VAT 20%', 4, 40)
+    return canvas.toDataURL('image/png').split(',')[1]
+  }, label)
+  const bytes = Buffer.from(encoded, 'base64')
+  const form = page.locator('main form')
+  await form.locator('input[type=file]').setInputFiles({ name: filename, mimeType: 'image/png', buffer: bytes })
+  await form.getByLabel('Description').fill(label)
+  await form.getByLabel('Currency').selectOption('GBP')
+  await form.getByLabel('Amount').fill('10.05')
+  await form.getByRole('button', { name: 'Add receipt', exact: true }).click()
+  await page.waitForURL(url => url.pathname.startsWith('/finance/live/cash/receipts/'))
+  const record = page.getByRole('button', { name: 'Record expense', exact: true })
+  const match = page.getByRole('button', { name: 'Find an existing expense', exact: true })
+  await record.waitFor()
+  await match.waitFor()
+  const addLine = page.getByRole('button', { name: 'Add receipt line', exact: true })
+  await addLine.click()
+  await record.waitFor({ state: 'hidden' })
+  await match.waitFor({ state: 'hidden' })
+  await form.getByRole('button', { name: 'Cancel', exact: true }).click()
+  await record.waitFor()
+  await match.waitFor()
+  await addLine.click()
+  await page.getByLabel('Tax treatment').selectOption('standard')
+  await page.getByLabel('Price on receipt').selectOption('inclusive')
+  await page.getByLabel('Description').fill('Retail item')
+  await page.getByLabel('Unit price including VAT').fill('10.05')
+  await page.getByLabel('Tax rate (%)').fill('20')
+
+  await page.getByRole('button', { name: 'View ' + filename, exact: true }).click()
+  const viewer = page.getByTestId('attachment-viewer')
+  await viewer.locator('img').waitFor()
+  await page.waitForFunction(() => {
+    const original = document.querySelector('[data-testid="attachment-viewer"] img')
+    return original?.complete && original.naturalWidth > 0
+  })
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    viewer.getByRole('button', { name: 'Download ' + filename, exact: true }).click(),
+  ])
+  assert.deepEqual(await readFile(await download.path()), bytes)
+  await viewer.getByRole('button', { name: 'Close preview', exact: true }).click()
+  assert.equal(await page.getByLabel('Unit price including VAT').inputValue(), '10.05')
+  await form.getByRole('button', { name: 'Save', exact: true }).click()
+  await page.getByText('Line total 10.05 GBP', { exact: true }).waitFor()
+  await page.reload()
+  await page.getByText('Line total 10.05 GBP', { exact: true }).waitFor()
+  await page.getByText('Standard VAT · 20% · 1.68 GBP', { exact: true }).waitFor()
+  await record.waitFor()
+  await match.waitFor()
+  await page.getByRole('button', { name: 'Edit lines', exact: true }).click()
+  assert.equal(await page.getByLabel('Price on receipt').inputValue(), 'inclusive')
+  await form.getByRole('button', { name: 'Cancel', exact: true }).click()
+}

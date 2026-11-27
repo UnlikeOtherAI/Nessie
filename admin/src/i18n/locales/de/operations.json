@@ -389,6 +389,7 @@
     "ruleApplies": "Gilt für {{roles}} in {{scope}} · Priorität {{priority}}",
     "protectedDeleteBody": "Diese Regel gilt in jeder Organisation und wird beim nächsten Update wiederhergestellt.",
     "ruleDeleteBody": "{{resource}}.{{action}} für {{roles}} wird sofort nicht mehr angewendet.",
+    "financeCashReceiptScope": "Gilt für das ausgewählte Team. Belegaktionen erfordern auch Ansehen. Mit Bearbeiten können Personen Belege hinzufügen und bearbeiten, mit Erstellen Ausgaben erfassen, mit Verknüpfen Belege Ausgaben zuordnen und mit Entziehen Belege stornieren.",
     "financeNativeScope": "Gilt für das ausgewählte Team. Jede Aktion hat eine eigene Berechtigung; Anzeigen ist für andere Aktionen nicht erforderlich. Standardmäßig werden keine Berechtigungen erteilt."
   },
   "rootPages": {

@@ -1,5 +1,6 @@
 import { ApiClientError } from '@nessie/client-core'
-import { FinanceCashDuplicateReceiptSchema, FinanceCashReceiptDetailSchema, FinanceCashReceiptMatchPageSchema,
+import { FINANCE_CASH_RECEIPT_DETAIL_HEADER, FINANCE_CASH_RECEIPT_DETAIL_VERSION,
+  FinanceCashDuplicateReceiptSchema, FinanceCashReceiptDetailSchema, FinanceCashReceiptMatchPageSchema,
   type FinanceCashReceiptMatchPage, type FinanceCashCommand, type FinanceCashReceiptDetail, type FinanceCashReceiptSnapshot } from '@nessie/schemas/finance-cash'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useFinancePageAdmission, useFinancePageRead } from '../finance-page-read'
@@ -14,7 +15,8 @@ export function useCashReceipt(id: string, page: number, enabled: boolean) {
   const api = useApiClient()
   const admission = useFinancePageAdmission()
   return useFinancePageRead(['cashReceipt', id, page], async () => {
-    const result = FinanceCashReceiptDetailSchema.parse(await api.get('/api/finance/cash/receipts/' + id + '?page=' + page))
+    const result = await api.get('/api/finance/cash/receipts/' + id + '?page=' + page, FinanceCashReceiptDetailSchema,
+      { [FINANCE_CASH_RECEIPT_DETAIL_HEADER]: FINANCE_CASH_RECEIPT_DETAIL_VERSION })
     if (result.organizationId !== admission.organizationId || result.teamId !== admission.teamId
       || result.id !== id || result.historyPage !== page) throw new Error('Cash receipt scope mismatch')
     return result
@@ -84,14 +86,17 @@ export function cashReceiptLineModel(
     columns: [
       { id: 'description', label: t('cash.description'), numeric: false },
       { id: 'quantity', label: t('cash.receiptLines.quantity'), numeric: true },
-      { id: 'unitPrice', label: t('cash.receiptLines.unitPrice'), numeric: true },
+      { id: 'unitPrice', label: t('cash.receiptLines.unitPriceLabel'), numeric: true },
       { id: 'tax', label: t('cash.receiptLines.taxTreatment'), numeric: false },
       { id: 'total', label: t('cash.amount'), numeric: true },
     ],
     rows: receipt.lines?.rows.map((line, index) => ({ id: String(index), cells: [
       line.description, formatNativeSummaryAmount(line.quantity, locale),
-      formatNativeSummaryAmount(line.unitPrice, locale),
-      t('cash.receiptLines.tax.' + line.treatment) + (line.rate ? ' · ' + line.rate + '%' : ''),
+      [formatNativeSummaryAmount(line.unitPrice, locale),
+        line.priceBasis === 'inclusive' ? t('cash.receiptLines.price.inclusive') : null].filter(Boolean).join(' · '),
+      [t('cash.receiptLines.tax.' + line.treatment), line.rate ? line.rate + '%' : null,
+        line.taxAmount ? formatNativeSummaryAmount(line.taxAmount, locale) + ' ' + receipt.money.currency : null]
+        .filter(Boolean).join(' · '),
       formatNativeSummaryAmount(line.grossAmount, locale) + ' ' + receipt.money.currency,
     ] })) ?? [],
   }
@@ -99,10 +104,13 @@ export function cashReceiptLineModel(
 
 export type ReceiptAction = 'editReceipt' | 'postReceipt' | 'voidReceipt'
 export function cashReceiptActions(receipt: FinanceCashReceiptDetail): ReceiptAction[] {
-  if (receipt.payableBill || !receipt.write || receipt.status === 'voided') return []
-  if (receipt.status === 'unposted') return cashReceiptLinesAgree(receipt)
-    ? ['postReceipt', 'editReceipt', 'voidReceipt'] : ['editReceipt', 'voidReceipt']
-  return receipt.movement?.existing || receipt.movement?.matched ? [] : ['voidReceipt']
+  if (receipt.payableBill || receipt.status === 'voided') return []
+  if (receipt.status === 'unposted') return [
+    ...(receipt.post && cashReceiptLinesAgree(receipt) ? ['postReceipt' as const] : []),
+    ...(receipt.write ? ['editReceipt' as const] : []),
+    ...(receipt.void ? ['voidReceipt' as const] : []),
+  ]
+  return receipt.void && !receipt.movement?.existing && !receipt.movement?.matched ? ['voidReceipt'] : []
 }
 
 export function cashReceiptFacts(record: FinanceCashReceiptSnapshot, locale: string, t: CashText): FinanceFact[] {
@@ -116,13 +124,17 @@ export function cashReceiptFacts(record: FinanceCashReceiptSnapshot, locale: str
   ]
 }
 
-export function cashReceiptHistory(receipt: FinanceCashReceiptDetail, locale: string, t: CashText): FinanceFactGroup[] {
+export function cashReceiptHistory(receipt: FinanceCashReceiptDetail, locale: string, t: CashText,
+  actorLabel: string, unknownActor: string): FinanceFactGroup[] {
   const time = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' })
   return receipt.history.map(event => ({
     id: String(event.revision),
     title: t('cash.receiptHistory.' + event.kind),
     facts: [
       { label: t('cash.receiptHistory.recordedAt'), value: time.format(new Date(event.recordedAt)) },
+      ...(event.actorId === undefined ? [] : [{
+        label: actorLabel, value: event.actorName ?? event.actorId ?? unknownActor,
+      }]),
       ...(event.kind === 'matched' || event.kind === 'detached' ? [{ label: t('cash.entry'),
         value: [event.movement.title, event.movement.account, event.movement.date].join(' · ') }] : []),
       ...(event.kind === 'voided' || event.kind === 'detached' ? [{ label: t('cash.reason'), value: event.reason }] : []),
@@ -131,6 +143,10 @@ export function cashReceiptHistory(receipt: FinanceCashReceiptDetail, locale: st
         value: event.previous.rows.map(line => line.description + ' · ' + formatNativeSummaryAmount(line.grossAmount, locale)).join('\n'),
       }] : []),
       ...(event.kind === 'edited' ? cashReceiptFacts(event.previous, locale, t) : []),
+      ...(event.kind === 'categorised' ? [{ label: t('cashLabels.category'),
+        value: event.category?.name ?? t('cashLabels.uncategorized') }] : []),
+      ...(event.kind === 'categorised' && event.suggested ? [{ label: t('cash.receiptCategory.source'),
+        value: t('cash.receiptCategory.fromSuggestion') }] : []),
     ],
   }))
 }

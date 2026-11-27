@@ -44,7 +44,10 @@
       "Untuk mengoreksi kwitansi yang sudah diposting, lepaskan dahulu pencocokan rekening koran bank dari transaksinya. Buka kwitansi, pilih <strong>Batalkan kwitansi</strong>, lalu berikan alasan dan tanggal koreksi. Kwitansi asli dan koreksinya tetap tersimpan di <strong>Riwayat kwitansi</strong>."
     ],
     "after": [
-      "Untuk merinci kwitansi yang belum diposting, buka <strong>Item baris</strong> lalu pilih <strong>Tambah baris kwitansi</strong> atau <strong>Edit baris</strong>. Pastikan jumlah baris sesuai dengan total kwitansi yang disimpan sebelum mencatat atau menautkannya. Jika file yang sama sudah disimpan sebelumnya, pilih <strong>Buka kwitansi yang disimpan</strong> untuk membuka dokumen asli dan memeriksa rinciannya."
+      "Administrator dapat memberikan izin terpisah untuk menambah dan mengedit kuitansi, mencatat pengeluaran, atau membatalkan kuitansi. Jika Keuangan menawarkan untuk membuka kembali duplikat, yang dibuka adalah kuitansi yang Anda unggah.",
+      "Untuk merinci kwitansi yang belum diposting, buka <strong>Item baris</strong> lalu pilih <strong>Tambah baris kwitansi</strong> atau <strong>Edit baris</strong>. Pastikan jumlah baris sesuai dengan total kwitansi yang disimpan sebelum mencatat atau menautkannya. Jika file yang sama sudah disimpan sebelumnya, pilih <strong>Buka kwitansi yang disimpan</strong> untuk membuka dokumen asli dan memeriksa rinciannya.",
+      "Pilih berkas asli untuk melihat pratinjau atau mengunduhnya. Jika harga satuan yang tercetak sudah termasuk PPN, pilih opsi harga termasuk PPN dan masukkan harga yang tercetak.",
+      "Saat Anda membuka tanda terima tanpa kategori, Nessie membacanya dengan model AI tim Anda dan menyarankan salah satu kategori pengeluaran Anda. Cocokkan saran tersebut dengan dokumen asli, lalu terima atau pilih kategori lain. Kategori diterapkan pada pengeluaran saat Anda mencatat atau menautkannya. Tambahkan dulu kategori pengeluaran di <strong>Keuangan</strong> › <strong>Preferensi</strong>. Jika berkas tidak dapat dibaca atau tidak ada model AI yang tersedia, pilih sendiri kategorinya."
     ]
   },
   "financeReceiptMatching": {

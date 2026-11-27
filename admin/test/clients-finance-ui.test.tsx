@@ -13,6 +13,7 @@ import { FinanceDraftClientFilter } from '../src/components/features/finance/dra
 import { FinanceDraftClientPicker } from '../src/components/features/finance/drafts/FinanceDraftClientPicker'
 import { parseUserId, type FinanceClientRoleCapability, type FinanceClientFailureState } from '@nessie/schemas'
 import { makeMe } from '../e2e/live-entitlements/data'
+import { activateTeamContent, retireTeamContent } from '../src/lib/team-content-context'
 
 const me = makeMe('member')
 me.user.superAdmin = true
@@ -32,7 +33,7 @@ const resolution = { binding, provenance, client: { reference, role: 'person', d
 const Location = () => { const location = useLocation(); return h('output', { 'data-location': true }, location.pathname + location.search) }
 const mount = async (options: { picker?: boolean; crm?: boolean; filter?: boolean;
   party?: 'billTo' | 'payer' | 'deliveryContact' } = {}) => {
-  const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost:5455/finance/live/clients' })
+  const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost:5455/finance/live/clients', pretendToBeVisual: true })
   // React imported before a DOM uses the legacy input bridge in this Node fixture.
   Object.assign(dom.window.HTMLInputElement.prototype, { attachEvent: () => undefined, detachEvent: () => undefined })
   const previous = new Map<string, PropertyDescriptor | undefined>()
@@ -85,16 +86,20 @@ const mount = async (options: { picker?: boolean; crm?: boolean; filter?: boolea
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity },
     mutations: { gcTime: Infinity } } })
   const root = createRoot(dom.window.document.getElementById('root')!)
-  const render = async (session = me) => act(async () => root.render(h(QueryClientProvider, { client },
-    h(AuthSessionContext.Provider, { value: { me: session } as AuthSessionContextValue },
-      h(ApiClientProvider, { client: api }, h(MemoryRouter, null, h(Location),
-        options.party ? h(FinanceDraftClientPicker, { slot: options.party, personOnly: options.party === 'deliveryContact',
-          beforeCover: async () => undefined, onSelect: () => undefined, onClose: () => undefined })
-          : options.filter ? h(FinanceDraftClientFilter, { reference })
-          : options.picker ? h(FinanceLiveClients) : options.crm
-          ? h(ClientFinanceContext, { crm: { provider: 'deepcrm', teamId: binding.teamId,
-            authorityId: binding.authorityId, role: 'person', objectId: reference.nativeObjectId,
-            recordId: reference.nativeRecordId } }) : h(ClientFinanceContext, { reference })))))))
+  const render = async (session = me) => act(async () => {
+    activateTeamContent({ apiOrigin: 'http://localhost', userId: session.user.id,
+      organizationId: session.context.organizationId, teamId: session.context.teamId })
+    root.render(h(QueryClientProvider, { client },
+      h(AuthSessionContext.Provider, { value: { me: session } as AuthSessionContextValue },
+        h(ApiClientProvider, { client: api }, h(MemoryRouter, null, h(Location),
+          options.party ? h(FinanceDraftClientPicker, { slot: options.party, personOnly: options.party === 'deliveryContact',
+            beforeCover: async () => undefined, onSelect: () => undefined, onClose: () => undefined })
+            : options.filter ? h(FinanceDraftClientFilter, { reference })
+            : options.picker ? h(FinanceLiveClients) : options.crm
+            ? h(ClientFinanceContext, { crm: { provider: 'deepcrm', teamId: binding.teamId,
+              authorityId: binding.authorityId, role: 'person', objectId: reference.nativeObjectId,
+              recordId: reference.nativeRecordId } }) : h(ClientFinanceContext, { reference }))))))
+  })
   const flush = async () => act(async () => { await new Promise(done => setTimeout(done, 0)) })
   const waitFor = async (check: () => boolean) => {
     for (let n = 0; n < 60 && !check(); n++) await flush()
@@ -117,6 +122,7 @@ const mount = async (options: { picker?: boolean; crm?: boolean; filter?: boolea
     }),
     close: async () => {
       await act(async () => root.unmount())
+      retireTeamContent()
       client.clear(); dom.window.close()
       for (const [key, descriptor] of previous) {
         if (descriptor) Object.defineProperty(globalThis, key, descriptor)
@@ -148,6 +154,7 @@ test('identity precedes one exact draft doorway and each host has only its recip
     const ui = await mount({ crm })
     try {
       await ui.render(); await ui.waitFor(() => ui.text().includes('Permitted exact person'))
+      await ui.waitFor(() => ui.text().includes('View drafts'))
       const buttons = [...ui.dom.window.document.querySelectorAll<HTMLButtonElement>('button')]
       const drafts = buttons.filter(button => button.textContent === 'View drafts')
       assert.equal(drafts.length, 1)

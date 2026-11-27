@@ -3,7 +3,8 @@ import { FinanceCurrencySchema } from '@nessie/schemas/finance-money'
 import type { FinanceFormControl, FinanceFormField, FinanceFormModel, FinanceOption } from '../../lib/interface/catalogue.generated'
 import type { CashText } from './presentation'
 
-export type CashAction = Exclude<FinanceCashCommand['action'], `statement${string}` | 'matchReceipt' | 'detachReceipt' | 'setReceiptLines'>
+export type CashAction = Exclude<FinanceCashCommand['action'],
+  `statement${string}` | 'matchReceipt' | 'detachReceipt' | 'setReceiptLines' | 'categoriseReceipt'>
 export type CashValues = Record<string, string>
 type CashFormPresentation = FinanceFormModel & { context?: string; notice?: string }
 export const cashScheduleRecurrenceValues = (values: CashValues) => ({

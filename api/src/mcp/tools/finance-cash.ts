@@ -11,6 +11,7 @@ import { readFinanceCashChange } from '../../services/finance-cash/change-read.j
 import { readCashClassification } from '../../services/finance-cash/classification-read.js'
 import { saveCashClassificationChange } from '../../services/finance-cash/classification-write.js'
 import { readCashReceiptMatches } from '../../services/finance-cash/receipt-matching.js'
+import { readCashReceiptCategory, suggestCashReceiptCategory } from '../../services/finance-cash/receipt-suggestion.js'
 import { readCashReceipt, readCashReceiptOriginal } from '../../services/finance-cash/receipts.js'
 import { canUseFinanceCashAction, readFinanceCash, saveFinanceCash } from '../../services/finance-cash/service.js'
 import { readBankStatementOriginal, reviewBankStatement } from '../../services/finance-cash/statement-read.js'
@@ -25,12 +26,13 @@ import { financeCashPersonStep, financePersonStep } from './finance-person-steps
 const id = z.string().uuid()
 const page = z.number().int().min(1).max(1000000).default(1)
 const viewAndLink: FinanceNativeRequirement[] = [...view, { resourceType: 'finance_cash', action: 'link' }]
+const viewAndEdit: FinanceNativeRequirement[] = [...view, { resourceType: 'finance_cash', action: 'edit' }]
 
 const saveCash = async (session: FinanceToolSession, key: string, command: FinanceCashCommand) => {
   if (!isFinanceProgramCashAction(command.action))
     return financeCashPersonStep(session, { ...command, action: command.action as FinancePersonCashAction }, key)
   try {
-    return await saveFinanceCash(session.context.prisma, session.actor, key, command)
+    return await saveFinanceCash(session.context.prisma, session.actor, key, command, session.context.fileService)
   } catch (error) {
     if (!(error instanceof FinanceCashError) || error.code !== 'duplicate_receipt' || !error.relatedReceiptId)
       throw error
@@ -48,7 +50,8 @@ const readOriginal = async (session: FinanceToolSession, kind: 'receipt' | 'stat
     const bytes = Buffer.from(file.original)
     return { filename: file.filename, mime: 'text/csv', byteLength: bytes.length, base64: bytes.toString('base64') }
   }
-  const file = await guardFinance(session, view, () => readCashReceiptOriginal(prisma, session.scope, recordId))
+  const file = await guardFinance(session, view,
+    () => readCashReceiptOriginal(prisma, session.scope, recordId, session.context.fileService))
   const bytes = Buffer.from(file.original)
   const metadata = { filename: file.filename, mime: file.mime, byteLength: bytes.length }
   return file.mime.startsWith('image/')
@@ -59,9 +62,10 @@ const readOriginal = async (session: FinanceToolSession, kind: 'receipt' | 'stat
 const readReceipt = (session: FinanceToolSession, receiptId: string, historyPage: number) =>
   guardFinance(session, view, async () => {
     const { prisma, scopes } = session.context
-    const may = async (action: 'create' | 'link') => scopes.includes('finance_write')
+    const may = async (action: 'edit' | 'link') => scopes.includes('finance_write')
       && canUseFinanceCashAction(prisma, session.actor, action)
-    return readCashReceipt(prisma, session.scope, receiptId, historyPage, await may('create'), await may('link'))
+    const [write, link] = await Promise.all([may('edit'), may('link')])
+    return readCashReceipt(prisma, session.scope, receiptId, historyPage, { write, link, post: false, void: false })
   })
 
 export const financeCashTools = (): McpToolDefinition[] => [
@@ -109,6 +113,25 @@ export const financeCashTools = (): McpToolDefinition[] => [
     inputSchema: { receiptId: id, historyPage: page },
     scopes: ['finance_read'],
     run: (session, input) => readReceipt(session, input.receiptId as string, input.historyPage as number),
+  }),
+  financeTool({
+    name: 'nessie_finance_receipt_category_get', title: 'Read a receipt category', effect: 'read',
+    description: 'Read the saved category, the latest suggested category and facts read from the original receipt.',
+    inputSchema: { receiptId: id }, scopes: ['finance_read'],
+    run: (session, input) => guardFinance(session, view, () => readCashReceiptCategory(session.finance.receiptReader(),
+      session.actor, input.receiptId as string, session.context.scopes.includes('finance_write'))),
+  }),
+  financeTool({
+    name: 'nessie_finance_receipt_category_suggest', title: 'Suggest a receipt category', effect: 'write',
+    description: 'Ask the team’s configured model to read the original. Review the suggestion and discrepancies before '
+      + 'saving a category with categoriseReceipt and the current revision. Set retry to repeat a failed reading.',
+    inputSchema: { receiptId: id, retry: z.boolean().default(false) }, scopes: ['finance_read', 'finance_write'],
+    run: (session, input) => guardFinance(session, viewAndEdit, async () => {
+      const models = session.finance.receiptReader()
+      const receiptId = input.receiptId as string
+      await suggestCashReceiptCategory(models, session.actor, receiptId, input.retry === true)
+      return readCashReceiptCategory(models, session.actor, receiptId)
+    }, PREPARATION),
   }),
   financeTool({
     name: 'nessie_finance_receipt_match_list', title: 'List receipt match candidates', effect: 'read',

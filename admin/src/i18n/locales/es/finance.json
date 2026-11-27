@@ -25,7 +25,6 @@
     "exportHelp": "Guarda una copia fija de los saldos, movimientos, tipos de cambio, datos de extractos y enlaces de origen del periodo. Las cuentas por cobrar y las facturas de proveedores se incluyen si tienes acceso. El archivo enumera las secciones excluidas.",
     "freezeExport": "Guardar copia fija",
     "exportSaved": "Exportación guardada. Elige CSV o JSON para descargarla.",
-    "exportRetry": "No se pudo guardar la clave para reintentar. Comprueba que el navegador permite el almacenamiento local y vuelve a intentarlo.",
     "exportFailed": "No se pudo guardar o descargar la exportación. Vuelve a intentarlo.",
     "recentExports": "Exportaciones guardadas recientemente para este periodo",
     "csv": "CSV",
@@ -264,7 +263,7 @@
     "voided": "Anulado",
     "receiptDetails": "Datos del recibo",
     "receiptMissing": "No se ha encontrado este recibo.",
-    "duplicateReceipt": "Este archivo ya está en Recibos. Abre el recibo guardado para cambiar sus datos.",
+    "duplicateReceipt": "Este archivo ya está en Recibos.",
     "matchedReceipt": "Elimina la coincidencia en Conciliación bancaria antes de anular este recibo.",
     "receiptCurrency": "Elige una cuenta que use la misma moneda que el recibo.",
     "postReceiptHelp": "Registra un gasto de {{amount}} en la cuenta seleccionada.",
@@ -280,6 +279,11 @@
       "remove": "Quitar partida",
       "quantity": "Cantidad",
       "unitPrice": "Precio unitario sin impuestos",
+      "unitPriceLabel": "Precio unitario",
+      "upgradeRequired": "Actualiza Nessie para ver este recibo.",
+      "unitPriceIncludingTax": "Precio unitario con IVA",
+      "priceBasis": "Precio en el recibo",
+      "price": { "exclusive": "Sin IVA", "inclusive": "Con IVA" },
       "taxTreatment": "Tratamiento fiscal",
       "rate": "Tipo impositivo (%)",
       "total": "Total de las partidas {{amount}}",
@@ -304,6 +308,33 @@
       "linked": "Vinculado a un gasto registrado.",
       "locked": "Este gasto pertenece a un periodo de tesorería cerrado. Vuelve a abrir el periodo para desvincular el recibo."
     },
+    "receiptCategory": {
+      "title": "Categoría del gasto",
+      "reading": "Leyendo el recibo…",
+      "suggested": "Sugerencia: {{category}}",
+      "use": "Usar {{category}}",
+      "choose": "Elegir una categoría",
+      "chooseAnother": "Elegir otra categoría",
+      "change": "Cambiar categoría",
+      "save": "Guardar categoría",
+      "carried": "Se aplicará al gasto cuando lo registres o lo vincules.",
+      "noMatch": "Ninguna de tus categorías encaja con este recibo. Elige una.",
+      "unreadable": "No se pudo leer este archivo. Elige tú la categoría o añade una foto nítida del recibo.",
+      "failed": "Esta vez no se pudo hacer una sugerencia. Elige tú la categoría o vuelve a pedirla.",
+      "again": "Sugerir de nuevo",
+      "noCategories": "Añade una categoría de gasto para recibir sugerencias para tus recibos.",
+      "addCategories": "Añadir categorías",
+      "noModel": "Este equipo no tiene configurado ningún modelo de IA, así que no hay sugerencia.",
+      "noPictures": "El modelo de IA del equipo no puede leer imágenes, así que no hay sugerencia.",
+      "split": "Este gasto está dividido entre varias categorías. Cámbialas en la transacción.",
+      "amountDiffers": "El archivo muestra {{read}}, pero el recibo se guardó con {{entered}}. Comprueba el importe.",
+      "dateDiffers": "El archivo tiene fecha {{read}}, pero el recibo se guardó con {{entered}}. Comprueba la fecha.",
+      "source": "Elegida a partir de",
+      "fromSuggestion": "Sugerencia"
+    },
+    "receiptFile": "Elige un archivo PDF, JPEG o PNG de hasta 5 MiB.",
+    "storageQuota": "El almacenamiento del equipo está lleno, así que el recibo no se guardó. Libera espacio o pide a un administrador que amplíe el límite y vuelve a añadirlo.",
+    "receiptCredits": "Al equipo no le quedan créditos de IA, así que no se hizo ninguna sugerencia.",
     "receiptHistory": {
       "lines": "Partidas editadas",
       "matched": "Vinculado a un gasto registrado",
@@ -313,7 +344,8 @@
       "edited": "Datos anteriores",
       "posted": "Gasto registrado",
       "voided": "Recibo anulado",
-      "recordedAt": "Fecha del registro"
+      "recordedAt": "Fecha del registro",
+      "categorised": "Categoría elegida"
     }
   },
   "invoicePresentation": {
@@ -1501,6 +1533,7 @@
     "reopened": "Reabierto"
   },
   "payables": {
+    "reviewUpdatedBill": "Revisar la factura actualizada",
     "actions": "Acciones",
     "bills": "Facturas de proveedores",
     "billDetailsLabel": "Factura de proveedor",

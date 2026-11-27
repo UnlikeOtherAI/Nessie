@@ -2,7 +2,7 @@ import { Skeleton } from '../../../primitives/Skeleton'
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { useTicketSearch, type TicketSearch } from '../../../../facades/tasks/epic-hooks'
+import { ticketSearchNeedsText, useTicketSearch, type TicketSearch } from '../../../../facades/tasks/epic-hooks'
 import type { TaskRecord } from '../../../../facades/tasks/hooks'
 import { Popover } from '../../../overlays/Popover'
 import { Icon } from '../../../primitives/icons'
@@ -41,9 +41,10 @@ const takesTickets = (ticket: TaskRecord, isEpic: boolean): boolean =>
 /**
  * Pick one ticket of a board, found through the human ticket search
  * (`GET /api/tasks/search`) — the Epic field's epics, *Add existing…*'s
- * tickets in no epic. Text narrows it on the server; with none, the filter
- * alone lists. A listbox in the shared popover: arrow keys move, Enter picks,
- * Escape closes back to the trigger.
+ * tickets in no epic. Text narrows it on the server; with none, a board or epic
+ * filter alone lists, and a search without one asks for text first. A listbox in
+ * the shared popover: arrow keys move, Enter picks, Escape closes back to the
+ * trigger.
  */
 export const TicketSearchPicker = ({
   children,
@@ -83,8 +84,10 @@ export const TicketSearchPicker = ({
     return () => window.clearTimeout(focus)
   }, [open])
 
+  const needsText = Boolean(search && ticketSearchNeedsText(search, settled))
   const excluded = new Set(exclude)
-  const tickets = (query.data ?? []).filter((ticket) => !excluded.has(ticket.id)).sort(openFirst)
+  // A disabled search keeps its last answer; it must not be offered under an emptied box.
+  const tickets = (needsText ? [] : query.data ?? []).filter((ticket) => !excluded.has(ticket.id)).sort(openFirst)
   const rows: (TaskRecord | null)[] = [...tickets, ...(noneLabel ? [null] : [])]
 
   const pick = (ticket: TaskRecord | null) => {
@@ -152,7 +155,9 @@ export const TicketSearchPicker = ({
           />
         </div>
         <div aria-label={label} className="max-h-72 min-h-0 overflow-y-auto py-1" id={listboxId} role="listbox">
-          {query.isLoading ? (
+          {needsText ? (
+            <p className="px-3 py-2 text-sm text-[color:var(--tx3)]">{t('ticketPicker.typeToSearch')}</p>
+          ) : query.isLoading ? (
             <Skeleton className="px-3 py-2" label={t('ticketPicker.loading')} variant="list" />
           ) : query.isError ? (
             <p className="px-3 py-2 text-sm text-[color:var(--danger-text)]">{t('ticketPicker.error')}</p>

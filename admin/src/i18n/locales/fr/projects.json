@@ -1126,7 +1126,8 @@
     "search": "Rechercher des tickets…",
     "loading": "Chargement des tickets…",
     "error": "Impossible de charger les tickets.",
-    "closedEpic": "Cet epic est clos : il ne prend plus de nouveaux tickets."
+    "closedEpic": "Cet epic est clos : il ne prend plus de nouveaux tickets.",
+    "typeToSearch": "Saisissez au moins deux caractères pour rechercher."
   },
   "taskHierarchy": {
     "parentNotFound": "Cet epic ne peut pas contenir ce ticket : il n’existe peut-être plus, ou vous ne pouvez pas l’ouvrir.",
