@@ -95,6 +95,9 @@
         "industries": {
           "label": "Sektörler",
           "summary": "Kaçış odaları, restoranlar, mimarlar, inşaatçılar, bira fabrikaları ve daha fazlası."
+        },
+        "teamFinance": {
+          "label": "Ekip finansı"
         }
       }
     },
@@ -150,7 +153,8 @@
       "support": "Müşteri desteği",
       "sharedDocuments": "Paylaşılan belgeler",
       "employees": "Dijital çalışanlar",
-      "industries": "Sektörler"
+      "industries": "Sektörler",
+      "teamFinance": "Ekip finansı"
     },
     "documentation": {
       "title": "Dokümantasyon"

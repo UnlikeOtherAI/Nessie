@@ -1,0 +1,28 @@
+{
+  "intro": "Pelanggan membayar sebagian faktur, lalu Anda menerbitkan nota kredit. Sebelum mengirim pengingat, berapa yang masih harus dibayar? Buka faktur di Keuangan untuk melihat pembayaran, kredit, dan saldo yang tersisa.",
+  "rollout": "Keuangan sedang dalam peluncuran terbatas. Jika Anda punya akses, pilih tim Anda lalu buka Keuangan. Izin Anda di tim itu menentukan catatan mana yang bisa Anda lihat dan ubah.",
+  "example": {
+    "title": "Coba contoh faktur",
+    "invoice": "Jumlah faktur",
+    "entries": "Masukkan dalam saldo",
+    "payment": "Pembayaran diterima",
+    "credit": "Nota kredit",
+    "balance": "Masih harus dibayar"
+  },
+  "receipts": {
+    "title": "Temukan kwitansi di balik biaya",
+    "text": "Rekan Anda sudah mencatat biaya tiket kereta. Tautkan kwitansi ke biaya itu, dan berkas aslinya tetap tersimpan bersama catatannya. Jika ada yang mengunggah berkas yang sama lagi, mereka bisa membuka salinan yang tersimpan. Untuk tagihan pemasok yang dibayar secara cicilan, buka tagihannya untuk melihat setiap pembayaran dan jumlah yang belum dibayar."
+  },
+  "bank": {
+    "title": "Tutup pembukuan dengan rekening koran bank",
+    "text": "Impor CSV dari bank dan cocokkan barisnya dengan transaksi di rekening kas Anda. Saat saldonya sama dan semua baris sudah diperhitungkan, Anda bisa menutup rekening koran. Jika koreksi datang kemudian, buka kembali dengan alasan. Penutupan sebelumnya tetap ada di riwayat."
+  },
+  "schedules": {
+    "title": "Tentukan kapan mencatat sewa bulan depan",
+    "text": "Jadwal memunculkan sewa untuk ditinjau pada tanggal jatuh temponya. Seseorang di tim memeriksa catatan dan mengonfirmasinya sebelum saldo rekening berubah. Saat periode sudah siap, simpan laporan bertanggal untuk akuntan Anda. Angkanya tetap sama saat diunduh ulang."
+  },
+  "start": {
+    "text": "Anda bisa bertanya kepada Asisten Nessie cara menyelesaikan tugas dari halaman Keuangan. <guide>Panduan Keuangan tim</guide> menjelaskan kwitansi, akun, rekonsiliasi, dan jadwal.",
+    "cta": "Tanya tentang akses Keuangan"
+  }
+}
