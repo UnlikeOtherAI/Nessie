@@ -92,7 +92,6 @@
           "when": "Co poniedziałek · 8:00",
           "chores": {
             "report": "Tygodniowy raport na #leadership",
-            "invoices": "Monity za nieopłacone faktury",
             "roadmap": "Aktualizacja dokumentu z roadmapą"
           },
           "chip": "Zrobione za 38. tydzień · następne uruchomienie za 7 dni"

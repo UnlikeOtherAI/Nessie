@@ -63,9 +63,9 @@
       },
       "finance": {
         "label": "Financiën",
-        "title": "Sluit de boeken zonder late avonden.",
-        "summary": "Achterstallige facturen elke week opgevolgd, in jouw toon.",
-        "stages": ["Maandagcheck", "Vindt achterstallige", "Schrijft herinneringen", "Jij keurt goed", "Het geld komt binnen"]
+        "title": "Controleer achterstallige facturen",
+        "summary": "Voeg een export uit Financiën toe om achterstallige facturen te controleren en betalingsherinneringen op te stellen.",
+        "stages": ["Voeg de export toe", "Vindt achterstallige", "Schrijft herinneringen"]
       },
       "operations": {
         "label": "Operations",

@@ -63,9 +63,9 @@
       },
       "finance": {
         "label": "Rahandus",
-        "title": "Raamatud kinni ilma hiliste õhtuteta.",
-        "summary": "Tähtaja ületanud arveid meenutatakse igal nädalal, teie tooniga.",
-        "stages": ["Esmaspäevane kontroll", "Leiab võlgnevused", "Koostab meeldetuletused", "Teie kinnitate", "Raha laekub"]
+        "title": "Vaadake üle tähtaja ületanud arved",
+        "summary": "Lisage rahanduse ekspordifail, et vaadata üle tähtaja ületanud arved ja koostada meeldetuletused.",
+        "stages": ["Lisage ekspordifail", "Leiab võlgnevused", "Koostab meeldetuletused"]
       },
       "operations": {
         "label": "Tegevus",

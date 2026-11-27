@@ -344,6 +344,8 @@
       "locked": "This expense is in a closed cash period. Reopen the period to unlink the receipt."
     },
     "receiptCategory": {
+      "suggest": "Suggest category",
+      "readNotice": "Your team’s model reads the receipt. Scans may use the approved document reader first.",
       "title": "Expense category",
       "reading": "Reading the receipt…",
       "suggested": "Suggested: {{category}}",

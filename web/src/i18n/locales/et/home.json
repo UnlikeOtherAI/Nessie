@@ -88,7 +88,6 @@
           "when": "Igal esmaspäeval · 08:00",
           "chores": {
             "report": "Nädalaaruanne kanalisse #leadership",
-            "invoices": "Meenuta tasumata arveid",
             "roadmap": "Uuenda teekaardi dokumenti"
           },
           "chip": "Tehtud 38. nädalaks · järgmine kord 7 päeva pärast"

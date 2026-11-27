@@ -88,7 +88,6 @@
           "when": "Chaque lundi · 8 h 00",
           "chores": {
             "report": "Rapport hebdomadaire pour #leadership",
-            "invoices": "Relancer les factures impayées",
             "roadmap": "Mettre à jour la feuille de route"
           },
           "chip": "Terminé pour la semaine 38 · prochaine exécution dans 7 jours"

@@ -88,7 +88,6 @@
           "when": "Vsak ponedeljek · 08:00",
           "chores": {
             "report": "Tedensko poročilo v #leadership",
-            "invoices": "Opomini za neplačane račune",
             "roadmap": "Posodobitev načrta razvoja"
           },
           "chip": "Opravljeno za 38. teden · naslednji zagon čez 7 dni"

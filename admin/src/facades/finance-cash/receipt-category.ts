@@ -23,6 +23,6 @@ export async function requestCashReceiptSuggestion(api: ApiClient, id: string, r
   canUse: () => boolean) {
   return runInAdmittedTeamContent(readTeamContentContext(), async () => {
     if (!canUse()) return
-    await api.post(receiptPath(id) + '/category-suggestion', { retry })
+    await api.post(receiptPath(id) + '/category-suggestion', { retry, allowImageProcessing: true })
   })
 }

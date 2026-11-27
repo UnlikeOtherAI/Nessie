@@ -88,7 +88,6 @@
           "when": "Katru pirmdienu · 08:00",
           "chores": {
             "report": "Nedēļas atskaite kanālam #leadership",
-            "invoices": "Atgādināt par neapmaksātiem rēķiniem",
             "roadmap": "Atjaunināt attīstības plāna dokumentu"
           },
           "chip": "Izpildīts 38. nedēļai · nākamā reize pēc 7 dienām"

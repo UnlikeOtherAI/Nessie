@@ -344,6 +344,8 @@
       "locked": "Questa spesa appartiene a un periodo di cassa chiuso. Riapri il periodo per scollegare la ricevuta."
     },
     "receiptCategory": {
+      "suggest": "Suggerisci categoria",
+      "readNotice": "Il modello del tuo team legge la ricevuta. Le scansioni possono essere elaborate prima dal lettore di documenti autorizzato.",
       "title": "Categoria di spesa",
       "reading": "Lettura della ricevuta…",
       "suggested": "Suggerimento: {{category}}",

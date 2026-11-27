@@ -32,7 +32,7 @@ export function registerFinanceReceiptCategoryRoutes(app: FastifyInstance, deps:
     if (!body) return
     return protect([...view, { resourceType: 'finance_cash', action: 'edit' }], async () => {
       const models = receiptSuggestionDeps(deps, request.log)
-      await suggestCashReceiptCategory(models, actor, input.id, body.retry)
+      await suggestCashReceiptCategory(models, actor, input.id, body.retry, body.allowImageProcessing === true)
       return readCashReceiptCategory(models, actor, input.id)
     })
   }))

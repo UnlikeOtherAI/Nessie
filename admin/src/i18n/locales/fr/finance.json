@@ -344,6 +344,8 @@
       "locked": "Cette dépense appartient à une période de trésorerie clôturée. Rouvrez la période pour dissocier le justificatif."
     },
     "receiptCategory": {
+      "suggest": "Suggérer une catégorie",
+      "readNotice": "Le modèle de votre équipe lit le reçu. Le lecteur de documents approuvé peut d’abord traiter les reçus numérisés.",
       "title": "Catégorie de dépense",
       "reading": "Lecture du reçu…",
       "suggested": "Suggestion : {{category}}",
