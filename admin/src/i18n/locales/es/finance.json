@@ -1505,6 +1505,20 @@
     "reopened": "Reabierto"
   },
   "payables": {
+    "review": {
+      "title": "Aprobaciones de cuentas por pagar",
+      "approve": "Aprobar",
+      "decline": "Rechazar",
+      "pending": "Pendiente de aprobación",
+      "completed": "Registrado",
+      "declined": "Rechazado",
+      "cancelled": "Cancelado",
+      "expired": "Vencido",
+      "resultingOutstanding": "Saldo pendiente tras la aprobación",
+      "originalAdjustment": "Ajuste original",
+      "cashEffect": "Movimiento de efectivo",
+      "openBill": "Abrir factura"
+    },
     "reviewUpdatedBill": "Revisar la factura actualizada",
     "actions": "Acciones",
     "bills": "Facturas de proveedores",

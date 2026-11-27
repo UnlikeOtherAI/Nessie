@@ -85,6 +85,7 @@ Policy is the person's `finance_*` Access rule. `r` is `finance_read`, `w` is
 | `label_save` | write | w | cash create | receipt of the change |
 | `classification_save` | write | w | cash create | receipt of the change |
 | `payable_get` | read | r | cash view | supplier bills and balances |
+| `payable_propose` | write | r + w | cash view to propose and the approver's cash create for the effect | retained proposal for a bill, credit, payment, reversal or void |
 | `reporting_get` | read | r | cash view | settings and rates |
 | `reporting_save` | write | w | cash create | receipt of the change |
 | `conversion_preview` | read | r | cash view | converted amount or missing rate |

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { APPROVAL_ACTIONS } from './approval-records.js'
 import { ClientCalendarDateSchema as date } from './clients-opening-hours.js'
 import { FinanceCurrencySchema, FinanceMoneySchema, FinanceNonnegativeAmountSchema } from './finance-money.js'
 
@@ -22,6 +23,7 @@ export const FinancePayableQuerySchema = z.object({
   supplierId: id, billId: id.optional(), page: z.coerce.number().int().min(1).max(1000000).default(1),
 }).strict()
 export type FinancePayableQuery = z.infer<typeof FinancePayableQuerySchema>
+export const FinancePayableProposalQuerySchema = FinancePayableQuerySchema.pick({ supplierId: true, billId: true })
 
 export const FinancePayableEffectReceiptSchema = z.object({
   key: id, billId: id, actorId: id, revision: z.number().int().positive(),
@@ -44,6 +46,21 @@ export const FinancePayableProposalReviewSchema = z.object({
   resultingOutstanding: FinanceMoneySchema,
   cashEffect: FinanceMoneySchema.nullable(),
 }).strict()
+
+export const FinancePayableProposalSchema = z.object({
+  id, key: id, organizationId: id, teamId: id, approverId: id,
+  operation: z.enum([
+    APPROVAL_ACTIONS.financePayableBill, APPROVAL_ACTIONS.financePayableCredit, APPROVAL_ACTIONS.financePayablePayment,
+    APPROVAL_ACTIONS.financePayableReversal, APPROVAL_ACTIONS.financePayableReverseCredit,
+    APPROVAL_ACTIONS.financePayableVoidBill,
+  ]),
+  intentHash: z.string().regex(/^[a-f0-9]{64}$/),
+  expiresAt: z.string().datetime(),
+  status: z.enum(['pending', 'completed', 'declined', 'cancelled', 'expired']),
+  review: FinancePayableProposalReviewSchema,
+  receipt: FinancePayableEffectReceiptSchema.nullable(),
+}).strict()
+export type FinancePayableProposal = z.infer<typeof FinancePayableProposalSchema>
 
 const bill = z.object({
   id, reference, sourceReceiptId: id.nullable(), issuedOn: date, dueOn: date,

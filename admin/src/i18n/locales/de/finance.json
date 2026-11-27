@@ -1505,6 +1505,20 @@
     "reopened": "Erneut geöffnet"
   },
   "payables": {
+    "review": {
+      "title": "Freigaben für Verbindlichkeiten",
+      "approve": "Freigeben",
+      "decline": "Ablehnen",
+      "pending": "Wartet auf Freigabe",
+      "completed": "Erfasst",
+      "declined": "Abgelehnt",
+      "cancelled": "Storniert",
+      "expired": "Abgelaufen",
+      "resultingOutstanding": "Offener Betrag nach Freigabe",
+      "originalAdjustment": "Ursprüngliche Korrektur",
+      "cashEffect": "Kontobewegung",
+      "openBill": "Rechnung öffnen"
+    },
     "reviewUpdatedBill": "Aktualisierte Rechnung prüfen",
     "actions": "Aktionen",
     "bills": "Lieferantenrechnungen",

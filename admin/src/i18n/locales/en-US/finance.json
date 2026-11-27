@@ -1505,6 +1505,20 @@
     "reopened": "Reopened"
   },
   "payables": {
+    "review": {
+      "title": "Payable approvals",
+      "approve": "Approve",
+      "decline": "Decline",
+      "pending": "Awaiting approval",
+      "completed": "Recorded",
+      "declined": "Declined",
+      "cancelled": "Cancelled",
+      "expired": "Expired",
+      "resultingOutstanding": "Outstanding after approval",
+      "originalAdjustment": "Original adjustment",
+      "cashEffect": "Cash movement",
+      "openBill": "Open bill"
+    },
     "reviewUpdatedBill": "Review updated bill",
     "actions": "Actions",
     "bills": "Supplier bills",
