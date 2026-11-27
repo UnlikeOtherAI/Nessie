@@ -91,6 +91,7 @@
     ]
   },
   "financeCashReports": {
+    "text": ["Nové exporty obsahují počáteční a konečné zůstatky za období. Storno používá směnný kurz k datu původního zápisu. Uzávěrka pohledávek se řídí časovým pásmem výkazu."],
     "title": "Kontrola peněžních přehledů a uložení exportu pro účetní",
     "steps": [
       "V části <strong>Finance</strong> najděte <strong>Zůstatky peněžních účtů</strong> a zvolte <strong>Přehledy</strong>. Nastavte <strong>Od</strong> a <strong>Do</strong>, volitelně zvolte měnu výkazu a vyberte <strong>Použít období</strong>.",
@@ -101,6 +102,12 @@
     "after": [
       "Export obsahuje podrobnosti o výpisech z bankovních účtů končících ve zvoleném období a odkazy na jejich originály. Pokud jsou k dispozici, zahrnuje také pohledávky a dodavatelské faktury až do koncového data. V exportu jsou uvedeny případné oddíly, které se nepodařilo zahrnout. Pro stažení uloženého exportu s pohledávkami potřebujete přístup k těmto záznamům.",
       "Pokud tým už eviduje pohledávky, můžete uložit pevnou kopii exportu ještě před přidáním peněžního účtu. Potřebujete oprávnění zobrazovat a vytvářet peněžní záznamy a číst pohledávky týmu."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Účetní výkazy",
+    "text": [
+      "Otevřete Finance → Přehledy → Účetní výkazy a vyberte období. Otevřete účet a zkontrolujte zápisy, ze kterých vychází jeho zůstatek. Výkazy i soubory ke stažení zahrnují zaúčtované zápisy do zobrazeného pořadového čísla."
     ]
   },
   "financeReporting": {

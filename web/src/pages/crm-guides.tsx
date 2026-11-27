@@ -61,6 +61,7 @@ const clientsSections: GuideSectionSpec<Keys<'docsClients'>>[] = [
   { id: 'finance-transaction-templates', key: 'financeTemplates', level: 3 },
   { id: 'finance-scheduled-entries', key: 'financeSchedules', level: 3 },
   { id: 'finance-cash-reports', key: 'financeCashReports', level: 3 },
+  { id: 'finance-accounting-statements', key: 'financeAccountingStatements', level: 3 },
   { id: 'finance-reporting', key: 'financeReporting', level: 3 },
   { id: 'finance-invoices-and-credit-notes', key: 'financeInvoices', level: 3 },
   { id: 'finance-payments-and-disputes', key: 'financePayments', level: 3 },

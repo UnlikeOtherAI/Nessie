@@ -91,6 +91,7 @@
     ]
   },
   "financeCashReports": {
+    "text": ["Naujuose eksportuose pateikiami laikotarpio pradžios ir pabaigos pinigų likučiai. Atvirkštiniams įrašams taikomas pradinio įrašo dienos valiutos kursas. Gautinų sumų ataskaitinė riba nustatoma pagal ataskaitos laiko juostą."],
     "title": "Peržiūrėkite pinigų ataskaitas ir įšaldykite buhalterio eksportą",
     "steps": [
       "Skiltyje <strong>Finansai</strong> raskite <strong>Pinigų likučiai</strong> ir pasirinkite <strong>Ataskaitos</strong>. Nustatykite <strong>Nuo</strong> ir <strong>Iki</strong>, pasirinktinai pasirinkite ataskaitų valiutą ir spustelėkite <strong>Taikyti laikotarpį</strong>.",
@@ -101,6 +102,12 @@
     "after": [
       "Eksportuojami bankinių išrašų, kurie baigiasi pasirinktu laikotarpiu, duomenys ir nuorodos į jų originalus. Kai įmanoma, eksportas apima gautinas sumas ir tiekėjų sąskaitas iki pabaigos datos. Eksporte nurodomos visos skiltys, kurių nepavyko įtraukti. Norint atsisiųsti išsaugotą eksportą su gautinomis sumomis, reikia turėti prieigą prie tų įrašų.",
       "Komandai, turinčiai įrašytas gautinas sumas, prieš pridedant pinigų sąskaitą galima užšaldyti eksportą. Reikia leidimo peržiūrėti ir kurti kasos įrašus bei skaityti komandos gautinas sumas."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Apskaitos ataskaitos",
+    "text": [
+      "Atverkite Finansai → Ataskaitos → Apskaitos ataskaitos ir pasirinkite laikotarpį. Atverkite sąskaitą, kad pamatytumėte jos likutį sudarančius įrašus. Ataskaitose ir atsisiųstuose failuose pateikiami užregistruoti įrašai iki rodomo eilės numerio."
     ]
   },
   "financeReporting": {
