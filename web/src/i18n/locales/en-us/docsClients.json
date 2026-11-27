@@ -27,7 +27,8 @@
       "Open <strong>Finance</strong> › <strong>Accounts</strong> and choose <strong>Add account</strong>. Enter its name, currency, opening date and opening balance. Use an active account for new entries.",
       "Open an account to review its transactions. Set <strong>Through</strong> to see its balance as of that booking date. Choose <strong>Manage account</strong> to rename, archive or reactivate it. End its remaining schedules before archiving. The account keeps its history and balance.",
       "From the account or <strong>Transactions</strong>, open the entry you want to correct. Remove any bank statement match first, checking both accounts for a transfer. Choose <strong>Reverse transaction</strong> or <strong>Reverse transfer</strong> and enter the date and reason. A transfer reversal offsets both entries. If the transaction came from a receipt, open the receipt to correct it.",
-      "Review requests from connected programs in <strong>Cash book approvals</strong>."
+      "Review requests from connected programs in <strong>Cash book approvals</strong>.",
+      "To check a saved operation, open <strong>Finance</strong> › <strong>Transactions</strong> › <strong>Look up a Finance operation</strong> and enter the original operation key. You need the selected team’s Finance operation recovery grant and permission to view the underlying record."
     ]
   },
   "financeCategories": {
@@ -99,7 +100,8 @@
     "steps": [
       "Open <strong>Finance</strong> › <strong>Scheduled entries</strong> › <strong>New schedule</strong>. Choose an active account and enter a positive amount for money in or a negative amount for money out.",
       "Set the frequency and first date. You can end the schedule on a date or after a number of occurrences. Check <strong>Next occurrences</strong> before saving.",
-      "When an entry is due, choose <strong>Record entry</strong> and confirm the actual amount and description to post it, or choose <strong>Skip entry</strong>. Use the schedule controls to edit future entries, pause, resume or cancel the schedule. When you resume, choose whether to review or skip missed dates."
+      "When an entry is due, choose <strong>Record entry</strong> and confirm the actual amount and description to post it, or choose <strong>Skip entry</strong>. Use the schedule controls to edit future entries, pause, resume or cancel the schedule. When you resume, choose whether to review or skip missed dates.",
+      "A connected app can ask you to record a due entry. Open the schedule from the request and check the date, accounts, and amounts before you decide. The completed request links to the recorded transaction."
     ]
   },
   "financeCashReports": {

@@ -4,7 +4,8 @@ import { FINANCE_CASH_POLICY_ACTIONS } from '@nessie/schemas/finance-cash'
 
 export const POLICY_RESOURCE_TYPES = [
   'agent', 'channel', 'project', 'tool', 'session', 'task', 'finance_draft', 'finance_books',
-  'finance_issuer', 'finance_invoice', 'finance_credit', 'finance_settlement', 'finance_forecast', 'finance_cash', 'admin',
+  'finance_issuer', 'finance_invoice', 'finance_credit', 'finance_settlement', 'finance_forecast', 'finance_cash',
+  'finance_cash_recovery', 'admin',
 ] as const satisfies readonly PolicyResourceType[]
 const ACTIONS: readonly PolicyAction[] = ['view', 'invoke', 'create', 'edit', 'bind', 'admin', 'approve']
 const FINANCE_ACTIONS: Partial<Record<PolicyResourceType, readonly PolicyAction[]>> = {
@@ -16,6 +17,7 @@ const FINANCE_ACTIONS: Partial<Record<PolicyResourceType, readonly PolicyAction[
   finance_settlement: ['view', 'create', 'link', 'revoke'],
   finance_forecast: ['view', 'create'],
   finance_cash: FINANCE_CASH_POLICY_ACTIONS,
+  finance_cash_recovery: ['view'],
 }
 export const policyActionsFor = (resource: PolicyResourceType): readonly PolicyAction[] =>
   FINANCE_ACTIONS[resource] ?? ACTIONS

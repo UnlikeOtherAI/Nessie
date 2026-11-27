@@ -27,7 +27,8 @@
       "Abra <strong>Finanzas</strong> › <strong>Cuentas</strong> y elija <strong>Añadir cuenta</strong>. Introduzca su nombre, moneda, fecha de apertura y saldo inicial. Utilice una cuenta activa para los nuevos asientos.",
       "Abra una cuenta para revisar sus movimientos. Establezca <strong>Hasta</strong> para ver su saldo a la fecha de contabilización indicada. Elija <strong>Gestionar cuenta</strong> para renombrarla, archivarla o reactivarla. Finalice sus programaciones pendientes antes de archivarla. La cuenta conserva su historial y su saldo.",
       "Desde la cuenta o desde <strong>Transacciones</strong>, abra el movimiento que desea corregir. Antes, elimine cualquier conciliación con un extracto bancario, comprobando en ambas cuentas si se trata de una transferencia. Elija <strong>Anular movimiento</strong> o <strong>Anular transferencia</strong> e introduzca la fecha y el motivo. Una anulación de transferencia compensa ambos asientos. Si el movimiento procede de un justificante, abra el justificante para corregirlo.",
-      "Revisa las solicitudes de programas conectados en <strong>Aprobaciones del libro de caja</strong>."
+      "Revisa las solicitudes de programas conectados en <strong>Aprobaciones del libro de caja</strong>.",
+      "Para comprobar una operación guardada, abre <strong>Finanzas</strong> › <strong>Transacciones</strong> › <strong>Consultar una operación de Finanzas</strong> e introduce la clave original. Necesitas el permiso de consulta de operaciones del equipo seleccionado y acceso de lectura al registro correspondiente."
     ]
   },
   "financeCategories": {
@@ -99,7 +100,8 @@
     "steps": [
       "Abra <strong>Finanzas</strong> › <strong>Asientos programados</strong> › <strong>Nueva programación</strong>. Elija una cuenta activa e introduzca un importe positivo para las entradas de dinero o negativo para las salidas.",
       "Defina la frecuencia y la primera fecha. Puede finalizar la programación en una fecha concreta o tras un número determinado de ocurrencias. Compruebe <strong>Próximas fechas</strong> antes de guardar.",
-      "Cuando un asiento venza, elija <strong>Registrar asiento</strong> y confirme el importe real y la descripción para contabilizarlo, o elija <strong>Omitir asiento</strong>. Utilice los controles de la programación para editar los asientos futuros, pausar, reanudar o cancelar la programación. Al reanudarla, elija si desea revisar u omitir las fechas perdidas."
+      "Cuando un asiento venza, elija <strong>Registrar asiento</strong> y confirme el importe real y la descripción para contabilizarlo, o elija <strong>Omitir asiento</strong>. Utilice los controles de la programación para editar los asientos futuros, pausar, reanudar o cancelar la programación. Al reanudarla, elija si desea revisar u omitir las fechas perdidas.",
+      "Una aplicación conectada puede pedirte que registres un movimiento cuya fecha ya ha llegado. Abre la programación desde la solicitud y revisa la fecha, las cuentas y los importes antes de decidir. La solicitud completada enlaza con la transacción registrada."
     ]
   },
   "financeCashReports": {

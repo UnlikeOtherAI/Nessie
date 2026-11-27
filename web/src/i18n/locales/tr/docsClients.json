@@ -27,7 +27,8 @@
       "<strong>Finans</strong> › <strong>Hesaplar</strong> bölümünü açın ve <strong>Hesap ekle</strong> seçeneğini seçin. Hesabın adını, para birimini, açılış tarihini ve açılış bakiyesini girin. Yeni kayıtlar için etkin bir hesap kullanın.",
       "İşlemlerini gözden geçirmek için bir hesabı açın. Bu kayıt tarihindeki bakiyeyi görmek için <strong>Şu tarihe kadar</strong> alanını ayarlayın. Hesabı yeniden adlandırmak, arşivlemek veya yeniden etkinleştirmek için <strong>Hesabı yönet</strong> seçeneğini seçin. Arşivlemeden önce kalan planlı kayıtlarını sonlandırın. Hesap, geçmişini ve bakiyesini korur.",
       "Hesaptan veya <strong>İşlemler</strong> bölümünden düzeltmek istediğiniz kaydı açın. Önce varsa banka ekstresi eşleşmesini kaldırın ve transfer olup olmadığını görmek için her iki hesabı kontrol edin. <strong>İşlemi ters kaydet</strong> veya <strong>Transferi ters kaydet</strong> seçeneğini seçin, tarihi ve nedeni girin. Transfer ters kaydı, iki kaydı da karşılıklı olarak dengeler. İşlem bir makbuzdan geldiyse, düzeltmek için makbuzu açın.",
-      "Bağlı programların isteklerini <strong>Kasa defteri onayları</strong> bölümünde inceleyin."
+      "Bağlı programların isteklerini <strong>Kasa defteri onayları</strong> bölümünde inceleyin.",
+      "Kaydedilmiş bir işlemi kontrol etmek için <strong>Finans</strong> › <strong>İşlemler</strong> › <strong>Finans işlemini bul</strong> bölümünü açıp orijinal işlem anahtarını girin. Seçili ekipte işlem kurtarma izniniz ve ilgili kaydı görüntüleme yetkiniz olmalıdır."
     ]
   },
   "financeCategories": {
@@ -99,7 +100,8 @@
     "steps": [
       "<strong>Finans</strong> › <strong>Planlı kayıtlar</strong> › <strong>Yeni plan</strong> bölümünü açın. Etkin bir hesap seçin ve giren para için pozitif, çıkan para için negatif bir tutar girin.",
       "Sıklığı ve ilk tarihi ayarlayın. Planı bir tarihte veya belirli sayıda tekrardan sonra sonlandırabilirsiniz. Kaydetmeden önce <strong>Sonraki tekrarlar</strong> bölümünü kontrol edin.",
-      "Bir kayıt zamanı geldiğinde, kaydı işlemek için <strong>Kaydı işle</strong> seçeneğini seçin ve gerçek tutarı ve açıklamayı onaylayın. Kaydı atlamak için <strong>Kaydı atla</strong> seçeneğini seçin. Gelecekteki kayıtları düzenlemek, planı duraklatmak, sürdürmek veya iptal etmek için plan denetimlerini kullanın. Sürdürdüğünüzde, kaçırılan tarihleri gözden geçirmek mi yoksa atlamak mı istediğinizi seçin."
+      "Bir kayıt zamanı geldiğinde, kaydı işlemek için <strong>Kaydı işle</strong> seçeneğini seçin ve gerçek tutarı ve açıklamayı onaylayın. Kaydı atlamak için <strong>Kaydı atla</strong> seçeneğini seçin. Gelecekteki kayıtları düzenlemek, planı duraklatmak, sürdürmek veya iptal etmek için plan denetimlerini kullanın. Sürdürdüğünüzde, kaçırılan tarihleri gözden geçirmek mi yoksa atlamak mı istediğinizi seçin.",
+      "Bağlı bir uygulama sizden vadesi gelen bir kaydı işlemenizi isteyebilir. İstekten planı açın ve karar vermeden önce tarihi, hesapları ve tutarları kontrol edin. Tamamlanan istekten kaydedilen işlemi açabilirsiniz."
     ]
   },
   "financeCashReports": {

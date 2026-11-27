@@ -307,6 +307,7 @@
     }
   },
   "policy": {
+    "financeCashRecoveryScope": "Se aplica al equipo seleccionado. El permiso de lectura permite consultar una operación guardada por su clave si también se puede ver su registro.",
     "financeBooksScope": "Se aplica al equipo seleccionado. La configuración exige Visualizar, Administrar y acceso independiente a Aplicaciones.",
     "financeDraftScope": "Se aplica al equipo seleccionado. Todas las acciones sobre borradores requieren el permiso Ver; Revocar permite eliminar borradores. No se conceden permisos de forma predeterminada.",
     "title": "Reglas de políticas",
@@ -337,6 +338,7 @@
     "invalidEffect": "Elige un efecto válido.",
     "invalidActor": "Introduce un ID de actor válido.",
     "resource": {
+      "finance_cash_recovery": "Consulta de operaciones de Finanzas",
       "agent": "Agente",
       "channel": "Canal",
       "project": "Proyecto",

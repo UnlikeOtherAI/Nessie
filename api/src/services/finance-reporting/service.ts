@@ -6,12 +6,13 @@ import { FINANCE_EXCHANGE_RATE_PAGE_SIZE, FinanceReportingPageSchema, type Finan
 import { FinanceCurrencySchema } from '@nessie/schemas/finance-money'
 import { isFinanceNativePermissionRefusal, prepareFinanceNativeAccess } from '../finance-native-access.js'
 import { FinanceCashError, cashDate } from '../finance-cash/values.js'
+import { recordCashMutation } from '../finance-cash/mutation-record.js'
 import { exchangeRateRecord, financeRateBook, loadFinanceRateBook } from './exchange.js'
 
 const resourceType = 'finance_cash'
 
 export async function readFinanceReporting(db: PrismaClient, actor: AuthorizedActionContext,
-  query: FinanceReportingQuery) {
+  query: FinanceReportingQuery, rateId?: string) {
   const access = await prepareFinanceNativeAccess(db, actor, { resourceType, action: 'view' })
   const { organizationId, teamId } = access
   const mayEdit = async () => {
@@ -29,7 +30,7 @@ export async function readFinanceReporting(db: PrismaClient, actor: AuthorizedAc
     const canEdit = await mayEdit()
     return await db.$transaction(async tx => {
       const book = await tx.financeCashBook.findUnique({ where: { organizationId_teamId: { organizationId, teamId } } })
-      const where = { bookId: book?.id, fromCurrency: query.from, toCurrency: query.to,
+      const where = { bookId: book?.id, id: rateId, fromCurrency: query.from, toCurrency: query.to,
         effectiveOn: query.date ? cashDate(query.date) : undefined }
       const [total, rows] = book ? await Promise.all([tx.financeExchangeRate.count({ where }),
         tx.financeExchangeRate.findMany({ where, include: { supersededBy: { select: { id: true } } },
@@ -98,7 +99,8 @@ export async function saveFinanceReporting(db: PrismaClient, actor: AuthorizedAc
       if (receipt && (receipt.inputHash !== inputHash || receipt.actorId !== actorId)) throw new FinanceCashError('conflict')
       const resultId = receipt?.resultId ?? await applyReportingCommand(tx, book, command)
       if (!receipt) {
-        await tx.financeCashMutation.create({ data: { bookId: book.id, key, actorId, inputHash, resultId } })
+        await recordCashMutation(tx, { bookId: book.id, key, actorId, inputHash, resultId },
+          'reporting.' + command.action, { kind: command.action === 'settings' ? 'settings' : 'rate', id: resultId })
       }
       await access.consume(tx)
       return { key, resultId }

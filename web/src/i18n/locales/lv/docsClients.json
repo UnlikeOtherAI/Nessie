@@ -27,7 +27,8 @@
       "Atveriet <strong>Finanses</strong> › <strong>Konti</strong> un izvēlieties <strong>Pievienot kontu</strong>. Ievadiet tā nosaukumu, valūtu, sākuma datumu un sākuma atlikumu. Jaunus ierakstus veidojiet aktīvā kontā.",
       "Atveriet kontu, lai pārskatītu tā darījumus. Iestatiet <strong>Līdz</strong>, lai redzētu tā atlikumu uz norādīto ieraksta datumu. Izvēlieties <strong>Pārvaldīt kontu</strong>, lai to pārdēvētu, arhivētu vai atkal aktivizētu. Pirms arhivēšanas izbeidziet visus tā atlikušos grafikus. Kontā saglabājas tā vēsture un atlikums.",
       "No konta vai no <strong>Darījumi</strong> atveriet ierakstu, kuru vēlaties labot. Vispirms noņemiet jebkādu sasaisti ar bankas izrakstu, pārbaudot abus kontus, ja tas ir pārskaitījums. Izvēlieties <strong>Stornēt darījumu</strong> vai <strong>Stornēt pārskaitījumu</strong> un ievadiet datumu un iemeslu. Pārskaitījuma storno ar pretējiem ierakstiem kompensē abus ierakstus. Ja darījums radies no čeka, atveriet čeku, lai to labotu.",
-      "Pievienoto programmu pieprasījumus pārskatiet sadaļā <strong>Kases grāmatas apstiprinājumi</strong>."
+      "Pievienoto programmu pieprasījumus pārskatiet sadaļā <strong>Kases grāmatas apstiprinājumi</strong>.",
+      "Lai pārbaudītu saglabātu darbību, atveriet <strong>Finanses</strong> › <strong>Darījumi</strong> › <strong>Atrast finanšu darbību</strong> un ievadiet sākotnējo darbības atslēgu. Vajadzīga atlasītās komandas darbību atgūšanas atļauja un tiesības skatīt saistīto ierakstu."
     ]
   },
   "financeCategories": {
@@ -99,7 +100,8 @@
     "steps": [
       "Atveriet <strong>Finanses</strong> › <strong>Plānotie ieraksti</strong> › <strong>Jauns grafiks</strong>. Izvēlieties aktīvo kontu un ievadiet pozitīvu summu ienākošajam maksājumam vai negatīvu summu izejošajam.",
       "Iestatiet biežumu un pirmo datumu. Grafiku varat izbeigt noteiktā datumā vai pēc noteikta atkārtojumu skaita. Pirms saglabāšanas pārbaudiet <strong>Nākamie atkārtojumi</strong>.",
-      "Kad ieraksts ir jāreģistrē, izvēlieties <strong>Reģistrēt ierakstu</strong> un apstipriniet faktisko summu un aprakstu, lai to reģistrētu, vai izvēlieties <strong>Izlaist ierakstu</strong>. Ar grafika vadības rīkiem varat rediģēt nākotnes ierakstus, apturēt, atsākt vai atcelt grafiku. Atsākot, izvēlieties, vai pārskatīt vai izlaist izlaistos datumus."
+      "Kad ieraksts ir jāreģistrē, izvēlieties <strong>Reģistrēt ierakstu</strong> un apstipriniet faktisko summu un aprakstu, lai to reģistrētu, vai izvēlieties <strong>Izlaist ierakstu</strong>. Ar grafika vadības rīkiem varat rediģēt nākotnes ierakstus, apturēt, atsākt vai atcelt grafiku. Atsākot, izvēlieties, vai pārskatīt vai izlaist izlaistos datumus.",
+      "Savienota lietotne var lūgt reģistrēt ierakstu, kam pienācis termiņš. Atveriet grafiku no pieprasījuma un pirms lēmuma pārbaudiet datumu, kontus un summas. Pabeigtais pieprasījums ļauj atvērt reģistrēto darījumu."
     ]
   },
   "financeCashReports": {

@@ -1,4 +1,6 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
+import { FINANCE_CASH_RECOVERY_RESOURCE as recovery } from '@nessie/schemas/finance-cash-recovery'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import {
   AddPolicyBindingBodySchema,
@@ -22,6 +24,17 @@ import type { RouteDeps } from './types.js'
 
 export const registerPolicyRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext, requireSuperAdmin } = deps
+  const mayManageRecoveryRule = async (actor: AuthorizedActionContext, reply: FastifyReply,
+    target: { id: string } | { bindingId: string }) => {
+    const rule = await prisma.policyRule.findFirst({ where: {
+      organizationId: actor.tenant.organizationId, resourceType: recovery,
+      ...('id' in target ? { id: target.id } : { bindings: { some: { id: target.bindingId } } }),
+    }, select: { scope: true, scopeId: true } })
+    if (!rule || (rule.scope === 'team' && rule.scopeId === actor.tenant.teamId
+      && !actor.actionContext.agentCredentialId)) return true
+    sendApiError(reply, 404, 'NOT_FOUND', 'Policy rule not found')
+    return false
+  }
 
   const sendPolicyRuleError = (reply: FastifyReply, error: unknown): boolean => {
     if (error instanceof PolicyRuleError) {
@@ -61,6 +74,7 @@ export const registerPolicyRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     const result = await listPolicyRules(prisma, actorContext.tenant.organizationId, {
       scope: query['scope'] as ListPolicyRulesFilters extends { scope?: infer S } ? S : never,
       scopeId: query['scopeId'],
+      financeRecoveryTeamId: actorContext.tenant.teamId ?? null,
       resourceType:
         query['resourceType'] as ListPolicyRulesFilters extends { resourceType?: infer R }
           ? R
@@ -80,6 +94,9 @@ export const registerPolicyRoutes = (app: FastifyInstance, deps: RouteDeps): voi
 
     const body = parseInput(CreatePolicyRuleBodySchema, request.body, reply)
     if (!body) return reply
+    if (body.resourceType === recovery && (body.action !== 'view' || body.scope !== 'team'
+      || body.scopeId !== actorContext.tenant.teamId || actorContext.actionContext.agentCredentialId))
+      return sendApiError(reply, 403, 'FORBIDDEN', 'Recovery rules belong to the selected team')
 
     const rule = await createPolicyRule(prisma, {
       organizationId: actorContext.tenant.organizationId,
@@ -113,6 +130,7 @@ export const registerPolicyRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     const { ruleId } = request.params as { ruleId: string }
     const body = parseInput(UpdatePolicyRuleBodySchema, request.body, reply)
     if (!body) return reply
+    if (!await mayManageRecoveryRule(actorContext, reply, { id: ruleId })) return reply
 
     const rule = await updatePolicyRule(prisma, ruleId, actorContext.tenant.organizationId, {
       effect: body.effect,
@@ -137,6 +155,7 @@ export const registerPolicyRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     if (!await requireSuperAdmin(actorContext, reply)) return reply
 
     const { ruleId } = request.params as { ruleId: string }
+    if (!await mayManageRecoveryRule(actorContext, reply, { id: ruleId })) return reply
     try {
       await deletePolicyRule(prisma, ruleId, actorContext.tenant.organizationId)
     } catch (error) {
@@ -163,6 +182,7 @@ export const registerPolicyRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     const { ruleId } = request.params as { ruleId: string }
     const body = parseInput(AddPolicyBindingBodySchema, request.body, reply)
     if (!body) return reply
+    if (!await mayManageRecoveryRule(actorContext, reply, { id: ruleId })) return reply
 
     const binding = await addPolicyBinding(
       prisma,
@@ -194,6 +214,7 @@ export const registerPolicyRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     if (!await requireSuperAdmin(actorContext, reply)) return reply
 
     const { ruleId, bindingId } = request.params as { ruleId: string; bindingId: string }
+    if (!await mayManageRecoveryRule(actorContext, reply, { bindingId })) return reply
     let removed: boolean
     try {
       removed = await removePolicyBinding(prisma, bindingId, actorContext.tenant.organizationId)

@@ -27,7 +27,8 @@
       "Opnið <strong>Fjármál</strong> › <strong>Reikningar</strong> og veljið <strong>Bæta við reikningi</strong>. Skráið heiti, gjaldmiðil, upphafsdagsetningu og upphafsstöðu. Notið virkan reikning fyrir nýjar færslur.",
       "Opnið reikning til að yfirfara færslur hans. Stillið <strong>Fram til</strong> til að sjá stöðu hans á þeirri dagsetningu bókunar. Veljið <strong>Stjórna reikningi</strong> til að endurnefna, setja í geymslu eða virkja hann aftur. Ljúkið öllum eftirstandandi áætlunum áður en reikningurinn er settur í geymslu. Reikningurinn heldur sögu sinni og stöðu.",
       "Opnið færsluna sem þið viljið leiðrétta úr reikningnum eða úr <strong>Færslur</strong>. Fjarlægið fyrst allar paranir við bankayfirlit og athugið bæði reikninga vegna millifærslu. Veljið <strong>Mótfæra færslu</strong> eða <strong>Mótfæra millifærslu</strong> og skráið dagsetningu og ástæðu. Mótfærsla millifærslu jafnar báðar færslurnar út. Ef færslan kemur úr kvittun skal opna kvittunina til að leiðrétta hana.",
-      "Farðu yfir beiðnir tengdra forrita í <strong>Samþykktum í sjóðbók</strong>."
+      "Farðu yfir beiðnir tengdra forrita í <strong>Samþykktum í sjóðbók</strong>.",
+      "Til að athuga vistaða aðgerð skaltu opna <strong>Fjármál</strong> › <strong>Færslur</strong> › <strong>Fletta upp fjárhagsaðgerð</strong> og slá inn upprunalegan aðgerðarlykil. Þú þarft heimild valda teymisins til að fletta upp aðgerðum og heimild til að skoða tengda færslu."
     ]
   },
   "financeCategories": {
@@ -99,7 +100,8 @@
     "steps": [
       "Opnið <strong>Fjármál</strong> › <strong>Áætlaðar færslur</strong> › <strong>Ný áætlun</strong>. Veljið virkan reikning og skráið jákvæða upphæð fyrir peninga inn eða neikvæða upphæð fyrir peninga út.",
       "Stillið tíðni og fyrstu dagsetningu. Þið getið látið áætlunina ljúka á ákveðinni dagsetningu eða eftir ákveðinn fjölda endurtekninga. Yfirfarið <strong>Næstu endurtekningar</strong> áður en þið vistið.",
-      "Þegar færsla er á gjalddaga veljið <strong>Skrá færslu</strong> og staðfestið raunverulega upphæð og lýsingu til að bóka hana, eða veljið <strong>Sleppa færslu</strong>. Notið stýringar áætlunarinnar til að breyta komandi færslum, gera hlé á, halda áfram eða hætta við áætlunina. Þegar þið haldið áfram veljið þið hvort yfirfara eigi eða sleppa dagsetningum sem misstust."
+      "Þegar færsla er á gjalddaga veljið <strong>Skrá færslu</strong> og staðfestið raunverulega upphæð og lýsingu til að bóka hana, eða veljið <strong>Sleppa færslu</strong>. Notið stýringar áætlunarinnar til að breyta komandi færslum, gera hlé á, halda áfram eða hætta við áætlunina. Þegar þið haldið áfram veljið þið hvort yfirfara eigi eða sleppa dagsetningum sem misstust.",
+      "Tengt forrit getur beðið þig um að skrá færslu sem er komin á gjalddaga. Opnaðu áætlunina úr beiðninni og athugaðu dagsetningu, reikninga og fjárhæðir áður en þú ákveður. Afgreidd beiðni tengir í skráðu færsluna."
     ]
   },
   "financeCashReports": {

@@ -92,7 +92,7 @@ export async function saveFinanceCash(
       const book = await openCashCommand(tx, accesses, key, inputHash)
       await approval?.check(tx, book.bookId, Boolean(book.replayed))
       const resultId = book.replayed ?? await apply(tx, book.bookId, command, key, accesses[0]!.sponsorUserId)
-      await closeCashCommand(tx, accesses, book, key, inputHash, resultId, approval?.complete)
+      await closeCashCommand(tx, accesses, book, key, inputHash, resultId, command.action, approval?.complete)
       return { key, resultId }
     }, { timeout: 30000 })
   } finally { for (const access of accesses) await access.recheckDelivery(db) }

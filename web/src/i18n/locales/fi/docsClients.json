@@ -27,7 +27,8 @@
       "Avaa <strong>Talous</strong> › <strong>Tilit</strong> ja valitse <strong>Lisää tili</strong>. Anna tilin nimi, valuutta, avauspäivä ja alkusaldo. Käytä uusien kirjausten kirjaamiseen aktiivista tiliä.",
       "Avaa tili nähdäksesi sen tapahtumat. Aseta <strong>Päivään asti</strong> nähdäksesi tilin saldon kyseisenä kirjauspäivänä. Valitse <strong>Hallinnoi tiliä</strong> nimetäksesi, arkistoidaksesi tai aktivoidaksesi tilin uudelleen. Lopeta tilin jäljellä olevat ajastukset ennen arkistointia. Tili säilyttää historiansa ja saldonsa.",
       "Avaa korjattava kirjaus tililtä tai kohdasta <strong>Tapahtumat</strong>. Poista ensin mahdollinen pankkitiliotteen yhdistäminen ja tarkista molemmat tilit, jos kyseessä on siirto. Valitse <strong>Vastakirjaa tapahtuma</strong> tai <strong>Vastakirjaa siirto</strong> ja anna päivämäärä ja syy. Siirron vastakirjaus kumoaa molemmat kirjaukset. Jos tapahtuma on peräisin kuitista, avaa kuitti ja korjaa se siellä.",
-      "Tarkista yhdistettyjen ohjelmien pyynnöt kohdassa <strong>Kassakirjan hyväksynnät</strong>."
+      "Tarkista yhdistettyjen ohjelmien pyynnöt kohdassa <strong>Kassakirjan hyväksynnät</strong>.",
+      "Tarkista tallennettu toiminto valitsemalla <strong>Talous</strong> › <strong>Tapahtumat</strong> › <strong>Hae taloustoiminto</strong> ja syöttämällä alkuperäinen toimintoavain. Tarvitset valitun tiimin palautusoikeuden sekä oikeuden tarkastella liittyvää tietuetta."
     ]
   },
   "financeCategories": {
@@ -99,7 +100,8 @@
     "steps": [
       "Avaa <strong>Talous</strong> › <strong>Ajastetut kirjaukset</strong> › <strong>Uusi ajastus</strong>. Valitse aktiivinen tili ja anna positiivinen summa rahan tulolle tai negatiivinen summa rahan lähdölle.",
       "Aseta toistotiheys ja ensimmäinen päivä. Voit lopettaa ajastuksen tiettynä päivänä tai tietyn toistomäärän jälkeen. Tarkista <strong>Seuraavat toistot</strong> ennen tallentamista.",
-      "Kun kirjaus erääntyy, valitse <strong>Kirjaa merkintä</strong> ja vahvista todellinen summa ja kuvaus merkinnän kirjaamiseksi, tai valitse <strong>Ohita merkintä</strong>. Muokkaa tulevia kirjauksia, keskeytä, jatka tai peruuta ajastus ajastuksen ohjaimilla. Kun jatkat, valitse, tarkistetaanko vai ohitetaanko väliin jääneet päivät."
+      "Kun kirjaus erääntyy, valitse <strong>Kirjaa merkintä</strong> ja vahvista todellinen summa ja kuvaus merkinnän kirjaamiseksi, tai valitse <strong>Ohita merkintä</strong>. Muokkaa tulevia kirjauksia, keskeytä, jatka tai peruuta ajastus ajastuksen ohjaimilla. Kun jatkat, valitse, tarkistetaanko vai ohitetaanko väliin jääneet päivät.",
+      "Yhdistetty sovellus voi pyytää kirjaamaan erääntyneen tapahtuman. Avaa aikataulu pyynnöstä ja tarkista päivämäärä, tilit ja summat ennen päätöstä. Käsitellystä pyynnöstä pääset kirjattuun tapahtumaan."
     ]
   },
   "financeCashReports": {

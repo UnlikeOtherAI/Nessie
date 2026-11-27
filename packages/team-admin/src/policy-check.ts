@@ -389,7 +389,7 @@ export const checkPolicy = async (
 // Load every rule for the org that matches the scope chain and the requested
 // resourceType/action set in a single query, grouped by (resourceType, action).
 export const loadRulesForChecks = async (
-  prisma: PrismaClient,
+  prisma: Pick<PrismaClient, '$queryRaw'>,
   orgId: string,
   scopeIds: string[],
   resourceTypes: PolicyResourceType[],

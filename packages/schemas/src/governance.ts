@@ -46,6 +46,7 @@ export const PolicyResourceTypeSchema = z.enum([
   'finance_settlement',
   'finance_forecast',
   'finance_cash',
+  'finance_cash_recovery',
 ])
 export type PolicyResourceType = z.infer<typeof PolicyResourceTypeSchema>
 

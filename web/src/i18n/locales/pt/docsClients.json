@@ -27,7 +27,8 @@
       "Abra <strong>Finanças</strong> › <strong>Contas</strong> e escolha <strong>Adicionar conta</strong>. Introduza o nome, a moeda, a data de abertura e o saldo inicial. Use uma conta ativa para novos lançamentos.",
       "Abra uma conta para rever as suas transações. Defina <strong>Até</strong> para ver o saldo à data de lançamento indicada. Escolha <strong>Gerir conta</strong> para mudar o nome, arquivar ou reativar a conta. Termine os agendamentos restantes antes de arquivar. A conta mantém o histórico e o saldo.",
       "A partir da conta ou de <strong>Transações</strong>, abra o lançamento que pretende corrigir. Remova primeiro qualquer associação com o extrato bancário, verificando ambas as contas no caso de uma transferência. Escolha <strong>Estornar transação</strong> ou <strong>Estornar transferência</strong> e introduza a data e o motivo. O estorno de uma transferência anula ambos os lançamentos. Se a transação provier de um recibo, abra o recibo para o corrigir.",
-      "Analise os pedidos de programas ligados em <strong>Aprovações do livro de caixa</strong>."
+      "Analise os pedidos de programas ligados em <strong>Aprovações do livro de caixa</strong>.",
+      "Para verificar uma operação guardada, abra <strong>Finanças</strong> › <strong>Transações</strong> › <strong>Consultar uma operação financeira</strong> e introduza a chave original. Precisa da permissão para recuperar operações da equipa selecionada e da permissão para ver o registo correspondente."
     ]
   },
   "financeCategories": {
@@ -99,7 +100,8 @@
     "steps": [
       "Abra <strong>Finanças</strong> › <strong>Lançamentos agendados</strong> › <strong>Novo agendamento</strong>. Escolha uma conta ativa e introduza um valor positivo para entradas de dinheiro ou um valor negativo para saídas de dinheiro.",
       "Defina a periodicidade e a primeira data. Pode terminar o agendamento numa data ou após um número de ocorrências. Verifique <strong>Próximas ocorrências</strong> antes de guardar.",
-      "Quando um lançamento vencer, escolha <strong>Registar lançamento</strong> e confirme o valor real e a descrição para o lançar, ou escolha <strong>Ignorar lançamento</strong>. Use os controlos do agendamento para editar lançamentos futuros, pausar, retomar ou cancelar o agendamento. Ao retomar, escolha se pretende rever ou ignorar as datas em falta."
+      "Quando um lançamento vencer, escolha <strong>Registar lançamento</strong> e confirme o valor real e a descrição para o lançar, ou escolha <strong>Ignorar lançamento</strong>. Use os controlos do agendamento para editar lançamentos futuros, pausar, retomar ou cancelar o agendamento. Ao retomar, escolha se pretende rever ou ignorar as datas em falta.",
+      "Uma aplicação ligada pode pedir-lhe que registe um lançamento que já está vencido. Abra o agendamento a partir do pedido e confirme a data, as contas e os montantes antes de decidir. O pedido concluído dá acesso à transação registada."
     ]
   },
   "financeCashReports": {

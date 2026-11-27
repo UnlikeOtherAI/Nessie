@@ -27,7 +27,8 @@
       "Atidarykite <strong>Finansai</strong> › <strong>Sąskaitos</strong> ir pasirinkite <strong>Pridėti sąskaitą</strong>. Įveskite jos pavadinimą, valiutą, atidarymo datą ir pradinį likutį. Naujiems įrašams naudokite aktyvią sąskaitą.",
       "Atidarykite sąskaitą, kad peržiūrėtumėte jos operacijas. Nustatykite <strong>Iki</strong>, kad matytumėte likutį pagal pasirinktą įrašo datą. Pasirinkite <strong>Tvarkyti sąskaitą</strong>, kad ją pervadintumėte, archyvuotumėte arba vėl aktyvuotumėte. Prieš archyvuodami, baikite likusius planus. Sąskaita išlaiko savo istoriją ir likutį.",
       "Iš sąskaitos arba iš <strong>Operacijos</strong> atidarykite įrašą, kurį norite taisyti. Pirma pašalinkite banko išrašo atitikimą, o jei tai pervedimas, patikrinkite abi sąskaitas. Pasirinkite <strong>Storninti operaciją</strong> arba <strong>Storninti pervedimą</strong> ir įveskite datą bei priežastį. Pervedimo storno kompensuoja abu įrašus. Jei operacija atsirado iš kvito, atidarykite kvitą ir jį ištaisykite.",
-      "Prijungtų programų prašymus peržiūrėkite skiltyje <strong>Kasos knygos patvirtinimai</strong>."
+      "Prijungtų programų prašymus peržiūrėkite skiltyje <strong>Kasos knygos patvirtinimai</strong>.",
+      "Norėdami patikrinti išsaugotą operaciją, atverkite <strong>Finansai</strong> › <strong>Operacijos</strong> › <strong>Rasti finansinę operaciją</strong> ir įveskite pradinį operacijos raktą. Reikia pasirinktos komandos operacijų atkūrimo leidimo ir teisės peržiūrėti susijusį įrašą."
     ]
   },
   "financeCategories": {
@@ -99,7 +100,8 @@
     "steps": [
       "Atidarykite <strong>Finansai</strong> › <strong>Planuojami įrašai</strong> › <strong>Naujas planas</strong>. Pasirinkite aktyvią sąskaitą ir įveskite teigiamą sumą pinigų įplaukoms arba neigiamą sumą pinigų išmokoms.",
       "Nustatykite dažnumą ir pirmąją datą. Planą galite baigti tam tikra data arba po nurodyto pasikartojimų skaičiaus. Prieš išsaugodami patikrinkite <strong>Artimiausi pasikartojimai</strong>.",
-      "Kai įrašas priklauso, pasirinkite <strong>Įregistruoti įrašą</strong> ir patvirtinkite faktinę sumą bei aprašymą, kad jis būtų įrašytas, arba pasirinkite <strong>Praleisti įrašą</strong>. Būsimus įrašus redaguokite, planą sustabdykite, atnaujinkite arba atšaukite naudodami plano valdiklius. Kai planą atnaujinate, pasirinkite, ar peržiūrėti praleistas datas, ar jas praleisti."
+      "Kai įrašas priklauso, pasirinkite <strong>Įregistruoti įrašą</strong> ir patvirtinkite faktinę sumą bei aprašymą, kad jis būtų įrašytas, arba pasirinkite <strong>Praleisti įrašą</strong>. Būsimus įrašus redaguokite, planą sustabdykite, atnaujinkite arba atšaukite naudodami plano valdiklius. Kai planą atnaujinate, pasirinkite, ar peržiūrėti praleistas datas, ar jas praleisti.",
+      "Susieta programa gali paprašyti užregistruoti įrašą, kurio terminas suėjo. Atidarykite grafiką iš prašymo ir prieš nuspręsdami patikrinkite datą, sąskaitas ir sumas. Iš įvykdyto prašymo galite atidaryti užregistruotą operaciją."
     ]
   },
   "financeCashReports": {

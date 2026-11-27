@@ -14,6 +14,7 @@ import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { Input } from '../../../shared/FormControls'
 import { FinanceDataTable } from '../FinanceDataTable'
 import { CashForm } from './CashForm'
+import { CashScheduleProposals } from './CashScheduleProposals'
 
 const id = z.string().uuid()
 
@@ -25,6 +26,7 @@ export function CashSchedules({ recordId }: { recordId?: string }) {
   const page = Number.isSafeInteger(rawPage) && rawPage > 0 && rawPage <= 1000000 ? rawPage : 1
   const search = recordId ? '' : (params.get('search') ?? '').slice(0, 160)
   const accountId = id.safeParse(params.get('account')).data
+  const proposalId = id.safeParse(params.get('proposal')).data?.toLowerCase()
   const valid = !recordId || id.safeParse(recordId).success
   const query = useCashPage('schedules', page, search, recordId ? { scheduleId: recordId } : accountId ? { accountId } : {}, valid)
   const data = query.data
@@ -75,6 +77,9 @@ export function CashSchedules({ recordId }: { recordId?: string }) {
             : editor ? null : inventory ? <FinanceDataTable model={inventory.table} onOpen={scheduleId => {
               if (query.canUse()) void open(cashSchedulePath(scheduleId))
             }} /> : detail ? <>
+              {detail.row.schedule ? <CashScheduleProposals key={detail.row.id} scheduleId={detail.row.id}
+                proposalId={proposalId} revision={detail.row.schedule.revision} onDecided={query.refetch}
+                canPost={detail.actions.some(action => action.id === 'postScheduled')} /> : null}
               <Section title={detail.facts.title}>
                 <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {detail.facts.facts.map(fact => <div key={fact.label} className="min-w-0">

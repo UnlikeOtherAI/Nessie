@@ -22,7 +22,9 @@ import { readCashReportPayables } from '../services/finance-payables/service.js'
 import type { RouteDeps } from './types.js'
 import { registerFinanceCashClassificationRoutes } from './finance-cash-classification.js'
 import { registerFinanceCashEffectRoutes } from './finance-cash-effects.js'
+import { registerFinanceCashRecoveryRoutes } from './finance-cash-recovery.js'
 import { registerFinanceReceiptProposalRoutes } from './finance-receipt-proposals.js'
+import { registerFinanceScheduleProposalRoutes } from './finance-schedule-proposals.js'
 import { registerFinanceProposalRoutes } from './finance-proposals.js'
 import { organizationPersonNames } from '../services/organization-person-names.js'
 import { registerFinanceReceiptCategoryRoutes } from './finance-cash-receipt-category.js'
@@ -40,7 +42,9 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps)
   registerFinancePayableRoutes(app, deps)
   registerFinanceCashClassificationRoutes(app, deps)
   registerFinanceCashEffectRoutes(app, deps)
+  registerFinanceCashRecoveryRoutes(app, deps)
   registerFinanceReceiptProposalRoutes(app, deps)
+  registerFinanceScheduleProposalRoutes(app, deps)
   registerFinanceProposalRoutes(app, deps)
   registerFinanceReceiptCategoryRoutes(app, deps)
   const run = createFinanceNativeRouteBoundary(deps)

@@ -9,6 +9,7 @@ import type { FinanceNativeRequirement } from './finance-native-access.js'
 import type { FinanceProposalGrantCheck } from './finance-proposals.js'
 import { receiptPostingProposals } from './finance-receipt-proposals.js'
 import { financePayableProposalServices as payables } from './finance-payables/proposals.js'
+import { schedulePostingProposals } from './finance-schedule-proposals.js'
 
 type FinanceProposalRegistration = {
   view: FinanceNativeRequirement
@@ -36,6 +37,7 @@ const services: Partial<Record<FinanceProposalApprovalAction, FinanceProposalReg
   [APPROVAL_ACTIONS.financePayableReversal]: payables.reversal,
   [APPROVAL_ACTIONS.financePayableReverseCredit]: payables.reverseCredit,
   [APPROVAL_ACTIONS.financePayableVoidBill]: payables.voidBill,
+  [APPROVAL_ACTIONS.financeCashPostScheduled]: schedulePostingProposals,
 }
 
 export async function financeProposalFor(db: PrismaClient, actor: AuthorizedActionContext, id: string) {

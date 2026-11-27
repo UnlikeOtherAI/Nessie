@@ -27,7 +27,8 @@
       "Iftaħ <strong>Finanzi</strong> › <strong>Kontijiet</strong> u agħżel <strong>Żid kont</strong>. Daħħal l-isem, il-munita, id-data tal-bidu u l-bilanċ tal-bidu. Uża kont attiv għal entrati ġodda.",
       "Iftaħ kont biex tirrevedi t-tranżazzjonijiet tiegħu. Issettja <strong>Sa</strong> biex tara l-bilanċ sa dik id-data tar-reġistrazzjoni. Agħżel <strong>Immaniġġja l-kont</strong> biex tbiddel l-isem, tarkivja jew terġa' tattiva. Qabel tarkivja, ittemm l-iskedi li jibqgħu. Il-kont iżomm l-istorja u l-bilanċ tiegħu.",
       "Mill-kont jew mit-<strong>Tranżazzjonijiet</strong>, iftaħ l-entrata li trid tikkoreġi. Qabel xejn, neħħi kwalunkwe qbil ma' dikjarazzjoni bankarja, u iċċekkja ż-żewġ kontijiet għal trasferiment. Agħżel <strong>Ibbilanċja t-tranżazzjoni</strong> jew <strong>Ibbilanċja t-trasferiment</strong> u daħħal id-data u r-raġuni. Ibbilanċjar ifisser kontro-entrata li tikkanċella l-effett tal-entrata oriġinali, u ibbilanċjar ta' trasferiment jagħmel dan għaż-żewġ entrati. Jekk it-tranżazzjoni ġejja minn riċevuta, iftaħ ir-riċevuta biex tikkoreġiha.",
-      "Irrevedi t-talbiet mill-programmi konnessi f’<strong>Approvazzjonijiet tal-ktieb tal-flus</strong>."
+      "Irrevedi t-talbiet mill-programmi konnessi f’<strong>Approvazzjonijiet tal-ktieb tal-flus</strong>.",
+      "Biex tiċċekkja operazzjoni ssejvjata, iftaħ <strong>Finanzi</strong> › <strong>Tranżazzjonijiet</strong> › <strong>Fittex operazzjoni finanzjarja</strong> u daħħal iċ-ċavetta oriġinali. Jeħtieġlek permess għall-irkupru ta’ operazzjonijiet fit-tim magħżul u permess biex tara r-rekord relatat."
     ]
   },
   "financeCategories": {
@@ -99,7 +100,8 @@
     "steps": [
       "Iftaħ <strong>Finanzi</strong> › <strong>Entrati programmati</strong> › <strong>Skeda ġdida</strong>. Agħżel kont attiv u daħħal ammont pożittiv għal dħul jew ammont negattiv għal ħruġ.",
       "Issettja l-frekwenza u l-ewwel data. Tista' tispiċċa l-iskeda f'data jew wara numru ta' okkorrenzi. Iċċekkja <strong>Okkorrenzi li jmiss</strong> qabel ma tisalva.",
-      "Meta entrata tkun dovuta, agħżel <strong>Irrekord l-entrata</strong> u ikkonferma l-ammont attwali u d-deskrizzjoni biex tippostjaha, jew agħżel <strong>Aqbeż l-entrata</strong>. Uża l-kontrolli tal-iskeda biex tirrevedi entrati futuri, twaqqaf, terġa' tibda jew tikkanċella l-iskeda. Meta terġa' tibda, agħżel jekk trid tirrevedi jew taqbeż id-dati mitlufa."
+      "Meta entrata tkun dovuta, agħżel <strong>Irrekord l-entrata</strong> u ikkonferma l-ammont attwali u d-deskrizzjoni biex tippostjaha, jew agħżel <strong>Aqbeż l-entrata</strong>. Uża l-kontrolli tal-iskeda biex tirrevedi entrati futuri, twaqqaf, terġa' tibda jew tikkanċella l-iskeda. Meta terġa' tibda, agħżel jekk trid tirrevedi jew taqbeż id-dati mitlufa.",
+      "App konnessa tista’ titolbok tirreġistra entrata li waslet biex tiġi rreġistrata. Iftaħ l-iskeda mit-talba u ċċekkja d-data, il-kontijiet u l-ammonti qabel tiddeċiedi. It-talba kompluta twasslek għat-tranżazzjoni rreġistrata."
     ]
   },
   "financeCashReports": {

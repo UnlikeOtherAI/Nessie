@@ -27,7 +27,8 @@
       "Otvorte <strong>Financie</strong> › <strong>Účty</strong> a zvoľte <strong>Pridať účet</strong>. Zadajte jeho názov, menu, dátum začiatku a počiatočný zostatok. Pre nové záznamy použite aktívny účet.",
       "Otvorte účet a zobrazte jeho transakcie. Nastavením poľa <strong>Do</strong> zobrazíte zostatok účtu k danému dátumu zaúčtovania. Zvoľte <strong>Spravovať účet</strong>, ak ho chcete premenovať, archivovať alebo znovu aktivovať. Pred archiváciou ukončite jeho zostávajúce plány. Účet si ponechá históriu aj zostatok.",
       "Z účtu alebo z <strong>Transakcie</strong> otvorte záznam, ktorý chcete opraviť. Najprv odstráňte prípadné párovanie s bankovým výpisom a pri prevode skontrolujte oba účty. Zvoľte <strong>Stornovať transakciu</strong> alebo <strong>Stornovať prevod</strong> a zadajte dátum a dôvod. Storno prevodu vytvorí protizápisy pre oba záznamy. Ak transakcia pochádza z dokladu, otvorte doklad a opravte ho.",
-      "Požiadavky pripojených programov skontrolujte v časti <strong>Schválenia v peňažnom denníku</strong>."
+      "Požiadavky pripojených programov skontrolujte v časti <strong>Schválenia v peňažnom denníku</strong>.",
+      "Uloženú operáciu overíte v ponuke <strong>Financie</strong> › <strong>Transakcie</strong> › <strong>Vyhľadať finančnú operáciu</strong>. Zadajte pôvodný kľúč. Potrebujete oprávnenie na obnovu operácií vo vybranom tíme a na zobrazenie príslušného záznamu."
     ]
   },
   "financeCategories": {
@@ -99,7 +100,8 @@
     "steps": [
       "Otvorte <strong>Financie</strong> › <strong>Naplánované záznamy</strong> › <strong>Nový plán</strong>. Zvoľte aktívny účet a zadajte kladnú sumu pre príjmy alebo zápornú sumu pre výdavky.",
       "Nastavte frekvenciu a prvý dátum. Plán môžete ukončiť k určitému dátumu alebo po určitom počte opakovaní. Pred uložením skontrolujte <strong>Najbližšie výskyty</strong>.",
-      "Keď je záznam splatný, zvoľte <strong>Zaznamenať záznam</strong> a potvrďte skutočnú sumu a popis, aby sa zaúčtoval, alebo zvoľte <strong>Preskočiť záznam</strong>. Budúce záznamy upravíte, plán pozastavíte, obnovíte alebo zrušíte pomocou ovládacích prvkov plánu. Pri obnovení zvoľte, či chcete zmeškané dátumy skontrolovať, alebo ich preskočiť."
+      "Keď je záznam splatný, zvoľte <strong>Zaznamenať záznam</strong> a potvrďte skutočnú sumu a popis, aby sa zaúčtoval, alebo zvoľte <strong>Preskočiť záznam</strong>. Budúce záznamy upravíte, plán pozastavíte, obnovíte alebo zrušíte pomocou ovládacích prvkov plánu. Pri obnovení zvoľte, či chcete zmeškané dátumy skontrolovať, alebo ich preskočiť.",
+      "Pripojená aplikácia vás môže požiadať o zaúčtovanie splatnej položky. Zo žiadosti otvorte plán a pred rozhodnutím skontrolujte dátum, účty a sumy. Vybavená žiadosť odkazuje na zaúčtovanú transakciu."
     ]
   },
   "financeCashReports": {

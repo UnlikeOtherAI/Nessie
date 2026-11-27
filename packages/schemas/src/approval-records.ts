@@ -63,12 +63,15 @@ export const APPROVAL_ACTIONS = {
   financePayableReversal: 'finance.payable.reversal',
   financePayableReverseCredit: 'finance.payable.reverse_credit',
   financePayableVoidBill: 'finance.payable.void_bill',
+  /** A connected program asks the named person to record an exact due scheduled entry. */
+  financeCashPostScheduled: 'finance.cash.post_scheduled',
 } as const
 export type ApprovalAction = (typeof APPROVAL_ACTIONS)[keyof typeof APPROVAL_ACTIONS]
 
 /** Finance proposals complete inside their owning economic transaction. */
 export const FINANCE_PROPOSAL_APPROVAL_ACTIONS = [
-  APPROVAL_ACTIONS.financeCashPostReceipt, APPROVAL_ACTIONS.financeCashOpenAccount,
+  APPROVAL_ACTIONS.financeCashPostReceipt, APPROVAL_ACTIONS.financeCashPostScheduled,
+  APPROVAL_ACTIONS.financeCashOpenAccount,
   APPROVAL_ACTIONS.financeCashPostEntry, APPROVAL_ACTIONS.financeCashTransfer,
   APPROVAL_ACTIONS.financeCashReverseEntry, APPROVAL_ACTIONS.financeCashVoidReceipt,
   APPROVAL_ACTIONS.financeGeneralLedgerSetup,
