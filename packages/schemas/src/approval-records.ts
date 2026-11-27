@@ -45,8 +45,16 @@ export const APPROVAL_ACTIONS = {
    * presser (docs/standards/clients-records.md).
    */
   clientsRecordApply: 'clients.record.apply',
+  /** A connected program asks the named person to post an exact receipt. */
+  financeCashPostReceipt: 'finance.cash.post_receipt',
 } as const
 export type ApprovalAction = (typeof APPROVAL_ACTIONS)[keyof typeof APPROVAL_ACTIONS]
+
+/** Finance proposals complete inside their owning economic transaction. */
+export const FINANCE_PROPOSAL_APPROVAL_ACTIONS = [APPROVAL_ACTIONS.financeCashPostReceipt] as const
+export type FinanceProposalApprovalAction = (typeof FINANCE_PROPOSAL_APPROVAL_ACTIONS)[number]
+export const isFinanceProposalApprovalAction = (action: string): action is FinanceProposalApprovalAction =>
+  FINANCE_PROPOSAL_APPROVAL_ACTIONS.some(candidate => candidate === action)
 
 /** The same vocabulary as a zod schema, for the card metadata below. */
 export const APPROVAL_ACTION_VALUES = Object.values(APPROVAL_ACTIONS) as [
@@ -60,7 +68,8 @@ export const ApprovalActionSchema = z.enum(APPROVAL_ACTION_VALUES)
  * cases of the effect switch in `approval-effects.ts`.
  *
  * Every member of `APPROVAL_ACTIONS` belongs to exactly one of this set and
- * `EFFECT_FREE_APPROVAL_ACTIONS`; adding an action means choosing which, and
+ * `EFFECT_FREE_APPROVAL_ACTIONS`, or completes inline through the owning Finance
+ * transaction. Adding an action means choosing which, and
  * the schemas test for this file pins the partition so the two cannot drift.
  */
 export const APPROVAL_EFFECT_ACTIONS: readonly ApprovalAction[] = [

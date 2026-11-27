@@ -55,6 +55,10 @@ const bankActions: ReadonlySet<FinanceCashCommand['action']> = new Set([
 
 export async function saveFinanceCash(
   db: PrismaClient, actor: AuthorizedActionContext, key: string, command: FinanceCashCommand,
+  approval?: {
+    check: (tx: Prisma.TransactionClient, bookId: string, replaying: boolean) => Promise<void>
+    complete: (tx: Prisma.TransactionClient, bookId: string, resultId: string) => Promise<void>
+  },
 ) {
   const action = bankActions.has(command.action) ? 'link' : 'create'
   const access = await prepareFinanceNativeAccess(db, actor, { resourceType: 'finance_cash', action })
@@ -70,10 +74,12 @@ export async function saveFinanceCash(
         update: {}, create: { organizationId, teamId }, select: { id: true } })
       const existing = await tx.financeCashMutation.findUnique({ where: { bookId_key: { bookId: book.id, key } } })
       if (existing && (existing.inputHash !== inputHash || existing.actorId !== actorId)) throw new FinanceCashError('conflict')
+      await approval?.check(tx, book.id, Boolean(existing))
       const resultId = existing?.resultId ?? await apply(tx, book.id, command, key, actorId)
       if (!existing) await tx.financeCashMutation.create({
         data: { bookId: book.id, key, actorId, inputHash, resultId },
       })
+      if (!existing) await approval?.complete(tx, book.id, resultId)
       await access.consume(tx)
       return { key, resultId }
     }, { timeout: 30000 })

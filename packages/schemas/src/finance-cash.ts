@@ -11,6 +11,8 @@ import { FinanceCashStatementInputSchema, FinanceCashStatementLineSchema, Financ
 export * from './finance-cash-bank.js'
 import { cashReceiptCommands, FinanceCashReceiptStatusSchema } from './finance-cash-receipts.js'
 export { FINANCE_RECEIPT_MATCH_PAGE_SIZE, FINANCE_RECEIPT_LINE_LIMIT, FinanceReceiptTaxTreatmentSchema,
+  FinanceCashPostReceiptSchema, FinanceCashReceiptPostingReviewSchema, FinanceCashReceiptProposalSchema,
+  type FinanceCashReceiptProposal,
   FinanceCashReceiptLineEvidenceSchema, FinanceCashDuplicateReceiptSchema, type FinanceCashReceiptLineInput,
   FinanceCashReceiptMatchPageSchema, type FinanceCashReceiptMatchPage, type FinanceCashReceiptLink,
   FINANCE_RECEIPT_HISTORY_PAGE_SIZE, FINANCE_RECEIPT_MAX_BYTES, FinanceCashReceiptDetailSchema,
