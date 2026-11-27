@@ -89,7 +89,7 @@ const openCompanion = async (options: FinanceMcpFixtureOptions, after: Cleanup) 
   const allocation = await native.allocate(invoice.id, settlement.id, '50.00')
 
   const grants = {
-    finance_cash: ['view', 'create', 'link'], finance_draft: ['view', 'create', 'edit', 'revoke'],
+    finance_cash: ['view', 'edit', 'create', 'link'], finance_draft: ['view', 'create', 'edit', 'revoke'],
     finance_issuer: ['view'], finance_invoice: ['view'], finance_credit: ['view'], finance_settlement: ['view'],
     finance_forecast: ['view'],
   } as const
@@ -163,7 +163,7 @@ const openCompanion = async (options: FinanceMcpFixtureOptions, after: Cleanup) 
   registerFinanceClientRoutes(app, deps, f.service)
   registerFinanceDraftRoutes(app, deps, drafts)
   registerFinanceNativeRoutes(app, deps, { reviewed: () => reviewed, delivery: () => reviewed.delivery })
-  registerMcpEndpointRoutes(app, deps, undefined, null, createMcpFinanceRuntime(deps, {
+  registerMcpEndpointRoutes(app, deps, undefined, null, createMcpFinanceRuntime(deps, app.log, {
     clients: () => f.service, drafts: () => drafts, reviewed: () => reviewed, appUrl: async () => adminOrigin,
   }))
 

@@ -273,12 +273,13 @@ export const isRelinkableAttachment = async (
   attachment: { id: string; executorCommandId?: string | null; commsMessageId?: string | null },
 ): Promise<boolean> => {
   if (attachment.executorCommandId || attachment.commsMessageId) return false
-  const [toolImage, portrait, financeArtifact] = await Promise.all([
+  const [toolImage, portrait, financeArtifact, financeReceipt] = await Promise.all([
     prisma.toolImageAttachment.count({ where: { attachmentId: attachment.id } }),
     prisma.personalAssistantPortrait.count({ where: { attachmentId: attachment.id } }),
     prisma.financeNativeArtifactOutput.count({ where: { attachmentId: attachment.id } }),
+    prisma.financeCashReceipt.count({ where: { attachmentId: attachment.id } }),
   ])
-  return toolImage === 0 && portrait === 0 && financeArtifact === 0
+  return toolImage === 0 && portrait === 0 && financeArtifact === 0 && financeReceipt === 0
 }
 
 const isOrganizationAdmin = async (
@@ -317,10 +318,12 @@ export const canAccessAttachment = async (
   },
 ): Promise<boolean> => {
   if (attachment.organizationId !== input.organizationId) return false
-  // A retained Finance output can only be downloaded through the document's current source ACLs.
+  // A retained Finance output or expense receipt original can only be downloaded through
+  // Finance's current source ACLs.
   if (attachment.uploaderId === null && !attachment.messageId && !attachment.emailMessageId
     && !attachment.commsMessageId && !attachment.taskId && !attachment.knowledgePageId && !attachment.executorCommandId
-    && await prisma.financeNativeArtifactOutput.count({ where: { attachmentId: attachment.id } })) return false
+    && (await prisma.financeNativeArtifactOutput.count({ where: { attachmentId: attachment.id } })
+      || await prisma.financeCashReceipt.count({ where: { attachmentId: attachment.id } }))) return false
   if (input.liveEntitlements && !liveEntitlementsMatchReader(input.liveEntitlements,
     input.organizationId, input.userId, input.teamId)) return false
   // Legal submission evidence follows fresh org-management authority before uploader or asset shortcuts.

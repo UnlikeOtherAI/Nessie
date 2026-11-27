@@ -46,7 +46,8 @@
     "after": [
       "L’administrador pot concedir permisos per separat per afegir i editar rebuts, registrar despeses o anul·lar rebuts. Si Finances us ofereix tornar a obrir un duplicat, obre el rebut que vau pujar.",
       "Per detallar un justificant no comptabilitzat, obriu <strong>Línies</strong> i trieu <strong>Afegeix línia del justificant</strong> o <strong>Edita les línies</strong>. Comproveu que la suma de les línies coincideix amb l’import del justificant desat abans de registrar-lo o vincular-lo. Si el mateix fitxer ja s’havia conservat, trieu <strong>Obre el justificant conservat</strong> per obrir l’original i revisar-ne els detalls.",
-      "Selecciona el fitxer original per previsualitzar-lo o baixar-lo. Si el preu unitari imprès inclou l’IVA, tria l’opció amb IVA i introdueix el preu imprès."
+      "Selecciona el fitxer original per previsualitzar-lo o baixar-lo. Si el preu unitari imprès inclou l’IVA, tria l’opció amb IVA i introdueix el preu imprès.",
+      "Quan obriu un rebut sense categoria, Nessie el llegeix amb el model d’IA del vostre equip i suggereix una de les vostres categories de despesa. Compareu el suggeriment amb l’original i, després, accepteu-lo o trieu una altra categoria. La categoria s’aplica a la despesa quan la registreu o l’enllaceu. Primer afegiu categories de despesa a <strong>Finances</strong> › <strong>Preferències</strong>. Si el fitxer no es pot llegir o no hi ha cap model d’IA disponible, trieu la categoria vosaltres mateixos."
     ]
   },
   "financeReceiptMatching": {

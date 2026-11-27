@@ -55,6 +55,67 @@ original, prior details and both entries remain available. A voided original
 can be uploaded again with corrected details. Voiding an unposted receipt
 changes its status without creating a ledger entry.
 
+## Originals and storage
+
+An uploaded original is stored through `FileService`, so it counts against the
+team's storage quota and writes the storage usage ledger. The receipt, its
+history, the retry key and the stored file commit together; a refused upload
+keeps nothing and can be sent again with the same key. A full quota answers
+`FINANCE_CASH_STORAGE_QUOTA` (HTTP 413) and the form says so. Re-uploading the
+same file stores nothing new: duplicate detection compares the hash of the
+uploaded bytes. Only the Finance routes serve a receipt's file; the shared
+attachment doors refuse it and it cannot be linked elsewhere.
+
+As for every upload, an organisation that strips image metadata (the default)
+stores a photo without its EXIF and location data. The download is that stored
+copy, checked against its own digest. Receipts saved before this change keep
+their original bytes in the cash book and are read from there; they are not
+copied into file storage and do not count against the quota.
+
+## Expense category
+
+The receipt's **Expense category** section proposes one of the team's active
+expense categories. A person accepts it, chooses another or removes it. Before
+an expense exists the choice is kept on the receipt and is carried to the
+expense when it is recorded or linked. A category the expense already has is
+never replaced, and one archived since it was chosen is not carried. Once there
+is an expense, the section reads and writes that transaction's classification
+and keeps its tags; a split across categories is edited on the transaction.
+Every decision joins **Receipt history** with whether it was the suggested one.
+
+Opening an uncategorised receipt asks for a reading, for people who may change
+the cash book. `GET /api/finance/cash/receipts/:id/category` never calls a
+model; `POST …/category-suggestion` does, through `resolveOrganisationModel`
+(the `medium` level under the team's residency) and the organisation-paid
+`organisationChatJson` call, so usage joins the token ledger as
+`finance-receipt-category` and a Ledger route admits funding before dispatch.
+One answer is kept per input: the original's hash, the description, the
+supplier, the active categories and the model. Reopening shows the saved answer
+without another call. A failed call is asked again only by **Suggest again**,
+and a request abandoned for three minutes is taken over by the next one.
+
+The model receives the description, supplier, category names and either the
+picture or the text of the PDF's first five pages. It receives no record ids and
+no entered date or amount, so what it says it read can be compared with them.
+Pages without text use the Ledger OCR service where the deployment has one. The
+answer stays on the receipt for people with `finance_cash` view; no agent read
+of cash records is enabled by this.
+
+| State | What the person sees |
+| --- | --- |
+| No expense category | Add one, with a doorway to Preferences |
+| No model credential or no model for the team's place | Choose manually |
+| A picture and a model whose connector takes no images | Choose manually |
+| Scanned, encrypted or damaged file with no readable text | Choose manually |
+| The model matches none of the categories | Choose manually |
+| The call fails or answers in the wrong shape | Choose manually or ask again |
+| No credits left | Nothing is saved; choose manually |
+| Contents that are not the claimed file type | The upload names the file |
+
+A connector that accepts images does not prove the model behind it reads them.
+An OpenAI-compatible text-only model answers with an error or an unreadable
+receipt, which the person sees as one of the states above.
+
 ## Focused checks
 
 The receipt detail route accepts `X-Nessie-Finance-Receipt-Detail: 2` for the
@@ -77,6 +138,15 @@ bank match refusal, and compensating entries. Link and
 unlink assertions cover both candidate directions, link replay, stale revisions,
 competing receipts, supplier and currency conflicts, transfer and reversal
 exclusion, closed bank periods, and retained bank matches and original bytes.
+
+The category cases use a local stand-in for the provider's chat endpoint. They
+cover what is sent, one call per input, accept, correct, carry, roles and each
+state above. They show nothing about what a real model reads. For that, run the
+[Finance journey](finance-postgres-journey.md) with `NESSIE_MODEL_PROVIDER`,
+`NESSIE_MODEL_BASE_URL`, `NESSIE_MODEL_NAME` and `NESSIE_MODEL_API_KEY` naming
+a real model, and upload a text PDF and a receipt photo.
+`pnpm exec turbo run test:finance-cash --filter=@nessie/admin` covers the shared
+presentation model.
 
 In a desktop and phone browser, select a team with cash-book write access.
 Upload a sample file, edit its reference, download the original, then record the
