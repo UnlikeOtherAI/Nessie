@@ -12,6 +12,7 @@ import type { ReactNode } from 'react'
 import { fill, useCopy } from '../i18n/catalog'
 import { LocalLink } from '../i18n/paths'
 import { Rich } from '../i18n/rich'
+import { GuideSection } from './guide-section'
 
 export const MCP_ENDPOINT = 'https://nessie.works/mcp'
 const API_ENDPOINT = 'https://api.nessie.works/mcp'
@@ -25,13 +26,13 @@ export const ConnectPage = () => {
   const endpoint = { endpoint: MCP_ENDPOINT }
   return (
     <>
-      <h2>{copy.address.heading}</h2>
+      <h2 id="server-address">{copy.address.heading}</h2>
       <p>{copy.address.intro}</p>
       <pre><code>{MCP_ENDPOINT}</code></pre>
       <p>{copy.address.summary}</p>
       <p><Rich text={fill(copy.address.apiAddress, { apiEndpoint: API_ENDPOINT })} /></p>
 
-      <h2>ChatGPT</h2>
+      <h2 id="chatgpt">ChatGPT</h2>
       <ol>
         {copy.chatgpt.steps.map((step) => (
           <li key={step}>
@@ -44,12 +45,12 @@ export const ConnectPage = () => {
       </ol>
       <p>
         <Rich
-          tags={{ openai: external('https://developers.openai.com/apps-sdk/deploy/connect-chatgpt') }}
+          tags={{ openai: external('https://developers.openai.com/api/docs/guides/custom-mcp-server') }}
           text={copy.chatgpt.plans}
         />
       </p>
 
-      <h2>Claude</h2>
+      <h2 id="claude">Claude</h2>
       <p>{copy.claude.intro}</p>
       <ol>
         {copy.claude.steps.map((step) => (
@@ -58,24 +59,24 @@ export const ConnectPage = () => {
       </ol>
       <p>
         <Rich
-          tags={{ anthropic: external('https://claude.com/docs/connectors/custom/remote-mcp') }}
+          tags={{ anthropic: external('https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp') }}
           text={copy.claude.teamPlans}
         />
       </p>
 
-      <h2>Claude Code</h2>
+      <h2 id="claude-code">Claude Code</h2>
       <pre><code>{`claude mcp add --transport http nessie ${MCP_ENDPOINT}`}</code></pre>
       <p><Rich text={copy.claudeCode.afterAdd} /></p>
 
-      <h2>Codex</h2>
+      <h2 id="codex">Codex</h2>
       <pre><code>{`codex mcp add nessie --url ${MCP_ENDPOINT}
 codex mcp login nessie`}</code></pre>
 
-      <h2>{copy.other.heading}</h2>
+      <h2 id="other-mcp-clients">{copy.other.heading}</h2>
       <p><Rich tags={{ mcp: mcpLink }} text={copy.other.body} /></p>
 
-      <h2>{copy.decide.heading}</h2>
-      <p>{copy.decide.intro}</p>
+      <h2 id="choose-permissions">{copy.decide.heading}</h2>
+      <p><Rich text={copy.decide.intro} /></p>
       <ul>
         {copy.decide.items.map((item) => (
           <li key={item}><Rich text={item} /></li>
@@ -83,7 +84,7 @@ codex mcp login nessie`}</code></pre>
       </ul>
       <p>{copy.decide.lifetime}</p>
 
-      <h2>{copy.can.heading}</h2>
+      <h2 id="what-it-can-do">{copy.can.heading}</h2>
       <ul>
         {copy.can.items.map((item) => (
           <li key={item}><Rich text={item} /></li>
@@ -92,7 +93,7 @@ codex mcp login nessie`}</code></pre>
       <p>{copy.can.phoneVerification}</p>
       <p>{copy.can.start}</p>
 
-      <h2>{copy.mail.heading}</h2>
+      <h2 id="mailbox-access">{copy.mail.heading}</h2>
       <p><Rich text={copy.mail.intro} /></p>
       <ul>
         {copy.mail.items.map((item) => (
@@ -101,17 +102,21 @@ codex mcp login nessie`}</code></pre>
       </ul>
       <p>{copy.mail.retention}</p>
 
-      <h2>{copy.manage.heading}</h2>
+      <h2 id="manage-connections">{copy.manage.heading}</h2>
       <p><Rich text={copy.manage.body} /></p>
 
-      <h2>{copy.trouble.heading}</h2>
+      <GuideSection copy={copy.teamAccess} id="change-team-access" />
+
+      <h2 id="connection-troubleshooting">{copy.trouble.heading}</h2>
       <ul>
         {copy.trouble.items.map((item) => (
           <li key={item}><Rich text={item} /></li>
         ))}
       </ul>
 
-      <h2>{copy.discover.heading}</h2>
+      <GuideSection copy={copy.externalServices} id="connect-external-services" tags={{ mcp: mcpLink }} />
+
+      <h2 id="server-discovery">{copy.discover.heading}</h2>
       <p>{copy.discover.intro}</p>
       <ul>
         <li>
