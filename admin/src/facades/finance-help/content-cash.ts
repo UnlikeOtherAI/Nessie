@@ -63,6 +63,19 @@ export const cashHelp: Record<CashHelpPage, FinanceHelpPageContent> = {
     ]),
   ] },
   receipt: { title: fin('cash.receipt'), summary: own('receipt.summary'), groups: [group('here', [
+    entry(fin('cash.receiptCategory.suggest'), 'receipt.categorySuggest', { choose: fin('cash.receiptCategory.choose') }),
+    entry(fin('cash.receiptCategory.title'), 'receipt.category', {
+      choose: fin('cash.receiptCategory.choose'), another: fin('cash.receiptCategory.chooseAnother'),
+      save: fin('cash.receiptCategory.save'),
+    }),
+    entry(fin('cash.receiptCategory.change'), 'receipt.categoryChange', {
+      save: fin('cash.receiptCategory.save'), edit: fin('cashLabels.edit'),
+    }),
+    entry(fin('cash.receiptCategory.again'), 'receipt.categoryRetry', {
+      choose: fin('cash.receiptCategory.choose'), save: fin('cash.receiptCategory.save'),
+      add: fin('cash.receiptCategory.addCategories'),
+      preferences: fin('menu.preferences'),
+    }),
     entry(act('postReceipt'), 'receipt.post', { account: fin('cash.account'), paidDate: fin('cash.paidDate') }),
     entry(fin('cash.receiptMatch.findExpense'), 'receipt.match', { detach: fin('cash.receiptMatch.detach') }),
     entry(act('editReceipt'), 'receipt.edit'),

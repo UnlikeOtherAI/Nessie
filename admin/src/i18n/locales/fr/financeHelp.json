@@ -85,7 +85,12 @@
     "void": "L’original est conservé. Une dépense comptabilisée reçoit aussi une écriture inverse. Retirez d’abord un rapprochement dans « {{reconciliation}} ».",
     "lines": "Utilisez « {{add}} » ou « {{edit}} » pour saisir quantité, prix et taxe par ligne.",
     "download": "Enregistre le fichier d’origine.",
-    "priceBasis": "Choisissez « {{inclusive}} » si le prix unitaire imprimé inclut la TVA ou « {{exclusive}} » si le prix est hors TVA. Renseignez « {{rate}} » si nécessaire."
+    "priceBasis": "Choisissez « {{inclusive}} » si le prix unitaire imprimé inclut la TVA ou « {{exclusive}} » si le prix est hors TVA. Renseignez « {{rate}} » si nécessaire.",
+    "category": "Si la suggestion convient, sélectionnez le bouton « Utiliser » suivi du nom de la catégorie. Pour choisir vous-même, ouvrez « {{choose}} » ou « {{another}} », puis sélectionnez « {{save}} ». La catégorie confirmée s’applique lors de la saisie ou de l’association de la dépense.",
+    "categorySuggest": "Lorsque cette option est disponible, elle lit l’original enregistré et propose une catégorie à confirmer. Utilisez « {{choose}} » pour choisir vous-même.",
+    "categoryRetry": "Si le modèle de l’équipe ne peut pas lire l’image ou si aucune suggestion ne convient, ouvrez « {{choose}} », choisissez une catégorie et sélectionnez « {{save}} ». Si l’équipe n’a aucune catégorie de dépenses, ouvrez « {{add}} » pour en créer une dans « {{preferences}} ».",
+    "categoryWhere": "Ouvrez le reçu enregistré dans « {{receipts}} ». Sous « {{category}} », utilisez « {{suggest}} » si cette option est disponible, ou choisissez vous-même une catégorie et confirmez avec « {{save}} ».",
+    "categoryChange": "Choisissez une autre catégorie, puis sélectionnez « {{save}} ». Si la dépense est répartie entre plusieurs catégories, ouvrez sa transaction et utilisez « {{edit}} »."
   },
   "suppliers": {
     "summary": "Les personnes et entreprises que l’équipe paie.",
@@ -154,9 +159,9 @@
   "reconciliation": {
     "summary": "Contrôler le livre de trésorerie avec les relevés de l’équipe.",
     "import": "Le bouton en haut de cette page. Choisissez « {{account}} », « {{endDate}} » et « {{closing}} », ajoutez « {{file}} » (ou « {{paste}} »), cliquez sur « {{review}} », puis « {{save}} ».",
-    "unmatched": "Ouvrez une ligne et choisissez son opération dans « {{candidates}} ».",
+    "unmatched": "Ouvrez une ligne. Dans « {{candidates}} », choisissez une opération non rapprochée du même compte, de même montant et de même signe, puis confirmez avec « {{match}} ». Si aucune opération ne convient, effacez la recherche, enregistrez-la via « {{transactions}} », puis revenez à la ligne.",
     "matched": "Ouvrez une ligne, utilisez « {{view}} » ou « {{unmatch}} », puis confirmez. Si son relevé est clôturé, ouvrez-le d’abord sous « {{statements}} », utilisez « {{reopen}} », indiquez un motif et confirmez. Si « {{reopen}} » n’est pas proposé, le relevé indique : « {{order}} »",
-    "statements": "Ouvrez un relevé, vérifiez son solde et utilisez « {{close}} »."
+    "statements": "Ouvrez le relevé. Rapprochez toutes les lignes et opérations jusqu’à la date de fin et ramenez « {{difference}} » à zéro. La date de fin doit être postérieure à celle du dernier relevé clôturé du compte. Sélectionnez « {{close}} », puis confirmez avec le même bouton."
   },
   "statementImport": {
     "summary": "Importer un relevé bancaire. Rien n’est enregistré avant le dernier bouton.",

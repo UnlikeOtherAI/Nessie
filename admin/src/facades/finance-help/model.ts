@@ -48,6 +48,7 @@ export const financeHelpModel = (pageId: FinanceHelpPageId, t: FinanceHelpText):
 
 /** Pages a program may ask about by name; `unknown` is only ever what an unmatched address shows. */
 export const FINANCE_HELP_TOPICS = FINANCE_HELP_PAGES.filter(page => page !== 'unknown')
+export const FINANCE_PAGE_GUIDE_NAME = 'finance_page_help'
 
 /** What the assistant's page function accepts: nothing for the page on screen, or another page's id. */
 export const FINANCE_HELP_GUIDE_SCHEMA = {

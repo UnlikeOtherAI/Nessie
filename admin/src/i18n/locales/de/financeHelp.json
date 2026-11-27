@@ -85,7 +85,12 @@
     "void": "Das Original bleibt. Eine gebuchte Ausgabe erhält zusätzlich eine Gegenbuchung. Entfernen Sie zuerst eine Bankzuordnung unter „{{reconciliation}}“.",
     "lines": "Mit „{{add}}“ oder „{{edit}}“ erfassen Sie Menge, Preis und Steuer je Position.",
     "download": "Speichert die Originaldatei.",
-    "priceBasis": "Wählen Sie „{{inclusive}}“, wenn der aufgedruckte Stückpreis die MwSt. enthält, sonst „{{exclusive}}“. Geben Sie bei Bedarf „{{rate}}“ ein."
+    "priceBasis": "Wählen Sie „{{inclusive}}“, wenn der aufgedruckte Stückpreis die MwSt. enthält, sonst „{{exclusive}}“. Geben Sie bei Bedarf „{{rate}}“ ein.",
+    "category": "Wenn der Vorschlag passt, wählen Sie die Schaltfläche mit dem Namen der Kategorie und „übernehmen“. Für die manuelle Auswahl öffnen Sie „{{choose}}“ oder „{{another}}“ und wählen Sie „{{save}}“. Die bestätigte Kategorie wird beim Erfassen oder Verknüpfen der Ausgabe verwendet.",
+    "categorySuggest": "Wenn verfügbar, liest die Schaltfläche das gespeicherte Original und schlägt eine Kategorie zum Bestätigen vor. Mit „{{choose}}“ wählen Sie selbst eine Kategorie.",
+    "categoryRetry": "Wenn das Modell des Teams das Bild nicht lesen kann oder kein Vorschlag passt, öffnen Sie „{{choose}}“, wählen eine Kategorie und bestätigen mit „{{save}}“. Falls das Team keine Ausgabenkategorien hat, legen Sie über „{{add}}“ unter „{{preferences}}“ eine an.",
+    "categoryWhere": "Öffnen Sie den gespeicherten Beleg unter „{{receipts}}“. Wählen Sie unter „{{category}}“ die Schaltfläche „{{suggest}}“, sofern verfügbar, oder wählen Sie selbst eine Kategorie und bestätigen Sie mit „{{save}}“.",
+    "categoryChange": "Wählen Sie eine neue Kategorie und wählen Sie „{{save}}“. Falls die Ausgabe auf mehrere Kategorien aufgeteilt ist, öffnen Sie die Transaktion und verwenden Sie „{{edit}}“."
   },
   "suppliers": {
     "summary": "Die Personen und Unternehmen, die das Team bezahlt.",
@@ -154,9 +159,9 @@
   "reconciliation": {
     "summary": "Das Kassenbuch gegen die Kontoauszüge des Teams prüfen.",
     "import": "Die Schaltfläche oben auf dieser Seite. Wählen Sie „{{account}}“, „{{endDate}}“ und „{{closing}}“, fügen Sie „{{file}}“ hinzu (oder „{{paste}}“), dann „{{review}}“ und „{{save}}“.",
-    "unmatched": "Öffnen Sie eine Zeile und wählen Sie ihre Transaktion unter „{{candidates}}“.",
+    "unmatched": "Öffnen Sie eine Zeile. Wählen Sie unter „{{candidates}}“ eine nicht zugeordnete Transaktion auf diesem Konto mit demselben Betrag und Vorzeichen und bestätigen Sie mit „{{match}}“. Falls keine passt, leeren Sie die Suche, erfassen Sie sie über „{{transactions}}“ und kehren Sie zur Zeile zurück.",
     "matched": "Öffnen Sie eine Zeile, nutzen Sie „{{view}}“ oder „{{unmatch}}“ und bestätigen Sie. Ist ihr Auszug abgeschlossen, öffnen Sie ihn zuerst unter „{{statements}}“, wählen „{{reopen}}“, nennen einen Grund und bestätigen. Wird „{{reopen}}“ nicht angeboten, steht beim Auszug: „{{order}}“",
-    "statements": "Öffnen Sie einen Auszug, prüfen Sie den Saldo und nutzen Sie „{{close}}“."
+    "statements": "Öffnen Sie den Auszug. Gleichen Sie alle Zeilen und Transaktionen bis zum Enddatum ab und bringen Sie „{{difference}}“ auf null. Das Enddatum muss nach dem des zuletzt abgeschlossenen Auszugs dieses Kontos liegen. Wählen Sie „{{close}}“ und bestätigen Sie mit derselben Schaltfläche."
   },
   "statementImport": {
     "summary": "Einen Kontoauszug hochladen. Vor der letzten Schaltfläche wird nichts gespeichert.",

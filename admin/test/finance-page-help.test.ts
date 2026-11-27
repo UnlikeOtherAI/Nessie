@@ -2,7 +2,10 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { siteAgentCapabilitiesFit } from '@nessie/site-agent-browser'
+import type { SiteAgentPage } from '@nessie/schemas'
 import { cashAreas } from '../src/facades/finance-cash/presentation'
+import { financeAssistantGuideText, financeGuideCall, readFinanceAssistantGuide }
+  from '../src/facades/finance-help/assistant-reply'
 import { financeHelpContent, financeHelpGuide, financeHelpModel, type FinanceHelpText }
   from '../src/facades/finance-help/model'
 import { FINANCE_HELP_PAGES, financeHelpPage, type FinanceHelpPageId } from '../src/facades/finance-help/pages'
@@ -120,15 +123,73 @@ test('the help names the control a person sees for the common tasks', () => {
   const guide = (page: FinanceHelpPageId) => JSON.stringify(financeHelpGuide(page, page, t))
   assert.match(guide('statementImport'), /Review import/)
   assert.match(guide('statementImport'), /Import statement/)
+  assert.match(guide('statementImport'), /Eligible transactions.{0,220}Match transaction.{0,650}Close statement/)
   assert.match(guide('statement'), /Close statement/)
+  assert.match(guide('reconciliation'), /Eligible transactions.{0,100}same signed amount.{0,45}Match transaction/)
+  assert.match(guide('reconciliation'), /Match transaction.{0,140}Open Transactions/)
+  assert.match(guide('reconciliation'), /Difference.{0,25}zero.{0,100}last closed statement.{0,60}Close statement/)
   assert.match(guide('reports'), /Freeze export/)
   assert.match(guide('receipt'), /Price on receipt.{0,120}Including VAT.{0,100}Before VAT/)
+  assert.match(guide('receipt'), /Expense category.{0,100}“Use”.{0,120}Choose a category.{0,100}Save category/)
+  assert.match(guide('receipt'), /Suggest category.{0,100}reads the saved original.{0,100}Choose a category/)
+  assert.match(guide('receipt'), /cannot read the image.{0,100}Choose a category.{0,100}Save category/)
+  assert.match(guide('receipt'), /Change category.{0,150}Save category.{0,150}Edit categories and tags/)
+  assert.match(guide('receipt'), /Suggest again.{0,260}Add categories/)
   assert.match(guide('settlements'), /Record received money/)
   assert.match(guide('settlement'), /Allocate to an invoice/)
   assert.match(guide('home'), /Bank reconciliation.{0,20}Import statement/)
+  assert.match(guide('home'), /Open the saved receipt.{0,120}Suggest category.{0,100}Save category/)
   assert.match(guide('credit'), /do not yet have a button to allocate or refund/)
   const czech = JSON.stringify(financeHelpGuide('statementImport', 'statementImport', text('cs')))
   assert.match(czech, new RegExp(i18n.getFixedT('cs')('finance:bank.saveImport')))
+})
+
+test('an observed Finance Help extract is bounded to the guide and cannot dispatch any other capability', async () => {
+  const definition = financePageGuide('reports', text('en-GB'))
+  const origin = 'https://app.nessie.works'
+  const page: SiteAgentPage = {
+    instanceId: record, epoch: record, routeTemplate: '/finance/live/cash/:cashArea', title: 'Finance',
+    text: 'private sentinel', capabilityFingerprint: 'f'.repeat(64), capabilityStatus: 'ready',
+    tools: [{ name: 'page_tool_execute', description: 'Execute a page capability', inputSchema: {} }],
+    capabilities: [{ ref: 'guide', scope: { ref: 'help', name: '' }, name: definition.name, description: definition.description,
+      annotations: definition.annotations, inputSchema: definition.inputSchema }],
+  }
+  const call = financeGuideCall(page, origin, origin)
+  assert.ok(call)
+  assert.deepEqual(call.arguments.arguments, {})
+  assert.equal(financeGuideCall(page, 'https://unrelated.test', origin), undefined)
+  assert.equal(financeGuideCall({ ...page, routeTemplate: '/admin' }, origin, origin), undefined)
+  assert.equal(financeGuideCall({ ...page, capabilities: [{ ...page.capabilities[0]!, scope: undefined }] },
+    origin, origin), undefined)
+  assert.equal(financeGuideCall(page, origin, origin, { name: 'page_click', arguments: { ref: 'guide' } }), undefined)
+  assert.equal(financeGuideCall(page, origin, origin, { ...call, arguments: { ...call.arguments, ref: 'write' } }), undefined)
+  assert.equal(financeGuideCall(page, origin, origin, { ...call, arguments: { ...call.arguments,
+    arguments: { page: 'unknown' } } }), undefined)
+  assert.equal(financeGuideCall(page, origin, origin,
+    { ...call, arguments: { ...call.arguments, capabilityFingerprint: 'e'.repeat(64) } }), undefined)
+
+  const value = await definition.execute({}, { signal: new AbortController().signal })
+  assert.equal(readFinanceAssistantGuide(call, { status: 'failed', value }), undefined)
+  assert.equal(readFinanceAssistantGuide({ ...call, arguments: { ...call.arguments, arguments: { page: 'receipt' } } },
+    { status: 'dispatched', value }), undefined)
+  const guide = readFinanceAssistantGuide(call, { status: 'dispatched', value })
+  assert.ok(guide)
+  const reply = financeAssistantGuideText(guide)
+  assert.match(reply, /From.{0,40}Through.{0,90}Apply period/)
+  assert.match(reply, /Freeze export.{0,155}CSV/)
+  assert.doesNotMatch(reply, /private sentinel|Choose a real client|Where things are/)
+  assert.ok(reply.length < 4_000)
+  const bank = financeHelpGuide('reconciliation', 'reconciliation', text('en-GB'))
+  const imported = financeHelpGuide('reconciliation', 'statementImport', text('en-GB'))
+  const bankGuide = readFinanceAssistantGuide(call, { status: 'dispatched', value: bank })
+  const importCall = { ...call, arguments: { ...call.arguments, arguments: { page: 'statementImport' as const } } }
+  const importGuide = readFinanceAssistantGuide(importCall, { status: 'dispatched', value: imported })
+  assert.ok(bankGuide && importGuide)
+  const fullWorkflow = financeAssistantGuideText(bankGuide, importGuide, bankGuide)
+  for (const control of ['Eligible transactions', 'Match transaction', 'Difference', 'Close statement', 'Review import']) {
+    assert.ok(fullWorkflow.includes(control), control)
+  }
+  assert.equal(fullWorkflow.split('**Bank reconciliation**').length, 2)
 })
 
 test('ledger and statement help name posting, export and recovery controls without sharing the report selection', async () => {
