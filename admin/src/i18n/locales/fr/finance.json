@@ -311,6 +311,7 @@
     "receiptCategory": {
       "suggest": "Suggérer une catégorie",
       "readNotice": "Le modèle de votre équipe lit le reçu. Le lecteur de documents approuvé peut d’abord traiter les reçus numérisés.",
+      "skipOnUpload": "Ignorer la suggestion",
       "title": "Catégorie de dépense",
       "reading": "Lecture du reçu…",
       "suggested": "Suggestion : {{category}}",

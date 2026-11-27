@@ -39,7 +39,7 @@
   "financeReceipts": {
     "title": "Classer et comptabiliser un justificatif de dépense",
     "steps": [
-      "Ouvrez <strong>Finances</strong> › <strong>Reçus</strong>. Ajoutez le fournisseur si nécessaire, puis choisissez <strong>Ajouter un justificatif</strong> et joignez le PDF, JPEG ou PNG d’origine, dans la limite de 5 MiB. Saisissez le montant et la devise indiqués sur le justificatif.",
+      "Ouvrez <strong>Finances</strong> › <strong>Reçus</strong>. Ajoutez le fournisseur si nécessaire, puis choisissez <strong>Ajouter un justificatif</strong> et joignez le PDF, JPEG ou PNG d’origine, dans la limite de 5 MiB. Saisissez le montant et la devise indiqués sur le justificatif. Vous pouvez aussi demander une suggestion lorsque vous ajoutez le reçu.",
       "Ouvrez le justificatif enregistré et choisissez <strong>Enregistrer la dépense</strong>. Sélectionnez un compte actif dans la devise du justificatif et saisissez la date de paiement effective. Vous pouvez télécharger l’original depuis le justificatif.",
       "Pour corriger un justificatif comptabilisé, supprimez d’abord tout rapprochement avec un relevé bancaire pour son opération. Ouvrez le justificatif, choisissez <strong>Annuler le reçu</strong>, puis indiquez un motif et la date de correction. L’original et la correction restent visibles dans <strong>Historique du reçu</strong>."
     ],

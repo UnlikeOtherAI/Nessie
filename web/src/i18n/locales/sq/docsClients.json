@@ -39,7 +39,7 @@
   "financeReceipts": {
     "title": "Arkivo dhe kontabilizo një dëftesë shpenzimi",
     "steps": [
-      "Hapni <strong>Financat</strong> › <strong>Dëftesat</strong>. Shtoni furnitorin nëse nevojitet, pastaj zgjidhni <strong>Shto dëftesë</strong> dhe bashkëngjitni dokumentin origjinal PDF, JPEG ose PNG, deri në 5 MiB. Shkruani shumën dhe monedhën siç shfaqen në dëftesë.",
+      "Hapni <strong>Financat</strong> › <strong>Dëftesat</strong>. Shtoni furnitorin nëse nevojitet, pastaj zgjidhni <strong>Shto dëftesë</strong> dhe bashkëngjitni dokumentin origjinal PDF, JPEG ose PNG, deri në 5 MiB. Shkruani shumën dhe monedhën siç shfaqen në dëftesë. Mund të kërkoni një sugjerim edhe kur shtoni faturën.",
       "Hapni dëftesën e ruajtur dhe zgjidhni <strong>Regjistro shpenzimin</strong>. Zgjidhni një llogari aktive në monedhën e dëftesës dhe shkruani datën aktuale të pagesës. Dokumentin origjinal mund ta shkarkoni nga dëftesa.",
       "Për të korrigjuar një dëftesë të kontabilizuar, hiqni fillimisht çdo përputhje me pasqyrën bankare nga transaksioni i saj. Hapni dëftesën, zgjidhni <strong>Anulo dëftesën</strong> dhe jepni një arsye dhe datën e korrigjimit. Origjinali dhe korrigjimi mbeten në <strong>Historiku i dëftesave</strong>."
     ],

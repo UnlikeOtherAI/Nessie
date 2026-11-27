@@ -39,7 +39,7 @@
   "financeReceipts": {
     "title": "Evidentiranje i knjiženje priznanice za trošak",
     "steps": [
-      "Otvorite <strong>Finansije</strong> › <strong>Priznanice</strong>. Po potrebi dodajte dobavljača, zatim odaberite <strong>Dodaj priznanicu</strong> i priložite originalni PDF, JPEG ili PNG, do 5 MiB. Unesite iznos i valutu koji su prikazani na priznanici.",
+      "Otvorite <strong>Finansije</strong> › <strong>Priznanice</strong>. Po potrebi dodajte dobavljača, zatim odaberite <strong>Dodaj priznanicu</strong> i priložite originalni PDF, JPEG ili PNG, do 5 MiB. Unesite iznos i valutu koji su prikazani na priznanici. Prijedlog možete zatražiti i pri dodavanju računa.",
       "Otvorite sačuvanu priznanicu i odaberite <strong>Evidentiraj trošak</strong>. Odaberite aktivan račun u valuti priznanice i unesite stvarni datum plaćanja. Original možete preuzeti iz priznanice.",
       "Da ispravite proknjiženu priznanicu, prvo uklonite podudaranje s bankovnim izvodom iz njene transakcije. Otvorite priznanicu, odaberite <strong>Poništi priznanicu</strong> i navedite razlog i datum ispravke. Originalna priznanica i ispravka ostaju u <strong>Historija priznanica</strong>."
     ],

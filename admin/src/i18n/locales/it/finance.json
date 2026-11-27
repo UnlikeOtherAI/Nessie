@@ -311,6 +311,7 @@
     "receiptCategory": {
       "suggest": "Suggerisci categoria",
       "readNotice": "Il modello del tuo team legge la ricevuta. Le scansioni possono essere elaborate prima dal lettore di documenti autorizzato.",
+      "skipOnUpload": "Salta il suggerimento",
       "title": "Categoria di spesa",
       "reading": "Lettura della ricevuta…",
       "suggested": "Suggerimento: {{category}}",

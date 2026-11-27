@@ -39,7 +39,7 @@
   "financeReceipts": {
     "title": "Bir gider makbuzunu dosyalayın ve kaydedin",
     "steps": [
-      "<strong>Finans</strong> › <strong>Makbuzlar</strong> bölümünü açın. Gerekirse tedarikçiyi ekleyin, ardından <strong>Makbuz ekle</strong> seçeneğini seçip özgün PDF, JPEG veya PNG dosyasını ekleyin (en fazla 5 MiB). Makbuzda gösterilen tutarı ve para birimini girin.",
+      "<strong>Finans</strong> › <strong>Makbuzlar</strong> bölümünü açın. Gerekirse tedarikçiyi ekleyin, ardından <strong>Makbuz ekle</strong> seçeneğini seçip özgün PDF, JPEG veya PNG dosyasını ekleyin (en fazla 5 MiB). Makbuzda gösterilen tutarı ve para birimini girin. Makbuzu eklerken de öneri isteyebilirsiniz.",
       "Kaydedilmiş makbuzu açın ve <strong>Gideri kaydet</strong> seçeneğini seçin. Makbuzun para birimindeki etkin bir hesabı seçin ve gerçek ödeme tarihini girin. Özgün dosyayı makbuzdan indirebilirsiniz.",
       "Kaydedilmiş bir makbuzu düzeltmek için önce işlemindeki banka ekstresi eşleşmesini kaldırın. Makbuzu açın, <strong>Makbuzu geçersiz kıl</strong> seçeneğini seçin ve neden ile düzeltme tarihini girin. Özgün kayıt ve düzeltme, <strong>Makbuz geçmişi</strong> içinde kalır."
     ],

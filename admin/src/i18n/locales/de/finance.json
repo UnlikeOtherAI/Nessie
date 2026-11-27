@@ -311,6 +311,7 @@
     "receiptCategory": {
       "suggest": "Kategorie vorschlagen",
       "readNotice": "Das Modell Ihres Teams liest den Beleg. Scans kann zuerst der zugelassene Dokumentenleser verarbeiten.",
+      "skipOnUpload": "Vorschlag überspringen",
       "title": "Ausgabenkategorie",
       "reading": "Beleg wird gelesen…",
       "suggested": "Vorschlag: {{category}}",
