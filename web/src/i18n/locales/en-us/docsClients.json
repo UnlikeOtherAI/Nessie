@@ -6,6 +6,7 @@
       "The <strong>Demo with example records</strong> is a 547-screen tour with fictional data. In the team cash book, you record money that has already moved. Even a transfer entry only records the movement in your books."
     ],
     "items": [
+      "<financeClientBalance>Check a client’s balance</financeClientBalance>",
       "<financeAccounts>Review accounts and correct transactions</financeAccounts>",
       "<financeCategories>Categorize and tag transactions</financeCategories>",
       "<financeReceipts>File and post an expense receipt</financeReceipts>",
@@ -46,7 +47,8 @@
     "after": [
       "An administrator can give people separate access to add and edit receipts, record expenses, or void receipts. When Finance offers to reopen a duplicate, it opens the receipt you uploaded.",
       "To itemize an unposted receipt, open <strong>Line items</strong> and choose <strong>Add receipt line</strong> or <strong>Edit lines</strong>. Check that the lines add up to the saved receipt amount before you record or link it. If the same file was already kept, choose <strong>Open kept receipt</strong> to open the original and check its details.",
-      "Select the original file to preview or download it. If the printed unit price includes VAT, choose Including VAT and enter the printed price."
+      "Select the original file to preview or download it. If the printed unit price includes VAT, choose Including VAT and enter the printed price.",
+      "When you open an uncategorized receipt, Nessie reads it with your team’s AI model and suggests one of your expense categories. Check the suggestion against the original, then accept it or choose another category. The category is applied to the expense when you record or link it. Add expense categories first in <strong>Finance</strong> › <strong>Preferences</strong>. If the file cannot be read or no AI model is available, choose the category yourself."
     ]
   },
   "financeReceiptMatching": {
@@ -69,7 +71,7 @@
   "financeBank": {
     "title": "Reconcile a bank statement",
     "steps": [
-      "Open <strong>Finance</strong> › <strong>Bank reconciliation</strong> › <strong>Import statement</strong>. Choose the account, enter the statement end date and the bank’s closing balance, and attach the original UTF-8 CSV.",
+      "Open <strong>Finance</strong> › <strong>Bank reconciliation</strong> › <strong>Import statement</strong>. Choose the account, enter the statement end date and the bank’s closing balance, and attach the original UTF-8 CSV. You can also open the account in <strong>Accounts</strong> and choose <strong>Bank reconciliation</strong>. The same account stays selected during import and when you go back.",
       "Use the columns <code>reference,date,description,amount</code>, dates in <code>YYYY-MM-DD</code>, and amounts with a decimal point. Use positive amounts for money in and negative amounts for money out.",
       "Choose <strong>Review import</strong> and check any invalid, duplicate or conflicting rows. Correct errors in the CSV and retry the import. Open an unmatched line and choose <strong>Match transaction</strong> for an entry in the same account with the same signed amount.",
       "Choose <strong>Close statement</strong> once all lines and transactions through the end date are matched and the balances agree. To make a correction, use <strong>Reopen statement</strong> on the latest closed statement and enter a reason. You can review its history and download the retained original.",
@@ -96,6 +98,7 @@
     ]
   },
   "financeCashReports": {
+    "text": ["New exports include opening and closing cash balances for the period. Reversals use the exchange rate dated to the original entry. The receivables cutoff follows the reporting time zone."],
     "title": "Review cash reports and freeze an accountant export",
     "steps": [
       "In <strong>Finance</strong>, find <strong>Cash balances</strong> and choose <strong>Reports</strong>. Set <strong>From</strong> and <strong>Through</strong>, optionally choose a reporting currency, and select <strong>Apply period</strong>.",
@@ -106,6 +109,12 @@
     "after": [
       "The export includes details of bank statements that end in the selected period, along with links to their originals. It includes receivables and supplier bills through the end date, when available. The export lists any sections it could not include. To download a saved export that includes receivables, you need access to those records.",
       "For a team with recorded receivables, you can freeze an export before adding a cash account. You need permission to view and create cash records and read the team’s receivables."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Accounting statements",
+    "text": [
+      "Open Finance → Reports → Accounting statements and choose a period. Open an account to see the journal entries behind its balance. The trial balance, profit and loss, balance sheet, and downloads include posted journals through the displayed sequence."
     ]
   },
   "financeReporting": {
@@ -129,12 +138,22 @@
       "To email the fixed PDF from the numbered preparation, choose <strong>Email the PDF</strong> on the document’s issue date (UTC). Select a Mail mailbox shared with the team and check the saved recipient, PDF, and message. Choose <strong>Review email</strong>, then <strong>Send email</strong>. If the outcome is unclear, choose <strong>Check send status</strong>. Acceptance by the mail server records transmission evidence. Return to the preparation to confirm issuance."
     ]
   },
+  "financeClientBalance": {
+    "title": "Check a client’s balance",
+    "text": [
+      "Open <strong>Clients</strong>, select the client, then open <strong>Finance</strong>.",
+      "<strong>Invoice balance</strong> shows the amount still outstanding on issued invoices. <strong>Net position</strong> subtracts the unapplied amounts still available on recorded receipts and credits for the same debtor. Each currency appears separately. A negative net position means the client has a credit balance. If the required records are unavailable, Nessie shows that the net position is unavailable.",
+      "An open £120 invoice and a recorded £50 unapplied receipt for the same debtor give an invoice balance of £120 and a net position of £70, both in GBP.",
+      "Check <strong>Contractual schedule</strong> for overdue amounts. When the recorded amounts allow only one split between disputed and undisputed amounts, the undisputed amount past its due date appears as overdue. If several splits are possible, the split of the remaining balance stays unresolved."
+    ]
+  },
   "financePayments": {
     "title": "Apply payments and track disputed invoices",
     "steps": [
       "In <strong>Finance</strong> › <strong>Recorded receipts and refunds</strong>, choose <strong>Record received money</strong> for money already received. Enter the original debtor, amount, currency, and date, and identify the original statement or receipt. Review and confirm the record.",
       "Open the receipt and choose <strong>Allocate to an invoice</strong>. Select the issued invoice and amount. To correct an allocation, choose <strong>Reverse full allocation</strong>, then make a new allocation if needed. Use <strong>Record an observed refund</strong> for previously returned money from the unapplied amount.",
       "Open an issued invoice in <strong>Invoices</strong>. Choose <strong>Record dispute</strong> and give the amount, date, reason, and source. When the dispute is settled, choose <strong>Resolve dispute</strong> and record the resolution date, reason, and source.",
+      "In <strong>Finance</strong> › <strong>Recorded receipts and refunds</strong>, review pending requests to record received money, apply a payment or credit to an invoice, reverse a full allocation or record a refund that has already happened. Check the debtor, amount and date, then confirm or decline. If the ledger has changed, request a fresh review.",
       "The <strong>Contractual schedule</strong> in <strong>Finance</strong> uses recorded due dates, allocations, and disputes to show what is due. It shows agreed dates and amounts."
     ]
   },
@@ -348,7 +367,8 @@
   "financeGeneralLedger": {
     "title": "General ledger",
     "text": [
-      "Open <strong>Finance › General ledger</strong> and choose the book currency and first accounting date. Add the accounts and post the opening balances on that date. Use Source review to choose accounts and check dated exchange rates for saved Finance records. Open a journal to reverse it in an open period. Review the accounting reports and pending records before using Period close to lock dates."
+      "Open <strong>Finance › General ledger</strong> and choose the book currency and first accounting date. Add the accounts and post the opening balances on that date. Use Source review to choose accounts and check dated exchange rates for saved Finance records. Open a journal to reverse it in an open period. Review the accounting reports and pending records before using Period close to lock dates.",
+      "Review requests from connected programs in General ledger. Check unposted sources before closing and record any later adjustment in an open period."
     ]
   }
 }

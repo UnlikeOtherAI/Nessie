@@ -22,6 +22,7 @@ import { useAttachmentViewer } from '../../../shared/AttachmentViewer'
 import { PageBody, PageFooter, Section } from '../../../shared/PageBody'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
+import { CashReceiptCategory } from './CashReceiptCategory'
 import { CashReceiptLines } from './CashReceiptLines'
 import { CashReceiptProposals } from './CashReceiptProposals'
 import { CashReceiptDetach, CashReceiptMatching } from './CashReceiptMatching'
@@ -118,8 +119,9 @@ export function CashReceiptDetail({ id }: { id: string }) {
         : <button type="button" className="admin-button admin-button-secondary self-start"
           onClick={() => { if (query.canUse()) setReview(true) }}>{t('cash.receiptMatch.findExpense')}</button> : null}
       {detail && !editor && !reviewing ? <>
-        <CashReceiptProposals key={identity + detail.id} receiptId={detail.id} revision={detail.revision}
-          canPost={actions.includes('postReceipt')} proposalId={proposalId} onPosted={query.refetch} />
+        {!editingLines ? <CashReceiptProposals key={identity + detail.id}
+          receiptId={detail.id} revision={detail.revision}
+          canPost={actions.includes('postReceipt')} proposalId={proposalId} onPosted={query.refetch} /> : null}
         {detail.payableBill ? <button type="button" className="admin-button admin-button-secondary self-start"
           onClick={() => {
             const bill = detail.payableBill
@@ -139,6 +141,8 @@ export function CashReceiptDetail({ id }: { id: string }) {
             <button type="button" className="admin-button admin-button-secondary" onClick={download}>{t('cash.download')}</button>
           </div>}
       </Section> : null}
+      <CashReceiptCategory key={'category:' + identity + id} id={id} receipt={!editor && !reviewing && !editingLines ? detail : undefined}
+        canUse={query.canUse} onSaved={refresh} />
       <CashReceiptLines key={identity + id} id={id} receipt={!editor && !reviewing ? detail : undefined}
         canUse={query.canUse} onSaved={refresh} onEditingChange={setEditingLines} />
       {detail && !editor && !reviewing ? <>

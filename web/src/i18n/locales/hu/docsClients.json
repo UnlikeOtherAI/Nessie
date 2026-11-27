@@ -6,6 +6,7 @@
       "A <strong>Példaadatokkal rendelkező bemutató</strong> egy 547 képernyős körút fiktív adatokkal. A csapat pénztárkönyvében azt a pénzmozgást rögzíti, amely már megtörtént. Még az átutalási tétel is csak a mozgást rögzíti a saját könyveiben."
     ],
     "items": [
+      "<financeClientBalance>Ellenőrizze az ügyfél egyenlegét</financeClientBalance>",
       "<financeAccounts>Számlák áttekintése és tranzakciók javítása</financeAccounts>",
       "<financeCategories>Tranzakciók kategorizálása és címkézése</financeCategories>",
       "<financeReceipts>Kiadási bizonylat rögzítése és könyvelése</financeReceipts>",
@@ -46,7 +47,8 @@
     "after": [
       "Az adminisztrátor külön jogosultságot adhat a bizonylatok felvitelére és szerkesztésére, a kiadások könyvelésére és a bizonylatok érvénytelenítésére. Ha a Pénzügy felkínálja egy másodpéldány újbóli megnyitását, az Ön által feltöltött bizonylatot nyitja meg.",
       "Egy még nem könyvelt bizonylat tételekre bontásához nyissa meg a <strong>Tételsorok</strong> menüpontot, majd válassza a <strong>Bizonylatsor hozzáadása</strong> vagy a <strong>Sorok szerkesztése</strong> lehetőséget. A rögzítés vagy összekapcsolás előtt ellenőrizze, hogy a sorok összege megegyezik a mentett bizonylat összegével. Ha ugyanezt a fájlt már megőrizték, válassza a <strong>Megőrzött bizonylat megnyitása</strong> lehetőséget az eredeti bizonylat megnyitásához és adatainak ellenőrzéséhez.",
-      "Az előnézethez vagy letöltéshez válassza ki az eredeti fájlt. Ha a nyugtán szereplő egységár áfát tartalmaz, válassza az áfával növelt árat, és írja be a nyugtán szereplő árat."
+      "Az előnézethez vagy letöltéshez válassza ki az eredeti fájlt. Ha a nyugtán szereplő egységár áfát tartalmaz, válassza az áfával növelt árat, és írja be a nyugtán szereplő árat.",
+      "Amikor megnyit egy kategória nélküli bizonylatot, a Nessie a csapata MI-modelljével elolvassa, és az Ön egyik kiadási kategóriáját javasolja. Vesse össze a javaslatot az eredetivel, majd fogadja el, vagy válasszon másik kategóriát. A kategória akkor kerül a kiadásra, amikor rögzíti vagy hozzákapcsolja. Először vegyen fel kiadási kategóriákat itt: <strong>Pénzügyek</strong> › <strong>Beállítások</strong>. Ha a fájl nem olvasható, vagy nincs elérhető MI-modell, válassza ki a kategóriát Ön."
     ]
   },
   "financeReceiptMatching": {
@@ -69,7 +71,7 @@
   "financeBank": {
     "title": "Banki kivonat egyeztetése",
     "steps": [
-      "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Banki egyeztetés</strong> › <strong>Kivonat importálása</strong> menüpontot. Válassza ki a számlát, adja meg a kivonat záródátumát és a bank záró egyenlegét, majd csatolja az eredeti UTF-8 kódolású CSV fájlt.",
+      "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Banki egyeztetés</strong> › <strong>Kivonat importálása</strong> menüpontot. Válassza ki a számlát, adja meg a kivonat záródátumát és a bank záró egyenlegét, majd csatolja az eredeti UTF-8 kódolású CSV fájlt. A számlát a(z) <strong>Számlák</strong> szakaszból is megnyithatja, majd választhatja a(z) <strong>Banki egyeztetés</strong> lehetőséget. Importáláskor és visszalépéskor is ugyanaz a számla marad kiválasztva.",
       "A következő oszlopokat használja: <code>reference,date,description,amount</code>. A dátumok formátuma <code>YYYY-MM-DD</code> legyen, az összegekben pedig tizedespontot használjon. A pozitív összeg bejövő, a negatív összeg kimenő pénzt jelöl.",
       "Válassza az <strong>Importálás áttekintése</strong> lehetőséget, és ellenőrizze a hibás, duplikált vagy ütköző sorokat. Javítsa a hibákat a CSV fájlban, majd ismételje meg az importálást. Nyisson meg egy párosítatlan sort, és válassza a <strong>Tranzakció párosítása</strong> lehetőséget ugyanabban a számlában szereplő, azonos előjeles összegű tételhez.",
       "Ha a záródátumig minden sor és tranzakció párosított, és az egyenlegek egyeznek, válassza a <strong>Kivonat lezárása</strong> lehetőséget. Javításhoz használja a legutóbbi lezárt kivonaton a <strong>Kivonat újranyitása</strong> lehetőséget, és adjon meg okot. Az előzményeket áttekintheti, a megőrzött eredeti fájlt pedig letöltheti.",
@@ -96,6 +98,7 @@
     ]
   },
   "financeCashReports": {
+    "text": ["Az új exportok tartalmazzák az időszak nyitó és záró pénzegyenlegét. A sztornótételek az eredeti tétel dátumához tartozó árfolyamot használják. A követelések időbeli határát a jelentés időzónája adja meg."],
     "title": "Pénzforgalmi jelentések áttekintése és könyvelői export zárolása",
     "steps": [
       "A <strong>Pénzügyek</strong> menüben keresse meg a <strong>Pénzeszköz-egyenlegek</strong> részt, és válassza a <strong>Jelentések</strong> lehetőséget. Állítsa be a <strong>Kezdete</strong> és a <strong>Vége</strong> dátumot, szükség esetén válasszon jelentési pénznemet, majd válassza az <strong>Időszak alkalmazása</strong> lehetőséget.",
@@ -106,6 +109,12 @@
     "after": [
       "Az exportálás tartalmazza a kiválasztott időszakban záruló banki kivonatok adatait, valamint hivatkozásokat az eredeti példányokra. Elérhetőség esetén tartalmazza a követeléseket és a szállítói számlákat a záró dátumig. Az export felsorolja azokat a szakaszokat, amelyeket nem tudott beépíteni. A követeléseket tartalmazó mentett exportot csak akkor tudja letölteni, ha hozzáfér ezekhez a nyilvántartásokhoz.",
       "Olyan csapat számára, amelynek rögzített követelései vannak, a pénztárszámla hozzáadása előtt exportot fagyaszthat be. A pénztári bejegyzések megtekintéséhez és létrehozásához, valamint a csapat követeléseinek olvasásához engedélyre van szüksége."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Számviteli kimutatások",
+    "text": [
+      "Nyisd meg a Pénzügy → Jelentések → Számviteli kimutatások nézetet, és válassz időszakot. Nyiss meg egy számlát az egyenleget alkotó könyvelt tételek megtekintéséhez. A kimutatások és a letöltések a megjelenített sorszámig tartalmazzák a könyvelt tételeket."
     ]
   },
   "financeReporting": {
@@ -129,12 +138,22 @@
       "A rögzített PDF e-mailben történő elküldéséhez a számozott előkészítésből válassza a <strong>PDF e-mailben küldése</strong> lehetőséget a dokumentum kibocsátásának dátumán (UTC). Válasszon egy csapattal megosztott Mail postafiókot, majd ellenőrizze a mentett címzettet, a PDF-et és az üzenetet. Válassza az <strong>E-mail áttekintése</strong> lehetőséget, majd az <strong>E-mail küldése</strong> lehetőséget. Ha a kimenetel nem egyértelmű, válassza a <strong>Küldési állapot ellenőrzése</strong> lehetőséget. A levelezőszerver általi elfogadás rögzíti az átvitel bizonyítékát. Térjen vissza az előkészítéshez a kibocsátás megerősítéséhez."
     ]
   },
+  "financeClientBalance": {
+    "title": "Ellenőrizze az ügyfél egyenlegét",
+    "text": [
+      "Nyissa meg az <strong>Ügyfelek</strong> részt, válassza ki az ügyfelet, majd nyissa meg a <strong>Pénzügyek</strong> lapot.",
+      "A <strong>Számlaegyenleg</strong> a kiállított számlák még fizetendő összegét mutatja. A <strong>Nettó egyenleg</strong> ebből levonja az ugyanahhoz az adóshoz tartozó, rögzített befizetések és jóváírások még felhasználható, hozzá nem rendelt összegét. A pénznemek külön jelennek meg. A negatív nettó egyenleg az ügyfél javára szóló jóváírást jelent. Ha a szükséges adatok nem érhetők el, a nettó egyenleg sem jelenik meg.",
+      "Ha ugyanannak az adósnak van egy nyitott 120 GBP összegű számlája és egy rögzített, még hozzá nem rendelt 50 GBP befizetése, a számlaegyenleg 120 GBP, a nettó egyenleg pedig 70 GBP.",
+      "A lejárt összegeket a(z) <strong>Szerződés szerinti esedékességek</strong> részben találja. Ha a rögzített összegek alapján csak egyféleképpen osztható fel a tartozás vitatott és nem vitatott részre, a nem vitatott, már lejárt rész lejártként jelenik meg. Ha több felosztás lehetséges, a fennmaradó egyenleg felosztása bizonytalan marad."
+    ]
+  },
   "financePayments": {
     "title": "Fizetések hozzárendelése és vitatott számlák követése",
     "steps": [
       "A <strong>Pénzügyek</strong> › <strong>Rögzített bevételek és visszatérítések</strong> menüben, már beérkezett összegek esetén válassza a <strong>Beérkezett összeg rögzítése</strong> gombot. Adja meg az eredeti adóst, az összeget, a pénznemet és a dátumot, valamint azonosítsa az eredeti kivonatot vagy bizonylatot. Tekintse át, majd erősítse meg a rögzítést.",
       "Nyissa meg a bevételt, és válassza a <strong>Hozzárendelés számlához</strong> gombot. Válassza ki a kiállított számlát és az összeget. Hozzárendelés javításához válassza a <strong>Teljes hozzárendelés visszavonása</strong> gombot, majd szükség esetén készítsen új hozzárendelést. A már visszaadott, de még el nem számolt összegek esetén a fel nem használt összegből a <strong>Megfigyelt visszatérítés rögzítése</strong> gombbal rögzítse a visszatérítést.",
       "Nyissa meg a kiállított számlát a <strong>Számlák</strong> menüben. Válassza a <strong>Vita rögzítése</strong> gombot, majd adja meg az összeget, a dátumot, az okot és a forrást. Ha a vita rendeződött, válassza a <strong>Vita lezárása</strong> gombot, és rögzítse a lezárás dátumát, okát és forrását.",
+      "A(z) <strong>Pénzügyek</strong> › <strong>Rögzített bevételek és visszatérítések</strong> alatt tekintse át a beérkezett összeg rögzítésére, befizetés vagy jóváírás számlához rendelésére, egy teljes hozzárendelés visszavonására vagy már megtörtént visszatérítés rögzítésére váró kérelmeket. Ellenőrizze az adóst, az összeget és a dátumot, majd erősítse meg vagy utasítsa el a kérelmet. Ha a könyvelési adatok megváltoztak, kérjen új ellenőrzést.",
       "A <strong>Pénzügyek</strong> menü <strong>Szerződéses ütemezés</strong> nézete a rögzített fizetési határidők, hozzárendelések és viták alapján mutatja, mi esedékes. A megállapodott dátumokat és összegeket jeleníti meg."
     ]
   },
@@ -348,7 +367,8 @@
   "financeGeneralLedger": {
     "title": "Főkönyv",
     "text": [
-      "Nyissa meg a <strong>Finance › General ledger</strong> oldalt, és válassza ki a pénznemet és a kezdőnapot. Vegye fel a számlákat, és könyvelje a nyitóegyenlegeket erre a napra. Könyvelés előtt ellenőrizze a bizonylatokat és az árfolyamokat, szükség esetén sztornózzon, majd zárja le az ellenőrzött időszakot."
+      "Nyissa meg a <strong>Finance › General ledger</strong> oldalt, és válassza ki a pénznemet és a kezdőnapot. Vegye fel a számlákat, és könyvelje a nyitóegyenlegeket erre a napra. Könyvelés előtt ellenőrizze a bizonylatokat és az árfolyamokat, szükség esetén sztornózzon, majd zárja le az ellenőrzött időszakot.",
+      "A főkönyvben nézze át a programok javaslatait. Zárás előtt ellenőrizze a még nem könyvelt bizonylatokat, és a későbbi korrekciókat nyitott időszakban könyvelje."
     ]
   }
 }

@@ -15,8 +15,6 @@ import { FinanceDataTable } from '../FinanceDataTable'
 import { settlementInventoryPresentation, settlementPageSize } from '../../../../facades/finance-native-settlements/presentation'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { Icon } from '../../../primitives/icons'
-import { FinanceHelpLayout } from '../FinanceHelpLayout'
-import { SettlementHelp } from './SettlementHelp'
 import { SettlementState } from './SettlementState'
 import { SettlementActionForm } from './SettlementActionForm'
 import { SettlementDebtor } from './SettlementDebtor'
@@ -32,13 +30,13 @@ export const FinanceNativeSettlementInventory = ({ filter = null }: { filter?: S
     && filter.client.teamId === admission.teamId && filter.basis === 'economic_debtor')
   const state = !binding ? 'unavailable' : !admission.enabled ? 'authority' : !validFilter ? 'invalid'
     : context.isError ? 'unavailable' : !context.data ? 'pending' : null
-  return <FinanceHelpLayout screenId="native-settlements" help={<SettlementHelp />}><div className="flex h-full min-h-0 min-w-0 flex-col" data-native-settlement-inventory>
+  return <div className="flex h-full min-h-0 min-w-0 flex-col" data-native-settlement-inventory>
     <ScreenHeader title={t('title')} leading={<Icon name="fileText" size="lg" />} wrapTitle
       onBack={() => { void open('/finance') }} />
     {state ? <PageBody><SettlementState state={state} retry={binding ? context.refetch : undefined} /></PageBody>
       : <Inventory key={admission.identity + context.data!.ledgerId + JSON.stringify(filter)}
         context={context.data!} filter={filter} canUse={context.canUse} />}
-  </div></FinanceHelpLayout>
+  </div>
 }
 const Inventory = ({ context, filter, canUse }: { context: SettlementContext; filter: SettlementFilter | null;
   canUse: () => boolean

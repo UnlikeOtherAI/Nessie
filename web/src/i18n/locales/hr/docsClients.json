@@ -6,6 +6,7 @@
       "<strong>Demo s primjerima zapisa</strong> je obilazak od 547 zaslona s izmišljenim podacima. U blagajničkoj knjizi tima bilježite novac koji se već kretao. Čak i unos prijenosa samo bilježi kretanje u vašim knjigama."
     ],
     "items": [
+      "<financeClientBalance>Provjerite saldo klijenta</financeClientBalance>",
       "<financeAccounts>Pregledajte račune i ispravite transakcije</financeAccounts>",
       "<financeCategories>Kategorizacija i označavanje transakcija</financeCategories>",
       "<financeReceipts>Pohranite i evidentirajte potvrdu o trošku</financeReceipts>",
@@ -46,7 +47,8 @@
     "after": [
       "Administrator može dodijeliti zasebne dozvole za dodavanje i uređivanje računa, knjiženje troškova i poništavanje računa. Ako Financije ponude ponovno otvaranje duplikata, otvorit će račun koji ste vi prenijeli.",
       "Za raščlambu neproknjižene potvrde na stavke otvorite <strong>Stavke retka</strong> i odaberite <strong>Dodaj redak potvrde</strong> ili <strong>Uredi retke</strong>. Prije evidentiranja ili povezivanja provjerite da se stavke retka zbrajaju u iznos spremljene potvrde. Ako je ista datoteka već bila pohranjena, odaberite <strong>Otvori pohranjenu potvrdu</strong> da otvorite izvornik i provjerite njegove pojedinosti.",
-      "Odaberite izvornu datoteku za pregled ili preuzimanje. Ako otisnuta jedinična cijena uključuje PDV, odaberite cijenu s PDV-om i unesite otisnutu cijenu."
+      "Odaberite izvornu datoteku za pregled ili preuzimanje. Ako otisnuta jedinična cijena uključuje PDV, odaberite cijenu s PDV-om i unesite otisnutu cijenu.",
+      "Kada otvorite račun bez kategorije, Nessie ga čita pomoću AI modela vašeg tima i predlaže jednu od vaših kategorija troškova. Provjerite prijedlog prema izvorniku, zatim ga prihvatite ili odaberite drugu kategoriju. Kategorija se primjenjuje na trošak kada ga evidentirate ili povežete. Najprije dodajte kategorije troškova u <strong>Financije</strong> › <strong>Postavke</strong>. Ako se datoteka ne može pročitati ili AI model nije dostupan, sami odaberite kategoriju."
     ]
   },
   "financeReceiptMatching": {
@@ -69,7 +71,7 @@
   "financeBank": {
     "title": "Uskladite izvod banke",
     "steps": [
-      "Otvorite <strong>Financije</strong> › <strong>Usklađivanje banke</strong> › <strong>Uvezi izvod</strong>. Odaberite račun, unesite datum završetka izvoda i zaključni saldo banke te priložite izvorni CSV u kodiranju UTF-8.",
+      "Otvorite <strong>Financije</strong> › <strong>Usklađivanje banke</strong> › <strong>Uvezi izvod</strong>. Odaberite račun, unesite datum završetka izvoda i zaključni saldo banke te priložite izvorni CSV u kodiranju UTF-8. Račun možete otvoriti i u odjeljku <strong>Računi</strong>, pa odabrati <strong>Usklađivanje banke</strong>. Isti račun ostaje odabran tijekom uvoza i kada se vratite.",
       "Koristite stupce <code>reference,date,description,amount</code>, datume u obliku <code>YYYY-MM-DD</code> i iznose s decimalnom točkom. Za uplate koristite pozitivne iznose, a za isplate negativne.",
       "Odaberite <strong>Pregledaj uvoz</strong> i provjerite neispravne, duplicirane ili proturječne retke. Ispravite greške u CSV-u i ponovno pokrenite uvoz. Otvorite nepovezani redak i odaberite <strong>Poveži transakciju</strong> za unos na istom računu s istim predznačenim iznosom.",
       "Odaberite <strong>Zatvori izvod</strong> kada su svi redci i transakcije do datuma završetka povezani i salda se podudaraju. Za ispravak upotrijebite <strong>Ponovno otvori izvod</strong> na posljednjem zatvorenom izvodu i unesite razlog. Možete pregledati njegovu povijest i preuzeti zadržani izvornik.",
@@ -96,6 +98,7 @@
     ]
   },
   "financeCashReports": {
+    "text": ["Novi izvozi uključuju početno i završno stanje razdoblja. Storno koristi tečaj s datuma izvornog knjiženja. Presjek potraživanja prati vremensku zonu izvještaja."],
     "title": "Pregledajte izvješća o gotovini i zamrznite izvoz za računovođu",
     "steps": [
       "U odjeljku <strong>Financije</strong> pronađite <strong>Stanja gotovine</strong> i odaberite <strong>Izvješća</strong>. Postavite <strong>Od</strong> i <strong>Do</strong>, po želji odaberite valutu izvješćivanja i odaberite <strong>Primijeni razdoblje</strong>.",
@@ -106,6 +109,12 @@
     "after": [
       "Izvoz uključuje pojedinosti izvoda banke koji završavaju u odabranom razdoblju te poveznice na njihove izvornike. Uključuje potraživanja i račune dobavljača do datuma završetka, kada su dostupni. Izvoz navodi sve odjeljke koje nije mogao uključiti. Za preuzimanje spremljenog izvoza s potraživanjima potreban vam je pristup tim zapisima.",
       "Za tim s evidentiranim potraživanjima možete zamrznuti izvoz prije dodavanja gotovinskog računa. Potrebno vam je dopuštenje za pregled i izradu gotovinskih zapisa te za čitanje potraživanja tima."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Računovodstveni izvještaji",
+    "text": [
+      "Otvorite Financije → Izvještaji → Računovodstveni izvještaji i odaberite razdoblje. Otvorite konto da biste vidjeli knjiženja iza salda. Izvještaji i preuzete datoteke obuhvaćaju knjiženja do prikazanog rednog broja."
     ]
   },
   "financeReporting": {
@@ -129,12 +138,22 @@
       "Da biste zaključani PDF iz numerirane pripreme poslali e-poštom, na datum izdavanja dokumenta (UTC) odaberite <strong>Pošalji PDF e-poštom</strong>. Odaberite poštanski sandučić Mail koji dijelite s timom i provjerite spremljenog primatelja, PDF i poruku. Odaberite <strong>Pregledaj e-poruku</strong>, zatim <strong>Pošalji e-poruku</strong>. Ako ishod nije jasan, odaberite <strong>Provjeri status slanja</strong>. Prihvaćanje poruke na poslužitelju e-pošte bilježi dokaz o prijenosu. Vratite se na pripremu i potvrdite izdavanje."
     ]
   },
+  "financeClientBalance": {
+    "title": "Provjerite saldo klijenta",
+    "text": [
+      "Otvorite <strong>Klijenti</strong>, odaberite klijenta i otvorite <strong>Financije</strong>.",
+      "<strong>Saldo računa</strong> prikazuje nepodmireni iznos izdanih računa. <strong>Neto stanje</strong> od njega oduzima raspoložive neraspoređene iznose primljenih uplata i odobrenja za istog dužnika. Svaka je valuta prikazana zasebno. Negativno neto stanje znači da klijent ima iznos u svoju korist. Ako potrebni podaci nisu dostupni, neto stanje nije dostupno.",
+      "Otvoreni račun od 120 GBP i evidentirana neraspoređena uplata od 50 GBP za istog dužnika daju saldo računa od 120 GBP i neto stanje od 70 GBP.",
+      "Iznose kojima je prošao rok plaćanja provjerite u odjeljku <strong>Ugovoreni rokovi dospijeća</strong>. Ako evidentirani iznosi dopuštaju samo jednu podjelu na sporni i nesporni dio, nesporni dio kojem je prošao rok prikazuje se kao dospio. Ako je moguće više podjela, podjela preostalog salda ostaje nerazjašnjena."
+    ]
+  },
   "financePayments": {
     "title": "Dodjela uplata i praćenje osporenih faktura",
     "steps": [
       "U odjeljku <strong>Financije</strong> › <strong>Evidentirane uplate i povrati</strong> odaberite <strong>Evidentiraj primljeni novac</strong> za novac koji je već primljen. Unesite izvornog dužnika, iznos, valutu i datum te navedite izvorni izvod ili potvrdu. Pregledajte i potvrdite zapis.",
       "Otvorite potvrdu i odaberite <strong>Dodijeli fakturi</strong>. Odaberite izdanu fakturu i iznos. Da biste ispravili dodjelu, odaberite <strong>Storniraj cjelokupnu dodjelu</strong>, a zatim po potrebi napravite novu dodjelu. Upotrijebite <strong>Evidentiraj zabilježeni povrat</strong> za ranije vraćeni novac iz nedodijeljenog iznosa.",
       "Otvorite izdanu fakturu u odjeljku <strong>Fakture</strong>. Odaberite <strong>Evidentiraj spor</strong> i unesite iznos, datum, razlog i izvor. Kada se spor riješi, odaberite <strong>Riješi spor</strong> i evidentirajte datum, razlog i izvor rješenja.",
+      "U odjeljku <strong>Financije</strong> › <strong>Evidentirane uplate i povrati</strong> pregledajte zahtjeve na čekanju za evidentiranje primljenog novca, primjenu uplate ili odobrenja na račun, potpuno poništenje raspodjele ili evidentiranje već izvršenog povrata. Provjerite dužnika, iznos i datum pa potvrdite ili odbijte zahtjev. Ako su se knjiženja promijenila, zatražite novi pregled.",
       "<strong>Ugovorni raspored</strong> u odjeljku <strong>Financije</strong> koristi evidentirane datume dospijeća, dodjele i sporove da prikaže što dospijeva. Prikazuje ugovorene datume i iznose."
     ]
   },
@@ -348,7 +367,8 @@
   "financeGeneralLedger": {
     "title": "Glavna knjiga",
     "text": [
-      "Otvorite <strong>Finance › General ledger</strong> i odaberite valutu i datum početka. Dodajte račune i knjižite početna stanja na taj datum. Prije knjiženja provjerite spremljene zapise i tečajeve, po potrebi stornirajte knjiženje i zatvorite pregledano razdoblje."
+      "Otvorite <strong>Finance › General ledger</strong> i odaberite valutu i datum početka. Dodajte račune i knjižite početna stanja na taj datum. Prije knjiženja provjerite spremljene zapise i tečajeve, po potrebi stornirajte knjiženje i zatvorite pregledano razdoblje.",
+      "Pregledajte prijedloge programa u glavnoj knjizi. Provjerite neproknjižene isprave prije zatvaranja i evidentirajte naknadne ispravke u otvorenom razdoblju."
     ]
   }
 }

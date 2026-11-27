@@ -6,6 +6,7 @@
       "La <strong>Démo avec des exemples</strong> est une visite de 547 écrans avec des données fictives. Dans le livre de trésorerie de l’équipe, vous enregistrez les mouvements d’argent déjà effectués. Même une écriture de virement n’enregistre que le mouvement dans vos livres."
     ],
     "items": [
+      "<financeClientBalance>Vérifier le solde d’un client</financeClientBalance>",
       "<financeAccounts>Vérifier les comptes et corriger les opérations</financeAccounts>",
       "<financeCategories>Catégoriser et étiqueter les transactions</financeCategories>",
       "<financeReceipts>Classer et comptabiliser un justificatif de dépense</financeReceipts>",
@@ -46,7 +47,8 @@
     "after": [
       "Un administrateur peut accorder des droits distincts pour ajouter et modifier des justificatifs, enregistrer des dépenses ou annuler des justificatifs. Si la section Finances propose de rouvrir un doublon, elle ouvre le justificatif que vous avez importé.",
       "Pour détailler un justificatif non comptabilisé, ouvrez <strong>Lignes du justificatif</strong> et choisissez <strong>Ajouter une ligne</strong> ou <strong>Modifier les lignes</strong>. Vérifiez que les lignes totalisent le montant du justificatif enregistré avant de le comptabiliser ou de le lier. Si le même fichier a déjà été conservé, choisissez <strong>Ouvrir le justificatif conservé</strong> pour ouvrir l’original et vérifier ses détails.",
-      "Sélectionnez le fichier d’origine pour le prévisualiser ou le télécharger. Si le prix unitaire imprimé comprend la TVA, choisissez TVA comprise et saisissez le prix indiqué."
+      "Sélectionnez le fichier d’origine pour le prévisualiser ou le télécharger. Si le prix unitaire imprimé comprend la TVA, choisissez TVA comprise et saisissez le prix indiqué.",
+      "Lorsque vous ouvrez un reçu sans catégorie, Nessie le lit avec le modèle d’IA de votre équipe et suggère l’une de vos catégories de dépenses. Comparez la suggestion à l’original, puis acceptez-la ou choisissez une autre catégorie. La catégorie est appliquée à la dépense lorsque vous l’enregistrez ou l’associez. Ajoutez d’abord des catégories de dépenses dans <strong>Finances</strong> › <strong>Préférences</strong>. Si le fichier ne peut pas être lu ou si aucun modèle d’IA n’est disponible, choisissez vous-même la catégorie."
     ]
   },
   "financeReceiptMatching": {
@@ -69,7 +71,7 @@
   "financeBank": {
     "title": "Effectuer le rapprochement d’un relevé bancaire",
     "steps": [
-      "Ouvrez <strong>Finances</strong> › <strong>Rapprochement bancaire</strong> › <strong>Importer un relevé</strong>. Choisissez le compte, saisissez la date de fin du relevé et le solde de clôture de la banque, puis joignez le fichier CSV UTF-8 d’origine.",
+      "Ouvrez <strong>Finances</strong> › <strong>Rapprochement bancaire</strong> › <strong>Importer un relevé</strong>. Choisissez le compte, saisissez la date de fin du relevé et le solde de clôture de la banque, puis joignez le fichier CSV UTF-8 d’origine. Vous pouvez aussi ouvrir le compte dans <strong>Comptes</strong>, puis choisir <strong>Rapprochement bancaire</strong>. Le même compte reste sélectionné pendant l’importation et quand vous revenez en arrière.",
       "Utilisez les colonnes <code>reference,date,description,amount</code>, des dates au format <code>YYYY-MM-DD</code> et des montants avec un point décimal. Utilisez des montants positifs pour les encaissements et négatifs pour les décaissements.",
       "Choisissez <strong>Vérifier l’import</strong> et contrôlez les lignes invalides, en double ou en conflit. Corrigez les erreurs dans le CSV puis relancez l’import. Ouvrez une ligne non rapprochée et choisissez <strong>Rapprocher l’opération</strong> pour une écriture du même compte avec le même montant et le même signe.",
       "Choisissez <strong>Clôturer le relevé</strong> lorsque toutes les lignes et opérations jusqu’à la date de fin sont rapprochées et que les soldes concordent. Pour apporter une correction, utilisez <strong>Rouvrir le relevé</strong> sur le dernier relevé clôturé et saisissez un motif. Vous pouvez consulter son historique et télécharger l’original conservé.",
@@ -96,6 +98,7 @@
     ]
   },
   "financeCashReports": {
+    "text": ["Les nouvelles exportations incluent les soldes de trésorerie d’ouverture et de clôture de la période. Les contrepassations utilisent le taux de change à la date de l’écriture d’origine. L’arrêté des créances suit le fuseau horaire du rapport."],
     "title": "Consulter les rapports de trésorerie et figer un export pour la comptabilité",
     "steps": [
       "Dans <strong>Finances</strong>, repérez <strong>Soldes de trésorerie</strong> et choisissez <strong>Rapports</strong>. Renseignez <strong>Du</strong> et <strong>Au</strong>, choisissez éventuellement une devise de reporting, puis sélectionnez <strong>Appliquer la période</strong>.",
@@ -106,6 +109,12 @@
     "after": [
       "L’export comprend les détails des relevés bancaires clôturés pendant la période sélectionnée, ainsi que des liens vers leurs originaux. Il inclut les créances clients et les factures fournisseurs jusqu’à la date de fin, lorsque ces données sont disponibles. L’export indique les sections qu’il n’a pas pu inclure. Pour télécharger un export enregistré contenant les créances clients, vous devez disposer des droits d’accès à ces documents.",
       "Pour une équipe disposant de créances clients enregistrées, vous pouvez figer un export avant d’ajouter un compte de caisse. Vous devez disposer des droits pour consulter et créer des écritures de caisse, ainsi que pour lire les créances clients de l’équipe."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "États comptables",
+    "text": [
+      "Ouvrez Finance → Rapports → États comptables et choisissez une période. Ouvrez un compte pour consulter les écritures qui composent son solde. Les états et les fichiers téléchargés couvrent les écritures comptabilisées jusqu’au numéro affiché."
     ]
   },
   "financeReporting": {
@@ -129,12 +138,22 @@
       "Pour envoyer par e-mail le PDF figé de la préparation numérotée, choisissez <strong>Envoyer le PDF par e-mail</strong> à la date d’émission du document (UTC). Sélectionnez une boîte Mail partagée avec l’équipe, puis vérifiez le destinataire enregistré, le PDF et le message. Choisissez <strong>Relire l’e-mail</strong>, puis <strong>Envoyer l’e-mail</strong>. Si le résultat n’est pas clair, choisissez <strong>Vérifier l’état de l’envoi</strong>. L’acceptation par le serveur Mail enregistre la preuve de transmission. Revenez à la préparation pour confirmer l’émission."
     ]
   },
+  "financeClientBalance": {
+    "title": "Vérifier le solde d’un client",
+    "text": [
+      "Ouvrez <strong>Clients</strong>, sélectionnez le client, puis ouvrez <strong>Finances</strong>.",
+      "Le <strong>Solde des factures</strong> indique le montant restant dû sur les factures émises. Le <strong>Solde net</strong> en déduit les montants disponibles sur les encaissements et les avoirs non imputés du même débiteur. Chaque devise est affichée séparément. Un solde net négatif est un crédit en faveur du client. Si les données nécessaires sont indisponibles, le solde net ne s’affiche pas.",
+      "Une facture ouverte de 120 GBP et un encaissement enregistré de 50 GBP, non imputé et concernant le même débiteur, donnent un solde des factures de 120 GBP et un solde net de 70 GBP.",
+      "Consultez les montants en retard dans la section <strong>Échéancier contractuel</strong>. Si les montants enregistrés ne permettent qu’une seule répartition entre part contestée et part non contestée, la part non contestée dont l’échéance est passée apparaît en retard. Si plusieurs répartitions sont possibles, celle du solde restant demeure indéterminée."
+    ]
+  },
   "financePayments": {
     "title": "Affecter les paiements et suivre les factures contestées",
     "steps": [
       "Dans <strong>Finances</strong> › <strong>Encaissements et remboursements enregistrés</strong>, choisissez <strong>Enregistrer de l’argent reçu</strong> pour un montant déjà encaissé. Saisissez le débiteur d’origine, le montant, la devise et la date, puis identifiez le relevé ou le justificatif d’origine. Vérifiez l’enregistrement et confirmez-le.",
       "Ouvrez l’encaissement et choisissez <strong>Affecter à une facture</strong>. Sélectionnez la facture émise et le montant. Pour corriger une affectation, choisissez <strong>Annuler l’affectation entière</strong>, puis créez une nouvelle affectation si nécessaire. Utilisez <strong>Enregistrer un remboursement observé</strong> pour un montant déjà restitué, prélevé sur le montant non affecté.",
       "Ouvrez une facture émise dans <strong>Factures</strong>. Choisissez <strong>Enregistrer un litige</strong> et indiquez le montant, la date, le motif et la source. Lorsque le litige est réglé, choisissez <strong>Résoudre le litige</strong> et saisissez la date, le motif et la source de la résolution.",
+      "Dans <strong>Finances</strong> › <strong>Encaissements et remboursements enregistrés</strong>, examinez les demandes en attente pour enregistrer un encaissement, imputer un paiement ou un avoir sur une facture, annuler une imputation en totalité ou enregistrer un remboursement déjà effectué. Vérifiez le débiteur, le montant et la date, puis confirmez ou refusez la demande. Si les écritures comptables ont changé, demandez un nouvel examen.",
       "L’<strong>Échéancier contractuel</strong> dans <strong>Finances</strong> utilise les dates d’échéance enregistrées, les affectations et les litiges pour indiquer ce qui est dû. Il présente les dates et montants convenus."
     ]
   },
@@ -348,7 +367,8 @@
   "financeGeneralLedger": {
     "title": "Grand livre",
     "text": [
-      "Ouvrez <strong>Finance › Grand livre</strong> et choisissez la monnaie et la première date comptable. Ajoutez les comptes et comptabilisez les soldes d’ouverture à cette date. Vérifiez les pièces et leurs taux avant de les comptabiliser. Après la vérification, clôturez la période. Effectuez toute contrepassation dans une période ouverte."
+      "Ouvrez <strong>Finance › Grand livre</strong> et choisissez la monnaie et la première date comptable. Ajoutez les comptes et comptabilisez les soldes d’ouverture à cette date. Vérifiez les pièces et leurs taux avant de les comptabiliser. Après la vérification, clôturez la période. Effectuez toute contrepassation dans une période ouverte.",
+      "Examinez les propositions des programmes dans le grand livre. Vérifiez les pièces non comptabilisées avant la clôture et saisissez les ajustements ultérieurs dans une période ouverte."
     ]
   }
 }

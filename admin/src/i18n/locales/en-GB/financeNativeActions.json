@@ -183,7 +183,6 @@
       "issued": "Issued"
     },
     "unavailable": "The preparation could not be opened. Check access to the original records and try again.",
-    "help": "Download the fixed PDF, link evidence of what happened outside Nessie, then confirm issuance when the required evidence is recorded.",
     "downloadPdf": "Download fixed PDF",
     "openIssued": "Open issued document",
     "finalize": "Finalise issuance",

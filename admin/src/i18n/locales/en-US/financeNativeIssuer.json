@@ -151,10 +151,5 @@
     "denied": "Current permission does not allow this action. The original request remains available for recovery.",
     "invalid": "Check the highlighted fields. Missing facts may be left unrecorded.",
     "review": "Review your retained changes against the latest version before saving."
-  },
-  "help": {
-    "identity": "Use the legal business details, not the operator’s profile or team name. Saving incomplete details is allowed. A saved configuration never grants permission to issue.",
-    "series": "Invoices and credit notes use separate series. Enter the first unused number accurately. Creating a series does not issue a document or reuse an earlier number.",
-    "recovery": "If a response is lost, keep the original request. Read its outcome with current read permission, or retry exactly the same request with current administration permission. Neither action sends anything to a customer."
   }
 }

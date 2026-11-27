@@ -11,8 +11,6 @@ import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { PageBody, Section } from '../../../shared/PageBody'
 import { Icon } from '../../../primitives/icons'
-import { FinanceHelpLayout } from '../FinanceHelpLayout'
-import { SettlementHelp } from './SettlementHelp'
 import { SettlementState } from './SettlementState'
 import { SettlementCapacity } from './SettlementCapacity'
 import { SettlementActionForm } from './SettlementActionForm'
@@ -31,7 +29,7 @@ export const FinanceNativeSettlementPage = ({ source: supplied }: { source?: Fin
   const admission = useFinancePageAdmission()
   const state = !source.success ? 'invalid' : !binding ? 'unavailable' : !admission.enabled ? 'authority'
     : context.isError ? 'unavailable' : !context.data ? 'pending' : null
-  return <FinanceHelpLayout screenId="native-settlement-detail" help={<SettlementHelp />}><div className="flex h-full min-h-0 min-w-0 flex-col" data-native-settlement-page>
+  return <div className="flex h-full min-h-0 min-w-0 flex-col" data-native-settlement-page>
     <ScreenHeader title={t(supplied?.kind === 'credit' ? 'creditSource' : 'receiptTitle')}
       leading={<Icon name="fileText" size="lg" />} wrapTitle
       onBack={() => { void open('/finance/live/settlements') }} />
@@ -40,7 +38,7 @@ export const FinanceNativeSettlementPage = ({ source: supplied }: { source?: Fin
         : source.success ? <SettlementDetail key={admission.identity + JSON.stringify(source.data)}
           source={source.data} context={context.data!} canUse={context.canUse} /> : null}
     </PageBody>
-  </div></FinanceHelpLayout>
+  </div>
 }
 const SettlementDetail = ({ source, context, canUse }: { source: FinanceNativeAllocationSource;
   context: SettlementContext; canUse: () => boolean

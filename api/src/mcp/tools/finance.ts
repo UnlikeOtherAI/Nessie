@@ -7,6 +7,7 @@ import { financeDocumentProposalTools } from './finance-document-proposals.js'
 import { financeDocumentTools } from './finance-documents.js'
 import { financeDebtAdjustmentProposalTools } from './finance-debt-adjustment-proposals.js'
 import { financeIssuerProposalTool, financeIssuerReconcileTool } from './finance-issuer-proposals.js'
+import { financeGeneralLedgerTools } from './finance-general-ledger.js'
 import { financeOverviewTools } from './finance-overview.js'
 import { financeNativeProposalTools } from './finance-native-proposals.js'
 import { financeProposalTools } from './finance-proposals.js'
@@ -36,4 +37,5 @@ export const financeTools = (): McpToolDefinition[] => [
   financeDocumentPdfPrepareTool(),
   financeDocumentEvidenceTool(),
   ...financeDocumentMailTools(),
+  ...financeGeneralLedgerTools(),
 ]

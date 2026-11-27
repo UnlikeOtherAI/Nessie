@@ -28,6 +28,7 @@ import { registerFinanceCashRoutes } from '../../src/routes/finance-cash.js'
 import { registerFinanceClientRoutes } from '../../src/routes/finance-clients.js'
 import { financeReviewedFor } from '../../src/routes/finance-native-composition.js'
 import { registerFinanceDraftRoutes } from '../../src/routes/finance-drafts.js'
+import { registerGeneralLedgerRoutes } from '../../src/routes/finance-general-ledger.js'
 import { registerFinanceNativeRoutes } from '../../src/routes/finance-native.js'
 import { registerMcpEndpointRoutes } from '../../src/routes/mcp-endpoint.js'
 import type { RouteDeps } from '../../src/routes/types.js'
@@ -104,7 +105,7 @@ const openCompanion = async <T extends object>(options: FinanceMcpFixtureOptions
   const seeded = await seed(native)
 
   const grants = {
-    finance_cash: ['view', 'create', 'link'], finance_draft: ['view', 'create', 'edit', 'revoke'],
+    finance_cash: ['view', 'edit', 'create', 'link'], finance_draft: ['view', 'create', 'edit', 'revoke'],
     finance_issuer: ['view'], finance_invoice: ['view'], finance_credit: ['view'], finance_settlement: ['view', 'create', 'link', 'revoke'],
     finance_forecast: ['view'],
   } as const
@@ -187,8 +188,9 @@ const openCompanion = async <T extends object>(options: FinanceMcpFixtureOptions
     () => reviewed.association)
   registerFinanceClientRoutes(app, deps, f.service)
   registerFinanceDraftRoutes(app, deps, drafts)
+  registerGeneralLedgerRoutes(app, deps)
   registerFinanceNativeRoutes(app, deps, { reviewed: () => reviewed, delivery: () => reviewed.delivery })
-  registerMcpEndpointRoutes(app, deps, undefined, null, createMcpFinanceRuntime(deps, {
+  registerMcpEndpointRoutes(app, deps, undefined, null, createMcpFinanceRuntime(deps, app.log, {
     clients: () => f.service, drafts: () => drafts, reviewed: () => reviewed,
     association: () => reviewed.association, appUrl: async () => adminOrigin,
   }))

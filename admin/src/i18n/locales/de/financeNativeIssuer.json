@@ -151,10 +151,5 @@
     "denied": "Die aktuelle Berechtigung erlaubt diese Aktion nicht. Die ursprüngliche Anfrage bleibt zur Ergebnisprüfung erhalten.",
     "invalid": "Prüfen Sie die markierten Felder. Fehlende Angaben können offenbleiben.",
     "review": "Prüfen Sie Ihre aufbewahrten Änderungen anhand der neuesten Version, bevor Sie speichern."
-  },
-  "help": {
-    "identity": "Verwenden Sie die rechtlichen Firmendaten, nicht das Profil des Benutzers oder den Teamnamen. Unvollständige Angaben dürfen gespeichert werden. Eine gespeicherte Konfiguration erteilt niemals eine Ausstellungsberechtigung.",
-    "series": "Rechnungen und Gutschriften verwenden getrennte Serien. Geben Sie die erste unbenutzte Nummer genau an. Das Erstellen einer Serie stellt keinen Beleg aus und verwendet keine frühere Nummer erneut.",
-    "recovery": "Geht eine Antwort verloren, behalten Sie die ursprüngliche Anfrage. Lesen Sie ihr Ergebnis mit aktueller Leseberechtigung oder wiederholen Sie genau dieselbe Anfrage mit aktueller Verwaltungsberechtigung. Dabei wird nichts an Kunden gesendet."
   }
 }

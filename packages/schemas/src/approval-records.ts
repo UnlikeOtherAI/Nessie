@@ -47,6 +47,11 @@ export const APPROVAL_ACTIONS = {
   clientsRecordApply: 'clients.record.apply',
   /** A connected program asks the named person to post an exact receipt. */
   financeCashPostReceipt: 'finance.cash.post_receipt',
+  financeGeneralLedgerSetup: 'finance.general_ledger.setup',
+  financeGeneralLedgerAccount: 'finance.general_ledger.account',
+  financeGeneralLedgerPost: 'finance.general_ledger.post',
+  financeGeneralLedgerReverse: 'finance.general_ledger.reverse',
+  financeGeneralLedgerClose: 'finance.general_ledger.close',
   financeNativeRecordSettlement: 'finance.native.settlement.record',
   financeNativeConfigureIssuer: 'finance.native.issuer.configure',
   financeNativeCreateSeries: 'finance.native.series.create',
@@ -73,7 +78,10 @@ export const APPROVAL_ACTIONS = {
 export type ApprovalAction = (typeof APPROVAL_ACTIONS)[keyof typeof APPROVAL_ACTIONS]
 
 /** Finance proposals complete inside their owning economic transaction. */
-export const FINANCE_PROPOSAL_APPROVAL_ACTIONS = [APPROVAL_ACTIONS.financeCashPostReceipt,
+export const FINANCE_PROPOSAL_APPROVAL_ACTIONS = [
+  APPROVAL_ACTIONS.financeCashPostReceipt, APPROVAL_ACTIONS.financeGeneralLedgerSetup,
+  APPROVAL_ACTIONS.financeGeneralLedgerAccount, APPROVAL_ACTIONS.financeGeneralLedgerPost,
+  APPROVAL_ACTIONS.financeGeneralLedgerReverse, APPROVAL_ACTIONS.financeGeneralLedgerClose,
   APPROVAL_ACTIONS.financeNativeRecordSettlement, APPROVAL_ACTIONS.financeNativeConfigureIssuer,
   APPROVAL_ACTIONS.financeNativeCreateSeries, APPROVAL_ACTIONS.financeNativeAllocate,
   APPROVAL_ACTIONS.financeNativeReverseAllocation, APPROVAL_ACTIONS.financeNativeRecordRefund,
@@ -85,7 +93,8 @@ export const FINANCE_PROPOSAL_APPROVAL_ACTIONS = [APPROVAL_ACTIONS.financeCashPo
   APPROVAL_ACTIONS.financeNativeSendCredit, APPROVAL_ACTIONS.financeNativeInvoiceAvailability,
   APPROVAL_ACTIONS.financeNativeCreditAvailability, APPROVAL_ACTIONS.financeNativeInvoiceResponsibility,
   APPROVAL_ACTIONS.financeNativeCreditResponsibility, APPROVAL_ACTIONS.financeNativeInvoiceRetention,
-  APPROVAL_ACTIONS.financeNativeCreditRetention] as const
+  APPROVAL_ACTIONS.financeNativeCreditRetention,
+] as const
 export type FinanceProposalApprovalAction = (typeof FINANCE_PROPOSAL_APPROVAL_ACTIONS)[number]
 export const isFinanceProposalApprovalAction = (action: string): action is FinanceProposalApprovalAction =>
   FINANCE_PROPOSAL_APPROVAL_ACTIONS.some(candidate => candidate === action)

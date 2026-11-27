@@ -22,7 +22,8 @@ export function bankFixture() {
   let failWrite = true
   const history = []
   const seen = []
-  const account = { id: ids.account, title: 'Team current account', currency: 'GBP', amount: '77.60' }
+  const account = { id: ids.account, title: 'Team current account', currency: 'GBP', amount: '77.60',
+    opening: '100.00', archived: false }
   const statement = { id: ids.statement, endDate: date, closingAmount: '77.60', recordedBalance: '77.60',
     difference: '0.00', revision, importedOn, filename: originalName, closed, unmatched: 1, unmatchedEntries: 1,
     canClose: false, canReopen: false,
@@ -123,6 +124,7 @@ export function bankFixture() {
       else if (filter.lineId === ids.line || (filter.statementView === 'matched' ? matched : !matched)) rows = [line]
     }
     return json({ ...sameBook, area: filter.area, read: true, write: !readOnly, reconcile: !readOnly,
+      ...(filter.accountId === ids.account && { selectedAccount: account }),
       preferredCurrency: null, total: rows.length, rows, page: Number(filter.page),
     })
   } }

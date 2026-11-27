@@ -26,6 +26,7 @@ import type { MailProposalPort } from '../services/finance-native-proposals/mail
 import { organizationPersonNames } from '../services/organization-person-names.js'
 import type { SettlementProposalPort } from '../services/finance-native-proposals/settlement.js'
 import type { AssociationProposalPort } from '../services/finance-native-proposals/debt-adjustments.js'
+import { registerFinanceReceiptCategoryRoutes } from './finance-cash-receipt-category.js'
 
 const base = '/api/finance/cash'
 const empty = z.object({}).strict()
@@ -43,6 +44,7 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps,
   registerFinanceCashClassificationRoutes(app, deps)
   registerFinanceReceiptProposalRoutes(app, deps)
   registerFinanceProposalRoutes(app, deps, settlement, lifecycle, mail, association)
+  registerFinanceReceiptCategoryRoutes(app, deps)
   const run = createFinanceNativeRouteBoundary(deps)
   app.get(base, (request, reply) => run(request, reply, false, async actor => {
     const query = parse(FinanceCashQuerySchema, request.query, reply)
@@ -54,7 +56,8 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps,
       const input = parse(FinanceCashRequestSchema, request.body, reply)
       if (!input) return
       try {
-        return FinanceCashResultSchema.parse(await saveFinanceCash(deps.prisma, actor, input.key, input.command))
+        return FinanceCashResultSchema.parse(
+          await saveFinanceCash(deps.prisma, actor, input.key, input.command, deps.fileService))
       } catch (error) {
         if (!(error instanceof FinanceCashError) || error.code !== 'duplicate_receipt' || !error.relatedReceiptId) {
           throw error
@@ -134,7 +137,7 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps,
     const params = parse(receiptParams, request.params, reply)
     if (!params) return
     const file = await protect(receiptReadAccess,
-      async () => readCashReceiptOriginal(deps.prisma, bookScope(actor.tenant), params.id))
+      async () => readCashReceiptOriginal(deps.prisma, bookScope(actor.tenant), params.id, deps.fileService))
     const filename = Buffer.from(file.filename, 'utf8').toString('utf8')
     reply.type(file.mime).header('Content-Disposition', fileContentDisposition('attachment', filename))
       .header('Content-Security-Policy', "default-src 'none'; sandbox").header('Referrer-Policy', 'no-referrer')

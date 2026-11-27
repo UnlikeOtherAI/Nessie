@@ -6,6 +6,7 @@ import {
   isLedgerEndpoint,
   type LedgerAttribution,
   type LedgerIdentityService,
+  type ModelMessage,
 } from '@nessie/runtime'
 
 import { recordModelUsage } from './model-usage-recorder.js'
@@ -22,9 +23,11 @@ export type OrganisationJsonCall = {
   provider: string
   systemComponent: string
   teamId: string
-  messages: Array<{ role: 'system' | 'user'; content: string }>
+  /** User turns may carry pictures when the resolved model reads them. */
+  messages: ModelMessage[]
   maxTokens: number
   temperature: number
+  signal?: AbortSignal
   /** Test seam; production always uses the egress-pinned runtime client. */
   createClient?: typeof createModelClient
 }
@@ -57,6 +60,7 @@ export const organisationChatJson = async (input: OrganisationJsonCall): Promise
       maxTokens: input.maxTokens,
       model: input.model,
       reasoningEffort: reasoningEffortForAgentEffort(input.effort),
+      signal: input.signal,
       temperature: input.temperature,
       usage: { ...input.attribution, systemComponent: input.systemComponent, teamId: input.teamId },
     })

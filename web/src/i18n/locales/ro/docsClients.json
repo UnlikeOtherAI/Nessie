@@ -6,6 +6,7 @@
       "<strong>Demo cu înregistrări de exemplu</strong> este un tur de 547 de ecrane cu date fictive. În registrul de casă al echipei înregistrați banii care au fost deja mișcați. Chiar și o înregistrare de transfer doar consemnează mișcarea în evidențele dumneavoastră."
     ],
     "items": [
+      "<financeClientBalance>Verifică soldul unui client</financeClientBalance>",
       "<financeAccounts>Verificați conturile și corectați tranzacțiile</financeAccounts>",
       "<financeCategories>Clasificați și etichetați tranzacțiile</financeCategories>",
       "<financeReceipts>Depuneți și contabilizați o chitanță de cheltuială</financeReceipts>",
@@ -46,7 +47,8 @@
     "after": [
       "Un administrator poate acorda separat permisiuni pentru adăugarea și editarea chitanțelor, înregistrarea cheltuielilor și anularea chitanțelor. Dacă secțiunea Finanțe oferă opțiunea de a redeschide un duplicat, se deschide chitanța pe care ați încărcat-o.",
       "Pentru a detalia o chitanță neînregistrată, deschideți <strong>Poziții</strong> și alegeți <strong>Adăugați linie de chitanță</strong> sau <strong>Editați liniile</strong>. Verificați ca liniile să însumeze suma chitanței salvate înainte de a o înregistra sau lega. Dacă același fișier a fost deja păstrat, alegeți <strong>Deschideți chitanța păstrată</strong> pentru a deschide originalul și a-i verifica detaliile.",
-      "Selectați fișierul original pentru a-l previzualiza sau descărca. Dacă prețul unitar tipărit include TVA, alegeți prețul cu TVA și introduceți prețul tipărit."
+      "Selectați fișierul original pentru a-l previzualiza sau descărca. Dacă prețul unitar tipărit include TVA, alegeți prețul cu TVA și introduceți prețul tipărit.",
+      "Când deschideți un bon fără categorie, Nessie îl citește cu modelul AI al echipei dvs. și sugerează una dintre categoriile dvs. de cheltuieli. Comparați sugestia cu originalul, apoi acceptați-o sau alegeți altă categorie. Categoria se aplică cheltuielii când o înregistrați sau o asociați. Adăugați mai întâi categorii de cheltuieli în <strong>Finanțe</strong> › <strong>Preferințe</strong>. Dacă fișierul nu poate fi citit sau nu este disponibil niciun model AI, alegeți dvs. categoria."
     ]
   },
   "financeReceiptMatching": {
@@ -69,7 +71,7 @@
   "financeBank": {
     "title": "Reconciliați un extras bancar",
     "steps": [
-      "Deschideți <strong>Finanțe</strong> › <strong>Reconciliere bancară</strong> › <strong>Import extras</strong>. Alegeți contul, introduceți data de sfârșit a extrasului și soldul de închidere al băncii, apoi atașați fișierul CSV original, în UTF-8.",
+      "Deschideți <strong>Finanțe</strong> › <strong>Reconciliere bancară</strong> › <strong>Import extras</strong>. Alegeți contul, introduceți data de sfârșit a extrasului și soldul de închidere al băncii, apoi atașați fișierul CSV original, în UTF-8. Poți deschide contul și din <strong>Conturi</strong>, apoi alege <strong>Reconciliere bancară</strong>. Același cont rămâne selectat în timpul importului și când revii.",
       "Folosiți coloanele <code>reference,date,description,amount</code>, datele în format <code>YYYY-MM-DD</code> și sumele cu punct zecimal. Folosiți sume pozitive pentru banii intrați și sume negative pentru banii ieșiți.",
       "Alegeți <strong>Verifică importul</strong> și controlați rândurile invalide, duplicate sau conflictuale. Corectați erorile din CSV și reluați importul. Deschideți o linie neasociată și alegeți <strong>Asociază tranzacția</strong> pentru o înregistrare din același cont, cu aceeași sumă cu semn.",
       "Alegeți <strong>Închide extrasul</strong> după ce toate liniile și tranzacțiile până la data de sfârșit sunt asociate și soldurile coincid. Pentru o corecție, folosiți <strong>Redeschide extrasul</strong> pe ultimul extras închis și introduceți un motiv. Puteți verifica istoricul și descărca originalul păstrat.",
@@ -96,6 +98,7 @@
     ]
   },
   "financeCashReports": {
+    "text": ["Exporturile noi includ soldurile de numerar la începutul și la sfârșitul perioadei. Stornările folosesc cursul de schimb de la data înregistrării inițiale. Limita de raportare a creanțelor urmează fusul orar al raportului."],
     "title": "Revizuiți rapoartele de numerar și înghețați un export pentru contabil",
     "steps": [
       "În <strong>Finanțe</strong>, găsiți <strong>Soldurile de numerar</strong> și alegeți <strong>Rapoarte</strong>. Setați <strong>De la</strong> și <strong>Până la</strong>, opțional alegeți o monedă de raportare și selectați <strong>Aplicați perioada</strong>.",
@@ -106,6 +109,12 @@
     "after": [
       "Exportul include detaliile extraselor bancare încheiate în perioada selectată și legăturile către originalele acestora. Include creanțele și facturile furnizorilor până la data de încheiere, atunci când sunt disponibile. Exportul enumeră secțiunile pe care nu le-a putut include. Pentru a descărca un export salvat care conține creanțe, aveți nevoie de acces la aceste înregistrări.",
       "Pentru o echipă cu creanțe înregistrate, puteți îngheța un export înainte de adăugarea unui cont de numerar. Aveți nevoie de permisiunea de a vedea și de a crea înregistrări de numerar și de a citi creanțele echipei."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Rapoarte contabile",
+    "text": [
+      "Deschide Finanțe → Rapoarte → Rapoarte contabile și alege o perioadă. Deschide un cont pentru a vedea înregistrările care formează soldul. Rapoartele și fișierele descărcate includ înregistrările contabile până la numărul afișat."
     ]
   },
   "financeReporting": {
@@ -129,12 +138,22 @@
       "Pentru a trimite prin e-mail PDF-ul fix din pregătirea numerotată, alegeți <strong>Trimiteți PDF-ul prin e-mail</strong> la data emiterii (UTC). Selectați o cutie poștală Mail partajată cu echipa și verificați destinatarul salvat, PDF-ul și mesajul. Alegeți <strong>Verificați e-mailul</strong>, apoi <strong>Trimiteți e-mailul</strong>. Dacă rezultatul nu este clar, alegeți <strong>Verificați starea trimiterii</strong>. Acceptarea de către serverul Mail înregistrează dovada transmiterii. Reveniți la pregătire pentru a confirma emiterea."
     ]
   },
+  "financeClientBalance": {
+    "title": "Verifică soldul unui client",
+    "text": [
+      "Deschide <strong>Clienți</strong>, selectează clientul, apoi deschide <strong>Finanțe</strong>.",
+      "<strong>Soldul facturilor</strong> arată suma rămasă de plată din facturile emise. <strong>Soldul net</strong> scade sumele disponibile și încă nealocate din încasările înregistrate și creditele aceluiași debitor. Fiecare monedă este afișată separat. Un sold net negativ este un credit în favoarea clientului. Dacă lipsesc înregistrările necesare, soldul net nu este disponibil.",
+      "O factură deschisă de 120 GBP și o încasare înregistrată și nealocată de 50 GBP pentru același debitor dau un sold al facturilor de 120 GBP și un sold net de 70 GBP.",
+      "Vezi restanțele în secțiunea <strong>Scadențe contractuale</strong>. Dacă sumele înregistrate permit o singură împărțire între partea contestată și cea necontestată, partea necontestată a cărei scadență a trecut apare ca restantă. Dacă sunt posibile mai multe împărțiri, cea a soldului rămas rămâne nedeterminată."
+    ]
+  },
   "financePayments": {
     "title": "Aplicați plățile și urmăriți facturile contestate",
     "steps": [
       "În <strong>Finanțe</strong> › <strong>Încasări și rambursări înregistrate</strong>, alegeți <strong>Înregistrați banii primiți</strong> pentru sumele deja încasate. Introduceți debitorul inițial, suma, moneda și data, apoi identificați extrasul sau chitanța originală. Verificați înregistrarea și confirmați-o.",
       "Deschideți chitanța și alegeți <strong>Alocați unei facturi</strong>. Selectați factura emisă și suma. Pentru a corecta o alocare, alegeți <strong>Anulați alocarea integrală</strong>, apoi realizați o nouă alocare, dacă este necesar. Folosiți <strong>Înregistrați o rambursare constatată</strong> pentru sumele restituite anterior, din suma nealocată.",
       "Deschideți o factură emisă în <strong>Facturi</strong>. Alegeți <strong>Înregistrați contestația</strong> și indicați suma, data, motivul și sursa. Când contestația este soluționată, alegeți <strong>Soluționați contestația</strong> și înregistrați data, motivul și sursa soluționării.",
+      "În <strong>Finanțe</strong> › <strong>Încasări și rambursări înregistrate</strong>, examinează cererile în așteptare pentru înregistrarea sumelor primite, aplicarea unei plăți sau a unui credit la o factură, anularea integrală a unei alocări ori înregistrarea unei rambursări deja efectuate. Verifică debitorul, suma și data, apoi confirmă sau respinge cererea. Dacă înregistrările contabile s-au schimbat, solicită o nouă revizuire.",
       "<strong>Calendarul contractual</strong> din <strong>Finanțe</strong> utilizează scadențele înregistrate, alocările și contestațiile pentru a indica ce este de plătit. Afișează datele și sumele convenite."
     ]
   },
@@ -348,7 +367,8 @@
   "financeGeneralLedger": {
     "title": "Registru contabil general",
     "text": [
-      "Deschide <strong>Finance › General ledger</strong> și alege moneda și data de început. Adaugă conturile și înregistrează soldurile inițiale la acea dată. Verifică documentele și cursurile de schimb înainte de înregistrare, stornează când e nevoie și închide perioada verificată."
+      "Deschide <strong>Finance › General ledger</strong> și alege moneda și data de început. Adaugă conturile și înregistrează soldurile inițiale la acea dată. Verifică documentele și cursurile de schimb înainte de înregistrare, stornează când e nevoie și închide perioada verificată.",
+      "Verifică propunerile programelor în registrul general. Verifică documentele neînregistrate înainte de închidere și înregistrează ajustările ulterioare într-o perioadă deschisă."
     ]
   }
 }

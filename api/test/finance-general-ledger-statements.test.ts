@@ -1,0 +1,138 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import test from 'node:test'
+import { PrismaClient } from '@prisma/client'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { GeneralLedgerJournalSchema, type GeneralLedgerCommand, type GeneralLedgerLine }
+  from '@nessie/schemas/finance-general-ledger'
+import { FinanceLedgerActivitySchema, FinanceLedgerStatementSchema } from '@nessie/schemas/finance-general-ledger-statements'
+import Fastify from 'fastify'
+import { registerGeneralLedgerRoutes } from '../src/routes/finance-general-ledger.js'
+import type { RouteDeps } from '../src/routes/types.js'
+import { createPolicyRule } from '../src/services/policy-rules.js'
+import { admitLocalFinanceHuman } from './finance-authority.fixture.js'
+
+test('posted journals tie all three statements and keep prior downloads and drill-down reproducible', {
+  skip: !process.env.DATABASE_URL,
+}, async t => {
+  const prisma = new PrismaClient()
+  t.after(() => prisma.$disconnect())
+  const user = await prisma.user.create({ data: { superAdmin: true } })
+  const org = await prisma.organization.create({ data: {} })
+  const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Statement handoff' } })
+  const team = await prisma.team.create({ data: { projectId: project.id } })
+  const other = await prisma.team.create({ data: { projectId: project.id } })
+  await prisma.organizationMember.create({ data: { organizationId: org.id, userId: user.id, role: 'member' } })
+  for (const teamId of [team.id, other.id]) {
+    await prisma.teamMember.create({ data: { teamId, userId: user.id } })
+    for (const action of ['view', 'create'] as const) await createPolicyRule(prisma, {
+      organizationId: org.id, scope: 'team', scopeId: teamId, resourceType: 'finance_cash', action,
+      effect: 'allow', createdBy: user.id, bindings: [{ actorType: 'user', actorId: user.id }],
+    })
+  }
+  const actorFor = (teamId: string) => admitLocalFinanceHuman(prisma, AuthorizedActionContextSchema.parse({
+    actor: { actorType: 'user', actorId: user.id }, tenant: { organizationId: org.id, teamId },
+    actionContext: { requestId: randomUUID() },
+  }))
+  let requestActor = await actorFor(team.id)
+  const app = Fastify()
+  t.after(() => app.close())
+  const deps = { prisma, requireActorContext: () => requestActor, requireUserActor: () => true,
+    allowedCorsOrigins: new Set(['https://nessie.test']), config: { mode: 'local' },
+    parseHeaderValue: (value: unknown) => typeof value === 'string' ? value : null,
+    isJsonContentType: () => true } as unknown as RouteDeps
+  registerGeneralLedgerRoutes(app, deps)
+  const base = '/api/finance/general-ledger'
+  const from = '2026-02-01', until = '2026-02-28'
+  const period = new URLSearchParams({ from, until })
+  const reports = base + '/reports'
+  const beforeSetup = await app.inject(reports + '?' + period)
+  assert.equal(beforeSetup.statusCode, 200, beforeSetup.body)
+  assert.equal(beforeSetup.json().data.statement, null)
+  const save = async (command: GeneralLedgerCommand): Promise<string> => {
+    const response = await app.inject({ method: 'POST', url: base,
+      headers: { origin: 'https://nessie.test', 'content-type': 'application/json' },
+      payload: { key: randomUUID(), command },
+    })
+    assert.equal(response.statusCode, 200, response.body)
+    return response.json().data.id
+  }
+  await save({ action: 'setup', currency: 'GBP', opensOn: '2026-01-01' })
+  const account = (code: string, name: string, kind: Extract<GeneralLedgerCommand, { action: 'account' }>['kind']) =>
+    save({ action: 'account', code, name, kind })
+  const bank = await account('1000', '=Bank', 'asset')
+  const debtor = await account('1100', 'Receivables', 'asset')
+  const vat = await account('2100', 'VAT payable', 'liability')
+  const payable = await account('2200', 'Trade payables', 'liability')
+  const equity = await account('3000', 'Contributed capital', 'equity')
+  const income = await account('4000', 'Sales', 'income')
+  const expense = await account('5000', 'Office expenses', 'expense')
+  const line = (accountId: string, side: GeneralLedgerLine['side'], amount: string): GeneralLedgerLine =>
+    ({ accountId, side, amount })
+  const post = (date: string, memo: string, lines: GeneralLedgerLine[],
+    kind: Extract<GeneralLedgerCommand, { action: 'post' }>['kind'] = 'manual') =>
+    save({ action: 'post', date, memo, lines, kind })
+  await post('2026-01-01', 'Opening balances', [line(bank, 'debit', '1000.00'), line(equity, 'credit', '1000.00')], 'opening')
+  await post('2026-01-31', 'January invoice', [line(debtor, 'debit', '120.00'),
+    line(income, 'credit', '100.00'), line(vat, 'credit', '20.00')], 'accrual')
+  const payment = await post(from, 'Part payment', [line(bank, 'debit', '60.00'), line(debtor, 'credit', '60.00')])
+  await post(until, 'February costs', [line(expense, 'debit', '40.00'), line(payable, 'credit', '40.00')], 'accrual')
+  const duplicate = await post('2026-02-20', 'Duplicate costs',
+    [line(expense, 'debit', '7.00'), line(payable, 'credit', '7.00')])
+  const correction = await save({ action: 'reverse', journalId: duplicate, date: '2026-02-21', memo: 'Removed the duplicate' })
+  await post('2026-03-01', 'March cash sale', [line(bank, 'debit', '200.00'), line(income, 'credit', '200.00')])
+  const read = async () => {
+    const result = await app.inject(reports + '?' + period)
+    assert.equal(result.statusCode, 200, result.body)
+    return FinanceLedgerStatementSchema.parse(result.json().data.statement)
+  }
+  const statement = await read()
+  assert.deepEqual(statement.trialBalance, { debit: '1160.00', credit: '1160.00' })
+  assert.deepEqual(statement.profitAndLoss, { income: '0.00', expense: '40.00', net: '-40.00' })
+  assert.deepEqual(statement.balanceSheet, { assets: '1120.00', liabilities: '60.00', equity: '1000.00',
+    priorEarnings: '100.00', periodEarnings: '-40.00', liabilitiesAndEquity: '1120.00' })
+  const pinned = new URLSearchParams({
+    from, until, bookId: statement.bookId, throughSequence: statement.throughSequence,
+  })
+  const download = (format: 'csv' | 'json') => app.inject(reports + '/exports/' + format + '?' + pinned)
+  const csv = await download('csv')
+  assert.equal(csv.statusCode, 200, csv.body)
+  assert.equal(csv.headers['cache-control'], 'private, no-store')
+  assert.ok(csv.body.startsWith('\ufeffstatement,'))
+  assert.match(csv.body, /"'=Bank"/)
+  assert.match(csv.body, /"trial_balance","total","","","","","GBP","1160\.00","1160\.00"/)
+  assert.match(csv.body, /"profit_and_loss","net","","","","","GBP","","","-40\.00"/)
+  assert.match(csv.body, /"balance_sheet","prior_earnings","","","","","GBP","","","100\.00"/)
+  assert.match(csv.body, /"balance_sheet","liabilities_and_equity","","","","","GBP","","","1120\.00"/)
+  assert.deepEqual((await download('json')).json(), statement)
+  const activityUrl = (id: string, mode: string) =>
+    reports + '/accounts/' + id + '?' + pinned + '&mode=' + mode
+  const bankDetail = await app.inject(activityUrl(bank, 'closing'))
+  assert.equal(bankDetail.statusCode, 200, bankDetail.body)
+  const bankActivity = FinanceLedgerActivitySchema.parse(bankDetail.json().data)
+  assert.equal(bankActivity.account.closingAmount, '1060.00')
+  assert.equal(bankActivity.entries.length, 2)
+  assert.equal(bankActivity.entries[0]?.journalId, payment)
+  const priorActivity = await app.inject(activityUrl(income, 'prior'))
+  assert.equal(FinanceLedgerActivitySchema.parse(priorActivity.json().data).entries[0]?.amount, '100.00')
+  const expenseDetail = await app.inject(activityUrl(expense, 'period'))
+  const expenseActivity = FinanceLedgerActivitySchema.parse(expenseDetail.json().data)
+  const reversal = expenseActivity.entries.find(entry => entry.journalId === correction)
+  assert.equal(reversal?.reversesId, duplicate)
+  assert.equal(reversal?.amount, '7.00')
+  const journal = async (id: string) => {
+    const response = await app.inject(base + '/journals/' + id + '?throughSequence=' + statement.throughSequence)
+    assert.equal(response.statusCode, 200, response.body)
+    return GeneralLedgerJournalSchema.parse(response.json().data).journal
+  }
+  assert.equal((await journal(correction)).reversesId, duplicate)
+  assert.equal((await journal(duplicate)).reversedById, correction)
+  await post(until, 'Late input for February', [line(expense, 'debit', '5.00'), line(payable, 'credit', '5.00')])
+  assert.equal((await read()).profitAndLoss.net, '-45.00')
+  assert.equal((await download('csv')).body, csv.body)
+  assert.deepEqual((await download('json')).json(), statement)
+  assert.equal((await app.inject(activityUrl(expense, 'period'))).body, expenseDetail.body)
+  requestActor = await actorFor(other.id)
+  assert.equal((await download('csv')).statusCode, 404)
+  assert.equal((await app.inject(activityUrl(bank, 'closing'))).statusCode, 404)
+})
