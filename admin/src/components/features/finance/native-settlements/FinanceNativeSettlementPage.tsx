@@ -40,6 +40,18 @@ export const FinanceNativeSettlementPage = ({ source: supplied }: { source?: Fin
     </PageBody>
   </div>
 }
+
+export const FinanceNativeCreditSettlements = ({ creditId, ledgerId, canUse }: {
+  creditId: string; ledgerId: string; canUse: () => boolean
+}) => {
+  const context = useSettlementContext()
+  if (context.isError || (context.data && context.data.ledgerId !== ledgerId))
+    return <SettlementState state="unavailable" retry={context.refetch} />
+  if (!context.data) return <SettlementState state="pending" />
+  return <SettlementDetail source={{ kind: 'credit', creditId }} context={context.data}
+    canUse={() => canUse() && context.canUse()} />
+}
+
 const SettlementDetail = ({ source, context, canUse }: { source: FinanceNativeAllocationSource;
   context: SettlementContext; canUse: () => boolean
 }) => {
@@ -78,7 +90,8 @@ const SettlementDetail = ({ source, context, canUse }: { source: FinanceNativeAl
       && Boolean(binding.selectors.evidencePicker),
   }, t)
   return <div className="grid min-w-0 gap-6" data-nessie-private>
-    <ReceiptFacts model={model} canUse={active} />
+    {source.kind === 'settlement' ? <ReceiptFacts model={model} canUse={active} />
+      : <SettlementDebtor destination={model.debtor} canUse={active} />}
     <SettlementOutcome journal={journal} />
     <SettlementCapacity data={data} />
     {context.effects === 'unavailable' ? <SettlementState state="effectsUnavailable" /> : null}

@@ -226,7 +226,7 @@
     "original": "Apre la fattura corretta.",
     "balance": "«{{allocated}}», «{{refunds}}» e «{{available}}». Un credito non usato non paga una fattura.",
     "pdf": "«{{pdf}}» salva il documento emesso.",
-    "allocation": "Le pagine di Finanze non hanno ancora un pulsante per allocare o rimborsare una nota di credito."
+    "allocation": "Apri la nota di credito emessa per assegnare l’importo disponibile a una fattura o registrare un rimborso già effettuato."
   },
   "invoicePreparations": {
     "summary": "Fatture numerate in attesa di emissione e quelle già emesse."
