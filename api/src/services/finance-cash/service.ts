@@ -35,14 +35,14 @@ async function apply(
     case 'entry':
       if (command.receiptId && command.categoryId) throw new FinanceCashError('invalid')
       if (command.receiptId) return postLegacyReceipt(tx, bookId, command.receiptId, command)
-      return postToCashAccount(tx, bookId, command, key)
+      return postToCashAccount(tx, bookId, command, key, actorId)
     case 'transfer': case 'schedule': return postToCashAccount(tx, bookId, command, key)
     case 'editSchedule': case 'postScheduled': case 'stopSchedule': case 'pauseSchedule': case 'resumeSchedule':
     case 'skipSchedule': return changeCashSchedule(tx, bookId, command, new Date(), key)
     case 'import': return importLegacyBankLines(tx, bookId, command)
     case 'statementImport': return importBankSource(tx, bookId, actorId, command.source)
     case 'statementClose': case 'statementReopen': case 'statementCorrect': return changeBankStatement(tx, bookId, actorId, command)
-    case 'match': return matchCashLine(tx, bookId, command)
+    case 'match': return matchCashLine(tx, bookId, command, actorId, key)
     case 'preferences': return (await tx.financeCashBook.update({
       where: { id: bookId }, data: { currency: command.currency, preferencesRevision: { increment: 1 } },
     })).id

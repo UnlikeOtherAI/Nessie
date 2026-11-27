@@ -32,7 +32,8 @@
     "title": "Categoritzar i etiquetar transaccions",
     "steps": [
       "Obriu <strong>Finances</strong> › <strong>Preferències</strong> per afegir, canviar el nom, arxivar o restaurar una categoria o etiqueta. Els elements arxivats es mantenen a les transaccions existents i no estan disponibles per a noves assignacions. Obriu una categoria o etiqueta per veure les transaccions corresponents.",
-      "A <strong>Transaccions</strong>, obriu una entrada per assignar-li categories i etiquetes. Per repartir-la entre categories, introduïu imports que sumin l’import original amb signe de la transacció, en la moneda de la transacció. L’entrada conserva un historial d’aquests canvis."
+      "A <strong>Transaccions</strong>, obriu una entrada per assignar-li categories i etiquetes. Per repartir-la entre categories, introduïu imports que sumin l’import original amb signe de la transacció, en la moneda de la transacció. L’entrada conserva un historial d’aquests canvis.",
+      "L’historial de categories i etiquetes mostra l’ID d’usuari de cada canvi nou."
     ]
   },
   "financeReceipts": {
@@ -69,7 +70,8 @@
       "Obriu <strong>Finances</strong> › <strong>Conciliació bancària</strong> › <strong>Importa l’extracte</strong>. Trieu el compte, introduïu la data de final de l’extracte i el saldo de tancament del banc, i adjunteu el CSV original en UTF-8.",
       "Utilitzeu les columnes <code>reference,date,description,amount</code>, les dates en format <code>YYYY-MM-DD</code> i els imports amb el punt com a separador decimal. Feu servir imports positius per als ingressos i imports negatius per a les despeses.",
       "Trieu <strong>Revisa la importació</strong> i comproveu les files no vàlides, duplicades o en conflicte. Corregiu els errors del CSV i torneu a provar la importació. Obriu una línia sense vincular i trieu <strong>Vincula la transacció</strong> per a un assentament del mateix compte amb el mateix import i el mateix signe.",
-      "Trieu <strong>Tanca l’extracte</strong> quan totes les línies i transaccions fins a la data final estiguin vinculades i els saldos coincideixin. Per fer una correcció, utilitzeu <strong>Reobre l’extracte</strong> a l’últim extracte tancat i introduïu-ne el motiu. Podeu revisar-ne l’historial i descarregar l’original conservat."
+      "Trieu <strong>Tanca l’extracte</strong> quan totes les línies i transaccions fins a la data final estiguin vinculades i els saldos coincideixin. Per fer una correcció, utilitzeu <strong>Reobre l’extracte</strong> a l’últim extracte tancat i introduïu-ne el motiu. Podeu revisar-ne l’historial i descarregar l’original conservat.",
+      "Obriu una línia de l’extracte i consulteu l’historial de conciliació per veure les transaccions abans i després del canvi, l’ID d’usuari i l’hora del canvi."
     ]
   },
   "financeTemplates": {

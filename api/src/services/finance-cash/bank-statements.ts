@@ -4,6 +4,7 @@ import {
   type FinanceCashCommand, type FinanceCashQuery, type FinanceCashRow, type FinanceCashStatement,
 } from '@nessie/schemas/finance-cash'
 import { normalizeFinanceMoney } from '../finance-money/index.js'
+import { appendBankMatchHistory, readBankMatchHistory } from './bank-match-history.js'
 import { assertCashPeriodOpen, latestClosedCashPeriod, readCashStatementPosition } from './bank-period.js'
 import { cashAmount, cashCurrency, cashDate, dayString, FinanceCashError } from './values.js'
 
@@ -105,6 +106,7 @@ export async function readBankReconciliation(tx: Db, bookId: string, q: FinanceC
         statementId: line.statement.id, filename: line.statement.filename,
         endDate: dayString(line.statement.endOn), row: line.sourceRow,
       } : undefined,
+      matchHistory: q.lineHistoryPage ? await readBankMatchHistory(tx, line.id, q.lineHistoryPage) : undefined,
       matchedEntry: line.entry
         ? { id: line.entry.id, description: line.entry.description, date: dayString(line.entry.bookedOn) }
         : undefined,
@@ -114,7 +116,7 @@ export async function readBankReconciliation(tx: Db, bookId: string, q: FinanceC
 }
 
 export async function matchCashLine(tx: Db, bookId: string,
-  { lineId, entryId, expectedEntryId }: Extract<FinanceCashCommand, { action: 'match' }>) {
+  { lineId, entryId, expectedEntryId }: Extract<FinanceCashCommand, { action: 'match' }>, actorId: string, key: string) {
   const line = await tx.financeCashStatementLine.findFirst({ where: { bookId, id: lineId },
     include: { statement: { select: { endOn: true, closed: true } }, entry: { select: { bookedOn: true } } } })
   if (!line) throw new FinanceCashError('not_found')
@@ -132,6 +134,8 @@ export async function matchCashLine(tx: Db, bookId: string,
       || (entry.matchedLine && entry.matchedLine.id !== line.id)) throw new FinanceCashError('conflict')
   }
   await tx.financeCashStatementLine.update({ where: { id: lineId }, data: { entryId } })
+  await appendBankMatchHistory(tx, { bookId, lineId, actorId, key,
+    previousEntryIds: line.entryId ? [line.entryId] : [], entryIds: entryId ? [entryId] : [] })
   return lineId
 }
 

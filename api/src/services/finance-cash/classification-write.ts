@@ -36,7 +36,7 @@ async function saveLabel(tx: Db, bookId: string, command: FinanceCashLabelComman
 }
 
 export async function saveClassification(
-  tx: Db, bookId: string, entryId: string, command: FinanceCashClassificationCommand,
+  tx: Db, bookId: string, entryId: string, command: FinanceCashClassificationCommand, actorId: string,
 ) {
   const entry = await tx.financeCashEntry.findUnique({ where: { bookId_id: { bookId, id: entryId } },
     select: { amount: true, transferKey: true, account: { select: { currency: true } },
@@ -79,7 +79,9 @@ export async function saveClassification(
     categoryIds: splits.map(part => part.categoryId), tagIds: tags.map(tag => tag.id) }
   await tx.financeCashClassification.upsert({ where: { bookId_entryId: { bookId, entryId } },
     create: { bookId, entryId, ...next }, update: next })
-  await tx.financeCashClassificationRevision.create({ data: { bookId, entryId, revision: next.revision, snapshot } })
+  await tx.financeCashClassificationRevision.create({
+    data: { bookId, entryId, revision: next.revision, snapshot, actorId },
+  })
   return entryId
 }
 
@@ -103,7 +105,7 @@ export async function saveCashClassificationChange(db: PrismaClient, actor: Auth
       const existing = await tx.financeCashMutation.findUnique({ where: { bookId_key: { bookId, key } } })
       if (existing && (existing.actorId !== actorId || existing.inputHash !== inputHash)) throw new FinanceCashError('conflict')
       const resultId = existing?.resultId ?? ('label' in change ? await saveLabel(tx, bookId, change.label)
-        : await saveClassification(tx, bookId, change.entryId, change.classification))
+        : await saveClassification(tx, bookId, change.entryId, change.classification, actorId))
       if (!existing) await tx.financeCashMutation.create({ data: { bookId, key, actorId, inputHash, resultId } })
       await access.consume(tx)
       return { key, resultId }

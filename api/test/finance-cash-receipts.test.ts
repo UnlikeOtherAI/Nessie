@@ -150,6 +150,18 @@ test('selected-team receipts preserve original bytes, post exactly once, and com
     assert.equal(matched.statusCode, 409)
     assert.equal(matched.json().error.code, 'FINANCE_CASH_MATCHED_RECEIPT')
     await save({ action: 'match', lineId, expectedEntryId: entryId, entryId: null })
+    const linePath = base + '?area=reconciliation&lineId=' + lineId
+    principal = reader
+    const oldClient = await app.inject(linePath)
+    assert.equal(oldClient.statusCode, 200, oldClient.body)
+    assert.equal(FinanceCashPageSchema.parse(oldClient.json().data).rows[0]?.matchHistory, undefined)
+    const audit = await app.inject(linePath + '&lineHistoryPage=1')
+    assert.equal(audit.statusCode, 200, audit.body)
+    const history = FinanceCashPageSchema.parse(audit.json().data).rows[0]?.matchHistory
+    assert.equal(history?.total, 2)
+    assert.equal(history?.rows[0]?.previousEntries[0]?.id, entryId)
+    assert.deepEqual(history?.rows[0]?.entries, [])
+    principal = actor
     const voidKey = randomUUID()
     assert.equal(saved(await send(voidReceipt, voidKey)), receiptId)
     assert.equal(saved(await send(voidReceipt, voidKey)), receiptId)
@@ -271,27 +283,7 @@ test('selected-team receipts preserve original bytes, post exactly once, and com
     assert.equal((await send({ ...editLines, expectedRevision: 4 })).statusCode, 409)
     assert.deepEqual((await app.inject(base + '/receipts/' + disputed + '/original')).rawPayload, png)
   } finally {
-    await app.close()
-    const books = await db.financeCashBook.findMany({ where: { organizationId: org.id }, select: { id: true } })
-    const bookIds = books.map(book => book.id)
-    const byBook = { bookId: { in: bookIds } }
-    try {
-      await db.financeCashStatementLine.deleteMany({ where: byBook })
-      const statements = await db.financeCashStatement.findMany({ where: byBook, select: { id: true } })
-      await db.financeCashStatementEvent.deleteMany({
-        where: { statementId: { in: statements.map(statement => statement.id) } },
-      })
-      await db.financeCashStatement.deleteMany({ where: byBook })
-      await db.financeCashEntry.deleteMany({ where: { ...byBook, reversesId: { not: null } } })
-      await db.financeCashEntry.deleteMany({ where: byBook })
-      await db.financeCashReceiptChange.deleteMany({ where: byBook })
-      await db.financeCashReceipt.deleteMany({ where: byBook })
-      await db.financeCashSupplier.deleteMany({ where: byBook })
-      await db.financeCashAccount.deleteMany({ where: byBook })
-      await db.financeCashMutation.deleteMany({ where: byBook })
-      await db.financeCashBook.deleteMany({ where: { id: { in: bookIds } } })
-      await db.organization.delete({ where: { id: org.id } })
-      await db.user.deleteMany({ where: { id: { in: [owner.id, viewer.id] } } })
-    } finally { await db.$disconnect() }
+    // Match evidence is append-only and belongs to this test's synthetic organisation.
+    try { await app.close() } finally { await db.$disconnect() }
   }
 })

@@ -22,7 +22,7 @@ export function useCashLabels(enabled = true) {
 export function useCashClassification(entryId: string, before?: number) {
   const api = useApiClient()
   const admission = useFinancePageAdmission()
-  const path = classificationPath(entryId) + (before === undefined ? '' : '?before=' + before)
+  const path = classificationPath(entryId) + '?attribution=true' + (before === undefined ? '' : '&before=' + before)
   return useFinancePageRead(['cash-classification', entryId, before ?? null], async () => {
     const result = FinanceCashClassificationSchema.parse(await api.get(path))
     if (result.organizationId !== admission.organizationId || result.teamId !== admission.teamId

@@ -32,7 +32,8 @@
     "title": "Clasificar y etiquetar transacciones",
     "steps": [
       "Abra <strong>Finanzas</strong> › <strong>Preferencias</strong> para añadir, renombrar, archivar o restaurar una categoría o etiqueta. Los elementos archivados permanecen en las transacciones existentes y no están disponibles para nuevas asignaciones. Abra una categoría o etiqueta para ver las transacciones correspondientes.",
-      "En <strong>Transacciones</strong>, abra un registro para asignarle categorías y etiquetas. Para repartirlo entre categorías, introduzca importes cuya suma sea igual al importe original con signo, en la moneda de la transacción. El registro conserva un historial de estos cambios."
+      "En <strong>Transacciones</strong>, abra un registro para asignarle categorías y etiquetas. Para repartirlo entre categorías, introduzca importes cuya suma sea igual al importe original con signo, en la moneda de la transacción. El registro conserva un historial de estos cambios.",
+      "El historial de categorías y etiquetas muestra el ID de usuario de cada cambio nuevo."
     ]
   },
   "financeReceipts": {
@@ -69,7 +70,8 @@
       "Abra <strong>Finanzas</strong> › <strong>Conciliación bancaria</strong> › <strong>Importar extracto</strong>. Elija la cuenta, introduzca la fecha de cierre del extracto y el saldo final del banco, y adjunte el CSV original en UTF-8.",
       "Use las columnas <code>reference,date,description,amount</code>, con fechas en formato <code>YYYY-MM-DD</code> e importes con punto decimal. Use importes positivos para las entradas de dinero y negativos para las salidas.",
       "Elija <strong>Revisar importación</strong> y compruebe las filas no válidas, duplicadas o en conflicto. Corrija los errores en el CSV y repita la importación. Abra una línea sin conciliar y elija <strong>Conciliar movimiento</strong> para seleccionar un asiento de la misma cuenta con el mismo importe, incluido su signo.",
-      "Elija <strong>Cerrar extracto</strong> cuando todas las líneas y movimientos hasta la fecha de cierre estén conciliados y los saldos coincidan. Para realizar una corrección, use <strong>Reabrir extracto</strong> sobre el último extracto cerrado e indique un motivo. Puede consultar su historial y descargar el original conservado."
+      "Elija <strong>Cerrar extracto</strong> cuando todas las líneas y movimientos hasta la fecha de cierre estén conciliados y los saldos coincidan. Para realizar una corrección, use <strong>Reabrir extracto</strong> sobre el último extracto cerrado e indique un motivo. Puede consultar su historial y descargar el original conservado.",
+      "Abre una línea del extracto y consulta el Historial de conciliación para ver las transacciones antes y después del cambio, el ID de usuario y la hora del cambio."
     ]
   },
   "financeTemplates": {
