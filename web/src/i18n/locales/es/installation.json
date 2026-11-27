@@ -1,7 +1,7 @@
 {
   "needs": {
-    "heading": "Qué necesitas antes de empezar",
-    "intro": "Esta guía está dirigida a clientes empresariales que despliegan la plataforma Nessie en la infraestructura de su organización. Para que los agentes trabajen en tu propio ordenador, <computers>instala Nessie Computer</computers> y conéctalo a tu equipo. Los despliegues empresariales necesitan los siguientes servicios. Para poner en marcha un despliegue con nuestro apoyo, escribe a <email/>.",
+    "heading": "Aloja la plataforma en infraestructura empresarial",
+    "intro": "Los clientes empresariales pueden desplegar la plataforma de Nessie en la infraestructura de su organización. Para obtener ayuda con el despliegue, escribe a <email/>. Para permitir que los agentes trabajen en tu propia máquina, <computers>instala Nessie Computer</computers> y conéctalo a tu equipo.",
     "items": [
       "<strong>PostgreSQL con <code>pgvector</code>.</strong> Es obligatorio y no se puede sustituir: las migraciones ejecutan <code>CREATE EXTENSION vector</code> y crean columnas <code>vector(1024)</code>. En producción se usa <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 y pnpm.</strong> Todos los Dockerfile de <code>infrastructure/docker/</code> se basan en <code>node:22-slim</code>, y el repositorio fija su gestor de paquetes en el <code>package.json</code> raíz (<code>pnpm@10.22.0</code>).",
@@ -94,12 +94,13 @@
   "signIn": {
     "mobileLaunch": "Al abrir Nessie en un teléfono o una tableta, verás una ilustración con cintas mientras se inicia la aplicación.",
     "heading": "Iniciar sesión",
-    "intro": "Nessie autentica a las personas mediante UnlikeOtherAI, que también gestiona la estructura de organizaciones y equipos. La página de acceso al panel muestra un único botón «Login / Register». Si Nessie te pide que inicies sesión al abrir la aplicación en el móvil, usa tu cuenta habitual.",
+    "intro": "En un teléfono o tableta, usa la misma cuenta de UnlikeOtherAI que utilizas con Nessie Cloud en el navegador.",
     "flow": "La integración usa un flujo config-JWT, no OIDC estándar: la API sirve un documento de configuración firmado con RS256 en <code>GET /api/auth/sso/config</code> y el JWKS correspondiente en <code>GET /.well-known/jwks.json</code>, ambos en el host de la API. La puesta en marcha se hace una sola vez: genera un par de claves RSA-2048 y configura <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> y <code>UOA_CONTACT_EMAIL</code>; pulsa el botón una vez para crear una solicitud de integración; pide que la aprueben, lo que envía a la dirección de contacto un enlace de un solo uso con el secreto de cliente; configura <code>UOA_CLIENT_SECRET</code> y reinicia la API. El <code>kid</code> debe ser único por dominio.",
     "iphoneDuo": "En el iPhone Duo, despliega y gira el teléfono para usar Nessie en vertical o en horizontal. La pantalla exterior se mantiene en vertical. La barra lateral muestra todas las secciones disponibles en ambas pantallas.",
     "switchHeading": "Cambiar de equipo",
     "switchSteps": "Selecciona el icono del equipo en Nessie y elige un equipo de la lista. Al cambiar de equipo, Nessie usa tu sesión actual. Si el equipo requiere que vuelvas a iniciar sesión, Nessie abre la página de inicio de sesión. Una marca de verificación indica tu equipo actual.",
-    "switchRecovery": "Espera a que desaparezca la barra de progreso antes de iniciar sesión o volver a intentarlo. Si aparece un error de conexión, espera e intenta abrir el equipo de nuevo. Vuelve a iniciar sesión solo cuando Nessie te lo pida. Si el equipo no está disponible, pide al administrador de tu organización que revise tu acceso."
+    "switchRecovery": "Espera a que desaparezca la barra de progreso antes de iniciar sesión o volver a intentarlo. Si aparece un error de conexión, espera e intenta abrir el equipo de nuevo. Vuelve a iniciar sesión solo cuando Nessie te lo pida. Si el equipo no está disponible, pide al administrador de tu organización que revise tu acceso.",
+    "enterpriseHeading": "Configura el inicio de sesión único de UnlikeOtherAI"
   },
   "domain": {
     "heading": "Configurar un dominio con TLS",
@@ -136,5 +137,25 @@
     "cloud": "Para una nube gestionada, el repositorio incluye un árbol Terraform en <code>infrastructure/terraform/</code> dirigido a Google Cloud: la API como servicio Cloud Run con al menos una instancia —mantiene un cliente <code>LISTEN</code> de Postgres persistente y ejecuta tareas de mantenimiento, por lo que reducirla a cero detiene la entrega en tiempo real—; el worker como grupo de workers de Cloud Run, porque no abre ningún puerto y un Service nunca estaría listo; un trabajo de migración que controla cada despliegue; Cloud SQL para PostgreSQL 17; y un bucket de GCS accesible mediante el backend compatible con S3.",
     "unwalked": "<strong>Esta ruta está escrita, pero no se ha probado.</strong> El repositorio lo indica claramente: no existe un proyecto de Google Cloud para ella, nada del árbol se ha planificado ni aplicado contra un proyecto real, la carga multiparte a GCS no se ha probado con un bucket real, el tipo de recurso de grupo de workers no está validado y el número de saltos de proxy de confianza es un valor provisional que hay que medir. El panel de administración y el sitio público ni siquiera están modelados allí. Úsala como punto de partida que debes verificar, no como un despliegue compatible.",
     "dataPage": "Dónde residen los datos de un despliegue, qué conserva el software y qué no conserva deliberadamente se explica en otra página: <eu>Hecho en la UE y dónde residen tus datos</eu>."
+  },
+  "hosted": {
+    "title": "Empieza a usar Nessie Cloud",
+    "text": [
+      "Usa Nessie Cloud en el navegador. Si alguien te ha invitado a un equipo existente, empieza con su invitación."
+    ],
+    "steps": [
+      "Selecciona <signIn><strong>Iniciar sesión</strong></signIn> en el sitio web de Nessie o abre tu invitación.",
+      "Inicia sesión mediante UnlikeOtherAI. Si te han invitado, usa la cuenta que coincide con la invitación.",
+      "Abre el equipo en el que quieres trabajar. Usa el icono del equipo para comprobar qué equipo está seleccionado."
+    ],
+    "after": [
+      "Para iniciar una organización independiente desde Nessie, abre el menú del equipo y elige <strong>Añadir un equipo o una familia</strong>. Selecciona <strong>Organización nueva</strong>, completa los datos y elige <strong>Crear organización</strong>. <people>La guía de Personas</people> explica cómo invitar a compañeros de equipo."
+    ]
+  },
+  "hostedRecovery": {
+    "title": "Encuentra el equipo al que te invitaron",
+    "text": [
+      "Si no puedes ver el equipo después de iniciar sesión, comprueba que has usado la cuenta invitada y vuelve a abrir la invitación original. Si sigues sin poder entrar, pide a la persona que te invitó que compruebe la dirección y tu acceso al equipo."
+    ]
   }
 }
