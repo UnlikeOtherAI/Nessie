@@ -30,7 +30,7 @@
       "Microsoft でサインインして同意します。Nessie に戻ると、アカウントが <strong>アカウント</strong> に表示されます。"
     ],
     "after": [
-      "あとからアクセス許可を追加するには、アカウントを開いて横の <strong>付与</strong> を選びます。<strong>ブロック</strong> を選ぶと Nessie でオフになります。"
+      "後でアクセスを変更するには、アカウントの<strong>権限</strong>を開きます。Microsoftに権限をリクエストするには<strong>許可</strong>を、Nessieでオフにするには<strong>ブロック</strong>を選びます。"
     ]
   },
   "products": {
@@ -77,6 +77,16 @@
       "ファイルは読み取られるだけで Nessie にはコピーされず、20 MB を超えるファイルは読み取られません。",
       "エージェントが変更するのは OneDrive のブックだけです。SharePoint のブックは読めますが、変更はできません。",
       "Nessie は Outlook のメールを読みますが、送信、移動、削除は決してしません。"
+    ]
+  },
+  "recovery": {
+    "title": "アクセスを復元するかMicrosoftアカウントを変更する",
+    "items": [
+      "アカウントに<strong>再承認が必要</strong>と表示された場合は、<strong>自分の設定 › 接続済みアカウント</strong>から開きます。<strong>ステータスとデータ</strong>で<strong>Microsoftにもう一度サインイン</strong>を選び、同じアカウントを使います。",
+      "権限に<strong>管理者の承認が必要</strong>と表示された場合は、Microsoft 365管理者に組織でNessieを承認してもらいます。その後<strong>権限</strong>に戻り、もう一度リクエストします。",
+      "<strong>ここでブロック</strong>とマークされた権限は、別のMicrosoftサインイン後もブロックされたままです。もう一度エージェントに使わせるには<strong>ブロックを解除</strong>を選びます。",
+      "別のアカウントを接続するには、<strong>アプリ › Microsoft 365</strong>を開き、<strong>別のMicrosoftアカウントでサインイン</strong>を選びます。",
+      "接続を削除するには、<strong>自分の設定 › 接続済みアカウント</strong>からアカウントを開き、<strong>ステータスとデータ</strong>で<strong>切断</strong>を選びます。MicrosoftでもNessieの権限を取り消すには、MicrosoftアカウントからNessieを削除します。"
     ]
   }
 }
