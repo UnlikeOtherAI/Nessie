@@ -53,6 +53,13 @@ above, then run `pnpm --filter @nessie/admin test:e2e:finance-journey`. On Maxis
 set `CHROMIUM_PATH` to the local Chrome or Edge executable if Playwright Chromium
 is unavailable. Use a fresh fixture run to start with untouched terms.
 
+For a read-only desktop and phone keyboard pass, run
+`node admin/e2e/finance-journey/assistive-controls.mjs` with the same ports and
+browser executable. It checks the receipt file-input tab order and cancels the
+upload. It applies a report period and verifies one date form remains, focus
+stays on Apply period, and Freeze export is reachable. The runner blocks and
+reports any Finance write attempt.
+
 ## Prepare, deliver and allocate
 
 The seeded UK issuer has an invoice series prefixed `J/` and a credit-note
