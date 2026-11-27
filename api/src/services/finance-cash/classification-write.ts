@@ -79,7 +79,9 @@ export async function saveClassification(
     categoryIds: splits.map(part => part.categoryId), tagIds: tags.map(tag => tag.id) }
   await tx.financeCashClassification.upsert({ where: { bookId_entryId: { bookId, entryId } },
     create: { bookId, entryId, ...next }, update: next })
-  await tx.financeCashClassificationRevision.create({ data: { bookId, entryId, revision: next.revision, snapshot, actorId } })
+  await tx.financeCashClassificationRevision.create({
+    data: { bookId, entryId, revision: next.revision, snapshot, actorId },
+  })
   return entryId
 }
 

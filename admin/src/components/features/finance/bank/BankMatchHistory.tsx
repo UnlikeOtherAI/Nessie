@@ -32,7 +32,8 @@ export function BankMatchHistory({ lineId, initial, openEntry }: {
                 {entries.map(entry => <li key={entry.id}>
                   <button type="button" onClick={() => openEntry(entry.id)}
                     className="min-h-11 text-start underline underline-offset-2">
-                    {entry.description} · {bankDate(entry.date, language)} · {bankAmount(entry.amount, entry.currency, language)}
+                    {entry.description} · {bankDate(entry.date, language)} ·{' '}
+                    {bankAmount(entry.amount, entry.currency, language)}
                   </button>
                 </li>)}
               </ul>}</dd>
