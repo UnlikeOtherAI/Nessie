@@ -74,7 +74,8 @@
       "Använd kolumnerna <code>reference,date,description,amount</code>, datum i formatet <code>YYYY-MM-DD</code> och belopp med decimalpunkt. Använd positiva belopp för pengar in och negativa belopp för pengar ut.",
       "Välj <strong>Granska import</strong> och kontrollera ogiltiga, dubbla eller motstridiga rader. Rätta felen i CSV-filen och försök importera igen. Öppna en omatchad rad och välj <strong>Matcha transaktion</strong> för en post på samma konto med samma belopp och samma tecken.",
       "Välj <strong>Stäng kontoutdrag</strong> när alla rader och transaktioner fram till slutdatumet är matchade och saldona stämmer. För att göra en korrigering, använd <strong>Öppna kontoutdrag igen</strong> på det senast stängda kontoutdraget och ange en anledning. Du kan granska dess historik och ladda ner det sparade originalet.",
-      "Öppna en kontoutdragsrad och granska transaktionerna före och efter ändringen, användar-ID:t och tidpunkten i matchningshistoriken."
+      "Öppna en kontoutdragsrad och granska transaktionerna före och efter ändringen, användar-ID:t och tidpunkten i matchningshistoriken.",
+      "Öppna länken till förslaget från det anslutna programmet. Kontrollera raderna på kontoutdraget eller saldona och godkänn eller avvisa ändringen."
     ]
   },
   "financeTemplates": {

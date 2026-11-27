@@ -55,3 +55,19 @@ matched. Ledger postings and match changes through the closing
 date require reopening. Reopen the latest closed statement first. Closing,
 reopening and corrections keep append-only history with the recorded balance.
 Editing statement details leaves the original source bytes intact.
+
+## Changes proposed by a connected program
+
+A paired program cannot import, close, reopen or correct a statement itself.
+Sending one of those commands through `nessie_finance_cash_save` opens a
+proposal for the person who approved the credential, in the selected team, and
+changes nothing. Import proposals wait on the **Bank reconciliation** list; the
+others wait on their statement. The review shows the lines or balances the change
+would record. Approving runs the ordinary statement writer as that person and
+completes the proposal in the same transaction. It is refused when the reviewed
+facts have changed, when the program's grant has ended or when the person lacks
+the cash link permission. The person can decline and the program can cancel.
+`api/test/mcp-finance-db.test.ts` drives this over `/mcp` and the person's
+routes. A program can save a single match with `match`. A `matchGroup` request
+opens the exact bank line for a person to combine transactions or remove that
+group. The line's match history shows what the person saved.

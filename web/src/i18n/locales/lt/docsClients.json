@@ -74,7 +74,8 @@
       "Naudokite stulpelius <code>reference,date,description,amount</code>, datas formatu <code>YYYY-MM-DD</code>, o sumas rašykite su dešimtainiu tašku. Teigiamos sumos žymi pinigų įplaukas, neigiamos – pinigų išmokas.",
       "Pasirinkite <strong>Peržiūrėti importą</strong> ir patikrinkite negaliojančias, dublikuotas ar prieštaringas eilutes. Ištaisykite klaidas CSV faile ir pakartokite importą. Atidarykite neatitinkančią eilutę ir pasirinkite <strong>Susieti operaciją</strong> – tos pačios sąskaitos įrašą su tokia pačia suma su ženklu.",
       "Pasirinkite <strong>Uždaryti išrašą</strong>, kai visos eilutės ir operacijos iki pabaigos datos susietos ir likučiai sutampa. Norėdami ką nors ištaisyti, naudokite <strong>Atidaryti išrašą iš naujo</strong> naujausiame uždarytame išraše ir nurodykite priežastį. Galite peržiūrėti jo istoriją ir atsisiųsti išsaugotą originalą.",
-      "Atidarykite išrašo eilutę ir susiejimo istorijoje peržiūrėkite operacijas prieš pakeitimą ir po jo, naudotojo ID bei pakeitimo laiką."
+      "Atidarykite išrašo eilutę ir susiejimo istorijoje peržiūrėkite operacijas prieš pakeitimą ir po jo, naudotojo ID bei pakeitimo laiką.",
+      "Atidarykite prijungtos programos pasiūlymo nuorodą. Patikrinkite banko išrašo eilutes arba likučius, tada patvirtinkite arba atmeskite pakeitimą."
     ]
   },
   "financeTemplates": {

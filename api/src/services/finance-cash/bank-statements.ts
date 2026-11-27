@@ -3,7 +3,7 @@ import {
   FinanceCashStatementEventActionSchema, FINANCE_CASH_PAGE_SIZE,
   type FinanceCashCommand, type FinanceCashQuery, type FinanceCashRow, type FinanceCashStatement,
 } from '@nessie/schemas/finance-cash'
-import { normalizeFinanceMoney } from '../finance-money/index.js'
+import { financeMoneyToMinorUnits, normalizeFinanceMoney } from '../finance-money/index.js'
 import { appendBankMatchHistory, readBankMatchHistory } from './bank-match-history.js'
 import { assertCashPeriodOpen, latestClosedCashPeriod, readCashStatementPosition } from './bank-period.js'
 import { cashAmount, cashCurrency, cashDate, dayString, FinanceCashError } from './values.js'
@@ -134,6 +134,7 @@ export async function matchCashLine(tx: Db, bookId: string,
   const expected = command.action === 'match' ? linked(command.expectedEntryId) : command.expectedEntryIds
   const line = await tx.financeCashStatementLine.findFirst({ where: { bookId, id: lineId },
     include: { statement: { select: { endOn: true, closed: true } },
+      account: { select: { currency: true } },
       entries: { select: { id: true, bookedOn: true } } } })
   if (!line) throw new FinanceCashError('not_found')
   const { accountId } = line
@@ -146,15 +147,18 @@ export async function matchCashLine(tx: Db, bookId: string,
     const entries = await tx.financeCashEntry.findMany({ where: { bookId, accountId, id: { in: entryIds } },
       select: { amount: true, bookedOn: true, matchedLineId: true, reversedBy: { select: { id: true } } } })
     if (entries.length !== entryIds.length) throw new FinanceCashError('not_found')
-    let total = new Prisma.Decimal(0)
+    const currency = cashCurrency(line.account.currency)
+    const units = (amount: Prisma.Decimal) =>
+      financeMoneyToMinorUnits({ currency, amount: cashAmount(currency, amount) })
+    let total = 0n
     for (const entry of entries) {
       if (entry.reversedBy) throw new FinanceCashError('reversed_entry')
       await assertCashPeriodOpen(tx, bookId, accountId, entry.bookedOn)
       if ((line.statement && entry.bookedOn > line.statement.endOn)
         || (entry.matchedLineId && entry.matchedLineId !== line.id)) throw new FinanceCashError('conflict')
-      total = total.plus(entry.amount)
+      total += units(entry.amount)
     }
-    if (!total.equals(line.amount)) throw new FinanceCashError('conflict')
+    if (total !== units(line.amount)) throw new FinanceCashError('conflict')
   }
   if (sameEntries(previous, entryIds)) return lineId
   await tx.financeCashEntry.updateMany({ where: { bookId, accountId, matchedLineId: lineId, id: { notIn: entryIds } },
@@ -167,23 +171,26 @@ export async function matchCashLine(tx: Db, bookId: string,
   return lineId
 }
 
-export async function changeBankStatement(tx: Db, bookId: string, actorId: string,
-  command: Extract<FinanceCashCommand, { action: 'statementClose' | 'statementReopen' | 'statementCorrect' }>) {
+type StatementDecision = Extract<FinanceCashCommand,
+  { action: 'statementClose' | 'statementReopen' | 'statementCorrect' }>
+
+/** Every rule a statement decision must satisfy now, and what it would record. Reads only. */
+export async function checkStatementChange(tx: Db, bookId: string, command: StatementDecision) {
   const statement = await tx.financeCashStatement.findFirst({ where: { id: command.statementId, bookId },
     select: statementSelect })
   if (!statement) throw new FinanceCashError('not_found')
   const { id, accountId, endOn, closingAmount, revision } = statement
   const close = command.action === 'statementClose'
-  const correct = command.action === 'statementCorrect'
   const reopen = command.action === 'statementReopen'
   if (revision !== command.expectedRevision || statement.closed !== reopen) throw new FinanceCashError('conflict')
   const closedUntil = await latestClosedCashPeriod(tx, bookId, accountId)
   if (closedUntil && (reopen ? endOn < closedUntil : endOn <= closedUntil)) throw new FinanceCashError('closed_period')
-  const nextEndOn = correct ? cashDate(command.endDate) : endOn
-  const nextClosing = correct ? new Prisma.Decimal(normalizeFinanceMoney({
+  const corrected = command.action === 'statementCorrect'
+  const nextEndOn = corrected ? cashDate(command.endDate) : endOn
+  const nextClosing = corrected ? new Prisma.Decimal(normalizeFinanceMoney({
     currency: cashCurrency(statement.account.currency), amount: command.closingAmount,
   }).amount) : closingAmount
-  if (correct) {
+  if (corrected) {
     if (nextEndOn < statement.account.openedOn || (closedUntil && nextEndOn <= closedUntil)) throw new FinanceCashError('invalid')
     if (nextEndOn.valueOf() === endOn.valueOf() && nextClosing.equals(closingAmount)) throw new FinanceCashError('invalid')
     if (await tx.financeCashStatementLine.findFirst({ where: { statementId: id,
@@ -193,6 +200,14 @@ export async function changeBankStatement(tx: Db, bookId: string, actorId: strin
   const position = await readCashStatementPosition(tx, bookId, accountId, nextEndOn, nextClosing)
   if (close && (position.unmatched || position.unmatchedEntries || !position.difference.isZero()))
     throw new FinanceCashError('conflict')
+  return { statement, nextEndOn, nextClosing, position }
+}
+
+export async function changeBankStatement(tx: Db, bookId: string, actorId: string, command: StatementDecision) {
+  const { statement, nextEndOn, nextClosing, position } = await checkStatementChange(tx, bookId, command)
+  const { id, endOn, closingAmount, revision } = statement
+  const close = command.action === 'statementClose'
+  const correct = command.action === 'statementCorrect'
   await tx.financeCashStatement.update({ where: { id }, data: {
     revision: revision + 1, closed: close, endOn: nextEndOn, closingAmount: nextClosing,
   } })

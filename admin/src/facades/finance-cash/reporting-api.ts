@@ -20,7 +20,7 @@ export function useReportingPreferences(query: FinanceReportingQuery) {
       || result.page !== query.page)
       throw new Error('Finance preferences scope mismatch')
     return result
-  }, true, { renewInPlace: true })
+  }, true)
 }
 
 export const saveReportingPreferences = (api: ApiClient, command: FinanceReportingCommand, canUse: () => boolean) =>

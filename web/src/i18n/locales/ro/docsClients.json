@@ -74,7 +74,8 @@
       "Folosiți coloanele <code>reference,date,description,amount</code>, datele în format <code>YYYY-MM-DD</code> și sumele cu punct zecimal. Folosiți sume pozitive pentru banii intrați și sume negative pentru banii ieșiți.",
       "Alegeți <strong>Verifică importul</strong> și controlați rândurile invalide, duplicate sau conflictuale. Corectați erorile din CSV și reluați importul. Deschideți o linie neasociată și alegeți <strong>Asociază tranzacția</strong> pentru o înregistrare din același cont, cu aceeași sumă cu semn.",
       "Alegeți <strong>Închide extrasul</strong> după ce toate liniile și tranzacțiile până la data de sfârșit sunt asociate și soldurile coincid. Pentru o corecție, folosiți <strong>Redeschide extrasul</strong> pe ultimul extras închis și introduceți un motiv. Puteți verifica istoricul și descărca originalul păstrat.",
-      "Deschide un rând din extras și consultă istoricul reconcilierilor pentru a vedea tranzacțiile înainte și după modificare, ID-ul utilizatorului și ora modificării."
+      "Deschide un rând din extras și consultă istoricul reconcilierilor pentru a vedea tranzacțiile înainte și după modificare, ID-ul utilizatorului și ora modificării.",
+      "Deschide linkul către propunerea programului conectat. Verifică pozițiile din extrasul bancar sau soldurile, apoi aprobă ori respinge modificarea."
     ]
   },
   "financeTemplates": {

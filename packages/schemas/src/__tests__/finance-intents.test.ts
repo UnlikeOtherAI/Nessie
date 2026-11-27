@@ -20,7 +20,7 @@ test('every cash command has exactly one side', () => {
 
 test('recording money, sign-off and every legal or payable change stay with the person', () => {
   for (const action of ['account', 'reverseEntry', 'entry', 'transfer', 'postReceipt', 'voidReceipt', 'import',
-    'statementImport', 'statementClose', 'statementReopen', 'statementCorrect', 'postScheduled']) {
+    'statementImport', 'statementClose', 'statementReopen', 'statementCorrect', 'matchGroup', 'postScheduled']) {
     assert.equal(isFinanceProgramCashAction(action), false, action)
   }
   assert.equal(isFinanceProgramCashAction('toString'), false)
@@ -36,6 +36,9 @@ test('recording money, sign-off and every legal or payable change stay with the 
 test('a record page without its record opens the record’s list', () => {
   assert.equal(financePagePath('receipt', 'a b'), '/finance/live/cash/receipts/a%20b')
   assert.equal(financePagePath('receipt'), '/finance/live/cash/receipts')
+  assert.equal(financePagePath('statement', 's'), '/finance/live/cash/reconciliation/s?tab=statements')
+  assert.equal(financePagePath('statement'), '/finance/live/cash/reconciliation')
+  assert.equal(financePagePath('bankLine', 'line'), '/finance/live/cash/reconciliation/line')
   assert.equal(financePagePath('invoicePreparation'), '/finance/live/invoices/preparations')
   assert.equal(financePagePath('books', 'ignored'), '/apps')
   for (const [page, path] of Object.entries(FINANCE_PAGE_PATHS)) {

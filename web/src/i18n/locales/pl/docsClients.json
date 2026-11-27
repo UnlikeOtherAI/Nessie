@@ -74,7 +74,8 @@
       "Użyj kolumn <code>reference,date,description,amount</code>, dat w formacie <code>YYYY-MM-DD</code> oraz kwot z kropką dziesiętną. Używaj dodatnich kwot dla wpływów i ujemnych kwot dla wypływów.",
       "Wybierz <strong>Sprawdź import</strong> i zweryfikuj wiersze nieprawidłowe, zduplikowane lub sprzeczne. Popraw błędy w pliku CSV i ponów import. Otwórz niedopasowaną pozycję i wybierz <strong>Dopasuj transakcję</strong> dla wpisu na tym samym koncie o tej samej kwocie ze znakiem.",
       "Wybierz <strong>Zamknij wyciąg</strong>, gdy wszystkie pozycje i transakcje do daty końcowej są dopasowane, a salda się zgadzają. Aby wprowadzić korektę, użyj <strong>Otwórz wyciąg ponownie</strong> na najnowszym zamkniętym wyciągu i podaj powód. Możesz przeglądać jego historię i pobrać zachowany oryginał.",
-      "Otwórz pozycję wyciągu i w historii dopasowań sprawdź transakcje przed zmianą i po niej, identyfikator użytkownika oraz czas zmiany."
+      "Otwórz pozycję wyciągu i w historii dopasowań sprawdź transakcje przed zmianą i po niej, identyfikator użytkownika oraz czas zmiany.",
+      "Otwórz link do propozycji z połączonego programu. Sprawdź pozycje wyciągu lub salda, a następnie zatwierdź albo odrzuć zmianę."
     ]
   },
   "financeTemplates": {

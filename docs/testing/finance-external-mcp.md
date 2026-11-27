@@ -44,7 +44,7 @@ Names below omit the common `nessie_finance_` prefix. This inventory describes t
 | Home and capabilities | `overview`, `operation_list` | Check that capabilities distinguish current credential scopes, the person's policy and a feature unavailable for the selected team. |
 | Accounts, transactions, schedules and templates | `cash_list`, `cash_save`, `change_get` | Account creation, entries, transfers, reversals and posting scheduled entries route to the person. Check each allowed command and its immutable readback. |
 | Categories and tags | `classification_get`, `label_save`, `classification_save` | Check label listing and revisions, and the path from the current receipt category into a posted transaction. |
-| Receipts and statements | `receipt_get`, `receipt_match_list`, `cash_list`, `cash_save`, `file_get`, `change_get`, `statement_review`, `proposal_get`, `proposal_cancel` | Receipt posting has a correlated proposal. Voiding and the statement import, correction, close and reopen steps need their own effect and recovery bindings. |
+| Receipts and statements | `receipt_get`, `receipt_match_list`, `cash_list`, `cash_save`, `file_get`, `change_get`, `statement_review`, `proposal_get`, `proposal_cancel` | Receipt posting and statement import, correction, close and reopen have correlated proposals. Voiding needs its own effect and recovery binding. |
 | Suppliers and bills | `cash_list`, `cash_save`, `payable_get`, `handoff_get` | Creating a supplier can use cash commands. Bill creation, credit, payment and adjustment reversal route to the person. Verify exact bill/revision and related movement after the person acts. |
 | Reports, exchange rates and preferences | `reporting_get`, `reporting_save`, `conversion_preview`, `report_get`, `report_export`, `report_download`, `change_get` | Verify operation readback and export download grants independently. Compare frozen outputs after a later write. |
 | Clients and books | `client_capability_get`, `client_search`, `client_get`, `handoff_get` | Verify the Finance-qualified reference against the draft workflow. Books declaration, retirement and the namespace/provider setup require the human-controlled route. Confirm whether the candidate reports their current and historical state. |
@@ -70,6 +70,12 @@ Run the receipt protocol acceptance test with Node 24 and the repository-pinned 
 On Maxis, the receipt test passed over Streamable HTTP using the MCP SDK and a disposable migrated PostgreSQL database. `tools/list` exposed the runners. Calls to `section_get` exposed the Finance command schemas. Calls through the write runner returned one proposal for an unchanged retry. The signed person route recorded the expense once. A subsequent `proposal_get` and `receipt_get` returned the same expense ID and the receipt read showed one posting event. The current connection could recover the original and completed effect. The sibling-team and revoked connection could not read protected results. A revoked sponsor and a changed economic review both prevented posting. The test makes no direct tool-handler calls. The database is used separately to verify audit metadata and the stored human actor.
 
 The receipt posting proposal identifies the frozen receipt, account, date, amount, original hash and required reviewer. The person opens **Finance → Receipts**, selects the receipt and chooses whether to **Record expense** or **Decline**. The signed decision names the immutable intent hash. `proposal_get` returns a pending, completed, declined, cancelled or expired state. Completion includes the canonical operation key and linked expense ID. Other person-only workflows require their own proposal and effect bindings.
+
+Statement import, close, reopen and correction are bound the same way through
+`cash_save`. Import proposals are reviewed on **Finance → Bank reconciliation**,
+the others on their statement. Completion names the statement. [Bank statement
+adapter](../../api/src/services/finance-bank-proposals.ts), [bank
+reconciliation](finance-bank-reconciliation.md)
 
 ## Register a correlated Finance operation
 

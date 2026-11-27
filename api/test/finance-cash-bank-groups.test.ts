@@ -33,7 +33,7 @@ test('a bank line combines exact movements once, and a quiet period needs no inv
     const write = (command: FinanceCashCommand, key = randomUUID()) => saveFinanceCash(db, actor, key, command)
     const read = (filters: object) => readFinanceCash(db, actor,
       FinanceCashQuerySchema.parse({ area: 'reconciliation', ...filters }))
-    const open = async (name: string, currency: 'GBP' | 'JPY', amount: string) => (await write({
+    const open = async (name: string, currency: 'GBP' | 'JPY' | 'KWD', amount: string) => (await write({
       action: 'account', name, date: '2024-01-01', opening: { currency, amount } })).resultId
     const main = await open('Main', 'GBP', '1000')
     const yen = await open('Yen', 'JPY', '10000')
@@ -127,6 +127,19 @@ test('a bank line combines exact movements once, and a quiet period needs no inv
     const repeated = statement(main, '845', '2024-05-31', csv('T-2,2024-04-02,Second transfer,-50.00'))
     assert.deepEqual((await review(repeated)).review.rows.map(row => row.duplicate), [true])
     await assert.rejects(write({ action: 'statementImport', source: repeated }), { code: 'conflict' })
+
+    const dinars = await open('Dinars', 'KWD', '0')
+    const deposits = []
+    for (const amount of ['499999999999999999.999', '500000000000000000.000']) {
+      deposits.push((await write({ action: 'entry', accountId: dinars, amount, date: '2024-02-05',
+        description: 'Deposit', receiptId: null, supplierId: null })).resultId)
+    }
+    const large = '999999999999999999.999'
+    const exactStatement = (await write({ action: 'statementImport',
+      source: statement(dinars, large, '2024-02-29', csv('KWD-1,2024-02-05,Combined deposit,' + large)) })).resultId
+    const exactLine = (await read({ statementView: 'unmatched', statementId: exactStatement })).rows[0]!
+    await write(group(exactLine.id, deposits))
+    assert.equal((await view(exactStatement)).canClose, true, 'A three-decimal group retains every minor unit')
   } finally {
     // Match evidence is append-only and belongs to this test's synthetic organisation.
     await db.$disconnect()

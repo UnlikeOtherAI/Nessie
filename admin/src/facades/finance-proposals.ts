@@ -7,6 +7,13 @@ import { useFinancePageAdmission, useFinancePageRead } from './finance-page-read
 
 type Proposal = { id: string; organizationId: string; teamId: string; intentHash: string; status: string }
 
+/** The `channels` namespace words for each proposal state. */
+export const financeProposalStatusKey = {
+  pending: 'child.approvalGate.statusPending', completed: 'child.approvalGate.statusApproved',
+  declined: 'child.approvalGate.statusRejected', cancelled: 'child.approvalGate.statusCancelled',
+  expired: 'child.approvalGate.statusExpired',
+} as const
+
 /** The owning Finance record supplies its strict review schema and record match. */
 export function useFinanceProposalReview<T extends Proposal>({
   key, listPath, proposalId, schema, matches, onCompleted,

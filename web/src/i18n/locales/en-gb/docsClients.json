@@ -74,7 +74,8 @@
       "Use the columns <code>reference,date,description,amount</code>, dates in <code>YYYY-MM-DD</code>, and amounts with a decimal point. Use positive amounts for money in and negative amounts for money out.",
       "Choose <strong>Review import</strong> and check any invalid, duplicate or conflicting rows. Correct errors in the CSV and retry the import. Open an unmatched line and choose <strong>Match transaction</strong> for an entry in the same account with the same signed amount.",
       "Choose <strong>Close statement</strong> once all lines and transactions through the end date are matched and the balances agree. To make a correction, use <strong>Reopen statement</strong> on the latest closed statement and enter a reason. You can review its history and download the retained original.",
-      "Open a statement line and use Match history to review the transactions before and after each change, the user ID and the time of the change."
+      "Open a statement line and use Match history to review the transactions before and after each change, the user ID and the time of the change.",
+      "Open the proposal link from the connected program. Check the bank lines or balances, then approve or decline the change."
     ]
   },
   "financeTemplates": {
