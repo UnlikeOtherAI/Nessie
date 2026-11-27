@@ -19,14 +19,14 @@ const hash = (value: unknown) => createHash('sha256').update(JSON.stringify(valu
 type Amounts = [string, string, string]
 /** Number and finalize documents through the same selected-team services the reader consumes. */
 export async function nativeReadFixture(t: TestContext, registered = true,
-  options: { authorityLifetimeSeconds?: number } = {}) {
+  options: Parameters<typeof createFinanceDraftFixture>[0] = {}, country: 'GB' | 'CZ' = 'GB') {
   const f = await createFinanceDraftFixture(options); t.after(f.close)
   const client = new Client({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 3000 })
   await client.connect(); t.after(async () => { await client.query('ROLLBACK'); await client.end() })
   await client.query("SET timezone='UTC'; SET lock_timeout='3s'; SET statement_timeout='8s'")
   const ledgerId = randomUUID(), issuerId = randomUUID()
   const issuer = nativeReadIssuer({ organizationId: f.org.id, teamId: f.team.id, issuerId,
-    configurationVersion: 1 }, registered)
+    configurationVersion: 1 }, registered, country)
   const { configuration, commercialProfile, policies } = issuer
   const transaction = async <T>(work: () => Promise<T>): Promise<T> => {
     await client.query('BEGIN ISOLATION LEVEL READ COMMITTED')
@@ -168,7 +168,7 @@ export async function nativeReadFixture(t: TestContext, registered = true,
       bindings: [{ actorType: 'user', actorId: f.state.actor.actor.actorId }] })
     grants.set(resourceType, grant.id)
   }
-  return { f, files, client, ledgerId, issuerId, invoiceSeries, creditSeries, policies, action, invoice, credit,
+  return { f, files, client, ledgerId, issuerId, issuer, invoiceSeries, creditSeries, policies, action, invoice, credit,
     settlement, allocate, reverse, refund, remap, grants,
     reads: createFinanceNativeReadService(f.prisma), actor: f.state.actor, snapshot: { ledgerId } }
 }

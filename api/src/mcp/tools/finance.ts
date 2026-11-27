@@ -1,7 +1,12 @@
 import type { McpToolDefinition } from '../tool-context.js'
 import { financeCashTools } from './finance-cash.js'
+import { financeDocumentArtifactTool, financeDocumentPdfPrepareTool } from './finance-document-artifacts.js'
+import { financeDocumentEvidenceTool } from './finance-document-evidence.js'
+import { financeDocumentMailTools } from './finance-document-mail.js'
+import { financeDocumentProposalTools } from './finance-document-proposals.js'
 import { financeDocumentTools } from './finance-documents.js'
 import { financeDebtAdjustmentProposalTools } from './finance-debt-adjustment-proposals.js'
+import { financeIssuerProposalTool, financeIssuerReconcileTool } from './finance-issuer-proposals.js'
 import { financeOverviewTools } from './finance-overview.js'
 import { financeNativeProposalTools } from './finance-native-proposals.js'
 import { financeProposalTools } from './finance-proposals.js'
@@ -19,9 +24,16 @@ export const financeTools = (): McpToolDefinition[] => [
   ...financeOverviewTools(),
   ...financeCashTools(),
   ...financeProposalTools(),
+  financeIssuerProposalTool(),
+  financeIssuerReconcileTool(),
   ...financeNativeProposalTools(),
   ...financeDebtAdjustmentProposalTools(),
   ...financeReportTools(),
   ...financeRecordTools(),
   ...financeDocumentTools(),
+  ...financeDocumentProposalTools(),
+  financeDocumentArtifactTool(),
+  financeDocumentPdfPrepareTool(),
+  financeDocumentEvidenceTool(),
+  ...financeDocumentMailTools(),
 ]

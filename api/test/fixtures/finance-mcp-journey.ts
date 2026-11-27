@@ -11,8 +11,13 @@ import { Client } from 'pg'
 import type { AgentAccessScope } from '@prisma/client'
 import { loadConfig } from '@nessie/config'
 import { attributionFromActorContext, type HumanAuthorityAdmission, type HumanAuthorityScope } from '@nessie/runtime'
-import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, FinanceDraftContentSchema } from '@nessie/schemas'
 import { nativeReadFixture } from '../finance-native-read.fixture.js'
+import { nativeReadCommercialContent } from '../finance-native-read-evidence.fixture.js'
+import { finalizeFixtureInvoice, ticketStatement } from '../finance-native-custody.fixture.js'
+import { financeFixtureLifecycle } from '../finance-native-fixture-files.js'
+import type { FinanceNativeMutationResult } from '@nessie/schemas'
+import type { FinanceNativeLegalFinalize } from '@nessie/schemas/finance-native-legal'
 import { createFinanceHumanAuthority } from '../finance-authority.fixture.js'
 import { createMcpFinanceRuntime } from '../../src/mcp/finance-runtime.js'
 import { createRequestHelpers } from '../../src/lib/request-helpers.js'
@@ -32,6 +37,7 @@ import { createPolicyRule } from '../../src/services/policy-rules.js'
 import { linkTaskAttachments } from '../../src/services/task-attachments.js'
 import { taskActorFromContext } from '../../src/services/task-labels.js'
 import { issueJourneySession, journeyLifetime, registerFinanceJourneyBrowser } from './finance-journey-session.js'
+import { journeyRecipient, openFinanceJourneyMailbox } from './finance-journey-mail.js'
 
 /**
  * A local companion for the Finance MCP endpoint: the production authentication
@@ -65,9 +71,19 @@ const freePort = () => new Promise<number>((done, failed) => {
 
 type Cleanup = (work: () => unknown) => void
 
-type FinanceMcpFixtureOptions = { port?: number; browserOrigin?: string }
+type FinanceMcpFixtureOptions = { port?: number; browserOrigin?: string; localMailbox?: boolean }
+type NativeFixture = Awaited<ReturnType<typeof nativeReadFixture>>
+async function seedNativeDocuments(native: NativeFixture) {
+  const invoice = await native.invoice()
+  const credit = await native.credit(invoice, ['10.00', '2.00', '12.00'])
+  const settlement = await native.settlement('50.00')
+  const allocation = await native.allocate(invoice.id, settlement.id, '50.00')
+  return { invoiceId: invoice.id, draftId: invoice.request.draftId,
+    creditId: credit.id, settlementId: settlement.id, allocationId: allocation.id }
+}
 
-const openCompanion = async (options: FinanceMcpFixtureOptions, after: Cleanup) => {
+const openCompanion = async <T extends object>(options: FinanceMcpFixtureOptions, after: Cleanup,
+  seed: (native: NativeFixture) => Promise<T>, country: 'GB' | 'CZ') => {
   assert.ok(financeMcpDbAvailable && new URL(process.env.DATABASE_URL!).hostname === loopback,
     'The Finance MCP companion requires an exclusive loopback clients_finance_journey database')
   assert.ok(!process.env.CI && process.env.NODE_ENV !== 'production', 'The Finance MCP companion is local-only')
@@ -75,18 +91,17 @@ const openCompanion = async (options: FinanceMcpFixtureOptions, after: Cleanup) 
   // Registered first so it runs last, even when removing the synthetic organization is refused.
   let disconnect: (() => Promise<void>) | undefined
   after(() => disconnect?.())
-  const native = await nativeReadFixture(lifetime, true, { authorityLifetimeSeconds: journeyLifetime })
+  const contact = options.localMailbox ? { id: 'finance-mcp-recipient', name: 'Synthetic accounts',
+    email: journeyRecipient } : undefined
+  const native = await nativeReadFixture(lifetime, true, { authorityLifetimeSeconds: journeyLifetime,
+    journeyContact: contact }, country)
   const { f, files } = native
   const { prisma, org, team, sibling, state } = f
   disconnect = () => prisma.$disconnect()
   const actor = state.actor
   const userId = actor.actor.actorId
 
-  // Committed native documents the program may only read.
-  const invoice = await native.invoice()
-  const credit = await native.credit(invoice, ['10.00', '2.00', '12.00'])
-  const settlement = await native.settlement('50.00')
-  const allocation = await native.allocate(invoice.id, settlement.id, '50.00')
+  const seeded = await seed(native)
 
   const grants = {
     finance_cash: ['view', 'create', 'link'], finance_draft: ['view', 'create', 'edit', 'revoke'],
@@ -98,6 +113,7 @@ const openCompanion = async (options: FinanceMcpFixtureOptions, after: Cleanup) 
     effect: 'allow', createdBy: userId, bindings: [{ actorType: 'user', actorId: userId }],
   })
   for (const action of grants.finance_cash) await allow(team.id, 'finance_cash', action)
+  await allow(team.id, 'finance_issuer', 'admin')
   for (const action of ['create', 'link', 'revoke']) await allow(team.id, 'finance_settlement', action)
   for (const action of ['edit', 'assign']) await allow(team.id, 'finance_invoice', action)
   for (const resourceType of Object.keys(grants) as (keyof typeof grants)[])
@@ -159,9 +175,16 @@ const openCompanion = async (options: FinanceMcpFixtureOptions, after: Cleanup) 
 
   const drafts = createFinanceDraftService({ prisma, fileService: files, clients: f.service,
     crmEndpoint: f.serviceDeps.deepCrm.mcpUrl })
-  const reviewed = financeReviewedFor(f.serviceDeps, files, { encryptionSecret: f.serviceDeps.encryptionKeyRing })
+  const mailDirectory = resolve(repo, '.artifacts', 'finance-mcp')
+  if (contact) await mkdir(mailDirectory, { recursive: true })
+  const mailbox = contact ? await openFinanceJourneyMailbox({ prisma, organizationId: org.id, teamId: team.id,
+    localPath: await mkdtemp(join(mailDirectory, 'smtp-')), encryption: f.serviceDeps.encryptionKeyRing }) : undefined
+  if (mailbox) after(mailbox.close)
+  const reviewed = financeReviewedFor(f.serviceDeps, files,
+    mailbox?.mail ?? { encryptionSecret: f.serviceDeps.encryptionKeyRing })
   if (options.browserOrigin) registerFinanceJourneyBrowser(app, f, session, port)
-  registerFinanceCashRoutes(app, deps, () => reviewed.settlements, () => reviewed.association)
+  registerFinanceCashRoutes(app, deps, () => reviewed.settlements, () => reviewed.lifecycle, () => reviewed.delivery,
+    () => reviewed.association)
   registerFinanceClientRoutes(app, deps, f.service)
   registerFinanceDraftRoutes(app, deps, drafts)
   registerFinanceNativeRoutes(app, deps, { reviewed: () => reviewed, delivery: () => reviewed.delivery })
@@ -220,6 +243,23 @@ const openCompanion = async (options: FinanceMcpFixtureOptions, after: Cleanup) 
     { taskId: ticket.id, attachmentIds: [attachment.id] })
   assert.ok('attachments' in linked, 'The evidence file must be linked through the ordinary ticket writer')
 
+  const invoiceInput = (value: string, date: string) => {
+    const request = f.request('record-1', value)
+    const content = nativeReadCommercialContent(request.content, date, true, country === 'CZ' ? 'CZK' : 'GBP', country)
+    return { ...request, content: contact ? FinanceDraftContentSchema.parse({ ...content,
+      deliveryContact: { role: 'person', reference: { ...f.reference, nativeObjectId: state.personObjectId,
+        nativeRecordId: contact.id }, name: { value: contact.name, source: { kind: 'entered' } },
+      email: { value: contact.email, source: { kind: 'entered' } } } }) : content }
+  }
+  const prepareLegalFixture = (kind: 'invoice' | 'credit', documentId: string,
+    finalizeVia: (command: FinanceNativeLegalFinalize) => Promise<FinanceNativeMutationResult>,
+    recordVia?: Parameters<typeof finalizeFixtureInvoice>[0]['recordVia']) =>
+    finalizeFixtureInvoice({ prisma, files, actor, kind, ledgerId: native.ledgerId, documentId,
+      lifecycle: financeFixtureLifecycle(f.serviceDeps, files), finalizeVia, recordVia, ticketId: ticket.id, format: 'pdf',
+      locale: country === 'CZ' ? 'cs-CZ' : 'en-GB' })
+  const storeLegalOriginal = (statement: Parameters<typeof ticketStatement>[4]) =>
+    ticketStatement(prisma, files, actor, ticket.id, statement)
+
   /** Hold the audit chain so a test can end access while an answer waits to be recorded. */
   const lockAudit = async () => {
     const holder = new Client({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 3000 })
@@ -243,9 +283,11 @@ const openCompanion = async (options: FinanceMcpFixtureOptions, after: Cleanup) 
 
   return { origin, mcpUrl: origin + '/mcp', adminOrigin, organizationId: org.id, teamId: team.id,
     siblingTeamId: sibling.id, tokens, credentialIds, browserToken: session.token, person, accountId,
-    supplierId, ledgerId: native.ledgerId, invoiceId: invoice.id, draftId: invoice.request.draftId,
-    creditId: credit.id, settlementId: settlement.id, allocationId: allocation.id,
+    supplierId, ledgerId: native.ledgerId, ...seeded,
     companyObjectId: state.companyObjectId, personObjectId: state.personObjectId,
+    invoiceInput, prepareLegalFixture, storeLegalOriginal, mailbox, issuer: native.issuer,
+    invoiceSeries: native.invoiceSeries,
+    creditSeries: native.creditSeries,
     evidence: { ticketId: ticket.id, attachmentId: attachment.id },
     draftContent: f.content, debtorReference: f.reference, crmState: state, prisma,
     authorize, humanAuthority, lockAudit,
@@ -254,7 +296,8 @@ const openCompanion = async (options: FinanceMcpFixtureOptions, after: Cleanup) 
 }
 
 /** Everything opened is closed again, including after a failure part-way through setup. */
-export const openFinanceMcpFixture = async (options: FinanceMcpFixtureOptions = {}) => {
+const openFixture = async <T extends object>(options: FinanceMcpFixtureOptions,
+  seed: (native: NativeFixture) => Promise<T>, country: 'GB' | 'CZ') => {
   const cleanups: (() => unknown)[] = []
   const close = async () => {
     // Newest first: the server, then the databases and files it served. Synthetic history is partly
@@ -262,12 +305,16 @@ export const openFinanceMcpFixture = async (options: FinanceMcpFixtureOptions = 
     for (const work of cleanups.splice(0).reverse()) await Promise.resolve().then(work).catch(() => undefined)
   }
   try {
-    return { ...await openCompanion(options, work => { cleanups.push(work) }), close }
+    return { ...await openCompanion(options, work => { cleanups.push(work) }, seed, country), close }
   } catch (error) {
     await close()
     throw error
   }
 }
+export const openFinanceMcpFixture = (options: FinanceMcpFixtureOptions = {}) =>
+  openFixture(options, seedNativeDocuments, 'GB')
+export const openFinanceMcpDocumentFixture = (country: 'GB' | 'CZ' = 'GB') =>
+  openFixture({}, async () => ({}), country)
 
 const main = async () => {
   const port = Number(process.env.NESSIE_API_PORT)

@@ -41,6 +41,7 @@ export type FinanceToolSession = {
 }
 type FinanceTool = Omit<McpToolDefinition, 'run'> & {
   scopes: readonly AgentAccessScope[]
+  recovery?: string
   run: (session: FinanceToolSession, input: Record<string, unknown>) => Promise<unknown>
 }
 
@@ -55,10 +56,10 @@ const EVIDENCE_UNAVAILABLE = {
   code: 'FINANCE_EVIDENCE_UNAVAILABLE', error: 'This answer could not be recorded, so nothing is returned. Retry.',
 }
 /** A committed change is never reported as refused: its receipt is read again once access is current. */
-const receiptWithheld = (reason: unknown) => ({
+const receiptWithheld = (reason: unknown, recovery?: string) => ({
   code: 'FINANCE_RECEIPT_WITHHELD', reason,
-  error: 'The change may be saved, and its result cannot be released now. When access is current, check it with '
-    + 'nessie_finance_change_get, or nessie_finance_draft_get with receiptKey. Never send it under a new key.',
+  error: recovery ?? ('The change may be saved, and its result cannot be released now. When access is current, check it with '
+    + 'nessie_finance_change_get, or nessie_finance_draft_get with receiptKey. Never send it under a new key.'),
 })
 
 export class FinanceSourceChanged extends Error {}
@@ -192,7 +193,7 @@ const runFinanceTool = async (context: McpToolContext, tool: FinanceTool, input:
   try { await recordEvidence(session, tool, input, result) }
   catch (error) {
     console.error(`[mcp] Finance evidence for ${tool.name} was not written`, error)
-    return committed ? receiptWithheld('evidence_unavailable') : EVIDENCE_UNAVAILABLE
+    return committed ? receiptWithheld('evidence_unavailable', tool.recovery) : EVIDENCE_UNAVAILABLE
   }
   // Nothing may be awaited between these checks and the answer.
   try {
@@ -201,7 +202,7 @@ const runFinanceTool = async (context: McpToolContext, tool: FinanceTool, input:
   } catch (error) {
     const refusal = financeRefusal(error)
     if (!refusal) throw error
-    return committed ? receiptWithheld(refusal.code) : refusal
+    return committed ? receiptWithheld(refusal.code, tool.recovery) : refusal
   }
   return result
 }
