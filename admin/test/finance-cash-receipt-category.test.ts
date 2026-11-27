@@ -51,6 +51,8 @@ test('entered facts that disagree with the original are named, never replaced', 
   assert.match(amount!, /^cash\.receiptCategory\.amountDiffers .*15.* GBP \| .*12\.5.* GBP$/)
   assert.equal(date, 'cash.receiptCategory.dateDiffers 14 Jan 2024 | 15 Jan 2024')
   assert.deepEqual(rest, [])
+  assert.deepEqual(model({ suggestion: suggested({ read, current: false }) })!.warnings, [],
+    'a reading of an earlier input is not compared')
 })
 
 test('each unavailable state says why and leaves the next step', () => {
