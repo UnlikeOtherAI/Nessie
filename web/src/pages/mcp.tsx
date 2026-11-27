@@ -4,6 +4,7 @@
 import { useCopy } from '../i18n/catalog'
 import { LocalLink } from '../i18n/paths'
 import { Rich } from '../i18n/rich'
+import { GuideSection } from './guide-section'
 
 /** Scope names are protocol identifiers, so they stay here; the catalog keys the words about each. */
 const scopes = [
@@ -59,41 +60,44 @@ export const McpPage = () => {
   const { outbound, inbound } = copy
   return (
     <>
-      <h2>{copy.whatIs.heading}</h2>
+      <h2 id="mcp-overview">{copy.whatIs.heading}</h2>
       <p>{copy.whatIs.body}</p>
 
-      <h2>{copy.bothSides.heading}</h2>
+      <h2 id="connection-directions">{copy.bothSides.heading}</h2>
       <p>{copy.bothSides.intro}</p>
       <List items={copy.bothSides.items} />
 
       <hr />
 
-      <h2>{outbound.heading}</h2>
+      <h2 id="connect-an-mcp-server">{outbound.heading}</h2>
 
-      <h3>{outbound.objects.heading}</h3>
+      <GuideSection copy={copy.connectService} id="connect-a-service-in-apps" level={3} />
+      <GuideSection copy={copy.reconnectService} id="repair-a-service-connection" level={3} />
+
+      <h3 id="catalogue-and-instances">{outbound.objects.heading}</h3>
       <p>{outbound.objects.intro}</p>
       <List items={outbound.objects.items} />
       <p><Rich text={outbound.objects.appStore} /></p>
       <p><Rich text={outbound.objects.discovery} /></p>
 
-      <h3>{outbound.transports.heading}</h3>
+      <h3 id="transports">{outbound.transports.heading}</h3>
       <p><Rich text={outbound.transports.http} /></p>
       <p><Rich text={outbound.transports.stdio} /></p>
 
-      <h3>{outbound.authentication.heading}</h3>
+      <h3 id="server-authentication">{outbound.authentication.heading}</h3>
       <p><Rich text={outbound.authentication.methods} /></p>
       <p><Rich text={outbound.authentication.apiKey} /></p>
       <p><Rich text={outbound.authentication.oauth} /></p>
       <p>{outbound.authentication.personal}</p>
 
-      <h3>{outbound.credentials.heading}</h3>
+      <h3 id="secret-storage">{outbound.credentials.heading}</h3>
       <p><Rich text={outbound.credentials.body} /></p>
 
-      <h3>{outbound.reach.heading}</h3>
+      <h3 id="connection-scope">{outbound.reach.heading}</h3>
       <p><Rich text={outbound.reach.scopes} /></p>
       <p><Rich text={outbound.reach.who} /></p>
 
-      <h3>{outbound.tools.heading}</h3>
+      <h3 id="give-an-agent-a-tool">{outbound.tools.heading}</h3>
       <p><Rich text={outbound.tools.projection} /></p>
       <p><Rich text={outbound.tools.status} /></p>
       <p>{outbound.tools.whoMayCall}</p>
@@ -101,7 +105,7 @@ export const McpPage = () => {
       <p><Rich text={outbound.tools.grants} /></p>
       <p><Rich text={outbound.tools.wrongPlace} /></p>
 
-      <h3>{outbound.approvals.heading}</h3>
+      <h3 id="tool-approvals">{outbound.approvals.heading}</h3>
       <p><Rich text={outbound.approvals.body} /></p>
       <p>{outbound.approvals.intro}</p>
       <List items={outbound.approvals.items} />
@@ -165,7 +169,7 @@ export const McpPage = () => {
 
       <hr />
 
-      <h2>{inbound.heading}</h2>
+      <h2 id="connect-an-outside-app">{inbound.heading}</h2>
       <p>
         <Rich
           tags={{ connect: (children) => <LocalLink to="/docs/connect">{children}</LocalLink> }}
@@ -173,13 +177,13 @@ export const McpPage = () => {
         />
       </p>
 
-      <h3>{inbound.credential.heading}</h3>
+      <h3 id="connection-identity">{inbound.credential.heading}</h3>
       <p>{inbound.credential.intro}</p>
       <p><Rich text={inbound.credential.notIdentity} /></p>
       <p>{inbound.credential.liveness}</p>
       <p><Rich text={inbound.credential.token} /></p>
 
-      <h3>{inbound.connect.heading}</h3>
+      <h3 id="authorisation-flows">{inbound.connect.heading}</h3>
       <p><Rich text={inbound.connect.browser} /></p>
       <p>{inbound.connect.device}</p>
       <ol>
@@ -189,11 +193,11 @@ export const McpPage = () => {
       </ol>
       <p><Rich text={inbound.connect.humanStep} /></p>
 
-      <h3>{inbound.discovery.heading}</h3>
+      <h3 id="discovery">{inbound.discovery.heading}</h3>
       <p><Rich text={inbound.discovery.chain} /></p>
       <p><Rich text={inbound.discovery.alias} /></p>
 
-      <h3>{inbound.scopes.heading}</h3>
+      <h3 id="scopes-and-tools">{inbound.scopes.heading}</h3>
       <p><Rich text={inbound.scopes.intro} /></p>
       <table>
         <thead>
@@ -214,17 +218,17 @@ export const McpPage = () => {
       <p>{inbound.scopes.missingScope}</p>
       <p>{inbound.scopes.trackers}</p>
 
-      <h3>{inbound.publishing.heading}</h3>
+      <h3 id="publishing-approval">{inbound.publishing.heading}</h3>
       <p><Rich text={inbound.publishing.rule} /></p>
       <p><Rich text={inbound.publishing.approval} /></p>
       <p><Rich text={inbound.publishing.noScope} /></p>
       <p><Rich text={inbound.publishing.identities} /></p>
 
-      <h3>{inbound.revoking.heading}</h3>
+      <h3 id="revoke-a-connection">{inbound.revoking.heading}</h3>
       <p><Rich text={inbound.revoking.list} /></p>
       <p>{inbound.revoking.audit}</p>
 
-      <h3>{inbound.gaps.heading}</h3>
+      <h3 id="limits">{inbound.gaps.heading}</h3>
       <p>{inbound.gaps.intro}</p>
       <List items={inbound.gaps.items} />
     </>
