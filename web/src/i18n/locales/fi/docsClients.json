@@ -3,7 +3,8 @@
     "title": "Tiimin talouden hallinta",
     "text": [
       "Valitse tiimi ja avaa <strong>Talous</strong> päävalikosta. Jokaisella tiimillä on omat tietueensa. Tiimin roolisi määrää, mitä voit nähdä ja muuttaa.",
-      "<strong>Demo esimerkkitiedoilla</strong> on 547-näkymän esittely kuvitteellisella datalla. Tiimin kassakirjaan kirjataan rahaliikenne, joka on jo tapahtunut. Myös siirtokirjaus kirjaa liikkeen ainoastaan omaan kirjanpitoosi."
+      "<strong>Demo esimerkkitiedoilla</strong> on 547-näkymän esittely kuvitteellisella datalla. Tiimin kassakirjaan kirjataan rahaliikenne, joka on jo tapahtunut. Myös siirtokirjaus kirjaa liikkeen ainoastaan omaan kirjanpitoosi.",
+      "Jos yhdistetty ohjelma pyytää muuttamaan Xero-kirjanpidon omistusta, avaa <strong>Sovellukset</strong> › <strong>Xero</strong> › <strong>Yleiskatsaus</strong>. Valitse tiimin yhteys ja tarkista Xero-organisaatio. Vahvista tai hylkää pyyntö. Nessien talous toimii myös ilman Xeroa."
     ],
     "items": [
       "<financeClientBalance>Tarkista asiakkaan saldo</financeClientBalance>",

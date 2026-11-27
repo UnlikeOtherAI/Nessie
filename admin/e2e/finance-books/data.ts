@@ -1,6 +1,6 @@
 import { ApiClientError, type ApiClient } from '@nessie/client-core'
-import { AppDetailRecordSchema, type FinanceBooksConfigure, type FinanceBooksPreparation,
-  type FinanceBooksSetup } from '@nessie/schemas'
+import { APPROVAL_ACTIONS, AppDetailRecordSchema, FinanceBooksOwnershipDecisionSchema, type FinanceBooksConfigure,
+  type FinanceBooksOwnershipProposal, type FinanceBooksPreparation, type FinanceBooksSetup } from '@nessie/schemas'
 import { makeMe } from '../live-entitlements/data'
 
 export const BOOKS_CONNECTION = '20000000-0000-4000-8000-000000000001'
@@ -18,6 +18,15 @@ export const makeBooksUiFixture = (mode = 'ready', organizationRole = 'member') 
     connection: { id: BOOKS_CONNECTION, label: 'Xero', version: BOOKS_CONNECTION },
     books: { id: BOOKS_ID, name: 'Synthetic studio books' }, binding: null, canAdmin: mode !== 'adminDenied',
     financialReadEnabled: false }
+  const proposal: FinanceBooksOwnershipProposal = {
+    id: '50000000-0000-4000-8000-000000000001', key: '50000000-0000-4000-8000-000000000002',
+    organizationId: setup.organizationId, teamId: setup.teamId, approverId: '50000000-0000-4000-8000-000000000003',
+    operation: APPROVAL_ACTIONS.financeBooksDeclare, intentHash: 'a'.repeat(64),
+    expiresAt: new Date(Date.now() + 120_000).toISOString(), status: 'pending', receipt: null,
+    review: { organizationId: setup.organizationId, teamId: setup.teamId, connectionId: BOOKS_CONNECTION,
+      connectionVersion: BOOKS_CONNECTION, generationId: null, state: 'unconfigured',
+      financialReadEnabled: false, source: 'person_reviews_provider' },
+  }
   const app = AppDetailRecordSchema.parse({ id: BOOKS_CONNECTION, slug: 'xero', name: 'xero', displayName: 'Xero', aliases: [],
     state: 'connected', authMethod: 'oauth2', distribution: 'remote', categories: ['finance'],
     primaryCategory: 'finance', appSource: 'nessie_catalog', trustLevel: 'verified', tags: [],
@@ -64,6 +73,9 @@ export const makeBooksUiFixture = (mode = 'ready', organizationRole = 'member') 
       if (path === '/api/teams') return [{ id: me.context.teamId, name: 'Synthetic team' },
         ...(mode === 'teamHomonyms' ? [{ id: BOOKS_CONNECTION_ALT, name: 'Synthetic team' }] : [])]
       if (path === '/api/apps/xero') return app
+      if (path === '/api/finance/proposals/' + proposal.id && mode === 'proposal') return structuredClone(proposal)
+      if (source(path, '/proposals')) return mode === 'proposal' && proposal.status === 'pending'
+        ? [structuredClone(proposal)] : []
       const id = source(path)
       if (id) { fail(); const value = structuredClone(setups.get(id)!)
         if (readBarrier) await readBarrier
@@ -86,6 +98,22 @@ export const makeBooksUiFixture = (mode = 'ready', organizationRole = 'member') 
         current.binding!.retiredAt = new Date().toISOString()
         return { binding: structuredClone(current.binding), replayed: false, financialReadEnabled: false }
       }
+      if (mode === 'proposal' && source(path, '/proposals/' + proposal.id + '/decision')) {
+        const input = FinanceBooksOwnershipDecisionSchema.parse(body)
+        if (input.intentHash !== proposal.intentHash) throw new Error('Incorrect ownership intent')
+        if (input.decision === 'declined') proposal.status = 'declined'
+        else {
+          if (input.preparationId !== BOOKS_ID || input.exclusiveSalesOwnership !== true)
+            throw new Error('Incorrect ownership preparation')
+          const acceptedAt = new Date().toISOString()
+          setup.binding = { generationId: BOOKS_GENERATION, connectionId: BOOKS_CONNECTION,
+            nativeBooksId: BOOKS_ID, acceptedAt, retiredAt: null }
+          proposal.status = 'completed'
+          proposal.receipt = { generationId: BOOKS_GENERATION, connectionId: BOOKS_CONNECTION,
+            acceptedAt, retiredAt: null, financialReadEnabled: false }
+        }
+        return structuredClone(proposal)
+      }
       throw Error('Unexpected synthetic POST ' + path)
     },
     put: async (path: string, body: FinanceBooksConfigure) => {
@@ -98,7 +126,7 @@ export const makeBooksUiFixture = (mode = 'ready', organizationRole = 'member') 
       return { binding: structuredClone(current.binding), replayed: false, financialReadEnabled: false }
     },
   } as unknown as ApiClient
-  return { me, app, setup, setups, client, state,
+  return { me, app, setup, setups, client, state, proposal,
     holdRead: () => { readBarrier = new Promise(done => { releaseRead = done }) },
     releaseRead: () => { readBarrier = null; releaseRead() },
     holdPrepare: () => { prepareBarrier = new Promise(done => { releasePrepare = done }) },

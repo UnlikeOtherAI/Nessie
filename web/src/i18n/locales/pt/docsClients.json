@@ -3,7 +3,8 @@
     "title": "Gerir as finanças da equipa",
     "text": [
       "Selecione a sua equipa e abra <strong>Finanças</strong> no menu principal. Cada equipa tem os seus próprios registos. O seu acesso nessa equipa determina o que pode ver e alterar.",
-      "A <strong>Demonstração com registos de exemplo</strong> é um percurso de 547 ecrãs com dados fictícios. No livro de caixa da equipa, regista os movimentos de dinheiro que já ocorreram. Mesmo um lançamento de transferência apenas regista o movimento nos seus registos."
+      "A <strong>Demonstração com registos de exemplo</strong> é um percurso de 547 ecrãs com dados fictícios. No livro de caixa da equipa, regista os movimentos de dinheiro que já ocorreram. Mesmo um lançamento de transferência apenas regista o movimento nos seus registos.",
+      "Se um programa ligado pedir uma alteração da titularidade dos livros do Xero, abra <strong>Aplicações</strong> › <strong>Xero</strong> › <strong>Visão geral</strong>. Selecione a ligação da equipa, verifique a organização do Xero e confirme ou recuse o pedido. As Finanças da Nessie funcionam sem o Xero."
     ],
     "items": [
       "<financeClientBalance>Consultar o saldo de um cliente</financeClientBalance>",

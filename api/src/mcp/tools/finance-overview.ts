@@ -111,8 +111,9 @@ export const financeOperations = (): Operation[] => [
   program('settlement.review', 'nessie_finance_settlement_review', 'settlements'),
   program('dispute.get', 'nessie_finance_dispute_get', 'invoice'),
   program('association.review', 'nessie_finance_association_review', 'invoice'),
-  person('books.declare', 'books'),
-  person('books.retire', 'books'),
+  program('books.get', 'nessie_finance_books_get', 'books'),
+  person('books.declare', 'books', 'nessie_finance_books_propose'),
+  person('books.retire', 'books', 'nessie_finance_books_propose'),
 ]
 
 const recordId = z.string().uuid().optional()

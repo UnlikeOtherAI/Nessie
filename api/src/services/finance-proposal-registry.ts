@@ -2,6 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import { APPROVAL_ACTIONS, isFinanceProposalApprovalAction, type AuthorizedActionContext,
   type FinanceProposalApprovalAction } from '@nessie/schemas'
 
+import { booksOwnershipProposals } from './finance-books/proposals.js'
 import { FinanceCashError } from './finance-cash/values.js'
 import { cashEffectProposals } from './finance-cash-effects.js'
 import { generalLedgerProposals } from './finance-general-ledger/proposals.js'
@@ -33,6 +34,8 @@ type FinanceProposalRegistration = {
 }
 
 const services: Partial<Record<FinanceProposalApprovalAction, FinanceProposalRegistration>> = {
+  [APPROVAL_ACTIONS.financeBooksDeclare]: booksOwnershipProposals.declare,
+  [APPROVAL_ACTIONS.financeBooksRetire]: booksOwnershipProposals.retire,
   [APPROVAL_ACTIONS.financeCashPostReceipt]: receiptPostingProposals,
   [APPROVAL_ACTIONS.financeCashOpenAccount]: cashEffectProposals.account,
   [APPROVAL_ACTIONS.financeCashPostEntry]: cashEffectProposals.entry,

@@ -32,7 +32,7 @@ const NATIVE_ACTIONS = {
   finance_cash: FINANCE_CASH_POLICY_ACTIONS,
 } as const satisfies {
   // Draft policy discovery uses the ordinary chain, including its edit and revoke decisions.
-  [R in Exclude<FinanceNativeRequirement['resourceType'], 'finance_draft'>]:
+  [R in Exclude<FinanceNativeRequirement['resourceType'], 'finance_draft' | 'finance_books'>]:
     readonly Extract<FinanceNativeRequirement, { resourceType: R }>['action'][]
 }
 const FINANCE_ACTIONS = { ...NATIVE_ACTIONS, [recovery]: ['view'] as const }
