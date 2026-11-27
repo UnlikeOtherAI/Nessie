@@ -54,7 +54,8 @@ export const FINANCE_CASH_COMMAND_BOUNDARIES = {
 
 /** Every supplier bill change moves what the team owes. */
 export const FINANCE_PAYABLE_COMMAND_BOUNDARIES = {
-  bill: 'person', credit: 'person', payment: 'person', reversal: 'person',
+  bill: 'person', credit: 'person', reverseCredit: 'person', voidBill: 'person',
+  payment: 'person', reversal: 'person',
 } as const satisfies Record<FinancePayableCommand['action'], FinanceIntentBoundary>
 
 export const FINANCE_LABEL_COMMAND_BOUNDARIES = {

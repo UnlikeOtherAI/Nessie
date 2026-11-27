@@ -59,7 +59,7 @@ test('ledger setup keeps typed fields while the same team read refreshes and cle
   }
 })
 
-const mountFinanceReaders = () => {
+const mountFinanceReaders = (holdTimers = true) => {
   const dom = new JSDOM('<div id="root"></div><div id="finance-layer"></div>', { pretendToBeVisual: true })
   const { window } = dom
   const descriptors = new Map<string, PropertyDescriptor | undefined>()
@@ -68,21 +68,24 @@ const mountFinanceReaders = () => {
     descriptors.set(name, Object.getOwnPropertyDescriptor(globalThis, name))
     Object.defineProperty(globalThis, name, { configurable: true, writable: true, value })
   }
-  const renewals = new Set<() => void>()
-  const expiries = new Map<number, () => void>()
-  const realTimeout = window.setTimeout.bind(window)
-  let timers = 0
-  const holdRenewal = (callback: () => void) => { renewals.add(callback); return ++timers }
-  window.setInterval = holdRenewal as typeof window.setInterval
-  window.clearInterval = () => {}
-  // Lease-length timers are held for the test to fire; shorter ones keep their ordinary schedule.
-  window.setTimeout = ((callback: () => void, delay = 0) => {
-    if (delay < 1_000) return realTimeout(callback, delay)
-    expiries.set(++timers + 1_000_000, callback)
-    return timers + 1_000_000
-  }) as typeof window.setTimeout
-  const realClear = window.clearTimeout.bind(window)
-  window.clearTimeout = ((id: number) => { if (!expiries.delete(id)) realClear(id) }) as typeof window.clearTimeout
+  const renewals = new Map<number, () => void>()
+  const expiries = new Map<number, { at: number; fire: () => void }>()
+  if (holdTimers) {
+    let timerId = 1_000_000
+    const realTimeout = window.setTimeout.bind(window)
+    const realClear = window.clearTimeout.bind(window)
+    window.setInterval = ((callback: () => void) => {
+      renewals.set(++timerId, callback)
+      return timerId
+    }) as typeof window.setInterval
+    window.clearInterval = (id: number) => { renewals.delete(id) }
+    window.setTimeout = ((callback: () => void, delay = 0) => {
+      if (delay < 1_000) return realTimeout(callback, delay)
+      expiries.set(++timerId, { at: Date.now() + delay, fire: callback })
+      return timerId
+    }) as typeof window.setTimeout
+    window.clearTimeout = (id: number) => { if (!expiries.delete(id)) realClear(id) }
+  }
   const layer = window.document.getElementById('finance-layer')!
   const getLayer = () => layer
   const root = createRoot(window.document.getElementById('root')!)
@@ -128,8 +131,14 @@ const mountFinanceReaders = () => {
   })
   return {
     current, requests, render, flush, waitFor, visibilityChange,
-    renew: () => act(async () => { for (const callback of renewals) callback() }),
-    expire: () => act(async () => { for (const callback of [...expiries.values()]) callback() }),
+    renew: () => act(async () => { for (const callback of [...renewals.values()]) callback() }),
+    expire: () => act(async () => {
+      for (const [id, timer] of [...expiries]) {
+        if (timer.at > Date.now()) continue
+        expiries.delete(id)
+        timer.fire()
+      }
+    }),
     refuseNext: () => { denied = true },
     cover: () => act(async () => { layer.hidden = true }),
     deny: () => act(async () => { denied = true; window.dispatchEvent(new window.Event('focus')) }),
@@ -269,4 +278,47 @@ test('a refused, hidden or explicitly refreshed renewal retires the accepted rea
       assert.equal(ui.current.get('sidebar')?.canUse(), false, boundary)
     } finally { await ui.close() }
   }
+})
+
+test('a slow first read can finish during the refresh window and remains usable while a fresh read is pending', async t => {
+  t.mock.timers.enable({ apis: ['Date', 'setTimeout', 'setInterval'], now: 1_000_000 })
+  const ui = mountFinanceReaders(false)
+  const advance = (milliseconds: number) => act(async () => { t.mock.timers.tick(milliseconds) })
+  try {
+    await ui.render(false)
+    assert.equal(ui.requests.length, 1)
+    await advance(26_000)
+    assert.equal(ui.requests.length, 1, 'renewal must allow the first request its full lease')
+    await act(async () => { ui.requests[0].finish('receipt with saved lines') })
+    await advance(1)
+    assert.equal(ui.current.get('sidebar')?.data, 'receipt with saved lines')
+    await advance(1)
+    assert.equal(ui.requests.length, 2)
+    const original = ui.current.get('sidebar')!
+    assert.equal(original.canUse(), true)
+    await advance(4_000)
+    assert.equal(original.canUse(), false, 'the original request expired')
+    assert.equal(ui.current.get('sidebar')?.data, undefined)
+    await act(async () => { ui.requests[1].finish('rechecked receipt') })
+    await advance(1)
+    assert.equal(ui.current.get('sidebar')?.data, 'rechecked receipt')
+  } finally { await ui.close() }
+})
+
+test('a stalled first read exposes an error and can be retried', async t => {
+  t.mock.timers.enable({ apis: ['Date', 'setTimeout', 'setInterval'], now: 1_000_000 })
+  const ui = mountFinanceReaders(false)
+  const advance = (milliseconds: number) => act(async () => { t.mock.timers.tick(milliseconds) })
+  try {
+    await ui.render(false)
+    await advance(31_000)
+    await advance(1)
+    assert.equal(ui.current.get('sidebar')?.isError, true)
+    assert.equal(ui.current.get('sidebar')?.canUse(), false)
+    await act(async () => { ui.current.get('sidebar')!.refetch() })
+    assert.equal(ui.requests.length, 2)
+    await act(async () => { ui.requests[1].finish('retried receipt') })
+    await advance(1)
+    assert.equal(ui.current.get('sidebar')?.data, 'retried receipt')
+  } finally { await ui.close() }
 })

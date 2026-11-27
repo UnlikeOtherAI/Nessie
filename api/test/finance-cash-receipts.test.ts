@@ -37,7 +37,8 @@ test('selected-team receipts preserve original bytes, post exactly once, and com
   const other = await db.team.create({ data: { projectId: project.id } })
   const app = Fastify()
   try {
-    const admit = async (personId: string, teamId: string, allowed: ReadonlyArray<typeof FINANCE_CASH_POLICY_ACTIONS[number]>) => {
+    const admit = async (personId: string, teamId: string,
+      allowed: ReadonlyArray<typeof FINANCE_CASH_POLICY_ACTIONS[number]>) => {
       await db.teamMember.create({ data: { teamId, userId: personId } })
       for (const action of FINANCE_CASH_POLICY_ACTIONS) await createPolicyRule(db, {
         organizationId: org.id, scope: 'team', scopeId: teamId, action, resourceType: 'finance_cash',
@@ -155,7 +156,8 @@ test('selected-team receipts preserve original bytes, post exactly once, and com
     assert.equal((await send(edit)).statusCode, 409)
     principal = postActor
     const readyToPost = await detail(receiptId)
-    assert.deepEqual([readyToPost.write, readyToPost.post, readyToPost.void, readyToPost.link], [false, true, false, false])
+    assert.deepEqual([readyToPost.write, readyToPost.post, readyToPost.void, readyToPost.link],
+      [false, true, false, false])
     assert.equal((await send({ ...edit, expectedRevision: 2 })).statusCode, 403)
     assert.equal((await send({ ...post, accountId: otherAccount })).statusCode, 404)
     const wrongCurrency = await send({ ...post, accountId: wrongAccount })
@@ -189,7 +191,8 @@ test('selected-team receipts preserve original bytes, post exactly once, and com
     await save({ action: 'match', lineId, entryId, expectedEntryId: null })
     principal = voidActor
     const readyToVoid = await detail(receiptId)
-    assert.deepEqual([readyToVoid.write, readyToVoid.post, readyToVoid.void, readyToVoid.link], [false, false, true, false])
+    assert.deepEqual([readyToVoid.write, readyToVoid.post, readyToVoid.void, readyToVoid.link],
+      [false, false, true, false])
     const matched = await send(voidReceipt)
     assert.equal(matched.statusCode, 409)
     assert.equal(matched.json().error.code, 'FINANCE_CASH_MATCHED_RECEIPT')
@@ -247,8 +250,8 @@ test('selected-team receipts preserve original bytes, post exactly once, and com
     assert.equal(legacyInclusive.json().error.code, 'FINANCE_CASH_RECEIPT_UPGRADE_REQUIRED')
     await save({ action: 'setReceiptLines', receiptId: retailReceipt, expectedRevision: 3,
       lines: [{ ...vatLine, unitPrice: '8.37' }] })
-    const history = (await detail(retailReceipt)).history[0]
-    assert.deepEqual(history?.kind === 'lines' && history.previous, evidence)
+    const lineChange = (await detail(retailReceipt)).history[0]
+    assert.deepEqual(lineChange?.kind === 'lines' && lineChange.previous, evidence)
     assert.equal((await app.inject(receiptUrl(retailReceipt))).statusCode, 426)
     await save({ action: 'setReceiptLines', receiptId: retailReceipt, expectedRevision: 4, lines: [inclusive] })
     await save({ ...recordRetail, expectedRevision: 5 })
