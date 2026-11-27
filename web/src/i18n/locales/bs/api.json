@@ -1,8 +1,8 @@
 {
   "what": {
     "heading": "Šta je API",
-    "oneApi": "Nessie ima jedan HTTP API. Web aplikacija Admin, klijenti za macOS i iOS i Nessie Computer su obični klijenti tog API-ja, i ništa što mogu da urade nije dostupno na drugi način. Riječ je o JSON API-ju nad Fastify serverom, nije GraphQL, i nema zasebni „javni“ podskup: površina koju vaše vlastite skripte pozivaju je ista koju poziva i proizvod.",
-    "versioning": "U putanji nema segmenta verzije. Sve rute se nalaze pod <code>/api</code>, osim ulaznog MCP endpointa na <code>POST /mcp</code> i nekoliko dokumenata za otkrivanje pod <code>/.well-known/</code>. Kompatibilnost se održava tako što se polja samo dodaju, pa klijent koji ignoriše ono što ne prepoznaje nastavlja da radi."
+    "oneApi": "Nessie HTTP API vraća JSON. Koristite ovdje opisane rute i formate zahtjeva za integracije koje se prijavljuju kao osoba.",
+    "versioning": "Ovdje opisane HTTP rute koriste <code>/api</code> bez segmenta verzije. Udaljeni MCP klijenti koriste <code>POST /mcp</code> i njegove dokumente za otkrivanje."
   },
   "baseUrl": {
     "heading": "Osnovni URL",
@@ -12,11 +12,11 @@
   "auth": {
     "heading": "Autentifikacija",
     "intro": "Svaki zahtjev izvan malog skupa namjerno javnih ruta nosi pristupni token u standardnom zaglavlju:",
-    "token": "Token je potpisani JWT koji izdaje API. Kratkotrajan je — po zadanoj vrijednosti trideset minuta (<code>NESSIE_AUTH_TOKEN_TTL</code>) — i jedino je vjerodajnica koju običan pozivalac ikad predstavlja. <strong>Nessie nema dugotrajne lične API ključeve.</strong> Ako želite da skripta poziva API, ona se prijavljuje na isti način kao pregledač osobe i obnavlja svoj token dok radi.",
+    "token": "API izdaje kratkotrajni token sesije nakon prijave. Koristite taj token kao bearer akreditiv i po potrebi obnovite sesiju. <strong>Pristupni ključevi</strong> u Nessieju čuvaju tajne za alate i integracije. Za pristup HTTP API-ju koristite tok prijave u nastavku.",
     "getting": {
       "heading": "Dobijanje tokena",
       "session": "<code>POST /api/auth/session</code> kreira sesiju. Odgovara pristupnim tokenom i identitetom pozivaoca, a obnavljajući token postavlja kao zasebni HTTP-only kolačić.",
-      "modes": "Kako dokazujete ko ste, zavisi od toga kako je instanca postavljena. Instanca koja radi u režimu <code>local</code> prihvata e-poštu i lozinku. Na instanci <code>hosted</code> ili <code>selfHosted</code> prijava lozinkom potpuno se odbija sa <code>403 PASSWORD_AUTH_DISABLED</code>, a jedini ulaz je podešeni provajder identiteta — tako nalog nikad ne može dobiti drugi, slabiji put identiteta pored njega."
+      "modes": "Koristite podešenog pružaoca identiteta na hostovanim i poslovnim instalacijama. Lokalni način prihvata e-poštu i lozinku samo za lokalni nalog u organizaciji bez vanjskog povezivanja identiteta."
     },
     "sso": {
       "heading": "Prijava preko provajdera identiteta",
@@ -27,7 +27,7 @@
     },
     "renewing": {
       "heading": "Obnavljanje sesije",
-      "cookie": "Obnavljajući token nikad nije u tijelu odgovora. Postavlja se kao HTTP-only kolačić pod imenom <code>nessie_refresh</code>, vezan za putanju <code>/api/auth</code>, s trajanjem od trideset dana po zadanoj vrijednosti (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Pozivanje <code>POST /api/auth/refresh</code> s tim kolačićem troši ga, izdaje svjež pristupni token i postavlja novi kolačić umjesto njega — tokeni se rotiraju, pa ukradeni važi samo dok pravi klijent ponovo ne obnovi.",
+      "cookie": "Token za obnovu postavlja se kao HTTP-only <code>nessie_refresh</code> kolačić pod <code>/api/auth</code>. Uspješan <code>POST /api/auth/refresh</code> koristi kolačić i izdaje novi pristupni token i kolačić. Pri sljedećoj obnovi koristite najnoviji kolačić.",
       "slots": "Pregledač prijavljen na više naloga čuva jedan takav kolačić za svaku prijavu, imenovan <slotCookie/>, i navodi onaj na koji se zahtjev odnosi zaglavljem <code>x-nessie-account-slot</code>. Klijent koji ne šalje takvo zaglavlje odnosi se na <code>nessie_refresh</code>, što je sve što treba klijentu komandne linije.",
       "cookieJar": "Klijent komandne linije zato treba kutiju za kolačiće. Uz <code>curl</code> to je <code>--cookie-jar</code> na pozivu za prijavu i <code>--cookie</code> na obnavljanju, kao u primjeru ispod."
     },
@@ -39,6 +39,23 @@
       "heading": "Vjerodajnice koje nisu tokeni sesije",
       "body": "Postoje još dvije vjerodajnice tipa nosioca, i nijedna nije ključ opšte namjene. Vjerodajnica glasovnog uređaja prihvata se samo na rutama glasovnog poziva; vjerodajnica pristupa agenta prihvata se samo na MCP endpointu. Predstavljanje bilo koje od njih bilo gdje drugdje odbija se sa <code>403</code> koji imenuje vjerodajnicu, a ne ponavlja se kao slabija sesija — pogledajte <mcp>MCP i povezani alati</mcp> za način izdavanja vjerodajnice agenta."
     }
+  },
+  "firstRequest": {
+    "title": "Provjerite svoju API vezu",
+    "text": [
+      "Isprobajte javnu krajnju tačku za zdravlje da provjerite API host prije slanja tokena. Za poslovni hosting zamijenite host API-ja onim iz svoje instalacije."
+    ],
+    "after": [
+      "Nakon prijave pozovite <code>GET /api/auth/me</code> sa bearer tokenom sesije i provjerite vraćeni identitet i tim prije čitanja ili pisanja timskih podataka. Bearer token i kolačić za obnovu čuvajte u privatnom spremištu svog klijenta. Za AI aplikaciju koja koristi MCP pogledajte <mcp>MCP i povezani alati</mcp>."
+    ]
+  },
+  "recovery": {
+    "title": "Vratite pristup API-ju",
+    "items": [
+      "Za <code>TOKEN_EXPIRED</code> ili <code>REFRESH_REAUTH_REQUIRED</code> na zahtjevu pokušajte jednom obnoviti sesiju trenutnim kolačićem za obnovu. Sačuvajte zamjenski kolačić i koristite novi pristupni token.",
+      "Ako obnova traži prijavu ili je sesija opozvana, ponovo započnite prijavu. Ako je pristup timu uklonjen, zatražite od administratora tima da provjeri vaše članstvo.",
+      "Za <code>429 RATE_LIMITED</code> sačekajte vrijeme navedeno u <code>Retry-After</code>. Pri ponovnom slanju poruke ponovo upotrijebite njen izvorni <code>Idempotency-Key</code> da izbjegnete duplikat."
+    ]
   },
   "envelope": {
     "heading": "Omotač odgovora",
@@ -87,7 +104,7 @@
   },
   "families": {
     "heading": "Porodice resursa",
-    "intro": "Ima znatno više od hiljadu krajnjih tačaka, previše da bi se sve navele. Grupisane su u porodice, i kad znate prefiks porodice, pojedinačne rute su predvidljive — kolekcija pod prefiksom, zapis ispod njega i imenovane radnje kao <code>POST</code> podputanje.",
+    "intro": "Ovi prefiksi grupišu povezane rute. Koristite dokumentovani ugovor za konkretnu rutu koju pozivate.",
     "columns": {
       "family": "Porodica",
       "prefix": "Prefiks",

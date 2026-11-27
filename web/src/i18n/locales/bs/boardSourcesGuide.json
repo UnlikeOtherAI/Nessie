@@ -59,7 +59,16 @@
   "linear": {
     "title": "Linear timovi preko više tabli",
     "text": [
-      "Linear veza može uvesti cijeli tim ili odabrane Linear projekte, i poslati svaki projekat na sopstvenu tablu, u ovom projektu ili drugom. Samo osoba koja je povezala Linear nalog može ovo podesiti. Na tim tablama Linear upravlja kolonama: njihovi nazivi, redoslijed i nova stanja prate Linear, a pomjeranja koriste tačno Linearovo stanje."
+      "Ako ste povezali Linear nalog, otvorite <strong>Povezani izvori</strong>, izaberite sačuvani Linear izvor i pronađite <strong>Linear table</strong>. Postavljanje koristi već povezani nalog."
+    ],
+    "steps": [
+      "Pod <strong>Šta uvesti</strong> izaberite <strong>Cijeli Linear tim</strong> ili <strong>Odabrani Linear projekti</strong>. Za odabrane projekte označite Linear projekte koje želite uvesti.",
+      "Izaberite Nessie projekat i tablu za svaku rutu. Izaberite postojeću podobnu tablu ili <strong>Kreiraj zasebnu tablu</strong>.",
+      "Postavite odredišta za <strong>Općenito</strong> i <strong>Sve</strong>. Pri uvozu cijelog tima, <strong>Općenito</strong> sadrži probleme bez aktivne projektne rute. <strong>Sve</strong> prikazuje probleme kojima čitalac može pristupiti na usmjerenim tablama.",
+      "Izaberite <strong>Kreiraj Linear table</strong>. Kada se vratite na ovo postavljanje, izmjene sačuvanih ruta čuvaju se dok ih pravite."
+    ],
+    "after": [
+      "Linear upravlja imenima i redoslijedom kolona. Da premjestite ticket, prevucite ga ili upotrijebite njegovo polje <strong>Kolona</strong>. Izaberite trenutno stanje iz Linear toka rada tog ticketa."
     ]
   },
   "remove": {
@@ -103,6 +112,20 @@
       "Pravilo možete i sami podesiti: <strong>Admin</strong> → <strong>Automatizacije</strong> → <strong>Novi okidač</strong>. Izaberite agenta, <strong>Događaj</strong>, zatim <strong>Novi GitHub problem</strong>.",
       "Kvalifikuju se samo problemi kreirani nakon što je pravilo instalirano. Uvoz starijih problema, komentara, izmjena i ponovljenih isporuka webhook-a ne pokreću novu trijažu. Svaki pristigli problem dobija vlastiti razgovor u izabranom kanalu.",
       "Agent može uporediti tikete projekta i promijeniti oznake, prioritet, komentare i status zatvorenosti pristiglog problema. Oznake, komentari i zatvaranje upisuju se nazad na GitHub. Prioritet ostaje u Nessieju. Trijaža ne daje agentu pristup računaru niti pokreće rad na implementaciji."
+    ]
+  },
+  "githubWorkflow": {
+    "title": "Premještajte GitHub probleme kroz tablu repozitorija",
+    "text": [
+      "Tabla namijenjena jednom GitHub repozitoriju počinje s <strong>Otvoreno</strong>, <strong>U toku</strong> i <strong>Zatvoreno</strong>. Ako tabla već sadrži lokalne tickete ili druge izvore, zadržava svoj raspored."
+    ],
+    "items": [
+      "Premjestite problem na <strong>U toku</strong> da dodate oznaku <code>in-progress</code> u GitHubu.",
+      "Premjestite ga na <strong>Otvoreno</strong> da uklonite oznaku i ponovo otvorite problem ako je bio zatvoren.",
+      "Premjestite ga na <strong>Zatvoreno</strong> da uklonite oznaku i zatvorite problem u GitHubu."
+    ],
+    "after": [
+      "Ova premještanja zahtijevaju <strong>Čitanje i pisanje</strong>. Kada neko zatvori problem u GitHubu, on se pojavljuje u <strong>Zatvoreno</strong> bez obzira na način zatvaranja ili na to ima li još oznaku napretka."
     ]
   }
 }

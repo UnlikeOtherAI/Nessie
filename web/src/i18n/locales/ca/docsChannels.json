@@ -23,6 +23,23 @@
       "Per a WhatsApp: un número de WhatsApp Business que pots verificar en iniciar sessió amb Meta."
     ]
   },
+  "audience": {
+    "title": "Personal o d'equip",
+    "text": [
+      "Quan afegeixes una adreça de correu, un número de mòbil o un número de WhatsApp, Nessie pregunta <strong>Per a qui és?</strong> Tria abans de connectar-lo."
+    ],
+    "items": [
+      "<strong>Personal</strong>, seleccionat per defecte: només tu pots llegir i respondre. El canal està marcat amb <strong>Només tu</strong>.",
+      "<strong>Equip</strong>: tothom de l'equip pot llegir i respondre, sigui quina sigui la persona a qui s'ha assignat la conversa. Assignar una conversa indica qui la gestiona."
+    ],
+    "after": [
+      "Prem <strong>Connecta per a mi</strong> o <strong>Connecta per a</strong> i el nom del teu equip. Per a WhatsApp, el botó és <strong>Connecta</strong>.",
+      "Ningú més no pot obrir el teu canal personal: ni la persona a qui s'ha assignat una conversa, ni un propietari o administrador de l'organització. Només tu el gestiones.",
+      "Un canal d'equip el gestiona la persona que el va connectar i els propietaris i administradors de l'organització de l'equip. Poden tornar-lo a connectar o desconnectar-lo i triar-ne els agents. Desconnectar-lo atura els missatges nous, i el que l'equip ja té es queda a l'equip.",
+      "Els xats web, Facebook i Instagram són sempre de l'equip. En aquests, i en una bústia d'equip afegida des de <strong>Admin</strong> › <strong>Adreces de correu</strong>, responen les persones que hi ha sota <strong>Qui pot respondre</strong>.",
+      "Més endavant pots compartir un canal personal amb l'equip. Un canal d'equip no pot tornar-se personal. Consulta <share>Comparteix un canal amb el teu equip</share>."
+    ]
+  },
   "websiteChat": {
     "title": "Posa un xat a la teva web",
     "steps": [
@@ -95,11 +112,54 @@
       "Els SMS d'un número d'equip es paguen amb els crèdits prepagats de l'equip. El teu servidor ha de tenir configurada la missatgeria SMS; si no ho està, el diàleg ho indica."
     ]
   },
+  "whatsapp": {
+    "title": "Connecta WhatsApp",
+    "text": [
+      "Respon els clients que escriuen al teu número de WhatsApp Business. Inicies sessió amb Meta, i Nessie comprova el número abans que arribi cap missatge."
+    ],
+    "steps": [
+      "A <strong>Afegeix un canal</strong>, prem <strong>Connecta</strong> a <strong>WhatsApp</strong>.",
+      "Sota <strong>Per a qui és?</strong>, tria <strong>Personal</strong> o <strong>Equip</strong> i prem <strong>Connecta per a mi</strong> o <strong>Connecta per a</strong> i el nom del teu equip.",
+      "Prem <strong>Continua amb Meta</strong> i segueix els passos de Meta per triar el teu negoci i número.",
+      "De tornada a Nessie, comprova el número. Apareix com a <strong>Número acabat en</strong> i els seus quatre últims dígits, amb la teva elecció de <strong>Personal</strong> o <strong>Equip</strong> al costat.",
+      "Si Meta necessita que el número estigui registrat, Nessie demana el seu <strong>PIN de WhatsApp</strong> de sis dígits. Si el número encara no té PIN, tria'n un ara. Torna a prémer el botó per acabar."
+    ],
+    "after": [
+      "El canal s'obre, i els missatges nous al número arriben a la Safata d'entrada.",
+      "Si el PIN no coincideix, Nessie ho diu i ofereix <strong>Obre WhatsApp Manager</strong>, on el pots restablir.",
+      "Si Nessie diu <strong>Acabant la configuració</strong>, prem <strong>Torna-ho a provar</strong>. Les respostes continuen desactivades fins que Meta confirmi el número.",
+      "L'inici de sessió amb Meta dura 15 minuts. Després, torna a iniciar sessió amb Meta.",
+      "Pots respondre dins de les 24 hores posteriors a l'últim missatge del client, amb un text de fins a 4.096 caràcters. Després, el teu esborrany es queda a la caixa de resposta, però <strong>Envia</strong> està desactivat fins que el client torni a escriure.",
+      "Les fotos, els missatges de veu, els vídeos i els fitxers que envien els clients es guarden amb el seu missatge. Les respostes són només de text.",
+      "Nessie mai no envia una resposta dues vegades. Si WhatsApp no confirma que la resposta ha arribat, el missatge mostra <strong>Lliurament no confirmat</strong>.",
+      "Els agents només treballen amb un número de WhatsApp connectat com a <strong>Equip</strong>."
+    ]
+  },
+  "share": {
+    "title": "Comparteix un canal amb el teu equip",
+    "text": [
+      "Una adreça de correu personal, un número de mòbil o un número de WhatsApp pot passar a ser de l'equip. Compartir funciona en un sol sentit: el canal no es pot tornar personal."
+    ],
+    "steps": [
+      "Obre el canal. Per a una adreça de correu, obre'n el menú sota <strong>Safata d'entrada</strong> › <strong>Comptes</strong> i tria <strong>Obre la configuració de la bústia</strong>, o obre'l des de <strong>La teva configuració</strong> › <strong>Comptes connectats</strong>. Per a un número de mòbil o de WhatsApp, obre'l sota <strong>Safata d'entrada</strong> › <strong>Comptes</strong>.",
+      "Prem <strong>Comparteix amb</strong> i el nom del teu equip.",
+      "Llegeix què rebrà l'equip: missatges anteriors i futurs, els seus fitxers i contactes, i el dret a respondre. Les teves notes privades anteriors, esborranys i aprovacions es queden amb tu.",
+      "Torna a prémer <strong>Comparteix amb</strong> i el nom del teu equip per confirmar. <strong>Cancel·la</strong> manté el canal personal."
+    ],
+    "after": [
+      "Per a Gmail, Nessie et pot demanar primer que premis <strong>Continua amb Google</strong> per permetre llegir i enviar correu. El canal de l'equip llavors funciona amb la teva connexió de Google. Les teves etiquetes, les converses amb agents, Drive i Calendar continuen privats.",
+      "Per a qualsevol altra adreça de correu, introdueix la <strong>Contrasenya per a la connexió de l'equip</strong> i prem <strong>Envia els correus de verificació</strong>. Nessie envia un missatge a l'adreça i un des d'aquesta. Quan n'hagin arribat tots dos, prem <strong>Comprova el lliurament</strong>, i després <strong>Comparteix amb</strong> i el nom del teu equip.",
+      "Compartir una bústia desactiva les teves accions privades d'entrada en aquesta bústia.",
+      "Compartir un número de mòbil comparteix els seus SMS amb remitents externs i les respostes del teu assistent a aquests, incloses les franges lliures que hagi ofert. Les teves converses pròpies amb l'assistent continuen privades. A partir d'aleshores, l'equip paga les respostes, de manera que necessita crèdits prepagats i un agent d'equip que respongui el número. Si en falta algun, el diàleg et demana que els configuris a <strong>Admin</strong> › <strong>Números de telèfon</strong>.",
+      "Si el teu equip ja té un canal per a aquesta adreça de correu, el diàleg ofereix <strong>Obre el canal de l'equip</strong>, i la teva còpia pròpia es queda privada.",
+      "Si encara s'està enviant una resposta, espera que s'actualitzi el seu estat i després comparteix."
+    ]
+  },
   "agents": {
     "title": "Tria qui respon",
     "text": [
       "A la pàgina d'un canal, <strong>Qui pot respondre</strong> enumera les persones: un <strong>Responedor</strong> llegeix i respon, un <strong>Gestor</strong> també decideix qui té accés i com està configurat el canal. Prem <strong>Afegeix una persona</strong>, tria un <strong>Rol</strong> i prem <strong>Afegeix l'accés</strong>.",
-      "Sota <strong>Agents</strong>, prem <strong>Tria un agent</strong>, tria'n el rol i prem <strong>Afegeix l'agent</strong>. Un agent per canal redacta o respon; els altres agents del canal ajuden quan se'ls demana o només llegeixen. Qualsevol persona de l'equip pot prendre una conversa de l'agent en qualsevol moment.",
+      "A <strong>Agents</strong>, prem <strong>Tria un agent</strong>, escull-ne el rol i prem <strong>Afegeix l’agent</strong>. Un agent per canal redacta o respon; els altres agents del canal ajuden quan se’ls demana o només llegeixen. Les persones que poden respondre al canal poden fer servir <strong>Fes-te càrrec</strong> en una conversa.",
       "Tot agent d'un canal el pot llegir: les converses del canal, els seus missatges a cada llista de la Safata de sortida, també els enviats, i els seus lots de contacte. Els llegeix quan algú li ho demana i en la seva feina programada. Un agent amb <strong>Només lectura</strong> s'atura aquí. Els altres rols també ajuden, redacten o responen.",
       "Quan ningú del canal redacta ni respon, el selector d'agent ofereix <strong>O contracta el Director de vendes que ofereix Nessie</strong>. Consulta <hire>Contracta un agent que ofereix Nessie</hire>."
     ],
@@ -175,70 +235,23 @@
     "title": "Per saber-ho",
     "items": [
       "El número de WhatsApp que connectes aquí és per a converses. No s'ofereix per a plantilles d'Outreach sota <strong>Envia per aprovar</strong>.",
-      "Facebook, Instagram i WhatsApp permeten respondre dins de les 24 hores posteriors a l'últim missatge del client.",
+      "Les respostes de WhatsApp estan disponibles durant 24 hores després de l'últim missatge del client. A Facebook i Instagram, comprova <strong>Respostes</strong> a la pàgina del canal. Hi mostra quan les persones del teu equip poden respondre durant un màxim de set dies.",
       "L'agent d'un xat web només llegeix les carpetes que has triat, encara que pugui veure altres coses en un altre lloc.",
       "Un agent envia com a màxim 8 respostes automàtiques per hora i 30 al dia a una mateixa conversa.",
       "Una adreça de correu que connectes com a <strong>Personal</strong> continua sent el teu correu propi, marcat amb <strong>Només tu</strong>. Només es converteix en un canal d'equip si la comparteixes."
     ]
   },
-  "audience": {
-    "title": "Personal o d'equip",
+  "recovery": {
+    "title": "Recupera un canal quan els missatges s'aturen",
     "text": [
-      "Quan afegeixes una adreça de correu, un número de mòbil o un número de WhatsApp, Nessie pregunta <strong>Per a qui és?</strong> Tria abans de connectar-lo."
+      "Obre <strong>Administració</strong> › <strong>Clients</strong> › <strong>Canals</strong> i tria el canal afectat. Si falta un control de recuperació, demana a algú que administri el canal que el comprovi."
     ],
     "items": [
-      "<strong>Personal</strong>, seleccionat per defecte: només tu pots llegir i respondre. El canal està marcat amb <strong>Només tu</strong>.",
-      "<strong>Equip</strong>: tothom de l'equip pot llegir i respondre, sigui quina sigui la persona a qui s'ha assignat la conversa. Assignar una conversa indica qui la gestiona."
-    ],
-    "after": [
-      "Prem <strong>Connecta per a mi</strong> o <strong>Connecta per a</strong> i el nom del teu equip. Per a WhatsApp, el botó és <strong>Connecta</strong>.",
-      "Ningú més no pot obrir el teu canal personal: ni la persona a qui s'ha assignat una conversa, ni un propietari o administrador de l'organització. Només tu el gestiones.",
-      "Un canal d'equip el gestiona la persona que el va connectar i els propietaris i administradors de l'organització de l'equip. Poden tornar-lo a connectar o desconnectar-lo i triar-ne els agents. Desconnectar-lo atura els missatges nous, i el que l'equip ja té es queda a l'equip.",
-      "Els xats web, Facebook i Instagram són sempre de l'equip. En aquests, i en una bústia d'equip afegida des de <strong>Admin</strong> › <strong>Adreces de correu</strong>, responen les persones que hi ha sota <strong>Qui pot respondre</strong>.",
-      "Més endavant pots compartir un canal personal amb l'equip. Un canal d'equip no pot tornar-se personal. Consulta <share>Comparteix un canal amb el teu equip</share>."
-    ]
-  },
-  "whatsapp": {
-    "title": "Connecta WhatsApp",
-    "text": [
-      "Respon els clients que escriuen al teu número de WhatsApp Business. Inicies sessió amb Meta, i Nessie comprova el número abans que arribi cap missatge."
-    ],
-    "steps": [
-      "A <strong>Afegeix un canal</strong>, prem <strong>Connecta</strong> a <strong>WhatsApp</strong>.",
-      "Sota <strong>Per a qui és?</strong>, tria <strong>Personal</strong> o <strong>Equip</strong> i prem <strong>Connecta per a mi</strong> o <strong>Connecta per a</strong> i el nom del teu equip.",
-      "Prem <strong>Continua amb Meta</strong> i segueix els passos de Meta per triar el teu negoci i número.",
-      "De tornada a Nessie, comprova el número. Apareix com a <strong>Número acabat en</strong> i els seus quatre últims dígits, amb la teva elecció de <strong>Personal</strong> o <strong>Equip</strong> al costat.",
-      "Si Meta necessita que el número estigui registrat, Nessie demana el seu <strong>PIN de WhatsApp</strong> de sis dígits. Si el número encara no té PIN, tria'n un ara. Torna a prémer el botó per acabar."
-    ],
-    "after": [
-      "El canal s'obre, i els missatges nous al número arriben a la Safata d'entrada.",
-      "Si el PIN no coincideix, Nessie ho diu i ofereix <strong>Obre WhatsApp Manager</strong>, on el pots restablir.",
-      "Si Nessie diu <strong>Acabant la configuració</strong>, prem <strong>Torna-ho a provar</strong>. Les respostes continuen desactivades fins que Meta confirmi el número.",
-      "L'inici de sessió amb Meta dura 15 minuts. Després, torna a iniciar sessió amb Meta.",
-      "Pots respondre dins de les 24 hores posteriors a l'últim missatge del client, amb un text de fins a 4.096 caràcters. Després, el teu esborrany es queda a la caixa de resposta, però <strong>Envia</strong> està desactivat fins que el client torni a escriure.",
-      "Les fotos, els missatges de veu, els vídeos i els fitxers que envien els clients es guarden amb el seu missatge. Les respostes són només de text.",
-      "Nessie mai no envia una resposta dues vegades. Si WhatsApp no confirma que la resposta ha arribat, el missatge mostra <strong>Lliurament no confirmat</strong>.",
-      "Els agents només treballen amb un número de WhatsApp connectat com a <strong>Equip</strong>."
-    ]
-  },
-  "share": {
-    "title": "Comparteix un canal amb el teu equip",
-    "text": [
-      "Una adreça de correu personal, un número de mòbil o un número de WhatsApp pot passar a ser de l'equip. Compartir funciona en un sol sentit: el canal no es pot tornar personal."
-    ],
-    "steps": [
-      "Obre el canal. Per a una adreça de correu, obre'n el menú sota <strong>Safata d'entrada</strong> › <strong>Comptes</strong> i tria <strong>Obre la configuració de la bústia</strong>, o obre'l des de <strong>La teva configuració</strong> › <strong>Comptes connectats</strong>. Per a un número de mòbil o de WhatsApp, obre'l sota <strong>Safata d'entrada</strong> › <strong>Comptes</strong>.",
-      "Prem <strong>Comparteix amb</strong> i el nom del teu equip.",
-      "Llegeix què rebrà l'equip: missatges anteriors i futurs, els seus fitxers i contactes, i el dret a respondre. Les teves notes privades anteriors, esborranys i aprovacions es queden amb tu.",
-      "Torna a prémer <strong>Comparteix amb</strong> i el nom del teu equip per confirmar. <strong>Cancel·la</strong> manté el canal personal."
-    ],
-    "after": [
-      "Per a Gmail, Nessie et pot demanar primer que premis <strong>Continua amb Google</strong> per permetre llegir i enviar correu. El canal de l'equip llavors funciona amb la teva connexió de Google. Les teves etiquetes, les converses amb agents, Drive i Calendar continuen privats.",
-      "Per a qualsevol altra adreça de correu, introdueix la <strong>Contrasenya per a la connexió de l'equip</strong> i prem <strong>Envia els correus de verificació</strong>. Nessie envia un missatge a l'adreça i un des d'aquesta. Quan n'hagin arribat tots dos, prem <strong>Comprova el lliurament</strong>, i després <strong>Comparteix amb</strong> i el nom del teu equip.",
-      "Compartir una bústia desactiva les teves accions privades d'entrada en aquesta bústia.",
-      "Compartir un número de mòbil comparteix els seus SMS amb remitents externs i les respostes del teu assistent a aquests, incloses les franges lliures que hagi ofert. Les teves converses pròpies amb l'assistent continuen privades. A partir d'aleshores, l'equip paga les respostes, de manera que necessita crèdits prepagats i un agent d'equip que respongui el número. Si en falta algun, el diàleg et demana que els configuris a <strong>Admin</strong> › <strong>Números de telèfon</strong>.",
-      "Si el teu equip ja té un canal per a aquesta adreça de correu, el diàleg ofereix <strong>Obre el canal de l'equip</strong>, i la teva còpia pròpia es queda privada.",
-      "Si encara s'està enviant una resposta, espera que s'actualitzi el seu estat i després comparteix."
+      "<strong>Correu electrònic.</strong> En una bústia compartida, comprova <strong>Correu entrant</strong>. Si diu <strong>Posant-se al dia</strong>, hi ha més correu a la cua. Fes servir <strong>Sincronitza ara</strong> si s'ofereix. Per a <strong>El monitor de la safata d'entrada necessita atenció</strong>, tria algú amb accés actual a la bústia a <strong>Llegeix el correu entrant com a</strong> o demana al monitor actual que torni a iniciar sessió. Si cal tornar a connectar una connexió compartida de Google, demana a la persona que l'ha compartida que torni a connectar el seu compte de Google. Per a altres bústies compartides, fes servir <strong>Obre la configuració de la bústia</strong> quan s'ofereixi.",
+      "<strong>Facebook i Instagram.</strong> Comprova <strong>Missatges entrants</strong>. Fes servir <strong>Torna-ho a provar</strong> si no s'ha pogut arribar al proveïdor o si el canal necessita atenció. Si diu <strong>Cal tornar a connectar</strong>, fes servir <strong>Torna a connectar</strong>. Quan digui <strong>Rebent missatges</strong>, fes servir <strong>Importa converses recents</strong> si necessites incorporar missatges recents.",
+      "<strong>WhatsApp.</strong> Si la configuració s'ha interromput, obre el número i selecciona <strong>Acaba la configuració</strong>. Si un canal existent diu <strong>Cal tornar a connectar</strong>, selecciona <strong>Torna a connectar</strong> i tria el mateix número a Meta per conservar l'historial del canal.",
+      "<strong>SMS.</strong> A <strong>Administració</strong> › <strong>Números de telèfon</strong>, obre el número i comprova'n els <strong>Detalls</strong>. Si la configuració de missatgeria s'ha interromput, fes servir <strong>Continua la configuració</strong> quan s'ofereixi. Si el proveïdor no ha confirmat el resultat, fes servir <strong>Comprova l'estat</strong> abans de tornar-ho a provar. Si un missatge de l'equip falla per falta de crèdit prepagament, afegeix crèdit a l'equip assignat abans de tornar-ho a provar.",
+      "<strong>Chat del lloc web.</strong> Obre la pàgina de disseny del xat i comprova <strong>Mostra'l al teu lloc web</strong> a <strong>Posa'l al teu lloc web</strong>. Si està activat i els visitants encara no poden veure el xat, fes servir <strong>Copia el codi</strong> per comprovar que el lloc té la inserció d'aquest xat. Obre la pàgina publicada i envia un missatge de prova. Comprova que aparegui a <strong>Clients</strong> › <strong>Safata d'entrada</strong>, al compte d'aquest xat."
     ]
   }
 }
