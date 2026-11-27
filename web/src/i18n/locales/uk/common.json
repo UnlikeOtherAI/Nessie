@@ -89,6 +89,9 @@
         "sharedDocuments": {
           "label": "Спільні документи"
         },
+        "teamFinance": {
+          "label": "Фінанси команди"
+        },
         "employees": {
           "label": "Цифрові співробітники"
         },
@@ -149,6 +152,7 @@
       "agents": "ШІ-агенти",
       "support": "Підтримка клієнтів",
       "sharedDocuments": "Спільні документи",
+      "teamFinance": "Фінанси команди",
       "employees": "Цифрові співробітники",
       "industries": "Галузі"
     },

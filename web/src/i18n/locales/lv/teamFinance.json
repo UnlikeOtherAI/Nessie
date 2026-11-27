@@ -1,0 +1,28 @@
+{
+  "intro": "Klients samaksā daļu rēķina, un jūs pēc tam izrakstāt kredītrēķinu. Cik vēl jāmaksā, pirms nosūtāt atgādinājumu? Atveriet rēķinu sadaļā Finanses, lai redzētu maksājumu, kredītrēķinu un atlikumu, kas pēc tiem paliek.",
+  "rollout": "Finanses ir ierobežotā lietošanā. Ja jums ir piekļuve, izvēlieties savu komandu un atveriet Finanses. Jūsu tiesības nosaka, kurus šīs komandas ierakstus varat redzēt un mainīt.",
+  "example": {
+    "title": "Izmēģiniet piemēra rēķinu",
+    "invoice": "Rēķina summa",
+    "entries": "Iekļaut atlikumā",
+    "payment": "Saņemtais maksājums",
+    "credit": "Kredītrēķins",
+    "balance": "Vēl jāmaksā"
+  },
+  "receipts": {
+    "title": "Atrodiet izdevumam piederošo čeku",
+    "text": "Kolēģis jau ir reģistrējis vilciena biļetes cenu. Saistiet čeku ar šo izdevumu, un oriģinālfails paliks pie ieraksta. Ja kāds augšupielādē to pašu failu vēlreiz, viņš var atvērt saglabāto kopiju. Piegādātāja rēķinam, kas maksāts pa daļām, atveriet rēķinu, lai redzētu katru maksājumu un atlikušo summu."
+  },
+  "bank": {
+    "title": "Slēdziet grāmatas pēc bankas izraksta",
+    "text": "Importējiet bankas CSV failu un saskaņojiet tā rindas ar darījumiem jūsu naudas kontā. Kad atlikumi sakrīt un rindas ir uzskaitītas, izrakstu var slēgt. Ja vēlāk pienāk labojums, atveriet to atkal un norādiet iemeslu. Iepriekšējais slēgums paliek vēsturē."
+  },
+  "schedules": {
+    "title": "Izlemiet, kad reģistrēt nākamā mēneša īri",
+    "text": "Grafiks termiņa dienā nodod īri pārskatīšanai. Kāds no komandas pārbauda ierakstu un apstiprina to, pirms mainās konta atlikums. Kad periods ir gatavs, saglabājiet datētu pārskatu grāmatvedim. Tā dati paliek tādi paši, ja to lejupielādējat atkārtoti."
+  },
+  "start": {
+    "text": "No jebkuras Finanšu lapas varat pajautāt Nessie asistentam, kā veikt uzdevumu. <guide>Komandas finanšu rokasgrāmata</guide> palīdzēs ar čekiem, kontiem, saskaņošanu un grafikiem.",
+    "cta": "Jautāt par piekļuvi Finansēm"
+  }
+}

@@ -89,6 +89,9 @@
         "sharedDocuments": {
           "label": "Bendri dokumentai"
         },
+        "teamFinance": {
+          "label": "Komandos finansai"
+        },
         "employees": {
           "label": "Skaitmeniniai darbuotojai"
         },
@@ -149,6 +152,7 @@
       "agents": "DI agentai",
       "support": "Klientų pagalba",
       "sharedDocuments": "Bendri dokumentai",
+      "teamFinance": "Komandos finansai",
       "employees": "Skaitmeniniai darbuotojai",
       "industries": "Sektoriai"
     },

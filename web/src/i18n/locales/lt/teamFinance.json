@@ -1,0 +1,28 @@
+{
+  "intro": "Klientas sumoka dalį sąskaitos, o paskui jūs išrašote kreditinę sąskaitą. Kiek dar liko sumokėti prieš siunčiant priminimą? Atidarykite sąskaitą skiltyje Finansai ir pamatysite mokėjimą, kreditinę sąskaitą bei likutį, kuris po jų lieka.",
+  "rollout": "Finansai pasiekiami ribotai. Jei turite prieigą, pasirinkite savo komandą ir atidarykite skiltį Finansai. Jūsų teisės lemia, kuriuos tos komandos įrašus galite matyti ir keisti.",
+  "example": {
+    "title": "Išbandykite pavyzdinę sąskaitą",
+    "invoice": "Sąskaitos suma",
+    "entries": "Įtraukti į likutį",
+    "payment": "Gautas mokėjimas",
+    "credit": "Kreditinė sąskaita",
+    "balance": "Dar liko sumokėti"
+  },
+  "receipts": {
+    "title": "Raskite išlaidoms priklausantį kvitą",
+    "text": "Kolega jau įregistravo traukinio bilieto kainą. Susiekite kvitą su šia išlaida, o originalus failas liks prie įrašo. Jei kas nors vėl įkels tą patį failą, galės atidaryti išsaugotą kopiją. Tiekėjo sąskaitai, apmokamai dalimis, atidarykite sąskaitą ir pamatysite kiekvieną mokėjimą bei dar likusią sumą."
+  },
+  "bank": {
+    "title": "Uždarykite apskaitą pagal banko išrašą",
+    "text": "Importuokite banko CSV failą ir sutapatinkite jo eilutes su pinigų sąskaitos operacijomis. Kai likučiai sutampa ir eilutės apskaitytos, išrašą galite uždaryti. Jei vėliau gausite korekciją, atidarykite jį iš naujo nurodydami priežastį. Ankstesnis uždarymas lieka istorijoje."
+  },
+  "schedules": {
+    "title": "Nuspręskite, kada įrašyti kito mėnesio nuomą",
+    "text": "Tvarkaraštis mokėjimo dieną nuomą pateikia peržiūrai. Kas nors iš komandos patikrina įrašą ir patvirtina jį prieš keičiantis sąskaitos likučiui. Kai laikotarpis paruoštas, išsaugokite datuotą ataskaitą buhalteriui. Jos duomenys išliks tokie patys, kai ją atsisiųsite iš naujo."
+  },
+  "start": {
+    "text": "Bet kurio Finansų puslapio metu galite paklausti Nessie asistento, kaip atlikti užduotį. <guide>Komandos finansų vadovas</guide> padės su kvitais, sąskaitomis, sutikrinimu ir tvarkaraščiais.",
+    "cta": "Klauskite apie prieigą prie Finansų"
+  }
+}

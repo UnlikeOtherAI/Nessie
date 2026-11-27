@@ -1,0 +1,28 @@
+{
+  "intro": "Klient wpłaca część faktury, a Ty wystawiasz fakturę korygującą. Ile jeszcze zostało do zapłaty przed wysłaniem przypomnienia? Otwórz fakturę w Finansach, aby zobaczyć wpłatę, korektę i saldo, które po nich zostaje.",
+  "rollout": "Finanse są udostępniane w ograniczonym zakresie. Jeśli masz dostęp, wybierz swój zespół i otwórz Finanse. Twoje uprawnienia określają, które rekordy tego zespołu możesz zobaczyć i zmieniać.",
+  "example": {
+    "title": "Wypróbuj przykładową fakturę",
+    "invoice": "Kwota faktury",
+    "entries": "Uwzględnij w saldzie",
+    "payment": "Otrzymana wpłata",
+    "credit": "Faktura korygująca",
+    "balance": "Pozostało do zapłaty"
+  },
+  "receipts": {
+    "title": "Znajdź paragon do wydatku",
+    "text": "Kolega już zarejestrował bilet kolejowy. Połącz paragon z tym wydatkiem, a oryginalny plik pozostanie przy wpisie. Jeśli ktoś ponownie prześle ten sam plik, może otworzyć zapisaną kopię. Przy rachunku od dostawcy płaconym w ratach otwórz rachunek, aby zobaczyć każdą płatność i kwotę, która jeszcze pozostała."
+  },
+  "bank": {
+    "title": "Zamknij księgi według wyciągu bankowego",
+    "text": "Zaimportuj plik CSV z banku i dopasuj jego pozycje do transakcji na koncie gotówkowym. Gdy salda się zgadzają, a pozycje są ujęte, wyciąg możesz zamknąć. Jeśli później przyjdzie korekta, otwórz go ponownie i podaj powód. Wcześniejsze zamknięcie pozostaje w historii."
+  },
+  "schedules": {
+    "title": "Zdecyduj, kiedy zaksięgować czynsz na przyszły miesiąc",
+    "text": "Harmonogram w dniu płatności przekazuje czynsz do przeglądu. Ktoś z zespołu sprawdza wpis i go zatwierdza, zanim zmieni się saldo konta. Gdy okres jest gotowy, zapisz datowany raport dla księgowego. Jego dane pozostaną takie same, gdy pobierzesz go ponownie."
+  },
+  "start": {
+    "text": "Z dowolnej strony Finansów możesz zapytać Asystenta Nessie, jak wykonać zadanie. <guide>Przewodnik po finansach zespołu</guide> przeprowadzi Cię przez paragony, konta, uzgadnianie wyciągów i harmonogramy.",
+    "cta": "Zapytaj o dostęp do Finansów"
+  }
+}

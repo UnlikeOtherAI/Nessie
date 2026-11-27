@@ -89,6 +89,9 @@
         "sharedDocuments": {
           "label": "Megosztott dokumentumok"
         },
+        "teamFinance": {
+          "label": "Csapatpénzügyek"
+        },
         "employees": {
           "label": "Digitális munkatársak"
         },
@@ -149,6 +152,7 @@
       "agents": "MI-ügynökök",
       "support": "Ügyfélszolgálat",
       "sharedDocuments": "Megosztott dokumentumok",
+      "teamFinance": "Csapatpénzügyek",
       "employees": "Digitális munkatársak",
       "industries": "Iparágak"
     },
