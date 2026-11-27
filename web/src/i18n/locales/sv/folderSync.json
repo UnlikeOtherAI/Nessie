@@ -39,7 +39,7 @@
         "<strong>Spreadsheets</strong> blir .xlsx-filer av den senast sparade versionen, och är skrivskyddade på datorn. Redigera dem i Nessie."
       ],
       "after": [
-        "Kopieras inte: agenters egna dokument, dokument som delats med dig ett i taget, arkiverade dokument, länkar och genvägar, och filer över 5 GB. Ett helt nytt spreadsheet visas när dess första version har sparats."
+        "Mappen utelämnar agenternas egna dokument, dokument som du bara kan läsa genom en individuell delning, arkiverade dokument, länkar, genvägar, wireframes och filer över 5 GB. Kalkylbladsändringar når mappen när nästa version sparas."
       ]
     },
     "decide": {
@@ -48,12 +48,20 @@
         "Synkroniseringen reder ut det mesta av sig själv. När den inte kan det säger sidan Synkronisering <strong>Behöver dig</strong>, och noteringen i Dokument säger att synkroniseringen behöver dig."
       ],
       "items": [
-        "<strong>Behöver ditt beslut</strong> — en fil ändrades på båda ställena samtidigt. Båda versionerna behålls. Tryck på <strong>Behåll min</strong>, <strong>Behåll Nessies</strong>, eller <strong>Öppna dokument</strong> för att titta först.",
-        "<strong>Borttagningar som väntar på dig</strong> — många filer togs bort på datorn samtidigt. Nessie behåller dem tills du väljer <strong>Lägg tillbaka filerna</strong> eller <strong>Ta bort i Nessie också</strong>.",
-        "<strong>Noteringar från synkroniseringen</strong> — det synkroniseringen reglerade själv, till exempel en ändring i en skrivskyddad fil som behölls bredvid den. Tryck på <strong>Avfärda</strong> när du har läst en."
+        "<strong>Behöver ditt beslut</strong> — om ändringar på båda sidor inte kan slås samman ligger Nessie-versionen kvar på den ursprungliga sökvägen och din redigering sparas som en konfliktkopia. Använd <strong>Öppna dokument</strong> för att kontrollera Nessie-versionen innan du väljer <strong>Behåll min</strong> eller <strong>Behåll Nessies</strong>.",
+        "<strong>Anteckningar från synkroniseringen</strong> — kontrollera vad synkroniseringen hanterade. Om du redigerar en skrivskyddad fil på datorn lägger synkroniseringen tillbaka originalet och behåller din redigering bredvid. Tryck på <strong>Avfärda</strong> efter att du läst anteckningen."
       ],
       "after": [
         "Nessie Computer har en egen lista <strong>Filer att kontrollera</strong> för samma beslut, och behåller filer som synkroniseringen tagit bort under <strong>Borttagna filer</strong> i 30 dagar."
+      ]
+    },
+    "deletions": {
+      "title": "Ta bort filer från den synkroniserade mappen",
+      "text": [
+        "När du tar bort en synkroniserad fil som du kan redigera kan den även arkiveras i Nessie. Om du vill ta bort de lokala kopiorna men behålla dokumenten i Nessie använder du <strong>Stäng av</strong> innan du tar bort kopiorna."
+      ],
+      "after": [
+        "Om du tar bort många filer samtidigt kontrollerar du <strong>Borttagningar som väntar på dig</strong> på sidan <strong>Synkronisering</strong>. Välj <strong>Lägg tillbaka filerna</strong> för att återställa de lokala filerna eller <strong>Ta bort även i Nessie</strong> för att bekräfta batchen."
       ]
     },
     "stop": {

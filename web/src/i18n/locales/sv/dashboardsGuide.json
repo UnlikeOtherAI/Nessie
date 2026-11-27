@@ -69,7 +69,6 @@
     "after": [
       "Ordningen sparas i slutet av varje dra eller storleksändring: raden under titeln säger <strong>Sparar…</strong>, och sedan <strong>Sparad</strong>. <strong>Klar</strong> lämnar bara redigeringen, så det finns inget att spara eller kassera. Om någon annan ändrat instrumentpanelen medan du ordnade den, säger raden <strong>Uppdaterad av någon annan just nu</strong> och instrumentpanelen laddas om med deras ändring.",
       "En instrumentpanel har en separat ordning för breda, medelstora och telefonbredda skärmar. Du ordnar den du tittar på.",
-      "<strong>Historik</strong> öppnar <strong>Versioner</strong>, listan över ändringar i instrumentpanelen: när varje gjordes, vad som ändrades och om en agent gjorde den. En omgång omorganisering räknas som en version. Listan är en logg; den har ingen kontroll för att gå tillbaka till en tidigare version.",
       "En instrumentpanel som öppnas bredvid en konversation ordnas på samma sätt, med <strong>Redigera layout</strong> och <strong>Klar</strong>."
     ]
   },
@@ -141,8 +140,7 @@
       "En instrumentpanel hör till ett projekt. Projektets medlemmar, och ägare och administratörer i organisationen, kan öppna den och dess konversation. Ingen i ett annat team ser den.",
       "Att ändra en instrumentpanel är för personen som skapade den och för ägare och administratörer i organisationen.",
       "När ett projekt arkiveras kan dess instrumentpaneler fortfarande läsas, men ingen kan redigera dem och de behåller den data de hade tills projektet återställs.",
-      "En instrumentpanel byggs bara av de åtta typerna av widgetar. Den kan inte köra egen kod, ladda en annan webbplats i sig, eller ta egna färger och stilar; färgerna kommer från Nessies egen uppsättning.",
-      "För att ta bort en instrumentpanel väljer du <strong>Redigera</strong>, sedan <strong>Ta bort instrumentpanel</strong>, och bekräftar. Detta tar permanent bort instrumentpanelen, dess delade konversation och dess schemalagda uppdateringar. Knappen finns bara för personer som får ta bort den."
+      "En instrumentpanel byggs bara av de åtta typerna av widgetar. Den kan inte köra egen kod, ladda en annan webbplats i sig, eller ta egna färger och stilar; färgerna kommer från Nessies egen uppsättning."
     ]
   },
   "figures": {
@@ -154,5 +152,25 @@
       "alt": "Samma instrumentpanel Tillförlitlighet i en telefon, i en kolumn: noteringen, sedan sifferkorten för felhändelser och krascher, var och en med sin trendlinje, och för öppna ärenden och släpp med fel.",
       "caption": "I en telefon staplas widgetarna i en kolumn."
     }
+  },
+  "versions": {
+    "title": "Kontrollera vad som ändrats på en instrumentpanel",
+    "steps": [
+      "Öppna instrumentpanelen och välj <strong>Historik</strong>.",
+      "Under <strong>Versioner</strong> kontrollerar du när instrumentpanelen ändrades, vad som ändrades och om en agent gjorde ändringen."
+    ],
+    "after": [
+      "En session där widgetar flyttas eller ändrar storlek visas som en version. Om du vill ändra layouten igen använder du <strong>Redigera</strong>."
+    ]
+  },
+  "deleteDashboard": {
+    "title": "Ta bort en instrumentpanel",
+    "steps": [
+      "Öppna instrumentpanelen och välj <strong>Redigera</strong>.",
+      "Välj <strong>Ta bort instrumentpanel</strong> och bekräfta."
+    ],
+    "after": [
+      "Endast personer med behörighet att ta bort instrumentpanelen ser denna åtgärd. När du tar bort den raderas instrumentpanelen, den delade konversationen och de schemalagda uppdateringarna permanent."
+    ]
   }
 }

@@ -41,7 +41,7 @@
     "steps": [
       "Öppna <strong>Inkorg</strong> › <strong>Ej tilldelade</strong> för att se vad ingen har tagit, eller <strong>Mina</strong> för dina egna. Använd <strong>Visa</strong> för att sortera efter <strong>Väntat längst</strong>.",
       "Öppna en konversation. Kundens uppgifter finns bredvid: deras post, deras andra kanaler och deras e-postadresser och nummer.",
-      "Tryck på knappen för tilldelning och välj <strong>Tilldela mig</strong>, så att teamet vet att det är ditt.",
+      "Om du tar över en otilldelad teamkonversation öppnar du menyn för ansvarig och väljer <strong>Tilldela till mig</strong>.",
       "Skriv i rutan under <strong>Svar</strong> och tryck på <strong>Skicka</strong>. Skriv / för att infoga ett sparat svar. På e-post skriver <strong>Skriv utkast med AI</strong> en första version åt dig att redigera.",
       "Byt till <strong>Anteckning</strong> för att lämna något som bara ditt team ser, och tryck på <strong>Lägg till anteckning</strong>.",
       "När det är klart trycker du på <strong>Lös</strong>. Om du väntar på kunden väljer du <strong>Väntar på kunden</strong> från pilen bredvid."
@@ -58,7 +58,7 @@
     "title": "Arbeta med agenten i en konversation",
     "text": [
       "En rad ovanför svarsrutan säger vad kanalens agent gör: svarar automatiskt, skriver utkast för godkännande, eller väntar tills den ombeds. När agenten är osäker säger den det där — <em>bad om hjälp</em> — och konversationen syns i inkorgen.",
-      "Tryck på <strong>Ta över</strong> för att svara själv; agenten slutar svara i den konversationen. Tryck på <strong>Återuppta automatiska svar</strong> för att lämna tillbaka den, eller <strong>Återuppta utkast</strong> på e-post. Ett utkast som väntar på dig har <strong>Granska</strong>. <strong>Agentaktivitet</strong> visar allt agenten gjorde på kanalen."
+      "Tryck på <strong>Ta över</strong> för att själv svara och pausa agenten i konversationen. Tryck på <strong>Återuppta automatiska svar</strong> för att lämna tillbaka den, eller på <strong>Återuppta utkast</strong> för e-post. Ett utkast som väntar på dig har <strong>Granska</strong>."
     ]
   },
   "records": {
@@ -204,6 +204,29 @@
       "Facebook, Instagram och WhatsApp tillåter ett svar bara inom 24 timmar från kundens senaste meddelande. Svarsrutan säger när det fönstret har stängt.",
       "Under <strong>Inkorg</strong> › <strong>Konton</strong> visas dina personliga kanaler bredvid teamkanalerna, markerade med <strong>Endast du</strong>. Öppna en personlig postlådas meny och välj <strong>Öppna postlådans inställningar</strong> för att hantera den.",
       "I postlådans inställningar kan du tillåta en viss agent, överföra ägarskapet till en annan person eller dela postlådan med teamet; se <share>Dela en kanal med ditt team</share>. En ny Gmail-ägare måste logga in."
+    ]
+  },
+  "assignment": {
+    "title": "Tilldela en konversation",
+    "steps": [
+      "Öppna <strong>Klienter</strong> › <strong>Inkorg</strong> › <strong>Otilldelade</strong> och välj en teamkonversation.",
+      "Öppna menyn <strong>Ansvarig</strong> ovanför meddelandena och välj <strong>Tilldela till mig</strong>. Om agenten svarar och du ser <strong>Ta över</strong> använder du den kontrollen för att göra konversationen till din och pausa agenten.",
+      "Om du vill lämna över konversationen till någon annan öppnar en kanalansvarig samma meny och väljer en person som kan svara. Välj <strong>Otilldelad</strong> för att återföra den till kön."
+    ],
+    "after": [
+      "Använd <strong>Mina</strong> för att hitta konversationer som tilldelats dig. Tilldelningen visar vem som hanterar konversationen. Kanalen avgör fortfarande vem som kan läsa och svara.",
+      "På en personlig kanal ersätter <strong>Endast du</strong> menyn för ansvarig. Om en tilldelning inte sparas uppdaterar du sidan för att se vem som har konversationen och försöker sedan igen."
+    ]
+  },
+  "activity": {
+    "title": "Granska agentaktivitet på en kanal",
+    "steps": [
+      "Öppna kanalens inställningar från <strong>Admin</strong> › <strong>Klienter</strong> › <strong>Kanaler</strong> och välj <strong>Öppna agentaktivitet</strong>.",
+      "I <strong>Agentaktivitet</strong> öppnar du en rad för att läsa arbetet och granska eventuella godkännanden som visas där. Använd <strong>Nästa sida</strong> för att hitta äldre arbete.",
+      "Välj <strong>Tillbaka till agentaktivitet</strong> för att återvända till samma historiksida. Om du vill skriva till kunden öppnar du konversationen i <strong>Inkorg</strong>."
+    ],
+    "after": [
+      "Personer med åtkomst att läsa aktivitet kan öppna den utan kontroller för att hantera agenter. Aktivitetshistoriken har ingen meddelanderuta."
     ]
   }
 }

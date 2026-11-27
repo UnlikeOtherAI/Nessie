@@ -1,30 +1,70 @@
 {
+  "access": {
+    "title": "Vem kan se faktureringen",
+    "text": [
+      "Öppna <strong>Admin</strong> → <strong>Poäng och fakturering</strong>, eller följ faktureringslänken i en avisering eller ett åtkomstmeddelande.",
+      "Organisationsägare och administratörer kan se fakturan, poäng, prenumerationer och betalningshistorik för alla team i organisationen. Om du bara administrerar ett team byter du till det teamet och öppnar <strong>Poäng och fakturering</strong> för att se dess <strong>Teamets användning</strong>. Endast organisationens faktureringsansvariga kan se det gemensamma saldot eller göra betalningar."
+    ]
+  },
   "setup": {
     "title": "Ställ in fakturering",
-    "text": [
-      "Öppna Credits & billing i administratörsmenyn eller följ åtkomstmeddelandet. Organisationens ägare eller en faktureringsansvarig väljer region, granskar den vanliga planen och lägger till ett kort."
+    "steps": [
+      "Som organisationsägare eller administratör öppnar du <strong>Poäng och fakturering</strong>. Ange <strong>Faktureringsregion</strong> om du blir ombedd. Detta ställer in valutan och kan inte ändras senare.",
+      "Kontrollera <strong>Ditt abonnemang</strong> för priset, vad som debiteras separat och vilka åtgärder du kan utföra. Om <strong>Antal platser att köpa</strong> visas anger du antalet platser innan du fortsätter.",
+      "Följ den tillgängliga betalningsåtgärden för att lägga till ett kort eller godkänna betalningen. När du återkommer väntar du medan Nessie kontrollerar betalningen. Använd <strong>Kontrollera igen</strong> om den behöver kontrolleras en gång till."
+    ],
+    "after": [
+      "Om du använder en App Store-version av Nessie öppnar du teamet i en webbläsare för att göra betalningar."
     ]
   },
   "seats": {
     "title": "Platser och inbjudningar",
     "text": [
-      "Nya organisationer och de som går från gratis till betalt får 7 dagars gratis platser för sina nuvarande medlemmar. Att bjuda in en ny person avslutar perioden: alla platser, även den nya, måste betalas innan inbjudan skickas. Med en betald plan debiteras den nya platsen när inbjudan skickas. Skicka en stoppad inbjudan igen efter betalningen. Acceptansen debiteras inte igen.",
-      "Om det krävs betalning för att skicka en inbjudan igen förblir dialogrutan öppen och visar nästa steg. En organisationsägare eller administratör kan öppna Krediter och fakturering, betala och återvända för att skicka inbjudan igen. Om ingen specifik orsak visas, kontrollera faktureringsinställningarna och nödvändiga steg under Krediter och fakturering innan du skickar inbjudan igen."
+      "Krav på platser beror på ditt abonnemang. På ett abonnemang med fast antal platser kan en inbjudan kräva en ledig plats. Om Nessie säger att inga finns avbryter du en oanvänd inbjudan eller kontaktar supporten för fler platser.",
+      "Om det krävs betalning för att skicka eller skicka om en inbjudan följer du nästa steg som visas i inbjudan. En organisationsägare eller administratör kan öppna <strong>Poäng och fakturering</strong>, slutföra betalningen och sedan återvända och skicka inbjudan igen."
     ]
   },
   "credits": {
     "title": "Förbetald användning",
     "text": [
-      "Köp krediter innan du använder AI, forskning och andra tjänster som Nessie betalar för. Ett sparat kort och gratis platser innehåller inga krediter. Utan krediter startar inget nytt betalt arbete. Påfyllning försöker inte automatiskt igen. Telefonnummer kräver en separat betald prenumeration. Webbläsare som faktureras till ditt eget konto och lokala modeller behåller sin separata finansiering.",
-      "När krediterna tar slut ser alla samma meddelande: organisationen har slut på tokens och behöver fylla på. Organisationens ägare och administratörer får också en knapp till fakturering; alla andra ombeds kontakta sin teamadministratör."
+      "Poäng betalar för mätbart arbete som AI och molnwebbläsare. Kontrollera <strong>Poängsaldo</strong> innan du startar betalt arbete. Telefonnummer har en separat prenumeration. Dina egna leverantörskonton och lokala modeller har sin egen finansiering.",
+      "När poängen tar slut pausas arbete som kräver poäng. Använd <strong>Be om poäng</strong> där det erbjuds för att meddela en faktureringsansvarig, eller kontakta teamadministratören. När poäng finns tillgängliga försöker du själv igen."
+    ]
+  },
+  "topUp": {
+    "title": "Köp poäng eller ställ in automatisk påfyllning",
+    "steps": [
+      "I <strong>Poäng och fakturering</strong> trycker du på <strong>Köp poäng</strong> och väljer ett tillgängligt erbjudande.",
+      "Slutför betalningen i webbläsaren. När Nessie har bekräftat betalningen kontrollerar du <strong>Poängsaldo</strong> innan du försöker utföra arbetet igen.",
+      "Där det är tillgängligt öppnar du <strong>Automatisk påfyllning</strong> för att välja när poäng ska läggas till, hur mycket som ska läggas till och månadsgränsen."
+    ],
+    "after": [
+      "Om ett erbjudande ändras trycker du på <strong>Granska uppdaterade alternativ</strong> och väljer igen. Om automatisk påfyllning stoppas kontrollerar du betalningsmetoden och faktureringsaviseringen för nästa steg."
+    ]
+  },
+  "history": {
+    "title": "Granska en faktureringsperiod eller ladda ner en faktura",
+    "steps": [
+      "Öppna <strong>Poäng och fakturering</strong> → <strong>Faktureringshistorik</strong>.",
+      "Tryck på <strong>Visa faktureringsperioder</strong> och öppna månaden för att se prenumerationsavgifter, användning och poäng för perioden.",
+      "För betalningsposter och juridiska dokument trycker du på <strong>Fakturor och betalningar</strong>. Välj en <strong>Debiteringsmånad</strong>, öppna <strong>Visa faktura</strong> och tryck på <strong>Ladda ner juridisk PDF-faktura</strong> när det är tillgängligt."
+    ],
+    "after": [
+      "Om historiken fortfarande sammanställs trycker du på <strong>Uppdatera historik</strong> för att kontrollera igen. Om du ser separat historik för <strong>Aktiv fakturering</strong> och <strong>Sandbox · testbetalningar</strong> väljer du den du behöver."
+    ]
+  },
+  "addOns": {
+    "title": "Hantera prenumerationer och tillägg",
+    "text": [
+      "När <strong>Prenumerationer och tillägg</strong> visas i <strong>Poäng och fakturering</strong> kan organisationsägare och administratörer granska tillgängliga erbjudanden och aktuella prenumerationer. Om du väljer att avbryta ett tillägg kontrollerar du <strong>Slutar</strong> och trycker sedan på <strong>Bekräfta uppsägning</strong>."
     ]
   },
   "recovery": {
     "title": "Återställ åtkomst",
     "text": [
-      "Öppna Aviseringar från kontomenyn eller klockikonen för att se påminnelser om provperioden, betalningsfrister och kreditvarningar.",
-      "Faktureringsansvariga ser betalningsuppgifter och tidsfrister; andra medlemmar ombeds kontakta organisationens administratör. Efter tidsfristen kan ingen i organisationen använda Nessie förrän platserna är betalda. Fakturering och utloggning är fortfarande tillgängliga. Betala, kontrollera igen och upprepa din ursprungliga åtgärd.",
-      "Även när åtkomsten är pausad kan du öppna eller ladda om teamets adress för att nå meddelandet och Krediter och fakturering."
+      "Öppna <strong>Aviseringar</strong> från kontomenyn eller använd klockan för att se påminnelser om provperioder, betalningsfrister och poängvarningar.",
+      "Om prenumerationen är obetald och åtkomsten är pausad öppnar du teamets adress för att nå meddelandet. Teamets arbete är sparat. Om du hanterar faktureringen följer du den visade åtgärden, till exempel <strong>Uppdatera betalningsmetod</strong> eller <strong>Godkänn betalning</strong>. Tryck på <strong>Kontrollera igen</strong> och återgå till arbetet när åtkomsten är återställd.",
+      "Om du inte hanterar faktureringen ber du en organisationsägare eller administratör återställa åtkomsten."
     ]
   }
 }
