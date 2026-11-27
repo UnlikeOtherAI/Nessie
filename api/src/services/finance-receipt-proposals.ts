@@ -18,19 +18,22 @@ async function postingReview(db: Db, scope: { organizationId: string; teamId: st
   const [receipt, account] = await Promise.all([
     db.financeCashReceipt.findUnique({ where: { bookId_id: { bookId, id: command.receiptId } },
       select: { id: true, revision: true, label: true, originalSha256: true, amount: true, lineTotal: true,
-        currency: true, voidedAt: true, entries: { select: { id: true }, take: 1 }, payableBill: { select: { id: true } } } }),
+        currency: true, voidedAt: true, entries: { select: { id: true }, take: 1 },
+        payableBill: { select: { id: true } } } }),
     db.financeCashAccount.findUnique({ where: { bookId_id: { bookId, id: command.accountId } },
       select: { id: true, name: true, currency: true, openedOn: true, archivedAt: true } }),
   ])
   if (!receipt || !account) throw new FinanceCashError('not_found')
-  if (receipt.revision !== command.expectedRevision || receipt.voidedAt || receipt.entries.length || receipt.payableBill)
+  if (receipt.revision !== command.expectedRevision || receipt.voidedAt
+    || receipt.entries.length || receipt.payableBill)
     throw new FinanceCashError('conflict')
   if (receipt.lineTotal && !receipt.lineTotal.equals(receipt.amount)) throw new FinanceCashError('receipt_line_total')
   if (account.archivedAt) throw new FinanceCashError('account_archived')
   if (receipt.currency !== account.currency) throw new FinanceCashError('receipt_currency')
   if (command.date < dayString(account.openedOn)) throw new FinanceCashError('invalid')
   const currency = cashCurrency(receipt.currency)
-  const originalSha256 = receipt.originalSha256 || createHash('sha256').update((await db.financeCashReceipt.findUniqueOrThrow({
+  const originalSha256 = receipt.originalSha256 || createHash('sha256').update((
+    await db.financeCashReceipt.findUniqueOrThrow({
     where: { bookId_id: { bookId, id: receipt.id } }, select: { original: true },
   })).original).digest('hex')
   return FinanceCashReceiptPostingReviewSchema.parse({ receiptId: receipt.id, revision: receipt.revision,
@@ -46,7 +49,8 @@ export const receiptPostingProposals = createFinanceProposalService({
   review: FinanceCashReceiptPostingReviewSchema,
   receipt: FinanceCashReceiptProposalSchema.shape.receipt.unwrap(),
   view,
-  normalize: command => ({ ...command, receiptId: command.receiptId.toLowerCase(), accountId: command.accountId.toLowerCase() }),
+  normalize: command => ({ ...command,
+    receiptId: command.receiptId.toLowerCase(), accountId: command.accountId.toLowerCase() }),
   readReview: postingReview,
   lockReview: async (tx, { organizationId, teamId }) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`finance-cash:${organizationId}:${teamId}`}, 0))`
@@ -54,7 +58,8 @@ export const receiptPostingProposals = createFinanceProposalService({
   apply: (db, actor, key, command, approval) => saveFinanceCash(db, actor, key, command, {
     check: (tx, _bookId, replaying) => approval.check(tx, replaying),
     complete: async (tx, bookId, resultId) => {
-      const entry = await tx.financeCashEntry.findFirstOrThrow({ where: { bookId, receiptId: resultId }, select: { id: true } })
+      const entry = await tx.financeCashEntry.findFirstOrThrow({ where: { bookId, receiptId: resultId },
+        select: { id: true } })
       await approval.complete(tx, { key, resultId, entryId: entry.id })
     },
   }),
