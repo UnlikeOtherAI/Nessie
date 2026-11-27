@@ -1,6 +1,7 @@
 import type { z } from 'zod'
 import { ApiClientError } from '@nessie/client-core'
-import { GeneralLedgerHistorySchema, GeneralLedgerJournalSchema, GeneralLedgerReceiptSchema,
+import { GENERAL_LEDGER_PATH, GeneralLedgerCloseReviewSchema, GeneralLedgerHistorySchema, GeneralLedgerJournalSchema,
+  GeneralLedgerReceiptSchema,
   GeneralLedgerSourcePageSchema, GeneralLedgerWorkspaceSchema, GeneralLedgerCounterpartsSchema,
   type GeneralLedgerCommand, type GeneralLedgerSourceRef } from '@nessie/schemas/finance-general-ledger'
 import { useApiClient } from '../providers/ApiClientProvider'
@@ -8,7 +9,7 @@ import { submitFinanceOperation } from './finance-cash/api'
 import { useFinancePageAdmission, useFinancePageRead } from './finance-page-read'
 
 const base = '/api/finance/general-ledger'
-export const generalLedgerPath = '/finance/live/general-ledger'
+export const generalLedgerPath = GENERAL_LEDGER_PATH
 
 function useLedgerRead<S extends z.ZodType<{ organizationId: string; teamId: string }>>(
   path: string, schema: S, enabled = true,
@@ -24,6 +25,9 @@ function useLedgerRead<S extends z.ZodType<{ organizationId: string; teamId: str
 }
 
 export const useGeneralLedger = () => useLedgerRead('', GeneralLedgerWorkspaceSchema)
+export const useGeneralLedgerCloseReview = (until?: string) => useLedgerRead(
+  '/close-review?' + new URLSearchParams({ until: until ?? '' }), GeneralLedgerCloseReviewSchema, Boolean(until),
+)
 export const useGeneralLedgerHistory = (params: string, enabled: boolean) =>
   useLedgerRead('/history?' + params, GeneralLedgerHistorySchema, enabled)
 export const useGeneralLedgerJournal = (id: string, throughSequence?: string) => useLedgerRead(

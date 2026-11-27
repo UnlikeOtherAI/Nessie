@@ -355,7 +355,8 @@
   "financeGeneralLedger": {
     "title": "Didžioji knyga",
     "text": [
-      "Atidarykite <strong>Finance › General ledger</strong> ir pasirinkite valiutą bei pradžios datą. Pridėkite sąskaitas ir tą dieną užregistruokite pradinius likučius. Prieš registruodami patikrinkite įrašus ir valiutų kursus, prireikus atšaukite įrašą atvirkštiniu įrašu ir uždarykite patikrintą laikotarpį."
+      "Atidarykite <strong>Finance › General ledger</strong> ir pasirinkite valiutą bei pradžios datą. Pridėkite sąskaitas ir tą dieną užregistruokite pradinius likučius. Prieš registruodami patikrinkite įrašus ir valiutų kursus, prireikus atšaukite įrašą atvirkštiniu įrašu ir uždarykite patikrintą laikotarpį.",
+      "Programų pasiūlymus peržiūrėkite didžiojoje knygoje. Prieš uždarydami laikotarpį patikrinkite neįregistruotus dokumentus, o vėlesnius koregavimus registruokite atvirame laikotarpyje."
     ]
   }
 }

@@ -1,15 +1,17 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { z } from 'zod'
-import { GeneralLedgerHistoryQuerySchema, GeneralLedgerReceiptSchema, GeneralLedgerRequestSchema,
-  GeneralLedgerSequenceSchema,
+import { GeneralLedgerCloseQuerySchema, GeneralLedgerHistoryQuerySchema, GeneralLedgerReceiptSchema,
+  GeneralLedgerRequestSchema, GeneralLedgerSequenceSchema,
   GeneralLedgerCounterpartsSchema, GeneralLedgerSourcePageQuerySchema, GeneralLedgerSourcePageSchema,
   GeneralLedgerSourceRefSchema } from '@nessie/schemas/finance-general-ledger'
 import { sendApiError } from '../lib/api.js'
 import { FinanceMoneyError } from '../services/finance-money/index.js'
 import { GeneralLedgerError } from '../services/finance-general-ledger/errors.js'
-import { readGeneralLedgerHistory, readGeneralLedgerJournal,
+import { listGeneralLedgerProposals } from '../services/finance-general-ledger/proposals.js'
+import { readGeneralLedgerCloseReview, readGeneralLedgerHistory, readGeneralLedgerJournal,
   readGeneralLedgerWorkspace } from '../services/finance-general-ledger/read.js'
-import { generalLedgerSourceAccess, readGeneralLedgerCounterparts, readGeneralLedgerSources }
+import { canReadGeneralLedgerCloseSources, generalLedgerCloseSourceAccess, generalLedgerSourceAccess,
+  readGeneralLedgerCounterparts, readGeneralLedgerSources }
   from '../services/finance-general-ledger/sources.js'
 import { saveGeneralLedger } from '../services/finance-general-ledger/write.js'
 import { registerFinanceGeneralLedgerStatementRoutes } from './finance-general-ledger-statements.js'
@@ -53,8 +55,22 @@ export function registerGeneralLedgerRoutes(app: FastifyInstance, deps: RouteDep
   app.get(base + '/history', (request, reply) => run(request, reply, false, async (actor, protect) => {
     const query = parse(GeneralLedgerHistoryQuerySchema, request.query, reply)
     if (!query) return
-    return ledgerResponse(reply, () => protect(view, () => db.$transaction(tx =>
-      readGeneralLedgerHistory(tx, scope(actor.tenant), query), snapshot)))
+    return ledgerResponse(reply, () => protect(view, async () => {
+      const canReadClose = await canReadGeneralLedgerCloseSources(db, actor)
+      const read = () => db.$transaction(tx =>
+        readGeneralLedgerHistory(tx, scope(actor.tenant), query, canReadClose), snapshot)
+      return canReadClose ? protect(generalLedgerCloseSourceAccess, read) : read()
+    }))
+  }))
+  app.get(base + '/proposals', (request, reply) => run(request, reply, false, async actor => {
+    if (!parse(empty, request.query, reply)) return
+    return listGeneralLedgerProposals(db, actor)
+  }))
+  app.get(base + '/close-review', (request, reply) => run(request, reply, false, async (actor, protect) => {
+    const query = parse(GeneralLedgerCloseQuerySchema, request.query, reply)
+    if (!query) return
+    return ledgerResponse(reply, () => protect([...view, ...generalLedgerCloseSourceAccess], () => db.$transaction(tx =>
+      readGeneralLedgerCloseReview(tx, scope(actor.tenant), query.until), snapshot)))
   }))
   app.get(base + '/journals/:id', (request, reply) => run(request, reply, false, async (actor, protect) => {
     const params = parse(journalParams, request.params, reply)

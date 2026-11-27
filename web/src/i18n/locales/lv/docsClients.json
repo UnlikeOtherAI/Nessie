@@ -355,7 +355,8 @@
   "financeGeneralLedger": {
     "title": "Virsgrāmata",
     "text": [
-      "Atveriet <strong>Finance › General ledger</strong> un izvēlieties valūtu un sākuma datumu. Pievienojiet kontus un iegrāmatojiet sākuma atlikumus šajā datumā. Pārbaudiet saglabātos ierakstus un valūtas kursus pirms grāmatošanas, pēc vajadzības veiciet pretgrāmatojumu un slēdziet pārbaudīto periodu."
+      "Atveriet <strong>Finance › General ledger</strong> un izvēlieties valūtu un sākuma datumu. Pievienojiet kontus un iegrāmatojiet sākuma atlikumus šajā datumā. Pārbaudiet saglabātos ierakstus un valūtas kursus pirms grāmatošanas, pēc vajadzības veiciet pretgrāmatojumu un slēdziet pārbaudīto periodu.",
+      "Programmu priekšlikumus pārskatiet virsgrāmatā. Pirms perioda slēgšanas pārbaudiet neiegrāmatotos dokumentus un vēlākus labojumus iegrāmatojiet atvērtā periodā."
     ]
   }
 }

@@ -355,7 +355,8 @@
   "financeGeneralLedger": {
     "title": "Glavna knjiga",
     "text": [
-      "Otvorite <strong>Finance › General ledger</strong> i odaberite valutu i početni datum. Dodajte račune i unesite početna stanja na taj datum. Prije knjiženja provjerite sačuvane zapise i kurseve, po potrebi stornirajte knjiženja i zatvorite pregledani period."
+      "Otvorite <strong>Finance › General ledger</strong> i odaberite valutu i početni datum. Dodajte račune i unesite početna stanja na taj datum. Prije knjiženja provjerite sačuvane zapise i kurseve, po potrebi stornirajte knjiženja i zatvorite pregledani period.",
+      "Pregledajte prijedloge programa u glavnoj knjizi. Provjerite neproknjižene dokumente prije zatvaranja i evidentirajte naknadnu ispravku u otvorenom periodu."
     ]
   }
 }

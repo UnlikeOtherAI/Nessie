@@ -1653,6 +1653,13 @@
     "postedLater": "Nach diesem Bericht gebucht",
     "sourceReportPin": "Hier stehen die aktuellen Belege. Der Buchungsstatus bezieht sich auf die Buchungsfolge {{sequence}}.",
     "moreMatches": "Weitere Belege haben dasselbe Datum und denselben Betrag. Prüfen Sie vor dem Buchen die Originalbelege.",
+    "proposals": "Freigaben für das Hauptbuch",
+    "viewPosting": "Gespeicherten Eintrag anzeigen",
+    "closeCoverage": "Nicht gebuchte Belege von {{from}} bis {{until}} ({{count}})",
+    "acknowledgeCloseCoverage": "Ich habe die nicht gebuchten Belege für diesen Abschluss geprüft.",
+    "priorPeriodHelp": "Der Beleg gehört zu einer abgeschlossenen Periode. Buchen Sie die Korrektur in einer offenen Periode und geben Sie den Grund an.",
+    "priorPeriodReason": "Grund der Korrektur",
+    "sourceDate": "Ursprüngliches Belegdatum",
     "errors": {
       "invalid": "Prüfen Sie Kontonummern, Beträge und Buchungsdatum.",
       "unbalanced": "Die Soll- und Habensummen müssen übereinstimmen.",

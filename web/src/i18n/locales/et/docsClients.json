@@ -355,7 +355,8 @@
   "financeGeneralLedger": {
     "title": "Pearaamat",
     "text": [
-      "Ava <strong>Finance › General ledger</strong> ning vali valuuta ja alguskuupäev. Lisa kontod ning kirjenda algsaldod selle kuupäevaga. Vaata salvestatud kanded ja vahetuskursid enne kirjendamist üle, vajadusel tühista kanne vastukandega ja sulge kontrollitud periood."
+      "Ava <strong>Finance › General ledger</strong> ning vali valuuta ja alguskuupäev. Lisa kontod ning kirjenda algsaldod selle kuupäevaga. Vaata salvestatud kanded ja vahetuskursid enne kirjendamist üle, vajadusel tühista kanne vastukandega ja sulge kontrollitud periood.",
+      "Vaata programmide ettepanekud üle pearaamatus. Kontrolli enne sulgemist kirjendamata dokumente ja kirjenda hilisemad parandused avatud perioodil."
     ]
   }
 }

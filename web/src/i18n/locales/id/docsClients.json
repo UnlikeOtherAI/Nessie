@@ -355,7 +355,8 @@
   "financeGeneralLedger": {
     "title": "Buku besar",
     "text": [
-      "Buka <strong>Finance › General ledger</strong>, lalu pilih mata uang dan tanggal awal. Tambahkan akun dan catat saldo awal pada tanggal itu. Tinjau catatan dan kurs sebelum membukukan, balik jurnal jika diperlukan, lalu tutup periode yang sudah diperiksa."
+      "Buka <strong>Finance › General ledger</strong>, lalu pilih mata uang dan tanggal awal. Tambahkan akun dan catat saldo awal pada tanggal itu. Tinjau catatan dan kurs sebelum membukukan, balik jurnal jika diperlukan, lalu tutup periode yang sudah diperiksa.",
+      "Tinjau usulan program di Buku besar. Periksa dokumen yang belum dibukukan sebelum menutup periode dan catat penyesuaian berikutnya dalam periode terbuka."
     ]
   }
 }

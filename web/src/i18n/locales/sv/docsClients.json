@@ -355,7 +355,8 @@
   "financeGeneralLedger": {
     "title": "Huvudbok",
     "text": [
-      "Öppna <strong>Finance › General ledger</strong> och välj valuta och startdatum. Lägg till konton och bokför ingående balanser på det datumet. Granska sparade poster och växelkurser före bokföring, återför vid behov och stäng den granskade perioden."
+      "Öppna <strong>Finance › General ledger</strong> och välj valuta och startdatum. Lägg till konton och bokför ingående balanser på det datumet. Granska sparade poster och växelkurser före bokföring, återför vid behov och stäng den granskade perioden.",
+      "Granska programmens förslag i huvudboken. Kontrollera obokförda underlag före stängning och bokför senare korrigeringar i en öppen period."
     ]
   }
 }
