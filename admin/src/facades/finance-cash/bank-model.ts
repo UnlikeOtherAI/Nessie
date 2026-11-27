@@ -7,7 +7,16 @@ export type BankText = (key: string, values?: Record<string, unknown>) => string
 export const bankTabs = ['unmatched', 'matched', 'statements'] as const
 export type BankTab = typeof bankTabs[number]
 export const bankPath = '/finance/live/cash/reconciliation'
-export const bankRecordPath = (id: string, tab: BankTab) => bankPath + '/' + id + '?tab=' + tab
+function bankSearch(tab: BankTab, accountId?: string, statementId?: string) {
+  const params = new URLSearchParams({ tab })
+  if (accountId) params.set('account', accountId)
+  if (statementId) params.set('statement', statementId)
+  return '?' + params.toString()
+}
+export const bankListPath = (tab: BankTab, accountId?: string, statementId?: string) =>
+  bankPath + bankSearch(tab, accountId, statementId)
+export const bankRecordPath = (id: string, tab: BankTab, accountId?: string) =>
+  bankPath + '/' + encodeURIComponent(id) + bankSearch(tab, accountId)
 
 export const bankAccountField = (value: string, t: BankText): FinanceFormField => ({
   id: 'account', label: t('cash.account'), control: 'record', source: 'accounts', value, options: [], required: true,

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useFinancePageAdmission, useFinancePageRead } from '../../../../facades/finance-page-read'
@@ -52,6 +52,12 @@ const Inventory = ({ context, filter, canUse }: { context: SettlementContext; fi
       filter, cursor: trail.at(-1), limit: settlementPageSize }), context, filter), canUse() && Boolean(route))
   const journal = useSettlementJournal(context.ledgerId, binding.adapter, canUse,
     action => context.effects === 'admitted' && context.actions.includes(action))
+  const receiptId = journal.entries.filter(entry => entry.state === 'committed').at(-1)?.receipt?.id
+  const refreshed = useRef<string | undefined>(undefined)
+  useEffect(() => {
+    // A newly committed receipt belongs in the list it was recorded from.
+    if (receiptId && refreshed.current !== receiptId) { refreshed.current = receiptId; query.refetch() }
+  }, [query, receiptId])
   const canRecord = context.issuer && context.effects === 'admitted' && context.actions.includes('settlement.record')
     && binding.selectors.clientPicker && binding.selectors.evidencePicker
   const refresh = () => { setParams(writeSettlementInventoryLocation(params, [])); query.refetch() }

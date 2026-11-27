@@ -25,7 +25,6 @@
     "exportHelp": "Salva una copia fissa di saldi, movimenti, tassi, dati degli estratti conto e collegamenti alle fonti del periodo. I crediti verso clienti e le fatture dei fornitori compaiono se hai accesso. Il file elenca le sezioni escluse.",
     "freezeExport": "Salva copia fissa",
     "exportSaved": "Esportazione salvata. Scegli CSV o JSON per scaricarla.",
-    "exportRetry": "Impossibile salvare la chiave per riprovare. Verifica che il browser consenta l’archiviazione locale e riprova.",
     "exportFailed": "Impossibile salvare o scaricare l’esportazione. Riprova.",
     "recentExports": "Esportazioni fisse recenti per questo periodo",
     "csv": "CSV",
@@ -265,7 +264,7 @@
     "voided": "Annullata",
     "receiptDetails": "Dati della ricevuta",
     "receiptMissing": "Impossibile trovare questa ricevuta.",
-    "duplicateReceipt": "Questo file è già presente in Ricevute. Apri la ricevuta salvata per modificarne i dati.",
+    "duplicateReceipt": "Questo file è già presente in Ricevute.",
     "matchedReceipt": "Rimuovi l’abbinamento in Riconciliazione bancaria prima di annullare la ricevuta.",
     "receiptCurrency": "Scegli un conto nella stessa valuta della ricevuta.",
     "postReceiptHelp": "Registra una spesa di {{amount}} sul conto selezionato.",
@@ -281,6 +280,11 @@
       "remove": "Rimuovi voce",
       "quantity": "Quantità",
       "unitPrice": "Prezzo unitario al netto delle imposte",
+      "unitPriceLabel": "Prezzo unitario",
+      "upgradeRequired": "Aggiorna Nessie per visualizzare questa ricevuta.",
+      "unitPriceIncludingTax": "Prezzo unitario IVA inclusa",
+      "priceBasis": "Prezzo sulla ricevuta",
+      "price": { "exclusive": "IVA esclusa", "inclusive": "IVA inclusa" },
       "taxTreatment": "Trattamento fiscale",
       "rate": "Aliquota (%)",
       "total": "Totale delle voci {{amount}}",
@@ -305,6 +309,33 @@
       "linked": "Collegata a una spesa registrata.",
       "locked": "Questa spesa appartiene a un periodo di cassa chiuso. Riapri il periodo per scollegare la ricevuta."
     },
+    "receiptCategory": {
+      "title": "Categoria di spesa",
+      "reading": "Lettura della ricevuta…",
+      "suggested": "Suggerimento: {{category}}",
+      "use": "Usa {{category}}",
+      "choose": "Scegli una categoria",
+      "chooseAnother": "Scegli un’altra categoria",
+      "change": "Cambia categoria",
+      "save": "Salva categoria",
+      "carried": "Verrà applicata alla spesa quando la registri o la colleghi.",
+      "noMatch": "Nessuna delle tue categorie corrisponde a questa ricevuta. Scegline una.",
+      "unreadable": "Non è stato possibile leggere questo file. Scegli tu la categoria o aggiungi una foto nitida della ricevuta.",
+      "failed": "Questa volta non è stato possibile fare un suggerimento. Scegli tu la categoria o chiedi di nuovo.",
+      "again": "Suggerisci di nuovo",
+      "noCategories": "Aggiungi una categoria di spesa per ricevere suggerimenti per le tue ricevute.",
+      "addCategories": "Aggiungi categorie",
+      "noModel": "Per questo team non è configurato alcun modello di IA, quindi non c’è un suggerimento.",
+      "noPictures": "Il modello di IA del team non può leggere le immagini, quindi non c’è un suggerimento.",
+      "split": "Questa spesa è suddivisa tra più categorie. Modificale nella transazione.",
+      "amountDiffers": "Il file riporta {{read}}, ma la ricevuta è stata salvata con {{entered}}. Controlla l’importo.",
+      "dateDiffers": "Il file è datato {{read}}, ma la ricevuta è stata salvata con la data {{entered}}. Controlla la data.",
+      "source": "Scelta da",
+      "fromSuggestion": "Suggerimento"
+    },
+    "receiptFile": "Scegli un file PDF, JPEG o PNG di massimo 5 MiB.",
+    "storageQuota": "Lo spazio di archiviazione del team è pieno, quindi la ricevuta non è stata salvata. Libera spazio o chiedi a un amministratore di aumentare il limite, poi aggiungila di nuovo.",
+    "receiptCredits": "Il team non ha più crediti IA, quindi non è stato fatto alcun suggerimento.",
     "receiptHistory": {
       "lines": "Voci modificate",
       "matched": "Collegamento a una spesa registrata",
@@ -314,7 +345,8 @@
       "edited": "Dati precedenti",
       "posted": "Spesa registrata",
       "voided": "Ricevuta annullata",
-      "recordedAt": "Registrato il"
+      "recordedAt": "Registrato il",
+      "categorised": "Categoria scelta"
     }
   },
   "invoicePresentation": {
@@ -1510,6 +1542,7 @@
     "emptyStatement": "Questo file non contiene righe di estratto conto. Importalo per registrare un estratto senza movimenti bancari."
   },
   "payables": {
+    "reviewUpdatedBill": "Controlla la fattura aggiornata",
     "actions": "Azioni",
     "bills": "Fatture fornitori",
     "billDetailsLabel": "Fattura fornitore",

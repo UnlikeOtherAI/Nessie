@@ -7,7 +7,7 @@ import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useApiClient } from '../../../../providers/ApiClientProvider'
 import { cashFormDefaults, cashFormModel, type CashAction, type CashValues } from '../../../../facades/finance-cash/form'
 import { cashTemplateValues } from '../../../../facades/finance-cash/template-presentation'
-import { cashCommand } from '../../../../facades/finance-cash/commands'
+import { cashCommand, InvalidReceiptFile, receiptFileError, type ReceiptFileError } from '../../../../facades/finance-cash/commands'
 import { scheduleFormContext, scheduleFormPreview, scheduleFormValues } from '../../../../facades/finance-cash/schedule-presentation'
 import { useCashLabels } from '../../../../facades/finance-cash/classification-api'
 import { cashErrorKey, submitCash } from '../../../../facades/finance-cash/api'
@@ -51,6 +51,7 @@ export function CashForm({ action, selection, receipt, template, preferredCurren
       ...cashTemplateValues(defaults) }
   })
   const [file, setFile] = useState<File>()
+  const [fileError, setFileError] = useState<ReceiptFileError>()
   const [error, setError] = useState('')
   const [duplicate, setDuplicate] = useState<string>()
   const [busy, setBusy] = useState(false)
@@ -75,8 +76,14 @@ export function CashForm({ action, selection, receipt, template, preferredCurren
       const command = await cashCommand(action, values, selection, file, receipt)
       onSaved((await submitCash(api, command, canUse)).resultId)
     } catch (e) {
+      if (e instanceof InvalidReceiptFile) {
+        setFileError(e.reason)
+        return
+      }
       const problem = cashErrorKey(e)
-      setDuplicate(canUse() ? duplicateCashReceipt(e, scope) : undefined)
+      // Kept even when the page's short read lease renewed during the request: the id is
+      // the selected team's own answer, and opening it is admitted again at the press.
+      setDuplicate(duplicateCashReceipt(e, scope))
       if (problem === 'conflict' || problem === 'matchedReceipt') onConflict?.()
       setError(problem)
     }
@@ -109,11 +116,20 @@ export function CashForm({ action, selection, receipt, template, preferredCurren
             if (f.id === 'supplier') setSupplier(row)
             change(f.id, value)
           }} /> :
-          <FormField key={f.id} label={f.label} help={f.hint} required={f.required}>
+          <FormField key={f.id} label={f.label} help={f.hint} required={f.required}
+            error={f.control === 'attachment' && fileError
+              ? t(fileError === 'oversized' ? 'cash.originalHint' : 'intakeFiles.' + fileError)
+              : undefined}>
             {f.control === 'choice' ? <Select value={f.value} required={f.required} onChange={e => change(f.id, e.target.value)}>
               <option value="">{t('cash.choose')}</option>{f.options.map(o => <option value={o.id} key={o.id}>{o.label}</option>)}
             </Select> : f.control === 'attachment' ? <Input type="file" accept="application/pdf,image/jpeg,image/png" required
-              onChange={e => { setFile(e.target.files?.[0]); setDuplicate(undefined); setError('') }} /> : f.control === 'statement' ?
+              onChange={e => {
+                const selected = e.target.files?.[0]
+                setFile(selected)
+                setFileError(selected ? receiptFileError(selected) : undefined)
+                setDuplicate(undefined)
+                setError('')
+              }} /> : f.control === 'statement' ?
               <Textarea rows={6} value={f.value} required onChange={e => change(f.id, e.target.value)} /> :
               <Input type={f.control === 'calendar' ? 'date' : f.control === 'integer' ? 'number' : 'text'}
                 inputMode={f.control === 'decimal' ? 'decimal' : undefined} required={f.required} value={f.value}
@@ -126,6 +142,7 @@ export function CashForm({ action, selection, receipt, template, preferredCurren
         {labels.isError && model.fields.some(field => field.id === 'category') ?
           <p role="alert">{t('cash.' + cashErrorKey(labels.error))}</p> : null}
         {error ? <p role="alert">{t('cash.' + error)}</p> : null}
+        {busy && action === 'receipt' ? <p role="status">{common('saving')}</p> : null}
         <div className="flex flex-wrap gap-2">
           {error === 'duplicateReceipt' && duplicate ? <button type="button" className="admin-button admin-button-secondary"
             onClick={() => { if (canUse()) { onCancel(); void open(cashReceiptPath(duplicate)) } }}>

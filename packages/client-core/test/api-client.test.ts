@@ -18,14 +18,15 @@ const withMockFetch = async (
   }
 }
 
-test('a billing 401 renews once and retries with the replacement access token', async () => {
-  const requests: Array<{ authorization: string | null; url: string }> = []
+test('a GET 401 retries with the replacement access token and the original request headers', async () => {
+  const requests: Array<{ authorization: string | null; contract: string | null; url: string }> = []
   let refreshCalls = 0
   await withMockFetch(
     async (input, init) => {
       const headers = new Headers(init?.headers)
       requests.push({
         authorization: headers.get('authorization'),
+        contract: headers.get('x-example-contract'),
         url: String(input),
       })
       if (requests.length === 1) {
@@ -46,7 +47,7 @@ test('a billing 401 renews once and retries with the replacement access token', 
         },
       })
       assert.deepEqual(
-        await client.get('/api/billing/statement'),
+        await client.get('/api/billing/statement', undefined, { 'x-example-contract': '2' }),
         { remainingCredits: 12_500 },
       )
     },
@@ -56,10 +57,12 @@ test('a billing 401 renews once and retries with the replacement access token', 
   assert.deepEqual(requests, [
     {
       authorization: 'Bearer expired-access-token',
+      contract: '2',
       url: 'https://api.nessie.works/api/billing/statement',
     },
     {
       authorization: 'Bearer renewed-access-token',
+      contract: '2',
       url: 'https://api.nessie.works/api/billing/statement',
     },
   ])
@@ -223,7 +226,7 @@ test('generic get and getPage accept an explicit null data payload', async () =>
 })
 
 test('rejects a record that omits an authoritative required field', async () => {
-  const { label: _label, ...withoutLabel } = channelRecord
+  const withoutLabel = { ...channelRecord, label: undefined }
   await withMockFetch(
     async () => Response.json({ data: [withoutLabel] }),
     async () => {

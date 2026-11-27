@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCashPage } from '../../../../facades/finance-cash/api'
-import { bankAmount, bankCandidateTitle, bankCandidatesModel, bankDate, bankPath, bankRecordPath, type BankTab } from '../../../../facades/finance-cash/bank-model'
+import { bankAmount, bankCandidateTitle, bankCandidatesModel, bankDate, bankListPath, bankRecordPath, type BankTab } from '../../../../facades/finance-cash/bank-model'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { Icon } from '../../../primitives/icons'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
@@ -19,7 +19,7 @@ import { useBankMutation } from './useBankMutation'
 type Decision = { next: string[]; shown: BankChoice[]; expected: string[] }
 const sameIds = (left: string[], right: string[]) => [...left].sort().join() === [...right].sort().join()
 
-export function BankLineDetails({ id, tab }: { id: string; tab: BankTab }) {
+export function BankLineDetails({ id, tab, accountId }: { id: string; tab: BankTab; accountId?: string }) {
   const { t, i18n } = useTranslation('finance')
   const { t: common } = useTranslation('common')
   const open = useOpenRoute()
@@ -28,7 +28,7 @@ export function BankLineDetails({ id, tab }: { id: string; tab: BankTab }) {
   const [decision, setDecision] = useState<Decision>()
   const [combine, setCombine] = useState(false)
   const [chosen, setChosen] = useState<BankChoice[]>([])
-  const query = useCashPage('reconciliation', 1, '', { lineId: id, lineHistoryPage: '1' })
+  const query = useCashPage('reconciliation', 1, '', { lineId: id, lineHistoryPage: '1', ...(accountId && { accountId }) })
   const line = query.data?.rows[0]
   const matched = line?.matchedEntries ?? []
   const canMatch = Boolean(query.data?.reconcile && line && !line.locked)
@@ -57,7 +57,7 @@ export function BankLineDetails({ id, tab }: { id: string; tab: BankTab }) {
 
   return <div className="flex h-full min-h-0 min-w-0 flex-col" data-nessie-private>
     <ScreenHeader title={t('bank.line')} leading={<Icon name="credits" size="lg" />}
-      onBack={() => { void open(bankPath + '?tab=' + tab) }} />
+      onBack={() => { void open(bankListPath(tab, accountId)) }} />
     <PageBody>
       {!query.data ? <BankFeedback error={query.isError ? query.error : undefined} retry={query.refetch} />
         : !line ? <p role="alert">{t('bank.missing')}</p> : <>
@@ -69,7 +69,7 @@ export function BankLineDetails({ id, tab }: { id: string; tab: BankTab }) {
               <li>{t('cash.amount')} <strong>{line.amount ? money(line.amount) : ''}</strong></li>
             </ul>
             {source ? <button type="button" className="admin-button admin-button-secondary justify-self-start"
-              onClick={() => { if (query.canUse()) void open(bankRecordPath(source.statementId, 'statements')) }}>
+              onClick={() => { if (query.canUse()) void open(bankRecordPath(source.statementId, 'statements', accountId)) }}>
               {t('bank.fromStatement', { date: date(source.endDate), row: source.row })}
             </button> : null}
           </Section>

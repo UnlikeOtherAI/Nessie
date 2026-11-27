@@ -17,7 +17,7 @@ export const financeFailureState = (error: unknown) => {
 export const useFinanceClientCapabilities = () => {
   const api = useApiClient()
   return useFinanceRead(['capabilities'], async () =>
-    FinanceClientCapabilitiesSchema.parse(await api.get('/api/finance/clients/capabilities')), true)
+    FinanceClientCapabilitiesSchema.parse(await api.get('/api/finance/clients/capabilities')), true, 'retire')
 }
 export const useFinanceClientSearch = (query: FinanceClientSearchQuery, fence: string, enabled = true) => {
   const api = useApiClient()
@@ -25,17 +25,17 @@ export const useFinanceClientSearch = (query: FinanceClientSearchQuery, fence: s
     const params = new URLSearchParams(Object.entries(query).filter(([, value]) => value !== undefined)
       .map(([name, value]) => [name, String(value)]))
     return FinanceClientPageSchema.parse(await api.get('/api/finance/clients?' + params))
-  }, enabled)
+  }, enabled, 'retire')
 }
 export const useFinanceClientResolution = (reference: FinanceClientRef, fence: string) => {
   const api = useApiClient()
   return useFinanceRead(['resolve', fence, reference], async () => FinanceClientResolutionSchema.parse(
-    await api.get('/api/finance/clients/resolve?' + new URLSearchParams(reference))), true)
+    await api.get('/api/finance/clients/resolve?' + new URLSearchParams(reference))), true, 'retire')
 }
 
 /** Existing selected-team configuration entitlement under the same request-start page lease. */
 export const useFinanceClientSettings = () => {
   const api = useApiClient()
   return useFinanceRead(['customer-record-settings'], async () =>
-    CommsCustomerAuthoritiesSchema.parse(await api.get('/api/comms/crm-authorities')), true)
+    CommsCustomerAuthoritiesSchema.parse(await api.get('/api/comms/crm-authorities')), true, 'retire')
 }
