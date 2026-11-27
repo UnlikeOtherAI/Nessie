@@ -66,3 +66,20 @@ test('retired selected-team recovery responses cannot publish a receipt', async 
     assert.equal(f.writes.length, 0)
   } finally { await f.close() }
 })
+test('a review answered after its window is discarded and stops reading as in progress', async t => {
+  let now = Date.now()
+  t.mock.method(Date, 'now', () => now)
+  const f = await mountNativeAction()
+  try {
+    f.hold()
+    let pending!: Promise<void>
+    await act(async () => { pending = f.action.prepare(); await new Promise(done => setTimeout(done, 0)) })
+    await f.waitFor(() => f.action.state === 'reviewing')
+    now += 31_000
+    await act(async () => { f.release(); await pending })
+    assert.equal(f.action.state, 'failed')
+    assert.equal(f.action.busy, false)
+    assert.equal(f.action.review, null)
+    assert.equal(f.writes.length, 0)
+  } finally { await f.close() }
+})
