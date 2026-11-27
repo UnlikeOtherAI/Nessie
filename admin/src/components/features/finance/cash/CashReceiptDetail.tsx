@@ -21,6 +21,7 @@ import { PageBody, PageFooter, Section } from '../../../shared/PageBody'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { CashReceiptLines } from './CashReceiptLines'
+import { CashReceiptProposals } from './CashReceiptProposals'
 import { CashReceiptDetach, CashReceiptMatching } from './CashReceiptMatching'
 import { CashForm } from './CashForm'
 
@@ -40,6 +41,8 @@ export function CashReceiptDetail({ id }: { id: string }) {
   const open = useOpenRoute()
   const [params, setParams] = useSearchParams()
   const parsedId = z.string().uuid().safeParse(id)
+  const proposal = z.string().uuid().safeParse(params.get('proposal'))
+  const proposalId = proposal.success ? proposal.data.toLowerCase() : undefined
   const page = z.coerce.number().int().min(1).max(1000000).catch(1).parse(params.get('page'))
   const query = useCashReceipt(id.toLowerCase(), page, parsedId.success)
   const detail = query.data
@@ -62,7 +65,8 @@ export function CashReceiptDetail({ id }: { id: string }) {
   const openMovement = (id: string) => {
     if (query.canUse()) void open(cashPagePath('transactions') + '/' + id)
   }
-  const dataActions = !editor && detail ? actions.map((action, index) => ({
+  const headerActions = proposalId ? actions.filter(action => action !== 'postReceipt') : actions
+  const dataActions = !editor && detail ? headerActions.map((action, index) => ({
     id: action, label: t('cash.action.' + action), priority: 100 - index, primary: action === 'postReceipt',
     tone: action === 'voidReceipt' ? 'danger' as const : undefined,
     onSelect: () => { if (query.canUse()) { setFeedback(''); setEditor({ action, receipt: detail }) } },
@@ -106,6 +110,8 @@ export function CashReceiptDetail({ id }: { id: string }) {
         : <button type="button" className="admin-button admin-button-secondary self-start"
           onClick={() => { if (query.canUse()) setReview(true) }}>{t('cash.receiptMatch.findExpense')}</button> : null}
       {detail && !editor && !reviewing ? <>
+        <CashReceiptProposals key={identity + detail.id} receiptId={detail.id} revision={detail.revision}
+          canPost={actions.includes('postReceipt')} proposalId={proposalId} onPosted={query.refetch} />
         {detail.payableBill ? <button type="button" className="admin-button admin-button-secondary self-start"
           onClick={() => {
             const bill = detail.payableBill
