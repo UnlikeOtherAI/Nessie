@@ -75,6 +75,7 @@
         "Odaberite postojećeg člana da biste ga dodali u ovaj tim ili pritisnite <strong>Pošalji pozivnicu</strong> da biste novoj osobi e-poštom poslali poveznicu za pridruživanje."
       ],
       "after": [
+        "Otvorite izbornik za promjenu tima da biste prihvatili ili odbili primljenu pozivnicu.",
         "Otvorite pozivnicu u odjeljku <strong>Pozivnice na čekanju</strong> da biste provjerili njezin tim i datum isteka, kada je prikazan. Ako upravljate tom pozivnicom, pritisnite <strong>Pošalji ponovno</strong> ili <strong>Otkaži pozivnicu</strong>.",
         "Ako Nessie zatraži plaćanje ili kaže da nema dostupnih mjesta, pogledajte <billing>Mjesta i pozivnice</billing>."
       ]

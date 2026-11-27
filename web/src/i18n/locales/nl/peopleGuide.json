@@ -75,6 +75,7 @@
         "Selecteer een bestaand lid om die aan dit team toe te voegen, of druk op <strong>Uitnodiging verzenden</strong> om een nieuw persoon per e-mail een link om lid te worden te sturen."
       ],
       "after": [
+        "Open de teamkiezer om een ontvangen uitnodiging te accepteren of af te wijzen.",
         "Open de uitnodiging onder <strong>Openstaande uitnodigingen</strong> om het team en de vervaldatum te controleren wanneer die wordt getoond. Beheer je die uitnodiging, druk dan op <strong>Opnieuw verzenden</strong> of <strong>Uitnodiging annuleren</strong>.",
         "Vraagt Nessie om betaling of zegt die dat er geen plaatsen beschikbaar zijn, zie dan <billing>Plaatsen en uitnodigingen</billing>."
       ]

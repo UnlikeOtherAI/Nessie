@@ -1,28 +1,40 @@
 //! Nessie commands in the standard macOS application and Window menus.
 #[cfg(target_os = "macos")]
 use tauri::{
-    menu::{Menu, MenuItem, Submenu, WINDOW_SUBMENU_ID},
+    image::Image,
+    menu::{IconMenuItem, Menu, Submenu, WINDOW_SUBMENU_ID},
     Manager,
 };
 
 #[cfg(target_os = "macos")]
 pub fn install(app: &tauri::AppHandle) -> tauri::Result<()> {
     let menu = Menu::default(app)?;
-    let dictation = MenuItem::with_id(app, "nessie-dictation", "Dictation", true, None::<&str>)?;
-    let tools = Submenu::with_id_and_items(app, "nessie-tools", "Tools", true, &[&dictation])?;
+    let dictation = IconMenuItem::with_id(
+        app,
+        "nessie-dictation",
+        crate::native_i18n::text("en-GB", "dictation"),
+        true,
+        Some(Image::from_bytes(include_bytes!(
+            "../icons/menu-dictation.png"
+        ))?),
+        None::<&str>,
+    )?;
+    let browser = IconMenuItem::with_id(
+        app,
+        "nessie-open-browser",
+        crate::native_i18n::text("en-GB", "openBrowser"),
+        true,
+        Some(Image::from_bytes(include_bytes!("../../../vendor/kelpie/apps/macos/Kelpie/Assets.xcassets/AppIcon.appiconset/icon-16@2x.png"))?),
+        None::<&str>,
+    )?;
+    let tools =
+        Submenu::with_id_and_items(app, "nessie-tools", "Tools", true, &[&dictation, &browser])?;
     let items = menu.items()?;
     let application = items
         .first()
         .and_then(|item| item.as_submenu())
         .ok_or_else(|| std::io::Error::other("missing macOS application menu"))?;
     application.insert(&tools, 2)?;
-    let browser = MenuItem::with_id(
-        app,
-        "nessie-open-browser",
-        crate::native_i18n::text("en-GB", "openBrowser"),
-        true,
-        None::<&str>,
-    )?;
     menu.get(WINDOW_SUBMENU_ID)
         .and_then(|item| item.as_submenu().cloned())
         .ok_or_else(|| std::io::Error::other("missing macOS Window menu"))?
@@ -73,12 +85,6 @@ pub fn desktop_set_menu_language(
     #[cfg(target_os = "macos")]
     {
         let menu = app.menu().ok_or("menu")?;
-        menu.get(WINDOW_SUBMENU_ID)
-            .and_then(|item| item.as_submenu()?.get("nessie-open-browser"))
-            .and_then(|item| item.as_menuitem().cloned())
-            .ok_or("menu")?
-            .set_text(crate::native_i18n::text(&language, "openBrowser"))
-            .map_err(|_| "menu")?;
         let application = menu
             .items()
             .map_err(|_| "menu")?
@@ -90,12 +96,17 @@ pub fn desktop_set_menu_language(
         tools
             .set_text(crate::native_i18n::text(&language, "tools"))
             .map_err(|_| "menu")?;
-        let dictation = tools.get("nessie-dictation").ok_or("menu")?;
-        dictation
-            .as_menuitem()
-            .ok_or("menu")?
-            .set_text(crate::native_i18n::text(&language, "dictation"))
-            .map_err(|_| "menu")?;
+        for (id, key) in [
+            ("nessie-dictation", "dictation"),
+            ("nessie-open-browser", "openBrowser"),
+        ] {
+            tools
+                .get(id)
+                .and_then(|item| item.as_icon_menuitem().cloned())
+                .ok_or("menu")?
+                .set_text(crate::native_i18n::text(&language, key))
+                .map_err(|_| "menu")?;
+        }
         *app.state::<MenuLanguage>().0.lock().map_err(|_| "menu")? = language;
     }
     #[cfg(not(target_os = "macos"))]

@@ -1,4 +1,5 @@
-import { Image, StyleSheet, Text, View } from 'react-native'
+import { Image, StyleSheet, Text, View, type TextStyle } from 'react-native'
+import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { SvgXml } from 'react-native-svg'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 
@@ -114,6 +115,8 @@ export const NativeIdentityAvatar = ({
           source={{ uri: source.uri }}
           style={StyleSheet.absoluteFillObject}
         />
+      ) : purpose === 'mark' ? (
+        <MaterialIcons accessible={false} color={textColor} name="groups" size={Math.round(size * 0.62)} />
       ) : (
         <Text style={[styles.initial, { color: textColor }]}>
           {identityInitials(label, initialsFallback)}
@@ -123,7 +126,27 @@ export const NativeIdentityAvatar = ({
   )
 }
 
+/** Measure the real prefix in the current font, including the user's text scale. */
+export function NativeTeamName({ name, width, style }: { name: string; width: number; style: TextStyle }) {
+  const letters = Array.from(name)
+  const prefix = letters.slice(0, 5).join('') + (letters.length > 5 ? '…' : '')
+  const [measured, setMeasured] = useState<{ prefix: string; width: number }>()
+  return <>
+    <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+      style={styles.measure}>
+      <Text style={style} numberOfLines={1} onLayout={event => {
+        const measuredWidth = event.nativeEvent.layout.width
+        setMeasured(old => old?.prefix === prefix && old.width === measuredWidth
+          ? old : { prefix, width: measuredWidth })
+      }}>{prefix}</Text>
+    </View>
+    {measured?.prefix === prefix && measured.width <= width
+      ? <Text numberOfLines={1} style={[style, { maxWidth: width }]}>{name}</Text> : null}
+  </>
+}
+
 const styles = StyleSheet.create({
+  measure: { position: 'absolute', opacity: 0, width: 1000, alignItems: 'flex-start' },
   avatar: {
     alignItems: 'center',
     justifyContent: 'center',

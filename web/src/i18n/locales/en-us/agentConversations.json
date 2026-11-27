@@ -12,6 +12,7 @@
       "In a message’s menu, copy its link to open it in the right team and conversation, or mark it as unread for yourself.",
       "Open <strong>Unread messages</strong> in <strong>Channels</strong> to see the messages counted on the Channels tab. Only channels you belong to count toward your unread total. Each time you join a channel, its unread count starts at zero.",
       "In <strong>Channels</strong>, each collapsed section shows its total unread count.",
+      "On iPhone, open <strong>Channels</strong> and tap the floating <strong>+</strong> above the bottom tabs. Choose <strong>Message</strong>, <strong>Project</strong>, <strong>Channel</strong>, or <strong>Agent</strong>. <strong>Ticket</strong> appears when you have a project where you can create one.",
       "In the mobile app, tap <strong>More</strong> in the bottom navigation. The plus button is hidden while the menu is open.",
       "<strong>Personal Assistant</strong> in the left menu is your own assistant’s conversation. Ask your assistant to find someone in the team’s current member list.",
       "Each agent you talk to has its conversations under its name in the menu. <strong>New conversation</strong> starts another one.",
@@ -46,6 +47,7 @@
     ]
   },
   "mentionTeammate": {
+    "openChat": "In a channel, click or tap a teammate’s highlighted @name to open a direct conversation with them.",
     "title": "Mention a teammate who hasn’t joined the channel",
     "intro": "In a channel post or thread reply, type @, select your teammate and press Send. If they aren’t a channel member, Nessie shows a card only you can see, even in a public channel. Each choice posts your original message where you wrote it.",
     "choices": [

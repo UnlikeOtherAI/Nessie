@@ -2,7 +2,7 @@
   "intro": "当智能体使用浏览器——在网站上预订、下单、发帖或查询信息时——你可以在对话中观看它的每一步，在做其他事情的同时将浏览器保留在独立窗口中，并随时接管。你在掌控时，智能体会等待；你交还控制后，它便会继续工作。",
   "desktop": {
     "title": "在自己的电脑上使用 Kelpie",
-    "text": "保持 Nessie 在你的 Mac 或 Windows PC 上打开并已登录，以便 agent 在那里使用 Kelpie。你可以从另一台设备发送请求，包括你的 phone。在 Mac 上，你也可以从 Window → Open Browser 打开 Kelpie。"
+    "text": "保持 Nessie 在你的 Mac 或 Windows PC 上打开并已登录，以便 agent 在那里使用 Kelpie。你可以从另一台设备发送请求，包括你的 phone。在 Mac 上，你也可以从 Window → Open Browser 打开 Kelpie。 在桌面应用的账户菜单中，「打开浏览器」就在「听写」旁边。Mac 上也可以从「Nessie」→「工具」打开这两项功能。"
   },
   "computer": {
     "steps": [

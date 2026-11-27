@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { draftKey, useDraft, type UseDraftResult } from '../../../navigation/useDraft'
+import { draftKey, useDraft, type UseDraftResult } from '../../../hooks/useDraft'
 
 const DraftSchema = z.object({ content: z.string(), clientMessageId: z.string().uuid(),
   submitted: z.object({ agentEndpointId: z.string().uuid() }).optional(),

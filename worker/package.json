@@ -211,7 +211,9 @@
     "test:member-supervision": "node --test --test-concurrency=1 --test-timeout=180000 --import tsx src/run/execute/supervised-run-confinement.test.ts test/db/supervised-run-confinement.test.ts",
     "test:supervisor-outcomes": "node --test --test-concurrency=1 --test-timeout=180000 --import tsx src/run/supervision-judgement.test.ts test/db/supervision-run-outcomes.test.ts",
     "test:family-rules": "node --test --test-concurrency=1 --test-timeout=300000 --import tsx src/run/execute/supervised-run-confinement.test.ts test/db/member-rules-run.test.ts",
-    "test:family-parents": "node --test --test-concurrency=1 --test-timeout=300000 --import tsx src/run/supervision-judgement.test.ts test/db/supervision-run-outcomes.test.ts"
+    "test:family-parents": "node --test --test-concurrency=1 --test-timeout=300000 --import tsx src/run/supervision-judgement.test.ts test/db/supervision-run-outcomes.test.ts",
+    "test:finance-native-disclosure": "node --test --test-concurrency=1 --import tsx src/run/execute/finance-native-source.test.ts src/run/execute/context-source-receipt.test.ts src/run/execute/context-source-dependencies.test.ts src/run/execute/disclosure-basis.test.ts src/run/execute/requested-share.test.ts",
+    "test:finance-native-agent": "node --test --test-concurrency=1 --import tsx src/run/finance-native-tools.test.ts"
   },
   "dependencies": {
     "@deep/agent": "github:UnlikeOtherAI/deep.agent#f0d8d1fc6f2cc8b92f81b3cabc17797b4034a7e2&path:packages/agent",

@@ -1,6 +1,6 @@
 import type { AgentInstallPlan } from '@nessie/schemas'
 import type { AgentModelOption } from '../../../lib/api-client'
-import { draftKey, useDraft } from '../../../navigation/useDraft'
+import { draftKey, useDraft } from '../../../hooks/useDraft'
 import { initialInstallState, type InstallFormState } from './install-view'
 import { installChoices, installChoicesSchema, resolveInstallChoices } from './install-draft'
 

@@ -166,6 +166,7 @@ test('an SMTP failure is delivery_unknown and the same idempotency key never dia
     // No signature settings stored: these sends carry none.
     mailboxSignatureSetting: { findUnique: async () => null },
     emailSignatureTemplate: { findUnique: async () => null },
+    emailSignatureChoice: { findFirst: async () => null },
     $transaction: async (work: (tx: unknown) => Promise<unknown>) => work({
       $queryRaw: async () => [{ id: connection.id }],
       mailboxConnection: { findFirst: async (input: { where: unknown }) => {
@@ -223,6 +224,7 @@ test('a known sent SMTP action replays before a revoked credential is loaded', a
     // No signature settings stored: these sends carry none.
     mailboxSignatureSetting: { findUnique: async () => null },
     emailSignatureTemplate: { findUnique: async () => null },
+    emailSignatureChoice: { findFirst: async () => null },
     commsEndpoint: { findUnique: async () => null },
     mailboxConnectionCredential: { findUnique: async () => { credentialReads += 1; return null } },
     mailboxSendAction: {
@@ -252,6 +254,7 @@ test('a live SMTP replay reports dispatching without a second dial or terminal t
     // No signature settings stored: these sends carry none.
     mailboxSignatureSetting: { findUnique: async () => null },
     emailSignatureTemplate: { findUnique: async () => null },
+    emailSignatureChoice: { findFirst: async () => null },
     commsEndpoint: { findUnique: async () => null },
     mailboxConnectionCredential: { findUnique: async () => { credentialReads += 1; return null } },
     mailboxSendAction: {
@@ -281,6 +284,7 @@ test('an SMTP action cannot be replayed by a different owner', async () => {
     // No signature settings stored: these sends carry none.
     mailboxSignatureSetting: { findUnique: async () => null },
     emailSignatureTemplate: { findUnique: async () => null },
+    emailSignatureChoice: { findFirst: async () => null },
     commsEndpoint: { findUnique: async () => null },
     mailboxConnectionCredential: { findUnique: async () => { credentialReads += 1; return null } },
     mailboxSendAction: {
@@ -315,6 +319,7 @@ test('an invalid SMTP recipient is refused before credentials or a transport dia
     // No signature settings stored: these sends carry none.
     mailboxSignatureSetting: { findUnique: async () => null },
     emailSignatureTemplate: { findUnique: async () => null },
+    emailSignatureChoice: { findFirst: async () => null },
     commsEndpoint: { findUnique: async () => null },
     mailboxConnectionCredential: { findUnique: async () => { credentialReads += 1; return null } },
     mailboxSendAction: { upsert: async () => { throw new Error('an invalid recipient creates no action') } },
@@ -358,6 +363,7 @@ test('SMTP action status requires both mailbox entitlement and action ownership'
     // No signature settings stored: these sends carry none.
     mailboxSignatureSetting: { findUnique: async () => null },
     emailSignatureTemplate: { findUnique: async () => null },
+    emailSignatureChoice: { findFirst: async () => null },
     mailboxSendAction: { findFirst: async (input: { where: unknown }) => {
       assert.match(JSON.stringify(input.where), new RegExp(USER_ID))
       return { id: '44444444-4444-4444-8444-444444444444', state: 'delivery_unknown' }

@@ -57,3 +57,9 @@ Open Watercooler, tap Messages and select Automations. Open Members, choose Noti
 The iOS and Android team pickers use the same ordered rows, invitation labels, account details and actions as the web popover. The shell opens the picker over the current screen. Android Back or a drag on the sheet handle returns to that screen. Each open sheet belongs to one document and team context. A row selection returns to the mounted switcher, which checks the current directory and performs the usual team switch or invitation action.
 
 The Android chat renderer uses the same translated copy as iOS. After editing `mobile/modules/nessie-chat/ios/NativeChat.xcstrings`, run `node interface/compile.mjs` to update the Android strings, including reply plurals.
+
+## Team Finance
+
+The desktop and phone Finance pages consume the same catalogue models. A table carries its column order, numeric alignment, stable row IDs and formatted cells. A form carries field values, record choices, validation errors, available actions and the text needed to review a change. Summary groups carry currency-specific amounts and their reporting period. Amounts cross the API as decimal strings with an explicit currency.
+
+The web, React Native and Swift definitions are generated from the Finance entries in `interface/screens/`. A platform adapter binds a row or action ID to the existing navigation and command. It checks the current team and grant when the person acts. Actor credentials, file bytes, database access and mutation callbacks stay in the owning adapter. For the example screens and their source inventory, see [Finance demos](../docs/testing/finance-mock.md).

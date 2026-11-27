@@ -2,7 +2,7 @@
   "intro": "Quan un agent fa servir un navegador —per reservar, encarregar, publicar o consultar alguna cosa en un lloc web—, pots seguir cada pas des de la conversa, mantenir el navegador en una finestra pròpia mentre fas una altra cosa i prendre el control en qualsevol moment. L'agent espera mentre tens el control i continua quan li'l tornes.",
   "desktop": {
     "title": "Utilitza Kelpie a l’ordinador",
-    "text": "Deixa Nessie obert i amb la sessió iniciada al teu Mac o PC amb Windows perquè l'agent pugui utilitzar-hi Kelpie. Pots enviar la sol·licitud des d'un altre dispositiu, inclòs el telèfon. Al Mac, també pots obrir Kelpie des de Finestra → Obre el navegador."
+    "text": "Deixa Nessie obert i amb la sessió iniciada al teu Mac o PC amb Windows perquè l'agent pugui utilitzar-hi Kelpie. Pots enviar la sol·licitud des d'un altre dispositiu, inclòs el telèfon. Al Mac, també pots obrir Kelpie des de Finestra → Obre el navegador. Al menú del compte de l’aplicació d’escriptori, trobaràs l’opció per obrir el navegador al costat del dictat. Al Mac també són a Nessie → Eines."
   },
   "computer": {
     "steps": [

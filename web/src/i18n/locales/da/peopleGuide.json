@@ -75,6 +75,7 @@
         "Vælg et eksisterende medlem for at føje personen til dette team, eller tryk på <strong>Send invitation</strong> for at sende en ny person et link til at deltage via mail."
       ],
       "after": [
+        "Åbn teamvælgeren for at acceptere eller afvise en invitation, du har modtaget.",
         "Åbn invitationen under <strong>Afventende invitationer</strong> for at kontrollere dens team og udløbsdato, når den vises. Hvis du administrerer invitationen, skal du trykke på <strong>Send igen</strong> eller <strong>Annuller invitation</strong>.",
         "Hvis Nessie beder om betaling eller siger, at der ikke er nogen pladser, skal du se <billing>Pladser og invitationer</billing>."
       ]

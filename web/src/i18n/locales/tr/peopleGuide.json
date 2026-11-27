@@ -75,6 +75,7 @@
         "Seçiçinde bir existing üye içiçinde ekle them içiçinde this ekip, veya press <strong>Gönderin invitation</strong> içiçinde e-posta bir yeni person bir link içiçinde join."
       ],
       "after": [
+        "Aldığınız daveti kabul etmek veya reddetmek için takım seçiciyi açın.",
         "Açın invitation under <strong>Pending invitations</strong> içiçinde check its ekip ve expiry tarih when shown. Eğer siz yönet that invitation, press <strong>Resend</strong> veya <strong>Cancel invitation</strong>.",
         "Eğer Nessie asks for payment veya says no seats olur kullanılabilir, gör <billing>Seats ve invitations</billing>."
       ]

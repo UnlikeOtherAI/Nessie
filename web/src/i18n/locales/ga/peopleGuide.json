@@ -75,6 +75,7 @@
         "Roghnaigh ball atá ann cheana chun é a chur leis an bhfoireann seo, nó brúigh <strong>Send invitation</strong> chun nasc páirtíochta a sheoladh chuig duine nua trí ríomhphost."
       ],
       "after": [
+        "Oscail roghnóir na bhfoirne chun glacadh le cuireadh a fuair tú nó é a dhiúltú.",
         "Oscail an cuireadh faoi <strong>Pending invitations</strong> chun a fhoireann agus dáta éaga a sheiceáil nuair a thaispeántar é. Má bhainistíonn tú an cuireadh sin, brúigh <strong>Resend</strong> nó <strong>Cancel invitation</strong>.",
         "Má iarrann Nessie íocaíocht nó má deir sé nach bhfuil suíocháin ar fáil, féach <billing>Suíocháin agus cuirí</billing>."
       ]

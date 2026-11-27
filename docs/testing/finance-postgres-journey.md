@@ -1,0 +1,89 @@
+# Finance journey with PostgreSQL and FileService
+
+Use a dedicated migrated loopback database named `clients_finance_journey` or
+`clients_finance_journey_<run>`. Start both commands from the same worktree with
+the same dedicated API and admin ports. The companion starts the real Finance
+and ticket route handlers. It issues a short-lived synthetic session through the
+normal signed session and UOA admission path. The CRM adapter reads synthetic
+records. Draft reads and writes use PostgreSQL, and originals use the ordinary
+FileService with a new filesystem directory per run.
+
+On Maxis, the reserved journey ports are 56440 and 56441. Set these
+environment variables in both shells and build the workspace prerequisites
+before starting the companion.
+
+```powershell
+$env:DATABASE_URL = 'postgresql://finance_test@127.0.0.1:56429/clients_finance_journey_20261126'
+$env:NESSIE_API_PORT = '56440'
+$env:NESSIE_ADMIN_PORT = '56441'
+$env:TZ = 'UTC'
+pnpm --filter @nessie/api exec prisma migrate deploy --schema prisma/schema.prisma
+pnpm --filter @nessie/api prisma:generate
+pnpm exec turbo run build --filter='@nessie/api^...' --filter='@nessie/admin^...' --concurrency=1
+```
+
+Then run `pnpm --filter @nessie/api dev:finance-journey` in one terminal and
+`pnpm --filter @nessie/admin exec vite --host 127.0.0.1 --strictPort` in the
+other. The `FINANCE_JOURNEY_READY` line contains the launch URL and retained draft
+path. The admin Vite proxy keeps requests same-origin. Use its port for both the
+UI and API paths in the browser.
+
+For dictator, reserve a free loopback port and pass it as
+`FINANCE_JOURNEY_BROWSER_PORT` when starting the API companion. For example, use
+`56442` and run
+`ssh -N -R 127.0.0.1:56442:127.0.0.1:56441 dictator@dictator.local` from Maxis.
+Open the reported `browserUrl` in an isolated Kelpie partition on dictator. The
+fixture uses only synthetic data. Keep its database and `.artifacts/finance-journey` originals for
+any failure investigation.
+
+## Verify the browser flow
+
+At desktop and phone widths, open Invoice drafts from Finance, resume Harbour
+Studio Ltd, and confirm the current Clients record resolves to Harbour Studio.
+Open Linked evidence to preview and download `work-acceptance.txt`. Search for
+Harbour Studio design notes in the ticket picker, preview `design-notes.txt`
+and link it. Remove that additional link. Edit the payment terms, wait for save,
+and reload to confirm the saved terms. The draft continues to show the saved
+bill-to name alongside the current
+CRM name.
+
+The supplementary local Chromium run performs these checks without installing
+a mock browser API or intercepting any Finance response. Start the two servers
+above, then run `pnpm --filter @nessie/admin test:e2e:finance-journey`. On Maxis,
+set `CHROMIUM_PATH` to the local Chrome or Edge executable if Playwright Chromium
+is unavailable. Use a fresh fixture run to start with untouched terms.
+
+## Prepare, deliver and allocate
+
+The seeded UK issuer has an invoice series prefixed `J/` and a credit-note
+series prefixed `C/`. The retained draft has 100 GBP net, 20 GBP VAT and 120 GBP
+gross. Use today's UTC date for the completed domestic business service, tax
+point, issue and planned availability. Use ordinary standard VAT, an agreed due
+date, a recorded electronic-document agreement, no discount and no earlier
+invoice or payment. Use the last day of the issue month for the VAT period end,
+and 31 December for the accounting period end.
+
+Review the retained draft and prepare the numbered document. Open its protected
+PDF, then send to `recipient@finance.fixture.invalid` from the seeded
+`accounts@finance.fixture.invalid` team mailbox. The SMTP adapter connects only
+to the companion's loopback sink. The sink saves the accepted MIME as an EML
+original in the run directory. Check the document's retained delivery outcome
+and finalize with the available evidence.
+
+Record 35 GBP as a received payment with a manual observation and allocate it
+to the invoice. Prepare a credit note against the original invoice for 10 GBP
+net and 2 GBP VAT. Finalize it with admissible evidence, then allocate its
+12 GBP to the invoice. Inspect the resulting 73 GBP outstanding and the
+separate payment and credit records.
+
+## Independent ticket evidence
+
+In the companion's interactive terminal, paste a single JSON line matching
+`FinanceNativeLegalStatementSchema` after preparing a document. Use the
+prepared document's exact target, PDF artifact identity and hash, and the
+synthetic external observation. The companion writes the submitted statement as
+a JSON original, creates its ticket, and attaches it through the ordinary
+ticket writer. `FINANCE_JOURNEY_EVIDENCE` reports the ticket ID, attachment ID and
+SHA-256. Select that ticket and original in the Finance evidence form and
+complete the actual product action through the browser. When supplying lines
+over a private pipe, pass `--evidence-stdin` to the companion.

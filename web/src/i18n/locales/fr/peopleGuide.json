@@ -75,6 +75,7 @@
         "Sélectionnez un membre existant pour l'ajouter à cette équipe, ou appuyez sur <strong>Send invitation</strong> pour envoyer par e-mail à une nouvelle personne un lien pour rejoindre."
       ],
       "after": [
+        "Ouvrez le sélecteur d’équipe pour accepter ou refuser une invitation que vous avez reçue.",
         "Ouvrez l'invitation sous <strong>Pending invitations</strong> pour vérifier son équipe et sa date d'expiration lorsqu'elle est affichée. Si vous gérez cette invitation, appuyez sur <strong>Resend</strong> ou <strong>Cancel invitation</strong>.",
         "Si Nessie demande un paiement ou indique qu'aucun siège n'est disponible, voir <billing>Seats and invitations</billing>."
       ]

@@ -75,6 +75,7 @@
         "Veldu núverandi meðlim til að bæta honum við þetta teymi eða ýttu á <strong>Send invitation</strong> til að senda nýrri manneskju tengil til að ganga í."
       ],
       "after": [
+        "Opnaðu valmynd teyma til að samþykkja eða hafna boði sem þér hefur borist.",
         "Opnaðu boðið undir <strong>Pending invitations</strong> til að athuga teymi þess og fyrningardag þegar hann birtist. Ef þú stjórnar boðinu skaltu ýta á <strong>Resend</strong> eða <strong>Cancel invitation</strong>.",
         "Ef Nessie biður um greiðslu eða segir að engin sæti séu laus skaltu sjá <billing>sæti og boð</billing>."
       ]

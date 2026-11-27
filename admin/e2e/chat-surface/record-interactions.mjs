@@ -90,7 +90,7 @@ export async function openDocuments(page, card, { pages, documents, revoke }, to
   const last = pages.at(-1)
   const sixth = pages[5]
   const openLast = card.getByRole('button', { name: last.title, exact: true })
-  await button(card, 'Next').click()
+  await button(card, 'Next page').click()
   await card.getByText('Page 2 of 2').waitFor()
   await openLast.waitFor()
   const [list, detail] = await Promise.all([

@@ -75,6 +75,7 @@
         "Vali olemasolev liige, et ta sellesse meeskonda lisada, või vajuta <strong>Send invitation</strong>, et saata uuele inimesele liitumislink e-postiga."
       ],
       "after": [
+        "Sulle saadetud kutse vastuvõtmiseks või tagasilükkamiseks ava meeskonnavalija.",
         "Ava kutse jaotises <strong>Pending invitations</strong>, et kontrollida selle meeskonda ja kuvamisel aegumiskuupäeva. Kui haldad kutset, vajuta <strong>Resend</strong> või <strong>Cancel invitation</strong>.",
         "Kui Nessie küsib makset või ütleb, et kohti pole saadaval, vaata <billing>Kohti ja kutseid</billing>."
       ]

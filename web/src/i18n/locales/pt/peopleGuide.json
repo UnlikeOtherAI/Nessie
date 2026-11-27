@@ -75,6 +75,7 @@
         "Selecione um membro existente para adicioná-lo a esta equipe ou pressione <strong>Enviar convite</strong> para enviar por e-mail um link de entrada a uma nova pessoa."
       ],
       "after": [
+        "Abra o seletor de equipas para aceitar ou recusar um convite que tenha recebido.",
         "Abra o convite em <strong>Convites pendentes</strong> para conferir sua equipe e a data de expiração, quando mostrada. Se você gerenciar esse convite, pressione <strong>Reenviar</strong> ou <strong>Cancelar convite</strong>.",
         "Se o Nessie pedir pagamento ou disser que não há assentos disponíveis, consulte <billing>Assentos e convites</billing>."
       ]

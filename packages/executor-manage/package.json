@@ -30,7 +30,7 @@
     "build": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json",
     "lint": "eslint src test --max-warnings 0",
     "test": "node --test --test-concurrency=4 --import tsx test/**/*.test.ts",
-    "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
+    "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.typecheck.json",
     "test:terminal": "node --test --import tsx test/executor-session-views.test.ts",
     "test:session-catalog": "node --max-old-space-size=512 --test --test-concurrency=1 --import tsx test/executor-session-catalog.test.ts",
     "test:folder-sync": "node --test --test-concurrency=1 --import tsx test/folder-sync-*.test.ts",

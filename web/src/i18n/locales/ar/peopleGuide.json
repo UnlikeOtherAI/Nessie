@@ -75,6 +75,7 @@
         "اختر عضوًا موجودًا لإضافته إلى هذا الفريق، أو اضغط <strong>Send invitation</strong> لإرسال رابط الانضمام إلى شخص جديد عبر البريد."
       ],
       "after": [
+        "افتح مبدّل الفرق لقبول دعوة موجّهة إليك أو رفضها.",
         "افتح الدعوة تحت <strong>Pending invitations</strong> للتحقق من فريقها وتاريخ انتهاءها عند عرضها. إذا كنت تدير تلك الدعوة، اضغط <strong>Resend</strong> أو <strong>Cancel invitation</strong>.",
         "إذا طلب Nessie الدفع أو قال إن لا مقاعد متاحة، انظر <billing>Seats and invitations</billing>."
       ]

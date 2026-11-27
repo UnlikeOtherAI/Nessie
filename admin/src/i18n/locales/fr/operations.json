@@ -307,6 +307,8 @@
     }
   },
   "policy": {
+    "financeBooksScope": "S’applique à l’équipe sélectionnée. La configuration exige Afficher, Administrer et un accès distinct aux applications.",
+    "financeDraftScope": "S’applique à l’équipe sélectionnée. Chaque action sur un brouillon nécessite le droit Voir ; Révoquer permet de supprimer des brouillons. Aucun droit n’est accordé par défaut.",
     "title": "Règles de politique",
     "createTitle": "Créer une règle",
     "resourceType": "Type de ressource",
@@ -341,7 +343,15 @@
       "tool": "Outil",
       "session": "Session",
       "task": "Tâche",
-      "admin": "Administration"
+      "admin": "Administration",
+      "finance_draft": "Brouillons financiers",
+      "finance_books": "Comptabilité Finance",
+      "finance_issuer": "Finance : émetteurs",
+      "finance_invoice": "Finance : factures",
+      "finance_credit": "Finance : avoirs",
+      "finance_settlement": "Finance : règlements",
+      "finance_forecast": "Finance : prévisions",
+      "finance_cash": "Livre de trésorerie de l’équipe"
     },
     "action": {
       "view": "Voir",
@@ -350,7 +360,10 @@
       "edit": "Modifier",
       "bind": "Associer",
       "admin": "Administrer",
-      "approve": "Approuver"
+      "approve": "Approuver",
+      "revoke": "Révoquer",
+      "assign": "Attribuer",
+      "link": "Lier"
     },
     "role": {
       "all": "Tous les rôles",
@@ -375,7 +388,8 @@
     "scopeNamed": "{{scope}} {{id}}",
     "ruleApplies": "S’applique à {{roles}} dans {{scope}} · priorité {{priority}}",
     "protectedDeleteBody": "Chaque organisation conserve cette règle, qui sera rétablie à la prochaine mise à jour.",
-    "ruleDeleteBody": "La règle {{resource}}.{{action}} pour {{roles}} cessera de s’appliquer immédiatement."
+    "ruleDeleteBody": "La règle {{resource}}.{{action}} pour {{roles}} cessera de s’appliquer immédiatement.",
+    "financeNativeScope": "S’applique à l’équipe sélectionnée. Chaque action a son propre droit ; le droit Voir n’est pas nécessaire pour les autres actions. Aucun droit n’est accordé par défaut."
   },
   "rootPages": {
     "advanced": "Avancé",

@@ -12,6 +12,7 @@
       "Din meniul mesajului, copiază linkul pentru a-l deschide în echipa și conversația potrivite sau marchează-l ca necitit pentru tine.",
       "Deschideți <strong>Mesaje necitite</strong> în <strong>Canale</strong> pentru a vedea mesajele incluse în numărul de pe filă. Sunt numărate doar mesajele necitite din canalele din care faci parte. De fiecare dată când intri într-un canal, numărul mesajelor necitite pornește de la zero.",
       "În <strong>Canale</strong>, fiecare secțiune restrânsă afișează numărul total de elemente necitite din ea.",
+      "Pe iPhone, deschideți <strong>Canale</strong> și atingeți butonul plutitor <strong>+</strong> deasupra filelor de jos. Alegeți <strong>Mesaj</strong>, <strong>Proiect</strong>, <strong>Canal</strong> sau <strong>Agent</strong>. Opțiunea <strong>Tichet</strong> apare dacă aveți un proiect în care puteți crea tichete.",
       "În aplicația mobilă, atingeți <strong>Mai multe</strong> în bara de navigare de jos. Butonul plus este ascuns cât timp meniul este deschis.",
       "<strong>Asistentul personal</strong> din meniul din stânga este conversația cu asistentul dvs. personal. Cereți-i asistentului să caute o persoană în lista actuală a membrilor echipei.",
       "Fiecare agent cu care vorbiți are conversațiile sale sub numele lui din meniu. <strong>Conversație nouă</strong> începe una nouă.",
@@ -46,6 +47,7 @@
     ]
   },
   "mentionTeammate": {
+    "openChat": "În canal, dă clic sau atinge @numele evidențiat al unui coleg pentru a deschide o conversație directă cu el.",
     "title": "Menționați un coleg care nu s-a alăturat canalului",
     "intro": "Într-o postare pe canal sau într-un răspuns pe fir, tastați @, selectați persoana și apăsați Trimitere. Dacă nu este membră a canalului, Nessie afișează un card pe care îl vedeți numai dvs., chiar și pe un canal public. Fiecare opțiune publică mesajul inițial acolo unde l-ați scris.",
     "choices": [

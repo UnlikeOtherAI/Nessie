@@ -2,7 +2,7 @@
   "intro": "När en agent använder en webbläsare — för att boka, beställa, publicera något eller slå upp något på en webbplats — kan du följa varje steg från konversationen, behålla webbläsaren i ett eget fönster medan du gör något annat, och ta över när som helst. Agenten väntar medan du har kontrollen och fortsätter när du lämnar tillbaka den.",
   "desktop": {
     "title": "Använd Kelpie på din dator",
-    "text": "Låt Nessie vara öppen och inloggad på din Mac- eller Windows-dator så att agenten kan använda Kelpie där. Du kan skicka begäran från en annan enhet, även från telefonen. På Mac kan du också öppna Kelpie via Fönster → Öppna webbläsare."
+    "text": "Låt Nessie vara öppen och inloggad på din Mac- eller Windows-dator så att agenten kan använda Kelpie där. Du kan skicka begäran från en annan enhet, även från telefonen. På Mac kan du också öppna Kelpie via Fönster → Öppna webbläsare. I skrivbordsappens kontomeny finns Öppna webbläsaren bredvid Diktering. På Mac finns båda även under Nessie → Verktyg."
   },
   "computer": {
     "steps": [

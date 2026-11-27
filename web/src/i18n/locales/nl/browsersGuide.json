@@ -2,7 +2,7 @@
   "intro": "Wanneer een agent een browser gebruikt — om te boeken, te bestellen, te plaatsen of iets op een website op te zoeken — kun je elke stap in het gesprek volgen, de browser in een eigen venster laten staan terwijl je iets anders doet, en op elk moment de controle overnemen. De agent wacht terwijl jij de controle hebt en gaat verder wanneer je hem teruggeeft.",
   "desktop": {
     "title": "Kelpie gebruiken op je computer",
-    "text": "Laat Nessie op je Mac of Windows-pc open en ingelogd zodat de agent Kelpie daar kan gebruiken. Je kunt de aanvraag vanaf een ander apparaat versturen, ook vanaf je telefoon. Op Mac kun je Kelpie ook openen via Venster → Browser openen."
+    "text": "Laat Nessie op je Mac of Windows-pc open en ingelogd zodat de agent Kelpie daar kan gebruiken. Je kunt de aanvraag vanaf een ander apparaat versturen, ook vanaf je telefoon. Op Mac kun je Kelpie ook openen via Venster → Browser openen. In het accountmenu van de desktopapp staat ‘Browser openen’ naast ‘Dicteren’. Op de Mac staan beide ook onder Nessie → Hulpmiddelen."
   },
   "computer": {
     "steps": [

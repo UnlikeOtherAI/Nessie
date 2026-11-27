@@ -1,3 +1,4 @@
+import { readNativeShellInfo } from '../lib/native-shell'
 import { canPresentNativeChatLocation } from './admin-shell/native-chat-location'
 import { NativePhoneChat, isNativePhoneChatRoute, NativePhoneDestination } from './admin-shell/NativePhoneChat'
 import { useBillingAccess } from '../facades/billing/access'
@@ -465,6 +466,8 @@ const AuthenticatedAdminShellLayout = () => {
         <MessageNotificationBridge>
           <TransientMenuProvider>
             <ShellStateProvider value={shellState}>
+                {phoneLayout && supportsNativeChat() && readNativeShellInfo()?.channelsHome === 1 &&
+                  <NativePhoneChat path="/channels-home" logout={shell.logoutAndRedirect} />}
                 {supportsNativeChat() && <NativePhoneDestination
                   kind={showNativeChat ? 'chat' : phoneRootUsesListAsPage ? 'menu' : 'web'} />}
                 <SiteAgentFallbackRail />

@@ -75,6 +75,7 @@
         "Pilih anggota yang sudah ada untuk menambahkannya ke tim ini, atau tekan <strong>Kirim undangan</strong> untuk mengirim tautan bergabung kepada orang baru melalui email."
       ],
       "after": [
+        "Buka pemilih tim untuk menerima atau menolak undangan yang Anda terima.",
         "Buka undangan di bawah <strong>Undangan tertunda</strong> untuk memeriksa tim dan tanggal kedaluwarsanya jika ditampilkan. Jika Anda mengelola undangan tersebut, tekan <strong>Kirim ulang</strong> atau <strong>Batalkan undangan</strong>.",
         "Jika Nessie meminta pembayaran atau menyatakan tidak ada kursi yang tersedia, lihat <billing>Kursi dan undangan</billing>."
       ]

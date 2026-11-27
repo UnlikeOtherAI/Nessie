@@ -1,85 +1,5 @@
 import Foundation
 
-/// Card fields are extensible. Keep their wire representation until each native
-/// component decodes the fields it owns, including the presenter's action gate.
-enum ChatValue: Hashable, Decodable {
-  case object([String: ChatValue])
-  case array([ChatValue])
-  case string(String)
-  case number(Double)
-  case flag(Bool)
-  case null
-  init(from decoder: Decoder) throws {
-    let c = try decoder.singleValueContainer()
-    if c.decodeNil() {
-      self = .null
-    } else if let s = try? c.decode(String.self) {
-      self = .string(s)
-    } else if let b = try? c.decode(Bool.self) {
-      self = .flag(b)
-    } else if let n = try? c.decode(Double.self) {
-      self = .number(n)
-    } else if let a = try? c.decode([Self].self) {
-      self = .array(a)
-    } else {
-      self = .object(try c.decode([String: Self].self))
-    }
-  }
-  subscript(_ key: String) -> Self {
-    if case .object(let o) = self { return o[key] ?? .null }
-    return .null
-  }
-  var text: String {
-    if case .string(let s) = self { return s }
-    return ""
-  }
-  var items: [Self] {
-    if case .array(let a) = self { return a }
-    return []
-  }
-  var count: Int {
-    if case .number(let n) = self { return Int(n) }
-    return 0
-  }
-  var yes: Bool { self == .flag(true) }
-  var id: String { self["id"].text }
-  var label: String {
-    [self["displayName"].text, self["name"].text, self["label"].text, self["title"].text].first {
-      !$0.isEmpty
-    } ?? ""
-  }
-}
-
-final class ChatRedirects: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
-  func urlSession(
-    _ session: URLSession, task: URLSessionTask,
-    willPerformHTTPRedirection response: HTTPURLResponse,
-    newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void
-  ) {
-    guard let url = request.url, let old = response.url, url.user == nil, url.password == nil else {
-      completionHandler(nil)
-      return
-    }
-    if old.scheme == url.scheme && old.host == url.host && old.port == url.port {
-      completionHandler(request)
-      return
-    }
-    // Attachment downloads can redirect to short-lived signed HTTPS storage.
-    guard task.originalRequest?.httpMethod == "GET", old.path.hasPrefix("/api/attachments/"),
-      url.scheme == "https"
-    else {
-      completionHandler(nil)
-      return
-    }
-    completionHandler(URLRequest(url: url))
-  }
-}
-
-struct ChatFailure: LocalizedError {
-  let message: String
-  var errorDescription: String? { message }
-}
-
 final class ChatAPI: ObservableObject {
   @Published private(set) var sections: ChannelPanel?
   @Published var accounts: [ChatValue] = []
@@ -93,7 +13,11 @@ final class ChatAPI: ObservableObject {
     return !token.isEmpty
   }
   var preparationProblem: String?
+  var cachedHome: ChannelsHomeData?
+  @Published private(set) var credentialRevision = 0
+  private let children = NSHashTable<ChatAPI>.weakObjects()
   let teams: [ChatValue]
+  private let teamDirectoryJSON: String
   let owner: String
   let path: String
   let userID: String
@@ -118,8 +42,9 @@ final class ChatAPI: ObservableObject {
       let token = grant["token"], !token.isEmpty
     else { return nil }
     self.sections = Self.sectionModel(grant)
+    teamDirectoryJSON = grant["teams"] ?? "[]"
     self.teams =
-      (try? JSONDecoder().decode([ChatValue].self, from: Data((grant["teams"] ?? "[]").utf8))) ?? []
+      (try? JSONDecoder().decode([ChatValue].self, from: Data(teamDirectoryJSON.utf8))) ?? []
     self.owner = owner
     self.path = path
     self.userID = user
@@ -172,9 +97,28 @@ final class ChatAPI: ObservableObject {
     let next = Self.sectionModel(grant)
     if next != sections { sections = next }
     credentialLock.lock()
-    defer { credentialLock.unlock() }
-    if !token.isEmpty { token = replacement }
+    let changed = !token.isEmpty && token != replacement
+    if changed { token = replacement }
+    credentialLock.unlock()
+    if changed {
+      for child in children.allObjects { child.replaceToken(replacement) }
+      credentialRevision += 1
+    }
   }
+  /// All pages admitted by the home follow the same renewal and retirement.
+  func childPage(_ path: String) -> ChatAPI? {
+    credentialLock.lock()
+    defer { credentialLock.unlock() }
+    guard !token.isEmpty else { return nil }
+    let grant = ["owner": owner, "path": path, "generation": generation, "userId": userID,
+      "teamId": teamID, "organizationId": organizationID, "token": token,
+      "messageLinkEntry": messageLinkEntry?.absoluteString ?? "", "teams": teamDirectoryJSON]
+    guard let page = ChatAPI(grant, endpoint.absoluteString, drafts: drafts) else { return nil }
+    page.authorizationFailed = { [weak self] in self?.authorizationFailed?() }
+    children.add(page)
+    return page
+  }
+
   /// A page opened from the native session takes each renewed access token directly.
   func replaceToken(_ replacement: String) {
     credentialLock.lock()
@@ -200,6 +144,9 @@ final class ChatAPI: ObservableObject {
 
   func retire() {
     preparation?.cancel()
+    for page in children.allObjects { page.retire() }
+    children.removeAllObjects()
+    cachedHome = nil
     credentialLock.lock()
     token = ""
     credentialLock.unlock()
@@ -249,6 +196,14 @@ final class ChatAPI: ObservableObject {
     -> ChatValue
   {
     try await page(path, method, body)["data"]
+  }
+  func directMessagePath(for user: String) async throws -> String {
+    guard UUID(uuidString: user) != nil else { throw ChatFailure(message: L("Conversation unavailable")) }
+    let room = try await get("/api/dm/" + user, "POST", [:])
+    guard isActive, UUID(uuidString: room.id) != nil else {
+      throw ChatFailure(message: L("Conversation unavailable"))
+    }
+    return "/channels/" + room.id
   }
   func bytes(_ path: String) async throws -> Data {
     let (data, response) = try await session.data(for: request(path, "GET"))

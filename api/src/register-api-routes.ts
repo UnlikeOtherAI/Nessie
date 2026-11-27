@@ -1,3 +1,4 @@
+import { registerFinanceRoutes } from './routes/finance.js'
 import { registerLocalUserDirectoryRoute } from './routes/user-directory.js'
 import { registerUserBySubjectRoute } from './routes/user-by-subject.js'
 import { registerUoaDirectoryWebhook } from './routes/uoa-directory-webhook.js'
@@ -298,6 +299,7 @@ export const registerApiRoutes = (
   registerCommsCustomerAuthorityRoutes(app, deps)
   registerCommsCustomerReadRoutes(app, deps)
   registerCommsCrmRecordRoutes(app, deps)
+  registerFinanceRoutes(app, deps)
   registerCommsCustomerImportRoutes(app, deps)
   registerTableTransferRoutes(app, deps)
   registerCommsImportSourceRoutes(app, deps, { apps: readImportSourceApps(process.env) })

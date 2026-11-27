@@ -75,6 +75,7 @@
         "Vyberte existujícího člena, kterého chcete do tohoto týmu přidat, nebo stiskněte <strong>Odeslat pozvánku</strong> a pošlete nové osobě e-mailem odkaz ke vstupu."
       ],
       "after": [
+        "V nabídce pro přepnutí týmu můžete přijatou pozvánku přijmout nebo odmítnout.",
         "Otevřete pozvánku v části <strong>Čekající pozvánky</strong> a zkontrolujte její tým a datum vypršení, pokud se zobrazuje. Pokud pozvánku spravujete, stiskněte <strong>Odeslat znovu</strong> nebo <strong>Zrušit pozvánku</strong>.",
         "Pokud Nessie požádá o platbu nebo oznámí, že nejsou dostupná místa, podívejte se na <billing>Místa a pozvánky</billing>."
       ]

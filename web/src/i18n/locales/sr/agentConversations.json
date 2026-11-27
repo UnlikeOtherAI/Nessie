@@ -12,6 +12,7 @@
       "U meniju poruke kopirajte vezu da biste je otvorili u odgovarajućem timu i razgovoru ili je za sebe označite kao nepročitanu.",
       "Otvorite <strong>Nepročitane poruke</strong> u prikazu <strong>Kanali</strong> da biste videli poruke koje ulaze u broj na kartici. Броје се само непрочитане поруке у каналима чији сте члан. Када се придружите каналу, број непрочитаних порука почиње од нуле.",
       "U prikazu <strong>Kanali</strong> svaka sažeta kategorija prikazuje ukupan broj nepročitanih stavki u njoj.",
+      "Na iPhone-u otvorite <strong>Kanali</strong> i dodirnite plutajuće dugme <strong>+</strong> iznad donjih kartica. Izaberite <strong>Poruka</strong>, <strong>Projekat</strong>, <strong>Kanal</strong> ili <strong>Agent</strong>. Opcija <strong>Zadatak</strong> pojavljuje se ako imate projekat u kojem možete da pravite zadatke.",
       "U mobilnoj aplikaciji dodirnite <strong>Više</strong> na donjoj navigacionoj traci. Dugme plus je skriveno dok je meni otvoren.",
       "<strong>Lični asistent</strong> u levom meniju je razgovor sa vašim sopstvenim asistentom. Zamolite asistenta da pronađe osobu na trenutnom spisku članova tima.",
       "Svaki agent sa kojim razgovarate ima svoje razgovore pod svojim imenom u meniju. <strong>Novi razgovor</strong> počinje još jedan.",
@@ -46,6 +47,7 @@
     ]
   },
   "mentionTeammate": {
+    "openChat": "У каналу кликните или додирните истакнуто @име члана тима да бисте отворили директан разговор.",
     "title": "Pomenite osobu iz tima koja nije član kanala",
     "intro": "U objavi na kanalu ili odgovoru u niti upišite @, izaberite osobu i pritisnite Pošalji. Ako nije član kanala, Nessie prikazuje karticu samo vama, čak i na javnom kanalu. Svaki izbor objavljuje izvornu poruku tamo gde ste je napisali.",
     "choices": [

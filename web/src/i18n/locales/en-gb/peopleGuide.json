@@ -75,6 +75,7 @@
         "Select an existing member to add them to this team, or press <strong>Send invitation</strong> to email a new person a link to join."
       ],
       "after": [
+        "Open the team switcher to accept or decline an invitation sent to you.",
         "Open the invitation under <strong>Pending invitations</strong> to check its team and expiry date when shown. If you manage that invitation, press <strong>Resend</strong> or <strong>Cancel invitation</strong>.",
         "If Nessie asks for payment or says no seats are available, see <billing>Seats and invitations</billing>."
       ]

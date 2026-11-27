@@ -24,6 +24,13 @@ export type CrmProviderSchema = {
   schemaVersion: string
   fields: CrmField[]
 }
+/** A current native policy observation; never a durable grant or submitted-value admission. */
+export type CrmProviderCreateAdmission = {
+  objectId: string
+  schemaVersion: number
+  create: 'allowed' | 'approval_required' | 'denied'
+  observedAt: string
+}
 export type CrmProviderMutation =
   | { state: 'done'; recordId?: string; objectId?: string; relationIds?: string[] }
   | { state: 'approval_required' }
@@ -36,6 +43,7 @@ export type CrmProviderMutation =
     }
 export type CrmRecordProvider = {
   schema(): Promise<CrmProviderSchema>
+  createAdmission?(): Promise<CrmProviderCreateAdmission>
   list(input: { query?: string; cursor?: string; limit: number; recordState?: 'active' | 'deleted' }): Promise<{
     records: CrmRecord[]
     nextCursor: string | null

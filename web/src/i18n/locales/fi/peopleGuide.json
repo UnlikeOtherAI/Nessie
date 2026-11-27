@@ -75,6 +75,7 @@
         "Valitse olemassa oleva jäsen lisätäksesi hänet tähän tiimiin tai paina <strong>Lähetä kutsu</strong> lähettääksesi uudelle henkilölle linkin, jolla hän voi liittyä."
       ],
       "after": [
+        "Avaa tiiminvalitsin, kun haluat hyväksyä tai hylätä saamasi kutsun.",
         "Avaa kutsu kohdassa <strong>Odottavat kutsut</strong> ja tarkista sen tiimi ja viimeinen voimassaolopäivä, kun se näkyy. Jos hallinnoit kutsua, paina <strong>Lähetä uudelleen</strong> tai <strong>Peruuta kutsu</strong>.",
         "Jos Nessie pyytää maksua tai sanoo, että paikkoja ei ole saatavilla, katso <billing>Istuimet ja kutsut</billing>."
       ]

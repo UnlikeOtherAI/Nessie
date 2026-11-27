@@ -75,6 +75,7 @@
         "Pasirinkite esamą narį, kad pridėtumėte jį prie šios komandos, arba paspauskite <strong>Siųsti kvietimą</strong>, kad naujam asmeniui el. paštu išsiųstumėte prisijungimo nuorodą."
       ],
       "after": [
+        "Norėdami priimti arba atmesti gautą kvietimą, atidarykite komandų pasirinkimo meniu.",
         "Atidarykite kvietimą skiltyje <strong>Laukiantys kvietimai</strong>, kad patikrintumėte jo komandą ir galiojimo datą, kai ji rodoma. Jei valdote tą kvietimą, paspauskite <strong>Siųsti dar kartą</strong> arba <strong>Atšaukti kvietimą</strong>.",
         "Jei Nessie prašo mokėjimo arba sako, kad vietų nėra, žr. <billing>Vietos ir kvietimai</billing>."
       ]

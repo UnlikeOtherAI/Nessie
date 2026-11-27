@@ -16,6 +16,8 @@ type TicketSearchPickerProps = {
   children: ReactNode
   triggerClassName?: string
   disabled?: boolean
+  /** Keep portalled source labels and search outside page-assistant observation. */
+  privateContent?: boolean
   /** The one search behind the list; null while there is no board to search. */
   search: TicketSearch | null
   /** A last row that picks no ticket at all ("None"). */
@@ -52,6 +54,7 @@ export const TicketSearchPicker = ({
   label,
   noneLabel,
   onPick,
+  privateContent = false,
   search,
   triggerClassName,
 }: TicketSearchPickerProps) => {
@@ -133,6 +136,7 @@ export const TicketSearchPicker = ({
         placement="bottom-start"
         role="dialog"
       >
+        <div data-nessie-private={privateContent || undefined}>
         <div className="border-b border-[color:var(--sep)] p-2">
           <input
             aria-controls={listboxId}
@@ -186,6 +190,7 @@ export const TicketSearchPicker = ({
               </button>
             )
           })}
+        </div>
         </div>
       </Popover>
     </>

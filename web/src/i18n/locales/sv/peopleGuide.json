@@ -75,6 +75,7 @@
         "Välj en befintlig medlem för att lägga till personen i teamet, eller tryck på <strong>Skicka inbjudan</strong> för att skicka en länk till en ny person via e-post."
       ],
       "after": [
+        "Öppna teamväljaren för att tacka ja eller nej till en inbjudan du har fått.",
         "Öppna inbjudan under <strong>Väntande inbjudningar</strong> för att kontrollera team och utgångsdatum när det visas. Om du hanterar inbjudan trycker du på <strong>Skicka igen</strong> eller <strong>Avbryt inbjudan</strong>.",
         "Om Nessie ber om betalning eller säger att inga platser är tillgängliga läser du <billing>Platser och inbjudningar</billing>."
       ]

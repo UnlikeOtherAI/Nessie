@@ -75,6 +75,7 @@
         "Vyberte existujúceho člena a pridajte ho do tohto tímu alebo stlačte <strong>Odoslať pozvánku</strong> a novému človeku pošlite e-mailom odkaz na pripojenie."
       ],
       "after": [
+        "V ponuke na prepnutie tímu môžete prijať alebo odmietnuť doručenú pozvánku.",
         "Otvorte pozvánku v časti <strong>Čakajúce pozvánky</strong> a skontrolujte jej tím a dátum platnosti, ak sa zobrazuje. Ak túto pozvánku spravujete, stlačte <strong>Odoslať znova</strong> alebo <strong>Zrušiť pozvánku</strong>.",
         "Ak Nessie požiada o platbu alebo oznámi, že nie sú dostupné miesta, pozrite si <billing>Miesta a pozvánky</billing>."
       ]

@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { ensureDeepCrmTeamLink } from '@nessie/team-admin'
+import { ensureDeepCrmTeamLink, type CustomerAuthorityTransactionGuard } from '@nessie/team-admin'
 
 import { visibleCommsTeamIds } from './access.js'
 
@@ -25,8 +25,9 @@ export const loadVisibleCustomerAuthority = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,
   teamId: string,
+  guard?: CustomerAuthorityTransactionGuard,
 ) => {
   const teamIds = await visibleCommsTeamIds(prisma, actor)
   if (!teamIds.includes(teamId)) return null
-  return ensureDeepCrmTeamLink(prisma, actor, teamId)
+  return ensureDeepCrmTeamLink(prisma, actor, teamId, guard)
 }

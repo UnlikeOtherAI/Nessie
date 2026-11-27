@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useMemo, useRef, useState } from 'react'
 import type { TaskSetItemRecord, TaskSetItemUpdate } from '@nessie/schemas'
-import { useDraft, draftKey } from '../../../navigation/useDraft'
+import { useDraft, draftKey } from '../../../hooks/useDraft'
 import { useAddTaskSetItem, useUpdateTaskSetItem } from '../../../facades/task-sets/hooks'
 import { taskSetKeys } from '../../../facades/task-sets/keys'
 import { usePagedList } from '../../../facades/pagination/usePagedList'

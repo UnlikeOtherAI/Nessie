@@ -866,6 +866,9 @@ a.announcement-strip-link:hover { text-decoration: underline; }
 .focus-mode > .native-chrome-palette {
   color-scheme: dark;
   --rail: #242424;
+  --main: #353535;
+  --main-hover: #454545;
+  --on-accent: #202020;
   --sb: #383838;
   --sb-active: #606062;
   --sep: #505052;
@@ -1996,7 +1999,7 @@ html:has([data-phone-navigation-layout="single"]) body {
 .mobile-web-home-team {
   display: flex;
   min-width: 0;
-  max-width: 62%;
+  max-width: 100%;
   align-items: center;
   gap: 9px;
   border-radius: 22px;
@@ -2006,6 +2009,20 @@ html:has([data-phone-navigation-layout="single"]) body {
   font-weight: 700;
   text-align: left;
   transition: background-color 120ms ease;
+}
+
+.page-header-leading:has(.mobile-web-home-team) {
+  container: team-leading / inline-size;
+  flex-basis: 52%;
+  max-width: 52%;
+  min-width: 0;
+  flex-shrink: 1;
+}
+
+.page-header-leading .mobile-web-home-team { width: 100%; }
+.mobile-web-home-team > svg { flex-shrink: 0; }
+@container team-leading (width < 77px) {
+  .mobile-web-home-team > svg { display: none; }
 }
 
 .mobile-web-home-team:hover,
@@ -2486,7 +2503,7 @@ html[data-desktop-platform='linux'] #root {
   top: 50%;
   left: 10px;
   display: flex;
-  color: var(--tx3);
+  color: var(--tx2);
   transform: translateY(-50%);
   pointer-events: none;
 }
@@ -2511,7 +2528,7 @@ html[data-desktop-platform='linux'] #root {
 }
 
 .admin-topbar-search-input::placeholder {
-  color: var(--tx3);
+  color: var(--tx2);
 }
 
 .admin-topbar-search-input:focus {
@@ -5913,12 +5930,12 @@ button.reaction-pill-active:focus-visible {
   display: inline;
   border: 0;
   border-radius: 3px;
-  background: var(--accent-soft);
-  color: var(--thinking);
+  background: color-mix(in srgb, var(--tx) 10%, transparent);
+  color: var(--tx);
   font: inherit;
   line-height: inherit;
   padding: 1px 4px;
-  font-weight: 500;
+  font-weight: 600;
   user-select: all;
 }
 
@@ -5932,9 +5949,12 @@ button.reaction-pill-active:focus-visible {
 
 .mention-tag-link:hover,
 .mention-tag-link:focus-visible {
-  background: var(--accent-soft);
-  color: var(--thinking);
-  outline: none;
+  text-decoration: underline;
+}
+
+.mention-tag-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
 }
 
 .admin-compose select {
@@ -7020,7 +7040,7 @@ select.admin-input.admin-input-compact {
 .admin-page-action-selected {
   border-color: var(--accent);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--tx);
 }
 
 .admin-page-action-primary {
@@ -7053,7 +7073,7 @@ select.admin-input.admin-input-compact {
 .admin-page-action-selected:focus-visible:not(:disabled) {
   border-color: var(--accent-strong);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--tx);
 }
 
 .admin-page-action-primary:hover:not(:disabled),
@@ -10277,6 +10297,15 @@ select.admin-input:disabled {
     border-color 120ms ease,
     color 120ms ease,
     opacity 120ms ease;
+}
+
+/* Body actions keep their full label at narrow widths and enlarged text. */
+.admin-button.admin-button-wrap {
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
 }
 
 .admin-button-primary {

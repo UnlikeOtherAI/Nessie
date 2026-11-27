@@ -9,41 +9,57 @@ import {
   buildScopeChain,
   loadRulesForChecks,
   resolveDecision,
+  type PolicyRuleRow,
 } from '@nessie/team-admin'
+import { financePolicyActor } from './finance-authority.js'
+import type { FinanceNativeRequirement } from './finance-native-access.js'
 
-// Policy evaluation: the run/request hot path. `checkPolicy` itself moved to
-// `@nessie/team-admin` so the worker can ask the same question before the
-// assistant binds an agent to a channel; it is re-exported here so routes
-// keep one import site. Rule CRUD lives in `policy-rules.ts`; default-policy
-// seeding (a bootstrap/login-time concern with a very different lifetime)
-// lives in `policy-seed.ts`.
+// One evaluator owns deny/condition/approval semantics. This module discovers
+// decisions; it never replaces current native human/delegated access admission.
 export { checkPolicy } from '@nessie/team-admin'
+
+const NATIVE_ACTIONS = {
+  finance_issuer: ['view', 'admin'],
+  finance_invoice: ['view', 'create', 'assign', 'edit'],
+  finance_credit: ['view', 'create'],
+  finance_settlement: ['view', 'create', 'link', 'revoke'],
+  finance_forecast: ['view', 'create'],
+  finance_cash: ['view', 'create', 'link'],
+} as const satisfies {
+  [R in FinanceNativeRequirement['resourceType']]: readonly Extract<FinanceNativeRequirement, { resourceType: R }>['action'][]
+}
+type NativeResource = keyof typeof NATIVE_ACTIONS
+const isNativeResource = (resource: PolicyResourceType): resource is NativeResource =>
+  Object.hasOwn(NATIVE_ACTIONS, resource)
+type PolicyCheck = { resourceType: PolicyResourceType; action: PolicyAction }
+const validNativeAction = (check: PolicyCheck) => !isNativeResource(check.resourceType)
+  || (NATIVE_ACTIONS[check.resourceType] as readonly PolicyAction[]).includes(check.action)
 
 export const checkPolicyBatch = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
-  checks: Array<{ resourceType: PolicyResourceType; action: PolicyAction }>,
+  checks: PolicyCheck[],
 ): Promise<PolicyDecision[]> => {
-  if (checks.length === 0) {
-    return []
-  }
-
+  if (checks.length === 0) return []
   const orgId = actorContext.tenant.organizationId
   const chain = buildScopeChain(actorContext)
-  const resourceTypes = Array.from(new Set(checks.map((c) => c.resourceType)))
-  const actions = Array.from(new Set(checks.map((c) => c.action)))
-
-  const grouped = await loadRulesForChecks(
-    prisma,
-    orgId,
-    chain.scopeIds,
-    resourceTypes,
-    actions,
-  )
-
-  return checks.map((check) =>
-    resolveDecision(grouped.get(`${check.resourceType}|${check.action}`) ?? [], chain),
-  )
+  const nativeChain = buildScopeChain(financePolicyActor(actorContext))
+  const load = (native: boolean) => {
+    const selected = checks.filter(check => isNativeResource(check.resourceType) === native
+      && validNativeAction(check) && (!native || actorContext.tenant.teamId))
+    if (selected.length === 0) return Promise.resolve(new Map<string, PolicyRuleRow[]>())
+    return loadRulesForChecks(prisma, orgId, native ? nativeChain.scopeIds : chain.scopeIds,
+      [...new Set(selected.map(check => check.resourceType))], [...new Set(selected.map(check => check.action))])
+  }
+  const [ordinary, native] = await Promise.all([load(false), load(true)])
+  return checks.map((check): PolicyDecision => {
+    const nativeResource = isNativeResource(check.resourceType)
+    if (nativeResource && !actorContext.tenant.teamId)
+      return { allowed: false, policySource: 'none', reasonCode: 'SCOPE_NOT_AVAILABLE' }
+    const rows = validNativeAction(check) ? (nativeResource ? native : ordinary)
+      .get(check.resourceType + '|' + check.action) ?? [] : []
+    return resolveDecision(rows, nativeResource ? nativeChain : chain)
+  })
 }
 
 export const getEffectivePolicy = async (
@@ -55,39 +71,19 @@ export const getEffectivePolicy = async (
   const allResourceTypes: PolicyResourceType[] = resourceTypes ?? [
     'agent', 'channel', 'project', 'tool', 'session', 'task',
     'review', 'approval', 'admin', 'secret', 'knowledge_space',
-    'knowledge_page',
+    'knowledge_page', 'finance_draft', 'finance_books',
+    ...Object.keys(NATIVE_ACTIONS) as NativeResource[],
   ]
-  const allActions: PolicyAction[] = actions ?? [
+  // Preserve existing discovery for other resources, including drafts/books.
+  const ordinaryActions: PolicyAction[] = actions ?? [
     'view', 'invoke', 'create', 'edit', 'assign', 'approve',
-    'review', 'search', 'admin', 'bind',
+    'review', 'search', 'admin', 'bind', 'revoke',
   ]
-
-  const orgId = actorContext.tenant.organizationId
-  const chain = buildScopeChain(actorContext)
-
-  const grouped = await loadRulesForChecks(
-    prisma,
-    orgId,
-    chain.scopeIds,
-    allResourceTypes,
-    allActions,
-  )
-
-  const decisions: Array<{
-    resourceType: PolicyResourceType
-    action: PolicyAction
-    decision: PolicyDecision
-  }> = []
-
-  for (const resourceType of allResourceTypes) {
-    for (const action of allActions) {
-      const decision = resolveDecision(
-        grouped.get(`${resourceType}|${action}`) ?? [],
-        chain,
-      )
-      decisions.push({ resourceType, action, decision })
-    }
-  }
-
-  return { decisions }
+  const checks: PolicyCheck[] = allResourceTypes.flatMap(resourceType => {
+    const available: readonly PolicyAction[] = isNativeResource(resourceType)
+      ? NATIVE_ACTIONS[resourceType].filter(action => !actions || actions.includes(action)) : ordinaryActions
+    return available.map(action => ({ resourceType, action }))
+  })
+  const decisions = await checkPolicyBatch(prisma, actorContext, checks)
+  return { decisions: checks.map((check, index) => ({ ...check, decision: decisions[index]! })) }
 }

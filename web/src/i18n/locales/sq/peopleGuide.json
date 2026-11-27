@@ -75,6 +75,7 @@
         "Zgjidhni një anëtar ekzistues për ta shtuar në këtë ekip ose shtypni <strong>Dërgo ftesën</strong> për t’i dërguar me email një personi të ri një lidhje për t’u bashkuar."
       ],
       "after": [
+        "Hapni menunë e përzgjedhjes së ekipit për të pranuar ose refuzuar një ftesë që keni marrë.",
         "Hapni ftesën te <strong>Ftesat në pritje</strong> për të kontrolluar ekipin dhe datën e skadimit kur shfaqet. Nëse e menaxhoni atë ftesë, shtypni <strong>Ridërgo</strong> ose <strong>Anulo ftesën</strong>.",
         "Nëse Nessie kërkon pagesë ose thotë se nuk ka vende të disponueshme, shihni <billing>Vendet dhe ftesat</billing>."
       ]

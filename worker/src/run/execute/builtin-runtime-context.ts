@@ -75,6 +75,7 @@ export const createBuiltinToolExecutor = ({
     atRestEncryptionKeyRing: deps.atRestEncryptionKeyRing,
     actorContext: toolActorContext,
     clientsIdentityOperation: deps.clientsIdentityOperation,
+    financeNativeAgent: deps.financeNativeAgent,
     ...authorization,
     channel: {
       id: context.channel.id,

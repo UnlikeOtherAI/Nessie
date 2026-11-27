@@ -2,7 +2,7 @@
   "intro": "Kun agentti käyttää selainta — varaa, tilaa, julkaisee tai hakee jotakin verkkosivustolta — voit seurata jokaista vaihetta keskustelusta, pitää selaimen omassa ikkunassa, kun teet jotain muuta, ja ottaa ohjat milloin tahansa. Agentti odottaa, kun sinulla on ohjat, ja jatkaa, kun palautat ne sille.",
   "desktop": {
     "title": "Käytä Kelpie-selainta tietokoneellasi",
-    "text": "Jätä Nessie auki ja kirjautuneena sisään Mac- tai Windows-tietokoneellesi, jotta agentti voi käyttää Kelpieä siellä. Voit lähettää pyynnön toisesta laitteesta, mukaan lukien puhelimestasi. Macissa voit myös avata Kelpien valitsemalla Ikkuna → Avaa selain."
+    "text": "Jätä Nessie auki ja kirjautuneena sisään Mac- tai Windows-tietokoneellesi, jotta agentti voi käyttää Kelpieä siellä. Voit lähettää pyynnön toisesta laitteesta, mukaan lukien puhelimestasi. Macissa voit myös avata Kelpien valitsemalla Ikkuna → Avaa selain. Työpöytäsovelluksen tilivalikossa selaimen avaaminen on sanelun vieressä. Macissa molemmat löytyvät myös valikosta Nessie → Työkalut."
   },
   "computer": {
     "steps": [

@@ -2,7 +2,7 @@
   "intro": "Quando um agente usa um navegador — para marcar, encomendar, publicar ou pesquisar algo num site —, pode acompanhar cada passo a partir da conversa, manter o navegador numa janela própria enquanto faz outra coisa e assumir o controlo em qualquer momento. O agente espera enquanto tem o controlo e continua quando o devolve.",
   "desktop": {
     "title": "Usar o Kelpie no seu computador",
-    "text": "Deixe o Nessie aberto e conectado no seu Mac ou PC com Windows para permitir que o agente use o Kelpie lá. Você pode enviar a solicitação de outro dispositivo, inclusive do telefone. No Mac, também é possível abrir o Kelpie em Janela → Abrir navegador."
+    "text": "Deixe o Nessie aberto e conectado no seu Mac ou PC com Windows para permitir que o agente use o Kelpie lá. Você pode enviar a solicitação de outro dispositivo, inclusive do telefone. No Mac, também é possível abrir o Kelpie em Janela → Abrir navegador. No menu da conta da aplicação para computador, Abrir navegador fica junto a Ditado. No Mac, ambas as opções também estão em Nessie → Ferramentas."
   },
   "computer": {
     "steps": [

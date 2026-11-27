@@ -2,7 +2,7 @@
   "intro": "Þegar umboðsmaður notar vafra — til að bóka, panta, birta eða fletta upp einhverju á vefsíðu — geturðu fylgst með hverju skrefi úr samtalinu, haft vafrann í eigin glugga á meðan þú gerir eitthvað annað, og tekið við hvenær sem er. Umboðsmaðurinn bíður á meðan þú hefur stjórnina og heldur áfram þegar þú skilar henni.",
   "desktop": {
     "title": "Notaðu Kelpie á tölvunni þinni",
-    "text": "Hafðu Nessie opið og innskráð á Mac- eða Windows-tölvunni þinni til að leyfa umboðsmanninum að nota Kelpie þar. Þú getur sent beiðnina úr öðru tæki, þar með talið símanum þínum. Á Mac geturðu einnig opnað Kelpie úr Window → Open Browser."
+    "text": "Hafðu Nessie opið og innskráð á Mac- eða Windows-tölvunni þinni til að leyfa umboðsmanninum að nota Kelpie þar. Þú getur sent beiðnina úr öðru tæki, þar með talið símanum þínum. Á Mac geturðu einnig opnað Kelpie úr Window → Open Browser. Í reikningsvalmynd skjáborðsforritsins er hægt að opna vafrann við hliðina á upplestri í texta. Á Mac eru báðar skipanirnar líka undir Nessie → Verkfæri."
   },
   "computer": {
     "steps": [

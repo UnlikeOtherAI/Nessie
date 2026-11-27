@@ -1,3 +1,4 @@
+import type { PolicyAction, PolicyResourceType } from '@nessie/schemas'
 import { useIsSuperAdmin } from '../facades/auth/hooks'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -17,8 +18,7 @@ import { EMPTY_FORM_ERRORS, toFormErrors } from '../facades/forms/form-errors'
 
 import { usePolicyRules, useCreatePolicyRule, useDeletePolicyRule, type PolicyRule } from '../facades/policy/hooks'
 
-const RESOURCE_TYPES = ['agent', 'channel', 'project', 'tool', 'session', 'task', 'admin']
-const ACTIONS = ['view', 'invoke', 'create', 'edit', 'bind', 'admin', 'approve']
+import { POLICY_RESOURCE_TYPES, POLICY_FORM_ACTIONS, policyActionsFor, isNativeFinanceRule } from '../facades/policy/form'
 
 // A binding names a role; `*` is every role. The picker offers exactly the
 // roles a member can hold, so a rule can no longer be bound to a typo that
@@ -36,9 +36,9 @@ export const PolicyPage = () => {
   const { t } = useTranslation('operations')
   const isSuperAdmin = useIsSuperAdmin()
   const [createOpen, setCreateOpen] = useState(false)
-  const [newResourceType, setNewResourceType] = useState('agent')
-  const [newAction, setNewAction] = useState('view')
-  const [newEffect, setNewEffect] = useState('allow')
+  const [newResourceType, setNewResourceType] = useState<PolicyResourceType>('agent')
+  const [newAction, setNewAction] = useState<PolicyAction>('view')
+  const [newEffect, setNewEffect] = useState<'allow' | 'deny'>('allow')
   const [newRole, setNewRole] = useState<(typeof ROLES)[number]>('*')
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null)
 
@@ -60,10 +60,11 @@ export const PolicyPage = () => {
   const deleteErrors = deleteRule.isError ? toFormErrors(deleteRule.error) : EMPTY_FORM_ERRORS
   const pendingDeleteRule = rows.items.find((rule) => rule.id === pendingDeleteId) ?? null
   const resourceLabels: Record<string, string> = Object.fromEntries(
-    RESOURCE_TYPES.map((resource) => [resource, t(`policy.resource.${resource}`)]),
+    POLICY_RESOURCE_TYPES.map((resource) => [resource, t(`policy.resource.${resource}`)]),
   )
+  const availableActions = policyActionsFor(newResourceType)
   const actionLabels: Record<string, string> = Object.fromEntries(
-    ACTIONS.map((action) => [action, t(`policy.action.${action}`)]),
+    POLICY_FORM_ACTIONS.map((action) => [action, t(`policy.action.${action}`)]),
   )
   const roleLabels: Record<string, string> = Object.fromEntries(
     ROLES.map((role) => [role, t(`policy.role.${role === '*' ? 'all' : role}`)]),
@@ -114,7 +115,9 @@ export const PolicyPage = () => {
                   <DataTable
                     columns={[
                       { key: 'rule', header: t('policy.rules'), render: (rule) => <>
-                        <code>{rule.resourceType}.{rule.action}</code>
+                        {isNativeFinanceRule(rule.resourceType)
+                          ? <span>{resourceLabels[rule.resourceType]} · {actionLabels[rule.action]}</span>
+                          : <code>{rule.resourceType}.{rule.action}</code>}
                         <span className="mt-0.5 block text-xs text-[color:var(--tx3)]">
                           {t('policy.ruleApplies', {
                             roles: bindingPhrase(rule, rolePhrases, t('policy.nobody')),
@@ -146,27 +149,35 @@ export const PolicyPage = () => {
           </Section>
         <Dialog dismissDisabled={createRule.isPending} onClose={() => setCreateOpen(false)} open={createOpen} title={t('policy.createTitle')}>
               <form className="grid gap-3" onSubmit={handleCreate}>
+                {isNativeFinanceRule(newResourceType) ? <p className="text-sm text-[color:var(--tx2)]">
+                  {t('policy.financeNativeScope')}</p> : null}
+                {newResourceType === 'finance_draft' || newResourceType === 'finance_books' ? <p className="text-sm text-[color:var(--tx2)]">
+                  {t(newResourceType === 'finance_books' ? 'policy.financeBooksScope' : 'policy.financeDraftScope')}</p> : null}
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <FormField error={createErrors.fieldErrors.resourceType} label={t('policy.resourceType')} required>
-                    <Select onChange={(e) => setNewResourceType(e.target.value)} value={newResourceType}>
-                      {RESOURCE_TYPES.map((t) => (
+                    <Select onChange={(e) => {
+                      const resource = e.target.value as PolicyResourceType
+                      setNewResourceType(resource)
+                      if (!policyActionsFor(resource).includes(newAction)) setNewAction('view')
+                    }} value={newResourceType}>
+                      {POLICY_RESOURCE_TYPES.map((t) => (
                         <option key={t} value={t}>
-                          {resourceLabels[t] ?? t}
+                          {resourceLabels[t]}
                         </option>
                       ))}
                     </Select>
                   </FormField>
                   <FormField error={createErrors.fieldErrors.action} label={t('policy.actionLabel')} required>
-                    <Select onChange={(e) => setNewAction(e.target.value)} value={newAction}>
-                      {ACTIONS.map((a) => (
+                    <Select onChange={(e) => setNewAction(e.target.value as PolicyAction)} value={newAction}>
+                      {availableActions.map((a) => (
                         <option key={a} value={a}>
-                          {actionLabels[a] ?? a}
+                          {actionLabels[a]}
                         </option>
                       ))}
                     </Select>
                   </FormField>
                   <FormField error={createErrors.fieldErrors.effect} label={t('policy.effect')} required>
-                    <Select onChange={(e) => setNewEffect(e.target.value)} value={newEffect}>
+                    <Select onChange={(e) => setNewEffect(e.target.value as 'allow' | 'deny')} value={newEffect}>
                       <option value="allow">{t('policy.allow')}</option>
                       <option value="deny">{t('policy.deny')}</option>
                     </Select>

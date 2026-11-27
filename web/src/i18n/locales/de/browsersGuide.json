@@ -2,7 +2,7 @@
   "intro": "Wenn ein Agent einen Browser nutzt – um auf einer Website zu buchen, zu bestellen, zu veröffentlichen oder etwas nachzuschlagen –, können Sie jeden Schritt aus der Unterhaltung heraus verfolgen, den Browser in einem eigenen Fenster behalten, während Sie etwas anderes tun, und jederzeit übernehmen. Der Agent wartet, solange Sie die Kontrolle haben, und macht weiter, sobald Sie sie zurückgeben.",
   "desktop": {
     "title": "Kelpie auf deinem Computer",
-    "text": "Lassen Sie Nessie auf Ihrem Mac oder Windows-PC geöffnet und angemeldet, damit der Agent dort Kelpie verwenden kann. Sie können die Anfrage auch von einem anderen Gerät aus senden, zum Beispiel vom Smartphone. Auf dem Mac können Sie Kelpie auch über „Fenster“ → „Browser öffnen“ starten."
+    "text": "Lassen Sie Nessie auf Ihrem Mac oder Windows-PC geöffnet und angemeldet, damit der Agent dort Kelpie verwenden kann. Sie können die Anfrage auch von einem anderen Gerät aus senden, zum Beispiel vom Smartphone. Auf dem Mac können Sie Kelpie auch über „Fenster“ → „Browser öffnen“ starten. Im Kontomenü der Desktop-App steht „Browser auf diesem Gerät öffnen“ neben „Diktat“. Auf dem Mac findest du beide Befehle auch unter Nessie → Werkzeuge."
   },
   "computer": {
     "steps": [

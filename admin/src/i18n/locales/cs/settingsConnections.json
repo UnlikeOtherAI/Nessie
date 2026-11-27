@@ -916,7 +916,7 @@
     "subtitle": "Tým: {{team}}",
     "tabs": {
       "addresses": "Adresy",
-      "signature": "Firemní podpis"
+      "signature": "E-mailové podpisy"
     },
     "add": "Přidat adresu",
     "connectPersonal": "Připojit osobní e-mail",

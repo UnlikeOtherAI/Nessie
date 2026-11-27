@@ -2,7 +2,7 @@
   "intro": "When an agent uses a browser — to book, order, post or look something up on a website — you can watch every step from the conversation, keep the browser in a window of its own while you do something else, and take over at any moment. The agent waits while you have control and carries on when you hand it back.",
   "desktop": {
     "title": "Use Kelpie on your computer",
-    "text": "Leave Nessie open and signed in on your Mac or Windows PC to let the agent use Kelpie there. You can send the request from another device, including your phone. On Mac, you can also open Kelpie from Window → Open Browser."
+    "text": "Leave Nessie open and signed in on your Mac or Windows PC to let the agent use Kelpie there. You can send the request from another device, including your phone. On Mac, you can also open Kelpie from Window → Open Browser. In the desktop app’s account menu, Open browser on this device is beside Dictation. On Mac, both are also in Nessie → Tools."
   },
   "computer": {
     "steps": [

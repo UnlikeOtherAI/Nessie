@@ -16,6 +16,10 @@
       "types": "./src/chat-cards.ts",
       "default": "./dist/chat-cards.js"
     },
+    "./chat-mentions": {
+      "types": "./src/chat-mentions.ts",
+      "default": "./dist/chat-mentions.js"
+    },
     "./colour": {
       "types": "./src/colour.ts",
       "default": "./dist/colour.js"
@@ -83,6 +87,74 @@
     "./website-chat-locales": {
       "types": "./src/website-chat-locales.ts",
       "default": "./dist/website-chat-locales.js"
+    },
+    "./finance-native-operations": {
+      "types": "./src/finance-native-operations.ts",
+      "default": "./dist/finance-native-operations.js"
+    },
+    "./finance-native-source": {
+      "types": "./src/finance-native-source.ts",
+      "default": "./dist/finance-native-source.js"
+    },
+    "./finance-cash-reports": {
+      "types": "./src/finance-cash-reports.ts",
+      "default": "./dist/finance-cash-reports.js"
+    },
+    "./finance-reporting": {
+      "types": "./src/finance-reporting.ts",
+      "default": "./dist/finance-reporting.js"
+    },
+    "./finance-cash": {
+      "types": "./src/finance-cash.ts",
+      "default": "./dist/finance-cash.js"
+    },
+    "./finance-payables": {
+      "types": "./src/finance-payables.ts",
+      "default": "./dist/finance-payables.js"
+    },
+    "./finance-cash-classification": {
+      "types": "./src/finance-cash-classification.ts",
+      "default": "./dist/finance-cash-classification.js"
+    },
+    "./finance-money": {
+      "types": "./src/finance-money.ts",
+      "default": "./dist/finance-money.js"
+    },
+    "./finance-schedule": {
+      "types": "./src/finance-schedule.ts",
+      "default": "./dist/finance-schedule.js"
+    },
+    "./finance-native-rules": {
+      "types": "./src/finance-native-rules.ts",
+      "default": "./dist/finance-native-rules.js"
+    },
+    "./finance-native-setup": {
+      "types": "./src/finance-native-setup.ts",
+      "default": "./dist/finance-native-setup.js"
+    },
+    "./finance-native-transport": {
+      "types": "./src/finance-native-transport.ts",
+      "default": "./dist/finance-native-transport.js"
+    },
+    "./finance-native-legal": {
+      "types": "./src/finance-native-legal.ts",
+      "default": "./dist/finance-native-legal.js"
+    },
+    "./finance-native-disputes": {
+      "types": "./src/finance-native-disputes.ts",
+      "default": "./dist/finance-native-disputes.js"
+    },
+    "./finance-native-agent": {
+      "types": "./src/finance-native-agent.ts",
+      "default": "./dist/finance-native-agent.js"
+    },
+    "./finance-native-read": {
+      "types": "./src/finance-native-read.ts",
+      "default": "./dist/finance-native-read.js"
+    },
+    "./finance-native-settlement": {
+      "types": "./src/finance-native-settlement.ts",
+      "default": "./dist/finance-native-settlement.js"
     }
   },
   "scripts": {
@@ -124,7 +196,22 @@
     "test:appearance-navigation": "node --test --import tsx src/__tests__/navigation-preferences.test.ts",
     "test:t3-session-foundation": "node --test --import tsx src/__tests__/t3-session-receipts.test.ts src/__tests__/t3-finite-read.test.ts",
     "test:session-catalog": "node --max-old-space-size=512 --test --import tsx src/__tests__/executor-session-catalog.test.ts",
-    "test:deepwater-research": "node --test --test-concurrency=1 --import tsx \"src/__tests__/deep-water-*.test.ts\""
+    "test:deepwater-research": "node --test --test-concurrency=1 --import tsx \"src/__tests__/deep-water-*.test.ts\"",
+    "test:finance-contracts": "node --test --import tsx src/__tests__/finance-issuer.test.ts src/__tests__/finance-capabilities.test.ts",
+    "test:finance-money": "node --test --import tsx src/__tests__/finance-money.test.ts",
+    "test:finance-clients": "node --test --import tsx src/__tests__/finance-clients.test.ts",
+    "test:finance-schedule": "node --test --import tsx src/__tests__/finance-schedule.test.ts",
+    "test:finance-drafts": "node --test --import tsx src/__tests__/finance-drafts.test.ts src/__tests__/finance-draft-evidence.test.ts",
+    "test:finance-forecast-admission": "node --test --import tsx src/__tests__/finance-forecast-admission.test.ts",
+    "test:finance-books": "node --test --import tsx src/__tests__/finance-books.test.ts",
+    "test:finance-native-ledger": "node --test --import tsx src/__tests__/finance-native-ledger.test.ts",
+    "test:finance-native-rules": "node --test --import tsx src/__tests__/finance-native-rules.test.ts",
+    "test:finance-native-core": "node --test --import tsx src/__tests__/finance-native-operations.test.ts",
+    "test:finance-native-disclosure": "node --test --import tsx src/__tests__/finance-native-source.test.ts",
+    "test:finance-native-legal": "node --test --import tsx src/__tests__/finance-native-legal.test.ts",
+    "test:finance-native-disputes": "node --test --import tsx src/__tests__/finance-native-disputes.test.ts",
+    "test:finance-native-agent": "node --test --import tsx src/__tests__/finance-native-agent.test.ts",
+    "test:finance-native-transport": "node --test --import tsx src/__tests__/finance-native-transport.test.ts"
   },
   "dependencies": {
     "@nessie/t3-session-source": "workspace:*",

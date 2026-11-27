@@ -1,4 +1,138 @@
 {
+  "teamFinance": {
+    "title": "Work with team finances",
+    "text": [
+      "Select your team and open <strong>Finance</strong> in the main navigation. Each team has its own records. Your access in that team determines what you can see and change.",
+      "The <strong>Demo with example records</strong> is a 547-screen tour with fictional data. In the team cash book you record money that has already moved. Even a transfer entry only records the movement in your books."
+    ],
+    "items": [
+      "<financeAccounts>Review accounts and correct transactions</financeAccounts>",
+      "<financeCategories>Categorise and tag transactions</financeCategories>",
+      "<financeReceipts>File and post an expense receipt</financeReceipts>",
+      "<financeReceiptMatching>Link a receipt to a recorded expense</financeReceiptMatching>",
+      "<financeSupplierBills>Track supplier bills and payments</financeSupplierBills>",
+      "<financeBank>Reconcile a bank statement</financeBank>",
+      "<financeTemplates>Reuse transaction and transfer templates</financeTemplates>",
+      "<financeSchedules>Schedule a recurring entry</financeSchedules>",
+      "<financeCashReports>Review cash reports and freeze an accountant export</financeCashReports>",
+      "<financeReporting>Set reporting preferences and exchange rates</financeReporting>",
+      "<financeInvoices>Prepare and issue an invoice or credit note</financeInvoices>",
+      "<financePayments>Apply payments and track disputed invoices</financePayments>"
+    ]
+  },
+  "financeAccounts": {
+    "title": "Review accounts and correct transactions",
+    "steps": [
+      "Open <strong>Finance</strong> › <strong>Accounts</strong> and choose <strong>Add account</strong>. Enter its name, currency, opening date and opening balance. Use an active account for new entries.",
+      "Open an account to review its transactions. Set <strong>Through</strong> to see its balance as of that booking date. Choose <strong>Manage account</strong> to rename, archive or reactivate it. End its remaining schedules before archiving. The account keeps its history and balance.",
+      "From the account or <strong>Transactions</strong>, open the entry you want to correct. Remove any bank statement match first, checking both accounts for a transfer. Choose <strong>Reverse transaction</strong> or <strong>Reverse transfer</strong> and enter the date and reason. A transfer reversal offsets both entries. If the transaction came from a receipt, open the receipt to correct it."
+    ]
+  },
+  "financeCategories": {
+    "title": "Categorise and tag transactions",
+    "steps": [
+      "Open <strong>Finance</strong> › <strong>Preferences</strong> to add, rename, archive or restore a category or tag. Archived items stay on existing transactions and are unavailable for new assignments. Open a category or tag to see the matching transactions.",
+      "In <strong>Transactions</strong>, open an entry to assign categories and tags. To split it between categories, enter amounts that add up to the original signed amount in the transaction’s currency. The entry keeps a history of these changes."
+    ]
+  },
+  "financeReceipts": {
+    "title": "File and post an expense receipt",
+    "steps": [
+      "Open <strong>Finance</strong> › <strong>Receipts</strong>. Add the supplier if needed, then choose <strong>Add receipt</strong> and attach the original PDF, JPEG or PNG, up to 5 MiB. Enter the amount and currency shown on the receipt.",
+      "Open the saved receipt and choose <strong>Record expense</strong>. Select an active account in the receipt’s currency and enter the actual payment date. You can download the original from the receipt.",
+      "To correct a posted receipt, remove any bank statement match from its transaction first. Open the receipt, choose <strong>Void receipt</strong> and give a reason and correction date. The original and the correction stay in <strong>Receipt history</strong>."
+    ],
+    "after": [
+      "To itemise an unposted receipt, open <strong>Line items</strong> and choose <strong>Add receipt line</strong> or <strong>Edit lines</strong>. Check that the lines add up to the saved receipt amount before recording or linking it. If the same file was already kept, choose <strong>Open kept receipt</strong> to open the original and check its details."
+    ]
+  },
+  "financeReceiptMatching": {
+    "title": "Link a receipt to a recorded expense",
+    "steps": [
+      "In <strong>Finance</strong> › <strong>Receipts</strong>, open a saved unposted receipt and choose <strong>Find an existing expense</strong>. You can also start from an outgoing expense in <strong>Transactions</strong> and choose <strong>Find a receipt</strong>.",
+      "Select the matching record and choose <strong>Link receipt</strong>. The amount and currency must agree. If both records name a supplier, it must be the same supplier. The original file stays on the receipt. Linking preserves the account balance and any bank match.",
+      "To correct a link, open the receipt, choose <strong>Unlink receipt</strong> and give a reason. Then choose another expense if needed. For a closed period, reopen it in <strong>Bank reconciliation</strong> first."
+    ]
+  },
+  "financeSupplierBills": {
+    "title": "Track supplier bills and payments",
+    "steps": [
+      "Open <strong>Finance</strong> › <strong>Suppliers</strong>, choose the supplier and use <strong>Save bill</strong>. Enter the bill details and save. To keep the original with the bill, choose an unposted <strong>Source receipt</strong> with the same amount and currency. It must name the same supplier or have the supplier blank. Open the source receipt to download the original.",
+      "Open the saved bill in <strong>Supplier bills</strong>. To reduce what you owe, choose <strong>Record supplier credit</strong> and enter a credit up to the amount outstanding. For money you have already paid, choose <strong>Record payment already made</strong> and select an active account in the bill’s currency. You can record a partial payment. Saving adds an outgoing cash entry.",
+      "To correct a payment record, remove any bank match from its cash entry first. In the supplier bill, choose <strong>Reverse payment record</strong>, enter a reason, and use a date in an open period. The payment and correction stay in bill history."
+    ]
+  },
+  "financeBank": {
+    "title": "Reconcile a bank statement",
+    "steps": [
+      "Open <strong>Finance</strong> › <strong>Bank reconciliation</strong> › <strong>Import statement</strong>. Choose the account, enter the statement end date and the bank’s closing balance, and attach the original UTF-8 CSV.",
+      "Use the columns <code>reference,date,description,amount</code>, dates in <code>YYYY-MM-DD</code>, and amounts with a decimal point. Use positive amounts for money in and negative amounts for money out.",
+      "Choose <strong>Review import</strong> and check any invalid, duplicate or conflicting rows. Correct errors in the CSV and retry the import. Open an unmatched line and choose <strong>Match transaction</strong> for an entry in the same account with the same signed amount.",
+      "Choose <strong>Close statement</strong> once all lines and transactions through the end date are matched and the balances agree. To make a correction, use <strong>Reopen statement</strong> on the latest closed statement and enter a reason. You can review its history and download the retained original."
+    ]
+  },
+  "financeTemplates": {
+    "title": "Reuse transaction and transfer templates",
+    "steps": [
+      "In <strong>Finance</strong> › <strong>Transactions</strong>, open <strong>Transaction templates</strong> and choose <strong>New template</strong>. Choose income, expense or transfer. Save the account and description, along with any defaults you want to reuse. For a transfer, choose the destination account.",
+      "Choose <strong>Use template</strong> to open a new entry with those defaults. Check the date and actual amounts before you record it. For a transfer across currencies, enter <strong>Amount received</strong> in the destination currency. An optional <strong>Transfer fee</strong> is recorded separately as an expense.",
+      "To repeat a transfer on a schedule, open <strong>Scheduled entries</strong> › <strong>New schedule</strong> and choose <strong>Transfer</strong> under <strong>Scheduled transaction type</strong>. Set the recurrence. On the due date, choose <strong>Record entry</strong> and check the details before recording it."
+    ],
+    "after": [
+      "You can also open <strong>Transaction templates</strong> from the Finance menu. Open a saved template and choose <strong>Edit template</strong> to change its defaults or <strong>Archive template</strong> to remove it from the list of available templates."
+    ]
+  },
+  "financeSchedules": {
+    "title": "Schedule a recurring entry",
+    "steps": [
+      "Open <strong>Finance</strong> › <strong>Scheduled entries</strong> › <strong>New schedule</strong>. Choose an active account and enter a positive amount for money in or a negative amount for money out.",
+      "Set the frequency and first date. You can end the schedule on a date or after a number of occurrences. Check <strong>Next occurrences</strong> before saving.",
+      "When an entry is due, choose <strong>Record entry</strong> and confirm the actual amount and description to post it, or choose <strong>Skip entry</strong>. Use the schedule controls to edit future entries, pause, resume or cancel the schedule. When you resume, choose whether to review or skip missed dates."
+    ]
+  },
+  "financeCashReports": {
+    "title": "Review cash reports and freeze an accountant export",
+    "steps": [
+      "In <strong>Finance</strong>, find <strong>Cash balances</strong> and choose <strong>Reports</strong>. Set <strong>From</strong> and <strong>Through</strong>, optionally choose a reporting currency, and select <strong>Apply period</strong>.",
+      "Check account balances through the end date, including archived accounts. <strong>Cash flow</strong> shows receipts, payments and net movement in each original currency. Transfers appear in the source entries and stay outside cash flow totals. Corrections count on the correction date.",
+      "Choose a currency total to filter <strong>Source entries</strong>, then open an entry to see its details. Converted totals use saved rates for the exact entry date and show how many entries were excluded.",
+      "Under <strong>Accountant export</strong>, choose <strong>Freeze export</strong>. Download CSV or JSON beside the saved timestamp. To download the same data later, reopen the same period and use the saved export. The export covers cash records for the selected period."
+    ],
+    "after": [
+      "The export includes details of bank statements ending in the selected period and links to their originals. It includes receivables and supplier bills through the end date when available. The export lists any sections it could not include. To download a saved export with receivables, you need access to those records.",
+      "For a team with recorded receivables, you can freeze an export before adding a cash account. You need permission to view and create cash records and read the team’s receivables."
+    ]
+  },
+  "financeReporting": {
+    "title": "Set reporting preferences and exchange rates",
+    "steps": [
+      "In <strong>Finance</strong> › <strong>Preferences</strong>, set a reporting currency, time zone and financial year start.",
+      "To save a conversion rate, choose <strong>Add exchange rate</strong> in <strong>Preferences</strong>. Enter the source and target currencies, rate date, rate and source. Use <strong>Correct rate</strong> to replace a saved value. Its earlier versions stay in history.",
+      "Use <strong>Preview conversion</strong> to check a currency pair, date and amount. Nessie converts only when a saved rate matches that direction and date. The original amount and currency stay as recorded."
+    ]
+  },
+  "financeInvoices": {
+    "title": "Prepare and issue an invoice or credit note",
+    "steps": [
+      "Set up <strong>Issuer and numbering</strong> in <strong>Finance</strong>. Open <strong>Invoice drafts</strong>, choose a saved team client to bill, fill in the document and save it. To prepare a credit note, open the issued invoice and choose <strong>Review credit note</strong>.",
+      "Open the saved draft and choose <strong>Review saved invoice</strong>. Check the facts and choose <strong>Prepare numbered document</strong>. Use <strong>Open numbered preparation</strong> or find it under <strong>Prepared documents</strong>, then choose <strong>Download fixed PDF</strong>.",
+      "In the preparation, choose <strong>Link original evidence</strong> and select the original JSON from a team ticket you can read. Check that it records when the recipient was sent the exact PDF or could access it. Review the facts and choose <strong>Record this evidence</strong>.",
+      "For Czech documents that require declarations, each responsible person can use <strong>Download my declaration</strong>, then attach their original JSON to a team ticket and record their own acceptance. The two roles cover responsibility for the transaction and for the accounting entry.",
+      "When the required evidence is recorded, choose <strong>Finalise issuance</strong> and <strong>Confirm issuance</strong>. Use <strong>Open issued document</strong> to check the result. The numbered preparation counts as issued after you confirm and Nessie records issuance."
+    ],
+    "after": [
+      "To email the fixed PDF from the numbered preparation, choose <strong>Email the PDF</strong> on the document’s issue date (UTC). Select a Mail mailbox shared with the team and check the saved recipient, PDF and message. Choose <strong>Review email</strong>, then <strong>Send email</strong>. If the outcome is unclear, choose <strong>Check send status</strong>. Mail server acceptance records transmission evidence. Return to the preparation to confirm issuance."
+    ]
+  },
+  "financePayments": {
+    "title": "Apply payments and track disputed invoices",
+    "steps": [
+      "In <strong>Finance</strong> › <strong>Recorded receipts and refunds</strong>, choose <strong>Record received money</strong> for money already received. Enter the original debtor, amount, currency and date, and identify the original statement or receipt. Review and confirm the record.",
+      "Open the receipt and choose <strong>Allocate to an invoice</strong>. Select the issued invoice and amount. To correct an allocation, choose <strong>Reverse full allocation</strong>, then make a new allocation if needed. Use <strong>Record an observed refund</strong> for previously returned money from the unapplied amount.",
+      "Open an issued invoice in <strong>Invoices</strong>. Choose <strong>Record dispute</strong> and give the amount, date, reason and source. When the dispute is settled, choose <strong>Resolve dispute</strong> and record the resolution date, reason and source.",
+      "The <strong>Contractual schedule</strong> in <strong>Finance</strong> uses recorded due dates, allocations and disputes to show what is due. It shows agreed dates and amounts."
+    ]
+  },
   "purpose": {
     "title": "What it is for",
     "text": [
@@ -116,8 +250,10 @@
     ],
     "after": [
       "If the draft says sending will share a document or a video from <strong>Documents</strong>, sending or scheduling creates a link anyone can open. To stop that link working, open <publicDocument>the document’s sharing controls</publicDocument> and turn off <strong>Anyone with the link can view</strong>.",
-      "An organisation owner or admin sets up the footer in <strong>Admin</strong> › <strong>Email addresses</strong> › <strong>Company signature</strong>. Start from a design or use <strong>Change design</strong>, then choose a layout, logo, accent colour, divider, linked banner and small print. Select a picture in the signature details to use <strong>Add link</strong> or <strong>Describe the picture</strong>. Turn on <strong>Use on every email address</strong> to make it the company default. Each address can make its own choice under <strong>Use the company signature</strong>.",
-      "Fill in your own signature details in <strong>Your settings</strong> › <strong>Profile</strong>."
+      "An organisation owner or admin sets up the footer in <strong>Admin</strong> › <strong>Email addresses</strong> › <strong>Email signatures</strong>. Start from a design or use <strong>Change design</strong>, then choose a layout, logo, accent colour, divider, linked banner and small print. Select a picture in the signature details to use <strong>Add link</strong> or <strong>Describe the picture</strong>. Turn on <strong>Use on every email address</strong> to make it the company default. Each address can make its own choice under <strong>Use the company signature</strong>.",
+      "Use signature pictures under 100 KB where possible. The upload limit is 500 KB per picture.",
+      "Fill in your own signature details in <strong>Your settings</strong> › <strong>Profile</strong>.",
+      "Organisation admins can add signatures for everyone. Team admins can add signatures for their own team. Choose your signature for the team in your profile or while composing an email."
     ]
   },
   "translate": {

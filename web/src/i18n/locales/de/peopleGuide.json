@@ -75,6 +75,7 @@
         "Wählen Sie ein bestehendes Mitglied aus, um es diesem Team hinzuzufügen, oder wählen Sie <strong>Einladung senden</strong>, um einer neuen Person per E-Mail einen Beitrittslink zu senden."
       ],
       "after": [
+        "Öffne die Teamauswahl, um eine Einladung anzunehmen oder abzulehnen.",
         "Öffnen Sie die Einladung unter <strong>Ausstehende Einladungen</strong>, um das Team und, sofern angezeigt, das Ablaufdatum zu prüfen. Wenn Sie die Einladung verwalten, wählen Sie <strong>Erneut senden</strong> oder <strong>Einladung stornieren</strong>.",
         "Wenn Nessie eine Zahlung verlangt oder meldet, dass keine Plätze verfügbar sind, lesen Sie <billing>Plätze und Einladungen</billing>."
       ]

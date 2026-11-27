@@ -1,0 +1,160 @@
+{
+  "title": "Emisor y numeración",
+  "intro": "Configura los datos de la empresa para las facturas y notas de crédito nativas.",
+  "identity": "Identidad de la empresa",
+  "commercial": "Contacto e inscripción registral",
+  "countryAndRules": "País, moneda y reglas",
+  "countryHint": "Introduce códigos de país de dos letras y un código de moneda de tres letras. Los datos que falten seguirán sin completar.",
+  "supportedBounds": "Las reglas de 2026 cubren las operaciones nacionales completadas entre empresas por sociedades británicas private limited en Gran Bretaña y s.r.o. checas, en régimen ordinario sin registro de IVA o con IVA general. Los demás casos no son compatibles.",
+  "vat": "Situación de IVA con fechas",
+  "datedHint": "Indica las fechas reales de validez. Una fecha final desconocida no equivale a no tener fecha final. Usa AAAA-MM-DD.",
+  "ukTaxPoint": "Devengo del IVA británico",
+  "ukHint": "El IVA general requiere una regla documentada y fechada para facturar en 14 días. La elección del devengo básico no es compatible.",
+  "evidenceRetained": "La regla guardada contiene una referencia a una prueba conservada. La emisión aún debe validarla.",
+  "evidenceMissing": "No hay pruebas registradas para esta regla. Esta página no puede añadir pruebas legales; el IVA británico general sigue sin estar disponible.",
+  "missing": "Sin registrar",
+  "retainedUnsupported": "Valor guardado (no compatible)",
+  "invalidField": "Revisa este valor y el formato requerido.",
+  "remove": "Quitar",
+  "registration": {
+    "scheme": "Registro {{number}} — tipo",
+    "value": "Registro {{number}} — número",
+    "remove": "Quitar registro {{number}}",
+    "add": "Añadir registro"
+  },
+  "fields": {
+    "legalName": "Razón social",
+    "legalForm": "Forma jurídica",
+    "address1": "Dirección, línea 1",
+    "address2": "Dirección, línea 2",
+    "address3": "Dirección, línea 3",
+    "address4": "Dirección, línea 4",
+    "locality": "Localidad o ciudad",
+    "region": "Región",
+    "postalCode": "Código postal",
+    "addressCountry": "Código de país de la dirección",
+    "country": "Código del país de emisión",
+    "currency": "Código de moneda predeterminada",
+    "establishedCountry": "Código del país de establecimiento",
+    "rules": "Reglas de documentos",
+    "registrations": "Registros de la empresa",
+    "taxRegistrations": "Registros fiscales",
+    "territory": "Territorio fiscal",
+    "regime": "Régimen fiscal",
+    "vatStatus": "Registro de IVA",
+    "vatFrom": "Situación de IVA válida desde",
+    "vatUntil": "Situación de IVA válida hasta",
+    "vatEnd": "Fin de la situación de IVA",
+    "contact": "Datos de contacto del emisor",
+    "registerEntry": "Inscripción en el registro mercantil checo",
+    "ukMethod": "Regla del devengo británico",
+    "ukFrom": "Regla válida desde",
+    "ukUntil": "Regla válida hasta",
+    "ukEnd": "Fin de validez de la regla",
+    "kind": "Tipo de documento",
+    "prefix": "Prefijo del número",
+    "firstNumber": "Primer número"
+  },
+  "options": {
+    "legalForm": {
+      "uk_private_limited": "Sociedad británica private limited",
+      "cz_sro": "s.r.o. checa",
+      "other": "Otra (no compatible)"
+    },
+    "rules": {
+      "GB": "Documentos empresariales nacionales británicos — 2026",
+      "CZ": "Documentos empresariales nacionales checos — 2026",
+      "retained": "Conservar las reglas guardadas (no compatibles)"
+    },
+    "territory": {
+      "great_britain": "Gran Bretaña",
+      "czech_republic": "República Checa",
+      "northern_ireland": "Irlanda del Norte (no compatible)",
+      "other": "Otro (no compatible)"
+    },
+    "regime": {
+      "ordinary": "Ordinario",
+      "cash_accounting": "Criterio de caja (no compatible)",
+      "flat_rate": "Tipo fijo (no compatible)",
+      "margin": "Régimen de margen (no compatible)",
+      "vat_group": "Grupo de IVA (no compatible)",
+      "self_billing": "Autofacturación (no compatible)",
+      "other": "Otro (no compatible)"
+    },
+    "vatStatus": {
+      "non_registered": "Sin registro de IVA",
+      "registered": "Registrado en IVA",
+      "identified_person": "Persona identificada (no compatible)",
+      "unknown": "Desconocido"
+    },
+    "vatEnd": {
+      "open": "Sin fecha final",
+      "dated": "Fecha final conocida"
+    },
+    "ukEnd": {
+      "open": "Sin fecha final",
+      "dated": "Fecha final conocida"
+    },
+    "ukMethod": {
+      "invoice_within_14_days": "Factura en los 14 días siguientes a la operación",
+      "elected_basic": "Devengo básico elegido (no compatible)"
+    },
+    "kind": {
+      "invoice": "Factura",
+      "credit": "Nota de crédito"
+    }
+  },
+  "seriesTitle": "Series de numeración",
+  "seriesCoverage": "Series devueltas por Finanzas. Este resultado limitado no demuestra que no existan otras series.",
+  "nextNumber": "Siguiente número sin usar",
+  "noSeries": "No hay series en este resultado.",
+  "noPrefix": "Sin prefijo",
+  "createSeries": "Crear serie de numeración",
+  "seriesHint": "Elige factura o nota de crédito, un prefijo con A–Z, 0–9, / o -, y el primer número entero positivo. Los números nunca se reutilizan.",
+  "seriesDenied": "Crear una serie requiere permiso actual para administrar el emisor.",
+  "configureFirst": "Guarda primero los datos del emisor.",
+  "loading": "Cargando datos del emisor…",
+  "unavailable": "Los datos del emisor no están disponibles. Intenta cargarlos de nuevo.",
+  "refresh": "Cargar datos actuales",
+  "check": "Comprobar resultado original",
+  "retryExact": "Reintentar la misma solicitud",
+  "retryStorage": "Reintentar el guardado en este dispositivo",
+  "pendingHint": "La solicitud original está conservada. Comprueba su resultado o repite la misma solicitud antes de iniciar otra.",
+  "viewOnly": "Puedes leer estos datos. Editarlos requiere un permiso independiente.",
+  "readDenied": "No tienes acceso actual para leer los datos del emisor. Las solicitudes conservadas permanecen en este dispositivo.",
+  "changedTitle": "Revisa los datos actuales",
+  "changedHint": "Tus cambios se conservan. Revísalos frente a los últimos datos guardados antes de volver a guardar.",
+  "reviewLatest": "Revisar mis cambios sobre la última versión",
+  "showErrors": "Mostrar campos que revisar",
+  "save": "Guardar datos del emisor",
+  "localHint": "Los cambios no enviados se guardan en este dispositivo. Usa Guardar datos del emisor para registrarlos en Finanzas.",
+  "previousAttempts": "Solicitudes recientes en este dispositivo",
+  "savedIssuer": "Solicitud de datos del emisor",
+  "savedSeries": "Solicitud de serie de numeración",
+  "historyAccepted": "Registrado por Finanzas.",
+  "historyRefused": "Rechazada por un conflicto con los datos o la numeración guardados. Solicitud original conservada.",
+  "tabs": {
+    "identity": "Datos de la empresa",
+    "tax": "Impuestos y reglas",
+    "series": "Numeración"
+  },
+  "status": {
+    "local": "Tus cambios se conservan en este dispositivo.",
+    "working": "Comprobando y registrando tu solicitud…",
+    "accepted": "Finanzas registró la solicitud original. Aún hay que cargar los datos actuales.",
+    "saved": "Registrado por Finanzas.",
+    "retry": "No se encontró un resultado registrado. Puedes reintentar la misma solicitud con permiso actual.",
+    "conflict": "La versión o serie guardada cambió. Comprueba el resultado original y luego revisa los datos actuales.",
+    "collision": "La referencia de la solicitud pertenece a otro contenido. La solicitud original se conserva; no la repitas con otra referencia.",
+    "storage": "Este dispositivo no pudo conservar la solicitud de forma segura. Reintenta el guardado local antes de enviarla.",
+    "unavailable": "No se pudo confirmar el resultado. Tu solicitud original y los cambios posteriores se conservan.",
+    "denied": "El permiso actual no permite esta acción. La solicitud original sigue disponible para recuperar su resultado.",
+    "invalid": "Revisa los campos resaltados. Los datos que falten pueden quedar sin registrar.",
+    "review": "Revisa los cambios conservados frente a la última versión antes de guardar."
+  },
+  "help": {
+    "identity": "Usa los datos legales de la empresa, no el perfil del operador ni el nombre del equipo. Se pueden guardar datos incompletos. Una configuración guardada nunca concede permiso para emitir.",
+    "series": "Las facturas y notas de crédito usan series distintas. Introduce con precisión el primer número sin usar. Crear una serie no emite documentos ni reutiliza números anteriores.",
+    "recovery": "Si se pierde una respuesta, conserva la solicitud original. Consulta su resultado con permiso actual de lectura o repite exactamente la misma solicitud con permiso actual de administración. Ninguna acción envía nada al cliente."
+  }
+}

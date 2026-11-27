@@ -75,6 +75,7 @@
         "Selecciona un miembro existente para añadirlo a este equipo o pulsa <strong>Enviar invitación</strong> para enviar por correo a una persona nueva un enlace para unirse."
       ],
       "after": [
+        "Abre el selector de equipos para aceptar o rechazar una invitación que hayas recibido.",
         "Abre la invitación en <strong>Invitaciones pendientes</strong> para comprobar su equipo y la fecha de caducidad cuando aparezca. Si gestionas esa invitación, pulsa <strong>Reenviar</strong> o <strong>Cancelar invitación</strong>.",
         "Si Nessie solicita un pago o indica que no hay puestos disponibles, consulta <billing>Puestos e invitaciones</billing>."
       ]

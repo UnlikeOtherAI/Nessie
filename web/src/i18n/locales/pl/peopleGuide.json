@@ -75,6 +75,7 @@
         "Wybierz istniejącego członka, aby dodać go do tego zespołu, lub naciśnij <strong>Send invitation</strong>, aby wysłać nowej osobie e-mail z linkiem do dołączenia."
       ],
       "after": [
+        "Otwórz menu wyboru zespołu, aby przyjąć lub odrzucić otrzymane zaproszenie.",
         "Otwórz zaproszenie w <strong>Pending invitations</strong>, aby sprawdzić jego zespół i datę wygaśnięcia, gdy jest pokazana. Jeśli zarządzasz tym zaproszeniem, naciśnij <strong>Resend</strong> lub <strong>Cancel invitation</strong>.",
         "Jeśli Nessie prosi o płatność lub mówi, że nie ma dostępnych miejsc, zobacz <billing>Seats and invitations</billing>."
       ]

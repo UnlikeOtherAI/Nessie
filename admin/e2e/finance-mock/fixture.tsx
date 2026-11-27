@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider, Route, Routes, useLocation } from 'react-router-dom'
-import { FinancePage } from '../../src/pages/FinancePage'
+import { FinancePreviewPage as FinancePage } from '../../src/pages/FinancePreviewPage'
 import { FinanceSidebarNav } from '../../src/layouts/admin-shell/FinanceSidebarNav'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { NavigationFixtureFrame } from '../support/NavigationFixtureFrame'
@@ -24,7 +24,7 @@ const Fixture = () => {
   const menuOnly = phone && pathname === '/finance'
   return <div className="flex h-screen min-h-0 min-w-0 w-full flex-1 bg-[color:var(--main)] text-[color:var(--tx)]">
     <div className={`${menuOnly ? 'block w-full' : 'hidden w-60 md:block'} shrink-0`}>
-      {phone ? <PhoneContextualRoot><FinanceSidebarNav /></PhoneContextualRoot> : <FinanceSidebarNav />}
+      {phone ? <PhoneContextualRoot><FinanceSidebarNav preview /></PhoneContextualRoot> : <FinanceSidebarNav preview />}
     </div>
     <main className={`${menuOnly ? 'hidden' : 'flex'} min-h-0 min-w-0 flex-1 flex-col`} data-pathname={pathname}>
       <Routes><Route path="/finance/:screen" element={<FinancePage allowCatalog />} />

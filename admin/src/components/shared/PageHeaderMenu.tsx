@@ -37,6 +37,11 @@ export const PageHeaderMenu = ({ action, onSelect }: PageHeaderMenuProps) => {
         <span className="min-w-0 flex-1"><span className="block truncate">{item.label}</span>
           {item.detail ? <span className="block text-[10px] leading-snug text-[color:var(--tx3)]">{item.detail}</span> : null}
         </span>
+        {action.id === 'alerts' && action.badge !== null && action.badge > 0 ? (
+          <span className="rounded-full bg-[color:var(--danger-soft)] px-1.5 text-xs font-semibold text-[color:var(--danger-text)]">
+            {action.badge}
+          </span>
+        ) : null}
         {item.checked ? <Icon name="check" size="sm" /> : null}
       </>
       const select = () => { if (!disabled) onSelect(action.id, action.kind === 'menu' ? item.id : undefined) }

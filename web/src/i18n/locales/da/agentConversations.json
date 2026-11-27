@@ -12,6 +12,7 @@
       "Kopiér linket i beskedens menu for at åbne den i det rette team og den rette samtale, eller markér den som ulæst for dig selv.",
       "Åbn <strong>Ulæste beskeder</strong> under <strong>Kanaler</strong> for at se beskederne bag tallet på fanen. Kun ulæste beskeder i kanaler, du er medlem af, tæller med. Når du tilmelder dig en kanal, starter antallet af ulæste beskeder på nul.",
       "Under <strong>Kanaler</strong> viser hver sammenfoldet sektion det samlede antal ulæste elementer i sektionen.",
+      "Åbn <strong>Kanaler</strong> på iPhone, og tryk på den flydende <strong>+</strong>-knap over fanerne nederst. Vælg <strong>Besked</strong>, <strong>Projekt</strong>, <strong>Kanal</strong> eller <strong>Agent</strong>. <strong>Opgave</strong> vises, hvis du har et projekt, hvor du kan oprette opgaver.",
       "Tryk på <strong>Mere</strong> i den nederste navigationslinje i mobilappen. Plusknappen er skjult, mens menuen er åben.",
       "<strong>Personlig assistent</strong> i den venstre menu er din egen assistents samtale. Bed din assistent om at finde en person på teamets aktuelle medlemsliste.",
       "Hver agent, du taler med, har sine samtaler under sit navn i menuen. <strong>Ny samtale</strong> starter en ny.",
@@ -46,6 +47,7 @@
     ]
   },
   "mentionTeammate": {
+    "openChat": "Klik eller tryk på en kollegas fremhævede @navn i kanalen for at åbne en direkte samtale.",
     "title": "Nævn en kollega, der ikke er medlem af kanalen",
     "intro": "Skriv @ i et kanalopslag eller et svar i en tråd, vælg personen, og tryk på Send. Hvis personen ikke er medlem, viser Nessie et kort, som kun du kan se, også i offentlige kanaler. Uanset dit valg bliver beskeden slået op dér, hvor du skrev den.",
     "choices": [

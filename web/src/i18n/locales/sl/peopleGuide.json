@@ -75,6 +75,7 @@
         "Izberite obstoječega člana, da ga dodate v to ekipo, ali pritisnite <strong>Pošlji povabilo</strong>, da novi osebi po e-pošti pošljete povezavo za pridružitev."
       ],
       "after": [
+        "Odprite meni za izbiro ekipe, da sprejmete ali zavrnete prejeto povabilo.",
         "Odprite povabilo pod <strong>Čakajoča povabila</strong>, da preverite njegovo ekipo in datum poteka, ko je prikazan. Če upravljate to povabilo, pritisnite <strong>Pošlji znova</strong> ali <strong>Prekliči povabilo</strong>.",
         "Če Nessie zahteva plačilo ali pravi, da ni na voljo sedežev, glejte <billing>Sedeži in povabila</billing>."
       ]

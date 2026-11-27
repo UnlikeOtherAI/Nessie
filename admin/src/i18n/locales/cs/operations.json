@@ -307,6 +307,8 @@
     }
   },
   "policy": {
+    "financeBooksScope": "Platí pro vybraný tým. Nastavení účetnictví vyžaduje Zobrazení, Správu a samostatný přístup k aplikacím.",
+    "financeDraftScope": "Platí pro vybraný tým. Každá akce s konceptem vyžaduje oprávnění Zobrazit; Odebrat umožňuje mazání konceptů. Ve výchozím stavu nejsou udělena žádná oprávnění.",
     "title": "Pravidla zásad",
     "createTitle": "Vytvořit pravidlo",
     "resourceType": "Typ prostředku",
@@ -341,7 +343,15 @@
       "tool": "Nástroj",
       "session": "Relace",
       "task": "Úkol",
-      "admin": "Správa"
+      "admin": "Správa",
+      "finance_draft": "Finanční koncepty",
+      "finance_books": "Účetnictví Finance",
+      "finance_issuer": "Finance – vystavitelé",
+      "finance_invoice": "Finance – faktury",
+      "finance_credit": "Finance – dobropisy",
+      "finance_settlement": "Finance – úhrady",
+      "finance_forecast": "Finance – prognózy",
+      "finance_cash": "Týmová pokladní kniha"
     },
     "action": {
       "view": "Zobrazit",
@@ -350,7 +360,10 @@
       "edit": "Upravit",
       "bind": "Přiřadit",
       "admin": "Spravovat",
-      "approve": "Schválit"
+      "approve": "Schválit",
+      "revoke": "Odebrat",
+      "assign": "Přiřadit",
+      "link": "Propojit"
     },
     "role": {
       "all": "Všechny role",
@@ -375,7 +388,8 @@
     "scopeNamed": "{{scope}} {{id}}",
     "ruleApplies": "Platí pro {{roles}} v rozsahu {{scope}} · priorita {{priority}}",
     "protectedDeleteBody": "Toto pravidlo má každá organizace a po příští aktualizaci se znovu obnoví.",
-    "ruleDeleteBody": "Pravidlo {{resource}}.{{action}} pro {{roles}} se okamžitě přestane uplatňovat."
+    "ruleDeleteBody": "Pravidlo {{resource}}.{{action}} pro {{roles}} se okamžitě přestane uplatňovat.",
+    "financeNativeScope": "Platí pro vybraný tým. Každá akce má samostatné oprávnění; pro ostatní akce není nutné oprávnění Zobrazit. Ve výchozím stavu nejsou udělena žádná oprávnění."
   },
   "rootPages": {
     "advanced": "Pokročilé",

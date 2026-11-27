@@ -53,7 +53,7 @@ app, admin and web install stages; see [private Git dependencies](../standards/b
 
 Photo input, private-source recovery and read-only CRM hours follow [photo and CRM gates](focused-gates/photo-and-crm.md).
 
-Finance mock workspace: [focused unit, source and local browser gates](focused-gates/finance.md).
+Finance: [selected-team records and exact-money gates](focused-gates/clients-finance.md) and [preview source and browser gates](focused-gates/finance.md).
 
 `test:web-gathering`: [public web gathering](web-gathering.md#verification-and-cost).
 `test:tool-results`: [tool-result bounds and retained originals](context-recovery-evaluation.md#deterministic-tool-result-gate).
