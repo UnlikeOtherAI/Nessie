@@ -85,7 +85,12 @@
     "void": "Původní soubor zůstává. Zaúčtovaný výdaj dostane i opačný zápis. Nejdřív zrušte bankovní spárování v části „{{reconciliation}}“.",
     "lines": "Pomocí „{{add}}“ nebo „{{edit}}“ zadáte množství, cenu a daň po položkách.",
     "download": "Uloží původní soubor.",
-    "priceBasis": "Pokud vytištěná jednotková cena zahrnuje DPH, vyberte „{{inclusive}}“. U ceny před zdaněním zvolte „{{exclusive}}“. Podle potřeby zadejte „{{rate}}“."
+    "priceBasis": "Pokud vytištěná jednotková cena zahrnuje DPH, vyberte „{{inclusive}}“. U ceny před zdaněním zvolte „{{exclusive}}“. Podle potřeby zadejte „{{rate}}“.",
+    "category": "Pokud návrh vyhovuje, zvolte tlačítko „Použít kategorii“ s jejím názvem. Pro ruční výběr otevřete „{{choose}}“ nebo „{{another}}“ a zvolte „{{save}}“. Potvrzená kategorie se použije při zaznamenání nebo propojení výdaje.",
+    "categorySuggest": "Je-li tlačítko dostupné, přečte uložený originál a navrhne kategorii k potvrzení. Vlastní kategorii vyberete přes „{{choose}}“.",
+    "categoryRetry": "Pokud model týmu neumí přečíst obrázek nebo chybí vhodný návrh, otevřete „{{choose}}“, vyberte kategorii a zvolte „{{save}}“. Pokud tým nemá kategorie výdajů, použijte „{{add}}“ a vytvořte kategorii v části „{{preferences}}“.",
+    "categoryWhere": "Otevřete uloženou účtenku v části „{{receipts}}“. V části „{{category}}“ použijte „{{suggest}}“, je-li dostupné, nebo zvolte kategorii ručně a potvrďte ji pomocí „{{save}}“.",
+    "categoryChange": "Vyberte novou kategorii a zvolte „{{save}}“. Pokud je výdaj rozdělen mezi kategorie, otevřete jeho transakci a použijte „{{edit}}“."
   },
   "suppliers": {
     "summary": "Lidé a firmy, kterým tým platí.",
@@ -154,9 +159,9 @@
   "reconciliation": {
     "summary": "Kontrola peněžní knihy proti bankovním výpisům týmu.",
     "import": "Tlačítko v horní části stránky. Zvolte „{{account}}“, „{{endDate}}“ a „{{closing}}“, přidejte „{{file}}“ (nebo „{{paste}}“), stiskněte „{{review}}“ a pak „{{save}}“.",
-    "unmatched": "Otevřete řádek a vyberte jeho transakci v části „{{candidates}}“.",
+    "unmatched": "Otevřete řádek. V části „{{candidates}}“ vyberte nespárovanou transakci na stejném účtu se stejnou částkou včetně znaménka a potvrďte tlačítkem „{{match}}“. Pokud žádná nevyhovuje, vymažte hledaný výraz, zaznamenejte ji přes „{{transactions}}“ a vraťte se k řádku.",
     "matched": "Otevřete řádek, použijte „{{view}}“ nebo „{{unmatch}}“ a potvrďte. Je-li jeho výpis uzavřený, nejdřív ho otevřete v části „{{statements}}“, použijte „{{reopen}}“, uveďte důvod a potvrďte. Pokud „{{reopen}}“ chybí, výpis hlásí: „{{order}}“",
-    "statements": "Otevřete výpis, zkontrolujte zůstatek a použijte „{{close}}“."
+    "statements": "Otevřete výpis a spárujte všechny řádky a transakce do data konce výpisu. Hodnota „{{difference}}“ musí být nula. Datum konce musí být pozdější než u posledního uzavřeného výpisu tohoto účtu. Zvolte „{{close}}“ a potvrďte stejným tlačítkem."
   },
   "statementImport": {
     "summary": "Nahrání jednoho bankovního výpisu. Nic se neuloží před posledním tlačítkem.",

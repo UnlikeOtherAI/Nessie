@@ -85,7 +85,12 @@
     "void": "El original se conserva. Un gasto registrado recibe además un asiento contrario. Quite antes la conciliación en «{{reconciliation}}».",
     "lines": "Use «{{add}}» o «{{edit}}» para indicar cantidad, precio e impuesto por línea.",
     "download": "Guarda el archivo original.",
-    "priceBasis": "Elige «{{inclusive}}» si el precio unitario impreso incluye IVA o «{{exclusive}}» si el precio es antes del IVA. Indica «{{rate}}» cuando sea necesario."
+    "priceBasis": "Elige «{{inclusive}}» si el precio unitario impreso incluye IVA o «{{exclusive}}» si el precio es antes del IVA. Indica «{{rate}}» cuando sea necesario.",
+    "category": "Si la sugerencia encaja, selecciona el botón «Usar» con el nombre de la categoría. Para elegirla manualmente, abre «{{choose}}» o «{{another}}» y selecciona «{{save}}». La categoría confirmada se aplica al registrar o vincular el gasto.",
+    "categorySuggest": "Cuando está disponible, esta opción lee el original guardado y sugiere una categoría para que la confirmes. Usa «{{choose}}» para elegirla tú.",
+    "categoryRetry": "Si el modelo del equipo no puede leer la imagen o no hay una sugerencia útil, abre «{{choose}}», selecciona una categoría y elige «{{save}}». Si el equipo no tiene categorías de gastos, abre «{{add}}» para crear una en «{{preferences}}».",
+    "categoryWhere": "Abre el recibo guardado en «{{receipts}}». En «{{category}}», usa «{{suggest}}» si está disponible, o elige una categoría y confírmala con «{{save}}».",
+    "categoryChange": "Elige una nueva categoría y selecciona «{{save}}». Si el gasto está dividido entre varias categorías, abre su transacción y usa «{{edit}}»."
   },
   "suppliers": {
     "summary": "Las personas y empresas a las que paga el equipo.",
@@ -154,9 +159,9 @@
   "reconciliation": {
     "summary": "Comprobar el libro de caja con los extractos bancarios del equipo.",
     "import": "El botón en la parte superior de esta página. Elija «{{account}}», «{{endDate}}» y «{{closing}}», añada «{{file}}» (o «{{paste}}»), pulse «{{review}}» y después «{{save}}».",
-    "unmatched": "Abra una línea y elija su transacción en «{{candidates}}».",
+    "unmatched": "Abre una línea. En «{{candidates}}», elige una transacción sin conciliar de la misma cuenta y con el mismo importe y signo. Confirma con «{{match}}». Si no hay ninguna válida, borra la búsqueda, usa «{{transactions}}» para registrarla y vuelve a la línea.",
     "matched": "Abra una línea, use «{{view}}» o «{{unmatch}}» y confirme. Si su extracto está cerrado, ábralo antes en «{{statements}}», use «{{reopen}}», indique un motivo y confirme. Si no se ofrece «{{reopen}}», el extracto indica: «{{order}}»",
-    "statements": "Abra un extracto, compruebe su saldo y use «{{close}}»."
+    "statements": "Abre el extracto. Concilia todas las líneas y transacciones hasta la fecha de cierre y comprueba que «{{difference}}» sea cero. La fecha debe ser posterior a la del último extracto cerrado de esa cuenta. Selecciona «{{close}}» y confirma con el mismo botón."
   },
   "statementImport": {
     "summary": "Subir un extracto bancario. No se guarda nada hasta el último botón.",

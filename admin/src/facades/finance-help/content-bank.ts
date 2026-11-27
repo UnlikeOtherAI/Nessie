@@ -8,6 +8,10 @@ const importFields = {
   file: fin('bank.file'), paste: fin('bank.usePaste'), review: fin('bank.review'), save: fin('bank.saveImport'),
 }
 const csv = entry(own('terms.csv'), 'bank.csv')
+const matchLine = entry(fin('bank.unmatched'), 'reconciliation.unmatched', { candidates: fin('bank.candidates'),
+  match: matchAction, transactions: fin('bank.viewTransactionList') })
+const closeStatement = entry(fin('bank.statements'), 'reconciliation.statements', { close: fin('bank.action.close'),
+  difference: fin('bank.difference') })
 
 type BankHelpPage = Extract<FinanceHelpPageId, 'reconciliation' | 'statementImport' | 'statementLine' | 'statement'>
 
@@ -15,11 +19,11 @@ export const bankHelp: Record<BankHelpPage, FinanceHelpPageContent> = {
   reconciliation: { title: fin('cash.reconciliation'), summary: own('reconciliation.summary'), groups: [
     group('upload', [entry(importAction, 'reconciliation.import', importFields), csv]),
     group('reconcile', [
-      entry(fin('bank.unmatched'), 'reconciliation.unmatched', { candidates: fin('bank.candidates') }),
+      matchLine,
       entry(fin('bank.matched'), 'reconciliation.matched', { view: fin('bank.viewTransaction'),
         unmatch: fin('cash.action.unmatch'), statements: fin('bank.statements'), reopen: fin('bank.action.reopen'),
         order: fin('bank.reopenOrder') }),
-      entry(fin('bank.statements'), 'reconciliation.statements', { close: fin('bank.action.close') }),
+      closeStatement,
       searchEntry,
     ]),
   ] },
@@ -33,6 +37,7 @@ export const bankHelp: Record<BankHelpPage, FinanceHelpPageContent> = {
       entry(fin('bank.saveImport'), 'statementImport.save', { review: fin('bank.review') }),
       csv,
     ]),
+    group('reconcile', [matchLine, closeStatement]),
   ] },
   statementLine: { title: fin('bank.line'), summary: own('statementLine.summary'), groups: [group('reconcile', [
     entry(fin('bank.candidates'), 'statementLine.candidates', { match: matchAction }),

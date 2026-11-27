@@ -22,6 +22,10 @@ export const financeTaskMap = group('where', [
     entry: fin('cash.action.entry'), transfer: fin('cash.action.transfer') }),
   entry(own('map.expense'), 'map.expenseWhere', { receipts: fin('menu.receipts'),
     add: fin('cash.action.receipt'), post: fin('cash.action.postReceipt') }),
+  entry(fin('cash.receiptCategory.title'), 'receipt.categoryWhere', {
+    receipts: fin('menu.receipts'), category: fin('cash.receiptCategory.title'),
+    suggest: fin('cash.receiptCategory.suggest'), save: fin('cash.receiptCategory.save'),
+  }),
   entry(own('map.supplier'), 'map.supplierWhere', { suppliers: fin('menu.suppliers'),
     bill: fin('payables.bill'), payment: fin('payables.payment') }),
   entry(own('map.repeat'), 'map.repeatWhere', { schedules: fin('menu.schedules'),

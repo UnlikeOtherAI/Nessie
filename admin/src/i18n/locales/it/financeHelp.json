@@ -85,7 +85,12 @@
     "void": "L’originale resta. Una spesa registrata riceve anche una registrazione opposta. Prima rimuovi l’abbinamento in «{{reconciliation}}».",
     "lines": "Usa «{{add}}» o «{{edit}}» per inserire quantità, prezzo e imposta per riga.",
     "download": "Salva il file originale.",
-    "priceBasis": "Scegli «{{inclusive}}» se il prezzo unitario stampato include l’IVA oppure «{{exclusive}}» se il prezzo è al netto dell’IVA. Indica «{{rate}}» quando richiesto."
+    "priceBasis": "Scegli «{{inclusive}}» se il prezzo unitario stampato include l’IVA oppure «{{exclusive}}» se il prezzo è al netto dell’IVA. Indica «{{rate}}» quando richiesto.",
+    "category": "Se il suggerimento è adatto, seleziona il pulsante «Usa» con il nome della categoria. Per sceglierla a mano, apri «{{choose}}» o «{{another}}» e seleziona «{{save}}». La categoria confermata viene applicata quando registri o colleghi la spesa.",
+    "categorySuggest": "Quando disponibile, legge l’originale salvato e suggerisce una categoria da confermare. Usa «{{choose}}» per sceglierla tu.",
+    "categoryRetry": "Se il modello del team non legge l’immagine o nessun suggerimento è adatto, apri «{{choose}}», scegli una categoria e seleziona «{{save}}». Se il team non ha categorie di spesa, apri «{{add}}» per crearne una in «{{preferences}}».",
+    "categoryWhere": "Apri la ricevuta salvata in «{{receipts}}». In «{{category}}», usa «{{suggest}}» se disponibile, oppure scegli una categoria e conferma con «{{save}}».",
+    "categoryChange": "Scegli una nuova categoria e seleziona «{{save}}». Se la spesa è suddivisa tra più categorie, apri la sua transazione e usa «{{edit}}»."
   },
   "suppliers": {
     "summary": "Le persone e le aziende che il team paga.",
@@ -154,9 +159,9 @@
   "reconciliation": {
     "summary": "Controllare il libro cassa con gli estratti conto del team.",
     "import": "Il pulsante in alto in questa pagina. Scegli «{{account}}», «{{endDate}}» e «{{closing}}», aggiungi «{{file}}» (o «{{paste}}»), premi «{{review}}», poi «{{save}}».",
-    "unmatched": "Apri una riga e scegli il suo movimento in «{{candidates}}».",
+    "unmatched": "Apri una riga. In «{{candidates}}», scegli un movimento non ancora abbinato sullo stesso conto, con uguale importo e segno, e conferma con «{{match}}». Se nessuno è idoneo, cancella la ricerca, usa «{{transactions}}» per registrarlo e torna alla riga.",
     "matched": "Apri una riga, usa «{{view}}» o «{{unmatch}}» e conferma. Se il suo estratto è chiuso, aprilo prima in «{{statements}}», usa «{{reopen}}», indica un motivo e conferma. Se «{{reopen}}» non è disponibile, l’estratto indica: «{{order}}»",
-    "statements": "Apri un estratto, controlla il saldo e usa «{{close}}»."
+    "statements": "Apri l’estratto conto. Abbina tutte le righe e i movimenti fino alla data di fine e porta «{{difference}}» a zero. La data di fine deve essere successiva a quella dell’ultimo estratto chiuso per il conto. Seleziona «{{close}}» e conferma con lo stesso pulsante."
   },
   "statementImport": {
     "summary": "Caricare un estratto conto. Nulla è salvato prima dell’ultimo pulsante.",

@@ -6,6 +6,8 @@ import { captureSiteAgentPublicationContext, SiteAgentPageSchema, type SiteAgent
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useSiteAgentChatApi, useSiteAgentPilot, type SiteAgentChatApi } from '../facades/site-agents/chat'
+import { financeAssistantGuideText, financeGuideCall, readFinanceAssistantGuide,
+  type FinanceAssistantGuide } from '../facades/finance-help/assistant-reply'
 import { siteAgentPageEvidence, siteAgentPageRoots, siteAgentRoundObservation } from '../lib/site-agent-page'
 import { appendSiteAgentProgress, appendSiteAgentReply, retireSiteAgentConversation,
   splitSiteAgentScreenshotResult } from '../lib/site-agent-turn'
@@ -214,6 +216,34 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
     let result: SiteAgentChatInput['result']
     let progress: NonNullable<SiteAgentChatInput['progress']> = []
     let pageActionRan = false
+    const guides = new Map<string, FinanceAssistantGuide>()
+    let lastGuide: FinanceAssistantGuide | undefined
+    const showGuide = (page: SiteAgentPage, ...written: FinanceAssistantGuide[]): boolean => {
+      if (!written.length || controller.signal.aborted || active.current !== controller || !mounted.current
+        || page.epoch !== epoch.current || page.instanceId !== instance.current
+        || latest.current.transport?.isVisible() === false) return false
+      const reply = { role: 'assistant' as const, source: 'finance-help' as const,
+        content: financeAssistantGuideText(...written) }
+      setObservation(null)
+      setProcedureCandidate(null)
+      setMessages(current => [...current, reply].slice(-20))
+      inference.current = []
+      return true
+    }
+    const recoverGuide = async (page: SiteAgentPage, registry: PageTools | SiteAgentPageTransport,
+      requestedGuide = lastGuide): Promise<boolean> => {
+      const call = financeGuideCall(page, siteOrigin, window.location.origin)
+      if (!call || controller.signal.aborted || page.epoch !== epoch.current) return false
+      let currentGuide = requestedGuide && guides.get(requestedGuide.pageOnScreen)
+      if (!currentGuide) {
+        // One read of the current guide covers multi-step questions that started on a narrower topic.
+        pageActionRan = true
+        const outcome = await registry.execute(call.name, call.arguments, controller.signal)
+        currentGuide = readFinanceAssistantGuide(call, outcome)
+      }
+      const written = [currentGuide, requestedGuide].filter(guide => guide !== undefined)
+      return showGuide(page, ...written)
+    }
     let releasePage: (() => void) | undefined
     let durableTurn: { id: string; finish: NonNullable<SiteAgentChatApi['session']>['finish'] } | undefined
     try {
@@ -229,6 +259,8 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
         if (conversationEpoch !== epoch.current) {
           retireSiteAgentConversation(conversation, goal)
           result = undefined
+          guides.clear()
+          lastGuide = undefined
           conversationEpoch = epoch.current
         }
         const registry = tools.current
@@ -269,6 +301,8 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
             result = undefined; continue
           }
           if (!durableTurn && pageEpoch !== epoch.current) { result = undefined; continue }
+          if (!durableTurn && cause instanceof ApiClientError && cause.code === 'SITE_AGENT_MODEL_INVALID'
+            && await recoverGuide(page, registry)) return
           throw cause
         }
         if (controller.signal.aborted || !mounted.current) return
@@ -277,22 +311,39 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
         setObservation(answer.canTeach ? { id: answer.observationId, epoch: pageEpoch, page, context } : null)
         setProcedureCandidate(answer.canTeach && 'procedureCandidate' in answer
           && typeof answer.procedureCandidate === 'string' ? answer.procedureCandidate : null)
-        if (answer.reply) {
+        const visibleReply = answer.reply.trim()
+        if (visibleReply) {
           const reply = { role: 'assistant' as const, content: answer.reply.slice(0, 4000) }
           appendSiteAgentReply(conversation, reply)
           setMessages((current) => latest.current.api.session ? [...current, reply] : [...current, reply].slice(-20))
         }
         inference.current = [...conversation]
         if (!answer.action) {
+          if (!durableTurn && !visibleReply && !answer.procedureCandidate
+            && await recoverGuide(page, registry)) return
           awaitingInput.current = answer.turnState === 'needs_input'
           if (!awaitingInput.current) inference.current = []
           return
+        }
+        const guideCall = !durableTurn
+          ? financeGuideCall(page, siteOrigin, window.location.origin, answer.action) : undefined
+        if (guideCall) {
+          const topic = guideCall.arguments.arguments.page ?? lastGuide?.pageOnScreen
+          const repeated = topic && guides.get(topic)
+          if (repeated && await recoverGuide(page, registry, repeated)) return
         }
         if (!['page_inspect', 'page_screenshot', 'help_show'].includes(answer.action.name)) pageActionRan = true
         if (durableTurn) await latest.current.api.session?.claim(durableTurn.id, controller.signal)
         if (controller.signal.aborted) return
         const outcome = await registry.execute(answer.action.name, answer.action.arguments, controller.signal)
         if (controller.signal.aborted || active.current !== controller || !mounted.current) return
+        if (guideCall && pageEpoch === epoch.current) {
+          const observedGuide = readFinanceAssistantGuide(guideCall, outcome)
+          if (observedGuide) {
+            lastGuide = observedGuide
+            guides.set(observedGuide.help.pageId, observedGuide)
+          }
+        }
         const resources=latest.current.transport?.resources
         const session=latest.current.api.session
         if(durableTurn && resources && session && answer.action.name==='page_tool_execute' && outcome.status==='dispatched') {
@@ -337,7 +388,7 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
       }
       if (active.current === controller) { active.current = null; if (mounted.current) setBusy(false) }
     }
-  }, [enabled])
+  }, [enabled, siteOrigin])
 
   const saveProcedure = useCallback(async (candidate: string) => {
     if (!observation || observation.epoch !== epoch.current || saving || !candidate.trim()) return
