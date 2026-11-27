@@ -225,6 +225,13 @@
     "occurredAt": "Observado a las (UTC)",
     "plannedFor": "Previsto para (UTC)",
     "retention": "Evidencia de conservación",
+    "downloadOriginal": "Descargar el justificante original",
+    "retentionReasons": {
+      "statutory_extension": "Prórroga legal",
+      "legal_hold": "Bloqueo legal de eliminación",
+      "unpaid_cz_claim": "Crédito checo pendiente de cobro",
+      "cz_claim_settled": "Crédito checo liquidado"
+    },
     "roles": {
       "transaction_responsible": "Responsable de la operación",
       "accounting_entry_responsible": "Responsable del asiento contable"

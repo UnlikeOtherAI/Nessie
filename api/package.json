@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:finance-mcp-protocol": "node --test --test-concurrency=1 --import tsx test/finance-mcp-protocol.test.ts",
+    "test:finance-mcp-protocol": "node --test --test-concurrency=1 --import tsx test/finance-mcp-protocol.test.ts \"test/finance-*-mcp-protocol.test.ts\"",
     "test:finance-cash-effects": "node --test --test-concurrency=1 --import tsx test/finance-cash-effects-mcp.test.ts",
     "test:mcp-mail": "node --test --test-concurrency=1 --import tsx test/mcp-mail.test.ts test/mcp-mailbox-grants-postgres.test.ts test/mcp-mailbox-consent-routes-postgres.test.ts",
     "test:email-media-agents": "node --test --test-concurrency=1 --import tsx test/agent-email-frozen-draft.test.ts test/document-attachment-download-db.test.ts test/attachment-thumbnails.test.ts",

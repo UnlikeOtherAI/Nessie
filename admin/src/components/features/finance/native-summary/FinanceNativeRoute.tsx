@@ -9,6 +9,7 @@ import { FinanceNativeCreditAction } from '../native-actions'
 import { FinanceNativePreparationPage } from '../native-preparations/FinanceNativePreparationPage'
 import { FinanceNativePreparationInventory } from '../native-preparations/FinanceNativePreparationInventory'
 import { PreparationDoorway } from '../native-preparations/PreparationDoorway'
+import { DocumentProposals } from '../native-preparations/DocumentProposals'
 import { preparationInventoryPath, preparationPath } from '../../../../facades/finance-native-preparations/api'
 import { useFinancePageAdmission } from '../../../../facades/finance-page-read'
 import { hasNativeAction, useFinanceNativeHomeContext } from '../../../../facades/finance-native-summary/reads'
@@ -58,7 +59,11 @@ export const FinanceNativeRoute = () => {
   const badOrigin = (query.has('draftId') && (kind !== 'invoice' || !FinanceNativeIdSchema.safeParse(draftId).success))
     || (query.has('originalInvoiceId') && (kind !== 'credit' || !FinanceNativeIdSchema.safeParse(originalInvoiceId).success))
     || Boolean(origin && (!preparations || preparationId))
-  const invalid = filter.state === 'invalid' || (documentId && !FinanceNativeIdSchema.safeParse(documentId).success)
+  const debtProposals = query.getAll('debtProposal')
+  const badDebtProposal = debtProposals.length > 1 || debtProposals.length === 1
+    && (!documentId || preparations || !FinanceNativeIdSchema.safeParse(debtProposals[0]).success)
+  const invalid = filter.state === 'invalid' || badDebtProposal
+    || (documentId && !FinanceNativeIdSchema.safeParse(documentId).success)
     || (settlementId && !FinanceNativeIdSchema.safeParse(settlementId).success)
     || Boolean(preparationId && !FinanceNativeIdSchema.safeParse(preparationId).success) || badOrigin
     || (preparations && (filter.state !== 'team' || ['throughSequence', 'knownThrough', 'effectiveThrough', 'limit'].some(key => query.has(key))))
@@ -93,11 +98,17 @@ export const FinanceNativeRoute = () => {
   const canViewCredit = hasNativeAction(context.data, { resourceType: 'finance_credit', action: 'view' })
   return documentId ? <FinanceNativeDocumentPage key={admission.identity + kind + documentId}
     reader={reader} snapshot={snapshot} kind={kind} documentId={documentId} artifacts={ports.documentArtifacts}
+    canDecideDebtAdjustment={action => Boolean(context.canUse() && context.data && hasNativeAction(context.data,
+      { resourceType: 'finance_invoice', action: action === 'association.remap' ? 'assign' : 'edit' }))}
     renderDisputes={({ document, firstEffectiveDate, canUse }) => <DocumentDisputes invoice={document}
       firstEffectiveDate={firstEffectiveDate} canUse={canUse} canEditInvoice={() => Boolean(context.canUse()
         && context.data && hasNativeAction(context.data, { resourceType: 'finance_invoice', action: 'edit' }))} />}
     renderActions={kind === 'invoice' ? action => <>
-      {canCreateCredit ? <FinanceNativeCreditAction ledgerId={action.snapshot.ledgerId}
+      {canViewCredit ? <DocumentProposals ledgerId={ledgerId} subjectId={action.document.id} stage="creditPrepare"
+        canApprove={canCreateCredit} onCompleted={id => { if (id && action.canUse() && context.canUse())
+          void open(preparationPath('credit', id)) }} /> : null}
+      {canCreateCredit && !FinanceNativeIdSchema.safeParse(query.get('proposal')).success
+        ? <FinanceNativeCreditAction ledgerId={action.snapshot.ledgerId}
         invoiceId={action.document.id} gateway={ports.creditGateway}
         beforeOpen={async () => { if (!action.canUse() || !context.canUse()) throw new Error('Retired native credit doorway') }}
         onRecorded={id => { if (action.canUse() && context.canUse()) void open(preparationPath('credit', id)) }}

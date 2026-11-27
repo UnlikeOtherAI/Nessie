@@ -12,20 +12,28 @@ import { minorAmount } from '../src/services/finance-money/exact.js'
 import { calculateFinanceInvoice } from '../src/services/finance-money/invoice.js'
 import { evaluateFinanceNativeIssueRules, evaluateFinanceNativeCorrectionRules } from '../src/services/finance-native-rules/index.js'
 import { financeNativeHash } from '../src/services/finance-native-core/commitment.js'
+import { creditOriginalInput } from './finance-native-credit.fixture.js'
 
 export type NativeReadAmounts = [string, string, string]
 const entered = <T>(value: T) => ({ value, source: { kind: 'entered' as const } })
 export const nativeReadIssuerName = 'Synthetic reader issuer Ltd'
 /** Synthetic GB commercial evidence, never a human admission, legal issue or customer-delivery claim. */
 export function nativeReadIssuer(reference: { organizationId: string; teamId: string; issuerId: string;
-  configurationVersion: number }, registered = true) {
-  const rule = FINANCE_NATIVE_ISSUER_RULESETS.find(value => value.issuingCountryCode === 'GB')!
-  const configuration = FinanceIssuerConfigurationSchema.parse({ schemaVersion: 1, reference,
+  configurationVersion: number }, registered = true, country: 'GB' | 'CZ' = 'GB') {
+  const rule = FINANCE_NATIVE_ISSUER_RULESETS.find(value => value.issuingCountryCode === country)!
+  const czech = country === 'CZ' ? creditOriginalInput('100', 'CZ') : undefined
+  const configuration = FinanceIssuerConfigurationSchema.parse(czech ? { ...czech.issuer, reference } : {
+    schemaVersion: 1, reference,
     business: { legalName: nativeReadIssuerName, postalAddress: { lines: ['1 Fixture Street'],
       locality: 'Fixture Town', postalCode: 'AB1 2CD', countryCode: 'GB' }, registrations: [],
     taxRegistrations: registered ? [{ scheme: 'GB_VAT', value: 'GB123456789' }] : [] },
     issuingCountryCode: 'GB', defaultCurrencyCode: 'GBP', ruleset: rule.reference, retentionPolicy: rule.retentionPolicy })
-  const facts = (date: string): FinanceNativeCommercialFacts => ({ legalForm: 'uk_private_limited',
+  const taxPeriodEnd = (date: string) => new Date(Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)), 0))
+    .toISOString().slice(0, 10)
+  const facts = (date: string): FinanceNativeCommercialFacts => czech ? {
+    ...czech.facts, supplyDate: date, taxPointDate: date,
+    plannedAvailabilityDate: date, vatPeriodEnd: taxPeriodEnd(date),
+  } : ({ legalForm: 'uk_private_limited',
     issuerEstablishedCountryCode: 'GB', debtorEstablishedCountryCode: 'GB', placeOfSupplyCountryCode: 'GB',
     territory: 'great_britain', recipientKind: 'business', supplyKind: 'services', supplyStatus: 'completed',
     regime: 'ordinary', discountTreatment: 'none', earlierPaymentOrInvoice: false, supplyDate: date,
@@ -34,8 +42,7 @@ export function nativeReadIssuer(reference: { organizationId: string; teamId: st
     vatStatusValidThrough: null, issuerContact: 'accounts@fixture.invalid', czechRegisterEntry: null,
     recipientTaxIdentifier: { status: 'not_allocated' }, dueDateBasis: 'agreed_date',
     electronicRecipientAgreement: true, plannedAvailabilityDate: date, accountingPeriodEnd: '2026-12-31',
-    vatPeriodEnd: registered ? new Date(Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)), 0))
-      .toISOString().slice(0, 10) : null,
+    vatPeriodEnd: registered ? taxPeriodEnd(date) : null,
     retentionExtensionThrough: null, legalHold: true, accountingResponsibilityReference: null,
     localTaxFx: null, ukTaxPointBasis: basis })
   const basis = registered ? { method: 'invoice_within_14_days' as const, validFrom: '2026-01-01',
@@ -51,14 +58,15 @@ export function nativeReadIssuer(reference: { organizationId: string; teamId: st
 }
 export type NativeReadIssuer = ReturnType<typeof nativeReadIssuer>
 export function nativeReadCommercialContent(content: FinanceDraftContent, date: string, registered = true,
-  currency = 'GBP'): FinanceDraftContent {
+  currency = 'GBP', country: 'GB' | 'CZ' = 'GB'): FinanceDraftContent {
   const due = new Date(Date.parse(date + 'T00:00:00Z') + 14 * 86400000).toISOString().slice(0, 10)
   return FinanceDraftContentSchema.parse({ ...content, currency: entered(currency), issueDate: entered(date),
     dueDate: entered(due), terms: entered('Agreed payment by ' + due), billTo: { ...content.billTo,
       commercial: { ...content.billTo.commercial, address: { lines: [entered('2 Fixture Street')],
-        locality: entered('Fixture Town'), postalCode: entered('AB1 2CD'), countryCode: entered('GB') } } },
+        locality: entered('Fixture Town'), postalCode: entered(country === 'CZ' ? '12345' : 'AB1 2CD'),
+        countryCode: entered(country) } } },
     lines: content.lines.map(line => ({ ...line, tax: entered(registered ? { mode: 'exclusive',
-      components: [{ componentId: 'vat', ratePercent: '20' }] } : { mode: 'none' }) })) })
+      components: [{ componentId: 'vat', ratePercent: country === 'CZ' ? '21' : '20' }] } : { mode: 'none' }) })) })
 }
 const seal = (body: Omit<FinanceNativeDocumentEvidence, 'evidenceHash'>) =>
   FinanceNativeDocumentEvidenceSchema.parse({ ...body, evidenceHash: financeNativeHash(body) })

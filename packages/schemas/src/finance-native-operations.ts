@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { FinanceIssuerConfigurationSchema } from './finance-issuer.js'
 import { FinanceNativeInvoiceIssueSchema, FinanceNativeCreditIssueSchema } from './finance-native-ledger-documents.js'
+import { FinanceNativeSeriesCreateSchema } from './finance-native-ledger.js'
 import { FinanceNativeActionSchema, FinanceNativeCommandBaseSchema, FinanceNativeHashSchema,
   FinanceNativeIdSchema, FinanceNativeReceiptSchema } from './finance-native-ledger.js'
 import { FinanceNativeCommercialFactsSchema, FinanceNativeCorrectionRuleInputSchema,
@@ -29,6 +30,27 @@ export const FinanceNativeIssuerSetupSchema = FinanceNativeCommandBaseSchema.ext
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['configuration'], message: 'Configuration must append the next version' })
 })
 export type FinanceNativeIssuerSetup = z.infer<typeof FinanceNativeIssuerSetupSchema>
+
+export const FinanceNativeProposalEnvelopeSchema = z.object({
+  id: FinanceNativeIdSchema, key: FinanceNativeIdSchema, organizationId: FinanceNativeIdSchema,
+  teamId: FinanceNativeIdSchema, approverId: FinanceNativeIdSchema, intentHash: FinanceNativeHashSchema,
+  expiresAt: z.string().datetime(), receipt: FinanceNativeReceiptSchema.nullable(),
+  status: z.enum(['pending', 'completed', 'declined', 'cancelled', 'expired']),
+}).strict()
+
+export const FinanceNativeIssuerProposalReviewSchema = z.object({
+  command: FinanceNativeIssuerSetupSchema, previousVersionHash: FinanceNativeHashSchema.nullable(),
+}).strict()
+export const FinanceNativeSeriesProposalReviewSchema = z.object({
+  command: FinanceNativeSeriesCreateSchema, issuerConfigurationHash: FinanceNativeHashSchema,
+  issuerName: z.string().nullable(),
+}).strict()
+export const FinanceNativeIssuerProposalSchema = z.discriminatedUnion('operation', [
+  FinanceNativeProposalEnvelopeSchema.extend({ operation: z.literal('finance.native.issuer.configure'),
+    review: FinanceNativeIssuerProposalReviewSchema }),
+  FinanceNativeProposalEnvelopeSchema.extend({ operation: z.literal('finance.native.series.create'),
+    review: FinanceNativeSeriesProposalReviewSchema }),
+])
 
 export const FinanceNativeIssuerStateSchema = z.object({
   configuration: FinanceIssuerConfigurationSchema,

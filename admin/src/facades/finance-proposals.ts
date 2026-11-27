@@ -25,7 +25,7 @@ export function useFinanceProposalReview<T extends Proposal>({
   proposalId?: string
   schema: z.ZodType<T>
   matches: (row: T) => boolean
-  onCompleted: () => void
+  onCompleted: (row: T) => void
 }) {
   const api = useApiClient()
   const admission = useFinancePageAdmission()
@@ -48,23 +48,23 @@ export function useFinanceProposalReview<T extends Proposal>({
   }, !saving)
   const { canUse } = proposals
   const current = proposals.data?.find(row => row.id === target)
-  const completedId = current?.status === 'completed' ? current.id : undefined
   useEffect(() => {
-    if (!completedId || !canUse()) return
+    if (current?.status !== 'completed' || !canUse()) return
     const latest = client.getQueryData<Attempt>(attemptKey)
-    if (latest?.id !== completedId || latest.phase !== 'recovering') return
-    client.setQueryData<Attempt>(attemptKey, { id: completedId, phase: 'refreshed' })
-    onCompleted()
-  }, [attemptKey, canUse, client, completedId, onCompleted])
+    if (latest?.id !== current.id || latest.phase !== 'recovering') return
+    client.setQueryData<Attempt>(attemptKey, { id: current.id, phase: 'refreshed' })
+    onCompleted(current)
+  }, [attemptKey, canUse, client, current, onCompleted])
 
-  const decide = async (row: T, decision: 'approved' | 'declined') => {
+  const decide = async (row: T, decision: 'approved' | 'declined', declaration?: unknown) => {
     if (!canUse() || row.status !== 'pending' || client.getQueryData<Attempt>(attemptKey)?.phase === 'sending') return
     const scope = readTeamContentContext()
     client.setQueryData<Attempt>(attemptKey, { id: row.id, phase: 'sending' })
     setFailure(undefined)
     try {
       const result = await runInAdmittedTeamContent(scope, async () => schema.parse(
-        await api.post(`${path}${row.id}/decision`, { decision, intentHash: row.intentHash })))
+        await api.post(`${path}${row.id}/decision`, { decision, intentHash: row.intentHash,
+          ...(declaration === undefined ? {} : { declaration }) })))
       if (!accepted(result) || result.id !== row.id) throw new Error('Proposal scope mismatch')
     } catch (error) {
       if (isCurrentTeamContent(scope)) setFailure({

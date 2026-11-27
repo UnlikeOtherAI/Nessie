@@ -11,7 +11,7 @@ const empty = z.object({}).strict()
 export function registerFinanceScheduleProposalRoutes(app: FastifyInstance, deps: RouteDeps) {
   const run = createFinanceNativeRouteBoundary(deps)
   app.get('/api/finance/cash/schedules/:scheduleId/proposals', (request, reply) =>
-    run(request, reply, false, actor => {
+    run(request, reply, false, async actor => {
       const params = parse(target, request.params, reply)
       if (!params || !parse(empty, request.query, reply)) return undefined
       return listFinanceScheduleProposals(deps.prisma, actor, params.scheduleId)

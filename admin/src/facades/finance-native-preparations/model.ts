@@ -30,8 +30,11 @@ const availabilityMethods = [
   'existing_transmission', 'recipient_availability', 'reasonable_recipient_effort', 'planned',
 ] as const
 
-export function statementCanBeRecorded(detail: NativePreparation, statement: FinanceNativeLegalStatement) {
-  if (detail.state.lifecycle === 'issued' || !samePreparationValue(statement.target, detail.preparation.target)) return false
+export function statementCanBeRecorded(detail: NativePreparation, statement: FinanceNativeLegalStatement,
+  signedResponsibilityProposal = false) {
+  if (!samePreparationValue(statement.target, detail.preparation.target)) return false
+  if (detail.state.lifecycle === 'issued' && !(signedResponsibilityProposal && statement.kind === 'responsibility'))
+    return false
   if (statement.kind === 'availability') return availabilityMethods.some(method => method === statement.method)
     && statement.recipient.economicDebtorHash === detail.economicDebtorHash
     && detail.artifacts.some(artifact => artifact.format === 'pdf'
@@ -131,6 +134,11 @@ export const evidenceFacts = (statement: FinanceNativeLegalStatement, t: Text): 
     { label: t('preparation.statement'), value: statement.statement },
   ] }
   return { id: 'retention', title: t('preparation.retention'), facts: [
+    { label: t('fields.reason'), value: t('preparation.retentionReasons.' + statement.reason) },
+    { label: t('preparation.occurredAt'), value: statement.occurredAt },
+    ...(statement.retainThrough ? [{ label: t('fields.retentionExtensionThrough'), value: statement.retainThrough }] : []),
+    ...(statement.settlementPeriodEnd ? [{ label: t('fields.accountingPeriodEnd'), value: statement.settlementPeriodEnd }]
+      : []),
     { label: t('preparation.statement'), value: statement.explanation },
   ] }
 }

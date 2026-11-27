@@ -1,6 +1,8 @@
-import type { ReactNode } from 'react'
+import { Fragment, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router-dom'
 import { FinanceNativeIdSchema, type FinanceNativeDocument } from '@nessie/schemas'
+import type { FinanceDebtAdjustmentProposal } from '@nessie/schemas/finance-native-transport'
 import { useFinancePageAdmission } from '../../../../facades/finance-page-read'
 import { useNativeDocument } from '../../../../facades/finance-native-documents/reads'
 import type { IssuedInvoice } from '../../../../facades/finance-native-documents/disputes'
@@ -18,19 +20,25 @@ import { DocumentCommercial } from './DocumentCommercial'
 import { DocumentAmounts } from './DocumentAmounts'
 import { DocumentRecovery } from './DocumentRecovery'
 import { DocumentArtifacts } from './DocumentArtifacts'
+import { DocumentDebtProposals } from './DocumentDebtProposals'
 
 export type FinanceNativeDocumentActionContext = { document: FinanceNativeDocument;
   snapshot: NativeDocumentSnapshot; canUse: () => boolean }
 export type FinanceNativeDocumentPageProps = { reader: FinanceNativeDocumentsReader; kind: NativeDocumentKind;
   documentId: string; snapshot: NativeDocumentSnapshot; artifacts?: FinanceNativeDocumentArtifacts;
+  canDecideDebtAdjustment?: (action: FinanceDebtAdjustmentProposal['review']['action']) => boolean;
   renderDisputes?: (context: {
     document: IssuedInvoice; firstEffectiveDate: string; canUse: () => boolean;
   }) => ReactNode;
   renderActions?: (context: FinanceNativeDocumentActionContext) => ReactNode }
 export const FinanceNativeDocumentPage = ({ reader, kind, documentId, snapshot, artifacts,
-  renderActions, renderDisputes }: FinanceNativeDocumentPageProps) => {
+  renderActions, renderDisputes, canDecideDebtAdjustment }: FinanceNativeDocumentPageProps) => {
   const { t, i18n } = useTranslation('financeNativeDocuments')
   const admission = useFinancePageAdmission(); const open = useOpenRoute()
+  const [params, setParams] = useSearchParams()
+  const [disputeRefresh, setDisputeRefresh] = useState(0)
+  const proposal = FinanceNativeIdSchema.safeParse(params.get('debtProposal'))
+  const live = !snapshot.throughSequence && !snapshot.knownThrough && !snapshot.effectiveThrough
   const valid = FinanceNativeIdSchema.safeParse(documentId).success
     && NativeDocumentSnapshotSchema.safeParse(snapshot).success
   const query = useNativeDocument(reader, { kind, documentId, snapshot }, valid)
@@ -60,8 +68,20 @@ export const FinanceNativeDocumentPage = ({ reader, kind, documentId, snapshot, 
           </Section> : null}
           <DocumentCommercial document={document} />
           <DocumentAmounts reader={reader} detail={detail} enabled={query.canUse()} />
-          {query.canUse() && document.kind === 'invoice' ? renderDisputes?.({ document,
-            firstEffectiveDate: detail.document.event.effectiveAt.slice(0, 10), canUse: query.canUse }) : null}
+          {query.canUse() && live && canDecideDebtAdjustment ? <DocumentDebtProposals document={document}
+            snapshot={snapshot} canUse={query.canUse} proposalId={proposal.success ? proposal.data : undefined}
+            canDecide={canDecideDebtAdjustment} onCompleted={id => {
+              setParams(previous => {
+                const retained = new URLSearchParams(previous)
+                retained.set('debtProposal', id)
+                return retained
+              }, { replace: true })
+              setDisputeRefresh(revision => revision + 1); query.refetch()
+            }} /> : null}
+          {query.canUse() && document.kind === 'invoice' ? <Fragment key={disputeRefresh}>
+            {renderDisputes?.({ document, firstEffectiveDate: detail.document.event.effectiveAt.slice(0, 10),
+              canUse: query.canUse })}
+          </Fragment> : null}
           {query.canUse() && renderActions ? <div className="flex min-w-0 flex-wrap gap-3">{renderActions({ document,
             snapshot: nativeSnapshot(detail.coverage.point), canUse: query.canUse })}</div> : null}
           <DocumentArtifacts artifacts={artifacts} detail={detail} canUse={query.canUse} />

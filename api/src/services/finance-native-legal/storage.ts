@@ -23,7 +23,8 @@ export async function loadLegalFacts(tx: Prisma.TransactionClient, ledgerId: str
     effectiveAt: row.operation.event?.effectiveAt.toISOString() ?? refuse('history_incomplete') }))
     .sort((a, b) => BigInt(a.sequence) < BigInt(b.sequence) ? -1 : 1)
 }
-export async function assertLegalTarget(context: FinanceNativeTransaction, target: FinanceNativeLegalTarget) {
+export async function assertLegalTarget(context: Pick<FinanceNativeTransaction, 'tx' | 'ledgerId' | 'organizationId' | 'teamId'>,
+  target: FinanceNativeLegalTarget) {
   const { tx, ledgerId, organizationId, teamId } = context
   if (target.kind === 'draft') {
     const draft = await tx.financeDraft.findFirst({ where: { id: target.draftId, organizationId, teamId,

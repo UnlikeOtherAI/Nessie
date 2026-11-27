@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { FinanceNativeAssociationRemapSchema, type AuthorizedActionContext,
-  type FinanceNativeMutationResult } from '@nessie/schemas'
-import { prepareFinanceNativeAccess, type FinanceNativeRuntime } from '../finance-native-access.js'
+  type FinanceNativeMutationResult, type FinanceNativeReceipt } from '@nessie/schemas'
+import type { FinanceProposalCommit } from '../finance-proposals.js'
+import { prepareFinanceNativeAccess, type FinanceNativeRequirement, type FinanceNativeRuntime } from '../finance-native-access.js'
 import { executeFinanceNativeMutation } from '../finance-native-core/transaction.js'
 import { freezeFinanceNativeIntent } from '../finance-native-core/commitment.js'
 import { FinanceNativeCoreError } from '../finance-native-core/errors.js'
@@ -26,14 +27,16 @@ export type FinanceNativeAssociationRuntime = {
 const requirement = { resourceType: 'finance_invoice', action: 'assign' } as const
 
 /** Review is read-only preparation under assign, never a grant, debtor transfer or durable CRM copy. */
-export const prepareFinanceNativeAssociationReview = async (db: PrismaClient, source: AuthorizedActionContext,
-  input: unknown, runtime?: FinanceNativeAssociationRuntime): Promise<FinanceNativeAssociationReview> => {
+async function reviewAssociation(db: PrismaClient, source: AuthorizedActionContext, input: unknown,
+  runtime: FinanceNativeAssociationRuntime | undefined, accessRequirement: FinanceNativeRequirement,
+  kind?: 'invoice' | 'credit'): Promise<FinanceNativeAssociationReview> {
   const query = freezeFinanceNativeIntent(FinanceNativeAssociationReviewQuerySchema.parse(input))
-  const access = await prepareFinanceNativeAccess(db, source, requirement, runtime?.native)
+  const access = await prepareFinanceNativeAccess(db, source, accessRequirement, runtime?.native)
   await access.recheckDelivery(db)
   try {
     const actor = await access.consume(db)
     const state = await readFinanceNativeAssociationState(db, access, query)
+    if (kind && state.document.kind !== kind) return refuse('target_not_found')
     const admission = await resolveFinanceNativeAssociationTarget(db, actor, query.target, runtime?.crm)
     const target = financeNativeAssociationTargetObservation(admission.resolution)
     // A held provider response cannot bless an association changed during that read.
@@ -47,9 +50,20 @@ export const prepareFinanceNativeAssociationReview = async (db: PrismaClient, so
   } catch (error) { await access.recheckDelivery(db); throw error }
 }
 
+/** Existing human preparation continues to require document assignment. */
+export const prepareFinanceNativeAssociationReview = (db: PrismaClient, actor: AuthorizedActionContext,
+  input: unknown, runtime?: FinanceNativeAssociationRuntime) =>
+  reviewAssociation(db, actor, input, runtime, requirement)
+
+export const reviewFinanceNativeAssociationProposal = (db: PrismaClient, actor: AuthorizedActionContext,
+  kind: 'invoice' | 'credit', input: unknown, runtime: FinanceNativeAssociationRuntime) =>
+  reviewAssociation(db, actor, input, runtime,
+    { resourceType: kind === 'invoice' ? 'finance_invoice' : 'finance_credit', action: 'view' }, kind)
+
 /** One selected invoice/credit linkage. The kernel owns action/key/actor replay, atomic receipt and event. */
-export const remapFinanceNativeAssociation = async (db: PrismaClient, source: AuthorizedActionContext,
-  input: unknown, runtime?: FinanceNativeAssociationRuntime): Promise<FinanceNativeMutationResult> => {
+export async function remapFinanceNativeAssociation(db: PrismaClient, source: AuthorizedActionContext,
+  input: unknown, runtime?: FinanceNativeAssociationRuntime,
+  approval?: FinanceProposalCommit<FinanceNativeReceipt>): Promise<FinanceNativeMutationResult> {
   const command = freezeFinanceNativeIntent(FinanceNativeAssociationRemapSchema.parse(input))
   const query: FinanceNativeAssociationReviewQuery = { contractVersion: command.contractVersion,
     ledgerId: command.ledgerId, documentId: command.documentId, expectedRevision: command.expectedRevision,
@@ -100,7 +114,7 @@ export const remapFinanceNativeAssociation = async (db: PrismaClient, source: Au
           await access.consume(context.tx)
         } }
       },
-    }, runtime?.native)
+    }, runtime?.native, approval)
     await access.recheckDelivery(db)
     return result
   } catch (error) {

@@ -21,6 +21,8 @@ import { registerFinanceDocumentLifecycleRoutes, type DocumentLifecycleOperation
 import { registerFinanceNativeCommandRoutes } from './finance-native-commands.js'
 import { registerFinanceNativeDisputeRoutes } from './finance-native-disputes.js'
 import { registerFinanceNativeReadRoutes } from './finance-native-reads.js'
+import { registerFinanceIssuerProposalRoutes } from './finance-issuer-proposals.js'
+import { registerFinanceDocumentProposalRoutes } from './finance-document-proposals.js'
 import type { RouteDeps } from './types.js'
 
 const Empty = z.object({}).strict()
@@ -128,6 +130,8 @@ export const registerFinanceNativeRoutes = (app: FastifyInstance, deps: RouteDep
         await reviewed().settlements.reviewFinanceNativeSettlement(actor, command)))
   }))
   registerFinanceNativeDisputeRoutes(app, deps)
+  registerFinanceIssuerProposalRoutes(app, deps)
+  registerFinanceDocumentProposalRoutes(app, deps)
   registerFinanceNativeDeliveryRoutes(app, deps, options.delivery ?? (() => defaults().delivery))
   registerFinanceDocumentLifecycleRoutes(app, deps, () => options.lifecycle ?? reviewed().lifecycle)
   registerFinanceNativeCommandRoutes(app, deps, services, commands)

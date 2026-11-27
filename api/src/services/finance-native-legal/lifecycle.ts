@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import type { FileService } from '@nessie/runtime'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { AuthorizedActionContext, FinanceNativeReceipt } from '@nessie/schemas'
 import {
   FinanceNativeLegalFinalizeSchema, FinanceNativeLegalReadSchema, FinanceNativeLegalRecordCommandSchema,
   type FinanceNativeLegalTarget
@@ -15,6 +15,7 @@ import { loadPreparedDocument, type PreparationQuery } from '../finance-native-a
 import { financeNativeAttribution } from '../finance-native-core/transaction.js'
 import { financeNativeHash } from '../finance-native-core/index.js'
 import { withFinanceNativeRead, type FinanceNativeRuntime } from '../finance-native-access.js'
+import type { FinanceProposalCommit } from '../finance-proposals.js'
 import { capturePreparedSources, recheckPreparedSources } from '../finance-native-issue/index.js'
 import { recheckFinancialFinalization } from '../finance-native-credit/index.js'
 import { fenceFinanceLegalOriginal } from './custody.js'
@@ -23,6 +24,7 @@ import { FinanceNativeLegalError, refuseLegal } from './errors.js'
 import { isSmtpLegalSource, type FinanceSmtpReceiptEvidence } from './smtp-receipt.js'
 import { finalizeFinanceNativeLegalDocument, type FinanceNativeLegalFinalizationDependencies } from './finalization.js'
 import { recordFinanceNativeLegalEvidence } from './record.js'
+import { prepareLegalEvidence } from './evidence.js'
 import { readFinanceNativeLegalEvidence } from './read.js'
 
 const Query = z.object({ ledgerId: z.string().uuid(), documentId: z.string().uuid(), kind: z.enum(['invoice', 'credit']) }).strict()
@@ -102,11 +104,12 @@ export function financeDocumentLifecycleFor(crm: CrmProfileDeps, files: FileServ
     if (financeNativeHash(input.target) !== financeNativeHash(read.preparation.target)) return refuseLegal('not_found')
     return read.state
   }
-  const record = (actor: AuthorizedActionContext, raw: unknown, mailbox: boolean, runtime?: FinanceNativeRuntime) => {
+  const record = (actor: AuthorizedActionContext, raw: unknown, mailbox: boolean, runtime?: FinanceNativeRuntime,
+    approval?: FinanceProposalCommit<FinanceNativeReceipt>) => {
     const command = FinanceNativeLegalRecordCommandSchema.parse(raw)
     if (isSmtpLegalSource(command.evidence) !== mailbox || mailbox && !smtp) return refuseLegal('unsupported')
     return withPreparedSources(crm, actor, runtime, check => recordFinanceNativeLegalEvidence(db, actor, command,
-      { ...legal, recheckDocumentSources: check }, runtime))
+      { ...legal, recheckDocumentSources: check }, runtime, approval))
   }
   return {
     artifacts: createFinanceNativeArtifactService(sourceDeps), readPreparation, readState: checkedState,
@@ -115,11 +118,27 @@ export function financeDocumentLifecycleFor(crm: CrmProfileDeps, files: FileServ
       if (q.target.kind === 'document') await checkedState(actor, { ledgerId: q.ledgerId, target: q.target }, runtime)
       return readFinanceNativeLegalEvidence(db, actor, q, runtime, smtp)
     },
-    record: (actor: AuthorizedActionContext, input: unknown, runtime?: FinanceNativeRuntime) =>
-      record(actor, input, false, runtime),
+    reviewLegalOriginal: async (actor: AuthorizedActionContext, input: unknown) => {
+      const command = FinanceNativeLegalRecordCommandSchema.parse(input)
+      const { statement, evidence, ledgerId } = command
+      const { target } = statement
+      if (statement.kind === 'responsibility' || evidence.source.kind !== 'ticket'
+        || target.kind !== 'document') return refuseLegal('unsupported')
+      const document = await readPreparation(actor, {
+        ledgerId, documentId: target.documentId, kind: target.documentKind,
+      })
+      if (financeNativeHash(document.preparation.target) !== financeNativeHash(target)) return refuseLegal('not_found')
+      if (statement.kind === 'availability' && !document.artifacts.some(row => row.format === 'pdf'
+        && row.artifactId === statement.artifact.id && row.documentVersion === statement.artifact.version
+        && row.sha256 === statement.artifact.sha256)) return refuseLegal('artifact_unavailable')
+      await prepareLegalEvidence(db, files, actor, evidence, statement)
+    },
+    record: (actor: AuthorizedActionContext, input: unknown, runtime?: FinanceNativeRuntime,
+      approval?: FinanceProposalCommit<FinanceNativeReceipt>) => record(actor, input, false, runtime, approval),
     recordSmtpReceipt: (actor: AuthorizedActionContext, input: unknown, runtime?: FinanceNativeRuntime) =>
       record(actor, input, true, runtime),
-    finalize: async (actor: AuthorizedActionContext, input: unknown, runtime?: FinanceNativeRuntime) => {
+    finalize: async (actor: AuthorizedActionContext, input: unknown, runtime?: FinanceNativeRuntime,
+      approval?: FinanceProposalCommit<FinanceNativeReceipt>) => {
       const command = FinanceNativeLegalFinalizeSchema.parse(input)
       let attachment: string | undefined
       return withPreparedSources(crm, actor, runtime, check => finalizeFinanceNativeLegalDocument(db, actor, command, {
@@ -130,7 +149,7 @@ export function financeDocumentLifecycleFor(crm: CrmProfileDeps, files: FileServ
           if (!attachment) return refuseLegal('artifact_unavailable')
           await consumeRetainedLegalCustody(ctx, id, attachment, retention, history, smtp)
         }
-      }, runtime))
+      }, runtime, approval))
     }
   }
 }
