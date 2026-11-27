@@ -32,7 +32,8 @@
     "title": "Priskirkite operacijoms kategorijas ir žymas",
     "steps": [
       "Atverkite <strong>Finansai</strong> › <strong>Nuostatos</strong>, kad pridėtumėte, pervadintumėte, archyvuotumėte ar atkurtumėte kategoriją ar žymą. Archyvuoti elementai lieka esamose operacijose ir nebegali būti priskiriami naujoms. Atverkite kategoriją ar žymą, kad pamatytumėte atitinkamas operacijas.",
-      "Skiltyje <strong>Operacijos</strong> atverkite įrašą, kad priskirtumėte kategorijas ir žymas. Norėdami jį paskirstyti tarp kategorijų, įveskite sumas, kurių suma lygi pradinei operacijos sumai su ženklu operacijos valiuta. Įraše saugoma šių pakeitimų istorija."
+      "Skiltyje <strong>Operacijos</strong> atverkite įrašą, kad priskirtumėte kategorijas ir žymas. Norėdami jį paskirstyti tarp kategorijų, įveskite sumas, kurių suma lygi pradinei operacijos sumai su ženklu operacijos valiuta. Įraše saugoma šių pakeitimų istorija.",
+      "Kategorijų ir žymų istorijoje rodomas kiekvieno naujo pakeitimo naudotojo ID."
     ]
   },
   "financeReceipts": {

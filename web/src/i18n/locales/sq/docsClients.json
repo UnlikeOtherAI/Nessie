@@ -32,7 +32,8 @@
     "title": "Kategorizoni dhe etiketoni transaksionet",
     "steps": [
       "Hapni <strong>Financat</strong> › <strong>Preferencat</strong> për të shtuar, riemërtuar, arkivuar ose rikthyer një kategori ose etiketë. Elementët e arkivuar mbeten te transaksionet ekzistuese dhe nuk mund të caktohen për transaksione të reja. Hapni një kategori ose etiketë për të parë transaksionet përkatëse.",
-      "Te <strong>Transaksionet</strong>, hapni një regjistrim për të caktuar kategoritë dhe etiketat. Për ta ndarë mes kategorive, shkruani shuma që mblidhen në shumën origjinale, duke ruajtur shenjën plus ose minus të transaksionit, në monedhën e transaksionit. Regjistrimi mban historikun e këtyre ndryshimeve."
+      "Te <strong>Transaksionet</strong>, hapni një regjistrim për të caktuar kategoritë dhe etiketat. Për ta ndarë mes kategorive, shkruani shuma që mblidhen në shumën origjinale, duke ruajtur shenjën plus ose minus të transaksionit, në monedhën e transaksionit. Regjistrimi mban historikun e këtyre ndryshimeve.",
+      "Historiku i kategorive dhe etiketave tregon ID-në e përdoruesit për çdo ndryshim të ri."
     ]
   },
   "financeReceipts": {

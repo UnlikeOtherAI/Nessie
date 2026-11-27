@@ -32,7 +32,8 @@
     "title": "Kategoriser og merk transaksjoner",
     "steps": [
       "Åpne <strong>Økonomi</strong> › <strong>Innstillinger</strong> for å legge til, gi nytt navn til, arkivere eller gjenopprette en kategori eller merkelapp. Arkiverte elementer forblir på eksisterende transaksjoner og kan ikke tilordnes på nytt. Åpne en kategori eller merkelapp for å se de tilhørende transaksjonene.",
-      "Under <strong>Transaksjoner</strong> åpner du en post for å tilordne kategorier og merkelapper. For å fordele den på flere kategorier angir du beløp som summerer til det opprinnelige beløpet med fortegn i transaksjonens valuta. Posten beholder en historikk over disse endringene."
+      "Under <strong>Transaksjoner</strong> åpner du en post for å tilordne kategorier og merkelapper. For å fordele den på flere kategorier angir du beløp som summerer til det opprinnelige beløpet med fortegn i transaksjonens valuta. Posten beholder en historikk over disse endringene.",
+      "Kategori- og tagghistorikken viser bruker-ID-en for hver nye endring."
     ]
   },
   "financeReceipts": {

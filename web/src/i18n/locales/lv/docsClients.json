@@ -32,7 +32,8 @@
     "title": "Darījumu kategorizēšana un atzīmēšana",
     "steps": [
       "Atveriet <strong>Finanses</strong> › <strong>Iestatījumi</strong>, lai pievienotu, pārdēvētu, arhivētu vai atjaunotu kategoriju vai atzīmi. Arhivētie vienumi paliek esošajos darījumos un nav pieejami jaunām piešķiršanām. Atveriet kategoriju vai atzīmi, lai redzētu atbilstošos darījumus.",
-      "Sadaļā <strong>Darījumi</strong> atveriet ierakstu, lai piešķirtu kategorijas un atzīmes. Lai to sadalītu starp kategorijām, ievadiet summas, kuru kopsumma atbilst sākotnējai summai ar zīmi darījuma valūtā. Ierakstā tiek saglabāta šo izmaiņu vēsture."
+      "Sadaļā <strong>Darījumi</strong> atveriet ierakstu, lai piešķirtu kategorijas un atzīmes. Lai to sadalītu starp kategorijām, ievadiet summas, kuru kopsumma atbilst sākotnējai summai ar zīmi darījuma valūtā. Ierakstā tiek saglabāta šo izmaiņu vēsture.",
+      "Kategoriju un birku vēsturē katrai jaunai izmaiņai ir redzams lietotāja ID."
     ]
   },
   "financeReceipts": {

@@ -28,7 +28,8 @@ export function registerFinanceCashClassificationRoutes(app: FastifyInstance, de
     const params = parse(FinanceCashClassificationParamsSchema, request.params, reply)
     if (!params) return
     const query = parse(FinanceCashClassificationQuerySchema, request.query, reply)
-    if (query) return readCashClassification(deps.prisma, actor, { entryId: params.id, before: query.before })
+    if (query) return readCashClassification(deps.prisma, actor,
+      { entryId: params.id, before: query.before, attribution: query.attribution === 'true' })
   }))
   app.post(classification, (request, reply) => run(request, reply, true, async actor => {
     if (!parse(empty, request.query, reply)) return
