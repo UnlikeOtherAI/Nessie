@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computer poveže računalnik, ki ga nadzirate, z Nessie. Namestite ga pod računom operacijskega sistema, katerega datoteke in programe naj uporablja.",
+  "intro": "Namestite Nessie Computer v računalnik, ki bo opravljal delo, pod računom, ki je lastnik map in programov, ki jih želite uporabljati. Poveže se z vašo ekipo Nessie. Gostovanje same platforme Nessie je ločena poslovna nastavitev.",
   "downloads": "Prenosi",
   "guide": "Namestitev Nessie Computer",
   "macos": {
@@ -9,19 +9,53 @@
   },
   "windows": {
     "heading": "Nessie Computer za Windows",
-    "body": "Zahteva Windows 10 22H2 ali novejši, x64. Odprite MSI, odobrite namestitev in odprite Nessie Computer iz menija Start. Ikona je lahko med skritimi ikonami območja za obvestila."
+    "body": "Zahteva Windows 10 22H2 ali novejši, x64. Odprite MSI in pred odobritvijo preverite, ali je izdajatelj UnlikeOtherAI s.r.o. Nessie Computer odprite v meniju Start. Njegova ikona je lahko med skritimi ikonami v območju za obvestila."
   },
-  "linux": "Prenesite ustrezen paket za Linux s strani izdaj in zaženite ukaz iz mape, v katero ste ga shranili.",
+  "linux": "Prenesite paket x64 in zaženite ukaz iz mape, kamor ste ga shranili. Nastavitev Linuxa uporablja ukazno vrstico.",
   "debianHeading": "Debian in Ubuntu",
   "fedoraHeading": "Fedora",
-  "linuxServices": "Linux storitve v ozadju zahtevajo systemd. Paketi vsebujejo izvajalno okolje; APT ali DNF namestita Git in tmux kot odvisnosti.",
+  "linuxServices": "V Fedori uporabite RPM x64. Storitve Linuxa v ozadju zahtevajo systemd. Paketi vključujejo izvajalno okolje, APT ali DNF pa namestita Git in tmux.",
   "cli": "Po namestitvi odprite nov terminal in preverite ukaz.",
   "pair": {
     "heading": "Povežite ekipo",
-    "intro": "S kodo iz aplikacije dodajte računalnik želeni ekipi v Nessie. Preden agenti začnejo delati, preverite dovoljenja. Za poslovni strežnik z lastnim naslovom kopirajte naslov iz razdelka Administracija › Računalniki.",
-    "permissions": "Nova ekipa lahko zažene aplikacije UnlikeOtherAI, Claude Code, Codex in T3 Code; vsak drug program vas najprej vpraša na računalniku, kjer odgovorite Dovoli enkrat, Vedno dovoli ali Ne dovoli. Vsaka lokalna aplikacija, nameščena na računalniku, je uporabna, dokler je ne izklopite. Mape, programi, spletna mesta in lokalne aplikacije se nastavijo samo na tem računalniku, pod Dostop, Nessie pa jih ne more spremeniti. Nessie odloča, kateri ljudje in agenti v ekipi ga smejo uporabljati. Spremembe začnejo veljati takoj, brez ponovnega zagona.",
+    "intro": "Prijavite se v Nessie in izberite ekipo, ki jo želite povezati. Če vaša organizacija gosti Nessie, odprite <strong>Skrbništvo</strong> › <strong>Računalniki</strong> › <strong>Dodaj računalnik</strong> za naslov njenega strežnika.",
+    "permissions": "V Nessie Computer izberite ekipo in odprite <strong>Dostop</strong>. Pod <strong>Mape</strong> dodajte mape, ki jih agenti potrebujejo. Pod <strong>Programi</strong> uporabite <strong>Samo ti programi</strong>, da omejite programe, ki se izvajajo kot vaš račun. Za to ekipo preglejte tudi <strong>Spletna mesta</strong> in <strong>Lokalne aplikacije</strong>. V ukazni vrstici uporabite spodnje ukaze za dostop. V Nessie na zavihkih računalnika <strong>Ljudje</strong> in <strong>Agenti</strong> določite, kdo ga lahko uporablja.",
     "next": "Nato mu dajte delo: <development>Razvoj</development> prikazuje, kako agentu omogočiti uporabo računalnika, mu poslati naloge in odgovarjati na njegove seje kodiranja. Za zagon agentov na Codexu, Claude Codeu ali modelu, ki ga gostite tam, glejte <localModels>modele UI na lastnih računalnikih</localModels>.",
-    "recovery": "Če znova dodate isto ekipo, se ohranijo njena obstoječa povezava in dovoljenja. Preklic se samodejno dokonča, ko se povezava obnovi. V sistemu Windows se Claude Code in Codex, nameščena prek npm, samodejno zaznata."
+    "steps": [
+      "V Macu ali Windowsu odprite Nessie Computer in izberite <strong>Dodaj drugo ekipo</strong>. Kopirajte osemmestno kodo. Za lasten strežnik organizacije izberite <strong>Lasten strežnik Nessie</strong> in najprej vnesite njegov naslov. V Linuxu zaženite spodnji ukaz.",
+      "V Nessie pojdite v <strong>Skrbništvo</strong> › <strong>Računalniki</strong> in izberite <strong>Dodaj računalnik</strong> ali v pogovornem oknu za povezovanje izberite <strong>Odpri Nessie za dokončanje</strong>.",
+      "Vnesite kodo in izberite <strong>Nadaljuj</strong>. Preverite ime računalnika in izbrano ekipo, nato izberite <strong>Poveži</strong>. Koda deluje enkrat in poteče po desetih minutah. Če poteče, v Nessie Computer izberite <strong>Pridobi novo kodo</strong>.",
+      "Nessie Computer pustite odprt in računalnik buden, medtem ko Nessie preizkuša povezavo. Ko vidite <strong>Računalnik povezan</strong>, preglejte prikazane mape in programe."
+    ],
+    "desktop": "Če namestitveni zavihek v Nessie Desktop v Windowsu ali Linuxu ponuja <strong>Poveži ta računalnik</strong>, ga izberite, da povežete računalnik, ki ga uporabljate."
   },
-  "startupHeading": "Zagon, stanje in posodobitve"
+  "startupHeading": "Zagon, stanje in posodobitve",
+  "reconnect": {
+    "title": "Računalnik znova povežite",
+    "text": [
+      "V Nessie odprite <computers>Računalniki</computers> in izberite napravo. Preverite njeno stanje in čas zadnje zaznave."
+    ],
+    "terms": [
+      {
+        "term": "Brez povezave",
+        "meaning": "Prebudite računalnik, preverite njegovo omrežno povezavo in odprite Nessie Computer. Izberite prizadeto ekipo. Če piše <strong>Začasno ustavljeno</strong>, izberite <strong>Nadaljuj</strong>. Če vas Nessie Computer prosi, da se <strong>Znova povežete</strong>, sledite pozivu. V Linuxu uporabite <code>nessie-computer status</code>."
+      },
+      {
+        "term": "Izklopljeno",
+        "meaning": "V Nessie odprite <strong>Izklopi ali odstrani</strong> in izberite <strong>Vklopi</strong>. Če je bil računalnik začasno ustavljen lokalno, ga nadaljujte v napravi."
+      },
+      {
+        "term": "Prekinjena povezava",
+        "meaning": "Računalnik znova povežite. Prejšnje povezave in njenih dovoljenj ni mogoče nadaljevati."
+      },
+      {
+        "term": "Težava",
+        "meaning": "Odprite Nessie Computer v prizadetem računalniku in preberite sporočilo za to ekipo. Če sprememba lokalnih nastavitev ni uspela, ob pozivu uporabite <strong>Poskusi znova</strong>."
+      }
+    ],
+    "after": [
+      "Če dodate ekipo, ki je že povezana, Nessie Computer odpre njeno obstoječo povezavo in ohrani njena dovoljenja. Če povezovanje prekličete brez povezave, lahko pogovorno okno zaprete. Preklic se konča, ko se povezava vrne."
+    ]
+  },
+  "startup": "V Macu in Windowsu uporabite <strong>Nastavitve</strong> › <strong>Odpri Nessie Computer ob prijavi</strong>, če želite, da se zažene ob prijavi. <strong>Znova zaženi ekipo, če se ustavi</strong> znova zažene prekinjeno povezavo. Ekipa, ki jo začasno ustavite, ostane ustavljena, dokler je ne nadaljujete."
 }

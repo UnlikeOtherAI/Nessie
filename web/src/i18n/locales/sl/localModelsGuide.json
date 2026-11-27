@@ -7,18 +7,18 @@
     ]
   },
   "kinds": {
-    "title": "Dve različni stvari",
+    "title": "Kje teče model",
     "text": [
-      "Na seznamu modelov izgledata podobno, vendar nista isti, razlika pa je pomembna za to, kam gredo vaši podatki."
+      "Izberite povezavo glede na to, kje želite, da model obdeluje vaše zahteve."
     ],
     "terms": [
       {
         "term": "Vaš lastni načrt UI: Codex ali Claude Code",
-        "meaning": "Codex ali Claude Code je nameščen in prijavljen na vašem računalniku. Nessie Computer mu preda vsako zahtevo, program pa jo pošlje OpenAI ali Anthropic pod vašim lastnim načrtom. Model teče v njihovem oblaku, ne na vašem računalniku. Nessie zanj ne zaračuna pristojbine in ne porablja kreditov ekipe."
+        "meaning": "V računalnik namestite Codex ali Claude Code in se prijavite. Nessie Computer zahteve preda temu programu, ki jih v okviru vašega paketa pošlje OpenAI ali Anthropic v obdelavo."
       },
       {
         "term": "Model, ki ga gostite: Ollama ali drug strežnik modela",
-        "meaning": "Uteži modela tečejo na strojni opremi, ki jo nadzirate: Ollama ali kateri koli strežnik, ki odgovarja na API za klepet OpenAI, na primer llama.cpp, LM Studio, vLLM ali Strata. Lahko je na samem računalniku ali na drugem stroju v vašem lokalnem omrežju. Zahteve gredo od Nessie Computer do tega strežnika in nikamor drugam."
+        "meaning": "Na svoji strojni opremi zaženite Ollama ali strežnik modela, združljiv z OpenAI, kot so llama.cpp, LM Studio, vLLM ali Strata. Nessie Computer zahteve pošlje neposredno temu strežniku, v istem računalniku ali lokalnem omrežju."
       }
     ],
     "after": [
@@ -29,7 +29,7 @@
     "title": "Kje ga najdete",
     "items": [
       "<strong>Admin</strong> › <strong>Modeli UI</strong> › <strong>UI na računalnikih ljudi</strong>: ali ljudje sploh smejo uporabljati UI na lastnih računalnikih. Samo lastniki in skrbniki organizacije.",
-      "Nessie Computer na računalniku, ekipa na vrhu, nato zavihek <strong>UI</strong>: Claude Code in Codex pod <strong>Na tem računalniku</strong> ter <strong>Strežniki modelov</strong>.",
+      "V Macu in Windowsu odprite Nessie Computer, izberite ekipo na vrhu in nato odprite zavihek <strong>Umetna inteligenca</strong>. Codex in Claude Code poiščite pod <strong>V tem računalniku</strong>, strežnike pa pod <strong>Strežniki modelov</strong>.",
       "Zavihek <strong>Nastavitve</strong> agenta › <strong>Model</strong>, pod <strong>Vaši računalniki</strong>: tu ga izberete.",
       "<strong>Vaše nastavitve</strong> › <strong>Povezani računi</strong> › <strong>Ponudnik sklepanja UI</strong>: lokalni modeli vsakega računalnika, z <strong>Začasno ustavi lokalne modele</strong> in <strong>Prekini povezavo z lokalnimi modeli</strong>."
     ]
@@ -39,7 +39,7 @@
     "items": [
       "Nessie Computer nameščen na računalniku in dodan ekipi, v kateri delate. Glejte <setup>Nastavitev Nessie Computer</setup>.",
       "Za načrt: Codex ali Claude Code nameščen in prijavljen na tem računalniku.",
-      "Za gostovani model: Ollama ali drug strežnik modela deluje, z modelom, ki ga želite naložen. Nessie za vas nikoli ne prenese ali zažene modela.",
+      "Pri modelu na svoji strojni opremi pred dodajanjem naslova zaženite Ollama ali svoj strežnik modela in naložite želeni model.",
       "Agent, ki ga imate v lasti. Samo lastnik računalnika lahko izbere njegov UI za svoje agente."
     ]
   },
@@ -90,7 +90,8 @@
     ],
     "after": [
       "<strong>Preveri povezave</strong> vpraša vsak strežnik znova. <strong>Upravljaj</strong> pri strežniku spremeni njegovo ime, naslov ali ključ ali pa ga odstrani.",
-      "Nessie uporablja modele, ki jih strežnik pravi, da ima, z velikostjo konteksta in podporo za slike, ki jo prijavi. Naslov mora biti pravi strežnik modela na vaši strojni opremi, ne posrednik do storitve v oblaku; Nessie te razlike ne more zaznati."
+      "Nessie uporablja modele, ki jih strežnik pravi, da ima, z velikostjo konteksta in podporo za slike, ki jo prijavi. Naslov mora biti pravi strežnik modela na vaši strojni opremi, ne posrednik do storitve v oblaku; Nessie te razlike ne more zaznati.",
+      "Če <strong>Preveri povezave</strong> še vedno kaže <strong>Brez povezave</strong>, odprite strežnik modela in preverite, ali se njegov naslov in vrata ujemajo. Pri strežniku v drugem računalniku preverite naslov iz naprave, v kateri teče Nessie Computer."
     ],
     "figure": {
       "alt": "Zavihek UI Nessie Computer z odprtim obrazcem strežnika modela: Ime, Naslov strežnika, Kje teče nastavljeno na Na tem računalniku, in neobvezen ključ API.",
@@ -187,12 +188,12 @@
   "chatgpt": {
     "title": "Povežite načrt ChatGPT",
     "text": [
-      "Nessie Computer se lahko prijavi v račun ChatGPT, ki ga imate, in uporabi njegov načrt za vaše lastne agente. Prijava in zahteve do OpenAI ostanejo na vašem računalniku. Strežnik Nessie načrtuje delo in prejema odgovore prek povezave računalnika."
+      "Če vaša nameščena Nessie Computer ponuja <strong>Dodaj paket ChatGPT</strong>, lahko povežete svoj račun ChatGPT za lastne agente. Prijava in zahteve OpenAI ostanejo v vašem računalniku. Gostovana Nessie načrtuje delo in prejema odgovore."
     ],
     "steps": [
       "Odprite Nessie Computer, izberite ekipo in odprite <strong>UI</strong>.",
       "Izberite <strong>Dodaj načrt ChatGPT</strong>. Povezavi dajte ime, ki ga prepoznate, na primer „ChatGPT OR Main“ ali „Službeni račun“.",
-      "Izberite <strong>Prijavi se s ChatGPT</strong>. Nessie Computer do različice 1.0.40 najprej zahteva potrditev opombe o terminalih in orodjih za kodiranje. Novejše različice ne sprašujejo: načrt in ta orodja delujejo hkrati.",
+      "Izberite <strong>Prijava s ChatGPT</strong> in sledite morebitni potrditvi, ki jo prikaže vaša nameščena različica.",
       "Vaš brskalnik odpre prijavo OpenAI. Izberite račun z načrtom, ki ga želite uporabiti, in dokončajte prijavo.",
       "Vrnite se v Nessie Computer. Ko načrt prikaže <strong>Prijavljen</strong>, v Nessieju odprite <strong>Vaše nastavitve</strong> › <strong>Povezani računi</strong> › <strong>Načrti UI</strong>.",
       "Poiščite svojo imenovano povezavo ChatGPT in izberite njen <strong>Model</strong>. Seznam prihaja iz računa, prijavljenega na vašem računalniku; Sol, Terra ali Luna se na primer prikažejo le, če jih ta račun ponuja."
@@ -208,37 +209,50 @@
   "dictation": {
     "title": "Lokalno narekovanje v angleščini",
     "text": [
-      "V izvorni aplikaciji Nessie odprite Admin → Modeli AI → Glas in zvok ter prenesite brezplačni angleški model. Aplikacija prikaže velikost prenosa. Govor se obdeluje v vaši napravi brez stroškov uporabe.",
-      "Za narekovanje tapnite mikrofon. Prenos se nadaljuje po zaprtju okna, dokler je Nessie odprta. Na Macu in Windowsu lahko druge aplikacije v računalniku uporabljajo lokalno narekovanje brez nastavitev: naslov in ključ za dostop preberejo iz datoteke, ki jo lahko odpre samo vaš račun. Deljenje izklopite ali ustvarite nov ključ v razdelku Druge aplikacije v Glas in zvok.",
-      "Odprite narekovanje in zgodovino za snemanje ali kopiranje shranjenega besedila. Na telefonu sledite nastavitvi tipkovnice. V napravah Apple se zgodovina sinhronizira prek iClouda, ko je na voljo; aplikacija prikazuje stanje. Sinhronizirajo se tudi izbrisi. Zvok se nikoli ne sinhronizira.",
-      "V Macu in Windows odprite uporabniški meni spodaj levo → Nessie Dictation. V Macu lahko v menijski vrstici izberete tudi Nessie → Tools → Dictation. Samostojna aplikacija Nessie Dictation deluje tudi brez računa. V računalniku odprite okno za narekovanje v razdelku Glas in zvok. Preiščite zgodovino in kliknite prepis, da ga kopirate. V nastavitvah v stranski vrstici lahko spremenite bližnjico, shranjevanje zgodovine ali deljenje z drugimi aplikacijami.",
-      "Ob prvi uporabi v računalniku izberite omogočanje v vseh aplikacijah za globalno bližnjico ali samo v Nessie. Izbiro spremenite v Narekovanje → Nastavitve → Splošno → Uporabi narekovanje v vseh aplikacijah. Na Macu odprite nastavitve dostopnosti, da dovolite pisanje v druge aplikacije. Vklop ne zažene mikrofona; dovoljenje se zahteva ob snemanju. Ta izbira velja samo za narekovanje, vgrajeno v Nessie. Samostojni Nessie Dictation vedno deluje v vseh aplikacijah in nima stikala. Za bližnjico brez črke izberite Spremeni, pritisnite Alt+Shift v Windows ali Option+Shift na Macu in spustite obe tipki.",
-      "Če želite iz telefona tipkati v računalnik, v oknu za narekovanje odprite Nastavitve → Telefon in vklopite Telefon kot tipkovnica. Izberite Pokaži kodo za seznanjanje in jo skenirajte z Nessie Dictation v telefonu v istem omrežju ali vnesite šestmestno kodo in preverite, ali telefon prikazuje enak prstni odtis. Vsaka koda velja enkrat, dve minuti. Besedilo, ki ga tipkate v telefonu, se prikaže v aplikaciji, ki jo uporabljate; na Macu najprej dovolite aplikacijo v razdelku Dostopnost. Tam lahko telefon tudi odstranite.",
-      "V iOS dodajte Nessie Dictation v Nastavitve → Splošno → Tipkovnica → Tipkovnice in omogočite poln dostop za lokalni prenos besedila. Snemajte v Nessie, vrnite se in v dveh minutah tapnite besedilo, tudi brez zgodovine. Nič se ne kopira samodejno. Tipkanje deluje brez polnega dostopa; polja za gesla uporabljajo tipkovnico Apple.",
-      "Za narekovanje brez ponovnega odpiranja Nessie v nastavitvi tipkovnice vklopite mikrofon za pet minut in se vrnite v besedilno polje. Snemajte, končajte in prekličite na tipkovnici. Mikrofon izklopite na katerem koli zaslonu. Zvok med narekovanji se zavrže; potek časa, prekinitve in zaklepanje zaslona ustavijo mikrofon.",
-      "Če se povezava prekine ali se aplikacija zapre, se prenos modela nadaljuje tam, kjer se je ustavil, ko je Nessie znova odprt. Dokončane datoteke se pred uporabo preverijo.",
-      "V Androidu vklopite Nessie Dictation v nastavitvah tipkovnice telefona in nanjo preklopite v poljubnem besedilnem polju. Tapnite Nareki, govorite in nato tapnite Ustavi in vstavi: govor se prepiše v telefonu, besedilo pa gre neposredno v polje, ne da bi odprli Nessie. Vsak narek se prikaže tudi v zgodovini aplikacije, razen če je zgodovina izklopljena. Če tipkovnica prikaže Dovoli mikrofon ali Nastavi narekovanje, ga tapnite in dokončajte v aplikaciji. Polja za gesla ne prikazujejo narekovanja ali shranjenega besedila."
+      "V izvorni aplikaciji Nessie odprite <strong>Skrbništvo</strong> › <strong>Modeli umetne inteligence</strong> › <strong>Glas in zvok</strong>. Če je v vaši napravi na voljo <strong>Lokalno narekovanje v angleščini</strong>, prenesite njegov model in ob prvem snemanju dovolite dostop do mikrofona. Za narekovanje uporabite mikrofon v pogovoru in pred pošiljanjem preglejte besedilo.",
+      "V različicah Mac in Windows z možnostjo <strong>Nessie Dictation</strong> v meniju avatarja jo izberite, da odprete okno za narekovanje. V Macu lahko pod <strong>Nessie</strong> › <strong>Orodja</strong> poiščete tudi <strong>Narekovanje</strong>. Za nastavitev lokalnega narekovanja iz brskalnika uporabite izvorno aplikacijo.",
+      "Prepoznavanje poteka v vaši napravi. Prenos se nadaljuje, dokler je aplikacija odprta, in se nadaljuje, ko jo znova odprete. Aplikacija preveri datoteke, preden model omogoči."
     ]
   },
   "article": {
-    "caption": "Angleški posnetek postane osnutek, ki ga lahko uredite. To je le ponazoritev; stran ne uporablja vašega mikrofona.",
-    "limits": "Narekujte v angleščini, kolikor dolgo potrebujete, do ene ure naenkrat. Potrebujete 64-bitno napravo z vsaj 8 GB pomnilnika in 2 GB prostega prostora. Posnetek ostane na napravi. Ko pošljete besedilo, veljajo običajna pravila pogovora.",
+    "caption": "Angleški posnetek postane osnutek, ki ga je mogoče urejati.",
+    "limits": "V aplikaciji preverite velikost prenosa in zahteve naprave. Kar pošljete, sledi običajnim pravilom dostopa pogovora.",
     "guide": "Nastavite lokalno narekovanje",
     "cta": "Prenesite Nessie"
   },
   "phoneKeyboard": {
-    "title": "Tipkovnica za računalnik",
+    "title": "Narekujte v polje za besedilo v telefonu",
     "text": [
-      "V Androidu odprite Nessie Dictation → Computer keyboard. Zaženite tipkovnico, omogočite vidnost naprave in potrdite seznanjanje v nastavitvah Bluetooth računalnika. Tukaj izberite ta računalnik. Narekujte predogled, ga preverite in izberite Type on computer.",
-      "Uporabite standardno ameriško razporeditev z izklopljenim Caps Lock. Podprti so samo tiskljivi znaki ASCII; naglasi, emodžiji in nove vrstice se zavrnejo. Cancel ustavi pošiljanje; Disconnect ali izhod iz aplikacije prekine povezavo. Pred ponovitvijo preverite delno besedilo. Fizično tipkanje na PC-ju in Macu še ni preverjeno.",
-      "iPhone ne more biti tipkovnica Bluetooth, zato namesto tega tipka prek omrežja Wi‑Fi. V računalniku odprite Nessiejevo aplikacijo za narekovanje in začnite seznanjanje telefona. V iPhonu odprite Computer keyboard in izberite Scan pairing code ali Enter code by hand: izberite računalnik, preverite, ali se prstni odtis ujema, in vnesite njegovo 6-mestno kodo. Za govor pridržite veliko tipko ali se je dotaknite za začetek in znova za konec; besedilo gre neposredno v aplikacijo v ospredju na računalniku. Forget computer odstrani seznanitev."
+      "Če vaša nameščena aplikacija Nessie ponuja <strong>Nastavitev tipkovnice</strong> v razdelku Narekovanje, prenesite model in najprej v Nessie dovolite dostop do mikrofona. Odprite <strong>Nastavitev tipkovnice</strong>, da omogočite tipkovnico.",
+      "V Androidu v nastavitvah tipkovnice telefona omogočite <strong>Nessie Dictation</strong> in jo izberite v polju za besedilo. Tapnite <strong>Narekuj</strong>, govorite, nato tapnite <strong>Ustavi in vstavi</strong>. Če vidite <strong>Dovoli mikrofon</strong> ali <strong>Nastavi narekovanje</strong>, to odprite in dokončajte nastavitev v Nessie.",
+      "V iPhonu dodajte <strong>Nessie Dictation</strong> pod <strong>Nastavitve</strong> › <strong>Splošno</strong> › <strong>Tipkovnica</strong> › <strong>Tipkovnice</strong> in za narekovanje vklopite <strong>Dovoli poln dostop</strong>. V običajnem polju za besedilo jo izberite s tipko globusa. Izberite <strong>Narekuj v Nessie</strong>, snemajte v Nessie, nato se vrnite in v dveh minutah tapnite prepis, da ga vstavite."
     ]
   },
   "dictationAppearance": "V sistemu Windows in na Macu izberite temo v razdelku Vaše nastavitve → Videz → Barve. Okno za narekovanje in vrstica za snemanje se posodobita tudi, ko sta odprta. Isto temo uporablja tudi narekovanje, ki ga odprete iz aplikacije Nessie v sistemu iOS ali Android.",
   "dictationLibrary": {
-    "title": "Zapiski, slovar in modeli",
+    "title": "Opombe, slovar in modeli",
+    "items": [
+      "V Macu ali Windowsu odprite <strong>Opombe</strong> › <strong>Nova opomba</strong>, da prepišete, kar sliši mikrofon. Izberite <strong>Ustavi in shrani</strong>, nato opombo preimenujte ali kopirajte. Opombe ostanejo v tem računalniku.",
+      "Odprite <strong>Slovar</strong> in izberite <strong>Dodaj besedo</strong>. Vnesite želeno črkovanje in po potrebi črkovanja, ki jih narekovanje običajno ustvari. Narekovanje in Opombe uporabljajo te zamenjave v tej napravi.",
+      "Pod <strong>Nastavitve</strong> › <strong>Modeli</strong> izberite <strong>Vaši jeziki</strong> in primerjajte ocene modelov. Pomislek pomeni, da meritev ni. Za združljiv model izberite <strong>Prenesi</strong>, nato <strong>Uporabi</strong>. Telefoni uporabljajo angleški model."
+    ],
     "text": [
-      "V računalniku Notes shrani prepise mikrofona: ustavite snemanje, nato zapisek preimenujte ali kopirajte. Zapiski ostanejo v napravi. Dictionary zamenja dodane zapise z izbranimi besedami. V Settings → Models izberite jezike, primerjajte izmerjene ocene, prenesite združljiv model in izberite Use. Pomišljaj pomeni, da meritev manjka. Katalog se samodejno posodablja. Telefoni trenutno ponujajo angleški model."
+      "Odprite okno za narekovanje v Macu ali Windowsu. Ta orodja uporabite, ko se prikažejo v stranski vrstici ali pod <strong>Nastavitve</strong>."
+    ]
+  },
+  "desktopDictation": {
+    "title": "Uporabite narekovanje v drugih namiznih aplikacijah",
+    "steps": [
+      "Ob prvi uporabi izberite <strong>Omogoči v kateri koli aplikaciji</strong> za globalno bližnjico ali <strong>Samo v Nessie</strong>. Pozneje jo spremenite v oknu za narekovanje pod <strong>Nastavitve</strong> › <strong>Splošno</strong> › <strong>Uporabi narekovanje v kateri koli aplikaciji</strong>.",
+      "V Macu izberite <strong>Odpri nastavitve dostopnosti</strong> in dovolite Nessie tipkanje v druge aplikacije. Če snemanje ne uspe, v sistemskih nastavitvah preverite dostop do mikrofona.",
+      "Kazalec postavite v aplikacijo, v katero želite tipkati, in uporabite bližnjico, prikazano v nastavitvah narekovanja. Če želite nastaviti bližnjico samo z modifikatorji, izberite <strong>Spremeni</strong>, pritisnite Alt+Shift v Windowsu ali Option+Shift v Macu, nato spustite obe tipki."
+    ],
+    "after": [
+      "Uporabite <strong>Zgodovina</strong>, da poiščete in kopirate prepis. Če želite spremeniti, kako dolgo se hrani, odprite <strong>Nastavitve</strong>. Na podprtih različicah Apple zaslon zgodovine pokaže, ali se besedilo sinhronizira prek iClouda. Tudi brisanja se sinhronizirajo. Zvok ostane v napravi.",
+      "V Macu in Windowsu lahko združljive lokalne aplikacije uporabljajo storitev narekovanja. V razdelku <strong>Glas in zvok</strong> › <strong>Druge aplikacije</strong> izklopite dostop ali ustvarite nov ključ."
+    ],
+    "text": [
+      "Ko v Macu ali Windowsu vidite <strong>Omogoči v kateri koli aplikaciji</strong>, lahko narekovanje nastavite v aplikaciji pri svojem kazalcu."
     ]
   }
 }

@@ -2,7 +2,14 @@
   "intro": "Ko agent uporabi brskalnik – da rezervira, naroči, objavi ali poišče nekaj na spletnem mestu –, lahko vsak korak spremljate iz pogovora, brskalnik držite v lastnem oknu, medtem ko delate kaj drugega, in kadar koli prevzamete nadzor. Agent čaka, medtem ko imate nadzor, in nadaljuje, ko ga vrnete.",
   "desktop": {
     "title": "Uporaba brskalnika Kelpie v vašem računalniku",
-    "text": "Pustite Nessie odprt v računalniku Mac ali Windows in ostanite prijavljeni. Ko agenta prosite, naj v tem računalniku brska po spletu, se Kelpie odpre v oknu aplikacije Nessie. V telefonu v sporočilo napišite ime računalnika ali ga izberite s seznama brskalnikov v pogovoru. V Macu lahko brskalnik odprete tudi v meniju za okna. Vgrajeni Kelpie uporablja isti račun UnlikeOtherAI kot Nessie."
+    "text": "Nessie pustite odprto in prijavljeno v računalniku Mac ali Windows, da lahko agent tam uporablja Kelpie. Zahtevo lahko pošljete iz druge naprave, tudi telefona. V Macu lahko Kelpie odprete tudi prek Okno → Odpri brskalnik."
+  },
+  "computer": {
+    "steps": [
+      "V polju za sporočilo odprite <strong>Izberi brskalnik</strong> in ob svojem računalniku pritisnite <strong>Uporabi</strong>. Pred pošiljanjem zahteve preverite izbrani brskalnik. Izbira velja za sporočila, ki jih pošljete v tem pogovoru.",
+      "Če računalnika ni, je brez povezave ali je odjavljen, na njem odprite Nessie ali Kelpie in se prijavite z istim računom UnlikeOtherAI. Znova odprite izbirnik in preverite, ali je računalnik na voljo. Agent potrebuje pripravljen besedilni model v tem računalniku, da lahko informacije pridobi z lokalno umetno inteligenco.",
+      "Če želite zamenjati računalnik, znova odprite izbirnik in izberite drugega. <strong>Počisti izbiro brskalnika</strong> odstrani izbiro za prihodnja sporočila. Uporabite <strong>Dejavnost v tem pogovoru</strong>, da preverite opravilo brskalnika, ali med delom pritisnite <strong>Ustavi</strong>."
+    ]
   },
   "where": {
     "title": "Kje ga najdete",
@@ -63,6 +70,21 @@
     "alt": "Okno brskalnika z besedilom „Imate nadzor“ in gumbom Vrni Adi, zelenim obrisom okoli okna in izbranim sedežem 12A na strani letalske družbe.",
     "someone": "Če vrstica pravi <strong>Nadzor ima nekdo drug</strong>, brskalnik uporablja druga oseba. <strong>Prevzemi nadzor</strong> ostane zatemnjen, dokler je ne vrne."
   },
+  "recovery": {
+    "title": "Ob izpadu povezave obnovite nadzor",
+    "items": [
+      "Če se povezava za nadzor ustavi, pritisnite <strong>Poveži znova</strong>. Preden znova poskusite zadnji klik ali besedilo, preverite stran. Nessie tega ne ponovi.",
+      "Če je nadzor potekel, znova pritisnite <strong>Prevzemi nadzor</strong>. Če nadzor drži drugo vaše okno, pritisnite <strong>Prevzemi nadzor tukaj</strong>, da ga premaknete."
+    ]
+  },
+  "handoff": {
+    "title": "Prijavite se, ko vam agent preda brskalnik",
+    "steps": [
+      "Na prijavni kartici agenta v klepetu izberite <strong>Odpri računalnik</strong>. Agentov <strong>Brskalnik</strong> se odpre in prikaže spletna mesta, na katera se morate prijaviti.",
+      "Prijavite se na vsako prikazano spletno mesto. Gesla in kode vnesite neposredno na strani.",
+      "Izberite gumb <strong>Predaj nazaj</strong> z imenom svojega agenta. S tem odgovorite na kartico, da lahko agent nadaljuje."
+    ]
+  },
   "signIn": {
     "title": "Prijave in gesla",
     "items": [
@@ -75,13 +97,34 @@
     "title": "Kaj pomenijo besede",
     "note": "Ada je ime agenta.",
     "items": [
-      { "term": "Ada ima nadzor", "meaning": "Agent dela v brskalniku. Lahko spremljate ali prevzamete nadzor." },
-      { "term": "Imate nadzor", "meaning": "Uporabljate brskalnik. Agent čaka, dokler ga ne vrnete." },
-      { "term": "Imate nadzor v drugem oknu", "meaning": "Nadzor ste prevzeli v drugem oknu ali zavihku. <strong>Prevzemi nadzor tukaj</strong> ga premakne sem." },
-      { "term": "Nadzor ima nekdo drug", "meaning": "Brskalnik uporablja druga oseba. Lahko spremljate, dokler ga ne vrne." },
-      { "term": "Nadzora nima nihče", "meaning": "Brskalnik je odprt in ga nihče ne uporablja." },
-      { "term": "Samo ogled", "meaning": "Ta brskalnik lahko spremljate, a ga ne morete uporabljati; le njegov zasebni lastnik." },
-      { "term": "Brskalnik zaprt", "meaning": "Agent je z brskalnikom končal. Okno, ki je samo svoje, se čez trenutek samo zapre." }
+      {
+        "term": "Ada ima nadzor",
+        "meaning": "Agent dela v brskalniku. Lahko spremljate ali prevzamete nadzor."
+      },
+      {
+        "term": "Imate nadzor",
+        "meaning": "Uporabljate brskalnik. Agent čaka, dokler ga ne vrnete."
+      },
+      {
+        "term": "Imate nadzor v drugem oknu",
+        "meaning": "Nadzor ste prevzeli v drugem oknu ali zavihku. <strong>Prevzemi nadzor tukaj</strong> ga premakne sem."
+      },
+      {
+        "term": "Nadzor ima nekdo drug",
+        "meaning": "Brskalnik uporablja druga oseba. Lahko spremljate, dokler ga ne vrne."
+      },
+      {
+        "term": "Nadzora nima nihče",
+        "meaning": "Brskalnik je odprt in ga nihče ne uporablja."
+      },
+      {
+        "term": "Samo ogled",
+        "meaning": "Ta brskalnik lahko spremljate, a ga ne morete uporabljati; le njegov zasebni lastnik."
+      },
+      {
+        "term": "Brskalnik zaprt",
+        "meaning": "Agent je z brskalnikom končal. Okno, ki je samo svoje, se čez trenutek samo zapre."
+      }
     ]
   },
   "good": {
