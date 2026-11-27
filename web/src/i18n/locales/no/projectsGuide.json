@@ -2,16 +2,16 @@
   "purpose": {
     "title": "Hva prosjekter er til for",
     "text": [
-      "Et prosjekt holder ett stykke arbeid fra start til slutt: tavlene og sakene, dokumentene, samtalene og dashbordene. Personer og agenter jobber i det side om side, og alle som åpner det, ser det samme bildet av hva som er gjort, hva som er forsinket og hvem som har hva."
+      "Et prosjekt samler tavlene, sakene, dokumentene, samtalene og dashbordene for ett arbeidsområde."
     ]
   },
   "where": {
     "title": "Slik finner du dem",
     "items": [
       "<strong>Prosjekter</strong> i hovednavigasjonen lister prosjektene i teamet ditt. Utvid ett for å nå dets <strong>Oversikt</strong>, <strong>Tavler</strong>, <strong>Dokumenter</strong>, <strong>Dashbord</strong> og <strong>Innstillinger</strong>.",
-      "<strong>Bla gjennom alle prosjekter</strong>, under listen, viser hvert prosjekt i organisasjonen din, også de du ikke er med i.",
+      "<strong>Bla gjennom alle prosjekter</strong> under listen viser prosjekter i det gjeldende teamet ditt, inkludert offentlige prosjekter du ikke har blitt med i.",
       "<strong>Nytt prosjekt</strong>, under listen, og <strong>Opprett ny</strong> → <strong>Prosjekt</strong> starter begge et nytt.",
-      "På en telefon åpner et trykk på et prosjekt tavlen; de andre delene ligger i samme liste."
+      "På en telefon bruker du det utvidede prosjektet i <strong>Prosjekter</strong> for å velge delen."
     ]
   },
   "before": {
@@ -36,8 +36,7 @@
   "overview": {
     "title": "Oversikten",
     "text": [
-      "<strong>Oversikt</strong> er prosjektets forside. Flisene åpner <strong>Tavler</strong>, <strong>Dokumenter</strong>, <strong>Dashbord</strong>, <strong>Kanaler</strong>, <strong>Personer</strong> og <strong>Innstillinger</strong>, hver med en kort teller: åpne saker, når dokumentene sist endret seg, hvor mange kanaler og personer det er.",
-      "Under flisene lister <strong>Ditt arbeid</strong> de åpne sakene som er tildelt deg, med tellere for <strong>Forsinket</strong>, <strong>Haster</strong>, <strong>Mislyktes</strong> og <strong>Venter på godkjenning</strong>. <strong>Siste dokumenter</strong> lister det som sist ble skrevet eller endret."
+      "<strong>Oversikt</strong> er prosjektets forside. Flisene åpner <strong>Tavler</strong>, <strong>Dokumenter</strong>, <strong>Dashbord</strong>, <strong>Kanaler</strong>, <strong>Personer</strong> og <strong>Innstillinger</strong>."
     ]
   },
   "people": {
@@ -60,8 +59,8 @@
   "visibility": {
     "title": "Offentlig eller beskyttet",
     "items": [
-      "<strong>Offentlig</strong>: alle i organisasjonen kan finne prosjektet og åpne det.",
-      "<strong>Beskyttet</strong>: bare medlemmer og administratorer kan åpne det. Alle andre ser det med et lås-ikon under <strong>Bla gjennom alle prosjekter</strong>, med navn, beskrivelse og medlemmer, slik at de vet hvem de skal spørre."
+      "<strong>Offentlig</strong> gir personer i det gjeldende teamet tilgang til prosjektet, med forbehold om tillatelsene til innholdet.",
+      "<strong>Beskyttet</strong> gir tilgang til prosjektmedlemmer og organisasjonseiere og administratorer i det gjeldende teamet. Hvis du ikke har blitt med, bruker du <strong>Søk</strong> for å slå opp prosjektet etter navn. Resultatet kan vise navnet, beskrivelsen og medlemmene, slik at du vet hvem du skal spørre."
     ],
     "after": [
       "Endre det under <strong>Innstillinger</strong> → <strong>Generelt</strong> → <strong>Synlighet</strong>. Siden sier hva endringen betyr så snart du gjør den."
@@ -77,7 +76,7 @@
   "docs": {
     "title": "Dokumenter, samtaler og dashbord",
     "items": [
-      "<strong>Dokumenter</strong> er prosjektets eget dokumentområde: notater, spreadsheets, filer og mapper. Alle som kan åpne prosjektet, kan lese dem, og agenter som jobber med prosjektets saker, kan bruke dem.",
+      "Velg <strong>Dokumenter</strong> under prosjektet i sidemenyen eller fra prosjektets <strong>Oversikt</strong>-flis for å bla gjennom notater, regneark, filer og mapper. Se <documents>Dokumenter</documents> for å arbeide med dem.",
       "<strong>Kanaler</strong> på oversikten åpner prosjektets travleste samtale. For å legge til en, gå til <strong>Kanaler</strong> i hovednavigasjonen, åpne menyen på prosjektets rad og velg <strong>Legg til kanal i prosjekt</strong>.",
       "<strong>Dashbord</strong> viser live tall fra tjenestene prosjektet kobler til. Start et fra et <strong>Tomt dashbord</strong>, eller beskriv hva du vil ha med <strong>Spør Dashboard Designer</strong>; se <dashboards>Dashbord</dashboards>."
     ]
@@ -85,7 +84,7 @@
   "general": {
     "title": "Navn, beskrivelse og bilde",
     "text": [
-      "<strong>Innstillinger</strong> → <strong>Generelt</strong> holder prosjektets <strong>Navn</strong>, <strong>Beskrivelse</strong> og <strong>Prosjektbilde</strong>: en emoji eller et opplastet foto. Endringer lagres etter hvert som du gjør dem. Alle i organisasjonen kan lese navnet, beskrivelsen og medlemmene, selv for et beskyttet prosjekt."
+      "Under <strong>Innstillinger</strong> → <strong>Generelt</strong> endrer du prosjektets <strong>Navn</strong>, <strong>Beskrivelse</strong> eller <strong>Prosjektbilde</strong>. Velg en emoji eller last opp et bilde. Endringene lagres mens du gjør dem."
     ]
   },
   "shortcut": {
@@ -95,7 +94,8 @@
       "Slå på <strong>Legg til i sidemenyen/fanelinjen</strong>."
     ],
     "after": [
-      "Prosjektet har nå sin egen plass i sidemenyen din, eller i fanelinjen på en telefon, med bildet sitt. Snarveien er din alene: den endrer ingen andres navigasjon, og du trenger ikke å kunne redigere prosjektet for å legge den til. Et prosjekt som er arkivert, eller som du ikke lenger kan åpne, forsvinner fra den."
+      "Prosjektet får sin egen oppføring i sidemenyen eller telefonens fanelinje. Slå av bryteren for å fjerne den, eller endre rekkefølgen under <strong>Utseende</strong> → <strong>Seksjoner</strong>. På en telefon kontrollerer du <strong>Mer</strong> hvis fanelinjen er full.",
+      "Alle som kan åpne prosjektet, kan angi sin egen snarvei. Et arkivert prosjekt eller et prosjekt du mister tilgangen til, forsvinner fra navigasjonen din."
     ]
   },
   "archive": {
@@ -151,5 +151,13 @@
       "alt": "En dialog med tittelen Arkiver Vårmeny-lansering? som forklarer at alt fortsatt kan bla i, men at ingen kan redigere, med knappene Avbryt og Arkiver prosjekt.",
       "caption": "Arkivering holder alt lesbart."
     }
+  },
+  "activity": {
+    "title": "Finn nylig arbeid og dokumenter",
+    "items": [
+      "Åpne <strong>Oversikt</strong> og se under flisene. <strong>Ditt arbeid</strong> viser åpne saker som er tildelt deg. Hvis du ikke har noen, viser listen <strong>Å gjøre</strong>-saker hvis det finnes noen, og deretter <strong>Åpent arbeid</strong>.",
+      "Velg en sak for å åpne den på sin egen tavle. Bruk tavlenavnene over listen for å se resten av arbeidet. Antall <strong>Forfalt</strong>, <strong>Haster</strong>, <strong>Mislyktes</strong> og <strong>Venter på godkjenning</strong> markerer arbeid som trenger oppmerksomhet.",
+      "<strong>Siste dokumenter</strong> viser de sist endrede dokumentene. Velg ett for å åpne det, eller velg <strong>Dokumenter</strong> for å bla gjennom prosjektets mapper."
+    ]
   }
 }

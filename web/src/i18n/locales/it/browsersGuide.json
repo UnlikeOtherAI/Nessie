@@ -2,7 +2,14 @@
   "intro": "Quando un agente usa un browser — per prenotare, ordinare, pubblicare o cercare qualcosa su un sito web — puoi seguire ogni passaggio dalla conversazione, tenere il browser in una finestra a parte mentre fai altro e prendere il controllo in qualsiasi momento. L’agente attende mentre hai il controllo e riprende quando glielo restituisci.",
   "desktop": {
     "title": "Usare Kelpie sul computer",
-    "text": "Lascia Nessie aperta sul Mac o sul PC Windows e mantieni l’accesso. Quando chiedi a un agente di navigare su quel computer, Kelpie si apre in una finestra di Nessie. Dal telefono, indica il nome del computer nel messaggio o selezionalo dal menu dei browser della conversazione. Sul Mac puoi anche scegliere Finestra → Apri il browser. Kelpie usa l’account UnlikeOtherAI con cui hai effettuato l’accesso a Nessie."
+    "text": "Lascia Nessie aperta e autenticata sul tuo Mac o PC Windows per permettere all'agente di usare Kelpie lì. Puoi inviare la richiesta da un altro dispositivo, incluso il tuo telefono. Su Mac, puoi anche aprire Kelpie da Window → Open Browser."
+  },
+  "computer": {
+    "steps": [
+      "Nella casella del messaggio, apri <strong>Scegli un browser</strong> e premi <strong>Usa</strong> accanto al tuo computer. Controlla il browser selezionato prima di inviare la richiesta. La scelta si applica ai messaggi che invii in quella conversazione.",
+      "Se il tuo computer è mancante, offline o non autenticato, apri Nessie o Kelpie su di esso e autentica con lo stesso account UnlikeOtherAI. Riapri il picker per verificare se il computer è disponibile. L'agente ha bisogno di un modello di testo pronto su quel computer per estrarre informazioni con l'AI locale.",
+      "Per cambiare computer, riapri il picker e scegli un altro. <strong>Cancella scelta browser</strong> rimuove la selezione per i messaggi futuri. Usa <strong>Attività in questa conversazione</strong> per controllare un lavoro del browser o premi <strong>Stop</strong> mentre è in corso."
+    ]
   },
   "where": {
     "title": "Dove trovarlo",
@@ -63,6 +70,21 @@
     "alt": "La finestra del browser con «Hai il controllo» e un pulsante Restituisci a Ada, un contorno verde attorno alla finestra, e il posto 12A scelto sulla pagina della compagnia aerea.",
     "someone": "Se la riga dice <strong>Qualcun altro ha il controllo</strong>, un’altra persona sta usando il browser. <strong>Prendi il controllo</strong> resta disattivato finché non lo restituisce."
   },
+  "recovery": {
+    "title": "Ripristina i controlli se la connessione si interrompe",
+    "items": [
+      "Se la connessione di controllo si interrompe, premi <strong>Riconnetti</strong>. Controlla la pagina prima di riprovare l'ultimo clic o testo. Nessie non lo riesegue.",
+      "Se il controllo è scaduto, premi <strong>Prendi il controllo</strong> di nuovo. Se un'altra finestra tua detiene il controllo, premi <strong>Prendi il controllo qui</strong> per spostarlo."
+    ]
+  },
+  "handoff": {
+    "title": "Autentica quando l'agente ti lascia il browser",
+    "steps": [
+      "Sulla scheda di autenticazione dell'agente in chat, scegli <strong>Apri computer</strong>. Il <strong>Browser</strong> dell'agente si apre e elenca i siti che richiedono che tu ti autentichi.",
+      "Autentica su ogni sito mostrato. Inserisci password e codici direttamente sulla pagina.",
+      "Scegli il pulsante <strong>Rimetti a</strong> con il nome del tuo agente. Questo risponde alla scheda così l'agente può continuare."
+    ]
+  },
   "signIn": {
     "title": "Accessi e password",
     "items": [
@@ -75,13 +97,34 @@
     "title": "Il significato dei termini",
     "note": "Ada è il nome dell’agente.",
     "items": [
-      { "term": "Ada ha il controllo", "meaning": "L’agente sta lavorando nel browser. Puoi osservare, oppure prendere il controllo." },
-      { "term": "Hai il controllo", "meaning": "Stai usando il browser. L’agente attende finché non lo restituisci." },
-      { "term": "Hai il controllo in un’altra finestra", "meaning": "Hai preso il controllo in un’altra finestra o scheda. <strong>Prendi il controllo qui</strong> lo sposta su questa." },
-      { "term": "Qualcun altro ha il controllo", "meaning": "Un’altra persona sta usando il browser. Puoi osservare finché non lo restituisce." },
-      { "term": "Nessuno ha il controllo", "meaning": "Il browser è aperto e nessuno lo sta usando." },
-      { "term": "Solo visualizzazione", "meaning": "Puoi osservare questo browser ma non usarlo; può farlo solo il suo proprietario privato." },
-      { "term": "Browser chiuso", "meaning": "L’agente ha finito con il browser. Una finestra propria si chiude da sola poco dopo." }
+      {
+        "term": "Ada ha il controllo",
+        "meaning": "L’agente sta lavorando nel browser. Puoi osservare, oppure prendere il controllo."
+      },
+      {
+        "term": "Hai il controllo",
+        "meaning": "Stai usando il browser. L’agente attende finché non lo restituisci."
+      },
+      {
+        "term": "Hai il controllo in un’altra finestra",
+        "meaning": "Hai preso il controllo in un’altra finestra o scheda. <strong>Prendi il controllo qui</strong> lo sposta su questa."
+      },
+      {
+        "term": "Qualcun altro ha il controllo",
+        "meaning": "Un’altra persona sta usando il browser. Puoi osservare finché non lo restituisce."
+      },
+      {
+        "term": "Nessuno ha il controllo",
+        "meaning": "Il browser è aperto e nessuno lo sta usando."
+      },
+      {
+        "term": "Solo visualizzazione",
+        "meaning": "Puoi osservare questo browser ma non usarlo; può farlo solo il suo proprietario privato."
+      },
+      {
+        "term": "Browser chiuso",
+        "meaning": "L’agente ha finito con il browser. Una finestra propria si chiude da sola poco dopo."
+      }
     ]
   },
   "good": {

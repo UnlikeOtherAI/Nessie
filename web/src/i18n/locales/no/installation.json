@@ -1,7 +1,7 @@
 {
   "needs": {
-    "heading": "Dette trenger du før du begynner",
-    "intro": "Denne veiledningen er for bedriftskunder som installerer Nessie-plattformen på organisasjonens infrastruktur. For å la agenter arbeide på din egen maskin, <computers>installer Nessie Computer</computers> og koble den til teamet ditt i stedet. Bedriftsinstallasjoner trenger følgende tjenester. Skriv til <email/> for å sette opp en installasjon med vår støtte.",
+    "heading": "Host plattformen på bedriftsinfrastruktur",
+    "intro": "Bedriftskunder kan distribuere Nessie-plattformen på organisasjonens infrastruktur. For hjelp med distribusjon kan du skrive til <email/>. Hvis du vil la agenter arbeide på din egen maskin, <computers>installerer du Nessie Computer</computers> og kobler den til teamet ditt.",
     "items": [
       "<strong>PostgreSQL med <code>pgvector</code>.</strong> Dette er påkrevd og kan ikke erstattes: migreringene kjører <code>CREATE EXTENSION vector</code> og oppretter <code>vector(1024)</code>-kolonner. Produksjon bruker <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 og pnpm.</strong> Alle Dockerfile-filer i <code>infrastructure/docker/</code> bygger på <code>node:22-slim</code>, og repositoriet låser pakkebehandleren i rotens <code>package.json</code> (<code>pnpm@10.22.0</code>).",
@@ -94,12 +94,13 @@
   "signIn": {
     "mobileLaunch": "Når du åpner Nessie på en telefon eller et nettbrett, vises en illustrasjon med bånd mens appen starter.",
     "heading": "Logge inn",
-    "intro": "Nessie autentiserer personer gjennom UnlikeOtherAI, som også administrerer organisasjons- og teamstrukturen. Innloggingssiden for administrasjon viser én «Login / Register»-knapp. Hvis Nessie ber deg logge inn når du åpner appen på telefonen, bruker du kontoen du allerede har.",
+    "intro": "På en telefon eller et nettbrett bruker du den samme UnlikeOtherAI-kontoen som du bruker med Nessie Cloud i nettleseren.",
     "flow": "Integrasjonen bruker en config-JWT-flyt, ikke standard OIDC: API-et serverer et signert RS256-konfigurasjonsdokument på <code>GET /api/auth/sso/config</code> og tilhørende JWKS på <code>GET /.well-known/jwks.json</code>, begge på API-verten. Oppsettet gjøres én gang: Generer et RSA-2048-nøkkelpar og sett <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> og <code>UOA_CONTACT_EMAIL</code>. Klikk på knappen én gang for å sende en integrasjonsforespørsel. Når den godkjennes, sendes en engangslenke med klienthemmeligheten til kontaktadressen. Sett <code>UOA_CLIENT_SECRET</code> og start API-et på nytt. <code>kid</code> må være unik per domene.",
     "iphoneDuo": "Brett ut og snu iPhone Duo for å bruke Nessie i stående eller liggende format. Den ytre skjermen forblir i stående format. Alle tilgjengelige seksjoner vises i sidefeltet på begge skjermene.",
     "switchHeading": "Bytte team",
     "switchSteps": "Velg teamikonet i Nessie, og velg deretter et team fra listen. Nessie bruker den gjeldende påloggingen når du bytter team. Hvis teamet krever en ny pålogging, åpner Nessie påloggingssiden. En hake viser hvilket team du er i.",
-    "switchRecovery": "Vent til fremdriftslinjen forsvinner før du logger inn eller prøver igjen. Hvis du får en tilkoblingsfeil, vent litt og prøv å åpne teamet igjen. Logg bare inn på nytt når Nessie ber deg om det. Hvis teamet ikke er tilgjengelig, be organisasjonens administrator om å kontrollere tilgangen din."
+    "switchRecovery": "Vent til fremdriftslinjen forsvinner før du logger inn eller prøver igjen. Hvis du får en tilkoblingsfeil, vent litt og prøv å åpne teamet igjen. Logg bare inn på nytt når Nessie ber deg om det. Hvis teamet ikke er tilgjengelig, be organisasjonens administrator om å kontrollere tilgangen din.",
+    "enterpriseHeading": "Konfigurer enkel pålogging med UnlikeOtherAI"
   },
   "domain": {
     "heading": "Bruke et domene med TLS",
@@ -136,5 +137,25 @@
     "cloud": "For en administrert skytjeneste inneholder repositoriet et Terraform-oppsett i <code>infrastructure/terraform/</code> for Google Cloud: API-et som en Cloud Run-tjeneste med minst én instans – det har en vedvarende Postgres <code>LISTEN</code>-klient og kjører vedlikehold, så skalering til null stopper sanntidslevering – arbeideren som en Cloud Run-arbeiderpool fordi den ikke binder noen port og en Service aldri ville blitt klar, en migreringsjobb som styrer hver utrulling, Cloud SQL for PostgreSQL 17 og en GCS-bøtte via den S3-kompatible lagringen.",
     "unwalked": "<strong>Dette oppsettet er skrevet, men ikke prøvd.</strong> Repositoriet sier det tydelig, og det gjør også denne siden: Det finnes ikke noe Google Cloud-prosjekt for det, ingenting i oppsettet er planlagt eller brukt mot et faktisk prosjekt, flerdelt opplasting til GCS er ikke testet mot en faktisk bøtte, ressurstypen for arbeiderpool er ikke validert, og antallet betrodde proxyhopp er en plassholder som må måles. Administrasjonsgrensesnittet og det offentlige nettstedet er ikke modellert der. Bruk dette som et utgangspunkt du selv kontrollerer, ikke som en støttet installasjon.",
     "dataPage": "Hvor dataene i en installasjon ligger, hva programvaren lagrer og hva den bevisst ikke lagrer, beskrives på en egen side: <eu>Laget i EU og hvor dataene dine ligger</eu>."
+  },
+  "hosted": {
+    "title": "Kom i gang med Nessie Cloud",
+    "text": [
+      "Bruk Nessie Cloud i nettleseren. Hvis noen har invitert deg til et eksisterende team, begynner du med invitasjonen deres."
+    ],
+    "steps": [
+      "Velg <signIn><strong>Logg inn</strong></signIn> på Nessie-nettstedet, eller åpne invitasjonen din.",
+      "Logg inn gjennom UnlikeOtherAI. Hvis du ble invitert, bruker du kontoen som samsvarer med invitasjonen.",
+      "Åpne teamet du vil arbeide i. Bruk teamikonet for å kontrollere hvilket team som er valgt."
+    ],
+    "after": [
+      "Hvis du vil starte en separat organisasjon fra Nessie, åpner du teammenyen og velger <strong>Legg til et team eller en familie</strong>. Velg <strong>Ny organisasjon</strong>, fyll ut detaljene og velg <strong>Opprett organisasjon</strong>. <people>Veiledningen om personer</people> forklarer hvordan du inviterer lagkamerater."
+    ]
+  },
+  "hostedRecovery": {
+    "title": "Finn teamet du ble invitert til",
+    "text": [
+      "Hvis du ikke kan se teamet etter innlogging, kontrollerer du at du brukte den inviterte kontoen og åpner den opprinnelige invitasjonen på nytt. Hvis du fortsatt ikke kommer inn, ber du personen som inviterte deg, kontrollere adressen og teamtilgangen din."
+    ]
   }
 }
