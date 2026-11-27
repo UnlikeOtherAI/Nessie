@@ -61,7 +61,7 @@
       "A short document that says what you sell and what you may claim: products, what they do, and what not to promise. The agent's messages should say nothing that is not in it.",
       "The team's CRM. See <crm>Contacts and the CRM</crm>.",
       "An email channel or phone number in Clients that the messages will leave from. See <channels>Customer channels</channels>.",
-      "An organisation owner or admin to hand, for the tools that only they can grant."
+      "Someone who can create agents in the selected team, a channel manager to add the agent, and an owner or admin for any restricted tools."
     ]
   },
   "hire": {
@@ -71,11 +71,11 @@
     ],
     "steps": [
       "Open <strong>Admin</strong> › <strong>Agent Store</strong> and, under <strong>Provided by Nessie</strong>, press <strong>Hire</strong> on the <strong>Sales Director</strong> card.",
-      "On its page, work through <strong>Getting started</strong>: add it to a project’s conversation, give it a role on a Clients channel, let it run research and let it read client records. Each row opens the place where that is set.",
+      "On its page, work through <strong>Getting started</strong>. Add it to a project’s conversation, give it a role on a Clients channel, and allow research and access to client records. Some rows have a switch. Others open the relevant settings or say who can help.",
       "Then give it the list in Docs and the job, as in the steps below."
     ],
     "after": [
-      "Until Nessie has published the sales method, the card says the Sales Director is not available yet, and it cannot be hired. More on hiring and each row: <hire>Hire an agent Nessie provides</hire>."
+      "If the card says the Sales Director is unavailable, create a shared agent using the next section. See <hire>Hire an agent Nessie provides</hire> for the hiring requirements."
     ]
   },
   "create": {
@@ -166,12 +166,22 @@
     ],
     "after": [
       "Words wrong? <strong>Send back to agent…</strong> with a note. The agent reads it with <strong>Read The Outbox</strong> and returns a rewrite marked <strong>Rewritten</strong>.",
-      "Evidence wrong, such as the wrong row or the wrong company? A rewrite changes only the subject, the text and the reason, not the evidence. Press <strong>Skip</strong>, tell the agent what was wrong, and ask it to prepare a replacement as a new request, saying in its reason which message it replaces. The old request already holds that address and will not take it twice. A skipped message stays under <strong>Skipped</strong>; it is set aside, not deleted."
+      "Evidence wrong, such as the wrong row or the wrong company? A rewrite changes the subject, text and reason. To replace the evidence, press <strong>Skip</strong> and ask the agent for a replacement in a new request. Ask it to name the old message in its reason. The old request already holds that address, and the old draft stays under <strong>Skipped</strong>.",
+      "When the customer replies, open their conversation in <strong>Clients</strong> to <followUp>prepare your follow-up in the Outbox</followUp>."
     ],
     "figure": {
       "alt": "The Outbox: prepared emails to review on the left, one open on the right with the email first, then why the agent chose that person, what it found and its evidence.",
       "caption": "Each prepared message shows the agent's reasons and evidence. Skip, Send back to agent…, Schedule… and Send email are all the person's."
     }
+  },
+  "recovery": {
+    "title": "When the agent cannot finish",
+    "items": [
+      "If the agent cannot open the spreadsheet, check that you selected the right team, shared its folder under <strong>Agents with access</strong>, and enabled <strong>Knowledge base</strong> and <strong>Spreadsheets</strong>. On the agent’s <strong>Access</strong> tab, use <strong>Check access</strong> before trying one row again.",
+      "If <strong>Getting started</strong> says the channel role needs renewing, ask that channel’s manager to renew it. If the agent can read client records but cannot save its findings, check the CRM tools for creating and updating records and the requesting person’s access.",
+      "If an email is ready but <strong>Send email</strong> is unavailable, ask someone who can answer on the channel to review it. For a <strong>Read only</strong> email channel, activate sending before trying again.",
+      "After a partial run, check the saved CRM records and the Outbox before restarting. Tell the agent which rows are still outstanding and reuse the original request for those rows if it is still available."
+    ]
   },
   "learn": {
     "title": "Correct it once, and keep the lesson",
@@ -239,7 +249,6 @@
     "title": "Good to know",
     "items": [
       "Preparing sends nothing. Everyone in the team can read the Outbox, but only a person who can answer on that channel can send its messages.",
-      "<strong>Check access</strong> on the agent's <strong>Access</strong> tab says in plain words what it can reach and why.",
       "The agent's research runs on its model and uses your team's credits, unless its model runs on a computer of yours: see <localModels>AI models on your own computers</localModels>.",
       "Outbox messages are for one person each. To send the same message to a whole list, use an outreach batch: see <outreach>Outreach and the Outbox</outreach>.",
       "The agent reads the Outbox of its channels in every list, including what was sent, whether it arrived and whether the customer wrote back. Its scheduled work can read Clients too, so a weekly review needs nobody present. Client records in scheduled work are read as the person who created the schedule.",
