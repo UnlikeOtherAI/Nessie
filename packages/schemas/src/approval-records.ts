@@ -47,6 +47,11 @@ export const APPROVAL_ACTIONS = {
   clientsRecordApply: 'clients.record.apply',
   /** A connected program asks the named person to post an exact receipt. */
   financeCashPostReceipt: 'finance.cash.post_receipt',
+  financeCashOpenAccount: 'finance.cash.open_account',
+  financeCashPostEntry: 'finance.cash.post_entry',
+  financeCashTransfer: 'finance.cash.transfer',
+  financeCashReverseEntry: 'finance.cash.reverse_entry',
+  financeCashVoidReceipt: 'finance.cash.void_receipt',
   financeGeneralLedgerSetup: 'finance.general_ledger.setup',
   financeGeneralLedgerAccount: 'finance.general_ledger.account',
   financeGeneralLedgerPost: 'finance.general_ledger.post',
@@ -57,7 +62,10 @@ export type ApprovalAction = (typeof APPROVAL_ACTIONS)[keyof typeof APPROVAL_ACT
 
 /** Finance proposals complete inside their owning economic transaction. */
 export const FINANCE_PROPOSAL_APPROVAL_ACTIONS = [
-  APPROVAL_ACTIONS.financeCashPostReceipt, APPROVAL_ACTIONS.financeGeneralLedgerSetup,
+  APPROVAL_ACTIONS.financeCashPostReceipt, APPROVAL_ACTIONS.financeCashOpenAccount,
+  APPROVAL_ACTIONS.financeCashPostEntry, APPROVAL_ACTIONS.financeCashTransfer,
+  APPROVAL_ACTIONS.financeCashReverseEntry, APPROVAL_ACTIONS.financeCashVoidReceipt,
+  APPROVAL_ACTIONS.financeGeneralLedgerSetup,
   APPROVAL_ACTIONS.financeGeneralLedgerAccount, APPROVAL_ACTIONS.financeGeneralLedgerPost,
   APPROVAL_ACTIONS.financeGeneralLedgerReverse, APPROVAL_ACTIONS.financeGeneralLedgerClose,
 ] as const

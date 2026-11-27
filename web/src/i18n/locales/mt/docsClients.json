@@ -25,7 +25,8 @@
     "steps": [
       "Iftaħ <strong>Finanzi</strong> › <strong>Kontijiet</strong> u agħżel <strong>Żid kont</strong>. Daħħal l-isem, il-munita, id-data tal-bidu u l-bilanċ tal-bidu. Uża kont attiv għal entrati ġodda.",
       "Iftaħ kont biex tirrevedi t-tranżazzjonijiet tiegħu. Issettja <strong>Sa</strong> biex tara l-bilanċ sa dik id-data tar-reġistrazzjoni. Agħżel <strong>Immaniġġja l-kont</strong> biex tbiddel l-isem, tarkivja jew terġa' tattiva. Qabel tarkivja, ittemm l-iskedi li jibqgħu. Il-kont iżomm l-istorja u l-bilanċ tiegħu.",
-      "Mill-kont jew mit-<strong>Tranżazzjonijiet</strong>, iftaħ l-entrata li trid tikkoreġi. Qabel xejn, neħħi kwalunkwe qbil ma' dikjarazzjoni bankarja, u iċċekkja ż-żewġ kontijiet għal trasferiment. Agħżel <strong>Ibbilanċja t-tranżazzjoni</strong> jew <strong>Ibbilanċja t-trasferiment</strong> u daħħal id-data u r-raġuni. Ibbilanċjar ifisser kontro-entrata li tikkanċella l-effett tal-entrata oriġinali, u ibbilanċjar ta' trasferiment jagħmel dan għaż-żewġ entrati. Jekk it-tranżazzjoni ġejja minn riċevuta, iftaħ ir-riċevuta biex tikkoreġiha."
+      "Mill-kont jew mit-<strong>Tranżazzjonijiet</strong>, iftaħ l-entrata li trid tikkoreġi. Qabel xejn, neħħi kwalunkwe qbil ma' dikjarazzjoni bankarja, u iċċekkja ż-żewġ kontijiet għal trasferiment. Agħżel <strong>Ibbilanċja t-tranżazzjoni</strong> jew <strong>Ibbilanċja t-trasferiment</strong> u daħħal id-data u r-raġuni. Ibbilanċjar ifisser kontro-entrata li tikkanċella l-effett tal-entrata oriġinali, u ibbilanċjar ta' trasferiment jagħmel dan għaż-żewġ entrati. Jekk it-tranżazzjoni ġejja minn riċevuta, iftaħ ir-riċevuta biex tikkoreġiha.",
+      "Irrevedi t-talbiet mill-programmi konnessi f’<strong>Approvazzjonijiet tal-ktieb tal-flus</strong>."
     ]
   },
   "financeCategories": {
@@ -41,7 +42,8 @@
     "steps": [
       "Iftaħ <strong>Finanzi</strong> › <strong>Riċevuti</strong>. Żid il-fornitur jekk ikun meħtieġ, imbagħad agħżel <strong>Żid riċevuta</strong> u eħmeż il-PDF, JPEG jew PNG oriġinali, sa 5 MiB. Daħħal l-ammont u l-munita kif jidhru fuq ir-riċevuta.",
       "Iftaħ ir-riċevuta mħażna u agħżel <strong>Irrekord spiża</strong>. Agħżel kont attiv fl-istess munita tar-riċevuta u daħħal id-data attwali tal-ħlas. Tista' tniżżel l-oriġinal mir-riċevuta.",
-      "Biex tikkoreġi riċevuta ppostjata, neħħi l-ebda qbil ma' dikjarazzjoni bankarja mit-tranżazzjoni tagħha qabel xejn. Iftaħ ir-riċevuta, agħżel <strong>Annulla riċevuta</strong> u agħti raġuni u data tal-korrezzjoni. Kemm l-oriġinal kif ukoll il-korrezzjoni jibqgħu fl-<strong>Istorja tar-riċevuti</strong>."
+      "Biex tikkoreġi riċevuta ppostjata, neħħi l-ebda qbil ma' dikjarazzjoni bankarja mit-tranżazzjoni tagħha qabel xejn. Iftaħ ir-riċevuta, agħżel <strong>Annulla riċevuta</strong> u agħti raġuni u data tal-korrezzjoni. Kemm l-oriġinal kif ukoll il-korrezzjoni jibqgħu fl-<strong>Istorja tar-riċevuti</strong>.",
+      "Irrevedi t-talbiet mill-programmi konnessi f’<strong>Approvazzjonijiet tal-ktieb tal-flus</strong>."
     ],
     "after": [
       "Amministratur jista’ jagħti permessi separati biex jiżdiedu u jiġu editjati l-irċevuti, jiġu rreġistrati l-ispejjeż jew jiġu annullati l-irċevuti. Jekk il-Finanzi joffru li jerġgħu jiftħu duplikat, jiftħu l-irċevuta li tellajt int.",

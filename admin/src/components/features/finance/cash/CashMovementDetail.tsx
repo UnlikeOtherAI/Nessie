@@ -10,6 +10,7 @@ import { CashTransactionClassification } from './CashTransactionClassification'
 import { CashFacts } from './CashFacts'
 import { CashReceiptMatching } from './CashReceiptMatching'
 import { CashForm } from './CashForm'
+import { CashEffectProposals } from './CashEffectProposals'
 
 export function CashMovementDetail({ id }: { id: string }) {
   const { t, i18n } = useTranslation('finance')
@@ -37,6 +38,8 @@ export function CashMovementDetail({ id }: { id: string }) {
           : reviewReceipt && canLink ? <CashReceiptMatching source="entry" id={id} canUse={query.canUse}
             onCancel={() => setReviewReceipt(false)} onSaved={() => { setReviewReceipt(false); query.refetch() }} />
           : <>
+            <CashEffectProposals target="transaction" entryId={entry.id} canUse={query.canUse}
+              canApprove={canReverse()} onCompleted={query.refetch} />
             <CashFacts model={model.facts} />
             <CashTransactionClassification entryId={id} />
             {write && !entry.canReverse && !entry.receiptId && !entry.reversedById && !entry.reversesId ?

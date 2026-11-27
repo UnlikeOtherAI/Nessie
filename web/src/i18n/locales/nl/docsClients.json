@@ -25,7 +25,8 @@
     "steps": [
       "Open <strong>Financiën</strong> › <strong>Rekeningen</strong> en kies <strong>Rekening toevoegen</strong>. Vul de naam, valuta, openingsdatum en het beginsaldo in. Gebruik voor nieuwe boekingen een actieve rekening.",
       "Open een rekening om de transacties te bekijken. Stel <strong>Tot en met</strong> in om het saldo op die boekingsdatum te zien. Kies <strong>Rekening beheren</strong> om de rekening te hernoemen, te archiveren of weer te activeren. Beëindig de resterende schema's voordat je archiveert. De rekening behoudt haar geschiedenis en saldo.",
-      "Open vanuit de rekening of via <strong>Transacties</strong> de boeking die je wilt corrigeren. Verwijder eerst een eventuele koppeling met een bankafschrift en controleer bij een overboeking beide rekeningen. Kies <strong>Transactie storneren</strong> of <strong>Overboeking storneren</strong> en vul de datum en reden in. Bij het storneren van een overboeking worden beide boekingen gecompenseerd. Komt de transactie uit een bon, open dan de bon om die te corrigeren."
+      "Open vanuit de rekening of via <strong>Transacties</strong> de boeking die je wilt corrigeren. Verwijder eerst een eventuele koppeling met een bankafschrift en controleer bij een overboeking beide rekeningen. Kies <strong>Transactie storneren</strong> of <strong>Overboeking storneren</strong> en vul de datum en reden in. Bij het storneren van een overboeking worden beide boekingen gecompenseerd. Komt de transactie uit een bon, open dan de bon om die te corrigeren.",
+      "Beoordeel aanvragen van gekoppelde programma’s onder <strong>Kasboekgoedkeuringen</strong>."
     ]
   },
   "financeCategories": {
@@ -41,7 +42,8 @@
     "steps": [
       "Open <strong>Financiën</strong> › <strong>Bonnen</strong>. Voeg indien nodig de leverancier toe, kies daarna <strong>Bon toevoegen</strong> en voeg het origineel als PDF, JPEG of PNG toe, tot 5 MiB. Vul het bedrag en de valuta in zoals die op de bon staan.",
       "Open de opgeslagen bon en kies <strong>Uitgave boeken</strong>. Selecteer een actieve rekening in de valuta van de bon en vul de werkelijke betaaldatum in. Je kunt het origineel downloaden via de bon.",
-      "Om een geboekte bon te corrigeren, verwijder je eerst de koppeling met een bankafschriftregel bij de transactie. Open de bon, kies <strong>Bon ongeldig maken</strong> en geef een reden en correctiedatum op. Het origineel en de correctie blijven staan in de <strong>Bongeschiedenis</strong>."
+      "Om een geboekte bon te corrigeren, verwijder je eerst de koppeling met een bankafschriftregel bij de transactie. Open de bon, kies <strong>Bon ongeldig maken</strong> en geef een reden en correctiedatum op. Het origineel en de correctie blijven staan in de <strong>Bongeschiedenis</strong>.",
+      "Beoordeel aanvragen van gekoppelde programma’s onder <strong>Kasboekgoedkeuringen</strong>."
     ],
     "after": [
       "Een beheerder kan afzonderlijke rechten geven voor het toevoegen en bewerken van bonnen, het boeken van uitgaven en het ongeldig maken van bonnen. Wanneer Financiën aanbiedt een duplicaat opnieuw te openen, wordt de bon geopend die je zelf hebt geüpload.",

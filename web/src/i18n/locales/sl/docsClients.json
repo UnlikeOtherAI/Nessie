@@ -25,7 +25,8 @@
     "steps": [
       "Odprite <strong>Finance</strong> › <strong>Računi</strong> in izberite <strong>Dodaj račun</strong>. Vnesite ime, valuto, datum začetka in začetno stanje. Za nove vnose uporabite aktiven račun.",
       "Odprite račun in si oglejte njegove transakcije. Nastavite <strong>Do</strong>, da vidite stanje na ta datum knjiženja. Izberite <strong>Upravljanje računa</strong>, da račun preimenujete, arhivirate ali ponovno aktivirate. Pred arhiviranjem zaključite preostale načrtovane vnose. Račun ohrani zgodovino in stanje.",
-      "Na računu ali v <strong>Transakcije</strong> odprite vnos, ki ga želite popraviti. Najprej odstranite morebitno ujemanje z bančnim izpiskom in pri prenosu preverite oba računa. Izberite <strong>Protiknjiži transakcijo</strong> ali <strong>Protiknjiži prenos</strong> ter vnesite datum in razlog. Protiknjižba prenosa izniči oba vnosa. Če transakcija izvira iz potrdila, ga za popravek odprite."
+      "Na računu ali v <strong>Transakcije</strong> odprite vnos, ki ga želite popraviti. Najprej odstranite morebitno ujemanje z bančnim izpiskom in pri prenosu preverite oba računa. Izberite <strong>Protiknjiži transakcijo</strong> ali <strong>Protiknjiži prenos</strong> ter vnesite datum in razlog. Protiknjižba prenosa izniči oba vnosa. Če transakcija izvira iz potrdila, ga za popravek odprite.",
+      "Zahteve povezanih programov preglejte v razdelku <strong>Odobritve blagajniške knjige</strong>."
     ]
   },
   "financeCategories": {
@@ -41,7 +42,8 @@
     "steps": [
       "Odprite <strong>Finance</strong> › <strong>Potrdila</strong>. Po potrebi dodajte dobavitelja, nato izberite <strong>Dodaj potrdilo</strong> in priložite izvirnik v formatu PDF, JPEG ali PNG, do 5 MiB. Vnesite znesek in valuto, navedeni na potrdilu.",
       "Odprite shranjeno potrdilo in izberite <strong>Knjiži strošek</strong>. Izberite aktiven račun v valuti potrdila in vnesite dejanski datum plačila. Izvirnik lahko prenesete iz potrdila.",
-      "Za popravek knjiženega potrdila najprej odstranite morebitno ujemanje z bančnim izpiskom pri njegovi transakciji. Odprite potrdilo, izberite <strong>Razveljavi potrdilo</strong> ter navedite razlog in datum popravka. Izvirnik in popravek ostaneta v razdelku <strong>Zgodovina potrdil</strong>."
+      "Za popravek knjiženega potrdila najprej odstranite morebitno ujemanje z bančnim izpiskom pri njegovi transakciji. Odprite potrdilo, izberite <strong>Razveljavi potrdilo</strong> ter navedite razlog in datum popravka. Izvirnik in popravek ostaneta v razdelku <strong>Zgodovina potrdil</strong>.",
+      "Zahteve povezanih programov preglejte v razdelku <strong>Odobritve blagajniške knjige</strong>."
     ],
     "after": [
       "Skrbnik lahko ločeno dodeli dovoljenja za dodajanje in urejanje potrdil, knjiženje stroškov in razveljavitev potrdil. Če Finance ponudijo ponovno odpiranje dvojnika, odprejo potrdilo, ki ste ga naložili vi.",

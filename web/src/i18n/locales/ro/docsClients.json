@@ -25,7 +25,8 @@
     "steps": [
       "Deschideți <strong>Finanțe</strong> › <strong>Conturi</strong> și alegeți <strong>Adaugă cont</strong>. Introduceți numele, moneda, data de deschidere și soldul de deschidere. Folosiți un cont activ pentru înregistrările noi.",
       "Deschideți un cont pentru a-i verifica tranzacțiile. Setați <strong>Până la</strong> pentru a vedea soldul de la data respectivă a înregistrării. Alegeți <strong>Gestionează contul</strong> pentru a redenumi, arhiva sau reactiva contul. Încheiați programările rămase înainte de arhivare. Contul își păstrează istoricul și soldul.",
-      "Din cont sau din <strong>Tranzacții</strong>, deschideți înregistrarea pe care doriți să o corectați. Înlăturați mai întâi asocierea cu extrasul bancar, verificând ambele conturi în cazul unui transfer. Alegeți <strong>Stornează tranzacția</strong> sau <strong>Stornează transferul</strong> și introduceți data și motivul. Stornarea unui transfer compensează ambele înregistrări. Dacă tranzacția provine dintr-o chitanță, deschideți chitanța pentru a o corecta."
+      "Din cont sau din <strong>Tranzacții</strong>, deschideți înregistrarea pe care doriți să o corectați. Înlăturați mai întâi asocierea cu extrasul bancar, verificând ambele conturi în cazul unui transfer. Alegeți <strong>Stornează tranzacția</strong> sau <strong>Stornează transferul</strong> și introduceți data și motivul. Stornarea unui transfer compensează ambele înregistrări. Dacă tranzacția provine dintr-o chitanță, deschideți chitanța pentru a o corecta.",
+      "Verifică solicitările programelor conectate în <strong>Aprobări pentru registrul de casă</strong>."
     ]
   },
   "financeCategories": {
@@ -41,7 +42,8 @@
     "steps": [
       "Deschideți <strong>Finanțe</strong> › <strong>Chitanțe</strong>. Adăugați furnizorul dacă este necesar, apoi alegeți <strong>Adaugă chitanță</strong> și atașați originalul în format PDF, JPEG sau PNG, de până la 5 MiB. Introduceți suma și moneda indicate pe chitanță.",
       "Deschideți chitanța salvată și alegeți <strong>Înregistrează cheltuiala</strong>. Selectați un cont activ în moneda chitanței și introduceți data reală a plății. Puteți descărca originalul din chitanță.",
-      "Pentru a corecta o chitanță contabilizată, înlăturați mai întâi asocierea cu extrasul bancar din tranzacția sa. Deschideți chitanța, alegeți <strong>Anulează chitanța</strong> și indicați motivul și data corecției. Originalul și corecția rămân în <strong>Istoricul chitanțelor</strong>."
+      "Pentru a corecta o chitanță contabilizată, înlăturați mai întâi asocierea cu extrasul bancar din tranzacția sa. Deschideți chitanța, alegeți <strong>Anulează chitanța</strong> și indicați motivul și data corecției. Originalul și corecția rămân în <strong>Istoricul chitanțelor</strong>.",
+      "Verifică solicitările programelor conectate în <strong>Aprobări pentru registrul de casă</strong>."
     ],
     "after": [
       "Un administrator poate acorda separat permisiuni pentru adăugarea și editarea chitanțelor, înregistrarea cheltuielilor și anularea chitanțelor. Dacă secțiunea Finanțe oferă opțiunea de a redeschide un duplicat, se deschide chitanța pe care ați încărcat-o.",

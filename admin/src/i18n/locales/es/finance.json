@@ -1563,6 +1563,11 @@
       "reversal": "Reversión del pago"
     }
   },
+  "cashEffects": {
+    "approvals": "Aprobaciones del libro de caja",
+    "transferOnly": "La transferencia solo modifica los saldos anotados en el libro de caja.",
+    "savedRecord": "Ver registro guardado"
+  },
   "ledger": {
     "title": "Libro mayor",
     "help": "Registra los asientos según el plan contable. Revisa los registros de Finanzas antes de contabilizarlos. Los informes se basan en los asientos contabilizados.",

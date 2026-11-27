@@ -25,7 +25,8 @@
     "steps": [
       "Avaa <strong>Talous</strong> › <strong>Tilit</strong> ja valitse <strong>Lisää tili</strong>. Anna tilin nimi, valuutta, avauspäivä ja alkusaldo. Käytä uusien kirjausten kirjaamiseen aktiivista tiliä.",
       "Avaa tili nähdäksesi sen tapahtumat. Aseta <strong>Päivään asti</strong> nähdäksesi tilin saldon kyseisenä kirjauspäivänä. Valitse <strong>Hallinnoi tiliä</strong> nimetäksesi, arkistoidaksesi tai aktivoidaksesi tilin uudelleen. Lopeta tilin jäljellä olevat ajastukset ennen arkistointia. Tili säilyttää historiansa ja saldonsa.",
-      "Avaa korjattava kirjaus tililtä tai kohdasta <strong>Tapahtumat</strong>. Poista ensin mahdollinen pankkitiliotteen yhdistäminen ja tarkista molemmat tilit, jos kyseessä on siirto. Valitse <strong>Vastakirjaa tapahtuma</strong> tai <strong>Vastakirjaa siirto</strong> ja anna päivämäärä ja syy. Siirron vastakirjaus kumoaa molemmat kirjaukset. Jos tapahtuma on peräisin kuitista, avaa kuitti ja korjaa se siellä."
+      "Avaa korjattava kirjaus tililtä tai kohdasta <strong>Tapahtumat</strong>. Poista ensin mahdollinen pankkitiliotteen yhdistäminen ja tarkista molemmat tilit, jos kyseessä on siirto. Valitse <strong>Vastakirjaa tapahtuma</strong> tai <strong>Vastakirjaa siirto</strong> ja anna päivämäärä ja syy. Siirron vastakirjaus kumoaa molemmat kirjaukset. Jos tapahtuma on peräisin kuitista, avaa kuitti ja korjaa se siellä.",
+      "Tarkista yhdistettyjen ohjelmien pyynnöt kohdassa <strong>Kassakirjan hyväksynnät</strong>."
     ]
   },
   "financeCategories": {
@@ -41,7 +42,8 @@
     "steps": [
       "Avaa <strong>Talous</strong> › <strong>Kuitit</strong>. Lisää tarvittaessa toimittaja, valitse sitten <strong>Lisää kuitti</strong> ja liitä alkuperäinen PDF, JPEG tai PNG enintään 5 MiB:n kokoisena. Anna kuitissa näkyvä summa ja valuutta.",
       "Avaa tallennettu kuitti ja valitse <strong>Kirjaa meno</strong>. Valitse aktiivinen tili, jonka valuutta on kuitin valuutta, ja anna todellinen maksupäivä. Voit ladata alkuperäisen kuitista.",
-      "Korjataksesi kirjatun kuitin poista ensin mahdollinen pankkitiliotteen yhdistäminen sen tapahtumasta. Avaa kuitti, valitse <strong>Mitätöi kuitti</strong> ja anna syy sekä korjauspäivä. Alkuperäinen kuitti ja korjaus säilyvät kohdassa <strong>Kuittihistoria</strong>."
+      "Korjataksesi kirjatun kuitin poista ensin mahdollinen pankkitiliotteen yhdistäminen sen tapahtumasta. Avaa kuitti, valitse <strong>Mitätöi kuitti</strong> ja anna syy sekä korjauspäivä. Alkuperäinen kuitti ja korjaus säilyvät kohdassa <strong>Kuittihistoria</strong>.",
+      "Tarkista yhdistettyjen ohjelmien pyynnöt kohdassa <strong>Kassakirjan hyväksynnät</strong>."
     ],
     "after": [
       "Ylläpitäjä voi myöntää erilliset oikeudet kuittien lisäämiseen ja muokkaamiseen, kulujen kirjaamiseen sekä kuittien mitätöintiin. Jos Talous tarjoaa kaksoiskappaleen avaamista, se avaa itse lataamasi kuitin.",

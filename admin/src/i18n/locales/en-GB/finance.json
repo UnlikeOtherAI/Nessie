@@ -1563,6 +1563,11 @@
       "reversal": "Payment reversal"
     }
   },
+  "cashEffects": {
+    "approvals": "Cash book approvals",
+    "transferOnly": "This transfer updates the recorded cash book balances only.",
+    "savedRecord": "View saved record"
+  },
   "ledger": {
     "title": "General ledger",
     "help": "Use the chart of accounts to code journals. Review saved Finance records before posting them. Reports use posted journals.",

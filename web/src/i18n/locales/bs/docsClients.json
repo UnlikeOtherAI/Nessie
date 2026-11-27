@@ -25,7 +25,8 @@
     "steps": [
       "Otvorite <strong>Finansije</strong> › <strong>Računi</strong> i odaberite <strong>Dodaj račun</strong>. Unesite naziv, valutu, datum otvaranja i početno stanje. Za nove unose koristite aktivan račun.",
       "Otvorite račun da pregledate njegove transakcije. Postavite <strong>Do</strong> da vidite njegovo stanje na taj datum knjiženja. Odaberite <strong>Upravljaj računom</strong> za preimenovanje, arhiviranje ili ponovnu aktivaciju. Prije arhiviranja završite preostale zakazane unose. Račun zadržava historiju i stanje.",
-      "Iz računa ili iz <strong>Transakcije</strong> otvorite unos koji želite ispraviti. Prvo uklonite podudaranje s bankovnim izvodom, provjeravajući oba računa zbog prijenosa. Odaberite <strong>Storniraj transakciju</strong> ili <strong>Storniraj prijenos</strong> i unesite datum i razlog. Storniranje prijenosa poništava oba unosa. Ako je transakcija nastala iz priznanice za trošak, otvorite tu priznanicu da je ispravite."
+      "Iz računa ili iz <strong>Transakcije</strong> otvorite unos koji želite ispraviti. Prvo uklonite podudaranje s bankovnim izvodom, provjeravajući oba računa zbog prijenosa. Odaberite <strong>Storniraj transakciju</strong> ili <strong>Storniraj prijenos</strong> i unesite datum i razlog. Storniranje prijenosa poništava oba unosa. Ako je transakcija nastala iz priznanice za trošak, otvorite tu priznanicu da je ispravite.",
+      "Zahtjeve povezanih programa pregledajte u odjeljku <strong>Odobrenja blagajničke knjige</strong>."
     ]
   },
   "financeCategories": {
@@ -41,7 +42,8 @@
     "steps": [
       "Otvorite <strong>Finansije</strong> › <strong>Priznanice</strong>. Po potrebi dodajte dobavljača, zatim odaberite <strong>Dodaj priznanicu</strong> i priložite originalni PDF, JPEG ili PNG, do 5 MiB. Unesite iznos i valutu koji su prikazani na priznanici.",
       "Otvorite sačuvanu priznanicu i odaberite <strong>Evidentiraj trošak</strong>. Odaberite aktivan račun u valuti priznanice i unesite stvarni datum plaćanja. Original možete preuzeti iz priznanice.",
-      "Da ispravite proknjiženu priznanicu, prvo uklonite podudaranje s bankovnim izvodom iz njene transakcije. Otvorite priznanicu, odaberite <strong>Poništi priznanicu</strong> i navedite razlog i datum ispravke. Originalna priznanica i ispravka ostaju u <strong>Historija priznanica</strong>."
+      "Da ispravite proknjiženu priznanicu, prvo uklonite podudaranje s bankovnim izvodom iz njene transakcije. Otvorite priznanicu, odaberite <strong>Poništi priznanicu</strong> i navedite razlog i datum ispravke. Originalna priznanica i ispravka ostaju u <strong>Historija priznanica</strong>.",
+      "Zahtjeve povezanih programa pregledajte u odjeljku <strong>Odobrenja blagajničke knjige</strong>."
     ],
     "after": [
       "Administrator može dodijeliti zasebne dozvole za dodavanje i uređivanje računa, knjiženje troškova i poništavanje računa. Ako Finansije ponude ponovno otvaranje duplikata, otvorit će račun koji ste vi učitali.",

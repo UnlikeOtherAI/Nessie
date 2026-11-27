@@ -1563,6 +1563,11 @@
       "reversal": "Zahlungsstorno"
     }
   },
+  "cashEffects": {
+    "approvals": "Freigaben für das Kassenbuch",
+    "transferOnly": "Die Umbuchung ändert ausschließlich die erfassten Kassenbuchsalden.",
+    "savedRecord": "Gespeicherten Eintrag anzeigen"
+  },
   "ledger": {
     "title": "Hauptbuch",
     "help": "Buchen Sie anhand des Kontenplans. Prüfen Sie gespeicherte Finanzvorgänge vor dem Buchen. Berichte beruhen auf gebuchten Buchungssätzen.",

@@ -25,7 +25,8 @@
     "steps": [
       "Otvorte <strong>Financie</strong> › <strong>Účty</strong> a zvoľte <strong>Pridať účet</strong>. Zadajte jeho názov, menu, dátum začiatku a počiatočný zostatok. Pre nové záznamy použite aktívny účet.",
       "Otvorte účet a zobrazte jeho transakcie. Nastavením poľa <strong>Do</strong> zobrazíte zostatok účtu k danému dátumu zaúčtovania. Zvoľte <strong>Spravovať účet</strong>, ak ho chcete premenovať, archivovať alebo znovu aktivovať. Pred archiváciou ukončite jeho zostávajúce plány. Účet si ponechá históriu aj zostatok.",
-      "Z účtu alebo z <strong>Transakcie</strong> otvorte záznam, ktorý chcete opraviť. Najprv odstráňte prípadné párovanie s bankovým výpisom a pri prevode skontrolujte oba účty. Zvoľte <strong>Stornovať transakciu</strong> alebo <strong>Stornovať prevod</strong> a zadajte dátum a dôvod. Storno prevodu vytvorí protizápisy pre oba záznamy. Ak transakcia pochádza z dokladu, otvorte doklad a opravte ho."
+      "Z účtu alebo z <strong>Transakcie</strong> otvorte záznam, ktorý chcete opraviť. Najprv odstráňte prípadné párovanie s bankovým výpisom a pri prevode skontrolujte oba účty. Zvoľte <strong>Stornovať transakciu</strong> alebo <strong>Stornovať prevod</strong> a zadajte dátum a dôvod. Storno prevodu vytvorí protizápisy pre oba záznamy. Ak transakcia pochádza z dokladu, otvorte doklad a opravte ho.",
+      "Požiadavky pripojených programov skontrolujte v časti <strong>Schválenia v peňažnom denníku</strong>."
     ]
   },
   "financeCategories": {
@@ -41,7 +42,8 @@
     "steps": [
       "Otvorte <strong>Financie</strong> › <strong>Doklady</strong>. Ak treba, pridajte dodávateľa, potom zvoľte <strong>Pridať doklad</strong> a priložte originál vo formáte PDF, JPEG alebo PNG, najviac 5 MiB. Zadajte sumu a menu uvedené na doklade.",
       "Otvorte uložený doklad a zvoľte <strong>Zaznamenať výdavok</strong>. Vyberte aktívny účet v mene dokladu a zadajte skutočný dátum úhrady. Originál si môžete stiahnuť z dokladu.",
-      "Ak chcete upraviť zaúčtovaný doklad, najprv odstráňte jeho párovanie s bankovým výpisom v príslušnej transakcii. Otvorte doklad, zvoľte <strong>Stornovať doklad</strong> a uveďte dôvod a dátum opravy. Pôvodný záznam aj oprava zostanú v sekcii <strong>História dokladov</strong>."
+      "Ak chcete upraviť zaúčtovaný doklad, najprv odstráňte jeho párovanie s bankovým výpisom v príslušnej transakcii. Otvorte doklad, zvoľte <strong>Stornovať doklad</strong> a uveďte dôvod a dátum opravy. Pôvodný záznam aj oprava zostanú v sekcii <strong>História dokladov</strong>.",
+      "Požiadavky pripojených programov skontrolujte v časti <strong>Schválenia v peňažnom denníku</strong>."
     ],
     "after": [
       "Správca môže samostatne udeliť oprávnenia na pridávanie a úpravu dokladov, zaúčtovanie výdavkov a stornovanie dokladov. Ak Financie ponúknu opätovné otvorenie duplikátu, otvorí sa doklad, ktorý ste nahrali vy.",

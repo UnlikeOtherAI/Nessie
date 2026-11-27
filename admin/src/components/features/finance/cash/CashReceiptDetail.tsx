@@ -74,7 +74,7 @@ export function CashReceiptDetail({ id }: { id: string }) {
   const openMovement = (id: string) => {
     if (query.canUse()) void open(cashPagePath('transactions') + '/' + id)
   }
-  const headerActions = proposalId ? actions.filter(action => action !== 'postReceipt') : actions
+  const headerActions = proposalId ? actions.filter(action => action === 'editReceipt') : actions
   const dataActions = !editor && !editingLines && detail ? headerActions.map((action, index) => ({
     id: action, label: t('cash.action.' + action), priority: 100 - index, primary: action === 'postReceipt',
     tone: action === 'voidReceipt' ? 'danger' as const : undefined,
@@ -121,7 +121,8 @@ export function CashReceiptDetail({ id }: { id: string }) {
       {detail && !editor && !reviewing ? <>
         {!editingLines ? <CashReceiptProposals key={identity + detail.id}
           receiptId={detail.id} revision={detail.revision}
-          canPost={actions.includes('postReceipt')} proposalId={proposalId} onPosted={query.refetch} /> : null}
+          canPost={actions.includes('postReceipt')} canVoid={actions.includes('voidReceipt')}
+          canUse={query.canUse} proposalId={proposalId} onPosted={query.refetch} /> : null}
         {detail.payableBill ? <button type="button" className="admin-button admin-button-secondary self-start"
           onClick={() => {
             const bill = detail.payableBill

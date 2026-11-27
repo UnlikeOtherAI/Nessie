@@ -4,6 +4,7 @@ import { FINANCE_CASH_COMMAND_BOUNDARIES, FINANCE_GENERAL_LEDGER_COMMAND_BOUNDAR
   FINANCE_REPORTING_COMMAND_BOUNDARIES, type FinanceIntentBoundary, type FinancePageId,
   type FinancePersonCashAction } from '@nessie/schemas/finance-intents'
 import { z } from 'zod'
+import { FinanceCashEffectOperations } from '@nessie/schemas/finance-cash'
 
 import { readCashOverview } from '../../services/finance-cash-reports/service.js'
 import type { McpToolDefinition } from '../tool-context.js'
@@ -41,7 +42,9 @@ const cashProgramPage: Record<string, FinancePageId> = {
 export const financeOperations = (): Operation[] => [
   ...entries(FINANCE_CASH_COMMAND_BOUNDARIES).map(([action, boundary]) => boundary === 'program'
     ? program('cash.' + action, 'nessie_finance_cash_save', cashProgramPage[action] ?? 'home')
-    : person('cash.' + action, FINANCE_PERSON_CASH_PAGES[action as FinancePersonCashAction])),
+    : { ...person('cash.' + action, FINANCE_PERSON_CASH_PAGES[action as FinancePersonCashAction]),
+      ...((Object.hasOwn(FinanceCashEffectOperations, action) || action === 'postReceipt')
+        && { proposalTool: 'nessie_finance_cash_save' }) }),
   ...entries(FINANCE_LABEL_COMMAND_BOUNDARIES).map(([action]) =>
     program('label.' + action, 'nessie_finance_label_save', 'preferences')),
   program('classification.save', 'nessie_finance_classification_save', 'transaction'),

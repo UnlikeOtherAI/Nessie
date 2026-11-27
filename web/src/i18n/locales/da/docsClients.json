@@ -25,7 +25,8 @@
     "steps": [
       "Åbn <strong>Økonomi</strong> › <strong>Konti</strong>, og vælg <strong>Tilføj konto</strong>. Angiv kontoens navn, valuta, åbningsdato og åbningssaldo. Brug en aktiv konto til nye posteringer.",
       "Åbn en konto for at gennemgå dens transaktioner. Sæt <strong>Til og med</strong> for at se saldoen pr. den valgte bogføringsdato. Vælg <strong>Administrer konto</strong> for at omdøbe, arkivere eller genaktivere den. Afslut kontoens resterende planlagte posteringer, før den arkiveres. Kontoen beholder sin historik og saldo.",
-      "Åbn posteringen, du vil rette, fra kontoen eller fra <strong>Transaktioner</strong>. Fjern først eventuel kontoudtogsmatch, og kontrollér begge konti ved en overførsel. Vælg <strong>Modpostér transaktion</strong> eller <strong>Modpostér overførsel</strong>, og angiv dato og årsag. Modpostering af en overførsel modposterer begge poster. Hvis transaktionen stammer fra en kvittering, skal du åbne kvitteringen for at rette den."
+      "Åbn posteringen, du vil rette, fra kontoen eller fra <strong>Transaktioner</strong>. Fjern først eventuel kontoudtogsmatch, og kontrollér begge konti ved en overførsel. Vælg <strong>Modpostér transaktion</strong> eller <strong>Modpostér overførsel</strong>, og angiv dato og årsag. Modpostering af en overførsel modposterer begge poster. Hvis transaktionen stammer fra en kvittering, skal du åbne kvitteringen for at rette den.",
+      "Gennemgå anmodninger fra tilsluttede programmer under <strong>Godkendelser i kassebogen</strong>."
     ]
   },
   "financeCategories": {
@@ -41,7 +42,8 @@
     "steps": [
       "Åbn <strong>Økonomi</strong> › <strong>Kvitteringer</strong>. Tilføj leverandøren, hvis det er nødvendigt, og vælg derefter <strong>Tilføj kvittering</strong>. Vedhæft den originale PDF, JPEG eller PNG på op til 5 MiB. Angiv beløbet og valutaen, som de fremgår af kvitteringen.",
       "Åbn den gemte kvittering, og vælg <strong>Registrér udgift</strong>. Vælg en aktiv konto i kvitteringens valuta, og angiv den faktiske betalingsdato. Du kan hente originalen fra kvitteringen.",
-      "For at rette en bogført kvittering skal du først fjerne eventuel kontoudtogsmatch fra dens transaktion. Åbn kvitteringen, vælg <strong>Annullér kvittering</strong>, og angiv en årsag og korrektionsdato. Originalen og korrektionen forbliver i <strong>Kvitteringshistorik</strong>."
+      "For at rette en bogført kvittering skal du først fjerne eventuel kontoudtogsmatch fra dens transaktion. Åbn kvitteringen, vælg <strong>Annullér kvittering</strong>, og angiv en årsag og korrektionsdato. Originalen og korrektionen forbliver i <strong>Kvitteringshistorik</strong>.",
+      "Gennemgå anmodninger fra tilsluttede programmer under <strong>Godkendelser i kassebogen</strong>."
     ],
     "after": [
       "En administrator kan give særskilt adgang til at tilføje og redigere kvitteringer, registrere udgifter og annullere kvitteringer. Hvis Finans tilbyder at genåbne en dublet, åbnes den kvittering, du uploadede.",

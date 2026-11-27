@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { APPROVAL_ACTIONS } from './approval-records.js'
 import { FinanceAmountSchema, FinanceCurrencySchema, FinanceMoneySchema } from './finance-money.js'
 import { ClientCalendarDateSchema as date } from './clients-opening-hours.js'
 import { FinanceCashRecurrenceFields, FinanceCashScheduleDetailsSchema } from './finance-cash-recurrence.js'
@@ -11,7 +12,7 @@ export type { FinanceCashRecurrence } from './finance-cash-recurrence.js'
 import { FinanceCashBankMatchHistorySchema, FinanceCashStatementInputSchema, FinanceCashStatementLineSchema,
   FinanceCashStatementSchema } from './finance-cash-bank.js'
 export * from './finance-cash-bank.js'
-import { cashReceiptCommands, FinanceCashReceiptStatusSchema } from './finance-cash-receipts.js'
+import { cashReceiptCommands, FinanceCashReceiptStatusSchema, FinanceCashVoidReceiptSchema } from './finance-cash-receipts.js'
 export { FINANCE_RECEIPT_MATCH_PAGE_SIZE, FINANCE_RECEIPT_LINE_LIMIT,
   FinanceReceiptPriceBasisSchema, FinanceReceiptTaxTreatmentSchema,
   FinanceCashPostReceiptSchema, FinanceCashReceiptPostingReviewSchema, FinanceCashReceiptProposalSchema,
@@ -39,14 +40,17 @@ const optionalId = id.nullable()
 const scheduleFence = z.object({ scheduleId: id, expectedDate: date,
   expectedRevision: z.number().int().nonnegative().optional() })
 const editFence = scheduleFence.extend({ expectedRevision: z.number().int().nonnegative() })
+const accountOpening = z.object({ action: z.literal('account'), name: label, date, opening: FinanceMoneySchema }).strict()
+const entry = occurrence.extend({ action: z.literal('entry'), receiptId: optionalId,
+  supplierId: optionalId, categoryId: id.optional() }).strict()
+const reversal = z.object({ action: z.literal('reverseEntry'), entryId: id, date, description: label }).strict()
+const transfer = occurrence.extend({ action: z.literal('transfer'), destinationId: id, ...transferFields }).strict()
 export const FinanceCashCommandSchema = z.discriminatedUnion('action', [
-  z.object({ action: z.literal('account'), name: label, date, opening: FinanceMoneySchema }).strict(),
+  accountOpening,
   account.extend({ action: z.literal('renameAccount'), name: label, expectedName: label }).strict(),
   account.extend({ action: z.literal('archiveAccount') }).strict(),
   account.extend({ action: z.literal('reactivateAccount') }).strict(),
-  z.object({ action: z.literal('reverseEntry'), entryId: id, date, description: label }).strict(),
-  occurrence.extend({ action: z.literal('entry'), receiptId: optionalId, supplierId: optionalId, categoryId: id.optional() }).strict(),
-  occurrence.extend({ action: z.literal('transfer'), destinationId: id, ...transferFields }).strict(),
+  reversal, entry, transfer,
   z.object({ action: z.literal('createTemplate'), ...templateFields }).strict(),
   z.object({ action: z.literal('editTemplate'), ...templateFields, ...templateFence }).strict(),
   z.object({ action: z.literal('archiveTemplate'), ...templateFence }).strict(),
@@ -72,6 +76,61 @@ export const FinanceCashCommandSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('preferences'), currency: FinanceCurrencySchema.nullable() }).strict(),
 ])
 export type FinanceCashCommand = z.infer<typeof FinanceCashCommandSchema>
+// Receipt postings name the receipt revision through the existing postReceipt approval.
+const effectId = id.transform(value => value.toLowerCase())
+export const FinanceCashEffectCommandSchema = z.discriminatedUnion('action', [
+  accountOpening,
+  entry.extend({ accountId: effectId, receiptId: z.null(), supplierId: effectId.nullable(),
+    categoryId: effectId.optional() }),
+  transfer.extend({ accountId: effectId, destinationId: effectId }),
+  reversal.extend({ entryId: effectId }), FinanceCashVoidReceiptSchema.extend({ receiptId: effectId }),
+])
+export type FinanceCashEffectCommand = z.infer<typeof FinanceCashEffectCommandSchema>
+export const FinanceCashEffectOperations = {
+  account: APPROVAL_ACTIONS.financeCashOpenAccount,
+  entry: APPROVAL_ACTIONS.financeCashPostEntry,
+  transfer: APPROVAL_ACTIONS.financeCashTransfer,
+  reverseEntry: APPROVAL_ACTIONS.financeCashReverseEntry,
+  voidReceipt: APPROVAL_ACTIONS.financeCashVoidReceipt,
+} as const
+const cashDigest = z.string().regex(/^[0-9a-f]{64}$/)
+const effectMovement = z.object({ accountId: id, accountName: z.string(), date, money: FinanceMoneySchema,
+  role: z.enum(['entry', 'transferOut', 'transferIn', 'fee', 'reversal']), sourceId: id.nullable() }).strict()
+const effectOpening = z.object({ name: label, date, money: FinanceMoneySchema }).strict()
+export const FinanceCashEffectReviewSchema = z.object({ command: FinanceCashEffectCommandSchema,
+  movements: z.array(effectMovement).max(3), opening: effectOpening.nullable(),
+  sourceFactsHash: cashDigest.nullable(),
+  supplier: z.object({ id, name: label }).strict().nullable(),
+  category: z.object({ id, name: label, revision: z.number().int().positive() }).strict().nullable(),
+  receiptSource: z.object({ id, label, date, money: FinanceMoneySchema,
+    revision: z.number().int().positive(), sha256: cashDigest }).strict().nullable(),
+}).strict()
+export const FinanceCashEffectReceiptSchema = z.object({ key: id, resultId: id,
+  movements: z.array(effectMovement.extend({ id }).strict()).max(3), opening: effectOpening.nullable(),
+  voidedReceipt: z.object({ id, revision: z.number().int().positive(), sha256: cashDigest }).strict().nullable(),
+}).strict()
+export const FinanceCashEffectProposalSchema = z.object({ id, key: id, organizationId: id, teamId: id, approverId: id,
+  operation: z.nativeEnum(FinanceCashEffectOperations), status: z.enum(['pending', 'completed', 'declined', 'cancelled', 'expired']),
+  expiresAt: z.string().datetime(), review: FinanceCashEffectReviewSchema, intentHash: cashDigest,
+  receipt: FinanceCashEffectReceiptSchema.nullable(),
+}).strict().refine(row => row.operation === FinanceCashEffectOperations[row.review.command.action]
+  && (row.status === 'completed' ? row.receipt?.key === row.id : row.receipt === null))
+export type FinanceCashEffectProposal = z.infer<typeof FinanceCashEffectProposalSchema>
+export type FinanceCashEffectReview = z.infer<typeof FinanceCashEffectReviewSchema>
+
+export function cashEffectProposalPath(command: FinanceCashEffectCommand, proposalId: string) {
+  const base = '/finance/live/cash/'
+  const path = command.action === 'account' ? 'accounts' : command.action === 'voidReceipt' ? 'receipts/' + command.receiptId
+    : command.action === 'reverseEntry' ? 'transactions/' + command.entryId : 'transactions'
+  return `${base}${path}?proposal=${proposalId}`
+}
+
+export function cashEffectReceiptPath(proposal: FinanceCashEffectProposal) {
+  const { receipt, review: { command } } = proposal
+  if (!receipt) return null
+  const area = command.action === 'account' ? 'accounts' : command.action === 'voidReceipt' ? 'receipts' : 'transactions'
+  return `/finance/live/cash/${area}/${receipt.resultId}`
+}
 export const FinanceCashRequestSchema = z.object({ key: id, command: FinanceCashCommandSchema }).strict()
 export const FinanceCashResultSchema = z.object({ key: id, resultId: id }).strict()
 export const FinanceCashAreaSchema = z.enum(['accounts', 'transactions', 'receipts', 'suppliers',

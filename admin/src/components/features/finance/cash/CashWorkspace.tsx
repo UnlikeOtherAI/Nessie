@@ -20,6 +20,7 @@ import { CashReceiptDetail } from './CashReceiptDetail'
 import { CashFacts } from './CashFacts'
 import { CashReportsWorkspace } from './CashReportsWorkspace'
 import { CashMovementDetail } from './CashMovementDetail'
+import { CashEffectProposals } from './CashEffectProposals'
 import { Icon } from '../../../primitives/icons'
 import type { PageHeaderAction } from '../../../shared/ResponsivePageHeader'
 import { PayableWorkspace } from '../payables/PayableWorkspace'
@@ -101,6 +102,8 @@ function CashInventory({ area, accountId }: { area: FinanceCashArea; accountId?:
     <ScreenHeader title={accountModel?.title ?? cashAreaLabel(area, t)} onBack={() => { void open(accountId ? cashPagePath('accounts') : '/finance') }}
       leading={accountId ? <Icon name="credits" size="lg" /> : undefined} wrapTitle actions={editor ? [] : headerActions} />
     <PageBody>
+      {data && !editor && !accountId && (area === 'accounts' || area === 'transactions') &&
+        <CashEffectProposals target={area} canUse={query.canUse} canApprove={data.write} onCompleted={query.refetch} />}
       {editor && !query.isError ? <CashForm key={editor.action + (editor.selection?.id ?? '')} action={editor.action}
         selection={editor.selection} preferredCurrency={data?.preferredCurrency ?? null} canUse={authorized}
         onCancel={() => setEditor(null)} onSaved={finish} /> : null}
