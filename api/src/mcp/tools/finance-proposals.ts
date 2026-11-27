@@ -31,7 +31,7 @@ export const financeProposalTools = (): McpToolDefinition[] => [
     run: async (session, input) => {
       const id = proposalId.parse(input.proposalId)
       const service = await financeProposalFor(session.context.prisma, session.actor, id)
-      admitAtRelease(session, [service.view])
+      admitAtRelease(session, service.views)
       return service.read(session.context.prisma, session.actor, id)
     },
   }),
@@ -43,7 +43,7 @@ export const financeProposalTools = (): McpToolDefinition[] => [
     run: async (session, input) => {
       const id = proposalId.parse(input.proposalId)
       const service = await financeProposalFor(session.context.prisma, session.actor, id)
-      admitAtRelease(session, [service.view])
+      admitAtRelease(session, service.views)
       return service.cancel(session.context.prisma, session.actor, id)
     },
   }),

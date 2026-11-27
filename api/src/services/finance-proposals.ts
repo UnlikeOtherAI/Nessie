@@ -6,8 +6,8 @@ import { z } from 'zod'
 
 import { createApprovalRequestOnce } from './approvals.js'
 import { FinanceCashError } from './finance-cash/values.js'
-import { FinanceNativeAccessError, prepareFinanceNativeAccess, type FinanceNativeRequirement }
-  from './finance-native-access.js'
+import { FinanceNativeAccessError, prepareFinanceNativeAccess, type FinanceNativeRequirement,
+  type PreparedFinanceNativeAccess } from './finance-native-access.js'
 
 export type FinanceProposalDb = PrismaClient | Prisma.TransactionClient
 type Scope = { organizationId: string; teamId: string }
@@ -29,6 +29,7 @@ export type FinanceProposalAction<Command, Review, Receipt> = {
   review: z.ZodType<Review>
   receipt: z.ZodType<Receipt>
   view: FinanceNativeRequirement & { action: 'view' }
+  additionalViews?: readonly (FinanceNativeRequirement & { action: 'view' })[]
   extraProgramScopes?: AgentAccessScope[]
   normalize: (command: Command) => Command
   /** Commands that carry their own canonical operation key keep it through approval. */
@@ -79,6 +80,22 @@ const stateOf = (row: ApprovalRequest, hasReceipt: boolean): Status => {
 export function createFinanceProposalService<Command extends Prisma.InputJsonObject,
   Review extends Prisma.InputJsonObject,
   Receipt extends Prisma.InputJsonObject>(domain: FinanceProposalAction<Command, Review, Receipt>) {
+  const views = [domain.view, ...(domain.additionalViews ?? [])]
+  const prepareViews = async (db: PrismaClient, actor: AuthorizedActionContext) => {
+    const accesses: PreparedFinanceNativeAccess[] = []
+    for (const view of views) accesses.push(await prepareFinanceNativeAccess(db, actor, view))
+    return {
+      lockForCommit: async (tx: Prisma.TransactionClient) => {
+        for (const access of accesses) await access.lockForCommit(tx)
+      },
+      consume: async (tx: Prisma.TransactionClient) => {
+        for (const access of accesses) await access.consume(tx)
+      },
+      recheckDelivery: async () => {
+        for (const access of accesses) await access.recheckDelivery(db)
+      },
+    }
+  }
   const requireProgramGrant = (db: FinanceProposalDb, actor: AuthorizedActionContext, credentialId: string) =>
     granted(db, actor, credentialId, domain.extraProgramScopes ?? [])
   const intent = z.object({ command: domain.command, review: domain.review }).strict()
@@ -111,9 +128,9 @@ export function createFinanceProposalService<Command extends Prisma.InputJsonObj
       receipt: body.receipt, status: stateOf(row, Boolean(body.receipt)) }
   }
   const readFor = async <T>(db: PrismaClient, actor: AuthorizedActionContext, work: () => Promise<T>) => {
-    const access = await prepareFinanceNativeAccess(db, actor, domain.view)
+    const access = await prepareViews(db, actor)
     try { return await work() }
-    finally { await access.recheckDelivery(db) }
+    finally { await access.recheckDelivery() }
   }
   const read = (db: PrismaClient, actor: AuthorizedActionContext, id: string) =>
     readFor(db, actor, async () => project(await find(db, actor, id)))
@@ -142,7 +159,7 @@ export function createFinanceProposalService<Command extends Prisma.InputJsonObj
       }
       const prior = await previous(db)
       if (prior) return project(prior)
-      const inspect = await prepareFinanceNativeAccess(db, actor, domain.view)
+      const inspect = await prepareViews(db, actor)
       await domain.verifyOpen?.(actor, command)
       const review = domain.review.parse(await domain.readReview(db, scope, command, actor))
       const content = { command, review }
@@ -179,7 +196,7 @@ export function createFinanceProposalService<Command extends Prisma.InputJsonObj
       const desired = decision === 'approved' ? 'completed' : decision
       if (initial.status === desired) return initial
       if (initial.status !== 'pending') throw new FinanceCashError('conflict')
-      const inspect = await prepareFinanceNativeAccess(db, actor, domain.view)
+      const inspect = await prepareViews(db, actor)
       const pending = (now: Date) => ({ id, status: 'pending' as const, expiresAt: { gt: now },
         argsHash: initial.intentHash })
       if (decision !== 'approved') {
@@ -229,7 +246,7 @@ export function createFinanceProposalService<Command extends Prisma.InputJsonObj
       return project(await find(db, actor, id))
     })
 
-  return { open, read, list, view: domain.view,
+  return { open, read, list, view: domain.view, views,
     decide: (db: PrismaClient, human: AuthorizedActionContext, id: string, decision: Exclude<Decision, 'cancelled'>,
       intentHash: string, checkOriginalGrant: FinanceProposalGrantCheck) =>
       decide(db, human, id, decision, intentHash, checkOriginalGrant),
