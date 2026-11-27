@@ -69,7 +69,6 @@
     "after": [
       "Usporiadanie sa uloží na konci každého ťahania alebo zmeny veľkosti: riadok pod nadpisom hovorí <strong>Ukladá sa…</strong>, potom <strong>Uložené</strong>. <strong>Hotovo</strong> iba ukončí úpravy, takže nie je čo uložiť ani zahodiť. Ak niekto iný dashboard zmenil, kým ho usporadúvate, riadok hovorí <strong>Práve teraz upravil niekto iný</strong> a dashboard sa znova načíta s jeho zmenou.",
       "Dashboard si drží samostatné usporiadanie pre široké, stredné a telefónne obrazovky. Usporiadate ten, ktorý práve vidíte.",
-      "<strong>História</strong> otvorí <strong>Verzie</strong>, zoznam zmien dashboardu: kedy sa každá urobila, čo sa zmenilo a či ju urobil agent. Jedno sedenie prerovnávania sa počíta ako jedna verzia. Zoznam je záznam; nemá ovládací prvok na návrat k starším verziám.",
       "Dashboard otvorený vedľa konverzácie sa usporadúva rovnako, s <strong>Upraviť rozloženie</strong> a <strong>Hotovo</strong>."
     ]
   },
@@ -141,8 +140,7 @@
       "Dashboard patrí jednému projektu. Členovia projektu a vlastníci a správcovia organizácie ho môžu otvoriť aj jeho konverzáciu. Nikto v inom tíme ho nevidí.",
       "Meniť dashboard môže osoba, ktorá ho vytvorila, a vlastníci a správcovia organizácie.",
       "Keď sa projekt archivuje, jeho dashboardy sa dajú stále čítať, ale nikto ich nemôže upravovať a uchovávajú dáta, ktoré mali, kým sa projekt neobnoví.",
-      "Dashboard sa skladá len z ôsmich druhov widgetov. Nemôže spúšťať vlastný kód, načítať iné webové stránky ani mať vlastné farby a štýl; farby pochádzajú zo súpravy Nessie.",
-      "Dashboard vymažete tak, že vyberiete <strong>Upraviť</strong>, potom <strong>Odstrániť dashboard</strong> a potvrdíte. Tým sa natrvalo odstráni dashboard, jeho zdieľaná konverzácia a jeho naplánované aktualizácie. Tlačidlo je k dispozícii iba osobám, ktoré ho môžu odstrániť."
+      "Dashboard sa skladá len z ôsmich druhov widgetov. Nemôže spúšťať vlastný kód, načítať iné webové stránky ani mať vlastné farby a štýl; farby pochádzajú zo súpravy Nessie."
     ]
   },
   "figures": {
@@ -154,5 +152,25 @@
       "alt": "Ten istý dashboard Spoľahlivosť na telefóne, v jednom stĺpci: poznámka, potom číselné karty udalostí chýb a pádov, každá s čiarou trendu, a pre otvorené problémy a vydania s chybami.",
       "caption": "Na telefóne sa widgety skladajú v jednom stĺpci."
     }
+  },
+  "versions": {
+    "title": "Skontrolujte, čo sa na tabuli zmenilo",
+    "steps": [
+      "Otvorte tabuľu a vyberte <strong>História</strong>.",
+      "V časti <strong>Verzie</strong> skontrolujte, kedy sa tabuľa zmenila, čo sa zmenilo a či zmenu vykonal agent."
+    ],
+    "after": [
+      "Jedno sedenie presúvania alebo zmeny veľkosti widgetov sa zobrazí ako jedna verzia. Ak chcete rozloženie znova zmeniť, použite <strong>Upraviť</strong>."
+    ]
+  },
+  "deleteDashboard": {
+    "title": "Odstráňte tabuľu",
+    "steps": [
+      "Otvorte tabuľu a vyberte <strong>Upraviť</strong>.",
+      "Vyberte <strong>Odstrániť tabuľu</strong> a potvrďte."
+    ],
+    "after": [
+      "Túto akciu uvidia iba ľudia s povolením odstrániť tabuľu. Odstránením sa natrvalo odstráni tabuľa, jej zdieľaná konverzácia a naplánované aktualizácie."
+    ]
   }
 }

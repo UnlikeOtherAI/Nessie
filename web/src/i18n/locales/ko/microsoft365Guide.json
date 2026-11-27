@@ -30,7 +30,7 @@
       "Microsoft에 로그인하고 동의합니다. Nessie로 돌아오면 계정이 <strong>계정</strong> 아래에 표시됩니다."
     ],
     "after": [
-      "나중에 권한을 추가하려면 계정을 열고 옆의 <strong>부여</strong>를 선택하세요. <strong>차단</strong>은 Nessie에서 해당 권한을 끕니다."
+      "나중에 액세스를 변경하려면 계정의 <strong>권한</strong>을 여세요. Microsoft에 권한을 요청하려면 <strong>허용</strong>을, Nessie에서 끄려면 <strong>차단</strong>을 선택하세요."
     ]
   },
   "products": {
@@ -77,6 +77,16 @@
       "파일은 읽기만 하고 Nessie로 복사하지 않으며, 20MB가 넘는 파일은 읽지 않습니다.",
       "에이전트는 OneDrive의 통합 문서만 변경합니다. SharePoint의 통합 문서는 읽을 수는 있지만 변경할 수는 없습니다.",
       "Nessie는 Outlook 메일을 읽지만 보내거나 옮기거나 삭제하지는 않습니다."
+    ]
+  },
+  "recovery": {
+    "title": "액세스 복원 또는 Microsoft 계정 변경",
+    "items": [
+      "계정에 <strong>재승인 필요</strong>가 표시되면 <strong>내 설정 › 연결된 계정</strong>에서 여세요. <strong>상태 및 데이터</strong>에서 <strong>Microsoft에 다시 로그인</strong>을 선택하고 같은 계정을 사용하세요.",
+      "권한에 <strong>관리자 승인 필요</strong>가 표시되면 Microsoft 365 관리자에게 조직에 대해 Nessie를 승인해 달라고 요청하세요. 그런 다음 <strong>권한</strong>으로 돌아가 다시 요청하세요.",
+      "<strong>여기서 차단됨</strong>으로 표시된 권한은 다른 Microsoft 로그인 후에도 차단된 상태로 유지됩니다. 에이전트가 다시 사용할 수 있도록 <strong>차단 해제</strong>를 선택하세요.",
+      "다른 계정을 연결하려면 <strong>앱 › Microsoft 365</strong>를 열고 <strong>다른 Microsoft 계정으로 로그인</strong>을 선택하세요.",
+      "연결을 제거하려면 <strong>내 설정 › 연결된 계정</strong>에서 계정을 열고 <strong>상태 및 데이터</strong> 아래의 <strong>연결 해제</strong>를 선택하세요. Microsoft에서도 Nessie의 권한을 취소하려면 Microsoft 계정에서 Nessie를 제거하세요."
     ]
   }
 }

@@ -1,5 +1,5 @@
 {
-  "intro": "Pessoas mostra quem está na equipa em que está a trabalhar. A partir daí pode convidar alguém novo e acompanhar os convites que ainda estão à espera. Os proprietários e administradores da organização também gerem todas as pessoas da organização na mesma página.",
+  "intro": "Inicie sessão na sua equipe, aceite um convite ou mude para outra equipe à qual tenha acesso. Abra Pessoas para ver quem está na equipe atual e, se você a gerenciar, conceder ou remover acesso.",
   "figures": {
     "calendar": {
       "alt": "A página Calendário com uma linha por pessoa: blocos ocupados, tempo hachurado de ausência e fora do horário de trabalho, três linhas que dizem porque não se mostra calendário, e um bloco verde de livre na primeira linha.",
@@ -11,6 +11,39 @@
     }
   },
   "sections": {
+    "signIn": {
+      "title": "Inicie sessão na sua equipe",
+      "steps": [
+        "Abra o endereço da equipe fornecido pela sua organização. Se você foi convidado por e-mail, comece pelo link nesse e-mail.",
+        "Pressione <strong>Entrar</strong> quando aparecer e siga as etapas de início de sessão. Se sua organização oferecer uma opção de início de sessão separada, use essa opção.",
+        "Se for solicitado a escolher uma equipe, selecione a que deseja abrir. Se o dispositivo oferecer <strong>Continuar no navegador</strong>, termine de iniciar sessão nele."
+      ],
+      "after": [
+        "Se não conseguir abrir a equipe, confirme que usou a conta esperada pela sua organização. Se ainda não conseguir entrar, peça ao administrador da equipe para conferir seu acesso."
+      ]
+    },
+    "switchTeams": {
+      "title": "Mude de equipe ou conta",
+      "steps": [
+        "Abra o nome ou a imagem da equipe atual para abrir <strong>Equipes</strong>.",
+        "Selecione a equipe que deseja. O seletor pode incluir equipes de outras contas já conectadas neste dispositivo.",
+        "Para iniciar sessão com outra conta, abra o menu da sua conta e escolha <strong>Adicionar outra conta</strong>."
+      ],
+      "after": [
+        "Se o Nessie pedir uma verificação adicional ao trocar, inicie sessão novamente para essa equipe. Depois de trocar, confira o nome da equipe antes de abrir Pessoas ou compartilhar trabalho."
+      ]
+    },
+    "acceptInvitation": {
+      "title": "Aceite um convite",
+      "steps": [
+        "Abra o e-mail de convite e siga o link. Inicie sessão com o endereço de e-mail que o recebeu.",
+        "Se você já estiver conectado com essa conta, também poderá abrir <strong>Equipes</strong> → <strong>Convites</strong> e pressionar <strong>Aceitar</strong> ao lado da equipe.",
+        "Confira o nome da equipe quando o Nessie a abrir."
+      ],
+      "after": [
+        "Se um convite não for mais válido, peça à pessoa que convidou você para conferir <strong>Convites pendentes</strong> ou enviar um convite novo."
+      ]
+    },
     "where": {
       "title": "Onde encontrar",
       "items": [
@@ -28,7 +61,7 @@
       ],
       "steps": [
         "Carregue numa pessoa para a abrir.",
-        "Altere a <strong>Função</strong>, ou carregue em <strong>Remover da equipa</strong>. A pessoa sai apenas desta equipa; as outras equipas não são afetadas."
+        "Escolha uma <strong>Função</strong> para salvá-la imediatamente ou pressione <strong>Remover da equipe</strong> e confirme. A remoção se aplica apenas a esta equipe."
       ],
       "after": [
         "Só tem estes controlos se estiver autorizado a alterar os membros da equipa."
@@ -39,11 +72,25 @@
       "steps": [
         "Carregue em <strong>Convidar pessoas</strong>.",
         "Escolha <strong>Da sua organização</strong> e procure um nome, ou escolha <strong>Convidar por email</strong> e introduza o endereço.",
-        "Escolha a pessoa ou carregue em <strong>Enviar convite</strong>. Quem já está na sua organização entra logo na equipa. Quem é novo recebe um email com uma ligação para entrar."
+        "Selecione um membro existente para adicioná-lo a esta equipe ou pressione <strong>Enviar convite</strong> para enviar por e-mail um link de entrada a uma nova pessoa."
       ],
       "after": [
-        "Um convite fica em <strong>Convites pendentes</strong> até ser aceite. Abra-o aí para carregar em <strong>Reenviar</strong> ou <strong>Cancelar convite</strong>.",
-        "Uma pessoa nova precisa de um lugar pago. Veja <billing>Lugares e convites</billing>."
+        "Abra o convite em <strong>Convites pendentes</strong> para conferir sua equipe e a data de expiração, quando mostrada. Se você gerenciar esse convite, pressione <strong>Reenviar</strong> ou <strong>Cancelar convite</strong>.",
+        "Se o Nessie pedir pagamento ou disser que não há assentos disponíveis, consulte <billing>Assentos e convites</billing>."
+      ]
+    },
+    "automaticAccess": {
+      "title": "Dê às pessoas acesso automático à equipe",
+      "text": [
+        "Se <strong>Acesso automático à equipe após o início de sessão</strong> aparecer em <strong>Administração</strong> → <strong>Pessoas</strong>, você poderá usar um domínio de e-mail corporativo verificado para adicionar pessoas às equipes quando elas iniciarem sessão."
+      ],
+      "steps": [
+        "Como administrador da organização, pressione <strong>Adicionar um domínio</strong> e informe um domínio controlado pela sua organização.",
+        "Adicione o registro TXT fornecido pelo Nessie ao seu DNS. Pressione <strong>Verificar DNS agora</strong> e verifique novamente pelo menos dez minutos depois.",
+        "Escolha <strong>Equipes às quais adicionar pessoas</strong>. Ative <strong>Adicionar automaticamente pessoas de [domínio]</strong> e confirme com <strong>Ativar e adicionar pessoas</strong>."
+      ],
+      "after": [
+        "As pessoas entram como membros das equipes escolhidas. Os membros existentes que corresponderem são adicionados em segundo plano quando você ativa a opção. Pausar a regra impede a adição de novas pessoas. Quem já entrou mantém o acesso."
       ]
     },
     "organisation": {
@@ -53,11 +100,25 @@
       ],
       "steps": [
         "Abra <strong>Todos na organização</strong> e carregue numa pessoa.",
-        "Altere a <strong>Função na organização</strong>, ou escolha as equipas em <strong>Acesso às equipas</strong>.",
+        "Altere a <strong>Função na organização</strong> ou escolha entre as equipes que você gerencia em <strong>Acesso à equipe</strong>. Cada alteração é salva conforme você a faz.",
         "Carregue em <strong>Desativar na organização</strong> para suspender o acesso a todas as equipas. Pode reativá-la mais tarde."
       ],
       "after": [
         "Para proprietários e administradores, <strong>Convites pendentes</strong> lista os convites de todas as equipas da organização, cada um com o nome da respetiva equipa."
+      ]
+    },
+    "accessLevels": {
+      "title": "Escolha o nível de acesso correto",
+      "text": [
+        "Use <strong>Função</strong> em <strong>Membros</strong> para alterar o acesso nesta equipe. Use <strong>Função na organização</strong> em <strong>Todas as pessoas da organização</strong> para responsabilidades em toda a organização. As funções e ações disponíveis dependem das suas permissões."
+      ],
+      "items": [
+        "<strong>Proprietário</strong> e <strong>Administrador</strong> são funções de gerenciamento. Proprietários e administradores da organização podem administrar a organização e, no faturamento hospedado, gerenciar seus pagamentos. Uma função de gerenciamento de equipe aplica-se a essa equipe.",
+        "<strong>Membro</strong> é a função comum de quem trabalha na equipe. <strong>Visualizador</strong>, quando oferecido, concede um acesso mais limitado.",
+        "As equipes <strong>Em toda a organização</strong> incluem todas as pessoas da organização, inclusive membros futuros. Seus proprietários e administradores vêm da organização, portanto Pessoas não tem uma lista de membros separada para essa equipe."
+      ],
+      "after": [
+        "Mude para a equipe à qual o trabalho pertence antes de abri-lo. Dentro dessa equipe, o que alguém pode abrir ainda depende do acesso ao projeto, à conversa ou a outro item."
       ]
     },
     "inactive": {

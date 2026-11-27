@@ -30,7 +30,7 @@
       "Inicie sessão na Microsoft e aceite. Volta à Nessie e a sua conta aparece em <strong>Contas</strong>."
     ],
     "after": [
-      "Para adicionar uma permissão mais tarde, abra a conta e escolha <strong>Conceder</strong> ao lado dela. <strong>Bloquear</strong> desativa-a na Nessie."
+      "Para alterar o acesso mais tarde, abra as <strong>Permissões</strong> da conta. Selecione <strong>Conceder</strong> para solicitar uma permissão à Microsoft ou <strong>Bloquear</strong> para desativá-la no Nessie."
     ]
   },
   "products": {
@@ -77,6 +77,16 @@
       "Os ficheiros são lidos, não copiados para a Nessie, e um ficheiro com mais de 20 MB não é lido.",
       "Os agentes só alteram livros no seu OneDrive. Os livros no SharePoint podem ser lidos, mas não alterados.",
       "A Nessie lê o seu correio do Outlook, mas nunca o envia, move ou elimina."
+    ]
+  },
+  "recovery": {
+    "title": "Restaure o acesso ou altere as contas da Microsoft",
+    "items": [
+      "Se sua conta disser <strong>Precisa de nova autorização</strong>, abra-a em <strong>Suas configurações › Contas conectadas</strong>. Em <strong>Status e dados</strong>, escolha <strong>Iniciar sessão na Microsoft novamente</strong> e use a mesma conta.",
+      "Se uma permissão disser <strong>Precisa de aprovação do administrador</strong>, peça ao administrador do Microsoft 365 para aprovar o Nessie para sua organização. Depois, volte a <strong>Permissões</strong> e solicite-a novamente.",
+      "As permissões marcadas como <strong>Bloqueada aqui</strong> continuam bloqueadas depois de outro login da Microsoft. Selecione <strong>Desbloquear</strong> para permitir que os agentes usem uma delas novamente.",
+      "Para conectar uma conta diferente, abra <strong>Aplicativos › Microsoft 365</strong> e selecione <strong>Iniciar sessão com outra conta da Microsoft</strong>.",
+      "Para remover a conexão, abra a conta em <strong>Suas configurações › Contas conectadas</strong> e selecione <strong>Desconectar</strong> em <strong>Status e dados</strong>. Para revogar também a permissão do Nessie na Microsoft, remova o Nessie da sua conta Microsoft."
     ]
   }
 }

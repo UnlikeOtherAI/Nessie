@@ -41,7 +41,7 @@
     "steps": [
       "Abra <strong>Caixa de entrada</strong> › <strong>Não atribuídas</strong> para ver o que ninguém assumiu, ou <strong>Minhas</strong> para as suas. Use <strong>Mostrar</strong> para ordenar por <strong>Há mais tempo à espera</strong>.",
       "Abra uma conversa. Ao lado estão os dados do cliente: o seu registo, os seus outros canais e os seus emails e números.",
-      "Carregue no botão do responsável e escolha <strong>Atribuir a mim</strong>, para que a equipa saiba que é sua.",
+      "Se você estiver assumindo uma conversa de equipe sem atribuição, abra o menu de responsável e escolha <strong>Atribuir a mim</strong>.",
       "Escreva na caixa em <strong>Responder</strong> e carregue em <strong>Enviar</strong>. Escreva / para inserir uma resposta guardada. No email, <strong>Redigir com IA</strong> escreve uma primeira versão para editar.",
       "Mude para <strong>Nota</strong> para deixar algo que só a sua equipa vê, e carregue em <strong>Adicionar nota</strong>.",
       "Quando terminar, carregue em <strong>Resolver</strong>. Se estiver a aguardar o cliente, escolha <strong>À espera do cliente</strong> na seta ao lado."
@@ -58,7 +58,7 @@
     "title": "Trabalhar com o agente numa conversa",
     "text": [
       "Uma linha acima da caixa de resposta diz o que o agente do canal está a fazer: a responder automaticamente, a redigir respostas para aprovação, ou a aguardar até ser pedido. Quando o agente tem dúvidas, diz-o aí — <em>pediu ajuda</em> — e a conversa aparece na Caixa de entrada.",
-      "Carregue em <strong>Assumir</strong> para responder você mesmo; o agente deixa de responder nessa conversa. Carregue em <strong>Retomar respostas automáticas</strong> para lha devolver, ou em <strong>Retomar a redação</strong> no email. Um rascunho à sua espera tem <strong>Rever</strong>. A <strong>Atividade do agente</strong> mostra tudo o que o agente fez no canal."
+      "Pressione <strong>Assumir</strong> para responder você mesmo e pausar o agente nessa conversa. Pressione <strong>Retomar respostas automáticas</strong> para devolvê-la ao agente ou <strong>Retomar rascunhos</strong> no e-mail. Um rascunho aguardando você tem a opção <strong>Revisar</strong>."
     ]
   },
   "records": {
@@ -204,6 +204,29 @@
       "O Facebook, o Instagram e o WhatsApp só permitem uma resposta até 24 horas depois da última mensagem do cliente. A caixa de resposta indica quando essa janela fechou.",
       "Em Clientes, abra <strong>Caixa de entrada</strong> › <strong>Contas</strong>. As suas caixas de correio pessoais aparecem junto aos canais da equipa, marcadas com <strong>Só você</strong>. Abra o menu de uma caixa de correio pessoal e escolha <strong>Abrir definições da caixa de correio</strong> para a gerir.",
       "Nas definições da caixa de correio pode dar acesso a um agente específico, transferir a propriedade para outra pessoa ou partilhar a caixa com a equipa; veja <share>Partilhar um canal com a sua equipa</share>. O novo titular de uma conta Gmail tem de iniciar sessão."
+    ]
+  },
+  "assignment": {
+    "title": "Atribua uma conversa",
+    "steps": [
+      "Abra <strong>Clientes</strong> › <strong>Caixa de entrada</strong> › <strong>Sem atribuição</strong> e escolha uma conversa da equipe.",
+      "Abra o menu <strong>Responsável</strong> acima das mensagens e escolha <strong>Atribuir a mim</strong>. Se o agente estiver respondendo e você vir <strong>Assumir</strong>, use esse controle para assumir a conversa e pausar o agente.",
+      "Para entregar a conversa a outra pessoa, um gerente do canal abre o mesmo menu e escolhe alguém que possa responder. Escolha <strong>Sem atribuição</strong> para devolvê-la à fila."
+    ],
+    "after": [
+      "Use <strong>Minhas</strong> para encontrar as conversas atribuídas a você. A atribuição registra quem está cuidando da conversa. O canal ainda decide quem pode ler e responder.",
+      "Em um canal pessoal, <strong>Somente você</strong> substitui o menu de responsável. Se uma atribuição não for salva, atualize para ver quem está com a conversa e tente novamente."
+    ]
+  },
+  "activity": {
+    "title": "Revise a atividade do agente em um canal",
+    "steps": [
+      "Abra as configurações do canal em <strong>Administração</strong> › <strong>Clientes</strong> › <strong>Canais</strong> e selecione <strong>Abrir atividade do agente</strong>.",
+      "Em <strong>Atividade do agente</strong>, abra uma linha para ler o trabalho e revisar qualquer aprovação mostrada ali. Use <strong>Próxima página</strong> para encontrar trabalhos mais antigos.",
+      "Selecione <strong>Voltar à atividade do agente</strong> para retornar à mesma página do histórico. Para escrever ao cliente, abra a conversa na <strong>Caixa de entrada</strong>."
+    ],
+    "after": [
+      "Pessoas com acesso para ler a atividade podem abri-la sem os controles para gerenciar agentes. O histórico de atividade não tem compositor de mensagens."
     ]
   }
 }
