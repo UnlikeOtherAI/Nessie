@@ -18,7 +18,7 @@
   },
   "access": {
     "title": "Solo los permisos que le concedas",
-    "text": "De forma predeterminada, el agente solo tiene acceso a las herramientas propias de Nessie. Puedes activar las aplicaciones que podrá usar, el navegador del equipo, los ordenadores en los que podrá trabajar y una dirección de correo, si la necesita. Cada cambio se guarda al pulsar el interruptor, y <strong>Comprobar acceso</strong> explica con palabras sencillas a qué puede acceder y por qué.",
+    "text": "De forma predeterminada, un agente no puede acceder a nada fuera de las propias herramientas de Nessie. Activa las aplicaciones que puede usar, si puede utilizar el navegador del equipo, los ordenadores en los que puede trabajar y si tiene una dirección de correo. Cada interruptor se guarda al pulsarlo. Los administradores del sistema de UnlikeOtherAI pueden usar <strong>Comprobar acceso</strong> para averiguar a qué puede acceder el agente y por qué.",
     "figureAlt": "La pestaña Acceso de un agente, abierta desde la pestaña Avanzado, con un interruptor para cada herramienta y aplicación",
     "link": "Descubre cómo <guide>elegir lo que puede usar</guide> y cómo funcionan los <browsers>agentes con navegador</browsers>."
   },
