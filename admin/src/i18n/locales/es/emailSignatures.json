@@ -143,6 +143,7 @@
     "uploadPicture": "Subir imagen ({{picture}})",
     "replacePicture": "Cambiar imagen ({{picture}})",
     "removePicture": "Quitar imagen ({{picture}})",
+    "pictureTooLarge": "Elige una imagen de {{max}} KB como máximo.",
     "uploadError": "No se pudo subir la imagen. Inténtalo de nuevo.",
     "useOnEveryAddress": "Usar en todas las direcciones de correo",
     "coverage": "Activada en {{signing}} de {{addresses}} direcciones",

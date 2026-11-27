@@ -117,6 +117,7 @@
     "after": [
       "Če osnutek pravi, da bo pošiljanje delilo dokument ali video iz <strong>Dokumenti</strong>, pošiljanje ali načrtovanje ustvari povezavo, ki jo lahko odpre kdorkoli. Če želite povezavo ukiniti, odprite <publicDocument>nastavitve deljenja dokumenta</publicDocument> in izklopite <strong>Kdorkoli s povezavo lahko ogleda</strong>.",
       "Lastnik ali skrbnik organizacije nastavi nogo v <strong>Admin</strong> › <strong>E-poštni naslovi</strong> › <strong>E-poštni podpisi</strong>. Začnite z oblikovno predlogo ali uporabite <strong>Spremeni oblikovanje</strong>, nato izberite postavitev, logotip, barvo poudarka, ločilnico, povezan banner in drobni tisk. V podatkih podpisa izberite sliko, da uporabite <strong>Dodaj povezavo</strong> ali <strong>Opiši sliko</strong>. Vklopite <strong>Uporabi pri vseh e-poštnih naslovih</strong>, da bo privzeti podpis podjetja. Vsak naslov se lahko sam odloči pod <strong>Uporabi podpis podjetja</strong>.",
+      "Če je mogoče, uporabite slike za podpis, manjše od 100 KB. Omejitev nalaganja je 500 KB na sliko.",
       "Svoje podatke podpisa vnesete v <strong>Vaše nastavitve</strong> › <strong>Profil</strong>.",
       "Skrbniki organizacije lahko dodajajo podpise za vse, skrbniki ekipe pa za svojo ekipo. Podpis za to ekipo izberite v svojem profilu ali med pisanjem e-pošte."
     ]

@@ -143,6 +143,7 @@
     "uploadPicture": "Carica immagine ({{picture}})",
     "replacePicture": "Sostituisci immagine ({{picture}})",
     "removePicture": "Rimuovi immagine ({{picture}})",
+    "pictureTooLarge": "Scegli un’immagine di al massimo {{max}} KB.",
     "uploadError": "Impossibile caricare l’immagine. Riprova.",
     "useOnEveryAddress": "Usa per tutti gli indirizzi e-mail",
     "coverage": "Attiva per {{signing}} indirizzi su {{addresses}}",

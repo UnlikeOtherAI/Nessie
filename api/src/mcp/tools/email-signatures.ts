@@ -1,12 +1,12 @@
 import {
   CreateSignatureFieldBodySchema, UpdateSignatureFieldBodySchema, UpdateSignatureTemplateBodySchema,
-  UpdateSignatureValuesBodySchema,
+  SIGNATURE_PICTURE_UPLOAD_MAX_BYTES, SIGNATURE_PICTURE_UPLOAD_MAX_KB, UpdateSignatureValuesBodySchema,
 } from '@nessie/schemas'
 import { SIGNATURE_IMAGE_MIMES } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { storeMessageUpload } from '../../services/message-upload.js'
-import { requireSignatureManager, SIGNATURE_IMAGE_MAX_BYTES, SignatureActionError } from '../../services/email-signature-company.js'
+import { requireSignatureManager, SignatureActionError } from '../../services/email-signature-company.js'
 import { CLIENTS_UNAVAILABLE, clientsCall, type McpClientsRuntime } from '../clients-runtime.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
@@ -28,7 +28,7 @@ const addressWrite = address.extend({
 const picture = z.object({
   filename: z.string().min(1).max(255),
   mime: z.enum(SIGNATURE_IMAGE_MIMES),
-  contentBase64: z.string().min(1).max(4 * Math.ceil(SIGNATURE_IMAGE_MAX_BYTES / 3)),
+  contentBase64: z.string().min(1).max(4 * Math.ceil(SIGNATURE_PICTURE_UPLOAD_MAX_BYTES / 3)),
 })
 
 const withSignature = async <T>(context: McpToolContext, scope: 'clients_read' | 'clients_write',
@@ -102,7 +102,8 @@ export const emailSignatureTools = (): McpToolDefinition[] => [
   },
   {
     name: 'nessie_clients_signature_picture_upload', title: 'Upload a signature picture', effect: 'write',
-    description: 'Upload a PNG, JPEG, GIF or WebP as base64, up to 5 MiB. Use the returned attachment id for the logo '
+    description: `Upload a PNG, JPEG, GIF or WebP as base64, up to ${SIGNATURE_PICTURE_UPLOAD_MAX_KB} KB. `
+      + 'Use the returned attachment id for the logo '
       + 'or banner in nessie_clients_signature_template_set. Requires an organisation owner or admin.',
     inputSchema: picture.shape,
     run: (context, input) => withSignature(context, 'clients_write', async ({ files }) => {
@@ -112,8 +113,9 @@ export const emailSignatureTools = (): McpToolDefinition[] => [
       if (upload.toString('base64') !== contentBase64) {
         throw new SignatureActionError(400, 'INVALID_BASE64', 'Picture content must be canonical base64.')
       }
-      if (upload.length > SIGNATURE_IMAGE_MAX_BYTES) {
-        throw new SignatureActionError(413, 'FILE_TOO_LARGE', 'Signature pictures must be at most 5 MiB.')
+      if (upload.length > SIGNATURE_PICTURE_UPLOAD_MAX_BYTES) {
+        throw new SignatureActionError(413, 'FILE_TOO_LARGE',
+          `Signature pictures must be ${SIGNATURE_PICTURE_UPLOAD_MAX_KB} KB or smaller.`)
       }
       const stored = await storeMessageUpload(files, context.actorContext, {
         bytes: upload, mime, filename, source: 'mcp.clients.signature_picture', startedAt: Date.now(),

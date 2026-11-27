@@ -435,12 +435,17 @@ try {
         const input = form.locator(`input[type=file][aria-label="${field}"]`)
         const file = { name: `${picture.name}.png`, mimeType: 'image/png', buffer: pictureBytes[index] }
         if (key === 'simple' && index === 0) {
+          await input.setInputFiles({ ...file, buffer: Buffer.alloc(500_001) })
+          await form.getByText('Choose a picture that is 500 KB or smaller.').waitFor()
+          assert.equal(journey.state.writes.length, 0)
           journey.state.failUpload = true
           await input.setInputFiles(file)
           await form.getByText('The picture could not be uploaded. Try again.').waitFor()
           await screenshot(form, `template-upload-retry-${width}`)
+          await input.setInputFiles({ ...file, buffer: Buffer.concat([file.buffer], 500_000) })
+        } else {
+          await input.setInputFiles(file)
         }
-        await input.setInputFiles(file)
       }
       await form.getByRole('textbox', { name: 'Banner link (optional)' }).fill('https://acme.example/news')
       await form.getByRole('textbox', { name: 'Banner description' }).fill('Read the Acme newsletter')

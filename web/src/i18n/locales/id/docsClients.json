@@ -117,6 +117,7 @@
     "after": [
       "Jika draf menyatakan bahwa pengiriman akan membagikan dokumen atau video dari <strong>Dokumen</strong>, pengiriman atau penjadwalan membuat tautan yang bisa dibuka siapa pun. Untuk membuat tautan itu tidak berfungsi lagi, buka <publicDocument>kontrol berbagi dokumen</publicDocument> dan nonaktifkan <strong>Siapa pun dengan tautan dapat melihat</strong>.",
       "Pemilik atau admin organisasi menyiapkan footer di <strong>Admin</strong> › <strong>Alamat email</strong> › <strong>Tanda tangan email</strong>. Mulai dari desain atau pakai <strong>Ubah desain</strong>, lalu pilih tata letak, logo, warna aksen, pembatas, banner tertaut, dan teks kecil. Pilih gambar dalam detail tanda tangan untuk memakai <strong>Tambahkan tautan</strong> atau <strong>Deskripsikan gambar</strong>. Aktifkan <strong>Gunakan di setiap alamat email</strong> agar menjadi default perusahaan. Setiap alamat dapat membuat pilihannya sendiri di bawah <strong>Gunakan tanda tangan perusahaan</strong>.",
+      "Jika memungkinkan, gunakan gambar tanda tangan di bawah 100 KB. Batas unggahan adalah 500 KB per gambar.",
       "Isi detail tanda tangan Anda di <strong>Pengaturan Anda</strong> › <strong>Profil</strong>.",
       "Admin organisasi dapat menambahkan tanda tangan untuk semua orang, sedangkan admin tim dapat menambahkannya untuk tim sendiri. Pilih tanda tangan untuk tim ini di profil Anda atau saat menulis email."
     ]

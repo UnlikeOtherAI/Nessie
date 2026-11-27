@@ -1,7 +1,8 @@
 import { useState } from 'react'
+import { ApiClientError } from '@nessie/client-core'
 import { useTranslation } from 'react-i18next'
 import { DEFAULT_SIGNATURE_DESIGN, hasSignatureContent, NamedSignatureBodySchema,
-  normalizeSignatureTokens, SignatureDesignSchema,
+  normalizeSignatureTokens, SIGNATURE_PICTURE_UPLOAD_MAX_KB, SignatureDesignSchema,
   type NamedSignature, type SignatureCatalog, type SignatureOverview, type UpdateSignatureTemplateBody } from '@nessie/schemas'
 
 import { useDeleteNamedSignature, useSaveNamedSignature, useSignatureCatalog, useSignatureOverview, useUpdateSignatureTemplate } from '../../../facades/email-signature/hooks'
@@ -116,7 +117,11 @@ const SignatureForm = ({ overview, target, onSaved }: {
                 return
               }
               const content = { design, bodyMarkdown: normalizeSignatureTokens(bodyMarkdown) }
-              const onError = (cause: unknown) => setSaveError(formErrorMessage(cause, t('panel.saveError')))
+              const onError = (cause: unknown) => setSaveError(
+                cause instanceof ApiClientError && cause.code === 'SIGNATURE_PICTURE_TOO_LARGE'
+                  ? t('design.pictureTooLarge', { max: SIGNATURE_PICTURE_UPLOAD_MAX_KB })
+                  : formErrorMessage(cause, t('panel.saveError')),
+              )
               if (target) {
                 const parsed = NamedSignatureBodySchema.safeParse({ name, ...content })
                 if (!parsed.success) return

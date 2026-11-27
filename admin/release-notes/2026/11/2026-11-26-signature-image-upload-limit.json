@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Company signature picture uploads have a 500 KB limit",
+  "changes": [
+    "Keep logos, banners and other signature pictures under 100 KB when possible. New uploads can be up to 500 KB per picture."
+  ]
+}
