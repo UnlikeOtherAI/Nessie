@@ -1,6 +1,7 @@
 import { useCopy } from '../i18n/catalog'
 import { linkTags } from '../i18n/link-tags'
 import { Rich } from '../i18n/rich'
+import { RichItems, RichSteps } from './agent-docs'
 import { DocFigure, DocVideo } from './doc-media'
 
 // /docs/browsers: working alongside an agent's browser — the miniature in the
@@ -23,6 +24,7 @@ export const BrowsersGuidePage = () => {
 
       <h2 id="desktop">{copy.desktop.title}</h2>
       <p>{copy.desktop.text}</p>
+      <RichSteps items={copy.computer.steps} />
 
       <h2 id="before">{copy.before.title}</h2>
       <ol>
@@ -65,10 +67,16 @@ export const BrowsersGuidePage = () => {
       <DocFigure alt={copy.take.alt} height={1080} src={`${MEDIA}/take-control.webp`} width={1720} />
       <p><Rich text={copy.take.someone} /></p>
 
+      <h3 id="recover-browser-control">{copy.recovery.title}</h3>
+      <RichItems items={copy.recovery.items} />
+
       <h2 id="sign-in">{copy.signIn.title}</h2>
       <ul>
         {copy.signIn.items.map((item) => <li key={item}><Rich text={item} /></li>)}
       </ul>
+
+      <h3 id="sign-in-handoff">{copy.handoff.title}</h3>
+      <RichSteps items={copy.handoff.steps} />
 
       <h2 id="words">{copy.words.title}</h2>
       <p>{copy.words.note}</p>
