@@ -148,7 +148,7 @@ export function ChannelDemo({ copy, delay }: DemoProps & { copy: ChannelCopy }) 
   )
 }
 
-export type RepeatCopy = { kind: 'repeat'; when: string; chores: [string, string, string]; chip: string }
+export type RepeatCopy = { kind: 'repeat'; when: string; chores: string[]; chip: string }
 
 /** The recurring chores tick themselves off, every time. */
 export function RepeatDemo({ copy, delay }: DemoProps & { copy: RepeatCopy }) {

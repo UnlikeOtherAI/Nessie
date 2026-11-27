@@ -92,7 +92,6 @@
           "when": "Cada lunes · 08:00",
           "chores": {
             "report": "Informe semanal a #leadership",
-            "invoices": "Reclamar facturas impagadas",
             "roadmap": "Actualizar el documento de hoja de ruta"
           },
           "chip": "Hecho en la semana 38 · próxima ejecución en 7 días"

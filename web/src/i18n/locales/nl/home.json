@@ -92,7 +92,6 @@
           "when": "Elke maandag · 08:00",
           "chores": {
             "report": "Weekrapport naar #leadership",
-            "invoices": "Onbetaalde facturen opvolgen",
             "roadmap": "Roadmapdocument bijwerken"
           },
           "chip": "Klaar voor week 38 · volgende run over 7 dagen"

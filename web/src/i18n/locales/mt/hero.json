@@ -101,15 +101,9 @@
       },
       "finance": {
         "label": "Finanzi",
-        "title": "Agħlaq il-kotba mingħajr lejljiet bla rqad.",
-        "summary": "Fatturi skaduti segwiti kull ġimgħa, bit-ton tiegħek.",
-        "stages": [
-          "Kontroll tat-Tnejn",
-          "Isib il-fatturi skaduti",
-          "Jabbozza t-tfakkiriet",
-          "Int tapprova",
-          "Tidħol il-flus"
-        ]
+        "title": "Irrevedi l-fatturi skaduti",
+        "summary": "Ehmeż fajl esportat mill-Finanzi biex tirrevedi l-fatturi skaduti u tħejji abbozzi ta’ tfakkiriet.",
+        "stages": ["Ehmeż il-fajl", "Isib il-fatturi skaduti", "Jabbozza t-tfakkiriet"]
       },
       "operations": {
         "label": "Operazzjonijiet",

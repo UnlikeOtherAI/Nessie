@@ -63,9 +63,9 @@
       },
       "finance": {
         "label": "Finances",
-        "title": "Tanca els llibres sense nits en blanc.",
-        "summary": "Les factures vençudes es reclamen cada setmana, amb el teu to.",
-        "stages": ["Revisió de dilluns", "Troba les vençudes", "Redacta recordatoris", "Tu aproves", "Entren els diners"]
+        "title": "Revisa les factures vençudes",
+        "summary": "Adjunta una exportació de Finances per revisar les factures vençudes i redactar recordatoris.",
+        "stages": ["Adjunta l’exportació", "Troba les vençudes", "Redacta recordatoris"]
       },
       "operations": {
         "label": "Operacions",

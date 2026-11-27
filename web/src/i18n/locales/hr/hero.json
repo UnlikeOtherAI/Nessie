@@ -101,15 +101,9 @@
       },
       "finance": {
         "label": "Financije",
-        "title": "Zatvorite knjige bez neprospavanih noći.",
-        "summary": "Podsjetnici za neplaćene račune šalju se svaki tjedan, vašim tonom.",
-        "stages": [
-          "Provjera ponedjeljkom",
-          "Pronalazi neplaćeno",
-          "Piše podsjetnike",
-          "Vi odobravate",
-          "Novac stiže"
-        ]
+        "title": "Pregledajte dospjele račune",
+        "summary": "Priložite izvoz iz Financija kako biste pregledali dospjele račune i pripremili nacrte opomena.",
+        "stages": ["Priložite izvoz", "Pronalazi neplaćeno", "Piše podsjetnike"]
       },
       "operations": {
         "label": "Operacije",

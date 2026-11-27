@@ -101,15 +101,9 @@
       },
       "finance": {
         "label": "Finanse",
-        "title": "Zamknij księgi bez nocnych zmian.",
-        "summary": "Zaległe faktury co tydzień przypominane w twoim tonie.",
-        "stages": [
-          "Poniedziałkowa kontrola",
-          "Znajduje zaległe",
-          "Pisze przypomnienia",
-          "Ty zatwierdzasz",
-          "Pieniądze wpływają"
-        ]
+        "title": "Sprawdź zaległe faktury",
+        "summary": "Załącz eksport z Finansów, aby sprawdzić zaległe faktury i przygotować szkice przypomnień o płatności.",
+        "stages": ["Załącz eksport", "Znajduje zaległe", "Pisze przypomnienia"]
       },
       "operations": {
         "label": "Operacje",

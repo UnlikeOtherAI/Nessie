@@ -92,7 +92,6 @@
           "when": "Každé pondělí · 8:00",
           "chores": {
             "report": "Týdenní report do #vedeni",
-            "invoices": "Urgovat neuhrazené faktury",
             "roadmap": "Aktualizovat dokument s plánem"
           },
           "chip": "Hotovo za týden 38 · další běh za 7 dní"

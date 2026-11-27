@@ -63,9 +63,9 @@
       },
       "finance": {
         "label": "Finance",
-        "title": "Uzávěrka bez bdění do noci.",
-        "summary": "Faktury po splatnosti se každý týden urgují vaším tónem.",
-        "stages": ["Pondělní kontrola", "Najde faktury po splatnosti", "Připraví upomínky", "Vy schválíte", "Peníze přijdou"]
+        "title": "Zkontrolujte faktury po splatnosti",
+        "summary": "Přiložte export z Financí, abyste mohli projít faktury po splatnosti a připravit návrhy upomínek.",
+        "stages": ["Přiložte export", "Najde faktury po splatnosti", "Připraví upomínky"]
       },
       "operations": {
         "label": "Provoz",

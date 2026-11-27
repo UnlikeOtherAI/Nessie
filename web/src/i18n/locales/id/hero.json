@@ -63,9 +63,9 @@
       },
       "finance": {
         "label": "Keuangan",
-        "title": "Tutup buku tanpa lembur malam.",
-        "summary": "Faktur jatuh tempo ditagih tiap minggu, dengan nada bicara Anda.",
-        "stages": ["Pemeriksaan hari Senin", "Menemukan yang jatuh tempo", "Menyusun pengingat", "Anda setujui", "Uang masuk"]
+        "title": "Tinjau faktur yang lewat jatuh tempo",
+        "summary": "Lampirkan hasil ekspor dari Keuangan untuk meninjau faktur yang lewat jatuh tempo dan menyusun pengingat pembayaran.",
+        "stages": ["Lampirkan hasil ekspor", "Menemukan yang jatuh tempo", "Menyusun pengingat"]
       },
       "operations": {
         "label": "Operasional",

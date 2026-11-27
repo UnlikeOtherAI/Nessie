@@ -88,7 +88,6 @@
           "when": "Kiekvieną pirmadienį · 08:00",
           "chores": {
             "report": "Savaitės ataskaita į #leadership",
-            "invoices": "Priminti apie neapmokėtas sąskaitas",
             "roadmap": "Atnaujinti plėtros plano dokumentą"
           },
           "chip": "Atlikta 38 savaitei · kitas vykdymas po 7 dienų"
