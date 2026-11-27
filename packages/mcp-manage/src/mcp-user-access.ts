@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, McpServerScopeType } from '@nessie/schemas'
 import { isAdminRole } from '@nessie/schemas'
 import { isSelectedTeam, listCustomConnectorScopes } from '@nessie/db'
@@ -28,7 +28,7 @@ export const mcpRoleFromRoles = (roles: readonly string[] | undefined): McpUserA
 }
 
 export const resolveMcpUserAccess = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   organizationId: string,
   userId: string,
   selectedTeamId?: string | null,

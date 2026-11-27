@@ -75,6 +75,7 @@
         "Selecciona un membre existent per afegir-lo a aquest equip, o prem <strong>Envia la invitació</strong> per enviar per correu a una persona nova un enllaç per unir-se."
       ],
       "after": [
+        "Obriu el selector d’equips per acceptar o rebutjar una invitació que hàgiu rebut.",
         "Obre la invitació a <strong>Invitacions pendents</strong> per comprovar-ne l’equip i la data de caducitat quan es mostri. Si gestiones aquella invitació, prem <strong>Torna a enviar</strong> o <strong>Cancel·la la invitació</strong>.",
         "Si Nessie et demana un pagament o diu que no hi ha places disponibles, consulta <billing>Places i invitacions</billing>."
       ]

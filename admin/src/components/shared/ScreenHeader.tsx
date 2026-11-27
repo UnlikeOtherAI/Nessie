@@ -298,6 +298,7 @@ export const ScreenHeader = ({
         : (
           <>
             {single && flowOwnsBack && pageBack ? pageBack : <PhoneNavigationButton />}
+            {single && active && role === 'screen' && shell?.controls.team}
             {!single && pageBack ? pageBack : homeBack}
             {leading}
           </>

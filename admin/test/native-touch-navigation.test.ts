@@ -187,7 +187,7 @@ test('the native phone home chrome delegates team, history, account, and Channel
   assert.match(nativeDisplay, /large-phone-landscape/)
   assert.match(
     nativeFrame,
-    /showNativePhoneCreationActions = shouldShowNativePhoneCreationControl\(/,
+    /showNativePhoneCreationActions = !tablet && channelsTabSelected && shouldShowNativePhoneCreationControl\(/,
   )
   assert.match(nativeFrame, /landscape=\{largePhoneLandscape\}/)
   assert.match(phoneNavigationProvider, /useNativeLargePhoneLandscapeApp/)
@@ -402,7 +402,9 @@ test('native creation follows the pinned column on phones while sidebar tablets 
   assert.match(nativePresentation, /listColumn: message\.section === null/)
   // The control belongs to the channels column, whatever screen is beside it.
   const nativeFrame = readSource('../../mobile/src/components/NativeShellFrame.tsx')
-  assert.match(nativeFrame, /!tablet && splitBar && showBar && listColumn\?\.section === 'channels'/)
+  const activeNativeLane = /nativeCreationColumn = !nativeHome && !tablet && !creationSuspended/
+  const channelsColumn = /&& splitBar && showBar && listColumn\?\.section === 'channels'/
+  assert.match(nativeFrame, new RegExp(activeNativeLane.source + '\\s+' + channelsColumn.source))
   assert.match(nativeFrame, /showBar && IS_IPAD \? \(\s*<IpadNativeChrome/)
   assert.match(nativeFrame, /nativeListColumnClearanceScript\(/)
   assert.match(nativeShell, /--nessie-native-list-column-clearance/)

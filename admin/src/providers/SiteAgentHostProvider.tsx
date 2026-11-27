@@ -1,6 +1,7 @@
 import type { SiteAgentHostHandle } from '@nessie/site-agent-browser'
 import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { useApiClient } from './ApiClientProvider'
 import { useAuthSession } from './AuthSessionProvider'
 import { issueSiteAgentSessionHandoff } from '../facades/site-agents/embed'
@@ -10,7 +11,9 @@ import { isCurrentTeamContent } from '../lib/team-content-context'
 import { useViewport } from '../hooks/useViewport'
 import { useHelpRailMode, useHelpRailPreference } from '../hooks/useHelpRailPreference'
 import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
-import { siteAgentOffersRoute, siteAgentPageAddress, siteAgentRouteTemplate } from '../navigation/site-agent-route'
+import { isPrivateFinanceSiteAgentRoute, siteAgentObservationRoots, siteAgentOffersRoute, siteAgentPageAddress,
+  siteAgentPageTitle, siteAgentRouteTemplate } from '../navigation/site-agent-route'
+import { nativeChromeOverlayOwner } from '../navigation/full-bleed-layers'
 import { useTabParam } from '../navigation/useTabParam'
 import { SiteAgentDrawerContext, type SiteAgentMode, type SiteAgentRail } from './site-agent-context'
 import { createSiteAgentRailStore } from './site-agent-rail-store'
@@ -23,6 +26,8 @@ const MODES = ['help', 'chat', 'page'] as const
 
 /** Nessie consumes the same public host SDK as a third-party application. It holds no model/chat state. */
 export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => {
+  const { t } = useTranslation('common')
+  const financeTitle = t('screenRoots.finance')
   const auth = useAuthSession()
   const api = useApiClient()
   const session = useRef({ auth, api })
@@ -47,6 +52,7 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
   const [initialMode] = useState(routeMode)
   const { mode, setMode: rememberMode } = useHelpRailMode(initialMode, location.pathname)
   const [chatOpen, setChatOpen] = useState(false)
+  const [overlayRequest, setOverlayRequest] = useState<{ owner: symbol | null } | null>(null)
   const [actionHidden, setActionHidden] = useState(false)
   const setMode = (next: SiteAgentMode) => {
     rememberMode(next)
@@ -64,10 +70,11 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
   })
   const handle = useRef<SiteAgentHostHandle | null>(null)
   const [store] = useState(createSiteAgentRailStore)
-  const latest = useRef({ location, navigation, wide, setMode, setFallbackOpen, fallbackOpen, chatOpen })
-  latest.current = { location, navigation, wide, setMode, setFallbackOpen, fallbackOpen, chatOpen }
+  const latest = useRef({ location, navigation, wide, setMode, setFallbackOpen, fallbackOpen, chatOpen, financeTitle })
+  latest.current = { location, navigation, wide, setMode, setFallbackOpen, fallbackOpen, chatOpen, financeTitle }
   const currentRail = useCallback(() => store.rail(latest.current.location.pathname), [store])
   const show = useCallback((next: SiteAgentMode) => {
+    setOverlayRequest({ owner: nativeChromeOverlayOwner() })
     latest.current.setMode(next)
     const rail = currentRail()
     if (rail) rail.show()
@@ -85,6 +92,8 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
   const registerRail = useCallback((id: string, rail: SiteAgentRail) => store.registerRail(id, rail), [store])
   useLayoutEffect(() => {
     if (!sdk || !admitted || !config?.installationPublicId) return
+    const observationPathname = () => isPrivateFinanceSiteAgentRoute(window.location.pathname)
+      ? window.location.pathname : latest.current.location.pathname
     mount.setAttribute('data-nessie-expected-team-scope', content.key!)
     const current = sdk.loadSiteAgentHost({ installationId: config.installationPublicId,
       apiOrigin: config.apiOrigin || getBaseUrl() || window.location.origin,
@@ -99,11 +108,12 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
       },
       mount, launcher: false, open: chatVisible.current,
       routeTemplate: () => nativeInterfaceOwnsForeground() ? null
-        : siteAgentRouteTemplate(latest.current.location.pathname),
+        : siteAgentRouteTemplate(observationPathname()),
+      pageTitle: () => siteAgentPageTitle(observationPathname(), latest.current.financeTitle),
       pageAddress: () => siteAgentPageAddress(window.location),
       roots: () => !nativeInterfaceOwnsForeground() && isCurrentTeamContent(content)
         && siteAgentOffersRoute(latest.current.location.pathname)
-        ? sdk.siteAgentHostRoots(document) : [],
+        ? siteAgentObservationRoots(observationPathname(), sdk.siteAgentHostRoots(document)) : [],
       showHelp: mode => nativeInterfaceOwnsForeground() ? false : show(mode),
       back: () => nativeInterfaceOwnsForeground() ? false
         : latest.current.navigation?.performBackExcludingOwner('overlay:site-agent-global-rail'),
@@ -133,10 +143,11 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
     // Dismissal belongs to the host even when admission has not created an SDK handle.
     setChatOpen(false)
     setActionHidden(false)
+    setOverlayRequest(null)
     handle.current?.close()
   }
   const value = { enabled, mode, setMode, show, fallbackOpen, closeFallback: () => setFallbackOpen(false),
-    registerRail, mount, suspend, setChatVisible, chatOpen, actionHidden, globalRail: true,
+    registerRail, mount, suspend, setChatVisible, chatOpen, actionHidden, overlayRequest, globalRail: true,
     railStore: store,
     // Admission, then the SDK: Chat shows one wait until both have arrived, and Retry asks for whichever failed.
     connection: !admitted ? { loading: pilot.isFetching, retry: () => { void pilot.refetch() } }

@@ -11,6 +11,18 @@ centred spinner and ordinary message submission. `HELP_LAYOUT_BASE=1` captures
 the same states on the base revision without asserting the new layout. The
 fixture controls chat and admission; it does not prove live authentication or
 model responses. Run the protected-frame journey for frame transport changes.
+The local-only `test:e2e:site-agent-modal-help` journey uses the actual host
+provider, shared rail, Dialog and ScreenHeader at 1280 and 390 px. It checks
+pointer delivery to a dialog’s right-edge close control over an already-open
+Help rail, explicit Help from that dialog, nested confirmation precedence,
+Escape closing Help while retaining the dialog and its form text, and a later
+dialog’s independent ownership. It uses a
+source-checked Vite server and writes an exact-revision completion manifest
+and screenshots to an absolute external SITE_AGENT_PILOT_EVIDENCE_DIR.
+The machine-only full-bleed-layers.test.ts lifetime regression is included in
+the Turbo test:site-agents gate. These checks preserve ordinary native-chrome
+suspension and never require a native build.
+
 The local-only `test:e2e:site-agent-locale` journey opens the real protected frame,
 switches all seven interface locales at desktop/phone widths, checks translated
 greetings and draft/frame continuity, and sends Japanese while the app is English.

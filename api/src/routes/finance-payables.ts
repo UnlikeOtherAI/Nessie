@@ -1,0 +1,23 @@
+import type { FastifyInstance } from 'fastify'
+import { z } from 'zod'
+import { FinanceCashResultSchema } from '@nessie/schemas/finance-cash'
+import { FinancePayableQuerySchema, FinancePayableRequestSchema } from '@nessie/schemas/finance-payables'
+import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
+import { readFinancePayables, saveFinancePayable } from '../services/finance-payables/service.js'
+import type { RouteDeps } from './types.js'
+
+export function registerFinancePayableRoutes(app: FastifyInstance, deps: RouteDeps) {
+  const run = createFinanceNativeRouteBoundary(deps)
+  const base = '/api/finance/cash/payables'
+  app.get(base, (request, reply) => run(request, reply, false, actor => {
+    const query = parse(FinancePayableQuerySchema, request.query, reply)
+    return query ? readFinancePayables(deps.prisma, actor, query) : Promise.resolve()
+  }))
+  app.post(base, (request, reply) => run(request, reply, true, async actor => {
+    if (!parse(z.object({}).strict(), request.query, reply)) return
+    const input = parse(FinancePayableRequestSchema, request.body, reply)
+    if (!input) return
+    const result = await saveFinancePayable(deps.prisma, actor, input.key, input.command)
+    return FinanceCashResultSchema.parse(result)
+  }))
+}

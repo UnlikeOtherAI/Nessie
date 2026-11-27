@@ -12,7 +12,8 @@ const isPickerRow = (input: unknown): input is TeamPickerRow => record(input)
 
 export const readTeamPickerModel = (input: unknown): TeamPicker | null => {
   if (!record(input) || ![input.title, input.emptyLabel, input.closeLabel, input.invitationsTitle,
-    input.acceptLabel, input.acceptingLabel].every(isText) || !isOptionalText(input.addLabel)
+    input.acceptLabel, input.acceptingLabel].every(isText)
+    || !isOptionalText(input.declineLabel) || !isOptionalText(input.addLabel)
     || !isOptionalText(input.error) || typeof input.loading !== 'boolean' || typeof input.busy !== 'boolean'
     || !Array.isArray(input.teams) || !input.teams.every(isPickerRow)
     || !Array.isArray(input.invitations) || !input.invitations.every(isPickerRow)) return null

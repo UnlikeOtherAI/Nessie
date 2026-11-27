@@ -255,6 +255,7 @@ export const createWsNotificationDelivery = (input: {
     const shouldDeliver = await shouldDeliverWsNotification({
       connectionScopes: connection.scopes,
       notificationScopes: scopes,
+      message,
       canAccessAgent: gates.agent,
       canAccessChannel: gates.channel,
       canAccessDashboard: gates.dashboard,
@@ -487,6 +488,7 @@ export const createWsNotificationDelivery = (input: {
       const shouldDeliver = await shouldDeliverWsNotification({
         connectionScopes: connection.scopes,
         notificationScopes: notification.scopes,
+        message: notification.message,
         canAccessAgent: gates.agent,
         canAccessChannel: gates.channel,
         canAccessDashboard: gates.dashboard,

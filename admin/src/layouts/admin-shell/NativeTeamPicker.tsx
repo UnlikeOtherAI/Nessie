@@ -15,7 +15,17 @@ type Avatar = { id: string; source: TeamAvatarSource }
 type ReceiveImage = (id: string, image: string | null) => void
 
 function ResolvedTeamImage({ avatar, receive }: { avatar: Avatar; receive: ReceiveImage }) {
-  const url = useTeamAvatarUrl(avatar.source)
+  const [failed, setFailed] = useState<string>()
+  const source = avatar.source
+  const url = useTeamAvatarUrl(failed && failed === source.imageUrl
+    ? { ...source, imageUrl: undefined, directoryImageFirst: false } : source)
+  useEffect(() => {
+    if (!url?.startsWith('https://') || !source.imageUrl) return
+    const probe = new Image()
+    probe.onerror = () => setFailed(source.imageUrl)
+    probe.src = url
+    return () => { probe.onerror = null }
+  }, [source.imageUrl, url])
   const data = useDataUrl(url?.startsWith('blob:') ? url : null)
   const image = url?.startsWith('blob:')
     ? (data && data.length <= 1_500_000 && /^data:image\/[\w.+-]+;base64,.+/.test(data) ? data : null)

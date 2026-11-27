@@ -2,7 +2,7 @@
   "intro": "Gdy agent korzysta z przeglądarki — by zarezerwować, zamówić, opublikować lub sprawdzić coś na stronie internetowej — możesz obserwować każdy krok z rozmowy, trzymać przeglądarkę w osobnym oknie, gdy robisz coś innego, i przejąć kontrolę w każdej chwili. Agent czeka, dopóki masz kontrolę, i kontynuuje, gdy ją oddasz.",
   "desktop": {
     "title": "Korzystanie z Kelpie na komputerze",
-    "text": "Zostaw Nessie otwartą i zalogowaną na swoim Macu lub Windows PC, aby agent mógł używać Kelpie tam. Możesz wysłać żądanie z innego urządzenia, łącznie z telefonem. Na Macu możesz też otworzyć Kelpie z Window → Open Browser."
+    "text": "Zostaw Nessie otwartą i zalogowaną na swoim Macu lub Windows PC, aby agent mógł używać Kelpie tam. Możesz wysłać żądanie z innego urządzenia, łącznie z telefonem. Na Macu możesz też otworzyć Kelpie z Window → Open Browser. W menu konta aplikacji komputerowej polecenie otwarcia przeglądarki znajduje się obok dyktowania. Na Macu oba polecenia są też w menu Nessie → Narzędzia."
   },
   "computer": {
     "steps": [

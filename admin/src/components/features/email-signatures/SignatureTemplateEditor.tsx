@@ -1,13 +1,15 @@
 import { useCallback, useRef, useState } from 'react'
 import type { Editor } from '@tiptap/react'
 import { useTranslation } from 'react-i18next'
-import { normalizeSignatureTokens, type SignatureField } from '@nessie/schemas'
+import { normalizeSignatureTokens, SIGNATURE_PICTURE_UPLOAD_MAX_BYTES,
+  SIGNATURE_PICTURE_UPLOAD_MAX_KB, type SignatureField } from '@nessie/schemas'
 
 import { uploadAttachment } from '../../../lib/uploads'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { ContextMenu } from '../../overlays/ContextMenu'
 import { useContextMenu } from '../../overlays/useContextMenu'
 import { TabBar } from '../../primitives/TabBar'
+import { FormError } from '../../shared/FormActions'
 import { MarkdownEditor } from '../../shared/markdown-editor/MarkdownEditor'
 
 type EditorMode = 'visual' | 'raw'
@@ -32,6 +34,7 @@ export const SignatureTemplateEditor = ({
   const { t } = useTranslation('emailSignatures')
   const { token } = useAuthSession()
   const [mode, setMode] = useState<EditorMode>('visual')
+  const [pictureTooLarge, setPictureTooLarge] = useState(false)
   const menu = useContextMenu()
   const insertButtonRef = useRef<HTMLButtonElement | null>(null)
   const visualEditorRef = useRef<Editor | null>(null)
@@ -69,7 +72,12 @@ export const SignatureTemplateEditor = ({
   }
 
   const uploadImage = useCallback(
-    (file: File) => uploadAttachment(file, token),
+    async (file: File) => {
+      const tooLarge = file.size > SIGNATURE_PICTURE_UPLOAD_MAX_BYTES
+      setPictureTooLarge(tooLarge)
+      if (tooLarge) throw new Error('SIGNATURE_PICTURE_TOO_LARGE')
+      return uploadAttachment(file, token)
+    },
     [token],
   )
 
@@ -135,6 +143,7 @@ export const SignatureTemplateEditor = ({
         />
       </div>
 
+      {pictureTooLarge ? <FormError>{t('design.pictureTooLarge', { max: SIGNATURE_PICTURE_UPLOAD_MAX_KB })}</FormError> : null}
       {mode === 'visual' ? (
         <MarkdownEditor
           ariaLabel={t('editor.ariaLabel')}

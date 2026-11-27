@@ -75,6 +75,7 @@
         "选择现有成员将其加入此团队，或按 <strong>Send invitation</strong> 通过电子邮件向新成员发送加入链接。"
       ],
       "after": [
+        "打开团队切换菜单，即可接受或拒绝收到的邀请。",
         "在 <strong>Pending invitations</strong> 下打开邀请，检查团队和显示的到期日期。如果你管理该邀请，可按 <strong>Resend</strong> 或 <strong>Cancel invitation</strong>。",
         "如果 Nessie 要求付款或表示没有可用席位，请参阅 <billing>Seats and invitations</billing>。"
       ]

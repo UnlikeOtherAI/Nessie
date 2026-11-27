@@ -1,0 +1,150 @@
+import type { FinanceDraftContent } from '@nessie/schemas'
+import { FinanceNativeRenderError, type FinanceNativeRenderLayout } from './contract.js'
+
+export type FinanceRenderBlock = { kind: 'title' | 'heading' | 'paragraph' | 'note'; text: string }
+  | { kind: 'table'; headers: string[]; widths: number[]; rows: string[][] }
+const words = {
+  'en-GB': { invoice: 'Invoice', credit_note: 'Credit note', issuer: 'Issuer', billTo: 'Bill to',
+    payer: 'Payer', location: 'Service location', contact: 'Delivery contact', issueDate: 'Issue date',
+    supplyDate: 'Supply date', taxPointDate: 'Tax point', dueDate: 'Due date', lines: 'Lines',
+    description: 'Description', net: 'Net', gross: 'Total', quantity: 'Quantity', unit: 'Unit price',
+    discount: 'Discount', correctionEvent: 'Correction event date', originalQuantity: 'Original quantity', creditGross: 'Total reduction', basis: 'Tax basis', inclusive: 'Inclusive', exclusive: 'Exclusive', none: 'No tax',
+    taxes: 'Tax components', line: 'Line', component: 'Component', rate: 'Rate', tax: 'Tax',
+    totals: 'Totals', terms: 'Terms', original: 'Original invoice', reason: 'Correction reason',
+    originalNet: 'Original net', creditNet: 'Credited net', originalTax: 'Original tax', creditTax: 'Credited tax',
+    policy: 'Accepted calculation policy', catalogue: 'Currency catalogue', rules: 'Issuer ruleset',
+    statements: 'Accepted document statements', version: 'Document version', originalTotal: 'Original total',
+    originalLine: 'Original line', creditLine: 'Credit line' },
+  'cs-CZ': { invoice: 'Faktura', credit_note: 'Dobropis', issuer: 'Dodavatel', billTo: 'Odběratel',
+    payer: 'Plátce', location: 'Místo plnění', contact: 'Kontakt pro doručení', issueDate: 'Datum vystavení',
+    supplyDate: 'Datum plnění', taxPointDate: 'Datum daňového plnění', dueDate: 'Datum splatnosti', lines: 'Položky',
+    description: 'Popis', net: 'Základ', gross: 'Celkem', quantity: 'Množství', unit: 'Jednotková cena',
+    discount: 'Sleva', correctionEvent: 'Datum rozhodné skutečnosti pro opravu', originalQuantity: 'Původní množství', creditGross: 'Celkové snížení', basis: 'Režim daně', inclusive: 'Včetně daně', exclusive: 'Bez daně', none: 'Daň se neuplatňuje',
+    taxes: 'Složky daně', line: 'Položka', component: 'Složka', rate: 'Sazba', tax: 'Daň',
+    totals: 'Součty', terms: 'Podmínky', original: 'Původní faktura', reason: 'Důvod opravy',
+    originalNet: 'Původní základ', creditNet: 'Snížení základu', originalTax: 'Původní daň', creditTax: 'Snížení daně',
+    policy: 'Přijatá pravidla výpočtu', catalogue: 'Katalog měn', rules: 'Pravidla dodavatele',
+    statements: 'Přijatá sdělení dokladu', version: 'Verze dokladu', originalTotal: 'Původní celkem',
+    originalLine: 'Původní položka', creditLine: 'Položka dobropisu' },
+} as const
+
+/** Whitespace layout only. Control and direction overrides must not disguise financial facts. */
+export function financeRenderText(value: string): string {
+  if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u.test(value)) {
+    throw new FinanceNativeRenderError('unsupported_glyph')
+  }
+  const normalized = value.replace(/\r\n?/g, '\n').replace(/\t/g, '    ').normalize('NFC')
+  if (/\p{Mark}/u.test(normalized)) throw new FinanceNativeRenderError('unsupported_glyph')
+  return normalized
+}
+export function financeRenderDate(value: string, locale: FinanceNativeRenderLayout['locale']): string {
+  const [year, month, day] = value.split('-')
+  return locale === 'cs-CZ' ? day + '. ' + month + '. ' + year : day + '/' + month + '/' + year
+}
+
+type Commercial = FinanceDraftContent['billTo']['commercial']
+function commercialText(value: Commercial): string {
+  const address = value.address
+  return [value.legalName?.value, ...(address?.lines.map(line => line.value) ?? []),
+    address?.locality?.value, address?.region?.value, address?.postalCode?.value, address?.countryCode.value,
+    value.registration?.value, value.taxIdentifier?.value].filter(value => value !== undefined).join('\n')
+}
+
+/** A layout tree, not another commercial domain model. Only document allowlisted values enter it. */
+export function financeRenderBlocks(input: FinanceNativeRenderLayout): FinanceRenderBlock[] {
+  const w = words[input.locale]
+  const amount = (value: string) => value + ' ' + input.accepted.currency
+  const date = (value: string) => financeRenderDate(value, input.locale)
+  const blocks: FinanceRenderBlock[] = []
+  const text = (kind: 'title' | 'heading' | 'paragraph' | 'note', value: string) => blocks.push({ kind, text: value })
+  text('title', w[input.document.kind])
+  if (input.acceptedText.title && input.acceptedText.title !== w[input.document.kind])
+    text('paragraph', input.acceptedText.title)
+  text('paragraph', input.document.number)
+  const business = input.issuer.business
+  const address = business.postalAddress
+  const issuerText = [business.legalName, ...(address?.lines ?? []), address?.locality, address?.region,
+    address?.postalCode, address?.countryCode, ...business.registrations.map(item => item.scheme + ': ' + item.value),
+    input.issuerCommercial.issuerContact, input.issuerCommercial.czechRegisterEntry,
+    ...business.taxRegistrations.map(item => item.scheme + ': ' + item.value)].filter(Boolean).join('\n')
+  blocks.push({ kind: 'table', widths: [257.5, 257.5], headers: [w.issuer, w.billTo],
+    rows: [[issuerText, commercialText(input.content.billTo.commercial)]] })
+  const payer = input.content.payer && commercialText(input.content.payer.commercial)
+  if (payer) { text('heading', w.payer); text('paragraph', payer) }
+  if (input.content.serviceLocation) {
+    text('heading', w.location)
+    text('paragraph', commercialText(input.content.serviceLocation))
+  }
+  if (input.content.deliveryContact) {
+    const contact = input.content.deliveryContact
+    const details = [contact.name?.value, contact.email?.value, contact.phone?.value].filter(Boolean).join('\n')
+    if (details) { text('heading', w.contact); text('paragraph', details) }
+  }
+  text('paragraph', [w.issueDate + ': ' + date(input.document.issueDate),
+    w.supplyDate + ': ' + date(input.document.supplyDate),
+    ...(input.document.taxPointDate ? [w.taxPointDate + ': ' + date(input.document.taxPointDate)] : []),
+    ...(input.content.dueDate ? [w.dueDate + ': ' + date(input.content.dueDate.value)] : [])].join('\n'))
+  const acceptedLines = new Map(input.accepted.lines.map(line => [line.lineId, line]))
+  text('heading', w.lines)
+  blocks.push({ kind: 'table', widths: [255, 130, 130], headers: [w.description,
+    input.correction ? w.creditNet : w.net, input.correction ? w.creditGross : w.gross],
+  rows: input.content.lines.map((line, index) => {
+    const accepted = acceptedLines.get(line.lineId)!
+    const particulars = input.correction ? [w.originalQuantity + ': ' + line.quantity.value] : [
+      w.quantity + ': ' + line.quantity.value + '; ' + w.unit + ': ' + amount(line.unitPrice.value),
+      w.discount + ': ' + line.discountPercent.value + '%; ' + w.basis + ': ' + w[line.tax.value.mode]]
+    const description = [(index + 1) + ': ' + line.description.value, ...particulars].join('\n')
+    return [description, amount(accepted.netAmount), amount(accepted.grossAmount)]
+  }) })
+  const taxRows = input.content.lines.flatMap((line, index) => {
+    const accepted = acceptedLines.get(line.lineId)!
+    const rates = line.tax.value.mode === 'none' ? [] : line.tax.value.components
+    return accepted.taxComponents.map(tax => [String(index + 1),
+      rates.find(rate => rate.componentId === tax.componentId)!.ratePercent + '%', amount(tax.amount)])
+  })
+  if (taxRows.length) {
+    text('heading', w.taxes)
+    blocks.push({ kind: 'table', widths: [110, 170, 235],
+      headers: [w.line, w.rate, input.correction ? w.creditTax : w.tax], rows: taxRows })
+  }
+  text('heading', w.totals)
+  blocks.push({ kind: 'table', widths: [345, 170], headers: [w.description, w.gross],
+    rows: [[input.correction ? w.creditNet : w.net, amount(input.accepted.netAmount)],
+      [input.correction ? w.creditTax : w.tax, amount(input.accepted.taxAmount)],
+      [input.correction ? w.creditGross : w.gross, amount(input.accepted.grossAmount)]] })
+  if (input.correction) {
+    const correction = input.correction
+    const original = correction.original
+    text('heading', w.original)
+    text('paragraph', original.number + '\n' + w.issueDate + ': ' + date(original.issueDate)
+      + '\n' + w.originalTotal + ': '
+      + amount(original.accepted.grossAmount))
+    text('paragraph', w.correctionEvent + ': ' + date(correction.eventDate))
+    text('heading', w.reason)
+    text('paragraph', correction.reason)
+    const originals = new Map(original.accepted.lines.map(line => [line.lineId, line]))
+    blocks.push({ kind: 'table', widths: [175, 170, 170], headers: [w.line, w.originalNet, w.creditNet],
+      rows: correction.lines.map(link => [w.originalLine + ' '
+        + (original.accepted.lines.findIndex(line => line.lineId === link.originalLineId) + 1)
+        + ' / ' + w.creditLine + ' ' + (input.accepted.lines.findIndex(line => line.lineId === link.creditLineId) + 1),
+        amount(originals.get(link.originalLineId)!.netAmount),
+        amount(acceptedLines.get(link.creditLineId)!.netAmount)]) })
+    const rows = correction.lines.flatMap(link => {
+      const credited = acceptedLines.get(link.creditLineId)!
+      return originals.get(link.originalLineId)!.taxComponents.map((tax, index) => [
+        String(original.accepted.lines.findIndex(line => line.lineId === link.originalLineId) + 1),
+        w.tax + ' ' + (index + 1), amount(tax.amount),
+        amount(credited.taxComponents.find(component => component.componentId === tax.componentId)!.amount)])
+    })
+    if (rows.length) blocks.push({ kind: 'table', widths: [90, 145, 140, 140],
+      headers: [w.line, w.component, w.originalTax, w.creditTax], rows })
+  }
+  if (input.content.terms) { text('heading', w.terms); text('paragraph', input.content.terms.value) }
+  if (input.acceptedText.statements.length) {
+    for (const statement of input.acceptedText.statements) text('paragraph', statement)
+  }
+  return blocks.map(block => block.kind === 'table'
+    ? { ...block,
+      headers: block.headers.map(financeRenderText), rows: block.rows.map(row => row.map(financeRenderText)) }
+    : { ...block, text: financeRenderText(block.text) })
+}

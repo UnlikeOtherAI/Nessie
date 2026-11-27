@@ -1,4 +1,21 @@
 {
+  "library": {
+    "title": "Email signatures",
+    "default": "Company default",
+    "organization": "Organization signatures",
+    "team": "Team signatures",
+    "add": "Add a signature",
+    "name": "Signature name",
+    "myChoice": "My signature for this team",
+    "choiceError": "Could not save your signature choice.",
+    "manage": "Manage email signatures",
+    "delete": "Delete signature",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteBody": "People using this signature will return to the company default.",
+    "deleteError": "Could not delete the signature.",
+    "examplePreview": "Preview with example details",
+    "examplePosition": "Marketing manager"
+  },
   "panel": {
     "loading": "Loading the company signature…",
     "loadError": "The company signature couldn't be loaded.",
@@ -126,6 +143,7 @@
     "uploadPicture": "Upload {{picture}}",
     "replacePicture": "Replace {{picture}}",
     "removePicture": "Remove {{picture}}",
+    "pictureTooLarge": "Choose a picture that is {{max}} KB or smaller.",
     "uploadError": "The picture could not be uploaded. Try again.",
     "useOnEveryAddress": "Use on every email address",
     "coverage": "On for {{signing}} of {{addresses}} addresses",

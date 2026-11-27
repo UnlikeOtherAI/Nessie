@@ -129,8 +129,8 @@ const PdfPage = ({ document, onError, onBaseWidth, pageNumber, publicRead, scrol
  * screen are left unpainted until they come near, so a 300-page file costs
  * what the pages being read cost.
  */
-export const PdfPreview = ({ title, url, publicRead = false }: {
-  title: string; url: string; publicRead?: boolean
+export const PdfPreview = ({ title, url, onReady, publicRead = false }: {
+  title: string; url: string; onReady?: () => void; publicRead?: boolean
 }) => {
   const { t } = useTranslation('common')
   const { t: documentsT } = useTranslation('knowledgeContent')
@@ -142,6 +142,10 @@ export const PdfPreview = ({ title, url, publicRead = false }: {
   const [attempt, setAttempt] = useState(0)
   const [baseWidth, setBaseWidth] = useState(0)
   const [zoom, setZoom] = useState<number | null>(null)
+
+  useEffect(() => {
+    if (state.document && !state.error) onReady?.()
+  }, [state.document, state.error, onReady])
 
   useEffect(() => {
     const content = publicRead ? null : readTeamContentContext()

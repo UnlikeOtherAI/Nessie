@@ -2,7 +2,7 @@
   "intro": "Kad aģents izmanto pārlūkprogrammu — lai rezervētu, pasūtītu, publicētu vai meklētu kaut ko tīmekļa vietnē —, jūs varat vērot katru soli no sarunas, turēt pārlūkprogrammu atsevišķā logā, kamēr darāt ko citu, un jebkurā brīdī pārņemt vadību. Aģents gaida, kamēr jūs vadāt, un turpina, kad atdodat vadību atpakaļ.",
   "desktop": {
     "title": "Lietojiet Kelpie savā datorā",
-    "text": "Atstājiet Nessie atvērtu un pieteiktu savā Mac vai Windows datorā, lai aģents tur varētu izmantot Kelpie. Pieprasījumu varat nosūtīt no citas ierīces, arī tālruņa. Mac datorā Kelpie varat atvērt arī no Window → Open Browser."
+    "text": "Atstājiet Nessie atvērtu un pieteiktu savā Mac vai Windows datorā, lai aģents tur varētu izmantot Kelpie. Pieprasījumu varat nosūtīt no citas ierīces, arī tālruņa. Mac datorā Kelpie varat atvērt arī no Window → Open Browser. Datora lietotnes konta izvēlnē pārlūka atvēršanas komanda ir blakus diktēšanai. Mac datorā abas komandas ir arī izvēlnē Nessie → Rīki."
   },
   "computer": {
     "steps": [

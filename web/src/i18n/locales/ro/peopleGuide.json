@@ -75,6 +75,7 @@
         "Selectați un membru existent pentru a-l adăuga la această echipă sau apăsați pe <strong>Trimiteți invitația</strong> pentru a trimite prin e-mail unei persoane noi un link pentru a se alătura."
       ],
       "after": [
+        "Deschide meniul de selectare a echipei pentru a accepta sau a refuza o invitație primită.",
         "Deschideți invitația sub <strong>Invitații în așteptare</strong> pentru a verifica echipa și data de expirare când sunt afișate. Dacă gestionați acea invitație, apăsați <strong>Retrimiteți</strong> sau <strong>Anulați invitația</strong>.",
         "Dacă Nessie solicită plata sau spune că nu sunt locuri disponibile, consultați <billing>Locuri și invitații</billing>."
       ]

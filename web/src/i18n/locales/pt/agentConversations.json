@@ -12,6 +12,7 @@
       "No menu da mensagem, copie a ligação para a abrir na equipa e na conversa certas ou marque-a como não lida para si.",
       "Abra <strong>Mensagens por ler</strong> em <strong>Canais</strong> para ver as mensagens incluídas na contagem do separador. Só são contabilizadas as mensagens não lidas dos canais de que faz parte. Sempre que entra num canal, a contagem de mensagens não lidas começa do zero.",
       "Em <strong>Canais</strong>, cada secção recolhida mostra o número total de itens por ler que contém.",
+      "No iPhone, abra <strong>Canais</strong> e toque no botão flutuante <strong>+</strong> acima dos separadores inferiores. Escolha <strong>Mensagem</strong>, <strong>Projeto</strong>, <strong>Canal</strong> ou <strong>Agente</strong>. A opção <strong>Tarefa</strong> aparece se tiver um projeto onde pode criar tarefas.",
       "Na aplicação móvel, toque em <strong>Mais</strong> na barra de navegação inferior. O botão mais fica oculto enquanto o menu estiver aberto.",
       "<strong>Assistente Pessoal</strong> no menu da esquerda é a conversa com o seu próprio assistente. Peça ao seu assistente para procurar uma pessoa na lista atual de membros da equipa.",
       "Cada agente com quem fala tem as suas conversas sob o seu nome no menu. <strong>Nova conversa</strong> inicia outra.",
@@ -46,6 +47,7 @@
     ]
   },
   "mentionTeammate": {
+    "openChat": "No canal, clica ou toca no @nome destacado de um colega de equipa para abrir uma conversa direta com essa pessoa.",
     "title": "Mencionar alguém da equipa que não pertence ao canal",
     "intro": "Numa publicação no canal ou numa resposta num tópico, escreva @, selecione a pessoa e prima Enviar. Se não for membro do canal, o Nessie apresenta um cartão que só o remetente vê, mesmo num canal público. Todas as opções publicam a mensagem original no local onde foi escrita.",
     "choices": [

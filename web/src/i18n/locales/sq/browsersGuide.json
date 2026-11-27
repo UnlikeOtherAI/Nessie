@@ -2,7 +2,7 @@
   "intro": "Kur një agjent përdor një shfletues — për të rezervuar, porositur, postuar ose kërkuar diçka në një faqe interneti — mund të shikoni çdo hap nga biseda, ta mbani shfletuesin në një dritare të vetën ndërsa bëni diçka tjetër, dhe të merrni drejtimin në çdo moment. Agjenti pret ndërsa e keni ju kontrollin dhe vazhdon kur ia ktheni.",
   "desktop": {
     "title": "Përdorni Kelpie në kompjuterin tuaj",
-    "text": "Lëreni Nessie të hapur dhe identifikuar në Mac ose PC-në tuaj Windows që agjenti të mund të përdorë Kelpie atje. Kërkesën mund ta dërgoni nga një pajisje tjetër, përfshirë telefonin. Në Mac mund ta hapni Kelpie edhe nga Dritarja → Hap shfletuesin."
+    "text": "Lëreni Nessie të hapur dhe identifikuar në Mac ose PC-në tuaj Windows që agjenti të mund të përdorë Kelpie atje. Kërkesën mund ta dërgoni nga një pajisje tjetër, përfshirë telefonin. Në Mac mund ta hapni Kelpie edhe nga Dritarja → Hap shfletuesin. Në menunë e llogarisë së aplikacionit për kompjuter, hapja e shfletuesit gjendet pranë diktimit. Në Mac, të dyja gjenden edhe te Nessie → Veglat."
   },
   "computer": {
     "steps": [

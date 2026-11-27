@@ -75,6 +75,7 @@
         "Seleziona un membro esistente per aggiungerlo a questo team, o premere <strong>Send invitation</strong> per inviare a una nuova persona un link per entrare."
       ],
       "after": [
+        "Apri il selettore dei team per accettare o rifiutare un invito che hai ricevuto.",
         "Aprire l'invito sotto <strong>Pending invitations</strong> per verificare il team e la data di scadenza quando sono mostrati. Se gestisci quel invito, premere <strong>Resend</strong> o <strong>Cancel invitation</strong>.",
         "Se Nessie richiede un pagamento o dice che non ci sono posti disponibili, vedere <billing>Seats and invitations</billing>."
       ]

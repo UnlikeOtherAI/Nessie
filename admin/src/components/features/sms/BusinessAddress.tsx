@@ -9,7 +9,7 @@ import { smsErrorMessage } from '../../../facades/sms/error-message'
 import { smsCountryName } from '../../../facades/sms/display'
 import { SmsError } from './SmsPage'
 import { SmsOperation } from './SmsOperation'
-import { draftKey, useDraft } from '../../../navigation/useDraft'
+import { draftKey, useDraft } from '../../../hooks/useDraft'
 import { countryOptions } from '../../../lib/countries'
 import { z } from 'zod'
 

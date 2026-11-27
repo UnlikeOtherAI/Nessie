@@ -2,7 +2,7 @@
   "intro": "Bir ajan bir tarayıcı kullandığında — bir web sitesinde rezervasyon yapmak, sipariş vermek, paylaşım yapmak ya da bir şeye bakmak için — her adımı sohbetten izleyebilir, tarayıcıyı başka bir işle uğraşırken kendi penceresinde tutabilir ve istediğiniz an kontrolü devralabilirsiniz. Siz kontrolde olduğunuzda ajan bekler; kontrolü geri verdiğinizde kaldığı yerden devam eder.",
   "desktop": {
     "title": "Kelpie’yi bilgisayarınızda kullanın",
-    "text": "Leave Nessie open ve signed içinde üzerinde sizin Mac veya Windows PC içiçinde let ajan use Kelpie there. You ebilir send istek şuradan another device, including sizin telefon. On Mac, siz ebilir also open Kelpie şuradan Window → Açın Browser."
+    "text": "Leave Nessie open ve signed içinde üzerinde sizin Mac veya Windows PC içiçinde let ajan use Kelpie there. You ebilir send istek şuradan another device, including sizin telefon. On Mac, siz ebilir also open Kelpie şuradan Window → Açın Browser. Masaüstü uygulamasının hesap menüsünde tarayıcıyı açma seçeneği diktenin yanındadır. Mac’te her iki seçenek de Nessie → Araçlar menüsünde bulunur."
   },
   "computer": {
     "steps": [

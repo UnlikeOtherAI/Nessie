@@ -92,7 +92,7 @@
     "accounting": "Nessie का अपना खर्च लेखा — प्रति-संगठन token ledger और budget gate — चुने गए endpoint से प्रभावित नहीं होता। हस्ताक्षरित प्रति-call attribution कॉन्फ़िगर हो या नहीं, यह समान रूप से काम करता है।"
   },
   "signIn": {
-    "mobileLaunch": "फ़ोन या टैबलेट पर Nessie खोलने पर ऐप शुरू होते समय रिबन की कलाकृति दिखती है।",
+    "mobileLaunch": "फ़ोन या टैबलेट पर Nessie खोलने पर ऐप शुरू होते समय रिबन की कलाकृति दिखती है। iPhone पर चैनल खोलने पर आपका सत्र अपने आप बहाल हो जाता है। अगर आपको दोबारा साइन इन करना हो, तो ऐप साइन इन स्क्रीन खोल देता है। सभी टैब एक ही साइन-इन सत्र का उपयोग करते हैं। पूरे ऐप में टीम बदलने के लिए ऊपर दिए गए टीम चयनकर्ता का उपयोग करें। एक डिवाइस पर थीम या फ़ोकस मोड बदलने पर आपके उन दूसरे डिवाइस पर भी बदलाव दिखता है जिन पर आपने साइन इन किया है।",
     "heading": "साइन इन करना",
     "intro": "फ़ोन या टैबलेट पर, ब्राउज़र में Nessie Cloud के साथ इस्तेमाल किया वही UnlikeOtherAI खाता उपयोग करें।",
     "flow": "यह integration मानक OIDC के बजाय config-JWT flow है: API अपने host पर हस्ताक्षरित RS256 config दस्तावेज़ <code>GET /api/auth/sso/config</code> पर और उससे मेल खाने वाला JWKS <code>GET /.well-known/jwks.json</code> पर देती है। इसे एक बार सेट करना होता है — RSA-2048 keypair बनाएँ और <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> तथा <code>UOA_CONTACT_EMAIL</code> सेट करें; बटन एक बार दबाएँ, जिससे integration अनुरोध बनेगा; उसकी मंज़ूरी के बाद संपर्क पते पर client secret वाला एक बार इस्तेमाल होने वाला लिंक आएगा; फिर <code>UOA_CLIENT_SECRET</code> सेट करके API रीस्टार्ट करें। <code>kid</code> हर domain के लिए अलग होना चाहिए।",

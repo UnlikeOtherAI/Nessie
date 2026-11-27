@@ -12,6 +12,7 @@
       "Dans le menu d’un message, copiez son lien pour l’ouvrir dans la conversation de la bonne équipe, ou marquez-le comme non lu pour vous.",
       "Ouvrez <strong>Messages non lus</strong> dans <strong>Canaux</strong> pour voir les messages comptés sur l’onglet. Seuls les messages non lus des canaux dont vous êtes membre sont comptés. Chaque fois que vous rejoignez un canal, le compteur de messages non lus repart de zéro.",
       "Dans <strong>Canaux</strong>, chaque section repliée affiche le nombre total d’éléments non lus qu’elle contient.",
+      "Sur iPhone, ouvrez <strong>Canaux</strong> et touchez le bouton flottant <strong>+</strong> au-dessus des onglets du bas. Choisissez <strong>Message</strong>, <strong>Projet</strong>, <strong>Canal</strong> ou <strong>Agent</strong>. L’option <strong>Ticket</strong> apparaît si vous avez un projet dans lequel vous pouvez créer des tickets.",
       "Dans l’application mobile, touchez <strong>Plus</strong> dans la barre de navigation du bas. Le bouton plus reste masqué tant que le menu est ouvert.",
       "<strong>Assistant personnel</strong> dans le menu de gauche correspond à la conversation avec votre propre assistant. Demandez à votre assistant de chercher une personne dans la liste à jour des membres de l’équipe.",
       "Chaque agent avec lequel vous échangez a ses conversations sous son nom dans le menu. <strong>Nouvelle conversation</strong> en démarre une autre.",
@@ -46,6 +47,7 @@
     ]
   },
   "mentionTeammate": {
+    "openChat": "Dans un canal, cliquez ou appuyez sur le @nom mis en évidence d’un membre de l’équipe pour ouvrir une conversation privée avec cette personne.",
     "title": "Mentionner une personne de l’équipe qui n’a pas rejoint le canal",
     "intro": "Dans un message du canal ou une réponse dans un fil, tapez @, sélectionnez la personne et appuyez sur Envoyer. Si elle n’est pas membre du canal, Nessie affiche une carte que vous seul voyez, même dans un canal public. Quel que soit votre choix, le message d’origine est publié là où vous l’avez écrit.",
     "choices": [

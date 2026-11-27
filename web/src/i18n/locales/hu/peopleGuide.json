@@ -75,6 +75,7 @@
         "Válassz ki egy meglévő tagot a csapathoz adáshoz, vagy nyomd meg a <strong>Meghívó küldése</strong> gombot, hogy egy új személy e-mailben kapjon csatlakozási hivatkozást."
       ],
       "after": [
+        "A kapott meghívó elfogadásához vagy elutasításához nyissa meg a csapatválasztót.",
         "Nyisd meg a meghívót a <strong>Függőben lévő meghívók</strong> alatt a csapat és a megjelenített lejárati dátum ellenőrzéséhez. Ha kezeled a meghívót, nyomd meg az <strong>Újraküldés</strong> vagy a <strong>Meghívó törlése</strong> gombot.",
         "Ha a Nessie fizetést kér, vagy azt mondja, hogy nincs szabad hely, lásd: <billing>Helyek és meghívók</billing>."
       ]

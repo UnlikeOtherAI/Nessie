@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { FOLDER_SYNC_AUDIT_ACTIONS } from '@nessie/executor-protocol/executor-folder-sync'
 
 export const AuditActionSchema = z.enum([
+  'finance.draft.created', 'finance.draft.saved', 'finance.draft.deleted',
   'kb.page.ticket_linked',
   'kb.page.ticket_unlinked',
   'site_agent.procedure_published',

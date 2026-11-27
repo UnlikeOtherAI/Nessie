@@ -222,7 +222,11 @@ export const sendXeroRequest = async (session: XeroSession, input: XeroSendInput
   }
 }
 
-export type XeroConnection = { tenantId: string; tenantName: string; tenantType: string }
+export type XeroConnection = {
+  tenantId: string; tenantName: string; tenantType: string
+  /** Provider reauthorisation identity, when supplied. Never an invoice permission. */
+  identity?: { id: string; createdDateUtc: string; updatedDateUtc: string }
+}
 
 /**
  * The organisations a sign-in authorised (`GET /connections`). Read by the
@@ -244,6 +248,11 @@ export const listXeroConnections = async (input: {
       tenantId,
       tenantName: typeof row.tenantName === 'string' ? row.tenantName : tenantId,
       tenantType: typeof row.tenantType === 'string' ? row.tenantType : 'ORGANISATION',
+      ...(row.tenantType === 'ORGANISATION' && typeof row.id === 'string' && isXeroGuid(row.id)
+        && typeof row.createdDateUtc === 'string' && row.createdDateUtc.length > 0
+        && typeof row.updatedDateUtc === 'string' && row.updatedDateUtc.length > 0
+        ? { identity: { id: row.id.toLowerCase(), createdDateUtc: row.createdDateUtc,
+          updatedDateUtc: row.updatedDateUtc } } : {}),
     }]
   })
   return { kind: 'listed', connections }

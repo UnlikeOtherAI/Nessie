@@ -42,7 +42,7 @@ interface ChannelMessageBodyProps {
   token: string | null
   touchActionsOpen?: boolean
   isExternalAgentConversation: boolean
-  renderContent: (text: string) => ReactNode
+  renderContent: (text: string, message?: ThreadMessageRecord) => ReactNode
   isEditingMessage: boolean
   editingContent: string
   updatePending: boolean
@@ -172,7 +172,7 @@ export const ChannelMessageBody = ({
                 <MessageMarkdown
                   allowRemoteImages={message.role === 'user' && Boolean(message.userId)
                     && message.author?.id === message.userId && !message.agentId}
-                  renderInlineText={renderContent}
+                  renderInlineText={(text) => renderContent(text, message)}
                 >
                   {displayContent}
                 </MessageMarkdown>

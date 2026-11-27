@@ -12,6 +12,7 @@
       "V nabídce zprávy zkopírujte odkaz, který ji otevře ve správném týmu a konverzaci, nebo si ji označte jako nepřečtenou.",
       "V <strong>Kanálech</strong> otevřete <strong>Nepřečtené zprávy</strong> a uvidíte zprávy započítané do čísla na kartě. Počítají se pouze nepřečtené zprávy z kanálů, jejichž jste členem. Když se připojíte ke kanálu, počet nepřečtených zpráv začíná na nule.",
       "V <strong>Kanálech</strong> zobrazuje každá sbalená sekce celkový počet nepřečtených položek, které obsahuje.",
+      "Na iPhonu otevřete <strong>Kanály</strong> a klepněte na plovoucí tlačítko <strong>+</strong> nad spodní lištou. Vyberte <strong>Zpráva</strong>, <strong>Projekt</strong>, <strong>Kanál</strong> nebo <strong>Agent</strong>. Možnost <strong>Úkol</strong> se zobrazí, pokud máte projekt, ve kterém můžete vytvářet úkoly.",
       "V mobilní aplikaci klepněte na <strong>Více</strong> na spodní navigační liště. Tlačítko plus se skryje, dokud nabídku nezavřete.",
       "<strong>Osobní asistent</strong> v levém menu je konverzace s vaším vlastním asistentem. Požádejte asistenta, aby někoho vyhledal v aktuálním seznamu členů týmu.",
       "Každý agent, se kterým mluvíte, má své konverzace pod svým jménem v menu. <strong>Nová konverzace</strong> založí další.",
@@ -46,6 +47,7 @@
     ]
   },
   "mentionTeammate": {
+    "openChat": "V kanálu kliknutím nebo klepnutím na zvýrazněné @jméno kolegy otevřete přímou konverzaci.",
     "title": "Zmiňte kolegu, který není členem kanálu",
     "intro": "V příspěvku do kanálu nebo v odpovědi ve vlákně napište @, vyberte kolegu a stiskněte Odeslat. Pokud není členem kanálu, Nessie zobrazí kartu, kterou vidíte pouze vy. Platí to i ve veřejném kanálu. Každá z možností odešle původní zprávu tam, kde jste ji napsali.",
     "choices": [

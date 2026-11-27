@@ -2,7 +2,7 @@
   "intro": "Keď agent používa prehliadač — na rezerváciu, objednávku, zverejnenie alebo vyhľadanie niečoho na webovej stránke —, môžete sledovať každý krok z konverzácie, nechať prehliadač v samostatnom okne, kým robíte niečo iné, a kedykoľvek prevziať kontrolu. Agent čaká, kým máte kontrolu, a pokračuje, keď ju vrátite.",
   "desktop": {
     "title": "Používanie Kelpie na počítači",
-    "text": "Nechajte Nessie otvorenú a prihlásenú na Macu alebo počítači s Windows, aby agent mohol používať Kelpie. Požiadavku môžete odoslať z iného zariadenia vrátane telefónu. Na Macu môžete Kelpie otvoriť aj cez Okno → Otvoriť prehliadač."
+    "text": "Nechajte Nessie otvorenú a prihlásenú na Macu alebo počítači s Windows, aby agent mohol používať Kelpie. Požiadavku môžete odoslať z iného zariadenia vrátane telefónu. Na Macu môžete Kelpie otvoriť aj cez Okno → Otvoriť prehliadač. V ponuke účtu v počítačovej aplikácii nájdete otvorenie prehliadača vedľa diktovania. Na Macu sú oba príkazy aj v ponuke Nessie → Nástroje."
   },
   "computer": {
     "steps": [

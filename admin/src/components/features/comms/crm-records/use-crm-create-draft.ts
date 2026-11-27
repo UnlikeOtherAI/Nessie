@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { CrmMutationResultSchema, CrmRecordWriteSchema, type CrmObject } from '@nessie/schemas'
-import { draftKey, useDraft } from '../../../../navigation/useDraft'
+import { draftKey, useDraft } from '../../../../hooks/useDraft'
 
 // The attempt is persisted before dispatch, so a remount can only replay its exact body.
 const CreateBody = CrmRecordWriteSchema.extend({ idempotencyKey: z.string().uuid() })

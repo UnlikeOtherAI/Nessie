@@ -12,6 +12,7 @@
       "Kopioi viestin valikosta linkki, joka avaa viestin oikean tiimin keskustelussa, tai merkitse viesti itsellesi lukemattomaksi.",
       "Avaa <strong>Kanavat</strong>-näkymässä <strong>Lukemattomat viestit</strong>, niin näet välilehden laskuriin sisältyvät viestit. Vain niiden kanavien lukemattomat viestit lasketaan mukaan, joiden jäsen olet. Kun liityt kanavalle, lukemattomien viestien määrä alkaa nollasta.",
       "Kohdassa <strong>Kanavat</strong> kukin suljettu osio näyttää, montako lukematonta kohdetta siinä on.",
+      "Avaa iPhonessa <strong>Kanavat</strong> ja napauta alavälilehtien yläpuolella olevaa kelluvaa <strong>+</strong>-painiketta. Valitse <strong>Viesti</strong>, <strong>Projekti</strong>, <strong>Kanava</strong> tai <strong>Agentti</strong>. <strong>Tehtävä</strong> näkyy, jos sinulla on projekti, jossa voit luoda tehtäviä.",
       "Napauta mobiilisovelluksen alareunan navigointipalkissa <strong>Lisää</strong>. Pluspainike pysyy piilossa, kun valikko on auki.",
       "<strong>Personal Assistant</strong> vasemmassa valikossa on oman avustajasi keskustelu. Pyydä avustajaasi etsimään henkilö tiimin ajantasaisesta jäsenluettelosta.",
       "Jokaisen agentin keskustelut ovat valikossa sen nimen alla. <strong>Uusi keskustelu</strong> aloittaa uuden.",
@@ -46,6 +47,7 @@
     ]
   },
   "mentionTeammate": {
+    "openChat": "Avaa suora keskustelu napsauttamalla tai napauttamalla kanavalla tiimikaverin korostettua @nimeä.",
     "title": "Mainitse tiimikaveri, joka ei ole kanavan jäsen",
     "intro": "Kirjoita kanavaviestiin tai ketjun vastaukseen @, valitse henkilö ja paina Lähetä. Jos hän ei ole kanavan jäsen, Nessie näyttää vain sinulle kortin. Tämä koskee myös julkisia kanavia. Jokainen vaihtoehto julkaisee alkuperäisen viestin siellä, missä kirjoitit sen.",
     "choices": [

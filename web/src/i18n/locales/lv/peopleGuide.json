@@ -75,6 +75,7 @@
         "Atlasiet esošu dalībnieku, lai pievienotu to šai komandai, vai nospiediet <strong>Send invitation</strong>, lai jaunai personai pa e-pastu nosūtītu pievienošanās saiti."
       ],
       "after": [
+        "Lai pieņemtu vai noraidītu saņemtu uzaicinājumu, atveriet komandu izvēlni.",
         "Atveriet uzaicinājumu sadaļā <strong>Pending invitations</strong>, lai pārbaudītu tā komandu un derīguma termiņu, ja tas redzams. Ja pārvaldāt šo uzaicinājumu, nospiediet <strong>Resend</strong> vai <strong>Cancel invitation</strong>.",
         "Ja Nessie lūdz maksājumu vai norāda, ka vietu nav, skatiet <billing>Vietas un uzaicinājumi</billing>."
       ]

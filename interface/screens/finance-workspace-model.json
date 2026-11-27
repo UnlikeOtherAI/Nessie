@@ -1,0 +1,8 @@
+{
+  "component": "FinanceWorkspaceModel",
+  "fields": {
+    "title": "string",
+    "actions": "FinanceOption[]",
+    "table": "FinanceTableModel"
+  }
+}

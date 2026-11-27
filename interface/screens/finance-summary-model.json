@@ -1,0 +1,13 @@
+{
+  "component": "FinanceSummaryModel",
+  "fields": {
+    "balances": "FinanceTableModel",
+    "coverage": "string",
+    "asOf": "string",
+    "scheduleTitle": "string",
+    "scheduleBasis": "string",
+    "disputeNotice": "string?",
+    "scheduleNotice": "string?",
+    "groups": "FinanceFactGroup[]"
+  }
+}

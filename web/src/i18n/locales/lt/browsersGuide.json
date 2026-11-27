@@ -2,7 +2,7 @@
   "intro": "Kai agentas naudoja naršyklę — rezervuoja, užsako, skelbia ar ieško ko nors svetainėje —, galite stebėti kiekvieną žingsnį iš pokalbio, laikyti naršyklę atskirame lange, kol darote ką nors kita, ir bet kuriuo metu perimti valdymą. Kol turite valdymą, agentas laukia, o grąžinus jį tęsia darbą.",
   "desktop": {
     "title": "Naudokite „Kelpie“ savo kompiuteryje",
-    "text": "Palikite Nessie atidarytą ir prisijungusią savo Mac arba Windows kompiuteryje, kad agentas galėtų ten naudoti Kelpie. Užklausą galite siųsti iš kito įrenginio, taip pat iš telefono. Mac kompiuteryje Kelpie galite atidaryti ir per Langas → Atidaryti naršyklę."
+    "text": "Palikite Nessie atidarytą ir prisijungusią savo Mac arba Windows kompiuteryje, kad agentas galėtų ten naudoti Kelpie. Užklausą galite siųsti iš kito įrenginio, taip pat iš telefono. Mac kompiuteryje Kelpie galite atidaryti ir per Langas → Atidaryti naršyklę. Darbalaukio programos paskyros meniu naršyklės atidarymo komanda yra šalia diktavimo. „Mac“ kompiuteryje abi komandos taip pat yra meniu „Nessie“ → „Įrankiai“."
   },
   "computer": {
     "steps": [

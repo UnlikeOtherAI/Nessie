@@ -18,13 +18,15 @@ export const settleChatRail = async (page) => {
 export const openChatDoorway = async (page, { hasHelp, mode = 'Assistant' }) => {
   const label = 'Assistant'
   const direct = page.getByRole('button', { name: label, exact: true }).filter({ visible: true })
+  const overflow = page.getByRole('button', { name: 'More page actions', exact: true }).filter({ visible: true })
+  await direct.or(overflow).first().waitFor()
   let focusLabel = label
   if (await direct.count()) {
     assert.equal(await direct.count(), 1, 'Exactly one visible assistant doorway')
     await direct.click()
   } else {
     focusLabel = 'More page actions'
-    await page.getByRole('button', { name: 'More page actions', exact: true }).filter({ visible: true }).first().click()
+    await overflow.first().click()
     const item = page.getByRole('menuitem', { name: label, exact: true })
     assert.equal(await item.count(), 1, 'Exactly one assistant entry in More')
     await item.click()

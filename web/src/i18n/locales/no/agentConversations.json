@@ -12,6 +12,7 @@
       "Kopier lenken fra meldingsmenyen for å åpne meldingen i riktig team og samtale, eller merk den som ulest for deg selv.",
       "Åpne <strong>Uleste meldinger</strong> under <strong>Kanaler</strong> for å se meldingene tallet på fanen viser til. Bare uleste meldinger i kanaler du er medlem av, telles med. Hver gang du blir med i en kanal, starter antallet uleste meldinger på null.",
       "Under <strong>Kanaler</strong> viser hver sammenfoldede seksjon det totale antallet uleste elementer i seksjonen.",
+      "Åpne <strong>Kanaler</strong> på iPhone, og trykk på den flytende <strong>+</strong>-knappen over fanene nederst. Velg <strong>Melding</strong>, <strong>Prosjekt</strong>, <strong>Kanal</strong> eller <strong>Agent</strong>. <strong>Oppgave</strong> vises hvis du har et prosjekt der du kan opprette oppgaver.",
       "Trykk på <strong>Mer</strong> i det nederste navigasjonsfeltet i mobilappen. Plussknappen er skjult mens menyen er åpen.",
       "<strong>Personlig assistent</strong> i den venstre menyen er samtalen med din egen assistent. Be assistenten finne en person i teamets oppdaterte medlemsliste.",
       "Hver agent du snakker med, har sine samtaler under navnet sitt i menyen. <strong>Ny samtale</strong> starter en ny.",
@@ -46,6 +47,7 @@
     ]
   },
   "mentionTeammate": {
+    "openChat": "Klikk eller trykk på det fremhevede @navnet til en lagkamerat i kanalen for å åpne en direktesamtale.",
     "title": "Nevn en kollega som ikke er medlem av kanalen",
     "intro": "Skriv @ i et kanalinnlegg eller et svar i en tråd, velg personen og trykk Send. Hvis personen ikke er medlem av kanalen, viser Nessie et kort som bare du kan se, også i en offentlig kanal. Alle valgene publiserer den opprinnelige meldingen der du skrev den.",
     "choices": [

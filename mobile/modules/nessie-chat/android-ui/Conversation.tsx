@@ -1,4 +1,5 @@
-import { Fragment, useEffect, useRef, useState } from 'react'
+import { chatMentionIds, createChatMentionMatcher } from '@nessie/schemas/chat-mentions'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, Keyboard, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { ConversationStack } from '../catalogue.generated'
 import { AndroidChatCards } from './AndroidChatCards'
@@ -18,7 +19,7 @@ import { describeError, useTranscript } from './useTranscript'
 type Props = {
   api: ChatSession; channel: ChatRecord; threadId: string; rootId?: string;
   palette: ConversationPalette; action: (id: string, value?: string) => void;
-  agents?: readonly ChatRecord[]; inline?: boolean; openSections?: () => void
+  agents: readonly ChatRecord[]; people: readonly ChatRecord[]; inline?: boolean; openSections?: () => void
 }
 
 type MessagePanel = { kind: 'actions' | 'reaction' | 'edit' | 'delete'; id: string } | { kind: 'thought'; id: string }
@@ -32,7 +33,7 @@ export function AndroidConversation(props: Props) {
   return <Transcript key={JSON.stringify([api.owner, channel.id, threadId, rootId])} {...props} />
 }
 
-function Transcript({ api, channel, threadId, rootId, palette, action, agents = [], inline, openSections }: Props) {
+function Transcript({ api, channel, threadId, rootId, palette, action, agents, people, inline, openSections }: Props) {
   const focused = useChatForeground()
   const [shownPanel, setPanel] = useState<MessagePanel | null>(null)
   const panel = focused ? shownPanel : null
@@ -40,6 +41,7 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents = 
   const [panelError, setPanelError] = useState('')
   const [panelBusy, setPanelBusy] = useState(false)
   const activeMutation = useRef(false)
+  const openingMention = useRef(false)
   const markingUnread = useRef(new Set<string>())
   const scroll = useRef<ScrollView>(null)
   const followLatest = useRef(!rootId)
@@ -56,6 +58,23 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents = 
   const message = panel && panel.kind !== 'thought' ? displayed.find(row => row.id === panel.id) : undefined
   const commands = message ? messageCommands(message, channel, api.userId, rootId) : undefined
   const navigate = (destination: string) => action('navigate', destination)
+  const matchMention = useMemo(() => createChatMentionMatcher([
+    ...people.filter(person => !person.deactivatedAt).map(person =>
+      ({ id: string(person.id), kind: 'user' as const, name: string(person.displayName) })),
+    ...agents.map(agent => ({ id: string(agent.id), kind: 'agent' as const, name: string(agent.name) })),
+  ]), [people, agents])
+
+  const openMention = async (userId: string) => {
+    if (openingMention.current) return
+    openingMention.current = true
+    try {
+      navigate(await api.directMessagePath(userId))
+    } catch (cause) {
+      setError(describeError(cause, fallback))
+    } finally {
+      openingMention.current = false
+    }
+  }
   const reply = (row: ChatRecord) => navigate(roomThreadPath(channelId, threadId, messageRoot(row)))
   const dateText = (value: unknown, time: boolean) => {
     const date = new Date(string(value))
@@ -132,6 +151,7 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents = 
     }
     const replyCount = number(row.replyCount)
     const target = messageCardTarget(channel.id, row)
+    const mentionIds = chatMentionIds(row)
     return <View style={styles.message}>
       <View accessible={false} style={[styles.avatar, { backgroundColor: palette.controlSurface }]}>
         <Text style={[styles.author, { color: palette.text }]}>{initial}</Text>
@@ -147,7 +167,13 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents = 
           <Text style={{ color: palette.textMuted }}>{chatText(palette, 'Restricted message')}</Text>
           : row.deletedAt != null ? <Text style={{ color: palette.textMuted }}>{chatText(palette, 'Message deleted')}</Text>
             : <>
-              {row.content ? <InlineChatMarkdown text={string(row.content)} palette={palette} /> : null}
+              {row.content ? <InlineChatMarkdown text={string(row.content)} palette={palette}
+                scanMention={(text, at) => {
+                  const mention = matchMention(text, at, mentionIds)
+                  return mention && { label: mention.label,
+                    userId: mention.target?.kind === 'user' ? mention.target.id : undefined }
+                }}
+                onMention={userId => { void openMention(userId) }} /> : null}
               <AndroidChatCards session={api} channel={channel} message={row} palette={palette} navigate={navigate}
                 presentMessage={descriptor => action('present-message', descriptor)}
                 renderMarkdown={text => <InlineChatMarkdown text={text} palette={palette} />} />

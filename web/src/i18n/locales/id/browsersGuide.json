@@ -2,7 +2,7 @@
   "intro": "Ketika agen menggunakan peramban — untuk memesan, memesan barang, memposting, atau mencari sesuatu di situs web — Anda dapat mengamati setiap langkahnya dari percakapan, menjaga peramban tetap di jendelanya sendiri selagi Anda mengerjakan hal lain, dan mengambil alih kapan saja. Agen menunggu selama Anda memegang kendali dan melanjutkan saat Anda mengembalikannya.",
   "desktop": {
     "title": "Gunakan Kelpie di komputer Anda",
-    "text": "Biarkan Nessie terbuka dan login di Mac atau PC Windows agar agen dapat menggunakan Kelpie di sana. Anda dapat mengirim permintaan dari perangkat lain, termasuk ponsel. Di Mac, Anda juga dapat membuka Kelpie melalui Jendela → Buka Browser."
+    "text": "Biarkan Nessie terbuka dan login di Mac atau PC Windows agar agen dapat menggunakan Kelpie di sana. Anda dapat mengirim permintaan dari perangkat lain, termasuk ponsel. Di Mac, Anda juga dapat membuka Kelpie melalui Jendela → Buka Browser. Di menu akun aplikasi desktop, opsi untuk membuka peramban berada di samping Dikte. Di Mac, keduanya juga tersedia di Nessie → Alat."
   },
   "computer": {
     "steps": [

@@ -38,6 +38,7 @@ export const AgentConversationsPage = () => {
       <p>{copy.unread.text}</p>
 
       <h3 id="mention-a-teammate">{copy.mentionTeammate.title}</h3>
+      <p>{copy.mentionTeammate.openChat}</p>
       <p>{copy.mentionTeammate.intro}</p>
       <RichItems items={copy.mentionTeammate.choices} />
       <p>{copy.mentionTeammate.cancel}</p>
