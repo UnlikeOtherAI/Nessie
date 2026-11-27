@@ -61,7 +61,7 @@
       "Et kort dokument som sier hva du selger og hva du kan hevde: produkter, hva de gjør, og hva du ikke skal love. Agentens meldinger skal ikke si noe som ikke står der.",
       "Teamets CRM. Se <crm>Kontakter og CRM</crm>.",
       "En e-postkanal eller et telefonnummer i Clients som meldingene skal sendes fra. Se <channels>Kundekanaler</channels>.",
-      "En eier eller administrator i organisasjonen som kan gi deg de verktøyene bare de kan tildele."
+      "Noen som kan opprette agenter i det valgte teamet, en kanalansvarlig som kan legge til agenten, og en eier eller administrator for eventuelle begrensede verktøy."
     ]
   },
   "hire": {
@@ -71,11 +71,11 @@
     ],
     "steps": [
       "Åpne <strong>Admin</strong> › <strong>Agentbutikken</strong> og trykk under <strong>Levert av Nessie</strong> på <strong>Ansett</strong> på kortet <strong>Salgssjef</strong>.",
-      "Gå gjennom <strong>Kom i gang</strong> på siden dens: legg den til i et prosjekts samtale, gi den en rolle på en Clients-kanal, la den gjøre research og la den lese kundeposter. Hver rad åpner stedet der det settes.",
+      "På siden arbeider du deg gjennom <strong>Kom i gang</strong>. Legg den til i en prosjektsamtale, gi den en rolle i en Clients-kanal, og tillat research og tilgang til kundeposter. Noen rader har en bryter. Andre åpner de relevante innstillingene eller sier hvem som kan hjelpe.",
       "Gi den deretter listen i Dokumenter og oppdraget, som i trinnene nedenfor."
     ],
     "after": [
-      "Til Nessie har publisert salgsmetoden, sier kortet at Salgssjefen ikke er tilgjengelig ennå, og den kan ikke ansettes. Mer om å ansette og hver rad: <hire>Ansett en agent som Nessie leverer</hire>."
+      "Hvis kortet sier at salgsdirektøren ikke er tilgjengelig, oppretter du en delt agent ved å bruke neste del. Se <hire>Ansett en agent Nessie leverer</hire> for kravene til ansettelse."
     ]
   },
   "create": {
@@ -166,12 +166,22 @@
     ],
     "after": [
       "Feil ordlyd? <strong>Send tilbake til agent…</strong> med et notat. Agenten leser det med <strong>Read The Outbox</strong> og returnerer en omskriving merket <strong>Omskrevet</strong>.",
-      "Feil bevis, for eksempel feil rad eller feil selskap? En omskriving endrer bare emnet, teksten og begrunnelsen, ikke beviset. Trykk på <strong>Hopp over</strong>, si til agenten hva som var feil, og be den forberede en erstatning som en ny forespørsel, og si i begrunnelsen hvilken melding den erstatter. Den gamle forespørselen har allerede den adressen og tar den ikke to ganger. En hoppet over melding blir liggende under <strong>Hoppet over</strong>; den er lagt til side, ikke slettet."
+      "Er beviset feil, for eksempel feil rad eller feil virksomhet? En omskriving endrer emnet, teksten og begrunnelsen. Hvis du vil erstatte beviset, trykker du på <strong>Hopp over</strong> og ber agenten om en erstatning i en ny forespørsel. Be den nevne den gamle meldingen i begrunnelsen. Den gamle forespørselen har allerede den adressen, og det gamle utkastet blir liggende under <strong>Hoppet over</strong>.",
+      "Når kunden svarer, åpner du samtalen i <strong>Clients</strong> for å <followUp>klargjøre oppfølgingen i Utboks</followUp>."
     ],
     "figure": {
       "alt": "Utboksen: forberedte e-poster å gjennomgå til venstre, én åpen til høyre med e-posten først, deretter hvorfor agenten valgte den personen, hva den fant og beviset.",
       "caption": "Hver forberedte melding viser agentens begrunnelse og bevis. Hopp over, Send tilbake til agent…, Planlegg… og Send e-post er alle personens valg."
     }
+  },
+  "recovery": {
+    "title": "Når agenten ikke kan fullføre",
+    "items": [
+      "Hvis agenten ikke kan åpne regnearket, kontrollerer du at du valgte riktig team og delte mappen under <strong>Agenter med tilgang</strong>. På agentens side åpner du <strong>Avansert</strong> → <strong>Tilgang</strong> og kontrollerer at <strong>Kunnskapsbase</strong> og <strong>Regneark</strong> er aktivert. Prøv deretter én rad på nytt.",
+      "Hvis <strong>Kom i gang</strong> sier at kanalrollen må fornyes, ber du kanalansvarlig fornye den. Hvis agenten kan lese kundeposter, men ikke kan lagre funnene sine, kontrollerer du CRM-verktøyene for å opprette og oppdatere poster, og den anmodende personens tilgang.",
+      "Hvis en e-post er klar, men <strong>Send e-post</strong> ikke er tilgjengelig, ber du noen som kan svare i kanalen, om å gå gjennom den. For en e-postkanal med <strong>Kun lesing</strong> aktiverer du sending før du prøver igjen.",
+      "Etter en delvis kjøring kontrollerer du de lagrede CRM-postene og Utboks før du starter på nytt. Fortell agenten hvilke rader som fortsatt gjenstår, og bruk den opprinnelige forespørselen for disse radene hvis den fortsatt er tilgjengelig."
+    ]
   },
   "learn": {
     "title": "Rett den én gang, og behold lærdommen",
@@ -239,7 +249,6 @@
     "title": "Greit å vite",
     "items": [
       "Forberedelse sender ingenting. Alle på teamet kan lese Utboksen, men bare en person som kan svare på den kanalen, kan sende meldingene.",
-      "<strong>Kontroller tilgang</strong> på agentens fane <strong>Tilgang</strong> sier med enkle ord hva den kan nå, og hvorfor.",
       "Agentens research kjører på modellen sin og bruker teamets kreditter, med mindre modellen kjører på en av dine maskiner: se <localModels>KI-modeller på dine egne maskiner</localModels>.",
       "Utboksmeldinger er for én person hver. For å sende samme melding til en hel liste, bruk en utsendelsesbatch: se <outreach>Utsendelser og utboksen</outreach>.",
       "Agenten leser Utboksen til kanalene sine i hver liste, også det som ble sendt, om det kom frem og om kunden skrev tilbake. Det planlagte arbeidet kan også lese Clients, så en ukentlig gjennomgang krever at ingen er til stede. Kundeposter leses i planlagt arbeid som personen som opprettet tidsplanen.",

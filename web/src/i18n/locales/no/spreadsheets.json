@@ -25,7 +25,8 @@
         "Les merknaden når importen er ferdig: <strong>Importert uten at noe ble utelatt.</strong>, eller en liste over alt denne versjonen ikke kan ta med."
       ],
       "after": [
-        "Gamle .xls-filer kan ikke importeres. Åpne dem i Excel, lagre dem som .xlsx og last opp den filen."
+        "Gamle .xls-filer kan ikke importeres. Åpne dem i Excel, lagre dem som .xlsx og last opp den filen.",
+        "Hvis du vil bruke regnearket som en liste med typede kolonner, velger du <strong>Lag en tabell av dette</strong>. <tables>Importer det til Tabeller</tables> for å arbeide med en separat kopi av den sist lagrede versjonen."
       ]
     },
     "edit": {
@@ -41,7 +42,8 @@
     "together": {
       "title": "Arbeid sammen i det",
       "text": [
-        "Alle med spreadsheetet åpent ser hverandres endringer etter hvert som de skjer, og ser hvem som er i det øverst. Hvis tilkoblingen din faller ut, kan du fortsette å skrive: endringene dine venter og sendes når du er på nett igjen."
+        "Alle som har regnearket åpent, ser hverandres endringer mens de skjer, og ser hvem som er i det øverst. Hvis tilkoblingen faller ut, kan du fortsette å skrive. Nessie sender endringene i kø når du er på nett igjen.",
+        "Hvis noen flytter eller sletter rader mens en endring venter, prøver Nessie å bruke den på riktig sted. Hvis den rapporterer at en endring ikke kunne brukes på nytt, kontrollerer du de berørte radene før du skriver den inn igjen."
       ]
     },
     "versions": {
@@ -63,7 +65,8 @@
         "Trykk på <strong>Last ned</strong>."
       ],
       "after": [
-        "Rader et filter skjuler, forblir skjult i filen, men selve filteret lagres ikke."
+        "I Excel-arbeidsboken forblir rader som er skjult av et filter, skjult. Arbeidsboken beholder ikke filterreglene.",
+        "I den installerte telefonappen følger du <downloads>de samme lagringstrinnene som for andre Dokumenter-nedlastinger</downloads>."
       ]
     },
     "agents": {

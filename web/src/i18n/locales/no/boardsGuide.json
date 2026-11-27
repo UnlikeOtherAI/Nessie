@@ -65,7 +65,8 @@
       "<strong>Slett alle saker</strong> sletter tavlen og alle sakene, kommentarer inkludert, etter en ny bekreftelse. Saker i GitHub, Jira, Linear eller Trello røres ikke."
     ],
     "after": [
-      "Et prosjekt har alltid minst én tavle. Når du fjerner standardtavlen, velger du ny standard samtidig."
+      "Alle tre valgene gjelder hele tavlen, inkludert arkiverte saker og saker som er skjult av et filter. Et prosjekt beholder minst én aktiv tavle. Når du arkiverer eller sletter standardtavlen, velger du en erstatning. Hvis du fjerner standardtavlen ved å flytte sakene, blir målet standard.",
+      "Hvis du senere vil flytte arbeid ut av en arkivert tavle, går du til prosjektets <strong>Innstillinger</strong> → <strong>Tavler</strong> → <strong>Arkiverte tavler</strong> og åpner innstillingene. Flyttede kilder forblir satt på pause."
     ]
   },
   "views": {
