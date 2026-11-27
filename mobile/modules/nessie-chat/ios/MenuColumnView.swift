@@ -230,6 +230,7 @@ struct MenuColumnView: View {
   @EnvironmentObject private var palette: ChatPalette
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var pendingMove: (id: String, position: String)?
+  var additionalBottomClearance: CGFloat = 0
   let command: (Int, String, String) -> Void
   var body: some View {
     if let snapshot = state.snapshot {
@@ -261,8 +262,9 @@ struct MenuColumnView: View {
           }.listRowInsets(EdgeInsets(top: 0, leading: 12, bottom: 0, trailing: 12))
             .listRowBackground(ZStack { palette.list; fill }).listRowSeparator(.hidden)
         }
-        if palette.clearance > 0 {
-          Color.clear.frame(height: palette.clearance).listRowBackground(Color.clear)
+        let clearance = palette.clearance + additionalBottomClearance
+        if clearance > 0 {
+          Color.clear.frame(height: clearance).listRowBackground(Color.clear)
             .listRowSeparator(.hidden).accessibilityHidden(true)
         }
       }

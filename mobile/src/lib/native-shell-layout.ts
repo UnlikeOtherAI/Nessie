@@ -84,12 +84,16 @@ export const shouldShowNativePhoneCreationControl = (input: {
   bandShowing: boolean
   isTabRoot: boolean
   leading: ScreenBarLeading | null
+  // The native stack owns its root/detail state. Null selects the WebView descriptor.
+  nativeChannelsRoot: boolean | null
   section: TabKey
   showTabBar: boolean
   split: boolean
   suspended: boolean
-}): boolean => input.bandShowing && input.showTabBar && !input.split && !input.suspended
-  && input.isTabRoot && input.section === 'channels' && input.leading?.kind === 'team'
+}): boolean => input.showTabBar && !input.suspended && (
+  input.nativeChannelsRoot ?? (input.bandShowing && !input.split
+    && input.isTabRoot && input.section === 'channels' && input.leading?.kind === 'team')
+)
 
 export const getNativePhoneHeaderHeight = (landscape: boolean): number =>
   landscape ? NATIVE_PHONE_LANDSCAPE_HEADER_HEIGHT : NATIVE_PHONE_MENU_HEADER_HEIGHT

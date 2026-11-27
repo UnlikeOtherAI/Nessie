@@ -43,3 +43,16 @@ export const useAcceptTeamInvitation = () => {
     },
   })
 }
+
+export const useDeclineTeamInvitation = () => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (invite: TeamInvitationTarget) =>
+      apiClient.post(`/api/team/invitations/${encodeURIComponent(invite.inviteId)}/decline`, {
+        organizationId: invite.organizationId,
+        teamId: invite.teamId,
+      }),
+    onSuccess: () => { void queryClient.invalidateQueries({ queryKey: alertKeys.all }) },
+  })
+}

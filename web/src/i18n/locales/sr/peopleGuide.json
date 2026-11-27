@@ -42,6 +42,7 @@
         "Izaberite osobu ili pritisnite <strong>Pošalji pozivnicu</strong>. Neko ko je već u vašoj organizaciji odmah se pridružuje timu. Nova osoba dobija e-poruku sa vezom za pridruživanje."
       ],
       "after": [
+        "Отворите мени за избор тима да бисте прихватили или одбили примљени позив.",
         "Pozivnica ostaje na <strong>Pozivnice na čekanju</strong> dok je neko ne prihvati. Otvorite je tamo da biste pritisnuli <strong>Pošalji ponovo</strong> ili <strong>Otkaži pozivnicu</strong>.",
         "Novoj osobi treba plaćeno mesto. Pogledajte <billing>Mesta i pozivnice</billing>."
       ]

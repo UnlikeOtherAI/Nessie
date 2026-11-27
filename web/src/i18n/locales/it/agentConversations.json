@@ -12,6 +12,7 @@
       "Dal menu del messaggio, copia il link per aprirlo nella conversazione del team corretto oppure segnalo come non letto per te.",
       "Apri <strong>Messaggi non letti</strong> in <strong>Canali</strong> per vedere i messaggi inclusi nel conteggio della scheda. Vengono conteggiati solo i messaggi non letti dei canali di cui fai parte. Ogni volta che entri in un canale, il conteggio dei messaggi non letti parte da zero.",
       "In <strong>Canali</strong>, ogni sezione compressa mostra il numero totale di elementi non letti al suo interno.",
+      "Su iPhone, apri <strong>Canali</strong> e tocca il pulsante mobile <strong>+</strong> sopra le schede in basso. Scegli <strong>Messaggio</strong>, <strong>Progetto</strong>, <strong>Canale</strong> o <strong>Agente</strong>. L’opzione <strong>Attività</strong> compare se hai un progetto in cui puoi creare attività.",
       "Nell’app mobile, tocca <strong>Altro</strong> nella barra di navigazione in basso. Il pulsante più resta nascosto finché il menu è aperto.",
       "<strong>Assistente personale</strong> nel menu a sinistra è la conversazione con il tuo assistente. Chiedi al tuo assistente di cercare una persona nell’elenco aggiornato dei membri del team.",
       "Ogni agente con cui parli ha le sue conversazioni sotto il suo nome nel menu. <strong>Nuova conversazione</strong> ne avvia un’altra.",
@@ -46,6 +47,7 @@
     ]
   },
   "mentionTeammate": {
+    "openChat": "Nel canale, fai clic o tocca il @nome evidenziato di un membro del team per aprire una conversazione diretta.",
     "title": "Menzionare una persona del team che non fa parte del canale",
     "intro": "In un messaggio del canale o in una risposta nel thread, digita @, seleziona la persona e premi Invia. Se non fa parte del canale, Nessie mostra una scheda visibile solo a te, anche nei canali pubblici. Tutte le opzioni pubblicano il messaggio originale dove lo hai scritto.",
     "choices": [

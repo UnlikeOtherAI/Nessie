@@ -49,10 +49,13 @@ type Props = PropsWithChildren<{
    * The native Channels home, drawn in the WebView's place while its tab shows
    * (docs/plans/2026-11-26-native-channels-home.md). It brings its own bar.
    */
-  renderNativeHome?: ((presentation: NativeShellPresentation) => React.ReactNode) | null
+  renderNativeHome?: ((presentation: NativeShellPresentation, creationClearance: number) => React.ReactNode) | null
+  nativeChannelsRoot: boolean
+  creationOverlayOpen: boolean
   /** Opens the native More sheet instead of the page's tab menu. */
   onMore?: () => void
   renderNativeChat: (presentation: NativeShellPresentation, stack: boolean, header: number) => React.ReactNode
+  renderNativeSheets: (presentation: NativeShellPresentation) => React.ReactNode
   navigationTabs: TabDef[]
   blurTargetRef: RefObject<View | null>
   currentPath: string | null
@@ -69,15 +72,18 @@ type Props = PropsWithChildren<{
   presentation: NativeShellPresentation
   runScript: (script: string) => void
   screenBarState: NativeScreenBarState
+  statusInkRevision: number
 }>
 
 /** Owns native chrome, unsafe edges and clearance around the persistent WebView. */
 export const NativeShellFrame = ({
-  nativeChatActive, stableChatFrame, renderNativeChat, renderNativeHome, onMore, blurTargetRef, children, currentPath,
+  nativeChatActive, stableChatFrame, renderNativeChat, renderNativeHome, renderNativeSheets, nativeChannelsRoot,
+  creationOverlayOpen,
+  onMore, blurTargetRef, children, currentPath,
   dismissCreationMenuVersion, display, index,
   initialLoadPending, lastKnownScreen,
   nativeActions, nativeCopy, connectionRecoveryVisible, onIndexChange, onScreenBarTransitionEnd,
-  presentation, runScript, screenBarState, navigationTabs,
+  presentation, runScript, screenBarState, navigationTabs, statusInkRevision,
 }: Props): React.JSX.Element => {
   const { androidKeyboardOpen, androidLandscape, duoLayout, insets, keyboardOpen, keyboardOverlap,
     largePhoneLandscape, screenDimensions, windowHeight, tablet, windowWidth } = display
@@ -96,17 +102,19 @@ export const NativeShellFrame = ({
     listColumn,
     nativeAccount,
     phoneHeaderSurface,
-    phoneHeaderText,
+    phoneHeaderText: authoredHeaderText,
     phoneOnAccent,
     statusBarStyle,
     strongAccent,
     teamAvatarUrl: nativeTeamAvatarUrl,
     teamName: ipadTeamName,
   } = focusedPresentation
+  const phoneHeaderText = nativeReadableForeground(
+    phoneHeaderSurface, authoredHeaderText, focusedPresentation.phoneText,
+  )
   const creationSheet = nativeCreationSheetPalette(focusedPresentation)
   const androidOnAccent = IS_ANDROID ? nativeReadableForeground(accent, phoneOnAccent, phoneHeaderText) : phoneOnAccent
-  const creationOnAccent = IS_ANDROID
-    ? nativeReadableForeground(strongAccent, phoneOnAccent, creationSheet.text) : phoneOnAccent
+  const creationOnAccent = nativeReadableForeground(strongAccent, phoneOnAccent, creationSheet.text)
   useEffect(() => {
     if (IS_IPAD || Platform.OS !== 'ios') return
     runScript(nativePhoneTabBarClearanceScript(insets.bottom, keyboardOpen, tabsOnSide))
@@ -123,20 +131,29 @@ export const NativeShellFrame = ({
     duoLayout.right, insets.right, showDuoRail ? DUO_TAB_RAIL_WIDTH + 2 * DUO_TAB_RAIL_GAP : 0,
   ) : 0
   const isTabRoot = lastKnownScreen.type === 'root'
+  const dockOverList = nativeHome || isTabRoot
+  const dockSurface = (dockOverList ? focusedPresentation.listSurface : focusedPresentation.chatColors?.surface) || bg
+  const dockText = (dockOverList ? focusedPresentation.listText : focusedPresentation.chatColors?.text)
+    || phoneHeaderText
   const showNativeScreenBar = !nativeChatActive && !nativeHome
     && shouldShowNativeScreenBar({ isIpad: IS_IPAD, pastAuthGate })
   // The web owns layout: its shell descriptor is the authoritative split row.
   const splitBar = largePhoneLandscape
     || (screenBarState.currentLayerKey === null && screenBarState.bars[SHELL_LAYER_KEY] !== undefined)
-  const showNativePhoneCreationActions = shouldShowNativePhoneCreationControl({
-    bandShowing: showNativeScreenBar && !tablet, isTabRoot: isTabRoot && !nativeHome,
+  const channelsTabSelected = navigationTabs[index]?.key === 'channels'
+  const creationSuspended = focusedPresentation.creationSuspended || creationOverlayOpen
+    || connectionRecoveryVisible || (currentPath !== null && isAuthGateRoute(currentPath))
+  const showNativePhoneCreationActions = !tablet && channelsTabSelected && shouldShowNativePhoneCreationControl({
+    bandShowing: showNativeScreenBar, isTabRoot,
     leading: currentNativeScreenBar(screenBarState)?.leading ?? null,
+    nativeChannelsRoot: nativeHome ? nativeChannelsRoot : null,
     section: lastKnownScreen.section, showTabBar: showBar, split: splitBar,
-    suspended: focusedPresentation.creationSuspended,
+    suspended: creationSuspended,
   })
   // Large-phone split layouts keep creation on the pinned Channels column.
   // Tablets use the shared rail creation menu instead.
-  const nativeCreationColumn = !tablet && splitBar && showBar && listColumn?.section === 'channels'
+  const nativeCreationColumn = !nativeHome && !tablet && !creationSuspended
+    && splitBar && showBar && listColumn?.section === 'channels'
     ? listColumn
     : null
 
@@ -217,7 +234,9 @@ export const NativeShellFrame = ({
       cancelAnimationFrame(frame)
       subscription.remove()
     }
-  }, [barStyle, currentPath, hasNativeStatusBackdrop, initialLoadPending, nativeChatActive, nativeHome])
+  }, [
+    barStyle, currentPath, hasNativeStatusBackdrop, initialLoadPending, nativeChatActive, nativeHome, statusInkRevision,
+  ])
 
   return (
     <NativeCopyProvider value={nativeCopy}>
@@ -228,7 +247,11 @@ export const NativeShellFrame = ({
         <View pointerEvents="none" style={{ height: insets.top, backgroundColor: phoneHeaderSurface }} />
       )}
       <BlurTargetView ref={blurTargetRef} style={webviewLayerStyle}>
-        {renderNativeHome ? renderNativeHome(focusedPresentation) : children}
+        <View style={styles.fill} pointerEvents={nativeHome ? 'none' : 'auto'}
+          accessibilityElementsHidden={nativeHome} importantForAccessibility={nativeHome ? 'no-hide-descendants' : 'auto'}>
+          {children}
+        </View>
+        {renderNativeHome?.(focusedPresentation, showNativePhoneCreationActions ? NATIVE_CREATION_LANE_CLEARANCE : 0)}
         {!nativeHome && !connectionRecoveryVisible && renderNativeChat(focusedPresentation, false, 0)}
       </BlurTargetView>
 
@@ -265,9 +288,9 @@ export const NativeShellFrame = ({
       {showBar && !IS_IPAD && !IS_ANDROID && !tabsOnSide ? (
         <IphoneNativeTabBar
           tabs={navigationTabs}
-          activeTintColor={accent}
+          activeTintColor={nativeReadableForeground(dockSurface, accent, dockText)}
           bottomInset={insets.bottom}
-          inactiveTintColor={inactive}
+          inactiveTintColor={nativeReadableForeground(dockSurface, inactive, dockText)}
           navigationState={navigationState}
           onIndexChange={onIndexChange}
           onMore={onMore ?? nativeActions.toggleTabMenu}
@@ -342,6 +365,7 @@ export const NativeShellFrame = ({
           sheetText={creationSheet.text}
         />
       ) : null}
+      {!connectionRecoveryVisible && renderNativeSheets(focusedPresentation)}
       <NativeLaunchArtwork pending={initialLoadPending && !nativeHome} />
     </View>
     </NativeCopyProvider>

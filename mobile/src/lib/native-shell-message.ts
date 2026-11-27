@@ -80,6 +80,7 @@ export type NativeShellMessage = {
   onAccent?: string
   type?: string
   url?: string
+  userId?: string
   userAvatarUrl?: string
   userFocusMode?: boolean
   userName?: string
@@ -91,6 +92,7 @@ export type NativeShellMessage = {
   voiceCall?: unknown
   muted?: boolean
   nativePicker?: boolean
+  teamContextId?: string
   teamAvatarUrl?: string
   /** `nessie:team`: the admin's avatar revision, bumped by an upload or removal. */
   teamAvatarRevision?: number

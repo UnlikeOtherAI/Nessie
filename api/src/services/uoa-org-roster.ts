@@ -13,6 +13,7 @@ import { invalidateUoaLiveCaches } from '@nessie/runtime'
 // The routes keep importing it from here.
 export {
   acceptTeamInvitation,
+  declineTeamInvitation,
   checkUoaSlugAvailability,
   createUoaOrganisation,
   recoverUoaFamily,

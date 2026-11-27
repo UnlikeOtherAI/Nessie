@@ -53,6 +53,7 @@ export type WsEventMap = {
    * incidental refetch.
    */
   'agent.updated': { agentId: AgentId }
+  'appearance.updated': { source: 'preferences' | 'catalog' | 'organization' }
   'directory.updated': DirectoryUpdatedEvent
   /** Id-only cache invalidation: to-do content is always fetched through ACL. */
   'agent.todo.updated': { agentId: AgentId; todoId: string }

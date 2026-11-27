@@ -160,6 +160,7 @@ struct TeamPicker: Codable, Hashable {
   let invitationsTitle: String
   let invitations: [TeamPickerRow]
   let acceptLabel: String
+  let declineLabel: String?
   let acceptingLabel: String
   let addLabel: String?
   let error: String?
