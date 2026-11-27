@@ -1,30 +1,70 @@
 {
+  "access": {
+    "title": "Qui peut voir la facturation",
+    "text": [
+      "Ouvrez <strong>Administration</strong> → <strong>Crédits et facturation</strong>, ou suivez le lien de facturation dans une alerte ou un avis d'accès.",
+      "Les propriétaires et administrateurs d'organisation peuvent voir la facture, les crédits, les abonnements et l'historique des paiements de toutes les équipes de l'organisation. Si vous ne chapeautez qu'une équipe, passez à cette équipe et ouvrez <strong>Crédits et facturation</strong> pour voir son <strong>Utilisation de l'équipe</strong>. Seuls les gestionnaires de facturation de l'organisation peuvent voir le solde partagé ou effectuer des paiements."
+    ]
+  },
   "setup": {
     "title": "Configurer la facturation",
-    "text": [
-      "Ouvrez Crédits et facturation dans le menu d’administration ou suivez l’avis d’accès. Le propriétaire de l’organisation ou un responsable de facturation choisit la région, vérifie l’abonnement standard et ajoute une carte."
+    "steps": [
+      "En tant que propriétaire ou administrateur d'organisation, ouvrez <strong>Crédits et facturation</strong>. Si demandé, définissez la <strong>Région de facturation</strong>. Cela définit la devise et ne peut pas être modifiée ensuite.",
+      "Vérifiez <strong>Votre plan</strong> pour le prix, ce qui est facturé séparément et les actions que vous pouvez prendre. Si cela demande <strong>Places à acheter</strong>, saisissez le nombre de places avant de continuer.",
+      "Suivez l'action de paiement disponible pour ajouter une carte ou approuver le paiement. Au retour, attendez que Nessie vérifie le paiement. Utilisez <strong>Vérifier à nouveau</strong> s'il en a besoin d'une autre vérification."
+    ],
+    "after": [
+      "Si vous utilisez une version App Store de Nessie, ouvrez votre équipe dans un navigateur web pour effectuer des paiements."
     ]
   },
   "seats": {
     "title": "Places et invitations",
     "text": [
-      "Les nouvelles organisations et celles qui passent du gratuit au payant bénéficient de 7 jours de places gratuites pour leurs membres actuels. Inviter une nouvelle personne met fin à cette période : toutes les places, y compris la nouvelle, doivent être payées avant l’envoi. Avec un abonnement payant, la nouvelle place est facturée à l’envoi de l’invitation. Après avoir payé une invitation retenue, renvoyez-la. Son acceptation n’entraîne aucun nouveau paiement.",
-      "Si le renvoi d’une invitation nécessite un paiement, la fenêtre reste ouverte et indique la prochaine étape. Un propriétaire ou administrateur de l’organisation peut y ouvrir Crédits et facturation, effectuer le paiement, puis revenir et renvoyer l’invitation. Si aucun motif précis n’est indiqué, vérifiez la configuration de la facturation et les actions nécessaires dans Crédits et facturation avant de renvoyer l’invitation."
+      "Les besoins en places dépendent de votre plan. Sur un plan à places fixes, une invitation peut nécessiter une place disponible. Si Nessie indique qu'il n'y en a aucune, annulez une invitation inutilisée ou contactez le support pour obtenir plus de places.",
+      "Si l'envoi ou le renvoi nécessite un paiement, suivez l'étape suivante affichée dans l'invitation. Un propriétaire ou administrateur d'organisation peut ouvrir <strong>Crédits et facturation</strong>, effectuer le paiement, puis revenir et renvoyer l'invitation."
     ]
   },
   "credits": {
     "title": "Utilisation prépayée",
     "text": [
-      "Achetez des crédits avant d’utiliser l’IA, la recherche et les autres services payés par Nessie. Une carte enregistrée et des places gratuites ne comprennent pas de crédits. Sans crédits, aucun nouveau travail payant ne démarre. Ajouter des crédits ne le relance pas automatiquement. Les numéros de téléphone nécessitent un abonnement payant séparé. Les navigateurs facturés sur votre propre compte et les modèles locaux gardent leur financement distinct.",
-      "Lorsque les crédits sont épuisés, tout le monde voit le même message : l’organisation n’a plus de tokens et doit recharger. Les propriétaires et administrateurs de l’organisation obtiennent aussi un bouton vers la facturation ; les autres sont invités à contacter l’administrateur de leur équipe."
+      "Les crédits paient le travail mesuré comme l'IA et les navigateurs cloud. Vérifiez <strong>Solde de crédits</strong> avant de commencer un travail payant. Les numéros de téléphone ont un abonnement séparé. Vos propres comptes de fournisseurs et modèles locaux conservent leur propre financement.",
+      "Lorsque les crédits s'épuisent, le travail qui en a besoin s'interrompt. Utilisez <strong>Demander des crédits</strong> là où il est proposé pour notifier un gestionnaire de facturation, ou contactez votre administrateur d'équipe. Une fois les crédits disponibles, réessayez l'action vous-même."
+    ]
+  },
+  "topUp": {
+    "title": "Acheter des crédits ou configurer la recharge automatique",
+    "steps": [
+      "Dans <strong>Crédits et facturation</strong>, appuyez sur <strong>Acheter des crédits</strong> et choisissez une offre disponible.",
+      "Complétez le paiement dans le navigateur. Après que Nessie confirme le paiement, vérifiez <strong>Solde de crédits</strong> avant de réessayer le travail.",
+      "Où c'est disponible, ouvrez <strong>Recharge automatique</strong> pour choisir quand ajouter des crédits, combien en ajouter et le plafond mensuel."
+    ],
+    "after": [
+      "Si une offre change, appuyez sur <strong>Examiner les options mises à jour</strong> et choisissez à nouveau. Si la recharge automatique s'arrête, vérifiez le mode de paiement et l'alerte de facturation pour la prochaine étape."
+    ]
+  },
+  "history": {
+    "title": "Examiner un cycle de facturation ou télécharger une facture",
+    "steps": [
+      "Ouvrez <strong>Crédits et facturation</strong> → <strong>Historique de facturation</strong>.",
+      "Appuyez sur <strong>Voir les cycles de facturation</strong> et ouvrez le mois pour voir les charges d'abonnement, l'utilisation et les crédits pour cette période.",
+      "Pour les enregistrements de paiement et les documents juridiques, appuyez sur <strong>Factures et paiements</strong>. Choisissez un <strong>Mois de facturation</strong>, ouvrez <strong>Voir la facture</strong> et appuyez sur <strong>Télécharger le PDF de la facture légale</strong> lorsque c'est disponible."
+    ],
+    "after": [
+      "Si l'historique est encore en réconciliation, appuyez sur <strong>Actualiser l'historique</strong> pour vérifier à nouveau. Si vous voyez un historique séparé <strong>Facturation en direct</strong> et <strong>Sandbox · paiements de test</strong>, choisissez celui dont vous avez besoin."
+    ]
+  },
+  "addOns": {
+    "title": "Gérer les abonnements et les extensions",
+    "text": [
+      "Lorsque <strong>Abonnements et extensions</strong> apparaît dans <strong>Crédits et facturation</strong>, les propriétaires et administrateurs d'organisation peuvent examiner les offres disponibles et les abonnements actuels. Si vous choisissez d'annuler une extension, vérifiez <strong>Fin</strong>, puis appuyez sur <strong>Confirmer l'annulation</strong>."
     ]
   },
   "recovery": {
     "title": "Rétablir l’accès",
     "text": [
-      "Ouvrez Alertes depuis le menu du compte ou la cloche pour consulter les rappels de l’essai gratuit, les échéances de paiement et les alertes sur les crédits.",
-      "Les responsables de facturation voient les détails de paiement et les échéances ; les autres membres sont invités à contacter l’administrateur de leur organisation. Après l’échéance, personne dans l’organisation ne peut utiliser Nessie tant que les places ne sont pas payées. Crédits et facturation et la déconnexion restent disponibles. Payez, vérifiez à nouveau, puis recommencez votre action initiale.",
-      "Même lorsque l’accès est suspendu, ouvrir ou actualiser l’adresse de votre équipe permet d’accéder à l’avis et à Crédits et facturation."
+      "Ouvrez <strong>Alertes</strong> depuis le menu du compte ou utilisez la cloche pour voir les rappels d'essai, les échéances de paiement et les avertissements de crédits.",
+      "Si l'abonnement n'est pas payé et l'accès est interrompu, ouvrez l'adresse de votre équipe pour atteindre l'avis. Le travail de l'équipe est conservé. Si vous gérez la facturation, suivez l'action affichée, comme <strong>Mettre à jour le mode de paiement</strong> ou <strong>Approuver le paiement</strong>. Appuyez sur <strong>Vérifier à nouveau</strong> et retournez à votre travail lorsque l'accès est rétabli.",
+      "Si vous ne gérez pas la facturation, demandez à un propriétaire ou administrateur d'organisation de rétablir l'accès."
     ]
   }
 }

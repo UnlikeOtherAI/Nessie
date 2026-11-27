@@ -68,9 +68,9 @@
       "summary": "Cum lucrezi cu Nessie și agenții săi, cum îl configurezi și îl conectezi la instrumentele pe care le folosești deja."
     },
     "installation": {
-      "navLabel": "Găzduire pentru întreprinderi",
-      "title": "Găzduirea Nessie pentru clienții din întreprinderi",
-      "summary": "Instalează platforma Nessie pe infrastructura organizației tale pentru uz în întreprindere. Pentru a conecta un computer personal sau al echipei, instalează Nessie Computer."
+      "navLabel": "Începeți",
+      "title": "Începeți cu Nessie",
+      "summary": "Conectați-vă la Nessie Cloud, găsiți-vă echipa sau implementați platforma Nessie în infrastructura organizației dvs. în calitate de client de întreprindere."
     },
     "api": {
       "navLabel": "API",
@@ -246,6 +246,11 @@
       "navLabel": "Persoane",
       "title": "Persoane în echipa dvs.",
       "summary": "Vedeți cine face parte din echipa dvs., invitați o persoană nouă și gestionați toate persoanele din organizație."
+    },
+    "usingNessie": {
+      "title": "Folosind Nessie",
+      "summary": "Găsiți-vă de lucru, căutați-vă echipa, primiți alerte și obțineți ajutor în Nessie.",
+      "navLabel": "Folosind Nessie"
     },
     "yourSettings": {
       "navLabel": "Setările dvs.",

@@ -68,9 +68,9 @@
       "summary": "Comment utiliser Nessie et ses agents, configurer la plateforme et la connecter aux outils que vous utilisez déjà."
     },
     "installation": {
-      "navLabel": "Hébergement pour les entreprises",
-      "title": "Héberger Nessie pour les entreprises",
-      "summary": "Déployez la plateforme Nessie sur l’infrastructure de votre organisation pour un usage professionnel. Pour connecter une machine personnelle ou d’équipe, installez plutôt Nessie Computer."
+      "navLabel": "Commencer",
+      "title": "Commencer avec Nessie",
+      "summary": "Connectez-vous à Nessie Cloud, trouvez votre équipe ou déployez la plateforme Nessie sur l'infrastructure de votre organisation en tant que client d'entreprise."
     },
     "api": {
       "navLabel": "API",
@@ -246,6 +246,11 @@
       "navLabel": "Personnes",
       "title": "Personnes de votre équipe",
       "summary": "Voyez qui fait partie de votre équipe, invitez une nouvelle personne et gérez toutes les personnes de l’organisation."
+    },
+    "usingNessie": {
+      "title": "Utiliser Nessie",
+      "summary": "Trouver votre travail, rechercher dans votre équipe, rattraper les alertes et obtenir de l'aide dans Nessie.",
+      "navLabel": "Utiliser Nessie"
     },
     "yourSettings": {
       "navLabel": "Vos paramètres",

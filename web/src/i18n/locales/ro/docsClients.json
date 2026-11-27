@@ -41,7 +41,7 @@
     "steps": [
       "Deschideți <strong>Căsuța de intrare</strong> › <strong>Neatribuit</strong> ca să vedeți ce nu a preluat nimeni, sau <strong>Ale mele</strong> pentru ale dvs. Folosiți <strong>Afișați</strong> ca să sortați după <strong>Așteaptă cel mai mult</strong>.",
       "Deschideți o conversație. Detaliile clientului sunt alături: fișa lui, celelalte canale ale sale și adresele de e-mail și numerele de telefon.",
-      "Apăsați butonul de persoană desemnată și alegeți <strong>Atribuie-mi</strong>, ca echipa să știe că este a dumneavoastră.",
+      "Dacă luați o conversație de echipă nealocată, deschideți meniul destinatarului și alegeți <strong>Assign to me</strong>.",
       "Scrieți în caseta de sub <strong>Răspunde</strong> și apăsați <strong>Trimite</strong>. Tastați / ca să inserați un răspuns salvat. La e-mail, <strong>Redactează cu AI</strong> scrie o primă versiune pe care o editați.",
       "Treceți la <strong>Notă</strong> ca să lăsați ceva ce vede doar echipa dvs. și apăsați <strong>Adăugați o notă</strong>.",
       "Când ați terminat, apăsați <strong>Rezolvă</strong>. Dacă așteptați după client, alegeți <strong>Se așteaptă clientul</strong> din săgeata de lângă el."
@@ -58,7 +58,7 @@
     "title": "Lucrați cu agentul de pe o conversație",
     "text": [
       "O linie deasupra casetei de răspuns spune ce face agentul canalului: răspunde automat, pregătește răspunsuri pentru aprobare sau așteaptă până este întrebat. Când agentul nu este sigur, o spune acolo — <em>asked for help</em> — iar conversația apare în Căsuța de intrare.",
-      "Apăsați <strong>Preia</strong> ca să răspundeți singur; agentul încetează să mai răspundă în acea conversație. Apăsați <strong>Reia răspunsurile automate</strong> ca să i-o predați înapoi sau <strong>Reia redactarea</strong> la e-mail. O ciornă care vă așteaptă are <strong>Revizuire</strong>. <strong>Activitatea agentului</strong> arată tot ce a făcut agentul pe canal."
+      "Apăsați <strong>Preluați-l pe </strong> pentru a vă răspunde și pentru a întrerupe agentul în conversația respectivă. Apăsați <strong>Reluați răspunsurile automate</strong> pentru a-l returna sau <strong>Reluați redactarea</strong> pe e-mail. O schiță care vă așteaptă are <strong>Review</strong>."
     ]
   },
   "records": {
@@ -204,6 +204,29 @@
       "Facebook, Instagram și WhatsApp permit un răspuns doar în 24 de ore de la ultimul mesaj al clientului. Caseta de răspuns vă arată când s-a închis acest interval.",
       "În Clienți, deschideți <strong>Căsuța de intrare</strong> › <strong>Conturi</strong>. Canalele dvs. personale apar lângă canalele echipei, marcate cu <strong>Doar dvs.</strong> Deschideți meniul unei cutii poștale și alegeți <strong>Deschideți setările cutiei poștale</strong> pentru a o gestiona.",
       "În setările cutiei poștale puteți da acces unui anumit agent, puteți transfera proprietatea altei persoane sau puteți partaja cutia cu echipa; vedeți <share>Partajați un canal cu echipa dvs.</share>. Noul proprietar al contului Gmail trebuie să se conecteze."
+    ]
+  },
+  "assignment": {
+    "title": "Atribuiți o conversație",
+    "steps": [
+      "Deschideți <strong>Clients</strong> › <strong>Inbox</strong> › <strong>Unassigned</strong> și alegeți o conversație în echipă.",
+      "Deschideți meniul <strong>Assignee</strong> de deasupra mesajelor și alegeți <strong>Assign to me</strong>. Dacă agentul răspunde și vedeți <strong>Preia </strong>, utilizați controlul pentru a revendica conversația și pentru a întrerupe agentul.",
+      "Pentru a transmite conversația altcuiva, un manager de canal deschide același meniu și alege o persoană care poate răspunde. Alegeți <strong>Unassigned</strong> pentru a-l returna în coadă."
+    ],
+    "after": [
+      "Folosiți <strong>Mine</strong> pentru a găsi conversațiile care vi s-au atribuit. Misiunea înregistrează cine se ocupă de conversație. Canalul decide în continuare cine poate citi și răspunde.",
+      "Pe un canal personal, <strong>Numai tu</strong> ia locul meniului destinatarului. Dacă o temă nu reușește să fie salvată, actualizați pentru a vedea cine ține conversația, apoi încercați din nou."
+    ]
+  },
+  "activity": {
+    "title": "Examinați activitatea agentului pe un canal",
+    "steps": [
+      "Deschideți setările canalului din <strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> și selectați <strong>Open agent activity</strong>.",
+      "În <strong>Agent activity</strong>, deschideți un rând pentru a citi munca și a examina orice aprobare afișată acolo. Utilizați <strong>Pagina următoare</strong> pentru a găsi o muncă mai veche.",
+      "Selectați <strong>Înapoi la activitatea agentului</strong> pentru a reveni la aceeași pagină a istoricului. Pentru a scrie clientului, deschideți conversația în <strong>Inbox</strong>."
+    ],
+    "after": [
+      "Persoanele cu acces la activitatea de citire o pot deschide fără controalele pentru gestionarea agenților. Istoricul activității nu are un compozitor de mesaje."
     ]
   }
 }

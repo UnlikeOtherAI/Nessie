@@ -30,7 +30,7 @@
       "Conectați-vă la Microsoft și acceptați. Reveniți în Nessie, iar contul dvs. apare la <strong>Conturi</strong>."
     ],
     "after": [
-      "Pentru a adăuga mai târziu o permisiune, deschideți contul și alegeți <strong>Acordă</strong> lângă ea. <strong>Blochează</strong> o dezactivează în Nessie."
+      "Pentru a modifica accesul mai târziu, deschideți <strong>Permissions</strong> al contului. Selectați <strong>Grant</strong> pentru a solicita o permisiune de la Microsoft sau <strong>Block</strong> pentru a o dezactiva în Nessie."
     ]
   },
   "products": {
@@ -77,6 +77,16 @@
       "Fișierele sunt citite, nu copiate în Nessie, iar un fișier de peste 20 MB nu este citit.",
       "Agenții modifică doar registre din OneDrive-ul dvs. Registrele din SharePoint pot fi citite, dar nu modificate.",
       "Nessie vă citește e-mailul din Outlook, dar nu îl trimite, nu îl mută și nu îl șterge niciodată."
+    ]
+  },
+  "recovery": {
+    "title": "Restabiliți accesul sau modificați conturile Microsoft",
+    "items": [
+      "Dacă contul dvs. spune <strong>Necesită reautorizare</strong>, deschideți-l din <strong>Setările dvs. › Conturi conectate</strong>. Sub <strong>Status and data</strong>, alegeți <strong>Conectați-vă din nou la Microsoft</strong> și utilizați același cont.",
+      "Dacă o permisiune spune <strong>Necesită aprobarea administratorului</strong>, cereți administratorului Microsoft 365 să aprobe Nessie pentru organizația dvs. Apoi reveniți la <strong>Permissions</strong> și solicitați din nou.",
+      "Permisiunile marcate <strong>Blocked here</strong> rămân blocate după o altă conectare Microsoft. Selectați <strong>Unblock</strong> pentru a permite agenților să folosească din nou unul.",
+      "Pentru a conecta un alt cont, deschideți <strong>Apps › Microsoft 365</strong> și selectați <strong>Conectați-vă cu un alt cont Microsoft</strong>.",
+      "Pentru a elimina conexiunea, deschideți contul din <strong>Setările dvs. › Conturi conectate</strong> și selectați <strong>Deconectare</strong> sub <strong>Stare și date</strong>. Pentru a revoca și permisiunea lui Nessie la Microsoft, eliminați-l pe Nessie din contul dvs. Microsoft."
     ]
   }
 }

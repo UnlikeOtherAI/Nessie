@@ -3,9 +3,9 @@
   "where": {
     "title": "Unde îl găsiți",
     "items": [
-      "<strong>Admin</strong> în bara din stânga → <strong>Agenți</strong>. Lista are trei file: <strong>Ale mele</strong>, <strong>Partajate</strong> și <strong>Încorporat</strong>.",
+      "Selectați echipa, apoi deschideți <strong>Admin</strong> → <strong>Agenți</strong>. Folosiți <strong>Ale mele</strong> pentru agenții dvs. privați, <strong>Partajate</strong> pentru agenții echipei pe care îi puteți vedea și <strong>Încorporat</strong> pentru agenții incluși în Nessie.",
       "<strong>Agent nou</strong> din partea de sus a listei, sau meniul <strong>Creați</strong> → <strong>Agent</strong>, pornește unul nou.",
-      "Selectați un agent din listă ca să-i deschideți pagina. <strong>Deschide conversația</strong> de pe această pagină deschide discuția cu el.",
+      "Selectați un agent din listă pentru a-i deschide pagina. Dacă oferă <strong>Deschideți conversația</strong>, folosiți opțiunea pentru a vorbi cu el. Comutați la <strong>Agent Store</strong> din același ecran pentru a găsi agenți pe care îi puteți adăuga echipei.",
       "Într-o conversație cu un singur agent, <strong>Deschideți pagina agentului</strong> din bara de titlu deschide pagina lui. Pe un ecran mic se află sub <strong>Mai multe acțiuni pe pagină</strong>."
     ]
   },
@@ -93,6 +93,32 @@
       "note": "Directorul de vânzări nu cere nimic din toate acestea."
     }
   },
+  "store": {
+    "title": "Găsiți și partajați copii în Agent Store",
+    "intro": "Agent Store vă permite să adăugați o copie a unui agent publicat de altcineva sau să pregătiți unul dintre agenții dvs. pentru ca alții să îl adauge. Copia are propriile setări și propriul acces în echipa care o adaugă.",
+    "install": {
+      "title": "Adăugați un agent publicat de altcineva",
+      "figureAlt": "O listare din Agent Store cu fila Verificări deschisă și butonul Adăugați în echipa mea vizibil.",
+      "figureCaption": "Deschide Verificări pentru a vedea când a fost verificată lista și dacă personalul Nessie a verificat-o.",
+      "steps": [
+        "Treceți la echipa care are nevoie de agent. Deschideți <strong>Admin</strong> → <strong>Agents</strong> → <strong>Agent Store</strong> → <strong>Browse</strong>. Căutați după nume sau restrângeți rezultatele cu <strong>Cui este </strong> și <strong>Category</strong>.",
+        "Deschideți lista și citiți <strong>Ce este în interior</strong> pentru instrucțiunile exacte. Uitați-vă la <strong>Checks</strong> pentru a vedea ce a fost verificat și dacă personalul Nessie l-a revizuit.",
+        "Alegeți <strong>Adăugați în echipa mea</strong>. Setați numele, modelul și <strong>Cine îl poate folosi</strong>. Alegeți ce material opțional să includeți și ce instrumente sau aplicații conectate poate folosi. Instrucțiunile sunt întotdeauna incluse. La acest pas, alegeți dacă copia este privată sau partajată.",
+        "Apăsați <strong>Adăugați agent</strong>. Deschideți fila <strong>About</strong> și căutați sub <strong>Din Magazinul de agenți</strong> conexiuni sau granturi de care mai are nevoie. Dacă unele dintre memoriile pe care le-ați selectat nu s-au încărcat, utilizați <strong>Încărcați restul</strong>."
+      ],
+      "after": "Acreditările, istoricul și subvențiile editorului rămân cu originalul. Orice program inclus sosește oprit. Dacă apare <strong>Vezi ce s-a schimbat</strong>, este afișată o versiune mai nouă. Copia dvs. își păstrează versiunea actuală."
+    },
+    "publish": {
+      "title": "Publicați o copie a agentului dvs",
+      "steps": [
+        "Deschideți un agent pe care îl gestionați și alegeți <strong>Publish în Agent Store</strong> sau deschideți <strong>Agent Store</strong> și alegeți <strong>Publish agent</strong>.",
+        "Completați lista. Sub <strong>Cine îl poate adăuga</strong>, alegeți <strong>Echipa dvs.</strong> sau <strong>Organizația dvs.</strong>. Proprietarul sau administratorul unei organizații poate alege și <strong>Public</strong> pentru membrii conectați din acest Nessie. Listările publice necesită o revizuire de către personalul Nessie.",
+        "Sub <strong>What travels</strong>, alegeți materialul pe care doriți să-l partajați, apoi alegeți <strong>Prepare for publishing</strong>. Sunt incluse ambele documente de instrucțiuni. Alegeți numai documente și materiale învățate pe care publicul dvs. le poate citi.",
+        "Citiți textul pregătit. Editați sau excludeți orice lucru pe care verificările vă solicită să remediați. Acolo unde vi se cere să decideți, revizuiți pasajul înainte de a-l aproba. Publicați când verificările sunt finalizate sau trimiteți o versiune publică pentru revizuire."
+      ],
+      "after": "Reveniți la <strong>Agent Store</strong> → <strong>Yours</strong> pentru a continua o schiță sau a verifica o trimitere. Pe un agent listat, deschideți <strong>Manage</strong> pentru a publica o nouă versiune sau alegeți <strong>Withdraw din magazin</strong>. Retragerea oprește noile instalări. Copiile deja adăugate continuă să funcționeze. Agenții încorporați, asistenții temporari, agenții externi de produs și agenții care utilizează un model pe propriul computer nu pot fi publicați."
+    }
+  },
   "page": {
     "portrait": "Selectați creionul de pe portretul unui agent ca să încărcați o imagine sau să desenați una nouă în stilul de portret al echipei dvs., ori într-un alt stil doar pentru acel portret. Previzualizați-l înainte de salvare. Un desen nou se facturează echipei.",
     "title": "Pagina agentului",
@@ -105,7 +131,7 @@
       "<strong>Declanșatoare</strong> — tot ce îl trezește: programe, evenimente, webhook-uri și porniri manuale. Vedeți <automations>declanșatoare și automatizări</automations>.",
       "<strong>Avansat</strong> — ce deschideți rar: <strong>Documentele</strong> lui, <strong>Amintirile</strong> lui, <strong>Accesul</strong> (ce poate folosi și cine îl poate folosi) și <strong>Activitatea</strong> (conversațiile și rulările eșuate), apoi comutatorul pentru to-do-uri și ștergerea lui."
     ],
-    "header": "În partea de sus a paginii, <strong>Deschide conversația</strong> vă pune în legătură cu agentul, iar <strong>Publicați în Agent Store</strong> oferă altora o copie a lui. La un agent pe care nu îl puteți modifica, <strong>Creați o copie proprie</strong> face o copie a dvs. ca să o ajustați. Sub nume, pe fiecare filă, pagina spune ce face agentul acum, cu <strong>Oprește</strong> cât timp lucrează, și cine îl gestionează.",
+    "header": "În partea de sus a paginii, <strong>Open conversation</strong> este disponibil pentru agenții cu care puteți vorbi direct. Dacă puteți vizualiza un agent partajat, dar nu îl puteți edita, utilizați <strong>Creați o copie pe care o dețineți</strong> pentru a face propria copie. Sub nume, în fiecare filă, puteți vedea ce face agentul și cine îl gestionează. <strong>Stop</strong> apare în timp ce funcționează.",
     "figureAlt": "Pagina unui agent pe fila Despre, cu rândul de file de la Despre până la Avansat",
     "figureCaption": "Pagina unui agent. Fiecare filă este o parte a configurării lui.",
     "assistantTitle": "Obțineți ajutor pentru modificarea unui agent",
@@ -140,7 +166,8 @@
       "<strong>Instrucțiunile</strong>, de pe fila <strong>Despre</strong>, sunt punctul de plecare al fiecărei rulări. Spuneți la ce servește agentul, cum trebuie să lucreze și când trebuie să întrebe. Sunt salvate ca documentul <code>AGENTS.md</code> al agentului. Preferințele pe care agentul le învață într-o conversație rămân în memorie. Pentru a-i schimba instrucțiunile permanente, editați-le aici.",
       "<strong>Mai multe opțiuni</strong> de sub instrucțiuni conține <strong>Ton și stil</strong>: cum vorbește agentul cu oamenii (alegeți un stil, cum ar fi <strong>Concis și direct</strong>, apoi modificați formularea) și vocea în care vorbește la un apel. Stilul său de lucru este păstrat în <code>personality.md</code>.",
       "<strong>Avansat</strong> → <strong>Documente</strong> este spațiul de documente propriu al agentului. Puneți acolo materialul de referință, iar el îl citește când lucrează. Un document poate fi partajat mai restrâns decât agentul.",
-      "Păstrați secretele în afara instrucțiunilor și a documentelor: oricine poate citi documentele agentului le poate citi."
+      "Dacă <strong>About</strong> afișează <strong>Restore required instructions</strong>, cineva a arhivat un fișier de care agentul are nevoie. Persoana care gestionează agentul poate alege <strong>Restore required file</strong> pentru a-l restaura cu istoricul salvat.",
+      "Păstrați secretele în instrucțiuni și documente. Oricine poate citi documentele agentului le poate citi."
     ]
   },
   "skills": {
@@ -161,10 +188,10 @@
       "<strong>Sesiuni de programare</strong> — permisiuni separate pentru citirea și controlul sesiunilor. Activarea unei permisiuni nu face disponibilă o operație neacceptată.",
       "<strong>Răsfoițir în cloud</strong> — permite agentului să folosească site-uri web în browserul echipei. Un proprietar sau administrator al organizației îl activează. Vedeți <browsers>agenții cu browsere</browsers>.",
       "<strong>E-mail</strong> — îi dă agentului o adresă de e-mail proprie.",
-      "<strong>Computere, aplicații și cercetare</strong> — computerele pe care poate lucra se aleg din fila <strong>Agenți</strong> a fiecărui computer, aplicațiile conectate din <strong>Agenți cu acces</strong> a fiecărei aplicații, iar cercetarea, de pe pagina serviciului de cercetare. Fiecare rând duce direct acolo.",
+      "<strong>Computere, aplicații și cercetare</strong> linkuri către locul în care acordați acces. Utilizați fila <strong>Agents</strong> a unui computer, <strong>Agents a unei aplicații cu acces</strong> sau pagina serviciului de cercetare. Pentru a permite agentului să folosească un cont pe care l-ați conectat, urmați linkul către <strong>Conturi conectate</strong> și gestionați accesul la contul însuși.",
       "<strong>Canale Clienți</strong> — fiecare canal Clienți pe care se află agentul în această echipă: tipul lui, rolul agentului acolo, dacă agentul are instrucțiuni pentru el și, pentru un chat de site web, dosarele din care răspunde și răspunsurile automate de azi. Fiecare rând deschide pagina canalului, unde se schimbă rolul și instrucțiunile. Secțiunea mai spune: „Când răspunde vizitatorilor site-ului, acest agent poate folosi doar dosarele de răspuns selectate și instrumentele de răspuns către clienți.”"
     ],
-    "check": "<strong>Verificați accesul</strong> explică în cuvinte simple ce poate atinge agentul și de ce.",
+    "check": "Dacă aveți acces de administrator de sistem UnlikeOtherAI, <strong>Tools și aplicații</strong> oferă <strong>Check access</strong> pentru a vedea la ce poate ajunge agentul și de ce.",
     "protected": "Browser în cloud, proiectele și alte instrumente protejate sunt acordate de un proprietar sau administrator al organizației.",
     "figureAlt": "Accesul unui agent, deschis din Avansat, cu comutatoare pentru instrumentele și aplicațiile conectate",
     "figureCaption": "Acces: fiecare comutator se salvează imediat ce îl apăsați."
@@ -300,15 +327,22 @@
       "<strong>Partajate</strong> — agentul poate lucra în canalele partajate. Persoanele care pot vedea aceste canale îl pot găsi; cele care pot posta acolo îi pot scrie direct. Adăugați-l într-un canal din <strong>Detalii</strong> → <strong>Agenți</strong> al canalului.",
       "Dacă un agent este privat sau partajat se alege la creare și nu mai poate fi schimbat ulterior."
     ],
-    "ownershipIntro": "<strong>Avansat</strong> → <strong>Acces</strong> → <strong>Cine îl poate folosi</strong> arată cine gestionează agentul:",
+    "ownershipIntro": "Deschideți <strong>Advanced</strong> → <strong>Access</strong> → <strong>Cine îl poate schimba</strong> pentru a vedea cine administrează agentul:",
     "ownership": [
-      "<strong>Deținut de dvs.</strong> — dumneavoastră, precum și proprietarii și administratorii organizației, îl puteți modifica.",
+      "<strong>Deținut de you</strong> înseamnă că puteți schimba agentul. Proprietarii și administratorii organizațiilor pot schimba, de asemenea, un agent partajat pe care îl dețineți.",
       "<strong>Transferați proprietatea echipei</strong> — oricine poate ajunge la agent printr-un canal poate modifica apoi instrucțiunile, modelul, instrumentele și limitele lui. Apare ca <strong>Deținut de echipă</strong>.",
       "<strong>Preiați proprietatea</strong> — redă un agent deținut de echipă în proprietatea dumneavoastră, astfel încât să-l puteți modifica doar dumneavoastră și proprietarii și administratorii organizației."
     ],
-    "store": "Ca să dați altor echipe o copie, publicați-l în <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Publicarea creează o copie pregătită: oricine o instalează primește un agent independent, propriu, iar agentul dvs. și accesul lui rămân ale dvs. Pentru a păstra un agent ca fișier, deschideți <strong>Avansat</strong> pe pagina lui și alegeți <strong>Descărcați ca pachet</strong>. Fișierul conține agentul și subagenții săi, cu instrucțiunile, setările, instrumentele, documentele, listele de verificare, competențele și imaginile lor, dar nu conține nimic din ce au strâns agentul și subagenții săi în timpul lucrului: nicio conversație, nicio amintire, nicio fișă, nicio autentificare și nicio cheie.",
+    "store": "Pentru a oferi altora o copie, <store>publicați-o în Agent Store</store>. Pentru a păstra un agent ca fișier, deschideți <strong>Advanced</strong> și alegeți <strong>Descărcare ca pachet</strong>. Pachetul poate include subagenții săi, instrucțiuni, setări, documente, liste de verificare, abilități și imagini. Conversațiile, amintirile, înregistrările clienților, autentificarea și cheile rămân în afara pachetului.",
     "figureAlt": "Accesul unui agent, deschis din Avansat: cine îl poate folosi, cine îl poate modifica și butonul Transferați proprietatea echipei",
     "figureCaption": "Acces: cine poate folosi agentul și cine îl poate modifica."
+  },
+  "supervision": {
+    "title": "Alegeți ce agenți poate folosi un membru supravegheat",
+    "items": [
+      "Administratorii echipei pot deschide <strong>Admin</strong> → <strong>People</strong> → <strong>Members</strong> în echipa membrului și selectează persoana. Sub <strong>Agenți pe care îi pot folosi</strong>, bifați agenții cu care pot vorbi. Lăsați fiecare cutie liberă pentru a permite toți agenții pe care îi pot folosi altfel. Asistentul lor personal rămâne disponibil. Consultați <memberRules>ghidare, orele și agenții autorizați</memberRules>.",
+      "Acolo unde o conversație se află sub supraveghere, membrul vede <strong>Adminii acestei echipe pot citi această conversație.</strong> Administratorii au acces numai în citire prin <strong>Citiți conversațiile</strong> pe pagina membrului. Conversațiile cu Asistentul personal ale membrului rămân private. Vedeți <supervision>cum funcționează supravegherea</supervision>."
+    ]
   },
   "memories": {
     "title": "Ce ține minte",
@@ -316,11 +350,11 @@
     "items": [
       "<strong>Ale dvs.</strong> conține cum doriți să fiți tratat și ce a învățat agentul împreună cu dvs. <strong>Partajat cu echipa</strong> conține ce păstrează pentru toată lumea.",
       "Ceva ce menționați în treacăt despre dumneavoastră, de exemplu o dietă, orele în care lipsiți sau o limită de cheltuieli, este ținut minte separat de sarcina despre care întrebați. Agentul ține apoi cont de asta când întrebați despre altceva și numai când întrebați dumneavoastră.",
-      "Alegeți o amintire ca să vedeți unde a fost învățată. <strong>Corect</strong> salvează corecția dvs. ca ciornă, iar versiunea în uz rămâne în uz până atunci. <strong>Uită</strong> o elimină pentru toți cei pentru care a fost păstrată.",
-      "Comutatorul <strong>Păstrează amintirile acestui agent</strong> oprește învățarea. Amintirile existente rămân lizibile, așa că le puteți uita în continuare.",
+      "Selectați o memorie pentru a vedea unde a fost învățată. Pentru o memorie învățată, <strong>Correct</strong> salvează de obicei o schiță în timp ce versiunea curentă rămâne în uz. O corectare a unei proceduri locale neverificate trebuie verificată din nou. Pentru o memorie pe care i-ați cerut în mod explicit agentului să o salveze, <strong>Update memory</strong> înlocuiește versiunea salvată.",
+      "Dezactivați <strong>Păstrați memoriile pentru acest agent</strong> pentru a-l opri să învețe proceduri reutilizabile și să folosească serviciul de memorie. Încă puteți citi sau uita amintirile existente. <strong>Amintiri salvate</strong> i-ați cerut să rămână disponibil atunci când memoria învățată este oprită sau deconectată.",
       "Când îi spuneți unui agent că ceva ce a învățat s-a schimbat, de exemplu un proces nou sau o valoare nouă, el păstrează versiunea nouă și încetează să o folosească pe cea veche. Ca să vedeți cum era ceva înainte, întrebați agentul; el poate enumera versiunile anterioare, cu datele la care s-au schimbat."
     ],
-    "note": "Vedeți doar amintirile învățate în locuri pe care le puteți deschide.",
+    "note": "Vezi doar amintiri învățate în locuri pe care le poți deschide. Folosiți Forget pentru a elimina fiecare versiune pentru toți pentru care a fost păstrată. Mesajele deja trimise în conversații rămân acolo.",
     "figureAlt": "Amintirile unui agent, deschise din Avansat: comutatorul Păstrează amintirile pentru acest agent și listele Ale dvs. și Partajate cu echipa",
     "figureCaption": "Amintiri: citiți, corectați sau uitați ce a învățat agentul."
   },

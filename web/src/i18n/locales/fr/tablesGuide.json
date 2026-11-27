@@ -33,12 +33,22 @@
         "Ouvrez <strong>Tableaux</strong> dans Docs et appuyez sur <strong>Importer</strong>, ou utilisez <strong>En faire un tableau</strong> sur un fichier de Docs.",
         "Sous <strong>Où est la liste ?</strong>, choisissez <strong>Téléverser un fichier</strong> pour un CSV ou un Excel, ou <strong>Choisir dans Documents</strong>. Pour un Excel à plusieurs feuilles, choisissez-en une sous <strong>Quelle feuille ?</strong>.",
         "Sous <strong>Vérifiez les colonnes</strong>, examinez chaque colonne : inclure ou non, son nom et son type, avec trois exemples de valeurs. Nessie propose un type d’après les valeurs et en donne la raison, par exemple « Toutes les valeurs sont des dates, elle peut donc être triée par date ». Modifiez ce qui ne va pas. <strong>Tout inclure</strong>, <strong>Ne rien inclure</strong> et <strong>Trouver une colonne</strong> aident avec les fichiers larges. Si le fichier n'a pas de ligne d'en-têtes, désactivez <strong>La première ligne contient les en-têtes</strong>. La première ligne est alors importée comme une ligne, et les colonnes s'appellent Colonne 1, Colonne 2 et ainsi de suite jusqu'à ce que vous les renommiez.",
-        "Indiquez le <strong>Nom du tableau</strong>, choisissez qui peut le voir et le modifier, puis appuyez sur <strong>Importer</strong>.",
+        "Donnez le <strong>Nom de la table</strong>, choisissez qui peut voir et modifier, et appuyez sur le bouton <strong>Import</strong> affichant le nombre de lignes. Vérifiez l'audience de la table avant d'importer depuis un document restreint.",
         "Vous pouvez quitter la page pendant l’importation. Si vous perdez l’accès à l’équipe, l’importation s’arrête. Les lignes déjà importées restent dans le tableau."
       ],
       "after": [
-        "Une fois terminée, Nessie indique le nombre de lignes importées. Les lignes dont une valeur ne correspondait pas à sa colonne sont ignorées : <strong>Voir pourquoi</strong> les liste une par une avec la raison, et <strong>Télécharger les lignes ignorées</strong> vous les fournit dans un fichier à corriger.",
-        "Pour ajouter des lignes à un tableau existant, ouvrez-le et choisissez <strong>Importer des lignes</strong> dans son menu <strong>Plus</strong>. Chaque colonne du fichier est associée à une colonne du tableau, ou réglée sur <strong>Ne pas importer</strong> ou <strong>Nouvelle colonne</strong>."
+        "Lorsque l'importation se termine, vérifiez combien de lignes ont été importées ou ignorées, puis choisissez <strong>Ouvrir la table</strong>."
+      ]
+    },
+    "retryImport": {
+      "title": "Corriger et réessayer les lignes ignorées",
+      "steps": [
+        "Sur le résultat de l'importation, choisissez <strong>Voir pourquoi</strong> pour vérifier quelles valeurs n'ont pas correspondu à leurs colonnes. <strong>Télécharger les lignes ignorées</strong> vous donne les erreurs signalées en CSV.",
+        "Corrigez les enregistrements ignorés dans votre source. Enregistrez un fichier contenant uniquement ces enregistrements et les en-têtes de colonnes. Les lignes déjà importées restent dans la table.",
+        "Ouvrez la table et choisissez <strong>Plus</strong> → <strong>Importer des lignes</strong>. Vérifiez quelle colonne de table chaque colonne source va dans. Choisissez <strong>Ne pas importer</strong> pour laisser une colonne de côté ou <strong>Nouvelle colonne</strong> pour en ajouter une."
+      ],
+      "after": [
+        "Si le résultat n'affiche que les premières lignes ignorées, utilisez le fichier original pour vérifier d'autres erreurs avant de réessayer."
       ]
     },
     "edit": {
