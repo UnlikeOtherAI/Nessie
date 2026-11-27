@@ -36,7 +36,7 @@ try {
       await original.waitFor({ state: 'detached' })
       assert.equal(new URL(page.url()).pathname, '/finance/live/cash/receipts')
 
-      await page.goto(origin + '/finance/live/cash/reports', { waitUntil: 'domcontentloaded' })
+      await page.goto(origin + '/finance/live/cash/reports?assistant=page', { waitUntil: 'domcontentloaded' })
       const from = page.getByRole('textbox', { name: /^From/ })
       const apply = page.getByRole('button', { name: 'Apply period', exact: true })
       const originalFrom = await from.inputValue()
@@ -49,6 +49,7 @@ try {
       await apply.press('Enter')
       assert.equal((await requested).status(), 200)
       assert.equal(new URL(page.url()).searchParams.get('since'), since)
+      assert.equal(new URL(page.url()).searchParams.get('assistant'), 'page')
       await page.getByRole('heading', { name: 'Accountant export', exact: true }).waitFor()
       assert.equal(await apply.count(), 1, 'Applying a period must leave a single date form')
       assert.equal(await apply.evaluate(control => control === document.activeElement), true)

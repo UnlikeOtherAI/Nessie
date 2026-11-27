@@ -57,8 +57,8 @@ For a read-only desktop and phone keyboard pass, run
 `node admin/e2e/finance-journey/assistive-controls.mjs` with the same ports and
 browser executable. It checks the receipt file-input tab order and cancels the
 upload. It applies a report period and verifies one date form remains, focus
-stays on Apply period, and Freeze export is reachable. The runner blocks and
-reports any Finance write attempt.
+stays on Apply period, the assistant mode stays in the URL, and Freeze export
+is reachable. The runner blocks and reports any Finance write attempt.
 
 ## Prepare, deliver and allocate
 
