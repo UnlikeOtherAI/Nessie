@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computer verbindt een computer die jij beheert met Nessie. Installeer het onder het besturingssysteemaccount dat toegang moet hebben tot de bestanden en programma's.",
+  "intro": "Installeer Nessie Computer op de machine waarop het werk wordt uitgevoerd, onder het account dat eigenaar is van de mappen en programma’s die je wilt gebruiken. De app maakt verbinding met je Nessie-team. Het hosten van het Nessie-platform zelf is een afzonderlijke enterprise-configuratie.",
   "downloads": "Downloads",
   "guide": "Nessie Computer installeren",
   "macos": {
@@ -9,19 +9,53 @@
   },
   "windows": {
     "heading": "Nessie Computer voor Windows",
-    "body": "Vereist Windows 10 22H2 of nieuwer, x64. Open de MSI, keur de installatie goed en open Nessie Computer via Start. Het pictogram kan tussen de verborgen pictogrammen in het systeemvak staan."
+    "body": "Vereist Windows 10 22H2 of hoger, x64. Open de MSI en controleer vóór goedkeuring of de uitgever UnlikeOtherAI s.r.o. is. Open Nessie Computer vanuit Start. Het pictogram kan onder de verborgen pictogrammen van het systeemvak staan."
   },
-  "linux": "Download het passende Linux-pakket van de releasepagina en voer het commando uit in de map waarin je het hebt opgeslagen.",
+  "linux": "Download het x64-pakket en voer het commando uit vanuit de map waarin je het hebt opgeslagen. Linux-configuratie gebruikt de opdrachtregel.",
   "debianHeading": "Debian en Ubuntu",
   "fedoraHeading": "Fedora",
-  "linuxServices": "Linux-achtergrondservices vereisen systemd. De pakketten bevatten de runtime; APT of DNF installeert Git en tmux als afhankelijkheden.",
+  "linuxServices": "Gebruik op Fedora de x64-RPM. Linux-achtergrondservices vereisen systemd. De pakketten bevatten de runtime en APT of DNF installeert Git en tmux.",
   "cli": "Open na de installatie een nieuwe terminal en controleer het commando.",
   "pair": {
     "heading": "Een team verbinden",
-    "intro": "Voeg de computer met de code uit de app toe aan het gewenste team in Nessie. Controleer de toegangsrechten voordat agenten aan het werk gaan. Kopieer voor een bedrijfsserver met een eigen adres het adres onder Beheer › Computers.",
-    "permissions": "Een nieuw team mag apps van UnlikeOtherAI, Claude Code, Codex en T3 Code uitvoeren. Voor elk ander programma vraagt Nessie eerst toestemming op de computer. Daar kies je Eenmalig toestaan, Altijd toestaan of Niet toestaan. Elke lokaal geïnstalleerde app is beschikbaar totdat je die uitschakelt. Mappen, programma's, websites en lokale apps stel je alleen op deze computer in, onder Toegang. Nessie kan die instellingen niet wijzigen. Nessie bepaalt welke mensen en agents in het team de computer mogen gebruiken. Wijzigingen gelden direct, zonder opnieuw opstarten.",
+    "intro": "Log in bij Nessie en selecteer het team dat je wilt verbinden. Host je organisatie Nessie zelf, open dan <strong>Admin</strong> › <strong>Computers</strong> › <strong>Een computer toevoegen</strong> voor het serveradres.",
+    "permissions": "Selecteer in Nessie Computer het team en open <strong>Toegang</strong>. Voeg de mappen die agents nodig hebben toe onder <strong>Mappen</strong>. Gebruik onder <strong>Programma’s</strong> <strong>Alleen deze programma’s</strong> om te beperken welke programma’s onder je account draaien. Controleer voor dat team ook <strong>Websites</strong> en <strong>Lokale apps</strong>. Gebruik op de opdrachtregel de toegangcommando’s hieronder. Gebruik in Nessie de tabbladen <strong>Mensen</strong> en <strong>Agents</strong> van de computer om te bepalen wie hem mag gebruiken.",
     "next": "Geef de computer daarna werk: <development>Ontwikkeling</development> laat zien hoe een agent de computer gebruikt, er tickets naartoe stuurt en codesessies beantwoordt. Zie <localModels>AI-modellen op je eigen computers</localModels> om agents te gebruiken met Codex, Claude Code of een model dat je daar host.",
-    "recovery": "Als je hetzelfde team opnieuw toevoegt, blijven de bestaande verbinding en machtigingen behouden. Het annuleren wordt automatisch voltooid zodra de verbinding is hersteld. Op Windows worden Claude Code en Codex die via npm zijn geïnstalleerd automatisch herkend."
+    "steps": [
+      "Open Nessie Computer op Mac of Windows en kies <strong>Een ander team toevoegen</strong>. Kopieer de achtcijferige code. Kies voor de eigen server van een organisatie eerst <strong>Eigen Nessie-server</strong> en voer het adres in. Voer op Linux het commando hieronder uit.",
+      "Ga in Nessie naar <strong>Admin</strong> › <strong>Computers</strong> en kies <strong>Een computer toevoegen</strong>, of kies <strong>Nessie openen om te voltooien</strong> in het koppelvenster.",
+      "Voer de code in en kies <strong>Doorgaan</strong>. Controleer de computernaam en het geselecteerde team en kies daarna <strong>Verbinden</strong>. De code werkt één keer en verloopt na tien minuten. Is hij verlopen, kies dan in Nessie Computer <strong>Nieuwe code ophalen</strong>.",
+      "Laat Nessie Computer open en de machine wakker terwijl Nessie de verbinding test. Controleer de getoonde mappen en programma’s wanneer je <strong>Computer verbonden</strong> ziet."
+    ],
+    "desktop": "Biedt het installatietabblad in Nessie Desktop op Windows of Linux <strong>Deze computer verbinden</strong>, kies dat dan om de machine die je gebruikt te verbinden."
   },
-  "startupHeading": "Opstarten, status en updates"
+  "startupHeading": "Opstarten, status en updates",
+  "reconnect": {
+    "title": "Een computer weer online krijgen",
+    "text": [
+      "Open <computers>Computers</computers> in Nessie en selecteer de machine. Controleer de status en wanneer die voor het laatst is gezien."
+    ],
+    "terms": [
+      {
+        "term": "Offline",
+        "meaning": "Maak de computer wakker, controleer de netwerkverbinding en open Nessie Computer. Selecteer het getroffen team. Staat er <strong>Gepauzeerd</strong>, kies dan <strong>Hervatten</strong>. Vraagt Nessie Computer je om <strong>Opnieuw verbinden</strong>, volg die aanwijzing dan. Gebruik op Linux <code>nessie-computer status</code>."
+      },
+      {
+        "term": "Uitgeschakeld",
+        "meaning": "Open in Nessie <strong>Uitschakelen of verwijderen</strong> en kies <strong>Inschakelen</strong>. Was de computer lokaal gepauzeerd, hervat hem dan op de machine."
+      },
+      {
+        "term": "Verbinding verbroken",
+        "meaning": "Koppel de machine opnieuw. De vorige verbinding en bijbehorende machtigingen kunnen niet worden hervat."
+      },
+      {
+        "term": "Probleem",
+        "meaning": "Open Nessie Computer op de getroffen machine en lees het bericht voor dat team. Mislukte een wijziging van lokale instellingen, gebruik dan waar gevraagd <strong>Opnieuw proberen</strong>."
+      }
+    ],
+    "after": [
+      "Voeg je een team toe dat al verbonden is, dan opent Nessie Computer de bestaande verbinding en behoudt hij de machtigingen. Annuleer je het koppelen terwijl je offline bent, dan kun je het dialoogvenster sluiten. Annuleren wordt voltooid zodra de verbinding terug is."
+    ]
+  },
+  "startup": "Gebruik op Mac en Windows <strong>Instellingen</strong> › <strong>Nessie Computer openen wanneer ik inlog</strong> als je wilt dat de app bij het inloggen start. <strong>Een team opnieuw starten als het stopt</strong> start een onderbroken verbinding opnieuw. Een team dat je pauzeert, blijft gepauzeerd totdat je het hervat."
 }

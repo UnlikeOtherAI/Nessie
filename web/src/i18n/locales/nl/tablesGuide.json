@@ -33,12 +33,22 @@
         "Open <strong>Tabellen</strong> in Docs en druk op <strong>Importeren</strong>, of gebruik <strong>Maak hiervan een tabel</strong> bij een bestand in Docs.",
         "Kies onder <strong>Waar staat de lijst?</strong> <strong>Bestand uploaden</strong> voor een CSV- of Excel-bestand, of <strong>Kies uit Documenten</strong>. Voor een Excel-bestand met meerdere werkbladen kies je één onder <strong>Welk werkblad?</strong>.",
         "Bekijk onder <strong>Controleer de kolommen</strong> elke kolom: of hij wordt opgenomen, de naam en het type, met drie voorbeeldwaarden. Nessie stelt een type voor op basis van de waarden en legt uit waarom, bijvoorbeeld “Elke waarde is een datum, dus het kan op datum worden gesorteerd.” Wijzig wat niet klopt. <strong>Alles opnemen</strong>, <strong>Niets opnemen</strong> en <strong>Een kolom zoeken</strong> helpen bij brede bestanden. Heeft het bestand geen kopregel, zet dan <strong>De eerste rij bevat de kolomnamen</strong> uit. De eerste rij wordt dan als rij geïmporteerd en de kolommen heten Kolom 1, Kolom 2 enzovoort tot je ze hernoemt.",
-        "Geef de <strong>Tabelnaam</strong>, kies wie hem kan zien en wijzigen, en druk op <strong>Importeren</strong>.",
+        "Geef de <strong>Naam van de tabel</strong>, kies wie die mag zien en wijzigen en druk op de knop <strong>Importeren</strong> met het aantal rijen. Controleer het publiek van de tabel voordat je uit een beperkt document importeert.",
         "Je kunt de pagina tijdens het importeren verlaten. Als je de toegang tot het team verliest, stopt de import. De rijen die al zijn geïmporteerd, blijven in de tabel staan."
       ],
       "after": [
-        "Als hij klaar is, meldt Nessie hoeveel rijen er zijn geïmporteerd. Rijen met een waarde die niet in zijn kolom past, worden overgeslagen: <strong>Bekijk waarom</strong> toont elke rij met de reden, en <strong>Overgeslagen rijen downloaden</strong> geeft ze als bestand om te repareren.",
-        "Om rijen toe te voegen aan een bestaande tabel, open je die en kies je <strong>Rijen importeren</strong> in het menu <strong>Meer</strong>. Elke kolom van het bestand wordt gekoppeld aan een kolom van de tabel, of ingesteld op <strong>Niet importeren</strong> of <strong>Nieuwe kolom</strong>."
+        "Controleer na afloop van de import hoeveel rijen zijn geïmporteerd of overgeslagen en kies daarna <strong>Tabel openen</strong>."
+      ]
+    },
+    "retryImport": {
+      "title": "Overgeslagen rijen herstellen en opnieuw proberen",
+      "steps": [
+        "Kies in het importresultaat <strong>Bekijk waarom</strong> om te controleren welke waarden niet in hun kolommen pasten. <strong>Overgeslagen rijen downloaden</strong> geeft de gemelde fouten als CSV.",
+        "Corrigeer de overgeslagen records in je bron. Sla een bestand op met alleen die records en de kolomkoppen. Al geïmporteerde rijen blijven in de tabel.",
+        "Open de tabel en kies <strong>Meer</strong> → <strong>Rijen importeren</strong>. Controleer in welke tabelkolom elke bronkolom terechtkomt. Kies <strong>Niet importeren</strong> om een kolom weg te laten of <strong>Nieuwe kolom</strong> om er een toe te voegen."
+      ],
+      "after": [
+        "Toont het resultaat alleen de eerste overgeslagen rijen, gebruik dan het oorspronkelijke bestand om vóór het opnieuw proberen op verdere fouten te controleren."
       ]
     },
     "edit": {

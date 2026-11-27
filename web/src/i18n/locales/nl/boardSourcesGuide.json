@@ -59,7 +59,16 @@
   "linear": {
     "title": "Linear-teams over meerdere borden",
     "text": [
-      "Een Linear-koppeling kan een heel team of geselecteerde Linear-projecten importeren, en elk project naar een eigen bord sturen, in dit project of een ander. Alleen de persoon die het Linear-account heeft gekoppeld, kan dit instellen. Op die borden beheert Linear de kolommen: hun namen, volgorde en nieuwe statussen volgen Linear, en verplaatsingen gebruiken de exacte Linear-status."
+      "Heb je het Linear-account gekoppeld, open dan <strong>Verbonden bronnen</strong>, selecteer de opgeslagen Linear-bron en zoek <strong>Linear-borden</strong>. De configuratie gebruikt het al gekoppelde account."
+    ],
+    "steps": [
+      "Kies bij <strong>Wat importeren</strong> <strong>Heel Linear-team</strong> of <strong>Geselecteerde Linear-projecten</strong>. Vink bij geselecteerde projecten de Linear-projecten aan die je wilt importeren.",
+      "Kies het Nessie-project en een bord voor elke route. Kies een geschikt bestaand bord of <strong>Afzonderlijk bord maken</strong>.",
+      "Stel bestemmingen in voor <strong>Algemeen</strong> en <strong>Alles</strong>. Bij import van een heel team bevat <strong>Algemeen</strong> issues zonder actieve projectroute. <strong>Alles</strong> toont de issues waartoe de lezer toegang heeft op alle gerouteerde borden.",
+      "Kies <strong>Linear-borden maken</strong>. Wanneer je terugkeert naar deze configuratie, worden wijzigingen aan de opgeslagen routes meteen opgeslagen."
+    ],
+    "after": [
+      "Linear bepaalt de namen en volgorde van de kolommen. Verplaats een ticket door het te slepen of het veld <strong>Kolom</strong> te gebruiken. Kies een huidige status uit de Linear-workflow van dat ticket."
     ]
   },
   "remove": {
@@ -103,6 +112,20 @@
       "Je kunt de regel ook zelf instellen: <strong>Admin</strong> → <strong>Automatiseringen</strong> → <strong>Nieuwe trigger</strong>. Kies de agent, <strong>Gebeurtenis</strong>, en dan <strong>Nieuw GitHub-issue</strong>.",
       "Alleen issues die zijn aangemaakt nadat de regel is geïnstalleerd, komen in aanmerking. Oudere issues, opmerkingen, bewerkingen en herhaalde webhookleveringen importeren start geen nieuwe triage. Elk binnenkomend issue krijgt een eigen gesprek in het gekozen kanaal.",
       "De agent kan de tickets van het project vergelijken en de labels, prioriteit, opmerkingen en gesloten status van het binnenkomende issue wijzigen. Labels, opmerkingen en sluiten worden teruggeschreven naar GitHub. Prioriteit blijft in Nessie. Triage geeft de agent geen toegang tot computers en start geen implementatiewerk."
+    ]
+  },
+  "githubWorkflow": {
+    "title": "GitHub-issues door een repositorybord verplaatsen",
+    "text": [
+      "Een bord voor één GitHub-repository begint met <strong>Open</strong>, <strong>In uitvoering</strong> en <strong>Gesloten</strong>. Bevat het bord al lokale tickets of andere bronnen, dan behoudt het zijn indeling."
+    ],
+    "items": [
+      "Verplaats een issue naar <strong>In uitvoering</strong> om het label <code>in-progress</code> in GitHub toe te voegen.",
+      "Verplaats het naar <strong>Open</strong> om het label te wissen en de issue opnieuw te openen als die was gesloten.",
+      "Verplaats het naar <strong>Gesloten</strong> om het label te wissen en de issue in GitHub te sluiten."
+    ],
+    "after": [
+      "Deze verplaatsingen hebben <strong>Lezen en schrijven</strong> nodig. Wanneer iemand een issue in GitHub sluit, verschijnt die onder <strong>Gesloten</strong>, ongeacht hoe die is gesloten of of die nog het voortgangslabel heeft."
     ]
   }
 }
