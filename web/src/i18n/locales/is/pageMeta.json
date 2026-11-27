@@ -266,6 +266,11 @@
       "navLabel": "Þjónusta við viðskiptavini",
       "title": "Þjónusta við viðskiptavini sem svarar úr því sem þú veist",
       "summary": "Allar samskiptaleiðir viðskiptavina í einu pósthólfi. Umboðsmaður svarar úr skjölunum sem þú valdir, á tungumáli viðskiptavinarins, og lætur manneskju taka við þegar hann er óviss."
+    },
+    "teamFinance": {
+      "navLabel": "Fjármál teymisins",
+      "title": "Haldið bókhaldi teymisins með Nessie Fjármálum",
+      "summary": "Sjáið hvað viðskiptavinur skuldar enn, finnið kvittunina á bak við kostnað og stemmið bókhaldið af við bankayfirlit."
     }
   }
 }

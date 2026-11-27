@@ -266,6 +266,11 @@
       "navLabel": "Kundsupport",
       "title": "Kundsupport som svarar utifrån det du vet",
       "summary": "Alla kundkanaler i en inkorg. En agent svarar utifrån de dokument du valt, på kundens språk, och lämnar över till en person när den är osäker."
+    },
+    "teamFinance": {
+      "navLabel": "Teamekonomi",
+      "title": "För teamets böcker med Nessie Ekonomi",
+      "summary": "Se vad en kund fortfarande är skyldig, hitta kvittot bakom en utgift och stäm av böckerna mot ett kontoutdrag."
     }
   }
 }
