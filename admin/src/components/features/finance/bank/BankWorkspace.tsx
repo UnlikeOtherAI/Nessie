@@ -20,8 +20,10 @@ import { BankStatementImport } from './BankStatementImport'
 export function BankWorkspace({ recordId }: { recordId?: string }) {
   const { t, i18n } = useTranslation('finance')
   const open = useOpenRoute()
-  const [params, setParams] = useSearchParams()
-  const [tab, setTab] = useTabParam('tab', bankTabs, 'unmatched', { clears: ['page', 'search', 'statement'] })
+  const [params] = useSearchParams()
+  const [tab, setTab, , updateSearch] = useTabParam('tab', bankTabs, 'unmatched', {
+    clears: ['page', 'search', 'statement'],
+  })
   const page = bankPageNumber(params.get('page'))
   const search = params.get('search') ?? ''
   const startImport = recordId === 'import'
@@ -39,13 +41,11 @@ export function BankWorkspace({ recordId }: { recordId?: string }) {
     ? <BankStatementDetails key={recordId} id={recordId} />
     : <BankLineDetails key={recordId} id={recordId} tab={tab} />
 
-  const update = (key: string, value: string) => setParams(current => {
-    const next = new URLSearchParams(current)
-    if (key !== 'page') next.delete('page')
-    if (value) next.set(key, value)
-    else next.delete(key)
-    return next
-  }, { replace: true })
+  const update = (key: string, value: string) => updateSearch(params => {
+    if (key !== 'page') params.delete('page')
+    if (value) params.set(key, value)
+    else params.delete(key)
+  })
 
   return <div className="flex h-full min-h-0 min-w-0 flex-col" data-nessie-private>
     <ScreenHeader title={t(startImport ? 'cash.action.import' : 'cash.reconciliation')}
