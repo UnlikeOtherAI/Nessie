@@ -45,12 +45,15 @@ function PayableRecord({ supplierId, bill }: { supplierId: string; bill: string 
   useLocalBack({ id: 'finance-payable-editor', active: Boolean(editor), label: common('cancel'),
     priority: LOCAL_BACK_PRIORITY.columnBase, onBack: () => setEditor(undefined) })
   const actions: PageHeaderAction[] | undefined = editor ? undefined : model?.workspace.actions.map(action => ({
-    ...action, priority: action.id === 'payment' ? 100 : 50, primary: action.id !== 'credit',
+    ...action, priority: action.id === 'payment' ? 100 : action.id === 'voidBill' ? 10 : 50,
+    primary: action.id === 'payment' || action.id === 'bill',
+    tone: action.id === 'voidBill' ? 'danger' : undefined,
     onSelect: () => {
       if (!query.canUse()) return
       setSaved(false)
       if (action.id === 'bill') setEditor({ action: 'bill' })
-      if (record && (action.id === 'payment' || action.id === 'credit')) setEditor({ action: action.id, bill: record })
+      if (record && (action.id === 'payment' || action.id === 'credit' || action.id === 'voidBill'))
+        setEditor({ action: action.id, bill: record })
     },
   }))
 
@@ -89,13 +92,13 @@ function PayableRecord({ supplierId, bill }: { supplierId: string; bill: string 
                 aria-label={t('payables.openMovement') + ' ' + item.label}
                 onClick={() => { if (query.canUse() && item.cashPath) void open(item.cashPath) }}>
                 {t('payables.openMovement')}</button> : null}
-              {item.canReverse ? <button type="button" className="admin-button admin-button-secondary"
-                aria-label={t('payables.reversal') + ' ' + item.label}
+              {item.reversal ? <button type="button" className="admin-button admin-button-secondary"
+                aria-label={t('payables.' + item.reversal) + ' ' + item.label}
                 onClick={() => {
-                  if (!query.canUse()) return
+                  if (!query.canUse() || !item.reversal) return
                   setSaved(false)
-                  setEditor({ action: 'reversal', bill: record, adjustmentId: item.id })
-                }}>{t('payables.reversal')}</button> : null}
+                  setEditor({ action: item.reversal, bill: record, adjustmentId: item.id })
+                }}>{t('payables.' + item.reversal)}</button> : null}
             </div>
           } : undefined} />
         </Section>

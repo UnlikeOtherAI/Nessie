@@ -19935,15 +19935,19 @@ model FinancePayableAdjustment {
   bookId      String @map("book_id") @db.Uuid
   billId      String @map("bill_id") @db.Uuid
   revision    Int
-  kind        String @db.VarChar(10)
+  kind        String @db.VarChar(15)
   reference   String @db.VarChar(240)
   recordedOn  DateTime @map("recorded_on") @db.Date
   amount      Decimal @db.Decimal(21, 3)
   entryId     String? @map("entry_id") @db.Uuid
+  reversesCreditId String? @map("reverses_credit_id") @db.Uuid
   bill        FinancePayableBill @relation(fields: [bookId, billId], references: [bookId, id], onDelete: Restrict)
   entry       FinanceCashEntry? @relation(fields: [bookId, entryId], references: [bookId, id], onDelete: Restrict)
+  reversesCredit FinancePayableAdjustment? @relation("PayableCreditReversal", fields: [bookId, billId, reversesCreditId], references: [bookId, billId, id], onDelete: Restrict, map: "finance_payable_adjustments_reverses_credit_fkey")
+  creditReversal FinancePayableAdjustment? @relation("PayableCreditReversal")
   @@unique([bookId, entryId])
-  @@unique([bookId, billId, kind, reference])
+  @@unique([bookId, billId, id])
+  @@unique([bookId, billId, reversesCreditId], map: "finance_payable_adjustments_credit_reversal_key")
   @@unique([bookId, billId, revision])
   @@map("finance_payable_adjustments")
 }

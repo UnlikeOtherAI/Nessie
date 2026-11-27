@@ -1510,7 +1510,13 @@
     "openMovement": "Otevřít peněžní pohyb",
     "source": "Zdrojový doklad",
     "openBill": "Otevřít přijatou fakturu",
+    "voidBill": "Stornovat přijatou fakturu",
+    "voidReason": "Důvod storna",
+    "voidHelp": "Stornovaná faktura se už nezapočítává do dluhu. Faktura, zdrojový doklad i historie zůstanou uložené.",
+    "reverseCredit": "Stornovat dodavatelský dobropis",
     "kind": {
+      "credit_reversal": "Storno dodavatelského dobropisu",
+      "void": "Faktura stornována",
       "credit": "Dobropis dodavatele",
       "payment": "Platba",
       "reversal": "Storno platby"

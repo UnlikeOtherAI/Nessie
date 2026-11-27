@@ -1509,7 +1509,13 @@
     "openMovement": "Ouvrir le mouvement de trésorerie",
     "source": "Pièce justificative d’origine",
     "openBill": "Ouvrir la facture fournisseur",
+    "voidBill": "Annuler la facture fournisseur",
+    "voidReason": "Motif de l’annulation",
+    "voidHelp": "L’annulation retire cette facture du montant à payer. La facture, le justificatif et l’historique restent disponibles.",
+    "reverseCredit": "Annuler l’avoir fournisseur",
     "kind": {
+      "credit_reversal": "Annulation de l’avoir fournisseur",
+      "void": "Facture annulée",
       "credit": "Avoir fournisseur",
       "payment": "Paiement",
       "reversal": "Contrepassation de paiement"

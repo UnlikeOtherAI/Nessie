@@ -59,7 +59,8 @@
     "steps": [
       "Öppna <strong>Ekonomi</strong> › <strong>Leverantörer</strong>, välj leverantören och använd <strong>Spara faktura</strong>. Ange fakturauppgifterna och spara. För att behålla originalet tillsammans med fakturan väljer du ett obokfört <strong>Källkvitto</strong> med samma belopp och valuta. Det måste ange samma leverantör eller ha leverantörsfältet tomt. Öppna källkvittot för att ladda ner originalet.",
       "Öppna den sparade fakturan under <strong>Leverantörsfakturor</strong>. För att minska det du är skyldig väljer du <strong>Registrera leverantörskredit</strong> och anger en kredit upp till det utestående beloppet. För pengar du redan har betalat väljer du <strong>Registrera redan gjord betalning</strong> och väljer ett aktivt konto i fakturans valuta. Du kan registrera en delbetalning. När du sparar läggs en utgående kontopost till.",
-      "För att rätta en betalningspost tar du först bort eventuell bankmatchning från dess kontopost. Välj <strong>Motbokför betalningspost</strong> i leverantörsfakturan, ange en anledning och använd ett datum i en öppen period. Betalningen och rättelsen finns kvar i fakturans historik."
+      "För att rätta en betalningspost tar du först bort eventuell bankmatchning från dess kontopost. Välj <strong>Motbokför betalningspost</strong> i leverantörsfakturan, ange en anledning och använd ett datum i en öppen period. Betalningen och rättelsen finns kvar i fakturans historik.",
+      "Rätta en kreditnota från en leverantör genom att <strong>återföra den i fakturans historik</strong>. Återför fakturans betalningar och kreditnotor innan du <strong>makulerar fakturan</strong>. Fakturan, originalunderlaget och historiken sparas."
     ]
   },
   "financeBank": {
