@@ -39,7 +39,7 @@
         "Os <strong>spreadsheets</strong> passam a ficheiros .xlsx da sua última versão guardada, e ficam só de leitura no computador. Edite-os no Nessie."
       ],
       "after": [
-        "Não são copiados: os documentos próprios dos agentes, os documentos partilhados consigo um a um, os documentos arquivados, as ligações e os atalhos, e os ficheiros com mais de 5 GB. Um spreadsheet novo aparece quando a sua primeira versão for guardada."
+        "A pasta não inclui os documentos próprios dos agentes, documentos que você só pode ler por um compartilhamento individual, documentos arquivados, links, atalhos, wireframes e arquivos com mais de 5 GB. As alterações de planilhas chegam à pasta quando a próxima versão é salva."
       ]
     },
     "decide": {
@@ -48,12 +48,20 @@
         "A sincronização resolve a maioria das coisas sozinha. Quando não consegue, a página de Sincronização diz <strong>Precisa de si</strong>, e a nota nos Documentos diz que a sincronização precisa de si."
       ],
       "items": [
-        "<strong>Precisa da sua decisão</strong> — um ficheiro foi alterado nos dois sítios ao mesmo tempo. As duas versões são mantidas. Carregue em <strong>Manter a minha</strong>, <strong>Manter a do Nessie</strong>, ou em <strong>Abrir documento</strong> para ver primeiro.",
-        "<strong>Eliminações à espera de si</strong> — muitos ficheiros foram eliminados no computador de uma vez. O Nessie mantém-nos até escolher <strong>Repor os ficheiros</strong> ou <strong>Eliminar também no Nessie</strong>.",
-        "<strong>Notas da sincronização</strong> — o que a sincronização resolveu sozinha, como uma edição a um ficheiro só de leitura mantido ao lado. Carregue em <strong>Dispensar</strong> depois de ler uma."
+        "<strong>Precisa da sua decisão</strong> — se as alterações dos dois lados não puderem ser mescladas, a versão do Nessie permanecerá no caminho original e sua edição será salva como uma cópia em conflito. Use <strong>Abrir documento</strong> para conferir a versão do Nessie antes de escolher <strong>Manter a minha</strong> ou <strong>Manter a do Nessie</strong>.",
+        "<strong>Notas da sincronização</strong> — confira o que a sincronização tratou. Se você editar um arquivo somente leitura no computador, a sincronização colocará o original de volta e manterá sua edição ao lado. Pressione <strong>Dispensar</strong> depois de ler a nota."
       ],
       "after": [
         "O Nessie Computer tem uma lista própria de <strong>Ficheiros para verificar</strong> para as mesmas decisões, e guarda os ficheiros que a sincronização removeu em <strong>Ficheiros eliminados</strong> durante 30 dias."
+      ]
+    },
+    "deletions": {
+      "title": "Exclua arquivos da pasta sincronizada",
+      "text": [
+        "Excluir um arquivo sincronizado que você pode editar também pode arquivá-lo no Nessie. Para remover as cópias locais mantendo os documentos no Nessie, use <strong>Desativar</strong> antes de excluir as cópias."
+      ],
+      "after": [
+        "Se você excluir muitos arquivos de uma só vez, confira <strong>Exclusões aguardando você</strong> na página <strong>Sincronização</strong>. Escolha <strong>Recolocar os arquivos</strong> para restaurar os arquivos locais ou <strong>Excluir também no Nessie</strong> para confirmar o lote."
       ]
     },
     "stop": {

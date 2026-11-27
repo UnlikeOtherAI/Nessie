@@ -69,7 +69,6 @@
     "after": [
       "A disposição é guardada no fim de cada arrastamento ou redimensionamento: a linha por baixo do título diz <strong>A guardar…</strong> e depois <strong>Guardado</strong>. <strong>Concluído</strong> limita-se a sair da edição, por isso não há nada a guardar ou a descartar. Se outra pessoa alterou o dashboard enquanto o organizava, a linha diz <strong>Atualizado por outra pessoa agora mesmo</strong> e o dashboard recarrega com a alteração dela.",
       "Um dashboard guarda uma disposição separada para ecrãs largos, médios e de largura de telemóvel. Organiza aquela que está a ver.",
-      "<strong>Histórico</strong> abre as <strong>Versões</strong>, a lista de alterações ao dashboard: quando foi feita cada uma, o que mudou e se foi um agente que a fez. Uma sessão de reorganização conta como uma versão. A lista é um registo; não tem controlo para voltar a uma versão anterior.",
       "Um dashboard aberto ao lado de uma conversa organiza-se da mesma forma, com <strong>Editar disposição</strong> e <strong>Concluído</strong>."
     ]
   },
@@ -141,8 +140,7 @@
       "Um dashboard pertence a um só projeto. Os membros do projeto, bem como os proprietários e administradores da organização, podem abri-lo e à sua conversa. Ninguém de outra equipa o vê.",
       "Alterar um dashboard cabe à pessoa que o criou e aos proprietários e administradores da organização.",
       "Quando um projeto é arquivado, os seus dashboards continuam legíveis, mas ninguém os pode editar, e mantêm os dados que tinham até o projeto ser restaurado.",
-      "Um dashboard é construído apenas com os oito tipos de widget. Não pode executar código personalizado, carregar outro site dentro de si, nem definir as suas próprias cores e estilos; as cores vêm do conjunto do próprio Nessie.",
-      "Para eliminar um dashboard, escolha <strong>Editar</strong> e depois <strong>Eliminar dashboard</strong>, e confirme. Isto elimina de forma definitiva o dashboard, a sua conversa partilhada e as suas atualizações agendadas. O botão está disponível apenas para quem tem permissão para o eliminar."
+      "Um dashboard é construído apenas com os oito tipos de widget. Não pode executar código personalizado, carregar outro site dentro de si, nem definir as suas próprias cores e estilos; as cores vêm do conjunto do próprio Nessie."
     ]
   },
   "figures": {
@@ -154,5 +152,25 @@
       "alt": "O mesmo dashboard Fiabilidade num telemóvel, numa só coluna: a nota, depois os cartões numéricos de eventos de erro e falhas, cada um com a sua linha de tendência, e de questões abertas e lançamentos com erros.",
       "caption": "Num telemóvel, os widgets empilham-se numa só coluna."
     }
+  },
+  "versions": {
+    "title": "Confira o que mudou em um painel",
+    "steps": [
+      "Abra o painel e escolha <strong>Histórico</strong>.",
+      "Em <strong>Versões</strong>, confira quando o painel mudou, o que mudou e se um agente fez a alteração."
+    ],
+    "after": [
+      "Uma sessão de movimentação ou redimensionamento de widgets aparece como uma versão. Para alterar o layout novamente, use <strong>Editar</strong>."
+    ]
+  },
+  "deleteDashboard": {
+    "title": "Exclua um painel",
+    "steps": [
+      "Abra o painel e escolha <strong>Editar</strong>.",
+      "Escolha <strong>Excluir painel</strong> e confirme."
+    ],
+    "after": [
+      "Apenas as pessoas com permissão para excluir o painel veem esta ação. Excluí-lo remove permanentemente o painel, sua conversa compartilhada e suas atualizações agendadas."
+    ]
   }
 }

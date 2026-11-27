@@ -1,0 +1,48 @@
+{
+  "sections": {
+    "navigation": {
+      "title": "Encontre seu caminho",
+      "text": [
+        "Quando você abre o endereço do Nessie da sua equipe, começa em <strong>Canais</strong>. Use a navegação à esquerda no computador ou as abas na parte inferior do telefone para alternar entre as áreas. No navegador do telefone, confira <strong>Mais</strong> se uma aba estiver fora de vista.",
+        "Volte a <strong>Canais</strong> para <conversations>retomar uma conversa</conversations>, abra <strong>Projetos</strong> para <projects>encontrar um projeto</projects> ou abra <strong>Documentos</strong> para <documents>encontrar um arquivo</documents>.",
+        "Use <strong>Canais recentes</strong> para voltar rapidamente a uma conversa que você visitou. No computador, use <strong>Voltar</strong> e <strong>Avançar</strong> na barra superior para refazer o caminho percorrido."
+      ]
+    },
+    "search": {
+      "title": "Pesquise sua equipe",
+      "steps": [
+        "Abra <strong>Pesquisar</strong>. No computador, use a barra superior ou pressione <strong>Ctrl+K</strong> (<strong>⌘K</strong> no Mac) quando o campo de pesquisa estiver visível. No navegador do telefone, use <strong>Pesquisar</strong> na navegação inferior.",
+        "Digite pelo menos dois caracteres. Use <strong>Texto completo</strong> quando souber quais palavras procurar. Escolha <strong>Semântica</strong> para manter essas correspondências e também encontrar mensagens, tickets, documentos e memórias por significado, quando disponível.",
+        "Selecione um resultado para abri-lo. Nos resultados da barra superior, escolha <strong>Ver todos os resultados</strong> para abrir a página de pesquisa completa."
+      ],
+      "after": [
+        "A pesquisa é executada na equipe selecionada. Se você estiver procurando algo em outra equipe, mude para essa equipe e pesquise novamente."
+      ]
+    },
+    "alerts": {
+      "title": "Acompanhe os alertas",
+      "text": [
+        "O sino de <strong>Alertas</strong> mostra o que precisa da sua atenção, como menções, convites e solicitações de aprovação. No computador, selecione-o na barra superior para ver alertas recentes e escolha <strong>Mostrar todos</strong> para a lista completa. No telefone, vá para <strong>Canais</strong> e toque no sino do cabeçalho para abrir a lista."
+      ],
+      "items": [
+        "Abra um alerta para marcá-lo como lido e ir ao item a que ele se refere.",
+        "Escolha <strong>Somente não lidos</strong> na página <strong>Alertas</strong> para ver o que resta. Escolha <strong>Marcar todos como lidos</strong> para limpar os alertas não lidos juntos."
+      ],
+      "after": [
+        "Para conversas e respostas não lidas, abra <strong>Mensagens não lidas</strong> ou <strong>Threads</strong> em <strong>Canais</strong>. Consulte <conversations>ler e gerenciar conversas</conversations> para esses controles ou <settings>Suas configurações</settings> para as preferências de notificação."
+      ]
+    },
+    "teams": {
+      "title": "Mude para outra equipe",
+      "text": [
+        "Selecione o ícone ou o nome da equipe atual para abrir <strong>Trocar equipe</strong>. Escolha a equipe na qual quer trabalhar. Uma marca indica a equipe atual. Se o Nessie pedir para você iniciar sessão novamente ou a equipe não abrir, consulte <switching>Trocar de equipe</switching>."
+      ]
+    },
+    "help": {
+      "title": "Encontre ajuda ou envie comentários",
+      "text": [
+        "Pesquise os <docs>documentos do Nessie</docs> para ver as etapas de uma tarefa. Para relatar um problema ou sugerir uma melhoria, abra o menu da sua conta e escolha <strong>Enviar comentários</strong>. No telefone, encontre o menu da conta no topo de <strong>Canais</strong>."
+      ]
+    }
+  }
+}
