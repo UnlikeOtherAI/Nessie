@@ -3,9 +3,9 @@
   "where": {
     "title": "Gdzie to znaleźć",
     "items": [
-      "<strong>Administracja</strong> w lewym pasku → <strong>Agenci</strong>. Lista ma trzy karty: <strong>Moje</strong>, <strong>Wspólne</strong> i <strong>Wbudowane</strong>.",
+      "Wybierz zespół, a następnie otwórz <strong>Admin</strong> → <strong>Agenci</strong>. Użyj opcji <strong>Moje</strong> dla swoich prywatnych agentów, <strong>Udostępnione</strong> dla widocznych agentów zespołu oraz <strong>Wbudowane</strong> dla agentów dołączonych do Nessie.",
       "<strong>Nowy agent</strong> na górze tej listy albo menu <strong>Utwórz</strong> → <strong>Agent</strong> rozpoczyna nowego.",
-      "Wybierz agenta na liście, by otworzyć jego stronę. <strong>Otwórz rozmowę</strong> na tej stronie rozpoczyna rozmowę z nim.",
+      "Wybierz agenta z listy, aby otworzyć jego stronę. Jeśli widoczna jest opcja <strong>Otwórz rozmowę</strong>, użyj jej, aby z nim porozmawiać. Z tego samego ekranu przejdź do <strong>Sklepu agentów</strong>, aby znaleźć agentów, których możesz dodać do zespołu.",
       "W rozmowie z jednym agentem <strong>Otwórz stronę agenta</strong> na pasku tytułu otwiera jego stronę. Na małym ekranie jest pod <strong>Więcej opcji strony</strong>."
     ]
   },
@@ -93,6 +93,32 @@
       "note": "Dyrektor sprzedaży nie prosi o nic z tego."
     }
   },
+  "store": {
+    "title": "Znajduj i udostępniaj kopie w Sklepie agentów",
+    "intro": "Sklep agentów pozwala dodać kopię agenta opublikowanego przez inną osobę albo przygotować jednego ze swoich agentów do dodania przez innych. Kopia ma własne ustawienia i dostęp w zespole, który ją dodaje.",
+    "install": {
+      "title": "Dodaj agenta opublikowanego przez inną osobę",
+      "figureAlt": "Wpis w Sklepie agentów z otwartą kartą Kontrole i widocznym przyciskiem Dodaj do mojego zespołu.",
+      "figureCaption": "Otwórz sekcję Kontrole, aby zobaczyć, kiedy sprawdzono wpis i czy zespół Nessie go zweryfikował.",
+      "steps": [
+        "Przełącz się na zespół, który potrzebuje agenta. Otwórz <strong>Admin</strong> → <strong>Agenci</strong> → <strong>Sklep agentów</strong> → <strong>Przeglądaj</strong>. Wyszukaj po nazwie albo zawęź wyniki za pomocą opcji <strong>Dla kogo jest</strong> i <strong>Kategoria</strong>.",
+        "Otwórz wpis i przeczytaj sekcję <strong>Co jest w środku</strong>, aby poznać dokładne instrukcje. Sprawdź <strong>Kontrole</strong>, aby zobaczyć, co zweryfikowano i czy zespół Nessie to przejrzał.",
+        "Wybierz <strong>Dodaj do mojego zespołu</strong>. Ustaw nazwę, model i opcję <strong>Kto może go używać</strong>. Wybierz opcjonalne materiały oraz narzędzia lub połączone aplikacje, z których może korzystać. Instrukcje są zawsze dołączane. Na tym etapie decydujesz, czy kopia będzie prywatna, czy udostępniona.",
+        "Naciśnij <strong>Dodaj agenta</strong>. Otwórz kartę <strong>Informacje</strong> i sprawdź sekcję <strong>Ze Sklepu agentów</strong>, aby zobaczyć połączenia lub uprawnienia, których nadal potrzebuje. Jeśli nie wczytały się niektóre wybrane wspomnienia, użyj opcji <strong>Wczytaj resztę</strong>."
+      ],
+      "after": "Poświadczenia, historia i uprawnienia wydawcy pozostają przy oryginale. Dołączone harmonogramy są wyłączone. Jeśli pojawi się opcja <strong>Zobacz, co się zmieniło</strong>, oznacza to, że dostępna jest nowsza wersja. Twoja kopia zachowuje bieżącą wersję."
+    },
+    "publish": {
+      "title": "Opublikuj kopię swojego agenta",
+      "steps": [
+        "Otwórz zarządzanego przez siebie agenta i wybierz <strong>Opublikuj w Sklepie agentów</strong> albo otwórz <strong>Sklep agentów</strong> i wybierz <strong>Opublikuj swojego agenta</strong>.",
+        "Uzupełnij wpis. W sekcji <strong>Kto może go dodać</strong> wybierz <strong>Twój zespół</strong> albo <strong>Twoja organizacja</strong>. Właściciel lub administrator organizacji może też wybrać opcję <strong>Publiczny</strong> dla zalogowanych członków tej Nessie. Wpisy publiczne wymagają weryfikacji zespołu Nessie.",
+        "W sekcji <strong>Co jest udostępniane</strong> wybierz materiały, które chcesz udostępnić, a następnie wybierz <strong>Przygotuj do publikacji</strong>. Dołączane są oba dokumenty instrukcji. Wybieraj tylko dokumenty i wyuczone materiały, które odbiorcy mogą czytać.",
+        "Przeczytaj przygotowany tekst. Edytuj lub wyklucz wszystko, co według kontroli wymaga poprawy. Gdy pojawi się prośba o decyzję, przejrzyj fragment przed zatwierdzeniem. Opublikuj, gdy kontrole zostaną ukończone, albo wyślij wersję publiczną do weryfikacji."
+      ],
+      "after": "Wróć do <strong>Sklepu agentów</strong> → <strong>Twoje</strong>, aby kontynuować wersję roboczą lub sprawdzić zgłoszenie. Przy opublikowanym agencie otwórz <strong>Zarządzaj</strong>, aby opublikować nową wersję, albo wybierz <strong>Wycofaj ze sklepu</strong>. Wycofanie zatrzymuje nowe instalacje, ale już dodane kopie nadal działają. Nie można publikować agentów wbudowanych, tymczasowych pomocników, agentów zewnętrznych produktów ani agentów korzystających z modelu na własnym komputerze."
+    }
+  },
   "page": {
     "portrait": "Wybierz ołówek przy portrecie agenta, aby przesłać obraz lub narysować nowy w stylu portretów twojego zespołu albo w innym stylu tylko dla tego jednego portretu. Obejrzyj podgląd przed zapisaniem. Nowy rysunek jest płatny dla zespołu.",
     "title": "Strona agenta",
@@ -105,7 +131,7 @@
       "<strong>Wyzwalacze</strong> — wszystko, co go budzi: harmonogramy, zdarzenia, webhooki i ręczne uruchomienia. Zobacz <automations>wyzwalacze i automatyzacje</automations>.",
       "<strong>Zaawansowane</strong> — rzeczy, które otwierasz rzadko: jego <strong>Dokumenty</strong>, <strong>Wspomnienia</strong>, <strong>Dostęp</strong> (czego może używać i kto może z niego korzystać) oraz <strong>Aktywność</strong> (rozmowy i uruchomienia, które się nie powiodły), a na końcu przełącznik zadań i usunięcie go."
     ],
-    "header": "U góry strony <strong>Otwórz rozmowę</strong> rozpoczyna rozmowę z agentem, a <strong>Opublikuj w Sklepie z agentami</strong> oferuje jego kopię innym. Przy agencie, którego nie możesz zmieniać, <strong>Utwórz kopię, którą posiadasz</strong> tworzy twoją własną kopię do dostosowania. Pod nazwą, na każdej karcie, strona pokazuje, co agent robi teraz, z przyciskiem <strong>Zatrzymaj</strong>, gdy pracuje, i kto nim zarządza.",
+    "header": "U góry strony opcja <strong>Otwórz rozmowę</strong> jest dostępna dla agentów, z którymi możesz rozmawiać bezpośrednio. Jeśli możesz wyświetlić udostępnionego agenta, ale nie możesz go edytować, użyj opcji <strong>Utwórz kopię, której jesteś właścicielem</strong>. Pod nazwą, na każdej karcie, zobaczysz, co agent robi i kto nim zarządza. Podczas pracy agenta pojawia się opcja <strong>Zatrzymaj</strong>.",
     "figureAlt": "Strona agenta na karcie O agencie, z rzędem kart od O agencie do Zaawansowane",
     "figureCaption": "Strona agenta. Każda karta to jedna część jego konfiguracji.",
     "assistantTitle": "Uzyskaj pomoc przy zmianie agenta",
@@ -140,7 +166,8 @@
       "<strong>Instrukcje</strong>, na karcie <strong>O agencie</strong>, to miejsce, od którego zaczyna się każde uruchomienie. Opisz, do czego agent służy, jak ma pracować i kiedy ma pytać. Są zapisywane jako dokument <code>AGENTS.md</code> agenta. Preferencje poznane w rozmowie pozostają w pamięci agenta. Aby zmienić jego stałe instrukcje, edytuj je tutaj.",
       "<strong>Więcej opcji</strong> pod instrukcjami zawiera <strong>Głos i sposób</strong>: jak agent rozmawia z ludźmi (wybierz styl, na przykład <strong>Zwięźle i konkretnie</strong>, a potem edytuj sformułowania) oraz głos, którym mówi podczas połączenia. Jego styl pracy przechowywany jest w <code>personality.md</code>.",
       "<strong>Zaawansowane</strong> → <strong>Dokumenty</strong> to własna przestrzeń dokumentów agenta. Umieść tam materiały referencyjne, a agent będzie je czytał podczas pracy. Dokument można udostępnić węziej niż samego agenta.",
-      "Nie umieszczaj sekretów w instrukcjach ani dokumentach: każdy, kto może czytać dokumenty agenta, może je przeczytać."
+      "Jeśli w sekcji <strong>Informacje</strong> widnieje opcja <strong>Przywróć wymagane instrukcje</strong>, ktoś zarchiwizował plik potrzebny agentowi. Osoba zarządzająca agentem może wybrać <strong>Przywróć wymagany plik</strong>, aby odtworzyć go wraz z zapisaną historią.",
+      "Nie umieszczaj sekretów w instrukcjach ani dokumentach. Każdy, kto może czytać dokumenty agenta, może je odczytać."
     ]
   },
   "skills": {
@@ -161,10 +188,10 @@
       "<strong>Sesje programowania</strong> — osobne uprawnienia do odczytu sesji i sterowania nimi. Włączenie uprawnienia nie udostępnia nieobsługiwanej operacji.",
       "<strong>Przeglądarka w chmurze</strong> — pozwala agentowi korzystać ze stron internetowych w przeglądarce zespołu. Włącza ją właściciel organizacji lub administrator. Zobacz <browsers>agenci z przeglądarkami</browsers>.",
       "<strong>E-mail</strong> — daje agentowi jego własny adres e-mail.",
-      "<strong>Komputery, aplikacje i badania</strong> — na których komputerach może pracować, wybiera się na karcie <strong>Agenci</strong> każdego komputera, które aplikacje podłączone — na <strong>Agenci z dostępem</strong> każdej aplikacji, a badania — na stronie usługi badawczej. Każda pozycja prowadzi tam bezpośrednio.",
+      "Sekcja <strong>Komputery, aplikacje i badania</strong> prowadzi do miejsc, w których przyznajesz dostęp. Użyj karty <strong>Agenci</strong> komputera, opcji <strong>Agenci z dostępem</strong> aplikacji albo strony usługi badawczej. Aby pozwolić agentowi korzystać z połączonego konta, przejdź do <strong>Połączone konta</strong> i zarządzaj dostępem na samym koncie.",
       "<strong>Kanały w Clients</strong> — każdy kanał w Clients, na którym agent jest w tym zespole: jego rodzaj, rola agenta, to, czy agent ma dla niego instrukcje, a w czacie na stronie foldery, z których odpowiada, i dzisiejsze automatyczne odpowiedzi. Każdy wiersz otwiera stronę kanału, gdzie zmienia się rolę i instrukcje. Sekcja mówi też: „Odpowiadając odwiedzającym stronę, ten agent może korzystać tylko z wybranych folderów z odpowiedziami i narzędzi do odpowiadania klientom.”"
     ],
-    "check": "<strong>Sprawdź dostęp</strong> prostymi słowami wyjaśnia, do czego agent ma dostęp i dlaczego.",
+    "check": "Jeśli masz uprawnienia administratora systemu UnlikeOtherAI, sekcja <strong>Narzędzia i aplikacje</strong> oferuje opcję <strong>Sprawdź dostęp</strong>, aby zobaczyć, do czego agent może dotrzeć i dlaczego.",
     "protected": "Przeglądarkę w chmurze, projekty i inne chronione narzędzia przydziela właściciel lub administrator organizacji.",
     "figureAlt": "Dostęp agenta, otwarty z Zaawansowane, z przełącznikami narzędzi i połączonych aplikacji",
     "figureCaption": "Dostęp: każdy przełącznik zapisuje się przy naciśnięciu."
@@ -300,15 +327,22 @@
       "<strong>Wspólny</strong> — agent może pracować na wspólnych kanałach. Osoby, które widzą te kanały, mogą go znaleźć; osoby, które mogą tam pisać, mogą się do niego zwracać. Dodaj go do kanału z <strong>Szczegóły</strong> → <strong>Agenci</strong> danego kanału.",
       "To, czy agent jest prywatny czy wspólny, wybiera się przy tworzeniu i potem nie można tego zmienić."
     ],
-    "ownershipIntro": "<strong>Zaawansowane</strong> → <strong>Dostęp</strong> → <strong>Kto może z niego korzystać</strong> określa, kto zarządza agentem:",
+    "ownershipIntro": "Otwórz <strong>Zaawansowane</strong> → <strong>Dostęp</strong> → <strong>Kto może to zmieniać</strong>, aby zobaczyć, kto zarządza agentem:",
     "ownership": [
-      "<strong>Należy do ciebie</strong> — ty oraz właściciele i administratorzy organizacji możecie go zmieniać.",
+      "<strong>Należy do Ciebie</strong> oznacza, że możesz zmieniać agenta. Właściciele i administratorzy organizacji mogą także zmieniać udostępnionego agenta, którego jesteś właścicielem.",
       "<strong>Przekaż własność zespołowi</strong> — każdy, kto może dotrzeć do agenta przez kanał, może wtedy edytować jego instrukcje, model, narzędzia i limity. Pojawia się jako <strong>Należy do zespołu</strong>.",
       "<strong>Przejmij własność</strong> — przywraca agentowi należącemu do zespołu status twojego, tak że edytować go może tylko ty oraz właściciele i administratorzy organizacji."
     ],
-    "store": "Aby dać kopię innym zespołom, opublikuj ją w <strong>Sklepie z agentami</strong> (<strong>Administracja</strong> → <strong>Sklep z agentami</strong>). Publikacja tworzy przygotowaną kopię: kto ją zainstaluje, dostaje własnego, niezależnego agenta, a twój agent i jego dostęp pozostają twoje. Aby zachować agenta jako plik, otwórz na jego stronie <strong>Zaawansowane</strong> i wybierz <strong>Pobierz jako pakiet</strong>. Plik zawiera agenta i jego podagentów wraz z ich instrukcjami, ustawieniami, narzędziami, dokumentami, listami kontrolnymi, umiejętnościami i obrazami, ale nie zawiera niczego, co agent i jego podagenci zgromadzili podczas pracy: ani rozmowy, wspomnień, rekordów, loginów ani kluczy.",
+    "store": "Aby przekazać innym kopię, <store>opublikuj ją w Sklepie agentów</store>. Aby zachować agenta jako plik, otwórz <strong>Zaawansowane</strong> i wybierz <strong>Pobierz jako pakiet</strong>. Pakiet może zawierać jego podagentów, instrukcje, ustawienia, dokumenty, listy kontrolne, umiejętności i obrazy. Rozmowy, wspomnienia, dane klientów, logowania i klucze nie są dołączane do pakietu.",
     "figureAlt": "Dostęp agenta, otwarty z Zaawansowane: kto może z niego korzystać, kto może go zmieniać oraz przycisk Przekaż własność zespołowi",
     "figureCaption": "Dostęp: kto może korzystać z agenta i kto może go zmieniać."
+  },
+  "supervision": {
+    "title": "Wybierz agentów, których może używać nadzorowany członek",
+    "items": [
+      "Administratorzy zespołu mogą otworzyć <strong>Admin</strong> → <strong>Osoby</strong> → <strong>Członkowie</strong> w zespole członka i wybrać tę osobę. W sekcji <strong>Agenci, których może używać</strong> zaznacz agentów, z którymi może rozmawiać. Pozostaw wszystkie pola puste, aby zezwolić na wszystkich agentów, z których może inaczej korzystać. Jego Asystent osobisty pozostaje dostępny. Zobacz <memberRules>wytyczne, godziny i dozwolonych agentów</memberRules>.",
+      "Gdy rozmowa podlega nadzorowi, członek widzi komunikat <strong>Administratorzy tego zespołu mogą czytać tę rozmowę.</strong> Administratorzy mają dostęp tylko do odczytu przez opcję <strong>Czytaj rozmowy</strong> na stronie członka. Rozmowy z jego własnym Asystentem osobistym pozostają prywatne. Zobacz <supervision>jak działa nadzór</supervision>."
+    ]
   },
   "memories": {
     "title": "Co pamięta",
@@ -316,11 +350,11 @@
     "items": [
       "<strong>Twoje</strong> zawiera to, jak chcesz być traktowany i czego agent nauczył się z tobą. <strong>Udostępnione zespołowi</strong> zawiera to, co przechowuje dla wszystkich.",
       "Coś, o czym wspomnisz mimochodem na swój temat, np. dieta, godziny, w których cię nie ma, albo limit wydatków, jest zapamiętywane osobno, niezależnie od zadania, o które pytasz. Agent uwzględnia to potem, gdy pytasz o coś innego, i tylko wtedy, gdy pytasz ty.",
-      "Wybierz wspomnienie, by zobaczyć, gdzie zostało zapisane. <strong>Popraw</strong> zapisuje twoją poprawkę jako szkic, a wersja w użyciu pozostaje w użyciu, dopóki jej nie zatwierdzisz. <strong>Zapomnij</strong> usuwa je dla wszystkich, dla których było przechowywane.",
-      "Przełącznik <strong>Zachowuj wspomnienia dla tego agenta</strong> powstrzymuje go przed uczeniem się. Istniejące wspomnienia pozostają czytelne, więc nadal możesz je wymazać.",
+      "Wybierz wspomnienie, aby zobaczyć, gdzie zostało wyuczone. W przypadku wyuczonego wspomnienia opcja <strong>Popraw</strong> zwykle zapisuje wersję roboczą, a bieżąca wersja nadal jest używana. Poprawkę niezweryfikowanej lokalnej procedury trzeba ponownie sprawdzić. W przypadku wspomnienia, którego zapisanie wyraźnie zleciłeś agentowi, opcja <strong>Aktualizuj wspomnienie</strong> zastępuje zapisaną wersję.",
+      "Wyłącz opcję <strong>Zachowaj wspomnienia dla tego agenta</strong>, aby zatrzymać uczenie się przez niego procedur wielokrotnego użytku i korzystanie z usługi wspomnień. Nadal możesz czytać istniejące wspomnienia lub je zapominać. <strong>Zapisane wspomnienia</strong>, których zachowanie zleciłeś, pozostają dostępne, gdy pamięć wyuczona jest wyłączona lub odłączona.",
       "Gdy powiesz agentowi, że coś, czego się nauczył, się zmieniło, np. nowy proces lub nowa wartość, zachowuje nową wersję i przestaje używać starej. Aby zobaczyć, jak coś wyglądało wcześniej, zapytaj agenta; może wypisać wcześniejsze wersje z datami zmian."
     ],
-    "note": "Widzisz tylko wspomnienia zapisane w miejscach, które możesz otworzyć.",
+    "note": "Widzisz tylko wspomnienia wyuczone w miejscach, które możesz otworzyć. Użyj opcji Zapomnij, aby usunąć każdą wersję u wszystkich osób, dla których ją zachowano. Wiadomości wysłane już w rozmowach pozostają na swoim miejscu.",
     "figureAlt": "Wspomnienia agenta, otwarte z Zaawansowane: przełącznik Zachowuj wspomnienia dla tego agenta oraz listy Twoje i Udostępnione zespołowi",
     "figureCaption": "Wspomnienia: czytaj, poprawiaj lub zapominaj o tym, czego nauczył się agent."
   },

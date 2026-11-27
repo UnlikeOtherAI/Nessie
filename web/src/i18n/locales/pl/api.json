@@ -1,8 +1,8 @@
 {
   "what": {
     "heading": "Czym jest API",
-    "oneApi": "Nessie ma jedno API HTTP. Panel administracyjny w przeglądarce, klienci na macOS i iOS oraz Nessie Computer to zwykli klienci tego API, a nic, co mogą robić, nie jest dostępne w żaden inny sposób. To API JSON działające na serwerze Fastify; nie jest to GraphQL i nie ma osobnego podzbioru „publicznego”: powierzchnia, z której korzystają twoje własne skrypty, jest tą samą, z której korzysta produkt.",
-    "versioning": "W ścieżce nie ma segmentu wersji. Każda trasa znajduje się pod <code>/api</code>, z wyjątkiem przychodzącego punktu końcowego MCP <code>POST /mcp</code> oraz kilku dokumentów wykrywania pod <code>/.well-known/</code>. Zgodność zapewniana jest przez wyłączne dodawanie pól, więc klient, który ignoruje nierozpoznane dane, nadal działa."
+    "oneApi": "Interfejs HTTP API Nessie zwraca kod JSON. Używaj opisanych tu tras i formatów żądań w integracjach, które logują się jako osoba.",
+    "versioning": "Opisane tu trasy HTTP używają <code>/api</code> bez segmentu wersji. Zdalni klienci MCP korzystają z <code>POST /mcp</code> oraz dokumentów wykrywania."
   },
   "baseUrl": {
     "heading": "Bazowy adres URL",
@@ -12,11 +12,11 @@
   "auth": {
     "heading": "Uwierzytelnianie",
     "intro": "Każde żądanie poza małym zestawem celowo publicznych tras zawiera token dostępu w standardowym nagłówku:",
-    "token": "Token to podpisany JWT wydany przez API. Jest krótkotrwały — domyślnie trzydzieści minut (<code>NESSIE_AUTH_TOKEN_TTL</code>) — i jest jedynym poświadczeniem, jakie przedstawia zwykły klient. <strong>Nessie nie ma długotrwałych osobistych kluczy API.</strong> Jeśli chcesz, by skrypt wywoływał API, loguje się tak samo jak przeglądarka osoby i odnawia token w trakcie pracy.",
+    "token": "Po zalogowaniu API wydaje krótkotrwały token sesji. Użyj go jako poświadczenia bearer i w razie potrzeby odśwież sesję. <strong>Klucze dostępu</strong> w Nessie przechowują sekrety narzędzi i integracji. W przypadku dostępu do HTTP API użyj poniższego procesu logowania.",
     "getting": {
       "heading": "Uzyskiwanie tokenu",
       "session": "<code>POST /api/auth/session</code> tworzy sesję. Odpowiada tokenem dostępu i tożsamością wywołującego, a token odnowienia ustawia jako osobny plik cookie HTTP-only.",
-      "modes": "To, jak udowodnisz swoją tożsamość, zależy od sposobu wdrożenia instancji. Instancja działająca w trybie <code>local</code> przyjmuje e-mail i hasło. Na instancji <code>hosted</code> lub <code>selfHosted</code> logowanie hasłem jest odrzucane z góry kodem <code>403 PASSWORD_AUTH_DISABLED</code>, a jedyną drogą jest skonfigurowany dostawca tożsamości — dzięki temu konto nigdy nie może mieć drugiej, słabszej ścieżki tożsamości obok niego."
+      "modes": "Używaj skonfigurowanego dostawcy tożsamości w środowiskach hostowanych i firmowych. Tryb lokalny przyjmuje adres e-mail i hasło wyłącznie dla lokalnego konta w organizacji bez zewnętrznego powiązania tożsamości."
     },
     "sso": {
       "heading": "Logowanie przez dostawcę tożsamości",
@@ -27,7 +27,7 @@
     },
     "renewing": {
       "heading": "Odnawianie sesji",
-      "cookie": "Token odnowienia nigdy nie znajduje się w treści odpowiedzi. Jest ustawiany jako plik cookie HTTP-only o nazwie <code>nessie_refresh</code>, przypisany do ścieżki <code>/api/auth</code>, z domyślnym czasem życia trzydziestu dni (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Wywołanie <code>POST /api/auth/refresh</code> z tym plikiem cookie zużywa go, wydaje świeży token dostępu i ustawia w jego miejsce nowy plik cookie — tokeny się rotują, więc skradziony działa tylko do chwili, gdy prawdziwy klient ponownie się odnowi.",
+      "cookie": "Token odnowienia jest ustawiany jako plik cookie HTTP-only <code>nessie_refresh</code> w ścieżce <code>/api/auth</code>. Pomyślne <code>POST /api/auth/refresh</code> zużywa plik cookie i wydaje nowy token dostępu oraz plik cookie. Przy następnym odnowieniu użyj najnowszego pliku cookie.",
       "slots": "Przeglądarka zalogowana na kilka kont przechowuje po jednym takim pliku cookie na każde logowanie, o nazwie <slotCookie/>, i wskazuje ten, którego dotyczy żądanie, nagłówkiem <code>x-nessie-account-slot</code>. Klient, który nie wysyła tego nagłówka, dotyczy <code>nessie_refresh</code>, czyli wszystkiego, czego potrzebuje klient wiersza poleceń.",
       "cookieJar": "Klient wiersza poleceń potrzebuje więc pojemnika na pliki cookie. W przypadku <code>curl</code> jest to <code>--cookie-jar</code> przy wywołaniu logowania i <code>--cookie</code> przy odnowieniu, jak w poniższym przykładzie."
     },
@@ -39,6 +39,23 @@
       "heading": "Poświadczenia inne niż tokeny sesji",
       "body": "Istnieją dwa inne poświadczenia okaziciela i żadne z nich nie jest kluczem ogólnego przeznaczenia. Poświadczenie urządzenia głosowego jest przyjmowane tylko na trasach połączeń głosowych, a poświadczenie dostępu agenta — tylko na punkcie końcowym MCP. Przedstawienie któregokolwiek z nich gdziekolwiek indziej jest odrzucane kodem <code>403</code> z nazwą poświadczenia, a nie ponawiane jako słabsza sesja — zobacz <mcp>MCP i połączone narzędzia</mcp>, jak wydawane jest poświadczenie agenta."
     }
+  },
+  "firstRequest": {
+    "title": "Sprawdź połączenie z API",
+    "text": [
+      "Przed wysłaniem tokenu wypróbuj publiczny punkt kontroli stanu, aby sprawdzić hosta API. W przypadku hostingu firmowego zastąp go hostem API swojego wdrożenia."
+    ],
+    "after": [
+      "Po zalogowaniu wywołaj <code>GET /api/auth/me</code> z tokenem bearer sesji i sprawdź zwróconą tożsamość oraz zespół, zanim zaczniesz odczytywać lub zapisywać dane zespołu. Token bearer i plik cookie odnowienia przechowuj w prywatnym magazynie klienta. W przypadku aplikacji AI korzystającej z MCP zobacz <mcp>MCP i połączone narzędzia</mcp>."
+    ]
+  },
+  "recovery": {
+    "title": "Odzyskaj dostęp do API",
+    "items": [
+      "Dla <code>TOKEN_EXPIRED</code> lub <code>REFRESH_REAUTH_REQUIRED</code> w żądaniu, spróbuj odnowić raz z aktualnym ciasteczkiem odnowienia. Zapisz zastępcze ciasteczko i użyj nowego tokena dostępu.",
+      "Jeśli odnowienie prosi o zalogowanie, lub sesja została unieważniona, rozpocznij zalogowanie ponownie. Jeśli dostęp do zespołu został usunięty, poproś administratora zespołu o sprawdzenie Twojego członkostwa.",
+      "Dla <code>429 RATE_LIMITED</code>, poczekaj na czas w <code>Retry-After</code>. Przy ponownym wysyłaniu wiadomości, użyj oryginalnego <code>Idempotency-Key</code>, aby uniknąć wysłania duplikatu."
+    ]
   },
   "envelope": {
     "heading": "Koperta odpowiedzi",
@@ -87,7 +104,7 @@
   },
   "families": {
     "heading": "Rodziny zasobów",
-    "intro": "Jest ponad tysiąc punktów końcowych, zbyt wiele, by je wszystkie wymienić. Grupują się w rodziny, a gdy znasz prefiks rodziny, poszczególne trasy są przewidywalne — kolekcja pod prefiksem, rekord pod nią i nazwane działania jako podścieżki <code>POST</code>.",
+    "intro": "Te prefiksy grupują powiązane ścieżki. Użyj udokumentowanego kontraktu dla konkretnej ścieżki, którą wywołujesz.",
     "columns": {
       "family": "Rodzina",
       "prefix": "Prefiks",

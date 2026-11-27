@@ -61,7 +61,7 @@
       "Krótki dokument, który mówi, co sprzedajesz i co wolno ci obiecywać: produkty, co robią i czego nie obiecywać. Wiadomości agenta nie mogą zawierać niczego, czego w nim nie ma.",
       "CRM zespołu. Zobacz <crm>Kontakty i CRM</crm>.",
       "Kanał e-mail albo numer telefonu w Clients, z którego wychodziłyby wiadomości. Zobacz <channels>Kanały z klientami</channels>.",
-      "Właściciela albo administratora organizacji, który przekaże uprawnienia, jakich mogą udzielić tylko oni."
+      "Osoba, która może tworzyć agentów w wybranym zespole, menedżer kanału, aby dodać agenta, oraz właściciel lub administrator dla wszelkich ograniczonych narzędzi."
     ]
   },
   "hire": {
@@ -71,11 +71,11 @@
     ],
     "steps": [
       "Otwórz <strong>Administracja</strong> › <strong>Sklep z agentami</strong> i w sekcji <strong>Dostarczane przez Nessie</strong> naciśnij <strong>Zatrudnij</strong> na karcie <strong>Dyrektor sprzedaży</strong>.",
-      "Na jego stronie przejdź <strong>Pierwsze kroki</strong>: dodaj go do rozmowy projektu, daj mu rolę na kanale w Clients, pozwól mu prowadzić badania i czytać rekordy klientów. Każdy wiersz otwiera miejsce, w którym się to ustawia.",
+      "Na jego stronie przejdź przez <strong>Rozpoczęcie</strong>. Dodaj go do rozmowy projektu, nadaj mu rolę na kanale Clients i zezwól na badania oraz dostęp do rekordów klientów. Niektóre wiersze mają przełącznik. Inne otwierają odpowiednie ustawienia lub mówią, kto może pomóc.",
       "Potem daj mu listę w Dokumentach i zadanie, jak w krokach poniżej."
     ],
     "after": [
-      "Dopóki Nessie nie opublikuje metody sprzedaży, karta mówi, że Dyrektor sprzedaży nie jest jeszcze dostępny, i nie można go zatrudnić. Więcej o zatrudnianiu i każdym wierszu: <hire>Zatrudnij agenta od Nessie</hire>."
+      "Jeśli karta wskazuje, że Dyrektor Sprzedaży jest niedostępny, utwórz wspólnego agenta zgodnie z następną sekcją. Zobacz <hire>Zatrudnij agenta, którego Nessie zapewnia</hire>, aby poznać wymagania dotyczące zatrudnienia."
     ]
   },
   "create": {
@@ -166,12 +166,22 @@
     ],
     "after": [
       "Słowa nie są w porządku? <strong>Odeślij do agenta…</strong> z notatką. Agent czyta ją za pomocą <strong>Read The Outbox</strong> i zwraca przepisaną wersję oznaczoną jako <strong>Przepisana</strong>.",
-      "Dowody błędne, na przykład zły wiersz albo zła firma? Przepisanie zmienia tylko temat, tekst i powód, a nie dowody. Naciśnij <strong>Pomiń</strong>, powiedz agentowi, co było nie tak, i poproś o przygotowanie zamiennika jako nowego żądania, wskazując w powodzie, którą wiadomość zastępuje. Stare żądanie już posiada ten adres i nie przyjmie go drugi raz. Pominięta wiadomość zostaje w <strong>Pominięte</strong>; jest odłożona, a nie usunięta."
+      "Dowód jest błędny, np. zła wiersz lub zła firma? Przeredagowanie zmienia temat, tekst i powód. Aby zastąpić dowód, naciśnij <strong>Skip</strong> i poproś agenta o zastąpienie w nowym żądaniu. Poproś go, aby w swoim powodzie podał nazwę starej wiadomości. Stare żądanie już zawiera ten adres, a stary szkic pozostaje pod <strong>Skipped</strong>.",
+      "Gdy klient odpowie, otwórz jego rozmowę w <strong>Clients</strong>, aby <followUp>przygotować follow-up w Outbox</followUp>."
     ],
     "figure": {
       "alt": "Skrzynka wychodząca: przygotowane e-maile do sprawdzenia po lewej, jeden otwarty po prawej, z e-mailem najpierw, potem dlaczego agent wybrał tę osobę, co znalazł i jego dowody.",
       "caption": "Każda przygotowana wiadomość pokazuje powody agenta i dowody. Pomiń, Odeślij do agenta…, Zaplanuj… i Wyślij e-mail należą wyłącznie do osoby."
     }
+  },
+  "recovery": {
+    "title": "Kiedy agent nie może dokończyć",
+    "items": [
+      "Jeśli agent nie może otworzyć arkusza kalkulacyjnego, sprawdź, że wybrałeś właściwy zespół i udostępniłeś jego folder w <strong>Agents with access</strong>. Na stronie agenta otwórz <strong>Advanced</strong> → <strong>Access</strong> i sprawdź, że <strong>Knowledge base</strong> i <strong>Spreadsheets</strong> są włączone. Następnie spróbuj ponownie jednego wiersza.",
+      "Jeśli <strong>Getting started</strong> wskazuje, że rola kanału wymaga odnowienia, poproś kierownika tego kanału o odnowienie jej. Jeśli agent może odczytywać rekordy klientów, ale nie może zapisać swoich ustaleń, sprawdź narzędzia CRM do tworzenia i aktualizowania rekordów oraz dostęp osoby żądającej.",
+      "Jeśli e-mail jest gotowy, ale <strong>Wyślij e-mail</strong> jest niedostępny, poproś kogoś, kto może odpowiadać na kanale, o przegląd. Dla kanału e-mail <strong>Tylko odczyt</strong>, aktywuj wysyłanie przed ponowną próba.",
+      "Po częściowym uruchomieniu sprawdź zapisane rekordy CRM i Outbox przed ponownym uruchomieniem. Powiedz agentowi, które wiersze są nadal zaległe i użyj ponownie oryginalnego żądania dla tych wierszy, jeśli jest nadal dostępne."
+    ]
   },
   "learn": {
     "title": "Popraw go raz i zachowaj lekcję",
@@ -239,7 +249,6 @@
     "title": "Warto wiedzieć",
     "items": [
       "Przygotowanie niczego nie wysyła. Skrzynkę wychodzącą może czytać każdy w zespole, ale wiadomości z niej może wysłać tylko osoba, która może odpowiadać na tym kanale.",
-      "<strong>Sprawdź dostęp</strong> na karcie <strong>Dostęp</strong> agenta mówi prostymi słowami, do czego może sięgać i dlaczego.",
       "Badania agenta działają na jego modelu i zużywają kredyty zespołu, chyba że jego model działa na twoim komputerze: zobacz <localModels>Modele AI na twoich własnych komputerach</localModels>.",
       "Wiadomości ze Skrzynki wychodzącej są dla jednej osoby każda. Aby wysłać tę samą wiadomość do całej listy, użyj partii wysyłkowej: zobacz <outreach>Wysyłka zbiorcza i skrzynka wychodząca</outreach>.",
       "Agent czyta Skrzynkę wychodzącą swoich kanałów we wszystkich listach, także to, co zostało wysłane, czy dotarło i czy klient odpisał. Jego zaplanowana praca może też czytać Clients, więc cotygodniowy przegląd nie wymaga niczyjej obecności. Rekordy klientów w zaplanowanej pracy są czytane jako osoba, która utworzyła harmonogram.",
