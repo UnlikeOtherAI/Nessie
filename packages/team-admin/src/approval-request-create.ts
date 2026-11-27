@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 
-import type { Prisma, PrismaClient } from '@prisma/client'
+import type { ApprovalRequest, Prisma, PrismaClient } from '@prisma/client'
 
 import { writeAuditEntry } from '@nessie/db'
 import { createApprovalUserAlerts, isJsonRecord } from '@nessie/runtime'
@@ -386,6 +386,8 @@ export const createApprovalRequestOnce = async (
   input: CreateApprovalInput & {
     /** Distinct per thing-being-decided, e.g. requester + page + version. */
     lockKey: string
+    /** Find an exact previously opened intent, including terminal decisions, under the same lock. */
+    findExisting?: (tx: Prisma.TransactionClient) => Promise<ApprovalRequest | null>
     /** True when an existing pending approval is for the same thing. */
     matches: (pending: PendingApprovalMatch) => boolean
     /**
@@ -408,6 +410,9 @@ export const createApprovalRequestOnce = async (
   const created = await prisma.$transaction(async (tx) => {
     await tx.$executeRaw`
       SELECT pg_advisory_xact_lock(hashtextextended(${input.lockKey}, 0))`
+
+    const prior = await input.findExisting?.(tx)
+    if (prior) return { approval: prior, created: false }
 
     const pending = await tx.approvalRequest.findMany({
       where: {
