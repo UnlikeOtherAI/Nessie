@@ -26,7 +26,9 @@
     "steps": [
       "Hapni <strong>Financat</strong> › <strong>Llogaritë</strong> dhe zgjidhni <strong>Shto llogari</strong>. Shkruani emrin, monedhën, datën e hapjes dhe gjendjen e hapjes. Për regjistrimet e reja përdorni një llogari aktive.",
       "Hapni një llogari për të shqyrtuar transaksionet e saj. Vendosni <strong>Deri më</strong> për ta parë gjendjen sipas asaj date kontabilizimi. Zgjidhni <strong>Menaxho llogarinë</strong> për ta riemërtuar, arkivuar ose riaktivizuar. Mbyllni planifikimet që i mbeten përpara arkivimit. Llogaria ruan historikun dhe gjendjen e saj.",
-      "Nga llogaria ose nga <strong>Transaksionet</strong>, hapni regjistrimin që dëshironi të korrigjoni. Hiqni fillimisht çdo përputhje me pasqyrën bankare, duke kontrolluar të dyja llogaritë për një transfer. Zgjidhni <strong>Storno transaksionin</strong> ose <strong>Storno transfertën</strong>, dhe shkruani datën dhe arsyen. Storno krijon një regjistrim kompensues. Storno e transfertës kompenson të dy hyrjet. Nëse transaksioni vjen nga një dëftesë, hapeni dëftesën për ta korrigjuar."
+      "Nga llogaria ose nga <strong>Transaksionet</strong>, hapni regjistrimin që dëshironi të korrigjoni. Hiqni fillimisht çdo përputhje me pasqyrën bankare, duke kontrolluar të dyja llogaritë për një transfer. Zgjidhni <strong>Storno transaksionin</strong> ose <strong>Storno transfertën</strong>, dhe shkruani datën dhe arsyen. Storno krijon një regjistrim kompensues. Storno e transfertës kompenson të dy hyrjet. Nëse transaksioni vjen nga një dëftesë, hapeni dëftesën për ta korrigjuar.",
+      "Shqyrtoni kërkesat nga programet e lidhura te <strong>Miratimet e librit të arkës</strong>.",
+      "Për të kontrolluar një veprim të ruajtur, hapni <strong>Financat</strong> › <strong>Transaksionet</strong> › <strong>Kërko një veprim financiar</strong> dhe vendosni çelësin origjinal. Ju duhet leja për rikuperimin e veprimeve në ekipin e zgjedhur dhe leja për të parë regjistrimin përkatës."
     ]
   },
   "financeCategories": {
@@ -42,7 +44,8 @@
     "steps": [
       "Hapni <strong>Financat</strong> › <strong>Dëftesat</strong>. Shtoni furnitorin nëse nevojitet, pastaj zgjidhni <strong>Shto dëftesë</strong> dhe bashkëngjitni dokumentin origjinal PDF, JPEG ose PNG, deri në 5 MiB. Shkruani shumën dhe monedhën siç shfaqen në dëftesë. Mund të kërkoni një sugjerim edhe kur shtoni faturën.",
       "Hapni dëftesën e ruajtur dhe zgjidhni <strong>Regjistro shpenzimin</strong>. Zgjidhni një llogari aktive në monedhën e dëftesës dhe shkruani datën aktuale të pagesës. Dokumentin origjinal mund ta shkarkoni nga dëftesa.",
-      "Për të korrigjuar një dëftesë të kontabilizuar, hiqni fillimisht çdo përputhje me pasqyrën bankare nga transaksioni i saj. Hapni dëftesën, zgjidhni <strong>Anulo dëftesën</strong> dhe jepni një arsye dhe datën e korrigjimit. Origjinali dhe korrigjimi mbeten në <strong>Historiku i dëftesave</strong>."
+      "Për të korrigjuar një dëftesë të kontabilizuar, hiqni fillimisht çdo përputhje me pasqyrën bankare nga transaksioni i saj. Hapni dëftesën, zgjidhni <strong>Anulo dëftesën</strong> dhe jepni një arsye dhe datën e korrigjimit. Origjinali dhe korrigjimi mbeten në <strong>Historiku i dëftesave</strong>.",
+      "Shqyrtoni kërkesat nga programet e lidhura te <strong>Miratimet e librit të arkës</strong>."
     ],
     "after": [
       "Administratori mund të japë leje të veçanta për shtimin dhe ndryshimin e faturave, regjistrimin e shpenzimeve dhe anulimin e faturave. Nëse Financa ofron të rihapë një dublikatë, hap faturën që keni ngarkuar ju.",
@@ -62,10 +65,13 @@
   "financeSupplierBills": {
     "title": "Ndiqni faturat e furnitorëve dhe pagesat",
     "steps": [
+      "Përdorni një referencë të ndryshme për secilin furnitor me të njëjtin emër.",
       "Hapni <strong>Financat</strong> › <strong>Furnitorët</strong>, zgjidhni furnitorin dhe përdorni <strong>Ruaj faturën</strong>. Plotësoni detajet e faturës dhe ruajeni. Për ta mbajtur origjinalin së bashku me faturën, zgjidhni një <strong>Dëftesa burimore</strong> të pa kontabilizuar me të njëjtën shumë dhe monedhë. Ajo duhet të emërojë të njëjtin furnitor ose furnitori të jetë bosh. Hapni dëftesën burimore për të shkarkuar origjinalin.",
       "Hapni faturën e ruajtur te <strong>Faturat e furnitorëve</strong>. Për të zvogëluar shumën që keni për të paguar, zgjidhni <strong>Regjistro kredi furnitori</strong> dhe jepni një kredi deri në shumën e papaguar. Për para që keni paguar tashmë, zgjidhni <strong>Regjistro pagesën e bërë tashmë</strong> dhe zgjidhni një llogari aktive në monedhën e faturës. Mund të regjistroni një pagesë të pjesshme. Ruajtja shton një regjistrim dalës në arkë.",
       "Për të korrigjuar një regjistrim pagese, hiqni fillimisht çdo përputhje bankare nga regjistrimi i arkës. Te fatura e furnitorit, zgjidhni <strong>Anulo regjistrimin e pagesës</strong>, jepni një arsye dhe përdorni një datë në një periudhë të hapur. Pagesa dhe korrigjimi mbeten në historikun e faturës.",
-      "Për të korrigjuar një notë krediti të furnitorit, <strong>anulo regjistrimin e saj te historiku i faturës</strong>. Para se të <strong>anulosh faturën</strong>, anulo regjistrimet e pagesave dhe të notave të kreditit që lidhen me të. Fatura, dokumenti origjinal dhe historiku ruhen."
+      "Për të korrigjuar një notë krediti të furnitorit, <strong>anulo regjistrimin e saj te historiku i faturës</strong>. Para se të <strong>anulosh faturën</strong>, anulo regjistrimet e pagesave dhe të notave të kreditit që lidhen me të. Fatura, dokumenti origjinal dhe historiku ruhen.",
+      "Kur një program i lidhur propozon një ndryshim, hapni furnitorin ose faturën. Kontrolloni shumat dhe çdo lëvizje parash, pastaj miratoni ose refuzoni propozimin.",
+      "Lidhni debitin e regjistruar me faturën. Heqja e lidhjes ruan veprimin fillestar."
     ]
   },
   "financeBank": {
@@ -75,7 +81,8 @@
       "Përdorni kolonat <code>reference,date,description,amount</code>, datat në formatin <code>YYYY-MM-DD</code> dhe shumat me pikë dhjetore. Përdorni shuma pozitive për para që hyjnë dhe shuma negative për para që dalin.",
       "Zgjidhni <strong>Shqyrto importin</strong> dhe kontrolloni rreshtat e pavlefshëm, të dyfishtë ose në konflikt. Korrigjoni gabimet në CSV dhe riprovoni importin. Hapni një rresht të pa përputhur dhe zgjidhni <strong>Lidh transaksionin</strong> për një regjistrim në të njëjtën llogari me të njëjtën shumë me shenjë.",
       "Zgjidhni <strong>Mbyll pasqyrën</strong> kur të gjitha rreshtat dhe transaksionet deri në datën e fundit janë të lidhura dhe gjendjet përputhen. Për të bërë një korrigjim, përdorni <strong>Rihap pasqyrën</strong> te pasqyra e fundit e mbyllur dhe shkruani një arsye. Mund ta shqyrtoni historikun e saj dhe të shkarkoni origjinalin e ruajtur.",
-      "Hapni një rresht të pasqyrës bankare dhe shihni në historikun e përputhjeve transaksionet para dhe pas ndryshimit, ID-në e përdoruesit dhe kohën e ndryshimit."
+      "Hapni një rresht të pasqyrës bankare dhe shihni në historikun e përputhjeve transaksionet para dhe pas ndryshimit, ID-në e përdoruesit dhe kohën e ndryshimit.",
+      "Hapni lidhjen e propozimit nga programi i lidhur. Kontrolloni rreshtat e pasqyrës bankare ose gjendjet, pastaj miratoni ose refuzoni ndryshimin."
     ]
   },
   "financeTemplates": {
@@ -94,7 +101,8 @@
     "steps": [
       "Hapni <strong>Financat</strong> › <strong>Regjistrimet e planifikuara</strong> › <strong>Planifikim i ri</strong>. Zgjidhni një llogari aktive dhe shkruani një shumë pozitive për para që hyjnë ose një shumë negative për para që dalin.",
       "Caktoni frekuencën dhe datën e parë. Planifikimin mund ta mbyllni në një datë të caktuar ose pas një numri përsëritjesh. Kontrolloni <strong>Përsëritjet e ardhshme</strong> para se ta ruani.",
-      "Kur një regjistrim është në afat, zgjidhni <strong>Regjistro hyrjen</strong> dhe konfirmoni shumën dhe përshkrimin aktual për ta kontabilizuar, ose zgjidhni <strong>Kapërce hyrjen</strong>. Përdorni kontrollet e planifikimit për të modifikuar hyrjet e ardhshme, për ta pezulluar, rifilluar ose anuluar planifikimin. Kur rifilloni, zgjidhni nëse dëshironi të shqyrtoni ose të kapërceni datat e humbura."
+      "Kur një regjistrim është në afat, zgjidhni <strong>Regjistro hyrjen</strong> dhe konfirmoni shumën dhe përshkrimin aktual për ta kontabilizuar, ose zgjidhni <strong>Kapërce hyrjen</strong>. Përdorni kontrollet e planifikimit për të modifikuar hyrjet e ardhshme, për ta pezulluar, rifilluar ose anuluar planifikimin. Kur rifilloni, zgjidhni nëse dëshironi të shqyrtoni ose të kapërceni datat e humbura.",
+      "Një aplikacion i lidhur mund t’ju kërkojë të regjistroni një zë që ka arritur afatin. Hapni planin nga kërkesa dhe kontrolloni datën, llogaritë dhe shumat para se të vendosni. Nga kërkesa e përfunduar mund të hapni transaksionin e regjistruar."
     ]
   },
   "financeCashReports": {

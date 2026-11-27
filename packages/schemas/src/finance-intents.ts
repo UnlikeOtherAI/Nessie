@@ -44,6 +44,7 @@ export const FINANCE_CASH_COMMAND_BOUNDARIES = {
   statementReopen: 'person',
   statementCorrect: 'person',
   match: 'program',
+  matchGroup: 'person',
   schedule: 'program',
   editSchedule: 'program',
   postScheduled: 'person',
@@ -113,7 +114,7 @@ export const isFinanceProgramCashAction = (action: string): action is FinancePro
 
 export const FINANCE_PAGE_IDS = [
   'home', 'clients', 'drafts', 'draft', 'accounts', 'account', 'transactions', 'transaction', 'receipts',
-  'receipt', 'suppliers', 'supplier', 'reconciliation', 'statement', 'schedules', 'schedule', 'templates',
+  'receipt', 'suppliers', 'supplier', 'reconciliation', 'bankLine', 'statement', 'schedules', 'schedule', 'templates',
   'template', 'preferences', 'reports', 'issuer', 'invoices', 'invoice', 'invoicePreparations',
   'invoicePreparation', 'credits', 'credit', 'creditPreparations', 'creditPreparation', 'settlements',
   'settlement', 'books', 'generalLedger',
@@ -135,7 +136,9 @@ export const FINANCE_PAGE_PATHS: Record<FinancePageId, string> = {
   suppliers: '/finance/live/cash/suppliers',
   supplier: '/finance/live/cash/suppliers/:id',
   reconciliation: '/finance/live/cash/reconciliation',
-  statement: '/finance/live/cash/reconciliation/:id',
+  bankLine: '/finance/live/cash/reconciliation/:id',
+  // The same address opens a bank line, so a statement names its tab.
+  statement: '/finance/live/cash/reconciliation/:id?tab=statements',
   schedules: '/finance/live/cash/schedules',
   schedule: '/finance/live/cash/schedules/:id',
   templates: '/finance/live/cash/templates',
@@ -160,7 +163,7 @@ export const FINANCE_PAGE_PATHS: Record<FinancePageId, string> = {
 /** A record page without its record is the record's own list. */
 const FINANCE_PAGE_LISTS: Partial<Record<FinancePageId, FinancePageId>> = {
   draft: 'drafts', account: 'accounts', transaction: 'transactions', receipt: 'receipts', supplier: 'suppliers',
-  statement: 'reconciliation', schedule: 'schedules', template: 'templates', invoice: 'invoices',
+  bankLine: 'reconciliation', statement: 'reconciliation', schedule: 'schedules', template: 'templates', invoice: 'invoices',
   invoicePreparation: 'invoicePreparations', credit: 'credits', creditPreparation: 'creditPreparations',
   settlement: 'settlements',
 }
@@ -176,6 +179,7 @@ export const FINANCE_PERSON_CASH_PAGES: Record<FinancePersonCashAction, FinanceP
   account: 'accounts', reverseEntry: 'transaction', entry: 'transactions', transfer: 'transactions',
   postReceipt: 'receipt', voidReceipt: 'receipt', import: 'reconciliation', statementImport: 'reconciliation',
   statementClose: 'statement', statementReopen: 'statement', statementCorrect: 'statement',
+  matchGroup: 'bankLine',
   postScheduled: 'schedule',
 }
 

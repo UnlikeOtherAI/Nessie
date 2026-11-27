@@ -26,7 +26,9 @@
     "steps": [
       "Abra <strong>Finanças</strong> › <strong>Contas</strong> e escolha <strong>Adicionar conta</strong>. Introduza o nome, a moeda, a data de abertura e o saldo inicial. Use uma conta ativa para novos lançamentos.",
       "Abra uma conta para rever as suas transações. Defina <strong>Até</strong> para ver o saldo à data de lançamento indicada. Escolha <strong>Gerir conta</strong> para mudar o nome, arquivar ou reativar a conta. Termine os agendamentos restantes antes de arquivar. A conta mantém o histórico e o saldo.",
-      "A partir da conta ou de <strong>Transações</strong>, abra o lançamento que pretende corrigir. Remova primeiro qualquer associação com o extrato bancário, verificando ambas as contas no caso de uma transferência. Escolha <strong>Estornar transação</strong> ou <strong>Estornar transferência</strong> e introduza a data e o motivo. O estorno de uma transferência anula ambos os lançamentos. Se a transação provier de um recibo, abra o recibo para o corrigir."
+      "A partir da conta ou de <strong>Transações</strong>, abra o lançamento que pretende corrigir. Remova primeiro qualquer associação com o extrato bancário, verificando ambas as contas no caso de uma transferência. Escolha <strong>Estornar transação</strong> ou <strong>Estornar transferência</strong> e introduza a data e o motivo. O estorno de uma transferência anula ambos os lançamentos. Se a transação provier de um recibo, abra o recibo para o corrigir.",
+      "Analise os pedidos de programas ligados em <strong>Aprovações do livro de caixa</strong>.",
+      "Para verificar uma operação guardada, abra <strong>Finanças</strong> › <strong>Transações</strong> › <strong>Consultar uma operação financeira</strong> e introduza a chave original. Precisa da permissão para recuperar operações da equipa selecionada e da permissão para ver o registo correspondente."
     ]
   },
   "financeCategories": {
@@ -42,7 +44,8 @@
     "steps": [
       "Abra <strong>Finanças</strong> › <strong>Recibos</strong>. Adicione o fornecedor, se necessário, e escolha <strong>Adicionar recibo</strong>. Anexe o PDF, JPEG ou PNG original, até 5 MiB. Introduza o valor e a moeda indicados no recibo. Também pode pedir uma sugestão ao adicionar o recibo.",
       "Abra o recibo guardado e escolha <strong>Registar despesa</strong>. Selecione uma conta ativa na moeda do recibo e introduza a data real do pagamento. Pode transferir o original a partir do recibo.",
-      "Para corrigir um recibo já lançado, remova primeiro qualquer associação ao extrato bancário na respetiva transação. Abra o recibo, escolha <strong>Anular recibo</strong> e indique o motivo e a data da correção. O original e a correção ficam em <strong>Histórico de recibos</strong>."
+      "Para corrigir um recibo já lançado, remova primeiro qualquer associação ao extrato bancário na respetiva transação. Abra o recibo, escolha <strong>Anular recibo</strong> e indique o motivo e a data da correção. O original e a correção ficam em <strong>Histórico de recibos</strong>.",
+      "Analise os pedidos de programas ligados em <strong>Aprovações do livro de caixa</strong>."
     ],
     "after": [
       "Um administrador pode conceder permissões distintas para adicionar e editar recibos, registar despesas ou anular recibos. Se a área Finanças oferecer a opção de reabrir um duplicado, é aberto o recibo que carregou.",
@@ -62,10 +65,13 @@
   "financeSupplierBills": {
     "title": "Acompanhar faturas e pagamentos a fornecedores",
     "steps": [
+      "Use uma referência distinta para cada fornecedor com o mesmo nome.",
       "Abra <strong>Finanças</strong> › <strong>Fornecedores</strong>, escolha o fornecedor e use <strong>Guardar fatura</strong>. Introduza os dados da fatura e guarde. Para manter o original junto da fatura, escolha um <strong>Recibo de origem</strong> ainda não lançado, com o mesmo montante e moeda. Deve indicar o mesmo fornecedor ou ter o fornecedor em branco. Abra o recibo de origem para transferir o original.",
       "Abra a fatura guardada em <strong>Faturas de fornecedor</strong>. Para reduzir o valor em dívida, escolha <strong>Registar crédito de fornecedor</strong> e introduza um crédito até ao montante em aberto. Para dinheiro já pago, escolha <strong>Registar pagamento já efetuado</strong> e selecione uma conta ativa na moeda da fatura. Pode registar um pagamento parcial. Ao guardar, é acrescentado um movimento de caixa de saída.",
       "Para corrigir um registo de pagamento, remova primeiro qualquer correspondência bancária do respetivo movimento de caixa. Na fatura do fornecedor, escolha <strong>Estornar registo de pagamento</strong>, introduza um motivo e use uma data num período aberto. O pagamento e a correção ficam no histórico da fatura.",
-      "Para corrigir uma nota de crédito de fornecedor, <strong>reverta-a no histórico da fatura</strong>. Antes de <strong>anular a fatura</strong>, reverta os pagamentos e as notas de crédito associados. A fatura, o comprovativo original e o histórico ficam guardados."
+      "Para corrigir uma nota de crédito de fornecedor, <strong>reverta-a no histórico da fatura</strong>. Antes de <strong>anular a fatura</strong>, reverta os pagamentos e as notas de crédito associados. A fatura, o comprovativo original e o histórico ficam guardados.",
+      "Quando um programa ligado propuser uma alteração, abra o fornecedor ou a fatura. Verifique os montantes e qualquer movimento de caixa e aprove ou recuse a proposta.",
+      "Associe um débito registado à fatura. Ao remover a associação, o movimento original é conservado."
     ]
   },
   "financeBank": {
@@ -75,7 +81,8 @@
       "Use as colunas <code>reference,date,description,amount</code>, datas em <code>YYYY-MM-DD</code> e valores com ponto decimal. Use valores positivos para entradas de dinheiro e valores negativos para saídas de dinheiro.",
       "Escolha <strong>Rever importação</strong> e verifique as linhas inválidas, duplicadas ou em conflito. Corrija os erros no CSV e repita a importação. Abra uma linha não associada e escolha <strong>Associar transação</strong> para um lançamento na mesma conta, com o mesmo valor com sinal.",
       "Escolha <strong>Fechar extrato</strong> quando todas as linhas e transações até à data de fim estiverem associadas e os saldos coincidirem. Para fazer uma correção, use <strong>Reabrir extrato</strong> no extrato fechado mais recente e introduza o motivo. Pode consultar o histórico e transferir o original guardado.",
-      "Abra uma linha do extrato e consulte o histórico de conciliação para ver as transações antes e depois da alteração, o ID do utilizador e a hora da alteração."
+      "Abra uma linha do extrato e consulte o histórico de conciliação para ver as transações antes e depois da alteração, o ID do utilizador e a hora da alteração.",
+      "Abra a ligação para a proposta do programa ligado. Verifique as linhas do extrato ou os saldos e aprove ou rejeite a alteração."
     ]
   },
   "financeTemplates": {
@@ -94,7 +101,8 @@
     "steps": [
       "Abra <strong>Finanças</strong> › <strong>Lançamentos agendados</strong> › <strong>Novo agendamento</strong>. Escolha uma conta ativa e introduza um valor positivo para entradas de dinheiro ou um valor negativo para saídas de dinheiro.",
       "Defina a periodicidade e a primeira data. Pode terminar o agendamento numa data ou após um número de ocorrências. Verifique <strong>Próximas ocorrências</strong> antes de guardar.",
-      "Quando um lançamento vencer, escolha <strong>Registar lançamento</strong> e confirme o valor real e a descrição para o lançar, ou escolha <strong>Ignorar lançamento</strong>. Use os controlos do agendamento para editar lançamentos futuros, pausar, retomar ou cancelar o agendamento. Ao retomar, escolha se pretende rever ou ignorar as datas em falta."
+      "Quando um lançamento vencer, escolha <strong>Registar lançamento</strong> e confirme o valor real e a descrição para o lançar, ou escolha <strong>Ignorar lançamento</strong>. Use os controlos do agendamento para editar lançamentos futuros, pausar, retomar ou cancelar o agendamento. Ao retomar, escolha se pretende rever ou ignorar as datas em falta.",
+      "Uma aplicação ligada pode pedir-lhe que registe um lançamento que já está vencido. Abra o agendamento a partir do pedido e confirme a data, as contas e os montantes antes de decidir. O pedido concluído dá acesso à transação registada."
     ]
   },
   "financeCashReports": {

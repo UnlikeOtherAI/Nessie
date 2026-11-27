@@ -47,19 +47,42 @@ export const APPROVAL_ACTIONS = {
   clientsRecordApply: 'clients.record.apply',
   /** A connected program asks the named person to post an exact receipt. */
   financeCashPostReceipt: 'finance.cash.post_receipt',
+  financeCashOpenAccount: 'finance.cash.open_account',
+  financeCashPostEntry: 'finance.cash.post_entry',
+  financeCashTransfer: 'finance.cash.transfer',
+  financeCashReverseEntry: 'finance.cash.reverse_entry',
+  financeCashVoidReceipt: 'finance.cash.void_receipt',
   financeGeneralLedgerSetup: 'finance.general_ledger.setup',
   financeGeneralLedgerAccount: 'finance.general_ledger.account',
   financeGeneralLedgerPost: 'finance.general_ledger.post',
   financeGeneralLedgerReverse: 'finance.general_ledger.reverse',
   financeGeneralLedgerClose: 'finance.general_ledger.close',
+  financePayableBill: 'finance.payable.bill',
+  financePayableCredit: 'finance.payable.credit',
+  financePayablePayment: 'finance.payable.payment',
+  financePayableReversal: 'finance.payable.reversal',
+  financePayableReverseCredit: 'finance.payable.reverse_credit',
+  financePayableVoidBill: 'finance.payable.void_bill',
+  /** A connected program asks the named person to record an exact due scheduled entry. */
+  financeCashPostScheduled: 'finance.cash.post_scheduled',
+  /** A connected program asks the named person to import or sign off an exact bank statement. */
+  financeCashStatement: 'finance.cash.statement',
+  financeCashMatchGroup: 'finance.cash.match_group',
 } as const
 export type ApprovalAction = (typeof APPROVAL_ACTIONS)[keyof typeof APPROVAL_ACTIONS]
 
 /** Finance proposals complete inside their owning economic transaction. */
 export const FINANCE_PROPOSAL_APPROVAL_ACTIONS = [
-  APPROVAL_ACTIONS.financeCashPostReceipt, APPROVAL_ACTIONS.financeGeneralLedgerSetup,
+  APPROVAL_ACTIONS.financeCashPostReceipt, APPROVAL_ACTIONS.financeCashPostScheduled,
+  APPROVAL_ACTIONS.financeCashStatement, APPROVAL_ACTIONS.financeCashMatchGroup, APPROVAL_ACTIONS.financeCashOpenAccount,
+  APPROVAL_ACTIONS.financeCashPostEntry, APPROVAL_ACTIONS.financeCashTransfer,
+  APPROVAL_ACTIONS.financeCashReverseEntry, APPROVAL_ACTIONS.financeCashVoidReceipt,
+  APPROVAL_ACTIONS.financeGeneralLedgerSetup,
   APPROVAL_ACTIONS.financeGeneralLedgerAccount, APPROVAL_ACTIONS.financeGeneralLedgerPost,
   APPROVAL_ACTIONS.financeGeneralLedgerReverse, APPROVAL_ACTIONS.financeGeneralLedgerClose,
+  APPROVAL_ACTIONS.financePayableBill, APPROVAL_ACTIONS.financePayableCredit,
+  APPROVAL_ACTIONS.financePayablePayment, APPROVAL_ACTIONS.financePayableReversal,
+  APPROVAL_ACTIONS.financePayableReverseCredit, APPROVAL_ACTIONS.financePayableVoidBill,
 ] as const
 export type FinanceProposalApprovalAction = (typeof FINANCE_PROPOSAL_APPROVAL_ACTIONS)[number]
 export const isFinanceProposalApprovalAction = (action: string): action is FinanceProposalApprovalAction =>

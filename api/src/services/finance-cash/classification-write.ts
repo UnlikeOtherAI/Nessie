@@ -5,6 +5,7 @@ import { FINANCE_CASH_LABEL_LIMIT, FinanceCashClassificationSnapshotSchema, fina
   type FinanceCashClassificationCommand, type FinanceCashLabelCommand } from '@nessie/schemas/finance-cash-classification'
 import { prepareFinanceNativeAccess } from '../finance-native-access.js'
 import { cashAmount, cashCurrency, FinanceCashError } from './values.js'
+import { recordCashMutation } from './mutation-record.js'
 
 type Db = Prisma.TransactionClient
 type Change = { label: FinanceCashLabelCommand } | { entryId: string; classification: FinanceCashClassificationCommand }
@@ -107,7 +108,9 @@ export async function saveCashClassificationChange(db: PrismaClient, actor: Auth
       if (existing && (existing.actorId !== actorId || existing.inputHash !== inputHash)) throw new FinanceCashError('conflict')
       const resultId = existing?.resultId ?? ('label' in change ? await saveLabel(tx, bookId, change.label)
         : await saveClassification(tx, bookId, change.entryId, change.classification, actorId))
-      if (!existing) await tx.financeCashMutation.create({ data: { bookId, key, actorId, inputHash, resultId } })
+      if (!existing) await recordCashMutation(tx, { bookId, key, actorId, inputHash, resultId },
+        'label' in change ? 'label.' + change.label.action : 'classification.save',
+        { kind: 'label' in change ? 'label' : 'entry', id: resultId })
       await access.consume(tx)
       return { key, resultId }
     }, { timeout: 30000 })

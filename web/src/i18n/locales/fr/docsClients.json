@@ -26,7 +26,9 @@
     "steps": [
       "Ouvrez <strong>Finances</strong> › <strong>Comptes</strong> et choisissez <strong>Ajouter un compte</strong>. Saisissez son nom, sa devise, sa date d’ouverture et son solde d’ouverture. Utilisez un compte actif pour les nouvelles écritures.",
       "Ouvrez un compte pour consulter ses opérations. Définissez <strong>Au</strong> pour afficher son solde à la date de comptabilisation choisie. Choisissez <strong>Gérer le compte</strong> pour le renommer, l’archiver ou le réactiver. Mettez fin à ses planifications restantes avant de l’archiver. Le compte conserve son historique et son solde.",
-      "Depuis le compte ou depuis <strong>Transactions</strong>, ouvrez l’écriture à corriger. Supprimez d’abord tout rapprochement avec un relevé bancaire, en vérifiant les deux comptes dans le cas d’un virement. Choisissez <strong>Annuler le mouvement</strong> ou <strong>Annuler le virement</strong>, puis saisissez la date et le motif. L’annulation d’un virement crée une écriture compensatoire de chaque côté. Si l’opération provient d’un justificatif, ouvrez ce justificatif pour le corriger."
+      "Depuis le compte ou depuis <strong>Transactions</strong>, ouvrez l’écriture à corriger. Supprimez d’abord tout rapprochement avec un relevé bancaire, en vérifiant les deux comptes dans le cas d’un virement. Choisissez <strong>Annuler le mouvement</strong> ou <strong>Annuler le virement</strong>, puis saisissez la date et le motif. L’annulation d’un virement crée une écriture compensatoire de chaque côté. Si l’opération provient d’un justificatif, ouvrez ce justificatif pour le corriger.",
+      "Examinez les demandes des programmes connectés dans <strong>Approbations du livre de caisse</strong>.",
+      "Pour vérifier une opération enregistrée, ouvrez <strong>Finances</strong> › <strong>Transactions</strong> › <strong>Rechercher une opération financière</strong> et saisissez sa clé d’origine. Vous devez avoir l’autorisation de recherche dans l’équipe sélectionnée et l’accès en lecture à la fiche correspondante."
     ]
   },
   "financeCategories": {
@@ -42,7 +44,8 @@
     "steps": [
       "Ouvrez <strong>Finances</strong> › <strong>Reçus</strong>. Ajoutez le fournisseur si nécessaire, puis choisissez <strong>Ajouter un justificatif</strong> et joignez le PDF, JPEG ou PNG d’origine, dans la limite de 5 MiB. Saisissez le montant et la devise indiqués sur le justificatif. Vous pouvez aussi demander une suggestion lorsque vous ajoutez le reçu.",
       "Ouvrez le justificatif enregistré et choisissez <strong>Enregistrer la dépense</strong>. Sélectionnez un compte actif dans la devise du justificatif et saisissez la date de paiement effective. Vous pouvez télécharger l’original depuis le justificatif.",
-      "Pour corriger un justificatif comptabilisé, supprimez d’abord tout rapprochement avec un relevé bancaire pour son opération. Ouvrez le justificatif, choisissez <strong>Annuler le reçu</strong>, puis indiquez un motif et la date de correction. L’original et la correction restent visibles dans <strong>Historique du reçu</strong>."
+      "Pour corriger un justificatif comptabilisé, supprimez d’abord tout rapprochement avec un relevé bancaire pour son opération. Ouvrez le justificatif, choisissez <strong>Annuler le reçu</strong>, puis indiquez un motif et la date de correction. L’original et la correction restent visibles dans <strong>Historique du reçu</strong>.",
+      "Examinez les demandes des programmes connectés dans <strong>Approbations du livre de caisse</strong>."
     ],
     "after": [
       "Un administrateur peut accorder des droits distincts pour ajouter et modifier des justificatifs, enregistrer des dépenses ou annuler des justificatifs. Si la section Finances propose de rouvrir un doublon, elle ouvre le justificatif que vous avez importé.",
@@ -62,10 +65,13 @@
   "financeSupplierBills": {
     "title": "Suivre les factures fournisseurs et les paiements",
     "steps": [
+      "Utilisez une référence distincte pour chaque fournisseur qui porte le même nom.",
       "Ouvrez <strong>Finances</strong> › <strong>Fournisseurs</strong>, choisissez le fournisseur et utilisez <strong>Enregistrer la facture</strong>. Saisissez les détails de la facture, puis enregistrez-la. Pour conserver le document original avec la facture, choisissez une <strong>Pièce justificative d’origine</strong> non comptabilisée, de même montant et même devise. Elle doit désigner le même fournisseur ou avoir un champ fournisseur vide. Ouvrez la pièce justificative d’origine pour télécharger le document initial.",
       "Ouvrez la facture enregistrée dans <strong>Factures fournisseurs</strong>. Pour réduire le montant dû, choisissez <strong>Enregistrer un avoir fournisseur</strong> et saisissez un avoir ne dépassant pas le solde restant dû. Pour une somme déjà payée, choisissez <strong>Enregistrer un paiement déjà effectué</strong> et sélectionnez un compte actif dans la devise de la facture. Vous pouvez enregistrer un paiement partiel. L’enregistrement ajoute une écriture de trésorerie sortante.",
       "Pour corriger un enregistrement de paiement, retirez d’abord tout rapprochement bancaire lié à son écriture de trésorerie. Dans la facture fournisseur, choisissez <strong>Contrepasser le paiement enregistré</strong>, saisissez un motif et utilisez une date appartenant à une période ouverte. Le paiement et sa correction restent visibles dans l’historique de la facture.",
-      "Dans l’activité de la facture, choisissez <strong>Annuler l’avoir fournisseur</strong> pour corriger un avoir. Avant d’annuler une facture, annulez ses paiements et ses avoirs. Choisissez ensuite <strong>Annuler la facture fournisseur</strong>. La facture, le justificatif et l’historique restent disponibles."
+      "Dans l’activité de la facture, choisissez <strong>Annuler l’avoir fournisseur</strong> pour corriger un avoir. Avant d’annuler une facture, annulez ses paiements et ses avoirs. Choisissez ensuite <strong>Annuler la facture fournisseur</strong>. La facture, le justificatif et l’historique restent disponibles.",
+      "Lorsqu’un programme connecté propose une modification, ouvrez le fournisseur ou la facture. Vérifiez les montants et tout mouvement de trésorerie, puis approuvez ou refusez la proposition.",
+      "Associez le débit enregistré à la facture. La dissociation conserve le mouvement d’origine."
     ]
   },
   "financeBank": {
@@ -75,7 +81,8 @@
       "Utilisez les colonnes <code>reference,date,description,amount</code>, des dates au format <code>YYYY-MM-DD</code> et des montants avec un point décimal. Utilisez des montants positifs pour les encaissements et négatifs pour les décaissements.",
       "Choisissez <strong>Vérifier l’import</strong> et contrôlez les lignes invalides, en double ou en conflit. Corrigez les erreurs dans le CSV puis relancez l’import. Ouvrez une ligne non rapprochée et choisissez <strong>Rapprocher l’opération</strong> pour une écriture du même compte avec le même montant et le même signe.",
       "Choisissez <strong>Clôturer le relevé</strong> lorsque toutes les lignes et opérations jusqu’à la date de fin sont rapprochées et que les soldes concordent. Pour apporter une correction, utilisez <strong>Rouvrir le relevé</strong> sur le dernier relevé clôturé et saisissez un motif. Vous pouvez consulter son historique et télécharger l’original conservé.",
-      "Ouvrez une ligne du relevé et consultez l’historique des rapprochements pour voir les transactions avant et après chaque modification, l’ID utilisateur et l’heure du changement."
+      "Ouvrez une ligne du relevé et consultez l’historique des rapprochements pour voir les transactions avant et après chaque modification, l’ID utilisateur et l’heure du changement.",
+      "Ouvrez le lien vers la proposition du programme connecté. Vérifiez les lignes du relevé ou les soldes, puis approuvez ou refusez la modification."
     ]
   },
   "financeTemplates": {
@@ -94,7 +101,8 @@
     "steps": [
       "Ouvrez <strong>Finances</strong> › <strong>Écritures planifiées</strong> › <strong>Nouvelle planification</strong>. Choisissez un compte actif et saisissez un montant positif pour un encaissement ou négatif pour un décaissement.",
       "Définissez la fréquence et la première date. Vous pouvez terminer la planification à une date donnée ou après un nombre d’échéances. Vérifiez <strong>Prochaines échéances</strong> avant d’enregistrer.",
-      "Lorsqu’une écriture arrive à échéance, choisissez <strong>Enregistrer l’écriture</strong> et confirmez le montant réel et la description pour la comptabiliser, ou choisissez <strong>Ignorer l’écriture</strong>. Utilisez les commandes de la planification pour modifier les écritures à venir, suspendre, reprendre ou annuler la planification. Lors de la reprise, choisissez si vous souhaitez examiner ou ignorer les dates manquées."
+      "Lorsqu’une écriture arrive à échéance, choisissez <strong>Enregistrer l’écriture</strong> et confirmez le montant réel et la description pour la comptabiliser, ou choisissez <strong>Ignorer l’écriture</strong>. Utilisez les commandes de la planification pour modifier les écritures à venir, suspendre, reprendre ou annuler la planification. Lors de la reprise, choisissez si vous souhaitez examiner ou ignorer les dates manquées.",
+      "Une application connectée peut vous demander d’enregistrer une écriture arrivée à échéance. Ouvrez la planification depuis la demande et vérifiez la date, les comptes et les montants avant de décider. La demande traitée donne accès à la transaction enregistrée."
     ]
   },
   "financeCashReports": {

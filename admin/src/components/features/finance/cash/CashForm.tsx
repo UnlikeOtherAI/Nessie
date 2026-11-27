@@ -11,7 +11,8 @@ import { cashTemplateValues } from '../../../../facades/finance-cash/template-pr
 import { cashCommand, InvalidReceiptFile, receiptFileError, type ReceiptFileError } from '../../../../facades/finance-cash/commands'
 import { scheduleFormContext, scheduleFormPreview, scheduleFormValues } from '../../../../facades/finance-cash/schedule-presentation'
 import { useCashLabels } from '../../../../facades/finance-cash/classification-api'
-import { cashErrorKey, submitCash } from '../../../../facades/finance-cash/api'
+import { cashErrorKey, conflictingCashSupplier, submitCash } from '../../../../facades/finance-cash/api'
+import { cashRecordPath } from '../../../../facades/finance-cash/presentation'
 import { startCashReceiptUploadSuggestion } from '../../../../facades/finance-cash/receipt-category'
 import { assertCurrentTeamContent, readTeamContentContext } from '../../../../lib/team-content-context'
 import { formatNativeSummaryAmount } from '../../../../facades/finance-native-summary/presentation'
@@ -93,7 +94,7 @@ export function CashForm({ action, selection, receipt, template, preferredCurren
       const problem = cashErrorKey(e)
       // Kept even when the page's short read lease renewed during the request: the id is
       // the selected team's own answer, and opening it is admitted again at the press.
-      setDuplicate(duplicateCashReceipt(e, scope))
+      setDuplicate(action === 'supplier' ? conflictingCashSupplier(e, scope) : duplicateCashReceipt(e, scope))
       if (problem === 'conflict' || problem === 'matchedReceipt') onConflict?.()
       setError(problem)
     }
@@ -114,7 +115,6 @@ export function CashForm({ action, selection, receipt, template, preferredCurren
     <form onSubmit={e => { void submit(e) }} data-nessie-private>
       <fieldset disabled={busy} className="grid min-w-0 gap-4">
         {model.fields.map(f => f.control === 'record' ? <CashRecordPicker key={f.id === 'destination' ? f.id + (account?.id ?? '') : f.id} field={f}
-          accountId={f.id === 'entry' ? selection?.accountId : undefined}
           currency={action === 'postReceipt' ? receipt?.money.currency : undefined}
           selectedOption={f.id === 'supplier' ? receiptSupplier ?? option(supplier)
             : f.id === 'account' ? option(account) : f.id === 'destination' ? option(destination) : undefined}
@@ -160,6 +160,11 @@ export function CashForm({ action, selection, receipt, template, preferredCurren
             onClick={() => { if (canUse()) { onCancel(); void open(cashReceiptPath(duplicate)) } }}>
             {t('cash.receiptLines.openKept')}
           </button> : null}
+          {(error === 'duplicateSupplier' || error === 'supplierReferenceConflict') && duplicate ?
+            <button type="button" className="admin-button admin-button-secondary"
+              onClick={() => { if (canUse()) { onCancel(); void open(cashRecordPath('suppliers', duplicate)) } }}>
+              {t('cash.openExistingSupplier')}
+            </button> : null}
           <button type="submit" className="admin-button admin-button-primary" disabled={!canUse()}>{model.submitLabel}</button>
           <button type="button" className="admin-button admin-button-secondary" onClick={onCancel}>{common('cancel')}</button>
         </div>

@@ -8,6 +8,8 @@ import { FinancePayableQuerySchema } from '@nessie/schemas/finance-payables'
 import { z } from 'zod'
 
 import { readFinanceCashChange } from '../../services/finance-cash/change-read.js'
+import { readFinanceCashSuccessorOperation } from '../../services/finance-cash/successor-read.js'
+import { FinanceCashRecoveryKeySchema } from '@nessie/schemas/finance-cash-recovery'
 import { readCashClassification } from '../../services/finance-cash/classification-read.js'
 import { saveCashClassificationChange } from '../../services/finance-cash/classification-write.js'
 import { readCashReceiptMatches } from '../../services/finance-cash/receipt-matching.js'
@@ -16,6 +18,7 @@ import { readCashReceipt, readCashReceiptOriginal } from '../../services/finance
 import { canUseFinanceCashAction, readFinanceCash, saveFinanceCash } from '../../services/finance-cash/service.js'
 import { readBankStatementOriginal, reviewBankStatement } from '../../services/finance-cash/statement-read.js'
 import { FinanceCashError } from '../../services/finance-cash/values.js'
+import { FinanceSupplierConflict } from '../../services/finance-cash/suppliers.js'
 import type { FinanceNativeRequirement } from '../../services/finance-native-access.js'
 import { readFinancePayables } from '../../services/finance-payables/service.js'
 import { McpImageResult, type McpToolDefinition } from '../tool-context.js'
@@ -34,6 +37,10 @@ const saveCash = async (session: FinanceToolSession, key: string, command: Finan
   try {
     return await saveFinanceCash(session.context.prisma, session.actor, key, command, session.context.fileService)
   } catch (error) {
+    if (error instanceof FinanceSupplierConflict && error.supplierId) {
+      const supplierId = await guardFinance(session, view, async () => error.supplierId)
+      return { ...financeRefusal(error), supplierId, page: await financePageUrl(session, 'supplier', supplierId) }
+    }
     if (!(error instanceof FinanceCashError) || error.code !== 'duplicate_receipt' || !error.relatedReceiptId)
       throw error
     // Which receipt already holds these bytes is itself a receipt read.
@@ -86,9 +93,11 @@ export const financeCashTools = (): McpToolDefinition[] => [
     name: 'nessie_finance_cash_save', title: 'Prepare a cash record', effect: 'write',
     description: 'Save a cash book change the person can see and undo: ' + FINANCE_PROGRAM_CASH_ACTIONS.join(', ')
       + '. A receipt takes the original PDF, JPEG or PNG as base64. Use a new UUID `key` per change and repeat it '
-      + 'only to retry that same change. ' + FINANCE_PERSON_CASH_ACTIONS.join(', ')
-      + ' change recorded money or sign off a period: they are never saved here, and answer with the current '
-      + 'record and the Finance page where the person does it.',
+      + 'only to retry that same change. Account openings, entries, transfers, entry reversals, receipt posting or '
+      + 'voiding, scheduled posting, statement changes and grouped bank matching return a proposal for the person. '
+      + 'Transfers record cash book entries only. For postScheduled pass the current revision and expected due date. '
+      + 'Use nessie_finance_proposal_get or repeat the original command and key to check the outcome. Person actions: '
+      + FINANCE_PERSON_CASH_ACTIONS.join(', ') + '.',
     inputSchema: { key: id, command: FinanceCashCommandSchema },
     scopes: ['finance_write'],
     run: (session, input) =>
@@ -103,8 +112,18 @@ export const financeCashTools = (): McpToolDefinition[] => [
     scopes: ['finance_read'],
     run: (session, input) => {
       admitAtRelease(session, view)
-      return readFinanceCashChange(session.context.prisma, session.actor, input.key as string)
+      return readFinanceCashChange(session.context.prisma, session.actor, input.key as string, session.beforeRelease)
     },
+  }),
+  financeTool({
+    name: 'nessie_finance_cash_operation_get', title: 'Look up a team cash operation', effect: 'read',
+    description: 'Read a cash or supplier bill operation by its original key in the selected team. '
+      + 'Requires the team’s Finance operation recovery grant and current access to the underlying record. '
+      + 'Returns the recorded effect reference and time. Use nessie_finance_change_get for your own changes.',
+    inputSchema: { key: FinanceCashRecoveryKeySchema },
+    scopes: ['finance_read'],
+    run: (session, input) => readFinanceCashSuccessorOperation(session.context.prisma, session.actor,
+      FinanceCashRecoveryKeySchema.parse(input.key), session.beforeRelease),
   }),
   financeTool({
     name: 'nessie_finance_receipt_get', title: 'Read a receipt', effect: 'read',

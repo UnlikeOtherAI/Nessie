@@ -15,7 +15,7 @@ const importedOn = '2026-11-04T14:30:00.000Z'
 export function bankFixture() {
   const fixture = createClientsFinanceFixture()
   let imported = false
-  let matched = false
+  let matchedEntries = []
   let closed = false
   let readOnly = false
   let revision = 1
@@ -28,15 +28,24 @@ export function bankFixture() {
     difference: '0.00', revision, importedOn, filename: originalName, closed, unmatched: 1, unmatchedEntries: 1,
     canClose: false, canReopen: false,
   }
+  const supplier = 'Northstar Print Services'
+  const otherSupplier = 'Southbank Print Services'
   const sameBook = { organizationId: fixture.binding.organizationId, teamId: fixture.binding.teamId }
-  const match = { id: ids.entry, description: 'Recorded printing', date: '2026-11-01' }
+  const match = { id: ids.entry, description: 'Recorded printing', date: '2026-11-01', amount: '-22.40' }
+  const transfer = { id: '32f7e218-e9bb-469e-a49b-80dd19bb128a',
+    description: 'Reserve transfer', date: match.date, amount: '-20.00' }
+  const fee = { id: '8028c491-ff2f-457a-8c17-84f4ff58497c',
+    description: 'Transfer fee', date: match.date, amount: '-2.40' }
   return { ...fixture, seen, readOnly: () => { readOnly = true }, async respond(route, request) {
     const url = new URL(request.url())
     const req = request.method()
+    const matched = matchedEntries.length > 0
     const json = data => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data }) })
     if (req === 'GET' && url.pathname === '/api/mandatory-actions') return json([])
     if (!url.pathname.startsWith(base)) return fixture.respond(route, request)
     seen.push([req, url.pathname, Object.fromEntries(url.searchParams)])
+    if (req === 'GET' && (url.pathname === base + '/statement-import-proposals'
+      || url.pathname === base + '/statements/' + ids.statement + '/proposals')) return json([])
     if (req === 'GET' && url.pathname === base + '/reports/overview')
       return json({ ...sameBook, through: date, balances: [{ currency: account.currency, amount: account.amount }] })
     if (req === 'POST' && url.pathname === base + '/statements/review') {
@@ -68,11 +77,14 @@ export function bankFixture() {
           imported = true
           break
         }
-        case 'match': {
+        case 'matchGroup': {
           assert.equal(command.lineId, ids.line)
-          assert.equal(command.expectedEntryId, matched ? ids.entry : null)
+          assert.deepEqual(command.expectedEntryIds, matchedEntries.map(entry => entry.id))
           assert.ok(!closed)
-          matched = command.entryId === ids.entry
+          const next = command.entryIds
+          if (next.length === 2) assert.deepEqual(next, [transfer.id, fee.id])
+          else if (next.length) assert.deepEqual(next, [match.id])
+          matchedEntries = next.map(id => [match, transfer, fee].find(entry => entry.id === id))
           resultId = ids.line
           break
         }
@@ -107,15 +119,21 @@ export function bankFixture() {
     const filter = Object.fromEntries(url.searchParams)
     const amount = { accountId: ids.account, account: account.title, currency: 'GBP', amount: '-22.40' }
     const line = { ...amount, id: ids.line, title: 'Team printing, November', date: '2026-11-01',
-      reference: 'TEST-42', entryId: matched ? ids.entry : null, locked: closed, matched,
+      reference: 'TEST-42', locked: closed, matched,
       source: { statementId: ids.statement, endDate: date, filename: originalName, row: 2 },
-      ...(matched ? { matchedEntry: match } : {}),
+      ...(matched && { matchedEntries }),
     }
     let rows = []
     if (filter.area === 'accounts') rows = [account]
     else if (filter.area === 'reconciliation' && imported) {
       if (filter.candidateFor === ids.line && !matched) {
-        rows = [{ ...amount, date: match.date, id: match.id, title: match.description }]
+        const grouped = [transfer, fee].map(({ description, ...entry }) =>
+          ({ ...amount, ...entry, title: description }))
+        rows = filter.candidateGroup ? grouped : [
+          { ...amount, date: match.date, id: '60951f65-73f1-448a-9340-23f4ef81b0fd',
+            title: match.description, reference: otherSupplier },
+          { ...amount, date: match.date, id: match.id, title: match.description, reference: supplier },
+        ].filter(row => !filter.search || row.reference.toLowerCase().includes(filter.search.toLowerCase()))
       }
       else if (filter.statementView === 'statements') rows = [{ ...amount, id: ids.statement, title: originalName, date,
         amount: '77.60', statement: { ...statement, revision, closed, unmatched: matched ? 0 : 1, unmatchedEntries: matched ? 0 : 1,

@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FINANCE_CASH_PAGE_SIZE, type FinanceCashPage, type FinanceCashStatementInput,
   type FinanceCashStatementReview } from '@nessie/schemas/finance-cash'
@@ -26,6 +26,7 @@ export function BankStatementImport({ accountId, binding, canUse, onOpen }: {
   const [error, setError] = useState<unknown>()
   const [page, setPage] = useState(1)
   const reviewing = useRef(false)
+  const reviewHeading = useRef<HTMLSpanElement>(null)
   const [busy, setBusy] = useState(false)
   const mutation = useBankMutation(canUse)
   const reset = () => { setReviewed(undefined); setError(undefined); mutation.clear(); setPage(1) }
@@ -51,8 +52,13 @@ export function BankStatementImport({ accountId, binding, canUse, onOpen }: {
     finally { reviewing.current = false; setBusy(false) }
   }
   const result = binding?.reconcile ? reviewed?.result : undefined
+  useEffect(() => {
+    if (result) reviewHeading.current?.focus()
+  }, [result])
   const newRows = result?.rows.filter(row => !row.duplicate).length ?? 0
-  const canImport = reviewed && result && result.issues.length === 0 && newRows > 0 && !result.existingId
+  // A header without lines records a quiet period; lines that are all saved already add nothing to import.
+  const canImport = reviewed && result && result.issues.length === 0 && !result.existingId
+    && (newRows > 0 || result.rows.length === 0)
   return <>
     <form hidden={!binding?.reconcile || binding.selectedAccount?.archived} aria-busy={busy || mutation.busy}
       onSubmit={event => { void review(event) }}>
@@ -86,7 +92,8 @@ export function BankStatementImport({ accountId, binding, canUse, onOpen }: {
     </form>
     {error instanceof Error && error.message === 'fileType' ? <p role="alert">{t('bank.fileType')}</p>
       : error ? <BankFeedback error={error} /> : null}
-    {result ? <Section title={t('bank.review')} description={t('bank.reviewHelp')}>
+    {result ? <Section title={<span ref={reviewHeading} tabIndex={-1}>{t('bank.review')}</span>}
+      description={t('bank.reviewHelp')}>
       {result.existingId && !result.issues.length ? <div className="grid justify-items-start gap-2">
         <p role="status">{t('bank.alreadyImported')}</p>
         <button type="button" className="admin-button admin-button-secondary"
@@ -95,7 +102,8 @@ export function BankStatementImport({ accountId, binding, canUse, onOpen }: {
         {result.issues.map((issue, index) => <li key={index}>{issue.row
           ? t('bank.rowIssue', { row: issue.row, message: t('bank.issue.' + issue.code) })
           : t('bank.issue.' + issue.code)}</li>)}
-      </ul> : !newRows ? <p role="status">{t('bank.noNewRows')}</p> : null}
+      </ul> : !result.rows.length ? <p role="status">{t('bank.emptyStatement')}</p>
+        : !newRows ? <p role="status">{t('bank.noNewRows')}</p> : null}
       {result.rows.length > 0 ? <>
         <FinanceDataTable model={bankReviewModel(result.rows.slice((page - 1) * FINANCE_CASH_PAGE_SIZE,
           page * FINANCE_CASH_PAGE_SIZE), result.currency, i18n.language, t)} />

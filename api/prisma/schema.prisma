@@ -781,6 +781,7 @@ enum PolicyResourceType {
   finance_settlement
   finance_forecast
   finance_cash
+  finance_cash_recovery
 }
 
 enum PolicyAction {
@@ -19196,6 +19197,7 @@ model FinanceCashMutation {
   actorId   String @map("actor_id") @db.Uuid
   inputHash String @map("input_hash")
   resultId  String @map("result_id") @db.Uuid
+  recoveryRef Json? @map("recovery_ref")
   createdAt DateTime @default(now()) @map("created_at")
   book      FinanceCashBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
   payableAdjustment FinancePayableAdjustment?
@@ -19328,7 +19330,8 @@ model FinanceCashEntry {
   supplier    FinanceCashSupplier? @relation(fields: [bookId, supplierId], references: [bookId, id], onDelete: Restrict)
   receipt     FinanceCashReceipt? @relation(fields: [bookId, receiptId], references: [bookId, id], onDelete: Restrict)
   schedule    FinanceCashSchedule? @relation(fields: [accountId, scheduleId], references: [accountId, id], onDelete: Restrict)
-  matchedLine FinanceCashStatementLine?
+  matchedLineId String? @map("matched_line_id") @db.Uuid
+  matchedLine FinanceCashStatementLine? @relation(fields: [accountId, matchedLineId], references: [accountId, id], onDelete: Restrict, map: "finance_cash_entries_matched_line_fkey")
   reverses    FinanceCashEntry? @relation("CashEntryReversal", fields: [accountId, reversesId], references: [accountId, id], onDelete: Restrict, onUpdate: NoAction)
   reversedBy  FinanceCashEntry? @relation("CashEntryReversal")
   classification FinanceCashClassification?
@@ -19336,6 +19339,8 @@ model FinanceCashEntry {
   transferFee FinanceCashEntry? @relation("CashTransferFee")
   @@unique([bookId, transferFeeForId], map: "finance_cash_entries_book_fee_key")
   payableAdjustment FinancePayableAdjustment?
+  payableAllocation FinancePayableAllocation?
+  payableAllocationHistory FinancePayableAdjustment[] @relation("PayableAllocationEntry")
   @@unique([bookId, id])
   @@unique([accountId, id])
   @@unique([accountId, reversesId])
@@ -19344,6 +19349,7 @@ model FinanceCashEntry {
   @@unique([bookId, receiptId])
   @@unique([scheduleId, bookedOn])
   @@index([bookId, bookedOn, id])
+  @@index([accountId, matchedLineId])
   @@map("finance_cash_entries")
 }
 
@@ -19399,15 +19405,14 @@ model FinanceCashStatementLine {
   bookedOn    DateTime @map("booked_on") @db.Date
   description String
   amount      Decimal @db.Decimal(21, 3)
-  entryId     String? @map("entry_id") @db.Uuid
   statementId String? @map("statement_id") @db.Uuid
   sourceRow   Int? @map("source_row")
   statement   FinanceCashStatement? @relation(fields: [bookId, accountId, statementId], references: [bookId, accountId, id], onDelete: Restrict, map: "finance_cash_statement_lines_statement_scope_fkey")
   account     FinanceCashAccount @relation(fields: [bookId, accountId], references: [bookId, id], onDelete: Restrict)
-  entry       FinanceCashEntry? @relation(fields: [accountId, entryId], references: [accountId, id], onDelete: Restrict)
+  entries     FinanceCashEntry[]
   matchHistory FinanceCashBankMatchEvent[]
   @@unique([accountId, externalId])
-  @@unique([accountId, entryId])
+  @@unique([accountId, id])
   @@index([bookId, bookedOn, id])
   @@index([statementId])
   @@map("finance_cash_statement_lines")
@@ -20086,18 +20091,39 @@ model FinancePayableAdjustment {
   recordedOn  DateTime @map("recorded_on") @db.Date
   amount      Decimal @db.Decimal(21, 3)
   entryId     String? @map("entry_id") @db.Uuid
+  existingEntryId String? @map("existing_entry_id") @db.Uuid
+  reversesAllocationId String? @map("reverses_allocation_id") @db.Uuid
   reversesCreditId String? @map("reverses_credit_id") @db.Uuid
   operationKey String? @map("operation_key") @db.Uuid
   operationActorId String? @map("operation_actor_id") @db.Uuid
   bill        FinancePayableBill @relation(fields: [bookId, billId], references: [bookId, id], onDelete: Restrict)
   entry       FinanceCashEntry? @relation(fields: [bookId, entryId], references: [bookId, id], onDelete: Restrict)
+  existingEntry FinanceCashEntry? @relation("PayableAllocationEntry", fields: [bookId, existingEntryId], references: [bookId, id], onDelete: Restrict, map: "finance_payable_adjustments_allocated_entry_fkey")
+  reversesAllocation FinancePayableAdjustment? @relation("PayableAllocationReversal", fields: [bookId, billId, reversesAllocationId], references: [bookId, billId, id], onDelete: Restrict, map: "finance_payable_adjustments_allocation_reversal_fkey")
+  allocationReversal FinancePayableAdjustment? @relation("PayableAllocationReversal")
+  activeAllocation FinancePayableAllocation?
   reversesCredit FinancePayableAdjustment? @relation("PayableCreditReversal", fields: [bookId, billId, reversesCreditId], references: [bookId, billId, id], onDelete: Restrict, map: "finance_payable_adjustments_reverses_credit_fkey")
   creditReversal FinancePayableAdjustment? @relation("PayableCreditReversal")
   operation FinanceCashMutation? @relation(fields: [bookId, operationKey], references: [bookId, key], onDelete: Restrict, map: "finance_payable_adjustments_operation_fkey")
   @@unique([bookId, entryId])
   @@unique([bookId, operationKey], map: "finance_payable_adjustments_operation_key")
   @@unique([bookId, billId, id])
+  @@unique([bookId, billId, id, existingEntryId], map: "finance_payable_adjustments_allocation_source_key")
+  @@unique([bookId, billId, reversesAllocationId], map: "finance_payable_adjustments_allocation_reversal_key")
   @@unique([bookId, billId, reversesCreditId], map: "finance_payable_adjustments_credit_reversal_key")
   @@unique([bookId, billId, revision])
   @@map("finance_payable_adjustments")
+}
+
+/// Only the current claim. Retired claims remain in the immutable adjustment and its reversal.
+model FinancePayableAllocation {
+  bookId String @map("book_id") @db.Uuid
+  entryId String @map("entry_id") @db.Uuid
+  billId String @map("bill_id") @db.Uuid
+  adjustmentId String @map("adjustment_id") @db.Uuid
+  entry FinanceCashEntry @relation(fields: [bookId, entryId], references: [bookId, id], onDelete: Restrict, map: "finance_payable_allocations_entry_fkey")
+  adjustment FinancePayableAdjustment @relation(fields: [bookId, billId, adjustmentId, entryId], references: [bookId, billId, id, existingEntryId], onDelete: Restrict, map: "finance_payable_allocations_adjustment_fkey")
+  @@id([bookId, entryId])
+  @@unique([bookId, billId, adjustmentId, entryId], map: "finance_payable_allocations_adjustment_key")
+  @@map("finance_payable_allocations")
 }

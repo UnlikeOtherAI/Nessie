@@ -6,8 +6,10 @@ import type {
   PolicyResourceType,
 } from '@nessie/schemas'
 import { FINANCE_CASH_POLICY_ACTIONS } from '@nessie/schemas/finance-cash'
+import { FINANCE_CASH_RECOVERY_RESOURCE as recovery } from '@nessie/schemas/finance-cash-recovery'
 import {
   buildScopeChain,
+  checkPolicy as checkSharedPolicy,
   loadRulesForChecks,
   resolveDecision,
   type PolicyRuleRow,
@@ -17,7 +19,9 @@ import type { FinanceNativeRequirement } from './finance-native-access.js'
 
 // One evaluator owns deny/condition/approval semantics. This module discovers
 // decisions; it never replaces current native human/delegated access admission.
-export { checkPolicy } from '@nessie/team-admin'
+export const checkPolicy: typeof checkSharedPolicy = (db, actor, resourceType, action, ...options) =>
+  resourceType === recovery ? checkFinanceCashRecoveryPolicy(db, actor, action)
+    : checkSharedPolicy(db, actor, resourceType, action, ...options)
 
 const NATIVE_ACTIONS = {
   finance_issuer: ['view', 'admin'],
@@ -29,12 +33,26 @@ const NATIVE_ACTIONS = {
 } as const satisfies {
   [R in FinanceNativeRequirement['resourceType']]: readonly Extract<FinanceNativeRequirement, { resourceType: R }>['action'][]
 }
-type NativeResource = keyof typeof NATIVE_ACTIONS
+const FINANCE_ACTIONS = { ...NATIVE_ACTIONS, [recovery]: ['view'] as const }
+type NativeResource = keyof typeof FINANCE_ACTIONS
 const isNativeResource = (resource: PolicyResourceType): resource is NativeResource =>
-  Object.hasOwn(NATIVE_ACTIONS, resource)
+  Object.hasOwn(FINANCE_ACTIONS, resource)
 type PolicyCheck = { resourceType: PolicyResourceType; action: PolicyAction }
 const validNativeAction = (check: PolicyCheck) => !isNativeResource(check.resourceType)
-  || (NATIVE_ACTIONS[check.resourceType] as readonly PolicyAction[]).includes(check.action)
+  || (FINANCE_ACTIONS[check.resourceType] as readonly PolicyAction[]).includes(check.action)
+
+const teamRecoveryRules = (rows: PolicyRuleRow[], teamId: string | null | undefined) =>
+  rows.filter(row => row.scope === 'team' && row.scopeId === teamId)
+
+export async function checkFinanceCashRecoveryPolicy(
+  prisma: Pick<PrismaClient, '$queryRaw'>, actor: AuthorizedActionContext, action: PolicyAction = 'view',
+): Promise<PolicyDecision> {
+  const { organizationId, teamId } = actor.tenant
+  const chain = buildScopeChain(financePolicyActor(actor))
+  if (!teamId || action !== 'view') return resolveDecision([], chain)
+  const rules = await loadRulesForChecks(prisma, organizationId, [teamId], [recovery], ['view'])
+  return resolveDecision(teamRecoveryRules(rules.get(recovery + '|view') ?? [], teamId), chain)
+}
 
 export const checkPolicyBatch = async (
   prisma: PrismaClient,
@@ -59,7 +77,8 @@ export const checkPolicyBatch = async (
       return { allowed: false, policySource: 'none', reasonCode: 'SCOPE_NOT_AVAILABLE' }
     const rows = validNativeAction(check) ? (nativeResource ? native : ordinary)
       .get(check.resourceType + '|' + check.action) ?? [] : []
-    return resolveDecision(rows, nativeResource ? nativeChain : chain)
+    return resolveDecision(check.resourceType === recovery ? teamRecoveryRules(rows, actorContext.tenant.teamId) : rows,
+      nativeResource ? nativeChain : chain)
   })
 }
 
@@ -73,7 +92,7 @@ export const getEffectivePolicy = async (
     'agent', 'channel', 'project', 'tool', 'session', 'task',
     'review', 'approval', 'admin', 'secret', 'knowledge_space',
     'knowledge_page', 'finance_draft', 'finance_books',
-    ...Object.keys(NATIVE_ACTIONS) as NativeResource[],
+    ...Object.keys(FINANCE_ACTIONS) as NativeResource[],
   ]
   // Preserve existing discovery for other resources, including drafts/books.
   const ordinaryActions: PolicyAction[] = actions ?? [
@@ -82,7 +101,7 @@ export const getEffectivePolicy = async (
   ]
   const checks: PolicyCheck[] = allResourceTypes.flatMap(resourceType => {
     const available: readonly PolicyAction[] = isNativeResource(resourceType)
-      ? NATIVE_ACTIONS[resourceType].filter(action => !actions || actions.includes(action)) : ordinaryActions
+      ? FINANCE_ACTIONS[resourceType].filter(action => !actions || actions.includes(action)) : ordinaryActions
     return available.map(action => ({ resourceType, action }))
   })
   const decisions = await checkPolicyBatch(prisma, actorContext, checks)

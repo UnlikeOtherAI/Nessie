@@ -1,0 +1,19 @@
+import type { FastifyInstance } from 'fastify'
+import { z } from 'zod'
+import { listFinanceScheduleProposals } from '../services/finance-schedule-proposals.js'
+import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
+import type { RouteDeps } from './types.js'
+
+const target = z.object({ scheduleId: z.string().uuid().transform(value => value.toLowerCase()) }).strict()
+const empty = z.object({}).strict()
+
+/** Pending requests on one schedule; each is read and decided through the shared Finance proposal routes. */
+export function registerFinanceScheduleProposalRoutes(app: FastifyInstance, deps: RouteDeps) {
+  const run = createFinanceNativeRouteBoundary(deps)
+  app.get('/api/finance/cash/schedules/:scheduleId/proposals', (request, reply) =>
+    run(request, reply, false, actor => {
+      const params = parse(target, request.params, reply)
+      if (!params || !parse(empty, request.query, reply)) return undefined
+      return listFinanceScheduleProposals(deps.prisma, actor, params.scheduleId)
+    }))
+}

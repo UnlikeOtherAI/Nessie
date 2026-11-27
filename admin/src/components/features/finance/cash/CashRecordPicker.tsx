@@ -8,8 +8,8 @@ import { Input, Select } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 
-export function CashRecordPicker({ field, onChange, accountId, currency, excludeId, selectedOption, disabled }: {
-  field: FinanceFormField; onChange: (value: string, row?: FinanceCashRow) => void; accountId?: string
+export function CashRecordPicker({ field, onChange, currency, excludeId, selectedOption, disabled }: {
+  field: FinanceFormField; onChange: (value: string, row?: FinanceCashRow) => void
   currency?: string; excludeId?: string; selectedOption?: FinanceOption; disabled?: boolean
 }) {
   const { t, i18n } = useTranslation('finance')
@@ -17,7 +17,6 @@ export function CashRecordPicker({ field, onChange, accountId, currency, exclude
   const [page, setPage] = useState(1)
   const area = FinanceCashAreaSchema.parse(field.source)
   const query = useCashPage(area, page, search, {
-    ...(accountId && { accountId }),
     ...(area === 'accounts' && { activeOnly: 'true', ...(currency && { currency }) }),
   }, !disabled)
   const choices = query.data?.rows.filter(row => {

@@ -26,7 +26,9 @@
     "steps": [
       "Öffnen Sie <strong>Finanzen</strong> › <strong>Konten</strong> und wählen Sie <strong>Konto hinzufügen</strong>. Geben Sie Name, Währung, Eröffnungsdatum und Eröffnungssaldo ein. Verwenden Sie für neue Buchungen ein aktives Konto.",
       "Öffnen Sie ein Konto, um seine Transaktionen zu prüfen. Stellen Sie <strong>Bis</strong> ein, um den Saldo zum jeweiligen Buchungsdatum anzuzeigen. Wählen Sie <strong>Konto verwalten</strong>, um es umzubenennen, zu archivieren oder wieder zu aktivieren. Beenden Sie vor dem Archivieren alle verbleibenden Zeitpläne. Das Konto behält seinen Verlauf und seinen Saldo.",
-      "Öffnen Sie die gewünschte Buchung über das Konto oder über <strong>Transaktionen</strong> und korrigieren Sie sie. Heben Sie zuerst jede Zuordnung zu einem Kontoauszug auf und prüfen Sie bei einer Umbuchung beide Konten. Wählen Sie <strong>Buchung stornieren</strong> oder <strong>Umbuchung stornieren</strong> und geben Sie Datum und Grund ein. Die Stornierung einer Umbuchung gleicht beide Buchungen durch gegenläufige Einträge aus. Stammt die Transaktion aus einem Beleg, öffnen Sie den Beleg, um ihn zu korrigieren."
+      "Öffnen Sie die gewünschte Buchung über das Konto oder über <strong>Transaktionen</strong> und korrigieren Sie sie. Heben Sie zuerst jede Zuordnung zu einem Kontoauszug auf und prüfen Sie bei einer Umbuchung beide Konten. Wählen Sie <strong>Buchung stornieren</strong> oder <strong>Umbuchung stornieren</strong> und geben Sie Datum und Grund ein. Die Stornierung einer Umbuchung gleicht beide Buchungen durch gegenläufige Einträge aus. Stammt die Transaktion aus einem Beleg, öffnen Sie den Beleg, um ihn zu korrigieren.",
+      "Prüfen Sie Anfragen verbundener Programme unter <strong>Freigaben für das Kassenbuch</strong>.",
+      "Öffnen Sie <strong>Finanzen</strong> › <strong>Transaktionen</strong> › <strong>Finanzvorgang nachschlagen</strong> und geben Sie den ursprünglichen Vorgangsschlüssel ein. Sie brauchen die Berechtigung zum Nachschlagen im ausgewählten Team und Leserechte für den zugehörigen Datensatz."
     ]
   },
   "financeCategories": {
@@ -42,7 +44,8 @@
     "steps": [
       "Öffnen Sie <strong>Finanzen</strong> › <strong>Belege</strong>. Fügen Sie bei Bedarf den Lieferanten hinzu, wählen Sie dann <strong>Beleg hinzufügen</strong> und hängen Sie das Originaldokument als PDF, JPEG oder PNG mit bis zu 5 MiB an. Geben Sie den auf dem Beleg angegebenen Betrag und die Währung ein. Sie können auch beim Hinzufügen des Belegs einen Vorschlag anfordern.",
       "Öffnen Sie den gespeicherten Beleg und wählen Sie <strong>Ausgabe erfassen</strong>. Wählen Sie ein aktives Konto in der Währung des Belegs und geben Sie das tatsächliche Zahlungsdatum ein. Das Original können Sie über den Beleg herunterladen.",
-      "Um einen verbuchten Beleg zu korrigieren, heben Sie zuerst jede Zuordnung zum Kontoauszug für die zugehörige Transaktion auf. Öffnen Sie den Beleg, wählen Sie <strong>Beleg stornieren</strong> und geben Sie einen Grund und das Korrekturdatum an. Das Original und die Korrektur bleiben im <strong>Belegverlauf</strong> erhalten."
+      "Um einen verbuchten Beleg zu korrigieren, heben Sie zuerst jede Zuordnung zum Kontoauszug für die zugehörige Transaktion auf. Öffnen Sie den Beleg, wählen Sie <strong>Beleg stornieren</strong> und geben Sie einen Grund und das Korrekturdatum an. Das Original und die Korrektur bleiben im <strong>Belegverlauf</strong> erhalten.",
+      "Prüfen Sie Anfragen verbundener Programme unter <strong>Freigaben für das Kassenbuch</strong>."
     ],
     "after": [
       "Die Administration kann getrennte Berechtigungen zum Hinzufügen und Bearbeiten von Belegen, zum Erfassen von Ausgaben und zum Stornieren von Belegen vergeben. Wenn Finanzen anbietet, einen doppelten Beleg erneut zu öffnen, öffnet sich der von Ihnen hochgeladene Beleg.",
@@ -62,10 +65,13 @@
   "financeSupplierBills": {
     "title": "Lieferantenrechnungen und Zahlungen nachverfolgen",
     "steps": [
+      "Verwenden Sie für jeden Lieferanten mit demselben Namen eine eigene Referenz.",
       "Öffnen Sie <strong>Finanzen</strong> › <strong>Lieferanten</strong>, wählen Sie den Lieferanten und verwenden Sie <strong>Rechnung speichern</strong>. Geben Sie die Rechnungsdaten ein und speichern Sie. Um das Original zusammen mit der Rechnung aufzubewahren, wählen Sie einen nicht festgeschriebenen <strong>Ursprungsbeleg</strong> mit demselben Betrag und derselben Währung. Er muss denselben Lieferanten nennen oder ohne Lieferanten sein. Öffnen Sie den Ursprungsbeleg, um das Original herunterzuladen.",
       "Öffnen Sie die gespeicherte Rechnung unter <strong>Lieferantenrechnungen</strong>. Um den offenen Betrag zu verringern, wählen Sie <strong>Lieferantengutschrift erfassen</strong> und geben eine Gutschrift bis zur Höhe des offenen Betrags ein. Für bereits geleistete Zahlungen wählen Sie <strong>Bereits geleistete Zahlung erfassen</strong> und ein aktives Konto in der Währung der Rechnung. Sie können eine Teilzahlung erfassen. Beim Speichern wird eine ausgehende Kassenbuchung hinzugefügt.",
       "Um eine Zahlungsbuchung zu korrigieren, entfernen Sie zuerst jede Bankzuordnung aus deren Kassenbuchung. Wählen Sie in der Lieferantenrechnung <strong>Zahlungsbuchung stornieren</strong>, geben Sie eine Begründung ein und verwenden Sie ein Datum in einem offenen Zeitraum. Zahlung und Korrektur bleiben im Verlauf der Rechnung erhalten.",
-      "Korrigieren Sie eine Gutschrift im Rechnungsverlauf mit <strong>Lieferantengutschrift stornieren</strong>. Stornieren Sie vor der Rechnung alle zugehörigen Zahlungen und Gutschriften. Wählen Sie dann <strong>Lieferantenrechnung stornieren</strong>. Rechnung, Beleg und Verlauf bleiben erhalten."
+      "Korrigieren Sie eine Gutschrift im Rechnungsverlauf mit <strong>Lieferantengutschrift stornieren</strong>. Stornieren Sie vor der Rechnung alle zugehörigen Zahlungen und Gutschriften. Wählen Sie dann <strong>Lieferantenrechnung stornieren</strong>. Rechnung, Beleg und Verlauf bleiben erhalten.",
+      "Wenn ein verbundenes Programm eine Änderung vorschlägt, öffnen Sie den Lieferanten oder die Rechnung. Prüfen Sie die Beträge und die Kontobewegung und geben Sie den Vorschlag frei oder lehnen Sie ihn ab.",
+      "Verknüpfen Sie die erfasste Abbuchung mit der Rechnung. Beim Lösen der Verknüpfung bleibt die ursprüngliche Buchung erhalten."
     ]
   },
   "financeBank": {
@@ -75,7 +81,8 @@
       "Verwenden Sie die Spalten <code>reference,date,description,amount</code>, Datumsangaben im Format <code>YYYY-MM-DD</code> und Beträge mit Dezimalpunkt. Verwenden Sie positive Beträge für Zahlungseingänge und negative Beträge für Zahlungsausgänge.",
       "Wählen Sie <strong>Import prüfen</strong> und kontrollieren Sie ungültige, doppelte oder widersprüchliche Zeilen. Korrigieren Sie Fehler in der CSV-Datei und wiederholen Sie den Import. Öffnen Sie eine nicht zugeordnete Zeile und wählen Sie <strong>Buchung zuordnen</strong> für eine Buchung im selben Konto mit demselben vorzeichenbehafteten Betrag.",
       "Wählen Sie <strong>Kontoauszug abschließen</strong>, sobald alle Zeilen und Transaktionen bis zum Enddatum zugeordnet sind und die Salden übereinstimmen. Für eine Korrektur verwenden Sie <strong>Kontoauszug erneut öffnen</strong> beim zuletzt abgeschlossenen Auszug und geben Sie einen Grund an. Sie können dessen Verlauf einsehen und das aufbewahrte Original herunterladen.",
-      "Öffnen Sie eine Zeile des Kontoauszugs. Im Zuordnungsverlauf finden Sie die Transaktionen vor und nach der Änderung, die Benutzer-ID und den Änderungszeitpunkt."
+      "Öffnen Sie eine Zeile des Kontoauszugs. Im Zuordnungsverlauf finden Sie die Transaktionen vor und nach der Änderung, die Benutzer-ID und den Änderungszeitpunkt.",
+      "Öffnen Sie den Link zum Vorschlag aus dem verbundenen Programm. Prüfen Sie die Buchungszeilen oder Salden und bestätigen Sie die Änderung oder lehnen Sie sie ab."
     ]
   },
   "financeTemplates": {
@@ -94,7 +101,8 @@
     "steps": [
       "Öffnen Sie <strong>Finanzen</strong> › <strong>Geplante Buchungen</strong> › <strong>Neuer Zeitplan</strong>. Wählen Sie ein aktives Konto und geben Sie für Zahlungseingänge einen positiven Betrag oder für Zahlungsausgänge einen negativen Betrag ein.",
       "Legen Sie Rhythmus und erstes Datum fest. Sie können den Zeitplan an einem Datum oder nach einer bestimmten Anzahl von Terminen enden lassen. Prüfen Sie vor dem Speichern <strong>Nächste Termine</strong>.",
-      "Wenn eine Buchung fällig ist, wählen Sie <strong>Buchung erfassen</strong> und bestätigen Sie den tatsächlichen Betrag und die Beschreibung, um sie zu verbuchen, oder wählen Sie <strong>Buchung überspringen</strong>. Mit den Steuerelementen des Zeitplans bearbeiten Sie künftige Buchungen, pausieren, fortsetzen oder den Zeitplan abbrechen. Beim Fortsetzen wählen Sie, ob verpasste Termine geprüft oder übersprungen werden sollen."
+      "Wenn eine Buchung fällig ist, wählen Sie <strong>Buchung erfassen</strong> und bestätigen Sie den tatsächlichen Betrag und die Beschreibung, um sie zu verbuchen, oder wählen Sie <strong>Buchung überspringen</strong>. Mit den Steuerelementen des Zeitplans bearbeiten Sie künftige Buchungen, pausieren, fortsetzen oder den Zeitplan abbrechen. Beim Fortsetzen wählen Sie, ob verpasste Termine geprüft oder übersprungen werden sollen.",
+      "Eine verbundene App kann Sie bitten, eine fällige Buchung zu erfassen. Öffnen Sie den Zeitplan aus der Anfrage und prüfen Sie Datum, Konten und Beträge vor Ihrer Entscheidung. Die abgeschlossene Anfrage verlinkt zur erfassten Transaktion."
     ]
   },
   "financeCashReports": {

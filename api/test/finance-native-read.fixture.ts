@@ -19,7 +19,7 @@ const hash = (value: unknown) => createHash('sha256').update(JSON.stringify(valu
 type Amounts = [string, string, string]
 /** Number and finalize documents through the same selected-team services the reader consumes. */
 export async function nativeReadFixture(t: TestContext, registered = true,
-  options: { authorityLifetimeSeconds?: number } = {}) {
+  options: Parameters<typeof createFinanceDraftFixture>[0] = {}) {
   const f = await createFinanceDraftFixture(options); t.after(f.close)
   const client = new Client({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 3000 })
   await client.connect(); t.after(async () => { await client.query('ROLLBACK'); await client.end() })

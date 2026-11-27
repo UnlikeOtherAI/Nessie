@@ -26,7 +26,9 @@
     "steps": [
       "Open <strong>Financiën</strong> › <strong>Rekeningen</strong> en kies <strong>Rekening toevoegen</strong>. Vul de naam, valuta, openingsdatum en het beginsaldo in. Gebruik voor nieuwe boekingen een actieve rekening.",
       "Open een rekening om de transacties te bekijken. Stel <strong>Tot en met</strong> in om het saldo op die boekingsdatum te zien. Kies <strong>Rekening beheren</strong> om de rekening te hernoemen, te archiveren of weer te activeren. Beëindig de resterende schema's voordat je archiveert. De rekening behoudt haar geschiedenis en saldo.",
-      "Open vanuit de rekening of via <strong>Transacties</strong> de boeking die je wilt corrigeren. Verwijder eerst een eventuele koppeling met een bankafschrift en controleer bij een overboeking beide rekeningen. Kies <strong>Transactie storneren</strong> of <strong>Overboeking storneren</strong> en vul de datum en reden in. Bij het storneren van een overboeking worden beide boekingen gecompenseerd. Komt de transactie uit een bon, open dan de bon om die te corrigeren."
+      "Open vanuit de rekening of via <strong>Transacties</strong> de boeking die je wilt corrigeren. Verwijder eerst een eventuele koppeling met een bankafschrift en controleer bij een overboeking beide rekeningen. Kies <strong>Transactie storneren</strong> of <strong>Overboeking storneren</strong> en vul de datum en reden in. Bij het storneren van een overboeking worden beide boekingen gecompenseerd. Komt de transactie uit een bon, open dan de bon om die te corrigeren.",
+      "Beoordeel aanvragen van gekoppelde programma’s onder <strong>Kasboekgoedkeuringen</strong>.",
+      "Open <strong>Financiën</strong> › <strong>Transacties</strong> › <strong>Financiële bewerking opzoeken</strong> en voer de oorspronkelijke bewerkingssleutel in. Je hebt in het geselecteerde team toestemming nodig voor herstel van bewerkingen en inzage in het bijbehorende record."
     ]
   },
   "financeCategories": {
@@ -42,7 +44,8 @@
     "steps": [
       "Open <strong>Financiën</strong> › <strong>Bonnen</strong>. Voeg indien nodig de leverancier toe, kies daarna <strong>Bon toevoegen</strong> en voeg het origineel als PDF, JPEG of PNG toe, tot 5 MiB. Vul het bedrag en de valuta in zoals die op de bon staan. Je kunt ook een suggestie vragen wanneer je de bon toevoegt.",
       "Open de opgeslagen bon en kies <strong>Uitgave boeken</strong>. Selecteer een actieve rekening in de valuta van de bon en vul de werkelijke betaaldatum in. Je kunt het origineel downloaden via de bon.",
-      "Om een geboekte bon te corrigeren, verwijder je eerst de koppeling met een bankafschriftregel bij de transactie. Open de bon, kies <strong>Bon ongeldig maken</strong> en geef een reden en correctiedatum op. Het origineel en de correctie blijven staan in de <strong>Bongeschiedenis</strong>."
+      "Om een geboekte bon te corrigeren, verwijder je eerst de koppeling met een bankafschriftregel bij de transactie. Open de bon, kies <strong>Bon ongeldig maken</strong> en geef een reden en correctiedatum op. Het origineel en de correctie blijven staan in de <strong>Bongeschiedenis</strong>.",
+      "Beoordeel aanvragen van gekoppelde programma’s onder <strong>Kasboekgoedkeuringen</strong>."
     ],
     "after": [
       "Een beheerder kan afzonderlijke rechten geven voor het toevoegen en bewerken van bonnen, het boeken van uitgaven en het ongeldig maken van bonnen. Wanneer Financiën aanbiedt een duplicaat opnieuw te openen, wordt de bon geopend die je zelf hebt geüpload.",
@@ -62,10 +65,13 @@
   "financeSupplierBills": {
     "title": "Leverancierfacturen en betalingen bijhouden",
     "steps": [
+      "Gebruik een unieke referentie voor elke leverancier met dezelfde naam.",
       "Open <strong>Financiën</strong> › <strong>Leveranciers</strong>, kies de leverancier en gebruik <strong>Factuur opslaan</strong>. Vul de factuurgegevens in en sla op. Om het origineel bij de factuur te bewaren, kies je een niet-geboekte <strong>Bron-bon</strong> met hetzelfde bedrag en dezelfde valuta. Die moet dezelfde leverancier vermelden of de leverancier leeg laten. Open de bron-bon om het origineel te downloaden.",
       "Open de opgeslagen factuur in <strong>Leverancierfacturen</strong>. Om het bedrag dat je verschuldigd bent te verlagen, kies je <strong>Leveranciers-creditering registreren</strong> en vul je een creditering in tot het openstaande bedrag. Voor geld dat je al hebt betaald, kies je <strong>Reeds gedane betaling registreren</strong> en selecteer je een actieve rekening in de valuta van de factuur. Je kunt ook een gedeeltelijke betaling registreren. Bij opslaan wordt een uitgaande kasboeking toegevoegd.",
       "Om een betalingsregistratie te corrigeren, verwijder je eerst de eventuele bankkoppeling van de kasboeking. Kies in de leverancierfactuur <strong>Betalingsregistratie tegenboeken</strong>, geef een reden op en gebruik een datum in een open periode. De betaling en de correctie blijven zichtbaar in de factuurgeschiedenis.",
-      "Corrigeer een leverancierscredit door <strong>deze in de factuurgeschiedenis terug te draaien</strong>. Draai de bijbehorende betalingen en crediteringen terug voordat je <strong>de factuur annuleert</strong>. De factuur, het originele bewijsstuk en de geschiedenis blijven bewaard."
+      "Corrigeer een leverancierscredit door <strong>deze in de factuurgeschiedenis terug te draaien</strong>. Draai de bijbehorende betalingen en crediteringen terug voordat je <strong>de factuur annuleert</strong>. De factuur, het originele bewijsstuk en de geschiedenis blijven bewaard.",
+      "Wanneer een gekoppeld programma een wijziging voorstelt, open je de leverancier of factuur. Controleer de bedragen en eventuele geldbewegingen en keur het voorstel goed of wijs het af.",
+      "Koppel een geboekte afschrijving aan de factuur. Bij het ontkoppelen blijft de oorspronkelijke boeking behouden."
     ]
   },
   "financeBank": {
@@ -75,7 +81,8 @@
       "Gebruik de kolommen <code>reference,date,description,amount</code>, datums in <code>YYYY-MM-DD</code> en bedragen met een decimaalpunt. Gebruik positieve bedragen voor inkomend geld en negatieve bedragen voor uitgaand geld.",
       "Kies <strong>Import controleren</strong> en controleer ongeldige, dubbele of conflicterende regels. Corrigeer fouten in het CSV-bestand en probeer de import opnieuw. Open een niet-gekoppelde regel en kies <strong>Transactie koppelen</strong> voor een boeking op dezelfde rekening met hetzelfde bedrag en hetzelfde plus- of minteken.",
       "Kies <strong>Afschrift afsluiten</strong> zodra alle regels en transacties tot en met de einddatum zijn gekoppeld en de saldi overeenkomen. Om te corrigeren, gebruik je <strong>Afschrift heropenen</strong> bij het laatst afgesloten afschrift en vul je een reden in. Je kunt de geschiedenis bekijken en het bewaarde origineel downloaden.",
-      "Open een afschriftregel en bekijk in de koppelgeschiedenis de transacties vóór en na de wijziging, de gebruikers-ID en het tijdstip van de wijziging."
+      "Open een afschriftregel en bekijk in de koppelgeschiedenis de transacties vóór en na de wijziging, de gebruikers-ID en het tijdstip van de wijziging.",
+      "Open de link naar het voorstel van het gekoppelde programma. Controleer de afschriftregels of saldi en keur de wijziging daarna goed of wijs die af."
     ]
   },
   "financeTemplates": {
@@ -94,7 +101,8 @@
     "steps": [
       "Open <strong>Financiën</strong> › <strong>Geplande boekingen</strong> › <strong>Nieuw schema</strong>. Kies een actieve rekening en vul een positief bedrag in voor inkomend geld of een negatief bedrag voor uitgaand geld.",
       "Stel de frequentie en de eerste datum in. Je kunt het schema op een datum laten eindigen of na een aantal herhalingen. Controleer <strong>Volgende voorkomens</strong> voordat je opslaat.",
-      "Wanneer een boeking verschuldigd is, kies <strong>Boeking vastleggen</strong> en bevestig het werkelijke bedrag en de omschrijving om te boeken, of kies <strong>Boeking overslaan</strong>. Gebruik de schemabediening om toekomstige boekingen te wijzigen, het schema te pauzeren, te hervatten of te annuleren. Bij het hervatten kies je of gemiste data gecontroleerd of overgeslagen worden."
+      "Wanneer een boeking verschuldigd is, kies <strong>Boeking vastleggen</strong> en bevestig het werkelijke bedrag en de omschrijving om te boeken, of kies <strong>Boeking overslaan</strong>. Gebruik de schemabediening om toekomstige boekingen te wijzigen, het schema te pauzeren, te hervatten of te annuleren. Bij het hervatten kies je of gemiste data gecontroleerd of overgeslagen worden.",
+      "Een gekoppelde app kan je vragen een vervallen boeking vast te leggen. Open de planning vanuit het verzoek en controleer de datum, rekeningen en bedragen voordat je beslist. Via het voltooide verzoek open je de geboekte transactie."
     ]
   },
   "financeCashReports": {
