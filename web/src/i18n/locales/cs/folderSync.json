@@ -39,7 +39,7 @@
         "<strong>Spreadsheety</strong> se stávají soubory .xlsx z jejich poslední uložené verze a na počítači jsou jen pro čtení. Upravujte je v Nessie."
       ],
       "after": [
-        "Nezkopírují se: vlastní dokumenty agentů, dokumenty, které jste s vámi sdíleli jednotlivě, archivované dokumenty, odkazy a zkratky a soubory větší než 5 GB. Zcela nový spreadsheet se objeví, až se uloží jeho první verze."
+        "Složka vynechává vlastní dokumenty agentů, dokumenty, které můžete číst jen přes individuální sdílení, archivované dokumenty, odkazy, zástupce, wireframy a soubory větší než 5 GB. Změny tabulek se do složky dostanou při uložení další verze."
       ]
     },
     "decide": {
@@ -48,12 +48,20 @@
         "Synchronizace většinu věcí vyřeší sama. Když to nejde, stránka Synchronizace ukáže <strong>Potřebuje vás</strong> a poznámka v Dokumentech říká, že synchronizace potřebuje vaši reakci."
       ],
       "items": [
-        "<strong>Potřebuje vaše rozhodnutí</strong> — soubor se změnil na obou místech najednou. Obě verze se uchovají. Stiskněte <strong>Ponechat mou</strong>, <strong>Ponechat Nessie</strong>, nebo <strong>Otevřít dokument</strong>, chcete-li se nejdřív podívat.",
-        "<strong>Smazání čekající na vás</strong> — na počítači bylo najednou smazáno mnoho souborů. Nessie je ponechá, dokud nezvolíte <strong>Vrátit soubory zpět</strong>, nebo <strong>Smazat i v Nessie</strong>.",
-        "<strong>Poznámky ze synchronizace</strong> — co synchronizace vyřešila sama, například úprava souboru určeného jen pro čtení, který vedle něj zůstal. Až jednu přečtete, stiskněte <strong>Zavřít</strong>."
+        "<strong>Vyžaduje vaše rozhodnutí</strong> — pokud změny na obou stranách nelze sloučit, verze Nessie zůstane na původní cestě a vaše úprava se uloží jako konfliktní kopie. Pomocí <strong>Otevřít dokument</strong> zkontrolujte verzi Nessie a potom zvolte <strong>Ponechat moji</strong> nebo <strong>Ponechat Nessie</strong>.",
+        "<strong>Poznámky ze synchronizace</strong> — zkontrolujte, co synchronizace provedla. Pokud v počítači upravíte soubor jen pro čtení, synchronizace vrátí původní soubor a vaši úpravu ponechá vedle něj. Po přečtení poznámku zavřete stisknutím <strong>Zavřít</strong>."
       ],
       "after": [
         "Nessie Computer má pro tato rozhodnutí vlastní seznam <strong>Soubory ke kontrole</strong> a soubory, které synchronizace odstranila, uchovává 30 dní pod <strong>Smazané soubory</strong>."
+      ]
+    },
+    "deletions": {
+      "title": "Smažte soubory ze synchronizované složky",
+      "text": [
+        "Smazání synchronizovaného souboru, který můžete upravovat, ho může také archivovat v Nessie. Chcete-li odstranit místní kopie a ponechat dokumenty v Nessie, před mazáním kopií použijte <strong>Vypnout</strong>."
+      ],
+      "after": [
+        "Pokud smažete mnoho souborů najednou, zkontrolujte na stránce <strong>Synchronizace</strong> položku <strong>Čekající odstranění</strong>. Volbou <strong>Vrátit soubory</strong> obnovíte místní soubory nebo volbou <strong>Smazat i v Nessie</strong> dávku potvrdíte."
       ]
     },
     "stop": {
