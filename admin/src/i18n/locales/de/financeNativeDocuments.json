@@ -94,15 +94,6 @@
     "unknown": "Bis zu diesem Stichtag ist kein gespeicherter Beleg sichtbar. Der Vorgang kann noch abgeschlossen werden; bewahren Sie den ursprünglichen Versuch auf.",
     "readOnly": "Dies prüft nur den ursprünglichen Vorgang. Es wiederholt keine Finanzaktion und ersetzt keinen Beleg."
   },
-  "help": {
-    "title": "Native Dokumente lesen",
-    "history": "Dokumentnamen, Adressen und angenommene Beträge sind historische Nachweise. Diese Ansicht lädt keine aktuellen CRM-Profile.",
-    "invoice": "Offen bedeutet erfasster Bruttobetrag abzüglich aktiver Zahlungseingangs- und Gutschriftzuordnungen. Rückgängig gemachte Zuordnungen sind am gewählten Stichtag ausgeschlossen.",
-    "credit": "Eine Gutschrift korrigiert eine ursprüngliche Rechnung. Ausstellen, Zuordnen und Erfassen einer Erstattung sind getrennte Schritte.",
-    "association": "Die geprüfte Zuordnung ändert den Listenplatz eines Dokuments. Sie überträgt weder die ursprüngliche Schuld noch nutzbaren Wert auf einen anderen Kunden.",
-    "delivery": "Vorbereitung, Ausstellerdownload und Kundenverfügbarkeit sind unterschiedliche Tatsachen. Diese Lesevorgänge belegen weder rechtliche Zustellung noch steuerliche Anerkennung.",
-    "recovery": "Ein fehlender oder verweigerter Belegabruf hebt einen gespeicherten Vorgang nicht auf. Behalten Sie den ursprünglichen Schlüssel und nutzen Sie die unterstützte Wiederherstellung."
-  },
   "disputes": {
     "title": "Erfasste Streitfälle",
     "coverage": "Aktuell in Nessie erfasste Streitfälle zu dieser Rechnung.",

@@ -6,6 +6,7 @@
       "<strong>Demo dengan contoh data</strong> adalah tur 547 layar dengan data fiktif. Di buku kas tim, Anda mencatat uang yang sudah berpindah. Bahkan entri transfer hanya mencatat perpindahan dalam pembukuan Anda."
     ],
     "items": [
+      "<financeClientBalance>Periksa saldo klien</financeClientBalance>",
       "<financeAccounts>Tinjau akun dan koreksi transaksi</financeAccounts>",
       "<financeCategories>Beri kategori dan tag pada transaksi</financeCategories>",
       "<financeReceipts>Simpan dan posting kwitansi pengeluaran</financeReceipts>",
@@ -72,7 +73,7 @@
   "financeBank": {
     "title": "Rekonsiliasi rekening koran bank",
     "steps": [
-      "Buka <strong>Keuangan</strong> › <strong>Rekonsiliasi bank</strong> › <strong>Impor rekening koran</strong>. Pilih akun, masukkan tanggal akhir rekening koran dan saldo penutup bank, lalu lampirkan berkas CSV UTF-8 asli.",
+      "Buka <strong>Keuangan</strong> › <strong>Rekonsiliasi bank</strong> › <strong>Impor rekening koran</strong>. Pilih akun, masukkan tanggal akhir rekening koran dan saldo penutup bank, lalu lampirkan berkas CSV UTF-8 asli. Anda juga bisa membuka rekening dari <strong>Akun</strong>, lalu memilih <strong>Rekonsiliasi bank</strong>. Rekening yang sama tetap dipilih selama impor dan saat Anda kembali.",
       "Gunakan kolom <code>reference,date,description,amount</code>, tanggal dalam format <code>YYYY-MM-DD</code>, dan jumlah dengan titik desimal. Gunakan nilai positif untuk uang masuk dan nilai negatif untuk uang keluar.",
       "Pilih <strong>Tinjau impor</strong> dan periksa baris yang tidak valid, duplikat, atau bertentangan. Perbaiki kesalahan dalam CSV lalu coba impor lagi. Buka baris yang belum cocok dan pilih <strong>Cocokkan transaksi</strong> untuk entri dalam akun yang sama dengan jumlah bertanda yang sama.",
       "Pilih <strong>Tutup rekening koran</strong> setelah semua baris dan transaksi hingga tanggal akhir telah dicocokkan dan saldonya sesuai. Untuk membuat koreksi, gunakan <strong>Buka kembali rekening koran</strong> pada rekening koran tertutup terbaru lalu masukkan alasannya. Anda dapat meninjau riwayatnya dan mengunduh berkas asli yang tersimpan.",
@@ -99,6 +100,7 @@
     ]
   },
   "financeCashReports": {
+    "text": ["Ekspor baru mencakup saldo kas awal dan akhir periode. Pembalikan memakai kurs pada tanggal entri awal. Batas waktu piutang mengikuti zona waktu laporan."],
     "title": "Tinjau laporan kas dan bekukan ekspor akuntan",
     "steps": [
       "Di <strong>Keuangan</strong>, temukan <strong>Saldo kas</strong> dan pilih <strong>Laporan</strong>. Atur <strong>Dari</strong> dan <strong>Hingga</strong>, pilih mata uang pelaporan secara opsional, lalu pilih <strong>Terapkan periode</strong>.",
@@ -109,6 +111,12 @@
     "after": [
       "Ekspor mencakup rincian rekening koran bank yang berakhir pada periode yang dipilih beserta tautan ke dokumen aslinya. Ekspor juga mencakup piutang dan tagihan pemasok hingga tanggal akhir, jika tersedia. Ekspor mencantumkan bagian apa pun yang tidak dapat disertakan. Untuk mengunduh ekspor tersimpan yang berisi piutang, Anda memerlukan akses ke catatan tersebut.",
       "Untuk tim yang memiliki piutang tercatat, Anda dapat membekukan ekspor sebelum menambahkan akun kas. Anda memerlukan izin untuk melihat dan membuat catatan kas serta membaca piutang tim."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Laporan akuntansi",
+    "text": [
+      "Buka Keuangan → Laporan → Laporan akuntansi dan pilih periode. Buka akun untuk melihat entri jurnal yang membentuk saldonya. Laporan dan unduhan mencakup entri yang telah dibukukan hingga nomor urut yang ditampilkan."
     ]
   },
   "financeReporting": {
@@ -132,12 +140,22 @@
       "Untuk mengirim PDF yang sudah tetap dari persiapan bernomor melalui email, pilih <strong>Kirim PDF melalui email</strong> pada tanggal terbit dokumen (UTC). Pilih kotak surat Mail yang dibagikan dengan tim, lalu periksa penerima, PDF, dan pesan yang tersimpan. Pilih <strong>Tinjau email</strong>, lalu <strong>Kirim email</strong>. Jika hasilnya belum jelas, pilih <strong>Periksa status pengiriman</strong>. Penerimaan oleh server Mail mencatat bukti pengiriman. Kembali ke persiapan untuk memastikan faktur telah diterbitkan."
     ]
   },
+  "financeClientBalance": {
+    "title": "Periksa saldo klien",
+    "text": [
+      "Buka <strong>Klien</strong>, pilih klien, lalu buka <strong>Keuangan</strong>.",
+      "<strong>Saldo faktur</strong> menunjukkan jumlah yang masih terutang atas faktur yang sudah diterbitkan. <strong>Saldo bersih</strong> menguranginya dengan sisa dana yang belum dialokasikan dari penerimaan dan kredit tercatat untuk debitur yang sama. Setiap mata uang ditampilkan terpisah. Saldo bersih negatif berarti klien mempunyai saldo kredit. Jika catatan yang diperlukan tidak tersedia, saldo bersih tidak dapat ditampilkan.",
+      "Faktur terbuka sebesar 120 GBP dan penerimaan tercatat sebesar 50 GBP yang belum dialokasikan untuk debitur yang sama menghasilkan saldo faktur 120 GBP dan saldo bersih 70 GBP.",
+      "Lihat bagian <strong>Jadwal jatuh tempo kontraktual</strong> untuk memeriksa tunggakan. Jika jumlah tercatat hanya memungkinkan satu pembagian antara bagian yang disengketakan dan yang tidak, bagian yang tidak disengketakan dan sudah lewat jatuh tempo ditampilkan sebagai tunggakan. Jika ada beberapa kemungkinan, pembagian sisa saldo tetap belum dapat ditentukan."
+    ]
+  },
   "financePayments": {
     "title": "Terapkan pembayaran dan lacak faktur yang disengketakan",
     "steps": [
       "Di <strong>Keuangan</strong> › <strong>Penerimaan dan pengembalian dana yang dicatat</strong>, pilih <strong>Catat uang yang diterima</strong> untuk uang yang sudah diterima. Masukkan debitur asli, jumlah, mata uang, dan tanggal, lalu identifikasi rekening koran atau tanda terima asli. Tinjau dan konfirmasi catatan tersebut.",
       "Buka tanda terima dan pilih <strong>Alokasikan ke faktur</strong>. Pilih faktur yang diterbitkan beserta jumlahnya. Untuk mengoreksi alokasi, pilih <strong>Balikkan seluruh alokasi</strong>, lalu buat alokasi baru jika diperlukan. Gunakan <strong>Catat pengembalian dana yang teramati</strong> untuk dana yang sebelumnya dikembalikan dari jumlah yang belum dialokasikan.",
       "Buka faktur yang diterbitkan di <strong>Faktur</strong>. Pilih <strong>Catat sengketa</strong> dan masukkan jumlah, tanggal, alasan, dan sumbernya. Setelah sengketa diselesaikan, pilih <strong>Selesaikan sengketa</strong> dan catat tanggal penyelesaian, alasan, serta sumbernya.",
+      "Di <strong>Keuangan</strong> › <strong>Penerimaan dan pengembalian dana yang dicatat</strong>, tinjau permintaan yang tertunda untuk mencatat dana yang diterima, menerapkan pembayaran atau kredit ke faktur, membalikkan seluruh alokasi, atau mencatat pengembalian dana yang sudah terjadi. Periksa debitur, jumlah, dan tanggal, lalu konfirmasi atau tolak permintaan. Jika buku besar berubah, minta peninjauan ulang.",
       "<strong>Jadwal kontrak</strong> di <strong>Keuangan</strong> menggunakan tanggal jatuh tempo, alokasi, dan sengketa yang tercatat untuk menunjukkan apa yang harus dibayar. Jadwal ini menampilkan tanggal dan jumlah yang disepakati."
     ]
   },

@@ -6,6 +6,7 @@
       "<strong>Demo med eksempelposter</strong> er en rundvisning på 547 skærmbilleder med fiktive data. I teamets kassebog registrerer du penge, der allerede er flyttet. Selv en overførselspostering registrerer blot bevægelsen i dine bøger."
     ],
     "items": [
+      "<financeClientBalance>Se en kundes saldo</financeClientBalance>",
       "<financeAccounts>Gennemgå konti og ret transaktioner</financeAccounts>",
       "<financeCategories>Kategorisér og mærk transaktioner</financeCategories>",
       "<financeReceipts>Registrér og bogfør en udgiftskvittering</financeReceipts>",
@@ -72,7 +73,7 @@
   "financeBank": {
     "title": "Afstem et kontoudtog",
     "steps": [
-      "Åbn <strong>Økonomi</strong> › <strong>Bankafstemning</strong> › <strong>Importér kontoudtog</strong>. Vælg konto, angiv kontoudtogets slutdato og bankens afsluttende saldo, og vedhæft den originale UTF-8-CSV-fil.",
+      "Åbn <strong>Økonomi</strong> › <strong>Bankafstemning</strong> › <strong>Importér kontoudtog</strong>. Vælg konto, angiv kontoudtogets slutdato og bankens afsluttende saldo, og vedhæft den originale UTF-8-CSV-fil. Du kan også åbne kontoen under <strong>Konti</strong> og vælge <strong>Bankafstemning</strong>. Den samme konto forbliver valgt under importen, og når du går tilbage.",
       "Brug kolonnerne <code>reference,date,description,amount</code>, datoer i formatet <code>YYYY-MM-DD</code> og beløb med decimalpunktum. Brug positive beløb for penge ind og negative beløb for penge ud.",
       "Vælg <strong>Gennemgå import</strong>, og kontrollér eventuelle ugyldige, dublerede eller modstridende rækker. Ret fejlene i CSV-filen, og prøv importen igen. Åbn en ikke-matchet linje, og vælg <strong>Match transaktion</strong> for en postering på samme konto med samme fortegnede beløb.",
       "Vælg <strong>Luk kontoudtog</strong>, når alle linjer og transaktioner frem til slutdatoen er matchet, og saldoerne stemmer overens. For at rette noget skal du bruge <strong>Genåbn kontoudtog</strong> på det seneste lukkede kontoudtog og angive en årsag. Du kan gennemgå dets historik og hente det bevarede original.",
@@ -99,6 +100,7 @@
     ]
   },
   "financeCashReports": {
+    "text": ["Nye eksporter indeholder primo- og ultimosaldi for perioden. Tilbageførsler bruger kursen fra den oprindelige posterings dato. Tilgodehavender afgrænses efter rapportens tidszone."],
     "title": "Gennemgå likviditetsrapporter og frys en eksport til revisor",
     "steps": [
       "Under <strong>Økonomi</strong> finder du <strong>Likvide saldi</strong> og vælger <strong>Rapporter</strong>. Angiv <strong>Fra</strong> og <strong>Til</strong>, vælg eventuelt en rapporteringsvaluta, og vælg <strong>Anvend periode</strong>.",
@@ -109,6 +111,12 @@
     "after": [
       "Eksporten indeholder oplysninger om kontoudtog, der slutter i den valgte periode, samt links til originalerne. Den omfatter tilgodehavender og leverandørfakturaer frem til slutdatoen, når de er tilgængelige. Eksporten viser de afsnit, den ikke kunne medtage. For at downloade en gemt eksport med tilgodehavender skal du have adgang til disse poster.",
       "For et team med registrerede tilgodehavender kan du gemme en eksport, før du tilføjer en kontantkonto. Du skal have tilladelse til at se og oprette bogføringsposter for kontanter og til at læse teamets tilgodehavender."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Regnskabsopgørelser",
+    "text": [
+      "Åbn Finans → Rapporter → Regnskabsopgørelser, og vælg en periode. Åbn en konto for at se posteringerne bag saldoen. Opgørelser og downloadede filer omfatter bogførte posteringer frem til det viste løbenummer."
     ]
   },
   "financeReporting": {
@@ -132,12 +140,22 @@
       "For at sende den fastlagte PDF fra den nummererede forberedelse, vælg <strong>Send PDF på e-mail</strong> på dokumentets udstedelsesdato (UTC). Vælg en Mail-postkasse, der deles med teamet, og kontrollér den gemte modtager, PDF’en og meddelelsen. Vælg <strong>Gennemgå e-mail</strong>, og vælg derefter <strong>Send e-mail</strong>. Hvis resultatet er uklart, vælg <strong>Kontrollér afsendelsesstatus</strong>. Mailserverens modtagelse registrerer dokumentation for afsendelsen. Gå tilbage til forberedelsen for at bekræfte udstedelsen."
     ]
   },
+  "financeClientBalance": {
+    "title": "Se en kundes saldo",
+    "text": [
+      "Åbn <strong>Kunder</strong>, vælg kunden, og åbn <strong>Økonomi</strong>.",
+      "<strong>Fakturasaldo</strong> viser det udestående beløb på udstedte fakturaer. <strong>Nettosaldo</strong> trækker de tilgængelige, ikke udlignede beløb fra indbetalinger og kreditnotaer for samme debitor fra. Hver valuta vises for sig. En negativ nettosaldo er et tilgodehavende for kunden. Hvis de nødvendige oplysninger mangler, kan nettosaldoen ikke vises.",
+      "En åben faktura på 120 GBP og en registreret, ikke udlignet indbetaling på 50 GBP for samme debitor giver en fakturasaldo på 120 GBP og en nettosaldo på 70 GBP.",
+      "Se forfaldne beløb under <strong>Aftalte forfaldsdatoer</strong>. Hvis de registrerede beløb kun kan fordeles på én måde mellem bestridte og ubestridte beløb, vises det ubestridte beløb efter forfaldsdatoen som forfaldent. Hvis flere fordelinger er mulige, er fordelingen af restbeløbet fortsat uafklaret."
+    ]
+  },
   "financePayments": {
     "title": "Fordel betalinger og følg omtvistede fakturaer",
     "steps": [
       "Under <strong>Økonomi</strong> › <strong>Registrerede indbetalinger og refusioner</strong> vælges <strong>Registrer modtaget betaling</strong> for penge, der allerede er modtaget. Indtast den oprindelige debitor, beløb, valuta og dato, og angiv den oprindelige kontoudskrift eller kvittering. Gennemgå og bekræft posten.",
       "Åbn kvitteringen, og vælg <strong>Fordel til faktura</strong>. Vælg den udstedte faktura og beløbet. Hvis du vil rette en fordeling, vælges <strong>Annuller hele fordelingen</strong>, hvorefter der oprettes en ny fordeling, hvis det er nødvendigt. Brug <strong>Registrer en observeret refusion</strong> til tidligere returnerede penge fra det ikke-fordelte beløb.",
       "Åbn en udstedt faktura under <strong>Fakturaer</strong>. Vælg <strong>Registrer tvist</strong>, og angiv beløb, dato, årsag og kilde. Når tvisten er afgjort, vælges <strong>Afslut tvist</strong>, og løsningsdato, årsag og kilde registreres.",
+      "Under <strong>Økonomi</strong> › <strong>Registrerede indbetalinger og refusioner</strong> kan du gennemgå ventende anmodninger om at registrere modtagne penge, anvende en betaling eller kreditnota på en faktura, tilbageføre en hel udligning eller registrere en refusion, der allerede er sket. Kontrollér debitor, beløb og dato, og bekræft eller afvis anmodningen. Bed om en ny gennemgang, hvis posteringerne har ændret sig.",
       "<strong>Kontraktlig betalingsplan</strong> under <strong>Økonomi</strong> bruger de registrerede forfaldsdatoer, fordelinger og tvister til at vise, hvad der skal betales. Den viser de aftalte datoer og beløb."
     ]
   },

@@ -14,7 +14,6 @@
   "clients": "Choisir un client",
   "demo": "Démo avec des exemples",
   "allFinance": "Voir tous les documents financiers",
-  "help": "Utilisez les comptes de trésorerie pour enregistrer les opérations et les justificatifs et effectuer le rapprochement bancaire. Pour émettre une facture, configurez l’émetteur et la numérotation, puis vérifiez un brouillon enregistré. Vous pouvez envoyer le document préparé depuis une boîte mail connectée. Enregistrez les paiements reçus et affectez-les aux factures.",
   "state": {
     "loading": "Lecture des documents financiers internes…",
     "noLedger": "Configurez l’émetteur et la numérotation pour émettre la première facture de cette équipe.",

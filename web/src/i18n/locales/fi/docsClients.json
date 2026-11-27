@@ -6,6 +6,7 @@
       "<strong>Demo esimerkkitiedoilla</strong> on 547-näkymän esittely kuvitteellisella datalla. Tiimin kassakirjaan kirjataan rahaliikenne, joka on jo tapahtunut. Myös siirtokirjaus kirjaa liikkeen ainoastaan omaan kirjanpitoosi."
     ],
     "items": [
+      "<financeClientBalance>Tarkista asiakkaan saldo</financeClientBalance>",
       "<financeAccounts>Tarkista tilit ja korjaa tapahtumat</financeAccounts>",
       "<financeCategories>Tapahtumien luokittelu ja tunnisteet</financeCategories>",
       "<financeReceipts>Arkistoi ja kirjaa menokuitti</financeReceipts>",
@@ -72,7 +73,7 @@
   "financeBank": {
     "title": "Täsmäytä pankkitiliote",
     "steps": [
-      "Avaa <strong>Talous</strong> › <strong>Pankkitäsmäytys</strong> › <strong>Tuo tiliote</strong>. Valitse tili, anna tiliotteen loppupäivä ja pankin loppusaldo sekä liitä alkuperäinen UTF-8 CSV -tiedosto.",
+      "Avaa <strong>Talous</strong> › <strong>Pankkitäsmäytys</strong> › <strong>Tuo tiliote</strong>. Valitse tili, anna tiliotteen loppupäivä ja pankin loppusaldo sekä liitä alkuperäinen UTF-8 CSV -tiedosto. Voit myös avata tilin kohdassa <strong>Tilit</strong> ja valita <strong>Pankkitäsmäytys</strong>. Sama tili pysyy valittuna tuonnin aikana ja kun palaat takaisin.",
       "Käytä sarakkeita <code>reference,date,description,amount</code>, päivämäärät muodossa <code>YYYY-MM-DD</code> ja summat desimaalipisteellä. Käytä positiivisia summia rahan tulolle ja negatiivisia summia rahan lähdölle.",
       "Valitse <strong>Tarkista tuonti</strong> ja tarkista virheelliset, kaksoiskappaleet ja ristiriitaiset rivit. Korjaa virheet CSV-tiedostossa ja yritä tuontia uudelleen. Avaa yhdistämätön rivi ja valitse <strong>Yhdistä tapahtuma</strong> saman tilin kirjaukselle, jonka etumerkillinen summa on sama.",
       "Valitse <strong>Sulje tiliote</strong>, kun kaikki rivit ja loppupäivään asti olevat tapahtumat on yhdistetty ja saldot täsmäävät. Korjataksesi virheen käytä viimeksi suljetulle tiliotteelle kohtaa <strong>Avaa tiliote uudelleen</strong> ja anna syy. Voit tarkastella sen historiaa ja ladata säilytetyn alkuperäisen tiedoston.",
@@ -99,6 +100,7 @@
     ]
   },
   "financeCashReports": {
+    "text": ["Uudet viennit sisältävät kauden alku- ja loppusaldot. Vastakirjauksissa käytetään alkuperäisen kirjauksen päivämäärän vaihtokurssia. Myyntisaamisten katkaisussa noudatetaan raportin aikavyöhykettä."],
     "title": "Tarkista kassaraportit ja lukitse kirjanpitäjän vienti",
     "steps": [
       "Avaa <strong>Talous</strong>-kohdasta <strong>Kassasaldot</strong> ja valitse <strong>Raportit</strong>. Aseta <strong>Alkaen</strong> ja <strong>Päättyen</strong>, valitse halutessasi raportointivaluutta ja valitse <strong>Käytä jaksoa</strong>.",
@@ -109,6 +111,12 @@
     "after": [
       "Vienti sisältää valitulla jaksolla päättyvien pankkitiliotteiden tiedot ja linkit niiden alkuperäiskappaleisiin. Se sisältää saatavat ja toimittajalaskut loppupäivään asti, jos ne ovat saatavilla. Vienti luettelee kaikki osiot, joita se ei voinut sisällyttää. Tallennetun viennin lataaminen, joka sisältää saatavat, edellyttää pääsyä näihin tietueisiin.",
       "Tiimille, jolla on kirjattuja saatavia, voi jäädyttää viennin ennen kassatilin lisäämistä. Tarvitaan oikeus nähdä ja luoda kassakirjauksia sekä lukea tiimin saatavat."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Kirjanpitoraportit",
+    "text": [
+      "Avaa Talous → Raportit → Kirjanpitoraportit ja valitse ajanjakso. Avaa tili nähdäksesi saldon taustalla olevat kirjaukset. Raportit ja ladatut tiedostot sisältävät kirjaukset näytettyyn järjestysnumeroon asti."
     ]
   },
   "financeReporting": {
@@ -132,12 +140,22 @@
       "Lähetä numeroidusta valmistelusta kiinteä PDF sähköpostitse valitsemalla asiakirjan antopäivänä (UTC) <strong>Lähetä PDF sähköpostitse</strong>. Valitse tiimin kanssa jaettu Mail-postilaatikko ja tarkista tallennettu vastaanottaja, PDF ja viesti. Valitse <strong>Tarkista sähköposti</strong> ja sen jälkeen <strong>Lähetä sähköposti</strong>. Jos lopputulos on epäselvä, valitse <strong>Tarkista lähetyksen tila</strong>. Mail-palvelimen hyväksyntä kirjaa lähetyksen todisteen. Palaa valmisteluun vahvistaaksesi, että asiakirja on annettu."
     ]
   },
+  "financeClientBalance": {
+    "title": "Tarkista asiakkaan saldo",
+    "text": [
+      "Avaa <strong>Asiakkaat</strong>, valitse asiakas ja avaa <strong>Talous</strong>.",
+      "<strong>Laskusaldo</strong> näyttää annetuista laskuista vielä maksamatta olevan määrän. <strong>Nettosaldo</strong> vähentää siitä saman velallisen kirjattujen maksusuoritusten ja hyvitysten vielä kohdistamattomat, käytettävissä olevat määrät. Jokainen valuutta näkyy erikseen. Negatiivinen nettosaldo tarkoittaa, että asiakkaalla on hyvityssaldoa. Jos tarvittavat tiedot puuttuvat, nettosaldoa ei voi näyttää.",
+      "Jos samalla velallisella on avoin 120 GBP:n lasku ja kirjattu kohdistamaton 50 GBP:n suoritus, laskusaldo on 120 GBP ja nettosaldo 70 GBP.",
+      "Erääntyneet määrät näkyvät kohdassa <strong>Sopimuksen mukaiset eräpäivät</strong>. Jos kirjatuista määristä voidaan johtaa vain yksi jako riitautettuun ja riidattomaan osaan, eräpäivän ohittanut riidaton osuus näkyy erääntyneenä. Jos mahdollisia jakoja on useita, jäljellä olevan saldon jako jää avoimeksi."
+    ]
+  },
   "financePayments": {
     "title": "Kohdista maksut ja seuraa reklamoituja laskuja",
     "steps": [
       "Kohdassa <strong>Talous</strong> › <strong>Kirjatut suoritukset ja hyvitykset</strong> valitse <strong>Kirjaa saatu maksu</strong>, kun raha on jo vastaanotettu. Syötä alkuperäinen maksaja, summa, valuutta ja päivämäärä sekä tunnista alkuperäinen tiliote tai kuitti. Tarkista kirjaus ja vahvista se.",
       "Avaa kuitti ja valitse <strong>Kohdista laskulle</strong>. Valitse laskutettu lasku ja summa. Jos haluat korjata kohdistuksen, valitse <strong>Peru koko kohdistus</strong> ja tee tarvittaessa uusi kohdistus. Kirjaa aiemmin palautettu raha kohdistamattomasta summasta valitsemalla <strong>Kirjaa havaittu hyvitys</strong>.",
       "Avaa laskutettu lasku kohdassa <strong>Laskut</strong>. Valitse <strong>Kirjaa reklamaatio</strong> ja anna summa, päivämäärä, syy ja lähde. Kun reklamaatio on ratkaistu, valitse <strong>Ratkaise reklamaatio</strong> ja kirjaa ratkaisun päivämäärä, syy ja lähde.",
+      "Tarkista kohdassa <strong>Talous</strong> › <strong>Kirjatut suoritukset ja hyvitykset</strong> odottavat pyynnöt. Pyyntö voi koskea saadun maksun kirjaamista, maksun tai hyvityksen kohdistamista laskuun, kohdistuksen perumista kokonaan tai jo tehdyn palautuksen kirjaamista. Tarkista velallinen, summa ja päiväys ja vahvista tai hylkää pyyntö. Pyydä uusi tarkistus, jos kirjanpito on muuttunut.",
       "<strong>Sopimuksen aikataulu</strong> kohdassa <strong>Talous</strong> hyödyntää kirjattuja eräpäiviä, kohdistuksia ja reklamaatioita näyttääkseen, mitä on maksettava. Se näyttää sovitut päivämäärät ja summat."
     ]
   },
