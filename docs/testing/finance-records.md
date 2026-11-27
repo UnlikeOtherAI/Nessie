@@ -1,29 +1,22 @@
 # Authoritative receivables read boundary
 
-Native Nessie Finance is the default product track. W07a must read native issued
-records and their components without a Xero connection or books declaration.
-That native ledger/reader is still unimplemented. The existing capability
-function reports this native gap independently of its optional Xero branch; no
-Xero configuration can supply native issued events. The Xero source inventory
-and provider prerequisites below belong to the separate optional W07c connector
-track for authorised agent-driven transfers or sync.
+Open **Finance → Invoices** or **Finance → Credit notes** to read issued
+documents in the selected team. The signed native reader provides the recorded
+invoice balance, payment and credit allocations, and remaining credit. A person
+with the required access can apply or refund an issued credit from its detail
+page. See the [native document reader](finance-native-documents.md).
 
-A later configuration-only tranche implements retained Xero books ownership
-metadata and its Apps setup flow; see [books ownership](finance-books.md). Its
-database and rendered verification remain pending. It does not supply invoice-read
-admission, contact mappings, canonical obligations or component observations,
-and does not enable this receivables boundary. The source findings below describe
-the original pinned base; configuration now has its own human routes and canonical
-connections call, while financial reads remain unavailable.
+**Apps → Xero → Overview** separately records who owns an exact Xero books
+mapping. Its declaration and retirement have their own review and receipt.
+See [Xero books ownership](finance-books.md).
 
-W07a is **not complete**. At source base
-fe707fb5330d03f6545170323adc940454d15979, the existing connector can send a
-sales-invoice GET through its canonical transport, but the inspected source
-supplies no enforceable exclusive selected-team/books binding or canonical
-Finance invoice-read admission. This tranche implements the brief's unavailable
-boundary rather than treating connectivity or synthetic fixtures as authority.
-No production receivables reader, human route, UI, agent tool or provider call
-is enabled. All 117 central implementation cases remain unchecked.
+## Original connector assessment
+
+The following sections describe the internal, no-I/O capability probe assessed
+at `fe707fb5330d03f6545170323adc940454d15979`. Its unavailable result applies
+to that probe. The Finance screens above use the later authenticated native
+reader. Reading sales invoices from Xero requires the provider-specific evidence
+listed below.
 
 ## Home and doorway
 

@@ -226,7 +226,7 @@
     "original": "Ouvre la facture corrigée.",
     "balance": "« {{allocated}} », « {{refunds}} » et « {{available}} ». Un avoir inutilisé ne paie pas une facture.",
     "pdf": "« {{pdf}} » enregistre le document émis.",
-    "allocation": "Les pages Finances n’ont pas encore de bouton pour affecter ou rembourser un avoir."
+    "allocation": "Sur l’avoir émis, choisissez « {{allocate}} » pour l’imputer à une facture. Si vous avez déjà remboursé la somme, choisissez « {{refund}} »."
   },
   "invoicePreparations": {
     "summary": "Les factures numérotées en attente d’émission et celles déjà émises."

@@ -74,8 +74,11 @@ function payableFixture() {
         assert.equal(command.reference, 'INV-185')
         assert.deepEqual(command.money, money('10.50'))
         assert.equal(command.sourceReceiptId, availableReceiptId)
-        bill = { id: billId, reference: command.reference, issuedOn: command.issuedOn, dueOn: command.dueOn,
-          sourceReceiptId: command.sourceReceiptId, revision: 1, voidedOn: null, total: command.money, due: command.money }
+        bill = {
+          id: billId, reference: command.reference, issuedOn: command.issuedOn, dueOn: command.dueOn,
+          sourceReceiptId: command.sourceReceiptId, revision: 1, voidedOn: null,
+          total: command.money, due: command.money,
+        }
       } else if (command.action === 'payment' && command.existingEntryId) {
         assert.deepEqual(command, {
           action: 'payment', billId, expectedRevision: 4, date: '2026-02-04', reference: 'Allocated-185',

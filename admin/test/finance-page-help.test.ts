@@ -139,7 +139,7 @@ test('the help names the control a person sees for the common tasks', () => {
   assert.match(guide('settlement'), /Allocate to an invoice/)
   assert.match(guide('home'), /Bank reconciliation.{0,20}Import statement/)
   assert.match(guide('home'), /Open the saved receipt.{0,120}Suggest category.{0,100}Save category/)
-  assert.match(guide('credit'), /do not yet have a button to allocate or refund/)
+  assert.match(guide('credit'), /issued credit note.{0,35}Allocate to an invoice.{0,60}Record an observed refund/)
   const czech = JSON.stringify(financeHelpGuide('statementImport', 'statementImport', text('cs')))
   assert.match(czech, new RegExp(i18n.getFixedT('cs')('finance:bank.saveImport')))
 })

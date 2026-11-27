@@ -1,10 +1,17 @@
 # Native invoice and credit reader UI
 
-This is source implementation for section 10 of [native wave three](../plans/2026-11-07-clients-finance/native-wave3.md). The components are not registered or enabled by this tranche. Native issue, legal customer availability, transport, canonical migrations and central acceptance remain with their owners. No Xero connection or books declaration is required by these readers.
+**Finance → Invoices** and **Finance → Credit notes** open the signed reader for
+the selected team. An issued invoice links to its balance and allocations. On
+a current credit note, an authorised person can apply available credit to an
+invoice or record an observed refund. A pinned historical link shows the saved
+record at that point in time. These reads use Nessie's ledger directly.
 
 ## Owning surface and doorways
 
-The home is native Finance under /finance/live/invoices and /finance/live/credits. A document row opens its separate detail page; a credit links to its original invoice. Owner 13 supplies the real Finance home, client-filtered entry points, navigation registry and route composition. Owner 11 supplies reviewed action controls through the detail slot. This worker changes neither central routes nor review dialogs.
+The inventories live at `/finance/live/invoices` and `/finance/live/credits`.
+A row opens its document, and each credit links to its original invoice.
+The Clients Finance section can open an inventory filtered to that client.
+The document page mounts the reviewed actions for the current record.
 
 Both exports live in admin/src/components/features/finance/native-documents/index.ts:
 
@@ -27,7 +34,9 @@ FinanceNativeDocumentsReader in admin/src/facades/finance-native-documents/contr
 | getSourceCapacity, credit source only | NativeCreditCapacitySchema: original credit, active use, refunds, reusable capacity and immutable anchors |
 | getOperation | NativeDocumentReceiptSchema: original receipt or explicit no-committed-receipt-in-snapshot absence |
 
-Owner 14/parent must adapt its real /api/finance/native transport to this port using the existing ApiClient. This tranche does not invent GET parameter encoding or expose a browser authority flag. The facade reuses the actual shared document, money, balance, credit, event and receipt schemas; its envelope matches the landed reader at base 37660de36560fa645cba1f03c2a42e2455a7389d. Parent review must reconcile any deliberate downstream transport evolution rather than silently fabricating absent fields.
+`ConnectedFinanceNativeProvider` supplies `createFinanceNativeDocumentsHttpReader`
+with the signed API client. Responses from `/api/finance/native` are parsed
+against the shared document, balance, credit, event and receipt schemas.
 
 The common useFinancePageRead owns selected-account/team admission, pilot retirement, hidden/covered-page retirement, request-start lease and late-result fencing. The facade checks selected scope, document kind/identity, exact filter, history point, immutable evidence hash and balance/capacity identity before exposing data. Combined financial reads and Activity/receipt reads retain their extra independent permissions; denial of those does not remove an otherwise readable document. Amounts stay decimal strings and use bigint for display, including values beyond Number precision. No client-side ledger calculation supplies a missing server balance.
 
@@ -41,7 +50,14 @@ The landed reader does not return the new full legal rendering source or custome
 
 ## Locale and central registration
 
-All 84 leaf strings are authored in seven separate financeNativeDocuments.json catalogs: en-GB, en-US, cs, de, fr, it and es. Parent must add financeNativeDocuments to admin/src/i18n/namespaces.ts and import/map each catalog in its own locale catalog.ts. Run the actual translation lint after registration. No central locale, shared Finance catalog, package, barrel or Turbo file is edited here.
+The admin registers `financeNativeDocuments` in its namespace list and in
+the catalog for each of its seven locales. Run `pnpm lint:translations` after
+changing a label.
+
+The original component checks below record the scope of section 10 of
+[native wave three](../plans/2026-11-07-clients-finance/native-wave3.md).
+The later [receivables walkthrough](finance-receivables-ui-verification.md)
+and [Finance MCP checks](finance-external-mcp.md) cover the connected flows.
 
 ## Authored evaluations and parent execution
 
