@@ -25,7 +25,8 @@
         "Llegeix la nota quan acabi la importació: <strong>Importat sense perdre res.</strong>, o una llista del que aquesta versió no pot conservar."
       ],
       "after": [
-        "Els fitxers .xls antics no es poden importar. Obre'ls a Excel, desa'ls com a .xlsx i puja aquest fitxer."
+        "Els fitxers .xls antics no es poden importar. Obre'ls a Excel, desa'ls com a .xlsx i puja aquest fitxer.",
+        "Per fer servir el spreadsheet com una llista amb columnes tipificades, tria <strong>Fes una taula amb això</strong>. <tables>Importa’l a Taules</tables> per treballar amb una còpia separada de la seva última versió desada."
       ]
     },
     "edit": {
@@ -41,7 +42,8 @@
     "together": {
       "title": "Treballeu-hi junts",
       "text": [
-        "Tothom amb el spreadsheet obert veu els canvis dels altres a mesura que passen, i veu qui hi és a la part superior. Si la teva connexió es perd, pots seguir escrivint: les teves edicions s'esperen i s'envien quan tornes a estar en línia."
+        "Tothom que té obert el spreadsheet veu els canvis dels altres a mesura que passen, i veu qui hi ha a la part superior. Si la connexió cau, pots continuar escrivint. Nessie envia les edicions en cua quan tornes a estar en línia.",
+        "Si algú mou o elimina files mentre una edició està esperant, Nessie intenta aplicar-la al lloc correcte. Si informa que una edició no s’ha pogut tornar a aplicar, comprova les files afectades abans de tornar-la a introduir."
       ]
     },
     "versions": {
@@ -63,7 +65,8 @@
         "Prem <strong>Descarrega</strong>."
       ],
       "after": [
-        "Les files que un filtre amaga continuen amagades al fitxer, però el filtre en si no es desa."
+        "Al llibre d’Excel, les files amagades per un filtre es mantenen amagades. El llibre no conserva les regles del filtre.",
+        "A l’aplicació instal·lada del telèfon, segueix els <downloads>mateixos passos per desar que per a les altres baixades de Documents</downloads>."
       ]
     },
     "agents": {

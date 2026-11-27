@@ -1,5 +1,5 @@
 {
-  "intro": "La teva configuració guarda el que és només teu: com apareixes, què veu el teu equip del teu calendari, els comptes que has connectat i les claus que has desat. Ningú més no la pot canviar per tu.",
+  "intro": "Obre La teva configuració per canviar el teu perfil, organitzar l’aplicació i triar com t’avisa Nessie.",
   "sections": {
     "where": {
       "title": "On trobar-ho",
@@ -9,8 +9,51 @@
       "items": [
         "<strong>Perfil</strong> — com apareixes.",
         "<strong>Comptes connectats</strong> → <strong>Correu electrònic</strong> — els teus comptes de correu i calendari, i el que el teu equip veu del teu calendari.",
-        "<strong>Notificacions</strong> — el que arriba a la teva campana i als teus dispositius.",
+        "<strong>Aparença</strong> — colors, navegació, mida del text i altres opcions de visualització.",
+        "<strong>Notificacions</strong> — quines notificacions es lliuren i quan.",
         "<strong>Seguretat</strong> → <strong>Claus d’accés</strong> — claus i inicis de sessió desats per a integracions."
+      ]
+    },
+    "appearance": {
+      "title": "Canvia l’aspecte de Nessie",
+      "items": [
+        "Obre <strong>La teva configuració</strong> → <strong>Aparença</strong> → <strong>Colors</strong> per triar un <strong>Tema</strong> per al teu compte.",
+        "A <strong>Estils</strong>, tria la <strong>Mida del text</strong> o l’<strong>Estil de navegació</strong>. <strong>Clàssic</strong> mostra les converses d’un agent al costat del xat. <strong>Arbre</strong> les mostra sota l’agent al menú de l’esquerra i obre els documents com un arbre.",
+        "Quan l’aplicació ho admeti, canvia la <strong>Icona de l’aplicació</strong> a <strong>Estils</strong>."
+      ],
+      "after": [
+        "<strong>Retrats d’agents</strong> mostra la configuració dels retrats de l’equip. Els propietaris i administradors de l’organització els poden canviar per a l’equip."
+      ]
+    },
+    "navigation": {
+      "title": "Reordena la navegació i afegeix dreceres de projectes",
+      "steps": [
+        "Obre <strong>La teva configuració</strong> → <strong>Aparença</strong> → <strong>Seccions</strong>.",
+        "Arrossega una secció per moure-la, o fes servir els controls per pujar-la i baixar-la.",
+        "Prem <strong>Afegeix un projecte</strong>, tria un projecte i prem <strong>Afegeix una drecera</strong> per posar-lo a la navegació. Fes servir el control d’eliminació que hi ha al costat de la drecera quan ja no la necessitis."
+      ],
+      "after": [
+        "El teu ordre i les dreceres es desen per a aquest equip i et segueixen entre dispositius."
+      ]
+    },
+    "notifications": {
+      "title": "Tria quines notificacions t’arriben",
+      "text": [
+        "Obre <strong>La teva configuració</strong> → <strong>Notificacions</strong>. Els mateixos controls són a <strong>Perfil</strong>. Els canvis es desen quan els fas."
+      ],
+      "items": [
+        "A <strong>Push</strong>, fes servir <strong>Push activat</strong> per controlar l’entrega. A <strong>Aviseu-me de</strong>, tria els tipus que vols, com ara <strong>Missatges de canal</strong> o <strong>Mencions</strong>. Desactiva <strong>Mostra el text del missatge</strong> per mantenir el text dels missatges fora de les notificacions push.",
+        "Activa <strong>Hores tranquil·les</strong> i tria <strong>Inici</strong>, <strong>Final</strong> i <strong>Fus horari</strong> per silenciar l’entrega segons una programació.",
+        "Per fer una pausa a tots els dispositius de Nessie, fes servir <strong>Mode de concentració</strong> → <strong>Posa en pausa les distraccions</strong>. Posa en pausa les notificacions push, les insígnies de l’aplicació i el ressaltat dels no llegits fins que el desactivis.",
+        "En un navegador compatible, activa <strong>Notificacions del navegador</strong> i permet les notificacions quan el navegador ho demani. Si abans les havies bloquejat, canvia el permís a la configuració del navegador."
+      ]
+    },
+    "muteConversation": {
+      "title": "Silencia o deixa de silenciar una conversa",
+      "steps": [
+        "Obre la conversa i ves a <strong>Detalls</strong> → <strong>Notificacions</strong>.",
+        "Activa <strong>Silencia aquesta conversa</strong>.",
+        "Per desfer-ho, torna a la configuració de la conversa o obre <strong>La teva configuració</strong> → <strong>Notificacions</strong> → <strong>Converses silenciades</strong> i prem <strong>Deixa de silenciar</strong> al costat."
       ]
     },
     "appear": {
@@ -32,7 +75,8 @@
         "A <strong>Comptes connectats</strong> → <strong>Correu electrònic</strong>, <strong>Què veu el teu equip del teu calendari</strong> defineix quant del teu calendari connectat poden veure els companys. Es desa quan el prems i s’aplica a tots els equips de l’organització."
       ],
       "items": [
-        "<strong>Tot</strong> — el títol, l’hora i el lloc de cada esdeveniment. Els esdeveniments que has marcat com a privats només es mostren com a ocupat.",
+        "<strong>Títols, llocs i convidats</strong> — detalls de l’esdeveniment, inclosos els convidats.",
+        "<strong>Títols i llocs</strong> — detalls de l’esdeveniment sense la llista de convidats. Els esdeveniments que has marcat com a privats només es mostren com a ocupat.",
         "<strong>Només ocupat</strong> — quan estàs ocupat, i res sobre què és. Tothom comença aquí.",
         "<strong>Res</strong> — res del teu calendari."
       ],

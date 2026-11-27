@@ -1,9 +1,9 @@
 {
   "what": {
     "heading": "Què és Nessie Computer",
-    "agentHasNoComputer": "Un agent de Nessie no té ordinador. Pot llegir el que hi ha a Nessie, parlar amb les persones i cridar eines connectades per la xarxa, però no pot obrir un fitxer d'un portàtil, executar una comanda, ni mirar una pàgina que només existeix darrere de l'inici de sessió d'algú. Nessie Computer és la manera de donar-li una màquina on treballar.",
-    "daemon": "Nessie Computer és una petita aplicació que instal·les en un ordinador que controles. Es connecta cap enfora a la teva instància de Nessie, demostra quina màquina és amb una clau que mai no surt de l'amfitrió, i després ofereix un conjunt fix i amb nom d'operacions —res més. La feina arriba com a comandes signades individuals; els resultats tornen com a rebuts estructurats i acotats. La màquina mai no accepta una connexió entrant des de Nessie.",
-    "isNot": "Val la pena ser precisos sobre què <strong>no</strong> és Nessie Computer, perquè la majoria d'eines d'accés remot són una d'aquestes coses, i Nessie Computer deliberadament no n'és cap. No hi ha SSH, ni cap shell remota ambient, ni es connecta a un multiplexor de terminal que ja tinguis obert, ni hi ha entrada estàndard al núvol ni cap proxy general de la xarxa local. No és un servidor MCP, i tampoc no és un contenidor ni un entorn d'execució al núvol —Nessie ja té aquestes coses, i són una altra cosa. Un ordinador és un punt final amb capacitats i una llista tancada d'operacions, i aquesta llista és tota la superfície.",
+    "agentHasNoComputer": "Nessie Computer permet que els agents que autoritzes facin servir les carpetes, els programes i la IA que poses a disposició en un ordinador que controles.",
+    "daemon": "Instal·la’l a la màquina que farà la feina i connecta’l al teu equip de Nessie. L’aplicació es connecta a Nessie a través d’internet.",
+    "isNot": "Tu decideixes què pot fer servir l’equip en aquella màquina. Comença per les carpetes i els programes necessaris per a la feina.",
     "development": "Per donar feina de programació a un ordinador —tiquets que un agent agafa, i sessions de Claude Code i Codex que segueixes i respons a Dev— consulta <development>Desenvolupament</development>. Per permetre que els teus agents facin servir IA des d'aquest ordinador —Codex, Claude Code o un model que allotgis—, consulta <localModels>models d'IA als teus propis ordinadors</localModels>.",
     "owner": {
       "heading": "Qui pot fer servir un ordinador",
@@ -16,7 +16,7 @@
       "rows": [
         {
           "scope": "Propietari",
-          "invoke": "L'utilitza, el gestiona, i respon i tanca les seves sessions de programació. Cada sessió que hi ha s'executa com aquesta persona.",
+          "invoke": "El fa servir, el gestiona i respon i tanca les seves sessions de programació. La feina fa servir el compte i els permisos establerts a l’ordinador.",
           "manage": "Connectant l'ordinador. La propietat no passa a ningú més."
         },
         {
@@ -49,7 +49,7 @@
     "yes": "Sí",
     "no": "No",
     "rows": {
-      "fileRead": "Enumera i llegeix fitxers sota l'arrel de l'espai de treball escollida en aparellar.",
+      "fileRead": "Enumera i llegeix els fitxers de les carpetes compartides amb l’equip seleccionat.",
       "fileWrite": "Escriu en un esborrany de còpia en escriptura d'aquest espai de treball. Mai no obre l'arrel real per escriure-hi.",
       "review": "Informa de què ha canviat l'esborrany —fins a 100 rutes relatives amb el tipus i el nombre de bytes, més un resum del manifest. No porta el contingut dels fitxers.",
       "stop": "Desmunta la sessió que és pròpia de l'execució.",
@@ -66,14 +66,14 @@
     "heading": "Com funciona",
     "outbound": {
       "heading": "La connexió és sempre cap enfora",
-      "body": "Nessie Computer fa connexions HTTPS i WSS cap enfora a la teva API de Nessie i a res més. Nessie mai no marca un portàtil, mai no guarda una adreça per a un, i mai no tracta cap punt final del catàleg com un transport de màquina. Per això funciona des d'una xarxa domèstica, darrere d'un NAT, en una VPN corporativa, sense redirecció de ports ni regla de tallafocs d'entrada —i per això tancar Nessie Computer és una desconnexió completa i immediata.",
+      "body": "Nessie Computer es connecta al teu servidor Nessie. Per a aquesta connexió, pots deixar tancats els ports del tallafoc d’entrada i fer servir l’ordinador darrere d’un encaminador domèstic o en una VPN d’empresa que permeti l’accés a Nessie.",
       "https": "L'origen de l'API ha de ser HTTPS. La única excepció és una adreça de loopback per a persones que executen Nessie a la seva pròpia màquina, darrere de la seva pròpia variable d'entorn; cap indicador ordinari converteix un origen de producció en HTTP sense xifrar."
     },
     "pairing": {
       "heading": "Connectar demostra una màquina, i una persona la confirma",
       "twoSided": "Connectar és una demostració de dues bandes. Nessie Computer demana a Nessie un codi d'aparellament de vuit dígits, que dura deu minuts i només funciona una vegada; Nessie només guarda el que necessita per trobar aquell intent. La caducitat del codi no desconnecta un ordinador que ja està vinculat.",
       "machine": "A la màquina, Nessie Computer genera un parell de claus Ed25519, l'emmagatzema en un emmagatzematge protegit pel sistema operatiu només accessible pel propietari, i escriu la petició signada exacta al disc <em>abans</em> de fer cap crida de xarxa —així, una resposta perduda es pot reintentar amb la mateixa clau preparada en lloc de connectar-se dues vegades en silenci. Nessie guarda la clau pública i la seva empremta. Mai no guarda la clau privada.",
-      "confirm": "Després, una persona amb sessió iniciada introdueix el codi a Nessie, o segueix l'enllaç de l'aplicació. Nessie li mostra el nom i el sistema de l'ordinador, i demana <strong>Connecta</strong>; res no es reclama abans d'aquesta pulsació. Connectar mai no es pot completar des del text d'un xat o la transcripció d'un terminal: requereix una acció humana deliberada a la interfície web o d'escriptori.",
+      "confirm": "Obre <strong>Afegeix un ordinador</strong> a <strong>Ordinadors</strong>, o segueix <strong>Obre Nessie per acabar</strong> des de l’aplicació. Introdueix el codi i comprova l’ordinador i l’equip que es mostren abans de connectar.",
       "lostKey": "Una màquina que perd la seva clau no pot recuperar el seu registre. Es desconnecta i es torna a connectar com un ordinador nou. En canvi, la rotació de claus és una sola transacció signada tant per la clau antiga com per la nova."
     },
     "descriptor": {
@@ -129,7 +129,7 @@
   },
   "install": {
     "heading": "Instal·lar Nessie Computer i connectar un equip",
-    "summary": "Instal·la la CLI de Mac amb Homebrew, les aplicacions de Mac amb casks de Homebrew, la CLI de Linux amb APT o DNF, o Nessie Computer per a Windows amb WinGet. Cada equip connectat té els seus propis permisos, emmagatzemats a l'ordinador. Nessie controla l'accés dins de l'equip; no pot canviar els recursos locals.",
+    "summary": "Descarrega Nessie Computer per a un Mac amb Apple silicon o per a Windows x64, o fes servir els paquets x64 de Debian o Fedora. Cada equip connectat té la seva pròpia configuració local. Fes servir Nessie per gestionar qui pot fer servir l’ordinador, i Nessie Computer per gestionar quins recursos locals pot fer servir.",
     "guide": "La <setup>guia d'instal·lació</setup> té les ordres exactes, el flux del codi de vuit dígits, la configuració local, l'inici, les actualitzacions i l'eliminació.",
     "proven": {
       "heading": "Fins on s'ha demostrat realment cada plataforma",
@@ -139,8 +139,8 @@
   "security": {
     "heading": "Seguretat i contenció",
     "root": {
-      "heading": "Una sola arrel d'espai de treball, i la seva ruta es queda a la màquina",
-      "selection": "L'aparellament selecciona exactament una arrel d'espai de treball canònica: un sol directori, no un conjunt de carpetes, i mai el seu pare comú més proper. A Nessie se li indica el nom base de l'arrel, perquè una persona pugui reconèixer el límit a la interfície; la ruta completa es manté en un estat de la màquina només accessible pel propietari i mai no es puja. Canviar l'arrel és possible, però només després que s'hagin eliminat tots els esborranys i sandboxes locals, i produeix una revisió nova del descriptor que passa per la mateixa revisió humana que qualsevol altre canvi de política. Mai no pot ampliar-se en silenci a un directori pare.",
+      "heading": "Carpetes que comparteixes des de l’ordinador",
+      "selection": "A Nessie Computer, tria l’equip i obre <strong>Accés</strong> › <strong>Carpetes</strong>. Comparteix només les carpetes que l’equip necessita. Les ordres en sandbox, les sessions de programació i el navegador en sandbox requereixen exactament una carpeta.",
       "paths": "Les operacions de fitxers accepten només rutes relatives. Rebutgen el recorregut i qualsevol component d'enllaç simbòlic, tornen a comprovar que l'arrel configurada encara és un directori normal, i retornen resultats estructurats i acotats que no contenen cap ruta de l'amfitrió."
     },
     "writes": {
@@ -167,7 +167,7 @@
       "immediate": "L'accés dels agents i la compartició tenen efecte de seguida a la mateixa pàgina, sense cap continuació d'aprovació, cap sol·licitud de contrasenya ni cap pas d'autenticació nova. A la pestanya <strong>Agents</strong> de l'ordinador, un gestor activa o desactiva directament l'accés d'un agent a la màquina; a <strong>Persones</strong> dona a una persona Pot utilitzar o Administrador, o amplia l'ús a un projecte o a tothom de l'equip actual, de la mateixa manera. A la teva conversa amb el teu propi assistent —només allà, mai en un canal compartit, en un treball programat o en l'execució d'un altre agent— l'assistent pot preparar un canvi d'accés o d'assignació d'un agent, que publica una targeta de confirmació en aquella conversa; res no canvia fins que prems Permet l'accés sobre ella, i el text del xat mai no és una confirmació.",
       "password": "Dos canvis encara requereixen que tornis a introduir la teva contrasenya actual en el moment de la confirmació: una assignació preparada per l'assistent que dona a una persona, en lloc d'a un agent, la màquina; i una política permanent que permet als companys iniciar comandes en ella com a propietari, la política de treball de tiquets desatesa. Desconnectar o eliminar una màquina deliberadament no demana cap de les dues coses, ja que un interruptor d'aturada no ha de ser mai més difícil d'arribar que el que atura. La promoció d'un esborrany revisat sempre les demana. El registre d'auditoria registra per separat la persona que actua i la participació de l'assistent.",
       "states": "Un ordinador passa per un petit conjunt explícit d'estats:",
-      "lifecycle": "El menú <strong>Apaga o elimina</strong> de la pàgina de l'ordinador conté cada canvi de cicle de vida: <strong>Apaga de moment</strong>, <strong>Encén</strong>, <strong>Desconnecta</strong> i <strong>Elimina de Nessie</strong>. Apagar-lo deixa l'ordinador en línia però atura que accepti comandes; Nessie el mostra com a <strong>Apagat</strong>. El seu propietari també el pot posar en pausa a la mateixa Nessie Computer; llavors Nessie el mostra com a <strong>En pausa a l'ordinador</strong> i no li envia res fins que es reprèn allà. Desconnectar invalida les seves credencials i cada manegador de candidat pendent, i no es pot desfer —un ordinador desconnectat es torna a connectar com un de nou. Eliminar fa el mateix i a més treu l'ordinador de la llista; a diferència de desconnectar, s'ofereix sigui quin sigui l'estat de l'ordinador, incloent-hi els inacabats i els ja desconnectats, perquè és l'única manera de sortir de la llista. El buidatge —acabar la feina que ja té abans de deixar de prendre'n més— és un tercer estat real en el protocol, i la interfície pot mostrar un ordinador en aquest estat, però res aquí n'inicia cap: només ho fa una crida directa a l'API. Cada canvi d'accés i cada transició de cicle de vida confirmat, incloent-hi el buidatge, també avança l'època de connexió de l'ordinador, de manera que la seva següent consulta de control —com a molt un segon més tard— falla de manera segura i atura cada convidat en marxa abans que pugui reconnectar-se. La revocació no és una sol·licitud que la màquina pugui ignorar."
+      "lifecycle": "Obre <strong>Apaga o elimina</strong> a la pàgina de l’ordinador. Fes servir <strong>Apaga de moment</strong> per aturar la feina nova i <strong>Encén</strong> per reprendre-la. <strong>Desconnecta</strong> acaba l’aparellament. <strong>Elimina de Nessie</strong> també treu l’ordinador de la llista. Si l’has pausat a l’ordinador, reprèn-lo allà."
     }
   },
   "operating": {
@@ -198,7 +198,7 @@
       "stopping": "Aturar és un camí ordenat que Nessie Computer gestiona, no un tancament forçat. Rep un senyal de terminació, atura cada sessió de convidat, allibera el seu lloc i surt. A Linux, la unitat espera quinze segons per a un pressupost de desmuntatge de deu segons, i deliberadament mai no escala a un tancament forçat que no es pot capturar —perquè un procés tancat a mig desmuntatge deixa una micromàquina virtual i una superposició d'espai de treball sense res que les netegi. Un aturat que es penja és, per tant, visible a <code>systemctl --user status</code> en lloc de silenciós, i escalar-lo és una decisió humana explícita.",
       "linux": "Per eliminar el paquet de Linux:",
       "windows": "A Windows, <code>msiexec /x</code> atura i elimina el servei, les seves entrades de registre i l'entrada d'inici. En les dues plataformes, l'estat de la connexió es deixa deliberadament enrere —<linuxState/> a Linux i <windowsState/> a Windows. Una connexió és una clau de màquina i una revisió de política signada, i desinstal·lar un programa no és una petició per destruir-les; en reinstal·lar, es troben allà on eren. Per oblidar una connexió, esborra el directori a mà, i desconnecta l'ordinador a Nessie per acabar-la des de l'altre costat.",
-      "forget": "Nessie Computer ofereix <strong>Desconnecta</strong> per a cada equip com una acció de primera classe: atura la feina d'aquell equip, elimina la clau de la màquina i la selecció de carpetes, i suprimeix de manera permanent les còpies locals d'esborranys després d'una confirmació —deixant el registre del servidor i el seu historial d'auditoria perquè un propietari els conservi o els revoqui."
+      "forget": "Per acabar l’accés d’un equip des de la màquina, selecciona’l a Nessie Computer i tria <strong>Desconnecta…</strong>. Això elimina la connexió local i els canvis de fitxers no aprovats. Si l’ordinador estava fora de línia, el registre antic encara pot aparèixer a Nessie. Fes servir <strong>Elimina de Nessie</strong> en aquest registre per treure’l de la llista."
     },
     "failures": {
       "heading": "Errors habituals",
@@ -233,5 +233,17 @@
         }
       ]
     }
+  },
+  "computers": {
+    "title": "Troba els teus ordinadors",
+    "text": [
+      "Selecciona l’equip i obre <strong>Admin</strong> › <strong>Ordinadors</strong>, o obre el menú del teu avatar i tria <strong>La teva configuració</strong> › <strong>Els teus ordinadors</strong>. Si no has connectat cap ordinador, aniràs a la pestanya d’instal·lació. Tria <strong>Ordinadors</strong> per veure les màquines que ja s’han compartit amb tu.",
+      "La llista mostra l’estat de cada ordinador, quan s’ha vist per última vegada, com el pots fer servir i quantes sessions hi pots obrir. <strong>Teus</strong> identifica una màquina que has connectat tu. Un ordinador compartit indica el seu propietari, l’equip o el projecte on tens accés a aquesta informació."
+    ],
+    "items": [
+      "Obre una fila per veure <strong>Informació general</strong>, l’estat de connexió de l’ordinador i què pot fer. Fes servir <strong>Sessions</strong> a la capçalera per trobar sessions en tots els teus ordinadors.",
+      "Per als ordinadors d’un projecte, obre <strong>Configuració</strong> › <strong>Ordinadors</strong> del projecte. Si un canvi de carpeta local necessita la teva aprovació, fes servir <strong>Revisa els canvis</strong> damunt de la llista.",
+      "<strong>En línia</strong> vol dir que la màquina està connectada. Comprova <strong>Persones</strong> i <strong>Agents</strong> a la pàgina de l’ordinador per consultar l’accés. Si la màquina està <strong>Fora de línia</strong> o <strong>Apagada</strong>, segueix <recovery>Torna a posar un ordinador en línia</recovery>."
+    ]
   }
 }
