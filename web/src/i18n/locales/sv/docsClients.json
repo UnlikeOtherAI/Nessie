@@ -92,7 +92,8 @@
     "steps": [
       "Öppna <strong>Ekonomi</strong> › <strong>Schemalagda poster</strong> › <strong>Nytt schema</strong>. Välj ett aktivt konto och ange ett positivt belopp för pengar in eller ett negativt belopp för pengar ut.",
       "Ange frekvens och första datum. Du kan avsluta schemat på ett datum eller efter ett visst antal tillfällen. Kontrollera <strong>Nästa tillfällen</strong> innan du sparar.",
-      "När en post förfaller väljer du <strong>Registrera post</strong> och bekräftar det faktiska beloppet och beskrivningen för att bokföra den, eller väljer <strong>Hoppa över post</strong>. Använd schemats kontroller för att redigera kommande poster, pausa, återuppta eller avbryta schemat. När du återupptar väljer du om du vill granska eller hoppa över missade datum."
+      "När en post förfaller väljer du <strong>Registrera post</strong> och bekräftar det faktiska beloppet och beskrivningen för att bokföra den, eller väljer <strong>Hoppa över post</strong>. Använd schemats kontroller för att redigera kommande poster, pausa, återuppta eller avbryta schemat. När du återupptar väljer du om du vill granska eller hoppa över missade datum.",
+      "En ansluten app kan be dig bokföra en post som har förfallit. Öppna schemat från begäran och kontrollera datum, konton och belopp innan du bestämmer dig. Den slutförda begäran länkar till den bokförda transaktionen."
     ]
   },
   "financeCashReports": {

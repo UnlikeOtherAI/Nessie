@@ -6,6 +6,7 @@ import { FinanceCashError } from './finance-cash/values.js'
 import type { FinanceNativeRequirement } from './finance-native-access.js'
 import type { FinanceProposalGrantCheck } from './finance-proposals.js'
 import { receiptPostingProposals } from './finance-receipt-proposals.js'
+import { schedulePostingProposals } from './finance-schedule-proposals.js'
 
 type FinanceProposalRegistration = {
   view: FinanceNativeRequirement
@@ -17,6 +18,7 @@ type FinanceProposalRegistration = {
 
 const services: Partial<Record<FinanceProposalApprovalAction, FinanceProposalRegistration>> = {
   [APPROVAL_ACTIONS.financeCashPostReceipt]: receiptPostingProposals,
+  [APPROVAL_ACTIONS.financeCashPostScheduled]: schedulePostingProposals,
 }
 
 export async function financeProposalFor(db: PrismaClient, actor: AuthorizedActionContext, id: string) {

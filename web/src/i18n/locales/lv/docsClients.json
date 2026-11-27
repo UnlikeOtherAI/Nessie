@@ -92,7 +92,8 @@
     "steps": [
       "Atveriet <strong>Finanses</strong> › <strong>Plānotie ieraksti</strong> › <strong>Jauns grafiks</strong>. Izvēlieties aktīvo kontu un ievadiet pozitīvu summu ienākošajam maksājumam vai negatīvu summu izejošajam.",
       "Iestatiet biežumu un pirmo datumu. Grafiku varat izbeigt noteiktā datumā vai pēc noteikta atkārtojumu skaita. Pirms saglabāšanas pārbaudiet <strong>Nākamie atkārtojumi</strong>.",
-      "Kad ieraksts ir jāreģistrē, izvēlieties <strong>Reģistrēt ierakstu</strong> un apstipriniet faktisko summu un aprakstu, lai to reģistrētu, vai izvēlieties <strong>Izlaist ierakstu</strong>. Ar grafika vadības rīkiem varat rediģēt nākotnes ierakstus, apturēt, atsākt vai atcelt grafiku. Atsākot, izvēlieties, vai pārskatīt vai izlaist izlaistos datumus."
+      "Kad ieraksts ir jāreģistrē, izvēlieties <strong>Reģistrēt ierakstu</strong> un apstipriniet faktisko summu un aprakstu, lai to reģistrētu, vai izvēlieties <strong>Izlaist ierakstu</strong>. Ar grafika vadības rīkiem varat rediģēt nākotnes ierakstus, apturēt, atsākt vai atcelt grafiku. Atsākot, izvēlieties, vai pārskatīt vai izlaist izlaistos datumus.",
+      "Savienota lietotne var lūgt reģistrēt ierakstu, kam pienācis termiņš. Atveriet grafiku no pieprasījuma un pirms lēmuma pārbaudiet datumu, kontus un summas. Pabeigtais pieprasījums ļauj atvērt reģistrēto darījumu."
     ]
   },
   "financeCashReports": {

@@ -92,7 +92,8 @@
     "steps": [
       "Atidarykite <strong>Finansai</strong> › <strong>Planuojami įrašai</strong> › <strong>Naujas planas</strong>. Pasirinkite aktyvią sąskaitą ir įveskite teigiamą sumą pinigų įplaukoms arba neigiamą sumą pinigų išmokoms.",
       "Nustatykite dažnumą ir pirmąją datą. Planą galite baigti tam tikra data arba po nurodyto pasikartojimų skaičiaus. Prieš išsaugodami patikrinkite <strong>Artimiausi pasikartojimai</strong>.",
-      "Kai įrašas priklauso, pasirinkite <strong>Įregistruoti įrašą</strong> ir patvirtinkite faktinę sumą bei aprašymą, kad jis būtų įrašytas, arba pasirinkite <strong>Praleisti įrašą</strong>. Būsimus įrašus redaguokite, planą sustabdykite, atnaujinkite arba atšaukite naudodami plano valdiklius. Kai planą atnaujinate, pasirinkite, ar peržiūrėti praleistas datas, ar jas praleisti."
+      "Kai įrašas priklauso, pasirinkite <strong>Įregistruoti įrašą</strong> ir patvirtinkite faktinę sumą bei aprašymą, kad jis būtų įrašytas, arba pasirinkite <strong>Praleisti įrašą</strong>. Būsimus įrašus redaguokite, planą sustabdykite, atnaujinkite arba atšaukite naudodami plano valdiklius. Kai planą atnaujinate, pasirinkite, ar peržiūrėti praleistas datas, ar jas praleisti.",
+      "Susieta programa gali paprašyti užregistruoti įrašą, kurio terminas suėjo. Atidarykite grafiką iš prašymo ir prieš nuspręsdami patikrinkite datą, sąskaitas ir sumas. Iš įvykdyto prašymo galite atidaryti užregistruotą operaciją."
     ]
   },
   "financeCashReports": {

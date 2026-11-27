@@ -92,7 +92,8 @@
     "steps": [
       "Avage <strong>Rahandus</strong> › <strong>Ajastatud kanded</strong> › <strong>Uus ajastus</strong>. Valige aktiivne konto ja sisestage sissetuleva raha jaoks positiivne summa või väljamineva raha jaoks negatiivne summa.",
       "Määrake sagedus ja esimene kuupäev. Ajastuse saate lõpetada kindla kuupäeva või kordade arvu järel. Enne salvestamist kontrollige <strong>Järgmised kuupäevad</strong>.",
-      "Kui kanne on tähtaegne, valige <strong>Kanna kanne</strong> ning kinnitage tegelik summa ja kirjeldus kandmiseks või valige <strong>Jäta kanne vahele</strong>. Tulevaste kannete muutmiseks, ajastuse peatamiseks, jätkamiseks või tühistamiseks kasutage ajastuse juhtnuppe. Jätkamisel valige, kas vaadata üle või vahele jäänud kuupäevad."
+      "Kui kanne on tähtaegne, valige <strong>Kanna kanne</strong> ning kinnitage tegelik summa ja kirjeldus kandmiseks või valige <strong>Jäta kanne vahele</strong>. Tulevaste kannete muutmiseks, ajastuse peatamiseks, jätkamiseks või tühistamiseks kasutage ajastuse juhtnuppe. Jätkamisel valige, kas vaadata üle või vahele jäänud kuupäevad.",
+      "Ühendatud rakendus võib paluda teil tähtajani jõudnud kande registreerida. Avage taotlusest ajakava ning kontrollige enne otsust kuupäeva, kontosid ja summasid. Lõpetatud taotlus lingib registreeritud tehingule."
     ]
   },
   "financeCashReports": {

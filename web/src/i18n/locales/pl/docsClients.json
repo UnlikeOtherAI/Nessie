@@ -92,7 +92,8 @@
     "steps": [
       "Otwórz <strong>Finanse</strong> › <strong>Zaplanowane wpisy</strong> › <strong>Nowy harmonogram</strong>. Wybierz aktywne konto i wpisz dodatnią kwotę dla wpływu lub ujemną kwotę dla wypływu.",
       "Ustaw częstotliwość i pierwszą datę. Harmonogram możesz zakończyć w określonym dniu lub po określonej liczbie wystąpień. Przed zapisaniem sprawdź <strong>Najbliższe wystąpienia</strong>.",
-      "Gdy wpis stanie się wymagalny, wybierz <strong>Zaksięguj wpis</strong> i potwierdź rzeczywistą kwotę oraz opis, aby go zaksięgować, albo wybierz <strong>Pomiń wpis</strong>. Za pomocą elementów sterujących harmonogramem edytujesz przyszłe wpisy, wstrzymujesz, wznawiasz lub anulujesz harmonogram. Przy wznowieniu wybierz, czy przejrzeć przegapione terminy, czy je pominąć."
+      "Gdy wpis stanie się wymagalny, wybierz <strong>Zaksięguj wpis</strong> i potwierdź rzeczywistą kwotę oraz opis, aby go zaksięgować, albo wybierz <strong>Pomiń wpis</strong>. Za pomocą elementów sterujących harmonogramem edytujesz przyszłe wpisy, wstrzymujesz, wznawiasz lub anulujesz harmonogram. Przy wznowieniu wybierz, czy przejrzeć przegapione terminy, czy je pominąć.",
+      "Połączona aplikacja może poprosić Cię o zaksięgowanie pozycji, której termin już nadszedł. Otwórz harmonogram z prośby i przed podjęciem decyzji sprawdź datę, konta i kwoty. Z ukończonej prośby możesz przejść do zaksięgowanej transakcji."
     ]
   },
   "financeCashReports": {

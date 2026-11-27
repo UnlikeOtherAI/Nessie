@@ -92,7 +92,8 @@
     "steps": [
       "Deschideți <strong>Finanțe</strong> › <strong>Înregistrări programate</strong> › <strong>Program nou</strong>. Alegeți un cont activ și introduceți o sumă pozitivă pentru banii intrați sau o sumă negativă pentru banii ieșiți.",
       "Setați frecvența și prima dată. Puteți încheia programarea la o dată sau după un număr de apariții. Verificați <strong>Următoarele apariții</strong> înainte de salvare.",
-      "Când o înregistrare devine scadentă, alegeți <strong>Înregistrează intrarea</strong> și confirmați suma și descrierea reale pentru a o contabiliza, sau alegeți <strong>Omite intrarea</strong>. Folosiți comenzile programării pentru a edita înregistrările viitoare, a le suspenda, a le relua sau a anula programarea. La reluare, alegeți dacă doriți să verificați sau să omiteți datele ratate."
+      "Când o înregistrare devine scadentă, alegeți <strong>Înregistrează intrarea</strong> și confirmați suma și descrierea reale pentru a o contabiliza, sau alegeți <strong>Omite intrarea</strong>. Folosiți comenzile programării pentru a edita înregistrările viitoare, a le suspenda, a le relua sau a anula programarea. La reluare, alegeți dacă doriți să verificați sau să omiteți datele ratate.",
+      "O aplicație conectată îți poate cere să înregistrezi o operațiune ajunsă la termen. Deschide programarea din cerere și verifică data, conturile și sumele înainte de a decide. Din cererea finalizată poți deschide tranzacția înregistrată."
     ]
   },
   "financeCashReports": {

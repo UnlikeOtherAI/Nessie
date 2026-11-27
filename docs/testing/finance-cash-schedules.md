@@ -12,6 +12,10 @@ zone defines when a date is due. Monthly and yearly schedules use a calendar
 anchor. Choose whether a missing day uses the last day of the month or skips
 that month. A count or end date can limit the schedule.
 
+A connected program can request that you record a due entry. Open the schedule
+from the request, check the date, accounts and amounts, then choose **Record
+entry** or decline. A completed request links to the recorded transaction.
+
 **Pause schedule** holds upcoming dates. **Resume schedule** can keep earlier
 dates for review or explicitly skip them. **Skip entry** closes one occurrence.
 Skips count toward an occurrence limit and contribute no ledger amount. **Cancel

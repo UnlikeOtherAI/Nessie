@@ -92,7 +92,8 @@
     "steps": [
       "Buka <strong>Keuangan</strong> › <strong>Entri terjadwal</strong> › <strong>Jadwal baru</strong>. Pilih akun yang aktif dan masukkan jumlah positif untuk uang masuk atau jumlah negatif untuk uang keluar.",
       "Atur frekuensi dan tanggal pertama. Anda dapat mengakhiri jadwal pada suatu tanggal atau setelah sejumlah kejadian. Periksa <strong>Kejadian berikutnya</strong> sebelum menyimpan.",
-      "Saat entri jatuh tempo, pilih <strong>Catat entri</strong> dan konfirmasi jumlah serta deskripsi yang sebenarnya untuk memposting entri, atau pilih <strong>Lewati entri</strong>. Gunakan kontrol jadwal untuk mengedit entri mendatang, menjeda, melanjutkan, atau membatalkan jadwal. Saat melanjutkan, pilih apakah tanggal yang terlewat akan ditinjau atau dilewati."
+      "Saat entri jatuh tempo, pilih <strong>Catat entri</strong> dan konfirmasi jumlah serta deskripsi yang sebenarnya untuk memposting entri, atau pilih <strong>Lewati entri</strong>. Gunakan kontrol jadwal untuk mengedit entri mendatang, menjeda, melanjutkan, atau membatalkan jadwal. Saat melanjutkan, pilih apakah tanggal yang terlewat akan ditinjau atau dilewati.",
+      "Aplikasi yang terhubung dapat meminta Anda mencatat entri yang sudah jatuh tempo. Buka jadwal dari permintaan itu dan periksa tanggal, akun, dan jumlahnya sebelum memutuskan. Permintaan yang selesai menyediakan tautan ke transaksi yang dicatat."
     ]
   },
   "financeCashReports": {

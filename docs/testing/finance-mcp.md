@@ -19,7 +19,7 @@ check both. The rules are in [paired agents](../standards/paired-agents.md#finan
 | Class | Meaning |
 | --- | --- |
 | Program | A tool saves it; the person can see and undo it |
-| Proposed | A program proposes and the person approves a correlated request. None on this branch |
+| Proposed | A program opens a saved proposal and the person reviews the exact effect |
 | Handoff | Navigation only: `FINANCE_PERSON_REQUIRED` with the current record and page. Nothing is queued; read the record again to see whether it was done |
 | Unavailable | No tool and no handoff |
 
@@ -38,7 +38,8 @@ chooses a side. `saveFinanceCash` refuses a paired actor's posting itself.
 | `schedule`, `editSchedule`, `pauseSchedule`, `resumeSchedule`, `skipSchedule`, `stopSchedule` | Program | cash create |
 | `preferences` | Program | cash create |
 | `account` (opening balance), `entry`, `transfer`, `reverseEntry` | Handoff (posting) | |
-| `postReceipt`, `voidReceipt`, `postScheduled` | Handoff (posting) | |
+| `postReceipt`, `postScheduled` | Proposed (posting) | The person's current posting permissions |
+| `voidReceipt` | Handoff (posting) | |
 | `statementImport`, `import` | Handoff (permanent bank evidence) | |
 | `statementClose`, `statementReopen`, `statementCorrect` | Handoff (sign-off) | |
 
@@ -75,7 +76,9 @@ Policy is the person's `finance_*` Access rule. `r` is `finance_read`, `w` is
 | `operation_list` | read | r | | every operation with its class, tool and page |
 | `handoff_get` | read | r | the record's view | handoff with the current record |
 | `cash_list` | read | r | cash view | accounts, transactions, receipts, suppliers, reconciliation, schedules, templates, preferences |
-| `cash_save` | write | w | cash create or link | `{ key, resultId }`, or a handoff |
+| `cash_save` | write | w, with r for proposals | cash create or link | Saved change, proposal, or handoff |
+| `proposal_get` | read | r | resource view | Current proposal status and a completed operation's receipt |
+| `proposal_cancel` | write | r w | resource view | Cancel the connection's pending proposal |
 | `change_get` | read | r | cash view | whether your `key` committed |
 | `receipt_get` | read | r | cash view | receipt, lines, movement, history |
 | `receipt_match_list` | read | r w | cash view, link | match candidates |
@@ -114,6 +117,13 @@ Policy is the person's `finance_*` Access rule. `r` is `finance_read`, `w` is
 
 ## Recovery and release
 
+- A `postScheduled` command opens an approval under its `key`: the answer carries
+  the exact amounts, accounts and due date, and the schedule page where the
+  person approves or declines (`?proposal=<id>`). Approval records the entry only
+  if the schedule, revision, amounts and the connection's grant are unchanged.
+  Read the decision with `proposal_get` or repeat the original command and key.
+  A completed proposal carries the recorded entry ID and a separate change key
+  for `change_get`. From the schedule, open the recorded transaction to review it.
 - Cash, label, split and reporting changes are idempotent by `key`. After a lost
   answer, call `change_get`, or repeat the same command with the same key. Draft
   saves are read back with `draft_get` and `receiptKey`; native operations with
@@ -168,6 +178,12 @@ Covered operations:
 `pnpm --filter @nessie/api dev:finance-mcp` (with `NESSIE_API_PORT`) runs the same
 companion for a separate client. It writes the tokens to an owner-only file under
 `.artifacts/finance-mcp/` and prints only that file's path.
+
+Run `pnpm exec turbo run test:finance-schedule-approval --filter=@nessie/api`
+with a dedicated migrated `clients_finance_journey` database. The SDK and signed
+routes verify grant checks, stale revisions, refusal and withdrawal, and recovery
+after a dropped approval response and API restart. The entry advances the schedule once,
+reduces the live balance, and preserves the older JSON and CSV export bytes.
 
 It proves no live DeepCRM, UnlikeOtherAI, mail or hosted deployment, and no
 third-party MCP client's sign-in flow.

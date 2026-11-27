@@ -92,7 +92,8 @@
     "steps": [
       "Åbn <strong>Økonomi</strong> › <strong>Planlagte posteringer</strong> › <strong>Ny plan</strong>. Vælg en aktiv konto, og angiv et positivt beløb for penge ind eller et negativt beløb for penge ud.",
       "Angiv frekvens og første dato. Du kan afslutte planen på en dato eller efter et bestemt antal forekomster. Kontrollér <strong>Næste forekomster</strong>, før du gemmer.",
-      "Når en postering forfalder, skal du vælge <strong>Registrér postering</strong> og bekræfte det faktiske beløb og beskrivelsen for at bogføre den, eller vælge <strong>Spring postering over</strong>. Brug planens knapper til at redigere kommende posteringer, sætte på pause, genoptage eller annullere planen. Når du genoptager, skal du vælge, om de forpassede datoer skal gennemgås eller springes over."
+      "Når en postering forfalder, skal du vælge <strong>Registrér postering</strong> og bekræfte det faktiske beløb og beskrivelsen for at bogføre den, eller vælge <strong>Spring postering over</strong>. Brug planens knapper til at redigere kommende posteringer, sætte på pause, genoptage eller annullere planen. Når du genoptager, skal du vælge, om de forpassede datoer skal gennemgås eller springes over.",
+      "En tilsluttet app kan bede dig bogføre en post, der er forfalden. Åbn planen fra anmodningen, og kontrollér dato, konti og beløb, før du beslutter dig. En gennemført anmodning linker til den bogførte transaktion."
     ]
   },
   "financeCashReports": {

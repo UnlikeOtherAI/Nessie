@@ -92,7 +92,8 @@
     "steps": [
       "Avaa <strong>Talous</strong> › <strong>Ajastetut kirjaukset</strong> › <strong>Uusi ajastus</strong>. Valitse aktiivinen tili ja anna positiivinen summa rahan tulolle tai negatiivinen summa rahan lähdölle.",
       "Aseta toistotiheys ja ensimmäinen päivä. Voit lopettaa ajastuksen tiettynä päivänä tai tietyn toistomäärän jälkeen. Tarkista <strong>Seuraavat toistot</strong> ennen tallentamista.",
-      "Kun kirjaus erääntyy, valitse <strong>Kirjaa merkintä</strong> ja vahvista todellinen summa ja kuvaus merkinnän kirjaamiseksi, tai valitse <strong>Ohita merkintä</strong>. Muokkaa tulevia kirjauksia, keskeytä, jatka tai peruuta ajastus ajastuksen ohjaimilla. Kun jatkat, valitse, tarkistetaanko vai ohitetaanko väliin jääneet päivät."
+      "Kun kirjaus erääntyy, valitse <strong>Kirjaa merkintä</strong> ja vahvista todellinen summa ja kuvaus merkinnän kirjaamiseksi, tai valitse <strong>Ohita merkintä</strong>. Muokkaa tulevia kirjauksia, keskeytä, jatka tai peruuta ajastus ajastuksen ohjaimilla. Kun jatkat, valitse, tarkistetaanko vai ohitetaanko väliin jääneet päivät.",
+      "Yhdistetty sovellus voi pyytää kirjaamaan erääntyneen tapahtuman. Avaa aikataulu pyynnöstä ja tarkista päivämäärä, tilit ja summat ennen päätöstä. Käsitellystä pyynnöstä pääset kirjattuun tapahtumaan."
     ]
   },
   "financeCashReports": {
