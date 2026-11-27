@@ -25,7 +25,6 @@
     "exportHelp": "Freeze this period to keep balances, cash entries, rates, bank statement details and source links. Receivables and supplier bills appear when available to you. The file lists excluded sections.",
     "freezeExport": "Freeze export",
     "exportSaved": "Export saved. Choose CSV or JSON to download it.",
-    "exportRetry": "Could not store the retry key. Check that this browser allows local storage and try again.",
     "exportFailed": "The export could not be saved or downloaded. Try again.",
     "recentExports": "Recent frozen exports for this period",
     "csv": "CSV",

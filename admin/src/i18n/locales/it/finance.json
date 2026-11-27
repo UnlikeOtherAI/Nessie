@@ -25,7 +25,6 @@
     "exportHelp": "Salva una copia fissa di saldi, movimenti, tassi, dati degli estratti conto e collegamenti alle fonti del periodo. I crediti verso clienti e le fatture dei fornitori compaiono se hai accesso. Il file elenca le sezioni escluse.",
     "freezeExport": "Salva copia fissa",
     "exportSaved": "Esportazione salvata. Scegli CSV o JSON per scaricarla.",
-    "exportRetry": "Impossibile salvare la chiave per riprovare. Verifica che il browser consenta l’archiviazione locale e riprova.",
     "exportFailed": "Impossibile salvare o scaricare l’esportazione. Riprova.",
     "recentExports": "Esportazioni fisse recenti per questo periodo",
     "csv": "CSV",

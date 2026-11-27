@@ -17,6 +17,9 @@ export const financeSummaryModel = (summary: NativeSummary, locale: string,
   const amount = (value: string) => formatNativeSummaryAmount(value, locale)
   const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' })
   const date = (value: string) => dates.format(new Date(value + 'T00:00:00.000Z'))
+  // Schedule buckets are half-open: a due date equal to a bucket's end belongs to the next one.
+  const dayBefore = (value: string) =>
+    new Date(Date.parse(value + 'T00:00:00.000Z') - 86_400_000).toISOString().slice(0, 10)
   const schedule = summary.schedule.state === 'read' ? summary.schedule.output : null
   const totals = schedule && nativeScheduleComplete(schedule) && schedule.reconciliation.state === 'exact'
     ? schedule.reconciliation.currencies : undefined
@@ -41,7 +44,7 @@ export const financeSummaryModel = (summary: NativeSummary, locale: string,
       facts: [...(['overdue', 'disputed', 'unplaced', 'datedOutside'] as const).map(key =>
         ({ label: t(key), value: amount(total[key].amount) })),
       ...schedule.buckets.map((bucket, index) =>
-        ({ label: t('bucket', { start: date(bucket.start), end: date(bucket.end) }),
+        ({ label: t('bucket', { start: date(bucket.start), end: date(dayBefore(bucket.end)) }),
           value: amount(total.buckets[index]!.amount.amount) }))],
     })) : [],
   }

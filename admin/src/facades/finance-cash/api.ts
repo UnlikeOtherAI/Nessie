@@ -46,7 +46,8 @@ export async function submitCashOperation(api: ApiClient, path: string, operatio
     if (!saved.success && !writeStored(slot, key)) throw new Error('storage')
     const result = FinanceCashResultSchema.parse(await api.post(path, { key, command }))
     if (result.key !== key) throw new Error('unavailable')
-    if (!canUse()) throw new Error('unavailable')
+    // The server confirmed the write, and a changed team is refused around this operation. A page read that lapsed
+    // while it saved (its periodic re-read, or the tab going to the background) must not report the save as failed.
     removeStored(slot)
     return result
   })
