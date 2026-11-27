@@ -6,6 +6,7 @@
       "<strong>Demo s príkladovými záznamami</strong> je prehliadka s 547 obrazovkami a fiktívnymi údajmi. V pokladničnej knihe tímu zaznamenávate peňažné pohyby, ktoré už prebehli. Aj záznam prevodu len zachytáva pohyb vo vašich účtovných knihách."
     ],
     "items": [
+      "<financeClientBalance>Skontrolujte zostatok klienta</financeClientBalance>",
       "<financeAccounts>Kontrola účtov a oprava transakcií</financeAccounts>",
       "<financeCategories>Kategorizácia a označovanie transakcií</financeCategories>",
       "<financeReceipts>Vytvorenie a zaúčtovanie výdavkového dokladu</financeReceipts>",
@@ -72,7 +73,7 @@
   "financeBank": {
     "title": "Párovanie bankového výpisu",
     "steps": [
-      "Otvorte <strong>Financie</strong> › <strong>Bankové párovanie</strong> › <strong>Importovať výpis</strong>. Zvoľte účet, zadajte dátum konca výpisu a konečný zostatok podľa banky a priložte originálny súbor CSV v kódovaní UTF-8.",
+      "Otvorte <strong>Financie</strong> › <strong>Bankové párovanie</strong> › <strong>Importovať výpis</strong>. Zvoľte účet, zadajte dátum konca výpisu a konečný zostatok podľa banky a priložte originálny súbor CSV v kódovaní UTF-8. Účet môžete otvoriť aj v časti <strong>Účty</strong> a potom zvoliť <strong>Bankové párovanie</strong>. Rovnaký účet zostane vybraný pri importe aj po návrate späť.",
       "Použite stĺpce <code>reference,date,description,amount</code>, dátumy vo formáte <code>YYYY-MM-DD</code> a sumy s desatinnou bodkou. Kladné sumy používajte pre príjmy a záporné sumy pre výdavky.",
       "Zvoľte <strong>Skontrolovať import</strong> a overte neplatné, duplicitné alebo konfliktné riadky. Chyby opravte v súbore CSV a import zopakujte. Otvorte nespárovaný riadok a zvoľte <strong>Spárovať transakciu</strong> pre záznam v rovnakom účte s rovnakou sumou vrátane znamienka.",
       "Zvoľte <strong>Uzavrieť výpis</strong>, keď sú všetky riadky a transakcie až do dátumu konca spárované a zostatky sa zhodujú. Opravu vykonáte tak, že na najnovšom uzavretom výpise zvolíte <strong>Znovu otvoriť výpis</strong> a zadáte dôvod. Históriu si môžete prezrieť a stiahnuť uchovaný originál.",
@@ -99,6 +100,7 @@
     ]
   },
   "financeCashReports": {
+    "text": ["Nové exporty obsahujú počiatočný a konečný stav peňažných prostriedkov za obdobie. Storno používa výmenný kurz k dátumu pôvodného zápisu. Uzávierka pohľadávok sa riadi časovým pásmom výkazu."],
     "title": "Kontrola výkazov pokladne a uzamknutie exportu pre účtovníka",
     "steps": [
       "V časti <strong>Financie</strong> nájdite <strong>Zostatky pokladne</strong> a zvoľte <strong>Výkazy</strong>. Nastavte <strong>Od</strong> a <strong>Do</strong>, voliteľne zvoľte výkaznú menu a vyberte <strong>Použiť obdobie</strong>.",
@@ -109,6 +111,12 @@
     "after": [
       "Export obsahuje údaje o bankových výpisoch končiacich vo vybranom období a odkazy na ich originály. Ak sú k dispozícii, zahŕňa pohľadávky a dodávateľské faktúry až do koncového dátumu. Export uvádza všetky sekcie, ktoré nemohol zahrnúť. Na stiahnutie uloženého exportu s pohľadávkami potrebujete prístup k týmto záznamom.",
       "Pre tím so zaznamenanými pohľadávkami môžete zmraziť export pred pridaním pokladničného účtu. Potrebujete oprávnenie zobraziť a vytvárať pokladničné záznamy a čítať pohľadávky tímu."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Účtovné výkazy",
+    "text": [
+      "Otvorte Financie → Prehľady → Účtovné výkazy a vyberte obdobie. Otvorte účet a pozrite si zápisy, z ktorých vychádza jeho zostatok. Výkazy aj stiahnuté súbory zahŕňajú zaúčtované zápisy do zobrazeného poradového čísla."
     ]
   },
   "financeReporting": {
@@ -132,12 +140,22 @@
       "Ak chcete e-mailom odoslať uzamknuté PDF z očíslovanej prípravy, vyberte pri dátume vystavenia dokladu (UTC) možnosť <strong>Odoslať PDF e-mailom</strong>. Vyberte poštovú schránku Mail zdieľanú s tímom a skontrolujte uloženého príjemcu, PDF aj správu. Vyberte <strong>Skontrolovať e-mail</strong> a potom <strong>Odoslať e-mail</strong>. Ak výsledok nie je jasný, vyberte <strong>Skontrolovať stav odoslania</strong>. Potvrdenie prijatia zo strany poštového servera Mail zaznamenáva dôkaz o prenose. Vráťte sa do prípravy a potvrďte vystavenie dokladu."
     ]
   },
+  "financeClientBalance": {
+    "title": "Skontrolujte zostatok klienta",
+    "text": [
+      "Otvorte <strong>Klienti</strong>, vyberte klienta a otvorte <strong>Financie</strong>.",
+      "<strong>Zostatok faktúr</strong> zobrazuje sumu, ktorá ešte zostáva na úhradu na vystavených faktúrach. <strong>Čistý zostatok</strong> od nej odpočíta dostupné nepriradené sumy z prijatých platieb a dobropisov toho istého dlžníka. Každá mena sa zobrazuje samostatne. Záporný čistý zostatok znamená, že klient má sumu k dobru. Ak potrebné záznamy nie sú dostupné, čistý zostatok sa nezobrazí.",
+      "Otvorená faktúra na 120 GBP a zaevidovaná nepriradená platba 50 GBP pre toho istého dlžníka znamenajú zostatok faktúr 120 GBP a čistý zostatok 70 GBP.",
+      "Sumy po splatnosti nájdete v časti <strong>Zmluvné splatnosti</strong>. Ak evidované sumy umožňujú iba jedno rozdelenie na spornú a nespornú časť, nesporná časť po dátume splatnosti sa zobrazí ako suma po splatnosti. Ak je možných viac rozdelení, rozdelenie zvyšného zostatku zostáva neurčené."
+    ]
+  },
   "financePayments": {
     "title": "Priradenie platieb a sledovanie sporných faktúr",
     "steps": [
       "V časti <strong>Financie</strong> › <strong>Zaznamenané prijaté platby a vrátenia</strong> zvoľte <strong>Zaznamenať prijaté peniaze</strong> pre peniaze, ktoré už boli prijaté. Zadajte pôvodného dlžníka, sumu, menu a dátum a určte pôvodný výpis alebo doklad. Skontrolujte záznam a potvrďte ho.",
       "Otvorte príjem a zvoľte <strong>Priradiť k faktúre</strong>. Vyberte vystavenú faktúru a sumu. Ak chcete opraviť priradenie, zvoľte <strong>Stornovať úplné priradenie</strong> a v prípade potreby vytvorte nové priradenie. Na zaznamenanie už vrátených peňazí z nepriradenej sumy použite <strong>Zaznamenať zistené vrátenie</strong>.",
       "Otvorte vystavenú faktúru v časti <strong>Faktúry</strong>. Zvoľte <strong>Zaznamenať spor</strong> a uveďte sumu, dátum, dôvod a zdroj. Keď je spor vyriešený, zvoľte <strong>Vyriešiť spor</strong> a zaznamenajte dátum vyriešenia, dôvod a zdroj.",
+      "V časti <strong>Financie</strong> › <strong>Zaznamenané prijaté platby a vrátenia</strong> skontrolujte čakajúce žiadosti o zaznamenanie prijatých peňazí, priradenie platby alebo dobropisu k faktúre, úplné zrušenie priradenia alebo zápis už uskutočneného vrátenia peňazí. Overte dlžníka, sumu a dátum, potom žiadosť potvrďte alebo zamietnite. Ak sa účtovné záznamy zmenili, vyžiadajte si novú kontrolu.",
       "<strong>Zmluvný harmonogram</strong> v časti <strong>Financie</strong> využíva zaznamenané splatnosti, priradenia a spory a zobrazuje, čo je splatné. Zobrazuje dohodnuté dátumy a sumy."
     ]
   },

@@ -19,6 +19,7 @@ export function useCashPage(
     const result = FinanceCashPageSchema.parse(await api.get('/api/finance/cash?' + params))
     if (result.organizationId !== admission.organizationId || result.teamId !== admission.teamId ||
       result.area !== area || result.page !== page ||
+      (area === 'reconciliation' && filters.accountId && result.selectedAccount?.id !== filters.accountId) ||
       (area === 'templates' && filters.templateId && (result.rows.length !== 1 || result.rows[0]?.id !== filters.templateId)) ||
       (area === 'schedules' && filters.scheduleId && (result.rows.length !== 1 || result.rows[0]?.id !== filters.scheduleId)) ||
       (area === 'transactions' && (filters.entryId ? result.selectedEntry?.id !== filters.entryId ||

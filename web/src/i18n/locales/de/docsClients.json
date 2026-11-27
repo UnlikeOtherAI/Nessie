@@ -6,6 +6,7 @@
       "Die <strong>Demo mit Beispieldaten</strong> ist ein Rundgang mit 547 Bildschirmen und fiktiven Daten. Im Kassenbuch des Teams erfassen Sie Geldbewegungen, die bereits stattgefunden haben. Auch eine Umbuchung erfasst in Ihren Büchern lediglich die Bewegung."
     ],
     "items": [
+      "<financeClientBalance>Den Saldo eines Kunden prüfen</financeClientBalance>",
       "<financeAccounts>Konten prüfen und Buchungen korrigieren</financeAccounts>",
       "<financeCategories>Transaktionen kategorisieren und mit Tags versehen</financeCategories>",
       "<financeReceipts>Einen Ausgabenbeleg ablegen und verbuchen</financeReceipts>",
@@ -72,7 +73,7 @@
   "financeBank": {
     "title": "Einen Kontoauszug abgleichen",
     "steps": [
-      "Öffnen Sie <strong>Finanzen</strong> › <strong>Bankabgleich</strong> › <strong>Kontoauszug importieren</strong>. Wählen Sie das Konto, geben Sie das Enddatum des Auszugs und den Abschlusssaldo der Bank ein und hängen Sie die Originaldatei als UTF-8-CSV an.",
+      "Öffnen Sie <strong>Finanzen</strong> › <strong>Bankabgleich</strong> › <strong>Kontoauszug importieren</strong>. Wählen Sie das Konto, geben Sie das Enddatum des Auszugs und den Abschlusssaldo der Bank ein und hängen Sie die Originaldatei als UTF-8-CSV an. Sie können das Konto auch unter <strong>Konten</strong> öffnen und dann <strong>Bankabgleich</strong> wählen. Dasselbe Konto bleibt beim Import und beim Zurückgehen ausgewählt.",
       "Verwenden Sie die Spalten <code>reference,date,description,amount</code>, Datumsangaben im Format <code>YYYY-MM-DD</code> und Beträge mit Dezimalpunkt. Verwenden Sie positive Beträge für Zahlungseingänge und negative Beträge für Zahlungsausgänge.",
       "Wählen Sie <strong>Import prüfen</strong> und kontrollieren Sie ungültige, doppelte oder widersprüchliche Zeilen. Korrigieren Sie Fehler in der CSV-Datei und wiederholen Sie den Import. Öffnen Sie eine nicht zugeordnete Zeile und wählen Sie <strong>Buchung zuordnen</strong> für eine Buchung im selben Konto mit demselben vorzeichenbehafteten Betrag.",
       "Wählen Sie <strong>Kontoauszug abschließen</strong>, sobald alle Zeilen und Transaktionen bis zum Enddatum zugeordnet sind und die Salden übereinstimmen. Für eine Korrektur verwenden Sie <strong>Kontoauszug erneut öffnen</strong> beim zuletzt abgeschlossenen Auszug und geben Sie einen Grund an. Sie können dessen Verlauf einsehen und das aufbewahrte Original herunterladen.",
@@ -99,6 +100,7 @@
     ]
   },
   "financeCashReports": {
+    "text": ["Neue Exporte enthalten Anfangs- und Schlussbestände für den Zeitraum. Stornos verwenden den Wechselkurs vom Datum der ursprünglichen Buchung. Der Stichtag für Forderungen richtet sich nach der Zeitzone des Berichts."],
     "title": "Kassenberichte prüfen und einen Export für die Buchhaltung festschreiben",
     "steps": [
       "Suchen Sie unter <strong>Finanzen</strong> die <strong>Kontostände</strong> und wählen Sie <strong>Berichte</strong>. Legen Sie <strong>Von</strong> und <strong>Bis</strong> fest, wählen Sie optional eine Berichtswährung und dann <strong>Zeitraum anwenden</strong>.",
@@ -109,6 +111,12 @@
     "after": [
       "Der Export enthält Details der Kontoauszüge, die im ausgewählten Zeitraum enden, sowie Links zu deren Originalen. Er umfasst Forderungen und Lieferantenrechnungen bis zum Enddatum, soweit verfügbar. Der Export listet alle Abschnitte auf, die nicht aufgenommen werden konnten. Um einen gespeicherten Export mit Forderungen herunterzuladen, benötigen Sie Zugriff auf diese Datensätze.",
       "Für ein Team mit erfassten Forderungen können Sie einen Export einfrieren, bevor Sie ein Kassenkonto hinzufügen. Sie benötigen die Berechtigung, Kassenbuchungen anzuzeigen und zu erstellen, und die Berechtigung, die Forderungen des Teams zu lesen."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Buchhaltungsberichte",
+    "text": [
+      "Öffne Finanzen → Berichte → Buchhaltungsberichte und wähle einen Zeitraum. Öffne ein Konto, um die Buchungen hinter dem Saldo zu sehen. Berichte und Downloads enthalten die Buchungen bis zur angezeigten Buchungsnummer."
     ]
   },
   "financeReporting": {
@@ -132,12 +140,22 @@
       "Um die festgeschriebene PDF-Datei aus der nummerierten Vorbereitung per E-Mail zu versenden, wählen Sie am Ausstellungsdatum des Dokuments (UTC) <strong>PDF per E-Mail senden</strong>. Wählen Sie ein mit dem Team geteiltes Mail-Postfach aus und prüfen Sie den gespeicherten Empfänger, die PDF-Datei und die Nachricht. Wählen Sie <strong>E-Mail prüfen</strong> und danach <strong>E-Mail senden</strong>. Ist das Ergebnis unklar, wählen Sie <strong>Versandstatus prüfen</strong>. Die Annahme durch den Mailserver dokumentiert den Versandnachweis. Kehren Sie zur Vorbereitung zurück, um die Ausstellung zu bestätigen."
     ]
   },
+  "financeClientBalance": {
+    "title": "Den Saldo eines Kunden prüfen",
+    "text": [
+      "Öffnen Sie <strong>Kunden</strong>, wählen Sie den Kunden aus und öffnen Sie <strong>Finanzen</strong>.",
+      "Der <strong>Offene Rechnungsbetrag</strong> zeigt, wie viel auf ausgestellten Rechnungen noch offen ist. Der <strong>Nettosaldo</strong> zieht die verfügbaren, noch nicht zugeordneten Beträge aus Zahlungseingängen und Gutschriften desselben Schuldners ab. Jede Währung wird separat ausgewiesen. Ein negativer Nettosaldo ist ein Guthaben des Kunden. Fehlen die erforderlichen Belege, ist der Nettosaldo nicht verfügbar.",
+      "Bei einer offenen Rechnung über 120 GBP und einem erfassten, noch nicht zugeordneten Zahlungseingang von 50 GBP desselben Schuldners beträgt der offene Rechnungsbetrag 120 GBP und der Nettosaldo 70 GBP.",
+      "Überfällige Beträge finden Sie unter <strong>Vertragliche Fälligkeiten</strong>. Ergibt sich aus den erfassten Beträgen genau eine Aufteilung in einen strittigen und einen unstrittigen Teil, erscheint der unstrittige Betrag nach Ablauf der Zahlungsfrist als überfällig. Bei mehreren möglichen Aufteilungen bleibt die Aufteilung des Restbetrags ungeklärt."
+    ]
+  },
   "financePayments": {
     "title": "Zahlungen zuordnen und strittige Rechnungen nachverfolgen",
     "steps": [
       "Wählen Sie unter <strong>Finanzen</strong> › <strong>Erfasste Zahlungseingänge und Erstattungen</strong> die Option <strong>Eingegangenes Geld erfassen</strong> für bereits eingegangene Zahlungen. Geben Sie den ursprünglichen Schuldner, Betrag, Währung und Datum ein und vermerken Sie den zugrunde liegenden Kontoauszug oder Beleg. Prüfen und bestätigen Sie den Eintrag.",
       "Öffnen Sie den Zahlungseingang und wählen Sie <strong>Einer Rechnung zuordnen</strong>. Wählen Sie die ausgestellte Rechnung und den Betrag aus. Um eine Zuordnung zu korrigieren, wählen Sie <strong>Gesamte Zuordnung aufheben</strong> und legen Sie bei Bedarf eine neue Zuordnung an. Verwenden Sie <strong>Erfolgte Erstattung erfassen</strong> für bereits zurückgegebenes Geld aus dem nicht zugeordneten Betrag.",
       "Öffnen Sie unter <strong>Rechnungen</strong> eine ausgestellte Rechnung. Wählen Sie <strong>Streitfall erfassen</strong> und geben Sie Betrag, Datum, Grund und Quelle an. Wenn der Streitfall beigelegt ist, wählen Sie <strong>Streitfall abschließen</strong> und erfassen Sie das Auflösungsdatum, den Grund und die Quelle.",
+      "Prüfen Sie unter <strong>Finanzen</strong> › <strong>Erfasste Zahlungseingänge und Erstattungen</strong> offene Anfragen, um einen Zahlungseingang zu erfassen, eine Zahlung oder Gutschrift einer Rechnung zuzuordnen, eine Zuordnung vollständig rückgängig zu machen oder eine bereits erfolgte Rückzahlung zu erfassen. Prüfen Sie Schuldner, Betrag und Datum und bestätigen Sie die Anfrage oder lehnen Sie sie ab. Wenn sich die Buchungen geändert haben, fordern Sie eine neue Prüfung an.",
       "Unter <strong>Finanzen</strong> zeigt <strong>Vertragliche Fälligkeiten</strong> anhand der erfassten Fälligkeitstermine, Zuordnungen und Streitfälle an, was fällig ist. Dargestellt werden die vereinbarten Termine und Beträge."
     ]
   },

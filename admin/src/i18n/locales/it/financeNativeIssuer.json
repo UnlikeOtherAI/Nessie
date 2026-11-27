@@ -151,10 +151,5 @@
     "denied": "Il permesso attuale non consente questa azione. La richiesta originale resta disponibile per recuperarne l’esito.",
     "invalid": "Controlla i campi evidenziati. I dati mancanti possono restare non registrati.",
     "review": "Confronta le modifiche conservate con l’ultima versione prima di salvare."
-  },
-  "help": {
-    "identity": "Usa i dati legali dell’azienda, non il profilo dell’operatore o il nome del team. È consentito salvare dati incompleti. La configurazione salvata non concede mai il permesso di emettere.",
-    "series": "Fatture e note di credito usano serie separate. Inserisci con precisione il primo numero inutilizzato. Creare una serie non emette un documento né riutilizza un numero precedente.",
-    "recovery": "Se una risposta va persa, conserva la richiesta originale. Leggi l’esito con il permesso attuale di lettura o ripeti esattamente la stessa richiesta con il permesso attuale di amministrazione. Nessuna delle due azioni invia nulla al cliente."
   }
 }

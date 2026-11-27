@@ -14,12 +14,12 @@ import { BankFeedback } from './BankFeedback'
 import { BankPager } from './BankPager'
 import { useBankMutation } from './useBankMutation'
 
-export function BankStatementImport({ binding, canUse, onOpen }: {
-  binding?: FinanceCashPage; canUse: () => boolean; onOpen: (id: string) => void
+export function BankStatementImport({ accountId, binding, canUse, onOpen }: {
+  accountId?: string; binding?: FinanceCashPage; canUse: () => boolean; onOpen: (id: string) => void
 }) {
   const { t, i18n } = useTranslation('finance')
   const api = useApiClient()
-  const [values, setValues] = useState({ accountId: '', endDate: '', closingAmount: '' })
+  const [values, setValues] = useState({ accountId: accountId ?? '', endDate: '', closingAmount: '' })
   const [source, setSource] = useState<{ file: File } | { text: string }>()
   const [paste, setPaste] = useState(false)
   const [reviewed, setReviewed] = useState<{ source: FinanceCashStatementInput; result: FinanceCashStatementReview }>()
@@ -54,9 +54,11 @@ export function BankStatementImport({ binding, canUse, onOpen }: {
   const newRows = result?.rows.filter(row => !row.duplicate).length ?? 0
   const canImport = reviewed && result && result.issues.length === 0 && newRows > 0 && !result.existingId
   return <>
-    <form hidden={!binding?.reconcile} aria-busy={busy || mutation.busy} onSubmit={event => { void review(event) }}>
+    <form hidden={!binding?.reconcile || binding.selectedAccount?.archived} aria-busy={busy || mutation.busy}
+      onSubmit={event => { void review(event) }}>
       <fieldset disabled={busy || mutation.busy} className="grid min-w-0 gap-4">
-        <CashRecordPicker field={bankAccountField(values.accountId, t)} onChange={value => change('accountId', value)} />
+        {accountId ? <FormField label={t('cash.account')}><output>{binding?.selectedAccount?.title}</output></FormField>
+          : <CashRecordPicker field={bankAccountField(values.accountId, t)} onChange={value => change('accountId', value)} />}
         <div className="grid gap-3 sm:grid-cols-2">
           <FormField label={t('bank.endDate')} required><Input type="date" required value={values.endDate}
             onChange={event => change('endDate', event.target.value)} /></FormField>

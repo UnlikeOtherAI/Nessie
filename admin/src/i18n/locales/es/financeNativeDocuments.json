@@ -94,15 +94,6 @@
     "unknown": "No hay un recibo confirmado visible en esta fecha límite. La operación aún podría confirmarse; conserva el intento original.",
     "readOnly": "Solo se consulta la operación original. No se repite una acción financiera ni se sustituye su recibo."
   },
-  "help": {
-    "title": "Leer documentos nativos",
-    "history": "Los nombres, direcciones e importes aceptados del documento son datos históricos. Esta vista no carga perfiles actuales del CRM.",
-    "invoice": "El pendiente es el bruto registrado menos las asignaciones activas de cobros y abonos. Las asignaciones revertidas quedan excluidas en la fecha límite elegida.",
-    "credit": "Un abono corrige una factura original. Emitirlo, asignarlo y registrar un reembolso son pasos distintos.",
-    "association": "La agrupación revisada cambia dónde aparece el documento. Nunca transfiere la deuda original ni el valor reutilizable a otro cliente.",
-    "delivery": "La preparación, la descarga del emisor y la disponibilidad para el cliente son hechos distintos. Estas lecturas no acreditan entrega legal ni reconocimiento fiscal.",
-    "recovery": "La lectura ausente o denegada de un recibo no deshace una operación confirmada. Conserva la clave original y usa la recuperación admitida."
-  },
   "disputes": {
     "title": "Disputas registradas",
     "coverage": "Disputas vigentes registradas en Nessie para esta factura.",

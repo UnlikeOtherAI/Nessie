@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Get step-by-step Help on every team Finance page",
+  "changes": [
+    "Every team Finance page now has Help that names its buttons, tabs and forms, including cash accounts, receipts, supplier bills, schedules, templates, reports and preferences.",
+    "Finance home lists where to upload a bank statement, close it, record a client's payment and export for an accountant.",
+    "The page assistant can read that written Help and point you to the right control. It still cannot read the names, amounts or files on team Finance pages."
+  ]
+}

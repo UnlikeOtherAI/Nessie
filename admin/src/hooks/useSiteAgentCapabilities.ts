@@ -12,8 +12,8 @@ export const useSiteAgentCapabilities = (
   useLayoutEffect(() => {
     latest.current = definitions
     const element = root.current
-    const metadata = definitions.map(({ name, description, inputSchema, annotations }) => ({
-      name, description, inputSchema, annotations,
+    const metadata = definitions.map(({ name, description, inputSchema, annotations, pageIndependent }) => ({
+      name, description, inputSchema, annotations, pageIndependent,
     }))
     const signature = JSON.stringify([scopeKey ?? null, metadata])
     if (registered.current?.root === element && registered.current.signature === signature) return

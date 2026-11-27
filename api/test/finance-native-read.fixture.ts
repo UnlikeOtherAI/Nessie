@@ -77,12 +77,12 @@ export async function nativeReadFixture(t: TestContext, registered = true,
   const lifecycle = financeFixtureLifecycle(f.serviceDeps, files)
   const actor = f.state.actor
   const runtime = { crm: f.serviceDeps, files }
-  const document = async (kind: 'invoice' | 'credit', input: unknown, amounts: Amounts) => {
+  const document = async (kind: 'invoice' | 'credit', input: unknown, amounts: Amounts, availabilityOccurredAt?: string) => {
     const prepare = kind === 'invoice' ? prepareNumberedFinanceInvoice : prepareNumberedFinanceCredit
     const { receipt: numbered } = await prepare(f.prisma, actor, input, runtime)
     const id = numbered.resultId
     const finalized = await finalizeFixtureInvoice({ prisma: f.prisma, actor, kind, ledgerId, lifecycle, files,
-      documentId: id })
+      documentId: id, availabilityOccurredAt })
     const row = await f.prisma.financeNativeDocument.findFirstOrThrow({ where: { ledgerId, id },
       include: { legalEvidence: true } })
     if (!row.legalEvidence) throw Error('Finalized document has no retained rule evidence')
@@ -92,7 +92,7 @@ export async function nativeReadFixture(t: TestContext, registered = true,
     return { id, content, receipt: finalized.receipt, evidence, issuer }
   }
   const invoice = async (amounts: Amounts = registered ? ['100.00', '20.00', '120.00'] : ['100.00', '0.00', '100.00'],
-    recordId = 'record-1', currency = 'GBP') => {
+    recordId = 'record-1', currency = 'GBP', availabilityOccurredAt?: string) => {
     const content = nativeReadCommercialContent(f.content(recordId, amounts[0]), '2026-01-05', registered, currency)
     const request = { ...f.request(recordId, amounts[0]), content }
     await f.drafts.save(actor, request)
@@ -100,7 +100,7 @@ export async function nativeReadFixture(t: TestContext, registered = true,
       where: { draftId: request.draftId, revision: 1 } })
     const issued = await document('invoice', { contractVersion: 1, key: randomUUID(), ledgerId, draftId: request.draftId,
       expectedDraftHash: saved.contentHash, expectedDraftRevision: 1, issuer: configuration.reference,
-      seriesId: invoiceSeries, facts: issuer.facts('2026-01-05') }, amounts)
+      seriesId: invoiceSeries, facts: issuer.facts('2026-01-05') }, amounts, availabilityOccurredAt)
     return { ...issued, request }
   }
   const credit = async (original: Awaited<ReturnType<typeof invoice>>, amounts: Amounts) => {
@@ -125,12 +125,13 @@ export async function nativeReadFixture(t: TestContext, registered = true,
         { kind: 'manual', sourceKey, reference: 'Observed receipt', attachmentId: null }, op])
     }); return { id, receipt }
   }
-  const allocate = async (invoiceId: string, sourceId: string, amount: string, kind = 'settlement') => {
+  const allocate = async (invoiceId: string, sourceId: string, amount: string, kind = 'settlement', date = '2026-01-05') => {
     const id = randomUUID()
     const receipt = await action('allocation.create', id, async op => {
       await client.query('INSERT INTO finance_native_allocations(id,ledger_id,settlement_id,credit_id,invoice_id,' +
-        "currency,amount,disputed_amount,effective_date,operation_id) VALUES($1,$2,$3,$4,$5,'GBP',$6,0,'2026-01-05',$7)",
-      [id, ledgerId, kind === 'settlement' ? sourceId : null, kind === 'credit' ? sourceId : null, invoiceId, amount, op])
+        "currency,amount,disputed_amount,effective_date,operation_id) VALUES($1,$2,$3,$4,$5,'GBP',$6,0,$7,$8)",
+      [id, ledgerId, kind === 'settlement' ? sourceId : null, kind === 'credit' ? sourceId : null,
+        invoiceId, amount, date, op])
     }); return { id, receipt }
   }
   const reverse = async (allocationId: string, date = '2026-01-07') => {

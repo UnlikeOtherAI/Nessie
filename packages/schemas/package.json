@@ -108,6 +108,10 @@
       "types": "./src/finance-general-ledger.ts",
       "default": "./dist/finance-general-ledger.js"
     },
+    "./finance-general-ledger-statements": {
+      "types": "./src/finance-general-ledger-statements.ts",
+      "default": "./dist/finance-general-ledger-statements.js"
+    },
     "./finance-payables": {
       "types": "./src/finance-payables.ts",
       "default": "./dist/finance-payables.js"

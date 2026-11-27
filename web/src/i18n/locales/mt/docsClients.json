@@ -6,6 +6,7 @@
       "Id-<strong>Demo b'rekords ta' eżempju</strong> huwa tour ta' 547 skrin b'dejta fittizja. Fil-kotba tal-flus tat-tim tirreġistra flus li diġà ċaqlqu. Anke dħul ta' trasferiment jirreġistra biss il-moviment fil-kotba tiegħek."
     ],
     "items": [
+      "<financeClientBalance>Iċċekkja l-bilanċ ta’ klijent</financeClientBalance>",
       "<financeAccounts>Irrevedi l-kontijiet u ikkoreġi t-tranżazzjonijiet</financeAccounts>",
       "<financeCategories>Ikkategorizza u ittikketta t-tranżazzjonijiet</financeCategories>",
       "<financeReceipts>Ħażen u ipposta riċevuta ta' spiża</financeReceipts>",
@@ -72,7 +73,7 @@
   "financeBank": {
     "title": "Ikkonċilja dikjarazzjoni bankarja",
     "steps": [
-      "Iftaħ <strong>Finanzi</strong> › <strong>Konċiljazzjoni bankarja</strong> › <strong>Importa dikjarazzjoni</strong>. Agħżel il-kont, daħħal id-data tat-tmiem tad-dikjarazzjoni u l-bilanċ tal-għeluq tal-bank, u eħmeż il-CSV UTF-8 oriġinali.",
+      "Iftaħ <strong>Finanzi</strong> › <strong>Konċiljazzjoni bankarja</strong> › <strong>Importa dikjarazzjoni</strong>. Agħżel il-kont, daħħal id-data tat-tmiem tad-dikjarazzjoni u l-bilanċ tal-għeluq tal-bank, u eħmeż il-CSV UTF-8 oriġinali. Tista’ wkoll tiftaħ il-kont minn <strong>Kontijiet</strong> u tagħżel <strong>Konċiljazzjoni bankarja</strong>. L-istess kont jibqa’ magħżul waqt l-importazzjoni u meta tmur lura.",
       "Uża l-kolonni <code>reference,date,description,amount</code>, id-dati fil-format <code>YYYY-MM-DD</code>, u ammonti b'punt deċimali. Uża ammonti pożittivi għal dħul u ammonti negattivi għal ħruġ.",
       "Agħżel <strong>Irrevedi l-importazzjoni</strong> u iċċekkja kwalunkwe ringiela invalida, duplikata jew kunflittwali. Ikkoreġi l-iżbalji fil-CSV u erġa' pprova l-importazzjoni. Iftaħ linja mhux abbinata u agħżel <strong>Abbina t-tranżazzjoni</strong> għal entrata fl-istess kont bl-istess ammont u bl-istess sinjal.",
       "Agħżel <strong>Agħlaq id-dikjarazzjoni</strong> meta l-linji u t-tranżazzjonijiet kollha sa d-data tat-tmiem ikunu abbinati u l-bilanċi jaqblu. Biex tagħmel korrezzjoni, uża <strong>Erġa' iftaħ id-dikjarazzjoni</strong> fl-aħħar dikjarazzjoni magħluqa u daħħal raġuni. Tista' tirrevedi l-istorja tagħha u tniżżel l-oriġinal miżmum.",
@@ -99,6 +100,7 @@
     ]
   },
   "financeCashReports": {
+    "text": ["L-esportazzjonijiet il-ġodda jinkludu l-bilanċ tal-flus fil-bidu u fit-tmiem tal-perjodu. Treġġigħ lura juża r-rata tal-kambju tad-data tal-entrata oriġinali. Il-limitu taż-żmien għar-riċevibbli jsegwi ż-żona tal-ħin tar-rapport."],
     "title": "Irrevedi r-rapporti tal-flus u iffriża esportazzjoni għall-kontabbli",
     "steps": [
       "Fi <strong>Finanzi</strong>, sib <strong>Bilanċi tal-flus</strong> u agħżel <strong>Rapporti</strong>. Issettja <strong>Minn</strong> u <strong>Sa</strong>, agħżel munita tar-rapportar jekk trid, u agħżel <strong>Applika l-perjodu</strong>.",
@@ -109,6 +111,12 @@
     "after": [
       "L-esportazzjoni tinkludi dettalji tad-dikjarazzjonijiet bankarji li jispiċċaw fil-perjodu magħżul u links għall-oriġinali tagħhom. Tinkludi wkoll il-krediti u l-fatturi tal-fornituri sad-data tat-tmiem, meta jkunu disponibbli. L-esportazzjoni telenka kwalunkwe taqsima li ma setgħetx tinkludi. Biex tniżżel esportazzjoni salvata li fiha krediti, għandek bżonn aċċess għal dawk ir-rekords.",
       "Jekk it-tim għandu ammonti dovuti mill-klijenti li diġà ġew irreġistrati, tista’ tiffriża esportazzjoni qabel ma żżid kont tal-flus kontanti. Għandek bżonn permess biex tara u toħloq rekords tal-flus kontanti u biex taqra l-ammonti dovuti lit-tim."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Rapporti tal-kontabbiltà",
+    "text": [
+      "Iftaħ Finanzi → Rapporti → Rapporti tal-kontabbiltà u agħżel perjodu. Iftaħ kont biex tara l-entrati li jiffurmaw il-bilanċ tiegħu. Ir-rapporti u l-fajls imniżżla jinkludu l-entrati rreġistrati sal-għadd tas-sekwenza muri."
     ]
   },
   "financeReporting": {
@@ -132,12 +140,22 @@
       "Biex tibgħat bl-email il-PDF iffissat mill-preparazzjoni nnumerata, agħżel <strong>Ibgħat il-PDF bl-email</strong> fid-data tal-ħruġ tad-dokument (UTC). Agħżel kaxxa postali Mail kondiviża mat-tim u iċċekkja d-destinatarju salvat, il-PDF u l-messaġġ. Agħżel <strong>Irrevedi l-email</strong>, imbagħad <strong>Ibgħat l-email</strong>. Jekk ir-riżultat ma jkunx ċar, agħżel <strong>Iċċekkja l-istatus tal-bgħit</strong>. L-aċċettazzjoni mis-server tal-posta tirrekordja evidenza tat-trasmissjoni. Erġa' lura għall-preparazzjoni biex tikkonferma l-ħruġ."
     ]
   },
+  "financeClientBalance": {
+    "title": "Iċċekkja l-bilanċ ta’ klijent",
+    "text": [
+      "Iftaħ <strong>Klijenti</strong>, agħżel il-klijent u iftaħ <strong>Finanzi</strong>.",
+      "Il-<strong>Bilanċ tal-fatturi</strong> juri l-ammont li għad irid jitħallas fuq il-fatturi maħruġa. Il-<strong>Bilanċ nett</strong> inaqqas l-ammonti disponibbli u mhux allokati mill-ħlasijiet riċevuti u l-krediti rreġistrati għall-istess debitur. Kull munita tidher għal rasha. Bilanċ nett negattiv ifisser li l-klijent għandu bilanċ ta’ kreditu. Jekk ir-rekords meħtieġa ma jkunux disponibbli, il-bilanċ nett ma jintweriex.",
+      "Fattura miftuħa ta’ 120 GBP u ħlas riċevut ta’ 50 GBP, irreġistrat u mhux allokat għall-istess debitur, jagħtu bilanċ tal-fatturi ta’ 120 GBP u bilanċ nett ta’ 70 GBP.",
+      "Ara l-ammonti li qabżu d-data tal-ħlas fit-taqsima <strong>Skeda kuntrattwali</strong>. Jekk l-ammonti rreġistrati jippermettu tqassim wieħed biss bejn il-parti kkontestata u dik mhux ikkontestata, il-parti mhux ikkontestata li qabżet id-data tal-ħlas tidher bħala skaduta. Jekk hemm aktar minn tqassim wieħed possibbli, it-tqassim tal-bilanċ li jifdal jibqa’ mhux determinat."
+    ]
+  },
   "financePayments": {
     "title": "Applika l-ħlasijiet u segwi l-fatturi kontestati",
     "steps": [
       "Fi <strong>Finanzi</strong> › <strong>Ħlasijiet u rimborsi rreġistrati</strong>, agħżel <strong>Irreġistra flus mirċevuti</strong> għal flus diġà rċevuti. Daħħal id-debitur oriġinali, l-ammont, il-munita u d-data, u identifika l-istatement jew ir-riċevuta oriġinali. Irrevedi u kkonferma r-rekord.",
       "Iftaħ ir-riċevuta u agħżel <strong>Alloka għal fattura</strong>. Agħżel il-fattura maħruġa u l-ammont. Biex tikkoreġi allokazzjoni, agħżel <strong>Irrevoka l-allokazzjoni sħiħa</strong>, imbagħad agħmel allokazzjoni ġdida jekk ikun hemm bżonn. Uża <strong>Irreġistra rimbors osservat</strong> għal flus diġà rritornati mill-ammont mhux allokat.",
       "Iftaħ fattura maħruġa fi <strong>Fatturi</strong>. Agħżel <strong>Irreġistra tilwima</strong> u agħti l-ammont, id-data, ir-raġuni u s-sors. Meta t-tilwima tiġi solvuta, agħżel <strong>Issolvi t-tilwima</strong> u rreġistra d-data, ir-raġuni u s-sors tas-soluzzjoni.",
+      "F’<strong>Finanzi</strong> › <strong>Ħlasijiet u rimborsi rreġistrati</strong>, irrevedi t-talbiet pendenti biex tirreġistra flus li rċevejt, tapplika ħlas jew kreditu għal fattura, treġġa’ lura allokazzjoni sħiħa jew tirreġistra rifużjoni li diġà saret. Iċċekkja d-debitur, l-ammont u d-data, imbagħad ikkonferma jew irrifjuta t-talba. Jekk il-ktieb tal-kontijiet inbidel, itlob reviżjoni ġdida.",
       "Is-<strong>Skeda kuntrattwali</strong> fi <strong>Finanzi</strong> tuża d-dati tal-iskadenza rreġistrati, l-allokazzjonijiet u t-tilwimiet biex turi x'inhu dovut. Turi d-dati u l-ammonti miftiehma."
     ]
   },
