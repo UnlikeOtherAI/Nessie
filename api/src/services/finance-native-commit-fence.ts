@@ -1,6 +1,7 @@
 import type { Prisma } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { FinanceNativeRequirement } from './finance-native-access.js'
+import { lockPairedFinanceCredential } from './finance-paired-access.js'
 
 type FenceScope = {
   organizationId: string
@@ -32,6 +33,7 @@ export const lockFinanceNativeCommitAuthority = async (tx: Prisma.TransactionCli
     await tx.$queryRaw`SELECT id FROM team_members
       WHERE team_id = ${scope.teamId}::uuid AND user_id = ${scope.sponsorUserId}::uuid FOR SHARE`
   }
+  await lockPairedFinanceCredential(tx, original)
   const agentId = original.actionContext.agentId
     ?? (original.actor.actorType === 'agent' ? original.actor.actorId : undefined)
   if (!agentId) return

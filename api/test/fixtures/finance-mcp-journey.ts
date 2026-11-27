@@ -1,0 +1,288 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
+import { createServer } from 'node:net'
+import { join, resolve } from 'node:path'
+import { Readable } from 'node:stream'
+import type { TestContext } from 'node:test'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import Fastify from 'fastify'
+import { Client } from 'pg'
+import type { AgentAccessScope } from '@prisma/client'
+import { loadConfig } from '@nessie/config'
+import { attributionFromActorContext, type HumanAuthorityAdmission, type HumanAuthorityScope } from '@nessie/runtime'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { nativeReadFixture } from '../finance-native-read.fixture.js'
+import { createFinanceHumanAuthority } from '../finance-authority.fixture.js'
+import { createMcpFinanceRuntime } from '../../src/mcp/finance-runtime.js'
+import { createRequestHelpers } from '../../src/lib/request-helpers.js'
+import { registerGlobalAuthHook } from '../../src/lib/global-auth-hook.js'
+import { requireSuperAdmin } from '../../src/lib/super-admin.js'
+import { sendApiError } from '../../src/lib/api.js'
+import { registerFinanceCashRoutes } from '../../src/routes/finance-cash.js'
+import { registerFinanceClientRoutes } from '../../src/routes/finance-clients.js'
+import { financeReviewedFor } from '../../src/routes/finance-native-composition.js'
+import { registerFinanceDraftRoutes } from '../../src/routes/finance-drafts.js'
+import { registerFinanceNativeRoutes } from '../../src/routes/finance-native.js'
+import { registerMcpEndpointRoutes } from '../../src/routes/mcp-endpoint.js'
+import type { RouteDeps } from '../../src/routes/types.js'
+import { createFinanceDraftService } from '../../src/services/finance-drafts/service.js'
+import { mintAgentAccessCredential } from '../../src/services/mcp-agent/agent-credential.js'
+import { createPolicyRule } from '../../src/services/policy-rules.js'
+import { linkTaskAttachments } from '../../src/services/task-attachments.js'
+import { taskActorFromContext } from '../../src/services/task-labels.js'
+import { issueJourneySession, journeyLifetime, registerFinanceJourneyBrowser } from './finance-journey-session.js'
+
+/**
+ * A local companion for the Finance MCP endpoint: the production authentication
+ * hook, MCP endpoint and Finance routes over loopback HTTP, a disposable
+ * PostgreSQL database holding synthetic invoices, a credit, a settlement and an
+ * allocation, a synthetic CRM and UnlikeOtherAI boundary, and credentials minted
+ * by the production writer. Bearer tokens stay in memory or an owner-only file.
+ */
+
+const loopback = '127.0.0.1'
+const repo = fileURLToPath(new URL('../../..', import.meta.url))
+export const financeMcpDbAvailable = Boolean(process.env.DATABASE_URL
+  && /^\/clients_finance_journey(?:_[a-z0-9]+)*$/.test(new URL(process.env.DATABASE_URL).pathname))
+
+export const FINANCE_MCP_CREDENTIALS = {
+  full: ['finance_read', 'finance_write', 'clients_read'],
+  readOnly: ['finance_read'],
+  noFinance: ['clients_read', 'boards_read'],
+  sibling: ['finance_read', 'finance_write', 'clients_read'],
+} as const satisfies Record<string, readonly AgentAccessScope[]>
+export type FinanceMcpCredential = keyof typeof FINANCE_MCP_CREDENTIALS
+
+const freePort = () => new Promise<number>((done, failed) => {
+  const server = createServer()
+  server.once('error', failed)
+  server.listen(0, loopback, () => {
+    const address = server.address()
+    server.close(() => typeof address === 'object' && address ? done(address.port) : failed(new Error('No port')))
+  })
+})
+
+type Cleanup = (work: () => unknown) => void
+
+type FinanceMcpFixtureOptions = { port?: number; browserOrigin?: string }
+
+const openCompanion = async (options: FinanceMcpFixtureOptions, after: Cleanup) => {
+  assert.ok(financeMcpDbAvailable && new URL(process.env.DATABASE_URL!).hostname === loopback,
+    'The Finance MCP companion requires an exclusive loopback clients_finance_journey database')
+  assert.ok(!process.env.CI && process.env.NODE_ENV !== 'production', 'The Finance MCP companion is local-only')
+  const lifetime = { after } as unknown as TestContext
+  // Registered first so it runs last, even when removing the synthetic organization is refused.
+  let disconnect: (() => Promise<void>) | undefined
+  after(() => disconnect?.())
+  const native = await nativeReadFixture(lifetime, true, { authorityLifetimeSeconds: journeyLifetime })
+  const { f, files } = native
+  const { prisma, org, team, sibling, state } = f
+  disconnect = () => prisma.$disconnect()
+  const actor = state.actor
+  const userId = actor.actor.actorId
+
+  // Committed native documents the program may only read.
+  const invoice = await native.invoice()
+  const credit = await native.credit(invoice, ['10.00', '2.00', '12.00'])
+  const settlement = await native.settlement('50.00')
+  const allocation = await native.allocate(invoice.id, settlement.id, '50.00')
+
+  const grants = {
+    finance_cash: ['view', 'create', 'link'], finance_draft: ['view', 'create', 'edit', 'revoke'],
+    finance_issuer: ['view'], finance_invoice: ['view'], finance_credit: ['view'], finance_settlement: ['view'],
+    finance_forecast: ['view'],
+  } as const
+  const allow = (teamId: string, resourceType: keyof typeof grants, action: string) => createPolicyRule(prisma, {
+    organizationId: org.id, scope: 'team', scopeId: teamId, resourceType, action: action as 'view',
+    effect: 'allow', createdBy: userId, bindings: [{ actorType: 'user', actorId: userId }],
+  })
+  for (const action of grants.finance_cash) await allow(team.id, 'finance_cash', action)
+  for (const resourceType of Object.keys(grants) as (keyof typeof grants)[])
+    for (const action of grants[resourceType]) await allow(sibling.id, resourceType, action)
+
+  // The sibling team is a second selected team with its own captured sign-in.
+  const siblingSource = AuthorizedActionContextSchema.parse({ actor: actor.actor,
+    tenant: { organizationId: org.id, teamId: sibling.id }, actionContext: { requestId: randomUUID(),
+      uoaTeamRoles: actor.actionContext.uoaTeamRoles,
+      uoaIdentity: { ...actor.actionContext.uoaIdentity!, teamId: sibling.externalTeamId! } } })
+  const externalTeams = [team.externalTeamId!, sibling.externalTeamId!]
+  const siblingAuthority = await createFinanceHumanAuthority(prisma, siblingSource, externalTeams, journeyLifetime)
+  after(siblingAuthority.close)
+  const pick = (scope: HumanAuthorityScope) =>
+    scope.uoaIdentity?.assuranceCredentialId === siblingAuthority.identity.assuranceCredentialId
+      ? siblingAuthority.admission : f.human.admission
+  const humanAuthority: HumanAuthorityAdmission = Object.assign(
+    (scope: HumanAuthorityScope) => pick(scope)(scope), {
+      assuranceResolver: f.human.admission.assuranceResolver,
+      prepare: ((scope, prepareOptions) => pick(scope).prepare(scope, prepareOptions)
+      ) as HumanAuthorityAdmission['prepare'],
+      consume: ((db, scope, receipt) => pick(scope).consume(db, scope, receipt)
+      ) as HumanAuthorityAdmission['consume'],
+    })
+  // The controlled UnlikeOtherAI answer for a credential's team admission.
+  const authorize = async () => ({ status: 'allowed' as const, role: 'member' as const,
+    teamRoles: Object.fromEntries(externalTeams.map(id => [id, 'member'])), externalTeamIds: externalTeams })
+
+  const port = options.port ?? await freePort()
+  const origin = `http://${loopback}:${port}`
+  const adminOrigin = options.browserOrigin ?? `http://${loopback}:1`
+  const browser = new URL(adminOrigin)
+  assert.ok(browser.hostname === loopback && browser.protocol === 'http:' && browser.origin === adminOrigin,
+    'The Finance browser fixture must use an exact loopback HTTP origin')
+  const { session, secret, authenticate } = await issueJourneySession(f)
+  const base = loadConfig({ argv: [], env: { NESSIE_API_PUBLIC_URL: origin } })
+  const config = { ...base, mode: 'hosted' as const,
+    integrations: { ...base.integrations, deepCrmMcpUrl: f.serviceDeps.deepCrm.mcpUrl } }
+  const rateLimiter = { guard: async () => ({ allowed: true as const }) }
+  const app = Fastify({ bodyLimit: 16 * 1024 * 1024 })
+  const deps = { prisma, config, authSecret: secret, encryptionKeyRing: f.serviceDeps.encryptionKeyRing,
+    allowedCorsOrigins: new Set([adminOrigin]), fileService: files, humanAuthority, authorizeUoa: authorize,
+    uoaAssuranceResolver: f.human.admission.assuranceResolver, rateLimiter, sharedModelClient: null,
+    personDisplays: { invalidateOrganization() {}, async resolve() { return [] } },
+    ...createRequestHelpers(prisma, humanAuthority),
+    requireActorContext: (request: { actorContext?: unknown }, reply: Parameters<typeof sendApiError>[0]) => {
+      if (request.actorContext) return request.actorContext
+      sendApiError(reply, 401, 'AUTH_REQUIRED', 'Authentication required')
+      return null
+    },
+    requireUserActor: () => true,
+    requireSuperAdmin: requireSuperAdmin.bind(null, prisma),
+    parseHeaderValue: (value?: string) => value?.trim() || undefined,
+    isJsonContentType: (request: { headers: Record<string, unknown> }) =>
+      /^application\/json(;|$)/i.test(String(request.headers['content-type'] ?? '')),
+  } as unknown as RouteDeps
+  registerGlobalAuthHook(app, { authenticateRequest: authenticate, authorizeUoaRequest: authorize, config, prisma,
+    rateLimiter })
+
+  const drafts = createFinanceDraftService({ prisma, fileService: files, clients: f.service,
+    crmEndpoint: f.serviceDeps.deepCrm.mcpUrl })
+  const reviewed = financeReviewedFor(f.serviceDeps, files, { encryptionSecret: f.serviceDeps.encryptionKeyRing })
+  if (options.browserOrigin) registerFinanceJourneyBrowser(app, f, session, port)
+  registerFinanceCashRoutes(app, deps)
+  registerFinanceClientRoutes(app, deps, f.service)
+  registerFinanceDraftRoutes(app, deps, drafts)
+  registerFinanceNativeRoutes(app, deps, { reviewed: () => reviewed, delivery: () => reviewed.delivery })
+  registerMcpEndpointRoutes(app, deps, undefined, null, createMcpFinanceRuntime(deps, {
+    clients: () => f.service, drafts: () => drafts, reviewed: () => reviewed, appUrl: async () => adminOrigin,
+  }))
+
+  after(() => app.close())
+  await app.listen({ host: loopback, port })
+  const mint = (name: FinanceMcpCredential) => {
+    const other = name === 'sibling'
+    return mintAgentAccessCredential(prisma, { label: 'Finance MCP companion ' + name, userId,
+      organizationId: org.id, teamId: other ? sibling.id : team.id,
+      projectId: (other ? sibling.projectId : team.projectId)!, scopes: [...FINANCE_MCP_CREDENTIALS[name]],
+      uoaIdentity: other ? siblingAuthority.identity : f.human.identity }, authorize)
+  }
+  const names = Object.keys(FINANCE_MCP_CREDENTIALS) as FinanceMcpCredential[]
+  const tokens = {} as Record<FinanceMcpCredential, string>
+  const credentialIds = {} as Record<FinanceMcpCredential, string>
+  for (const name of names) {
+    const minted = await mint(name)
+    tokens[name] = minted.token
+    credentialIds[name] = minted.credential.id
+  }
+
+  /** The signed-in person using the real Finance routes, as the Finance screen does. */
+  const person = async (method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, body?: unknown) => {
+    const response = await fetch(origin + path, { method, signal: AbortSignal.timeout(60_000), headers: {
+      authorization: 'Bearer ' + session.token, origin: adminOrigin,
+      ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }) })
+    const text = await response.text()
+    return { status: response.status, body: text ? JSON.parse(text) as Record<string, unknown> : null }
+  }
+  const cash = async (command: Record<string, unknown>) => {
+    const answer = await person('POST', '/api/finance/cash', { key: randomUUID(), command })
+    assert.equal(answer.status, 200, 'The fixture person could not seed the cash book')
+    return (answer.body as { data: { resultId: string } }).data.resultId
+  }
+  const accountId = await cash({ action: 'account', name: 'Fixture current account', date: '2026-01-01',
+    opening: { currency: 'GBP', amount: '1000.00' } })
+  const supplierId = await cash({ action: 'supplier', name: 'Fixture stationer', reference: 'FX-1' })
+
+  // A ticket file the person may read, to link as draft evidence.
+  const project = await prisma.project.create({ data: { organizationId: org.id, teamId: team.id,
+    name: 'Finance MCP evidence' } })
+  await prisma.projectMember.create({ data: { projectId: project.id, userId, role: 'member' } })
+  const ticket = await prisma.task.create({ data: { organizationId: org.id, projectId: project.id,
+    title: 'Work acceptance', ownerUserId: userId, createdByUserId: userId } })
+  const { attachment } = await files.store({ organizationId: org.id, uploaderId: userId,
+    attribution: attributionFromActorContext(actor), scope: { projectId: project.id, teamId: team.id },
+    filename: 'work-acceptance.txt', mime: 'text/plain', computeDigest: true,
+    body: Readable.from([Buffer.from('Harbour Studio accepted the fixture work.\n')]) })
+  const linked = await linkTaskAttachments(prisma, taskActorFromContext(actor),
+    { taskId: ticket.id, attachmentIds: [attachment.id] })
+  assert.ok('attachments' in linked, 'The evidence file must be linked through the ordinary ticket writer')
+
+  /** Hold the audit chain so a test can end access while an answer waits to be recorded. */
+  const lockAudit = async () => {
+    const holder = new Client({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 3000 })
+    await holder.connect()
+    await holder.query('BEGIN')
+    await holder.query('LOCK TABLE audit_logs IN EXCLUSIVE MODE')
+    const pid = (await holder.query<{ pid: number }>('SELECT pg_backend_pid() AS pid')).rows[0]!.pid
+    return {
+      blocked: async () => {
+        for (let attempt = 0; attempt < 600; attempt++) {
+          const waiting = await prisma.$queryRaw<{ n: bigint }[]>`SELECT count(*) AS n FROM pg_stat_activity
+            WHERE ${pid}::int = ANY(pg_blocking_pids(pid))`
+          if (waiting[0]!.n > 0n) return
+          await new Promise(done => setTimeout(done, 50))
+        }
+        throw new Error('No answer reached the held audit chain')
+      },
+      release: async () => { try { await holder.query('COMMIT') } finally { await holder.end() } },
+    }
+  }
+
+  return { origin, mcpUrl: origin + '/mcp', adminOrigin, organizationId: org.id, teamId: team.id,
+    siblingTeamId: sibling.id, tokens, credentialIds, browserToken: session.token, person, accountId,
+    supplierId, ledgerId: native.ledgerId, invoiceId: invoice.id, draftId: invoice.request.draftId,
+    creditId: credit.id, settlementId: settlement.id, allocationId: allocation.id,
+    companyObjectId: state.companyObjectId, personObjectId: state.personObjectId,
+    evidence: { ticketId: ticket.id, attachmentId: attachment.id },
+    draftContent: f.content, crmState: state, prisma, authorize, humanAuthority, lockAudit,
+    revoke: (name: FinanceMcpCredential) => prisma.agentAccessCredential.update({
+      where: { id: credentialIds[name] }, data: { revokedAt: new Date() } }) }
+}
+
+/** Everything opened is closed again, including after a failure part-way through setup. */
+export const openFinanceMcpFixture = async (options: FinanceMcpFixtureOptions = {}) => {
+  const cleanups: (() => unknown)[] = []
+  const close = async () => {
+    // Newest first: the server, then the databases and files it served. Synthetic history is partly
+    // immutable and the database disposable, so a refused delete is not a failure.
+    for (const work of cleanups.splice(0).reverse()) await Promise.resolve().then(work).catch(() => undefined)
+  }
+  try {
+    return { ...await openCompanion(options, work => { cleanups.push(work) }), close }
+  } catch (error) {
+    await close()
+    throw error
+  }
+}
+
+const main = async () => {
+  const port = Number(process.env.NESSIE_API_PORT)
+  assert.ok(Number.isInteger(port) && port > 1024, 'Set NESSIE_API_PORT to a dedicated loopback port')
+  const browserOrigin = process.env.FINANCE_MCP_ADMIN_ORIGIN
+  const fixture = await openFinanceMcpFixture({ port, browserOrigin })
+  await mkdir(resolve(repo, '.artifacts', 'finance-mcp'), { recursive: true })
+  const directory = await mkdtemp(resolve(repo, '.artifacts', 'finance-mcp', 'run-'))
+  const connectionFile = join(directory, 'connection.json')
+  const { mcpUrl, tokens, credentialIds, browserToken, teamId, siblingTeamId, accountId, ledgerId } = fixture
+  await writeFile(connectionFile, JSON.stringify({ mcpUrl, tokens, credentialIds, browserToken }, null, 2),
+    { mode: 0o600 })
+  process.stdout.write('FINANCE_MCP_READY ' + JSON.stringify({ mcpUrl, connectionFile, teamId, siblingTeamId,
+    accountId, ledgerId, ...(browserOrigin ? { browserUrl: browserOrigin + '/api/finance-journey/start' } : {}) }) + '\n')
+  await new Promise<void>(done => {
+    process.once('SIGINT', done)
+    process.once('SIGTERM', done)
+  })
+  await fixture.close()
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) await main()

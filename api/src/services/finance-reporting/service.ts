@@ -4,7 +4,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { FINANCE_EXCHANGE_RATE_PAGE_SIZE, FinanceReportingPageSchema, type FinanceConversionRequest,
   type FinanceReportingCommand, type FinanceReportingQuery } from '@nessie/schemas/finance-reporting'
 import { FinanceCurrencySchema } from '@nessie/schemas/finance-money'
-import { FinanceNativeAccessError, prepareFinanceNativeAccess } from '../finance-native-access.js'
+import { isFinanceNativePermissionRefusal, prepareFinanceNativeAccess } from '../finance-native-access.js'
 import { FinanceCashError, cashDate } from '../finance-cash/values.js'
 import { exchangeRateRecord, financeRateBook, loadFinanceRateBook } from './exchange.js'
 
@@ -16,11 +16,12 @@ export async function readFinanceReporting(db: PrismaClient, actor: AuthorizedAc
   const { organizationId, teamId } = access
   const mayEdit = async () => {
     try {
-      const edit = await prepareFinanceNativeAccess(db, actor, { resourceType, action: 'create' })
+      const edit = await prepareFinanceNativeAccess(db, actor, { resourceType, action: 'create' },
+        undefined, { pairedPreparation: true })
       await edit.recheckDelivery(db)
       return true
     } catch (error) {
-      if (error instanceof FinanceNativeAccessError && ['policy_denied', 'approval_required'].includes(error.reason)) return false
+      if (isFinanceNativePermissionRefusal(error)) return false
       throw error
     }
   }
@@ -82,7 +83,8 @@ async function applyReportingCommand(tx: Prisma.TransactionClient,
 
 export async function saveFinanceReporting(db: PrismaClient, actor: AuthorizedActionContext,
   key: string, command: FinanceReportingCommand) {
-  const access = await prepareFinanceNativeAccess(db, actor, { resourceType, action: 'create' })
+  const access = await prepareFinanceNativeAccess(db, actor, { resourceType, action: 'create' },
+    undefined, { pairedPreparation: true })
   const { organizationId, teamId, sponsorUserId: actorId } = access
   const inputHash = createHash('sha256').update('finance-reporting:').update(JSON.stringify(command)).digest('hex')
   try {

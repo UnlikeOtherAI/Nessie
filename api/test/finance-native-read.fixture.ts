@@ -18,8 +18,9 @@ export const nativeReadDbAvailable = Boolean(process.env.DATABASE_URL
 const hash = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex')
 type Amounts = [string, string, string]
 /** Number and finalize documents through the same selected-team services the reader consumes. */
-export async function nativeReadFixture(t: TestContext, registered = true) {
-  const f = await createFinanceDraftFixture(); t.after(f.close)
+export async function nativeReadFixture(t: TestContext, registered = true,
+  options: { authorityLifetimeSeconds?: number } = {}) {
+  const f = await createFinanceDraftFixture(options); t.after(f.close)
   const client = new Client({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 3000 })
   await client.connect(); t.after(async () => { await client.query('ROLLBACK'); await client.end() })
   await client.query("SET timezone='UTC'; SET lock_timeout='3s'; SET statement_timeout='8s'")
@@ -167,7 +168,7 @@ export async function nativeReadFixture(t: TestContext, registered = true) {
       bindings: [{ actorType: 'user', actorId: f.state.actor.actor.actorId }] })
     grants.set(resourceType, grant.id)
   }
-  return { f, client, ledgerId, issuerId, invoiceSeries, creditSeries, policies, action, invoice, credit,
+  return { f, files, client, ledgerId, issuerId, invoiceSeries, creditSeries, policies, action, invoice, credit,
     settlement, allocate, reverse, refund, remap, grants,
     reads: createFinanceNativeReadService(f.prisma), actor: f.state.actor, snapshot: { ledgerId } }
 }

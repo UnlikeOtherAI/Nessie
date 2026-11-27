@@ -12,7 +12,9 @@ import { useTranslation } from 'react-i18next'
 import { MailboxChoices, useMailboxSelection } from './MailboxChoices'
 import { CredentialMailboxes } from './CredentialMailboxes'
 import type { PairedAgentRow } from './PairedAgentsTable'
+import { useIsSuperAdmin } from '../../shared/SuperAdminGate'
 import {
+  FINANCE_SCOPES,
   SCOPE_ORDER,
   credentialLifecycle,
   formatCredentialDate,
@@ -37,6 +39,7 @@ type PairedAgentDetailProps = {
 export const PairedAgentDetail = ({ credential, ownCredential = false }: PairedAgentDetailProps) => {
   const { i18n, t } = useTranslation('settings')
   const { me } = useAuthSession()
+  const superUser = useIsSuperAdmin()
   const expand = useExpandProgramTeams()
   const [all, setAll] = useState(false)
   const currentId = me?.context.teamId
@@ -52,7 +55,8 @@ export const PairedAgentDetail = ({ credential, ownCredential = false }: PairedA
       <Card as="section">
         <SectionLabel>{t('pairedAgents.permissions')}</SectionLabel>
         <div className="mt-3 grid gap-3">
-          {SCOPE_ORDER.map((scope) => {
+          {SCOPE_ORDER.filter((scope) => superUser || !FINANCE_SCOPES.includes(scope)
+            || credential.scopes.includes(scope)).map((scope) => {
             const held = credential.scopes.includes(scope)
             return (
               <div className="flex items-start gap-3" key={scope}>

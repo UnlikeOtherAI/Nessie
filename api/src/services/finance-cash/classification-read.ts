@@ -3,7 +3,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { FINANCE_CASH_CLASSIFICATION_HISTORY_SIZE, FinanceCashClassificationSchema,
   FinanceCashClassificationSnapshotSchema, FinanceCashLabelSchema, FinanceCashLabelsSchema,
 } from '@nessie/schemas/finance-cash-classification'
-import { FinanceNativeAccessError, prepareFinanceNativeAccess } from '../finance-native-access.js'
+import { isFinanceNativePermissionRefusal, prepareFinanceNativeAccess } from '../finance-native-access.js'
 import { cashAmount, cashCurrency, FinanceCashError } from './values.js'
 
 type Db = Prisma.TransactionClient
@@ -26,12 +26,12 @@ export async function readCashClassification(db: PrismaClient, actor: Authorized
   const { organizationId, teamId } = access
   const canWrite = async () => {
     try {
-      const writer = await prepareFinanceNativeAccess(db, actor, { resourceType, action: 'create' })
+      const writer = await prepareFinanceNativeAccess(db, actor, { resourceType, action: 'create' },
+        undefined, { pairedPreparation: true })
       await writer.recheckDelivery(db)
       return true
     } catch (error) {
-      if (error instanceof FinanceNativeAccessError && (error.reason === 'policy_denied' || error.reason === 'approval_required'))
-        return false
+      if (isFinanceNativePermissionRefusal(error)) return false
       throw error
     }
   }

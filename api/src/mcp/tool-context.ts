@@ -83,6 +83,11 @@ export type McpToolContext = {
    * partial test contexts; absent, those tools say the calendar is unavailable.
    */
   calendar?: McpCalendarRuntime | null
+  /**
+   * What the Finance tools are built with (`McpFinanceRuntime`). Optional for
+   * partial test contexts; absent, those tools say Finance is unavailable.
+   */
+  finance?: import('./finance-runtime.js').McpFinanceRuntime | null
   mail?: import('./mail-runtime.js').McpMailRuntime | undefined
   /** The shared policy engine, exactly as the routes call it. */
   checkPolicy: (

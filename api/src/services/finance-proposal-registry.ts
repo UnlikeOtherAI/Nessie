@@ -1,0 +1,32 @@
+import type { PrismaClient } from '@prisma/client'
+import { APPROVAL_ACTIONS, isFinanceProposalApprovalAction, type AuthorizedActionContext,
+  type FinanceProposalApprovalAction } from '@nessie/schemas'
+
+import { FinanceCashError } from './finance-cash/values.js'
+import type { FinanceNativeRequirement } from './finance-native-access.js'
+import type { FinanceProposalGrantCheck } from './finance-proposals.js'
+import { receiptPostingProposals } from './finance-receipt-proposals.js'
+
+type FinanceProposalRegistration = {
+  view: FinanceNativeRequirement
+  read: (db: PrismaClient, actor: AuthorizedActionContext, id: string) => Promise<unknown>
+  cancel: (db: PrismaClient, actor: AuthorizedActionContext, id: string) => Promise<unknown>
+  decide: (db: PrismaClient, actor: AuthorizedActionContext, id: string, decision: 'approved' | 'declined',
+    intentHash: string, checkOriginalGrant: FinanceProposalGrantCheck) => Promise<unknown>
+}
+
+const services: Partial<Record<FinanceProposalApprovalAction, FinanceProposalRegistration>> = {
+  [APPROVAL_ACTIONS.financeCashPostReceipt]: receiptPostingProposals,
+}
+
+export async function financeProposalFor(db: PrismaClient, actor: AuthorizedActionContext, id: string) {
+  const { organizationId, teamId } = actor.tenant
+  const credentialId = actor.actionContext.agentCredentialId
+  if (!teamId) throw new FinanceCashError('not_found')
+  const row = await db.approvalRequest.findFirst({ where: { id, organizationId, teamId,
+    requiredApproverUserId: actor.actor.actorId, ...(credentialId ? { agentAccessCredentialId: credentialId } : {}) },
+  select: { action: true } })
+  const service = row && isFinanceProposalApprovalAction(row.action) && services[row.action]
+  if (!service) throw new FinanceCashError('not_found')
+  return service
+}

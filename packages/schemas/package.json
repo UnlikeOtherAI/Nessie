@@ -108,6 +108,10 @@
       "types": "./src/finance-payables.ts",
       "default": "./dist/finance-payables.js"
     },
+    "./finance-intents": {
+      "types": "./src/finance-intents.ts",
+      "default": "./dist/finance-intents.js"
+    },
     "./finance-cash-classification": {
       "types": "./src/finance-cash-classification.ts",
       "default": "./dist/finance-cash-classification.js"
@@ -195,6 +199,7 @@
     "test:deepwater-research": "node --test --test-concurrency=1 --import tsx \"src/__tests__/deep-water-*.test.ts\"",
     "test:finance-contracts": "node --test --import tsx src/__tests__/finance-issuer.test.ts src/__tests__/finance-capabilities.test.ts",
     "test:finance-money": "node --test --import tsx src/__tests__/finance-money.test.ts",
+    "test:finance-mcp": "node --test --import tsx src/__tests__/finance-intents.test.ts",
     "test:finance-clients": "node --test --import tsx src/__tests__/finance-clients.test.ts",
     "test:finance-schedule": "node --test --import tsx src/__tests__/finance-schedule.test.ts",
     "test:finance-drafts": "node --test --import tsx src/__tests__/finance-drafts.test.ts src/__tests__/finance-draft-evidence.test.ts",
