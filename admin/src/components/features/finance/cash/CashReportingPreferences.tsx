@@ -102,7 +102,7 @@ function ReportingPreferencesContent({ changePage, selection }: {
       setNotice(undefined)
       refetch()
     } catch (error) {
-      if (canUse()) setNotice({ form, text: cashErrorKey(error) })
+      setNotice({ form, text: cashErrorKey(error) })
     } finally { pending.current = false; setBusy(false) }
   }
   const convert = async (event: FormEvent<HTMLFormElement>) => {

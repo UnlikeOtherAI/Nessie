@@ -30,7 +30,6 @@ function parseOriginal(bytes: Uint8Array): { issues: Issue[]; raw: string[][] } 
     if (columns.length !== headerFields.length || headerFields.some(field => !columns.includes(field)))
       return { issues: [{ code: 'header' }], raw: [] }
     if (body.length > FINANCE_STATEMENT_MAX_ROWS) return { issues: [{ code: 'rowLimit' }], raw: [] }
-    if (!body.some(cells => cells.some(cell => cell.trim()))) return { issues: [{ code: 'empty' }], raw: [] }
     return { issues: [], raw: [columns, ...body] }
   } catch (error) {
     if (!(error instanceof SyntaxError || error instanceof TypeError)) throw error
@@ -46,8 +45,13 @@ export async function inspectBankSource(tx: Db, bookId: string, input: FinanceCa
   if (!bytes.length || bytes.length > FINANCE_STATEMENT_MAX_BYTES || bytes.toString('base64') !== original
     || (filename !== null && (!/\.csv$/i.test(filename) || /[\\/\u0000-\u001f\u007f]/.test(filename))))
     throw new FinanceCashError('invalid')
-  const hash = createHash('sha256').update(bytes).digest('hex')
   const { issues, raw } = parseOriginal(bytes)
+  // A header without lines records a period with no bank activity.
+  const empty = raw.length > 0 && !raw.slice(1).some(cells => cells.some(cell => cell.trim()))
+  // Such a file is byte-identical from one quiet period to the next, so its identity includes the end date.
+  const identity = createHash('sha256').update(bytes)
+  if (empty) identity.update('\0' + endDate)
+  const hash = identity.digest('hex')
   const rows: Row[] = []
   const existing = await tx.financeCashStatement.findUnique({ where: {
     accountId_contentHash: { accountId, contentHash: hash },
@@ -60,6 +64,16 @@ export async function inspectBankSource(tx: Db, bookId: string, input: FinanceCa
   catch { issues.push({ code: 'closingAmount' }) }
   const closedUntil = await latestClosedCashPeriod(tx, bookId, accountId)
   if (!existing && ((closedUntil && endOn <= closedUntil) || endOn < account.openedOn)) issues.push({ code: 'endDate' })
+  if (empty && !existing) {
+    const onThisDate = { bookId, accountId, endOn }
+    const sameEnd = await tx.financeCashStatement.findFirst({ where: onThisDate, select: { id: true } })
+    const previous = await tx.financeCashStatement.findFirst({ where: { bookId, accountId, endOn: { lt: endOn } },
+      orderBy: [{ endOn: 'desc' }, { importedAt: 'desc' }], select: { closingAmount: true } })
+    if (sameEnd) issues.push({ code: 'samePeriod' })
+    // With no lines, the bank balance cannot have moved since the statement before it, or since the account opened.
+    else if (closing !== undefined && !(previous?.closingAmount ?? account.opening).equals(closing))
+      issues.push({ code: 'emptyBalance' })
+  }
   const [columns = [], ...body] = raw
   const cell = (cells: string[], name: Column) => cells[columns.indexOf(name)]?.trim()
   for (const [index, cells] of body.entries()) {
@@ -117,7 +131,8 @@ export async function importBankSource(tx: Db, bookId: string, actorId: string, 
   if (review.existingId) return review.existingId
   const { accountId, filename } = input
   const incoming = review.rows.filter(row => !row.duplicate)
-  if (!incoming.length) throw new FinanceCashError('conflict')
+  // A file whose every line is already saved adds nothing; only a file without any lines records a quiet period.
+  if (!incoming.length && review.rows.length) throw new FinanceCashError('conflict')
   const statement = await tx.financeCashStatement.create({ data: {
     bookId, accountId, filename, contentHash: hash, original: Uint8Array.from(bytes), endOn,
     closingAmount: closing, importedBy: actorId,

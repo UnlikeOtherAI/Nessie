@@ -82,7 +82,8 @@ export function cashMovementModel(row: FinanceCashRow, write: boolean, locale: s
   if (row.accountId) links.push({ id: cashRecordPath('accounts', row.accountId), label: row.account ?? t('cash.account') })
   if (row.transferEntryId) links.push({ id: cashRecordPath('transactions', row.transferEntryId), label: t('cash.openTransferLeg') })
   if (row.transferFeeId) links.push({ id: cashRecordPath('transactions', row.transferFeeId), label: t('cash.openTransferFee') })
-  if (row.transferFeeForId) links.push({ id: cashRecordPath('transactions', row.transferFeeForId), label: t('cash.openTransferLeg') })
+  // A fee posts in the sending account, so its transfer is not "in the other account".
+  if (row.transferFeeForId) links.push({ id: cashRecordPath('transactions', row.transferFeeForId), label: t('cash.openFeeTransfer') })
   if (row.reversesId) links.push({ id: cashRecordPath('transactions', row.reversesId), label: t('cash.openOriginal') })
   if (row.reversedById) links.push({ id: cashRecordPath('transactions', row.reversedById), label: t('cash.openReversal') })
   if (row.payableBill) links.push({ id: cashRecordPath('suppliers', row.payableBill.supplierId) + '?bill=' + row.payableBill.id,

@@ -3,7 +3,7 @@ import {
   FinanceCashStatementEventActionSchema, FINANCE_CASH_PAGE_SIZE,
   type FinanceCashCommand, type FinanceCashQuery, type FinanceCashRow, type FinanceCashStatement,
 } from '@nessie/schemas/finance-cash'
-import { normalizeFinanceMoney } from '../finance-money/index.js'
+import { financeMoneyToMinorUnits, normalizeFinanceMoney } from '../finance-money/index.js'
 import { appendBankMatchHistory, readBankMatchHistory } from './bank-match-history.js'
 import { assertCashPeriodOpen, latestClosedCashPeriod, readCashStatementPosition } from './bank-period.js'
 import { cashAmount, cashCurrency, cashDate, dayString, FinanceCashError } from './values.js'
@@ -65,106 +65,149 @@ export async function readBankReconciliation(tx: Db, bookId: string, q: FinanceC
   }
   if (q.candidateFor) {
     const line = await tx.financeCashStatementLine.findFirst({ where: { id: q.candidateFor, bookId },
-      select: { accountId: true, amount: true, bookedOn: true, entryId: true,
+      select: { accountId: true, amount: true, bookedOn: true, entries: { select: { id: true }, take: 1 },
         statement: { select: { endOn: true, closed: true } } },
     })
     if (!line) throw new FinanceCashError('not_found')
-    if (line.entryId || line.statement?.closed) return { total: 0, rows: [] }
+    if (line.entries.length || line.statement?.closed) return { total: 0, rows: [] }
     const closedUntil = await latestClosedCashPeriod(tx, bookId, line.accountId)
     if (closedUntil && line.bookedOn <= closedUntil) return { total: 0, rows: [] }
-    const where = { bookId, accountId: line.accountId, amount: line.amount,
-      matchedLine: { is: null }, reversedBy: { is: null },
-      description: text, bookedOn: { gt: closedUntil ?? undefined, lte: line.statement?.endOn } }
-    const entries = await tx.financeCashEntry.findMany({ where, ...page, include: { account },
+    // A single match needs the exact amount; a combination offers every free movement of the same window.
+    const where = { bookId, accountId: line.accountId, amount: q.candidateGroup ? undefined : line.amount,
+      matchedLineId: null, reversedBy: { is: null },
+      ...(text ? { OR: [{ description: text }, { supplier: { name: text } }] } : {}),
+      bookedOn: { gt: closedUntil ?? undefined, lte: line.statement?.endOn } }
+    const entries = await tx.financeCashEntry.findMany({ where, ...page,
+      include: { account, supplier: { select: { name: true } } },
       orderBy: [{ bookedOn: 'desc' }, { id: 'asc' }] })
     return { total: await tx.financeCashEntry.count({ where }), rows: entries.map(entry => ({
       id: entry.id, title: entry.description, account: entry.account.name, accountId: entry.accountId,
+      reference: entry.supplier?.name,
       date: dayString(entry.bookedOn), amount: cashAmount(cashCurrency(entry.account.currency), entry.amount),
       currency: cashCurrency(entry.account.currency),
     })) }
   }
   const where = {
     bookId, accountId: q.accountId, id: q.lineId, statementId: q.statementId,
-    entryId: q.statementView === 'matched' ? { not: null } : q.statementView === 'unmatched' ? null : undefined,
+    entries: q.statementView === 'matched' ? { some: {} } : q.statementView === 'unmatched' ? { none: {} } : undefined,
     bookedOn: q.since || q.until
       ? { gte: q.since ? cashDate(q.since) : undefined, lte: q.until ? cashDate(q.until) : undefined } : undefined,
     ...(text ? { OR: [{ description: text }, { externalId: text }, { account: { name: text } }] } : {}),
   }
   const items = await tx.financeCashStatementLine.findMany({ where, ...page, orderBy: [{ bookedOn: 'desc' }, { id: 'asc' }],
-    include: { account, entry: { select: { id: true, description: true, bookedOn: true } },
-      statement: { select: { id: true, filename: true, endOn: true } } } })
+    include: { account, entries: { select: { id: true, description: true, bookedOn: true, amount: true },
+      orderBy: [{ bookedOn: 'asc' }, { transferFeeForId: { sort: 'asc', nulls: 'first' } }, { id: 'asc' }] },
+    statement: { select: { id: true, filename: true, endOn: true } } } })
   const rows: FinanceCashRow[] = []
   for (const line of items) {
     const currency = cashCurrency(line.account.currency)
     const closedUntil = q.lineId ? await latestClosedCashPeriod(tx, bookId, line.accountId) : null
     rows.push({ id: line.id, title: line.description, date: dayString(line.bookedOn), account: line.account.name,
-      accountId: line.accountId, entryId: line.entryId, reference: line.externalId, matched: Boolean(line.entryId),
+      accountId: line.accountId, reference: line.externalId, matched: line.entries.length > 0,
       currency, amount: cashAmount(currency, line.amount),
       locked: Boolean(closedUntil &&
-        (line.bookedOn <= closedUntil || (line.entry && line.entry.bookedOn <= closedUntil))),
+        (line.bookedOn <= closedUntil || line.entries.some(entry => entry.bookedOn <= closedUntil))),
       source: line.statement && line.sourceRow !== null ? {
         statementId: line.statement.id, filename: line.statement.filename,
         endDate: dayString(line.statement.endOn), row: line.sourceRow,
       } : undefined,
       matchHistory: q.lineHistoryPage ? await readBankMatchHistory(tx, line.id, q.lineHistoryPage) : undefined,
-      matchedEntry: line.entry
-        ? { id: line.entry.id, description: line.entry.description, date: dayString(line.entry.bookedOn) }
-        : undefined,
+      matchedEntries: line.entries.length ? line.entries.map(entry => ({ id: entry.id, description: entry.description,
+        date: dayString(entry.bookedOn), amount: cashAmount(currency, entry.amount) })) : undefined,
     })
   }
   return { total: await tx.financeCashStatementLine.count({ where }), rows }
 }
 
+const sameEntries = (left: readonly string[], right: readonly string[]) =>
+  left.length === right.length && [...left].sort().join() === [...right].sort().join()
+const linked = (id: string | null) => id ? [id] : []
+
+/**
+ * A bank line is settled by one recorded movement, or by several whose exact sum is the line amount (a transfer
+ * debit and its fee on one bank row). A movement settles at most one line.
+ */
 export async function matchCashLine(tx: Db, bookId: string,
-  { lineId, entryId, expectedEntryId }: Extract<FinanceCashCommand, { action: 'match' }>, actorId: string, key: string) {
+  command: Extract<FinanceCashCommand, { action: 'match' | 'matchGroup' }>, actorId: string, key: string) {
+  const { lineId } = command
+  const entryIds = command.action === 'match' ? linked(command.entryId) : command.entryIds
+  const expected = command.action === 'match' ? linked(command.expectedEntryId) : command.expectedEntryIds
   const line = await tx.financeCashStatementLine.findFirst({ where: { bookId, id: lineId },
-    include: { statement: { select: { endOn: true, closed: true } }, entry: { select: { bookedOn: true } } } })
+    include: { statement: { select: { endOn: true, closed: true } },
+      account: { select: { currency: true } },
+      entries: { select: { id: true, bookedOn: true } } } })
   if (!line) throw new FinanceCashError('not_found')
-  if (line.entryId !== expectedEntryId) throw new FinanceCashError('conflict')
+  const { accountId } = line
+  const previous = line.entries.map(entry => entry.id)
+  if (!sameEntries(previous, expected)) throw new FinanceCashError('conflict')
   if (line.statement?.closed) throw new FinanceCashError('closed_period')
-  await assertCashPeriodOpen(tx, bookId, line.accountId, line.bookedOn)
-  if (line.entry) await assertCashPeriodOpen(tx, bookId, line.accountId, line.entry.bookedOn)
-  if (entryId) {
-    const entry = await tx.financeCashEntry.findFirst({ where: { bookId, id: entryId, accountId: line.accountId },
-      include: { matchedLine: { select: { id: true } }, reversedBy: { select: { id: true } } } })
-    if (!entry) throw new FinanceCashError('not_found')
-    if (entry.reversedBy) throw new FinanceCashError('reversed_entry')
-    await assertCashPeriodOpen(tx, bookId, line.accountId, entry.bookedOn)
-    if (!entry.amount.equals(line.amount) || (line.statement && entry.bookedOn > line.statement.endOn)
-      || (entry.matchedLine && entry.matchedLine.id !== line.id)) throw new FinanceCashError('conflict')
+  await assertCashPeriodOpen(tx, bookId, accountId, line.bookedOn)
+  for (const entry of line.entries) await assertCashPeriodOpen(tx, bookId, accountId, entry.bookedOn)
+  if (entryIds.length) {
+    const entries = await tx.financeCashEntry.findMany({ where: { bookId, accountId, id: { in: entryIds } },
+      select: { amount: true, bookedOn: true, matchedLineId: true, reversedBy: { select: { id: true } } } })
+    if (entries.length !== entryIds.length) throw new FinanceCashError('not_found')
+    const currency = cashCurrency(line.account.currency)
+    const units = (amount: Prisma.Decimal) =>
+      financeMoneyToMinorUnits({ currency, amount: cashAmount(currency, amount) })
+    let total = 0n
+    for (const entry of entries) {
+      if (entry.reversedBy) throw new FinanceCashError('reversed_entry')
+      await assertCashPeriodOpen(tx, bookId, accountId, entry.bookedOn)
+      if ((line.statement && entry.bookedOn > line.statement.endOn)
+        || (entry.matchedLineId && entry.matchedLineId !== line.id)) throw new FinanceCashError('conflict')
+      total += units(entry.amount)
+    }
+    if (total !== units(line.amount)) throw new FinanceCashError('conflict')
   }
-  await tx.financeCashStatementLine.update({ where: { id: lineId }, data: { entryId } })
-  await appendBankMatchHistory(tx, { bookId, lineId, actorId, key,
-    previousEntryIds: line.entryId ? [line.entryId] : [], entryIds: entryId ? [entryId] : [] })
+  if (sameEntries(previous, entryIds)) return lineId
+  await tx.financeCashEntry.updateMany({ where: { bookId, accountId, matchedLineId: lineId, id: { notIn: entryIds } },
+    data: { matchedLineId: null } })
+  const added = entryIds.filter(id => !previous.includes(id))
+  const claimed = await tx.financeCashEntry.updateMany({
+    where: { bookId, accountId, id: { in: added }, matchedLineId: null }, data: { matchedLineId: lineId } })
+  if (claimed.count !== added.length) throw new FinanceCashError('conflict')
+  await appendBankMatchHistory(tx, { bookId, lineId, actorId, key, previousEntryIds: previous, entryIds })
   return lineId
 }
 
-export async function changeBankStatement(tx: Db, bookId: string, actorId: string,
-  command: Extract<FinanceCashCommand, { action: 'statementClose' | 'statementReopen' | 'statementCorrect' }>) {
+type StatementDecision = Extract<FinanceCashCommand,
+  { action: 'statementClose' | 'statementReopen' | 'statementCorrect' }>
+
+/** Every rule a statement decision must satisfy now, and what it would record. Reads only. */
+export async function checkStatementChange(tx: Db, bookId: string, command: StatementDecision) {
   const statement = await tx.financeCashStatement.findFirst({ where: { id: command.statementId, bookId },
     select: statementSelect })
   if (!statement) throw new FinanceCashError('not_found')
   const { id, accountId, endOn, closingAmount, revision } = statement
   const close = command.action === 'statementClose'
-  const correct = command.action === 'statementCorrect'
   const reopen = command.action === 'statementReopen'
   if (revision !== command.expectedRevision || statement.closed !== reopen) throw new FinanceCashError('conflict')
   const closedUntil = await latestClosedCashPeriod(tx, bookId, accountId)
   if (closedUntil && (reopen ? endOn < closedUntil : endOn <= closedUntil)) throw new FinanceCashError('closed_period')
-  const nextEndOn = correct ? cashDate(command.endDate) : endOn
-  const nextClosing = correct ? new Prisma.Decimal(normalizeFinanceMoney({
+  const corrected = command.action === 'statementCorrect'
+  const nextEndOn = corrected ? cashDate(command.endDate) : endOn
+  const nextClosing = corrected ? new Prisma.Decimal(normalizeFinanceMoney({
     currency: cashCurrency(statement.account.currency), amount: command.closingAmount,
   }).amount) : closingAmount
-  if (correct) {
+  if (corrected) {
     if (nextEndOn < statement.account.openedOn || (closedUntil && nextEndOn <= closedUntil)) throw new FinanceCashError('invalid')
     if (nextEndOn.valueOf() === endOn.valueOf() && nextClosing.equals(closingAmount)) throw new FinanceCashError('invalid')
     if (await tx.financeCashStatementLine.findFirst({ where: { statementId: id,
-      OR: [{ bookedOn: { gt: nextEndOn } }, { entry: { bookedOn: { gt: nextEndOn } } }],
+      OR: [{ bookedOn: { gt: nextEndOn } }, { entries: { some: { bookedOn: { gt: nextEndOn } } } }],
     }, select: { id: true } })) throw new FinanceCashError('conflict')
   }
   const position = await readCashStatementPosition(tx, bookId, accountId, nextEndOn, nextClosing)
   if (close && (position.unmatched || position.unmatchedEntries || !position.difference.isZero()))
     throw new FinanceCashError('conflict')
+  return { statement, nextEndOn, nextClosing, position }
+}
+
+export async function changeBankStatement(tx: Db, bookId: string, actorId: string, command: StatementDecision) {
+  const { statement, nextEndOn, nextClosing, position } = await checkStatementChange(tx, bookId, command)
+  const { id, endOn, closingAmount, revision } = statement
+  const close = command.action === 'statementClose'
+  const correct = command.action === 'statementCorrect'
   await tx.financeCashStatement.update({ where: { id }, data: {
     revision: revision + 1, closed: close, endOn: nextEndOn, closingAmount: nextClosing,
   } })

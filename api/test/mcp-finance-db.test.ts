@@ -128,6 +128,7 @@ dbTest('Finance over the real MCP endpoint: reads, preparation, person steps and
         expectedRevision: 1, lines: [{ description: 'Toner', quantity: '1', unitPrice: '10.00',
           treatment: 'standard', rate: '20' }] } })
       const detail = await ok('nessie_finance_receipt_get', { receiptId })
+      assert.deepEqual([detail.write, detail.link, detail.post, detail.void], [true, true, false, false])
       assert.deepEqual([detail.status, detail.revision, detail.lines.total], ['unposted', 2, '12.00'])
     })
 
@@ -184,35 +185,136 @@ dbTest('Finance over the real MCP endpoint: reads, preparation, person steps and
       assert.equal(accounts.rows.length, 1)
     })
 
-    await t.test('classification, statements and reconciliation', async () => {
+    await t.test('classification remains available for the posted receipt', async () => {
       const labels = await ok('nessie_finance_classification_get')
       const category = labels.labels.find((item: Json) => item.name === 'Office')
       await ok('nessie_finance_classification_save', { key: randomUUID(), entryId,
         command: { expectedRevision: 0, splits: [{ categoryId: category.id, amount: '-12.00' }], tagIds: [] } })
       assert.equal((await ok('nessie_finance_classification_get', { entryId })).current.revision, 1)
-      const original = Buffer.from('reference,date,description,amount\nB1,2026-11-21,Toner,-12.00\n')
-        .toString('base64')
-      const source = { accountId, endDate: '2026-11-22', closingAmount: '988.00', filename: 'bank.csv', original }
+    })
+
+    await t.test('grouped reconciliation and approved statement effects', async () => {
+      const personCash = async (command: Json, key = randomUUID()) => {
+        const answer = await person('POST', '/api/finance/cash', { key, command })
+        assert.equal(answer.status, 200, JSON.stringify(answer.body))
+        return (answer.body as Json).data.resultId as string
+      }
+      const account = (name: string, currency: string, amount: string) => personCash({
+        action: 'account', name, date: '2026-11-01', opening: { currency, amount },
+      })
+      const from = await account('Treasury GBP', 'GBP', '500.00')
+      const to = await account('Treasury JPY', 'JPY', '0')
+      const principal = await personCash({ action: 'transfer', accountId: from, destinationId: to,
+        description: 'Transfer with charge', date: '2026-11-21', amount: '100.00',
+        receivedAmount: '19000', feeAmount: '2.00' })
+      const fee = await prisma.financeCashEntry.findFirstOrThrow({ where: { transferFeeForId: principal } })
+      const header = 'reference,date,description,amount\n'
+      const original = Buffer.from(header + 'FX-102,2026-11-21,Transfer with charge,-102.00\n').toString('base64')
+      const source = { accountId: from, endDate: '2026-11-22', closingAmount: '398.00', filename: 'bank.csv', original }
       const review = await ok('nessie_finance_statement_review', { source })
       assert.deepEqual([review.review.rows.length, review.review.issues.length], [1, 0])
-      await refused('nessie_finance_cash_save', { key: randomUUID(), command: { action: 'statementImport', source } },
-        'FINANCE_PERSON_REQUIRED')
-      assert.equal(await prisma.financeCashStatement.count({ where: { accountId } }), 0)
-      const imported = await person('POST', '/api/finance/cash',
-        { key: randomUUID(), command: { action: 'statementImport', source } })
+      const propose = async (command: Json, key = randomUUID()) => {
+        const answer = await refused('nessie_finance_cash_save', { key, command },
+          'FINANCE_PERSON_REQUIRED')
+        assert.deepEqual([answer.handoff, answer.performed, answer.proposal.status], ['approval', false, 'pending'])
+        return answer
+      }
+      const decide = (proposal: Json, decision: 'approved' | 'declined') => person('POST',
+        `/api/finance/proposals/${proposal.id}/decision`, { decision, intentHash: proposal.intentHash })
+      const importKey = randomUUID()
+      const importing = await propose({ action: 'statementImport', source }, importKey)
+      assert.deepEqual((await propose({ action: 'statementImport', source }, importKey)).proposal, importing.proposal)
+      assert.deepEqual([importing.proposal.review.rows.length, importing.proposal.review.closingAmount], [1, '398.00'])
+      assert.ok(importing.page.endsWith('/finance/live/cash/reconciliation?proposal=' + importing.proposal.id))
+      assert.equal(await prisma.financeCashStatement.count({ where: { accountId: from } }), 0)
+      const pending = await person('GET', '/api/finance/cash/statement-import-proposals')
+      assert.deepEqual((pending.body as Json).data.map((item: Json) => item.id), [importing.proposal.id])
+      const imported = await decide(importing.proposal, 'approved')
       assert.equal(imported.status, 200, JSON.stringify(imported.body))
-      const statementId = (imported.body as Json).data.resultId as string
+      const statementId = (imported.body as Json).data.receipt.resultId as string
       const lines = await ok('nessie_finance_cash_list', { query: { area: 'reconciliation', statementId } })
-      await ok('nessie_finance_cash_save', { key: randomUUID(), command: { action: 'match',
-        lineId: lines.rows[0].id, entryId, expectedEntryId: null } })
-      const statement = await ok('nessie_finance_cash_list',
-        { query: { area: 'reconciliation', statementView: 'statements', statementId } })
-      assert.equal(statement.rows[0].statement.unmatched, 0)
-      const handoff = await refused('nessie_finance_cash_save', { key: randomUUID(),
-        command: { action: 'statementClose', statementId, expectedRevision: 1 } }, 'FINANCE_PERSON_REQUIRED')
-      assert.equal(handoff.review.statement.closed, false)
+      const lineId = lines.rows[0].id as string
+      const group = { action: 'matchGroup', lineId, entryIds: [principal, fee.id], expectedEntryIds: [] }
+      const ungroup = { ...group, entryIds: [], expectedEntryIds: group.entryIds }
+      const line = async () => (await ok('nessie_finance_cash_list', {
+        query: { area: 'reconciliation', lineId, lineHistoryPage: 1 } })).rows[0]
+      const groupStep = await refused('nessie_finance_cash_save', { key: randomUUID(), command: group },
+        'FINANCE_PERSON_REQUIRED')
+      assert.equal(groupStep.handoff, 'navigation_only')
+      assert.ok(groupStep.page.endsWith('/finance/live/cash/reconciliation/' + lineId))
+      assert.equal(groupStep.review.id, lineId)
+      assert.equal((await line()).matched, false)
+      await personCash(group)
+      assert.deepEqual((await line()).matchedEntries.map((row: Json) => row.amount).sort(), ['-100.00', '-2.00'])
+
+      const closing = await propose({ action: 'statementClose', statementId, expectedRevision: 1 })
+      assert.deepEqual([closing.proposal.review.revision, closing.proposal.review.difference], [1, '0.00'])
+      assert.ok(closing.page.endsWith(
+        `/finance/live/cash/reconciliation/${statementId}?tab=statements&proposal=${closing.proposal.id}`))
+      const waiting = await person('GET', `/api/finance/cash/statements/${statementId}/proposals`)
+      assert.deepEqual((waiting.body as Json).data.map((item: Json) => item.id), [closing.proposal.id])
+      const programDecision = await fetch(fixture.origin + `/api/finance/proposals/${closing.proposal.id}/decision`, {
+        method: 'POST', headers: { Authorization: 'Bearer ' + fixture.tokens.full, Origin: fixture.adminOrigin,
+          'content-type': 'application/json' },
+        body: JSON.stringify({ decision: 'approved', intentHash: closing.proposal.intentHash }),
+      })
+      assert.equal(programDecision.status, 403)
+      assert.equal((await decide({ ...closing.proposal, intentHash: '0'.repeat(64) }, 'approved')).status, 409)
+      // The person approves what was reviewed: a line unmatched since then stops the sign-off.
+      await refused('nessie_finance_cash_save', { key: randomUUID(), command: ungroup }, 'FINANCE_PERSON_REQUIRED')
+      assert.equal((await line()).matched, true)
+      await personCash(ungroup)
+      assert.equal((await line()).matchHistory.total, 2)
+      const cashLink = await prisma.policyRule.findFirstOrThrow({ where: { scopeId: teamId,
+        resourceType: 'finance_cash', action: 'link' } })
+      await prisma.policyRule.update({ where: { id: cashLink.id }, data: { effect: 'deny' } })
+      try {
+        const blocked = await decide(closing.proposal, 'approved')
+        assert.equal(blocked.status, 403)
+      } finally { await prisma.policyRule.update({ where: { id: cashLink.id }, data: { effect: 'allow' } }) }
+      assert.equal((await decide(closing.proposal, 'approved')).status, 409)
+      assert.equal(await prisma.financeCashStatementEvent.count({ where: { statementId } }), 0)
+      await personCash(group)
+      const closed = await decide(closing.proposal, 'approved')
+      assert.equal(closed.status, 200, JSON.stringify(closed.body))
+      assert.equal((await decide(closing.proposal, 'approved')).status, 200)
+      assert.equal(await prisma.financeCashStatementEvent.count({ where: { statementId } }), 1)
+      const done = await ok('nessie_finance_proposal_get', { proposalId: closing.proposal.id })
+      assert.deepEqual([done.status, done.receipt.resultId], ['completed', statementId])
+      assert.equal((await ok('nessie_finance_change_get', { key: done.receipt.key })).resultId, statementId)
+
+      const reopening = await propose({ action: 'statementReopen', statementId, expectedRevision: 2,
+        reason: 'Check the toner line' })
+      assert.equal((await decide(reopening.proposal, 'declined')).status, 200)
+      const withdrawn = await propose({ action: 'statementReopen', statementId, expectedRevision: 2,
+        reason: 'Check it again' })
+      assert.equal((await ok('nessie_finance_proposal_cancel', { proposalId: withdrawn.proposal.id })).status,
+        'cancelled')
+      assert.equal((await decide(withdrawn.proposal, 'approved')).status, 409)
+      assert.equal(await prisma.financeCashStatementEvent.count({ where: { statementId } }), 1)
+      const reopened = await propose({ action: 'statementReopen', statementId, expectedRevision: 2,
+        reason: 'Correct the cutoff date' })
+      assert.equal((await decide(reopened.proposal, 'approved')).status, 200)
+      const corrected = await propose({ action: 'statementCorrect', statementId, expectedRevision: 3,
+        endDate: '2026-11-23', closingAmount: '398.00', reason: 'Use the printed cutoff date' })
+      assert.equal((await decide(corrected.proposal, 'approved')).status, 200)
+      const reclosed = await propose({ action: 'statementClose', statementId, expectedRevision: 4 })
+      assert.equal((await decide(reclosed.proposal, 'approved')).status, 200)
+      const readStatement = async (id: string) => (await ok('nessie_finance_cash_list',
+        { query: { area: 'reconciliation', statementView: 'statements', statementId: id } })).rows[0].statement
+      const history = (await readStatement(statementId)).history
+      assert.deepEqual(history.map((row: Json) => row.action), ['closed', 'corrected', 'reopened', 'closed'])
+      assert.equal(history[1].previousEndDate, '2026-11-22')
       const csv = await ok('nessie_finance_file_get', { kind: 'statement', recordId: statementId })
       assert.equal(csv.base64, original)
+      const empty = await propose({ action: 'statementImport', source: { ...source, endDate: '2026-11-30',
+        original: Buffer.from(header).toString('base64') } })
+      assert.deepEqual(empty.proposal.review.rows, [])
+      const emptyResult = await decide(empty.proposal, 'approved')
+      assert.equal(emptyResult.status, 200, JSON.stringify(emptyResult.body))
+      const emptyId = (emptyResult.body as Json).data.receipt.resultId
+      assert.notEqual(emptyId, statementId)
+      assert.equal((await readStatement(emptyId)).canClose, true)
     })
 
     await t.test('reports are exported and read; supplier bills stay the person’s', async () => {

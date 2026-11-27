@@ -4,7 +4,7 @@ import { FINANCE_CASH_COMMAND_BOUNDARIES, FINANCE_GENERAL_LEDGER_COMMAND_BOUNDAR
   FINANCE_REPORTING_COMMAND_BOUNDARIES, type FinanceIntentBoundary, type FinancePageId,
   type FinancePersonCashAction } from '@nessie/schemas/finance-intents'
 import { z } from 'zod'
-import { FinanceCashEffectOperations } from '@nessie/schemas/finance-cash'
+import { cashStatementCommands, FinanceCashEffectOperations } from '@nessie/schemas/finance-cash'
 
 import { readCashOverview } from '../../services/finance-cash-reports/service.js'
 import type { McpToolDefinition } from '../tool-context.js'
@@ -38,12 +38,17 @@ const cashProgramPage: Record<string, FinancePageId> = {
   skipSchedule: 'schedule', pauseSchedule: 'schedule', resumeSchedule: 'schedule', preferences: 'preferences',
 }
 
+const cashProposalActions = new Set([
+  'postReceipt', 'postScheduled', ...Object.keys(FinanceCashEffectOperations),
+  ...cashStatementCommands.map(command => command.shape.action.value),
+])
+
 /** Every Finance change a screen offers, with who completes it for a program. */
 export const financeOperations = (): Operation[] => [
   ...entries(FINANCE_CASH_COMMAND_BOUNDARIES).map(([action, boundary]) => boundary === 'program'
     ? program('cash.' + action, 'nessie_finance_cash_save', cashProgramPage[action] ?? 'home')
     : { ...person('cash.' + action, FINANCE_PERSON_CASH_PAGES[action as FinancePersonCashAction]),
-      ...((Object.hasOwn(FinanceCashEffectOperations, action) || action === 'postReceipt')
+      ...(cashProposalActions.has(action)
         && { proposalTool: 'nessie_finance_cash_save' }) }),
   ...entries(FINANCE_LABEL_COMMAND_BOUNDARIES).map(([action]) =>
     program('label.' + action, 'nessie_finance_label_save', 'preferences')),
@@ -52,7 +57,9 @@ export const financeOperations = (): Operation[] => [
   ...entries(FINANCE_REPORTING_COMMAND_BOUNDARIES).map(([action]) =>
     program('reporting.' + action, 'nessie_finance_reporting_save', 'preferences')),
   program('report.export', 'nessie_finance_report_export', 'reports'),
-  ...entries(FINANCE_PAYABLE_COMMAND_BOUNDARIES).map(([action]) => person('payable.' + action, 'supplier')),
+  ...entries(FINANCE_PAYABLE_COMMAND_BOUNDARIES).map(([action]) => ({
+    ...person('payable.' + action, 'supplier'), proposalTool: 'nessie_finance_payable_propose',
+  })),
   ...entries(FINANCE_GENERAL_LEDGER_COMMAND_BOUNDARIES).map(([action]) => ({
     ...person('generalLedger.' + action, 'generalLedger'), proposalTool: 'nessie_finance_ledger_propose',
   })),
@@ -78,7 +85,7 @@ const recordId = z.string().uuid().optional()
 const handoffSubject = z.object({
   ledgerId: recordId, documentId: recordId, documentKind: z.enum(['invoice', 'credit']).optional(),
   settlementId: recordId, draftId: recordId, supplierId: recordId, billId: recordId, receiptId: recordId,
-  statementId: recordId, scheduleId: recordId, entryId: recordId, accountId: recordId,
+  statementId: recordId, lineId: recordId, scheduleId: recordId, entryId: recordId, accountId: recordId,
 }).strict()
 const personOperations = () => financeOperations().filter(entry => entry.completedBy === 'person')
 

@@ -1,4 +1,6 @@
-import type { FinanceCashPage, FinanceCashRow, FinanceCashStatementReview } from '@nessie/schemas/finance-cash'
+import type { FinanceCashPage, FinanceCashRow, FinanceCashStatementProposalReview,
+  FinanceCashStatementReview } from '@nessie/schemas/finance-cash'
+import { FINANCE_CURRENCY_PRECISION, type FinanceCurrency } from '@nessie/schemas/finance-money'
 import type { FinanceFactGroup, FinanceFormField, FinanceFormModel, FinanceTableModel, FinanceWorkspaceModel } from '../../lib/interface/catalogue.generated'
 import { formatNativeSummaryAmount } from '../finance-native-summary/presentation'
 
@@ -53,11 +55,27 @@ export function bankWorkspaceModel(
   }
 }
 
+/** The exact decimal sum of saved cash amounts, in the currency's own precision. */
+export function bankSum(currency: FinanceCurrency, amounts: readonly string[]): string {
+  const precision = FINANCE_CURRENCY_PRECISION[currency]
+  const total = amounts.reduce((sum, amount) => {
+    const [whole = '0', fraction = ''] = amount.replace('-', '').split('.')
+    const units = BigInt(whole + fraction.padEnd(precision, '0'))
+    return amount.startsWith('-') ? sum - units : sum + units
+  }, 0n)
+  const digits = (total < 0n ? -total : total).toString().padStart(precision + 1, '0')
+  const point = digits.length - precision
+  return (total < 0n ? '-' : '') + digits.slice(0, point) + (precision ? '.' + digits.slice(point) : '')
+}
+
+export const bankCandidateTitle = (row: FinanceCashRow) =>
+  row.reference ? row.title + ' · ' + row.reference : row.title
+
 export function bankCandidatesModel(rows: FinanceCashRow[], locale: string, t: BankText): FinanceTableModel {
   return table(t('bank.candidates'), t('bank.empty.candidates'),
     [['title', t('cash.description')], ['date', t('cash.date')], ['amount', t('cash.amount'), true]],
-    rows.map(row => ({ id: row.id, openLabel: t('bank.selectMatch', { name: row.title }),
-      cells: [row.title, row.date ? bankDate(row.date, locale) : '',
+    rows.map(row => ({ id: row.id, openLabel: t('bank.selectMatch', { name: bankCandidateTitle(row) }),
+      cells: [bankCandidateTitle(row), row.date ? bankDate(row.date, locale) : '',
         row.amount && row.currency ? bankAmount(row.amount, row.currency, locale) : ''] })))
 }
 
@@ -103,6 +121,30 @@ export function bankStatementModel(row: FinanceCashRow, locale: string, t: BankT
   const decisions: BankDecision[] = statement.closed ? statement.canReopen ? ['reopen'] : []
     : statement.canClose ? ['close', 'correct'] : ['correct']
   return { facts, history, decisions }
+}
+
+const proposedDecision = { statementClose: 'close', statementReopen: 'reopen', statementCorrect: 'correct' } as const
+
+/** The exact bank change a connected program proposed, in the words of the person's own controls. */
+export function bankProposalModel(review: FinanceCashStatementProposalReview, locale: string, t: BankText) {
+  const money = (value: string) => bankAmount(value, review.currency, locale)
+  const day = (value: string) => bankDate(value, locale)
+  const facts = (pairs: Array<[label: string, value: string]>) =>
+    pairs.map(([label, value]) => ({ label: t(label), value }))
+  if (review.action === 'statementImport') return { title: t('bank.saveImport'),
+    help: review.rows.length ? undefined : t('bank.emptyStatement'),
+    facts: facts([['cash.account', review.accountName], ['bank.file', review.filename ?? t('bank.pasted')],
+      ['bank.endDate', day(review.endDate)], ['bank.closingAmount', money(review.closingAmount)]]) }
+  const decision = proposedDecision[review.action]
+  const change = (from: string, to: string) => from === to ? from : from + ' → ' + to
+  const corrected = review.action === 'statementCorrect' ? review : undefined
+  return { title: t('bank.action.' + decision), help: t('bank.actionHelp.' + decision, { date: day(review.endDate) }),
+    facts: facts([['cash.account', review.accountName],
+      ['bank.endDate', change(day(review.endDate), day(corrected?.nextEndDate ?? review.endDate))],
+      ['bank.closingAmount', change(money(review.closingAmount),
+        money(corrected?.nextClosingAmount ?? review.closingAmount))],
+      ['bank.recordedBalance', money(review.recordedBalance)], ['bank.difference', money(review.difference)],
+      ...(review.action === 'statementClose' ? [] : [['bank.reason', review.reason] as [string, string]])]) }
 }
 
 export function bankDecisionModel(

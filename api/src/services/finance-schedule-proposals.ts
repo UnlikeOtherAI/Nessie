@@ -4,6 +4,7 @@ import { FinanceCashPostScheduledSchema, FinanceCashScheduledPostingReviewSchema
 
 import { createFinanceProposalService, type FinanceProposalDb as Db } from './finance-proposals.js'
 import { readScheduledPostingReview } from './finance-cash/schedules.js'
+import { lockFinanceCashBook } from './finance-cash/command-book.js'
 import { saveFinanceCash } from './finance-cash/service.js'
 import { FinanceCashError } from './finance-cash/values.js'
 
@@ -26,10 +27,8 @@ export const schedulePostingProposals = createFinanceProposalService({
   view,
   normalize: command => ({ ...command, scheduleId: command.scheduleId.toLowerCase() }),
   readReview: scheduledPostingReview,
-  lockReview: async (tx, { organizationId, teamId }) => {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`finance-cash:${organizationId}:${teamId}`}, 0))`
-  },
-  apply: (db, actor, key, command, approval) => saveFinanceCash(db, actor, key, command, {
+  lockReview: lockFinanceCashBook,
+  apply: (db, actor, key, command, approval) => saveFinanceCash(db, actor, key, command, undefined, {
     check: (tx, _bookId, replaying) => approval.check(tx, replaying),
     complete: (tx, _bookId, resultId) => approval.complete(tx, { key, resultId }),
   }),

@@ -4,9 +4,9 @@ import { FinanceCashEffectProposalSchema, FinanceCashReceiptProposalSchema } fro
 
 import { cashErrorKey } from '../../../../facades/finance-cash/api'
 import { formatNativeSummaryAmount } from '../../../../facades/finance-native-summary/presentation'
-import { useFinanceProposalReview } from '../../../../facades/finance-proposals'
+import { financeProposalStatusKey, useFinanceProposalReview } from '../../../../facades/finance-proposals'
 import { Section } from '../../../shared/PageBody'
-import { CashEffectReview, cashProposalStatuses } from './CashEffectProposals'
+import { CashEffectReview } from './CashEffectProposals'
 
 const receiptProposal = z.union([FinanceCashReceiptProposalSchema, FinanceCashEffectProposalSchema])
 const posting = FinanceCashReceiptProposalSchema.shape.operation.value
@@ -39,7 +39,7 @@ export function CashReceiptProposals({ receiptId, proposalId, revision, canPost,
         && row.review.command.expectedRevision === revision} decide={decision => { void decide(row, decision) }} />
       : <div key={row.id} className="grid gap-2">
       <h3>{t('cash.action.postReceipt')}</h3>
-      <p role="status">{approval('child.approvalGate.' + cashProposalStatuses[row.status])}</p>
+      <p role="status">{approval(financeProposalStatusKey[row.status])}</p>
       <p>{t('cash.postReceiptHelp', { amount: `${formatNativeSummaryAmount(row.review.money.amount, i18n.language)} ${row.review.money.currency}` })}</p>
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
         <dt>{t('cash.account')}</dt><dd><bdi>{row.review.accountName}</bdi></dd>

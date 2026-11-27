@@ -28,6 +28,7 @@ import { registerFinanceScheduleProposalRoutes } from './finance-schedule-propos
 import { registerFinanceProposalRoutes } from './finance-proposals.js'
 import { organizationPersonNames } from '../services/organization-person-names.js'
 import { registerFinanceReceiptCategoryRoutes } from './finance-cash-receipt-category.js'
+import { registerFinanceBankProposalRoutes } from './finance-bank-proposals.js'
 
 const base = '/api/finance/cash'
 const empty = z.object({}).strict()
@@ -47,6 +48,7 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps)
   registerFinanceScheduleProposalRoutes(app, deps)
   registerFinanceProposalRoutes(app, deps)
   registerFinanceReceiptCategoryRoutes(app, deps)
+  registerFinanceBankProposalRoutes(app, deps)
   const run = createFinanceNativeRouteBoundary(deps)
   app.get(base, (request, reply) => run(request, reply, false, async actor => {
     const query = parse(FinanceCashQuerySchema, request.query, reply)

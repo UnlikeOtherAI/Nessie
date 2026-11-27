@@ -54,8 +54,8 @@ export async function submitFinanceOperation<Result extends { key: string }>(
     if (!saved.success && !writeStored(slot, key)) throw new Error('storage')
     const result = parse(await api.post(path, { key, command }))
     if (result.key !== key) throw new Error('unavailable')
-    // The server confirmed the write, and a changed team is refused around this operation. A page read that lapsed
-    // while it saved (its periodic re-read, or the tab going to the background) must not report the save as failed.
+    // The write is saved. Page reads renew and retire while it is in flight; only a team change
+    // (checked by runInAdmittedTeamContent) discards the receipt.
     removeStored(slot)
     return result
   })
@@ -78,7 +78,7 @@ export async function reviewBankStatement(api: ApiClient, input: FinanceCashStat
   return runInAdmittedTeamContent(scope, async () => {
     if (!canUse()) throw new Error('unavailable')
     const result = FinanceCashStatementReviewSchema.parse(await api.post('/api/finance/cash/statements/review', input))
-    if (!canUse() || result.organizationId !== binding.organizationId || result.teamId !== binding.teamId
+    if (result.organizationId !== binding.organizationId || result.teamId !== binding.teamId
       || result.accountId !== input.accountId)
       throw new Error('unavailable')
     return result

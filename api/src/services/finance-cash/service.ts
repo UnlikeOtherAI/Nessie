@@ -47,7 +47,7 @@ async function apply(
     case 'import': return importLegacyBankLines(tx, bookId, command)
     case 'statementImport': return importBankSource(tx, bookId, actorId, command.source)
     case 'statementClose': case 'statementReopen': case 'statementCorrect': return changeBankStatement(tx, bookId, actorId, command)
-    case 'match': return matchCashLine(tx, bookId, command, actorId, key)
+    case 'match': case 'matchGroup': return matchCashLine(tx, bookId, command, actorId, key)
     case 'preferences': return (await tx.financeCashBook.update({
       where: { id: bookId }, data: { currency: command.currency, preferencesRevision: { increment: 1 } },
     })).id
@@ -55,7 +55,8 @@ async function apply(
 }
 
 const bankActions: ReadonlySet<FinanceCashCommand['action']> = new Set([
-  'import', 'match', 'matchReceipt', 'detachReceipt', 'statementImport', 'statementClose', 'statementReopen', 'statementCorrect',
+  'import', 'match', 'matchGroup', 'matchReceipt', 'detachReceipt', 'statementImport', 'statementClose', 'statementReopen',
+  'statementCorrect',
 ])
 const receiptEditActions: ReadonlySet<FinanceCashCommand['action']> = new Set(['receipt', 'editReceipt', 'setReceiptLines'])
 const receiptReviewActions: ReadonlySet<FinanceCashCommand['action']> = new Set([
