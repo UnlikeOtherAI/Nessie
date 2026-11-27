@@ -7,6 +7,7 @@ import { FINANCE_PAYABLE_PAGE_SIZE, FinancePayablePageSchema, FinancePayableProp
 } from '@nessie/schemas/finance-payables'
 import { FinanceNativeAccessError, prepareFinanceNativeAccess } from '../finance-native-access.js'
 import { pairedFinanceCredentialId } from '../finance-paired-access.js'
+import { receiptFileSha256 } from '../finance-cash/receipts.js'
 import { loadActiveCashAccount } from '../finance-cash/accounts.js'
 import { assertCashPeriodOpen } from '../finance-cash/bank-period.js'
 import { canUseFinanceCashAction } from '../finance-cash/service.js'
@@ -152,7 +153,7 @@ async function inspectNewBill(tx: Tx, bookId: string, command: NewBill) {
     throw new FinanceCashError('conflict')
   if (!sourceReceiptId) return { supplier, amount, receipt: null }
   const receipt = await tx.financeCashReceipt.findFirst({ where: { bookId, id: sourceReceiptId },
-    select: { id: true, label: true, revision: true, originalSha256: true, supplierId: true,
+    select: { id: true, label: true, revision: true, originalSha256: true, storedSha256: true, supplierId: true,
       currency: true, amount: true, lineTotal: true, voidedAt: true,
       payableBill: { select: { id: true } }, entries: { select: { id: true }, take: 1 } } })
   if (!receipt) throw new FinanceCashError('not_found')
@@ -246,17 +247,8 @@ export async function readFinancePayableProposalReview(tx: Tx, scope: Scope, com
   const base = { action: command.action, bookId: book.id, reference: command.reference }
   if (command.action === 'bill') {
     const { supplier, amount, receipt } = await inspectNewBill(tx, book.id, command)
-    let sourceReceipt = null
-    if (receipt) {
-      let originalSha256 = receipt.originalSha256
-      if (!originalSha256) {
-        const { original } = await tx.financeCashReceipt.findUniqueOrThrow({
-          where: { bookId_id: { bookId: book.id, id: receipt.id } }, select: { original: true },
-        })
-        originalSha256 = createHash('sha256').update(original).digest('hex')
-      }
-      sourceReceipt = { id: receipt.id, label: receipt.label, revision: receipt.revision, originalSha256 }
-    }
+    const sourceReceipt = receipt && { id: receipt.id, label: receipt.label, revision: receipt.revision,
+      originalSha256: receiptFileSha256(receipt) }
     const total = amountWithCurrency(command.money.currency, new Prisma.Decimal(amount))
     return FinancePayableProposalReviewSchema.parse({ ...base, supplier, bill: null, sourceReceipt,
       originalAdjustment: null, account: null, date: command.issuedOn, dueOn: command.dueOn, amount: total,
