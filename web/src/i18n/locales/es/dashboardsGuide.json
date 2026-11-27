@@ -69,7 +69,6 @@
     "after": [
       "La disposición se guarda al terminar cada arrastre o cambio de tamaño: la línea bajo el título dice <strong>Guardando…</strong>, y luego <strong>Guardado</strong>. <strong>Listo</strong> solo sale de la edición, así que no hay nada que guardar ni descartar. Si otra persona cambió el panel mientras lo ordenabas, la línea indica <strong>Actualizado por otra persona hace un momento</strong> y el panel se recarga con su cambio.",
       "Un panel mantiene una disposición distinta para pantallas anchas, medianas y de ancho de teléfono. Ordenas la que estás viendo.",
-      "<strong>Historial</strong> abre <strong>Versiones</strong>, la lista de cambios del panel: cuándo se hizo cada uno, qué cambió y si lo hizo un agente. Una sesión de reordenación cuenta como una versión. La lista es un registro; no tiene ningún control para volver a una versión anterior.",
       "Un panel abierto junto a una conversación se ordena de la misma forma, con <strong>Editar disposición</strong> y <strong>Listo</strong>."
     ]
   },
@@ -141,8 +140,7 @@
       "Un panel pertenece a un solo proyecto. Los miembros del proyecto, así como los propietarios y administradores de la organización, pueden abrirlo y abrir su conversación. Nadie de otro equipo lo ve.",
       "Cambiar un panel es tarea de quien lo creó y de los propietarios y administradores de la organización.",
       "Cuando un proyecto se archiva, sus paneles siguen pudiéndose leer, pero nadie puede editarlos y conservan los datos que tenían hasta que el proyecto se restaure.",
-      "Un panel solo se construye con los ocho tipos de widget. No puede ejecutar código a medida, cargar otra web dentro de sí ni tomar sus propios colores y estilos; los colores proceden del conjunto propio de Nessie.",
-      "Para eliminar un panel, elige <strong>Editar</strong> y luego <strong>Eliminar panel</strong>, y confirma. Esto elimina de forma definitiva el panel, su conversación compartida y sus actualizaciones programadas. El botón solo está para las personas autorizadas a eliminarlo."
+      "Un panel solo se construye con los ocho tipos de widget. No puede ejecutar código a medida, cargar otra web dentro de sí ni tomar sus propios colores y estilos; los colores proceden del conjunto propio de Nessie."
     ]
   },
   "figures": {
@@ -154,5 +152,25 @@
       "alt": "El mismo panel Fiabilidad en un teléfono, en una sola columna: la nota, después las tarjetas numéricas de eventos de error y fallos, cada una con su línea de tendencia, y de incidencias abiertas y versiones con errores.",
       "caption": "En un teléfono, los widgets se apilan en una sola columna."
     }
+  },
+  "versions": {
+    "title": "Comprueba qué ha cambiado en un panel",
+    "steps": [
+      "Abre el panel y elige <strong>Historial</strong>.",
+      "En <strong>Versiones</strong>, comprueba cuándo cambió el panel, qué cambió y si un agente hizo el cambio."
+    ],
+    "after": [
+      "Una sesión de mover o cambiar el tamaño de widgets aparece como una sola versión. Para volver a cambiar el diseño, usa <strong>Editar</strong>."
+    ]
+  },
+  "deleteDashboard": {
+    "title": "Elimina un panel",
+    "steps": [
+      "Abre el panel y elige <strong>Editar</strong>.",
+      "Elige <strong>Eliminar panel</strong> y confirma."
+    ],
+    "after": [
+      "Solo las personas con permiso para eliminar el panel ven esta acción. Al eliminarlo, se borran permanentemente el panel, su conversación compartida y sus actualizaciones programadas."
+    ]
   }
 }

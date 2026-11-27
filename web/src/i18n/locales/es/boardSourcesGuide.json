@@ -59,7 +59,16 @@
   "linear": {
     "title": "Equipos de Linear en varios tableros",
     "text": [
-      "Una conexión con Linear puede importar un equipo completo o proyectos de Linear seleccionados, y enviar cada proyecto a un tablero propio, en este proyecto o en otro. Solo la persona que conectó la cuenta de Linear puede configurarlo. En esos tableros, Linear gestiona las columnas: sus nombres, su orden y los nuevos estados siguen a Linear, y los movimientos usan el estado exacto de Linear."
+      "Si has conectado la cuenta de Linear, abre <strong>Fuentes conectadas</strong>, selecciona la fuente de Linear guardada y busca <strong>Tableros de Linear</strong>. La configuración usa la cuenta ya conectada."
+    ],
+    "steps": [
+      "En <strong>Qué importar</strong>, elige <strong>Equipo entero de Linear</strong> o <strong>Proyectos de Linear seleccionados</strong>. Para proyectos seleccionados, marca los proyectos de Linear que quieras importar.",
+      "Elige el proyecto de Nessie y un tablero para cada ruta. Elige un tablero existente apto o <strong>Crear un tablero independiente</strong>.",
+      "Define los destinos de <strong>General</strong> y <strong>Todos</strong>. En una importación de todo el equipo, <strong>General</strong> contiene los problemas sin una ruta de proyecto activa. <strong>Todos</strong> muestra los problemas a los que la persona lectora puede acceder en los tableros con ruta.",
+      "Elige <strong>Crear tableros de Linear</strong>. Cuando vuelvas a esta configuración, los cambios en las rutas guardadas se guardarán a medida que los hagas."
+    ],
+    "after": [
+      "Linear controla los nombres y el orden de las columnas. Para mover un ticket, arrástralo o usa su campo <strong>Columna</strong>. Elige un estado actual del flujo de trabajo de Linear de ese ticket."
     ]
   },
   "remove": {
@@ -103,6 +112,20 @@
       "También puedes configurar la regla tú mismo: <strong>Admin</strong> → <strong>Automatizaciones</strong> → <strong>Nuevo disparador</strong>. Elige el agente, el <strong>Evento</strong> y luego <strong>Nueva incidencia de GitHub</strong>.",
       "Solo califican las incidencias creadas después de instalar la regla. Importar incidencias antiguas, comentarios, ediciones y entregas repetidas de webhooks no inicia otra clasificación. Cada incidencia que llega obtiene su propia conversación en el canal elegido.",
       "El agente puede comparar los tickets del proyecto y cambiar las etiquetas, la prioridad, los comentarios y el estado de cierre de la incidencia recibida. Las etiquetas, los comentarios y el cierre se escriben de vuelta en GitHub. La prioridad se queda en Nessie. La clasificación no da al agente acceso a ningún ordenador ni inicia trabajo de implementación."
+    ]
+  },
+  "githubWorkflow": {
+    "title": "Mueve los problemas de GitHub por un tablero del repositorio",
+    "text": [
+      "Un tablero dedicado a un repositorio de GitHub comienza con <strong>Abierto</strong>, <strong>En curso</strong> y <strong>Cerrado</strong>. Si el tablero ya contiene tickets locales u otras fuentes, conserva su diseño."
+    ],
+    "items": [
+      "Mueve un problema a <strong>En curso</strong> para añadir la etiqueta <code>in-progress</code> en GitHub.",
+      "Muévelo a <strong>Abierto</strong> para borrar la etiqueta y volver a abrir el problema si estaba cerrado.",
+      "Muévelo a <strong>Cerrado</strong> para borrar la etiqueta y cerrar el problema en GitHub."
+    ],
+    "after": [
+      "Estos movimientos necesitan <strong>Lectura y escritura</strong>. Cuando alguien cierra un problema en GitHub, aparece en <strong>Cerrado</strong>, independientemente de cómo se cerró o de si aún conserva la etiqueta de progreso."
     ]
   }
 }
