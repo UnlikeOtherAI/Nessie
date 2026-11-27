@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Til hvers þetta er",
     "text": [
-      "CRM er skrá teymisins þíns yfir fólkið og fyrirtækin sem þið vinnið með: upplýsingar þeirra, stig í lífsferli þeirra, samtölin sem þið áttuð og það sem þú lofaðir að gera næst. Allir sem skrifa á rás verða tengiliðir, þannig að skráin fyllist sjálf þegar viðskiptavinir skrifa. Umboðsmenn lesa og uppfæra sömu skrárnar, fyrir hönd þeirrar manneskju sem þeir vinna fyrir."
+      "CRM er skrá teymisins yfir fólk og fyrirtæki sem þú vinnur með. Þar eru upplýsingar, lífsferilsstig, samtöl og eftirfylgni. Fólk sem skrifar á tengdar rásir verður að tengiliðum. Þú getur tengt tengilið við manneskju sem er þegar til eða búið til manneskju út frá tengiliðnum."
     ]
   },
   "where": {
@@ -23,7 +23,7 @@
   "add": {
     "title": "Bættu við tengiliðum",
     "text": [
-      "Fólk sem skrifar á eina af rásunum þínum bætist við sjálfkrafa. Til að bæta við hinum ýtirðu á <strong>+</strong> við hlið <strong>Tengiliðir</strong> og velur <strong>Bæta við tengiliðum</strong>."
+      "Fólk sem skrifar á tengda rás birtist sem tengiliðir. Til að bæta fólki sjálf(ur) við skaltu ýta á <strong>+</strong> við hlið <strong>Contacts</strong> og velja <strong>Add contacts</strong>."
     ],
     "steps": [
       "Undir <strong>Hvernig</strong> velurðu <strong>Handvirkt</strong>, <strong>Flytja inn</strong> eða <strong>Líma texta</strong>.",
@@ -48,7 +48,7 @@
     "title": "Vinna með skrá einstaklings",
     "text": [
       "Opnaðu einhvern úr <strong>Fólk</strong>. <strong>Yfirlit</strong> sýnir hver hann er, eftirfylgni hans, nýjustu athugasemd og tengsl. <strong>Tímalína</strong> er sagan: ýttu á <strong>Bæta við athugasemd</strong>, eða <strong>Skrá samskipti</strong> fyrir símtal, fund eða tölvupóst. <strong>Samtöl</strong> listar öll samtöl við hann yfir allar rásir, og <strong>Upplýsingar</strong> geymir reitina hans.",
-      "Ýttu á <strong>Bæta við eftirfylgni</strong> fyrir eitthvað sem á að gera síðar; það birtist í <strong>Viðskiptavinir</strong> › <strong>Verkefni</strong>. Til að fá tilkynningu þegar skrá breytist ýtirðu á augnhnappinn og velur <strong>Fylgjast með breytingum</strong>: segðu hvaða breytingar skipta máli, og hvort þú vilt fá skilaboð eða láta umboðsmann vita."
+      "Ýttu á <strong>Add follow-up</strong> fyrir eitthvað sem á að gera síðar. Það birtist í <strong>Clients</strong> › <strong>Tasks</strong>."
     ],
     "figure": {
       "alt": "Skrá einstaklings í CRM, með upplýsingum hans, stigi í lífsferli, eftirfylgni og nýjustu athugasemd.",
@@ -68,7 +68,7 @@
     "title": "Haltu skránum snyrtilegum",
     "items": [
       "<strong>Ekki í CRM ennþá</strong> listar fólk sem skrifaði þér en á enga skrá. Ýttu á <strong>Tengja</strong> til að festa það við rétta manneskju, eða <strong>Búa til manneskju</strong>.",
-      "Opnaðu <strong>Tillögur um sameiningu</strong> undir <strong>Tengiliðir</strong>, eða notaðu spjaldið á <strong>Mælaborði</strong>. Hver röð ber saman tengilið við annan tengilið eða CRM-skrá. Myndirnar eru hvoru megin við miðjuörvarnar, með skýru bili og texta sem teygir sig út á við. Ástæðan, eins og sami sími, sama netfang eða sama nafn, hjálpar þér að ákveða hvort þeir passa saman. <strong>Sameina</strong> opnar yfirferð þar sem þú velur hvaða tengilið á að geyma; <strong>Aftengja sameiningu</strong> afturkallar sameiningu. <strong>Tengja</strong> opnar tengiliðinn svo þú getir valið CRM-skrá hans. Hnappurinn Ekki sama fjarlægir tillögu af opna listanum.",
+      "Opnaðu <strong>Merge suggestions</strong> undir <strong>Contacts</strong> eða notaðu spjaldið á <strong>Dashboard</strong>. Athugaðu hvers vegna færslurnar voru paraðar, svo sem sameiginlegt símanúmer, netfang eða heiti. <strong>Merge</strong> opnar yfirferð þar sem þú velur hvaða tengilið á að halda. <strong>Unmerge</strong> afturkallar sameiningu. <strong>Link</strong> opnar tengiliðinn svo þú getir valið CRM-færslu hans. Hafnaðu tillögu til að fjarlægja hana af opna listanum.",
       "Þegar viðskiptavinur nefnir nýtt atriði í skilaboðum — nýjan samstarfsmann, símanúmer — býður reiturinn <strong>Fannst í þessum skilaboðum</strong> að bæta því við. Ýttu á <strong>Bæta við</strong>, eða hafnaðu því.",
       "<strong>Reitir</strong>, efst á Fólki og Fyrirtækjum, gera eiganda eða stjórnanda teymisins kleift að bæta við sérsniðnum reitum, svo sem félagsnúmeri eða samningsdagsetningu.",
       "Opnaðu manneskju eða fyrirtæki og veldu <strong>Eyða</strong> úr aðgerðum síðunnar (undir <strong>Meira</strong> á mjóum skjám). Staðfestu til að fjarlægja það úr virkum sýnum án þess að þurrka það út. Reglur um tengsl geta hindrað eyðingu eða líka fjarlægt tengdar skrár og tengla. Athugasemdir eru sjálfstæðar skrár: notaðu <strong>Opna skrá</strong> á færslu í Tímalínu til að eyða henni sérstaklega.",
@@ -115,8 +115,39 @@
     "items": [
       "Listar og tengiliðir tilheyra valda teyminu. Annað teymi í fyrirtækinu þínu sér þá ekki.",
       "Sameining tengiliða krefst stjórnanda hverrar rásar sem tengiliðirnir komu í gegnum.",
-      "Innflutningur sendir aldrei skilaboð til neins. Markaðssetning nær til fólks aðeins þegar samþykki þess er staðfest á skránni.",
-      "Skráavakt notar einingar teymisins þíns til að athuga breytingar þegar þær berast."
+      "Innflutningur sendir aldrei skilaboð til neins. Markaðssetning nær til fólks aðeins þegar samþykki þess er staðfest á skránni."
+    ]
+  },
+  "watch": {
+    "title": "Fylgstu með breytingum á CRM-færslu",
+    "steps": [
+      "Opnaðu færsluna, veldu augntakkann og veldu síðan <strong>Watch changes</strong>.",
+      "Lýstu breytingunum sem skipta máli undir <strong>What are you looking for?</strong>.",
+      "Undir <strong>Who should be told?</strong> skaltu velja <strong>Message me</strong> fyrir skilaboð í samtali þínu við Persónulega aðstoðarmanninn eða <strong>Tell an agent</strong> og velja umboðsmanninn.",
+      "Veldu <strong>Start watching</strong>. Vaktin athugar nýjar breytingar héðan í frá og notar inneignir teymisins þegar breytingar berast."
+    ],
+    "after": [
+      "Notaðu <strong>Pause watch</strong> til að stöðva athuganir tímabundið og <strong>Resume watching</strong> til að hefja þær aftur. Breytingum sem verða meðan á bið stendur er sleppt.",
+      "Ef þú sérð <strong>Watch retrying</strong> mun Nessie athuga aftur sjálfkrafa. Ef endurnýja þarf aðganginn skaltu skrá þig inn aftur, opna færsluna og velja <strong>Save and resume</strong>. Ef valinn umboðsmaður er ekki tiltækur skaltu velja annan eða skipta yfir í <strong>Message me</strong>.",
+      "Ef einhver vistaði nýrri stillingar meðan þú varst að breyta skaltu velja <strong>Reload latest settings</strong>. Þetta kemur í stað óvistaðra breytinga þinna."
+    ]
+  },
+  "affiliations": {
+    "title": "Skráðu stöðu manneskju hjá fyrirtæki",
+    "text": [
+      "Notaðu tengsl til að skrá hlutverk, starfsheiti eða dagsetningar. Manneskja getur gegnt mörgum stöðum, þar á meðal hjá sama fyrirtæki. Þessi leiðbeining á við þegar CRM-ið þitt hefur uppsetta tengslafærslugerð."
+    ],
+    "steps": [
+      "Opnaðu fyrirtæki úr <strong>Clients</strong> › <strong>Businesses</strong> › <strong>All</strong>, opnaðu síðan <strong>People</strong> og veldu <strong>Add affiliation</strong>.",
+      "Undir <strong>Person</strong> skaltu velja <strong>Choose a record</strong> og velja manneskjuna. <strong>Name</strong> byrjar á nafni hennar. Breyttu því ef þú vilt annað heiti fyrir stöðuna.",
+      "Fylltu út upplýsingar um stöðuna, svo sem <strong>Role</strong>, <strong>Job title</strong> og <strong>Start date</strong>, og veldu síðan <strong>Add affiliation</strong>.",
+      "Til að fara yfir stöður manneskju skaltu opna færslu hennar og fara í <strong>Affiliations</strong>. Opnaðu stöðuna þegar henni lýkur, sláðu inn <strong>End date</strong> og veldu <strong>End affiliation</strong>. Lokadagsetningin verður að vera sama dag eða síðar en upphafsdagsetningin."
+    ]
+  },
+  "createRecovery": {
+    "title": "Endurheimtu rofna stofnun færslu",
+    "text": [
+      "Ef stofnunargluggi segir að beiðnin bíði niðurstöðu skaltu nota <strong>Retry</strong> í þeim glugga. Nessie athugar sömu beiðni og heldur upplýsingum hennar læstum þar til niðurstaðan er þekkt. Bíddu eftir upphaflegu niðurstöðunni áður en þú byrjar nýja færslu."
     ]
   }
 }

@@ -1,5 +1,5 @@
 {
-  "intro": "Fólk sýnir hver er í teyminu sem þú vinnur í. Þar býður þú einhverjum nýjum og fylgist með boðum sem bíða enn. Eigendur og stjórnendur stofnunarinnar stjórna líka öllum í stofnuninni á sömu síðu.",
+  "intro": "Skráðu þig inn í teymið þitt, samþykktu boð eða skiptu yfir í annað teymi sem þú hefur aðgang að. Opnaðu People til að sjá hverjir eru í núverandi teyminu og, ef þú stjórnar því, veita eða fjarlægja aðgang.",
   "figures": {
     "calendar": {
       "alt": "Dagatalssíðan með eina röð fyrir hverja manneskju: upptekna reiti, strikaðan tíma utan vinnutíma og í burtu, þrjár raðir sem segja hvers vegna ekkert dagatal sést, og grænan laus reit í fyrstu röðinni.",
@@ -11,6 +11,39 @@
     }
   },
   "sections": {
+    "signIn": {
+      "title": "Skráðu þig inn í teymið þitt",
+      "steps": [
+        "Opnaðu teymisvistfangið sem fyrirtækið þitt gaf þér. Ef þér var boðið með tölvupósti skaltu byrja á tenglinum í þeim pósti.",
+        "Ýttu á <strong>Get in</strong> þegar það er í boði og fylgdu innskráningarskrefunum. Ef fyrirtækið þitt býður sérstakan innskráningarkost skaltu nota hann.",
+        "Ef þú ert beðin(n) um að velja teymi skaltu velja það sem þú vilt opna. Ef tækið þitt býður upp á <strong>Continue in browser</strong> skaltu ljúka innskráningunni þar."
+      ],
+      "after": [
+        "Ef þú getur ekki opnað teymið skaltu athuga að þú hafir notað reikninginn sem fyrirtækið þitt býst við. Ef þú kemst enn ekki inn skaltu biðja teymisstjórnanda að athuga aðgang þinn."
+      ]
+    },
+    "switchTeams": {
+      "title": "Skiptu um teymi eða reikning",
+      "steps": [
+        "Opnaðu heiti eða mynd núverandi teymis til að opna <strong>Teams</strong>.",
+        "Veldu teymið sem þú vilt. Valglugginn getur innihaldið teymi frá öðrum reikningum sem þegar eru innskráðir á þessu tæki.",
+        "Til að skrá þig inn með öðrum reikningi skaltu opna reikningsvalmyndina og velja <strong>Add another account</strong>."
+      ],
+      "after": [
+        "Ef Nessie biður um frekari staðfestingu þegar þú skiptir skaltu skrá þig inn aftur fyrir það teymi. Eftir skiptin skaltu athuga heiti teymisins áður en þú opnar People eða deilir vinnu."
+      ]
+    },
+    "acceptInvitation": {
+      "title": "Samþykktu boð",
+      "steps": [
+        "Opnaðu boðspóstinn og fylgdu tengli hans. Skráðu þig inn með netfanginu sem tók við boðinu.",
+        "Ef þú ert þegar innskráð(ur) með þeim reikningi geturðu einnig opnað <strong>Teams</strong> → <strong>Invitations</strong> og ýtt á <strong>Accept</strong> við hlið teymisins.",
+        "Athugaðu heiti teymisins þegar Nessie opnar það."
+      ],
+      "after": [
+        "Ef boð er ekki lengur gilt skaltu biðja manneskjuna sem bauð þér að athuga <strong>Pending invitations</strong> eða senda nýtt boð."
+      ]
+    },
     "where": {
       "title": "Hvar þetta er",
       "items": [
@@ -28,7 +61,7 @@
       ],
       "steps": [
         "Ýttu á manneskju til að opna hana.",
-        "Breyttu <strong>Hlutverk</strong> hennar, eða ýttu á <strong>Fjarlægja úr teymi</strong>. Hún fer bara úr þessu teymi; önnur teymi hennar breytast ekki."
+        "Veldu <strong>Role</strong> til að vista það strax eða ýttu á <strong>Remove from team</strong> og staðfestu. Fjarlægingin gildir aðeins fyrir þetta teymi."
       ],
       "after": [
         "Þú sérð þessar stýringar aðeins þegar þú mátt breyta meðlimum teymisins."
@@ -39,11 +72,25 @@
       "steps": [
         "Ýttu á <strong>Bjóða fólki</strong>.",
         "Veldu <strong>Úr stofnuninni þinni</strong> og leitaðu að nafni, eða veldu <strong>Bjóða með tölvupósti</strong> og skrifaðu inn netfangið.",
-        "Veldu manneskjuna, eða ýttu á <strong>Senda boð</strong>. Einhver sem er nú þegar í stofnuninni gengur strax í teymið. Einhver nýr fær tölvupóst með tengli til að taka þátt."
+        "Veldu núverandi meðlim til að bæta honum við þetta teymi eða ýttu á <strong>Send invitation</strong> til að senda nýrri manneskju tengil til að ganga í."
       ],
       "after": [
-        "Boðið er áfram undir <strong>Boð í bið</strong> þar til það er samþykkt. Opnaðu það þar til að ýta á <strong>Senda aftur</strong> eða <strong>Hætta við boð</strong>.",
-        "Ný manneskja þarf greitt sæti. Sjá <billing>Sæti og boð</billing>."
+        "Opnaðu boðið undir <strong>Pending invitations</strong> til að athuga teymi þess og fyrningardag þegar hann birtist. Ef þú stjórnar boðinu skaltu ýta á <strong>Resend</strong> eða <strong>Cancel invitation</strong>.",
+        "Ef Nessie biður um greiðslu eða segir að engin sæti séu laus skaltu sjá <billing>sæti og boð</billing>."
+      ]
+    },
+    "automaticAccess": {
+      "title": "Veittu fólki sjálfvirkan teymisaðgang",
+      "text": [
+        "Ef <strong>Automatic team access after sign-in</strong> birtist undir <strong>Admin</strong> → <strong>People</strong> geturðu notað staðfest lén fyrirtækisnetfangs til að bæta fólki við teymi þegar það skráir sig inn."
+      ],
+      "steps": [
+        "Sem stjórnandi fyrirtækis skaltu ýta á <strong>Add a domain</strong> og slá inn lén sem fyrirtækið þitt stjórnar.",
+        "Bættu TXT-færslunni sem Nessie gefur þér við DNS-ið þitt. Ýttu á <strong>Check DNS now</strong> og athugaðu síðan aftur að minnsta kosti tíu mínútum síðar.",
+        "Veldu <strong>Teams to add people to</strong>. Kveiktu á <strong>Add people from [domain] automatically</strong> og staðfestu með <strong>Turn on and add people</strong>."
+      ],
+      "after": [
+        "Fólk gengur í valin teymi sem meðlimir. Núverandi meðlimir sem passa bætast við í bakgrunni þegar þú kveikir á þessu. Ef reglan er sett í bið hættir nýju fólki að vera bætt við. Fólk sem þegar hefur gengið í heldur aðgangi sínum."
       ]
     },
     "organisation": {
@@ -53,11 +100,25 @@
       ],
       "steps": [
         "Opnaðu <strong>Allir í stofnuninni</strong> og ýttu á manneskju.",
-        "Breyttu <strong>Hlutverk í stofnuninni</strong>, eða veldu teymin hennar undir <strong>Aðgangur að teymum</strong>.",
+        "Breyttu <strong>Organisation role</strong> þeirra eða veldu úr teymunum sem þú stjórnar undir <strong>Team access</strong>. Hver breyting vistast um leið og þú gerir hana.",
         "Ýttu á <strong>Óvirkja í stofnuninni</strong> til að setja aðgang hennar að öllum teymum í bið. Þú getur virkjað hana aftur síðar."
       ],
       "after": [
         "Fyrir eigendur og stjórnendur listar <strong>Boð í bið</strong> boð allra teyma í stofnuninni, hvert með nafni teymisins."
+      ]
+    },
+    "accessLevels": {
+      "title": "Veldu rétt aðgangsstig",
+      "text": [
+        "Notaðu <strong>Role</strong> á <strong>Members</strong> til að breyta aðgangi í þessu teymi. Notaðu <strong>Organisation role</strong> á <strong>Everyone in the organisation</strong> fyrir ábyrgð sem nær yfir fyrirtækið. Tiltæk hlutverk og aðgerðir fara eftir heimildum þínum."
+      ],
+      "items": [
+        "<strong>Owner</strong> og <strong>Admin</strong> eru stjórnunarhlutverk. Eigendur og stjórnendur fyrirtækis geta stjórnað fyrirtækinu og, fyrir hýsta innheimtu, séð um greiðslur þess. Stjórnunarhlutverk teymis gildir fyrir það teymi.",
+        "<strong>Member</strong> er venjulegt hlutverk fyrir manneskju sem vinnur í teyminu. <strong>Viewer</strong>, þar sem það er í boði, veitir takmarkaðri aðgang.",
+        "<strong>Organisation-wide</strong> teymi innihalda alla í fyrirtækinu, þar með talið framtíðarmeðlimi. Eigendur þeirra og stjórnendur koma úr fyrirtækinu, svo People hefur engan sérstakan meðlimalista fyrir það teymi."
+      ],
+      "after": [
+        "Skiptu yfir í teymið sem vinnan tilheyrir áður en þú opnar hana. Innan þess teymis fer það enn eftir aðgangi að verkefninu, samtalinu eða öðru atriði hvað manneskja getur opnað."
       ]
     },
     "inactive": {

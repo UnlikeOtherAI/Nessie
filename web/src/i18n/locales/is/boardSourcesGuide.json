@@ -59,7 +59,16 @@
   "linear": {
     "title": "Linear-teymi yfir nokkur borð",
     "text": [
-      "Linear-tenging getur sótt heilt teymi eða valin Linear-verkefni, og sent hvert verkefni á eigið borð, í þessu verkefni eða öðru. Aðeins sá sem tengdi Linear-reikninginn getur sett þetta upp. Á þeim borðum stýrir Linear dálkunum: nöfn þeirra, röð og nýjar stöður fylgja Linear, og færslur nota nákvæmlega stöðu Linear."
+      "Ef þú tengdir Linear-reikninginn skaltu opna <strong>Connected sources</strong>, velja vistaða Linear-uppsprettu og finna <strong>Linear boards</strong>. Uppsetningin notar reikninginn sem þegar er tengdur."
+    ],
+    "steps": [
+      "Undir <strong>What to import</strong> skaltu velja <strong>Whole Linear team</strong> eða <strong>Selected Linear projects</strong>. Fyrir valin verkefni skaltu haka við Linear-verkefnin sem þú vilt flytja inn.",
+      "Veldu Nessie-verkefnið og borð fyrir hverja leið. Veldu gilt borð sem er þegar til eða <strong>Create a separate board</strong>.",
+      "Stilltu áfangastaði fyrir <strong>General</strong> og <strong>All</strong>. Fyrir innflutning á heilu teymi geymir <strong>General</strong> mál án virkrar verkefnaleiðar. <strong>All</strong> sýnir þau mál sem lesandinn hefur aðgang að á öllum borðum leiðarinnar.",
+      "Veldu <strong>Create Linear boards</strong>. Þegar þú kemur aftur í þessa uppsetningu vistast breytingar á vistuðum leiðum um leið og þú gerir þær."
+    ],
+    "after": [
+      "Linear stjórnar heitum og röð dálkanna. Til að færa verkmiða skaltu draga hann eða nota reitinn <strong>Column</strong>. Veldu núverandi stöðu úr Linear-vinnuflæði verkmiðans."
     ]
   },
   "remove": {
@@ -103,6 +112,20 @@
       "Hægt er líka að setja regluna upp handvirkt: <strong>Stjórnun</strong> → <strong>Sjálfvirkni</strong> → <strong>Ný kveikja</strong>. Veldu umboðsmanninn, <strong>Atburð</strong> og síðan <strong>Nýtt GitHub-mál</strong>.",
       "Aðeins mál sem búin voru til eftir að reglan var sett upp koma til greina. Innflutningur eldri mála, athugasemda, breytinga og endurtekinna vefkrókasendinga ræsir ekki aðra flokkun. Hvert mál sem berst fær sitt eigið samtal í völdu rásinni.",
       "Umboðsmaðurinn getur borið saman verkmiða verkefnisins og breytt merkimiðum, forgangi, athugasemdum og lokaðri stöðu málsins sem berst. Merkimiðar, athugasemdir og lokun eru skrifuð til baka til GitHub. Forgangur helst í Nessie. Flokkunin gefur umboðsmanninum hvorki aðgang að tölvu né hefur útfærslu verks í för með sér."
+    ]
+  },
+  "githubWorkflow": {
+    "title": "Færðu GitHub-mál í gegnum geymsluborð",
+    "text": [
+      "Borð sem er tileinkað einni GitHub-geymslu byrjar með <strong>Open</strong>, <strong>In Progress</strong> og <strong>Closed</strong>. Ef borðið inniheldur þegar staðbundna verkmiða eða aðrar uppsprettur heldur það útliti sínu."
+    ],
+    "items": [
+      "Færðu mál í <strong>In Progress</strong> til að bæta <code>in-progress</code>-merkingunni við í GitHub.",
+      "Færðu það í <strong>Open</strong> til að hreinsa merkinguna og opna málið aftur ef það var lokað.",
+      "Færðu það í <strong>Closed</strong> til að hreinsa merkinguna og loka málinu í GitHub."
+    ],
+    "after": [
+      "Þessar færslur þurfa <strong>Read & write</strong>. Þegar einhver lokar máli í GitHub birtist það í <strong>Closed</strong> óháð því hvernig því var lokað eða hvort það hafi enn framvindumerkinguna."
     ]
   }
 }

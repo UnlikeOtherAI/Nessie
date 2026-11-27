@@ -69,7 +69,6 @@
     "after": [
       "Uppröðunin vistast í lok hverrar dráttar eða stærðarbreytingar: línan undir titlinum segir <strong>Vista…</strong>, síðan <strong>Vistað</strong>. <strong>Lokið</strong> hættir aðeins að breyta, þannig að ekkert er eftir að vista eða henda. Ef einhver annar breytti mælaborðinu á meðan þú raðaðir því segir línan <strong>Uppfært af öðrum rétt áðan</strong> og mælaborðið hleðst aftur með þeirra breytingu.",
       "Mælaborð geymir aðskilda uppröðun fyrir breiða, meðalstóra og síma-breidd skjái. Þú raðar þeirri sem þú ert að skoða.",
-      "<strong>Saga</strong> opnar <strong>Útgáfur</strong>, lista yfir breytingar á mælaborðinu: hvenær hver var gerð, hvað breyttist, og hvort umboðsmaður gerði hana. Ein seta við endurröðun telst ein útgáfa. Listinn er skrá; hann hefur enga stýringu til að fara aftur í eldri útgáfu.",
       "Mælaborð sem er opnað við hlið samtals er raðað á sama hátt, með <strong>Breyta útliti</strong> og <strong>Lokið</strong>."
     ]
   },
@@ -141,8 +140,7 @@
       "Mælaborð tilheyrir einu verkefni. Meðlimir verkefnisins, og eigendur og stjórnendur fyrirtækisins, geta opnað það og samtal þess. Enginn í öðru teymi sér það.",
       "Breytingar á mælaborði eru fyrir þann sem bjó það til og fyrir eigendur og stjórnendur fyrirtækisins.",
       "Þegar verkefni er geymt er hægt að lesa mælaborð þess, en enginn getur breytt þeim og þau halda þeim gögnum sem þau höfðu þar til verkefnið er endurheimt.",
-      "Mælaborð er smíðað úr þessum átta græjagerðum eingöngu. Það getur ekki keyrt sérsniðinn kóða, hlaðið annarri vefsíðu inn í sig, eða tekið eigin liti og útlit; litir koma úr sérstöku safni Nessie.",
-      "Til að eyða mælaborði velurðu <strong>Breyta</strong>, síðan <strong>Eyða mælaborði</strong>, og staðfestir. Þetta eyðir mælaborðinu, sameiginlega samtalinu þess og áætluðum uppfærslum varanlega. Hnappurinn er aðeins fyrir þá sem mega eyða því."
+      "Mælaborð er smíðað úr þessum átta græjagerðum eingöngu. Það getur ekki keyrt sérsniðinn kóða, hlaðið annarri vefsíðu inn í sig, eða tekið eigin liti og útlit; litir koma úr sérstöku safni Nessie."
     ]
   },
   "figures": {
@@ -154,5 +152,25 @@
       "alt": "Sama Áreiðanleika-mælaborðið í síma, í einum dálki: athugasemdin, síðan talnaspjöldin fyrir atburði villna og hrun, hvert með þróunarlínu sinni, og fyrir opin mál og útgáfur með villum.",
       "caption": "Í síma staflast græjurnar í einn dálk."
     }
+  },
+  "versions": {
+    "title": "Athugaðu hvað breyttist á mælaborði",
+    "steps": [
+      "Opnaðu mælaborðið og veldu <strong>History</strong>.",
+      "Í <strong>Versions</strong> skaltu athuga hvenær mælaborðið breyttist, hvað breyttist og hvort umboðsmaður hafi gert breytinguna."
+    ],
+    "after": [
+      "Ein lota af því að færa eða breyta stærð græja birtist sem ein útgáfa. Til að breyta uppsetningunni aftur skaltu nota <strong>Edit</strong>."
+    ]
+  },
+  "deleteDashboard": {
+    "title": "Eyddu mælaborði",
+    "steps": [
+      "Opnaðu mælaborðið og veldu <strong>Edit</strong>.",
+      "Veldu <strong>Delete dashboard</strong> og staðfestu."
+    ],
+    "after": [
+      "Aðeins fólk með heimild til að eyða mælaborðinu sér þessa aðgerð. Eyðing fjarlægir mælaborðið, sameiginlegt samtal þess og áætlaðar uppfærslur endanlega."
+    ]
   }
 }

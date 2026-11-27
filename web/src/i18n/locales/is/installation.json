@@ -1,7 +1,7 @@
 {
   "needs": {
-    "heading": "Það sem þarf áður en hafist er handa",
-    "intro": "Þessi leiðarvísir er fyrir fyrirtækjaviðskiptavini sem hýsa Nessie-vettvanginn á innviðum síns eigin fyrirtækis. Til að láta umboðsaðila vinna á þinni eigin tölvu skaltu þess í stað <computers>setja upp Nessie Computer</computers> og tengja það við teymið þitt. Fyrirtækjahýsing krefst eftirfarandi þjónustu. Til að koma upp uppsetningu með stuðningi frá okkur skaltu skrifa á <email/>.",
+    "heading": "Hýstu vettvanginn á innviðum fyrirtækisins",
+    "intro": "Fyrirtækjaviðskiptavinir geta sett Nessie-vettvanginn upp á eigin innviðum fyrirtækisins. Fyrir hjálp við uppsetningu skaltu skrifa á <email/>. Til að leyfa umboðsmönnum að vinna á eigin vél skaltu <computers>setja upp Nessie Computer</computers> og tengja það við teymið þitt.",
     "items": [
       "<strong>PostgreSQL með <code>pgvector</code>.</strong> Þetta er nauðsynlegt og ekki hægt að skipta því út — yfirfærslurnar keyra <code>CREATE EXTENSION vector</code> og búa til <code>vector(1024)</code> dálka. Í framleiðsluumhverfi er <code>pgvector/pgvector:pg17</code> notað.",
       "<strong>Node 22 og pnpm.</strong> Allar Docker-skrár í <code>infrastructure/docker/</code> byggja á <code>node:22-slim</code>, og pakkastjórinn er festur í rótarskrá <code>package.json</code> (<code>pnpm@10.22.0</code>).",
@@ -94,12 +94,13 @@
   "signIn": {
     "mobileLaunch": "Þegar þú opnar Nessie í síma eða spjaldtölvu birtist mynd af borðum á meðan forritið ræsist.",
     "heading": "Innskráning",
-    "intro": "Nessie auðkennir fólk í gegnum UnlikeOtherAI, sem sér einnig um stofnanir og teymi. Innskráningarsíða stjórnborðsins sýnir einn hnapp: “Login / Register”. Ef Nessie biður þig um að skrá þig inn þegar þú opnar forritið í símanum skaltu nota reikninginn sem þú átt nú þegar.",
+    "intro": "Í síma eða spjaldtölvu skaltu nota sama UnlikeOtherAI-reikning og þú notar með Nessie Cloud í vafranum.",
     "flow": "Tengingin notar config-JWT-flæði en ekki hefðbundið OIDC: API-gestgjafinn birtir undirritað RS256-stillingaskjal á <code>GET /api/auth/sso/config</code> og samsvarandi JWKS á <code>GET /.well-known/jwks.json</code>. Þetta er sett upp einu sinni: búðu til RSA-2048 lyklapar og stilltu <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> og <code>UOA_CONTACT_EMAIL</code>; ýttu einu sinni á hnappinn til að senda tengibeiðni; þegar hún hefur verið samþykkt berst einnota tengill með leyndarmáli biðlarans á tengiliðanetfangið; stilltu <code>UOA_CLIENT_SECRET</code> og endurræstu API-ið. <code>kid</code> verður að vera einstakt fyrir hvert lén.",
     "iphoneDuo": "Opnaðu iPhone Duo og snúðu símanum til að nota Nessie í lóðréttri eða láréttri stöðu. Ytri skjárinn helst í lóðréttri stöðu. Allir tiltækir hlutar birtast í hliðarstikunni á báðum skjám.",
     "switchHeading": "Skipta um teymi",
     "switchSteps": "Veldu teymistáknið í Nessie og veldu síðan teymi af listanum. Þegar þú skiptir um teymi notar Nessie núverandi innskráningu þína. Ef teymið krefst nýrrar innskráningar opnar Nessie innskráningarsíðuna. Hak sýnir hvaða teymi þú ert í.",
-    "switchRecovery": "Bíddu þar til framvindustikan hverfur áður en þú skráir þig inn eða reynir aftur. Ef tengivilla birtist skaltu bíða og reyna aftur að opna teymið. Skráðu þig aðeins inn aftur þegar Nessie biður þig um það. Ef teymið er ekki tiltækt skaltu biðja kerfisstjóra fyrirtækisins að athuga aðganginn þinn."
+    "switchRecovery": "Bíddu þar til framvindustikan hverfur áður en þú skráir þig inn eða reynir aftur. Ef tengivilla birtist skaltu bíða og reyna aftur að opna teymið. Skráðu þig aðeins inn aftur þegar Nessie biður þig um það. Ef teymið er ekki tiltækt skaltu biðja kerfisstjóra fyrirtækisins að athuga aðganginn þinn.",
+    "enterpriseHeading": "Stilltu upp staka innskráningu UnlikeOtherAI"
   },
   "domain": {
     "heading": "Lén og TLS",
@@ -136,5 +137,25 @@
     "cloud": "Fyrir stýrt ský er Terraform-tré í geymslunni, <code>infrastructure/terraform/</code>, ætlað Google Cloud: API-ið sem Cloud Run-þjónusta með að minnsta kosti einu eintaki — það heldur viðvarandi Postgres-<code>LISTEN</code>-tengingu og keyrir viðhaldsverk, svo rauntímamiðlun stöðvast ef skalað er niður í núll — vinnsluferlið sem Cloud Run-vinnslupottur, því það opnar enga gátt og venjuleg þjónusta yrði aldrei tilbúin; yfirfærsluverk sem skilyrði fyrir hverri útgáfu; Cloud SQL for PostgreSQL 17; og GCS-hólf sem er aðgengilegt um S3-samhæfan bakenda.",
     "unwalked": "<strong>Þessi leið er skjalfest en ekki reynd í framkvæmd.</strong> Geymslan segir það skýrt og þessi síða líka: ekkert Google Cloud-verkefni hefur verið stofnað fyrir hana, ekkert í trénu hefur verið skipulagt eða sett upp á raunverulegu verkefni, fjölhluta upphleðsla í GCS hefur ekki verið prófuð á raunverulegu hólfi, auðlindagerð vinnslupottsins hefur ekki verið sannreynd og fjöldi traustra milliliða er aðeins ómæld staðgengilstala. Stjórnborðið og opinbera vefsvæðið eru ekki skilgreind þar. Líttu á þetta sem upphafspunkt sem þarf að sannreyna, ekki sem studda uppsetningarleið.",
     "dataPage": "Um hvar gögn uppsetningar eru geymd, hvað hugbúnaðurinn geymir og hvað hann geymir vísvitandi ekki, er fjallað á sérstakri síðu: <eu>Gert í ESB og hvar gögnin þín eru geymd</eu>."
+  },
+  "hosted": {
+    "title": "Byrjaðu með Nessie Cloud",
+    "text": [
+      "Notaðu Nessie Cloud í vafranum. Ef einhver bauð þér í teymi sem þegar er til skaltu byrja á boðinu."
+    ],
+    "steps": [
+      "Veldu <signIn><strong>Sign in</strong></signIn> á Nessie-vefnum eða opnaðu boðið þitt.",
+      "Skráðu þig inn í gegnum UnlikeOtherAI. Ef þér var boðið skaltu nota reikninginn sem passar við boðið.",
+      "Opnaðu teymið sem þú vilt vinna í. Notaðu teymistáknið til að athuga hvaða teymi er valið."
+    ],
+    "after": [
+      "Til að byrja með sérstakt fyrirtæki innan Nessie skaltu opna teymisvalmyndina og velja <strong>Add a team or a family</strong>. Veldu <strong>New organisation</strong>, fylltu út upplýsingarnar og veldu <strong>Create organisation</strong>. <people>Fólksleiðbeiningin</people> útskýrir hvernig á að bjóða liðsfélögum."
+    ]
+  },
+  "hostedRecovery": {
+    "title": "Finndu teymið sem þér var boðið í",
+    "text": [
+      "Ef þú sérð teymið ekki eftir innskráningu skaltu athuga að þú hafir notað boðna reikninginn og opna upphaflega boðið aftur. Ef þú kemst enn ekki inn skaltu biðja manneskjuna sem bauð þér að athuga vistfangið og teymisaðganginn þinn."
+    ]
   }
 }

@@ -1,30 +1,70 @@
 {
+  "access": {
+    "title": "Hverjir geta séð innheimtu",
+    "text": [
+      "Opnaðu <strong>Admin</strong> → <strong>Credits and billing</strong> eða fylgdu innheimtutengli í viðvörun eða aðgangstilkynningu.",
+      "Eigendur og stjórnendur fyrirtækis geta séð reikning, inneignir, áskriftir og greiðsluferil allra teyma í fyrirtækinu. Ef þú stjórnar aðeins teymi skaltu skipta yfir í það teymi og opna <strong>Credits and billing</strong> til að sjá <strong>Team usage</strong>. Aðeins innheimtustjórar fyrirtækisins geta séð sameiginlega stöðu eða greitt."
+    ]
+  },
   "setup": {
     "title": "Greiðslur settar upp",
-    "text": [
-      "Opnaðu Credits & billing í stjórnunarvalmyndinni eða fylgdu aðgangstilkynningunni. Eigandi stofnunarinnar eða umsjónarmaður greiðslna velur svæði, fer yfir venjulegu áskriftina og skráir kort."
+    "steps": [
+      "Sem eigandi eða stjórnandi fyrirtækis skaltu opna <strong>Credits and billing</strong>. Ef beðið er um það skaltu stilla <strong>Billing region</strong>. Þetta stillir gjaldmiðilinn og er ekki hægt að breyta síðar.",
+      "Athugaðu <strong>Your plan</strong> fyrir verðið, hvað er rukkað sérstaklega og hvaða aðgerðir þú getur framkvæmt. Ef beðið er um <strong>Seats to purchase</strong> skaltu slá inn fjölda sæta áður en þú heldur áfram.",
+      "Fylgdu tiltækri greiðsluaðgerð til að bæta við korti eða samþykkja greiðsluna. Þegar þú kemur aftur skaltu bíða eftir að Nessie athugi greiðsluna. Notaðu <strong>Check again</strong> ef það þarf að athuga aftur."
+    ],
+    "after": [
+      "Ef þú notar App Store-útgáfu Nessie skaltu opna teymið þitt í vafra til að greiða."
     ]
   },
   "seats": {
     "title": "Sæti og boð",
     "text": [
-      "Nýjar stofnanir og þær sem fara úr ókeypis í greidda áskrift fá ókeypis sæti í 7 daga fyrir núverandi meðlimi. Boð til nýs einstaklings lýkur tímabilinu: greiða þarf fyrir öll sæti, líka það nýja, áður en boðið er sent. Í greiddri áskrift er nýja sætið gjaldfært þegar boðið er sent. Sendu boð sem var haldið eftir aftur að greiðslu lokinni. Samþykkt boðs veldur ekki annarri greiðslu.",
-      "Ef greiðslu þarf til að senda boð aftur helst glugginn opinn og sýnir næsta skref. Eigandi eða stjórnandi stofnunar getur opnað Inneign og reikningar, greitt og farið til baka til að senda boðin aftur. Ef engin tiltekin ástæða birtist skaltu athuga greiðslustillingar og nauðsynleg skref undir Inneign og greiðslur áður en þú sendir boðið aftur."
+      "Kröfur um sæti fara eftir áætluninni þinni. Á áætlun með föstum sætum getur boð þurft laust sæti. Ef Nessie segir að engin séu laus skaltu hætta við ónotað boð eða hafa samband við þjónustuver til að fá fleiri sæti.",
+      "Ef greiðslu þarf til að senda eða senda boðið aftur skaltu fylgja næsta skrefi sem birtist í boðinu. Eigandi eða stjórnandi fyrirtækis getur opnað <strong>Credits and billing</strong>, lokið greiðslu og farið síðan aftur til að senda boðið aftur."
     ]
   },
   "credits": {
     "title": "Fyrirframgreidd notkun",
     "text": [
-      "Kauptu inneign áður en þú notar gervigreind, rannsóknir og aðra þjónustu sem Nessie greiðir fyrir. Vistað kort og ókeypis sæti fela ekki í sér inneign. Án inneignar hefst engin ný gjaldskyld vinna. Áfylling reynir hana ekki sjálfkrafa aftur. Símanúmer þurfa sérstaka greidda áskrift. Vafrar sem eru gjaldfærðir á eigin reikning og staðbundin líkön halda aðskilinni fjármögnun.",
-      "Þegar inneignin klárast sjá allir sömu skilaboðin: stofnunin er uppiskroppa með tóka (tokens) og þarf að fylla á. Eigendur og stjórnendur stofnunarinnar fá einnig hnapp sem opnar reikningssíðuna; aðrir eru beðnir að hafa samband við stjórnanda teymisins síns."
+      "Inneignir greiða fyrir mælda vinnu á borð við gervigreind og skývafra. Athugaðu <strong>Credit balance</strong> áður en þú byrjar gjaldskylda vinnu. Símanúmer hafa sérstaka áskrift. Þínir eigin veitandareikningar og staðbundin líkön halda sinni eigin fjármögnun.",
+      "Þegar inneignir klárast stöðvast vinna sem þarf inneign. Notaðu <strong>Ask for credits</strong> þar sem það er í boði til að láta innheimtustjóra vita eða hafðu samband við teymisstjórnanda. Þegar inneign er tiltæk skaltu reyna aðgerðina sjálf(ur) aftur."
+    ]
+  },
+  "topUp": {
+    "title": "Kauptu inneign eða settu upp sjálfvirka áfyllingu",
+    "steps": [
+      "Í <strong>Credits and billing</strong> skaltu ýta á <strong>Buy credits</strong> og velja tiltækt tilboð.",
+      "Ljúktu greiðslu í vafranum. Eftir að Nessie staðfestir greiðsluna skaltu athuga <strong>Credit balance</strong> áður en þú reynir vinnuna aftur.",
+      "Þar sem það er í boði skaltu opna <strong>Automatic top-up</strong> til að velja hvenær inneignir bætast við, hversu mikið bætist við og hvert mánaðarlegt hámark er."
+    ],
+    "after": [
+      "Ef tilboð breytist skaltu ýta á <strong>Review updated options</strong> og velja aftur. Ef sjálfvirk áfylling stöðvast skaltu athuga greiðslumátann og innheimtuviðvörunina fyrir næsta skref."
+    ]
+  },
+  "history": {
+    "title": "Farðu yfir innheimtulotuna eða sæktu reikning",
+    "steps": [
+      "Opnaðu <strong>Credits and billing</strong> → <strong>Billing history</strong>.",
+      "Ýttu á <strong>View billing cycles</strong> og opnaðu mánuðinn til að sjá áskriftargjöld, notkun og inneignir fyrir tímabilið.",
+      "Fyrir greiðslufærslur og lagaleg skjöl skaltu ýta á <strong>Invoices and payments</strong>. Veldu <strong>Charge month</strong>, opnaðu <strong>View invoice</strong> og ýttu á <strong>Download legal invoice PDF</strong> þegar það er í boði."
+    ],
+    "after": [
+      "Ef ferillinn er enn í samræmingu skaltu ýta á <strong>Refresh history</strong> til að athuga aftur. Ef þú sérð aðskilinn feril fyrir <strong>Live billing</strong> og <strong>Sandbox · test payments</strong> skaltu velja þann sem þú þarft."
+    ]
+  },
+  "addOns": {
+    "title": "Stjórnaðu áskriftum og viðbótum",
+    "text": [
+      "Þegar <strong>Subscriptions & add-ons</strong> birtist í <strong>Credits and billing</strong> geta eigendur og stjórnendur fyrirtækis farið yfir tiltæk tilboð og núverandi áskriftir. Ef þú velur að hætta við viðbót skaltu athuga <strong>Ends</strong> og ýta síðan á <strong>Confirm cancellation</strong>."
     ]
   },
   "recovery": {
     "title": "Aðgangur endurheimtur",
     "text": [
-      "Opnaðu Tilkynningar í reikningsvalmyndinni eða með bjöllutákninu til að sjá áminningar um prufutímabilið, greiðslufresti og viðvaranir um inneign.",
-      "Umsjónarmenn greiðslna sjá greiðsluupplýsingar og fresti; aðrir meðlimir eru beðnir að hafa samband við stjórnanda stofnunarinnar. Eftir frestinn getur enginn í stofnuninni notað Nessie fyrr en sætin eru greidd. Greiðslur og útskráning eru áfram aðgengilegar. Greiddu, athugaðu aftur og endurtaktu upphaflegu aðgerðina.",
-      "Þótt aðgangur sé stöðvaður er enn hægt að opna eða endurhlaða slóð teymisins til að komast að tilkynningunni og Inneign og reikningum."
+      "Opnaðu <strong>Alerts</strong> í reikningsvalmyndinni eða notaðu bjölluna til að sjá áminningar um prufu, greiðslufresti og viðvaranir um inneign.",
+      "Ef áskriftin er ógreidd og aðgangur í bið skaltu opna vistfang teymisins til að komast að tilkynningunni. Vinna teymisins er vistuð. Ef þú stjórnar innheimtu skaltu fylgja aðgerðinni sem birtist, svo sem <strong>Update payment method</strong> eða <strong>Approve payment</strong>. Ýttu á <strong>Check again</strong> og farðu aftur í vinnuna þegar aðgangur er endurheimtur.",
+      "Ef þú stjórnar ekki innheimtu skaltu biðja eiganda eða stjórnanda fyrirtækisins að endurheimta aðganginn."
     ]
   }
 }

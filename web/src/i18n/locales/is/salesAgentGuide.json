@@ -61,7 +61,7 @@
       "Stutt skjal sem segir hvað þú selur og hvað þú mátt fullyrða: vörur, hvað þær gera, og hvað ekki skal lofa. Skilaboð umboðsmannsins mega ekki segja neitt sem er ekki í því.",
       "CRM-kerfi teymisins. Sjá <crm>Tengiliðir og CRM</crm>.",
       "Tölvupóstrás eða símanúmer í Viðskiptavinum sem skilaboðin fara frá. Sjá <channels>Rásir viðskiptavina</channels>.",
-      "Eigandi eða stjórnandi fyrirtækisins til að afhenda þá verkfærin sem aðeins þeir geta veitt."
+      "Einhver sem getur búið til umboðsmenn í völdu teyminu, rásstjóri til að bæta umboðsmanninum við og eigandi eða stjórnandi fyrir öll takmörkuð verkfæri."
     ]
   },
   "hire": {
@@ -71,11 +71,11 @@
     ],
     "steps": [
       "Opnaðu <strong>Stjórnun</strong> › <strong>Umboðsmannaverslun</strong> og ýttu undir <strong>Frá Nessie</strong> á <strong>Ráða</strong> á spjaldinu <strong>Sölustjóri</strong>.",
-      "Farðu í gegnum <strong>Fyrstu skref</strong> á síðu hans: bættu honum í samtal verkefnis, gefðu honum hlutverk á rás í Viðskiptavinum, leyfðu honum að gera rannsóknir og lesa viðskiptavinaskrár. Hver lína opnar staðinn þar sem það er stillt.",
+      "Á síðu hans skaltu vinna í gegnum <strong>Getting started</strong>. Bættu honum við samtal verkefnis, gefðu honum hlutverk á Clients-rás og leyfðu rannsóknir og aðgang að færslum viðskiptavina. Sumar línur eru með rofa. Aðrar opna viðeigandi stillingar eða segja hver getur hjálpað.",
       "Gefðu honum síðan listann í Skjölum og verkið, eins og í skrefunum hér að neðan."
     ],
     "after": [
-      "Þar til Nessie hefur gefið út söluaðferðina segir spjaldið að Sölustjórinn sé ekki tiltækur ennþá og ekki er hægt að ráða hann. Meira um ráðningu og hverja línu: <hire>Ráða umboðsmann sem Nessie býður</hire>."
+      "Ef spjaldið segir að sölustjórinn sé ótiltækur skaltu búa til sameiginlegan umboðsmann með næsta hluta. Sjá <hire>Ráðið umboðsmann sem Nessie útvegar</hire> fyrir ráðningarkröfurnar."
     ]
   },
   "create": {
@@ -166,12 +166,22 @@
     ],
     "after": [
       "Orðalagið rangt? <strong>Senda aftur til umboðsmanns…</strong> með athugasemd. Umboðsmaðurinn les hana með <strong>Read The Outbox</strong> og skilar endurskrifun merktri <strong>Endurskrifað</strong>.",
-      "Gögnin röng, til dæmis röng lína eða rangt fyrirtæki? Endurskrifun breytir aðeins efnislínunni, textanum og ástæðunni, ekki gögnunum. Ýttu á <strong>Sleppa</strong>, segðu umboðsmanninum hvað var rangt, og biddu hann um að útbúa staðgengil sem nýja beiðni, og tilgreindu í ástæðunni hvaða skilaboð hann kemur í staðinn fyrir. Eldri beiðnin heldur þegar því vistfangi og tekur það ekki aftur tvisvar. Sleppt skilaboð haldast undir <strong>Sleppt</strong>; þau eru lögð til hliðar, ekki eydd."
+      "Röng sönnun, svo sem röng lína eða rangt fyrirtæki? Endurskrifun breytir efni, texta og ástæðu. Til að skipta út sönnuninni skaltu ýta á <strong>Skip</strong> og biðja umboðsmanninn um nýja í nýrri beiðni. Biddu hann að nefna gömlu skilaboðin í ástæðunni. Gamla beiðnin geymir það vistfang nú þegar og gömlu drögin eru áfram undir <strong>Skipped</strong>.",
+      "Þegar viðskiptavinurinn svarar skaltu opna samtal hans í <strong>Clients</strong> til að <followUp>undirbúa eftirfylgnisvarið í Outbox</followUp>."
     ],
     "figure": {
       "alt": "Útsendingarhólfið: útbúin tölvupóstskeyti til yfirferðar vinstra megin, eitt opið hægra megin með tölvupóstinn fyrst, síðan af hverju umboðsmaðurinn valdi þá manneskju, hvað hann fann og gögnin hans.",
       "caption": "Sérhver útbúin skilaboð sýna ástæður og gögn umboðsmannsins. Sleppa, Senda aftur til umboðsmanns…, Tímasetja… og Senda tölvupóst eru allt í höndum manneskjunnar."
     }
+  },
+  "recovery": {
+    "title": "Þegar umboðsmaðurinn getur ekki lokið",
+    "items": [
+      "Ef umboðsmaðurinn getur ekki opnað töflureikninn skaltu athuga að þú hafir valið rétt teymi og deilt möppu þess undir <strong>Agents with access</strong>. Á síðu umboðsmannsins skaltu opna <strong>Advanced</strong> → <strong>Access</strong> og athuga að <strong>Knowledge base</strong> og <strong>Spreadsheets</strong> séu virk. Reyndu síðan eina línu aftur.",
+      "Ef <strong>Getting started</strong> segir að endurnýja þurfi rásarhlutverk skaltu biðja stjórnanda rásarinnar að endurnýja það. Ef umboðsmaðurinn getur lesið færslur viðskiptavina en ekki vistað niðurstöður sínar skaltu athuga CRM-verkfærin til að búa til og uppfæra færslur og aðgang beiðandans.",
+      "Ef tölvupóstur er tilbúinn en <strong>Send email</strong> er ótiltækt skaltu biðja einhvern sem má svara á rásinni að fara yfir hann. Fyrir <strong>Read only</strong>-tölvupóstsrás skaltu virkja sendingu áður en þú reynir aftur.",
+      "Eftir hluta-keyrslu skaltu athuga vistuðu CRM-færslurnar og Outbox áður en þú ræsir aftur. Segðu umboðsmanninum hvaða línur eru enn óafgreiddar og endurnotaðu upphaflegu beiðnina fyrir þær ef hún er enn tiltæk."
+    ]
   },
   "learn": {
     "title": "Leiðréttu hann einu sinni, og geymdu lærdóminn",
@@ -239,7 +249,6 @@
     "title": "Gott að vita",
     "items": [
       "Að útbúa sendir ekkert. Allir í teyminu geta lesið Útsendingarhólfið, en aðeins manneskja sem getur svarað á þeirri rás getur sent skilaboð hennar.",
-      "<strong>Athuga aðgang</strong> á flipanum <strong>Aðgangur</strong> hjá umboðsmanninum segir með einföldum orðum hvað hann nær til og hvers vegna.",
       "Rannsóknir umboðsmannsins keyra á líkani hans og nota einingar teymisins þíns, nema líkanið hans keyri á tölvu sem þú átt: sjá <localModels>Gervigreindarlíkön á þínum eigin tölvum</localModels>.",
       "Skilaboð í Útsendingarhólfinu eru fyrir eina manneskju hvert. Til að senda sömu skilaboð á heilan lista skaltu nota útsendingarhóp: sjá <outreach>Útsendingar og Útsendingarhólfið</outreach>.",
       "Umboðsmaðurinn les Útsendingarhólf rása sinna í hverjum lista, líka það sem var sent, hvort það barst og hvort viðskiptavinurinn svaraði. Tímasett vinna hans getur einnig lesið Viðskiptavini, svo vikuleg yfirferð krefst þess að enginn sé viðstaddur. Viðskiptavinaskrár eru lesnar í tímasettri vinnu sem sá sem bjó til tímaáætlunina.",

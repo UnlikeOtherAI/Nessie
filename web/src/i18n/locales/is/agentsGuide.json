@@ -3,9 +3,9 @@
   "where": {
     "title": "Hvar þetta er",
     "items": [
-      "<strong>Stjórnun</strong> í hliðarstikunni til vinstri → <strong>Umboðsmenn</strong>. Listinn hefur þrjá flipa: <strong>Mínir</strong>, <strong>Sameiginlegir</strong> og <strong>Innbyggðir</strong>.",
+      "Veldu teymið þitt og opnaðu síðan <strong>Admin</strong> → <strong>Agents</strong>. Notaðu <strong>Mine</strong> fyrir einkaaðstoðarmenn þína, <strong>Shared</strong> fyrir teymisaðstoðarmenn sem þú sérð og <strong>Built-in</strong> fyrir umboðsmenn sem fylgja Nessie.",
       "<strong>Nýr umboðsmaður</strong> efst á listanum, eða valmyndin <strong>Búa til</strong> → <strong>Umboðsmaður</strong>, býr til nýjan.",
-      "Veldu umboðsmann á listanum til að opna síðu hans. <strong>Opna samtal</strong> á þeirri síðu talar við hann.",
+      "Veldu umboðsmann á listanum til að opna síðu hans. Ef þar er <strong>Open conversation</strong> skaltu nota það til að tala við hann. Skiptu yfir í <strong>Agent Store</strong> á sama skjá til að finna umboðsmenn sem þú getur bætt við teymið.",
       "Í samtali við einn umboðsmann opnar <strong>Opna síðu umboðsmanns</strong> í titilstikunni síðu hans. Á litlum skjá er það undir <strong>Fleiri aðgerðir á síðu</strong>."
     ]
   },
@@ -93,6 +93,32 @@
       "note": "Sölustjórinn biður ekki um neitt af þessu."
     }
   },
+  "store": {
+    "title": "Finndu og deildu afritum í Agent Store",
+    "intro": "Agent Store gerir þér kleift að bæta við afriti af umboðsmanni sem einhver hefur birt eða undirbúa einn af þínum eigin fyrir aðra til að bæta við. Afritið hefur eigin stillingar og aðgang í teyminu sem bætir því við.",
+    "install": {
+      "title": "Bættu við umboðsmanni sem einhver birti",
+      "figureAlt": "Agent Store-færsla með Checks-flipann opinn og hnappinn Add to my team sýnilegan.",
+      "figureCaption": "Opnaðu Checks til að sjá hvenær færslan var yfirfarin og hvort starfsfólk Nessie hafi skoðað hana.",
+      "steps": [
+        "Skiptu yfir í teymið sem þarf umboðsmanninn. Opnaðu <strong>Admin</strong> → <strong>Agents</strong> → <strong>Agent Store</strong> → <strong>Browse</strong>. Leitaðu eftir heiti eða þrengdu niðurstöðurnar með <strong>Who it is for</strong> og <strong>Category</strong>.",
+        "Opnaðu færsluna og lestu <strong>What's inside</strong> fyrir nákvæmar leiðbeiningar. Skoðaðu <strong>Checks</strong> til að sjá hvað var athugað og hvort starfsfólk Nessie hafi yfirfarið það.",
+        "Veldu <strong>Add to my team</strong>. Stilltu heiti, líkan og <strong>Who can use it</strong>. Veldu hvaða valfrjálsa efni á að fylgja með og hvaða verkfæri eða tengd forrit það má nota. Leiðbeiningarnar fylgja alltaf. Á þessu skrefi velurðu hvort afritið sé einka- eða sameiginlegt.",
+        "Ýttu á <strong>Add agent</strong>. Opnaðu flipann <strong>About</strong> og leitaðu undir <strong>From the Agent Store</strong> að tengingum eða heimildum sem enn vantar. Ef einhverjar minningar sem þú valdir hlóðust ekki inn skaltu nota <strong>Load the rest</strong>."
+      ],
+      "after": "Skilríki, ferill og heimildir útgefandans verða áfram hjá upprunalega umboðsmanninum. Tímaáætlanir sem fylgja með koma óvirkar. Ef <strong>See what changed</strong> birtist er nýrri útgáfa skráð. Afritið þitt heldur núverandi útgáfu."
+    },
+    "publish": {
+      "title": "Birtu afrit af umboðsmanni þínum",
+      "steps": [
+        "Opnaðu umboðsmann sem þú stjórnar og veldu <strong>Publish to the Agent Store</strong>, eða opnaðu <strong>Agent Store</strong> og veldu <strong>Publish your agent</strong>.",
+        "Fylltu út færsluna. Undir <strong>Who can add it</strong> skaltu velja <strong>Your team</strong> eða <strong>Your organisation</strong>. Eigandi eða stjórnandi fyrirtækis getur einnig valið <strong>Public</strong> fyrir innskráða meðlimi alls þessa Nessie. Opinberar færslur þurfa yfirferð starfsfólks Nessie.",
+        "Undir <strong>What travels</strong> skaltu velja efnið sem þú vilt deila og velja síðan <strong>Prepare for publishing</strong>. Bæði leiðbeiningaskjölin fylgja. Veldu aðeins skjöl og lært efni sem áhorfendur þínir mega lesa.",
+        "Lestu textann sem var undirbúinn. Breyttu eða útilokaðu allt sem athuganirnar krefjast að þú lagir. Þar sem þú ert beðin(n) um ákvörðun skaltu fara yfir textann áður en þú samþykkir hann. Birtu þegar athuganirnar eru loknar eða sendu opinbera útgáfu í yfirferð."
+      ],
+      "after": "Farðu aftur í <strong>Agent Store</strong> → <strong>Yours</strong> til að halda áfram með drög eða athuga innsendingu. Á skráðum umboðsmanni skaltu opna <strong>Manage</strong> til að birta nýja útgáfu eða velja <strong>Withdraw from the store</strong>. Afturköllun stöðvar nýjar uppsetningar. Afrit sem þegar hafa verið bætt við halda áfram að virka. Innbyggða umboðsmenn, tímabundna aðstoðarmenn, umboðsmenn ytri vara og umboðsmenn sem nota líkan á eigin tölvu er ekki hægt að birta."
+    }
+  },
   "page": {
     "portrait": "Veldu blýantinn á mynd umboðsmannsins til að hlaða upp mynd eða teikna nýja í myndastíl teymisins þíns, eða í öðrum stíl fyrir þessa einu mynd. Forskoðaðu hana áður en þú vistar. Ný teikning er rukkuð á teymið.",
     "title": "Síða umboðsmannsins",
@@ -105,7 +131,7 @@
       "<strong>Kveikjur</strong> — allt sem vekur hann: tímaáætlanir, atburðir, vefkrókar og handvirkar ræsingar. Sjá <automations>kveikjur og sjálfvirkni</automations>.",
       "<strong>Ítarlegt</strong> — það sem þú opnar sjaldan: <strong>Skjöl</strong> hans, <strong>Minningar</strong>, <strong>Aðgangur</strong> (hvað hann má nota og hver má nota hann) og <strong>Virkni</strong> (samtöl og keyrslur sem mistókust), síðan rofinn fyrir verkefni og eyðing hans."
     ],
-    "header": "Efst á síðunni opnar <strong>Opna samtal</strong> samtal við umboðsmanninn og <strong>Birta í Umboðsmannaversluninni</strong> býður öðrum afrit af honum. Á umboðsmanni sem þú getur ekki breytt býr <strong>Búa til afrit í þinni eigu</strong> til þitt eigið afrit til að laga. Undir nafninu, á öllum flipum, segir síðan hvað umboðsmaðurinn er að gera núna, með <strong>Stöðva</strong> á meðan hann vinnur, og hver stýrir honum.",
+    "header": "Efst á síðunni er <strong>Open conversation</strong> í boði fyrir umboðsmenn sem þú getur talað beint við. Ef þú getur skoðað sameiginlegan umboðsmann en ekki breytt honum skaltu nota <strong>Create a copy you own</strong> til að búa til þitt eigið afrit. Undir heitinu, á hverjum flipa, sérðu hvað umboðsmaðurinn er að gera og hver stjórnar honum. <strong>Stop</strong> birtist meðan hann vinnur.",
     "figureAlt": "Síða umboðsmanns á flipanum Um, með röð flipa frá Um til Ítarlegt",
     "figureCaption": "Síða umboðsmanns. Hver flipi er einn hluti uppsetningarinnar.",
     "assistantTitle": "Fáðu hjálp við að breyta umboðsmanni",
@@ -140,7 +166,8 @@
       "<strong>Fyrirmæli</strong> á flipanum <strong>Um</strong> eru þar sem sérhver keyrsla hefst. Segðu hvað umboðsmaðurinn er fyrir, hvernig hann á að vinna og hvenær hann á að spyrja. Þau vistast sem <code>AGENTS.md</code> skjal umboðsmannsins. Það sem umboðsmaðurinn lærir um óskir þínar í samtali geymist í minni hans. Þú breytir varanlegum fyrirmælum hans hér.",
       "<strong>Fleiri valkostir</strong> undir fyrirmælunum geyma <strong>Rödd og framkoma</strong>: hvernig umboðsmaðurinn talar við fólk (veldu stíl eins og <strong>Stutt og beint</strong>, og breyttu síðan orðalaginu) og röddina sem hann talar með í símtali. Vinnustíll hans er geymdur í <code>personality.md</code>.",
       "<strong>Ítarlegt</strong> → <strong>Skjöl</strong> er eigið skjalasvæði umboðsmannsins. Settu þar viðmiðunarefni og hann les það þegar hann vinnur. Skjal má deila þrengra en umboðsmanninum sjálfum.",
-      "Haltu leyndarmálum út úr fyrirmælum og skjölum: hver sem getur lesið skjöl umboðsmannsins getur lesið þau."
+      "Ef <strong>About</strong> sýnir <strong>Restore required instructions</strong> hefur einhver sett skrá sem umboðsmaðurinn þarf í geymslu. Sá sem stjórnar umboðsmanninum getur valið <strong>Restore required file</strong> til að endurheimta hana með vistuðum ferli.",
+      "Haltu leyndarmálum utan leiðbeininga og skjala. Allir sem geta lesið skjöl umboðsmannsins geta lesið þau."
     ]
   },
   "skills": {
@@ -161,10 +188,10 @@
       "<strong>Forritunarlotur</strong> — aðskildar heimildir til að lesa og stjórna lotum. Að virkja heimild gerir ekki aðgerð sem er ekki studd aðgengilega.",
       "<strong>Skýjavafri</strong> — leyfir umboðsmanninum að nota vefsíður í vafra teymisins. Eigandi eða stjórnandi fyrirtækisins kveikir á honum. Sjá <browsers>umboðsmenn með vöfrum</browsers>.",
       "<strong>Tölvupóstur</strong> — gefur umboðsmanninum eigið netfang.",
-      "<strong>Tölvur, forrit og rannsóknir</strong> — hvaða tölvur hann má vinna á er valið á flipanum <strong>Umboðsmenn</strong> á hverri tölvu, hvaða tengd forrit á <strong>Umboðsmenn með aðgang</strong> hjá hverju forriti, og rannsóknir á síðu rannsóknarþjónustunnar. Hver lína vísar þangað.",
+      "<strong>Computers, apps and research</strong> vísar á hvar þú veitir aðgang. Notaðu flipann <strong>Agents</strong> á tölvu, <strong>Agents with access</strong> í forriti eða síðu rannsóknarþjónustunnar. Til að leyfa umboðsmanninum að nota tengdan reikning skaltu fylgja tenglinum í <strong>Connected accounts</strong> og stjórna aðgangi á reikningnum sjálfum.",
       "<strong>Rásir í Viðskiptavinum</strong> — hver rás í Viðskiptavinum sem umboðsmaðurinn er á í þessu teymi: tegund hennar, hlutverk umboðsmannsins þar, hvort umboðsmaðurinn hefur fyrirmæli fyrir hana, og fyrir vefspjall möppurnar sem hann svarar úr og sjálfvirk svör dagsins. Hver lína opnar síðu rásarinnar þar sem hlutverki og fyrirmælum er breytt. Hlutinn segir einnig: „Þegar þessi umboðsmaður svarar gestum vefsins getur hann aðeins notað völdu svarmöppurnar og verkfærin fyrir svör til viðskiptavina.“"
     ],
-    "check": "<strong>Athuga aðgang</strong> útskýrir með einföldum orðum hvað umboðsmaðurinn nær til og hvers vegna.",
+    "check": "Ef þú hefur kerfisstjóraheimild hjá UnlikeOtherAI býður <strong>Tools and apps</strong> upp á <strong>Check access</strong> til að sjá hverju umboðsmaðurinn nær og hvers vegna.",
     "protected": "Skýjavafrinn, verkefnaverkfæri og önnur varin verkfæri eru veitt af eiganda eða stjórnanda fyrirtækisins.",
     "figureAlt": "Flipinn Aðgangur hjá umboðsmanni, með rofum fyrir verkfæri hans og tengd forrit",
     "figureCaption": "Aðgangur: hver rofi vistast um leið og þú ýtir á hann."
@@ -300,15 +327,22 @@
       "<strong>Sameiginlegur</strong> — umboðsmaðurinn getur unnið í sameiginlegum rásum. Fólk sem sér þær rásir getur fundið hann; fólk sem getur skrifað þar getur ávarpað hann. Bættu honum við rás úr <strong>Upplýsingum</strong> rásarinnar → <strong>Umboðsmenn</strong>.",
       "Hvort umboðsmaður er einkamál eða sameiginlegur er valið þegar hann er búinn til og ekki hægt að breyta því síðar."
     ],
-    "ownershipIntro": "<strong>Ítarlegt</strong> → <strong>Aðgangur</strong> → <strong>Hver má nota hann</strong> segir hver stýrir umboðsmanninum:",
+    "ownershipIntro": "Opnaðu <strong>Advanced</strong> → <strong>Access</strong> → <strong>Who may change it</strong> til að sjá hver stjórnar umboðsmanninum:",
     "ownership": [
-      "<strong>Í þinni eigu</strong> — þú, og eigendur og stjórnendur fyrirtækisins, getið breytt honum.",
+      "<strong>Owned by you</strong> þýðir að þú getur breytt umboðsmanninum. Eigendur og stjórnendur fyrirtækisins geta einnig breytt sameiginlegum umboðsmanni sem þú átt.",
       "<strong>Færa eignarhald til teymis</strong> — allir sem ná í umboðsmanninn í gegnum rás geta þá breytt fyrirmælum hans, líkani, verkfærum og mörkum. Hann birtist sem <strong>Í eigu teymisins</strong>.",
       "<strong>Taka eignarhald</strong> — gerir umboðsmann í eigu teymisins aftur að þínum, þannig að aðeins þú og eigendur og stjórnendur fyrirtækisins getið breytt honum."
     ],
-    "store": "Til að gefa öðrum teymum afrit skaltu birta hann í <strong>Umboðsmannaversluninni</strong> (<strong>Stjórnun</strong> → <strong>Umboðsmannaverslun</strong>). Birting býr til tilbúið afrit: hver sem setur það upp fær sjálfstæðan umboðsmann, og umboðsmaðurinn þinn og aðgangur hans eru áfram þín. Til að geyma umboðsmann sem skrá skaltu opna <strong>Ítarlegt</strong> á síðu hans og velja <strong>Sækja sem pakka</strong>. Skráin geymir umboðsmanninn og undirmenn hans með fyrirmælum, stillingum, verkfærum, skjölum, gátlistum, færni og myndum, en ekki það sem umboðsmaðurinn og undirmenn hans söfnuðu við vinnuna: hvorki samtöl, minningar, skrár, innskráningar né lykla.",
+    "store": "Til að gefa öðrum afrit skaltu <store>birta það í Agent Store</store>. Til að geyma umboðsmann sem skrá skaltu opna <strong>Advanced</strong> og velja <strong>Download as a package</strong>. Pakkinn getur innihaldið undirmenn hans, leiðbeiningar, stillingar, skjöl, gátlista, færni og myndir. Samtöl, minningar, viðskiptavinaskrár, innskráningar og lyklar fylgja ekki pakkanum.",
     "figureAlt": "Flipinn Aðgangur hjá umboðsmanni, opnaður úr Ítarlegt: hver má nota hann, hver má breyta honum og hnappurinn Færa eignarhald til teymis",
     "figureCaption": "Aðgangur: hver má nota umboðsmanninn og hver má breyta honum."
+  },
+  "supervision": {
+    "title": "Veldu hvaða umboðsmenn meðlimur undir eftirliti má nota",
+    "items": [
+      "Teymisstjórnendur geta opnað <strong>Admin</strong> → <strong>People</strong> → <strong>Members</strong> í teymi meðlimsins og valið manneskjuna. Undir <strong>Agents they may use</strong> skaltu haka við þá umboðsmenn sem hún má tala við. Hafðu alla reiti óhakaða til að leyfa alla umboðsmenn sem hún má annars nota. Persónulegi aðstoðarmaðurinn hennar er áfram tiltækur. Sjá <memberRules>leiðbeiningar, tímasetningar og leyfða umboðsmenn</memberRules>.",
+      "Þar sem samtal fellur undir eftirlit sér meðlimurinn <strong>Admins of this team can read this conversation.</strong> Stjórnendur hafa skrifaðgang eingöngu til lestrar í gegnum <strong>Read conversations</strong> á síðu meðlimsins. Samtöl meðlimsins við eigin Persónulegan aðstoðarmann eru einkamál. Sjá <supervision>hvernig eftirlit virkar</supervision>."
+    ]
   },
   "memories": {
     "title": "Það sem hann man",
@@ -316,11 +350,11 @@
     "items": [
       "<strong>Þínar</strong> geymir hvernig þú vilt láta koma fram við þig og það sem umboðsmaðurinn lærði með þér. <strong>Deilt með teyminu</strong> geymir það sem hann heldur fyrir alla.",
       "Það sem þú nefnir um þig í framhjáhlaupi, til dæmis mataræði, tímana sem þú ert fjarverandi eða útgjaldahámark, er munað aðskilið frá verkefninu sem þú spurðir um. Umboðsmaðurinn hefur það síðan í huga þegar þú spyrð um eitthvað annað, og aðeins þegar það ert þú sem spyrð.",
-      "Veldu minningu til að sjá hvar hún var lærð. <strong>Leiðrétta</strong> vistar leiðréttinguna þína sem drög, og útgáfan í notkun helst í notkun þangað til. <strong>Gleyma</strong> fjarlægir hana fyrir alla sem hún var geymd fyrir.",
-      "Rofinn <strong>Geyma minningar fyrir þennan umboðsmann</strong> kemur í veg fyrir að hann læri meira. Fyrirliggjandi minningar eru áfram læsilegar, svo þú getur enn gleymt þeim.",
+      "Veldu minningu til að sjá hvar hún var lærð. Fyrir lærða minningu vistar <strong>Correct</strong> venjulega drög á meðan núverandi útgáfa er áfram í notkun. Leiðrétting á óstaðfestri staðbundinni aðferð þarf að athuga aftur. Fyrir minningu sem þú baðst umboðsmanninn sérstaklega að vista kemur <strong>Update memory</strong> í stað vistaðrar útgáfu.",
+      "Slökktu á <strong>Keep memories for this agent</strong> til að koma í veg fyrir að umboðsmaðurinn læri endurnýtanlegar aðferðir og noti minnisþjónustuna. Þú getur samt lesið eða gleymt minningum sem eru til. <strong>Saved memories</strong> sem þú baðst hann að geyma eru áfram tiltækar þegar lærdómur úr minningum er óvirkur eða ótengdur.",
       "Þegar þú segir umboðsmanni að eitthvað sem hann lærði hafi breyst, til dæmis nýtt ferli eða nýtt gildi, geymir hann nýju útgáfuna og hættir að nota þá gömlu. Til að sjá hvernig eitthvað var áður skaltu spyrja umboðsmanninn; hann getur listað fyrri útgáfur ásamt dagsetningunum sem þær breyttust."
     ],
-    "note": "Þú sérð aðeins minningar sem lærðar voru á stöðum sem þú getur opnað.",
+    "note": "Þú sérð aðeins minningar sem lærðar voru á stöðum sem þú getur opnað. Notaðu Forget til að fjarlægja allar útgáfur fyrir alla sem minningin var geymd fyrir. Skilaboð sem þegar hafa verið send í samtölum verða þar áfram.",
     "figureAlt": "Flipinn Minningar hjá umboðsmanni, opnaður úr Ítarlegt: rofinn Geyma minningar fyrir þennan umboðsmann og listarnir Þínar og Deilt með teyminu",
     "figureCaption": "Minningar: lestu, leiðréttu eða gleymdu því sem umboðsmaðurinn lærði."
   },
