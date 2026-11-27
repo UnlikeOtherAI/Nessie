@@ -2,7 +2,14 @@
   "intro": "Ketika agen menggunakan peramban — untuk memesan, memesan barang, memposting, atau mencari sesuatu di situs web — Anda dapat mengamati setiap langkahnya dari percakapan, menjaga peramban tetap di jendelanya sendiri selagi Anda mengerjakan hal lain, dan mengambil alih kapan saja. Agen menunggu selama Anda memegang kendali dan melanjutkan saat Anda mengembalikannya.",
   "desktop": {
     "title": "Gunakan Kelpie di komputer Anda",
-    "text": "Biarkan Nessie tetap terbuka di Mac atau PC Windows Anda, dan tetap masuk ke akun Anda. Saat Anda meminta agen menjelajahi web di komputer tersebut, Kelpie terbuka di jendela Nessie. Dari ponsel, sebutkan nama komputer dalam pesan atau pilih dari daftar peramban di percakapan. Di Mac, Anda juga bisa membuka peramban dari menu jendela. Kelpie bawaan menggunakan akun UnlikeOtherAI yang Anda gunakan untuk masuk ke Nessie."
+    "text": "Biarkan Nessie terbuka dan login di Mac atau PC Windows agar agen dapat menggunakan Kelpie di sana. Anda dapat mengirim permintaan dari perangkat lain, termasuk ponsel. Di Mac, Anda juga dapat membuka Kelpie melalui Jendela → Buka Browser."
+  },
+  "computer": {
+    "steps": [
+      "Di kotak pesan, buka <strong>Pilih browser</strong> lalu tekan <strong>Gunakan</strong> di samping komputer Anda. Periksa browser yang dipilih sebelum mengirim permintaan. Pilihan berlaku untuk pesan yang Anda kirim dalam percakapan tersebut.",
+      "Jika komputer tidak ada, offline, atau keluar dari akun, buka Nessie atau Kelpie di sana lalu login dengan akun UnlikeOtherAI yang sama. Buka pemilih lagi untuk memeriksa apakah komputer tersedia. Agen memerlukan model teks siap pakai di komputer tersebut untuk mengekstrak informasi dengan AI lokal.",
+      "Untuk berpindah komputer, buka kembali pemilih lalu pilih yang lain. <strong>Hapus pilihan browser</strong> menghapus pilihan untuk pesan berikutnya. Gunakan <strong>Aktivitas dalam percakapan ini</strong> untuk memeriksa pekerjaan browser atau tekan <strong>Hentikan</strong> saat sedang bekerja."
+    ]
   },
   "where": {
     "title": "Di mana menemukannya",
@@ -63,6 +70,21 @@
     "alt": "Jendela peramban dengan tulisan “Anda memegang kendali” dan tombol Kembalikan ke Ada, garis hijau di sekeliling jendela, dan kursi 12A telah dipilih di halaman maskapai.",
     "someone": "Jika baris menampilkan <strong>Orang lain memegang kendali</strong>, ada orang lain yang sedang menggunakan peramban. <strong>Ambil alih</strong> tetap abu-abu sampai mereka mengembalikannya."
   },
+  "recovery": {
+    "title": "Pulihkan kontrol jika koneksi terputus",
+    "items": [
+      "Jika koneksi kontrol berhenti, tekan <strong>Hubungkan kembali</strong>. Periksa halaman sebelum mencoba klik atau teks terakhir lagi. Nessie tidak memutarnya ulang.",
+      "Jika kontrol kedaluwarsa, tekan <strong>Ambil kendali</strong> lagi. Jika jendela Anda yang lain memegang kendali, tekan <strong>Ambil kendali di sini</strong> untuk memindahkannya."
+    ]
+  },
+  "handoff": {
+    "title": "Login saat agen menyerahkan browser kepada Anda",
+    "steps": [
+      "Pada kartu login agen di chat, pilih <strong>Buka komputer</strong>. <strong>Browser</strong> agen terbuka dan mencantumkan situs yang perlu Anda masuki.",
+      "Login di setiap situs yang ditampilkan. Masukkan kata sandi dan kode langsung di halaman.",
+      "Pilih tombol <strong>Kembalikan kepada</strong> dengan nama agen Anda. Ini menjawab kartu agar agen dapat melanjutkan."
+    ]
+  },
   "signIn": {
     "title": "Masuk dan kata sandi",
     "items": [
@@ -75,13 +97,34 @@
     "title": "Arti kata-katanya",
     "note": "Ada adalah nama agen dalam contoh ini.",
     "items": [
-      { "term": "Ada memegang kendali", "meaning": "Agen sedang bekerja di peramban. Anda dapat mengamati, atau mengambil alih." },
-      { "term": "Anda memegang kendali", "meaning": "Anda sedang menggunakan peramban. Agen menunggu sampai Anda mengembalikannya." },
-      { "term": "Anda memegang kendali di jendela lain", "meaning": "Anda mengambil alih di jendela atau tab lain. <strong>Ambil alih di sini</strong> memindahkannya ke sini." },
-      { "term": "Orang lain memegang kendali", "meaning": "Orang lain sedang menggunakan peramban. Anda dapat mengamati sampai mereka mengembalikannya." },
-      { "term": "Tidak ada yang memegang kendali", "meaning": "Peramban terbuka dan tidak ada yang sedang menggunakannya." },
-      { "term": "Hanya lihat", "meaning": "Anda dapat mengamati peramban ini tetapi tidak dapat menggunakannya; hanya pemilik pribadinya yang dapat." },
-      { "term": "Peramban ditutup", "meaning": "Agen telah selesai dengan peramban. Jendela tersendiri menutup sendiri beberapa saat kemudian." }
+      {
+        "term": "Ada memegang kendali",
+        "meaning": "Agen sedang bekerja di peramban. Anda dapat mengamati, atau mengambil alih."
+      },
+      {
+        "term": "Anda memegang kendali",
+        "meaning": "Anda sedang menggunakan peramban. Agen menunggu sampai Anda mengembalikannya."
+      },
+      {
+        "term": "Anda memegang kendali di jendela lain",
+        "meaning": "Anda mengambil alih di jendela atau tab lain. <strong>Ambil alih di sini</strong> memindahkannya ke sini."
+      },
+      {
+        "term": "Orang lain memegang kendali",
+        "meaning": "Orang lain sedang menggunakan peramban. Anda dapat mengamati sampai mereka mengembalikannya."
+      },
+      {
+        "term": "Tidak ada yang memegang kendali",
+        "meaning": "Peramban terbuka dan tidak ada yang sedang menggunakannya."
+      },
+      {
+        "term": "Hanya lihat",
+        "meaning": "Anda dapat mengamati peramban ini tetapi tidak dapat menggunakannya; hanya pemilik pribadinya yang dapat."
+      },
+      {
+        "term": "Peramban ditutup",
+        "meaning": "Agen telah selesai dengan peramban. Jendela tersendiri menutup sendiri beberapa saat kemudian."
+      }
     ]
   },
   "good": {

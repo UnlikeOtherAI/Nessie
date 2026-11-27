@@ -25,7 +25,8 @@
         "Baca catatan ketika impor selesai: <strong>Diimpor tanpa ada yang hilang.</strong>, atau daftar apa pun yang tidak dapat dibawa versi ini."
       ],
       "after": [
-        "Berkas .xls lama tidak dapat diimpor. Buka di Excel, simpan sebagai .xlsx, lalu unggah berkas itu."
+        "Berkas .xls lama tidak dapat diimpor. Buka di Excel, simpan sebagai .xlsx, lalu unggah berkas itu.",
+        "Untuk menggunakan spreadsheet sebagai daftar dengan kolom bertipe, pilih <strong>Buat tabel dari ini</strong>. <tables>Impor ke Tabel</tables> untuk bekerja dengan salinan terpisah dari versi terakhir yang disimpan."
       ]
     },
     "edit": {
@@ -41,7 +42,8 @@
     "together": {
       "title": "Bekerja bersama di dalamnya",
       "text": [
-        "Semua orang yang membuka spreadsheet melihat perubahan satu sama lain saat terjadi, dan melihat siapa yang ada di dalamnya di bagian atas. Jika koneksi Anda terputus, Anda tetap dapat mengetik: suntingan Anda menunggu dan dikirim ketika Anda kembali daring."
+        "Setiap orang yang membuka spreadsheet melihat perubahan satu sama lain saat terjadi, dan melihat siapa yang ada di dalamnya di bagian atas. Jika koneksi terputus, Anda dapat terus mengetik. Nessie mengirim editan yang mengantre saat Anda kembali online.",
+        "Jika seseorang memindahkan atau menghapus baris saat editan menunggu, Nessie mencoba menerapkannya di tempat yang benar. Jika melaporkan editan tidak dapat diterapkan lagi, periksa baris yang terdampak sebelum memasukkannya kembali."
       ]
     },
     "versions": {
@@ -63,7 +65,8 @@
         "Tekan <strong>Unduh</strong>."
       ],
       "after": [
-        "Baris yang disembunyikan filter tetap tersembunyi dalam berkas, tetapi filternya sendiri tidak disimpan."
+        "Dalam workbook Excel, baris yang disembunyikan oleh filter tetap tersembunyi. Workbook tidak mempertahankan aturan filter.",
+        "Di aplikasi ponsel yang terinstal, ikuti <downloads>langkah penyimpanan yang sama seperti unduhan Dokumen lainnya</downloads>."
       ]
     },
     "agents": {

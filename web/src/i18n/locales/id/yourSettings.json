@@ -1,5 +1,5 @@
 {
-  "intro": "Pengaturan Anda berisi hal yang hanya milik Anda: cara Anda tampil, apa yang dilihat tim dari kalender Anda, akun yang Anda hubungkan, dan kunci yang Anda simpan. Tidak ada orang lain yang dapat mengubahnya untuk Anda.",
+  "intro": "Buka Pengaturan Anda untuk mengubah profil, mengatur aplikasi, dan memilih cara Nessie memberi tahu Anda.",
   "sections": {
     "where": {
       "title": "Di mana menemukannya",
@@ -9,8 +9,51 @@
       "items": [
         "<strong>Profil</strong> — cara Anda tampil.",
         "<strong>Akun terhubung</strong> → <strong>Email</strong> — akun email dan kalender Anda, serta apa yang dilihat tim dari kalender Anda.",
-        "<strong>Notifikasi</strong> — apa yang sampai ke lonceng dan perangkat Anda.",
+        "<strong>Tampilan</strong> — warna, navigasi, ukuran teks, dan pengaturan tampilan lainnya.",
+        "<strong>Pemberitahuan</strong> — pemberitahuan mana yang dikirim dan kapan.",
         "<strong>Keamanan</strong> → <strong>Kunci akses</strong> — kunci dan login yang disimpan untuk integrasi."
+      ]
+    },
+    "appearance": {
+      "title": "Ubah tampilan Nessie",
+      "items": [
+        "Buka <strong>Pengaturan Anda</strong> → <strong>Tampilan</strong> → <strong>Warna</strong> untuk memilih <strong>Tema</strong> akun Anda.",
+        "Di bawah <strong>Gaya</strong>, pilih <strong>Ukuran teks</strong> atau <strong>Gaya navigasi</strong>. <strong>Klasik</strong> mencantumkan percakapan agen di samping chat. <strong>Pohon</strong> mencantumkannya di bawah agen pada menu kiri dan membuka dokumen sebagai pohon.",
+        "Jika didukung aplikasi, ubah <strong>Ikon aplikasi</strong> di bawah <strong>Gaya</strong>."
+      ],
+      "after": [
+        "<strong>Potret agen</strong> menampilkan pengaturan potret tim. Pemilik dan admin organisasi dapat mengubahnya untuk tim."
+      ]
+    },
+    "navigation": {
+      "title": "Susun ulang navigasi dan tambahkan pintasan proyek",
+      "steps": [
+        "Buka <strong>Pengaturan Anda</strong> → <strong>Tampilan</strong> → <strong>Bagian</strong>.",
+        "Seret bagian untuk memindahkannya, atau gunakan kontrol naik dan turun.",
+        "Tekan <strong>Tambah proyek</strong>, pilih proyek, lalu tekan <strong>Tambah pintasan</strong> untuk memasukkannya ke navigasi. Gunakan kontrol hapus di samping pintasan saat tidak lagi diperlukan."
+      ],
+      "after": [
+        "Urutan dan pintasan Anda disimpan untuk tim ini dan mengikuti Anda di berbagai perangkat."
+      ]
+    },
+    "notifications": {
+      "title": "Pilih pemberitahuan yang sampai kepada Anda",
+      "text": [
+        "Buka <strong>Pengaturan Anda</strong> → <strong>Pemberitahuan</strong>. Kontrol yang sama ada di <strong>Profil</strong>. Perubahan disimpan saat Anda membuatnya."
+      ],
+      "items": [
+        "Di bawah <strong>Push</strong>, gunakan <strong>Push diaktifkan</strong> untuk mengontrol pengiriman. Di bawah <strong>Beri tahu saya tentang</strong>, pilih jenis yang Anda inginkan, seperti <strong>Pesan kanal</strong> atau <strong>Penyebutan</strong>. Matikan <strong>Tampilkan teks pesan</strong> agar teks pesan tidak muncul dalam pemberitahuan push.",
+        "Aktifkan <strong>Jam tenang</strong> lalu pilih <strong>Mulai</strong>, <strong>Selesai</strong>, dan <strong>Zona waktu</strong> untuk menjadwalkan ketenangan pengiriman.",
+        "Untuk menjeda di seluruh perangkat Nessie, gunakan <strong>Mode fokus</strong> → <strong>Jeda gangguan</strong>. Ini menjeda pemberitahuan push, lencana aplikasi, dan penekanan belum dibaca sampai Anda mematikannya.",
+        "Pada browser yang didukung, aktifkan <strong>Pemberitahuan browser</strong> lalu izinkan pemberitahuan saat browser bertanya. Jika sebelumnya memblokirnya, ubah izin di pengaturan browser."
+      ]
+    },
+    "muteConversation": {
+      "title": "Bisukan atau nyalakan kembali percakapan",
+      "steps": [
+        "Buka percakapan lalu buka <strong>Detail</strong> → <strong>Pemberitahuan</strong>.",
+        "Aktifkan <strong>Bisukan percakapan ini</strong>.",
+        "Untuk membatalkannya, kembali ke pengaturan percakapan atau buka <strong>Pengaturan Anda</strong> → <strong>Pemberitahuan</strong> → <strong>Percakapan yang dibisukan</strong>, lalu tekan <strong>Nyalakan suara</strong> di sampingnya."
       ]
     },
     "appear": {
@@ -32,7 +75,8 @@
         "Di <strong>Akun terhubung</strong> → <strong>Email</strong>, <strong>Yang dilihat tim dari kalender Anda</strong> menentukan seberapa banyak kalender terhubung Anda yang dapat dilihat rekan tim. Tersimpan saat Anda menekannya dan berlaku untuk setiap tim di organisasi."
       ],
       "items": [
-        "<strong>Semuanya</strong> — judul, waktu, dan tempat setiap acara. Acara yang Anda tandai pribadi hanya tampil sebagai sibuk.",
+        "<strong>Judul, tempat, dan tamu</strong> — detail acara, termasuk tamu.",
+        "<strong>Judul dan tempat</strong> — detail acara tanpa daftar tamu. Acara yang Anda tandai sebagai pribadi hanya ditampilkan sebagai sibuk.",
         "<strong>Hanya sibuk</strong> — kapan Anda sibuk, tanpa keterangan apa pun. Semua orang mulai dari sini.",
         "<strong>Tidak ada</strong> — tidak ada apa pun dari kalender Anda."
       ],

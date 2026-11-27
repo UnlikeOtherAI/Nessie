@@ -33,12 +33,22 @@
         "Buka <strong>Tabel</strong> di Dokumen dan tekan <strong>Impor</strong>, atau gunakan <strong>Buat tabel dari ini</strong> pada berkas di Dokumen.",
         "Di bawah <strong>Di mana daftarnya?</strong>, pilih <strong>Unggah berkas</strong> untuk berkas CSV atau Excel, atau <strong>Pilih dari Dokumen</strong>. Untuk berkas Excel dengan beberapa lembar, pilih satu di bawah <strong>Lembar mana?</strong>.",
         "Di bawah <strong>Periksa kolom</strong>, lihat setiap kolom: apakah akan disertakan, namanya, dan jenisnya, dengan tiga nilai contoh. Nessie menyarankan jenis dari nilai-nilai tersebut dan menjelaskan alasannya, misalnya “Setiap nilai berupa tanggal, sehingga dapat diurutkan menurut tanggal.” Ubah apa pun yang salah. <strong>Sertakan semua</strong>, <strong>Jangan sertakan</strong>, dan <strong>Cari kolom</strong> membantu untuk berkas yang lebar. Jika file tidak memiliki baris judul, matikan <strong>Baris pertama adalah judul</strong>. Baris pertama lalu diimpor sebagai baris, dan kolom diberi nama Kolom 1, Kolom 2, dan seterusnya sampai Anda mengganti namanya.",
-        "Isi <strong>Nama tabel</strong>, pilih siapa yang dapat melihat dan mengubahnya, lalu tekan <strong>Impor</strong>.",
+        "Berikan <strong>Nama tabel</strong>, pilih siapa yang dapat melihat dan mengubahnya, lalu tekan tombol <strong>Impor</strong> yang menampilkan jumlah baris. Periksa audiens tabel sebelum mengimpor dari dokumen terbatas.",
         "Anda dapat meninggalkan halaman selama impor berlangsung. Jika Anda kehilangan akses ke tim, impor akan berhenti. Baris yang sudah diimpor tetap ada di tabel."
       ],
       "after": [
-        "Setelah selesai, Nessie memberi tahu berapa banyak baris yang diimpor. Baris dengan nilai yang tidak sesuai dengan kolomnya dilewati: <strong>Lihat alasannya</strong> mencantumkan setiap baris beserta alasannya, dan <strong>Unduh baris yang dilewati</strong> memberikannya sebagai berkas untuk Anda perbaiki.",
-        "Untuk menambahkan baris ke tabel yang sudah ada, buka tabel itu lalu pilih <strong>Impor baris</strong> dari menu <strong>Lainnya</strong>. Setiap kolom berkas dicocokkan dengan kolom tabel, atau diatur ke <strong>Jangan impor</strong> atau <strong>Kolom baru</strong>."
+        "Saat impor selesai, periksa jumlah baris yang diimpor atau dilewati, lalu pilih <strong>Buka tabel</strong>."
+      ]
+    },
+    "retryImport": {
+      "title": "Perbaiki dan coba lagi baris yang dilewati",
+      "steps": [
+        "Pada hasil impor, pilih <strong>Lihat alasannya</strong> untuk memeriksa nilai yang tidak cocok dengan kolomnya. <strong>Unduh baris yang dilewati</strong> memberi Anda kesalahan yang dilaporkan sebagai CSV.",
+        "Perbaiki catatan yang dilewati di sumber Anda. Simpan file yang hanya berisi catatan tersebut dan judul kolom. Baris yang sudah diimpor tetap berada di tabel.",
+        "Buka tabel lalu pilih <strong>Lainnya</strong> → <strong>Impor baris</strong>. Periksa kolom tabel mana yang menjadi tujuan setiap kolom sumber. Pilih <strong>Jangan impor</strong> untuk mengecualikan kolom atau <strong>Kolom baru</strong> untuk menambahkannya."
+      ],
+      "after": [
+        "Jika hasil hanya menampilkan baris pertama yang dilewati, gunakan file asli untuk memeriksa kesalahan lainnya sebelum mencoba lagi."
       ]
     },
     "edit": {
