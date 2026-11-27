@@ -13,15 +13,21 @@ const accountDate = (q: FinanceCashQuery) => q.until ? cashDate(q.until) : undef
 async function accountRows(db: Prisma.TransactionClient, bookId: string,
   accounts: FinanceCashAccount[], through?: Date): Promise<FinanceCashRow[]> {
   if (!accounts.length) return []
-  const sums = await db.financeCashEntry.groupBy({ by: ['accountId'], where: { bookId,
-    accountId: { in: accounts.map(account => account.id) }, bookedOn: through ? { lte: through } : undefined },
-    _sum: { amount: true } })
-  const balances = new Map(sums.map(item => [item.accountId, item._sum.amount ?? zero]))
+  // PostgreSQL numeric retains all minor units when the aggregate exceeds Decimal's arithmetic precision.
+  const totals = await db.$queryRaw<{ id: string; balance: Prisma.Decimal }[]>`
+    SELECT account.id, account.opening + COALESCE(sum(entry.amount), 0) AS balance
+    FROM finance_cash_accounts account
+    LEFT JOIN finance_cash_entries entry ON entry.book_id = account.book_id AND entry.account_id = account.id
+      ${through ? Prisma.sql`AND entry.booked_on <= ${through}::date` : Prisma.empty}
+    WHERE account.book_id = ${bookId}::uuid
+      AND account.id IN (${Prisma.join(accounts.map(account => Prisma.sql`${account.id}::uuid`))})
+    GROUP BY account.id`
+  const balances = new Map(totals.map(({ id, balance }) => [id, balance]))
   return accounts.map(account => ({
     id: account.id, title: account.name, date: dayString(account.openedOn), archived: Boolean(account.archivedAt),
     opening: cashAmount(cashCurrency(account.currency), account.opening),
     ...amountWithCurrency(account.currency, through && through < account.openedOn ? zero
-      : account.opening.plus(balances.get(account.id) ?? zero)),
+      : balances.get(account.id) ?? account.opening),
   }))
 }
 
