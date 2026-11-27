@@ -158,9 +158,9 @@
   "reconciliation": {
     "summary": "Comprobar el libro de caja con los extractos bancarios del equipo.",
     "import": "El botón en la parte superior de esta página. Elija «{{account}}», «{{endDate}}» y «{{closing}}», añada «{{file}}» (o «{{paste}}»), pulse «{{review}}» y después «{{save}}».",
-    "unmatched": "Abra una línea y elija su transacción en «{{candidates}}».",
+    "unmatched": "Abre una línea. En «{{candidates}}», elige una transacción sin conciliar de la misma cuenta y con el mismo importe y signo. Confirma con «{{match}}». Si no hay ninguna válida, borra la búsqueda, usa «{{transactions}}» para registrarla y vuelve a la línea.",
     "matched": "Abra una línea, use «{{view}}» o «{{unmatch}}» y confirme. Si su extracto está cerrado, ábralo antes en «{{statements}}», use «{{reopen}}», indique un motivo y confirme. Si no se ofrece «{{reopen}}», el extracto indica: «{{order}}»",
-    "statements": "Abra un extracto, compruebe su saldo y use «{{close}}»."
+    "statements": "Abre el extracto. Concilia todas las líneas y transacciones hasta la fecha de cierre y comprueba que «{{difference}}» sea cero. La fecha debe ser posterior a la del último extracto cerrado de esa cuenta. Selecciona «{{close}}» y confirma con el mismo botón."
   },
   "statementImport": {
     "summary": "Subir un extracto bancario. No se guarda nada hasta el último botón.",

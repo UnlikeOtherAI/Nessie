@@ -158,9 +158,9 @@
   "reconciliation": {
     "summary": "Contrôler le livre de trésorerie avec les relevés de l’équipe.",
     "import": "Le bouton en haut de cette page. Choisissez « {{account}} », « {{endDate}} » et « {{closing}} », ajoutez « {{file}} » (ou « {{paste}} »), cliquez sur « {{review}} », puis « {{save}} ».",
-    "unmatched": "Ouvrez une ligne et choisissez son opération dans « {{candidates}} ».",
+    "unmatched": "Ouvrez une ligne. Dans « {{candidates}} », choisissez une opération non rapprochée du même compte, de même montant et de même signe, puis confirmez avec « {{match}} ». Si aucune opération ne convient, effacez la recherche, enregistrez-la via « {{transactions}} », puis revenez à la ligne.",
     "matched": "Ouvrez une ligne, utilisez « {{view}} » ou « {{unmatch}} », puis confirmez. Si son relevé est clôturé, ouvrez-le d’abord sous « {{statements}} », utilisez « {{reopen}} », indiquez un motif et confirmez. Si « {{reopen}} » n’est pas proposé, le relevé indique : « {{order}} »",
-    "statements": "Ouvrez un relevé, vérifiez son solde et utilisez « {{close}} »."
+    "statements": "Ouvrez le relevé. Rapprochez toutes les lignes et opérations jusqu’à la date de fin et ramenez « {{difference}} » à zéro. La date de fin doit être postérieure à celle du dernier relevé clôturé du compte. Sélectionnez « {{close}} », puis confirmez avec le même bouton."
   },
   "statementImport": {
     "summary": "Importer un relevé bancaire. Rien n’est enregistré avant le dernier bouton.",

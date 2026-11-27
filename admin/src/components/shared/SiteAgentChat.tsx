@@ -107,11 +107,14 @@ export const SiteAgentChat = ({ creditRecovery, onReconnect, assistantName, pres
             if (transcript.current) transcript.current.scrollTop = top + transcript.current.scrollHeight - previous
           }))
         }}>{t('siteAgent.earlierMessages')}</button> : null}
-      {agent.messages.map((message, index) => <article aria-label={message.role === 'user' ? t('siteAgent.you') : assistantName ?? t('siteAgent.agent')}
+      {agent.messages.map((message, index) => {
+        const label = message.source === 'finance-help' ? t('siteAgent.financeHelpSource')
+          : message.role === 'user' ? t('siteAgent.you') : assistantName ?? t('siteAgent.agent')
+        return <article aria-label={label}
         className={`flex max-w-[92%] shrink-0 flex-col gap-1 ${message.role === 'user' ? 'self-end items-end' : 'self-start items-start'}`}
-        data-site-agent-message={message.role} key={index}>
+        data-site-agent-message={message.role} data-site-agent-message-source={message.source} key={index}>
         <span className="px-1 text-[11px] font-medium text-[color:var(--tx2)]">
-          {message.role === 'user' ? t('siteAgent.you') : assistantName ?? t('siteAgent.agent')}
+          {label}
         </span>
         {message.content ? <div data-site-agent-message-body className={`min-w-0 max-w-full break-words rounded-2xl px-3 py-2.5 text-sm leading-relaxed [overflow-wrap:anywhere] ${message.role === 'user'
           ? 'rounded-br-sm bg-[var(--accent)] text-[color:var(--on-accent)]'
@@ -119,7 +122,7 @@ export const SiteAgentChat = ({ creditRecovery, onReconnect, assistantName, pres
             renderDiagrams={false} resolveAttachmentImages={false}>{message.content}</MessageMarkdown></div> : null}
         {message.cards?.map((reference)=> <SiteAgentHostResourceCard reference={reference} transport={hostTransport}
           key={reference.resource.type+':'+reference.resource.id} />)}
-      </article>)}
+      </article>})}
       {screenshot ? <figure className="w-full max-w-[92%] shrink-0 self-start" data-testid="site-agent-screenshot">
         <img alt={t('siteAgent.screenshot')} className="max-h-56 w-full rounded-lg border border-[var(--sep)] object-contain"
           height={screenshot.height} src={screenshot.dataUrl} width={screenshot.width} />

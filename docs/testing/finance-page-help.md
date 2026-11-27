@@ -22,6 +22,12 @@ Its page guide contains no balances or record details and performs no writes.
 Receipt category suggestions run through the receipt workflow. A person confirms
 the category before it can be applied to an expense.
 
+In the signed Nessie pilot, a repeated read of the same written guide or an
+invalid completion can end with an extract labelled **Finance Help**. The
+extract uses the observed guide for the page and includes any different guide
+the assistant just read for the same question. This text does
+not enter the model conversation or enable any Finance action.
+
 ## Automated checks
 
 ```sh
@@ -133,6 +139,36 @@ A native WebMCP call to `finance_page_help` on Reports returned the written
 guide with no record fields. Before the function kept its reference through
 page redraws, turns were refused as `stale_capability` and the invoice question
 got no controls.
+
+### Signed integrated journey
+
+The integrated Help was checked on Maxis at 1280 and 390 pixels in Chromium
+with `inkling-2-mini-sq-10` through the signed Finance journey page and its
+protected Assistant frame. Dictator was locked. The journey uses synthetic
+records and stands in for UOA admission and Ledger billing. It blocks Finance
+writes during this check.
+
+- **Model reply, Reports.** The signed frame read the Reports guide and
+  rendered a reply naming **From**, **Through**, **Reporting currency** and
+  **Apply period**, then **Accountant export** → **Freeze export** → **CSV**.
+  It also named **Recent frozen exports for this period**.
+- **Written extract, Reports.** On a separate attempt the provider encoded
+  its completion as plain text instead of a function call. The frame
+  displayed the written steps under **Finance Help**.
+- **Repeated guide request, Reports.** The provider requested the same guide
+  twice and received the result of the first read. The frame displayed an
+  attributed **Finance Help** extract after the second request and restored
+  the Send control.
+- **Model reply, Bank reconciliation.** The signed frame read the import guide
+  and rendered the CSV review, save and recovery steps. It named
+  **Eligible transactions**, a same-account match with the same signed amount,
+  and **Match transaction**. It told the person to open **Statements**, bring
+  **Difference** to zero, check the date against the last closed statement and
+  confirm **Close statement**.
+- **Keyboard and click checks.** Enter on **Apply period** kept a single
+  period form and kept focus on the button. The new period appeared in the
+  address and **Freeze export** became reachable. On the phone layout,
+  opening **Import statement** showed **Review import**.
 
 ## Known gaps
 
