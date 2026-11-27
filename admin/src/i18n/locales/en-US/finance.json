@@ -86,6 +86,10 @@
     "manage": "Manage categories and tags"
   },
   "cash": {
+    "duplicateSupplier": "A supplier with these details already exists.",
+    "supplierReferenceConflict": "That reference belongs to another supplier.",
+    "openExistingSupplier": "Open existing supplier",
+    "supplierReferenceHelp": "Use a distinct reference to tell suppliers with the same name apart.",
     "templateKind": "Transaction type",
     "scheduleKind": "Scheduled transaction type",
     "receivedAmount": "Amount received",

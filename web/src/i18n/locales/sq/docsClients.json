@@ -61,6 +61,7 @@
   "financeSupplierBills": {
     "title": "Ndiqni faturat e furnitorëve dhe pagesat",
     "steps": [
+      "Përdorni një referencë të ndryshme për secilin furnitor me të njëjtin emër.",
       "Hapni <strong>Financat</strong> › <strong>Furnitorët</strong>, zgjidhni furnitorin dhe përdorni <strong>Ruaj faturën</strong>. Plotësoni detajet e faturës dhe ruajeni. Për ta mbajtur origjinalin së bashku me faturën, zgjidhni një <strong>Dëftesa burimore</strong> të pa kontabilizuar me të njëjtën shumë dhe monedhë. Ajo duhet të emërojë të njëjtin furnitor ose furnitori të jetë bosh. Hapni dëftesën burimore për të shkarkuar origjinalin.",
       "Hapni faturën e ruajtur te <strong>Faturat e furnitorëve</strong>. Për të zvogëluar shumën që keni për të paguar, zgjidhni <strong>Regjistro kredi furnitori</strong> dhe jepni një kredi deri në shumën e papaguar. Për para që keni paguar tashmë, zgjidhni <strong>Regjistro pagesën e bërë tashmë</strong> dhe zgjidhni një llogari aktive në monedhën e faturës. Mund të regjistroni një pagesë të pjesshme. Ruajtja shton një regjistrim dalës në arkë.",
       "Për të korrigjuar një regjistrim pagese, hiqni fillimisht çdo përputhje bankare nga regjistrimi i arkës. Te fatura e furnitorit, zgjidhni <strong>Anulo regjistrimin e pagesës</strong>, jepni një arsye dhe përdorni një datë në një periudhë të hapur. Pagesa dhe korrigjimi mbeten në historikun e faturës.",

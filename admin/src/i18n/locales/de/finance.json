@@ -86,6 +86,10 @@
     "manage": "Kategorien und Schlagwörter verwalten"
   },
   "cash": {
+    "duplicateSupplier": "Ein Lieferant mit diesen Angaben ist bereits vorhanden.",
+    "supplierReferenceConflict": "Diese Referenz gehört zu einem anderen Lieferanten.",
+    "openExistingSupplier": "Vorhandenen Lieferanten öffnen",
+    "supplierReferenceHelp": "Verwenden Sie eine eindeutige Referenz für Lieferanten mit demselben Namen.",
     "templateKind": "Transaktionsart",
     "scheduleKind": "Art der geplanten Transaktion",
     "receivedAmount": "Empfangener Betrag",

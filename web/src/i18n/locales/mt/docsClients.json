@@ -61,6 +61,7 @@
   "financeSupplierBills": {
     "title": "Segwi fatturi tal-fornituri u ħlasijiet",
     "steps": [
+      "Uża referenza distinta għal kull fornitur bl-istess isem.",
       "Iftaħ <strong>Finanzi</strong> › <strong>Fornituri</strong>, agħżel il-fornitur u uża <strong>Ħażen il-fattura</strong>. Daħħal id-dettalji tal-fattura u ħażinhom. Biex iż-żomm l-oriġinal mal-fattura, agħżel <strong>Riċevuta sors</strong> mhux ippostjata bl-istess ammont u munita. Trid ikollha l-istess fornitur jew ikun bla fornitur. Iftaħ ir-riċevuta sors biex tniżżel l-oriġinal.",
       "Iftaħ il-fattura maħżuna f'<strong>Fatturi tal-fornituri</strong>. Biex tnaqqas dak li għandek tħallas, agħżel <strong>Irreġistra kreditu tal-fornitur</strong> u daħħal kreditu sa l-ammont li għadu dovut. Għal flus diġà mħallsa, agħżel <strong>Irreġistra ħlas li diġà sar</strong> u agħżel kont attiv bl-istess munita tal-fattura. Tista' tirreġistra ħlas parzjali. Il-ħażna tirreġistra entrata ta' flus li joħorġu.",
       "Biex tikkoreġi rekord ta' ħlas, qabel xejn neħħi kwalunkwe korrispondenza bankarja mill-entrata tal-flus tiegħu. Fil-fattura tal-fornitur, agħżel <strong>Ikkumpensa r-rekord tal-ħlas</strong>, daħħal raġuni u uża data f'perjodu miftuħ. Il-ħlas u l-korrezzjoni jibqgħu fl-istorja tal-fattura.",

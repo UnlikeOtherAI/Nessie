@@ -61,6 +61,7 @@
   "financeSupplierBills": {
     "title": "Følg leverandørfakturaer og betalinger",
     "steps": [
+      "Bruk en egen referanse for hver leverandør med samme navn.",
       "Åpne <strong>Økonomi</strong> › <strong>Leverandører</strong>, velg leverandøren og bruk <strong>Lagre faktura</strong>. Fyll inn fakturaopplysningene og lagre. For å beholde originalen sammen med fakturaen velger du en ikke bokført <strong>Kildekvittering</strong> med samme beløp og valuta. Den må oppgi samme leverandør eller ha leverandørfeltet tomt. Åpne kildekvitteringen for å laste ned originalen.",
       "Åpne den lagrede fakturaen under <strong>Leverandørfakturaer</strong>. For å redusere det du skylder, velger du <strong>Registrer leverandørkreditering</strong> og oppgir en kreditering opp til det utestående beløpet. For penger du allerede har betalt, velger du <strong>Registrer betaling som allerede er gjort</strong> og velger en aktiv konto i fakturaens valuta. Du kan registrere en delbetaling. Ved lagring legges det til en utgående kontantpost.",
       "For å korrigere en betalingsregistrering må du først fjerne eventuelt banktreff fra kontantposten. På leverandørfakturaen velger du <strong>Reverser betalingsregistrering</strong>, oppgir en begrunnelse og bruker en dato i en åpen periode. Betalingen og korrigeringen beholdes i fakturaens historikk.",

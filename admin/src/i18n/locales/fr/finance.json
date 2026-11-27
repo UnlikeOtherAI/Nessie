@@ -86,6 +86,10 @@
     "manage": "Gérer les catégories et étiquettes"
   },
   "cash": {
+    "duplicateSupplier": "Un fournisseur possède déjà ces coordonnées.",
+    "supplierReferenceConflict": "Cette référence appartient à un autre fournisseur.",
+    "openExistingSupplier": "Ouvrir le fournisseur existant",
+    "supplierReferenceHelp": "Utilisez une référence distincte pour différencier les fournisseurs qui portent le même nom.",
     "templateKind": "Type de transaction",
     "scheduleKind": "Type de transaction planifiée",
     "receivedAmount": "Montant reçu",

@@ -61,6 +61,7 @@
   "financeSupplierBills": {
     "title": "Jälgi tarnijaarveid ja makseid",
     "steps": [
+      "Kasuta sama nimega tarnijate puhul erinevaid viiteid.",
       "Avage <strong>Rahandus</strong> › <strong>Tarnijad</strong>, valige tarnija ja kasutage nuppu <strong>Salvesta arve</strong>. Sisestage arve andmed ja salvestage. Et hoida algdokument arvega seotuna, valige kandmata <strong>Lähtekuitt</strong> sama summa ja valuutaga. Kuitt peab nimetama sama tarnija või tarnija väli peab olema tühi. Algdokumendi allalaadimiseks avage lähtekuitt.",
       "Avage salvestatud arve jaotises <strong>Tarnijaarved</strong>. Tasumata summa vähendamiseks valige <strong>Registreeri tarnijakrediit</strong> ja sisestage krediit kuni tasumata summani. Juba tehtud makse puhul valige <strong>Registreeri juba tehtud makse</strong> ja valige arve valuutas aktiivne konto. Võite registreerida ka osamakse. Salvestamisel lisatakse väljamineva raha kassakanne.",
       "Makse kande parandamiseks eemaldage kõigepealt kassakandelt kõik pangavastavused. Tarnijaarvel valige <strong>Storneeri makse kanne</strong>, sisestage põhjus ja kasutage avatud perioodi kuupäeva. Makse ja parandus jäävad arve ajalukku.",

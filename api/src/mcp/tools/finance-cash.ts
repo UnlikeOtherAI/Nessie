@@ -16,6 +16,7 @@ import { readCashReceipt, readCashReceiptOriginal } from '../../services/finance
 import { canUseFinanceCashAction, readFinanceCash, saveFinanceCash } from '../../services/finance-cash/service.js'
 import { readBankStatementOriginal, reviewBankStatement } from '../../services/finance-cash/statement-read.js'
 import { FinanceCashError } from '../../services/finance-cash/values.js'
+import { FinanceSupplierConflict } from '../../services/finance-cash/suppliers.js'
 import type { FinanceNativeRequirement } from '../../services/finance-native-access.js'
 import { readFinancePayables } from '../../services/finance-payables/service.js'
 import { McpImageResult, type McpToolDefinition } from '../tool-context.js'
@@ -34,6 +35,10 @@ const saveCash = async (session: FinanceToolSession, key: string, command: Finan
   try {
     return await saveFinanceCash(session.context.prisma, session.actor, key, command, session.context.fileService)
   } catch (error) {
+    if (error instanceof FinanceSupplierConflict && error.supplierId) {
+      const supplierId = await guardFinance(session, view, async () => error.supplierId)
+      return { ...financeRefusal(error), supplierId, page: await financePageUrl(session, 'supplier', supplierId) }
+    }
     if (!(error instanceof FinanceCashError) || error.code !== 'duplicate_receipt' || !error.relatedReceiptId)
       throw error
     // Which receipt already holds these bytes is itself a receipt read.

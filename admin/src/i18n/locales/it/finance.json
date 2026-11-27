@@ -86,6 +86,10 @@
     "manage": "Gestisci categorie ed etichette"
   },
   "cash": {
+    "duplicateSupplier": "Esiste già un fornitore con questi dati.",
+    "supplierReferenceConflict": "Questo riferimento appartiene a un altro fornitore.",
+    "openExistingSupplier": "Apri fornitore esistente",
+    "supplierReferenceHelp": "Usa un riferimento distinto per distinguere i fornitori con lo stesso nome.",
     "templateKind": "Tipo di transazione",
     "scheduleKind": "Tipo di transazione pianificata",
     "receivedAmount": "Importo ricevuto",

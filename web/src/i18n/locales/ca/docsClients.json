@@ -61,6 +61,7 @@
   "financeSupplierBills": {
     "title": "Seguir les factures i els pagaments de proveïdors",
     "steps": [
+      "Feu servir una referència diferent per a cada proveïdor que tingui el mateix nom.",
       "Obriu <strong>Finances</strong> › <strong>Proveïdors</strong>, trieu el proveïdor i utilitzeu <strong>Desar factura</strong>. Introduïu les dades de la factura i deseu-la. Per conservar l’original amb la factura, trieu un <strong>Justificant d’origen</strong> no assentat amb el mateix import i la mateixa moneda. Ha d’indicar el mateix proveïdor o deixar-lo en blanc. Obriu el justificant d’origen per descarregar l’original.",
       "Obriu la factura desada a <strong>Factures de proveïdors</strong>. Per reduir l’import pendent, trieu <strong>Registrar crèdit del proveïdor</strong> i introduïu un crèdit fins a l’import pendent. Per als diners que ja heu pagat, trieu <strong>Registrar pagament ja fet</strong> i seleccioneu un compte actiu en la moneda de la factura. Podeu registrar un pagament parcial. En desar, s’afegeix un assentament de caixa de sortida.",
       "Per corregir un registre de pagament, primer elimineu qualsevol conciliació bancària del seu assentament de caixa. A la factura del proveïdor, trieu <strong>Revertir el registre de pagament</strong>, introduïu-ne el motiu i utilitzeu una data d’un període obert. El pagament i la correcció es conserven a l’historial de la factura.",

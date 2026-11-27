@@ -1,7 +1,7 @@
 import type { ApiClient } from '@nessie/client-core'
 import { ApiClientError } from '@nessie/client-core'
 import { FINANCE_STATEMENT_MAX_BYTES, FinanceCashPageSchema, FinanceCashResultSchema, FinanceCashStatementInputSchema,
-  FinanceCashStatementReviewSchema, type FinanceCashCommand,
+  FinanceCashStatementReviewSchema, FinanceCashSupplierConflictSchema, type FinanceCashCommand,
   type FinanceCashArea, type FinanceCashStatementInput } from '@nessie/schemas/finance-cash'
 import { z } from 'zod'
 import { readStored, removeStored, writeStored } from '../../lib/draft-storage'
@@ -87,6 +87,8 @@ export async function reviewBankStatement(api: ApiClient, input: FinanceCashStat
 export const cashErrorKey = (e: unknown) => {
   if (e instanceof ApiClientError) {
     if (e.code === 'FINANCE_CASH_DUPLICATE_RECEIPT') return 'duplicateReceipt'
+    if (e.code === 'FINANCE_CASH_DUPLICATE_SUPPLIER') return 'duplicateSupplier'
+    if (e.code === 'FINANCE_CASH_SUPPLIER_REFERENCE_CONFLICT') return 'supplierReferenceConflict'
     if (e.code === 'FINANCE_CASH_MATCHED_RECEIPT') return 'matchedReceipt'
     if (e.code === 'FINANCE_CASH_RECEIPT_LINE_TOTAL') return 'receiptLineTotal'
     if (e.code === 'FINANCE_CASH_RECEIPT_UPGRADE_REQUIRED') return 'receiptLines.upgradeRequired'
@@ -109,4 +111,13 @@ export const cashErrorKey = (e: unknown) => {
   if (e instanceof Error && e.message === 'receiptFile') return 'receiptFile'
   if (e instanceof z.ZodError || (e instanceof Error && e.message === 'invalid')) return 'invalid'
   return 'unavailable'
+}
+
+export function conflictingCashSupplier(error: unknown, scope: { organizationId?: string | null; teamId?: string | null }) {
+  if (!(error instanceof ApiClientError)) return
+  const kind = cashErrorKey(error)
+  if (kind !== 'duplicateSupplier' && kind !== 'supplierReferenceConflict') return
+  const match = FinanceCashSupplierConflictSchema.safeParse(error.details)
+  if (match.success && scope.organizationId === match.data.organizationId && scope.teamId === match.data.teamId)
+    return match.data.supplierId
 }

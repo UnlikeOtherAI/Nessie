@@ -74,6 +74,7 @@ export const FinanceCashCommandSchema = z.discriminatedUnion('action', [
 export type FinanceCashCommand = z.infer<typeof FinanceCashCommandSchema>
 export const FinanceCashRequestSchema = z.object({ key: id, command: FinanceCashCommandSchema }).strict()
 export const FinanceCashResultSchema = z.object({ key: id, resultId: id }).strict()
+export const FinanceCashSupplierConflictSchema = z.object({ organizationId: id, teamId: id, supplierId: id }).strict()
 export const FinanceCashAreaSchema = z.enum(['accounts', 'transactions', 'receipts', 'suppliers',
   'reconciliation', 'schedules', 'templates', 'reports', 'preferences'])
 export type FinanceCashArea = z.infer<typeof FinanceCashAreaSchema>

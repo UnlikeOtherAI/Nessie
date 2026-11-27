@@ -61,6 +61,7 @@
   "financeSupplierBills": {
     "title": "Sledovanie dodávateľských faktúr a platieb",
     "steps": [
+      "Pre každého dodávateľa s rovnakým názvom použite odlišnú referenciu.",
       "Otvorte <strong>Financie</strong> › <strong>Dodávatelia</strong>, vyberte dodávateľa a použite <strong>Uložiť faktúru</strong>. Zadajte údaje o faktúre a uložte ich. Ak chcete originál uchovať spolu s faktúrou, vyberte nezaúčtovaný <strong>Zdrojový doklad</strong> s rovnakou sumou a menou. Musí uvádzať rovnakého dodávateľa alebo mať dodávateľa prázdneho. Originál si stiahnete otvorením zdrojového dokladu.",
       "Uloženú faktúru otvorte v časti <strong>Dodávateľské faktúry</strong>. Ak chcete znížiť svoj záväzok, zvoľte <strong>Zaznamenať kredit dodávateľa</strong> a zadajte kredit až do výšky nesplatenej sumy. Pri peniazoch, ktoré ste už zaplatili, zvoľte <strong>Zaznamenať už uhradenú platbu</strong> a vyberte aktívny účet v mene faktúry. Môžete zaznamenať aj čiastočnú platbu. Uložením sa pridá odchádzajúci pokladničný záznam.",
       "Ak chcete opraviť záznam o platbe, najprv zrušte bankové spárovanie jej pokladničného záznamu. V dodávateľskej faktúre zvoľte <strong>Stornovať záznam o platbe</strong>, uveďte dôvod a použite dátum v otvorenom období. Platba aj oprava zostanú v histórii faktúry.",
