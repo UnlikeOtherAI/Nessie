@@ -8,9 +8,8 @@ import { DocFigure } from './doc-media'
 // the Agent Designer or by hand, its page and tabs, instructions, access,
 // portrait styles, email, telephone voice, model (levels, Thinking, where models
 // run and who can choose a level), sharing and ownership, memories, specialists,
-// hiring an agent Nessie provides and the access it asks for, skills and
-// deleting it. Conversations,
-// approvals and stopping a run are
+// hiring and publishing agents, skills, supervision and deleting an agent.
+// Conversations, approvals and stopping a run are
 // /docs/agent-conversations; schedules and triggers /docs/agent-automations.
 // Labels in bold are the admin's own (admin/src/i18n/locales/en-GB).
 
@@ -25,6 +24,9 @@ const tags = linkTags({
   levelAccess: '/docs/agents#level-access',
   thinking: '/docs/agents#thinking',
   localModels: '/docs/local-models',
+  store: '/docs/agents#agent-store',
+  supervision: '/docs/people#supervised-members',
+  memberRules: '/docs/people#guidance-hours-and-agents',
 })
 
 export const AgentsGuidePage = () => {
@@ -68,6 +70,21 @@ export const AgentsGuidePage = () => {
       <p><Rich text={copy.hire.access.intro} /></p>
       <RichItems items={copy.hire.access.items} />
       <p>{copy.hire.access.note}</p>
+
+      {copy.store && (
+        <>
+          <h2 id="agent-store">{copy.store.title}</h2>
+          <p>{copy.store.intro}</p>
+
+          <h3 id="install-agent">{copy.store.install.title}</h3>
+          <RichSteps items={copy.store.install.steps} />
+          <p><Rich text={copy.store.install.after} /></p>
+
+          <h3 id="publish-agent">{copy.store.publish.title}</h3>
+          <RichSteps items={copy.store.publish.steps} />
+          <p><Rich text={copy.store.publish.after} /></p>
+        </>
+      )}
 
       <h2 id="agent-page">{copy.page.title}</h2>
       <p>{copy.page.intro}</p>
@@ -140,7 +157,14 @@ export const AgentsGuidePage = () => {
       <p><Rich text={copy.sharing.ownershipIntro} /></p>
       <RichItems items={copy.sharing.ownership} />
       <DocFigure alt={copy.sharing.figureAlt} caption={copy.sharing.figureCaption} {...agentMedia.settings} />
-      <p><Rich text={copy.sharing.store} /></p>
+      <p><Rich tags={tags} text={copy.sharing.store} /></p>
+
+      {copy.supervision && (
+        <>
+          <h3 id="supervised-agent-access">{copy.supervision.title}</h3>
+          <RichItems items={copy.supervision.items} tags={tags} />
+        </>
+      )}
 
       <h2 id="memories">{copy.memories.title}</h2>
       <p><Rich text={copy.memories.intro} /></p>
