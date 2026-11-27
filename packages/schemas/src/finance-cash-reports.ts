@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { ClientCalendarDateSchema as date } from './clients-opening-hours.js'
 import { FinanceCurrencySchema as currency } from './finance-money.js'
-import { FinanceExchangeRateSchema } from './finance-reporting.js'
+import { FinanceExchangeRateSchema, FinanceReportingTimezoneSchema } from './finance-reporting.js'
 
 const id = z.string().uuid()
 const amount = z.string().regex(/^-?[0-9]+(?:\.[0-9]{1,3})?$/)
@@ -40,6 +40,7 @@ const statement = z.object({ id, accountId: id, account: z.string(), endDate: da
 export const FinanceCashExportPayableSchema = z.object({
   id, supplierId: id, reference: z.string(), dueDate: date, issuedOn: date,
   currency, amount, outstanding: amount, supplierName: z.string(), receiptId: id.nullable(),
+  voidedOn: date.optional(),
 }).strict()
 export type FinanceCashExportPayable = z.infer<typeof FinanceCashExportPayableSchema>
 export const FinanceCashReportExportSchema = z.object({ id, savedAt: z.string().datetime() }).strict()
@@ -52,12 +53,24 @@ export const FinanceCashReportPageSchema = report.extend({
   sources: z.array(source), page: z.number().int().positive(), total: z.number().int().nonnegative(),
   canExport: z.boolean(), exports: z.array(FinanceCashReportExportSchema),
 })
-export const FinanceCashExportSnapshotSchema = report.extend({
-  version: z.literal(1), savedAt: z.string().datetime(), accounts: z.array(account), sources: z.array(source),
+const exportSections = {
+  sources: z.array(source),
   receivables: nativeReceivables.nullable(), statements: z.array(statement),
   payables: z.array(FinanceCashExportPayableSchema).nullable(),
   excludedSections: z.array(excludedSection),
-})
+}
+export const FinanceCashExportSnapshotSchema = z.discriminatedUnion('version', [
+  report.extend({
+    version: z.literal(1), savedAt: z.string().datetime(), accounts: z.array(account), ...exportSections,
+  }),
+  report.extend({
+    version: z.literal(2), savedAt: z.string().datetime(),
+    accounts: z.array(account.extend({ periodOpening: amount })),
+    periodOpeningBalances: z.array(FinanceCashBalanceSchema),
+    reportingTimezone: FinanceReportingTimezoneSchema,
+    ...exportSections,
+  }),
+])
 export const FinanceCashOverviewSchema = z.object({ organizationId: id, teamId: id, through: date,
   balances: z.array(FinanceCashBalanceSchema),
 }).strict()

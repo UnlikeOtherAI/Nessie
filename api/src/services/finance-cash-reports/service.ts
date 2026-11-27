@@ -92,17 +92,28 @@ export async function freezeCashReport(db: PrismaClient, actor: AuthorizedAction
       const savedAt = new Date()
       const { sources, totals, reporting, excludedMissingRate, excludedOutOfRange } =
         await cashPeriodSources(tx, book.id, period)
-      const balances = await cashBalances(tx, book.id, period.until)
+      const closing = await cashBalances(tx, book.id, period.until)
+      const opening = await cashBalances(tx, book.id, period.since, 'before')
+      const openingAccounts = new Map(opening.accounts.map(account => [account.id, account.balance]))
+      const openingCurrencies = new Map(opening.balances.map(balance => [balance.currency, balance.amount]))
+      const zero = new Prisma.Decimal(0)
+      const accounts = closing.accounts.map(account => ({
+        ...account, periodOpening: openingAccounts.get(account.id) ?? cashAmount(account.currency, zero),
+      }))
+      const periodOpeningBalances = closing.balances.map(({ currency }) => ({
+        currency, amount: openingCurrencies.get(currency) ?? cashAmount(currency, zero),
+      }))
       const { receivables, excluded } =
-        await exportReceivables(tx, scope, period.until, savedAt, Boolean(receivableAccess))
+        await exportReceivables(tx, scope, period.until, book.reportingTimezone, savedAt, Boolean(receivableAccess))
       const statements = await exportStatements(tx, book.id, period)
       const payables = readPayables ? await readPayables(tx, book.id, period.until) : null
       const excludedSections = [...(excluded ? [excluded] : []),
         ...(!readPayables ? [{ section: 'supplier_bills', reason: 'reader_unavailable' }] : [])]
       const payload = FinanceCashExportSnapshotSchema.parse({
-        ...reportHeader(scope, period), ...balances, sources, totals, reporting,
+        ...reportHeader(scope, period), balances: closing.balances, accounts, periodOpeningBalances,
+        sources, totals, reporting,
         excludedMissingRate, excludedOutOfRange, receivables, statements, payables, excludedSections,
-        version: 1, savedAt: savedAt.toISOString(),
+        version: 2, savedAt: savedAt.toISOString(), reportingTimezone: book.reportingTimezone,
       })
       if (Buffer.byteLength(JSON.stringify(payload)) > 8 * 1024 * 1024) throw new FinanceCashError('invalid')
       for (const access of receivableAccess ?? []) await access.consume(tx)
