@@ -12,6 +12,7 @@ const file = { id: 'file', organizationId: 'org', uploaderId: null, messageId: n
 
 const fixture = (options: {
   receiptTeam?: string; toolImage?: boolean; portrait?: boolean; financeArtifact?: boolean
+  financeReceipt?: boolean; financeStatement?: boolean
   emailAgent?: string; retired?: boolean; spam?: boolean; personal?: boolean
 } = {}) => {
   const sources: unknown[] = []
@@ -25,6 +26,10 @@ const fixture = (options: {
       personalAssistantPortrait: { count: async () => options.portrait ? 1 : 0 },
       financeNativeArtifactOutput: { count: async ({ where }: { where: { attachmentId: string } }) =>
         options.financeArtifact && where.attachmentId === file.id ? 1 : 0 },
+      financeCashReceipt: { count: async ({ where }: { where: { originalAttachmentId: string } }) =>
+        options.financeReceipt && where.originalAttachmentId === file.id ? 1 : 0 },
+      financeCashStatement: { count: async ({ where }: { where: { originalAttachmentId: string } }) =>
+        options.financeStatement && where.originalAttachmentId === file.id ? 1 : 0 },
       dashboardDataset: { count: async () => 0 }, dashboardSourceMaterial: { count: async () => 0 },
       storageUsageEvent: { findFirst: async ({ where }: { where: { teamId: string; actorId: string } }) =>
         where.teamId === options.receiptTeam && where.actorId === agent ? { id: 'receipt' } : null },
@@ -45,7 +50,8 @@ test('an autonomous agent can reuse its own pending export only within its recei
   assert.deepEqual(own.sources, [{ scopeType: 'agent', scopeId: agent }])
   for (const options of [
     { receiptTeam: 'another-team' }, { receiptTeam: team, toolImage: true }, { receiptTeam: team, portrait: true },
-    { receiptTeam: team, financeArtifact: true }, {},
+    { receiptTeam: team, financeArtifact: true }, { receiptTeam: team, financeReceipt: true },
+    { receiptTeam: team, financeStatement: true }, {},
   ]) {
     await assert.rejects(admitAttachmentRead(fixture(options).context, file), /not found/)
   }
