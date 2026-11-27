@@ -7,6 +7,7 @@
       "Agentin sivu → <strong>Triggerit</strong>: kaikki, mikä herättää tämän agentin, ja kertaluonteiset aikataulut, jotka ovat jo ajettuina, näkyvät kohdassa <strong>Valmiit</strong>. <strong>Kysy … uutta aikataulua</strong> avaa keskustelun agentin kanssa, joka voi asettaa aikataulun itse; <strong>Lisää trigger itse</strong> avaa lomakkeen mille tahansa triggerityypille.",
       "<strong>Ylläpito</strong> → <strong>Automaatiot</strong> → <strong>Aikataulut ja triggerit</strong>: kaikki tiimin triggerit, suodatettavissa agentin, projektin, tyypin ja tilan mukaan.",
       "Oman <strong>Personal Assistant</strong> -avustajasi keskustelu → <strong>Triggerit</strong>: triggerit, jotka asetit omalle avustajallesi. Vain sinä näet ne.",
+      "Avaa kanavassa <strong>Tiedot</strong> → <strong>Automatisoinnit</strong> nähdäksesi, mitä kanavalle on määritetty.",
       "Projektitaulun sarakeasetukset, dokumenttikansio ja postilaatikon sähköpostiasetukset tarjoavat niihin kuuluvat triggerit: tiketin muutos, dokumentin muutos ja saapunut sähköposti."
     ]
   },
@@ -49,8 +50,8 @@
     "title": "Aikatauluta keskustelusta",
     "items": [
       "Pyydä mitä tahansa agenttia tekemään jotakin myöhemmin tai toistuvasti. Se kysyy aikavyöhykettäsi, jos ei tiedä sitä.",
-      "Pyydä sitä lähettämään tarkka viesti tiettyyn aikaan — muistutus, huomautus tiimille — ja se tallentaa viestin sanasta sanaan.",
-      "Kysy ”mitä olet aikatauluttanut?” nähdäksesi luettelon, ja pyydä peruuttamaan yksi, jotta se pysähtyy. Ne näkyvät myös sen triggereiden joukossa."
+      "Anna muistutusta tai tiimin muistiinpanoa varten tarkka teksti, kohde, aika ja aikavyöhyke. Pyydä esimerkiksi julkaisemaan täällä joka perjantai klo 15.00 aikavyöhykkeellä Europe/London teksti “Lähettäkää päivityksenne”. Kaikki jaetun kanavan jäsenet saavat saman julkaisun samaan aikaan.",
+      "Kysy “mitä olet ajastanut?” tarkistaaksesi tallennetun tekstin ja seuraavan toimituksen. Aikataulut näkyvät myös agentin käynnistimissä. Jos haluat muuttaa tarkan viestin sanamuotoa, pyydä agenttia peruuttamaan se ja tallentamaan korvaavan viestin."
     ]
   },
   "manage": {
@@ -62,6 +63,22 @@
       "Agentin <strong>Triggerit</strong>-välilehdellä aktiiviset triggerit näkyvät aina kaikki, valmiiden yläpuolella. Valmiiden luettelo on jaettu sivuihin; vaihda sivua alareunassa. Kohdassa <strong>Automaatiot</strong> <strong>Valmiit</strong>-suodatin näyttää ne koko tiimille.",
       "<strong>Poista triggeri</strong> poistaa sen pysyvästi. Triggeriä, joka on jo ajettu, ei voi poistaa; keskeytä se sen sijaan.",
       "Kun aikataulu pysähtyy itsestään, sen sivu kertoo syyn ja sen, mitä tehdä. <strong>Valtuuta uudelleen</strong> käynnistää sen uudelleen sinun nimissäsi, kun olet korjannut syyn."
+    ]
+  },
+  "history": {
+    "title": "Tarkista, miksi käynnistin suoritettiin tai jätettiin suorittamatta",
+    "steps": [
+      "Avaa käynnistin nimen perusteella. Tarkista aikataulusta tai aikavälistä <strong>Seuraava suoritus</strong>. Käynnistin voi olla <strong>Päällä</strong>, vaikka sen viimeisin suoritus epäonnistui, joten tarkista myös viimeisin tulos.",
+      "Etsi kohdasta <strong>Viimeisimmät toimitukset</strong> yrityksen aika ja lähde. <strong>Toimitettu</strong> tarkoittaa, että suoritus alkoi. Tarkista sen suorituksen tila ja tulos kohdekeskustelusta. Toimituksen <strong>Epäonnistui</strong> tarkoittaa, ettei suoritus voinut alkaa. <strong>Ohitettu</strong> voi tarkoittaa, ettei tehtävää ollut tai että aiempi suoritus oli vielä käynnissä. Lue tuloksen vieressä näkyvä syy, jos sellainen on.",
+      "Jos kyseessä on vanhempi yritys, käytä <strong>Seuraava sivu</strong> -toimintoa tai muuta <strong>Kohteita sivulla</strong> -määrää. Jos käynnistin tarvitsee huomiota, noudata sen sivulla olevia ohjeita ennen uutta yritystä."
+    ]
+  },
+  "subscriptions": {
+    "title": "Vastaanota agentin päivitykset sähköpostitse",
+    "steps": [
+      "Avaa jaetun agentin sivulla <strong>Käyttöoikeudet</strong> ja ota käyttöön <strong>Lähetä minulle sen lähettämät viestit sähköpostitse</strong>. Asetus on käytettävissä agenteille, jotka saavat lähettää sähköpostia tilaajille.",
+      "Kun agentti lähettää päivityksen tilaajille, se tulee agentin omasta sähköpostiosoitteesta. Jos päivityksessä käytetään aineistoa, jota kaikki tilaajat eivät voi lukea, agentti pyytää keskustelussa tarkistusta ennen lähettämistä.",
+      "Palaa kohtaan <strong>Käyttöoikeudet</strong> ja poista asetus käytöstä lopettaaksesi päivitysten vastaanottamisen. Jokainen tiimikaveri hallinnoi omaa tilaustaan."
     ]
   },
   "words": {

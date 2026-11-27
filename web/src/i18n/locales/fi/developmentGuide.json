@@ -1,15 +1,15 @@
 {
   "purpose": {
     "title": "Mihin se on tarkoitettu",
-    "text": "Ohjelmistotyö Nessiessä ajetaan tietokoneilla, jotka yhdistät. Agentti — yleensä se, jota kutsut CTO:ksi — kirjoittaa ja järjestää tikettejä projektitaululla, ottaa ne haltuun, kun annat ne sille, ja tekee työn yhdellä tietokoneistasi Claude Coden, Codexin tai muun siellä asennetun ohjelman avulla. Seuraat jokaista koodaussessiota sen tapahtuessa ja vastaat siihen, mitä se kysyy, selaimesta tai puhelimelta."
+    "text": "Ohjelmistotyö Nessiessä toimii tietokoneissa, joihin liität. Agentti, jolle annat CTO-roolin, voi järjestää lippuja projektitaululle, poimia määrätyt työt ja käynnistää koodausassistentin tietokoneella, jota se voi käyttää. Avaa raportoitu istunto selaimesta tai puhelimesta seurataksesi työtä ja vastaa pyyntöihin, joihin sinulla on lupa käsitellä."
   },
   "where": {
     "title": "Mistä sen löytää",
     "items": [
       "<strong>CTO-agentti:</strong> avaa se kohdasta <strong>Agentit</strong> tai puhu sille projektin kanavalla, jolla se on.",
       "<strong>Tiketityönkulut:</strong> avaa projektin taulu ja valitse sitten <strong>Määritä → Taulun asetukset… → Aseta Project Managerilla</strong>.",
-      "<strong>Koodaussessiot:</strong> <strong>Dev</strong>, sivupalkissa Projektien alla. Sama sessiosivu aukeaa kohdasta <strong>Ylläpito › Koneet</strong> → kone → <strong>Sessiot</strong> → <strong>Seuraa</strong>.",
-      "<strong>Aloita Codex-sessio itse:</strong> <strong>Dev</strong> → kone kohdassa <strong>Koneet</strong> → <strong>Uusi sessio</strong>. Vain henkilö, joka yhdisti koneen, näkee sen.",
+      "<strong>Koodausistunnot:</strong> <strong>Järjestelmänvalvoja → Tietokoneet</strong> → valitse tietokone → <strong>Istunnot</strong> → avaa istunto.",
+      "<strong>Aloita Codex-istunto itse:</strong> jos näet pääsivupalkissa <strong>Kehittäjä</strong>, valitse tietokoneesi kohdasta <strong>Tietokonet</strong> ja paina <strong>Uusi istunto</strong>. Tämä toiminto on henkilölle, joka on yhdistänyt tietokoneen.",
       "<strong>Kuka saa käyttää konetta:</strong> <strong>Ylläpito › Koneet</strong> → kone → <strong>Agentit</strong> ja <strong>Ihmiset</strong>. Projekti listaa koneensa kohdassa <strong>Asetukset › Koneet</strong>."
     ]
   },
@@ -21,6 +21,11 @@
       "Avaa Nessie Computerissa tällä koneella kohta <strong>Käyttöoikeudet</strong> ja lisää projektin kansio kohtaan <strong>Kansiot</strong>. Claude Code, Codex ja T3 Code saavat käynnistyä heti; mikä tahansa muu ohjelma kysyy sinulta ensin koneella.",
       "Sinulla on oltava projekti, jossa on taulu työtä varten. Kuka tahansa projektin jäsen voi muuttaa sen taulun asetuksia."
     ]
+  },
+  "repositories": {
+    "title": "Käytä Git-arkistoa",
+    "checkout": "Kloonaa arkisto tietokoneeseen, jossa koodausavustaja toimii. Avaa Nessie Computerissa <strong>Käyttö → Kansiot</strong> ja lisää kassa tai sen sisältävä kansio. Jos tehtävään kuuluu haaran työntäminen tai vetopyynnön avaaminen, tarkista, että tietokonetili voi käyttää Git-etälaitetta ja että sen GitHub-tilillä on tarvittavat tietovaraston käyttöoikeudet.",
+    "issues": "Tuo GitHub-ongelmat Nessie-kortille yhdistämällä arkisto kohdassa <strong>Levyn asetukset… → Yhdistetyt lähteet</strong>. Valitse <strong>Vain luku</strong> seurataksesi ongelmia tai <strong>Lue ja kirjoita</strong> lähettääksesi tuetut muutokset takaisin. <boardSources>Liitä GitHub tauluun</boardSources> selittää tilin määrityksen ja käyttöoikeudet."
   },
   "cto": {
     "title": "Aseta CTO-agentti",
@@ -40,36 +45,36 @@
       "Avaa taulu, valitse <strong>Määritä → Taulun asetukset…</strong> ja paina <strong>Aseta Project Managerilla</strong>.",
       "Kerro Project Managerille, mitä pitäisi tapahtua — esimerkiksi ”Kun tiketti annetaan CTO:lle, rakenna se koneella, avaa pull request ja siirrä tiketti Tarkistukseen.” Se asettaa työnkulun ja lukee sen sinulle takaisin.",
       "Anna tiketti CTO:lle tai siirrä se sarakkeeseen, josta työnkulku poimii. Työ alkaa siitä: sarake näyttää <strong>Agenttityönkulku: CTO</strong>, ja tiketti näyttää agentin, sen tilan ja milloin se aloitti.",
-      "Agentti avaa koodaussession yhdellä koneista, joita sillä on lupa käyttää. Se ilmestyy heti kohtaan <strong>Dev</strong>."
+      "Kun agentti avaa koodausistunnon, etsi se kohdasta <strong>Järjestelmänvalvoja → Tietokoneet</strong> → tietokone → <strong>Istunnot</strong>."
     ],
     "rules": "Uusi työ alkaa vain, kun henkilö antaa tiketin tai siirtää sen poimintasarakkeeseen. Tiketit, jotka agentti luo tai siirtää itse, eivät aloita työtä, joten CTO:n kirjoittama suunnitelma odottaa sinua. Tiketin siirtäminen Valmis-sarakkeeseen — tai työnkulun nimeämään loppusarakkeeseen — päättää työn. Voit asettaa työnkulun myös agentin sivulta: <strong>Aikataulu → Lisää triggeri itse → Tiketin muutos</strong>.",
-    "computers": "Jokainen ajo tarjotaan jokaiselle käytettävissä olevalle koneelle, jota agentti saa käyttää. Jos mikään ei ole verkossa, agentti voi valita toisen tai palata myöhemmin, työnkulun mukaan. Omassa keskustelussasi CTO:n kanssa voit myös pyytää sitä tekemään jotakin yhdellä sen koneista; tikettiä ei tarvita."
+    "computers": "Tietyn koneen tai kassan osalta nimeä sekä lipussa että keskustelussa CTO:n kanssa. Valitse tietokone, joka on online-tilassa, on agentin käytettävissä ja jonka kassa on sallituissa kansioissa. Jos se on offline-tilassa, odota, että se muodostaa yhteyden uudelleen, tai käytä toista tietokonetta, jolla on pääsy samaan tietovarastoon."
   },
   "dev": {
-    "title": "Seuraa ja vastaa Devissä",
-    "intro": "<strong>Dev</strong> listaa koodaustyön jokaisella koneella, johon pääset: agenttien aloittamat työt ja ne, jotka aloitit itse. Avaa sessio nähdäksesi sen keskustelun ja tavallisen komentoikkunan osalta sen elävän näkymän.",
-    "first": "Kunnes kone on yhdistetty, Dev näyttää yhden näkymän, joka kertoo sen, ja painikkeen kohtaan <strong>Ylläpito › Koneet</strong>. Siellä asennat Nessie Computerin ja lisäät koneesi.",
-    "sections": "Listassa on neljä osaa. <strong>Koneet</strong> näyttää jokaisen koneen ja sen, kuinka suuri osa työstäsi on siinä; avaa yksi nähdäksesi sen lukemat ja omilla koneillasi Claude Coden ja Codexin rajat. <strong>Aktiiviset sessiot</strong> on se, mikä käy, ja siellä ensin kaikki, mikä tarvitsee sinua. <strong>Lepäävät sessiot</strong> ja <strong>Päättyneet sessiot</strong> alkavat taitettuina.",
-    "rollout": "Dev tavoittaa tiimejä vaiheittain. Jos et vielä näe sitä sivupalkissasi, avaa <strong>Ylläpito › Koneet</strong>, valitse kone ja sitten <strong>Sessiot → Seuraa</strong>: se on sama sivu samoilla painikkeilla."
+    "title": "Etsi istunto ja katso sen tulokset",
+    "intro": "Avaa <strong>Järjestelmänvalvoja → Tietokoneet</strong> -kohdassa <strong>Tietokoneistunnot</strong>, jos haluat tarkastella tietokoneita, tai valitse tietokone ja avaa sen <strong>Istunnot</strong>-välilehti. Avaa oma tai kanssasi jaettu istunto lukeaksesi sen viestit ja raportoidut työkalutulokset tai nähdäksesi pääteistunnon live-näytön.",
+    "first": "Jos sinulla on pääsy <strong>Kehittäjä</strong>-esikatseluun, voit etsiä siellä myös istuntoja. Jos haluat rajata luettelon yhteen koneeseen, valitse se kohdasta <strong>Tietokonet</strong> ja avaa <strong>Tietokoneistunnot</strong>.",
+    "sections": "Valitse <strong>Kaikki</strong> nähdäksesi raportoidut istunnot lähteen mukaan tai valitse <strong>Codex</strong> tai <strong>Claude</strong> rajataksesi luetteloa. Käytä <strong>Lataa lisää istuntoja</strong>, jos se tulee näkyviin. Vanhemmat keskustelut saattavat puuttua, jos tietokone ei ole vielä ilmoittanut niistä.",
+    "rollout": "Jos <strong>T3</strong> sanoo, että historia ei ole käytettävissä, Nessiellä ei ole valtuutettua T3-historiaa näyttämään sinulle siellä. Vaihda kohtaan <strong>Kaikki</strong> nähdäksesi muut raportoidut istunnot."
   },
   "start": {
     "title": "Aloita Codex-sessio itse",
-    "intro": "Et tarvitse tikettiä, jotta Codex pääsee töihin. Henkilö, joka yhdisti koneen, voi aloittaa Codex-session sillä Devistä, ja Personal Assistant aloittaa sen puolestasi.",
+    "intro": "Jos sinulla on Dev-esikatselu, voit käynnistää Codexin yhdistetyllä tietokoneella. Personal Assistant lähettää aloituspyynnön kyseiselle tietokoneelle.",
     "steps": [
-      "Avaa <strong>Dev</strong> ja sitten kone kohdassa <strong>Koneet</strong>.",
+      "Avaa <strong>Kehittäjä</strong> ja valitse <strong>Tietokoneet</strong> -kohdasta kassalla oleva kone.",
       "Paina sivun yläreunassa <strong>Uusi sessio</strong>.",
       "Valitse <strong>Kansio</strong> — kansiot, jotka lisäsit Nessie Computerin kohtaan <strong>Käyttöoikeudet</strong> — ja jos työ on syvemmällä siinä, <strong>Alikansio</strong>, kuten <code>apps/web</code>.",
       "Kuvaile tehtävä kohdassa <strong>Mitä Codexin pitäisi tehdä?</strong> ja paina <strong>Aloita</strong>.",
       "Ikkuna näyttää <strong>Käynnistetään Codexia …</strong>, ja avaa sitten session. Lähetä jatkokysymyksiä, paina <strong>Keskeytä</strong> pysäyttääksesi vuoron ja <strong>Sulje</strong> lopettaaksesi session kuten minkä tahansa muun session kanssa."
     ],
-    "assistant": "Pyyntösi näkyy Personal Assistantisi keskustelussa omana viestinäsi, ja avustaja vastaa siellä. Avustaja tarvitsee käytettävissä olevan mallin ennen kuin se voi käynnistää Codexin; jos valittu paikallinen isäntä ei vastaa, avaa avustajan Asetukset → Malli ja korjaa yhteys. Jos se tarvitsee ensin hyväksyntäsi, ikkuna kertoo siitä ja linkittää keskusteluun. Jos Codex ei käynnistynyt, ikkuna kertoo syyn ja avustaja selittää sen keskustelussa.",
-    "before": "Personal Assistantisi täytyy olla sallittu koneella: avaa koneen sivulla <strong>Agentit</strong> ja kytke se päälle. Jos <strong>Uusi sessio</strong> puuttuu, sivu kertoo sen sijaan syyn — esimerkiksi kone on offline-tilassa tai keskeytetty, tai Codexia ei ole asetettu sille. Jos tietokone on yhdistetty aiemmin, avaa Hallinta → Tietokoneet ja vahvista pyydettäessä, että se on sinun. Tämä mahdollistaa uudet ohjelmointi-istunnot antamatta pääsyä säilytettyyn historiaan."
+    "assistant": "Valitse Personal Assistantin malli kohdasta <strong>Asetukset → Malli</strong>. Jos tämä malli toimii paikallisessa isännässä, tarkista, että isäntä on online-tilassa. Aloitusikkuna käyttää Codexia valitussa tietokoneessa. Jos aloitus vaatii hyväksynnän tai Nessie ei tiedä aloitiko Codex, valitse <strong>Avaa keskustelu</strong> ja tarkista avustajan vastaus ennen kuin aloitat uudelleen.",
+    "before": "Salli Personal Assistant käyttää tietokonetta kohdassa <strong>Agentit</strong>. Jos <strong>Uusi istunto</strong> ei ole käytettävissä, seuraa tietokoneen sivulla olevaa viestiä. Tuo offline-tietokone takaisin verkkoon, jatka keskeytettyä tietokonetta Nessie Computerissa tai lisää sallittu kansio, jos se puuttuu. Jos aloituspyyntö ei saavuttanut Nessietä ja valintaikkunassa on <strong>Yritä uudelleen</strong>, yritä samaa pyyntöä sen avulla uudelleen."
   },
   "answer": {
     "title": "Vastaa siihen, mitä sessio kysyy",
     "intro": "Koodausavustajat pysähtyvät kysymään ennen kuin ne ajavat komennon, muuttavat tiedostoja, käyttävät työkalua, tarvitsevat vastauksen tai avaimen. Jokainen kysymys on kortti session keskustelun lopussa.",
     "steps": [
-      "Avaa sessio kohdasta <strong>Aktiiviset sessiot</strong>. Sen rivi kertoo <strong>Tarvitsee hyväksynnän</strong>, <strong>On kysymys</strong> tai <strong>Pyytää salaisuutta</strong>.",
+      "Avaa istunto, jossa on merkintä <strong>Vaatii hyväksynnän</strong>, <strong>On kysymys</strong> tai <strong>Pyytää salaisuutta</strong>.",
       "Lue kortti: tarkka komento ja kansio, tiedostot kohdalla <strong>Näytä muutokset</strong> tai kysymys.",
       "Paina yhtä avustajan tarjoamista painikkeista. Kortti kertoo, kun kone on hyväksynyt vastauksesi.",
       "Ohjataksesi sen sijaan kirjoita viestikenttään ja paina <strong>Lähetä</strong>. Kun hyväksyntä odottaa, painike kertoo <strong>Hylkää ja lähetä</strong>: se hylkää pyynnön ja antaa viestisi avustajalle seuraavana ohjeena."
@@ -153,7 +158,7 @@
   },
   "existing": {
     "title": "Claude Code- ja Codex-sessiot, jotka ovat jo koneellasi",
-    "text": "Nessie löytää myös Claude Code- ja Codex-keskustelut, jotka aloitit itse yhdistetyllä koneella. Ne näkyvät Devissä merkittyinä <strong>aloitettu Nessien ulkopuolella</strong>, yleensä kohdassa Lepää, koska kone ei aina pysty kertomaan, työskenteleekö keskustelu. Agentit, joilla on pääsy tälle koneelle, voivat lukea niitä ja lähettää niille viestejä.",
+    "text": "Kun yhdistetty tietokone ilmoittaa Claude Code- tai Codex-keskustelusta, jonka aloitit, etsi se kyseisen tietokoneen <strong>Istunnot</strong>-kohdasta. Nessie merkitsee, että se <strong>alkoi Nessien ulkopuolella</strong>. Se voi näkyä käyttämättömänä, kun tietokone ei pysty tunnistamaan, toimiiko avustaja.",
     "switch": "Kytkin on koneella: Nessie Computerissa <strong>Käyttöoikeudet → Koodausavustajat → Anna agenttien lukea ja lähettää viestejä Claude Code- ja Codex-keskusteluihisi</strong>. Kytkeminen pois jättää keskustelut käyntiin.",
     "send": "Viestien lähettäminen niille on kokeellista: <strong>Jonota Codexille</strong> lisää viestisi Codexin jonoon, ja <strong>Lähetä Claudelle</strong> tavoittaa Claude Code -session, joka on asetettu vastaanottamaan Nessieltä tulevia viestejä. Nessie ei voi vahvistaa, milloin kumpikaan lukee sen. Ohjelmassa odottava pyyntö vastataan siinä ohjelmassa."
   },
@@ -166,7 +171,7 @@
       "Kohdassa <strong>Agentit</strong> kytke päälle jokainen agentti, joka saa käyttää konetta."
     ],
     "who": "Henkilö, joka voi käyttää konetta, voi käynnistää minkä tahansa sillä sallitun agentin omaan työhönsä. <strong>Ylläpitäjä</strong> hallitsee myös sen agentteja, jakamista ja elinkaarta. Jakaminen tiimin tai projektin kanssa antaa myös tiimin ylläpitäjille oikeuden hallita konetta. Koneen käyttäminen ei avaa kenenkään muun keskusteluja siellä.",
-    "drive": "Jokainen sessio koneella ajetaan sen henkilön nimissä, joka yhdisti koneen. Hän vastaa sen pyyntöihin, lähettää sille syötteitä ja sulkee sen. Ihmiset, joille sessio on jaettu, voivat lukea keskustelun ja kortit ilman painikkeita."
+    "drive": "Jos istunnon otsikossa lukee <strong>Jaa</strong>, avaa se, kirjoita katsojan sähköpostiosoite ja valitse <strong>Lisää katsoja</strong>. Katsoja voi avata istunnon kohdasta <strong>Tietokoneistunnot</strong> tai sen linkistä. Katsojat voivat seurata tuloksia ja pyyntöjä. Istuntoa ohjaava henkilö lähettää syötteitä ja vastaa pyyntöihin."
   },
   "pause": {
     "title": "Keskeytä tai sammuta kone",
@@ -200,7 +205,7 @@
       "<strong>Säännöt asuvat koneella.</strong> Kansiot, ohjelmat, verkkosivustot ja paikalliset sovellukset asetetaan vain Nessie Computerissa. Nessie päättää, mitkä tiimin henkilöt ja agentit saavat käyttää konetta.",
       "<strong>Päätteitä seurataan, niihin ei kirjoiteta.</strong> Tavallinen komentoikkuna näyttää elävän näkymänsä Nessiessä; kukaan ei voi kirjoittaa siihen Nessiestä.",
       "<strong>Jokainen tiimi on itsenäinen.</strong> Yhteen tiimiin yhdistetty kone ei koskaan näy toisessa, ei edes samalle henkilölle.",
-      "<strong>Seuraaminen ei käynnistä mitään.</strong> Session avaaminen vain lukee sen. Vain henkilö, joka yhdisti koneen, voi painaa <strong>Sulje</strong>."
+      "<strong>Katsominen ei aloita mitään.</strong> Avaa istunto ja tarkista sen tila. Jos tietokone ei vastaa, odota, että se muodostaa yhteyden uudelleen, ennen kuin lähetät syötteen. Valitse <strong>Sulje</strong>, jos istunto tarjoaa sen ja haluat lopettaa istunnon."
     ],
     "more": "Siitä, miten Nessie Computer pitää koneen turvallisena, katso <computers>Nessie Computer</computers>. Asentamisesta katso <setup>Nessie Computerin asentaminen</setup>. Laajempaa kuvaa varten lue <article>Ohjelmistokehitys Nessiellä</article>."
   },
