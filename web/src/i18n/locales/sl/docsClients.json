@@ -346,7 +346,8 @@
   "financeGeneralLedger": {
     "title": "Glavna knjiga",
     "text": [
-      "Odprite <strong>Finance › General ledger</strong> ter izberite valuto in začetni datum. Dodajte konte in na ta datum knjižite začetna stanja. Pred knjiženjem preverite shranjene zapise in menjalne tečaje, po potrebi stornirajte knjižbe in zaključite pregledano obdobje."
+      "Odprite <strong>Finance › General ledger</strong> ter izberite valuto in začetni datum. Dodajte konte in na ta datum knjižite začetna stanja. Pred knjiženjem preverite shranjene zapise in menjalne tečaje, po potrebi stornirajte knjižbe in zaključite pregledano obdobje.",
+      "Predloge programov preglejte v glavni knjigi. Pred zaprtjem preverite neknjižene listine in poznejše popravke knjižite v odprtem obdobju."
     ]
   }
 }

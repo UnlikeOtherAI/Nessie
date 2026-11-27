@@ -346,7 +346,8 @@
   "financeGeneralLedger": {
     "title": "Libro mayor",
     "text": [
-      "Abre <strong>Finanzas › Libro mayor</strong> y elige la moneda y la primera fecha contable. Añade las cuentas y contabiliza los saldos iniciales en esa fecha. Revisa los registros y los tipos de cambio antes de contabilizar. Tras la revisión, cierra el período y registra cualquier reversión en un período abierto."
+      "Abre <strong>Finanzas › Libro mayor</strong> y elige la moneda y la primera fecha contable. Añade las cuentas y contabiliza los saldos iniciales en esa fecha. Revisa los registros y los tipos de cambio antes de contabilizar. Tras la revisión, cierra el período y registra cualquier reversión en un período abierto.",
+      "Revisa las propuestas de los programas en el libro mayor. Comprueba los registros sin contabilizar antes del cierre y contabiliza los ajustes posteriores en un período abierto."
     ]
   }
 }

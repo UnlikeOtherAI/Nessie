@@ -346,7 +346,8 @@
   "financeGeneralLedger": {
     "title": "Llibre major",
     "text": [
-      "Obre <strong>Finance › General ledger</strong> i tria la moneda i la data inicial. Afegeix els comptes i registra els saldos d’obertura en aquella data. Revisa els registres i els tipus de canvi abans de comptabilitzar, reverteix els assentaments quan calgui i tanca el període revisat."
+      "Obre <strong>Finance › General ledger</strong> i tria la moneda i la data inicial. Afegeix els comptes i registra els saldos d’obertura en aquella data. Revisa els registres i els tipus de canvi abans de comptabilitzar, reverteix els assentaments quan calgui i tanca el període revisat.",
+      "Revisa les propostes dels programes al llibre major. Comprova els documents pendents abans del tancament i registra els ajustos tardans en un període obert."
     ]
   }
 }

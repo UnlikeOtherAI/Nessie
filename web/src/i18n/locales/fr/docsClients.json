@@ -346,7 +346,8 @@
   "financeGeneralLedger": {
     "title": "Grand livre",
     "text": [
-      "Ouvrez <strong>Finance › Grand livre</strong> et choisissez la monnaie et la première date comptable. Ajoutez les comptes et comptabilisez les soldes d’ouverture à cette date. Vérifiez les pièces et leurs taux avant de les comptabiliser. Après la vérification, clôturez la période. Effectuez toute contrepassation dans une période ouverte."
+      "Ouvrez <strong>Finance › Grand livre</strong> et choisissez la monnaie et la première date comptable. Ajoutez les comptes et comptabilisez les soldes d’ouverture à cette date. Vérifiez les pièces et leurs taux avant de les comptabiliser. Après la vérification, clôturez la période. Effectuez toute contrepassation dans une période ouverte.",
+      "Examinez les propositions des programmes dans le grand livre. Vérifiez les pièces non comptabilisées avant la clôture et saisissez les ajustements ultérieurs dans une période ouverte."
     ]
   }
 }
