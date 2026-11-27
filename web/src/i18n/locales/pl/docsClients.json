@@ -355,7 +355,8 @@
   "financeGeneralLedger": {
     "title": "Księga główna",
     "text": [
-      "Otwórz <strong>Finance › General ledger</strong> i wybierz walutę oraz datę rozpoczęcia. Dodaj konta i zaksięguj salda otwarcia na ten dzień. Przed księgowaniem sprawdź zapisane dokumenty i kursy walut, w razie potrzeby odwróć zapisy i zamknij sprawdzony okres."
+      "Otwórz <strong>Finance › General ledger</strong> i wybierz walutę oraz datę rozpoczęcia. Dodaj konta i zaksięguj salda otwarcia na ten dzień. Przed księgowaniem sprawdź zapisane dokumenty i kursy walut, w razie potrzeby odwróć zapisy i zamknij sprawdzony okres.",
+      "Przejrzyj propozycje programów w księdze głównej. Przed zamknięciem sprawdź niezaksięgowane dokumenty, a późniejsze korekty zaksięguj w otwartym okresie."
     ]
   }
 }

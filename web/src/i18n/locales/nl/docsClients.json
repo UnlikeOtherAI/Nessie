@@ -355,7 +355,8 @@
   "financeGeneralLedger": {
     "title": "Grootboek",
     "text": [
-      "Open <strong>Finance › General ledger</strong> en kies de valuta en begindatum. Voeg rekeningen toe en boek de beginsaldi op die datum. Controleer opgeslagen records en wisselkoersen voordat je boekt, draai boekingen zo nodig terug en sluit de gecontroleerde periode af."
+      "Open <strong>Finance › General ledger</strong> en kies de valuta en begindatum. Voeg rekeningen toe en boek de beginsaldi op die datum. Controleer opgeslagen records en wisselkoersen voordat je boekt, draai boekingen zo nodig terug en sluit de gecontroleerde periode af.",
+      "Beoordeel programmavoorstellen in het grootboek. Controleer vóór afsluiting welke brondocumenten nog niet zijn geboekt en verwerk latere correcties in een open periode."
     ]
   }
 }

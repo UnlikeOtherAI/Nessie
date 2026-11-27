@@ -19073,6 +19073,7 @@ model FinanceGeneralLedgerOperation {
   reversesId  String? @map("reverses_id") @db.Uuid
   recordedAt  DateTime @default(now()) @map("recorded_at") @db.Timestamptz(3)
   writerXid   String @default(dbgenerated("(pg_current_xact_id())::text")) @map("writer_xid")
+  closeCoverage Json? @map("close_coverage")
   book FinanceGeneralLedgerBook @relation(fields: [bookId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   reverses FinanceGeneralLedgerOperation? @relation("FinanceGlReversal", fields: [bookId, reversesId], references: [bookId, id], onDelete: Restrict, onUpdate: Restrict)
   reversal FinanceGeneralLedgerOperation? @relation("FinanceGlReversal")

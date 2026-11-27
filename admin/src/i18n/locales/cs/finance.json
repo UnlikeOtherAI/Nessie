@@ -1654,6 +1654,13 @@
     "postedLater": "Zaúčtováno po tomto výkazu",
     "sourceReportPin": "Zde jsou aktuální doklady. Stav zaúčtování se porovnává se zápisem číslo {{sequence}}.",
     "moreMatches": "Stejné datum a částku má více dokladů. Před zaúčtováním zkontrolujte původní doklady.",
+    "proposals": "Schvalování účetních zápisů",
+    "viewPosting": "Zobrazit uložený záznam",
+    "closeCoverage": "Nezaúčtované doklady od {{from}} do {{until}} ({{count}})",
+    "acknowledgeCloseCoverage": "Zkontroloval jsem nezaúčtované doklady pro tuto uzávěrku.",
+    "priorPeriodHelp": "Doklad patří do uzavřeného období. Zaúčtujte opravu k datu v otevřeném období a uveďte důvod.",
+    "priorPeriodReason": "Důvod opravy",
+    "sourceDate": "Původní datum dokladu",
     "errors": {
       "invalid": "Zkontrolujte čísla účtů, částky a účetní datum.",
       "unbalanced": "Součty stran Má dáti a Dal se musí rovnat.",

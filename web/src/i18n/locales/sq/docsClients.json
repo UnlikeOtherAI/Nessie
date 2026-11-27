@@ -355,7 +355,8 @@
   "financeGeneralLedger": {
     "title": "Libri i përgjithshëm",
     "text": [
-      "Hap <strong>Finance › General ledger</strong> dhe zgjidh monedhën dhe datën e fillimit. Shto llogaritë dhe regjistro gjendjet fillestare në atë datë. Kontrollo dokumentet dhe kurset para regjistrimit, anulo me regjistrim të kundërt kur duhet dhe mbyll periudhën e kontrolluar."
+      "Hap <strong>Finance › General ledger</strong> dhe zgjidh monedhën dhe datën e fillimit. Shto llogaritë dhe regjistro gjendjet fillestare në atë datë. Kontrollo dokumentet dhe kurset para regjistrimit, anulo me regjistrim të kundërt kur duhet dhe mbyll periudhën e kontrolluar.",
+      "Shqyrtoni propozimet e programeve në librin kryesor. Para mbylljes kontrolloni dokumentet e paregjistruara dhe regjistroni rregullimet e mëvonshme në një periudhë të hapur."
     ]
   }
 }

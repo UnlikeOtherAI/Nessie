@@ -355,7 +355,8 @@
   "financeGeneralLedger": {
     "title": "Büyük defter",
     "text": [
-      "<strong>Finance › General ledger</strong> bölümünü açın ve para birimini ve başlangıç tarihini seçin. Hesapları ekleyin ve açılış bakiyelerini bu tarihte kaydedin. Muhasebeleştirmeden önce kayıtları ve döviz kurlarını inceleyin, gerektiğinde ters kayıt yapın ve incelenen dönemi kapatın."
+      "<strong>Finance › General ledger</strong> bölümünü açın ve para birimini ve başlangıç tarihini seçin. Hesapları ekleyin ve açılış bakiyelerini bu tarihte kaydedin. Muhasebeleştirmeden önce kayıtları ve döviz kurlarını inceleyin, gerektiğinde ters kayıt yapın ve incelenen dönemi kapatın.",
+      "Program önerilerini genel defterde inceleyin. Kapanıştan önce kaydedilmemiş kaynak belgelerini kontrol edin ve sonradan gereken düzeltmeleri açık bir döneme kaydedin."
     ]
   }
 }

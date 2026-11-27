@@ -355,7 +355,8 @@
   "financeGeneralLedger": {
     "title": "Hlavná kniha",
     "text": [
-      "Otvorte <strong>Finance › General ledger</strong> a vyberte menu a prvý účtovný deň. Pridajte účty a k tomuto dňu zaúčtujte počiatočné zostatky. Pred zaúčtovaním skontrolujte uložené doklady a kurzy, v prípade potreby účtujte storno a uzavrite skontrolované obdobie."
+      "Otvorte <strong>Finance › General ledger</strong> a vyberte menu a prvý účtovný deň. Pridajte účty a k tomuto dňu zaúčtujte počiatočné zostatky. Pred zaúčtovaním skontrolujte uložené doklady a kurzy, v prípade potreby účtujte storno a uzavrite skontrolované obdobie.",
+      "Návrhy programov kontrolujte v hlavnej knihe. Pred uzávierkou skontrolujte nezaúčtované doklady a neskoršie opravy zaúčtujte v otvorenom období."
     ]
   }
 }

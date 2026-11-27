@@ -355,7 +355,8 @@
   "financeGeneralLedger": {
     "title": "Razão geral",
     "text": [
-      "Abra <strong>Finance › General ledger</strong> e escolha a moeda e a data inicial. Adicione as contas e contabilize os saldos de abertura nessa data. Reveja os registos e as taxas de câmbio antes de contabilizar, estorne os lançamentos quando necessário e feche o período revisto."
+      "Abra <strong>Finance › General ledger</strong> e escolha a moeda e a data inicial. Adicione as contas e contabilize os saldos de abertura nessa data. Reveja os registos e as taxas de câmbio antes de contabilizar, estorne os lançamentos quando necessário e feche o período revisto.",
+      "Analise as propostas dos programas no razão geral. Verifique os documentos ainda não contabilizados antes do fecho e registe os ajustes posteriores num período aberto."
     ]
   }
 }
