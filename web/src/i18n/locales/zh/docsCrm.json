@@ -2,7 +2,7 @@
   "purpose": {
     "title": "它的用途",
     "text": [
-      "CRM 是你的团队对所合作的个人和企业的记录：他们的详细信息、生命周期阶段、你们之间的对话，以及你承诺接下来要做的事。每个通过渠道写信给你的人都会成为联系人，因此客户每写一次信，记录便会自行充实。智能体会以其所服务之人的身份，读取并更新同样的记录。"
+      "CRM 是团队记录合作对象和企业的地方，其中保存详细信息、生命周期阶段、对话和后续任务。在已连接频道中发消息的人会成为联系人。你可以将联系人关联到已有人员，或根据联系人创建人员。"
     ]
   },
   "where": {
@@ -23,7 +23,7 @@
   "add": {
     "title": "添加联系人",
     "text": [
-      "写信给你某个渠道的人会自动添加。若要添加其他人，请按下<strong>联系人</strong>旁边的 <strong>+</strong>，然后选择<strong>添加联系人</strong>。"
+      "向已连接频道发消息的人会显示为联系人。要自行添加联系人，请按 <strong>Contacts</strong> 旁的 <strong>+</strong>，然后选择 <strong>Add contacts</strong>。"
     ],
     "steps": [
       "在<strong>方式</strong>下，选择<strong>手动</strong>、<strong>导入</strong>或<strong>粘贴文本</strong>。",
@@ -48,7 +48,7 @@
     "title": "处理某人的记录",
     "text": [
       "从<strong>个人</strong>中打开某人。<strong>概览</strong>显示其身份、跟进事项、最新备注及人际关系。<strong>时间线</strong>是历史记录：按下<strong>添加备注</strong>，或为通话、会议或电子邮件使用<strong>记录互动</strong>。<strong>对话</strong>列出你与其在各渠道上的所有对话，<strong>详情</strong>则保存其字段。",
-      "按下<strong>添加跟进</strong>，记下稍后要做的事；它会出现在<strong>客户</strong> › <strong>任务</strong>中。若要在记录变更时收到通知，请按下眼睛按钮并选择<strong>关注变更</strong>：说明哪些变更需要关注，以及是通过消息通知你，还是告知某个智能体。"
+      "对于以后要做的事情，按 <strong>Add follow-up</strong>。它会显示在 <strong>Clients</strong> › <strong>Tasks</strong> 中。"
     ],
     "figure": {
       "alt": "CRM 中某人的记录，显示其详细信息、生命周期阶段、跟进事项和最新备注。",
@@ -68,7 +68,7 @@
     "title": "保持记录整洁",
     "items": [
       "<strong>尚未加入 CRM</strong>列出了写信给你但尚无记录的人员。按下<strong>关联</strong>可将其附加到正确的人员上，或按下<strong>创建个人</strong>。",
-      "打开<strong>联系人</strong>之下的<strong>合并建议</strong>，或使用<strong>仪表盘</strong>上的卡片。每一行将一位联系人与另一位联系人或一条 CRM 记录进行比较。两侧的头像分列于中间箭头两边，中间留有空隙，文字向外延伸。理由（例如相同电话、电子邮箱或姓名）可帮助你判断两者是否匹配。<strong>合并</strong>会打开审阅页面，由你选择保留哪位联系人；<strong>取消合并</strong>可撤销合并。<strong>链接</strong>会打开该联系人，以便你选择其 CRM 记录。关闭按钮会将该建议从当前列表中移除。",
+      "在 <strong>Contacts</strong> 下打开 <strong>Merge suggestions</strong>，或使用 <strong>Dashboard</strong> 上的卡片。检查记录为何匹配，例如共享的电话号码、电子邮件地址或姓名。<strong>Merge</strong> 会打开审核页面，让你选择要保留的联系人。<strong>Unmerge</strong> 可撤销合并。<strong>Link</strong> 会打开联系人，让你选择其 CRM 记录。关闭建议可将其从待处理列表中移除。",
       "当客户在消息中提到一个新的细节——一位新同事、一个电话号码——<strong>在此消息中发现</strong>区块会提议将其添加。按下<strong>添加</strong>，或将其关闭。",
       "位于“个人”和“企业”顶部的<strong>字段</strong>，允许团队所有者或管理员添加自定义字段，例如会员编号或合同日期。",
       "打开某个人或企业，然后从页面操作中选择<strong>删除</strong>（在窄屏幕上位于<strong>更多</strong>之下）。确认后，它会从活动视图中移除，但并不会被抹去。人际关系规则可能会阻止删除，或同时移除相关记录和关联。备注是独立的记录：在时间线条目上使用<strong>打开记录</strong>，即可单独删除它。",
@@ -115,8 +115,39 @@
     "items": [
       "列表和联系人归所选团队所有。你组织中的其他团队看不到它们。",
       "合并联系人需要该联系人所经过的每个渠道的管理者参与。",
-      "导入永远不会向任何人发送消息。只有在其记录上确认了同意之后，营销才会联系此人。",
-      "记录关注功能会使用你团队的积分，在变更到达时进行检查。"
+      "导入永远不会向任何人发送消息。只有在其记录上确认了同意之后，营销才会联系此人。"
+    ]
+  },
+  "watch": {
+    "title": "监控 CRM 记录的变化",
+    "steps": [
+      "打开记录，选择眼睛按钮，然后选择 <strong>Watch changes</strong>。",
+      "在 <strong>What are you looking for?</strong> 下描述需要关注的变化。",
+      "在 <strong>Who should be told?</strong> 下，选择 <strong>Message me</strong> 将消息发送到你的 Personal Assistant 对话，或选择 <strong>Tell an agent</strong> 并指定代理。",
+      "选择 <strong>Start watching</strong>。之后监控会检查新变化，并在变化到来时使用团队额度。"
+    ],
+    "after": [
+      "使用 <strong>Pause watch</strong> 暂停检查，使用 <strong>Resume watching</strong> 再次开始。暂停期间发生的变化会被跳过。",
+      "如果看到 <strong>Watch retrying</strong>，Nessie 会自动再次检查。如果需要续期访问权限，请重新登录，重新打开记录并选择 <strong>Save and resume</strong>。如果所选代理不可用，请选择其他代理或切换到 <strong>Message me</strong>。",
+      "如果你编辑时有人保存了更新的设置，请选择 <strong>Reload latest settings</strong>。这会替换尚未保存的编辑。"
+    ]
+  },
+  "affiliations": {
+    "title": "记录某人在企业中的职位",
+    "text": [
+      "使用任职关系记录角色、职务或日期。一个人可以担任多个职位，包括在同一企业中的多个职位。本指南适用于 CRM 已设置任职关系记录类型的情况。"
+    ],
+    "steps": [
+      "从 <strong>Clients</strong> › <strong>Businesses</strong> › <strong>All</strong> 打开企业，然后打开 <strong>People</strong> 并选择 <strong>Add affiliation</strong>。",
+      "在 <strong>Person</strong> 下选择 <strong>Choose a record</strong>，再选择人员。<strong>Name</strong> 会以其姓名开头；如需为该职位使用其他标签，可编辑它。",
+      "填写职位详细信息，例如 <strong>Role</strong>、<strong>Job title</strong> 和 <strong>Start date</strong>，然后选择 <strong>Add affiliation</strong>。",
+      "要查看某人的职位，请打开其记录并进入 <strong>Affiliations</strong>。职位结束时打开该职位，填写 <strong>End date</strong> 并选择 <strong>End affiliation</strong>。结束日期必须不早于开始日期。"
+    ]
+  },
+  "createRecovery": {
+    "title": "恢复中断的记录创建",
+    "text": [
+      "如果创建对话框显示请求正在等待结果，请在该对话框中使用 <strong>Retry</strong>。Nessie 会检查同一请求，并在确认结果前锁定其详细信息。请等待原始结果后再创建新记录。"
     ]
   }
 }

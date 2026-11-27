@@ -1,8 +1,8 @@
 {
   "what": {
     "heading": "什么是 API",
-    "oneApi": "Nessie 只有一个 HTTP API。管理后台网页应用、macOS 与 iOS 客户端以及 Nessie Computer 都是它的普通客户端，它们能做的任何事情都只能通过这一个接口实现。它是基于 Fastify 服务器的 JSON API，而不是 GraphQL，也没有单独的“公开”子集：你自己的脚本调用的接口，正是产品本身调用的接口。",
-    "versioning": "路径中没有版本段。每条路由都位于 <code>/api</code> 之下，但入站 MCP 端点 <code>POST /mcp</code> 以及少数 <code>/.well-known/</code> 发现文档除外。兼容性通过只增加字段来维持，因此忽略自己不认识的字段的客户端会继续正常工作。"
+    "oneApi": "Nessie HTTP API 返回 JSON。使用这里描述的 routes 和 request formats，用于以 person 身份 sign in 的 integrations。",
+    "versioning": "这里描述的 HTTP routes 使用 <code>/api</code>，没有 version segment。Remote MCP clients 使用 <code>POST /mcp</code> 和其 discovery documents。"
   },
   "baseUrl": {
     "heading": "基础 URL",
@@ -12,11 +12,11 @@
   "auth": {
     "heading": "身份验证",
     "intro": "除一小部分有意公开的路由外，每个请求都在标准请求头中携带访问令牌：",
-    "token": "该令牌是由 API 签发的已签名 JWT。它的有效期很短——默认三十分钟（<code>NESSIE_AUTH_TOKEN_TTL</code>）——并且是普通调用方唯一需要出示的凭据。<strong>Nessie 没有长期有效的个人 API 密钥。</strong>如果你希望脚本调用 API，它应当与人的浏览器采用相同的方式登录，并在过程中续期其令牌。",
+    "token": "API 在 sign-in 后发出 short-lived session token。将该 token 作为你的 bearer credential，并按需 renew session。<strong>Access keys</strong> 在 Nessie 中存储 tools 和 integrations 的 secrets。对于 HTTP API access，使用下面的 sign-in flow。",
     "getting": {
       "heading": "获取令牌",
       "session": "<code>POST /api/auth/session</code> 签发一个会话。它会返回访问令牌和调用方的身份信息，并将续期令牌设置为单独的仅 HTTP cookie。",
-      "modes": "你如何证明自己的身份，取决于实例的部署方式。以 <code>local</code> 模式运行的实例接受电子邮件和密码。在 <code>hosted</code> 或 <code>selfHosted</code> 实例上，密码登录会被直接拒绝，返回 <code>403 PASSWORD_AUTH_DISABLED</code>，唯一的登录途径是已配置的身份提供方——因此账户永远不会在其旁边生出第二条、更弱的身份路径。"
+      "modes": "在 hosted 和 enterprise deployments 上使用 configured identity provider。Local mode 仅对 organisation 没有 external identity binding 的 local account 接受 email 和 password。"
     },
     "sso": {
       "heading": "通过身份提供方登录",
@@ -27,7 +27,7 @@
     },
     "renewing": {
       "heading": "续期会话",
-      "cookie": "续期令牌永远不会出现在响应正文中。它被设置为名为 <code>nessie_refresh</code> 的仅 HTTP cookie，作用域为 <code>/api/auth</code> 路径，默认有效期为三十天（<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>）。携带该 cookie 调用 <code>POST /api/auth/refresh</code>，会使其失效、签发新的访问令牌，并以新的 cookie 取代它——令牌会轮换，因此被盗的令牌只在真正的客户端下次刷新之前有效。",
+      "cookie": "renewal token 作为 HTTP-only <code>nessie_refresh</code> cookie 设置在 <code>/api/auth</code> 下。成功的 <code>POST /api/auth/refresh</code> 会消耗 cookie 并发出新的 access token 和 cookie。在下次 renewal 时使用最新 cookie。",
       "slots": "同时登录了多个账户的浏览器，每次登录都保留一个这样的 cookie，名为 <slotCookie/>，并通过 <code>x-nessie-account-slot</code> 请求头指明某次请求针对的是哪一个。未发送该请求头的客户端针对的是 <code>nessie_refresh</code>，对命令行客户端而言这已经足够。",
       "cookieJar": "因此，命令行客户端需要一个 cookie 存储。使用 <code>curl</code> 时，登录调用需加 <code>--cookie-jar</code>，刷新调用需加 <code>--cookie</code>，见下方的示例。"
     },
@@ -39,6 +39,23 @@
       "heading": "并非会话令牌的凭据",
       "body": "还存在另外两种 Bearer 凭据，且两者都不是通用密钥。语音设备凭据只在语音通话路由上被接受；智能体访问凭据只在 MCP 端点上被接受。在其他任何地方出示这两者之一，都会返回一个点名该凭据的 <code>403</code>，而不会被降级为较弱的会话重试——智能体凭据如何签发，请参阅 <mcp>MCP 与已连接的工具</mcp>。"
     }
+  },
+  "firstRequest": {
+    "title": "检查你的 API connection",
+    "text": [
+      "尝试 public health endpoint，在发送 token 前检查 API host。对于 enterprise hosting，替换你 deployment 的 API host。"
+    ],
+    "after": [
+      "sign in 后，使用 session bearer token 调用 <code>GET /api/auth/me</code>，并在读取或写入 team data 前检查返回的 identity 和 team。将 bearer token 和 renewal cookie 保存在 client 的 private storage 中。对于使用 MCP 的 AI app，遵循 <mcp>MCP and connected tools</mcp>。"
+    ]
+  },
+  "recovery": {
+    "title": "恢复 API access",
+    "items": [
+      "请求出现 <code>TOKEN_EXPIRED</code> 或 <code>REFRESH_REAUTH_REQUIRED</code> 时，请使用当前续期 cookie 尝试续期一次。保存替换后的 cookie，并使用新的访问令牌。",
+      "如果续期要求登录，或会话已被撤销，请重新开始登录。如果团队访问权限已被移除，请让团队管理员检查你的成员资格。",
+      "对于 <code>429 RATE_LIMITED</code>，请等待 <code>Retry-After</code> 中指定的时间。重试提交消息时，重复使用原始 <code>Idempotency-Key</code>，避免重复发布。"
+    ]
   },
   "envelope": {
     "heading": "响应封装",
@@ -87,7 +104,7 @@
   },
   "families": {
     "heading": "资源族",
-    "intro": "端点超过一千个，无法逐一列出。它们按族分组，一旦你知道某个族的前缀，其中的各条路由就是可以预测的——前缀下是一个集合，集合之下是一条记录，命名操作则以 <code>POST</code> 子路径的形式存在。",
+    "intro": "这些前缀用于分组相关路由。调用具体路由时，请遵循其文档化契约。",
     "columns": {
       "family": "资源族",
       "prefix": "前缀",

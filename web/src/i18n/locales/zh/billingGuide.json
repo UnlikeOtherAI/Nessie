@@ -1,30 +1,70 @@
 {
+  "access": {
+    "title": "谁可以查看计费",
+    "text": [
+      "打开 <strong>Admin</strong> → <strong>Credits and billing</strong>, 或在警报或访问通知中跟随账单链接.",
+      "组织所有者和管理员可以查看所有团队在组织中的账单、信用、订阅和支付历史. 如果你只管理一个团队，切换到该团队并打开 <strong>Credits and billing</strong> 查看其 <strong>Team usage</strong>. 只有组织账单管理员可以查看共享余额或进行支付."
+    ]
+  },
   "setup": {
     "title": "设置账单",
-    "text": [
-      "在管理菜单中打开 Credits & billing，或从访问通知进入。组织所有者或账单管理员选择地区、查看常规套餐并添加银行卡。"
+    "steps": [
+      "作为组织所有者或管理员，打开 <strong>Credits and billing</strong>. 如果被要求，设置 <strong>Billing region</strong>. 这会设置货币，且之后无法更改.",
+      "查看 <strong>Your plan</strong>，了解价格、单独收费的内容以及你可以采取的操作. 如果它要求 <strong>Seats to purchase</strong>，在继续之前输入要购买的座位数量.",
+      "按照可用的支付操作添加卡片或批准支付. 返回后，等待 Nessie 检查支付. 如果它需要再次检查，请使用 <strong>Check again</strong>."
+    ],
+    "after": [
+      "如果你使用 App Store 版本的 Nessie，请在网页浏览器中打开你的团队来完成付款。"
     ]
   },
   "seats": {
     "title": "席位与邀请",
     "text": [
-      "新组织和从免费转为付费的组织，其现有成员可免费使用席位7天。邀请新成员会结束免费期：发送邀请前，必须支付所有席位的费用，包括新席位。付费套餐会在发送邀请时收取新席位费用。为暂缓的邀请付款后，请重新发送邀请。接受邀请不会再次收费。",
-      "如果重新发送邀请需要付款，对话框会保持打开并显示下一步。组织所有者或管理员可以从这里打开“积分与账单”，完成付款后返回并重新发送邀请。 如果未显示具体原因，请在重新发送邀请之前，前往“额度与账单”检查账单设置和需要完成的步骤。"
+      "座位要求取决于你的计划。在固定座位计划中，邀请可能需要一个可用座位。如果 Nessie 显示没有可用座位，请取消未使用的邀请或联系支持人员获取更多座位。",
+      "如果发送或重新发送需要付款，请按照邀请中显示的下一步操作。组织所有者或管理员可以打开 <strong>Credits and billing</strong>，完成付款，然后返回并再次发送邀请。"
     ]
   },
   "credits": {
     "title": "预付使用费用",
     "text": [
-      "使用由 Nessie 支付费用的 AI、研究等服务前，请先购买点数。已保存的银行卡和免费席位均不包含点数。没有点数时，不会开始新的付费任务。补充点数后也不会自动重试。电话号码需要单独的付费订阅。由您自己的账户支付费用的浏览器和本地模型仍采用独立的付费方式。",
-      "额度用完后，所有人都会看到同一条消息：组织的 token 已用完，需要充值。组织所有者和管理员还会看到一个前往账单页面的按钮；其他人则会被提示联系所在团队的管理员。"
+      "Credits 用于支付计量工作，例如 AI 和云浏览器。在开始付费工作前，请检查 <strong>Credit balance</strong>。电话号码有独立的订阅。你自己的提供商账户和本地模型保留各自的资金。",
+      "当 credits 用尽时，需要 credits 的工作会暂停。在提供的地方使用 <strong>Ask for credits</strong> 来通知计费管理员，或联系你的团队管理员。一旦 credits 可用，请自己重试该操作。"
+    ]
+  },
+  "topUp": {
+    "title": "购买 Buy credits 或设置 automatic top-up",
+    "steps": [
+      "在 <strong>Credits and billing</strong> 中，按下 <strong>Buy credits</strong> 并选择可用的报价。",
+      "在浏览器中完成结账。Nessie 确认支付后，在重试工作前检查 <strong>Credit balance</strong>。",
+      "在可用时，打开 <strong>Automatic top-up</strong>，选择何时添加 credits、添加多少以及月度上限。"
+    ],
+    "after": [
+      "如果报价发生变化，按下 <strong>Review updated options</strong> 并再次选择。如果 automatic top-up 停止，检查支付方式和 billing alert 以查看下一步。"
+    ]
+  },
+  "history": {
+    "title": "查看账单周期或下载发票",
+    "steps": [
+      "打开 <strong>Credits and billing</strong> → <strong>Billing history</strong>.",
+      "按下 <strong>View billing cycles</strong>，打开该月，查看该周期的订阅费用、用量和 credits.",
+      "对于支付记录和法律文件，按下 <strong>Invoices and payments</strong>. 选择一个 <strong>Charge month</strong>，打开 <strong>View invoice</strong>，并在可用时按下 <strong>Download legal invoice PDF</strong>."
+    ],
+    "after": [
+      "如果历史仍在核对中，按下 <strong>Refresh history</strong> 再次检查. 如果你看到分别的 <strong>Live billing</strong> 和 <strong>Sandbox · test payments</strong> 历史，选择你需要的那一项."
+    ]
+  },
+  "addOns": {
+    "title": "管理订阅和附加项",
+    "text": [
+      "当 <strong>Subscriptions & add-ons</strong> 出现在 <strong>Credits and billing</strong> 中时，组织所有者和管理员可以查看可用的报价和当前订阅。如果你选择取消附加项，请查看 <strong>Ends</strong>，然后按 <strong>Confirm cancellation</strong>。"
     ]
   },
   "recovery": {
     "title": "恢复访问",
     "text": [
-      "从账户菜单或铃铛图标打开“提醒”，查看免费试用提醒、付款截止日期和额度警告。",
-      "账单管理员可查看付款详情和截止时间；其他成员会被提示联系组织管理员。截止时间过后，在席位付款完成前，组织内所有人都无法使用 Nessie。账单页面和退出登录仍可使用。完成付款后重新检查，再重试原来的操作。",
-      "即使访问已暂停，打开或重新加载团队地址仍可进入提示页面和“积分与账单”。"
+      "从账户菜单打开 <strong>Alerts</strong>，或使用铃铛查看试用提醒、付款截止日期和信用警告。",
+      "如果订阅未付款且访问已暂停，请打开团队的地址以查看通知。团队的工作已保存。如果你管理账单，请按照显示的操作进行，例如 <strong>Update payment method</strong> 或 <strong>Approve payment</strong>。按 <strong>Check again</strong>，并在访问恢复后返回工作。",
+      "如果你不管理账单，请让组织所有者或管理员恢复访问。"
     ]
   }
 }
