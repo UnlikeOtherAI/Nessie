@@ -92,7 +92,6 @@
           "when": "Cada dilluns · 08:00",
           "chores": {
             "report": "Informe setmanal a #leadership",
-            "invoices": "Reclamar les factures impagades",
             "roadmap": "Actualitzar el document del full de ruta"
           },
           "chip": "Fet per a la setmana 38 · propera execució d’aquí a 7 dies"

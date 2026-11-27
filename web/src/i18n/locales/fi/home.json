@@ -92,7 +92,6 @@
           "when": "Joka maanantai · 08.00",
           "chores": {
             "report": "Viikkoraportti kanavalle #leadership",
-            "invoices": "Muistutus maksamattomista laskuista",
             "roadmap": "Päivitä tiekartta-dokumentti"
           },
           "chip": "Viikko 38 hoidettu · seuraava ajo 7 päivän päästä"

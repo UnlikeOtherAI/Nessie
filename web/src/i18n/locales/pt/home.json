@@ -88,7 +88,6 @@
           "when": "Todas as segundas-feiras · 08:00",
           "chores": {
             "report": "Relatório semanal para #leadership",
-            "invoices": "Cobrar faturas em atraso",
             "roadmap": "Atualizar o documento do roteiro"
           },
           "chip": "Concluído para a semana 38 · próxima execução daqui a 7 dias"

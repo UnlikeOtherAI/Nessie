@@ -63,9 +63,9 @@
       },
       "finance": {
         "label": "Finance",
-        "title": "Close the books without the late nights.",
-        "summary": "Overdue invoices chased every week, in your tone.",
-        "stages": ["Monday check", "Finds overdue", "Drafts reminders", "You approve", "Money comes in"]
+        "title": "Review overdue invoices",
+        "summary": "Attach a Finance export to review overdue invoices and draft reminders.",
+        "stages": ["Attach the export", "Finds overdue", "Drafts reminders"]
       },
       "operations": {
         "label": "Operations",

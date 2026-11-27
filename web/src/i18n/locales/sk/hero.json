@@ -63,9 +63,9 @@
       },
       "finance": {
         "label": "Financie",
-        "title": "Uzávierka bez nočných.",
-        "summary": "Faktúry po splatnosti sa urgujú každý týždeň, vo vašom tóne.",
-        "stages": ["Pondelková kontrola", "Nájde neuhradené", "Napíše upomienky", "Vy schválite", "Peniaze dorazia"]
+        "title": "Skontrolujte faktúry po splatnosti",
+        "summary": "Priložte export z Financií, aby ste mohli skontrolovať faktúry po splatnosti a pripraviť návrhy upomienok.",
+        "stages": ["Priložte export", "Nájde neuhradené", "Napíše upomienky"]
       },
       "operations": {
         "label": "Prevádzka",

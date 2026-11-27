@@ -88,7 +88,6 @@
           "when": "Every Monday · 08:00",
           "chores": {
             "report": "Weekly report to #leadership",
-            "invoices": "Chase unpaid invoices",
             "roadmap": "Update the roadmap doc"
           },
           "chip": "Done for week 38 · next run in 7 days"

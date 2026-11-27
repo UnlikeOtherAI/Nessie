@@ -101,15 +101,9 @@
       },
       "finance": {
         "label": "Financa",
-        "title": "Mbyllni librat pa netë pa gjumë.",
-        "summary": "Faturat e vonuara ndiqen çdo javë, me tonin tuaj.",
-        "stages": [
-          "Kontrolli i së hënës",
-          "Gjen të vonuarat",
-          "Harton kujtesat",
-          "Ju miratoni",
-          "Hyjnë paratë"
-        ]
+        "title": "Shqyrtoni faturat e vonuara",
+        "summary": "Bashkëngjitni një skedar të eksportuar nga Financa për të shqyrtuar faturat e vonuara dhe për të hartuar kujtesa për pagesë.",
+        "stages": ["Bashkëngjitni skedarin", "Gjen të vonuarat", "Harton kujtesat"]
       },
       "operations": {
         "label": "Operacione",
