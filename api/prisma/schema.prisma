@@ -1806,6 +1806,7 @@ model UoaTeamSwitchIntent {
 
 model Organization {
   financeCashBooks FinanceCashBook[]
+  financeGeneralLedgerBooks FinanceGeneralLedgerBook[]
   mandatoryActions MandatoryActionRequirement[]
   nessieCalendars NessieCalendar[]
   personalAssistantPortraits PersonalAssistantPortrait[]
@@ -3138,6 +3139,7 @@ model ProjectMember {
 
 model Team {
   financeCashBooks FinanceCashBook[]
+  financeGeneralLedgerBooks FinanceGeneralLedgerBook[]
   nessieCalendars NessieCalendar[]
   mailboxShareRequests MailboxShareRequest[]
   outboxMutations OutboxAgentMutation[]
@@ -19035,6 +19037,91 @@ model FinanceBooksPreparation {
 
 
 /// Cash accounts and associated expense evidence belong to the selected team.
+model FinanceGeneralLedgerBook {
+  id             String @id @default(uuid()) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId         String @map("team_id") @db.Uuid
+  currency       String @db.VarChar(3)
+  opensOn        DateTime @map("opens_on") @db.Date
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  team Team @relation(fields: [teamId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  operations FinanceGeneralLedgerOperation[]
+
+  @@unique([organizationId, teamId])
+  @@map("finance_gl_books")
+}
+
+model FinanceGeneralLedgerOperation {
+  id          String @id @default(uuid()) @db.Uuid
+  bookId      String @map("book_id") @db.Uuid
+  key         String @db.Uuid
+  sequence    BigInt
+  actorId     String @map("actor_id")
+  inputHash   String @map("input_hash") @db.Char(64)
+  action      String @db.VarChar(12)
+  journalKind String? @map("journal_kind") @db.VarChar(12)
+  memo        String? @db.VarChar(240)
+  effectiveOn DateTime? @map("effective_on") @db.Date
+  reversesId  String? @map("reverses_id") @db.Uuid
+  recordedAt  DateTime @default(now()) @map("recorded_at") @db.Timestamptz(3)
+  writerXid   String @default(dbgenerated("(pg_current_xact_id())::text")) @map("writer_xid")
+  book FinanceGeneralLedgerBook @relation(fields: [bookId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  reverses FinanceGeneralLedgerOperation? @relation("FinanceGlReversal", fields: [bookId, reversesId], references: [bookId, id], onDelete: Restrict, onUpdate: Restrict)
+  reversal FinanceGeneralLedgerOperation? @relation("FinanceGlReversal")
+  account FinanceGeneralLedgerAccount?
+  lines FinanceGeneralLedgerLine[]
+  sources FinanceGeneralLedgerSource[]
+
+  @@unique([bookId, id])
+  @@unique([bookId, key])
+  @@unique([bookId, sequence])
+  @@unique([bookId, reversesId])
+  @@index([bookId, effectiveOn, sequence])
+  @@map("finance_gl_operations")
+}
+
+model FinanceGeneralLedgerAccount {
+  id     String @id @db.Uuid
+  bookId String @map("book_id") @db.Uuid
+  code   String @db.VarChar(24)
+  name   String @db.VarChar(240)
+  kind   String @db.VarChar(10)
+  operation FinanceGeneralLedgerOperation @relation(fields: [bookId, id], references: [bookId, id], onDelete: Restrict, onUpdate: Restrict)
+  lines FinanceGeneralLedgerLine[]
+
+  @@unique([bookId, id])
+  @@unique([bookId, code])
+  @@map("finance_gl_accounts")
+}
+
+model FinanceGeneralLedgerLine {
+  bookId      String @map("book_id") @db.Uuid
+  operationId String @map("operation_id") @db.Uuid
+  position    Int
+  accountId   String @map("account_id") @db.Uuid
+  side        String @db.VarChar(6)
+  amount      Decimal @db.Decimal(21, 3)
+  operation FinanceGeneralLedgerOperation @relation(fields: [bookId, operationId], references: [bookId, id], onDelete: Restrict, onUpdate: Restrict)
+  account FinanceGeneralLedgerAccount @relation(fields: [bookId, accountId], references: [bookId, id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([operationId, position])
+  @@index([bookId, accountId, operationId])
+  @@map("finance_gl_lines")
+}
+
+model FinanceGeneralLedgerSource {
+  bookId      String @map("book_id") @db.Uuid
+  operationId String @map("operation_id") @db.Uuid
+  kind        String @db.VarChar(24)
+  sourceId    String @map("source_id") @db.Uuid
+  evidence    Json
+  operation FinanceGeneralLedgerOperation @relation(fields: [bookId, operationId], references: [bookId, id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([bookId, kind, sourceId])
+  @@index([bookId, operationId])
+  @@map("finance_gl_sources")
+}
+
 model FinanceCashBook {
   id             String @id @default(uuid()) @db.Uuid
   organizationId String @map("organization_id") @db.Uuid
