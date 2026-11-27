@@ -18,7 +18,7 @@
   },
   "access": {
     "title": "Samo pristup koji mu date",
-    "text": "Agent prema zadanim postavkama nema pristup ničemu osim vlastitim Nessie alatima. Uključujete aplikacije koje smije koristiti, smije li koristiti preglednik tima, računala na kojima može raditi i ima li adresu e-pošte. Svaki prekidač sprema se čim ga pritisnete, a <strong>Provjeri pristup</strong> jednostavnim riječima objašnjava čemu agent može pristupiti i zašto.",
+    "text": "Agent prema zadanim postavkama nema pristup ničemu izvan vlastitih Nessie alata. Uključujete aplikacije koje smije koristiti, smije li koristiti preglednik tima, računala na kojima smije raditi i treba li imati adresu e-pošte. Svaki se prekidač sprema čim ga pritisnete. Administratori sustava UnlikeOtherAI mogu upotrijebiti <strong>Provjeri pristup</strong> da bi saznali čemu agent može pristupiti i zašto.",
     "figureAlt": "Kartica Pristup agenta, otvorena iz njegove kartice Napredno, s prekidačem za svaki alat i aplikaciju",
     "link": "Pogledajte <guide>kako odabrati što smije koristiti</guide> i <browsers>agente s preglednicima</browsers>."
   },
