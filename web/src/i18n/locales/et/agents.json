@@ -18,7 +18,7 @@
   },
   "access": {
     "title": "Ainult sinu antud ligipääsud",
-    "text": "Vaikimisi pääseb agent ligi ainult Nessie enda tööriistadele. Lülita sisse rakendused, mida ta tohib kasutada, kas ta võib kasutada tiimi brauserit ja arvuteid ning kas tal on e-posti aadress. Muudatus salvestub kohe lülitit vajutades. <strong>Check access</strong> selgitab lihtsas keeles, millele agent ligi pääseb ja miks.",
+    "text": "Agent pääse üldjuhul peale Nessie’s own tööriistu mitte midagi. Teie lülitate sisse rakendused, mida see võib kasutada, kas see võib kasutada meeskonna brauserit, arvutid, millel see võib töötada ja kas see omab e-posti aadressi. Iga lüliti salvestub, kui te seda vajutate. UnlikeOtherAI süsteemiadministraatorid võivad kasutada <strong>Check access</strong>, et välja selgitada, mida agent saab ja miks.",
     "figureAlt": "Agendi Access-vahekaart, avatud vahekaardilt Täpsemalt, kus iga tööriista ja rakenduse jaoks on eraldi lüliti",
     "link": "Vaata, kuidas <guide>valida, mida agent kasutada võib</guide> ja kuidas <browsers>agendid brausereid kasutavad</browsers>."
   },

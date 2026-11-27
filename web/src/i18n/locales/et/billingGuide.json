@@ -1,30 +1,70 @@
 {
+  "access": {
+    "title": "Kes näeb arveldust",
+    "text": [
+      "Ava <strong>Admin</strong> → <strong>Credits and billing</strong> või järgi arvelduslinki teatises või juurdepääsuteates.",
+      "Organisatsiooni omanikud ja administraatorid näevad organisatsiooni kõigi meeskondade arvet, krediite, tellimusi ja maksete ajalugu. Kui haldad ainult meeskonda, lülitu sellele meeskonnale ja ava <strong>Credits and billing</strong>, et näha selle <strong>Team usage</strong>-it. Ainult organisatsiooni arveldushaldurid näevad ühist saldot või saavad makseid teha."
+    ]
+  },
   "setup": {
     "title": "Arvelduse seadistamine",
-    "text": [
-      "Avage haldusmenüüs Credits & billing või järgige juurdepääsuteadet. Organisatsiooni omanik või arvelduse haldaja valib piirkonna, vaatab tavapaketi üle ja lisab kaardi."
+    "steps": [
+      "Organisatsiooni omaniku või administraatorina ava <strong>Credits and billing</strong>. Kui küsitakse, määra <strong>Billing region</strong>. See määrab valuuta ja seda ei saa hiljem muuta.",
+      "Kontrolli jaotist <strong>Your plan</strong>, et näha hinda, mida arveldatakse eraldi ja milliseid toiminguid saad teha. Kui küsitakse <strong>Seats to purchase</strong>, sisesta enne jätkamist kohtade arv.",
+      "Kaardi lisamiseks või makse kinnitamiseks järgi saadaolevat maksetoimingut. Naasmisel oota, kuni Nessie makse üle kontrollib. Kui vaja uut kontrolli, kasuta <strong>Check again</strong>."
+    ],
+    "after": [
+      "Kui kasutad Nessie App Store'i versiooni, ava maksete tegemiseks oma meeskond veebibrauseris."
     ]
   },
   "seats": {
     "title": "Kohad ja kutsed",
     "text": [
-      "Uued organisatsioonid ja tasuta paketilt tasulisele üleminejad saavad praegustele liikmetele 7 päeva tasuta kohti. Uue inimese kutsumine lõpetab selle perioodi: enne kutse saatmist tuleb tasuda kõik kohad, ka uus. Tasulises paketis võetakse uue koha eest tasu kutse saatmisel. Pärast ootel kutse eest maksmist saatke see uuesti. Vastuvõtmise eest uut tasu ei võeta.",
-      "Kui kutse uuesti saatmine nõuab makset, jääb dialoog avatuks ja näitab järgmist sammu. Organisatsiooni omanik või administraator saab avada krediidi ja arvelduse, tasuda ning naasta kutset uuesti saatma. Kui konkreetset põhjust ei kuvata, kontrollige enne kutse uuesti saatmist jaotises Krediit ja arveldamine arveldusseadistust ning vajalikke toiminguid."
+      "Kohtade nõuded sõltuvad paketist. Fikseeritud kohtadega paketis võib kutse vajada vaba kohta. Kui Nessie ütleb, et kohti pole, tühista kasutamata kutse või võta lisakohtade saamiseks ühendust toega.",
+      "Kui saatmiseks või uuesti saatmiseks on vaja makset, järgi kutsel näidatud järgmist sammu. Organisatsiooni omanik või administraator saab avada <strong>Credits and billing</strong>, makse lõpetada, naasta ja kutse uuesti saata."
     ]
   },
   "credits": {
     "title": "Ettemakstud kasutus",
     "text": [
-      "Ostke krediiti enne AI, uurimistöö ja teiste Nessie makstavate teenuste kasutamist. Salvestatud kaart ega tasuta kohad ei sisalda krediiti. Krediidita uut tasulist tööd ei alustata. Krediidi lisamine ei proovi seda automaatselt uuesti. Telefoninumbrid vajavad eraldi tasulist tellimust. Teie enda kontolt tasutavad brauserid ja kohalikud mudelid säilitavad eraldi rahastuse.",
-      "Kui krediidid saavad otsa, näevad kõik sama teadet: organisatsioonil on tokenid otsas ja neid tuleb juurde laadida. Organisatsiooni omanikud ja administraatorid saavad ka nupu arvelduse juurde; kõigil teistel palutakse pöörduda oma meeskonna administraatori poole."
+      "Krediidid tasuvad mõõdetud töö eest, näiteks AI ja pilvebrauserid. Enne tasulise töö alustamist kontrolli <strong>Credit balance</strong>-i. Telefoninumbritele kehtib eraldi tellimus. Sinu enda teenusepakkujakontod ja kohalikud mudelid kasutavad oma rahastust.",
+      "Kui krediidid otsa saavad, peatub krediite vajav töö. Kasuta võimaluse korral valikut <strong>Ask for credits</strong>, et teavitada arveldushaldurit, või võta ühendust meeskonna administraatoriga. Kui krediite on saadaval, korda toimingut ise."
+    ]
+  },
+  "topUp": {
+    "title": "Osta krediite või seadista automaatne lisamine",
+    "steps": [
+      "Valikus <strong>Credits and billing</strong> vajuta <strong>Buy credits</strong> ja vali saadaolev pakkumine.",
+      "Lõpeta ost brauseris. Pärast Nessie makse kinnitamist kontrolli enne töö kordamist <strong>Credit balance</strong>-i.",
+      "Kui see on saadaval, ava <strong>Automatic top-up</strong>, et valida, millal krediite lisada, kui palju lisada ja milline on kuupiir."
+    ],
+    "after": [
+      "Kui pakkumine muutub, vajuta <strong>Review updated options</strong> ja vali uuesti. Kui automaatne lisamine peatub, kontrolli makseviisi ja arveldusteatist, et leida järgmine samm."
+    ]
+  },
+  "history": {
+    "title": "Vaata arveldustsüklit või laadi arve alla",
+    "steps": [
+      "Ava <strong>Credits and billing</strong> → <strong>Billing history</strong>.",
+      "Vajuta <strong>View billing cycles</strong> ja ava kuu, et näha selle perioodi tellimustasusid, kasutust ja krediite.",
+      "Maksete kirjete ja juriidiliste dokumentide jaoks vajuta <strong>Invoices and payments</strong>. Vali <strong>Charge month</strong>, ava <strong>View invoice</strong> ja vajuta võimaluse korral <strong>Download legal invoice PDF</strong>."
+    ],
+    "after": [
+      "Kui ajalugu alles koondatakse, vajuta uuesti kontrollimiseks <strong>Refresh history</strong>. Kui näed eraldi ajalugu <strong>Live billing</strong> ja <strong>Sandbox · test payments</strong>, vali vajalik."
+    ]
+  },
+  "addOns": {
+    "title": "Halda tellimusi ja lisasid",
+    "text": [
+      "Kui <strong>Credits and billing</strong>-is kuvatakse <strong>Subscriptions & add-ons</strong>, saavad organisatsiooni omanikud ja administraatorid vaadata saadaolevaid pakkumisi ja praeguseid tellimusi. Kui valid lisa tühistamise, kontrolli välja <strong>Ends</strong> ja vajuta <strong>Confirm cancellation</strong>."
     ]
   },
   "recovery": {
     "title": "Juurdepääsu taastamine",
     "text": [
-      "Prooviperioodi meeldetuletuste, maksetähtaegade ja krediidihoiatuste nägemiseks avage konto menüüst või kellaikooni kaudu teavitused.",
-      "Arvelduse haldajad näevad makseandmeid ja tähtaegu; teistel liikmetel palutakse võtta ühendust organisatsiooni administraatoriga. Pärast tähtaega ei saa keegi organisatsioonis Nessiet kasutada, kuni kohad on tasutud. Arveldus ja väljalogimine jäävad avatuks. Tasuge, kontrollige uuesti ja korrake algset toimingut.",
-      "Ka peatatud juurdepääsu korral saab meeskonna aadressi avades või uuesti laadides teate ning krediidi ja arvelduse lehele."
+      "Ava kontomenüüst <strong>Alerts</strong> või kasuta kella, et näha prooviperioodi meeldetuletusi, maksetähtaegu ja krediidihoiatusi.",
+      "Kui tellimus on tasumata ja juurdepääs peatatud, ava teateni jõudmiseks oma meeskonna aadress. Meeskonna töö on salvestatud. Kui haldad arveldust, järgi näidatud toimingut, näiteks <strong>Update payment method</strong> või <strong>Approve payment</strong>. Vajuta <strong>Check again</strong> ja naase töö juurde, kui juurdepääs on taastatud.",
+      "Kui sa arveldust ei halda, palu organisatsiooni omanikul või administraatoril juurdepääs taastada."
     ]
   }
 }

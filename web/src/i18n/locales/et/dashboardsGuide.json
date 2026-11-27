@@ -69,7 +69,6 @@
     "after": [
       "Paigutus salvestub iga lohistamise või suuruse muutmise lõpus: pealkirja all olev rida ütleb <strong>Salvestan…</strong>, siis <strong>Salvestatud</strong>. <strong>Valmis</strong> lahkub ainult muutmisest, nii et ei ole midagi salvestada ega loobuda. Kui keegi teine muutis armatuurlauda, kui sina seda korraldasid, ütleb rida <strong>Keegi teine uuendas just nüüd</strong> ja armatuurlaud laaditakse uuesti koos tema muudatusega.",
       "Armatuurlaud hoiab eraldi paigutust laiale, keskmisele ja telefoni laiusega ekraanile. Korraldad selle, mida vaatad.",
-      "<strong>Ajalugu</strong> avab <strong>Versioonid</strong>, armatuurlaua muudatuste loendi: millal iga tehti, mis muutus ja kas agent selle tegi. Üks ümberkorraldamise seanss loeb üheks versiooniks. Loend on salvestus; sellel ei ole nuppu varasemasse versiooni tagasi minemiseks.",
       "Vestluse kõrval avatud armatuurlauda korraldatakse samamoodi, nupuga <strong>Muuda paigutust</strong> ja <strong>Valmis</strong>."
     ]
   },
@@ -141,8 +140,7 @@
       "Armatuurlaud kuulub ühele projektile. Projekti liikmed ning organisatsiooni omanikud ja administraatorid saavad seda ja selle vestlust avada. Keegi teisest meeskonnast ei näe seda.",
       "Armatuurlaua muutmine on selle inimese asi, kes selle lõi, ja organisatsiooni omanike ning administraatorite oma.",
       "Kui projekt arhiveeritakse, saab selle armatuurlaudu ikka lugeda, kuid keegi ei saa neid muuta ja need säilitavad andmed, mis neil oli, kuni projekt taastatakse.",
-      "Armatuurlaud ehitatakse ainult kaheksast vidinatüübist. See ei saa käivitada kohandatud koodi, laadida sisse teist veebilehte ega võtta enda värve ja stiili; värvid tulevad Nessie enda komplektist.",
-      "Armatuurlaua kustutamiseks vali <strong>Muuda</strong>, seejärel <strong>Kustuta armatuurlaud</strong> ja kinnita. See kustutab armatuurlaua jäädavalt, selle jagatud vestluse ja ajastatud uuendused. Nupp on olemas ainult inimestele, kes tohivad seda kustutada."
+      "Armatuurlaud ehitatakse ainult kaheksast vidinatüübist. See ei saa käivitada kohandatud koodi, laadida sisse teist veebilehte ega võtta enda värve ja stiili; värvid tulevad Nessie enda komplektist."
     ]
   },
   "figures": {
@@ -154,5 +152,25 @@
       "alt": "Sama Reliability armatuurlaud telefonis, ühes veerus: märkus, siis numbrikaardid veasündmustele ja kokkujooksmistele, igaühel oma trendijoonega, ning avatud probleemidele ja väljaannetele koos vigadega.",
       "caption": "Telefonis asetuvad vidinad üheks veeruks."
     }
+  },
+  "versions": {
+    "title": "Kontrolli, mis armatuurlaual muutus",
+    "steps": [
+      "Ava armatuurlaud ja vali <strong>History</strong>.",
+      "Kontrolli jaotises <strong>Versions</strong>, millal armatuurlaud muutus, mis muutus ja kas muudatuse tegi agent."
+    ],
+    "after": [
+      "Üks vidinate liigutamise või suuruse muutmise seanss kuvatakse ühe versioonina. Paigutuse uuesti muutmiseks kasuta valikut <strong>Edit</strong>."
+    ]
+  },
+  "deleteDashboard": {
+    "title": "Kustuta armatuurlaud",
+    "steps": [
+      "Ava armatuurlaud ja vali <strong>Edit</strong>.",
+      "Vali <strong>Delete dashboard</strong> ja kinnita."
+    ],
+    "after": [
+      "Seda toimingut näevad ainult need, kellel on armatuurlaua kustutamise õigus. Kustutamine eemaldab jäädavalt armatuurlaua, selle jagatud vestluse ja ajastatud uuendused."
+    ]
   }
 }

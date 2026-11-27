@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computer ühendab sinu kontrollitava arvuti Nessiega. Paigalda see selle operatsioonisüsteemi konto all, mille failid ja programmid see peaks kasutama.",
+  "intro": "Paigalda Nessie Computer masinasse, mis töö ära teeb, selle konto alla, kellele kuuluvad kasutatavad kaustad ja programmid. See ühendub sinu Nessie meeskonnaga. Nessie platvormi enda hostimine on eraldi ettevõtte seadistus.",
   "downloads": "Allalaadimised",
   "guide": "Nessie Computeri paigaldamine",
   "macos": {
@@ -9,19 +9,53 @@
   },
   "windows": {
     "heading": "Nessie Computer Windowsile",
-    "body": "Vajab Windows 10 22H2 või uuemat, x64. Avage MSI, kinnitage paigaldus ja avage Nessie Computer menüüst Start. Ikoon võib olla teavitusala peidetud ikoonide seas."
+    "body": "Vajab Windows 10 versiooni 22H2 või uuemat ja x64-arhitektuuri. Ava MSI ja kontrolli enne kinnitamist, et avaldaja on UnlikeOtherAI s.r.o. Ava Nessie Computer menüüst Start. Selle ikoon võib asuda teavitusalal peidetud ikoonide all."
   },
-  "linux": "Laadi väljalasete lehelt alla sobiv Linuxi pakett ja käivita käsk kaustas, kuhu selle salvestasid.",
+  "linux": "Laadi alla x64-pakett ja käivita käsk kaustast, kuhu selle salvestasid. Linuxi seadistus kasutab käsurida.",
   "debianHeading": "Debian ja Ubuntu",
   "fedoraHeading": "Fedora",
-  "linuxServices": "Linuxi taustateenused vajavad systemd-d. Paketid sisaldavad käitusaega; APT või DNF paigaldab sõltuvustena Gitti ja tmuxi.",
+  "linuxServices": "Fedora puhul kasuta x64 RPM-i. Linuxi taustateenused vajavad systemd-d. Paketid sisaldavad käituskeskkonda ning APT või DNF paigaldab Giti ja tmuxi.",
   "cli": "Pärast paigaldamist ava uus terminal ja kontrolli käsku.",
   "pair": {
     "heading": "Ühenda meeskond",
-    "intro": "Lisage arvuti rakenduses kuvatud koodi abil soovitud Nessie meeskonda. Kontrollige õigusi enne agentide töö alustamist. Kohandatud aadressiga ettevõtteserveri puhul kopeerige aadress jaotisest Haldus › Arvutid.",
-    "permissions": "Uus meeskond võib käivitada UnlikeOtherAI, Claude Code'i, Codexi ja T3 Code'i rakendusi; iga muu programm küsib sinult enne arvutis, kus vastad Luba üks kord, Luba alati või Ära luba. Iga arvutisse paigaldatud kohalik rakendus on kasutatav, kui sa seda välja ei lülita. Kaustad, programmid, veebilehed ja kohalikud rakendused seatakse ainult selles arvutis, jaotises Ligipääs, ega saa Nessie neid muuta. Nessie otsustab, millised inimesed ja agendid meeskonnas seda kasutada tohivad. Muudatused jõustuvad kohe, ilma taaskäivitamata.",
+    "intro": "Logi Nessiesse sisse ja vali meeskond, mida soovid ühendada. Kui sinu organisatsioon hostib Nessiet, ava serveri aadressi jaoks <strong>Admin</strong> › <strong>Computers</strong> › <strong>Add a computer</strong>.",
+    "permissions": "Vali Nessie Computeris meeskond ja ava <strong>Access</strong>. Lisa agentide vajaminevad kaustad jaotises <strong>Folders</strong>. Jaotises <strong>Programs</strong> kasuta valikut <strong>Only these programs</strong>, et piirata programme, mis sinu kontona käivituvad. Kontrolli selle meeskonna jaoks ka jaotisi <strong>Websites</strong> ja <strong>Local apps</strong>. Käsureal kasuta allolevaid juurdepääsukäske. Nessies otsusta arvuti vahekaartidel <strong>People</strong> ja <strong>Agents</strong>, kes seda kasutada saab.",
     "next": "Järgmiseks anna sellele tööd: <development>Arendus</development> näitab, kuidas lasta agendil arvutit kasutada, saata sellele pileteid ja vastata selle kodeerimise seanssidele. Agentide käitamiseks Codexil, Claude Code'il või seal majutataval mudelil vaata <localModels>tehisintellekti mudelid oma arvutites</localModels>.",
-    "recovery": "Sama meeskonna uuesti lisamisel säilivad selle olemasolev ühendus ja õigused. Tühistamine viiakse automaatselt lõpule, kui ühendus taastub. Windowsis tuvastatakse npm-i kaudu installitud Claude Code ja Codex automaatselt."
+    "steps": [
+      "Macis või Windowsis ava Nessie Computer ja vali <strong>Add another team</strong>. Kopeeri kaheksakohaline kood. Organisatsiooni enda serveri puhul vali esmalt <strong>Own Nessie server</strong> ja sisesta selle aadress. Linuxis käivita allolev käsk.",
+      "Ava Nessies <strong>Admin</strong> › <strong>Computers</strong> ja vali <strong>Add a computer</strong> või vali ühendamisdialoogis <strong>Open Nessie to finish</strong>.",
+      "Sisesta kood ja vali <strong>Continue</strong>. Kontrolli arvuti nime ja valitud meeskonda ning vali <strong>Connect</strong>. Kood töötab ühe korra ja aegub kümne minuti pärast. Aegumise korral vali Nessie Computeris <strong>Get a new code</strong>.",
+      "Hoia Nessie Computer avatuna ja masin ärkvel, kuni Nessie ühendust testib. Kui näed teadet <strong>Computer connected</strong>, vaata näidatud kaustad ja programmid üle."
+    ],
+    "desktop": "Kui Windowsi või Linuxi Nessie Desktopi paigaldusvahekaart pakub valikut <strong>Connect this computer</strong>, vali see kasutatava masina ühendamiseks."
   },
-  "startupHeading": "Käivitamine, olek ja uuendused"
+  "startupHeading": "Käivitamine, olek ja uuendused",
+  "reconnect": {
+    "title": "Too arvuti uuesti võrku",
+    "text": [
+      "Ava Nessies <computers>Computers</computers> ja vali masin. Kontrolli selle olekut ja viimast nähtavaloleku aega."
+    ],
+    "terms": [
+      {
+        "term": "Võrguühenduseta",
+        "meaning": "Ärata arvuti, kontrolli võrguühendust ja ava Nessie Computer. Vali mõjutatud meeskond. Kui kuvatakse <strong>Paused</strong>, vali <strong>Resume</strong>. Kui Nessie Computer palub <strong>Connect again</strong>, järgi seda juhist. Linuxis kasuta <code>nessie-computer status</code>."
+      },
+      {
+        "term": "Välja lülitatud",
+        "meaning": "Ava Nessies <strong>Turn off or remove</strong> ja vali <strong>Turn on</strong>. Kui arvuti peatati kohapeal, jätka seda masinas."
+      },
+      {
+        "term": "Ühendus katkestatud",
+        "meaning": "Ühenda masin uuesti. Eelmist ühendust ja selle õigusi ei saa jätkata."
+      },
+      {
+        "term": "Probleem",
+        "meaning": "Ava mõjutatud masinas Nessie Computer ja loe selle meeskonna teadet. Kui kohalike seadete muutmine ebaõnnestus, kasuta küsimise korral <strong>Try again</strong>."
+      }
+    ],
+    "after": [
+      "Kui lisad juba ühendatud meeskonna, avab Nessie Computer selle olemasoleva ühenduse ja säilitab õigused. Kui tühistad ühendamise võrguühenduseta olekus, võid dialoogi sulgeda. Tühistamine lõpetatakse ühenduse taastumisel."
+    ]
+  },
+  "startup": "Macis ja Windowsis kasuta <strong>Settings</strong> › <strong>Open Nessie Computer when I log in</strong>, kui soovid, et see käivituks sisselogimisel. <strong>Restart a team if it stops</strong> taaskäivitab katkenud ühenduse. Peatatud meeskond jääb pausile, kuni jätkad seda."
 }
