@@ -1,0 +1,28 @@
+{
+  "intro": "Íocann custaiméir cuid de shonrasc, agus ansin eisíonn tú nóta creidmheasa. Cé mhéad atá fós dlite sula seolann tú meabhrúchán? Oscail an sonrasc in Airgeadas chun an íocaíocht, an nóta creidmheasa agus an t-iarmhéid a fhágann siad a fheiceáil.",
+  "rollout": "Tá Airgeadas i rollúchán teoranta. Má tá rochtain agat, roghnaigh do fhoireann agus oscail Airgeadas. Is iad do chearta a chinneann cé de thaifeadtaí na foirne sin is féidir leat a fheiceáil agus a athrú.",
+  "example": {
+    "title": "Bain triail as sonrasc samplach",
+    "invoice": "Méid an tsonraisc",
+    "entries": "Cuir san iarmhéid",
+    "payment": "Íocaíocht faighte",
+    "credit": "Nóta creidmheasa",
+    "balance": "Fós dlite"
+  },
+  "receipts": {
+    "title": "Faigh an admháil taobh thiar de chaiteachas",
+    "text": "Tá taifead déanta cheana ag comhoibritheoir ar thicéad traenach. Nasc an admháil leis an gcaiteachas sin, agus fanann an bunchomhad leis an iontráil. Má uaslódálann duine an comhad céanna arís, is féidir leo an chóip shábháilte a oscailt. Maidir le sonrasc soláthraí a íoctar i ndíolaíochtaí, oscail an sonrasc chun gach íocaíocht agus an méid atá fós le híoc a fheiceáil."
+  },
+  "bank": {
+    "title": "Cuir na leabhair i gcomhréir leis an ráiteas bainc",
+    "text": "Iompórtáil comhad CSV an bhainc agus cuir a línte i gcomhoiriúnacht leis na hidirbhearta i do chuntas airgid. Nuair a bhíonn na hiarmhéideanna cothrom agus nuair a bhíonn na línte cuntasaithe, is féidir leat an ráiteas a dhúnadh. Má thagann ceartú ar ball, athoscail é le fáth. Maireann an dúnadh roimhe sin sa stair."
+  },
+  "schedules": {
+    "title": "Socraigh cathain a thaifeadfar cíos na míosa seo chugainn",
+    "text": "Cuireann sceideal an cíos faoi athbhreithniú ar an dáta dlite. Seiceálann duine éigin ar an bhfoireann an iontráil agus deimhníonn sé í sula n-athraíonn iarmhéid an chuntais. Nuair a bheidh an tréimhse réidh, sábháil tuarascáil dháta don chuntasóir. Fanann a figiúirí mar atá nuair a íoslódálann tú arís é."
+  },
+  "start": {
+    "text": "Is féidir leat ceist a chur ar Chúntóir Nessie faoin gcaoi tasc a dhéanamh ó leathanach Airgeadais. Treoraíonn an <guide>treoir Airgeadais na foirne</guide> tú tríd na hadmhálacha, na cuntais, an comhchuibhiú agus na sceidil.",
+    "cta": "Fiafraigh faoi rochtain ar Airgeadas"
+  }
+}

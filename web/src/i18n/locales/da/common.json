@@ -95,6 +95,9 @@
         "industries": {
           "label": "Brancher",
           "summary": "Escape rooms, restauranter, arkitekter, håndværkere, bryggerier og mange flere."
+        },
+        "teamFinance": {
+          "label": "Teamøkonomi"
         }
       }
     },
@@ -150,7 +153,8 @@
       "support": "Kundesupport",
       "sharedDocuments": "Delte dokumenter",
       "employees": "Digitale medarbejdere",
-      "industries": "Brancher"
+      "industries": "Brancher",
+      "teamFinance": "Teamøkonomi"
     },
     "documentation": {
       "title": "Dokumentation"
