@@ -3,7 +3,8 @@
     "title": "Mengelola keuangan tim",
     "text": [
       "Pilih tim Anda lalu buka <strong>Keuangan</strong> di navigasi utama. Setiap tim memiliki catatannya sendiri. Akses Anda dalam tim tersebut menentukan apa yang dapat Anda lihat dan ubah.",
-      "<strong>Demo dengan contoh data</strong> adalah tur 547 layar dengan data fiktif. Di buku kas tim, Anda mencatat uang yang sudah berpindah. Bahkan entri transfer hanya mencatat perpindahan dalam pembukuan Anda."
+      "<strong>Demo dengan contoh data</strong> adalah tur 547 layar dengan data fiktif. Di buku kas tim, Anda mencatat uang yang sudah berpindah. Bahkan entri transfer hanya mencatat perpindahan dalam pembukuan Anda.",
+      "Jika program yang terhubung meminta perubahan kepemilikan pembukuan Xero, buka <strong>Aplikasi</strong> › <strong>Xero</strong> › <strong>Ringkasan</strong>. Pilih koneksi tim dan periksa organisasi Xero, lalu konfirmasi atau tolak permintaan. Keuangan Nessie dapat digunakan tanpa Xero."
     ],
     "items": [
       "<financeClientBalance>Periksa saldo klien</financeClientBalance>",

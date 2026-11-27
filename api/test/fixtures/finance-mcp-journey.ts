@@ -14,12 +14,14 @@ import { attributionFromActorContext, type HumanAuthorityAdmission, type HumanAu
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { nativeReadFixture } from '../finance-native-read.fixture.js'
 import { createFinanceHumanAuthority } from '../finance-authority.fixture.js'
+import { seedPairedBooks } from '../finance-books-paired-fixture.js'
 import { createMcpFinanceRuntime } from '../../src/mcp/finance-runtime.js'
 import { createRequestHelpers } from '../../src/lib/request-helpers.js'
 import { registerGlobalAuthHook } from '../../src/lib/global-auth-hook.js'
 import { requireSuperAdmin } from '../../src/lib/super-admin.js'
 import { sendApiError } from '../../src/lib/api.js'
 import { registerFinanceCashRoutes } from '../../src/routes/finance-cash.js'
+import { registerFinanceBooksRoutes } from '../../src/routes/finance-books.js'
 import { registerFinanceClientRoutes } from '../../src/routes/finance-clients.js'
 import { financeReviewedFor } from '../../src/routes/finance-native-composition.js'
 import { registerFinanceDraftRoutes } from '../../src/routes/finance-drafts.js'
@@ -66,7 +68,7 @@ const freePort = () => new Promise<number>((done, failed) => {
 
 type Cleanup = (work: () => unknown) => void
 
-type FinanceMcpFixtureOptions = { port?: number; browserOrigin?: string }
+type FinanceMcpFixtureOptions = { port?: number; browserOrigin?: string; withBooks?: true }
 
 const openCompanion = async (options: FinanceMcpFixtureOptions, after: Cleanup) => {
   assert.ok(financeMcpDbAvailable && new URL(process.env.DATABASE_URL!).hostname === loopback,
@@ -101,6 +103,16 @@ const openCompanion = async (options: FinanceMcpFixtureOptions, after: Cleanup) 
   for (const action of grants.finance_cash) await allow(team.id, 'finance_cash', action)
   for (const resourceType of Object.keys(grants) as (keyof typeof grants)[])
     for (const action of grants[resourceType]) await allow(sibling.id, resourceType, action)
+  const books = options.withBooks
+    ? await seedPairedBooks(prisma, org.id, team.id, userId, f.serviceDeps.encryptionKeyRing) : undefined
+  if (books) {
+    for (const teamId of [team.id, sibling.id]) {
+      for (const action of ['view', 'admin'] as const) await createPolicyRule(prisma, {
+        organizationId: org.id, scope: 'team', scopeId: teamId, resourceType: 'finance_books', action,
+        effect: 'allow', createdBy: userId, bindings: [{ actorType: 'user', actorId: userId }],
+      })
+    }
+  }
 
   // The sibling team is a second selected team with its own captured sign-in.
   const siblingSource = AuthorizedActionContextSchema.parse({ actor: actor.actor,
@@ -161,6 +173,7 @@ const openCompanion = async (options: FinanceMcpFixtureOptions, after: Cleanup) 
   const reviewed = financeReviewedFor(f.serviceDeps, files, { encryptionSecret: f.serviceDeps.encryptionKeyRing })
   if (options.browserOrigin) registerFinanceJourneyBrowser(app, f, session, port)
   registerFinanceCashRoutes(app, deps)
+  if (books) registerFinanceBooksRoutes(app, deps, books.service)
   registerFinanceClientRoutes(app, deps, f.service)
   registerFinanceDraftRoutes(app, deps, drafts)
   registerGeneralLedgerRoutes(app, deps)
@@ -240,7 +253,7 @@ const openCompanion = async (options: FinanceMcpFixtureOptions, after: Cleanup) 
     }
   }
 
-  return { origin, mcpUrl: origin + '/mcp', adminOrigin, organizationId: org.id, teamId: team.id,
+  return { origin, mcpUrl: origin + '/mcp', adminOrigin, organizationId: org.id, teamId: team.id, books,
     siblingTeamId: sibling.id, tokens, credentialIds, browserToken: session.token, person, accountId,
     supplierId, ledgerId: native.ledgerId, invoiceId: invoice.id, draftId: invoice.request.draftId,
     creditId: credit.id, settlementId: settlement.id, allocationId: allocation.id,

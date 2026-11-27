@@ -709,6 +709,16 @@
     "failed": "Impossible d’enregistrer l’accès."
   },
   "books": {
+    "requests": "Demandes de responsabilité comptable",
+    "reviewRequest": "Examiner la demande",
+    "requestDeclare": "Déclarer la responsabilité pour ces livres",
+    "requestRetire": "Mettre fin à la responsabilité pour ces livres",
+    "requestStatus": {
+      "completed": "Terminée",
+      "declined": "Refusée",
+      "cancelled": "Annulée",
+      "expired": "Expirée"
+    },
     "title": "Propriété de la comptabilité",
     "explanation": "Réservez cette comptabilité Xero aux données de vente de l’équipe sélectionnée.",
     "connectFirst": "Connectez un compte Xero, puis revenez ici pour examiner sa comptabilité.",

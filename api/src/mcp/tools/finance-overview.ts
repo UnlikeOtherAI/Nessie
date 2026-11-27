@@ -67,8 +67,8 @@ export const financeOperations = (): Operation[] => [
   person('invoice.email.send', 'invoicePreparation'),
   person('credit.email.send', 'creditPreparation'),
   person('settlement.review', 'settlements'),
-  person('books.declare', 'books'),
-  person('books.retire', 'books'),
+  { ...person('books.declare', 'books'), tool: 'nessie_finance_books_propose' },
+  { ...person('books.retire', 'books'), tool: 'nessie_finance_books_propose' },
 ]
 
 const recordId = z.string().uuid().optional()

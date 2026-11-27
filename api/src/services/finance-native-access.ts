@@ -15,6 +15,7 @@ import { isPairedFinanceHuman, pairedFinanceScopes } from './finance-paired-acce
 
 type Db = PrismaClient | Prisma.TransactionClient
 export type FinanceNativeRequirement =
+  | { resourceType: 'finance_books'; action: 'view' }
   | { resourceType: 'finance_issuer'; action: 'view' | 'admin' }
   | { resourceType: 'finance_invoice'; action: 'view' | 'create' | 'assign' | 'edit' }
   | { resourceType: 'finance_credit'; action: 'view' | 'create' }
@@ -32,6 +33,7 @@ export type FinanceNativeAdmissionOptions = {
   pairedPreparation?: boolean
 }
 const actions = {
+  finance_books: ['view'],
   finance_issuer: ['view', 'admin'], finance_invoice: ['view', 'create', 'assign', 'edit'],
   finance_credit: ['view', 'create'], finance_settlement: ['view', 'create', 'link', 'revoke'],
   finance_forecast: ['view', 'create'], finance_cash: FINANCE_CASH_POLICY_ACTIONS,
@@ -113,6 +115,7 @@ export const prepareFinanceNativeAccess = async (db: PrismaClient, source: Autho
   }) as FinanceNativeRequirement
   const agentId = source.actionContext.agentId
     ?? (source.actor.actorType === 'agent' ? source.actor.actorId : undefined)
+  if (agentId && input.resourceType === 'finance_books') return fail('disclosure_unrepresentable')
   if (source.actor.actorType === 'agent' && source.actionContext.agentId
     && source.actionContext.agentId !== source.actor.actorId) return fail('delegation_denied')
   const paired = isPairedFinanceHuman(source)
@@ -178,7 +181,8 @@ export const prepareFinanceNativeAccess = async (db: PrismaClient, source: Autho
           requireFinanceNativeSourceDelivery(original)
           return
         }
-        if (requirement.resourceType === 'finance_cash') return fail('disclosure_unrepresentable')
+        if (requirement.resourceType === 'finance_cash' || requirement.resourceType === 'finance_books')
+          return fail('disclosure_unrepresentable')
         requireFinanceNativeSourceDelivery(original, delivery)
         await recheckFinanceNativeSourceDelivery(client, delivery,
           financeNativeSourceBinding(original, runId!), requirement)

@@ -3,6 +3,7 @@ import { APPROVAL_ACTIONS, isFinanceProposalApprovalAction, type AuthorizedActio
   type FinanceProposalApprovalAction } from '@nessie/schemas'
 
 import { FinanceCashError } from './finance-cash/values.js'
+import { booksOwnershipProposals } from './finance-books/proposals.js'
 import { generalLedgerProposals } from './finance-general-ledger/proposals.js'
 import type { FinanceNativeRequirement } from './finance-native-access.js'
 import type { FinanceProposalGrantCheck } from './finance-proposals.js'
@@ -17,6 +18,8 @@ type FinanceProposalRegistration = {
 }
 
 const services: Partial<Record<FinanceProposalApprovalAction, FinanceProposalRegistration>> = {
+  [APPROVAL_ACTIONS.financeBooksDeclare]: booksOwnershipProposals.declare,
+  [APPROVAL_ACTIONS.financeBooksRetire]: booksOwnershipProposals.retire,
   [APPROVAL_ACTIONS.financeCashPostReceipt]: receiptPostingProposals,
   [APPROVAL_ACTIONS.financeGeneralLedgerSetup]: generalLedgerProposals.setup,
   [APPROVAL_ACTIONS.financeGeneralLedgerAccount]: generalLedgerProposals.account,

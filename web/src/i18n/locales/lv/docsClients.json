@@ -3,7 +3,8 @@
     "title": "Darbs ar komandas finansēm",
     "text": [
       "Izvēlieties savu komandu un galvenajā navigācijā atveriet <strong>Finanses</strong>. Katrai komandai ir savi ieraksti. Jūsu piekļuve šai komandai nosaka, ko varat redzēt un mainīt.",
-      "<strong>Demonstrācija ar piemēra ierakstiem</strong> ir 547 ekrānu apskate ar izdomātiem datiem. Komandas kasē reģistrējat naudu, kas jau ir pārvietota. Pat pārskaitījuma ieraksts tikai atspoguļo kustību jūsu grāmatās."
+      "<strong>Demonstrācija ar piemēra ierakstiem</strong> ir 547 ekrānu apskate ar izdomātiem datiem. Komandas kasē reģistrējat naudu, kas jau ir pārvietota. Pat pārskaitījuma ieraksts tikai atspoguļo kustību jūsu grāmatās.",
+      "Ja pievienota programma pieprasa mainīt Xero grāmatvedības īpašumtiesības, atveriet <strong>Lietotnes</strong> › <strong>Xero</strong> › <strong>Pārskats</strong>. Atlasiet komandas savienojumu, pārbaudiet Xero organizāciju un apstipriniet vai noraidiet pieprasījumu. Nessie finanses darbojas arī bez Xero."
     ],
     "items": [
       "<financeClientBalance>Pārbaudiet klienta atlikumu</financeClientBalance>",

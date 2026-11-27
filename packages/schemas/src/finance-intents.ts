@@ -153,7 +153,7 @@ export const FINANCE_PAGE_PATHS: Record<FinancePageId, string> = {
   creditPreparation: '/finance/live/credits/preparations/:id',
   settlements: '/finance/live/settlements',
   settlement: '/finance/live/settlements/:id',
-  books: '/apps',
+  books: '/admin/apps/xero?tab=about',
   generalLedger: GENERAL_LEDGER_PATH,
 }
 

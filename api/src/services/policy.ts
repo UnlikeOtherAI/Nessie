@@ -27,7 +27,8 @@ const NATIVE_ACTIONS = {
   finance_forecast: ['view', 'create'],
   finance_cash: FINANCE_CASH_POLICY_ACTIONS,
 } as const satisfies {
-  [R in FinanceNativeRequirement['resourceType']]: readonly Extract<FinanceNativeRequirement, { resourceType: R }>['action'][]
+  [R in Exclude<FinanceNativeRequirement['resourceType'], 'finance_books'>]:
+    readonly Extract<FinanceNativeRequirement, { resourceType: R }>['action'][]
 }
 type NativeResource = keyof typeof NATIVE_ACTIONS
 const isNativeResource = (resource: PolicyResourceType): resource is NativeResource =>

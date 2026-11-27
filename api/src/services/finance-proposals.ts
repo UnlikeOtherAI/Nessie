@@ -33,7 +33,7 @@ export type FinanceProposalAction<Command, Review, Receipt> = {
   /** Commands that carry their own canonical operation key keep it through approval. */
   keyOf?: (command: Command) => string
   readReview: (db: FinanceProposalDb, scope: Scope, command: Command, actor: AuthorizedActionContext) => Promise<Review>
-  lockReview: (tx: Prisma.TransactionClient, scope: Scope) => Promise<void>
+  lockReview: (tx: Prisma.TransactionClient, scope: Scope, command: Command) => Promise<void>
   apply: (db: PrismaClient, human: AuthorizedActionContext, key: string, command: Command,
     approval: FinanceProposalCommit<Receipt>) => Promise<unknown>
 }
@@ -146,7 +146,7 @@ export function createFinanceProposalService<Command extends Prisma.InputJsonObj
         resumeState: { intent: content, receipt: null }, lockKey: 'finance-proposal:' + credentialId,
         matches: () => false, findExisting: previous, pendingActions: FINANCE_PROPOSAL_APPROVAL_ACTIONS,
         prepare: async tx => {
-          await domain.lockReview(tx, scope)
+          await domain.lockReview(tx, scope, command)
           await inspect.lockForCommit(tx)
           await lockGrant(tx, credentialId, scope.teamId)
           await granted(tx, actor, credentialId)

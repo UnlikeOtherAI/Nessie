@@ -37,7 +37,7 @@ test('a record page without its record opens the record’s list', () => {
   assert.equal(financePagePath('receipt', 'a b'), '/finance/live/cash/receipts/a%20b')
   assert.equal(financePagePath('receipt'), '/finance/live/cash/receipts')
   assert.equal(financePagePath('invoicePreparation'), '/finance/live/invoices/preparations')
-  assert.equal(financePagePath('books', 'ignored'), '/apps')
+  assert.equal(financePagePath('books', 'ignored'), '/admin/apps/xero?tab=about')
   for (const [page, path] of Object.entries(FINANCE_PAGE_PATHS)) {
     assert.doesNotMatch(financePagePath(page as keyof typeof FINANCE_PAGE_PATHS), /:id/u, page + ' ' + path)
   }

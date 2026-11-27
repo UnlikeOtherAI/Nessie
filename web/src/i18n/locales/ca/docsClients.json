@@ -3,7 +3,8 @@
     "title": "Treballar amb les finances de l’equip",
     "text": [
       "Seleccioneu l’equip i obriu <strong>Finances</strong> a la navegació principal. Cada equip té els seus propis registres. El vostre accés en aquest equip determina què podeu veure i modificar.",
-      "La <strong>Demostració amb registres d’exemple</strong> és un recorregut de 547 pantalles amb dades fictícies. Al llibre de caixa de l’equip registreu els diners que ja s’han mogut. Fins i tot un assentament de transferència només registra el moviment als vostres llibres."
+      "La <strong>Demostració amb registres d’exemple</strong> és un recorregut de 547 pantalles amb dades fictícies. Al llibre de caixa de l’equip registreu els diners que ja s’han mogut. Fins i tot un assentament de transferència només registra el moviment als vostres llibres.",
+      "Si un programa connectat demana canviar la titularitat dels llibres de Xero, obre <strong>Aplicacions</strong> › <strong>Xero</strong> › <strong>Visió general</strong>. Selecciona la connexió de l’equip, comprova l’organització de Xero i confirma o rebutja la sol·licitud. Les finances de Nessie funcionen sense Xero."
     ],
     "items": [
       "<financeClientBalance>Consulta el saldo d’un client</financeClientBalance>",

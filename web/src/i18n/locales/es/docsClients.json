@@ -3,7 +3,8 @@
     "title": "Trabajar con las finanzas del equipo",
     "text": [
       "Seleccione su equipo y abra <strong>Finanzas</strong> en la navegación principal. Cada equipo tiene sus propios registros. Su acceso en dicho equipo determina qué puede ver y modificar.",
-      "La <strong>Demo con registros de ejemplo</strong> es un recorrido de 547 pantallas con datos ficticios. En el libro de caja del equipo se registra el dinero que ya se ha movido. Incluso un asiento de transferencia solo registra el movimiento en sus libros."
+      "La <strong>Demo con registros de ejemplo</strong> es un recorrido de 547 pantallas con datos ficticios. En el libro de caja del equipo se registra el dinero que ya se ha movido. Incluso un asiento de transferencia solo registra el movimiento en sus libros.",
+      "Si un programa conectado solicita cambiar la titularidad de los libros de Xero, abre <strong>Aplicaciones</strong> › <strong>Xero</strong> › <strong>Resumen</strong>. Selecciona la conexión del equipo, comprueba la organización de Xero y confirma o rechaza la solicitud. Finanzas de Nessie funciona sin Xero."
     ],
     "items": [
       "<financeClientBalance>Consulta el saldo de un cliente</financeClientBalance>",

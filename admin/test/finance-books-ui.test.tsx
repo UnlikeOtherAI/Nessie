@@ -88,6 +88,27 @@ test('Xero setup names exact source, isolates protected metadata and starts with
     assert.equal(ui.text().includes('Synthetic studio books'), false)
   } finally { await ui.close() }
 })
+test('an ownership request prepares the provider in Xero About before submitting the exact decision', async () => {
+  const ui = await mount('proposal')
+  try {
+    await ui.render()
+    await ui.waitFor(() => ui.text().includes('Ownership requests'))
+    await ui.click('Review request')
+    await ui.waitFor(() => Boolean(ui.dom.window.document.querySelector('input[type=checkbox]')))
+    const checkbox = ui.dom.window.document.querySelector<HTMLInputElement>('input[type=checkbox]')!
+    assert.equal(checkbox.checked, false)
+    assert.ok(ui.state.calls.some(call => call.path.endsWith('/prepare')))
+    assert.equal(ui.state.calls.filter(call => call.path.endsWith('/decision')).length, 0)
+    await act(async () => checkbox.click())
+    await ui.click('Save declaration')
+    await ui.click('Confirm ownership')
+    await ui.waitFor(() => ui.text().includes('Completed'))
+    const post = ui.state.calls.find(call => call.path.endsWith('/decision'))!
+    assert.deepEqual(post.body, { decision: 'approved', intentHash: ui.proposal.intentHash,
+      preparationId: ui.setup.books.id, exclusiveSalesOwnership: true })
+    assert.equal(ui.state.calls.filter(call => call.method === 'PUT').length, 0)
+  } finally { await ui.close() }
+})
 for (const mode of ['viewDenied', 'adminDenied', 'private', 'missing', 'providerDenied', 'expired'] as const)
   test(mode + ' has truthful recovery and no implicit financial data or declaration', async () => {
     const ui = await mount(mode)
