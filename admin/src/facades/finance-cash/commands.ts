@@ -1,19 +1,43 @@
 import { parseCsv } from '@nessie/spreadsheet/csv-parser'
-import { FINANCE_RECEIPT_MAX_BYTES, FinanceCashCommandSchema, type FinanceCashCommand,
+import { FINANCE_RECEIPT_MAX_BYTES, FinanceCashCommandSchema, FinanceReceiptMimeSchema, type FinanceCashCommand,
   type FinanceCashReceiptDetail, type FinanceCashRow } from '@nessie/schemas/finance-cash'
 import { cashScheduleRecurrenceValues, type CashAction, type CashValues } from './form'
 
+export type ReceiptFileError = 'chooseFile' | 'empty' | 'oversized' | 'unsupported'
+
+function receiptMime(file: File) {
+  const extension = file.name.split('.').pop()?.toLowerCase()
+  const fromName = extension === 'pdf' ? 'application/pdf' : extension === 'jpg' || extension === 'jpeg' ? 'image/jpeg'
+    : extension === 'png' ? 'image/png' : undefined
+  return FinanceReceiptMimeSchema.safeParse(file.type || fromName)
+}
+
+export function receiptFileError(file?: File): ReceiptFileError | undefined {
+  if (!file) return 'chooseFile'
+  if (!file.size) return 'empty'
+  if (file.size > FINANCE_RECEIPT_MAX_BYTES) return 'oversized'
+  if (!receiptMime(file).success) return 'unsupported'
+}
+
+export class InvalidReceiptFile extends Error {
+  constructor(readonly reason: ReceiptFileError) {
+    super(reason)
+  }
+}
+
 async function original(file?: File) {
-  if (!file || !file.size || file.size > FINANCE_RECEIPT_MAX_BYTES) throw new Error('invalid')
+  const problem = receiptFileError(file)
+  if (problem || !file) throw new InvalidReceiptFile(problem ?? 'chooseFile')
+  const mime = FinanceReceiptMimeSchema.parse(receiptMime(file).data)
   const bytes = new Uint8Array(await file.arrayBuffer())
+  const signature = mime === 'application/pdf' ? [37, 80, 68, 70, 45] : mime === 'image/png'
+    ? [137, 80, 78, 71, 13, 10, 26, 10] : [255, 216, 255]
+  if (!signature.every((byte, index) => bytes[index] === byte)) throw new InvalidReceiptFile('unsupported')
   const parts: string[] = []
   for (let start = 0; start < bytes.length; start += 8192) {
     parts.push(String.fromCharCode(...bytes.subarray(start, start + 8192)))
   }
-  const extension = file.name.split('.').pop()?.toLowerCase()
-  const fromName = extension === 'pdf' ? 'application/pdf' : extension === 'jpg' || extension === 'jpeg' ? 'image/jpeg'
-    : extension === 'png' ? 'image/png' : undefined
-  return { filename: file.name, mime: file.type || fromName, original: btoa(parts.join('')) }
+  return { filename: file.name, mime, original: btoa(parts.join('')) }
 }
 export function statementRows(value: string) {
   const [header = [], ...rows] = parseCsv(value)
