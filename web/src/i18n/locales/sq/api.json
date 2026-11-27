@@ -1,8 +1,8 @@
 {
   "what": {
     "heading": "Çfarë është API",
-    "oneApi": "Nessie ka një API HTTP të vetme. Aplikacioni web i administratorit, klientët për macOS dhe iOS dhe Nessie Computer janë klientë të zakonshëm të saj, dhe asgjë që mund të bëjnë ata nuk arrihet në mënyrë tjetër. Është një API JSON mbi një server Fastify, nuk është GraphQL, dhe nuk ka një nëngrup të veçantë “publik”: sipërfaqja që thërrasin skriptet tuaja është e njëjta sipërfaqe që thërret produkti.",
-    "versioning": "Nuk ka segment versioni në rrugë. Çdo rrugë ndodhet nën <code>/api</code>, me përjashtim të endpoint-it hyrës MCP te <code>POST /mcp</code> dhe një grupi dokumentesh zbulimi <code>/.well-known/</code>. Përputhshmëria menaxhohet duke shtuar vetëm fusha të reja, kështu që një klient që injoron atë që nuk njeh vazhdon të funksionojë."
+    "oneApi": "API-ja HTTP e Nessie kthen JSON. Përdorni rrugët dhe formatet e kërkesave të përshkruara këtu për integrimet që identifikohen si person.",
+    "versioning": "Rrugët HTTP të përshkruara këtu përdorin <code>/api</code> pa segment versioni. Klientët MCP në distancë përdorin <code>POST /mcp</code> dhe dokumentet e zbulimit të tij."
   },
   "baseUrl": {
     "heading": "URL bazë",
@@ -12,11 +12,11 @@
   "auth": {
     "heading": "Vërtetimi",
     "intro": "Çdo kërkesë jashtë një grupi të vogël rrugësh me qëllimisht publike mban një token qasjeje në kokën standarde:",
-    "token": "Tokeni është një JWT i nënshkruar, i krijuar nga API-ja. Ai ka jetëgjatësi të shkurtër — tridhjetë minuta si parazgjedhje (<code>NESSIE_AUTH_TOKEN_TTL</code>) — dhe është e vetmja kredencial që paraqet një thirrës i zakonshëm. <strong>Nessie nuk ka çelësa personalë API me jetëgjatësi të gjatë.</strong> Nëse doni që një skript ta thërrasë API-në, ai hyn në të njëjtën mënyrë si shfletuesi i një personi dhe e rinovon tokenin e vet ndërsa punon.",
+    "token": "API-ja lëshon një token sesioni me jetë të shkurtër pas hyrjes. Përdoreni atë si kredencial bartës dhe rinovoni sesionin sipas nevojës. <strong>Çelësat e qasjes</strong> në Nessie ruajnë sekretet për mjetet dhe integrimet. Për qasje në API-në HTTP, përdorni rrjedhën e hyrjes më poshtë.",
     "getting": {
       "heading": "Marrja e një tokeni",
       "session": "<code>POST /api/auth/session</code> krijon një sesion. Përgjigjet me tokenin e qasjes dhe identitetin e thirrësit, dhe e vendos tokenin e rinovimit si një cookie të veçantë vetëm-HTTP.",
-      "modes": "Si e provoni kush jeni varet nga mënyra si është vendosur instanca. Një instancë që punon në modalitetin <code>local</code> pranon email dhe fjalëkalim. Në një instancë <code>hosted</code> ose <code>selfHosted</code> hyrja me fjalëkalim refuzohet plotësisht me <code>403 PASSWORD_AUTH_DISABLED</code>, dhe e vetmja rrugë hyrjeje është ofruesi i konfiguruar i identitetit — kështu që llogaria nuk mund të rritet kurrë me një rrugë të dytë, më të dobët identiteti pranë kësaj."
+      "modes": "Përdorni ofruesin e konfiguruar të identitetit në vendosjet e hostuara dhe të ndërmarrjeve. Modaliteti lokal pranon email dhe fjalëkalim vetëm për një llogari lokale në një organizatë pa lidhje të jashtme identiteti."
     },
     "sso": {
       "heading": "Hyrja përmes një ofruesi identiteti",
@@ -27,7 +27,7 @@
     },
     "renewing": {
       "heading": "Rinovimi i një sesioni",
-      "cookie": "Tokeni i rinovimit nuk ndodhet kurrë në trupin e përgjigjes. Vendoset si cookie vetëm-HTTP me emrin <code>nessie_refresh</code>, e kufizuar te rruga <code>/api/auth</code>, me jetëgjatësi tridhjetë ditë si parazgjedhje (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Thirrja e <code>POST /api/auth/refresh</code> me atë cookie e konsumon, lëshon një token të ri qasjeje dhe vendos një cookie të re në vend të së vjetrës — tokenët rotullohen, kështu që një token i vjedhur vlen vetëm deri sa klienti i vërtetë të rinovojë herën tjetër.",
+      "cookie": "Tokeni i rinovimit vendoset si një cookie HTTP-only <code>nessie_refresh</code> nën <code>/api/auth</code>. Një <code>POST /api/auth/refresh</code> i suksesshëm konsumon cookie-n dhe lëshon një token të ri qasjeje dhe cookie të re. Përdorni cookie-n më të fundit në rinovimin e radhës.",
       "slots": "Një shfletues i kyçur në disa llogari mban nga një cookie të tillë për çdo hyrje, me emrin <slotCookie/>, dhe tregon me kokën <code>x-nessie-account-slot</code> cilën prej tyre i përket një kërkese. Një klient që nuk dërgon atë kokë i përket <code>nessie_refresh</code>, që është gjithçka që i nevojitet një klienti me rresht komandash.",
       "cookieJar": "Një klient me rresht komandash ka, prandaj, nevojë për një cookie jar. Me <code>curl</code> kjo është <code>--cookie-jar</code> te thirrja e hyrjes dhe <code>--cookie</code> te rinovimi, siç tregohet në shembullin e punuar më poshtë."
     },
@@ -39,6 +39,23 @@
       "heading": "Kredencialet që nuk janë tokene sesioni",
       "body": "Ekzistojnë dy kredenciale të tjera bearer, dhe asnjëra nuk është çelës për përdorim të përgjithshëm. Një kredencial pajisjeje zërit pranohet vetëm te rrugët e thirrjeve zanore; një kredencial qasjeje agjenti pranohet vetëm te endpoint-i MCP. Paraqitja e njërit prej tyre kudo tjetër refuzohet me <code>403</code> që e emërton kredencialin, dhe nuk riprovohet si sesion më i dobët — shihni <mcp>MCP dhe mjetet e lidhura</mcp> për mënyrën si lëshohet kredenciali i agjentit."
     }
+  },
+  "firstRequest": {
+    "title": "Kontrolloni lidhjen me API-në tuaj",
+    "text": [
+      "Provoni endpoint-in publik të shëndetit për të kontrolluar hostin e API-së para se të dërgoni një token. Për hostimin e ndërmarrjes, zëvendësoni me hostin e API-së së vendosjes suaj."
+    ],
+    "after": [
+      "Pas hyrjes, thirrni <code>GET /api/auth/me</code> me tokenin bartës të sesionit dhe kontrolloni identitetin dhe ekipin e kthyer para se të lexoni ose shkruani të dhëna të ekipit. Mbajeni tokenin bartës dhe cookie-n e rinovimit në ruajtjen private të klientit tuaj. Për një aplikacion AI që përdor MCP, ndiqni <mcp>MCP dhe mjetet e lidhura</mcp>."
+    ]
+  },
+  "recovery": {
+    "title": "Rikuperoni qasjen në API",
+    "items": [
+      "Për <code>TOKEN_EXPIRED</code> ose <code>REFRESH_REAUTH_REQUIRED</code> në një kërkesë, provoni ta rinovoni një herë me cookie-n aktual të rinovimit. Ruani cookie-n zëvendësuese dhe përdorni tokenin e ri të qasjes.",
+      "Nëse rinovimi kërkon hyrje ose sesioni u anulua, nisni përsëri hyrjen. Nëse u hoq qasja në ekip, kërkojini administratorit të ekipit të kontrollojë anëtarësimin tuaj.",
+      "Për <code>429 RATE_LIMITED</code>, prisni kohën në <code>Retry-After</code>. Kur provoni përsëri dërgimin e një mesazhi, ripërdorni <code>Idempotency-Key</code> origjinal për të shmangur postimin e një kopjeje."
+    ]
   },
   "envelope": {
     "heading": "Mbështjellësi i përgjigjes",
@@ -87,7 +104,7 @@
   },
   "families": {
     "heading": "Familjet e burimeve",
-    "intro": "Ka mbi një mijë endpoint-e, shumë më tepër për t’i listuar. Ato grupohen në familje, dhe kur e dini prefiksin e një familjeje, rrugët individuale janë të parashikueshme — një koleksion te prefiksi, një regjistrim nën të, dhe veprime të emërtuara si nënrrugë <code>POST</code>.",
+    "intro": "Këto parashtesa grupojnë rrugët e lidhura. Përdorni kontratën e dokumentuar për rrugën e veçantë që thërrisni.",
     "columns": {
       "family": "Familja",
       "prefix": "Prefiksi",

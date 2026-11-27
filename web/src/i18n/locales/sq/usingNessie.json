@@ -1,0 +1,48 @@
+{
+  "sections": {
+    "navigation": {
+      "title": "Gjeni rrugën tuaj",
+      "text": [
+        "Kur hapni adresën e ekipit tuaj Nessie, nisni te <strong>Kanalet</strong>. Përdorni navigimin në të majtë në kompjuter ose skedat në fund në telefon për të lëvizur mes zonave. Në shfletuesin e telefonit, kontrolloni <strong>Më shumë</strong> nëse një skedë është jashtë pamjes.",
+        "Kthehuni te <strong>Kanalet</strong> për të <conversations>vazhduar një bisedë</conversations>, hapni <strong>Projektet</strong> për të <projects>gjetur një projekt</projects> ose hapni <strong>Dokumentet</strong> për të <documents>gjetur një skedar</documents>.",
+        "Përdorni <strong>Kanalet e fundit</strong> për t’u kthyer te një bisedë që vizituat. Në kompjuter, përdorni <strong>Prapa</strong> dhe <strong>Përpara</strong> në shiritin e sipërm për të rikujtuar ku keni qenë."
+      ]
+    },
+    "search": {
+      "title": "Kërkoni ekipin tuaj",
+      "steps": [
+        "Hapni <strong>Kërko</strong>. Në kompjuter, përdorni shiritin e sipërm ose shtypni <strong>Ctrl+K</strong> (<strong>⌘K</strong> në Mac) kur fusha e kërkimit është e dukshme. Në shfletuesin e telefonit, përdorni <strong>Kërko</strong> në navigimin e poshtëm.",
+        "Futni të paktën dy karaktere. Përdorni <strong>Tekst i plotë</strong> kur dini fjalët që kërkoni. Zgjidhni <strong>Semantik</strong> për t’i mbajtur ato përputhje dhe gjithashtu për të gjetur mesazhe, bileta, dokumente dhe kujtesa sipas kuptimit kur janë të disponueshme.",
+        "Zgjidhni një rezultat për ta hapur. Nga rezultatet e shiritit të sipërm, zgjidhni <strong>Shih të gjitha rezultatet</strong> për të hapur faqen e plotë të kërkimit."
+      ],
+      "after": [
+        "Kërkimi ekzekutohet në ekipin e zgjedhur. Nëse kërkoni diçka në një ekip tjetër, kaloni te ai ekip dhe kërkoni përsëri."
+      ]
+    },
+    "alerts": {
+      "title": "Ndiqni sinjalizimet",
+      "text": [
+        "Zilja e <strong>Sinjalizimeve</strong> tregon çfarë kërkon vëmendjen tuaj, si përmendje, ftesa dhe kërkesa për miratim. Në kompjuter, zgjidheni në shiritin e sipërm për të parë sinjalizimet e fundit, pastaj zgjidhni <strong>Shfaq të gjitha</strong> për listën e plotë. Në telefon, shkoni te <strong>Kanalet</strong> dhe prekni zilen në krye për të hapur listën."
+      ],
+      "items": [
+        "Hapni një sinjalizim për ta shënuar si të lexuar dhe për të shkuar te artikulli të cilit i referohet.",
+        "Zgjidhni <strong>Vetëm të palexuara</strong> në faqen <strong>Sinjalizimet</strong> për të parë çfarë ka mbetur. Zgjidhni <strong>Shëno të gjitha si të lexuara</strong> për t’i pastruar së bashku sinjalizimet e palexuara."
+      ],
+      "after": [
+        "Për bisedat dhe përgjigjet e palexuara, hapni <strong>Mesazhet e palexuara</strong> ose <strong>Temat</strong> te <strong>Kanalet</strong>. Shihni <conversations>lexoni dhe menaxhoni bisedat</conversations> për ato kontrolle ose <settings>cilësimet tuaja</settings> për preferencat e njoftimeve."
+      ]
+    },
+    "teams": {
+      "title": "Kaloni te një ekip tjetër",
+      "text": [
+        "Zgjidhni ikonën ose emrin e ekipit aktual për të hapur <strong>Ndërro ekipin</strong>. Zgjidhni ekipin ku dëshironi të punoni. Një shenjë tregon ekipin aktual. Nëse Nessie ju kërkon të hyni përsëri ose ekipi nuk hapet, shihni <switching>Ndërrimi i ekipeve</switching>."
+      ]
+    },
+    "help": {
+      "title": "Gjeni ndihmë ose dërgoni përshtypje",
+      "text": [
+        "Kërkoni në <docs>dokumentet e Nessie</docs> për hapat e një detyre. Për të raportuar një problem ose sugjeruar një përmirësim, hapni menynë e llogarisë dhe zgjidhni <strong>Dërgo përshtypje</strong>. Në telefon, gjeni menynë e llogarisë në krye të <strong>Kanalet</strong>."
+      ]
+    }
+  }
+}

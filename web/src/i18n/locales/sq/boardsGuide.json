@@ -65,7 +65,8 @@
       "<strong>Fshi të gjitha biletat</strong> fshin tabelën dhe të gjitha biletat e saj, përfshirë komentet, pasi të konfirmoni edhe një herë. Çështjet në GitHub, Jira, Linear ose Trello nuk preken."
     ],
     "after": [
-      "Një projekt mban gjithmonë të paktën një tabelë. Kur hiqni tabelën parazgjedhje, zgjidhni tabelën e re parazgjedhje në të njëjtën kohë."
+      "Të treja zgjedhjet zbatohen për të gjithë tabelën, përfshirë biletat e arkivuara dhe biletat e fshehura nga një filtër. Një projekt mban të paktën një tabelë aktive. Kur arkivoni ose fshini tabelën e parazgjedhur, zgjidhni një zëvendësuese. Nëse e hiqni tabelën e parazgjedhur duke lëvizur biletat e saj, destinacioni bëhet parazgjedhja.",
+      "Për ta nxjerrë punën nga një tabelë e arkivuar më vonë, shkoni te <strong>Cilësimet</strong> → <strong>Tabelat</strong> → <strong>Tabelat e arkivuara</strong> të projektit dhe hapni cilësimet e saj. Burimet e lëvizura mbeten të pezulluara."
     ]
   },
   "views": {
