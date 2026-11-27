@@ -1,10 +1,10 @@
 # Native Finance integrated storage and authority fixtures
 
-These machine-only regressions update the raw ledger, reader and disclosure fixtures
-for the mandatory core-evidence candidate. They enable no writer, route, agent tool,
-customer message, public output or bank action. Country acceptance remains prepared
-commercial evidence; customer availability is still not_evidenced. The parent owns
-candidate execution, canonical migrations, integrated acceptance and user flows.
+The ledger, reader and disclosure fixtures exercise the storage and authority
+rules for prepared documents. Issuance and delivery require their own evidence.
+The [Finance verification tasks](focused-gates/clients-finance.md) group the
+database checks by workflow. The [PostgreSQL Finance journey](finance-postgres-journey.md)
+covers issuing, delivering and settling a document through the app.
 
 ## Evidence and economic invariants
 

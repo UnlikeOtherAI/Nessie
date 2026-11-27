@@ -1,9 +1,9 @@
 # Live client Finance context
 
-W04 source handoff, based on e6037c888abca4ee934da2103bd89490392ae33a.
-This records implementation and reproducible checks, not central acceptance.
-Package, database and rendered journeys remain pending until the coordinator
-runs them on its reserved Maxis environment.
+This page records the client selector and its original implementation checks.
+For the current desktop and phone flow through a saved client, invoice and
+payment, see the [PostgreSQL Finance journey](finance-postgres-journey.md).
+The [Finance verification tasks](focused-gates/clients-finance.md) cover the selected-team boundary.
 
 ## Home and doorways
 
