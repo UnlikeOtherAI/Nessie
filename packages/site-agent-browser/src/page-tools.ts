@@ -126,7 +126,7 @@ export const createPageTools = (options: PageToolOptions) => {
     { roots: options.roots, includeText: true, contextRevision: options.epoch })
   const index = new WebMcpCapabilityIndex(options.document, () => {
     observer.invalidate(); options.onCapabilitiesChanged?.()
-  }, options.roots)
+  }, options.roots, options.epoch)
   let observedRoot = options.roots()[0]
   let businessRootRevision = 0
   const dispatchFence = (expectedEpoch: string, signal?: AbortSignal) => {

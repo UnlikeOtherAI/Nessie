@@ -5,6 +5,21 @@ published procedural learning: inspecting a tool does not publish its schema,
 labels, arguments or results. The owning product contract is
 [Site Agent Toolbox](../site-agent-toolbox.md).
 
+## Functions that read nothing from the page
+
+A page redraw retires every observed reference, because changed sibling content
+may now identify a different record. An owner may mark a function
+`pageIndependent` when it returns written content that reads nothing from the
+page. Marked and read-only, its reference survives redraws and can be used once
+per observation. Navigation, a change to any registered function, a different
+observed version, invalid arguments and its owner leaving the visible page still
+refuse it. Finance's `finance_page_help` needs this: live Finance re-reads its
+private records every 25 seconds, and a model turn that overlapped a re-read
+answered `stale_capability`. Test it with
+`node --test --import tsx test/capability-standing.test.ts` in
+`packages/site-agent-browser`; never mark a function whose answer depends on
+page state.
+
 ## Evidence boundaries
 
 Route totality proves that declared authenticated routes have generic procedure

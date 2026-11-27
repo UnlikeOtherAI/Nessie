@@ -30,6 +30,7 @@ import { openFinanceJourneyMailbox, journeyRecipient } from './finance-journey-m
 import { registerFinanceNativeRoutes } from '../../src/routes/finance-native.js'
 import type { RouteDeps } from '../../src/routes/types.js'
 import { installJourneySession, journeyLifetime } from './finance-journey-session.js'
+import { installJourneyAssistant } from './finance-journey-assistant.js'
 
 const repo = fileURLToPath(new URL('../../..', import.meta.url))
 const loopback = '127.0.0.1'
@@ -103,6 +104,8 @@ const openFinanceJourney = async () => {
     registerGeneralLedgerRoutes(app, deps)
     registerTaskRoutes(app, deps)
     registerTaskAttachmentRoutes(app, deps)
+    const assistant = process.env.FINANCE_JOURNEY_MODEL_ORIGIN ? await installJourneyAssistant(app, deps,
+      { f, browserOrigin, modelOrigin: process.env.FINANCE_JOURNEY_MODEL_ORIGIN, localPath }) : undefined
 
     const permissions = {
       finance_cash: ['view', 'create', 'edit', 'link', 'revoke'],
@@ -179,7 +182,7 @@ const openFinanceJourney = async () => {
     await app.listen({ host: loopback, port: apiPort })
     const health = await fetch(`http://${loopback}:${apiPort}/api/health`, { signal: AbortSignal.timeout(3_000) })
     assert.equal(health.status, 200, 'Finance fixture failed its local health probe')
-    return { draftId, ledgerId, localPath, original, storeTicketFile, sender: mailbox.sender,
+    return { draftId, ledgerId, localPath, original, storeTicketFile, sender: mailbox.sender, assistant,
       startUrl: adminOrigin + '/api/finance-journey/start',
       browserUrl: browserOrigin + '/api/finance-journey/start', close }
   } catch (error) {
@@ -211,6 +214,7 @@ process.stdout.write('FINANCE_JOURNEY_READY ' + JSON.stringify({
   startUrl: journey.startUrl, browserUrl: journey.browserUrl, draftPath: '/finance/live/drafts/' + journey.draftId,
   ledgerId: journey.ledgerId, sender: journey.sender, recipient: journeyRecipient,
   original: journey.original, storage: journey.localPath,
+  ...(journey.assistant ? { assistant: journey.assistant } : {}),
 }) + '\n')
 await new Promise<void>(done => {
   process.once('SIGINT', done)

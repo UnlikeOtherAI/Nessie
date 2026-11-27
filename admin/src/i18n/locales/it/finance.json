@@ -1177,7 +1177,6 @@
     "viewDemo": "Visualizza la demo di Finanze",
     "demoLabel": "Demo · dati fittizi",
     "intro": "Seleziona un cliente per vedere i suoi dati e le bozze di fattura.",
-    "help": "Seleziona un cliente del team per vedere i dati aggiornati in DeepCRM e le bozze di fattura salvate. In Finanze, apri Fatture per vedere i documenti emessi e gli importi ancora da incassare.",
     "recordsUnavailable": "I dati finanziari non sono ancora disponibili.",
     "unnamedClient": "Nome non disponibile",
     "nativeId": "ID del record CRM",
@@ -1217,7 +1216,6 @@
     "new": "Nuova bozza di fattura",
     "editorTitle": "Bozza di fattura",
     "intro": "Prepara una bozza di fattura. Le modifiche vengono salvate automaticamente quando tutti i campi obbligatori sono validi. Una bozza non crea una fattura né un credito da riscuotere.",
-    "help": "Le modifiche si salvano automaticamente quando tutti i campi obbligatori sono validi. Se il salvataggio è sospeso, segui il messaggio sopra la bozza. Copia il nome attuale in questa bozza sostituisce il nome nella bozza con il nome attuale in Clienti. Una bozza non crea una fattura né registra un importo dovuto.",
     "clientFilter": "Filtro sul riferimento cliente in questo link. I dati attuali del cliente non sono disponibili.",
     "all": "Mostra tutte le bozze",
     "empty": "Non ci sono ancora bozze di fattura. Creane una per iniziare.",
@@ -1367,7 +1365,6 @@
       "payer": "Il pagatore salvato su questa bozza, se presente.",
       "deliveryContact": "Il contatto di consegna salvato su questa bozza. Non è una conferma di consegna."
     },
-    "inventoryHelp": "Apri una bozza per continuare a modificarla o scegli Nuova bozza di fattura. I nomi di fatturazione sono contenuto salvato del documento. Il filtro cliente usa il riferimento esatto nel link; i dati attuali in Clienti richiedono un accesso separato.",
     "inventoryIntro": "Apri una bozza di fattura per controllare i dati salvati. Una bozza non crea una fattura né registra un importo dovuto.",
     "clientFilterNamed": "Bozze per {{name}}",
     "savedNamesHint": "I nomi di fatturazione qui sotto sono contenuto salvato del documento.",
@@ -1375,8 +1372,7 @@
     "chooseBillTo": "Scegli a chi fatturare",
     "choosePayer": "Scegli il pagatore",
     "chooseDeliveryContact": "Scegli il contatto di consegna",
-    "emptyReadOnly": "Non ci sono ancora bozze di fattura.",
-    "inventoryHelpReadOnly": "Apri una bozza per controllare i dati salvati. I nomi di fatturazione sono contenuto salvato del documento. Il filtro cliente usa il riferimento esatto nel link; i dati attuali in Clienti richiedono un accesso separato."
+    "emptyReadOnly": "Non ci sono ancora bozze di fattura."
   },
   "evidence": {
     "title": "Scegli un file esistente",
@@ -1501,7 +1497,6 @@
       "reopen": "Sblocca il periodo per apportare correzioni. La chiusura precedente resta nella cronologia.",
       "correct": "Aggiorna la data di chiusura o il saldo finale della banca. Il CSV originale resta disponibile."
     },
-    "help": "Importa un estratto conto per un conto di questo team. Riconcilia ogni riga con un movimento registrato e chiudi l’estratto conto quando il saldo finale coincide con il registro di cassa.",
     "reopened": "Riaperto"
   },
   "payables": {

@@ -108,12 +108,6 @@
     "retentionUnavailable": "Záznam podložený přílohou není dostupný, protože původní zdroj zatím nelze uchovat. Výběr zůstává zachován; nebyl nahrazen ručním podkladem.",
     "reviewUnavailable": "Aktuální zdrojové údaje se nepodařilo zkontrolovat. Obnovte přístup k CRM či zdroji a zkuste kontrolu znovu. Vaše údaje jsou uchovány."
   },
-  "help": {
-    "title": "Příjmy, dobropisy a faktury",
-    "access": "Přístup k Financím určuje dostupné záznamy a akce. Propojení s CRM poskytuje odkaz na stranu obchodu; neopravňuje k Financím.",
-    "flow": "Nejdříve zaznamenejte skutečnou transakci a pak ji výslovně přiřaďte. Chybné přiřazení celé zrušte a zkontrolujte nové. Vrácení peněz zaznamenává již vrácenou částku.",
-    "recovery": "Při ztracené odpovědi použijte Ověřit původní výsledek. Obnova pouze čte původní potvrzení a nevytváří další finanční záznam."
-  },
   "originalAttempt": "Původní uchovaný pokus",
   "readOnlyIntro": "Prohlédněte si zaznamenané příjmy a historii jejich přiřazení.",
   "openDebtor": "Otevřít původního dlužníka",

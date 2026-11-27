@@ -1,0 +1,137 @@
+# Finance page help
+
+Every live Finance address (`/finance` and `/finance/live/*`) has written Help
+in the page's Help rail. The page assistant reads the same words through the
+read-only `finance_page_help` function. The demo screens under
+`/finance/:screen` are separate fixtures and keep their own text.
+
+The words live in `admin/src/facades/finance-help/` and the `financeHelp`
+namespace in all seven interface languages. A control is named by the control's
+own translation key, so Help quotes what the screen shows.
+
+## What the assistant may read
+
+Live Finance pages stay private to the page assistant. It receives the
+generic title `Finance`, the Finance navigation, a marker owned by Help and the
+result of `finance_page_help`. That result is built from translations and a page
+kind. It holds no record id, name, amount, query value or file. The function
+takes no argument for the page on screen, or one page kind from its list.
+
+The assistant cannot read a record, answer how much a client owes or perform a
+Finance write. It can say where the person finds that. No live Finance API route
+calls a model. The `finance_native_read` and `finance_native_recover` worker
+tools have no production adapter, so no agent reads Finance records.
+
+## Automated checks
+
+```sh
+pnpm --filter @nessie/admin test:finance-page-help
+pnpm --filter @nessie/site-agent-browser test
+```
+
+The admin suite covers every Finance route in `router.tsx` and its tab
+variants, all seven languages for all pages, the control names of common tasks,
+the function's schema, size and refusals, and the private observation roots. The
+SDK suite covers the reference rules in
+[Site agent capabilities](site-agent-capabilities.md#functions-that-read-nothing-from-the-page).
+
+## Pages
+
+Each page's Help has its own title, summary and controls, plus a shared note on
+access and on the assistant. Finance home also lists where each common task
+starts. An address that matches no page says so.
+
+| Page | Address under `/finance` | Help covers |
+| --- | --- | --- |
+| Finance home | `` and `/live` | Balances, record lists, task list |
+| Accounts | `/live/cash/accounts` | Add account, account rows |
+| Account ledger | `/live/cash/accounts/:id` | Record transaction, period |
+| Transactions | `/live/cash/transactions` | Record, transfer, filters |
+| Transaction | `/live/cash/transactions/:id` | Categories, links, corrections |
+| Receipts | `/live/cash/receipts` | Add receipt, original file |
+| Expense receipt | `/live/cash/receipts/:id` | Record expense, history |
+| Suppliers | `/live/cash/suppliers` | Add supplier |
+| Supplier | `/live/cash/suppliers/:id` | Bills, balances |
+| Supplier bill | `/live/cash/suppliers/:id?bill=` | Payments and credits |
+| Bank reconciliation | `/live/cash/reconciliation` | Tabs, matching, undo |
+| Import statement | `/live/cash/reconciliation/import` | File, review, import |
+| Statement line | `/live/cash/reconciliation/:id` | Match, remove match |
+| Bank statement | the same with `?tab=statements` | Close, reopen, download |
+| Scheduled entries | `/live/cash/schedules` | New schedule |
+| Schedule | `/live/cash/schedules/:id` | Due items, changes |
+| Templates | `/live/cash/templates` | New template |
+| Template | `/live/cash/templates/:id` | Use and change |
+| Reports | `/live/cash/reports` | Period, reports, export |
+| Preferences | `/live/cash/preferences` | Currency, rates, categories |
+| Choose client | `/live/clients` | Search and open |
+| Client Finance | `/live/clients/...` | Client details and records |
+| Invoice drafts | `/live/drafts` | New draft, resume |
+| Invoice draft | `/live/drafts/:id` and its tabs | Editing and review |
+| Issuer and numbering | `/live/issuer` | Details and number series |
+| Invoices | `/live/invoices` | Open an invoice |
+| Invoice | `/live/invoices/:id` | Amount due, PDF, payment |
+| Prepared invoices | `/live/invoices/preparations` | Issue state |
+| Invoice preparation | `/live/invoices/preparations/:id` | PDF, issue, email |
+| Credit notes | `/live/credits` | Open a credit note |
+| Credit note | `/live/credits/:id` | Use of the credit |
+| Prepared credit notes | `/live/credits/preparations` | Issue state |
+| Credit preparation | `/live/credits/preparations/:id` | PDF, issue |
+| Recorded receipts | `/live/settlements` | Record received money |
+| Receipt and allocations | `/live/settlements/:id` | Allocate, reverse, refund |
+
+## Manual checks
+
+All checks used the [PostgreSQL journey](finance-postgres-journey.md) on Maxis
+with synthetic data and the local model `inkling-2-mini-sq-10`. Sign-in, team
+admission and Ledger billing were stand-ins. Production UOA, Ledger billing and
+the production model were not exercised.
+
+These were run on 27 November 2026 from `298ee350ec` plus the working changes
+for this Help. Wording changed during the run, as noted.
+
+### Help
+
+Kelpie (WebKit) on dictator, 789 × 460, drawer layout, British English:
+
+- Finance home, Accounts and Transactions: opened the Help and read it.
+- 38 live addresses visited in turn: each mounted the Help for its page. The
+  text was read from the page without opening the drawer each time. This ran
+  before the last changes to the undo, payment and older-closure steps. Missing
+  records and supplier bills used a placeholder id. Credit notes showed the
+  previous page's Help on the first read and its own on a second.
+- Bank reconciliation, after a dropped assistant answer: the Help tab showed the
+  page's current Help and stayed readable after the fixture servers stopped.
+- **Hide help**, clicked by script while the Mac's screen was locked: the rail
+  saved itself as closed and the drawer stopped taking input. Nobody saw the
+  exit animation or where focus went. `?assistant=help` stayed in the address.
+
+Not run in a browser: the other six languages, and the docked desktop rail in
+Kelpie.
+
+### Assistant
+
+| Question | Browser | Result |
+| --- | --- | --- |
+| Upload a bank statement | Kelpie | Short answer: **Bank reconciliation**, then **Import statement**. Left out the file and **Review import**. |
+| Undo a wrong match | Chromium, 390 and 1280 px | First answer left out **Statements**, the reason and the confirmation. After the wording change the repeat was complete. |
+| Upload a receipt and categorise it | Chromium, 390 px | Named the right controls. |
+| Invoice PDF and apply part of a payment | Chromium, 1280 px | Right pages and buttons. Left out choosing the invoice, **Amount**, **Review record** and **Confirm record**. Help now names them; not asked again. |
+| Reconcile a line and close the statement | Kelpie | No answer in two tries: another tab hid the page, then the shared model queued a turn for about ten minutes and the browser dropped it. Both turns asked for written Help first. |
+| Reports and export | Chromium | No answer within 180 seconds. Not verified. |
+
+A native WebMCP call to `finance_page_help` on Reports returned the written
+guide with no record fields. Before the function kept its reference through
+page redraws, turns were refused as `stale_capability` and the invoice question
+got no controls.
+
+## Known gaps
+
+- No screen allocates or refunds a credit note. Help says so.
+- A private Finance read that takes longer than its 30 second lease never
+  renders, and a hidden tab retires reads.
+- Finance navigation is redrawn on each 25 second read cycle. An assistant
+  click that overlaps it can still be refused as `stale_page` or
+  `stale_capability`.
+- The journey fixture mounts no payables routes, so supplier bills could not be
+  opened with data.
+- The public documentation on nessie.works is not covered by this change.

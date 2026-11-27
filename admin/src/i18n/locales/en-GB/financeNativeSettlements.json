@@ -108,12 +108,6 @@
     "retentionUnavailable": "Attachment-backed recording is unavailable because the original source cannot yet be retained. Your selection is kept; no manual replacement was made.",
     "reviewUnavailable": "The current source facts could not be reviewed. Restore CRM/source access and review again. Your entries are retained."
   },
-  "help": {
-    "title": "Receipts, credit and invoices",
-    "access": "Finance access decides which records and actions you can use. A CRM link supplies a party reference; it never grants Finance access.",
-    "flow": "First record the observed transaction, then allocate it explicitly. To correct an allocation, reverse it in full and review a new one. A refund records money already returned.",
-    "recovery": "If a response is lost, use Check original outcome. Recovery reads the original receipt without making another financial record."
-  },
   "originalAttempt": "Original retained attempt",
   "readOnlyIntro": "Review recorded receipts and their allocation history.",
   "openDebtor": "Open original debtor",
