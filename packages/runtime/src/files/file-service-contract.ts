@@ -95,6 +95,8 @@ export type StoreFileInput = {
    * `written.contentDigest` is set when `computeDigest` asked for it.
    */
   onStored?: (tx: AdmissionPrismaClient, attachment: Attachment, written: StoredFileDigest) => Promise<void>
+  /** The transaction budget for quota admission and its atomic writes. Uses the Prisma default when omitted. */
+  admissionTimeoutMs?: number
   /**
    * Hash the bytes as they are written (after any metadata stripping), and
    * hand the `sha256:<hex>` to `onStored` and back to the caller.

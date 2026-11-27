@@ -151,6 +151,6 @@ export const createReceiptCategoryFixture = async () => {
     assert.equal(response.statusCode, 200, response.body)
     return response.rawPayload
   }
-  return { db, app, stub, actors, state, model, org, team, files: receiptFiles.files, post, send, save, label,
-    category, requestSuggestion, suggest, detail, classification, upload, stored, close }
+  return { db, app, stub, actors, state, model, org, team, files: receiptFiles.files, storage: receiptFiles.storage,
+    post, send, save, label, category, requestSuggestion, suggest, detail, classification, upload, stored, close }
 }
