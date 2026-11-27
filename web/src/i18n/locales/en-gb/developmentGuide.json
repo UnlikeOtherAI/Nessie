@@ -9,7 +9,7 @@
       "<strong>The CTO agent:</strong> open it from <strong>Agents</strong>, or talk to it in a project channel it is in.",
       "<strong>Ticket workflows:</strong> open the project’s board, then <strong>Configure → Board settings… → Set up with Project Manager</strong>.",
       "<strong>Coding sessions:</strong> <strong>Admin → Computers</strong> → choose the computer → <strong>Sessions</strong> → open the session.",
-      "<strong>Start a Codex session yourself:</strong> if you have the <strong>Computers</strong> preview in the main sidebar, choose your computer there and press <strong>New session</strong>. This action is for the person who connected the computer.",
+      "<strong>Start a Codex session yourself:</strong> if you see <strong>Dev</strong> in the main sidebar, choose your computer under <strong>Computers</strong> and press <strong>New session</strong>. This action is for the person who connected the computer.",
       "<strong>Who may use a computer:</strong> <strong>Admin › Computers</strong> → the computer → <strong>Agents</strong> and <strong>People</strong>. A project lists its computers under <strong>Settings › Computers</strong>."
     ]
   },
@@ -53,15 +53,15 @@
   "dev": {
     "title": "Find a session and see its results",
     "intro": "In <strong>Admin → Computers</strong>, open <strong>Computer sessions</strong> to look across computers, or choose a computer and open its <strong>Sessions</strong> tab. Open your own session or one shared with you to read its messages and reported tool results, or see the live screen for a terminal session.",
-    "first": "The <strong>Computers</strong> preview in the main sidebar also lists sessions. To narrow that list to one machine, select the computer and open <strong>Computer sessions</strong>.",
+    "first": "If you have access to the <strong>Dev</strong> preview, you can also find sessions there. To narrow the list to one machine, select it under <strong>Computers</strong> and open <strong>Computer sessions</strong>.",
     "sections": "Use <strong>All</strong> to see reported sessions by source, or select <strong>Codex</strong> or <strong>Claude</strong> to narrow the list. Use <strong>Load more sessions</strong> if it appears. Older conversations may be missing if the computer has yet to report them.",
     "rollout": "If <strong>T3</strong> says history is unavailable, Nessie has no authorised T3 history to show you there. Switch to <strong>All</strong> to see other reported sessions."
   },
   "start": {
     "title": "Start a Codex session yourself",
-    "intro": "If you have the Computers preview, you can start Codex on a computer you connected. Your Personal Assistant sends the start request to that computer.",
+    "intro": "If you have the Dev preview, you can start Codex on a computer you connected. Your Personal Assistant sends the start request to that computer.",
     "steps": [
-      "Open <strong>Computers</strong> in the main sidebar and choose the machine with the checkout.",
+      "Open <strong>Dev</strong> and choose the machine with the checkout under <strong>Computers</strong>.",
       "Press <strong>New session</strong> at the top of the page.",
       "Pick a <strong>Folder</strong> — the folders you added in Nessie Computer’s <strong>Access</strong> — and, if the work is deeper inside it, a <strong>Subfolder</strong> such as <code>apps/web</code>.",
       "Describe the task under <strong>What should Codex do?</strong> and press <strong>Start</strong>.",
