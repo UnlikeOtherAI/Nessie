@@ -32,7 +32,8 @@
     "title": "Kategorizujte i označite transakcije",
     "steps": [
       "Otvorite <strong>Finansije</strong> › <strong>Podešavanja</strong> da biste dodali, preimenovali, arhivirali ili vratili kategoriju ili oznaku. Arhivirane stavke ostaju na postojećim transakcijama i nisu dostupne za nove dodele. Otvorite kategoriju ili oznaku da biste videli odgovarajuće transakcije.",
-      "U odeljku <strong>Transakcije</strong> otvorite stavku da biste dodelili kategorije i oznake. Da biste je podelili između kategorija, unesite iznose čiji zbir odgovara originalnom iznosu sa predznakom transakcije u njenoj valuti. Stavka čuva istoriju ovih izmena."
+      "U odeljku <strong>Transakcije</strong> otvorite stavku da biste dodelili kategorije i oznake. Da biste je podelili između kategorija, unesite iznose čiji zbir odgovara originalnom iznosu sa predznakom transakcije u njenoj valuti. Stavka čuva istoriju ovih izmena.",
+      "Istorija kategorija i oznaka prikazuje ID korisnika za svaku novu promenu."
     ]
   },
   "financeReceipts": {
@@ -59,7 +60,8 @@
     "steps": [
       "Otvorite <strong>Finansije</strong> › <strong>Dobavljači</strong>, izaberite dobavljača i kliknite <strong>Sačuvaj obavezu</strong>. Unesite podatke o obavezi i sačuvajte. Da biste original zadržali uz obavezu, izaberite neknjiženu <strong>Izvornu priznanicu</strong> istog iznosa i valute. Ona mora da navodi istog dobavljača ili da polje dobavljača bude prazno. Otvorite izvornu priznanicu da biste preuzeli original.",
       "Otvorite sačuvanu obavezu na stranici <strong>Obaveze prema dobavljačima</strong>. Da biste smanjili iznos koji dugujete, izaberite <strong>Evidentiraj odobrenje dobavljača</strong> i unesite odobrenje do visine neizmirenog iznosa. Za novac koji je već plaćen izaberite <strong>Evidentiraj već izvršenu uplatu</strong> i izaberite aktivan račun u valuti obaveze. Možete evidentirati delimičnu uplatu. Čuvanjem se dodaje odlazni unos gotovine.",
-      "Da biste ispravili zapis o uplati, prvo uklonite bankovno podudaranje sa njenog unosa gotovine. Na obavezi prema dobavljaču izaberite <strong>Storniraj zapis o uplati</strong>, unesite razlog i koristite datum u otvorenom periodu. Uplata i storno ostaju u istoriji obaveze."
+      "Da biste ispravili zapis o uplati, prvo uklonite bankovno podudaranje sa njenog unosa gotovine. Na obavezi prema dobavljaču izaberite <strong>Storniraj zapis o uplati</strong>, unesite razlog i koristite datum u otvorenom periodu. Uplata i storno ostaju u istoriji obaveze.",
+      "Да бисте исправили одобрење добављача, <strong>сторнирајте га у историји рачуна</strong>. Пре <strong>поништавања рачуна</strong> сторнирајте повезана плаћања и одобрења. Рачун, изворни документ и историја остају сачувани."
     ]
   },
   "financeBank": {
@@ -68,7 +70,8 @@
       "Otvorite <strong>Finansije</strong> › <strong>Bankovno usklađivanje</strong> › <strong>Uvezi izvod</strong>. Izaberite račun, unesite datum završetka izvoda i zatvoreni saldo banke, i priložite originalnu CSV datoteku u kodiranju UTF-8.",
       "Koristite kolone <code>reference,date,description,amount</code>, datume u formatu <code>YYYY-MM-DD</code> i iznose sa decimalnom tačkom. Koristite pozitivne iznose za priliv novca, a negativne za odliv novca.",
       "Izaberite <strong>Pregledaj uvoz</strong> i proverite neispravne, duplirane ili sukobljene redove. Ispravite greške u CSV datoteci i ponovite uvoz. Otvorite stavku bez poklapanja i izaberite <strong>Poveži transakciju</strong> za unos na istom računu, sa istim iznosom i istim predznakom.",
-      "Izaberite <strong>Zatvori izvod</strong> kada su sve stavke i transakcije zaključno sa datumom završetka uparene i kada se saldi slažu. Za ispravku upotrebite <strong>Ponovo otvori izvod</strong> na poslednjem zatvorenom izvodu i unesite razlog. Istoriju možete pregledati i preuzeti zadržani originalni dokument."
+      "Izaberite <strong>Zatvori izvod</strong> kada su sve stavke i transakcije zaključno sa datumom završetka uparene i kada se saldi slažu. Za ispravku upotrebite <strong>Ponovo otvori izvod</strong> na poslednjem zatvorenom izvodu i unesite razlog. Istoriju možete pregledati i preuzeti zadržani originalni dokument.",
+      "Otvorite red izvoda i u istoriji povezivanja pogledajte transakcije pre i posle promene, ID korisnika i vreme promene."
     ]
   },
   "financeTemplates": {

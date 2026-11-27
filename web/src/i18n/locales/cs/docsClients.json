@@ -32,7 +32,8 @@
     "title": "Zařazení a označení transakcí",
     "steps": [
       "Otevřete <strong>Finance</strong> › <strong>Předvolby</strong>, kde můžete přidat, přejmenovat, archivovat nebo obnovit kategorii či štítek. Archivované položky zůstanou u stávajících transakcí, ale nelze je přiřadit k novým. Otevřete kategorii nebo štítek a zobrazí se odpovídající transakce.",
-      "Na stránce <strong>Transakce</strong> otevřete položku a přiřaďte jí kategorie a štítky. Chcete-li ji rozdělit mezi kategorie, zadejte částky, jejichž součet odpovídá původní částce včetně znaménka v měně transakce. Položka uchovává historii těchto změn."
+      "Na stránce <strong>Transakce</strong> otevřete položku a přiřaďte jí kategorie a štítky. Chcete-li ji rozdělit mezi kategorie, zadejte částky, jejichž součet odpovídá původní částce včetně znaménka v měně transakce. Položka uchovává historii těchto změn.",
+      "Historie kategorií a štítků zobrazuje ID uživatele u každé nové změny."
     ]
   },
   "financeReceipts": {
@@ -59,7 +60,8 @@
     "steps": [
       "Otevřete <strong>Finance</strong> › <strong>Dodavatelé</strong>, zvolte dodavatele a použijte <strong>Uložit fakturu</strong>. Zadejte údaje faktury a uložte je. Chcete-li k faktuře uchovat originál, zvolte nezaúčtovaný <strong>Zdrojový doklad</strong> se stejnou částkou a měnou. Musí uvádět stejného dodavatele, nebo mít dodavatele prázdného. Originál si stáhnete tak, že otevřete zdrojový doklad.",
       "Otevřete uloženou fakturu v <strong>Přijaté faktury</strong>. Chcete-li snížit částku k úhradě, zvolte <strong>Zaznamenat dobropis dodavatele</strong> a zadejte dobropis nejvýše do výše nezaplacené částky. U částek, které jste již zaplatili, zvolte <strong>Zaznamenat provedenou platbu</strong> a vyberte aktivní účet v měně faktury. Můžete zaznamenat i částečnou platbu. Uložením se přidá odchozí peněžní pohyb.",
-      "Chcete-li opravit záznam o platbě, nejprve u jejího peněžního pohybu odstraňte případné párování s bankou. Na faktuře zvolte <strong>Stornovat záznam o platbě</strong>, zadejte důvod a použijte datum v otevřeném období. Platba i oprava zůstanou v historii faktury."
+      "Chcete-li opravit záznam o platbě, nejprve u jejího peněžního pohybu odstraňte případné párování s bankou. Na faktuře zvolte <strong>Stornovat záznam o platbě</strong>, zadejte důvod a použijte datum v otevřeném období. Platba i oprava zůstanou v historii faktury.",
+      "V historii faktury opravte dobropis volbou <strong>Stornovat dodavatelský dobropis</strong>. Před stornem faktury stornujte její platby a dobropisy. Pak zvolte <strong>Stornovat přijatou fakturu</strong>. Faktura, zdrojový doklad i historie zůstanou uložené."
     ]
   },
   "financeBank": {
@@ -68,7 +70,8 @@
       "Otevřete <strong>Finance</strong> › <strong>Párování výpisu</strong> › <strong>Importovat výpis</strong>. Zvolte účet, zadejte datum konce výpisu a závěrečný zůstatek banky a připojte originální soubor UTF-8 CSV.",
       "Použijte sloupce <code>reference,date,description,amount</code>, data ve formátu <code>YYYY-MM-DD</code> a částky s desetinnou tečkou. Kladné částky používejte pro příjmy a záporné částky pro výdaje.",
       "Zvolte <strong>Zkontrolovat import</strong> a ověřte, zda nejsou neplatné, duplicitní nebo rozporné řádky. Chyby v CSV opravte a import znovu spusťte. Otevřete nespárovaný řádek a zvolte <strong>Spárovat transakci</strong> pro zápis na stejném účtu se stejnou částkou včetně znaménka.",
-      "Zvolte <strong>Uzavřít výpis</strong>, až budou všechny řádky a transakce do data konce výpisu spárovány a zůstatky budou souhlasit. Opravu provedete tak, že u posledního uzavřeného výpisu použijete <strong>Znovu otevřít výpis</strong> a uvedete důvod. Historii si můžete prohlédnout a stáhnout uložený originál."
+      "Zvolte <strong>Uzavřít výpis</strong>, až budou všechny řádky a transakce do data konce výpisu spárovány a zůstatky budou souhlasit. Opravu provedete tak, že u posledního uzavřeného výpisu použijete <strong>Znovu otevřít výpis</strong> a uvedete důvod. Historii si můžete prohlédnout a stáhnout uložený originál.",
+      "Otevřete řádek výpisu a v části Historie párování zkontrolujte transakce před změnou a po ní, ID uživatele a čas změny."
     ]
   },
   "financeTemplates": {

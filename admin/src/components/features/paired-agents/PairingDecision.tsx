@@ -7,7 +7,7 @@ import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useIsSuperAdmin } from '../../shared/SuperAdminGate'
 import { Checkbox } from '../../primitives/Checkbox'
 import { MailboxChoices } from './MailboxChoices'
-import { SCOPE_ORDER, UNTICKED_SCOPES, formatCredentialDate } from './paired-agent-presentation'
+import { FINANCE_SCOPES, SCOPE_ORDER, UNTICKED_SCOPES, formatCredentialDate } from './paired-agent-presentation'
 
 /** The mailboxes ticked for this decision, offered once the mail permission is ticked. */
 export type PairingMailSelection = {
@@ -104,7 +104,8 @@ export const PairingDecision = ({
         {t('pairedAgents.ableTo')}
       </p>
       <div className="grid gap-2">
-        {SCOPE_ORDER.filter((scope) => requested.includes(scope)).map((scope) => (
+        {SCOPE_ORDER.filter((scope) => requested.includes(scope)
+          && (superUser || !FINANCE_SCOPES.includes(scope))).map((scope) => (
           <Checkbox
             checked={granted.includes(scope)}
             description={scope === 'agents_write' && superUser

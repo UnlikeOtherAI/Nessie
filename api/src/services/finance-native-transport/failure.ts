@@ -1,0 +1,54 @@
+import { FinanceNativeArtifactError } from '../finance-native-artifacts/contract.js'
+import { FinanceDraftError } from '../finance-drafts/errors.js'
+import { FinanceNativeAccessError } from '../finance-native-access.js'
+import { FinanceNativeIssueError } from '../finance-native-issue/errors.js'
+import { FinanceNativeSettlementError } from '../finance-native-settlement/errors.js'
+import { FinanceNativeAllocationError } from '../finance-native-allocation/errors.js'
+import { FinanceNativeAssociationError } from '../finance-native-association/errors.js'
+import { FinanceNativeDisputeError } from '../finance-native-disputes/errors.js'
+import { FinanceNativeLegalError } from '../finance-native-legal/errors.js'
+import { FinanceNativeCreditLegalAdmissionError } from '../finance-native-credit/index.js'
+import { FinanceNativeCoreError } from '../finance-native-core/index.js'
+import { FinanceNativeReadError } from '../finance-native-read/index.js'
+import { FinanceCashError } from '../finance-cash/values.js'
+import { FinanceMoneyError } from '../finance-money/index.js'
+
+export type FinanceNativeFailure = { status: number; code: string }
+const as = (status: number, code: string): FinanceNativeFailure => ({ status, code })
+
+/**
+ * The one reading of a native or cash Finance error as a structural status and
+ * code. HTTP routes and MCP tools answer with it; no message, record or hidden
+ * detail of the original error leaves. An unrecognised error is unavailable,
+ * never a claim that nothing happened.
+ */
+export const financeNativeFailure = (error: unknown): FinanceNativeFailure => {
+  if (error instanceof FinanceDraftError) return as(error.status, error.code)
+  if (error instanceof FinanceNativeArtifactError) {
+    const status = error.code === 'not_found' ? 404 : error.code === 'invalid_request' ? 400
+      : error.code === 'input_collision' ? 409 : error.code === 'range_not_satisfiable' ? 416 : 503
+    return as(status, 'FINANCE_NATIVE_ARTIFACT_' + error.code.toUpperCase())
+  }
+  if (error instanceof FinanceCashError || error instanceof FinanceMoneyError) {
+    const reason = error instanceof FinanceCashError ? error.code : 'invalid'
+    return as(reason === 'invalid' || reason === 'receipt_currency' ? 400 : reason === 'not_found' ? 404 : 409,
+      'FINANCE_CASH_' + reason.toUpperCase())
+  }
+  const owned = error instanceof FinanceNativeIssueError ? 'ISSUE_' + error.issueReason.toUpperCase()
+    : error instanceof FinanceNativeSettlementError ? 'SETTLEMENT_' + error.code.toUpperCase()
+    : error instanceof FinanceNativeAllocationError ? 'ALLOCATION_' + error.code.toUpperCase()
+    : error instanceof FinanceNativeAssociationError ? 'ASSOCIATION_' + error.associationReason.toUpperCase()
+    : error instanceof FinanceNativeDisputeError ? 'DISPUTE_' + error.code.toUpperCase()
+    : error instanceof FinanceNativeLegalError ? 'LEGAL_' + error.code.toUpperCase() : null
+  if (owned && error instanceof FinanceNativeCoreError) return as(error.statusCode, 'FINANCE_NATIVE_' + owned)
+  if (error instanceof FinanceNativeCreditLegalAdmissionError)
+    return as(503, 'FINANCE_NATIVE_CREDIT_LEGAL_LIFECYCLE_UNAVAILABLE')
+  if (error instanceof FinanceNativeAccessError || error instanceof FinanceNativeCoreError)
+    return as(error.statusCode, 'FINANCE_NATIVE_' + error.reason.toUpperCase())
+  if (error instanceof FinanceNativeReadError) {
+    const status = error.code === 'not_found' ? 404
+      : ['invalid_request', 'invalid_cursor', 'invalid_boundary', 'limit_exceeded'].includes(error.code) ? 400 : 503
+    return as(status, 'FINANCE_NATIVE_READ_' + error.code.toUpperCase())
+  }
+  return as(503, 'FINANCE_NATIVE_UNAVAILABLE')
+}

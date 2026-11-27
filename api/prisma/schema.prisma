@@ -14343,6 +14343,14 @@ enum AgentAccessScope {
   /// one explicit selection per team (`AgentAccessCredentialMailbox`). Never
   /// granted unless the person ticks it (docs/plans/2026-11-23-mailbox-mcp.md).
   mail_read
+  /// Read the selected team's Finance as the person's own Finance permissions
+  /// allow. Never granted unless the person ticks it
+  /// (docs/standards/paired-agents.md, "Finance").
+  finance_read
+  /// Prepare Finance records the person can see and undo. Recording money,
+  /// signing off, issuing and sending stay with the person. Never granted
+  /// unless the person ticks it.
+  finance_write
 }
 
 /// Which live mail reader a program's mailbox selection names.
@@ -19188,6 +19196,7 @@ model FinanceCashMutation {
   resultId  String @map("result_id") @db.Uuid
   createdAt DateTime @default(now()) @map("created_at")
   book      FinanceCashBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  payableAdjustment FinancePayableAdjustment?
   @@id([bookId, key])
   @@map("finance_cash_mutations")
 }
@@ -19341,6 +19350,7 @@ model FinanceCashClassificationRevision {
   entryId  String @map("entry_id") @db.Uuid
   revision Int
   snapshot Json
+  actorId  String? @map("actor_id") @db.Uuid
   savedAt  DateTime @default(now()) @map("saved_at")
   classification FinanceCashClassification @relation(fields: [bookId, entryId], references: [bookId, entryId], onDelete: Restrict)
   @@id([bookId, entryId, revision])
@@ -19361,11 +19371,26 @@ model FinanceCashStatementLine {
   statement   FinanceCashStatement? @relation(fields: [bookId, accountId, statementId], references: [bookId, accountId, id], onDelete: Restrict, map: "finance_cash_statement_lines_statement_scope_fkey")
   account     FinanceCashAccount @relation(fields: [bookId, accountId], references: [bookId, id], onDelete: Restrict)
   entry       FinanceCashEntry? @relation(fields: [accountId, entryId], references: [accountId, id], onDelete: Restrict)
+  matchHistory FinanceCashBankMatchEvent[]
   @@unique([accountId, externalId])
   @@unique([accountId, entryId])
   @@index([bookId, bookedOn, id])
   @@index([statementId])
   @@map("finance_cash_statement_lines")
+}
+
+model FinanceCashBankMatchEvent {
+  id              BigInt   @id @default(autoincrement())
+  lineId          String   @map("line_id") @db.Uuid
+  key             String   @db.Uuid
+  actorId         String   @map("actor_id") @db.Uuid
+  recordedAt      DateTime @default(dbgenerated("clock_timestamp()")) @map("recorded_at") @db.Timestamptz(3)
+  previousEntries Json     @map("previous_entries")
+  entries         Json
+  line            FinanceCashStatementLine @relation(fields: [lineId], references: [id], onDelete: Restrict)
+  @@unique([lineId, key])
+  @@index([lineId, id])
+  @@map("finance_cash_bank_match_events")
 }
 
 model FinanceCashStatement {
@@ -20022,15 +20047,23 @@ model FinancePayableAdjustment {
   bookId      String @map("book_id") @db.Uuid
   billId      String @map("bill_id") @db.Uuid
   revision    Int
-  kind        String @db.VarChar(10)
+  kind        String @db.VarChar(15)
   reference   String @db.VarChar(240)
   recordedOn  DateTime @map("recorded_on") @db.Date
   amount      Decimal @db.Decimal(21, 3)
   entryId     String? @map("entry_id") @db.Uuid
+  reversesCreditId String? @map("reverses_credit_id") @db.Uuid
+  operationKey String? @map("operation_key") @db.Uuid
+  operationActorId String? @map("operation_actor_id") @db.Uuid
   bill        FinancePayableBill @relation(fields: [bookId, billId], references: [bookId, id], onDelete: Restrict)
   entry       FinanceCashEntry? @relation(fields: [bookId, entryId], references: [bookId, id], onDelete: Restrict)
+  reversesCredit FinancePayableAdjustment? @relation("PayableCreditReversal", fields: [bookId, billId, reversesCreditId], references: [bookId, billId, id], onDelete: Restrict, map: "finance_payable_adjustments_reverses_credit_fkey")
+  creditReversal FinancePayableAdjustment? @relation("PayableCreditReversal")
+  operation FinanceCashMutation? @relation(fields: [bookId, operationKey], references: [bookId, key], onDelete: Restrict, map: "finance_payable_adjustments_operation_fkey")
   @@unique([bookId, entryId])
-  @@unique([bookId, billId, kind, reference])
+  @@unique([bookId, operationKey], map: "finance_payable_adjustments_operation_key")
+  @@unique([bookId, billId, id])
+  @@unique([bookId, billId, reversesCreditId], map: "finance_payable_adjustments_credit_reversal_key")
   @@unique([bookId, billId, revision])
   @@map("finance_payable_adjustments")
 }

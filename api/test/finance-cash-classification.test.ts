@@ -77,6 +77,14 @@ test('cash classification keeps team scope, archived references and immutable hi
     const paper = part.resultId
     await assert.rejects(writeLabel({ ...create, name: 'PAPER' }), { code: 'conflict' })
     const ink = (await writeLabel({ ...create, name: 'Ink' })).resultId
+    const initialEntry = (await saveFinanceCash(db, actor, randomUUID(), {
+      action: 'entry', accountId, date: '2024-02-01', description: 'Ink purchase', amount: '-5',
+      receiptId: null, supplierId: null, categoryId: ink,
+    })).resultId
+    const initialRevision = FinanceCashClassificationSchema.parse(
+      await readCashClassification(db, actor, { entryId: initialEntry, attribution: true }))
+    assert.equal(initialRevision.history[0]?.actorId, user.id)
+    assert.deepEqual(initialRevision.history[0]?.splits.map(part => [part.name, part.amount]), [['Ink', '-5']])
     const tag = (await writeLabel({ group: 'tag', action: 'create', name: 'Office' })).resultId
     const foreignTag = (await writeLabel({ group: 'tag', action: 'create', name: 'Another team' }, randomUUID(), other)).resultId
     const foreignLabels = FinanceCashLabelsSchema.parse(await readCashClassification(db, other)).labels
@@ -95,7 +103,14 @@ test('cash classification keeps team scope, archived references and immutable hi
     const accepted = await send()
     assert.equal(accepted.statusCode, 200, accepted.body)
     assert.deepEqual((await send()).json().data, accepted.json().data)
-    assert.equal((await app.inject({ url: path })).json().data.current.revision, 1)
+    const legacy = FinanceCashClassificationSchema.parse((await app.inject({ url: path })).json().data)
+    assert.equal(legacy.current?.revision, 1)
+    assert.equal(legacy.current?.actorId, undefined)
+    const attributed = await app.inject({ url: path + '?attribution=true' })
+    assert.equal(attributed.statusCode, 200, attributed.body)
+    const attributedHistory = FinanceCashClassificationSchema.parse(attributed.json().data).history
+    assert.equal(attributedHistory.length, 1, 'Retry does not create another revision')
+    assert.equal(attributedHistory[0]?.actorId, user.id)
     currentActor = other
     assert.equal((await app.inject({ url: path })).statusCode, 404)
     currentActor = actor
@@ -123,7 +138,7 @@ test('cash classification keeps team scope, archived references and immutable hi
     await classify(valid, secondId)
     assert.equal((await inventory({ categoryId: paper })).total, 2)
     await assert.rejects(db.financeCashClassificationRevision.updateMany({ where: { entryId },
-      data: { revision: 20 } }))
+      data: { actorId: randomUUID() } }))
     assert.equal((await db.financeCashEntry.findUniqueOrThrow({ where: { id: entryId } })).amount.toString(), '-90')
     await db.teamMember.deleteMany({ where: { teamId: actor.tenant.teamId, userId: user.id } })
     await assert.rejects(read(), { statusCode: 404 })

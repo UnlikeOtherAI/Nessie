@@ -35,6 +35,8 @@
     "invalidPeriod": "Počáteční datum musí být nejpozději v den koncového data."
   },
   "cashLabels": {
+    "actor": "ID uživatele",
+    "actorUnavailable": "U této revize není k dispozici",
     "categories": "Kategorie",
     "tags": "Štítky",
     "category": "Kategorie",
@@ -1406,6 +1408,13 @@
     "downloadFailed": "Soubor se nepodařilo stáhnout. Návrh i odkaz na soubor zůstávají beze změny.",
     "previewRequired": "Před připojením si soubor prohlédněte. Pokud náhled není dostupný, otevřete zdroj nebo vyberte jiný soubor."
   },
+  "bankHistory": {
+    "title": "Historie párování",
+    "actor": "ID uživatele {{id}}",
+    "before": "Před změnou",
+    "after": "Po změně",
+    "noMatch": "Bez spárování"
+  },
   "bank": {
     "unmatched": "Nespárované řádky",
     "matched": "Spárované řádky",
@@ -1510,7 +1519,13 @@
     "openMovement": "Otevřít peněžní pohyb",
     "source": "Zdrojový doklad",
     "openBill": "Otevřít přijatou fakturu",
+    "voidBill": "Stornovat přijatou fakturu",
+    "voidReason": "Důvod storna",
+    "voidHelp": "Stornovaná faktura se už nezapočítává do dluhu. Faktura, zdrojový doklad i historie zůstanou uložené.",
+    "reverseCredit": "Stornovat dodavatelský dobropis",
     "kind": {
+      "credit_reversal": "Storno dodavatelského dobropisu",
+      "void": "Faktura stornována",
       "credit": "Dobropis dodavatele",
       "payment": "Platba",
       "reversal": "Storno platby"

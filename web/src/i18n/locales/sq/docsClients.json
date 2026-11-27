@@ -32,7 +32,8 @@
     "title": "Kategorizoni dhe etiketoni transaksionet",
     "steps": [
       "Hapni <strong>Financat</strong> › <strong>Preferencat</strong> për të shtuar, riemërtuar, arkivuar ose rikthyer një kategori ose etiketë. Elementët e arkivuar mbeten te transaksionet ekzistuese dhe nuk mund të caktohen për transaksione të reja. Hapni një kategori ose etiketë për të parë transaksionet përkatëse.",
-      "Te <strong>Transaksionet</strong>, hapni një regjistrim për të caktuar kategoritë dhe etiketat. Për ta ndarë mes kategorive, shkruani shuma që mblidhen në shumën origjinale, duke ruajtur shenjën plus ose minus të transaksionit, në monedhën e transaksionit. Regjistrimi mban historikun e këtyre ndryshimeve."
+      "Te <strong>Transaksionet</strong>, hapni një regjistrim për të caktuar kategoritë dhe etiketat. Për ta ndarë mes kategorive, shkruani shuma që mblidhen në shumën origjinale, duke ruajtur shenjën plus ose minus të transaksionit, në monedhën e transaksionit. Regjistrimi mban historikun e këtyre ndryshimeve.",
+      "Historiku i kategorive dhe etiketave tregon ID-në e përdoruesit për çdo ndryshim të ri."
     ]
   },
   "financeReceipts": {
@@ -59,7 +60,8 @@
     "steps": [
       "Hapni <strong>Financat</strong> › <strong>Furnitorët</strong>, zgjidhni furnitorin dhe përdorni <strong>Ruaj faturën</strong>. Plotësoni detajet e faturës dhe ruajeni. Për ta mbajtur origjinalin së bashku me faturën, zgjidhni një <strong>Dëftesa burimore</strong> të pa kontabilizuar me të njëjtën shumë dhe monedhë. Ajo duhet të emërojë të njëjtin furnitor ose furnitori të jetë bosh. Hapni dëftesën burimore për të shkarkuar origjinalin.",
       "Hapni faturën e ruajtur te <strong>Faturat e furnitorëve</strong>. Për të zvogëluar shumën që keni për të paguar, zgjidhni <strong>Regjistro kredi furnitori</strong> dhe jepni një kredi deri në shumën e papaguar. Për para që keni paguar tashmë, zgjidhni <strong>Regjistro pagesën e bërë tashmë</strong> dhe zgjidhni një llogari aktive në monedhën e faturës. Mund të regjistroni një pagesë të pjesshme. Ruajtja shton një regjistrim dalës në arkë.",
-      "Për të korrigjuar një regjistrim pagese, hiqni fillimisht çdo përputhje bankare nga regjistrimi i arkës. Te fatura e furnitorit, zgjidhni <strong>Anulo regjistrimin e pagesës</strong>, jepni një arsye dhe përdorni një datë në një periudhë të hapur. Pagesa dhe korrigjimi mbeten në historikun e faturës."
+      "Për të korrigjuar një regjistrim pagese, hiqni fillimisht çdo përputhje bankare nga regjistrimi i arkës. Te fatura e furnitorit, zgjidhni <strong>Anulo regjistrimin e pagesës</strong>, jepni një arsye dhe përdorni një datë në një periudhë të hapur. Pagesa dhe korrigjimi mbeten në historikun e faturës.",
+      "Për të korrigjuar një notë krediti të furnitorit, <strong>anulo regjistrimin e saj te historiku i faturës</strong>. Para se të <strong>anulosh faturën</strong>, anulo regjistrimet e pagesave dhe të notave të kreditit që lidhen me të. Fatura, dokumenti origjinal dhe historiku ruhen."
     ]
   },
   "financeBank": {
@@ -68,7 +70,8 @@
       "Hapni <strong>Financat</strong> › <strong>Rakordimi bankar</strong> › <strong>Importo pasqyrën</strong>. Zgjidhni llogarinë, shkruani datën e fundit të pasqyrës dhe gjendjen mbyllëse të bankës, dhe bashkëngjitni CSV-në origjinale UTF-8.",
       "Përdorni kolonat <code>reference,date,description,amount</code>, datat në formatin <code>YYYY-MM-DD</code> dhe shumat me pikë dhjetore. Përdorni shuma pozitive për para që hyjnë dhe shuma negative për para që dalin.",
       "Zgjidhni <strong>Shqyrto importin</strong> dhe kontrolloni rreshtat e pavlefshëm, të dyfishtë ose në konflikt. Korrigjoni gabimet në CSV dhe riprovoni importin. Hapni një rresht të pa përputhur dhe zgjidhni <strong>Lidh transaksionin</strong> për një regjistrim në të njëjtën llogari me të njëjtën shumë me shenjë.",
-      "Zgjidhni <strong>Mbyll pasqyrën</strong> kur të gjitha rreshtat dhe transaksionet deri në datën e fundit janë të lidhura dhe gjendjet përputhen. Për të bërë një korrigjim, përdorni <strong>Rihap pasqyrën</strong> te pasqyra e fundit e mbyllur dhe shkruani një arsye. Mund ta shqyrtoni historikun e saj dhe të shkarkoni origjinalin e ruajtur."
+      "Zgjidhni <strong>Mbyll pasqyrën</strong> kur të gjitha rreshtat dhe transaksionet deri në datën e fundit janë të lidhura dhe gjendjet përputhen. Për të bërë një korrigjim, përdorni <strong>Rihap pasqyrën</strong> te pasqyra e fundit e mbyllur dhe shkruani një arsye. Mund ta shqyrtoni historikun e saj dhe të shkarkoni origjinalin e ruajtur.",
+      "Hapni një rresht të pasqyrës bankare dhe shihni në historikun e përputhjeve transaksionet para dhe pas ndryshimit, ID-në e përdoruesit dhe kohën e ndryshimit."
     ]
   },
   "financeTemplates": {

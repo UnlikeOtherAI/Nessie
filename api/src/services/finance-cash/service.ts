@@ -2,7 +2,10 @@ import { createHash } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { FinanceCashPageSchema, type FinanceCashCommand, type FinanceCashQuery } from '@nessie/schemas/finance-cash'
-import { FinanceNativeAccessError, prepareFinanceNativeAccess } from '../finance-native-access.js'
+import { FinanceNativeAccessError, isFinanceNativePermissionRefusal,
+  prepareFinanceNativeAccess } from '../finance-native-access.js'
+import { isFinanceProgramCashAction } from '@nessie/schemas/finance-intents'
+import { pairedFinanceCredentialId } from '../finance-paired-access.js'
 import { normalizeFinanceMoney } from '../finance-money/index.js'
 import { cashRows } from './read.js'
 import { changeCashTemplate } from './cash-templates.js'
@@ -35,14 +38,14 @@ async function apply(
     case 'entry':
       if (command.receiptId && command.categoryId) throw new FinanceCashError('invalid')
       if (command.receiptId) return postLegacyReceipt(tx, bookId, command.receiptId, command)
-      return postToCashAccount(tx, bookId, command, key)
+      return postToCashAccount(tx, bookId, command, key, actorId)
     case 'transfer': case 'schedule': return postToCashAccount(tx, bookId, command, key)
     case 'editSchedule': case 'postScheduled': case 'stopSchedule': case 'pauseSchedule': case 'resumeSchedule':
     case 'skipSchedule': return changeCashSchedule(tx, bookId, command, new Date(), key)
     case 'import': return importLegacyBankLines(tx, bookId, command)
     case 'statementImport': return importBankSource(tx, bookId, actorId, command.source)
     case 'statementClose': case 'statementReopen': case 'statementCorrect': return changeBankStatement(tx, bookId, actorId, command)
-    case 'match': return matchCashLine(tx, bookId, command)
+    case 'match': return matchCashLine(tx, bookId, command, actorId, key)
     case 'preferences': return (await tx.financeCashBook.update({
       where: { id: bookId }, data: { currency: command.currency, preferencesRevision: { increment: 1 } },
     })).id
@@ -55,9 +58,16 @@ const bankActions: ReadonlySet<FinanceCashCommand['action']> = new Set([
 
 export async function saveFinanceCash(
   db: PrismaClient, actor: AuthorizedActionContext, key: string, command: FinanceCashCommand,
+  approval?: {
+    check: (tx: Prisma.TransactionClient, bookId: string, replaying: boolean) => Promise<void>
+    complete: (tx: Prisma.TransactionClient, bookId: string, resultId: string) => Promise<void>
+  },
 ) {
+  if (pairedFinanceCredentialId(actor) && !isFinanceProgramCashAction(command.action))
+    throw new FinanceNativeAccessError('person_required')
   const action = bankActions.has(command.action) ? 'link' : 'create'
-  const access = await prepareFinanceNativeAccess(db, actor, { resourceType: 'finance_cash', action })
+  const access = await prepareFinanceNativeAccess(db, actor, { resourceType: 'finance_cash', action },
+    undefined, { pairedPreparation: true })
   const { organizationId, teamId, sponsorUserId: actorId } = access
   const inputHash = createHash('sha256').update(JSON.stringify(command)).digest('hex')
   try {
@@ -70,10 +80,12 @@ export async function saveFinanceCash(
         update: {}, create: { organizationId, teamId }, select: { id: true } })
       const existing = await tx.financeCashMutation.findUnique({ where: { bookId_key: { bookId: book.id, key } } })
       if (existing && (existing.inputHash !== inputHash || existing.actorId !== actorId)) throw new FinanceCashError('conflict')
+      await approval?.check(tx, book.id, Boolean(existing))
       const resultId = existing?.resultId ?? await apply(tx, book.id, command, key, actorId)
       if (!existing) await tx.financeCashMutation.create({
         data: { bookId: book.id, key, actorId, inputHash, resultId },
       })
+      if (!existing) await approval?.complete(tx, book.id, resultId)
       await access.consume(tx)
       return { key, resultId }
     }, { timeout: 30000 })
@@ -102,12 +114,12 @@ export async function readFinanceCash(db: PrismaClient, actor: AuthorizedActionC
 export async function canUseFinanceCashAction(db: PrismaClient, actor: AuthorizedActionContext,
   action: 'create' | 'link') {
   try {
-    const possible = await prepareFinanceNativeAccess(db, actor, { resourceType: 'finance_cash', action })
+    const possible = await prepareFinanceNativeAccess(db, actor, { resourceType: 'finance_cash', action },
+      undefined, { pairedPreparation: true })
     await possible.recheckDelivery(db)
     return true
   } catch (error) {
-    if (error instanceof FinanceNativeAccessError
-      && (error.reason === 'policy_denied' || error.reason === 'approval_required')) return false
+    if (isFinanceNativePermissionRefusal(error)) return false
     throw error
   }
 }
