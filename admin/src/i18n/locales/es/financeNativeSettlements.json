@@ -101,6 +101,7 @@
     "absent": "No se encontró un registro confirmado para este intento exacto. Se conserva; solo puede reintentarse cuando el registro esté admitido.",
     "unknown": "El resultado se desconoce. Se conserva el intento original; comprueba su resultado antes de otra acción.",
     "conflict": "El historial registrado cambió. Actualízalo y revisa una intención nueva. El intento rechazado permanece en el historial.",
+    "capacity": "El importe supera lo disponible en este origen o lo que queda por pagar en la factura. Revisa los importes y un registro nuevo. El intento rechazado permanece en el historial.",
     "source": "La fuente o el destino original no está disponible o cambió. Restaura el acceso y actualiza; no se eligió ninguna fuente sustituta.",
     "historical": "No se pudo admitir la situación histórica. Comprueba las fechas y pruebas originales; no se supone ningún saldo.",
     "effectsUnavailable": "Las acciones de registro no están disponibles para este libro. El historial existente sigue siendo de solo lectura.",

@@ -101,6 +101,7 @@
     "absent": "Non è stata trovata una registrazione confermata per questo esatto tentativo. È conservato; il nuovo tentativo è disponibile solo quando la registrazione è ammessa.",
     "unknown": "L’esito è sconosciuto. Il tentativo originario è conservato; verificane l’esito prima di altre azioni.",
     "conflict": "La cronologia registrata è cambiata. Aggiornala e verifica una nuova intenzione. Il tentativo rifiutato rimane nella cronologia.",
+    "capacity": "L’importo supera la disponibilità di questa fonte o quanto resta da pagare sulla fattura. Controlla gli importi e una nuova registrazione. Il tentativo rifiutato rimane nella cronologia.",
     "source": "La fonte o destinazione originaria non è disponibile o è cambiata. Ripristina l’accesso e aggiorna; non è stata scelta una fonte sostitutiva.",
     "historical": "La situazione storica non è stata ammessa. Verifica date e prove originarie; non viene presunto alcun saldo.",
     "effectsUnavailable": "Le azioni di registrazione non sono disponibili per questo registro. La cronologia esistente rimane di sola lettura.",

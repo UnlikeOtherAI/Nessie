@@ -1126,7 +1126,8 @@
     "search": "Search tickets…",
     "loading": "Loading tickets…",
     "error": "Could not load tickets.",
-    "closedEpic": "This epic is closed, so it takes no new tickets."
+    "closedEpic": "This epic is closed, so it takes no new tickets.",
+    "typeToSearch": "Type at least two characters to search."
   },
   "taskHierarchy": {
     "parentNotFound": "That epic can’t hold this ticket: it may be gone, or not one you can open.",
