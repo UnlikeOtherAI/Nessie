@@ -19101,6 +19101,7 @@ model FinanceCashMutation {
   resultId  String @map("result_id") @db.Uuid
   createdAt DateTime @default(now()) @map("created_at")
   book      FinanceCashBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  payableAdjustment FinancePayableAdjustment?
   @@id([bookId, key])
   @@map("finance_cash_mutations")
 }
@@ -19941,11 +19942,15 @@ model FinancePayableAdjustment {
   amount      Decimal @db.Decimal(21, 3)
   entryId     String? @map("entry_id") @db.Uuid
   reversesCreditId String? @map("reverses_credit_id") @db.Uuid
+  operationKey String? @map("operation_key") @db.Uuid
+  operationActorId String? @map("operation_actor_id") @db.Uuid
   bill        FinancePayableBill @relation(fields: [bookId, billId], references: [bookId, id], onDelete: Restrict)
   entry       FinanceCashEntry? @relation(fields: [bookId, entryId], references: [bookId, id], onDelete: Restrict)
   reversesCredit FinancePayableAdjustment? @relation("PayableCreditReversal", fields: [bookId, billId, reversesCreditId], references: [bookId, billId, id], onDelete: Restrict, map: "finance_payable_adjustments_reverses_credit_fkey")
   creditReversal FinancePayableAdjustment? @relation("PayableCreditReversal")
+  operation FinanceCashMutation? @relation(fields: [bookId, operationKey], references: [bookId, key], onDelete: Restrict, map: "finance_payable_adjustments_operation_fkey")
   @@unique([bookId, entryId])
+  @@unique([bookId, operationKey], map: "finance_payable_adjustments_operation_key")
   @@unique([bookId, billId, id])
   @@unique([bookId, billId, reversesCreditId], map: "finance_payable_adjustments_credit_reversal_key")
   @@unique([bookId, billId, revision])

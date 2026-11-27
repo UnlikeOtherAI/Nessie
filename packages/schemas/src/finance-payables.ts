@@ -23,6 +23,28 @@ export const FinancePayableQuerySchema = z.object({
 }).strict()
 export type FinancePayableQuery = z.infer<typeof FinancePayableQuerySchema>
 
+export const FinancePayableEffectReceiptSchema = z.object({
+  key: id, billId: id, actorId: id, revision: z.number().int().positive(),
+  adjustmentId: id.nullable(), entryId: id.nullable(),
+}).strict()
+export type FinancePayableEffectReceipt = z.infer<typeof FinancePayableEffectReceiptSchema>
+
+export const FinancePayableProposalReviewSchema = z.object({
+  action: z.enum(['bill', 'credit', 'payment', 'reversal', 'reverseCredit', 'voidBill']),
+  bookId: id,
+  supplier: z.object({ id, name: z.string(), reference: z.string() }).strict(),
+  bill: z.object({ id, reference, revision: z.number().int().positive() }).strict().nullable(),
+  originalAdjustment: z.object({ id, reference, date }).strict().nullable(),
+  sourceReceipt: z.object({ id, label: z.string(), revision: z.number().int().positive(),
+    originalSha256: z.string().regex(/^[a-f0-9]{64}$/) }).strict().nullable(),
+  account: z.object({ id, name: z.string() }).strict().nullable(),
+  reference, date, dueOn: date,
+  amount: FinanceMoneySchema,
+  currentOutstanding: FinanceMoneySchema,
+  resultingOutstanding: FinanceMoneySchema,
+  cashEffect: FinanceMoneySchema.nullable(),
+}).strict()
+
 const bill = z.object({
   id, reference, sourceReceiptId: id.nullable(), issuedOn: date, dueOn: date,
   total: FinanceMoneySchema, due: FinanceMoneySchema,
@@ -31,6 +53,7 @@ const bill = z.object({
 const adjustment = z.object({
   id, kind: z.enum(['credit', 'payment', 'reversal', 'credit_reversal', 'void']), reference, date, money: FinanceMoneySchema,
   entryId: id.nullable(), canReverse: z.boolean(), reversesReference: reference.optional(),
+  operation: z.object({ key: id, actorId: id }).strict().nullable().default(null),
 }).strict()
 export const FINANCE_PAYABLE_PAGE_SIZE = 25
 export const FinancePayablePageSchema = z.object({
