@@ -1505,6 +1505,20 @@
     "reopened": "Rouvert"
   },
   "payables": {
+    "review": {
+      "title": "Approbations des dettes fournisseurs",
+      "approve": "Approuver",
+      "decline": "Refuser",
+      "pending": "En attente d’approbation",
+      "completed": "Enregistré",
+      "declined": "Refusé",
+      "cancelled": "Annulé",
+      "expired": "Expiré",
+      "resultingOutstanding": "Solde à payer après approbation",
+      "originalAdjustment": "Ajustement d’origine",
+      "cashEffect": "Mouvement de trésorerie",
+      "openBill": "Ouvrir la facture"
+    },
     "reviewUpdatedBill": "Vérifier la facture mise à jour",
     "actions": "Actions",
     "bills": "Factures fournisseurs",

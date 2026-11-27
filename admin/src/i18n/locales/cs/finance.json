@@ -1506,6 +1506,20 @@
     "reopened": "Znovu otevřeno"
   },
   "payables": {
+    "review": {
+      "title": "Schvalování závazků",
+      "approve": "Schválit",
+      "decline": "Zamítnout",
+      "pending": "Čeká na schválení",
+      "completed": "Zaznamenáno",
+      "declined": "Zamítnuto",
+      "cancelled": "Zrušeno",
+      "expired": "Platnost vypršela",
+      "resultingOutstanding": "Zbývá uhradit po schválení",
+      "originalAdjustment": "Původní úprava",
+      "cashEffect": "Pohyb peněz",
+      "openBill": "Otevřít fakturu"
+    },
     "reviewUpdatedBill": "Zkontrolovat aktualizovanou fakturu",
     "actions": "Akce",
     "bills": "Přijaté faktury",

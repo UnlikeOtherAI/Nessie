@@ -47,11 +47,21 @@ export const APPROVAL_ACTIONS = {
   clientsRecordApply: 'clients.record.apply',
   /** A connected program asks the named person to post an exact receipt. */
   financeCashPostReceipt: 'finance.cash.post_receipt',
+  financePayableBill: 'finance.payable.bill',
+  financePayableCredit: 'finance.payable.credit',
+  financePayablePayment: 'finance.payable.payment',
+  financePayableReversal: 'finance.payable.reversal',
+  financePayableReverseCredit: 'finance.payable.reverse_credit',
+  financePayableVoidBill: 'finance.payable.void_bill',
 } as const
 export type ApprovalAction = (typeof APPROVAL_ACTIONS)[keyof typeof APPROVAL_ACTIONS]
 
 /** Finance proposals complete inside their owning economic transaction. */
-export const FINANCE_PROPOSAL_APPROVAL_ACTIONS = [APPROVAL_ACTIONS.financeCashPostReceipt] as const
+export const FINANCE_PROPOSAL_APPROVAL_ACTIONS = [
+  APPROVAL_ACTIONS.financeCashPostReceipt, APPROVAL_ACTIONS.financePayableBill, APPROVAL_ACTIONS.financePayableCredit,
+  APPROVAL_ACTIONS.financePayablePayment, APPROVAL_ACTIONS.financePayableReversal,
+  APPROVAL_ACTIONS.financePayableReverseCredit, APPROVAL_ACTIONS.financePayableVoidBill,
+] as const
 export type FinanceProposalApprovalAction = (typeof FINANCE_PROPOSAL_APPROVAL_ACTIONS)[number]
 export const isFinanceProposalApprovalAction = (action: string): action is FinanceProposalApprovalAction =>
   FINANCE_PROPOSAL_APPROVAL_ACTIONS.some(candidate => candidate === action)
