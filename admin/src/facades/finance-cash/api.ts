@@ -91,6 +91,9 @@ export const cashErrorKey = (e: unknown) => {
     if (e.code === 'FINANCE_CASH_RECEIPT_LINE_TOTAL') return 'receiptLineTotal'
     if (e.code === 'FINANCE_CASH_RECEIPT_UPGRADE_REQUIRED') return 'receiptLines.upgradeRequired'
     if (e.code === 'FINANCE_CASH_RECEIPT_CURRENCY') return 'receiptCurrency'
+    if (e.code === 'FINANCE_CASH_RECEIPT_FILE') return 'receiptFile'
+    if (e.code === 'FINANCE_CASH_STORAGE_QUOTA') return 'storageQuota'
+    if (e.code === 'FINANCE_CASH_RECEIPT_CREDITS') return 'receiptCredits'
     if (e.status === 401 || e.status === 403) return 'denied'
     switch (e.code) {
       case 'FINANCE_CASH_CLOSED_PERIOD': return 'closedPeriod'
@@ -103,6 +106,7 @@ export const cashErrorKey = (e: unknown) => {
     if (e.status === 409 || e.status === 404) return 'conflict'
     if (e.status === 400 || e.status === 413) return 'invalid'
   }
+  if (e instanceof Error && e.message === 'receiptFile') return 'receiptFile'
   if (e instanceof z.ZodError || (e instanceof Error && e.message === 'invalid')) return 'invalid'
   return 'unavailable'
 }

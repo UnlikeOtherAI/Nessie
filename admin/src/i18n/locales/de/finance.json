@@ -343,6 +343,33 @@
       "linked": "Mit einer vorhandenen Ausgabe verknüpft.",
       "locked": "Diese Ausgabe liegt in einem geschlossenen Buchungszeitraum. Öffnen Sie den Zeitraum erneut, um die Belegverknüpfung zu lösen."
     },
+    "receiptCategory": {
+      "title": "Ausgabenkategorie",
+      "reading": "Beleg wird gelesen…",
+      "suggested": "Vorschlag: {{category}}",
+      "use": "{{category}} übernehmen",
+      "choose": "Kategorie wählen",
+      "chooseAnother": "Andere Kategorie wählen",
+      "change": "Kategorie ändern",
+      "save": "Kategorie speichern",
+      "carried": "Sie wird übernommen, wenn Sie die Ausgabe erfassen oder verknüpfen.",
+      "noMatch": "Keine Ihrer Kategorien passt zu diesem Beleg. Wählen Sie selbst eine aus.",
+      "unreadable": "Diese Datei konnte nicht gelesen werden. Wählen Sie selbst eine Kategorie oder fügen Sie ein deutliches Foto des Belegs hinzu.",
+      "failed": "Diesmal konnte kein Vorschlag erstellt werden. Wählen Sie selbst eine Kategorie oder fordern Sie erneut einen Vorschlag an.",
+      "again": "Erneut vorschlagen",
+      "noCategories": "Fügen Sie eine Ausgabenkategorie hinzu, um Vorschläge für Ihre Belege zu erhalten.",
+      "addCategories": "Kategorien hinzufügen",
+      "noModel": "Für dieses Team ist kein KI-Modell eingerichtet, daher gibt es keinen Vorschlag.",
+      "noPictures": "Das KI-Modell des Teams kann keine Bilder lesen, daher gibt es keinen Vorschlag.",
+      "split": "Diese Ausgabe ist auf mehrere Kategorien aufgeteilt. Ändern Sie diese bei der Transaktion.",
+      "amountDiffers": "Die Datei zeigt {{read}}, gespeichert wurde der Beleg aber mit {{entered}}. Prüfen Sie den Betrag.",
+      "dateDiffers": "Die Datei ist auf den {{read}} datiert, gespeichert wurde der Beleg aber mit {{entered}}. Prüfen Sie das Datum.",
+      "source": "Gewählt aus",
+      "fromSuggestion": "Vorschlag"
+    },
+    "receiptFile": "Wählen Sie eine PDF-, JPEG- oder PNG-Datei mit höchstens 5 MiB.",
+    "storageQuota": "Der Speicher des Teams ist voll, daher wurde der Beleg nicht gespeichert. Geben Sie Speicher frei oder bitten Sie einen Administrator, das Limit zu erhöhen, und fügen Sie den Beleg erneut hinzu.",
+    "receiptCredits": "Das Team hat keine KI-Credits mehr, daher wurde kein Vorschlag erstellt.",
     "receiptHistory": {
       "lines": "Positionen bearbeitet",
       "matched": "Mit vorhandener Ausgabe verknüpft",
@@ -352,7 +379,8 @@
       "edited": "Vorherige Angaben",
       "posted": "Ausgabe erfasst",
       "voided": "Beleg storniert",
-      "recordedAt": "Erfasst am"
+      "recordedAt": "Erfasst am",
+      "categorised": "Kategorie gewählt"
     }
   },
   "invoicePresentation": {

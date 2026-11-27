@@ -124,6 +124,10 @@
       "types": "./src/finance-cash-classification.ts",
       "default": "./dist/finance-cash-classification.js"
     },
+    "./finance-cash-receipt-category": {
+      "types": "./src/finance-cash-receipt-category.ts",
+      "default": "./dist/finance-cash-receipt-category.js"
+    },
     "./finance-money": {
       "types": "./src/finance-money.ts",
       "default": "./dist/finance-money.js"

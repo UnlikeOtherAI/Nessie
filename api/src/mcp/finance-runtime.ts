@@ -2,6 +2,8 @@ import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import { createFinanceNativeReviewedServices } from '../routes/finance-native-composition.js'
+import { receiptSuggestionDeps } from '../routes/finance-cash-receipt-category.js'
+import type { ReceiptSuggestionDeps } from '../services/finance-cash/receipt-suggestion.js'
 import type { RouteDeps } from '../routes/types.js'
 import { deepCrmConnectionFor } from '../services/comms/customer-provider-resolution.js'
 import { createFinanceClientService } from '../services/finance-clients/service.js'
@@ -16,6 +18,7 @@ import { resolveTeamAppUrl } from '../services/team-app-address.js'
  * server without CRM or file configuration still serves every other section.
  */
 export type McpFinanceRuntime = {
+  receiptReader: () => ReceiptSuggestionDeps
   clients: () => ReturnType<typeof createFinanceClientService>
   drafts: () => ReturnType<typeof createFinanceDraftService>
   reviewed: () => Pick<ReturnType<typeof createFinanceNativeReviewedServices>, 'lifecycle'>
@@ -30,7 +33,7 @@ const once = <T>(make: () => T) => {
 }
 
 export const createMcpFinanceRuntime = (
-  deps: RouteDeps, overrides: Partial<McpFinanceRuntime> = {},
+  deps: RouteDeps, logger: ReceiptSuggestionDeps['logger'], overrides: Partial<McpFinanceRuntime> = {},
 ): McpFinanceRuntime => {
   const clients = overrides.clients ?? once(() => createFinanceClientService({
     prisma: deps.prisma, encryptionKeyRing: deps.encryptionKeyRing,
@@ -38,6 +41,7 @@ export const createMcpFinanceRuntime = (
     deepCrm: deepCrmConnectionFor(deps),
   }))
   return {
+    receiptReader: () => receiptSuggestionDeps(deps, logger),
     clients,
     drafts: once(() => createFinanceDraftService({ prisma: deps.prisma, fileService: deps.fileService,
       crmEndpoint: deepCrmConnectionFor(deps).mcpUrl, clients: clients() })),

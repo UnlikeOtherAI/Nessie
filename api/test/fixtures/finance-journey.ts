@@ -10,6 +10,7 @@ import { nativeReadIssuer } from '../finance-native-read-evidence.fixture.js'
 import { configureFinanceNativeIssuer, createFinanceNativeSeries } from '../../src/services/finance-native-core/index.js'
 import { FinanceNativeLegalStatementSchema } from '@nessie/schemas/finance-native-legal'
 import { FinanceDraftContentSchema } from '@nessie/schemas'
+import { loadConfig } from '@nessie/config'
 import { attributionFromActorContext, createFileService, getStorage } from '@nessie/runtime'
 import type { LivePersonDisplayResolver } from '@nessie/team-admin'
 import { createFinanceClientFixture } from '../finance-clients-fixture.js'
@@ -89,9 +90,11 @@ const openFinanceJourney = async () => {
           email: 'operator@finance.fixture.invalid', avatarUrl: null, lifecycle: 'active' }]
       },
     }
-    const deps = { ...await installJourneySession(app, f, new Set([adminOrigin, browserOrigin])), fileService,
+    const session = await installJourneySession(app, f, new Set([adminOrigin, browserOrigin]))
+    // Receipt suggestions call whichever real model the environment names, and report none when it names none.
+    const deps = { ...session, config: { ...session.config, model: loadConfig().model }, fileService,
       ...createRequestHelpers(prisma, f.human.admission), humanAuthority: f.human.admission,
-      sharedModelClient: null, personDisplays } as RouteDeps
+      ledgerIdentity: null, sharedModelClient: null, personDisplays } as RouteDeps
     const draftService = createFinanceDraftService({ prisma, fileService, clients: f.service,
       crmEndpoint: f.serviceDeps.deepCrm.mcpUrl })
     registerFinanceClientRoutes(app, deps, f.service)
