@@ -39,7 +39,7 @@
         "<strong>Spreadsheets</strong> blir .xlsx-filer av sin sist lagrede versjon, og er skrivebeskyttet på maskinen. Rediger dem i Nessie."
       ],
       "after": [
-        "Ikke kopiert: agentenes egne dokumenter, dokumenter delt med deg enkeltvis, arkiverte dokumenter, lenker og snarveier, og filer over 5 GB. Et helt nytt spreadsheet vises når den første versjonen er lagret."
+        "Mappen utelater agentenes egne dokumenter, dokumenter du bare kan lese gjennom en individuell deling, arkiverte dokumenter, lenker, snarveier, wireframes og filer over 5 GB. Regnearkendringer kommer til mappen når neste versjon lagres."
       ]
     },
     "decide": {
@@ -48,12 +48,20 @@
         "Synkronisering ordner som regel det meste av seg selv. Når den ikke kan det, sier synkroniseringssiden <strong>Trenger deg</strong>, og merknaden i Dokumenter sier at synkroniseringen trenger deg."
       ],
       "items": [
-        "<strong>Trenger din avgjørelse</strong> — en fil ble endret begge steder samtidig. Begge versjonene beholdes. Trykk på <strong>Behold min</strong>, <strong>Behold Nessies</strong>, eller <strong>Åpne dokument</strong> for å se først.",
-        "<strong>Slettinger som venter på deg</strong> — mange filer ble slettet på maskinen samtidig. Nessie beholder dem til du velger <strong>Legg filene tilbake</strong> eller <strong>Slett også i Nessie</strong>.",
-        "<strong>Merknader fra synkronisering</strong> — det synkroniseringen ordnet av seg selv, for eksempel en redigering av en skrivebeskyttet fil som ble beholdt ved siden av den. Trykk på <strong>Avvis</strong> når du har lest en."
+        "<strong>Trenger din avgjørelse</strong> — hvis endringer på begge sider ikke kan slås sammen, blir Nessie-versjonen liggende på den opprinnelige stien, og endringen din lagres som en konfliktkopi. Bruk <strong>Åpne dokument</strong> for å kontrollere Nessie-versjonen før du velger <strong>Behold min</strong> eller <strong>Behold Nessies</strong>.",
+        "<strong>Merknader fra synkronisering</strong> — kontroller hva synkroniseringen håndterte. Hvis du redigerer en skrivebeskyttet fil på datamaskinen, legger synkroniseringen originalen tilbake og beholder endringen din ved siden av. Trykk på <strong>Avvis</strong> etter at du har lest merknaden."
       ],
       "after": [
         "Nessie Computer har en egen liste <strong>Filer å sjekke</strong> for de samme avgjørelsene, og beholder filer synkronisering fjernet under <strong>Slettede filer</strong> i 30 dager."
+      ]
+    },
+    "deletions": {
+      "title": "Slett filer fra den synkroniserte mappen",
+      "text": [
+        "Hvis du sletter en synkronisert fil du kan redigere, kan den også arkiveres i Nessie. Hvis du vil fjerne de lokale kopiene og beholde dokumentene i Nessie, bruker du <strong>Slå av</strong> før du sletter kopiene."
+      ],
+      "after": [
+        "Hvis du sletter mange filer samtidig, kontrollerer du <strong>Slettinger som venter på deg</strong> på siden <strong>Synkronisering</strong>. Velg <strong>Legg filene tilbake</strong> for å gjenopprette de lokale filene, eller <strong>Slett også i Nessie</strong> for å bekrefte batchen."
       ]
     },
     "stop": {

@@ -33,12 +33,22 @@
         "Åpne <strong>Tabeller</strong> i Dokumenter og trykk på <strong>Importer</strong>, eller bruk <strong>Lag en tabell av dette</strong> på en fil i Dokumenter.",
         "Under <strong>Hvor er listen?</strong> velger du <strong>Last opp en fil</strong> for en CSV- eller Excel-fil, eller <strong>Velg fra Dokumenter</strong>. For en Excel-fil med flere ark velger du ett under <strong>Hvilket ark?</strong>.",
         "Under <strong>Sjekk kolonnene</strong> ser du på hver kolonne: om den skal tas med, navnet og typen, med tre eksempelverdier. Nessie foreslår en type ut fra verdiene og forklarer hvorfor, for eksempel «Alle verdiene er datoer, så den kan sorteres etter dato». Endre det som er feil. <strong>Ta med alle</strong>, <strong>Ta med ingen</strong> og <strong>Finn en kolonne</strong> hjelper med brede filer. Hvis filen ikke har en overskriftsrad, slår du av <strong>Første rad er overskriftene</strong>. Den første raden importeres da som en rad, og kolonnene heter Kolonne 1, Kolonne 2 og så videre til du gir dem nytt navn.",
-        "Oppgi <strong>Tabellnavnet</strong>, velg hvem som kan se og endre den, og trykk på <strong>Importer</strong>.",
+        "Angi <strong>Tabellnavn</strong>, velg hvem som kan se og endre den, og trykk på <strong>Importer</strong>-knappen som viser antallet rader. Kontroller tabellens målgruppe før du importerer fra et begrenset dokument.",
         "Du kan forlate siden mens importen pågår. Hvis du mister tilgangen til teamet, stopper importen. Radene som allerede er importert, blir værende i tabellen."
       ],
       "after": [
-        "Når den er ferdig, sier Nessie hvor mange rader som ble importert. Rader med en verdi som ikke passer i kolonnen, hoppes over: <strong>Se hvorfor</strong> lister hver enkelt med grunnen, og <strong>Last ned de hoppede radene</strong> gir dem som fil du kan rette.",
-        "For å legge rader til en tabell du allerede har, åpner du den og velger <strong>Importer rader</strong> i menyen <strong>Mer</strong>. Hver kolonne i filen kobles til en kolonne i tabellen, eller settes til <strong>Ikke importer</strong> eller <strong>Ny kolonne</strong>."
+        "Når importen er ferdig, kontrollerer du hvor mange rader som ble importert eller hoppet over, og velger deretter <strong>Åpne tabell</strong>."
+      ]
+    },
+    "retryImport": {
+      "title": "Rett og prøv hoppede rader på nytt",
+      "steps": [
+        "På importresultatet velger du <strong>Se hvorfor</strong> for å kontrollere hvilke verdier som ikke passet i kolonnene. <strong>Last ned de hoppede radene</strong> gir deg de rapporterte feilene som CSV.",
+        "Korriger de hoppede postene i kilden. Lagre en fil som bare inneholder disse postene og kolonneoverskriftene. Rader som allerede er importert, blir liggende i tabellen.",
+        "Åpne tabellen og velg <strong>Mer</strong> → <strong>Importer rader</strong>. Kontroller hvilken tabellkolonne hver kildekolonne går inn i. Velg <strong>Ikke importer</strong> for å utelate en kolonne, eller <strong>Ny kolonne</strong> for å legge til en."
+      ],
+      "after": [
+        "Hvis resultatet bare viser de første hoppede radene, bruker du originalfilen for å kontrollere flere feil før du prøver igjen."
       ]
     },
     "edit": {
