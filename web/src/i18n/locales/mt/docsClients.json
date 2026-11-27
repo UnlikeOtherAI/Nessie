@@ -96,6 +96,7 @@
     ]
   },
   "financeCashReports": {
+    "text": ["L-esportazzjonijiet il-ġodda jinkludu l-bilanċ tal-flus fil-bidu u fit-tmiem tal-perjodu. Treġġigħ lura juża r-rata tal-kambju tad-data tal-entrata oriġinali. Il-limitu taż-żmien għar-riċevibbli jsegwi ż-żona tal-ħin tar-rapport."],
     "title": "Irrevedi r-rapporti tal-flus u iffriża esportazzjoni għall-kontabbli",
     "steps": [
       "Fi <strong>Finanzi</strong>, sib <strong>Bilanċi tal-flus</strong> u agħżel <strong>Rapporti</strong>. Issettja <strong>Minn</strong> u <strong>Sa</strong>, agħżel munita tar-rapportar jekk trid, u agħżel <strong>Applika l-perjodu</strong>.",
@@ -106,6 +107,12 @@
     "after": [
       "L-esportazzjoni tinkludi dettalji tad-dikjarazzjonijiet bankarji li jispiċċaw fil-perjodu magħżul u links għall-oriġinali tagħhom. Tinkludi wkoll il-krediti u l-fatturi tal-fornituri sad-data tat-tmiem, meta jkunu disponibbli. L-esportazzjoni telenka kwalunkwe taqsima li ma setgħetx tinkludi. Biex tniżżel esportazzjoni salvata li fiha krediti, għandek bżonn aċċess għal dawk ir-rekords.",
       "Jekk it-tim għandu ammonti dovuti mill-klijenti li diġà ġew irreġistrati, tista’ tiffriża esportazzjoni qabel ma żżid kont tal-flus kontanti. Għandek bżonn permess biex tara u toħloq rekords tal-flus kontanti u biex taqra l-ammonti dovuti lit-tim."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Rapporti tal-kontabbiltà",
+    "text": [
+      "Iftaħ Finanzi → Rapporti → Rapporti tal-kontabbiltà u agħżel perjodu. Iftaħ kont biex tara l-entrati li jiffurmaw il-bilanċ tiegħu. Ir-rapporti u l-fajls imniżżla jinkludu l-entrati rreġistrati sal-għadd tas-sekwenza muri."
     ]
   },
   "financeReporting": {

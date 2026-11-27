@@ -96,6 +96,7 @@
     ]
   },
   "financeCashReports": {
+    "text": ["Nové exporty obsahujú počiatočný a konečný stav peňažných prostriedkov za obdobie. Storno používa výmenný kurz k dátumu pôvodného zápisu. Uzávierka pohľadávok sa riadi časovým pásmom výkazu."],
     "title": "Kontrola výkazov pokladne a uzamknutie exportu pre účtovníka",
     "steps": [
       "V časti <strong>Financie</strong> nájdite <strong>Zostatky pokladne</strong> a zvoľte <strong>Výkazy</strong>. Nastavte <strong>Od</strong> a <strong>Do</strong>, voliteľne zvoľte výkaznú menu a vyberte <strong>Použiť obdobie</strong>.",
@@ -106,6 +107,12 @@
     "after": [
       "Export obsahuje údaje o bankových výpisoch končiacich vo vybranom období a odkazy na ich originály. Ak sú k dispozícii, zahŕňa pohľadávky a dodávateľské faktúry až do koncového dátumu. Export uvádza všetky sekcie, ktoré nemohol zahrnúť. Na stiahnutie uloženého exportu s pohľadávkami potrebujete prístup k týmto záznamom.",
       "Pre tím so zaznamenanými pohľadávkami môžete zmraziť export pred pridaním pokladničného účtu. Potrebujete oprávnenie zobraziť a vytvárať pokladničné záznamy a čítať pohľadávky tímu."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Účtovné výkazy",
+    "text": [
+      "Otvorte Financie → Prehľady → Účtovné výkazy a vyberte obdobie. Otvorte účet a pozrite si zápisy, z ktorých vychádza jeho zostatok. Výkazy aj stiahnuté súbory zahŕňajú zaúčtované zápisy do zobrazeného poradového čísla."
     ]
   },
   "financeReporting": {

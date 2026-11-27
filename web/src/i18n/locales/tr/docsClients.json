@@ -96,6 +96,7 @@
     ]
   },
   "financeCashReports": {
+    "text": ["Yeni dışa aktarımlar dönemin açılış ve kapanış nakit bakiyelerini içerir. Ters kayıtlar ilk kaydın tarihindeki döviz kurunu kullanır. Alacaklar için dönem sonu raporun saat dilimine göre belirlenir."],
     "title": "Nakit raporlarını gözden geçirin ve muhasebeci dışa aktarımını dondurun",
     "steps": [
       "<strong>Finans</strong> bölümünde <strong>Nakit bakiyeleri</strong> seçeneğini bulun ve <strong>Raporlar</strong> seçeneğini seçin. <strong>Başlangıç</strong> ve <strong>Bitiş</strong> tarihlerini ayarlayın, isterseniz bir raporlama para birimi seçin ve <strong>Dönemi uygula</strong> seçeneğini seçin.",
@@ -106,6 +107,12 @@
     "after": [
       "Dışa aktarım, seçilen dönemde sona eren banka ekstrelerinin ayrıntılarını ve bunların asıl nüshalarına bağlantıları içerir. Mevcut olduğunda, bitiş tarihine kadar olan alacakları ve tedarikçi faturalarını da kapsar. Dışa aktarım, dahil edilemeyen bölümleri listeler. Alacakları içeren kaydedilmiş bir dışa aktarımı indirmek için bu kayıtlara erişiminizin olması gerekir.",
       "Kayıtlı alacakları olan bir ekip için, bir nakit hesabı eklemeden önce bir dışa aktarımı dondurabilirsiniz. Nakit kayıtlarını görüntüleme ve oluşturma ile ekibin alacaklarını okuma iznine ihtiyacınız vardır."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Muhasebe tabloları",
+    "text": [
+      "Finans → Raporlar → Muhasebe tabloları bölümünü açıp dönemi seçin. Bakiyeyi oluşturan yevmiye kayıtlarını görmek için hesabı açın. Raporlar ve indirilen dosyalar, gösterilen sıra numarasına kadar deftere işlenen kayıtları içerir."
     ]
   },
   "financeReporting": {

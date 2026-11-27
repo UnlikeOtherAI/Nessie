@@ -96,6 +96,7 @@
     ]
   },
   "financeCashReports": {
+    "text": ["Nieuwe exports bevatten de begin- en eindsaldi van de periode. Tegenboekingen gebruiken de wisselkoers van de datum van de oorspronkelijke boeking. De afsluitgrens voor vorderingen volgt de tijdzone van het rapport."],
     "title": "Kasrapporten bekijken en een export voor de accountant vastleggen",
     "steps": [
       "Zoek in <strong>Financiën</strong> naar <strong>Kassaldi</strong> en kies <strong>Rapporten</strong>. Stel <strong>Van</strong> en <strong>Tot</strong> in, kies eventueel een rapportagevaluta en selecteer <strong>Periode toepassen</strong>.",
@@ -106,6 +107,12 @@
     "after": [
       "De export bevat details van bankafschriften die in de geselecteerde periode eindigen, met links naar de originelen. Indien beschikbaar bevat de export ook debiteuren en leveranciersfacturen tot en met de einddatum. In de export staat welke onderdelen niet konden worden opgenomen. Om een opgeslagen export met debiteuren te downloaden, heb je toegang nodig tot die gegevens.",
       "Heeft je team vorderingen op klanten vastgelegd, dan kun je een export vastzetten voordat je een kasrekening toevoegt. Je hebt rechten nodig om kasboekingen te bekijken en aan te maken en om de vorderingen van het team in te zien."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Boekhoudkundige overzichten",
+    "text": [
+      "Open Financiën → Rapporten → Boekhoudkundige overzichten en kies een periode. Open een rekening om de boekingen achter het saldo te bekijken. De rapporten en downloads bevatten geboekte posten tot en met het getoonde volgnummer."
     ]
   },
   "financeReporting": {

@@ -96,6 +96,7 @@
     ]
   },
   "financeCashReports": {
+    "text": ["Novi izvozi uključuju početno i završno stanje gotovine za period. Storno koristi kurs na datum prvobitnog knjiženja. Presek potraživanja prati vremensku zonu izveštaja."],
     "title": "Pregledajte izveštaje o gotovini i zamrznite izvoz za računovođu",
     "steps": [
       "Na stranici <strong>Finansije</strong> pronađite <strong>Stanja gotovine</strong> i kliknite <strong>Izveštaji</strong>. Podesite <strong>Od</strong> i <strong>Do</strong>, po želji izaberite valutu izveštavanja i kliknite <strong>Primeni period</strong>.",
@@ -106,6 +107,12 @@
     "after": [
       "Izvoz obuhvata detalje bankovnih izvoda koji se završavaju u izabranom periodu i veze ka njihovim originalima. Uključuje potraživanja i račune dobavljača zaključno sa krajnjim datumom, kada je dostupan. Izvoz navodi sve odeljke koje nije mogao da uključi. Da biste preuzeli sačuvani izvoz sa potraživanjima, potreban vam je pristup tim zapisima.",
       "Za tim sa zabeleženim potraživanjima možete zamrznuti izvoz pre dodavanja računa za gotovinu. Potrebna su vam dopuštenja da pregledate i kreirate zapise o gotovini i da čitate potraživanja tima."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Računovodstveni izveštaji",
+    "text": [
+      "Otvorite Finansije → Izveštaji → Računovodstveni izveštaji i izaberite period. Otvorite konto da vidite knjiženja od kojih se sastoji saldo. Izveštaji i preuzete datoteke obuhvataju knjiženja do prikazanog rednog broja."
     ]
   },
   "financeReporting": {

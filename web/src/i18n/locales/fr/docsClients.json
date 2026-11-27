@@ -96,6 +96,7 @@
     ]
   },
   "financeCashReports": {
+    "text": ["Les nouvelles exportations incluent les soldes de trésorerie d’ouverture et de clôture de la période. Les contrepassations utilisent le taux de change à la date de l’écriture d’origine. L’arrêté des créances suit le fuseau horaire du rapport."],
     "title": "Consulter les rapports de trésorerie et figer un export pour la comptabilité",
     "steps": [
       "Dans <strong>Finances</strong>, repérez <strong>Soldes de trésorerie</strong> et choisissez <strong>Rapports</strong>. Renseignez <strong>Du</strong> et <strong>Au</strong>, choisissez éventuellement une devise de reporting, puis sélectionnez <strong>Appliquer la période</strong>.",
@@ -106,6 +107,12 @@
     "after": [
       "L’export comprend les détails des relevés bancaires clôturés pendant la période sélectionnée, ainsi que des liens vers leurs originaux. Il inclut les créances clients et les factures fournisseurs jusqu’à la date de fin, lorsque ces données sont disponibles. L’export indique les sections qu’il n’a pas pu inclure. Pour télécharger un export enregistré contenant les créances clients, vous devez disposer des droits d’accès à ces documents.",
       "Pour une équipe disposant de créances clients enregistrées, vous pouvez figer un export avant d’ajouter un compte de caisse. Vous devez disposer des droits pour consulter et créer des écritures de caisse, ainsi que pour lire les créances clients de l’équipe."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "États comptables",
+    "text": [
+      "Ouvrez Finance → Rapports → États comptables et choisissez une période. Ouvrez un compte pour consulter les écritures qui composent son solde. Les états et les fichiers téléchargés couvrent les écritures comptabilisées jusqu’au numéro affiché."
     ]
   },
   "financeReporting": {
