@@ -3,7 +3,8 @@ import { FinanceCurrencySchema } from '@nessie/schemas/finance-money'
 import type { FinanceFormControl, FinanceFormField, FinanceFormModel, FinanceOption } from '../../lib/interface/catalogue.generated'
 import type { CashText } from './presentation'
 
-export type CashAction = Exclude<FinanceCashCommand['action'], `statement${string}` | 'matchReceipt' | 'detachReceipt' | 'setReceiptLines'>
+export type CashAction = Exclude<FinanceCashCommand['action'],
+  `statement${string}` | 'match' | 'matchGroup' | 'matchReceipt' | 'detachReceipt' | 'setReceiptLines'>
 export type CashValues = Record<string, string>
 type CashFormPresentation = FinanceFormModel & { context?: string; notice?: string }
 export const cashScheduleRecurrenceValues = (values: CashValues) => ({
@@ -21,7 +22,7 @@ const actionFields: Record<CashAction, string[]> = {
   receipt: ['original', 'description', 'receiptNumber', 'supplier', 'date', 'currency', 'amount'],
   editReceipt: ['description', 'receiptNumber', 'supplier', 'date', 'currency', 'amount'],
   postReceipt: ['account', 'date'], voidReceipt: ['date', 'reason'],
-  import: ['account', 'statement'], match: ['entry'],
+  import: ['account', 'statement'],
   schedule: ['scheduleKind', 'account', 'destination', 'description', 'amount', 'receivedAmount', 'feeAmount', 'date', 'unit', 'interval', 'shortMonth', 'timeZone',
     'endRule', 'endsOn', 'count'],
   editSchedule: ['description', 'amount', 'receivedAmount', 'feeAmount', 'date', 'unit', 'interval', 'shortMonth', 'timeZone',
@@ -34,10 +35,10 @@ const controls: Record<string, FinanceFormControl> = {
   date: 'calendar', endsOn: 'calendar', opening: 'decimal', amount: 'decimal', unit: 'choice', currency: 'choice',
   receivedAmount: 'decimal', feeAmount: 'decimal', templateKind: 'choice', scheduleKind: 'choice', category: 'choice',
   count: 'integer', interval: 'integer', supplier: 'record', account: 'record', destination: 'record',
-  receipt: 'record', entry: 'record', original: 'attachment', statement: 'statement', shortMonth: 'choice', missed: 'choice', endRule: 'choice',
+  receipt: 'record', original: 'attachment', statement: 'statement', shortMonth: 'choice', missed: 'choice', endRule: 'choice',
 }
 const sources: Record<string, string> = { account: 'accounts', destination: 'accounts', supplier: 'suppliers',
-  receipt: 'receipts', entry: 'transactions' }
+  receipt: 'receipts' }
 export function cashFormDefaults(action: CashAction, preferredCurrency: string | null,
   receipt?: FinanceCashReceiptDetail): CashValues & { date: string } {
   const today = new Date().toLocaleDateString('sv-SE')
@@ -73,7 +74,6 @@ export function cashFormModel(action: CashAction, values: CashValues, t: CashTex
     if (action === 'entry' && id === 'receipt' && context?.fromTemplate) return false
     if (id === 'date' && action === 'voidReceipt' && !receipt?.movement) return false
     if (id === 'account' && selection && (action === 'entry' || action === 'transfer')) return false
-    if (id === 'entry' && action === 'match' && selection?.entryId) return false
     if (id === 'shortMonth') return values.unit === 'month' || values.unit === 'year'
     if (id === 'date' && action === 'editSchedule' && selection?.schedule && selection.nextDate
       && selection.nextDate <= selection.schedule.today) return false
@@ -103,8 +103,7 @@ export function cashFormModel(action: CashAction, values: CashValues, t: CashTex
         && !(action === 'preferences' && id === 'currency') }
   })
   const transfer = Boolean(selection?.transferEntryId || selection?.transferFeeForId)
-  const name = action === 'match' && selection?.entryId ? 'unmatch'
-    : action === 'reverseEntry' && transfer ? 'reverseTransfer' : action
+  const name = action === 'reverseEntry' && transfer ? 'reverseTransfer' : action
   const title = t('cash.action.' + name)
   const notice = action === 'archiveTemplate' ? t('cash.template.archiveHelp') : action === 'archiveAccount' ? t('cash.archiveHint')
     : action === 'reverseEntry' ? [t(transfer ? 'cash.reverseTransferHint' : 'cash.reverseHint'),
