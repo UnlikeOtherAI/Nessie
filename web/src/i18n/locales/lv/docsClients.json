@@ -47,7 +47,8 @@
     "after": [
       "Administrators var atsevišķi piešķirt tiesības pievienot un rediģēt kvītis, reģistrēt izdevumus un anulēt kvītis. Ja sadaļā Finanses ir iespēja atkārtoti atvērt dublikātu, tiek atvērta jūsu augšupielādētā kvīts.",
       "Lai sadalītu nereģistrētu čeku pozīcijās, atveriet <strong>Pozīcijas</strong> un izvēlieties <strong>Pievienot čeka pozīciju</strong> vai <strong>Rediģēt pozīcijas</strong>. Pirms čeka reģistrēšanas vai saistīšanas pārbaudiet, vai pozīciju summa atbilst saglabātajai čeka summai. Ja šis fails jau ir saglabāts, izvēlieties <strong>Atvērt saglabāto čeku</strong>, lai atvērtu oriģinālu un pārbaudītu tā datus.",
-      "Atlasiet oriģinālo failu, lai to priekšskatītu vai lejupielādētu. Ja čekā norādītā vienības cena ietver PVN, izvēlieties cenu ar PVN un ievadiet čekā norādīto cenu."
+      "Atlasiet oriģinālo failu, lai to priekšskatītu vai lejupielādētu. Ja čekā norādītā vienības cena ietver PVN, izvēlieties cenu ar PVN un ievadiet čekā norādīto cenu.",
+      "Atverot čeku bez kategorijas, Nessie to nolasa ar jūsu komandas MI modeli un iesaka vienu no jūsu izdevumu kategorijām. Salīdziniet ieteikumu ar oriģinālu un tad pieņemiet to vai izvēlieties citu kategoriju. Kategorija tiek piemērota izdevumiem, kad tos iegrāmatojat vai piesaistāt. Vispirms pievienojiet izdevumu kategorijas sadaļā <strong>Finanses</strong> › <strong>Iestatījumi</strong>. Ja failu nevar nolasīt vai MI modelis nav pieejams, izvēlieties kategoriju pats."
     ]
   },
   "financeReceiptMatching": {

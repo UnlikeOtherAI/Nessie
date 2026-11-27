@@ -29,7 +29,8 @@ const person = (operation: string, page: FinancePageId): Operation => ({ operati
 const cashProgramPage: Record<string, FinancePageId> = {
   renameAccount: 'accounts', archiveAccount: 'accounts', reactivateAccount: 'accounts', createTemplate: 'templates',
   editTemplate: 'templates', archiveTemplate: 'templates', supplier: 'suppliers', receipt: 'receipts',
-  editReceipt: 'receipt', setReceiptLines: 'receipt', matchReceipt: 'receipt', detachReceipt: 'receipt',
+  editReceipt: 'receipt', setReceiptLines: 'receipt', categoriseReceipt: 'receipt',
+  matchReceipt: 'receipt', detachReceipt: 'receipt',
   match: 'reconciliation', schedule: 'schedules', editSchedule: 'schedule', stopSchedule: 'schedule',
   skipSchedule: 'schedule', pauseSchedule: 'schedule', resumeSchedule: 'schedule', preferences: 'preferences',
 }
@@ -42,6 +43,7 @@ export const financeOperations = (): Operation[] => [
   ...entries(FINANCE_LABEL_COMMAND_BOUNDARIES).map(([action]) =>
     program('label.' + action, 'nessie_finance_label_save', 'preferences')),
   program('classification.save', 'nessie_finance_classification_save', 'transaction'),
+  program('receipt.category.suggest', 'nessie_finance_receipt_category_suggest', 'receipt'),
   ...entries(FINANCE_REPORTING_COMMAND_BOUNDARIES).map(([action]) =>
     program('reporting.' + action, 'nessie_finance_reporting_save', 'preferences')),
   program('report.export', 'nessie_finance_report_export', 'reports'),

@@ -47,7 +47,8 @@
     "after": [
       "Администратор може да додели засебне дозволе за додавање и уређивање рачуна, књижење трошкова и поништавање рачуна. Ако Финансије понуде поновно отварање дупликата, отвориће се рачун који сте ви отпремили.",
       "Da biste razložili neknjiženu priznanicu na stavke, otvorite <strong>Stavke</strong> i izaberite <strong>Dodaj stavku priznanice</strong> ili <strong>Izmeni stavke</strong>. Proverite da se stavke slažu sa sačuvanim iznosom priznanice pre evidentiranja ili povezivanja. Ako je ista datoteka već sačuvana, izaberite <strong>Otvori sačuvanu priznanicu</strong> da biste otvorili original i proverili njegove detalje.",
-      "Изаберите оригиналну датотеку да бисте је прегледали или преузели. Ако одштампана јединична цена укључује ПДВ, изаберите цену са ПДВ-ом и унесите одштампану цену."
+      "Изаберите оригиналну датотеку да бисте је прегледали или преузели. Ако одштампана јединична цена укључује ПДВ, изаберите цену са ПДВ-ом и унесите одштампану цену.",
+      "Kada otvorite račun bez kategorije, Nessie ga čita pomoću AI modela vašeg tima i predlaže jednu od vaših kategorija troškova. Proverite predlog prema originalu, zatim ga prihvatite ili izaberite drugu kategoriju. Kategorija se primenjuje na trošak kada ga evidentirate ili povežete. Najpre dodajte kategorije troškova u <strong>Finansije</strong> › <strong>Podešavanja</strong>. Ako datoteka ne može da se pročita ili AI model nije dostupan, sami izaberite kategoriju."
     ]
   },
   "financeReceiptMatching": {

@@ -6,6 +6,8 @@ import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { cashBusinessDate, FinanceCashQuerySchema, type FinanceCashCommand, type FinanceCashArea } from '@nessie/schemas/finance-cash'
 import { inspectBankSource } from '../src/services/finance-cash/bank-import.js'
 import { saveFinanceCash, readFinanceCash } from '../src/services/finance-cash/service.js'
+import { readCashReceiptOriginal } from '../src/services/finance-cash/receipts.js'
+import { createReceiptFiles } from './finance-cash-files.fixture.js'
 import { dayString, cashDate, nextCashDate } from '../src/services/finance-cash/values.js'
 import { createPolicyRule } from '../src/services/policy-rules.js'
 import { backendPid, fenceGate, fenceTransactionBoundary, waitForFenceBlocker, waitForFenceEntry }
@@ -43,7 +45,9 @@ test('team cash book persists movements, matches and originals exactly once and 
         tenant: { organizationId: org.id, teamId: team.id }, actionContext: { requestId: randomUUID() } }))
     }
     const actor = await teamActor(), other = await teamActor()
-    const write = (cmd: FinanceCashCommand, key = randomUUID()) => saveFinanceCash(db, actor, key, cmd)
+    const receiptFiles = await createReceiptFiles(db)
+    const write = (cmd: FinanceCashCommand, key = randomUUID()) =>
+      saveFinanceCash(db, actor, key, cmd, receiptFiles.files)
     const inventory = (area: FinanceCashArea, viewer = actor, filters: Record<string, string> = {}) =>
       readFinanceCash(db, viewer, FinanceCashQuerySchema.parse({ ...filters, area }))
     assert.deepEqual((await inventory('accounts')).rows, [])
@@ -66,8 +70,10 @@ test('team cash book persists movements, matches and originals exactly once and 
     await assert.rejects(write(entry), { code: 'conflict' })
     await assert.rejects(write({ action: 'reverseEntry', entryId: movement.resultId, date: entry.date,
       description: 'Receipt-linked expense' }), { code: 'conflict' })
-    const savedReceipt = await db.financeCashReceipt.findUniqueOrThrow({ where: { id: receipt.resultId } })
-    assert.deepEqual(Buffer.from(savedReceipt.original), original)
+    const scope = { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }
+    const kept = await readCashReceiptOriginal(db, scope, receipt.resultId, receiptFiles.files)
+    assert.deepEqual(kept.original, original)
+    await receiptFiles.close()
     const transfer = await write({ action: 'transfer', accountId, destinationId: reserve, date: entry.date,
       description: 'Float', amount: '2.00' })
     const statement = { action: 'import', accountId, lines: [{ externalId: 'EXT-1', date: entry.date,
@@ -189,6 +195,8 @@ test('team cash book persists movements, matches and originals exactly once and 
     await assert.rejects(write({ action: 'statementImport', source: invalid }), { code: 'invalid' })
     const yenLines = await inventory('reconciliation', actor, { accountId: yen })
     assert.equal(yenLines.total, 0, 'The valid prefix of a bad CSV is never committed')
+    assert.deepEqual(yenLines.selectedAccount, { id: yen, title: 'Yen account', archived: false })
+    await assert.rejects(inventory('reconciliation', other, { accountId: yen }), { code: 'not_found' })
     assert.deepEqual((await review({ ...source,
       original: raw('2024-02-15,J-1,"Unfinished quote,-5'),
     })).review.issues, [{ code: 'syntax' }])
