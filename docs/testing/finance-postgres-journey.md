@@ -38,6 +38,14 @@ any failure investigation.
 
 ## Verify the browser flow
 
+At desktop and phone widths, open **Finance → Receipts** and add a synthetic
+receipt for 10.05 GBP. Open **Line items** and start a line. Save or discard
+the line changes before **Record expense** or **Find an existing expense**
+becomes available. Set **Standard VAT**, choose **Including VAT**, and enter
+a unit price of 10.05 and rate of 20%. Open the original file while editing,
+download it, and close the viewer. Save, reload, and check the 10.05 GBP
+line total and 1.68 GBP VAT.
+
 At desktop and phone widths, open Invoice drafts from Finance, resume Harbour
 Studio Ltd, and confirm the current Clients record resolves to Harbour Studio.
 Open Linked evidence to preview and download `work-acceptance.txt`. Search for
@@ -47,7 +55,7 @@ and reload to confirm the saved terms. The draft continues to show the saved
 bill-to name alongside the current
 CRM name.
 
-The supplementary local Chromium run performs these checks without installing
+The supplementary local Chromium run performs both checks without installing
 a mock browser API or intercepting any Finance response. Start the two servers
 above, then run `pnpm --filter @nessie/admin test:e2e:finance-journey`. On Maxis,
 set `CHROMIUM_PATH` to the local Chrome or Edge executable if Playwright Chromium

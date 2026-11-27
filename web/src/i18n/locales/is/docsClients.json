@@ -43,7 +43,8 @@
       "Til að leiðrétta bókaða kvittun skal fyrst fjarlægja allar paranir við bankayfirlit úr færslunni. Opnið kvittunina, veljið <strong>Ógilda kvittun</strong> og skráið ástæðu og dagsetningu leiðréttingar. Upprunalega kvittunin og leiðréttingin haldast í <strong>Saga kvittana</strong>."
     ],
     "after": [
-      "Til að sundurliða kvittun sem ekki hefur verið bókuð, opnið <strong>Línuliðir</strong> og veljið <strong>Bæta við kvittunarlínu</strong> eða <strong>Breyta línum</strong>. Athugið hvort línurnar gefi samtals upphæð vistuðu kvittunarinnar áður en hún er skráð eða tengd. Ef sama skrá var þegar vistuð, veljið <strong>Opna vistaða kvittun</strong> til að opna frumritið og yfirfara upplýsingar þess."
+      "Til að sundurliða kvittun sem ekki hefur verið bókuð, opnið <strong>Línuliðir</strong> og veljið <strong>Bæta við kvittunarlínu</strong> eða <strong>Breyta línum</strong>. Athugið hvort línurnar gefi samtals upphæð vistuðu kvittunarinnar áður en hún er skráð eða tengd. Ef sama skrá var þegar vistuð, veljið <strong>Opna vistaða kvittun</strong> til að opna frumritið og yfirfara upplýsingar þess.",
+      "Veldu upprunalegu skrána til að forskoða hana eða sækja. Ef prentað einingarverð inniheldur VSK skaltu velja verð með VSK og slá inn prentaða verðið."
     ]
   },
   "financeReceiptMatching": {

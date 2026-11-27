@@ -1,7 +1,8 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { fileContentDisposition } from '@nessie/runtime'
-import { FinanceCashDuplicateReceiptSchema, FinanceCashQuerySchema, FinanceCashRequestSchema, FinanceCashResultSchema,
+import { FINANCE_CASH_RECEIPT_DETAIL_HEADER, FINANCE_CASH_RECEIPT_DETAIL_VERSION,
+  FinanceCashDuplicateReceiptSchema, FinanceCashQuerySchema, FinanceCashRequestSchema, FinanceCashResultSchema,
   FinanceCashStatementInputSchema, FinanceCashStatementReviewSchema } from '@nessie/schemas/finance-cash'
 import { sendApiError } from '../lib/api.js'
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
@@ -10,6 +11,7 @@ import { inspectBankSource } from '../services/finance-cash/bank-import.js'
 import { FinanceCashError } from '../services/finance-cash/values.js'
 import { readCashReceiptMatches } from '../services/finance-cash/receipt-matching.js'
 import { readCashReceipt, readCashReceiptOriginal } from '../services/finance-cash/receipts.js'
+import { legacyReceiptDetail } from '../services/finance-cash/receipt-contract.js'
 import { registerFinanceReportingRoutes } from './finance-reporting.js'
 import { registerFinanceCashReportRoutes } from './finance-cash-reports.js'
 import { registerFinancePayableRoutes } from './finance-payables.js'
@@ -101,9 +103,17 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps)
     if (!params) return
     const query = parse(historyQuery, request.query, reply)
     if (!query) return
-    return protect(receiptReadAccess, async () => readCashReceipt(deps.prisma, bookScope(actor.tenant), params.id,
-      query.page, await canUseFinanceCashAction(deps.prisma, actor, 'create'),
-      await canUseFinanceCashAction(deps.prisma, actor, 'link')))
+    const version = request.headers[FINANCE_CASH_RECEIPT_DETAIL_HEADER]
+    if (version !== undefined && version !== FINANCE_CASH_RECEIPT_DETAIL_VERSION) {
+      return sendApiError(reply, 400, 'FINANCE_CASH_RECEIPT_CONTRACT_INVALID', 'FINANCE_CASH_RECEIPT_CONTRACT_INVALID')
+    }
+    return protect(receiptReadAccess, async () => {
+      const detail = await readCashReceipt(deps.prisma, bookScope(actor.tenant), params.id,
+        query.page, await canUseFinanceCashAction(deps.prisma, actor, 'create'),
+        await canUseFinanceCashAction(deps.prisma, actor, 'link'))
+      return version === FINANCE_CASH_RECEIPT_DETAIL_VERSION
+        ? { ...detail, contractVersion: 2 } : legacyReceiptDetail(detail)
+    })
   }))
   app.get(base + '/receipts/:id/original', (request, reply) => run(request, reply, false, async (actor, protect) => {
     if (!parse(empty, request.query, reply)) return

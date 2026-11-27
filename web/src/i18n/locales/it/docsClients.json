@@ -43,7 +43,8 @@
       "Per correggere un giustificativo già registrato, rimuovi prima dal relativo movimento eventuali abbinamenti con l'estratto conto. Apri il giustificativo, scegli <strong>Annulla ricevuta</strong> e indica motivo e data della correzione. L'originale e la correzione restano in <strong>Cronologia della ricevuta</strong>."
     ],
     "after": [
-      "Per suddividere in voci una ricevuta non registrata, apri <strong>Voci della ricevuta</strong> e scegli <strong>Aggiungi voce</strong> oppure <strong>Modifica voci</strong>. Verifica che la somma delle voci corrisponda all'importo salvato della ricevuta prima di registrarla o collegarla. Se lo stesso file è già stato conservato, scegli <strong>Apri la ricevuta conservata</strong> per aprire l'originale e controllarne i dettagli."
+      "Per suddividere in voci una ricevuta non registrata, apri <strong>Voci della ricevuta</strong> e scegli <strong>Aggiungi voce</strong> oppure <strong>Modifica voci</strong>. Verifica che la somma delle voci corrisponda all'importo salvato della ricevuta prima di registrarla o collegarla. Se lo stesso file è già stato conservato, scegli <strong>Apri la ricevuta conservata</strong> per aprire l'originale e controllarne i dettagli.",
+      "Seleziona il file originale per visualizzarlo in anteprima o scaricarlo. Se il prezzo unitario stampato comprende l’IVA, scegli IVA inclusa e inserisci il prezzo riportato."
     ]
   },
   "financeReceiptMatching": {

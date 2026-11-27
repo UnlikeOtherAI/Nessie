@@ -43,7 +43,8 @@
       "Per corregir un justificant ja comptabilitzat, primer elimineu-ne la vinculació amb l’extracte bancari a la transacció corresponent. Obriu el justificant, trieu <strong>Anul·la el justificant</strong> i indiqueu el motiu i la data de la correcció. L’original i la correcció es mantenen a <strong>Historial de justificants</strong>."
     ],
     "after": [
-      "Per detallar un justificant no comptabilitzat, obriu <strong>Línies</strong> i trieu <strong>Afegeix línia del justificant</strong> o <strong>Edita les línies</strong>. Comproveu que la suma de les línies coincideix amb l’import del justificant desat abans de registrar-lo o vincular-lo. Si el mateix fitxer ja s’havia conservat, trieu <strong>Obre el justificant conservat</strong> per obrir l’original i revisar-ne els detalls."
+      "Per detallar un justificant no comptabilitzat, obriu <strong>Línies</strong> i trieu <strong>Afegeix línia del justificant</strong> o <strong>Edita les línies</strong>. Comproveu que la suma de les línies coincideix amb l’import del justificant desat abans de registrar-lo o vincular-lo. Si el mateix fitxer ja s’havia conservat, trieu <strong>Obre el justificant conservat</strong> per obrir l’original i revisar-ne els detalls.",
+      "Selecciona el fitxer original per previsualitzar-lo o baixar-lo. Si el preu unitari imprès inclou l’IVA, tria l’opció amb IVA i introdueix el preu imprès."
     ]
   },
   "financeReceiptMatching": {
