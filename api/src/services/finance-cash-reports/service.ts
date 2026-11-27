@@ -160,7 +160,8 @@ export async function freezeCashReport(db: PrismaClient, actor: AuthorizedAction
   }
 }
 
-export async function readFrozenCashReport(db: PrismaClient, scope: Scope, actor: AuthorizedActionContext, id: string) {
+export async function readFrozenCashReport(db: PrismaClient, scope: Scope, actor: AuthorizedActionContext, id: string,
+  beforeRelease?: (check: () => Promise<void>) => void) {
   const actorId = actor.actor.actorId
   const result = await db.financeCashReportExport.findFirst({
     where: { id, actorId, book: scope }, select: { payload: true },
@@ -172,14 +173,18 @@ export async function readFrozenCashReport(db: PrismaClient, scope: Scope, actor
   if (usesReceivableAuthority(snapshot)) {
     const admissions = await prepareReceivableExport(db, actor)
     if (!admissions) throw new FinanceCashError('not_found')
-    try {
-      if (snapshot.receivables) {
-        const ledger = await db.financeNativeLedger.findFirst({
-          where: { ...scope, id: snapshot.receivables.ledgerId }, select: { id: true },
-        })
-        if (!ledger) throw new FinanceCashError('not_found')
-      }
-    } finally { await requireReceivableExportDelivery(db, admissions) }
+    const recheck = async () => {
+      try {
+        if (snapshot.receivables) {
+          const ledger = await db.financeNativeLedger.findFirst({
+            where: { ...scope, id: snapshot.receivables.ledgerId }, select: { id: true },
+          })
+          if (!ledger) throw new FinanceCashError('not_found')
+        }
+      } finally { await requireReceivableExportDelivery(db, admissions) }
+    }
+    await recheck()
+    beforeRelease?.(recheck)
   }
   return snapshot
 }

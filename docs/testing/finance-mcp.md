@@ -128,6 +128,11 @@ Policy is the person's `finance_*` Access rule. `r` is `finance_read`, `w` is
   answer, call `change_get`, or repeat the same command with the same key. Draft
   saves are read back with `draft_get` and `receiptKey`; native operations with
   `operation_get`.
+- Cash and supplier bill recovery uses the selected team and the signed-in
+  person's own operation key. A separately paired connection for that same
+  person needs its own live Finance read permission. A frozen export receipt
+  also requires current access to any saved receivables. An absent result
+  leaves the outcome unknown. Keep the original key.
 - Each answer is first written to the audit chain as `finance.paired.read` or
   `finance.paired.saved`: credential, tool and SHA-256 of the arguments and the
   answer, never the content. A read that cannot be recorded returns

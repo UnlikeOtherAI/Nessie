@@ -95,13 +95,14 @@ export const financeCashTools = (): McpToolDefinition[] => [
   financeTool({
     name: 'nessie_finance_change_get', title: 'Check a saved change', effect: 'read',
     description: 'After a lost answer, learn whether a change you sent with this `key` was committed, for cash '
-      + 'records, categories, tags, movement splits, reporting settings, rates and report exports. Uncommitted is '
-      + 'not proof of refusal: repeat the same change with the same key.',
+      + 'records, categories, tags, movement splits, reporting settings, rates and report exports. '
+      + 'A report receipt requires current access to its saved sources. An absent receipt leaves the outcome unknown. '
+      + 'To retry, use the same change and key.',
     inputSchema: { key: id },
     scopes: ['finance_read'],
     run: (session, input) => {
       admitAtRelease(session, view)
-      return readFinanceCashChange(session.context.prisma, session.actor, input.key as string)
+      return readFinanceCashChange(session.context.prisma, session.actor, input.key as string, session.beforeRelease)
     },
   }),
   financeTool({
