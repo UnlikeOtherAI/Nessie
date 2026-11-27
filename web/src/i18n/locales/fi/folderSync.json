@@ -39,7 +39,7 @@
         "<strong>Spreadsheetit</strong> muuttuvat .xlsx-tiedostoiksi viimeisimmästä tallennetusta versiostaan ja ovat koneella vain luettavissa. Muokkaa niitä Nessiessä."
       ],
       "after": [
-        "Ei kopioida: agenttien omat dokumentit, yksitellen sinulle jaetut dokumentit, arkistoidut dokumentit, linkit ja pikakuvakkeet sekä yli 5 GB:n tiedostot. Juuri luotu spreadsheet ilmestyy, kun sen ensimmäinen versio on tallennettu."
+        "Kansio jättää pois agenttien omat asiakirjat, asiakirjat, joita voit lukea vain yksittäisen osuuden kautta, arkistoidut asiakirjat, linkit, pikakuvakkeet, kehykset ja yli 5 Gt tiedostot. Laskentataulukon muutokset saapuvat kansioon, kun seuraava versio tallennetaan."
       ]
     },
     "decide": {
@@ -48,12 +48,20 @@
         "Synkronointi ratkaisee useimmat asiat itse. Kun se ei pysty, Synkronointi-sivu kertoo <strong>Tarvitsee sinua</strong>, ja Dokumenttien merkintä kertoo, että synkronointi tarvitsee sinua."
       ],
       "items": [
-        "<strong>Tarvitsee päätöksesi</strong> — tiedosto muuttui molemmissa paikoissa yhtä aikaa. Molemmat versiot säilytetään. Paina <strong>Pidä omani</strong>, <strong>Pidä Nessien</strong> tai <strong>Avaa dokumentti</strong> katsoaksesi ensin.",
-        "<strong>Poistot odottavat sinua</strong> — monta tiedostoa poistettiin koneella kerralla. Nessie säilyttää ne, kunnes valitset <strong>Palauta tiedostot</strong> tai <strong>Poista myös Nessiestä</strong>.",
-        "<strong>Synkronoinnin huomautukset</strong> — mitä synkronointi ratkaisi itse, kuten muokkaus vain luettavaan tiedostoon, joka säilytettiin sen viereen. Paina <strong>Hylkää</strong>, kun olet lukenut yhden."
+        "<strong>Tarvitsee sinun päätöksen</strong> – jos molemmilla puolilla tehtyjä muutoksia ei voida yhdistää, Nessie-versio pysyy alkuperäisessä polussa ja muokkauksesi tallennetaan ristiriitaisena kopiona. Tarkista Nessien versio käyttämällä <strong>Avaa asiakirja</strong>, ennen kuin valitset <strong>Keep mine</strong> tai <strong>Keep Nessie's</strong>.",
+        "<strong>Synkronoinnin muistiinpanot</strong> – tarkista, mitä synkronointi on käsitelty. Jos muokkaat vain luku -tiedostoa tietokoneellasi, synkronointi palauttaa alkuperäisen ja säilyttää muokkauksen sen vieressä. Paina <strong>Hylkää</strong> muistiinpanon lukemisen jälkeen."
       ],
       "after": [
         "Nessie Computerissa on oma <strong>Tarkistettavat tiedostot</strong> -luettelo samoille päätöksille, ja synkronoinnin poistamat tiedostot säilytetään kohdassa <strong>Poistetut tiedostot</strong> 30 päivää."
+      ]
+    },
+    "deletions": {
+      "title": "Poista tiedostot synkronoidusta kansiosta",
+      "text": [
+        "Muokattavan synkronoidun tiedoston poistaminen voi myös arkistoida sen Nessieen. Jos haluat poistaa paikalliset kopiot ja säilyttää asiakirjat Nessiessä, käytä <strong>Poista käytöstä</strong> ennen kopioiden poistamista."
+      ],
+      "after": [
+        "Jos poistat useita tiedostoja kerralla, valitse <strong>Synkronointi</strong>-sivulta <strong>Poistot odottavat sinua</strong>. Palauta paikalliset tiedostot valitsemalla <strong>Palauta tiedostot</strong> tai vahvista erä valitsemalla <strong>Poista myös Nessiessä</strong>."
       ]
     },
     "stop": {

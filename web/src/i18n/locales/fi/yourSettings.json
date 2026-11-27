@@ -1,5 +1,5 @@
 {
-  "intro": "Asetuksissasi on se, mikä on vain sinun: miltä näytät, mitä tiimisi näkee kalenteristasi, yhdistämäsi tilit ja tallentamasi avaimet. Kukaan muu ei voi muuttaa niitä puolestasi.",
+  "intro": "Avaa Asetuksesi muuttaaksesi profiiliasi, järjestääksesi sovelluksen ja valita, miten Nessie ilmoittaa sinulle.",
   "sections": {
     "where": {
       "title": "Mistä löydät sen",
@@ -9,8 +9,51 @@
       "items": [
         "<strong>Profiili</strong> — miltä näytät.",
         "<strong>Yhdistetyt tilit</strong> → <strong>Sähköposti</strong> — sähköposti- ja kalenteritilisi sekä se, mitä tiimisi näkee kalenteristasi.",
-        "<strong>Ilmoitukset</strong> — mitä kelloosi ja laitteisiisi tulee.",
+        "<strong>Ulkoasu</strong> – värit, navigointi, tekstin koko ja muut näyttöasetukset.",
+        "<strong>Ilmoitukset</strong> – mitkä ilmoitukset toimitetaan ja milloin.",
         "<strong>Suojaus</strong> → <strong>Käyttöavaimet</strong> — integraatioita varten tallennetut avaimet ja kirjautumistiedot."
+      ]
+    },
+    "appearance": {
+      "title": "Muuta Nessien ulkonäköä",
+      "items": [
+        "Avaa <strong>Asetuksesi</strong> → <strong>Ulkoasu</strong> → <strong>Värit</strong> valitaksesi <strong>Teeman</strong> tilillesi.",
+        "Valitse <strong>Tyylit</strong>-kohdasta <strong>tekstin koko</strong> tai <strong>navigointityyli</strong>. <strong>Klassinen</strong> näyttää agentin keskustelut chatin vieressä. <strong>Puu</strong> luettelee ne agentin alla vasemmassa valikossa ja avaa asiakirjat puuna.",
+        "Jos sovellus tukee sitä, muuta <strong>Sovelluskuvake</strong> kohdassa <strong>Tyylit</strong>."
+      ],
+      "after": [
+        "<strong>Agentin muotokuvat</strong> näyttää tiimin muotokuva-asetukset. Organisaation omistajat ja järjestelmänvalvojat voivat muuttaa niitä tiimissä."
+      ]
+    },
+    "navigation": {
+      "title": "Järjestä navigointi uudelleen ja lisää projektin pikakuvakkeet",
+      "steps": [
+        "Avaa <strong>Asetuksesi</strong> → <strong>Ulkoasu</strong> → <strong>Osiot</strong>.",
+        "Siirrä osio vetämällä sitä tai käytä sen ylös- ja alas-säätimiä.",
+        "Paina <strong>Lisää projekti</strong>, valitse projekti ja paina <strong>Lisää pikakuvake</strong> lisätäksesi sen navigointiin. Käytä pikakuvakkeen vieressä olevaa poistoohjainta, kun et enää tarvitse sitä."
+      ],
+      "after": [
+        "Tilauksesi ja pikakuvakkeet tallennetaan tälle tiimille, ja ne seuraavat sinua eri laitteilla."
+      ]
+    },
+    "notifications": {
+      "title": "Valitse, mitkä ilmoitukset tavoittavat sinut",
+      "text": [
+        "Avaa <strong>Asetuksesi</strong> → <strong>Ilmoitukset</strong>. Samat säätimet ovat kohdassa <strong>Profiili</strong>. Muutokset tallentuvat sitä mukaa, kun teet niitä."
+      ],
+      "items": [
+        "Valitse <strong>Push</strong>-kohdassa <strong>Push käytössä</strong> ohjataksesi toimitusta. Valitse <strong>Ilmoita minulle</strong> -kohdassa haluamasi tyypit, kuten <strong>kanavaviestit</strong> tai <strong>maininnat</strong>. Poista käytöstä <strong>Näytä viestin teksti</strong>, jotta viestin teksti ei pääse push-ilmoituksiin.",
+        "Ota <strong>Hiljaiset tunnit</strong> käyttöön ja valitse <strong>Aloita</strong>, <strong>Loppu</strong> ja <strong>Aikavyöhyke</strong>, jos haluat hiljaisen aikataulun mukaisen toimituksen.",
+        "Voit keskeyttää Nessie-laitteidesi käytön käyttämällä <strong>Tarkennustilaa</strong> → <strong>Keskeytä häiriötekijät</strong>. Se keskeyttää push-ilmoitukset, sovellusmerkit ja lukemattomat korostukset, kunnes sammutat sen.",
+        "Ota <strong>Selainilmoitukset</strong> käyttöön tuetussa selaimessa ja salli ilmoitukset, kun selain pyytää. Jos olet estänyt heidät aiemmin, muuta lupaa selaimesi asetuksista."
+      ]
+    },
+    "muteConversation": {
+      "title": "Mykistä keskustelu tai poista mykistys",
+      "steps": [
+        "Avaa keskustelu ja siirry kohtaan <strong>Tiedot</strong> → <strong>Ilmoitukset</strong>.",
+        "Ota <strong>Mykistä tämä keskustelu</strong> käyttöön.",
+        "Kumoa se palaamalla keskustelun asetuksiin tai avaamalla <strong>Omat asetukset</strong> → <strong>Ilmoitukset</strong> → <strong>Mykistetyt keskustelut</strong> ja paina sen vieressä <strong>Poista mykistys</strong>."
       ]
     },
     "appear": {
@@ -32,7 +75,8 @@
         "Kohdassa <strong>Yhdistetyt tilit</strong> → <strong>Sähköposti</strong> asetus <strong>Mitä tiimisi näkee kalenteristasi</strong> määrää, kuinka paljon tiimikaverisi näkevät yhdistetystä kalenteristasi. Se tallentuu napautuksella ja koskee kaikkia organisaation tiimejä."
       ],
       "items": [
-        "<strong>Kaikki</strong> — jokaisen tapahtuman otsikko, aika ja paikka. Yksityisiksi merkitsemäsi tapahtumat näkyvät vain varattuna.",
+        "<strong>Tittelit, paikat ja vieraat</strong> – tapahtuman tiedot, mukaan lukien vieraat.",
+        "<strong>Nimet ja paikat</strong> – tapahtuman tiedot ilman vierasluetteloa. Tapahtumat, jotka olet merkinnyt yksityisesityksen vain varatuiksi.",
         "<strong>Vain varattu</strong> — milloin olet varattu, eikä mitään siitä, mitä se on. Kaikki aloittavat tästä.",
         "<strong>Ei mitään</strong> — ei mitään kalenteristasi."
       ],

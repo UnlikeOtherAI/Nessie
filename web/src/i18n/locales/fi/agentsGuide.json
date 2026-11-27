@@ -3,9 +3,9 @@
   "where": {
     "title": "Mistä sen löytää",
     "items": [
-      "Vasemman reunan <strong>Ylläpito</strong> → <strong>Agentit</strong>. Luettelossa on kolme välilehteä: <strong>Omat</strong>, <strong>Jaetut</strong> ja <strong>Sisäänrakennetut</strong>.",
+      "Valitse tiimisi ja avaa sitten <strong>Ylläpito</strong> → <strong>Agentit</strong>. Käytä näkymää <strong>Omat</strong> yksityisille agenteillesi, <strong>Jaetut</strong> tiimin näkemillesi agenteille ja <strong>Sisäänrakennetut</strong> Nessieen sisältyville agenteille.",
       "<strong>Uusi agentti</strong> luettelon yläreunassa tai <strong>Luo</strong>-valikko → <strong>Agentti</strong> aloittaa uuden.",
-      "Valitse agentti luettelosta avataksesi sen sivun. Sivun <strong>Avaa keskustelu</strong> puhuu sille.",
+      "Avaa agentin sivu valitsemalla agentti luettelosta. Jos siellä on <strong>Avaa keskustelu</strong>, käytä sitä puhuaksesi agentille. Siirry samasta näkymästä kohtaan <strong>Agenttikauppa</strong> löytääksesi agentteja, joita voit lisätä tiimiisi.",
       "Keskustelussa yhden agentin kanssa otsikkopalkin <strong>Avaa agentin sivu</strong> avaa sen sivun. Pienellä näytöllä se on kohdassa <strong>Lisätoiminnot</strong>."
     ]
   },
@@ -93,6 +93,32 @@
       "note": "Myyntijohtaja ei pyydä mitään näistä."
     }
   },
+  "store": {
+    "title": "Etsi ja jaa kopioita Agenttikaupassa",
+    "intro": "Agenttikaupassa voit lisätä jonkun julkaiseman agentin kopion tai valmistella oman agenttisi muiden lisättäväksi. Kopiolla on omat asetuksensa ja käyttöoikeutensa tiimissä, joka lisää sen.",
+    "install": {
+      "title": "Lisää jonkun julkaisema agentti",
+      "figureAlt": "Agenttikaupan listaus, jossa Tarkistukset-välilehti on avoinna ja Lisää tiimiini -painike näkyvissä.",
+      "figureCaption": "Avaa Checks nähdäksesi, milloin tiedot on tarkistettu ja onko Nessien henkilökunta tarkistanut ne.",
+      "steps": [
+        "Vaihda agenttia tarvitsevaan tiimiin. Avaa <strong>Järjestelmänvalvoja</strong> → <strong>Agentit</strong> → <strong>Agent Store</strong> → <strong>Selaa</strong>. Hae nimellä tai rajaa tuloksia kohdilla <strong>Kenelle se on tarkoitettu</strong> ja <strong>Luokka</strong>.",
+        "Avaa tiedot ja lue tarkat ohjeet kohdasta <strong>Mitä sisällä on</strong>. Katso <strong>Tarkistukset</strong> nähdäksesi, mitä tarkastettiin ja onko Nessien henkilökunta tarkistanut ne.",
+        "Valitse <strong>Lisää tiimiini</strong>. Aseta nimi, malli ja <strong>Kuka voi käyttää sitä</strong>. Valitse, mitä valinnaista materiaalia haluat sisällyttää ja mitä työkaluja tai yhdistettyjä sovelluksia se voi käyttää. Ohjeet ovat aina mukana. Tässä vaiheessa voit valita, onko kopio yksityinen vai jaettu.",
+        "Paina <strong>Lisää edustaja</strong>. Avaa sen <strong>Tietoja</strong>-välilehti ja etsi <strong>Agent Storesta</strong> -kohdasta yhteydet tai apurahat, joita se tarvitsee. Jos jotkin valitsemistasi muisteista eivät latautuneet, valitse <strong>Lataa loput</strong>."
+      ],
+      "after": "Kustantajan valtakirjat, historia ja apurahat pysyvät alkuperäisessä. Kaikki mukana olevat aikataulut saapuvat pois päältä. Jos <strong>Katso, mikä muuttui</strong> tulee näkyviin, luettelossa on uudempi versio. Kopiosi säilyttää nykyisen versionsa."
+    },
+    "publish": {
+      "title": "Julkaise kopio edustajastasi",
+      "steps": [
+        "Avaa hallinnoimasi agentti ja valitse <strong>Julkaise agenttikaupassa</strong> tai avaa <strong>Agent Store</strong> ja valitse <strong>Julkaise agenttisi</strong>.",
+        "Täytä listaus. Valitse <strong>Kuka voi lisätä sen</strong> -kohdassa <strong>Tiimisi</strong> tai <strong>Organisaatiosi</strong>. Organisaation omistaja tai järjestelmänvalvoja voi myös valita <strong>Julkisen</strong> kirjautuneille jäsenille tässä Nessiessä. Nessien henkilökunnan on tarkistettava julkiset tiedot.",
+        "Valitse <strong>Mitä matkustaa</strong> -kohdassa materiaali, jonka haluat jakaa, ja valitse sitten <strong>Valmistaudu julkaisuun</strong>. Molemmat ohjeasiakirjat ovat mukana. Valitse vain asiakirjoja ja oppimateriaalia, joita yleisösi voi lukea.",
+        "Lue valmis teksti. Muokkaa tai sulje pois mitä tahansa tarkistusten korjaamista. Jos sinua pyydetään tekemään päätös, tarkista kohta ennen sen hyväksymistä. Julkaise, kun tarkistukset on suoritettu, tai lähetä julkinen versio tarkistettavaksi."
+      ],
+      "after": "Palaa <strong>Agent Storeen</strong> → <strong>Omaan</strong> jatkaaksesi luonnosta tai tarkistaaksesi lähetyksen. Julkaise uusi versio avaamalla luettelossa olevan agentin <strong>Hallinnoi</strong> tai valitsemalla <strong>Nosta kaupasta</strong>. Peruutus pysäyttää uudet asennukset. Jo lisätyt kopiot jatkavat toimintaansa. Sisäisiä agentteja, väliaikaisia ​​avustajia, ulkoisia tuoteagentteja ja agentteja, jotka käyttävät mallia omalla tietokoneellasi, ei voida julkaista."
+    }
+  },
   "page": {
     "portrait": "Valitse agentin muotokuvan kynä, jos haluat ladata kuvan tai piirtää uuden tiimisi muotokuvatyylissä tai toisessa tyylissä vain tälle yhdelle muotokuvalle. Esikatsele se ennen tallentamista. Uusi piirros laskutetaan tiimille.",
     "title": "Agentin sivu",
@@ -105,7 +131,7 @@
       "<strong>Triggerit</strong> — kaikki, mikä herättää sen: aikataulut, tapahtumat, webhookit ja käsin käynnistykset. Katso <automations>triggerit ja automaatiot</automations>.",
       "<strong>Tarkemmat</strong> — ne, joita avaat harvoin: <strong>Dokumentit</strong>, <strong>Muistot</strong>, <strong>Käyttöoikeudet</strong> (mitä se saa käyttää ja kuka saa käyttää sitä) ja <strong>Toiminta</strong> (keskustelut ja epäonnistuneet ajot), sitten tehtävien kytkin ja poistaminen."
     ],
-    "header": "Sivun yläreunassa <strong>Avaa keskustelu</strong> puhuu agentille ja <strong>Julkaise Agent Storeen</strong> tarjoaa sen kopiota muille. Agentissa, jota et voi muokata, <strong>Luo oma kopio</strong> tekee sinulle oman kopion muokattavaksi. Nimen alla jokaisella välilehdellä sivu kertoo, mitä agentti tekee juuri nyt, <strong>Pysäytä</strong>-painikkeen kanssa kun se työskentelee, ja kuka sitä hallinnoi.",
+    "header": "Sivun yläosassa oleva <strong>Avoin keskustelu</strong> on käytettävissä agenteille, joille voit keskustella suoraan. Jos voit tarkastella jaettua agenttia, mutta et voi muokata sitä, tee oma kopio valitsemalla <strong>Luo oma kopio</strong>. Jokaisen välilehden nimen alla näet, mitä agentti tekee ja kuka sitä hallinnoi. <strong>Pysäytä</strong> tulee näkyviin, kun se toimii.",
     "figureAlt": "Agentin sivu Tietoja-välilehdellä, ja välilehtirivi Tietoja-välilehdestä Tarkemmat-välilehteen",
     "figureCaption": "Agentin sivu. Jokainen välilehti on yksi osa sen asetuksia.",
     "assistantTitle": "Hanki apua agentin muuttamiseen",
@@ -140,7 +166,8 @@
       "<strong>Ohjeet</strong>, välilehdellä <strong>Tietoja</strong>, ovat paikka, josta jokainen ajo alkaa. Kerro, mihin agentti on tarkoitettu, miten sen pitää työskennellä ja milloin sen pitää kysyä. Ne tallennetaan agentin <code>AGENTS.md</code>-dokumenttina. Keskustelussa opitut mieltymykset tallentuvat muistiin. Voit muuttaa agentin pysyviä ohjeita täällä.",
       "<strong>Lisää asetuksia</strong> ohjeiden alla sisältää kohdan <strong>Ääni ja tapa</strong>: miten agentti puhuu ihmisille (valitse tyyli, kuten <strong>Lyhyt ja suora</strong>, ja muokkaa sitten sanamuotoa) ja puhuu puhelussa. Sen työskentelytapa tallennetaan tiedostoon <code>personality.md</code>.",
       "<strong>Tarkemmat</strong> → <strong>Dokumentit</strong> on agentin oma dokumenttitila. Laita sinne taustamateriaalia, ja se lukee sen työskennellessään. Dokumentti voidaan jakaa agenttia kapeammin.",
-      "Pidä salaisuudet pois ohjeista ja dokumenteista: kuka tahansa, joka voi lukea agentin dokumentit, voi lukea ne."
+      "Jos <strong>Tietoja</strong> näyttää <strong>Palauta vaaditut ohjeet</strong>, joku arkistoi agentin tarvitseman tiedoston. Agenttia hallinnoiva henkilö voi valita <strong>Palauta vaadittu tiedosto</strong> ja palauttaa sen tallennetuineen historiansa kanssa.",
+      "Pidä salaisuudet poissa ohjeista ja asiakirjoista. Jokainen, joka osaa lukea agentin asiakirjoja, voi lukea niitä."
     ]
   },
   "skills": {
@@ -161,10 +188,10 @@
       "<strong>Ohjelmointi-istunnot</strong> — erilliset oikeudet istuntojen lukemiseen ja hallintaan. Oikeuden myöntäminen ei tuo tuetonta toimintoa saataville.",
       "<strong>Pilviselain</strong> — antaa agentin käyttää verkkosivustoja tiimin selaimessa. Organisaation omistaja tai ylläpitäjä kytkee sen päälle. Katso <browsers>selaimia käyttävät agentit</browsers>.",
       "<strong>Sähköposti</strong> — antaa agentille oman sähköpostiosoitteen.",
-      "<strong>Tietokoneet, sovellukset ja tutkimus</strong> — mihin tietokoneisiin se saa työskennellä, valitaan kunkin tietokoneen <strong>Agentit</strong>-välilehdeltä, mihin yhdistettyihin sovelluksiin kunkin sovelluksen <strong>Agentit, joilla on pääsy</strong> -kohdasta ja tutkimus tutkimuspalvelun sivulta. Jokainen rivi linkittää sinne.",
+      "<strong>Tietokonet, sovellukset ja tutkimus</strong> linkit käyttöoikeuden myöntämiseen. Käytä tietokoneen <strong>Agentit</strong>-välilehteä, sovelluksen <strong>Agentit, joilla on käyttöoikeus</strong> tai tutkimuspalvelun sivua. Jos haluat antaa agentin käyttää yhdistämääsi tiliä, seuraa <strong>Yhdistetyt tilit</strong> -linkkiä ja hallitse itse tilin käyttöoikeuksia.",
       "<strong>Clients-kanavat</strong> — jokainen Clients-kanava, jolla agentti on tässä tiimissä: sen laji, agentin rooli siellä, onko agentilla ohjeita sitä varten, ja verkkosivuchatissa kansiot, joista se vastaa, sekä päivän automaattiset vastaukset. Jokainen rivi avaa kanavan sivun, jolla roolia ja ohjeita muutetaan. Osio sanoo myös: “Kun tämä agentti vastaa verkkosivun kävijöille, se voi käyttää vain valittuja vastauskansioita ja asiakasvastausten työkaluja.”"
     ],
-    "check": "<strong>Tarkista käyttöoikeudet</strong> selittää selkeästi, mihin agentti yltää ja miksi.",
+    "check": "Jos sinulla on UnlikeOtherAI-järjestelmänvalvojan käyttöoikeudet, <strong>Työkalut ja sovellukset</strong> tarjoaa <strong>Tarkista käyttöoikeudet</strong> nähdäksesi, mitä agentti voi tavoittaa ja miksi.",
     "protected": "Pilvisselain, projekti- ja muut suojatut työkalut ovat organisaation omistajan tai ylläpitäjän myönnettävissä.",
     "figureAlt": "Agentin Käyttöoikeudet, avattu Tarkemmat-välilehdeltä, kytkimineen sen työkaluille ja yhdistetyille sovelluksille",
     "figureCaption": "Käyttöoikeudet: jokainen kytkin tallentuu, kun painat sitä."
@@ -300,15 +327,22 @@
       "<strong>Jaettu</strong> — agentti voi työskennellä jaetuilla kanavilla. Ihmiset, jotka näkevät nämä kanavat, löytävät sen; ihmiset, jotka voivat kirjoittaa niihin, voivat osoittaa sille viestejä. Lisää se kanavalle kanavan <strong>Tiedot</strong> → <strong>Agentit</strong> -kohdasta.",
       "Onko agentti yksityinen vai jaettu, valitaan luomisen yhteydessä, eikä sitä voi myöhemmin muuttaa."
     ],
-    "ownershipIntro": "<strong>Tarkemmat</strong> → <strong>Käyttöoikeudet</strong> → <strong>Kuka voi käyttää sitä</strong> kertoo, kuka agenttia hallinnoi:",
+    "ownershipIntro": "Avaa <strong>Lisäasetukset</strong> → <strong>Pääsy</strong> → <strong>Kuka voi muuttaa sitä</strong> nähdäksesi, kuka hallinnoi agenttia:",
     "ownership": [
-      "<strong>Omistat sinä</strong> — sinä, organisaation omistajat ja ylläpitäjät voitte muuttaa sitä.",
+      "<strong>Omistat</strong> tarkoittaa, että voit vaihtaa edustajaa. Organisaation omistajat ja järjestelmänvalvojat voivat myös muuttaa omistamaasi jaettua agenttia.",
       "<strong>Siirrä omistajuus tiimille</strong> — kaikki, jotka voivat tavoittaa agentin kanavan kautta, voivat silloin muokata sen ohjeita, mallia, työkaluja ja rajoja. Se näkyy tilassa <strong>Tiimin omistama</strong>.",
       "<strong>Ota omistajuus</strong> — palauttaa tiimin omistaman agentin sinulle, jolloin vain sinä sekä organisaation omistajat ja ylläpitäjät voitte muokata sitä."
     ],
-    "store": "Antaaksesi kopion muille tiimeille julkaise se <strong>Agent Storessa</strong> (<strong>Ylläpito</strong> → <strong>Agent Store</strong>). Julkaisu tekee valmistellun kopion: jokainen, joka asentaa sen, saa oman itsenäisen agenttinsa, ja sinun agenttisi ja sen käyttöoikeudet pysyvät sinun. Jos haluat säilyttää agentin tiedostona, avaa sen sivulla <strong>Tarkemmat</strong> ja valitse <strong>Lataa pakettina</strong>. Tiedosto sisältää agentin ja sen aliagentit ohjeineen, asetuksineen, työkaluineen, dokumentteineen, tarkistuslistoineen, taitoineen ja kuvineen, mutta ei sitä, minkä agentti ja sen aliagentit keräsivät työskennellessään: ei keskusteluja, muistoja, tietueita, kirjautumisia eikä avaimia.",
+    "store": "Jos haluat antaa kopion muille, <store>julkaise se Agent Storessa</store>. Jos haluat säilyttää agentin tiedostona, avaa <strong>Lisäasetukset</strong> ja valitse <strong>Lataa pakettina</strong>. Paketti voi sisältää sen aliagentteja, ohjeita, asetuksia, asiakirjoja, tarkistuslistoja, taitoja ja kuvia. Keskustelut, muistot, asiakastiedot, kirjautumiset ja avaimet jäävät pakkauksen ulkopuolelle.",
     "figureAlt": "Agentin Käyttöoikeudet, avattu Tarkemmat-välilehdeltä: kuka voi käyttää sitä, kuka voi muuttaa sitä ja painike Siirrä omistajuus tiimille",
     "figureCaption": "Käyttöoikeudet: kuka voi käyttää agenttia ja kuka voi muuttaa sitä."
+  },
+  "supervision": {
+    "title": "Valitse, mitä agentteja valvottu jäsen voi käyttää",
+    "items": [
+      "Tiimin järjestelmänvalvojat voivat avata <strong>Järjestelmänvalvojat</strong> → <strong>Ihmiset</strong> → <strong>Jäsenet</strong> jäsenen tiimissä ja valita henkilön. Valitse <strong>Agentit, joita he voivat käyttää</strong> -kohdassa edustajat, joiden kanssa he voivat keskustella. Jätä jokainen laatikko tyhjäksi, jotta kaikki agentit, joita he voivat muuten käyttää, sallitaan. Heidän henkilökohtainen avustajansa on käytettävissä. Katso <memberRules>ohjeet, aukioloajat ja sallitut edustajat</memberRules>.",
+      "Kun keskustelu on valvonnan alainen, jäsen näkee <strong>Tämän tiimin järjestelmänvalvojat voivat lukea tämän keskustelun.</strong> Järjestelmänvalvojilla on vain luku -oikeudet jäsenen sivulla olevan <strong>Lue keskusteluja</strong> kautta. Jäsenen omat Personal Assistant -keskustelut pysyvät yksityisinä. Katso <supervision>miten valvonta toimii</supervision>."
+    ]
   },
   "memories": {
     "title": "Mitä se muistaa",
@@ -316,11 +350,11 @@
     "items": [
       "<strong>Omat</strong> sisältää, miten haluat tulla kohdelluksi ja mitä agentti on oppinut kanssasi. <strong>Jaettu tiimin kanssa</strong> sisältää sen, mitä se pitää kaikille tallessa.",
       "Jokin, minkä mainitset itsestäsi ohimennen, kuten ruokavalio, tunnit, jolloin olet poissa, tai kulutusraja, muistetaan erillään tehtävästä, josta kysyit. Agentti pitää sen sitten mielessä, kun kysyt jotain muuta, ja vain silloin, kun kysyjä olet sinä.",
-      "Valitse muisto nähdäksesi, mistä se on opittu. <strong>Korjaa</strong> tallentaa korjauksesi luonnoksena, ja käytössä oleva versio pysyy käytössä siihen asti. <strong>Unohda</strong> poistaa sen kaikilta, joille se oli tallennettu.",
-      "Kytkin <strong>Säilytä muistot tälle agentille</strong> lopettaa oppimisen. Olemassa olevat muistot pysyvät luettavina, joten voit yhä unohtaa ne.",
+      "Valitse muisto nähdäksesi, missä se opittiin. Opetellulle muistille <strong>Oikea</strong> yleensä tallentaa luonnoksen, kun nykyinen versio pysyy käytössä. Vahvistamattoman paikallisen toimenpiteen korjaus on tarkistettava uudelleen. Muistille, jota olet nimenomaisesti pyytänyt agenttia tallentamaan, <strong>Päivitä muisti</strong> korvaa tallennetun version.",
+      "Poista käytöstä <strong>Säilytä tämän agentin muistit</strong>, jotta se ei opi uudelleenkäytettäviä toimenpiteitä ja käytä muistipalvelua. Voit silti lukea tai unohtaa olemassa olevat muistot. <strong>Tallennetut muistot</strong> pyysit sitä pysymään käytettävissä, kun opittu muisti on pois päältä tai irrotettu.",
       "Kun kerrot agentille, että jokin sen oppimista asioista on muuttunut, kuten uusi prosessi tai uusi arvo, se säilyttää uuden version ja lopettaa vanhan käytön. Nähdäksesi, miten jokin oli ennen, kysy agentilta; se voi luetella aiemmat versiot muutospäivineen."
     ],
-    "note": "Näet vain muistot, jotka on opittu paikoissa, joihin sinulla on pääsy.",
+    "note": "Näet vain opitut muistot paikoista, jotka voit avata. Käytä Forget-toimintoa poistaaksesi kaikki versiot kaikilta, joille se säilytettiin. Keskusteluissa jo lähetetyt viestit pysyvät siellä.",
     "figureAlt": "Agentin Muistot, avattu Tarkemmat-välilehdeltä: kytkin Säilytä muistot tälle agentille sekä Omat- ja Jaettu tiimin kanssa -luettelot",
     "figureCaption": "Muistot: lue, korjaa tai unohda, mitä agentti on oppinut."
   },
