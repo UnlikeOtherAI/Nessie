@@ -14,7 +14,6 @@
   "clients": "Elegir cliente",
   "demo": "Demo con registros de ejemplo",
   "allFinance": "Ver todos los documentos financieros",
-  "help": "Use las cuentas de tesorería para registrar movimientos y recibos y conciliar los extractos bancarios. Para emitir una factura, configure el emisor y la numeración y revise un borrador guardado. Puede enviar el documento preparado desde un buzón conectado. Registre los pagos recibidos y aplíquelos a las facturas.",
   "state": {
     "loading": "Leyendo documentos financieros internos…",
     "noLedger": "Configure el emisor y la numeración para emitir la primera factura de este equipo.",

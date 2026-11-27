@@ -151,10 +151,5 @@
     "denied": "El permiso actual no permite esta acción. La solicitud original sigue disponible para recuperar su resultado.",
     "invalid": "Revisa los campos resaltados. Los datos que falten pueden quedar sin registrar.",
     "review": "Revisa los cambios conservados frente a la última versión antes de guardar."
-  },
-  "help": {
-    "identity": "Usa los datos legales de la empresa, no el perfil del operador ni el nombre del equipo. Se pueden guardar datos incompletos. Una configuración guardada nunca concede permiso para emitir.",
-    "series": "Las facturas y notas de crédito usan series distintas. Introduce con precisión el primer número sin usar. Crear una serie no emite documentos ni reutiliza números anteriores.",
-    "recovery": "Si se pierde una respuesta, conserva la solicitud original. Consulta su resultado con permiso actual de lectura o repite exactamente la misma solicitud con permiso actual de administración. Ninguna acción envía nada al cliente."
   }
 }

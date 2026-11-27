@@ -107,12 +107,6 @@
     "retentionUnavailable": "La registrazione con allegato non è disponibile perché la fonte originaria non può ancora essere conservata. La selezione rimane; non è stata sostituita con una prova manuale.",
     "reviewUnavailable": "Non è stato possibile verificare i fatti attuali della fonte. Ripristina l’accesso al CRM o alla fonte e verifica di nuovo. I dati inseriti sono conservati."
   },
-  "help": {
-    "title": "Incassi, note di credito e fatture",
-    "access": "L’accesso a Finance determina registrazioni e azioni disponibili. Un collegamento CRM fornisce un riferimento alla controparte; non concede accesso a Finance.",
-    "flow": "Registra prima la transazione osservata, poi allocala esplicitamente. Per correggere un’allocazione, stornala per intero e verificane una nuova. Un rimborso registra denaro già restituito.",
-    "recovery": "Se si perde una risposta, usa Verifica l’esito originario. Il recupero legge la ricevuta originaria senza creare un’altra registrazione finanziaria."
-  },
   "originalAttempt": "Tentativo originario conservato",
   "readOnlyIntro": "Consulta gli incassi registrati e la cronologia delle loro allocazioni.",
   "openDebtor": "Apri debitore originario",

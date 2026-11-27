@@ -107,12 +107,6 @@
     "retentionUnavailable": "El registro con adjunto no está disponible porque aún no puede conservarse la fuente original. Se mantiene tu selección; no se sustituyó por una prueba manual.",
     "reviewUnavailable": "No se pudieron revisar los hechos actuales de la fuente. Restaura el acceso al CRM o a la fuente y revisa de nuevo. Se conservan tus datos."
   },
-  "help": {
-    "title": "Cobros, abonos y facturas",
-    "access": "El acceso a Finanzas determina los registros y acciones disponibles. Un vínculo de CRM aporta una referencia a la parte; no concede acceso a Finanzas.",
-    "flow": "Primero registra la transacción observada y después asígnala expresamente. Para corregir una asignación, reviértela por completo y revisa una nueva. Un reembolso registra dinero ya devuelto.",
-    "recovery": "Si se pierde una respuesta, usa Comprobar el resultado original. La recuperación lee el justificante original sin crear otro registro financiero."
-  },
   "originalAttempt": "Intento original conservado",
   "readOnlyIntro": "Revisa los cobros registrados y su historial de asignaciones.",
   "openDebtor": "Abrir deudor original",

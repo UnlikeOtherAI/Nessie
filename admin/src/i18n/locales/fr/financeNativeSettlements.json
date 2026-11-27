@@ -107,12 +107,6 @@
     "retentionUnavailable": "L’enregistrement avec pièce jointe est indisponible car la source initiale ne peut pas encore être conservée. Votre sélection est gardée ; aucune preuve manuelle ne l’a remplacée.",
     "reviewUnavailable": "Les faits actuels de la source n’ont pas pu être vérifiés. Rétablissez l’accès au CRM ou à la source et vérifiez à nouveau. Vos saisies sont conservées."
   },
-  "help": {
-    "title": "Encaissements, avoirs et factures",
-    "access": "L’accès à Finance détermine les enregistrements et actions disponibles. Un lien CRM fournit une référence de partie ; il n’accorde aucun accès à Finance.",
-    "flow": "Enregistrez d’abord la transaction observée, puis affectez-la explicitement. Pour corriger une affectation, annulez-la intégralement et vérifiez-en une nouvelle. Un remboursement enregistre de l’argent déjà rendu.",
-    "recovery": "Si une réponse est perdue, utilisez Vérifier le résultat initial. La récupération lit le reçu initial sans créer un autre enregistrement financier."
-  },
   "originalAttempt": "Tentative initiale conservée",
   "readOnlyIntro": "Consultez les encaissements enregistrés et l’historique de leurs affectations.",
   "openDebtor": "Ouvrir le débiteur initial",

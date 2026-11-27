@@ -6,6 +6,7 @@ import financeNativeSettlements from './financeNativeSettlements.json'
 import financeNativeSummary from './financeNativeSummary.json'
 import financeNativeDelivery from './financeNativeDelivery.json'
 import finance from './finance.json'
+import financeHelp from './financeHelp.json'
 import platformSkills from './platformSkills.json'
 import toolFeedback from './toolFeedback.json'
 import kelpie from './kelpie.json'
@@ -146,6 +147,7 @@ export default {
   dev,
   teamCalendar,
   finance,
+  financeHelp,
   tables,
   tablesGrid,
   tablesQuery,
