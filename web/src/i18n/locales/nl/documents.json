@@ -31,6 +31,17 @@
         "<strong>Sorteren</strong> ordent een map op naam, datum van wijziging, datum van aanmaak, grootte of soort. De balk onderaan telt wat er in de map staat en toont hoeveel van de opslagruimte van je organisatie wordt gebruikt."
       ]
     },
+    "search": {
+      "title": "Een document vinden",
+      "steps": [
+        "Open <strong>Zoeken</strong> in de bovenbalk en typ minstens twee tekens.",
+        "Kies <strong>Volledige tekst</strong> om naar de ingevoerde woorden te zoeken, of <strong>Semantisch</strong> om waar beschikbaar ook overeenkomsten op betekenis mee te nemen.",
+        "Open een document uit de resultaten van <strong>Kennis</strong>. Zoeken gebruikt het geselecteerde team en je toegang."
+      ],
+      "after": [
+        "Ontbreekt een geüpload bestand in de resultaten, klik dan met de rechtermuisknop op de rij en open <strong>Info opvragen</strong>. <strong>Doorzoekbaar</strong> toont of Nessie het heeft geïndexeerd of waarom dat niet kon."
+      ]
+    },
     "places": {
       "title": "Laatste, Gedeeld met mij, Mijn documenten, Tabellen, Agents en ruimten",
       "items": [
@@ -101,17 +112,23 @@
         "<strong>Word-documenten.</strong> Upload een .docx-bestand om de tekst en basisstructuur ervan te importeren in een bewerkbaar Nessie-document. De opmaak kan afwijken. Het originele bestand blijft beschikbaar om te downloaden, ook nadat je het document hebt bewerkt.",
         "<strong>Spreadsheetbestanden.</strong> Een geüpload .xlsx-, .csv- of .tsv-bestand wordt hier een spreadsheet die je kunt bewerken. Zie <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Tekstbestanden.</strong> Markdown-, HTML- en platte tekstbestanden kun je ter plaatse bewerken met <strong>Markdown bewerken</strong>, <strong>HTML bewerken</strong> of <strong>Tekstbestand bewerken</strong>.",
-        "<strong>Een nieuwe versie van een bestand.</strong> Kies <strong>Nieuwe versie uploaden…</strong> in het menu van het bestand. De oudere versies blijven in de geschiedenis staan.",
+        "<strong>Een nieuwe versie van een bestand.</strong> Bewerk je een bestand in een andere app, kies dan in het bestandsmenu <strong>Nieuwe versie uploaden…</strong> en selecteer het herziene bestand. De link en versiegeschiedenis blijven eraan gekoppeld.",
         "<strong>Archieven.</strong> Een .zip- of ander archief toont zijn inhoud met <strong>Inhoud van archief bekijken</strong>. <strong>Uitpakken</strong> zet die in een nieuwe map ernaast."
-      ],
-      "after": [
-        "Zoeken leest de tekst van wat je uploadt. Bij <strong>Info opvragen</strong> van een bestand staat of het al <strong>Doorzoekbaar</strong> is, en waarom niet wanneer het dat niet is — bijvoorbeeld een concept, een afbeelding zonder tekst, of een bestand dat te groot is om te lezen."
+      ]
+    },
+    "saveAttachment": {
+      "title": "Een bestand uit een gesprek opslaan",
+      "steps": [
+        "Open de bijlage in het gesprek en druk op <strong>Opslaan in Docs</strong>.",
+        "Kies een map waarin je mag schrijven. Het opgeslagen bestand krijgt de toegangsregels van die map, dus controleer vóór het opslaan wie het kan lezen."
       ]
     },
     "wireframes": {
       "title": "Wireframes",
       "text": [
-        "Een wireframe is een klikbare schets van een website of app: pagina’s waartussen je kunt klikken, getekend als <strong>Kaarten</strong> of <strong>Regels</strong>. Kies <strong>Nieuw</strong> → <strong>Wireframe</strong>, druk daarna op <strong>Bewerken met agent</strong> en zeg wat je wilt wijzigen; een agent bewerkt het in een gesprek dat alleen jij ziet, en iedereen die het wireframe opent, ziet het opgeslagen resultaat. <strong>.wf.zip downloaden</strong> exporteert het, en het uploaden van dat bestand maakt er weer een bewerkbaar wireframe van."
+        "Kies <strong>Nieuw</strong> → <strong>Wireframe</strong> om een website of app te schetsen. Volg links in het voorbeeld of gebruik <strong>Bestanden</strong> om naar een pagina te springen. Verandert <strong>Wireframe-stijl</strong> in <strong>Kaarten</strong> of <strong>Lijnen</strong>, dan verandert dat voor iedereen die het wireframe opent.",
+        "Druk op <strong>Bewerken met agent</strong> en zeg wat er moet veranderen. Het gesprek is alleen van jou. Opgeslagen bewerkingen verschijnen voor iedereen die het wireframe kan openen.",
+        "Kies <strong>.wf.zip downloaden</strong> om een kopie te verplaatsen. Kies in de doelmap <strong>Nieuw</strong> → <strong>Uploaden…</strong> en selecteer het pakket. Het geïmporteerde wireframe is bewerkbaar en bevat de gedeelde componenten."
       ]
     },
     "versions": {
@@ -165,6 +182,22 @@
         "<strong>Link kopiëren</strong> in het menu van een document kopieert het adres. <strong>Link delen</strong> bovenaan een geopend document doet hetzelfde, en op een telefoon opent het het deelvenster van de telefoon. De ontvanger moet inloggen en al toegang hebben."
       ]
     },
+    "publicLinks": {
+      "title": "Een document delen via een link",
+      "text": [
+        "Deel een document of bestand met iemand die geen Nessie-account heeft. Je kunt een team- of projectdocument delen dat je kunt openen en bewerken, of een document dat je bezit onder <strong>Mijn documenten</strong>, als je team delen via link toestaat. Gevoelige documenten en documenten die privé zijn voor een agent, kunnen zo niet worden gedeeld."
+      ],
+      "steps": [
+        "Open het menu van het document onder <strong>Documenten</strong> en kies <strong>Delen…</strong>.",
+        "Zet <strong>Iedereen met de link kan bekijken</strong> aan.",
+        "Druk op <strong>Kopiëren</strong> en stuur de link. De ontvanger ziet een voorbeeld of een download, afhankelijk van het bestandstype.",
+        "Om dezelfde link niet meer te laten werken, ga je terug naar <strong>Delen…</strong> en zet je <strong>Iedereen met de link kan bekijken</strong> uit. Wie de link al heeft, kan hem niet meer openen."
+      ],
+      "after": [
+        "Een link kan latere versies van het document tonen. Hij stopt met openen wanneer het document is gearchiveerd, verwijderd of gevoelig is gemaakt. Verplaatsen naar een ander team trekt de link in.",
+        "Een eigenaar of beheerder van de organisatie kan in het geselecteerde team <strong>Beveiliging</strong> → <strong>Documenten delen</strong> openen. Door daar het delen via links uit te schakelen, blokkeren bestaande links zolang de instelling uitstaat. Kies <strong>Delen stoppen</strong> bij een specifieke link om die URL permanent buiten gebruik te stellen. Het document opnieuw delen maakt een nieuwe URL."
+      ]
+    },
     "organise": {
       "title": "Hernoemen, verplaatsen en verwijderen",
       "text": [
@@ -179,18 +212,29 @@
     "bulk": {
       "title": "Meerdere tegelijk downloaden, verplaatsen of verwijderen",
       "steps": [
-        "Open de map en druk op <strong>Documenten selecteren</strong>.",
+        "Open de echte map en druk op <strong>Documenten selecteren</strong>. Controleer op een telefoon het menu <strong>Meer</strong>. Ga vanuit <strong>Recent</strong> of <strong>Gedeeld met mij</strong> eerst naar de map van het item.",
         "Vink de items aan die je wilt, of kies <strong>Alles selecteren</strong>.",
         "Druk op <strong>ZIP downloaden</strong>, <strong>Verplaatsen naar…</strong> of <strong>Verwijderen</strong>."
       ],
       "after": [
-        "Een ZIP bevat maximaal 500 items en 60 MiB. Mappen komen met alles erin dat je kunt zien. Documenten komen als Markdown of HTML, spreadsheets als .xlsx, wireframes als .wf.zip en bestanden zoals ze zijn geüpload. Als één item niet kan worden verplaatst of verwijderd, blijven de andere wel klaar en kun je de rest opnieuw proberen."
+        "Je kunt items downloaden die je kunt lezen. Voor verplaatsen of verwijderen heb je schrijftoegang nodig. Mislukt het verplaatsen of verwijderen van een item, dan kun je de onafgemaakte items vanuit dezelfde map opnieuw proberen.",
+        "Een ZIP bevat maximaal 500 items en 60 MiB. Hij bevat de inhoud van geselecteerde mappen die je kunt lezen. Documenten komen aan als Markdown of HTML, spreadsheets als .xlsx, wireframes als .wf.zip en bestanden in hun oorspronkelijke indeling. Is de selectie te groot, download dan kleinere batches."
       ]
     },
     "phone": {
       "title": "Op je telefoon",
       "text": [
         "Documenten werkt op een telefoon hetzelfde. Mappen openen één tegelijk; <strong>Nieuw</strong> → <strong>Uploaden…</strong> voegt foto’s en bestanden van de telefoon toe aan de map waarin je zit, en <strong>Link delen</strong> stuurt een document via het deelvenster van de telefoon."
+      ]
+    },
+    "download": {
+      "title": "Een bestand naar je apparaat downloaden",
+      "steps": [
+        "Open een geüpload bestand vanuit <strong>Docs</strong> of de <strong>Docs</strong> van een project en druk op <strong>Downloaden</strong>. Je kunt ook <strong>Downloaden</strong> kiezen in het rijmenu van het bestand.",
+        "Kies in de Android-app een doelmap. Kies in de iPhone- of iPad-app <strong>Opslaan in Bestanden</strong> in het deelvenster. In een browser gaat het bestand via de downloads van je browser."
+      ],
+      "after": [
+        "Vraagt de app je voor downloads bij te werken, installeer die update dan of open Nessie in je browser. Gebruik voor bestanden groter dan 64 MiB de browser."
       ]
     },
     "project": {
@@ -280,21 +324,6 @@
         "Je nog niet gestarte onderzoeksopdracht is privé. Publicatie op research.deepwater.live staat standaard uit; inschakelen maakt het voltooide rapport openbaar.",
         "Bij rapportdetail kiest Proefschrift voor uitputtende hoofdstukken met uitgebreidere uitwerking en beoordeling van het bewijsmateriaal. Dat kan langer duren; de lengte staat niet vast. De onderzoeksdiepte blijft onafhankelijk. Alleen samenvatting slaat het eindrapport over, ook het proefschrift. Laat DeepWater kiezen geeft beide detailinstellingen terug aan de planner."
       ]
-    },
-    "publicLinks": {
-      "text": [
-        "Deel een document of bestand met iemand die geen Nessie-account heeft. Je kunt een team- of projectdocument delen dat je kunt openen en bewerken, of een document dat je bezit onder <strong>Mijn documenten</strong>, als je team delen via link toestaat. Gevoelige documenten en documenten die privé zijn voor een agent, kunnen zo niet worden gedeeld."
-      ],
-      "steps": [
-        "Open het menu van het document onder <strong>Documenten</strong> en kies <strong>Delen…</strong>.",
-        "Zet <strong>Iedereen met de link kan bekijken</strong> aan.",
-        "Druk op <strong>Kopiëren</strong> en stuur de link. De ontvanger ziet een voorbeeld of een download, afhankelijk van het bestandstype.",
-        "Om dezelfde link niet meer te laten werken, ga je terug naar <strong>Delen…</strong> en zet je <strong>Iedereen met de link kan bekijken</strong> uit. Wie de link al heeft, kan hem niet meer openen."
-      ],
-      "after": [
-        "Een eigenaar of beheerder van de organisatie kan <strong>Beveiliging</strong> › <strong>Documenten delen</strong> openen om te bepalen of delen via link is toegestaan, en <strong>Delen stoppen</strong> gebruiken bij een link in het gekozen team."
-      ],
-      "title": "Een document delen via een link"
     }
   },
   "figures": {
