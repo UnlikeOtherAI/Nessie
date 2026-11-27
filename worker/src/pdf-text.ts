@@ -32,7 +32,8 @@ export type PdfDocumentHandle = {
 const pdfjs = require('pdf-parse/lib/pdf.js/v1.10.100/build/pdf.js') as {
   OPS: Record<string, number>
   PDFJS: { disableWorker: boolean; isEvalSupported: boolean; disableFontFace: boolean }
-  getDocument: (bytes: Uint8Array) => { promise: Promise<PdfDocumentHandle> }
+  getDocument: (source: { data: Uint8Array; nativeImageDecoderSupport: 'none' }) =>
+    { promise: Promise<PdfDocumentHandle> }
 }
 // This bundled pdf.js version reads these documented legacy global settings,
 // not per-document options. They are fixed parser configuration, never run state.
@@ -41,9 +42,13 @@ pdfjs.PDFJS.isEvalSupported = false
 pdfjs.PDFJS.disableFontFace = true
 const { OPS } = pdfjs
 
-/** One loader for short reads and resumable section extraction; never hand pdf.js a pooled Buffer. */
+/**
+ * One loader for short reads and resumable section extraction; never hand pdf.js a pooled Buffer.
+ * pdf.js would otherwise pass a JPEG to a browser `Image`, which Node lacks: the
+ * resulting error escapes every caller and ends the process.
+ */
 export const openPdfDocument = (bytes: Buffer): Promise<PdfDocumentHandle> =>
-  pdfjs.getDocument(new Uint8Array(bytes)).promise
+  pdfjs.getDocument({ data: new Uint8Array(bytes), nativeImageDecoderSupport: 'none' }).promise
 
 /** Image placement is a structural coverage signal, independent of the text's language. */
 export const substantialPdfImage = (
