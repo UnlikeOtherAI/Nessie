@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computer आपके नियंत्रण वाले कंप्यूटर को Nessie से जोड़ता है। इसे उस OS खाते के तहत इंस्टॉल कीजिए जिसकी फ़ाइलें और प्रोग्राम वह इस्तेमाल करे।",
+  "intro": "Nessie Computer उस मशीन पर इंस्टॉल करें जो काम करेगी, उस खाते के अंतर्गत जो आपके इच्छित फ़ोल्डरों और प्रोग्रामों का मालिक है। यह आपकी Nessie टीम से कनेक्ट होता है। Nessie प्लेटफ़ॉर्म की होस्टिंग अलग एंटरप्राइज़ सेटअप है।",
   "downloads": "डाउनलोड",
   "guide": "Nessie Computer इंस्टॉल करें",
   "macos": {
@@ -9,19 +9,53 @@
   },
   "windows": {
     "heading": "Windows के लिए Nessie Computer",
-    "body": "Windows 10 22H2 या नया संस्करण, x64 चाहिए। MSI खोलें, इंस्टॉलेशन की अनुमति दें और Start से Nessie Computer खोलें। आइकन सूचना क्षेत्र के छिपे हुए आइकनों में हो सकता है।"
+    "body": "Windows 10 22H2 या बाद का x64 आवश्यक है। MSI खोलें और मंज़ूर करने से पहले जाँचें कि प्रकाशक UnlikeOtherAI s.r.o. है। Start से Nessie Computer खोलें। इसका आइकन नोटिफ़िकेशन क्षेत्र के छिपे आइकन में हो सकता है।"
   },
-  "linux": "रिलीज़ पेज से उपयुक्त Linux पैकेज डाउनलोड करें, फिर जिस फ़ोल्डर में उसे सहेजा है, वहाँ से कमांड चलाएँ।",
+  "linux": "x64 पैकेज डाउनलोड करें और जिस फ़ोल्डर में सहेजा है वहाँ से कमांड चलाएँ। Linux सेटअप कमांड लाइन से होता है।",
   "debianHeading": "Debian और Ubuntu",
   "fedoraHeading": "Fedora",
-  "linuxServices": "Linux की पृष्ठभूमि सेवाओं के लिए systemd चाहिए। पैकेज रनटाइम साथ लाते हैं; APT या DNF Git और tmux को निर्भरता के रूप में इंस्टॉल करते हैं।",
+  "linuxServices": "Fedora पर x64 RPM इस्तेमाल करें। Linux बैकग्राउंड सेवाओं के लिए systemd चाहिए। पैकेज में रनटाइम शामिल है और APT या DNF Git व tmux इंस्टॉल करता है।",
   "cli": "इंस्टॉल करने के बाद नया टर्मिनल खोलें और कमांड जाँचें।",
   "pair": {
     "heading": "एक टीम जोड़िए",
-    "intro": "ऐप में दिखाए गए कोड से इस कंप्यूटर को Nessie की इच्छित टीम में जोड़ें। एजेंटों को काम करने देने से पहले अनुमतियाँ जाँचें। कस्टम पते वाले एंटरप्राइज़ सर्वर के लिए, व्यवस्थापन › कंप्यूटर में दिखाया गया पता कॉपी करें।",
-    "permissions": "नई टीम UnlikeOtherAI, Claude Code, Codex और T3 Code के ऐप चला सकती है; कोई और प्रोग्राम कंप्यूटर पर पहले आपसे पूछता है, जहाँ आप अनुमति दें once, हमेशा अनुमति दें या अनुमति न दें चुनते हैं। कंप्यूटर पर इंस्टॉल हर लोकल ऐप तब तक इस्तेमाल हो सकता है जब तक आप उसे बंद न करें। फ़ोल्डर, प्रोग्राम, वेबसाइट और लोकल ऐप सिर्फ़ इसी कंप्यूटर पर, पहुँच के अंतर्गत सेट होते हैं, और Nessie उन्हें बदल नहीं सकता। टीम में कौन-से लोग और एजेंट इसे इस्तेमाल कर सकते हैं, यह Nessie तय करता है। बदलाव तुरंत लागू होते हैं, बिना फिर से शुरू किए।",
+    "intro": "Nessie में साइन-इन करें और कनेक्ट करने वाली टीम चुनें। संगठन अपनी Nessie होस्ट करता हो तो उसके सर्वर पते के लिए <strong>Admin</strong> › <strong>Computers</strong> › <strong>Add a computer</strong> खोलें।",
+    "permissions": "Nessie Computer में टीम चुनें और <strong>Access</strong> खोलें। एजेंटों को चाहिए फ़ोल्डर <strong>Folders</strong> के अंतर्गत जोड़ें। <strong>Programs</strong> के अंतर्गत, आपके खाते के रूप में चलने वाले प्रोग्राम सीमित करने के लिए <strong>Only these programs</strong> इस्तेमाल करें। उस टीम के लिए <strong>Websites</strong> और <strong>Local apps</strong> भी जाँचें। कमांड लाइन पर नीचे दिए एक्सेस कमांड इस्तेमाल करें। Nessie में कंप्यूटर के <strong>People</strong> और <strong>Agents</strong> टैब से तय करें कि कौन इसका इस्तेमाल कर सकता है।",
     "next": "अगला कदम, उसे काम दीजिए: <development>Development</development> बताता है कि एजेंट को कंप्यूटर कैसे इस्तेमाल करने दें, उसे टिकट कैसे भेजें और उसके कोडिंग सेशन का जवाब कैसे दें। वहाँ Codex, Claude Code या अपने होस्ट किए मॉडल पर एजेंट चलाने के लिए <localModels>आपके अपने कंप्यूटरों पर AI मॉडल</localModels> देखिए।",
-    "recovery": "उसी टीम को फिर से जोड़ने पर उसका मौजूदा कनेक्शन और अनुमतियाँ बनी रहती हैं। कनेक्शन वापस आने पर रद्द करने की प्रक्रिया अपने आप पूरी हो जाती है। Windows पर npm से इंस्टॉल किए गए Claude Code और Codex अपने आप पहचाने जाते हैं।"
+    "steps": [
+      "Mac या Windows पर Nessie Computer खोलें और <strong>Add another team</strong> चुनें। आठ अंकों का कोड कॉपी करें। संगठन के अपने सर्वर के लिए पहले <strong>Own Nessie server</strong> चुनकर उसका पता दर्ज करें। Linux पर नीचे दी कमांड चलाएँ।",
+      "Nessie में <strong>Admin</strong> › <strong>Computers</strong> पर जाएँ और <strong>Add a computer</strong> चुनें, या पेयरिंग डायलॉग में <strong>Open Nessie to finish</strong> चुनें।",
+      "कोड दर्ज करें और <strong>Continue</strong> चुनें। कंप्यूटर नाम और चुनी टीम जाँचें, फिर <strong>Connect</strong> चुनें। कोड एक बार काम करता है और दस मिनट बाद समाप्त हो जाता है। समाप्त होने पर Nessie Computer में <strong>Get a new code</strong> चुनें।",
+      "कनेक्शन जाँचते समय Nessie Computer खुला रखें और मशीन को जागृत रखें। <strong>Computer connected</strong> दिखने पर दिखाए गए फ़ोल्डर और प्रोग्राम की समीक्षा करें।"
+    ],
+    "desktop": "Windows या Linux के Nessie Desktop में इंस्टॉल टैब पर <strong>Connect this computer</strong> दिखे तो इस्तेमाल की जा रही मशीन कनेक्ट करने के लिए उसे चुनें।"
   },
-  "startupHeading": "स्टार्टअप, स्थिति और अपडेट"
+  "startupHeading": "स्टार्टअप, स्थिति और अपडेट",
+  "reconnect": {
+    "title": "कंप्यूटर को फिर ऑनलाइन लाएँ",
+    "text": [
+      "Nessie में <computers>Computers</computers> खोलें और मशीन चुनें। उसका स्टेटस और आखिरी बार कब दिखाई दी, जाँचें।"
+    ],
+    "terms": [
+      {
+        "term": "ऑफ़लाइन",
+        "meaning": "कंप्यूटर जगाएँ, नेटवर्क कनेक्शन जाँचें और Nessie Computer खोलें। प्रभावित टीम चुनें। <strong>Paused</strong> दिखे तो <strong>Resume</strong> चुनें। Nessie Computer आपसे <strong>Connect again</strong> कहे तो उस संकेत का पालन करें। Linux पर <code>nessie-computer status</code> इस्तेमाल करें।"
+      },
+      {
+        "term": "बंद",
+        "meaning": "Nessie में <strong>Turn off or remove</strong> खोलें और <strong>Turn on</strong> चुनें। कंप्यूटर स्थानीय रूप से रुका हो तो मशीन पर उसे फिर शुरू करें।"
+      },
+      {
+        "term": "डिस्कनेक्टेड",
+        "meaning": "मशीन को फिर पेयर करें। पिछला कनेक्शन और उसकी अनुमतियाँ फिर शुरू नहीं की जा सकतीं।"
+      },
+      {
+        "term": "समस्या",
+        "meaning": "प्रभावित मशीन पर Nessie Computer खोलें और उस टीम का संदेश पढ़ें। स्थानीय सेटिंग बदलाव विफल हो तो संकेत मिलने पर <strong>Try again</strong> इस्तेमाल करें।"
+      }
+    ],
+    "after": [
+      "पहले से कनेक्ट टीम जोड़ने पर Nessie Computer उसका मौजूदा कनेक्शन खोलता है और अनुमतियाँ रखता है। ऑफ़लाइन रहते पेयरिंग रद्द करें तो डायलॉग बंद कर सकते हैं। कनेक्शन लौटने पर रद्दीकरण पूरा हो जाता है।"
+    ]
+  },
+  "startup": "Mac और Windows पर साइन-इन के समय शुरू करना हो तो <strong>Settings</strong> › <strong>Open Nessie Computer when I log in</strong> इस्तेमाल करें। <strong>Restart a team if it stops</strong> रुके कनेक्शन को फिर शुरू करता है। जिस टीम को रोकते हैं वह फिर शुरू करने तक रुकी रहती है।"
 }
