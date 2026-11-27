@@ -15,7 +15,8 @@ const blockedKey = { no_categories: 'noCategories', no_model: 'noModel',
 /** Where the original and the entered facts disagree, so a person can check the right one. */
 function differences(view: FinanceCashReceiptCategory, receipt: FinanceCashReceiptDetail,
   locale: string, t: CategoryText) {
-  const read = view.suggestion?.read
+  // Only a reading of the current input is compared; an earlier one is waiting to be replaced.
+  const read = view.suggestion?.current ? view.suggestion.read : undefined
   if (!read || !view.editable) return []
   const money = (value: { amount: string; currency: string }) =>
     formatNativeSummaryAmount(value.amount, locale) + ' ' + value.currency
