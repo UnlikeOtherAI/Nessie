@@ -1,30 +1,70 @@
 {
+  "access": {
+    "title": "Kuka voi nähdä laskutuksen",
+    "text": [
+      "Avaa <strong>Järjestelmänvalvoja</strong> → <strong>Hyvitykset ja laskutus</strong> tai seuraa ilmoituksessa tai käyttöilmoituksessa olevaa laskutuslinkkiä.",
+      "Organisaation omistajat ja järjestelmänvalvojat näkevät kaikkien organisaation tiimien laskut, hyvitykset, tilaukset ja maksuhistorian. Jos hallinnoit vain tiimiä, vaihda siihen ja avaa <strong>Hyvitykset ja laskutus</strong> nähdäksesi sen <strong>Tiimin käyttö</strong>. Vain organisaation laskutuspäälliköt voivat nähdä jaetun saldon tai suorittaa maksuja."
+    ]
+  },
   "setup": {
     "title": "Määritä laskutus",
-    "text": [
-      "Avaa hallintavalikosta Credits & billing tai seuraa käyttöoikeusilmoitusta. Organisaation omistaja tai laskutuksesta vastaava valitsee alueen, tarkistaa tavallisen tilauksen ja lisää kortin."
+    "steps": [
+      "Avaa organisaation omistaja tai järjestelmänvalvoja <strong>Hyvitykset ja laskutus</strong>. Määritä pyydettäessä <strong>laskutusalue</strong>. Tämä asettaa valuutan, eikä sitä voi muuttaa myöhemmin.",
+      "Tarkista <strong>tilauksestasi</strong> hinta, erikseen veloitetut määrät ja toimenpiteet, joihin voit ryhtyä. Jos se pyytää <strong>ostettavia paikkoja</strong>, anna paikkojen määrä ennen kuin jatkat.",
+      "Noudata käytettävissä olevia maksutoimintoja lisätäksesi kortti tai hyväksyäksesi maksu. Palatessasi odota, että Nessie tarkistaa maksun. Käytä <strong>Tarkista uudelleen</strong>, jos se tarvitsee uuden tarkistuksen."
+    ],
+    "after": [
+      "Jos käytät Nessien App Store -versiota, avaa tiimisi verkkoselaimessa suorittaaksesi maksuja."
     ]
   },
   "seats": {
     "title": "Paikat ja kutsut",
     "text": [
-      "Uudet organisaatiot ja maksuttomasta maksulliseen siirtyvät saavat nykyisille jäsenilleen 7 päivää maksuttomia paikkoja. Uuden henkilön kutsuminen päättää jakson: kaikki paikat, myös uusi, on maksettava ennen kutsun lähettämistä. Maksullisessa tilauksessa uusi paikka veloitetaan kutsua lähetettäessä. Lähetä pidätetty kutsu maksun jälkeen uudelleen. Hyväksymisestä ei veloiteta uudestaan.",
-      "Jos kutsun lähettäminen uudelleen edellyttää maksua, ikkuna pysyy auki ja näyttää seuraavan vaiheen. Organisaation omistaja tai ylläpitäjä voi avata Krediitit ja laskutus, maksaa ja palata lähettämään kutsun uudelleen. Jos tarkkaa syytä ei näytetä, tarkista laskutusasetukset ja tarvittavat toimet kohdasta Krediitit ja laskutus ennen kutsun lähettämistä uudelleen."
+      "Istumavaatimukset riippuvat suunnitelmastasi. Kiinteässä istumapaikassa kutsu voi vaatia vapaan paikan. Jos Nessie sanoo, että niitä ei ole, peruuta käyttämätön kutsu tai ota yhteyttä tukeen saadaksesi lisää paikkoja.",
+      "Jos lähettäminen tai uudelleenlähetys vaatii maksun, noudata kutsussa näkyvää seuraavaa vaihetta. Organisaation omistaja tai järjestelmänvalvoja voi avata <strong>Hyvitykset ja laskutus</strong>, suorittaa maksun, palata ja lähettää kutsun uudelleen."
     ]
   },
   "credits": {
     "title": "Ennakkoon maksettu käyttö",
     "text": [
-      "Osta krediittejä ennen Nessien maksamien tekoäly-, tutkimus- ja muiden palvelujen käyttöä. Tallennettu kortti ja maksuttomat paikat eivät sisällä krediittejä. Ilman krediittejä uusi maksullinen työ ei käynnisty. Krediittien lisääminen ei yritä sitä automaattisesti uudelleen. Puhelinnumerot tarvitsevat erillisen maksullisen tilauksen. Omalta tililtäsi laskutettavat selaimet ja paikalliset mallit säilyttävät erillisen rahoituksensa.",
-      "Kun krediitit loppuvat, kaikki näkevät saman viestin: organisaatiolta ovat loppuneet tokenit ja niitä on ladattava lisää. Organisaation omistajat ja ylläpitäjät saavat lisäksi painikkeen laskutukseen; muita pyydetään ottamaan yhteyttä tiiminsä ylläpitäjään."
+      "Krediitillä maksetaan mittarityöt, kuten tekoäly ja pilviselaimet. Tarkista <strong>Luottosaldo</strong> ennen palkkatyön aloittamista. Puhelinnumeroilla on erillinen liittymä. Omat palveluntarjoajatilit ja paikalliset mallit pitävät oman rahoituksensa.",
+      "Kun opintopisteet loppuvat, opintopisteitä vaativat työt keskeytyvät. Käytä <strong>Pyydä hyvitystä</strong>, jos sitä tarjotaan, jos haluat ilmoittaa laskutusvastaavalle, tai ota yhteyttä tiimisi järjestelmänvalvojaan. Kun krediittejä on saatavilla, yritä toimintoa itse uudelleen."
+    ]
+  },
+  "topUp": {
+    "title": "Osta krediittejä tai määritä automaattinen lisäys",
+    "steps": [
+      "Valitse kohdassa <strong>Hyvitykset ja laskutus</strong> <strong>Osta krediittejä</strong> ja valitse saatavilla oleva tarjous.",
+      "Suorita kassat loppuun selaimessa. Kun Nessie on vahvistanut maksun, tarkista <strong>Luottosaldo</strong> ennen kuin yrität työtä uudelleen.",
+      "Avaa <strong>Automaattinen täydennys</strong>, jos mahdollista, ja valitse milloin haluat lisätä krediittejä, kuinka paljon lisättävät ja kuinka paljon kuukausirajaa lisätään."
+    ],
+    "after": [
+      "Jos tarjous muuttuu, paina <strong>Tarkista päivitetyt vaihtoehdot</strong> ja valitse uudelleen. Jos automaattinen lataus pysähtyy, tarkista maksutapa ja laskutusilmoitus seuraavaa vaihetta varten."
+    ]
+  },
+  "history": {
+    "title": "Tarkista laskutusjakso tai lataa lasku",
+    "steps": [
+      "Avaa <strong>Hyvitykset ja laskutus</strong> → <strong>Laskutushistoria</strong>.",
+      "Paina <strong>Näytä laskutusjaksot</strong> ja avaa kuukausi, niin näet kyseisen ajanjakson tilausmaksut, käytön ja hyvitykset.",
+      "Katso maksutiedot ja oikeudelliset asiakirjat valitsemalla <strong>Laskut ja maksut</strong>. Valitse <strong>Veloituskuukausi</strong>, avaa <strong>Näytä lasku</strong> ja paina <strong>Lataa laillinen lasku</strong>, kun se on saatavilla."
+    ],
+    "after": [
+      "Jos historian täsmäytys jatkuu, tarkista uudelleen painamalla <strong>Päivitä historia</strong>. Jos näet erillisen <strong>Reaaliaikaisen laskutuksen</strong> ja <strong>hiekkalaatikon · testimaksuhistorian</strong>, valitse haluamasi."
+    ]
+  },
+  "addOns": {
+    "title": "Hallinnoi tilauksia ja lisäosia",
+    "text": [
+      "Kun <strong>Tilaukset ja lisäosat</strong> näkyy kohdassa <strong>Hyvitykset ja laskutus</strong>, organisaation omistajat ja järjestelmänvalvojat voivat tarkistaa saatavilla olevat tarjoukset ja nykyiset tilaukset. Jos päätät peruuttaa lisäosan, valitse <strong>Päätteet</strong> ja paina sitten <strong>Vahvista peruutus</strong>."
     ]
   },
   "recovery": {
     "title": "Palauta käyttöoikeus",
     "text": [
-      "Avaa Hälytykset tilivalikosta tai kellokuvakkeesta, niin näet kokeilujakson muistutukset, maksujen määräajat ja krediittivaroitukset.",
-      "Laskutuksesta vastaavat näkevät maksutiedot ja määräajat; muita jäseniä pyydetään ottamaan yhteyttä organisaation ylläpitäjään. Määräajan jälkeen kukaan organisaatiossa ei voi käyttää Nessietä, ennen kuin paikat on maksettu. Laskutus ja uloskirjautuminen ovat yhä käytettävissä. Maksa, tarkista uudelleen ja toista alkuperäinen toiminto.",
-      "Vaikka pääsy on keskeytetty, tiimin osoitteen avaaminen tai päivittäminen vie ilmoitukseen ja Krediitit ja laskutus -sivulle."
+      "Avaa <strong>Hälytykset</strong> tilivalikosta tai käytä kellonäppäintä nähdäksesi kokeilumuistutukset, maksuajat ja luottovaroitukset.",
+      "Jos tilaus on maksuton ja käyttö on keskeytetty, avaa ilmoitus tiimisi osoitteesta. Joukkueen työ on pelastettu. Jos hallinnoit laskutusta, noudata näytettyä toimintoa, kuten <strong>Päivitä maksutapa</strong> tai <strong>Hyväksy maksu</strong>. Paina <strong>Tarkista uudelleen</strong> ja palaa työhön, kun käyttöoikeus on palautettu.",
+      "Jos et hallinnoi laskutusta, pyydä organisaation omistajaa tai järjestelmänvalvojaa palauttamaan käyttöoikeudet."
     ]
   }
 }

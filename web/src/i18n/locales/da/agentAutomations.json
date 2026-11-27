@@ -7,6 +7,7 @@
       "En agents side → <strong>Triggere</strong>: alt, der vækker denne agent, med engangsplaner, der allerede er kørt, listet under <strong>Færdig</strong>. <strong>Bed … om en ny plan</strong> åbner din samtale med agenten, som selv kan oprette en plan; <strong>Tilføj selv en trigger</strong> åbner formularen for enhver triggertype.",
       "<strong>Admin</strong> → <strong>Automatiseringer</strong> → <strong>Planer og triggere</strong>: alle triggere i teamet, med filtre efter agent, projekt, type og status.",
       "Din <strong>Personlige assistent</strong>-samtale → <strong>Triggere</strong>: de triggere, du har sat op til din egen assistent. Kun du ser dem.",
+      "I en kanal skal du åbne <strong>Detaljer</strong> → <strong>Automatiseringer</strong> for at se, hvad der er sat op for kanalen.",
       "Et projekts tavlekolonneindstillinger, en dokumentmappe og en mailboks’ mailindstillinger tilbyder de triggere, der hører hjemme dér: ticketændring, dokumentændring og modtaget mail."
     ]
   },
@@ -49,8 +50,8 @@
     "title": "Planlæg fra en samtale",
     "items": [
       "Bed en hvilken som helst agent om at gøre noget senere eller gentagne gange. Den spørger efter din tidszone, hvis den ikke kender den.",
-      "Bed den om at sende en nøjagtig besked på et fastsat tidspunkt — en påmindelse, en note til teamet — og den gemmer beskeden ord for ord.",
-      "Spørg „hvad har du planlagt?“ for at få dem vist, og bed den annullere én for at stoppe den. De vises også under dens triggere."
+      "For en påmindelse eller en teamnote skal du angive den nøjagtige tekst, destinationen, tidspunktet og tidszonen. Bed f.eks. agenten om at skrive “Send jeres opdateringer” her hver fredag kl. 15.00 Europe/London. Alle i en delt kanal får samme opslag på samme tidspunkt.",
+      "Spørg „hvad har du planlagt?“ for at se den gemte tekst og den næste levering. Planerne vises også under agentens triggere. Hvis du vil ændre ordlyden i en nøjagtig besked, skal du bede agenten om at annullere den og gemme erstatningen."
     ]
   },
   "manage": {
@@ -62,6 +63,22 @@
       "På en agents fane <strong>Triggere</strong> vises de aktive triggere altid alle, over de færdige. Listen over færdige er sideopdelt; skift side nederst. Under <strong>Automatiseringer</strong> viser filteret <strong>Færdig</strong> dem for hele teamet.",
       "<strong>Slet trigger</strong> fjerner den for altid. En trigger, der allerede har kørt, kan ikke slettes; sæt den på pause i stedet.",
       "Når en plan stopper af sig selv, siger dens side hvorfor og hvad du skal gøre. <strong>Genautorisér</strong> starter den igen som dig, når du har rettet årsagen."
+    ]
+  },
+  "history": {
+    "title": "Tjek, hvorfor en trigger kørte eller ikke kørte",
+    "steps": [
+      "Åbn triggeren efter navn. For en plan eller et interval skal du tjekke <strong>Næste kørsel</strong>. En trigger kan stå som <strong>Til</strong>, selv når den seneste kørsel mislykkedes, så tjek også det seneste resultat.",
+      "Under <strong>Seneste leveringer</strong> finder du tidspunktet og kilden til forsøget. <strong>Leveret</strong> betyder, at en kørsel er startet. Tjek dens kørselsstatus og destinationssamtalen for resultatet. <strong>Mislykkedes</strong> på en levering betyder, at kørslen ikke kunne starte. <strong>Sprunget over</strong> kan betyde, at der ikke var noget at gøre, eller at den tidligere kørsel stadig var i gang. Læs begrundelsen ved siden af resultatet, når der vises en.",
+      "For et ældre forsøg skal du bruge <strong>Næste side</strong> eller ændre <strong>Elementer pr. side</strong>. Hvis triggeren kræver opmærksomhed, skal du følge vejledningen på dens side, før du prøver igen."
+    ]
+  },
+  "subscriptions": {
+    "title": "Få en agents opdateringer via mail",
+    "steps": [
+      "På en delt agents side skal du åbne <strong>Adgang</strong> og slå <strong>Send mig det, den sender</strong> til. Kontakten er tilgængelig for agenter, der har tilladelse til at sende mail til abonnenter.",
+      "Når agenten sender en opdatering til abonnenter, kommer den fra agentens egen mailadresse. Hvis opdateringen bruger materiale, som ikke alle abonnenter kan læse, beder agenten om en gennemgang i samtalen, før den sender.",
+      "Gå tilbage til <strong>Adgang</strong>, og slå kontakten fra for at stoppe dine opdateringer. Hver holdkammerat administrerer sit eget abonnement."
     ]
   },
   "words": {

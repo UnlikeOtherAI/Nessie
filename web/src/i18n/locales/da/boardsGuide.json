@@ -65,7 +65,8 @@
       "<strong>Slet alle tickets</strong> sletter tavlen og alle dens tickets, inklusive kommentarer, efter en bekræftelse mere. Issues i GitHub, Jira, Linear eller Trello røres ikke."
     ],
     "after": [
-      "Et projekt har altid mindst én tavle. Når du fjerner standardtavlen, vælger du samtidig den nye standardtavle."
+      "Alle tre valg gælder for hele tavlen, herunder arkiverede tickets og tickets, der er skjult af et filter. Et projekt beholder mindst én aktiv tavle. Når du arkiverer eller sletter standardtavlen, skal du vælge en erstatning. Hvis du fjerner standardtavlen ved at flytte dens tickets, bliver destinationen standardtavlen.",
+      "Hvis du senere vil flytte arbejde ud af en arkiveret tavle, skal du gå til projektets <strong>Indstillinger</strong> → <strong>Tavler</strong> → <strong>Arkiverede tavler</strong> og åbne dens indstillinger. Flyttede kilder forbliver sat på pause."
     ]
   },
   "views": {

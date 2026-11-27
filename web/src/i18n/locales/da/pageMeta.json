@@ -68,9 +68,9 @@
       "summary": "Sådan arbejder du med Nessie og dens agenter, konfigurerer dem og forbinder dem med de værktøjer, du allerede bruger."
     },
     "installation": {
-      "navLabel": "Hosting for erhvervskunder",
-      "title": "Hosting af Nessie til erhvervskunder",
-      "summary": "Udrul Nessie-platformen på din organisations infrastruktur til erhvervsbrug. Hvis du vil forbinde en personlig maskine eller teammaskine, skal du i stedet installere Nessie Computer."
+      "navLabel": "Kom godt i gang",
+      "title": "Kom godt i gang med Nessie",
+      "summary": "Log ind på Nessie Cloud, find dit team, eller implementér Nessie-platformen på din organisations infrastruktur som enterprisekunde."
     },
     "api": {
       "navLabel": "API",
@@ -246,6 +246,11 @@
       "navLabel": "Personer",
       "title": "Personer i dit team",
       "summary": "Se, hvem der er i dit team, inviter nogen nye og administrer alle i organisationen."
+    },
+    "usingNessie": {
+      "title": "Brug Nessie",
+      "summary": "Find dit arbejde, søg i dit team, indhent underretninger, og få hjælp i Nessie.",
+      "navLabel": "Brug Nessie"
     },
     "yourSettings": {
       "navLabel": "Dine indstillinger",

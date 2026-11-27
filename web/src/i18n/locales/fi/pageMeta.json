@@ -68,9 +68,9 @@
       "summary": "Näin käytät Nessietä ja sen agentteja sekä otat palvelun käyttöön ja yhdistät sen jo käyttämiisi työkaluihin."
     },
     "installation": {
-      "navLabel": "Yritystason ylläpito",
-      "title": "Nessie-alustan ylläpito yrityksille",
-      "summary": "Asenna Nessie-alusta organisaatiosi infrastruktuuriin yrityskäyttöä varten. Henkilökohtaisen tai tiimin tietokoneen yhdistämiseen asenna sen sijaan Nessie Computer."
+      "navLabel": "Aloita",
+      "title": "Aloita Nessien kanssa",
+      "summary": "Kirjaudu Nessie Cloudiin, etsi tiimisi tai ota Nessie-alusta käyttöön organisaatiosi infrastruktuurissa yritysasiakkaana."
     },
     "api": {
       "navLabel": "API",
@@ -246,6 +246,11 @@
       "navLabel": "Ihmiset",
       "title": "Ihmiset tiimissäsi",
       "summary": "Näe, kuka on tiimissäsi, kutsu uusi henkilö ja hallitse kaikkia organisaatiossa."
+    },
+    "usingNessie": {
+      "title": "Nessien käyttö",
+      "summary": "Löydä työsi, hae tiimiäsi, seuraa hälytyksiä ja hanki apua Nessiessä.",
+      "navLabel": "Nessien käyttö"
     },
     "yourSettings": {
       "navLabel": "Asetuksesi",

@@ -33,12 +33,22 @@
         "Åbn <strong>Tabeller</strong> i Docs og tryk på <strong>Importér</strong>, eller brug <strong>Lav en tabel af dette</strong> på en fil i Docs.",
         "Under <strong>Hvor er listen?</strong> vælger du <strong>Upload en fil</strong> til en CSV-fil eller Excel-fil, eller <strong>Vælg fra Dokumenter</strong>. Til en Excel-fil med flere ark vælger du ét under <strong>Hvilket ark?</strong>.",
         "Under <strong>Tjek kolonnerne</strong> ser du på hver kolonne: om den skal med, dens navn og type, med tre eksempelværdier. Nessie foreslår en type ud fra værdierne og forklarer hvorfor, for eksempel «Alle værdier er datoer, så den kan sorteres efter dato». Ret det, der er forkert. <strong>Medtag alle</strong>, <strong>Medtag ingen</strong> og <strong>Find en kolonne</strong> hjælper ved brede filer. Hvis filen ikke har en overskriftsrække, så slå <strong>Første række er overskrifterne</strong> fra. Den første række importeres så som en række, og kolonnerne hedder Kolonne 1, Kolonne 2 og så videre, indtil du omdøber dem.",
-        "Skriv et <strong>Tabelnavn</strong>, vælg hvem der kan se og ændre den, og tryk på <strong>Importér</strong>.",
+        "Giv <strong>Tabelnavn</strong>, vælg hvem der kan se og ændre den, og tryk på knappen <strong>Importér</strong>, der viser antallet af rækker. Kontrollér tabellens målgruppe, før du importerer fra et begrænset dokument.",
         "Du kan forlade siden, mens importen kører. Hvis du mister adgangen til teamet, stopper importen. De rækker, der allerede er importeret, bliver i tabellen."
       ],
       "after": [
-        "Når den er færdig, siger Nessie hvor mange rækker der blev importeret. Rækker med en værdi, der ikke passer til sin kolonne, springes over: <strong>Se hvorfor</strong> lister hver enkelt med årsagen, og <strong>Download de sprungne rækker</strong> giver dem som en fil, du kan rette.",
-        "For at tilføje rækker til en tabel, du allerede har, åbner du den og vælger <strong>Importér rækker</strong> fra menuen <strong>Mere</strong>. Hver kolonne i filen matches til en kolonne i tabellen, eller sættes til <strong>Importér ikke</strong> eller <strong>Ny kolonne</strong>."
+        "Når importen er færdig, skal du kontrollere, hvor mange rækker der blev importeret eller sprunget over, og derefter vælge <strong>Åbn tabel</strong>."
+      ]
+    },
+    "retryImport": {
+      "title": "Ret og prøv rækker, der blev sprunget over, igen",
+      "steps": [
+        "På importresultatet skal du vælge <strong>Se hvorfor</strong> for at kontrollere, hvilke værdier der ikke passede i deres kolonner. <strong>Download rækker, der blev sprunget over</strong> giver dig de rapporterede fejl som CSV.",
+        "Ret de poster, der blev sprunget over, i din kilde. Gem en fil, der kun indeholder disse poster og kolonneoverskrifterne. Rækker, der allerede er importeret, bliver i tabellen.",
+        "Åbn tabellen, og vælg <strong>Mere</strong> → <strong>Importér rækker</strong>. Kontrollér, hvilken tabelkolonne hver kildekolonne går ind i. Vælg <strong>Importér ikke</strong> for at udelade en kolonne eller <strong>Ny kolonne</strong> for at tilføje en."
+      ],
+      "after": [
+        "Hvis resultatet kun viser de første rækker, der blev sprunget over, skal du bruge den oprindelige fil til at kontrollere flere fejl, før du prøver igen."
       ]
     },
     "edit": {

@@ -1,8 +1,8 @@
 {
   "what": {
     "heading": "Mikä API on",
-    "oneApi": "Nessiellä on yksi HTTP-rajapinta. Nessien hallintasovellus, macOS- ja iOS-asiakkaat sekä Nessie Computer ovat kaikki tavallisia sen asiakkaita, eikä mitään, mitä ne voivat tehdä, saavuta muuta kautta. Se on JSON-rajapinta Fastify-palvelimen päällä, se ei ole GraphQL, eikä sillä ole erillistä ”julkista” osajoukkoa: pinta, jota omat skriptisi kutsuvat, on sama pinta, jota tuote kutsuu.",
-    "versioning": "Polussa ei ole versiosegmenttiä. Jokainen reitti on polun <code>/api</code> alla, poislukien sisääntulevan MCP-päätepisteen <code>POST /mcp</code> ja muutaman <code>/.well-known/</code>-löytöasiakirjan. Yhteensopivuus hoidetaan lisäämällä vain kenttiä, joten asiakas, joka ohittaa tuntemansa tiedot, toimii yhä."
+    "oneApi": "Nessie HTTP API palauttaa JSONin. Käytä tässä kuvattuja reittejä ja pyyntömuotoja integroinneissa, jotka kirjautuvat sisään henkilönä.",
+    "versioning": "Tässä kuvatut HTTP-reitit käyttävät koodia <code>/api</code> ilman versiosegmenttiä. MCP-etäasiakkaat käyttävät <code>POST /mcp</code> ja sen etsintäasiakirjoja."
   },
   "baseUrl": {
     "heading": "Perus-URL",
@@ -12,11 +12,11 @@
   "auth": {
     "heading": "Todentaminen",
     "intro": "Jokainen pyyntö, paitsi pieni joukko tarkoituksella julkisia reittejä, kuljettaa käyttöoikeustunnuksen vakiotunnisteessa:",
-    "token": "Tunnus on API:n luoma allekirjoitettu JWT. Se on lyhytikäinen — oletuksena kolmekymmentä minuuttia (<code>NESSIE_AUTH_TOKEN_TTL</code>) — ja se on ainoa tunnistetieto, jonka tavallinen kutsuja koskaan esittää. <strong>Nessiellä ei ole pitkäikäisiä henkilökohtaisia API-avaimia.</strong> Jos haluat skriptin kutsuvan API:a, se kirjautuu sisään samalla tavalla kuin henkilön selain ja uusii tunnuksensa matkan varrella.",
+    "token": "API antaa lyhytkestoisen istuntotunnuksen sisäänkirjautumisen jälkeen. Käytä tätä tunnusta siirtotietunnuksena ja uusi istunto tarvittaessa. Nessien <strong>pääsyavaimet</strong> tallentaa työkalujen ja integraatioiden salaisuudet. Käytä alla olevaa kirjautumisprosessia HTTP API -käyttöä varten.",
     "getting": {
       "heading": "Tunnuksen hankkiminen",
       "session": "<code>POST /api/auth/session</code> luo istunnon. Se vastaa käyttöoikeustunnuksella ja kutsujan henkilöllisyydellä ja asettaa uusimistunnuksen erillisenä HTTP-only-evästeenä.",
-      "modes": "Se, miten todistat henkilöllisyytesi, riippuu ilmentymän käyttöönotosta. <code>local</code>-tilassa toimiva ilmentymä hyväksyy sähköpostiosoitteen ja salasanan. <code>hosted</code>- tai <code>selfHosted</code>-ilmentymässä salasanakirjautuminen evätään kokonaan koodilla <code>403 PASSWORD_AUTH_DISABLED</code>, ja ainoa sisäänpääsy on määritetty identiteettipalveluntarjoaja. Tili ei siis voi koskaan kasvattaa toista, heikompaa identiteettipolkua sen viereen."
+      "modes": "Käytä määritettyä identiteetin tarjoajaa isännöidyissä ja yrityskäytöissä. Paikallinen tila hyväksyy sähköpostin ja salasanan vain organisaation paikalliselle tilille ilman ulkoista identiteettisidontaa."
     },
     "sso": {
       "heading": "Kirjautuminen identiteettipalveluntarjoajan kautta",
@@ -27,7 +27,7 @@
     },
     "renewing": {
       "heading": "Istunnon uusiminen",
-      "cookie": "Uusimistunnus ei ole koskaan vastauksen rungossa. Se asetetaan HTTP-only-evästeeseen nimeltä <code>nessie_refresh</code>, joka rajautuu polkuun <code>/api/auth</code> ja jonka oletuselinikä on kolmekymmentä päivää (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Kutsu <code>POST /api/auth/refresh</code> kyseisellä evästeellä kuluttaa sen, antaa uuden käyttöoikeustunnuksen ja asettaa uuden evästeen sen tilalle — tunnukset kiertävät, joten varastettu tunnus on hyvä vain siihen asti, kun oikea asiakas seuraavan kerran uusii sen.",
+      "cookie": "Uusimistunnus on asetettu vain HTTP:n <code>nessie_refresh</code>-evästeeksi kohdassa <code>/api/auth</code>. Onnistunut <code>POST /api/auth/refresh</code> kuluttaa evästeen ja antaa uuden käyttötunnuksen ja evästeen. Käytä viimeisintä evästettä seuraavassa uusimisessasi.",
       "slots": "Useaan tiliin kirjautunut selain säilyttää yhden tällaisen evästeen kutakin sisäänkirjautumista kohden, nimeltään <slotCookie/>, ja nimeää pyynnön kohteena olevan evästeen otsikolla <code>x-nessie-account-slot</code>. Asiakas, joka ei lähetä tällaista otsikkoa, viittaa evästeeseen <code>nessie_refresh</code>, mikä riittää komentorivin asiakkaalle.",
       "cookieJar": "Komentorivin asiakas tarvitsee siis evästeaskin. Käytännössä <code>curl</code> käyttää kirjautumiskutsussa <code>--cookie-jar</code>-vaihtoehtoa ja uusimisessa <code>--cookie</code>-vaihtoehtoa, kuten alla olevassa esimerkissä."
     },
@@ -39,6 +39,23 @@
       "heading": "Muut kuin istuntotunnukset",
       "body": "Muitakin kantajatunnisteita on olemassa kaksi, eikä kumpikaan ole yleiskäyttöinen avain. Äänilaitteen tunnistetieto hyväksytään vain puhelureiteillä, ja agentin käyttötunnistetieto vain MCP-päätepisteessä. Jos jompaakumpaa esitetään muualla, pyyntö evätään <code>403</code>-koodilla, joka nimeää tunnistetiedon, eikä sitä yritetä heikompana istuntona — katso <mcp>MCP ja yhdistetyt työkalut</mcp>, miten agentin tunnistetieto myönnetään."
     }
+  },
+  "firstRequest": {
+    "title": "Tarkista API-yhteytesi",
+    "text": [
+      "Kokeile kansanterveyspäätepistettä tarkistaaksesi API-isäntä ennen tunnuksen lähettämistä. Jos kyseessä on yritysisännöinti, korvaa käyttöönoton API-isäntä."
+    ],
+    "after": [
+      "Soita sisäänkirjautumisen jälkeen <code>GET /api/auth/me</code> istunnon siirtotietunnuksellasi ja tarkista palautettu identiteetti ja tiimi ennen tiimitietojen lukemista tai kirjoittamista. Säilytä siirtotietunnus ja uusimiseväste asiakkaasi yksityisessä tallennustilassa. Jos kyseessä on MCP:tä käyttävä tekoälysovellus, seuraa <mcp>MCP:tä ja liitettyjä työkaluja</mcp>."
+    ]
+  },
+  "recovery": {
+    "title": "Palauta API-käyttö",
+    "items": [
+      "Jos pyyntö on <code>TOKEN_EXPIRED</code> tai <code>REFRESH_REAUTH_REQUIRED</code>, yritä uusia kerran nykyisellä uusimisevästeellä. Tallenna korvaava eväste ja käytä uutta käyttöoikeustunnusta.",
+      "Jos uusiminen pyytää kirjautumista tai istunto peruutettiin, aloita kirjautuminen uudelleen. Jos tiimin käyttöoikeus on poistettu, pyydä tiimin järjestelmänvalvojaa tarkistamaan jäsenyytesi.",
+      "Jos kyseessä on <code>429 RATE_LIMITED</code>, odota aikaa kohdassa <code>Retry-After</code>. Kun yrität lähettää viestin uudelleen, käytä uudelleen sen alkuperäistä <code>Idempotency-Key</code>-avainta, jotta vältytään kopioiden lähettämisestä."
+    ]
   },
   "envelope": {
     "heading": "Vastauksen kuori",
@@ -87,7 +104,7 @@
   },
   "families": {
     "heading": "Resurssiperheet",
-    "intro": "Päätepisteitä on yli tuhat, joten niitä on liikaa luetteloitavaksi. Ne ryhmittyvät perheisiin, ja kun tunnet perheen etuliitteen, yksittäiset reitit ovat ennustettavia — kokoelma etuliitteessä, tietue sen alla ja nimetyt toiminnot <code>POST</code>-alipolkuina.",
+    "intro": "Nämä etuliitteet ryhmittelevät liittyviä reittejä. Käytä dokumentoitua sopimusta tietystä reitistä, johon soitat.",
     "columns": {
       "family": "Perhe",
       "prefix": "Etuliite",

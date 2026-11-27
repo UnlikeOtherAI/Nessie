@@ -1,8 +1,8 @@
 {
   "what": {
     "heading": "Hvad API’et er",
-    "oneApi": "Nessie har ét HTTP-API. Admin-webappen, macOS- og iOS-klienterne og Nessie Computer er alle almindelige klienter af det, og intet, de kan gøre, kan nås på anden måde. Det er et JSON-API over en Fastify-server, det er ikke GraphQL, og det har ingen særskilt „offentlig“ delmængde: den flade, dine egne scripts kalder, er den flade, produktet kalder.",
-    "versioning": "Der er intet versionssegment i stien. Alle ruter ligger under <code>/api</code>, undtagen det indgående MCP-endpoint på <code>POST /mcp</code> og en håndfuld <code>/.well-known/</code>-discovery-dokumenter. Kompatibilitet styres ved kun at tilføje felter, så en klient, der ignorerer det, den ikke genkender, fortsat virker."
+    "oneApi": "Nessie HTTP API returnerer JSON. Brug ruterne og de foreskrevne requestformater, der er beskrevet her, til integrationer, der logger ind som en person.",
+    "versioning": "HTTP-ruterne, der er beskrevet her, bruger <code>/api</code> uden et versionssegment. Eksterne MCP-klienter bruger <code>POST /mcp</code> og dets discovery-dokumenter."
   },
   "baseUrl": {
     "heading": "Basis-URL",
@@ -12,11 +12,11 @@
   "auth": {
     "heading": "Autentificering",
     "intro": "Hver forespørgsel uden for et lille sæt bevidst offentlige ruter bærer et adgangstoken i den almindelige header:",
-    "token": "Tokenet er en signeret JWT udstedt af API’et. Det er kortlivet — tredive minutter som standard (<code>NESSIE_AUTH_TOKEN_TTL</code>) — og det er den eneste legitimation, en almindelig kalder nogensinde fremlægger. <strong>Nessie har ingen langtlevende personlige API-nøgler.</strong> Hvis du vil have et script til at kalde API’et, logger det ind på samme måde, som en persons browser gør, og fornyer sit token undervejs.",
+    "token": "API'et udsteder et kortlivet sessionstoken efter login. Brug tokenet som din bearer-legitimationsoplysning, og forny sessionen efter behov. <strong>Adgangsnøgler</strong> i Nessie gemmer hemmeligheder til værktøjer og integrationer. For adgang til HTTP API'et skal du bruge loginforløbet nedenfor.",
     "getting": {
       "heading": "Sådan får du et token",
       "session": "<code>POST /api/auth/session</code> udsteder en session. Den svarer med adgangstokenet og den kaldendes identitet og sætter fornyelsestokenet som en separat HTTP-only-cookie.",
-      "modes": "Hvordan du beviser, hvem du er, afhænger af, hvordan instansen er udrullet. En instans, der kører i <code>local</code>-tilstand, accepterer en e-mail og et kodeord. På en <code>hosted</code>- eller <code>selfHosted</code>-instans afvises login med kodeord fuldstændigt med <code>403 PASSWORD_AUTH_DISABLED</code>, og den eneste vej ind er den konfigurerede identitetsudbyder — så kontoen aldrig kan få en anden, svagere identitetsvej ved siden af den."
+      "modes": "Brug den konfigurerede identitetsudbyder på hostede installationer og enterprise-installationer. Lokal tilstand accepterer kun en mailadresse og adgangskode for en lokal konto i en organisation uden en ekstern identitetsbinding."
     },
     "sso": {
       "heading": "Login via en identitetsudbyder",
@@ -27,7 +27,7 @@
     },
     "renewing": {
       "heading": "Fornyelse af en session",
-      "cookie": "Fornyelsestokenet står aldrig i et svar-body. Det sættes som en HTTP-only-cookie med navnet <code>nessie_refresh</code>, afgrænset til stien <code>/api/auth</code>, med en levetid på tredive dage som standard (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Et kald til <code>POST /api/auth/refresh</code> med den cookie forbruger den, udsteder et nyt adgangstoken og sætter en ny cookie i dens sted — tokenerne roteres, så et stjålet et kun duer, indtil den rigtige klient næste gang fornyer.",
+      "cookie": "Fornyelsestokenet sættes som en HTTP-only <code>nessie_refresh</code>-cookie under <code>/api/auth</code>. Et vellykket <code>POST /api/auth/refresh</code> bruger cookien og udsteder et nyt adgangstoken og en ny cookie. Brug den seneste cookie ved næste fornyelse.",
       "slots": "En browser logget ind på flere konti har en sådan cookie pr. login, kaldet <slotCookie/>, og angiver den, en forespørgsel handler om, med headeren <code>x-nessie-account-slot</code>. En klient, der ikke sender den header, handler om <code>nessie_refresh</code>, hvilket er alt, en kommandolinjeklient behøver.",
       "cookieJar": "En kommandolinjeklient har derfor brug for en cookie-jar. Med <code>curl</code> er det <code>--cookie-jar</code> på login-kaldet og <code>--cookie</code> på fornyelsen, som i det gennemarbejdede eksempel nedenfor."
     },
@@ -39,6 +39,23 @@
       "heading": "Legitimationer, der ikke er sessionstokens",
       "body": "Der findes to andre bærer-legitimationer, og ingen af dem er en nøgle til almen brug. En stemmeenheds-legitimation accepteres kun på stemmeopkaldsruterne; en agents adgangslegitimation accepteres kun på MCP-endpointet. At fremlægge en af dem et andet sted afvises med en <code>403</code>, der navngiver legitimationen, og den prøves ikke igen som en svagere session — se <mcp>MCP og forbundne værktøjer</mcp> for, hvordan agentlegitimationen udstedes."
     }
+  },
+  "firstRequest": {
+    "title": "Kontrollér din API-forbindelse",
+    "text": [
+      "Prøv det offentlige health-endpoint for at kontrollere API-værten, før du sender et token. Ved enterprise-hosting skal du erstatte den med din deployments API-vært."
+    ],
+    "after": [
+      "Når du har logget ind, skal du kalde <code>GET /api/auth/me</code> med dit session bearer-token og kontrollere den returnerede identitet og det valgte team, før du læser eller skriver teamdata. Opbevar bearer-tokenet og fornyelsescookien i klientens private lager. Hvis en AI-app bruger MCP, skal du følge <mcp>MCP og forbundne værktøjer</mcp>."
+    ]
+  },
+  "recovery": {
+    "title": "Gendan API-adgang",
+    "items": [
+      "Hvis du får <code>TOKEN_EXPIRED</code> eller <code>REFRESH_REAUTH_REQUIRED</code> på en anmodning, skal du prøve at forny én gang med den aktuelle fornyelsescookie. Gem erstatningscookien, og brug det nye adgangstoken.",
+      "Hvis fornyelsen beder om login, eller sessionen blev tilbagekaldt, skal du starte login igen. Hvis teamadgangen blev fjernet, skal du bede teamadministratoren om at kontrollere dit medlemskab.",
+      "Ved <code>429 RATE_LIMITED</code> skal du vente det tidsrum, der står i <code>Retry-After</code>. Når du prøver at sende en besked igen, skal du genbruge dens oprindelige <code>Idempotency-Key</code> for at undgå et duplikatopslag."
+    ]
   },
   "envelope": {
     "heading": "Svar-konvolutten",
@@ -87,7 +104,7 @@
   },
   "families": {
     "heading": "Ressourcefamilierne",
-    "intro": "Der er langt over tusind endepunkter, for mange til at liste. De grupperes i familier, og når du kender en families præfiks, er de enkelte ruter forudsigelige — en samling ved præfikset, en post under den og navngivne handlinger som <code>POST</code>-understier.",
+    "intro": "Disse præfikser grupperer relaterede ruter. Brug den dokumenterede kontrakt for den konkrete rute, du kalder.",
     "columns": {
       "family": "Familie",
       "prefix": "Præfiks",

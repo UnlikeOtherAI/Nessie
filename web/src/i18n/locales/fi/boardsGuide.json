@@ -65,7 +65,8 @@
       "<strong>Poista kaikki tiketit</strong> poistaa taulun ja kaikki sen tiketit kommentit mukaan lukien toisen vahvistuksen jälkeen. Asioita GitHubissa, Jirassa, Linearissa tai Trellossa ei kosketa."
     ],
     "after": [
-      "Projektissa on aina vähintään yksi taulu. Kun poistat oletustaulun, valitset samalla uuden oletuksen."
+      "Kaikki kolme vaihtoehtoa koskevat koko taulua, mukaan lukien arkistoidut liput ja suodattimen piilotetut liput. Projektissa on vähintään yksi aktiivinen hallitus. Kun arkistoit tai poistat oletuslevyn, valitse korvaava. Jos poistat oletustaulun siirtämällä sen lippuja, määränpäästä tulee oletusarvo.",
+      "Jos haluat siirtää työn myöhemmin pois arkistoidulta taululta, siirry projektin kohtaan <strong>Asetukset</strong> → <strong>Palvelut</strong> → <strong>Arkistoidut taulut</strong> ja avaa sen asetukset. Siirretyt lähteet pysyvät keskeytettyinä."
     ]
   },
   "views": {

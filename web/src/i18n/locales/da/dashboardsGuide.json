@@ -69,7 +69,6 @@
     "after": [
       "Opstillingen gemmes ved slutningen af hvert træk eller hver størrelsesændring: linjen under titlen siger <strong>Gemmer…</strong>, derefter <strong>Gemt</strong>. <strong>Færdig</strong> forlader blot redigeringen, så der er intet at gemme eller kassere. Hvis nogen andre ændrede dashboardet, mens du arrangerede det, siger linjen <strong>Opdateret af nogen andre lige nu</strong>, og dashboardet indlæses igen med deres ændring.",
       "Et dashboard har en separat opstilling til brede, mellemstore og telefonbredde skærme. Du arrangerer den, du kigger på.",
-      "<strong>Historik</strong> åbner <strong>Versioner</strong>, listen over ændringer af dashboardet: hvornår hver blev lavet, hvad der ændrede sig, og om en agent lavede den. Én omrokering tæller som én version. Listen er en optegnelse; den har ingen kontrol til at gå tilbage til en tidligere version.",
       "Et dashboard åbnet ved siden af en samtale arrangeres på samme måde, med <strong>Redigér opstilling</strong> og <strong>Færdig</strong>."
     ]
   },
@@ -141,8 +140,7 @@
       "Et dashboard hører til ét projekt. Projektets medlemmer samt organisationsejere og administratorer kan åbne det og dets samtale. Ingen i et andet team ser det.",
       "At ændre et dashboard er for den person, der oprettede det, og for organisationsejere og administratorer.",
       "Når et projekt arkiveres, kan dets dashboards stadig læses, men ingen kan redigere dem, og de beholder de data, de havde, indtil projektet gendannes.",
-      "Et dashboard bygges kun af de otte slags widgets. Det kan ikke køre brugerdefineret kode, indlæse en anden hjemmeside i sig eller tage sine egne farver og stilarter; farverne kommer fra Nessies eget sæt.",
-      "For at slette et dashboard vælger du <strong>Redigér</strong>, derefter <strong>Slet dashboard</strong>, og bekræfter. Det sletter dashboardet permanent, dets delte samtale og dets planlagte opdateringer. Knappen findes kun for personer, der har lov til at slette det."
+      "Et dashboard bygges kun af de otte slags widgets. Det kan ikke køre brugerdefineret kode, indlæse en anden hjemmeside i sig eller tage sine egne farver og stilarter; farverne kommer fra Nessies eget sæt."
     ]
   },
   "figures": {
@@ -154,5 +152,25 @@
       "alt": "Det samme Reliability-dashboard på en telefon i én kolonne: noten, derefter taltkortene for fejlhændelser og crashes, hver med sin trendlinje, og for åbne issues og releases med fejl.",
       "caption": "På en telefon stables widgets i én kolonne."
     }
+  },
+  "versions": {
+    "title": "Se, hvad der er ændret på et dashboard",
+    "steps": [
+      "Åbn dashboardet, og vælg <strong>Historik</strong>.",
+      "Under <strong>Versioner</strong> skal du kontrollere, hvornår dashboardet blev ændret, hvad der blev ændret, og om en agent foretog ændringen."
+    ],
+    "after": [
+      "En session med flytning eller ændring af widgetstørrelser vises som én version. Hvis du vil ændre layoutet igen, skal du bruge <strong>Rediger</strong>."
+    ]
+  },
+  "deleteDashboard": {
+    "title": "Slet et dashboard",
+    "steps": [
+      "Åbn dashboardet, og vælg <strong>Rediger</strong>.",
+      "Vælg <strong>Slet dashboard</strong>, og bekræft."
+    ],
+    "after": [
+      "Kun personer med tilladelse til at slette dashboardet kan se denne handling. Når du sletter det, fjernes dashboardet, den delte samtale og de planlagte opdateringer permanent."
+    ]
   }
 }

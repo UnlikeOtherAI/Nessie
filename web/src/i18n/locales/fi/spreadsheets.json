@@ -25,7 +25,8 @@
         "Lue tuonnin päätyttyä ilmoitus: <strong>Tuotu, eikä mitään jäänyt pois.</strong>, tai luettelo kaikesta, mitä tämä versio ei pysty kantamaan."
       ],
       "after": [
-        "Vanhoja .xls-tiedostoja ei voi tuoda. Avaa ne Excelissä, tallenna ne .xlsx-muodossa ja lataa se."
+        "Vanhoja .xls-tiedostoja ei voi tuoda. Avaa ne Excelissä, tallenna ne .xlsx-muodossa ja lataa se.",
+        "Jos haluat käyttää laskentataulukkoa luettelona, ​​jossa on kirjoitettuja sarakkeita, valitse <strong>Tee taulukko tästä</strong>. <tables>Tuo se taulukoihin</tables>, jotta voit käyttää sen viimeksi tallennetun version erillistä kopiota."
       ]
     },
     "edit": {
@@ -41,7 +42,8 @@
     "together": {
       "title": "Työskentele yhdessä",
       "text": [
-        "Kaikki, joilla spreadsheet on auki, näkevät toistensa muutokset niiden tapahtuessa ja näkevät ylhäällä, kuka siinä on. Jos yhteytesi katkeaa, voit jatkaa kirjoittamista: muokkauksesi odottavat ja lähetetään, kun olet taas verkossa."
+        "Jokainen, jonka laskentataulukko on auki, näkee toistensa muutokset niiden tapahtuessa ja näkee, ketkä ovat taulukon yläosassa. Jos yhteys katkeaa, voit jatkaa kirjoittamista. Nessie lähettää jonossa olevat muokkaukset, kun olet taas online-tilassa.",
+        "Jos joku siirtää tai poistaa rivejä muokkauksen odottaessa, Nessie yrittää soveltaa sitä oikeaan paikkaan. Jos se ilmoittaa, että muokkausta ei voitu ottaa uudelleen käyttöön, tarkista kyseiset rivit ennen kuin kirjoitat sen uudelleen."
       ]
     },
     "versions": {
@@ -63,7 +65,8 @@
         "Paina <strong>Lataa</strong>."
       ],
       "after": [
-        "Rivit, jotka suodatin piilottaa, pysyvät piilossa tiedostossa, mutta itse suodatinta ei tallenneta."
+        "Excel-työkirjassa suodattimen piilottamat rivit pysyvät piilossa. Työkirja ei säilytä suodatussääntöjä.",
+        "Noudata asennetussa puhelinsovelluksessa <downloads>samoja tallennusvaiheita kuin muissa Docs-latauksissa</downloads>."
       ]
     },
     "agents": {

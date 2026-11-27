@@ -11,6 +11,23 @@
       "<strong>Sisäänpäin.</strong> Nessie on myös MCP-<em>palvelin</em>. Muualla toimiva agentti — Claude Code tai Codex kehittäjän koneella — voi kutsua taulujasi ja dokumenttejasi. Tuo päätepiste on <code>POST /mcp</code>, tarkoituksella <code>/api</code>-polun ulkopuolella, jotta kaksi vastakkaista merkitystä eivät ole yhden polkusegmentin päässä toisistaan."
     ]
   },
+  "connectService": {
+    "title": "Yhdistä palvelu Appsissa",
+    "steps": [
+      "Avaa <strong>Apps › Julkinen kauppa</strong> ja etsi palvelu. Jos luotettava palveluntarjoaja on toimittanut MCP-etäosoitteen, valitse <strong>Lisää mukautettu sovellus</strong>, liitä HTTPS-URL-osoite <strong>Sovelluksen osoitteeseen</strong> ja valitse <strong>Lisää sovellus</strong>.",
+      "Valitse sovellustiedoista <strong>Yhdistä puolestasi</strong>, jos haluat käyttää sitä omissa keskusteluissasi. Jos sovellus tarjoaa <strong>Yhdistä projektille tai kanavalle</strong>, valitse se määrittääksesi yhteyden kyseiselle projektille tai kanavalle.",
+      "Tarkista yhteys ja viimeistele palveluntarjoajan kirjautuminen. Jos sovellus pyytää avainta, valitse <strong>Lisää avain</strong> ja kirjoita se kohtaan <strong>API-avain tai -tunnus</strong>. Nessie tallentaa sen salattuna eikä näytä sitä uudelleen.",
+      "Jos kyseessä on projekti- tai kanavayhteys, valitse <strong>Agents with access</strong> -toiminnolla, mitkä edustajat voivat käyttää sitä."
+    ]
+  },
+  "reconnectService": {
+    "title": "Korjaa palvelu tai katkaise yhteys",
+    "items": [
+      "Jos palveluntarjoajan ikkuna oli estetty, valitse yhteysvalintaikkunassa <strong>Avaa kirjautuminen ↗</strong>. Kirjaudu sisään tilillä, jonka aiot yhdistää.",
+      "Jos yhteys ilmoittaa <strong>Tarvitsee yhteyden uudelleen</strong>, avaa se sovellussivulla ja valitse <strong>Yhdistä uudelleen</strong>. Viimeistele palveluntarjoajan kirjautuminen tai anna uusi avain pyydettäessä.",
+      "Jos haluat lopettaa tilin käytön tulevaisuudessa sovelluksen kautta, avaa yhteys ja valitse <strong>Katkaise yhteys</strong>."
+    ]
+  },
   "outbound": {
     "heading": "MCP-palvelimen yhdistäminen Nessieen",
     "objects": {
@@ -20,7 +37,7 @@
         "<strong>Luettelomerkintä</strong> on palvelimen määritelmä — sen nimi, kuljetus ja se, miten se todentaa. Se kirjoitetaan kerran, ja sitä voi jakaa.",
         "<strong>Ilmentymä</strong> on tuo merkintä asennettuna yhdelle laajuudelle, ja sen tavoittamiseen tarvittavat tunnistetiedot. Saman merkinnän asentaminen kahdelle eri tiimille tuottaa kaksi ilmentymää."
       ],
-      "appStore": "Useimmat eivät koske kumpaankaan suoraan. Ylläpidon sisäänkäynti on sovelluskauppa osoitteessa <code>/admin/apps</code>: se selaa samaa luetteloa piilottaen yhteystiedot, ja luettelon <code>Yhdistä</code>-painike luo ilmentymän. Ylläpitäjät, jotka haluavat raakakohteet, käyttävät osoitteita <code>/api/mcp/catalog</code> ja <code>/api/mcp/instances</code>.",
+      "appStore": "Avaa <strong>Sovellukset</strong> löytääksesi tiedot ja hallinnoidaksesi niiden yhteyksiä. Operaattorit voivat lukea taustalla olevat merkinnät ja esiintymät osoitteesta <code>/api/mcp/catalog</code> ja <code>/api/mcp/instances</code>.",
       "discovery": "Jos palvelinta ei ole vielä luettelossa, <code>POST /api/mcp/discover</code> ottaa URL-osoitteen ja palauttaa, mitä palvelin kertoo itsestään, ja <code>POST /api/mcp/library/import</code> hakee merkinnän julkisesta palvelinkirjastosta. Ensimmäisen käyttökerran yhteyden voi luoda suoraan URL-osoitteesta myös kutsulla <code>POST /api/apps/custom</code>."
     },
     "transports": {
@@ -65,77 +82,6 @@
         "<strong>Käytäntöportit</strong> tulevat <code>tool</code>/<code>invoke</code>-parin käytäntösäännöistä. Kutsun sallivassa säännössä voi olla <code>requiresApproval</code>, ja ilman vahvistettua hyväksyntää arviointi palauttaa <code>APPROVAL_REQUIRED</code> sen sijaan, että ajaisi kutsun. Säännöt arvioidaan ensin kielto, ja ne järjestetään laajuuden mukaan."
       ],
       "gap": "Mikä ylläpitonäkymä kirjoittaa työkalulle <code>requiresApproval</code>-käytäntösäännön, on epäselvää — tietomalli ja täytäntöönpano ovat molemmat paikallaan, mutta emme ole pystyneet vahvistamaan näkymää, joka kirjoittaa tällaisen säännön."
-    }
-  },
-  "inbound": {
-    "heading": "Ulkoisen agentin yhdistäminen Nessieen",
-    "intro": "Toinen suunta. Nessie ajaa omaa MCP-palvelintaan osoitteessa <code>POST /mcp</code> striimattavan HTTP:n yli, ja se on tilaton: jokainen kutsu kantaa oman tunnistetietonsa ja ratkaisee oman toimijansa, joten yhtään istuntoa ei ole sidottava yhteen replikaan. ChatGPT, Claude, Claude Code, Codex tai agentti jonkun kannettavalla voi työskennellä taulujesi, dokumenttiesi ja asiakkaidesi kanssa sen työkalun sisältä, jota henkilö jo käyttää. Vaihe vaiheelta kullekin sovellukselle on kohdassa <connect>Yhdistä ChatGPT, Claude ja muut tekoälysovellukset</connect>.",
-    "credential": {
-      "heading": "Mikä parityksen tunnistetieto todella on",
-      "intro": "Tämä on se osa, joka on ymmärrettävä oikein, koska ilmeinen mielikuva — API-avain, johon on liitetty oikeuksia — on väärä.",
-      "notIdentity": "<strong>Pariutettu tunnistetieto ei ole koskaan henkilöllisyys.</strong> Se nimeää ihmisen, ja jokainen työkalukutsu ajetaan tuon ihmisen nimissä samoja palvelufunktioita vastaan, joita HTTP-reitit kutsuvat. Agentti ei siis voi tavoittaa mitään, minkä tunnistetietonsa lainanneen henkilön ei voisi klikkaamalla tavoittaa. Laajuudet voivat vain kaventaa tuota ulottuvuutta; mitään laajuutta ei ole, joka laajentaisi sitä.",
-      "liveness": "Elinvoimaisuus luetaan uudelleen jokaisella kutsulla, eikä sitä koskaan luoteta tunnuksesta: peruutus, vanheneminen, käyttäjän tunnusversio, hänen organisaatiojäsenyytensä ja nykyinen roolinsa. Alennus, passivointi tai ”kirjaa minut ulos kaikkialta” osuu agentin seuraavaan kutsuun sen sijaan, että odotettaisiin tunnistetiedon vanhenemista.",
-      "token": "Tunnus on läpinäkyvä, etuliitteeltään <code>nag1_</code>, ja tallennetaan vain SHA-256-tiivisteenä. Uusiva yhteys on voimassa, kunnes se peruutetaan tai sitä ei ole käytetty 90 päivään; ei-uusiva yhteys on voimassa, kunnes hyväksyjän kirjautuminen päättyy. Se hylätään erityisellä <code>403</code>-koodilla millä tahansa muulla reitillä kuin MCP-päätepisteessä — sen esittäminen muualla ei ole osittainen onnistuminen, jota voi yrittää uudelleen, ja juuri tämä estää sen, että ”lainasin agentille taulujani” tarkoittaisi ”lainasin sille tilini”."
-    },
-    "connect": {
-      "heading": "Kaksi tapaa yhdistää",
-      "browser": "Sovellus, joka voi avata selaimen — ChatGPT, Claude, Claude Code, Codex — käyttää MCP-valtuutusprofiilia: OAuth 2.1 PKCE-menetelmällä (S256), dynaamista asiakasrekisteröintiä osoitteessa <code>POST /mcp/oauth/register</code>, uusimistunnuksia ja resurssi-indikaattoreita. Sovellus ohjaa henkilön osoitteeseen <code>/settings/security</code>, he valitsevat, mitä se saa tehdä ja mihin heidän tiimeistään se yltää, ja selain palaa sovellukseen koodin kanssa. Sen käyttöoikeustunnus on voimassa tunnin, ja jokainen uusimistunnus toimii kerran; yhteys on voimassa, kunnes se peruutetaan tai sitä ei ole käytetty 90 päivään.",
-      "device": "Komentorivin agentti ei hallitse selainta eikä voi isännöidä takaisinkutsu-URL-osoitetta, joten se pariutuu laitekoodi-valtuutuksella (RFC 8628).",
-      "steps": [
-        "Agentti kutsuu <code>POST /mcp/auth/device</code> kentillä <code>clientName</code> ja <code>scopes</code>, jotka se haluaa. Se saa takaisin <code>device_code</code>-koodin, lyhyen <code>user_code</code>-koodin, <code>verification_uri</code>-osoitteen ja <code>verification_uri_complete</code>-osoitteen, jossa koodi on jo kyselyssä, sekä kyselyn <code>interval</code>-arvon ja <code>expires_in</code>-arvon. Se tulostaa osoitteen.",
-        "Henkilö avaa tuon osoitteen kirjautuneena sisään osoitteessa <code>/settings/security</code>. He näkevät, mikä agentti pyytää, minkä tilin nimissä se toimisi, kuinka kauan, ja tarkalleen, mitä se voisi tehdä — ja valitsevat <strong>Salli</strong> tai <strong>Älä salli</strong>.",
-        "Agentti kysyy <code>POST /mcp/auth/token</code> -päätepistettä <code>deviceCode</code>-koodilla ja noudattaa tilojen <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> ja <code>access_denied</code> ohjeita. Onnistuessaan se saa <code>{ access_token, token_type, scope, expires_at }</code>. Agentti, joka aloitti asetuksella <code>\"refresh\": true</code>, saa lisäksi <code>refresh_token</code>- ja <code>expires_in</code>-arvot, uusii yhteytensä samassa päätepisteessä ja pitää sen voimassa niin kauan kuin sitä käytetään."
-      ],
-      "humanStep": "Kummassakin tapauksessa on ihmisen vaihe, koska tunnistetieto perii henkilön oikeudet, joten henkilön on valittava lainata ne. Mikään tässä ei luo pääsyä tyhjästä. Yhdistäminen voidaan myös kytkeä pois koko organisaatiolta osoitteessa <code>/admin/security?tab=programs</code>, ja tuo vastaus tarkistetaan, kun joku sallii yhteyden, ei kun agentti aloittaa sen."
-    },
-    "discovery": {
-      "heading": "Löytäminen",
-      "chain": "Todentamaton <code>POST /mcp</code> vastaa <code>401</code>-koodilla ja <code>WWW-Authenticate</code>-otsikolla, joka osoittaa kohteeseen <code>/.well-known/oauth-protected-resource</code> (RFC 9728), joka nimeää tämän alkuperän valtuutuspalvelimeksi; sen metatiedot osoitteessa <code>/.well-known/oauth-authorization-server</code> (RFC 8414) nimeävät rekisteröinnin, valtuutuksen, tunnuksen ja peruutuksen päätepisteet. Tuo ketju on kaikki, mitä asiakas tarvitsee, kun sillä on osoite. Osoitteen löytämiseksi domainista agentti lukee osoitteen <code>/.well-known/ai-catalog.json</code>, joka nimeää palvelinkortin osoitteessa <code>/mcp/server-card</code> (MCP Server Cards, SEP-2127). Laitevaltuutuksen päätepisteet on lueteltu suojatun resurssin asiakirjassa kohdassa <code>x-nessie-device-authorization</code>.",
-      "alias": "Käyttöönotto voi vastata myös toisessa, lyhyemmässä osoitteessa: Nessie Cloudin <code>https://nessie.works/mcp</code> välitetään API:lle, ja asiakas, joka tuli sitä kautta, saa takaisin tuon osoitteen resurssina, kun kirjautuminen pysyy API:ssa. Uudelleenohjaus ei riittäisi, koska asiakas hylkää metatiedot, jotka nimeävät muun osoitteen kuin sen, jonka se sai. Ylläpitäjä listaa nämä alkuperät kohdassa <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
-    },
-    "scopes": {
-      "heading": "Laajuudet ja työkalut",
-      "intro": "Lisää tiimi kohdassa Asetukset → Suojaus → Nessie MCP. Kaikki tiimini sisältää myös tiimit, joihin liityt myöhemmin. <code>nessie_team_list</code> näyttää tiimit. <code>nessie_team_target</code> palauttaa valitun tiimin osoitteen ja tunnisteen <code>teamId</code>.",
-      "scopeHeader": "Laajuus",
-      "reachesHeader": "Ulottuu",
-      "rows": {
-        "boardsRead": "Projektit, taulut ja tiketit kommentteineen, tiedostoineen, tunnisteineen, tyyppeineen ja tarkistuslistoineen",
-        "boardsWrite": "Tiketit luodaan, muokataan ja siirretään, ja kaikki niihin liittyvä. Voit myös poistaa Nessie-tiketin pysyvästi.",
-        "documentsRead": "Tietämystilat, dokumentit ja spreadsheetit. Pyydä projektin taulukot tai tietty solualue laskentataulukosta.",
-        "documentsWrite": "Niiden luonnostelu ja muokkaus sekä julkaisun pyytäminen",
-        "clientsRead": "Asiakkaiden postilaatikko, kontaktit, kontaktilistat, uutiskirjeet ja yhteydenottolomakkeet",
-        "clientsWrite": "Muistiinpanot, keskustelujen ottaminen, osoittaminen ja sulkeminen, kontaktilistat ja uutiskirjeiden valmistelu",
-        "clientsSend": "Kaikki, minkä asiakas vastaanottaa: vastaus, ensimmäinen sähköposti tai tekstiviesti. Ei koskaan valittuna, ellei henkilö itse valitse sitä",
-        "websiteTools": "Tiimisi rekisteröidyn verkkosivuston sivutyökalut, joita käytetään isännöidyssä selaimessa, jota saat hallita. Ei koskaan valittuna, ellei henkilö itse valitse sitä",
-        "agentsRead": "Agentit, jotka näet, miten kukin on asetettu ja mille aliagenteille se antaa työtä",
-        "agentsWrite": "Agenttien luominen, niiden ohjeiden ja mallitason muuttaminen sekä aliagenttien antaminen niille. Ei koskaan valittuna, ellei henkilö itse valitse sitä",
-        "calendarRead": "Tiimisi kalenteri niin pitkälle kuin kukin sen näyttää, ajat, jolloin ihmiset ovat yhdessä vapaana, sekä oma työaika ja vapaa-aika",
-        "calendarWrite": "Oma työaika, vapaa-aika ja se, mitä tiimi näkee omasta kalenteristasi, sekä palaverin ajoittaminen omaan kalenteriisi, joka kutsuu vieraat. Ei koskaan valittuna, ellei henkilö itse valitse sitä"
-      },
-      "missingScope": "Kutsu ilman tarvitsemaansa laajuutta palautuu työkalun tuloksena, joka nimeää laajuuden, joka pitää pyytää, eikä siirtovirheenä, joten malli voi raportoida jotakin hyödyllistä sen sijaan, että yrittäisi uudelleen seinään.",
-      "trackers": "Ulkoisille seurantatyökaluille ei ole omaa työkalujoukkoa. Taulu on taulu riippumatta siitä, syntyvätkö sen tehtävät Nessiessä vai peilataanko ne Linearista, Jirasta, GitHubista tai Trellosta, joten yksi työkalujoukko kattaa molemmat, ja jokainen tehtävä kertoo, mistä se on. Ero on kirjoittamisessa: luku-peilatusta lähteestä peilattu taulu hylkää kirjoituksen sanoin ja kertoo agentille, että toinen järjestelmä omistaa tiketin eikä uudelleen yrittäminen auta."
-    },
-    "publishing": {
-      "heading": "Dokumentin julkaiseminen on hyväksyntä, ei laajuus",
-      "rule": "Agentit luonnostelevat; henkilö julkaisee. Tämä sääntö pannaan täytäntöön Nessien omille agenteille hylkäämällä agenttitoimijan suoraan — mutta pariutettu tunnistetieto ratkaistaan <em>henkilöksi</em>, joten tuo hylkäys ei voi pysäyttää sitä. Portin on oltava muualla.",
-      "approval": "Siksi <code>nessie_doc_publish</code> ei julkaise. Se avaa hyväksynnän <code>knowledge.page.publish</code> — saman, jonka Nessien agentti avaisi — ja palauttaa <code>{ status: \"awaiting_approval\", approvalId }</code>. Kysely palauttaa saman pyynnön sen sijaan, että avaisi toisen. Päätös tehdään samalla tavalla kuin jokainen muu julkaisupäätös Nessiessä: henkilö, tuosta dokumentista, sillä hetkellä kun se on olemassa.",
-      "noScope": "<strong>Julkaisemiselle ei tarkoituksella ole laajuutta.</strong> Sellainen oli — pariuttamisen aikainen rasti, joka sanoi, että tämä agentti saa julkaista — ja se poistettiin. Se päätti kerran ja yhdeksäksikymmeneksi päiväksi kysymyksen, jonka tuote kysyy muualla dokumenttikohtaisesti, ja päätti sen ennen kuin dokumenttia oli olemassa, joten rastin valitseva henkilö ei voinut tietää, mihin hän suostui. <code>nessie_doc_publish</code> vaatii <code>documents_write</code>-oikeuden, koska kysyminen ei ole ilmaista — se lukee sivun ja asettaa päätöksen jonkun eteen — mutta tuo laajuus ei myönnä mitään julkaisusta.",
-      "identities": "Pyynnössä kirjataan kaksi henkilöllisyyttä, ja ero on kantava. <strong>Pyytäjä on tunnistetieto</strong>, ei koskaan ihminen, jonka nimissä se toimii. <strong>Vaadittu hyväksyjä on tuo ihminen</strong>, ja vain hän voi vastata. Jos pyyntö nimeäisi henkilön pyytäjäksi, sääntö, joka estää kenenkään hyväksymästä omaa pyyntöään, hylkäisi juuri sen ainoan henkilön, jolla on oikeus päättää."
-    },
-    "revoking": {
-      "heading": "Pariutettujen tunnistetietojen näkeminen ja peruminen",
-      "list": "Henkilön omat pariutetut agentit ovat listattuina osoitteessa <code>/settings/security</code>, ja kullakin on nimi ja peruutuspainike. Omistaja tai organisaation ylläpitäjä näkee jokaisen organisaation tunnistetiedon osoitteessa <code>/admin/security?tab=programs</code> — mikä kukin on nimeltään, mitä se saa tehdä, onko se elossa ja kenen tiliä se lainaa — ja voi perua minkä tahansa. Henkilökohtainen luettelo pysyy vain omana: elävien tunnistetietojen luettelo on luettelo jalansijoista, ei yleistä lukemista.",
-      "audit": "Tunnistetiedon kautta tehdyt kirjoitukset kirjataan lainaavalle ihmiselle, ja tunnistetiedon tunnus kulkee tarkastuksen metatiedoissa, joten loki osaa erottaa henkilön oman muokkauksen siitä, jonka hänen agenttinsa teki hänen puolestaan."
-    },
-    "gaps": {
-      "heading": "Mikä ei ole vielä saatavilla",
-      "intro": "Sanon tämän suoraan, koska kuilu protokollan kyvykkyyksien ja tietyn palvelimen välillä on tyypillisesti se kohta, jossa dokumentaatio valehtelee:",
-      "items": [
-        "Keskustelut, kanavat, ajot ja agenttien hallinta eivät ole näkyvissä MCP:n kautta.",
-        "Ohjelma valmistelee uutiskirjeen ja henkilö lähettää sen: mikään ei lähetä, ajasta tai poista kampanjaa, ja itse sähköposti kirjoitetaan suunnittelijassa.",
-        "Kontaktien linkitys ja yhdistäminen, CRM-skeemamuutokset, tuonnit ja kanavien asetukset jäävät henkilölle selaimeen.",
-        "Yhdistämiskytkin on organisaatiotason asetus. Tiimi- ja henkilökohtaisia ohituksia ei voi asettaa tällä hetkellä."
-      ]
     }
   },
   "officialConnectors": {
@@ -397,6 +343,77 @@
     "stripeApi": {
       "heading": "Stripe",
       "body": "Avaa sovelluksista Stripe ja lisää rajoitettu avain. Luo avain Stripessä avaamalla <strong>Developers → API keys → Create secret key</strong>, valitsemalla <strong>Sharing with a third-party service</strong> ja asettamalla avaimen oikeudet. Nessie pyytää hyväksyntäsi jokaiselle muutokselle, myös maksunpalautuksille. Tuotantoavaimella Nessie vain lukee, joten tee muutokset testiympäristön avaimella."
+    }
+  },
+  "inbound": {
+    "heading": "Ulkoisen agentin yhdistäminen Nessieen",
+    "intro": "Toinen suunta. Nessie ajaa omaa MCP-palvelintaan osoitteessa <code>POST /mcp</code> striimattavan HTTP:n yli, ja se on tilaton: jokainen kutsu kantaa oman tunnistetietonsa ja ratkaisee oman toimijansa, joten yhtään istuntoa ei ole sidottava yhteen replikaan. ChatGPT, Claude, Claude Code, Codex tai agentti jonkun kannettavalla voi työskennellä taulujesi, dokumenttiesi ja asiakkaidesi kanssa sen työkalun sisältä, jota henkilö jo käyttää. Vaihe vaiheelta kullekin sovellukselle on kohdassa <connect>Yhdistä ChatGPT, Claude ja muut tekoälysovellukset</connect>.",
+    "credential": {
+      "heading": "Mikä parityksen tunnistetieto todella on",
+      "intro": "Tämä on se osa, joka on ymmärrettävä oikein, koska ilmeinen mielikuva — API-avain, johon on liitetty oikeuksia — on väärä.",
+      "notIdentity": "<strong>Pariutettu tunnistetieto ei ole koskaan henkilöllisyys.</strong> Se nimeää ihmisen, ja jokainen työkalukutsu ajetaan tuon ihmisen nimissä samoja palvelufunktioita vastaan, joita HTTP-reitit kutsuvat. Agentti ei siis voi tavoittaa mitään, minkä tunnistetietonsa lainanneen henkilön ei voisi klikkaamalla tavoittaa. Laajuudet voivat vain kaventaa tuota ulottuvuutta; mitään laajuutta ei ole, joka laajentaisi sitä.",
+      "liveness": "Elinvoimaisuus luetaan uudelleen jokaisella kutsulla, eikä sitä koskaan luoteta tunnuksesta: peruutus, vanheneminen, käyttäjän tunnusversio, hänen organisaatiojäsenyytensä ja nykyinen roolinsa. Alennus, passivointi tai ”kirjaa minut ulos kaikkialta” osuu agentin seuraavaan kutsuun sen sijaan, että odotettaisiin tunnistetiedon vanhenemista.",
+      "token": "Tunnus on läpinäkyvä, etuliitteeltään <code>nag1_</code>, ja tallennetaan vain SHA-256-tiivisteenä. Uusiva yhteys on voimassa, kunnes se peruutetaan tai sitä ei ole käytetty 90 päivään; ei-uusiva yhteys on voimassa, kunnes hyväksyjän kirjautuminen päättyy. Se hylätään erityisellä <code>403</code>-koodilla millä tahansa muulla reitillä kuin MCP-päätepisteessä — sen esittäminen muualla ei ole osittainen onnistuminen, jota voi yrittää uudelleen, ja juuri tämä estää sen, että ”lainasin agentille taulujani” tarkoittaisi ”lainasin sille tilini”."
+    },
+    "connect": {
+      "heading": "Kaksi tapaa yhdistää",
+      "browser": "Sovellus, joka voi avata selaimen — ChatGPT, Claude, Claude Code, Codex — käyttää MCP-valtuutusprofiilia: OAuth 2.1 PKCE-menetelmällä (S256), dynaamista asiakasrekisteröintiä osoitteessa <code>POST /mcp/oauth/register</code>, uusimistunnuksia ja resurssi-indikaattoreita. Sovellus ohjaa henkilön osoitteeseen <code>/settings/security</code>, he valitsevat, mitä se saa tehdä ja mihin heidän tiimeistään se yltää, ja selain palaa sovellukseen koodin kanssa. Sen käyttöoikeustunnus on voimassa tunnin, ja jokainen uusimistunnus toimii kerran; yhteys on voimassa, kunnes se peruutetaan tai sitä ei ole käytetty 90 päivään.",
+      "device": "Komentorivin agentti ei hallitse selainta eikä voi isännöidä takaisinkutsu-URL-osoitetta, joten se pariutuu laitekoodi-valtuutuksella (RFC 8628).",
+      "steps": [
+        "Agentti kutsuu <code>POST /mcp/auth/device</code> kentillä <code>clientName</code> ja <code>scopes</code>, jotka se haluaa. Se saa takaisin <code>device_code</code>-koodin, lyhyen <code>user_code</code>-koodin, <code>verification_uri</code>-osoitteen ja <code>verification_uri_complete</code>-osoitteen, jossa koodi on jo kyselyssä, sekä kyselyn <code>interval</code>-arvon ja <code>expires_in</code>-arvon. Se tulostaa osoitteen.",
+        "Henkilö avaa tuon osoitteen kirjautuneena sisään osoitteessa <code>/settings/security</code>. He näkevät, mikä agentti pyytää, minkä tilin nimissä se toimisi, kuinka kauan, ja tarkalleen, mitä se voisi tehdä — ja valitsevat <strong>Salli</strong> tai <strong>Älä salli</strong>.",
+        "Agentti kysyy <code>POST /mcp/auth/token</code> -päätepistettä <code>deviceCode</code>-koodilla ja noudattaa tilojen <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> ja <code>access_denied</code> ohjeita. Onnistuessaan se saa <code>{ access_token, token_type, scope, expires_at }</code>. Agentti, joka aloitti asetuksella <code>\"refresh\": true</code>, saa lisäksi <code>refresh_token</code>- ja <code>expires_in</code>-arvot, uusii yhteytensä samassa päätepisteessä ja pitää sen voimassa niin kauan kuin sitä käytetään."
+      ],
+      "humanStep": "Kummassakin tapauksessa on ihmisen vaihe, koska tunnistetieto perii henkilön oikeudet, joten henkilön on valittava lainata ne. Mikään tässä ei luo pääsyä tyhjästä. Yhdistäminen voidaan myös kytkeä pois koko organisaatiolta osoitteessa <code>/admin/security?tab=programs</code>, ja tuo vastaus tarkistetaan, kun joku sallii yhteyden, ei kun agentti aloittaa sen."
+    },
+    "discovery": {
+      "heading": "Löytäminen",
+      "chain": "Todentamaton <code>POST /mcp</code> vastaa <code>401</code>-koodilla ja <code>WWW-Authenticate</code>-otsikolla, joka osoittaa kohteeseen <code>/.well-known/oauth-protected-resource</code> (RFC 9728), joka nimeää tämän alkuperän valtuutuspalvelimeksi; sen metatiedot osoitteessa <code>/.well-known/oauth-authorization-server</code> (RFC 8414) nimeävät rekisteröinnin, valtuutuksen, tunnuksen ja peruutuksen päätepisteet. Tuo ketju on kaikki, mitä asiakas tarvitsee, kun sillä on osoite. Osoitteen löytämiseksi domainista agentti lukee osoitteen <code>/.well-known/ai-catalog.json</code>, joka nimeää palvelinkortin osoitteessa <code>/mcp/server-card</code> (MCP Server Cards, SEP-2127). Laitevaltuutuksen päätepisteet on lueteltu suojatun resurssin asiakirjassa kohdassa <code>x-nessie-device-authorization</code>.",
+      "alias": "Käyttöönotto voi vastata myös toisessa, lyhyemmässä osoitteessa: Nessie Cloudin <code>https://nessie.works/mcp</code> välitetään API:lle, ja asiakas, joka tuli sitä kautta, saa takaisin tuon osoitteen resurssina, kun kirjautuminen pysyy API:ssa. Uudelleenohjaus ei riittäisi, koska asiakas hylkää metatiedot, jotka nimeävät muun osoitteen kuin sen, jonka se sai. Ylläpitäjä listaa nämä alkuperät kohdassa <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
+    },
+    "scopes": {
+      "heading": "Laajuudet ja työkalut",
+      "intro": "Tarkista ohjelman käyttöoikeudet ja lisää nykyinen tiimisi valitsemalla <strong>Asetuksesi › Suojaus › Nessie MCP</strong>. <strong>Kaikki tiimini</strong> sisältää joukkueet, joihin liityt myöhemmin. Käytä <code>nessie_team_list</code>-komentoa nähdäksesi yhdistetyt tiimit ja <code>nessie_team_target</code>-työkalun avulla voit etsiä joukkueita.",
+      "scopeHeader": "Laajuus",
+      "reachesHeader": "Ulottuu",
+      "rows": {
+        "boardsRead": "Projektit, taulut ja tiketit kommentteineen, tiedostoineen, tunnisteineen, tyyppeineen ja tarkistuslistoineen",
+        "boardsWrite": "Tiketit luodaan, muokataan ja siirretään, ja kaikki niihin liittyvä. Voit myös poistaa Nessie-tiketin pysyvästi.",
+        "documentsRead": "Tietämystilat, dokumentit ja spreadsheetit. Pyydä projektin taulukot tai tietty solualue laskentataulukosta.",
+        "documentsWrite": "Niiden luonnostelu ja muokkaus sekä julkaisun pyytäminen",
+        "clientsRead": "Asiakkaiden postilaatikko, kontaktit, kontaktilistat, uutiskirjeet ja yhteydenottolomakkeet",
+        "clientsWrite": "Muistiinpanot, keskustelujen ottaminen, osoittaminen ja sulkeminen, kontaktilistat ja uutiskirjeiden valmistelu",
+        "clientsSend": "Kaikki, minkä asiakas vastaanottaa: vastaus, ensimmäinen sähköposti tai tekstiviesti. Ei koskaan valittuna, ellei henkilö itse valitse sitä",
+        "websiteTools": "Tiimisi rekisteröidyn verkkosivuston sivutyökalut, joita käytetään isännöidyssä selaimessa, jota saat hallita. Ei koskaan valittuna, ellei henkilö itse valitse sitä",
+        "agentsRead": "Agentit, jotka näet, miten kukin on asetettu ja mille aliagenteille se antaa työtä",
+        "agentsWrite": "Agenttien luominen, niiden ohjeiden ja mallitason muuttaminen sekä aliagenttien antaminen niille. Ei koskaan valittuna, ellei henkilö itse valitse sitä",
+        "calendarRead": "Tiimisi kalenteri niin pitkälle kuin kukin sen näyttää, ajat, jolloin ihmiset ovat yhdessä vapaana, sekä oma työaika ja vapaa-aika",
+        "calendarWrite": "Oma työaika, vapaa-aika ja se, mitä tiimi näkee omasta kalenteristasi, sekä palaverin ajoittaminen omaan kalenteriisi, joka kutsuu vieraat. Ei koskaan valittuna, ellei henkilö itse valitse sitä"
+      },
+      "missingScope": "Kutsu ilman tarvitsemaansa laajuutta palautuu työkalun tuloksena, joka nimeää laajuuden, joka pitää pyytää, eikä siirtovirheenä, joten malli voi raportoida jotakin hyödyllistä sen sijaan, että yrittäisi uudelleen seinään.",
+      "trackers": "Ulkoisille seurantatyökaluille ei ole omaa työkalujoukkoa. Taulu on taulu riippumatta siitä, syntyvätkö sen tehtävät Nessiessä vai peilataanko ne Linearista, Jirasta, GitHubista tai Trellosta, joten yksi työkalujoukko kattaa molemmat, ja jokainen tehtävä kertoo, mistä se on. Ero on kirjoittamisessa: luku-peilatusta lähteestä peilattu taulu hylkää kirjoituksen sanoin ja kertoo agentille, että toinen järjestelmä omistaa tiketin eikä uudelleen yrittäminen auta."
+    },
+    "publishing": {
+      "heading": "Dokumentin julkaiseminen on hyväksyntä, ei laajuus",
+      "rule": "Agentit luonnostelevat; henkilö julkaisee. Tämä sääntö pannaan täytäntöön Nessien omille agenteille hylkäämällä agenttitoimijan suoraan — mutta pariutettu tunnistetieto ratkaistaan <em>henkilöksi</em>, joten tuo hylkäys ei voi pysäyttää sitä. Portin on oltava muualla.",
+      "approval": "Siksi <code>nessie_doc_publish</code> ei julkaise. Se avaa hyväksynnän <code>knowledge.page.publish</code> — saman, jonka Nessien agentti avaisi — ja palauttaa <code>{ status: \"awaiting_approval\", approvalId }</code>. Kysely palauttaa saman pyynnön sen sijaan, että avaisi toisen. Päätös tehdään samalla tavalla kuin jokainen muu julkaisupäätös Nessiessä: henkilö, tuosta dokumentista, sillä hetkellä kun se on olemassa.",
+      "noScope": "<strong>Julkaisemiselle ei tarkoituksella ole laajuutta.</strong> Sellainen oli — pariuttamisen aikainen rasti, joka sanoi, että tämä agentti saa julkaista — ja se poistettiin. Se päätti kerran ja yhdeksäksikymmeneksi päiväksi kysymyksen, jonka tuote kysyy muualla dokumenttikohtaisesti, ja päätti sen ennen kuin dokumenttia oli olemassa, joten rastin valitseva henkilö ei voinut tietää, mihin hän suostui. <code>nessie_doc_publish</code> vaatii <code>documents_write</code>-oikeuden, koska kysyminen ei ole ilmaista — se lukee sivun ja asettaa päätöksen jonkun eteen — mutta tuo laajuus ei myönnä mitään julkaisusta.",
+      "identities": "Pyynnössä kirjataan kaksi henkilöllisyyttä, ja ero on kantava. <strong>Pyytäjä on tunnistetieto</strong>, ei koskaan ihminen, jonka nimissä se toimii. <strong>Vaadittu hyväksyjä on tuo ihminen</strong>, ja vain hän voi vastata. Jos pyyntö nimeäisi henkilön pyytäjäksi, sääntö, joka estää kenenkään hyväksymästä omaa pyyntöään, hylkäisi juuri sen ainoan henkilön, jolla on oikeus päättää."
+    },
+    "revoking": {
+      "heading": "Pariutettujen tunnistetietojen näkeminen ja peruminen",
+      "list": "Avaa <strong>Asetuksesi › Suojaus › Nessie MCP</strong> nähdäksesi ja peruuttaaksesi omia yhteyksiäsi. Organisaation omistajat ja järjestelmänvalvojat voivat tarkastella ja peruuttaa organisaatioyhteyksiä kohdassa <strong>Järjestelmänvalvoja › Suojaus › Nessie MCP</strong>.",
+      "audit": "Tunnistetiedon kautta tehdyt kirjoitukset kirjataan lainaavalle ihmiselle, ja tunnistetiedon tunnus kulkee tarkastuksen metatiedoissa, joten loki osaa erottaa henkilön oman muokkauksen siitä, jonka hänen agenttinsa teki hänen puolestaan."
+    },
+    "gaps": {
+      "heading": "Mikä ei ole vielä saatavilla",
+      "intro": "Sanon tämän suoraan, koska kuilu protokollan kyvykkyyksien ja tietyn palvelimen välillä on tyypillisesti se kohta, jossa dokumentaatio valehtelee:",
+      "items": [
+        "Käytä Nessie itse kanavien ja niiden asetusten hallintaan.",
+        "Ohjelma valmistelee uutiskirjeen ja henkilö lähettää sen: mikään ei lähetä, ajasta tai poista kampanjaa, ja itse sähköposti kirjoitetaan suunnittelijassa.",
+        "Kontaktien linkitys ja yhdistäminen, CRM-skeemamuutokset, tuonnit ja kanavien asetukset jäävät henkilölle selaimeen.",
+        "Yhdistämiskytkin on organisaatiotason asetus. Tiimi- ja henkilökohtaisia ohituksia ei voi asettaa tällä hetkellä."
+      ]
     }
   }
 }

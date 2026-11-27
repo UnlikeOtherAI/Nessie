@@ -2,16 +2,16 @@
   "purpose": {
     "title": "Mihin projekteja tarvitaan",
     "text": [
-      "Projekti pitää yhden työkokonaisuuden alusta loppuun: sen taulut ja tiketit, dokumentit, keskustelut ja kojelaudat. Ihmiset ja agentit työskentelevät siinä rinnakkain, ja jokainen, joka avaa sen, näkee saman kuvan siitä, mikä on valmista, mikä myöhässä ja kuka pitää mitäkin."
+      "Projekti kokoaa taulut, liput, asiakirjat, keskustelut ja kojelaudat yhteen työhön."
     ]
   },
   "where": {
     "title": "Mistä ne löytyvät",
     "items": [
       "<strong>Projektit</strong> päänavigoinnissa listaa tiimisi projektit. Laajenna yksi päästäksesi sen <strong>Yleiskatsaukseen</strong>, <strong>Tauluihin</strong>, <strong>Dokumentteihin</strong>, <strong>Kojelautoihin</strong> ja <strong>Asetuksiin</strong>.",
-      "<strong>Selaa kaikkia projekteja</strong> luettelon alla näyttää kaikki organisaatiosi projektit, myös ne, joihin et kuulu.",
+      "<strong>Selaa kaikkia projekteja</strong> luettelon alla näyttää nykyisen tiimisi projektit, mukaan lukien julkiset projektit, joihin et ole liittynyt.",
       "<strong>Uusi projekti</strong> luettelon alla ja <strong>Luo uusi</strong> → <strong>Projekti</strong> aloittavat uuden.",
-      "Puhelimella projektin napauttaminen avaa sen taulun; muut osiot ovat samassa luettelossa."
+      "Käytä puhelimessa laajennettua projektia <strong>Projektit</strong> -kohdassa sen osion valitsemiseen."
     ]
   },
   "before": {
@@ -36,8 +36,7 @@
   "overview": {
     "title": "Yleiskatsaus",
     "text": [
-      "<strong>Yleiskatsaus</strong> on projektin etusivu. Sen laatat avaavat <strong>Taulut</strong>, <strong>Dokumentit</strong>, <strong>Kojelaudat</strong>, <strong>Kanavat</strong>, <strong>Henkilöt</strong> ja <strong>Asetukset</strong>, kukin lyhyellä lukumäärällä: avoimet tiketit, milloin dokumentit muuttuivat viimeksi, kuinka monta kanavaa ja henkilöä on.",
-      "Laattojen alla <strong>Sinun työsi</strong> listaa sinulle annetut avoimet tiketit, ja laskureina <strong>Myöhässä</strong>, <strong>Kiireellinen</strong>, <strong>Epäonnistunut</strong> ja <strong>Odottaa hyväksyntää</strong>. <strong>Uusimmat dokumentit</strong> listaa viimeksi kirjoitetut tai muutetut."
+      "<strong>Yleiskatsaus</strong> on projektin etusivu. Sen ruudut avaavat <strong>Palvelut</strong>, <strong>Dokumentit</strong>, <strong>Hallintapaneelit</strong>, <strong>Kanavat</strong>, <strong>Ihmiset</strong> ja <strong>Asetukset</strong>."
     ]
   },
   "people": {
@@ -60,8 +59,8 @@
   "visibility": {
     "title": "Julkinen tai suojattu",
     "items": [
-      "<strong>Julkinen</strong>: kuka tahansa organisaatiossa voi löytää projektin ja avata sen.",
-      "<strong>Suojattu</strong>: vain jäsenet ja ylläpitäjät voivat avata sen. Kaikki muut näkevät sen lukolla kohdassa <strong>Selaa kaikkia projekteja</strong>, nimen, kuvauksen ja jäsenet, jotta tietävät, keneltä kysyä."
+      "<strong>Julkinen</strong> antaa nykyisen tiimin ihmisille pääsyn projektiin sen sisällön luvalla.",
+      "<strong>Suojattu</strong> antaa pääsyn projektin jäsenille ja organisaatioiden omistajille ja järjestelmänvalvojille nykyisessä tiimissä. Jos et ole liittynyt, käytä <strong>Hakua</strong> etsiäksesi projektia nimellä. Tuloksessa voi näkyä nimi, kuvaus ja jäsenet, jotta tiedät keneltä kysyä."
     ],
     "after": [
       "Muuta sitä kohdassa <strong>Asetukset</strong> → <strong>Yleiset</strong> → <strong>Näkyvyys</strong>. Sivu kertoo, mitä muutos tarkoittaa heti kun teet sen."
@@ -77,7 +76,7 @@
   "docs": {
     "title": "Dokumentit, keskustelut ja kojelaudat",
     "items": [
-      "<strong>Dokumentit</strong> on projektin oma dokumenttitila: muistiinpanot, spreadsheetit, tiedostot ja kansiot. Kuka tahansa, joka voi avata projektin, voi lukea niitä, ja projektin tikettejä työstävät agentit voivat käyttää niitä.",
+      "Valitse <strong>Dokumentit</strong> projektin alta sivupalkista tai sen <strong>Yleiskatsaus</strong>-ruudusta selataksesi sen muistiinpanoja, laskentataulukoita, tiedostoja ja kansioita. Katso <documents>Asiakirjat</documents>, jos haluat työskennellä niiden kanssa.",
       "<strong>Kanavat</strong> yleiskatsauksessa avaa projektin vilkkaimman keskustelun. Lisätäksesi kanavan mene päänavigoinnin <strong>Kanavat</strong>-kohtaan, avaa projektin rivin valikko ja valitse <strong>Lisää kanava projektiin</strong>.",
       "<strong>Kojelaudat</strong> näyttää elävät luvut projektiin yhdistetyistä palveluista. Aloita <strong>Tyhjästä kojelaudasta</strong> tai kuvaile haluamasi <strong>Kysy Dashboard Designerilta</strong>; katso <dashboards>Kojelaudat</dashboards>."
     ]
@@ -85,7 +84,7 @@
   "general": {
     "title": "Nimi, kuvaus ja kuva",
     "text": [
-      "<strong>Asetukset</strong> → <strong>Yleiset</strong> sisältää projektin <strong>Nimen</strong>, <strong>Kuvauksen</strong> ja <strong>Projektikuvan</strong>: emojin tai ladatun valokuvan. Muutokset tallentuvat, kun teet ne. Kaikki organisaatiossa voivat lukea nimen, kuvauksen ja jäsenet, myös suojatun projektin."
+      "Muuta <strong>Asetukset</strong> → <strong>Yleiset</strong> -kohdassa projektin <strong>nimi</strong>, <strong>Kuvaus</strong> tai <strong>Projektin kuva</strong>. Valitse emoji tai lähetä kuva. Muutokset tallentuvat sitä mukaa, kun teet niitä."
     ]
   },
   "shortcut": {
@@ -95,7 +94,8 @@
       "Kytke <strong>Lisää sivupalkkiin/välilehtipalkkiin</strong> päälle."
     ],
     "after": [
-      "Projektilla on nyt oma paikkansa sivupalkissasi tai puhelimen välilehtipalkissa kuvansa kanssa. Pikakuvake on vain sinun: se ei muuta kenenkään muun navigointia, eikä sinun tarvitse voida muokata projektia lisätäksesi sen. Projekti, joka on arkistoitu tai jota et enää voi avata, putoaa pois."
+      "Projekti saa oman merkinnän sivupalkkiin tai puhelimen välilehtipalkkiin. Poista se kääntämällä kytkin pois päältä tai järjestä se uudelleen kohdassa <strong>Ulkoasu</strong> → <strong>Osiot</strong>. Valitse puhelimessa <strong>Lisää</strong>, jos välilehtipalkki on täynnä.",
+      "Jokainen, joka voi avata projektin, voi määrittää oman pikakuvakkeensa. Arkistoitu projekti tai projekti, johon menetät käyttöoikeuden, putoaa navigaatiosta."
     ]
   },
   "archive": {
@@ -151,5 +151,13 @@
       "alt": "Ikkuna nimeltään Arkistoi Spring menu launch? selittää, että kaikkea voi yhä selata, mutta kukaan ei voi muokata, ja painikkeina Peruuta ja Arkistoi projekti.",
       "caption": "Arkistointi pitää kaiken luettavana."
     }
+  },
+  "activity": {
+    "title": "Etsi viimeisimmät työt ja asiakirjat",
+    "items": [
+      "Avaa <strong>Yleiskatsaus</strong> ja katso laattojen alle. <strong>Työsi</strong> näyttää sinulle määrätyt avoimet liput. Jos sinulla ei ole niitä, luettelossa näkyy <strong>Tehtävä</strong>-liput, jos sellaisia ​​on, ja sitten <strong>Avoin työ</strong>.",
+      "Valitse lippu avataksesi sen omalla taulullaan. Käytä listan yläpuolella olevien taulujen nimiä nähdäksesi loput työt. <strong>Myöhässä</strong>, <strong>Kiireellinen</strong>, <strong>Epäonnistunut</strong> ja <strong>Odottaa hyväksyntää</strong> merkitsevät huomiota vaativat työt.",
+      "<strong>Viimeisimmät asiakirjat</strong> näyttää viimeksi muutetut asiakirjat. Valitse yksi avataksesi sen tai valitse <strong>Dokumentit</strong> selataksesi projektin kansioita."
+    ]
   }
 }
