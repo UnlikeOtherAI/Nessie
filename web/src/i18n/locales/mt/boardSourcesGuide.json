@@ -59,7 +59,16 @@
   "linear": {
     "title": "Timijiet ta’ Linear fuq diversi bordijiet",
     "text": [
-      "Konnessjoni ta’ Linear tista’ timporta tim sħiħ jew proġetti magħżula ta’ Linear, u tibgħat kull proġett lil bord tiegħu stess, f’dan il-proġett jew f’ieħor. Il-persuna li kkonnettjat il-kont ta’ Linear biss tista’ twaqqaf dan. Fuq dawk il-bordijiet Linear jimmaniġġa l-kolonni: l-ismijiet, l-ordni u l-istadji l-ġodda jsegwu Linear, u l-movimenti jużaw l-istadju eżatt ta’ Linear."
+      "Jekk ikkonnettjajt il-kont Linear, iftaħ <strong>Sorsi konnessi</strong>, agħżel is-sors Linear ssejvjat u sib <strong>Bordijiet Linear</strong>. Is-setup juża l-kont li diġà huwa konness."
+    ],
+    "steps": [
+      "Taħt <strong>X’għandu jiġi importat</strong>, agħżel <strong>It-tim Linear kollu</strong> jew <strong>Proġetti Linear magħżula</strong>. Għal proġetti magħżula, immarka l-proġetti Linear li trid timporta.",
+      "Agħżel il-proġett ta’ Nessie u bord għal kull rotta. Agħżel bord eżistenti eliġibbli jew <strong>Oħloq bord separat</strong>.",
+      "Issettja d-destinazzjonijiet għal <strong>Ġenerali</strong> u <strong>Kollha</strong>. Għal importazzjoni tat-tim kollu, <strong>Ġenerali</strong> iżżomm il-kwistjonijiet mingħajr rotta attiva tal-proġett. <strong>Kollha</strong> turi l-kwistjonijiet li l-qarrej jista’ jaċċessa fil-bordijiet rottati.",
+      "Agħżel <strong>Oħloq bordijiet Linear</strong>. Meta terġa’ lura għal dan is-setup, il-bidliet fir-rotot ssejvjati jiġu ssejvjati hekk kif tagħmilhom."
+    ],
+    "after": [
+      "Linear tikkontrolla l-ismijiet u l-ordni tal-kolonni. Biex tmexxi biljett, ikaxkru jew uża l-qasam <strong>Kolonna</strong> tiegħu. Agħżel stat kurrenti mill-fluss tax-xogħol Linear ta’ dak il-biljett."
     ]
   },
   "remove": {
@@ -103,6 +112,20 @@
       "Tista’ wkoll tissettja r-regola int stess: <strong>Amministrazzjoni</strong> → <strong>Awtomazzjonijiet</strong> → <strong>Trigger ġdid</strong>. Agħżel l-aġent, l-<strong>Avveniment</strong>, imbagħad <strong>Kwistjoni ġdida fuq GitHub</strong>.",
       "Biss kwistjonijiet maħluqa wara li ġiet installata r-regola jikkwalifikaw. Il-kwistjonijiet importati qodma, il-kummenti, l-editjar u l-konsenji ripetuti tal-webhook ma jibdewx klassifikazzjoni oħra. Kull kwistjoni li tasal tikseb il-konversazzjoni tagħha stess fil-kanal magħżul.",
       "L-aġent jista’ jqabbel biljetti tal-proġett u jbiddel it-tikketti, il-prijorità, il-kummenti u l-istatus magħlaq tal-kwistjoni li tasal. It-tikketti, il-kummenti u l-għeluq jinkitbu lura fuq GitHub. Il-prijorità tibqa’ f’Nessie. Il-klassifikazzjoni ma tagħtix lill-aġent aċċess għall-kompjuter u ma tibdiex xogħol ta’ implimentazzjoni."
+    ]
+  },
+  "githubWorkflow": {
+    "title": "Mexxi l-kwistjonijiet ta’ GitHub minn bord tar-repożitorju",
+    "text": [
+      "Bord iddedikat għal repożitorju GitHub wieħed jibda b’<strong>Miftuħa</strong>, <strong>Għaddejja</strong> u <strong>Magħluqa</strong>. Jekk il-bord diġà fih biljetti lokali jew sorsi oħra, iżomm it-tqassim tiegħu."
+    ],
+    "items": [
+      "Mexxi kwistjoni għal <strong>Għaddejja</strong> biex iżżid it-tikketta <code>in-progress</code> f’GitHub.",
+      "Mexxiha għal <strong>Miftuħa</strong> biex tneħħi t-tikketta u terġa’ tiftaħ il-kwistjoni jekk kienet magħluqa.",
+      "Mexxiha għal <strong>Magħluqa</strong> biex tneħħi t-tikketta u tagħlaq il-kwistjoni f’GitHub."
+    ],
+    "after": [
+      "Dawn iċ-ċaqliqiet jeħtieġu <strong>Aqra u ikteb</strong>. Meta xi ħadd jagħlaq kwistjoni f’GitHub, tidher f’<strong>Magħluqa</strong> irrispettivament minn kif ingħalqet jew jekk għadx għandha t-tikketta tal-progress."
     ]
   }
 }

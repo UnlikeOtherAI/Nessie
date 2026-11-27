@@ -18,7 +18,7 @@
   },
   "access": {
     "title": "Biss l-aċċess li tagħtih",
-    "text": "Aġent ma jilħaqx xejn b’mod awtomatiku ħlief l-għodod ta’ Nessie stess. Int tixgħel l-apps li jista’ juża, jekk jistax juża l-browser tat-tim, il-kompjuters li jista’ jaħdem fuqhom u jekk għandux indirizz tal-email. Kull switch jisejvja hekk kif tagħfsu, u <strong>Iċċekkja l-aċċess</strong> jispjega b’kliem sempliċi x’jista’ jilħaq u għaliex.",
+    "text": "Aġent ma jilħaq xejn b’mod awtomatiku lil hinn mill-għodod ta’ Nessie stess. Int tixgħel l-apps li jista’ juża, jekk jistax juża l-browser tat-tim, liema kompjuters jista’ jaħdem fuqhom u jekk għandux indirizz tal-email. Kull swiċċ jissejvja hekk kif tagħfasu. L-amministraturi tas-sistema ta’ UnlikeOtherAI jistgħu jużaw <strong>Iċċekkja l-aċċess</strong> biex isiru jafu x’jista’ jilħaq l-aġent u għaliex.",
     "figureAlt": "Tab tal-Access ta’ aġent, miftuħ mit-tab Advanced, b’switch għal kull għodda u app",
     "link": "Ara <guide>agħżel x’jista’ juża</guide> u <browsers>aġenti bil-browsers</browsers>."
   },

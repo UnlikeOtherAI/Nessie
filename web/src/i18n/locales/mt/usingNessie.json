@@ -1,0 +1,48 @@
+{
+  "sections": {
+    "navigation": {
+      "title": "Sib triqtek madwar Nessie",
+      "text": [
+        "Meta tiftaħ l-indirizz Nessie tat-tim tiegħek, tibda f’<strong>Kanali</strong>. Uża n-navigazzjoni fuq ix-xellug fuq kompjuter, jew it-tabs fil-qiegħ fuq telefon, biex tiċċaqlaq bejn l-oqsma. F’browser tat-telefon, iċċekkja <strong>Aktar</strong> jekk tab ma tkunx tidher.",
+        "Erġa’ lura għal <strong>Kanali</strong> biex <conversations>tkompli konverżazzjoni</conversations>, iftaħ <strong>Proġetti</strong> biex <projects>ssib proġett</projects>, jew iftaħ <strong>Dokumenti</strong> biex <documents>ssib fajl</documents>.",
+        "Uża <strong>Kanali riċenti</strong> biex taqbeż lura għal konverżazzjoni li żort. Fuq kompjuter, uża <strong>Lura</strong> u <strong>’L quddiem</strong> fil-bar ta’ fuq biex terġa’ tgħaddi minn fejn kont."
+      ]
+    },
+    "search": {
+      "title": "Fittex fit-tim tiegħek",
+      "steps": [
+        "Iftaħ <strong>Fittex</strong>. Fuq kompjuter, uża l-bar ta’ fuq jew agħfas <strong>Ctrl+K</strong> (<strong>⌘K</strong> fuq Mac) meta l-qasam tat-tfittxija jkun viżibbli. F’browser tat-telefon, uża <strong>Fittex</strong> fin-navigazzjoni ta’ taħt.",
+        "Daħħal mill-inqas żewġ karattri. Uża <strong>Test sħiħ</strong> meta tkun taf il-kliem li trid tfittex. Agħżel <strong>Semantiku</strong> biex iżżomm dawk it-tqabbiliet u ssib ukoll messaġġi, biljetti, dokumenti u memorji skont it-tifsira fejn disponibbli.",
+        "Agħżel riżultat biex tiftaħ. Mir-riżultati tal-bar ta’ fuq, agħżel <strong>Ara r-riżultati kollha</strong> biex tiftaħ il-paġna sħiħa tat-tfittxija."
+      ],
+      "after": [
+        "It-tfittxija taħdem fit-tim magħżul. Jekk qed tfittex xi ħaġa f’tim ieħor, aqleb għal dak it-tim u erġa’ fittex."
+      ]
+    },
+    "alerts": {
+      "title": "Aqbad mat-twissijiet",
+      "text": [
+        "Il-qanpiena tat-<strong>Twissijiet</strong> turi x’jeħtieġ l-attenzjoni tiegħek, bħal mentions, stediniet u talbiet għal approvazzjoni. Fuq kompjuter, agħżelha fil-bar ta’ fuq biex tara twissijiet riċenti, imbagħad agħżel <strong>Uri kollox</strong> għal-lista sħiħa. Fuq telefon, mur għal <strong>Kanali</strong> u tektek il-qanpiena fl-intestatura biex tiftaħ il-lista."
+      ],
+      "items": [
+        "Iftaħ twissija biex timmarkaha moqrija u tmur għall-oġġett li tirreferi għalih.",
+        "Agħżel <strong>Mhux moqrija biss</strong> fil-paġna <strong>Twissijiet</strong> biex tara x’fadal. Agħżel <strong>Immarka kollox moqri</strong> biex tneħħi t-twissijiet mhux moqrija flimkien."
+      ],
+      "after": [
+        "Għal konverżazzjonijiet u tweġibiet mhux moqrija, iftaħ <strong>Messaġġi mhux moqrija</strong> jew <strong>Threads</strong> f’<strong>Kanali</strong>. Ara <conversations>aqra u mmaniġġja konverżazzjonijiet</conversations> għal dawk il-kontrolli, jew <settings>Settings tiegħek</settings> għall-preferenzi tan-notifiki."
+      ]
+    },
+    "teams": {
+      "title": "Aqleb għal tim ieħor",
+      "text": [
+        "Agħżel l-ikona jew l-isem tat-tim kurrenti tiegħek biex tiftaħ <strong>Aqleb it-tim</strong>. Agħżel it-tim li trid taħdem fih. Marka timmarka t-tim kurrenti tiegħek. Jekk Nessie titolbok terġa’ tidħol jew it-tim ma jinfetaħx, ara <switching>Aqleb bejn timijiet</switching>."
+      ]
+    },
+    "help": {
+      "title": "Sib għajnuna jew ibgħat feedback",
+      "text": [
+        "Fittex fid-<docs>dokumenti ta’ Nessie</docs> għall-passi ta’ kompitu. Biex tirrapporta problema jew tissuġġerixxi titjib, iftaħ il-menu tal-kont tiegħek u agħżel <strong>Ibgħat feedback</strong>. Fuq telefon, sib il-menu tal-kont fil-parti ta’ fuq ta’ <strong>Kanali</strong>."
+      ]
+    }
+  }
+}
