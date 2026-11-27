@@ -30,7 +30,7 @@
       "Увійдіть у Microsoft і підтвердьте. Ви повернетеся в Nessie, а ваш обліковий запис з’явиться в розділі <strong>Облікові записи</strong>."
     ],
     "after": [
-      "Щоб пізніше додати дозвіл, відкрийте обліковий запис і виберіть поруч із ним <strong>Надати</strong>. <strong>Заблокувати</strong> вимикає його в Nessie."
+      "Щоб пізніше змінити доступ, відкрийте <strong>Permissions</strong> облікового запису. Виберіть <strong>Grant</strong>, щоб запросити дозвіл у Microsoft, або <strong>Block</strong>, щоб вимкнути його в Nessie."
     ]
   },
   "products": {
@@ -77,6 +77,16 @@
       "Файли читаються, а не копіюються в Nessie, і файл понад 20 МБ не читається.",
       "Агенти змінюють лише книги у вашому OneDrive. Книги в SharePoint можна читати, але не змінювати.",
       "Nessie читає вашу пошту Outlook, але ніколи не надсилає, не переміщує й не видаляє її."
+    ]
+  },
+  "recovery": {
+    "title": "Відновіть доступ або змініть облікові записи Microsoft",
+    "items": [
+      "Якщо ваш обліковий запис повідомляє <strong>Needs reauthorization</strong>, відкрийте його в <strong>Your settings › Connected accounts</strong>. У розділі <strong>Status and data</strong> виберіть <strong>Sign in to Microsoft again</strong> і використайте той самий обліковий запис.",
+      "Якщо дозвіл повідомляє <strong>Needs administrator approval</strong>, попросіть адміністратора Microsoft 365 схвалити Nessie для вашої організації. Потім поверніться до <strong>Permissions</strong> і знову подайте запит.",
+      "Дозволи з позначкою <strong>Blocked here</strong> залишаються заблокованими після іншого входу в Microsoft. Виберіть <strong>Unblock</strong>, щоб знову дозволити агентам використовувати один із них.",
+      "Щоб підключити інший обліковий запис, відкрийте <strong>Apps › Microsoft 365</strong> і виберіть <strong>Sign in with another Microsoft account</strong>.",
+      "Щоб вилучити підключення, відкрийте обліковий запис у <strong>Your settings › Connected accounts</strong> і виберіть <strong>Disconnect</strong> у розділі <strong>Status and data</strong>. Щоб також відкликати дозвіл Nessie у Microsoft, вилучіть Nessie зі свого облікового запису Microsoft."
     ]
   }
 }
