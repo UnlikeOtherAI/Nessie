@@ -1,4 +1,5 @@
 import type { FinanceNativeInvoiceBalance, FinanceNativeDocument } from '@nessie/schemas'
+import { ApiClientError } from '@nessie/client-core'
 import type { FinanceScheduleOutput } from '@nessie/schemas/finance-schedule'
 import { NativeSummaryInventorySchema, NativeSummaryBalanceReadSchema, NativeSummaryScheduleReadSchema } from './contracts'
 import { sameSummaryPoint, sameSummaryFilter, sumNativeBalances, admitNativeSchedule,
@@ -126,7 +127,10 @@ export const loadFinanceNativeSummary = async (transport: NativeSummaryTransport
     try {
       clientPosition = await readNativeClientPosition(transport.clientPosition, fixedPoint, snapshotInput(fixedPoint),
         filter.client, documents, currencyBalances, ensureCurrent)
-    } catch { ensureCurrent() }
+    } catch (error) {
+      ensureCurrent()
+      if (error instanceof ApiClientError && (error.status === 401 || error.status === 403)) throw error
+    }
   }
   ensureCurrent()
   return { ...result, clientPosition }

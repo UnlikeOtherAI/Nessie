@@ -99,9 +99,10 @@ export async function readNativeClientPosition(transport: NativeClientPositionTr
       const actual = capacity.source
       const currency = original.currency
       const value = read.record.value
+      const valueKind = 'kind' in value ? value.kind : 'settlement'
       if (!sameSummaryPoint(read.coverage.point, point) || capacity.throughSequence !== point.throughSequence
         || (actual.kind === 'credit' ? actual.creditId : actual.settlementId) !== record.id || source.kind !== actual.kind
-        || value.id !== record.id || ('kind' in value ? value.kind !== 'credit' : source.kind !== 'settlement')
+        || value.id !== record.id || valueKind !== source.kind
         || !sameFinanceReference(value.economicDebtor, client)
         || !sameFinanceReference(compatibility.economicDebtor, client)
         || !hasSameFinanceEconomicAuthority(value.authority, record.authority)
