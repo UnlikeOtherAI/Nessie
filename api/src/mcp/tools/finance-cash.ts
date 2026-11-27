@@ -94,7 +94,7 @@ export const financeCashTools = (): McpToolDefinition[] => [
     description: 'Save a cash book change the person can see and undo: ' + FINANCE_PROGRAM_CASH_ACTIONS.join(', ')
       + '. A receipt takes the original PDF, JPEG or PNG as base64. Use a new UUID `key` per change and repeat it '
       + 'only to retry that same change. Account openings, entries, transfers, entry reversals, receipt posting or '
-      + 'voiding, scheduled posting, and statement changes return a proposal for the person to approve. '
+      + 'voiding, scheduled posting, statement changes and grouped bank matching return a proposal for the person. '
       + 'Transfers record cash book entries only. For postScheduled pass the current revision and expected due date. '
       + 'Use nessie_finance_proposal_get or repeat the original command and key to check the outcome. Person actions: '
       + FINANCE_PERSON_CASH_ACTIONS.join(', ') + '.',

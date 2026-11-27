@@ -3,7 +3,7 @@ import { FINANCE_PERSON_CASH_PAGES, type FinancePageId,
 import { FinanceCashEffectOperations } from '@nessie/schemas/finance-cash'
 
 import { readCashReceipt } from '../../services/finance-cash/receipts.js'
-import { proposeReceiptPosting, proposeStatementChange } from './finance-proposals.js'
+import { proposeBankMatch, proposeReceiptPosting, proposeStatementChange } from './finance-proposals.js'
 import { proposeCashEffect } from './finance-cash-effect-proposals.js'
 import { proposeScheduledPosting } from './finance-schedule-proposals.js'
 import { readFinanceCash } from '../../services/finance-cash/service.js'
@@ -127,6 +127,7 @@ export const financeCashPersonStep = (
   session: FinanceToolSession, command: Record<string, unknown> & { action: FinancePersonCashAction }, key: string,
 ) => {
   if (command.action === 'postReceipt') return proposeReceiptPosting(session, key, command)
+  if (command.action === 'matchGroup') return proposeBankMatch(session, key, command)
   if (command.action === 'statementImport' || command.action === 'statementClose'
     || command.action === 'statementReopen' || command.action === 'statementCorrect')
     return proposeStatementChange(session, key, command)

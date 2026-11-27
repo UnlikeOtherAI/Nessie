@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Review proposed bank matches",
+  "changes": [
+    "Open the bank line to review and approve or decline a connected program's proposed match or unlink.",
+    "The review shows the dated transactions and amounts before and after the change. Approving leaves cash balances intact."
+  ]
+}

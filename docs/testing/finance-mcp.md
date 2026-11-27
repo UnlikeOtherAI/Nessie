@@ -35,7 +35,7 @@ chooses a side. `saveFinanceCash` refuses a paired actor's posting itself.
 | `categoriseReceipt` | Program | cash view and edit, plus create on a posted expense. The request names the exact linked entry and receipt revision. |
 | `matchReceipt`, `detachReceipt` | Program | cash view and link |
 | `match` | Program | cash link |
-| `matchGroup` | Handoff | cash link to match the exact bank line in Bank reconciliation |
+| `matchGroup` | Proposed | Cash view and link. The person reviews the bank line, the previous group and the proposed group. An empty group removes the match. |
 | `supplier`, `createTemplate`, `editTemplate`, `archiveTemplate` | Program | cash create |
 | `renameAccount`, `archiveAccount`, `reactivateAccount` | Program | cash create |
 | `schedule`, `editSchedule`, `pauseSchedule`, `resumeSchedule`, `skipSchedule`, `stopSchedule` | Program | cash create |
@@ -45,7 +45,7 @@ chooses a side. `saveFinanceCash` refuses a paired actor's posting itself.
 | `voidReceipt` | Proposed | cash view; the person needs cash revoke to approve |
 | `postScheduled` | Proposed | The person approves the current schedule revision and due date before posting. |
 | `statementImport` | Proposed (permanent bank evidence) | cash link |
-| `import` | Handoff (permanent bank evidence) | |
+| `import` | Legacy normalized-row command | Kept for older signed clients. Live Finance uses `statementImport` and retains the original CSV. |
 | `statementClose`, `statementReopen`, `statementCorrect` | Proposed (sign-off) | cash link |
 
 Cash proposals open on Accounts, Transactions, the original transaction,
@@ -57,7 +57,10 @@ book. A draft receipt void changes the receipt status without posting an entry.
 `proposal_get` returns the approved receipt and its saved record link. The
 receipt key matches the proposal ID, and reusing the original request key
 returns the same proposal. Use `postReceipt` with the receipt revision to
-propose a posting backed by a receipt.
+propose a posting backed by a receipt. A `matchGroup` proposal returns the
+bank-line URL and its exact current and requested transactions. Approval
+records the match or unlink and its history without creating a cash entry.
+Use the proposal ID to recover the committed line after approval.
 
 ## Other changes
 

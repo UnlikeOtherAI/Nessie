@@ -39,7 +39,7 @@ const cashProgramPage: Record<string, FinancePageId> = {
 }
 
 const cashProposalActions = new Set([
-  'postReceipt', 'postScheduled', ...Object.keys(FinanceCashEffectOperations),
+  'postReceipt', 'postScheduled', 'matchGroup', ...Object.keys(FinanceCashEffectOperations),
   ...cashStatementCommands.map(command => command.shape.action.value),
 ])
 

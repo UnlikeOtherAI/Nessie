@@ -9,7 +9,7 @@ export { advanceCashSchedule, cashBusinessDate, cashDate, dayString, FinanceCash
   FINANCE_CASH_MAX_RESUME_SKIPS, nextCashDate, previewCashSchedule } from './finance-cash-recurrence.js'
 export type { FinanceCashRecurrence } from './finance-cash-recurrence.js'
 
-import { cashStatementCommands, FINANCE_STATEMENT_MATCH_LIMIT, FinanceCashBankMatchHistorySchema,
+import { cashStatementCommands, FINANCE_STATEMENT_MATCH_LIMIT, FinanceCashBankMatchGroupCommandSchema, FinanceCashBankMatchHistorySchema,
   FinanceCashStatementLineSchema, FinanceCashStatementSchema } from './finance-cash-bank.js'
 export * from './finance-cash-bank.js'
 import { cashReceiptCommands, FinanceCashReceiptStatusSchema, FinanceCashVoidReceiptSchema } from './finance-cash-receipts.js'
@@ -40,8 +40,6 @@ const templateFence = { templateId: id, expectedRevision: z.number().int().posit
 const account = z.object({ accountId: id })
 const occurrence = account.extend({ date, description: label, amount: FinanceAmountSchema })
 const optionalId = id.nullable()
-const matchedIds = z.array(id).max(FINANCE_STATEMENT_MATCH_LIMIT)
-  .refine(ids => new Set(ids).size === ids.length)
 const scheduleFence = z.object({ scheduleId: id, expectedDate: date,
   expectedRevision: z.number().int().nonnegative().optional() })
 const editFence = scheduleFence.extend({ expectedRevision: z.number().int().nonnegative() })
@@ -64,7 +62,7 @@ export const FinanceCashCommandSchema = z.discriminatedUnion('action', [
   account.extend({ action: z.literal('import'), lines: z.array(FinanceCashStatementLineSchema).min(1).max(1000) }).strict(),
   ...cashStatementCommands,
   z.object({ action: z.literal('match'), lineId: id, entryId: optionalId, expectedEntryId: optionalId }).strict(),
-  z.object({ action: z.literal('matchGroup'), lineId: id, entryIds: matchedIds, expectedEntryIds: matchedIds }).strict(),
+  FinanceCashBankMatchGroupCommandSchema,
   occurrence.extend({ action: z.literal('schedule'), ...transferTarget, ...FinanceCashRecurrenceFields }).strict(),
   editFence.extend({ action: z.literal('editSchedule'), date, description: label, amount: FinanceAmountSchema,
     ...transferFields, ...FinanceCashRecurrenceFields }).strict(),
