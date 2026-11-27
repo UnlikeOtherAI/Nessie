@@ -7,6 +7,7 @@
       "Faqja e një agjenti → <strong>Aktivizuesit</strong>: gjithçka që zgjon këtë agjent, me orarët një herë që kanë ekzekutuar tashmë të listuar nën <strong>E kryer</strong>. <strong>Pyet … për një orar të ri</strong> hap bisedën tuaj me agjentin, i cili mund të vendosë vetë një orar; <strong>Shto vetë një aktivizues</strong> hap formularin për çdo lloj aktivizuesi.",
       "<strong>Admin</strong> → <strong>Automatizimet</strong> → <strong>Orarët dhe aktivizuesit</strong>: çdo aktivizues i ekipit, me filtra sipas agjentit, projektit, llojit dhe gjendjes.",
       "Biseda juaj me <strong>Asistentin personal</strong> → <strong>Aktivizuesit</strong>: aktivizuesit që keni vendosur për asistentin tuaj. Vetëm ju i shihni.",
+      "Në një kanal, hapni <strong>Detajet</strong> → <strong>Automatizimet</strong> për të parë çfarë është konfiguruar për atë kanal.",
       "Cilësimet e kolonave të një tabele projekti, një dosje dokumentesh dhe cilësimet e emailit të një kutie postare ofrojnë aktivizuesit që u përkasin: ndryshim biletë, ndryshim dokumenti dhe email i marrë."
     ]
   },
@@ -49,8 +50,8 @@
     "title": "Programoni nga një bisedë",
     "items": [
       "Kërkoni çdo agjenti të bëjë diçka më vonë ose të përsëritet. Ai pyet për zonën tuaj kohore nëse nuk e di.",
-      "Kërkojini të dërgojë një mesazh të saktë në një kohë të caktuar — një kujtesë, një shënim për ekipin — dhe ai e ruan atë mesazh fjalë për fjalë.",
-      "Pyesni “çfarë keni programuar?” për t’i shfaqur, dhe kërkojini të anulojë një të tillë për ta ndaluar. Ata shfaqen edhe te aktivizuesit e tij."
+      "Për një kujtesë ose shënim ekipi, jepni tekstin e saktë, destinacionin, orën dhe zonën kohore. Për shembull, kërkojini të postojë “Ju lutemi dërgoni përditësimet tuaja” këtu çdo të premte në 15:00 Europe/London. Të gjithë në një kanal të përbashkët marrin të njëjtin postim në të njëjtën kohë.",
+      "Pyetni “çfarë ke planifikuar?” për të kontrolluar tekstin e ruajtur dhe dërgimin e radhës. Oraret shfaqen edhe te shkaktuesit e agjentit. Për të ndryshuar formulimin e një mesazhi të saktë, kërkojini agjentit ta anulojë dhe të ruajë zëvendësimin."
     ]
   },
   "manage": {
@@ -62,6 +63,22 @@
       "Në skedën <strong>Aktivizuesit</strong> të një agjenti, aktivizuesit aktivë shfaqen gjithmonë të gjithë, mbi ata të kryer. Lista e të kryerve ndahet në faqe; ndryshoni faqet në fund. Te <strong>Automatizimet</strong>, filtri <strong>E kryer</strong> i shfaq ato për gjithë ekipin.",
       "<strong>Fshi aktivizuesin</strong> e heq përgjithmonë. Një aktivizues që ka ekzekutuar tashmë nuk mund të fshihet; pezulloeni në vend të kësaj.",
       "Kur një orar ndalet vetë, faqja e tij thotë pse dhe çfarë të bëni. <strong>Ri-autorizo</strong> e nis sërish si ju, pasi të keni rregulluar shkakun."
+    ]
+  },
+  "history": {
+    "title": "Kontrolloni pse një shkaktues u ekzekutua ose jo",
+    "steps": [
+      "Hapni shkaktuesin sipas emrit. Për një orar ose interval, kontrolloni <strong>Ekzekutimi i radhës</strong>. Një shkaktues mund të jetë <strong>Aktiv</strong> edhe kur ekzekutimi i fundit dështoi, prandaj kontrolloni edhe rezultatin më të fundit.",
+      "Te <strong>Dërgimet e fundit</strong>, gjeni orën dhe burimin e përpjekjes. <strong>Dërguar</strong> do të thotë se një ekzekutim filloi. Kontrolloni statusin e ekzekutimit dhe bisedën e destinacionit për rezultatin. <strong>Dështoi</strong> në një dërgim do të thotë se ekzekutimi nuk mund të fillonte. <strong>Kapërcyer</strong> mund të nënkuptojë se nuk kishte asgjë për të bërë ose se ekzekutimi i mëparshëm ishte ende në vazhdim. Lexoni arsyen pranë rezultatit kur shfaqet.",
+      "Për një përpjekje më të vjetër, përdorni <strong>Faqja tjetër</strong> ose ndryshoni <strong>Artikuj për faqe</strong>. Nëse shkaktuesi kërkon vëmendje, ndiqni udhëzimet në faqen e tij para se ta provoni përsëri."
+    ]
+  },
+  "subscriptions": {
+    "title": "Merrni përditësimet e një agjenti me email",
+    "steps": [
+      "Në faqen e një agjenti të përbashkët, hapni <strong>Qasja</strong> dhe aktivizoni <strong>Më dërgo me email atë që dërgon</strong>. Ky çelës është i disponueshëm për agjentët që lejohen t’u dërgojnë email abonentëve.",
+      "Kur agjenti u dërgon një përditësim abonentëve, ai vjen nga adresa e emailit të vetë agjentit. Nëse përditësimi përdor materiale që jo të gjithë abonentët mund t’i lexojnë, agjenti kërkon një rishikim në bisedë para dërgimit.",
+      "Kthehuni te <strong>Qasja</strong> dhe çaktivizoni çelësin për të ndaluar përditësimet tuaja. Çdo anëtar i ekipit menaxhon abonimin e vet."
     ]
   },
   "words": {

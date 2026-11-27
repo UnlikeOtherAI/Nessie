@@ -33,12 +33,22 @@
         "Hapni <strong>Tabelat</strong> te Dokumentet dhe shtypni <strong>Importo</strong>, ose përdorni <strong>Bëje tabelë nga kjo</strong> te një skedar në Dokumente.",
         "Te <strong>Ku është lista?</strong>, zgjidhni <strong>Ngarko një skedar</strong> për një CSV ose Excel, ose <strong>Zgjidh nga Dokumentet</strong>. Për një skedar Excel me disa fletë, zgjidhni një te <strong>Cili fletë?</strong>.",
         "Te <strong>Kontrolloni kolonat</strong>, shikoni çdo kolonë: nëse përfshihet, emrin dhe llojin e saj, me tre vlera shembull. Nessie sugjeron një lloj nga vlerat dhe thotë pse, për shembull “Çdo vlerë është datë, prandaj mund të renditet sipas datës”. Ndryshoni çdo gjë që nuk është e saktë. <strong>Përfshi të gjitha</strong>, <strong>Mos përfshi asnjërën</strong> dhe <strong>Gjej një kolonë</strong> ndihmojnë me skedarët e gjerë. Nëse skedari nuk ka rresht titujsh, çaktivizoni <strong>Rreshti i parë përmban titujt</strong>. Rreshti i parë importohet atëherë si rresht, dhe kolonat quhen Kolona 1, Kolona 2 e kështu me radhë derisa t'i riemërtoni.",
-        "Jepni <strong>Emrin e tabelës</strong>, zgjidhni kush mund ta shohë dhe ta ndryshojë, dhe shtypni <strong>Importo</strong>.",
+        "Jepni <strong>Emrin e tabelës</strong>, zgjidhni kush mund ta shohë dhe ndryshojë dhe shtypni butonin <strong>Importo</strong> që tregon numrin e rreshtave. Kontrolloni audiencën e tabelës para se të importoni nga një dokument i kufizuar.",
         "Mund të largoheni nga faqja gjatë importit. Nëse humbni qasjen te ekipi, importi ndalet. Rreshtat e importuar tashmë mbeten në tabelë."
       ],
       "after": [
-        "Kur mbaron, Nessie thotë sa rreshta u importuan. Rreshtat me një vlerë që nuk u përshtat me kolonën e tyre anashkalohen: <strong>Shiko arsyen</strong> liston secilin me arsyen, dhe <strong>Shkarko rreshtat e anashkaluar</strong> ua jep si skedar për ta korrigjuar.",
-        "Për të shtuar rreshta në një tabelë ekzistuese, hapeni dhe zgjidhni <strong>Importo rreshta</strong> nga menuja <strong>Më shumë</strong>. Çdo kolonë e skedarit lidhet me një kolonë të tabelës, ose vendoset si <strong>Mos importo</strong> ose <strong>Kolonë e re</strong>."
+        "Kur importi të përfundojë, kontrolloni sa rreshta u importuan ose u kapërcyen, pastaj zgjidhni <strong>Hap tabelën</strong>."
+      ]
+    },
+    "retryImport": {
+      "title": "Rregulloni dhe riprovoni rreshtat e kapërcyer",
+      "steps": [
+        "Në rezultatin e importit, zgjidhni <strong>Shih pse</strong> për të kontrolluar cilat vlera nuk përshtateshin me kolonat. <strong>Shkarko rreshtat e kapërcyer</strong> ju jep gabimet e raportuara si CSV.",
+        "Korrigjoni regjistrat e kapërcyer në burimin tuaj. Ruani një skedar që përmban vetëm ata regjistra dhe titujt e kolonave. Rreshtat e importuar tashmë mbeten në tabelë.",
+        "Hapni tabelën dhe zgjidhni <strong>Më shumë</strong> → <strong>Importo rreshta</strong>. Kontrolloni në cilën kolonë të tabelës hyn secila kolonë burimi. Zgjidhni <strong>Mos importo</strong> për ta lënë një kolonë jashtë ose <strong>Kolonë e re</strong> për të shtuar një."
+      ],
+      "after": [
+        "Nëse rezultati tregon vetëm rreshtat e parë të kapërcyer, përdorni skedarin origjinal për të kontrolluar gabime të tjera para riprovimit."
       ]
     },
     "edit": {
