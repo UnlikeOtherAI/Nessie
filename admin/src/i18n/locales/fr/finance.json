@@ -25,7 +25,6 @@
     "exportHelp": "Enregistrez une copie figée des soldes, écritures, taux, données des relevés et liens sources de la période. Les créances et factures fournisseurs sont incluses si vous y avez accès. Le fichier indique les sections exclues.",
     "freezeExport": "Enregistrer une copie figée",
     "exportSaved": "Export enregistré. Choisissez CSV ou JSON pour le télécharger.",
-    "exportRetry": "Impossible d’enregistrer la clé de nouvelle tentative. Vérifiez que le navigateur autorise le stockage local, puis réessayez.",
     "exportFailed": "Impossible d’enregistrer ou de télécharger l’export. Réessayez.",
     "recentExports": "Exports figés récents pour cette période",
     "csv": "CSV",
@@ -264,7 +263,7 @@
     "voided": "Annulé",
     "receiptDetails": "Détails du reçu",
     "receiptMissing": "Ce reçu est introuvable.",
-    "duplicateReceipt": "Ce fichier figure déjà dans Reçus. Ouvrez le reçu enregistré pour modifier ses informations.",
+    "duplicateReceipt": "Ce fichier figure déjà dans Reçus.",
     "matchedReceipt": "Supprimez le rapprochement bancaire avant d’annuler ce reçu.",
     "receiptCurrency": "Choisissez un compte dans la même devise que le reçu.",
     "postReceiptHelp": "Enregistrez une dépense de {{amount}} sur le compte sélectionné.",
@@ -280,6 +279,11 @@
       "remove": "Supprimer la ligne",
       "quantity": "Quantité",
       "unitPrice": "Prix unitaire hors taxe",
+      "unitPriceLabel": "Prix unitaire",
+      "upgradeRequired": "Mettez Nessie à jour pour afficher ce reçu.",
+      "unitPriceIncludingTax": "Prix unitaire TTC",
+      "priceBasis": "Prix sur le reçu",
+      "price": { "exclusive": "Hors TVA", "inclusive": "TVA comprise" },
       "taxTreatment": "Traitement fiscal",
       "rate": "Taux de taxe (%)",
       "total": "Total des lignes {{amount}}",
@@ -304,6 +308,33 @@
       "linked": "Associé à une dépense enregistrée.",
       "locked": "Cette dépense appartient à une période de trésorerie clôturée. Rouvrez la période pour dissocier le justificatif."
     },
+    "receiptCategory": {
+      "title": "Catégorie de dépense",
+      "reading": "Lecture du reçu…",
+      "suggested": "Suggestion : {{category}}",
+      "use": "Utiliser {{category}}",
+      "choose": "Choisir une catégorie",
+      "chooseAnother": "Choisir une autre catégorie",
+      "change": "Changer de catégorie",
+      "save": "Enregistrer la catégorie",
+      "carried": "Elle sera appliquée à la dépense lorsque vous l’enregistrerez ou l’associerez.",
+      "noMatch": "Aucune de vos catégories ne correspond à ce reçu. Choisissez-en une.",
+      "unreadable": "Ce fichier n’a pas pu être lu. Choisissez vous-même une catégorie ou ajoutez une photo nette du reçu.",
+      "failed": "Aucune suggestion n’a pu être faite cette fois. Choisissez une catégorie ou demandez à nouveau.",
+      "again": "Suggérer à nouveau",
+      "noCategories": "Ajoutez une catégorie de dépense pour recevoir des suggestions pour vos reçus.",
+      "addCategories": "Ajouter des catégories",
+      "noModel": "Aucun modèle d’IA n’est configuré pour cette équipe, il n’y a donc pas de suggestion.",
+      "noPictures": "Le modèle d’IA de l’équipe ne peut pas lire les images, il n’y a donc pas de suggestion.",
+      "split": "Cette dépense est répartie entre plusieurs catégories. Modifiez-les sur la transaction.",
+      "amountDiffers": "Le fichier indique {{read}}, mais le reçu a été enregistré avec {{entered}}. Vérifiez le montant.",
+      "dateDiffers": "Le fichier est daté du {{read}}, mais le reçu a été enregistré au {{entered}}. Vérifiez la date.",
+      "source": "Choisie à partir de",
+      "fromSuggestion": "Suggestion"
+    },
+    "receiptFile": "Choisissez un fichier PDF, JPEG ou PNG de 5 Mio au maximum.",
+    "storageQuota": "L’espace de stockage de l’équipe est plein, le reçu n’a donc pas été enregistré. Libérez de l’espace ou demandez à un administrateur d’augmenter la limite, puis ajoutez-le à nouveau.",
+    "receiptCredits": "L’équipe n’a plus de crédits IA, aucune suggestion n’a donc été faite.",
     "receiptHistory": {
       "lines": "Lignes modifiées",
       "matched": "Association à une dépense enregistrée",
@@ -313,7 +344,8 @@
       "edited": "Informations précédentes",
       "posted": "Dépense enregistrée",
       "voided": "Reçu annulé",
-      "recordedAt": "Enregistré le"
+      "recordedAt": "Enregistré le",
+      "categorised": "Catégorie choisie"
     }
   },
   "invoicePresentation": {
@@ -1501,6 +1533,7 @@
     "reopened": "Rouvert"
   },
   "payables": {
+    "reviewUpdatedBill": "Vérifier la facture mise à jour",
     "actions": "Actions",
     "bills": "Factures fournisseurs",
     "billDetailsLabel": "Facture fournisseur",

@@ -17,10 +17,14 @@ import { LOCAL_BACK_PRIORITY, useLocalBack } from '../../../../navigation/LocalB
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
 import { Icon } from '../../../primitives/icons'
+import { AttachmentFileButton } from '../../../shared/AttachmentFileButton'
+import { useAttachmentViewer } from '../../../shared/AttachmentViewer'
 import { PageBody, PageFooter, Section } from '../../../shared/PageBody'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
+import { CashReceiptCategory } from './CashReceiptCategory'
 import { CashReceiptLines } from './CashReceiptLines'
+import { CashReceiptProposals } from './CashReceiptProposals'
 import { CashReceiptDetach, CashReceiptMatching } from './CashReceiptMatching'
 import { CashForm } from './CashForm'
 
@@ -35,26 +39,34 @@ function ReceiptFacts({ facts }: { facts: FinanceFact[] }) {
 
 export function CashReceiptDetail({ id }: { id: string }) {
   const { t, i18n } = useTranslation('finance')
+  const { t: tOperations } = useTranslation('operations')
+  const { t: tCommon } = useTranslation('common')
   const session = useOptionalAuthSession()
+  const { openAttachment, attachmentViewer } = useAttachmentViewer(session?.token ?? null)
   const { identity } = useFinancePageAdmission()
   const open = useOpenRoute()
   const [params, setParams] = useSearchParams()
   const parsedId = z.string().uuid().safeParse(id)
+  const proposal = z.string().uuid().safeParse(params.get('proposal'))
+  const proposalId = proposal.success ? proposal.data.toLowerCase() : undefined
   const page = z.coerce.number().int().min(1).max(1000000).catch(1).parse(params.get('page'))
   const query = useCashReceipt(id.toLowerCase(), page, parsedId.success)
   const detail = query.data
   const [editor, setEditor] = useState<{ action: ReceiptAction; receipt: FinanceCashReceiptDetail }>()
   const [review, setReview] = useState(false)
+  const [editingLines, setEditingLines] = useState(false)
   const [feedback, setFeedback] = useState('')
   useLocalBack({ id: 'cash-receipt-editor-' + id, active: Boolean(editor && detail), label: t('cash.receiptDetails'),
     priority: LOCAL_BACK_PRIORITY.columnBase, onBack: () => setEditor(undefined) })
   const actions = detail ? cashReceiptActions(detail) : []
   const facts = detail ? cashReceiptFacts(detail, i18n.language, t).slice(1) : []
-  const history = detail ? cashReceiptHistory(detail, i18n.language, t) : []
+  const history = detail ? cashReceiptHistory(detail, i18n.language, t,
+    tOperations('audit.actor'), tCommon('unknownUser')) : []
   const count = Math.ceil((detail?.historyTotal ?? 0) / FINANCE_RECEIPT_HISTORY_PAGE_SIZE)
   const stale = Boolean(editor && detail
     && (editor.receipt.revision !== detail.revision || !actions.includes(editor.action)))
-  const reviewing = Boolean(review && detail?.link && !detail.payableBill && detail.status === 'unposted' && cashReceiptLinesAgree(detail))
+  const canMatch = detail?.link && !detail.payableBill && detail.status === 'unposted' && cashReceiptLinesAgree(detail)
+  const reviewing = Boolean(review && canMatch)
   const movement = detail?.movement
   const matched = Boolean(movement?.matched)
   const dates = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeZone: 'UTC' })
@@ -62,7 +74,8 @@ export function CashReceiptDetail({ id }: { id: string }) {
   const openMovement = (id: string) => {
     if (query.canUse()) void open(cashPagePath('transactions') + '/' + id)
   }
-  const dataActions = !editor && detail ? actions.map((action, index) => ({
+  const headerActions = proposalId ? actions.filter(action => action !== 'postReceipt') : actions
+  const dataActions = !editor && !editingLines && detail ? headerActions.map((action, index) => ({
     id: action, label: t('cash.action.' + action), priority: 100 - index, primary: action === 'postReceipt',
     tone: action === 'voidReceipt' ? 'danger' as const : undefined,
     onSelect: () => { if (query.canUse()) { setFeedback(''); setEditor({ action, receipt: detail }) } },
@@ -100,12 +113,15 @@ export function CashReceiptDetail({ id }: { id: string }) {
       {editor ? <CashForm action={editor.action} receipt={editor.receipt} preferredCurrency={null}
         suspended={!detail || stale} canUse={canSubmit} onConflict={query.refetch}
         onCancel={() => setEditor(undefined)} onSaved={refresh} /> : null}
-      {detail?.link && !detail.payableBill && detail.status === 'unposted' && cashReceiptLinesAgree(detail) && !editor ? reviewing
+      {detail && canMatch && !editor && !editingLines ? reviewing
         ? <CashReceiptMatching source="receipt" id={detail.id} canUse={query.canUse}
           onCancel={() => setReview(false)} onSaved={refresh} />
         : <button type="button" className="admin-button admin-button-secondary self-start"
           onClick={() => { if (query.canUse()) setReview(true) }}>{t('cash.receiptMatch.findExpense')}</button> : null}
       {detail && !editor && !reviewing ? <>
+        {!editingLines ? <CashReceiptProposals key={identity + detail.id}
+          receiptId={detail.id} revision={detail.revision}
+          canPost={actions.includes('postReceipt')} proposalId={proposalId} onPosted={query.refetch} /> : null}
         {detail.payableBill ? <button type="button" className="admin-button admin-button-secondary self-start"
           onClick={() => {
             const bill = detail.payableBill
@@ -114,15 +130,21 @@ export function CashReceiptDetail({ id }: { id: string }) {
         <Section title={t('cash.receiptDetails')}>
           <ReceiptFacts facts={[{ label: t('cash.status'), value: t('cash.' + detail.status) }, ...facts]} />
         </Section>
-        <Section title={t('cash.original')}>
+      </> : null}
+      {detail ? <Section title={t('cash.original')}>
+        {detail.originalMime ? <AttachmentFileButton attachment={{
+          id: detail.id, filename: detail.filename, mime: detail.originalMime,
+          downloadPath: cashReceiptOriginalPath(detail.id), privateContent: true,
+        }} onOpen={attachment => { if (query.canUse()) openAttachment(attachment) }} /> :
           <div className="grid justify-items-start gap-2">
             <p className="break-all"><bdi>{detail.filename}</bdi></p>
             <button type="button" className="admin-button admin-button-secondary" onClick={download}>{t('cash.download')}</button>
-          </div>
-        </Section>
-      </> : null}
-      <CashReceiptLines key={identity + id} id={id} receipt={!editor && !reviewing ? detail : undefined}
+          </div>}
+      </Section> : null}
+      <CashReceiptCategory key={'category:' + identity + id} id={id} receipt={!editor && !reviewing && !editingLines ? detail : undefined}
         canUse={query.canUse} onSaved={refresh} />
+      <CashReceiptLines key={identity + id} id={id} receipt={!editor && !reviewing ? detail : undefined}
+        canUse={query.canUse} onSaved={refresh} onEditingChange={setEditingLines} />
       {detail && !editor && !reviewing ? <>
         {movement ? <Section title={t('cash.entry')}>
           <ReceiptFacts facts={[
@@ -139,7 +161,7 @@ export function CashReceiptDetail({ id }: { id: string }) {
           {movement.existing ? <p className="mt-3">{t(movement.locked ? 'cash.receiptMatch.locked' : 'cash.receiptMatch.linked')}</p> : null}
           {movement.existing && !movement.locked && detail.link ? <CashReceiptDetach receipt={detail}
             entryId={movement.id} canUse={query.canUse} onSaved={refresh} /> : null}
-          {matched && detail.write && !movement.existing ? <div className="mt-3 grid justify-items-start gap-2">
+          {matched && detail.void && !movement.existing ? <div className="mt-3 grid justify-items-start gap-2">
             <p>{t('cash.matchedReceipt')}</p>
             <button type="button" className="admin-button admin-button-secondary"
               onClick={() => { void open(cashPagePath('reconciliation')) }}>{t('cash.reconciliation')}</button>
@@ -155,6 +177,7 @@ export function CashReceiptDetail({ id }: { id: string }) {
         </Section> : null}
       </> : null}
     </PageBody>
+    {attachmentViewer}
     {detail && !editor && !reviewing && (count > 1 || page > 1) ? <PageFooter><PaginationFooter
       page={page - 1} pageSize={FINANCE_RECEIPT_HISTORY_PAGE_SIZE}
       pageCount={count} label={t('cash.receiptHistory.title')} showPageSize={false} canPrevious={page > 1} canNext={page < count}

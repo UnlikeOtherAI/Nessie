@@ -6,13 +6,35 @@ import { FinanceNativeTransportContextSchema, FinanceNativeTransportDocumentsSch
   FINANCE_NATIVE_API_BASE as Base } from '@nessie/schemas/finance-native-transport'
 import { FinanceNativeIssuerStateSchema, FinanceNativeRecoveredOperationSchema } from '@nessie/schemas/finance-native-operations'
 import { SettlementContextSchema, type FinanceNativeSettlementAdapter, type SettlementSnapshot } from './contracts'
-import { SettlementRefusal } from './attempts'
+import { SettlementRefusal, type SettlementFailure } from './attempts'
 
 const params = (snapshot: SettlementSnapshot) => new URLSearchParams(Object.entries(snapshot)
   .filter(([, value]) => value !== undefined).map(([key, value]) => [key, String(value)])).toString()
 type ReviewedBindings = Pick<FinanceNativeSettlementAdapter,
   'reviewFinanceNativeSettlement' | 'recordFinanceNativeSettlement'>
 const unavailable = (): never => { throw new SettlementRefusal('unavailable') }
+const refusals: Record<string, SettlementFailure> = {
+  ALLOCATION_CAPACITY_EXCEEDED: 'capacity', ALLOCATION_STALE_SEQUENCE: 'conflict',
+  ALLOCATION_ALREADY_REVERSED: 'conflict', ALLOCATION_SOURCE_KEY_CONFLICT: 'conflict',
+  ALLOCATION_RESULT_ID_CONFLICT: 'conflict', ALLOCATION_INVALID_EFFECTIVE_DATE: 'invalid',
+  ALLOCATION_INVALID_HISTORY: 'historical', ALLOCATION_HISTORY_UNAVAILABLE: 'historical',
+  ALLOCATION_SOURCE_NOT_FOUND: 'source', ALLOCATION_INCOMPATIBLE_SCOPE: 'source',
+  ALLOCATION_EVIDENCE_UNAVAILABLE: 'source', SETTLEMENT_SOURCE_COLLISION: 'conflict',
+  SETTLEMENT_SETTLEMENT_COLLISION: 'conflict', SETTLEMENT_CURRENCY_UNSUPPORTED: 'invalid',
+  SETTLEMENT_RECEIVED_DATE_INVALID: 'invalid', SETTLEMENT_SOURCE_CHANGED: 'source',
+  SETTLEMENT_SOURCE_UNAVAILABLE: 'source', SETTLEMENT_SOURCE_RETENTION_UNAVAILABLE: 'source',
+  STALE_ISSUER: 'conflict',
+}
+/** The kernel replays a committed key before raising any of these, so each proves nothing was recorded. */
+const recording = async <T,>(work: Promise<T>): Promise<T> => {
+  try { return await work }
+  catch (error) {
+    const reason = error instanceof ApiClientError && (error.status === 409 || error.status === 404)
+      ? refusals[error.code?.replace(/^FINANCE_NATIVE_/, '') ?? ''] : undefined
+    if (reason) throw new SettlementRefusal(reason)
+    throw error
+  }
+}
 export const createFinanceNativeSettlementApiAdapter = (api: ApiClient,
   reviewed?: ReviewedBindings, readCapabilities?: () => Promise<unknown>): FinanceNativeSettlementAdapter => ({
   context: async () => {
@@ -47,11 +69,11 @@ export const createFinanceNativeSettlementApiAdapter = (api: ApiClient,
     reviewed ? reviewed.reviewFinanceNativeSettlement(input)
       : FinanceNativeSettlementReviewSchema.parse(await api.post(Base + '/settlements/review', input)),
   recordFinanceNativeSettlement: async input =>
-    reviewed ? reviewed.recordFinanceNativeSettlement(input)
-      : FinanceNativeMutationResultSchema.parse(await api.post(Base + '/settlements', input)),
-  allocateFinanceNativeSource: input => api.post(Base + '/allocations', input),
-  reverseFinanceNativeAllocation: input => api.post(Base + '/allocations/reverse', input),
-  recordFinanceNativeRefund: input => api.post(Base + '/refunds', input),
+    reviewed ? recording(reviewed.recordFinanceNativeSettlement(input))
+      : FinanceNativeMutationResultSchema.parse(await recording(api.post(Base + '/settlements', input))),
+  allocateFinanceNativeSource: input => recording(api.post(Base + '/allocations', input)),
+  reverseFinanceNativeAllocation: input => recording(api.post(Base + '/allocations/reverse', input)),
+  recordFinanceNativeRefund: input => recording(api.post(Base + '/refunds', input)),
   recoverFinanceNativeOperation: async ({ key, ...query }) => FinanceNativeRecoveredOperationSchema.parse(
     await api.get(Base + '/operations/' + encodeURIComponent(key) + '?' + new URLSearchParams(query))),
 })

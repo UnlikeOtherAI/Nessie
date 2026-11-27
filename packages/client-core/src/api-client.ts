@@ -18,7 +18,7 @@ export type ApiClient = {
   // `body` exists for the one DELETE that says why: removing a ticket file
   // carries an optional reason (`RemoveTaskAttachmentBody`).
   delete: <TData>(path: string, body?: unknown, options?: { signal?: AbortSignal }) => Promise<TData>
-  get: <TData>(path: string, schema?: ApiResponseDataSchema<TData>) => Promise<TData>
+  get: <TData>(path: string, schema?: ApiResponseDataSchema<TData>, headers?: Record<string, string>) => Promise<TData>
   /**
    * A GET that keeps the response envelope instead of unwrapping it, for a
    * paged list: `meta` is where the cursors and the total live, and `get`
@@ -263,7 +263,7 @@ export const createApiClient = ({
         body: body === undefined ? undefined : JSON.stringify(body),
         ...(options?.signal ? { signal: options.signal } : {}),
       }),
-    get: (path, schema) => request(path, { method: 'GET' }, schema),
+    get: (path, schema, headers) => request(path, { method: 'GET', ...(headers ? { headers } : {}) }, schema),
     patch: (path, body, headers, schema) =>
       request(path, {
         method: 'PATCH',

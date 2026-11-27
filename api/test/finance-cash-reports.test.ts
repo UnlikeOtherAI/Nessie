@@ -13,6 +13,7 @@ import { registerFinanceCashReportRoutes } from '../src/routes/finance-cash-repo
 import type { RouteDeps } from '../src/routes/types.js'
 import { createPolicyRule, deletePolicyRule } from '../src/services/policy-rules.js'
 import { admitLocalFinanceHuman } from './finance-authority.fixture.js'
+import { fenceTransactionBoundary } from './finance-native-commit-fence.fixture.js'
 
 test('report selection rejects backwards periods and protects spreadsheet labels', () => {
   assert.equal(FinanceCashReportQuerySchema.safeParse({ since: '2024-01-01', until: '2023-12-31' }).success, false)
@@ -135,25 +136,53 @@ test('complete cash reports, exact currency exclusions, frozen bytes and private
     assert.equal(csv.body, before)
     assert.deepEqual((await download(first.resultId, 'json')).json(), document)
     const nativeLedgerId = randomUUID()
-    await db.financeNativeLedger.create({ data: { id: nativeLedgerId, ...scope } })
     const grantReceivableReads = (teamId: string) =>
       Promise.all((['finance_invoice', 'finance_credit', 'finance_settlement'] as const).map(resourceType =>
         createPolicyRule(db, { organizationId: org.id, scope: 'team', scopeId: teamId,
           action: 'view', resourceType, effect: 'allow', createdBy: user.id,
           bindings: [{ actorType: 'user', actorId: user.id }] })))
     const permissions = await grantReceivableReads(team.id)
-    const richer = await app.inject({ method: 'POST', url: basePath + '/exports',
+    const saveExport = (exportKey: string) => app.inject({ method: 'POST', url: basePath + '/exports',
       headers: { origin: 'https://nessie.test', 'content-type': 'application/json' },
-      payload: { key: randomUUID(), command: period } })
+      payload: { key: exportKey, command: period } })
+    const noLedgerKey = randomUUID()
+    const noLedger = await saveExport(noLedgerKey)
+    assert.equal(noLedger.statusCode, 200, noLedger.body)
+    const noLedgerId = noLedger.json().data.resultId
+    const noLedgerDownload = await download(noLedgerId, 'json')
+    assert.equal(noLedgerDownload.statusCode, 200, noLedgerDownload.body.slice(0, 200))
+    assert.deepEqual(noLedgerDownload.json().excludedSections[0], { section: 'receivables', reason: 'no_native_ledger' })
+
+    await db.financeNativeLedger.create({ data: { id: nativeLedgerId, ...scope } })
+    const richerKey = randomUUID()
+    const richer = await saveExport(richerKey)
     assert.equal(richer.statusCode, 200, richer.body)
     const richerId = richer.json().data.resultId
+    assert.equal((await saveExport(richerKey)).json().data.resultId, richerId)
     const readable = await download(richerId, 'json')
     assert.equal(readable.statusCode, 200, readable.body.slice(0, 200))
     assert.equal(readable.json().receivables.ledgerId, nativeLedgerId)
-    await deletePolicyRule(db, permissions[0]!.id, org.id)
+    let revoked = false
+    const revokingDb = fenceTransactionBoundary(db, { afterCommit: async () => {
+      if (revoked) return
+      await deletePolicyRule(db, permissions[0]!.id, org.id)
+      revoked = true
+    } })
+    const heldHistory = await readCashReport(revokingDb, actor, scope, period, { page: 1 })
+    assert.equal(revoked, true)
+    assert.deepEqual(heldHistory.exports.map(item => item.id), [first.resultId])
     const denied = await download(richerId, 'json')
     assert.equal(denied.statusCode, 404, denied.body)
     assert.doesNotMatch(denied.body, new RegExp(nativeLedgerId))
+    assert.equal((await download(noLedgerId, 'json')).statusCode, 404)
+    for (const key of [richerKey, noLedgerKey]) {
+      const retry = await saveExport(key)
+      assert.equal(retry.statusCode, 404, retry.body)
+      assert.doesNotMatch(retry.body, new RegExp(richerId + '|' + noLedgerId))
+    }
+    const current = await readCashReport(db, actor, scope, period, { page: 1 })
+    assert.deepEqual(current.exports.map(item => item.id), [first.resultId])
+    assert.equal((await saveExport(freezeKey)).json().data.resultId, first.resultId)
     assert.equal((await download(first.resultId, 'csv')).body, before)
 
     const receivableTeam = await db.team.create({ data: { projectId: project.id } })

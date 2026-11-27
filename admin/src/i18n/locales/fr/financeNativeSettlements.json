@@ -101,6 +101,7 @@
     "absent": "Aucun enregistrement confirmé n’a été trouvé pour cette tentative exacte. Elle est conservée ; un nouvel essai n’est possible que si l’enregistrement est admis.",
     "unknown": "Le résultat est inconnu. La tentative initiale est conservée ; vérifiez son résultat avant toute autre action.",
     "conflict": "L’historique enregistré a changé. Actualisez-le et vérifiez une nouvelle intention. La tentative refusée reste dans l’historique.",
+    "capacity": "Le montant dépasse ce qui est disponible depuis cette source ou ce qui reste dû sur la facture. Vérifiez les montants et un nouvel enregistrement. La tentative refusée reste dans l’historique.",
     "source": "La source ou destination initiale est indisponible ou a changé. Rétablissez l’accès et actualisez ; aucune source de remplacement n’a été choisie.",
     "historical": "La situation historique n’a pas pu être admise. Vérifiez les dates et les preuves initiales ; aucun solde n’est supposé.",
     "effectsUnavailable": "Les actions d’enregistrement sont indisponibles pour ce livre. L’historique existant reste en lecture seule.",

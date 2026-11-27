@@ -62,7 +62,8 @@ export function scheduleDetailModel(page: FinanceCashPage, locale: string, t: Ca
     { label: t('cash.schedule.timeZone'), value: row.schedule.timeZone },
     ...(row.schedule.nextDates.length ? [{ label: t('cash.schedule.occurrences'), value: row.schedule.nextDates.map(date).join(' · ') }] : []),
     ...(row.schedule.endsOn ? [{ label: t('cash.endsOn'), value: date(row.schedule.endsOn) }] : []),
-    ...(row.schedule.remaining !== null ? [{ label: t('cash.schedule.remaining'), value: new Intl.NumberFormat(locale).format(row.schedule.remaining) }] : []),
+    // A cancelled or finished schedule has no occurrences left to run.
+    ...(row.schedule.remaining !== null && row.nextDate ? [{ label: t('cash.schedule.remaining'), value: new Intl.NumberFormat(locale).format(row.schedule.remaining) }] : []),
   ] }
   return { row, history, facts, actions: scheduleActions(row, page.write, t),
     transactionPaths: Object.fromEntries(page.scheduleHistory.rows.flatMap(item => item.entryId

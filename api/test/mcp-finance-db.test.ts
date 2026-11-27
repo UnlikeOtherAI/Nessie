@@ -159,9 +159,13 @@ dbTest('Finance over the real MCP endpoint: reads, preparation, person steps and
       const key = randomUUID()
       const command = { action: 'postReceipt', receiptId, expectedRevision: 2, accountId, date: '2026-11-21' }
       const handoff = await refused('nessie_finance_cash_save', { key, command }, 'FINANCE_PERSON_REQUIRED')
-      assert.deepEqual([handoff.performed, handoff.handoff, handoff.key], [false, 'navigation_only', key])
-      assert.deepEqual([handoff.review.status, handoff.review.revision], ['unposted', 2])
-      assert.match(handoff.page, new RegExp('/finance/live/cash/receipts/' + receiptId + '$'))
+      const proposal = handoff.proposal
+      assert.deepEqual([handoff.performed, handoff.handoff, proposal.key], [false, 'approval', key])
+      assert.equal(proposal.status, 'pending')
+      assert.equal(proposal.review.revision, 2)
+      const page = new URL(handoff.page, fixture.adminOrigin)
+      assert.equal(page.pathname, `/finance/live/cash/receipts/${receiptId}`)
+      assert.equal(page.searchParams.get('proposal'), proposal.id)
       assert.equal(await prisma.financeCashEntry.count({ where: { receiptId } }), 0)
       assert.equal((await ok('nessie_finance_change_get', { key })).committed, false)
       for (const personCommand of [
@@ -170,7 +174,8 @@ dbTest('Finance over the real MCP endpoint: reads, preparation, person steps and
         { action: 'account', name: 'Second', date: '2026-11-01', opening: { currency: 'GBP', amount: '5.00' } },
       ]) await refused('nessie_finance_cash_save', { key: randomUUID(), command: personCommand },
         'FINANCE_PERSON_REQUIRED')
-      const completed = await person('POST', '/api/finance/cash', { key: randomUUID(), command })
+      const completed = await person('POST', `/api/finance/proposals/${proposal.id}/decision`,
+        { decision: 'approved', intentHash: proposal.intentHash })
       assert.equal(completed.status, 200, JSON.stringify(completed.body))
       const after = await ok('nessie_finance_receipt_get', { receiptId })
       assert.equal(after.status, 'posted')

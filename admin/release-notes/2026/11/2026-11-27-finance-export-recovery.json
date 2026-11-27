@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "title": "Reliable Finance exports and saves",
+  "changes": [
+    "Freezing a report export now saves the current figures every time, even after an earlier attempt lost its connection.",
+    "A saved transaction, scheduled entry or template is no longer reported as failed when the page refreshes while it saves.",
+    "Report dates you are typing stay in place when the page refreshes.",
+    "Download errors clear after a successful retry, and numbered invoice files save from the phone app.",
+    "Each schedule week shows its last included day, and cancelled schedules no longer list entries as remaining."
+  ]
+}

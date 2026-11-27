@@ -1,21 +1,40 @@
 # Live expense receipts
 
 Open **Finance → Receipts** for the selected team. **Add receipt** accepts a PDF,
-JPEG or PNG and requires the amount shown on the receipt. Open the saved row to
-download the original or correct its details. **Record expense** uses the saved
+JPEG or PNG and requires the amount shown on the receipt. Open the saved row and
+select the original to preview or download it. **Record expense** uses the saved
 amount and currency, and asks for the account and date the payment occurred.
 Open the expense in Transactions from the receipt, or open the receipt from its
 transaction.
 
 For itemised evidence, open **Line items** and choose **Add receipt line**.
-Enter the description, quantity, unit price before tax and the tax treatment
-shown on the original. For **Standard VAT**, include the rate. Save the lines
-and compare their total with the receipt. A mismatch prevents recording or
-linking an expense until you correct the lines or receipt amount. Earlier
+Enter the description, quantity, unit price and tax treatment shown on the
+original. For **Standard VAT**, include the rate. If the printed unit price
+includes VAT, choose **Including VAT** and enter that price. Save or discard
+changes to the lines before recording or linking the expense. A mismatch
+prevents recording or linking an expense until you correct the lines or
+receipt amount. Earlier
 line revisions and the uploaded original remain available.
 
-If a file was already saved with different details, choose **Open kept receipt**
-to inspect its original and edit its details if it is still unposted.
+If you already uploaded a file with different details, choose **Open kept receipt**
+to inspect its original and edit its details if it is still unposted. A file
+saved by someone else, or without a recorded uploader, returns a duplicate
+notice without a receipt link.
+
+## Receipt access and history
+
+An administrator with access to **Access rules** selects the team and opens
+**Admin → Advanced → Access rules**. Under **Team cash book**,
+grant **View** to everyone who needs the receipt workflow. Add **Edit** for
+uploading receipts and editing their details or lines. Add **Create** for recording
+an expense, **Link** for matching or unmatching a receipt against an existing expense,
+and **Revoke** for voiding a receipt. A team can grant Edit to a person who captures
+receipts and Create to someone who reviews and posts them. Review existing Create grants
+and add Edit or Revoke explicitly where those people still need the corresponding actions.
+
+New receipt history events identify the person who acted. Display names are resolved
+from the selected team's current directory. The event keeps the person's stable reference.
+Earlier events may have no recorded actor.
 
 If the payment is already in **Transactions**, open the receipt and select
 **Find an existing expense**, or open the transaction and select **Find a
@@ -36,7 +55,74 @@ original, prior details and both entries remain available. A voided original
 can be uploaded again with corrected details. Voiding an unposted receipt
 changes its status without creating a ledger entry.
 
+## Originals and storage
+
+An uploaded original is stored through `FileService`, so it counts against the
+team's storage quota and writes the storage usage ledger. The receipt, its
+history, the retry key and the stored file commit together; a refused upload
+keeps nothing and can be sent again with the same key. A full quota answers
+`FINANCE_CASH_STORAGE_QUOTA` (HTTP 413) and the form says so. Re-uploading the
+same file stores nothing new: duplicate detection compares the hash of the
+uploaded bytes. Only the Finance routes serve a receipt's file; the shared
+attachment doors refuse it and it cannot be linked elsewhere.
+
+As for every upload, an organisation that strips image metadata (the default)
+stores a photo without its EXIF and location data. The download is that stored
+copy, checked against its own digest. Receipts saved before this change keep
+their original bytes in the cash book and are read from there; they are not
+copied into file storage and do not count against the quota.
+
+## Expense category
+
+The receipt's **Expense category** section proposes one of the team's active
+expense categories. A person accepts it, chooses another or removes it. Before
+an expense exists the choice is kept on the receipt and is carried to the
+expense when it is recorded or linked. A category the expense already has is
+never replaced, and one archived since it was chosen is not carried. Once there
+is an expense, the section reads and writes that transaction's classification
+and keeps its tags; a split across categories is edited on the transaction.
+Every decision joins **Receipt history** with whether it was the suggested one.
+
+Opening an uncategorised receipt asks for a reading, for people who may change
+the cash book. `GET /api/finance/cash/receipts/:id/category` never calls a
+model; `POST …/category-suggestion` does, through `resolveOrganisationModel`
+(the `medium` level under the team's residency) and the organisation-paid
+`organisationChatJson` call, so usage joins the token ledger as
+`finance-receipt-category` and a Ledger route admits funding before dispatch.
+One answer is kept per input: the original's hash, the description, the
+supplier, the active categories and the model. Reopening shows the saved answer
+without another call. A failed call is asked again only by **Suggest again**,
+and a request abandoned for three minutes is taken over by the next one.
+
+The model receives the description, supplier, category names and either the
+picture or the text of the PDF's first five pages. It receives no record ids and
+no entered date or amount, so what it says it read can be compared with them.
+Pages without text use the Ledger OCR service where the deployment has one. The
+answer stays on the receipt for people with `finance_cash` view; no agent read
+of cash records is enabled by this.
+
+| State | What the person sees |
+| --- | --- |
+| No expense category | Add one, with a doorway to Preferences |
+| No model credential or no model for the team's place | Choose manually |
+| A picture and a model whose connector takes no images | Choose manually |
+| Scanned, encrypted or damaged file with no readable text | Choose manually |
+| The model matches none of the categories | Choose manually |
+| The call fails or answers in the wrong shape | Choose manually or ask again |
+| No credits left | Nothing is saved; choose manually |
+| Contents that are not the claimed file type | The upload names the file |
+
+A connector that accepts images does not prove the model behind it reads them.
+An OpenAI-compatible text-only model answers with an error or an unreadable
+receipt, which the person sees as one of the states above.
+
 ## Focused checks
+
+The receipt detail route accepts `X-Nessie-Finance-Receipt-Detail: 2` for the
+original's media type, tax-inclusive lines and their history. Without the header,
+the response uses the original strict contract. If the current lines or
+requested history include a tax-inclusive price, the original contract returns
+`FINANCE_CASH_RECEIPT_UPGRADE_REQUIRED` with HTTP 426.
 
 Set `DATABASE_URL` to a disposable migrated database with `clients_finance` in
 its name and export `TZ=UTC`. Run the focused suite.
@@ -46,11 +132,21 @@ pnpm exec turbo run test:finance-cash --filter=@nessie/api --concurrency=2
 ```
 
 The receipt route case covers the actual download response bytes, selected-team
-isolation, view-only policy, currency precision, command replay, duplicate
-originals, stale edits, bank match refusal, and compensating entries. Link and
+isolation, view-only policy, separate capture and posting grants, actor history,
+currency precision, command replay, private duplicate references, stale edits,
+bank match refusal, and compensating entries. Link and
 unlink assertions cover both candidate directions, link replay, stale revisions,
 competing receipts, supplier and currency conflicts, transfer and reversal
 exclusion, closed bank periods, and retained bank matches and original bytes.
+
+The category cases use a local stand-in for the provider's chat endpoint. They
+cover what is sent, one call per input, accept, correct, carry, roles and each
+state above. They show nothing about what a real model reads. For that, run the
+[Finance journey](finance-postgres-journey.md) with `NESSIE_MODEL_PROVIDER`,
+`NESSIE_MODEL_BASE_URL`, `NESSIE_MODEL_NAME` and `NESSIE_MODEL_API_KEY` naming
+a real model, and upload a text PDF and a receipt photo.
+`pnpm exec turbo run test:finance-cash --filter=@nessie/admin` covers the shared
+presentation model.
 
 In a desktop and phone browser, select a team with cash-book write access.
 Upload a sample file, edit its reference, download the original, then record the

@@ -1126,7 +1126,8 @@
     "search": "Tickets suchen…",
     "loading": "Tickets werden geladen…",
     "error": "Die Tickets konnten nicht geladen werden.",
-    "closedEpic": "Dieses Epic ist geschlossen und nimmt keine neuen Tickets auf."
+    "closedEpic": "Dieses Epic ist geschlossen und nimmt keine neuen Tickets auf.",
+    "typeToSearch": "Zum Suchen mindestens zwei Zeichen eingeben."
   },
   "taskHierarchy": {
     "parentNotFound": "Dieses Epic kann das Ticket nicht aufnehmen: Es existiert vielleicht nicht mehr, oder Sie können es nicht öffnen.",

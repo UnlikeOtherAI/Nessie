@@ -35,10 +35,11 @@ dbTest('signed UOA current member discovers independent actions and configures w
   assert.ok(!context.admittedActions.some(pair => pair.resourceType === 'finance_issuer' && pair.action === 'view'))
   assert.equal(context.effects, 'unavailable')
   // The shared authority fixture validates the real RSA-signed UOA assertions, original assurance and active team.
-  assert.ok(f.human.state.signedRequests > 0)
+  const discoveryRequests = f.human.state.signedRequests - beforeRequests
+  assert.ok(discoveryRequests > 0 && discoveryRequests <= 4, `Signed entitlement requests: ${discoveryRequests}`)
   const configured = await app.inject({ method: 'PUT', url: '/api/finance/native/issuer', headers, payload: f.setup })
   assert.equal(configured.statusCode, 200)
-  assert.ok(f.human.state.signedRequests > beforeRequests, 'writes prepare fresh signed UOA authority')
+  assert.ok(f.human.state.signedRequests > beforeRequests + discoveryRequests, 'writes prepare fresh signed UOA authority')
   const first = FinanceNativeMutationResultSchema.parse(configured.json().data)
   const replay = await app.inject({ method: 'PUT', url: '/api/finance/native/issuer', headers, payload: f.setup })
   assert.deepEqual(replay.json().data, { receipt: first.receipt, replayed: true })
