@@ -3,7 +3,7 @@
     "title": "À quoi cela sert",
     "text": [
       "Deux moyens d’écrire à de nombreux clients sans que personne ne tape quarante fois le même message. Un <strong>lot de prospection</strong> est un message court adressé à toutes les personnes d’une liste de contacts, sur un seul canal de SMS ou d’e-mail, vérifié et envoyé une fois. La <strong>Boîte d’envoi</strong> contient les messages qu’un agent a rédigés pour chaque personne, comme une présentation pour chaque café qu’il a trouvé, et vous les vérifiez un par un.",
-      "Rien ne part tant qu’une personne n’appuie pas sur Envoyer ou ne le planifie. Pour un e-mail soigné destiné à une liste entière, utilisez plutôt une <newsletters>newsletter</newsletters>."
+      "Une personne examine et envoie ou planifie chaque lot ou message Outbox dans Clients. Pour un e-mail conçu pour une liste complète, utilisez un <newsletters>newsletter</newsletters>."
     ]
   },
   "where": {
@@ -19,9 +19,10 @@
   "before": {
     "title": "Avant de commencer",
     "items": [
-      "Un canal de SMS ou d’e-mail relié à Clients, et l’autorisation d’y répondre. Voir <channels>Canaux clients</channels>.",
+      "Un canal texte ou e-mail actif dans votre équipe sélectionnée. Pour envoyer, vous avez besoin de permission de répondre ou de gérer ce canal. Voir <channels>Customer channels</channels>.",
+      "Les gestionnaires de canal et les propriétaires ou administrateurs d’organisation peuvent configurer les lots et modifier les modèles. Les membres de l’équipe peuvent les lire. L’envoi nécessite toujours l’accès au canal.",
       "Une liste de contacts avec les personnes que vous souhaitez joindre. Voir <lists>Contacts et CRM</lists>.",
-      "Pour les messages de prospection, un consentement confirmé sur la fiche de chaque personne. Les personnes qui n’en ont pas sont laissées de côté à votre place."
+      "Pour les messages marketing, le consentement confirmé sur chaque enregistrement de personne. Les personnes sans consentement sont exclues. Pour traduire un lot, votre équipe doit avoir la traduction configurée."
     ]
   },
   "batch": {
@@ -31,7 +32,7 @@
       "Donnez-lui un <strong>Nom</strong>. Seule votre équipe le voit.",
       "Sous <strong>Envoyer depuis</strong>, choisissez le canal, et sous <strong>À</strong>, la liste de contacts.",
       "Choisissez la <strong>Finalité</strong>. <strong>Marketing</strong> ne touche que les personnes dont le consentement à la prospection est confirmé. <strong>Service</strong> sert à informer de quelque chose dont les personnes ont besoin, comme une fermeture, et n’atteint jamais une personne qui a répondu STOP.",
-      "Choisissez un modèle approuvé, ou sélectionnez <strong>Rédiger mon propre message</strong> et écrivez-le. Un e-mail exige aussi un <strong>Objet</strong>. Ajoutez un champ, comme le prénom, et chaque personne reçoit le sien.",
+      "Choisissez un modèle, ou choisissez <strong>Écrire mon propre message</strong>. Un e-mail a aussi besoin d’un <strong>Objet</strong>. Ajoutez un champ comme le prénom pour personnaliser le message. Une personne sans un champ requis est exclue.",
       "Appuyez sur <strong>Créer le brouillon</strong>. La page du lot s’ouvre et enregistre chaque modification au fur et à mesure.",
       "Pour joindre chacun dans sa propre langue, activez <strong>Traduire pour chaque personne</strong>. Sous <strong>Quand</strong>, choisissez <strong>Dès que j’appuie sur Envoyer</strong> ou <strong>À une heure que je choisis</strong>.",
       "Appuyez sur <strong>Examiner…</strong>. Nessie lit la liste et affiche qui le reçoit, qui ne le reçoit pas et pourquoi, un exemple dans chaque langue, ainsi que le coût estimé.",
@@ -45,11 +46,20 @@
       "caption": "Examiner montre exactement ce que dira chaque langue, et qui est laissé de côté, avant tout envoi."
     }
   },
+  "approval": {
+    "title": "Approuver un lot proposé par un agent",
+    "steps": [
+      "Si l’agent propose un lot, le gestionnaire de canal choisi pour l’approuver reçoit une carte dans la conversation ou dans sa conversation <strong>Assistant personnel</strong> s’il ne peut pas ouvrir cette salle.",
+      "Ouvrez la carte en tant que ce gestionnaire. Attendez que le public se charge, puis vérifiez la formulation, les exemples et qui le recevra. Appuyez sur <strong>Envoyer</strong> pour approuver le lot examiné, ou <strong>Annuler</strong> pour le rejeter.",
+      "Si la liste ou le brouillon a changé, examinez la version actuelle avant l’envoi. Ouvrez le lot depuis la carte résolue pour vérifier la livraison. Si la carte indique que le lot examiné n’a pas pu être envoyé, ouvrez le lot et réexaminez-le."
+    ]
+  },
   "delivery": {
     "title": "Suivre un lot pendant son envoi",
     "text": [
       "Ouvrez le lot depuis <strong>Lots</strong>. La page compte ce qui a été envoyé, ce qui a reçu une réponse, ce qui a échoué, ce qui n’a pas été envoyé et ce qui n’est pas confirmé ; <strong>Destinataires</strong> liste chaque personne avec ce qui s’est passé. <strong>Afficher les destinataires</strong> restreint la liste, et une ligne ouvre la conversation de cette personne.",
-      "Si l’envoi s’arrête — par exemple, crédit SMS insuffisant —, la page indique pourquoi. Corrigez le problème et appuyez sur <strong>Reprendre</strong>. Une pause due à la limite d’un fournisseur reprend d’elle-même. Pour arrêter un lot, ouvrez <strong>Plus</strong> › <strong>Arrêter l’envoi</strong> ; les messages déjà envoyés ne peuvent pas être rappelés."
+      "Si le crédit SMS est épuisé, utilisez <strong>Recharger</strong> et appuyez sur <strong>Reprendre</strong>. Si l’expéditeur d’origine a perdu l’accès, quelqu’un qui peut envoyer depuis le canal peut appuyer sur <strong>Reprendre</strong>. La page montre le temps de nouvelle tentative lorsque le fournisseur demande à Nessie de ralentir ou lorsque le canal est temporairement indisponible.",
+      "Pour arrêter un lot déjà en cours d’envoi, choisissez <strong>Plus</strong> › <strong>Arrêter l’envoi</strong>. Les messages déjà remis au fournisseur peuvent encore se terminer. Pour arrêter un lot planifié avant son démarrage, choisissez <strong>Plus</strong> › <strong>Annuler le lot</strong>. Créez un nouveau lot si vous voulez envoyer une formulation différente."
     ]
   },
   "templates": {
@@ -68,7 +78,7 @@
   "outbox": {
     "title": "Vérifier ce qu’un agent a préparé",
     "steps": [
-      "Demandez à un responsable du canal d’ajouter l’agent de votre équipe au canal de SMS ou d’e-mail avec <strong>Sur demande</strong>. Dans une conversation avec cet agent, demandez-lui de préparer des messages à vérifier au lieu de les envoyer.",
+      "Faites ajouter votre agent partagé au canal e-mail par un gestionnaire de canal avec <strong>Sur demande</strong> ou au canal SMS avec <strong>Aide sur demande</strong>. Dans une conversation avec cet agent, demandez-lui de préparer des messages pour examen.",
       "L’agent publie une carte indiquant combien de messages il a préparés. Appuyez sur <strong>Vérifier dans la Boîte d’envoi</strong>, ou ouvrez <strong>Clients</strong> › <strong>Boîte d’envoi</strong> › <strong>À vérifier</strong>.",
       "Ouvrez un message. Le message vient en premier, avec son destinataire et son expéditeur. En dessous, <strong>Pourquoi ce message</strong> indique pourquoi l’agent l’a choisi, ce qu’il a trouvé et les éléments de preuve.",
       "Vous avez fini avec une partie du raisonnement ? Appuyez sur son titre pour la replier. Elle reste repliée pour chaque message que vous ouvrez sur cet appareil ; appuyez de nouveau pour la déplier.",
@@ -89,6 +99,17 @@
       "caption": "Chaque message préparé porte les raisons et les preuves de l’agent, pour que vous puissiez décider rapidement."
     }
   },
+  "followUp": {
+    "title": "Préparer une réponse dans l’Outbox",
+    "steps": [
+      "Ouvrez la conversation du client dans <strong>Clients</strong>. Sélectionnez le canal de réponse e-mail ou SMS et écrivez votre réponse.",
+      "Pour une conversation éligible, appuyez sur <strong>Préparer dans Outbox</strong>. Cela ouvre le brouillon dans <strong>À examiner</strong>, où vous pouvez le vérifier avant l’envoi.",
+      "Si Nessie indique que le brouillon peut déjà exister, appuyez sur <strong>Vérifier le brouillon préparé</strong>. Si la conversation a changé, lisez le dernier message et vérifiez votre réponse avant de réessayer."
+    ],
+    "after": [
+      "Si le bouton est indisponible, vérifiez que vous avez écrit une réponse, rempli tous les champs du modèle et supprimé toute pièce jointe."
+    ]
+  },
   "words": {
     "title": "Le sens des termes",
     "terms": [
@@ -102,7 +123,7 @@
       },
       {
         "term": "Planifié",
-        "meaning": "Le lot part à l’heure indiquée. Annulez-le pour modifier quoi que ce soit."
+        "meaning": "Le lot part à l’heure affichée. L’annulation met fin à ce lot."
       },
       {
         "term": "Envoi en cours",
@@ -135,7 +156,6 @@
     "items": [
       "Un lot atteint au plus 500 personnes, et personne ne reçoit plus d’un lot en 24 heures.",
       "Les SMS de prospection reçoivent une mention de désinscription, et les e-mails de prospection un lien de désabonnement, ajoutés pour vous.",
-      "Lorsqu’un agent propose un lot, un responsable de ce canal l’approuve depuis la carte dans sa conversation.",
       "Vous pouvez configurer des lots WhatsApp et faire approuver leurs modèles, mais les lots WhatsApp ne sont pas encore livrés. Utilisez le SMS ou l’e-mail pour le moment.",
       "La Boîte d’envoi fonctionne pour les canaux de SMS et d’e-mail. L’Assistant personnel ne prépare pas de messages pour la Boîte d’envoi ; c’est un agent du canal qui le fait."
     ]

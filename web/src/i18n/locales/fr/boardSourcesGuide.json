@@ -59,7 +59,16 @@
   "linear": {
     "title": "Des équipes Linear réparties sur plusieurs tableaux",
     "text": [
-      "Une connexion Linear peut importer une équipe entière ou des projets Linear choisis, et envoyer chaque projet vers un tableau qui lui est propre, dans ce projet ou dans un autre. Seule la personne qui a connecté le compte Linear peut configurer cela. Sur ces tableaux, Linear gère les colonnes : leurs noms, leur ordre et les nouveaux états suivent Linear, et les déplacements utilisent l’état Linear exact."
+      "Si vous avez connecté le compte Linear, ouvrez <strong>Sources connectées</strong>, sélectionnez la source Linear enregistrée et trouvez <strong>Boards Linear</strong>. La configuration utilise le compte déjà connecté."
+    ],
+    "steps": [
+      "Sous <strong>Ce à importer</strong>, choisissez <strong>Équipe Linear complète</strong> ou <strong>Projets Linear sélectionnés</strong>. Pour les projets sélectionnés, cochez les projets Linear que vous voulez importer.",
+      "Choisissez le projet Nessie et un tableau pour chaque route. Choisissez un tableau existant éligible ou <strong>Créer un tableau séparé</strong>.",
+      "Définissez les destinations pour <strong>Général</strong> et <strong>Tous</strong>. Pour une importation d'équipe complète, <strong>Général</strong> contient les problèmes sans route de projet active. <strong>Tous</strong> montre les problèmes que le lecteur peut accéder sur les tableaux routés.",
+      "Choisissez <strong>Créer les boards Linear</strong>. Lorsque vous revenez à cette configuration, les modifications des routes enregistrées sont enregistrées au fur et à mesure."
+    ],
+    "after": [
+      "Linear contrôle les noms et l’ordre des colonnes. Pour déplacer un ticket, faites-le glisser ou utilisez son champ <strong>Colonne</strong>. Choisissez un état actuel dans le workflow Linear de ce ticket."
     ]
   },
   "remove": {
@@ -103,6 +112,20 @@
       "Vous pouvez aussi configurer la règle vous-même : <strong>Admin</strong> → <strong>Automatisations</strong> → <strong>Nouveau déclencheur</strong>. Choisissez l’agent, l’<strong>Événement</strong>, puis <strong>Nouveau ticket GitHub</strong>.",
       "Seuls les tickets créés après l’installation de la règle sont concernés. L’importation d’anciens tickets, les commentaires, les modifications et les envois répétés de webhooks ne déclenchent pas un nouveau tri. Chaque ticket reçu obtient sa propre conversation dans le canal choisi.",
       "L’agent peut comparer les tickets du projet et modifier les libellés, la priorité, les commentaires et l’état fermé du ticket reçu. Les libellés, les commentaires et la fermeture sont réécrits dans GitHub. La priorité reste dans Nessie. Le tri ne donne pas à l’agent d’accès aux ordinateurs et ne lance aucun travail de mise en œuvre."
+    ]
+  },
+  "githubWorkflow": {
+    "title": "Déplacez les issues GitHub dans un tableau de dépôt",
+    "text": [
+      "Un tableau dédié à un dépôt GitHub commence avec <strong>Ouvert</strong>, <strong>En cours</strong> et <strong>Fermé</strong>. Si le tableau contient déjà des tickets locaux ou d’autres sources, il conserve sa mise en page."
+    ],
+    "items": [
+      "Déplacez une issue vers <strong>En cours</strong> pour ajouter l’étiquette <code>in-progress</code> dans GitHub.",
+      "Déplacez-la vers <strong>Ouvert</strong> pour effacer l’étiquette et rouvrir l’issue si elle était fermée.",
+      "Déplacez-la vers <strong>Fermé</strong> pour effacer l’étiquette et fermer l’issue dans GitHub."
+    ],
+    "after": [
+      "Ces déplacements exigent <strong>Lecture et écriture</strong>. Quand quelqu’un ferme une issue dans GitHub, elle apparaît dans <strong>Fermé</strong>, quel que soit le mode de fermeture ou si elle conserve encore l’étiquette de progression."
     ]
   }
 }

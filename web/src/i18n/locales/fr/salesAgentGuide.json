@@ -61,7 +61,7 @@
       "Un court document qui indique ce que vous vendez et ce que vous pouvez affirmer : les produits, ce qu’ils font, et ce qu’il ne faut pas promettre. Les messages de l’agent ne doivent rien dire qui n’y figure pas.",
       "Le CRM de l’équipe. Voir <crm>Contacts et CRM</crm>.",
       "Un canal d’e-mail ou un numéro de téléphone dans Clients d’où partiront les messages. Voir <channels>Canaux clients</channels>.",
-      "Un propriétaire ou administrateur de l’organisation à solliciter, pour les outils que seuls eux peuvent accorder."
+      "Quelqu'un qui peut créer des agents dans l'équipe sélectionnée, un gestionnaire de canal pour ajouter l'agent, et un propriétaire ou un administrateur pour les outils restreints."
     ]
   },
   "hire": {
@@ -71,11 +71,11 @@
     ],
     "steps": [
       "Ouvrez <strong>Admin</strong> › <strong>Boutique d’agents</strong> et, sous <strong>Proposés par Nessie</strong>, appuyez sur <strong>Embaucher</strong> sur la fiche du <strong>Directeur commercial</strong>.",
-      "Sur sa page, parcourez <strong>Pour commencer</strong> : ajoutez-le à la conversation d’un projet, donnez-lui un rôle sur un canal Clients, autorisez-le à faire des recherches et à lire les fiches clients. Chaque ligne ouvre l’endroit où cela se règle.",
+      "Sur sa page, parcourez <strong>Démarrage</strong>. Ajoutez-le à une conversation de projet, donnez-lui un rôle sur un canal Clients, et autorisez la recherche et l'accès aux dossiers clients. Certaines lignes ont un interrupteur. D'autres ouvrent les paramètres pertinents ou indiquent qui peut aider.",
       "Donnez-lui ensuite la liste dans Documents et la mission, comme dans les étapes ci-dessous."
     ],
     "after": [
-      "Tant que Nessie n’a pas publié la méthode de vente, la fiche indique que le Directeur commercial n’est pas encore disponible, et il ne peut pas être embauché. Plus de détails sur l’embauche et chaque ligne : <hire>Embaucher un agent fourni par Nessie</hire>."
+      "Si la carte indique que le Directeur des ventes est indisponible, créez un agent partagé en utilisant la section suivante. Voir <hire>Embaucher un agent Nessie fournit</hire> pour les exigences d'embauche."
     ]
   },
   "create": {
@@ -166,12 +166,22 @@
     ],
     "after": [
       "Le texte est faux ? <strong>Renvoyer à l’agent…</strong> avec une note. L’agent la lit avec <strong>Read The Outbox</strong> et renvoie une réécriture marquée <strong>Réécrit</strong>.",
-      "Les preuves sont fausses, par exemple la mauvaise ligne ou la mauvaise entreprise ? Une réécriture ne modifie que l’objet, le texte et la raison, pas les preuves. Appuyez sur <strong>Ignorer</strong>, indiquez à l’agent ce qui était faux, et demandez-lui de préparer un remplaçant comme nouvelle demande, en précisant dans sa raison quel message il remplace. L’ancienne demande détient déjà cette adresse et ne l’acceptera pas deux fois. Un message ignoré reste sous <strong>Ignorés</strong> ; il est mis de côté, et non supprimé."
+      "Preuve incorrecte, comme la mauvaise ligne ou la mauvaise entreprise ? Une réécriture change le sujet, le texte et la raison. Pour remplacer la preuve, appuyez sur <strong>Ignorer</strong> et demandez à l'agent un remplacement dans une nouvelle demande. Demandez-lui de nommer l'ancienne message dans sa raison. L'ancienne demande contient déjà cette adresse, et l'ancienne ébauche reste sous <strong>Ignoré</strong>.",
+      "Lorsque le client répond, ouvrez sa conversation dans <strong>Clients</strong> pour <followUp>préparer votre suivi dans l'Outbox</followUp>."
     ],
     "figure": {
       "alt": "La Boîte d’envoi : à gauche, des e-mails préparés à vérifier ; à droite, l’un d’eux ouvert, avec d’abord l’e-mail, puis les raisons pour lesquelles l’agent a choisi cette personne, ce qu’il a trouvé et ses preuves.",
       "caption": "Chaque message préparé montre les raisons et les preuves de l’agent. Ignorer, Renvoyer à l’agent…, Planifier… et Envoyer l’e-mail relèvent tous de la personne."
     }
+  },
+  "recovery": {
+    "title": "Quand l'agent ne peut pas terminer",
+    "items": [
+      "Si l'agent ne peut pas ouvrir la feuille de calcul, vérifiez que vous avez sélectionné la bonne équipe et partagé son dossier sous <strong>Agents avec accès</strong>. Sur la page de l'agent, ouvrez <strong>Avancé</strong> → <strong>Accès</strong> et vérifiez que <strong>Base de connaissances</strong> et <strong>Feuilles de calcul</strong> sont activés. Puis essayez une ligne à nouveau.",
+      "Si <strong>Démarrage</strong> indique que le rôle de canal doit être renouvelé, demandez au gestionnaire de ce canal de le renouveler. Si l'agent peut lire les dossiers clients mais ne peut pas enregistrer ses résultats, vérifiez les outils CRM pour créer et mettre à jour les dossiers et l'accès de la personne qui demande.",
+      "Si un e-mail est prêt mais <strong>Envoyer e-mail</strong> est indisponible, demandez à quelqu'un qui peut répondre sur le canal de le revoir. Pour un canal e-mail <strong>Lecture seule</strong>, activez l'envoi avant de réessayer.",
+      "Après une exécution partielle, vérifiez les dossiers CRM enregistrés et l'Outbox avant de redémarrer. Dites à l'agent quelles lignes restent en suspens et réutilisez la demande originale pour ces lignes si elle est encore disponible."
+    ]
   },
   "learn": {
     "title": "Le corriger une fois, et conserver la leçon",
@@ -239,7 +249,6 @@
     "title": "Bon à savoir",
     "items": [
       "La préparation n’envoie rien. Toute l’équipe peut lire la Boîte d’envoi, mais seule une personne qui peut répondre sur ce canal peut en envoyer les messages.",
-      "<strong>Vérifier l’accès</strong>, dans l’onglet <strong>Accès</strong> de l’agent, indique en termes simples ce qu’il peut atteindre et pourquoi.",
       "La recherche de l’agent fonctionne avec son modèle et utilise les crédits de votre équipe, sauf si son modèle tourne sur un de vos ordinateurs : voir <localModels>modèles d’IA sur vos propres ordinateurs</localModels>.",
       "Les messages de la Boîte d’envoi concernent une seule personne chacun. Pour envoyer le même message à une liste entière, utilisez un lot de prospection : voir <outreach>Prospection et Boîte d’envoi</outreach>.",
       "L’agent lit la Boîte d’envoi de ses canaux dans chaque liste, y compris ce qui a été envoyé, si c’est arrivé et si le client a répondu. Son travail planifié peut aussi lire Clients : une revue hebdomadaire n’a donc besoin de personne. Dans un travail planifié, les fiches clients sont lues comme la personne qui a créé la planification.",

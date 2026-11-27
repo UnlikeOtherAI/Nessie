@@ -39,7 +39,7 @@
         "<strong>Les spreadsheets</strong> deviennent des fichiers .xlsx de leur dernière version enregistrée, et sont en lecture seule sur l’ordinateur. Modifiez-les dans Nessie."
       ],
       "after": [
-        "Ne sont pas copiés : les documents propres aux agents, les documents qui vous sont partagés un par un, les documents archivés, les liens et raccourcis, et les fichiers de plus de 5 Go. Un spreadsheet tout neuf apparaît une fois sa première version enregistrée."
+        "Le dossier exclut les documents propres aux agents, les documents que vous pouvez lire uniquement via un partage individuel, les documents archivés, les liens, les raccourcis, les wireframes et les fichiers de plus de 5 Go. Les modifications de feuilles de calcul atteignent le dossier lorsque la prochaine version est enregistrée."
       ]
     },
     "decide": {
@@ -48,12 +48,20 @@
         "La synchronisation règle seule la plupart des situations. Lorsqu’elle ne le peut pas, la page Synchronisation indique <strong>Attend votre intervention</strong>, et la note dans Documents indique que la synchronisation attend vous."
       ],
       "items": [
-        "<strong>Décision à prendre</strong> — un fichier a été modifié aux deux endroits à la fois. Les deux versions sont conservées. Appuyez sur <strong>Garder la mienne</strong>, <strong>Garder celle de Nessie</strong>, ou <strong>Ouvrir le document</strong> pour regarder d’abord.",
-        "<strong>Suppressions en attente de votre décision</strong> — de nombreux fichiers ont été supprimés simultanément sur l’ordinateur. Nessie les conserve jusqu’à ce que vous choisissiez <strong>Restaurer les fichiers</strong> ou <strong>Supprimer aussi dans Nessie</strong>.",
-        "<strong>Notes de synchronisation</strong> — ce que la synchronisation a réglé seule, comme la modification d’un fichier en lecture seule conservé à côté. Appuyez sur <strong>Ignorer</strong> une fois la note lue."
+        "<strong>Nécessite votre décision</strong> — si les modifications des deux côtés ne peuvent pas être fusionnées, la version Nessie reste à l’emplacement d’origine et votre modification est enregistrée comme une copie en conflit. Utilisez <strong>Ouvrir le document</strong> pour vérifier la version Nessie avant de choisir <strong>Garder la mienne</strong> ou <strong>Garder celle de Nessie</strong>.",
+        "<strong>Notes de la synchronisation</strong> — vérifiez ce que la synchronisation a traité. Si vous modifiez un fichier en lecture seule sur votre ordinateur, la synchronisation remet l’original et conserve votre modification à côté. Appuyez sur <strong>Dismiss</strong> après avoir lu la note."
       ],
       "after": [
         "Nessie Computer dispose de sa propre liste <strong>Fichiers à vérifier</strong> pour les mêmes décisions, et conserve pendant 30 jours les fichiers supprimés par la synchronisation sous <strong>Fichiers supprimés</strong>."
+      ]
+    },
+    "deletions": {
+      "title": "Supprimer des fichiers du dossier synchronisé",
+      "text": [
+        "Supprimer un fichier synchronisé que vous pouvez modifier peut aussi l’archiver dans Nessie. Pour supprimer les copies locales tout en conservant les documents dans Nessie, utilisez <strong>Éteindre</strong> avant de supprimer les copies."
+      ],
+      "after": [
+        "Si vous supprimez de nombreux fichiers à la fois, vérifiez <strong>Suppressions en attente</strong> sur la page <strong>Sync</strong>. Choisissez <strong>Remettre les fichiers</strong> pour restaurer les fichiers locaux, ou <strong>Supprimer aussi dans Nessie</strong> pour confirmer le lot."
       ]
     },
     "stop": {
