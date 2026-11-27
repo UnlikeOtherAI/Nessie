@@ -37,8 +37,18 @@
         "Μπορείτε να φύγετε από τη σελίδα ενώ η εισαγωγή βρίσκεται σε εξέλιξη. Αν χάσετε την πρόσβαση στην ομάδα, η εισαγωγή σταματά. Οι γραμμές που έχουν ήδη εισαχθεί παραμένουν στον πίνακα."
       ],
       "after": [
-        "Όταν τελειώσει, το Nessie λέει πόσες γραμμές εισήχθησαν. Οι γραμμές με τιμή που δεν ταιριάζει στη στήλη τους παραλείπονται: το <strong>Δείτε γιατί</strong> τις απαριθμεί με τον λόγο, και το <strong>Λήψη των παραλειφθεισών γραμμών</strong> σας τις δίνει σε αρχείο για διόρθωση.",
-        "Για να προσθέσετε γραμμές σε πίνακα που ήδη έχετε, ανοίξτε τον και επιλέξτε <strong>Εισαγωγή γραμμών</strong> από το μενού <strong>Περισσότερα</strong>. Κάθε στήλη του αρχείου αντιστοιχίζεται σε στήλη του πίνακα, ή ορίζεται σε <strong>Να μην εισαχθεί</strong> ή <strong>Νέα στήλη</strong>."
+        "Στα ελληνικά: When the import finishes, check how many rows were imported or skipped, then choose <strong>Open table</strong>."
+      ]
+    },
+    "retryImport": {
+      "title": "Διορθώστε και δοκιμάστε ξανά τις παραλειφθείσες γραμμές",
+      "steps": [
+        "Στα ελληνικά: On the import result, choose <strong>See why</strong> to check which values did not fit their columns. <strong>Download the skipped rows</strong> gives you the reported errors as a CSV.",
+        "Στα ελληνικά: Correct the skipped records in your source. Save a file containing just those records and the column headings. Rows already imported stay in the table.",
+        "Στα ελληνικά: Open the table and choose <strong>More</strong> → <strong>Import rows</strong>. Check which table column each source column goes into. Choose <strong>Don't import</strong> to leave a column out or <strong>New column</strong> to add one."
+      ],
+      "after": [
+        "Αν το αποτέλεσμα εμφανίζει μόνο τις πρώτες παραλειφθείσες γραμμές, χρησιμοποιήστε το αρχικό αρχείο για να ελέγξετε επιπλέον σφάλματα πριν δοκιμάσετε ξανά."
       ]
     },
     "edit": {
