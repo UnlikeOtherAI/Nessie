@@ -27,7 +27,7 @@
     "steps": [
       "Atidarykite agentą iš meniu arba paspauskite <strong>Atidaryti pokalbį</strong> jo puslapyje.",
       "Agento atidarymo puslapyje yra žinučių laukas. Parašykite, ko reikia, kaip kolegai, ir, jei padeda, pridėkite failų. Kompiuteryje galite pradėti rašyti iškart, kai puslapis atsidaro; telefone laukas yra ekrano apačioje. „Safari“ naršyklėje „iPhone“ palieskite žinutės lauką, kad atsidarytų klaviatūra. Puslapio mastelis išliks toks pat.",
-      "Išsiųskite ją. Taip prasideda naujas pokalbis, kurio pirmoji žinutė yra jūsų, ir pokalbis atidaromas. Kiekvienas pokalbis išlaiko savo kontekstą, todėl naują temą geriausia pradėti šiuo būdu.",
+      "Išsiųskite ją, kad pradėtumėte pokalbį. Pradėkite naują pokalbį, kai pakeičiate temą. Norėdami tęsti tame pačiame kontekste, iš naujo atidarykite ankstesnį pokalbį ir paminėkite žinutę ar failą, kurį agentas turėtų naudoti.",
       "Arba paspauskite klausimą po <strong>Pabandykite paklausti</strong>, kad jis būtų išsiųstas kaip pirmoji žinutė. Kol su agentu nesate kalbėję, siūlomas vienas klausimas; vėliau – trys, paimti iš jūsų pastarųjų pokalbių su juo.",
       "Norėdami tęsti ankstesnę temą, sąraše pasirinkite jos pokalbį. Sąraše esantis <strong>Naujas pokalbis</strong> atveria tuščią pokalbį.",
       "Agentas atsako pokalbyje. Jo būsena rodoma sąraše šalia kiekvieno pokalbio."
@@ -70,20 +70,13 @@
       "Žinutės iš webhook pažymimos etikete <strong>webhook</strong>, jose niekas nepaminimas ir jos nepaleidžia jokio agento. Agentas, paklaustas apie tokią žinutę, ją skaito kaip informaciją iš įrankio, niekada kaip nurodymą."
     ]
   },
-  "direct": {
-    "title": "Kalbėkitės su bendru agentu atskirai",
-    "intro": "Jūsų pačių pokalbis su bendru agentu, atidaromas jo puslapyje paspaudus <strong>Atidaryti pokalbį</strong>, yra privatus jums. Ten agentas gali naudoti tai, ką galėtumėte naudoti patys, jei viskas, ką privataus jis ten perskaitė, atkeliavo iš jūsų.",
+  "participants": {
+    "title": "Tvarkykite, kas dalyvauja pokalbyje, ir kokius įspėjimus gaunate",
     "items": [
-      "<strong>Tyrimas.</strong> Jis gali pradėti tyrimą pagal tai, ką parašėte, jei jam leista atlikti tyrimus. Ataskaitą gali skaityti tik žmonės, kuriems leista skaityti tai, kuo tyrimas buvo grindžiamas.",
-      "<strong>Klientų įrašai.</strong> Jei jam leista naudoti klientų įrašus, jis juos skaito kaip jūs ir gali jums išsaugoti įrašo stebėjimą. Įrašą keičia tik tada, kai prašėte būtent to pakeitimo.",
-      "<strong>Dokumentai, užduotys ir kiti žingsniai.</strong> Kai prašote būtent to, jis gali pakomentuoti dokumentą, sukurti ar atnaujinti užduotį, pridėti kitą žingsnį klientui arba paruošti žinutes Siuntimo dėžutėje."
-    ],
-    "notes": [
-      "Tai, ką agentas ten rašo, yra jūsų, kol jo nepasidalinate. Juodraštį ar ataskaitą, sukurtą iš jūsų pokalbio, galite skaityti jūs, o ne likusi komanda.",
-      "Iš ten jis nesiunčia el. laiškų. Išsiųskite patys arba paprašykite agento projekto pokalbyje.",
-      "Iš ten jis nenaudoja komandos naršyklės.",
-      "Tvarkaraštis, kurį jis ten sukuria, praneša atgal į tą pokalbį.",
-      "Privačiame kanale ar grupės pokalbyje vykdyme gali būti kito žmogaus privačių žodžių. Tada agentas juos laiko ten, kur jie parašyti, ir tai, kas aukščiau, netaikoma."
+      "Atidarykite kanale <strong>Išsami informacija</strong> → <strong>Žmonės</strong>, kad pamatytumėte, kas dalyvauja pokalbyje. Jei galite tvarkyti kanalą, pasirinkite <strong>Pridėti žmonių</strong> ir pasirinkite komandos narį. Norėdami ką nors pašalinti, šalia jo vardo pasirinkite <strong>Pašalinti iš kanalo</strong>.",
+      "Norėdamas pakeisti, kurie agentai gali atsakyti, organizacijos savininkas arba administratorius atidaro <strong>Išsami informacija</strong> → <strong>Agentai</strong>. Tiesioginio pranešimo dalyviai lieka tie patys. Jei į diskusiją reikia įtraukti daugiau žmonių, pradėkite kanalą.",
+      "Norėdami nutildyti triukšmingą pokalbį, atidarykite <strong>Išsami informacija</strong> → <strong>Pranešimai</strong> ir įjunkite <strong>Nutildyti šį pokalbį</strong>. Jūsų paminėjimai vis tiek rodomi įspėjimuose.",
+      "Norėdami suteikti pokalbiui vėliau randamą pavadinimą, antraštėje pasirinkite <strong>Pervadinti</strong>. Tai gali padaryti pokalbį pradėjęs asmuo ir žmonės, galintys tvarkyti jo kanalą. Norėdami pervadinti patį kanalą, atidarykite <strong>Išsami informacija</strong> → <strong>Bendra</strong>."
     ]
   },
   "direct": {
@@ -101,12 +94,23 @@
       "Tvarkaraštis, kurį jis ten sukuria, praneša atgal į tą pokalbį.",
       "Privačiame kanale ar grupės pokalbyje vykdyme gali būti kito žmogaus privačių žodžių. Tada agentas juos laiko ten, kur jie parašyti, ir tai, kas aukščiau, netaikoma."
     ]
+  },
+  "handoffs": {
+    "title": "Tęskite su specialistu",
+    "text": "Kai agentas perduoda užklausą, po jo atsakymu ieškokite specialisto vardo ir <strong>Tęsti ten</strong>. Atidarykite šią nuorodą, kad tęstumėte pokalbį su specialistu. Ten išsiųskite visą papildomą informaciją, kurios specialistui reikia."
   },
   "watch": {
     "title": "Stebėkite, kaip jis dirba",
     "text": "Kol agentas dirba, pokalbio pabaigoje rodomas burbulas su jo vardu ir paskutine mintimi. Spustelėkite jį, kad atvertumėte minčių procesą: visus žingsnius, įrankius ir rezultatus iki šiol. Agento puslapyje tą patį rodo skiltyje <strong>Veikla</strong> → <strong>Dabar</strong>.",
     "figureAlt": "Du agentai darbe: kiekviename burbule — agento vardas, paskutinė mintis, sustabdymo ir pristabdymo mygtukai",
     "figureCaption": "Dirbančio agento burbulas su pristabdymo ir sustabdymo mygtukais."
+  },
+  "progress": {
+    "title": "Sekite darbą, kurį sudaro keli žingsniai",
+    "items": [
+      "Darbui, kurį agentas turėtų tęsti per kelis paleidimus, žinutės laukelyje pasirinkite <strong>Nustatyti tikslą</strong>. Aprašykite, kas reikštų užbaigimą, ir išsiųskite žinutę. Tikslo kortelėje rodoma būsena ir siūlomi <strong>Pristabdyti</strong>, <strong>Tęsti</strong> arba <strong>Stabdyti</strong>, kai jie galimi. Jei reikalavimai pasikeičia, tame pačiame pokalbyje išsiųskite papildomą žinutę.",
+      "Kai agentas paskelbia darbų kortelę, perskaitykite užbaigtų žingsnių skaičių ir išskleiskite likusius, kad pamatytumėte, kas dar liko. Kortelė atnaujinama agentui atliekant darbus."
+    ]
   },
   "steer": {
     "title": "Keiskite kryptį, kol jis dirba",
@@ -133,9 +137,9 @@
     "title": "Atsakykite į tai, ko jis klausia",
     "intro": "Prieš veiksmą, kuriam reikia žmogaus, agentas sustoja ir paskelbia kortelę pokalbyje, kuriame dirba. Kortelėje parašyta, ką jis nori daryti ir kodėl.",
     "steps": [
-      "Perskaitykite kortelę. <strong>Rodyti išsamią informaciją</strong> atveria visą laišką, komentarą ar pakeitimą, kurį jis nori padaryti.",
+      "Perskaitykite kortelę. Jei siūloma, pasirinkite <strong>Rodyti išsamią informaciją</strong>, kad patikrintumėte, ką agentas nori atlikti. Jei jis prašo paskelbti bilieto komentarą su ekrano kopijomis, prieš patvirtindami patikrinkite komentarą ir vaizdus.",
       "Paspauskite <strong>Patvirtinti</strong> arba laiškui — <strong>Siųsti</strong>, kad leistumėte veikti toliau. Agentas tęsia ten, kur sustojo.",
-      "Paspauskite <strong>Atšaukti</strong>, kad atmestumėte. Agentas to veiksmo neatlieka."
+      "Paspauskite <strong>Atšaukti</strong>, kad atsisakytumėte siūlomo veiksmo. Jei norite kitokio pakeitimo, paaiškinkite jį pokalbyje, kad agentas galėtų paruošti naują pasiūlymą."
     ],
     "notes": [
       "Į kiekvieną kortelę atsakoma vieną kartą. Kortelė, į kurią niekas neatsako, nebegalioja ir nieko neįvyksta.",
@@ -177,6 +181,14 @@
       "Kai agentas negali ko nors atidaryti, nes tam reikia paskyros, pavyzdžiui, nuorodos į failą privačioje saugykloje, jis pasiūlo prisijungimą kortelėje. Pasirinkite programą ir prisijunkite tiesiai kortelėje; ja galite naudotis tik jūs. Jei jūsų prašymui reikia šio ryšio, agentas tęsia, vos tik jis pradeda veikti.",
       "Kortelėje siūlomos Nessie sukurtos arba peržiūrėtos programos, jūsų organizacijos nuosavos programos ir programos, kurias jau prijungėte. Programa, kurios Nessie nėra peržiūrėjusi, siūloma tik tada, kai ją skelbia pats paslaugos kūrėjas, o agentas jums pasako, kad Nessie jos nėra peržiūrėjusi.",
       "Gmail, Google Calendar, Google Meet ir Outlook Mail taip pat yra skiltyje <strong>Programos</strong>, o agentas gali jas pasiūlyti šioje kortelėje. <strong>Prijungti</strong> atidaro Google Workspace arba Microsoft 365 puslapį Nessie, kuriame prisijungiate. Susiejus paskyrą, „Nessie“ programėlė grąžins jus į pokalbį, iš kurio pradėjote. Agentas tuo metu nelaukia: pasakykite jam, kai paskyra bus prijungta, ir jis tęs darbą."
+    ]
+  },
+  "sendFiles": {
+    "title": "Siųskite ir atidarykite failus pokalbyje",
+    "steps": [
+      "Žinutės laukelyje pasirinkite <strong>Pridėti failus</strong> arba nuvilkite failus į pokalbį. Parašykite, ką agentas turėtų su jais atlikti, tada išsiųskite žinutę. Prieš siųsdami šalia failo pasirinkite <strong>Pašalinti</strong>, kad jį išimtumėte.",
+      "Norėdami atidaryti kieno nors atsiųstą failą, žinutėje pasirinkite jo pavadinimą. Pasirinkite <strong>Atsisiųsti</strong>, kad išsaugotumėte kopiją, arba <strong>Išsaugoti Docs</strong>, kad pasirinktumėte aplanką, į kurį galite rašyti. Uždarykite peržiūrą, kad grįžtumėte į žinutę.",
+      "Jei Nessie negalėjo patvirtinti pristatymo, pradiniame bandyme pasirinkite <strong>Bandyti siųsti šią žinutę dar kartą</strong>. Taip patikrinamas tas pats siuntimas, o jo priedai lieka kartu."
     ]
   },
   "files": {

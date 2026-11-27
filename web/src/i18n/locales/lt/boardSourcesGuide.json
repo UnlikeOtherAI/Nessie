@@ -59,7 +59,16 @@
   "linear": {
     "title": "Linear komandos keliose lentose",
     "text": [
-      "Linear prijungimas gali importuoti visą komandą ar pasirinktus Linear projektus ir kiekvieną projektą nukreipti į savo lentą — šiame projekte ar kitame. Tai gali nustatyti tik asmuo, prijungęs Linear paskyrą. Tose lentose stulpelius tvarko Linear: jų pavadinimai, tvarka ir naujos būsenos seka Linear, o perkėlimai naudoja tikslią Linear būseną."
+      "Jei prijungėte Linear paskyrą, atidarykite <strong>Prijungti šaltiniai</strong>, pasirinkite išsaugotą Linear šaltinį ir raskite <strong>Linear lentos</strong>. Sąranka naudoja jau prijungtą paskyrą."
+    ],
+    "steps": [
+      "Skiltyje <strong>Ką importuoti</strong> pasirinkite <strong>Visą Linear komandą</strong> arba <strong>Pasirinktus Linear projektus</strong>. Pasirinkę projektus, pažymėkite norimus importuoti Linear projektus.",
+      "Kiekvienam maršrutui pasirinkite Nessie projektą ir lentą. Pasirinkite tinkamą esamą lentą arba <strong>Sukurti atskirą lentą</strong>.",
+      "Nustatykite <strong>Bendra</strong> ir <strong>Visi</strong> paskirties vietas. Importuojant visą komandą, <strong>Bendra</strong> talpina užduotis be aktyvaus projekto maršruto. <strong>Visi</strong> rodo užduotis, kurias skaitytojas gali pasiekti visose nukreiptose lentose.",
+      "Pasirinkite <strong>Sukurti Linear lentas</strong>. Kai grįžtate į šią sąranką, išsaugotų maršrutų pakeitimai išsaugomi juos atliekant."
+    ],
+    "after": [
+      "Linear valdo stulpelių pavadinimus ir tvarką. Norėdami perkelti bilietą, nuvilkite jį arba naudokite jo lauką <strong>Stulpelis</strong>. Pasirinkite dabartinę būseną iš to bilieto Linear darbo eigos."
     ]
   },
   "remove": {
@@ -103,6 +112,20 @@
       "Taisyklę galite sukonfigūruoti ir patys: <strong>Administravimas</strong> → <strong>Automatizavimas</strong> → <strong>Naujas paleidiklis</strong>. Pasirinkite agentą, <strong>Įvykis</strong>, tada <strong>Nauja GitHub problema</strong>.",
       "Tinka tik problemos, sukurtos po to, kai taisyklė įdiegta. Senesnių problemų, komentarų, redagavimų ir pakartotinių webhook pristatymų importavimas nepradeda naujo sortavimo. Kiekviena atvykstanti problema gauna savo pokalbį pasirinktame kanale.",
       "Agentas gali palyginti projekto užduotis ir pakeisti atvykstančios problemos žymas, prioritetą, komentarus ir uždarymo būseną. Žymos, komentarai ir uždarymas įrašomi atgal į GitHub. Prioritetas lieka Nessie. Sortavimas agentui nesuteikia prieigos prie kompiuterio ir nepradeda įgyvendinimo darbo."
+    ]
+  },
+  "githubWorkflow": {
+    "title": "Perkelkite GitHub problemas per saugyklos lentą",
+    "text": [
+      "Lenta, skirta vienai GitHub saugyklai, pradedama su <strong>Atvira</strong>, <strong>Vykdoma</strong> ir <strong>Uždaryta</strong>. Jei lentoje jau yra vietinių bilietų ar kitų šaltinių, jos išdėstymas išlaikomas."
+    ],
+    "items": [
+      "Perkelkite problemą į <strong>Vykdoma</strong>, kad GitHub būtų pridėta <code>in-progress</code> etiketė.",
+      "Perkelkite ją į <strong>Atvira</strong>, kad etiketė būtų pašalinta ir problema vėl atidaryta, jei ji buvo uždaryta.",
+      "Perkelkite ją į <strong>Uždaryta</strong>, kad etiketė būtų pašalinta ir problema uždaryta GitHub."
+    ],
+    "after": [
+      "Šiems perkėlimams reikia <strong>Skaityti ir rašyti</strong>. Kai kas nors uždaro problemą GitHub, ji rodoma skiltyje <strong>Uždaryta</strong>, nesvarbu, kaip buvo uždaryta ir ar vis dar turi eigos etiketę."
     ]
   }
 }

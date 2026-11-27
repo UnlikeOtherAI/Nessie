@@ -2,8 +2,8 @@
   "address": {
     "heading": "Adresas",
     "intro": "Kiekviena DI programa jungiasi prie Nessie vienu adresu:",
-    "summary": "Tiek visiems jų reikia. Prisijungimas, programos registravimas ir leidimų parinkimas vyksta Nessie, ekrane, kuriame nurodoma programa ir kur jus nukreipti atgal. Jokio rakto ar žetono kopijuoti nereikia.",
-    "apiAddress": "<code>{{apiEndpoint}}</code> yra tas pats serveris jo API adresu — tuo, kurį Nessie rodo skiltyje Nustatymai › Saugumas; veikia bet kuris. Naudojate savo Nessie diegimą? Naudokite savo API adresą su <code>/mcp</code> gale."
+    "summary": "AI programoje, kuri palaiko nuotolinį MCP su OAuth, nukopijuokite šį adresą. Nessie atidaro prisijungimo ir patvirtinimo ekraną, kuriame rodoma programa ir vieta, į kurią grįšite.",
+    "apiAddress": "Taip pat galite naudoti <code>{{apiEndpoint}}</code>. Įmonės diegime nukopijuokite serverio adresą skiltyje <strong>Jūsų nustatymai › Sauga › Nessie MCP</strong>."
   },
   "chatgpt": {
     "steps": [
@@ -11,17 +11,17 @@
       "Pavadinkite jį <strong>Nessie</strong>, o skiltyje <strong>Ryšys</strong> įveskite <code>{{endpoint}}</code>.",
       "Autentifikavimui pasirinkite OAuth. ChatGPT pats registruojasi Nessie; daugiau nieko pildyti nereikia.",
       "Patvirtinkite įspėjimą apie tinkintus serverius, tada <strong>Sukurti kaip įskiepį</strong>.",
-      "ChatGPT atveria Nessie. Jei paprašoma, prisijunkite, pasirinkite, ką jis gali daryti, ir paspauskite <strong>Leisti</strong>."
+      "Įdiekite Nessie iš savo papildinių ir pokalbyje pasirinkite ją įvesdami <code>@</code>. Kai ChatGPT atidaro Nessie, jei prašoma, prisijunkite, peržiūrėkite, ką ji galės daryti, ir pasirinkite <strong>Leisti</strong>."
     ],
     "plans": "Ar galite pridėti tinkintą serverį, priklauso nuo jūsų ChatGPT plano ir, įmonės darbo erdvėje, nuo to, ką leidžia jos administratoriai. OpenAI šiuos valdiklius kartais perkelia; jei jūsų atrodo kitaip, vadovaukitės <openai>dabartiniais OpenAI žingsniais</openai> su aukščiau pateiktu adresu."
   },
   "claude": {
-    "intro": "claude.ai, darbalaukio programoje ar mobiliojoje programoje:",
+    "intro": "Claude svetainėje arba Claude Desktop:",
     "steps": [
-      "Eikite į <strong>Tinkinti › Jungtys</strong> ir pasirinkite <strong>Pridėti tinkintą jungtį</strong>.",
-      "Serverio URL įveskite <code>{{endpoint}}</code>. OAuth kliento ID ir paslaptį palikite tuščius.",
-      "Jei Claude klausia, kaip jis turi save atpažinti, pasirinkite <strong>Registruoti automatiškai</strong>.",
-      "Pasirinkite <strong>Prisijungti</strong>. Claude atveria Nessie, kur pasirenkate, ką jis gali daryti, ir paspaudžiate <strong>Leisti</strong>."
+      "Skiltyje <strong>Customize › Connectors</strong> pasirinkite <strong>Add</strong> ir pasirinkite pasirinktinės žiniatinklio jungties parinktį.",
+      "Pavadinkite jungtį <strong>Nessie</strong>, įveskite <code>{{endpoint}}</code> kaip jos URL ir pasirinkite <strong>Continue</strong>.",
+      "Peržiūrėkite aptiktus nustatymus. OAuth klientui pasirinkite <strong>Sign in now</strong> ir <strong>Register automatically</strong>.",
+      "Užbaikite jungties pridėjimą. Kai Claude atidaro Nessie, peržiūrėkite prieigą ir pasirinkite <strong>Allow</strong>."
     ],
     "teamPlans": "Team arba Enterprise plane savininkas jungtį prideda vieną kartą, skiltyje <strong>Organizacijos nustatymai › Jungtys</strong>, o kiekvienas asmuo tuomet ją prijungia savo Nessie paskyra. Anthropic vadovas: <anthropic>Pridėti jungtį, kurios nėra kataloge</anthropic>."
   },
@@ -34,10 +34,10 @@
   },
   "decide": {
     "heading": "Ką nusprendžiate prisijungdami",
-    "intro": "Programa Nessie veikia jūsų vardu ir pasiekia tik tai, ką pasiekiate jūs. Patvirtinimo ekrane pasirenkate:",
+    "intro": "Skiltyje <strong>Connect a program</strong> patikrinkite paskyrą, komandą ir grįžimo adresą. Tęskite tik tuo atveju, jei ką tik pradėjote jungimąsi toje programoje.",
     "items": [
       "<strong>Ką ji gali daryti.</strong> Skaityti ir keisti lentas, skaityti dokumentus ir rašyti juos kaip juodraščius, skaityti Klientus, dirbti Klientuose, rašyti klientams, valdyti jūsų komandos svetainę, skaityti jūsų agentus ir kurti bei keisti agentus. Rašymas klientams, svetainės valdymas ir agentų kūrimas bei keitimas išjungti, kol jų neįjungiate. Dokumento paskelbimas niekada nėra leidimas: programa gali tik paprašyti, o kiekvieną patvirtinate jūs.",
-      "<strong>Kurias komandas.</strong> Komandą, kurioje esate, ir bet kurią kitą jūsų organizacijos komandą, kurią pažymite. Programa veikia vienoje komandoje vienu metu ir niekada nieko tarp jų nepersikelia."
+      "<strong>Kurios komandos.</strong> Jei ryšiui siūloma rinktis, pradėkite nuo dabartinės komandos arba pasirinkite <strong>Visos mano komandos</strong>. Tai apima ir vėliau prisijungtas komandas. Programa vienu metu veikia vienoje komandoje, o taikomos kiekvienos komandos taisyklės."
     ],
     "lifetime": "Jungtis galioja, kol ją panaikinsite arba kol programa 90 dienų jos nenaudos. Kiekvieną kartą programai ją panaudojus, 90 dienų skaičiavimas prasideda iš naujo."
   },
@@ -46,7 +46,7 @@
     "items": [
       "<strong>Užduotys:</strong> rasti projektus ir lentas, kurti, redaguoti ir perkelti užduotis, komentuoti, pridėti failus, tvarkyti žymas, užduočių tipus ir kontrolinius sąrašus.",
       "<strong>Dokumentai:</strong> skaityti jūsų žinių erdves, rengti ir redaguoti dokumentus bei spreadsheets, prašyti jūsų paskelbti vieną iš jų.",
-      "<strong>Klientai:</strong> viskas, ką galite daryti Klientuose: gautieji el. paštu, SMS, Facebook, Instagram ir svetainės pokalbiuose, Outbox, kontaktai ir klientų įrašai, outreach, naujienlaiškiai, formos, kanalai, telefono numeriai ir įmonės el. laiško parašas. Kai kurie veiksmai visada lieka jums: prisijungimas paslaugos teikėjo puslapyje, slaptažodžio įvedimas, mokėjimas, dokumento viešas bendrinimas ir atsakymas į patvirtinimo kortelę."
+      "<strong>Klientai:</strong> skaitykite leidžiamus klientų pokalbius ir kontaktus, tvarkykite pokalbius bei sąrašus ir ruoškite naujienlaiškius ar išsiuntimus. Klientų atsakymams ir išsiuntimams reikia <strong>Rašyti klientams</strong>. Naujienlaiškius visada siunčia žmogus."
     ],
     "phoneVerification": "Norėdami patvirtinti telefono numerį, atidarykite programos pateiktą nuorodą ir įveskite SMS kodą „Nessie“.",
     "start": "Pradėkite pokalbį maždaug taip: „išvardink mano Nessie projektus“."
@@ -56,7 +56,7 @@
     "intro": "Programa gali ieškoti ir skaityti pašto dėžutėse, kurias prijungėte prie Nessie, kad atsakytų į klausimus, pavyzdžiui: „Į kurią mano dėžutę atėjo pataisytas pasiūlymas?“. Atidarykite <strong>Klientai › Pašto dėžutės</strong> ir pasirinkite <strong>Set up in Your settings › Security › Nessie MCP</strong>. Programa neskaito jokių laiškų, kol neleisite:",
     "items": [
       "<strong>Kiekvieną dėžutę pažymite patys.</strong> Patvirtinimo ekrane pažymėkite <strong>Skaityti pasirinktas pašto dėžutes</strong>, tada kiekvieną dėžutę, kurią programa gali skaityti. Matote kiekvienos adresą ir ar ji jūsų, ar bendrinama su komanda. Iš pradžių nieko nepažymėta, o kiekviena papildoma komanda turi savo pasirinkimą.",
-      "<strong>Vėliau nieko nepridedama.</strong> Vėliau prijungta dėžutė niekada neįtraukiama. Norėdami pakeisti sąrašą, atšaukite programą skiltyje <strong>Nustatymai › Saugumas › Nessie MCP</strong> ir prijunkite ją iš naujo.",
+      "<strong>Pakeisti pašto dėžučių sąrašą.</strong> Atidarykite <strong>Jūsų nustatymai › Sauga › Nessie MCP</strong>, atšaukite programos prieigą ir prijunkite ją dar kartą su nauju pasirinkimu. Naujai prijungtos pašto dėžutės paliekamos nepažymėtos.",
       "<strong>Ji tik skaito.</strong> Programa gali ieškoti pasirinktose dėžutėse, kiekvieną kartą jūsų neklausdama. Ji negali siųsti, ištrinti ar pažymėti laiškų kaip perskaitytų.",
       "<strong>Klientų el. pašto kanalai atskiri.</strong> Programa skaito kanalo pokalbius su leidimu <strong>Skaityti Klientus</strong>, ir tik tai, ką Klientai gavo."
     ],
@@ -64,7 +64,7 @@
   },
   "manage": {
     "heading": "Ką prijungėte — matyti ir atjungti",
-    "body": "Kiekviena prijungta programa išvardyta Nessie skiltyje <strong>Nustatymai › Saugumas › Nessie MCP</strong>, nurodant, ką ji gali daryti, kurias komandas pasiekia ir kada ji paskutinį kartą buvo naudota. Panaikinti ją nutraukia iš karto. Organizacijos savininkas mato kiekvieną jungtį organizacijoje ir gali visiškai išjungti prijungimą skiltyje <strong>Administravimas › Saugumas › Nessie MCP</strong>. Prieigos raktai yra pirmame Saugumo skirtuke."
+    "body": "Atidarykite <strong>Jūsų nustatymai › Sauga › Nessie MCP</strong> ir pasirinkite programą, kad peržiūrėtumėte jos leidimus ir komandas. Pasirinkite <strong>Atšaukti</strong>, kad nutrauktumėte prieigą. Organizacijos savininkai ir administratoriai gali tvarkyti organizacijos ryšius skiltyje <strong>Administravimas › Sauga › Nessie MCP</strong>."
   },
   "trouble": {
     "heading": "Kai kas nors nepavyksta",
@@ -76,6 +76,12 @@
       "Jei po patvirtinimo nepavyksta prisijungti, pradėkite jungimą iš naujo toje pačioje programėlėje. Naudodami Claude Code, užbaikite prisijungimą kompiuteryje, kuriame veikia Claude Code."
     ]
   },
+  "externalServices": {
+    "title": "Prijunkite paslaugą Nessie agentams",
+    "text": [
+      "Norėdami leisti Nessie agentams naudoti išorinę paslaugą, atidarykite <strong>Programos</strong>. Vykdykite <mcp>paslaugos prijungimo veiksmus</mcp>, kad prijungtumėte paskyrą arba pridėtumėte nuotolinį MCP serverį."
+    ]
+  },
   "discover": {
     "heading": "Agentams ir įrankiams, kurie randa serverius",
     "intro": "Nessie skelbia standartinius dokumentus, kurių ieško agentas:",
@@ -83,5 +89,16 @@
     "oauth": "<code>{{protectedResource}}</code> ir <code>{{authorizationServer}}</code> — kaip prisijungti (RFC 9728 ir RFC 8414). Neautentifikuotas kvietimas į MCP galinį tašką nukreipia į pirmąjį.",
     "registry": "<code>{{registryName}}</code> oficialiame MCP registre.",
     "llms": "<code>{{llms}}</code> — šis puslapis ir likusi dokumentacija, kad ją perskaitytų kalbos modelis."
+  },
+  "teamAccess": {
+    "title": "Pridėkite komandą prie prijungtos programos",
+    "steps": [
+      "Perjunkite į komandą, kurią norite pridėti.",
+      "Atidarykite <strong>Jūsų nustatymai › Sauga › Nessie MCP</strong>, atidarykite programą ir pasirinkite tos komandos mygtuką <strong>Pridėti</strong>.",
+      "Jei programa gali skaityti paštą, pasirinkite šios komandos pašto dėžutes ir pasirinkite <strong>Pridėti komandą su šiomis pašto dėžutėmis</strong> arba <strong>Pridėti komandą be pašto</strong>."
+    ],
+    "after": [
+      "Norėdami įtraukti visas komandas, kurias galite naudoti, atidarykite programą komandoje, kurioje ją prijungėte, ir, jei galima, pasirinkite <strong>Leisti visas komandas</strong>."
+    ]
   }
 }

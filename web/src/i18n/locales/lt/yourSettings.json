@@ -1,5 +1,5 @@
 {
-  "intro": "Jūsų nustatymuose yra tai, kas priklauso tik jums: kaip atrodote, ką jūsų komanda mato iš jūsų kalendoriaus, prijungtos paskyros ir išsaugoti raktai. Niekas kitas negali jų pakeisti už jus.",
+  "intro": "Atidarykite Jūsų nustatymus, kad pakeistumėte profilį, sutvarkytumėte programą ir pasirinktumėte, kaip Nessie jums praneša.",
   "sections": {
     "where": {
       "title": "Kur tai rasti",
@@ -9,8 +9,51 @@
       "items": [
         "<strong>Profilis</strong> — kaip atrodote.",
         "<strong>Prijungtos paskyros</strong> → <strong>El. paštas</strong> — jūsų pašto ir kalendoriaus paskyros ir tai, ką jūsų komanda mato iš jūsų kalendoriaus.",
-        "<strong>Pranešimai</strong> — kas pasiekia jūsų varpelį ir įrenginius.",
+        "<strong>Išvaizda</strong> — spalvos, navigacija, teksto dydis ir kiti rodymo nustatymai.",
+        "<strong>Pranešimai</strong> — kurie pranešimai pristatomi ir kada.",
         "<strong>Sauga</strong> → <strong>Prieigos raktai</strong> — integracijoms išsaugoti raktai ir prisijungimo duomenys."
+      ]
+    },
+    "appearance": {
+      "title": "Pakeiskite, kaip atrodo Nessie",
+      "items": [
+        "Atidarykite <strong>Jūsų nustatymai</strong> → <strong>Išvaizda</strong> → <strong>Spalvos</strong>, kad pasirinktumėte paskyros <strong>Temą</strong>.",
+        "Skiltyje <strong>Stiliai</strong> pasirinkite <strong>Teksto dydį</strong> arba <strong>Navigacijos stilių</strong>. <strong>Klasikinis</strong> agento pokalbius pateikia greta pokalbio. <strong>Medis</strong> pateikia juos po agentu kairiajame meniu ir atidaro dokumentus kaip medį.",
+        "Jei programa tai palaiko, <strong>Programos piktogramą</strong> pakeiskite skiltyje <strong>Stiliai</strong>."
+      ],
+      "after": [
+        "<strong>Agentų portretai</strong> rodo komandos portretų nustatymus. Organizacijos savininkai ir administratoriai gali juos keisti komandai."
+      ]
+    },
+    "navigation": {
+      "title": "Pertvarkykite navigaciją ir pridėkite projektų sparčiuosius klavišus",
+      "steps": [
+        "Atidarykite <strong>Jūsų nustatymai</strong> → <strong>Išvaizda</strong> → <strong>Skiltys</strong>.",
+        "Nuvilkite skiltį, kad ją perkeltumėte, arba naudokite jos perkėlimo aukštyn ir žemyn valdiklius.",
+        "Paspauskite <strong>Pridėti projektą</strong>, pasirinkite projektą ir paspauskite <strong>Pridėti spartųjį klavišą</strong>, kad įtrauktumėte jį į navigaciją. Kai jo nebereikia, šalia sparčiojo klavišo naudokite pašalinimo valdiklį."
+      ],
+      "after": [
+        "Jūsų tvarka ir spartieji klavišai išsaugomi šiai komandai ir seka jus visuose įrenginiuose."
+      ]
+    },
+    "notifications": {
+      "title": "Pasirinkite, kurie pranešimai jus pasiekia",
+      "text": [
+        "Atidarykite <strong>Jūsų nustatymai</strong> → <strong>Pranešimai</strong>. Tie patys valdikliai yra ir skiltyje <strong>Profilis</strong>. Pakeitimai išsaugomi juos atliekant."
+      ],
+      "items": [
+        "Skiltyje <strong>Push</strong> naudokite <strong>Push įjungtas</strong>, kad valdytumėte pristatymą. Skiltyje <strong>Pranešti apie</strong> pasirinkite norimus tipus, pavyzdžiui, <strong>Kanalo žinutės</strong> arba <strong>Paminėjimai</strong>. Išjunkite <strong>Rodyti žinutės tekstą</strong>, kad žinutės tekstas nebūtų push pranešimuose.",
+        "Įjunkite <strong>Tylos valandas</strong> ir pasirinkite <strong>Pradžia</strong>, <strong>Pabaiga</strong> bei <strong>Laiko juosta</strong>, kad nutildytumėte pristatymą pagal tvarkaraštį.",
+        "Norėdami pristabdyti visus Nessie įrenginius, naudokite <strong>Susikaupimo režimas</strong> → <strong>Pristabdyti trukdžius</strong>. Tai pristabdo push pranešimus, programos ženklelius ir neskaitytų elementų išryškinimą, kol jį išjungsite.",
+        "Palaikomoje naršyklėje įjunkite <strong>Naršyklės pranešimai</strong> ir, naršyklei paprašius, leiskite pranešimus. Jei anksčiau juos blokavote, pakeiskite leidimą naršyklės nustatymuose."
+      ]
+    },
+    "muteConversation": {
+      "title": "Nutildykite arba įjunkite pokalbį",
+      "steps": [
+        "Atidarykite pokalbį ir eikite į <strong>Išsami informacija</strong> → <strong>Pranešimai</strong>.",
+        "Įjunkite <strong>Nutildyti šį pokalbį</strong>.",
+        "Norėdami atšaukti, grįžkite į pokalbio nustatymus arba atidarykite <strong>Jūsų nustatymai</strong> → <strong>Pranešimai</strong> → <strong>Nutildyti pokalbiai</strong> ir šalia jo paspauskite <strong>Įjungti garsą</strong>."
       ]
     },
     "appear": {
@@ -32,7 +75,8 @@
         "Skiltyje <strong>Prijungtos paskyros</strong> → <strong>El. paštas</strong> nustatymas <strong>Ką jūsų komanda mato iš jūsų kalendoriaus</strong> lemia, kiek jūsų prijungto kalendoriaus mato kolegos. Jis išsaugomas spustelėjus ir taikomas visoms organizacijos komandoms."
       ],
       "items": [
-        "<strong>Viską</strong> — kiekvieno įvykio pavadinimą, laiką ir vietą. Įvykiai, pažymėti kaip privatūs, rodomi tik kaip užimtas laikas.",
+        "<strong>Pavadinimai, vietos ir svečiai</strong> — įvykio informacija, įskaitant svečius.",
+        "<strong>Pavadinimai ir vietos</strong> — įvykio informacija be svečių sąrašo. Įvykiai, kuriuos pažymėjote privačiais, rodomi tik kaip užimti.",
         "<strong>Tik užimtumą</strong> — kada esate užsiėmę, ir nieko apie tai, kas tai yra. Nuo to pradeda visi.",
         "<strong>Nieko</strong> — nieko iš jūsų kalendoriaus."
       ],

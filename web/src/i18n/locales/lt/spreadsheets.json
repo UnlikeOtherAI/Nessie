@@ -25,7 +25,8 @@
         "Perskaitykite pastabą, kai importas baigiasi: <strong>Importuota nieko neprarandant.</strong>, arba sąrašą to, ko ši versija negali perkelti."
       ],
       "after": [
-        "Senų .xls failų importuoti negalima. Atidarykite juos „Excel“, išsaugokite kaip .xlsx ir įkelkite tą failą."
+        "Senų .xls failų importuoti negalima. Atidarykite juos „Excel“, išsaugokite kaip .xlsx ir įkelkite tą failą.",
+        "Norėdami naudoti spreadsheet kaip sąrašą su tipizuotais stulpeliais, pasirinkite <strong>Sukurti iš jo lentelę</strong>. <tables>Importuoti į Lenteles</tables>, kad dirbtumėte su atskira paskutinės išsaugotos versijos kopija."
       ]
     },
     "edit": {
@@ -41,7 +42,8 @@
     "together": {
       "title": "Dirbkite kartu",
       "text": [
-        "Visi, kurie turi atvirą spreadsheet, mato vieni kitų pakeitimus, kai jie vyksta, ir viršuje mato, kas joje yra. Jei ryšys nutrūksta, galite toliau rašyti: jūsų pakeitimai laukia ir siunčiami, kai vėl prisijungiate prie interneto."
+        "Visi, kurie atidarę spreadsheet, mato vieni kitų pakeitimus jiems vykstant ir viršuje mato, kas joje yra. Jei ryšys nutrūksta, galite toliau rašyti. Vėl prisijungusi Nessie išsiunčia eilėje esančius pakeitimus.",
+        "Jei kas nors perkelia ar ištrina eilutes, kol pakeitimas laukia, Nessie bando jį pritaikyti tinkamoje vietoje. Jei pranešama, kad pakeitimo pritaikyti iš naujo nepavyko, prieš įvesdami dar kartą patikrinkite paveiktas eilutes."
       ]
     },
     "versions": {
@@ -63,7 +65,8 @@
         "Paspauskite <strong>Atsisiųsti</strong>."
       ],
       "after": [
-        "Eilutės, kurias paslepia filtras, failo viduje lieka paslėptos, bet pats filtras neišsaugomas."
+        "Excel darbaknygėje filtru paslėptos eilutės lieka paslėptos. Darbaknygėje filtro taisyklės neišsaugomos.",
+        "Įdiegtoje telefono programoje vykdykite <downloads>tuos pačius išsaugojimo veiksmus kaip kitiems Docs atsisiuntimams</downloads>."
       ]
     },
     "agents": {
