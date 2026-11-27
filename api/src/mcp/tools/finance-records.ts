@@ -7,6 +7,7 @@ import { requireFinanceDraftAccess } from '../../services/finance-drafts/access.
 import { McpImageResult, type McpToolDefinition } from '../tool-context.js'
 import { financePageUrl, financeTool, readCurrentSource, type FinanceToolSession } from './finance-access.js'
 import { MCP_ATTACHMENT_MAX_BYTES } from './task-activity.js'
+import { financeTicketEvidenceTool } from './finance-ticket-evidence.js'
 
 /**
  * Finance clients and invoice drafts. Clients come from the person's CRM, so
@@ -143,6 +144,7 @@ export const financeRecordTools = (): McpToolDefinition[] => [
         value => value)
     },
   }),
+  financeTicketEvidenceTool(),
   financeTool({
     name: 'nessie_finance_draft_file_get', title: 'Read a draft’s linked file', effect: 'read',
     description: 'Read a file linked to a saved draft, while you may still read it at its source.',

@@ -90,6 +90,7 @@ export const financeOperations = (): Operation[] => [
   })),
   program('draft.save', 'nessie_finance_draft_save', 'draft'),
   program('draft.delete', 'nessie_finance_draft_delete', 'draft'),
+  program('draft.evidence.preview', 'nessie_finance_draft_evidence_file_get', 'draft'),
   program('client.create', 'nessie_clients_crm_record_create', 'clients'),
   program('client.update', 'nessie_clients_crm_record_update', 'clients'),
   ...entries(FINANCE_NATIVE_ACTION_BOUNDARIES).map(([action]) =>
@@ -105,6 +106,8 @@ export const financeOperations = (): Operation[] => [
   person('credit.email.send', 'creditPreparation', 'nessie_finance_document_mail_propose'),
   program('invoice.email.review', 'nessie_finance_document_mail_review', 'invoicePreparation'),
   program('credit.email.review', 'nessie_finance_document_mail_review', 'creditPreparation'),
+  program('invoice.email.attempt', 'nessie_finance_document_mail_attempt_get', 'invoicePreparation'),
+  program('credit.email.attempt', 'nessie_finance_document_mail_attempt_get', 'creditPreparation'),
   program('settlement.review', 'nessie_finance_settlement_review', 'settlements'),
   program('dispute.get', 'nessie_finance_dispute_get', 'invoice'),
   program('association.review', 'nessie_finance_association_review', 'invoice'),
