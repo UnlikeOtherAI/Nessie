@@ -69,7 +69,6 @@
     "after": [
       "Raspored se čuva na kraju svakog prevlačenja ili promjene veličine: red ispod naslova kaže <strong>Čuvam…</strong>, pa <strong>Sačuvano</strong>. <strong>Gotovo</strong> samo izlazi iz uređivanja, pa nema šta čuvati ili odbaciti. Ako je neko drugi promijenio kontrolnu tablu dok ste je raspoređivali, red kaže <strong>Upravo ažurirao neko drugi</strong> i kontrolna tabla se ponovo učitava s njegovom izmjenom.",
       "Kontrolna tabla čuva zaseban raspored za široke, srednje i ekrane širine telefona. Rasporedite onaj koji gledate.",
-      "<strong>Historija</strong> otvara <strong>Verzije</strong>, spisak izmjena kontrolne table: kad je svaka napravljena, šta je promijenjeno i da li ju je napravio agent. Jedno sjedenje preraspoređivanja broji se kao jedna verzija. Spisak je zapis; nema kontrole za vraćanje na raniju verziju.",
       "Kontrolna tabla otvorena pored razgovora raspoređuje se na isti način, s <strong>Uredi raspored</strong> i <strong>Gotovo</strong>."
     ]
   },
@@ -141,8 +140,7 @@
       "Kontrolna tabla pripada jednom projektu. Članovi projekta, kao i vlasnici i administratori organizacije, mogu je otvoriti i njen razgovor. Niko u drugom timu je ne vidi.",
       "Mijenjanje kontrolne table namijenjeno je osobi koja ju je kreirala i vlasnicima i administratorima organizacije.",
       "Kad se projekat arhivira, njegove kontrolne table se i dalje mogu čitati, ali ih niko ne može uređivati i zadržavaju podatke koje su imale dok se projekat ne vrati.",
-      "Kontrolna tabla se pravi samo od osam vrsta vidžeta. Ne može pokretati prilagođeni kod, učitavati drugu web stranicu unutar sebe, niti preuzeti vlastite boje i stil; boje dolaze iz Nessieovog skupa boja.",
-      "Da obrišete kontrolnu tablu, izaberite <strong>Uredi</strong>, zatim <strong>Obriši kontrolnu tablu</strong>, i potvrdite. Ovo trajno briše kontrolnu tablu, njen zajednički razgovor i njena zakazana osvježavanja. Dugme postoji samo za osobe koje smiju brisati."
+      "Kontrolna tabla se pravi samo od osam vrsta vidžeta. Ne može pokretati prilagođeni kod, učitavati drugu web stranicu unutar sebe, niti preuzeti vlastite boje i stil; boje dolaze iz Nessieovog skupa boja."
     ]
   },
   "figures": {
@@ -154,5 +152,25 @@
       "alt": "Ista kontrolna tabla Pouzdanost na telefonu, u jednoj koloni: napomena, zatim kartice s brojevima za događaje grešaka i pad aplikacije, svaka s linijom trenda, i za otvorene probleme i izdanja s greškama.",
       "caption": "Na telefonu se vidžeti slažu u jednu kolonu."
     }
+  },
+  "versions": {
+    "title": "Provjerite šta se promijenilo na kontrolnoj ploči",
+    "steps": [
+      "Otvorite kontrolnu ploču i izaberite <strong>Historija</strong>.",
+      "U <strong>Verzije</strong> provjerite kada je kontrolna ploča promijenjena, šta se promijenilo i je li izmjenu napravio agent."
+    ],
+    "after": [
+      "Jedna sesija premještanja ili mijenjanja veličine vidžeta pojavljuje se kao jedna verzija. Da ponovo promijenite raspored, upotrijebite <strong>Uredi</strong>."
+    ]
+  },
+  "deleteDashboard": {
+    "title": "Obrišite kontrolnu ploču",
+    "steps": [
+      "Otvorite kontrolnu ploču i izaberite <strong>Uredi</strong>.",
+      "Izaberite <strong>Obriši kontrolnu ploču</strong> i potvrdite."
+    ],
+    "after": [
+      "Ovu radnju vide samo ljudi s dozvolom za brisanje kontrolne ploče. Brisanje trajno uklanja kontrolnu ploču, njen dijeljeni razgovor i zakazana ažuriranja."
+    ]
   }
 }
