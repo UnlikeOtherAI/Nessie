@@ -117,6 +117,7 @@
     "after": [
       "Hvis utkastet sier at sending deler et dokument eller en video fra <strong>Dokumenter</strong>, lager sending eller planlegging en lenke som alle kan åpne. For å avslutte lenken åpner du <publicDocument>dokumentets delingsinnstillinger</publicDocument> og slår av <strong>Alle med lenken kan se</strong>.",
       "En eier eller administrator i organisasjonen setter opp bunnteksten under <strong>Admin</strong> › <strong>E-postadresser</strong> › <strong>E-postsignaturer</strong>. Start fra en design, eller bruk <strong>Endre design</strong>, og velg deretter oppsett, logo, aksentfarge, skillelinje, lenket banner og småtrykk. Velg et bilde i signaturopplysningene for å bruke <strong>Legg til lenke</strong> eller <strong>Beskriv bildet</strong>. Slå på <strong>Bruk på alle e-postadresser</strong> for å gjøre den til firmaets standard. Hver adresse kan gjøre sitt eget valg under <strong>Bruk firmasignaturen</strong>.",
+      "Bruk signaturbilder under 100 KB hvis mulig. Opplastingsgrensen er 500 KB per bilde.",
       "Fyll inn dine egne signaturopplysninger under <strong>Dine innstillinger</strong> › <strong>Profil</strong>.",
       "Organisasjonsadministratorer kan legge til signaturer for alle, og teamadministratorer kan legge til signaturer for sitt eget team. Velg signaturen din for teamet i profilen din eller når du skriver en e-post."
     ]

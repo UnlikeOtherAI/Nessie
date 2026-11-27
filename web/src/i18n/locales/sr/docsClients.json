@@ -117,6 +117,7 @@
     "after": [
       "Ako nacrt kaže da će slanje podeliti dokument ili video iz <strong>Dokumenata</strong>, slanje ili zakazivanje pravi link koji svako može da otvori. Da biste ukinuli taj link, otvorite <publicDocument>kontrole deljenja dokumenta</publicDocument> i isključite <strong>Svako ko ima link može da pregleda</strong>.",
       "Vlasnik ili administrator organizacije podešava podnožje u <strong>Admin</strong> › <strong>Imejl adrese</strong> › <strong>Potpisi e-pošte</strong>. Počnite od dizajna ili koristite <strong>Promeni dizajn</strong>, zatim izaberite raspored, logotip, akcentnu boju, razdelnik, povezani baner i sitan tekst. Izaberite sliku u podacima potpisa da biste koristili <strong>Dodaj link</strong> ili <strong>Opiši sliku</strong>. Uključite <strong>Koristi na svakoj imejl adresi</strong> da potpis postane podrazumevani za kompaniju. Svaka adresa može sama da izabere pod <strong>Koristi potpis kompanije</strong>.",
+      "Кад год је могуће, користите слике за потпис мање од 100 KB. Ограничење за отпремање је 500 KB по слици.",
       "Unesite svoje podatke za potpis u <strong>Vaša podešavanja</strong> › <strong>Profil</strong>.",
       "Administratori organizacije mogu da dodaju potpise za sve, a administratori tima za svoj tim. Izaberite potpis za taj tim u profilu ili dok pišete e-poruku."
     ]

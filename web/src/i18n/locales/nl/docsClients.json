@@ -117,6 +117,7 @@
     "after": [
       "Als het concept meldt dat verzenden een document of video uit <strong>Documenten</strong> deelt, maakt verzenden of inplannen een link die iedereen kan openen. Om die link te stoppen, open je <publicDocument>de deelinstellingen van het document</publicDocument> en zet je <strong>Iedereen met de link kan bekijken</strong> uit.",
       "Een eigenaar of beheerder van de organisatie stelt de voettekst in via <strong>Admin</strong> › <strong>E-mailadressen</strong> › <strong>E-mailhandtekeningen</strong>. Begin met een ontwerp of gebruik <strong>Ontwerp wijzigen</strong>, en kies dan een indeling, logo, accentkleur, scheidingslijn, gekoppelde banner en kleine lettertjes. Selecteer een afbeelding in de handtekeninggegevens om <strong>Link toevoegen</strong> of <strong>Afbeelding beschrijven</strong> te gebruiken. Zet <strong>Gebruiken op elk e-mailadres</strong> aan om die de standaard van het bedrijf te maken. Elk adres kan een eigen keuze maken onder <strong>Bedrijfshandtekening gebruiken</strong>.",
+      "Gebruik waar mogelijk afbeeldingen van minder dan 100 KB voor je handtekening. De uploadlimiet is 500 KB per afbeelding.",
       "Vul je eigen handtekeninggegevens in bij <strong>Jouw instellingen</strong> › <strong>Profiel</strong>.",
       "Organisatiebeheerders kunnen handtekeningen toevoegen voor iedereen en teambeheerders voor hun eigen team. Kies je handtekening voor dit team in je profiel of tijdens het schrijven van een e-mail."
     ]
