@@ -33,12 +33,22 @@
         "Abra as <strong>Tabelas</strong> nos Docs e carregue em <strong>Importar</strong>, ou use <strong>Criar tabela a partir disto</strong> num ficheiro dos Docs.",
         "Em <strong>Onde está a lista?</strong>, escolha <strong>Carregar ficheiro</strong> para um ficheiro CSV ou Excel, ou <strong>Escolher dos Documentos</strong>. Para um ficheiro Excel com várias folhas, escolha uma em <strong>Qual folha?</strong>.",
         "Em <strong>Verificar as colunas</strong>, analise cada coluna: se deve ser incluída, o seu nome e tipo, com três valores de exemplo. O Nessie sugere um tipo a partir dos valores e explica porquê, por exemplo, «Todos os valores são datas, por isso pode ser ordenado por data». Altere o que estiver errado. <strong>Incluir todas</strong>, <strong>Não incluir nenhuma</strong> e <strong>Encontrar uma coluna</strong> ajudam com ficheiros grandes. Se o ficheiro não tiver uma linha de cabeçalhos, desative <strong>A primeira linha contém os cabeçalhos</strong>. A primeira linha é então importada como uma linha, e as colunas chamam-se Coluna 1, Coluna 2 e assim por diante até lhes mudar o nome.",
-        "Indique o <strong>Nome da tabela</strong>, escolha quem a pode ver e alterar, e carregue em <strong>Importar</strong>.",
+        "Informe o <strong>Nome da tabela</strong>, escolha quem pode vê-la e alterá-la e pressione o botão <strong>Importar</strong> que mostra a contagem de linhas. Confira o público da tabela antes de importar de um documento restrito.",
         "Pode sair da página durante a importação. Se perder o acesso à equipa, a importação para. As linhas já importadas permanecem na tabela."
       ],
       "after": [
-        "Quando terminar, o Nessie diz quantas linhas foram importadas. As linhas com um valor que não cabe na sua coluna são ignoradas: <strong>Ver porquê</strong> lista cada uma com o motivo, e <strong>Transferir as linhas ignoradas</strong> dá-as num ficheiro para corrigir.",
-        "Para acrescentar linhas a uma tabela que já tem, abra-a e escolha <strong>Importar linhas</strong> no menu <strong>Mais</strong>. Cada coluna do ficheiro é associada a uma coluna da tabela, ou definida como <strong>Não importar</strong> ou <strong>Nova coluna</strong>."
+        "Quando a importação terminar, confira quantas linhas foram importadas ou ignoradas e escolha <strong>Abrir tabela</strong>."
+      ]
+    },
+    "retryImport": {
+      "title": "Corrija e tente novamente as linhas ignoradas",
+      "steps": [
+        "No resultado da importação, escolha <strong>Ver por quê</strong> para conferir quais valores não couberam nas colunas. <strong>Baixar linhas ignoradas</strong> fornece os erros relatados como CSV.",
+        "Corrija os registros ignorados na origem. Salve um arquivo contendo apenas esses registros e os cabeçalhos das colunas. As linhas já importadas permanecem na tabela.",
+        "Abra a tabela e escolha <strong>Mais</strong> → <strong>Importar linhas</strong>. Confira em qual coluna da tabela cada coluna de origem será inserida. Escolha <strong>Não importar</strong> para deixar uma coluna de fora ou <strong>Nova coluna</strong> para adicionar uma."
+      ],
+      "after": [
+        "Se o resultado mostrar apenas as primeiras linhas ignoradas, use o arquivo original para verificar outros erros antes de tentar novamente."
       ]
     },
     "edit": {

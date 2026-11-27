@@ -59,7 +59,16 @@
   "linear": {
     "title": "Equipas do Linear em vários quadros",
     "text": [
-      "Uma ligação ao Linear pode importar uma equipa inteira ou projetos selecionados do Linear, e enviar cada projeto para um quadro próprio, neste projeto ou noutro. Só a pessoa que ligou a conta do Linear pode configurar isto. Nesses quadros, o Linear gere as colunas: os seus nomes, a ordem e os novos estados seguem o Linear, e os movimentos usam o estado exato do Linear."
+      "Se você conectou a conta do Linear, abra <strong>Fontes conectadas</strong>, selecione a fonte Linear salva e encontre <strong>Quadros do Linear</strong>. A configuração usa a conta já conectada."
+    ],
+    "steps": [
+      "Em <strong>O que importar</strong>, escolha <strong>Equipe inteira do Linear</strong> ou <strong>Projetos selecionados do Linear</strong>. Para projetos selecionados, marque os projetos do Linear que deseja importar.",
+      "Escolha o projeto do Nessie e um quadro para cada rota. Escolha um quadro existente elegível ou <strong>Criar um quadro separado</strong>.",
+      "Defina os destinos de <strong>Geral</strong> e <strong>Todas</strong>. Em uma importação da equipe inteira, <strong>Geral</strong> contém issues sem uma rota de projeto ativa. <strong>Todas</strong> mostra as issues às quais o leitor pode acessar nos quadros roteados.",
+      "Escolha <strong>Criar quadros do Linear</strong>. Quando você voltar a esta configuração, as alterações nas rotas salvas serão salvas conforme você as fizer."
+    ],
+    "after": [
+      "O Linear controla os nomes e a ordem das colunas. Para mover um ticket, arraste-o ou use o campo <strong>Coluna</strong>. Escolha um estado atual do fluxo de trabalho do Linear desse ticket."
     ]
   },
   "remove": {
@@ -103,6 +112,20 @@
       "Também pode configurar a regra você mesmo: <strong>Admin</strong> → <strong>Automatizações</strong> → <strong>Novo gatilho</strong>. Escolha o agente, o <strong>Evento</strong> e depois <strong>Nova questão do GitHub</strong>.",
       "Só qualificam as questões criadas depois de a regra ser instalada. Importar questões antigas, comentários, edições e entregas repetidas de webhooks não inicia outra triagem. Cada questão que chega recebe a sua própria conversa no canal escolhido.",
       "O agente pode comparar com os tickets do projeto e alterar as etiquetas, a prioridade, os comentários e o estado de fecho da questão recebida. As etiquetas, os comentários e o fecho são escritos de volta no GitHub. A prioridade mantém-se no Nessie. A triagem não dá ao agente acesso aos computadores nem inicia trabalho de implementação."
+    ]
+  },
+  "githubWorkflow": {
+    "title": "Mova issues do GitHub por um quadro do repositório",
+    "text": [
+      "Um quadro dedicado a um repositório do GitHub começa com <strong>Aberto</strong>, <strong>Em andamento</strong> e <strong>Fechado</strong>. Se o quadro já contiver tickets locais ou de outras fontes, ele mantém o layout atual."
+    ],
+    "items": [
+      "Mova uma issue para <strong>Em andamento</strong> para adicionar o rótulo <code>in-progress</code> no GitHub.",
+      "Mova-a para <strong>Aberto</strong> para limpar o rótulo e reabrir a issue, caso ela estivesse fechada.",
+      "Mova-a para <strong>Fechado</strong> para limpar o rótulo e fechar a issue no GitHub."
+    ],
+    "after": [
+      "Essas movimentações precisam de <strong>Leitura e gravação</strong>. Quando alguém fecha uma issue no GitHub, ela aparece em <strong>Fechado</strong>, independentemente de como foi fechada ou de ainda ter o rótulo de progresso."
     ]
   }
 }

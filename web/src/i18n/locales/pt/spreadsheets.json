@@ -25,7 +25,8 @@
         "Leia a nota quando a importação terminar: <strong>Importado sem perder nada.</strong>, ou uma lista do que esta versão não consegue transportar."
       ],
       "after": [
-        "Os ficheiros .xls antigos não podem ser importados. Abra-os no Excel, guarde-os como .xlsx e carregue essa versão."
+        "Os ficheiros .xls antigos não podem ser importados. Abra-os no Excel, guarde-os como .xlsx e carregue essa versão.",
+        "Para usar a planilha como uma lista com colunas tipadas, escolha <strong>Criar uma tabela a partir disto</strong>. <tables>Importe-a para Tabelas</tables> para trabalhar com uma cópia separada da última versão salva."
       ]
     },
     "edit": {
@@ -41,7 +42,8 @@
     "together": {
       "title": "Trabalhem juntos",
       "text": [
-        "Todos os que têm o spreadsheet aberto veem as alterações uns dos outros à medida que acontecem, e veem quem está nele no topo. Se a sua ligação cair, pode continuar a escrever: as suas edições ficam à espera e são enviadas quando voltar a estar online."
+        "Todos que estiverem com a planilha aberta veem as alterações uns dos outros conforme acontecem e quem está nela no topo. Se sua conexão cair, você pode continuar digitando. O Nessie envia suas edições enfileiradas quando você volta a ficar online.",
+        "Se alguém mover ou excluir linhas enquanto uma edição estiver aguardando, o Nessie tentará aplicá-la no lugar correto. Se informar que uma edição não pôde ser reaplicada, confira as linhas afetadas antes de inseri-la novamente."
       ]
     },
     "versions": {
@@ -63,7 +65,8 @@
         "Carregue em <strong>Transferir</strong>."
       ],
       "after": [
-        "As linhas que um filtro oculta continuam ocultas no ficheiro, mas o próprio filtro não é guardado."
+        "Na pasta de trabalho do Excel, as linhas ocultas por um filtro permanecem ocultas. A pasta de trabalho não mantém as regras do filtro.",
+        "No aplicativo instalado do telefone, siga as <downloads>mesmas etapas de salvamento usadas para outros downloads de Documentos</downloads>."
       ]
     },
     "agents": {
