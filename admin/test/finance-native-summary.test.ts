@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
-import type { ApiClient } from '@nessie/client-core'
+import { ApiClientError, type ApiClient } from '@nessie/client-core'
 import type { FinanceCurrency, FinanceNativeAllocationSource } from '@nessie/schemas'
 import { createFinanceNativeDocumentsHttpReader } from '../src/facades/finance-native-summary/document-reader'
 import { sumNativeBalances, nativeScheduleComplete, admitNativeSchedule, canReadNativeSummary } from '../src/facades/finance-native-summary/model'
@@ -118,12 +118,22 @@ test('incomplete grants, remapped invoices and untrusted capacity can never disp
   for (const action of admittedActions) assert.equal(canReadNativeSummary({
     admittedActions: admittedActions.filter(item => item !== action),
   }), false)
-  for (const problem of ['grant', 'remap', 'unrelated', 'capacity'] as const) {
-    const { read, records } = clientPositionTransport()
-    if (problem === 'grant') read.clientPosition!.listSettlements = async () => { throw new Error('View grant revoked') }
+  const revoked = clientPositionTransport().read
+  revoked.clientPosition!.listSettlements = async () => { throw new ApiClientError('Denied', 'FORBIDDEN', 403) }
+  await assert.rejects(loadFinanceNativeSummary(revoked, scope, reviewedClient, () => true), { status: 403 })
+  for (const problem of ['unavailable', 'remap', 'unrelated', 'capacity', 'wrongKind'] as const) {
+    const { read, records, credit } = clientPositionTransport()
+    if (problem === 'unavailable') read.clientPosition!.listSettlements = async () => {
+      throw new ApiClientError('Temporarily unavailable', 'UNAVAILABLE', 503)
+    }
     if (problem === 'remap') read.clientPosition!.listDocuments = async () => ({ ...summaryInventory([]), filter: economicClient })
     if (problem === 'unrelated') records[0]!.value.economicDebtor = { ...summaryClient, nativeRecordId: 'other-client' }
     if (problem === 'capacity') read.clientPosition!.getCapacity = async () => ({ capacity: { available: '50' } })
+    if (problem === 'wrongKind') {
+      const getCapacity = read.clientPosition!.getCapacity
+      read.clientPosition!.getCapacity = async input => ({ ...await getCapacity(input) as object,
+        record: summaryRecordedDocument({ ...credit, id: records[0]!.value.id }) })
+    }
     const result = await loadFinanceNativeSummary(read, scope, reviewedClient, () => true)
     assert.deepEqual(result.clientPosition, { state: 'unavailable' })
     assert.equal(result.balances[0]?.outstanding, '120.00')
