@@ -103,10 +103,9 @@ function PayableRecord({ supplierId, bill }: { supplierId: string; bill: string 
           } : undefined} />
         </Section>
       </> : null}
-      {stale ? <p role="alert">{t('cash.conflict')}</p> : null}
       {editor ? <Section title={t('payables.' + editor.action)}>
         <PayableForm supplierId={supplierId} editor={editor} visible={Boolean(data)} canUse={canSubmit}
-          onConflict={query.refetch} onCancel={() => setEditor(undefined)} onSaved={id => {
+          stale={stale} onConflict={query.refetch} onCancel={() => setEditor(undefined)} onSaved={id => {
             setEditor(undefined)
             if (!query.canUse()) return
             if (!billId) { void open(payablePath(supplierId, id)); return }

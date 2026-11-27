@@ -1501,6 +1501,7 @@
     "reopened": "Erneut geöffnet"
   },
   "payables": {
+    "reviewUpdatedBill": "Aktualisierte Rechnung prüfen",
     "actions": "Aktionen",
     "bills": "Lieferantenrechnungen",
     "billDetailsLabel": "Lieferantenrechnung",
