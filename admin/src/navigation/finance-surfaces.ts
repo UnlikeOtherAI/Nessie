@@ -24,7 +24,7 @@ export const financeSurfaces: Surface[] = [
     identityOf: match => 'general-ledger:' + (match[1] ?? 'accounts') },
   { depth: 2, pattern: /^\/finance\/live\/general-ledger\/(accounts|journals)\/([^/]+)$/,
     root: '/finance', section: 'finance', type: 'detail', parent: 'origin',
-    intent: { state: ['throughSequence'] },
+    intent: { state: ['accountId', 'from', 'until', 'before', 'throughSequence'] },
     parentOf: match => ({ label: 'Back', pathname: '/finance/live/general-ledger' + (match[1] === 'journals' ? '/history' : '') }),
     identityOf: match => 'general-ledger:' + match[1] + ':' + match[2] },
   { depth: 1, fillsViewport: true, pattern: /^\/finance\/live\/cash\/([^/]+)$/, root: '/finance', section: 'finance', type: 'detail',
