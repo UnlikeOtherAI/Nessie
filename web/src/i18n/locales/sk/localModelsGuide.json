@@ -234,6 +234,7 @@
       "iPhone nemôže byť klávesnicou Bluetooth, preto píše cez Wi‑Fi. Na počítači otvorte diktovaciu aplikáciu Nessie a začnite párovať telefón. Na iPhone otvorte Computer keyboard a zvoľte Scan pairing code alebo Enter code by hand: vyberte počítač, skontrolujte, či odtlačok súhlasí, a zadajte jeho 6-miestny kód. Podržaním veľkého klávesu hovoríte, alebo ťuknutím začnete a ďalším ťuknutím skončíte; text ide priamo do aplikácie v popredí na počítači. Forget computer párovanie odstráni."
     ]
   },
+  "dictationAppearance": "Vo Windowse a na Macu vyberte motív v časti Vaše nastavenia → Vzhľad → Farby. Okno diktovania aj panel nahrávania zmenia farby hneď, aj keď sú otvorené. Rovnaký motív použije aj diktovanie otvorené z Nessie v systéme iOS alebo Android.",
   "dictationLibrary": {
     "title": "Poznámky, slovník a modely",
     "text": [

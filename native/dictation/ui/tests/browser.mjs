@@ -18,9 +18,21 @@ const output = process.env.DICTATION_EVIDENCE_DIR ?? path.join(homedir(), '.ness
 await mkdir(output, { recursive: true })
 const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) })
 const translations = JSON.parse(files[4])
+const splitPalette = `:root {
+  color-scheme: light; --nav-scheme: dark;
+  --nav-surface: #102433; --nav-text: #fff; --nav-muted: #bfd1e2; --selected: #234861;
+  --surface: #f3f8fc; --soft: #e7f0f8; --text: #102433; --muted: #415d72; --line: #d0ddea;
+  --button: #24538a; --on-button: #fff; --accent: #24538a;
+}`
+const darkPalette = `:root {
+  color-scheme: dark; --nav-scheme: dark;
+  --nav-surface: #201436; --nav-text: #fff; --nav-muted: #dfccec; --selected: #442d61;
+  --surface: #241a33; --soft: #302542; --text: #fff; --muted: #dfccec; --line: #563d70;
+  --button: #8957b5; --on-button: #fff; --accent: #ad7fd7;
+}`
 try {
   for (const [width, locale, colorScheme] of [[1020, 'en-GB', 'light'], [620, 'en-GB', 'dark'], [390, 'de-DE', 'light']]) {
-    const page = await browser.newPage({ viewport: { width, height: 740 }, locale, colorScheme })
+    const page = await browser.newPage({ viewport: { width, height: 740 }, locale, colorScheme, reducedMotion: 'reduce' })
     const errors = []
     const shot = name => width === 1020 ? page.screenshot({ path: path.join(output, name + '.png') }) : null
     page.on('pageerror', e => errors.push(e.message))
@@ -41,6 +53,10 @@ try {
       }
       const listeners = new Map()
       window.fixtureUpdated = () => listeners.get('dictation-updated')?.({ payload: null })
+      window.fixtureAppearance = css => {
+        window.fixture.appearance = css
+        return listeners.get('dictation-appearance')?.()
+      }
       window.fixtureShortcut = () => listeners.get('dictation-shortcut')?.({ payload: 'Alt+Shift' })
       window.__TAURI__ = { event: { listen: async (name, listener) => {
         listeners.set(name, listener)
@@ -58,6 +74,7 @@ try {
           await new Promise(resolve => setTimeout(resolve, f.noteDelay ?? 200))
           return structuredClone(f.fullNotes[payload.id])
         }
+        if (action === 'appearance') return f.appearance ?? document.getElementById('appearance')?.textContent ?? ''
         if (action in f) return structuredClone(f[action])
         await new Promise(resolve => setTimeout(resolve, 120))
         if (action === 'download') { f.status.phase = 'downloading'; f.status.downloadedBytes = 255975149 }
@@ -107,12 +124,24 @@ try {
         return {}
       } } }
     })
-    await page.route('http://dictation.fixture/**', route => route.fulfill({ contentType: 'text/html', body: html }))
+    await page.route('http://dictation.fixture/**', route => {
+      const palette = new URL(route.request().url()).searchParams.has('surface') ? splitPalette : ''
+      return route.fulfill({ contentType: 'text/html', body: html.replace('__NESSIE_DICTATION_APPEARANCE__', palette) })
+    })
     await page.goto('http://dictation.fixture/')
     const t = translations[locale.startsWith('de') ? 'de' : 'en']
     await page.locator('#scopeCard').waitFor({ state: 'visible' })
     assert.equal(await page.locator('#download').isVisible(), false)
     await shot('native-first-use-fixture')
+    await page.evaluate(palette => window.fixtureAppearance(palette), splitPalette)
+    assert.equal(await page.locator('body').evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(16, 36, 51)')
+    assert.equal(await page.locator('main').evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(243, 248, 252)')
+    assert.equal(await page.locator('#scopeEnable').evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(36, 83, 138)')
+    await shot('native-themed-first-use-fixture')
+    await page.evaluate(palette => window.fixtureAppearance(palette), darkPalette)
+    assert.equal(await page.locator('html').evaluate(node => getComputedStyle(node).colorScheme), 'dark')
+    assert.equal(await page.locator('main').evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(36, 26, 51)')
+    await page.evaluate(() => window.fixtureAppearance(''))
     await page.evaluate(() => { window.fixture.failScope = true })
     await page.locator('#scopeEnable').click()
     await page.locator('#error').filter({ hasText: t[28] }).waitFor()
@@ -342,6 +371,14 @@ try {
     await page.locator('#turnOn').click()
     await page.locator('#record').waitFor({ state: 'visible' })
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
+    await page.setViewportSize({ width: 290, height: 60 })
+    await page.goto('http://dictation.fixture/?surface=bar')
+    assert.equal(await page.locator('#recordingBar').evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(16, 36, 51)')
+    await page.evaluate(palette => window.fixtureAppearance(palette), darkPalette)
+    assert.equal(await page.locator('#recordingBar').evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(32, 20, 54)')
+    assert.equal(await page.locator('body').evaluate(node => getComputedStyle(node).backgroundColor), 'rgba(0, 0, 0, 0)')
+    await page.evaluate(() => window.fixtureAppearance(''))
+    assert.equal(await page.locator('#recordingBar').evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(32, 33, 30)')
     assert.deepEqual(errors, [])
     await page.close()
   }

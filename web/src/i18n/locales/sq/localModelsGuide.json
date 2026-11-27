@@ -234,6 +234,7 @@
       "Një iPhone nuk mund të jetë tastierë Bluetooth, prandaj shkruan nëpërmjet Wi‑Fi. Në kompjuter, hapni aplikacionin e diktimit të Nessie dhe filloni çiftimin e një telefoni. Në iPhone, hapni Computer keyboard dhe zgjidhni Scan pairing code ose Enter code by hand: zgjidhni kompjuterin, kontrolloni që gjurma të përputhet dhe shkruani kodin e tij 6-shifror. Mbani shtypur tastin e madh për të folur, ose prekni për të filluar dhe sërish për të përfunduar; teksti shkon drejt e në aplikacionin në plan të parë në kompjuter. Forget computer heq çiftimin."
     ]
   },
+  "dictationAppearance": "Në Windows dhe Mac, zgjidhni një temë te Cilësimet tuaja → Pamja → Ngjyrat. Dritarja e diktimit dhe shiriti i regjistrimit përditësohen edhe kur janë të hapur. Diktimi përdor të njëjtën temë edhe kur e hapni nga Nessie në iOS ose Android.",
   "dictationLibrary": {
     "title": "Shënime, fjalor dhe modele",
     "text": [

@@ -234,6 +234,7 @@
       "iPhone ne more biti tipkovnica Bluetooth, zato namesto tega tipka prek omrežja Wi‑Fi. V računalniku odprite Nessiejevo aplikacijo za narekovanje in začnite seznanjanje telefona. V iPhonu odprite Computer keyboard in izberite Scan pairing code ali Enter code by hand: izberite računalnik, preverite, ali se prstni odtis ujema, in vnesite njegovo 6-mestno kodo. Za govor pridržite veliko tipko ali se je dotaknite za začetek in znova za konec; besedilo gre neposredno v aplikacijo v ospredju na računalniku. Forget computer odstrani seznanitev."
     ]
   },
+  "dictationAppearance": "V sistemu Windows in na Macu izberite temo v razdelku Vaše nastavitve → Videz → Barve. Okno za narekovanje in vrstica za snemanje se posodobita tudi, ko sta odprta. Isto temo uporablja tudi narekovanje, ki ga odprete iz aplikacije Nessie v sistemu iOS ali Android.",
   "dictationLibrary": {
     "title": "Zapiski, slovar in modeli",
     "text": [

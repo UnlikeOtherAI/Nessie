@@ -234,6 +234,7 @@
       "Un iPhone nu poate fi tastatură Bluetooth, așa că tastează prin Wi‑Fi. Pe computer, deschideți aplicația de dictare Nessie și începeți asocierea unui telefon. Pe iPhone, deschideți Computer keyboard și alegeți Scan pairing code sau Enter code by hand: alegeți computerul, verificați dacă amprenta se potrivește și introduceți codul său de 6 cifre. Țineți apăsată tasta mare pentru a vorbi sau atingeți pentru a începe și din nou pentru a termina; textul ajunge direct în aplicația din prim-plan de pe computer. Forget computer elimină asocierea."
     ]
   },
+  "dictationAppearance": "Pe Windows și Mac, alegeți o temă din Setările dvs. → Aspect → Culori. Fereastra de dictare și bara de înregistrare se actualizează chiar dacă sunt deschise. Dictarea folosește aceeași temă și când o deschideți din Nessie pe iOS sau Android.",
   "dictationLibrary": {
     "title": "Note, dicționar și modele",
     "text": [

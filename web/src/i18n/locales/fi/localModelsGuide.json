@@ -234,6 +234,7 @@
       "iPhone ei voi toimia Bluetooth-näppäimistönä, joten se kirjoittaa sen sijaan Wi‑Fin kautta. Avaa tietokoneella Nessien sanelusovellus ja aloita puhelimen pariliitos. Avaa iPhonessa Computer keyboard ja valitse Scan pairing code tai Enter code by hand: valitse tietokone, tarkista että sormenjälki täsmää, ja kirjoita sen 6-numeroinen koodi. Pidä isoa näppäintä painettuna puhuaksesi tai napauta aloittaaksesi ja uudelleen lopettaaksesi; teksti menee suoraan tietokoneen edustalla olevaan sovellukseen. Forget computer poistaa pariliitoksen."
     ]
   },
+  "dictationAppearance": "Valitse Windowsissa ja Macissa teema kohdasta Omat asetukset → Ulkoasu → Värit. Saneluikkuna ja tallennuspalkki päivittyvät myös silloin, kun ne ovat auki. Sanelu käyttää samaa teemaa myös silloin, kun avaat sen Nessiessä iOS:llä tai Androidilla.",
   "dictationLibrary": {
     "title": "Muistiinpanot, sanasto ja mallit",
     "text": [

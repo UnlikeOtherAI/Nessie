@@ -234,6 +234,7 @@
       "Un iPhone ne peut pas servir de clavier Bluetooth ; il saisit donc par le Wi‑Fi. Sur l’ordinateur, ouvrez l’app de dictée Nessie et lancez le jumelage d’un téléphone. Sur l’iPhone, ouvrez Clavier pour ordinateur et choisissez Scanner le code de jumelage ou Saisir le code à la main : choisissez l’ordinateur, vérifiez que l’empreinte correspond et tapez son code à 6 chiffres. Maintenez la grande touche pour parler, ou touchez pour commencer puis à nouveau pour terminer ; le texte va directement à l’app au premier plan sur l’ordinateur. Oublier l’ordinateur supprime le jumelage."
     ]
   },
+  "dictationAppearance": "Sur Windows et Mac, choisissez un thème dans Vos paramètres → Apparence → Couleurs. La fenêtre de dictée et la barre d’enregistrement se mettent à jour pendant qu’elles sont ouvertes. La dictée utilise aussi le même thème lorsque vous l’ouvrez depuis Nessie sur iOS ou Android.",
   "dictationLibrary": {
     "title": "Notes, dictionnaire et modèles",
     "text": [
