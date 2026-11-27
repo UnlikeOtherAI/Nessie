@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { FinanceNativeAccessError } from '../services/finance-native-access.js'
 import type { FinanceProposalGrantCheck } from '../services/finance-proposals.js'
 import { financeProposalFor } from '../services/finance-proposal-registry.js'
+import { applicationProposals } from '../services/finance-native-proposals/application.js'
 import { settlementRecordingProposals, type SettlementProposalPort } from '../services/finance-native-proposals/settlement.js'
 import { agentGrantDeps } from '../services/mcp-agent/agent-connection-grant.js'
 import { admitAgentTeam, agentConnectionTeams } from '../services/mcp-agent/agent-teams.js'
@@ -78,5 +79,13 @@ export function registerFinanceProposalRoutes(app: FastifyInstance, deps: RouteD
     return settlementRecordingProposals().list(deps.prisma, actor, {
       path: ['intent', 'command', 'ledgerId'], equals: query.ledgerId,
     })
+  }))
+  app.get('/api/finance/native/allocations/proposals', (request, reply) => run(request, reply, false, async actor => {
+    const query = parse(list, request.query, reply)
+    if (!query) return undefined
+    const rows = await Promise.all(Object.values(applicationProposals).map(service => service.list(deps.prisma, actor, {
+      path: ['intent', 'command', 'ledgerId'], equals: query.ledgerId,
+    })))
+    return rows.flat().sort((a, b) => b.expiresAt.localeCompare(a.expiresAt)).slice(0, 25)
   }))
 }
