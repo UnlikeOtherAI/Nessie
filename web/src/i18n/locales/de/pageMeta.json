@@ -68,9 +68,9 @@
       "summary": "So arbeiten Sie mit Nessie und seinen Agenten, richten Nessie ein und verbinden es mit Ihren vorhandenen Werkzeugen."
     },
     "installation": {
-      "navLabel": "Hosting für Unternehmenskunden",
-      "title": "Nessie für Unternehmenskunden hosten",
-      "summary": "Stellen Sie die Nessie-Plattform für Unternehmenskunden auf Ihrer Organisationsinfrastruktur bereit. Um einen persönlichen oder Team-Computer zu verbinden, installieren Sie stattdessen Nessie Computer."
+      "navLabel": "Erste Schritte",
+      "title": "Mit Nessie loslegen",
+      "summary": "Melden Sie sich bei Nessie Cloud an, suchen Sie Ihr Team oder stellen Sie die Nessie-Plattform als Enterprise-Kunde auf der Infrastruktur Ihrer Organisation bereit."
     },
     "api": {
       "navLabel": "API",

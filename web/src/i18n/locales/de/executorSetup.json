@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computer verbindet einen Computer, den Sie kontrollieren, mit Nessie. Installieren Sie es unter dem Betriebssystemkonto, auf dessen Dateien und Programme es zugreifen soll.",
+  "intro": "Installieren Sie Nessie Computer auf dem Rechner, der die Arbeit erledigen soll, und zwar unter dem Konto, dem die benötigten Ordner und Programme gehören. Nessie Computer verbindet sich mit Ihrem Nessie-Team. Das Hosting der Nessie-Plattform selbst erfordert eine separate Enterprise-Einrichtung.",
   "downloads": "Downloads",
   "guide": "Nessie Computer installieren",
   "macos": {
@@ -9,19 +9,53 @@
   },
   "windows": {
     "heading": "Nessie Computer für Windows",
-    "body": "Erfordert Windows 10 22H2 oder neuer, x64. Öffnen Sie die MSI-Datei, bestätigen Sie die Installation und öffnen Sie Nessie Computer über Start. Das Symbol kann bei den ausgeblendeten Symbolen im Infobereich liegen."
+    "body": "Erfordert Windows 10, Version 22H2 oder höher, x64. Öffnen Sie die MSI-Datei und prüfen Sie vor der Bestätigung, ob als Herausgeber UnlikeOtherAI s.r.o. angegeben ist. Öffnen Sie Nessie Computer über das Startmenü. Das Symbol kann sich im ausgeblendeten Bereich der Taskleiste befinden."
   },
-  "linux": "Laden Sie das passende Linux-Paket von der Release-Seite herunter und führen Sie den Befehl in dem Ordner aus, in dem Sie es gespeichert haben.",
+  "linux": "Laden Sie das x64-Paket herunter und führen Sie den Befehl im Ordner aus, in dem Sie es gespeichert haben. Die Linux-Einrichtung erfolgt über die Befehlszeile.",
   "debianHeading": "Debian und Ubuntu",
   "fedoraHeading": "Fedora",
-  "linuxServices": "Linux-Hintergrunddienste benötigen systemd. Die Pakete enthalten die Laufzeitumgebung; APT oder DNF installiert Git und tmux als Abhängigkeiten.",
+  "linuxServices": "Verwenden Sie unter Fedora das x64-RPM. Hintergrunddienste unter Linux benötigen systemd. Die Pakete enthalten die Laufzeitumgebung; APT oder DNF installiert Git und tmux.",
   "cli": "Öffnen Sie nach der Installation ein neues Terminal und prüfen Sie den Befehl.",
   "pair": {
     "heading": "Ein Team verbinden",
-    "intro": "Fügen Sie den Computer mit dem Code aus der App dem gewünschten Team in Nessie hinzu. Prüfen Sie die Zugriffsrechte, bevor Agenten arbeiten. Kopieren Sie bei einem Unternehmensserver mit eigener Adresse die Adresse unter Administration › Computer.",
-    "permissions": "Ein neues Team darf Apps von UnlikeOtherAI, Claude Code, Codex und T3 Code ausführen. Bei jedem anderen Programm fragt Nessie zuerst auf dem Computer nach. Dort können Sie „Einmal erlauben“, „Immer erlauben“ oder „Nicht erlauben“ wählen. Alle lokal installierten Apps sind verfügbar, bis Sie sie deaktivieren. Ordner, Programme, Websites und lokale Apps werden unter „Zugriff“ nur auf diesem Computer eingestellt. Nessie kann sie nicht ändern. Nessie bestimmt, welche Personen und Agenten im Team den Computer nutzen dürfen. Änderungen gelten sofort, ohne Neustart.",
+    "intro": "Melden Sie sich bei Nessie an und wählen Sie das Team aus, das Sie verbinden möchten. Wenn Ihre Organisation Nessie selbst hostet, öffnen Sie auf dem Server <strong>Admin</strong> › <strong>Computer</strong> › <strong>Computer hinzufügen</strong>, um die Serveradresse zu erhalten.",
+    "permissions": "Wählen Sie in Nessie Computer das Team aus und öffnen Sie <strong>Zugriff</strong>. Fügen Sie unter <strong>Ordner</strong> die Ordner hinzu, die Agents benötigen. Verwenden Sie unter <strong>Programme</strong> die Option <strong>Nur diese Programme</strong>, um die unter Ihrem Konto ausführbaren Programme einzuschränken. Prüfen Sie für dieses Team auch <strong>Websites</strong> und <strong>Lokale Apps</strong>. Verwenden Sie für die Befehlszeile die folgenden Zugriffsbefehle. Legen Sie in Nessie auf den Tabs <strong>Personen</strong> und <strong>Agents</strong> des Computers fest, wer ihn verwenden darf.",
     "next": "Geben Sie dem Computer als Nächstes eine Aufgabe: Unter <development>Entwicklung</development> erfahren Sie, wie ein Agent den Computer nutzt, Tickets dorthin sendet und Coding-Sitzungen beantwortet. Wie Sie Agenten mit Codex, Claude Code oder einem dort bereitgestellten Modell betreiben, erfahren Sie unter <localModels>KI-Modelle auf Ihren eigenen Computern</localModels>.",
-    "recovery": "Wenn Sie dasselbe Team erneut hinzufügen, bleiben die bestehende Verbindung und ihre Berechtigungen erhalten. Der Abbruch wird automatisch abgeschlossen, sobald die Verbindung wiederhergestellt ist. Unter Windows werden über npm installierte Versionen von Claude Code und Codex automatisch erkannt."
+    "steps": [
+      "Öffnen Sie Nessie Computer auf dem Mac oder unter Windows und wählen Sie <strong>Weiteres Team hinzufügen</strong>. Kopieren Sie den achtstelligen Code. Für den eigenen Server einer Organisation wählen Sie zuerst <strong>Eigenen Nessie-Server</strong> und geben dessen Adresse ein. Unter Linux führen Sie den folgenden Befehl aus.",
+      "Öffnen Sie in Nessie <strong>Admin</strong> › <strong>Computer</strong> und wählen Sie <strong>Computer hinzufügen</strong>, oder wählen Sie im Kopplungsdialog <strong>Nessie öffnen, um fortzufahren</strong>.",
+      "Geben Sie den Code ein und wählen Sie <strong>Weiter</strong>. Prüfen Sie den Computernamen und das ausgewählte Team und wählen Sie dann <strong>Verbinden</strong>. Der Code kann einmal verwendet werden und läuft nach zehn Minuten ab. Ist er abgelaufen, wählen Sie in Nessie Computer <strong>Neuen Code abrufen</strong>.",
+      "Lassen Sie Nessie Computer geöffnet und den Rechner eingeschaltet, während Nessie die Verbindung prüft. Wenn <strong>Computer verbunden</strong> angezeigt wird, prüfen Sie die angezeigten Ordner und Programme."
+    ],
+    "desktop": "Wenn auf dem Installations-Tab von Nessie Desktop unter Windows oder Linux <strong>Diesen Computer verbinden</strong> angeboten wird, wählen Sie die Option, um den verwendeten Rechner zu verbinden."
   },
-  "startupHeading": "Start, Status und Updates"
+  "startupHeading": "Start, Status und Updates",
+  "reconnect": {
+    "title": "Computer wieder online bringen",
+    "text": [
+      "Öffnen Sie in Nessie <computers>Computer</computers> und wählen Sie den Rechner aus. Prüfen Sie seinen Status und den Zeitpunkt des letzten Kontakts."
+    ],
+    "terms": [
+      {
+        "term": "Offline",
+        "meaning": "Wecken Sie den Computer, prüfen Sie die Netzwerkverbindung und öffnen Sie Nessie Computer. Wählen Sie das betroffene Team aus. Wird <strong>Pausiert</strong> angezeigt, wählen Sie <strong>Fortsetzen</strong>. Bittet Nessie Computer Sie um <strong>Erneut verbinden</strong>, folgen Sie der Aufforderung. Unter Linux verwenden Sie <code>nessie-computer status</code>."
+      },
+      {
+        "term": "Ausgeschaltet",
+        "meaning": "Öffnen Sie in Nessie <strong>Ausschalten oder entfernen</strong> und wählen Sie <strong>Einschalten</strong>. Wurde der Computer lokal pausiert, setzen Sie ihn auf dem Rechner fort."
+      },
+      {
+        "term": "Getrennt",
+        "meaning": "Koppeln Sie den Rechner erneut. Die vorherige Verbindung und ihre Berechtigungen können nicht fortgesetzt werden."
+      },
+      {
+        "term": "Problem",
+        "meaning": "Öffnen Sie Nessie Computer auf dem betroffenen Rechner und lesen Sie die Nachricht für dieses Team. Ist eine lokale Einstellungsänderung fehlgeschlagen, wählen Sie bei Aufforderung <strong>Erneut versuchen</strong>."
+      }
+    ],
+    "after": [
+      "Wenn Sie ein bereits verbundenes Team hinzufügen, öffnet Nessie Computer die bestehende Verbindung und behält deren Berechtigungen bei. Wenn Sie die Kopplung abbrechen, während der Rechner offline ist, können Sie den Dialog schließen. Der Abbruch wird abgeschlossen, sobald die Verbindung wiederhergestellt ist."
+    ]
+  },
+  "startup": "Wählen Sie auf dem Mac oder unter Windows unter <strong>Einstellungen</strong> › <strong>Nessie Computer beim Anmelden öffnen</strong>, wenn die App bei der Anmeldung starten soll. <strong>Team bei Unterbrechung neu starten</strong> startet eine unterbrochene Verbindung erneut. Ein pausiertes Team bleibt pausiert, bis Sie es fortsetzen."
 }

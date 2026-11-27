@@ -1,9 +1,9 @@
 {
   "what": {
     "heading": "Was Nessie Computer ist",
-    "agentHasNoComputer": "Ein Agent in Nessie hat keinen Computer. Er kann lesen, was in Nessie steht, mit Personen sprechen und verbundene Werkzeuge über das Netzwerk aufrufen – aber er kann keine Datei auf einem Laptop öffnen, keinen Befehl ausführen und keine Seite ansehen, die nur hinter der Anmeldung eines Menschen existiert. Nessie Computer ist der Weg, wie Sie einem Agenten eine Maschine zum Arbeiten geben.",
-    "daemon": "Nessie Computer ist eine kleine App, die Sie auf einem Computer installieren, den Sie kontrollieren. Sie verbindet sich nach außen mit Ihrer Nessie-Instanz, weist mit einem Schlüssel, der den Rechner nie verlässt, nach, welche Maschine sie ist, und bietet dann eine feste, benannte Menge an Operationen an – sonst nichts. Arbeit kommt als einzelne signierte Befehle an; Ergebnisse gehen als begrenzte, strukturierte Belege zurück. Die Maschine nimmt nie eine eingehende Verbindung von Nessie an.",
-    "isNot": "Es lohnt sich, genau zu sagen, was Nessie Computer <strong>nicht</strong> ist, denn die meisten Werkzeuge für den Fernzugriff sind eines davon, und Nessie Computer ist bewusst keines davon. Es gibt kein SSH, keine allgegenwärtige Fern-Shell, kein Anhängen an einen bereits geöffneten Terminal-Multiplexer, keine Standardeingabe aus der Cloud und keinen allgemeinen Proxy für das lokale Netzwerk. Es ist kein MCP-Server und keine Container- oder Cloud-Ausführungsumgebung – Nessie hat diese bereits, und sie sind etwas anderes. Ein Computer ist ein Endpunkt mit Berechtigungen und einer geschlossenen Liste von Operationen, und diese Liste ist die gesamte Oberfläche.",
+    "agentHasNoComputer": "Mit Nessie Computer können von Ihnen genehmigte Agents die Ordner, Programme und KI nutzen, die Sie auf einem von Ihnen kontrollierten Computer bereitstellen.",
+    "daemon": "Installieren Sie die App auf dem Rechner, auf dem die Arbeit stattfindet, und verbinden Sie ihn mit Ihrem Nessie-Team. Die App stellt die Verbindung zu Nessie über das Internet her.",
+    "isNot": "Sie bestimmen, was das Team auf diesem Rechner verwenden darf. Beginnen Sie mit den für die Arbeit erforderlichen Ordnern und Programmen.",
     "development": "Um einem Computer Programmierarbeit zu geben – Tickets, die ein Agent übernimmt, sowie Claude-Code- und Codex-Sitzungen, die Sie in Dev beobachten und beantworten – siehe <development>Entwicklung</development>. Damit Ihre Agenten von dort aus KI nutzen können – Codex, Claude Code oder ein Modell, das Sie selbst hosten –, siehe <localModels>KI-Modelle auf Ihren eigenen Computern</localModels>.",
     "owner": {
       "heading": "Wer einen Computer nutzen darf",
@@ -16,7 +16,7 @@
       "rows": [
         {
           "scope": "Eigentümer",
-          "invoke": "Nutzt ihn, verwaltet ihn und beantwortet und schließt seine Coding-Sitzungen. Jede Sitzung darauf läuft im Namen dieser Person.",
+          "invoke": "Verwendet und verwaltet den Computer und beantwortet und schließt dessen Coding-Sitzungen. Für die Arbeit gelten das Konto und die Berechtigungen auf dem Rechner.",
           "manage": "Den Computer verbinden. Das Eigentum geht nicht an andere über."
         },
         {
@@ -49,7 +49,7 @@
     "yes": "Ja",
     "no": "Nein",
     "rows": {
-      "fileRead": "Dateien unterhalb des einen Arbeitsbereichs auflisten und lesen, der beim Koppeln gewählt wurde.",
+      "fileRead": "Dateien in Ordnern auflisten und lesen, die für das ausgewählte Team freigegeben sind.",
       "fileWrite": "In einen Copy-on-write-Entwurf dieses Arbeitsbereichs schreiben. Das echte Wurzelverzeichnis wird nie zum Schreiben geöffnet.",
       "review": "Melden, was der Entwurf geändert hat – bis zu 100 relative Pfade mit Art und Byte-Anzahl sowie einen Manifest-Digest. Es enthält keine Dateiinhalte.",
       "stop": "Die Sitzung beenden, die dieser Lauf besitzt.",
@@ -66,14 +66,14 @@
     "heading": "So funktioniert es",
     "outbound": {
       "heading": "Die Verbindung geht immer nach außen",
-      "body": "Nessie Computer baut ausgehende HTTPS- und WSS-Verbindungen zu Ihrer Nessie-API auf und sonst zu nichts. Nessie wählt nie einen Laptop an, hält keine Adresse für einen und behandelt keinen Katalog-Endpunkt als Maschinentransport. Deshalb funktioniert es aus einem Heimnetz, hinter NAT, in einem Firmen-VPN, ohne Portweiterleitung und ohne eingehende Firewall-Regel – und deshalb ist das Beenden von Nessie Computer eine vollständige und sofortige Trennung.",
+      "body": "Nessie Computer verbindet sich mit Ihrem Nessie-Server. Für diese Verbindung können Sie eingehende Firewall-Ports geschlossen lassen und den Computer hinter einem Heimrouter oder in einem Unternehmens-VPN verwenden, das den Zugriff auf Nessie zulässt.",
       "https": "Der Ursprung der API muss HTTPS sein. Einzige Ausnahme ist eine Loopback-Adresse für Menschen, die Nessie auf ihrer eigenen Maschine betreiben, über eine eigene Umgebungsvariable; keine gewöhnliche Option macht einen Produktionsursprung zu einfachem HTTP."
     },
     "pairing": {
       "heading": "Das Verbinden beweist eine Maschine, und eine Person bestätigt sie",
       "twoSided": "Das Verbinden ist ein zweiseitiger Nachweis. Nessie Computer fordert bei Nessie einen achtstelligen Kopplungscode an, der zehn Minuten gilt und nur einmal funktioniert; Nessie behält nur, was nötig ist, um diesen Versuch wiederzufinden. Wenn der Code abläuft, bleibt ein bereits gekoppelter Computer verbunden.",
       "machine": "Auf der Maschine erzeugt Nessie Computer ein Ed25519-Schlüsselpaar, speichert es in einem nur dem Eigentümer zugänglichen, vom Betriebssystem geschützten Speicher und schreibt die exakt signierte Anfrage auf die Festplatte, <em>bevor</em> es einen Netzwerkaufruf macht – damit eine verlorene Antwort mit demselben vorbereiteten Schlüssel wiederholt werden kann, statt still zweimal zu verbinden. Nessie speichert den öffentlichen Schlüssel und seinen Fingerabdruck. Den privaten Schlüssel speichert es nie.",
-      "confirm": "Eine angemeldete Person gibt den Code dann in Nessie ein oder folgt dem Link der App. Nessie zeigt ihr den Namen und das System des Computers und fragt nach <strong>Verbinden</strong>; vorher gilt nichts als beansprucht. Das Verbinden lässt sich nie aus Chat-Text oder einem Terminalprotokoll abschließen: Es verlangt eine bewusste Handlung eines Menschen in der Web- oder Desktop-Oberfläche.",
+      "confirm": "Öffnen Sie unter <strong>Computer</strong> die Option <strong>Computer hinzufügen</strong> oder folgen Sie in der App <strong>Nessie öffnen, um fortzufahren</strong>. Geben Sie den Code ein und prüfen Sie vor dem Verbinden den angezeigten Computer und das Team.",
       "lostKey": "Eine Maschine, die ihren Schlüssel verliert, kann ihren Eintrag nicht zurückholen. Sie wird getrennt und als neuer Computer erneut verbunden. Ein Schlüsselwechsel dagegen ist eine einzige Transaktion, die sowohl mit dem alten als auch mit dem neuen Schlüssel signiert wird."
     },
     "descriptor": {
@@ -129,7 +129,7 @@
   },
   "install": {
     "heading": "Nessie Computer installieren und ein Team verbinden",
-    "summary": "Installieren Sie die Mac-CLI mit Homebrew, die Mac-Apps mit Homebrew-Casks, die Linux-CLI über APT oder DNF oder Nessie Computer für Windows über WinGet. Jedes verbundene Team hat eigene Berechtigungen, die auf dem Computer gespeichert sind. Nessie steuert den Zugriff innerhalb des Teams; die lokalen Ressourcen kann es nicht ändern.",
+    "summary": "Laden Sie Nessie Computer für Macs mit Apple-Chip oder Windows x64 herunter oder verwenden Sie die x64-Pakete für Debian oder Fedora. Jedes verbundene Team hat eigene lokale Einstellungen. Verwalten Sie in Nessie, wer den Computer verwenden darf, und in Nessie Computer, auf welche lokalen Ressourcen diese Personen zugreifen können.",
     "guide": "Die <setup>Installationsanleitung</setup> enthält die genauen Befehle, den Ablauf mit dem achtstelligen Code, lokale Einstellungen, Start, Aktualisierungen und Entfernen.",
     "proven": {
       "heading": "Wie weit jede Plattform tatsächlich erprobt ist",
@@ -139,8 +139,8 @@
   "security": {
     "heading": "Sicherheit und Eindämmung",
     "root": {
-      "heading": "Ein Arbeitsbereichs-Wurzelverzeichnis, und sein Pfad bleibt auf der Maschine",
-      "selection": "Die Kopplung wählt genau ein kanonisches Arbeitsbereichs-Wurzelverzeichnis: ein Verzeichnis, nicht eine Menge von Ordnern und nie deren nächsten gemeinsamen Elternordner. Nessie erfährt den Basisnamen des Wurzelverzeichnisses, damit eine Person die Grenze in der Oberfläche erkennt; der vollständige Pfad bleibt im nur dem Eigentümer zugänglichen Maschinenzustand und wird nie hochgeladen. Das Wurzelverzeichnis lässt sich ändern, aber erst, nachdem alle lokalen Entwürfe und Sandboxes entfernt wurden, und die Änderung erzeugt eine neue Deskriptor-Revision, die denselben menschlichen Prüfablauf durchläuft wie jede andere Richtlinienänderung. Es kann nie stillschweigend auf ein übergeordnetes Verzeichnis erweitert werden.",
+      "heading": "Vom Computer freigegebene Ordner",
+      "selection": "Wählen Sie in Nessie Computer das Team aus und öffnen Sie <strong>Zugriff</strong> › <strong>Ordner</strong>. Geben Sie nur die Ordner frei, die das Team benötigt. Befehle in der Sandbox, Coding-Sitzungen und der Sandbox-Browser benötigen genau einen Ordner.",
       "paths": "Dateioperationen akzeptieren nur relative Pfade. Sie weisen Traversierung und jede symbolische Link-Komponente ab, prüfen erneut, dass das konfigurierte Wurzelverzeichnis weiterhin ein gewöhnliches Verzeichnis ist, und liefern begrenzte, strukturierte Ergebnisse ohne Host-Pfad."
     },
     "writes": {
@@ -167,7 +167,7 @@
       "immediate": "Der Zugriff von Agenten und das Teilen wirken beide sofort auf der Seite selbst, ohne Genehmigungsfortsetzung, Passwortabfrage oder einen Schritt zur erneuten Anmeldung. Auf dem Tab <strong>Agenten</strong> des Computers schaltet ein Verwalter den Zugriff eines Agenten auf die Maschine direkt ein oder aus; auf <strong>Personen</strong> gibt er einer Person Darf nutzen oder Administrator oder erweitert die Nutzung auf ein Projekt oder auf alle im aktuellen Team, auf dieselbe Weise. In Ihrer eigenen Unterhaltung mit dem Assistenten – nur dort, nie in einem gemeinsamen Kanal, einer geplanten Aufgabe oder dem Lauf eines anderen Agenten – kann der Assistent stattdessen eine Änderung des Agentenzugriffs oder der Zuweisung vorbereiten, die eine Bestätigungskarte in dieser Unterhaltung veröffentlicht; nichts ändert sich, bis Sie dort auf Zugriff erlauben drücken, und Chat-Text gilt nie als Bestätigung.",
       "password": "Zwei Änderungen verlangen noch, dass Sie in dem Moment der Bestätigung Ihr aktuelles Passwort erneut eingeben: eine vom Assistenten vorbereitete Zuweisung, die eine Person statt eines Agenten an die Maschine bindet, und eine dauerhafte Richtlinie, die Kollegen erlaubt, Befehle darauf in Vertretung des Eigentümers zu starten, die Richtlinie für unbeaufsichtigte Ticketarbeit. Das Trennen oder Entfernen einer Maschine verlangt beides bewusst nicht, denn ein Not-Aus darf nie schwerer zu erreichen sein als das, was er stoppt. Die Veröffentlichung einer geprüften Änderung verlangt es immer. Das Audit-Protokoll erfasst die handelnde Person und die Beteiligung des Assistenten getrennt.",
       "states": "Ein Computer durchläuft eine kleine, ausdrückliche Menge von Zuständen:",
-      "lifecycle": "Das Menü <strong>Ausschalten oder entfernen</strong> auf der Seite des Computers enthält jede Lebenszyklus-Änderung: <strong>Vorerst ausschalten</strong>, <strong>Einschalten</strong>, <strong>Trennen</strong> und <strong>Aus Nessie entfernen</strong>. Ausschalten lässt einen Computer online, aber er nimmt keine Befehle mehr an; Nessie zeigt ihn als <strong>Ausgeschaltet</strong> an. Sein Eigentümer kann ihn auch in Nessie Computer selbst pausieren; Nessie zeigt ihn dann als <strong>Auf dem Computer pausiert</strong> und sendet ihm nichts, bis er dort fortgesetzt wird. Das Trennen macht seine Zugangsdaten und jeden offenen Kandidaten-Handle ungültig und lässt sich nicht rückgängig machen – ein getrennter Computer wird als neuer erneut verbunden. Entfernen tut dasselbe und nimmt den Computer zusätzlich von der Liste; anders als beim Trennen wird es unabhängig vom Zustand des Computers angeboten, auch wenn er unfertig oder bereits getrennt ist, denn es ist der einzige Weg, ihn von der Liste zu nehmen. Das Auslaufen lassen – die Arbeit beenden, die er bereits hat, bevor er keine weitere annimmt – ist im Protokoll ein echter dritter Zustand, und die Oberfläche kann einen Computer darin zeigen, aber hier startet ihn nichts: Nur ein direkter Aufruf der API tut es. Jede bestätigte Zugriffsänderung und jeder Lebenszyklus-Übergang, auch ein Auslaufen, erhöht außerdem die Verbindungsepoche des Computers, sodass seine nächste Steuerabfrage – höchstens eine Sekunde später – fehlschlägt, und jeden laufenden Gast stoppt, bevor er sich wieder verbinden kann. Ein Widerruf ist keine Bitte, die die Maschine ignorieren darf."
+      "lifecycle": "Öffnen Sie auf der Computerseite <strong>Ausschalten oder entfernen</strong>. Mit <strong>Vorübergehend ausschalten</strong> verhindern Sie neue Arbeit, mit <strong>Einschalten</strong> setzen Sie sie fort. <strong>Verbindung trennen</strong> beendet die Kopplung. <strong>Aus Nessie entfernen</strong> löscht den Computer auch aus der Liste. Wenn Sie ihn auf dem Rechner pausiert haben, setzen Sie ihn dort fort."
     }
   },
   "operating": {
@@ -198,7 +198,7 @@
       "stopping": "Das Beenden ist ein geordneter Weg, den Nessie Computer selbst kontrolliert, kein Abschuss. Es erhält ein Beendigungssignal, stoppt jede Gast-Sitzung, gibt seine Lease frei und endet. Unter Linux wartet die Unit fünfzehn Sekunden auf ein Abbau-Budget von zehn Sekunden und eskaliert bewusst nie zu einem nicht abfangbaren Kill – denn ein mitten im Abbau getöteter Prozess lässt eine Mikro-VM und ein Arbeitsbereich-Overlay zurück, für die dann niemand mehr aufräumt. Ein hängendes Beenden ist daher in <code>systemctl --user status</code> sichtbar statt still, und das Eskalieren ist eine ausdrückliche menschliche Entscheidung.",
       "linux": "So entfernen Sie das Linux-Paket:",
       "windows": "Unter Windows stoppt und entfernt <code>msiexec /x</code> den Dienst, seine Registry-Einträge und den Autostart-Eintrag. Auf beiden Plattformen bleibt der Zustand der Verbindung bewusst zurück – unter Linux <linuxState/>, unter Windows <windowsState/>. Eine Verbindung besteht aus einem Maschinenschlüssel und einer signierten Richtlinienrevision, und das Deinstallieren eines Programms ist keine Aufforderung, diese zu vernichten; bei einer Neuinstallation findet es sie dort, wo sie waren. Löschen Sie das Verzeichnis von Hand, um eine Verbindung zu vergessen, und trennen Sie den Computer in Nessie, um sie von der anderen Seite zu beenden.",
-      "forget": "Nessie Computer bietet für jedes Team <strong>Trennen</strong> als eigenständige Aktion an: Sie beendet die Arbeit dieses Teams, entfernt den Maschinenschlüssel und die Ordnerauswahl und löscht die lokalen Entwurfskopien nach einer Bestätigung endgültig – während der Datensatz auf dem Server und sein Audit-Verlauf für einen Eigentümer erhalten bleiben, damit er sie behalten oder widerrufen kann."
+      "forget": "Um den Zugriff eines Teams auf diesem Rechner zu beenden, wählen Sie dieses Team in Nessie Computer und dann <strong>Verbindung trennen…</strong>. Dadurch werden die lokale Verbindung und nicht genehmigte Dateiänderungen entfernt. War der Computer offline, kann der alte Eintrag weiterhin in Nessie erscheinen. Wählen Sie dort <strong>Aus Nessie entfernen</strong>, um ihn aus der Liste zu löschen."
     },
     "failures": {
       "heading": "Häufige Fehler",
@@ -233,5 +233,17 @@
         }
       ]
     }
+  },
+  "computers": {
+    "title": "Computer finden",
+    "text": [
+      "Wählen Sie Ihr Team und öffnen Sie dann <strong>Admin</strong> › <strong>Computer</strong>, oder öffnen Sie das Avatar-Menü und wählen Sie <strong>Ihre Einstellungen</strong> › <strong>Ihre Computer</strong>. Wenn Sie noch keinen Computer verbunden haben, wird der Installations-Tab geöffnet. Wählen Sie <strong>Computer</strong>, um bereits mit Ihnen geteilte Rechner zu sehen.",
+      "Die Liste zeigt den Status jedes Computers, den Zeitpunkt des letzten Kontakts, mögliche Verwendungsarten und die Anzahl der Sitzungen, die Sie öffnen können. <strong>Ihr Computer</strong> kennzeichnet einen Rechner, den Sie verbunden haben. Bei einem geteilten Computer werden dessen Besitzer sowie das Team oder Projekt angezeigt, sofern Sie diese Angaben sehen dürfen."
+    ],
+    "items": [
+      "Öffnen Sie einen Eintrag, um die <strong>Übersicht</strong>, den Verbindungsstatus des Computers und seine Funktionen zu sehen. Wählen Sie in der Kopfzeile <strong>Sitzungen</strong>, um Sitzungen auf allen Ihren Computern zu finden.",
+      "Öffnen Sie für die Computer eines Projekts dessen <strong>Einstellungen</strong> › <strong>Computer</strong>. Wenn eine lokale Ordneränderung Ihre Genehmigung benötigt, wählen Sie oberhalb der Liste <strong>Änderungen prüfen</strong>.",
+      "<strong>Online</strong> bedeutet, dass der Rechner verbunden ist. Prüfen Sie auf der Computerseite unter <strong>Personen</strong> und <strong>Agents</strong> den Zugriff. Ist der Rechner <strong>Offline</strong> oder <strong>Ausgeschaltet</strong>, folgen Sie der Anleitung <recovery>Computer wieder online bringen</recovery>."
+    ]
   }
 }

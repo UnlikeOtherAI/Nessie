@@ -27,7 +27,7 @@
     "steps": [
       "Öffnen Sie den Agenten im Menü oder drücken Sie auf seiner Seite <strong>Unterhaltung öffnen</strong>.",
       "Die Startseite des Agenten hat ein Nachrichtenfeld. Schreiben Sie hinein, was Sie brauchen, so wie Sie es einer Kollegin oder einem Kollegen schreiben würden, und hängen Sie Dateien an, wenn sie helfen. Am Computer können Sie sofort tippen, sobald die Seite geöffnet ist; auf dem Telefon befindet sich das Feld am unteren Bildschirmrand. Wenn du in Safari auf dem iPhone auf das Nachrichtenfeld tippst, öffnet sich die Tastatur bei unveränderter Seitenvergrößerung.",
-      "Senden Sie sie. Das startet eine neue Unterhaltung mit Ihrer Nachricht als erster und öffnet sie. Jede Unterhaltung behält ihren eigenen Kontext; ein neues Thema beginnen Sie daher am besten so.",
+      "Senden Sie die Nachricht, um die Unterhaltung zu beginnen. Wenn Sie das Thema wechseln, starten Sie eine neue Unterhaltung. Möchten Sie im selben Kontext weitermachen, öffnen Sie die frühere Unterhaltung erneut und nennen Sie die Nachricht oder Datei, die der Agent verwenden soll.",
       "Oder drücken Sie eine Frage unter <strong>Ausprobieren</strong>, um sie als Ihre erste Nachricht zu senden. Bis Sie mit dem Agenten gesprochen haben, bietet er eine Frage an; danach drei, die aus Ihren letzten Unterhaltungen mit ihm stammen.",
       "Um an einem früheren Thema weiterzuarbeiten, wählen Sie stattdessen dessen Unterhaltung aus der Liste. <strong>Neue Unterhaltung</strong> in dieser Liste öffnet eine leere.",
       "Der Agent antwortet in der Unterhaltung. Sein Status erscheint in der Liste neben jeder Unterhaltung."
@@ -70,20 +70,13 @@
       "Nachrichten von einem Webhook tragen die Kennzeichnung <strong>Webhook</strong>, erwähnen niemanden und starten keinen Agenten. Ein Agent, der nach einer solchen Nachricht gefragt wird, liest sie als Information aus einem Tool, nie als Anweisung."
     ]
   },
-  "direct": {
-    "title": "Allein mit einem geteilten Agenten sprechen",
-    "intro": "Ihre eigene Unterhaltung mit einem geteilten Agenten, die Sie auf seiner Seite mit <strong>Unterhaltung öffnen</strong> beginnen, ist nur für Sie sichtbar. Dort kann der Agent nutzen, was Sie selbst nutzen könnten, solange alles Private, was er dort gelesen hat, von Ihnen stammt.",
+  "participants": {
+    "title": "Teilnehmende und Benachrichtigungen einer Unterhaltung verwalten",
     "items": [
-      "<strong>Recherche.</strong> Er kann aus Ihrem Text eine Recherche starten, wenn er Recherchen ausführen darf. Den Bericht können nur Personen lesen, die lesen dürfen, worauf die Recherche beruhte.",
-      "<strong>Kundendatensätze.</strong> Darf er Kundendatensätze nutzen, liest er sie als Sie und kann für Sie eine Beobachtung auf einem Datensatz speichern. Einen Datensatz ändert er nur, wenn Sie genau diese Änderung verlangt haben.",
-      "<strong>Dokumente, Tickets und nächste Schritte.</strong> Wenn Sie genau das verlangen, kann er ein Dokument kommentieren, ein Ticket erstellen oder aktualisieren, einen nächsten Schritt für einen Kunden hinzufügen oder Nachrichten in der Outbox vorbereiten."
-    ],
-    "notes": [
-      "Was der Agent dort schreibt, gehört Ihnen, bis Sie es teilen. Ein Entwurf oder Bericht aus Ihrer Unterhaltung ist für Sie lesbar, nicht für den Rest des Teams.",
-      "Er sendet von dort keine E-Mail. Senden Sie sie selbst oder bitten Sie den Agenten in der Unterhaltung eines Projekts.",
-      "Er nutzt von dort nicht den Browser des Teams.",
-      "Ein Zeitplan, den er dort anlegt, meldet sich in dieser Unterhaltung zurück.",
-      "In einem privaten Kanal oder einer Gruppenunterhaltung können private Worte anderer im Lauf stecken. Dann behält der Agent sie dort, wo sie geschrieben wurden, und das Obige gilt nicht."
+      "Öffnen Sie in einem Kanal <strong>Details</strong> → <strong>Personen</strong>, um zu sehen, wer an der Unterhaltung teilnimmt. Wenn Sie den Kanal verwalten dürfen, wählen Sie <strong>Personen hinzufügen</strong> und dann eine Person aus dem Team. Um jemanden zu entfernen, wählen Sie neben dem Namen <strong>Aus Kanal entfernen</strong>.",
+      "Um zu ändern, welche Agents antworten dürfen, öffnet ein Organisationsinhaber oder Administrator <strong>Details</strong> → <strong>Agents</strong>. Die Teilnehmenden einer Direktnachricht bleiben unverändert. Starten Sie einen Kanal, wenn Sie weitere Personen in die Unterhaltung aufnehmen möchten.",
+      "Um eine lebhafte Unterhaltung stummzuschalten, öffnen Sie <strong>Details</strong> → <strong>Benachrichtigungen</strong> und aktivieren Sie <strong>Diese Unterhaltung stummschalten</strong>. Erwähnungen Ihres Namens werden weiterhin in Ihren Benachrichtigungen angezeigt.",
+      "Damit Sie eine Unterhaltung später wiederfinden, wählen Sie in der Kopfzeile <strong>Umbenennen</strong>. Das ist für die Person verfügbar, die die Unterhaltung gestartet hat, sowie für Personen, die den Kanal verwalten dürfen. Um den Kanal selbst umzubenennen, öffnen Sie <strong>Details</strong> → <strong>Allgemein</strong>."
     ]
   },
   "direct": {
@@ -101,12 +94,23 @@
       "Ein Zeitplan, den er dort anlegt, meldet sich in dieser Unterhaltung zurück.",
       "In einem privaten Kanal oder einer Gruppenunterhaltung können private Worte anderer im Lauf stecken. Dann behält der Agent sie dort, wo sie geschrieben wurden, und das Obige gilt nicht."
     ]
+  },
+  "handoffs": {
+    "title": "Mit einer Fachperson weitermachen",
+    "text": "Wenn ein Agent eine Anfrage weitergibt, suchen Sie unter seiner Antwort nach dem Namen der Fachperson und <strong>Dort weitermachen</strong>. Öffnen Sie den Link, um die Unterhaltung mit der Fachperson fortzusetzen. Senden Sie dort alle weiteren benötigten Angaben."
   },
   "watch": {
     "title": "Bei der Arbeit zusehen",
     "text": "Während ein Agent arbeitet, zeigt eine Sprechblase am Ende der Unterhaltung seinen Namen und seinen jüngsten Gedanken. Wählen Sie sie aus, um den Denkverlauf zu öffnen: jeden bisherigen Schritt, jedes Werkzeug und jedes Ergebnis. Die Seite des Agenten zeigt dasselbe unter <strong>Aktivität</strong> → <strong>Gerade jetzt</strong>.",
     "figureAlt": "Zwei Agenten bei der Arbeit: Jede Sprechblase zeigt den Namen des Agenten, seinen jüngsten Gedanken sowie Schaltflächen zum Pausieren und Stoppen",
     "figureCaption": "Die Sprechblase eines arbeitenden Agenten mit Pausieren und Stoppen."
+  },
+  "progress": {
+    "title": "Mehrstufige Arbeit verfolgen",
+    "items": [
+      "Wenn der Agent eine Aufgabe über mehrere Ausführungen hinweg weiterverfolgen soll, wählen Sie im Nachrichtenfeld <strong>Ziel festlegen</strong>. Beschreiben Sie, woran man erkennt, dass die Aufgabe erledigt ist, und senden Sie die Nachricht. Die Zielkarte zeigt den Status und bietet je nach Verfügbarkeit <strong>Pausieren</strong>, <strong>Fortsetzen</strong> oder <strong>Beenden</strong>. Wenn sich die Anforderungen ändern, senden Sie eine Nachricht in derselben Unterhaltung.",
+      "Wenn der Agent eine Aufgabenkarte veröffentlicht, prüfen Sie die Zahl der erledigten Schritte und klappen Sie die übrigen Schritte aus, um zu sehen, was noch ansteht. Die Karte wird aktualisiert, während der Agent die Aufgabe bearbeitet."
+    ]
   },
   "steer": {
     "title": "Den Kurs während der Arbeit ändern",
@@ -133,9 +137,9 @@
     "title": "Beantworten Sie, was er fragt",
     "intro": "Vor einer Aktion, die eine Person erfordert, hält der Agent an und veröffentlicht eine Karte in der Unterhaltung, in der er gerade arbeitet. Die Karte nennt, was er tun möchte, und warum.",
     "steps": [
-      "Lesen Sie die Karte. <strong>Details anzeigen</strong> öffnet die gesamte E-Mail, den Kommentar oder die Änderung, die er vornehmen möchte.",
+      "Lesen Sie die Karte. Wählen Sie <strong>Details anzeigen</strong>, sofern diese Option angeboten wird, um zu prüfen, was der Agent vorhat. Wenn er vorschlägt, einen Ticketkommentar mit Screenshots zu veröffentlichen, prüfen Sie den Kommentar und die Bilder, bevor Sie zustimmen.",
       "Drücken Sie <strong>Genehmigen</strong> bzw. bei einer E-Mail <strong>Senden</strong>, damit er fortfahren darf. Der Agent setzt dort fort, wo er angehalten hat.",
-      "Drücken Sie <strong>Abbrechen</strong>, um abzulehnen. Der Agent führt diese Aktion nicht aus."
+      "Wählen Sie <strong>Abbrechen</strong>, um die vorgeschlagene Aktion abzulehnen. Wenn Sie eine andere Änderung möchten, erklären Sie es in der Unterhaltung, damit der Agent einen neuen Vorschlag vorbereiten kann."
     ],
     "notes": [
       "Jede Karte wird einmal beantwortet. Eine Karte, auf die niemand antwortet, läuft ab, und es geschieht nichts.",
@@ -177,6 +181,14 @@
       "Wenn ein Agent etwas nicht öffnen kann, weil dafür ein Konto nötig ist, etwa einen Link zu einer Datei in einem privaten Repository, bietet er die Verbindung in einer Karte an. Wählen Sie die App und melden Sie sich direkt in der Karte an; nur Sie können sie verwenden. Braucht Ihre Anfrage diese Verbindung, macht der Agent weiter, sobald sie funktioniert.",
       "Die Karte schlägt Apps vor, die Nessie erstellt oder geprüft hat, die eigenen Apps Ihrer Organisation und Apps, die Sie bereits verbunden haben. Eine App, die Nessie nicht geprüft hat, wird nur vorgeschlagen, wenn der Anbieter des Dienstes sie selbst veröffentlicht, und der Agent sagt Ihnen, dass Nessie sie nicht geprüft hat.",
       "Gmail, Google Calendar, Google Meet und Outlook Mail finden Sie auch unter <strong>Apps</strong>, und ein Agent kann sie in dieser Karte vorschlagen. <strong>Verbinden</strong> öffnet in Nessie die Seite von Google Workspace oder Microsoft 365, auf der Sie sich anmelden. Sobald das Konto verbunden ist, bringt dich die Nessie-App zurück zu der Unterhaltung, in der du angefangen hast. Der Agent wartet in der Zwischenzeit nicht: Sagen Sie ihm Bescheid, sobald das Konto verbunden ist, dann macht er weiter."
+    ]
+  },
+  "sendFiles": {
+    "title": "Dateien im Chat senden und öffnen",
+    "steps": [
+      "Wählen Sie im Nachrichtenfeld <strong>Dateien anhängen</strong> oder ziehen Sie Dateien in die Unterhaltung. Schreiben Sie dazu, was der Agent damit tun soll, und senden Sie die Nachricht. Mit <strong>Entfernen</strong> neben einer Datei nehmen Sie sie vor dem Senden wieder heraus.",
+      "Um eine gesendete Datei zu öffnen, wählen Sie ihren Namen in der Nachricht aus. Mit <strong>Herunterladen</strong> speichern Sie eine Kopie. Mit <strong>In Docs speichern</strong> wählen Sie einen Ordner, in den Sie schreiben dürfen. Schließen Sie die Vorschau, um zur Nachricht zurückzukehren.",
+      "Wenn Nessie die Zustellung nicht bestätigen konnte, wählen Sie beim ursprünglichen Versuch <strong>Diese Nachricht erneut senden</strong>. Dadurch wird derselbe Sendevorgang geprüft und die Anhänge bleiben zusammen."
     ]
   },
   "files": {
