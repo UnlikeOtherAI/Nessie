@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { PDFDocument } from 'pdf-lib'
+import { inspectPdf } from './finance-native-render-pdf.fixture.js'
 import { renderFinanceNativeDocument, renderFinanceNativePrintable, FinanceNativeRenderError,
   type FinanceNativeRenderInput } from '../src/services/finance-native-render/index.js'
 import { financeNativeLegalRenderSource } from '../src/services/finance-native-core/rendering.js'
@@ -25,19 +25,24 @@ test('both formats retain issuer contact, Czech register entry and explicit redu
     const before = JSON.stringify(input)
     const rendered = await renderFinanceNativeDocument(input)
     const html = rendered.printable.bytes.toString()
-    assert.ok(html.includes('accounts@synthetic.invalid'))
-    assert.ok(html.includes(country === 'CZ' ? 'Dodavatel s.r.o.' : 'Issuer Ltd'))
-    if (country === 'CZ') assert.ok(html.includes('vložka SYN-123'))
-    if (credit) {
-      for (const value of [country === 'CZ' ? 'Dobropis' : 'Credit note',
-        country === 'CZ' ? 'Celkové snížení' : 'Total reduction',
-        country === 'CZ' ? '09. 11. 2026' : '09/11/2026', '10.00']) assert.ok(html.includes(value), value)
-      assert.equal(html.includes('Jednotková cena'), false)
-      assert.equal(html.includes('Unit price'), false)
-      assert.ok(html.includes(country === 'CZ' ? 'Původní množství: 2' : 'Original quantity: 2'))
+    const pdf = await inspectPdf(rendered.pdf.bytes)
+    for (const output of [html, pdf.text]) {
+      assert.ok(output.includes('accounts@synthetic.invalid'))
+      assert.ok(output.includes(country === 'CZ' ? 'Dodavatel s.r.o.' : 'Issuer Ltd'))
+      assert.ok(output.includes(country === 'CZ' ? '110 00' : 'AB1 2CD'))
+      assert.ok(output.includes(country === 'CZ' ? '251 01' : 'AB2 3EF'))
+      if (country === 'CZ') assert.ok(output.includes('vložka SYN-123'))
+      if (credit) {
+        for (const value of [country === 'CZ' ? 'Dobropis' : 'Credit note',
+          country === 'CZ' ? 'Celkové snížení' : 'Total reduction',
+          country === 'CZ' ? '09. 11. 2026' : '09/11/2026', '10.00']) assert.ok(output.includes(value), value)
+        assert.equal(output.includes('Jednotková cena'), false)
+        assert.equal(output.includes('Unit price'), false)
+        assert.ok(output.includes(country === 'CZ' ? 'Původní množství: 2' : 'Original quantity: 2'))
+      }
     }
     assert.equal(JSON.stringify(input), before)
-    assert.equal((await PDFDocument.load(rendered.pdf.bytes)).getPageCount(), rendered.pdf.pageCount)
+    assert.equal(pdf.pages.length, rendered.pdf.pageCount)
     assert.deepEqual((await renderFinanceNativeDocument(input)).pdf.bytes, rendered.pdf.bytes)
     assert.equal(input.legalSource.customerAvailability, 'not_asserted')
   }
