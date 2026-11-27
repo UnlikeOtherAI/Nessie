@@ -95,6 +95,9 @@
         "industries": {
           "label": "Atvinnugreinar",
           "summary": "Flóttaherbergi, veitingastaðir, arkitektar, byggingaverktakar, brugghús og fleira."
+        },
+        "teamFinance": {
+          "label": "Fjármál teymisins"
         }
       }
     },
@@ -150,7 +153,8 @@
       "support": "Þjónusta við viðskiptavini",
       "sharedDocuments": "Sameiginleg skjöl",
       "employees": "Stafrænt starfsfólk",
-      "industries": "Atvinnugreinar"
+      "industries": "Atvinnugreinar",
+      "teamFinance": "Fjármál teymisins"
     },
     "documentation": {
       "title": "Skjöl"

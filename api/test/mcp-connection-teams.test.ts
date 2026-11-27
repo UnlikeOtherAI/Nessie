@@ -103,6 +103,21 @@ test('a team the person can no longer reach refuses the call, not the connection
   }
 })
 
+test('a fault while admitting the team never reaches the program', async () => {
+  const { client, close } = await connect({
+    contextIn: async () => { throw new Error('Invalid `prisma.team.findFirst()` invocation: private detail') },
+    teams: [team(TEAM_A, 'A', true)],
+  })
+  try {
+    const refused = await client.callTool({ name: 'nessie_project_list', arguments: {} })
+    assert.equal(refused.isError, true)
+    assert.equal(parsed(refused).code, 'TEAM_UNAVAILABLE')
+    assert.equal(JSON.stringify(refused.content).includes('private detail'), false)
+  } finally {
+    await close()
+  }
+})
+
 test('a standing connection with one remaining team refuses missing and departed write targets', async () => {
   const { client, close } = await connect({
     contextIn: async () => assert.fail('an unadmitted write must never enter the remaining team'),

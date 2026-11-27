@@ -32,7 +32,8 @@
     "title": "Tehingute kategoriseerimine ja märgendamine",
     "steps": [
       "Ava <strong>Rahandus</strong> › <strong>Eelistused</strong>, et lisada, nimetada ümber, arhiveerida või taastada kategooria või silt. Arhiveeritud üksused jäävad olemasolevatele tehingutele alles, kuid neid ei saa uute määramiste jaoks kasutada. Ava kategooria või silt, et näha sellega seotud tehinguid.",
-      "Ava <strong>Tehingud</strong> ja ava kirje, et määrata kategooriad ja sildid. Kui soovid tehingut kategooriate vahel jaotada, sisesta summad, mille kokkuvõte on võrdne tehingu valuutas algse märgiga summaga. Kirje säilitab nende muudatuste ajaloo."
+      "Ava <strong>Tehingud</strong> ja ava kirje, et määrata kategooriad ja sildid. Kui soovid tehingut kategooriate vahel jaotada, sisesta summad, mille kokkuvõte on võrdne tehingu valuutas algse märgiga summaga. Kirje säilitab nende muudatuste ajaloo.",
+      "Kategooriate ja siltide ajalugu näitab iga uue muudatuse kasutaja ID-d."
     ]
   },
   "financeReceipts": {
@@ -59,7 +60,8 @@
     "steps": [
       "Avage <strong>Rahandus</strong> › <strong>Tarnijad</strong>, valige tarnija ja kasutage nuppu <strong>Salvesta arve</strong>. Sisestage arve andmed ja salvestage. Et hoida algdokument arvega seotuna, valige kandmata <strong>Lähtekuitt</strong> sama summa ja valuutaga. Kuitt peab nimetama sama tarnija või tarnija väli peab olema tühi. Algdokumendi allalaadimiseks avage lähtekuitt.",
       "Avage salvestatud arve jaotises <strong>Tarnijaarved</strong>. Tasumata summa vähendamiseks valige <strong>Registreeri tarnijakrediit</strong> ja sisestage krediit kuni tasumata summani. Juba tehtud makse puhul valige <strong>Registreeri juba tehtud makse</strong> ja valige arve valuutas aktiivne konto. Võite registreerida ka osamakse. Salvestamisel lisatakse väljamineva raha kassakanne.",
-      "Makse kande parandamiseks eemaldage kõigepealt kassakandelt kõik pangavastavused. Tarnijaarvel valige <strong>Storneeri makse kanne</strong>, sisestage põhjus ja kasutage avatud perioodi kuupäeva. Makse ja parandus jäävad arve ajalukku."
+      "Makse kande parandamiseks eemaldage kõigepealt kassakandelt kõik pangavastavused. Tarnijaarvel valige <strong>Storneeri makse kanne</strong>, sisestage põhjus ja kasutage avatud perioodi kuupäeva. Makse ja parandus jäävad arve ajalukku.",
+      "Tarnija kreeditarve parandamiseks <strong>tühista see arve tegevuste ajaloos</strong>. Enne <strong>arve tühistamist</strong> tühista sellega seotud maksed ja kreeditarved. Arve, algdokument ja ajalugu säilivad."
     ]
   },
   "financeBank": {
@@ -68,7 +70,8 @@
       "Avage <strong>Rahandus</strong> › <strong>Pangavõrdlus</strong> › <strong>Impordi väljavõte</strong>. Valige konto, sisestage väljavõtte lõppkuupäev ja panga lõppsaldo ning lisage originaal UTF-8 CSV-fail.",
       "Kasutage veerge <code>reference,date,description,amount</code>, kuupäevi formaadis <code>YYYY-MM-DD</code> ning summasid kümnendpunktiga. Laekuva raha jaoks kasutage positiivseid summasid, väljamineva raha jaoks negatiivseid.",
       "Valige <strong>Vaata impordi üle</strong> ning kontrollige kehtetuid, kahekordseid või vastuolulisi ridu. Parandage vead CSV-failis ja proovige import uuesti. Avage seostamata rida ning valige <strong>Seosta tehinguga</strong> sama konto kanne, millel on sama märgiga summa.",
-      "Valige <strong>Sulge väljavõte</strong>, kui kõik read ja lõppkuupäevani tehtud tehingud on seostatud ning saldod ühtivad. Parandamiseks kasutage viimase suletud väljavõtte juures nuppu <strong>Ava väljavõte uuesti</strong> ja sisestage põhjus. Saate vaadata selle ajalugu ja laadida alles jäänud originaali alla."
+      "Valige <strong>Sulge väljavõte</strong>, kui kõik read ja lõppkuupäevani tehtud tehingud on seostatud ning saldod ühtivad. Parandamiseks kasutage viimase suletud väljavõtte juures nuppu <strong>Ava väljavõte uuesti</strong> ja sisestage põhjus. Saate vaadata selle ajalugu ja laadida alles jäänud originaali alla.",
+      "Ava väljavõtte rida ja vaata vastendamise ajaloost tehinguid enne ja pärast muudatust, kasutaja ID-d ning muudatuse aega."
     ]
   },
   "financeTemplates": {

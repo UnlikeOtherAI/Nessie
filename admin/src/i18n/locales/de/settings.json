@@ -845,7 +845,9 @@
       "agentsRead": "Agenten lesen",
       "agentsWrite": "Agenten erstellen und ändern",
       "calendarRead": "Kalender lesen",
-      "calendarWrite": "Ihren Kalender ändern"
+      "calendarWrite": "Ihren Kalender ändern",
+      "financeRead": "Finanzen lesen",
+      "financeWrite": "Finanzdaten vorbereiten"
     },
     "pair": "Agent koppeln",
     "title": "Gekoppelte Agenten",
@@ -957,6 +959,14 @@
       "calendar_write": {
         "label": "Ihren Kalender ändern",
         "detail": "Ihre Arbeitszeiten, Abwesenheiten und was Ihr Team von Ihrem Kalender sieht ändern und Termine in Ihrem Kalender planen. Gäste erhalten Einladungen. Aus, bis Sie es einschalten."
+      },
+      "finance_read": {
+        "label": "Finanzen lesen",
+        "detail": "Kassenbuch, Belege, Kontoauszüge, Berichte, Rechnungsentwürfe, Rechnungen, Gutschriften und Zahlungen des ausgewählten Teams im Rahmen Ihrer Finanzberechtigungen ansehen. Kundendaten brauchen zusätzlich „Klienten lesen“. Aus, bis Sie es einschalten."
+      },
+      "finance_write": {
+        "label": "Finanzdaten vorbereiten",
+        "detail": "In Ihrem Namen Belege, Lieferanten, Kategorien, geplante Buchungen, Zuordnungen, Berichtseinstellungen und -exporte sowie Rechnungsentwürfe speichern. Geld buchen, Kontoauszüge abschließen, Rechnungen und Gutschriften ausstellen und versenden bleibt bei Ihnen. Aus, bis Sie es einschalten."
       }
     },
     "revokedAt": "widerrufen {{date}}",

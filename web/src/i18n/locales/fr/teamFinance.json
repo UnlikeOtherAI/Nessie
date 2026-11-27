@@ -1,0 +1,28 @@
+{
+  "intro": "Un client règle une partie d’une facture, puis vous émettez un avoir. Avant d’envoyer une relance, quel montant reste dû ? Ouvrez la facture dans Finances pour voir le paiement, l’avoir et le solde qui en résulte.",
+  "rollout": "Finances est en déploiement limité. Si vous y avez accès, sélectionnez votre équipe et ouvrez Finances. Vos droits déterminent les données de cette équipe que vous pouvez consulter et modifier.",
+  "example": {
+    "title": "Essayez une facture exemple",
+    "invoice": "Montant de la facture",
+    "entries": "Inclure dans le solde",
+    "payment": "Paiement reçu",
+    "credit": "Avoir",
+    "balance": "Reste dû"
+  },
+  "receipts": {
+    "title": "Retrouvez le justificatif d’une dépense",
+    "text": "Un collègue a déjà enregistré un billet de train. Associez le justificatif à cette dépense : le fichier d’origine reste attaché à l’écriture. Si quelqu’un importe à nouveau le même fichier, il peut ouvrir la copie enregistrée. Pour une facture fournisseur réglée en plusieurs fois, ouvrez-la pour voir chaque paiement et le montant restant à payer."
+  },
+  "bank": {
+    "title": "Clôturez les comptes avec le relevé bancaire",
+    "text": "Importez le fichier CSV de la banque et rapprochez ses lignes des opérations de votre compte de trésorerie. Lorsque les soldes concordent et que toutes les lignes sont justifiées, vous pouvez clôturer le relevé. Si une correction arrive plus tard, rouvrez-le en indiquant un motif. La clôture précédente reste dans l’historique."
+  },
+  "schedules": {
+    "title": "Décidez quand enregistrer le loyer du mois prochain",
+    "text": "Une programmation soumet le loyer à examen à sa date d’échéance. Une personne de l’équipe vérifie l’écriture et la confirme avant que le solde du compte ne change. Une fois la période prête, enregistrez un rapport daté pour votre expert-comptable. Ses chiffres restent identiques lorsque vous le téléchargez à nouveau."
+  },
+  "start": {
+    "text": "Vous pouvez demander à l’Assistant de Nessie comment effectuer une tâche depuis une page Finances. Le <guide>guide Finances de l’équipe</guide> couvre les justificatifs, les comptes, le rapprochement et les programmations.",
+    "cta": "Demander l’accès à Finances"
+  }
+}

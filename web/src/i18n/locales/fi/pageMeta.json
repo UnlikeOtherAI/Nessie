@@ -266,6 +266,11 @@
       "navLabel": "Asiakastuki",
       "title": "Asiakastuki, joka vastaa sen perusteella, mitä tiedät",
       "summary": "Kaikki asiakaskanavat yhdessä postilaatikossa. Agentti vastaa valitsemiesi dokumenttien pohjalta asiakkaan kielellä ja siirtää keskustelun ihmiselle, kun se on epävarma."
+    },
+    "teamFinance": {
+      "navLabel": "Tiimin talous",
+      "title": "Pidä tiimin kirjanpito Nessie Talouden avulla",
+      "summary": "Katso, mitä asiakas on vielä velkaa, löydä kulun kuitti ja tarkista kirjanpito pankkitiliotteeseen."
     }
   }
 }

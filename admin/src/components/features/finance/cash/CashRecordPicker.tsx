@@ -22,6 +22,7 @@ export function CashRecordPicker({ field, onChange, accountId, currency, exclude
   }, !disabled)
   const choices = query.data?.rows.filter(row => {
     if (row.id === excludeId) return false
+    if (area === 'receipts' && row.payableBill) return false
     if (area === 'receipts' && row.receiptStatus) return row.receiptStatus === 'unposted'
     return (area !== 'receipts' && area !== 'transactions') || (!row.matched && !row.reversedById)
   }) ?? []

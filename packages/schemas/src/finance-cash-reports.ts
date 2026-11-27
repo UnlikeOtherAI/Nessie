@@ -40,6 +40,7 @@ const statement = z.object({ id, accountId: id, account: z.string(), endDate: da
 export const FinanceCashExportPayableSchema = z.object({
   id, supplierId: id, reference: z.string(), dueDate: date, issuedOn: date,
   currency, amount, outstanding: amount, supplierName: z.string(), receiptId: id.nullable(),
+  voidedOn: date.optional(),
 }).strict()
 export type FinanceCashExportPayable = z.infer<typeof FinanceCashExportPayableSchema>
 export const FinanceCashReportExportSchema = z.object({ id, savedAt: z.string().datetime() }).strict()

@@ -32,7 +32,8 @@
     "title": "Catagóiriú agus lipéadú idirbhearta",
     "steps": [
       "Oscail <strong>Airgeadas</strong> › <strong>Sainroghanna</strong> chun catagóir nó lipéad a chur leis, a athainmniú, a chartlannú nó a athchóiriú. Fanann míreanna cartlannaithe ar idirbhearta atá ann cheana, ach níl siad ar fáil le haghaidh sannadh nua. Oscail catagóir nó lipéad chun na hidirbhearta comhoiriúnacha a fheiceáil.",
-      "In <strong>Idirbhearta</strong>, oscail iontráil chun catagóirí agus lipéid a shannadh. Chun í a roinnt idir catagóirí, cuir isteach méideanna a bhfuil a suim comhionann leis an mbunmhéid agus a chomhartha móide nó lúide in airgeadra an idirbhirt. Coinníonn an iontráil stair na n-athruithe seo."
+      "In <strong>Idirbhearta</strong>, oscail iontráil chun catagóirí agus lipéid a shannadh. Chun í a roinnt idir catagóirí, cuir isteach méideanna a bhfuil a suim comhionann leis an mbunmhéid agus a chomhartha móide nó lúide in airgeadra an idirbhirt. Coinníonn an iontráil stair na n-athruithe seo.",
+      "Taispeánann stair na gcatagóirí agus na gclibeanna aitheantas an úsáideora do gach athrú nua."
     ]
   },
   "financeReceipts": {
@@ -59,7 +60,8 @@
     "steps": [
       "Oscail <strong>Airgeadas</strong> › <strong>Soláthraithe</strong>, roghnaigh an soláthraí agus úsáid <strong>Sábháil bille</strong>. Iontráil sonraí an bhille agus sábháil. Chun an bunchóip a choinneáil leis an mbille, roghnaigh <strong>Admháil fhoinse</strong> nach bhfuil postáilte leis an méid agus an airgeadra céanna. Ní mór go n-ainmneofaí an soláthraí céanna inti nó go mbeadh an soláthraí folamh. Oscail an admháil fhoinse chun an bunchóip a íoslódáil.",
       "Oscail an bille sábháilte i <strong>Billí soláthraithe</strong>. Chun an méid atá dlite agat a laghdú, roghnaigh <strong>Taifead creidmheas soláthraithe</strong> agus iontráil creidmheas suas go dtí an méid atá fós le híoc. Maidir le hairgead atá íoctha agat cheana, roghnaigh <strong>Taifead íocaíocht a rinneadh cheana</strong> agus roghnaigh cuntas gníomhach in airgeadra an bhille. Is féidir leat íocaíocht pháirteach a thaifeadadh. Nuair a shábhálann tú, cruthaítear iontráil airgid amach.",
-      "Chun taifead íocaíochta a cheartú, bain aon mheaitseáil bhainc óna iontráil airgid ar dtús. Sa bhille soláthraithe, roghnaigh <strong>Cúlaigh taifead íocaíochta</strong>, iontráil cúis, agus úsáid dáta i dtréimhse oscailte. Fanann an íocaíocht agus an ceartúchán i stair an bhille."
+      "Chun taifead íocaíochta a cheartú, bain aon mheaitseáil bhainc óna iontráil airgid ar dtús. Sa bhille soláthraithe, roghnaigh <strong>Cúlaigh taifead íocaíochta</strong>, iontráil cúis, agus úsáid dáta i dtréimhse oscailte. Fanann an íocaíocht agus an ceartúchán i stair an bhille.",
+      "Chun nóta creidmheasa soláthraí a cheartú, <strong>aisiompaigh é i stair an tsonraisc</strong>. Aisiompaigh íocaíochtaí agus nótaí creidmheasa an tsonraisc <strong>sula gcealaíonn tú é</strong>. Coinnítear an sonrasc, an admháil bhunaidh agus an stair ar taifead."
     ]
   },
   "financeBank": {
@@ -68,7 +70,8 @@
       "Oscail <strong>Airgeadas</strong> › <strong>Comhthreomhairiú bainc</strong> › <strong>Iompórtáil ráiteas</strong>. Roghnaigh an cuntas, cuir isteach dáta deiridh an ráitis agus iarmhéid dúnta an bhainc, agus ceangail an CSV UTF-8 bunaidh.",
       "Úsáid na colúin <code>reference,date,description,amount</code>, dátaí i bhformáid <code>YYYY-MM-DD</code>, agus méideanna le pointe deachúil. Úsáid méideanna dearfacha le haghaidh airgid isteach agus méideanna diúltacha le haghaidh airgid amach.",
       "Roghnaigh <strong>Athbhreithnigh an iompórtáil</strong> agus seiceáil aon línte neamhbhailí, dúblacha nó contrártha. Ceartaigh earráidí sa CSV agus bain triail eile as an iompórtáil. Oscail líne neamhmheaitseáilte agus roghnaigh <strong>Meaitseáil idirbheart</strong> le haghaidh iontrála sa chuntas céanna leis an méid comharthaithe céanna.",
-      "Roghnaigh <strong>Dún an ráiteas</strong> nuair a bheidh na línte go léir agus na hidirbhearta go dtí an dáta deiridh meaitseáilte agus go n-aontaíonn na hiarmhéideanna. Chun ceartú a dhéanamh, úsáid <strong>Athoscail an ráiteas</strong> ar an ráiteas dúnta is déanaí agus cuir isteach cúis. Is féidir leat stair an ráitis a athbhreithniú agus an bunchóip choinnithe a íoslódáil."
+      "Roghnaigh <strong>Dún an ráiteas</strong> nuair a bheidh na línte go léir agus na hidirbhearta go dtí an dáta deiridh meaitseáilte agus go n-aontaíonn na hiarmhéideanna. Chun ceartú a dhéanamh, úsáid <strong>Athoscail an ráiteas</strong> ar an ráiteas dúnta is déanaí agus cuir isteach cúis. Is féidir leat stair an ráitis a athbhreithniú agus an bunchóip choinnithe a íoslódáil.",
+      "Oscail líne ráitis agus féach ar stair na meaitseála chun na hidirbhearta roimh an athrú agus ina dhiaidh, aitheantas an úsáideora agus am an athraithe a fheiceáil."
     ]
   },
   "financeTemplates": {

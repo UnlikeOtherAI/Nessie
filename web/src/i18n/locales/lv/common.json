@@ -89,6 +89,9 @@
         "sharedDocuments": {
           "label": "Kopīgie dokumenti"
         },
+        "teamFinance": {
+          "label": "Komandas finanses"
+        },
         "employees": {
           "label": "Digitālie darbinieki"
         },
@@ -149,6 +152,7 @@
       "agents": "MI aģenti",
       "support": "Klientu atbalsts",
       "sharedDocuments": "Kopīgie dokumenti",
+      "teamFinance": "Komandas finanses",
       "employees": "Digitālie darbinieki",
       "industries": "Nozares"
     },

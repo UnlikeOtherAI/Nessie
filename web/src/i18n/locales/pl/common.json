@@ -89,6 +89,9 @@
         "sharedDocuments": {
           "label": "Wspólne dokumenty"
         },
+        "teamFinance": {
+          "label": "Finanse zespołu"
+        },
         "employees": {
           "label": "Cyfrowi pracownicy"
         },
@@ -149,6 +152,7 @@
       "agents": "Agenci AI",
       "support": "Obsługa klienta",
       "sharedDocuments": "Wspólne dokumenty",
+      "teamFinance": "Finanse zespołu",
       "employees": "Cyfrowi pracownicy",
       "industries": "Branże"
     },

@@ -52,6 +52,11 @@
       "title": "A CRM and every customer channel, shared with your agents",
       "summary": "One CRM for people and agents, with website chat, text messages, Facebook, Instagram, shared mailboxes, newsletters and social media."
     },
+    "teamFinance": {
+      "navLabel": "Team finance",
+      "title": "Keep the team’s books with Nessie Finance",
+      "summary": "See what a customer still owes, find the receipt behind an expense and check the books against a bank statement."
+    },
     "employees": {
       "navLabel": "Digital employees",
       "title": "Digital employees, inside your own software",

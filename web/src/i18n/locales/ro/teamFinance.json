@@ -1,0 +1,28 @@
+{
+  "intro": "Un client plătește o parte dintr-o factură, apoi emiteți o notă de credit. Înainte de a trimite un memento, cât mai rămâne de încasat? Deschideți factura în Finanțe pentru a vedea plata, nota de credit și soldul rămas.",
+  "rollout": "Finanțe este în lansare limitată. Dacă aveți acces, selectați echipa și deschideți Finanțe. Permisiunile dumneavoastră determină ce înregistrări ale echipei puteți vedea și modifica.",
+  "example": {
+    "title": "Încercați o factură exemplu",
+    "invoice": "Valoarea facturii",
+    "entries": "Inclus în sold",
+    "payment": "Plată primită",
+    "credit": "Notă de credit",
+    "balance": "Încă datorat"
+  },
+  "receipts": {
+    "title": "Găsiți chitanța unei cheltuieli",
+    "text": "Un coleg a înregistrat deja un bilet de tren. Asociați chitanța cu cheltuiala, iar fișierul original rămâne atașat înregistrării. Dacă cineva încarcă din nou același fișier, poate deschide copia salvată. Pentru o factură de furnizor plătită în rate, deschideți factura pentru a vedea fiecare plată și suma rămasă de plată."
+  },
+  "bank": {
+    "title": "Închideți registrele cu extrasul bancar",
+    "text": "Importați fișierul CSV al băncii și reconciliați liniile cu tranzacțiile din contul de casă. Când soldurile coincid și toate liniile sunt contabilizate, puteți închide extrasul. Dacă o corecție sosește mai târziu, redeschideți-l cu un motiv. Închiderea anterioară rămâne în istoric."
+  },
+  "schedules": {
+    "title": "Decideți când să înregistrați chiria lunii viitoare",
+    "text": "O programare aduce chiria la reexaminare la data scadentă. Cineva din echipă verifică înregistrarea și o confirmă înainte ca soldul contului să se schimbe. Când perioada este gata, salvați un raport datat pentru contabil. Cifrele rămân aceleași când îl descărcați din nou."
+  },
+  "start": {
+    "text": "Puteți întreba Asistentul Nessie cum să faceți o sarcină dintr-o pagină Finanțe. <guide>Ghidul Finanțe pentru echipă</guide> explică chitanțele, conturile, reconcilierea și programările.",
+    "cta": "Întrebați despre accesul la Finanțe"
+  }
+}

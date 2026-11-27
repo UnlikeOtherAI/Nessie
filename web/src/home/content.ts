@@ -49,6 +49,7 @@ export const solutionAreas: readonly SolutionArea[] = [
       { href: '/new-business', key: 'newBusiness' },
       { href: '/sales', key: 'sales' },
       { href: '/crm', key: 'crm' },
+      { href: '/team-finance', key: 'teamFinance' },
     ],
   },
   {

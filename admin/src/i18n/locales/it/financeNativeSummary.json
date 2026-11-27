@@ -24,6 +24,10 @@
     "invalid": "Questo collegamento finanziario o il suo filtro cliente esatto non è valido. Apri Finanze e seleziona di nuovo il documento."
   },
   "coverage": "Solo lo storico delle fatture registrate in Nessie. Contabilità esterne e incassi non registrati non vengono valutati. Solo gli incassi e le note di credito assegnati riducono il saldo.",
+  "invoiceBalance": "Saldo delle fatture",
+  "netPosition": "Saldo netto",
+  "netBasis": "Il saldo netto sottrae dal saldo delle fatture gli incassi e le note di credito di questo cliente ancora da imputare. Un importo negativo indica un credito a favore del cliente.",
+  "netUnavailable": "Il saldo netto non è disponibile. Per calcolarlo servono registrazioni complete per lo stesso debitore.",
   "currency": "Valuta",
   "outstanding": "Ancora dovuto",
   "payments": "Incassi assegnati",

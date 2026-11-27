@@ -95,6 +95,9 @@
         "industries": {
           "label": "उद्योग",
           "summary": "एस्केप रूम, रेस्तरां, आर्किटेक्ट, बिल्डर, ब्रुअरी और अन्य।"
+        },
+        "teamFinance": {
+          "label": "टीम वित्त"
         }
       }
     },
@@ -150,7 +153,8 @@
       "support": "ग्राहक सहायता",
       "sharedDocuments": "साझा दस्तावेज़",
       "employees": "डिजिटल कर्मचारी",
-      "industries": "उद्योग"
+      "industries": "उद्योग",
+      "teamFinance": "टीम वित्त"
     },
     "documentation": {
       "title": "दस्तावेज़ीकरण"

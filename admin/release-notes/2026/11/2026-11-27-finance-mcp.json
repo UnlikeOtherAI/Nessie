@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Use Finance from a connected program",
+  "changes": [
+    "Platform super users can give a connected program Read Finance and Prepare Finance records under Settings → Security → Nessie MCP. Both start unticked.",
+    "A connected program can read cash books, receipts, statements, reports, invoice drafts, invoices, credits, settlements and clients of the selected team, as your Finance permissions allow.",
+    "It can prepare receipts, suppliers, categories, scheduled entries, matches, report settings and exports, and invoice drafts. Recording money, signing off, issuing and sending open the Finance page for you."
+  ]
+}
