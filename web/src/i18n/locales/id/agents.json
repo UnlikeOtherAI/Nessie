@@ -18,7 +18,7 @@
   },
   "access": {
     "title": "Hanya akses yang Anda berikan",
-    "text": "Secara bawaan, agen hanya dapat menggunakan alat bawaan Nessie. Anda mengaktifkan aplikasi yang boleh digunakan, aksesnya ke browser tim, komputer tempatnya boleh bekerja, serta alamat email jika diperlukan. Setiap sakelar tersimpan saat ditekan. <strong>Periksa akses</strong> menjelaskan dengan kata-kata biasa apa yang dapat diakses agen dan alasannya.",
+    "text": "Secara default, agen tidak dapat mengakses apa pun di luar alat milik Nessie. Anda mengaktifkan aplikasi yang boleh digunakannya, apakah boleh menggunakan browser tim, komputer yang boleh digunakannya, dan apakah agen memiliki alamat email. Setiap sakelar tersimpan saat Anda menekannya. Administrator sistem UnlikeOtherAI dapat menggunakan <strong>Periksa akses</strong> untuk mengetahui apa yang dapat dijangkau agen dan alasannya.",
     "figureAlt": "Tab Akses agen, yang dibuka dari tab Lanjutan, dengan sakelar untuk setiap alat dan aplikasi",
     "link": "Lihat <guide>pilih yang boleh digunakan</guide> dan <browsers>agen dengan browser</browsers>."
   },

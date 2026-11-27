@@ -27,7 +27,7 @@
     "steps": [
       "Buka agen dari menu, atau tekan <strong>Buka percakapan</strong> di halamannya.",
       "Halaman pembuka agen memiliki kotak pesan. Tuliskan apa yang Anda butuhkan di sana, seperti saat menulis kepada rekan kerja, dan lampirkan berkas jika membantu. Di komputer Anda bisa langsung mengetik begitu halaman terbuka; di ponsel, kotaknya ada di bagian bawah layar. Di Safari pada iPhone, ketuk kolom pesan untuk membuka papan ketik. Tingkat pembesaran halaman tetap sama.",
-      "Kirim. Itu memulai percakapan baru dengan pesan Anda sebagai pesan pertama, dan membukanya. Setiap percakapan menyimpan konteksnya sendiri, jadi topik baru sebaiknya dimulai dengan cara ini.",
+      "Kirim untuk memulai percakapan. Mulai percakapan baru ketika Anda berganti topik. Untuk melanjutkan dengan konteks yang sama, buka kembali percakapan sebelumnya dan sebutkan pesan atau file yang ingin Anda gunakan.",
       "Atau tekan pertanyaan di bawah <strong>Coba tanyakan</strong> untuk mengirimkannya sebagai pesan pertama Anda. Sampai Anda berbicara dengan agen, pertanyaannya hanya satu; setelah itu, tiga yang diambil dari percakapan terbaru Anda dengannya.",
       "Untuk melanjutkan topik sebelumnya, pilih percakapannya dari daftar. <strong>Percakapan baru</strong> di daftar itu membuka percakapan kosong.",
       "Agen menjawab dalam percakapan. Statusnya ditampilkan di daftar di samping setiap percakapan."
@@ -70,20 +70,13 @@
       "Pesan dari webhook diberi label <strong>webhook</strong>, tidak menyebut siapa pun, dan tidak menjalankan agen apa pun. Agen yang ditanya tentang pesan semacam itu membacanya sebagai informasi dari alat, bukan sebagai instruksi."
     ]
   },
-  "direct": {
-    "title": "Berbicara dengan agen bersama secara pribadi",
-    "intro": "Percakapan Anda sendiri dengan agen bersama, yang dibuka dengan <strong>Buka percakapan</strong> di halamannya, bersifat pribadi untuk Anda. Di sana agen dapat memakai apa yang dapat Anda pakai sendiri, selama semua yang bersifat pribadi yang dibacanya di sana berasal dari Anda.",
+  "participants": {
+    "title": "Kelola siapa yang ada dalam percakapan dan peringatan yang mereka terima",
     "items": [
-      "<strong>Riset.</strong> Ia dapat memulai riset dari apa yang Anda tulis, jika ia boleh menjalankan riset. Hanya orang yang boleh membaca dasar riset itu yang dapat membaca laporannya.",
-      "<strong>Catatan klien.</strong> Jika ia boleh memakai catatan klien, ia membacanya sebagai Anda dan dapat menyimpan pantauan pada sebuah catatan untuk Anda. Ia mengubah catatan hanya jika Anda meminta perubahan persis itu.",
-      "<strong>Dokumen, tiket, dan langkah berikutnya.</strong> Jika Anda memintanya dengan tepat, ia dapat mengomentari dokumen, membuat atau memperbarui tiket, menambahkan langkah berikutnya untuk klien, atau menyiapkan pesan di Kotak Keluar."
-    ],
-    "notes": [
-      "Apa yang ditulis agen di sana adalah milik Anda sampai Anda membagikannya. Draf atau laporan yang dibuat dari percakapan Anda dapat dibaca oleh Anda, bukan oleh anggota tim lainnya.",
-      "Ia tidak mengirim email dari sana. Kirim sendiri, atau minta agen di percakapan proyek.",
-      "Ia tidak memakai peramban tim dari sana.",
-      "Jadwal yang dibuatnya di sana melapor kembali ke percakapan itu.",
-      "Di saluran pribadi atau percakapan grup, ucapan pribadi orang lain mungkin ada dalam proses. Agen lalu menyimpannya di tempat ia ditulis, dan hal-hal di atas tidak berlaku."
+      "Di sebuah kanal, buka <strong>Detail</strong> → <strong>Orang</strong> untuk melihat siapa yang ada dalam percakapan. Jika Anda dapat mengelola kanal, pilih <strong>Tambah orang</strong> lalu pilih rekan tim. Untuk menghapus seseorang, gunakan <strong>Hapus dari kanal</strong> di samping namanya.",
+      "Untuk mengubah agen mana yang dapat membalas, pemilik atau admin organisasi membuka <strong>Detail</strong> → <strong>Agen</strong>. Orang-orang dalam pesan langsung tetap sama. Mulai kanal jika Anda perlu menambahkan lebih banyak orang ke diskusi.",
+      "Untuk menenangkan percakapan yang ramai, buka <strong>Detail</strong> → <strong>Pemberitahuan</strong> lalu aktifkan <strong>Bisukan percakapan ini</strong>. Penyebutan tentang Anda tetap muncul dalam peringatan.",
+      "Untuk memberi nama percakapan agar mudah ditemukan nanti, pilih <strong>Ganti nama</strong> di tajuknya. Ini tersedia bagi orang yang memulainya dan orang yang dapat mengelola kanalnya. Untuk mengganti nama kanal itu sendiri, buka <strong>Detail</strong> → <strong>Umum</strong>."
     ]
   },
   "direct": {
@@ -101,12 +94,23 @@
       "Jadwal yang dibuatnya di sana melapor kembali ke percakapan itu.",
       "Di saluran pribadi atau percakapan grup, ucapan pribadi orang lain mungkin ada dalam proses. Agen lalu menyimpannya di tempat ia ditulis, dan hal-hal di atas tidak berlaku."
     ]
+  },
+  "handoffs": {
+    "title": "Lanjutkan dengan spesialis",
+    "text": "Saat agen menyerahkan permintaan, cari nama spesialis dan <strong>Lanjutkan di sana</strong> di bawah balasannya. Buka tautan tersebut untuk meneruskan percakapan dengan spesialis. Kirim detail tambahan yang dibutuhkan spesialis di sana."
   },
   "watch": {
     "title": "Amati saat bekerja",
     "text": "Selagi agen bekerja, sebuah gelembung di akhir percakapan menampilkan namanya dan pikiran terbarunya. Pilih gelembung itu untuk membuka proses berpikir: setiap langkah, alat, dan hasil sejauh ini. Halaman agen menampilkan hal yang sama di bawah <strong>Aktivitas</strong> → <strong>Sedang berlangsung</strong>.",
     "figureAlt": "Dua agen sedang bekerja: setiap gelembung menampilkan nama agen, pikiran terbarunya, serta tombol jeda dan berhenti",
     "figureCaption": "Gelembung agen yang sedang bekerja, dengan tombol jeda dan berhenti."
+  },
+  "progress": {
+    "title": "Ikuti pekerjaan yang memerlukan beberapa langkah",
+    "items": [
+      "Untuk pekerjaan yang harus terus dikejar agen di beberapa proses, pilih <strong>Tetapkan tujuan</strong> di kotak pesan. Jelaskan apa yang dianggap selesai lalu kirim pesan. Kartu tujuan menampilkan statusnya dan menyediakan <strong>Jeda</strong>, <strong>Lanjutkan</strong>, atau <strong>Hentikan</strong> jika tersedia. Kirim tindak lanjut dalam percakapan yang sama jika persyaratan berubah.",
+      "Saat agen memposting kartu daftar tugas, baca jumlah langkah yang selesai lalu perluas langkah yang tersisa untuk melihat apa yang masih harus dilakukan. Kartu diperbarui ketika agen mengerjakan daftar tugas."
+    ]
   },
   "steer": {
     "title": "Ubah arah selagi bekerja",
@@ -133,9 +137,9 @@
     "title": "Jawab apa yang ditanyakannya",
     "intro": "Sebelum tindakan yang memerlukan persetujuan orang, agen berhenti dan memposting kartu dalam percakapan tempat ia bekerja. Kartu itu menjelaskan apa yang ingin dilakukannya dan alasannya.",
     "steps": [
-      "Baca kartunya. <strong>Tampilkan rincian</strong> membuka seluruh email, komentar, atau perubahan yang ingin dibuatnya.",
+      "Baca kartunya. Gunakan <strong>Tampilkan detail</strong> jika tersedia untuk memeriksa tindakan yang ingin dilakukan agen. Jika agen meminta memposting komentar tiket dengan tangkapan layar, periksa komentar dan gambarnya sebelum menyetujui.",
       "Tekan <strong>Setujui</strong>, atau <strong>Kirim</strong> untuk email, agar ia melanjutkan. Agen melanjutkan dari tempat ia berhenti.",
-      "Tekan <strong>Batal</strong> untuk menolak. Agen tidak melakukan tindakan tersebut."
+      "Tekan <strong>Batalkan</strong> untuk menolak tindakan yang diusulkan. Jika Anda menginginkan perubahan lain, jelaskan dalam percakapan agar agen dapat menyiapkan usulan baru."
     ],
     "notes": [
       "Setiap kartu hanya dijawab sekali. Kartu yang tidak dijawab kedaluwarsa, dan tidak ada yang terjadi.",
@@ -177,6 +181,14 @@
       "Ketika agen tidak bisa membuka sesuatu karena memerlukan akun, misalnya tautan ke file di repositori pribadi, agen menawarkan koneksi dalam sebuah kartu. Pilih aplikasinya dan masuk langsung di dalam kartu; hanya Anda yang bisa menggunakannya. Jika permintaan Anda memerlukan koneksi itu, agen melanjutkan begitu koneksi berfungsi.",
       "Kartu menyarankan aplikasi buatan Nessie atau yang sudah ditinjau Nessie, aplikasi milik organisasi Anda sendiri, dan aplikasi yang sudah Anda hubungkan. Aplikasi yang belum ditinjau Nessie hanya disarankan jika diterbitkan langsung oleh pembuat layanannya, dan agen memberi tahu Anda bahwa Nessie belum meninjaunya.",
       "Gmail, Google Calendar, Google Meet, dan Outlook Mail juga ada di <strong>Aplikasi</strong>, dan agen dapat menyarankannya di kartu ini. <strong>Hubungkan</strong> membuka halaman Google Workspace atau Microsoft 365 di Nessie, tempat Anda masuk. Setelah akun terhubung, aplikasi Nessie membawa Anda kembali ke percakapan tempat Anda memulai. Agen tidak menunggu selama itu: beri tahu agen saat akun sudah terhubung, lalu agen melanjutkan."
+    ]
+  },
+  "sendFiles": {
+    "title": "Kirim dan buka file dalam chat",
+    "steps": [
+      "Di kotak pesan, pilih <strong>Lampirkan file</strong>, atau seret file ke dalam percakapan. Tulis tindakan yang harus dilakukan agen terhadap file tersebut, lalu kirim pesan. Gunakan <strong>Hapus</strong> di samping file untuk mengeluarkannya sebelum mengirim.",
+      "Untuk membuka file yang dikirim seseorang, pilih namanya pada pesan. Gunakan <strong>Unduh</strong> untuk menyimpan salinan atau <strong>Simpan ke Dokumen</strong> untuk memilih folder yang dapat Anda tulisi. Tutup pratinjau untuk kembali ke pesan.",
+      "Jika Nessie tidak dapat mengonfirmasi pengiriman, pilih <strong>Coba kirim pesan ini lagi</strong> pada percobaan asli. Ini memeriksa pengiriman yang sama dan menjaga lampirannya tetap bersama."
     ]
   },
   "files": {

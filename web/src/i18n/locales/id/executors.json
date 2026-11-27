@@ -1,9 +1,9 @@
 {
   "what": {
     "heading": "Apa itu Nessie Computer",
-    "agentHasNoComputer": "Agen di Nessie tidak memiliki komputer. Ia dapat membaca apa yang ada di Nessie, berbicara dengan orang, dan memanggil alat terhubung melalui jaringan — tetapi ia tidak dapat membuka berkas di laptop, menjalankan perintah, atau melihat halaman yang hanya ada di balik masuk seseorang. Nessie Computer adalah cara Anda memberi agen sebuah mesin untuk dikerjakan.",
-    "daemon": "Nessie Computer adalah aplikasi kecil yang Anda pasang di komputer yang Anda kendalikan. Ia terhubung keluar ke instans Nessie Anda, membuktikan mesin mana dirinya dengan kunci yang tidak pernah meninggalkan host, lalu menawarkan kumpulan operasi yang tetap dan bernama — tidak ada yang lain. Pekerjaan tiba sebagai perintah bertanda tangan yang terpisah; hasilnya kembali sebagai tanda terima terstruktur dan terbatas. Mesin tidak pernah menerima koneksi masuk dari Nessie.",
-    "isNot": "Perlu kejelasan tentang apa yang <strong>bukan</strong> Nessie Computer, karena sebagian besar alat akses jarak jauh termasuk salah satu dari hal-hal ini dan Nessie Computer sengaja bukan keduanya. Tidak ada SSH, tidak ada shell jarak jauh yang ambient, tidak ada melekat ke multiplekser terminal yang sudah terbuka, tidak ada standar input dari sisi cloud, dan tidak ada proksi jaringan lokal umum. Ia bukan server MCP, dan bukan kontainer atau lingkungan eksekusi cloud — Nessie sudah memilikinya, dan itu hal yang berbeda. Sebuah komputer adalah titik akhir pembawa kapabilitas dengan daftar operasi yang tertutup, dan daftar itulah seluruh permukaannya.",
+    "agentHasNoComputer": "Nessie Computer memungkinkan agen yang Anda setujui menggunakan folder, program, dan AI yang Anda sediakan di komputer yang Anda kendalikan.",
+    "daemon": "Instal aplikasi di mesin yang akan melakukan pekerjaan lalu hubungkan ke tim Nessie Anda. Aplikasi terhubung keluar ke Nessie melalui internet.",
+    "isNot": "Anda menentukan apa yang dapat digunakan tim di mesin tersebut. Mulailah dengan folder dan program yang diperlukan untuk pekerjaan.",
     "development": "Untuk memberi komputer pekerjaan pengodean — tiket yang diambil agen, dan sesi Claude Code serta Codex yang Anda amati dan jawab di Dev — lihat <development>Pengembangan</development>. Untuk membiarkan agen Anda menggunakan AI darinya — Codex, Claude Code, atau model yang Anda host — lihat <localModels>model AI di komputer Anda sendiri</localModels>.",
     "owner": {
       "heading": "Siapa yang dapat menggunakan komputer",
@@ -16,7 +16,7 @@
       "rows": [
         {
           "scope": "Pemilik",
-          "invoke": "Menggunakannya, mengelolanya, dan menjawab serta menutup sesi pengodeannya. Setiap sesi di dalamnya berjalan atas nama orang ini.",
+          "invoke": "Menggunakannya, mengelolanya, serta menjawab dan menutup sesi coding-nya. Pekerjaan menggunakan akun dan izin yang ditetapkan di komputer.",
           "manage": "Menghubungkan komputer. Kepemilikan tidak berpindah kepada orang lain."
         },
         {
@@ -49,7 +49,7 @@
     "yes": "Ya",
     "no": "Tidak",
     "rows": {
-      "fileRead": "Mencantumkan dan membaca berkas di bawah satu akar ruang kerja yang dipilih saat pemasangan.",
+      "fileRead": "Mencantumkan dan membaca file di folder yang dibagikan dengan tim yang dipilih.",
       "fileWrite": "Menulis ke salinan draf dengan copy-on-write dari ruang kerja itu. Ia tidak pernah membuka akar yang sebenarnya untuk ditulis.",
       "review": "Melaporkan apa yang diubah draf — hingga 100 jalur relatif dengan jenis dan jumlah byte, plus digest manifes. Tidak membawa isi berkas.",
       "stop": "Menghentikan sesi yang dimiliki eksekusi ini.",
@@ -66,14 +66,14 @@
     "heading": "Cara kerjanya",
     "outbound": {
       "heading": "Koneksinya selalu keluar",
-      "body": "Nessie Computer membuat koneksi HTTPS dan WSS keluar ke API Nessie Anda dan tidak ada yang lain. Nessie tidak pernah menghubungi laptop, tidak pernah menyimpan alamat untuknya, dan tidak pernah memperlakukan endpoint katalog apa pun sebagai transportasi mesin. Itulah sebabnya ia berfungsi dari jaringan rumah, di balik NAT, di VPN perusahaan, tanpa penerusan port dan tanpa aturan firewall masuk — dan mengapa keluar dari Nessie Computer adalah pemutusan yang lengkap dan seketika.",
+      "body": "Nessie Computer terhubung ke server Nessie Anda. Untuk koneksi ini, Anda dapat membiarkan port firewall masuk tertutup dan menggunakan komputer di balik router rumah atau VPN perusahaan yang mengizinkan akses ke Nessie.",
       "https": "Origin API harus HTTPS. Satu-satunya pengecualian adalah alamat loopback untuk orang yang menjalankan Nessie di mesin mereka sendiri, melalui variabel lingkungannya sendiri; tidak ada flag biasa yang mengubah origin produksi menjadi HTTP biasa."
     },
     "pairing": {
       "heading": "Menghubungkan membuktikan sebuah mesin, dan seseorang mengonfirmasinya",
       "twoSided": "Menghubungkan adalah pembuktian dua sisi. Nessie Computer meminta Nessie untuk kode pemasangan delapan digit, yang berlaku sepuluh menit dan hanya berfungsi sekali; Nessie hanya menyimpan apa yang diperlukan untuk menemukan percobaan itu. Kode yang kedaluwarsa tidak memutus koneksi komputer yang sudah dipasangkan.",
       "machine": "Di mesin, Nessie Computer membuat pasangan kunci Ed25519, menyimpannya di penyimpanan yang dilindungi OS khusus pemilik, dan menulis permintaan bertanda tangan yang tepat ke disk <em>sebelum</em> melakukan panggilan jaringan apa pun — sehingga respons yang hilang dapat dicoba ulang dengan kunci yang sudah disiapkan, alih-alih diam-diam terhubung dua kali. Nessie menyimpan kunci publik dan sidik jarinya. Ia tidak pernah menyimpan kunci privat.",
-      "confirm": "Seseorang yang sudah masuk kemudian memasukkan kode di Nessie, atau mengikuti tautan aplikasi. Nessie menampilkan nama dan sistem komputer kepadanya dan meminta <strong>Hubungkan</strong>; tidak ada yang diklaim sebelum tombol itu ditekan. Penghubungan tidak pernah dapat diselesaikan dari teks obrolan atau transkrip terminal: diperlukan tindakan manusia yang disengaja di antarmuka web atau desktop.",
+      "confirm": "Buka <strong>Tambah komputer</strong> di <strong>Komputer</strong>, atau ikuti <strong>Buka Nessie untuk menyelesaikan</strong> dari aplikasi. Masukkan kode dan periksa komputer serta tim yang ditampilkan sebelum menghubungkan.",
       "lostKey": "Mesin yang kehilangan kuncinya tidak dapat mengklaim kembali catatannya. Ia diputus dan dihubungkan lagi sebagai komputer baru. Rotasi kunci, sebaliknya, adalah satu transaksi yang ditandatangani oleh kunci lama dan kunci baru sekaligus."
     },
     "descriptor": {
@@ -129,7 +129,7 @@
   },
   "install": {
     "heading": "Memasang Nessie Computer dan menghubungkan tim",
-    "summary": "Pasang CLI Mac dengan Homebrew, aplikasi Mac dengan cask Homebrew, CLI Linux melalui APT atau DNF, atau Nessie Computer untuk Windows melalui WinGet. Setiap tim yang terhubung memiliki izinnya sendiri, yang disimpan di komputer. Nessie mengendalikan akses di dalam tim; ia tidak dapat mengubah sumber daya lokal.",
+    "summary": "Unduh Nessie Computer untuk Mac Apple silicon atau Windows x64, atau gunakan paket Debian atau Fedora x64. Setiap tim yang terhubung memiliki pengaturan lokalnya sendiri. Gunakan Nessie untuk mengelola siapa yang dapat menggunakan komputer, dan Nessie Computer untuk mengelola sumber daya lokal yang dapat mereka gunakan.",
     "guide": "<setup>Panduan pemasangan</setup> memuat perintah yang tepat, alur kode delapan digit, pengaturan lokal, peluncuran, pembaruan, dan penghapusan.",
     "proven": {
       "heading": "Seberapa jauh setiap platform benar-benar terbukti",
@@ -139,8 +139,8 @@
   "security": {
     "heading": "Keamanan dan penahanan",
     "root": {
-      "heading": "Satu akar ruang kerja, dan jalurnya tetap di mesin",
-      "selection": "Pemasangan memilih tepat satu akar ruang kerja kanonik: satu direktori, bukan kumpulan folder, dan tidak pernah induk bersama terdekat dari folder-folder tersebut. Nessie diberi tahu nama dasar akar, sehingga seseorang dapat mengenali batasnya di antarmuka; jalur lengkapnya tetap berada di status mesin khusus pemilik dan tidak pernah diunggah. Mengubah akar dimungkinkan, tetapi hanya setelah setiap draf dan sandbox lokal dihapus, dan itu menghasilkan revisi deskriptor baru yang melalui tinjauan manusia yang sama seperti perubahan kebijakan lainnya. Akar tidak pernah dapat melebar secara diam-diam ke direktori induk.",
+      "heading": "Folder yang Anda bagikan dari komputer",
+      "selection": "Di Nessie Computer, pilih tim lalu buka <strong>Akses</strong> › <strong>Folder</strong>. Bagikan hanya folder yang diperlukan tim. Perintah sandbox, sesi coding, dan browser sandbox memerlukan tepat satu folder.",
       "paths": "Operasi berkas hanya menerima jalur relatif. Mereka menolak traversal dan setiap komponen tautan simbolik, memeriksa ulang bahwa akar yang dikonfigurasi masih berupa direktori biasa, dan mengembalikan hasil terstruktur yang terbatas tanpa jalur host."
     },
     "writes": {
@@ -167,7 +167,7 @@
       "immediate": "Akses agen dan pembagian sama-sama berlaku seketika di halaman itu sendiri, tanpa kelanjutan persetujuan, tanpa perintah kata sandi, atau langkah autentikasi ulang. Di tab <strong>Agen</strong> komputer, pengelola mengaktifkan atau menonaktifkan akses sebuah agen ke mesin secara langsung; di <strong>Orang</strong> mereka memberi seseorang Boleh menggunakan atau Admin, atau memperluas penggunaan ke sebuah proyek atau kepada semua orang di tim saat ini, dengan cara yang sama. Di percakapan asisten pribadi Anda sendiri — hanya di sana, tidak pernah di saluran bersama, pekerjaan terjadwal, atau eksekusi agen lain — asisten dapat menyiapkan perubahan akses agen atau penugasan sebagai gantinya, yang memposting kartu konfirmasi di percakapan itu; tidak ada yang berubah sampai Anda menekan Izinkan akses di sana, dan teks obrolan tidak pernah menjadi konfirmasi.",
       "password": "Dua perubahan masih memerlukan Anda memasukkan ulang kata sandi saat ini pada saat konfirmasi: penugasan yang disiapkan asisten yang memberi seseorang, bukan agen, akses ke mesin; dan kebijakan tetap yang memungkinkan rekan kerja memulai perintah di sana sebagai pemiliknya, yaitu kebijakan pekerjaan tiket tanpa pengawasan. Memutus atau menghapus mesin sengaja tidak meminta keduanya, karena sakelar darurat tidak boleh lebih sulit dijangkau daripada apa yang dihentikannya. Promosi draf yang sudah ditinjau selalu memintanya. Jejak audit mencatat orang yang bertindak dan keterlibatan asisten secara terpisah.",
       "states": "Sebuah komputer bergerak melalui kumpulan status yang kecil dan eksplisit:",
-      "lifecycle": "Menu <strong>Matikan atau hapus</strong> pada halaman komputer memuat setiap perubahan siklus hidup: <strong>Matikan untuk sementara</strong>, <strong>Nyalakan</strong>, <strong>Putuskan</strong>, dan <strong>Hapus dari Nessie</strong>. Mematikannya membuat komputer tetap daring tetapi berhenti menerima perintah; Nessie menampilkannya sebagai <strong>Dimatikan</strong>. Pemiliknya juga dapat menjedanya di Nessie Computer sendiri; Nessie kemudian menampilkannya sebagai <strong>Dijeda di komputer</strong> dan tidak mengirim apa pun sampai dilanjutkan di sana. Memutus membatalkan kredensialnya dan setiap handle kandidat yang tertunda, dan tidak dapat dibatalkan — komputer yang diputus dihubungkan lagi sebagai komputer baru. Hapus melakukan hal yang sama dan juga mengeluarkan komputer dari daftar; tidak seperti memutus, ia ditawarkan apa pun status komputernya, termasuk yang belum selesai dan yang sudah diputus, karena itulah satu-satunya cara untuk keluar dari daftar. Menguras — menyelesaikan pekerjaan yang sudah dimilikinya sebelum berhenti menerima lebih banyak — adalah status ketiga yang nyata dalam protokol, dan antarmuka dapat menampilkan komputer dalam status itu, tetapi tidak ada yang di sini memulainya: hanya panggilan langsung ke API yang melakukannya. Setiap perubahan akses dan transisi siklus hidup yang dikonfirmasi, termasuk penguras, juga menaikkan epoch koneksi komputer, sehingga polling kontrol berikutnya — paling lama satu detik kemudian — gagal dengan aman dan menghentikan setiap tamu yang berjalan sebelum ia dapat terhubung kembali. Pencabutan bukan permintaan yang boleh diabaikan oleh mesin."
+      "lifecycle": "Buka <strong>Matikan atau hapus</strong> pada halaman komputer. Gunakan <strong>Matikan untuk sekarang</strong> untuk menghentikan pekerjaan baru dan <strong>Nyalakan</strong> untuk melanjutkan. <strong>Putuskan</strong> mengakhiri pemasangan. <strong>Hapus dari Nessie</strong> juga menghapus komputer dari daftar. Jika Anda menjedanya di komputer, lanjutkan di sana."
     }
   },
   "operating": {
@@ -198,7 +198,7 @@
       "stopping": "Menghentikan adalah jalur yang tertib dan dikelola Nessie Computer, bukan kill. Ia menerima sinyal penghentian, menghentikan setiap sesi tamu, melepaskan sewanya, dan keluar. Di Linux, unit menunggu lima belas detik untuk anggaran teardown sepuluh detik dan sengaja tidak pernah meningkat ke kill yang tidak dapat ditangkap — karena proses yang dibunuh di tengah teardown meninggalkan micro-VM dan overlay ruang kerja tanpa ada yang tersisa untuk membersihkannya. Penghentian yang macet dengan demikian terlihat di <code>systemctl --user status</code> alih-alih diam, dan meningkatkan adalah keputusan manusia yang eksplisit.",
       "linux": "Untuk menghapus paket Linux:",
       "windows": "Di Windows, <code>msiexec /x</code> menghentikan dan menghapus layanan, entri registrinya, dan entri peluncuran. Di kedua platform, status koneksi sengaja ditinggalkan — <linuxState/> di Linux dan <windowsState/> di Windows. Sebuah koneksi adalah kunci mesin dan revisi kebijakan bertanda tangan, dan mencopot program bukan permintaan untuk menghancurkannya; pemasangan ulang menemukannya di tempat semula. Hapus direktori secara manual untuk melupakan sebuah koneksi, dan putuskan komputer di Nessie untuk mengakhirinya dari sisi lain.",
-      "forget": "Nessie Computer menawarkan <strong>Putuskan</strong> untuk setiap tim sebagai tindakan kelas satu: ia menghentikan pekerjaan tim itu, menghapus kunci mesin dan pilihan folder, dan menghapus permanen salinan draf lokal setelah satu konfirmasi — sambil membiarkan catatan sisi server dan riwayat audit-nya untuk dipertahankan atau dicabut oleh pemilik."
+      "forget": "Untuk mengakhiri akses tim dari mesin, pilih tim tersebut di Nessie Computer lalu pilih <strong>Putuskan…</strong>. Ini menghapus koneksi lokal dan perubahan file yang belum disetujui. Jika komputer offline, catatan lama masih dapat muncul di Nessie. Gunakan <strong>Hapus dari Nessie</strong> pada catatan tersebut untuk menghapusnya dari daftar."
     },
     "failures": {
       "heading": "Kegagalan umum",
@@ -233,5 +233,17 @@
         }
       ]
     }
+  },
+  "computers": {
+    "title": "Temukan komputer Anda",
+    "text": [
+      "Pilih tim Anda, lalu buka <strong>Admin</strong> › <strong>Komputer</strong> atau buka menu avatar dan pilih <strong>Pengaturan Anda</strong> › <strong>Komputer Anda</strong>. Jika Anda belum menghubungkan komputer, Anda akan masuk ke tab instalasi. Pilih <strong>Komputer</strong> untuk melihat mesin yang sudah dibagikan dengan Anda.",
+      "Daftar menampilkan status setiap komputer, kapan terakhir terlihat, cara Anda dapat menggunakannya, dan berapa banyak sesi yang dapat dibuka. <strong>Milik Anda</strong> mengidentifikasi mesin yang Anda hubungkan. Komputer bersama menyebutkan pemilik, tim, atau proyek tempat Anda memiliki akses ke informasi tersebut."
+    ],
+    "items": [
+      "Buka baris untuk melihat <strong>Ikhtisar</strong>, status koneksi komputer, dan hal yang dapat dilakukannya. Gunakan <strong>Sesi</strong> di tajuk untuk menemukan sesi di seluruh komputer Anda.",
+      "Untuk komputer sebuah proyek, buka <strong>Pengaturan</strong> › <strong>Komputer</strong> proyek tersebut. Jika perubahan folder lokal memerlukan persetujuan Anda, gunakan <strong>Tinjau editan</strong> di atas daftar.",
+      "<strong>Online</strong> berarti mesin terhubung. Periksa <strong>Orang</strong> dan <strong>Agen</strong> di halaman komputer untuk akses. Jika mesin <strong>Offline</strong> atau <strong>Dimatikan</strong>, ikuti <recovery>Bangunkan komputer kembali online</recovery>."
+    ]
   }
 }

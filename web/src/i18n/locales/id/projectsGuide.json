@@ -2,16 +2,16 @@
   "purpose": {
     "title": "Untuk apa proyek",
     "text": [
-      "Sebuah proyek menampung satu bagian pekerjaan dari awal hingga selesai: papan dan tiketnya, dokumennya, percakapannya, dan dasbornya. Orang dan agen bekerja di dalamnya berdampingan, dan setiap orang yang membukanya melihat gambaran yang sama tentang apa yang sudah selesai, apa yang terlambat, dan siapa memegang apa."
+      "Proyek menyatukan board, tiket, dokumen, percakapan, dan dasbor untuk satu pekerjaan."
     ]
   },
   "where": {
     "title": "Di mana menemukannya",
     "items": [
       "<strong>Proyek</strong> di navigasi utama mencantumkan proyek di tim Anda. Perluas salah satunya untuk menjangkau <strong>Ikhtisar</strong>, <strong>Papan</strong>, <strong>Dokumen</strong>, <strong>Dasbor</strong>, dan <strong>Pengaturan</strong>-nya.",
-      "<strong>Telusuri semua proyek</strong>, di bawah daftar, menampilkan setiap proyek dalam organisasi Anda, termasuk yang tidak Anda ikuti.",
+      "<strong>Jelajahi semua proyek</strong> di bawah daftar menampilkan proyek dalam tim saat ini, termasuk proyek publik yang belum Anda ikuti.",
       "<strong>Proyek baru</strong>, di bawah daftar, dan <strong>Buat baru</strong> → <strong>Proyek</strong> sama-sama memulai proyek baru.",
-      "Di ponsel, menyentuh sebuah proyek membuka papannya; bagian lainnya ada di daftar yang sama."
+      "Di ponsel, gunakan proyek yang diperluas di <strong>Proyek</strong> untuk memilih bagiannya."
     ]
   },
   "before": {
@@ -36,8 +36,7 @@
   "overview": {
     "title": "Ikhtisar",
     "text": [
-      "<strong>Ikhtisar</strong> adalah halaman depan proyek. Kotak-kotaknya membuka <strong>Papan</strong>, <strong>Dokumen</strong>, <strong>Dasbor</strong>, <strong>Saluran</strong>, <strong>Orang</strong>, dan <strong>Pengaturan</strong>, masing-masing dengan hitungan singkat: tiket yang masih terbuka, kapan dokumen terakhir berubah, berapa banyak saluran dan orang yang ada.",
-      "Di bawah kotak, <strong>Pekerjaan Anda</strong> mencantumkan tiket terbuka yang ditugaskan kepada Anda, dengan penghitung untuk <strong>Terlambat</strong>, <strong>Mendesak</strong>, <strong>Gagal</strong>, dan <strong>Menunggu persetujuan</strong>. <strong>Dokumen terbaru</strong> mencantumkan apa yang paling baru ditulis atau diubah."
+      "<strong>Ikhtisar</strong> adalah halaman depan proyek. Petaknya membuka <strong>Board</strong>, <strong>Dokumen</strong>, <strong>Dasbor</strong>, <strong>Kanal</strong>, <strong>Orang</strong>, dan <strong>Pengaturan</strong>."
     ]
   },
   "people": {
@@ -60,8 +59,8 @@
   "visibility": {
     "title": "Publik atau dilindungi",
     "items": [
-      "<strong>Publik</strong>: siapa pun dalam organisasi dapat menemukan proyek dan membukanya.",
-      "<strong>Dilindungi</strong>: hanya anggota dan administrator yang dapat membukanya. Orang lain melihatnya dengan gembok di <strong>Telusuri semua proyek</strong>, dengan namanya, deskripsinya, dan anggotanya, sehingga mereka tahu kepada siapa harus bertanya."
+      "<strong>Publik</strong> memberi orang dalam tim saat ini akses ke proyek, tunduk pada izin atas isinya.",
+      "<strong>Terlindungi</strong> memberikan akses kepada anggota proyek serta pemilik dan admin organisasi di tim saat ini. Jika belum bergabung, gunakan <strong>Cari</strong> untuk mencari proyek berdasarkan nama. Hasilnya dapat menampilkan nama, deskripsi, dan anggota sehingga Anda tahu siapa yang perlu ditanya."
     ],
     "after": [
       "Ubah di <strong>Pengaturan</strong> → <strong>Umum</strong> → <strong>Visibilitas</strong>. Halaman menjelaskan arti perubahan itu segera setelah Anda membuatnya."
@@ -77,7 +76,7 @@
   "docs": {
     "title": "Dokumen, percakapan, dan dasbor",
     "items": [
-      "<strong>Dokumen</strong> adalah ruang dokumen proyek itu sendiri: catatan, spreadsheet, berkas, dan folder. Siapa pun yang dapat membuka proyek dapat membacanya, dan agen yang mengerjakan tiket proyek dapat menggunakannya.",
+      "Pilih <strong>Dokumen</strong> di bawah proyek pada sidebar atau dari petak <strong>Ikhtisar</strong> untuk menelusuri catatan, spreadsheet, file, dan foldernya. Lihat <documents>Dokumen</documents> untuk cara menggunakannya.",
       "<strong>Saluran</strong> di ikhtisar membuka percakapan proyek yang paling sibuk. Untuk menambahkan satu, buka <strong>Saluran</strong> di navigasi utama, buka menu pada baris proyek, lalu pilih <strong>Tambahkan saluran ke proyek</strong>.",
       "<strong>Dasbor</strong> menampilkan angka langsung dari layanan yang dihubungkan proyek. Mulai dari <strong>Dasbor kosong</strong>, atau jelaskan apa yang Anda inginkan dengan <strong>Tanyakan kepada Perancang Dasbor</strong>; lihat <dashboards>Dasbor</dashboards>."
     ]
@@ -85,7 +84,7 @@
   "general": {
     "title": "Nama, deskripsi, dan gambar",
     "text": [
-      "<strong>Pengaturan</strong> → <strong>Umum</strong> memuat <strong>Nama</strong>, <strong>Deskripsi</strong>, dan <strong>Gambar proyek</strong> — sebuah emoji atau foto yang diunggah. Perubahan tersimpan saat Anda membuatnya. Setiap orang dalam organisasi dapat membaca nama, deskripsi, dan anggotanya, bahkan dari proyek yang dilindungi."
+      "Di bawah <strong>Pengaturan</strong> → <strong>Umum</strong>, ubah <strong>Nama</strong>, <strong>Deskripsi</strong>, atau <strong>Gambar proyek</strong>. Pilih emoji atau unggah gambar. Perubahan disimpan saat Anda membuatnya."
     ]
   },
   "shortcut": {
@@ -95,7 +94,8 @@
       "Aktifkan <strong>Tambahkan ke bilah sisi/tab</strong>."
     ],
     "after": [
-      "Proyek kini memiliki tempatnya sendiri di bilah sisi Anda, atau di bilah tab di ponsel, dengan gambarnya. Pintasan itu hanya milik Anda: ia tidak mengubah navigasi orang lain, dan Anda tidak perlu dapat mengedit proyek untuk menambahkannya. Proyek yang diarsipkan, atau yang tidak lagi dapat Anda buka, akan hilang dari daftar."
+      "Proyek mendapatkan entri sendiri di sidebar atau bilah tab ponsel. Matikan sakelar untuk menghapusnya, atau susun ulang di <strong>Tampilan</strong> → <strong>Bagian</strong>. Di ponsel, periksa <strong>Lainnya</strong> jika bilah tab penuh.",
+      "Siapa pun yang dapat membuka proyek dapat mengatur pintasannya sendiri. Proyek yang diarsipkan atau proyek yang tidak lagi dapat Anda akses akan keluar dari navigasi."
     ]
   },
   "archive": {
@@ -151,5 +151,13 @@
       "alt": "Dialog berjudul Arsipkan Spring menu launch? yang menjelaskan bahwa semuanya masih dapat dijelajahi tetapi tidak ada yang dapat mengedit, dengan tombol Batal dan Arsipkan proyek.",
       "caption": "Pengarsipan membuat semuanya tetap dapat dibaca."
     }
+  },
+  "activity": {
+    "title": "Temukan pekerjaan dan dokumen terbaru",
+    "items": [
+      "Buka <strong>Ikhtisar</strong> lalu lihat di bawah petak. <strong>Pekerjaan Anda</strong> menampilkan tiket terbuka yang ditugaskan kepada Anda. Jika tidak ada, daftar menampilkan tiket <strong>Yang harus dilakukan</strong> jika ada, lalu <strong>Pekerjaan terbuka</strong>.",
+      "Pilih tiket untuk membukanya di board tersendiri. Gunakan nama board di atas daftar untuk melihat pekerjaan lainnya. Jumlah <strong>Terlambat</strong>, <strong>Mendesak</strong>, <strong>Gagal</strong>, dan <strong>Menunggu persetujuan</strong> menandai pekerjaan yang memerlukan perhatian.",
+      "<strong>Dokumen terbaru</strong> menampilkan dokumen yang baru saja diubah. Pilih salah satunya untuk membukanya, atau pilih <strong>Dokumen</strong> untuk menelusuri folder proyek."
+    ]
   }
 }

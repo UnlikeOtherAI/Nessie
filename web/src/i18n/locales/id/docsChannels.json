@@ -23,6 +23,23 @@
       "Untuk WhatsApp: nomor WhatsApp Business yang dapat Anda verifikasi saat masuk dengan Meta."
     ]
   },
+  "audience": {
+    "title": "Pribadi atau tim",
+    "text": [
+      "Saat Anda menambahkan alamat email, nomor seluler, atau nomor WhatsApp, Nessie menanyakan <strong>Untuk siapa ini?</strong> Pilih sebelum menghubungkannya."
+    ],
+    "items": [
+      "<strong>Pribadi</strong>, dipilih sejak awal: hanya Anda yang dapat membaca dan membalas. Saluran ditandai <strong>Hanya Anda</strong>.",
+      "<strong>Tim</strong>: semua orang di tim Anda dapat membaca dan membalas, siapa pun yang ditugaskan untuk percakapan itu. Menugaskan percakapan menunjukkan siapa yang menanganinya."
+    ],
+    "after": [
+      "Tekan <strong>Hubungkan untuk saya</strong> atau <strong>Hubungkan untuk</strong> dan nama tim Anda. Untuk WhatsApp, tombolnya <strong>Hubungkan</strong>.",
+      "Tidak ada orang lain yang dapat membuka saluran pribadi Anda: bukan orang yang ditugaskan untuk percakapan, dan bukan pemilik atau admin organisasi. Hanya Anda yang mengelolanya.",
+      "Saluran tim dikelola oleh orang yang menghubungkannya dan oleh pemilik serta admin organisasi di tim. Mereka dapat menghubungkan ulang atau memutuskannya, dan memilih agennya. Memutuskan saluran menghentikan pesan baru, sedangkan yang sudah dimiliki tim tetap menjadi milik tim.",
+      "Obrolan situs web, Facebook, dan Instagram selalu milik tim. Pada saluran tersebut, dan pada kotak surat tim yang ditambahkan dari <strong>Admin</strong> › <strong>Alamat email</strong>, orang di bawah <strong>Siapa yang dapat menjawab</strong> yang membalas.",
+      "Anda dapat membagikan saluran pribadi dengan tim nanti. Saluran tim tidak dapat menjadi pribadi. Lihat <share>Bagikan saluran dengan tim Anda</share>."
+    ]
+  },
   "websiteChat": {
     "title": "Pasang obrolan di situs web Anda",
     "steps": [
@@ -95,11 +112,54 @@
       "Pesan teks pada nomor tim dibayar dari kredit prabayar tim. Server Anda harus sudah menyiapkan pengiriman pesan teks; jika belum, dialog akan menyebutkannya."
     ]
   },
+  "whatsapp": {
+    "title": "Hubungkan WhatsApp",
+    "text": [
+      "Balas pelanggan yang mengirim pesan ke nomor WhatsApp Business Anda. Anda masuk dengan Meta, dan Nessie memeriksa nomor sebelum pesan apa pun masuk."
+    ],
+    "steps": [
+      "Di <strong>Tambah saluran</strong>, tekan <strong>Hubungkan</strong> pada <strong>WhatsApp</strong>.",
+      "Di bawah <strong>Untuk siapa ini?</strong>, pilih <strong>Pribadi</strong> atau <strong>Tim</strong> dan tekan <strong>Hubungkan untuk saya</strong> atau <strong>Hubungkan untuk</strong> dan nama tim Anda.",
+      "Tekan <strong>Lanjutkan dengan Meta</strong> dan ikuti langkah Meta untuk memilih bisnis dan nomor Anda.",
+      "Kembali di Nessie, periksa nomornya. Tertulis <strong>Nomor berakhiran</strong> dengan empat digit terakhirnya, dengan pilihan <strong>Pribadi</strong> atau <strong>Tim</strong> di sampingnya.",
+      "Jika Meta memerlukan nomor didaftarkan, Nessie meminta <strong>PIN WhatsApp</strong> enam digitnya. Jika nomor belum memiliki PIN, pilih satu sekarang. Tekan tombol lagi untuk menyelesaikan."
+    ],
+    "after": [
+      "Saluran terbuka, dan pesan baru ke nomor tersebut masuk ke Kotak masuk.",
+      "Jika PIN tidak cocok, Nessie memberi tahu dan menawarkan <strong>Buka WhatsApp Manager</strong>, tempat Anda dapat mengaturnya ulang.",
+      "Jika Nessie menampilkan <strong>Menyelesaikan penyiapan</strong>, tekan <strong>Coba lagi</strong>. Balasan tetap nonaktif sampai Meta mengonfirmasi nomornya.",
+      "Masuk Meta berlaku 15 menit. Setelah itu, masuk lagi dengan Meta.",
+      "Anda dapat membalas dalam 24 jam sejak pesan terakhir pelanggan, dengan teks hingga 4.096 karakter. Setelah itu, draf Anda tetap di kotak balasan, tetapi <strong>Kirim</strong> nonaktif sampai pelanggan menulis lagi.",
+      "Foto, pesan suara, video, dan file yang dikirim pelanggan disimpan bersama pesannya. Balasan hanya berupa teks.",
+      "Nessie tidak pernah mengirim balasan dua kali. Jika WhatsApp tidak mengonfirmasi balasan telah sampai, pesan menampilkan <strong>Pengiriman belum dikonfirmasi</strong>.",
+      "Agen hanya bekerja pada nomor WhatsApp yang terhubung sebagai <strong>Tim</strong>."
+    ]
+  },
+  "share": {
+    "title": "Bagikan saluran dengan tim Anda",
+    "text": [
+      "Alamat email pribadi, nomor seluler, atau nomor WhatsApp dapat menjadi milik tim. Berbagi hanya berlaku satu arah: saluran tidak dapat dijadikan pribadi lagi."
+    ],
+    "steps": [
+      "Buka saluran. Untuk alamat email, buka menunya di bawah <strong>Kotak masuk</strong> › <strong>Akun</strong> dan pilih <strong>Buka pengaturan kotak surat</strong>, atau buka dari <strong>Pengaturan Anda</strong> › <strong>Akun terhubung</strong>. Untuk nomor seluler atau WhatsApp, buka di bawah <strong>Kotak masuk</strong> › <strong>Akun</strong>.",
+      "Tekan <strong>Bagikan dengan</strong> dan nama tim Anda.",
+      "Baca apa yang akan didapat tim: pesan sebelumnya dan yang akan datang, file dan kontaknya, serta hak untuk membalas. Catatan pribadi, draf, dan persetujuan Anda sebelumnya tetap menjadi milik Anda.",
+      "Tekan <strong>Bagikan dengan</strong> dan nama tim Anda lagi untuk konfirmasi. <strong>Batal</strong> membiarkan saluran tetap pribadi."
+    ],
+    "after": [
+      "Untuk Gmail, Nessie mungkin meminta Anda menekan <strong>Lanjutkan dengan Google</strong> terlebih dahulu untuk mengizinkan pembacaan dan pengiriman email. Saluran tim kemudian bekerja melalui koneksi Google Anda. Label, percakapan dengan agen, Drive, dan Kalender Anda tetap pribadi.",
+      "Untuk alamat email lain, masukkan <strong>Sandi untuk koneksi tim</strong> dan tekan <strong>Kirim email verifikasi</strong>. Nessie mengirim satu pesan ke alamat tersebut dan satu dari alamat tersebut. Setelah keduanya tiba, tekan <strong>Periksa pengiriman</strong>, lalu <strong>Bagikan dengan</strong> dan nama tim Anda.",
+      "Membagikan kotak surat menonaktifkan tindakan masuk pribadi Anda di kotak surat tersebut.",
+      "Membagikan nomor seluler membagikan pesan teksnya kepada pengirim luar dan balasan asisten Anda kepada mereka, termasuk waktu luang yang ditawarkan. Percakapan pribadi Anda dengan asisten tetap pribadi. Sejak itu tim yang membayar balasan, jadi perlu kredit prabayar dan agen tim yang menjawab nomor itu. Jika salah satunya tidak ada, dialog meminta Anda mengaturnya di <strong>Admin</strong> › <strong>Nomor telepon</strong>.",
+      "Jika tim Anda sudah memiliki saluran untuk alamat email itu, dialog menawarkan <strong>Buka saluran tim</strong> sebagai gantinya, dan salinan Anda tetap pribadi.",
+      "Jika balasan masih dikirim, tunggu hingga statusnya diperbarui, lalu bagikan."
+    ]
+  },
   "agents": {
     "title": "Pilih siapa yang menjawab",
     "text": [
       "Di halaman saluran, <strong>Siapa yang dapat menjawab</strong> mencantumkan orang-orangnya: <strong>Penjawab</strong> membaca dan menjawab, <strong>Manajer</strong> juga memutuskan siapa yang memiliki akses dan bagaimana saluran diatur. Tekan <strong>Tambah orang</strong>, pilih <strong>Peran</strong>, lalu tekan <strong>Tambah akses</strong>.",
-      "Di bawah <strong>Agen</strong>, tekan <strong>Pilih agen</strong>, pilih perannya, lalu tekan <strong>Tambah agen</strong>. Satu agen per saluran menyusun konsep atau membalas; agen lain di saluran itu membantu saat diminta atau hanya membaca. Siapa pun di tim dapat mengambil alih percakapan darinya kapan saja.",
+      "Di bagian <strong>Agen</strong>, tekan <strong>Pilih agen</strong>, pilih perannya, lalu tekan <strong>Tambah agen</strong>. Satu agen per kanal membuat draf atau membalas; agen lain di kanal itu membantu saat diminta atau hanya membaca. Orang yang dapat menjawab di kanal dapat menggunakan <strong>Ambil alih</strong> dalam percakapan.",
       "Setiap agen di sebuah saluran dapat membacanya: percakapan saluran itu, pesannya di setiap daftar Kotak Keluar, termasuk yang sudah terkirim, dan batch outreach-nya. Ia membacanya saat ada yang meminta dan dalam pekerjaan terjadwalnya. Agen dengan <strong>Hanya baca</strong> berhenti sampai di situ. Peran lain juga membantu, menyusun draf, atau membalas.",
       "Saat tidak ada yang menyusun draf atau membalas di saluran, pemilih agen menawarkan <strong>Atau pekerjakan Direktur Penjualan yang disediakan Nessie</strong>. Lihat <hire>Pekerjakan agen yang disediakan Nessie</hire>."
     ],
@@ -175,70 +235,23 @@
     "title": "Perlu diketahui",
     "items": [
       "Nomor WhatsApp yang Anda hubungkan di sini untuk percakapan. Nomor ini tidak ditawarkan untuk templat Outreach di bawah <strong>Kirim untuk persetujuan</strong>.",
-      "Facebook, Instagram, dan WhatsApp mengizinkan balasan dalam 24 jam sejak pesan terakhir pelanggan.",
+      "Balasan WhatsApp tersedia selama 24 jam setelah pesan terakhir pelanggan. Di Facebook dan Instagram, periksa <strong>Balasan</strong> pada halaman kanal. Bagian ini menunjukkan kapan orang di tim Anda dapat membalas hingga tujuh hari.",
       "Agen obrolan situs web hanya membaca folder yang Anda pilih, apa pun lainnya yang mungkin dilihatnya di tempat lain.",
       "Agen mengirim paling banyak 8 balasan otomatis per jam dan 30 per hari ke satu percakapan.",
       "Alamat email yang Anda hubungkan sebagai <strong>Pribadi</strong> tetap menjadi email Anda sendiri, ditandai <strong>Hanya Anda</strong>. Alamat ini menjadi saluran tim hanya jika Anda membagikannya."
     ]
   },
-  "audience": {
-    "title": "Pribadi atau tim",
+  "recovery": {
+    "title": "Pulihkan kanal saat pesan berhenti",
     "text": [
-      "Saat Anda menambahkan alamat email, nomor seluler, atau nomor WhatsApp, Nessie menanyakan <strong>Untuk siapa ini?</strong> Pilih sebelum menghubungkannya."
+      "Buka <strong>Admin</strong> › <strong>Klien</strong> › <strong>Kanal</strong> lalu pilih kanal yang terdampak. Jika kontrol pemulihan tidak ada, minta orang yang mengelola kanal untuk memeriksanya."
     ],
     "items": [
-      "<strong>Pribadi</strong>, dipilih sejak awal: hanya Anda yang dapat membaca dan membalas. Saluran ditandai <strong>Hanya Anda</strong>.",
-      "<strong>Tim</strong>: semua orang di tim Anda dapat membaca dan membalas, siapa pun yang ditugaskan untuk percakapan itu. Menugaskan percakapan menunjukkan siapa yang menanganinya."
-    ],
-    "after": [
-      "Tekan <strong>Hubungkan untuk saya</strong> atau <strong>Hubungkan untuk</strong> dan nama tim Anda. Untuk WhatsApp, tombolnya <strong>Hubungkan</strong>.",
-      "Tidak ada orang lain yang dapat membuka saluran pribadi Anda: bukan orang yang ditugaskan untuk percakapan, dan bukan pemilik atau admin organisasi. Hanya Anda yang mengelolanya.",
-      "Saluran tim dikelola oleh orang yang menghubungkannya dan oleh pemilik serta admin organisasi di tim. Mereka dapat menghubungkan ulang atau memutuskannya, dan memilih agennya. Memutuskan saluran menghentikan pesan baru, sedangkan yang sudah dimiliki tim tetap menjadi milik tim.",
-      "Obrolan situs web, Facebook, dan Instagram selalu milik tim. Pada saluran tersebut, dan pada kotak surat tim yang ditambahkan dari <strong>Admin</strong> › <strong>Alamat email</strong>, orang di bawah <strong>Siapa yang dapat menjawab</strong> yang membalas.",
-      "Anda dapat membagikan saluran pribadi dengan tim nanti. Saluran tim tidak dapat menjadi pribadi. Lihat <share>Bagikan saluran dengan tim Anda</share>."
-    ]
-  },
-  "whatsapp": {
-    "title": "Hubungkan WhatsApp",
-    "text": [
-      "Balas pelanggan yang mengirim pesan ke nomor WhatsApp Business Anda. Anda masuk dengan Meta, dan Nessie memeriksa nomor sebelum pesan apa pun masuk."
-    ],
-    "steps": [
-      "Di <strong>Tambah saluran</strong>, tekan <strong>Hubungkan</strong> pada <strong>WhatsApp</strong>.",
-      "Di bawah <strong>Untuk siapa ini?</strong>, pilih <strong>Pribadi</strong> atau <strong>Tim</strong> dan tekan <strong>Hubungkan untuk saya</strong> atau <strong>Hubungkan untuk</strong> dan nama tim Anda.",
-      "Tekan <strong>Lanjutkan dengan Meta</strong> dan ikuti langkah Meta untuk memilih bisnis dan nomor Anda.",
-      "Kembali di Nessie, periksa nomornya. Tertulis <strong>Nomor berakhiran</strong> dengan empat digit terakhirnya, dengan pilihan <strong>Pribadi</strong> atau <strong>Tim</strong> di sampingnya.",
-      "Jika Meta memerlukan nomor didaftarkan, Nessie meminta <strong>PIN WhatsApp</strong> enam digitnya. Jika nomor belum memiliki PIN, pilih satu sekarang. Tekan tombol lagi untuk menyelesaikan."
-    ],
-    "after": [
-      "Saluran terbuka, dan pesan baru ke nomor tersebut masuk ke Kotak masuk.",
-      "Jika PIN tidak cocok, Nessie memberi tahu dan menawarkan <strong>Buka WhatsApp Manager</strong>, tempat Anda dapat mengaturnya ulang.",
-      "Jika Nessie menampilkan <strong>Menyelesaikan penyiapan</strong>, tekan <strong>Coba lagi</strong>. Balasan tetap nonaktif sampai Meta mengonfirmasi nomornya.",
-      "Masuk Meta berlaku 15 menit. Setelah itu, masuk lagi dengan Meta.",
-      "Anda dapat membalas dalam 24 jam sejak pesan terakhir pelanggan, dengan teks hingga 4.096 karakter. Setelah itu, draf Anda tetap di kotak balasan, tetapi <strong>Kirim</strong> nonaktif sampai pelanggan menulis lagi.",
-      "Foto, pesan suara, video, dan file yang dikirim pelanggan disimpan bersama pesannya. Balasan hanya berupa teks.",
-      "Nessie tidak pernah mengirim balasan dua kali. Jika WhatsApp tidak mengonfirmasi balasan telah sampai, pesan menampilkan <strong>Pengiriman belum dikonfirmasi</strong>.",
-      "Agen hanya bekerja pada nomor WhatsApp yang terhubung sebagai <strong>Tim</strong>."
-    ]
-  },
-  "share": {
-    "title": "Bagikan saluran dengan tim Anda",
-    "text": [
-      "Alamat email pribadi, nomor seluler, atau nomor WhatsApp dapat menjadi milik tim. Berbagi hanya berlaku satu arah: saluran tidak dapat dijadikan pribadi lagi."
-    ],
-    "steps": [
-      "Buka saluran. Untuk alamat email, buka menunya di bawah <strong>Kotak masuk</strong> › <strong>Akun</strong> dan pilih <strong>Buka pengaturan kotak surat</strong>, atau buka dari <strong>Pengaturan Anda</strong> › <strong>Akun terhubung</strong>. Untuk nomor seluler atau WhatsApp, buka di bawah <strong>Kotak masuk</strong> › <strong>Akun</strong>.",
-      "Tekan <strong>Bagikan dengan</strong> dan nama tim Anda.",
-      "Baca apa yang akan didapat tim: pesan sebelumnya dan yang akan datang, file dan kontaknya, serta hak untuk membalas. Catatan pribadi, draf, dan persetujuan Anda sebelumnya tetap menjadi milik Anda.",
-      "Tekan <strong>Bagikan dengan</strong> dan nama tim Anda lagi untuk konfirmasi. <strong>Batal</strong> membiarkan saluran tetap pribadi."
-    ],
-    "after": [
-      "Untuk Gmail, Nessie mungkin meminta Anda menekan <strong>Lanjutkan dengan Google</strong> terlebih dahulu untuk mengizinkan pembacaan dan pengiriman email. Saluran tim kemudian bekerja melalui koneksi Google Anda. Label, percakapan dengan agen, Drive, dan Kalender Anda tetap pribadi.",
-      "Untuk alamat email lain, masukkan <strong>Sandi untuk koneksi tim</strong> dan tekan <strong>Kirim email verifikasi</strong>. Nessie mengirim satu pesan ke alamat tersebut dan satu dari alamat tersebut. Setelah keduanya tiba, tekan <strong>Periksa pengiriman</strong>, lalu <strong>Bagikan dengan</strong> dan nama tim Anda.",
-      "Membagikan kotak surat menonaktifkan tindakan masuk pribadi Anda di kotak surat tersebut.",
-      "Membagikan nomor seluler membagikan pesan teksnya kepada pengirim luar dan balasan asisten Anda kepada mereka, termasuk waktu luang yang ditawarkan. Percakapan pribadi Anda dengan asisten tetap pribadi. Sejak itu tim yang membayar balasan, jadi perlu kredit prabayar dan agen tim yang menjawab nomor itu. Jika salah satunya tidak ada, dialog meminta Anda mengaturnya di <strong>Admin</strong> › <strong>Nomor telepon</strong>.",
-      "Jika tim Anda sudah memiliki saluran untuk alamat email itu, dialog menawarkan <strong>Buka saluran tim</strong> sebagai gantinya, dan salinan Anda tetap pribadi.",
-      "Jika balasan masih dikirim, tunggu hingga statusnya diperbarui, lalu bagikan."
+      "<strong>Email.</strong> Pada kotak surat bersama, periksa <strong>Surat masuk</strong>. Jika tertulis <strong>Mengejar ketertinggalan</strong>, lebih banyak email sedang mengantre. Gunakan <strong>Sinkronkan sekarang</strong> jika ditawarkan. Untuk <strong>Monitor kotak masuk memerlukan perhatian</strong>, pilih seseorang dengan akses kotak surat saat ini di bawah <strong>Membaca email masuk sebagai</strong> atau minta monitor saat ini untuk login lagi. Jika koneksi Google bersama perlu dihubungkan ulang, minta orang yang membagikannya untuk menghubungkan kembali akun Google mereka. Untuk kotak surat bersama lainnya, gunakan <strong>Buka pengaturan kotak surat</strong> jika ditawarkan.",
+      "<strong>Facebook dan Instagram.</strong> Periksa <strong>Pesan masuk</strong>. Gunakan <strong>Coba lagi</strong> jika penyedia tidak dapat dijangkau atau kanal memerlukan perhatian. Jika tertulis <strong>Perlu dihubungkan kembali</strong>, gunakan <strong>Hubungkan kembali</strong>. Setelah tertulis <strong>Menerima pesan</strong>, gunakan <strong>Impor percakapan terbaru</strong> jika perlu membawa masuk pesan terbaru.",
+      "<strong>WhatsApp.</strong> Jika penyiapan terhenti, buka nomor tersebut lalu pilih <strong>Selesaikan penyiapan</strong>. Jika kanal yang ada menyatakan <strong>Perlu dihubungkan kembali</strong>, pilih <strong>Hubungkan kembali</strong> dan pilih nomor yang sama di Meta agar riwayat kanal tetap terjaga.",
+      "<strong>SMS.</strong> Di <strong>Admin</strong> › <strong>Nomor telepon</strong>, buka nomor tersebut lalu periksa <strong>Detail</strong>nya. Jika penyiapan pesan terhenti, gunakan <strong>Lanjutkan penyiapan</strong> jika ditawarkan. Jika penyedia belum mengonfirmasi hasilnya, gunakan <strong>Periksa status</strong> sebelum mencoba lagi. Jika pesan teks tim gagal karena kredit prabayar tidak mencukupi, tambahkan kredit ke tim yang ditugaskan sebelum mencoba lagi.",
+      "<strong>Chat situs web.</strong> Buka halaman desain chat lalu periksa <strong>Tampilkan di situs web Anda</strong> di bawah <strong>Pasang di situs web Anda</strong>. Jika aktif tetapi pengunjung masih tidak dapat melihat chat, gunakan <strong>Salin kode</strong> untuk memeriksa bahwa situs memiliki embed untuk chat ini. Buka halaman yang diterbitkan dan kirim pesan uji. Pastikan pesan muncul di <strong>Klien</strong> › <strong>Kotak masuk</strong> pada akun chat tersebut."
     ]
   }
 }
