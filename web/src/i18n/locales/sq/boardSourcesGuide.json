@@ -59,7 +59,16 @@
   "linear": {
     "title": "Ekipet e Linear në disa tabela",
     "text": [
-      "Një lidhje me Linear mund të importojë një ekip të tërë ose projekte të zgjedhura të Linear, dhe të dërgojë çdo projekt në një tabelë të vetën, në këtë projekt ose në një tjetër. Vetëm personi që ka lidhur llogarinë e Linear mund ta konfigurojë këtë. Në ato tabela, Linear menaxhon kolonat: emrat, renditja dhe gjendjet e reja të tyre ndjekin Linear, dhe zhvendosjet përdorin gjendjen e saktë të Linear."
+      "Nëse keni lidhur llogarinë Linear, hapni <strong>Burimet e lidhura</strong>, zgjidhni burimin Linear të ruajtur dhe gjeni <strong>Tabelat Linear</strong>. Konfigurimi përdor llogarinë e lidhur tashmë."
+    ],
+    "steps": [
+      "Te <strong>Çfarë të importohet</strong>, zgjidhni <strong>I gjithë ekipi Linear</strong> ose <strong>Projektet Linear të zgjedhura</strong>. Për projektet e zgjedhura, shënoni projektet Linear që dëshironi të importoni.",
+      "Zgjidhni projektin Nessie dhe një tabelë për secilën rrugë. Zgjidhni një tabelë ekzistuese të përshtatshme ose <strong>Krijo tabelë të veçantë</strong>.",
+      "Vendosni destinacionet për <strong>Të përgjithshme</strong> dhe <strong>Të gjitha</strong>. Për një import të gjithë ekipit, <strong>Të përgjithshme</strong> mban çështjet pa rrugë aktive projekti. <strong>Të gjitha</strong> tregon çështjet që lexuesi mund t’i qaset nëpër tabelat e drejtuara.",
+      "Zgjidhni <strong>Krijo tabela Linear</strong>. Kur të ktheheni te ky konfigurim, ndryshimet në rrugët e ruajtura ruhen ndërsa i bëni."
+    ],
+    "after": [
+      "Linear kontrollon emrat dhe rendin e kolonave. Për të lëvizur një biletë, tërhiqeni ose përdorni fushën <strong>Kolona</strong>. Zgjidhni një gjendje aktuale nga rrjedha e punës Linear të asaj bilete."
     ]
   },
   "remove": {
@@ -103,6 +112,20 @@
       "Mund ta konfiguroni vetë rregullin: <strong>Admin</strong> → <strong>Automatizimet</strong> → <strong>Aktivizues i ri</strong>. Zgjidhni agjentin, <strong>Ngjarjen</strong>, pastaj <strong>Çështje e re GitHub</strong>.",
       "Kualifikohen vetëm çështjet e krijuara pasi u instalua rregulli. Importimi i çështjeve më të vjetra, komenteve, redaktimeve dhe dërgimeve të përsëritura të webhook-ut nuk nis një triazh tjetër. Çdo çështje që arrin merr bisedën e vet në kanalin e zgjedhur.",
       "Agjenti mund t’i krahasojë biletat e projektit dhe të ndryshojë etiketat, prioritetin, komentet dhe statusin e mbyllur të çështjes që arrin. Etiketat, komentet dhe mbyllja shkruhen përsëri në GitHub. Prioriteti mbetet në Nessie. Triazhi nuk i jep agjentit qasje në kompjuter dhe nuk nis punë implementimi."
+    ]
+  },
+  "githubWorkflow": {
+    "title": "Lëvizni çështjet e GitHub-it përmes një tabele të depos",
+    "text": [
+      "Një tabelë kushtuar një depoje të vetme GitHub nis me <strong>E hapur</strong>, <strong>Në proces</strong> dhe <strong>E mbyllur</strong>. Nëse tabela përmban tashmë bileta lokale ose burime të tjera, ajo ruan paraqitjen e saj."
+    ],
+    "items": [
+      "Lëvizni një çështje te <strong>Në proces</strong> për të shtuar etiketën <code>in-progress</code> në GitHub.",
+      "Lëvizeni te <strong>E hapur</strong> për të hequr etiketën dhe për ta rihapur çështjen nëse ishte mbyllur.",
+      "Lëvizeni te <strong>E mbyllur</strong> për të hequr etiketën dhe për ta mbyllur çështjen në GitHub."
+    ],
+    "after": [
+      "Këto lëvizje kërkojnë <strong>Lexim dhe shkrim</strong>. Kur dikush mbyll një çështje në GitHub, ajo shfaqet te <strong>E mbyllur</strong> pavarësisht mënyrës së mbylljes ose nëse ende ka etiketën e progresit."
     ]
   }
 }

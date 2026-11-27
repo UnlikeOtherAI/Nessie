@@ -61,7 +61,7 @@
       "Një dokument i shkurtër që thotë çfarë shisni dhe çfarë mund të pretendoni: produktet, çfarë bëjnë, dhe çfarë të mos premtoni. Mesazhet e agjentit nuk duhet të thonë asgjë që nuk është në të.",
       "CRM i ekipit. Shihni <crm>Kontaktet dhe CRM-ja</crm>.",
       "Një kanal emaili ose një numër telefoni në Klientët nga do të dalin mesazhet. Shihni <channels>Kanalet e klientëve</channels>.",
-      "Një pronar ose administrator i organizatës për t’i dhënë lejet që mund t’i japin vetëm ata."
+      "Dikush që mund të krijojë agjentë në ekipin e zgjedhur, një menaxher kanali për ta shtuar agjentin dhe një pronar ose administrator për çdo mjet të kufizuar."
     ]
   },
   "hire": {
@@ -71,11 +71,11 @@
     ],
     "steps": [
       "Hapni <strong>Admin</strong> › <strong>Agent Store</strong> dhe, nën <strong>Ofruar nga Nessie</strong>, shtypni <strong>Punëso</strong> te karta e <strong>Drejtorit të shitjeve</strong>.",
-      "Te faqja e tij, kaloni <strong>Për të filluar</strong>: shtojeni te biseda e një projekti, jepini një rol në një kanal Clients, lejojeni të bëjë kërkim dhe të lexojë regjistrime klientësh. Çdo rresht hap vendin ku caktohet kjo.",
+      "Në faqen e tij, ndiqni <strong>Fillimi</strong>. Shtojeni në bisedën e një projekti, jepini rol në një kanal Klientësh dhe lejoni kërkimin e qasjen në regjistrat e klientëve. Disa rreshta kanë një çelës. Të tjerët hapin cilësimet përkatëse ose tregojnë kush mund të ndihmojë.",
       "Pastaj jepini listën te Docs dhe punën, si në hapat më poshtë."
     ],
     "after": [
-      "Deri sa Nessie të publikojë metodën e shitjeve, karta thotë se Drejtori i shitjeve nuk është ende i disponueshëm dhe nuk mund të punësohet. Më shumë për punësimin dhe çdo rresht: <hire>Punësoni një agjent që ofron Nessie</hire>."
+      "Nëse karta thotë se Drejtori i shitjeve nuk është i disponueshëm, krijoni një agjent të përbashkët duke përdorur seksionin tjetër. Shihni <hire>Punësoni një agjent që ofron Nessie</hire> për kërkesat e punësimit."
     ]
   },
   "create": {
@@ -166,12 +166,22 @@
     ],
     "after": [
       "Fjalët nuk janë të sakta? <strong>Ktheje te agjenti…</strong> me një shënim. Agjenti e lexon me <strong>Read The Outbox</strong> dhe kthen një rishkrim të shënuar <strong>Rishkruar</strong>.",
-      "Prova është gabim, si rreshti i gabuar ose kompania e gabuar? Një rishkrim ndryshon vetëm subjektin, tekstin dhe arsyen, jo provën. Shtypni <strong>Anashkalo</strong>, thuajini agjentit çfarë qe gabim, dhe kërkojini të përgatitë një zëvendësim si kërkesë të re, duke thënë në arsyen e tij cilin mesazh zëvendëson. Kërkesa e vjetër e ka tashmë atë adresë dhe nuk e pranon dy herë. Një mesazh i anashkaluar qëndron te <strong>Anashkaluar</strong>; vendoset mënjanë, nuk fshihet."
+      "Dëshmia është e gabuar, si rreshti ose kompania e gabuar? Një rishkrim ndryshon subjektin, tekstin dhe arsyen. Për ta zëvendësuar dëshminë, shtypni <strong>Kapërce</strong> dhe kërkojini agjentit një zëvendësim në një kërkesë të re. Kërkojini të emërtojë mesazhin e vjetër në arsyen e tij. Kërkesa e vjetër e mban tashmë atë adresë dhe drafti i vjetër mbetet te <strong>Kapërcyer</strong>.",
+      "Kur klienti përgjigjet, hapni bisedën e tij te <strong>Klientët</strong> për të <followUp>përgatitur ndjekjen tuaj në Kutinë dalëse</followUp>."
     ],
     "figure": {
       "alt": "Kutia e daljes: emailet e përgatitura për shqyrtim në të majtë, një i hapur në të djathtë me emailin e parë, pastaj pse agjenti zgjodhi atë person, çfarë gjeti dhe provat e tij.",
       "caption": "Çdo mesazh i përgatitur shfaq arsyet dhe provat e agjentit. Anashkalo, Ktheje te agjenti…, Programo… dhe Dërgo email janë të gjitha të personit."
     }
+  },
+  "recovery": {
+    "title": "Kur agjenti nuk mund ta përfundojë",
+    "items": [
+      "Nëse agjenti nuk mund ta hapë tabelën, kontrolloni që zgjodhët ekipin e duhur dhe ndatë dosjen e tij te <strong>Agjentët me qasje</strong>. Në faqen e agjentit, hapni <strong>Të avancuara</strong> → <strong>Qasja</strong> dhe kontrolloni që <strong>Baza e njohurive</strong> dhe <strong>Tabelat</strong> janë aktive. Pastaj provoni përsëri një rresht.",
+      "Nëse <strong>Fillimi</strong> thotë se roli i kanalit duhet rinovuar, kërkojini menaxherit të atij kanali ta rinovojë. Nëse agjenti mund të lexojë regjistrat e klientëve por nuk mund t’i ruajë gjetjet, kontrolloni mjetet CRM për krijimin dhe përditësimin e regjistrave dhe qasjen e personit kërkues.",
+      "Nëse një email është gati por <strong>Dërgo email</strong> nuk është i disponueshëm, kërkojini dikujt që mund të përgjigjet në kanal ta rishikojë. Për një kanal emaili <strong>Vetëm lexim</strong>, aktivizoni dërgimin para se të provoni përsëri.",
+      "Pas një ekzekutimi të pjesshëm, kontrolloni regjistrat CRM të ruajtur dhe Kutinë dalëse para rinisjes. Tregojini agjentit cilët rreshta janë ende të pambyllur dhe ripërdorni kërkesën origjinale për ata rreshta nëse është ende e disponueshme."
+    ]
   },
   "learn": {
     "title": "Korrigjoje një herë, dhe mbaje mësimin",
@@ -239,7 +249,6 @@
     "title": "Dobi për të ditur",
     "items": [
       "Përgatitja nuk dërgon asgjë. Kushdo në ekip mund ta lexojë Kutinë e daljes, por vetëm një person që mund t’i përgjigjet në atë kanal mund t’i dërgojë mesazhet e saj.",
-      "<strong>Kontrollo qasjen</strong> te skeda <strong>Qasja</strong> e agjentit thotë me fjalë të thjeshta çfarë mund të arrijë dhe pse.",
       "Kërkimi i agjentit punon me modelin e tij dhe përdor kreditet e ekipit tuaj, përveç nëse modeli i tij ekzekutohet në një kompjuter tuaj: shihni <localModels>Modelet e IA-së në kompjuterët tuaj</localModels>.",
       "Mesazhet e Kutisë së daljes janë për një person secila. Për të dërguar të njëjtin mesazh te një listë e tërë, përdorni një grup përhapjeje: shihni <outreach>Përhapja dhe Kutia e daljes</outreach>.",
       "Agjenti e lexon Kutinë e daljes të kanaleve të tij në çdo listë, përfshirë çfarë u dërgua, nëse mbërriti dhe nëse klienti ka shkruar. Puna e tij e planifikuar mund të lexojë edhe Clients, ndaj një shqyrtim javor nuk kërkon askënd të pranishëm. Regjistrimet e klientëve në punën e planifikuar lexohen si personi që krijoi orarin.",

@@ -69,7 +69,6 @@
     "after": [
       "Rregullimi ruhet në fund të çdo tërheqjeje ose ndryshimi madhësie: rreshti nën titull thotë <strong>Duke ruajtur…</strong>, pastaj <strong>U ruajt</strong>. <strong>Gati</strong> vetëm del nga redaktimi, kështu që nuk ka çfarë të ruhet ose hidhet. Nëse dikush tjetër e ndryshoi panelin ndërsa po e rregullonit, rreshti thotë <strong>Përditësuar nga dikush tjetër pak më parë</strong> dhe paneli rifreskohet me ndryshimin e tij.",
       "Një panel mban një rregullim të veçantë për ekranet e gjera, të mesme dhe për telefon. Rregulloni atë që po shikoni.",
-      "<strong>Historiku</strong> hap <strong>Versionet</strong>, listën e ndryshimeve të panelit: kur u bë secili, çfarë ndryshoi, dhe nëse e bëri një agjent. Një seancë rirregullimi numërohet si një version. Lista është një regjistër; nuk ka kontroll për t’u kthyer te një version më i hershëm.",
       "Një panel i hapur pranë një bisede rregullohet në të njëjtën mënyrë, me <strong>Redakto paraqitjen</strong> dhe <strong>Gati</strong>."
     ]
   },
@@ -141,8 +140,7 @@
       "Një panel i përket një projekti. Anëtarët e projektit, dhe pronarët dhe administratorët e organizatës, mund ta hapin atë dhe bisedën e tij. Askush në një ekip tjetër nuk e sheh.",
       "Ndryshimi i një paneli është për personin që e krijoi dhe për pronarët dhe administratorët e organizatës.",
       "Kur një projekt arkivohet, panelet e tij mund të lexohen akoma, por askush nuk mund t’i redaktojë dhe ato mbajnë të dhënat që kishin deri sa të rikthehet projekti.",
-      "Një panel ndërtohet vetëm nga tetë llojet e widget-eve. Nuk mund të ekzekutojë kod të personalizuar, të ngarkojë një faqe tjetër brenda vetes, ose të marrë ngjyrat dhe stilin e vet; ngjyrat vijnë nga grupi i Nessie.",
-      "Për të fshirë një panel, zgjidhni <strong>Redakto</strong>, pastaj <strong>Fshi panelin</strong>, dhe konfirmoni. Kjo fshin përgjithmonë panelin, bisedën e tij të ndarë dhe përditësimet e tij të programuara. Butoni është aty vetëm për personat që lejohen ta fshijnë."
+      "Një panel ndërtohet vetëm nga tetë llojet e widget-eve. Nuk mund të ekzekutojë kod të personalizuar, të ngarkojë një faqe tjetër brenda vetes, ose të marrë ngjyrat dhe stilin e vet; ngjyrat vijnë nga grupi i Nessie."
     ]
   },
   "figures": {
@@ -154,5 +152,25 @@
       "alt": "I njëjti panel Besueshmëria në telefon, në një kolonë: shënimi, pastaj kartelat e numrave për ngjarjet e gabimeve dhe përplasjet, secila me vijën e vet të trendit, dhe për çështjet e hapura dhe publikimet me gabime.",
       "caption": "Në telefon, widget-et renditen në një kolonë."
     }
+  },
+  "versions": {
+    "title": "Kontrolloni çfarë ndryshoi në një panel",
+    "steps": [
+      "Hapni panelin dhe zgjidhni <strong>Historiku</strong>.",
+      "Te <strong>Versionet</strong>, kontrolloni kur ndryshoi paneli, çfarë ndryshoi dhe nëse një agjent e bëri ndryshimin."
+    ],
+    "after": [
+      "Një seancë e lëvizjes ose ndryshimit të madhësisë së miniaplikacioneve shfaqet si një version. Për ta ndryshuar përsëri paraqitjen, përdorni <strong>Redakto</strong>."
+    ]
+  },
+  "deleteDashboard": {
+    "title": "Fshini një panel",
+    "steps": [
+      "Hapni panelin dhe zgjidhni <strong>Redakto</strong>.",
+      "Zgjidhni <strong>Fshi panelin</strong> dhe konfirmoni."
+    ],
+    "after": [
+      "Vetëm personat me leje për ta fshirë panelin e shohin këtë veprim. Fshirja e heq përgjithmonë panelin, bisedën e tij të përbashkët dhe përditësimet e planifikuara."
+    ]
   }
 }

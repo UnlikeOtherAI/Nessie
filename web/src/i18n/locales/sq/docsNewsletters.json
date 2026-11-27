@@ -19,7 +19,7 @@
     "title": "Para se të filloni",
     "items": [
       "Një kuti postare e ekipit për të dërguar, e lidhur te <strong>Admin</strong> › <strong>Adresat e emailit</strong>. Përgjigjet kthehen te ajo.",
-      "Një listë kontaktesh. Shihni <lists>Kontaktet dhe CRM-ja</lists>.",
+      "Një listë kontaktesh në ekipin tuaj të zgjedhur. Shihni <lists>Kontaktet dhe CRM-në</lists>. Kontrolloni që mund t’i lexoni marrësit dhe të dërgoni nga kutia postare para se të planifikoni një fushatë.",
       "Adresa juaj postare te <strong>Buletini</strong> › <strong>Cilësimet</strong> › <strong>Dërgimi</strong>. Shtypet në fundin e çdo emaili."
     ]
   },
@@ -135,6 +135,17 @@
       "Shtypni <strong>Zgjidhni një foto</strong> te çdo bllok që ka një. <strong>Fotot tuaja</strong> shfaq dosjen e fotove të ekipit, ku <strong>Ngarko</strong> shton një të re. <strong>Fotot e Nessie</strong> janë foto stok që mund t’i përdorni, të grupuara sipas <strong>Industrisë</strong>."
     ]
   },
+  "resume": {
+    "title": "Rifilloni një fushatë të pezulluar",
+    "steps": [
+      "Hapni fushatën te <strong>Buletini</strong> › <strong>Fushatat</strong>. Nëse ofruesi kërkoi një pauzë, raporti tregon kur Nessie do të provojë përsëri. Nëse kutia postare duhet rilidhur, kontrollojeni te <strong>Administrimi</strong> › <strong>Adresat e emailit</strong>.",
+      "Nëse raporti thotë se leja origjinale e dërgimit nuk është më e disponueshme, shtypni <strong>Rifillo</strong>. Ju duhet qasje te marrësit e mbetur dhe leje për të dërguar nga kutia postare origjinale.",
+      "Kontrolloni emailin, dërguesin dhe numrin e marrësve të mbetur te <strong>Rifillo dërgimin</strong>, pastaj shtypni <strong>Konfirmo dhe rifillo</strong>. Nëse rishikimi skadon, konfirmoni përsëri. Nëse kontrolli i qasjes dështon, hyni përsëri nëse duhet, kontrolloni qasjen tuaj në listë dhe kuti postare dhe provoni përsëri."
+    ],
+    "after": [
+      "Fushata vazhdon me të njëjtin email. Email-et e dërguara tashmë ose me rezultat të panjohur dërgimi përjashtohen nga riprovimi."
+    ]
+  },
   "report": {
     "title": "Shihni si shkoi një fushatë",
     "text": [
@@ -162,6 +173,17 @@
     ],
     "after": [
       "Çdo regjistrim konfirmohet me email para se të numërohet, kështu që askush nuk shtohet nga dikush tjetër që shkruan adresën e tij. Skeda <strong>Regjistrimet</strong> shfaq çdo regjistrim, shënon ato të përkohshme ose të dyshimta, dhe mund ta dërgojë sërish konfirmimin."
+    ]
+  },
+  "subscriberAlerts": {
+    "title": "Merrni sinjalizime për abonentët e rinj",
+    "steps": [
+      "Hapni <strong>Klientët</strong> › <strong>Buletini</strong> › <strong>Cilësimet</strong> dhe gjeni <strong>Sinjalizimet për abonentët e rinj</strong>.",
+      "Te <strong>Njoftomë me</strong>, zgjidhni <strong>Mesazh në Nessie</strong>, <strong>Email</strong> ose <strong>Mos më sinjalizo</strong>. Kjo është preferenca juaj për ekipin e zgjedhur. Sinjalizimet i numërojnë personat pasi të konfirmojnë adresën.",
+      "Përdorni <strong>Sa shpesh</strong> për të zgjedhur sinjalizime individuale ose një përmbledhje. Për një mesazh në Nessie, përdorni <strong>Mesazh nga</strong> për të zgjedhur Asistentin tuaj personal ose një agjent tjetër me të cilin mund të bisedoni në këtë ekip."
+    ],
+    "after": [
+      "Nëse agjenti i zgjedhur bëhet i padisponueshëm, zgjidhni një agjent të disponueshëm për të rifilluar mesazhet. Sinjalizimet me email presin një kuti postare të lidhur të ekipit dhe rifillojnë automatikisht kur njëra të jetë e disponueshme."
     ]
   },
   "contact": {
@@ -193,7 +215,7 @@
       },
       {
         "term": "Në pauzë",
-        "meaning": "Ofruesi juaj i postës kërkoi një pauzë, ose kutia postare nuk mund të arrihej. Faqja thotë kur vazhdon."
+        "meaning": "Raporti jep arsyen dhe tregon ose një orë riprovimi ose veprimin që duhet të kryeni."
       },
       {
         "term": "Të lënë jashtë",
