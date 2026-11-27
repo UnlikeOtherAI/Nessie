@@ -15,10 +15,14 @@ const documentJourney = (country: 'GB' | 'CZ') => test(
   const started = Date.now()
   const f = await openFinanceMcpDocumentFixture(country)
   t.diagnostic(`Fixture ready in ${Date.now() - started}ms`)
-  t.after(f.close)
+  const clients: Client[] = []
+  t.after(async () => {
+    await Promise.allSettled(clients.map(client => client.close()))
+    await f.close()
+  })
   async function connect(token: string) {
     const client = new Client({ name: 'Document proposal acceptance', version: '1.0.0' })
-    t.after(() => client.close())
+    clients.push(client)
     await client.connect(new StreamableHTTPClientTransport(new URL(f.mcpUrl), {
       requestInit: { headers: { Authorization: `Bearer ${token}` } },
     }))
