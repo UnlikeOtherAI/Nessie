@@ -2,7 +2,14 @@
   "intro": "Gdy agent korzysta z przeglądarki — by zarezerwować, zamówić, opublikować lub sprawdzić coś na stronie internetowej — możesz obserwować każdy krok z rozmowy, trzymać przeglądarkę w osobnym oknie, gdy robisz coś innego, i przejąć kontrolę w każdej chwili. Agent czeka, dopóki masz kontrolę, i kontynuuje, gdy ją oddasz.",
   "desktop": {
     "title": "Korzystanie z Kelpie na komputerze",
-    "text": "Zaloguj się w Nessie na Macu lub komputerze z Windows i pozostaw aplikację otwartą. Gdy poprosisz agenta o przeglądanie stron na tym komputerze, Kelpie otworzy się w oknie Nessie. Na telefonie wpisz nazwę komputera w wiadomości lub wybierz go z listy przeglądarek w rozmowie. Na Macu możesz też otworzyć przeglądarkę z menu okien. Wbudowana przeglądarka Kelpie korzysta z tego samego konta UnlikeOtherAI co Nessie."
+    "text": "Zostaw Nessie otwartą i zalogowaną na swoim Macu lub Windows PC, aby agent mógł używać Kelpie tam. Możesz wysłać żądanie z innego urządzenia, łącznie z telefonem. Na Macu możesz też otworzyć Kelpie z Window → Open Browser."
+  },
+  "computer": {
+    "steps": [
+      "W polu wiadomości otwórz <strong>Choose a browser</strong> i naciśnij <strong>Use</strong> obok swojego komputera. Sprawdź wybrany browser przed wysłaniem żądania. Wybór dotyczy wiadomości, które wysyłasz w tej rozmowie.",
+      "Jeśli Twój komputer jest brakujący, offline lub wylogowany, otwórz Nessie lub Kelpie na nim i zaloguj się na tym samym koncie UnlikeOtherAI. Otwórz picker ponownie, aby sprawdzić, czy komputer jest dostępny. Agent potrzebuje gotowego modelu tekstowego na tym komputerze, aby wyciągnąć informacje z lokalnego AI.",
+      "Aby zmienić komputery, ponownie otwórz picker i wybierz inny. <strong>Clear browser choice</strong> usuwa wybór dla przyszłych wiadomości. Użyj <strong>Activity in this conversation</strong>, aby sprawdzić zadanie browser lub naciśnij <strong>Stop</strong>, gdy pracuje."
+    ]
   },
   "where": {
     "title": "Gdzie to znaleźć",
@@ -63,6 +70,21 @@
     "alt": "Okno przeglądarki z napisem „Masz kontrolę” i przyciskiem Oddaj Adzie, zielonym zarysem wokół okna i wybranym miejscem 12A na stronie linii lotniczej.",
     "someone": "Jeśli linia pokazuje <strong>Ktoś inny ma kontrolę</strong>, z przeglądarki korzysta inna osoba. <strong>Przejmij kontrolę</strong> pozostaje wyszarzone, dopóki ona jej nie odda."
   },
+  "recovery": {
+    "title": "Odzyskaj kontrolki, jeśli połączenie spadnie",
+    "items": [
+      "Jeśli połączenie kontrolne przestanie działać, naciśnij <strong>Reconnect</strong>. Sprawdź stronę przed ponowną próba ostatniego kliknięcia lub tekstu. Nessie nie odtwarza go.",
+      "Jeśli kontrola wygasła, naciśnij <strong>Take control</strong> ponownie. Jeśli inne okno Twoje trzyma kontrolę, naciśnij <strong>Take control here</strong>, aby ją przenieść."
+    ]
+  },
+  "handoff": {
+    "title": "Zaloguj się, gdy agent przekazuje Ci browser",
+    "steps": [
+      "Na kartę sign-in agenta w chat, wybierz <strong>Open computer</strong>. <strong>Browser</strong> agenta otwiera się i wymienia strony, które wymagają Twojego logowania.",
+      "Zaloguj się na każdej pokazanej stronie. Wprowadź hasła i kody bezpośrednio na stronie.",
+      "Wybierz przycisk <strong>Hand back to</strong> z nazwą Twojego agenta. To odpowiada kartę, dzięki czemu agent może kontynuować."
+    ]
+  },
   "signIn": {
     "title": "Logowania i hasła",
     "items": [
@@ -75,13 +97,34 @@
     "title": "Znaczenie słów",
     "note": "Ada to imię agenta.",
     "items": [
-      { "term": "Ada ma kontrolę", "meaning": "Agent pracuje w przeglądarce. Możesz obserwować albo przejąć kontrolę." },
-      { "term": "Masz kontrolę", "meaning": "Korzystasz z przeglądarki. Agent czeka, aż ją oddasz." },
-      { "term": "Masz kontrolę w innym oknie", "meaning": "Przejąłeś kontrolę w innym oknie albo karcie. <strong>Przejmij kontrolę tutaj</strong> przenosi ją do tego okna." },
-      { "term": "Ktoś inny ma kontrolę", "meaning": "Inna osoba korzysta z przeglądarki. Możesz obserwować, dopóki jej nie odda." },
-      { "term": "Nikt nie ma kontroli", "meaning": "Przeglądarka jest otwarta i nikt z niej nie korzysta." },
-      { "term": "Tylko podgląd", "meaning": "Możesz obserwować tę przeglądarkę, ale nie możesz z niej korzystać; może to robić tylko jej prywatny właściciel." },
-      { "term": "Przeglądarka zamknięta", "meaning": "Agent skończył z przeglądarką. Osobne okno zamyka się samo chwilę później." }
+      {
+        "term": "Ada ma kontrolę",
+        "meaning": "Agent pracuje w przeglądarce. Możesz obserwować albo przejąć kontrolę."
+      },
+      {
+        "term": "Masz kontrolę",
+        "meaning": "Korzystasz z przeglądarki. Agent czeka, aż ją oddasz."
+      },
+      {
+        "term": "Masz kontrolę w innym oknie",
+        "meaning": "Przejąłeś kontrolę w innym oknie albo karcie. <strong>Przejmij kontrolę tutaj</strong> przenosi ją do tego okna."
+      },
+      {
+        "term": "Ktoś inny ma kontrolę",
+        "meaning": "Inna osoba korzysta z przeglądarki. Możesz obserwować, dopóki jej nie odda."
+      },
+      {
+        "term": "Nikt nie ma kontroli",
+        "meaning": "Przeglądarka jest otwarta i nikt z niej nie korzysta."
+      },
+      {
+        "term": "Tylko podgląd",
+        "meaning": "Możesz obserwować tę przeglądarkę, ale nie możesz z niej korzystać; może to robić tylko jej prywatny właściciel."
+      },
+      {
+        "term": "Przeglądarka zamknięta",
+        "meaning": "Agent skończył z przeglądarką. Osobne okno zamyka się samo chwilę później."
+      }
     ]
   },
   "good": {
