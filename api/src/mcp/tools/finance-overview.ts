@@ -52,7 +52,10 @@ export const financeOperations = (): Operation[] => [
   program('client.update', 'nessie_clients_crm_record_update', 'clients'),
   ...entries(FINANCE_NATIVE_ACTION_BOUNDARIES).map(([action]) =>
     action === 'settlement.record' ? { ...person(action, FINANCE_NATIVE_ACTION_PAGES[action]),
-      tool: 'nessie_finance_native_propose' } : person(action, FINANCE_NATIVE_ACTION_PAGES[action])),
+      tool: 'nessie_finance_native_propose' }
+      : action === 'allocation.create' || action === 'allocation.reverse' || action === 'refund.record'
+        ? { ...person(action, FINANCE_NATIVE_ACTION_PAGES[action]), tool: 'nessie_finance_application_propose' }
+        : person(action, FINANCE_NATIVE_ACTION_PAGES[action])),
   person('issuer.reconcile', 'issuer'),
   person('invoice.pdf.prepare', 'invoicePreparation'),
   person('invoice.pdf.download', 'invoice'),

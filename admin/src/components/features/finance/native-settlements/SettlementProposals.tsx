@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import type { FinanceClientRef } from '@nessie/schemas'
 import { FinanceNativeSettlementProposalSchema, type FinanceNativeSettlementProposal } from '@nessie/schemas/finance-native-settlement'
 import { useFinanceClientResolution } from '../../../../facades/finance-clients/hooks'
 import { financeClientPath, sameFinanceReference } from '../../../../facades/finance-clients/model'
@@ -14,19 +15,44 @@ const statusKey = {
   expired: 'child.approvalGate.statusExpired',
 } as const
 
-function ReviewedDebtor({ review, canUse }: {
-  review: FinanceNativeSettlementProposal['review']; canUse: () => boolean
+export function ReviewedDebtor({ debtor, expectedVersion, canUse }: {
+  debtor: FinanceClientRef; expectedVersion?: string | null; canUse: () => boolean
 }) {
   const { t } = useTranslation('financeNativeSettlements')
   const open = useOpenRoute()
-  const expected = review.reviewed.debtor
-  const current = useFinanceClientResolution(review.debtor, expected.recordVersion ?? '').data?.client
-  const label = current?.recordVersion === expected.recordVersion
-    ? current.displayName || review.debtor.nativeRecordId : review.debtor.nativeRecordId
+  const current = useFinanceClientResolution(debtor, expectedVersion ?? '').data?.client
+  const matches = current && (expectedVersion === undefined || current.recordVersion === expectedVersion)
+  const label = (matches && current.displayName) || debtor.nativeRecordId
   return <div className="grid justify-items-start gap-1">
     <bdi>{label}</bdi>
     <button type="button" className="admin-button admin-button-secondary min-h-11" disabled={!canUse()}
-      onClick={() => { if (canUse()) void open(financeClientPath(review.debtor)) }}>{t('openDebtor')}</button>
+      onClick={() => { if (canUse()) void open(financeClientPath(debtor)) }}>{t('openDebtor')}</button>
+  </div>
+}
+
+export function SettlementProposalStatus({ status, expiresAt }: {
+  status: FinanceNativeSettlementProposal['status']; expiresAt: string
+}) {
+  const { t: decision, i18n } = useTranslation('emailTriggerReplies')
+  const { t: approval } = useTranslation('channels')
+  return <>
+    <p role="status">{approval(statusKey[status])}</p>
+    <p>{decision('expires')} <time dateTime={expiresAt}>{new Intl.DateTimeFormat(i18n.language, {
+      dateStyle: 'medium', timeStyle: 'short',
+    }).format(new Date(expiresAt))}</time></p>
+  </>
+}
+
+export function SettlementProposalDecision({ approveLabel, canApprove, saving, canUse, decide }: {
+  approveLabel: string; canApprove: boolean; saving: boolean; canUse: () => boolean;
+  decide: (value: 'approved' | 'declined') => void
+}) {
+  const { t: decision } = useTranslation('emailTriggerReplies')
+  return <div className="flex flex-wrap gap-2">
+    <button type="button" className="admin-button admin-button-primary min-h-11"
+      disabled={saving || !canApprove || !canUse()} onClick={() => decide('approved')}>{approveLabel}</button>
+    <button type="button" className="admin-button admin-button-secondary min-h-11"
+      disabled={saving || !canUse()} onClick={() => decide('declined')}>{decision('decline')}</button>
   </div>
 }
 
@@ -34,8 +60,6 @@ export function SettlementProposals({ ledgerId, proposalId, filter, canRecord, o
   ledgerId: string; proposalId?: string; filter: SettlementFilter | null; canRecord: boolean; onRecorded: () => void
 }) {
   const { t, i18n } = useTranslation('financeNativeSettlements')
-  const { t: approval } = useTranslation('channels')
-  const { t: decision } = useTranslation('emailTriggerReplies')
   const { t: common } = useTranslation('common')
   const review = useFinanceProposalReview({ key: ['settlement-proposals', ledgerId, filter], proposalId,
     listPath: `/api/finance/native/settlements/proposals?ledgerId=${encodeURIComponent(ledgerId)}`,
@@ -54,27 +78,21 @@ export function SettlementProposals({ ledgerId, proposalId, filter, canRecord, o
     </div> : null}
     {review.target && review.isLoading ? <p role="status">{t('states.pending')}</p> : null}
     {review.data?.map(row => <section key={row.id} className="grid gap-3" data-nessie-private>
-      <p role="status">{approval(statusKey[row.status])}</p>
+      <SettlementProposalStatus status={row.status} expiresAt={row.expiresAt} />
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
         <dt>{t('fields.amount')}</dt>
         <dd><bdi>{formatNativeSummaryAmount(row.review.money.amount, i18n.language)} {row.review.money.currency}</bdi>
         </dd>
         <dt>{t('fields.date')}</dt><dd>{dates.format(new Date(row.review.receivedDate + 'T00:00:00Z'))}</dd>
         <dt>{t('fields.debtor')}</dt>
-        <dd><ReviewedDebtor review={row.review} canUse={review.canUse} /></dd>
+        <dd><ReviewedDebtor debtor={row.review.debtor} expectedVersion={row.review.reviewed.debtor.recordVersion}
+          canUse={review.canUse} /></dd>
         <dt>{t('fields.payerDescription')}</dt><dd><bdi>{row.review.payer.description}</bdi></dd>
         <dt>{t('statementReference')}</dt><dd><bdi>{row.review.evidence.reference}</bdi></dd>
-        <dt>{decision('expires')}</dt><dd>{new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium',
-          timeStyle: 'short' }).format(new Date(row.expiresAt))}</dd>
       </dl>
-      {row.status === 'pending' ? <div className="flex flex-wrap gap-2">
-        <button type="button" className="admin-button admin-button-primary min-h-11"
-          disabled={review.saving || !canRecord || !review.canUse()}
-          onClick={() => { void review.decide(row, 'approved') }}>{t('actions.settlement.record')}</button>
-        <button type="button" className="admin-button admin-button-secondary min-h-11"
-          disabled={review.saving || !review.canUse()}
-          onClick={() => { void review.decide(row, 'declined') }}>{decision('decline')}</button>
-      </div> : null}
+      {row.status === 'pending' ? <SettlementProposalDecision approveLabel={t('actions.settlement.record')}
+        canApprove={canRecord} saving={review.saving} canUse={review.canUse}
+        decide={choice => { void review.decide(row, choice) }} /> : null}
     </section>)}
   </Section>
 }

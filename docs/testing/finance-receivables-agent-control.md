@@ -11,6 +11,17 @@ approver reviews the amount, date, payer, original debtor and statement
 reference. Confirmation records one settlement and returns its ledger receipt
 under the command key. The recorded receipt can then be allocated in Finance.
 
+Use `nessie_finance_application_propose` with `allocation.create`,
+`allocation.reverse` or `refund.record`. Read the original source capacity or
+invoice balance for the current ledger sequence first. The proposal retains
+the source and original debtor, the transaction amount and date, and the
+invoice number and balance when applicable. A reversal identifies the exact
+original allocation and restores its full amount. A refund includes the
+original observation and draws on the money remaining on the source. Find
+these pending decisions in **Recorded receipts** or follow the returned link.
+If the ledger changes after review, read the current capacity and submit a
+fresh proposal. Approval never sends money to a bank.
+
 ## Classification
 
 | Operation | Canonical writer | Class |
@@ -25,8 +36,8 @@ under the command key. The recorded receipt can then be allocated in Finance.
 | Credit prepare, credit finalize | `finance-native-credit`, legal finalization | Approval-bound. |
 | Legal evidence record | `finance-native-legal/record.ts` | Approval-bound. |
 | Settlement record | `finance-native-settlement` | Bound to human approval. Records money already received. |
-| Refund record | `finance-native-allocation` | Approval binding planned. Records money already refunded. |
-| Allocation create and reverse | `finance-native-allocation` | Approval-bound. |
+| Refund record | `finance-native-allocation` | Bound to human approval. Records money already refunded. |
+| Allocation create and reverse | `finance-native-allocation` | Bound to human approval. |
 | Dispute record and resolve | `finance-native-disputes/commands.ts` | Approval-bound. |
 | Client association remap | `finance-native-association` | Approval-bound. |
 | Invoice and credit mail send | `finance-native-delivery/service.ts` | Approval-bound, not bindable yet. See below. |

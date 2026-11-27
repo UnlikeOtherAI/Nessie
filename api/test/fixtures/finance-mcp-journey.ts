@@ -90,7 +90,7 @@ const openCompanion = async (options: FinanceMcpFixtureOptions, after: Cleanup) 
 
   const grants = {
     finance_cash: ['view', 'create', 'link'], finance_draft: ['view', 'create', 'edit', 'revoke'],
-    finance_issuer: ['view'], finance_invoice: ['view'], finance_credit: ['view'], finance_settlement: ['view', 'create'],
+    finance_issuer: ['view'], finance_invoice: ['view'], finance_credit: ['view'], finance_settlement: ['view', 'create', 'link', 'revoke'],
     finance_forecast: ['view'],
   } as const
   const allow = (teamId: string, resourceType: keyof typeof grants, action: string) => createPolicyRule(prisma, {
@@ -98,7 +98,7 @@ const openCompanion = async (options: FinanceMcpFixtureOptions, after: Cleanup) 
     effect: 'allow', createdBy: userId, bindings: [{ actorType: 'user', actorId: userId }],
   })
   for (const action of grants.finance_cash) await allow(team.id, 'finance_cash', action)
-  await allow(team.id, 'finance_settlement', 'create')
+  for (const action of ['create', 'link', 'revoke']) await allow(team.id, 'finance_settlement', action)
   for (const resourceType of Object.keys(grants) as (keyof typeof grants)[])
     for (const action of grants[resourceType]) await allow(sibling.id, resourceType, action)
 
