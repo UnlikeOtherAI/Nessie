@@ -63,6 +63,7 @@ export const cashHelp: Record<CashHelpPage, FinanceHelpPageContent> = {
     ]),
   ] },
   receipt: { title: fin('cash.receipt'), summary: own('receipt.summary'), groups: [group('here', [
+    entry(fin('cash.receiptCategory.suggest'), 'receipt.categorySuggest', { choose: fin('cash.receiptCategory.choose') }),
     entry(fin('cash.receiptCategory.title'), 'receipt.category', {
       choose: fin('cash.receiptCategory.choose'), another: fin('cash.receiptCategory.chooseAnother'),
       save: fin('cash.receiptCategory.save'),
@@ -71,7 +72,8 @@ export const cashHelp: Record<CashHelpPage, FinanceHelpPageContent> = {
       save: fin('cash.receiptCategory.save'), edit: fin('cashLabels.edit'),
     }),
     entry(fin('cash.receiptCategory.again'), 'receipt.categoryRetry', {
-      choose: fin('cash.receiptCategory.choose'), add: fin('cash.receiptCategory.addCategories'),
+      choose: fin('cash.receiptCategory.choose'), save: fin('cash.receiptCategory.save'),
+      add: fin('cash.receiptCategory.addCategories'),
       preferences: fin('menu.preferences'),
     }),
     entry(act('postReceipt'), 'receipt.post', { account: fin('cash.account'), paidDate: fin('cash.paidDate') }),

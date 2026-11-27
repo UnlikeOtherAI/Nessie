@@ -87,8 +87,9 @@
     "download": "Salva il file originale.",
     "priceBasis": "Scegli «{{inclusive}}» se il prezzo unitario stampato include l’IVA oppure «{{exclusive}}» se il prezzo è al netto dell’IVA. Indica «{{rate}}» quando richiesto.",
     "category": "Se il suggerimento è adatto, seleziona il pulsante «Usa» con il nome della categoria. Per sceglierla a mano, apri «{{choose}}» o «{{another}}» e seleziona «{{save}}». La categoria confermata viene applicata quando registri o colleghi la spesa.",
-    "categoryRetry": "Se non c’è un suggerimento adatto, usa «{{choose}}» per scegliere manualmente. Se il team non ha categorie di spesa, apri «{{add}}» per crearne una in «{{preferences}}».",
-    "categoryWhere": "Apri la ricevuta salvata in «{{receipts}}». Controlla il suggerimento o scegli manualmente in «{{category}}», quindi seleziona «{{save}}» per confermare la scelta manuale.",
+    "categorySuggest": "Quando disponibile, legge l’originale salvato e suggerisce una categoria da confermare. Usa «{{choose}}» per sceglierla tu.",
+    "categoryRetry": "Se il modello del team non legge l’immagine o nessun suggerimento è adatto, apri «{{choose}}», scegli una categoria e seleziona «{{save}}». Se il team non ha categorie di spesa, apri «{{add}}» per crearne una in «{{preferences}}».",
+    "categoryWhere": "Apri la ricevuta salvata in «{{receipts}}». In «{{category}}», usa «{{suggest}}» se disponibile, oppure scegli una categoria e conferma con «{{save}}».",
     "categoryChange": "Scegli una nuova categoria e seleziona «{{save}}». Se la spesa è suddivisa tra più categorie, apri la sua transazione e usa «{{edit}}»."
   },
   "suppliers": {

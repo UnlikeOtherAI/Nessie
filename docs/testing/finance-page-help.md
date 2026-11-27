@@ -19,8 +19,10 @@ takes no argument for the page on screen, or one page kind from its list.
 
 The page assistant can explain where to find a record and which controls to use.
 Its page guide contains no balances or record details and performs no writes.
-Receipt category suggestions run through the receipt workflow. A person confirms
-the category before it can be applied to an expense.
+A person starts a suggestion with **Suggest category** on the saved receipt.
+If the team’s model cannot read the image, use **Choose a category** and
+**Save category**. A person confirms the category before it can be applied to
+an expense.
 
 In the signed Nessie pilot, a repeated read of the same written guide or an
 invalid completion can end with an extract labelled **Finance Help**. The
@@ -55,7 +57,7 @@ starts. An address that matches no page says so.
 | Transactions | `/live/cash/transactions` | Record, transfer, filters |
 | Transaction | `/live/cash/transactions/:id` | Categories, links, corrections |
 | Receipts | `/live/cash/receipts` | Add receipt, original file |
-| Expense receipt | `/live/cash/receipts/:id` | Confirm a category, retry a suggestion, enter prices with or without VAT, record the expense |
+| Expense receipt | `/live/cash/receipts/:id` | Request a suggestion, choose and confirm a category, enter prices with or without VAT, record the expense |
 | Suppliers | `/live/cash/suppliers` | Add supplier |
 | Supplier | `/live/cash/suppliers/:id` | Bills, balances |
 | Supplier bill | `/live/cash/suppliers/:id?bill=` | Payments and credits |

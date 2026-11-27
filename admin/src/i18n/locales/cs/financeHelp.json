@@ -87,8 +87,9 @@
     "download": "Uloží původní soubor.",
     "priceBasis": "Pokud vytištěná jednotková cena zahrnuje DPH, vyberte „{{inclusive}}“. U ceny před zdaněním zvolte „{{exclusive}}“. Podle potřeby zadejte „{{rate}}“.",
     "category": "Pokud návrh vyhovuje, zvolte tlačítko „Použít kategorii“ s jejím názvem. Pro ruční výběr otevřete „{{choose}}“ nebo „{{another}}“ a zvolte „{{save}}“. Potvrzená kategorie se použije při zaznamenání nebo propojení výdaje.",
-    "categoryRetry": "Pokud není vhodný návrh, zvolte kategorii ručně pomocí „{{choose}}“. Pokud tým nemá kategorie výdajů, použijte „{{add}}“ a vytvořte kategorii v části „{{preferences}}“.",
-    "categoryWhere": "Otevřete uloženou účtenku v části „{{receipts}}“. V části „{{category}}“ zkontrolujte návrh nebo zvolte kategorii ručně a ruční volbu potvrďte pomocí „{{save}}“.",
+    "categorySuggest": "Je-li tlačítko dostupné, přečte uložený originál a navrhne kategorii k potvrzení. Vlastní kategorii vyberete přes „{{choose}}“.",
+    "categoryRetry": "Pokud model týmu neumí přečíst obrázek nebo chybí vhodný návrh, otevřete „{{choose}}“, vyberte kategorii a zvolte „{{save}}“. Pokud tým nemá kategorie výdajů, použijte „{{add}}“ a vytvořte kategorii v části „{{preferences}}“.",
+    "categoryWhere": "Otevřete uloženou účtenku v části „{{receipts}}“. V části „{{category}}“ použijte „{{suggest}}“, je-li dostupné, nebo zvolte kategorii ručně a potvrďte ji pomocí „{{save}}“.",
     "categoryChange": "Vyberte novou kategorii a zvolte „{{save}}“. Pokud je výdaj rozdělen mezi kategorie, otevřete jeho transakci a použijte „{{edit}}“."
   },
   "suppliers": {

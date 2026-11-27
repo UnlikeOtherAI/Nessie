@@ -87,8 +87,9 @@
     "download": "Speichert die Originaldatei.",
     "priceBasis": "Wählen Sie „{{inclusive}}“, wenn der aufgedruckte Stückpreis die MwSt. enthält, sonst „{{exclusive}}“. Geben Sie bei Bedarf „{{rate}}“ ein.",
     "category": "Wenn der Vorschlag passt, wählen Sie die Schaltfläche mit dem Namen der Kategorie und „übernehmen“. Für die manuelle Auswahl öffnen Sie „{{choose}}“ oder „{{another}}“ und wählen Sie „{{save}}“. Die bestätigte Kategorie wird beim Erfassen oder Verknüpfen der Ausgabe verwendet.",
-    "categoryRetry": "Falls kein passender Vorschlag vorliegt, wählen Sie mit „{{choose}}“ manuell. Falls das Team keine Ausgabenkategorien hat, öffnen Sie „{{add}}“, um unter „{{preferences}}“ eine Kategorie anzulegen.",
-    "categoryWhere": "Öffnen Sie den gespeicherten Beleg unter „{{receipts}}“. Prüfen Sie den Vorschlag oder wählen Sie unter „{{category}}“ manuell. Bestätigen Sie die manuelle Auswahl mit „{{save}}“.",
+    "categorySuggest": "Wenn verfügbar, liest die Schaltfläche das gespeicherte Original und schlägt eine Kategorie zum Bestätigen vor. Mit „{{choose}}“ wählen Sie selbst eine Kategorie.",
+    "categoryRetry": "Wenn das Modell des Teams das Bild nicht lesen kann oder kein Vorschlag passt, öffnen Sie „{{choose}}“, wählen eine Kategorie und bestätigen mit „{{save}}“. Falls das Team keine Ausgabenkategorien hat, legen Sie über „{{add}}“ unter „{{preferences}}“ eine an.",
+    "categoryWhere": "Öffnen Sie den gespeicherten Beleg unter „{{receipts}}“. Wählen Sie unter „{{category}}“ die Schaltfläche „{{suggest}}“, sofern verfügbar, oder wählen Sie selbst eine Kategorie und bestätigen Sie mit „{{save}}“.",
     "categoryChange": "Wählen Sie eine neue Kategorie und wählen Sie „{{save}}“. Falls die Ausgabe auf mehrere Kategorien aufgeteilt ist, öffnen Sie die Transaktion und verwenden Sie „{{edit}}“."
   },
   "suppliers": {
