@@ -98,6 +98,7 @@
     ]
   },
   "financeCashReports": {
+    "text": ["Nya exporter innehåller periodens ingående och utgående kassasaldo. Motbokningar använder växelkursen för den ursprungliga postens datum. Bryttiden för fordringar följer rapportens tidszon."],
     "title": "Granska kassarapporter och frys en revisorsexport",
     "steps": [
       "Under <strong>Ekonomi</strong> hittar du <strong>Kassasaldon</strong> och väljer <strong>Rapporter</strong>. Ange <strong>Från</strong> och <strong>Till</strong>, välj eventuellt en rapporteringsvaluta och välj <strong>Tillämpa period</strong>.",
@@ -108,6 +109,12 @@
     "after": [
       "Exporten innehåller uppgifter om kontoutdrag som slutar i den valda perioden och länkar till originalen. Den innehåller kundfordringar och leverantörsfakturor till och med slutdatumet, när sådana finns tillgängliga. Exporten listar de avsnitt som den inte kunde ta med. För att ladda ner en sparad export med kundfordringar behöver du åtkomst till dessa poster.",
       "För ett team med registrerade kundfordringar kan du frysa en export innan du lägger till ett kassakonto. Du behöver behörighet att visa och skapa kassaposter och läsa teamets kundfordringar."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Bokföringsrapporter",
+    "text": [
+      "Öppna Ekonomi → Rapporter → Bokföringsrapporter och välj period. Öppna ett konto för att se verifikationerna bakom saldot. Rapporterna och nedladdningarna omfattar bokförda poster till och med det visade löpnumret."
     ]
   },
   "financeReporting": {
@@ -360,7 +367,8 @@
   "financeGeneralLedger": {
     "title": "Huvudbok",
     "text": [
-      "Öppna <strong>Finance › General ledger</strong> och välj valuta och startdatum. Lägg till konton och bokför ingående balanser på det datumet. Granska sparade poster och växelkurser före bokföring, återför vid behov och stäng den granskade perioden."
+      "Öppna <strong>Finance › General ledger</strong> och välj valuta och startdatum. Lägg till konton och bokför ingående balanser på det datumet. Granska sparade poster och växelkurser före bokföring, återför vid behov och stäng den granskade perioden.",
+      "Granska programmens förslag i huvudboken. Kontrollera obokförda underlag före stängning och bokför senare korrigeringar i en öppen period."
     ]
   }
 }

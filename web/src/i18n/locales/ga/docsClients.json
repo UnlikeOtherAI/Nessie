@@ -98,6 +98,7 @@
     ]
   },
   "financeCashReports": {
+    "text": ["Cuimsíonn easpórtálacha nua iarmhéideanna airgid ag tús agus ag deireadh na tréimhse. Úsáideann aisiompuithe an ráta malairte ar dháta na buniontrála. Leanann scoithphointe na suimeanna infhaighte crios ama na tuairisce."],
     "title": "Athbhreithnigh tuarascálacha airgid agus reoigh easpórtáil chuntasóra",
     "steps": [
       "I <strong>Airgeadas</strong>, aimsigh <strong>Iarmhéideanna airgid</strong> agus roghnaigh <strong>Tuairiscí</strong>. Socraigh <strong>Ó</strong> agus <strong>Go</strong>, roghnaigh airgeadra tuairiscithe más mian leat, agus roghnaigh <strong>Cuir an tréimhse i bhfeidhm</strong>.",
@@ -108,6 +109,12 @@
     "after": [
       "Cuimsíonn an t-easpórt sonraí ráitis bhainc a chríochnaíonn laistigh den tréimhse roghnaithe, agus naisc chuig a mbunchóipeanna. Cuimsíonn sé fáltais agus billí soláthraithe suas go dtí an dáta deiridh, nuair a bhíonn siad ar fáil. Liostaíonn an t-easpórt aon roinn nach raibh sé in ann a chur san áireamh. Chun easpórt sábháilte ina bhfuil fáltais a íoslódáil, ní mór duit rochtain ar na taifeadtaí sin.",
       "Má tá cuntais infhaighte taifeadta ag d’fhoireann, is féidir leat cóip sheasta den easpórtáil a shábháil sula gcuireann tú cuntas airgid leis. Teastaíonn cead uait chun taifid airgid a fheiceáil agus a chruthú, agus chun cuntais infhaighte na foirne a léamh."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Ráitis chuntasaíochta",
+    "text": [
+      "Oscail Airgeadas → Tuairiscí → Ráitis chuntasaíochta agus roghnaigh tréimhse. Oscail cuntas chun na hiontrálacha taobh thiar dá iarmhéid a fheiceáil. Cuimsíonn na ráitis agus na híoslódálacha na hiontrálacha postáilte suas go dtí an uimhir sheichimh a thaispeántar."
     ]
   },
   "financeReporting": {
@@ -360,7 +367,8 @@
   "financeGeneralLedger": {
     "title": "Mórleabhar ginearálta",
     "text": [
-      "Oscail <strong>Finance › General ledger</strong> agus roghnaigh airgeadra agus dáta tosaithe. Cuir cuntais leis agus postáil na hiarmhéideanna tosaigh ar an dáta sin. Seiceáil na taifid agus na rátaí malairte sula bpostálann tú. Aisiompaigh iontrálacha de réir mar is gá agus dún an tréimhse a ndearnadh athbhreithniú uirthi."
+      "Oscail <strong>Finance › General ledger</strong> agus roghnaigh airgeadra agus dáta tosaithe. Cuir cuntais leis agus postáil na hiarmhéideanna tosaigh ar an dáta sin. Seiceáil na taifid agus na rátaí malairte sula bpostálann tú. Aisiompaigh iontrálacha de réir mar is gá agus dún an tréimhse a ndearnadh athbhreithniú uirthi.",
+      "Déan athbhreithniú ar mholtaí ó chláir sa mhórleabhar ginearálta. Seiceáil taifid foinse nár postáladh roimh an dúnadh agus taifead aon choigeartú níos déanaí i dtréimhse oscailte."
     ]
   }
 }

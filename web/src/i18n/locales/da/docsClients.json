@@ -98,6 +98,7 @@
     ]
   },
   "financeCashReports": {
+    "text": ["Nye eksporter indeholder primo- og ultimosaldi for perioden. Tilbageførsler bruger kursen fra den oprindelige posterings dato. Tilgodehavender afgrænses efter rapportens tidszone."],
     "title": "Gennemgå likviditetsrapporter og frys en eksport til revisor",
     "steps": [
       "Under <strong>Økonomi</strong> finder du <strong>Likvide saldi</strong> og vælger <strong>Rapporter</strong>. Angiv <strong>Fra</strong> og <strong>Til</strong>, vælg eventuelt en rapporteringsvaluta, og vælg <strong>Anvend periode</strong>.",
@@ -108,6 +109,12 @@
     "after": [
       "Eksporten indeholder oplysninger om kontoudtog, der slutter i den valgte periode, samt links til originalerne. Den omfatter tilgodehavender og leverandørfakturaer frem til slutdatoen, når de er tilgængelige. Eksporten viser de afsnit, den ikke kunne medtage. For at downloade en gemt eksport med tilgodehavender skal du have adgang til disse poster.",
       "For et team med registrerede tilgodehavender kan du gemme en eksport, før du tilføjer en kontantkonto. Du skal have tilladelse til at se og oprette bogføringsposter for kontanter og til at læse teamets tilgodehavender."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Regnskabsopgørelser",
+    "text": [
+      "Åbn Finans → Rapporter → Regnskabsopgørelser, og vælg en periode. Åbn en konto for at se posteringerne bag saldoen. Opgørelser og downloadede filer omfatter bogførte posteringer frem til det viste løbenummer."
     ]
   },
   "financeReporting": {
@@ -360,7 +367,8 @@
   "financeGeneralLedger": {
     "title": "Hovedbog",
     "text": [
-      "Åbn <strong>Finance › General ledger</strong>, og vælg valuta og startdato. Tilføj konti, og bogfør startsaldi på den dato. Gennemgå gemte poster og valutakurser, før du bogfører, tilbagefør efter behov, og luk perioden efter gennemgangen."
+      "Åbn <strong>Finance › General ledger</strong>, og vælg valuta og startdato. Tilføj konti, og bogfør startsaldi på den dato. Gennemgå gemte poster og valutakurser, før du bogfører, tilbagefør efter behov, og luk perioden efter gennemgangen.",
+      "Gennemgå forslag fra programmer i hovedbogen. Kontrollér ikke-bogførte bilag før lukning, og bogfør senere reguleringer i en åben periode."
     ]
   }
 }

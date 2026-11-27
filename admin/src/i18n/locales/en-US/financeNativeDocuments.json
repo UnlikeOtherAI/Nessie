@@ -94,15 +94,6 @@
     "unknown": "No committed receipt is visible at this cutoff. The operation may still commit; retain the original attempt.",
     "readOnly": "This checks the original operation only. It does not repeat a financial action or replace its receipt."
   },
-  "help": {
-    "title": "Reading native documents",
-    "history": "Document names, addresses and accepted amounts are historical evidence. This view does not fetch current CRM profiles.",
-    "invoice": "Outstanding means recorded gross less active receipt and credit allocations. Reversed allocations are excluded at the chosen history cutoff.",
-    "credit": "A credit corrects an original invoice. Issuing a credit, allocating it and recording a refund are different steps.",
-    "association": "Reviewed grouping changes where a document is listed. It never transfers the original debt or reusable value to another client.",
-    "delivery": "Preparation, an issuer download and customer availability are different facts. These reads do not establish legal delivery or tax recognition.",
-    "recovery": "A missing or refused receipt read does not undo a committed operation. Keep the original key and use its supported recovery."
-  },
   "disputes": {
     "title": "Recorded disputes",
     "coverage": "Current disputes recorded in Nessie for this invoice.",

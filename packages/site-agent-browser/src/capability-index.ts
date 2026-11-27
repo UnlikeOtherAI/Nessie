@@ -90,6 +90,8 @@ export class WebMcpCapabilityIndex {
   private native = new Map<string, RegisteredPageTool>()
   private local = new Map<string, LocalCapability>()
   private leases = new Map<string, { key: string; definition: string }>()
+  /** References to read-only, page-independent functions: only these outlive a page redraw. */
+  private standing = new Map<string, { fingerprint: string; page: string; local: LocalCapability }>()
   private status: CapabilitySnapshot['capabilityStatus'] = 'ready'
   private revision = 0
   private registryRevision = 0
@@ -100,13 +102,16 @@ export class WebMcpCapabilityIndex {
   private descriptors: PageToolDescriptor[] = []
   private readonly changed = () => {
     this.registryRevision += 1
+    this.standing.clear()
     this.invalidate()
     this.onChange()
     void this.refresh().catch(() => undefined)
   }
 
   constructor(private readonly document: Document, private readonly onChange: () => void,
-    private readonly roots: () => readonly Element[] = () => [document.documentElement]) {
+    private readonly roots: () => readonly Element[] = () => [document.documentElement],
+    /** The caller's page epoch. A reference outliving redraws never outlives the page it was observed on. */
+    private readonly page: () => string = () => '') {
     this.context = (document as Document & { modelContext?: PageModelContext }).modelContext
     this.context?.addEventListener?.('toolchange', this.changed)
     this.document.addEventListener?.(SITE_AGENT_CAPABILITIES_CHANGED, this.changed)
@@ -173,6 +178,7 @@ export class WebMcpCapabilityIndex {
     this.status = status; this.definitions = definitions
     if (before !== after) {
       this.registryRevision += 1
+      this.standing.clear()
       if (this.current) { this.invalidate(); this.onChange() }
     }
   }
@@ -196,10 +202,15 @@ export class WebMcpCapabilityIndex {
       native: this.definitions, controls: this.controls })
     if (this.disposed || revision !== this.revision) throw new Error('stale_capabilities')
     this.leases.clear()
+    this.standing.clear()
     const capabilities = this.entries.map(({ key, definition }) => {
       const ref = `t-${crypto.randomUUID()}`
       this.leases.set(ref, { key, definition: canonicalCapabilityJson(definition) })
-      const registration = this.local.get(key)?.registration
+      const local = this.local.get(key)
+      if (local?.definition.pageIndependent === true && local.definition.annotations?.readOnlyHint === true) {
+        this.standing.set(ref, { fingerprint: capabilityFingerprint, page: this.page(), local })
+      }
+      const registration = local?.registration
       return { ref, ...definition, ...(registration ? { scope: { ref: `s-${registration.id}`,
         name: siteAgentControlName(registration.root).replace(/\s+/g, ' ').trim().slice(0, 160) } } : {}) }
     })
@@ -209,6 +220,7 @@ export class WebMcpCapabilityIndex {
 
   /** Retain only an unchanged application while its assistant closes; registry or business DOM changes still refuse. */
   retain(ref: string, expected: string): (() => boolean) | null {
+    if (this.standingFor(ref, expected)) return () => Boolean(this.standingFor(ref, expected))
     const lease = this.leases.get(ref)
     const observed = this.current
     if (!lease || !observed || observed.capabilityFingerprint !== expected) return null
@@ -234,8 +246,29 @@ export class WebMcpCapabilityIndex {
     }
   }
 
+  private standingFor(ref: string, expected: string): LocalCapability | null {
+    const found = this.standing.get(ref)
+    return !this.disposed && found?.fingerprint === expected && found.page === this.page()
+      && this.localAvailable(found.local.registration) ? found.local : null
+  }
+
+  private acceptable(schema: Record<string, unknown>, args: Record<string, unknown>): boolean {
+    try { if (bytes(canonicalCapabilityJson(args)) > 16_000) return false }
+    catch { return false }
+    return validateSiteAgentCapabilityInput(schema, args)
+  }
+
   async execute(ref: string, expected: string, args: Record<string, unknown>,
     signal?: AbortSignal): Promise<SiteAgentResult> {
+    const independent = this.standingFor(ref, expected)
+    if (independent) {
+      if (!this.acceptable(independent.definition.inputSchema, args)) {
+        return { status: 'failed', error: 'invalid_arguments' }
+      }
+      this.standing.delete(ref)
+      this.leases.clear()
+      return this.dispatch(args, signal, independent)
+    }
     const lease = this.leases.get(ref)
     const observed = this.current
     const revision = this.revision
@@ -265,8 +298,13 @@ export class WebMcpCapabilityIndex {
     if (!validateSiteAgentCapabilityInput(definition.inputSchema, args)) {
       return { status: 'failed', error: 'invalid_arguments' }
     }
-    // The browser mediates the already registered callback. No eval, URL, hidden API, or remote registry is accepted.
     this.leases.clear()
+    return this.dispatch(args, signal, local, tool)
+  }
+
+  /** The browser mediates the already registered callback. No eval, URL, hidden API, or remote registry is accepted. */
+  private async dispatch(args: Record<string, unknown>, signal: AbortSignal | undefined,
+    local: LocalCapability | undefined, tool?: RegisteredPageTool): Promise<SiteAgentResult> {
     try {
       const options = { signal: AbortSignal.any([signal ?? new AbortController().signal,
         local?.registration.signal ?? new AbortController().signal, AbortSignal.timeout(15_000)]) }
@@ -278,7 +316,7 @@ export class WebMcpCapabilityIndex {
   }
 
   dispose(): void {
-    this.disposed = true; this.invalidate(); this.native.clear(); this.local.clear()
+    this.disposed = true; this.invalidate(); this.native.clear(); this.local.clear(); this.standing.clear()
     this.definitions = []; this.entries = []
     this.context?.removeEventListener?.('toolchange', this.changed)
     this.document.removeEventListener?.(SITE_AGENT_CAPABILITIES_CHANGED, this.changed)

@@ -108,12 +108,6 @@
     "retentionUnavailable": "Eine Erfassung mit Anhang ist nicht verfügbar, da die Originalquelle noch nicht aufbewahrt werden kann. Ihre Auswahl bleibt erhalten; kein manueller Ersatz wurde vorgenommen.",
     "reviewUnavailable": "Die aktuellen Quelldaten konnten nicht geprüft werden. Stellen Sie den CRM- oder Quellenzugriff wieder her und prüfen Sie erneut. Ihre Eingaben bleiben erhalten."
   },
-  "help": {
-    "title": "Zahlungseingänge, Gutschriften und Rechnungen",
-    "access": "Der Finance-Zugriff bestimmt verfügbare Einträge und Aktionen. Ein CRM-Link liefert einen Parteienverweis und gewährt keinen Finance-Zugriff.",
-    "flow": "Erfassen Sie zuerst die beobachtete Transaktion und ordnen Sie sie dann ausdrücklich zu. Heben Sie fehlerhafte Zuordnungen vollständig auf und prüfen Sie eine neue. Eine Erstattung erfasst bereits zurückgezahltes Geld.",
-    "recovery": "Nutzen Sie bei verlorener Antwort Ursprüngliches Ergebnis prüfen. Die Wiederherstellung liest den ursprünglichen Beleg, ohne einen weiteren Finanzeintrag anzulegen."
-  },
   "originalAttempt": "Ursprünglich gespeicherter Versuch",
   "readOnlyIntro": "Prüfen Sie erfasste Zahlungseingänge und deren Zuordnungsverlauf.",
   "openDebtor": "Ursprünglichen Schuldner öffnen",

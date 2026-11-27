@@ -94,15 +94,6 @@
     "unknown": "Nessuna ricevuta confermata è visibile a questa data limite. L’operazione può ancora essere confermata; conserva il tentativo originale.",
     "readOnly": "Si verifica solo l’operazione originale. Non si ripete un’azione finanziaria e non si sostituisce la ricevuta."
   },
-  "help": {
-    "title": "Leggere i documenti nativi",
-    "history": "Nomi, indirizzi e importi accettati del documento sono dati storici. Questa vista non carica i profili CRM attuali.",
-    "invoice": "Il dovuto è il lordo registrato meno le allocazioni attive di incassi e crediti. Le allocazioni stornate sono escluse alla data limite scelta.",
-    "credit": "Una nota di credito rettifica una fattura originale. Emettere il credito, allocarlo e registrare un rimborso sono passaggi diversi.",
-    "association": "Il raggruppamento verificato cambia dove compare un documento nell’elenco. Non trasferisce mai il debito originale o il valore utilizzabile a un altro cliente.",
-    "delivery": "Preparazione, download dell’emittente e disponibilità per il cliente sono fatti distinti. Queste letture non provano la consegna legale né il riconoscimento fiscale.",
-    "recovery": "Una lettura della ricevuta mancante o rifiutata non annulla un’operazione confermata. Conserva la chiave originale e usa il recupero supportato."
-  },
   "disputes": {
     "title": "Contestazioni registrate",
     "coverage": "Contestazioni attualmente registrate in Nessie per questa fattura.",
