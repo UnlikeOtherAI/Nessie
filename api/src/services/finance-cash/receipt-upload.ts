@@ -11,6 +11,7 @@ import { FinanceCashError, receiptBytes } from './values.js'
 
 export type CashReceiptUpload = Extract<FinanceCashCommand, { action: 'receipt' }>
 type Details = Awaited<ReturnType<typeof receiptDetails>>
+const WRITE_TIMEOUT_MS = 30_000
 class AlreadyKept extends Error {}
 
 /**
@@ -53,7 +54,7 @@ export async function uploadCashReceipt(db: PrismaClient, files: FileService, ac
     const { book, receiptId } = await find(tx)
     if (receiptId) await closeCashCommand(tx, accesses, book, key, inputHash, receiptId)
     return receiptId
-  }, { timeout: 30000 })
+  }, { timeout: WRITE_TIMEOUT_MS })
   const earlier = await saved()
   if (earlier) return { key, resultId: earlier }
   let resultId = ''
@@ -61,6 +62,7 @@ export async function uploadCashReceipt(db: PrismaClient, files: FileService, ac
     await files.store({ organizationId, uploaderId: null, scope: { teamId },
       attribution: { ...attributionFromActorContext(actor), teamId, userId: sponsorUserId },
       filename: command.filename, mime: command.mime, body: Readable.from([original]), computeDigest: true,
+      admissionTimeoutMs: WRITE_TIMEOUT_MS,
       onStored: async (tx, attachment, written) => {
         const writer = tx as Prisma.TransactionClient
         const { book, receiptId, details } = await find(writer)
