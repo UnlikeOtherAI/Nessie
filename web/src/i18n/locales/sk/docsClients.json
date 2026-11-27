@@ -145,6 +145,7 @@
       "V časti <strong>Financie</strong> › <strong>Zaznamenané prijaté platby a vrátenia</strong> zvoľte <strong>Zaznamenať prijaté peniaze</strong> pre peniaze, ktoré už boli prijaté. Zadajte pôvodného dlžníka, sumu, menu a dátum a určte pôvodný výpis alebo doklad. Skontrolujte záznam a potvrďte ho.",
       "Otvorte príjem a zvoľte <strong>Priradiť k faktúre</strong>. Vyberte vystavenú faktúru a sumu. Ak chcete opraviť priradenie, zvoľte <strong>Stornovať úplné priradenie</strong> a v prípade potreby vytvorte nové priradenie. Na zaznamenanie už vrátených peňazí z nepriradenej sumy použite <strong>Zaznamenať zistené vrátenie</strong>.",
       "Otvorte vystavenú faktúru v časti <strong>Faktúry</strong>. Zvoľte <strong>Zaznamenať spor</strong> a uveďte sumu, dátum, dôvod a zdroj. Keď je spor vyriešený, zvoľte <strong>Vyriešiť spor</strong> a zaznamenajte dátum vyriešenia, dôvod a zdroj.",
+      "V časti <strong>Financie</strong> › <strong>Zaznamenané prijaté platby a vrátenia</strong> skontrolujte čakajúce žiadosti o zaznamenanie prijatých peňazí, priradenie platby alebo dobropisu k faktúre, úplné zrušenie priradenia alebo zápis už uskutočneného vrátenia peňazí. Overte dlžníka, sumu a dátum, potom žiadosť potvrďte alebo zamietnite. Ak sa účtovné záznamy zmenili, vyžiadajte si novú kontrolu.",
       "<strong>Zmluvný harmonogram</strong> v časti <strong>Financie</strong> využíva zaznamenané splatnosti, priradenia a spory a zobrazuje, čo je splatné. Zobrazuje dohodnuté dátumy a sumy."
     ]
   },

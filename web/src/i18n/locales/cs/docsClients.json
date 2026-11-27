@@ -145,6 +145,7 @@
       "Na stránce <strong>Finance</strong> › <strong>Evidované příjmy a vratky</strong> zvolte <strong>Zaznamenat přijaté peníze</strong> u peněz, které už byly přijaty. Zadejte původního dlužníka, částku, měnu a datum a uveďte původní výpis nebo doklad o příjmu. Zkontrolujte záznam a potvrďte jej.",
       "Otevřete doklad o příjmu a zvolte <strong>Přiřadit k faktuře</strong>. Vyberte vystavenou fakturu a částku. Chcete-li opravit přiřazení, zvolte <strong>Zrušit celé přiřazení</strong> a případně proveďte nové přiřazení. Pro peníze vrácené dříve z nepřiřazené částky použijte <strong>Zaznamenat provedené vrácení</strong>.",
       "Na stránce <strong>Faktury</strong> otevřete vystavenou fakturu. Zvolte <strong>Zaznamenat spor</strong>, zadejte částku, datum, důvod a zdroj. Až bude spor vyřešen, zvolte <strong>Uzavřít spor</strong> a zaznamenejte datum vyřešení, důvod a zdroj.",
+      "V nabídce <strong>Finance</strong> › <strong>Evidované příjmy a vratky</strong> zkontrolujte čekající žádosti o zápis přijatých peněz, přiřazení platby nebo dobropisu k faktuře, úplné zrušení přiřazení nebo zápis již provedeného vrácení peněz. Ověřte dlužníka, částku a datum, pak žádost potvrďte nebo zamítněte. Pokud se účetní záznamy změnily, vyžádejte si novou kontrolu.",
       "Přehled <strong>Smluvní splatnosti</strong> na stránce <strong>Finance</strong> využívá zaznamenané splatnosti, přiřazení a spory k zobrazení toho, co je splatné. Zobrazuje dohodnuté termíny a částky."
     ]
   },

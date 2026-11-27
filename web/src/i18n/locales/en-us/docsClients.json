@@ -145,6 +145,7 @@
       "In <strong>Finance</strong> › <strong>Recorded receipts and refunds</strong>, choose <strong>Record received money</strong> for money already received. Enter the original debtor, amount, currency, and date, and identify the original statement or receipt. Review and confirm the record.",
       "Open the receipt and choose <strong>Allocate to an invoice</strong>. Select the issued invoice and amount. To correct an allocation, choose <strong>Reverse full allocation</strong>, then make a new allocation if needed. Use <strong>Record an observed refund</strong> for previously returned money from the unapplied amount.",
       "Open an issued invoice in <strong>Invoices</strong>. Choose <strong>Record dispute</strong> and give the amount, date, reason, and source. When the dispute is settled, choose <strong>Resolve dispute</strong> and record the resolution date, reason, and source.",
+      "In <strong>Finance</strong> › <strong>Recorded receipts and refunds</strong>, review pending requests to record received money, apply a payment or credit to an invoice, reverse a full allocation or record a refund that has already happened. Check the debtor, amount and date, then confirm or decline. If the ledger has changed, request a fresh review.",
       "The <strong>Contractual schedule</strong> in <strong>Finance</strong> uses recorded due dates, allocations, and disputes to show what is due. It shows agreed dates and amounts."
     ]
   },
