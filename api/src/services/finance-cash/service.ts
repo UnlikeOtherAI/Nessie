@@ -30,7 +30,7 @@ async function apply(
       data: { bookId, name: command.name, reference: command.reference },
     })).id
     case 'receipt': case 'editReceipt': case 'postReceipt': case 'voidReceipt': case 'setReceiptLines':
-    case 'matchReceipt': case 'detachReceipt':
+    case 'matchReceipt': case 'detachReceipt': case 'categoriseReceipt':
       return applyCashReceipt(tx, bookId, command, key, actorId)
     case 'entry':
       if (command.receiptId && command.categoryId) throw new FinanceCashError('invalid')

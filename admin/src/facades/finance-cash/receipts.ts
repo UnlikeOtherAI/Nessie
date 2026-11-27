@@ -131,6 +131,10 @@ export function cashReceiptHistory(receipt: FinanceCashReceiptDetail, locale: st
         value: event.previous.rows.map(line => line.description + ' · ' + formatNativeSummaryAmount(line.grossAmount, locale)).join('\n'),
       }] : []),
       ...(event.kind === 'edited' ? cashReceiptFacts(event.previous, locale, t) : []),
+      ...(event.kind === 'categorised' ? [{ label: t('cashLabels.category'),
+        value: event.category?.name ?? t('cashLabels.uncategorized') }] : []),
+      ...(event.kind === 'categorised' && event.suggested ? [{ label: t('cash.receiptCategory.source'),
+        value: t('cash.receiptCategory.fromSuggestion') }] : []),
     ],
   }))
 }

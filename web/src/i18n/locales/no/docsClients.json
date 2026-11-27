@@ -43,7 +43,8 @@
       "For å korrigere en bokført kvittering fjerner du først eventuell kobling til kontoutskriften fra transaksjonen. Åpne kvitteringen, velg <strong>Annuller kvittering</strong>, og oppgi årsak og korrigeringsdato. Originalen og korrigeringen blir værende i <strong>Kvitteringshistorikk</strong>."
     ],
     "after": [
-      "For å spesifisere en ikke-bokført kvittering, åpne <strong>Linjer</strong> og velg <strong>Legg til kvitteringslinje</strong> eller <strong>Rediger linjer</strong>. Kontroller at linjene summerer seg til det lagrede kvitteringsbeløpet før du bokfører eller kobler kvitteringen. Hvis samme fil allerede er arkivert, velg <strong>Åpne arkivert kvittering</strong> for å åpne originalen og kontrollere opplysningene."
+      "For å spesifisere en ikke-bokført kvittering, åpne <strong>Linjer</strong> og velg <strong>Legg til kvitteringslinje</strong> eller <strong>Rediger linjer</strong>. Kontroller at linjene summerer seg til det lagrede kvitteringsbeløpet før du bokfører eller kobler kvitteringen. Hvis samme fil allerede er arkivert, velg <strong>Åpne arkivert kvittering</strong> for å åpne originalen og kontrollere opplysningene.",
+      "Når du åpner en kvittering uten kategori, leser Nessie den med teamets AI-modell og foreslår en av utgiftskategoriene dine. Sammenlign forslaget med originalen, og godta det eller velg en annen kategori. Kategorien legges på utgiften når du registrerer eller kobler den. Legg først til utgiftskategorier under <strong>Økonomi</strong> › <strong>Innstillinger</strong>. Hvis filen ikke kan leses, eller ingen AI-modell er tilgjengelig, velger du kategorien selv."
     ]
   },
   "financeReceiptMatching": {

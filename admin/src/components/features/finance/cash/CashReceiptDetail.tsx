@@ -20,6 +20,7 @@ import { Icon } from '../../../primitives/icons'
 import { PageBody, PageFooter, Section } from '../../../shared/PageBody'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
+import { CashReceiptCategory } from './CashReceiptCategory'
 import { CashReceiptLines } from './CashReceiptLines'
 import { CashReceiptDetach, CashReceiptMatching } from './CashReceiptMatching'
 import { CashForm } from './CashForm'
@@ -121,6 +122,8 @@ export function CashReceiptDetail({ id }: { id: string }) {
           </div>
         </Section>
       </> : null}
+      <CashReceiptCategory key={'category:' + identity + id} id={id} receipt={!editor && !reviewing ? detail : undefined}
+        canUse={query.canUse} onSaved={refresh} />
       <CashReceiptLines key={identity + id} id={id} receipt={!editor && !reviewing ? detail : undefined}
         canUse={query.canUse} onSaved={refresh} />
       {detail && !editor && !reviewing ? <>

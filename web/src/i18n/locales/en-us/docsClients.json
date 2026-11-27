@@ -43,7 +43,8 @@
       "To correct a posted receipt, remove any bank statement match from its transaction first. Open the receipt, choose <strong>Void receipt</strong> and give a reason and correction date. The original and the correction stay in <strong>Receipt history</strong>."
     ],
     "after": [
-      "To itemize an unposted receipt, open <strong>Line items</strong> and choose <strong>Add receipt line</strong> or <strong>Edit lines</strong>. Check that the lines add up to the saved receipt amount before you record or link it. If the same file was already kept, choose <strong>Open kept receipt</strong> to open the original and check its details."
+      "To itemize an unposted receipt, open <strong>Line items</strong> and choose <strong>Add receipt line</strong> or <strong>Edit lines</strong>. Check that the lines add up to the saved receipt amount before you record or link it. If the same file was already kept, choose <strong>Open kept receipt</strong> to open the original and check its details.",
+      "When you open an uncategorized receipt, Nessie reads it with your team’s AI model and suggests one of your expense categories. Check the suggestion against the original, then accept it or choose another category. The category is applied to the expense when you record or link it. Add expense categories first in <strong>Finance</strong> › <strong>Preferences</strong>. If the file cannot be read or no AI model is available, choose the category yourself."
     ]
   },
   "financeReceiptMatching": {

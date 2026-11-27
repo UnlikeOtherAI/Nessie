@@ -43,7 +43,8 @@
       "Para corrigir um recibo já lançado, remova primeiro qualquer associação ao extrato bancário na respetiva transação. Abra o recibo, escolha <strong>Anular recibo</strong> e indique o motivo e a data da correção. O original e a correção ficam em <strong>Histórico de recibos</strong>."
     ],
     "after": [
-      "Para detalhar um recibo não lançado, abra <strong>Linhas de itens</strong> e escolha <strong>Adicionar linha de recibo</strong> ou <strong>Editar linhas</strong>. Confirme que as linhas somam o valor do recibo guardado antes de o registar ou associar. Se o mesmo ficheiro já tiver sido guardado, escolha <strong>Abrir recibo guardado</strong> para abrir o original e verificar os respetivos dados."
+      "Para detalhar um recibo não lançado, abra <strong>Linhas de itens</strong> e escolha <strong>Adicionar linha de recibo</strong> ou <strong>Editar linhas</strong>. Confirme que as linhas somam o valor do recibo guardado antes de o registar ou associar. Se o mesmo ficheiro já tiver sido guardado, escolha <strong>Abrir recibo guardado</strong> para abrir o original e verificar os respetivos dados.",
+      "Ao abrir um recibo sem categoria, o Nessie lê-o com o modelo de IA da sua equipa e sugere uma das suas categorias de despesa. Compare a sugestão com o original e aceite-a ou escolha outra categoria. A categoria é aplicada à despesa quando a regista ou associa. Adicione primeiro categorias de despesa em <strong>Finanças</strong> › <strong>Preferências</strong>. Se o ficheiro não puder ser lido ou não houver um modelo de IA disponível, escolha a categoria manualmente."
     ]
   },
   "financeReceiptMatching": {

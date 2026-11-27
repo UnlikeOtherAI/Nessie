@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "title": "Get a suggested expense category for team receipts",
+  "changes": [
+    "Opening an uncategorised receipt in Finance asks the team's AI model to read it and suggest one of the active expense categories.",
+    "Accept the suggestion, choose another category or remove it. The choice is applied to the expense when it is recorded or linked, and joins the receipt history.",
+    "The receipt shows when the amount or date read from the file differs from what was entered.",
+    "A receipt that cannot be read, a missing AI model and a model that cannot read pictures each say so and leave the category to choose by hand.",
+    "A wrong or oversized upload now says to choose a PDF, JPEG or PNG file up to 5 MiB."
+  ]
+}

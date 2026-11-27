@@ -43,7 +43,8 @@
       "Pentru a corecta o chitanță contabilizată, înlăturați mai întâi asocierea cu extrasul bancar din tranzacția sa. Deschideți chitanța, alegeți <strong>Anulează chitanța</strong> și indicați motivul și data corecției. Originalul și corecția rămân în <strong>Istoricul chitanțelor</strong>."
     ],
     "after": [
-      "Pentru a detalia o chitanță neînregistrată, deschideți <strong>Poziții</strong> și alegeți <strong>Adăugați linie de chitanță</strong> sau <strong>Editați liniile</strong>. Verificați ca liniile să însumeze suma chitanței salvate înainte de a o înregistra sau lega. Dacă același fișier a fost deja păstrat, alegeți <strong>Deschideți chitanța păstrată</strong> pentru a deschide originalul și a-i verifica detaliile."
+      "Pentru a detalia o chitanță neînregistrată, deschideți <strong>Poziții</strong> și alegeți <strong>Adăugați linie de chitanță</strong> sau <strong>Editați liniile</strong>. Verificați ca liniile să însumeze suma chitanței salvate înainte de a o înregistra sau lega. Dacă același fișier a fost deja păstrat, alegeți <strong>Deschideți chitanța păstrată</strong> pentru a deschide originalul și a-i verifica detaliile.",
+      "Când deschideți un bon fără categorie, Nessie îl citește cu modelul AI al echipei dvs. și sugerează una dintre categoriile dvs. de cheltuieli. Comparați sugestia cu originalul, apoi acceptați-o sau alegeți altă categorie. Categoria se aplică cheltuielii când o înregistrați sau o asociați. Adăugați mai întâi categorii de cheltuieli în <strong>Finanțe</strong> › <strong>Preferințe</strong>. Dacă fișierul nu poate fi citit sau nu este disponibil niciun model AI, alegeți dvs. categoria."
     ]
   },
   "financeReceiptMatching": {
