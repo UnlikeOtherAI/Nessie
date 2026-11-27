@@ -7,6 +7,7 @@
       "Síða umboðsmanns → <strong>Kveikjur</strong>: allt sem vekur þennan umboðsmann, og tímaáætlanir sem hafa þegar keyrt einu sinni birtast undir <strong>Lokið</strong>. <strong>Spyrja … um nýja tímaáætlun</strong> opnar samtalið þitt við umboðsmanninn, sem getur sjálfur sett upp tímaáætlun; <strong>Bæta við kveikju sjálfur</strong> opnar eyðublaðið fyrir hvaða tegund kveikju sem er.",
       "<strong>Stjórnun</strong> → <strong>Sjálfvirkni</strong> → <strong>Tímaáætlanir og kveikjur</strong>: allar kveikjur í teyminu, með síum eftir umboðsmanni, verkefni, gerð og stöðu.",
       "Samtalið þitt við <strong>Persónulega aðstoðarmanninn</strong> → <strong>Kveikjur</strong>: kveikjurnar sem þú setur upp fyrir þinn eigin aðstoðarmann. Aðeins þú sérð þær.",
+      "Í rás skaltu opna <strong>Details</strong> → <strong>Automations</strong> til að sjá hvað hefur verið sett upp fyrir rásina.",
       "Stillingar dálks á verkefnaborði, skjalamappa og tölvupóststillingar pósthólfs bjóða upp á þær kveikjur sem eiga heima þar: breyting á verkmiða, breyting á skjali og tölvupóstur móttekinn."
     ]
   },
@@ -49,8 +50,8 @@
     "title": "Skipuleggðu úr samtali",
     "items": [
       "Biddu hvaða umboðsmann sem er um að gera eitthvað síðar eða endurtekið. Hann spyr um tímabeltið þitt ef hann veit það ekki.",
-      "Biddu hann um að senda nákvæm skilaboð á tilteknum tíma — áminningu, minnisblað til teymisins — og hann vistar skilaboðin orð fyrir orð.",
-      "Spurðu „hvað hefurðu sett á áætlun?“ til að fá lista yfir þær, og biddu hann um að hætta við eina til að stöðva hana. Þær birtast einnig undir kveikjum hans."
+      "Fyrir áminningu eða teymisathugasemd skaltu gefa upp nákvæman texta, áfangastað, tíma og tímabelti. Til dæmis skaltu biðja hann um að birta „Please send your updates“ hér alla föstudaga klukkan 15:00 Europe/London. Allir í sameiginlegri rás fá sömu færslu á sama tíma.",
+      "Spyrðu „what have you scheduled?“ til að skoða vistaðan texta og næstu sendingu. Tímaáætlanirnar birtast líka undir kveikjum umboðsmannsins. Til að breyta orðalagi nákvæmra skilaboða skaltu biðja umboðsmanninn að hætta við þau og vista afleysinguna."
     ]
   },
   "manage": {
@@ -62,6 +63,22 @@
       "Á flipanum <strong>Kveikjur</strong> hjá umboðsmanni birtast virkar kveikjur alltaf allar, fyrir ofan þær sem eru lokið. Listinn yfir lokið er í síðum; skiptu um síður neðst. Í <strong>Sjálfvirkni</strong> sýnir síukosturinn <strong>Lokið</strong> þær fyrir allt teymið.",
       "<strong>Eyða kveikju</strong> fjarlægir hana endanlega. Ekki er hægt að eyða kveikju sem þegar hefur keyrt; gerðu hlé á henni í staðinn.",
       "Þegar áætlun stöðvast af sjálfu sér segir síðan hennar hvers vegna og hvað þú átt að gera. <strong>Veita heimild að nýju</strong> ræsir hana aftur þegar þú hefur lagað orsökina."
+    ]
+  },
+  "history": {
+    "title": "Athugaðu hvers vegna kveikja keyrði eða keyrði ekki",
+    "steps": [
+      "Opnaðu kveikjuna eftir heiti. Fyrir tímaáætlun eða bil skaltu athuga <strong>Next run</strong>. Kveikja getur verið <strong>On</strong> þótt síðasta keyrsla hafi mistekist, svo skoðaðu einnig nýjustu niðurstöðuna.",
+      "Undir <strong>Recent deliveries</strong> skaltu finna tíma og uppruna tilraunarinnar. <strong>Delivered</strong> þýðir að keyrsla hófst. Athugaðu stöðu hennar og áfangastaðssamtalið til að sjá niðurstöðuna. <strong>Failed</strong> á afhendingu þýðir að keyrslan gat ekki hafist. <strong>Skipped</strong> getur þýtt að ekkert hafi verið að gera eða að fyrri keyrsla hafi enn verið í gangi. Lestu ástæðuna við hlið niðurstöðunnar þegar hún birtist.",
+      "Fyrir eldri tilraun skaltu nota <strong>Next page</strong> eða breyta <strong>Items per page</strong>. Ef kveikjan þarfnast athygli skaltu fylgja leiðbeiningunum á síðu hennar áður en þú reynir aftur."
+    ]
+  },
+  "subscriptions": {
+    "title": "Fáðu uppfærslur umboðsmanns í tölvupósti",
+    "steps": [
+      "Á síðu sameiginlegs umboðsmanns skaltu opna <strong>Access</strong> og kveikja á <strong>Email me what it sends</strong>. Rofinn er tiltækur fyrir umboðsmenn sem mega senda áskrifendum tölvupóst.",
+      "Þegar umboðsmaðurinn sendir áskrifendum uppfærslu kemur hún frá eigin netfangi umboðsmannsins. Ef uppfærslan notar efni sem ekki allir áskrifendur geta lesið biður umboðsmaðurinn um yfirferð í samtalinu áður en hann sendir.",
+      "Farðu aftur í <strong>Access</strong> og slökktu á rofanum til að hætta að fá uppfærslur. Hver liðsfélagi stjórnar sinni eigin áskrift."
     ]
   },
   "words": {

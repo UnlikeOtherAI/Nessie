@@ -19,7 +19,7 @@
     "title": "Áður en þú byrjar",
     "items": [
       "Sameiginlegt pósthólf teymisins til að senda úr, tengt undir <strong>Stjórnun</strong> › <strong>Netföng</strong>. Svör fara aftur þangað.",
-      "Tengiliðalisti. Sjá <lists>Tengiliðir og CRM</lists>.",
+      "Tengiliðalisti í völdu teyminu þínu. Sjá <lists>tengiliði og CRM</lists>. Athugaðu að þú getir lesið viðtakendur og sent úr pósthólfinu áður en þú tímasetur herferð.",
       "Póstfangið þitt undir <strong>Fréttabréf</strong> › <strong>Stillingar</strong> › <strong>Sending</strong>. Það er prentað í fótinn á hverjum tölvupósti."
     ]
   },
@@ -135,6 +135,17 @@
       "Ýttu á <strong>Velja mynd</strong> á hverri einingu sem er með mynd. <strong>Þínar myndir</strong> sýnir myndamöppu teymisins, þar sem <strong>Hlaða upp</strong> bætir við nýrri. <strong>Myndir frá Nessie</strong> eru lagermyndir sem þú mátt nota, flokkaðar eftir <strong>Atvinnugrein</strong>."
     ]
   },
+  "resume": {
+    "title": "Haltu áfram með herferð í bið",
+    "steps": [
+      "Opnaðu herferðina undir <strong>Newsletter</strong> › <strong>Campaigns</strong>. Ef veitandinn bað um bið sýnir skýrslan hvenær Nessie reynir aftur. Ef pósthólfið þarf endurtengingu skaltu athuga það undir <strong>Admin</strong> › <strong>Email addresses</strong>.",
+      "Ef skýrslan segir að upphaflega sendingarheimildin sé ekki lengur tiltæk skaltu ýta á <strong>Resume</strong>. Þú þarft aðgang að þeim viðtakendum sem eftir eru og heimild til að senda úr upphaflega pósthólfinu.",
+      "Athugaðu tölvupóst, sendanda og fjölda viðtakenda sem eftir eru í <strong>Resume sending</strong> og ýttu síðan á <strong>Confirm and resume</strong>. Ef yfirferð rennur út skaltu staðfesta aftur. Ef aðgangsathugun mistekst skaltu skrá þig inn aftur ef þarf, athuga aðgang að listanum og pósthólfinu og reyna aftur."
+    ],
+    "after": [
+      "Herferðin heldur áfram með sama tölvupósti. Tölvupóstar sem þegar hafa verið sendir eða eru með óþekkta afhendingarniðurstöðu eru útilokaðir frá nýju tilrauninni."
+    ]
+  },
   "report": {
     "title": "Sjáðu hvernig herferð gekk",
     "text": [
@@ -162,6 +173,17 @@
     ],
     "after": [
       "Sérhver skráning er staðfest með tölvupósti áður en hún telst gild, þannig að enginn er skráður af öðrum sem slær inn netfangið sitt. Flipinn <strong>Skráningar</strong> sýnir hverja þeirra, merkir einnota eða grunsamlegar, og getur sent staðfestinguna aftur."
+    ]
+  },
+  "subscriberAlerts": {
+    "title": "Fáðu tilkynningar um nýja áskrifendur",
+    "steps": [
+      "Opnaðu <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Settings</strong> og finndu <strong>New subscriber alerts</strong>.",
+      "Undir <strong>Tell me by</strong> skaltu velja <strong>Message in Nessie</strong>, <strong>Email</strong> eða <strong>Do not alert me</strong>. Þetta er val þitt fyrir valið teymi. Tilkynningar telja fólk eftir að það staðfestir netfangið sitt.",
+      "Notaðu <strong>How often</strong> til að velja stakar tilkynningar eða samantekt. Fyrir skilaboð í Nessie skaltu nota <strong>Message from</strong> til að velja Persónulega aðstoðarmanninn þinn eða annan umboðsmann sem þú getur spjallað við í þessu teymi."
+    ],
+    "after": [
+      "Ef valinn umboðsmaður verður ótiltækur skaltu velja tiltækan umboðsmann til að halda áfram með skilaboð. Tölvupósttilkynningar bíða eftir tengdu pósthólfi teymisins og halda sjálfkrafa áfram þegar eitt er tiltækt."
     ]
   },
   "contact": {
@@ -193,7 +215,7 @@
       },
       {
         "term": "Í bið",
-        "meaning": "Póstþjónustan þín bað um hlé, eða ekki náðist í pósthólfið. Síðan segir hvenær það heldur áfram."
+        "meaning": "Skýrslan gefur ástæðuna og sýnir annaðhvort hvenær reynt verður aftur eða aðgerðina sem þú þarft að framkvæma."
       },
       {
         "term": "Skilið eftir",
