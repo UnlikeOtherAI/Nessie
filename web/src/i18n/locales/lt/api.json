@@ -1,8 +1,8 @@
 {
   "what": {
     "heading": "Kas yra API",
-    "oneApi": "Nessie turi vieną HTTP API. Administravimo žiniatinklio programa, macOS ir iOS klientai bei Nessie Computer yra įprasti jo klientai, ir nieko, ką jie gali padaryti, nepasiekiama kitu būdu. Tai JSON API, veikiantis Fastify serveryje; tai ne GraphQL, ir jame nėra atskiro „viešo“ poaibio: paveikslas, kurį kviečia jūsų scenarijai, yra tas pats, kurį kviečia produktas.",
-    "versioning": "Kelyje versijos segmento nėra. Kiekvienas maršrutas yra po <code>/api</code>, išskyrus gaunamą MCP galinį tašką <code>POST /mcp</code> ir keletą <code>/.well-known/</code> atradimo dokumentų. Suderinamumas užtikrinamas tik pridedant laukus, todėl klientas, kuris ignoruoja tai, ko neatpažįsta, ir toliau veikia."
+    "oneApi": "Nessie HTTP API grąžina JSON. Integracijoms, kurios prisijungia kaip asmuo, naudokite čia aprašytus maršrutus ir užklausų formatus.",
+    "versioning": "Čia aprašyti HTTP maršrutai naudoja <code>/api</code> be versijos segmento. Nuotoliniai MCP klientai naudoja <code>POST /mcp</code> ir jo aptikimo dokumentus."
   },
   "baseUrl": {
     "heading": "Bazinis URL",
@@ -12,11 +12,11 @@
   "auth": {
     "heading": "Autentifikavimas",
     "intro": "Kiekviena užklausa, išskyrus nedidelį rinkinį tyčia viešų maršrutų, perduoda prieigos žetoną standartiniame antraštės lauke:",
-    "token": "Žetonas yra pasirašytas JWT, sukurtas API. Jis trumpalaikis — pagal numatytuosius nustatymus trisdešimt minučių (<code>NESSIE_AUTH_TOKEN_TTL</code>) — ir tai vienintelis įgaliojimas, kurį paprastas kreipiantis pateikia. <strong>Nessie neturi ilgalaikių asmeninių API raktų.</strong> Jei norite, kad scenarijus kreiptųsi į API, jis prisijungia taip pat, kaip žmogaus naršyklė, ir atnaujina savo žetoną eigoje.",
+    "token": "Po prisijungimo API išduoda trumpalaikį seanso žetoną. Naudokite jį kaip bearer kredencialą ir, kai reikia, atnaujinkite seansą. Nessie skiltyje <strong>Prieigos raktai</strong> saugo įrankių ir integracijų paslaptis. HTTP API prieigai naudokite toliau pateiktą prisijungimo eigą.",
     "getting": {
       "heading": "Kaip gauti žetoną",
       "session": "<code>POST /api/auth/session</code> sukuria sesiją. Ji atsako prieigos žetonu ir kreipiančiojo tapatybe bei nustato atnaujinimo žetoną atskiru slapuku, nepasiekiamu HTTP scenarijams.",
-      "modes": "Tai, kaip įrodote, kas esate, priklauso nuo to, kaip diegiamas egzempliorius. Egzempliorius, veikiantis <code>local</code> režimu, priima el. paštą ir slaptažodį. Egzemplioriuje <code>hosted</code> ar <code>selfHosted</code> prisijungimas slaptažodžiu visiškai atmetamas su <code>403 PASSWORD_AUTH_DISABLED</code>, ir vienintelis įėjimas yra sukonfigūruotas tapatybės teikėjas — todėl paskyra niekada neįgyja antros, silpnesnės tapatybės šalia jo."
+      "modes": "Priglobtuose ir įmonės diegimuose naudokite sukonfigūruotą tapatybės teikėją. Vietiniu režimu el. paštas ir slaptažodis priimami tik vietinei paskyrai organizacijoje, nesusietoje su išorine tapatybe."
     },
     "sso": {
       "heading": "Prisijungimas per tapatybės teikėją",
@@ -27,7 +27,7 @@
     },
     "renewing": {
       "heading": "Sesijos atnaujinimas",
-      "cookie": "Atnaujinimo žetono niekada nėra atsakymo turinyje. Jis nustatomas kaip HTTP slapukas pavadinimu <code>nessie_refresh</code>, apribotas keliu <code>/api/auth</code>, o galiojimo laikas pagal numatytuosius nustatymus — trisdešimt dienų (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Iškvietus <code>POST /api/auth/refresh</code> su tuo slapuku, jis sunaudojamas, išduodamas naujas prieigos žetonas ir vietoj jo nustatomas naujas slapukas — žetonai rotuojami, todėl pavogtas tinka tik tol, kol tikrasis klientas kitą kartą atnaujins.",
+      "cookie": "Atnaujinimo žetonas nustatomas kaip tik HTTP naudojamas <code>nessie_refresh</code> slapukas po <code>/api/auth</code>. Sėkmingas <code>POST /api/auth/refresh</code> sunaudoja slapuką ir išduoda naują prieigos žetoną bei slapuką. Kitam atnaujinimui naudokite naujausią slapuką.",
       "slots": "Naršyklė, prisijungusi prie kelių paskyrų, laiko po vieną tokį slapuką kiekvienam prisijungimui, pavadinimu <slotCookie/>, ir užklausa, kurios ji yra, nurodo antraštės <code>x-nessie-account-slot</code> pagalba. Klientas, kuris tokios antraštės nesiunčia, kalba apie <code>nessie_refresh</code> — tai vienintelis, ko reikia komandinės eilutės klientui.",
       "cookieJar": "Todėl komandinės eilutės klientui reikia slapukų failo. Su <code>curl</code> tai <code>--cookie-jar</code> prisijungimo iškvietime ir <code>--cookie</code> atnaujinimo iškvietime, kaip parodyta toliau pateiktame pavyzdyje."
     },
@@ -39,6 +39,23 @@
       "heading": "Įgaliojimai, kurie nėra sesijos žetonai",
       "body": "Egzistuoja dar du kiti nešiotojo įgaliojimai, ir nė vienas nėra bendrosios paskirties raktas. Balso įrenginio įgaliojimas priimamas tik balso skambučių maršrutuose; agento prieigos įgaliojimas priimamas tik MCP galiniame taške. Pateikus bet kurį iš jų kitur, atsakoma <code>403</code>, nurodant įgaliojimą, o ne bandoma kaip silpnesnė sesija — žr. <mcp>MCP ir prijungti įrankiai</mcp>, kaip išduodamas agento įgaliojimas."
     }
+  },
+  "firstRequest": {
+    "title": "Patikrinkite savo API ryšį",
+    "text": [
+      "Prieš siųsdami žetoną pabandykite viešą sveikatos tikrinimo galinį tašką ir patikrinkite API prieglobą. Įmonės prieglobos atveju pakeiskite ją savo diegimo API priegloba."
+    ],
+    "after": [
+      "Prisijungę iškvieskite <code>GET /api/auth/me</code> su seanso bearer žetonu ir prieš skaitydami ar rašydami komandos duomenis patikrinkite grąžintą tapatybę ir komandą. Bearer žetoną ir atnaujinimo slapuką laikykite privačioje kliento saugykloje. Jei AI programa naudoja MCP, vadovaukitės <mcp>MCP ir prijungti įrankiai</mcp>."
+    ]
+  },
+  "recovery": {
+    "title": "Atkurkite API prieigą",
+    "items": [
+      "Jei užklausoje gaunate <code>TOKEN_EXPIRED</code> arba <code>REFRESH_REAUTH_REQUIRED</code>, vieną kartą pabandykite atnaujinti seansą naudodami dabartinį atnaujinimo slapuką. Išsaugokite pakeistą slapuką ir naudokite naują prieigos žetoną.",
+      "Jei atnaujinant prašoma prisijungti arba seansas atšauktas, pradėkite prisijungimą iš naujo. Jei pašalinta prieiga prie komandos, paprašykite komandos administratoriaus patikrinti jūsų narystę.",
+      "Jei gaunate <code>429 RATE_LIMITED</code>, palaukite <code>Retry-After</code> nurodytą laiką. Kartodami žinutės pateikimą pakartotinai naudokite jos pradinį <code>Idempotency-Key</code>, kad nepaskelbtumėte dublikato."
+    ]
   },
   "envelope": {
     "heading": "Atsakymo apvalkalas",
@@ -87,7 +104,7 @@
   },
   "families": {
     "heading": "Išteklių šeimos",
-    "intro": "Yra gerokai daugiau nei tūkstantis galinių taškų — per daug, kad juos visus išvardytume. Jie grupuojami į šeimas, ir kai žinote šeimos priešdėlį, atskiri maršrutai nuspėjami: kolekcija priešdėlyje, įrašas po juo ir pavadinti veiksmai kaip <code>POST</code> pošakiai.",
+    "intro": "Šie priešdėliai grupuoja susijusius maršrutus. Konkrečiam iškviečiamam maršrutui naudokite dokumentuose aprašytą sutartį.",
     "columns": {
       "family": "Šeima",
       "prefix": "Priešdėlis",
