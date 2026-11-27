@@ -2,8 +2,8 @@
   "address": {
     "heading": "Het adres",
     "intro": "Elke AI-app verbindt met Nessie op één adres:",
-    "summary": "Meer heeft geen van hen nodig. Aanmelden, de app registreren en kiezen wat hij mag doen, gebeurt allemaal in Nessie, op een scherm dat de app benoemt en zegt waar die je naartoe terugstuurt. Je kopieert nooit een sleutel of token.",
-    "apiAddress": "<code>{{apiEndpoint}}</code> is dezelfde server op zijn API-adres, het adres dat Nessie onder Instellingen › Beveiliging toont; beide werken. Draai je Nessie zelf? Gebruik dan je eigen API-adres met <code>/mcp</code> erachter."
+    "summary": "Kopieer dit adres voor een AI-app die externe MCP met OAuth ondersteunt. Nessie opent een scherm voor inloggen en goedkeuren waarop de app staat en waarnaar je terugkeert.",
+    "apiAddress": "Je kunt ook <code>{{apiEndpoint}}</code> gebruiken. Kopieer bij een enterprise-implementatie het serveradres in <strong>Je instellingen › Beveiliging › Nessie MCP</strong>."
   },
   "chatgpt": {
     "steps": [
@@ -11,17 +11,17 @@
       "Noem hem <strong>Nessie</strong>, en vul onder <strong>Verbinding</strong> <code>{{endpoint}}</code> in.",
       "Kies OAuth voor authenticatie. ChatGPT registreert zichzelf bij Nessie; er is verder niets in te vullen.",
       "Bevestig de waarschuwing over aangepaste servers en kies daarna <strong>Maken als plug-in</strong>.",
-      "ChatGPT opent Nessie. Meld je aan als daarom wordt gevraagd, kies wat het mag doen en druk op <strong>Toestaan</strong>."
+      "Installeer Nessie via je plugins en selecteer hem in een gesprek door <code>@</code> te typen. Wanneer ChatGPT Nessie opent, log je desgevraagd in, controleer je wat de app mag doen en kies je <strong>Toestaan</strong>."
     ],
     "plans": "Of je een aangepaste server kunt toevoegen, hangt af van je ChatGPT-abonnement en, in een werkruimte van een bedrijf, van wat de beheerders toestaan. OpenAI verplaatst deze bedieningselementen van tijd tot tijd; zien die er bij jou anders uit, volg dan <openai>de huidige stappen van OpenAI</openai> met het adres hierboven."
   },
   "claude": {
-    "intro": "In claude.ai, de desktopapp of de mobiele app:",
+    "intro": "In Claude op het web of in Claude Desktop:",
     "steps": [
-      "Ga naar <strong>Aanpassen › Connectors</strong> en selecteer <strong>Aangepaste connector toevoegen</strong>.",
-      "Voer <code>{{endpoint}}</code> in als serveradres. Laat de OAuth-client-ID en het geheim leeg.",
-      "Als Claude vraagt hoe het zichzelf moet identificeren, kies dan <strong>Automatisch registreren</strong>.",
-      "Selecteer <strong>Verbinden</strong>. Claude opent Nessie, waar je kiest wat het mag doen en op <strong>Toestaan</strong> drukt."
+      "Kies onder <strong>Aanpassen › Connectors</strong> <strong>Toevoegen</strong> en kies de optie voor een aangepaste webconnector.",
+      "Geef de connector de naam <strong>Nessie</strong>, voer <code>{{endpoint}}</code> in als URL en kies <strong>Doorgaan</strong>.",
+      "Controleer de gedetecteerde instellingen. Kies <strong>Nu inloggen</strong> en <strong>Automatisch registreren</strong> voor de OAuth-client.",
+      "Rond het toevoegen van de connector af. Wanneer Claude Nessie opent, controleer je de toegang en kies je <strong>Toestaan</strong>."
     ],
     "teamPlans": "Bij een Team- of Enterprise-abonnement voegt een eigenaar de connector één keer toe, onder <strong>Organisatie-instellingen › Connectors</strong>, en daarna verbindt elke persoon hem met het eigen Nessie-account. De gids van Anthropic: <anthropic>Een connector toevoegen die niet in de catalogus staat</anthropic>."
   },
@@ -34,10 +34,10 @@
   },
   "decide": {
     "heading": "Wat je beslist wanneer je verbindt",
-    "intro": "De app werkt in Nessie als jij, en bereikt alleen wat jij kunt bereiken. Op het goedkeuringsscherm kies je:",
+    "intro": "Controleer bij <strong>Een programma verbinden</strong> het account, team en retouradres. Ga alleen verder als je de verbinding zojuist in die app bent gestart.",
     "items": [
       "<strong>Wat hij mag doen.</strong> Borden lezen en wijzigen, documenten lezen en als concepten schrijven, Clients lezen, in Clients werken, klanten berichten sturen, de website van je team bedienen, je agents lezen, en agents aanmaken en wijzigen. Klanten berichten sturen, de website bedienen en agents aanmaken en wijzigen staan uit tenzij je ze aanzet. Het publiceren van een document is nooit een recht: de app kan alleen vragen, en jij keurt elk document goed.",
-      "<strong>Welke teams.</strong> Het team waarin je zit, en elk ander team van je organisatie dat je aanvinkt. De app werkt in één team tegelijk en verplaatst nooit iets tussen teams."
+      "<strong>Welke teams.</strong> Begin bij verbindingen met een keuze met je huidige team of selecteer <strong>Al mijn teams</strong>. Daaronder vallen ook teams waarvan je later lid wordt. De app werkt met één team tegelijk en de regels van elk team gelden."
     ],
     "lifetime": "Een verbinding duurt tot je haar intrekt, of tot de app 90 dagen niet gebruikt wordt. Elke keer dat de app haar gebruikt, begint de periode van 90 dagen opnieuw."
   },
@@ -46,7 +46,7 @@
     "items": [
       "<strong>Tickets:</strong> projecten en borden vinden, tickets aanmaken, bewerken en verplaatsen, opmerkingen plaatsen, bestanden bijvoegen, en labels, tickettypen en checklists beheren.",
       "<strong>Documenten:</strong> je kennisruimten lezen, documenten en spreadsheets opstellen en bewerken, en vragen er een te publiceren.",
-      "<strong>Clients:</strong> alles wat je in Clients kunt doen: de inbox voor e-mail, sms, Facebook, Instagram en websitechat, de Outbox, contacten en klantgegevens, outreach, nieuwsbrieven, formulieren, kanalen, telefoonnummers en de bedrijfshandtekening voor e-mail. Een paar stappen blijven altijd bij jou: inloggen op de pagina van een aanbieder, je wachtwoord typen, betalen, een document publiek delen en reageren op een goedkeuringskaart."
+      "<strong>Clients:</strong> lees toegestane klantgesprekken en contacten, beheer gesprekken en lijsten en bereid nieuwsbrieven of outreach voor. Voor klantreacties en outreach-verzendingen is <strong>Klanten berichten</strong> nodig. Nieuwsbrieven verstuurt altijd een persoon."
     ],
     "phoneVerification": "Open de link van je gekoppelde app en voer de sms-code in Nessie in om je telefoonnummer te verifiëren.",
     "start": "Begin een gesprek met zoiets als „toon mijn Nessie-projecten”."
@@ -56,7 +56,7 @@
     "intro": "Een app kan de mailboxen doorzoeken en lezen die je met Nessie hebt verbonden, om vragen te beantwoorden zoals „In welke van mijn inboxen kwam de herziene offerte binnen?”. Open <strong>Clients › Mailboxen</strong> en kies <strong>Set up in Your settings › Security › Nessie MCP</strong>. De app leest geen mail tot je dat toestaat:",
     "items": [
       "<strong>Je vinkt elke mailbox zelf aan.</strong> Vink op het goedkeuringsscherm <strong>Gekozen mailboxen lezen</strong> aan en daarna elke mailbox die de app mag lezen. Je ziet het adres van elke mailbox en of die van jou is of met het team gedeeld. Er is in het begin niets aangevinkt, en elk extra team krijgt een eigen keuze.",
-      "<strong>Later komt er niets bij.</strong> Een mailbox die je daarna verbindt, valt er nooit onder. Om de lijst te wijzigen, trek je de app in onder <strong>Instellingen › Beveiliging › Nessie MCP</strong> en verbind je hem opnieuw.",
+      "<strong>De mailboxlijst wijzigen.</strong> Open <strong>Je instellingen › Beveiliging › Nessie MCP</strong>, trek het programma in en verbind het opnieuw met de nieuwe selectie. Nieuw verbonden mailboxen blijven uitgevinkt.",
       "<strong>Hij leest alleen.</strong> De app kan in de gekozen mailboxen zoeken zonder het je elke keer te vragen. Hij kan geen mail versturen, verwijderen of als gelezen markeren.",
       "<strong>E-mailkanalen in Clients staan los.</strong> De app leest de gesprekken van een kanaal met de machtiging <strong>Clients lezen</strong>, en alleen wat Clients heeft ontvangen."
     ],
@@ -64,7 +64,7 @@
   },
   "manage": {
     "heading": "Zien en verbreken wat je hebt verbonden",
-    "body": "Elke gekoppelde app staat in Nessie vermeld onder <strong>Instellingen › Beveiliging › Nessie MCP</strong>, met wat ze mogen doen, welke teams ze bereiken en wanneer ze voor het laatst zijn gebruikt. Intrekken beëindigt de verbinding meteen. Een eigenaar van de organisatie ziet elke verbinding in de organisatie, en kan koppelen helemaal uitschakelen onder <strong>Admin › Beveiliging › Nessie MCP</strong>. Toegangssleutels staan op het eerste tabblad van Beveiliging."
+    "body": "Open <strong>Je instellingen › Beveiliging › Nessie MCP</strong> en selecteer het programma om de machtigingen en teams te controleren. Kies <strong>Intrekken</strong> om de toegang te beëindigen. Eigenaren en beheerders van de organisatie kunnen organisatieverbindingen beheren in <strong>Admin › Beveiliging › Nessie MCP</strong>."
   },
   "trouble": {
     "heading": "Als er iets misgaat",
@@ -76,6 +76,12 @@
       "Als het aanmelden na goedkeuring mislukt, begin dan opnieuw met verbinden vanuit dezelfde app. Rond voor Claude Code het aanmelden af op de computer waarop Claude Code draait."
     ]
   },
+  "externalServices": {
+    "title": "Een dienst verbinden voor agents in Nessie",
+    "text": [
+      "Wil je agents in Nessie een externe dienst laten gebruiken, open dan <strong>Apps</strong>. Volg de <mcp>stappen voor het verbinden van de dienst</mcp> om een account te koppelen of een externe MCP-server toe te voegen."
+    ]
+  },
   "discover": {
     "heading": "Voor agents en tools die servers zoeken",
     "intro": "Nessie publiceert de standaarddocumenten waar een agent naar zoekt:",
@@ -83,5 +89,16 @@
     "oauth": "<code>{{protectedResource}}</code> en <code>{{authorizationServer}}</code> — hoe je je aanmeldt (RFC 9728 en RFC 8414). Een niet-geauthenticeerde aanroep van het MCP-eindpunt verwijst naar de eerste.",
     "registry": "<code>{{registryName}}</code> in het officiële MCP-register.",
     "llms": "<code>{{llms}}</code> — deze pagina en de rest van de documentatie, om door een taalmodel te lezen."
+  },
+  "teamAccess": {
+    "title": "Een team toevoegen aan een verbonden programma",
+    "steps": [
+      "Schakel over naar het team dat je wilt toevoegen.",
+      "Open <strong>Je instellingen › Beveiliging › Nessie MCP</strong>, open het programma en selecteer voor dat team de knop <strong>Toevoegen</strong>.",
+      "Kan het programma e-mail lezen, kies dan de mailboxen voor dit team en selecteer <strong>Team met deze mailboxen toevoegen</strong> of <strong>Team zonder e-mail toevoegen</strong>."
+    ],
+    "after": [
+      "Wil je elk team opnemen dat je kunt gebruiken, open dan het programma in het team waarin je het hebt verbonden en selecteer waar beschikbaar <strong>Alle teams toestaan</strong>."
+    ]
   }
 }

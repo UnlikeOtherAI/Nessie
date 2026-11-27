@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computer jgħaqqad kompjuter li int tikkontrolla ma’ Nessie. Installah taħt il-kont tal-OS li l-fajls u l-programmi tiegħu għandhom jintużaw.",
+  "intro": "Installa Nessie Computer fuq il-magna li se tagħmel ix-xogħol, taħt il-kont li għandu l-folders u l-programmi li trid tuża. Tikkonnettja mat-tim Nessie tiegħek. L-hosting tal-pjattaforma Nessie nnifisha huwa setup separat ta’ intrapriża.",
   "downloads": "Tniżżil",
   "guide": "Installa Nessie Computer",
   "macos": {
@@ -9,19 +9,53 @@
   },
   "windows": {
     "heading": "Nessie Computer għal Windows",
-    "body": "Jeħtieġ Windows 10 22H2 jew aktar ġdid, x64. Iftaħ l-MSI, approva l-installazzjoni u iftaħ Nessie Computer minn Start. L-ikona tista’ tkun fost l-ikoni moħbija fiż-żona tan-notifiki."
+    "body": "Jeħtieġ Windows 10 22H2 jew aktar tard, x64. Iftaħ l-MSI u ċċekkja li l-pubblikatur huwa UnlikeOtherAI s.r.o. qabel tapprova. Iftaħ Nessie Computer minn Start. L-ikona tiegħu tista’ tkun taħt l-ikoni moħbija taż-żona tan-notifiki."
   },
-  "linux": "Niżżel il-pakkett Linux xieraq mill-paġna tar-rilaxxi, imbagħad ħaddem il-kmand mill-fowlder fejn issejvjajtu.",
+  "linux": "Niżżel il-pakkett x64 u mexxi l-kmand mill-folder fejn issejvjajtu. Is-setup tal-Linux juża l-linja tal-kmand.",
   "debianHeading": "Debian u Ubuntu",
   "fedoraHeading": "Fedora",
-  "linuxServices": "Is-servizzi tal-isfond ta’ Linux jeħtieġu systemd. Il-pakketti jinkludu r-runtime; APT jew DNF jinstallaw Git u tmux bħala dipendenzi.",
+  "linuxServices": "Uża l-RPM x64 fuq Fedora. Is-servizzi fl-isfond tal-Linux jeħtieġu systemd. Il-pakketti jinkludu r-runtime, u APT jew DNF jinstalla Git u tmux.",
   "cli": "Wara l-installazzjoni, iftaħ terminal ġdid u ċċekkja l-kmand.",
   "pair": {
     "heading": "Ikkonnettja tim",
-    "intro": "Uża l-kodiċi fl-app biex iżżid il-kompjuter mat-tim mixtieq f’Nessie. Iċċekkja l-permessi qabel ma l-aġenti jibdew jaħdmu. Għal server tal-intrapriża b’indirizz personalizzat, ikkopja l-indirizz li jidher taħt Amministrazzjoni › Kompjuters.",
-    "permissions": "Tim ġdid jista’ jmexxi apps minn UnlikeOtherAI, Claude Code, Codex u T3 Code; kull programm ieħor jistaqsik fuq il-kompjuter qabel, fejn tweġibu b’Ippermetti darba biss, Ippermetti dejjem jew Tippermettix. Kull app lokali installata fuq il-kompjuter tista’ tintuża sakemm ma titfiex. Il-folders, il-programmi, il-websajts u l-apps lokali jiġu settjati biss fuq dan il-kompjuter, taħt Aċċess, u Nessie ma jistax jibdilhom. Nessie jiddeċiedi liema persuni u aġenti fit-tim jistgħu juża. Il-bidliet japplikaw minnufih, mingħajr ma terġa’ tibda.",
+    "intro": "Idħol f’Nessie u agħżel it-tim li trid tikkonnettja. Jekk l-organizzazzjoni tiegħek tospita Nessie, iftaħ <strong>Amministrazzjoni</strong> › <strong>Kompjuters</strong> › <strong>Żid kompjuter</strong> għall-indirizz tas-server tagħha.",
+    "permissions": "F’Nessie Computer, agħżel it-tim u iftaħ <strong>Aċċess</strong>. Żid il-folders li jeħtieġu l-aġenti taħt <strong>Folders</strong>. Taħt <strong>Programmi</strong>, uża <strong>Dawn il-programmi biss</strong> biex tillimita liema programmi jimxu bħala l-kont tiegħek. Irrevedi <strong>Websajts</strong> u <strong>Apps lokali</strong> għal dak it-tim ukoll. Fil-linja tal-kmand, uża l-kmandi tal-aċċess hawn taħt. F’Nessie, uża t-tabs <strong>Nies</strong> u <strong>Aġenti</strong> tal-kompjuter biex tiddeċiedi min jista’ jużah.",
     "next": "Sussegwentement, agħtih xogħol: <development>Development</development> juri kif tħalli aġent juża l-kompjuter, tibgħatlu biljetti u twieġeb is-sessjonijiet tal-kodifikazzjoni tiegħu. Biex taħdem aġenti fuq Codex, Claude Code jew mudell li tospita hemm, ara <localModels>mudelli tal-IA fuq il-kompjuters tiegħek</localModels>.",
-    "recovery": "Jekk iżżid l-istess tim mill-ġdid, il-konnessjoni u l-permessi eżistenti tiegħu jinżammu. Il-kanċellazzjoni titlesta awtomatikament meta terġa’ tiġi stabbilita l-konnessjoni. Fuq Windows, Claude Code u Codex installati permezz ta’ npm jinstabu awtomatikament."
+    "steps": [
+      "Fuq Mac jew Windows, iftaħ Nessie Computer u agħżel <strong>Żid tim ieħor</strong>. Ikkopja l-kodiċi ta’ tmien ċifri. Għas-server proprju ta’ organizzazzjoni, agħżel <strong>Server Nessie proprju</strong> u daħħal l-indirizz tiegħu l-ewwel. Fuq Linux, mexxi l-kmand hawn taħt.",
+      "F’Nessie, mur għal <strong>Amministrazzjoni</strong> › <strong>Kompjuters</strong> u agħżel <strong>Żid kompjuter</strong>, jew agħżel <strong>Iftaħ Nessie biex tlesti</strong> fid-djalogu tat-tqabbil.",
+      "Daħħal il-kodiċi u agħżel <strong>Kompli</strong>. Iċċekkja l-isem tal-kompjuter u t-tim magħżul, imbagħad agħżel <strong>Qabbad</strong>. Il-kodiċi jaħdem darba u jiskadi wara għaxar minuti. Jekk jiskadi, agħżel <strong>Ikseb kodiċi ġdid</strong> f’Nessie Computer.",
+      "Żomm Nessie Computer miftuħ u l-magna mixgħula waqt li Nessie tittestja l-konnessjoni. Meta tara <strong>Kompjuter konness</strong>, irrevedi l-folders u l-programmi murija."
+    ],
+    "desktop": "F’Nessie Desktop fuq Windows jew Linux, jekk it-tab tal-installazzjoni toffri <strong>Qabbad dan il-kompjuter</strong>, agħżelha biex tikkonnettja l-magna li qed tuża."
   },
-  "startupHeading": "Tnedija, status u aġġornamenti"
+  "startupHeading": "Tnedija, status u aġġornamenti",
+  "reconnect": {
+    "title": "Erġa’ ġib kompjuter online",
+    "text": [
+      "Iftaħ <computers>Kompjuters</computers> f’Nessie u agħżel il-magna. Iċċekkja l-istatus tagħha u meta dehret l-aħħar."
+    ],
+    "terms": [
+      {
+        "term": "Offline",
+        "meaning": "Qajjem il-kompjuter, iċċekkja l-konnessjoni tan-netwerk tiegħu u iftaħ Nessie Computer. Agħżel it-tim affettwat. Jekk jgħid <strong>Pawżat</strong>, agħżel <strong>Kompli</strong>. Jekk Nessie Computer titolbok <strong>Erġa’ qabbad</strong>, segwi dik it-talba. Fuq Linux uża <code>nessie-computer status</code>."
+      },
+      {
+        "term": "Mitfi",
+        "meaning": "F’Nessie, iftaħ <strong>Itfi jew neħħi</strong> u agħżel <strong>Ixgħel</strong>. Jekk il-kompjuter kien pawżat lokalment, kompli fuqu l-magna."
+      },
+      {
+        "term": "Skonnettjat",
+        "meaning": "Erġa’ qabbad il-magna. Il-konnessjoni u l-permessi ta’ qabel ma jistgħux jitkomplew."
+      },
+      {
+        "term": "Problema",
+        "meaning": "Iftaħ Nessie Computer fuq il-magna affettwata u aqra l-messaġġ għal dak it-tim. Jekk bidla fis-settings lokali falliet, uża <strong>Erġa’ pprova</strong> meta tintalab."
+      }
+    ],
+    "after": [
+      "Jekk iżżid tim li diġà huwa konness, Nessie Computer tiftaħ il-konnessjoni eżistenti tiegħu u żżomm il-permessi tiegħu. Jekk tikkanċella t-tqabbil waqt li tkun offline, tista’ tagħlaq id-djalogu. Il-kanċellazzjoni tispiċċa meta terġa’ lura l-konnessjoni."
+    ]
+  },
+  "startup": "Fuq Mac u Windows, uża <strong>Settings</strong> › <strong>Iftaħ Nessie Computer meta nidħol</strong> jekk trid tibda meta tidħol. <strong>Ibda tim mill-ġdid jekk jieqaf</strong> terġa’ tibda konnessjoni interrotta. Tim li tqiegħed f’pawża jibqa’ pawżat sakemm tkomplih."
 }

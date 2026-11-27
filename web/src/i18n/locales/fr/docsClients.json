@@ -175,7 +175,7 @@
     "steps": [
       "Ouvrez <strong>Boîte de réception</strong> › <strong>Non assignées</strong> pour voir ce que personne n’a pris, ou <strong>Les miennes</strong> pour les vôtres. Utilisez <strong>Afficher</strong> pour trier par <strong>En attente depuis le plus longtemps</strong>.",
       "Ouvrez une conversation. Les informations du client sont à côté : sa fiche, ses autres canaux, ses e-mails et ses numéros.",
-      "Appuyez sur le bouton d’assignation et choisissez <strong>M’assigner</strong>, afin que l’équipe sache que la conversation est à vous.",
+      "Si vous prenez une conversation d’équipe non assignée, ouvrez le menu d’assignation et choisissez <strong>Assigner à moi</strong>.",
       "Écrivez dans la zone sous <strong>Répondre</strong> et appuyez sur <strong>Envoyer</strong>. Tapez / pour insérer une réponse enregistrée. Pour l’e-mail, <strong>Rédiger avec l’IA</strong> écrit une première version que vous modifiez.",
       "Passez sur <strong>Note</strong> pour laisser quelque chose que seule votre équipe voit, puis appuyez sur <strong>Ajouter une note</strong>.",
       "Une fois le travail terminé, appuyez sur <strong>Résoudre</strong>. Si vous attendez le client, choisissez <strong>En attente du client</strong> dans la flèche à côté."
@@ -192,7 +192,7 @@
     "title": "Travailler avec l’agent sur une conversation",
     "text": [
       "Une ligne au-dessus de la zone de réponse indique ce que fait l’agent du canal : il répond automatiquement, rédige des réponses à approuver, ou attend qu’on le sollicite. Lorsque l’agent a un doute, il l’indique à cet endroit — <em>a demandé de l’aide</em> — et la conversation apparaît dans la boîte de réception.",
-      "Appuyez sur <strong>Prendre le relais</strong> pour répondre vous-même ; l’agent cesse de répondre dans cette conversation. Appuyez sur <strong>Reprendre les réponses automatiques</strong> pour la lui rendre, ou sur <strong>Reprendre la rédaction</strong> pour l’e-mail. Un brouillon qui vous attend porte la mention <strong>Relire</strong>. <strong>Activité de l’agent</strong> affiche tout ce que l’agent a fait sur le canal."
+      "Appuyez sur <strong>Prendre le contrôle</strong> pour répondre vous-même et mettre l’agent en pause dans cette conversation. Appuyez sur <strong>Reprendre les réponses automatiques</strong> pour lui rendre la conversation, ou <strong>Reprendre la rédaction</strong> sur e-mail. Un brouillon en attente pour vous a <strong>Examiner</strong>."
     ]
   },
   "records": {
@@ -340,6 +340,29 @@
       "Facebook, Instagram et WhatsApp n’autorisent une réponse que dans les 24 heures suivant le dernier message du client. La zone de réponse vous indique quand cette fenêtre est fermée.",
       "Dans <strong>Boîte de réception</strong> › <strong>Comptes</strong>, vos canaux personnels apparaissent à côté des canaux d’équipe, marqués <strong>Vous uniquement</strong>. Ouvrez le menu d’une boîte mail personnelle et choisissez <strong>Ouvrir les réglages de la boîte</strong> pour la gérer.",
       "Dans les réglages de la boîte mail, vous pouvez autoriser un agent précis, transférer la propriété à une autre personne ou partager la boîte avec votre équipe ; voir <share>Partager un canal avec votre équipe</share>. Un nouveau propriétaire Gmail doit se connecter."
+    ]
+  },
+  "assignment": {
+    "title": "Assigner une conversation",
+    "steps": [
+      "Ouvrez <strong>Clients</strong> › <strong>Boîte de réception</strong> › <strong>Non assignés</strong> et choisissez une conversation d’équipe.",
+      "Ouvrez le menu <strong>Assigné</strong> au-dessus des messages et choisissez <strong>Assigner à moi</strong>. Si l’agent répond et que vous voyez <strong>Prendre le contrôle</strong>, utilisez ce contrôle pour prendre la conversation et mettre l’agent en pause.",
+      "Pour confier la conversation à quelqu’un d’autre, un gestionnaire de canal ouvre le même menu et choisit une personne qui peut répondre. Choisissez <strong>Non assigné</strong> pour la renvoyer à la file d’attente."
+    ],
+    "after": [
+      "Utilisez <strong>Mes</strong> pour trouver les conversations assignées à vous. L’assignation enregistre qui gère la conversation. Le canal décide toujours qui peut lire et répondre.",
+      "Sur un canal personnel, <strong>Vous seul</strong> remplace le menu d’assignation. Si une assignation ne se sauve pas, actualisez pour voir qui détient la conversation, puis réessayez."
+    ]
+  },
+  "activity": {
+    "title": "Examiner l’activité des agents sur un canal",
+    "steps": [
+      "Ouvrez les paramètres du canal depuis <strong>Admin</strong> › <strong>Clients</strong> › <strong>Canaux</strong> et sélectionnez <strong>Ouvrir l’activité des agents</strong>.",
+      "Dans <strong>Activité des agents</strong>, ouvrez une ligne pour lire le travail et examiner toute approbation affichée. Utilisez <strong>Page suivante</strong> pour trouver des travaux plus anciens.",
+      "Sélectionnez <strong>Retour à l’activité des agents</strong> pour revenir à la même page d’historique. Pour écrire au client, ouvrez la conversation dans <strong>Boîte de réception</strong>."
+    ],
+    "after": [
+      "Les personnes ayant accès à la lecture de l’activité peuvent l’ouvrir sans les contrôles de gestion des agents. L’historique de l’activité n’a pas de composeur de messages."
     ]
   }
 }

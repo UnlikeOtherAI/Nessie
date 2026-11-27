@@ -68,9 +68,9 @@
       "summary": "Hvernig á að vinna með Nessie og umboðsmönnum þess, setja það upp og tengja við verkfærin sem þú notar nú þegar."
     },
     "installation": {
-      "navLabel": "Hýsing fyrir fyrirtæki",
-      "title": "Hýsing Nessie fyrir fyrirtæki",
-      "summary": "Settu Nessie-vettvanginn upp á innviðum fyrirtækisins fyrir notkun í fyrirtækjarekstri. Til að tengja einkatölvu eða tölvu teymisins skaltu setja upp Nessie Computer í staðinn."
+      "navLabel": "Byrjaðu",
+      "title": "Byrjaðu með Nessie",
+      "summary": "Skráðu þig inn í Nessie Cloud, finndu teymið þitt eða settu Nessie-vettvanginn upp á innviðum fyrirtækisins sem fyrirtækjaviðskiptavinur."
     },
     "api": {
       "navLabel": "API",
@@ -187,6 +187,11 @@
       "title": "Spreadsheet",
       "summary": "Búðu til, flyttu inn, breyttu og fluttu út spreadsheet sem fólk og umboðsmenn vinna í samtímis."
     },
+    "tablesGuide": {
+      "navLabel": "Gagnatöflur",
+      "title": "Gagnatöflur",
+      "summary": "Geymdu lista teymisins þíns í gagnatöflum: fluttu þá inn, síaðu og teldu, spurðu spurninga með eigin orðum og láttu umboðsmenn halda þeim uppfærðum."
+    },
     "folderSync": {
       "navLabel": "Samstilltu skjöl við tölvuna þína",
       "title": "Samstilltu skjöl við tölvuna þína",
@@ -227,11 +232,6 @@
       "title": "Sæktu Nessie",
       "summary": "Nessie-forritið fyrir Mac og Windows og Nessie Computer, sem lætur umboðsmenn þína vinna í tölvu að eigin vali."
     },
-    "tablesGuide": {
-      "navLabel": "Gagnatöflur",
-      "title": "Gagnatöflur",
-      "summary": "Geymdu lista teymisins þíns í gagnatöflum: fluttu þá inn, síaðu og teldu, spurðu spurninga með eigin orðum og láttu umboðsmenn halda þeim uppfærðum."
-    },
     "dictation": {
       "title": "Ókeypis innlestur á ensku",
       "summary": "Lestu inn drög, yfirfarðu textann og sendu þegar þú ert tilbúin. Ekkert mínútugjald.",
@@ -246,6 +246,11 @@
       "navLabel": "Fólk",
       "title": "Fólk í teyminu þínu",
       "summary": "Sjáðu hver er í teyminu þínu, bjóddu einhverjum nýjum og stjórnaðu öllum í stofnuninni."
+    },
+    "usingNessie": {
+      "title": "Notkun Nessie",
+      "summary": "Finndu vinnuna þína, leitaðu í teyminu, lestu uppsafnaðar tilkynningar og fáðu hjálp í Nessie.",
+      "navLabel": "Notkun Nessie"
     },
     "yourSettings": {
       "navLabel": "Stillingarnar þínar",

@@ -59,7 +59,16 @@
   "linear": {
     "title": "Ekipe v Linearju na več tablah",
     "text": [
-      "Povezava z Linearjem lahko uvozi celotno ekipo ali izbrane projekte Linear in vsak projekt pošlje na lastno tablo, v tem ali drugem projektu. To nastavi samo oseba, ki je povezala račun Linear. Na teh tablah stolpce upravlja Linear: njihova imena, vrstni red in nova stanja sledijo Linearju, premiki pa uporabljajo točno stanje iz Linearja."
+      "Če ste povezali račun Linear, odprite <strong>Povezani viri</strong>, izberite shranjeni vir Linear in poiščite <strong>Linearjeve table</strong>. Nastavitev uporablja že povezani račun."
+    ],
+    "steps": [
+      "Pod <strong>Kaj uvoziti</strong> izberite <strong>Celotna ekipa Linear</strong> ali <strong>Izbrani projekti Linear</strong>. Pri izbranih projektih označite projekte Linear, ki jih želite uvoziti.",
+      "Izberite projekt Nessie in tablo za vsako pot. Izberite upravičeno obstoječo tablo ali <strong>Ustvari ločeno tablo</strong>.",
+      "Nastavite cilje za <strong>Splošno</strong> in <strong>Vse</strong>. Pri uvozu celotne ekipe <strong>Splošno</strong> vsebuje zadeve brez aktivne projektne poti. <strong>Vse</strong> prikazuje zadeve, do katerih ima bralec dostop na vseh usmerjenih tablah.",
+      "Izberite <strong>Ustvari Linearjeve table</strong>. Ko se vrnete v to nastavitev, se spremembe shranjenih poti shranjujejo sproti."
+    ],
+    "after": [
+      "Linear upravlja imeni in vrstnim redom stolpcev. Če želite premakniti vstopnico, jo povlecite ali uporabite njeno polje <strong>Stolpec</strong>. Izberite trenutno stanje iz poteka dela te vstopnice v Linearju."
     ]
   },
   "remove": {
@@ -103,6 +112,20 @@
       "Pravilo lahko nastavite tudi sami: <strong>Admin</strong> → <strong>Avtomatizacije</strong> → <strong>Nov sprožilec</strong>. Izberite agenta, <strong>Dogodek</strong> in nato <strong>Nova težava v GitHubu</strong>.",
       "Upoštevajo se samo težave, ustvarjene po namestitvi pravila. Uvoz starejših težav, komentarjev, urejanj in ponovljenih dostav webhookov ne sproži nove razvrstitve. Vsaka prispela težava dobi svoj pogovor v izbranem kanalu.",
       "Agent lahko primerja naloge projekta in spremeni oznake, prednost, komentarje in stanje zaprtja prispele težave. Oznake, komentarji in zapiranje se zapišejo nazaj v GitHub. Prednost ostane v Nessie. Razvrščanje agentu ne daje dostopa do računalnika in ne sproži dela na implementaciji."
+    ]
+  },
+  "githubWorkflow": {
+    "title": "Premikajte zadeve GitHub po tabli repozitorija",
+    "text": [
+      "Tabla, namenjena enemu repozitoriju GitHub, se začne z <strong>Odprto</strong>, <strong>V teku</strong> in <strong>Zaprtо</strong>. Če tabla že vsebuje lokalne vstopnice ali druge vire, ohrani svojo postavitev."
+    ],
+    "items": [
+      "Premaknite zadevo v <strong>V teku</strong>, da v GitHub dodate oznako <code>in-progress</code>.",
+      "Premaknite jo v <strong>Odprto</strong>, da počistite oznako in znova odprete zadevo, če je bila zaprta.",
+      "Premaknite jo v <strong>Zaprtо</strong>, da počistite oznako in zaprete zadevo v GitHubu."
+    ],
+    "after": [
+      "Ti premiki potrebujejo <strong>Branje in pisanje</strong>. Ko nekdo zapre zadevo v GitHubu, se prikaže v <strong>Zaprtо</strong>, ne glede na način zaprtja ali na to, ali ima še vedno oznako napredka."
     ]
   }
 }

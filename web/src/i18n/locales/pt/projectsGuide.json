@@ -2,16 +2,16 @@
   "purpose": {
     "title": "Para que servem os projetos",
     "text": [
-      "Um projeto contém um trabalho do início ao fim: os seus quadros e tickets, os seus documentos, as suas conversas e os seus dashboards. Pessoas e agentes trabalham nele lado a lado, e todos os que o abrem veem a mesma imagem do que está feito, do que está atrasado e de quem tem o quê."
+      "Um projeto reúne os quadros, tickets, documentos, conversas e painéis de uma parte do trabalho."
     ]
   },
   "where": {
     "title": "Onde os encontrar",
     "items": [
       "<strong>Projetos</strong> na navegação principal lista os projetos da sua equipa. Expanda um para chegar à sua <strong>Visão geral</strong>, <strong>Quadros</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> e <strong>Definições</strong>.",
-      "<strong>Ver todos os projetos</strong>, por baixo da lista, mostra todos os projetos da sua organização, incluindo os que não integra.",
+      "<strong>Explorar todos os projetos</strong>, abaixo da lista, mostra os projetos da sua equipe atual, incluindo projetos públicos aos quais você não entrou.",
       "<strong>Novo projeto</strong>, por baixo da lista, e <strong>Criar novo</strong> → <strong>Projeto</strong> iniciam um novo.",
-      "Num telemóvel, tocar num projeto abre o seu quadro; as outras secções estão na mesma lista."
+      "No telefone, use o projeto expandido em <strong>Projetos</strong> para escolher sua seção."
     ]
   },
   "before": {
@@ -36,8 +36,7 @@
   "overview": {
     "title": "A visão geral",
     "text": [
-      "A <strong>Visão geral</strong> é a primeira página do projeto. Os seus blocos abrem os <strong>Quadros</strong>, os <strong>Docs</strong>, os <strong>Dashboards</strong>, os <strong>Canais</strong>, as <strong>Pessoas</strong> e as <strong>Definições</strong>, cada um com uma contagem breve: tickets abertos, quando os documentos mudaram pela última vez, quantos canais e pessoas existem.",
-      "Por baixo dos blocos, <strong>O seu trabalho</strong> lista os tickets abertos atribuídos a si, com contadores para <strong>Atrasados</strong>, <strong>Urgentes</strong>, <strong>Falhados</strong> e <strong>À espera de aprovação</strong>. <strong>Documentos recentes</strong> lista o que foi escrito ou alterado mais recentemente."
+      "<strong>Visão geral</strong> é a página inicial do projeto. Seus blocos abrem <strong>Quadros</strong>, <strong>Documentos</strong>, <strong>Painéis</strong>, <strong>Canais</strong>, <strong>Pessoas</strong> e <strong>Configurações</strong>."
     ]
   },
   "people": {
@@ -60,8 +59,8 @@
   "visibility": {
     "title": "Público ou protegido",
     "items": [
-      "<strong>Público</strong>: qualquer pessoa da organização pode encontrar o projeto e abri-lo.",
-      "<strong>Protegido</strong>: só os membros e administradores o podem abrir. Os restantes veem-no com um cadeado em <strong>Ver todos os projetos</strong>, com o seu nome, descrição e membros, para saberem a quem pedir."
+      "<strong>Público</strong> dá às pessoas da equipe atual acesso ao projeto, sujeito às permissões do seu conteúdo.",
+      "<strong>Protegido</strong> dá acesso aos membros do projeto e aos proprietários e administradores da organização na equipe atual. Se você ainda não entrou, use <strong>Pesquisar</strong> para procurar o projeto pelo nome. O resultado pode mostrar o nome, a descrição e os membros para que você saiba a quem perguntar."
     ],
     "after": [
       "Altere-a em <strong>Definições</strong> → <strong>Geral</strong> → <strong>Visibilidade</strong>. A página indica o que a alteração significa assim que a faz."
@@ -77,7 +76,7 @@
   "docs": {
     "title": "Docs, conversas e dashboards",
     "items": [
-      "Os <strong>Docs</strong> são o espaço de documentos do próprio projeto: notas, spreadsheets, ficheiros e pastas. Qualquer pessoa que consiga abrir o projeto pode lê-los, e os agentes que trabalham nos tickets do projeto podem usá-los.",
+      "Escolha <strong>Documentos</strong> abaixo do projeto na barra lateral ou no bloco <strong>Visão geral</strong> para navegar pelas notas, planilhas, arquivos e pastas. Consulte <documents>Documentos</documents> para saber como trabalhar com eles.",
       "Os <strong>Canais</strong> na visão geral abrem a conversa mais movimentada do projeto. Para acrescentar um, vá a <strong>Canais</strong> na navegação principal, abra o menu na linha do projeto e escolha <strong>Adicionar canal ao projeto</strong>.",
       "Os <strong>Dashboards</strong> mostram números em direto dos serviços que o projeto liga. Comece um a partir de um <strong>Dashboard em branco</strong>, ou descreva o que quer com <strong>Pedir ao Designer de Dashboards</strong>; veja <dashboards>Dashboards</dashboards>."
     ]
@@ -85,7 +84,7 @@
   "general": {
     "title": "Nome, descrição e imagem",
     "text": [
-      "<strong>Definições</strong> → <strong>Geral</strong> contém o <strong>Nome</strong>, a <strong>Descrição</strong> e a <strong>Imagem do projeto</strong> do projeto: um emoji ou uma fotografia carregada. As alterações são guardadas à medida que as faz. Toda a gente na organização pode ler o nome, a descrição e os membros, mesmo de um projeto protegido."
+      "Em <strong>Configurações</strong> → <strong>Geral</strong>, altere o <strong>Nome</strong>, a <strong>Descrição</strong> ou a <strong>Imagem do projeto</strong>. Escolha um emoji ou carregue uma imagem. As alterações são salvas conforme você as faz."
     ]
   },
   "shortcut": {
@@ -95,7 +94,8 @@
       "Ative <strong>Adicionar à barra lateral/barra de separadores</strong>."
     ],
     "after": [
-      "O projeto passa a ter um lugar próprio na sua barra lateral, ou na barra de separadores num telemóvel, com a sua imagem. O atalho é só seu: não altera a navegação de mais ninguém, e não precisa de poder editar o projeto para o acrescentar. Um projeto arquivado, ou que já não consegue abrir, deixa de aparecer."
+      "O projeto ganha sua própria entrada na barra lateral ou na barra de abas do telefone. Desative a opção para removê-la ou reordene-a em <strong>Aparência</strong> → <strong>Seções</strong>. No telefone, confira <strong>Mais</strong> se a barra de abas estiver cheia.",
+      "Qualquer pessoa que possa abrir o projeto pode configurar seu próprio atalho. Um projeto arquivado ou um projeto ao qual você perder o acesso sai da sua navegação."
     ]
   },
   "archive": {
@@ -151,5 +151,13 @@
       "alt": "Uma janela intitulada Arquivar o lançamento de primavera do menu? a explicar que tudo continua legível mas ninguém pode editar, com os botões Cancelar e Arquivar projeto.",
       "caption": "Arquivar mantém tudo legível."
     }
+  },
+  "activity": {
+    "title": "Encontre trabalhos e documentos recentes",
+    "items": [
+      "Abra <strong>Visão geral</strong> e olhe abaixo dos blocos. <strong>Seu trabalho</strong> mostra tickets abertos atribuídos a você. Se não houver nenhum, a lista mostra tickets <strong>A fazer</strong>, se existirem, e depois <strong>Trabalho aberto</strong>.",
+      "Escolha um ticket para abri-lo em seu próprio quadro. Use os nomes dos quadros acima da lista para ver o restante do trabalho. As contagens de <strong>Atrasado</strong>, <strong>Urgente</strong>, <strong>Falhou</strong> e <strong>Aguardando aprovação</strong> destacam trabalhos que precisam de atenção.",
+      "<strong>Documentos mais recentes</strong> mostra os documentos alterados mais recentemente. Escolha um para abri-lo ou escolha <strong>Documentos</strong> para navegar pelas pastas do projeto."
+    ]
   }
 }

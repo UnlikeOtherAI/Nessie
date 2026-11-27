@@ -65,7 +65,8 @@
       "<strong>Elimina tutti i ticket</strong> elimina la bacheca e tutti i suoi ticket, commenti compresi, dopo una seconda conferma. Le issue su GitHub, Jira, Linear o Trello non vengono toccate."
     ],
     "after": [
-      "Un progetto mantiene sempre almeno una bacheca. Quando elimini la bacheca predefinita, scegli contestualmente la nuova predefinita."
+      "Tutte le tre scelte si applicano all'intera board, inclusi i ticket archiviati e i ticket nascosti da un filtro. Un progetto mantiene almeno una board attiva. Quando archivi o elimini la board predefinita, scegli un'alternativa. Se rimuovi la board predefinita spostando i suoi ticket, la destinazione diventa la predefinita.",
+      "Per spostare il lavoro fuori da una board archiviata in seguito, vai nelle <strong>Impostazioni</strong> → <strong>Board</strong> → <strong>Board archiviate</strong> del progetto e apri le sue impostazioni. Le fonti spostate restano in pausa."
     ]
   },
   "views": {

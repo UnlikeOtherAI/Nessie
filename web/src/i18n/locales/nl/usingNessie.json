@@ -1,0 +1,48 @@
+{
+  "sections": {
+    "navigation": {
+      "title": "Je weg vinden",
+      "text": [
+        "Wanneer je het Nessie-adres van je team opent, begin je in <strong>Kanalen</strong>. Gebruik op een computer de navigatie links of op een telefoon de tabbladen onderaan om tussen gebieden te bewegen. Controleer in een telefoonbrowser <strong>Meer</strong> als een tabblad buiten beeld is.",
+        "Ga terug naar <strong>Kanalen</strong> om een <conversations>gesprek voort te zetten</conversations>, open <strong>Projecten</strong> om een <projects>project te vinden</projects> of open <strong>Docs</strong> om een <documents>bestand te vinden</documents>.",
+        "Gebruik <strong>Recente kanalen</strong> om terug te springen naar een gesprek dat je hebt bezocht. Gebruik op een computer <strong>Terug</strong> en <strong>Vooruit</strong> in de bovenbalk om je eerdere stappen opnieuw te volgen."
+      ]
+    },
+    "search": {
+      "title": "In je team zoeken",
+      "steps": [
+        "Open <strong>Zoeken</strong>. Gebruik op een computer de bovenbalk of druk op <strong>Ctrl+K</strong> (<strong>⌘K</strong> op een Mac) wanneer het zoekveld zichtbaar is. Gebruik in een telefoonbrowser <strong>Zoeken</strong> in de onderste navigatie.",
+        "Voer minstens twee tekens in. Gebruik <strong>Volledige tekst</strong> wanneer je de woorden kent waarnaar je zoekt. Kies <strong>Semantisch</strong> om die overeenkomsten te behouden en waar beschikbaar ook berichten, tickets, documenten en herinneringen op betekenis te vinden.",
+        "Selecteer een resultaat om het te openen. Kies vanuit de resultaten in de bovenbalk <strong>Alle resultaten bekijken</strong> om de volledige zoekpagina te openen."
+      ],
+      "after": [
+        "Zoeken wordt uitgevoerd in het geselecteerde team. Zoek je iets in een ander team, schakel dan naar dat team en zoek opnieuw."
+      ]
+    },
+    "alerts": {
+      "title": "Meldingen bijwerken",
+      "text": [
+        "Het belletje voor <strong>Meldingen</strong> toont wat aandacht nodig heeft, zoals vermeldingen, uitnodigingen en goedkeuringsverzoeken. Selecteer het op een computer in de bovenbalk om recente meldingen te zien en kies daarna <strong>Alles tonen</strong> voor de volledige lijst. Ga op een telefoon naar <strong>Kanalen</strong> en tik op het belletje in de kop om de lijst te openen."
+      ],
+      "items": [
+        "Open een melding om die als gelezen te markeren en naar het item waarnaar die verwijst te gaan.",
+        "Kies op de pagina <strong>Meldingen</strong> <strong>Alleen ongelezen</strong> om te zien wat er nog staat. Kies <strong>Alles als gelezen markeren</strong> om de ongelezen meldingen tegelijk te wissen."
+      ],
+      "after": [
+        "Open voor ongelezen gesprekken en antwoorden <strong>Ongelezen berichten</strong> of <strong>Threads</strong> in <strong>Kanalen</strong>. Zie <conversations>gesprekken lezen en beheren</conversations> voor die bediening, of <settings>Je instellingen</settings> voor meldingsvoorkeuren."
+      ]
+    },
+    "teams": {
+      "title": "Naar een ander team overschakelen",
+      "text": [
+        "Selecteer het pictogram of de naam van je huidige team om <strong>Van team wisselen</strong> te openen. Kies het team waarin je wilt werken. Een vinkje markeert je huidige team. Zie <switching>Van team wisselen</switching> als Nessie je opnieuw laat inloggen of het team niet opent."
+      ]
+    },
+    "help": {
+      "title": "Hulp vinden of feedback sturen",
+      "text": [
+        "Zoek in de <docs>Nessie-documentatie</docs> naar stappen voor een taak. Open je accountmenu en kies <strong>Feedback sturen</strong> om een probleem te melden of verbetering voor te stellen. Vind het accountmenu op een telefoon bovenaan <strong>Kanalen</strong>."
+      ]
+    }
+  }
+}

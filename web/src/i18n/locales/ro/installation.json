@@ -1,7 +1,7 @@
 {
   "needs": {
-    "heading": "Ce vă trebuie înainte de a începe",
-    "intro": "Acest ghid este pentru clienții enterprise care implementează platforma Nessie pe infrastructura organizației lor. Pentru a lăsa agenții să lucreze pe propriul dvs. computer, <computers>instalați Nessie Computer</computers> și conectați-l la echipă. Implementările enterprise au nevoie de următoarele servicii. Pentru a configura o implementare cu sprijinul nostru, scrieți la <email/>.",
+    "heading": "Găzduiește platforma pe infrastructura întreprinderii",
+    "intro": "Clienții întreprinderi pot implementa platforma Nessie în infrastructura organizației lor. Pentru ajutor pentru implementare, scrieți la <email/>. Pentru a permite agenților să lucreze pe propria mașină, <computers>instalați Nessie Computer</computers> și conectați-l la echipa dvs.",
     "items": [
       "<strong>PostgreSQL cu <code>pgvector</code>.</strong> Nu este opțional și nu poate fi înlocuit — migrările rulează <code>CREATE EXTENSION vector</code> și creează coloane <code>vector(1024)</code>. Producția rulează <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 și pnpm.</strong> Fiecare Dockerfile din <code>infrastructure/docker/</code> se construiește pe <code>node:22-slim</code>, iar depozitul își fixează managerul de pachete în <code>package.json</code> din rădăcină (<code>pnpm@10.22.0</code>).",
@@ -94,12 +94,13 @@
   "signIn": {
     "mobileLaunch": "Când deschizi Nessie pe un telefon sau o tabletă, apare o ilustrație cu panglici în timp ce pornește aplicația. Pe iPhone, sesiunea se restabilește automat când deschizi canalele. Dacă trebuie să te conectezi din nou, aplicația deschide ecranul de autentificare. Toate filele folosesc aceeași sesiune. Alege echipa din partea de sus pentru a schimba echipa în toată aplicația. Când schimbi tema sau modul de concentrare pe un dispozitiv, schimbarea apare și pe celelalte dispozitive pe care te-ai autentificat.",
     "heading": "Autentificarea",
-    "intro": "Nessie autentifică persoanele prin UnlikeOtherAI, care gestionează și structura organizațiilor și a echipelor. Pagina de autentificare din administrare arată un singur buton „Login / Register”. Dacă Nessie îți cere să te conectezi când deschizi aplicația pe telefon, folosește contul pe care îl ai deja.",
+    "intro": "Pe un telefon sau tabletă, utilizați același cont UnlikeOtherAI pe care îl utilizați cu Nessie Cloud în browser.",
     "flow": "Integrarea este un flux config-JWT, nu OIDC standard: API-ul servește un document de configurare semnat RS256 la <code>GET /api/auth/sso/config</code> și JWKS-ul corespunzător la <code>GET /.well-known/jwks.json</code>, ambele pe gazda API-ului. Configurarea este o secvență unică — generați o pereche de chei RSA-2048 și setați <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> și <code>UOA_CONTACT_EMAIL</code>; apăsați butonul o dată, ceea ce ridică o cerere de integrare; aprobați-o, ceea ce trimite un link de unică folosință la adresa de contact, cu secretul clientului; setați <code>UOA_CLIENT_SECRET</code> și reporniți API-ul. <code>kid</code> trebuie să fie unic pe domeniu.",
     "iphoneDuo": "Pe iPhone Duo, deschide și rotește telefonul pentru a folosi Nessie în modul portret sau peisaj. Ecranul exterior rămâne în modul portret. Bara laterală afișează toate secțiunile disponibile pe ambele ecrane.",
     "switchHeading": "Schimbarea echipei",
     "switchSteps": "Selectează pictograma echipei în Nessie, apoi alege o echipă din listă. Când schimbați echipa, Nessie folosește sesiunea curentă. Dacă echipa cere o nouă autentificare, Nessie deschide pagina de autentificare. O bifă indică echipa ta actuală.",
-    "switchRecovery": "Așteptați să dispară bara de progres înainte de a vă conecta sau de a încerca din nou. Dacă apare o eroare de conexiune, așteaptă și încearcă să deschizi din nou echipa. Autentifică-te din nou doar când Nessie îți cere acest lucru. Dacă echipa nu este disponibilă, roagă administratorul organizației să îți verifice accesul."
+    "switchRecovery": "Așteptați să dispară bara de progres înainte de a vă conecta sau de a încerca din nou. Dacă apare o eroare de conexiune, așteaptă și încearcă să deschizi din nou echipa. Autentifică-te din nou doar când Nessie îți cere acest lucru. Dacă echipa nu este disponibilă, roagă administratorul organizației să îți verifice accesul.",
+    "enterpriseHeading": "Configurați conectarea unică UnlikeOtherAI"
   },
   "domain": {
     "heading": "Punerea pe un domeniu, cu TLS",
@@ -136,5 +137,25 @@
     "cloud": "Pentru un cloud gestionat, depozitul conține un arbore Terraform în <code>infrastructure/terraform/</code> orientat spre Google Cloud: API-ul ca serviciu Cloud Run cu un minim de o instanță — ține un client persistent Postgres <code>LISTEN</code> și rulează verificări de mentenanță, deci scalarea la zero oprește livrarea în timp real —, worker-ul ca pool de workeri Cloud Run, pentru că nu leagă niciun port și un Serviciu nu ar deveni niciodată gata, un job de migrare care poartă fiecare lansare, Cloud SQL pentru PostgreSQL 17 și un bucket GCS accesat prin backend-ul compatibil S3.",
     "unwalked": "<strong>Calea aceasta este scrisă, nu parcursă.</strong> Depozitul o spune clar, iar această pagină la fel: nu există un proiect Google Cloud pentru ea, nimic din arbore nu a fost planificat sau aplicat pe un proiect real, calea de încărcare multiparte către GCS nu este testată pe un bucket real, tipul de resursă al pool-ului de workeri nu este validat, iar numărul de hopuri de proxy de încredere din ea este un substituent de măsurat, nu o măsură. Administrarea și site-ul public nu sunt deloc modelate acolo. Tratați-o ca un punct de plecare pe care îl verificați, nu ca pe o implementare susținută.",
     "dataPage": "Unde trăiesc datele unei implementări, ce păstrează software-ul și ce nu păstrează intenționat este o pagină separată: <eu>Făcut în UE și unde se află datele dvs.</eu>."
+  },
+  "hosted": {
+    "title": "Începeți cu Nessie Cloud",
+    "text": [
+      "Utilizați Nessie Cloud în browserul dvs. Dacă cineva te-a invitat într-o echipă existentă, începe cu invitația sa."
+    ],
+    "steps": [
+      "Selectați <signIn><strong>Conectați-vă</strong></signIn> pe site-ul web Nessie sau deschideți invitația.",
+      "Conectați-vă prin UnlikeOtherAI. Dacă ați fost invitat, utilizați contul care se potrivește cu invitația.",
+      "Deschideți echipa în care doriți să lucrați. Folosiți pictograma echipei pentru a verifica ce echipă este selectată."
+    ],
+    "after": [
+      "Pentru a începe o organizație separată din interiorul Nessie, deschideți meniul echipei și alegeți <strong>Adăugați o echipă sau o familie</strong>. Selectați <strong>Nouă organizație</strong>, completați detaliile și alegeți <strong>Creați organizație</strong>. Ghidul <people>People </people> explică cum să invitați colegii de echipă."
+    ]
+  },
+  "hostedRecovery": {
+    "title": "Găsiți echipa la care ați fost invitat",
+    "text": [
+      "Dacă nu puteți vedea echipa după ce v-ați conectat, verificați dacă ați folosit contul invitat și deschideți din nou invitația originală. Dacă tot nu poți intra, cere-i persoanei care te-a invitat să verifice adresa și accesul echipei tale."
+    ]
   }
 }

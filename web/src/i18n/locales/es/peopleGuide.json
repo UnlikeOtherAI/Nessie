@@ -1,5 +1,5 @@
 {
-  "intro": "Personas muestra quién está en el equipo en el que estás trabajando. Desde ahí puedes invitar a alguien nuevo y seguir las invitaciones que aún están pendientes. Los propietarios y administradores de la organización también gestionan a todas las personas de la organización en la misma página.",
+  "intro": "Inicia sesión en tu equipo, acepta una invitación o cambia a otro equipo al que tengas acceso. Abre Personas para ver quién pertenece al equipo actual y, si lo gestionas, conceder o retirar acceso.",
   "figures": {
     "calendar": {
       "alt": "La página Calendario con una fila por persona: bloques ocupados, rayado para las ausencias y el tiempo fuera del horario de trabajo, tres filas que dicen por qué no se muestra ningún calendario y un bloque verde libre en la primera fila.",
@@ -11,6 +11,39 @@
     }
   },
   "sections": {
+    "signIn": {
+      "title": "Inicia sesión en tu equipo",
+      "steps": [
+        "Abre la dirección del equipo que te proporcionó tu organización. Si recibiste una invitación por correo, empieza con el enlace de ese correo.",
+        "Pulsa <strong>Entrar</strong> cuando aparezca y sigue los pasos de inicio de sesión. Si tu organización ofrece una opción de inicio de sesión independiente, usa esa opción.",
+        "Si se te pide elegir un equipo, selecciona el que quieres abrir. Si tu dispositivo ofrece <strong>Continuar en el navegador</strong>, termina de iniciar sesión allí."
+      ],
+      "after": [
+        "Si no puedes abrir el equipo, comprueba que has usado la cuenta que espera tu organización. Si sigues sin poder entrar, pide al administrador del equipo que compruebe tu acceso."
+      ]
+    },
+    "switchTeams": {
+      "title": "Cambia de equipo o de cuenta",
+      "steps": [
+        "Abre el nombre o la imagen del equipo actual para abrir <strong>Equipos</strong>.",
+        "Selecciona el equipo que quieres. El selector puede incluir equipos de otras cuentas que ya tienen sesión iniciada en este dispositivo.",
+        "Para iniciar sesión con otra cuenta, abre el menú de tu cuenta y elige <strong>Añadir otra cuenta</strong>."
+      ],
+      "after": [
+        "Si Nessie solicita una verificación adicional al cambiar, vuelve a iniciar sesión para ese equipo. Después de cambiar, comprueba el nombre del equipo antes de abrir Personas o compartir trabajo."
+      ]
+    },
+    "acceptInvitation": {
+      "title": "Acepta una invitación",
+      "steps": [
+        "Abre el correo de invitación y sigue su enlace. Inicia sesión con la dirección de correo que la recibió.",
+        "Si ya has iniciado sesión con esa cuenta, también puedes abrir <strong>Equipos</strong> → <strong>Invitaciones</strong> y pulsar <strong>Aceptar</strong> junto al equipo.",
+        "Comprueba el nombre del equipo cuando Nessie lo abra."
+      ],
+      "after": [
+        "Si una invitación ya no es válida, pide a la persona que te invitó que compruebe <strong>Invitaciones pendientes</strong> o envíe una invitación nueva."
+      ]
+    },
     "where": {
       "title": "Dónde encontrarlo",
       "items": [
@@ -28,7 +61,7 @@
       ],
       "steps": [
         "Pulsa en una persona para abrirla.",
-        "Cambia su <strong>Rol</strong>, o pulsa <strong>Quitar del equipo</strong>. Solo sale de este equipo; sus otros equipos no se ven afectados."
+        "Elige un <strong>Rol</strong> para guardarlo inmediatamente o pulsa <strong>Quitar del equipo</strong> y confirma. La eliminación solo se aplica a este equipo."
       ],
       "after": [
         "Solo verás estos controles si tienes permiso para cambiar los miembros del equipo."
@@ -39,12 +72,26 @@
       "steps": [
         "Pulsa <strong>Invitar a personas</strong>.",
         "Elige <strong>De tu organización</strong> y busca un nombre, o elige <strong>Invitar por correo</strong> e introduce la dirección.",
-        "Elige la persona o pulsa <strong>Enviar invitación</strong>. Alguien que ya está en tu organización se une al equipo de inmediato. Alguien nuevo recibe un correo con un enlace para unirse."
+        "Selecciona un miembro existente para añadirlo a este equipo o pulsa <strong>Enviar invitación</strong> para enviar por correo a una persona nueva un enlace para unirse."
       ],
       "after": [
         "Abre el selector de equipos para aceptar o rechazar una invitación que hayas recibido.",
-        "Una invitación permanece en <strong>Invitaciones pendientes</strong> hasta que se acepta. Ábrela allí para pulsar <strong>Volver a enviar</strong> o <strong>Cancelar invitación</strong>.",
-        "Una persona nueva necesita una plaza de pago. Consulta <billing>Plazas e invitaciones</billing>."
+        "Abre la invitación en <strong>Invitaciones pendientes</strong> para comprobar su equipo y la fecha de caducidad cuando aparezca. Si gestionas esa invitación, pulsa <strong>Reenviar</strong> o <strong>Cancelar invitación</strong>.",
+        "Si Nessie solicita un pago o indica que no hay puestos disponibles, consulta <billing>Puestos e invitaciones</billing>."
+      ]
+    },
+    "automaticAccess": {
+      "title": "Concede acceso automático al equipo",
+      "text": [
+        "Si aparece <strong>Acceso automático al equipo después de iniciar sesión</strong> en <strong>Administración</strong> → <strong>Personas</strong>, puedes usar un dominio de correo corporativo verificado para añadir personas a los equipos cuando inicien sesión."
+      ],
+      "steps": [
+        "Como administrador de la organización, pulsa <strong>Añadir un dominio</strong> e introduce un dominio que controle tu organización.",
+        "Añade a tu DNS el registro TXT que te proporciona Nessie. Pulsa <strong>Comprobar DNS ahora</strong> y vuelve a comprobarlo al menos diez minutos después.",
+        "Elige <strong>Equipos a los que añadir personas</strong>. Activa <strong>Añadir automáticamente personas de [dominio]</strong> y confirma con <strong>Activar y añadir personas</strong>."
+      ],
+      "after": [
+        "Las personas se unen como miembros de los equipos elegidos. Los miembros existentes que coincidan se añaden en segundo plano al activarlo. Pausar la regla impide añadir personas nuevas. Las personas que ya se unieron conservan su acceso."
       ]
     },
     "organisation": {
@@ -54,11 +101,25 @@
       ],
       "steps": [
         "Abre <strong>Todos en la organización</strong> y pulsa en una persona.",
-        "Cambia su <strong>Rol en la organización</strong>, o elige sus equipos en <strong>Acceso a equipos</strong>.",
+        "Cambia su <strong>Rol en la organización</strong> o elige entre los equipos que gestionas en <strong>Acceso al equipo</strong>. Cada cambio se guarda al realizarlo.",
         "Pulsa <strong>Desactivar en la organización</strong> para pausar su acceso a todos los equipos. Puedes reactivarla más tarde."
       ],
       "after": [
         "Para propietarios y administradores, <strong>Invitaciones pendientes</strong> muestra las invitaciones de todos los equipos de la organización, cada una con el nombre de su equipo."
+      ]
+    },
+    "accessLevels": {
+      "title": "Elige el nivel de acceso adecuado",
+      "text": [
+        "Usa <strong>Rol</strong> en <strong>Miembros</strong> para cambiar el acceso en este equipo. Usa <strong>Rol en la organización</strong> en <strong>Toda la organización</strong> para las responsabilidades de toda la organización. Los roles y las acciones disponibles dependen de tus permisos."
+      ],
+      "items": [
+        "<strong>Propietario</strong> y <strong>Administrador</strong> son roles de gestión. Los propietarios y administradores de la organización pueden administrar la organización y, en la facturación alojada, gestionar sus pagos. Un rol de gestión de equipo se aplica a ese equipo.",
+        "<strong>Miembro</strong> es el rol habitual de una persona que trabaja en el equipo. <strong>Lector</strong>, cuando se ofrece, concede un acceso más limitado.",
+        "Los equipos <strong>De toda la organización</strong> incluyen a todas las personas de la organización, incluidos los miembros futuros. Sus propietarios y administradores proceden de la organización, por lo que Personas no tiene una lista de miembros independiente para ese equipo."
+      ],
+      "after": [
+        "Cambia al equipo al que pertenece el trabajo antes de abrirlo. Dentro de ese equipo, lo que alguien puede abrir sigue dependiendo de su acceso al proyecto, la conversación u otro elemento."
       ]
     },
     "inactive": {

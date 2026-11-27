@@ -30,7 +30,7 @@
       "Hyr te Microsoft dhe prano. Kthehesh te Nessie dhe llogaria jote shfaqet te <strong>Llogaritë</strong>."
     ],
     "after": [
-      "Për të shtuar një leje më vonë, hap llogarinë dhe zgjidh <strong>Jep</strong> pranë saj. <strong>Blloko</strong> e çaktivizon në Nessie."
+      "Për të ndryshuar qasjen më vonë, hapni llogarinë te <strong>Lejet</strong>. Zgjidhni <strong>Jep</strong> për të kërkuar një leje nga Microsoft ose <strong>Blloko</strong> për ta çaktivizuar në Nessie."
     ]
   },
   "products": {
@@ -77,6 +77,16 @@
       "Skedarët lexohen, nuk kopjohen në Nessie, dhe një skedar mbi 20 MB nuk lexohet.",
       "Agjentët ndryshojnë vetëm librat e punës në OneDrive-in tënd. Librat e punës në SharePoint mund të lexohen, por jo të ndryshohen.",
       "Nessie lexon postën tënde të Outlook, por kurrë nuk e dërgon, nuk e zhvendos dhe nuk e fshin."
+    ]
+  },
+  "recovery": {
+    "title": "Riktheni qasjen ose ndryshoni llogaritë Microsoft",
+    "items": [
+      "Nëse llogaria juaj thotë <strong>Kërkon riautorizim</strong>, hapeni nga <strong>Cilësimet tuaja › Llogaritë e lidhura</strong>. Te <strong>Statusi dhe të dhënat</strong>, zgjidhni <strong>Hyr përsëri në Microsoft</strong> dhe përdorni të njëjtën llogari.",
+      "Nëse një leje thotë <strong>Kërkon miratimin e administratorit</strong>, kërkojini administratorit tuaj Microsoft 365 të miratojë Nessie për organizatën tuaj. Pastaj kthehuni te <strong>Lejet</strong> dhe kërkojeni përsëri.",
+      "Lejet e shënuara <strong>E bllokuar këtu</strong> mbeten të bllokuara pas një hyrjeje tjetër në Microsoft. Zgjidhni <strong>Zhblloko</strong> për t’i lejuar agjentët ta përdorin përsëri.",
+      "Për të lidhur një llogari tjetër, hapni <strong>Aplikacionet › Microsoft 365</strong> dhe zgjidhni <strong>Hyr me një llogari tjetër Microsoft</strong>.",
+      "Për ta hequr lidhjen, hapni llogarinë nga <strong>Cilësimet tuaja › Llogaritë e lidhura</strong> dhe zgjidhni <strong>Shkëput</strong> te <strong>Statusi dhe të dhënat</strong>. Për të revokuar edhe lejen e Nessie në Microsoft, hiqeni Nessie nga llogaria juaj Microsoft."
     ]
   }
 }

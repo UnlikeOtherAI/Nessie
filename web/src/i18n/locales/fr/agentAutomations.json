@@ -7,6 +7,7 @@
       "La page d’un agent → <strong>Déclencheurs</strong> : tout ce qui réveille cet agent, avec les planifications ponctuelles déjà exécutées listées sous <strong>Terminés</strong>. <strong>Demander … une nouvelle planification</strong> ouvre votre conversation avec l’agent, qui peut configurer une planification lui-même ; <strong>Ajouter un déclencheur moi-même</strong> ouvre le formulaire pour tout type de déclencheur.",
       "<strong>Admin</strong> → <strong>Automatisations</strong> → <strong>Planifications et déclencheurs</strong> : tous les déclencheurs de l’équipe, avec des filtres par agent, projet, type et statut.",
       "Votre conversation avec votre <strong>Assistant personnel</strong> → <strong>Déclencheurs</strong> : les déclencheurs que vous avez créés pour votre assistant. Vous seul les voyez.",
+      "Dans un canal, ouvrez <strong>Détails</strong> → <strong>Automatisations</strong> pour voir ce qui est configuré pour ce canal.",
       "Les réglages de colonne d’un tableau de projet, un dossier de documents et les réglages e-mail d’une boîte proposent les déclencheurs qui leur correspondent : changement de ticket, changement de document et e-mail reçu."
     ]
   },
@@ -49,8 +50,8 @@
     "title": "Planifier depuis une conversation",
     "items": [
       "Demandez à n’importe quel agent de faire quelque chose plus tard ou de façon répétée. Il vous demande votre fuseau horaire s’il ne le connaît pas.",
-      "Demandez-lui d’envoyer un message exact à une heure donnée — un rappel, une note pour l’équipe — et il enregistre ce message mot pour mot.",
-      "Demandez « qu’as-tu planifié ? » pour les lister, et demandez-lui d’en annuler un pour l’arrêter. Elles apparaissent aussi parmi ses déclencheurs."
+      "Pour un rappel ou une note d’équipe, donnez le texte exact, la destination, l’heure et le fuseau horaire. Par exemple, demandez-lui de publier « Please send your updates » ici chaque vendredi à 15:00 Europe/London. Tout le monde dans un canal partagé reçoit le même message au même moment.",
+      "Demandez « what have you scheduled? » pour vérifier le texte enregistré et la prochaine livraison. Les planifications apparaissent aussi sous les déclencheurs de l’agent. Pour changer la formulation d’un message exact, demandez à l’agent d’annuler et d’enregistrer le remplacement."
     ]
   },
   "manage": {
@@ -62,6 +63,22 @@
       "Dans l’onglet <strong>Déclencheurs</strong> d’un agent, les déclencheurs actifs sont toujours tous affichés, au-dessus des terminés. La liste des terminés est paginée ; changez de page en bas. Dans <strong>Automatisations</strong>, le filtre <strong>Terminés</strong> les affiche pour toute l’équipe.",
       "<strong>Supprimer le déclencheur</strong> le retire définitivement. Un déclencheur déjà exécuté ne peut pas être supprimé ; suspendez-le plutôt.",
       "Lorsqu’une planification s’arrête d’elle-même, sa page indique pourquoi et quoi faire. <strong>Réautoriser</strong> la relance en votre nom une fois la cause corrigée."
+    ]
+  },
+  "history": {
+    "title": "Vérifiez pourquoi un déclencheur a ou n’a pas été exécuté",
+    "steps": [
+      "Ouvrez le déclencheur par son nom. Pour une planification ou un intervalle, vérifiez <strong>Prochaine exécution</strong>. Un déclencheur peut être <strong>Activé</strong> même si sa dernière exécution a échoué, alors vérifiez aussi le résultat le plus récent.",
+      "Sous <strong>Livraisons récentes</strong>, trouvez l’heure et la source de la tentative. <strong>Livrée</strong> signifie qu’une exécution a commencé. Vérifiez son statut d’exécution et la conversation de destination pour le résultat. <strong>Échouée</strong> sur une livraison signifie que l’exécution n’a pas pu démarrer. <strong>Ignorée</strong> peut signifier qu’il n’y avait rien à faire ou que l’exécution précédente était encore en cours. Lisez la raison à côté du résultat lorsqu’elle apparaît.",
+      "Pour une tentative plus ancienne, utilisez <strong>Page suivante</strong> ou changez <strong>Éléments par page</strong>. Si le déclencheur nécessite une attention, suivez les instructions sur sa page avant de le réessayer."
+    ]
+  },
+  "subscriptions": {
+    "title": "Recevez les mises à jour d’un agent par e-mail",
+    "steps": [
+      "Sur la page d’un agent partagé, ouvrez <strong>Accès</strong> et activez <strong>Envoyez-moi ce qu’il envoie</strong>. Le commutateur est disponible pour les agents autorisés à envoyer des e-mails aux abonnés.",
+      "Quand l’agent envoie une mise à jour aux abonnés, elle provient de l’adresse e-mail de l’agent. Si la mise à jour utilise du matériel que tous les abonnés ne peuvent pas lire, l’agent demande une revue dans la conversation avant l’envoi.",
+      "Retournez à <strong>Accès</strong> et désactivez le commutateur pour arrêter vos mises à jour. Chaque membre de l’équipe gère son propre abonnement."
     ]
   },
   "words": {

@@ -1,0 +1,48 @@
+{
+  "sections": {
+    "navigation": {
+      "title": "Trova la tua strada",
+      "text": [
+        "Quando apri l'indirizzo Nessie del tuo team, inizi in <strong>Channels</strong>. Usa la navigazione a sinistra su un computer, o le schede in basso su un telefono, per spostarti tra le aree. In un browser su telefono, controlla <strong>Altro</strong> se una scheda è fuori vista.",
+        "Torna a <strong>Channels</strong> per <conversations>riprendere una conversazione</conversations>, apri <strong>Projects</strong> per <projects>trovare un progetto</projects>, o apri <strong>Docs</strong> per <documents>trovare un file</documents>.",
+        "Usa <strong>Canali recenti</strong> per tornare a una conversazione visitata. Su un computer, usa <strong>Indietro</strong> e <strong>Avanti</strong> nella barra superiore per ripercorrere dove sei stato."
+      ]
+    },
+    "search": {
+      "title": "Cerca il tuo team",
+      "steps": [
+        "Apri <strong>Ricerca</strong>. Su un computer, usa la barra superiore o premi <strong>Ctrl+K</strong> (<strong>⌘K</strong> su un Mac) quando il campo di ricerca è visibile. In un browser del telefono, usa <strong>Ricerca</strong> nella navigazione inferiore.",
+        "Inserisci almeno due caratteri. Usa <strong>Testo completo</strong> quando conosci le parole da cercare. Scegli <strong>Semantico</strong> per mantenere quelle corrispondenze e anche trovare messaggi, ticket, documenti e memorie per significato quando disponibile.",
+        "Seleziona un risultato per aprirlo. Dai risultati della barra superiore, scegli <strong>Vedi tutti i risultati</strong> per aprire la pagina di ricerca completa."
+      ],
+      "after": [
+        "La ricerca viene eseguita nel team selezionato. Se stai cercando qualcosa in un altro team, passa a quel team e cerca di nuovo."
+      ]
+    },
+    "alerts": {
+      "title": "Aggiornati sugli avvisi",
+      "text": [
+        "La campana <strong>Avvisi</strong> mostra ciò che richiede la tua attenzione, come menzioni, inviti e richieste di approvazione. Su un computer, selezionala nella barra superiore per vedere gli avvisi recenti, quindi scegli <strong>Mostra tutto</strong> per l'elenco completo. Su un telefono, vai a <strong>Canali</strong> e tocca la campana nell'intestazione per aprire l'elenco."
+      ],
+      "items": [
+        "Apri un avviso per contrarlo come letto e andare all'elemento a cui si riferisce.",
+        "Scegli <strong>Solo non letti</strong> nella pagina <strong>Avvisi</strong> per vedere cosa resta. Scegli <strong>Segna tutto come letto</strong> per eliminare gli avvisi non letti insieme."
+      ],
+      "after": [
+        "Per le conversazioni e le risposte non lette, apri <strong>Messaggi non letti</strong> o <strong>Threads</strong> in <strong>Canali</strong>. Vedi <conversations>leggi e gestisci le conversazioni</conversations> per quei controlli, o <settings>Le tue impostazioni</settings> per le preferenze delle notifiche."
+      ]
+    },
+    "teams": {
+      "title": "Passa a un altro team",
+      "text": [
+        "Seleziona l'icona o il nome del tuo team attuale per aprire <strong>Passa team</strong>. Scegli il team in cui vuoi lavorare. Un segno di spunta indica il tuo team attuale. Se Nessie ti chiede di accedere di nuovo o il team non si apre, vedi <switching>Passare tra i team</switching>."
+      ]
+    },
+    "help": {
+      "title": "Trova aiuto o invia feedback",
+      "text": [
+        "Cerca i <docs>documenti Nessie</docs> per i passaggi su un'attività. Per segnalare un problema o suggerire un miglioramento, apri il menu del tuo account e scegli <strong>Invia feedback</strong>. Su un telefono, trova il menu del account nella parte superiore di <strong>Canali</strong>."
+      ]
+    }
+  }
+}

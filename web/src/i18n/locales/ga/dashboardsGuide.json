@@ -69,7 +69,6 @@
     "after": [
       "Sábháiltear an eagrú ag deireadh gach tarraingthe nó athmhéide: deir an líne faoin teideal <strong>Ag sábháil…</strong>, agus ansin <strong>Sábháilte</strong>. Ní fhágann <strong>Déanta</strong> ach an eagarthóireacht, mar sin níl aon rud le sábháil nó le cur ar ceal. Mura bhfuil athrú ar an dashboard ag duine eile agus tú ag eagrú, deir an líne <strong>Nuashonraithe ag duine eile díreach anois</strong> agus athlódálann an dashboard lena athrú.",
       "Coinníonn dashboard eagrú ar leith do scáileáin leathana, mheánmhéide agus ghuthán. Eagraíonn tú an ceann a bhfuil tú ag féachaint air.",
-      "Osclaíonn <strong>Stair</strong> <strong>Leaganacha</strong>, liosta na n-athruithe ar an dashboard: cathain a rinneadh gach ceann, cad a athraíodh, agus an ndearna gníomhaire é. Is leagan amháin é seisiún amháin atheagrú. Is taifead é an liosta; níl aon rialú ann chun leagan níos sine a athchur.",
       "Eagraítear dashboard a osclaítear in aice le comhrá ar an mbealach céanna, le <strong>Cuir an leagan amach in eagar</strong> agus <strong>Déanta</strong>."
     ]
   },
@@ -141,8 +140,7 @@
       "Baineann dashboard le tionscadal amháin. Is féidir le baill an tionscadail, agus le húinéirí agus riarthóirí na heagraíochta, é a oscailt agus a chomhrá a oscailt. Ní fheiceann éinne i bhfoireann eile é.",
       "Is don duine a chruthaigh é agus do úinéirí agus riarthóirí na heagraíochta an athrú ar dhashboard.",
       "Nuair a chartlannaítear tionscadal, is féidir a dhashboards a léamh fós, ach ní féidir le duine ar bith iad a chur in eagar, agus coinníonn siad na sonraí a bhí acu go dtí go n-athchóirítear an tionscadal.",
-      "Ní thógtar dashboard ach as an ocht gcineál giuirléide. Ní féidir leis cód saincheaptha a rith, láithreán gréasáin eile a luchtú laistigh de, ná a dhathanna agus a stíl féin a ghlacadh; tagann na dathanna ó thacar Nessie féin.",
-      "Chun dashboard a scriosadh, roghnaigh <strong>Cuir in eagar</strong>, ansin <strong>Scrios dashboard</strong>, agus deimhnigh. Scriosann sé seo an dashboard go buan, a chomhrá roinnte agus a nuashonruithe sceidealaithe. Níl an cnaipe ann ach do dhaoine a bhfuil cead acu é a scriosadh."
+      "Ní thógtar dashboard ach as an ocht gcineál giuirléide. Ní féidir leis cód saincheaptha a rith, láithreán gréasáin eile a luchtú laistigh de, ná a dhathanna agus a stíl féin a ghlacadh; tagann na dathanna ó thacar Nessie féin."
     ]
   },
   "figures": {
@@ -154,5 +152,25 @@
       "alt": "An dashboard Iontaofachta céanna ar ghuthán, i gcolún amháin: an nóta, ansin na cártaí uimhreach d’imeachtaí earráide agus teipeanna, gach ceann acu lena líne treochta, agus do shaincheisteanna oscailte agus scaoileadh le earráidí.",
       "caption": "Ar ghuthán, cruachann na giuirléidí i gcolún amháin."
     }
+  },
+  "versions": {
+    "title": "Seiceáil cad a d’athraigh ar dheais",
+    "steps": [
+      "Oscail an deais agus roghnaigh <strong>History</strong>.",
+      "In <strong>Versions</strong>, seiceáil cathain a d’athraigh an deais, cad a d’athraigh agus an ndearna gníomhaire an t-athrú."
+    ],
+    "after": [
+      "Feictear seisiún amháin de ghiúirléidí a bhogadh nó a athrú méide mar leagan amháin. Chun an leagan amach a athrú arís, úsáid <strong>Edit</strong>."
+    ]
+  },
+  "deleteDashboard": {
+    "title": "Scrios deais",
+    "steps": [
+      "Oscail an deais agus roghnaigh <strong>Edit</strong>.",
+      "Roghnaigh <strong>Delete dashboard</strong> agus deimhnigh."
+    ],
+    "after": [
+      "Ní fheiceann ach daoine a bhfuil cead acu an deais a scriosadh an gníomh seo. Baineann scriosadh an deais, a chomhrá comhroinnte agus a nuashonruithe sceidealta go buan."
+    ]
   }
 }

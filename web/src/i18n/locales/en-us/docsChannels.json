@@ -159,7 +159,7 @@
     "title": "Choose who answers",
     "text": [
       "On a channel's page, <strong>Who can answer</strong> lists the people: a <strong>Responder</strong> reads and answers, a <strong>Manager</strong> also decides who has access and how the channel is set up. Press <strong>Add a person</strong>, choose a <strong>Role</strong> and press <strong>Add access</strong>.",
-      "Under <strong>Agents</strong>, press <strong>Choose an agent</strong>, pick its role and press <strong>Add agent</strong>. One agent per channel drafts or replies; other agents on it help when asked or only read. Anyone on the team can take a conversation over from it at any time.",
+      "Under <strong>Agents</strong>, press <strong>Choose an agent</strong>, pick its role and press <strong>Add agent</strong>. One agent per channel drafts or replies; other agents on it help when asked or only read. People who can answer on the channel can use <strong>Take over</strong> in a conversation.",
       "Every agent on a channel can read it: the channel’s conversations, its messages in every list of the Outbox, sent ones included, and its outreach batches. It reads them when someone asks and in its scheduled work. An agent with <strong>Reads only</strong> stops there. The other roles also help, draft or reply.",
       "When nobody on the channel drafts or replies, the agent picker offers <strong>Or hire the Sales Director Nessie provides</strong>. See <hire>Hire an agent Nessie provides</hire>."
     ],
@@ -235,10 +235,23 @@
     "title": "Good to know",
     "items": [
       "A WhatsApp number you connect here is for conversations. It is not offered for Outreach templates under <strong>Submit for approval</strong>.",
-      "Facebook, Instagram and WhatsApp allow a reply within 24 hours of the customer's last message.",
+      "WhatsApp replies are available for 24 hours after the customer’s last message. On Facebook and Instagram, check <strong>Replies</strong> on the channel page. It shows when people on your team can reply for up to seven days.",
       "A website chat agent reads only the folders you chose, whatever else it may see elsewhere.",
       "An agent sends at most 8 automatic replies an hour and 30 a day to one conversation.",
       "An email address you connect as <strong>Personal</strong> stays your own mail, marked <strong>Only you</strong>. It becomes a team channel only if you share it."
+    ]
+  },
+  "recovery": {
+    "title": "Recover a channel when messages stop",
+    "text": [
+      "Open <strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> and choose the affected channel. If a recovery control is missing, ask someone who manages the channel to check it."
+    ],
+    "items": [
+      "<strong>Email.</strong> On a shared mailbox, check <strong>Incoming mail</strong>. If it says <strong>Catching up</strong>, more mail is queued. Use <strong>Sync now</strong> if offered. For <strong>Inbox monitor needs attention</strong>, choose someone with current mailbox access under <strong>Reads incoming mail as</strong> or ask the current monitor to sign in again. If a shared Google connection needs reconnecting, ask the person who shared it to reconnect their Google account. For other shared mailboxes, use <strong>Open mailbox settings</strong> when offered.",
+      "<strong>Facebook and Instagram.</strong> Check <strong>Incoming messages</strong>. Use <strong>Try again</strong> if the provider could not be reached or the channel needs attention. If it says <strong>Needs reconnecting</strong>, use <strong>Reconnect</strong>. Once it says <strong>Receiving messages</strong>, use <strong>Import recent conversations</strong> if you need to bring in recent messages.",
+      "<strong>WhatsApp.</strong> If setup was interrupted, open the number and select <strong>Finish setup</strong>. If an existing channel says <strong>Needs reconnecting</strong>, select <strong>Reconnect</strong> and choose the same number in Meta to keep the channel’s history.",
+      "<strong>SMS.</strong> In <strong>Admin</strong> › <strong>Phone numbers</strong>, open the number and check its <strong>Details</strong>. If messaging setup was interrupted, use <strong>Continue setup</strong> when offered. If the provider hasn’t confirmed the result, use <strong>Check status</strong> before retrying. If a team text fails for lack of prepaid credit, add credit to the assigned team before trying again.",
+      "<strong>Website chat.</strong> Open the chat’s design page and check <strong>Show on your website</strong> under <strong>Put it on your website</strong>. If it is on and visitors still cannot see the chat, use <strong>Copy code</strong> to check that the site has the embed for this chat. Open the published page and send a test message. Check that it appears in <strong>Clients</strong> › <strong>Inbox</strong> under that chat’s account."
     ]
   }
 }

@@ -30,7 +30,7 @@
       "Log ind hos Microsoft, og godkend. Du kommer tilbage til Nessie, og din konto står under <strong>Konti</strong>."
     ],
     "after": [
-      "Vil du tilføje en tilladelse senere, så åbn kontoen, og vælg <strong>Giv</strong> ud for den. <strong>Bloker</strong> slår den fra i Nessie."
+      "Hvis du vil ændre adgangen senere, skal du åbne kontoens <strong>Tilladelser</strong>. Vælg <strong>Giv</strong> for at anmode Microsoft om en tilladelse eller <strong>Bloker</strong> for at slå den fra i Nessie."
     ]
   },
   "products": {
@@ -77,6 +77,16 @@
       "Filer bliver læst, ikke kopieret til Nessie, og en fil over 20 MB bliver ikke læst.",
       "Agenter ændrer kun projektmapper i din OneDrive. Projektmapper i SharePoint kan læses, men ikke ændres.",
       "Nessie læser din Outlook-mail, men sender, flytter eller sletter den aldrig."
+    ]
+  },
+  "recovery": {
+    "title": "Gendan adgang, eller skift Microsoft-konti",
+    "items": [
+      "Hvis din konto siger <strong>Kræver ny godkendelse</strong>, skal du åbne den fra <strong>Dine indstillinger › Forbundne konti</strong>. Under <strong>Status og data</strong> skal du vælge <strong>Log ind på Microsoft igen</strong> og bruge den samme konto.",
+      "Hvis en tilladelse siger <strong>Kræver administratorgodkendelse</strong>, skal du bede din Microsoft 365-administrator om at godkende Nessie for din organisation. Gå derefter tilbage til <strong>Tilladelser</strong>, og anmod igen.",
+      "Tilladelser, der er markeret <strong>Blokeret her</strong>, forbliver blokerede efter et nyt Microsoft-login. Vælg <strong>Fjern blokering</strong> for at lade agenter bruge en igen.",
+      "Hvis du vil forbinde en anden konto, skal du åbne <strong>Apps › Microsoft 365</strong> og vælge <strong>Log ind med en anden Microsoft-konto</strong>.",
+      "Hvis du vil fjerne forbindelsen, skal du åbne kontoen fra <strong>Dine indstillinger › Forbundne konti</strong> og vælge <strong>Afbryd</strong> under <strong>Status og data</strong>. Hvis du også vil tilbagekalde Nessies tilladelse hos Microsoft, skal du fjerne Nessie fra din Microsoft-konto."
     ]
   }
 }

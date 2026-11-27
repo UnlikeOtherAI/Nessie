@@ -65,7 +65,8 @@
       "<strong>Tüm görevleri sil</strong>, ikinci bir onaydan sonra panoyu ve yorumlar dahil tüm görevlerini siler. GitHub, Jira, Linear ya da Trello’daki sorunlara dokunulmaz."
     ],
     "after": [
-      "Bir proje her zaman en az bir pano tutar. Varsayılan panoyu kaldırdığınızda, yeni varsayılanı aynı anda seçersiniz."
+      "Tümü three choices apply içiçinde entire board, including archived tickets ve tickets hidden by bir filter. A proje keeps at least one active board. Ne zaman siz archive veya sil default board, choose bir replacement. Eğer siz kaldır default board by moving its tickets, destination becomes default.",
+      "To move çalışma out of bir archived board later, go içiçinde proje’s <strong>ayarlar</strong> → <strong>Boards</strong> → <strong>Archived boards</strong> ve open its ayarlar. Moved sources stay paused."
     ]
   },
   "views": {

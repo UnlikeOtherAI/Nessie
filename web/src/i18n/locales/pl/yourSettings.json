@@ -1,5 +1,5 @@
 {
-  "intro": "W twoich ustawieniach jest to, co należy tylko do ciebie: jak wyglądasz, co zespół widzi z twojego kalendarza, połączone konta i zapisane klucze. Nikt inny nie może tego zmienić za ciebie.",
+  "intro": "Otwórz swoje ustawienia, aby zmienić profil, uporządkować aplikację i wybrać, jak Nessie cię powiadamia.",
   "sections": {
     "where": {
       "title": "Gdzie to znaleźć",
@@ -9,8 +9,51 @@
       "items": [
         "<strong>Profil</strong> — jak wyglądasz.",
         "<strong>Połączone konta</strong> → <strong>E-mail</strong> — twoje konta poczty i kalendarza oraz to, co zespół widzi z twojego kalendarza.",
-        "<strong>Powiadomienia</strong> — co trafia do twojego dzwonka i na twoje urządzenia.",
+        "<strong>Wygląd</strong> — kolory, nawigacja, rozmiar tekstu i inne ustawienia wyświetlania.",
+        "<strong>Powiadomienia</strong> — które powiadomienia są dostarczane i kiedy.",
         "<strong>Bezpieczeństwo</strong> → <strong>Klucze dostępu</strong> — klucze i dane logowania zapisane dla integracji."
+      ]
+    },
+    "appearance": {
+      "title": "Zmień, jak wygląda Nessie",
+      "items": [
+        "Otwórz <strong>Twoje ustawienia</strong> → <strong>Wygląd</strong> → <strong>Kolory</strong>, aby wybrać <strong>Motyw</strong> dla swojego konta.",
+        "W <strong>Stylach</strong> wybierz <strong>Rozmiar tekstu</strong> lub <strong>Styl nawigacji</strong>. <strong>Classic</strong> wyświetla rozmowy agenta obok czatu. <strong>Tree</strong> wyświetla je pod agentem w menu po lewej stronie i otwiera dokumenty jako drzewo.",
+        "Tam, gdzie aplikacja to obsługuje, zmień <strong>Ikona aplikacji</strong> w sekcji <strong>Style</strong>."
+      ],
+      "after": [
+        "<strong>Portrety agentów</strong> pokazują ustawienia portretów zespołu. Właściciele organizacji i administratorzy mogą zmienić je dla zespołu."
+      ]
+    },
+    "navigation": {
+      "title": "Zmień kolejność nawigacji i dodaj skróty do projektów",
+      "steps": [
+        "Otwórz <strong>Twoje ustawienia</strong> → <strong>Wygląd</strong> → <strong>Sekcje</strong>.",
+        "Przeciągnij sekcję, aby ją przenieść, lub użyj jej kontrolki przenoszenia w górę i w dół.",
+        "Naciśnij <strong>Dodaj projekt</strong>, wybierz projekt i naciśnij <strong>Dodaj skrót</strong>, aby dodać go do nawigacji. Użyj kontrolki usuwania obok skrótu, gdy już go nie potrzebujesz."
+      ],
+      "after": [
+        "Twój układ i skróty są zapisane dla tego zespołu i podążają za Tobą na różnych urządzeniach."
+      ]
+    },
+    "notifications": {
+      "title": "Wybierz, które powiadomienia do Ciebie docierają",
+      "text": [
+        "Otwórz <strong>Ustawienia</strong> → <strong>Powiadomienia</strong>. Te same kontrolki są na <strong>Profil</strong>. Zmiany zapiszą się, gdy je wprowadzysz."
+      ],
+      "items": [
+        "Pod <strong>Push</strong> użyj <strong>Push enabled</strong>, aby kontrolować dostarczanie. Pod <strong>Notify me about</strong> wybierz rodzaje, które chcesz, takie jak <strong>Channel messages</strong> lub <strong>Mentions</strong>. Wyłącz <strong>Show message text</strong>, aby nie wyświetlać treści wiadomości w powiadomieniach push.",
+        "Włącz <strong>Quiet hours</strong> i wybierz <strong>Start</strong>, <strong>End</strong> oraz <strong>Time zone</strong>, aby wyciszyć dostarczanie według harmonogramu.",
+        "Aby wstrzymać powiadomienia na wszystkich urządzeniach Nessie, użyj <strong>Focus mode</strong> → <strong>Pause distractions</strong>. Wstrzymuje powiadomienia push, znaczniki aplikacji i wyróżnianie nieprzeczytanych elementów, aż do wyłączenia.",
+        "W obsługiwanej przeglądarce włącz <strong>powiadomienia przeglądarki</strong> i zezwól na powiadomienia, gdy przeglądarka poprosi o to. Jeśli wcześniej zablokowałeś lub zablokowałaś je, zmień uprawnienie w ustawieniach przeglądarki."
+      ]
+    },
+    "muteConversation": {
+      "title": "Wycisz lub odcisz rozmowę",
+      "steps": [
+        "Otwórz rozmowę i przejdź do <strong>Szczegóły</strong> → <strong>Powiadomienia</strong>.",
+        "Włącz <strong>Wycisz tę rozmowę</strong>.",
+        "Aby cofnąć, wróć do ustawień rozmowy lub otwórz <strong>Twoje ustawienia</strong> → <strong>Powiadomienia</strong> → <strong>Wyciszone rozmowy</strong> i naciśnij <strong>Odzcisz</strong> obok niej."
       ]
     },
     "appear": {
@@ -32,7 +75,8 @@
         "W sekcji <strong>Połączone konta</strong> → <strong>E-mail</strong> opcja <strong>Co zespół widzi z twojego kalendarza</strong> określa, ile z twojego połączonego kalendarza widzą członkowie zespołu. Zapisuje się po naciśnięciu i dotyczy każdego zespołu w organizacji."
       ],
       "items": [
-        "<strong>Wszystko</strong> — tytuł, godzinę i miejsce każdego wydarzenia. Wydarzenia oznaczone jako prywatne widać tylko jako zajęty czas.",
+        "<strong>Tytuły, miejsca i goście</strong> — szczegóły wydarzenia, w tym gości.",
+        "<strong>Tytuły i miejsca</strong> — szczegóły wydarzenia bez listy gości. Wydarzenia, które oznaczyłeś jako prywatne, pokazują się tylko jako zajęte.",
         "<strong>Tylko zajętość</strong> — kiedy jesteś zajęty, bez niczego o tym, co to jest. Od tego zaczyna każdy.",
         "<strong>Nic</strong> — nic z twojego kalendarza."
       ],

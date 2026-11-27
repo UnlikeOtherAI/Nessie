@@ -33,12 +33,22 @@
         "Oscail <strong>Tablaí</strong> i Docs agus brúigh <strong>Iompórtáil</strong>, nó úsáid <strong>Déan tábla as seo</strong> ar chomhad i Docs.",
         "Faoi <strong>Cá bhfuil an liosta?</strong>, roghnaigh <strong>Uaslódáil comhad</strong> le haghaidh comhaid CSV nó Excel, nó <strong>Roghnaigh ó Cháipéisí</strong>. Le haghaidh comhad Excel a bhfuil roinnt bileog ann, roghnaigh ceann faoi <strong>Cén bileog?</strong>.",
         "Faoi <strong>Seiceáil na colúin</strong>, féach ar gach colún: an ndéanfar é a chur san áireamh, a ainm agus a chineál, le trí luach samplach. Molann Nessie cineál ó na luachanna agus insíonn sé cén fáth, mar shampla “Is dáta é gach luach, mar sin is féidir é a sórtáil de réir dáta.” Athraigh rud ar bith atá mícheart. Cabhraíonn <strong>Cuir gach ceann san áireamh</strong>, <strong>Ná cuir aon cheann san áireamh</strong> agus <strong>Aimsigh colún</strong> le comhaid leathana. Mura bhfuil ró ceannteideal sa chomhad, múch <strong>Is iad na ceannteidil an chéad ró</strong>. Iompórtálfar an chéad ró mar ró ansin, agus ainmneofar na colúin Colún 1, Colún 2 agus mar sin de go dtí go n-athainmníonn tú iad.",
-        "Tabhair an <strong>Ainm an tábla</strong>, roghnaigh cé atá in ann é a fheiceáil agus a athrú, agus brúigh <strong>Iompórtáil</strong>.",
+        "Tabhair an <strong>Table name</strong>, roghnaigh cé atá in ann é a fheiceáil agus a athrú, agus brúigh an cnaipe <strong>Import</strong> a thaispeánann comhaireamh na sraitheanna. Seiceáil lucht féachana an tábla sula n-iompórtálann tú ó dhoiciméad srianta.",
         "Is féidir leat an leathanach a fhágáil le linn na hiompórtála. Má chailleann tú rochtain ar an bhfoireann, stopfaidh an iompórtáil. Fanfaidh na rónna atá iompórtáilte cheana féin sa tábla."
       ],
       "after": [
-        "Nuair a bheidh sí críochnaithe, insíonn Nessie cé mhéad líne a iompórtáladh. Fágtar ar lár línte a raibh luach ann nach raibh oiriúnach dá gcolún: liostaíonn <strong>Féach cén fáth</strong> gach ceann acu leis an gcúis, agus tugann <strong>Íosluchtaigh na línte fágtha</strong> comhad duit chun iad a cheartú.",
-        "Chun línte a chur le tábla atá agat cheana, oscail é agus roghnaigh <strong>Iompórtáil línte</strong> ón roghchlár <strong>Tuilleadh</strong>. Meaitseáiltear gach colún den chomhad le colún den tábla, nó socraítear é go <strong>Ná hiompórtáil</strong> nó <strong>Colún nua</strong>."
+        "Nuair a chríochnaíonn an t-iompórtáil, seiceáil cé mhéad sraith a iompórtáladh nó a scipeáladh, ansin roghnaigh <strong>Open table</strong>."
+      ]
+    },
+    "retryImport": {
+      "title": "Deisigh agus athiarraigh sraitheanna scipeáilte",
+      "steps": [
+        "Ar thoradh an iompórtála, roghnaigh <strong>See why</strong> chun seiceáil cé na luachanna nár oir dá gcolúin. Tugann <strong>Download the skipped rows</strong> na hearráidí tuairiscithe duit mar CSV.",
+        "Ceartaigh na taifid scipeáilte i d’fhoinse. Sábháil comhad nach bhfuil ann ach na taifid sin agus ceannteidil na gcolún. Fanann sraitheanna a iompórtáladh cheana sa tábla.",
+        "Oscail an tábla agus roghnaigh <strong>More</strong> → <strong>Import rows</strong>. Seiceáil cén colún tábla a dtéann gach colún foinse isteach ann. Roghnaigh <strong>Don't import</strong> chun colún a fhágáil amach nó <strong>New column</strong> chun ceann a chur leis."
+      ],
+      "after": [
+        "Mura dtaispeánann an toradh ach na chéad sraitheanna scipeáilte, úsáid an comhad bunaidh chun earráidí eile a sheiceáil sula n-athiarraíonn tú."
       ]
     },
     "edit": {

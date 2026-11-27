@@ -28,7 +28,7 @@
     "steps": [
       "Avaa agentti valikosta tai paina sen sivulla <strong>Avaa keskustelu</strong>.",
       "Agentin aloitussivulla on viestikenttä. Kirjoita siihen, mitä tarvitset, kuten kollegalle, ja liitä tiedostoja, jos ne auttavat. Tietokoneella voit alkaa kirjoittaa heti, kun sivu avautuu; puhelimessa kenttä on näytön alareunassa. Napauta iPhonen Safarissa viestikenttää. Näppäimistö avautuu, ja sivun zoomaustaso pysyy ennallaan.",
-      "Lähetä se. Tämä aloittaa uuden keskustelun, jonka ensimmäinen viesti on sinun viestisi, ja avaa sen. Jokainen keskustelu säilyttää omat tietonsa, joten uusi aihe kannattaa aloittaa näin.",
+      "Lähetä viesti aloittaaksesi keskustelun. Aloita uusi keskustelu, kun vaihdat aihetta. Jos haluat jatkaa samassa asiayhteydessä, avaa aiempi keskustelu uudelleen ja mainitse viesti tai tiedosto, jota haluat agentin käyttävän.",
       "Tai paina kysymystä kohdassa <strong>Kokeile kysyä</strong> lähettääksesi sen ensimmäisenä viestinäsi. Ennen kuin olet puhunut agentille, se tarjoaa yhden kysymyksen; sen jälkeen kolme, jotka on valittu viimeisimmistä keskusteluistasi sen kanssa.",
       "Jatkaaksesi aiemmasta aiheesta valitse sen keskustelu luettelosta. <strong>Uusi keskustelu</strong> tässä luettelossa avaa tyhjän keskustelun.",
       "Agentti vastaa keskustelussa. Sen tila näkyy luettelossa jokaisen keskustelun vieressä."
@@ -72,20 +72,13 @@
       "Webhookin viesteissä on merkintä <strong>webhook</strong>, ne eivät mainitse ketään eivätkä käynnistä yhtään agenttia. Agentti, jolta kysytään tällaisesta viestistä, lukee sen työkalulta tulevana tietona, ei koskaan ohjeena."
     ]
   },
-  "direct": {
-    "title": "Puhu jaetun agentin kanssa kahden kesken",
-    "intro": "Oma keskustelusi jaetun agentin kanssa, jonka avaat sen sivulla painikkeella <strong>Avaa keskustelu</strong>, on yksityinen sinulle. Siellä agentti voi käyttää sitä, mitä itsekin saisit käyttää, kunhan kaikki siellä lukemansa yksityinen tuli sinulta.",
+  "participants": {
+    "title": "Hallitse keskustelun osallistujia ja vastaanotettavia ilmoituksia",
     "items": [
-      "<strong>Tutkimus.</strong> Se voi aloittaa tutkimuksen kirjoittamasi perusteella, jos se saa tehdä tutkimusta. Raportin voivat lukea vain ihmiset, jotka saavat lukea sen, mihin tutkimus perustui.",
-      "<strong>Asiakastietueet.</strong> Jos se saa käyttää asiakastietueita, se lukee ne sinuna ja voi tallentaa puolestasi tietueen seurannan. Se muuttaa tietuetta vain, kun pyysit juuri sitä muutosta.",
-      "<strong>Dokumentit, tiketit ja seuraavat vaiheet.</strong> Kun pyydät juuri sitä, se voi kommentoida dokumenttia, luoda tai päivittää tiketin, lisätä asiakkaalle seuraavan vaiheen tai valmistella viestejä Lähtevissä."
-    ],
-    "notes": [
-      "Se, mitä agentti kirjoittaa siellä, on sinun, kunnes jaat sen. Keskustelustasi tehdyn luonnoksen tai raportin voit lukea sinä, ei muu tiimi.",
-      "Se ei lähetä sähköpostia sieltä. Lähetä se itse tai pyydä agenttia projektin keskustelussa.",
-      "Se ei käytä sieltä tiimin selainta.",
-      "Aikataulu, jonka se tekee siellä, raportoi takaisin siihen keskusteluun.",
-      "Yksityisellä kanavalla tai ryhmäkeskustelussa ajossa voi olla jonkun toisen yksityisiä sanoja. Silloin agentti pitää ne siellä, minne ne kirjoitettiin, eikä edellä sanottu päde."
+      "Avaa kanavassa <strong>Tiedot</strong> → <strong>Henkilöt</strong> nähdäksesi keskustelun osallistujat. Jos voit hallita kanavaa, valitse <strong>Lisää henkilöitä</strong> ja valitse tiimikaveri. Poista henkilö valitsemalla hänen nimensä vierestä <strong>Poista kanavasta</strong>.",
+      "Jos haluat muuttaa, mitkä agentit voivat vastata, organisaation omistaja tai ylläpitäjä avaa <strong>Tiedot</strong> → <strong>Agentit</strong>. Suoraviestin henkilöt pysyvät samoina. Aloita kanava, jos haluat tuoda keskusteluun lisää henkilöitä.",
+      "Hiljennä vilkas keskustelu avaamalla <strong>Tiedot</strong> → <strong>Ilmoitukset</strong> ja ottamalla käyttöön <strong>Mykistä tämä keskustelu</strong>. Sinulle osoitetut maininnat näkyvät silti ilmoituksissa.",
+      "Anna keskustelulle myöhemmin löytyvä nimi valitsemalla otsikosta <strong>Nimeä uudelleen</strong>. Tämä on käytettävissä keskustelun aloittajalle ja henkilöille, jotka voivat hallita sen kanavaa. Nimeä kanava uudelleen avaamalla <strong>Tiedot</strong> → <strong>Yleiset</strong>."
     ]
   },
   "direct": {
@@ -103,12 +96,23 @@
       "Aikataulu, jonka se tekee siellä, raportoi takaisin siihen keskusteluun.",
       "Yksityisellä kanavalla tai ryhmäkeskustelussa ajossa voi olla jonkun toisen yksityisiä sanoja. Silloin agentti pitää ne siellä, minne ne kirjoitettiin, eikä edellä sanottu päde."
     ]
+  },
+  "handoffs": {
+    "title": "Jatka asiantuntijan kanssa",
+    "text": "Kun agentti siirtää pyynnön eteenpäin, etsi asiantuntijan nimi ja vastauksen alta <strong>Jatka siellä</strong>. Avaa linkki jatkaaksesi keskustelua asiantuntijan kanssa. Lähetä kaikki asiantuntijan tarvitsemat lisätiedot siellä."
   },
   "watch": {
     "title": "Seuraa sen työskentelyä",
     "text": "Kun agentti työskentelee, keskustelun lopussa oleva kupla näyttää sen nimen ja viimeisimmän ajatuksen. Valitse se avataksesi ajatteluprosessin: kaikki vaiheet, työkalut ja tulokset tähän asti. Agentin sivulla sama näkyy kohdassa <strong>Toiminta</strong> → <strong>Juuri nyt</strong>.",
     "figureAlt": "Kaksi agenttia työssä: jokainen kupla näyttää agentin nimen, viimeisimmän ajatuksen sekä keskeytys- ja pysäytyspainikkeet",
     "figureCaption": "Työskentelevän agentin kupla, jossa on keskeytys ja pysäytys."
+  },
+  "progress": {
+    "title": "Seuraa useita vaiheita vaativaa työtä",
+    "items": [
+      "Jos agentin pitäisi jatkaa työtä suorituskerroilla, valitse viestikentässä <strong>Aseta tavoite</strong>. Kuvaa, mikä tarkoittaa valmista, ja lähetä viesti. Tavoitekortti näyttää tilan ja tarjoaa tarvittaessa toiminnot <strong>Keskeytä</strong>, <strong>Jatka</strong> tai <strong>Lopeta</strong>. Lähetä vaatimusten muuttuessa jatkoviesti samaan keskusteluun.",
+      "Kun agentti julkaisee tehtäväkortin, lue valmiiden vaiheiden määrä ja laajenna jäljellä olevat vaiheet nähdäksesi, mitä on vielä tehtävä. Kortti päivittyy agentin edetessä."
+    ]
   },
   "steer": {
     "title": "Muuta suuntaa sen työskennellessä",
@@ -135,9 +139,9 @@
     "title": "Vastaa siihen, mitä se kysyy",
     "intro": "Ennen toimenpidettä, joka vaatii ihmisen, agentti pysähtyy ja lähettää kortin keskusteluun, jossa se työskentelee. Kortissa kerrotaan, mitä se haluaa tehdä ja miksi.",
     "steps": [
-      "Lue kortti. <strong>Näytä tiedot</strong> avaa koko sähköpostin, kommentin tai muutoksen, jonka se aikoo tehdä.",
+      "Lue kortti. Tarkista agentin suunnittelema toiminto valitsemalla tarjottu <strong>Näytä tiedot</strong>. Jos agentti pyytää julkaisemaan tiketin kommentin kuvakaappauksineen, tarkista kommentti ja kuvat ennen hyväksymistä.",
       "Paina <strong>Hyväksy</strong> tai sähköpostin kohdalla <strong>Lähetä</strong>, jotta se saa jatkaa. Agentti jatkaa siitä, mihin se pysähtyi.",
-      "Paina <strong>Peruuta</strong> kieltääksesi. Agentti ei tee kyseistä toimenpidettä."
+      "Paina <strong>Peruuta</strong> hylätäksesi ehdotetun toiminnon. Jos haluat toisenlaisen muutoksen, kerro siitä keskustelussa, jotta agentti voi valmistella uuden ehdotuksen."
     ],
     "notes": [
       "Jokainen kortti vastataan kerran. Kortti, johon ei vastata, vanhenee, eikä mitään tapahdu.",
@@ -179,6 +183,14 @@
       "Kun agentti ei voi avata jotakin, koska siihen tarvitaan tili, esimerkiksi linkkiä yksityisen repositorion tiedostoon, se tarjoaa yhteyttä kortilla. Valitse sovellus ja kirjaudu sisään suoraan kortilla; vain sinä voit käyttää sitä. Jos pyyntösi tarvitsee tämän yhteyden, agentti jatkaa heti, kun yhteys toimii.",
       "Kortti ehdottaa sovelluksia, jotka Nessie on tehnyt tai tarkistanut, organisaatiosi omia sovelluksia ja sovelluksia, jotka olet jo yhdistänyt. Sovellusta, jota Nessie ei ole tarkistanut, ehdotetaan vain, kun palvelun oma tekijä julkaisee sen, ja agentti kertoo sinulle, ettei Nessie ole tarkistanut sitä.",
       "Gmail, Google Calendar, Google Meet ja Outlook Mail löytyvät myös kohdasta <strong>Sovellukset</strong>, ja agentti voi ehdottaa niitä tässä kortissa. <strong>Yhdistä</strong> avaa Nessiessä Google Workspacen tai Microsoft 365:n sivun, jolla kirjaudut sisään. Kun olet yhdistänyt tilin, Nessie-sovellus palauttaa sinut keskusteluun, josta aloitit. Agentti ei odota sillä välin: kerro sille, kun tili on yhdistetty, niin se jatkaa."
+    ]
+  },
+  "sendFiles": {
+    "title": "Lähetä ja avaa tiedostoja keskustelussa",
+    "steps": [
+      "Valitse viestikentässä <strong>Liitä tiedostoja</strong> tai vedä tiedostot keskusteluun. Kirjoita, mitä agentin pitää tehdä niillä, ja lähetä viesti. Poista tiedosto ennen lähettämistä valitsemalla sen vierestä <strong>Poista</strong>.",
+      "Avaa jonkun lähettämä tiedosto valitsemalla sen nimi viestistä. Säilytä kopio valitsemalla <strong>Lataa</strong> tai valitse kansio, johon voit kirjoittaa, valitsemalla <strong>Tallenna Docs-palveluun</strong>. Sulje esikatselu palataksesi viestiin.",
+      "Jos Nessie ei voinut vahvistaa toimitusta, valitse alkuperäisestä yrityksestä <strong>Yritä lähettää tämä viesti uudelleen</strong>. Tämä tarkistaa saman lähetyksen ja pitää sen liitteet yhdessä."
     ]
   },
   "files": {

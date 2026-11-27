@@ -65,7 +65,8 @@
       "<strong>Scrios gach ticéad</strong> scriostar an clár agus a thicéid go léir, tuairimí san áireamh, tar éis dara deimhniú. Ní bhaineann sé le saincheisteanna i GitHub, Jira, Linear nó Trello."
     ],
     "after": [
-      "Coinníonn tionscadal clár amháin ar a laghad i gcónaí. Nuair a bhaintear an clár réamhshocraithe, roghnaíonn tú an réamhshocrú nua ag an am céanna."
+      "Baineann na trí rogha go léir leis an gclár iomlán, lena n-áirítear ticéid chartlannaithe agus ticéid atá folaithe ag scagaire. Coinníonn tionscadal ar a laghad clár gníomhach amháin. Nuair a chartlannaíonn nó a scriosann tú an clár réamhshocraithe, roghnaigh athsholáthar. Má bhaineann tú an clár réamhshocraithe trína thicéid a bhogadh, is é an ceann scríbe an réamhshocrú.",
+      "Chun obair a bhogadh amach as clár cartlainne níos déanaí, téigh chuig <strong>Settings</strong> → <strong>Boards</strong> → <strong>Archived boards</strong> an tionscadail agus oscail a shocruithe. Fanann foinsí a bogadh ar sos."
     ]
   },
   "views": {

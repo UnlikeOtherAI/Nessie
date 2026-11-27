@@ -2,16 +2,16 @@
   "purpose": {
     "title": "Wofür Projekte da sind",
     "text": [
-      "Ein Projekt begleitet ein Stück Arbeit von Anfang bis Ende: seine Boards und Tickets, seine Dokumente, seine Unterhaltungen und seine Dashboards. Personen und Agenten arbeiten darin nebeneinander, und jeder, der es öffnet, sieht dasselbe Bild davon, was erledigt ist, was im Verzug ist und wer was übernommen hat."
+      "Ein Projekt vereint Boards, Tickets, Dokumente, Unterhaltungen und Dashboards für einen Arbeitsbereich."
     ]
   },
   "where": {
     "title": "Wo Sie sie finden",
     "items": [
       "<strong>Projekte</strong> in der Hauptnavigation listet die Projekte Ihres Teams auf. Klappen Sie eines auf, um zu seiner <strong>Übersicht</strong>, zu <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> und <strong>Einstellungen</strong> zu gelangen.",
-      "<strong>Alle Projekte durchsuchen</strong> unter der Liste zeigt jedes Projekt Ihrer Organisation, auch jene, in denen Sie nicht Mitglied sind.",
+      "Unter der Liste zeigt <strong>Alle Projekte durchsuchen</strong> Projekte Ihres aktuellen Teams, darunter öffentliche Projekte, denen Sie noch nicht beigetreten sind.",
       "<strong>Neues Projekt</strong> unter der Liste und <strong>Neu erstellen</strong> → <strong>Projekt</strong> starten jeweils ein neues.",
-      "Auf einem Telefon öffnet das Antippen eines Projekts sein Board; die übrigen Bereiche stehen in derselben Liste."
+      "Öffnen Sie auf einem Smartphone das aufgeklappte Projekt unter <strong>Projekte</strong>, um einen Bereich auszuwählen."
     ]
   },
   "before": {
@@ -36,8 +36,7 @@
   "overview": {
     "title": "Die Übersicht",
     "text": [
-      "<strong>Übersicht</strong> ist die Startseite des Projekts. Ihre Kacheln öffnen <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Kanäle</strong>, <strong>Personen</strong> und <strong>Einstellungen</strong>, jede mit einer kurzen Zählung: offene Tickets, wann die Dokumente zuletzt geändert wurden, wie viele Kanäle und Personen es gibt.",
-      "Unter den Kacheln listet <strong>Ihre Arbeit</strong> die offenen Tickets, die Ihnen zugewiesen sind, mit Zählern für <strong>Überfällig</strong>, <strong>Dringend</strong>, <strong>Fehlgeschlagen</strong> und <strong>Wartet auf Freigabe</strong>. <strong>Neueste Dokumente</strong> listet, was zuletzt geschrieben oder geändert wurde."
+      "Die <strong>Übersicht</strong> ist die Startseite des Projekts. Über ihre Kacheln öffnen Sie <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Kanäle</strong>, <strong>Personen</strong> und <strong>Einstellungen</strong>."
     ]
   },
   "people": {
@@ -60,8 +59,8 @@
   "visibility": {
     "title": "Öffentlich oder geschützt",
     "items": [
-      "<strong>Öffentlich</strong>: Jeder in der Organisation kann das Projekt finden und öffnen.",
-      "<strong>Geschützt</strong>: Nur Mitglieder und Administratoren können es öffnen. Alle anderen sehen es mit einem Schloss unter <strong>Alle Projekte durchsuchen</strong>, mit Namen, Beschreibung und Mitgliedern, damit sie wissen, wen sie fragen müssen."
+      "<strong>Öffentlich</strong> gewährt Personen im aktuellen Team entsprechend den Berechtigungen für die enthaltenen Inhalte Zugriff auf das Projekt.",
+      "<strong>Geschützt</strong> gewährt Projektmitgliedern sowie Organisationsinhabern und Administratoren im aktuellen Team Zugriff. Wenn Sie dem Projekt nicht beigetreten sind, suchen Sie es über <strong>Suche</strong> anhand des Namens. Das Ergebnis kann Namen, Beschreibung und Mitglieder anzeigen, damit Sie wissen, wen Sie fragen können."
     ],
     "after": [
       "Ändern Sie es unter <strong>Einstellungen</strong> → <strong>Allgemein</strong> → <strong>Sichtbarkeit</strong>. Die Seite erklärt, was die Änderung bedeutet, sobald Sie sie vornehmen."
@@ -77,7 +76,7 @@
   "docs": {
     "title": "Docs, Unterhaltungen und Dashboards",
     "items": [
-      "<strong>Docs</strong> ist der eigene Dokumentenbereich des Projekts: Notizen, Spreadsheets, Dateien und Ordner. Jeder, der das Projekt öffnen kann, kann sie lesen, und Agenten, die an den Tickets des Projekts arbeiten, können sie nutzen.",
+      "Wählen Sie unter dem Projekt in der Seitenleiste oder über dessen Kachel <strong>Übersicht</strong> die Option <strong>Docs</strong>, um Notizen, Tabellen, Dateien und Ordner zu durchsuchen. Unter <documents>Dokumente</documents> erfahren Sie, wie Sie damit arbeiten.",
       "<strong>Kanäle</strong> auf der Übersicht öffnet die meistgenutzte Unterhaltung des Projekts. Um einen hinzuzufügen, gehen Sie in der Hauptnavigation zu <strong>Kanäle</strong>, öffnen das Menü in der Zeile des Projekts und wählen <strong>Kanal zum Projekt hinzufügen</strong>.",
       "<strong>Dashboards</strong> zeigt Live-Kennzahlen aus den Diensten, die das Projekt verbindet. Starten Sie eines über ein <strong>Leeres Dashboard</strong> oder beschreiben Sie mit <strong>Dashboard Designer fragen</strong>, was Sie möchten; siehe <dashboards>Dashboards</dashboards>."
     ]
@@ -85,7 +84,7 @@
   "general": {
     "title": "Name, Beschreibung und Bild",
     "text": [
-      "<strong>Einstellungen</strong> → <strong>Allgemein</strong> enthält den <strong>Namen</strong>, die <strong>Beschreibung</strong> und das <strong>Projektbild</strong> des Projekts: ein Emoji oder ein hochgeladenes Foto. Änderungen werden sofort gespeichert. Jeder in der Organisation kann Name, Beschreibung und Mitglieder lesen, auch bei einem geschützten Projekt."
+      "Ändern Sie unter <strong>Einstellungen</strong> → <strong>Allgemein</strong> den <strong>Namen</strong>, die <strong>Beschreibung</strong> oder das <strong>Projektbild</strong>. Wählen Sie ein Emoji oder laden Sie ein Bild hoch. Änderungen werden sofort gespeichert."
     ]
   },
   "shortcut": {
@@ -95,7 +94,8 @@
       "Schalten Sie <strong>Zur Seitenleiste/Tab-Leiste hinzufügen</strong> ein."
     ],
     "after": [
-      "Das Projekt hat jetzt seinen eigenen Platz in Ihrer Seitenleiste oder auf einem Telefon in der Tab-Leiste, mit seinem Bild. Die Verknüpfung gehört nur Ihnen: Sie ändert die Navigation niemand anderes, und zum Hinzufügen müssen Sie das Projekt nicht bearbeiten dürfen. Ein archiviertes Projekt oder eines, das Sie nicht mehr öffnen können, fällt heraus."
+      "Das Projekt erhält einen eigenen Eintrag in Ihrer Seitenleiste oder Smartphone-Tab-Leiste. Deaktivieren Sie die Option, um ihn zu entfernen, oder ändern Sie seine Position unter <strong>Erscheinungsbild</strong> → <strong>Bereiche</strong>. Wenn die Tab-Leiste auf dem Smartphone voll ist, prüfen Sie <strong>Mehr</strong>.",
+      "Alle Personen, die das Projekt öffnen können, können eine eigene Verknüpfung einrichten. Ein archiviertes Projekt oder ein Projekt, auf das Sie keinen Zugriff mehr haben, wird aus Ihrer Navigation entfernt."
     ]
   },
   "archive": {
@@ -151,5 +151,13 @@
       "alt": "Ein Dialog mit dem Titel Projekt Frühjahrs-Menü-Launch archivieren? Er erklärt, dass sich alles weiterhin durchsuchen lässt, aber niemand es bearbeiten kann, mit den Schaltflächen Abbrechen und Projekt archivieren.",
       "caption": "Beim Archivieren bleibt alles lesbar."
     }
+  },
+  "activity": {
+    "title": "Aktuelle Arbeit und Dokumente finden",
+    "items": [
+      "Öffnen Sie <strong>Übersicht</strong> und sehen Sie unter den Kacheln nach. Unter <strong>Ihre Arbeit</strong> finden Sie Ihnen zugewiesene offene Tickets. Wenn keine vorhanden sind, zeigt die Liste zuerst offene <strong>Aufgaben</strong>, sofern es welche gibt, und dann die übrige <strong>Offene Arbeit</strong>.",
+      "Wählen Sie ein Ticket aus, um es auf seinem Board zu öffnen. Über die Boardnamen oberhalb der Liste sehen Sie die übrigen Aufgaben. Die Anzahlen bei <strong>Überfällig</strong>, <strong>Dringend</strong>, <strong>Fehlgeschlagen</strong> und <strong>Genehmigung ausstehend</strong> kennzeichnen Arbeit, die Aufmerksamkeit erfordert.",
+      "Unter <strong>Neueste Dokumente</strong> sehen Sie die zuletzt geänderten Dokumente. Wählen Sie eines aus, um es zu öffnen, oder <strong>Docs</strong>, um die Projektordner zu durchsuchen."
+    ]
   }
 }

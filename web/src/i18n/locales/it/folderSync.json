@@ -39,7 +39,7 @@
         "Gli <strong>spreadsheet</strong> diventano file .xlsx della loro ultima versione salvata, e sono in sola lettura sul computer. Modificali in Nessie."
       ],
       "after": [
-        "Non vengono copiati: i documenti propri degli agenti, i documenti condivisi con te uno per uno, i documenti archiviati, i link e le scorciatoie, e i file oltre 5 GB. Uno spreadsheet appena creato compare quando viene salvata la sua prima versione."
+        "La cartella esclude i documenti degli agenti, i documenti che puoi leggere solo tramite una condivisione individuale, i documenti archiviati, i collegamenti, i atalanti, i wireframe e i file di oltre 5 GB. Le modifiche alle fogli di calcolo raggiungono la cartella quando la versione successiva viene salvata."
       ]
     },
     "decide": {
@@ -48,12 +48,20 @@
         "La sincronizzazione risolve da sola la maggior parte delle cose. Quando non può, la pagina Sincronizza mostra <strong>Serve il tuo intervento</strong> e la nota in Documenti dice che la sincronizzazione richiede te."
       ],
       "items": [
-        "<strong>Decisione necessaria</strong> — un file è stato modificato in entrambi i posti nello stesso momento. Entrambe le versioni vengono conservate. Premi <strong>Tieni la mia</strong>, <strong>Tieni quella di Nessie</strong>, oppure <strong>Apri documento</strong> per guardare prima.",
-        "<strong>Eliminazioni in attesa di te</strong> — molti file sono stati eliminati sul computer tutti insieme. Nessie li conserva finché non scegli <strong>Ripristina i file</strong> o <strong>Elimina anche in Nessie</strong>.",
-        "<strong>Note dalla sincronizzazione</strong> — ciò che la sincronizzazione ha risolto da sola, come una modifica a un file in sola lettura conservato accanto. Premi <strong>Ignora</strong> quando ne hai letta una."
+        "<strong>Needs your decision</strong> — se le modifiche su entrambi i lati non possono essere unite, la versione Nessie resta al percorso originale e la tua modifica viene salvata come copia in conflitto. Usa <strong>Open document</strong> per verificare la versione Nessie prima di scegliere <strong>Keep mine</strong> o <strong>Keep Nessie’s</strong>.",
+        "<strong>Notes from sync</strong> — verifica ciò che la sincronizzazione ha gestito. Se modifichi un file di sola lettura sul tuo computer, la sincronizzazione rimette l'originale e mantiene la tua modifica accanto ad esso. Premi <strong>Dismiss</strong> dopo aver letto la nota."
       ],
       "after": [
         "Nessie Computer ha una propria lista <strong>File da controllare</strong> per le stesse decisioni, e conserva per 30 giorni i file che la sincronizzazione ha rimosso in <strong>File eliminati</strong>."
+      ]
+    },
+    "deletions": {
+      "title": "Elimina file dalla cartella sincronizzata",
+      "text": [
+        "Eliminare un file sincronizzato che puoi modificare può anche archivarlo in Nessie. Per rimuovere le copie locali mantenendo i documenti in Nessie, usa <strong>Turn off</strong> prima di eliminare le copie."
+      ],
+      "after": [
+        "Se elimini molti file insieme, controlla <strong>Deletions waiting for you</strong> sulla pagina <strong>Sync</strong>. Scegli <strong>Put the files back</strong> per ripristinare i file locali, o <strong>Delete in Nessie too</strong> per confermare il batch."
       ]
     },
     "stop": {

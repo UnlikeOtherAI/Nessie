@@ -69,7 +69,6 @@
     "after": [
       "It-tqegħid jissejvja fuq tmiem kull iġbid jew bidla ta’ daqs: il-linja taħt it-titlu tgħid <strong>Qed jiġi ssejvjat…</strong>, imbagħad <strong>Issejvjat</strong>. <strong>Lest</strong> jħalli biss l-editjar, għalhekk m’hemm xejn x’tissejvja jew titwarrab. Jekk xi ħadd ieħor biddel id-dashboard waqt li inti kont qed tqegħdu, il-linja tgħid <strong>Ġie aġġornat minn xi ħadd ieħor ftit ilu</strong> u d-dashboard jerġa’ jitgħabba bil-bidla tiegħu.",
       "Dashboard iżomm tqegħid separat għal skrins wiesgħa, medji u b’wisa’ ta’ telefon. Int tqegħed dak li qed tħares lejh.",
-      "<strong>Storja</strong> tiftaħ <strong>Verżjonijiet</strong>, il-lista tal-bidliet tad-dashboard: meta sar kull wieħed, x’nbidel, u jekk aġent għamlux. Sessjoni waħda ta’ tqegħid mill-ġdid titqies verżjoni waħda. Il-lista hija rekord; m’għandhiex kontroll biex terġa’ lura għal verżjoni preċedenti.",
       "Dashboard miftuħ ħdejn konversazzjoni jitqiegħed bl-istess mod, b’<strong>Editja t-tqegħid</strong> u <strong>Lest</strong>."
     ]
   },
@@ -141,8 +140,7 @@
       "Dashboard jappartjeni lil proġett wieħed. Membri tal-proġett, u sidien u amministraturi tal-organizzazzjoni, jistgħu jiftħuh u jiftħu l-konversazzjoni tiegħu. Ħadd f’tim ieħor ma jarah.",
       "Tibdil f’dashboard huwa għall-persuna li ħalqitu u għas-sidien u l-amministraturi tal-organizzazzjoni.",
       "Meta proġett jiġi arkivjat, id-dashboards tiegħu jibqgħu jinqraw, imma ħadd ma jista’ jeditjahom u jibqgħu jżommu d-dejta li kellhom sakemm il-proġett jerġa’ jiġi mrestawrat.",
-      "Dashboard huwa mibni mit-tmien tipi ta’ widgets biss. Ma jistax imexxi kodiċi personalizzat, jgħabbi websajt oħra ġewwa fih, jew jieħu l-kuluri u l-istil tiegħu; il-kuluri ġejjin mis-sett ta’ Nessie innifsu.",
-      "Biex titfa’ dashboard, agħżel <strong>Editja</strong>, imbagħad <strong>Ħassar dashboard</strong>, u ikkonferma. Dan iħassar id-dashboard, il-konversazzjoni maqsuma tiegħu u l-aġġornamenti fuq skeda tiegħu għal dejjem. Il-buttuna hemm biss għall-persuni li huma permessi jħassruh."
+      "Dashboard huwa mibni mit-tmien tipi ta’ widgets biss. Ma jistax imexxi kodiċi personalizzat, jgħabbi websajt oħra ġewwa fih, jew jieħu l-kuluri u l-istil tiegħu; il-kuluri ġejjin mis-sett ta’ Nessie innifsu."
     ]
   },
   "figures": {
@@ -154,5 +152,25 @@
       "alt": "L-istess dashboard Reliability fuq it-telefon, f’kolonna waħda: in-nota, imbagħad il-kartuni tan-numru għal error events u crashes, kull wieħed b’linja trend tiegħu, u għal open issues u releases b’errors.",
       "caption": "Fuq it-telefon, il-widgets jitqiegħdu f’kolonna waħda."
     }
+  },
+  "versions": {
+    "title": "Iċċekkja x’inbidel fuq dashboard",
+    "steps": [
+      "Iftaħ id-dashboard u agħżel <strong>Storja</strong>.",
+      "F’<strong>Verżjonijiet</strong>, iċċekkja meta nbidel id-dashboard, x’inbidel u jekk aġent għamilx il-bidla."
+    ],
+    "after": [
+      "Sessjoni waħda ta’ ċaqliq jew tibdil fid-daqs tal-widgets tidher bħala verżjoni waħda. Biex terġa’ tibdel it-tqassim, uża <strong>Editja</strong>."
+    ]
+  },
+  "deleteDashboard": {
+    "title": "Ħassar dashboard",
+    "steps": [
+      "Iftaħ id-dashboard u agħżel <strong>Editja</strong>.",
+      "Agħżel <strong>Ħassar dashboard</strong> u kkonferma."
+    ],
+    "after": [
+      "In-nies biss bil-permess biex iħassru d-dashboard jaraw din l-azzjoni. It-tħassir ineħħi b’mod permanenti d-dashboard, il-konverżazzjoni kondiviża tiegħu u l-aġġornamenti skedati tiegħu."
+    ]
   }
 }

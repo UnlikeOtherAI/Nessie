@@ -1,0 +1,48 @@
+{
+  "sections": {
+    "navigation": {
+      "title": "Bulun sizin way around",
+      "text": [
+        "Ne zaman siz open sizin ekip’s Nessie address, siz başlat içinde <strong>kanallar</strong>. Kullanın navigation üzerinde left üzerinde bir computer, veya tabs at bottom üzerinde bir telefon, içiçinde move between areas. In bir telefon browser, check <strong>More</strong> if bir tab olur out of view.",
+        "Şuraya dönün: <strong>kanallar</strong> içiçinde <conversations>pick up bir konuşma</conversations>, open <strong>projeler</strong> içiçinde <projects>find bir proje</projects>, veya open <strong>Docs</strong> içiçinde <documents>find bir dosya</documents>.",
+        "Kullanın <strong>Recent kanallar</strong> içiçinde jump back içiçinde bir konuşma siz visited. On bir computer, use <strong>Back</strong> ve <strong>Forward</strong> içinde top bar içiçinde retrace where siz’ve olur."
+      ]
+    },
+    "search": {
+      "title": "arama sizin ekip",
+      "steps": [
+        "Açın <strong>arama</strong>. On bir computer, use top bar veya press <strong>Ctrl+K</strong> (<strong>⌘K</strong> üzerinde bir Mac) when arama field olur visible. In bir telefon browser, use <strong>arama</strong> içinde bottom navigation.",
+        "Enter at least two characters. Kullanın <strong>Full metin</strong> when siz know words içiçinde look for. Seçiçinde <strong>Semantic</strong> içiçinde keep those matches ve also find mesajlar, tickets, belgeler ve memories by meaning where kullanılabilir.",
+        "Seçiçinde bir sonuç içiçinde open it. From top-bar sonuçlar, choose <strong>gör all sonuçlar</strong> içiçinde open full arama sayfa."
+      ],
+      "after": [
+        "arama runs içinde selected ekip. Eğer siz’re looking for something içinde another ekip, switch içiçinde that ekip ve arama again."
+      ]
+    },
+    "alerts": {
+      "title": "Catch up üzerinde alerts",
+      "text": [
+        "The <strong>Alerts</strong> bell shows what needs sizin attention, such as mentions, invitations ve istekler for approval. On bir computer, select it içinde top bar içiçinde gör recent alerts, then choose <strong>göster all</strong> for full list. On bir telefon, go içiçinde <strong>kanallar</strong> ve tap bell içinde header içiçinde open list."
+      ],
+      "items": [
+        "Açın bir alert içiçinde mark it as read ve go içiçinde item it refers içiçinde.",
+        "Seçiçinde <strong>Unread only</strong> üzerinde <strong>Alerts</strong> sayfa içiçinde gör what’s left. Seçiçinde <strong>Mark all read</strong> içiçinde clear unread alerts together."
+      ],
+      "after": [
+        "İçiçinde unread konuşmalar ve replies, open <strong>Unread mesajlar</strong> veya <strong>Threads</strong> içinde <strong>kanallar</strong>. gör <conversations>read ve yönet konuşmalar</conversations> for those controls, veya <settings>Sizin ayarlar</settings> for notification preferences."
+      ]
+    },
+    "teams": {
+      "title": "Geçiçinde another ekip",
+      "text": [
+        "Seçiçinde sizin geçerli ekip’s icon veya ad içiçinde open <strong>Switch ekip</strong>. Seçiçinde ekip siz want içiçinde çalışma içinde. A tick marks sizin geçerli ekip. Eğer Nessie asks siz içiçinde sign içinde again veya ekip doesn’t open, gör <switching>Switching teams</switching>."
+      ]
+    },
+    "help": {
+      "title": "Bulun yardım veya send feedback",
+      "text": [
+        "arama <docs>Nessie docs</docs> for steps üzerinde bir task. To report bir problem veya suggest bir improvement, open sizin hesap menu ve choose <strong>Gönderin feedback</strong>. On bir telefon, find hesap menu at top of <strong>kanallar</strong>."
+      ]
+    }
+  }
+}

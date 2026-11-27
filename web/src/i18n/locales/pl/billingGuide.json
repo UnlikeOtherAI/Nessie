@@ -1,30 +1,70 @@
 {
+  "access": {
+    "title": "Kto może widzieć rozliczenia",
+    "text": [
+      "Otwórz <strong>Admin</strong> → <strong>Kredyty i rozliczenia</strong>, lub postępuj zgodnie z linkiem rozliczeń w alertcie lub powiadomieniu o dostępie.",
+      "Właściciele organizacji i administratorzy mogą widzieć rachunek, kredyty, subskrypcje i historię płatności dla wszystkich zespołów w organizacji. Jeśli tylko administrujesz zespołem, przełącz się do tego zespołu i otwórz <strong>Kredyty i rozliczenia</strong>, aby zobaczyć jego <strong>Użycie zespołu</strong>. Tylko menedżerowie rozliczeń organizacji mogą widzieć wspólne saldo lub dokonywać płatności."
+    ]
+  },
   "setup": {
     "title": "Konfiguracja rozliczeń",
-    "text": [
-      "Otwórz Credits & billing w menu administracyjnym lub skorzystaj z komunikatu o dostępie. Właściciel organizacji albo osoba zarządzająca rozliczeniami wybiera region, sprawdza standardowy plan i dodaje kartę."
+    "steps": [
+      "Jako właściciel organizacji lub administrator, otwórz <strong>Kredyty i rozliczenia</strong>. Jeśli proszą, ustaw <strong>Region rozliczeń</strong>. To ustawia walutę i nie można go zmienić później.",
+      "Sprawdź <strong>Twój plan</strong> pod kątem ceny, co jest naliczane osobno i działań, które możesz podjąć. Jeśli prosi o <strong>Miejsca do zakupu</strong>, wprowadź liczbę miejsc przed kontynuowaniem.",
+      "Postępuj zgodnie z dostępną akcją płatności, aby dodać kartę lub zatwierdzić płatność. Po powrocie, poczekaj, aż Nessie sprawdzi płatność. Użyj <strong>Sprawdź ponownie</strong>, jeśli potrzebuje kolejnej kontroli."
+    ],
+    "after": [
+      "Jeśli używasz wersji Nessie z App Store, otwórz swój zespół w przeglądarce internetowej, aby dokonywać płatności."
     ]
   },
   "seats": {
     "title": "Miejsca i zaproszenia",
     "text": [
-      "Nowe organizacje oraz te przechodzące z planu bezpłatnego na płatny otrzymują 7 dni bezpłatnych miejsc dla obecnych członków. Zaproszenie nowej osoby kończy ten okres: przed wysłaniem zaproszenia trzeba opłacić wszystkie miejsca, również nowe. W płatnym planie nowe miejsce jest naliczane przy wysyłaniu zaproszenia. Po opłaceniu wstrzymanego zaproszenia wyślij je ponownie. Przyjęcie zaproszenia nie powoduje kolejnej opłaty.",
-      "Jeśli ponowne wysłanie zaproszenia wymaga płatności, okno pozostaje otwarte i pokazuje następny krok. Właściciel lub administrator organizacji może otworzyć Kredyty i rozliczenia, zapłacić, a następnie wrócić i ponownie wysłać zaproszenie. Jeśli nie podano konkretnego powodu, przed ponownym wysłaniem zaproszenia sprawdź ustawienia płatności i wymagane kroki w sekcji Kredyty i rozliczenia."
+      "Wymagania dotyczące miejsc zależą od Twojego planu. Na planie z stałą liczbą miejsc, zaproszenie może wymagać dostępnego miejsca. Jeśli Nessie mówi, że nie ma ich, anuluj nieużywane zaproszenie lub skontaktuj się z pomocą techniczną, aby uzyskać więcej miejsc.",
+      "Jeśli wysyłanie lub ponowne wysyłanie wymaga płatności, postępuj zgodnie z następnym krokiem pokazanym w zaproszeniu. Właściciel organizacji lub administrator może otworzyć <strong>Kredyty i rozliczenia</strong>, zakończyć płatność, a następnie powrócić i wysłać zaproszenie ponownie."
     ]
   },
   "credits": {
     "title": "Użycie przedpłacone",
     "text": [
-      "Kup kredyty przed użyciem AI, badań i innych usług opłacanych przez Nessie. Zapisana karta ani bezpłatne miejsca nie obejmują kredytów. Bez kredytów nowa płatna praca nie ruszy. Doładowanie nie ponawia jej automatycznie. Numery telefoniczne wymagają osobnego płatnego abonamentu. Przeglądarki rozliczane na Twoim koncie i modele lokalne zachowują oddzielne finansowanie.",
-      "Gdy kredyty się skończą, wszyscy widzą ten sam komunikat: organizacji skończyły się tokeny i trzeba je doładować. Właściciele i administratorzy organizacji dostają też przycisk prowadzący do rozliczeń; pozostałe osoby są proszone o kontakt z administratorem swojego zespołu."
+      "Kredyty pokrywają opłacone prace, takie jak AI i przeglądarki chmurowe. Sprawdź <strong>Saldo kredytów</strong> przed rozpoczęciem opłaconej pracy. Numery telefonów mają osobne subskrypcję. Twoje własne konta dostawców i lokalne modele zachowują własne finansowanie.",
+      "Gdy kredyty się wyczerpują, prace wymagające kredytów zatrzymują się. Użyj <strong>Poproś o kredyty</strong> tam, gdzie jest dostępne, aby powiadomić menedżera rozliczeń, lub skontaktuj się z administratorem zespołu. Gdy kredyty są dostępne, ponownie spróbuj akcji samodzielnie."
+    ]
+  },
+  "topUp": {
+    "title": "Kup kredyty lub skonfiguruj automatyczne uzupełnienie",
+    "steps": [
+      "W <strong>Kredyty i rozliczenia</strong>, naciśnij <strong>Kup kredyty</strong> i wybierz dostępną ofertę.",
+      "Zakończ zakup w przeglądarce. Po potwierdzeniu płatności przez Nessie, sprawdź <strong>Saldo kredytów</strong> przed ponownym spróbowaniem pracy.",
+      "Tam, gdzie jest dostępne, otwórz <strong>Automatyczne uzupełnienie</strong>, aby wybrać kiedy dodać kredyty, ile dodać i miesięczny limit."
+    ],
+    "after": [
+      "Jeśli oferta się zmieni, naciśnij <strong>Przejrzyj zaktualizowane opcje</strong> i wybierz ponownie. Jeśli automatyczne uzupełnienie zatrzyma się, sprawdź metodę płatności i alert rozliczeń pod kątem następnego kroku."
+    ]
+  },
+  "history": {
+    "title": "Przejrzyj cykl rozliczeń lub pobierz fakturę",
+    "steps": [
+      "Otwórz <strong>Kredyty i rozliczenia</strong> → <strong>Historia rozliczeń</strong>.",
+      "Naciśnij <strong>Zobacz cykle rozliczeń</strong> i otwórz miesiąc, aby zobaczyć opłaty subskrypcji, użycie i kredyty za ten okres.",
+      "Dla rekordów płatności i dokumentów prawnych, naciśnij <strong>Faktury i płatności</strong>. Wybierz <strong>Miesiąc opłaty</strong>, otwórz <strong>Zobacz fakturę</strong> i naciśnij <strong>Pobierz prawną fakturę PDF</strong>, gdy jest dostępne."
+    ],
+    "after": [
+      "Jeśli historia nadal jest rekonsylowana, naciśnij <strong>Odśwież historię</strong>, aby sprawdzić ponownie. Jeśli widzisz oddzielną <strong>Live billing</strong> i <strong>Sandbox · test payments</strong> historię, wybierz tę, której potrzebujesz."
+    ]
+  },
+  "addOns": {
+    "title": "Zarządzaj subskrypcjami i dodatkami",
+    "text": [
+      "Gdy <strong>Subscriptions & add-ons</strong> pojawia się w <strong>Kredyty i rozliczenia</strong>, właściciele organizacji i administratorzy mogą przejrzeć dostępne oferty i aktualne subskrypcje. Jeśli wybierzesz anulowanie dodatku, sprawdź <strong>Koniec</strong>, a następnie naciśnij <strong>Potwierdź anulowanie</strong>."
     ]
   },
   "recovery": {
     "title": "Przywracanie dostępu",
     "text": [
-      "Otwórz Alerty z menu konta lub za pomocą ikony dzwonka, aby zobaczyć przypomnienia o okresie próbnym, terminy płatności i ostrzeżenia dotyczące kredytów.",
-      "Osoby zarządzające rozliczeniami widzą szczegóły płatności i terminy; pozostali członkowie są proszeni o kontakt z administratorem organizacji. Po terminie nikt w organizacji nie może korzystać z Nessie, dopóki miejsca nie zostaną opłacone. Rozliczenia i wylogowanie pozostają dostępne. Zapłać, sprawdź ponownie i powtórz pierwotną czynność.",
-      "Nawet gdy dostęp jest wstrzymany, otwarcie lub odświeżenie adresu zespołu pozwala dotrzeć do powiadomienia oraz Kredytów i rozliczeń."
+      "Otwórz <strong>Alerty</strong> z menu konta lub użyj dzwonka, aby zobaczyć przypomnienia o okresie próbnym, terminy płatności i ostrzeżenia o kredytach.",
+      "Jeśli subskrypcja jest nieopłacona i dostęp jest zatrzymany, otwórz adres swojego zespołu, aby dotrzeć do powiadomienia. Prace zespołu są zapisane. Jeśli zarządzasz rozliczeniami, postępuj zgodnie z pokazanym działaniem, takim jak <strong>Aktualizuj metodę płatności</strong> lub <strong>Zatwierdź płatność</strong>. Naciśnij <strong>Sprawdź ponownie</strong> i powróć do swojej pracy, gdy dostęp zostanie przywrócony.",
+      "Jeśli nie zarządzasz rozliczeniami, poproś właściciela organizacji lub administratora o przywrócenie dostępu."
     ]
   }
 }

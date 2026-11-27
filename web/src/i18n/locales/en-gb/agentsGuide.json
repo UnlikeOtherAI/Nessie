@@ -3,9 +3,9 @@
   "where": {
     "title": "Where to find it",
     "items": [
-      "<strong>Admin</strong> in the left rail → <strong>Agents</strong>. The list has three tabs: <strong>Mine</strong>, <strong>Shared</strong> and <strong>Built-in</strong>.",
+      "Select your team, then open <strong>Admin</strong> → <strong>Agents</strong>. Use <strong>Mine</strong> for your private agents, <strong>Shared</strong> for the team agents you can see, and <strong>Built-in</strong> for agents included with Nessie.",
       "<strong>New agent</strong> at the top of that list, or the <strong>Create</strong> menu → <strong>Agent</strong>, starts a new one.",
-      "Select an agent in the list to open its page. <strong>Open conversation</strong> on that page talks to it.",
+      "Select an agent in the list to open its page. If it offers <strong>Open conversation</strong>, use that to talk to it. Switch to <strong>Agent Store</strong> from the same screen to find agents you can add to your team.",
       "In a conversation with one agent, <strong>Open agent page</strong> in the title bar opens its page. On a small screen it is under <strong>More page actions</strong>."
     ]
   },
@@ -93,6 +93,32 @@
       "note": "The Sales Director asks for none of these."
     }
   },
+  "store": {
+    "title": "Find and share copies in the Agent Store",
+    "intro": "The Agent Store lets you add a copy of an agent someone has published or prepare one of your own agents for others to add. The copy has its own settings and access in the team that adds it.",
+    "install": {
+      "title": "Add an agent someone published",
+      "figureAlt": "An Agent Store listing with the Checks tab open and the Add to my team button visible.",
+      "figureCaption": "Open Checks to see when the listing was checked and whether Nessie staff reviewed it.",
+      "steps": [
+        "Switch to the team that needs the agent. Open <strong>Admin</strong> → <strong>Agents</strong> → <strong>Agent Store</strong> → <strong>Browse</strong>. Search by name or narrow the results with <strong>Who it is for</strong> and <strong>Category</strong>.",
+        "Open the listing and read <strong>What's inside</strong> for the exact instructions. Look at <strong>Checks</strong> to see what was checked and whether Nessie staff reviewed it.",
+        "Choose <strong>Add to my team</strong>. Set the name, model and <strong>Who can use it</strong>. Choose which optional material to include and which tools or connected apps it may use. The instructions are always included. You choose whether the copy is private or shared at this step.",
+        "Press <strong>Add agent</strong>. Open its <strong>About</strong> tab and look under <strong>From the Agent Store</strong> for connections or grants it still needs. If some of the memories you selected did not load, use <strong>Load the rest</strong>."
+      ],
+      "after": "The publisher’s credentials, history and grants stay with the original. Any included schedules arrive switched off. If <strong>See what changed</strong> appears, a newer version is listed. Your copy keeps its current version."
+    },
+    "publish": {
+      "title": "Publish a copy of your agent",
+      "steps": [
+        "Open an agent you manage and choose <strong>Publish to the Agent Store</strong>, or open <strong>Agent Store</strong> and choose <strong>Publish your agent</strong>.",
+        "Fill in the listing. Under <strong>Who can add it</strong>, choose <strong>Your team</strong> or <strong>Your organisation</strong>. An organisation owner or admin can also choose <strong>Public</strong> for signed-in members across this Nessie. Public listings need a review by Nessie staff.",
+        "Under <strong>What travels</strong>, choose the material you want to share, then choose <strong>Prepare for publishing</strong>. Both instruction documents are included. Choose only documents and learned material that your audience may read.",
+        "Read the prepared text. Edit or exclude anything the checks require you to fix. Where you are asked to decide, review the passage before approving it. Publish when the checks are complete, or send a public version for review."
+      ],
+      "after": "Return to <strong>Agent Store</strong> → <strong>Yours</strong> to continue a draft or check a submission. On a listed agent, open <strong>Manage</strong> to publish a new version or choose <strong>Withdraw from the store</strong>. Withdrawal stops new installs. Copies already added keep working. Built-in agents, temporary helpers, external product agents and agents that use a model on your own computer cannot be published."
+    }
+  },
   "page": {
     "portrait": "Select the pencil on an agent’s portrait to upload a picture or draw a new one in your team’s portrait style, or in another style for that one portrait. Preview it before saving. A new drawing is charged to the team.",
     "title": "The agent’s page",
@@ -105,7 +131,7 @@
       "<strong>Triggers</strong> — everything that wakes it: schedules, events, webhooks and manual starts. See <automations>triggers and automations</automations>.",
       "<strong>Advanced</strong> — what you open rarely: its <strong>Documents</strong>, its <strong>Memories</strong>, its <strong>Access</strong> (what it may use and who may use it) and its <strong>Activity</strong> (conversations and runs that failed), then the to-dos switch and deleting it."
     ],
-    "header": "At the top of the page, <strong>Open conversation</strong> talks to the agent and <strong>Publish to the Agent Store</strong> offers a copy of it to others. On an agent you cannot change, <strong>Create a copy you own</strong> makes your own copy to adjust. Under the name, on every tab, the page says what the agent is doing now, with <strong>Stop</strong> while it works, and who manages it.",
+    "header": "At the top of the page, <strong>Open conversation</strong> is available for agents you can talk to directly. If you can view a shared agent but cannot edit it, use <strong>Create a copy you own</strong> to make your own copy. Under the name, on every tab, you can see what the agent is doing and who manages it. <strong>Stop</strong> appears while it works.",
     "figureAlt": "An agent’s page on the About tab, with the row of tabs from About to Advanced",
     "figureCaption": "An agent’s page. Each tab is one part of its setup.",
     "assistantTitle": "Get help changing an agent",
@@ -140,7 +166,8 @@
       "<strong>Instructions</strong>, on the <strong>About</strong> tab, are where every run starts. Say what the agent is for, how it should work and when it should ask. They are saved as the agent’s <code>AGENTS.md</code> document. Preferences learned in conversation stay in memory. To change the agent’s standing instructions, edit them here.",
       "<strong>More options</strong> under the instructions holds <strong>Voice and manner</strong>: how the agent talks to people (pick a style such as <strong>Brief and direct</strong>, then edit the wording) and the voice it speaks in on a call. Its working style is kept in <code>personality.md</code>.",
       "<strong>Advanced</strong> → <strong>Documents</strong> is the agent’s own document space. Put reference material there, and it reads it when it works. A document can be shared more narrowly than the agent.",
-      "Keep secrets out of instructions and documents: anyone who can read the agent’s documents can read them."
+      "If <strong>About</strong> shows <strong>Restore required instructions</strong>, someone archived a file the agent needs. The person who manages the agent can choose <strong>Restore required file</strong> to restore it with its saved history.",
+      "Keep secrets out of instructions and documents. Anyone who can read the agent’s documents can read them."
     ]
   },
   "skills": {
@@ -161,10 +188,10 @@
       "<strong>Coding sessions</strong> — separate permissions for reading and controlling sessions. Turning a permission on does not make an unsupported operation available.",
       "<strong>Cloud browser</strong> — lets the agent use websites in the team’s browser. An organisation owner or admin switches it on. See <browsers>agents with browsers</browsers>.",
       "<strong>Email</strong> — gives the agent an email address of its own.",
-      "<strong>Computers, apps and research</strong> — which computers it may work on is chosen on each computer’s <strong>Agents</strong> tab, which connected apps on each app’s <strong>Agents with access</strong>, and research on the research service’s page. Each line links there.",
+      "<strong>Computers, apps and research</strong> links to where you grant access. Use a computer’s <strong>Agents</strong> tab, an app’s <strong>Agents with access</strong>, or the research service’s page. To let the agent use an account you connected, follow the link to <strong>Connected accounts</strong> and manage access on the account itself.",
       "<strong>Clients channels</strong> — every Clients channel the agent is on in this team: its kind, the agent’s role there, whether the agent has instructions for it, and for a website chat the folders it answers from and today’s automatic replies. Each row opens the channel’s page, where the role and instructions are changed. The section also says: “When answering website visitors, this agent can use only the selected answer folders and the customer-reply tools.”"
     ],
-    "check": "<strong>Check access</strong> explains in plain words what the agent can reach and why.",
+    "check": "If you have UnlikeOtherAI system administrator access, <strong>Tools and apps</strong> offers <strong>Check access</strong> to see what the agent can reach and why.",
     "protected": "Cloud browser, project and other protected tools are for an organisation owner or admin to grant.",
     "figureAlt": "An agent’s Access, opened from Advanced, with switches for its tools and connected apps",
     "figureCaption": "Access: each switch saves as you press it."
@@ -300,15 +327,22 @@
       "<strong>Shared</strong> — the agent can work in shared channels. People who can see those channels can find it; people who can post there can address it. Add it to a channel from the channel’s <strong>Details</strong> → <strong>Agents</strong>.",
       "Whether an agent is private or shared is chosen when it is created and cannot be changed afterwards."
     ],
-    "ownershipIntro": "<strong>Advanced</strong> → <strong>Access</strong> → <strong>Who may use it</strong> says who manages the agent:",
+    "ownershipIntro": "Open <strong>Advanced</strong> → <strong>Access</strong> → <strong>Who may change it</strong> to see who manages the agent:",
     "ownership": [
-      "<strong>Owned by you</strong> — you, and organisation owners and admins, can change it.",
+      "<strong>Owned by you</strong> means you can change the agent. Organisation owners and admins can also change a shared agent that you own.",
       "<strong>Transfer ownership to team</strong> — everyone who can reach the agent through a channel can then edit its instructions, model, tools and limits. It shows as <strong>Team-owned</strong>.",
       "<strong>Take ownership</strong> — makes a team-owned agent yours again, so that only you and organisation owners and admins can edit it."
     ],
-    "store": "To give other teams a copy, publish it in the <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Publishing makes a prepared copy: whoever installs it gets an independent agent of their own, and your agent and its access stay yours. To keep an agent as a file, open <strong>Advanced</strong> on its page and choose <strong>Download as a package</strong>. The file holds the agent and its sub-agents with their instructions, settings, tools, documents, checklists, skills and pictures, and nothing they gathered while working: no conversation, memory, record, login or key.",
+    "store": "To give others a copy, <store>publish it in the Agent Store</store>. To keep an agent as a file, open <strong>Advanced</strong> and choose <strong>Download as a package</strong>. The package can include its sub-agents, instructions, settings, documents, checklists, skills and pictures. Conversations, memories, customer records, logins and keys stay out of the package.",
     "figureAlt": "An agent’s Access, opened from Advanced: who may use it, who may change it, and the Transfer ownership to team button",
     "figureCaption": "Access: who may use the agent and who may change it."
+  },
+  "supervision": {
+    "title": "Choose which agents a supervised member can use",
+    "items": [
+      "Team admins can open <strong>Admin</strong> → <strong>People</strong> → <strong>Members</strong> in the member’s team and select the person. Under <strong>Agents they may use</strong>, tick the agents they may talk to. Leave every box clear to allow all agents they can otherwise use. Their Personal Assistant stays available. See <memberRules>guidance, hours and allowed agents</memberRules>.",
+      "Where a conversation falls under supervision, the member sees <strong>Admins of this team can read this conversation.</strong> Admins have read-only access through <strong>Read conversations</strong> on the member’s page. The member’s own Personal Assistant conversations stay private. See <supervision>how supervision works</supervision>."
+    ]
   },
   "memories": {
     "title": "What it remembers",
@@ -316,11 +350,11 @@
     "items": [
       "<strong>Yours</strong> holds how you like to be treated and what the agent learned with you. <strong>Shared with the team</strong> holds what it keeps for everyone.",
       "Something you mention about yourself in passing, such as a diet, the hours you are away or a spending limit, is remembered separately from the task you were asking about. The agent then keeps it in mind when you ask about something else, and only when it is you who asks.",
-      "Choose a memory to see where it was learned. <strong>Correct</strong> saves your correction as a draft, and the version in use stays in use until then. <strong>Forget</strong> removes it for everyone it was kept for.",
-      "The <strong>Keep memories for this agent</strong> switch stops it learning. Existing memories stay readable, so you can still forget them.",
+      "Select a memory to see where it was learned. For a learned memory, <strong>Correct</strong> usually saves a draft while the current version stays in use. A correction to an unverified local procedure needs checking again. For a memory you explicitly asked the agent to save, <strong>Update memory</strong> replaces the saved version.",
+      "Switch off <strong>Keep memories for this agent</strong> to stop it learning reusable procedures and using the memory service. You can still read or forget existing memories. <strong>Saved memories</strong> you asked it to keep stay available when learned memory is off or disconnected.",
       "When you tell an agent that something it learned has changed, such as a new process or a new value, it keeps the new version and stops using the old one. To see how something used to be, ask the agent; it can list the earlier versions with the dates they changed."
     ],
-    "note": "You only see memories learned in places you can open.",
+    "note": "You only see memories learned in places you can open. Use Forget to remove every version for everyone it was kept for. Messages already sent in conversations stay there.",
     "figureAlt": "An agent’s Memories, opened from Advanced: the Keep memories for this agent switch, and the Yours and Shared with the team lists",
     "figureCaption": "Memories: read, correct or forget what the agent learned."
   },

@@ -25,7 +25,8 @@
         "Prečítajte si poznámku, keď import skončí: <strong>Importované bez strát.</strong>, alebo zoznam všetkého, čo táto verzia neunesie."
       ],
       "after": [
-        "Staré súbory .xls sa importovať nedajú. Otvorte ich v Exceli, uložte ako .xlsx a nahrajte tento súbor."
+        "Staré súbory .xls sa importovať nedajú. Otvorte ich v Exceli, uložte ako .xlsx a nahrajte tento súbor.",
+        "Ak chcete tabuľku používať ako zoznam s typovanými stĺpcami, vyberte <strong>Vytvoriť z toho tabuľku</strong>. Pomocou <tables>Importovať do Tabuliek</tables> pracujte so samostatnou kópiou jej poslednej uloženej verzie."
       ]
     },
     "edit": {
@@ -41,7 +42,8 @@
     "together": {
       "title": "Práca spoločne",
       "text": [
-        "Každý, kto má spreadsheet otvorený, vidí navzájom svoje zmeny, ako sa dejú, a vidí, kto je v ňom, hore. Ak sa vaše pripojenie preruší, môžete ďalej písať: vaše úpravy čakajú a odošlú sa, keď ste znova online."
+        "Každý, kto má tabuľku otvorenú, vidí zmeny ostatných hneď, ako vzniknú, a hore vidí, kto je v nej. Ak pripojenie vypadne, môžete ďalej písať. Nessie odošle zmeny vo fronte po návrate online.",
+        "Ak niekto počas čakania úpravy presunie alebo odstráni riadky, Nessie sa pokúsi použiť ju na správnom mieste. Ak oznámi, že úpravu nebolo možné znova použiť, pred opätovným zadaním skontrolujte dotknuté riadky."
       ]
     },
     "versions": {
@@ -63,7 +65,8 @@
         "Stlačte <strong>Stiahnuť</strong>."
       ],
       "after": [
-        "Riadky, ktoré filter skrýva, zostanú v súbore skryté, ale samotný filter sa neukladá."
+        "V excelovom zošite zostanú riadky skryté filtrom skryté. Zošit si pravidlá filtra neponechá.",
+        "V nainštalovanej telefónnej aplikácii postupujte podľa <downloads>rovnakých krokov uloženia ako pri iných sťahovaniach Dokumentov</downloads>."
       ]
     },
     "agents": {

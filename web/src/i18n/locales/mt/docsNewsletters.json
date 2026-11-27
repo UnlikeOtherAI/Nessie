@@ -19,7 +19,7 @@
     "title": "Qabel ma tibda",
     "items": [
       "Kaxxa tal-posta tat-tim biex tibgħat minnha, konnessa taħt <strong>Amministrazzjoni</strong> › <strong>Indirizzi tal-email</strong>. It-tweġibiet imorru lura lejha.",
-      "Lista ta’ kuntatti. Ara <lists>Kuntatti u s-CRM</lists>.",
+      "Lista ta’ kuntatti fit-tim magħżul tiegħek. Ara <lists>Kuntatti u s-CRM</lists>. Iċċekkja li tista’ taqra lir-riċevituri u tibgħat mill-kaxxa tal-posta qabel tiskeda kampanja.",
       "L-indirizz postali tiegħek taħt <strong>Newsletter</strong> › <strong>Impostazzjonijiet</strong> › <strong>Tibgħit</strong>. Jiġi stampat fil-footer ta’ kull email."
     ]
   },
@@ -135,6 +135,17 @@
       "Agħfas <strong>Agħżel stampa</strong> fuq kull blokk li jkollu wieħed. <strong>L-istampi tiegħek</strong> juri l-folder tal-istampi tat-tim, fejn <strong>Upload</strong> iżid wieħed ġdid. <strong>L-istampi ta’ Nessie</strong> huma stampi stock li tista’ tuża, magħquda skont l-<strong>Industrija</strong>."
     ]
   },
+  "resume": {
+    "title": "Kompli kampanja pawżata",
+    "steps": [
+      "Iftaħ il-kampanja taħt <strong>Newsletter</strong> › <strong>Kampanji</strong>. Jekk il-fornitur tiegħek talab pawża, ir-rapport juri meta Nessie se terġa’ tipprova. Jekk il-kaxxa tal-posta teħtieġ konnessjoni mill-ġdid, iċċekkjaha taħt <strong>Amministrazzjoni</strong> › <strong>Indirizzi tal-email</strong>.",
+      "Jekk ir-rapport jgħid li l-permess oriġinali tal-bgħit m’għadux disponibbli, agħfas <strong>Kompli</strong>. Jeħtieġlek aċċess għar-riċevituri li fadal u permess tibgħat mill-kaxxa tal-posta oriġinali.",
+      "Iċċekkja l-email, il-mittent u l-għadd tar-riċevituri li fadal f’<strong>Kompli tibgħat</strong>, imbagħad agħfas <strong>Ikkonferma u kompli</strong>. Jekk ir-reviżjoni tiskadi, ikkonferma mill-ġdid. Jekk il-kontroll tal-aċċess ifalli, idħol mill-ġdid jekk meħtieġ, iċċekkja l-aċċess tiegħek għal-lista u l-kaxxa tal-posta, u erġa’ pprova."
+    ],
+    "after": [
+      "Il-kampanja tkompli bl-istess email. Emails diġà mibgħuta jew b’riżultat tal-kunsinna mhux magħruf jiġu esklużi mit-tiġdid."
+    ]
+  },
   "report": {
     "title": "Ara kif marret kampanja",
     "text": [
@@ -162,6 +173,17 @@
     ],
     "after": [
       "Kull reġistrazzjoni tiġi kkonfermata b’email qabel tgħodd, sabiex ħadd ma jiżdied minn xi ħadd ieħor li jikteb l-indirizz tiegħu. It-tab <strong>Reġistrazzjonijiet</strong> juri kull waħda, jimmarka dawk temporanji jew suspettużi, u jista’ jibgħat mill-ġdid il-konferma."
+    ]
+  },
+  "subscriberAlerts": {
+    "title": "Irċievi twissijiet għal abbonati ġodda",
+    "steps": [
+      "Iftaħ <strong>Klijenti</strong> › <strong>Newsletter</strong> › <strong>Settings</strong> u sib <strong>Twissijiet ta’ abbonati ġodda</strong>.",
+      "Taħt <strong>Għidli permezz ta’</strong>, agħżel <strong>Messaġġ f’Nessie</strong>, <strong>Email</strong> jew <strong>Twissinix</strong>. Din hija l-preferenza tiegħek għat-tim magħżul. It-twissijiet jgħoddu lin-nies wara li jikkonfermaw l-indirizz tagħhom.",
+      "Uża <strong>Kemm-il darba</strong> biex tagħżel twissijiet individwali jew digest. Għal messaġġ f’Nessie, uża <strong>Messaġġ minn</strong> biex tagħżel l-Assistent Personali tiegħek jew aġent ieħor li tista’ titkellem miegħu f’dan it-tim."
+    ],
+    "after": [
+      "Jekk l-aġent magħżul tiegħek ma jibqax disponibbli, agħżel aġent disponibbli biex tkompli l-messaġġi. It-twissijiet bl-email jistennew kaxxa tal-posta tat-tim konnessa u jkomplu awtomatikament meta waħda tkun disponibbli."
     ]
   },
   "contact": {
@@ -193,7 +215,7 @@
       },
       {
         "term": "Ipawżat",
-        "meaning": "Il-fornitur tal-posta tiegħek talab pawża, jew ma setgħax jilħaq il-kaxxa tal-posta. Il-paġna tgħid meta tkompli."
+        "meaning": "Ir-rapport jagħti r-raġuni u juri jew ħin ta’ tentattiv mill-ġdid jew l-azzjoni li għandek tieħu."
       },
       {
         "term": "Mhux inkluż",

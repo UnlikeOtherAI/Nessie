@@ -2,7 +2,14 @@
   "intro": "Keď agent používa prehliadač — na rezerváciu, objednávku, zverejnenie alebo vyhľadanie niečoho na webovej stránke —, môžete sledovať každý krok z konverzácie, nechať prehliadač v samostatnom okne, kým robíte niečo iné, a kedykoľvek prevziať kontrolu. Agent čaká, kým máte kontrolu, a pokračuje, keď ju vrátite.",
   "desktop": {
     "title": "Používanie Kelpie na počítači",
-    "text": "Nechajte Nessie otvorenú na Macu alebo počítači s Windowsom a zostaňte prihlásení. Keď požiadate agenta o prehliadanie webu na tomto počítači, Kelpie sa otvorí v okne Nessie. Z telefónu napíšte do správy názov počítača alebo ho vyberte zo zoznamu prehliadačov v konverzácii. Na Macu môžete prehliadač otvoriť aj z ponuky okien. Integrovaný Kelpie používa rovnaký účet UnlikeOtherAI ako Nessie. V ponuke účtu v počítačovej aplikácii nájdete otvorenie prehliadača vedľa diktovania. Na Macu sú oba príkazy aj v ponuke Nessie → Nástroje."
+    "text": "Nechajte Nessie otvorenú a prihlásenú na Macu alebo počítači s Windows, aby agent mohol používať Kelpie. Požiadavku môžete odoslať z iného zariadenia vrátane telefónu. Na Macu môžete Kelpie otvoriť aj cez Okno → Otvoriť prehliadač. V ponuke účtu v počítačovej aplikácii nájdete otvorenie prehliadača vedľa diktovania. Na Macu sú oba príkazy aj v ponuke Nessie → Nástroje."
+  },
+  "computer": {
+    "steps": [
+      "V poli správy otvorte <strong>Vybrať prehliadač</strong> a pri svojom počítači stlačte <strong>Použiť</strong>. Pred odoslaním požiadavky skontrolujte vybraný prehliadač. Výber platí pre správy odoslané v tejto konverzácii.",
+      "Ak počítač chýba, je offline alebo odhlásený, otvorte na ňom Nessie alebo Kelpie a prihláste sa rovnakým účtom UnlikeOtherAI. Znova otvorte výber a skontrolujte, či je počítač dostupný. Agent potrebuje na tomto počítači pripravený textový model, aby mohol získavať informácie pomocou miestnej AI.",
+      "Ak chcete prepnúť počítač, znova otvorte výber a zvoľte iný. <strong>Vymazať výber prehliadača</strong> odstráni výber pre budúce správy. Pomocou možnosti <strong>Aktivita v tejto konverzácii</strong> skontrolujte úlohu prehliadača alebo počas práce stlačte <strong>Zastaviť</strong>."
+    ]
   },
   "where": {
     "title": "Kde to nájdete",
@@ -63,6 +70,21 @@
     "alt": "Okno prehliadača s textom „Máte kontrolu“ a tlačidlom Vrátiť Ade, zeleným rámikom okolo okna a vybraným sedadlom 12A na stránke leteckej spoločnosti.",
     "someone": "Ak riadok hovorí <strong>Kontrolu má niekto iný</strong>, prehliadač používa iná osoba. <strong>Prevziať kontrolu</strong> zostáva sivé, kým ju nevráti."
   },
+  "recovery": {
+    "title": "Obnovte ovládanie po výpadku pripojenia",
+    "items": [
+      "Ak sa ovládacie pripojenie zastaví, stlačte <strong>Znova pripojiť</strong>. Pred opakovaním posledného kliknutia alebo textu skontrolujte stránku. Nessie ho nezopakuje.",
+      "Ak ovládanie vypršalo, znova stlačte <strong>Prevziať ovládanie</strong>. Ak ovládanie drží iné vaše okno, stlačte <strong>Prevziať ovládanie tu</strong> a presuňte ho."
+    ]
+  },
+  "handoff": {
+    "title": "Pri odovzdaní prehliadača agentom sa prihláste",
+    "steps": [
+      "Na prihlasovacej karte agenta v chate vyberte <strong>Otvoriť počítač</strong>. Otvorí sa <strong>Prehliadač</strong> agenta a zobrazí stránky, na ktorých sa musíte prihlásiť.",
+      "Prihláste sa na každej zobrazenej stránke. Heslá a kódy zadávajte priamo na stránke.",
+      "Vyberte tlačidlo <strong>Odovzdať späť</strong> s menom svojho agenta. Tým odpoviete na kartu a agent môže pokračovať."
+    ]
+  },
   "signIn": {
     "title": "Prihlásenia a heslá",
     "items": [
@@ -75,13 +97,34 @@
     "title": "Čo znamenajú slová",
     "note": "Ada predstavuje meno agenta.",
     "items": [
-      { "term": "Ada má kontrolu", "meaning": "Agent pracuje v prehliadači. Môžete sledovať, alebo prevziať kontrolu." },
-      { "term": "Máte kontrolu", "meaning": "Prehliadač používate vy. Agent čaká, kým ho nevrátite." },
-      { "term": "Máte kontrolu v inom okne", "meaning": "Prevzali ste kontrolu v inom okne alebo karte. <strong>Prevziať kontrolu tu</strong> ju presunie sem." },
-      { "term": "Kontrolu má niekto iný", "meaning": "Prehliadač používa iná osoba. Môžete sledovať, kým ho nevráti." },
-      { "term": "Nikto nemá kontrolu", "meaning": "Prehliadač je otvorený a nikto ho nepoužíva." },
-      { "term": "Iba na prezeranie", "meaning": "Tento prehliadač môžete sledovať, ale nemôžete ho používať; používať ho môže iba jeho súkromný vlastník." },
-      { "term": "Prehliadač zatvorený", "meaning": "Agent s prehliadačom skončil. Samostatné okno sa o chvíľu zatvorí samo." }
+      {
+        "term": "Ada má kontrolu",
+        "meaning": "Agent pracuje v prehliadači. Môžete sledovať, alebo prevziať kontrolu."
+      },
+      {
+        "term": "Máte kontrolu",
+        "meaning": "Prehliadač používate vy. Agent čaká, kým ho nevrátite."
+      },
+      {
+        "term": "Máte kontrolu v inom okne",
+        "meaning": "Prevzali ste kontrolu v inom okne alebo karte. <strong>Prevziať kontrolu tu</strong> ju presunie sem."
+      },
+      {
+        "term": "Kontrolu má niekto iný",
+        "meaning": "Prehliadač používa iná osoba. Môžete sledovať, kým ho nevráti."
+      },
+      {
+        "term": "Nikto nemá kontrolu",
+        "meaning": "Prehliadač je otvorený a nikto ho nepoužíva."
+      },
+      {
+        "term": "Iba na prezeranie",
+        "meaning": "Tento prehliadač môžete sledovať, ale nemôžete ho používať; používať ho môže iba jeho súkromný vlastník."
+      },
+      {
+        "term": "Prehliadač zatvorený",
+        "meaning": "Agent s prehliadačom skončil. Samostatné okno sa o chvíľu zatvorí samo."
+      }
     ]
   },
   "good": {

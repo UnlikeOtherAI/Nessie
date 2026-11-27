@@ -3,9 +3,9 @@
   "where": {
     "title": "Ku e gjeni",
     "items": [
-      "<strong>Admin</strong> në shiritin e majtë → <strong>Agjentët</strong>. Lista ka tre skeda: <strong>Të mi</strong>, <strong>Të përbashkëta</strong> dhe <strong>Të integruar</strong>.",
+      "Zgjidhni ekipin tuaj, pastaj hapni <strong>Administrimi</strong> → <strong>Agjentët</strong>. Përdorni <strong>Të mitë</strong> për agjentët tuaj privatë, <strong>Të përbashkët</strong> për agjentët e ekipit që mund të shihni dhe <strong>Të integruar</strong> për agjentët e përfshirë me Nessie.",
       "<strong>Agjent i ri</strong> në krye të kësaj liste, ose menuja <strong>Krijo</strong> → <strong>Agjent</strong>, nis një të ri.",
-      "Zgjidhni një agjent në listë për të hapur faqen e tij. <strong>Hap bisedën</strong> në atë faqe bisedon me të.",
+      "Zgjidhni një agjent në listë për të hapur faqen e tij. Nëse ofron <strong>Hap bisedën</strong>, përdoreni për të folur me të. Kaloni te <strong>Dyqani i agjentëve</strong> nga i njëjti ekran për të gjetur agjentë që mund t’i shtoni në ekipin tuaj.",
       "Në një bisedë me një agjent, <strong>Hap faqen e agjentit</strong> në shiritin e titullit hap faqen e tij. Në një ekran të vogël është nën <strong>Veprimet e tjera të faqes</strong>."
     ]
   },
@@ -93,6 +93,32 @@
       "note": "Drejtori i shitjeve nuk kërkon asgjë nga këto."
     }
   },
+  "store": {
+    "title": "Gjeni dhe ndani kopje në Dyqanin e agjentëve",
+    "intro": "Dyqani i agjentëve ju lejon të shtoni një kopje të një agjenti që dikush ka publikuar ose të përgatisni një nga agjentët tuaj që ta shtojnë të tjerët. Kopja ka cilësimet dhe qasjen e veta në ekipin që e shton.",
+    "install": {
+      "title": "Shtoni një agjent të publikuar nga dikush",
+      "figureAlt": "Një listim në Dyqanin e agjentëve me skedën Kontrollet të hapur dhe butonin Shto në ekipin tim të dukshëm.",
+      "figureCaption": "Hapni Kontrollet për të parë kur u kontrollua listimi dhe nëse stafi i Nessie e rishikoi.",
+      "steps": [
+        "Kaloni te ekipi që ka nevojë për agjentin. Hapni <strong>Administrimi</strong> → <strong>Agjentët</strong> → <strong>Dyqani i agjentëve</strong> → <strong>Shfleto</strong>. Kërkoni sipas emrit ose ngushtoni rezultatet me <strong>Për kë është</strong> dhe <strong>Kategoria</strong>.",
+        "Hapni listimin dhe lexoni <strong>Çfarë përmban</strong> për udhëzimet e sakta. Shikoni <strong>Kontrollet</strong> për të parë çfarë u kontrollua dhe nëse stafi i Nessie e rishikoi.",
+        "Zgjidhni <strong>Shto në ekipin tim</strong>. Vendosni emrin, modelin dhe <strong>Kush mund ta përdorë</strong>. Zgjidhni cilat materiale opsionale të përfshihen dhe cilat mjete ose aplikacione të lidhura mund të përdorë. Udhëzimet përfshihen gjithmonë. Në këtë hap zgjidhni nëse kopja është private ose e përbashkët.",
+        "Shtypni <strong>Shto agjent</strong>. Hapni skedën <strong>Rreth</strong> dhe shikoni te <strong>Nga Dyqani i agjentëve</strong> për lidhjet ose autorizimet që i duhen ende. Nëse disa nga kujtesat që zgjodhët nuk u ngarkuan, përdorni <strong>Ngarko pjesën tjetër</strong>."
+      ],
+      "after": "Kredencialet, historiku dhe autorizimet e botuesit mbeten me origjinalin. Oraret e përfshira mbërrijnë të çaktivizuara. Nëse shfaqet <strong>Shih çfarë ndryshoi</strong>, është listuar një version më i ri. Kopja juaj ruan versionin aktual."
+    },
+    "publish": {
+      "title": "Publikoni një kopje të agjentit tuaj",
+      "steps": [
+        "Hapni një agjent që menaxhoni dhe zgjidhni <strong>Publiko në Dyqanin e agjentëve</strong>, ose hapni <strong>Dyqanin e agjentëve</strong> dhe zgjidhni <strong>Publiko agjentin tënd</strong>.",
+        "Plotësoni listimin. Te <strong>Kush mund ta shtojë</strong>, zgjidhni <strong>Ekipi yt</strong> ose <strong>Organizata jote</strong>. Një pronar ose administrator organizate mund të zgjedhë edhe <strong>Publik</strong> për anëtarët e identifikuar në gjithë këtë Nessie. Listimet publike kërkojnë rishikim nga stafi i Nessie.",
+        "Te <strong>Çfarë ndahet</strong>, zgjidhni materialin që dëshironi të ndani, pastaj zgjidhni <strong>Përgatit për publikim</strong>. Të dy dokumentet e udhëzimeve përfshihen. Zgjidhni vetëm dokumente dhe materiale të mësuara që audienca juaj mund t’i lexojë.",
+        "Lexoni tekstin e përgatitur. Redaktoni ose përjashtoni çdo gjë që kontrollet kërkojnë të rregulloni. Kur ju kërkohet të vendosni, rishikoni pjesën para se ta miratoni. Publikojeni kur kontrollet të përfundojnë ose dërgojeni një version publik për rishikim."
+      ],
+      "after": "Kthehuni te <strong>Dyqani i agjentëve</strong> → <strong>Të tutë</strong> për të vazhduar një draft ose për të kontrolluar një dërgim. Në një agjent të listuar, hapni <strong>Menaxho</strong> për të publikuar një version të ri ose zgjidhni <strong>Hiq nga dyqani</strong>. Tërheqja ndalon instalimet e reja. Kopjet e shtuara tashmë vazhdojnë të punojnë. Agjentët e integruar, ndihmësit e përkohshëm, agjentët e produkteve të jashtme dhe agjentët që përdorin një model në kompjuterin tuaj nuk mund të publikohen."
+    }
+  },
   "page": {
     "portrait": "Zgjidhni lapsin te portreti i një agjenti për të ngarkuar një figurë ose për të vizatuar një të re në stilin e portreteve të ekipit tuaj, ose në një stil tjetër vetëm për atë portret. Shikojeni para se ta ruani. Vizatimi i ri i faturohet ekipit.",
     "title": "Faqja e agjentit",
@@ -105,7 +131,7 @@
       "<strong>Aktivizuesit</strong> — gjithçka që e zgjon: orare, ngjarje, webhook-e dhe nisje manuale. Shihni <automations>aktivizuesit dhe automatizimet</automations>.",
       "<strong>Të avancuara</strong> — ato që hapni rrallë: <strong>Dokumentet</strong> e tij, <strong>Kujtesën</strong> e tij, <strong>Qasjen</strong> e tij (çfarë mund të përdorë dhe kush mund ta përdorë) dhe <strong>Aktivitetin</strong> e tij (bisedat dhe ekzekutimet që dështuan), pastaj ndërrimin e detyrave dhe fshirjen."
     ],
-    "header": "Në krye të faqes, <strong>Hap bisedën</strong> bisedon me agjentin dhe <strong>Publiko te Dyqani i agjentëve</strong> i ofron të tjerëve një kopje të tij. Te një agjent që nuk mund ta ndryshoni, <strong>Krijo një kopje që e zotëron</strong> bën kopjen tuaj për ta rregulluar. Nën emrin, në çdo skedë, faqja thotë çfarë po bën agjenti tani, me <strong>Ndalo</strong> ndërsa punon, dhe kush e menaxhon.",
+    "header": "Në krye të faqes, <strong>Hap bisedën</strong> është i disponueshëm për agjentët me të cilët mund të flisni drejtpërdrejt. Nëse mund të shihni një agjent të përbashkët por nuk mund ta redaktoni, përdorni <strong>Krijo një kopje që e zotëron</strong> për të bërë kopjen tuaj. Nën emër, në çdo skedë, mund të shihni çfarë po bën agjenti dhe kush e menaxhon. <strong>Ndalo</strong> shfaqet ndërsa punon.",
     "figureAlt": "Faqja e një agjenti te skeda Rreth, me rreshtin e skedave nga Rreth deri te Të avancuara",
     "figureCaption": "Faqja e një agjenti. Çdo skedë është një pjesë e konfigurimit të tij.",
     "assistantTitle": "Merrni ndihmë për të ndryshuar një agjent",
@@ -140,7 +166,8 @@
       "<strong>Udhëzimet</strong>, te skeda <strong>Rreth</strong>, janë ku nis çdo ekzekutim. Thoni për çfarë është agjenti, si duhet të punojë dhe kur duhet të pyesë. Ruhen si dokumenti <code>AGENTS.md</code> i agjentit. Parapëlqimet që agjenti mëson nga biseda mbeten në kujtesën e tij. Për të ndryshuar udhëzimet e përhershme të agjentit, redaktojini këtu.",
       "<strong>Opsione të tjera</strong> nën udhëzime mban <strong>Zërin dhe mënyrën</strong>: si flet agjenti me njerëzit (zgjidhni një stil si <strong>Të shkurtër dhe të drejtpërdrejtë</strong>, pastaj redaktoni fjalët) dhe zërin me të cilin flet në një telefonatë. Mënyra e tij e punës mbahet në <code>personality.md</code>.",
       "<strong>Të avancuara</strong> → <strong>Dokumentet</strong> është hapësira e dokumenteve vetjake të agjentit. Vendosni aty materiale referimi, dhe ai i lexon kur punon. Një dokument mund të ndahet më ngushtë se agjenti.",
-      "Mbajini sekretet jashtë udhëzimeve dhe dokumenteve: kushdo që mund t’i lexojë dokumentet e agjentit mund t’i lexojë edhe ato."
+      "Nëse <strong>Rreth</strong> tregon <strong>Rivendos udhëzimet e kërkuara</strong>, dikush ka arkivuar një skedar që i nevojitet agjentit. Personi që menaxhon agjentin mund të zgjedhë <strong>Rivendos skedarin e kërkuar</strong> për ta rikthyer me historikun e ruajtur.",
+      "Mbajini sekretet jashtë udhëzimeve dhe dokumenteve. Kushdo që mund të lexojë dokumentet e agjentit mund t’i lexojë ato."
     ]
   },
   "skills": {
@@ -161,10 +188,10 @@
       "<strong>Seancat e programimit</strong> — leje të veçanta për leximin dhe kontrollin e seancave. Aktivizimi i një lejeje nuk e bën të disponueshëm një veprim që nuk mbështetet.",
       "<strong>Shfletuesi në cloud</strong> — e lejon agjentin të përdorë faqe interneti në shfletuesin e ekipit. Një pronar ose administrator i organizatës e aktivizon. Shihni <browsers>agjentët me shfletues</browsers>.",
       "<strong>Email</strong> — i jep agjentit një adresë emaili të vet.",
-      "<strong>Kompjuterët, aplikacionet dhe kërkimi</strong> — në cilët kompjuterë mund të punojë zgjidhet te skeda <strong>Agjentët</strong> e secilit kompjuter, cilat aplikacione të lidhura te <strong>Agjentët me qasje</strong> të secilës aplikacion, dhe kërkimi te faqja e shërbimit të kërkimit. Çdo rresht lidhet atje.",
+      "<strong>Kompjuterët, aplikacionet dhe kërkimi</strong> lidhet me vendin ku jepni qasje. Përdorni skedën <strong>Agjentët</strong> të një kompjuteri, <strong>Agjentët me qasje</strong> të një aplikacioni ose faqen e shërbimit të kërkimit. Për t’i lejuar agjentit të përdorë një llogari që keni lidhur, ndiqni lidhjen te <strong>Llogaritë e lidhura</strong> dhe menaxhoni qasjen në vetë llogarinë.",
       "<strong>Kanalet Clients</strong> — çdo kanal Clients ku është agjenti në këtë ekip: lloji i tij, roli i agjentit aty, nëse agjenti ka udhëzime për të, dhe për një bisedë në faqe interneti dosjet nga të cilat përgjigjet dhe përgjigjet automatike të sotme. Çdo rresht hap faqen e kanalit, ku ndryshohen roli dhe udhëzimet. Seksioni thotë edhe: “When answering website visitors, this agent can use only the selected answer folders and the customer-reply tools.”"
     ],
-    "check": "<strong>Kontrollo qasjen</strong> shpjegon me fjalë të thjeshta çfarë mund të arrijë agjenti dhe pse.",
+    "check": "Nëse keni qasje administratori sistemi në UnlikeOtherAI, <strong>Mjetet dhe aplikacionet</strong> ofron <strong>Kontrollo qasjen</strong> për të parë çfarë mund të arrijë agjenti dhe pse.",
     "protected": "Shfletuesi në cloud, projektet dhe mjetet e tjera të mbrojtura i jepen nga një pronar ose administrator i organizatës.",
     "figureAlt": "Qasja e agjentit, e hapur nga Të avancuara, me ndërrues për mjetet dhe aplikacionet e lidhura",
     "figureCaption": "Qasja: çdo ndërrues ruhet sapo e shtypni."
@@ -300,15 +327,22 @@
       "<strong>I përbashkët</strong> — agjenti mund të punojë në kanale të përbashkëta. Njerëzit që i shohin ato kanale mund ta gjejnë; ata që mund të postojnë atje mund t’i drejtohen. Shtojeni në një kanal nga <strong>Detajet</strong> e kanalit → <strong>Agjentët</strong>.",
       "Nëse një agjent është privat apo i përbashkët zgjidhet kur krijohet dhe nuk mund të ndryshohet më pas."
     ],
-    "ownershipIntro": "<strong>Të avancuara</strong> → <strong>Qasja</strong> → <strong>Kush mund ta përdorë</strong> thotë kush e menaxhon agjentin:",
+    "ownershipIntro": "Hapni <strong>Të avancuara</strong> → <strong>Qasja</strong> → <strong>Kush mund ta ndryshojë</strong> për të parë kush e menaxhon agjentin:",
     "ownership": [
-      "<strong>I zotëruar nga ju</strong> — ju, dhe pronarët dhe administratorët e organizatës, mund ta ndryshoni.",
+      "<strong>Në pronësi tënde</strong> do të thotë se mund ta ndryshoni agjentin. Pronarët dhe administratorët e organizatës mund të ndryshojnë gjithashtu një agjent të përbashkët që zotëroni ju.",
       "<strong>Transfero pronësinë te ekipi</strong> — të gjithë ata që arrijnë agjentin përmes një kanali mund të redaktojnë atëherë udhëzimet, modelin, mjetet dhe kufijtë e tij. Shfaqet si <strong>I zotëruar nga ekipi</strong>.",
       "<strong>Merr pronësinë</strong> — e kthen një agjent të zotëruar nga ekipi në tuajin, që vetëm ju dhe pronarët dhe administratorët e organizatës ta redaktoni."
     ],
-    "store": "Për t’i dhënë ekipeve të tjera një kopje, publikojeni te <strong>Dyqani i agjentëve</strong> (<strong>Admin</strong> → <strong>Dyqani i agjentëve</strong>). Publikimi krijon një kopje të përgatitur: kushdo që e instalon merr një agjent të pavarur të vetin, dhe agjenti juaj dhe qasja e tij mbeten tuajat. Për ta ruajtur një agjent si skedar, hapni <strong>Të avancuara</strong> te faqja e tij dhe zgjidhni <strong>Shkarko si paketë</strong>. Skedari përmban agjentin dhe nën-agjentët e tij, me udhëzimet, cilësimet, veglat, dokumentet, listat e kontrollit, aftësitë dhe imazhet, por jo asgjë që agjenti dhe nën-agjentët e tij kanë mbledhur gjatë punës: as biseda, kujtesë, regjistrime, hyrje apo çelësa.",
+    "store": "Për t’u dhënë të tjerëve një kopje, <store>publikojeni në Dyqanin e agjentëve</store>. Për ta mbajtur një agjent si skedar, hapni <strong>Të avancuara</strong> dhe zgjidhni <strong>Shkarko si paketë</strong>. Paketa mund të përfshijë nën-agjentët, udhëzimet, cilësimet, dokumentet, listat e kontrollit, aftësitë dhe fotografitë. Bisedat, kujtesat, të dhënat e klientëve, hyrjet dhe çelësat nuk përfshihen në paketë.",
     "figureAlt": "Qasja e agjentit, e hapur nga Të avancuara: kush mund ta përdorë, kush mund ta ndryshojë dhe butoni Transfero pronësinë te ekipi",
     "figureCaption": "Qasja: kush mund ta përdorë agjentin dhe kush mund ta ndryshojë."
+  },
+  "supervision": {
+    "title": "Zgjidhni cilët agjentë mund të përdorë një anëtar nën mbikëqyrje",
+    "items": [
+      "Administratorët e ekipit mund të hapin <strong>Administrimi</strong> → <strong>Personat</strong> → <strong>Anëtarët</strong> në ekipin e anëtarit dhe të zgjedhin personin. Te <strong>Agjentët që mund të përdorë</strong>, shënoni agjentët me të cilët mund të flasë. Lërini të gjitha kutitë bosh për të lejuar të gjithë agjentët që mund të përdorë ndryshe. Asistenti i tij personal mbetet i disponueshëm. Shihni <memberRules>udhëzimet, oraret dhe agjentët e lejuar</memberRules>.",
+      "Kur një bisedë është nën mbikëqyrje, anëtari sheh <strong>Administratorët e këtij ekipi mund ta lexojnë këtë bisedë.</strong> Administratorët kanë qasje vetëm për lexim përmes <strong>Lexo bisedat</strong> në faqen e anëtarit. Bisedat e Asistentit personal të anëtarit mbeten private. Shihni <supervision>si funksionon mbikëqyrja</supervision>."
+    ]
   },
   "memories": {
     "title": "Atë që mban mend",
@@ -316,11 +350,11 @@
     "items": [
       "<strong>Të tuajat</strong> mban si dëshironi të trajtoheni dhe atë që agjenti mësoi me ju. <strong>Të ndara me ekipin</strong> mban atë që ruan për të gjithë.",
       "Diçka që e përmendni kalimthi për veten, si një dietë, orët kur mungoni ose një kufi shpenzimesh, mbahet mend veçmas nga detyra për të cilën po pyesnit. Më pas agjenti e ka parasysh kur pyesni për diçka tjetër, dhe vetëm kur jeni ju që pyesni.",
-      "Zgjidhni një kujtesë për të parë ku u mësua. <strong>Korrigjo</strong> e ruan korrigjimin tuaj si draft, dhe versioni në përdorim mbetet në përdorim deri atëherë. <strong>Harro</strong> e heq për të gjithë ata për të cilët ishte ruajtur.",
-      "Ndërrimi <strong>Ruaj kujtesat për këtë agjent</strong> ndalon mësimin e tij. Kujtesat ekzistuese mbeten të lexueshme, kështu që ende mund t’i harroni.",
+      "Zgjidhni një kujtesë për të parë ku u mësua. Për një kujtesë të mësuar, <strong>Korrigjo</strong> zakonisht ruan një draft ndërsa versioni aktual vazhdon të përdoret. Një korrigjim i një procedure lokale të paverifikuar duhet kontrolluar përsëri. Për një kujtesë që i kërkuat shprehimisht agjentit ta ruajë, <strong>Përditëso kujtesën</strong> zëvendëson versionin e ruajtur.",
+      "Çaktivizoni <strong>Mbaj kujtesat për këtë agjent</strong> për ta ndaluar të mësojë procedura të ripërdorshme dhe të përdorë shërbimin e kujtesave. Mund të lexoni ose harroni ende kujtesat ekzistuese. <strong>Kujtesat e ruajtura</strong> që i kërkuat të mbahen mbeten të disponueshme kur kujtesa e mësuar është e çaktivizuar ose e shkëputur.",
       "Kur i thoni një agjenti se diçka që ka mësuar ka ndryshuar, si një proces i ri ose një vlerë e re, ai mban versionin e ri dhe ndalon së përdoruri atë të vjetrin. Për të parë si ishte më parë, pyeteni agjentin; mund të listojë versionet e mëparshme me datat kur ndryshuan."
     ],
-    "note": "Shihni vetëm kujtesat e mësuara në vende që mund t’i hapni.",
+    "note": "Ju shihni vetëm kujtesat e mësuara në vende që mund t’i hapni. Përdorni Harro për të hequr çdo version për këdo për të cilin u ruajt. Mesazhet e dërguara tashmë në biseda mbeten aty.",
     "figureAlt": "Kujtesa e agjentit, e hapur nga Të avancuara: ndërrimi Ruaj kujtesat për këtë agjent dhe listat Të tuajat dhe Të ndara me ekipin",
     "figureCaption": "Kujtesa: lexoni, korrigjoni ose harroni atë që agjenti mësoi."
   },

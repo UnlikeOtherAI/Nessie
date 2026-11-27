@@ -2,7 +2,14 @@
   "intro": "Quan un agent fa servir un navegador —per reservar, encarregar, publicar o consultar alguna cosa en un lloc web—, pots seguir cada pas des de la conversa, mantenir el navegador en una finestra pròpia mentre fas una altra cosa i prendre el control en qualsevol moment. L'agent espera mentre tens el control i continua quan li'l tornes.",
   "desktop": {
     "title": "Utilitza Kelpie a l’ordinador",
-    "text": "Deixa Nessie oberta i la sessió iniciada al Mac o al PC amb Windows. Si demanes a un agent que navegui en aquest ordinador, Kelpie s’obre en una finestra de Nessie. Des del telèfon, escriu el nom de l’ordinador al missatge o tria’l al selector de navegadors de la conversa. Al Mac també pots obrir el navegador des del menú de finestres. El Kelpie integrat utilitza el mateix compte d’UnlikeOtherAI que Nessie. Al menú del compte de l’aplicació d’escriptori, trobaràs l’opció per obrir el navegador al costat del dictat. Al Mac també són a Nessie → Eines."
+    "text": "Deixa Nessie obert i amb la sessió iniciada al teu Mac o PC amb Windows perquè l'agent pugui utilitzar-hi Kelpie. Pots enviar la sol·licitud des d'un altre dispositiu, inclòs el telèfon. Al Mac, també pots obrir Kelpie des de Finestra → Obre el navegador. Al menú del compte de l’aplicació d’escriptori, trobaràs l’opció per obrir el navegador al costat del dictat. Al Mac també són a Nessie → Eines."
+  },
+  "computer": {
+    "steps": [
+      "Al quadre de missatges, obre <strong>Tria un navegador</strong> i prem <strong>Utilitza</strong> al costat del teu ordinador. Comprova el navegador seleccionat abans d'enviar la sol·licitud. L'elecció s'aplica als missatges que envies en aquella conversa.",
+      "Si falta el teu ordinador, està fora de línia o has tancat la sessió, obre Nessie o Kelpie i inicia sessió amb el mateix compte de UnlikeOtherAI. Torna a obrir el selector per comprovar si l'ordinador està disponible. L'agent necessita un model de text preparat en aquell ordinador per extreure informació amb IA local.",
+      "Per canviar d'ordinador, torna a obrir el selector i tria'n un altre. <strong>Esborra la tria del navegador</strong> elimina la selecció per als missatges futurs. Fes servir <strong>Activitat en aquesta conversa</strong> per comprovar una tasca del navegador o prem <strong>Atura</strong> mentre està treballant."
+    ]
   },
   "where": {
     "title": "On trobar-ho",
@@ -63,6 +70,21 @@
     "alt": "La finestra del navegador amb «Tens el control» i un botó Torna el control a Ada, un contorn verd al voltant de la finestra, i el seient 12A triat a la pàgina de l'aerolínia.",
     "someone": "Si la línia diu <strong>Un altre té el control</strong>, una altra persona està fent servir el navegador. <strong>Pren el control</strong> es manté en gris fins que ella el torni."
   },
+  "recovery": {
+    "title": "Recupera els controls si es perd la connexió",
+    "items": [
+      "Si la connexió de control s'atura, prem <strong>Torna a connectar</strong>. Comprova la pàgina abans de tornar a provar l'últim clic o text. Nessie no el torna a reproduir.",
+      "Si el control ha caducat, prem <strong>Assumeix el control</strong> de nou. Si una altra finestra teva té el control, prem <strong>Assumeix el control aquí</strong> per traslladar-lo."
+    ]
+  },
+  "handoff": {
+    "title": "Inicia sessió quan l'agent et lliuri el navegador",
+    "steps": [
+      "A la targeta d'inici de sessió de l'agent al xat, tria <strong>Obre l'ordinador</strong>. El <strong>Navegador</strong> de l'agent s'obre i mostra els llocs on has d'iniciar sessió.",
+      "Inicia sessió a cada lloc que es mostra. Introdueix les contrasenyes i els codis directament a la pàgina.",
+      "Tria el botó <strong>Torna-ho a lliurar a</strong> amb el nom del teu agent. Això respon la targeta perquè l'agent pugui continuar."
+    ]
+  },
   "signIn": {
     "title": "Inicis de sessió i contrasenyes",
     "items": [
@@ -75,13 +97,34 @@
     "title": "Què volen dir les paraules",
     "note": "Ada és el nom de l'agent.",
     "items": [
-      { "term": "Ada té el control", "meaning": "L'agent treballa al navegador. Pots mirar o prendre el control." },
-      { "term": "Tens el control", "meaning": "Fas servir el navegador. L'agent espera fins que li tornis el control." },
-      { "term": "Tens el control en una altra finestra", "meaning": "Has pres el control en una altra finestra o pestanya. <strong>Prén el control aquí</strong> el mou a aquesta." },
-      { "term": "Un altre té el control", "meaning": "Una altra persona fa servir el navegador. Pots mirar fins que li torni el control." },
-      { "term": "Ningú no té el control", "meaning": "El navegador és obert i ningú no l'utilitza." },
-      { "term": "Només de visualització", "meaning": "Pots mirar aquest navegador però no fer-lo servir; només el pot fer servir el seu propietari privat." },
-      { "term": "Navegador tancat", "meaning": "L'agent ha acabat amb el navegador. Una finestra pròpia es tanca sola un moment després." }
+      {
+        "term": "Ada té el control",
+        "meaning": "L'agent treballa al navegador. Pots mirar o prendre el control."
+      },
+      {
+        "term": "Tens el control",
+        "meaning": "Fas servir el navegador. L'agent espera fins que li tornis el control."
+      },
+      {
+        "term": "Tens el control en una altra finestra",
+        "meaning": "Has pres el control en una altra finestra o pestanya. <strong>Prén el control aquí</strong> el mou a aquesta."
+      },
+      {
+        "term": "Un altre té el control",
+        "meaning": "Una altra persona fa servir el navegador. Pots mirar fins que li torni el control."
+      },
+      {
+        "term": "Ningú no té el control",
+        "meaning": "El navegador és obert i ningú no l'utilitza."
+      },
+      {
+        "term": "Només de visualització",
+        "meaning": "Pots mirar aquest navegador però no fer-lo servir; només el pot fer servir el seu propietari privat."
+      },
+      {
+        "term": "Navegador tancat",
+        "meaning": "L'agent ha acabat amb el navegador. Una finestra pròpia es tanca sola un moment després."
+      }
     ]
   },
   "good": {

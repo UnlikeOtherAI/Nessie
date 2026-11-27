@@ -2,8 +2,8 @@
   "address": {
     "heading": "Osoite",
     "intro": "Jokainen tekoälysovellus yhdistyy Nessieen yhdessä osoitteessa:",
-    "summary": "Siinä kaikki, mitä niistä kukaan tarvitsee. Kirjautuminen, sovelluksen rekisteröinti ja sen sallitun toiminnan valitseminen tapahtuvat kaikki Nessiessä, näytöllä, joka nimeää sovelluksen ja sen, minne sinut palautetaan. Et kopioi koskaan avainta tai tunnusta.",
-    "apiAddress": "<code>{{apiEndpoint}}</code> on sama palvelin sen API-osoitteessa, jonka Nessie näyttää kohdassa Asetukset › Turvallisuus; kumpikin toimii. Ajatko Nessietä itse? Käytä omaa API-osoitettasi ja lopuksi <code>/mcp</code>."
+    "summary": "Kopioi tämä osoite tekoälysovellukselle, joka tukee etä-MCP:tä OAuthilla. Nessie avaa kirjautumis- ja hyväksymisnäytön, jossa näkyy sovellus ja minne palaat.",
+    "apiAddress": "Voit myös käyttää <code>{{apiEndpoint}}</code>-koodia. Jos kyseessä on yrityskäyttöönotto, kopioi palvelimen osoite kohdasta <strong>Asetuksesi › Suojaus › Nessie MCP</strong>."
   },
   "chatgpt": {
     "steps": [
@@ -11,17 +11,17 @@
       "Nimeä se <strong>Nessie</strong>, ja kirjoita kohtaan <strong>Yhteys</strong> <code>{{endpoint}}</code>.",
       "Valitse todennukseksi OAuth. ChatGPT rekisteröi itsensä Nessieen; muuta täytettävää ei ole.",
       "Vahvista varoitus mukautetuista palvelimista ja valitse sitten <strong>Luo laajennuksena</strong>.",
-      "ChatGPT avaa Nessien. Kirjaudu sisään, jos sinulta kysytään, valitse, mitä se saa tehdä, ja paina <strong>Salli</strong>."
+      "Asenna Nessie laajennuksistasi ja valitse se keskustelussa kirjoittamalla <code>@</code>. Kun ChatGPT avaa Nessien, kirjaudu sisään pyydettäessä, tarkista, mitä se voi tehdä ja valitse <strong>Salli</strong>."
     ],
     "plans": "Se, voitko lisätä mukautetun palvelimen, riippuu ChatGPT-tilauksestasi ja yritystyötilassa siitä, mitä sen ylläpitäjät sallivat. OpenAI siirtää näitä asetuksia aika ajoin; jos omasi näyttävät erilaisilta, seuraa <openai>OpenAI:n ajantasaisia ohjeita</openai> yllä olevalla osoitteella."
   },
   "claude": {
-    "intro": "claude.ai:ssa, työpöytäsovelluksessa tai mobiilisovelluksessa:",
+    "intro": "Claudessa verkossa tai Claude Desktopissa:",
     "steps": [
-      "Siirry kohtaan <strong>Mukauta › Liittimet</strong> ja valitse <strong>Lisää mukautettu liitin</strong>.",
-      "Kirjoita palvelimen URL-osoitteeksi <code>{{endpoint}}</code>. Jätä OAuth-asiakkaan tunnus ja salaisuus tyhjiksi.",
-      "Jos Claude kysyy, miten sen pitää tunnistautua, valitse <strong>Rekisteröidy automaattisesti</strong>.",
-      "Valitse <strong>Yhdistä</strong>. Claude avaa Nessien, jossa valitset, mitä se saa tehdä, ja painat <strong>Salli</strong>."
+      "Valitse <strong>Muokkaa › Liittimet</strong> -kohdassa <strong>Lisää</strong> ja valitse mukautettu verkkoliitin.",
+      "Nimeä liitin <strong>Nessie</strong>, kirjoita sen URL-osoitteeksi <code>{{endpoint}}</code> ja valitse <strong>Jatka</strong>.",
+      "Tarkista havaitut asetukset. Valitse <strong>Kirjaudu sisään nyt</strong> ja <strong>Rekisteröidy automaattisesti</strong> OAuth-asiakkaalle.",
+      "Viimeistele liittimen lisääminen. Kun Claude avaa Nessien, tarkista käyttöoikeudet ja valitse <strong>Salli</strong>."
     ],
     "teamPlans": "Team- tai Enterprise-tilauksessa omistaja lisää liittimen kerran kohdassa <strong>Organisaation asetukset › Liittimet</strong>, ja jokainen henkilö yhdistää sen sitten omalla Nessie-tilillään. Anthropicin ohje: <anthropic>Lisää liitin, jota ei ole hakemistossa</anthropic>."
   },
@@ -34,10 +34,10 @@
   },
   "decide": {
     "heading": "Mitä päätät yhdistäessäsi",
-    "intro": "Sovellus toimii Nessiessä sinun nimissäsi ja yltää vain siihen, mihin sinä yltät. Hyväksyntänäytössä valitset:",
+    "intro": "Tarkista tili, tiimi ja palautusosoite kohdassa <strong>Yhdistä ohjelma</strong>. Jatka vain, jos olet juuri aloittanut yhteyden kyseisessä sovelluksessa.",
     "items": [
       "<strong>Mitä se saa tehdä.</strong> Lukea ja muuttaa tauluja, lukea dokumentteja ja kirjoittaa niitä luonnoksina, lukea Clientsia, työskennellä Clientsissa, viestiä asiakkaille, hoitaa tiimisi verkkosivustoa, lukea agenttejasi sekä luoda ja muuttaa agentteja. Asiakkaiden viestittely, verkkosivuston hoitaminen sekä agenttien luominen ja muuttaminen ovat pois päältä, ellet kytke niitä päälle. Dokumentin julkaiseminen ei ole koskaan lupa: sovellus voi vain pyytää, ja hyväksyt jokaisen erikseen.",
-      "<strong>Mitkä tiimit.</strong> Tiimi, jossa olet, ja muut organisaatiosi tiimit, jotka valitset. Sovellus toimii kerrallaan yhdessä tiimissä eikä siirrä mitään niiden välillä."
+      "<strong>Mitkä tiimit.</strong> Jos haluat valita yhteyksiä, aloita nykyisestä tiimistäsi tai valitse <strong>Kaikki tiimini</strong>. Tämä sisältää joukkueet, joihin liityt myöhemmin. Sovellus toimii yhdessä tiimissä kerrallaan ja jokaisen joukkueen säännöt ovat voimassa."
     ],
     "lifetime": "Yhteys on voimassa, kunnes peruutat sen tai kunnes sovellus on 90 päivää käyttämättä sitä. Jokainen sovelluksen käyttökerta aloittaa 90 päivän laskennan alusta."
   },
@@ -46,7 +46,7 @@
     "items": [
       "<strong>Tiketit:</strong> löytää projektit ja taulut, luoda, muokata ja siirtää tikettejä, kommentoida, liittää tiedostoja sekä hallita tunnisteita, tikettityyppejä ja tarkistuslistoja.",
       "<strong>Dokumentit:</strong> lukea tietämystilojasi, laatia ja muokata dokumentteja ja spreadsheetejä sekä pyytää sinua julkaisemaan yksi.",
-      "<strong>Clients:</strong> kaikki, mitä Clientsissa voi tehdä: asiakkaiden saapuneet viestit sähköpostissa, tekstiviesteissä, Facebookissa, Instagramissa ja verkkosivun chatissa, Outbox, yhteystiedot ja asiakastiedot, asiakasyhteydenotot, uutiskirjeet, lomakkeet, kanavat, puhelinnumerot ja yrityksen sähköpostin allekirjoitus. Muutamat vaiheet jäävät aina ihmisen itsensä tehtäviksi: kirjautuminen palveluntarjoajan omalle sivulle, salasanan kirjoittaminen, maksaminen, asiakirjan julkinen jakaminen ja hyväksyntäkorttiin vastaaminen."
+      "<strong>Asiakkaat:</strong> lue sallittuja asiakaskeskusteluja ja yhteystietoja, hallitse keskusteluja ja luetteloita sekä valmistele uutiskirjeitä tai yhteydenottoa. Asiakkaiden vastaukset ja yhteydenottolähetykset tarvitsevat <strong>viestiasiakkaille</strong>. Uutiskirjeen lähettäminen jää henkilöön."
     ],
     "phoneVerification": "Vahvista puhelinnumerosi avaamalla sovelluksen antama linkki ja syöttämällä tekstiviestikoodi Nessiessä.",
     "start": "Aloita keskustelu esimerkiksi kysymällä ”listaa Nessien projektini”."
@@ -56,7 +56,7 @@
     "intro": "Sovellus voi hakea ja lukea postilaatikoita, jotka olet yhdistänyt Nessieen, ja vastata kysymyksiin kuten ”Mihin postilaatikkooni muutettu tarjous tuli?”. Avaa <strong>Clients › Postilaatikot</strong> ja valitse <strong>Set up in Your settings › Security › Nessie MCP</strong>. Sovellus ei lue sähköpostia ennen kuin sallit sen:",
     "items": [
       "<strong>Valitset itse jokaisen postilaatikon.</strong> Valitse hyväksymisnäkymässä <strong>Lue valitut postilaatikot</strong> ja sitten jokainen postilaatikko, jota sovellus saa lukea. Näet jokaisen osoitteen ja sen, onko laatikko omasi vai jaettu tiimin kanssa. Aluksi mitään ei ole valittu, ja jokainen lisätiimi saa oman valintansa.",
-      "<strong>Myöhemmin ei lisätä mitään.</strong> Myöhemmin yhdistämäsi postilaatikko ei koskaan tule mukaan. Muuttaaksesi luetteloa peru sovellus kohdassa <strong>Asetukset › Turvallisuus › Nessie MCP</strong> ja yhdistä se uudelleen.",
+      "<strong>Muuta postilaatikkoluetteloa.</strong> Avaa <strong>Asetuksesi › Suojaus › Nessie MCP</strong>, peruuta ohjelma ja yhdistä se uudelleen uudella valinnalla. Äskettäin yhdistetyt postilaatikot jätetään valitsematta.",
       "<strong>Se vain lukee.</strong> Sovellus voi hakea valituista postilaatikoista kysymättä sinulta joka kerta. Se ei voi lähettää, poistaa tai merkitä viestejä luetuiksi.",
       "<strong>Clientsin sähköpostikanavat ovat erillään.</strong> Sovellus lukee kanavan keskusteluja luvalla <strong>Lue Clients</strong>, ja vain sen, mitä Clients on vastaanottanut."
     ],
@@ -64,7 +64,7 @@
   },
   "manage": {
     "heading": "Yhdistettyjen sovellusten näkeminen ja irrottaminen",
-    "body": "Jokainen yhdistetty sovellus on listattu Nessiessä kohdassa <strong>Asetukset › Turvallisuus › Nessie MCP</strong>, ja siinä näkyy, mitä se saa tehdä, mihin tiimeihin se yltää ja milloin sitä käytettiin viimeksi. Peruuta lopettaa yhteyden heti. Organisaation omistaja näkee kaikki organisaation yhteydet ja voi kytkeä yhdistämisen kokonaan pois kohdassa <strong>Ylläpito › Turvallisuus › Nessie MCP</strong>. Käyttöavaimet ovat Turvallisuus-osion ensimmäisellä välilehdellä."
+    "body": "Avaa <strong>Asetuksesi › Suojaus › Nessie MCP</strong> ja valitse ohjelma tarkistaaksesi sen luvat ja tiimit. Lopeta sen käyttö valitsemalla <strong>Peruuta</strong>. Organisaation omistajat ja järjestelmänvalvojat voivat hallita organisaation yhteyksiä <strong>Järjestelmänvalvoja › Suojaus › Nessie MCP</strong>."
   },
   "trouble": {
     "heading": "Jos jokin menee pieleen",
@@ -76,6 +76,12 @@
       "Jos kirjautuminen epäonnistuu hyväksymisen jälkeen, aloita yhdistäminen uudelleen samasta sovelluksesta. Viimeistele Claude Coden kirjautuminen tietokoneella, jolla Claude Code on käynnissä."
     ]
   },
+  "externalServices": {
+    "title": "Yhdistä palvelu agenteille Nessiessä",
+    "text": [
+      "Jos haluat antaa Nessien sisällä olevien agenttien käyttää ulkoista palvelua, avaa <strong>Apps</strong>. Liitä tili tai lisää MCP-etäpalvelin noudattamalla <mcp>palvelun yhteyden vaiheita</mcp>."
+    ]
+  },
   "discover": {
     "heading": "Agenteille ja työkaluille, jotka löytävät palvelimia",
     "intro": "Nessie julkaisee standardiasiakirjat, joita agentti etsii:",
@@ -83,5 +89,16 @@
     "oauth": "<code>{{protectedResource}}</code> ja <code>{{authorizationServer}}</code> — kuinka kirjaudutaan sisään (RFC 9728 ja RFC 8414). Todentamaton kutsu MCP-päätepisteeseen osoittaa ensimmäiseen.",
     "registry": "<code>{{registryName}}</code> virallisessa MCP-rekisterissä.",
     "llms": "<code>{{llms}}</code> — tämä sivu ja muu dokumentaatio kielimallin luettavaksi."
+  },
+  "teamAccess": {
+    "title": "Lisää tiimi yhdistettyyn ohjelmaan",
+    "steps": [
+      "Vaihda joukkueeseen, jonka haluat lisätä.",
+      "Avaa <strong>Asetuksesi › Suojaus › Nessie MCP</strong>, avaa ohjelma ja valitse kyseisen tiimin <strong>Lisää</strong>-painike.",
+      "Jos ohjelma osaa lukea viestejä, valitse tämän tiimin postilaatikot ja valitse <strong>Lisää tiimi näiden postilaatikoiden kanssa</strong> tai <strong>Lisää tiimi ilman postia</strong>."
+    ],
+    "after": [
+      "Jos haluat sisällyttää kaikki käytettävät tiimit, avaa ohjelma tiimissä, johon liitit sen, ja valitse <strong>Salli kaikki tiimit</strong>, kun se on saatavilla."
+    ]
   }
 }

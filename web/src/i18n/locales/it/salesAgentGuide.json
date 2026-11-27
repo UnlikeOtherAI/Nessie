@@ -61,7 +61,7 @@
       "Un breve documento che dice cosa vendi e cosa puoi affermare: prodotti, cosa fanno e cosa non promettere. I messaggi dell’agente non devono dire nulla che non vi sia scritto.",
       "Il CRM del team. Vedi <crm>Contatti e CRM</crm>.",
       "Un canale email o un numero di telefono in Clienti da cui partiranno i messaggi. Vedi <channels>Canali con i clienti</channels>.",
-      "Un proprietario o amministratore dell’organizzazione a cui passare il lavoro, per gli strumenti che solo loro possono concedere."
+      "Qualcuno che può creare agenti nel team selezionato, un responsabile del canale per aggiungere l'agente, e un proprietario o amministratore per eventuali strumenti riservati."
     ]
   },
   "hire": {
@@ -71,11 +71,11 @@
     ],
     "steps": [
       "Apri <strong>Admin</strong> › <strong>Store degli agenti</strong> e, in <strong>Forniti da Nessie</strong>, premi <strong>Assumi</strong> sulla scheda del <strong>Direttore commerciale</strong>.",
-      "Sulla sua pagina, scorri <strong>Per iniziare</strong>: aggiungilo alla conversazione di un progetto, dagli un ruolo su un canale Clienti, permettigli di fare ricerche e di leggere le schede clienti. Ogni riga apre il punto in cui si imposta.",
+      "Nella sua pagina, lavora attraverso <strong>Iniziare</strong>. Aggiungilo a una conversazione del progetto, assegna un ruolo su un canale Clients e abilita la ricerca e l'accesso ai record dei clienti. Alcune righe hanno un interruttore. Altre aprono le impostazioni pertinenti o indicano chi può aiutare.",
       "Poi dagli l’elenco in Documenti e il lavoro, come nei passaggi seguenti."
     ],
     "after": [
-      "Finché Nessie non ha pubblicato il metodo di vendita, la scheda dice che il Direttore commerciale non è ancora disponibile e non si può assumere. Di più sull’assunzione e su ogni riga: <hire>Assumere un agente fornito da Nessie</hire>."
+      "Se la scheda indica che il Sales Director non è disponibile, crea un agente condiviso usando la sezione successiva. Vedi <hire>Assumi un agente fornito da Nessie</hire> per i requisiti di assunzione."
     ]
   },
   "create": {
@@ -166,12 +166,22 @@
     ],
     "after": [
       "Parole sbagliate? <strong>Rimanda all’agente…</strong> con una nota. L’agente la legge con <strong>Read The Outbox</strong> e restituisce una riscrittura contrassegnata come <strong>Riscritto</strong>.",
-      "Prove sbagliate, per esempio la riga sbagliata o l’azienda sbagliata? Una riscrittura cambia solo l’oggetto, il testo e il motivo, non le prove. Premi <strong>Salta</strong>, spiega all’agente cosa era sbagliato, e chiedigli di preparare un sostituto come nuova richiesta, indicando nel motivo quale messaggio sostituisce. La vecchia richiesta contiene già quell’indirizzo e non lo accetterà due volte. Un messaggio saltato resta sotto <strong>Saltati</strong>; viene messo da parte, non eliminato."
+      "Prove errate, come la riga sbagliata o l'azienda sbagliata? Una riscrittura cambia il soggetto, il testo e il motivo. Per sostituire la prova, premi <strong>Salta</strong> e chiedi all'agente una sostituzione in una nuova richiesta. Chiedi di indicare il vecchio messaggio nel suo motivo. La vecchia richiesta contiene già quell'indirizzo, e il vecchio bozza resta sotto <strong>Saltato</strong>.",
+      "Quando il cliente risponde, apri la sua conversazione in <strong>Clients</strong> per <followUp>preparare il follow-up nell'Outbox</followUp>."
     ],
     "figure": {
       "alt": "L’Outbox: a sinistra le email preparate da verificare, a destra una aperta con prima l’email, poi perché l’agente ha scelto quella persona, cosa ha trovato e le sue prove.",
       "caption": "Ogni messaggio preparato mostra le ragioni e le prove dell’agente. Salta, Rimanda all’agente…, Pianifica… e Invia email sono tutte azioni della persona."
     }
+  },
+  "recovery": {
+    "title": "Quando l'agente non può finire",
+    "items": [
+      "Se l'agente non può aprire il foglio di calcolo, verifica di aver selezionato il team giusto e di aver condiviso la sua cartella sotto <strong>Agenti con accesso</strong>. Nella pagina dell'agente, apri <strong>Avanzato</strong> → <strong>Accesso</strong> e verifica che <strong>Knowledge base</strong> e <strong>Spreadsheets</strong> siano abilitati. Poi riprova una riga.",
+      "Se <strong>Iniziare</strong> indica che il ruolo del canale deve essere rinnovato, chiedi al responsabile di quel canale di rinnovarlo. Se l'agente può leggere i record dei clienti ma non può salvare i risultati, verifica gli strumenti CRM per creare e aggiornare i record e l'accesso della persona che richiede.",
+      "Se un'email è pronta ma <strong>Invia email</strong> non è disponibile, chiedi a qualcuno che può rispondere sul canale di esaminarla. Per un canale email <strong>Solo lettura</strong>, attiva l'invio prima di riprovare.",
+      "Dopo un'esecuzione parziale, verifica i record CRM salvati e l'Outbox prima di riavviare. Indica all'agente quali righe sono ancora pendenti e riusa la richiesta originale per quelle righe se è ancora disponibile."
+    ]
   },
   "learn": {
     "title": "Correggilo una volta, e conserva la lezione",
@@ -239,7 +249,6 @@
     "title": "Da sapere",
     "items": [
       "La preparazione non invia nulla. Tutto il team può leggere l’Outbox, ma solo una persona che può rispondere su quel canale può inviarne i messaggi.",
-      "<strong>Verifica accesso</strong> nella scheda <strong>Accesso</strong> dell’agente spiega con parole semplici cosa può raggiungere e perché.",
       "La ricerca dell’agente gira sul suo modello e usa i crediti del tuo team, a meno che il suo modello non giri su un computer tuo: vedi <localModels>Modelli IA sui tuoi computer</localModels>.",
       "I messaggi dell’Outbox sono per una persona alla volta. Per inviare lo stesso messaggio a un intero elenco, usa un lotto di outreach: vedi <outreach>Outreach e Outbox</outreach>.",
       "L’agente legge l’Outbox dei suoi canali in ogni elenco, compreso ciò che è stato inviato, se è arrivato e se il cliente ha risposto. Anche il suo lavoro pianificato può leggere Clienti, quindi una revisione settimanale non richiede nessuno. Le schede clienti nel lavoro pianificato vengono lette come la persona che ha creato la pianificazione.",

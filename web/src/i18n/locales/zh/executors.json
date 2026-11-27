@@ -1,9 +1,9 @@
 {
   "what": {
     "heading": "什么是 Nessie Computer",
-    "agentHasNoComputer": "Nessie 中的智能体本身没有电脑。它可以读取 Nessie 中的内容、与人交谈，并通过网络调用已连接的工具——但它无法打开笔记本电脑上的文件、运行命令，或查看只存在于某人登录之后的页面。Nessie Computer 就是让你为智能体提供一台可以工作的机器的方式。",
-    "daemon": "Nessie Computer 是一款小型应用，安装在你控制的电脑上。它主动向外连接到你的 Nessie 实例，并以一把绝不会离开主机的密钥证明自己是哪台机器，然后仅提供一组固定的、已命名的操作——别无其他。工作以单独签名的命令形式到达；结果则以有界、结构化的回执形式返回。这台机器从不接受来自 Nessie 的入站连接。",
-    "isNot": "有必要准确说明 Nessie Computer <strong>不是</strong>什么，因为大多数远程访问工具都属于下列某一类，而 Nessie Computer 刻意不属于其中任何一类。它没有 SSH，没有常驻的远程 Shell，不会附加到你已打开的终端复用器，没有云端的标准输入，也不是通用的本地网络代理。它不是 MCP 服务器，也不是容器或云端执行环境——Nessie 已经拥有这些，它们是另一回事。电脑是一个带有能力的端点，只提供一份封闭的操作清单，而这份清单就是它的全部对外接口。",
+    "agentHasNoComputer": "Nessie Computer 让你批准的代理使用你控制的计算机上提供的文件夹、程序和 AI。",
+    "daemon": "将其安装在执行工作的计算机上，并连接到 Nessie 团队。应用会通过互联网向 Nessie 发起连接。",
+    "isNot": "由你决定团队可以在该计算机上使用什么。先从工作所需的文件夹和程序开始。",
     "development": "若要让电脑承担编程工作——智能体接手的工单，以及你在 Dev 中观看并作答的 Claude Code 和 Codex 会话——请参阅<development>开发</development>。若要让你的智能体通过它使用 AI——Codex、Claude Code 或你托管的模型——请参阅<localModels>你自己电脑上的 AI 模型</localModels>。",
     "owner": {
       "heading": "谁可以使用电脑",
@@ -16,7 +16,7 @@
       "rows": [
         {
           "scope": "所有者",
-          "invoke": "使用它、管理它，并回答和关闭其上的编程会话。该电脑上的每个会话都以此人的身份运行。",
+          "invoke": "使用和管理它，并回答及关闭其编码会话。工作使用计算机上设置的账户和权限。",
           "manage": "连接电脑。所有权不会转移给其他任何人。"
         },
         {
@@ -49,7 +49,7 @@
     "yes": "是",
     "no": "否",
     "rows": {
-      "fileRead": "列出并读取配对时所选唯一工作区根目录下的文件。",
+      "fileRead": "列出并读取与所选团队共享的文件夹中的文件。",
       "fileWrite": "写入该工作区的写时复制草稿。它绝不会打开真正的根目录进行写入。",
       "review": "报告草稿所做的更改——最多 100 条相对路径（附带类型和字节数），外加一个清单摘要。其中不包含任何文件内容。",
       "stop": "拆除该运行所拥有的会话。",
@@ -66,14 +66,14 @@
     "heading": "工作原理",
     "outbound": {
       "heading": "连接始终是向外发起的",
-      "body": "Nessie Computer 只向你的 Nessie API 发起出站 HTTPS 和 WSS 连接，别无其他。Nessie 从不主动拨入笔记本电脑，从不为任何一台电脑保存地址，也从不将任何目录端点视为机器传输通道。正因如此，它才能在家庭网络、NAT 之后、企业 VPN 中工作，无需端口转发，也无需入站防火墙规则——而退出 Nessie Computer 则会立即完整断开连接。",
+      "body": "Nessie Computer 连接到你的 Nessie 服务器。对于该连接，你可以关闭入站防火墙端口，并在家庭路由器后或允许访问 Nessie 的公司 VPN 上使用计算机。",
       "https": "API 来源必须是 HTTPS。唯一的例外是供自行在本机运行 Nessie 的人使用的本地回环地址，由其自身的环境变量控制；没有任何普通标志能将生产来源改为明文 HTTP。"
     },
     "pairing": {
       "heading": "连接既证明机器，也需要一人确认",
       "twoSided": "连接是双向证明。Nessie Computer 会向 Nessie 请求一个八位数的配对码，该码有效期十分钟且只能使用一次；Nessie 只保留找到该次尝试所需的信息。 代码过期不会断开已配对计算机的连接。",
       "machine": "在机器上，Nessie Computer 会生成一对 Ed25519 密钥，将其保存在仅所有者可访问、受操作系统保护的存储中，并且在发起任何网络调用<em>之前</em>，先将准确的已签名请求写入磁盘——这样，如果响应丢失，便可以使用相同的已准备密钥进行重试，而不会悄悄地连接两次。Nessie 只保存公钥及其指纹，从不保存私钥。",
-      "confirm": "随后，已登录的人在 Nessie 中输入该代码，或点击应用自身提供的链接。Nessie 会显示该电脑的名称和系统，并询问是否<strong>连接</strong>；在按下该按钮之前，不会认领任何东西。连接绝不能通过聊天文本或终端记录完成：它需要在网页或桌面界面中进行刻意的人工操作。",
+      "confirm": "在 <strong>Computers</strong> 中打开 <strong>Add a computer</strong>，或从应用中按 <strong>Open Nessie to finish</strong>。输入代码，并在连接前检查显示的计算机和团队。",
       "lostKey": "丢失密钥的机器无法收回其记录。它会被断开连接，并以新电脑的身份重新连接。与之相对，密钥轮换则是由旧密钥和新密钥共同签名的单个事务。"
     },
     "descriptor": {
@@ -129,7 +129,7 @@
   },
   "install": {
     "heading": "安装 Nessie Computer 并连接团队",
-    "summary": "使用 Homebrew 安装 Mac CLI，使用 Homebrew Cask 安装 Mac 应用，通过 APT 或 DNF 安装 Linux CLI，或通过 WinGet 安装适用于 Windows 的 Nessie Computer。每个已连接的团队都有其自己的权限，并保存在该电脑上。Nessie 在团队内控制访问权限；它无法更改本地资源。",
+    "summary": "为 Apple silicon Mac 或 x64 Windows 下载 Nessie Computer，或使用 x64 Debian 或 Fedora 软件包。每个已连接团队都有独立的本地设置。使用 Nessie 管理谁可以使用计算机，使用 Nessie Computer 管理他们可以使用哪些本地资源。",
     "guide": "<setup>安装指南</setup>提供了准确的命令、八位数代码流程、本地设置、启动、更新和卸载说明。",
     "proven": {
       "heading": "各平台的实际验证程度",
@@ -139,8 +139,8 @@
   "security": {
     "heading": "安全与隔离",
     "root": {
-      "heading": "唯一的工作区根目录，且其路径保留在机器上",
-      "selection": "配对会精确选择一个规范的工作区根目录：一个目录，而不是一组文件夹，也绝不会是它们最近的公共父目录。Nessie 只会得知根目录的基本名称，以便人们在界面中识别这一边界；完整路径则保存在仅所有者可访问的机器状态中，绝不会上传。可以更改根目录，但只能在移除所有本地草稿和沙盒之后进行，并且会生成一个新的描述符修订，该修订需经过与其他任何策略更改相同的人工审阅。它绝不会悄悄扩大到父目录。",
+      "heading": "从计算机共享的文件夹",
+      "selection": "在 Nessie Computer 中选择团队并打开 <strong>Access</strong> › <strong>Folders</strong>。只共享团队需要的文件夹。沙盒命令、编码会话和沙盒浏览器恰好需要一个文件夹。",
       "paths": "文件操作只接受相对路径。它们会拒绝路径穿越以及任何符号链接组件，重新检查配置的根目录仍是普通目录，并返回不含主机路径的有界结构化结果。"
     },
     "writes": {
@@ -167,7 +167,7 @@
       "immediate": "智能体访问权限和共享都会立即在页面本身生效，无需审批后续步骤、密码提示或重新身份验证。在电脑的<strong>智能体</strong>选项卡中，管理者可以直接开启或关闭某个智能体对该机器的访问；在<strong>人员</strong>中，他们可以以相同方式授予某人“可使用”或“管理员”权限，或将使用权限扩展至某个项目或当前团队中的每个人。在你自己的助理对话中——仅限于此，绝不会在共享频道、定时任务或其他智能体的运行中——助手可以改为准备智能体访问或分配变更，这会在该对话中发布一张确认卡片；在你按下该卡片上的允许访问之前，任何内容都不会改变，聊天文本绝不构成确认。",
       "password": "有两项更改在确认时仍需你重新输入当前密码：一是由助手准备的、将机器分配给某个人（而非某个智能体）的分配；二是允许同事以其所有者身份在该机器上启动命令的常设策略，即无人值守的工单工作策略。断开连接或移除机器则刻意不需要密码，因为紧急停止开关绝不能比它所要停止的东西更难触发。经过审阅的草稿的提升则始终需要密码。审计记录会分别记录实际操作的人员以及助手的参与情况。",
       "states": "电脑会经历一组小而明确的状态：",
-      "lifecycle": "电脑页面上的<strong>关闭或移除</strong>菜单包含每一项生命周期变更：<strong>暂时关闭</strong>、<strong>开启</strong>、<strong>断开连接</strong>和<strong>从 Nessie 中移除</strong>。关闭会使电脑保持在线，但停止其接受命令；Nessie 会将其显示为<strong>已关闭</strong>。其所有者也可以直接在 Nessie Computer 中将其暂停；此时 Nessie 会将其显示为<strong>在电脑上已暂停</strong>，且在该电脑上恢复之前，不会向其发送任何内容。断开连接会使其凭据以及所有未完成的候选句柄失效，且无法撤销——已断开连接的电脑会以新电脑的身份重新连接。移除的效果相同，并且还会将该电脑从列表中删除；与断开连接不同，无论电脑处于何种状态——包括未完成的和已断开的——都可以移除，因为这是将其移出列表的唯一途径。排空——在停止接收更多工作之前完成其已有的工作——是协议中真实存在的第三种状态，界面可以显示电脑处于该状态，但此处没有任何内容会启动排空：只有直接调用 API 才能启动。每次经过确认的访问变更和生命周期转换（包括排空）还会推进电脑的连接纪元，因此其下一次控制轮询——最多一秒后——会失败关闭，并在其重新连接之前停止所有正在运行的访客。撤销不是机器可以忽略的请求。"
+      "lifecycle": "在计算机页面打开 <strong>Turn off or remove</strong>。使用 <strong>Turn off for now</strong> 停止新工作，使用 <strong>Turn on</strong> 恢复。<strong>Disconnect</strong> 会结束配对。<strong>Remove from Nessie</strong> 还会从列表中移除计算机。如果你在计算机上暂停了它，请在那里恢复。"
     }
   },
   "operating": {
@@ -198,7 +198,7 @@
       "stopping": "停止是由 Nessie Computer 自行负责的优雅流程，而非强制终止。它会接收终止信号，停止每个访客会话，释放其租约并退出。在 Linux 上，单元会等待十五秒，以容纳十秒的拆除预算，并且刻意从不升级为无法被捕获的强制终止——因为在拆除过程中被杀死的进程，会遗留一个微型虚拟机和一个工作区覆盖层，而之后再无任何东西能够清理它们。因此，挂起的停止会在 <code>systemctl --user status</code> 中可见，而不会悄无声息；而是否升级处理，则是一项明确的人工决定。",
       "linux": "若要移除 Linux 软件包：",
       "windows": "在 Windows 上，<code>msiexec /x</code> 会停止并移除该服务、其注册表项以及启动项。在两个平台上，连接的状态都刻意保留——Linux 上为 <linuxState/>，Windows 上为 <windowsState/>。连接由机器密钥和已签名的策略修订构成，卸载程序并不等于要求销毁它们；重新安装时会在原处找到它们。若要彻底忘记某个连接，请手动删除该目录，并在 Nessie 中断开该电脑的连接，从另一端结束它。",
-      "forget": "Nessie Computer 为每个团队提供一项一等操作<strong>断开连接</strong>：它会停止该团队的工作，移除机器密钥和文件夹选择，并在一次确认后永久删除本地草稿副本——同时保留服务器端的记录及其审计历史，供所有者保留或撤销。"
+      "forget": "要结束团队从该计算机获得的访问，请在 Nessie Computer 中选择该团队并选择 <strong>Disconnect…</strong>。这会移除本地连接和未批准的文件更改。如果计算机离线，旧记录仍可能出现在 Nessie 中。使用该记录上的 <strong>Remove from Nessie</strong> 将其从列表中移除。"
     },
     "failures": {
       "heading": "常见故障",
@@ -233,5 +233,17 @@
         }
       ]
     }
+  },
+  "computers": {
+    "title": "查找你的计算机",
+    "text": [
+      "选择团队，然后打开 <strong>Admin</strong> › <strong>Computers</strong>，或打开头像菜单并选择 <strong>Your settings</strong> › <strong>Your computers</strong>。如果尚未连接计算机，你会进入安装选项卡。选择 <strong>Computers</strong> 查看已与你共享的计算机。",
+      "列表显示每台计算机的状态、上次出现时间、你可以如何使用它，以及可以打开的会话数量。<strong>Yours</strong> 表示你连接的计算机。共享计算机会显示其所有者、团队或项目名称，前提是你有权查看这些信息。"
+    ],
+    "items": [
+      "打开一行查看 <strong>Overview</strong>、计算机连接状态以及它能做什么。使用标题中的 <strong>Sessions</strong> 查找所有计算机上的会话。",
+      "对于项目的计算机，打开该项目的 <strong>Settings</strong> › <strong>Computers</strong>。如果本地文件夹更改需要你批准，请在列表上方使用 <strong>Review edits</strong>。",
+      "<strong>Online</strong> 表示计算机已连接。在计算机页面查看 <strong>People</strong> 和 <strong>Agents</strong> 以了解访问权限。如果计算机为 <strong>Offline</strong> 或 <strong>Turned off</strong>，请参阅 <recovery>Get a computer back online</recovery>。"
+    ]
   }
 }

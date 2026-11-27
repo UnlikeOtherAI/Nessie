@@ -175,7 +175,7 @@
     "steps": [
       "Apri <strong>Inbox</strong> › <strong>Non assegnati</strong> per vedere ciò che nessuno ha preso in carico, oppure <strong>I miei</strong> per le tue. Usa <strong>Mostra</strong> per ordinare per <strong>In attesa da più tempo</strong>.",
       "Apri una conversazione. I dati del cliente sono accanto: la sua scheda, i suoi altri canali, le sue email e i suoi numeri.",
-      "Premi il pulsante dell’assegnatario e scegli <strong>Assegna a me</strong>, così il team sa che è tua.",
+      "Se stai rispondendo a una conversazione di un team non assegnata, apri il menu del assegnatario e scegli <strong>Assegna a me</strong>.",
       "Scrivi nella casella sotto <strong>Rispondi</strong> e premi <strong>Invia</strong>. Digita / per inserire una risposta salvata. Per l’email, <strong>Redigi con l’IA</strong> scrive una prima versione che puoi modificare.",
       "Passa a <strong>Nota</strong> per lasciare qualcosa che vede solo il tuo team, e premi <strong>Aggiungi nota</strong>.",
       "Quando hai finito, premi <strong>Risolvi</strong>. Se stai aspettando il cliente, scegli <strong>In attesa del cliente</strong> dalla freccia accanto."
@@ -192,7 +192,7 @@
     "title": "Lavorare con l’agente su una conversazione",
     "text": [
       "Una riga sopra la casella di risposta dice cosa sta facendo l’agente del canale: risponde automaticamente, redige risposte per l’approvazione, oppure attende finché non viene interpellato. Quando l’agente non è sicuro, lo dice lì — <em>ha chiesto aiuto</em> — e la conversazione compare nella Inbox.",
-      "Premi <strong>Prendi in carico</strong> per rispondere tu; l’agente smette di rispondere in quella conversazione. Premi <strong>Riprendi risposte automatiche</strong> per restituirla, oppure <strong>Riprendi la redazione</strong> per l’email. Una bozza che ti attende ha <strong>Rivedi</strong>. <strong>Attività dell’agente</strong> mostra tutto ciò che l’agente ha fatto sul canale."
+      "Premi <strong>Prendi il controllo</strong> per rispondere tu e mettere in pausa l’agente in quella conversazione. Premi <strong>Riprendi risposte automatiche</strong> per restituirla, o <strong>Riprendi la stesura</strong> sull’email. Un bozza in attesa di te ha <strong>Revisione</strong>."
     ]
   },
   "records": {
@@ -340,6 +340,29 @@
       "Facebook, Instagram e WhatsApp consentono una risposta solo entro 24 ore dall’ultimo messaggio del cliente. La casella di risposta ti avvisa quando questa finestra si è chiusa.",
       "In <strong>Posta in arrivo</strong> › <strong>Account</strong>, i tuoi canali personali compaiono accanto ai canali del team, contrassegnati con <strong>Solo tu</strong>. Apri il menu di una casella personale e scegli <strong>Apri impostazioni della casella</strong> per gestirla.",
       "Nelle impostazioni della casella puoi autorizzare un agente specifico, trasferire la proprietà a un’altra persona o condividere la casella con il team; vedi <share>Condividi un canale con il tuo team</share>. Il nuovo proprietario di una Gmail deve accedere."
+    ]
+  },
+  "assignment": {
+    "title": "Assegna una conversazione",
+    "steps": [
+      "Apri <strong>Clienti</strong> › <strong>Inbox</strong> › <strong>Non assegnati</strong> e scegli una conversazione di un team.",
+      "Apri il menu <strong>Assegnatario</strong> sopra i messaggi e scegli <strong>Assegna a me</strong>. Se l’agente sta rispondendo e vedi <strong>Prendi il controllo</strong>, usa quel controllo per prendere la conversazione e mettere in pausa l’agente.",
+      "Per consegnare la conversazione a qualcun altro, un gestore del canale apre lo stesso menu e sceglie una persona che può rispondere. Scegli <strong>Non assegnati</strong> per restituirla alla coda."
+    ],
+    "after": [
+      "Usa <strong>I miei</strong> per trovare le conversazioni assegnate a te. L’assegnazione registra chi gestisce la conversazione. Il canale continua a decidere chi può leggere e rispondere.",
+      "Su un canale personale, <strong>Solo tu</strong> sostituisce il menu del assegnatario. Se un’assegnazione non si salva, aggiorna per vedere chi detiene la conversazione, poi riprova."
+    ]
+  },
+  "activity": {
+    "title": "Rivedi l’attività degli agenti su un canale",
+    "steps": [
+      "Apri le impostazioni del canale da <strong>Admin</strong> › <strong>Clienti</strong> › <strong>Canali</strong> e seleziona <strong>Apri l’attività degli agenti</strong>.",
+      "In <strong>Attività degli agenti</strong>, apri una riga per leggere il lavoro e rivedi qualsiasi approvazione mostrata lì. Usa <strong>Pagina successiva</strong> per trovare lavori più vecchi.",
+      "Seleziona <strong>Torna all’attività degli agenti</strong> per tornare alla stessa pagina della cronologia. Per scrivere al cliente, apri la conversazione in <strong>Inbox</strong>."
+    ],
+    "after": [
+      "Le persone con accesso per leggere l’attività possono aprirla senza i controlli per gestire gli agenti. La cronologia dell’attività non ha un compositore di messaggi."
     ]
   }
 }

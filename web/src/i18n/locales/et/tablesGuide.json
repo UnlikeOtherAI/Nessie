@@ -33,12 +33,22 @@
         "Ava Dokumentides <strong>Andmetabelid</strong> ja vajuta <strong>Impordi</strong>, või kasuta Dokumentides failil nuppu <strong>Tee sellest andmetabel</strong>.",
         "Jaotises <strong>Kus on loend?</strong> vali CSV- või Exceli faili jaoks <strong>Laadi fail üles</strong> või <strong>Vali dokumentidest</strong>. Mitme lehega Exceli faili puhul vali üks jaotises <strong>Milline leht?</strong>.",
         "Jaotises <strong>Kontrolli veerge</strong> vaata iga veergu: kas see lisada, selle nimi ja tüüp, koos kolme näidisväärtusega. Nessie soovitab väärtuste põhjal tüübi ja selgitab miks, näiteks „Kõik väärtused on kuupäevad, nii et neid saab kuupäeva järgi sortida“. Muuda valesti olevat. <strong>Lisa kõik</strong>, <strong>Ära lisa ühtegi</strong> ja <strong>Leia veerg</strong> aitavad laiade failidega. Kui failil pole päiserida, lülita välja <strong>Esimene rida on päised</strong>. Siis imporditakse esimene rida reana ja veergude nimed on Veerg 1, Veerg 2 ja nii edasi, kuni need ümber nimetad.",
-        "Sisesta <strong>Andmetabeli nimi</strong>, vali, kes seda näha ja muuta saab, ning vajuta <strong>Impordi</strong>.",
+        "Anna <strong>Table name</strong>, vali, kes seda näeb ja muuta saab, ning vajuta reaarvu näitavale <strong>Import</strong>-nupule. Enne piiratud dokumendist importimist kontrolli tabeli sihtrühma.",
         "Impordi ajal võid lehelt lahkuda. Kui kaotad juurdepääsu tiimile, siis import peatub. Juba imporditud read jäävad tabelisse."
       ],
       "after": [
-        "Kui see on valmis, ütleb Nessie, mitu rida imporditi. Read, mille väärtus ei sobi oma veergu, jäetakse vahele: <strong>Vaata, miks</strong> loetleb need koos põhjusega ja <strong>Laadi vahelejäetud read alla</strong> annab need parandamiseks failina.",
-        "Olemasolevale andmetabelile ridade lisamiseks ava see ja vali menüüst <strong>Veel</strong> <strong>Impordi read</strong>. Faili iga veerg seostatakse tabeli veeruga või määratakse väärtusele <strong>Ära impordi</strong> või <strong>Uus veerg</strong>."
+        "Kui import on valmis, kontrolli imporditud või vahele jäetud ridade arvu ja vali <strong>Open table</strong>."
+      ]
+    },
+    "retryImport": {
+      "title": "Paranda vahele jäänud read ja proovi importi uuesti",
+      "steps": [
+        "Vali imporditulemuses <strong>See why</strong>, et kontrollida, millised väärtused veergudesse ei sobinud. <strong>Download the skipped rows</strong> annab teatatud vead CSV-failina.",
+        "Paranda vahele jäänud kirjed oma allikas. Salvesta fail, milles on ainult need kirjed ja veerupäised. Juba imporditud read jäävad tabelisse.",
+        "Ava tabel ja vali <strong>More</strong> → <strong>Import rows</strong>. Kontrolli, millisesse tabeli veergu iga allika veerg läheb. Veeru välja jätmiseks vali <strong>Don't import</strong> või uue lisamiseks <strong>New column</strong>."
+      ],
+      "after": [
+        "Kui tulemus näitab ainult esimesi vahele jäänud ridu, kasuta enne uut katset edasiste vigade kontrollimiseks algset faili."
       ]
     },
     "edit": {

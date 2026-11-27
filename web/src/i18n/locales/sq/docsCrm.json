@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Për çfarë shërben",
     "text": [
-      "CRM është regjistri i ekipit tuaj për personat dhe bizneset me të cilët punoni: të dhënat e tyre, faza e ciklit të jetës, bisedat që keni pasur dhe ato që premtuat të bëni më pas. Kushdo që shkruan në një kanal bëhet kontakt, kështu që regjistri mbushet vetvetiu ndërsa klientët shkruajnë. Agjentët lexojnë dhe përditësojnë të njëjtët regjistra, si personi për të cilin punojnë."
+      "CRM-ja është regjistri i ekipit tuaj për personat dhe bizneset me të cilët punoni. Ajo mban hollësitë e tyre, fazën e ciklit të jetës, bisedat dhe ndjekjet. Personat që shkruajnë në kanale të lidhura bëhen kontakte. Mund ta lidhni një kontakt me një person ekzistues ose të krijoni person nga kontakti."
     ]
   },
   "where": {
@@ -23,7 +23,7 @@
   "add": {
     "title": "Shtoni kontakte",
     "text": [
-      "Personat që shkruajnë në një nga kanalet tuaja shtohen vetë. Për të shtuar pjesën tjetër, shtypni <strong>+</strong> pranë <strong>Kontaktet</strong> dhe zgjidhni <strong>Shto kontakte</strong>."
+      "Personat që shkruajnë në një kanal të lidhur shfaqen si kontakte. Për t’i shtuar vetë personat, shtypni <strong>+</strong> pranë <strong>Kontaktet</strong> dhe zgjidhni <strong>Shto kontakte</strong>."
     ],
     "steps": [
       "Te <strong>Si</strong>, zgjidhni <strong>Me dorë</strong>, <strong>Importo</strong> ose <strong>Ngjit tekst</strong>.",
@@ -48,7 +48,7 @@
     "title": "Punoni me regjistrin e një personi",
     "text": [
       "Hapni dikë nga <strong>Personat</strong>. <strong>Përmbledhja</strong> shfaq kush është, ndjekjet e tij, shënimin më të fundit dhe marrëdhëniet. <strong>Kronologjia</strong> është historiku: shtypni <strong>Shto shënim</strong>, ose <strong>Regjistro ndërveprimin</strong> për një telefonatë, takim ose email. <strong>Bisedat</strong> liston çdo bisedë me të në kanale të ndryshme, dhe <strong>Detajet</strong> mban fushat e tij.",
-      "Shtypni <strong>Shto ndjekje</strong> për diçka për të bërë më vonë; shfaqet te <strong>Klientët</strong> › <strong>Detyrat</strong>. Për të dëgjuar kur ndryshon një regjistër, shtypni butonin e syrit dhe zgjidhni <strong>Ndiq ndryshimet</strong>: thoni cilat ndryshime kanë rëndësi, dhe nëse të shkruajë juve apo t’i thotë një agjenti."
+      "Shtypni <strong>Shto ndjekje</strong> për diçka që duhet bërë më vonë. Ajo shfaqet te <strong>Klientët</strong> › <strong>Detyrat</strong>."
     ],
     "figure": {
       "alt": "Regjistri i një personi në CRM, me të dhënat e tij, fazën e ciklit të jetës, ndjekjet dhe shënimin më të fundit.",
@@ -68,7 +68,7 @@
     "title": "Mbajini regjistrat të rregullt",
     "items": [
       "<strong>Ende jo në CRM-në tuaj</strong> liston personat që ju shkruan, por nuk kanë regjistër. Shtypni <strong>Lidh</strong> për t’i bashkuar me personin e duhur, ose <strong>Krijo personin</strong>.",
-      "Hapni <strong>Sugjerimet për bashkim</strong> nën <strong>Kontaktet</strong>, ose përdorni kartelën te <strong>Panelet</strong>. Çdo rresht krahason një kontakt me një kontakt tjetër ose një regjistër CRM. Fotografitë e tyre ndodhen në të dyja anët e shigjetave qendrore, me një hapësirë të qartë dhe tekst që shtrihet nga jashtë. Arsyeja, si i njëjti telefon, email ose emër, ju ndihmon të vendosni nëse përputhen. <strong>Bashko</strong> hap një shqyrtim ku zgjidhni cilin kontakt ta mbani; <strong>Zhbashko</strong> e zhbën një bashkim. <strong>Lidh</strong> hap kontaktin që të zgjidhni regjistrin e tij CRM. Butoni i refuzimit e heq sugjerimin nga lista e hapur.",
+      "Hapni <strong>Sugjerimet e bashkimit</strong> nën <strong>Kontaktet</strong> ose përdorni kartën në <strong>Paneli</strong>. Kontrolloni pse u përputhën regjistrat, si një numër telefoni, adresë emaili ose emër i përbashkët. <strong>Bashko</strong> hap një rishikim ku zgjidhni cilin kontakt të mbani. <strong>Shkëput bashkimin</strong> zhbën një bashkim. <strong>Lidh</strong> hap kontaktin që të zgjidhni regjistrin e tij CRM. Mbylleni një sugjerim për ta hequr nga lista e hapur.",
       "Kur një klient përmend një detaj të ri në një mesazh — një koleg të ri, një numër telefoni — një bllok <strong>Gjetur në këtë mesazh</strong> ofron ta shtojë. Shtypni <strong>Shto</strong>, ose hiqeni.",
       "<strong>Fushat</strong>, në krye të Personave dhe Bizneseve, lejon një pronar ose administrator të ekipit të shtojë fusha të personalizuara, si një numër anëtarësimi ose një datë kontrate.",
       "Hapni një person ose biznes dhe zgjidhni <strong>Fshi</strong> nga veprimet e faqes (nën <strong>Më shumë</strong> në ekrane të ngushta). Konfirmoni për ta hequr nga pamjet aktive pa e fshirë përgjithmonë. Rregullat e lidhjeve mund ta pengojnë fshirjen ose të heqin edhe regjistrat dhe lidhjet e lidhura. Shënimet janë regjistra të pavarur: përdorni <strong>Hap regjistrin</strong> te një hyrje e Kronologjisë për ta fshirë veçmas.",
@@ -115,8 +115,39 @@
     "items": [
       "Listat dhe kontaktet i përkasin ekipit të zgjedhur. Një ekip tjetër në organizatën tuaj nuk i sheh ato.",
       "Bashkimi i kontakteve kërkon një menaxher të çdo kanali nëpër të cilin kaluan kontaktet.",
-      "Një import nuk i dërgon mesazh askujt. Marketingu arrin personat vetëm pasi pëlqimi i tyre është konfirmuar në regjistrin e tyre.",
-      "Një ndjekje regjistri përdor kreditet e ekipit tuaj për të kontrolluar ndryshimet ndërsa vijnë."
+      "Një import nuk i dërgon mesazh askujt. Marketingu arrin personat vetëm pasi pëlqimi i tyre është konfirmuar në regjistrin e tyre."
+    ]
+  },
+  "watch": {
+    "title": "Ndiqni një regjistër CRM për ndryshime",
+    "steps": [
+      "Hapni regjistrin, zgjidhni butonin e syrit dhe pastaj zgjidhni <strong>Ndiq ndryshimet</strong>.",
+      "Përshkruani ndryshimet që kanë rëndësi te <strong>Çfarë po kërkoni?</strong>.",
+      "Te <strong>Kush duhet të njoftohet?</strong>, zgjidhni <strong>Më dërgo mesazh</strong> për një mesazh në bisedën me Asistentin personal ose <strong>Njofto një agjent</strong> dhe zgjidhni agjentin.",
+      "Zgjidhni <strong>Nis ndjekjen</strong>. Ndjekja kontrollon ndryshimet e reja që nga ai moment dhe përdor kreditë e ekipit tuaj kur mbërrijnë ndryshimet."
+    ],
+    "after": [
+      "Përdorni <strong>Ndalo ndjekjen</strong> për të pezulluar kontrollet dhe <strong>Rifillo ndjekjen</strong> për ta nisur përsëri. Ndryshimet e bëra gjatë pezullimit kapërcehen.",
+      "Nëse shihni <strong>Ndjekja po provohet përsëri</strong>, Nessie do të kontrollojë përsëri automatikisht. Nëse qasja juaj duhet rinovuar, hyni përsëri, rihapni regjistrin dhe zgjidhni <strong>Ruaj dhe rifillo</strong>. Nëse agjenti i zgjedhur nuk është i disponueshëm, zgjidhni një agjent tjetër ose kaloni te <strong>Më dërgo mesazh</strong>.",
+      "Nëse dikush ka ruajtur cilësime më të reja ndërsa po redaktonit, zgjidhni <strong>Rihap cilësimet më të fundit</strong>. Kjo zëvendëson redaktimet tuaja të paruajtura."
+    ]
+  },
+  "affiliations": {
+    "title": "Regjistroni pozicionin e dikujt në një biznes",
+    "text": [
+      "Përdorni një lidhje për të regjistruar një rol, titull pune ose data. Një person mund të mbajë disa pozicione, edhe në të njëjtin biznes. Ky udhëzues zbatohet kur CRM-ja juaj ka të konfiguruar një lloj regjistri lidhjeje."
+    ],
+    "steps": [
+      "Hapni një biznes nga <strong>Klientët</strong> › <strong>Bizneset</strong> › <strong>Të gjitha</strong>, pastaj hapni <strong>Personat</strong> dhe zgjidhni <strong>Shto lidhje</strong>.",
+      "Te <strong>Personi</strong>, zgjidhni <strong>Zgjidh një regjistër</strong> dhe zgjidhni personin. <strong>Emri</strong> nis me emrin e tij. Redaktojeni nëse dëshironi një etiketë tjetër për pozicionin.",
+      "Plotësoni hollësitë e pozicionit, si <strong>Roli</strong>, <strong>Titulli i punës</strong> dhe <strong>Data e fillimit</strong>, pastaj zgjidhni <strong>Shto lidhje</strong>.",
+      "Për të rishikuar pozicionet e dikujt, hapni regjistrin e tij dhe shkoni te <strong>Lidhjet</strong>. Hapni pozicionin kur përfundon, vendosni <strong>Datën e përfundimit</strong> dhe zgjidhni <strong>Përfundo lidhjen</strong>. Data e përfundimit duhet të jetë në ose pas datës së fillimit."
+    ]
+  },
+  "createRecovery": {
+    "title": "Rikuperoni krijimin e ndërprerë të një regjistri",
+    "text": [
+      "Nëse një dialog krijimi thotë se kërkesa po pret rezultat, përdorni <strong>Provo përsëri</strong> në atë dialog. Nessie kontrollon të njëjtën kërkesë dhe i mban hollësitë të kyçura derisa ta dijë rezultatin. Prisni rezultatin origjinal para se të nisni një regjistër të ri."
     ]
   }
 }

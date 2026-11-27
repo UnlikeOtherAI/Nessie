@@ -30,7 +30,7 @@
       "Pierakstieties Microsoft un piekrītiet. Jūs atgriežaties Nessie, un jūsu konts parādās sadaļā <strong>Konti</strong>."
     ],
     "after": [
-      "Lai vēlāk pievienotu atļauju, atveriet kontu un blakus tai izvēlieties <strong>Piešķirt</strong>. <strong>Bloķēt</strong> to izslēdz Nessie."
+      "Lai vēlāk mainītu piekļuvi, atveriet konta <strong>Permissions</strong>. Izvēlieties <strong>Grant</strong>, lai pieprasītu atļauju no Microsoft, vai <strong>Block</strong>, lai to izslēgtu Nessie."
     ]
   },
   "products": {
@@ -77,6 +77,16 @@
       "Faili tiek lasīti, nevis kopēti uz Nessie, un fails, kas lielāks par 20 MB, netiek lasīts.",
       "Aģenti maina tikai jūsu OneDrive darbgrāmatas. SharePoint darbgrāmatas var lasīt, bet ne mainīt.",
       "Nessie lasa jūsu Outlook pastu, bet nekad to nesūta, nepārvieto un nedzēš."
+    ]
+  },
+  "recovery": {
+    "title": "Atjaunojiet piekļuvi vai mainiet Microsoft kontus",
+    "items": [
+      "Ja jūsu kontā redzams <strong>Needs reauthorization</strong>, atveriet to sadaļā <strong>Your settings › Connected accounts</strong>. Sadaļā <strong>Status and data</strong> izvēlieties <strong>Sign in to Microsoft again</strong> un izmantojiet to pašu kontu.",
+      "Ja atļauja norāda <strong>Needs administrator approval</strong>, lūdziet Microsoft 365 administratoram apstiprināt Nessie jūsu organizācijai. Pēc tam atgriezieties sadaļā <strong>Permissions</strong> un pieprasiet to vēlreiz.",
+      "Atļaujas ar atzīmi <strong>Blocked here</strong> paliek bloķētas arī pēc citas Microsoft pieteikšanās. Izvēlieties <strong>Unblock</strong>, lai aģenti to atkal varētu izmantot.",
+      "Lai pievienotu citu kontu, atveriet <strong>Apps › Microsoft 365</strong> un izvēlieties <strong>Sign in with another Microsoft account</strong>.",
+      "Lai noņemtu savienojumu, atveriet kontu sadaļā <strong>Your settings › Connected accounts</strong> un sadaļā <strong>Status and data</strong> izvēlieties <strong>Disconnect</strong>. Lai arī Microsoft atsauktu Nessie atļauju, noņemiet Nessie no sava Microsoft konta."
     ]
   }
 }

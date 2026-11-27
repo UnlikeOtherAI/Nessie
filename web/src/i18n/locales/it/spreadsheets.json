@@ -25,7 +25,8 @@
         "Leggi la nota quando l’importazione termina: <strong>Importato senza perdere nulla.</strong>, oppure un elenco di ciò che questa versione non può gestire."
       ],
       "after": [
-        "I vecchi file .xls non possono essere importati. Aprili in Excel, salvali come .xlsx e carica quella versione."
+        "I vecchi file .xls non possono essere importati. Aprili in Excel, salvali come .xlsx e carica quella versione.",
+        "Per usare il foglio di calcolo come elenco con colonne tipizzate, scegli <strong>Crea una tabella da questo</strong>. <tables>Importalo in Tables</tables> per lavorare con una copia separata della sua versione salvata più recente."
       ]
     },
     "edit": {
@@ -41,7 +42,8 @@
     "together": {
       "title": "Lavorare insieme",
       "text": [
-        "Chiunque abbia lo spreadsheet aperto vede le modifiche degli altri mentre avvengono, e vede in alto chi è dentro. Se la tua connessione cade, puoi continuare a digitare: le tue modifiche attendono e vengono inviate quando torni online."
+        "Tutti con il foglio di calcolo aperto vedono le modifiche degli altri mentre avvengono, e vedono chi è in esso in cima. Se la tua connessione si interrompe, puoi continuare a digitare. Nessie invia le tue modifiche in coda quando sei di nuovo online.",
+        "Se qualcuno sposta o elimina righe mentre una modifica è in attesa, Nessie prova ad applicarla nel punto giusto. Se segnala che una modifica non può essere riapplicata, verifica le righe interessate prima di inserirla di nuovo."
       ]
     },
     "versions": {
@@ -63,7 +65,8 @@
         "Premi <strong>Scarica</strong>."
       ],
       "after": [
-        "Le righe nascoste da un filtro restano nascoste nel file, ma il filtro in sé non viene salvato."
+        "Nel libro Excel, le righe nascoste da un filtro restano nascoste. Il libro non conserva le regole del filtro.",
+        "Nell'app installata sul telefono, segui <downloads>gli stessi passaggi di salvataggio per altri download di Docs</downloads>."
       ]
     },
     "agents": {

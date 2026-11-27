@@ -68,9 +68,9 @@
       "summary": "Nessieとエージェントの使い方、設定方法、普段使うツールとの接続方法を説明します。"
     },
     "installation": {
-      "navLabel": "インストール",
-      "title": "Nessieのインストール",
-      "summary": "一台のマシンからマネージドクラウドまで、選んだインフラでNessieを実行できます。"
+      "navLabel": "始める",
+      "title": "Nessieを始める",
+      "summary": "Nessie Cloudにサインインしてチームを見つけるか、エンタープライズのお客様として組織のインフラストラクチャにNessieプラットフォームをデプロイします。"
     },
     "api": {
       "navLabel": "API",
@@ -246,6 +246,11 @@
       "navLabel": "ユーザー",
       "title": "チームのユーザー",
       "summary": "チームのメンバーを確認し、新しい人を招待し、組織のすべての人を管理します。"
+    },
+    "usingNessie": {
+      "title": "Nessieを使う",
+      "summary": "作業を見つけ、チームを検索し、Nessieでアラートを確認してヘルプを得ます。",
+      "navLabel": "Nessieを使う"
     },
     "yourSettings": {
       "navLabel": "あなたの設定",

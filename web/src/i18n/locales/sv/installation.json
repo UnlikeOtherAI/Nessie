@@ -1,7 +1,7 @@
 {
   "needs": {
-    "heading": "Det här behöver du innan du börjar",
-    "intro": "Den här guiden är avsedd för företagskunder som driftsätter Nessie-plattformen på sin organisations infrastruktur. Om du vill låta agenter arbeta på din egen dator ska du i stället <computers>installera Nessie Computer</computers> och ansluta den till ditt team. Företagsdriftsättningar behöver följande tjänster. Vill du sätta upp en driftsättning med vår support, skriv till <email/>.",
+    "heading": "Värd för plattformen på företagsinfrastruktur",
+    "intro": "Företagskunder kan köra Nessie-plattformen på organisationens infrastruktur. För hjälp med driftsättning skriver du till <email/>. Om agenter ska arbeta på din egen dator <computers>installerar du Nessie Computer</computers> och ansluter den till ditt team.",
     "items": [
       "<strong>PostgreSQL med <code>pgvector</code>.</strong> Det är obligatoriskt och kan inte ersättas: migreringarna kör <code>CREATE EXTENSION vector</code> och skapar kolumner av typen <code>vector(1024)</code>. I produktion används <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 och pnpm.</strong> Alla Dockerfiler i <code>infrastructure/docker/</code> bygger på <code>node:22-slim</code>, och paket­hanteraren är låst i rotens <code>package.json</code> (<code>pnpm@10.22.0</code>).",
@@ -94,12 +94,13 @@
   "signIn": {
     "mobileLaunch": "När du öppnar Nessie på en mobil eller surfplatta visas en illustration med band medan appen startar. På iPhone återställs din session automatiskt när du öppnar kanalerna. Om du behöver logga in igen öppnar appen inloggningsskärmen. Alla flikar använder samma inloggning. Använd teamväljaren högst upp för att byta team i hela appen. Om du ändrar tema eller fokusläge på en enhet syns ändringen också på de andra enheter där du är inloggad.",
     "heading": "Logga in",
-    "intro": "Nessie autentiserar personer via UnlikeOtherAI, som också hanterar organisationer och team. På admin-inloggningssidan visas en enda knapp: ”Logga in / Registrera dig”. Om Nessie ber dig att logga in när du öppnar appen på telefonen använder du ditt befintliga konto.",
+    "intro": "På en telefon eller surfplatta använder du samma UnlikeOtherAI-konto som du använder med Nessie Cloud i webbläsaren.",
     "flow": "Integrationen använder ett config-JWT-flöde i stället för standard-OIDC: API:t tillhandahåller ett signerat RS256-konfigurationsdokument på <code>GET /api/auth/sso/config</code> och motsvarande JWKS på <code>GET /.well-known/jwks.json</code>, båda på API-värden. Installationen görs en gång: skapa ett RSA-2048-nyckelpar och ange <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> och <code>UOA_CONTACT_EMAIL</code>. Klicka en gång på knappen för att skicka en integrationsbegäran. När den godkänts skickas en engångslänk med klienthemligheten till kontaktadressen. Ange <code>UOA_CLIENT_SECRET</code> och starta om API:t. <code>kid</code> måste vara unikt för varje domän.",
     "iphoneDuo": "Vik upp och vrid din iPhone Duo för att använda Nessie i stående eller liggande läge. Den yttre skärmen förblir i stående läge. Alla tillgängliga avsnitt visas i sidopanelen på båda skärmarna.",
     "switchHeading": "Byta team",
     "switchSteps": "Välj teamikonen i Nessie och välj sedan ett team i listan. Nessie använder din nuvarande inloggning när du byter team. Om teamet kräver en ny inloggning öppnar Nessie inloggningssidan. En bock visar vilket team du är i.",
-    "switchRecovery": "Vänta tills förloppsindikatorn försvinner innan du loggar in eller försöker igen. Om ett anslutningsfel visas, vänta en stund och försök öppna teamet igen. Logga bara in igen när Nessie ber dig om det. Om teamet inte är tillgängligt, be organisationens administratör att kontrollera din åtkomst."
+    "switchRecovery": "Vänta tills förloppsindikatorn försvinner innan du loggar in eller försöker igen. Om ett anslutningsfel visas, vänta en stund och försök öppna teamet igen. Logga bara in igen när Nessie ber dig om det. Om teamet inte är tillgängligt, be organisationens administratör att kontrollera din åtkomst.",
+    "enterpriseHeading": "Konfigurera LikeOtherAI enkel inloggning"
   },
   "domain": {
     "heading": "Koppla en domän med TLS",
@@ -136,5 +137,25 @@
     "cloud": "För ett hanterat moln innehåller repot ett Terraform-träd i <code>infrastructure/terraform/</code> för Google Cloud. Det omfattar API:t som en Cloud Run-tjänst med minst en instans – den har en beständig Postgres-<code>LISTEN</code>-anslutning och kör underhållskörningar, så om den skalas till noll upphör leveransen i realtid. Arbetaren körs som en Cloud Run-arbetarpool eftersom den inte öppnar någon port och en tjänst aldrig skulle bli redo. Dessutom ingår ett migreringsjobb som måste bli klart före varje utrullning, Cloud SQL för PostgreSQL 17 och en GCS-bucket som nås via S3-kompatibel backend.",
     "unwalked": "<strong>Den lösningen är beskriven, men inte utprovad.</strong> Det framgår tydligt både av repot och den här sidan: inget Google Cloud-projekt finns för den, inget i trädet har planerats eller tillämpats mot ett verkligt projekt, sökvägen för uppladdningar med flera delar till GCS har inte testats mot en riktig bucket, resurstypen för arbetarpoolen har inte validerats och antalet betrodda proxyhopp är ett platshållarvärde som ska mätas. Admin-gränssnittet och den offentliga webbplatsen finns inte heller med i modellen. Se detta som en utgångspunkt att verifiera, inte en driftsättning som stöds.",
     "dataPage": "En separat sida beskriver var en driftsättnings data finns, vad programvaran lagrar och vad den medvetet inte lagrar: <eu>Tillverkad i EU och var dina data lagras</eu>."
+  },
+  "hosted": {
+    "title": "Kom igång med Nessie Cloud",
+    "text": [
+      "Använd Nessie Cloud i webbläsaren. Om någon har bjudit in dig till ett befintligt team börjar du med inbjudan."
+    ],
+    "steps": [
+      "Välj <signIn><strong>Logga in</strong></signIn> på Nessies webbplats eller öppna din inbjudan.",
+      "Logga in via UnlikeOtherAI. Om du blev inbjuden använder du kontot som matchar inbjudan.",
+      "Öppna teamet du vill arbeta i. Använd teamikonen för att kontrollera vilket team som är valt."
+    ],
+    "after": [
+      "Om du vill starta en separat organisation inifrån Nessie öppnar du teammenyn och väljer <strong>Lägg till ett team eller en familj</strong>. Välj <strong>Ny organisation</strong>, fyll i uppgifterna och välj <strong>Skapa organisation</strong>. <people>Personguiden</people> förklarar hur du bjuder in kollegor."
+    ]
+  },
+  "hostedRecovery": {
+    "title": "Hitta teamet du blev inbjuden till",
+    "text": [
+      "Om du inte ser teamet efter inloggningen kontrollerar du att du använde det inbjudna kontot och öppnar den ursprungliga inbjudan igen. Om du fortfarande inte kommer in ber du personen som bjöd in dig kontrollera adressen och din teamåtkomst."
+    ]
   }
 }

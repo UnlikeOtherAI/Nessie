@@ -2,16 +2,16 @@
   "purpose": {
     "title": "Do czego służą projekty",
     "text": [
-      "Projekt obejmuje jedną część pracy od początku do końca: jej tablice i zgłoszenia, dokumenty, rozmowy i pulpity. Ludzie i agenci pracują w nim obok siebie, a każdy, kto go otworzy, widzi ten sam obraz tego, co jest zrobione, co się spóźnia i kto za co odpowiada."
+      "Projekt łączy tablice, tickety, dokumenty, rozmowy i dashboardy dla jednego zadania."
     ]
   },
   "where": {
     "title": "Gdzie je znaleźć",
     "items": [
       "<strong>Projekty</strong> w głównej nawigacji wymienia projekty twojego zespołu. Rozwiń jeden, by dotrzeć do jego <strong>Przeglądu</strong>, <strong>Tablic</strong>, <strong>Dokumentów</strong>, <strong>Pulpitów</strong> i <strong>Ustawień</strong>.",
-      "<strong>Przeglądaj wszystkie projekty</strong>, pod listą, pokazuje każdy projekt w twojej organizacji, także te, w których nie jesteś.",
+      "<strong>Przeglądaj wszystkie projekty</strong>, pod listą, pokazuje projekty w Twoim aktualnym zespole, w tym publiczne projekty, do których nie dołączyłeś.",
       "<strong>Nowy projekt</strong>, pod listą, oraz <strong>Utwórz nowe</strong> → <strong>Projekt</strong> rozpoczynają nowy.",
-      "Na telefonie dotknięcie projektu otwiera jego tablicę; pozostałe sekcje są na tej samej liście."
+      "Na telefonie użyj rozwiniętego projektu w <strong>Projects</strong>, aby wybrać jego sekcję."
     ]
   },
   "before": {
@@ -36,8 +36,7 @@
   "overview": {
     "title": "Przegląd",
     "text": [
-      "<strong>Przegląd</strong> to strona główna projektu. Jego kafelki otwierają <strong>Tablice</strong>, <strong>Dokumenty</strong>, <strong>Pulpity</strong>, <strong>Kanały</strong>, <strong>Osoby</strong> i <strong>Ustawienia</strong>, każdy z krótkim licznikiem: otwarte zgłoszenia, kiedy ostatnio zmieniły się dokumenty, ile jest kanałów i osób.",
-      "Pod kafelkami <strong>Twoja praca</strong> wymienia otwarte zgłoszenia przypisane tobie, z licznikami <strong>Po terminie</strong>, <strong>Pilne</strong>, <strong>Nieudane</strong> i <strong>Czeka na zatwierdzenie</strong>. <strong>Najnowsze dokumenty</strong> wymienia to, co zostało napisane lub zmienione najpóźniej."
+      "<strong>Overview</strong> jest pierwszą stroną projektu. Jego kafelki otwierają <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> i <strong>Settings</strong>."
     ]
   },
   "people": {
@@ -60,8 +59,8 @@
   "visibility": {
     "title": "Publiczny albo chroniony",
     "items": [
-      "<strong>Publiczny</strong>: każdy w organizacji może znaleźć projekt i go otworzyć.",
-      "<strong>Chroniony</strong>: otworzyć go mogą tylko członkowie i administratorzy. Wszyscy inni widzą go z kłódką w <strong>Przeglądaj wszystkie projekty</strong>, z jego nazwą, opisem i członkami, żeby wiedzieli, kogo zapytać."
+      "<strong>Public</strong> daje osobom w aktualnym zespole dostęp do projektu, pod warunkiem uprawnień do jego zawartości.",
+      "<strong>Ochroniony</strong> daje dostęp do członków projektu oraz właścicieli i administratorów organizacji w bieżącym zespole. Jeśli nie dołączyłeś, użyj <strong>Wyszukiwania</strong>, aby wyszukać projekt po nazwie. Wynik może pokazać nazwę, opis i członków, aby wiedzieć, do kogo się zwrócić."
     ],
     "after": [
       "Zmień to w <strong>Ustawienia</strong> → <strong>Ogólne</strong> → <strong>Widoczność</strong>. Strona od razu mówi, co oznacza zmiana."
@@ -77,7 +76,7 @@
   "docs": {
     "title": "Dokumenty, rozmowy i pulpity",
     "items": [
-      "<strong>Dokumenty</strong> to własna przestrzeń dokumentów projektu: notatki, spreadsheety, pliki i foldery. Każdy, kto może otworzyć projekt, może je czytać, a agenci pracujący nad zgłoszeniami projektu mogą z nich korzystać.",
+      "Wybierz <strong>Dokumenty</strong> pod projektem w pasku bocznym lub z jego kafelka <strong>Przegląd</strong>, aby przeglądać jego notatki, arkusze kalkulacyjne, pliki i foldery. Zobacz <documents>Dokumenty</documents>, aby pracować z nimi.",
       "<strong>Kanały</strong> na przeglądzie otwierają najbardziej ruchliwą rozmowę projektu. Aby dodać kanał, przejdź do <strong>Kanałów</strong> w głównej nawigacji, otwórz menu w wierszu projektu i wybierz <strong>Dodaj kanał do projektu</strong>.",
       "<strong>Pulpity</strong> pokazują żywe liczby z usług, które łączy projekt. Zacznij od <strong>Pustego pulpitu</strong> albo opisz, czego chcesz, przez <strong>Zapytaj Projektanta pulpitów</strong>; zobacz <dashboards>Pulpity</dashboards>."
     ]
@@ -85,7 +84,7 @@
   "general": {
     "title": "Nazwa, opis i zdjęcie",
     "text": [
-      "<strong>Ustawienia</strong> → <strong>Ogólne</strong> zawierają <strong>Nazwę</strong> projektu, jego <strong>Opis</strong> i <strong>Zdjęcie projektu</strong>: emoji albo wgrane zdjęcie. Zmiany zapisują się w trakcie. Każdy w organizacji może czytać nazwę, opis i członków, nawet chronionego projektu."
+      "Pod <strong>Ustawienia</strong> → <strong>Ogólne</strong>, zmień <strong>Nazwę</strong>, <strong>Opis</strong> lub <strong>Zdjęcie projektu</strong> projektu. Wybierz emoji lub prześlij zdjęcie. Zmiany zapiszą się w momencie ich wprowadzenia."
     ]
   },
   "shortcut": {
@@ -95,7 +94,8 @@
       "Włącz <strong>Dodaj do paska bocznego/paska kart</strong>."
     ],
     "after": [
-      "Projekt ma teraz własne miejsce w pasku bocznym albo na pasku kart na telefonie, z jego zdjęciem. Skrót jest wyłącznie twój: nie zmienia nawigacji nikogo innego i nie musisz mieć prawa edycji projektu, by go dodać. Projekt zarchiwizowany albo taki, którego nie możesz już otworzyć, znika z listy."
+      "Projekt otrzymuje własny wpis w bocznym panelu lub pasku kart telefonu. Wyłącz przełącznik, aby go usunąć, lub zmień jego kolejność w <strong>Wygląd</strong> → <strong>Sekcje</strong>. Na telefonie sprawdź <strong>Więcej</strong>, jeśli pasek kart jest pełny.",
+      "Każdy, kto może otworzyć projekt, może ustawić własny skrót. Archiwizowany projekt lub projekt, do którego utracasz dostęp, znika z Twojej nawigacji."
     ]
   },
   "archive": {
@@ -151,5 +151,13 @@
       "alt": "Okno zatytułowane Zarchiwizować start menu Wiosna? wyjaśniające, że wszystko nadal można przeglądać, ale nikt nie może edytować, z przyciskami Anuluj i Archiwizuj projekt.",
       "caption": "Archiwizacja zachowuje wszystko do czytania."
     }
+  },
+  "activity": {
+    "title": "Znajdź ostatnie prace i dokumenty",
+    "items": [
+      "Otwórz <strong>Przegląd</strong> i spójrz poniżej kafelków. <strong>Twoja praca</strong> pokazuje otwarte ticketów przypisane do Ciebie. Jeśli nie masz żadnych, lista pokazuje ticketów <strong>Do zrobienia</strong>, jeśli są jakiekolwiek, a następnie <strong>Otwarte prace</strong>.",
+      "Wybierz ticket, aby otworzyć go na jego własnym board. Użyj nazw boardów powyżej listy, aby zobaczyć resztę pracy. Liczby <strong>Overdue</strong>, <strong>Urgent</strong>, <strong>Failed</strong> i <strong>Awaiting approval</strong> oznaczają pracę, która wymaga uwagi.",
+      "<strong>Najnowsze dokumenty</strong> pokazują najczęściej zmieniane dokumenty. Wybierz jeden, aby go otworzyć, lub wybierz <strong>Docs</strong>, aby przeglądać foldery projektu."
+    ]
   }
 }

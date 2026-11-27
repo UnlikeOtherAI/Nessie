@@ -2,7 +2,14 @@
   "intro": "Když agent používá prohlížeč — aby něco rezervoval, objednal, zveřejnil nebo na webu vyhledal — můžete každý krok sledovat z konverzace, nechat prohlížeč v samostatném okně, zatímco děláte něco jiného, a kdykoli převzít řízení. Když máte řízení vy, agent čeká, a když vám ho vrátí, pokračuje.",
   "desktop": {
     "title": "Kelpie na vašem počítači",
-    "text": "Nechte Nessie na Macu nebo počítači s Windows otevřenou a zůstaňte přihlášení. Když agenta požádáte o procházení webu na tomto počítači, Kelpie se otevře v okně Nessie. Z telefonu stačí napsat název počítače nebo ho vybrat v nabídce prohlížečů v konverzaci. Na Macu můžete také zvolit Okno → Otevřít prohlížeč. Integrovaný Kelpie používá stejný účet UnlikeOtherAI jako Nessie. V nabídce účtu v aplikaci pro počítač najdete Otevřít prohlížeč na tomto zařízení vedle diktování. Na Macu jsou oba příkazy také v nabídce Nessie → Nástroje."
+    "text": "Nechte Nessie otevřenou a přihlášenou na Macu nebo počítači s Windows, aby tam agent mohl používat Kelpie. Požadavek můžete odeslat z jiného zařízení, třeba z telefonu. Na Macu můžete Kelpie otevřít také přes Window → Open Browser. V nabídce účtu v aplikaci pro počítač najdete Otevřít prohlížeč na tomto zařízení vedle diktování. Na Macu jsou oba příkazy také v nabídce Nessie → Nástroje."
+  },
+  "computer": {
+    "steps": [
+      "V poli zprávy otevřete <strong>Vybrat prohlížeč</strong> a u svého počítače stiskněte <strong>Použít</strong>. Před odesláním požadavku zkontrolujte vybraný prohlížeč. Volba platí pro zprávy, které v této konverzaci odešlete.",
+      "Pokud počítač chybí, je offline nebo odhlášený, otevřete na něm Nessie či Kelpie a přihlaste se stejným účtem UnlikeOtherAI. Znovu otevřete výběr a zkontrolujte, zda je počítač dostupný. Agent potřebuje připravený textový model, aby mohl pomocí místní AI získávat informace.",
+      "Chcete-li počítač přepnout, znovu otevřete výběr a zvolte jiný. <strong>Vymazat volbu prohlížeče</strong> odstraní výběr pro budoucí zprávy. Pomocí <strong>Aktivita v této konverzaci</strong> zkontrolujete úlohu prohlížeče nebo během práce stisknete <strong>Zastavit</strong>."
+    ]
   },
   "where": {
     "title": "Kde to najdete",
@@ -63,6 +70,21 @@
     "alt": "Okno prohlížeče s textem „Máte řízení“ a tlačítkem Vrátit řízení Adě, zeleným obrysem kolem okna a vybraným sedadlem 12A na stránce letecké společnosti.",
     "someone": "Pokud řádek říká <strong>Řízení má někdo jiný</strong>, prohlížeč používá jiná osoba. Tlačítko <strong>Převzít řízení</strong> zůstane šedé, dokud řízení nevrátí."
   },
+  "recovery": {
+    "title": "Obnovte ovládací prvky po výpadku připojení",
+    "items": [
+      "Pokud se řídicí připojení zastaví, stiskněte <strong>Znovu připojit</strong>. Před zopakováním posledního kliknutí nebo textu zkontrolujte stránku. Nessie ho nepřehraje.",
+      "Pokud ovládání vypršelo, znovu stiskněte <strong>Převzít kontrolu</strong>. Pokud kontrolu drží jiné vaše okno, přesuňte ji stisknutím <strong>Převzít kontrolu zde</strong>."
+    ]
+  },
+  "handoff": {
+    "title": "Přihlaste se, když vám agent předá prohlížeč",
+    "steps": [
+      "Na přihlašovací kartě agenta v chatu zvolte <strong>Otevřít počítač</strong>. Otevře se agentův <strong>Prohlížeč</strong> se seznamem webů, ke kterým se musíte přihlásit.",
+      "Přihlaste se na každém zobrazeném webu. Hesla a kódy zadávejte přímo na stránce.",
+      "Zvolte tlačítko <strong>Předat zpět</strong> s názvem svého agenta. Tím na kartu odpovíte a agent může pokračovat."
+    ]
+  },
   "signIn": {
     "title": "Přihlášení a hesla",
     "items": [
@@ -75,13 +97,34 @@
     "title": "Co znamenají pojmy",
     "note": "Ada je jméno agenta.",
     "items": [
-      { "term": "Ada má řízení", "meaning": "Agent pracuje v prohlížeči. Můžete sledovat, nebo převzít řízení." },
-      { "term": "Máte řízení", "meaning": "Prohlížeč používáte vy. Agent čeká, dokud řízení nevrátíte." },
-      { "term": "Máte řízení v jiném okně", "meaning": "Řízení jste převzali v jiném okně nebo kartě. <strong>Převzít řízení zde</strong> ho přesune sem." },
-      { "term": "Řízení má někdo jiný", "meaning": "Prohlížeč používá jiná osoba. Můžete sledovat, dokud řízení nevrátí." },
-      { "term": "Řízení nemá nikdo", "meaning": "Prohlížeč je otevřený a nikdo ho nepoužívá." },
-      { "term": "Pouze náhled", "meaning": "Tento prohlížeč můžete sledovat, ale nemůžete ho používat; může to jen jeho soukromý vlastník." },
-      { "term": "Prohlížeč zavřen", "meaning": "Agent s prohlížečem skončil. Samostatné okno se za chvíli zavře samo." }
+      {
+        "term": "Ada má řízení",
+        "meaning": "Agent pracuje v prohlížeči. Můžete sledovat, nebo převzít řízení."
+      },
+      {
+        "term": "Máte řízení",
+        "meaning": "Prohlížeč používáte vy. Agent čeká, dokud řízení nevrátíte."
+      },
+      {
+        "term": "Máte řízení v jiném okně",
+        "meaning": "Řízení jste převzali v jiném okně nebo kartě. <strong>Převzít řízení zde</strong> ho přesune sem."
+      },
+      {
+        "term": "Řízení má někdo jiný",
+        "meaning": "Prohlížeč používá jiná osoba. Můžete sledovat, dokud řízení nevrátí."
+      },
+      {
+        "term": "Řízení nemá nikdo",
+        "meaning": "Prohlížeč je otevřený a nikdo ho nepoužívá."
+      },
+      {
+        "term": "Pouze náhled",
+        "meaning": "Tento prohlížeč můžete sledovat, ale nemůžete ho používat; může to jen jeho soukromý vlastník."
+      },
+      {
+        "term": "Prohlížeč zavřen",
+        "meaning": "Agent s prohlížečem skončil. Samostatné okno se za chvíli zavře samo."
+      }
     ]
   },
   "good": {

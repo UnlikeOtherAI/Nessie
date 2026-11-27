@@ -31,6 +31,17 @@
         "<strong>Sortér</strong> ordner en mappe efter navn, dato for ændring, dato for oprettelse, størrelse eller type. Stribben nederst tæller, hvad der er i mappen, og viser, hvor meget af din organisations lager der bruges."
       ]
     },
+    "search": {
+      "title": "Find et dokument",
+      "steps": [
+        "Åbn <strong>Søg</strong> i den øverste bjælke, og skriv mindst to tegn.",
+        "Vælg <strong>Fuld tekst</strong> for at lede efter de ord, du skrev, eller <strong>Semantisk</strong> for også at medtage betydningsbaserede match, når det er muligt.",
+        "Åbn et dokument fra resultaterne i <strong>Viden</strong>. Søgning bruger det valgte team og din adgang."
+      ],
+      "after": [
+        "Hvis en uploadet fil mangler i resultaterne, skal du højreklikke på dens række og åbne <strong>Hent info</strong>. <strong>Søgbar</strong> viser, om Nessie har indekseret den, eller hvorfor det ikke kunne lade sig gøre."
+      ]
+    },
     "places": {
       "title": "Seneste, Delt med mig, Mine dokumenter, Tabeller, Agenter og områder",
       "items": [
@@ -101,17 +112,23 @@
         "<strong>Word-dokumenter.</strong> Upload en .docx-fil for at importere dens tekst og grundlæggende struktur til et redigerbart Nessie-dokument. Formateringen kan variere. Den oprindelige fil kan stadig downloades, også efter du har redigeret dokumentet.",
         "<strong>Spreadsheet-filer.</strong> En uploadet .xlsx-, .csv- eller .tsv-fil bliver et spreadsheet, du kan redigere her. Se <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Tekstfiler.</strong> Markdown-, HTML- og almindelige tekstfiler kan redigeres på stedet med <strong>Redigér Markdown</strong>, <strong>Redigér HTML</strong> eller <strong>Redigér tekstfil</strong>.",
-        "<strong>En ny version af en fil.</strong> Vælg <strong>Upload ny version…</strong> fra filens menu. De ældre versioner bliver i dens historik.",
+        "<strong>En ny version af en fil.</strong> Hvis du redigerer en fil i en anden app, skal du vælge <strong>Upload ny version…</strong> fra filens menu og vælge den reviderede fil. Dens link og versionshistorik følger med.",
         "<strong>Arkiver.</strong> En .zip eller anden arkivfil viser sit indhold med <strong>Vis arkivets indhold</strong>. <strong>Pak ud</strong> lægger dem i en ny mappe ved siden af."
-      ],
-      "after": [
-        "Søgning læser teksten i det, du uploader. En fils <strong>Få info</strong> siger, om den er <strong>Søgbar</strong> endnu, og hvorfor ikke, når den ikke er — fx en kladde, et billede uden tekst eller en fil, der er for stor til at læse."
+      ]
+    },
+    "saveAttachment": {
+      "title": "Gem en fil fra en samtale",
+      "steps": [
+        "Åbn den vedhæftede fil i samtalen, og tryk på <strong>Gem i Docs</strong>.",
+        "Vælg en mappe, du kan skrive til. Den gemte fil får mappens adgangsregler, så kontrollér, hvem der kan læse den, før du gemmer."
       ]
     },
     "wireframes": {
       "title": "Wireframes",
       "text": [
-        "Et wireframe er en klikbar skitse af en hjemmeside eller en app: sider, du kan klikke dig imellem, tegnet som <strong>Cards</strong> eller <strong>Lines</strong>. Vælg <strong>Ny</strong> → <strong>Wireframe</strong>, tryk derefter på <strong>Redigér med agent</strong> og sig, hvad der skal ændres; en agent redigerer det i en samtale, som kun du ser, og alle, der åbner wireframet, ser det gemte resultat. <strong>Download .wf.zip</strong> eksporterer det, og upload af den fil bringer det tilbage som et redigerbart wireframe."
+        "Vælg <strong>Ny</strong> → <strong>Wireframe</strong> for at skitsere et website eller en app. Følg links i forhåndsvisningen, eller brug <strong>Filer</strong> for at springe til en side. Hvis du ændrer <strong>Wireframe-stil</strong> til <strong>Kort</strong> eller <strong>Linjer</strong>, ændres den for alle, der åbner wireframen.",
+        "Tryk på <strong>Rediger med agent</strong>, og sig, hvad der skal ændres. Samtalen er privat for dig. Gemte ændringer vises for alle, der kan åbne wireframen.",
+        "Hvis du vil flytte en kopi, skal du vælge <strong>Download .wf.zip</strong>. I destinationsmappen skal du vælge <strong>Ny</strong> → <strong>Upload…</strong> og vælge pakken. Den importerede wireframe kan redigeres og indeholder dens delte komponenter."
       ]
     },
     "versions": {
@@ -165,6 +182,22 @@
         "<strong>Kopiér link</strong> i et dokuments menu kopierer dets adresse. <strong>Del link</strong> øverst i et åbent dokument gør det samme, og på en telefon åbner det telefonens egen delingsvisning. Modtageren skal logge ind og have adgang i forvejen."
       ]
     },
+    "publicLinks": {
+      "title": "Del et dokument med et link",
+      "text": [
+        "Del et dokument eller en fil med en person, der ikke har en Nessie-konto. Du kan dele et team- eller projektdokument, som du kan åbne og redigere, eller et dokument, du ejer under <strong>Mine dokumenter</strong>, hvis dit team tillader deling med link. Følsomme dokumenter og dokumenter, der er private for en agent, kan ikke deles på denne måde."
+      ],
+      "steps": [
+        "Åbn dokumentets menu under <strong>Dokumenter</strong> og vælg <strong>Deling…</strong>.",
+        "Slå <strong>Alle med linket kan se</strong> til.",
+        "Tryk på <strong>Kopiér</strong> og send linket. Modtageren ser en forhåndsvisning eller en download, afhængigt af filtypen.",
+        "For at linket holder op med at virke, skal du gå tilbage til <strong>Deling…</strong> og slå <strong>Alle med linket kan se</strong> fra. Den, der allerede har linket, kan ikke længere åbne det."
+      ],
+      "after": [
+        "Et link kan vise senere versioner af dokumentet. Det holder op med at åbne, hvis dokumentet arkiveres, slettes eller gøres følsomt. Hvis du flytter dokumentet til et andet team, tilbagekaldes linket.",
+        "En organisationsejer eller administrator kan åbne <strong>Sikkerhed</strong> → <strong>Dokumentdeling</strong> i det valgte team. Hvis du slår linkdeling fra dér, blokeres eksisterende links, mens indstillingen er slået fra. Hvis du vil udfase en bestemt URL permanent, skal du vælge <strong>Stop deling</strong> for linket. Hvis du deler dokumentet igen, oprettes en ny URL."
+      ]
+    },
     "organise": {
       "title": "Omdøb, flyt og slet",
       "text": [
@@ -179,18 +212,29 @@
     "bulk": {
       "title": "Download, flyt eller slet flere på én gang",
       "steps": [
-        "Åbn mappen, og tryk på <strong>Vælg dokumenter</strong>.",
+        "Åbn den faktiske mappe, og tryk på <strong>Vælg dokumenter</strong>. På en telefon skal du kontrollere dens menu <strong>Mere</strong>. Fra <strong>Seneste</strong> eller <strong>Delt med mig</strong> skal du først gå til elementets mappe.",
         "Sæt flueben ved de elementer, du vil have, eller <strong>Vælg alle</strong>.",
         "Tryk på <strong>Download ZIP</strong>, <strong>Flyt til…</strong> eller <strong>Slet</strong>."
       ],
       "after": [
-        "En ZIP rummer op til 500 elementer og 60 MiB. Mapper kommer med alt i dem, du kan se. Dokumenter kommer som Markdown eller HTML, spreadsheets som .xlsx, wireframes som .wf.zip og filer, som de blev uploadet. Hvis ét element ikke kan flyttes eller slettes, forbliver de andre udført, og du kan prøve de resterende igen."
+        "Du kan downloade elementer, du kan læse. Flytning eller sletning kræver skriveadgang. Hvis et element ikke kan flyttes eller slettes, kan du prøve igen med de elementer, der ikke blev færdige, fra den samme mappe.",
+        "En ZIP indeholder op til 500 elementer og 60 MiB. Den indeholder indholdet af valgte mapper, som du kan læse. Dokumenter kommer som Markdown eller HTML, regneark som .xlsx, wireframes som .wf.zip og filer i deres oprindelige format. Hvis udvalget er for stort, skal du downloade det i mindre batches."
       ]
     },
     "phone": {
       "title": "På din telefon",
       "text": [
         "Dokumenter virker det samme på en telefon. Mapper åbner én ad gangen; <strong>Ny</strong> → <strong>Upload…</strong> tilføjer fotos og filer fra telefonen til den mappe, du er i, og <strong>Del link</strong> sender et dokument gennem telefonens delingsvisning."
+      ]
+    },
+    "download": {
+      "title": "Download en fil til din enhed",
+      "steps": [
+        "Åbn en uploadet fil fra <strong>Docs</strong> eller et projekts <strong>Docs</strong>, og tryk derefter på <strong>Download</strong>. Du kan også vælge <strong>Download</strong> fra filens rækkemenu.",
+        "I Android-appen skal du vælge en destinationsmappe. I iPhone- eller iPad-appen skal du vælge <strong>Gem i Filer</strong> i delingsarket. I en browser går filen gennem browserens downloads."
+      ],
+      "after": [
+        "Hvis appen beder dig opdatere for at downloade, skal du installere opdateringen eller åbne Nessie i browseren. For filer over 64 MiB skal du bruge browseren."
       ]
     },
     "project": {
@@ -280,21 +324,6 @@
         "Dit endnu ikke startede researchoplæg er privat. Offentliggørelse på research.deepwater.live er slået fra som standard; hvis du slår den til, bliver den færdige rapport offentlig.",
         "Under rapportdetaljer vælger Afhandling udtømmende kapitler med mere omfattende udarbejdelse og gennemgang af belæg. Det kan tage længere tid uden en fast længde. Undersøgelsens dybde er uafhængig. Kun resumé springer den endelige rapport over, også afhandlingen. Lad DeepWater vælge overlader begge detaljevalg til planlæggeren igen."
       ]
-    },
-    "publicLinks": {
-      "text": [
-        "Del et dokument eller en fil med en person, der ikke har en Nessie-konto. Du kan dele et team- eller projektdokument, som du kan åbne og redigere, eller et dokument, du ejer under <strong>Mine dokumenter</strong>, hvis dit team tillader deling med link. Følsomme dokumenter og dokumenter, der er private for en agent, kan ikke deles på denne måde."
-      ],
-      "steps": [
-        "Åbn dokumentets menu under <strong>Dokumenter</strong> og vælg <strong>Deling…</strong>.",
-        "Slå <strong>Alle med linket kan se</strong> til.",
-        "Tryk på <strong>Kopiér</strong> og send linket. Modtageren ser en forhåndsvisning eller en download, afhængigt af filtypen.",
-        "For at linket holder op med at virke, skal du gå tilbage til <strong>Deling…</strong> og slå <strong>Alle med linket kan se</strong> fra. Den, der allerede har linket, kan ikke længere åbne det."
-      ],
-      "after": [
-        "En ejer eller administrator i organisationen kan åbne <strong>Sikkerhed</strong> › <strong>Dokumentdeling</strong> for at styre, om deling med link er tilladt, og bruge <strong>Stop deling</strong> på et link i det valgte team."
-      ],
-      "title": "Del et dokument med et link"
     }
   },
   "figures": {

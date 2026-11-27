@@ -3,7 +3,7 @@
     "title": "What it is for",
     "text": [
       "Two ways to write to many customers without anyone typing the same message forty times. An <strong>outreach batch</strong> is one short message to everyone on a contact list, on one text or email channel, checked and sent once. The <strong>Outbox</strong> holds messages an agent wrote for one person each, such as an introduction to every café it found, and you check them one at a time.",
-      "Nothing goes out until a person presses Send or schedules it. For a designed email to a whole list, use a <newsletters>newsletter</newsletters> instead."
+      "A person reviews and sends or schedules each batch or Outbox message in Clients. For a designed email to a whole list, use a <newsletters>newsletter</newsletters>."
     ]
   },
   "where": {
@@ -19,9 +19,10 @@
   "before": {
     "title": "Before you start",
     "items": [
-      "A text or email channel connected to Clients, and permission to answer on it. See <channels>Customer channels</channels>.",
+      "An active text or email channel in your selected team. To send, you need permission to answer or manage that channel. See <channels>Customer channels</channels>.",
+      "Channel managers and organisation owners or admins can set up batches and edit templates. Team members can read them. Sending still requires access to the channel.",
       "A contact list with the people you want to reach. See <lists>Contacts and the CRM</lists>.",
-      "For marketing messages, consent confirmed on each person's record. People without it are left out for you."
+      "For marketing messages, consent confirmed on each person's record. People without it are left out. To translate a batch, your team needs translation set up."
     ]
   },
   "batch": {
@@ -31,7 +32,7 @@
       "Give it a <strong>Name</strong>. Only your team sees it.",
       "Under <strong>Send from</strong>, choose the channel, and under <strong>To</strong>, the contact list.",
       "Choose the <strong>Purpose</strong>. <strong>Marketing</strong> reaches only people whose marketing consent is confirmed. <strong>Service</strong> is for something people need to know, such as a closure, and never reaches anyone who replied STOP.",
-      "Pick an approved template, or choose <strong>Write my own message</strong> and write it. An email also needs a <strong>Subject</strong>. Add a field, such as the first name, and each person gets their own.",
+      "Pick a template, or choose <strong>Write my own message</strong>. An email also needs a <strong>Subject</strong>. Add a field such as first name to personalise the message. A person missing a required field is left out.",
       "Press <strong>Create draft</strong>. The batch page opens and saves every change as you make it.",
       "To reach each person in their own language, turn on <strong>Translate for each person</strong>. Under <strong>When</strong>, choose <strong>As soon as I press Send</strong> or <strong>At a time I choose</strong>.",
       "Press <strong>Review…</strong>. Nessie reads the list and shows who gets it, who does not and why, one sample in each language, and the estimated cost.",
@@ -45,11 +46,20 @@
       "caption": "Review shows exactly what each language will say, and who is left out, before anything goes."
     }
   },
+  "approval": {
+    "title": "Approve a batch proposed by an agent",
+    "steps": [
+      "If the agent proposes a batch, the channel manager chosen to approve it receives a card in the conversation or in their <strong>Personal Assistant</strong> conversation if they cannot open that room.",
+      "Open the card as that manager. Wait for the audience to load, then check the wording, samples and who will receive it. Press <strong>Send</strong> to approve the reviewed batch, or <strong>Cancel</strong> to reject it.",
+      "If the list or draft has changed, review the current version before sending. Open the batch from the resolved card to check delivery. If the card says the reviewed batch could not be sent, open the batch and review it again."
+    ]
+  },
   "delivery": {
     "title": "Follow a batch while it sends",
     "text": [
       "Open the batch from <strong>Batches</strong>. The page counts what was sent, replied, failed, not sent and unconfirmed, and <strong>Recipients</strong> lists every person with what happened. <strong>Show recipients</strong> narrows the list, and a row opens that person's conversation.",
-      "If sending stops — not enough text credit, for example — the page says why. Fix it and press <strong>Resume</strong>. A pause for a provider's limit carries on by itself. To stop a batch, open <strong>More</strong> › <strong>Stop sending</strong>; messages already sent cannot be taken back."
+      "If SMS credit runs out, use <strong>Top up</strong> and press <strong>Resume</strong>. If the original sender lost access, someone who can send from the channel can press <strong>Resume</strong>. The page shows the retry time when the provider asks Nessie to slow down or the channel is temporarily unavailable.",
+      "To stop a batch already going out, choose <strong>More</strong> › <strong>Stop sending</strong>. Messages already handed to the provider can still finish. To stop a scheduled batch before it starts, choose <strong>More</strong> › <strong>Cancel batch</strong>. Create a new batch if you want to send different wording."
     ]
   },
   "templates": {
@@ -68,7 +78,7 @@
   "outbox": {
     "title": "Check what an agent prepared",
     "steps": [
-      "Have a channel manager add your team agent to the text or email channel with <strong>On request</strong>. In a conversation with that agent, ask it to prepare messages for you to check rather than send them.",
+      "Have a channel manager add your shared agent to the email channel with <strong>On request</strong> or to the SMS channel with <strong>Helps when asked</strong>. In a conversation with that agent, ask it to prepare messages for review.",
       "The agent posts a card saying how many it prepared. Press <strong>Review in the Outbox</strong>, or open <strong>Clients</strong> › <strong>Outbox</strong> › <strong>To review</strong>.",
       "Open a message. The message comes first, with who it is to and who it is from. Below it, <strong>Why this message</strong> shows why the agent chose them, what it found and the evidence.",
       "Done with a part of the reasoning? Press its heading to fold it. It stays folded for every message you open on this device; press it again to open it.",
@@ -89,6 +99,17 @@
       "caption": "Every prepared message carries the agent's reasons and evidence, so you can decide quickly."
     }
   },
+  "followUp": {
+    "title": "Prepare a reply in the Outbox",
+    "steps": [
+      "Open the customer's conversation in <strong>Clients</strong>. Select the email or SMS reply channel and write your reply.",
+      "For an eligible conversation, press <strong>Prepare in Outbox</strong>. This opens the draft in <strong>To review</strong>, where you can check it before sending.",
+      "If Nessie says the draft may already exist, press <strong>Check prepared draft</strong>. If the conversation changed, read the latest message and check your reply before trying again."
+    ],
+    "after": [
+      "If the button is unavailable, check that you have written a reply, filled in every template field and removed any attachments."
+    ]
+  },
   "words": {
     "title": "What the words mean",
     "terms": [
@@ -102,7 +123,7 @@
       },
       {
         "term": "Scheduled",
-        "meaning": "The batch goes out at the time shown. Cancel it to change anything."
+        "meaning": "The batch goes out at the time shown. Cancelling ends that batch."
       },
       {
         "term": "Sending",
@@ -135,7 +156,6 @@
     "items": [
       "A batch reaches at most 500 people, and nobody gets more than one batch in 24 hours.",
       "Marketing texts get an opt-out line and marketing emails an unsubscribe link, added for you.",
-      "When an agent proposes a batch, a manager of that channel approves it from the card in their conversation.",
       "You can set up WhatsApp batches and get their templates approved, but WhatsApp batches are not delivered yet. Use text or email for now.",
       "The Outbox works for text and email channels. The Personal Assistant does not prepare Outbox messages; an agent on the channel does."
     ]

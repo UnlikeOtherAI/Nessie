@@ -30,7 +30,7 @@
       "Sínigh isteach ag Microsoft agus glac leis. Filleann tú ar Nessie, agus liostaítear do chuntas faoi <strong>Cuntais</strong>."
     ],
     "after": [
-      "Chun cead a chur leis níos déanaí, oscail an cuntas agus roghnaigh <strong>Tabhair</strong> lena thaobh. Casann <strong>Blocáil</strong> as é in Nessie."
+      "Chun rochtain a athrú níos déanaí, oscail <strong>Permissions</strong> an chuntais. Roghnaigh <strong>Grant</strong> chun cead a iarraidh ó Microsoft nó <strong>Block</strong> chun é a mhúchadh in Nessie."
     ]
   },
   "products": {
@@ -77,6 +77,16 @@
       "Léitear comhaid, ní chóipeáiltear isteach in Nessie iad, agus ní léitear comhad os cionn 20 MB.",
       "Ní athraíonn gníomhairí ach leabhair oibre i do OneDrive. Is féidir leabhair oibre in SharePoint a léamh ach ní a athrú.",
       "Léann Nessie do phost Outlook ach ní sheolann, ní bhogann agus ní scriosann sé riamh é."
+    ]
+  },
+  "recovery": {
+    "title": "Athchóirigh rochtain nó athraigh cuntais Microsoft",
+    "items": [
+      "Má deir do chuntas <strong>Needs reauthorization</strong>, oscail é ó <strong>Your settings › Connected accounts</strong>. Faoi <strong>Status and data</strong>, roghnaigh <strong>Sign in to Microsoft again</strong> agus úsáid an cuntas céanna.",
+      "Má deir cead <strong>Needs administrator approval</strong>, iarr ar do riarthóir Microsoft 365 Nessie a cheadú do d’eagraíocht. Ansin fill ar <strong>Permissions</strong> agus iarr arís é.",
+      "Fanann ceadanna marcáilte <strong>Blocked here</strong> blocáilte tar éis síniú isteach Microsoft eile. Roghnaigh <strong>Unblock</strong> chun ligean do ghníomhairí ceann a úsáid arís.",
+      "Chun cuntas eile a cheangal, oscail <strong>Apps › Microsoft 365</strong> agus roghnaigh <strong>Sign in with another Microsoft account</strong>.",
+      "Chun an ceangal a bhaint, oscail an cuntas ó <strong>Your settings › Connected accounts</strong> agus roghnaigh <strong>Disconnect</strong> faoi <strong>Status and data</strong>. Chun cead Nessie ag Microsoft a chúlghairm freisin, bain Nessie de do chuntas Microsoft."
     ]
   }
 }

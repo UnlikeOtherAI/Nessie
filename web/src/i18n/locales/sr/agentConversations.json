@@ -28,7 +28,7 @@
     "steps": [
       "Otvorite agenta iz menija ili pritisnite <strong>Otvori razgovor</strong> na njegovoj stranici.",
       "Stranica agenta ima polje za poruku. Napišite šta vam treba u njemu, kao što biste napisali kolegi, i priložite fajlove ako pomažu. Na računaru možete početi da kucate čim se stranica otvori; na telefonu je polje na dnu ekrana. U Safariju na iPhone-u dodirnite polje za poruku da otvorite tastaturu. Stranica zadržava trenutno uvećanje.",
-      "Pošaljite je. Tako počinje novi razgovor sa vašom porukom kao prvom, i on se otvara. Svaki razgovor čuva sopstveni kontekst, pa je novu temu najbolje započeti na taj način.",
+      "Pošaljite poruku da biste započeli razgovor. Započnite novi razgovor kada promijenite temu. Da biste nastavili s istim kontekstom, ponovo otvorite raniji razgovor i navedite poruku ili datoteku koju želite da agent upotrijebi.",
       "Ili pritisnite pitanje pod <strong>Pokušajte da pitate</strong> da ga pošaljete kao prvu poruku. Dok ne razgovarate sa agentom, nudi jedno pitanje; posle toga, tri izvučena iz vaših nedavnih razgovora sa njim.",
       "Da nastavite raniju temu, izaberite njen razgovor sa spiska. <strong>Novi razgovor</strong> na tom spisku otvara prazan.",
       "Agent odgovara u razgovoru. Njegov status se prikazuje u spisku pored svakog razgovora."
@@ -72,20 +72,13 @@
       "Poruke iz webhooka nose oznaku <strong>webhook</strong>, nikoga ne pominju i ne pokreću nijednog agenta. Agent koga pitaju o takvoj poruci čita je kao informaciju iz alata, nikada kao uputstvo."
     ]
   },
-  "direct": {
-    "title": "Razgovarajte sami sa deljenim agentom",
-    "intro": "Vaš sopstveni razgovor sa deljenim agentom, koji otvarate dugmetom <strong>Otvori razgovor</strong> na njegovoj stranici, je privatan. U njemu agent sme da koristi ono što i vi sami smete da koristite, sve dok sve privatno što je tamo pročitao potiče od vas.",
+  "participants": {
+    "title": "Upravljajte učesnicima razgovora i obaveštenjama koje primate",
     "items": [
-      "<strong>Istraživanje.</strong> Može da pokrene istraživanje iz onoga što ste napisali, ako sme da sprovodi istraživanje. Izveštaj mogu da čitaju samo osobe koje smeju da čitaju ono na čemu se istraživanje zasnivalo.",
-      "<strong>Zapisi klijenata.</strong> Ako sme da koristi zapise klijenata, čita ih kao vi i može za vas da sačuva praćenje zapisa. Zapis menja samo kada ste zatražili upravo tu promenu.",
-      "<strong>Dokumenti, zadaci i sledeći koraci.</strong> Kada zatražite upravo to, može da komentariše dokument, napravi ili izmeni zadatak, doda sledeći korak klijenta ili pripremi poruke u Odlaznoj pošti."
-    ],
-    "notes": [
-      "Ono što agent tamo napiše je vaše dok to ne podelite. Nacrt ili izveštaj nastao iz vašeg razgovora čitate vi, a ne ostatak tima.",
-      "Odatle ne šalje imejl. Pošaljite ga sami ili zamolite agenta u razgovoru projekta.",
-      "Odatle ne koristi pregledač tima.",
-      "Raspored koji tamo napravi javlja rezultate nazad u taj razgovor.",
-      "U privatnom kanalu ili grupnom razgovoru u izvršavanju mogu biti tuđe privatne reči. Agent ih tada ostavlja tamo gde su napisane i gore navedeno ne važi."
+      "U kanalu otvorite <strong>Detalje</strong> → <strong>Osobe</strong> da biste videli ko učestvuje u razgovoru. Ako možete upravljati kanalom, izaberite <strong>Dodaj osobe</strong> i izaberite člana tima. Da biste nekoga uklonili, pored njegova imena koristite <strong>Ukloni iz kanala</strong>.",
+      "Da biste promijenili agente koji mogu odgovarati, vlasnik ili administrator organizacije otvara <strong>Detalje</strong> → <strong>Agenti</strong>. Sudionici izravne poruke ostaju isti. Započnite kanal ako u raspravu trebate uključiti još ljudi.",
+      "Da biste utišali zauzet razgovor, otvorite <strong>Detalje</strong> → <strong>Obavijesti</strong> i uključite <strong>Utišaj ovaj razgovor</strong>. Spominjanja vas i dalje će se pojavljivati u vašim obaveštenjama.",
+      "Da biste razgovoru dali naziv koji ćete kasnije lako pronaći, izaberite <strong>Preimenuj</strong> u njegovu zaglavlju. To je dostupno osobi koja ga je započela i osobama koje mogu upravljati njegovim kanalom. Da biste preimenovali sam kanal, otvorite <strong>Detalje</strong> → <strong>Općenito</strong>."
     ]
   },
   "direct": {
@@ -103,12 +96,23 @@
       "Raspored koji tamo napravi javlja rezultate nazad u taj razgovor.",
       "U privatnom kanalu ili grupnom razgovoru u izvršavanju mogu biti tuđe privatne reči. Agent ih tada ostavlja tamo gde su napisane i gore navedeno ne važi."
     ]
+  },
+  "handoffs": {
+    "title": "Nastavite sa stručnjakom",
+    "text": "Kada agent proslijedi zahtjev, ispod njegova odgovora potražite ime stručnjaka i <strong>Nastavi ondje</strong>. Otvorite tu poveznicu da biste nastavili razgovor sa stručnjakom. Ondje pošaljite sve dodatne pojedinosti koje stručnjak treba."
   },
   "watch": {
     "title": "Pratite ga dok radi",
     "text": "Dok agent radi, oblačić na kraju razgovora prikazuje njegovo ime i njegovu najnoviju misao. Izaberite ga da otvorite tok razmišljanja: svaki korak, alat i rezultat do sada. Stranica agenta prikazuje isto pod <strong>Aktivnost</strong> → <strong>Upravo sada</strong>.",
     "figureAlt": "Dva agenta na poslu: svaki oblačić prikazuje ime agenta, njegovu najnoviju misao i dugmad za pauzu i zaustavljanje",
     "figureCaption": "Oblačić agenta koji radi, sa pauzom i zaustavljanjem."
+  },
+  "progress": {
+    "title": "Pratite posao koji traje nekoliko koraka",
+    "items": [
+      "Za posao koji agent treba nastaviti kroz više pokretanja izaberite <strong>Postavi cilj</strong> u okviru za poruku. Opišite šta se smatra dovršenim i pošaljite poruku. Kartica cilja prikazuje njegovo stanje i nudi <strong>Pauziraj</strong>, <strong>Nastavi</strong> ili <strong>Zaustavi</strong>, prema potrebi. Pošaljite dopunu u istom razgovoru ako se zahtjevi promijene.",
+      "Kada agent objavi karticu zadataka, pročitajte broj dovršenih koraka i proširite preostale korake da biste videli šta je još potrebno. Kartica se ažurira dok agent prolazi kroz zadatak."
+    ]
   },
   "steer": {
     "title": "Promenite pravac dok radi",
@@ -135,9 +139,9 @@
     "title": "Odgovorite na ono što pita",
     "intro": "Pre radnje koja zahteva osobu, agent staje i objavljuje karticu u razgovoru u kome radi. Kartica kaže šta želi da uradi i zašto.",
     "steps": [
-      "Pročitajte karticu. <strong>Prikaži detalje</strong> otvara ceo imejl, komentar ili izmenu koju želi da napravi.",
+      "Pročitajte karticu. Ako je ponuđeno, koristite <strong>Prikaži pojedinosti</strong> da biste pregledali šta agent želi učiniti. Ako traži objavu komentara na karti s fotografijama ekrana, prije odobravanja proverite komentar i slike.",
       "Pritisnite <strong>Odobri</strong>, ili <strong>Pošalji</strong> za imejl, da ga pustite da nastavi. Agent nastavlja tamo gde je stao.",
-      "Pritisnite <strong>Otkaži</strong> da odbijete. Agent ne preduzima tu radnju."
+      "Pritisnite <strong>Otkaži</strong> da biste odbili predloženu radnju. Ako želite drugu izmjenu, objasnite je u razgovoru kako bi agent mogao pripremiti novi predlog."
     ],
     "notes": [
       "Svaka kartica se odgovara jednom. Kartica na koju niko ne odgovori ističe, i ništa se ne dešava.",
@@ -179,6 +183,14 @@
       "Kada agent ne može da otvori nešto jer je potreban nalog, na primer link ka datoteci u privatnom repozitorijumu, ponudi povezivanje u kartici. Izaberite aplikaciju i prijavite se u samoj kartici; samo vi možete da je koristite. Ako vašem zahtevu treba ta veza, agent nastavlja čim ona proradi.",
       "Kartica predlaže aplikacije koje Nessie pravi ili pregleda, sopstvene aplikacije vaše organizacije i aplikacije koje ste već povezali. Aplikacija koju Nessie ne pregleda predlaže se samo kada je objavljuje sam proizvođač usluge, a agent vam kaže da je Nessie nije pregledala.",
       "Gmail, Google Calendar, Google Meet i Outlook Mail nalaze se i u <strong>Aplikacijama</strong>, a agent može da ih predloži u ovoj kartici. <strong>Poveži</strong> otvara stranicu Google Workspace ili Microsoft 365 u Nessie, gde se prijavljujete. Nakon što povežete nalog, aplikacija Nessie vraća vas u razgovor iz kojeg ste krenuli. Agent u međuvremenu ne čeka: recite mu kada je nalog povezan i nastavlja."
+    ]
+  },
+  "sendFiles": {
+    "title": "Šaljite i otvarajte datoteke u razgovoru",
+    "steps": [
+      "U okviru za poruku izaberite <strong>Priloži datoteke</strong> ili povucite datoteke u razgovor. Napišite šta agent treba učiniti s njima, a zatim pošaljite poruku. Koristite <strong>Ukloni</strong> pored datoteke da biste je izvadili prije slanja.",
+      "Da biste otvorili datoteku koju je neko poslao, izaberite njezin naziv u poruci. Koristite <strong>Preuzmi</strong> da biste zadržali kopiju ili <strong>Spremi u Dokumente</strong> da biste odabrali mapu u koju možete pisati. Zatvorite pregled da biste se vratili na poruku.",
+      "Ako Nessie nije mogla potvrditi isporuku, na izvornom pokušaju izaberite <strong>Pokušaj ponovo poslati ovu poruku</strong>. Time se proverava isto slanje, a privici ostaju zajedno."
     ]
   },
   "files": {

@@ -39,7 +39,7 @@
         "<strong>Spreadsheet</strong> verða .xlsx-skrár af nýjustu vistuðu útgáfu sinni, og eru aðeins lesanlegir á tölvunni. Breyttu þeim í Nessie."
       ],
       "after": [
-        "Ekki afritað: eigin skjöl umboðsmanna, skjöl sem deilt er með þér eitt og eitt, geymd skjöl, tenglar og flýtileiðir, og skrár stærri en 5 GB. Nýtt spreadsheet birtist þegar fyrsta útgáfa þess er vistuð."
+        "Mappan sleppir eigin skjölum umboðsmanna, skjölum sem þú getur aðeins lesið í gegnum einstaklingsdeilingu, skjölum í geymslu, tenglum, flýtileiðum, vírrömmum og skrám yfir 5 GB. Breytingar á töflureiknum berast í möppuna þegar næsta útgáfa er vistuð."
       ]
     },
     "decide": {
@@ -48,12 +48,20 @@
         "Samstilling leysir flest mál af sjálfu sér. Þegar hún getur það ekki segir síðan Samstilling <strong>Þarfnast þín</strong> og athugasemdin í Skjölum segir að samstillingin þurfi þig."
       ],
       "items": [
-        "<strong>Þarfnast ákvörðunar þinnar</strong> — skrá var breytt á báðum stöðum í einu. Báðar útgáfurnar eru geymdar. Ýttu á <strong>Halda mínum</strong>, <strong>Halda útgáfu Nessie</strong>, eða <strong>Opna skjal</strong> til að skoða fyrst.",
-        "<strong>Eyðingar bíða þín</strong> — margar skrár voru eyddar á tölvunni í einu. Nessie geymir þær þar til þú velur <strong>Setja skrárnar aftur</strong> eða <strong>Eyða líka í Nessie</strong>.",
-        "<strong>Athugasemdir frá samstillingu</strong> — það sem samstilling leysti af sjálfu sér, svo sem breyting á skrá sem er aðeins lesanleg og var geymd við hlið hennar. Ýttu á <strong>Hafna</strong> þegar þú hefur lesið eina."
+        "<strong>Þín ákvörðun þarfst</strong> — ef ekki er hægt að sameina breytingar beggja vegna helst Nessie-útgáfan á upprunalega slóðinni og breyting þín er vistuð sem útgáfa með árekstri. Notaðu <strong>Open document</strong> til að athuga Nessie-útgáfuna áður en þú velur <strong>Keep mine</strong> eða <strong>Keep Nessie’s</strong>.",
+        "<strong>Notes from sync</strong> — athugaðu hvað samstillingin meðhöndlaði. Ef þú breytir skrifvarinni skrá á tölvunni þinni setur samstillingin upprunalegu skrána aftur og geymir breytinguna þína við hlið hennar. Ýttu á <strong>Dismiss</strong> eftir að þú lest athugasemdina."
       ],
       "after": [
         "Nessie Computer hefur sinn eigin lista <strong>Skrár til yfirferðar</strong> fyrir sömu ákvarðanir, og geymir skrár sem samstilling fjarlægði undir <strong>Eyddar skrár</strong> í 30 daga."
+      ]
+    },
+    "deletions": {
+      "title": "Eyddu skrám úr samstilltu möppunni",
+      "text": [
+        "Eyðing á samstilltri skrá sem þú getur breytt getur einnig sett hana í geymslu í Nessie. Til að fjarlægja staðbundin afrit en halda skjölunum í Nessie skaltu nota <strong>Turn off</strong> áður en þú eyðir afritunum."
+      ],
+      "after": [
+        "Ef þú eyðir mörgum skrám í einu skaltu athuga <strong>Deletions waiting for you</strong> á <strong>Sync</strong>-síðunni. Veldu <strong>Put the files back</strong> til að endurheimta staðbundnu skrárnar eða <strong>Delete in Nessie too</strong> til að staðfesta lotuna."
       ]
     },
     "stop": {

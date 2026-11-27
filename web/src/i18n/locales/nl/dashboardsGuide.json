@@ -69,7 +69,6 @@
     "after": [
       "De indeling wordt aan het eind van elke verplaatsing of formaatwijziging opgeslagen: de regel onder de titel zegt <strong>Opslaan…</strong>, daarna <strong>Opgeslagen</strong>. <strong>Klaar</strong> sluit alleen het bewerken af, dus er is niets op te slaan of weg te gooien. Heeft iemand anders het dashboard gewijzigd terwijl jij de indeling aanpaste, dan zegt de regel <strong>Zojuist bijgewerkt door iemand anders</strong> en laadt het dashboard opnieuw met hun wijziging.",
       "Een dashboard houdt een aparte indeling aan voor brede, middelgrote en telefoonschermen. Je past degene aan waar je naar kijkt.",
-      "<strong>Geschiedenis</strong> opent <strong>Versies</strong>, de lijst met wijzigingen aan het dashboard: wanneer elke is gemaakt, wat er veranderde, en of een agent hem heeft gemaakt. Eén zitting van herschikken telt als één versie. De lijst is een logboek; er is geen bediening om terug te gaan naar een eerdere versie.",
       "Een dashboard dat naast een gesprek is geopend, wordt op dezelfde manier ingedeeld, met <strong>Indeling bewerken</strong> en <strong>Klaar</strong>."
     ]
   },
@@ -141,8 +140,7 @@
       "Een dashboard hoort bij één project. De leden van het project, en eigenaars en beheerders van de organisatie, kunnen het en het gesprek erbij openen. Niemand in een ander team ziet het.",
       "Een dashboard wijzigen is voor wie het heeft gemaakt en voor eigenaars en beheerders van de organisatie.",
       "Wanneer een project wordt gearchiveerd, kunnen de dashboards nog steeds worden gelezen, maar niemand kan ze bewerken, en ze behouden de gegevens die ze hadden tot het project wordt hersteld.",
-      "Een dashboard wordt alleen gebouwd uit de acht soorten widgets. Het kan geen eigen code draaien, geen andere website binnenin laden, en ook geen eigen kleuren en opmaak meenemen; kleuren komen uit de eigen set van Nessie.",
-      "Om een dashboard te verwijderen, kies je <strong>Bewerken</strong>, dan <strong>Dashboard verwijderen</strong>, en bevestig je. Dit verwijdert het dashboard, het gedeelde gesprek en de geplande updates definitief. De knop is er alleen voor mensen die dat mogen."
+      "Een dashboard wordt alleen gebouwd uit de acht soorten widgets. Het kan geen eigen code draaien, geen andere website binnenin laden, en ook geen eigen kleuren en opmaak meenemen; kleuren komen uit de eigen set van Nessie."
     ]
   },
   "figures": {
@@ -154,5 +152,25 @@
       "alt": "Hetzelfde dashboard Betrouwbaarheid op een telefoon, in één kolom: de notitie, dan de getalkaarten voor foutgebeurtenissen en crashes, elk met zijn trendlijn, en voor open issues en releases met fouten.",
       "caption": "Op een telefoon stapelen de widgets zich op in één kolom."
     }
+  },
+  "versions": {
+    "title": "Controleren wat er op een dashboard is gewijzigd",
+    "steps": [
+      "Open het dashboard en kies <strong>Geschiedenis</strong>.",
+      "Controleer bij <strong>Versies</strong> wanneer het dashboard is gewijzigd, wat er is gewijzigd en of een agent de wijziging heeft gemaakt."
+    ],
+    "after": [
+      "Eén sessie waarin widgets worden verplaatst of van formaat veranderen verschijnt als één versie. Gebruik <strong>Bewerken</strong> om de indeling opnieuw te wijzigen."
+    ]
+  },
+  "deleteDashboard": {
+    "title": "Een dashboard verwijderen",
+    "steps": [
+      "Open het dashboard en kies <strong>Bewerken</strong>.",
+      "Kies <strong>Dashboard verwijderen</strong> en bevestig."
+    ],
+    "after": [
+      "Alleen mensen met toestemming om het dashboard te verwijderen zien deze actie. Verwijderen haalt het dashboard, het gedeelde gesprek en de geplande updates permanent weg."
+    ]
   }
 }

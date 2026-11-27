@@ -59,7 +59,16 @@
   "linear": {
     "title": "Linear-teams over flere tavler",
     "text": [
-      "En Linear-forbindelse kan importere et helt team eller udvalgte Linear-projekter og sende hvert projekt til en tavle for sig selv, i dette projekt eller et andet. Kun den person, der forbandt Linear-kontoen, kan opsætte det. På de tavler styrer Linear kolonnerne: deres navne, rækkefølge og nye tilstande følger Linear, og flytninger bruger den præcise Linear-tilstand."
+      "Hvis du har forbundet Linear-kontoen, skal du åbne <strong>Forbundne kilder</strong>, vælge den gemte Linear-kilde og finde <strong>Linear-tavler</strong>. Opsætningen bruger den konto, der allerede er forbundet."
+    ],
+    "steps": [
+      "Under <strong>Hvad skal importeres</strong> skal du vælge <strong>Hele Linear-teamet</strong> eller <strong>Udvalgte Linear-projekter</strong>. For udvalgte projekter skal du markere de Linear-projekter, du vil importere.",
+      "Vælg Nessie-projektet og en tavle for hver rute. Vælg en egnet eksisterende tavle eller <strong>Opret en separat tavle</strong>.",
+      "Angiv destinationer for <strong>Generelt</strong> og <strong>Alle</strong>. Ved import af hele teamet indeholder <strong>Generelt</strong> issues uden en aktiv projektrute. <strong>Alle</strong> viser de issues, læseren har adgang til, på tværs af de routede tavler.",
+      "Vælg <strong>Opret Linear-tavler</strong>. Når du vender tilbage til denne opsætning, gemmes ændringer af de gemte ruter, mens du foretager dem."
+    ],
+    "after": [
+      "Linear styrer kolonnernes navne og rækkefølge. Hvis du vil flytte et ticket, skal du trække det eller bruge feltet <strong>Kolonne</strong>. Vælg en aktuel tilstand fra det tickets Linear-workflow."
     ]
   },
   "remove": {
@@ -103,6 +112,20 @@
       "Du kan også konfigurere reglen selv: <strong>Admin</strong> → <strong>Automatiseringer</strong> → <strong>Ny trigger</strong>. Vælg agenten, <strong>Hændelse</strong> og derefter <strong>Nyt GitHub-issue</strong>.",
       "Kun issues oprettet, efter reglen blev installeret, kvalificerer sig. Import af ældre issues, kommentarer, redigeringer og gentagne webhook-leveringer starter ikke endnu en triage. Hvert issue, der kommer ind, får sin egen samtale i den valgte kanal.",
       "Agenten kan sammenligne projektets tickets og ændre det indkomne issues etiketter, prioritet, kommentarer og lukkestatus. Etiketter, kommentarer og lukning skrives tilbage til GitHub. Prioritet bliver i Nessie. Triage giver ikke agenten computeradgang og starter ikke implementeringsarbejde."
+    ]
+  },
+  "githubWorkflow": {
+    "title": "Flyt GitHub-issues gennem en repository-tavle",
+    "text": [
+      "En tavle, der er dedikeret til ét GitHub-repository, starter med <strong>Åben</strong>, <strong>I gang</strong> og <strong>Lukket</strong>. Hvis tavlen allerede indeholder lokale tickets eller andre kilder, bevarer den sit layout."
+    ],
+    "items": [
+      "Flyt et issue til <strong>I gang</strong> for at tilføje etiketten <code>in-progress</code> i GitHub.",
+      "Flyt det til <strong>Åben</strong> for at fjerne etiketten og genåbne issuet, hvis det var lukket.",
+      "Flyt det til <strong>Lukket</strong> for at fjerne etiketten og lukke issuet i GitHub."
+    ],
+    "after": [
+      "Disse flytninger kræver <strong>Læs og skriv</strong>. Når nogen lukker et issue i GitHub, vises det i <strong>Lukket</strong>, uanset hvordan det blev lukket, eller om det stadig har statusetiketten."
     ]
   }
 }

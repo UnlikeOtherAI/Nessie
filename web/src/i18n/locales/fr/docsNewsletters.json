@@ -19,7 +19,7 @@
     "title": "Avant de commencer",
     "items": [
       "Une boîte d’équipe à partir de laquelle envoyer, reliée sous <strong>Admin</strong> › <strong>Adresses e-mail</strong>. Les réponses y reviennent.",
-      "Une liste de contacts. Voir <lists>Contacts et CRM</lists>.",
+      "Une liste de contacts dans votre équipe sélectionnée. Voir <lists>Contacts et le CRM</lists>. Vérifiez que vous pouvez lire les destinataires et envoyer depuis la boîte de réception avant de planifier une campagne.",
       "Votre adresse postale sous <strong>Newsletter</strong> › <strong>Réglages</strong> › <strong>Envoi</strong>. Elle est imprimée dans le pied de page de chaque e-mail."
     ]
   },
@@ -135,6 +135,17 @@
       "Appuyez sur <strong>Choisir une image</strong> sur tout bloc qui en comporte une. <strong>Vos images</strong> montre le dossier d’images de l’équipe, où <strong>Importer</strong> en ajoute une nouvelle. Les <strong>Images de Nessie</strong> sont des images libres que vous pouvez utiliser, regroupées par <strong>Secteur</strong>."
     ]
   },
+  "resume": {
+    "title": "Reprendre une campagne en pause",
+    "steps": [
+      "Ouvrez la campagne sous <strong>Newsletter</strong> › <strong>Campagnes</strong>. Si votre fournisseur a demandé une pause, le rapport indique quand Nessie réessayera. Si la boîte de réception doit être reconnectée, vérifiez-la sous <strong>Admin</strong> › <strong>Adresses e-mail</strong>.",
+      "Si le rapport indique que la permission d’envoi d’origine n’est plus disponible, appuyez sur <strong>Reprendre</strong>. Vous avez besoin d’accès aux destinataires restants et de permission d’envoyer depuis la boîte de réception d’origine.",
+      "Vérifiez l’e-mail, l’expéditeur et le nombre de destinataires restants dans <strong>Reprendre l’envoi</strong>, puis appuyez sur <strong>Confirmer et reprendre</strong>. Si la revue expire, confirmez à nouveau. Si la vérification d’accès échoue, connectez-vous à nouveau si nécessaire, vérifiez votre accès à la liste et à la boîte de réception, puis réessayez."
+    ],
+    "after": [
+      "La campagne continue avec le même e-mail. Les e-mails déjà envoyés ou dont le résultat de livraison est inconnu sont exclus de la nouvelle tentative."
+    ]
+  },
   "report": {
     "title": "Voir les résultats d’une campagne",
     "text": [
@@ -162,6 +173,17 @@
     ],
     "after": [
       "Chaque inscription est confirmée par e-mail avant d’être prise en compte, de sorte que personne ne peut être ajouté par quelqu’un qui tape son adresse à sa place. L’onglet <strong>Inscriptions</strong> affiche chacune d’elles, signale les adresses jetables ou suspectes, et peut renvoyer la confirmation."
+    ]
+  },
+  "subscriberAlerts": {
+    "title": "Recevoir des alertes pour les nouveaux abonnés",
+    "steps": [
+      "Ouvrez <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Paramètres</strong> et trouvez <strong>Alertes de nouveaux abonnés</strong>.",
+      "Sous <strong>Me dire par</strong>, choisissez <strong>Message dans Nessie</strong>, <strong>E-mail</strong> ou <strong>Ne pas m’alerter</strong>. Il s’agit de votre préférence pour l’équipe sélectionnée. Les alertes comptent les personnes après qu’elles ont confirmé leur adresse.",
+      "Utilisez <strong>Fréquence</strong> pour choisir des alertes individuelles ou un digest. Pour un message dans Nessie, utilisez <strong>Message de</strong> pour choisir votre Assistant personnel ou un autre agent avec lequel vous pouvez discuter dans cette équipe."
+    ],
+    "after": [
+      "Si votre agent choisi devient indisponible, sélectionnez un agent disponible pour reprendre les messages. Les alertes par e-mail attendent une boîte de réception d’équipe connectée et reprennent automatiquement lorsqu’une est disponible."
     ]
   },
   "contact": {
@@ -193,7 +215,7 @@
       },
       {
         "term": "En pause",
-        "meaning": "Votre fournisseur de messagerie a demandé une pause, ou la boîte est restée injoignable. La page indique quand l’envoi reprend."
+        "meaning": "Le rapport donne la raison et montre soit un temps de nouvelle tentative, soit l’action à effectuer."
       },
       {
         "term": "Laissés de côté",

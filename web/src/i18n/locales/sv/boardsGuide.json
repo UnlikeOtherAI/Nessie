@@ -65,7 +65,8 @@
       "<strong>Ta bort alla ärenden</strong> tar bort tavlan och alla dess ärenden, med kommentarer, efter en andra bekräftelse. Ärenden i GitHub, Jira, Linear eller Trello påverkas inte."
     ],
     "after": [
-      "Ett projekt behåller alltid minst en tavla. När du tar bort standardtavlan väljer du den nya standardtavlan samtidigt."
+      "Alla tre valen gäller hela tavlan, inklusive arkiverade ärenden och ärenden som döljs av ett filter. Ett projekt behåller minst en aktiv tavla. När du arkiverar eller tar bort standardtavlan väljer du en ersättare. Om du tar bort standardtavlan genom att flytta dess ärenden blir målet standard.",
+      "Om du senare vill flytta arbete från en arkiverad tavla går du till projektets <strong>Inställningar</strong> → <strong>Tavlor</strong> → <strong>Arkiverade tavlor</strong> och öppnar dess inställningar. Flyttade källor förblir pausade."
     ]
   },
   "views": {

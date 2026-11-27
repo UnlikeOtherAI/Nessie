@@ -61,6 +61,7 @@ import { SpreadsheetsPage } from './spreadsheets'
 import { SupportPage } from './support'
 import { TablesGuidePage } from './tables-guide'
 import { TermsPage } from './terms'
+import { UsingNessiePage } from './using-nessie'
 import { YourSettingsPage } from './your-settings'
 
 /**
@@ -426,6 +427,14 @@ export const pages: Page[] = [
     path: '/docs/installation',
   },
   {
+    Component: UsingNessiePage,
+    copy: pageMetaCopy('usingNessie'),
+    docsCategory: 'connect',
+    group: 'resources',
+    namespaces: ['usingNessie'],
+    path: '/docs/using-nessie',
+  },
+  {
     Component: PeopleGuidePage,
     copy: pageMetaCopy('peopleGuide'),
     docsCategory: 'connect',
@@ -548,13 +557,6 @@ export const pages: Page[] = [
     path: '/privacy',
   },
 ]
-
-/** What docs search indexes: every docs page and every Solutions article. */
-export type SearchablePage = { kind: 'docs' | 'article'; path: string }
-export const searchablePages = (): SearchablePage[] =>
-  pages.flatMap((page): SearchablePage[] => page.path.startsWith('/docs/')
-    ? [{ kind: 'docs', path: page.path }]
-    : page.group === 'solutions' ? [{ kind: 'article', path: page.path }] : [])
 
 export const pagesInGroup = (group: PageGroup): Page[] =>
   pages.filter((page) => page.group === group)

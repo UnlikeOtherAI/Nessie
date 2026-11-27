@@ -2,16 +2,16 @@
   "purpose": {
     "title": "Waarvoor projecten dienen",
     "text": [
-      "Een project bevat één stuk werk van begin tot eind: de borden en tickets, de documenten, de gesprekken en de dashboards. Mensen en agents werken er naast elkaar in, en iedereen die het opent, ziet hetzelfde beeld van wat af is, wat achterloopt en wie wat heeft."
+      "Een project brengt de borden, tickets, documenten, gesprekken en dashboards voor één stuk werk samen."
     ]
   },
   "where": {
     "title": "Waar je ze vindt",
     "items": [
       "<strong>Projecten</strong> in de hoofdnavigatie toont de projecten van je team. Klap er één uit om bij zijn <strong>Overzicht</strong>, <strong>Borden</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> en <strong>Instellingen</strong> te komen.",
-      "<strong>Alle projecten bekijken</strong>, onder de lijst, toont elk project in je organisatie, ook die waarin je niet zit.",
+      "<strong>Alle projecten bekijken</strong> onder de lijst toont projecten in je huidige team, inclusief openbare projecten waarvan je geen lid bent.",
       "<strong>Nieuw project</strong>, onder de lijst, en <strong>Nieuw aanmaken</strong> → <strong>Project</strong> starten er allebei een.",
-      "Op een telefoon opent een project met tikken het bord; de andere onderdelen staan in dezelfde lijst."
+      "Gebruik op een telefoon het uitgevouwen project in <strong>Projecten</strong> om de sectie te kiezen."
     ]
   },
   "before": {
@@ -36,8 +36,7 @@
   "overview": {
     "title": "Het overzicht",
     "text": [
-      "<strong>Overzicht</strong> is de voorpagina van het project. De tegels openen <strong>Borden</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Kanalen</strong>, <strong>Personen</strong> en <strong>Instellingen</strong>, elk met een korte telling: openstaande tickets, wanneer de documenten voor het laatst zijn gewijzigd, en hoeveel kanalen en personen er zijn.",
-      "Onder de tegels toont <strong>Jouw werk</strong> de openstaande tickets die aan jou zijn toegewezen, met tellers voor <strong>Verlopen</strong>, <strong>Urgent</strong>, <strong>Mislukt</strong> en <strong>Wacht op goedkeuring</strong>. <strong>Recente documenten</strong> toont wat het laatst is geschreven of gewijzigd."
+      "<strong>Overzicht</strong> is de voorpagina van het project. De tegels openen <strong>Borden</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Kanalen</strong>, <strong>Mensen</strong> en <strong>Instellingen</strong>."
     ]
   },
   "people": {
@@ -60,8 +59,8 @@
   "visibility": {
     "title": "Openbaar of beschermd",
     "items": [
-      "<strong>Openbaar</strong>: iedereen in de organisatie kan het project vinden en openen.",
-      "<strong>Beschermd</strong>: alleen leden en beheerders kunnen het openen. Iedereen anders ziet het met een slotje in <strong>Alle projecten bekijken</strong>, met de naam, beschrijving en leden, zodat ze weten wie ze moeten vragen."
+      "<strong>Openbaar</strong> geeft mensen in het huidige team toegang tot het project, afhankelijk van hun machtigingen voor de inhoud.",
+      "<strong>Beveiligd</strong> geeft toegang aan projectleden en eigenaren en beheerders van de organisatie in het huidige team. Ben je geen lid, gebruik dan <strong>Zoeken</strong> om het project op naam te vinden. Het resultaat kan de naam, beschrijving en leden tonen zodat je weet aan wie je het moet vragen."
     ],
     "after": [
       "Wijzig dit onder <strong>Instellingen</strong> → <strong>Algemeen</strong> → <strong>Zichtbaarheid</strong>. De pagina zegt wat de wijziging betekent zodra je hem maakt."
@@ -77,7 +76,7 @@
   "docs": {
     "title": "Docs, gesprekken en dashboards",
     "items": [
-      "<strong>Docs</strong> is de eigen documentruimte van het project: notities, spreadsheets, bestanden en mappen. Iedereen die het project kan openen, kan ze lezen, en agents die aan de tickets van het project werken, kunnen ze gebruiken.",
+      "Kies <strong>Docs</strong> onder het project in de zijbalk of vanuit de tegel <strong>Overzicht</strong> om de notities, spreadsheets, bestanden en mappen te bekijken. Zie <documents>Documenten</documents> voor het werken ermee.",
       "<strong>Kanalen</strong> op het overzicht opent het drukste gesprek van het project. Om er een toe te voegen, ga je in de hoofdnavigatie naar <strong>Kanalen</strong>, open je het menu op de rij van het project en kies je <strong>Kanaal aan project toevoegen</strong>.",
       "<strong>Dashboards</strong> toont live cijfers van de diensten die het project koppelt. Start er een vanaf een <strong>Leeg dashboard</strong>, of beschrijf wat je wilt met <strong>Dashboard Designer vragen</strong>; zie <dashboards>Dashboards</dashboards>."
     ]
@@ -85,7 +84,7 @@
   "general": {
     "title": "Naam, beschrijving en afbeelding",
     "text": [
-      "<strong>Instellingen</strong> → <strong>Algemeen</strong> bevat de <strong>Naam</strong>, de <strong>Beschrijving</strong> en de <strong>Projectafbeelding</strong> van het project: een emoji of een geüploade foto. Wijzigingen worden opgeslagen terwijl je ze maakt. Iedereen in de organisatie kan de naam, beschrijving en leden lezen, ook van een beschermd project."
+      "Wijzig onder <strong>Instellingen</strong> → <strong>Algemeen</strong> de <strong>Naam</strong>, <strong>Beschrijving</strong> of <strong>Projectafbeelding</strong> van het project. Kies een emoji of upload een afbeelding. Wijzigingen worden meteen opgeslagen."
     ]
   },
   "shortcut": {
@@ -95,7 +94,8 @@
       "Zet <strong>Toevoegen aan zijbalk/tabbalk</strong> aan."
     ],
     "after": [
-      "Het project krijgt nu een eigen plek in je zijbalk, of in de tabbalk op een telefoon, met zijn afbeelding. De snelkoppeling is alleen van jou: ze verandert de navigatie van niemand anders, en je hoeft het project niet te kunnen bewerken om hem toe te voegen. Een gearchiveerd project, of een project dat je niet meer kunt openen, valt eruit."
+      "Het project krijgt een eigen ingang in je zijbalk of telefoontabbalk. Schakel de optie uit om hem te verwijderen of wijzig de volgorde via <strong>Uiterlijk</strong> → <strong>Secties</strong>. Controleer op een telefoon <strong>Meer</strong> als de tabbalk vol is.",
+      "Iedereen die het project kan openen, kan een eigen snelkoppeling instellen. Een gearchiveerd project of een project waartoe je geen toegang meer hebt, verdwijnt uit je navigatie."
     ]
   },
   "archive": {
@@ -151,5 +151,13 @@
       "alt": "Een venster met de titel Launch van het Lente-menu archiveren? dat uitlegt dat alles nog steeds kan worden bekeken maar niemand het kan bewerken, met knoppen Annuleren en Project archiveren.",
       "caption": "Archiveren houdt alles leesbaar."
     }
+  },
+  "activity": {
+    "title": "Recent werk en documenten vinden",
+    "items": [
+      "Open <strong>Overzicht</strong> en kijk onder de tegels. <strong>Jouw werk</strong> toont open tickets die aan jou zijn toegewezen. Heb je er geen, dan toont de lijst eerst <strong>Te doen</strong>-tickets als die er zijn en daarna <strong>Open werk</strong>.",
+      "Kies een ticket om het op zijn eigen bord te openen. Gebruik de bordnamen boven de lijst om de rest van het werk te zien. De aantallen <strong>Verlopen</strong>, <strong>Urgent</strong>, <strong>Mislukt</strong> en <strong>Wacht op goedkeuring</strong> markeren werk dat aandacht nodig heeft.",
+      "<strong>Recente documenten</strong> toont de recentst gewijzigde documenten. Kies er een om het te openen, of kies <strong>Docs</strong> om de projectmappen te bekijken."
+    ]
   }
 }

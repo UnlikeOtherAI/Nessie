@@ -7,18 +7,18 @@
     ]
   },
   "kinds": {
-    "title": "İki farklı şey",
+    "title": "Nerede model runs",
     "text": [
-      "Model listesinde bunlar birbirine benzer görünür, ama aynı değildir ve fark, verilerinizin nereye gittiği bakımından önemlidir."
+      "Seçiçinde bir connection based üzerinde where siz want model içiçinde process sizin istekler."
     ],
     "terms": [
       {
         "term": "Kendi yapay zekâ planınız: Codex ya da Claude Code",
-        "meaning": "Codex ya da Claude Code bilgisayarınızda kurulu ve oturum açılmış. Nessie Computer her isteği ona verir ve program bunu kendi planınız kapsamında OpenAI ya da Anthropic’e gönderir. Model kendi bulutlarında çalışır, sizin bilgisayarınızda değil. Nessie bunun için ücret eklemez ve ekip kredisi kullanmaz."
+        "meaning": "Install ve sign içinde içiçinde Codex veya Claude Code üzerinde sizin computer. Nessie Computer hands istekler içiçinde that program, which sends them içiçinde OpenAI veya Anthropic for processing under sizin plan."
       },
       {
         "term": "Barındırdığınız bir model: Ollama ya da başka bir model sunucusu",
-        "meaning": "Modelin ağırlıkları kontrol ettiğiniz donanımda çalışır: Ollama ya da llama.cpp, LM Studio, vLLM ya da Strata gibi OpenAI sohbet API’sine yanıt veren herhangi bir sunucu. Bilgisayarın kendisinde ya da yerel ağınızdaki başka bir makinede olabilir. İstekler Nessie Computer’dan yalnızca o sunucuya gider, başka hiçbir yere."
+        "meaning": "Run Ollama veya bir OpenAI-compatible model server such as llama.cpp, LM Studio, vLLM veya Strata üzerinde sizin hardware. Nessie Computer sends istekler directly içiçinde that server, üzerinde same machine veya üzerinde sizin local network."
       }
     ],
     "after": [
@@ -29,7 +29,7 @@
     "title": "Nerede bulunur",
     "items": [
       "<strong>Yönetici</strong> › <strong>Yapay zekâ modelleri</strong> › <strong>İnsanların kendi bilgisayarlarında yapay zekâ</strong>: insanların kendi bilgisayarlarında hiç yapay zekâ kullanıp kullanamayacağı. Yalnızca kuruluş sahipleri ve yöneticileri.",
-      "Bilgisayardaki Nessie Computer, üstteki ekip, ardından <strong>Yapay zekâ</strong> sekmesi: <strong>Bu bilgisayarda</strong> altında Claude Code ve Codex, ve <strong>Model sunucuları</strong>.",
+      "On Mac ve Windows, open Nessie Computer, choose ekip at top, then open <strong>AI</strong> tab. Bulun Claude Code ve Codex under <strong>On this computer</strong>, ve servers under <strong>Model servers</strong>.",
       "Ajanın <strong>Ayarlar</strong> sekmesi › <strong>Model</strong>, <strong>Bilgisayarlarınız</strong> altında: onu seçtiğiniz yer.",
       "<strong>Ayarlarınız</strong> › <strong>Bağlı hesaplar</strong> › <strong>Yapay zekâ çıkarım sağlayıcısı</strong>: her bilgisayarın yerel modelleri; <strong>Yerel modelleri duraklat</strong> ve <strong>Yerel modellerin bağlantısını kes</strong> ile."
     ]
@@ -39,7 +39,7 @@
     "items": [
       "Bilgisayara Nessie Computer kurulmuş ve çalıştığınız ekibe eklenmiş olmalı. Bkz. <setup>Nessie Computer’ı kurun</setup>.",
       "Bir plan için: Codex ya da Claude Code o bilgisayara kurulmuş ve oturum açılmış olmalı.",
-      "Barındırılan bir model için: Ollama ya da başka bir model sunucusu çalışıyor olmalı ve istediğiniz model yüklü olmalı. Nessie sizin yerinize hiçbir modeli indirmez ya da başlatmaz.",
+      "İçiçinde bir model üzerinde sizin hardware, başlat Ollama veya sizin model server ve load model siz want before adding its address.",
       "Size ait bir ajan. Yalnızca bilgisayarın sahibi, kendi ajanları için yapay zekâsını seçebilir."
     ]
   },
@@ -90,7 +90,8 @@
     ],
     "after": [
       "<strong>Bağlantıları denetle</strong>, her sunucuyu yeniden sorar. Bir sunucudaki <strong>Yönet</strong>, adını, adresini ya da anahtarını değiştirir ya da sunucuyu kaldırır.",
-      "Nessie, sunucunun sahip olduğunu söylediği modelleri, bildirdiği bağlam boyutu ve görüntü desteğiyle kullanır. Adres, donanımınızdaki gerçek bir model sunucusu olmalıdır; bir bulut hizmetine aktarma olmamalıdır. Nessie bunun farkını anlayamaz."
+      "Nessie, sunucunun sahip olduğunu söylediği modelleri, bildirdiği bağlam boyutu ve görüntü desteğiyle kullanır. Adres, donanımınızdaki gerçek bir model sunucusu olmalıdır; bir bulut hizmetine aktarma olmamalıdır. Nessie bunun farkını anlayamaz.",
+      "Eğer <strong>Kontrol edin connections</strong> still shows <strong>Offline</strong>, open model server ve verify that its address ve port match. İçiçinde bir server üzerinde another computer, check address şuradan machine running Nessie Computer."
     ],
     "figure": {
       "alt": "Nessie Computer’ın Yapay zekâ sekmesi, Model sunucusu formu açıkken: Ad, Sunucu adresi, Nerede çalıştığı Bu bilgisayarda olarak ayarlı ve isteğe bağlı bir API anahtarı.",
@@ -187,12 +188,12 @@
   "chatgpt": {
     "title": "ChatGPT planını bağlayın",
     "text": [
-      "Nessie Computer, size ait bir ChatGPT hesabında oturum açabilir ve planını kendi ajanlarınız için kullanabilir. Oturum açma ve OpenAI istekleri bilgisayarınızda kalır. Nessie’nin sunucusu işi zamanlar ve yanıtları bilgisayarın bağlantısı üzerinden alır."
+      "Eğer sizin installed Nessie Computer offers <strong>Ekleyin bir ChatGPT plan</strong>, siz ebilir connect bir ChatGPT hesap siz own for sizin own ajanlar. The sign-içinde ve OpenAI istekler stay üzerinde sizin computer. Hosted Nessie schedules çalışma ve receives replies."
     ],
     "steps": [
       "Nessie Computer’ı açın, ekibinizi seçin ve <strong>Yapay zekâ</strong> sekmesini açın.",
       "<strong>ChatGPT planı ekle</strong> seçeneğini seçin. Bağlantıya tanıyabileceğiniz bir ad verin, örneğin “ChatGPT OR Main” ya da “İş hesabı”.",
-      "<strong>ChatGPT ile oturum aç</strong> seçeneğini seçin. Nessie Computer, 1.0.40 sürümüne kadar önce terminaller ve kodlama araçlarıyla ilgili bir notu onaylamanızı ister. Sonraki sürümler bunu sormaz: plan ile bu araçlar aynı anda kullanılabilir.",
+      "Seçiçinde <strong>Sign içinde ile ChatGPT</strong> ve follow any confirmation shown by sizin installed sürüm.",
       "Tarayıcınız OpenAI oturum açma sayfasını açar. Kullanmak istediğiniz planın bulunduğu hesabı seçin ve oturum açmayı tamamlayın.",
       "Nessie Computer’a dönün. Plan <strong>Oturum açıldı</strong> gösterdiğinde Nessie’de <strong>Ayarlarınız</strong> › <strong>Bağlı hesaplar</strong> › <strong>Yapay zekâ planları</strong> bölümünü açın.",
       "Adını verdiğiniz ChatGPT bağlantısını bulun ve onun <strong>Model</strong> seçimini yapın. Liste, bilgisayarınızda oturum açılmış hesaptan gelir; örneğin Sol, Terra veya Luna yalnızca hesap bunları sunuyorsa görünür."
@@ -208,37 +209,50 @@
   "dictation": {
     "title": "Cihazda İngilizce dikte",
     "text": [
-      "Nessie’nin yerel uygulamasında Admin → Yapay zekâ modelleri → Ses bölümünü açıp ücretsiz İngilizce modelini indirin. Uygulama indirme boyutunu gösterir. Konuşma, kullanım ücreti olmadan cihazınızda işlenir.",
-      "Dikte etmek için mikrofona dokunun. Nessie açık olduğu sürece pencereyi kapatsanız da indirme devam eder. Mac ve Windows’ta bilgisayardaki diğer uygulamalar yerel dikteyi kurulum yapmadan kullanabilir: adresi ve erişim anahtarını yalnızca hesabınızın açabildiği bir dosyadan okurlar. Paylaşımı kapatmak veya yeni anahtar oluşturmak için Ses bölümündeki Diğer uygulamalar kısmını kullanın.",
-      "Kayıt yapmak veya kayıtlı metni kopyalamak için dikte ve geçmişi açın. Telefonda klavye kurulumunu izleyin. Apple cihazlarında geçmiş, iCloud kullanılabiliyorsa eşitlenir; uygulama durumunu gösterir. Silmeler de eşitlenir. Ses hiçbir zaman eşitlenmez.",
-      "Mac ve Windows’ta sol alttaki kullanıcı menüsünü açın → Nessie Dictation. Mac’te menü çubuğundan Nessie → Tools → Dictation yolunu da kullanabilirsiniz. Bağımsız Nessie Dictation uygulaması hesap olmadan da çalışır. Bilgisayarda, Ses bölümünden dikte penceresini açın. Geçmişte arama yapın ve kopyalamak için bir metne tıklayın. Kısayolu, geçmişin saklanmasını veya diğer uygulamalarla paylaşımı değiştirmek için kenar çubuğundaki ayarları açın.",
-      "Bilgisayarda ilk kullanımda genel kısayol için tüm uygulamalarda etkinleştirmeyi veya yalnızca Nessie’yi seçin. Seçimi Dikte → Ayarlar → Genel → Dikteyi tüm uygulamalarda kullan bölümünden değiştirin. Mac’te diğer uygulamalara yazmaya izin vermek için erişilebilirlik ayarlarını açın. Etkinleştirme mikrofonu başlatmaz; izin kayıt sırasında istenir. Bu seçim yalnızca Nessie’de yerleşik dikte için geçerlidir. Bağımsız Nessie Dictation her zaman tüm uygulamalarda çalışır ve açma kapama düğmesi yoktur. Harfsiz kısayol kaydetmek için Değiştir’i seçin, Windows’ta Alt+Shift veya Mac’te Option+Shift tuşlarına basıp ikisini de bırakın.",
-      "Telefondan bilgisayara yazmak için dikte penceresinde Ayarlar → Telefon’u açın ve Telefonu klavye olarak kullan’ı açın. Eşleştirme kodunu göster’i seçip aynı ağdaki bir telefonda Nessie Dictation ile tarayın ya da altı haneli kodu girip telefonun aynı parmak izini gösterdiğini kontrol edin. Her kod iki dakika boyunca bir kez çalışır. Telefonda yazdığınız metin kullandığınız uygulamada görünür; Mac’te önce uygulamaya Erişilebilirlik altında izin verin. Telefonu da aynı yerden kaldırabilirsiniz.",
-      "iOS’ta Ayarlar → Genel → Klavye → Klavyeler bölümünden Nessie Dictation’ı ekleyin ve yerel metin aktarımı için tam erişime izin verin. Nessie’de kayıt yapın, geri dönün ve geçmiş kapalı olsa bile iki dakika içinde metne dokunun. Hiçbir şey otomatik kopyalanmaz. Tam erişim olmadan yazabilirsiniz; parola alanları Apple klavyesini kullanır.",
-      "Her seferinde Nessie’yi yeniden açmadan dikte etmek için klavye kurulumunda mikrofonu beş dakikalığına etkinleştirin ve metin alanına dönün. Klavyeden kaydedin, bitirin ve iptal edin. Mikrofonu her iki ekrandan da kapatabilirsiniz. Dikteler arasındaki ses atılır; süre dolması, kesintiler ve ekranın kilitlenmesi mikrofonu durdurur.",
-      "Bağlantı koparsa veya uygulama kapanırsa, model indirmesi Nessie yeniden açıldığında kaldığı yerden devam eder. Tamamlanan dosyalar kullanılmadan önce doğrulanır.",
-      "Android’de telefonunuzun klavye ayarlarında Nessie Dictation’ı açın ve herhangi bir metin alanında ona geçin. Dikte et’e dokunun, konuşun, ardından Durdur ve ekle’ye dokunun: konuşmanız telefonda yazıya dökülür ve metin Nessie’yi açmadan doğrudan alana eklenir. Geçmiş kapalı değilse her dikte uygulamanın geçmişinde de görünür. Klavye Mikrofona izin ver veya Dikteyi ayarla gösterirse, uygulamada tamamlamak için ona dokunun. Parola alanlarında dikte veya kayıtlı metin gösterilmez."
+      "In native Nessie app, open <strong>yönetici</strong> › <strong>AI models</strong> › <strong>Voice ve audio</strong>. Eğer <strong>Local English dictation</strong> olur kullanılabilir üzerinde sizin device, download its model ve allow microphone erişim when siz first record. Kullanın microphone içinde bir konuşma içiçinde dictate ve review metin before sending.",
+      "On Mac ve Windows builds ile <strong>Nessie Dictation</strong> içinde avatar menu, choose it içiçinde open dictation window. On Mac siz ebilir also look under <strong>Nessie</strong> › <strong>Tools</strong> for <strong>Dictation</strong>. Kullanın bir native app içiçinde set up local dictation şuradan browser.",
+      "Recognition runs üzerinde sizin device. A download continues while app olur open ve resumes when siz reopen it. The app checks dosyalar before making model kullanılabilir."
     ]
   },
   "article": {
-    "caption": "İngilizce bir kayıt düzenlenebilir taslağa dönüşür. Bu yalnızca bir gösterimdir; sayfa mikrofonunuzu kullanmaz.",
-    "limits": "Bir seferde en fazla bir saat olmak üzere, ihtiyacınız olduğu kadar İngilizce dikte edin. En az 8 GB belleği ve 2 GB boş depolama alanı olan 64 bit bir cihaz gerekir. Kayıt cihazınızda kalır. Metni gönderdiğinizde konuşmanın normal kuralları geçerli olur.",
+    "caption": "An English recording becomes bir editable draft.",
+    "limits": "Kontrol edin download size ve device requirements içinde app. Ne siz send follows konuşma’s usual erişim rules.",
     "guide": "Yerel dikteyi ayarlayın",
     "cta": "Nessie’yi indirin"
   },
   "phoneKeyboard": {
-    "title": "Bilgisayar klavyesi",
+    "title": "Dictate into bir metin field üzerinde sizin telefon",
     "text": [
-      "Android’de Nessie Dictation → Computer keyboard ekranını açın. Klavyeyi başlatın, cihazı görünür yapın ve bilgisayarın Bluetooth ayarlarında eşleştirmeyi onaylayın. Burada o bilgisayarı seçin. Bir önizleme dikte edin, kontrol edin ve Type on computer seçeneğini kullanın.",
-      "Caps Lock kapalıyken standart ABD düzenini kullanın. Yalnızca yazdırılabilir ASCII desteklenir; aksanlar, emojiler ve satır sonları reddedilir. Cancel göndermeyi durdurur; Disconnect veya uygulamadan ayrılmak bağlantıyı sonlandırır. Yeniden denemeden önce kısmi metni kontrol edin. PC ve Mac üzerinde fiziksel yazma henüz doğrulanmadı.",
-      "iPhone bir Bluetooth klavye olamaz, bu yüzden bunun yerine Wi‑Fi üzerinden yazar. Bilgisayarda Nessie dikte uygulamasını açın ve bir telefonu eşleştirmeye başlayın. iPhone’da Computer keyboard’u açın ve Scan pairing code veya Enter code by hand seçeneğini seçin: bilgisayarı seçin, parmak izinin eşleştiğini kontrol edin ve 6 haneli kodunu yazın. Konuşmak için büyük tuşu basılı tutun ya da başlatmak için dokunup bitirmek için yeniden dokunun; metin doğrudan bilgisayarda öndeki uygulamaya gider. Forget computer eşleştirmeyi kaldırır."
+      "Eğer sizin installed Nessie app offers <strong>Keyboard setup</strong> içinde Dictation, download model ve allow microphone erişim içinde Nessie first. Açın <strong>Keyboard setup</strong> içiçinde enable keyboard.",
+      "On Android, enable <strong>Nessie Dictation</strong> içinde telefon’s keyboard ayarlar ve select it içinde bir metin field. Tap <strong>Dictate</strong>, speak, then tap <strong>durdur ve insert</strong>. Eğer siz gör <strong>Allow microphone</strong> veya <strong>Set up dictation</strong>, open it içiçinde finish setup içinde Nessie.",
+      "On iPhone, ekle <strong>Nessie Dictation</strong> under <strong>ayarlar</strong> › <strong>General</strong> › <strong>Keyboard</strong> › <strong>Keyboards</strong> ve turn üzerinde <strong>Allow Full erişim</strong> for dictation. Seçiçinde it ile globe key içinde bir normal metin field. Seçiçinde <strong>Dictate içinde Nessie</strong>, record içinde Nessie, then return ve tap transcript within two minutes içiçinde insert it."
     ]
   },
   "dictationAppearance": "Windows ve Mac’te Ayarlarınız → Görünüm → Renkler bölümünden bir tema seçin. Dikte penceresi ve kayıt çubuğu açıkken de güncellenir. iOS veya Android’de Nessie içinden açılan dikte ekranı da aynı temayı kullanır.",
   "dictationLibrary": {
-    "title": "Notlar, sözlük ve modeller",
+    "title": "Notes, Dictionary ve models",
+    "items": [
+      "On Mac veya Windows, open <strong>Notes</strong> › <strong>yeni note</strong> içiçinde transcribe what microphone hears. Seçiçinde <strong>durdur ve save</strong>, then rename veya kopya note. Notes stay üzerinde this computer.",
+      "Açın <strong>Dictionary</strong> ve choose <strong>Ekleyin word</strong>. Enter sizin preferred spelling ve, if needed, spellings dictation usually produces. Dictation ve Notes use those replacements üzerinde this device.",
+      "Under <strong>ayarlar</strong> › <strong>Models</strong>, choose <strong>Sizin languages</strong> ve compare models’ grades. A dash means there olur no measurement. Seçiçinde <strong>Download</strong> for bir compatible model, then <strong>Kullanın</strong>. Phones use English model."
+    ],
     "text": [
-      "Bilgisayarda Notes mikrofon dökümlerini kaydeder: kaydı durdurup notu yeniden adlandırın veya kopyalayın. Notlar bu cihazda kalır. Dictionary eklediğiniz yazımları seçtiğiniz sözcüklerle değiştirir. Settings → Models bölümünde dillerinizi seçin, ölçülen notları karşılaştırın, uyumlu modeli indirip Use seçeneğini seçin. Tire, ölçüm olmadığını belirtir. Katalog otomatik güncellenir. Telefonlarda şu anda İngilizce modeli sunulmaktadır."
+      "Açın dictation window üzerinde Mac veya Windows. Kullanın these tools when they appear içinde sidebar veya under <strong>ayarlar</strong>."
+    ]
+  },
+  "desktopDictation": {
+    "title": "Kullanın dictation içinde other desktop apps",
+    "steps": [
+      "On first use, choose <strong>Enable içinde any app</strong> for global shortcut veya <strong>Yalnızca içinde Nessie</strong>. Değiştirin it later under <strong>ayarlar</strong> › <strong>General</strong> › <strong>Kullanın dictation içinde any app</strong> içinde dictation window.",
+      "On Mac, choose <strong>Açın Accessibility ayarlar</strong> ve allow Nessie içiçinde type into other apps. Eğer recording fails, check microphone erişim içinde sizin system ayarlar.",
+      "Put cursor içinde app siz want içiçinde type içinde ve use shortcut shown içinde Dictation ayarlar. To set bir modifier-only shortcut, choose <strong>Değiştirin</strong>, press Alt+Shift üzerinde Windows veya Option+Shift üzerinde Mac, then release both keys."
+    ],
+    "after": [
+      "Kullanın <strong>History</strong> içiçinde find ve kopya bir transcript. To change how long it’s kept, open <strong>ayarlar</strong>. On supported Apple builds, history screen shows whether metin olur syncing through iCloud. Deletions sync too. Audio stays üzerinde device.",
+      "On Mac ve Windows, compatible local apps ebilir use dictation service. In <strong>Voice ve audio</strong> › <strong>Other apps</strong>, turn erişim off veya make bir yeni key."
+    ],
+    "text": [
+      "Ne zaman siz gör <strong>Enable içinde any app</strong> üzerinde Mac veya Windows, siz ebilir set up dictation içinde app at sizin cursor."
     ]
   }
 }

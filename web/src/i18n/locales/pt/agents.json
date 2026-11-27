@@ -18,7 +18,7 @@
   },
   "access": {
     "title": "Apenas o acesso que lhe der",
-    "text": "Por predefinição, um agente não alcança nada para além das ferramentas do próprio Nessie. Você ativa as apps que pode usar, se pode usar o navegador da equipa, os computadores onde pode trabalhar e se tem um endereço de email. Cada interruptor é guardado quando o carrega, e <strong>Verificar acesso</strong> explica, por palavras simples, o que ele pode alcançar e porquê.",
+    "text": "Por padrão, um agente não acessa nada além das próprias ferramentas do Nessie. Você ativa os aplicativos que ele pode usar, se ele pode usar o navegador da equipe, os computadores nos quais pode trabalhar e se ele terá um endereço de e-mail. Cada opção é salva quando você a ativa. Os administradores do sistema UnlikeOtherAI podem usar <strong>Verificar acesso</strong> para descobrir a que o agente pode chegar e por quê.",
     "figureAlt": "O separador Acesso de um agente, aberto a partir do separador Avançado, com um interruptor para cada ferramenta e app",
     "link": "Veja <guide>escolher o que pode usar</guide> e <browsers>agentes com navegador</browsers>."
   },

@@ -61,7 +61,7 @@
       "Ein kurzes Dokument, das sagt, was Sie verkaufen und was Sie behaupten dürfen: Produkte, was sie leisten und was Sie nicht versprechen. Die Nachrichten des Agenten dürfen nichts sagen, was darin nicht steht.",
       "Das CRM des Teams. Siehe <crm>Kontakte und das CRM</crm>.",
       "Ein E-Mail-Kanal oder eine Telefonnummer in Clients, von der die Nachrichten ausgehen. Siehe <channels>Kundenkanäle</channels>.",
-      "Einen Organisationsinhaber oder Administrator, der die Werkzeuge freigibt, die nur sie freigeben können."
+      "Eine Person, die Agents im ausgewählten Team erstellen darf, eine Kanalverwaltung zum Hinzufügen des Agents und ein Inhaber oder Administrator für eingeschränkte Tools."
     ]
   },
   "hire": {
@@ -71,11 +71,11 @@
     ],
     "steps": [
       "Öffnen Sie <strong>Admin</strong> › <strong>Agent Store</strong> und drücken Sie unter <strong>Von Nessie</strong> auf der Karte <strong>Vertriebsleiter</strong> auf <strong>Einstellen</strong>.",
-      "Arbeiten Sie auf seiner Seite <strong>Erste Schritte</strong> ab: ihn zur Unterhaltung eines Projekts hinzufügen, ihm eine Rolle auf einem Clients-Kanal geben, ihn recherchieren lassen und ihn Kundendatensätze lesen lassen. Jede Zeile öffnet die Stelle, an der das eingestellt wird.",
+      "Arbeiten Sie auf der Seite des Agents den Bereich <strong>Erste Schritte</strong> durch. Fügen Sie ihn zu einer Projektunterhaltung hinzu, weisen Sie ihm eine Rolle in einem Kundenkanal zu und erlauben Sie Recherche sowie den Zugriff auf Kundendatensätze. Einige Zeilen enthalten einen Schalter, andere öffnen die passenden Einstellungen oder nennen die zuständige Person.",
       "Geben Sie ihm dann die Liste in Docs und die Aufgabe, wie in den folgenden Schritten."
     ],
     "after": [
-      "Solange Nessie die Vertriebsmethode nicht veröffentlicht hat, sagt die Karte, dass der Vertriebsleiter noch nicht verfügbar ist, und er lässt sich nicht einstellen. Mehr zum Einstellen und zu jeder Zeile: <hire>Einen Agenten einstellen, den Nessie bereitstellt</hire>."
+      "Wenn die Karte meldet, dass der Sales Director nicht verfügbar ist, erstellen Sie mit dem nächsten Abschnitt einen geteilten Agent. Unter <hire>Von Nessie bereitgestellten Agent hinzufügen</hire> finden Sie die Voraussetzungen."
     ]
   },
   "create": {
@@ -166,12 +166,22 @@
     ],
     "after": [
       "Der Wortlaut ist falsch? <strong>An Agenten zurücksenden…</strong> mit einer Notiz. Der Agent liest sie mit <strong>Read The Outbox</strong> und liefert eine Neufassung, die als <strong>Umgeschrieben</strong> markiert ist.",
-      "Die Belege sind falsch, etwa die falsche Zeile oder das falsche Unternehmen? Eine Neufassung ändert nur Betreff, Text und Begründung, nicht die Belege. Drücken Sie <strong>Überspringen</strong>, sagen Sie dem Agenten, was falsch war, und bitten Sie ihn, einen Ersatz als neue Anfrage vorzubereiten, wobei er in der Begründung nennt, welche Nachricht er ersetzt. Die alte Anfrage hält diese Adresse bereits und nimmt sie nicht ein zweites Mal an. Eine übersprungene Nachricht bleibt unter <strong>Übersprungen</strong>; sie wird beiseitegelegt, nicht gelöscht."
+      "Sind die Belege falsch, etwa die falsche Zeile oder das falsche Unternehmen? Beim Umschreiben werden Betreff, Text und Begründung geändert. Um die Belege zu ersetzen, wählen Sie <strong>Überspringen</strong> und bitten Sie den Agent in einer neuen Anfrage um einen Ersatz. Bitten Sie ihn, die alte Nachricht in der Begründung zu nennen. Die alte Anfrage enthält diese Adresse bereits; der alte Entwurf bleibt unter <strong>Übersprungen</strong>.",
+      "Wenn der Kunde antwortet, öffnen Sie seine Unterhaltung unter <strong>Kunden</strong>, um <followUp>Ihre Nachfassaktion im Outbox vorzubereiten</followUp>."
     ],
     "figure": {
       "alt": "Die Outbox: vorbereitete E-Mails zur Prüfung links, eine geöffnet rechts mit der E-Mail zuerst, dann warum der Agent diese Person gewählt hat, was er gefunden hat und seine Belege.",
       "caption": "Jede vorbereitete Nachricht zeigt die Gründe und Belege des Agenten. Überspringen, An Agenten zurücksenden…, Planen… und E-Mail senden liegen alle bei der Person."
     }
+  },
+  "recovery": {
+    "title": "Wenn der Agent die Aufgabe nicht abschließen kann",
+    "items": [
+      "Kann der Agent die Tabelle nicht öffnen, prüfen Sie, ob das richtige Team ausgewählt ist und der Ordner unter <strong>Agents mit Zugriff</strong> freigegeben wurde. Öffnen Sie auf der Agent-Seite <strong>Erweitert</strong> → <strong>Zugriff</strong> und prüfen Sie, ob <strong>Wissensdatenbank</strong> und <strong>Tabellen</strong> aktiviert sind. Versuchen Sie es dann erneut mit einer Zeile.",
+      "Wenn unter <strong>Erste Schritte</strong> steht, dass die Kanalrolle erneuert werden muss, bitten Sie die Kanalverwaltung, sie zu erneuern. Kann der Agent Kundendatensätze lesen, aber seine Ergebnisse nicht speichern, prüfen Sie, ob die CRM-Tools zum Erstellen und Aktualisieren von Datensätzen aktiviert sind und ob die anfragende Person Zugriff hat.",
+      "Wenn eine E-Mail fertig ist, aber <strong>E-Mail senden</strong> nicht verfügbar ist, bitten Sie eine Person mit Antwortberechtigung im Kanal, sie zu prüfen. Aktivieren Sie bei einem E-Mail-Kanal mit <strong>Nur lesen</strong> die Sendefunktion, bevor Sie es erneut versuchen.",
+      "Prüfen Sie nach einem teilweise abgeschlossenen Durchlauf die gespeicherten CRM-Datensätze und den Outbox, bevor Sie neu starten. Teilen Sie dem Agent mit, welche Zeilen noch offen sind, und verwenden Sie für diese Zeilen erneut die ursprüngliche Anfrage, falls sie noch verfügbar ist."
+    ]
   },
   "learn": {
     "title": "Einmal korrigieren und die Lehre behalten",
@@ -239,7 +249,6 @@
     "title": "Gut zu wissen",
     "items": [
       "Vorbereiten sendet nichts. Jede Person im Team kann die Outbox lesen, aber nur eine Person, die auf diesem Kanal antworten kann, kann ihre Nachrichten senden.",
-      "<strong>Zugriff prüfen</strong> auf dem Tab <strong>Zugriff</strong> des Agenten sagt in einfachen Worten, was er erreichen kann und warum.",
       "Die Recherche des Agenten läuft auf seinem Modell und verbraucht die Credits Ihres Teams, es sei denn, sein Modell läuft auf einem Ihrer Computer: siehe <localModels>KI-Modelle auf Ihren eigenen Computern</localModels>.",
       "Outbox-Nachrichten sind jeweils für eine Person bestimmt. Um dieselbe Nachricht an eine ganze Liste zu senden, nutzen Sie einen Outreach-Stapel: siehe <outreach>Outreach und die Outbox</outreach>.",
       "Der Agent liest die Outbox seiner Kanäle in jeder Liste, auch was gesendet wurde, ob es angekommen ist und ob der Kunde geantwortet hat. Seine geplante Arbeit kann auch Clients lesen, sodass für eine wöchentliche Durchsicht niemand anwesend sein muss. Kundendatensätze werden in geplanter Arbeit als die Person gelesen, die den Zeitplan erstellt hat.",

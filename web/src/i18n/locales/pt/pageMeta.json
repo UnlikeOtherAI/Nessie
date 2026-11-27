@@ -68,9 +68,9 @@
       "summary": "Como trabalhar com o Nessie e os seus agentes, configurá-lo e ligá-lo às ferramentas que já utiliza."
     },
     "installation": {
-      "navLabel": "Instalação",
-      "title": "Instalar o Nessie",
-      "summary": "Execute o Nessie na infraestrutura que escolher, desde uma única máquina até à cloud gerida."
+      "navLabel": "Comece a usar",
+      "title": "Comece a usar o Nessie",
+      "summary": "Inicie sessão no Nessie Cloud, encontre sua equipe ou implante a plataforma Nessie na infraestrutura da sua organização como cliente empresarial."
     },
     "api": {
       "navLabel": "API",
@@ -246,6 +246,11 @@
       "navLabel": "Pessoas",
       "title": "Pessoas na sua equipa",
       "summary": "Veja quem está na sua equipa, convide alguém novo e faça a gestão de todas as pessoas da organização."
+    },
+    "usingNessie": {
+      "title": "Usando o Nessie",
+      "summary": "Encontre seu trabalho, pesquise sua equipe, acompanhe alertas e obtenha ajuda no Nessie.",
+      "navLabel": "Usando o Nessie"
     },
     "yourSettings": {
       "navLabel": "As suas definições",

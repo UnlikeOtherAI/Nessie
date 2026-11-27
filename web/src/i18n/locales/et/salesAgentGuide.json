@@ -61,7 +61,7 @@
       "Lühike dokument, mis ütleb, mida sa müüd ja mida tohib väita: tooted, mida nad teevad, ja mida mitte lubada. Agendi sõnumid ei tohiks öelda midagi, mida selles ei ole.",
       "Meeskonna CRM. Vaata <crm>Kontaktid ja CRM</crm>.",
       "E-posti kanal või telefoninumber Klientides, millelt sõnumid lahkuvad. Vaata <channels>Kliendikanaleid</channels>.",
-      "Organisatsiooni omanik või administraator, kellele anda üle need tööriistad, mida ainult nemad saavad lubada."
+      "Keegi, kes saab valitud meeskonnas agente luua; kanali haldaja agendi lisamiseks; ning omanik või administraator piiratud tööriistade jaoks."
     ]
   },
   "hire": {
@@ -71,11 +71,11 @@
     ],
     "steps": [
       "Ava <strong>Admin</strong> › <strong>Agentide pood</strong> ja riiulil <strong>Nessie pakub</strong> vajuta kaardil <strong>Müügidirektor</strong> nuppu <strong>Palka</strong>.",
-      "Tema lehel käi läbi <strong>Alustamine</strong>: lisa ta projekti vestlusesse, anna talle roll Klientide kanalis, luba tal uuringuid teha ja kliendikirjeid lugeda. Iga rida avab koha, kus see seatakse.",
+      "Tööta selle lehel läbi <strong>Getting started</strong>. Lisa agent projekti vestlusse, anna talle roll Clientsi kanalis ning luba uuringud ja juurdepääs kliendikirjetele. Mõnel real on lüliti. Teised avavad asjakohased seaded või ütlevad, kes saab aidata.",
       "Seejärel anna talle dokumentide loend ja ülesanne, nagu allolevates sammudes."
     ],
     "after": [
-      "Kuni Nessie pole müügimeetodit avaldanud, ütleb kaart, et Müügidirektor pole veel saadaval, ja teda palgata ei saa. Rohkem palkamisest ja igast reast: <hire>Palka agent, keda Nessie pakub</hire>."
+      "Kui kaart ütleb, et Sales Director pole saadaval, loo järgmise jaotise abil jagatud agent. Nõudeid vaata <hire>Nessie pakutava agendi palkamisest</hire>."
     ]
   },
   "create": {
@@ -166,12 +166,22 @@
     ],
     "after": [
       "Sõnad valesti? <strong>Saada tagasi agendile…</strong> koos märkusega. Agent loeb seda käsuga <strong>Read The Outbox</strong> ja tagastab ümberkirjutuse, mis on märgitud <strong>Ümber kirjutatud</strong>.",
-      "Tõend valesti, näiteks vale rida või vale ettevõte? Ümberkirjutus muudab ainult teemat, teksti ja põhjust, mitte tõendit. Vajuta <strong>Jäta vahele</strong>, ütle agendile, mis oli valesti, ja palu tal valmistada asendus uue taotlusena, märkides oma põhjenduses, millist sõnumit see asendab. Vana taotlus hoiab juba seda aadressi ega võta seda kaks korda vastu. Vahele jäetud sõnum jääb jaotisse <strong>Vahele jäetud</strong>; see on kõrvale pandud, mitte kustutatud."
+      "Kas tõendus on vale, näiteks vale rida või ettevõte? Ümberkirjutus muudab teemat, teksti ja põhjust. Tõenduse asendamiseks vajuta <strong>Skip</strong> ja palu agendilt uue päringuga asendust. Palu tal põhjuses vana sõnum nimetada. Vana päring hoiab seda aadressi juba alles ja vana mustand jääb jaotisesse <strong>Skipped</strong>.",
+      "Kui klient vastab, ava tema vestlus jaotises <strong>Clients</strong>, et <followUp>valmistada järelvastus Outboxis ette</followUp>."
     ],
     "figure": {
       "alt": "Väljuv kast: ettevalmistatud e-kirjad ülevaatamiseks vasakul, üks avatud paremal, kus on kõigepealt e-kiri, seejärel põhjus, miks agent just selle inimese valis, mida ta leidis ja tõendid.",
       "caption": "Iga ettevalmistatud sõnum näitab agendi põhjuseid ja tõendeid. Jäta vahele, Saada tagasi agendile…, Ajasta… ja Saada e-kiri on kõik inimese otsused."
     }
+  },
+  "recovery": {
+    "title": "Kui agent ei saa lõpetada",
+    "items": [
+      "Kui agent ei saa arvutustabelit avada, kontrolli, et valisid õige meeskonna ja jagasid selle kausta valikus <strong>Agents with access</strong>. Agendi lehel ava <strong>Advanced</strong> → <strong>Access</strong> ja kontrolli, et <strong>Knowledge base</strong> ja <strong>Spreadsheets</strong> oleks sisse lülitatud. Proovi siis uuesti üht rida.",
+      "Kui <strong>Getting started</strong> ütleb, et kanali roll vajab uuendamist, palu kanali haldajal seda uuendada. Kui agent saab kliendikirjeid lugeda, kuid ei saa leide salvestada, kontrolli CRM-i tööriistu kirjete loomiseks ja muutmiseks ning päringu esitanud inimese juurdepääsu.",
+      "Kui e-kiri on valmis, kuid <strong>Send email</strong> pole saadaval, palu kanalil vastata saaval inimesel see üle vaadata. <strong>Read only</strong>-e-postikanali puhul aktiveeri saatmine enne uut katset.",
+      "Pärast osalist käivitust kontrolli enne taaskäivitamist salvestatud CRM-kirjeid ja Outboxi. Ütle agendile, millised read on veel lõpetamata, ja kasuta nende puhul algset päringut uuesti, kui see on veel saadaval."
+    ]
   },
   "learn": {
     "title": "Paranda üks kord ja hoia õppetund",
@@ -239,7 +249,6 @@
     "title": "Hea teada",
     "items": [
       "Ettevalmistamine ei saada midagi. Väljuvat kasti saavad lugeda kõik meeskonnas, kuid selle sõnumeid saab saata ainult inimene, kes saab selles kanalis vastata.",
-      "Agendi vahekaardil <strong>Ligipääs</strong> olev <strong>Kontrolli ligipääsu</strong> ütleb lihtsate sõnadega, mida ta ulatub ja miks.",
       "Agendi uurimine töötab tema mudelil ja kasutab sinu meeskonna krediite, välja arvatud juhul, kui tema mudel töötab sinu arvutis: vaata <localModels>tehisintellekti mudelid oma arvutites</localModels>.",
       "Väljuva kasti sõnumid on igaühele eraldi. Sama sõnumi saatmiseks kogu nimekirjale kasuta väljuvat partiid: vaata <outreach>Väljuvad sõnumid ja väljuv kast</outreach>.",
       "Agent loeb oma kanalite väljuvat kasti igas loendis, sealhulgas seda, mis on saadetud, kas see jõudis kohale ja kas klient vastas. Tema ajastatud töö saab lugeda ka Kliente, nii et iganädalane ülevaatus ei vaja kedagi kohale. Ajastatud töös loetakse kliendikirjeid ajakava loonud inimesena.",

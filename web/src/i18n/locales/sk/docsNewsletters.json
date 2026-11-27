@@ -19,7 +19,7 @@
     "title": "Predtým, než začnete",
     "items": [
       "Poštová schránka tímu, z ktorej sa odosiela, pripojená pod <strong>Admin</strong> › <strong>E-mailové adresy</strong>. Odpovede sa vracajú do nej.",
-      "Zoznam kontaktov. Pozri <lists>Kontakty a CRM</lists>.",
+      "Zoznam kontaktov vo vybranom tíme. Pozrite si <lists>Kontakty a CRM</lists>. Pred naplánovaním kampane skontrolujte, či môžete čítať príjemcov a odosielať zo schránky.",
       "Vašu poštovú adresu pod <strong>Newsletter</strong> › <strong>Nastavenia</strong> › <strong>Odosielanie</strong>. Vytlačí sa v pätičke každého e-mailu."
     ]
   },
@@ -135,6 +135,17 @@
       "Stlačte <strong>Vybrať obrázok</strong> pri akomkoľvek bloku, ktorý ho má. <strong>Vaše obrázky</strong> zobrazia priečinok obrázkov tímu, kde <strong>Nahrať</strong> pridá nový. <strong>Obrázky Nessie</strong> sú stockové obrázky, ktoré môžete používať, zoskupené podľa <strong>Odvetvia</strong>."
     ]
   },
+  "resume": {
+    "title": "Obnovte pozastavenú kampaň",
+    "steps": [
+      "Otvorte kampaň v časti <strong>Bulletin</strong> › <strong>Kampane</strong>. Ak poskytovateľ požiadal o pozastavenie, správa zobrazí, kedy sa Nessie pokúsi znova. Ak schránku treba znova pripojiť, skontrolujte ju v časti <strong>Správa</strong> › <strong>E-mailové adresy</strong>.",
+      "Ak správa oznámi, že pôvodné povolenie na odoslanie už nie je dostupné, stlačte <strong>Obnoviť</strong>. Potrebujete prístup k zostávajúcim príjemcom a povolenie odosielať z pôvodnej schránky.",
+      "V časti <strong>Obnoviť odosielanie</strong> skontrolujte e-mail, odosielateľa a počet zostávajúcich príjemcov a potom stlačte <strong>Potvrdiť a pokračovať</strong>. Ak kontrola vyprší, potvrďte ju znova. Ak kontrola prístupu zlyhá, v prípade potreby sa znova prihláste, skontrolujte prístup k zoznamu a schránke a skúste to znova."
+    ],
+    "after": [
+      "Kampaň pokračuje s rovnakým e-mailom. E-maily už odoslané alebo s neznámym výsledkom doručenia sa z opakovania vylúčia."
+    ]
+  },
   "report": {
     "title": "Pozrite si, ako kampaň dopadla",
     "text": [
@@ -162,6 +173,17 @@
     ],
     "after": [
       "Každé prihlásenie sa pred započítaním potvrdí e-mailom, takže nikoho nepridá niekto, kto zadá jeho adresu. Karta <strong>Prihlásenia</strong> ukazuje každé z nich, označuje jednorazové alebo podozrivé a môže potvrdzovací e-mail poslať znova."
+    ]
+  },
+  "subscriberAlerts": {
+    "title": "Dostávajte upozornenia na nových odberateľov",
+    "steps": [
+      "Otvorte <strong>Klienti</strong> › <strong>Bulletin</strong> › <strong>Nastavenia</strong> a nájdite <strong>Upozornenia na nových odberateľov</strong>.",
+      "V časti <strong>Informovať ma cez</strong> vyberte <strong>Správa v Nessie</strong>, <strong>E-mail</strong> alebo <strong>Neupozorňovať ma</strong>. Toto je vaša preferencia pre vybraný tím. Upozornenia započítajú ľudí po potvrdení ich adresy.",
+      "Pomocou možnosti <strong>Ako často</strong> vyberte jednotlivé upozornenia alebo súhrn. Pri správe v Nessie použite <strong>Správa od</strong> a vyberte svojho Osobného asistenta alebo iného agenta, s ktorým môžete v tomto tíme chatovať."
+    ],
+    "after": [
+      "Ak vybraný agent prestane byť dostupný, vyberte dostupného agenta a obnovte správy. E-mailové upozornenia čakajú na pripojenú tímovú schránku a po jej sprístupnení sa obnovia automaticky."
     ]
   },
   "contact": {
@@ -193,7 +215,7 @@
       },
       {
         "term": "Pozastavené",
-        "meaning": "Váš poskytovateľ pošty si vyžiadal pozastavenie, alebo poštová schránka nebola dostupná. Stránka hovorí, kedy pokračuje."
+        "meaning": "Správa uvádza dôvod a zobrazuje buď čas opakovania, alebo akciu, ktorú musíte vykonať."
       },
       {
         "term": "Vynechané",

@@ -69,7 +69,6 @@
     "after": [
       "Uspořádání se uloží na konci každého tažení nebo změny velikosti: řádek pod nadpisem ukáže <strong>Ukládání…</strong>, pak <strong>Uloženo</strong>. <strong>Hotovo</strong> jen ukončí úpravy, takže není co ukládat ani zahazovat. Pokud dashboard mezitím změnil někdo jiný, řádek říká <strong>Před chvílí upravil někdo jiný</strong> a dashboard se znovu načte s jeho změnou.",
       "Dashboard si drží zvláštní uspořádání pro široké, střední a telefonní šířky obrazovky. Upravujete to, které zrovna vidíte.",
-      "Tlačítko <strong>Historie</strong> otevře <strong>Verze</strong>, seznam změn dashboardu: kdy která vznikla, co se změnilo a zda ji udělal agent. Jedno posezení při přeskupování se počítá jako jedna verze. Seznam je záznam; není v něm ovládací prvek pro návrat k starší verzi.",
       "Dashboard otevřený vedle konverzace se uspořádává stejně, s tlačítky <strong>Upravit rozložení</strong> a <strong>Hotovo</strong>."
     ]
   },
@@ -141,8 +140,7 @@
       "Dashboard patří jednomu projektu. Členové projektu a vlastníci a správci organizace ho mohou otevřít i jeho konverzaci. Nikdo v jiném týmu ho nevidí.",
       "Měnit dashboard mohou ten, kdo ho vytvořil, a vlastníci a správci organizace.",
       "Když je projekt archivován, jeho dashboardy lze stále číst, ale nikdo je nemůže upravovat a drží data, která měly, dokud se projekt neobnoví.",
-      "Dashboard se skládá jen z osmi druhů widgetů. Nemůže spouštět vlastní kód, načíst do sebe jiný web ani si převzít vlastní barvy a styl; barvy pocházejí ze sady Nessie.",
-      "Chcete-li dashboard smazat, zvolte <strong>Upravit</strong>, pak <strong>Smazat dashboard</strong> a potvrďte. Tím se trvale smaže dashboard, jeho sdílená konverzace a jeho naplánované aktualizace. Tlačítko je tu jen pro lidi, kteří ho smějí smazat."
+      "Dashboard se skládá jen z osmi druhů widgetů. Nemůže spouštět vlastní kód, načíst do sebe jiný web ani si převzít vlastní barvy a styl; barvy pocházejí ze sady Nessie."
     ]
   },
   "figures": {
@@ -154,5 +152,25 @@
       "alt": "Stejný dashboard Reliability v telefonu, v jednom sloupci: poznámka, pak číselné karty pro události chyb a pády, každá s křivkou trendu, a pro otevřené problémy a vydání s chybami.",
       "caption": "V telefonu se widgety skládají pod sebe v jednom sloupci."
     }
+  },
+  "versions": {
+    "title": "Zjistěte, co se na panelu změnilo",
+    "steps": [
+      "Otevřete panel a zvolte <strong>Historie</strong>.",
+      "V části <strong>Verze</strong> zkontrolujte, kdy se panel změnil, co se změnilo a zda změnu provedl agent."
+    ],
+    "after": [
+      "Jedno přesouvání nebo změna velikosti widgetů v jedné relaci se zobrazí jako jedna verze. Chcete-li rozložení změnit znovu, použijte <strong>Upravit</strong>."
+    ]
+  },
+  "deleteDashboard": {
+    "title": "Smažte panel",
+    "steps": [
+      "Otevřete panel a zvolte <strong>Upravit</strong>.",
+      "Zvolte <strong>Smazat panel</strong> a potvrďte akci."
+    ],
+    "after": [
+      "Tuto akci uvidí jen lidé s oprávněním panel smazat. Smazáním se trvale odstraní panel, jeho sdílená konverzace i naplánované aktualizace."
+    ]
   }
 }

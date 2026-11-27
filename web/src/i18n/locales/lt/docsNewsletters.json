@@ -19,7 +19,7 @@
     "title": "Prieš pradedant",
     "items": [
       "Komandos pašto dėžutė, iš kurios siųsti, prijungta skiltyje <strong>Administravimas</strong> › <strong>El. pašto adresai</strong>. Atsakymai grįžta į ją.",
-      "Kontaktų sąrašas. Žr. <lists>Kontaktai ir CRM</lists>.",
+      "Pasirinktos komandos kontaktų sąrašas. Žr. <lists>Kontaktai ir CRM</lists>. Prieš suplanuodami kampaniją patikrinkite, ar galite skaityti gavėjus ir siųsti iš pašto dėžutės.",
       "Jūsų pašto adresas skiltyje <strong>Naujienlaiškis</strong> › <strong>Nustatymai</strong> › <strong>Siuntimas</strong>. Jis spausdinamas kiekvieno laiško poraštėje."
     ]
   },
@@ -135,6 +135,17 @@
       "Paspauskite <strong>Pasirinkti paveikslėlį</strong> bet kuriame bloke, kuris jį turi. <strong>Jūsų paveikslėliai</strong> rodo komandos paveikslėlių aplanką, kur <strong>Įkelti</strong> prideda naują. <strong>Nessie paveikslėliai</strong> — tai stokiniai paveikslėliai, kuriuos galite naudoti, sugrupuoti pagal <strong>Sritį</strong>."
     ]
   },
+  "resume": {
+    "title": "Tęskite pristabdytą kampaniją",
+    "steps": [
+      "Atidarykite kampaniją skiltyje <strong>Naujienlaiškis</strong> › <strong>Kampanijos</strong>. Jei teikėjas paprašė pristabdyti, ataskaitoje rodoma, kada Nessie bandys dar kartą. Jei pašto dėžutę reikia prijungti iš naujo, patikrinkite ją skiltyje <strong>Administravimas</strong> › <strong>El. pašto adresai</strong>.",
+      "Jei ataskaitoje rašoma, kad pradinio siuntimo leidimo nebėra, paspauskite <strong>Tęsti</strong>. Jums reikia prieigos prie likusių gavėjų ir leidimo siųsti iš pradinės pašto dėžutės.",
+      "Skiltyje <strong>Tęsti siuntimą</strong> patikrinkite el. laišką, siuntėją ir likusių gavėjų skaičių, tada paspauskite <strong>Patvirtinti ir tęsti</strong>. Jei peržiūros laikas baigiasi, patvirtinkite dar kartą. Jei prieigos patikra nepavyksta, jei reikia, prisijunkite dar kartą, patikrinkite prieigą prie sąrašo ir pašto dėžutės bei kartokite."
+    ],
+    "after": [
+      "Kampanija tęsiama su tuo pačiu el. laišku. Jau išsiųsti laiškai arba laiškai, kurių pristatymo rezultatas nežinomas, į pakartotinį siuntimą neįtraukiami."
+    ]
+  },
   "report": {
     "title": "Pažiūrėkite, kaip sekėsi kampanijai",
     "text": [
@@ -162,6 +173,17 @@
     ],
     "after": [
       "Kiekviena prenumerata patvirtinama el. paštu, kol ji įskaitoma, todėl niekas nepridedamas dėl to, kad kas nors kitas įvedė jo adresą. Skirtuke <strong>Prenumeratos</strong> rodoma kiekviena, pažymimos abejotinos ar įtartinos, ir patvirtinimą galima išsiųsti iš naujo."
+    ]
+  },
+  "subscriberAlerts": {
+    "title": "Gaukite įspėjimus apie naujus prenumeratorius",
+    "steps": [
+      "Atidarykite <strong>Klientai</strong> › <strong>Naujienlaiškis</strong> › <strong>Nustatymai</strong> ir raskite <strong>Naujų prenumeratorių įspėjimai</strong>.",
+      "Skiltyje <strong>Pranešti man per</strong> pasirinkite <strong>Žinutė Nessie</strong>, <strong>El. paštas</strong> arba <strong>Neįspėti manęs</strong>. Tai jūsų pasirinkimas pasirinktai komandai. Įspėjimai skaičiuoja žmones po to, kai jie patvirtina savo adresą.",
+      "Naudokite <strong>Kaip dažnai</strong>, kad pasirinktumėte individualius įspėjimus arba suvestinę. Jei norite žinutės Nessie, naudokite <strong>Žinutė iš</strong> ir pasirinkite savo Asmeninį asistentą ar kitą agentą, su kuriuo galite kalbėtis šioje komandoje."
+    ],
+    "after": [
+      "Jei pasirinktas agentas tampa nepasiekiamas, pasirinkite pasiekiamą agentą žinutėms tęsti. El. pašto įspėjimai laukia prijungtos komandos pašto dėžutės ir automatiškai tęsiami, kai ji tampa pasiekiama."
     ]
   },
   "contact": {
@@ -193,7 +215,7 @@
       },
       {
         "term": "Pristabdyta",
-        "meaning": "Jūsų pašto teikėjas paprašė pristabdyti arba pašto dėžutės nepavyko pasiekti. Puslapis parodo, kada tęsiama."
+        "meaning": "Ataskaitoje pateikiama priežastis ir nurodomas bandymo laikas arba veiksmas, kurį reikia atlikti."
       },
       {
         "term": "Praleista",

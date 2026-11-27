@@ -1,0 +1,48 @@
+{
+  "sections": {
+    "navigation": {
+      "title": "Tájékozódás a Nessie-ben",
+      "text": [
+        "Amikor megnyitod a csapatod Nessie-címét, a <strong>Csatornák</strong> részen indulsz. Számítógépen a bal oldali navigációval, telefonon az alsó fülekkel válthatsz a területek között. Telefonos böngészőben nézd meg a <strong>Továbbiak</strong> részt, ha egy fül nem látható.",
+        "Térj vissza a <strong>Csatornák</strong> részhez egy <conversations>beszélgetés folytatásához</conversations>, nyisd meg a <strong>Projektek</strong> részt egy <projects>projekt megkereséséhez</projects>, vagy a <strong>Dokumentumok</strong> részt egy <documents>fájl megkereséséhez</documents>.",
+        "A <strong>Legutóbbi csatornák</strong> segítségével visszaugorhatsz egy korábban meglátogatott beszélgetéshez. Számítógépen a felső sáv <strong>Vissza</strong> és <strong>Előre</strong> gombjával követheted újra, merre jártál."
+      ]
+    },
+    "search": {
+      "title": "Keresés a csapatodban",
+      "steps": [
+        "Nyisd meg a <strong>Keresés</strong> lehetőséget. Számítógépen használd a felső sávot, vagy nyomd meg a <strong>Ctrl+K</strong> billentyűt (<strong>⌘K</strong> Macen), amikor a keresőmező látható. Telefonos böngészőben az alsó navigációban használd a <strong>Keresés</strong> lehetőséget.",
+        "Írj be legalább két karaktert. A <strong>Teljes szöveg</strong> lehetőséget akkor használd, ha ismered a keresendő szavakat. A <strong>Szemantikus</strong> lehetőség megtartja ezeket a találatokat, és ahol elérhető, jelentés alapján is megtalálja az üzeneteket, jegyeket, dokumentumokat és emlékeket.",
+        "Válassz ki egy találatot a megnyitásához. A felső sáv találatai közül a teljes keresési oldal megnyitásához válaszd az <strong>Összes találat megtekintése</strong> lehetőséget."
+      ],
+      "after": [
+        "A keresés a kiválasztott csapatban fut. Ha valamit egy másik csapatban keresel, válts arra a csapatra, és keress újra."
+      ]
+    },
+    "alerts": {
+      "title": "Riasztások áttekintése",
+      "text": [
+        "A <strong>Riasztások</strong> harangja megmutatja, mi igényel figyelmet, például említéseket, meghívókat és jóváhagyási kéréseket. Számítógépen válaszd ki a felső sávban a legutóbbi riasztások megtekintéséhez, majd a teljes listához válaszd az <strong>Összes megjelenítése</strong> lehetőséget. Telefonon lépj a <strong>Csatornák</strong> részbe, és koppints a fejlécben lévő harangra a lista megnyitásához."
+      ],
+      "items": [
+        "Nyiss meg egy riasztást az olvasottként jelöléséhez és a hivatkozott elem megnyitásához.",
+        "A <strong>Riasztások</strong> oldalon válaszd a <strong>Csak olvasatlan</strong> lehetőséget a hátralévők megtekintéséhez. Az olvasatlan riasztások együttes törléséhez válaszd az <strong>Összes megjelölése olvasottként</strong> lehetőséget."
+      ],
+      "after": [
+        "Olvasatlan beszélgetésekhez és válaszokhoz nyisd meg az <strong>Olvasatlan üzenetek</strong> vagy a <strong>Szálak</strong> részt a <strong>Csatornák</strong> alatt. Ezekhez a vezérlőkhöz lásd a <conversations>beszélgetések olvasása és kezelése</conversations> útmutatót, az értesítési beállításokhoz pedig a <settings>Saját beállítások</settings> részt."
+      ]
+    },
+    "teams": {
+      "title": "Váltás másik csapatra",
+      "text": [
+        "Válaszd ki az aktuális csapatod ikonját vagy nevét a <strong>Csapatváltás</strong> megnyitásához. Válaszd ki, melyik csapatban szeretnél dolgozni. Pipa jelöli az aktuális csapatot. Ha a Nessie új bejelentkezést kér, vagy a csapat nem nyílik meg, lásd a <switching>Csapatváltás</switching> útmutatót."
+      ]
+    },
+    "help": {
+      "title": "Segítség keresése vagy visszajelzés küldése",
+      "text": [
+        "A feladat lépéseinek megkereséséhez keress a <docs>Nessie-dokumentációban</docs>. Probléma jelentéséhez vagy fejlesztési javaslathoz nyisd meg a fiókmenüt, és válaszd a <strong>Visszajelzés küldése</strong> lehetőséget. Telefonon a fiókmenüt a <strong>Csatornák</strong> tetején találod."
+      ]
+    }
+  }
+}

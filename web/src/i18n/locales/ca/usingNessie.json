@@ -1,0 +1,48 @@
+{
+  "sections": {
+    "navigation": {
+      "title": "Mou-te per Nessie",
+      "text": [
+        "Quan obres l’adreça de Nessie del teu equip, comences a <strong>Canals</strong>. Fes servir la navegació de l’esquerra en un ordinador, o les pestanyes de la part inferior en un telèfon, per moure’t entre les àrees. En un navegador del telèfon, comprova <strong>Més</strong> si una pestanya queda fora de vista.",
+        "Torna a <strong>Canals</strong> per <conversations>reprendre una conversa</conversations>, obre <strong>Projectes</strong> per <projects>trobar un projecte</projects> o obre <strong>Documents</strong> per <documents>trobar un fitxer</documents>.",
+        "Fes servir <strong>Canals recents</strong> per tornar ràpidament a una conversa que has visitat. En un ordinador, fes servir <strong>Enrere</strong> i <strong>Endavant</strong> a la barra superior per recórrer els llocs on has estat."
+      ]
+    },
+    "search": {
+      "title": "Cerca al teu equip",
+      "steps": [
+        "Obre <strong>Cerca</strong>. En un ordinador, fes servir la barra superior o prem <strong>Ctrl+K</strong> (<strong>⌘K</strong> al Mac) quan el camp de cerca sigui visible. En un navegador del telèfon, fes servir <strong>Cerca</strong> a la navegació inferior.",
+        "Introdueix almenys dos caràcters. Fes servir <strong>Text complet</strong> quan sàpigues quines paraules busques. Tria <strong>Semàntica</strong> per mantenir aquestes coincidències i trobar també missatges, tiquets, documents i memòries pel significat quan estigui disponible.",
+        "Selecciona un resultat per obrir-lo. Als resultats de la barra superior, tria <strong>Veure tots els resultats</strong> per obrir la pàgina de cerca completa."
+      ],
+      "after": [
+        "La cerca s’executa a l’equip seleccionat. Si busques alguna cosa en un altre equip, canvia a aquell equip i torna a cercar."
+      ]
+    },
+    "alerts": {
+      "title": "Posa’t al dia dels avisos",
+      "text": [
+        "La campana d’<strong>Avisos</strong> mostra el que necessita la teva atenció, com ara mencions, invitacions i peticions d’aprovació. En un ordinador, selecciona-la a la barra superior per veure els avisos recents i tria <strong>Mostra-ho tot</strong> per consultar la llista completa. Al telèfon, ves a <strong>Canals</strong> i toca la campana de la capçalera per obrir la llista."
+      ],
+      "items": [
+        "Obre un avís per marcar-lo com a llegit i anar a l’element al qual fa referència.",
+        "Tria <strong>Només no llegits</strong> a la pàgina <strong>Avisos</strong> per veure què queda. Tria <strong>Marca-ho tot com a llegit</strong> per esborrar junts els avisos no llegits."
+      ],
+      "after": [
+        "Per als missatges i les respostes no llegits, obre <strong>Missatges no llegits</strong> o <strong>Fils</strong> a <strong>Canals</strong>. Consulta <conversations>llegir i gestionar converses</conversations> per a aquests controls, o <settings>La teva configuració</settings> per a les preferències de notificació."
+      ]
+    },
+    "teams": {
+      "title": "Canvia a un altre equip",
+      "text": [
+        "Selecciona la icona o el nom del teu equip actual per obrir <strong>Canvia d’equip</strong>. Tria l’equip on vols treballar. Una marca indica l’equip actual. Si Nessie et demana que tornis a iniciar sessió o l’equip no s’obre, consulta <switching>Canviar d’equip</switching>."
+      ]
+    },
+    "help": {
+      "title": "Troba ajuda o envia comentaris",
+      "text": [
+        "Cerca als <docs>documents de Nessie</docs> els passos per fer una tasca. Per comunicar un problema o suggerir una millora, obre el menú del compte i tria <strong>Envia comentaris</strong>. Al telèfon, troba el menú del compte a la part superior de <strong>Canals</strong>."
+      ]
+    }
+  }
+}

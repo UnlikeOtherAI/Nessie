@@ -1,7 +1,7 @@
 {
   "needs": {
-    "heading": "Kaj potrebujete, preden začnete",
-    "intro": "Ta vodnik je namenjen poslovnim strankam, ki namestijo platformo Nessie na infrastrukturo svoje organizacije. Če želite, da agenti delajo na vašem lastnem računalniku, namesto tega <computers>namestite Nessie Computer</computers> in ga povežite s svojo ekipo. Namestitve za podjetja potrebujejo naslednje storitve. Če želite namestitev postaviti z našo podporo, pišite na <email/>.",
+    "heading": "Gostujte platformo na poslovni infrastrukturi",
+    "intro": "Poslovne stranke lahko platformo Nessie namestijo na infrastrukturo svoje organizacije. Za pomoč pri namestitvi pišite na <email/>. Če želite agentom omogočiti delo na svojem računalniku, <computers>namestite Nessie Computer</computers> in ga povežite s svojo ekipo.",
     "items": [
       "<strong>PostgreSQL s <code>pgvector</code>.</strong> Ni neobvezno in ni nadomestljivo – migracije izvedejo <code>CREATE EXTENSION vector</code> in ustvarijo stolpce <code>vector(1024)</code>. Produkcija uporablja <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 in pnpm.</strong> Vsaka Dockerfile datoteka v <code>infrastructure/docker/</code> gradi na <code>node:22-slim</code>, repozitorij pa v korenski datoteki <code>package.json</code> pripne upravitelja paketov (<code>pnpm@10.22.0</code>).",
@@ -94,12 +94,13 @@
   "signIn": {
     "mobileLaunch": "Ko odprete Nessie na telefonu ali tablici, se med zagonom aplikacije prikaže ilustracija s trakovi. V iPhonu se seja samodejno obnovi, ko odprete kanale. Če se morate znova prijaviti, aplikacija odpre prijavni zaslon. Vsi zavihki uporabljajo isto prijavo. Na vrhu izberite ekipo, da jo zamenjate v celotni aplikaciji. Ko v eni napravi spremenite temo ali način osredotočenosti, je sprememba vidna tudi v drugih napravah, v katere ste prijavljeni.",
     "heading": "Prijava",
-    "intro": "Nessie overja osebe prek UnlikeOtherAI, ki upravlja tudi strukturo organizacij in ekip. Stran za prijavo na skrbniški plošči prikazuje en gumb »Prijava / Registracija«. Če vas Nessie ob odprtju na telefonu pozove k prijavi, uporabite svoj obstoječi račun.",
+    "intro": "V telefonu ali tabličnem računalniku uporabite isti račun UnlikeOtherAI, ki ga uporabljate z Nessie Cloud v brskalniku.",
     "flow": "Integracija je tok konfiguracijskega JWT, ne standardni OIDC: API na <code>GET /api/auth/sso/config</code> streže podpisan dokument konfiguracije RS256, ustrezen JWKS pa na <code>GET /.well-known/jwks.json</code>, oboje na gostitelju API. Vzpostavitev je enkraten zaporedje – ustvarite par ključev RSA-2048 in nastavite <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> in <code>UOA_CONTACT_EMAIL</code>; enkrat kliknite gumb, ki sproži zahtevo za integracijo; jo odobrite, kar pošlje enkratno povezavo na kontaktni naslov s skrivnostjo odjemalca; nato nastavite <code>UOA_CLIENT_SECRET</code> in znova zaženite API. Vrednost <code>kid</code> mora biti edinstvena za vsako domeno.",
     "iphoneDuo": "Odprite in zavrtite iPhone Duo, da boste lahko Nessie uporabljali v pokončnem ali ležečem položaju. Zunanji zaslon ostane v pokončnem položaju. Vsi razpoložljivi razdelki so na obeh zaslonih v stranski vrstici.",
     "switchHeading": "Preklapljanje med ekipami",
     "switchSteps": "V Nessie izberite ikono ekipe in nato ekipo s seznama. Ko zamenjate ekipo, Nessie uporabi vašo trenutno prijavo. Če ekipa zahteva novo prijavo, Nessie odpre stran za prijavo. Trenutna ekipa je označena s kljukico.",
-    "switchRecovery": "Pred prijavo ali ponovnim poskusom počakajte, da vrstica napredka izgine. Če se pojavi napaka povezave, počakajte in poskusite znova odpreti ekipo. Znova se prijavite le, ko vas Nessie k temu pozove. Če ekipa ni na voljo, prosite skrbnika organizacije, naj preveri vaš dostop."
+    "switchRecovery": "Pred prijavo ali ponovnim poskusom počakajte, da vrstica napredka izgine. Če se pojavi napaka povezave, počakajte in poskusite znova odpreti ekipo. Znova se prijavite le, ko vas Nessie k temu pozove. Če ekipa ni na voljo, prosite skrbnika organizacije, naj preveri vaš dostop.",
+    "enterpriseHeading": "Nastavite enotno prijavo UnlikeOtherAI"
   },
   "domain": {
     "heading": "Postavitev za domeno, s TLS",
@@ -136,5 +137,25 @@
     "cloud": "Za upravljani oblak repozitorij vsebuje drevo Terraform v <code>infrastructure/terraform/</code>, ki cilja Google Cloud: API kot storitev Cloud Run z najmanj eno instanco – ima trajen odjemalec Postgres <code>LISTEN</code> in izvaja vzdrževalne preglede, zato bi ga skaliranje na nič ustavilo dostavo v realnem času – worker kot bazen delavcev Cloud Run, ker ne veže vrat in Storitev nikoli ne bi postala pripravljena, opravilo za migracijo, ki pogojuje vsako izdajo, Cloud SQL za PostgreSQL 17 ter vedro GCS, do katerega se dostopa prek zaledja, združljivega s S3.",
     "unwalked": "<strong>Ta pot je napisana, ne preizkušena.</strong> Repozitorij to pove jasno, to pove tudi ta stran: zanjo ne obstaja noben projekt Google Cloud, v drevesu nič ni bilo načrtovano ali uveljavljeno proti pravemu projektu, pot nalaganja v več delih v GCS ni preizkušena proti pravemu vedru, vrsta vira bazena delavcev ni potrjena, število posrednih skokov zaupanja vredno posrednika v njem pa je zasedena vrednost, ki jo je treba izmeriti, ne meritev. Skrbniška plošča in javno spletno mesto tam sploh nista modelirana. Obravnavajte jo kot izhodišče, ki ga preverite, ne kot podprto namestitev.",
     "dataPage": "Kje živijo podatki namestitve, kaj programska oprema hrani in kaj namenoma ne, je ločena stran: <eu>Narejeno v EU in kje so vaši podatki</eu>."
+  },
+  "hosted": {
+    "title": "Začnite z Nessie Cloud",
+    "text": [
+      "Nessie Cloud uporabljajte v brskalniku. Če vas je nekdo povabil v obstoječo ekipo, začnite z njegovim povabilom."
+    ],
+    "steps": [
+      "Na spletnem mestu Nessie izberite <signIn><strong>Prijava</strong></signIn> ali odprite svoje povabilo.",
+      "Prijavite se prek UnlikeOtherAI. Če ste bili povabljeni, uporabite račun, ki se ujema s povabilom.",
+      "Odprite ekipo, v kateri želite delati. Z ikono ekipe preverite, katera ekipa je izbrana."
+    ],
+    "after": [
+      "Če želite v Nessie začeti ločeno organizacijo, odprite meni ekipe in izberite <strong>Dodaj ekipo ali družino</strong>. Izberite <strong>Nova organizacija</strong>, izpolnite podrobnosti in izberite <strong>Ustvari organizacijo</strong>. <people>Vodnik za ljudi</people> razlaga, kako povabiti člane ekipe."
+    ]
+  },
+  "hostedRecovery": {
+    "title": "Poiščite ekipo, v katero ste bili povabljeni",
+    "text": [
+      "Če po prijavi ekipe ne vidite, preverite, ali ste uporabili povabljeni račun, in znova odprite izvirno povabilo. Če še vedno ne morete vstopiti, prosite osebo, ki vas je povabila, naj preveri naslov in vaš dostop do ekipe."
+    ]
   }
 }

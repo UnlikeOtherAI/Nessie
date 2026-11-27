@@ -25,7 +25,8 @@
         "Léigh an nóta nuair a chríochnaíonn an iompórtáil: <strong>Iompórtáilte gan rud ar bith a chaill.</strong>, nó liosta de rud ar bith nach féidir leis an leagan seo a iompar."
       ],
       "after": [
-        "Ní féidir comhaid .xls shean a iompórtáil. Oscail iad in Excel, sábháil iad mar .xlsx agus uaslódáil sin."
+        "Ní féidir comhaid .xls shean a iompórtáil. Oscail iad in Excel, sábháil iad mar .xlsx agus uaslódáil sin.",
+        "Chun an scarbhileog a úsáid mar liosta le colúin chlóscríofa, roghnaigh <strong>Make a table from this</strong>. <tables>Iompórtáil isteach i Tables é</tables> chun oibriú le cóip ar leith dá leagan sábháilte deireanach."
       ]
     },
     "edit": {
@@ -41,7 +42,8 @@
     "together": {
       "title": "Oibrigh ann le chéile",
       "text": [
-        "Feiceann gach duine a bhfuil an spreadsheet oscailte aige athruithe a chéile de réir mar a tharlaíonn siad, agus feiceann sé cé atá ann ag barr. Má théann do nasc as, is féidir leat leanúint de bheith ag clóscríobh: fanann do chuid eagarthóireachtaí agus seoltar iad nuair a bhíonn tú ar líne arís."
+        "Feiceann gach duine a bhfuil an scarbhileog oscailte aige athruithe a chéile agus iad ag tarlú, agus feiceann siad cé atá ann ag an mbarr. Má thiteann do cheangal, is féidir leat leanúint ag clóscríobh. Seolann Nessie d’eagarthóireachtaí sa scuaine nuair a bhíonn tú ar líne arís.",
+        "Má bhogann nó má scriosann duine sraitheanna agus eagar ag fanacht, déanann Nessie iarracht é a chur i bhfeidhm san áit cheart. Má thuairiscíonn sé nach bhféadfaí eagar a chur i bhfeidhm arís, seiceáil na sraitheanna lena mbaineann sula gcuireann tú isteach arís é."
       ]
     },
     "versions": {
@@ -63,7 +65,8 @@
         "Brúigh <strong>Íoslódáil</strong>."
       ],
       "after": [
-        "Fanann sraitheanna a cheileann scagaire folaithe sa chomhad, ach ní shábháiltear an scagaire féin."
+        "I leabhar oibre Excel, fanann sraitheanna atá folaithe ag scagaire folaithe. Ní choinníonn an leabhar oibre rialacha an scagaire.",
+        "San aip ghutháin suiteáilte, lean na <downloads>céimeanna sábhála céanna agus a bhaineann le híoslódálacha Docs eile</downloads>."
       ]
     },
     "agents": {

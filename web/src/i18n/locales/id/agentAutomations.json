@@ -7,6 +7,7 @@
       "Halaman agen → <strong>Pemicu</strong>: semua yang membangunkan agen ini, dengan jadwal sekali yang sudah berjalan tercantum di bawah <strong>Selesai</strong>. <strong>Tanyakan … untuk jadwal baru</strong> membuka percakapan Anda dengan agen, yang dapat mengatur jadwal sendiri; <strong>Tambahkan pemicu sendiri</strong> membuka formulir untuk jenis pemicu apa pun.",
       "<strong>Admin</strong> → <strong>Otomatisasi</strong> → <strong>Jadwal dan pemicu</strong>: setiap pemicu dalam tim, dengan filter menurut agen, proyek, jenis, dan status.",
       "Percakapan <strong>Asisten Pribadi</strong> Anda → <strong>Pemicu</strong>: pemicu yang Anda atur untuk asisten Anda sendiri. Hanya Anda yang dapat melihatnya.",
+      "Di sebuah kanal, buka <strong>Detail</strong> → <strong>Otomatisasi</strong> untuk melihat apa yang telah disiapkan untuk kanal tersebut.",
       "Pengaturan kolom papan proyek, folder dokumen, dan pengaturan email kotak surat menawarkan pemicu yang sesuai dengan tempat tersebut: perubahan tiket, perubahan dokumen, dan email diterima."
     ]
   },
@@ -49,8 +50,8 @@
     "title": "Jadwalkan dari percakapan",
     "items": [
       "Minta agen mana pun untuk melakukan sesuatu nanti atau berulang. Agen akan menanyakan zona waktu Anda jika belum mengetahuinya.",
-      "Minta agen mengirim pesan persis pada waktu tertentu — pengingat, catatan untuk tim — dan agen akan menyimpan pesan itu kata demi kata.",
-      "Tanyakan “apa yang sudah Anda jadwalkan?” untuk mendaftarnya, dan minta agen membatalkan salah satunya untuk menghentikannya. Jadwal tersebut juga muncul di bawah pemicunya."
+      "Untuk pengingat atau catatan tim, berikan teks, tujuan, waktu, dan zona waktu yang tepat. Misalnya, minta agen memposting “Harap kirim pembaruan Anda” di sini setiap Jumat pukul 15.00 Europe/London. Semua orang di kanal bersama akan menerima postingan yang sama pada waktu yang sama.",
+      "Tanyakan “apa yang sudah Anda jadwalkan?” untuk memeriksa teks yang tersimpan dan pengiriman berikutnya. Jadwal juga muncul di bagian pemicu agen. Untuk mengubah kata-kata pesan yang tepat, minta agen membatalkannya lalu menyimpan penggantinya."
     ]
   },
   "manage": {
@@ -62,6 +63,22 @@
       "Di tab <strong>Pemicu</strong> agen, pemicu aktif selalu ditampilkan semuanya di atas pemicu yang sudah selesai. Daftar yang selesai dibagi per halaman; ganti halaman di bagian bawah. Di <strong>Otomatisasi</strong>, filter <strong>Selesai</strong> menampilkannya untuk seluruh tim.",
       "<strong>Hapus pemicu</strong> menghapusnya secara permanen. Pemicu yang sudah pernah berjalan tidak dapat dihapus; jeda saja.",
       "Ketika jadwal berhenti dengan sendirinya, halamannya menjelaskan sebabnya dan apa yang perlu dilakukan. <strong>Otorisasi ulang</strong> memulainya kembali atas nama Anda setelah penyebabnya diperbaiki."
+    ]
+  },
+  "history": {
+    "title": "Periksa alasan pemicu berjalan atau tidak berjalan",
+    "steps": [
+      "Buka pemicu berdasarkan namanya. Untuk jadwal atau interval, periksa <strong>Proses berikutnya</strong>. Pemicu dapat tetap <strong>Aktif</strong> meskipun proses terakhirnya gagal, jadi periksa juga hasil terbaru.",
+      "Di bagian <strong>Pengiriman terbaru</strong>, temukan waktu dan sumber percobaan. <strong>Terkirim</strong> berarti proses telah dimulai. Periksa status proses dan percakapan tujuan untuk melihat hasilnya. <strong>Gagal</strong> pada pengiriman berarti proses tidak dapat dimulai. <strong>Dilewati</strong> dapat berarti tidak ada yang perlu dilakukan atau proses sebelumnya masih berlangsung. Baca alasan di samping hasil jika muncul.",
+      "Untuk percobaan yang lebih lama, gunakan <strong>Halaman berikutnya</strong> atau ubah <strong>Item per halaman</strong>. Jika pemicu memerlukan perhatian, ikuti petunjuk di halamannya sebelum mencoba lagi."
+    ]
+  },
+  "subscriptions": {
+    "title": "Dapatkan pembaruan agen melalui email",
+    "steps": [
+      "Di halaman agen bersama, buka <strong>Akses</strong> lalu aktifkan <strong>Kirimi saya apa yang dikirimnya</strong>. Sakelar ini tersedia untuk agen yang diizinkan mengirim email kepada pelanggan.",
+      "Saat agen mengirim pembaruan kepada pelanggan, pesan itu berasal dari alamat email agen sendiri. Jika pembaruan menggunakan materi yang tidak dapat dibaca oleh semua pelanggan, agen akan meminta peninjauan dalam percakapan sebelum mengirimkannya.",
+      "Kembali ke <strong>Akses</strong> dan nonaktifkan sakelar untuk menghentikan pembaruan Anda. Setiap rekan tim mengelola langganannya sendiri."
     ]
   },
   "words": {

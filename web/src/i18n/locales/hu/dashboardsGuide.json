@@ -69,7 +69,6 @@
     "after": [
       "Az elrendezés minden húzás vagy átméretezés végén mentődik: a cím alatti sor <strong>Mentés…</strong>, majd <strong>Mentve</strong> feliratot mutat. A <strong>Kész</strong> csak kilép a szerkesztésből, így nincs mit menteni vagy elvetni. Ha valaki más módosította az irányítópultot, miközben Ön rendezte, a sor megmondja: <strong>Valaki más most frissítette</strong>, és az irányítópult az ő módosításával töltődik újra.",
       "Egy irányítópult külön elrendezést tart a széles, a közepes és a telefonszélességű képernyőkhöz. Mindig azt rendezi, amelyet éppen néz.",
-      "Az <strong>Előzmények</strong> megnyitja a <strong>Verziók</strong> listát, az irányítópult változásainak listáját: mikor készült minden változás, mi változott, és készítette-e ügynök. Egy átrendezési ülés egy verziónak számít. A lista nyilvántartás; nincs benne vezérlő egy korábbi verzióra való visszalépéshez.",
       "A beszélgetés melletti irányítópultot ugyanúgy lehet rendezni, az <strong>Elrendezés szerkesztése</strong> és a <strong>Kész</strong> gombokkal."
     ]
   },
@@ -141,8 +140,7 @@
       "Egy irányítópult egy projekthez tartozik. A projekt tagjai, valamint a szervezet tulajdonosai és adminisztrátorai megnyithatják és a beszélgetését is. Egy másik csapatban senki sem látja.",
       "Egy irányítópult módosítása azt illeti, aki létrehozta, valamint a szervezet tulajdonosait és adminisztrátorait.",
       "Amikor egy projekt archiválásra kerül, az irányítópultjai továbbra is olvashatók, de senki sem szerkesztheti őket, és megtartják az adataikat, amíg a projektet vissza nem állítják.",
-      "Az irányítópult csak a nyolc elemfajtából épül. Nem futtathat egyéni kódot, nem tölthet be másik weboldalt, és nem használhat saját színeket vagy stílust; a színek a Nessie saját készletéből jönnek.",
-      "Irányítópult törléséhez válassza a <strong>Szerkesztés</strong>, majd az <strong>Irányítópult törlése</strong> lehetőséget, és erősítse meg. Ez véglegesen törli az irányítópultot, a megosztott beszélgetését és az ütemezett frissítéseit. A gomb csak azoknak látszik, akik törölhetik."
+      "Az irányítópult csak a nyolc elemfajtából épül. Nem futtathat egyéni kódot, nem tölthet be másik weboldalt, és nem használhat saját színeket vagy stílust; a színek a Nessie saját készletéből jönnek."
     ]
   },
   "figures": {
@@ -154,5 +152,25 @@
       "alt": "Ugyanez a Megbízhatóság irányítópult telefonon, egy oszlopban: a megjegyzés, majd a hibaesemények és összeomlások számkártyái, mindegyik a trendvonalával, valamint a nyitott hibák és a hibákkal járó kiadások.",
       "caption": "Telefonon az elemek egy oszlopba kerülnek."
     }
+  },
+  "versions": {
+    "title": "Módosítások ellenőrzése egy irányítópulton",
+    "steps": [
+      "Nyisd meg az irányítópultot, és válaszd az <strong>Előzmények</strong> lehetőséget.",
+      "A <strong>Verziók</strong> alatt ellenőrizd, mikor változott az irányítópult, mi változott, és egy ügynök végezte-e a módosítást."
+    ],
+    "after": [
+      "A widgetek mozgatásának vagy átméretezésének egy munkamenete egyetlen verzióként jelenik meg. Az elrendezés újbóli módosításához használd a <strong>Szerkesztés</strong> lehetőséget."
+    ]
+  },
+  "deleteDashboard": {
+    "title": "Irányítópult törlése",
+    "steps": [
+      "Nyisd meg az irányítópultot, és válaszd a <strong>Szerkesztés</strong> lehetőséget.",
+      "Válaszd az <strong>Irányítópult törlése</strong> lehetőséget, majd erősítsd meg."
+    ],
+    "after": [
+      "Ezt a műveletet csak azok látják, akik jogosultak az irányítópult törlésére. A törlés véglegesen eltávolítja az irányítópultot, a megosztott beszélgetést és az ütemezett frissítéseket."
+    ]
   }
 }

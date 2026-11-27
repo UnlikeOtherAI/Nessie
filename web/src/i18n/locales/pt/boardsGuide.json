@@ -65,7 +65,8 @@
       "<strong>Eliminar todos os tickets</strong> elimina o quadro e todos os seus tickets, incluindo os comentários, após uma segunda confirmação. As questões no GitHub, no Jira, no Linear ou no Trello não são tocadas."
     ],
     "after": [
-      "Um projeto mantém sempre pelo menos um quadro. Quando remove o quadro predefinido, escolhe ao mesmo tempo o novo predefinido."
+      "As três opções se aplicam ao quadro inteiro, incluindo tickets arquivados e tickets ocultos por um filtro. Um projeto mantém pelo menos um quadro ativo. Ao arquivar ou excluir o quadro padrão, escolha um substituto. Se você remover o quadro padrão movendo seus tickets, o destino se tornará o padrão.",
+      "Para mover trabalho para fora de um quadro arquivado mais tarde, acesse <strong>Configurações</strong> → <strong>Quadros</strong> → <strong>Quadros arquivados</strong> do projeto e abra suas configurações. As fontes movidas permanecem pausadas."
     ]
   },
   "views": {

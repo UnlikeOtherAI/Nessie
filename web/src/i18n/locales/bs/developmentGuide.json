@@ -1,15 +1,15 @@
 {
   "purpose": {
     "title": "Čemu služi",
-    "text": "Softverski rad u Nessieju se izvodi na računarima koje povežete. Agent — obično onaj koga zovete CTO — piše i organizuje tikete na tabli projekta, preuzima ih kad im dodijelite izvršioca i obavlja rad na jednom od vaših računara uz Claude Code, Codex ili drugi program instaliran na njemu. Svaku sesiju programiranja pratite dok se odvija i odgovarate na ono što traži, iz pregledača ili s telefona."
+    "text": "Softverski rad u Nessieju pokreće se na računarima koje povežete. Agentu kojem date ulogu CTO-a može organizovati tickete na projektnoj tabli, preuzeti dodijeljeni rad i pokrenuti pomoćnika za kodiranje na računaru koji može koristiti. Otvorite prijavljenu sesiju iz preglednika ili telefona da pratite rad i odgovorite na zahtjeve za koje imate dozvolu."
   },
   "where": {
     "title": "Gdje ga pronaći",
     "items": [
       "<strong>CTO agent:</strong> otvorite ga iz <strong>Agenata</strong>, ili razgovarajte s njim na kanalu projekta na kojem se nalazi.",
       "<strong>Tokovi rada tiketa:</strong> otvorite tablu projekta, zatim <strong>Podesi → Postavke table… → Podesi s Menadžerom projekta</strong>.",
-      "<strong>Sesije programiranja:</strong> <strong>Dev</strong>, ispod Projekata u bočnoj traci. Ista stranica sesije otvara se iz <strong>Admin › Računari</strong> → računar → <strong>Sesije</strong> → <strong>Prati</strong>.",
-      "<strong>Sami pokrenite Codex sesiju:</strong> <strong>Dev</strong> → računar pod <strong>Računari</strong> → <strong>Nova sesija</strong>. Vidi je samo osoba koja je povezala računar.",
+      "<strong>Sesije kodiranja:</strong> <strong>Admin → Računari</strong> → izaberite računar → <strong>Sesije</strong> → otvorite sesiju.",
+      "<strong>Sami započnite Codex sesiju:</strong> ako u glavnoj bočnoj traci vidite <strong>Razvoj</strong>, izaberite računar pod <strong>Računari</strong> i pritisnite <strong>Nova sesija</strong>. Ova radnja je za osobu koja je povezala računar.",
       "<strong>Ko smije koristiti računar:</strong> <strong>Admin › Računari</strong> → računar → <strong>Agenti</strong> i <strong>Ljudi</strong>. Projekat navodi svoje računare pod <strong>Postavke › Računari</strong>."
     ]
   },
@@ -21,6 +21,11 @@
       "U Nessie Computeru na tom računaru otvorite <strong>Pristup</strong> i dodajte fasciklu projekta pod <strong>Fascikle</strong>. Claude Code, Codex i T3 Code mogu raditi odmah; svaki drugi program prvo pita vas na računaru.",
       "Imajte projekat s tablom za rad. Svaki član projekta može mijenjati postavke njegove table."
     ]
+  },
+  "repositories": {
+    "title": "Koristite Git repozitorij",
+    "checkout": "Klonirajte repozitorij na računaru na kojem će pomoćnik za kodiranje raditi. U Nessie Computeru otvorite <strong>Pristup → Fascikle</strong> i dodajte checkout ili fasciklu koja ga sadrži. Ako zadatak uključuje slanje grane ili otvaranje zahtjeva za povlačenje, provjerite da nalog računara može koristiti Git udaljeni repozitorij i da njegov GitHub nalog ima potrebni pristup repozitoriju.",
+    "issues": "Da uvezete GitHub probleme u Nessie tablu, povežite repozitorij pod <strong>Postavke table… → Povezani izvori</strong>. Izaberite <strong>Samo čitanje</strong> da pratite probleme ili <strong>Čitanje i pisanje</strong> da podržane izmjene šaljete nazad. <boardSources>Povežite GitHub s tablom</boardSources> objašnjava postavljanje naloga i dozvola."
   },
   "cto": {
     "title": "Podesite CTO agenta",
@@ -40,36 +45,36 @@
       "Otvorite tablu, zatim <strong>Podesi → Postavke table…</strong>, i pritisnite <strong>Podesi s Menadžerom projekta</strong>.",
       "Recite Menadžeru projekta šta treba da se desi — na primjer, „Kad se tiket dodijeli CTO-u, izgradi ga na računaru, otvori pull request i pomjeri tiket na Pregled.“ On podešava tok rada i čita vam ga nazad.",
       "Dodijelite tiket CTO-u, ili ga pomjerite u kolonu s koje tok rada preuzima. Rad tada počinje: kolona prikazuje <strong>Tok rada agenta: CTO</strong>, a tiket prikazuje agenta, njegovo stanje i kad je počeo.",
-      "Agent otvara sesiju programiranja na jednom od računara koje smije koristiti. Odmah se pojavljuje u <strong>Dev</strong>."
+      "Kada agent otvori sesiju kodiranja, potražite je pod <strong>Admin → Računari</strong> → računar → <strong>Sesije</strong>."
     ],
     "rules": "Novi rad počinje samo kad osoba dodijeli tiket ili ga pomjeri u kolonu za preuzimanje. Tiketi koje agent sam kreira ili pomjera ne pokreću rad, pa plan koji CTO napiše čeka vas. Pomjeranje tiketa u Završeno — ili u krajnju kolonu koju tok rada navodi — završava rad. Tok rada možete podesiti i sa stranice agenta: <strong>Raspored → Dodaj okidač sam → Promjena tiketa</strong>.",
-    "computers": "Svako pokretanje se nudi svakom dostupnom računaru koji agent smije koristiti. Ako nijedan nije na mreži, agent može izabrati drugi ili provjeriti kasnije, kako navodi njegov tok rada. U vašem vlastitom razgovoru s CTO-om možete ga i jednostavno zamoliti da nešto uradi na jednom od njegovih računara; tiket nije potreban."
+    "computers": "Za određenu mašinu ili checkout navedite oba u ticketu ili razgovoru s CTO-om. Izaberite računar koji je na mreži, dostupan agentu i ima checkout u dozvoljenim fasciklama. Ako je van mreže, sačekajte da se ponovo poveže ili koristite drugi računar s pristupom istom repozitoriju."
   },
   "dev": {
-    "title": "Pratite i odgovarajte u Dev",
-    "intro": "<strong>Dev</strong> navodi rad na programiranju na svakom računaru do kojeg možete doći: rad koji su agenti pokrenuli i rad koji ste sami pokrenuli. Otvorite sesiju da vidite njen razgovor i, za običan prozor komandne linije, njen živi ekran.",
-    "first": "Dok se ne poveže računar, Dev prikazuje jedan ekran koji to kaže, s dugmetom za <strong>Admin › Računari</strong>. Tamo instalirate Nessie Computer i dodajete svoju mašinu.",
-    "sections": "Spisak ima četiri dijela. <strong>Računari</strong> prikazuje svaku mašinu i koliko vašeg rada se na njoj nalazi; otvorite jednu za njena očitavanja i, na vašim računarima, ograničenja za Claude Code i Codex. <strong>Aktivne sesije</strong> je ono što se izvodi, s onim što prvo traži vas. <strong>Neaktivne sesije</strong> i <strong>Završene sesije</strong> počinju sklopljene.",
-    "rollout": "Dev dolazi timovima u fazama. Ako ga još ne vidite u bočnoj traci, otvorite <strong>Admin › Računari</strong>, izaberite računar, zatim <strong>Sesije → Prati</strong>: to je ista stranica, s istim dugmadima."
+    "title": "Pronađite sesiju i pogledajte njene rezultate",
+    "intro": "U <strong>Admin → Računari</strong> otvorite <strong>Sesije računara</strong> da pregledate računare ili izaberite računar i otvorite njegovu karticu <strong>Sesije</strong>. Otvorite vlastitu sesiju ili onu podijeljenu s vama da pročitate poruke i prijavljene rezultate alata ili da vidite uživo ekran terminalske sesije.",
+    "first": "Ako imate pristup pregledu <strong>Razvoj</strong>, sesije možete pronaći i tamo. Da suzite spisak na jednu mašinu, izaberite je pod <strong>Računari</strong> i otvorite <strong>Sesije računara</strong>.",
+    "sections": "Upotrijebite <strong>Sve</strong> da vidite prijavljene sesije po izvoru ili izaberite <strong>Codex</strong> ili <strong>Claude</strong> da suzite spisak. Upotrijebite <strong>Učitaj još sesija</strong> ako se pojavi. Stariji razgovori mogu nedostajati ako ih računar još nije prijavio.",
+    "rollout": "Ako <strong>T3</strong> kaže da historija nije dostupna, Nessie nema autorizovanu T3 historiju koju bi vam tamo prikazao. Prebacite se na <strong>Sve</strong> da vidite druge prijavljene sesije."
   },
   "start": {
     "title": "Sami pokrenite Codex sesiju",
-    "intro": "Ne treba vam tiket da biste Codex stavili na posao. Osoba koja je povezala računar može na njemu pokrenuti Codex sesiju iz Deva, a vaš Personalni asistent je pokreće umjesto vas.",
+    "intro": "Ako imate pregled Razvoj, možete pokrenuti Codex na računaru koji ste povezali. Vaš Personalni asistent šalje zahtjev za pokretanje tom računaru.",
     "steps": [
-      "Otvorite <strong>Dev</strong>, zatim računar pod <strong>Računari</strong>.",
+      "Otvorite <strong>Razvoj</strong> i izaberite mašinu s checkoutom pod <strong>Računari</strong>.",
       "Pritisnite <strong>Nova sesija</strong> pri vrhu stranice.",
       "Izaberite <strong>Fasciklu</strong> — fascikle koje ste dodali u <strong>Pristup</strong> Nessie Computera — i, ako je rad dublje unutar nje, <strong>Podfasciklu</strong> poput <code>apps/web</code>.",
       "Opišite zadatak pod <strong>Šta Codex treba da uradi?</strong> i pritisnite <strong>Pokreni</strong>.",
       "Dijalog prikazuje <strong>Pokretanje Codexa na …</strong>, zatim otvara sesiju. Šaljite dodatne poruke, pritisnite <strong>Prekini</strong> da zaustavite krug, i <strong>Zatvori</strong> da završite sesiju, kao i kod svake druge sesije."
     ],
-    "assistant": "Vaš zahtjev se pojavljuje u razgovoru s Personalnim asistentom kao vaša vlastita poruka, a asistent tamo odgovara. Asistentu je potreban dostupan model prije nego što može pokrenuti Codex; ako je lokalni host koji je izabrao van mreže, otvorite Postavke → Model asistenta da popravite vezu. Ako mu prvo treba vaše odobrenje, dijalog to kaže i vodi do razgovora. Ako se Codex nije pokrenuo, dijalog kaže zašto, a asistent objašnjava u razgovoru.",
-    "before": "Vaš Personalni asistent mora biti dozvoljen na računaru: na stranici računara otvorite <strong>Agenti</strong> i uključite ga. Ako <strong>Nova sesija</strong> nedostaje, stranica umjesto toga kaže zašto — na primjer, računar je van mreže ili pauziran, ili Codex na njemu nije podešen. Za ranije povezani računar otvorite Administracija → Računari i potvrdite da je vaš ako se to zatraži. Time omogućavate nove sesije programiranja, ali ne i pristup sačuvanoj historiji."
+    "assistant": "Izaberite model Personalnog asistenta pod njegovim <strong>Postavke → Model</strong>. Ako taj model radi na lokalnom hostu, provjerite da je host na mreži. Dijalog za pokretanje koristi Codex na odabranom računaru. Ako pokretanje treba odobrenje ili Nessie ne može reći je li Codex pokrenut, izaberite <strong>Otvori razgovor</strong> i provjerite odgovor asistenta prije ponovnog pokretanja.",
+    "before": "Dozvolite svom Personalnom asistentu na računaru pod <strong>Agentima</strong>. Ako <strong>Nova sesija</strong> nije dostupna, slijedite poruku na stranici računara. Vratite računar van mreže na mrežu, nastavite pauzirani računar u Nessie Computeru ili dodajte dozvoljenu fasciklu ako nedostaje. Ako zahtjev za pokretanje nije stigao do Nessieja i dijalog nudi <strong>Pokušaj ponovo</strong>, upotrijebite to da ponovite isti zahtjev."
   },
   "answer": {
     "title": "Odgovorite na ono što sesija traži",
     "intro": "Asistenti za programiranje se zaustavljaju i pitaju prije nego što pokrenu komandu, promijene datoteke, koriste alat, trebaju odgovor ili trebaju ključ. Svako pitanje je kartica na kraju razgovora sesije.",
     "steps": [
-      "Otvorite sesiju iz <strong>Aktivnih sesija</strong>. Njen red kaže <strong>Potrebno odobrenje</strong>, <strong>Ima pitanje</strong> ili <strong>Traži tajnu</strong>.",
+      "Otvorite sesiju označenu s <strong>Potrebno odobrenje</strong>, <strong>Ima pitanje</strong> ili <strong>Traži tajnu</strong>.",
       "Pročitajte karticu: tačnu komandu i fasciklu, datoteke uz <strong>Prikaži izmjene</strong>, ili pitanje.",
       "Pritisnite jedno od dugmadi koje asistent nudi. Kartica kaže kad je računar prihvatio vaš odgovor.",
       "Da usmjerite umjesto toga, ukucajte u polje za poruku i pritisnite <strong>Pošalji</strong>. Dok odobrenje čeka, dugme glasi <strong>Odbij i pošalji</strong>: odbija zahtjev i daje asistentu vašu poruku kao sljedeću uputu."
@@ -153,7 +158,7 @@
   },
   "existing": {
     "title": "Sesije Claude Codea i Codexa koje su već na vašem računaru",
-    "text": "Nessie takođe pronalazi razgovore u Claude Codeu i Codexu koje ste sami pokrenuli na povezanom računaru. Prikazuju se u Dev-u označeni kao <strong>pokrenuta van Nessieja</strong>, obično pod Neaktivnima, jer računar ne može uvijek reći da li rade. Agenti s pristupom tom računaru mogu ih čitati i slati im poruke.",
+    "text": "Kada povezani računar prijavi Claude Code ili Codex razgovor koji ste tamo započeli, potražite ga pod <strong>Sesije</strong> tog računara. Nessie ga označava kao <strong>započeto izvan Nessieja</strong>. Može se prikazati kao neaktivan kada računar ne može reći radi li pomoćnik.",
     "switch": "Prekidač je na računaru: u Nessie Computeru, <strong>Pristup → Asistenti za programiranje → Dozvoli agentima da čitaju vaše razgovore u Claude Codeu i Codexu i da im šalju poruke</strong>. Isključivanje ostavlja razgovore da rade.",
     "send": "Slanje njima je eksperimentalno: <strong>Stavi u red za Codex</strong> dodaje vašu poruku u Codex red, a <strong>Pošalji Claudeu</strong> dolazi do sesije Claude Codea podešene da prima poruke od Nessieja. Nessie ne može potvrditi kad nijedan od njih to pročita. Zahtjev koji čeka u takvom programu odgovara se u tom programu."
   },
@@ -166,7 +171,7 @@
       "Na <strong>Agenti</strong>, uključite svakog agenta koji ga smije koristiti."
     ],
     "who": "Osobe koje mogu koristiti računar mogu pokrenuti bilo kog agenta dozvoljenog na njemu, za vlastiti rad. <strong>Admin</strong> takođe upravlja njegovim agentima, dijeljenjem i životnim ciklusom. Dijeljenje s timom ili projektom takođe omogućava administratorima tima da ga upravljaju. Korišćenje računara ne otvara ničiji tuđe razgovore na njemu.",
-    "drive": "Svaka sesija na računaru radi kao osoba koja ga je povezala. Ta osoba odgovara na njegove zahtjeve, šalje mu unos i zatvara ga. Osobe s kojima je sesija podijeljena mogu čitati razgovor i kartice, bez dugmadi."
+    "drive": "Ako zaglavlje sesije nudi <strong>Dijeli</strong>, otvorite ga, unesite e-poštu gledaoca i izaberite <strong>Dodaj gledaoca</strong>. Gledalac može otvoriti sesiju iz <strong>Sesije računara</strong> ili preko njene veze. Gledaoci mogu pratiti izlaz i zahtjeve. Osoba koja upravlja sesijom šalje unos i odgovara na zahtjeve."
   },
   "pause": {
     "title": "Pauzirajte ili isključite računar",
@@ -200,7 +205,7 @@
       "<strong>Pravila žive na računaru.</strong> Fascikle, programi, web stranice i lokalne aplikacije postavljaju se u Nessie Computeru i nigdje drugdje. Nessie odlučuje koje osobe i agenti u timu smiju koristiti računar.",
       "<strong>Terminali se prate, ne kuca se u njih.</strong> Običan prozor komandne linije prikazuje svoj živi ekran u Nessieju; niko ne može kucati u njega iz Nessieja.",
       "<strong>Svaki tim stoji samostalno.</strong> Računar povezan s jednim timom nikad se ne pojavljuje u drugom, čak ni za istu osobu.",
-      "<strong>Praćenje ništa ne pokreće.</strong> Otvaranje sesije samo je čita. Samo osoba koja je povezala računar može pritisnuti <strong>Zatvori</strong>."
+      "<strong>Praćenje ne pokreće ništa.</strong> Otvorite sesiju da provjerite njen status. Ako računar ne odgovara, sačekajte da se ponovo poveže prije slanja unosa. Upotrijebite <strong>Zatvori</strong> ako sesija to nudi i želite je završiti."
     ],
     "more": "Za to kako Nessie Computer čuva mašinu sigurnom, pogledajte <computers>Nessie Computer</computers>. Za instalaciju, pogledajte <setup>Podešavanje Nessie Computera</setup>. Za širu sliku, pročitajte <article>Razvoj softvera uz Nessie</article>."
   },

@@ -175,7 +175,7 @@
     "steps": [
       "Oscail <strong>Bosca isteach</strong> › <strong>Neamhshannta</strong> chun a fheiceáil cad nach nglacann duine ar bith leis, nó <strong>Liomsa</strong> do do chuid féin. Úsáid <strong>Taispeáin</strong> chun a athrú go <strong>Fanann is faide</strong>.",
       "Oscail comhrá. Tá sonraí an chustaiméara in aice leis: a thaifead, a chainéil eile, agus a ríomhphoist agus a uimhreacha.",
-      "Brúigh an cnaipe sannaí agus roghnaigh <strong>Sann dom</strong>, ionas go mbeidh a fhios ag an bhfoireann gurb leatsa é.",
+      "Má tá comhrá foirne neamhshannta á ghlacadh agat, oscail roghchlár an tsannaithe agus roghnaigh <strong>Assign to me</strong>.",
       "Scríobh sa bhosca faoi <strong>Freagair</strong> agus brúigh <strong>Seol</strong>. Clóscríobh / chun freagra sábháilte a chur isteach. Ar ríomhphost, scríobhann <strong>Dréachtaigh le AI</strong> an chéad leagan duit le cur in eagar.",
       "Athraigh go <strong>Nóta</strong> chun rud a fhágáil nach bhfeiceann ach d’fhoireann, agus brúigh <strong>Cuir nóta leis</strong>.",
       "Nuair a bheidh sé déanta, brúigh <strong>Réitigh</strong>. Mura dtagann ach an custaiméir, roghnaigh <strong>Ag fanacht ar an gcustaiméir</strong> ón saighead in aice leis."
@@ -192,7 +192,7 @@
     "title": "Oibrigh leis an ngníomhaire ar chomhrá",
     "text": [
       "Deir líne os cionn an bhosca freagartha cad atá ar siúl ag gníomhaire an chainéil: ag freagairt go huathoibríoch, ag dréachtú freagraí le ceadú, nó ag fanacht go dtí go n-iarrtar air. Nuair nach bhfuil an gníomhaire cinnte, deir sé sin ansin — <em>d’iarr cabhair</em> — agus tagann an comhrá le feiceáil sa Bhosca isteach.",
-      "Brúigh <strong>Tóg seilbh</strong> chun freagairt tú féin; stopann an gníomhaire ag freagairt sa chomhrá sin. Brúigh <strong>Atosaigh freagraí uathoibríocha</strong> chun é a thabhairt ar ais, nó <strong>Atosaigh dréachtú</strong> ar ríomhphost. Tá <strong>Athbhreithnigh</strong> ar dhréacht a fhanann leat. Taispeánann <strong>Gníomhaíocht gníomhaire</strong> gach rud a rinne an gníomhaire ar an gcainéal."
+      "Brúigh <strong>Take over</strong> chun freagra a thabhairt tú féin agus an gníomhaire a chur ar sos sa chomhrá sin. Brúigh <strong>Resume auto replies</strong> chun é a thabhairt ar ais, nó <strong>Resume drafting</strong> ar ríomhphost. Tá <strong>Review</strong> ag dréacht atá ag fanacht leat."
     ]
   },
   "records": {
@@ -340,6 +340,29 @@
       "Ceadaíonn Facebook, Instagram agus WhatsApp freagra laistigh de 24 uair an chloig ó theachtaireacht dheireanach an chustaiméara amháin. Insíonn an bosca freagartha duit nuair a dhúnann an fhuinneog sin.",
       "Faoi <strong>Bosca isteach</strong> › <strong>Cuntais</strong>, tá do bhoscaí poist pearsanta taobh le cainéil na foirne, marcáilte <strong>Tusa amháin</strong>. Oscail roghchlár boscaí poist pearsanta agus roghnaigh <strong>Oscail socruithe an bhosca phoist</strong> chun é a bhainistiú.",
       "I socruithe an bhosca phoist, is féidir leat gníomhaire ar leith a cheadú, úinéireacht a aistriú chuig duine eile, nó an bosca a roinnt leis an bhfoireann; féach <share>Roinn cainéal leis an bhfoireann</share>. Caithfidh úinéir nua Gmail síniú isteach."
+    ]
+  },
+  "assignment": {
+    "title": "Sann comhrá",
+    "steps": [
+      "Oscail <strong>Clients</strong> › <strong>Inbox</strong> › <strong>Unassigned</strong> agus roghnaigh comhrá foirne.",
+      "Oscail an roghchlár <strong>Assignee</strong> os cionn na dteachtaireachtaí agus roghnaigh <strong>Assign to me</strong>. Má tá an gníomhaire ag freagairt agus má fheiceann tú <strong>Take over</strong>, úsáid an rialú sin chun an comhrá a éileamh agus an gníomhaire a chur ar sos.",
+      "Chun an comhrá a thabhairt do dhuine eile, osclaíonn bainisteoir cainéil an roghchlár céanna agus roghnaíonn sé duine atá in ann freagra a thabhairt. Roghnaigh <strong>Unassigned</strong> chun é a thabhairt ar ais chuig an scuaine."
+    ],
+    "after": [
+      "Úsáid <strong>Mine</strong> chun comhráite a shanntar duit a aimsiú. Taifeadann sannadh cé atá ag láimhseáil an chomhrá. Is é an cainéal fós a chinneann cé atá in ann léamh agus freagra a thabhairt.",
+      "Ar chainéal pearsanta, glacann <strong>Only you</strong> áit an roghchláir sannaithe. Má theipeann ar shannadh a shábháil, athnuaigh chun a fheiceáil cé a bhfuil an comhrá aige, ansin bain triail eile as."
+    ]
+  },
+  "activity": {
+    "title": "Déan athbhreithniú ar ghníomhaíocht gníomhaire ar chainéal",
+    "steps": [
+      "Oscail socruithe an chainéil ó <strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> agus roghnaigh <strong>Open agent activity</strong>.",
+      "In <strong>Agent activity</strong>, oscail sraith chun an obair a léamh agus aon cheadú a thaispeántar ansin a athbhreithniú. Úsáid <strong>Next page</strong> chun obair níos sine a aimsiú.",
+      "Roghnaigh <strong>Back to agent activity</strong> chun filleadh ar an leathanach céanna den stair. Chun scríobh chuig an gcustaiméir, oscail an comhrá in <strong>Inbox</strong>."
+    ],
+    "after": [
+      "Is féidir le daoine a bhfuil rochtain acu ar ghníomhaíocht a léamh í a oscailt gan na rialuithe chun gníomhairí a bhainistiú. Níl cumadóir teachtaireachta i stair na gníomhaíochta."
     ]
   }
 }

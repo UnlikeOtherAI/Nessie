@@ -65,7 +65,8 @@
       "<strong>删除所有工单</strong>会在第二次确认之后，删除该看板及其所有工单，包括评论。GitHub、Jira、Linear 或 Trello 中的议题不会受到影响。"
     ],
     "after": [
-      "一个项目始终至少保留一块看板。删除默认看板时，你需要同时选择新的默认看板。"
+      "所有三个选项都适用于整个 board，包括已归档的 tickets 和被 filter 隐藏的 tickets。一个 project 至少保留一个 active board。当你归档或删除 default board 时，请选择一个替代 board。如果你通过移动其 tickets 来移除 default board，目标 board 将成为 default。",
+      "要稍后将工作移出已归档的 board，请前往 project 的 <strong>Settings</strong> → <strong>Boards</strong> → <strong>Archived boards</strong> 并打开其设置。已移动的 sources 保持 paused。"
     ]
   },
   "views": {

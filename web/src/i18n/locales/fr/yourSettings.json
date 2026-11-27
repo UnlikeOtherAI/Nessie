@@ -1,5 +1,5 @@
 {
-  "intro": "Vos paramètres regroupent ce qui n’appartient qu’à vous : votre apparence, ce que votre équipe voit de votre agenda, les comptes que vous avez connectés et les clés que vous avez enregistrées. Personne d’autre ne peut les modifier à votre place.",
+  "intro": "Ouvrez Vos paramètres pour changer votre profil, organiser l’application et choisir comment Nessie vous notifie.",
   "sections": {
     "where": {
       "title": "Où le trouver",
@@ -9,8 +9,51 @@
       "items": [
         "<strong>Profil</strong> — votre apparence.",
         "<strong>Comptes connectés</strong> → <strong>E-mail</strong> — vos comptes de messagerie et d’agenda, et ce que votre équipe voit de votre agenda.",
-        "<strong>Notifications</strong> — ce qui arrive dans votre cloche et sur vos appareils.",
+        "<strong>Apparence</strong> — couleurs, navigation, taille du texte et autres paramètres d’affichage.",
+        "<strong>Notifications</strong> — quelles notifications sont délivrées et quand.",
         "<strong>Sécurité</strong> → <strong>Clés d’accès</strong> — les clés et identifiants enregistrés pour les intégrations."
+      ]
+    },
+    "appearance": {
+      "title": "Changer l’apparence de Nessie",
+      "items": [
+        "Ouvrez <strong>Vos paramètres</strong> → <strong>Apparence</strong> → <strong>Couleurs</strong> pour choisir un <strong>Thème</strong> pour votre compte.",
+        "Sous <strong>Styles</strong>, choisissez votre <strong>Taille du texte</strong> ou <strong>Style de navigation</strong>. <strong>Classique</strong> liste les conversations d’un agent à côté du chat. <strong>Arbre</strong> les liste sous l’agent dans le menu de gauche et ouvre les documents comme un arbre.",
+        "Là où l’application le prend en charge, changez l’<strong>Icône de l’application</strong> sous <strong>Styles</strong>."
+      ],
+      "after": [
+        "<strong>Portraits d’agents</strong> montre les paramètres de portrait de l’équipe. Les propriétaires et administrateurs de l’organisation peuvent les changer pour l’équipe."
+      ]
+    },
+    "navigation": {
+      "title": "Réordonner la navigation et ajouter des raccourcis de projet",
+      "steps": [
+        "Ouvrez <strong>Vos paramètres</strong> → <strong>Apparence</strong> → <strong>Sections</strong>.",
+        "Faites glisser une section pour la déplacer, ou utilisez ses contrôles de déplacement vers le haut et vers le bas.",
+        "Appuyez sur <strong>Ajouter un projet</strong>, choisissez un projet et appuyez sur <strong>Ajouter un raccourci</strong> pour le mettre dans votre navigation. Utilisez le contrôle de suppression à côté du raccourci lorsque vous n’en avez plus besoin."
+      ],
+      "after": [
+        "Votre ordre et vos raccourcis sont enregistrés pour cette équipe et vous suivent sur les appareils."
+      ]
+    },
+    "notifications": {
+      "title": "Choisir quelles notifications vous parviennent",
+      "text": [
+        "Ouvrez <strong>Vos paramètres</strong> → <strong>Notifications</strong>. Les mêmes contrôles sont sur <strong>Profil</strong>. Les changements sont enregistrés au fur et à mesure."
+      ],
+      "items": [
+        "Sous <strong>Push</strong>, utilisez <strong>Push activé</strong> pour contrôler la délivrance. Sous <strong>Me notifier concernant</strong>, choisissez les types que vous voulez, comme <strong>Messages de canaux</strong> ou <strong>Mentions</strong>. Désactivez <strong>Afficher le texte des messages</strong> pour garder le texte des messages hors des notifications push.",
+        "Activez <strong>Heures calmes</strong> et choisissez <strong>Début</strong>, <strong>Fin</strong> et <strong>Fuseau horaire</strong> pour calmer la délivrance selon un calendrier.",
+        "Pour une pause sur vos appareils Nessie, utilisez <strong>Mode Focus</strong> → <strong>Pause des distractions</strong>. Il met en pause les notifications push, les badges de l’application et l’accent des non lus jusqu’à ce que vous le désactivez.",
+        "Sur un navigateur pris en charge, activez les <strong>notifications du navigateur</strong> et autorisez les notifications lorsque le navigateur le demande. Si vous les avez bloqué auparavant, changez la permission dans les paramètres de votre navigateur."
+      ]
+    },
+    "muteConversation": {
+      "title": "Masquer ou démasquer une conversation",
+      "steps": [
+        "Ouvrez la conversation et allez dans <strong>Détails</strong> → <strong>Notifications</strong>.",
+        "Activez <strong>Masquer cette conversation</strong>.",
+        "Pour annuler, retournez aux paramètres de la conversation ou ouvrez <strong>Vos paramètres</strong> → <strong>Notifications</strong> → <strong>Conversations masquées</strong> et appuyez sur <strong>Démasquer</strong> à côté."
       ]
     },
     "appear": {
@@ -32,7 +75,8 @@
         "Dans <strong>Comptes connectés</strong> → <strong>E-mail</strong>, <strong>Ce que votre équipe voit de votre agenda</strong> définit ce que vos collègues peuvent voir de votre agenda connecté. Le choix est enregistré dès que vous cliquez et vaut pour toutes les équipes de l’organisation."
       ],
       "items": [
-        "<strong>Tout</strong> — le titre, l’heure et le lieu de chaque événement. Les événements marqués comme privés apparaissent seulement comme occupés.",
+        "<strong>Titres, lieux et invités</strong> — détails de l’événement, y compris les invités.",
+        "<strong>Titres et lieux</strong> — détails de l’événement sans la liste des invités. Les événements que vous avez marqués comme privés n’apparaissent que comme occupés.",
         "<strong>Occupé seulement</strong> — quand vous êtes occupé, sans rien dire de quoi il s’agit. C’est le réglage de départ pour tout le monde.",
         "<strong>Rien</strong> — rien de votre agenda."
       ],

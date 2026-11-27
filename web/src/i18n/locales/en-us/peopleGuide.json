@@ -1,5 +1,5 @@
 {
-  "intro": "People shows who is in the team you are working in. From there you invite someone new and follow invitations that are still waiting. Organization owners and admins also manage everyone in the organization on the same page.",
+  "intro": "Sign in to your team, accept an invitation or switch to another team you can access. Open People to see who is in the current team and, if you manage it, give or remove access.",
   "figures": {
     "calendar": {
       "alt": "The Calendar page with one row per person: busy blocks, hatched time away and outside working hours, three rows that say why no calendar is shown, and a green free block in the first row.",
@@ -11,6 +11,39 @@
     }
   },
   "sections": {
+    "signIn": {
+      "title": "Sign in to your team",
+      "steps": [
+        "Open the team address your organization gave you. If you were invited by email, start with the link in that email.",
+        "Press <strong>Get in</strong> when offered and follow the sign-in steps. If your organization provides a separate sign-in option, use that option.",
+        "If you are asked to choose a team, select the one you want to open. If your device offers <strong>Continue in browser</strong>, finish signing in there."
+      ],
+      "after": [
+        "If you cannot open the team, check that you used the account your organization expects. If you still cannot get in, ask the team administrator to check your access."
+      ]
+    },
+    "switchTeams": {
+      "title": "Switch teams or accounts",
+      "steps": [
+        "Open the current team’s name or picture to open <strong>Teams</strong>.",
+        "Select the team you want. The chooser can include teams from other accounts already signed in on this device.",
+        "To sign in with another account, open your account menu and choose <strong>Add another account</strong>."
+      ],
+      "after": [
+        "If Nessie asks for further verification when you switch, sign in again for that team. After switching, check the team name before opening People or sharing work."
+      ]
+    },
+    "acceptInvitation": {
+      "title": "Accept an invitation",
+      "steps": [
+        "Open the invitation email and follow its link. Sign in with the email address that received it.",
+        "If you are already signed in with that account, you can also open <strong>Teams</strong> → <strong>Invitations</strong> and press <strong>Accept</strong> beside the team.",
+        "Check the team name when Nessie opens it."
+      ],
+      "after": [
+        "If an invitation is no longer valid, ask the person who invited you to check <strong>Pending invitations</strong> or send a fresh invitation."
+      ]
+    },
     "where": {
       "title": "Where to find it",
       "items": [
@@ -28,7 +61,7 @@
       ],
       "steps": [
         "Press a person to open them.",
-        "Change their <strong>Role</strong>, or press <strong>Remove from team</strong>. They leave this team only; their other teams are not affected."
+        "Choose a <strong>Role</strong> to save it immediately, or press <strong>Remove from team</strong> and confirm. Removal applies to this team only."
       ],
       "after": [
         "You get these controls only when you are allowed to change the team’s members."
@@ -39,12 +72,26 @@
       "steps": [
         "Press <strong>Invite people</strong>.",
         "Choose <strong>From your organization</strong> and search for a name, or choose <strong>Invite by email</strong> and enter the address.",
-        "Pick the person, or press <strong>Send invitation</strong>. Someone already in your organization joins the team straight away. Someone new gets an email with a link to join."
+        "Select an existing member to add them to this team, or press <strong>Send invitation</strong> to email a new person a link to join."
       ],
       "after": [
         "Open the team switcher to accept or decline an invitation sent to you.",
-        "An invitation stays on <strong>Pending invitations</strong> until it is accepted. Open it there to press <strong>Resend</strong> or <strong>Cancel invitation</strong>.",
-        "A new person needs a paid seat. See <billing>Seats and invitations</billing>."
+        "Open the invitation under <strong>Pending invitations</strong> to check its team and expiry date when shown. If you manage that invitation, press <strong>Resend</strong> or <strong>Cancel invitation</strong>.",
+        "If Nessie asks for payment or says no seats are available, see <billing>Seats and invitations</billing>."
+      ]
+    },
+    "automaticAccess": {
+      "title": "Give people automatic team access",
+      "text": [
+        "If <strong>Automatic team access after sign-in</strong> appears under <strong>Admin</strong> → <strong>People</strong>, you can use a verified company email domain to add people to teams when they sign in."
+      ],
+      "steps": [
+        "As an organization administrator, press <strong>Add a domain</strong> and enter a domain your organization controls.",
+        "Add the TXT record Nessie gives you to your DNS. Press <strong>Check DNS now</strong>, then check again at least ten minutes later.",
+        "Choose <strong>Teams to add people to</strong>. Turn on <strong>Add people from [domain] automatically</strong> and confirm with <strong>Turn on and add people</strong>."
+      ],
+      "after": [
+        "People join as members of the chosen teams. Existing members who match are added in the background when you turn it on. Pausing the rule stops new people being added. People who already joined keep their access."
       ]
     },
     "organisation": {
@@ -54,11 +101,25 @@
       ],
       "steps": [
         "Open <strong>Everyone in the organization</strong> and press a person.",
-        "Change their <strong>Organization role</strong>, or choose their teams under <strong>Team access</strong>.",
+        "Change their <strong>Organisation role</strong>, or choose from the teams you manage under <strong>Team access</strong>. Each change saves as you make it.",
         "Press <strong>Deactivate in organization</strong> to pause their access to every team. You can reactivate them later."
       ],
       "after": [
         "For owners and admins, <strong>Pending invitations</strong> lists the invitations of every team in the organization, each with its team’s name."
+      ]
+    },
+    "accessLevels": {
+      "title": "Choose the right access level",
+      "text": [
+        "Use <strong>Role</strong> on <strong>Members</strong> to change access in this team. Use <strong>Organisation role</strong> on <strong>Everyone in the organisation</strong> for organization-wide responsibilities. The available roles and actions depend on your permissions."
+      ],
+      "items": [
+        "<strong>Owner</strong> and <strong>Admin</strong> are management roles. Organization owners and admins can administer the organization and, for hosted billing, manage its payments. A team management role applies to that team.",
+        "<strong>Member</strong> is the ordinary role for someone working in the team. <strong>Viewer</strong>, where offered, grants more limited access.",
+        "<strong>Organisation-wide</strong> teams include everyone in the organization, including future members. Their owners and admins come from the organization, so People has no separate membership list for that team."
+      ],
+      "after": [
+        "Switch to the team the work belongs to before opening it. Within that team, what someone can open still depends on their access to the project, conversation or other item."
       ]
     },
     "inactive": {

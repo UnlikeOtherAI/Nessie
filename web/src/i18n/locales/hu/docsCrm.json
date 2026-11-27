@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Mire való",
     "text": [
-      "A CRM a csapata nyilvántartása azokról a személyekről és vállalkozásokról, akikkel dolgozik: az adataik, életciklus-szakaszuk, a folytatott beszélgetések és az, amit legközelebb ígért, hogy elintéz. Mindenki, aki egy csatornára ír, kapcsolattá válik, így a nyilvántartás magától töltődik, ahogy az ügyfelei írnak. Az ügynökök ugyanazokat a nyilvántartásokat olvassák és frissítik, mint az a személy, akinek dolgoznak."
+      "A CRM a csapatod nyilvántartása azokról a személyekről és vállalkozásokról, akikkel dolgozol. Tárolja adataikat, életciklus-szakaszukat, beszélgetéseiket és utánkövetéseiket. A kapcsolt csatornákra író személyek névjegyekké válnak. Egy névjegyet meglévő személyhez kapcsolhatsz, vagy személyt hozhatsz létre belőle."
     ]
   },
   "where": {
@@ -23,7 +23,7 @@
   "add": {
     "title": "Kapcsolatok hozzáadása",
     "text": [
-      "Akik az egyik csatornájára írnak, maguktól kerülnek be. A többit a <strong>Kapcsolatok</strong> melletti <strong>+</strong> gombbal és a <strong>Kapcsolatok hozzáadása</strong> lehetőség választásával adhatja hozzá."
+      "A kapcsolt csatornára író személyek névjegyként jelennek meg. Személyek saját hozzáadásához nyomd meg a <strong>+</strong> gombot a <strong>Névjegyek</strong> mellett, majd válaszd a <strong>Névjegyek hozzáadása</strong> lehetőséget."
     ],
     "steps": [
       "A <strong>Mód</strong> alatt válassza a <strong>Kézzel</strong>, az <strong>Importálás</strong> vagy a <strong>Szöveg beillesztése</strong> lehetőséget.",
@@ -48,7 +48,7 @@
     "title": "Munka egy személy nyilvántartásán",
     "text": [
       "Nyisson meg valakit a <strong>Személyek</strong> közül. Az <strong>Áttekintés</strong> mutatja, kicsoda, mik az utánkövetései, a legutóbbi jegyzete és a kapcsolatai. Az <strong>Idővonal</strong> az előzmények: nyomja meg a <strong>Jegyzet hozzáadása</strong> gombot, vagy a <strong>Kapcsolatfelvétel rögzítése</strong> gombot hívásnál, találkozónál vagy e-mailnél. A <strong>Beszélgetések</strong> minden vele folytatott beszélgetést felsorol a csatornákon át, a <strong>Részletek</strong> pedig a mezőit tartalmazza.",
-      "Egy későbbi teendőhöz nyomja meg az <strong>Utánkövetés hozzáadása</strong> gombot; az a <strong>Clients</strong> › <strong>Feladatok</strong> alatt jelenik meg. Ha értesülni szeretne a nyilvántartás változásairól, nyomja meg a szem gombot, és válassza a <strong>Változások figyelése</strong> lehetőséget: mondja meg, mely változások számítanak, és hogy üzenjenek-e Önnek, vagy szóljanak-e egy ügynöknek."
+      "Nyomd meg az <strong>Utánkövetés hozzáadása</strong> gombot egy későbbi teendőhöz. Ez az <strong>Ügyfelek</strong> › <strong>Feladatok</strong> alatt jelenik meg."
     ],
     "figure": {
       "alt": "Egy személy nyilvántartása a CRM-ben, az adataival, életciklus-szakaszával, utánkövetéseivel és legutóbbi jegyzetével.",
@@ -68,7 +68,7 @@
     "title": "A rekordok rendben tartása",
     "items": [
       "A <strong>Még nincs a CRM-ben</strong> listázza azokat, akik írtak Önnek, de még nincs rekordjuk. Nyomja meg az <strong>Összekapcsolás</strong> gombot, hogy a megfelelő személyhez kapcsolja őket, vagy a <strong>Személy létrehozása</strong> gombot.",
-      "Nyissa meg az <strong>Összevonási javaslatok</strong> részt a <strong>Kapcsolatok</strong> alatt, vagy használja az <strong>Irányítópult</strong> kártyáját. Minden sor egy kapcsolatot hasonlít össze egy másik kapcsolattal vagy egy CRM-rekorddal. Képük az egyenlő méretű középső nyilak két oldalán ül, tiszta résszel, a szöveg kifelé nyúlik. Az ok, például az azonos telefonszám, e-mail-cím vagy név segít eldönteni, hogy egyeznek-e. Az <strong>Összevonás</strong> egy áttekintést nyit, ahol kiválasztja, melyik kapcsolatot tartja meg; az <strong>Összevonás visszavonása</strong> visszavonja az összevonást. Az <strong>Összekapcsolás</strong> megnyitja a kapcsolatot, hogy kiválaszthassa CRM-rekordját. Az elvetés gomb eltávolítja a javaslatot a nyitott listából.",
+      "Nyisd meg az <strong>Összevonási javaslatok</strong> részt a <strong>Névjegyek</strong> alatt, vagy használd a <strong>Vezérlőpult</strong> kártyáját. Ellenőrizd, miért egyeztek a rekordok, például közös telefonszám, e-mail-cím vagy név miatt. Az <strong>Összevonás</strong> egy áttekintést nyit, ahol kiválaszthatod, melyik névjegy maradjon meg. A <strong>Szétválasztás</strong> visszavonja az összevonást. A <strong>Kapcsolás</strong> megnyitja a névjegyet, hogy kiválaszthasd a CRM-rekordját. Egy javaslat elvetésével eltávolítod azt a nyitott listából.",
       "Ha egy ügyfél új részletet említ egy üzenetben — új kollégát, telefonszámot —, egy <strong>Ebben az üzenetben találtuk</strong> blokk felajánlja a hozzáadását. Nyomja meg a <strong>Hozzáadás</strong> gombot, vagy vesse el.",
       "A <strong>Mezők</strong>, a Személyek és Vállalkozások tetején, lehetővé teszi, hogy a csapat tulajdonosa vagy adminisztrátora egyéni mezőket adjon hozzá, például tagsági számot vagy szerződés dátumát.",
       "Nyisson meg egy személyt vagy vállalkozást, és az oldal műveleteiben válassza a <strong>Törlés</strong> lehetőséget (keskeny képernyőn a <strong>Továbbiak</strong> alatt). A megerősítéssel eltávolítja az aktív nézetekből anélkül, hogy kitörölné. A kapcsolati szabályok megakadályozhatják a törlést, vagy a kapcsolódó rekordokat és kapcsolatokat is eltávolíthatják. A jegyzetek önálló rekordok: az Idővonal bejegyzésén a <strong>Rekord megnyitása</strong> gombbal külön törölheti őket.",
@@ -115,8 +115,39 @@
     "items": [
       "A listák és kapcsolatok a kiválasztott csapathoz tartoznak. A szervezet másik csapata nem látja őket.",
       "Kapcsolatok összevonásához a kapcsolatok minden csatornájának kezelőjére van szükség, amelyen keresztül jöttek.",
-      "Egy import soha senkinek nem küld üzenetet. A marketing csak akkor ér el valakit, ha a hozzájárulása meg van erősítve a nyilvántartásában.",
-      "Egy rekordfigyelés a csapata kreditjeit használja a változások ellenőrzésére, amint azok megérkeznek."
+      "Egy import soha senkinek nem küld üzenetet. A marketing csak akkor ér el valakit, ha a hozzájárulása meg van erősítve a nyilvántartásában."
+    ]
+  },
+  "watch": {
+    "title": "CRM-rekord figyelése módosításokért",
+    "steps": [
+      "Nyisd meg a rekordot, válaszd ki a szem ikont, majd válaszd a <strong>Módosítások figyelése</strong> lehetőséget.",
+      "A <strong>Mit keresel?</strong> alatt írd le a fontos módosításokat.",
+      "A <strong>Kit kell értesíteni?</strong> alatt válaszd az <strong>Üzenet nekem</strong> lehetőséget a Személyi asszisztensed beszélgetésében küldött üzenethez, vagy az <strong>Ügynök értesítése</strong> lehetőséget, és válaszd ki az ügynököt.",
+      "Válaszd a <strong>Figyelés indítása</strong> lehetőséget. A figyelés ezután ellenőrzi az új módosításokat, és a módosítások érkezésekor a csapatod jóváírásait használja."
+    ],
+    "after": [
+      "A <strong>Figyelés szüneteltetése</strong> lehetőséggel felfüggesztheted az ellenőrzéseket, a <strong>Figyelés folytatása</strong> lehetőséggel pedig újraindíthatod őket. A szüneteltetés alatt végzett módosítások kimaradnak.",
+      "Ha a <strong>Figyelés újrapróbálkozik</strong> üzenetet látod, a Nessie automatikusan újra ellenőriz. Ha a hozzáférésed megújításra szorul, jelentkezz be újra, nyisd meg a rekordot, és válaszd a <strong>Mentés és folytatás</strong> lehetőséget. Ha a kiválasztott ügynök nem érhető el, válassz másik ügynököt, vagy válts az <strong>Üzenet nekem</strong> lehetőségre.",
+      "Ha valaki újabb beállításokat mentett, miközben szerkesztettél, válaszd a <strong>Legújabb beállítások újratöltése</strong> lehetőséget. Ez lecseréli a nem mentett módosításaidat."
+    ]
+  },
+  "affiliations": {
+    "title": "Személy beosztásának rögzítése egy vállalkozásnál",
+    "text": [
+      "Kapcsolattal rögzíthetsz szerepet, munkakört vagy dátumokat. Egy személy több pozíciót is betölthet, akár ugyanannál a vállalkozásnál is. Ez az útmutató akkor érvényes, ha a CRM-ben be van állítva a kapcsolat-rekordtípus."
+    ],
+    "steps": [
+      "Nyiss meg egy vállalkozást az <strong>Ügyfelek</strong> › <strong>Vállalkozások</strong> › <strong>Összes</strong> menüből, majd nyisd meg a <strong>Személyek</strong> részt, és válaszd a <strong>Kapcsolat hozzáadása</strong> lehetőséget.",
+      "A <strong>Személy</strong> alatt válaszd a <strong>Rekord kiválasztása</strong> lehetőséget, és válaszd ki a személyt. A <strong>Név</strong> a nevével indul. Ha a pozícióhoz más címkét szeretnél, szerkeszd.",
+      "Töltsd ki a pozíció adatait, például a <strong>Szerep</strong>, <strong>Munkakör</strong> és <strong>Kezdés dátuma</strong> mezőt, majd válaszd a <strong>Kapcsolat hozzáadása</strong> lehetőséget.",
+      "Egy személy pozícióinak áttekintéséhez nyisd meg a rekordját, és lépj a <strong>Kapcsolatok</strong> részre. A pozíció lezárásakor nyisd meg, add meg a <strong>Befejezés dátuma</strong> értékét, majd válaszd a <strong>Kapcsolat lezárása</strong> lehetőséget. A befejezés dátuma nem lehet korábbi a kezdés dátumánál."
+    ]
+  },
+  "createRecovery": {
+    "title": "Megszakadt rekordlétrehozás helyreállítása",
+    "text": [
+      "Ha egy létrehozási párbeszédpanel szerint a kérés eredményre vár, használd benne az <strong>Újrapróbálás</strong> lehetőséget. A Nessie ugyanazt a kérést ellenőrzi, és a részleteit zárolva tartja, amíg nem ismeri az eredményt. Új rekord indítása előtt várd meg az eredeti eredményt."
     ]
   }
 }

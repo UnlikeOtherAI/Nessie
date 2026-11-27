@@ -1,15 +1,15 @@
 {
   "purpose": {
     "title": "Vad det är till för",
-    "text": "Mjukvaruarbete i Nessie körs på datorer som du ansluter. En agent — oftast en som du kallar CTO — skriver och organiserar ärenden på en projekttavla, plockar upp dem när du tilldelar dem, och utför arbetet på en av dina datorer med Claude Code, Codex eller ett annat program som är installerat där. Du följer varje kodsession när den sker och svarar på det den frågar, från din webbläsare eller din telefon."
+    "text": "Programvaruarbete i Nessie körs på datorer som du ansluter. En agent som du ger CTO-rollen kan organisera ärenden på en projekttavla, ta över tilldelat arbete och starta en kodassistent på en dator den kan använda. Öppna en rapporterad session från webbläsaren eller telefonen för att följa arbetet och besvara förfrågningar du har behörighet att hantera."
   },
   "where": {
     "title": "Så hittar du det",
     "items": [
       "<strong>CTO-agenten:</strong> öppna den under <strong>Agenter</strong>, eller prata med den i en projektkanal där den finns.",
       "<strong>Ärendearbetsflöden:</strong> öppna projektets tavla och sedan <strong>Konfigurera → Tavlans inställningar… → Sätt upp med Project Manager</strong>.",
-      "<strong>Kodsessioner:</strong> <strong>Dev</strong>, under Projekt i sidofältet. Samma sessionssida öppnas från <strong>Admin › Datorer</strong> → en dator → <strong>Sessioner</strong> → <strong>Följ</strong>.",
-      "<strong>Starta en Codex-session själv:</strong> <strong>Dev</strong> → en dator under <strong>Datorer</strong> → <strong>Ny session</strong>. Bara personen som anslöt datorn ser den.",
+      "<strong>Kodsessioner:</strong> <strong>Admin → Datorer</strong> → välj datorn → <strong>Sessioner</strong> → öppna sessionen.",
+      "<strong>Starta en Codex-session själv:</strong> om du ser <strong>Dev</strong> i huvudlisten väljer du datorn under <strong>Datorer</strong> och trycker på <strong>Ny session</strong>. Åtgärden är till för personen som anslöt datorn.",
       "<strong>Vem som får använda en dator:</strong> <strong>Admin › Datorer</strong> → datorn → <strong>Agenter</strong> och <strong>Personer</strong>. Ett projekt listar sina datorer under <strong>Inställningar › Datorer</strong>."
     ]
   },
@@ -21,6 +21,11 @@
       "I Nessie Computer på den datorn öppnar du <strong>Åtkomst</strong> och lägger till projektets mapp under <strong>Mappar</strong>. Claude Code, Codex och T3 Code får köras direkt; alla andra program frågar dig på datorn först.",
       "Ha ett projekt med en tavla för arbetet. Vilken medlem som helst i projektet kan ändra dess tavlinställningar."
     ]
+  },
+  "repositories": {
+    "title": "Använd ett Git-arkiv",
+    "checkout": "Klona arkivet på datorn där kodassistenten ska köras. I Nessie Computer öppnar du <strong>Åtkomst → Mappar</strong> och lägger till klonen eller en mapp som innehåller den. Om uppgiften innebär att pusha en gren eller öppna en pull request kontrollerar du att datorns konto kan använda Git-fjärrlagringen och att dess GitHub-konto har nödvändig åtkomst till arkivet.",
+    "issues": "Om du vill hämta GitHub-ärenden till en Nessie-tavla ansluter du arkivet under <strong>Tavlans inställningar… → Anslutna källor</strong>. Välj <strong>Skrivskyddad</strong> för att följa ärenden eller <strong>Läsa och skriva</strong> för att skicka ändringar tillbaka. <boardSources>Anslut GitHub till en tavla</boardSources> förklarar konto- och behörighetskonfiguration."
   },
   "cto": {
     "title": "Sätt upp CTO-agenten",
@@ -40,36 +45,36 @@
       "Öppna tavlan och välj sedan <strong>Konfigurera → Tavlans inställningar…</strong>, och tryck på <strong>Sätt upp med Project Manager</strong>.",
       "Berätta för Project Manager vad som ska hända — till exempel ”När ett ärende tilldelas CTO, bygg det på en dator, öppna en pull request och flytta ärendet till Granskning.” Den sätter upp arbetsflödet och läser upp det för dig.",
       "Tilldela ett ärende till CTO:n, eller flytta det till en kolumn som arbetsflödet plockar från. Arbetet startar där: kolumnen visar <strong>Agentarbetsflöde: CTO</strong>, och ärendet visar agenten, dess status och när den började.",
-      "Agenten öppnar en kodsession på en av de datorer den får använda. Den visas i <strong>Dev</strong> direkt."
+      "När agenten öppnar en kodsession letar du efter den under <strong>Admin → Datorer</strong> → datorn → <strong>Sessioner</strong>."
     ],
     "rules": "Nytt arbete startar bara när en person tilldelar ett ärende eller flyttar det till en kolumn för uppplockning. Ärenden som en agent skapar eller flyttar själv startar inget arbete, så en plan som CTO:n skriver väntar på dig. Att flytta ärendet till Klar — eller den slutkolumn som arbetsflödet anger — avslutar arbetet. Du kan också sätta upp ett arbetsflöde från agentens sida: <strong>Schema → Lägg till en utlösare själv → Ärendeändring</strong>.",
-    "computers": "Varje körning erbjuds varje tillgänglig dator som agenten får använda. Om ingen är online kan agenten välja en annan eller kolla igen senare, enligt vad dess arbetsflöde säger. I din egen konversation med CTO:n kan du också bara be den göra något på en av dess datorer; inget ärende behövs."
+    "computers": "För en viss dator eller klon anger du båda i ärendet eller i konversationen med CTO:n. Välj en dator som är online, tillgänglig för agenten och har klonen i sina tillåtna mappar. Om den är offline väntar du på att den återansluter eller använder en annan dator med åtkomst till samma arkiv."
   },
   "dev": {
-    "title": "Följ och svara i Dev",
-    "intro": "<strong>Dev</strong> listar kodarbetet på varje dator du kan nå: arbete som agenter startat, och arbete du startat själv. Öppna en session för att se dess konversation och, för ett vanligt kommandofönster, dess levande skärm.",
-    "first": "Tills en dator är ansluten visar Dev en enda skärm som säger det, med en knapp till <strong>Admin › Datorer</strong>. Där installerar du Nessie Computer och lägger till din maskin.",
-    "sections": "Listan har fyra delar. <strong>Datorer</strong> visar varje maskin och hur mycket av ditt arbete som ligger på den; öppna en för dess mätvärden och, på dina egna datorer, gränserna för Claude Code och Codex. <strong>Aktiva sessioner</strong> är det som körs, med det som behöver dig först. <strong>Vilande sessioner</strong> och <strong>Avslutade sessioner</strong> startar hopfällda.",
-    "rollout": "Dev når team i omgångar. Om du inte ser det i ditt sidofält ännu, öppna <strong>Admin › Datorer</strong>, välj datorn och sedan <strong>Sessioner → Följ</strong>: det är samma sida, med samma knappar."
+    "title": "Hitta en session och se resultatet",
+    "intro": "I <strong>Admin → Datorer</strong> öppnar du <strong>Datorsessioner</strong> för att se flera datorer, eller väljer en dator och öppnar fliken <strong>Sessioner</strong>. Öppna din egen session eller en som delas med dig för att läsa meddelanden och rapporterade verktygsresultat, eller se liveskärmen för en terminalsession.",
+    "first": "Om du har åtkomst till förhandsversionen av <strong>Dev</strong> kan du också hitta sessioner där. Om du vill begränsa listan till en dator väljer du den under <strong>Datorer</strong> och öppnar <strong>Datorsessioner</strong>.",
+    "sections": "Använd <strong>Alla</strong> för att se rapporterade sessioner efter källa, eller välj <strong>Codex</strong> eller <strong>Claude</strong> för att begränsa listan. Använd <strong>Läs in fler sessioner</strong> om det visas. Äldre konversationer kan saknas om datorn ännu inte har rapporterat dem.",
+    "rollout": "Om <strong>T3</strong> säger att historiken inte är tillgänglig har Nessie ingen auktoriserad T3-historik att visa där. Byt till <strong>Alla</strong> för att se andra rapporterade sessioner."
   },
   "start": {
     "title": "Starta en Codex-session själv",
-    "intro": "Du behöver inget ärende för att sätta Codex i arbete. Personen som anslöt en dator kan starta en Codex-session på den från Dev, och din personliga assistent startar den åt dig.",
+    "intro": "Om du har förhandsversionen av Dev kan du starta Codex på en dator du har anslutit. Din personliga assistent skickar startbegäran till den datorn.",
     "steps": [
-      "Öppna <strong>Dev</strong>, och sedan datorn under <strong>Datorer</strong>.",
+      "Öppna <strong>Dev</strong> och välj maskinen med klonen under <strong>Datorer</strong>.",
       "Tryck på <strong>Ny session</strong> överst på sidan.",
       "Välj en <strong>Mapp</strong> — de mappar du lagt till i Nessie Computers <strong>Åtkomst</strong> — och, om arbetet ligger djupare, en <strong>Undermapp</strong> som <code>apps/web</code>.",
       "Beskriv uppgiften under <strong>Vad ska Codex göra?</strong> och tryck på <strong>Starta</strong>.",
       "Dialogen visar <strong>Startar Codex på …</strong> och öppnar sedan sessionen. Skicka uppföljningar, tryck på <strong>Avbryt</strong> för att stoppa ett steg, och <strong>Stäng</strong> för att avsluta den, precis som med vilken session som helst."
     ],
-    "assistant": "Din förfrågan visas i din personliga assistents konversation som ditt eget meddelande, och assistenten svarar där. Assistenten behöver en tillgänglig modell innan den kan starta Codex; om dess valda lokala värd är offline öppnar du assistentens Inställningar → Modell för att laga anslutningen. Om den behöver ditt godkännande först säger dialogen det och länkar till konversationen. Om Codex inte startade säger dialogen varför, och assistenten förklarar det i konversationen.",
-    "before": "Din personliga assistent måste få använda datorn: på datorns sida öppnar du <strong>Agenter</strong> och slår på den. Om <strong>Ny session</strong> saknas säger sidan i stället varför — till exempel att datorn är offline eller pausad, eller att Codex inte är konfigurerat på den. För en tidigare ansluten dator öppnar du Administration → Datorer och bekräftar att den är din om du blir ombedd. Det möjliggör nya kodningssessioner utan att ge tillgång till sparad historik."
+    "assistant": "Välj den personliga assistentens modell under dess <strong>Inställningar → Modell</strong>. Om modellen körs på en lokal värd kontrollerar du att värden är online. Startdialogen använder Codex på den valda datorn. Om starten behöver godkännande eller Nessie inte kan avgöra om Codex startade väljer du <strong>Öppna konversation</strong> och kontrollerar assistentens svar innan du startar igen.",
+    "before": "Tillåt din personliga assistent på datorn under <strong>Agenter</strong>. Om <strong>Ny session</strong> inte är tillgängligt följer du meddelandet på datorns sida. Ta en offline-dator online igen, återuppta en pausad dator i Nessie Computer eller lägg till en tillåten mapp om den saknas. Om startbegäran inte nådde Nessie och dialogen erbjuder <strong>Försök igen</strong> använder du det för att försöka med samma begäran igen."
   },
   "answer": {
     "title": "Svara på det en session frågar om",
     "intro": "Kodassistenter stannar för att fråga innan de kör ett kommando, ändrar filer, använder ett verktyg, behöver ett svar eller behöver en nyckel. Varje fråga är ett kort i slutet av sessionens konversation.",
     "steps": [
-      "Öppna sessionen från <strong>Aktiva sessioner</strong>. Dess rad säger <strong>Behöver godkännande</strong>, <strong>Har en fråga</strong> eller <strong>Begär en hemlighet</strong>.",
+      "Öppna sessionen som är markerad <strong>Behöver godkännande</strong>, <strong>Har en fråga</strong> eller <strong>Ber om en hemlighet</strong>.",
       "Läs kortet: det exakta kommandot och mappen, filerna med <strong>Visa ändringarna</strong>, eller frågan.",
       "Tryck på en av knapparna assistenten erbjuder. Kortet säger när datorn har tagit emot ditt svar.",
       "För att styra i stället skriver du i meddelandefältet och trycker på <strong>Skicka</strong>. Medan ett godkännande väntar står knappen <strong>Neka och skicka</strong>: den nekar begäran och ger assistenten ditt meddelande som dess nästa instruktion."
@@ -153,7 +158,7 @@
   },
   "existing": {
     "title": "Claude Code- och Codex-sessioner som redan finns på din dator",
-    "text": "Nessie hittar också de Claude Code- och Codex-konversationer du startat själv på en ansluten dator. De visas i Dev markerade med <strong>startad utanför Nessie</strong>, oftast under Vilande, eftersom datorn inte alltid kan avgöra om de arbetar. Agenter med åtkomst till datorn kan läsa dem och skicka dem ett meddelande.",
+    "text": "När en ansluten dator rapporterar en Claude Code- eller Codex-konversation som du startade där letar du efter den under datorns <strong>Sessioner</strong>. Nessie markerar den som <strong>startad utanför Nessie</strong>. Den kan visas som inaktiv när datorn inte kan avgöra om assistenten arbetar.",
     "switch": "Omkopplaren finns på datorn: i Nessie Computer, <strong>Åtkomst → Kodassistenter → Låt agenter läsa och skicka meddelanden till dina Claude Code- och Codex-konversationer</strong>. Att stänga av den låter konversationerna fortsätta köra.",
     "send": "Att skicka till dem är experimentellt: <strong>Köa för Codex</strong> lägger ditt meddelande i Codex-kön, och <strong>Skicka till Claude</strong> når en Claude Code-session som är inställd att ta emot meddelanden från Nessie. Nessie kan inte bekräfta när något av dem läser det. En begäran som väntar i ett sådant program besvaras i det programmet."
   },
@@ -166,7 +171,7 @@
       "Under <strong>Agenter</strong> slår du på varje agent som får använda den."
     ],
     "who": "Personer som kan använda en dator kan starta vilken agent som helst som tillåts på den, för sitt eget arbete. En <strong>Admin</strong> hanterar också dess agenter, delning och livscykel. Att dela med teamet eller ett projekt låter också teamets administratörer hantera den. Att använda en dator öppnar inte någon annans konversationer på den.",
-    "drive": "Varje session på en dator körs som personen som anslöt den. Den personen svarar på dess frågor, skickar indata till den och stänger den. Personer som en session är delad med kan läsa konversationen och korten, utan knappar."
+    "drive": "Om sessionens rubrik erbjuder <strong>Dela</strong> öppnar du det, anger tittarens e-postadress och väljer <strong>Lägg till tittare</strong>. Tittaren kan öppna sessionen från <strong>Datorsessioner</strong> eller dess länk. Tittare kan följa resultat och förfrågningar. Den som styr sessionen skickar indata och besvarar förfrågningar."
   },
   "pause": {
     "title": "Pausa eller stäng av en dator",
@@ -200,7 +205,7 @@
       "<strong>Reglerna finns på datorn.</strong> Mappar, program, webbplatser och lokala appar ställs bara in i Nessie Computer och ingen annanstans. Nessie avgör vilka personer och agenter i teamet som får använda datorn.",
       "<strong>Terminaler följs, de skrivs inte i.</strong> Ett vanligt kommandofönster visar sin levande skärm i Nessie; ingen kan skriva i det från Nessie.",
       "<strong>Varje team står för sig.</strong> En dator som ansluten till ett team visas aldrig i ett annat, inte ens för samma person.",
-      "<strong>Att följa startar inget.</strong> Att öppna en session läser bara den. Bara personen som anslöt datorn kan trycka på <strong>Stäng</strong>."
+      "<strong>Att titta startar ingenting.</strong> Öppna sessionen för att kontrollera statusen. Om datorn inte svarar väntar du på att den återansluter innan du skickar indata. Använd <strong>Stäng</strong> om sessionen erbjuder det och du vill avsluta sessionen."
     ],
     "more": "För hur Nessie Computer håller en maskin säker, se <computers>Nessie Computer</computers>. För att installera den, se <setup>Konfigurera Nessie Computer</setup>. För den större bilden, läs <article>Mjukvaruutveckling med Nessie</article>."
   },

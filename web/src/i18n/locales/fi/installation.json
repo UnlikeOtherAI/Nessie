@@ -1,7 +1,7 @@
 {
   "needs": {
-    "heading": "Mitä tarvitset ennen aloittamista",
-    "intro": "Tämä opas on yritysasiakkaille, jotka ottavat Nessie-alustan käyttöön oman organisaationsa infrastruktuurissa. Jos haluat agenttien työskentelevän omalla koneellasi, <computers>asenna Nessie Computer</computers> ja yhdistä se sen sijaan tiimiisi. Yrityskäyttöönotto tarvitsee seuraavat palvelut. Jos haluat käyttöönoton meidän tuellamme, kirjoita osoitteeseen <email/>.",
+    "heading": "Isännöi alustaa yrityksen infrastruktuurissa",
+    "intro": "Yritysasiakkaat voivat ottaa Nessie-alustan käyttöön organisaationsa infrastruktuurissa. Jos tarvitset apua käyttöönottoon, kirjoita osoitteeseen <email/>. Jos haluat antaa agenttien työskennellä omalla koneellasi, <computers>asenna Nessie Computer</computers> ja yhdistä se tiimiisi.",
     "items": [
       "<strong>PostgreSQL ja <code>pgvector</code>.</strong> Tämä on välttämätön eikä korvattavissa — migraatiot suorittavat <code>CREATE EXTENSION vector</code> -komennon ja luovat <code>vector(1024)</code>-sarakkeet. Tuotannossa käytetään <code>pgvector/pgvector:pg17</code>-kuvaa.",
       "<strong>Node 22 ja pnpm.</strong> Jokainen hakemiston <code>infrastructure/docker/</code> Dockerfile rakentuu <code>node:22-slim</code>-kuvan päälle, ja repositorio lukitsee paketinhallinnan juuren <code>package.json</code>-tiedostossa (<code>pnpm@10.22.0</code>).",
@@ -94,12 +94,13 @@
   "signIn": {
     "mobileLaunch": "Kun avaat Nessien puhelimella tai tabletilla, sovelluksen käynnistyessä näkyy nauhakuva. iPhonessa kanavanäkymä palauttaa istuntosi automaattisesti. Jos sinun on kirjauduttava uudelleen, sovellus avaa kirjautumisnäytön. Kaikki välilehdet käyttävät samaa kirjautumista. Vaihda tiimiä koko sovelluksessa yläreunan tiimivalikosta. Kun vaihdat teemaa tai keskittymistilaa yhdellä laitteella, muutos näkyy myös muilla laitteilla, joilla olet kirjautuneena.",
     "heading": "Kirjautuminen",
-    "intro": "Nessie tunnistaa käyttäjät UnlikeOtherAI:n kautta, joka hallinnoi myös organisaatio- ja tiimirakennetta. Hallintaosan kirjautumissivulla on yksi painike: ”Login / Register”. Jos Nessie pyytää kirjautumaan, kun avaat sovelluksen puhelimella, käytä nykyistä tiliäsi.",
+    "intro": "Käytä puhelimella tai tabletilla samaa UnlikeOtherAI-tiliä, jota käytät selaimesi Nessie Cloudin kanssa.",
     "flow": "Integraatio käyttää config-JWT-virtaa tavanomaisen OIDC:n sijaan: rajapinta tarjoaa allekirjoitetun RS256-määritysasiakirjan osoitteessa <code>GET /api/auth/sso/config</code> ja sitä vastaavan JWKS:n osoitteessa <code>GET /.well-known/jwks.json</code>, molemmat API-isännässä. Käyttöönotto tehdään kerran: luo RSA-2048-avainpari ja aseta <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> ja <code>UOA_CONTACT_EMAIL</code>; napsauta painiketta kerran, jolloin integraatiopyyntö lähetetään; pyydä sen hyväksyntä, minkä jälkeen yhteyshenkilön osoitteeseen lähetetään kertakäyttöinen linkki, joka sisältää asiakassalaisuuden; aseta <code>UOA_CLIENT_SECRET</code> ja käynnistä rajapinta uudelleen. <code>kid</code>-arvon täytyy olla yksilöllinen kullekin verkkotunnukselle.",
     "iphoneDuo": "Avaa ja käännä iPhone Duo, kun haluat käyttää Nessietä pysty- tai vaaka-asennossa. Ulkonäyttö pysyy pystyasennossa. Kaikki käytettävissä olevat osiot näkyvät molemmilla näytöillä sivupalkissa.",
     "switchHeading": "Tiimin vaihtaminen",
     "switchSteps": "Valitse Nessien tiimikuvake ja valitse sitten tiimi luettelosta. Nessie käyttää nykyistä kirjautumistasi, kun vaihdat tiimiä. Jos tiimi vaatii uuden kirjautumisen, Nessie avaa kirjautumissivun. Nykyisen tiimisi kohdalla näkyy valintamerkki.",
-    "switchRecovery": "Odota, että edistymispalkki katoaa, ennen kuin kirjaudut sisään tai yrität uudelleen. Jos saat yhteysvirheen, odota hetki ja yritä avata tiimi uudelleen. Kirjaudu uudelleen sisään vain, kun Nessie pyytää sitä. Jos tiimi ei ole käytettävissä, pyydä organisaatiosi ylläpitäjää tarkistamaan käyttöoikeutesi."
+    "switchRecovery": "Odota, että edistymispalkki katoaa, ennen kuin kirjaudut sisään tai yrität uudelleen. Jos saat yhteysvirheen, odota hetki ja yritä avata tiimi uudelleen. Kirjaudu uudelleen sisään vain, kun Nessie pyytää sitä. Jos tiimi ei ole käytettävissä, pyydä organisaatiosi ylläpitäjää tarkistamaan käyttöoikeutesi.",
+    "enterpriseHeading": "Määritä UnlikeOtherAI-kertakirjautuminen"
   },
   "domain": {
     "heading": "Verkkotunnus ja TLS",
@@ -136,5 +137,25 @@
     "cloud": "Hallittua pilveä varten repositoriossa on Google Cloudiin kohdistettu Terraform-hakemisto <code>infrastructure/terraform/</code>: API Cloud Run -palveluna vähintään yhdellä instanssilla — se ylläpitää pysyvää Postgresin <code>LISTEN</code>-asiakasta ja suorittaa ylläpitotarkistuksia, joten skaalaaminen nollaan pysäyttää reaaliaikaisen toimituksen — worker Cloud Run -worker poolina, koska se ei varaa porttia eikä Service-palvelu valmistuisi koskaan, jokaisen julkaisun ehdollistava migraatiotehtävä, Cloud SQL for PostgreSQL 17 sekä GCS-säilö, jota käytetään S3-yhteensopivan taustajärjestelmän kautta.",
     "unwalked": "<strong>Polku on kirjoitettu, mutta sitä ei ole kokeiltu käytännössä.</strong> Repositorio sanoo tämän suoraan, samoin tämä sivu: polkua varten ei ole Google Cloud -projektia, mitään ei ole suunniteltu tai otettu käyttöön oikeassa projektissa, GCS:n moniosaisen latauksen polkua ei ole testattu oikealla säilöllä, worker pool -resurssityyppiä ei ole vahvistettu ja polun luotetun välityspalvelimen hyppyjen määrä on vasta mitattava paikkamerkki. Hallintaosaa ja julkista sivustoa ei ole mallinnettu lainkaan. Käsittele sitä lähtökohtana, joka täytyy varmistaa, ei tuettuna käyttöönottotapana.",
     "dataPage": "Käyttöönoton tietojen sijainti, ohjelmiston säilyttämät tiedot ja ne tiedot, joita se ei tarkoituksella säilytä, käsitellään erillisellä sivulla: <eu>EU:ssa tehty ja tietojesi sijainti</eu>."
+  },
+  "hosted": {
+    "title": "Aloita Nessie Cloudin käyttö",
+    "text": [
+      "Käytä Nessie Cloudia selaimessasi. Jos joku kutsui sinut olemassa olevaan tiimiin, aloita hänen kutsustaan."
+    ],
+    "steps": [
+      "Valitse Nessien verkkosivustolta <signIn><strong>Kirjaudu sisään</strong></signIn> tai avaa kutsusi.",
+      "Kirjaudu sisään UnlikeOtherAI:n kautta. Jos sinut on kutsuttu, käytä kutsua vastaavaa tiliä.",
+      "Avaa ryhmä, jossa haluat työskennellä. Tarkista valittu ryhmä tiimikuvakkeen avulla."
+    ],
+    "after": [
+      "Jos haluat perustaa erillisen organisaation Nessien sisältä, avaa tiimivalikko ja valitse <strong>Lisää tiimi tai perhe</strong>. Valitse <strong>Uusi organisaatio</strong>, täytä tiedot ja valitse <strong>Luo organisaatio</strong>. <people>Ihmisoppaassa</people> kerrotaan, kuinka voit kutsua joukkuetovereita."
+    ]
+  },
+  "hostedRecovery": {
+    "title": "Etsi joukkue, johon sinut kutsuttiin",
+    "text": [
+      "Jos et näe tiimiä sisäänkirjautumisen jälkeen, tarkista, että käytit kutsuttua tiliä ja avaa alkuperäinen kutsu uudelleen. Jos et vieläkään pääse sisään, pyydä sinut kutsujaa tarkistamaan osoite ja tiimisi käyttöoikeus."
+    ]
   }
 }

@@ -2,16 +2,16 @@
   "purpose": {
     "title": "Per a què serveixen els projectes",
     "text": [
-      "Un projecte conté una peça de feina de principi a fi: els seus taulers i tiquets, els seus documents, les seves converses i els seus quadres de comandament. Les persones i els agents hi treballen plegats, i tothom que l'obre veu la mateixa imatge de què està fet, què va tard i qui té cada cosa."
+      "Un projecte reuneix els taulers, els tiquets, els documents, les converses i els quadres de comandament d’una feina concreta."
     ]
   },
   "where": {
     "title": "On trobar-los",
     "items": [
       "<strong>Projectes</strong> a la navegació principal enumera els projectes del teu equip. Desplega'n un per arribar a la seva <strong>Visió general</strong>, <strong>Taulers</strong>, <strong>Docs</strong>, <strong>Quadres de comandament</strong> i <strong>Configuració</strong>.",
-      "<strong>Explora tots els projectes</strong>, sota la llista, mostra cada projecte de la teva organització, inclosos els que no són teus.",
+      "<strong>Explora tots els projectes</strong>, sota la llista, mostra els projectes de l’equip actual, inclosos els projectes públics als quals no t’has unit.",
       "<strong>Projecte nou</strong>, sota la llista, i <strong>Crea nou</strong> → <strong>Projecte</strong> en comencen un de nou.",
-      "En un telèfon, en tocar un projecte s'obre el seu tauler; les altres seccions són a la mateixa llista."
+      "Al telèfon, fes servir el projecte ampliat a <strong>Projectes</strong> per triar-ne la secció."
     ]
   },
   "before": {
@@ -36,8 +36,7 @@
   "overview": {
     "title": "La visió general",
     "text": [
-      "<strong>Visió general</strong> és la portada del projecte. Les seves targetes obren <strong>Taulers</strong>, <strong>Docs</strong>, <strong>Quadres de comandament</strong>, <strong>Canals</strong>, <strong>Persones</strong> i <strong>Configuració</strong>, cadascuna amb un recompte curt: tiquets oberts, quan han canviat per última vegada els documents, quants canals i persones hi ha.",
-      "Sota les targetes, <strong>La teva feina</strong> enumera els tiquets oberts assignats a tu, amb comptadors per a <strong>Vençuts</strong>, <strong>Urgents</strong>, <strong>Fallats</strong> i <strong>Pendents d'aprovació</strong>. <strong>Documents recents</strong> enumera el que s'ha escrit o canviat més recentment."
+      "<strong>Visió general</strong> és la pàgina principal del projecte. Les seves fitxes obren <strong>Taulers</strong>, <strong>Documents</strong>, <strong>Quadres de comandament</strong>, <strong>Canals</strong>, <strong>Persones</strong> i <strong>Configuració</strong>."
     ]
   },
   "people": {
@@ -60,8 +59,8 @@
   "visibility": {
     "title": "Pública o protegida",
     "items": [
-      "<strong>Pública</strong>: qualsevol persona de l'organització pot trobar el projecte i obrir-lo.",
-      "<strong>Protegida</strong>: només els membres i els administradors el poden obrir. La resta el veu amb un cadenat a <strong>Explora tots els projectes</strong>, amb el seu nom, la descripció i els membres, perquè sàpiguen a qui demanar."
+      "<strong>Públic</strong> dona accés al projecte a les persones de l’equip actual, subjecte als permisos del seu contingut.",
+      "<strong>Protegit</strong> dona accés als membres del projecte i als propietaris i administradors de l’organització de l’equip actual. Si no t’hi has unit, fes servir <strong>Cerca</strong> per buscar el projecte pel nom. El resultat pot mostrar el nom, la descripció i els membres perquè sàpigues a qui preguntar."
     ],
     "after": [
       "Canvia-la a <strong>Configuració</strong> → <strong>General</strong> → <strong>Visibilitat</strong>. La pàgina indica què significa el canvi en el moment que el fas."
@@ -77,7 +76,7 @@
   "docs": {
     "title": "Docs, converses i quadres de comandament",
     "items": [
-      "<strong>Docs</strong> és l'espai de documents propi del projecte: notes, spreadsheets, fitxers i carpetes. Qualsevol persona que pugui obrir el projecte els pot llegir, i els agents que treballen en els tiquets del projecte els poden fer servir.",
+      "Tria <strong>Documents</strong> sota el projecte a la barra lateral o des de la seva fitxa de <strong>Visió general</strong> per explorar les notes, els spreadsheets, els fitxers i les carpetes. Consulta <documents>Documents</documents> per treballar-hi.",
       "<strong>Canals</strong> a la visió general obre la conversa més activa del projecte. Per afegir-ne un, ves a <strong>Canals</strong> a la navegació principal, obre el menú de la fila del projecte i tria <strong>Afegeix un canal al projecte</strong>.",
       "<strong>Quadres de comandament</strong> mostra xifres en directe dels serveis que connecta el projecte. Comença'n un amb un <strong>Quadre en blanc</strong>, o descriu el que vols amb <strong>Demana al Dissenyador de quadres de comandament</strong>; consulta <dashboards>Quadres de comandament</dashboards>."
     ]
@@ -85,7 +84,7 @@
   "general": {
     "title": "Nom, descripció i imatge",
     "text": [
-      "<strong>Configuració</strong> → <strong>General</strong> conté el <strong>Nom</strong>, la <strong>Descripció</strong> i la <strong>Imatge del projecte</strong> del projecte: un emoji o una fotografia pujada. Els canvis es desen a mesura que els fas. Tothom de l'organització pot llegir el nom, la descripció i els membres, fins i tot d'un projecte protegit."
+      "A <strong>Configuració</strong> → <strong>General</strong>, canvia el <strong>Nom</strong>, la <strong>Descripció</strong> o la <strong>Imatge del projecte</strong>. Tria un emoji o puja una imatge. Els canvis es desen quan els fas."
     ]
   },
   "shortcut": {
@@ -95,7 +94,8 @@
       "Activa <strong>Afegeix a la barra lateral/barra de pestanyes</strong>."
     ],
     "after": [
-      "El projecte ara té un lloc propi a la teva barra lateral, o a la barra de pestanyes en un telèfon, amb la seva imatge. La drecera és només teva: no canvia la navegació de ningú més, i no cal que puguis editar el projecte per afegir-la. Un projecte que s'arxiva, o que ja no pots obrir, desapareix."
+      "El projecte obté la seva pròpia entrada a la barra lateral o a la barra de pestanyes del telèfon. Desactiva l’interruptor per treure-la, o reordena-la a <strong>Aparença</strong> → <strong>Seccions</strong>. Al telèfon, comprova <strong>Més</strong> si la barra de pestanyes és plena.",
+      "Qualsevol persona que pugui obrir el projecte pot configurar la seva pròpia drecera. Un projecte arxivat o un projecte al qual perds l’accés desapareix de la navegació."
     ]
   },
   "archive": {
@@ -151,5 +151,13 @@
       "alt": "Un diàleg titulat Arxives el llançament de primavera? que explica que tot es pot continuar explorant però ningú no ho pot editar, amb els botons Cancel·la i Arxiva el projecte.",
       "caption": "Arxivar ho manté tot llegible."
     }
+  },
+  "activity": {
+    "title": "Troba la feina i els documents recents",
+    "items": [
+      "Obre <strong>Visió general</strong> i mira sota les fitxes. <strong>La teva feina</strong> mostra els tiquets oberts que tens assignats. Si no en tens cap, la llista mostra els tiquets <strong>Per fer</strong> si n’hi ha, i després <strong>Feina oberta</strong>.",
+      "Tria un tiquet per obrir-lo al seu propi tauler. Fes servir els noms dels taulers damunt de la llista per veure la resta de la feina. Els comptadors de <strong>Vençut</strong>, <strong>Urgent</strong>, <strong>Fallit</strong> i <strong>En espera d’aprovació</strong> marquen la feina que necessita atenció.",
+      "<strong>Documents recents</strong> mostra els documents que han canviat més recentment. Tria’n un per obrir-lo, o tria <strong>Documents</strong> per explorar les carpetes del projecte."
+    ]
   }
 }

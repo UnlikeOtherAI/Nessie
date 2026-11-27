@@ -39,7 +39,7 @@
         "<strong>Spreadsheetid</strong> muutuvad .xlsx-failideks nende viimasest salvestatud versioonist ning on arvutis ainult lugemiseks. Muuda neid Nessies."
       ],
       "after": [
-        "Ei kopeerita: agentide enda dokumendid, dokumendid, mis on sinuga ühekaupa jagatud, arhiveeritud dokumendid, lingid ja otseteed ning failid üle 5 GB. Täiesti uus spreadsheet ilmub siis, kui selle esimene versioon on salvestatud."
+        "Kaustast jäetakse välja agentide enda dokumendid, dokumendid, mida saad lugeda ainult individuaalse jagamise kaudu, arhiveeritud dokumendid, lingid, otseteed, traatraamid ja üle 5 GB failid. Arvutustabeli muudatused jõuavad kausta järgmise versiooni salvestamisel."
       ]
     },
     "decide": {
@@ -48,12 +48,20 @@
         "Sünkroonimine lahendab enamiku asju ise. Kui ta ei suuda, ütleb lehekülg Sünkrooni <strong>Vajab sind</strong> ja Dokumentide märkus ütleb, et sünkroonimine vajab sind."
       ],
       "items": [
-        "<strong>Vajab sinu otsust</strong> — fail muutus mõlemas kohas korraga. Mõlemad versioonid säilitatakse. Vajuta <strong>Hoia minu</strong>, <strong>Hoia Nessie oma</strong> või <strong>Ava dokument</strong>, et enne vaadata.",
-        "<strong>Kustutused, mis ootavad sind</strong> — paljud failid kustutati arvutis korraga. Nessie hoiab neid, kuni valid <strong>Pane failid tagasi</strong> või <strong>Kustuta ka Nessies</strong>.",
-        "<strong>Märkused sünkroonimisest</strong> — mida sünkroonimine ise lahendas, näiteks muudatus kõrvale jäetud ainult lugemiseks failis. Vajuta <strong>Sulge</strong>, kui oled ühe läbi lugenud."
+        "<strong>Vajab sinu otsust</strong> — kui mõlema poole muudatusi ei saa ühendada, jääb Nessie versioon algsele teele ja sinu muudatus salvestatakse konfliktse koopiana. Vali <strong>Open document</strong>, et Nessie versioon üle vaadata, enne kui valid <strong>Keep mine</strong> või <strong>Keep Nessie’s</strong>.",
+        "<strong>Synci märkmed</strong> — kontrolli, mida sünkroonimine käsitles. Kui muudad arvutis kirjutuskaitstud faili, paneb sünkroonimine algse faili tagasi ja jätab sinu muudatuse selle kõrvale. Pärast märkme lugemist vajuta <strong>Dismiss</strong>."
       ],
       "after": [
         "Nessie Computeris on samade otsuste jaoks oma loend <strong>Failid kontrollimiseks</strong> ning failid, mille sünkroonimine eemaldas, hoitakse jaotises <strong>Kustutatud failid</strong> 30 päeva."
+      ]
+    },
+    "deletions": {
+      "title": "Kustuta sünkroonitud kaustast failid",
+      "text": [
+        "Muudetava sünkroonitud faili kustutamine võib selle ka Nessies arhiveerida. Kohalike koopiate eemaldamiseks ja dokumentide Nessies säilitamiseks kasuta enne koopiate kustutamist valikut <strong>Turn off</strong>."
+      ],
+      "after": [
+        "Kui kustutad korraga palju faile, kontrolli lehel <strong>Sync</strong> jaotist <strong>Deletions waiting for you</strong>. Kohalike failide taastamiseks vali <strong>Put the files back</strong> või paki kinnitamiseks <strong>Delete in Nessie too</strong>."
       ]
     },
     "stop": {

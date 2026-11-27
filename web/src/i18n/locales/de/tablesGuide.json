@@ -33,12 +33,22 @@
         "Öffnen Sie <strong>Tabellen</strong> in Docs und drücken Sie <strong>Importieren</strong>, oder verwenden Sie bei einer Datei in Docs <strong>Daraus eine Tabelle machen</strong>.",
         "Wählen Sie unter <strong>Wo ist die Liste?</strong> bei einer CSV- oder Excel-Datei <strong>Eine Datei hochladen</strong> oder <strong>Aus Dokumenten wählen</strong>. Bei einer Excel-Datei mit mehreren Blättern wählen Sie unter <strong>Welches Blatt?</strong> eines aus.",
         "Prüfen Sie unter <strong>Die Spalten prüfen</strong> jede Spalte: ob sie einbezogen wird, ihren Namen und ihren Typ, mit drei Beispielwerten. Nessie schlägt anhand der Werte einen Typ vor und nennt den Grund, zum Beispiel „Alle Werte sind Datumsangaben, deshalb lässt sich nach Datum sortieren.“ Ändern Sie, was falsch ist. <strong>Alle einbeziehen</strong>, <strong>Keine einbeziehen</strong> und <strong>Eine Spalte finden</strong> helfen bei breiten Dateien. Hat die Datei keine Kopfzeile, schalten Sie <strong>Die erste Zeile enthält die Spaltennamen</strong> aus. Die erste Zeile wird dann als Zeile importiert, und die Spalten heißen Spalte 1, Spalte 2 und so weiter, bis Sie sie umbenennen.",
-        "Geben Sie den <strong>Name der Tabelle</strong> an, wählen Sie, wer sie sehen und ändern kann, und drücken Sie <strong>Importieren</strong>.",
+        "Geben Sie den <strong>Tabellennamen</strong> ein, legen Sie fest, wer die Tabelle sehen und ändern darf, und wählen Sie die Schaltfläche <strong>Importieren</strong> mit der angezeigten Zeilenanzahl. Prüfen Sie vor dem Import aus einem eingeschränkten Dokument, wer die Tabelle sehen kann.",
         "Sie können die Seite während des Imports verlassen. Wenn Sie den Zugriff auf das Team verlieren, stoppt der Import. Bereits importierte Zeilen bleiben in der Tabelle."
       ],
       "after": [
-        "Wenn er fertig ist, sagt Nessie, wie viele Zeilen importiert wurden. Zeilen mit einem Wert, der nicht in seine Spalte passte, werden übersprungen: <strong>Warum?</strong> listet jede mit dem Grund auf, und <strong>Die übersprungenen Zeilen herunterladen</strong> gibt sie Ihnen als Datei zum Korrigieren.",
-        "Um Zeilen zu einer vorhandenen Tabelle hinzuzufügen, öffnen Sie sie und wählen im Menü <strong>Mehr</strong> die Option <strong>Zeilen importieren</strong>. Jede Spalte der Datei wird einer Spalte der Tabelle zugeordnet oder auf <strong>Nicht importieren</strong> oder <strong>Neue Spalte</strong> gesetzt."
+        "Prüfen Sie nach Abschluss des Imports, wie viele Zeilen importiert oder übersprungen wurden, und wählen Sie dann <strong>Tabelle öffnen</strong>."
+      ]
+    },
+    "retryImport": {
+      "title": "Übersprungene Zeilen korrigieren und erneut importieren",
+      "steps": [
+        "Wählen Sie im Importergebnis <strong>Grund anzeigen</strong>, um zu prüfen, welche Werte nicht zu ihren Spalten passten. Mit <strong>Übersprungene Zeilen herunterladen</strong> erhalten Sie die gemeldeten Fehler als CSV-Datei.",
+        "Korrigieren Sie die übersprungenen Datensätze in der Quelldatei. Speichern Sie eine Datei, die nur diese Datensätze und die Spaltenüberschriften enthält. Bereits importierte Zeilen bleiben in der Tabelle.",
+        "Öffnen Sie die Tabelle und wählen Sie <strong>Mehr</strong> → <strong>Zeilen importieren</strong>. Prüfen Sie, welcher Tabellenspalte die jeweilige Quellspalte zugeordnet wird. Wählen Sie <strong>Nicht importieren</strong>, um eine Spalte auszulassen, oder <strong>Neue Spalte</strong>, um eine hinzuzufügen."
+      ],
+      "after": [
+        "Wenn im Ergebnis nur die ersten übersprungenen Zeilen angezeigt werden, prüfen Sie die Quelldatei auf weitere Fehler, bevor Sie es erneut versuchen."
       ]
     },
     "edit": {

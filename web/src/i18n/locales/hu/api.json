@@ -1,8 +1,8 @@
 {
   "what": {
     "heading": "Mi az API",
-    "oneApi": "A Nessie-nek egyetlen HTTP API-ja van. Az admin webalkalmazás, a macOS- és iOS-kliensek és a Nessie Computer mind szokásos kliensei, és semmit nem lehet elérni másként. Ez egy JSON API, amely egy Fastify-szerveren fut; nem GraphQL, és nincs külön „nyilvános” része: amit a saját szkriptjei hívnak, ugyanaz, amit a termék is hív.",
-    "versioning": "Az útvonalakban nincs verziószegmens. Minden útvonal a <code>/api</code> alatt van, kivéve a bejövő MCP-végpontot, a <code>POST /mcp</code> címen, és néhány <code>/.well-known/</code> felfedező dokumentumot. A kompatibilitást úgy tartjuk fenn, hogy csak mezőket adunk hozzá, így a kliens, amely a fel nem ismert adatokat figyelmen kívül hagyja, tovább működik."
+    "oneApi": "A Nessie HTTP API JSON-t ad vissza. Az itt leírt útvonalakat és kérésformátumokat használd azokhoz az integrációkhoz, amelyek személyként jelentkeznek be.",
+    "versioning": "Az itt leírt HTTP-útvonalak a <code>/api</code> előtagot használják verziószegmens nélkül. A távoli MCP-ügyfelek a <code>POST /mcp</code> útvonalat és annak felderítési dokumentumait használják."
   },
   "baseUrl": {
     "heading": "Alap URL",
@@ -12,11 +12,11 @@
   "auth": {
     "heading": "Hitelesítés",
     "intro": "Minden kérés, a néhány szándékosan nyilvános útvonal kivételével, hozzáférési tokent hordoz a szokásos fejlécben:",
-    "token": "A token az API által kiállított, aláírt JWT. Rövid életű — alapértelmezetten harminc perc (<code>NESSIE_AUTH_TOKEN_TTL</code>) —, és ez az egyetlen hitelesítő adat, amelyet egy szokásos hívó valaha bemutat. <strong>A Nessie-nek nincsenek hosszú életű személyes API-kulcsai.</strong> Ha egy szkriptnek hívnia kell az API-t, ugyanúgy jelentkezik be, ahogy egy személy böngészője, és a munka során megújítja a tokenjét.",
+    "token": "A bejelentkezés után az API rövid élettartamú munkamenet-jogkivonatot ad. Használd ezt bearer hitelesítő adatként, és szükség szerint újítsd meg a munkamenetet. A Nessie <strong>Hozzáférési kulcsok</strong> része titkokat tárol az eszközök és integrációk számára. HTTP API-hozzáféréshez használd az alábbi bejelentkezési folyamatot.",
     "getting": {
       "heading": "Token kérése",
       "session": "A <code>POST /api/auth/session</code> munkamenetet hoz létre. Válaszában a hozzáférési token és a hívó azonosítója érkezik, a megújítási token pedig külön, csak HTTP-n elérhető sütiben van beállítva.",
-      "modes": "Az, hogy hogyan igazolja magát, attól függ, hogyan van telepítve a példány. A <code>local</code> módban futó példány e-mail-címet és jelszót fogad el. <code>hosted</code> vagy <code>selfHosted</code> példánynál a jelszavas bejelentkezés egyszerűen elutasításra kerül a <code>403 PASSWORD_AUTH_DISABLED</code> válasszal, és az egyetlen belépési mód a beállított identitásszolgáltató, így a fiók soha nem kaphat mellette második, gyengébb azonosítási utat."
+      "modes": "Használd a beállított identitásszolgáltatót a hosztolt és vállalati telepítéseken. Helyi módban e-mail-címet és jelszót csak olyan helyi fiókhoz fogad el, amely külső identitáskapcsolat nélküli szervezetben van."
     },
     "sso": {
       "heading": "Bejelentkezés identitásszolgáltatón keresztül",
@@ -27,7 +27,7 @@
     },
     "renewing": {
       "heading": "Munkamenet megújítása",
-      "cookie": "A megújítási token soha nincs a válasz törzsében. <code>nessie_refresh</code> nevű, csak HTTP-n elérhető sütiben van beállítva, amely a <code>/api/auth</code> útvonalra korlátozott, alapértelmezetten harminc napig érvényes (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). A <code>POST /api/auth/refresh</code> hívása ezzel a sütivel felhasználja azt, új hozzáférési tokent állít ki, és új sütit állít be a helyére — a tokenek rotálnak, így egy ellopott token csak addig használható, amíg a valódi kliens legközelebb meg nem újítja.",
+      "cookie": "A megújítási jogkivonat HTTP-only <code>nessie_refresh</code> sütiként kerül beállításra a <code>/api/auth</code> alatt. A sikeres <code>POST /api/auth/refresh</code> felhasználja a sütit, és új hozzáférési jogkivonatot és sütit ad ki. A következő megújításkor a legújabb sütit használd.",
       "slots": "A több fiókba bejelentkezett böngésző minden bejelentkezéshez egy ilyen sütit tart, <slotCookie/> néven, és az <code>x-nessie-account-slot</code> fejléccel jelzi, melyikről szól a kérés. Az a kliens, amely nem küld ilyen fejlécet, a <code>nessie_refresh</code> sütire hivatkozik, ami parancssori klienshez teljesen elég.",
       "cookieJar": "Egy parancssori kliensnek tehát sütitárra van szüksége. A <code>curl</code>-lel ez a bejelentkezési hívásnál a <code>--cookie-jar</code>, a megújításnál a <code>--cookie</code> kapcsoló, ahogy az alábbi példában látszik."
     },
@@ -39,6 +39,23 @@
       "heading": "Nem munkamenet-tokenek hitelesítő adatai",
       "body": "Két másik hordozó hitelesítő adat létezik, és egyik sem általános célú kulcs. Egy hangeszköz-hitelesítő adatot csak a hanghívási útvonalakon fogadunk el; egy ügynök-hozzáférési hitelesítő adatot csak az MCP-végponton. Bármely más helyen történő bemutatása <code>403</code> választ eredményez, amely megnevezi a hitelesítő adatot, és nem próbálkozunk vele gyengébb munkamenetként — az ügynök hitelesítő adatának kiadásáról lásd: <mcp>MCP és csatlakoztatott eszközök</mcp>."
     }
+  },
+  "firstRequest": {
+    "title": "API-kapcsolat ellenőrzése",
+    "text": [
+      "Próbáld ki a nyilvános állapotvégpontot az API-hoszt ellenőrzésére, mielőtt jogkivonatot küldenél. Vállalati hosztolásnál cseréld ki a telepítésed API-hosztjára."
+    ],
+    "after": [
+      "Bejelentkezés után hívd meg a <code>GET /api/auth/me</code> útvonalat a munkamenet bearer jogkivonatával, és ellenőrizd a visszaadott identitást és csapatot, mielőtt csapatadatokat olvasnál vagy írnál. A bearer jogkivonatot és a megújítási sütit az ügyfeled privát tárhelyén tartsd. MCP-t használó MI-alkalmazásnál kövesd az <mcp>MCP és a kapcsolt eszközök</mcp> útmutatóját."
+    ]
+  },
+  "recovery": {
+    "title": "API-hozzáférés helyreállítása",
+    "items": [
+      "A <code>TOKEN_EXPIRED</code> vagy <code>REFRESH_REAUTH_REQUIRED</code> hiba esetén próbáld meg egyszer megújítani a munkamenetet az aktuális megújítási sütivel. Mentsd el a csere-sütit, és használd az új hozzáférési jogkivonatot.",
+      "Ha a megújítás új bejelentkezést kér, vagy a munkamenetet visszavonták, kezdd újra a bejelentkezést. Ha megszűnt a csapathoz való hozzáférésed, kérd meg a csapat adminisztrátorát, hogy ellenőrizze a tagságodat.",
+      "<code>429 RATE_LIMITED</code> esetén várd meg a <code>Retry-After</code> által megadott időt. Üzenetbeküldés újrapróbálásakor használd újra az eredeti <code>Idempotency-Key</code> értéket, hogy elkerüld a duplikált közzétételt."
+    ]
   },
   "envelope": {
     "heading": "A válasz burkolója",
@@ -87,7 +104,7 @@
   },
   "families": {
     "heading": "Az erőforráscsaládok",
-    "intro": "Jóval több mint ezer végpont van, túl sok ahhoz, hogy felsoroljuk. Családokba vannak csoportosítva; ha egy család előtagját ismeri, az egyes útvonalak kiszámíthatók — egy gyűjtemény az előtagon, egy rekord alatta, és a nevesített műveletek <code>POST</code> alútvonalakként.",
+    "intro": "Ezek az előtagok kapcsolódó útvonalakat csoportosítanak. Az általad hívott konkrét útvonalhoz a dokumentált szerződést használd.",
     "columns": {
       "family": "Család",
       "prefix": "Előtag",

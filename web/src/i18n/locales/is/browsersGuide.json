@@ -2,7 +2,14 @@
   "intro": "Þegar umboðsmaður notar vafra — til að bóka, panta, birta eða fletta upp einhverju á vefsíðu — geturðu fylgst með hverju skrefi úr samtalinu, haft vafrann í eigin glugga á meðan þú gerir eitthvað annað, og tekið við hvenær sem er. Umboðsmaðurinn bíður á meðan þú hefur stjórnina og heldur áfram þegar þú skilar henni.",
   "desktop": {
     "title": "Notaðu Kelpie á tölvunni þinni",
-    "text": "Hafðu Nessie opið á Mac- eða Windows-tölvunni þinni og vertu áfram skráð inn. Þegar þú biður aðstoðarmann um að skoða vefinn á tölvunni opnast Kelpie í glugga í Nessie. Í símanum geturðu skrifað heiti tölvunnar í skilaboðin eða valið hana úr vafralistanum í samtalinu. Á Mac geturðu líka opnað vafrann úr gluggavalmyndinni. Innbyggði Kelpie-vafrinn notar sama UnlikeOtherAI-reikning og Nessie. Í reikningsvalmynd skjáborðsforritsins er hægt að opna vafrann við hliðina á upplestri í texta. Á Mac eru báðar skipanirnar líka undir Nessie → Verkfæri."
+    "text": "Hafðu Nessie opið og innskráð á Mac- eða Windows-tölvunni þinni til að leyfa umboðsmanninum að nota Kelpie þar. Þú getur sent beiðnina úr öðru tæki, þar með talið símanum þínum. Á Mac geturðu einnig opnað Kelpie úr Window → Open Browser. Í reikningsvalmynd skjáborðsforritsins er hægt að opna vafrann við hliðina á upplestri í texta. Á Mac eru báðar skipanirnar líka undir Nessie → Verkfæri."
+  },
+  "computer": {
+    "steps": [
+      "Í skilaboðareitnum skaltu opna <strong>Choose a browser</strong> og ýta á <strong>Use</strong> við hlið tölvunnar þinnar. Athugaðu valinn vafra áður en þú sendir beiðnina. Valið gildir um skilaboð sem þú sendir í þessu samtali.",
+      "Ef tölvuna þína vantar, hún er ótengd eða útskráð skaltu opna Nessie eða Kelpie á henni og skrá þig inn með sama UnlikeOtherAI-reikningi. Opnaðu valgluggann aftur til að athuga hvort tölvan sé tiltæk. Umboðsmaðurinn þarf tilbúið textalíkan á þeirri tölvu til að draga upplýsingar út með staðbundinni gervigreind.",
+      "Til að skipta um tölvu skaltu opna valgluggann aftur og velja aðra. <strong>Clear browser choice</strong> fjarlægir valið fyrir framtíðarskilaboð. Notaðu <strong>Activity in this conversation</strong> til að athuga vafraverk eða ýttu á <strong>Stop</strong> meðan það er í vinnslu."
+    ]
   },
   "where": {
     "title": "Hvar þetta er",
@@ -63,6 +70,21 @@
     "alt": "Vafragluggi með „Þú hefur stjórnina“ og hnappinum Skila til Ada, græn útlína um gluggann, og sæti 12A valið á síðu flugfélagsins.",
     "someone": "Ef línan segir <strong>Einhver annar hefur stjórnina</strong>, notar önnur manneskja vafrann. <strong>Taka stjórn</strong> er grátt þar til hún skilar."
   },
+  "recovery": {
+    "title": "Endurheimtu stjórntækin ef tengingin rofnar",
+    "items": [
+      "Ef stjórntengingin stöðvast skaltu ýta á <strong>Reconnect</strong>. Athugaðu síðuna áður en þú reynir síðasta smell eða texta aftur. Nessie spilar hann ekki aftur.",
+      "Ef stjórn rann út skaltu ýta á <strong>Take control</strong> aftur. Ef annar gluggi hjá þér heldur stjórn skaltu ýta á <strong>Take control here</strong> til að færa hana."
+    ]
+  },
+  "handoff": {
+    "title": "Skráðu þig inn þegar umboðsmaðurinn afhendir þér vafrann",
+    "steps": [
+      "Á innskráningarspjaldi umboðsmannsins í spjallinu skaltu velja <strong>Open computer</strong>. <strong>Browser</strong> umboðsmannsins opnast og sýnir síðurnar þar sem þú þarft að skrá þig inn.",
+      "Skráðu þig inn á hverri síðu sem birtist. Sláðu lykilorð og kóða beint inn á síðunni.",
+      "Veldu hnappinn <strong>Hand back to</strong> með heiti umboðsmannsins þíns. Þetta svarar spjaldinu svo umboðsmaðurinn geti haldið áfram."
+    ]
+  },
   "signIn": {
     "title": "Innskráningar og lykilorð",
     "items": [
@@ -75,13 +97,34 @@
     "title": "Hvað orðin þýða",
     "note": "Ada stendur fyrir nafn umboðsmannsins.",
     "items": [
-      { "term": "Ada hefur stjórnina", "meaning": "Umboðsmaðurinn vinnur í vafranum. Þú getur fylgst með, eða tekið stjórnina." },
-      { "term": "Þú hefur stjórnina", "meaning": "Þú notar vafrann. Umboðsmaðurinn bíður þar til þú skilar." },
-      { "term": "Þú hefur stjórnina í öðrum glugga", "meaning": "Þú tókst stjórnina í öðrum glugga eða flipa. <strong>Taka stjórn hér</strong> færir hana yfir í þennan." },
-      { "term": "Einhver annar hefur stjórnina", "meaning": "Önnur manneskja notar vafrann. Þú getur fylgst með þar til hún skilar." },
-      { "term": "Enginn hefur stjórnina", "meaning": "Vafrinn er opinn og enginn notar hann." },
-      { "term": "Aðeins skoðun", "meaning": "Þú getur fylgst með þessum vafra en ekki notað hann; aðeins einkaeigandi hans getur það." },
-      { "term": "Vafri lokaður", "meaning": "Umboðsmaðurinn er búinn með vafrann. Eigin gluggi lokast af sjálfu sér stuttu síðar." }
+      {
+        "term": "Ada hefur stjórnina",
+        "meaning": "Umboðsmaðurinn vinnur í vafranum. Þú getur fylgst með, eða tekið stjórnina."
+      },
+      {
+        "term": "Þú hefur stjórnina",
+        "meaning": "Þú notar vafrann. Umboðsmaðurinn bíður þar til þú skilar."
+      },
+      {
+        "term": "Þú hefur stjórnina í öðrum glugga",
+        "meaning": "Þú tókst stjórnina í öðrum glugga eða flipa. <strong>Taka stjórn hér</strong> færir hana yfir í þennan."
+      },
+      {
+        "term": "Einhver annar hefur stjórnina",
+        "meaning": "Önnur manneskja notar vafrann. Þú getur fylgst með þar til hún skilar."
+      },
+      {
+        "term": "Enginn hefur stjórnina",
+        "meaning": "Vafrinn er opinn og enginn notar hann."
+      },
+      {
+        "term": "Aðeins skoðun",
+        "meaning": "Þú getur fylgst með þessum vafra en ekki notað hann; aðeins einkaeigandi hans getur það."
+      },
+      {
+        "term": "Vafri lokaður",
+        "meaning": "Umboðsmaðurinn er búinn með vafrann. Eigin gluggi lokast af sjálfu sér stuttu síðar."
+      }
     ]
   },
   "good": {

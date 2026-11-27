@@ -175,7 +175,7 @@
     "steps": [
       "Otvorite <strong>Inbox</strong> › <strong>Nedodeljeno</strong> da vidite šta niko nije preuzeo, ili <strong>Moje</strong> za svoje. Koristite <strong>Prikaži</strong> da sortirate po <strong>Najduže čeka</strong>.",
       "Otvorite razgovor. Podaci o kupcu su pored: njegov zapis, njegovi drugi kanali i njegovi imejlovi i brojevi.",
-      "Pritisnite dugme za dodeljenu osobu i izaberite <strong>Dodeli sebi</strong>, da tim zna da je vaš.",
+      "Ako preuzimate nedodeljeni timski razgovor, otvorite izbornik dodijeljenog i izaberite <strong>Dodijeli meni</strong>.",
       "Pišite u polje pod <strong>Odgovor</strong> i pritisnite <strong>Pošalji</strong>. Ukucajte / da umetnete sačuvani odgovor. Na imejlu, <strong>Napiši uz AI</strong> ispisuje prvu verziju koju možete da izmenite.",
       "Prebacite se na <strong>Belešku</strong> da ostavite nešto što vidi samo vaš tim, i pritisnite <strong>Dodaj belešku</strong>.",
       "Kada završite, pritisnite <strong>Reši</strong>. Ako čekate kupca, izaberite <strong>Čeka kupca</strong> iz strelice pored."
@@ -192,7 +192,7 @@
     "title": "Radite s agentom u razgovoru",
     "text": [
       "Red iznad polja za odgovor kaže šta agent kanala radi: automatski odgovara, priprema nacrte za odobrenje ili čeka dok ga neko ne zamoli. Kada agent nije siguran, to kaže tamo — <em>zatražio pomoć</em> — i razgovor se pojavljuje u Inboxu.",
-      "Pritisnite <strong>Preuzmi razgovor</strong> da odgovorite sami; agent prestaje da odgovara u tom razgovoru. Pritisnite <strong>Nastavi automatske odgovore</strong> da mu ga vratite, ili <strong>Nastavi pripremanje</strong> za imejl. Nacrt koji čeka vas ima <strong>Pregled</strong>. <strong>Aktivnost agenta</strong> prikazuje sve što je agent uradio na kanalu."
+      "Pritisnite <strong>Preuzmi</strong> da biste sami odgovorili i pauzirali agenta u tom razgovoru. Pritisnite <strong>Nastavi automatske odgovore</strong> da biste ga vratili ili <strong>Nastavi izradu nacrta</strong> za e-poštu. Nacrt koji vas čeka ima <strong>Pregledaj</strong>."
     ]
   },
   "records": {
@@ -340,6 +340,29 @@
       "Facebook, Instagram i WhatsApp dozvoljavaju odgovor samo u roku od 24 sata od poslednje poruke kupca. Polje za odgovor vam kaže kada je taj rok istekao.",
       "Pod <strong>Inbox</strong> › <strong>Nalozi</strong>, vaši lični kanali prikazani su pored timskih, označeni sa <strong>Samo vi</strong>. Otvorite meni ličnog sandučeta i izaberite <strong>Otvori podešavanja sandučeta</strong> da njime upravljate.",
       "U podešavanjima sandučeta možete da dozvolite pristup određenom agentu, prenesete vlasništvo na drugu osobu ili podelite sanduče sa timom; pogledajte <share>Deljenje kanala sa timom</share>. Novi vlasnik Gmail naloga mora da se prijavi."
+    ]
+  },
+  "assignment": {
+    "title": "Dodijelite razgovor",
+    "steps": [
+      "Otvorite <strong>Klijenti</strong> › <strong>Ulazni spremnik</strong> › <strong>Nedodijeljeno</strong> i izaberite timski razgovor.",
+      "Otvorite izbornik <strong>Dodijeljeno</strong> iznad poruka i izaberite <strong>Dodijeli meni</strong>. Ako agent odgovara i vidite <strong>Preuzmi</strong>, koristite tu kontrolu da biste preuzeli razgovor i pauzirali agenta.",
+      "Da biste razgovor predali nekome drugome, upravitelj kanala otvara isti izbornik i odabire osobu koja može odgovarati. Izaberite <strong>Nedodijeljeno</strong> da biste ga vratili u red čekanja."
+    ],
+    "after": [
+      "Koristite <strong>Moji</strong> da biste pronašli razgovore dodijeljene vama. Dodjela bilježi ko obrađuje razgovor. Kanal i dalje odlučuje ko može čitati i odgovarati.",
+      "Na osobnom kanalu <strong>Samo vi</strong> zamjenjuje izbornik dodjele. Ako se dodjela ne uspije spremiti, osvježite da biste videli ko drži razgovor, zatim pokušajte ponovo."
+    ]
+  },
+  "activity": {
+    "title": "Pregledajte aktivnost agenta na kanalu",
+    "steps": [
+      "Otvorite postavke kanala iz <strong>Admin</strong> › <strong>Klijenti</strong> › <strong>Kanali</strong> i izaberite <strong>Otvori aktivnost agenta</strong>.",
+      "U odeljku <strong>Aktivnost agenta</strong> otvorite redak da biste pročitali rad i pregledali odobrenje koje se ondje prikazuje. Koristite <strong>Sledeću stranicu</strong> da biste pronašli stariji rad.",
+      "Izaberite <strong>Natrag na aktivnost agenta</strong> da biste se vratili na istu stranicu istorijai. Da biste pisali klijentu, otvorite razgovor u <strong>Ulaznom spremniku</strong>."
+    ],
+    "after": [
+      "Osobe s pristupom za čitanje aktivnosti mogu je otvoriti bez kontrola za upravljanje agentima. Istorija aktivnosti nema uređivač poruka."
     ]
   }
 }

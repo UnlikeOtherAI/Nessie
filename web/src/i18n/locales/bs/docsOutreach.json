@@ -3,7 +3,7 @@
     "title": "Čemu služi",
     "text": [
       "Dva načina da pišete mnogim kupcima bez da iko kuca istu poruku četrdeset puta. <strong>Serija kontaktiranja</strong> je jedna kratka poruka svima na spisku kontakata, na jednom tekstualnom ili e-mail kanalu, provjerena i poslana jednom. <strong>Izlazno sanduče</strong> sadrži poruke koje je agent napisao za svaku osobu posebno, na primjer predstavljanje svakoj kafani koju je pronašao, i vi ih provjeravate jednu po jednu.",
-      "Ništa ne izlazi dok osoba ne pritisne Pošalji ili ne zakaže slanje. Za dizajniran e-mail cijelom spisku, koristite umjesto toga <newsletters>newsletter</newsletters>."
+      "Osoba pregledava i šalje ili zakazuje svaku grupu ili poruku iz Odlaznog sandučića u Klijentima. Za dizajniranu e-poštu cijelom spisku koristite <newsletters>bilten</newsletters>."
     ]
   },
   "where": {
@@ -19,9 +19,10 @@
   "before": {
     "title": "Prije nego što počnete",
     "items": [
-      "Tekstualni ili e-mail kanal povezan s Klijentima, i dozvola da se na njemu odgovara. Pogledajte <channels>Kanale za kupce</channels>.",
+      "Aktivan tekstualni ili e-mail kanal u odabranom timu. Za slanje vam treba dozvola da odgovarate ili upravljate tim kanalom. Pogledajte <channels>Korisnički kanali</channels>.",
+      "Upravljači kanala i vlasnici ili administratori organizacije mogu postaviti grupe i uređivati predloške. Članovi tima mogu ih čitati. Slanje i dalje zahtijeva pristup kanalu.",
       "Spisak kontakata s osobama koje želite dosegnuti. Pogledajte <lists>Kontakti i CRM</lists>.",
-      "Za marketinške poruke, pristanak potvrđen na zapisu svake osobe. Osobe bez njega se za vas izostavljaju."
+      "Za marketinške poruke, saglasnost potvrđena na zapisu svake osobe. Ljudi bez nje izostavljaju se. Za prevođenje grupe vaš tim mora imati podešen prevod."
     ]
   },
   "batch": {
@@ -31,7 +32,7 @@
       "Dajte joj <strong>Naziv</strong>. Vidi ga samo vaš tim.",
       "Pod <strong>Šalji sa</strong>, izaberite kanal, a pod <strong>Za</strong>, spisak kontakata.",
       "Izaberite <strong>Svrhu</strong>. <strong>Marketing</strong> dopire samo do osoba čiji je marketinški pristanak potvrđen. <strong>Usluga</strong> je za nešto što ljudi treba da znaju, kao što je zatvaranje, i nikad ne dopire do onoga ko je odgovorio STOP.",
-      "Izaberite odobreni šablon, ili izaberite <strong>Napiši vlastitu poruku</strong> i napišite je. E-mail takođe treba <strong>Predmet</strong>. Dodajte polje, kao što je ime, i svaka osoba dobija svoju.",
+      "Izaberite predložak ili odaberite <strong>Napiši vlastitu poruku</strong>. E-pošti je potreban i <strong>Naslov</strong>. Dodajte polje poput imena da personalizujete poruku. Osoba kojoj nedostaje obavezno polje izostavlja se.",
       "Pritisnite <strong>Kreiraj nacrt</strong>. Otvara se stranica serije i čuva svaku izmjenu dok je pravite.",
       "Da dosegnete svaku osobu na njenom jeziku, uključite <strong>Prevedi za svaku osobu</strong>. Pod <strong>Kada</strong>, izaberite <strong>Čim pritisnem Pošalji</strong> ili <strong>U vrijeme koje izaberem</strong>.",
       "Pritisnite <strong>Pregledaj…</strong>. Nessie čita spisak i prikazuje ko je dobija, ko ne dobija i zašto, po jedan primjer na svakom jeziku, i procijenjeni trošak.",
@@ -45,11 +46,20 @@
       "caption": "Pregled prikazuje tačno šta će svaki jezik reći i ko je izostavljen, prije nego što išta krene."
     }
   },
+  "approval": {
+    "title": "Odobrite grupu koju je predložio agent",
+    "steps": [
+      "Ako agent predloži grupu, upravljač kanala izabran za odobravanje dobija karticu u razgovoru ili u razgovoru svog <strong>Personalnog asistenta</strong> ako ne može otvoriti tu sobu.",
+      "Otvorite karticu kao taj upravljač. Sačekajte da se publika učita, zatim provjerite formulaciju, uzorke i ko će je primiti. Pritisnite <strong>Pošalji</strong> da odobrite pregledanu grupu ili <strong>Otkaži</strong> da je odbijete.",
+      "Ako su se spisak ili nacrt promijenili, pregledajte trenutnu verziju prije slanja. Otvorite grupu iz riješene kartice da provjerite isporuku. Ako kartica kaže da pregledana grupa nije mogla biti poslana, otvorite grupu i pregledajte je ponovo."
+    ]
+  },
   "delivery": {
     "title": "Pratite seriju dok se šalje",
     "text": [
       "Otvorite seriju iz <strong>Serija</strong>. Stranica broji šta je poslato, odgovoreno, neuspjelo, nije poslato i nepotvrđeno, a <strong>Primaoci</strong> navodi svaku osobu s onim što se desilo. <strong>Prikaži primaoce</strong> sužava spisak, a red otvara razgovor te osobe.",
-      "Ako slanje stane — na primjer, nema dovoljno kredita za tekstualne poruke — stranica kaže zašto. Riješite to i pritisnite <strong>Nastavi</strong>. Pauza zbog ograničenja pružaoca nastavlja se sama. Da zaustavite seriju, otvorite <strong>Više</strong> › <strong>Zaustavi slanje</strong>; poruke koje su već poslate ne mogu se vratiti."
+      "Ako ponestane SMS kredita, upotrijebite <strong>Dopuni</strong> i pritisnite <strong>Nastavi</strong>. Ako je izvorni pošiljalac izgubio pristup, neko ko može slati s kanala može pritisnuti <strong>Nastavi</strong>. Stranica prikazuje vrijeme ponovnog pokušaja kada pružalac traži od Nessieja da uspori ili je kanal privremeno nedostupan.",
+      "Da zaustavite grupu koja se već šalje, izaberite <strong>Više</strong> › <strong>Zaustavi slanje</strong>. Poruke već predate pružaocu i dalje mogu završiti. Da zaustavite zakazanu grupu prije početka, izaberite <strong>Više</strong> › <strong>Otkaži grupu</strong>. Kreirajte novu grupu ako želite poslati drugačiju formulaciju."
     ]
   },
   "templates": {
@@ -68,7 +78,7 @@
   "outbox": {
     "title": "Provjerite šta je agent pripremio",
     "steps": [
-      "Neka menadžer kanala doda vašeg agenta tima na tekstualni ili e-mail kanal s <strong>Na zahtjev</strong>. U razgovoru s tim agentom zamolite ga da pripremi poruke da ih vi provjerite umjesto da ih šalje.",
+      "Neka upravljač kanala doda vašeg dijeljenog agenta na e-mail kanal s <strong>Na zahtjev</strong> ili na SMS kanal s <strong>Pomaže kada se zatraži</strong>. U razgovoru s tim agentom zatražite da pripremi poruke za pregled.",
       "Agent objavljuje karticu koja kaže koliko je poruka pripremio. Pritisnite <strong>Pregledaj u Izlaznom sandučetu</strong>, ili otvorite <strong>Klijenti</strong> › <strong>Izlazno sanduče</strong> › <strong>Za pregled</strong>.",
       "Otvorite poruku. Poruka dolazi prva, s tim kome je namijenjena i ko je pošiljalac. Ispod nje, <strong>Zašto ova poruka</strong> prikazuje zašto ju je agent izabrao, šta je pronašao i dokaze.",
       "Gotovi ste s dijelom obrazloženja? Pritisnite njegovo zaglavlje da ga sklopite. Ostaje sklopljen za svaku poruku koju otvorite na ovom uređaju; pritisnite ponovo da ga otvorite.",
@@ -89,6 +99,17 @@
       "caption": "Svaka pripremljena poruka nosi agentove razloge i dokaze, pa možete brzo odlučiti."
     }
   },
+  "followUp": {
+    "title": "Pripremite odgovor u Odlaznom sandučiću",
+    "steps": [
+      "Otvorite razgovor korisnika u <strong>Klijenti</strong>. Izaberite kanal za odgovor e-poštom ili SMS-om i napišite odgovor.",
+      "Za podoban razgovor pritisnite <strong>Pripremi u Odlaznom sandučiću</strong>. Ovo otvara nacrt u <strong>Za pregled</strong>, gdje ga možete provjeriti prije slanja.",
+      "Ako Nessie kaže da nacrt možda već postoji, pritisnite <strong>Provjeri pripremljeni nacrt</strong>. Ako se razgovor promijenio, pročitajte najnoviju poruku i provjerite odgovor prije ponovnog pokušaja."
+    ],
+    "after": [
+      "Ako dugme nije dostupno, provjerite da ste napisali odgovor, popunili svako polje predloška i uklonili sve priloge."
+    ]
+  },
   "words": {
     "title": "Šta znače riječi",
     "terms": [
@@ -102,7 +123,7 @@
       },
       {
         "term": "Zakazano",
-        "meaning": "Serija izlazi u prikazano vrijeme. Otkažite je da biste nešto promijenili."
+        "meaning": "Grupa se šalje u prikazano vrijeme. Otkazivanje završava tu grupu."
       },
       {
         "term": "Šalje se",
@@ -135,7 +156,6 @@
     "items": [
       "Serija dopire najviše do 500 osoba, a niko ne dobija više od jedne serije u 24 sata.",
       "Marketinške tekstualne poruke dobijaju liniju za odjavu, a marketinški e-mailovi link za odjavu, dodano za vas.",
-      "Kad agent predloži seriju, menadžer tog kanala je odobrava s kartice u svom razgovoru.",
       "Možete podesiti WhatsApp serije i dobiti odobrenje njihovih šablona, ali WhatsApp serije još nisu isporučene. Za sada koristite tekst ili e-mail.",
       "Izlazno sanduče radi za tekstualne i e-mail kanale. Personalni asistent ne priprema poruke Izlaznog sandučeta; to radi agent na kanalu."
     ]

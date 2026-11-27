@@ -1,0 +1,48 @@
+{
+  "sections": {
+    "navigation": {
+      "title": "Zorientujte sa",
+      "text": [
+        "Keď otvoríte adresu Nessie svojho tímu, začnete v časti <strong>Kanály</strong>. Na počítači sa medzi oblasťami pohybujte navigáciou vľavo, na telefóne kartami dolu. V prehliadači telefónu skontrolujte <strong>Viac</strong>, ak kartu nevidíte.",
+        "Vráťte sa do <strong>Kanály</strong> a <conversations>pokračujte v konverzácii</conversations>, otvorte <strong>Projekty</strong> a <projects>nájdite projekt</projects> alebo otvorte <strong>Dokumenty</strong> a <documents>nájdite súbor</documents>.",
+        "Pomocou <strong>Nedávne kanály</strong> sa vráťte ku konverzácii, ktorú ste navštívili. Na počítači použite <strong>Späť</strong> a <strong>Ďalej</strong> v hornom paneli a prejdite si navštívené miesta."
+      ]
+    },
+    "search": {
+      "title": "Prehľadajte svoj tím",
+      "steps": [
+        "Otvorte <strong>Hľadať</strong>. Na počítači použite horný panel alebo stlačte <strong>Ctrl+K</strong> (<strong>⌘K</strong> na Macu), keď je pole vyhľadávania viditeľné. V prehliadači telefónu použite v dolnej navigácii <strong>Hľadať</strong>.",
+        "Zadajte aspoň dva znaky. Keď viete, ktoré slová hľadať, použite <strong>Celý text</strong>. Vyberte <strong>Sémantické</strong> a ponechajte tieto zhody, zároveň nájdite dostupné správy, tikety, dokumenty a spomienky podľa významu.",
+        "Výberom výsledku ho otvorte. Vo výsledkoch horného panela vyberte <strong>Zobraziť všetky výsledky</strong> a otvorte úplnú stránku vyhľadávania."
+      ],
+      "after": [
+        "Vyhľadávanie prebieha vo vybranom tíme. Ak hľadáte niečo v inom tíme, prepnite na tento tím a hľadajte znova."
+      ]
+    },
+    "alerts": {
+      "title": "Prečítajte si upozornenia",
+      "text": [
+        "Zvonček <strong>Upozornenia</strong> zobrazuje, čo potrebuje vašu pozornosť, napríklad zmienky, pozvánky a požiadavky na schválenie. Na počítači ho vyberte v hornom paneli a pozrite si nedávne upozornenia, potom vyberte <strong>Zobraziť všetky</strong> a otvorte úplný zoznam. V telefóne prejdite do časti <strong>Kanály</strong> a klepnutím na zvonček v hlavičke otvorte zoznam."
+      ],
+      "items": [
+        "Otvorte upozornenie, označte ho ako prečítané a prejdite na položku, ktorej sa týka.",
+        "Na stránke <strong>Upozornenia</strong> vyberte <strong>Iba neprečítané</strong> a pozrite si, čo zostáva. Výberom možnosti <strong>Označiť všetky ako prečítané</strong> naraz vymažete neprečítané upozornenia."
+      ],
+      "after": [
+        "Pri neprečítaných konverzáciách a odpovediach otvorte v časti <strong>Kanály</strong> <strong>Ne prečítané správy</strong> alebo <strong>Vlákna</strong>. Tieto ovládacie prvky nájdete v časti <conversations>čítať a spravovať konverzácie</conversations> alebo v <settings>Vaše nastavenia</settings> pre nastavenia upozornení."
+      ]
+    },
+    "teams": {
+      "title": "Prepnite na iný tím",
+      "text": [
+        "Vyberte ikonu alebo názov aktuálneho tímu a otvorte <strong>Prepnúť tím</strong>. Vyberte tím, v ktorom chcete pracovať. Zaškrtnutie označuje aktuálny tím. Ak vás Nessie požiada o opätovné prihlásenie alebo tím neotvorí, pozrite si <switching>Prepínanie tímov</switching>."
+      ]
+    },
+    "help": {
+      "title": "Nájdite pomoc alebo odošlite spätnú väzbu",
+      "text": [
+        "V <docs>dokumentácii Nessie</docs> vyhľadajte postup pre danú úlohu. Ak chcete nahlásiť problém alebo navrhnúť zlepšenie, otvorte ponuku účtu a vyberte <strong>Odoslať spätnú väzbu</strong>. V telefóne nájdete ponuku účtu hore v časti <strong>Kanály</strong>."
+      ]
+    }
+  }
+}

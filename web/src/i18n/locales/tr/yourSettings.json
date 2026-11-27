@@ -1,5 +1,5 @@
 {
-  "intro": "Ayarlarınız yalnızca size ait olanları tutar: nasıl göründüğünüz, ekibinizin takviminizden ne gördüğü, bağladığınız hesaplar ve kaydettiğiniz anahtarlar. Bunları sizin yerinize başka kimse değiştiremez.",
+  "intro": "Açın Sizin ayarlar içiçinde change sizin profile, arrange app ve choose how Nessie notifies siz.",
   "sections": {
     "where": {
       "title": "Nerede bulunur",
@@ -9,8 +9,51 @@
       "items": [
         "<strong>Profil</strong> — nasıl göründüğünüz.",
         "<strong>Bağlı hesaplar</strong> → <strong>E-posta</strong> — e-posta ve takvim hesaplarınız ve ekibinizin takviminizden ne gördüğü.",
-        "<strong>Bildirimler</strong> — zilinize ve cihazlarınıza ne ulaştığı.",
+        "<strong>Appearance</strong> — colours, navigation, metin size ve other display ayarlar.",
+        "<strong>Notifications</strong> — which notifications get delivered ve when.",
         "<strong>Güvenlik</strong> → <strong>Erişim anahtarları</strong> — entegrasyonlar için kaydedilmiş anahtarlar ve oturum açma bilgileri."
+      ]
+    },
+    "appearance": {
+      "title": "Değiştirin how Nessie looks",
+      "items": [
+        "Açın <strong>Sizin ayarlar</strong> → <strong>Appearance</strong> → <strong>Colours</strong> içiçinde choose bir <strong>Theme</strong> for sizin hesap.",
+        "Under <strong>Styles</strong>, choose sizin <strong>metin size</strong> veya <strong>Navigation style</strong>. <strong>Classic</strong> lists bir ajan’s konuşmalar beside chat. <strong>Tree</strong> lists them under ajan içinde left menu ve opens belgeler as bir tree.",
+        "Nerede app supports it, change <strong>App icon</strong> under <strong>Styles</strong>."
+      ],
+      "after": [
+        "<strong>ajan portraits</strong> shows ekip’s portrait ayarlar. Organisation sahipler ve yöneticiler ebilir change them for ekip."
+      ]
+    },
+    "navigation": {
+      "title": "Reorder navigation ve ekle proje shortcuts",
+      "steps": [
+        "Açın <strong>Sizin ayarlar</strong> → <strong>Appearance</strong> → <strong>Sections</strong>.",
+        "Drag bir section içiçinde move it, veya use its move up ve down controls.",
+        "Basın <strong>Ekleyin proje</strong>, choose bir proje ve press <strong>Ekleyin shortcut</strong> içiçinde put it içinde sizin navigation. Kullanın kaldır control beside shortcut when siz no longer need it."
+      ],
+      "after": [
+        "Sizin order ve shortcuts olur saved for this ekip ve follow siz across devices."
+      ]
+    },
+    "notifications": {
+      "title": "Seçiçinde which notifications reach siz",
+      "text": [
+        "Açın <strong>Sizin ayarlar</strong> → <strong>Notifications</strong>. The same controls olur üzerinde <strong>Profile</strong>. Changes save as siz make them."
+      ],
+      "items": [
+        "Under <strong>Push</strong>, use <strong>Push enabled</strong> içiçinde control delivery. Under <strong>Notify me about</strong>, choose kinds siz want, such as <strong>kanal mesajlar</strong> veya <strong>Mentions</strong>. Kapatın <strong>göster mesaj metin</strong> içiçinde keep mesaj metin out of push notifications.",
+        "Açın <strong>Quiet hours</strong> ve choose <strong>başlat</strong>, <strong>End</strong> ve <strong>saat zone</strong> içiçinde quiet delivery üzerinde bir schedule.",
+        "İçiçinde bir pause across sizin Nessie devices, use <strong>Focus mode</strong> → <strong>Pause distractions</strong>. It pauses push notifications, app badges ve unread emphasis until siz turn it off.",
+        "On bir supported browser, turn üzerinde <strong>Browser notifications</strong> ve allow notifications when browser asks. Eğer siz previously blocked them, change permission içinde sizin browser ayarlar."
+      ]
+    },
+    "muteConversation": {
+      "title": "Mute veya unmute bir konuşma",
+      "steps": [
+        "Açın konuşma ve go içiçinde <strong>ayrıntılar</strong> → <strong>Notifications</strong>.",
+        "Açın <strong>Mute this konuşma</strong>.",
+        "To undo it, return içiçinde konuşma’s ayarlar veya open <strong>Sizin ayarlar</strong> → <strong>Notifications</strong> → <strong>Muted konuşmalar</strong> ve press <strong>Unmute</strong> beside it."
       ]
     },
     "appear": {
@@ -32,7 +75,8 @@
         "<strong>Bağlı hesaplar</strong> → <strong>E-posta</strong> bölümünde <strong>Ekibinizin takviminizden gördükleri</strong>, ekip arkadaşlarınızın bağlı takviminizden ne kadarını görebileceğini belirler. Dokunduğunuzda kaydedilir ve kuruluştaki tüm ekiplere uygulanır."
       ],
       "items": [
-        "<strong>Her şey</strong> — her etkinliğin başlığı, saati ve yeri. Özel olarak işaretlediğiniz etkinlikler yalnızca meşgul olarak görünür.",
+        "<strong>Titles, places ve guests</strong> — event ayrıntılar, including guests.",
+        "<strong>Titles ve places</strong> — event ayrıntılar olmadan guest list. Events siz marked özel göster only as busy.",
         "<strong>Yalnızca meşgul</strong> — ne zaman meşgul olduğunuz, ne olduğuna dair hiçbir şey olmadan. Herkes buradan başlar.",
         "<strong>Hiçbir şey</strong> — takviminizden hiçbir şey."
       ],

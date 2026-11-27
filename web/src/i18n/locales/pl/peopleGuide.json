@@ -1,5 +1,5 @@
 {
-  "intro": "Osoby pokazują, kto należy do zespołu, w którym pracujesz. Stąd zaprosisz kogoś nowego i śledzisz zaproszenia, na które wciąż czeka się odpowiedź. Właściciele i administratorzy organizacji zarządzają tu także wszystkimi osobami w organizacji.",
+  "intro": "Zaloguj się do swojego zespołu, zaakceptuj zaproszenie lub przełącz się do innego zespołu, do którego masz dostęp. Otwórz People, aby zobaczyć, kto jest w aktualnym zespole i, jeśli go zarządzasz, nadaj lub usuń dostęp.",
   "figures": {
     "calendar": {
       "alt": "Strona Kalendarz z jednym wierszem dla każdej osoby: zajęte bloki, zakreskowany czas nieobecności i czas poza godzinami pracy, trzy wiersze wyjaśniające, dlaczego nie pokazano kalendarza, oraz zielony blok wolnego czasu w pierwszym wierszu.",
@@ -11,6 +11,39 @@
     }
   },
   "sections": {
+    "signIn": {
+      "title": "Zaloguj się do swojego zespołu",
+      "steps": [
+        "Otwórz adres zespołu, który podała ci organizacja. Jeśli zostałeś zaproszony e-mailem, zacznij od linku w tym e-mailu.",
+        "Naciśnij <strong>Zaloguj się</strong> gdy jest to oferowane i wykonaj kroki logowania. Jeśli Twoja organizacja udostępnia osobny opcję logowania, użyj tej opcji.",
+        "Jeśli masz wybrać zespół, wybierz ten, który chcesz otworzyć. Jeśli Twoje urządzenie oferuje <strong>Kontynuuj w przeglądarce</strong>, dokończ logowanie tam."
+      ],
+      "after": [
+        "Jeśli nie możesz otworzyć zespołu, sprawdź, że użyłeś konta, którego oczekuje Twoja organizacja. Jeśli nadal nie możesz się zalogować, poproś administratora zespołu o sprawdzenie Twojego dostępu."
+      ]
+    },
+    "switchTeams": {
+      "title": "Przełącz zespoły lub konta",
+      "steps": [
+        "Otwórz nazwę lub obraz aktualnego zespołu, aby otworzyć <strong>Zespoły</strong>.",
+        "Wybierz zespół, który chcesz. Wybór może obejmować zespoły z innych kont już zalogowanych na tym urządzeniu.",
+        "Aby zalogować się innym kontem, otwórz menu konta i wybierz <strong>Dodaj inne konto</strong>."
+      ],
+      "after": [
+        "Jeśli Nessie poprosi o dodatkową weryfikację podczas przełączania, zaloguj się ponownie dla tego zespołu. Po przełączeniu sprawdź nazwę zespołu przed otwarciem People lub udostępnianiem pracy."
+      ]
+    },
+    "acceptInvitation": {
+      "title": "Akceptuj zaproszenie",
+      "steps": [
+        "Otwórz e-mail zaproszenia i postępuj zgodnie z jego linkiem. Zaloguj się adresem e-mail, który go otrzymał.",
+        "Jeśli już jesteś zalogowany tym kontem, możesz też otworzyć <strong>Teams</strong> → <strong>Invitations</strong> i nacisnąć <strong>Accept</strong> obok zespołu.",
+        "Sprawdź nazwę zespołu, gdy Nessie go otwiera."
+      ],
+      "after": [
+        "Jeśli zaproszenie nie jest już ważne, poproś osobę, która cię zaprosiła, aby sprawdziła <strong>Pending invitations</strong> lub wysłała nowe zaproszenie."
+      ]
+    },
     "where": {
       "title": "Gdzie to znaleźć",
       "items": [
@@ -28,7 +61,7 @@
       ],
       "steps": [
         "Naciśnij osobę, aby ją otworzyć.",
-        "Zmień jej <strong>Rolę</strong> albo naciśnij <strong>Usuń z zespołu</strong>. Osoba opuści tylko ten zespół; jej inne zespoły się nie zmienią."
+        "Wybierz <strong>Role</strong>, aby zapisać ją od razu, lub naciśnij <strong>Remove from team</strong> i potwierdź. Usunięcie dotyczy tylko tego zespołu."
       ],
       "after": [
         "Te elementy sterowania zobaczysz tylko wtedy, gdy wolno ci zmieniać członków zespołu."
@@ -39,12 +72,26 @@
       "steps": [
         "Naciśnij <strong>Zaproś osoby</strong>.",
         "Wybierz <strong>Z twojej organizacji</strong> i wyszukaj imię, albo wybierz <strong>Zaproś e-mailem</strong> i wpisz adres.",
-        "Wybierz osobę albo naciśnij <strong>Wyślij zaproszenie</strong>. Osoba, która już należy do organizacji, dołącza do zespołu od razu. Nowa osoba dostaje e-mail z linkiem do dołączenia."
+        "Wybierz istniejącego członka, aby dodać go do tego zespołu, lub naciśnij <strong>Send invitation</strong>, aby wysłać nowej osobie e-mail z linkiem do dołączenia."
       ],
       "after": [
         "Otwórz menu wyboru zespołu, aby przyjąć lub odrzucić otrzymane zaproszenie.",
-        "Zaproszenie pozostaje na <strong>Oczekujące zaproszenia</strong>, dopóki nie zostanie przyjęte. Otwórz je tam, aby nacisnąć <strong>Wyślij ponownie</strong> albo <strong>Anuluj zaproszenie</strong>.",
-        "Nowa osoba potrzebuje płatnego miejsca. Zobacz <billing>Miejsca i zaproszenia</billing>."
+        "Otwórz zaproszenie w <strong>Pending invitations</strong>, aby sprawdzić jego zespół i datę wygaśnięcia, gdy jest pokazana. Jeśli zarządzasz tym zaproszeniem, naciśnij <strong>Resend</strong> lub <strong>Cancel invitation</strong>.",
+        "Jeśli Nessie prosi o płatność lub mówi, że nie ma dostępnych miejsc, zobacz <billing>Seats and invitations</billing>."
+      ]
+    },
+    "automaticAccess": {
+      "title": "Daj ludziom automatyczny dostęp do zespołu",
+      "text": [
+        "Jeśli <strong>Automatic team access after sign-in</strong> pojawia się w <strong>Admin</strong> → <strong>People</strong>, możesz użyć zweryfikowanej domeny firmowej e-mail, aby dodać ludzi do zespołów po zalogowaniu."
+      ],
+      "steps": [
+        "Jako administrator organizacji, naciśnij <strong>Add a domain</strong> i wprowadź domenę, którą Twoja organizacja kontroluje.",
+        "Dodaj do swojej DNS rekord TXT, który daje Ci Nessie. Naciśnij <strong>Sprawdź DNS teraz</strong>, a następnie sprawdź ponownie co najmniej po dziesięciu minutach.",
+        "Wybierz <strong>Teamy, do których mają być dodane osoby</strong>. Włącz <strong>Automatycznie dodawaj osoby z [domain]</strong> i potwierdź <strong>Włącz i dodaj osoby</strong>."
+      ],
+      "after": [
+        "Osoby dołączają jako członkowie wybranych zespołów. Istniejący członkowie, którzy pasują, są dodawane w tle, gdy włączasz to. Wstrzymanie reguły zatrzymuje dodawanie nowych osób. Osoby, które już dołączyły, zachowują dostęp."
       ]
     },
     "organisation": {
@@ -54,11 +101,25 @@
       ],
       "steps": [
         "Otwórz <strong>Wszyscy w organizacji</strong> i naciśnij osobę.",
-        "Zmień jej <strong>Rolę w organizacji</strong> albo wybierz jej zespoły w części <strong>Dostęp do zespołów</strong>.",
+        "Zmień ich <strong>Rola organizacji</strong>, lub wybierz z zespołów, którymi zarządzasz w <strong>Dostęp do zespołu</strong>. Każda zmiana zapisuje się w momencie jej wprowadzenia.",
         "Naciśnij <strong>Dezaktywuj w organizacji</strong>, aby wstrzymać jej dostęp do wszystkich zespołów. Później można ją ponownie aktywować."
       ],
       "after": [
         "Dla właścicieli i administratorów <strong>Oczekujące zaproszenia</strong> pokazuje zaproszenia wszystkich zespołów w organizacji, każde z nazwą zespołu."
+      ]
+    },
+    "accessLevels": {
+      "title": "Wybierz właściwy poziom dostępu",
+      "text": [
+        "Użyj <strong>Rola</strong> w <strong>Członkowie</strong>, aby zmienić dostęp w tym zespole. Użyj <strong>Rola organizacji</strong> w <strong>Wszyscy w organizacji</strong> dla odpowiedzialności obejmujących całą organizację. Dostępne role i działania zależą od Twoich uprawnień."
+      ],
+      "items": [
+        "<strong>Właściciel</strong> i <strong>Administrator</strong> to role zarządcze. Właściciele i administratorzy organizacji mogą administrować organizacją i, dla hosted billing, zarządzać jej płatnościami. Rola zarządcza zespołu dotyczy tego zespołu.",
+        "<strong>Członek</strong> jest zwykłą rolą dla osoby pracującej w zespole. <strong>Widz</strong>, gdy jest dostępny, daje bardziej ograniczony dostęp.",
+        "<strong>Obejmujące całą organizację</strong> zespoły obejmują wszystkich w organizacji, włącznie z przyszłymi członkami. Ich właściciele i administratorzy pochodzą z organizacji, więc People nie ma osobnej listy członków dla tego zespołu."
+      ],
+      "after": [
+        "Przełącz się do zespołu, do którego należy praca, przed jego otwarciem. W ramach tego zespołu, to, co ktoś może otworzyć, nadal zależy od jego dostępu do projektu, rozmowy lub innego elementu."
       ]
     },
     "inactive": {

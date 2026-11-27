@@ -1,9 +1,9 @@
 {
   "what": {
     "heading": "Kaj je Nessie Computer",
-    "agentHasNoComputer": "Agent v Nessie nima računalnika. Lahko bere, kar je v Nessie, se pogovarja z ljudmi in po omrežju kliče povezana orodja – vendar ne more odpreti datoteke na prenosniku, zagnati ukaza ali pogledati strani, ki obstaja samo za nečjo prijavo. Nessie Computer je način, kako mu dati stroj, na katerem dela.",
-    "daemon": "Nessie Computer je majhna aplikacija, ki jo namestite na računalnik, ki ga nadzirate. Povezuje se navzven na vaš primerek Nessie, dokaže, kateri stroj je, s ključem, ki nikoli ne zapusti gostitelja, nato pa ponudi fiksen, poimenovan nabor operacij – nič drugega. Delo prihaja kot posamezni podpisani ukazi; rezultati se vračajo kot omejene, strukturirane potrdila. Stroj nikoli ne sprejme dohodne povezave iz Nessie.",
-    "isNot": "Pomembno je natančno vedeti, kaj Nessie Computer <strong>ni</strong>, saj je večina orodij za oddaljeni dostop ena od teh stvari, Nessie Computer pa namenoma ni nobena od njih. Ni SSH, ni splošne oddaljene lupine, ni priklapljanja na terminalski multiplekser, ki ga že imate odprtega, ni standardnega vhoda na strani oblaka in ni splošnega posredniškega strežnika za lokalno omrežje. Ni strežnik MCP in ni vsebnik ali izvajalno okolje v oblaku – Nessie to že ima, in to je nekaj drugega. Računalnik je končna točka z zmožnostmi in zaprtim seznamom operacij, ta seznam pa je celotna površina.",
+    "agentHasNoComputer": "Nessie Computer omogoča agentom, ki jih odobrite, uporabo map, programov in umetne inteligence, ki jih omogočite v računalniku pod svojim nadzorom.",
+    "daemon": "Namestite ga v računalnik, ki bo opravljal delo, in ga povežite z ekipo Nessie. Aplikacija se prek interneta poveže z Nessie.",
+    "isNot": "Vi določite, kaj lahko ekipa uporablja v tem računalniku. Začnite z mapami in programi, ki jih delo potrebuje.",
     "development": "Za delo na kodi na računalniku – naloge, ki jih prevzame agent, in seje Claude Codea in Codexa, ki jih spremljate in na katere odgovarjate v Razvoju – glejte <development>Razvoj</development>. Da svoje agente naredite, da uporabljajo UI iz njega – Codex, Claude Code ali model, ki ga gostite –, glejte <localModels>modele UI na lastnih računalnikih</localModels>.",
     "owner": {
       "heading": "Kdo lahko uporablja računalnik",
@@ -16,7 +16,7 @@
       "rows": [
         {
           "scope": "Lastnik",
-          "invoke": "Ga uporablja, upravlja ter odgovarja in zapira njegove seje kodiranja. Vsaka seja na njem teče kot ta oseba.",
+          "invoke": "Uporablja ga, upravlja in odgovarja na njegove programerske seje ter jih zapira. Delo uporablja račun in dovoljenja, nastavljena v računalniku.",
           "manage": "Povezava računalnika. Lastništvo ne preide na nikogar drugega."
         },
         {
@@ -49,7 +49,7 @@
     "yes": "Da",
     "no": "Ne",
     "rows": {
-      "fileRead": "Našteje in prebere datoteke pod enim korenom delovnega prostora, izbranim ob seznanitvi.",
+      "fileRead": "Navedite in preberite datoteke v mapah, ki so v skupni rabi z izbrano ekipo.",
       "fileWrite": "Piše v kopijo osnutka tega delovnega prostora s kopiranjem ob pisanju. Nikoli ne odpre pravega korena za pisanje.",
       "review": "Poroča, kaj je osnutek spremenil – do 100 relativnih poti z vrsto in številom bajtov ter povzetkom manifesta. Ne vsebuje vsebine datotek.",
       "stop": "Zapre sejo, ki jo lastni ta zagon.",
@@ -66,14 +66,14 @@
     "heading": "Kako deluje",
     "outbound": {
       "heading": "Povezava je vedno odhodna",
-      "body": "Nessie Computer vzpostavlja odhodne povezave HTTPS in WSS samo na vaš API Nessie in nikamor drugam. Nessie nikoli ne pokliče prenosnika, nikoli ne hrani naslova zanj in nikoli ne obravnava katere koli končne točke iz kataloga kot prenosa do stroja. Zato deluje iz domačega omrežja, za NAT, v podjetnem VPN-ju, brez posredovanja vrat in brez pravila dohodne požarne pregrade – in zato je zapustitev Nessie Computer popolna in takojšnja prekinitev povezave.",
+      "body": "Nessie Computer se poveže s strežnikom Nessie. Pri tej povezavi lahko vrata požarnega zidu za dohodni promet ostanejo zaprta, računalnik pa uporabljate za domačim usmerjevalnikom ali v službenem VPN-ju, ki omogoča dostop do Nessie.",
       "https": "Izvor API mora biti HTTPS. Edina izjema je naslov zanke za ljudi, ki zaganjajo Nessie na svojem računalniku, prek lastne spremenljivke okolja; nobena običajna zastavica ne spremeni proizvodnega izvora v navaden HTTP."
     },
     "pairing": {
       "heading": "Povezava dokaže stroj, oseba pa jo potrdi",
       "twoSided": "Povezovanje je dvostranski dokaz. Nessie Computer zahteva od Nessie osemmestno kodo za seznanitev, ki velja deset minut in deluje enkrat; Nessie hrani samo tisto, kar potrebuje, da najde ta poskus. Potek kode ne prekine povezave z že seznanjenim računalnikom.",
       "machine": "Na stroju Nessie Computer ustvari par ključev Ed25519, ga shrani v zaščiteno shrambo operacijskega sistema, dostopno samo lastniku, in zapiše točno podpisano zahtevo na disk <em>preden</em> opravi kateri koli omrežni klic – tako se lahko izgubljen odgovor ponovi z istim pripravljenim ključem in ne tiho poveže dvakrat. Nessie shrani javni ključ in njegov prstni odtis. Zasebnega ključa nikoli ne shrani.",
-      "confirm": "Prijavljena oseba nato kodo vnese v Nessie ali sledi povezavi aplikacije. Nessie ji pokaže ime in sistem računalnika ter vpraša <strong>Poveži</strong>; nič ni potrjeno pred tem pritiskom. Povezovanje nikoli ne more biti dokončano iz besedila klepeta ali zapisa terminala: zahteva namerno človeško dejanje v spletnem ali namiznem vmesniku.",
+      "confirm": "V <strong>Računalniki</strong> odprite <strong>Dodaj računalnik</strong> ali v aplikaciji sledite možnosti <strong>Odpri Nessie za dokončanje</strong>. Vnesite kodo in pred povezovanjem preverite prikazana računalnik in ekipo.",
       "lostKey": "Stroj, ki izgubi ključ, ne more zahtevati nazaj svojega zapisa. Odklopi se in ponovno poveže kot nov računalnik. Menjava ključa je nasprotno ena transakcija, podpisana s starim in novim ključem."
     },
     "descriptor": {
@@ -129,7 +129,7 @@
   },
   "install": {
     "heading": "Namestitev Nessie Computer in povezava ekipe",
-    "summary": "CLI za Mac namestite s Homebrew, namizne aplikacije za Mac s Homebrew casks, CLI za Linux prek APT ali DNF, Nessie Computer za Windows pa z WinGet. Vsaka povezana ekipa ima svoja dovoljenja, shranjena na računalniku. Nessie nadzira dostop znotraj ekipe; lokalnih virov ne more spremeniti.",
+    "summary": "Prenesite Nessie Computer za Mac s silicijem Apple ali Windows x64 oziroma uporabite pakete x64 Debian ali Fedora. Vsaka povezana ekipa ima lastne lokalne nastavitve. Z Nessie upravljajte, kdo lahko uporablja računalnik, z Nessie Computer pa, katere lokalne vire lahko uporablja.",
     "guide": "<setup>Vodnik za namestitev</setup> vsebuje natančne ukaze, tok osemmestne kode, lokalne nastavitve, zagon, posodobitve in odstranitev.",
     "proven": {
       "heading": "Kako daleč je vsaka platforma dejansko preverjena",
@@ -139,8 +139,8 @@
   "security": {
     "heading": "Varnost in zadrževanje",
     "root": {
-      "heading": "En koren delovnega prostora, njegova pot pa ostane na stroju",
-      "selection": "Seznanitev izbere natanko en kanonični koren delovnega prostora: en imenik, ne množico map, nikoli njihovega najbližjega skupnega starša. Nessie izve osnovno ime korena, tako da oseba v vmesniku prepozna mejo; celotna pot ostane v stanju stroja, dostopnem samo lastniku, in nikoli ni naložena. Koren je mogoče spremeniti, vendar šele potem, ko so odstranjeni vsi lokalni osnutki in peskovniki, in to ustvari novo revizijo opisnika, ki gre skozi isti človeški pregled kot katera koli druga sprememba politike. Nikoli se ne more tiho razširiti na nadrejeni imenik.",
+      "heading": "Mape, ki jih delite iz računalnika",
+      "selection": "V Nessie Computer izberite ekipo in odprite <strong>Dostop</strong> › <strong>Mape</strong>. Delite samo mape, ki jih ekipa potrebuje. Ukazi v peskovniku, programerske seje in brskalnik v peskovniku zahtevajo natanko eno mapo.",
       "paths": "Operacije z datotekami sprejemajo samo relativne poti. Zavrnejo prehod in vsako komponento simbolne povezave, znova preverijo, da je konfigurirani koren še vedno običajen imenik, in vrnejo omejene strukturirane rezultate brez poti gostitelja."
     },
     "writes": {
@@ -167,7 +167,7 @@
       "immediate": "Dostop agentov in deljenje začneta veljati takoj na sami strani, brez nadaljevanja odobritve, poziva za geslo ali koraka ponovne overitve. Na zavihku <strong>Agenti</strong> računalnika upravljavec neposredno vklopi ali izklopi dostop agenta do stroja; na zavihku <strong>Osebe</strong> osebi dodeli Lahko uporablja ali Skrbnik ali razširi uporabo na projekt ali na vse v trenutni ekipi, na enak način. V vašem lastnem pogovoru s pomočnikom – samo tam, nikoli v skupnem kanalu, načrtovanem delu ali zagonu drugega agenta – lahko pomočnik namesto tega pripravi spremembo dostopa agenta ali dodelitve, kar objavi potrditveno kartico v tem pogovoru; nič se ne spremeni, dokler na njej ne pritisnete Dovoli dostop, besedilo klepeta pa nikoli ni potrditev.",
       "password": "Dve spremembi še vedno zahtevata, da trenutno geslo ponovno vnesete ob potrditvi: dodelitev, ki jo pripravi pomočnik in osebi, ne pa agentu, da dostop do stroja; in stalna politika, ki sodelavcem dovoli zaganjanje ukazov kot lastnik, politika dela na nalogah brez nadzora. Prekinitev povezave ali odstranitev stroja namenoma ne zahteva nobenega od teh, saj stikalo za izklop nikoli ne sme biti težje dosegljivo kot to, kar ustavi. Uveljavitev pregledanega osnutka vedno zahteva. Revizijski dnevnik beleži dejansko osebo in sodelovanje pomočnika ločeno.",
       "states": "Računalnik se premika skozi majhen, izrecen nabor stanj:",
-      "lifecycle": "Meni <strong>Izklopi ali odstrani</strong> na strani računalnika vsebuje vsako spremembo življenjskega cikla: <strong>Za zdaj izklopi</strong>, <strong>Vklopi</strong>, <strong>Prekini povezavo</strong> in <strong>Odstrani iz Nessie</strong>. Izklop pusti računalnik na spletu, vendar preneha sprejemati ukaze; Nessie ga prikaže kot <strong>Izklopljeno</strong>. Njegov lastnik ga lahko začasno ustavi tudi v samem Nessie Computer; Nessie ga nato prikaže kot <strong>Začasno ustavljeno na računalniku</strong> in mu ne pošlje ničesar, dokler ni tam nadaljevano. Prekinitev povezave razveljavi njegova poverila in vsak nepotrjen ročaj kandidata ter je ni mogoče razveljaviti – prekinjen računalnik se ponovno poveže kot nov. Odstrani naredi isto in odstrani tudi računalnik s seznama; za razliko od prekinitve je ponujen ne glede na stanje računalnika, vključno z nedokončanimi in že prekinjenimi, ker je to edini način, kako zapusti seznam. Izpraznitev – dokončanje dela, ki ga že ima, preden preneha sprejemati več – je v protokolu pravo tretje stanje, vmesnik pa ga lahko prikaže, vendar tu nič ne sproži: to naredi samo neposreden klic API-ja. Vsaka potrjena sprememba dostopa in vsak prehod življenjskega cikla, tudi izpraznitev, prav tako napreduje epoho povezave računalnika, zato njegova naslednja nadzorna anketa – največ sekundo kasneje – ne uspe in ustavi vse žive goste, preden se lahko ponovno poveže. Preklic ni zahteva, ki jo stroj lahko prezre."
+      "lifecycle": "Na strani računalnika odprite <strong>Izklopi ali odstrani</strong>. Uporabite <strong>Začasno izklopi</strong>, da ustavite novo delo, in <strong>Vklopi</strong>, da nadaljujete. <strong>Prekini povezavo</strong> konča povezovanje. <strong>Odstrani iz Nessie</strong> računalnik odstrani tudi s seznama. Če ste ga začasno ustavili v računalniku, ga tam nadaljujte."
     }
   },
   "operating": {
@@ -198,7 +198,7 @@
       "stopping": "Ustavitev je prijazna pot, ki jo lastni Nessie Computer, ne ubijanje. Prejme signal za prekinitev, ustavi vsako sejo gosta, sprosti svoj najem in se zapre. Na Linuxu enota čaka petnajst sekund za proračun zaustavitve desetih sekund in namenoma nikoli ne stopnjuje do nepreklicnega ubijanja – ker proces, ubit med zaustavitvijo, pusti mikro VM in delovni prekrivni sloj brez ničesar, kar bi ju očistilo. Ustavitev, ki visi, je zato vidna v <code>systemctl --user status</code> in ni tiha, stopnjevanje pa je izrecna človeška odločitev.",
       "linux": "Za odstranitev paketa Linux:",
       "windows": "V Windows <code>msiexec /x</code> ustavi in odstrani storitev, njene vnose v register in vnos za zagon. Na obeh platformah je stanje povezave namenoma pusteno za seboj – <linuxState/> v Linuxu in <windowsState/> v Windows. Povezava je ključ stroja in podpisana revizija politike, odstranitev programa pa ni zahteva, naj jih uniči; ponovna namestitev jih najde tam, kjer so bili. Za pozabo povezave izbrišite imenik ročno, za njen konec z druge strani pa prekinite povezavo računalnika v Nessie.",
-      "forget": "Nessie Computer za vsako ekipo ponuja <strong>Prekini povezavo</strong> kot prvovrstno dejanje: ustavi delo te ekipe, odstrani ključ stroja in izbiro mape ter po eni potrditvi trajno izbriše lokalne kopije osnutkov – medtem ko strežniški zapis in njegovo zgodovino revizije pusti lastniku, da ju obdrži ali prekliče."
+      "forget": "Če želite končati dostop ekipe iz računalnika, izberite to ekipo v Nessie Computer in izberite <strong>Prekini povezavo…</strong>. S tem odstranite lokalno povezavo in neodobrene spremembe datotek. Če je bil računalnik brez povezave, se lahko stari zapis še vedno prikaže v Nessie. Na tem zapisu uporabite <strong>Odstrani iz Nessie</strong>, da ga odstranite s seznama."
     },
     "failures": {
       "heading": "Pogoste napake",
@@ -233,5 +233,17 @@
         }
       ]
     }
+  },
+  "computers": {
+    "title": "Poiščite svoje računalnike",
+    "text": [
+      "Izberite svojo ekipo, nato odprite <strong>Skrbništvo</strong> › <strong>Računalniki</strong> ali odprite meni avatarja in izberite <strong>Vaše nastavitve</strong> › <strong>Vaši računalniki</strong>. Če računalnika še niste povezali, boste pristali na zavihku za namestitev. Izberite <strong>Računalniki</strong>, da vidite naprave, ki so že v skupni rabi z vami.",
+      "Seznam prikazuje stanje vsakega računalnika, kdaj je bil nazadnje viden, kako ga lahko uporabljate in koliko sej lahko odprete. <strong>Vaš</strong> označuje napravo, ki ste jo povezali. Skupni računalnik navede lastnika, ekipo ali projekt, kjer imate dostop do teh podatkov."
+    ],
+    "items": [
+      "Odprite vrstico za <strong>Pregled</strong>, stanje povezave računalnika in njegova dejanja. Uporabite <strong>Seje</strong> v glavi, da poiščete seje v vseh svojih računalnikih.",
+      "Za računalnike projekta odprite projektove <strong>Nastavitve</strong> › <strong>Računalniki</strong>. Če sprememba lokalne mape potrebuje vašo odobritev, nad seznamom uporabite <strong>Preglej spremembe</strong>.",
+      "<strong>Na spletu</strong> pomeni, da je naprava povezana. Na strani računalnika preverite <strong>Ljudje</strong> in <strong>Agenti</strong> za dostop. Če je naprava <strong>Brez povezave</strong> ali <strong>Izklopljena</strong>, sledite <recovery>Obnovite povezavo računalnika</recovery>."
+    ]
   }
 }

@@ -1,30 +1,70 @@
 {
+  "access": {
+    "title": "Kdo lahko vidi obračunavanje",
+    "text": [
+      "Odprite <strong>Skrbništvo</strong> → <strong>Krediti in obračunavanje</strong> ali sledite povezavi za obračunavanje v opozorilu ali obvestilu o dostopu.",
+      "Lastniki in skrbniki organizacije lahko vidijo račun, kredite, naročnine in zgodovino plačil za vse ekipe v organizaciji. Če upravljate samo ekipo, preklopite nanjo in odprite <strong>Krediti in obračunavanje</strong>, da vidite njeno <strong>Uporabo ekipe</strong>. Samo upravljavci obračunavanja organizacije lahko vidijo skupno stanje ali izvajajo plačila."
+    ]
+  },
   "setup": {
     "title": "Nastavitev obračunavanja",
-    "text": [
-      "V skrbniškem meniju odprite Credits & billing ali sledite obvestilu o dostopu. Lastnik organizacije ali skrbnik obračunavanja izbere regijo, pregleda redni paket in doda kartico."
+    "steps": [
+      "Kot lastnik ali skrbnik organizacije odprite <strong>Krediti in obračunavanje</strong>. Če ste pozvani, nastavite <strong>Območje obračunavanja</strong>. To določi valuto in ga pozneje ni mogoče spremeniti.",
+      "V razdelku <strong>Vaš paket</strong> preverite ceno, kaj se zaračuna posebej in katera dejanja lahko izvedete. Če vas pozove k <strong>Številu sedežev za nakup</strong>, pred nadaljevanjem vnesite število sedežev.",
+      "Sledite razpoložljivemu plačilnemu dejanju, da dodate kartico ali odobrite plačilo. Po vrnitvi počakajte, da Nessie preveri plačilo. Če je potrebna nova preverba, uporabite <strong>Preveri znova</strong>."
+    ],
+    "after": [
+      "Če uporabljate različico Nessie iz trgovine App Store, za plačila odprite svojo ekipo v spletnem brskalniku."
     ]
   },
   "seats": {
     "title": "Mesta in povabila",
     "text": [
-      "Nove organizacije in tiste, ki preidejo z brezplačnega na plačljiv paket, dobijo 7 dni brezplačnih mest za trenutne člane. Povabilo nove osebe konča to obdobje: pred pošiljanjem vabila morajo biti plačana vsa mesta, tudi novo. Pri plačljivem paketu se novo mesto zaračuna ob pošiljanju vabila. Po plačilu zadržanega vabila ga pošljite znova. Sprejem se ne zaračuna ponovno.",
-      "Če ponovno pošiljanje povabila zahteva plačilo, okno ostane odprto in pokaže naslednji korak. Lastnik ali skrbnik organizacije lahko odpre Krediti in obračunavanje, plača, se vrne in povabilo znova pošlje. Če konkreten razlog ni prikazan, pred ponovnim pošiljanjem povabila preverite nastavitve obračunavanja in potrebne korake v razdelku Dobroimetje in obračunavanje."
+      "Zahteve glede sedežev so odvisne od vašega paketa. Pri paketu z določenim številom sedežev lahko povabilo potrebuje prost sedež. Če Nessie pove, da jih ni, prekličite neuporabljeno povabilo ali se za več sedežev obrnite na podporo.",
+      "Če pošiljanje ali ponovno pošiljanje zahteva plačilo, sledite naslednjemu koraku, prikazanemu v povabilu. Lastnik ali skrbnik organizacije lahko odpre <strong>Krediti in obračunavanje</strong>, izvede plačilo, nato se vrne in povabilo znova pošlje."
     ]
   },
   "credits": {
     "title": "Predplačniška uporaba",
     "text": [
-      "Pred uporabo umetne inteligence, raziskav in drugih storitev, ki jih plačuje Nessie, kupite kredite. Shranjena kartica in brezplačna mesta ne vključujejo kreditov. Brez kreditov se novo plačljivo delo ne začne. Dodajanje kreditov ga ne ponovi samodejno. Telefonske številke zahtevajo ločeno plačljivo naročnino. Brskalniki, zaračunani vašemu računu, in lokalni modeli ohranijo ločeno financiranje.",
-      "Ko krediti pošljejo, vsi vidijo isto sporočilo: organizaciji so pošli žetoni (tokens) in jih je treba napolniti. Lastniki in skrbniki organizacije dobijo tudi gumb za obračun; vse druge prosimo, da se obrnejo na skrbnika svoje ekipe."
+      "Krediti plačujejo merjeno delo, kot sta umetna inteligenca in brskalniki v oblaku. Pred začetkom plačljivega dela preverite <strong>Stanje kreditov</strong>. Telefonske številke imajo ločeno naročnino. Vaši računi ponudnikov in lokalni modeli imajo lastno financiranje.",
+      "Ko kreditov zmanjka, se delo, ki jih potrebuje, ustavi. Kjer je na voljo, uporabite <strong>Zaprosi za kredite</strong>, da obvestite upravljavca obračunavanja, ali se obrnite na skrbnika ekipe. Ko so krediti na voljo, dejanje ponovite sami."
+    ]
+  },
+  "topUp": {
+    "title": "Kupite kredite ali nastavite samodejno dopolnjevanje",
+    "steps": [
+      "V razdelku <strong>Krediti in obračunavanje</strong> pritisnite <strong>Kupi kredite</strong> in izberite razpoložljivo ponudbo.",
+      "V brskalniku dokončajte plačilo. Ko Nessie potrdi plačilo, pred ponovnim poskusom dela preverite <strong>Stanje kreditov</strong>.",
+      "Kjer je na voljo, odprite <strong>Samodejno dopolnjevanje</strong> in izberite, kdaj dodati kredite, koliko jih dodati ter mesečno omejitev."
+    ],
+    "after": [
+      "Če se ponudba spremeni, pritisnite <strong>Preglej posodobljene možnosti</strong> in izberite znova. Če se samodejno dopolnjevanje ustavi, preverite način plačila in opozorilo za obračunavanje za naslednji korak."
+    ]
+  },
+  "history": {
+    "title": "Preglejte obračunsko obdobje ali prenesite račun",
+    "steps": [
+      "Odprite <strong>Krediti in obračunavanje</strong> → <strong>Zgodovina obračunavanja</strong>.",
+      "Pritisnite <strong>Ogled obračunskih obdobij</strong> in odprite mesec, da vidite naročnine, uporabo in kredite za to obdobje.",
+      "Za evidence plačil in pravne dokumente pritisnite <strong>Računi in plačila</strong>. Izberite <strong>Mesec bremenitve</strong>, odprite <strong>Ogled računa</strong> in, ko je na voljo, pritisnite <strong>Prenesi pravni račun PDF</strong>."
+    ],
+    "after": [
+      "Če se zgodovina še usklajuje, pritisnite <strong>Osveži zgodovino</strong>, da preverite znova. Če vidite ločeni zgodovini <strong>Aktivno obračunavanje</strong> in <strong>Peskanik · testna plačila</strong>, izberite tisto, ki jo potrebujete."
+    ]
+  },
+  "addOns": {
+    "title": "Upravljajte naročnine in dodatke",
+    "text": [
+      "Ko se v razdelku <strong>Krediti in obračunavanje</strong> prikaže <strong>Naročnine in dodatki</strong>, lahko lastniki in skrbniki organizacije pregledajo razpoložljive ponudbe in trenutne naročnine. Če se odločite preklicati dodatek, preverite <strong>Konča se</strong>, nato pritisnite <strong>Potrdi preklic</strong>."
     ]
   },
   "recovery": {
     "title": "Obnovitev dostopa",
     "text": [
-      "V meniju računa ali prek ikone zvonca odprite obvestila, kjer so opomniki o preizkusnem obdobju, roki plačil in opozorila o dobroimetju.",
-      "Skrbniki obračunavanja vidijo podatke o plačilu in roke; drugi člani naj se obrnejo na skrbnika organizacije. Po roku nihče v organizaciji ne more uporabljati Nessie, dokler mesta niso plačana. Obračunavanje in odjava ostaneta dostopna. Plačajte, preverite znova in ponovite prvotno dejanje.",
-      "Tudi pri začasno ustavljenem dostopu lahko z odpiranjem ali osvežitvijo naslova ekipe pridete do obvestila ter Kreditov in obračunavanja."
+      "Odprite <strong>Opozorila</strong> v meniju računa ali uporabite zvonec, da vidite opomnike preizkusa, roke plačila in opozorila o kreditih.",
+      "Če naročnina ni plačana in je dostop zaustavljen, odprite naslov svoje ekipe, da pridete do obvestila. Delo ekipe je shranjeno. Če upravljate obračunavanje, sledite prikazanemu dejanju, kot sta <strong>Posodobi način plačila</strong> ali <strong>Odobri plačilo</strong>. Pritisnite <strong>Preveri znova</strong> in se po obnovitvi dostopa vrnite k delu.",
+      "Če ne upravljate obračunavanja, prosite lastnika ali skrbnika organizacije, naj obnovi dostop."
     ]
   }
 }

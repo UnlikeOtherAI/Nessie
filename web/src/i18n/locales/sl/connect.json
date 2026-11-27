@@ -2,8 +2,8 @@
   "address": {
     "heading": "Naslov",
     "intro": "Vsaka aplikacija z AI se z Nessie poveže na enem naslovu:",
-    "summary": "Več ne potrebuje nobena. Prijava, registracija aplikacije in izbira, kaj sme početi, se vse zgodi v Nessie, na zaslonu, ki imenuje aplikacijo in kam vas bo po vrnitvi poslala. Nikoli ne kopirate ključa ali žetona.",
-    "apiAddress": "<code>{{apiEndpoint}}</code> je isti strežnik na svojem naslovu API, tistem, ki ga Nessie prikaže pod Nastavitve › Varnost; delujeta oba. Nessie poganjate sami? Uporabite svoj naslov API z dodanim <code>/mcp</code> na koncu."
+    "summary": "Za aplikacijo z umetno inteligenco, ki podpira oddaljeni MCP z OAuth, kopirajte ta naslov. Nessie odpre zaslon za prijavo in odobritev, ki prikaže aplikacijo in mesto, kamor se boste vrnili.",
+    "apiAddress": "Uporabite lahko tudi <code>{{apiEndpoint}}</code>. Pri poslovni namestitvi kopirajte naslov strežnika v <strong>Vaše nastavitve › Varnost › Nessie MCP</strong>."
   },
   "chatgpt": {
     "steps": [
@@ -11,17 +11,17 @@
       "Poimenujte ga <strong>Nessie</strong> in pod <strong>Povezava</strong> vnesite <code>{{endpoint}}</code>.",
       "Za overjanje izberite OAuth. ChatGPT se sam registrira pri Nessie; drugega ni treba izpolniti.",
       "Potrdite opozorilo o strežnikih po meri, nato <strong>Ustvari kot vtičnik</strong>.",
-      "ChatGPT odpre Nessie. Če vas kdo vpraša, se prijavite, izberite, kaj sme početi, in pritisnite <strong>Dovoli</strong>."
+      "Namestite Nessie med svojimi vtičniki in jo v pogovoru izberite tako, da vtipkate <code>@</code>. Ko ChatGPT odpre Nessie, se po potrebi prijavite, preglejte, kaj lahko naredi, in izberite <strong>Dovoli</strong>."
     ],
     "plans": "Ali lahko dodate strežnik po meri, je odvisno od vašega načrta ChatGPT in, v poslovnem delovnem prostoru, od tega, kaj dovolijo njegovi skrbniki. OpenAI te kontrolnike občasno premakne; če so vaši drugačni, sledite <openai>trenutnim korakom OpenAI</openai> z zgornjim naslovom."
   },
   "claude": {
-    "intro": "V claude.ai, namizni aplikaciji ali mobilni aplikaciji:",
+    "intro": "V Claude v spletu ali namiznem Claudeu:",
     "steps": [
-      "Pojdite na <strong>Prilagodi › Konektorji</strong> in izberite <strong>Dodaj konektor po meri</strong>.",
-      "Kot naslov strežnika vnesite <code>{{endpoint}}</code>. Polji ID odjemalca OAuth in skrivnost pustite prazni.",
-      "Če vas Claude vpraša, kako naj se predstavi, izberite <strong>Samodejno registriraj</strong>.",
-      "Izberite <strong>Poveži</strong>. Claude odpre Nessie, kjer izberete, kaj sme početi, in pritisnete <strong>Dovoli</strong>."
+      "V razdelku <strong>Prilagodi › Povezovalniki</strong> izberite <strong>Dodaj</strong> in možnost za povezovalnik po meri v spletu.",
+      "Povezovalnik poimenujte <strong>Nessie</strong>, vnesite <code>{{endpoint}}</code> kot njegov URL in izberite <strong>Nadaljuj</strong>.",
+      "Preglejte zaznane nastavitve. Za odjemalca OAuth izberite <strong>Prijavi se zdaj</strong> in <strong>Samodejno registriraj</strong>.",
+      "Dokončajte dodajanje povezovalnika. Ko Claude odpre Nessie, preglejte dostop in izberite <strong>Dovoli</strong>."
     ],
     "teamPlans": "Pri načrtu Team ali Enterprise lastnik konektor doda enkrat, pod <strong>Nastavitve organizacije › Konektorji</strong>, nato pa se ga vsak posameznik poveže s svojim računom Nessie. Anthropicov vodnik: <anthropic>Dodajte konektor, ki ni v imeniku</anthropic>."
   },
@@ -34,10 +34,10 @@
   },
   "decide": {
     "heading": "Kaj odločite, ko se povežete",
-    "intro": "Aplikacija dela v Nessie kot vi in doseže samo tisto, kar lahko dosežete vi. Na zaslonu za odobritev izberete:",
+    "intro": "Na strani <strong>Poveži program</strong> preverite račun, ekipo in povratni naslov. Nadaljujte samo, če ste povezavo v tej aplikaciji pravkar začeli.",
     "items": [
       "<strong>Kaj sme početi.</strong> Brati in spreminjati table, brati dokumente in jih pisati kot osnutke, brati Clients, delati v Clients, pisati strankam, upravljati spletno mesto vaše ekipe, brati vaše agente ter ustvarjati in spreminjati agente. Pisanje strankam, upravljanje spletnega mesta ter ustvarjanje in spreminjanje agentov so izklopljeni, dokler jih ne vklopite. Objava dokumenta ni nikoli dovoljenje: aplikacija lahko samo vpraša, vi pa odobrite vsako posebej.",
-      "<strong>Katere ekipe.</strong> Ekipa, v kateri ste, in katere koli druge ekipe vaše organizacije, ki jih označite. Aplikacija dela v eni ekipi naenkrat in nikoli ničesar ne premakne med njimi."
+      "<strong>Katere ekipe.</strong> Pri povezavah, ki ponujajo izbiro, začnite s trenutno ekipo ali izberite <strong>Vse moje ekipe</strong>. To vključuje ekipe, ki se jim pridružite pozneje. Aplikacija deluje v eni ekipi naenkrat in veljajo pravila vsake ekipe."
     ],
     "lifetime": "Povezava traja, dokler je ne prekličete ali dokler aplikacija povezave 90 dni ne uporablja. Vsaka uporaba znova začne 90-dnevno obdobje."
   },
@@ -46,7 +46,7 @@
     "items": [
       "<strong>Naloge:</strong> najde projekte in table, ustvarja, ureja in premika naloge, komentira, priloži datoteke ter upravlja oznake, vrste nalog in kontrolne sezname.",
       "<strong>Dokumenti:</strong> bere vaše prostore znanja, pripravlja in ureja dokumente ter spreadsheete ter vas prosi, naj objavite enega.",
-      "<strong>Clients:</strong> vse, kar je mogoče narediti v Clients: nabiralnik za e-pošto, SMS, Facebook, Instagram in klepet na spletnem mestu, Outbox, stiki in podatki o strankah, outreach, e-novice, obrazci, kanali, telefonske številke in podjetni e-podpis. Nekateri koraki vedno ostanejo pri vas: prijava na strani ponudnika, vpis gesla, plačilo, javno deljenje dokumenta in odgovor na kartico za odobritev."
+      "<strong>Odjemalci:</strong> preberite dovoljene pogovore s strankami in stike, upravljajte pogovore in sezname ter pripravite novice ali nagovore. Odgovori strankam in pošiljanje nagovorov potrebujejo <strong>Sporočanje strankam</strong>. Pošiljanje novic ostane v rokah osebe."
     ],
     "phoneVerification": "Za potrditev telefonske številke odprite povezavo iz aplikacije in v Nessie vnesite kodo iz SMS-a.",
     "start": "Začnite pogovor z nečim takim kot „izpiši moje projekte v Nessie“."
@@ -56,7 +56,7 @@
     "intro": "Aplikacija lahko išče in bere poštne predale, ki ste jih povezali z Nessiejem, da odgovori na vprašanja, kot je »V kateri od mojih predalov je prišla popravljena ponudba?«. Odprite <strong>Clients › Poštni predali</strong> in izberite <strong>Set up in Your settings › Security › Nessie MCP</strong>. Aplikacija ne bere pošte, dokler tega ne dovolite:",
     "items": [
       "<strong>Vsak predal označite sami.</strong> Na zaslonu za odobritev označite <strong>Branje izbranih predalov</strong>, nato pa vsak predal, ki ga aplikacija sme brati. Vidite naslov vsakega in ali je vaš ali deljen z ekipo. Na začetku ni označeno nič, vsaka dodatna ekipa pa ima svojo izbiro.",
-      "<strong>Kasneje se nič ne doda.</strong> Predal, ki ga povežete pozneje, ni nikoli vključen. Če želite spremeniti seznam, prekličite aplikacijo v <strong>Nastavitve › Varnost › Nessie MCP</strong> in jo znova povežite.",
+      "<strong>Spremenite seznam nabiralnikov.</strong> Odprite <strong>Vaše nastavitve › Varnost › Nessie MCP</strong>, prekličite program in ga znova povežite z novo izbiro. Novo povezani nabiralniki ostanejo neoznačeni.",
       "<strong>Samo bere.</strong> Aplikacija lahko išče po izbranih predalih, ne da bi vas vsakič vprašala. Ne more pošiljati, brisati ali označevati pošte kot prebrane.",
       "<strong>E-poštni kanali v Clients so ločeni.</strong> Aplikacija bere pogovore kanala z dovoljenjem <strong>Branje Clients</strong>, in le tisto, kar je Clients prejel."
     ],
@@ -64,7 +64,7 @@
   },
   "manage": {
     "heading": "Pregled in odklop tistega, kar ste povezali",
-    "body": "Vsaka povezana aplikacija je našteta v Nessie pod <strong>Nastavitve › Varnost › Nessie MCP</strong>, z navedbo, kaj sme početi, katere ekipe doseže in kdaj je bila nazadnje uporabljena. Prekliči jo takoj konča. Lastnik organizacije vidi vsako povezavo v organizaciji in lahko povezovanje popolnoma izklopi pod <strong>Admin › Varnost › Nessie MCP</strong>. Ključi za dostop so na prvem zavihku razdelka Varnost."
+    "body": "Odprite <strong>Vaše nastavitve › Varnost › Nessie MCP</strong> in izberite program, da pregledate njegova dovoljenja in ekipe. Izberite <strong>Prekliči</strong>, da končate njegov dostop. Lastniki in skrbniki organizacije lahko povezave organizacije upravljajo v <strong>Skrbništvo › Varnost › Nessie MCP</strong>."
   },
   "trouble": {
     "heading": "Če nekaj gre narobe",
@@ -76,6 +76,12 @@
       "Če prijava po odobritvi ne uspe, znova začnite povezovanje v isti aplikaciji. Pri Claude Code dokončajte prijavo na računalniku, v katerem se izvaja Claude Code."
     ]
   },
+  "externalServices": {
+    "title": "Povežite storitev za agente v Nessie",
+    "text": [
+      "Če želite agentom v Nessie omogočiti uporabo zunanje storitve, odprite <strong>Aplikacije</strong>. Sledite <mcp>korakom za povezavo storitve</mcp>, da povežete račun ali dodate oddaljeni strežnik MCP."
+    ]
+  },
   "discover": {
     "heading": "Za agente in orodja, ki iščejo strežnike",
     "intro": "Nessie objavlja standardne dokumente, ki jih agent išče:",
@@ -83,5 +89,16 @@
     "oauth": "<code>{{protectedResource}}</code> in <code>{{authorizationServer}}</code> — kako se prijaviti (RFC 9728 in RFC 8414). Neoverjen klic končne točke MCP kaže na prvega.",
     "registry": "<code>{{registryName}}</code> v uradnem registru MCP.",
     "llms": "<code>{{llms}}</code> — ta stran in preostala dokumentacija, da jo lahko prebere jezikovni model."
+  },
+  "teamAccess": {
+    "title": "Dodajte ekipo povezanemu programu",
+    "steps": [
+      "Preklopite na ekipo, ki jo želite dodati.",
+      "Odprite <strong>Vaše nastavitve › Varnost › Nessie MCP</strong>, odprite program in za to ekipo izberite gumb <strong>Dodaj</strong>.",
+      "Če program lahko bere pošto, izberite nabiralnike za to ekipo in izberite <strong>Dodaj ekipo s temi nabiralniki</strong> ali <strong>Dodaj ekipo brez pošte</strong>."
+    ],
+    "after": [
+      "Če želite vključiti vsako ekipo, ki jo lahko uporabljate, odprite program v ekipi, kjer ste ga povezali, in izberite <strong>Dovoli vse ekipe</strong>, ko je na voljo."
+    ]
   }
 }

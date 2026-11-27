@@ -33,12 +33,22 @@
         "Deschideți <strong>Tabele</strong> din Documente și apăsați <strong>Importă</strong>, sau folosiți <strong>Creați un tabel din acesta</strong> pentru un fișier din Documente.",
         "Sub <strong>Unde este lista?</strong>, alegeți <strong>Încărcați un fișier</strong> pentru un fișier CSV sau Excel, ori <strong>Alegeți din Documente</strong>. Pentru un fișier Excel cu mai multe foi, alegeți una sub <strong>Ce foaie?</strong>.",
         "Sub <strong>Verificați coloanele</strong>, uitați-vă la fiecare coloană: dacă să fie inclusă, numele și tipul ei, cu trei valori exemplu. Nessie propune un tip din valori și explică de ce, de exemplu „Toate valorile sunt date, deci poate fi sortată după dată.” Modificați ce nu este corect. <strong>Includeți toate</strong>, <strong>Nu includeți nicio</strong> și <strong>Găsiți o coloană</strong> ajută la fișierele late. Dacă fișierul nu are un rând de antete, dezactivați <strong>Primul rând conține antetele</strong>. Primul rând este atunci importat ca rând, iar coloanele se numesc Coloana 1, Coloana 2 și așa mai departe, până le redenumiți.",
-        "Dați <strong>Numele tabelei</strong>, alegeți cine o poate vedea și modifica, și apăsați <strong>Importă</strong>.",
+        "Dați numele tabelului <strong></strong>, alegeți cine îl poate vedea și schimba și apăsați butonul <strong>Import</strong> care arată numărul de rânduri. Verificați audiența tabelului înainte de a importa dintr-un document restricționat.",
         "Puteți părăsi pagina în timpul importului. Dacă pierdeți accesul la echipă, importul se oprește. Rândurile deja importate rămân în tabel."
       ],
       "after": [
-        "Când se termină, Nessie spune câte rânduri au fost importate. Rândurile cu o valoare care nu încape în coloana lor sunt omise: <strong>Vezi motivul</strong> le enumeră pe fiecare cu motivul, iar <strong>Descarcă rândurile omise</strong> vi le dă ca fișier ca să le corectați.",
-        "Pentru a adăuga rânduri la o tabelă existentă, deschideți-o și alegeți <strong>Importă rânduri</strong> din meniul <strong>Mai multe</strong>. Fiecare coloană a fișierului este asociată cu o coloană a tabelei sau setată pe <strong>Nu importa</strong> ori <strong>Coloană nouă</strong>."
+        "Când se termină importul, verificați câte rânduri au fost importate sau au fost omise, apoi alegeți <strong>Open table</strong>."
+      ]
+    },
+    "retryImport": {
+      "title": "Remediați și încercați din nou rândurile omise",
+      "steps": [
+        "În rezultatul importului, alegeți <strong>Vedeți de ce</strong> pentru a verifica ce valori nu se potriveau coloanelor lor. <strong>Descărcați rândurile omise</strong> vă oferă erorile raportate ca CSV.",
+        "Corectați înregistrările omise din sursa dvs. Salvați un fișier care conține doar acele înregistrări și titlurile coloanelor. Rândurile deja importate rămân în tabel.",
+        "Deschideți tabelul și alegeți <strong>More</strong> → <strong>Import rows</strong>. Verificați în ce coloană de tabel intră fiecare coloană sursă. Alegeți <strong>Nu importați</strong> pentru a lăsa o coloană sau <strong>Colună nouă</strong> pentru a adăuga una."
+      ],
+      "after": [
+        "Dacă rezultatul arată doar primele rânduri omise, utilizați fișierul original pentru a verifica dacă există erori suplimentare înainte de a reîncerca."
       ]
     },
     "edit": {

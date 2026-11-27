@@ -2,7 +2,7 @@
   "purpose": {
     "title": "A cosa serve",
     "text": [
-      "Il CRM è il registro del team delle persone e delle aziende con cui lavorate: i loro dati, la fase del ciclo di vita, le conversazioni avute e ciò che vi siete impegnati a fare dopo. Chiunque scriva a un canale diventa un contatto, così la scheda si riempie da sola man mano che i clienti scrivono. Gli agenti leggono e aggiornano le stesse schede, come la persona per cui lavorano."
+      "Il CRM è il registro del tuo team delle persone e delle aziende con cui lavori. Contiene i loro dettagli, la fase del ciclo di vita, le conversazioni e i follow-up. Le persone che scrivono ai canali collegati diventano contatti. Puoi collegare un contatto a una persona esistente o creare una persona dal contatto."
     ]
   },
   "where": {
@@ -23,7 +23,7 @@
   "add": {
     "title": "Aggiungere contatti",
     "text": [
-      "Le persone che scrivono a uno dei tuoi canali vengono aggiunte da sole. Per aggiungere le altre, premi <strong>+</strong> accanto a <strong>Contatti</strong> e scegli <strong>Aggiungi contatti</strong>."
+      "Le persone che scrivono a un canale collegato appaiono come contatti. Per aggiungere persone tu stesso, premi <strong>+</strong> accanto a <strong>Contatti</strong> e scegli <strong>Aggiungi contatti</strong>."
     ],
     "steps": [
       "Sotto <strong>Come</strong>, scegli <strong>A mano</strong>, <strong>Importa</strong> o <strong>Incolla testo</strong>.",
@@ -48,7 +48,7 @@
     "title": "Lavorare sulla scheda di una persona",
     "text": [
       "Apri qualcuno da <strong>Persone</strong>. <strong>Panoramica</strong> mostra chi è, i suoi seguiti, l’ultima nota e le sue relazioni. <strong>Cronologia</strong> è lo storico: premi <strong>Aggiungi nota</strong>, oppure <strong>Registra interazione</strong> per una chiamata, un incontro o un’email. <strong>Conversazioni</strong> elenca ogni conversazione con lui su tutti i canali, e <strong>Dettagli</strong> contiene i suoi campi.",
-      "Premi <strong>Aggiungi seguito</strong> per qualcosa da fare più tardi; compare in <strong>Clienti</strong> › <strong>Attività</strong>. Per essere avvisato quando una scheda cambia, premi il pulsante dell’occhio e scegli <strong>Osserva le modifiche</strong>: indica quali modifiche contano, e se vuoi che ti scriva o che avvisi un agente."
+      "Premi <strong>Aggiungi follow-up</strong> per qualcosa da fare in seguito. Appare in <strong>Clienti</strong> › <strong>Compiti</strong>."
     ],
     "figure": {
       "alt": "La scheda di una persona nel CRM, con i suoi dati, la fase del ciclo di vita, i seguiti e l’ultima nota.",
@@ -68,7 +68,7 @@
     "title": "Mantenere le schede in ordine",
     "items": [
       "<strong>Non ancora nel CRM</strong> elenca le persone che ti hanno scritto ma non hanno ancora una scheda. Premi <strong>Collega</strong> per associarle alla persona giusta, oppure <strong>Crea persona</strong>.",
-      "Apri <strong>Suggerimenti di unione</strong> in <strong>Contatti</strong>, oppure usa la scheda in <strong>Dashboard</strong>. Ogni riga confronta un contatto con un altro contatto o con una scheda CRM. Le loro foto stanno ai lati delle frecce centrali, con uno spazio chiaro e il testo che si estende verso l’esterno. Il motivo, come lo stesso telefono, la stessa email o lo stesso nome, ti aiuta a decidere se corrispondono. <strong>Unisci</strong> apre una revisione in cui scegli quale contatto tenere; <strong>Separa</strong> annulla un’unione. <strong>Collega</strong> apre il contatto così puoi scegliere la sua scheda CRM. Il pulsante di chiusura rimuove un suggerimento dall’elenco aperto.",
+      "Apri <strong>Suggerimenti di unione</strong> sotto <strong>Contatti</strong>, o usa la scheda sulla <strong>Dashboard</strong>. Controlla perché i record sono stati abbinati, ad esempio un numero di telefono, un indirizzo email o un nome condiviso. <strong>Unisci</strong> apre una revisione in cui scegli quale contatto mantenere. <strong>Annulla unione</strong> annulla un’unione. <strong>Collega</strong> apre il contatto in modo da poter scegliere il suo record CRM. Elimina una suggerimento per rimuoverlo dall’elenco aperto.",
       "Quando un cliente menziona un nuovo dettaglio in un messaggio — un nuovo collega, un numero di telefono — un blocco <strong>Trovato in questo messaggio</strong> propone di aggiungerlo. Premi <strong>Aggiungi</strong>, oppure chiudilo.",
       "<strong>Campi</strong>, in cima a Persone e Aziende, permette a un proprietario o amministratore del team di aggiungere campi personalizzati, come un numero di tessera o una data di contratto.",
       "Apri una persona o un’azienda e scegli <strong>Elimina</strong> dalle azioni della pagina (sotto <strong>Altro</strong> sugli schermi stretti). Conferma per rimuoverla dalle viste attive senza cancellarla. Le regole delle relazioni possono bloccare l’eliminazione oppure rimuovere anche le schede e i collegamenti collegati. Le note sono schede indipendenti: usa <strong>Apri scheda</strong> su una voce della Cronologia per eliminarla separatamente.",
@@ -115,8 +115,39 @@
     "items": [
       "Elenchi e contatti appartengono al team selezionato. Un altro team della tua organizzazione non li vede.",
       "Unire contatti richiede un gestore di ogni canale da cui sono passati i contatti.",
-      "Un’importazione non invia messaggi a nessuno. Il marketing raggiunge le persone solo quando il loro consenso è confermato sulla loro scheda.",
-      "Un’osservazione di schede usa i crediti del tuo team per controllare le modifiche man mano che arrivano."
+      "Un’importazione non invia messaggi a nessuno. Il marketing raggiunge le persone solo quando il loro consenso è confermato sulla loro scheda."
+    ]
+  },
+  "watch": {
+    "title": "Monitora un record CRM per le modifiche",
+    "steps": [
+      "Apri il record, seleziona il pulsante dell’occhio, poi scegli <strong>Monitora modifiche</strong>.",
+      "Descrivi le modifiche che contano sotto <strong>Cosa stai cercando?</strong>.",
+      "Sotto <strong>Chi dovrebbe essere informato?</strong>, scegli <strong>Messaggia a me</strong> per un messaggio nella conversazione dell’Assistente personale, o <strong>Informa un agente</strong> e scegli l’agente.",
+      "Seleziona <strong>Inizia a monitorare</strong>. Il monitor verifica le nuove modifiche da quel momento e usa i crediti del tuo team quando le modifiche arrivano."
+    ],
+    "after": [
+      "Usa <strong>Metti in pausa il monitor</strong> per sospendere i controlli e <strong>Riprendi il monitoraggio</strong> per riavviare. Le modifiche apportate mentre in pausa vengono ignorate.",
+      "Se vedi <strong>Monitor in ritardo</strong>, Nessie controllerà di nuovo automaticamente. Se il tuo accesso richiede il rinnovo, accedi di nuovo, riapri il record e seleziona <strong>Salva e riprendi</strong>. Se l’agente selezionato non è disponibile, scegli un altro agente o passa a <strong>Messaggia a me</strong>.",
+      "Se qualcuno ha salvato impostazioni più recenti mentre stavi modificando, seleziona <strong>Ricarica le impostazioni più recenti</strong>. Questo sostituisce le tue modifiche non salvate."
+    ]
+  },
+  "affiliations": {
+    "title": "Registra la posizione di qualcuno in un’azienda",
+    "text": [
+      "Usa un’affiliazione per registrare un ruolo, un titolo di lavoro o date. Una persona può avere più posizioni, anche nella stessa azienda. Questa guida si applica quando il tuo CRM ha un tipo di record di affiliazione configurato."
+    ],
+    "steps": [
+      "Apri un'azienda da <strong>Clienti</strong> › <strong>Aziende</strong> › <strong>Tutte</strong>, quindi apri <strong>Persone</strong> e seleziona <strong>Aggiungi affiliazione</strong>.",
+      "In <strong>Persona</strong>, seleziona <strong>Scegli un record</strong> e scegli la persona. <strong>Nome</strong> inizia con il suo nome. Modificalo se vuoi un'etichetta diversa per la posizione.",
+      "Compila i dettagli della posizione, ad esempio <strong>Ruolo</strong>, <strong>Titolo del lavoro</strong> e <strong>Data di inizio</strong>, quindi seleziona <strong>Aggiungi affiliazione</strong>.",
+      "Per esaminare le posizioni di una persona, apri il suo record e vai a <strong>Affiliazioni</strong>. Apri la posizione quando termina, inserisci la sua <strong>Data di fine</strong> e seleziona <strong>Termina affiliazione</strong>. La data di fine deve essere il giorno stesso o dopo la data di inizio."
+    ]
+  },
+  "createRecovery": {
+    "title": "Ripristina una creazione di record interrotta",
+    "text": [
+      "Se una finestra di creazione indica che la richiesta è in attesa di un risultato, usa <strong>Riprova</strong> in quella finestra. Nessie controlla la stessa richiesta e mantiene i dettagli bloccati finché non conosce il risultato. Attendi il risultato originale prima di avviare un nuovo record."
     ]
   }
 }

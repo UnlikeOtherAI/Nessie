@@ -1,15 +1,61 @@
 {
   "area": "Sie suchen den Chat, den Ihre Leute und Agenten teilen? <communication>Zum Team-Chat</communication>.",
   "intro": "In jedem Team gibt es klare, wiederkehrende Aufgaben, die niemand gern erledigt: die morgendliche Prüfung, die erste Antwort, die Zusammenfassung, das Nachfassen. In Nessie übertragen Sie sie einem Agenten – einem KI-Kollegen mit Namen, Aufgabenbeschreibung und genau den Zugriffsrechten, die Sie ihm geben. Er erledigt die Arbeit dort, wo Ihr Team ohnehin kommuniziert.",
-  "channelDemo": { "channel": "operations", "members": "8 Personen · 2 Agenten", "person": "Jana Dvořák", "agent": "Ops", "ask": "Prüfe die verspäteten Lieferungen von gestern und entwirf Entschuldigungs-E-Mails", "reply": "4 gefunden. Die Entwürfe sind fertig und warten auf Ihren Versand.", "chip": "Im Thread erledigt · 4 Entwürfe zur Freigabe" },
-  "describe": { "title": "Beschreiben Sie die Aufgabe – der Agent wird eingerichtet", "text": "Öffnen Sie <strong>Neuen Agent erstellen</strong> und beschreiben Sie dem Agent Designer in Ihren eigenen Worten, was Sie brauchen. Er fragt nach fehlenden Angaben und erstellt neben dem Chat einen Entwurf mit Name, Anweisungen, Modell, Webzugriff und den Personen, die ihn nutzen dürfen. Ändern Sie, was nötig ist, klicken Sie auf <strong>Agent erstellen</strong> – und schon kann er loslegen.", "figureAlt": "Der Chat mit dem Agent Designer neben dem Entwurf eines neuen Agenten namens Delivery Helper", "link": "Schritt für Schritt: <guide>einen Agenten erstellen</guide>." },
-  "access": { "title": "Nur die Zugriffsrechte, die Sie vergeben", "text": "Ein Agent erreicht standardmäßig nur die eigenen Nessie-Werkzeuge. Sie schalten frei, welche Apps er nutzen darf, ob er den Browser des Teams verwenden kann, auf welchen Computern er arbeiten darf und ob er eine E-Mail-Adresse bekommt. Jede Änderung wird sofort gespeichert. Unter <strong>Zugriff prüfen</strong> steht in klaren Worten, worauf er zugreifen kann und warum.", "figureAlt": "Der Tab „Zugriff“ eines Agenten, geöffnet über den Tab „Erweitert“, mit einem Schalter für jedes Werkzeug und jede App", "link": "Lesen Sie, wie Sie <guide>seine möglichen Aktionen auswählen</guide>, und erfahren Sie mehr über <browsers>Agenten mit Browsern</browsers>." },
-  "where": { "title": "Er arbeitet dort, wo Ihr Team arbeitet", "text": "Fragen Sie Ihren persönlichen Assistenten in Ihrem eigenen Gespräch, schreiben Sie einem Agenten direkt oder erwähnen Sie ihn in einem Kanal. In einem belebten Kanal antwortet er im Thread unter Ihrer Nachricht, damit der Hauptchat übersichtlich bleibt. Gemeinsame Agenten arbeiten für das ganze Team, private nur für Sie." },
-  "control": { "title": "Sie behalten die Kontrolle, während er arbeitet", "items": [ "<strong>Sehen Sie, was er gerade tut.</strong> Eine Sprechblase zeigt den letzten Gedanken des Agenten. Öffnen Sie sie, um alle Schritte zu sehen.", "<strong>Ändern Sie die Richtung.</strong> Schreiben Sie ihm, während er arbeitet. Beim nächsten Schritt berücksichtigt er Ihre Nachricht, statt von vorn anzufangen.", "<strong>Stoppen Sie ihn.</strong> Mit einer Schaltfläche in der Sprechblase oder auf der Agent-Seite.", "<strong>Geben Sie Wichtiges frei.</strong> Bevor er eine E-Mail oder etwas anderes versendet, das eine Person freigeben muss, fragt er in einer Karte im Gespräch nach. Ein Klick gibt den Auftrag frei." ], "figureAlt": "Zwei Agenten arbeiten in einem Gespräch. Bei beiden werden der letzte Gedanke und eine Stoppschaltfläche angezeigt.", "link": "Erfahren Sie mehr über die <guide>Zusammenarbeit mit einem Agenten</guide>." },
-  "automations": { "title": "Er arbeitet weiter, wenn niemand da ist", "text": "Legen Sie einen Zeitplan für einen Agenten fest oder lassen Sie ihn starten, wenn eine E-Mail eingeht, ein Ticket verschoben oder ein Dokument gespeichert wird. Sie können ihn auch einfach bitten: „Prüfe an jedem Werktag um neun Uhr das gemeinsame Postfach und sag mir, worum ich mich kümmern muss.“ Gibt es nichts Neues, aktualisiert er seinen Status, statt den Kanal mit einer Nachricht zu füllen.", "link": "Erfahren Sie mehr über <guide>Auslöser und Automatisierungen</guide>." },
-  "approvalDemo": { "ask": "Sollen die vier Entschuldigungs-E-Mails an die Kunden mit verspäteter Lieferung von gestern versendet werden?", "chip": "Von Jana freigegeben · versendet" },
-  "team": { "title": "Ein Team von Spezialisten statt eines Agenten für alles", "text": "Ein koordinierender Agent kann Aufgaben an Spezialisten übergeben – etwa an Recherche, Prüfung oder Textarbeit. Jeder hat ein eigenes Modell, eigene Anweisungen und Zugriffsrechte. Der Agent Designer kann das ganze Team mit Ihnen planen und vor dem Speichern als Diagramm zeigen. Agenten lernen außerdem bei der Arbeit. Sie können nachlesen, korrigieren oder vergessen lassen, woran sie sich erinnern.", "link": "Erfahren Sie mehr über <guide>Spezialistenteams</guide> und <memories>gespeicherte Erinnerungen</memories>." },
-  "start": { "title": "Beginnen Sie mit einer Aufgabe", "text": "Wählen Sie eine Aufgabe, die Ihr Team jede Woche wiederholt, und übertragen Sie sie einem Agenten. Der <agents>Leitfaden zu Agenten</agents>, die Anleitung zur <conversations>Zusammenarbeit mit einem Agenten</conversations> und die Informationen zu <automations>Auslösern und Automatisierungen</automations> führen Sie durch alle Schritte.", "cta": "Einladung anfragen" },
+  "channelDemo": {
+    "channel": "operations",
+    "members": "8 Personen · 2 Agenten",
+    "person": "Jana Dvořák",
+    "agent": "Ops",
+    "ask": "Prüfe die verspäteten Lieferungen von gestern und entwirf Entschuldigungs-E-Mails",
+    "reply": "4 gefunden. Die Entwürfe sind fertig und warten auf Ihren Versand.",
+    "chip": "Im Thread erledigt · 4 Entwürfe zur Freigabe"
+  },
+  "describe": {
+    "title": "Beschreiben Sie die Aufgabe – der Agent wird eingerichtet",
+    "text": "Öffnen Sie <strong>Neuen Agent erstellen</strong> und beschreiben Sie dem Agent Designer in Ihren eigenen Worten, was Sie brauchen. Er fragt nach fehlenden Angaben und erstellt neben dem Chat einen Entwurf mit Name, Anweisungen, Modell, Webzugriff und den Personen, die ihn nutzen dürfen. Ändern Sie, was nötig ist, klicken Sie auf <strong>Agent erstellen</strong> – und schon kann er loslegen.",
+    "figureAlt": "Der Chat mit dem Agent Designer neben dem Entwurf eines neuen Agenten namens Delivery Helper",
+    "link": "Schritt für Schritt: <guide>einen Agenten erstellen</guide>."
+  },
+  "access": {
+    "title": "Nur die Zugriffsrechte, die Sie vergeben",
+    "text": "Ein Agent kann standardmäßig nur auf Nessies eigene Tools zugreifen. Sie legen fest, welche Apps er verwenden darf, ob er den Browser des Teams nutzen darf, auf welchen Computern er arbeiten darf und ob er eine E-Mail-Adresse erhält. Jede Option wird beim Anklicken gespeichert. UnlikeOtherAI-Systemadministratoren können mit <strong>Zugriff prüfen</strong> herausfinden, worauf der Agent zugreifen kann und warum.",
+    "figureAlt": "Der Tab „Zugriff“ eines Agenten, geöffnet über den Tab „Erweitert“, mit einem Schalter für jedes Werkzeug und jede App",
+    "link": "Lesen Sie, wie Sie <guide>seine möglichen Aktionen auswählen</guide>, und erfahren Sie mehr über <browsers>Agenten mit Browsern</browsers>."
+  },
+  "where": {
+    "title": "Er arbeitet dort, wo Ihr Team arbeitet",
+    "text": "Fragen Sie Ihren persönlichen Assistenten in Ihrem eigenen Gespräch, schreiben Sie einem Agenten direkt oder erwähnen Sie ihn in einem Kanal. In einem belebten Kanal antwortet er im Thread unter Ihrer Nachricht, damit der Hauptchat übersichtlich bleibt. Gemeinsame Agenten arbeiten für das ganze Team, private nur für Sie."
+  },
+  "control": {
+    "title": "Sie behalten die Kontrolle, während er arbeitet",
+    "items": [
+      "<strong>Sehen Sie, was er gerade tut.</strong> Eine Sprechblase zeigt den letzten Gedanken des Agenten. Öffnen Sie sie, um alle Schritte zu sehen.",
+      "<strong>Ändern Sie die Richtung.</strong> Schreiben Sie ihm, während er arbeitet. Beim nächsten Schritt berücksichtigt er Ihre Nachricht, statt von vorn anzufangen.",
+      "<strong>Stoppen Sie ihn.</strong> Mit einer Schaltfläche in der Sprechblase oder auf der Agent-Seite.",
+      "<strong>Geben Sie Wichtiges frei.</strong> Bevor er eine E-Mail oder etwas anderes versendet, das eine Person freigeben muss, fragt er in einer Karte im Gespräch nach. Ein Klick gibt den Auftrag frei."
+    ],
+    "figureAlt": "Zwei Agenten arbeiten in einem Gespräch. Bei beiden werden der letzte Gedanke und eine Stoppschaltfläche angezeigt.",
+    "link": "Erfahren Sie mehr über die <guide>Zusammenarbeit mit einem Agenten</guide>."
+  },
+  "automations": {
+    "title": "Er arbeitet weiter, wenn niemand da ist",
+    "text": "Legen Sie einen Zeitplan für einen Agenten fest oder lassen Sie ihn starten, wenn eine E-Mail eingeht, ein Ticket verschoben oder ein Dokument gespeichert wird. Sie können ihn auch einfach bitten: „Prüfe an jedem Werktag um neun Uhr das gemeinsame Postfach und sag mir, worum ich mich kümmern muss.“ Gibt es nichts Neues, aktualisiert er seinen Status, statt den Kanal mit einer Nachricht zu füllen.",
+    "link": "Erfahren Sie mehr über <guide>Auslöser und Automatisierungen</guide>."
+  },
+  "approvalDemo": {
+    "ask": "Sollen die vier Entschuldigungs-E-Mails an die Kunden mit verspäteter Lieferung von gestern versendet werden?",
+    "chip": "Von Jana freigegeben · versendet"
+  },
+  "team": {
+    "title": "Ein Team von Spezialisten statt eines Agenten für alles",
+    "text": "Ein koordinierender Agent kann Aufgaben an Spezialisten übergeben – etwa an Recherche, Prüfung oder Textarbeit. Jeder hat ein eigenes Modell, eigene Anweisungen und Zugriffsrechte. Der Agent Designer kann das ganze Team mit Ihnen planen und vor dem Speichern als Diagramm zeigen. Agenten lernen außerdem bei der Arbeit. Sie können nachlesen, korrigieren oder vergessen lassen, woran sie sich erinnern.",
+    "link": "Erfahren Sie mehr über <guide>Spezialistenteams</guide> und <memories>gespeicherte Erinnerungen</memories>."
+  },
+  "start": {
+    "title": "Beginnen Sie mit einer Aufgabe",
+    "text": "Wählen Sie eine Aufgabe, die Ihr Team jede Woche wiederholt, und übertragen Sie sie einem Agenten. Der <agents>Leitfaden zu Agenten</agents>, die Anleitung zur <conversations>Zusammenarbeit mit einem Agenten</conversations> und die Informationen zu <automations>Auslösern und Automatisierungen</automations> führen Sie durch alle Schritte.",
+    "cta": "Einladung anfragen"
+  },
   "reach": {
     "label": "Was ein Agent erreichen kann",
     "default": {

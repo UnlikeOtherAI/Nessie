@@ -1,0 +1,48 @@
+{
+  "sections": {
+    "navigation": {
+      "title": "Znajdź drogę",
+      "text": [
+        "Kiedy otwierasz adres Nessie swojego zespołu, zaczynasz w <strong>Kanały</strong>. Użyj nawigacji po lewej stronie na komputerze lub zakładek na dole na telefonie, aby przechodzić między obszarami. W przeglądarce telefonu sprawdź <strong>Więcej</strong>, jeśli zakładka jest poza widokiem.",
+        "Wróć do <strong>Kanały</strong>, aby <conversations>odebrać rozmowę</conversations>, otwórz <strong>Projekty</strong>, aby <projects>znaleźć projekt</projects>, lub otwórz <strong>Dokumenty</strong>, aby <documents>znaleźć plik</documents>.",
+        "Użyj <strong>Ostatnich kanałów</strong>, aby wrócić do rozmowy, którą odwiedziłeś. Na komputerze użyj <strong>Wstecz</strong> i <strong>Naprzód</strong> na górnym pasku, aby odtworzyć, gdzie byłeś."
+      ]
+    },
+    "search": {
+      "title": "Szukaj swojego zespołu",
+      "steps": [
+        "Otwórz <strong>Szukaj</strong>. Na komputerze użyj górnego paska lub naciśnij <strong>Ctrl+K</strong> (<strong>⌘K</strong> na Macu), gdy pole wyszukiwania jest widoczne. W przeglądarce telefonu użyj <strong>Szukaj</strong> w dolnej nawigacji.",
+        "Wpisz co najmniej dwa znaki. Użyj <strong>Pełnego tekstu</strong>, gdy znasz słowa, których szukasz. Wybierz <strong>Semantyczne</strong>, aby zachować te dopasowania i także znaleźć wiadomości, tickety, dokumenty i wspomnienia według znaczenia, gdy jest to dostępne.",
+        "Wybierz wynik, aby go otworzyć. Z wyników na górnym pasku wybierz <strong>Zobacz wszystkie wyniki</strong>, aby otworzyć pełną stronę wyszukiwania."
+      ],
+      "after": [
+        "Wyszukiwanie działa w wybranym zespole. Jeśli szukasz czegoś w innym zespole, przełącz się do tego zespołu i wyszukaj ponownie."
+      ]
+    },
+    "alerts": {
+      "title": "Nadrobić alertów",
+      "text": [
+        "Dzwonek <strong>Alerty</strong> pokazuje, co wymaga Twojej uwagi, takie jak wzmianki, zaproszenia i prośby o zatwierdzenie. Na komputerze wybierz go na górnym pasku, aby zobaczyć ostatnie alerty, a następnie wybierz <strong>Pokaż wszystkie</strong>, aby zobaczyć pełną listę. Na telefonie przejdź do <strong>Kanały</strong> i dotknij dzwonka w nagłówku, aby otworzyć listę."
+      ],
+      "items": [
+        "Otwórz alert, aby oznaczyć go jako przeczytany i przejść do elementu, do którego się odnosi.",
+        "Wybierz <strong>Tylko nieprzeczytane</strong> na stronie <strong>Alerty</strong>, aby zobaczyć, co pozostało. Wybierz <strong>Oznacz wszystkie jako przeczytane</strong>, aby razem wyczyścić nieprzeczytane alerty."
+      ],
+      "after": [
+        "Aby zobaczyć nieprzeczytane rozmowy i odpowiedzi, otwórz <strong>Nieprzeczytane wiadomości</strong> lub <strong>Wątki</strong> w <strong>Kanały</strong>. Zobacz <conversations>przeczytaj i zarządzaj rozmowami</conversations> dla tych opcji, lub <settings>Twoje ustawienia</settings> dla preferencji powiadomień."
+      ]
+    },
+    "teams": {
+      "title": "Przełącz do innego zespołu",
+      "text": [
+        "Wybierz ikonę lub nazwę swojej aktualnej drużyny, aby otworzyć <strong>Zmień drużynę</strong>. Wybierz drużynę, w której chcesz pracować. Tick oznacza Twoją aktualną drużynę. Jeśli Nessie poprosi Cię o ponowne zalogowanie lub drużyna nie otwiera się, zobacz <switching>Zmiana drużyn</switching>."
+      ]
+    },
+    "help": {
+      "title": "Znajdź pomoc lub wyślij feedback",
+      "text": [
+        "Szukaj w <docs>dokumentacji Nessie</docs> kroków do zadania. Aby zgłosić problem lub zaproponować poprawę, otwórz menu konta i wybierz <strong>Wyślij feedback</strong>. Na telefonie znajdź menu konta na górze <strong>Kanałów</strong>."
+      ]
+    }
+  }
+}

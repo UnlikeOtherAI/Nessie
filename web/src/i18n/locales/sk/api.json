@@ -1,8 +1,8 @@
 {
   "what": {
     "heading": "Čo je API",
-    "oneApi": "Nessie má jedno HTTP API. Webová aplikácia pre admina, klienti pre macOS a iOS a Nessie Computer sú bežní klienti tohto API a nič, čo dokážu urobiť, sa nedá dosiahnuť iným spôsobom. Je to JSON API nad serverom Fastify, nie GraphQL, a nemá žiadnu oddelenú „verejnú“ podmnožinu: rozhranie, ktoré volajú vaše vlastné skripty, je rovnaké ako to, ktoré volá produkt.",
-    "versioning": "V ceste nie je žiadny segment verzie. Každá trasa je pod <code>/api</code>, okrem prichádzajúceho koncového bodu MCP na <code>POST /mcp</code> a niekoľkých dokumentov na objavovanie <code>/.well-known/</code>. Kompatibilitu zabezpečujeme tým, že sa iba pridávajú polia, takže klient, ktorý ignoruje to, čo nepozná, funguje ďalej."
+    "oneApi": "HTTP API Nessie vracia JSON. Trasy a formáty požiadaviek opísané tu používajte pri integráciách, ktoré sa prihlasujú ako osoba.",
+    "versioning": "HTTP trasy opísané tu používajú <code>/api</code> bez segmentu verzie. Vzdialení klienti MCP používajú <code>POST /mcp</code> a jeho dokumenty na zisťovanie."
   },
   "baseUrl": {
     "heading": "Základná adresa",
@@ -12,11 +12,11 @@
   "auth": {
     "heading": "Overovanie",
     "intro": "Každá požiadavka mimo malej množiny úmyselne verejných trás nesie prístupový token v štandardnej hlavičke:",
-    "token": "Token je podpísaný JWT, ktorý vytvára API. Je krátkodobý — štandardne tridsať minút (<code>NESSIE_AUTH_TOKEN_TTL</code>) — a je jediným poverením, ktoré bežný volajúci kedy predkladá. <strong>Nessie nemá dlhodobé osobné API kľúče.</strong> Ak chcete, aby skript volal API, prihlasuje sa rovnako ako prehliadač osoby a počas behu si obnovuje svoj token.",
+    "token": "API po prihlásení vydá krátkodobý token relácie. Použite ho ako nosné poverenie a podľa potreby obnovujte reláciu. <strong>Prístupové kľúče</strong> v Nessie uchovávajú tajomstvá pre nástroje a integrácie. Pri prístupe k HTTP API použite postup prihlásenia nižšie.",
     "getting": {
       "heading": "Získanie tokenu",
       "session": "<code>POST /api/auth/session</code> vytvorí reláciu. Odpovie prístupovým tokenom a identitou volajúceho a obnovovací token nastaví ako samostatnú cookie len pre HTTP.",
-      "modes": "Ako dokážete, kto ste, závisí od toho, ako je inštancia nasadená. Inštancia bežiaca v režime <code>local</code> prijíma e-mail a heslo. Na inštancii <code>hosted</code> alebo <code>selfHosted</code> je prihlásenie heslom úplne odmietnuté s <code>403 PASSWORD_AUTH_DISABLED</code> a jediným vstupom je nakonfigurovaný poskytovateľ identity — účet tak nikdy nemôže získať druhú, slabšiu cestu identity vedľa nej."
+      "modes": "Na hostovaných a podnikových nasadeniach použite nakonfigurovaného poskytovateľa identity. Miestny režim prijíma e-mail a heslo iba pre miestny účet v organizácii bez externého naviazania identity."
     },
     "sso": {
       "heading": "Prihlásenie cez poskytovateľa identity",
@@ -27,7 +27,7 @@
     },
     "renewing": {
       "heading": "Obnovenie relácie",
-      "cookie": "Obnovovací token nikdy nie je v tele odpovede. Je nastavený ako cookie len pre HTTP s názvom <code>nessie_refresh</code>, obmedzená na cestu <code>/api/auth</code>, so štandardnou platnosťou tridsať dní (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Volanie <code>POST /api/auth/refresh</code> s touto cookie ho spotrebuje, vydá nový prístupový token a nastaví novú cookie na jeho miesto — tokeny sa rotujú, takže ukradnutý token platí len do chvíle, keď ho skutočný klient ďalej obnoví.",
+      "cookie": "Obnovovací token sa nastaví ako HTTP-only cookie <code>nessie_refresh</code> pod cestou <code>/api/auth</code>. Úspešné volanie <code>POST /api/auth/refresh</code> spotrebuje cookie a vydá nový prístupový token aj cookie. Pri ďalšom obnovení použite najnovšiu cookie.",
       "slots": "Prehliadač prihlásený do viacerých účtov si drží jednu takú cookie pre každé prihlásenie, pomenovanú <slotCookie/>, a hlavičkou <code>x-nessie-account-slot</code> uvedie, ktorú požiadavka sa týka. Klient, ktorý takúto hlavičku neposiela, sa týka <code>nessie_refresh</code>, čo stačí príkazovému klientovi.",
       "cookieJar": "Príkazový klient preto potrebuje cookie úložisko. S <code>curl</code> je to <code>--cookie-jar</code> pri volaní prihlásenia a <code>--cookie</code> pri obnovení, ako v príklade nižšie."
     },
@@ -39,6 +39,23 @@
       "heading": "Poverenia, ktoré nie sú tokeny relácie",
       "body": "Existujú ešte dve iné bearer poverenia a ani jedno nie je univerzálny kľúč. Hlasové zariadenie je prijímané iba na trasách hovorov a poverenie agenta iba na koncovom bode MCP. Predloženie ktoréhokoľvek z nich kdekoľvek inde je odmietnuté s <code>403</code>, ktoré pomenúva poverenie, a nie je zopakované ako slabšia relácia — pozri <mcp>MCP a pripojené nástroje</mcp>, ako sa poverenie agenta vydáva."
     }
+  },
+  "firstRequest": {
+    "title": "Skontrolujte pripojenie k API",
+    "text": [
+      "Pred odoslaním tokenu vyskúšajte verejný koncový bod stavu a skontrolujte hostiteľa API. Pri podnikovom hostingu nahraďte hostiteľa API hostiteľom svojho nasadenia."
+    ],
+    "after": [
+      "Po prihlásení zavolajte <code>GET /api/auth/me</code> s nosným tokenom relácie a pred čítaním alebo zápisom tímových údajov skontrolujte vrátenú identitu a tím. Nosný token aj obnovovaciu cookie uchovávajte v súkromnom úložisku klienta. Pri AI aplikácii, ktorá používa MCP, postupujte podľa <mcp>MCP a pripojené nástroje</mcp>."
+    ]
+  },
+  "recovery": {
+    "title": "Obnovte prístup k API",
+    "items": [
+      "Ak sa pri požiadavke zobrazí <code>TOKEN_EXPIRED</code> alebo <code>REFRESH_REAUTH_REQUIRED</code>, skúste raz obnoviť reláciu pomocou aktuálnej obnovovacej cookie. Uložte náhradnú cookie a použite nový prístupový token.",
+      "Ak obnovenie vyžaduje prihlásenie alebo bola relácia odvolaná, začnite sa znova prihlasovať. Ak vám bol odobratý prístup k tímu, požiadajte správcu tímu, aby skontroloval vaše členstvo.",
+      "Pri <code>429 RATE_LIMITED</code> počkajte čas uvedený v <code>Retry-After</code>. Pri opakovanom odoslaní správy znova použite pôvodný <code>Idempotency-Key</code>, aby ste zabránili duplicitnému zverejneniu."
+    ]
   },
   "envelope": {
     "heading": "Obal odpovede",
@@ -87,7 +104,7 @@
   },
   "families": {
     "heading": "Rodiny zdrojov",
-    "intro": "Koncových bodov je ďaleko viac ako tisíc, čo je príliš na to, aby sa vymenovali. Sú zoskupené do rodín, a keď poznáte predponu rodiny, jednotlivé trasy sú predvídateľné — kolekcia pod predponou, záznam pod ňou a pomenované akcie ako podcesty <code>POST</code>.",
+    "intro": "Tieto predpony zoskupujú súvisiace trasy. Pre konkrétnu trasu, ktorú voláte, použite zdokumentovaný kontrakt.",
     "columns": {
       "family": "Rodina",
       "prefix": "Predpona",

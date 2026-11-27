@@ -12,10 +12,15 @@ import { Rich } from '../i18n/rich'
 import { GuideSections, type GuideSection } from './guide'
 
 const sections: GuideSection[] = [
+  { id: 'sign-in', key: 'signIn' },
+  { id: 'switch-teams', key: 'switchTeams' },
+  { id: 'accept-an-invitation', key: 'acceptInvitation' },
   { id: 'where-to-find-it', key: 'where' },
   { id: 'see-who-is-in-your-team', key: 'team' },
   { id: 'invite-someone', key: 'invite' },
+  { id: 'automatic-team-access', key: 'automaticAccess' },
   { id: 'everyone-in-the-organisation', key: 'organisation' },
+  { id: 'access-levels', key: 'accessLevels' },
   { id: 'show-inactive-people', key: 'inactive' },
   {
     figures: [{ height: 552, key: 'calendar', src: '/media/people/team-calendar.webp', width: 1280 }],

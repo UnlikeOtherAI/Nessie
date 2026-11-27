@@ -7,18 +7,18 @@
     ]
   },
   "kinds": {
-    "title": "Dy gjëra të ndryshme",
+    "title": "Ku ekzekutohet modeli",
     "text": [
-      "Këto duken njëlloj në listën e modeleve, por nuk janë e njëjta gjë, dhe ndryshimi ka rëndësi për vendin ku shkojnë të dhënat tuaja."
+      "Zgjidhni një lidhje bazuar në vendin ku dëshironi që modeli të përpunojë kërkesat tuaja."
     ],
     "terms": [
       {
         "term": "Plani juaj AI: Codex ose Claude Code",
-        "meaning": "Codex ose Claude Code është instaluar dhe i hyrë në kompjuterin tuaj. Nessie Computer ia dorëzon çdo kërkesë, dhe programi e dërgon te OpenAI ose Anthropic sipas planit tuaj. Modeli punon në cloud-in e tyre, jo në kompjuterin tuaj. Nessie nuk shton tarifë dhe nuk përdor kredite ekipi për të."
+        "meaning": "Instaloni dhe hyni në Codex ose Claude Code në kompjuterin tuaj. Nessie Computer ia dorëzon kërkesat atij programi, i cili i dërgon te OpenAI ose Anthropic për përpunim sipas planit tuaj."
       },
       {
         "term": "Një model që strehoni ju: Ollama ose një server tjetër modelesh",
-        "meaning": "Peshat e modelit punojnë në harduerin që kontrolloni ju: Ollama, ose çdo server që përgjigjet API-n e bisedës OpenAI, si llama.cpp, LM Studio, vLLM ose Strata. Mund të jetë në vetë kompjuterin ose në një makinë tjetër në rrjetin tuaj lokal. Kërkesat shkojnë nga Nessie Computer drejt atij serveri dhe askund tjetër."
+        "meaning": "Ekzekutoni Ollama ose një server modeli të përputhshëm me OpenAI, si llama.cpp, LM Studio, vLLM ose Strata, në pajisjen tuaj. Nessie Computer i dërgon kërkesat drejtpërdrejt atij serveri, në të njëjtën makinë ose në rrjetin tuaj lokal."
       }
     ],
     "after": [
@@ -29,7 +29,7 @@
     "title": "Ku ta gjeni",
     "items": [
       "<strong>Admin</strong> › <strong>Modelet e IA-së</strong> › <strong>IA te kompjuterat e vetë njerëzve</strong>: nëse njerëzit mund të përdorin AI në kompjuterat e tyre fare. Vetëm pronarët dhe administratorët e organizatës.",
-      "Nessie Computer në kompjuter, ekipi në krye, pastaj skeda <strong>IA</strong>: Claude Code dhe Codex nën <strong>Në këtë kompjuter</strong>, dhe <strong>Serverët e modeleve</strong>.",
+      "Në Mac dhe Windows, hapni Nessie Computer, zgjidhni ekipin në krye dhe hapni skedën <strong>AI</strong>. Gjeni Claude Code dhe Codex te <strong>Në këtë kompjuter</strong>, dhe serverët te <strong>Serverët e modeleve</strong>.",
       "Skeda <strong>Cilësimet</strong> e agjentit › <strong>Modeli</strong>, nën <strong>Kompjuterët tuaj</strong>: aty e zgjidhni.",
       "<strong>Cilësimet tuaja</strong> › <strong>Llogaritë e lidhura</strong> › <strong>Ofruesi i inferencës AI</strong>: modelet lokale të çdo kompjuteri, me <strong>Pauzo modelet lokale</strong> dhe <strong>Shkëput modelet lokale</strong>."
     ]
@@ -39,7 +39,7 @@
     "items": [
       "Nessie Computer i instaluar në kompjuter dhe i shtuar te ekipi ku punoni. Shihni <setup>Konfiguro Nessie Computer</setup>.",
       "Për një plan: Codex ose Claude Code i instaluar dhe i hyrë në atë kompjuter.",
-      "Për një model të strehuar: Ollama ose një server tjetër modelesh që punon, me modelin që doni të ngarkuar. Nessie kurrë nuk shkarkon ose nis një model për ju.",
+      "Për një model në pajisjen tuaj, nisni Ollama ose serverin e modelit dhe ngarkoni modelin që dëshironi para se të shtoni adresën e tij.",
       "Një agjent që zotëroni ju. Vetëm pronari i kompjuterit mund të zgjedhë AI-në e tij për agjentët e vet."
     ]
   },
@@ -90,7 +90,8 @@
     ],
     "after": [
       "<strong>Kontrollo lidhjet</strong> pyet përsëri çdo server. <strong>Menaxho</strong> te një server ndryshon emrin, adresën ose çelësin e tij, ose e heq.",
-      "Nessie përdor modelet që thotë serveri se i ka, me madhësinë e kontekstit dhe mbështetjen e imazheve që raporton. Adresa duhet të jetë një server i vërtetë modelesh në harduerin tuaj, jo një ridrejtues te një shërbim në cloud; Nessie nuk mund ta dallojë ndryshimin."
+      "Nessie përdor modelet që thotë serveri se i ka, me madhësinë e kontekstit dhe mbështetjen e imazheve që raporton. Adresa duhet të jetë një server i vërtetë modelesh në harduerin tuaj, jo një ridrejtues te një shërbim në cloud; Nessie nuk mund ta dallojë ndryshimin.",
+      "Nëse <strong>Kontrollo lidhjet</strong> ende tregon <strong>Jashtë linje</strong>, hapni serverin e modelit dhe verifikoni që adresa dhe porta përputhen. Për një server në një kompjuter tjetër, kontrolloni adresën nga makina që ekzekuton Nessie Computer."
     ],
     "figure": {
       "alt": "Skeda AI e Nessie Computer, me formularin e Serverit të modelit të hapur: Emri, Adresa e serverit, Ku ekzekutohet e vendosur në Në këtë kompjuter, dhe një çelës API opsional.",
@@ -187,12 +188,12 @@
   "chatgpt": {
     "title": "Lidhni një plan ChatGPT",
     "text": [
-      "Nessie Computer mund të hyjë në një llogari ChatGPT që ju e zotëroni dhe të përdorë planin e saj për agjentët tuaj. Hyrja dhe kërkesat te OpenAI qëndrojnë në kompjuterin tuaj. Serveri i Nessie planifikon punën dhe merr përgjigjet përmes lidhjes së kompjuterit."
+      "Nëse Nessie Computer i instaluar ofron <strong>Shto një plan ChatGPT</strong>, mund të lidhni një llogari ChatGPT që zotëroni për agjentët tuaj. Hyrja dhe kërkesat e OpenAI mbeten në kompjuterin tuaj. Nessie e hostuar planifikon punën dhe merr përgjigjet."
     ],
     "steps": [
       "Hapni Nessie Computer, zgjidhni ekipin tuaj, dhe hapni skedën <strong>IA</strong>.",
       "Zgjidhni <strong>Shto një plan ChatGPT</strong>. Jepini lidhjes një emër që e njihni, si “ChatGPT OR Main” ose “Llogari pune”.",
-      "Zgjidhni <strong>Hyr me ChatGPT</strong>. Nessie Computer deri në versionin 1.0.40 fillimisht ju kërkon të konfirmoni një shënim për terminalet dhe mjetet e kodimit. Versionet e mëvonshme nuk e kërkojnë këtë: plani dhe këto mjete funksionojnë njëkohësisht.",
+      "Zgjidhni <strong>Hyr me ChatGPT</strong> dhe ndiqni çdo konfirmim të shfaqur nga versioni juaj i instaluar.",
       "Shfletuesi juaj hap hyrjen e OpenAI. Zgjidhni llogarinë me planin që dëshironi ta përdorni dhe përfundoni hyrjen.",
       "Kthehuni te Nessie Computer. Kur plani shfaq <strong>I hyrë</strong>, hapni <strong>Cilësimet tuaja</strong> › <strong>Llogaritë e lidhura</strong> › <strong>Planet e IA-së</strong> në Nessie.",
       "Gjeni lidhjen tuaj të emërtuar ChatGPT dhe zgjidhni <strong>Modelin</strong> e saj. Lista vjen nga llogaria e hyrë në kompjuterin tuaj; për shembull, Sol, Terra ose Luna shfaqen vetëm nëse ajo llogari i ofron ato."
@@ -208,37 +209,50 @@
   "dictation": {
     "title": "Diktim lokal në anglisht",
     "text": [
-      "Në aplikacionin vendas Nessie, hapni Admin → Modelet AI → Zëri dhe audio dhe shkarkoni modelin falas të anglishtes. Aplikacioni tregon madhësinë e shkarkimit. Të folurit përpunohet në pajisjen tuaj pa tarifa përdorimi.",
-      "Prekni mikrofonin për të diktuar. Shkarkimi vazhdon pas mbylljes së dritares për sa kohë Nessie është e hapur. Në Mac dhe Windows, aplikacionet e tjera në kompjuter mund ta përdorin diktimin lokal pa konfigurim: e lexojnë adresën dhe çelësin e aksesit nga një skedar që mund ta hapë vetëm llogaria juaj. Çaktivizoni ndarjen ose krijoni një çelës të ri te Aplikacione të tjera, në Zëri dhe audio.",
-      "Hapni diktimin dhe historikun për të regjistruar ose kopjuar tekstin e ruajtur. Në telefon, ndiqni konfigurimin e tastierës. Në pajisjet Apple, historiku sinkronizohet përmes iCloud kur është i disponueshëm; aplikacioni tregon gjendjen. Sinkronizohen edhe fshirjet. Audioja nuk sinkronizohet kurrë.",
-      "Në Mac dhe Windows, hapni menynë e përdoruesit poshtë majtas → Nessie Dictation. Në Mac mund të zgjidhni edhe Nessie → Tools → Dictation nga shiriti i menyve. Aplikacioni i pavarur Nessie Dictation punon edhe pa llogari. Në kompjuter, hapni dritaren e diktimit nga Zëri dhe audio. Kërkoni në historik dhe klikoni një transkript për ta kopjuar. Hapni cilësimet në shiritin anësor për të ndryshuar shkurtoren, ruajtjen e historikut ose ndarjen me aplikacione të tjera.",
-      "Në përdorimin e parë në kompjuter, zgjidhni aktivizimin në të gjitha aplikacionet për shkurtoren globale ose vetëm në Nessie. Ndryshojeni te Diktimi → Cilësimet → Të përgjithshme → Përdor diktimin në të gjitha aplikacionet. Në Mac, hapni cilësimet e aksesueshmërisë për të lejuar shkrimin në aplikacione të tjera. Aktivizimi nuk nis mikrofonin; leja kërkohet gjatë regjistrimit. Kjo zgjedhje vlen vetëm për diktimin e integruar në Nessie. Nessie Dictation më vete punon gjithmonë në të gjitha aplikacionet dhe nuk ka çelës. Për një shkurtore pa shkronjë, zgjidhni Ndrysho, shtypni Alt+Shift në Windows ose Option+Shift në Mac dhe lëshoni të dy tastet.",
-      "Për të shkruar në kompjuter nga telefoni, hapni Cilësimet → Telefoni në dritaren e diktimit dhe aktivizoni Telefonin si tastierë. Zgjidhni Shfaq kodin e çiftimit dhe skanojeni me Nessie Dictation në një telefon në të njëjtin rrjet, ose futni kodin me gjashtë shifra dhe kontrolloni që telefoni të shfaqë të njëjtën shenjë gishti. Çdo kod funksionon një herë, për dy minuta. Teksti që shkruani në telefon shfaqet në aplikacionin që po përdorni; në Mac, lejojeni fillimisht aplikacionin te Qasshmëria. Aty mund të hiqni edhe një telefon.",
-      "Në iOS, shtoni Nessie Dictation te Cilësimet → Të përgjithshme → Tastiera → Tastierat dhe lejoni qasje të plotë për transferim lokal të tekstit. Regjistroni në Nessie, kthehuni dhe prekni tekstin brenda dy minutash, edhe pa historik. Asgjë nuk kopjohet automatikisht. Shkrimi funksionon pa qasje të plotë; fushat e fjalëkalimit përdorin tastierën e Apple.",
-      "Për të diktuar pa rihapur Nessie çdo herë, aktivizoni mikrofonin për pesë minuta te konfigurimi i tastierës dhe kthehuni te fusha e tekstit. Regjistroni, përfundoni dhe anuloni nga tastiera. Fikni mikrofonin nga cilido ekran. Audioja mes diktimeve hidhet; skadimi, ndërprerjet dhe kyçja e ekranit e ndalojnë mikrofonin.",
-      "Nëse lidhja ndërpritet ose aplikacioni mbyllet, shkarkimi i modelit vazhdon nga vendi ku ndaloi kur Nessie hapet përsëri. Skedarët e përfunduar kontrollohen para përdorimit.",
-      "Në Android, aktivizoni Nessie Dictation te cilësimet e tastierës së telefonit dhe kaloni në të në çdo fushë teksti. Prekni Dikto, flisni dhe pastaj prekni Ndalo dhe fut: e folura transkriptohet në telefon dhe teksti shkon drejt e në fushë, pa hapur Nessie. Çdo diktim shfaqet edhe në historikun e aplikacionit, përveç nëse historiku është i çaktivizuar. Nëse tastiera shfaq Lejo mikrofonin ose Konfiguro diktimin, prekeni për ta përfunduar në aplikacion. Fushat e fjalëkalimeve nuk shfaqin as diktim, as tekst të ruajtur."
+      "Në aplikacionin vendas Nessie, hapni <strong>Administrimi</strong> › <strong>Modelet AI</strong> › <strong>Zëri dhe audio</strong>. Nëse <strong>Diktimi lokal në anglisht</strong> është i disponueshëm në pajisjen tuaj, shkarkoni modelin dhe lejoni qasjen në mikrofon kur regjistroni për herë të parë. Përdorni mikrofonin në një bisedë për të diktuar dhe rishikoni tekstin para dërgimit.",
+      "Në versionet Mac dhe Windows me <strong>Nessie Dictation</strong> në menynë e avatarit, zgjidheni për të hapur dritaren e diktimit. Në Mac mund të shikoni edhe te <strong>Nessie</strong> › <strong>Mjetet</strong> për <strong>Diktimi</strong>. Përdorni një aplikacion vendas për të konfiguruar diktimin lokal nga shfletuesi.",
+      "Njohja ekzekutohet në pajisjen tuaj. Shkarkimi vazhdon ndërsa aplikacioni është i hapur dhe rifillon kur e rihapni. Aplikacioni kontrollon skedarët para se ta bëjë modelin të disponueshëm."
     ]
   },
   "article": {
-    "caption": "Një regjistrim në anglisht bëhet një draft i redaktueshëm. Është vetëm ilustrim; kjo faqe nuk përdor mikrofonin tuaj.",
-    "limits": "Diktoni në anglisht sa të keni nevojë, deri në një orë njëherësh. Ju duhet një pajisje 64-bit me të paktën 8 GB memorie dhe 2 GB hapësirë të lirë. Regjistrimi mbetet në pajisjen tuaj. Kur dërgoni tekstin, zbatohen rregullat e zakonshme të bisedës.",
+    "caption": "Një regjistrim në anglisht bëhet draft i redaktueshëm.",
+    "limits": "Kontrolloni madhësinë e shkarkimit dhe kërkesat e pajisjes në aplikacion. Ajo që dërgoni ndjek rregullat e zakonshme të qasjes së bisedës.",
     "guide": "Konfiguroni diktimin lokal",
     "cta": "Shkarkoni Nessie"
   },
   "phoneKeyboard": {
-    "title": "Tastierë për kompjuter",
+    "title": "Diktoni në një fushë teksti në telefonin tuaj",
     "text": [
-      "Në Android, hapni Nessie Dictation → Computer keyboard. Nisni tastierën, bëjeni pajisjen të dukshme dhe miratoni çiftimin në cilësimet Bluetooth të kompjuterit. Zgjidhni atë kompjuter këtu. Diktoni një pamje paraprake, kontrollojeni dhe zgjidhni Type on computer.",
-      "Përdorni paraqitjen standarde amerikane me Caps Lock të fikur. Mbështetet vetëm ASCII i printueshëm; thekset, emoji dhe rreshtat e rinj refuzohen. Cancel ndalon dërgimin; Disconnect ose largimi nga aplikacioni mbyll lidhjen. Kontrolloni tekstin e pjesshëm para se të riprovoni. Shkrimi fizik në PC dhe Mac ende nuk është verifikuar.",
-      "Një iPhone nuk mund të jetë tastierë Bluetooth, prandaj shkruan nëpërmjet Wi‑Fi. Në kompjuter, hapni aplikacionin e diktimit të Nessie dhe filloni çiftimin e një telefoni. Në iPhone, hapni Computer keyboard dhe zgjidhni Scan pairing code ose Enter code by hand: zgjidhni kompjuterin, kontrolloni që gjurma të përputhet dhe shkruani kodin e tij 6-shifror. Mbani shtypur tastin e madh për të folur, ose prekni për të filluar dhe sërish për të përfunduar; teksti shkon drejt e në aplikacionin në plan të parë në kompjuter. Forget computer heq çiftimin."
+      "Nëse aplikacioni juaj i instaluar Nessie ofron <strong>Konfigurimi i tastierës</strong> te Diktimi, shkarkoni modelin dhe lejoni qasjen në mikrofon në Nessie fillimisht. Hapni <strong>Konfigurimi i tastierës</strong> për ta aktivizuar tastierën.",
+      "Në Android, aktivizoni <strong>Nessie Dictation</strong> në cilësimet e tastierës së telefonit dhe zgjidheni në një fushë teksti. Prekni <strong>Dikto</strong>, flisni, pastaj prekni <strong>Ndalo dhe fut</strong>. Nëse shihni <strong>Lejo mikrofonin</strong> ose <strong>Konfiguro diktimin</strong>, hapeni për të përfunduar konfigurimin në Nessie.",
+      "Në iPhone, shtoni <strong>Nessie Dictation</strong> te <strong>Cilësimet</strong> › <strong>Të përgjithshme</strong> › <strong>Tastiera</strong> › <strong>Tastierat</strong> dhe aktivizoni <strong>Lejo qasje të plotë</strong> për diktimin. Zgjidheni me tastin e globit në një fushë të zakonshme teksti. Zgjidhni <strong>Dikto në Nessie</strong>, regjistroni në Nessie, pastaj kthehuni dhe prekni transkriptin brenda dy minutash për ta futur."
     ]
   },
   "dictationAppearance": "Në Windows dhe Mac, zgjidhni një temë te Cilësimet tuaja → Pamja → Ngjyrat. Dritarja e diktimit dhe shiriti i regjistrimit përditësohen edhe kur janë të hapur. Diktimi përdor të njëjtën temë edhe kur e hapni nga Nessie në iOS ose Android.",
   "dictationLibrary": {
-    "title": "Shënime, fjalor dhe modele",
+    "title": "Shënime, Fjalor dhe modele",
+    "items": [
+      "Në Mac ose Windows, hapni <strong>Shënime</strong> › <strong>Shënim i ri</strong> për të transkriptuar atë që dëgjon mikrofoni. Zgjidhni <strong>Ndalo dhe ruaj</strong>, pastaj riemërtoni ose kopjoni shënimin. Shënimet mbeten në këtë kompjuter.",
+      "Hapni <strong>Fjalori</strong> dhe zgjidhni <strong>Shto fjalë</strong>. Futni drejtshkrimin e parapëlqyer dhe, nëse duhet, drejtshkrimet që diktimi prodhon zakonisht. Diktimi dhe Shënimet përdorin këto zëvendësime në këtë pajisje.",
+      "Te <strong>Cilësimet</strong> › <strong>Modelet</strong>, zgjidhni <strong>Gjuhët tuaja</strong> dhe krahasoni vlerësimet e modeleve. Një vijë do të thotë se nuk ka matje. Zgjidhni <strong>Shkarko</strong> për një model të përputhshëm, pastaj <strong>Përdor</strong>. Telefonat përdorin modelin anglisht."
+    ],
     "text": [
-      "Në kompjuter, Notes ruan transkriptet e mikrofonit: ndaloni regjistrimin, pastaj riemërtoni ose kopjoni shënimin. Shënimet mbeten në këtë pajisje. Dictionary zëvendëson shkrimet e shtuara me fjalët e zgjedhura. Te Settings → Models, zgjidhni gjuhët, krahasoni notat e matura, shkarkoni një model të përputhshëm dhe zgjidhni Use. Viza tregon mungesë matjeje. Katalogu përditësohet automatikisht. Telefonat aktualisht ofrojnë modelin e anglishtes."
+      "Hapni dritaren e diktimit në Mac ose Windows. Përdorni këto mjete kur shfaqen në shiritin anësor ose te <strong>Cilësimet</strong>."
+    ]
+  },
+  "desktopDictation": {
+    "title": "Përdorni diktimin në aplikacione të tjera desktop",
+    "steps": [
+      "Në përdorimin e parë, zgjidhni <strong>Aktivizo në çdo aplikacion</strong> për shkurtoren globale ose <strong>Vetëm në Nessie</strong>. Ndryshojeni më vonë te <strong>Cilësimet</strong> › <strong>Të përgjithshme</strong> › <strong>Përdor diktimin në çdo aplikacion</strong> në dritaren e diktimit.",
+      "Në Mac, zgjidhni <strong>Hap cilësimet e aksesueshmërisë</strong> dhe lejoni Nessie të shkruajë në aplikacione të tjera. Nëse regjistrimi dështon, kontrolloni qasjen në mikrofon te cilësimet e sistemit.",
+      "Vendoseni kursorin në aplikacionin ku dëshironi të shkruani dhe përdorni shkurtoren e shfaqur te cilësimet e Diktimit. Për të vendosur një shkurtore vetëm me modifikues, zgjidhni <strong>Ndrysho</strong>, shtypni Alt+Shift në Windows ose Option+Shift në Mac, pastaj lëshoni të dy tastet."
+    ],
+    "after": [
+      "Përdorni <strong>Historiku</strong> për të gjetur dhe kopjuar një transkript. Për të ndryshuar sa gjatë ruhet, hapni <strong>Cilësimet</strong>. Në versionet e mbështetura Apple, ekrani i historikut tregon nëse teksti po sinkronizohet përmes iCloud. Edhe fshirjet sinkronizohen. Audioja qëndron në pajisje.",
+      "Në Mac dhe Windows, aplikacionet lokale të përputhshme mund të përdorin shërbimin e diktimit. Te <strong>Zëri dhe audio</strong> › <strong>Aplikacione të tjera</strong>, çaktivizoni qasjen ose krijoni një çelës të ri."
+    ],
+    "text": [
+      "Kur shihni <strong>Aktivizo në çdo aplikacion</strong> në Mac ose Windows, mund ta konfiguroni diktimin në aplikacionin ku ndodhet kursori."
     ]
   }
 }

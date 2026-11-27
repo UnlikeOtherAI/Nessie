@@ -39,7 +39,7 @@
         "A <strong>Spreadsheetek</strong> a legutóbb mentett verziójukkal .xlsx-fájlokká válnak, és a számítógépen csak olvashatók. Szerkessze őket a Nessie-ben."
       ],
       "after": [
-        "Nem másolódik: az ügynökök saját dokumentumai, az Önnel egyenként megosztott dokumentumok, az archivált dokumentumok, a hivatkozások és parancsikonok, valamint az 5 GB-nál nagyobb fájlok. Egy újonnan létrehozott spreadsheet akkor jelenik meg, amikor az első verzióját elmentették."
+        "A mappa kihagyja az ügynökök saját dokumentumait, az egyéni megosztáson keresztül csak olvasható dokumentumokat, az archivált dokumentumokat, hivatkozásokat, parancsikonokat, drótvázakat és az 5 GB-nál nagyobb fájlokat. A táblázatmódosítások akkor kerülnek a mappába, amikor a következő verzió mentésre kerül."
       ]
     },
     "decide": {
@@ -48,12 +48,20 @@
         "A szinkronizálás a legtöbbet magától rendezi. Ha nem tudja, a Szinkronizálás oldal az <strong>Önre van szükség</strong> feliratot mutatja, a Dokumentumok megjegyzése pedig azt, hogy a szinkronizálásnak szüksége van Önre."
       ],
       "items": [
-        "<strong>Az Ön döntésére vár</strong> — egy fájl egyszerre mindkét helyen változott. Mindkét verzió megmarad. Nyomja meg a <strong>Az enyémet tartom</strong>, a <strong>A Nessie-ét tartom</strong> gombot, vagy a <strong>Dokumentum megnyitása</strong> gombot, hogy előbb megnézze.",
-        "<strong>Önre váró törlések</strong> — sok fájl került egyszerre törlésre a számítógépen. A Nessie megőrzi őket, amíg Ön nem választja a <strong>Fájlok visszaállítása</strong> vagy a <strong>Törlés a Nessie-ben is</strong> lehetőséget.",
-        "<strong>Szinkronizálási megjegyzések</strong> — amit a szinkronizálás magától rendezett, például egy csak olvasható fájl melletti másolatba írt szerkesztés. Egyet elolvasva nyomja meg az <strong>Elvetés</strong> gombot."
+        "<strong>Döntésedre vár</strong> — ha a két oldalon végzett módosításokat nem lehet összeolvasztani, a Nessie-verzió az eredeti útvonalon marad, a szerkesztésed pedig ütköző másolatként kerül mentésre. A <strong>Dokumentum megnyitása</strong> lehetőséggel ellenőrizd a Nessie-verziót, mielőtt a <strong>Sajátom megtartása</strong> vagy a <strong>Nessie megtartása</strong> lehetőséget választod.",
+        "<strong>Szinkronizálási jegyzetek</strong> — ellenőrizd, mit kezelt a szinkronizálás. Ha a számítógépeden egy csak olvasható fájlt szerkesztesz, a szinkronizálás visszaállítja az eredetit, és mellette megtartja a szerkesztésedet. A jegyzet elolvasása után nyomd meg az <strong>Elvetés</strong> gombot."
       ],
       "after": [
         "A Nessie Computerben külön <strong>Ellenőrzendő fájlok</strong> lista van ugyanezekhez a döntésekhez, a szinkronizálás által eltávolított fájlokat pedig a <strong>Törölt fájlok</strong> alatt 30 napig őrzi meg."
+      ]
+    },
+    "deletions": {
+      "title": "Fájlok törlése a szinkronizált mappából",
+      "text": [
+        "Egy szerkeszthető szinkronizált fájl törlése a Nessie-ben is archiválhatja azt. Ha a helyi másolatokat úgy szeretnéd eltávolítani, hogy a dokumentumok megmaradjanak a Nessie-ben, a másolatok törlése előtt használd a <strong>Kikapcsolás</strong> lehetőséget."
+      ],
+      "after": [
+        "Ha egyszerre sok fájlt törölsz, ellenőrizd a <strong>Rád váró törlések</strong> részt a <strong>Szinkronizálás</strong> oldalon. A helyi fájlok visszaállításához válaszd a <strong>Fájlok visszahelyezése</strong> lehetőséget, vagy a köteg megerősítéséhez válaszd a <strong>Törlés a Nessie-ben is</strong> lehetőséget."
       ]
     },
     "stop": {

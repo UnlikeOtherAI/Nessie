@@ -1,5 +1,5 @@
 {
-  "intro": "人员页面显示你所在团队中的成员。在这里你可以邀请新成员，并跟进仍在等待的邀请。组织所有者和管理员还可以在同一页面管理组织中的所有人。",
+  "intro": "登录团队、接受邀请，或切换到你有权访问的其他团队。打开 People 查看当前团队成员；如果你管理该团队，可以授予或移除访问权限。",
   "figures": {
     "calendar": {
       "alt": "“日历”页面，每人一行：忙碌时段用彩色块表示，外出和非工作时间用斜线阴影表示，三行说明为何不显示日历，第一行有绿色的全员空闲块。",
@@ -11,6 +11,39 @@
     }
   },
   "sections": {
+    "signIn": {
+      "title": "登录团队",
+      "steps": [
+        "打开组织提供的团队地址。如果通过电子邮件受邀，请先使用邮件中的链接。",
+        "出现提示时按 <strong>Get in</strong>，并按照登录步骤操作。如果组织提供单独的登录选项，请使用该选项。",
+        "如果系统要求选择团队，请选择要打开的团队。如果设备提供 <strong>Continue in browser</strong>，请在那里完成登录。"
+      ],
+      "after": [
+        "如果无法打开团队，请确认使用了组织要求的账户。如果仍无法进入，请让团队管理员检查你的访问权限。"
+      ]
+    },
+    "switchTeams": {
+      "title": "切换团队或账户",
+      "steps": [
+        "打开当前团队的名称或图片以打开 <strong>Teams</strong>。",
+        "选择要使用的团队。选择器可能包含此设备上已登录其他账户的团队。",
+        "要使用其他账户登录，请打开账户菜单并选择 <strong>Add another account</strong>。"
+      ],
+      "after": [
+        "如果切换时 Nessie 要求进一步验证，请为该团队重新登录。切换后，在打开 People 或共享工作前检查团队名称。"
+      ]
+    },
+    "acceptInvitation": {
+      "title": "接受邀请",
+      "steps": [
+        "打开邀请邮件并点击其中的链接。使用收到邀请的电子邮件地址登录。",
+        "如果已经使用该账户登录，也可以打开 <strong>Teams</strong> → <strong>Invitations</strong>，然后按团队旁的 <strong>Accept</strong>。",
+        "Nessie 打开团队后检查团队名称。"
+      ],
+      "after": [
+        "如果邀请不再有效，请让邀请者检查 <strong>Pending invitations</strong>，或发送新邀请。"
+      ]
+    },
     "where": {
       "title": "在哪里找到它",
       "items": [
@@ -28,7 +61,7 @@
       ],
       "steps": [
         "点击某人即可打开其详情。",
-        "更改其<strong>角色</strong>，或点击<strong>移出团队</strong>。此操作只会让其离开本团队，不影响其他团队。"
+        "选择 <strong>Role</strong> 可立即保存，或按 <strong>Remove from team</strong> 并确认。移除仅适用于此团队。"
       ],
       "after": [
         "只有当你有权更改团队成员时，才会显示这些控件。"
@@ -39,12 +72,26 @@
       "steps": [
         "点击<strong>邀请成员</strong>。",
         "选择<strong>从你的组织中选择</strong>并搜索姓名，或选择<strong>通过邮箱邀请</strong>并输入邮箱地址。",
-        "选择此人，或点击<strong>发送邀请</strong>。已在你的组织中的人会立即加入团队。新成员会收到一封含加入链接的邮件。"
+        "选择现有成员将其加入此团队，或按 <strong>Send invitation</strong> 通过电子邮件向新成员发送加入链接。"
       ],
       "after": [
         "打开团队切换菜单，即可接受或拒绝收到的邀请。",
-        "邀请在被接受之前会保留在<strong>待处理的邀请</strong>中。在那里打开它，即可点击<strong>重新发送</strong>或<strong>取消邀请</strong>。",
-        "新成员需要一个付费席位。请参阅<billing>席位与邀请</billing>。"
+        "在 <strong>Pending invitations</strong> 下打开邀请，检查团队和显示的到期日期。如果你管理该邀请，可按 <strong>Resend</strong> 或 <strong>Cancel invitation</strong>。",
+        "如果 Nessie 要求付款或表示没有可用席位，请参阅 <billing>Seats and invitations</billing>。"
+      ]
+    },
+    "automaticAccess": {
+      "title": "让人员自动获得团队访问权限",
+      "text": [
+        "如果 <strong>Admin</strong> → <strong>People</strong> 下出现 <strong>Automatic team access after sign-in</strong>，你可以使用已验证的公司电子邮件域，让人员登录时自动加入团队。"
+      ],
+      "steps": [
+        "作为组织管理员，按 <strong>Add a domain</strong> 并输入组织控制的域名。",
+        "将 Nessie 提供的 TXT 记录添加到 DNS。按 <strong>Check DNS now</strong>，至少十分钟后再检查一次。",
+        "选择 <strong>Teams to add people to</strong>。开启 <strong>Add people from [domain] automatically</strong>，并用 <strong>Turn on and add people</strong> 确认。"
+      ],
+      "after": [
+        "人员会作为成员加入选定团队。开启规则后，匹配的现有成员会在后台加入。暂停规则会停止添加新人；已加入的人员保留访问权限。"
       ]
     },
     "organisation": {
@@ -54,11 +101,25 @@
       ],
       "steps": [
         "打开<strong>组织中的所有人</strong>并点击某人。",
-        "更改其<strong>组织角色</strong>，或在<strong>团队访问权限</strong>下选择其所在团队。",
+        "更改其 <strong>Organisation role</strong>，或在 <strong>Team access</strong> 下从你管理的团队中选择。每次更改都会立即保存。",
         "点击<strong>在组织中停用</strong>，可暂停其对所有团队的访问。之后你可以重新启用。"
       ],
       "after": [
         "对于所有者和管理员，<strong>待处理的邀请</strong>会列出组织中每个团队的邀请，并标明各自的团队名称。"
+      ]
+    },
+    "accessLevels": {
+      "title": "选择合适的访问级别",
+      "text": [
+        "在 <strong>Members</strong> 上使用 <strong>Role</strong> 更改此团队中的访问权限。在 <strong>Everyone in the organisation</strong> 上使用 <strong>Organisation role</strong> 设置组织范围的职责。可用角色和操作取决于你的权限。"
+      ],
+      "items": [
+        "<strong>Owner</strong> 和 <strong>Admin</strong> 是管理角色。组织所有者和管理员可以管理组织，并在托管计费中管理付款。团队管理角色仅适用于该团队。",
+        "<strong>Member</strong> 是团队工作人员的普通角色。提供 <strong>Viewer</strong> 时，它授予更有限的访问权限。",
+        "<strong>Organisation-wide</strong> 团队包含组织中的所有人，包括未来成员。其所有者和管理员来自组织，因此 People 对该团队没有单独的成员列表。"
+      ],
+      "after": [
+        "打开项目或内容前，先切换到工作所属的团队。在该团队内，能打开哪些内容仍取决于其对项目、对话或其他项目的访问权限。"
       ]
     },
     "inactive": {

@@ -1,30 +1,70 @@
 {
+  "access": {
+    "title": "Kas gali matyti atsiskaitymus",
+    "text": [
+      "Atidarykite <strong>Administravimas</strong> → <strong>Kreditai ir atsiskaitymai</strong> arba sekite atsiskaitymų nuorodą įspėjime ar prieigos pranešime.",
+      "Organizacijos savininkai ir administratoriai gali matyti visų organizacijos komandų sąskaitą, kreditus, prenumeratas ir mokėjimų istoriją. Jei administruojate tik komandą, perjunkite į ją ir atidarykite <strong>Kreditai ir atsiskaitymai</strong>, kad pamatytumėte jos <strong>Komandos naudojimą</strong>. Bendrą likutį matyti arba mokėjimus atlikti gali tik organizacijos atsiskaitymų tvarkytojai."
+    ]
+  },
   "setup": {
     "title": "Atsiskaitymo nustatymas",
-    "text": [
-      "Administravimo meniu atverkite Credits & billing arba sekite prieigos pranešimą. Organizacijos savininkas ar atsiskaitymų tvarkytojas pasirenka regioną, peržiūri įprastą planą ir prideda kortelę."
+    "steps": [
+      "Būdami organizacijos savininku ar administratoriumi atidarykite <strong>Kreditai ir atsiskaitymai</strong>. Jei prašoma, nustatykite <strong>Atsiskaitymų regioną</strong>. Tai nustato valiutą ir vėliau negali būti pakeista.",
+      "Patikrinkite <strong>Jūsų planas</strong>, kad pamatytumėte kainą, kas apmokestinama atskirai ir kokius veiksmus galite atlikti. Jei prašoma <strong>Pirktinų vietų</strong>, prieš tęsdami įveskite vietų skaičių.",
+      "Atlikite siūlomą mokėjimo veiksmą, kad pridėtumėte kortelę arba patvirtintumėte mokėjimą. Grįžę palaukite, kol Nessie patikrins mokėjimą. Jei reikia dar vieno patikrinimo, pasirinkite <strong>Patikrinti dar kartą</strong>."
+    ],
+    "after": [
+      "Jei naudojate Nessie versiją iš App Store, mokėjimams atlikti atidarykite komandą interneto naršyklėje."
     ]
   },
   "seats": {
     "title": "Vietos ir kvietimai",
     "text": [
-      "Naujos organizacijos ir pereinančios iš nemokamo į mokamą planą gauna 7 dienų nemokamų vietų esamiems nariams. Naujo žmogaus pakvietimas užbaigia šį laikotarpį: prieš siunčiant kvietimą reikia apmokėti visas vietas, įskaitant naują. Mokamame plane nauja vieta apmokestinama siunčiant kvietimą. Sumokėję už sulaikytą kvietimą, išsiųskite jį dar kartą. Priėmimas pakartotinai neapmokestinamas.",
-      "Jei kvietimo pakartotiniam siuntimui reikia mokėjimo, langas lieka atidarytas ir rodo kitą žingsnį. Organizacijos savininkas ar administratorius gali atidaryti Kreditai ir atsiskaitymas, sumokėti, grįžti ir išsiųsti kvietimą dar kartą. Jei konkreti priežastis nenurodyta, prieš siųsdami kvietimą dar kartą skiltyje „Kreditai ir atsiskaitymas“ patikrinkite atsiskaitymo nustatymus ir būtinus veiksmus."
+      "Vietų reikalavimai priklauso nuo jūsų plano. Fiksuoto vietų skaičiaus plane kvietimui gali reikėti laisvos vietos. Jei Nessie sako, kad vietų nėra, atšaukite nenaudojamą kvietimą arba susisiekite su pagalba dėl papildomų vietų.",
+      "Jei norint išsiųsti ar išsiųsti dar kartą reikia mokėjimo, vykdykite kitą kvietime parodytą veiksmą. Organizacijos savininkas ar administratorius gali atidaryti <strong>Kreditai ir atsiskaitymai</strong>, atlikti mokėjimą, tada grįžti ir išsiųsti kvietimą dar kartą."
     ]
   },
   "credits": {
     "title": "Iš anksto apmokėtas naudojimas",
     "text": [
-      "Prieš naudodami DI, tyrimus ir kitas Nessie apmokamas paslaugas, įsigykite kreditų. Išsaugota kortelė ir nemokamos vietos kreditų nesuteikia. Be kreditų naujas mokamas darbas nepradedamas. Papildžius kreditus jis automatiškai nekartojamas. Telefono numeriams reikia atskiros mokamos prenumeratos. Jūsų sąskaita apmokamos naršyklės ir vietiniai modeliai išlaiko atskirą finansavimą.",
-      "Kai kreditai baigiasi, visi mato tą patį pranešimą: organizacijai baigėsi žetonai (tokens) ir juos reikia papildyti. Organizacijos savininkai ir administratoriai taip pat gauna mygtuką į atsiskaitymų puslapį; visų kitų prašoma kreiptis į savo komandos administratorių."
+      "Kreditai apmoka matuojamą darbą, pavyzdžiui, dirbtinį intelektą ir debesies naršykles. Prieš pradėdami mokamą darbą patikrinkite <strong>Kreditų likutį</strong>. Telefono numeriai turi atskirą prenumeratą. Jūsų teikėjų paskyros ir vietiniai modeliai finansuojami atskirai.",
+      "Kai kreditai baigiasi, kreditų reikalaujantis darbas pristabdomas. Jei siūloma, naudokite <strong>Prašyti kreditų</strong>, kad praneštumėte atsiskaitymų tvarkytojui, arba susisiekite su komandos administratoriumi. Kai kreditų bus, veiksmą pakartokite patys."
+    ]
+  },
+  "topUp": {
+    "title": "Pirkite kreditų arba nustatykite automatinį papildymą",
+    "steps": [
+      "Skiltyje <strong>Kreditai ir atsiskaitymai</strong> paspauskite <strong>Pirkti kreditų</strong> ir pasirinkite galimą pasiūlymą.",
+      "Užbaikite atsiskaitymą naršyklėje. Nessie patvirtinus mokėjimą, prieš kartodami darbą patikrinkite <strong>Kreditų likutį</strong>.",
+      "Jei galima, atidarykite <strong>Automatinis papildymas</strong>, kad pasirinktumėte, kada pridėti kreditų, kiek jų pridėti ir kokia yra mėnesio riba."
+    ],
+    "after": [
+      "Jei pasiūlymas pasikeitė, paspauskite <strong>Peržiūrėti atnaujintus pasirinkimus</strong> ir pasirinkite dar kartą. Jei automatinis papildymas sustoja, patikrinkite mokėjimo būdą ir atsiskaitymų įspėjimą, kuriame nurodytas kitas veiksmas."
+    ]
+  },
+  "history": {
+    "title": "Peržiūrėkite atsiskaitymų ciklą arba atsisiųskite sąskaitą",
+    "steps": [
+      "Atidarykite <strong>Kreditai ir atsiskaitymai</strong> → <strong>Atsiskaitymų istorija</strong>.",
+      "Paspauskite <strong>Peržiūrėti atsiskaitymų ciklus</strong> ir atidarykite mėnesį, kad pamatytumėte to laikotarpio prenumeratų mokesčius, naudojimą ir kreditus.",
+      "Mokėjimų įrašams ir teisiniams dokumentams paspauskite <strong>Sąskaitos ir mokėjimai</strong>. Pasirinkite <strong>Mokesčio mėnesį</strong>, atidarykite <strong>Peržiūrėti sąskaitą</strong> ir, jei galima, paspauskite <strong>Atsisiųsti teisinės sąskaitos PDF</strong>."
+    ],
+    "after": [
+      "Jei istorija dar derinama, paspauskite <strong>Atnaujinti istoriją</strong>, kad patikrintumėte dar kartą. Jei matote atskiras <strong>Aktyvaus režimo atsiskaitymų</strong> ir <strong>Smėlio dėžė · bandomieji mokėjimai</strong> istorijas, pasirinkite reikiamą."
+    ]
+  },
+  "addOns": {
+    "title": "Tvarkykite prenumeratas ir papildinius",
+    "text": [
+      "Kai skiltyje <strong>Kreditai ir atsiskaitymai</strong> rodoma <strong>Prenumeratos ir papildiniai</strong>, organizacijos savininkai ir administratoriai gali peržiūrėti galimus pasiūlymus ir dabartines prenumeratas. Jei nusprendžiate atšaukti papildinį, patikrinkite <strong>Baigiasi</strong>, tada paspauskite <strong>Patvirtinti atšaukimą</strong>."
     ]
   },
   "recovery": {
     "title": "Prieigos atkūrimas",
     "text": [
-      "Paskyros meniu arba paspaudę varpelį atverkite pranešimus, kad pamatytumėte bandomojo laikotarpio priminimus, mokėjimo terminus ir įspėjimus dėl kreditų.",
-      "Atsiskaitymų tvarkytojai mato mokėjimo duomenis ir terminus; kiti nariai prašomi kreiptis į organizacijos administratorių. Pasibaigus terminui niekas organizacijoje negali naudoti Nessie, kol vietos neapmokėtos. Atsiskaitymai ir atsijungimas lieka pasiekiami. Sumokėkite, patikrinkite dar kartą ir pakartokite pradinį veiksmą.",
-      "Net kai prieiga sustabdyta, atidarius ar iš naujo įkėlus komandos adresą galima pasiekti pranešimą ir Kreditai ir atsiskaitymas."
+      "Atidarykite <strong>Įspėjimai</strong> paskyros meniu arba naudokite varpelį, kad pamatytumėte bandomojo laikotarpio priminimus, mokėjimų terminus ir įspėjimus apie kreditus.",
+      "Jei prenumerata neapmokėta ir prieiga pristabdyta, atidarykite savo komandos adresą, kad pasiektumėte pranešimą. Komandos darbas išsaugomas. Jei tvarkote atsiskaitymus, atlikite parodytą veiksmą, pavyzdžiui, <strong>Atnaujinti mokėjimo būdą</strong> arba <strong>Patvirtinti mokėjimą</strong>. Paspauskite <strong>Patikrinti dar kartą</strong> ir grįžkite prie darbo, kai prieiga bus atkurta.",
+      "Jei atsiskaitymų netvarkote, paprašykite organizacijos savininko ar administratoriaus atkurti prieigą."
     ]
   }
 }

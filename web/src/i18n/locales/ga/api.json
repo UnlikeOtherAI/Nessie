@@ -1,8 +1,8 @@
 {
   "what": {
     "heading": "Cad is an API ann",
-    "oneApi": "Tá aon API HTTP amháin ag Nessie. Is cliaint ghnáthacha dó an aip ghréasáin riaracháin, na cliaint macOS agus iOS agus Nessie Computer, agus ní féidir aon rud dá ndéanann siad a shroicheadh ar bhealach ar bith eile. API JSON é thar fhreastalaí Fastify, ní GraphQL é, agus níl fo-thacar “poiblí” ar leith aige: is é an dromchla a ghlaonn do scripteanna féin air an dromchla céanna a ghlaonn an táirge air.",
-    "versioning": "Níl aon chuid leagan sa chosán. Faoi <code>/api</code> a bhíonn gach bealach, ach amháin an críochphointe MCP isteach ag <code>POST /mcp</code> agus cúpla doiciméad fionnachtana faoi <code>/.well-known/</code>. Bainistítear comhoiriúnacht trí réimsí nua amháin a chur leis, mar sin leanann cliant a leanann ar aghaidh gan aird a thabhairt ar a bhfuil sé gan aithint ag obair."
+    "oneApi": "Filleann API HTTP Nessie JSON. Úsáid na bealaí agus na formáidí iarratais a thuairiscítear anseo le haghaidh comhtháthuithe a shíníonn isteach mar dhuine.",
+    "versioning": "Úsáideann na bealaí HTTP a thuairiscítear anseo <code>/api</code> gan deighleog leagain. Úsáideann cliaint MCP chianda <code>POST /mcp</code> agus a ndoiciméid fionnachtana."
   },
   "baseUrl": {
     "heading": "BunURL",
@@ -12,11 +12,11 @@
   "auth": {
     "heading": "Fíordheimhniú",
     "intro": "Tá comhartha rochtana i gceannlíne chaighdeánach ag gach iarratas lasmuigh de thacar beag bealaí atá poiblí d’aon ghnó:",
-    "token": "Is JWT sínithe é an comhartha a ghiniúint an API. Tá sé gearrshaolach — tríocha nóiméad de réir réamhshocraithe (<code>NESSIE_AUTH_TOKEN_TTL</code>) — agus is é an t-aon dintiúr a chuireann glaoiteoir gnáthach i láthair riamh. <strong>Níl eochracha pearsanta fadsaoil API ag Nessie.</strong> Má theastaíonn script chun glaoch ar an API, logálann sé isteach ar an mbealach céanna a dhéanann brabhsálaí duine, agus athnuachaineann sé a chomhartha de réir a chéile.",
+    "token": "Eisíonn an API comhartha seisiúin gearrshaolach tar éis síniú isteach. Úsáid an comhartha sin mar do dhintiúr bearer agus athnuaigh do sheisiún de réir mar is gá. Stórálann <strong>Access keys</strong> i Nessie rúin le haghaidh uirlisí agus comhtháthuithe. Le haghaidh rochtain API HTTP, úsáid an sreabhadh sínithe isteach thíos.",
     "getting": {
       "heading": "Comhartha a fháil",
       "session": "Cruthaíonn <code>POST /api/auth/session</code> seisiún. Freagraíonn sé leis an gcomhartha rochtana agus féiniúlacht an ghlaoiteora, agus socraíonn sé an comhartha athnuachana mar fhianán ar leith HTTP-only.",
-      "modes": "Braitheann an bealach a chruthaíonn tú cé thú ar conas a imlonnaítear an cás. Glacann cás a reáchtálann mód <code>local</code> le ríomhphost agus pasfhocal. Ar chás <code>hosted</code> nó <code>selfHosted</code> diúltaítear do logáil isteach le pasfhocal go hiomlán le <code>403 PASSWORD_AUTH_DISABLED</code>, agus is é an t-aon bhealach isteach ná an soláthraí féiniúlachta cumraithe — mar sin ní fhásann an cuntas riamh cosán féiniúlachta dara ann, níos lú slándála, taobh leis."
+      "modes": "Úsáid an soláthraí aitheantais cumraithe ar imscaradh óstáilte agus fiontair. Glacann mód áitiúil le ríomhphost agus pasfhocal ach amháin do chuntas áitiúil in eagraíocht gan ceangal aitheantais seachtrach."
     },
     "sso": {
       "heading": "Logáil isteach trí sholáthraí féiniúlachta",
@@ -27,7 +27,7 @@
     },
     "renewing": {
       "heading": "Seisiún a athnuachan",
-      "cookie": "Ní bhíonn an comhartha athnuachana i gcorp freagartha riamh. Socraítear é mar fhianán HTTP-only darb ainm <code>nessie_refresh</code>, scóipthe don chosán <code>/api/auth</code>, le saolré tríocha lá de réir réamhshocraithe (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Má ghlaonn tú <code>POST /api/auth/refresh</code> leis an bhfianán sin, úsáidtear é, eisíonn sé comhartha rochtana úr agus socraíonn sé fianán nua ina áit — rothlaíonn na comharthaí, mar sin níl maith le comhartha goidte ach go dtí go n-athnuachaineann an cliant fíor an chéad uair eile.",
+      "cookie": "Socraítear an comhartha athnuachana mar fhianán HTTP-only <code>nessie_refresh</code> faoi <code>/api/auth</code>. Ídíonn <code>POST /api/auth/refresh</code> rathúil an fianán agus eisíonn sé comhartha rochtana agus fianán nua. Úsáid an fianán is déanaí ar do chéad athnuachan eile.",
       "slots": "Coinníonn brabhsálaí atá logáilte isteach i roinnt cuntas fianán den sort sin in aghaidh gach logála isteach, darb ainm <slotCookie/>, agus ainmníonn sé an ceann a bhaineann le hiarratas leis an gceannlíne <code>x-nessie-account-slot</code>. Glacann cliant nach seolann an ceannlíne sin leis go mbaineann sé le <code>nessie_refresh</code>, agus sin an méid a theastaíonn ó chliant líne ordaithe.",
       "cookieJar": "Mar sin teastaíonn mála fianán ó chliant líne ordaithe. Le <code>curl</code> is é sin <code>--cookie-jar</code> ar an nglao logála isteach agus <code>--cookie</code> ar an athnuachan, mar atá sa sampla oibre thíos."
     },
@@ -39,6 +39,23 @@
       "heading": "Dintiúir nach comharthaí seisiúin iad",
       "body": "Tá dhá dhintiúr breise iompróra ann, agus ní heochair ghinearálta ceachtar acu. Ní ghlactar le dintiúr gléas gutha ach ar bhealaí glao gutha; ní ghlactar le dintiúr rochtana gníomhaire ach ar an gcríochphointe MCP. Diúltaítear do cheachtar acu in áit ar bith eile le <code>403</code> a ainmníonn an dintiúr, agus ní athraítear go seisiún níos laige é — féach <mcp>MCP agus uirlisí ceangailte</mcp> chun a fháil amach conas a eisítear dintiúr an ghníomhaire."
     }
+  },
+  "firstRequest": {
+    "title": "Seiceáil do cheangal API",
+    "text": [
+      "Bain triail as críochphointe sláinte poiblí chun óstach an API a sheiceáil sula seolann tú comhartha. Maidir le hóstáil fiontraíochta, cuir óstach API d’imscartha in ionad an óstaigh."
+    ],
+    "after": [
+      "Tar éis síniú isteach, glaoigh ar <code>GET /api/auth/me</code> le do chomhartha bearer seisiúin agus seiceáil an t-aitheantas agus an fhoireann a tugadh ar ais sula léann tú nó sula scríobhann tú sonraí foirne. Coinnigh an comhartha bearer agus an fianán athnuachana i stóráil phríobháideach do chliaint. Maidir le haip AI a úsáideann MCP, lean <mcp>MCP agus uirlisí nasctha</mcp>."
+    ]
+  },
+  "recovery": {
+    "title": "Aisghabh rochtain API",
+    "items": [
+      "Maidir le <code>TOKEN_EXPIRED</code> nó <code>REFRESH_REAUTH_REQUIRED</code> ar iarratas, bain triail as athnuachan uair amháin leis an bhfianán athnuachana reatha. Sábháil an fianán athsholáthair agus úsáid an comhartha rochtana nua.",
+      "Má iarrann an athnuachan ort síniú isteach, nó má cúlghaireadh an seisiún, cuir tús le síniú isteach arís. Má baineadh rochtain na foirne, iarr ar riarthóir na foirne do bhallraíocht a sheiceáil.",
+      "Maidir le <code>429 RATE_LIMITED</code>, fan ar feadh an ama i <code>Retry-After</code>. Agus aighneacht teachtaireachta á hathiarracht, athúsáid a <code>Idempotency-Key</code> bhunaidh chun dúblach a sheachaint."
+    ]
   },
   "envelope": {
     "heading": "An clúdach freagartha",
@@ -87,7 +104,7 @@
   },
   "families": {
     "heading": "Teaghlaigh acmhainní",
-    "intro": "Tá breis is míle críochphointe ann, rud atá i bhfad ró-mhór le liostáil. Grúpáiltear iad i dteaghlaigh, agus nuair a bhíonn réimír teaghlaigh ar eolas agat, tá na bealaí aonair intuartha — bailiúchán ag an réimír, taifead faoi, agus gníomhartha ainmnithe mar fho-chosáin <code>POST</code>.",
+    "intro": "Grúpálann na réimíreanna seo bealaí gaolmhara. Úsáid an conradh doiciméadaithe don bhealach áirithe a ghlaonn tú.",
     "columns": {
       "family": "Teaghlach",
       "prefix": "Réimír",

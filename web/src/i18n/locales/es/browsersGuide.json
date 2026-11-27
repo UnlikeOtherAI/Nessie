@@ -2,7 +2,14 @@
   "intro": "Cuando un agente usa un navegador —para reservar, pedir, publicar o buscar algo en una web— puedes seguir cada paso desde la conversación, mantener el navegador en una ventana propia mientras haces otra cosa y tomar el control en cualquier momento. El agente espera mientras tú tienes el control y continúa cuando se lo devuelves.",
   "desktop": {
     "title": "Usar Kelpie en tu ordenador",
-    "text": "Deja Nessie abierta y la sesión iniciada en tu Mac o PC con Windows. Si le pides a un agente que navegue en ese ordenador, Kelpie se abre en una ventana de Nessie. Desde el teléfono, escribe el nombre del ordenador en el mensaje o selecciónalo en el menú de navegadores de la conversación. En Mac también puedes elegir Ventana → Abrir el navegador. Kelpie utiliza la cuenta de UnlikeOtherAI con la que has iniciado sesión en Nessie. En el menú de cuenta de la aplicación de escritorio, Abrir navegador en este dispositivo está junto a Dictado. En Mac, ambas opciones también están en Nessie → Herramientas."
+    "text": "Deja Nessie abierto y con la sesión iniciada en tu Mac o PC con Windows para permitir que el agente use Kelpie allí. Puedes enviar la solicitud desde otro dispositivo, incluido tu teléfono. En Mac, también puedes abrir Kelpie desde Ventana → Abrir navegador. En el menú de cuenta de la aplicación de escritorio, Abrir navegador en este dispositivo está junto a Dictado. En Mac, ambas opciones también están en Nessie → Herramientas."
+  },
+  "computer": {
+    "steps": [
+      "En el cuadro de mensaje, abre <strong>Elegir un navegador</strong> y pulsa <strong>Usar</strong> junto a tu ordenador. Comprueba el navegador seleccionado antes de enviar la solicitud. La elección se aplica a los mensajes que envíes en esa conversación.",
+      "Si no aparece tu ordenador, está desconectado o has cerrado sesión, abre Nessie o Kelpie en él e inicia sesión con la misma cuenta de UnlikeOtherAI. Vuelve a abrir el selector para comprobar si el ordenador está disponible. El agente necesita un modelo de texto listo en ese ordenador para extraer información con IA local.",
+      "Para cambiar de ordenador, vuelve a abrir el selector y elige otro. <strong>Borrar elección de navegador</strong> elimina la selección para los mensajes futuros. Usa <strong>Actividad en esta conversación</strong> para comprobar un trabajo del navegador o pulsa <strong>Detener</strong> mientras está trabajando."
+    ]
   },
   "where": {
     "title": "Dónde encontrarlo",
@@ -63,6 +70,21 @@
     "alt": "La ventana del navegador con «Tienes el control» y un botón Devolver a Ada, un contorno verde alrededor de la ventana y el asiento 12A elegido en la página de la aerolínea.",
     "someone": "Si la línea dice <strong>Otra persona tiene el control</strong>, alguien más está usando el navegador. <strong>Tomar el control</strong> permanece en gris hasta que lo devuelvan."
   },
+  "recovery": {
+    "title": "Recupera los controles si se interrumpe la conexión",
+    "items": [
+      "Si se detiene la conexión de control, pulsa <strong>Volver a conectar</strong>. Comprueba la página antes de repetir el último clic o texto. Nessie no lo repite automáticamente.",
+      "Si el control ha caducado, pulsa de nuevo <strong>Tomar el control</strong>. Si otra ventana tuya tiene el control, pulsa <strong>Tomar el control aquí</strong> para trasladarlo."
+    ]
+  },
+  "handoff": {
+    "title": "Inicia sesión cuando el agente te entregue el navegador",
+    "steps": [
+      "En la tarjeta de inicio de sesión del agente en el chat, elige <strong>Abrir ordenador</strong>. Se abre el <strong>Navegador</strong> del agente y muestra los sitios en los que debes iniciar sesión.",
+      "Inicia sesión en cada sitio mostrado. Introduce las contraseñas y los códigos directamente en la página.",
+      "Elige el botón <strong>Devolver a</strong> con el nombre de tu agente. Esto responde a la tarjeta para que el agente pueda continuar."
+    ]
+  },
   "signIn": {
     "title": "Inicios de sesión y contraseñas",
     "items": [
@@ -75,13 +97,34 @@
     "title": "Qué significan las palabras",
     "note": "Ada es el nombre del agente.",
     "items": [
-      { "term": "Ada tiene el control", "meaning": "El agente está trabajando en el navegador. Puedes mirar o tomar el control." },
-      { "term": "Tienes el control", "meaning": "Estás usando el navegador. El agente espera hasta que se lo devuelvas." },
-      { "term": "Tienes el control en otra ventana", "meaning": "Tomaste el control en otra ventana o pestaña. <strong>Tomar el control aquí</strong> lo traslada a esta." },
-      { "term": "Otra persona tiene el control", "meaning": "Otra persona está usando el navegador. Puedes mirar hasta que lo devuelva." },
-      { "term": "Nadie tiene el control", "meaning": "El navegador está abierto y nadie lo usa." },
-      { "term": "Solo visualización", "meaning": "Puedes ver este navegador, pero no usarlo; solo lo puede usar su propietario privado." },
-      { "term": "Navegador cerrado", "meaning": "El agente ha terminado con el navegador. Una ventana propia se cierra sola poco después." }
+      {
+        "term": "Ada tiene el control",
+        "meaning": "El agente está trabajando en el navegador. Puedes mirar o tomar el control."
+      },
+      {
+        "term": "Tienes el control",
+        "meaning": "Estás usando el navegador. El agente espera hasta que se lo devuelvas."
+      },
+      {
+        "term": "Tienes el control en otra ventana",
+        "meaning": "Tomaste el control en otra ventana o pestaña. <strong>Tomar el control aquí</strong> lo traslada a esta."
+      },
+      {
+        "term": "Otra persona tiene el control",
+        "meaning": "Otra persona está usando el navegador. Puedes mirar hasta que lo devuelva."
+      },
+      {
+        "term": "Nadie tiene el control",
+        "meaning": "El navegador está abierto y nadie lo usa."
+      },
+      {
+        "term": "Solo visualización",
+        "meaning": "Puedes ver este navegador, pero no usarlo; solo lo puede usar su propietario privado."
+      },
+      {
+        "term": "Navegador cerrado",
+        "meaning": "El agente ha terminado con el navegador. Una ventana propia se cierra sola poco después."
+      }
     ]
   },
   "good": {

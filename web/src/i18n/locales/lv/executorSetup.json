@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computer savieno datoru, ko kontrolējat, ar Nessie. Instalējiet to zem OS konta, kura failus un programmas tam vajadzētu izmantot.",
+  "intro": "Instalējiet Nessie Computer mašīnā, kas veiks darbu, izmantojot kontu, kuram pieder vajadzīgās mapes un programmas. Tas savienojas ar jūsu Nessie komandu. Pašas Nessie platformas mitināšana ir atsevišķa uzņēmuma iestatīšana.",
   "downloads": "Lejupielādes",
   "guide": "Nessie Computer instalēšana",
   "macos": {
@@ -9,19 +9,53 @@
   },
   "windows": {
     "heading": "Nessie Computer operētājsistēmai Windows",
-    "body": "Nepieciešams Windows 10 22H2 vai jaunāka versija, x64. Atveriet MSI, apstipriniet instalēšanu un atveriet Nessie Computer izvēlnē Sākt. Ikona var būt starp paziņojumu apgabala paslēptajām ikonām."
+    "body": "Nepieciešama Windows 10 22H2 vai jaunāka x64 versija. Atveriet MSI un pirms apstiprināšanas pārbaudiet, vai publicētājs ir UnlikeOtherAI s.r.o. Atveriet Nessie Computer izvēlnē Start. Tā ikona var atrasties paziņojumu apgabala slēptajās ikonās."
   },
-  "linux": "Lejupielādējiet atbilstošo Linux pakotni no laidienu lapas un izpildiet komandu mapē, kurā to saglabājāt.",
+  "linux": "Lejupielādējiet x64 pakotni un palaidiet komandu no mapes, kurā to saglabājāt. Linux iestatīšana izmanto komandrindu.",
   "debianHeading": "Debian un Ubuntu",
   "fedoraHeading": "Fedora",
-  "linuxServices": "Linux fona pakalpojumiem nepieciešams systemd. Pakotnes ietver izpildlaiku; APT vai DNF instalē Git un tmux kā atkarības.",
+  "linuxServices": "Fedora izmantojiet x64 RPM. Linux fona pakalpojumiem nepieciešams systemd. Pakotnēs ir iekļauts izpildlaiks, bet APT vai DNF instalē Git un tmux.",
   "cli": "Pēc instalēšanas atveriet jaunu termināli un pārbaudiet komandu.",
   "pair": {
     "heading": "Savienojiet komandu",
-    "intro": "Izmantojiet lietotnē redzamo kodu, lai pievienotu datoru vēlamajai Nessie komandai. Pārbaudiet piekļuves atļaujas, pirms aģenti sāk darbu. Uzņēmuma serverim ar pielāgotu adresi nokopējiet adresi sadaļā Administrēšana › Datori.",
-    "permissions": "Jaunā komanda var palaist lietotnes no UnlikeOtherAI, Claude Code, Codex un T3 Code; jebkura cita programma vispirms jautā jums datorā, kur atbildat Atļaut vienreiz, Vienmēr atļaut vai Neatļaut. Katra datorā instalētā vietējā lietotne ir izmantojama, ja vien to neizslēdzat. Mapes, programmas, vietnes un vietējās lietotnes iestata tikai šajā datorā, cilnē Piekļuve, un Nessie tās nevar mainīt. Nessie izlemj, kuri cilvēki un aģenti komandā to drīkst izmantot. Izmaiņas stājas spēkā uzreiz, bez restartēšanas.",
+    "intro": "Piesakieties Nessie un atlasiet komandu, kuru vēlaties pievienot. Ja jūsu organizācija mitina Nessie, atveriet <strong>Admin</strong> › <strong>Computers</strong> › <strong>Add a computer</strong>, lai ievadītu tās servera adresi.",
+    "permissions": "Nessie Computer atlasiet komandu un atveriet <strong>Access</strong>. Sadaļā <strong>Folders</strong> pievienojiet mapes, kas nepieciešamas aģentiem. Sadaļā <strong>Programs</strong> izmantojiet <strong>Only these programs</strong>, lai ierobežotu programmas, kas darbojas ar jūsu kontu. Pārskatiet arī šīs komandas <strong>Websites</strong> un <strong>Local apps</strong>. Komandrindā izmantojiet tālāk norādītās piekļuves komandas. Nessie izmantojiet datora cilnes <strong>People</strong> un <strong>Agents</strong>, lai noteiktu, kas to drīkst izmantot.",
     "next": "Tālāk dodiet tam darbu: <development>Izstrāde</development> parāda, kā ļaut aģentam izmantot datoru, sūtīt tam uzdevumus un atbildēt uz tā kodēšanas sesijām. Lai darbinātu aģentus ar Codex, Claude Code vai modeli, ko tur mitināt, skatiet <localModels>MI modeļi jūsu pašu datoros</localModels>.",
-    "recovery": "Atkārtoti pievienojot to pašu komandu, tiek saglabāts tās esošais savienojums un atļaujas. Atcelšana tiek automātiski pabeigta, kad savienojums ir atjaunots. Sistēmā Windows ar npm instalētie Claude Code un Codex tiek automātiski noteikti."
+    "steps": [
+      "Mac vai Windows datorā atveriet Nessie Computer un izvēlieties <strong>Add another team</strong>. Nokopējiet astoņu ciparu kodu. Organizācijas paša serverim vispirms izvēlieties <strong>Own Nessie server</strong> un ievadiet tā adresi. Linux sistēmā palaidiet tālāk norādīto komandu.",
+      "Nessie dodieties uz <strong>Admin</strong> › <strong>Computers</strong> un izvēlieties <strong>Add a computer</strong> vai pārī savienošanas dialogā izvēlieties <strong>Open Nessie to finish</strong>.",
+      "Ievadiet kodu un izvēlieties <strong>Continue</strong>. Pārbaudiet datora nosaukumu un atlasīto komandu, pēc tam izvēlieties <strong>Connect</strong>. Kods darbojas vienreiz un beidzas pēc desmit minūtēm. Ja tas beidzas, Nessie Computer izvēlieties <strong>Get a new code</strong>.",
+      "Kamēr Nessie pārbauda savienojumu, atstājiet Nessie Computer atvērtu un mašīnu aktīvu. Kad redzat <strong>Computer connected</strong>, pārskatiet parādītās mapes un programmas."
+    ],
+    "desktop": "Nessie Desktop operētājsistēmā Windows vai Linux, ja instalēšanas cilnē tiek piedāvāts <strong>Connect this computer</strong>, izvēlieties to, lai pievienotu izmantoto mašīnu."
   },
-  "startupHeading": "Palaišana, statuss un atjauninājumi"
+  "startupHeading": "Palaišana, statuss un atjauninājumi",
+  "reconnect": {
+    "title": "Atgrieziet datoru tiešsaistē",
+    "text": [
+      "Nessie atveriet <computers>Computers</computers> un atlasiet mašīnu. Pārbaudiet tās statusu un pēdējās redzēšanas laiku."
+    ],
+    "terms": [
+      {
+        "term": "Bezsaistē",
+        "meaning": "Pamodiniet datoru, pārbaudiet tīkla savienojumu un atveriet Nessie Computer. Atlasiet ietekmēto komandu. Ja redzams <strong>Paused</strong>, izvēlieties <strong>Resume</strong>. Ja Nessie Computer lūdz <strong>Connect again</strong>, izpildiet šo aicinājumu. Linux sistēmā izmantojiet <code>nessie-computer status</code>."
+      },
+      {
+        "term": "Izslēgts",
+        "meaning": "Nessie atveriet <strong>Turn off or remove</strong> un izvēlieties <strong>Turn on</strong>. Ja dators tika lokāli apturēts, atsāciet to mašīnā."
+      },
+      {
+        "term": "Atvienots",
+        "meaning": "Vēlreiz savienojiet mašīnu pārī. Iepriekšējo savienojumu un tā atļaujas nevar atsākt."
+      },
+      {
+        "term": "Problēma",
+        "meaning": "Atveriet Nessie Computer ietekmētajā mašīnā un izlasiet šai komandai paredzēto ziņu. Ja lokālo iestatījumu maiņa neizdevās, kad tiek piedāvāts, izmantojiet <strong>Try again</strong>."
+      }
+    ],
+    "after": [
+      "Ja pievienojat komandu, kas jau ir savienota, Nessie Computer atver tās esošo savienojumu un saglabā atļaujas. Ja pārī savienošanu atceļat bezsaistē, dialogu varat aizvērt. Atcelšana tiek pabeigta, kad savienojums atjaunojas."
+    ]
+  },
+  "startup": "Mac un Windows datorā izmantojiet <strong>Settings</strong> › <strong>Open Nessie Computer when I log in</strong>, ja vēlaties to palaist pēc pieteikšanās. <strong>Restart a team if it stops</strong> restartē pārtrauktu savienojumu. Apturēta komanda paliek apturēta, līdz to atsākat."
 }

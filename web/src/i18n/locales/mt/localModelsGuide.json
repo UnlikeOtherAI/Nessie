@@ -7,18 +7,18 @@
     ]
   },
   "kinds": {
-    "title": "Żewġ affarijiet differenti",
+    "title": "Fejn jimxi l-mudell",
     "text": [
-      "Dawn jidhru simili fil-lista tal-mudelli, imma mhumiex l-istess, u d-differenza hija importanti għal fejn imorru d-dejta tiegħek."
+      "Agħżel konnessjoni skont fejn trid li l-mudell jipproċessa t-talbiet tiegħek."
     ],
     "terms": [
       {
         "term": "Il-pjan tal-IA tiegħek: Codex jew Claude Code",
-        "meaning": "Codex jew Claude Code huma installati u mdaħħla fuq il-kompjuter tiegħek. Nessie Computer jagħtih kull talba, u l-programm jibagħtha lil OpenAI jew lil Anthropic taħt il-pjan tiegħek stess. Il-mudell jaħdem fuq il-cloud tagħhom, mhux fuq il-kompjuter tiegħek. Nessie ma jżid l-ebda ħlas u ma juża l-ebda krediti tat-tim għalih."
+        "meaning": "Installa u idħol f’Codex jew Claude Code fuq il-kompjuter tiegħek. Nessie Computer tgħaddi t-talbiet lill-programm, li jibgħathom lil OpenAI jew Anthropic għall-ipproċessar taħt il-pjan tiegħek."
       },
       {
         "term": "Mudell li tospita int: Ollama jew server ieħor tal-mudelli",
-        "meaning": "Il-pesijiet tal-mudell jaħdmu fuq hardware li int tikkontrolla: Ollama, jew kwalunkwe server li jwieġeb l-OpenAI chat API, bħal llama.cpp, LM Studio, vLLM jew Strata. Jista’ jkun fuq il-kompjuter innifsu jew fuq magna oħra fin-netwerk lokali tiegħek. It-talbiet imorru minn Nessie Computer lejn dak is-server u lil hinn minnu xejn."
+        "meaning": "Mexxi Ollama jew server ta’ mudell kompatibbli ma’ OpenAI bħal llama.cpp, LM Studio, vLLM jew Strata fuq il-ħardwer tiegħek. Nessie Computer tibgħat it-talbiet direttament lil dak is-server, fuq l-istess magna jew fuq in-netwerk lokali tiegħek."
       }
     ],
     "after": [
@@ -29,7 +29,7 @@
     "title": "Fejn issibha",
     "items": [
       "<strong>Amministrazzjoni</strong> › <strong>Mudelli tal-IA</strong> › <strong>IA fuq il-kompjuters ta’ persuni</strong>: jekk in-nies jistgħu jużaw l-IA fuq il-kompjuters tagħhom stess. Sidien u amministraturi tal-organizzazzjoni biss.",
-      "Nessie Computer fuq il-kompjuter, it-tim fuq nett, imbagħad it-tab <strong>AI</strong>: Claude Code u Codex taħt <strong>Fuq dan il-kompjuter</strong>, u <strong>Servers tal-mudelli</strong>.",
+      "Fuq Mac u Windows, iftaħ Nessie Computer, agħżel it-tim fuq nett, imbagħad iftaħ it-tab <strong>AI</strong>. Sib Claude Code u Codex taħt <strong>Fuq dan il-kompjuter</strong>, u s-servers taħt <strong>Servers tal-mudelli</strong>.",
       "It-tab <strong>Impostazzjonijiet</strong> tal-aġent › <strong>Mudell</strong>, taħt <strong>Il-kompjuters tiegħek</strong>: hawn tagħżel.",
       "<strong>L-impostazzjonijiet tiegħek</strong> › <strong>Kontijiet konnessi</strong> › <strong>Fornitur tal-inferenza tal-IA</strong>: il-mudelli lokali ta’ kull kompjuter, b’<strong>Ipawża l-mudelli lokali</strong> u <strong>Iddiskonnetti l-mudelli lokali</strong>."
     ]
@@ -39,7 +39,7 @@
     "items": [
       "Nessie Computer installat fuq il-kompjuter u miżjud mat-tim li taħdem fih. Ara <setup>Waqqaf Nessie Computer</setup>.",
       "Għal pjan: Codex jew Claude Code installati u mdaħħla fuq dak il-kompjuter.",
-      "Għal mudell ospitat: Ollama jew server ieħor tal-mudelli jaħdem, bil-mudell li tixtieq imdaħħal fil-memorja. Nessie qatt ma jniżżel jew jibda mudell għalik.",
+      "Għal mudell fuq il-ħardwer tiegħek, ibda Ollama jew is-server tal-mudell tiegħek u għabbi l-mudell li trid qabel iżżid l-indirizz tiegħu.",
       "Aġent li int tippossjedi. Is-sid tal-kompjuter biss jista’ jagħżel l-IA tiegħu għall-aġenti tiegħu stess."
     ]
   },
@@ -90,7 +90,8 @@
     ],
     "after": [
       "<strong>Iċċekkja l-konnessjonijiet</strong> jistaqsi lil kull server mill-ġdid. <strong>Immaniġġa</strong> fuq server jibdel l-isem, l-indirizz jew iċ-ċavetta tiegħu, jew jneħħih.",
-      "Nessie juża l-mudelli li s-server jgħid li għandu, bid-daqs tal-kuntest u l-appoġġ għall-istampi li jirrapporta. L-indirizz għandu jkun server verament tal-mudelli fuq il-hardware tiegħek, mhux relay għal servizz tal-cloud; Nessie ma jistax jgħid id-differenza."
+      "Nessie juża l-mudelli li s-server jgħid li għandu, bid-daqs tal-kuntest u l-appoġġ għall-istampi li jirrapporta. L-indirizz għandu jkun server verament tal-mudelli fuq il-hardware tiegħek, mhux relay għal servizz tal-cloud; Nessie ma jistax jgħid id-differenza.",
+      "Jekk <strong>Iċċekkja l-konnessjonijiet</strong> għadu juri <strong>Offline</strong>, iftaħ is-server tal-mudell u vverifika li l-indirizz u l-port tiegħu jaqblu. Għal server fuq kompjuter ieħor, iċċekkja l-indirizz mill-magna li qed tħaddem Nessie Computer."
     ],
     "figure": {
       "alt": "It-tab AI ta’ Nessie Computer, bil-formola tas-Server tal-mudell miftuħa: Isem, Indirizz tas-server, Fejn jaħdem issettjat għal Fuq dan il-kompjuter, u Ċavetta tal-API fakultattiva.",
@@ -187,12 +188,12 @@
   "chatgpt": {
     "title": "Qabbad pjan ta’ ChatGPT",
     "text": [
-      "Nessie Computer jista’ jidħol f’kont ta’ ChatGPT li int tiegħu u juża l-pjan tiegħu għall-aġenti tiegħek stess. Id-dħul u t-talbiet lil OpenAI jibqgħu fuq il-kompjuter tiegħek. Is-server ta’ Nessie jiskedja x-xogħol u jirċievi t-tweġibiet permezz tal-konnessjoni tal-kompjuter."
+      "Jekk Nessie Computer installata tiegħek toffri <strong>Żid pjan ChatGPT</strong>, tista’ tikkonnettja kont ChatGPT li huwa tiegħek għall-aġenti tiegħek. Id-dħul u t-talbiet lil OpenAI jibqgħu fuq il-kompjuter tiegħek. Nessie ospitata tiskeda x-xogħol u tirċievi t-tweġibiet."
     ],
     "steps": [
       "Iftaħ Nessie Computer, agħżel it-tim tiegħek, u iftaħ it-tab <strong>AI</strong>.",
       "Agħżel <strong>Żid pjan ta’ ChatGPT</strong>. Agħti lill-konnessjoni isem li tafu, bħal “ChatGPT OR Main” jew “Kont tax-xogħol”.",
-      "Agħżel <strong>Idħol b’ChatGPT</strong>. Nessie Computer sa verżjoni 1.0.40 l-ewwel jitlob li tikkonferma nota dwar it-terminali u l-għodod tal-kodifikazzjoni. Verżjonijiet aktar tard ma jitolbux dan: pjan u dawk l-għodod jaħdmu fl-istess ħin.",
+      "Agħżel <strong>Idħol ma’ ChatGPT</strong> u segwi kwalunkwe konferma murija mill-verżjoni installata tiegħek.",
       "Il-browser tiegħek jiftaħ id-dħul ta’ OpenAI. Agħżel il-kont bil-pjan li tixtieq tuża u lesti d-dħul.",
       "Erġa’ mur f’Nessie Computer. Meta l-pjan juri <strong>Mdaħħal</strong>, iftaħ <strong>L-impostazzjonijiet tiegħek</strong> › <strong>Kontijiet konnessi</strong> › <strong>Pjanijiet tal-IA</strong> ta’ Nessie.",
       "Sib il-konnessjoni ChatGPT b’isimha u agħżel <strong>Mudell</strong> tagħha. Il-lista ġejja mill-kont imdaħħal fuq il-kompjuter tiegħek; pereżempju, Sol, Terra jew Luna jidhru biss jekk dak il-kont joffrihom."
@@ -208,37 +209,50 @@
   "dictation": {
     "title": "Dettatura lokali bl-Ingliż",
     "text": [
-      "Fl-app nattiva Nessie, iftaħ Admin → Mudelli AI → Vuċi u awdjo u niżżel il-mudell Ingliż b’xejn. L-app turi d-daqs tat-tniżżil. Id-diskors jiġi pproċessat fuq it-tagħmir tiegħek mingħajr ħlas għall-użu.",
-      "Agħfas il-mikrofonu biex tiddetta. It-tniżżil ikompli meta tagħlaq it-tieqa sakemm Nessie tibqa’ miftuħa. Fuq Mac u Windows, apps oħra fuq il-kompjuter jistgħu jużaw id-dettatura lokali mingħajr setup: jaqraw l-indirizz u ċ-ċavetta ta’ aċċess minn fajl li jista’ jiftħu biss il-kont tiegħek. Itfi l-kondiviżjoni jew oħloq ċavetta ġdida taħt Apps oħra f’Vuċi u awdjo.",
-      "Iftaħ id-dettatura u l-istorja biex tirreġistra jew tikkopja test salvat. Fuq it-telefown, segwi s-setup tat-tastiera. Fuq tagħmir Apple, l-istorja tissinkronizza permezz ta’ iCloud meta jkun disponibbli; l-app turi l-istatus. It-tħassir jissinkronizza wkoll. L-awdjo qatt ma jissinkronizza.",
-      "Fuq Mac u Windows, iftaħ il-menu tal-utent fin-naħa t’isfel tax-xellug → Nessie Dictation. Fuq Mac tista’ wkoll tagħżel Nessie → Tools → Dictation mill-istrixxa tal-menus. L-app indipendenti Nessie Dictation taħdem ukoll mingħajr kont. Fuq il-kompjuter, iftaħ it-tieqa tad-dettatura minn Vuċi u awdjo. Fittex fl-istorja u kklikkja fuq traskrizzjoni biex tikkopjaha. Iftaħ is-settings fil-bar tal-ġenb biex tibdel is-shortcut, iż-żamma tal-istorja jew il-kondiviżjoni ma’ apps oħra.",
-      "Mal-ewwel użu fuq kompjuter, agħżel li tattiva fl-apps kollha għas-shortcut globali, jew f’Nessie biss. Ibdel dan f’Dettatura → Settings → Ġenerali → Uża d-dettatura fl-apps kollha. Fuq Mac, iftaħ is-settings tal-aċċessibbiltà biex tippermetti kitba f’apps oħra. L-attivazzjoni ma tibdiex il-mikrofonu; il-permess jintalab meta tirrekordja. Din l-għażla tapplika biss għad-dettatura integrata f’Nessie. Nessie Dictation waħedha dejjem taħdem fl-apps kollha u m’għandhiex swiċċ. Biex issalva shortcut mingħajr ittra, agħżel Ibdel, agħfas Alt+Shift fuq Windows jew Option+Shift fuq Mac u itlaq iż-żewġ tasti.",
-      "Biex tikteb fuq il-kompjuter mit-telefon, iftaħ Settings → Telefon fit-tieqa tad-dettatura u ixgħel Telefon bħala tastiera. Agħżel Uri l-kodiċi tal-pairing u skennjah b’Nessie Dictation fuq telefon fl-istess netwerk, jew daħħal il-kodiċi ta’ sitt ċifri u ċċekkja li t-telefon juri l-istess fingerprint. Kull kodiċi jaħdem darba, għal żewġ minuti. It-test li tikteb fuq it-telefon jidher fl-app li qed tuża; fuq Mac, l-ewwel ippermetti l-app taħt Aċċessibbiltà. Hemm tista’ wkoll tneħħi telefon.",
-      "Fuq iOS, żid Nessie Dictation f’Settings → General → Keyboard → Keyboards u ħalli aċċess sħiħ għat-trasferiment lokali tat-test. Irrekordja f’Nessie, erġa’ lura u tektek it-test fi żmien żewġ minuti, anke mingħajr storja. Xejn ma jiġi kkupjat awtomatikament. It-tajping jaħdem mingħajr aċċess sħiħ; l-oqsma tal-password jużaw it-tastiera ta’ Apple.",
-      "Biex tiddetta mingħajr ma terġa’ tiftaħ Nessie kull darba, attiva l-mikrofonu tat-tastiera għal ħames minuti fis-setup tat-tastiera u erġa’ lura għall-qasam tat-test. Irrekordja, lesti u kkanċella mit-tastiera. Itfi l-mikrofonu minn kwalunkwe skrin. L-awdjo bejn id-dettati jintrema; l-iskadenza, l-interruzzjonijiet u l-qfil tal-iskrin iwaqqfu l-mikrofonu.",
-      "Jekk il-konnessjoni tinqata’ jew l-app tingħalaq, it-tniżżil tal-mudell ikompli minn fejn waqaf meta Nessie jerġa’ jkun miftuħ. Il-fajls lesti jiġu ċċekkjati qabel l-użu.",
-      "Fuq Android, ixgħel Nessie Dictation fis-settings tat-tastiera tat-telefon u aqleb għaliha fi kwalunkwe qasam tat-test. Agħfas Iddetta, tkellem, imbagħad agħfas Waqqaf u daħħal: id-diskors tiegħek jiġi traskritt fuq it-telefon u t-test imur dritt fil-qasam, mingħajr ma tiftaħ Nessie. Kull dettatura tidher ukoll fl-istorja tal-app, sakemm l-istorja ma tkunx mitfija. Jekk it-tastiera turi Ippermetti l-mikrofonu jew Issettja d-dettatura, agħfasha biex tlesti fl-app. Il-oqsma tal-passwords ma juru la dettatura u lanqas test issejvjat."
+      "Fl-app nattiva ta’ Nessie, iftaħ <strong>Amministrazzjoni</strong> › <strong>Mudelli AI</strong> › <strong>Vuċi u awdjo</strong>. Jekk <strong>Dettatura lokali bl-Ingliż</strong> tkun disponibbli fuq it-tagħmir tiegħek, niżżel il-mudell tagħha u ħalli l-aċċess għall-mikrofonu meta tirrekordja għall-ewwel darba. Uża l-mikrofonu f’konverżazzjoni biex tiddetta u tirrevedi t-test qabel tibgħatu.",
+      "Fuq builds Mac u Windows b’<strong>Nessie Dictation</strong> fil-menu tal-avatar, agħżelha biex tiftaħ it-tieqa tad-dettatura. Fuq Mac tista’ wkoll tfittex taħt <strong>Nessie</strong> › <strong>Għodod</strong> għal <strong>Dettatura</strong>. Uża app nattiva biex twaqqaf dettatura lokali mill-browser.",
+      "Ir-rikonoxximent jimxi fuq it-tagħmir tiegħek. Tniżżil ikompli waqt li l-app tkun miftuħa u jerġa’ jibda meta terġa’ tiftaħha. L-app tiċċekkja l-fajls qabel tagħmel il-mudell disponibbli."
     ]
   },
   "article": {
-    "caption": "Reġistrazzjoni bl-Ingliż issir abbozz li tista’ teditja. Din hija biss illustrazzjoni; il-paġna ma tużax il-mikrofonu tiegħek.",
-    "limits": "Iddetta bl-Ingliż kemm tkun teħtieġ, sa siegħa kull darba. Għandek bżonn apparat ta’ 64 bit b’mill-inqas 8 GB memorja u 2 GB spazju ħieles. Ir-reġistrazzjoni tibqa’ fuq l-apparat tiegħek. Meta tibgħat it-test, japplikaw ir-regoli normali tal-konversazzjoni.",
+    "caption": "Reġistrazzjoni bl-Ingliż issir abbozz editjabbli.",
+    "limits": "Iċċekkja d-daqs tat-tniżżil u r-rekwiżiti tat-tagħmir fl-app. Dak li tibgħat isegwi r-regoli tas-soltu tal-aċċess tal-konverżazzjoni.",
     "guide": "Issettja d-dettatura lokali",
     "cta": "Niżżel Nessie"
   },
   "phoneKeyboard": {
-    "title": "Tastiera għall-kompjuter",
+    "title": "Iddetta f’qasam tat-test fuq it-telefon tiegħek",
     "text": [
-      "Fuq Android, iftaħ Nessie Dictation → Computer keyboard. Ibda t-tastiera, agħmel l-apparat viżibbli u approva t-tqabbil fis-settings tal-Bluetooth tal-kompjuter. Agħżel dak il-kompjuter hawn. Iddetta previżjoni, irrevediha u agħżel Type on computer.",
-      "Uża t-tqassim standard Amerikan b’Caps Lock mitfi. Huwa appoġġjat biss ASCII li jista’ jiġi stampat; aċċenti, emoji u linji ġodda jiġu rrifjutati. Cancel iwaqqaf it-trażmissjoni; Disconnect jew il-ħruġ mill-app itemm il-konnessjoni. Iċċekkja t-test parzjali qabel terġa’ tipprova. It-tajpjar fiżiku fuq PC u Mac għadu mhux ivverifikat.",
-      "iPhone ma jistax ikun tastiera Bluetooth, għalhekk jittajpja permezz tal-Wi‑Fi minflok. Fuq il-kompjuter, iftaħ l-app tad-dettatura ta’ Nessie u ibda l-paring ta’ telefon. Fuq l-iPhone, iftaħ Computer keyboard u agħżel Scan pairing code jew Enter code by hand: agħżel il-kompjuter, iċċekkja li l-marka tas-saba’ taqbel u ttajpja l-kodiċi tiegħu ta’ 6 ċifri. Żomm il-buttuna l-kbira biex titkellem, jew agħfas biex tibda u erġa’ agħfas biex tispiċċa; it-test imur dritt fl-app ta’ quddiem fuq il-kompjuter. Forget computer ineħħi l-paring."
+      "Jekk l-app installata ta’ Nessie toffri <strong>Setup tat-tastiera</strong> fid-Dettatura, niżżel il-mudell u ħalli l-aċċess għall-mikrofonu f’Nessie l-ewwel. Iftaħ <strong>Setup tat-tastiera</strong> biex tattiva t-tastiera.",
+      "Fuq Android, attiva <strong>Nessie Dictation</strong> fis-settings tat-tastiera tat-telefon u agħżelha f’qasam tat-test. Tektek <strong>Iġbor dettatura</strong>, tkellem, imbagħad tektek <strong>Waqqaf u daħħal</strong>. Jekk tara <strong>Ħalli l-mikrofonu</strong> jew <strong>Waqqaf id-dettatura</strong>, iftaħha biex tlesti s-setup f’Nessie.",
+      "Fuq iPhone, żid <strong>Nessie Dictation</strong> taħt <strong>Settings</strong> › <strong>Ġenerali</strong> › <strong>Tastiera</strong> › <strong>Tastieri</strong> u ixgħel <strong>Ħalli Aċċess Sħiħ</strong> għad-dettatura. Agħżelha bil-buttuna tal-globu f’qasam tat-test normali. Agħżel <strong>Iddetta f’Nessie</strong>, irreġistra f’Nessie, imbagħad erġa’ lura u tektek it-traskrizzjoni fi żmien żewġ minuti biex iddaħħalha."
     ]
   },
   "dictationAppearance": "Fuq Windows u Mac, agħżel tema f’Is-settings tiegħek → Dehra → Kuluri. It-tieqa tad-dettatura u l-istrixxa tar-reġistrazzjoni jaġġornaw ruħhom waqt li jkunu miftuħa. Id-dettatura tuża l-istess tema wkoll meta tiftaħha minn Nessie fuq iOS jew Android.",
   "dictationLibrary": {
-    "title": "Noti, dizzjunarju u mudelli",
+    "title": "Noti, Dizzjunarju u mudelli",
+    "items": [
+      "Fuq Mac jew Windows, iftaħ <strong>Noti</strong> › <strong>Nota ġdida</strong> biex tittraskrivi dak li jisma’ l-mikrofonu. Agħżel <strong>Waqqaf u ssejvja</strong>, imbagħad semmi mill-ġdid jew ikkopja n-nota. In-noti jibqgħu fuq dan il-kompjuter.",
+      "Iftaħ <strong>Dizzjunarju</strong> u agħżel <strong>Żid kelma</strong>. Daħħal l-ortografija preferuta tiegħek u, jekk meħtieġ, l-ortografiji li d-dettatura normalment tipproduċi. Id-dettatura u n-Noti jużaw dawn is-sostituzzjonijiet fuq dan it-tagħmir.",
+      "Taħt <strong>Settings</strong> › <strong>Mudelli</strong>, agħżel <strong>Il-lingwi tiegħek</strong> u qabbel il-gradi tal-mudelli. Sing ifisser li m’hemmx kejl. Agħżel <strong>Niżżel</strong> għal mudell kompatibbli, imbagħad <strong>Uża</strong>. It-telefowns jużaw il-mudell Ingliż."
+    ],
     "text": [
-      "Fuq il-kompjuter, Notes isalva t-traskrizzjonijiet tal-mikrofonu: waqqaf ir-reġistrazzjoni, imbagħad semmi n-nota mill-ġdid jew ikkopjaha. In-noti jibqgħu fuq dan it-tagħmir. Dictionary jibdel il-kitbiet li żżid bil-kliem magħżul tiegħek. F’Settings → Models, agħżel il-lingwi, qabbel il-gradi mkejla, niżżel mudell kompatibbli u agħżel Use. Sing ifisser li m’hemmx kejl. Il-katalgu jaġġorna awtomatikament. It-telefowns bħalissa joffru l-mudell Ingliż."
+      "Iftaħ it-tieqa tad-dettatura fuq Mac jew Windows. Uża dawn l-għodod meta jidhru fis-sidebar jew taħt <strong>Settings</strong>."
+    ]
+  },
+  "desktopDictation": {
+    "title": "Uża d-dettatura f’apps desktop oħra",
+    "steps": [
+      "Fl-ewwel użu, agħżel <strong>Attiva f’kull app</strong> għas-shortcut globali jew <strong>F’Nessie biss</strong>. Ibdelha aktar tard taħt <strong>Settings</strong> › <strong>Ġenerali</strong> › <strong>Uża d-dettatura f’kull app</strong> fit-tieqa tad-dettatura.",
+      "Fuq Mac, agħżel <strong>Iftaħ is-settings tal-Aċċessibbiltà</strong> u ħalli lil Nessie tittajpja f’apps oħra. Jekk ir-reġistrazzjoni tfalli, iċċekkja l-aċċess għall-mikrofonu fis-settings tas-sistema.",
+      "Poġġi l-kursur fl-app fejn trid tittajpja u uża s-shortcut muri fis-settings tad-Dettatura. Biex tissettja shortcut ta’ modifikatur biss, agħżel <strong>Ibdel</strong>, agħfas Alt+Shift fuq Windows jew Option+Shift fuq Mac, imbagħad itlaq iż-żewġ tasti."
+    ],
+    "after": [
+      "Uża <strong>Storja</strong> biex issib u tikkopja traskrizzjoni. Biex tibdel kemm tinżamm, iftaħ <strong>Settings</strong>. Fuq builds Apple appoġġjati, l-iskrin tal-istorja juri jekk it-test hux qed jiġi sinkronizzat permezz ta’ iCloud. It-tħassir jiġi sinkronizzat ukoll. L-awdjo jibqa’ fuq it-tagħmir.",
+      "Fuq Mac u Windows, apps lokali kompatibbli jistgħu jużaw is-servizz tad-dettatura. F’<strong>Vuċi u awdjo</strong> › <strong>Apps oħra</strong>, itfi l-aċċess jew oħloq ċavetta ġdida."
+    ],
+    "text": [
+      "Meta tara <strong>Attiva f’kull app</strong> fuq Mac jew Windows, tista’ twaqqaf id-dettatura fl-app fejn jinsab il-kursur tiegħek."
     ]
   }
 }

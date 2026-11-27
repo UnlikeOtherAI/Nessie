@@ -61,7 +61,7 @@
       "Dokument qasir li jgħid x’tbigħ u x’tista’ tgħid: prodotti, x’jagħmlu, u x’m’għandekx twiegħed. It-test tal-aġent m’għandux jgħid xi ħaġa li mhijiex fih.",
       "Is-CRM tat-tim. Ara <crm>Kuntatti u s-CRM</crm>.",
       "Kanal tal-email jew numru tat-telefon f’Clients li minnu jitilqu l-messaġġi. Ara <channels>Kanali tal-klijenti</channels>.",
-      "Sid tal-organizzazzjoni jew amministratur biex jagħti l-għodod li huma biss jistgħu jagħtu."
+      "Xi ħadd li jista’ joħloq aġenti fit-tim magħżul, maniġer tal-kanal biex iżid l-aġent, u sid jew amministratur għal kwalunkwe għodod ristretti."
     ]
   },
   "hire": {
@@ -71,11 +71,11 @@
     ],
     "steps": [
       "Iftaħ <strong>Admin</strong> › <strong>Agent Store</strong> u, taħt <strong>Ipprovdut minn Nessie</strong>, agħfas <strong>Ħaddem</strong> fuq il-kartuna tad-<strong>Direttur tal-Bejgħ</strong>.",
-      "Fuq il-paġna tiegħu, mur mal-<strong>L-ewwel passi</strong>: żidu mal-konversazzjoni ta’ proġett, agħtih rwol fuq kanal tal-Clients, ħallih jagħmel riċerka u jaqra r-rekords tal-klijenti. Kull linja tiftaħ il-post fejn jiġi ssettjat.",
+      "Fil-paġna tiegħu, għaddi minn <strong>Ibda</strong>. Żidu ma’ konverżazzjoni ta’ proġett, agħtih rwol fuq kanal tal-Klijenti, u ħallih juża r-riċerka u l-aċċess għar-rekords tal-klijenti. Xi ringieli għandhom swiċċ. Oħrajn jiftħu s-settings rilevanti jew jgħidu min jista’ jgħin.",
       "Imbagħad agħtih il-lista fid-Dokumenti u x-xogħol, kif fil-passi hawn taħt."
     ],
     "after": [
-      "Sakemm Nessie jippubblika l-metodu tal-bejgħ, il-kartuna tgħid li d-Direttur tal-Bejgħ għadu mhux disponibbli u ma jistax jinħadem. Aktar dwar it-tħaddim u kull linja: <hire>Ħaddem aġent li jipprovdi Nessie</hire>."
+      "Jekk il-karta tgħid li d-Direttur tal-Bejgħ mhux disponibbli, oħloq aġent kondiviż billi tuża s-sezzjoni li jmiss. Ara <hire>Kiri aġent li tipprovdi Nessie</hire> għar-rekwiżiti tal-kiri."
     ]
   },
   "create": {
@@ -166,12 +166,22 @@
     ],
     "after": [
       "Il-kliem ħażin? <strong>Ibgħat lura lill-aġent…</strong> b’nota. L-aġent jaqraha b’<strong>Read The Outbox</strong> u jirritorna kitba mill-ġdid immarkata <strong>Miktub mill-ġdid</strong>.",
-      "L-evidenza ħażina, bħar-ringiela ħażina jew il-kumpanija ħażina? Kitba mill-ġdid tibdel biss is-subject, it-test u r-raġuni, mhux l-evidenza. Agħfas <strong>Aqbeż</strong>, għid lill-aġent x’kien ħażin, u itlobu jħejji sostitut bħala talba ġdida, billi jgħid fir-raġuni liema messaġġ qed jissostitwixxi. It-talba l-qadima diġà żżomm dak l-indirizz u ma tiħudux darbtejn. Messaġġ miċħud jibqa’ taħt <strong>Imqabbeż</strong>; jitqiegħed fil-ġenb, mhux imħassar."
+      "Evidenza ħażina, bħal ringiela jew kumpanija żbaljata? Kitba mill-ġdid tibdel is-suġġett, it-test u r-raġuni. Biex tissostitwixxi l-evidenza, agħfas <strong>Aqbeż</strong> u staqsi lill-aġent għal sostitut f’talba ġdida. Itlobu jsemmi l-messaġġ il-qadim fir-raġuni tiegħu. It-talba l-qadima diġà għandha dak l-indirizz, u l-abbozz il-qadim jibqa’ taħt <strong>Maqbuż</strong>.",
+      "Meta l-klijent iwieġeb, iftaħ il-konverżazzjoni tiegħu f’<strong>Klijenti</strong> biex <followUp>tħejji s-segwitu tiegħek fl-Outbox</followUp>."
     ],
     "figure": {
       "alt": "L-Outbox: emails mħejjija għar-reviżjoni fuq ix-xellug, u wieħed miftuħ fuq il-lemin bl-email l-ewwel, imbagħad għaliex l-aġent għażel dik il-persuna, x’sab u l-evidenza tiegħu.",
       "caption": "Kull messaġġ imħejji juri r-raġunijiet u l-evidenza tal-aġent. Aqbeż, Ibgħat lura lill-aġent…, Skeda… u Ibgħat email huma kollha tal-persuna."
     }
+  },
+  "recovery": {
+    "title": "Meta l-aġent ma jistax itemm",
+    "items": [
+      "Jekk l-aġent ma jistax jiftaħ l-ispreadsheet, iċċekkja li għażilt it-tim it-tajjeb u qsamt il-folder tiegħu taħt <strong>Aġenti b’aċċess</strong>. Fil-paġna tal-aġent, iftaħ <strong>Avvanzat</strong> → <strong>Aċċess</strong> u iċċekkja li <strong>Bażi tal-għarfien</strong> u <strong>Spreadsheets</strong> huma attivati. Imbagħad erġa’ pprova ringiela waħda.",
+      "Jekk <strong>Ibda</strong> tgħid li r-rwol tal-kanal jeħtieġ tiġdid, staqsi lill-maniġer ta’ dak il-kanal iġedddu. Jekk l-aġent jista’ jaqra r-rekords tal-klijenti iżda ma jistax isalva s-sejbiet tiegħu, iċċekkja l-għodod tas-CRM għall-ħolqien u l-aġġornament tar-rekords u l-aċċess tal-persuna li qed titlob.",
+      "Jekk email tkun lesta iżda <strong>Ibgħat email</strong> ma tkunx disponibbli, staqsi lil xi ħadd li jista’ jwieġeb fuq il-kanal biex jirrevediha. Għal kanal tal-email <strong>Qari biss</strong>, attiva l-bgħit qabel terġa’ tipprova.",
+      "Wara ħidma parzjali, iċċekkja r-rekords tas-CRM u l-Outbox ssejvjati qabel terġa’ tibda. Għid lill-aġent liema ringieli għadhom pendenti u erġa’ uża t-talba oriġinali għal dawk ir-ringieli jekk għadha disponibbli."
+    ]
   },
   "learn": {
     "title": "Ikkoreġih darba, u żomm it-tagħlima",
@@ -239,7 +249,6 @@
     "title": "Affarijiet utli li jridu jkunu magħrufa",
     "items": [
       "Il-preparazzjoni ma tibgħat xejn. Kulħadd fit-tim jista’ jaqra l-Outbox, imma persuna biss li tista’ twieġeb fuq dak il-kanal tista’ tibgħat il-messaġġi tiegħu.",
-      "<strong>Iċċekkja l-aċċess</strong> fit-tab <strong>Aċċess</strong> tal-aġent jgħid b’kliem sempliċi x’jista’ jilħaq u għaliex.",
       "Ir-riċerka tal-aġent taħdem fuq il-mudell tiegħu u tuża l-krediti tat-tim tiegħek, sakemm il-mudell tiegħu ma jaħdimx fuq kompjuter tiegħek: ara <localModels>mudelli tal-IA fuq il-kompjuters tiegħek</localModels>.",
       "Messaġġi tal-Outbox huma għal persuna waħda kull wieħed. Biex tibgħat l-istess messaġġ lil lista sħiħa, uża batch ta’ outreach: ara <outreach>Outreach u l-Outbox</outreach>.",
       "L-aġent jaqra l-Outbox tal-kanali tiegħu f’kull lista, inkluż dak li ntbagħat, jekk wasalx u jekk il-klijent weġibx. Ix-xogħol skedat tiegħu jista’ jaqra l-Clients ukoll, u għalhekk reviżjoni ta’ kull ġimgħa ma teħtieġ lil ħadd preżenti. Ir-rekords tal-klijenti fix-xogħol skedat jinqraw bħala l-persuna li ħolqot l-iskeda.",

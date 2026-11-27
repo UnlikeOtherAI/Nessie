@@ -69,7 +69,6 @@
     "after": [
       "Oppsettet lagres på slutten av hvert drag eller hver endring av størrelse: linjen under tittelen sier <strong>Lagrer …</strong>, og deretter <strong>Lagret</strong>. <strong>Ferdig</strong> forlater bare redigeringen, så det er ingenting å lagre eller forkaste. Hvis noen andre endret dashbordet mens du ordnet det, sier linjen <strong>Oppdatert av noen andre nettopp</strong>, og dashbordet lastes inn på nytt med deres endring.",
       "Et dashbord har et eget oppsett for brede, middels brede og telefonbrede skjermer. Du ordner den du ser på.",
-      "<strong>Historikk</strong> åpner <strong>Versjoner</strong>, listen over endringer i dashbordet: når hver ble gjort, hva som endret seg, og om en agent gjorde den. En omgang med omorganisering teller som én versjon. Listen er en oversikt; den har ingen kontroll for å gå tilbake til en tidligere versjon.",
       "Et dashbord åpnet ved siden av en samtale ordnes på samme måte, med <strong>Rediger oppsett</strong> og <strong>Ferdig</strong>."
     ]
   },
@@ -141,8 +140,7 @@
       "Et dashbord hører til ett prosjekt. Prosjektets medlemmer, og eiere og administratorer i organisasjonen, kan åpne det og samtalen til det. Ingen i et annet team ser det.",
       "Å endre et dashbord er for personen som opprettet det, og for eiere og administratorer i organisasjonen.",
       "Når et prosjekt arkiveres, kan dashbordene fortsatt leses, men ingen kan redigere dem, og de beholder dataene de hadde til prosjektet gjenopprettes.",
-      "Et dashbord bygges bare av de åtte typene widgeter. Det kan ikke kjøre egendefinert kode, laste inn et annet nettsted i seg, eller ta sine egne farger og stiler; farger kommer fra Nessies eget sett.",
-      "For å slette et dashbord velger du <strong>Rediger</strong>, deretter <strong>Slett dashbord</strong>, og bekrefter. Dette sletter dashbordet, den delte samtalen og de planlagte oppdateringene for godt. Knappen finnes bare for personer som har lov til å slette det."
+      "Et dashbord bygges bare av de åtte typene widgeter. Det kan ikke kjøre egendefinert kode, laste inn et annet nettsted i seg, eller ta sine egne farger og stiler; farger kommer fra Nessies eget sett."
     ]
   },
   "figures": {
@@ -154,5 +152,25 @@
       "alt": "Det samme Pålitelighet-dashbordet på en telefon, i én kolonne: notatet, deretter tallkortene for feilhendelser og krasj, hver med sin trendlinje, og for åpne saker og utgivelser med feil.",
       "caption": "På en telefon stables widgetene i én kolonne."
     }
+  },
+  "versions": {
+    "title": "Sjekk hva som ble endret på et dashbord",
+    "steps": [
+      "Åpne dashbordet og velg <strong>Historikk</strong>.",
+      "I <strong>Versjoner</strong> sjekker du når dashbordet ble endret, hva som ble endret, og om en agent gjorde endringen."
+    ],
+    "after": [
+      "Én økt med flytting eller endring av størrelse på widgeter vises som én versjon. Hvis du vil endre oppsettet igjen, bruker du <strong>Rediger</strong>."
+    ]
+  },
+  "deleteDashboard": {
+    "title": "Slett et dashbord",
+    "steps": [
+      "Åpne dashbordet og velg <strong>Rediger</strong>.",
+      "Velg <strong>Slett dashbord</strong> og bekreft."
+    ],
+    "after": [
+      "Bare personer med tillatelse til å slette dashbordet ser denne handlingen. Når du sletter det, fjernes dashbordet, den delte samtalen og de planlagte oppdateringene permanent."
+    ]
   }
 }

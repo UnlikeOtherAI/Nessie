@@ -37,6 +37,7 @@
   "boards": "tableros",
   "board-sources": "fuentes-de-tableros",
   "installation": "instalacion",
+  "using-nessie": "usar-nessie",
   "api": "api",
   "connect": "conectar",
   "mcp": "mcp",

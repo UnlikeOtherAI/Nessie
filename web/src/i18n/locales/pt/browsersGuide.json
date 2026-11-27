@@ -2,7 +2,14 @@
   "intro": "Quando um agente usa um navegador — para marcar, encomendar, publicar ou pesquisar algo num site —, pode acompanhar cada passo a partir da conversa, manter o navegador numa janela própria enquanto faz outra coisa e assumir o controlo em qualquer momento. O agente espera enquanto tem o controlo e continua quando o devolve.",
   "desktop": {
     "title": "Usar o Kelpie no seu computador",
-    "text": "Deixe o Nessie aberto no seu Mac ou PC com Windows e mantenha a sessão iniciada. Quando pedir a um agente que navegue nesse computador, o Kelpie abre numa janela do Nessie. No telemóvel, escreva o nome do computador na mensagem ou escolha-o na lista de navegadores da conversa. No Mac, também pode abrir o navegador a partir do menu de janelas. O Kelpie utiliza a conta UnlikeOtherAI com que iniciou sessão no Nessie. No menu da conta da aplicação para computador, Abrir navegador fica junto a Ditado. No Mac, ambas as opções também estão em Nessie → Ferramentas."
+    "text": "Deixe o Nessie aberto e conectado no seu Mac ou PC com Windows para permitir que o agente use o Kelpie lá. Você pode enviar a solicitação de outro dispositivo, inclusive do telefone. No Mac, também é possível abrir o Kelpie em Janela → Abrir navegador. No menu da conta da aplicação para computador, Abrir navegador fica junto a Ditado. No Mac, ambas as opções também estão em Nessie → Ferramentas."
+  },
+  "computer": {
+    "steps": [
+      "Na caixa de mensagem, abra <strong>Escolher um navegador</strong> e pressione <strong>Usar</strong> ao lado do seu computador. Confira o navegador selecionado antes de enviar a solicitação. A escolha se aplica às mensagens enviadas nessa conversa.",
+      "Se o seu computador estiver ausente, offline ou desconectado, abra o Nessie ou o Kelpie nele e inicie sessão com a mesma conta UnlikeOtherAI. Abra o seletor novamente para verificar se o computador está disponível. O agente precisa de um modelo de texto pronto nesse computador para extrair informações com IA local.",
+      "Para trocar de computador, reabra o seletor e escolha outro. <strong>Limpar escolha do navegador</strong> remove a seleção das mensagens futuras. Use <strong>Atividade nesta conversa</strong> para verificar um trabalho do navegador ou pressione <strong>Parar</strong> enquanto ele estiver trabalhando."
+    ]
   },
   "where": {
     "title": "Onde o encontrar",
@@ -63,6 +70,21 @@
     "alt": "A janela do navegador com «Tem o controlo» e um botão Devolver à Ada, um contorno verde à volta da janela, e o lugar 12A escolhido na página da companhia aérea.",
     "someone": "Se a linha disser <strong>Outra pessoa tem o controlo</strong>, outra pessoa está a usar o navegador. <strong>Assumir o controlo</strong> fica desativado até ela o devolver."
   },
+  "recovery": {
+    "title": "Recupere os controles se a conexão cair",
+    "items": [
+      "Se a conexão de controle parar, pressione <strong>Reconectar</strong>. Confira a página antes de repetir o último clique ou texto. O Nessie não o reproduz.",
+      "Se o controle expirar, pressione <strong>Assumir controle</strong> novamente. Se outra janela sua estiver com o controle, pressione <strong>Assumir controle aqui</strong> para movê-lo."
+    ]
+  },
+  "handoff": {
+    "title": "Inicie sessão quando o agente devolver o navegador para você",
+    "steps": [
+      "No cartão de início de sessão do agente no chat, escolha <strong>Abrir computador</strong>. O <strong>Navegador</strong> do agente será aberto e listará os sites nos quais você precisa iniciar sessão.",
+      "Inicie sessão em cada site mostrado. Digite senhas e códigos diretamente na página.",
+      "Escolha o botão <strong>Devolver para</strong> com o nome do seu agente. Isso responde ao cartão para que o agente possa continuar."
+    ]
+  },
   "signIn": {
     "title": "Inícios de sessão e palavras-passe",
     "items": [
@@ -75,13 +97,34 @@
     "title": "O que significam as palavras",
     "note": "Ada é o nome do agente.",
     "items": [
-      { "term": "A Ada tem o controlo", "meaning": "O agente está a trabalhar no navegador. Pode acompanhar, ou assumir o controlo." },
-      { "term": "Tem o controlo", "meaning": "Está a usar o navegador. O agente espera até devolver o controlo." },
-      { "term": "Tem o controlo noutra janela", "meaning": "Assumiu o controlo noutra janela ou separador. <strong>Assumir o controlo aqui</strong> move-o para esta." },
-      { "term": "Outra pessoa tem o controlo", "meaning": "Outra pessoa está a usar o navegador. Pode acompanhar até ela o devolver." },
-      { "term": "Ninguém tem o controlo", "meaning": "O navegador está aberto e ninguém o está a usar." },
-      { "term": "Apenas visualização", "meaning": "Pode acompanhar este navegador mas não o pode usar; só o seu proprietário privado pode." },
-      { "term": "Navegador fechado", "meaning": "O agente terminou com o navegador. Uma janela própria fecha-se sozinha um momento depois." }
+      {
+        "term": "A Ada tem o controlo",
+        "meaning": "O agente está a trabalhar no navegador. Pode acompanhar, ou assumir o controlo."
+      },
+      {
+        "term": "Tem o controlo",
+        "meaning": "Está a usar o navegador. O agente espera até devolver o controlo."
+      },
+      {
+        "term": "Tem o controlo noutra janela",
+        "meaning": "Assumiu o controlo noutra janela ou separador. <strong>Assumir o controlo aqui</strong> move-o para esta."
+      },
+      {
+        "term": "Outra pessoa tem o controlo",
+        "meaning": "Outra pessoa está a usar o navegador. Pode acompanhar até ela o devolver."
+      },
+      {
+        "term": "Ninguém tem o controlo",
+        "meaning": "O navegador está aberto e ninguém o está a usar."
+      },
+      {
+        "term": "Apenas visualização",
+        "meaning": "Pode acompanhar este navegador mas não o pode usar; só o seu proprietário privado pode."
+      },
+      {
+        "term": "Navegador fechado",
+        "meaning": "O agente terminou com o navegador. Uma janela própria fecha-se sozinha um momento depois."
+      }
     ]
   },
   "good": {

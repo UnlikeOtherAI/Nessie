@@ -11,6 +11,23 @@
       "<strong>入站。</strong>Nessie 同时也是 MCP <em>服务器</em>。在其他地方运行的智能体——例如开发者电脑上的 Claude Code 或 Codex——可以调用你的看板和文档。该端点为 <code>POST /mcp</code>，刻意置于 <code>/api</code> 之外，使两个截然相反的含义不会只相差一个路径段。"
     ]
   },
+  "connectService": {
+    "title": "在 Apps 中连接服务",
+    "steps": [
+      "打开 <strong>Apps › Public store</strong> 并搜索服务。如果你信任的提供商提供远程 MCP 地址，请选择 <strong>Add a custom app</strong>，将 HTTPS URL 粘贴到 <strong>App address</strong>，然后选择 <strong>Add app</strong>。",
+      "在应用列表中选择 <strong>Connect for you</strong>，在自己的对话中使用它。如果应用提供 <strong>Connect for a project or channel</strong>，选择它为项目或频道设置连接。",
+      "检查连接并完成提供商的登录。如果应用要求密钥，请选择 <strong>Add the key</strong>，并在 <strong>API key or token</strong> 中输入。Nessie 会加密存储密钥，之后不会再次显示。",
+      "对于项目或频道连接，使用 <strong>Agents with access</strong> 选择可以使用它的代理。"
+    ]
+  },
+  "reconnectService": {
+    "title": "修复或断开服务",
+    "items": [
+      "如果提供商窗口被阻止，请在连接对话框中选择 <strong>Open sign-in ↗</strong>。使用想要连接的账户登录。",
+      "如果连接显示 <strong>Needs reconnecting</strong>，请在应用页面打开它并选择 <strong>Reconnect</strong>。按提示完成提供商登录或提供新密钥。",
+      "要停止今后通过应用使用该账户，请打开连接并选择 <strong>Disconnect</strong>。"
+    ]
+  },
   "outbound": {
     "heading": "将 MCP 服务器连接到 Nessie",
     "objects": {
@@ -20,7 +37,7 @@
         "<strong>目录条目</strong>是服务器的定义——其名称、传输方式以及身份验证方式。它只需编写一次，并且可以共享。",
         "<strong>实例</strong>是该条目在某一范围内的安装，并带有可访问它的凭据。为两个不同的团队安装同一条目，会产生两个实例。"
       ],
-      "appStore": "大多数人从不直接接触这两者。管理后台中的入口是位于 <code>/admin/apps</code> 的应用商店：它浏览的是同一份目录，但隐藏了连接详情，列表中的<code>连接</code>会创建一个实例。需要原始对象的运维人员可以使用 <code>/api/mcp/catalog</code> 和 <code>/api/mcp/instances</code>。",
+      "appStore": "打开 <strong>Apps</strong> 查找列表并管理连接。操作员可以在 <code>/api/mcp/catalog</code> 和 <code>/api/mcp/instances</code> 读取底层条目和实例。",
       "discovery": "如果某个服务器尚未出现在目录中，<code>POST /api/mcp/discover</code> 接受一个 URL，并返回该服务器对自身的描述；<code>POST /api/mcp/library/import</code> 则从公共服务器库中拉取一个条目。首次运行的连接还可以通过 <code>POST /api/apps/custom</code> 直接从一个 URL 创建。"
     },
     "transports": {
@@ -65,77 +82,6 @@
         "<strong>策略闸门</strong>来自针对 <code>tool</code>/<code>invoke</code> 组合的策略规则。允许某次调用的规则可以附带 <code>requiresApproval</code>；若没有经过验证的审批，评估会返回 <code>APPROVAL_REQUIRED</code>，而不会执行。规则采用拒绝优先的方式评估，并按范围排序。"
       ],
       "gap": "哪个管理后台界面负责为某工具编写 <code>requiresApproval</code> 策略规则，我们尚未能够确认。数据模型和执行机制都已到位，但无法确认编写此类规则的界面。"
-    }
-  },
-  "inbound": {
-    "heading": "将外部智能体连接到 Nessie",
-    "intro": "这是相反的方向。Nessie 在 <code>POST /mcp</code> 上运行其自己的 MCP 服务器，采用可流式传输的 HTTP，并且它是无状态的：每次调用都携带其自身的凭据，并解析自身的执行者，因此没有会话可以将客户端固定到某个副本上。ChatGPT、Claude、Claude Code、Codex，或某人笔记本电脑上的智能体，都可以在该人已在使用的任何工具之中，处理你的看板、文档和客户。每个应用的分步说明请参阅<connect>连接 ChatGPT、Claude 和其他 AI 应用</connect>。",
-    "credential": {
-      "heading": "配对凭据究竟是什么",
-      "intro": "这一部分需要理解清楚，因为最显而易见的心智模型——附带权限的 API 密钥——是错误的。",
-      "notIdentity": "<strong>配对凭据永远不是身份。</strong>它指向一个人，每次工具调用都以该人的身份运行，针对的是与 HTTP 路由相同的服务函数。因此，智能体无法触及那个出借凭据的人通过点击也无法触及的任何内容。范围只会收窄这一触及范围；不存在可以扩大它的范围。",
-      "liveness": "每次调用时都会重新读取其有效性，而绝不信任令牌本身：撤销、过期、用户的令牌版本、其组织成员资格以及当前角色。降级、停用或“在所有设备上登出我”的操作，会在智能体的下一次调用时生效，而不必等到凭据过期。",
-      "token": "令牌是不透明的，以 <code>nag1_</code> 作为前缀，仅以 SHA-256 哈希的形式存储。会刷新的连接有效，直到被撤销或连续 90 天未使用；不会刷新的连接则有效，直到批准人的登录结束。在 MCP 端点之外的任何路由上出示它，都会被拒绝并返回特定的 <code>403</code>——在其他地方出示它并不是可以重试的部分成功，正是这一点避免了“我把我的看板借给了一个智能体”变成“我把我的账户借给了它”。"
-    },
-    "connect": {
-      "heading": "两种连接方式",
-      "browser": "能够打开浏览器的应用——ChatGPT、Claude、Claude Code、Codex——使用 MCP 授权规范：采用 PKCE（S256）的 OAuth 2.1、位于 <code>POST /mcp/oauth/register</code> 的动态客户端注册、刷新令牌以及资源指示符。应用会将用户引导至 <code>/settings/security</code>，用户在那里选择它可以执行的操作，以及它可以触及他们的哪些团队，然后浏览器携带一个代码返回应用。其访问令牌有效期为一小时，每个刷新令牌只能使用一次；连接会一直有效，直到被撤销或连续 90 天未使用。",
-      "device": "命令行智能体无法控制浏览器，也无法托管回调 URL，因此它改用设备授权授予（RFC 8628）进行配对。",
-      "steps": [
-        "智能体携带 <code>clientName</code> 和它所需的 <code>scopes</code> 调用 <code>POST /mcp/auth/device</code>。它会返回一个 <code>device_code</code>、一个简短的 <code>user_code</code>、一个 <code>verification_uri</code>，以及一个在查询参数中已包含代码的 <code>verification_uri_complete</code>，此外还有轮询的 <code>interval</code> 和 <code>expires_in</code>。智能体会打印该 URI。",
-        "人员在登录状态下打开该 URI，即 <code>/settings/security</code>。他们会看到是哪个智能体在请求、它将以谁的账户工作、有效期至何时，以及它将能够执行的确切操作——并选择<strong>允许</strong>或<strong>不允许</strong>。",
-        "智能体携带 <code>deviceCode</code> 轮询 <code>POST /mcp/auth/token</code>，并遵循 <code>authorization_pending</code>、<code>slow_down</code>、<code>expired_token</code> 和 <code>access_denied</code>。成功后，它会收到 <code>{ access_token, token_type, scope, expires_at }</code>。以 <code>\"refresh\": true</code> 启动的智能体还会收到 <code>refresh_token</code> 和 <code>expires_in</code>，通过同一路由刷新，并在被使用期间保持连接。"
-      ],
-      "humanStep": "无论哪种方式，都存在一个人工步骤，因为该凭据继承了某人的权限，因此必须由某人选择将其出借。这里没有任何东西能凭空产生访问权限。整个组织也可以在 <code>/admin/security?tab=programs</code> 中关闭连接功能，而该设置会在有人允许连接时进行检查，而非在智能体发起连接时检查。"
-    },
-    "discovery": {
-      "heading": "发现",
-      "chain": "未经身份验证的 <code>POST /mcp</code> 会返回 <code>401</code>，并附带一个 <code>WWW-Authenticate</code> 请求头，指向 <code>/.well-known/oauth-protected-resource</code>（RFC 9728），后者将当前来源指定为授权服务器；其元数据位于 <code>/.well-known/oauth-authorization-server</code>（RFC 8414），其中指定了注册、授权、令牌和撤销端点。客户端一旦拿到地址，这一链条便是它所需的全部内容。若要通过域名找到地址，智能体会读取 <code>/.well-known/ai-catalog.json</code>，其中指向位于 <code>/mcp/server-card</code> 的服务器卡片（MCP 服务器卡片，SEP-2127）。设备授权的端点列在受保护资源文档中的 <code>x-nessie-device-authorization</code> 之下。",
-      "alias": "一个部署还可以在第二个更短的地址上作答：Nessie Cloud 的 <code>https://nessie.works/mcp</code> 会被代理到 API，以这种方式进入的客户端会被返回该地址作为资源，而登录仍然在 API 上进行。重定向并不可行，因为客户端会拒绝元数据中指向其所获地址以外任何地址的内容。运维人员在 <code>NESSIE_MCP_ALIAS_ORIGINS</code> 中列出这些来源。"
-    },
-    "scopes": {
-      "heading": "范围与工具",
-      "intro": "在“设置 → 安全 → Nessie MCP”中添加团队。“我的所有团队”也包括以后加入的团队。 使用<code>nessie_team_list</code>查看团队列表，使用<code>nessie_team_target</code>获取所选团队的地址和<code>teamId</code>。",
-      "scopeHeader": "范围",
-      "reachesHeader": "可触及",
-      "rows": {
-        "boardsRead": "项目、看板和工单，连同其评论、文件、标签、类型和清单",
-        "boardsWrite": "创建、编辑和移动工单，以及工单上的所有内容. 还可以永久删除 Nessie 工单。",
-        "documentsRead": "知识库空间、文档和 spreadsheet. 可以按项目查找数据表，也可以指定范围读取电子表格中的单元格。",
-        "documentsWrite": "起草和编辑它们，并请求发布其中一份",
-        "clientsRead": "客户收件箱、联系人、联系人列表、新闻简报和联系表单",
-        "clientsWrite": "备注、接手、指派和关闭对话，联系人列表，以及准备新闻简报",
-        "clientsSend": "客户收到的任何内容：回复、首封电子邮件或短信。除非本人勾选，否则绝不会勾选",
-        "websiteTools": "你团队已注册网站的页面工具，在你可以控制的托管浏览器中运行。除非本人勾选，否则绝不会勾选",
-        "agentsRead": "你可以看到的智能体、每个智能体的设置方式，以及它把工作交给哪些子智能体",
-        "agentsWrite": "创建智能体、更改其指令和模型级别，以及为其配备子智能体。除非该人员勾选，否则从不勾选",
-        "calendarRead": "你团队的日历（每人各自允许显示的内容）、大家共同有空的时间，以及你自己的工作时间和休假",
-        "calendarWrite": "你自己的工作时间、休假，以及团队能看到你日历的哪些内容，还有在你的日历中安排会议并向参会人发出邀请。除非该人员勾选，否则从不勾选"
-      },
-      "missingScope": "缺少所需范围的调用，会以工具结果的形式返回，并指明应当请求哪个范围，而不会作为传输错误返回，因此模型可以报告有用的信息，而不是反复撞上同一堵墙。",
-      "trackers": "外部跟踪工具没有单独的工具系列。无论看板上的任务源自 Nessie 还是镜像自 Linear、Jira、GitHub 或 Trello，它都是一块看板，因此同一套工具可以覆盖两者，且每个任务都会说明其来源。真正的区别在于写入：从只读来源镜像而来的看板会以文字拒绝写入，告知智能体工单由另一个系统所有，且重试无济于事。"
-    },
-    "publishing": {
-      "heading": "发布文档属于审批，而绝非范围",
-      "rule": "智能体负责起草；由人员负责发布。对于 Nessie 自己的智能体，这一规则通过直接拒绝智能体执行者来强制执行——但配对凭据解析为一个<em>人员</em>，因此该拒绝无法拦截它。门控必须设在别处。",
-      "approval": "因此，<code>nessie_doc_publish</code> 并不会直接发布。它会打开一个 <code>knowledge.page.publish</code> 审批——与 Nessie 智能体打开的审批相同——并返回 <code>{ status: \"awaiting_approval\", approvalId }</code>。轮询时返回的是同一个请求，而不会另开一个。决定的做出方式与 Nessie 中其他所有发布决定相同：由人员在文档存在的那一刻，针对该文档做出决定。",
-      "noScope": "<strong>刻意不设发布范围。</strong>曾经存在过一个——在配对时勾选一项，表示该智能体可以发布——但它已被废除。它会一次性、并在九十天内，替产品在其他所有地方都逐份文档询问的问题做出决定，并且是在文档存在之前做出的，因此勾选它的人无法知道自己同意发布的是什么。<code>nessie_doc_publish</code> 需要 <code>documents_write</code>，因为请求审批并非毫无代价——它需要读取页面并将决定摆在某人面前——但该范围本身并不授予任何与发布相关的权限。",
-      "identities": "请求上记录着两个身份，而二者的区别至关重要。<strong>请求者是该凭据</strong>，绝不是它代表的人。<strong>所需的审批人是该人</strong>，且只有此人可以作答。若请求将该人员记为请求者，那么禁止任何人批准自己请求的规则，便会取消唯一有权决定之人的资格。"
-    },
-    "revoking": {
-      "heading": "查看并撤销已配对的内容",
-      "list": "一个人自己的已配对智能体列在 <code>/settings/security</code> 中，每个都附有标签和撤销控件。所有者或组织管理员可以在 <code>/admin/security?tab=programs</code> 中看到组织内的每个凭据——其名称、可执行的操作、是否仍然有效，以及它借用的是谁的账户——并可以撤销其中任何一个。个人列表仅限本人查看：有效凭据的列表就是立足点的列表，而非普通的阅读内容。",
-      "audit": "通过凭据所做的写入，会归属于借出凭据的人，并在审计元数据中附带该凭据的 ID，因此日志能够区分某人自己的编辑与其智能体代为完成的编辑。"
-    },
-    "gaps": {
-      "heading": "目前尚不可用的内容",
-      "intro": "明确说明如下，因为协议能力与某一服务器实际能力之间的差距，正是文档通常出错之处：",
-      "items": [
-        "聊天、频道、运行和智能体管理未通过 MCP 对外开放。",
-        "由程序准备新闻简报，而由人员发送：没有任何操作能够发送、安排或删除营销活动，电子邮件本身是在设计器中编写的。",
-        "关联和合并联系人、CRM 架构变更、导入以及渠道设置，仍由人员在浏览器中完成。",
-        "连接开关是组织级别的设置。团队级和个人级的覆盖设置，目前团队或个人都无法自行设定。"
-      ]
     }
   },
   "officialConnectors": {
@@ -397,6 +343,77 @@
     "stripeApi": {
       "heading": "Stripe",
       "body": "在应用中打开 Stripe，添加受限密钥。要在 Stripe 中创建，请打开 <strong>Developers → API keys → Create secret key</strong>，选择 <strong>Sharing with a third-party service</strong> 并设置其权限。每次更改（包括退款）都需要你在 Nessie 中批准。Nessie 使用正式环境密钥时只读，因此请使用沙盒密钥进行更改。"
+    }
+  },
+  "inbound": {
+    "heading": "将外部智能体连接到 Nessie",
+    "intro": "这是相反的方向。Nessie 在 <code>POST /mcp</code> 上运行其自己的 MCP 服务器，采用可流式传输的 HTTP，并且它是无状态的：每次调用都携带其自身的凭据，并解析自身的执行者，因此没有会话可以将客户端固定到某个副本上。ChatGPT、Claude、Claude Code、Codex，或某人笔记本电脑上的智能体，都可以在该人已在使用的任何工具之中，处理你的看板、文档和客户。每个应用的分步说明请参阅<connect>连接 ChatGPT、Claude 和其他 AI 应用</connect>。",
+    "credential": {
+      "heading": "配对凭据究竟是什么",
+      "intro": "这一部分需要理解清楚，因为最显而易见的心智模型——附带权限的 API 密钥——是错误的。",
+      "notIdentity": "<strong>配对凭据永远不是身份。</strong>它指向一个人，每次工具调用都以该人的身份运行，针对的是与 HTTP 路由相同的服务函数。因此，智能体无法触及那个出借凭据的人通过点击也无法触及的任何内容。范围只会收窄这一触及范围；不存在可以扩大它的范围。",
+      "liveness": "每次调用时都会重新读取其有效性，而绝不信任令牌本身：撤销、过期、用户的令牌版本、其组织成员资格以及当前角色。降级、停用或“在所有设备上登出我”的操作，会在智能体的下一次调用时生效，而不必等到凭据过期。",
+      "token": "令牌是不透明的，以 <code>nag1_</code> 作为前缀，仅以 SHA-256 哈希的形式存储。会刷新的连接有效，直到被撤销或连续 90 天未使用；不会刷新的连接则有效，直到批准人的登录结束。在 MCP 端点之外的任何路由上出示它，都会被拒绝并返回特定的 <code>403</code>——在其他地方出示它并不是可以重试的部分成功，正是这一点避免了“我把我的看板借给了一个智能体”变成“我把我的账户借给了它”。"
+    },
+    "connect": {
+      "heading": "两种连接方式",
+      "browser": "能够打开浏览器的应用——ChatGPT、Claude、Claude Code、Codex——使用 MCP 授权规范：采用 PKCE（S256）的 OAuth 2.1、位于 <code>POST /mcp/oauth/register</code> 的动态客户端注册、刷新令牌以及资源指示符。应用会将用户引导至 <code>/settings/security</code>，用户在那里选择它可以执行的操作，以及它可以触及他们的哪些团队，然后浏览器携带一个代码返回应用。其访问令牌有效期为一小时，每个刷新令牌只能使用一次；连接会一直有效，直到被撤销或连续 90 天未使用。",
+      "device": "命令行智能体无法控制浏览器，也无法托管回调 URL，因此它改用设备授权授予（RFC 8628）进行配对。",
+      "steps": [
+        "智能体携带 <code>clientName</code> 和它所需的 <code>scopes</code> 调用 <code>POST /mcp/auth/device</code>。它会返回一个 <code>device_code</code>、一个简短的 <code>user_code</code>、一个 <code>verification_uri</code>，以及一个在查询参数中已包含代码的 <code>verification_uri_complete</code>，此外还有轮询的 <code>interval</code> 和 <code>expires_in</code>。智能体会打印该 URI。",
+        "人员在登录状态下打开该 URI，即 <code>/settings/security</code>。他们会看到是哪个智能体在请求、它将以谁的账户工作、有效期至何时，以及它将能够执行的确切操作——并选择<strong>允许</strong>或<strong>不允许</strong>。",
+        "智能体携带 <code>deviceCode</code> 轮询 <code>POST /mcp/auth/token</code>，并遵循 <code>authorization_pending</code>、<code>slow_down</code>、<code>expired_token</code> 和 <code>access_denied</code>。成功后，它会收到 <code>{ access_token, token_type, scope, expires_at }</code>。以 <code>\"refresh\": true</code> 启动的智能体还会收到 <code>refresh_token</code> 和 <code>expires_in</code>，通过同一路由刷新，并在被使用期间保持连接。"
+      ],
+      "humanStep": "无论哪种方式，都存在一个人工步骤，因为该凭据继承了某人的权限，因此必须由某人选择将其出借。这里没有任何东西能凭空产生访问权限。整个组织也可以在 <code>/admin/security?tab=programs</code> 中关闭连接功能，而该设置会在有人允许连接时进行检查，而非在智能体发起连接时检查。"
+    },
+    "discovery": {
+      "heading": "发现",
+      "chain": "未经身份验证的 <code>POST /mcp</code> 会返回 <code>401</code>，并附带一个 <code>WWW-Authenticate</code> 请求头，指向 <code>/.well-known/oauth-protected-resource</code>（RFC 9728），后者将当前来源指定为授权服务器；其元数据位于 <code>/.well-known/oauth-authorization-server</code>（RFC 8414），其中指定了注册、授权、令牌和撤销端点。客户端一旦拿到地址，这一链条便是它所需的全部内容。若要通过域名找到地址，智能体会读取 <code>/.well-known/ai-catalog.json</code>，其中指向位于 <code>/mcp/server-card</code> 的服务器卡片（MCP 服务器卡片，SEP-2127）。设备授权的端点列在受保护资源文档中的 <code>x-nessie-device-authorization</code> 之下。",
+      "alias": "一个部署还可以在第二个更短的地址上作答：Nessie Cloud 的 <code>https://nessie.works/mcp</code> 会被代理到 API，以这种方式进入的客户端会被返回该地址作为资源，而登录仍然在 API 上进行。重定向并不可行，因为客户端会拒绝元数据中指向其所获地址以外任何地址的内容。运维人员在 <code>NESSIE_MCP_ALIAS_ORIGINS</code> 中列出这些来源。"
+    },
+    "scopes": {
+      "heading": "范围与工具",
+      "intro": "使用 <strong>Your settings › Security › Nessie MCP</strong> 查看程序访问权限并添加当前团队。<strong>All my teams</strong> 包含你之后加入的团队。使用 <code>nessie_team_list</code> 查看已连接团队，使用 <code>nessie_team_target</code> 查找团队。",
+      "scopeHeader": "范围",
+      "reachesHeader": "可触及",
+      "rows": {
+        "boardsRead": "项目、看板和工单，连同其评论、文件、标签、类型和清单",
+        "boardsWrite": "创建、编辑和移动工单，以及工单上的所有内容. 还可以永久删除 Nessie 工单。",
+        "documentsRead": "知识库空间、文档和 spreadsheet. 可以按项目查找数据表，也可以指定范围读取电子表格中的单元格。",
+        "documentsWrite": "起草和编辑它们，并请求发布其中一份",
+        "clientsRead": "客户收件箱、联系人、联系人列表、新闻简报和联系表单",
+        "clientsWrite": "备注、接手、指派和关闭对话，联系人列表，以及准备新闻简报",
+        "clientsSend": "客户收到的任何内容：回复、首封电子邮件或短信。除非本人勾选，否则绝不会勾选",
+        "websiteTools": "你团队已注册网站的页面工具，在你可以控制的托管浏览器中运行。除非本人勾选，否则绝不会勾选",
+        "agentsRead": "你可以看到的智能体、每个智能体的设置方式，以及它把工作交给哪些子智能体",
+        "agentsWrite": "创建智能体、更改其指令和模型级别，以及为其配备子智能体。除非该人员勾选，否则从不勾选",
+        "calendarRead": "你团队的日历（每人各自允许显示的内容）、大家共同有空的时间，以及你自己的工作时间和休假",
+        "calendarWrite": "你自己的工作时间、休假，以及团队能看到你日历的哪些内容，还有在你的日历中安排会议并向参会人发出邀请。除非该人员勾选，否则从不勾选"
+      },
+      "missingScope": "缺少所需范围的调用，会以工具结果的形式返回，并指明应当请求哪个范围，而不会作为传输错误返回，因此模型可以报告有用的信息，而不是反复撞上同一堵墙。",
+      "trackers": "外部跟踪工具没有单独的工具系列。无论看板上的任务源自 Nessie 还是镜像自 Linear、Jira、GitHub 或 Trello，它都是一块看板，因此同一套工具可以覆盖两者，且每个任务都会说明其来源。真正的区别在于写入：从只读来源镜像而来的看板会以文字拒绝写入，告知智能体工单由另一个系统所有，且重试无济于事。"
+    },
+    "publishing": {
+      "heading": "发布文档属于审批，而绝非范围",
+      "rule": "智能体负责起草；由人员负责发布。对于 Nessie 自己的智能体，这一规则通过直接拒绝智能体执行者来强制执行——但配对凭据解析为一个<em>人员</em>，因此该拒绝无法拦截它。门控必须设在别处。",
+      "approval": "因此，<code>nessie_doc_publish</code> 并不会直接发布。它会打开一个 <code>knowledge.page.publish</code> 审批——与 Nessie 智能体打开的审批相同——并返回 <code>{ status: \"awaiting_approval\", approvalId }</code>。轮询时返回的是同一个请求，而不会另开一个。决定的做出方式与 Nessie 中其他所有发布决定相同：由人员在文档存在的那一刻，针对该文档做出决定。",
+      "noScope": "<strong>刻意不设发布范围。</strong>曾经存在过一个——在配对时勾选一项，表示该智能体可以发布——但它已被废除。它会一次性、并在九十天内，替产品在其他所有地方都逐份文档询问的问题做出决定，并且是在文档存在之前做出的，因此勾选它的人无法知道自己同意发布的是什么。<code>nessie_doc_publish</code> 需要 <code>documents_write</code>，因为请求审批并非毫无代价——它需要读取页面并将决定摆在某人面前——但该范围本身并不授予任何与发布相关的权限。",
+      "identities": "请求上记录着两个身份，而二者的区别至关重要。<strong>请求者是该凭据</strong>，绝不是它代表的人。<strong>所需的审批人是该人</strong>，且只有此人可以作答。若请求将该人员记为请求者，那么禁止任何人批准自己请求的规则，便会取消唯一有权决定之人的资格。"
+    },
+    "revoking": {
+      "heading": "查看并撤销已配对的内容",
+      "list": "打开 <strong>Your settings › Security › Nessie MCP</strong> 查看并撤销自己的连接。组织所有者和管理员可以在 <strong>Admin › Security › Nessie MCP</strong> 中查看和撤销组织连接。",
+      "audit": "通过凭据所做的写入，会归属于借出凭据的人，并在审计元数据中附带该凭据的 ID，因此日志能够区分某人自己的编辑与其智能体代为完成的编辑。"
+    },
+    "gaps": {
+      "heading": "目前尚不可用的内容",
+      "intro": "明确说明如下，因为协议能力与某一服务器实际能力之间的差距，正是文档通常出错之处：",
+      "items": [
+        "使用 Nessie 管理频道及其设置。",
+        "由程序准备新闻简报，而由人员发送：没有任何操作能够发送、安排或删除营销活动，电子邮件本身是在设计器中编写的。",
+        "关联和合并联系人、CRM 架构变更、导入以及渠道设置，仍由人员在浏览器中完成。",
+        "连接开关是组织级别的设置。团队级和个人级的覆盖设置，目前团队或个人都无法自行设定。"
+      ]
     }
   }
 }

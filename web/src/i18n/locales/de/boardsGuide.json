@@ -65,7 +65,8 @@
       "<strong>Alle Tickets löschen</strong> löscht das Board und alle seine Tickets einschließlich Kommentare nach einer zweiten Bestätigung. Vorgänge in GitHub, Jira, Linear oder Trello bleiben unberührt."
     ],
     "after": [
-      "Ein Projekt behält immer mindestens ein Board. Wenn Sie das Standard-Board entfernen, wählen Sie gleichzeitig das neue Standard-Board."
+      "Alle drei Optionen gelten für das gesamte Board, einschließlich archivierter Tickets und Tickets, die durch einen Filter ausgeblendet sind. Ein Projekt behält mindestens ein aktives Board. Wenn Sie das Standardboard archivieren oder löschen, wählen Sie ein Ersatzboard aus. Entfernen Sie das Standardboard, indem Sie seine Tickets verschieben, wird das Ziel zum Standardboard.",
+      "Um später Arbeit aus einem archivierten Board zu verschieben, öffnen Sie im Projekt <strong>Einstellungen</strong> → <strong>Boards</strong> → <strong>Archivierte Boards</strong> und dann die Einstellungen des Boards. Verschobene Quellen bleiben pausiert."
     ]
   },
   "views": {

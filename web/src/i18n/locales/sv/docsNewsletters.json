@@ -19,7 +19,7 @@
     "title": "Innan du börjar",
     "items": [
       "En teampostlåda att skicka från, ansluten under <strong>Admin</strong> › <strong>E-postadresser</strong>. Svar går tillbaka dit.",
-      "En kontaktlista. Se <lists>Kontakter och CRM</lists>.",
+      "En kontaktlista i det valda teamet. Se <lists>Kontakter och CRM</lists>. Kontrollera att du kan läsa mottagarna och skicka från brevlådan innan du schemalägger en kampanj.",
       "Din postadress under <strong>Nyhetsbrev</strong> › <strong>Inställningar</strong> › <strong>Utskick</strong>. Den skrivs ut i sidfoten på varje e-postmeddelande."
     ]
   },
@@ -135,6 +135,17 @@
       "Tryck på <strong>Välj en bild</strong> på varje block som har en. <strong>Dina bilder</strong> visar teamets bildmapp, där <strong>Ladda upp</strong> lägger till en ny. <strong>Nessies bilder</strong> är lagerbilder som du får använda, grupperade efter <strong>Bransch</strong>."
     ]
   },
+  "resume": {
+    "title": "Återuppta en pausad kampanj",
+    "steps": [
+      "Öppna kampanjen under <strong>Nyhetsbrev</strong> › <strong>Kampanjer</strong>. Om leverantören bad om en paus visar rapporten när Nessie försöker igen. Om brevlådan behöver anslutas igen kontrollerar du den under <strong>Admin</strong> › <strong>E-postadresser</strong>.",
+      "Om rapporten säger att den ursprungliga sändningsbehörigheten inte längre finns trycker du på <strong>Återuppta</strong>. Du behöver åtkomst till återstående mottagare och behörighet att skicka från den ursprungliga brevlådan.",
+      "Kontrollera e-postmeddelandet, avsändaren och antalet återstående mottagare i <strong>Återuppta sändning</strong> och tryck sedan på <strong>Bekräfta och återuppta</strong>. Om granskningen löper ut bekräftar du igen. Om åtkomstkontrollen misslyckas loggar du in igen vid behov, kontrollerar din åtkomst till listan och brevlådan och försöker igen."
+    ],
+    "after": [
+      "Kampanjen fortsätter med samma e-postmeddelande. E-post som redan skickats eller har ett okänt leveransresultat undantas från försöket igen."
+    ]
+  },
   "report": {
     "title": "Se hur en kampanj gick",
     "text": [
@@ -162,6 +173,17 @@
     ],
     "after": [
       "Varje anmälan bekräftas via e-post innan den räknas, så ingen läggs till för att någon annan skrivit in deras adress. Fliken <strong>Anmälningar</strong> visar varje anmälan, flaggar tillfälliga eller misstänkta, och kan skicka bekräftelsen igen."
+    ]
+  },
+  "subscriberAlerts": {
+    "title": "Få aviseringar om nya prenumeranter",
+    "steps": [
+      "Öppna <strong>Klienter</strong> › <strong>Nyhetsbrev</strong> › <strong>Inställningar</strong> och hitta <strong>Aviseringar om nya prenumeranter</strong>.",
+      "Under <strong>Meddela mig via</strong> väljer du <strong>Meddelande i Nessie</strong>, <strong>E-post</strong> eller <strong>Meddela mig inte</strong>. Detta är din inställning för det valda teamet. Aviseringar räknar personer efter att de bekräftat sin adress.",
+      "Använd <strong>Hur ofta</strong> för att välja individuella aviseringar eller en sammanfattning. För ett meddelande i Nessie använder du <strong>Meddelande från</strong> för att välja din personliga assistent eller en annan agent du kan chatta med i teamet."
+    ],
+    "after": [
+      "Om den valda agenten blir otillgänglig väljer du en tillgänglig agent för att återuppta meddelanden. E-postaviseringar väntar på en ansluten teambrevlåda och återupptas automatiskt när en är tillgänglig."
     ]
   },
   "contact": {
@@ -193,7 +215,7 @@
       },
       {
         "term": "Pausad",
-        "meaning": "Din e-postleverantör bad om en paus, eller så gick det inte att nå postlådan. Sidan säger när den fortsätter."
+        "meaning": "Rapporten anger orsaken och visar antingen när du kan försöka igen eller vilken åtgärd du behöver utföra."
       },
       {
         "term": "Lämnad utanför",

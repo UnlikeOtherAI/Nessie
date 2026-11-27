@@ -59,7 +59,16 @@
   "linear": {
     "title": "Linear-team över flera tavlor",
     "text": [
-      "En Linear-anslutning kan importera ett helt team eller utvalda Linear-projekt, och skicka varje projekt till en egen tavla, i det här projektet eller ett annat. Bara personen som anslöt Linear-kontot kan sätta upp det. På de tavlorna sköter Linear kolumnerna: deras namn, ordning och nya statusar följer Linear, och flyttar använder exakt Linear-status."
+      "Om du har anslutit Linear-kontot öppnar du <strong>Anslutna källor</strong>, väljer den sparade Linear-källan och hittar <strong>Linear-tavlor</strong>. Konfigurationen använder det konto som redan är anslutet."
+    ],
+    "steps": [
+      "Under <strong>Vad ska importeras</strong> väljer du <strong>Hela Linear-teamet</strong> eller <strong>Valda Linear-projekt</strong>. För valda projekt markerar du de Linear-projekt du vill importera.",
+      "Välj Nessie-projektet och en tavla för varje rutt. Välj en behörig befintlig tavla eller <strong>Skapa en separat tavla</strong>.",
+      "Ange mål för <strong>Allmänt</strong> och <strong>Alla</strong>. Vid import av hela teamet innehåller <strong>Allmänt</strong> ärenden utan en aktiv projektrutt. <strong>Alla</strong> visar ärenden som läsaren kan komma åt på de dirigerade tavlorna.",
+      "Välj <strong>Skapa Linear-tavlor</strong>. När du återvänder till denna konfiguration sparas ändringar i de sparade rutterna medan du gör dem."
+    ],
+    "after": [
+      "Linear styr kolumnernas namn och ordning. Om du vill flytta ett ärende drar du det eller använder fältet <strong>Kolumn</strong>. Välj ett aktuellt tillstånd från ärendets Linear-arbetsflöde."
     ]
   },
   "remove": {
@@ -103,6 +112,20 @@
       "Du kan också konfigurera regeln själv: <strong>Admin</strong> → <strong>Automatiseringar</strong> → <strong>Ny utlösare</strong>. Välj agenten, <strong>Händelse</strong> och sedan <strong>Nytt GitHub-ärende</strong>.",
       "Bara ärenden som skapades efter att regeln installerades kvalificerar sig. Import av äldre ärenden, kommentarer, redigeringar och upprepade webhook-leveranser startar inte en ny triagering. Varje inkommande ärende får en egen konversation i den valda kanalen.",
       "Agenten kan jämföra projektets ärenden och ändra det inkommande ärendets etiketter, prioritet, kommentarer och stängd status. Etiketter, kommentarer och stängning skrivs tillbaka till GitHub. Prioriteten stannar i Nessie. Triagering ger inte agenten åtkomst till datorer och startar inte implementationsarbete."
+    ]
+  },
+  "githubWorkflow": {
+    "title": "Flytta GitHub-ärenden genom en lagringstavla",
+    "text": [
+      "En tavla som är tillägnad ett GitHub-arkiv börjar med <strong>Öppna</strong>, <strong>Pågår</strong> och <strong>Stängd</strong>. Om tavlan redan innehåller lokala ärenden eller andra källor behåller den sin layout."
+    ],
+    "items": [
+      "Flytta ett ärende till <strong>Pågår</strong> för att lägga till etiketten <code>in-progress</code> i GitHub.",
+      "Flytta det till <strong>Öppna</strong> för att rensa etiketten och öppna ärendet igen om det var stängt.",
+      "Flytta det till <strong>Stängd</strong> för att rensa etiketten och stänga ärendet i GitHub."
+    ],
+    "after": [
+      "Dessa flyttar kräver <strong>Läsa och skriva</strong>. När någon stänger ett ärende i GitHub visas det under <strong>Stängd</strong>, oavsett hur det stängdes eller om det fortfarande har förloppsetiketten."
     ]
   }
 }

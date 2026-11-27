@@ -175,7 +175,7 @@
     "steps": [
       "Atidarykite <strong>Gautieji</strong> › <strong>Nepriskirti</strong>, kad pamatytumėte, ką niekas nepasiėmė, arba <strong>Mano</strong> savo pokalbiams. Naudokite <strong>Rodyti</strong>, kad rūšiuotumėte pagal <strong>Laukia ilgiausiai</strong>.",
       "Atidarykite pokalbį. Šalia jo yra kliento duomenys: jo įrašas, kiti kanalai, el. pašto adresai ir numeriai.",
-      "Paspauskite vykdytojo mygtuką ir pasirinkite <strong>Priskirti man</strong>, kad komanda žinotų, jog pokalbis jūsų.",
+      "Jei perimate nepriskirtą komandos pokalbį, atidarykite priskirtojo meniu ir pasirinkite <strong>Priskirti man</strong>.",
       "Rašykite laukelyje po <strong>Atsakymas</strong> ir paspauskite <strong>Siųsti</strong>. Įveskite /, kad įterptumėte išsaugotą atsakymą. El. paštu <strong>Rašyti su DI</strong> parengia pirmą versiją, kurią galite redaguoti.",
       "Perjunkite į <strong>Pastaba</strong>, kad paliktumėte kažką, ką mato tik jūsų komanda, ir paspauskite <strong>Pridėti pastabą</strong>.",
       "Kai baigta, paspauskite <strong>Išspręsti</strong>. Jei laukiate kliento, rodyklės šalia pasirinkite <strong>Laukiama kliento</strong>."
@@ -192,7 +192,7 @@
     "title": "Dirbkite su agentu pokalbyje",
     "text": [
       "Eilutė virš atsakymo langelio rodo, ką daro kanalo agentas: atsako automatiškai, rengia atsakymus patvirtinimui arba laukia, kol bus paklaustas. Kai agentas abejoja, jis tai nurodo ten — <em>paprašė pagalbos</em> —, o pokalbis atsiranda Gautuosiuose.",
-      "Paspauskite <strong>Perimti</strong>, kad atsakytumėte patys; agentas tame pokalbyje nebeatsako. Paspauskite <strong>Tęsti automatinius atsakymus</strong>, kad grąžintumėte jam, arba <strong>Tęsti rengimą</strong> el. paštu. Juodraštis, laukiantis jūsų, turi <strong>Peržiūrėti</strong>. <strong>Agento veikla</strong> rodo viską, ką agentas padarė kanale."
+      "Paspauskite <strong>Perimti</strong>, kad atsakytumėte patys ir pristabdytumėte agentą šiame pokalbyje. Paspauskite <strong>Tęsti automatinius atsakymus</strong>, kad grąžintumėte pokalbį agentui, arba el. pašte <strong>Tęsti rengimą</strong>. Jūsų laukiantis juodraštis turi <strong>Peržiūrėti</strong>."
     ]
   },
   "records": {
@@ -340,6 +340,29 @@
       "Facebook, Instagram ir WhatsApp leidžia atsakyti tik per 24 valandas nuo paskutinės kliento žinutės. Atsakymo langelis praneša, kai šis langas uždarytas.",
       "Skiltyje <strong>Gautieji</strong> › <strong>Paskyros</strong> jūsų asmeniniai kanalai rodomi šalia komandos kanalų, pažymėti <strong>Tik jums</strong>. Atidarykite pašto dėžutės meniu ir pasirinkite <strong>Atidaryti pašto dėžutės nustatymus</strong>, kad ją tvarkytumėte.",
       "Pašto dėžutės nustatymuose galite suteikti prieigą konkrečiam agentui, perduoti nuosavybę kitam asmeniui arba bendrinti pašto dėžutę su komanda; žr. <share>Kanalo bendrinimas su komanda</share>. Naujasis Gmail savininkas turi prisijungti."
+    ]
+  },
+  "assignment": {
+    "title": "Priskirkite pokalbį",
+    "steps": [
+      "Atidarykite <strong>Klientai</strong> › <strong>Gautieji</strong> › <strong>Nepriskirti</strong> ir pasirinkite komandos pokalbį.",
+      "Virš žinučių atidarykite meniu <strong>Priskirtas asmuo</strong> ir pasirinkite <strong>Priskirti man</strong>. Jei agentas atsako ir matote <strong>Perimti</strong>, naudokite šį valdiklį pokalbiui perimti ir agentui pristabdyti.",
+      "Norėdamas perduoti pokalbį kitam asmeniui, kanalo tvarkytojas atidaro tą patį meniu ir pasirenka galintį atsakyti asmenį. Pasirinkite <strong>Nepriskirti</strong>, kad grąžintumėte jį į eilę."
+    ],
+    "after": [
+      "Naudokite <strong>Mano</strong>, kad rastumėte jums priskirtus pokalbius. Priskyrime nurodoma, kas tvarko pokalbį. Kanalas vis tiek sprendžia, kas gali jį skaityti ir į jį atsakyti.",
+      "Asmeniniame kanale <strong>Tik jūs</strong> pakeičia priskirtojo meniu. Jei priskyrimo išsaugoti nepavyksta, atnaujinkite puslapį, kad pamatytumėte, kas turi pokalbį, tada bandykite dar kartą."
+    ]
+  },
+  "activity": {
+    "title": "Peržiūrėkite agento veiklą kanale",
+    "steps": [
+      "Atidarykite kanalo nustatymus skiltyje <strong>Administravimas</strong> › <strong>Klientai</strong> › <strong>Kanalai</strong> ir pasirinkite <strong>Atidaryti agento veiklą</strong>.",
+      "Skiltyje <strong>Agento veikla</strong> atidarykite eilutę, kad perskaitytumėte darbą ir peržiūrėtumėte joje rodomą patvirtinimą. Naudokite <strong>Kitas puslapis</strong>, kad rastumėte senesnį darbą.",
+      "Pasirinkite <strong>Grįžti į agento veiklą</strong>, kad grįžtumėte į tą patį istorijos puslapį. Norėdami parašyti klientui, atidarykite pokalbį skiltyje <strong>Gautieji</strong>."
+    ],
+    "after": [
+      "Žmonės, turintys prieigą skaityti veiklą, gali ją atidaryti be agentų tvarkymo valdiklių. Veiklos istorijoje nėra žinučių rašymo laukelio."
     ]
   }
 }

@@ -11,6 +11,23 @@
       "<strong>Przychodzące.</strong> Nessie jest także <em>serwerem</em> MCP. Agent działający gdzie indziej — Claude Code lub Codex na komputerze programisty — może wywoływać twoje tablice i dokumenty. Ten punkt końcowy to <code>POST /mcp</code>, poza <code>/api</code> celowo, aby dwa przeciwne znaczenia nie znajdowały się obok siebie w jednym segmencie ścieżki."
     ]
   },
+  "connectService": {
+    "title": "Połącz usługę w Aplikacjach",
+    "steps": [
+      "Otwórz <strong>Aplikacje › Publiczny sklep</strong> i wyszukaj usługę. Jeśli dostawca, któremu ufasz, podał zdalny adres MCP, wybierz <strong>Dodaj własną aplikację</strong>, wklej adres HTTPS do <strong>Adres aplikacji</strong> i wybierz <strong>Dodaj aplikację</strong>.",
+      "Na liście aplikacji wybierz <strong>Połącz dla siebie</strong>, aby używać jej w swoich rozmowach. Jeśli aplikacja oferuje <strong>Połącz dla projektu lub kanału</strong>, wybierz to, aby skonfigurować połączenie dla tego projektu lub kanału.",
+      "Przejrzyj połączenie i ukończ logowanie dostawcy. Jeśli aplikacja prosi o klucz, wybierz <strong>Dodaj klucz</strong> i wprowadź go w <strong>Klucz API lub token</strong>. Nessie przechowuje go zaszyfrowany i nie wyświetla go ponownie.",
+      "Dla połączenia projektu lub kanału użyj <strong>Agents z dostępem</strong>, aby wybrać, które agenty mogą go używać."
+    ]
+  },
+  "reconnectService": {
+    "title": "Napraw lub odłącz usługę",
+    "items": [
+      "Jeśli okno dostawcy zostało zablokowane, wybierz <strong>Otwórz logowanie ↗</strong> w dialogu połączenia. Zaloguj się kontem, które chciałeś połączyć.",
+      "Jeśli połączenie wskazuje <strong>Wymaga ponownego połączenia</strong>, otwórz je na stronie aplikacji i wybierz <strong>Połącz ponownie</strong>. Ukończ logowanie dostawcy lub podaj nowy klucz, jeśli zostanie to wymagane.",
+      "Aby zaprzestać przyszłego używania konta przez aplikację, otwórz połączenie i wybierz <strong>Odłącz</strong>."
+    ]
+  },
   "outbound": {
     "heading": "Podłączanie serwera MCP do Nessie",
     "objects": {
@@ -20,7 +37,7 @@
         "<strong>Wpis katalogu</strong> to definicja serwera — jego nazwa, transport, sposób uwierzytelniania. Zapisuje się go raz i można go udostępniać.",
         "<strong>Instancja</strong> to ten wpis zainstalowany w jednym zakresie, z poświadczeniami, które do niego docierają. Zainstalowanie tego samego wpisu dla dwóch różnych zespołów daje dwie instancje."
       ],
-      "appStore": "Większość osób nie dotyka żadnego z nich bezpośrednio. Wejściem w panelu administracyjnym jest sklep z aplikacjami pod <code>/admin/apps</code>: przegląda ten sam katalog z ukrytymi szczegółami połączenia, a <code>Połącz</code> przy ofercie tworzy instancję. Operatorzy, którzy chcą surowych obiektów, używają <code>/api/mcp/catalog</code> i <code>/api/mcp/instances</code>.",
+      "appStore": "Otwórz <strong>Aplikacje</strong>, aby znaleźć listę i zarządzać jej połączeniami. Operatorzy mogą odczytać podstawowe wpisy i instancje w <code>/api/mcp/catalog</code> i <code>/api/mcp/instances</code>.",
       "discovery": "Jeśli serwera nie ma jeszcze w katalogu, <code>POST /api/mcp/discover</code> przyjmuje adres URL i odczytuje, co serwer mówi o sobie, a <code>POST /api/mcp/library/import</code> pobiera wpis z publicznej biblioteki serwerów. Połączenie przy pierwszym uruchomieniu można też utworzyć wprost z adresu URL przez <code>POST /api/apps/custom</code>."
     },
     "transports": {
@@ -65,77 +82,6 @@
         "<strong>Bramki polityki</strong> pochodzą z reguł polityki dla pary <code>tool</code>/<code>invoke</code>. Reguła zezwalająca na wywołanie może nieść <code>requiresApproval</code>, a bez zweryfikowanego zatwierdzenia ocena zwraca <code>APPROVAL_REQUIRED</code> zamiast uruchomić wywołanie. Reguły są oceniane najpierw pod kątem odmowy i uporządkowane według zakresu."
       ],
       "gap": "Którego ekranu administracyjnego używa się, by utworzyć regułę polityki <code>requiresApproval</code> dla narzędzia — model danych i egzekwowanie są obie na miejscu, ale nie udało się potwierdzić ekranu, który taką regułę zapisuje."
-    }
-  },
-  "inbound": {
-    "heading": "Podłączanie zewnętrznego agenta do Nessie",
-    "intro": "Drugi kierunek. Nessie uruchamia własny serwer MCP pod <code>POST /mcp</code>, przez strumieniowy HTTP, i jest bezstanowy: każde wywołanie niesie własne poświadczenie i samo ustala swojego aktora, więc nie ma sesji, do której mógłby przypiąć się klient do jednej repliki. ChatGPT, Claude, Claude Code, Codex lub agent na czyimś laptopie mogą pracować z twoimi tablicami, dokumentami i klientami z poziomu dowolnego narzędzia, którego ta osoba już używa. Instrukcje krok po kroku dla każdej aplikacji znajdziesz w <connect>Połącz ChatGPT, Claude i inne aplikacje AI</connect>.",
-    "credential": {
-      "heading": "Czym naprawdę jest sparowane poświadczenie",
-      "intro": "To część, którą trzeba zrozumieć dobrze, bo oczywisty model mentalny — klucz API z dołączonymi uprawnieniami — jest błędny.",
-      "notIdentity": "<strong>Sparowane poświadczenie nigdy nie jest tożsamością.</strong> Nazywa człowieka, a każde wywołanie narzędzia działa jako ten człowiek, wobec tych samych funkcji serwisowych, które wywołują trasy HTTP. Agent nie może więc sięgnąć po nic, po co osoba, która go użyczyła, nie mogłaby sięgnąć, klikając. Zakresy mogą tylko zawężać ten zasięg; nie istnieje zakres, który by go poszerzał.",
-      "liveness": "Żywotność jest odczytywana ponownie przy każdym pojedynczym wywołaniu, nigdy nie jest brana z tokenu: unieważnienie, wygaśnięcie, wersja tokenu użytkownika, jego członkostwo w organizacji i bieżąca rola. Degradacja, dezaktywacja albo „wyloguj mnie wszędzie” działa przy następnym wywołaniu agenta, a nie dopiero przy wygaśnięciu poświadczenia.",
-      "token": "Token jest nieprzezroczysty, z prefiksem <code>nag1_</code>, przechowywany wyłącznie jako skrót SHA-256. Połączenie, które się odświeża, trwa, dopóki nie zostanie cofnięte albo przez 90 dni nieużywane; połączenie, które się nie odświeża, trwa do zakończenia logowania osoby zatwierdzającej. Jest odrzucany z konkretnym <code>403</code> na każdej trasie poza punktem końcowym MCP — przedstawienie go gdzie indziej nie jest częściowym sukcesem, który należy ponowić; to właśnie sprawia, że „użyczyłem agentowi moich tablic” nie znaczy „użyczyłem mu swojego konta”."
-    },
-    "connect": {
-      "heading": "Dwa sposoby połączenia",
-      "browser": "Aplikacja, która potrafi otworzyć przeglądarkę — ChatGPT, Claude, Claude Code, Codex — używa profilu autoryzacji MCP: OAuth 2.1 z PKCE (S256), dynamiczną rejestracją klienta pod <code>POST /mcp/oauth/register</code>, tokenami odświeżania i wskaźnikami zasobów. Aplikacja kieruje osobę do <code>/settings/security</code>, ona wybiera, co może robić i do których swoich zespołów sięga, a przeglądarka wraca do aplikacji z kodem. Jej token dostępu jest ważny godzinę i jest odświeżany, a każdy token odświeżania działa jednorazowo; połączenie trwa, dopóki nie zostanie cofnięte albo przez 90 dni nieużywane.",
-      "device": "Agent wiersza poleceń nie kontroluje przeglądarki i nie może hostować adresu zwrotnego, więc paruje się zamiast tego przez grant urządzenia (RFC 8628).",
-      "steps": [
-        "Agent wywołuje <code>POST /mcp/auth/device</code> z <code>clientName</code> i <code>scopes</code>, których chce. Dostaje z powrotem <code>device_code</code>, krótki <code>user_code</code>, <code>verification_uri</code> oraz <code>verification_uri_complete</code> z już wpisanym kodem w zapytaniu, a także <code>interval</code> odpytywania i <code>expires_in</code>. Wypisuje URI.",
-        "Osoba otwiera ten URI, będąc zalogowaną, pod <code>/settings/security</code>. Widzi, który agent pyta, na czyje konto miałby działać, do kiedy i dokładnie, co mógłby robić — i wybiera <strong>Zezwól</strong> albo <strong>Nie zezwalaj</strong>.",
-        "Agent odpytuje <code>POST /mcp/auth/token</code> z <code>deviceCode</code>, respektując <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> i <code>access_denied</code>. Po sukcesie otrzymuje <code>{ access_token, token_type, scope, expires_at }</code>. Agent, który zaczął z <code>\"refresh\": true</code>, otrzymuje też <code>refresh_token</code> i <code>expires_in</code>, odświeża na tej samej trasie i zachowuje połączenie, dopóki jest używane."
-      ],
-      "humanStep": "W obu przypadkach jest krok człowieka, bo poświadczenie dziedziczy uprawnienia osoby, więc ktoś musi wybrać, by je użyczyć. Nic tu nie tworzy dostępu z niczego. Łączenie można też wyłączyć dla całej organizacji pod <code>/admin/security?tab=programs</code>, a ta odpowiedź jest sprawdzana, gdy ktoś zezwala na połączenie, a nie wtedy, gdy agent je rozpoczyna."
-    },
-    "discovery": {
-      "heading": "Wykrywanie",
-      "chain": "Nieuwierzytelnione <code>POST /mcp</code> odpowiada <code>401</code> z nagłówkiem <code>WWW-Authenticate</code> wskazującym na <code>/.well-known/oauth-protected-resource</code> (RFC 9728), które wymienia ten origin jako serwer autoryzacji; jego metadane pod <code>/.well-known/oauth-authorization-server</code> (RFC 8414) wymieniają punkty końcowe rejestracji, autoryzacji, tokenu i unieważniania. Ten łańcuch to wszystko, czego klient potrzebuje, gdy ma już adres. Aby znaleźć adres na podstawie domeny, agent czyta <code>/.well-known/ai-catalog.json</code>, który wskazuje Kartę Serwera pod <code>/mcp/server-card</code> (MCP Server Cards, SEP-2127). Punkty końcowe grantu urządzenia są wymienione w dokumencie zasobu chronionego pod <code>x-nessie-device-authorization</code>.",
-      "alias": "Wdrożenie może też odpowiadać pod drugim, krótszym adresem: <code>https://nessie.works/mcp</code> w Nessie Cloud jest przekazywany do API, a klient, który tędy przyszedł, dostaje z powrotem ten adres jako zasób, podczas gdy logowanie pozostaje pod API. Przekierowanie nie wystarczyłoby, bo klient odrzuca metadane wskazujące inny adres niż ten, który mu podano. Operator wymienia te originy w <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
-    },
-    "scopes": {
-      "heading": "Zakresy i narzędzia",
-      "intro": "Dodaj zespół w sekcji Ustawienia → Bezpieczeństwo → Nessie MCP. Wszystkie moje zespoły obejmują też te, do których dołączysz później. <code>nessie_team_list</code> wyświetla zespoły, a <code>nessie_team_target</code> zwraca adres i <code>teamId</code> wybranego zespołu.",
-      "scopeHeader": "Zakres",
-      "reachesHeader": "Sięga do",
-      "rows": {
-        "boardsRead": "Projektów, tablic i zgłoszeń wraz z ich komentarzami, plikami, etykietami, typami i listami kontrolnymi",
-        "boardsWrite": "Tworzenia, edycji i przenoszenia zgłoszeń oraz wszystkiego, co na nich jest. Możesz też trwale usunąć zgłoszenie w Nessie.",
-        "documentsRead": "Przestrzeni wiedzy, dokumentów i spreadsheetów. Poproś o tabele projektu lub zakres komórek arkusza kalkulacyjnego.",
-        "documentsWrite": "Pisania i edycji dokumentów oraz proszenia o opublikowanie jednego z nich",
-        "clientsRead": "Skrzynki klienta, kontaktów, list kontaktów, newsletterów i formularzy kontaktowych",
-        "clientsWrite": "Notatek, przejmowania, przydzielania i zamykania rozmów, list kontaktów oraz przygotowywania newsletterów",
-        "clientsSend": "Wszystkiego, co otrzymuje klient: odpowiedzi, pierwszego e-maila albo SMS-a. Nigdy nie jest zaznaczane, dopóki osoba tego nie zaznaczy",
-        "websiteTools": "Narzędzia stron zarejestrowanej witryny twojego zespołu, obsługiwane w przeglądarce hostowanej, którą możesz kontrolować. Nigdy nie jest zaznaczane, dopóki osoba tego nie zaznaczy",
-        "agentsRead": "Agentów, które widzisz, sposób konfiguracji każdego z nich i podagentów, którym przekazuje pracę",
-        "agentsWrite": "Tworzenia agentów, zmiany ich instrukcji i poziomu modelu oraz przydzielania im podagentów. Nigdy nie jest zaznaczane, dopóki osoba tego nie zaznaczy",
-        "calendarRead": "Kalendarza zespołu w zakresie, jaki każda osoba udostępnia, terminów, w których wszyscy są wolni razem, oraz twoich godzin pracy i nieobecności",
-        "calendarWrite": "Twoich godzin pracy, nieobecności i tego, co zespół widzi z twojego kalendarza, oraz planowania spotkań w twoim kalendarzu wraz z zapraszaniem gości. Nigdy nie jest zaznaczane, dopóki osoba tego nie zaznaczy"
-      },
-      "missingScope": "Wywołanie bez zakresu, którego potrzebuje, wraca jako wynik narzędzia wskazujący zakres do zażądania, a nie jako błąd transportu, dzięki czemu model może zgłosić coś użytecznego zamiast ponawiać w ścianę.",
-      "trackers": "Nie ma osobnej rodziny narzędzi dla zewnętrznych trackerów. Tablica jest tablicą niezależnie od tego, czy jej zadania powstały w Nessie, czy są odzwierciedlane z Linear, Jira, GitHub lub Trello, więc jeden zestaw narzędzi obejmuje oba, a każde zadanie mówi, skąd pochodzi. Różni się zapis: tablica odzwierciedlona ze źródła tylko do odczytu odrzuca zapis słowami, mówiąc agentowi, że zgłoszenie należy do innego systemu i ponawianie nic nie da."
-    },
-    "publishing": {
-      "heading": "Publikacja dokumentu to zatwierdzenie, nigdy zakres",
-      "rule": "Agenci piszą szkice; publikuje osoba. Ta zasada jest egzekwowana dla agentów Nessie przez odmowę aktorowi-agentowi wprost — ale sparowane poświadczenie rozwiązuje się jako <em>osoba</em>, więc ta odmowa nie może go złapać. Bramka musi być gdzie indziej.",
-      "approval": "Dlatego <code>nessie_doc_publish</code> nie publikuje. Otwiera zatwierdzenie <code>knowledge.page.publish</code> — to samo, które otwiera agent Nessie — i zwraca <code>{ status: \"awaiting_approval\", approvalId }</code>. Odpytywanie zwraca to samo żądanie zamiast otwierać drugie. Decyzja zapada tak jak każda inna decyzja o publikacji w Nessie: przez osobę, o tym dokumencie, w chwili, gdy on istnieje.",
-      "noScope": "<strong>Celowo nie ma zakresu publikacji.</strong> Kiedyś był — zaznaczenie przy parowaniu, że ten agent może publikować — i został wycofany. Rozstrzygał raz na dziewięćdziesiąt dni pytanie, które produkt zadaje wszędzie indziej dla każdego dokumentu, i rozstrzygał je przed powstaniem dokumentu, więc osoba zaznaczająca nie mogła wiedzieć, na publikację czego się zgadza. <code>nessie_doc_publish</code> wymaga <code>documents_write</code>, bo pytanie nie jest darmowe — czyta stronę i stawia decyzję przed kimś — ale ten zakres niczego nie przyznaje w kwestii publikacji.",
-      "identities": "Na żądaniu rejestrowane są dwie tożsamości i to rozróżnienie jest istotne. <strong>Żądającym jest poświadczenie</strong>, nigdy człowiek, w imieniu którego działa. <strong>Wymaganym zatwierdzającym jest ten człowiek</strong> i tylko on może odpowiedzieć. Gdyby żądanie wskazywało osobę jako żądającego, reguła zabraniająca komukolwiek zatwierdzać własne żądanie wykluczyłaby jedyną osobę uprawnioną do decyzji."
-    },
-    "revoking": {
-      "heading": "Przeglądanie i unieważnianie tego, co jest sparowane",
-      "list": "Sparowane agenty danej osoby są wymienione pod <code>/settings/security</code>, z etykietą i kontrolką unieważnienia przy każdym. Właściciel lub administrator organizacji widzi każde poświadczenie w organizacji pod <code>/admin/security?tab=programs</code> — jak każde się nazywa, co może robić, czy jest aktywne i czyje konto pożycza — i może unieważnić dowolne z nich. Osobista lista pozostaje tylko dla samego zainteresowanego: lista aktywnych poświadczeń to lista punktów zaczepienia, a nie ogólna lektura.",
-      "audit": "Zapisy wykonane przez poświadczenie są przypisywane pożyczającemu je człowiekowi i niosą identyfikator poświadczenia w metadanych audytu, więc dziennik potrafi odróżnić własną edycję osoby od tej, którą wykonał za nią jej agent."
-    },
-    "gaps": {
-      "heading": "Czego jeszcze nie ma",
-      "intro": "Mówimy to wprost, bo luka między możliwościami protokołu a możliwościami danego serwera to miejsce, w którym dokumentacja zwykle kłamie:",
-      "items": [
-        "Czat, kanały, uruchomienia i zarządzanie agentami nie są udostępniane przez MCP.",
-        "Program przygotowuje newsletter, a wysyła go osoba: nic nie wysyła, nie planuje ani nie usuwa kampanii, a sam e-mail pisze się w kreatorze.",
-        "Łączenie i scalanie kontaktów, zmiany schematu CRM, importy i konfiguracja kanałów pozostają po stronie osoby w przeglądarce.",
-        "Przełącznik łączenia jest ustawieniem na poziomie organizacji. Nadpisania na poziomie zespołu i osobiste nie są czymś, co zespół lub osoba może dziś ustawić."
-      ]
     }
   },
   "officialConnectors": {
@@ -397,6 +343,77 @@
     "stripeApi": {
       "heading": "Stripe",
       "body": "W aplikacjach otwórz Stripe i dodaj klucz z ograniczeniami. Aby utworzyć go w Stripe, otwórz <strong>Developers → API keys → Create secret key</strong>, wybierz <strong>Sharing with a third-party service</strong> i ustaw jego uprawnienia. Nessie poprosi o zatwierdzenie każdej zmiany, w tym zwrotu środków. Z kluczem produkcyjnym Nessie tylko odczytuje dane, więc do zmian używaj klucza środowiska testowego."
+    }
+  },
+  "inbound": {
+    "heading": "Podłączanie zewnętrznego agenta do Nessie",
+    "intro": "Drugi kierunek. Nessie uruchamia własny serwer MCP pod <code>POST /mcp</code>, przez strumieniowy HTTP, i jest bezstanowy: każde wywołanie niesie własne poświadczenie i samo ustala swojego aktora, więc nie ma sesji, do której mógłby przypiąć się klient do jednej repliki. ChatGPT, Claude, Claude Code, Codex lub agent na czyimś laptopie mogą pracować z twoimi tablicami, dokumentami i klientami z poziomu dowolnego narzędzia, którego ta osoba już używa. Instrukcje krok po kroku dla każdej aplikacji znajdziesz w <connect>Połącz ChatGPT, Claude i inne aplikacje AI</connect>.",
+    "credential": {
+      "heading": "Czym naprawdę jest sparowane poświadczenie",
+      "intro": "To część, którą trzeba zrozumieć dobrze, bo oczywisty model mentalny — klucz API z dołączonymi uprawnieniami — jest błędny.",
+      "notIdentity": "<strong>Sparowane poświadczenie nigdy nie jest tożsamością.</strong> Nazywa człowieka, a każde wywołanie narzędzia działa jako ten człowiek, wobec tych samych funkcji serwisowych, które wywołują trasy HTTP. Agent nie może więc sięgnąć po nic, po co osoba, która go użyczyła, nie mogłaby sięgnąć, klikając. Zakresy mogą tylko zawężać ten zasięg; nie istnieje zakres, który by go poszerzał.",
+      "liveness": "Żywotność jest odczytywana ponownie przy każdym pojedynczym wywołaniu, nigdy nie jest brana z tokenu: unieważnienie, wygaśnięcie, wersja tokenu użytkownika, jego członkostwo w organizacji i bieżąca rola. Degradacja, dezaktywacja albo „wyloguj mnie wszędzie” działa przy następnym wywołaniu agenta, a nie dopiero przy wygaśnięciu poświadczenia.",
+      "token": "Token jest nieprzezroczysty, z prefiksem <code>nag1_</code>, przechowywany wyłącznie jako skrót SHA-256. Połączenie, które się odświeża, trwa, dopóki nie zostanie cofnięte albo przez 90 dni nieużywane; połączenie, które się nie odświeża, trwa do zakończenia logowania osoby zatwierdzającej. Jest odrzucany z konkretnym <code>403</code> na każdej trasie poza punktem końcowym MCP — przedstawienie go gdzie indziej nie jest częściowym sukcesem, który należy ponowić; to właśnie sprawia, że „użyczyłem agentowi moich tablic” nie znaczy „użyczyłem mu swojego konta”."
+    },
+    "connect": {
+      "heading": "Dwa sposoby połączenia",
+      "browser": "Aplikacja, która potrafi otworzyć przeglądarkę — ChatGPT, Claude, Claude Code, Codex — używa profilu autoryzacji MCP: OAuth 2.1 z PKCE (S256), dynamiczną rejestracją klienta pod <code>POST /mcp/oauth/register</code>, tokenami odświeżania i wskaźnikami zasobów. Aplikacja kieruje osobę do <code>/settings/security</code>, ona wybiera, co może robić i do których swoich zespołów sięga, a przeglądarka wraca do aplikacji z kodem. Jej token dostępu jest ważny godzinę i jest odświeżany, a każdy token odświeżania działa jednorazowo; połączenie trwa, dopóki nie zostanie cofnięte albo przez 90 dni nieużywane.",
+      "device": "Agent wiersza poleceń nie kontroluje przeglądarki i nie może hostować adresu zwrotnego, więc paruje się zamiast tego przez grant urządzenia (RFC 8628).",
+      "steps": [
+        "Agent wywołuje <code>POST /mcp/auth/device</code> z <code>clientName</code> i <code>scopes</code>, których chce. Dostaje z powrotem <code>device_code</code>, krótki <code>user_code</code>, <code>verification_uri</code> oraz <code>verification_uri_complete</code> z już wpisanym kodem w zapytaniu, a także <code>interval</code> odpytywania i <code>expires_in</code>. Wypisuje URI.",
+        "Osoba otwiera ten URI, będąc zalogowaną, pod <code>/settings/security</code>. Widzi, który agent pyta, na czyje konto miałby działać, do kiedy i dokładnie, co mógłby robić — i wybiera <strong>Zezwól</strong> albo <strong>Nie zezwalaj</strong>.",
+        "Agent odpytuje <code>POST /mcp/auth/token</code> z <code>deviceCode</code>, respektując <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> i <code>access_denied</code>. Po sukcesie otrzymuje <code>{ access_token, token_type, scope, expires_at }</code>. Agent, który zaczął z <code>\"refresh\": true</code>, otrzymuje też <code>refresh_token</code> i <code>expires_in</code>, odświeża na tej samej trasie i zachowuje połączenie, dopóki jest używane."
+      ],
+      "humanStep": "W obu przypadkach jest krok człowieka, bo poświadczenie dziedziczy uprawnienia osoby, więc ktoś musi wybrać, by je użyczyć. Nic tu nie tworzy dostępu z niczego. Łączenie można też wyłączyć dla całej organizacji pod <code>/admin/security?tab=programs</code>, a ta odpowiedź jest sprawdzana, gdy ktoś zezwala na połączenie, a nie wtedy, gdy agent je rozpoczyna."
+    },
+    "discovery": {
+      "heading": "Wykrywanie",
+      "chain": "Nieuwierzytelnione <code>POST /mcp</code> odpowiada <code>401</code> z nagłówkiem <code>WWW-Authenticate</code> wskazującym na <code>/.well-known/oauth-protected-resource</code> (RFC 9728), które wymienia ten origin jako serwer autoryzacji; jego metadane pod <code>/.well-known/oauth-authorization-server</code> (RFC 8414) wymieniają punkty końcowe rejestracji, autoryzacji, tokenu i unieważniania. Ten łańcuch to wszystko, czego klient potrzebuje, gdy ma już adres. Aby znaleźć adres na podstawie domeny, agent czyta <code>/.well-known/ai-catalog.json</code>, który wskazuje Kartę Serwera pod <code>/mcp/server-card</code> (MCP Server Cards, SEP-2127). Punkty końcowe grantu urządzenia są wymienione w dokumencie zasobu chronionego pod <code>x-nessie-device-authorization</code>.",
+      "alias": "Wdrożenie może też odpowiadać pod drugim, krótszym adresem: <code>https://nessie.works/mcp</code> w Nessie Cloud jest przekazywany do API, a klient, który tędy przyszedł, dostaje z powrotem ten adres jako zasób, podczas gdy logowanie pozostaje pod API. Przekierowanie nie wystarczyłoby, bo klient odrzuca metadane wskazujące inny adres niż ten, który mu podano. Operator wymienia te originy w <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
+    },
+    "scopes": {
+      "heading": "Zakresy i narzędzia",
+      "intro": "Użyj <strong>Your settings › Security › Nessie MCP</strong>, aby przejrzeć dostęp programu i dodać swój aktualny zespół. <strong>Wszystkie moje zespoły</strong> obejmuje zespoły, do których dołączysz później. Użyj <code>nessie_team_list</code>, aby zobaczyć połączone zespoły, i <code>nessie_team_target</code>, aby wyszukać zespół.",
+      "scopeHeader": "Zakres",
+      "reachesHeader": "Sięga do",
+      "rows": {
+        "boardsRead": "Projektów, tablic i zgłoszeń wraz z ich komentarzami, plikami, etykietami, typami i listami kontrolnymi",
+        "boardsWrite": "Tworzenia, edycji i przenoszenia zgłoszeń oraz wszystkiego, co na nich jest. Możesz też trwale usunąć zgłoszenie w Nessie.",
+        "documentsRead": "Przestrzeni wiedzy, dokumentów i spreadsheetów. Poproś o tabele projektu lub zakres komórek arkusza kalkulacyjnego.",
+        "documentsWrite": "Pisania i edycji dokumentów oraz proszenia o opublikowanie jednego z nich",
+        "clientsRead": "Skrzynki klienta, kontaktów, list kontaktów, newsletterów i formularzy kontaktowych",
+        "clientsWrite": "Notatek, przejmowania, przydzielania i zamykania rozmów, list kontaktów oraz przygotowywania newsletterów",
+        "clientsSend": "Wszystkiego, co otrzymuje klient: odpowiedzi, pierwszego e-maila albo SMS-a. Nigdy nie jest zaznaczane, dopóki osoba tego nie zaznaczy",
+        "websiteTools": "Narzędzia stron zarejestrowanej witryny twojego zespołu, obsługiwane w przeglądarce hostowanej, którą możesz kontrolować. Nigdy nie jest zaznaczane, dopóki osoba tego nie zaznaczy",
+        "agentsRead": "Agentów, które widzisz, sposób konfiguracji każdego z nich i podagentów, którym przekazuje pracę",
+        "agentsWrite": "Tworzenia agentów, zmiany ich instrukcji i poziomu modelu oraz przydzielania im podagentów. Nigdy nie jest zaznaczane, dopóki osoba tego nie zaznaczy",
+        "calendarRead": "Kalendarza zespołu w zakresie, jaki każda osoba udostępnia, terminów, w których wszyscy są wolni razem, oraz twoich godzin pracy i nieobecności",
+        "calendarWrite": "Twoich godzin pracy, nieobecności i tego, co zespół widzi z twojego kalendarza, oraz planowania spotkań w twoim kalendarzu wraz z zapraszaniem gości. Nigdy nie jest zaznaczane, dopóki osoba tego nie zaznaczy"
+      },
+      "missingScope": "Wywołanie bez zakresu, którego potrzebuje, wraca jako wynik narzędzia wskazujący zakres do zażądania, a nie jako błąd transportu, dzięki czemu model może zgłosić coś użytecznego zamiast ponawiać w ścianę.",
+      "trackers": "Nie ma osobnej rodziny narzędzi dla zewnętrznych trackerów. Tablica jest tablicą niezależnie od tego, czy jej zadania powstały w Nessie, czy są odzwierciedlane z Linear, Jira, GitHub lub Trello, więc jeden zestaw narzędzi obejmuje oba, a każde zadanie mówi, skąd pochodzi. Różni się zapis: tablica odzwierciedlona ze źródła tylko do odczytu odrzuca zapis słowami, mówiąc agentowi, że zgłoszenie należy do innego systemu i ponawianie nic nie da."
+    },
+    "publishing": {
+      "heading": "Publikacja dokumentu to zatwierdzenie, nigdy zakres",
+      "rule": "Agenci piszą szkice; publikuje osoba. Ta zasada jest egzekwowana dla agentów Nessie przez odmowę aktorowi-agentowi wprost — ale sparowane poświadczenie rozwiązuje się jako <em>osoba</em>, więc ta odmowa nie może go złapać. Bramka musi być gdzie indziej.",
+      "approval": "Dlatego <code>nessie_doc_publish</code> nie publikuje. Otwiera zatwierdzenie <code>knowledge.page.publish</code> — to samo, które otwiera agent Nessie — i zwraca <code>{ status: \"awaiting_approval\", approvalId }</code>. Odpytywanie zwraca to samo żądanie zamiast otwierać drugie. Decyzja zapada tak jak każda inna decyzja o publikacji w Nessie: przez osobę, o tym dokumencie, w chwili, gdy on istnieje.",
+      "noScope": "<strong>Celowo nie ma zakresu publikacji.</strong> Kiedyś był — zaznaczenie przy parowaniu, że ten agent może publikować — i został wycofany. Rozstrzygał raz na dziewięćdziesiąt dni pytanie, które produkt zadaje wszędzie indziej dla każdego dokumentu, i rozstrzygał je przed powstaniem dokumentu, więc osoba zaznaczająca nie mogła wiedzieć, na publikację czego się zgadza. <code>nessie_doc_publish</code> wymaga <code>documents_write</code>, bo pytanie nie jest darmowe — czyta stronę i stawia decyzję przed kimś — ale ten zakres niczego nie przyznaje w kwestii publikacji.",
+      "identities": "Na żądaniu rejestrowane są dwie tożsamości i to rozróżnienie jest istotne. <strong>Żądającym jest poświadczenie</strong>, nigdy człowiek, w imieniu którego działa. <strong>Wymaganym zatwierdzającym jest ten człowiek</strong> i tylko on może odpowiedzieć. Gdyby żądanie wskazywało osobę jako żądającego, reguła zabraniająca komukolwiek zatwierdzać własne żądanie wykluczyłaby jedyną osobę uprawnioną do decyzji."
+    },
+    "revoking": {
+      "heading": "Przeglądanie i unieważnianie tego, co jest sparowane",
+      "list": "Otwórz <strong>Your settings › Security › Nessie MCP</strong>, aby wyświetlić i cofnąć własne połączenia. Właściciele i administratorzy organizacji mogą wyświetlić i cofnąć połączenia organizacji w <strong>Admin › Security › Nessie MCP</strong>.",
+      "audit": "Zapisy wykonane przez poświadczenie są przypisywane pożyczającemu je człowiekowi i niosą identyfikator poświadczenia w metadanych audytu, więc dziennik potrafi odróżnić własną edycję osoby od tej, którą wykonał za nią jej agent."
+    },
+    "gaps": {
+      "heading": "Czego jeszcze nie ma",
+      "intro": "Mówimy to wprost, bo luka między możliwościami protokołu a możliwościami danego serwera to miejsce, w którym dokumentacja zwykle kłamie:",
+      "items": [
+        "Użyj Nessie, aby zarządzać kanałami i ich ustawieniami.",
+        "Program przygotowuje newsletter, a wysyła go osoba: nic nie wysyła, nie planuje ani nie usuwa kampanii, a sam e-mail pisze się w kreatorze.",
+        "Łączenie i scalanie kontaktów, zmiany schematu CRM, importy i konfiguracja kanałów pozostają po stronie osoby w przeglądarce.",
+        "Przełącznik łączenia jest ustawieniem na poziomie organizacji. Nadpisania na poziomie zespołu i osobiste nie są czymś, co zespół lub osoba może dziś ustawić."
+      ]
     }
   }
 }

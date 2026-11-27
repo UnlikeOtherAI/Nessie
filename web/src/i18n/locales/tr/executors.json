@@ -1,9 +1,9 @@
 {
   "what": {
     "heading": "Nessie Computer nedir",
-    "agentHasNoComputer": "Nessie’deki bir ajanın bilgisayarı yoktur. Nessie’de olanı okuyabilir, insanlarla konuşabilir ve bağlı araçları ağ üzerinden çağırabilir; ancak bir dizüstü bilgisayardaki bir dosyayı açamaz, bir komut çalıştıramaz ya da yalnızca birinin oturumunun arkasında var olan bir sayfaya bakamaz. Nessie Computer, üzerinde çalışması için ona bir makine vermenin yoludur.",
-    "daemon": "Nessie Computer, kontrol ettiğiniz bir bilgisayara kurduğunuz küçük bir uygulamadır. Nessie örneğinize dışarı doğru bağlanır, makinenin hangisi olduğunu asla ana makineden ayrılmayan bir anahtarla kanıtlar ve ardından sabit, adlandırılmış bir işlem kümesi sunar — başka hiçbir şey. İş, tek tek imzalı komutlar olarak gelir; sonuçlar sınırlı, yapılandırılmış makbuzlar olarak döner. Makine, Nessie’den gelen hiçbir gelen bağlantıyı kabul etmez.",
-    "isNot": "Nessie Computer’ın <strong>ne olmadığını</strong> kesin olarak belirtmekte fayda var; çünkü uzaktan erişim araçlarının çoğu bunlardan biridir ve Nessie Computer bilerek bunların hiçbiri değildir. SSH yoktur, ortak bir uzak kabuk yoktur, zaten açık bir terminal çoklayıcısına bağlanma yoktur, bulut tarafında standart girdi yoktur ve genel bir yerel ağ vekili yoktur. Bir MCP sunucusu değildir; bir konteyner ya da bulut çalıştırma ortamı da değildir — Nessie bunlara zaten sahiptir ve bunlar başka şeylerdir. Bir bilgisayar, kapalı bir işlem listesi olan, yetenek taşıyan bir uç noktadır ve yüzeyin tamamı bu listedir.",
+    "agentHasNoComputer": "Nessie Computer lets ajanlar siz approve use folders, programs ve AI siz make kullanılabilir üzerinde bir computer siz control.",
+    "daemon": "Install it üzerinde machine that will do çalışma ve connect it içiçinde sizin Nessie ekip. The app connects out içiçinde Nessie over internet.",
+    "isNot": "You decide what ekip ebilir use üzerinde that machine. başlat ile folders ve programs needed for çalışma.",
     "development": "Bir bilgisayara kodlama işi vermek için — bir ajanın aldığı görevler ve Dev’de izleyip yanıtladığınız Claude Code ve Codex oturumları — bkz. <development>Geliştirme</development>. Ajanlarınızın oradan yapay zekâyı kullanmasını — Codex, Claude Code ya da barındırdığınız bir model — sağlamak için bkz. <localModels>kendi bilgisayarlarınızdaki yapay zekâ modelleri</localModels>.",
     "owner": {
       "heading": "Bir bilgisayarı kim kullanabilir",
@@ -16,7 +16,7 @@
       "rows": [
         {
           "scope": "Sahip",
-          "invoke": "Kullanır, yönetir ve üzerindeki kodlama oturumlarını yanıtlar ve kapatır. Üzerindeki her oturum bu kişi adına çalışır.",
+          "invoke": "Uses it, manages it, ve answers ve closes its coding sessions. çalışma uses hesap ve permissions set üzerinde computer.",
           "manage": "Bilgisayarı bağlamak. Sahiplik başka birine geçmez."
         },
         {
@@ -49,7 +49,7 @@
     "yes": "Evet",
     "no": "Hayır",
     "rows": {
-      "fileRead": "Eşleştirme sırasında seçilen tek çalışma alanı kökünün altındaki dosyaları listeler ve okur.",
+      "fileRead": "List ve read dosyalar içinde folders paylaşılan ile selected ekip.",
       "fileWrite": "O çalışma alanının yazma üzerine kopyalama (copy-on-write) taslağına yazar. Gerçek kökü yazmak için asla açmaz.",
       "review": "Taslağın neleri değiştirdiğini bildirir — göreli yollar, tür ve bayt sayısıyla en fazla 100 yol, ayrıca bir manifesto özeti. Dosya içeriği taşımaz.",
       "stop": "Bu çalıştırmanın sahip olduğu oturumu sonlandırır.",
@@ -66,14 +66,14 @@
     "heading": "Nasıl çalışır",
     "outbound": {
       "heading": "Bağlantı her zaman dışa doğrudur",
-      "body": "Nessie Computer, Nessie API’nize dışa doğru HTTPS ve WSS bağlantıları kurar; başka hiçbir yere değil. Nessie hiçbir zaman bir dizüstü bilgisayarı aramaz, onun için bir adres tutmaz ve herhangi bir katalog uç noktasını bir makine taşıması olarak görmez. Bu nedenle ev ağından, NAT arkasından, kurumsal bir VPN üzerinden, bağlantı noktası yönlendirmesi ve gelen bir güvenlik duvarı kuralı olmadan çalışır — ve Nessie Computer’dan çıkmak, tam ve anında bir bağlantı kesmedir.",
+      "body": "Nessie Computer connects içiçinde sizin Nessie server. İçiçinde that connection, siz ebilir leave inbound firewall ports closed ve use computer behind bir home router veya üzerinde bir company VPN that allows erişim içiçinde Nessie.",
       "https": "API kökü HTTPS olmalıdır. Tek istisna, Nessie’yi kendi makinesinde çalıştıran kişiler için kendi ortam değişkeni arkasındaki bir loopback adresidir; hiçbir olağan bayrak bir üretim kökünü düz HTTP’ye çevirmez."
     },
     "pairing": {
       "heading": "Bağlanmak bir makineyi kanıtlar, bir kişi onaylar",
       "twoSided": "Bağlanmak iki taraflı bir kanıttır. Nessie Computer, Nessie’den on dakika geçerli ve bir kez çalışan sekiz haneli bir eşleştirme kodu ister; Nessie yalnızca o denemeyi bulmak için gereken şeyi saklar. Kodun süresinin dolması, önceden eşleştirilmiş bir bilgisayarın bağlantısını kesmez.",
       "machine": "Makinede Nessie Computer bir Ed25519 anahtar çifti üretir, bunu yalnızca sahibinin erişebildiği, işletim sistemince korunan depolamada tutar ve herhangi bir ağ çağrısı yapmadan <em>önce</em> tam imzalı isteği diske yazar — böylece kaybolan bir yanıt, sessizce iki kez bağlanmak yerine aynı hazırlanmış anahtarla yeniden denenebilir. Nessie, ortak anahtarı ve parmak izini saklar. Özel anahtarı asla saklamaz.",
-      "confirm": "Oturum açmış bir kişi, kodu Nessie’ye girer ya da uygulamanın kendi bağlantısını izler. Nessie ona bilgisayarın adını ve sistemini gösterir ve <strong>Bağlan</strong>’ı sorar; o basıştan önce hiçbir şey iddia edilmez. Bağlanma, sohbet metninden ya da bir terminal dökümünden asla tamamlanamaz: web ya da masaüstü arayüzünde kasıtlı bir insan eylemi gerektirir.",
+      "confirm": "Açın <strong>Ekleyin bir computer</strong> içinde <strong>Computers</strong>, veya follow <strong>Açın Nessie içiçinde finish</strong> şuradan app. Enter code ve check computer ve ekip shown before connecting.",
       "lostKey": "Anahtarını kaybeden bir makine, kaydını geri alamaz. Bağlantısı kesilir ve yeni bir bilgisayar olarak yeniden bağlanır. Anahtar döndürme ise buna karşılık, hem eski hem yeni anahtarla imzalanmış tek bir işlemdir."
     },
     "descriptor": {
@@ -129,7 +129,7 @@
   },
   "install": {
     "heading": "Nessie Computer’ı kurmak ve bir ekip bağlamak",
-    "summary": "Mac CLI’yi Homebrew ile, Mac uygulamalarını Homebrew cask’leriyle, Linux CLI’yi APT ya da DNF ile ya da Windows için Nessie Computer’ı WinGet ile kurun. Bağlı her ekibin, bilgisayarda saklanan kendi izinleri vardır. Nessie erişimi ekip içinde denetler; yerel kaynakları değiştiremez.",
+    "summary": "Download Nessie Computer for Apple silicon Mac veya x64 Windows, veya use x64 Debian veya Fedora packages. Her connected ekip has its own local ayarlar. Kullanın Nessie içiçinde yönet who ebilir use computer, ve Nessie Computer içiçinde yönet which local resources they ebilir use.",
     "guide": "<setup>kurulum rehberi</setup>, tam komutları, sekiz haneli kod akışını, yerel ayarları, başlatmayı, güncellemeleri ve kaldırmayı içerir.",
     "proven": {
       "heading": "Her platform gerçekte ne kadar kanıtlandı",
@@ -139,8 +139,8 @@
   "security": {
     "heading": "Güvenlik ve kısıtlama",
     "root": {
-      "heading": "Tek bir çalışma alanı kökü ve yolu makinede kalır",
-      "selection": "Eşleştirme, tam olarak bir kanonik çalışma alanı kökü seçer: bir klasör kümesi değil, tek bir dizin ve asla en yakın ortak üst dizini değil. Nessie’ye kökün temel adı bildirilir; böylece kişi arayüzde sınırı tanıyabilir. Tam yol, yalnızca sahibinin erişebildiği makine durumunda kalır ve asla yüklenmez. Kökü değiştirmek mümkündür, ama yalnızca her yerel taslak ve korumalı alan kaldırıldıktan sonra yapılır ve diğer her ilke değişikliğiyle aynı insan incelemesinden geçen yeni bir tanımlayıcı revizyonu üretir. Sessizce bir üst dizine genişletilemez.",
+      "heading": "Folders siz share şuradan computer",
+      "selection": "In Nessie Computer, choose ekip ve open <strong>erişim</strong> › <strong>Folders</strong>. Share only folders ekip needs. Sandboxed commands, coding sessions ve sandboxed browser require exactly one folder.",
       "paths": "Dosya işlemleri yalnızca göreli yolları kabul eder. Geçişleri ve her sembolik bağlantı bileşenini reddeder, yapılandırılmış kökün hâlâ sıradan bir dizin olduğunu yeniden denetler ve hiçbir ana makine yolu içermeyen sınırlı yapılandırılmış sonuçlar döndürür."
     },
     "writes": {
@@ -167,7 +167,7 @@
       "immediate": "Ajan erişimi ve paylaşım, sayfanın kendisinde hemen geçerli olur; onay devamı, parola isteği ya da yeni bir kimlik doğrulama adımı yoktur. Bilgisayarın <strong>Ajanlar</strong> sekmesinde bir yönetici, bir ajanın makineye erişimini doğrudan açar ya da kapatır; <strong>Kişiler</strong> sekmesinde ise bir kişiye Kullanabilir ya da Yönetici verir ya da kullanımı bir projeye ya da mevcut ekipteki herkese aynı şekilde genişletir. Yalnızca kendi asistan sohbetinizde — asla paylaşılan bir kanalda, zamanlanmış bir işte ya da başka bir ajanın çalıştırmasında değil — asistan bunun yerine bir ajan erişimi ya da atama değişikliği hazırlayabilir; bu, o sohbette bir onay kartı gönderir. Üzerindeki İzin ver düğmesine basana kadar hiçbir şey değişmez ve sohbet metni asla bir onay değildir.",
       "password": "İki değişiklik, onayın olduğu anda hâlâ mevcut parolanızı yeniden girmenizi gerektirir: bir kişiye, bir ajan yerine makineyi veren asistan tarafından hazırlanmış bir atama; ve meslektaşlarının sahibi gibi bilgisayarda komut başlatmasına izin veren kalıcı bir ilke — gözetimsiz görev işi ilkesi. Bağlantıyı kesmek ya da bir makineyi kaldırmak bilerek hiçbirini istemez; çünkü bir acil durdurma düğmesi, durdurduğu şeye ulaşmaktan daha zor olamaz. İncelenmiş bir taslağın yükseltilmesi her zaman ister. Denetim izi, eylemi yapan kişiyi ve asistanın katılımını ayrı ayrı kaydeder.",
       "states": "Bir bilgisayar küçük, açık bir durum kümesinden geçer:",
-      "lifecycle": "Bilgisayarın sayfasındaki <strong>Kapat ya da kaldır</strong> menüsü her yaşam döngüsü değişikliğini tutar: <strong>Şimdilik kapat</strong>, <strong>Aç</strong>, <strong>Bağlantıyı kes</strong> ve <strong>Nessie’den kaldır</strong>. Kapatmak, bilgisayarı çevrimiçi bırakır ama komut kabul etmesini durdurur; Nessie bunu <strong>Kapatıldı</strong> olarak gösterir. Sahibi, Nessie Computer’ın kendisinde de duraklatabilir; Nessie bunu o zaman <strong>Bilgisayarda duraklatıldı</strong> olarak gösterir ve orada sürdürülene kadar hiçbir şey göndermez. Bağlantıyı kesmek, kimlik bilgilerini ve bekleyen her aday tutamağını geçersiz kılar ve geri alınamaz — bağlantısı kesilen bir bilgisayar yeni bir bilgisayar olarak yeniden bağlanır. Kaldır da aynısını yapar ve ayrıca bilgisayarı listeden çıkarır; bağlantıyı kesmenin aksine, bilgisayarın durumu ne olursa olsun — tamamlanmamış ve zaten bağlantısı kesilmiş olanlar dâhil — sunulur, çünkü listeden çıkmanın tek yoludur. Boşaltma — daha fazla iş almadan önce sahip olduğu işi bitirmek — protokolde gerçek bir üçüncü durumdur ve arayüz bir bilgisayarı bu durumda gösterebilir, ancak burada hiçbir şey onu başlatmaz: yalnızca API’ye doğrudan bir çağrı başlatır. Onaylanan her erişim değişikliği ve yaşam döngüsü geçişi, boşaltma dâhil, bilgisayarın bağlantı dönemini de ilerletir; böylece bir sonraki kontrol yoklaması — en fazla bir saniye sonra — başarısız olarak kapanır ve yeniden bağlanmadan önce canlı her konuğu durdurur. İptal, makinenin yok sayabileceği bir istek değildir."
+      "lifecycle": "Açın <strong>Kapatın veya kaldır</strong> üzerinde computer’s sayfa. Kullanın <strong>Kapatın for now</strong> içiçinde durdur yeni çalışma ve <strong>Açın</strong> içiçinde resume. <strong>Disconnect</strong> ends pairing. <strong>kaldır şuradan Nessie</strong> also removes computer şuradan list. Eğer siz paused it üzerinde computer, resume it there."
     }
   },
   "operating": {
@@ -198,7 +198,7 @@
       "stopping": "Durdurmak, öldürme değil, Nessie Computer’ın sahip olduğu zarif bir yoldur. Bir sonlandırma sinyali alır, her konuk oturumunu durdurur, kiralamasını bırakır ve çıkar. Linux’ta birim, on saniyelik bir kapatma bütçesi için on beş saniye bekler ve yakalanamayan bir öldürme işlemine asla yükseltmez — çünkü kapatma sırasında öldürülen bir süreç, bir mikro sanal makineyi ve bir çalışma alanı katmanını temizleyecek hiçbir şey kalmadan bırakır. Takılan bir durdurma, bu nedenle sessiz olmak yerine <code>systemctl --user status</code> içinde görünür ve yükseltmek açık bir insan kararıdır.",
       "linux": "Linux paketini kaldırmak için:",
       "windows": "Windows’ta <code>msiexec /x</code> hizmeti, kayıt defteri girdilerini ve başlangıç girdisini durdurup kaldırır. İki platformda da bağlantının durumu bilerek geride bırakılır — Linux’ta <linuxState/>, Windows’ta <windowsState/>. Bir bağlantı bir makine anahtarı ve imzalı bir ilke revizyonudur; bir programı kaldırmak onları yok etme isteği değildir; yeniden kurulum onları oldukları yerde bulur. Bir bağlantıyı unutmak için dizini elle silin ve diğer taraftan sonlandırmak için bilgisayarı Nessie’de bağlantısını kesin.",
-      "forget": "Nessie Computer, her ekip için bir birinci sınıf eylem olarak <strong>Bağlantıyı kes</strong>’i sunar: o ekibin işini durdurur, makine anahtarını ve klasör seçimini kaldırır ve tek bir onaydan sonra yerel taslak kopyalarını kalıcı olarak siler — sunucu tarafındaki kaydı ve denetim geçmişini ise bir sahibin tutmak ya da iptal etmek üzere bırakır."
+      "forget": "To end bir ekip’s erişim şuradan machine, select that ekip içinde Nessie Computer ve choose <strong>Disconnect…</strong>. Bu removes local connection ve unapproved dosya changes. Eğer computer olur offline, eski record ebilir still appear içinde Nessie. Kullanın <strong>kaldır şuradan Nessie</strong> üzerinde that record içiçinde take it off list."
     },
     "failures": {
       "heading": "Yaygın hatalar",
@@ -233,5 +233,17 @@
         }
       ]
     }
+  },
+  "computers": {
+    "title": "Bulun sizin computers",
+    "text": [
+      "Seçiçinde sizin ekip, then open <strong>yönetici</strong> › <strong>Computers</strong> veya open sizin avatar menu ve choose <strong>Sizin ayarlar</strong> › <strong>Sizin computers</strong>. Eğer siz haven’t connected bir computer, siz’ll land üzerinde install tab. Seçiçinde <strong>Computers</strong> içiçinde gör machines already paylaşılan ile siz.",
+      "The list shows each computer’s durum, when it olur last seen, how siz ebilir use it ve how many sessions siz ebilir open. <strong>Yours</strong> identifies bir machine siz connected. A paylaşılan computer names its sahip, ekip veya proje where siz have erişim içiçinde that information."
+    ],
+    "items": [
+      "Açın bir row for <strong>Overview</strong>, computer’s connection durum ve what it ebilir do. Kullanın <strong>Sessions</strong> içinde header içiçinde find sessions across sizin computers.",
+      "İçiçinde bir proje’s computers, open that proje’s <strong>ayarlar</strong> › <strong>Computers</strong>. Eğer bir local folder change needs sizin approval, use <strong>Review edits</strong> above list.",
+      "<strong>Online</strong> means machine olur connected. Kontrol edin <strong>kişiler</strong> ve <strong>ajanlar</strong> üzerinde computer’s sayfa for erişim. Eğer machine olur <strong>Offline</strong> veya <strong>Turned off</strong>, follow <recovery>Get bir computer back online</recovery>."
+    ]
   }
 }

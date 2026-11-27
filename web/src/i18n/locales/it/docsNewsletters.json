@@ -19,7 +19,7 @@
     "title": "Prima di iniziare",
     "items": [
       "Una casella di posta del team da cui inviare, collegata in <strong>Admin</strong> › <strong>Indirizzi email</strong>. Le risposte vi tornano.",
-      "Un elenco di contatti. Vedi <lists>Contatti e CRM</lists>.",
+      "Un elenco di contatti nel tuo team selezionato. Vedi <lists>Contatti e il CRM</lists>. Verifica che puoi leggere i destinatari e inviare dal mailbox prima di programmare una campagna.",
       "Il tuo indirizzo postale in <strong>Newsletter</strong> › <strong>Impostazioni</strong> › <strong>Invio</strong>. Viene stampato nel piè di pagina di ogni email."
     ]
   },
@@ -135,6 +135,17 @@
       "Premi <strong>Scegli un’immagine</strong> su qualunque blocco che ne abbia una. <strong>Le tue immagini</strong> mostra la cartella delle immagini del team, dove <strong>Carica</strong> ne aggiunge una nuova. Le <strong>Immagini di Nessie</strong> sono immagini d’archivio che puoi usare, raggruppate per <strong>Settore</strong>."
     ]
   },
+  "resume": {
+    "title": "Riprendi una campagna in pausa",
+    "steps": [
+      "Apri la campagna in <strong>Newsletter</strong> › <strong>Campagne</strong>. Se il provider ha chiesto una pausa, il report mostra quando Nessie riproverà. Se il mailbox deve essere ricollegato, verificalo in <strong>Admin</strong> › <strong>Indirizzi email</strong>.",
+      "Se il report indica che la autorizzazione originale all'invio non è più disponibile, premi <strong>Riprendi</strong>. Hai bisogno di accesso ai destinatari rimanenti e di autorizzazione a inviare dal mailbox originale.",
+      "Verifica l'email, il mittente e il numero di destinatari rimanenti in <strong>Riprendi l'invio</strong>, quindi premi <strong>Conferma e riprendi</strong>. Se la revisione scade, conferma di nuovo. Se il controllo di accesso fallisce, accedi di nuovo se necessario, verifica il tuo accesso all'elenco e al mailbox e riprova."
+    ],
+    "after": [
+      "La campagna continua con la stessa email. Le email già inviate o con un risultato di consegna sconosciuto sono escluse dal riprovino."
+    ]
+  },
   "report": {
     "title": "Vedere come è andata una campagna",
     "text": [
@@ -162,6 +173,17 @@
     ],
     "after": [
       "Ogni iscrizione viene confermata via email prima di contare, così nessuno viene aggiunto perché qualcun altro ha digitato il suo indirizzo. La scheda <strong>Iscrizioni</strong> mostra ciascuna, segnala quelle usa e getta o sospette, e può inviare di nuovo la conferma."
+    ]
+  },
+  "subscriberAlerts": {
+    "title": "Ricevi avvisi per nuovi abbonati",
+    "steps": [
+      "Apri <strong>Clienti</strong> › <strong>Newsletter</strong> › <strong>Impostazioni</strong> e trova <strong>Avvisi per nuovi abbonati</strong>.",
+      "In <strong>Dimmi come</strong>, scegli <strong>Messaggio in Nessie</strong>, <strong>Email</strong> o <strong>Non avvisarmi</strong>. È la tua preferenza per il team selezionato. Gli avvisi contano le persone dopo che confermano il loro indirizzo.",
+      "Usa <strong>Quanto spesso</strong> per scegliere avvisi individuali o un digest. Per un messaggio in Nessie, usa <strong>Messaggio da</strong> per scegliere il tuo Personal Assistant o un altro agente con cui puoi chattare in questo team."
+    ],
+    "after": [
+      "Se l'agente scelto diventa non disponibile, seleziona un agente disponibile per riprendere i messaggi. Gli avvisi email attendono un mailbox di team connesso e riprendono automaticamente quando uno è disponibile."
     ]
   },
   "contact": {
@@ -193,7 +215,7 @@
       },
       {
         "term": "In pausa",
-        "meaning": "Il tuo fornitore di posta ha chiesto una pausa, oppure la casella non è raggiungibile. La pagina indica quando riprende."
+        "meaning": "Il report fornisce il motivo e mostra o un tempo di riprovino o l'azione che devi eseguire."
       },
       {
         "term": "Esclusi",

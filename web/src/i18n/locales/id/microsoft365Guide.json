@@ -30,7 +30,7 @@
       "Masuk di Microsoft dan setujui. Anda kembali ke Nessie, dan akun Anda tercantum di <strong>Akun</strong>."
     ],
     "after": [
-      "Untuk menambahkan izin nanti, buka akun dan pilih <strong>Berikan</strong> di sebelahnya. <strong>Blokir</strong> menonaktifkannya di Nessie."
+      "Untuk mengubah akses nanti, buka <strong>Izin</strong> akun tersebut. Pilih <strong>Berikan</strong> untuk meminta izin dari Microsoft atau <strong>Blokir</strong> untuk menonaktifkannya di Nessie."
     ]
   },
   "products": {
@@ -77,6 +77,16 @@
       "File dibaca, tidak disalin ke Nessie, dan file di atas 20 MB tidak dibaca.",
       "Agen hanya mengubah buku kerja di OneDrive Anda. Buku kerja di SharePoint dapat dibaca, tetapi tidak dapat diubah.",
       "Nessie membaca email Outlook Anda, tetapi tidak pernah mengirim, memindahkan, atau menghapusnya."
+    ]
+  },
+  "recovery": {
+    "title": "Pulihkan akses atau ubah akun Microsoft",
+    "items": [
+      "Jika akun Anda menyatakan <strong>Memerlukan otorisasi ulang</strong>, buka dari <strong>Pengaturan Anda › Akun terhubung</strong>. Di bagian <strong>Status dan data</strong>, pilih <strong>Login lagi ke Microsoft</strong> dan gunakan akun yang sama.",
+      "Jika izin menyatakan <strong>Memerlukan persetujuan administrator</strong>, minta administrator Microsoft 365 menyetujui Nessie untuk organisasi Anda. Lalu kembali ke <strong>Izin</strong> dan minta lagi.",
+      "Izin bertanda <strong>Diblokir di sini</strong> tetap diblokir setelah login Microsoft lainnya. Pilih <strong>Buka blokir</strong> agar agen dapat menggunakannya lagi.",
+      "Untuk menghubungkan akun lain, buka <strong>Aplikasi › Microsoft 365</strong> lalu pilih <strong>Login dengan akun Microsoft lain</strong>.",
+      "Untuk menghapus koneksi, buka akun dari <strong>Pengaturan Anda › Akun terhubung</strong> lalu pilih <strong>Putuskan</strong> di bawah <strong>Status dan data</strong>. Untuk mencabut izin Nessie di Microsoft juga, hapus Nessie dari akun Microsoft Anda."
     ]
   }
 }

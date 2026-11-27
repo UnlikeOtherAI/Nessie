@@ -31,6 +31,17 @@
         "<strong>Řazení</strong> seřadí složku podle názvu, data změny, data vytvoření, velikosti nebo typu. Pruh dole počítá, co je ve složce, a ukazuje, kolik úložiště vaší organizace se využívá."
       ]
     },
+    "search": {
+      "title": "Najděte dokument",
+      "steps": [
+        "Otevřete <strong>Hledat</strong> v horní liště a zadejte alespoň dva znaky.",
+        "Zvolte <strong>Celý text</strong> a vyhledejte zadaná slova, nebo <strong>Sémantické</strong> pro zahrnutí významově odpovídajících výsledků, pokud jsou dostupné.",
+        "Otevřete dokument z výsledků <strong> znalostní báze</strong>. Hledání používá vybraný tým a váš přístup."
+      ],
+      "after": [
+        "Pokud se nahraný soubor ve výsledcích nenachází, klikněte pravým tlačítkem na jeho řádek a otevřete <strong>Informace</strong>. <strong>Prohledatelný</strong> ukazuje, zda ho Nessie indexovala, nebo proč to nešlo."
+      ]
+    },
     "places": {
       "title": "Naposledy upravené, Sdíleno se mnou, Moje dokumenty, Tabulky, Agenti a prostory",
       "items": [
@@ -101,17 +112,23 @@
         "<strong>Dokumenty Word.</strong> Nahrajte soubor .docx a jeho text a základní struktura se importují do upravitelného dokumentu Nessie. Formátování se může lišit. Původní soubor zůstane ke stažení i po úpravě dokumentu.",
         "<strong>Soubory spreadsheetů.</strong> Nahraný soubor .xlsx, .csv nebo .tsv se stane spreadsheetem, který tu můžete upravovat. Viz <spreadsheets>Spreadsheety</spreadsheets>.",
         "<strong>Textové soubory.</strong> Soubory Markdown, HTML a prostý text lze upravit přímo na místě tlačítky <strong>Upravit Markdown</strong>, <strong>Upravit HTML</strong> nebo <strong>Upravit textový soubor</strong>.",
-        "<strong>Nová verze souboru.</strong> Z nabídky souboru zvolte <strong>Nahrát novou verzi…</strong>. Starší verze zůstanou v jeho historii.",
+        "<strong>Nová verze souboru.</strong> Pokud soubor upravíte v jiné aplikaci, z nabídky souboru zvolte <strong>Nahrát novou verzi…</strong> a vyberte upravený soubor. Odkaz i historie verzí u něj zůstanou.",
         "<strong>Archivy.</strong> Soubor .zip nebo jiný archiv ukáže svůj obsah tlačítkem <strong>Zobrazit obsah archivu</strong>. <strong>Rozbalit</strong> je umístí do nové složky vedle něj."
-      ],
-      "after": [
-        "Hledání čte text toho, co nahrajete. Položka <strong>Zobrazit informace</strong> u souboru říká, zda je již <strong>Prohledatelný</strong>, a když není, proč — například koncept, obrázek bez textu nebo soubor příliš velký na čtení."
+      ]
+    },
+    "saveAttachment": {
+      "title": "Uložte soubor z konverzace",
+      "steps": [
+        "Otevřete přílohu v konverzaci a stiskněte <strong>Uložit do Dokumentů</strong>.",
+        "Vyberte složku, do které můžete zapisovat. Uložený soubor převezme pravidla přístupu dané složky, proto před uložením zkontrolujte, kdo ho může číst."
       ]
     },
     "wireframes": {
       "title": "Wireframy",
       "text": [
-        "Wireframe je klikatelný náčrt webu nebo aplikace: stránky, mezi kterými lze přecházet, kreslené jako <strong>Karty</strong> nebo <strong>Řádky</strong>. Zvolte <strong>Nové</strong> → <strong>Wireframe</strong>, pak stiskněte <strong>Upravit s agentem</strong> a řekněte, co změnit; agent ho upravuje v konverzaci, kterou vidíte jen vy, a každý, kdo wireframe otevře, vidí uložený výsledek. <strong>Stáhnout .wf.zip</strong> ho exportuje a nahrání tohoto souboru jej vrátí jako upravitelný wireframe."
+        "Volbou <strong>Nový</strong> → <strong>Wireframe</strong> načrtněte web nebo aplikaci. V náhledu následujte odkazy nebo pomocí <strong>Soubory</strong> přejděte na stránku. Změnou <strong>Styl wireframu</strong> na <strong>Karty</strong> nebo <strong>Čáry</strong> ho změníte pro všechny, kdo wireframe otevřou.",
+        "Stiskněte <strong>Upravit s agentem</strong> a řekněte, co změnit. Konverzace je soukromá. Uložené úpravy se zobrazí všem, kdo mohou wireframe otevřít.",
+        "Kopii přesunete volbou <strong>Stáhnout .wf.zip</strong>. V cílové složce zvolte <strong>Nový</strong> → <strong>Nahrát…</strong> a vyberte balíček. Importovaný wireframe lze upravovat a obsahuje sdílené komponenty."
       ]
     },
     "versions": {
@@ -165,6 +182,22 @@
         "<strong>Kopírovat odkaz</strong> v nabídce dokumentu zkopíruje jeho adresu. <strong>Sdílet odkaz</strong> nahoře v otevřeném dokumentu dělá totéž a na telefonu otevře sdílecí list telefonu. Příjemce se musí přihlásit a už mít přístup."
       ]
     },
+    "publicLinks": {
+      "title": "Sdílení dokumentu odkazem",
+      "text": [
+        "Sdílejte dokument nebo soubor s někým, kdo nemá účet Nessie. Můžete sdílet dokument týmu nebo projektu, který smíte otevřít a upravovat, nebo dokument, který vlastníte v <strong>Moje dokumenty</strong>, pokud tým sdílení odkazem povoluje. Citlivé dokumenty a dokumenty soukromé pro agenta takto sdílet nelze."
+      ],
+      "steps": [
+        "Otevřete nabídku dokumentu v <strong>Dokumenty</strong> a zvolte <strong>Sdílení…</strong>.",
+        "Zapněte <strong>Kdokoli s odkazem může dokument zobrazit</strong>.",
+        "Stiskněte <strong>Kopírovat</strong> a odešlete odkaz. Příjemce uvidí náhled nebo stažení podle typu souboru.",
+        "Aby odkaz přestal fungovat, vraťte se do <strong>Sdílení…</strong> a vypněte <strong>Kdokoli s odkazem může dokument zobrazit</strong>. Kdo už odkaz má, už jej nemůže otevřít."
+      ],
+      "after": [
+        "Odkaz může zobrazovat pozdější verze dokumentu. Přestane se otevírat, pokud je dokument archivován, smazán nebo označen jako citlivý. Přesun dokumentu do jiného týmu odkaz odvolá.",
+        "Vlastník nebo administrátor organizace může ve vybraném týmu otevřít <strong>Zabezpečení</strong> → <strong>Sdílení dokumentů</strong>. Vypnutím sdílení odkazů tam zablokujete existující odkazy po dobu vypnutí. Konkrétní URL trvale vyřadíte volbou <strong>Přestat sdílet</strong> u daného odkazu. Opětovné sdílení dokumentu vytvoří novou URL."
+      ]
+    },
     "organise": {
       "title": "Přejmenujte, přesuňte a smažte",
       "text": [
@@ -179,18 +212,29 @@
     "bulk": {
       "title": "Stáhněte, přesuňte nebo smažte více najednou",
       "steps": [
-        "Otevřete složku a stiskněte <strong>Vybrat dokumenty</strong>.",
+        "Otevřete skutečnou složku a stiskněte <strong>Vybrat dokumenty</strong>. Na telefonu zkontrolujte nabídku <strong>Další</strong>. Z části <strong>Nejnovější</strong> nebo <strong>Sdílené se mnou</strong> nejdřív přejděte do složky položky.",
         "Zaškrtněte položky, které chcete, nebo zvolte <strong>Vybrat vše</strong>.",
         "Stiskněte <strong>Stáhnout ZIP</strong>, <strong>Přesunout do…</strong> nebo <strong>Smazat</strong>."
       ],
       "after": [
-        "ZIP obsahuje až 500 položek a 60 MiB. Složky přijdou se vším, co v nich smíte vidět. Dokumenty přijdou jako Markdown nebo HTML, spreadsheety jako .xlsx, wireframy jako .wf.zip a soubory tak, jak byly nahrány. Pokud se jedna položka nepřesune nebo nesmaže, ostatní zůstanou hotové a zbytek můžete zkusit znovu."
+        "Můžete stáhnout položky, které můžete číst. Přesouvání nebo mazání vyžaduje přístup k zápisu. Pokud se položku nepodaří přesunout nebo smazat, nedokončené položky můžete zopakovat ze stejné složky.",
+        "ZIP obsahuje až 500 položek a 60 MiB. Zahrnuje obsah vybraných složek, které můžete číst. Dokumenty dorazí jako Markdown nebo HTML, tabulky jako .xlsx, wireframy jako .wf.zip a soubory v původním formátu. Pokud je výběr příliš velký, stáhněte ho v menších dávkách."
       ]
     },
     "phone": {
       "title": "V telefonu",
       "text": [
         "Dokumenty fungují v telefonu stejně. Složky se otevírají jedna po druhé; <strong>Nové</strong> → <strong>Nahrát…</strong> přidá fotky a soubory z telefonu do složky, ve které jste, a <strong>Sdílet odkaz</strong> pošle dokument přes sdílecí list telefonu."
+      ]
+    },
+    "download": {
+      "title": "Stáhněte soubor do zařízení",
+      "steps": [
+        "Otevřete nahraný soubor z <strong>Dokumentů</strong> nebo z <strong>Dokumentů</strong> projektu a stiskněte <strong>Stáhnout</strong>. <strong>Stáhnout</strong> můžete vybrat také v nabídce řádku souboru.",
+        "V aplikaci pro Android vyberte cílovou složku. V aplikaci pro iPhone nebo iPad zvolte v nabídce sdílení <strong>Uložit do Souborů</strong>. V prohlížeči soubor projde stahováním prohlížeče."
+      ],
+      "after": [
+        "Pokud vás aplikace vyzve k aktualizaci kvůli stahování, aktualizaci nainstalujte nebo otevřete Nessie v prohlížeči. U souborů větších než 64 MiB použijte prohlížeč."
       ]
     },
     "project": {
@@ -280,21 +324,6 @@
         "Nespuštěné zadání je soukromé. Publikování na research.deepwater.live je ve výchozím stavu vypnuté; jeho zapnutím bude hotová zpráva veřejná.",
         "V části Podrobnost zprávy zvolte Disertace pro vyčerpávající kapitoly s rozsáhlejším zpracováním a kontrolou podkladů. Může trvat déle a nemá pevnou délku. Hloubka výzkumu zůstává samostatná. Pouze shrnutí vynechá závěrečnou zprávu, včetně disertace. Volbou Ponechat výběr na DeepWater vrátíte obě nastavení podrobnosti plánovači."
       ]
-    },
-    "publicLinks": {
-      "text": [
-        "Sdílejte dokument nebo soubor s někým, kdo nemá účet Nessie. Můžete sdílet dokument týmu nebo projektu, který smíte otevřít a upravovat, nebo dokument, který vlastníte v <strong>Moje dokumenty</strong>, pokud tým sdílení odkazem povoluje. Citlivé dokumenty a dokumenty soukromé pro agenta takto sdílet nelze."
-      ],
-      "steps": [
-        "Otevřete nabídku dokumentu v <strong>Dokumenty</strong> a zvolte <strong>Sdílení…</strong>.",
-        "Zapněte <strong>Kdokoli s odkazem může dokument zobrazit</strong>.",
-        "Stiskněte <strong>Kopírovat</strong> a odešlete odkaz. Příjemce uvidí náhled nebo stažení podle typu souboru.",
-        "Aby odkaz přestal fungovat, vraťte se do <strong>Sdílení…</strong> a vypněte <strong>Kdokoli s odkazem může dokument zobrazit</strong>. Kdo už odkaz má, už jej nemůže otevřít."
-      ],
-      "after": [
-        "Vlastník nebo správce organizace může otevřít <strong>Zabezpečení</strong> › <strong>Sdílení dokumentů</strong>, kde určí, zda je sdílení odkazem povoleno, a ve vybraném týmu může u odkazu použít <strong>Ukončit sdílení</strong>."
-      ],
-      "title": "Sdílení dokumentu odkazem"
     }
   },
   "figures": {

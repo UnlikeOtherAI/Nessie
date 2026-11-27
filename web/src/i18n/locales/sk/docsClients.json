@@ -175,7 +175,7 @@
     "steps": [
       "Otvorte <strong>Schránku</strong> › <strong>Nepriradené</strong>, aby ste videli, čo nikto neprevzal, alebo <strong>Moje</strong> pre vlastné. Použite <strong>Zobraziť</strong> na radenie podľa <strong>Čakajú najdlhšie</strong>.",
       "Otvorte konverzáciu. Vedľa nej sú podrobnosti zákazníka: jeho záznam, jeho ďalšie kanály a jeho e-maily a čísla.",
-      "Stlačte tlačidlo zodpovedného a vyberte <strong>Priradiť mne</strong>, aby tím vedel, že je vaša.",
+      "Ak preberáte nepriradenú tímovú konverzáciu, otvorte ponuku priradeného a vyberte <strong>Priradiť mne</strong>.",
       "Píšte do poľa pod <strong>Odpoveď</strong> a stlačte <strong>Odoslať</strong>. Zadajte / na vloženie uloženej odpovede. Pri e-maile <strong>Napísať s AI</strong> pripraví prvú verziu, ktorú môžete upraviť.",
       "Prepnite na <strong>Poznámku</strong>, ak chcete niečo zanechať len pre svoj tím, a stlačte <strong>Pridať poznámku</strong>.",
       "Keď je hotovo, stlačte <strong>Vyriešiť</strong>. Ak čakáte na zákazníka, vyberte <strong>Čaká sa na zákazníka</strong> zo šípky vedľa neho."
@@ -192,7 +192,7 @@
     "title": "Pracujte s agentom v konverzácii",
     "text": [
       "Riadok nad poľom odpovede hovorí, čo agent kanála robí: odpovedá automaticky, pripravuje odpovede na schválenie alebo čaká, kým ho niekto požiada. Keď si agent nie je istý, povie to tam — <em>požiadal o pomoc</em> — a konverzácia sa zobrazí v Schránke.",
-      "Stlačte <strong>Prevziať</strong>, ak chcete odpovedať sami; agent v tej konverzácii prestane odpovedať. Stlačte <strong>Obnoviť automatické odpovede</strong>, aby ste mu ju vrátili, alebo pri e-maile <strong>Obnoviť pripravovanie</strong>. Koncept, ktorý čaká na vás, má <strong>Kontrolu</strong>. <strong>Aktivita agenta</strong> ukazuje všetko, čo agent na kanáli urobil."
+      "Stlačením <strong>Prevziať</strong> odpovedzte sami a pozastavte agenta v tejto konverzácii. Stlačením <strong>Obnoviť automatické odpovede</strong> ju odovzdáte späť alebo v e-maile použite <strong>Obnoviť tvorbu návrhov</strong>. Návrh čakajúci na vás má možnosť <strong>Skontrolovať</strong>."
     ]
   },
   "records": {
@@ -340,6 +340,29 @@
       "Facebook, Instagram a WhatsApp umožňujú odpoveď iba do 24 hodín od poslednej správy zákazníka. Pole odpovede vám povie, kedy toto okno uzavrelo.",
       "V časti <strong>Schránka</strong> › <strong>Účty</strong> sa vaše osobné kanály zobrazujú vedľa tímových kanálov, označené <strong>Iba vy</strong>. Otvorte ponuku osobnej poštovej schránky a vyberte <strong>Otvoriť nastavenia schránky</strong>, ak ju chcete spravovať.",
       "V nastaveniach schránky môžete povoliť prístup konkrétnemu agentovi, previesť vlastníctvo na inú osobu alebo schránku zdieľať s tímom; pozri <share>Zdieľanie kanála s tímom</share>. Nový vlastník Gmailu sa musí prihlásiť."
+    ]
+  },
+  "assignment": {
+    "title": "Priraďte konverzáciu",
+    "steps": [
+      "Otvorte <strong>Klienti</strong> › <strong>Doručená pošta</strong> › <strong>Nepriradené</strong> a vyberte tímovú konverzáciu.",
+      "Otvorte ponuku <strong>Priradený</strong> nad správami a vyberte <strong>Priradiť mne</strong>. Ak agent odpovedá a vidíte <strong>Prevziať</strong>, použite tento ovládací prvok na prevzatie konverzácie a pozastavenie agenta.",
+      "Ak chcete konverzáciu odovzdať niekomu inému, správca kanála otvorí rovnakú ponuku a vyberie osobu, ktorá môže odpovedať. Ak ju chcete vrátiť do frontu, vyberte <strong>Nepriradené</strong>."
+    ],
+    "after": [
+      "Pomocou možnosti <strong>Moje</strong> nájdete konverzácie priradené vám. Priradenie zaznamenáva, kto konverzáciu vybavuje. Kanál stále určuje, kto môže čítať a odpovedať.",
+      "Na osobnom kanáli nahrádza ponuku priradeného možnosť <strong>Iba vy</strong>. Ak sa priradenie nepodarí uložiť, obnovte stránku, aby ste videli, kto konverzáciu drží, a potom to skúste znova."
+    ]
+  },
+  "activity": {
+    "title": "Skontrolujte aktivitu agenta na kanáli",
+    "steps": [
+      "Otvorte nastavenia kanála v časti <strong>Správa</strong> › <strong>Klienti</strong> › <strong>Kanály</strong> a vyberte <strong>Otvoriť aktivitu agenta</strong>.",
+      "V časti <strong>Aktivita agenta</strong> otvorte riadok, prečítajte si prácu a skontrolujte prípadné schválenie. Pomocou <strong>Ďalšia strana</strong> nájdete staršiu prácu.",
+      "Výberom možnosti <strong>Späť na aktivitu agenta</strong> sa vrátite na rovnakú stránku histórie. Ak chcete písať zákazníkovi, otvorte konverzáciu v časti <strong>Doručená pošta</strong>."
+    ],
+    "after": [
+      "Ľudia s prístupom na čítanie aktivity ju môžu otvoriť bez ovládacích prvkov na spravovanie agentov. História aktivity nemá editor správ."
     ]
   }
 }

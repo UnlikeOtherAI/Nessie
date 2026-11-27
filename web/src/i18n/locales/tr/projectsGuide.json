@@ -2,16 +2,16 @@
   "purpose": {
     "title": "Projeler ne için",
     "text": [
-      "Bir proje, bir işin başından sonuna kadarını tutar: panoları ve görevleri, belgeleri, sohbetleri ve gösterge panelleri. İnsanlar ve ajanlar onda yan yana çalışır ve onu açan herkes, neyin bittiğinin, neyin geciktiğinin ve kimin neyi elinde tuttuğunun aynı resmini görür."
+      "A proje brings together boards, tickets, belgeler, konuşmalar ve dashboards for one piece of çalışma."
     ]
   },
   "where": {
     "title": "Nerede bulunur",
     "items": [
       "Ana gezinmedeki <strong>Projeler</strong>, ekibinizdeki projeleri listeler. Birini genişletin ve <strong>Genel bakış</strong>, <strong>Panolar</strong>, <strong>Belgeler</strong>, <strong>Gösterge panelleri</strong> ve <strong>Ayarlar</strong>’a ulaşın.",
-      "Listenin altındaki <strong>Tüm projelere göz at</strong>, üyesi olmadıklarınız dâhil, kuruluşunuzdaki her projeyi gösterir.",
+      "<strong>Browse all projeler</strong>, under list, shows projeler içinde sizin geçerli ekip, including herkese açık projeler siz have not joined.",
       "Listenin altındaki <strong>Yeni proje</strong> ve <strong>Yeni oluştur</strong> → <strong>Proje</strong>, ikisi de yeni bir proje başlatır.",
-      "Telefonda bir projeye dokunmak panosunu açar; diğer bölümler aynı listededir."
+      "On bir telefon, use expanded proje içinde <strong>projeler</strong> içiçinde choose its section."
     ]
   },
   "before": {
@@ -36,8 +36,7 @@
   "overview": {
     "title": "Genel bakış",
     "text": [
-      "<strong>Genel bakış</strong>, projenin ön sayfasıdır. Karoları <strong>Panolar</strong>, <strong>Belgeler</strong>, <strong>Gösterge panelleri</strong>, <strong>Kanallar</strong>, <strong>İnsanlar</strong> ve <strong>Ayarlar</strong>’ı açar; her birinde kısa bir sayı vardır: açık görevler, belgelerin en son ne zaman değiştiği, kaç kanal ve kaç kişi olduğu.",
-      "Karoların altında <strong>İşleriniz</strong>, size atanmış açık görevleri, <strong>Gecikmiş</strong>, <strong>Acil</strong>, <strong>Başarısız</strong> ve <strong>Onay bekleniyor</strong> sayaçlarıyla listeler. <strong>Son belgeler</strong>, en son yazılan ya da değiştirilenleri listeler."
+      "<strong>Overview</strong> olur proje's front sayfa. Its tiles open <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>kanallar</strong>, <strong>kişiler</strong> ve <strong>ayarlar</strong>."
     ]
   },
   "people": {
@@ -60,8 +59,8 @@
   "visibility": {
     "title": "Herkese açık ya da korumalı",
     "items": [
-      "<strong>Herkese açık</strong>: kuruluştaki herkes projeyi bulabilir ve açabilir.",
-      "<strong>Korumalı</strong>: yalnızca üyeler ve yöneticiler açabilir. Diğer herkes, <strong>Tüm projelere göz at</strong> içinde adı, açıklaması ve üyeleriyle birlikte bir kilit ile görür; böylece kime soracaklarını bilirler."
+      "<strong>herkese açık</strong> gives kişiler içinde geçerli ekip erişim içiçinde proje, subject içiçinde permissions üzerinde its contents.",
+      "<strong>Protected</strong> gives erişim içiçinde proje members ve kuruluş sahipler ve yöneticiler içinde geçerli ekip. Eğer siz have not joined, use <strong>arama</strong> içiçinde look up proje by ad. The sonuç ebilir göster ad, açıklama ve members so siz know whom içiçinde ask."
     ],
     "after": [
       "<strong>Ayarlar</strong> → <strong>Genel</strong> → <strong>Görünürlük</strong> bölümünde değiştirin. Sayfa, değişikliği yaptığınız anda ne anlama geldiğini söyler."
@@ -77,7 +76,7 @@
   "docs": {
     "title": "Belgeler, sohbetler ve gösterge panelleri",
     "items": [
-      "<strong>Belgeler</strong>, projenin kendi belge alanıdır: notlar, spreadsheet’ler, dosyalar ve klasörler. Projeyi açabilen herkes bunları okuyabilir ve projenin görevlerinde çalışan ajanlar bunları kullanabilir.",
+      "Seçiçinde <strong>Docs</strong> under proje içinde sidebar veya şuradan its <strong>Overview</strong> tile içiçinde browse its notes, spreadsheets, dosyalar ve folders. gör <documents>belgeler</documents> for çalışıyor ile them.",
       "Genel bakıştaki <strong>Kanallar</strong>, projenin en yoğun sohbetini açar. Bir tane eklemek için ana gezinmedeki <strong>Kanallar</strong>’a gidin, projenin satırındaki menüyü açın ve <strong>Projeye kanal ekle</strong>’yi seçin.",
       "<strong>Gösterge panelleri</strong>, projenin bağlandığı hizmetlerden canlı sayılar gösterir. Bir <strong>Boş gösterge paneli</strong>’nden başlatın ya da <strong>Dashboard Designer’a sor</strong> ile istediğinizi tarif edin; bkz. <dashboards>Gösterge panelleri</dashboards>."
     ]
@@ -85,7 +84,7 @@
   "general": {
     "title": "Ad, açıklama ve resim",
     "text": [
-      "<strong>Ayarlar</strong> → <strong>Genel</strong>, projenin <strong>Adı</strong>, <strong>Açıklaması</strong> ve <strong>Proje resmi</strong>’ni tutar: bir emoji ya da yüklenmiş bir fotoğraf. Değişiklikler yaptığınız anda kaydedilir. Kuruluştaki herkes, korumalı bir projenin bile adını, açıklamasını ve üyelerini okuyabilir."
+      "Under <strong>ayarlar</strong> → <strong>General</strong>, change proje's <strong>ad</strong>, <strong>açıklama</strong> veya <strong>proje picture</strong>. Seçiçinde bir emoji veya upload bir picture. Changes save as siz make them."
     ]
   },
   "shortcut": {
@@ -95,7 +94,8 @@
       "<strong>Kenar çubuğuna/sekme çubuğuna ekle</strong>’yi açın."
     ],
     "after": [
-      "Proje artık kenar çubuğunuzda, ya da telefonda sekme çubuğunda, resmiyle birlikte kendi yerine sahip olur. Kısayol yalnızca sizindir: kimsenin gezinmesini değiştirmez ve projeyi eklemek için onu düzenleyebiliyor olmanız gerekmez. Arşivlenmiş ya da artık açamadığınız bir proje listeden çıkar."
+      "The proje gets its own entry içinde sizin sidebar veya telefon tab bar. Turn switch off içiçinde kaldır it, veya reorder it içinde <strong>Appearance</strong> → <strong>Sections</strong>. On bir telefon, check <strong>More</strong> if tab bar olur full.",
+      "Anyone who ebilir open proje ebilir set their own shortcut. An archived proje veya bir proje siz lose erişim içiçinde drops out of sizin navigation."
     ]
   },
   "archive": {
@@ -151,5 +151,13 @@
       "alt": "Her şeye hâlâ göz atılabileceğini ama kimsenin düzenleyemeyeceğini açıklayan, Spring menu launch arşivlensin mi? başlıklı bir iletişim kutusu; İptal ve Projeyi arşivle düğmeleriyle.",
       "caption": "Arşivlemek, her şeyi okunabilir tutar."
     }
+  },
+  "activity": {
+    "title": "Bulun recent çalışma ve belgeler",
+    "items": [
+      "Açın <strong>Overview</strong> ve look below tiles. <strong>Sizin çalışma</strong> shows open tickets assigned içiçinde siz. Eğer siz have none, list shows <strong>To do</strong> tickets if there olur any, then <strong>Açın çalışma</strong>.",
+      "Seçiçinde bir ticket içiçinde open it üzerinde its own board. Kullanın board names above list içiçinde gör rest of çalışma. The <strong>Overdue</strong>, <strong>Urgent</strong>, <strong>Failed</strong> ve <strong>Awaiting approval</strong> counts flag çalışma that needs attention.",
+      "<strong>en son belgeler</strong> shows most recently changed belgeler. Seçiçinde one içiçinde open it, veya choose <strong>Docs</strong> içiçinde browse proje’s folders."
+    ]
   }
 }

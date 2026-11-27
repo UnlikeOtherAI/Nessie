@@ -30,7 +30,7 @@
       "Inicia la sessió a Microsoft i accepta. Tornes a Nessie i el teu compte apareix a <strong>Comptes</strong>."
     ],
     "after": [
-      "Per afegir un permís més endavant, obre el compte i tria <strong>Concedeix</strong> al costat. <strong>Bloqueja</strong> el desactiva a Nessie."
+      "Per canviar l’accés més endavant, obre els <strong>Permisos</strong> del compte. Selecciona <strong>Concedeix</strong> per demanar un permís a Microsoft o <strong>Bloqueja</strong> per desactivar-lo a Nessie."
     ]
   },
   "products": {
@@ -77,6 +77,16 @@
       "Els fitxers es llegeixen, no es copien a Nessie, i un fitxer de més de 20 MB no es llegeix.",
       "Els agents només canvien llibres del teu OneDrive. Els llibres de SharePoint es poden llegir, però no canviar.",
       "Nessie llegeix el teu correu d’Outlook, però mai no l’envia, el mou ni l’esborra."
+    ]
+  },
+  "recovery": {
+    "title": "Restaura l’accés o canvia de compte de Microsoft",
+    "items": [
+      "Si el compte diu <strong>Cal tornar a autoritzar</strong>, obre’l des de <strong>La teva configuració › Comptes connectats</strong>. A <strong>Estat i dades</strong>, tria <strong>Torna a iniciar sessió a Microsoft</strong> i fes servir el mateix compte.",
+      "Si un permís diu <strong>Necessita l’aprovació de l’administrador</strong>, demana a l’administrador de Microsoft 365 que aprovi Nessie per a la teva organització. Després torna a <strong>Permisos</strong> i demana’l de nou.",
+      "Els permisos marcats com a <strong>Bloquejat aquí</strong> es mantenen bloquejats després d’un altre inici de sessió de Microsoft. Selecciona <strong>Desbloqueja</strong> per permetre que un agent el torni a fer servir.",
+      "Per connectar un altre compte, obre <strong>Aplicacions › Microsoft 365</strong> i selecciona <strong>Inicia sessió amb un altre compte de Microsoft</strong>.",
+      "Per eliminar la connexió, obre el compte des de <strong>La teva configuració › Comptes connectats</strong> i selecciona <strong>Desconnecta</strong> a <strong>Estat i dades</strong>. Per revocar també el permís de Nessie a Microsoft, elimina Nessie del teu compte de Microsoft."
     ]
   }
 }

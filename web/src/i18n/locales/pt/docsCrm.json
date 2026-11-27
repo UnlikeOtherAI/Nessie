@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Para que serve",
     "text": [
-      "O CRM é o registo da sua equipa sobre as pessoas e as empresas com quem trabalha: os seus dados, a fase do ciclo de vida, as conversas que tiveram e o que prometeu fazer a seguir. Todo o que escreve a um canal torna-se um contacto, por isso o registo preenche-se sozinho à medida que os clientes escrevem. Os agentes leem e atualizam os mesmos registos, em nome da pessoa para quem trabalham."
+      "O CRM é o registro da sua equipe sobre as pessoas e empresas com as quais trabalha. Ele guarda detalhes, estágio do ciclo de vida, conversas e acompanhamentos. As pessoas que escrevem para canais conectados tornam-se contatos. Você pode vincular um contato a uma pessoa existente ou criar uma pessoa a partir do contato."
     ]
   },
   "where": {
@@ -23,7 +23,7 @@
   "add": {
     "title": "Adicionar contactos",
     "text": [
-      "As pessoas que escrevem a um dos seus canais são acrescentadas por si próprias. Para acrescentar as restantes, carregue em <strong>+</strong> ao lado de <strong>Contactos</strong> e escolha <strong>Adicionar contactos</strong>."
+      "As pessoas que escrevem para um canal conectado aparecem como contatos. Para adicionar pessoas você mesmo, pressione <strong>+</strong> ao lado de <strong>Contatos</strong> e escolha <strong>Adicionar contatos</strong>."
     ],
     "steps": [
       "Em <strong>Como</strong>, escolha <strong>Manualmente</strong>, <strong>Importar</strong> ou <strong>Colar texto</strong>.",
@@ -48,7 +48,7 @@
     "title": "Trabalhe no registo de uma pessoa",
     "text": [
       "Abra alguém a partir de <strong>Pessoas</strong>. A <strong>Visão geral</strong> mostra quem é, os seus seguimentos, a última nota e as suas relações. A <strong>Linha temporal</strong> é o histórico: carregue em <strong>Adicionar nota</strong>, ou em <strong>Registar interação</strong> para uma chamada, reunião ou email. As <strong>Conversas</strong> listam todas as conversas com essa pessoa em todos os canais, e os <strong>Detalhes</strong> guardam os seus campos.",
-      "Carregue em <strong>Adicionar seguimento</strong> para algo a fazer mais tarde; aparece em <strong>Clientes</strong> › <strong>Tarefas</strong>. Para saber quando um registo muda, carregue no botão do olho e escolha <strong>Acompanhar alterações</strong>: indique quais as alterações que contam, e se deve enviar-lhe uma mensagem ou avisar um agente."
+      "Pressione <strong>Adicionar acompanhamento</strong> para algo a fazer mais tarde. Ele aparece em <strong>Clientes</strong> › <strong>Tarefas</strong>."
     ],
     "figure": {
       "alt": "O registo de uma pessoa no CRM, com os seus dados, a fase do ciclo de vida, os seguimentos e a última nota.",
@@ -68,7 +68,7 @@
     "title": "Mantenha os registos organizados",
     "items": [
       "<strong>Ainda não está no seu CRM</strong> lista as pessoas que lhe escreveram mas ainda não têm registo. Carregue em <strong>Ligar</strong> para as associar à pessoa certa, ou em <strong>Criar pessoa</strong>.",
-      "Abra <strong>Sugestões de fusão</strong> em <strong>Contactos</strong>, ou use o cartão no <strong>Painel</strong>. Cada linha compara um contacto com outro contacto ou com um registo CRM. As fotos ficam de cada lado das setas centrais, com um espaço claro e o texto a estender-se para fora. O motivo, como o mesmo telefone, email ou nome, ajuda a decidir se coincidem. <strong>Fundir</strong> abre uma revisão em que escolhe qual contacto manter; <strong>Desfazer fusão</strong> anula uma fusão. <strong>Ligar</strong> abre o contacto para escolher o seu registo CRM. O botão de dispensar remove uma sugestão da lista aberta.",
+      "Abra <strong>Sugestões de mesclagem</strong> em <strong>Contatos</strong> ou use o cartão no <strong>Painel</strong>. Confira por que os registros foram associados, como um número de telefone, endereço de e-mail ou nome compartilhado. <strong>Mesclar</strong> abre uma revisão na qual você escolhe qual contato manter. <strong>Desfazer mesclagem</strong> desfaz uma mesclagem. <strong>Vincular</strong> abre o contato para que você escolha seu registro de CRM. Descarte uma sugestão para removê-la da lista aberta.",
       "Quando um cliente menciona um novo dado numa mensagem — um novo colega, um número de telefone —, um bloco <strong>Encontrado nesta mensagem</strong> oferece acrescentá-lo. Carregue em <strong>Adicionar</strong>, ou dispense-o.",
       "Os <strong>Campos</strong>, no topo de Pessoas e Empresas, permitem que um proprietário ou administrador da equipa acrescente campos personalizados, como um número de sócio ou uma data de contrato.",
       "Abra uma pessoa ou empresa e escolha <strong>Eliminar</strong> nas ações da página (em <strong>Mais</strong> nos ecrãs estreitos). Confirme para a retirar das vistas ativas sem a apagar. As regras de relação podem bloquear a eliminação ou também remover registos e ligações relacionados. As notas são registos independentes: use <strong>Abrir registo</strong> numa entrada da Linha temporal para a eliminar separadamente.",
@@ -115,8 +115,39 @@
     "items": [
       "As listas e os contactos pertencem à equipa selecionada. Outra equipa da sua organização não os vê.",
       "Fundir contactos exige um gestor de cada canal por onde os contactos passaram.",
-      "Uma importação nunca envia mensagens a ninguém. O marketing só chega às pessoas depois de o consentimento ser confirmado no respetivo registo.",
-      "Um acompanhamento de registo usa os créditos da sua equipa para verificar as alterações à medida que chegam."
+      "Uma importação nunca envia mensagens a ninguém. O marketing só chega às pessoas depois de o consentimento ser confirmado no respetivo registo."
+    ]
+  },
+  "watch": {
+    "title": "Acompanhe um registro do CRM em busca de alterações",
+    "steps": [
+      "Abra o registro, selecione o botão de olho e escolha <strong>Acompanhar alterações</strong>.",
+      "Descreva as alterações que importam em <strong>O que você está procurando?</strong>.",
+      "Em <strong>Quem deve ser avisado?</strong>, escolha <strong>Enviar mensagem para mim</strong> para uma mensagem na conversa do seu Assistente pessoal, ou <strong>Avisar um agente</strong> e escolha o agente.",
+      "Selecione <strong>Começar acompanhamento</strong>. O acompanhamento verifica novas alterações a partir de então e usa os créditos da sua equipe quando elas chegam."
+    ],
+    "after": [
+      "Use <strong>Pausar acompanhamento</strong> para suspender as verificações e <strong>Retomar acompanhamento</strong> para começar novamente. As alterações feitas durante a pausa são ignoradas.",
+      "Se você vir <strong>Acompanhamento tentando novamente</strong>, o Nessie verificará de novo automaticamente. Se o acesso precisar ser renovado, inicie sessão novamente, reabra o registro e selecione <strong>Salvar e retomar</strong>. Se o agente selecionado estiver indisponível, escolha outro agente ou mude para <strong>Enviar mensagem para mim</strong>.",
+      "Se alguém tiver salvo configurações mais recentes enquanto você editava, selecione <strong>Recarregar configurações mais recentes</strong>. Isso substitui suas edições não salvas."
+    ]
+  },
+  "affiliations": {
+    "title": "Registre a posição de alguém em uma empresa",
+    "text": [
+      "Use uma afiliação para registrar uma função, cargo ou datas. Uma pessoa pode ocupar várias posições, inclusive na mesma empresa. Este guia se aplica quando o seu CRM tem um tipo de registro de afiliação configurado."
+    ],
+    "steps": [
+      "Abra uma empresa em <strong>Clientes</strong> › <strong>Empresas</strong> › <strong>Todas</strong>, depois abra <strong>Pessoas</strong> e selecione <strong>Adicionar afiliação</strong>.",
+      "Em <strong>Pessoa</strong>, selecione <strong>Escolher um registro</strong> e escolha a pessoa. <strong>Nome</strong> começa com o nome dela. Edite-o se quiser um rótulo diferente para a posição.",
+      "Preencha os detalhes da posição, como <strong>Função</strong>, <strong>Cargo</strong> e <strong>Data de início</strong>, depois selecione <strong>Adicionar afiliação</strong>.",
+      "Para revisar as posições de alguém, abra o registro e vá para <strong>Afiliações</strong>. Abra a posição quando ela terminar, informe a <strong>Data de término</strong> e selecione <strong>Encerrar afiliação</strong>. A data de término deve ser igual ou posterior à data de início."
+    ]
+  },
+  "createRecovery": {
+    "title": "Recupere a criação interrompida de um registro",
+    "text": [
+      "Se uma caixa de diálogo de criação disser que a solicitação está aguardando um resultado, use <strong>Tentar novamente</strong> nessa caixa. O Nessie verifica a mesma solicitação e mantém seus detalhes bloqueados até conhecer o resultado. Aguarde o resultado original antes de iniciar um novo registro."
     ]
   }
 }

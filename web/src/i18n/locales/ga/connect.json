@@ -2,8 +2,8 @@
   "address": {
     "heading": "An seoladh",
     "intro": "Nascann gach aip AI le Nessie ag seoladh amháin:",
-    "summary": "Is é sin an méid is gá do cheann ar bith acu. Tarlaíonn logáil isteach, clárú na haipe agus roghnú an méid is féidir léi a dhéanamh go léir in Nessie, ar scáileán a ainmníonn an aip agus an áit a dtabharfaidh sé ar ais thú. Ní chóipeálann tú eochair ná comhartha riamh.",
-    "apiAddress": "Is é <code>{{apiEndpoint}}</code> an freastalaí céanna ag a sheoladh API, an ceann a thaispeánann Nessie faoi Socruithe › Slándáil; oibríonn an bheirt acu. An bhfuil Nessie á reáchtáil agat féin? Úsáid do sheoladh API féin le <code>/mcp</code> ag an deireadh."
+    "summary": "Maidir le haip AI a thacaíonn le MCP cianda le OAuth, cóipeáil an seoladh seo. Osclaíonn Nessie scáileán sínithe isteach agus ceadaithe a thaispeánann an aip agus cá bhfillfidh tú.",
+    "apiAddress": "Is féidir leat <code>{{apiEndpoint}}</code> a úsáid freisin. Maidir le himscaradh fiontraíochta, cóipeáil seoladh an fhreastalaí in <strong>Your settings › Security › Nessie MCP</strong>."
   },
   "chatgpt": {
     "steps": [
@@ -11,17 +11,17 @@
       "Tabhair <strong>Nessie</strong> air, agus faoi <strong>Connection</strong> clóscríobh <code>{{endpoint}}</code>.",
       "Roghnaigh OAuth le haghaidh fíordheimhnithe. Clárálann ChatGPT é féin le Nessie; níl aon rud eile le líonadh isteach.",
       "Deimhnigh an rabhadh faoi fhreastalaithe saincheaptha, ansin <strong>Create as a plugin</strong>.",
-      "Osclaíonn ChatGPT Nessie. Logáil isteach mura n-iarrtar ort, roghnaigh cad is féidir leis a dhéanamh, agus brúigh <strong>Allow</strong>."
+      "Suiteáil Nessie ó do bhreiseáin agus roghnaigh é i gcomhrá trí <code>@</code> a chlóscríobh. Nuair a osclaíonn ChatGPT Nessie, sínigh isteach má iarrtar ort, déan athbhreithniú ar a bhféadfaidh sé a dhéanamh agus roghnaigh <strong>Allow</strong>."
     ],
     "plans": "Braitheann an bhfuil tú in ann freastalaí saincheaptha a chur leis ar do phlean ChatGPT agus, i spás oibre cuideachta, ar an méid a cheadaíonn riarthóirí. Athraíonn OpenAI na rialuithe seo ó am go ham; má tá na rialuithe agatsa difriúil, lean <openai>céimeanna reatha OpenAI</openai> leis an seoladh thuas."
   },
   "claude": {
-    "intro": "In claude.ai, san aip deisce nó san aip ghutháin:",
+    "intro": "In Claude ar an ngréasán nó in Claude Desktop:",
     "steps": [
-      "Téigh go <strong>Customize › Connectors</strong> agus roghnaigh <strong>Add custom connector</strong>.",
-      "Clóscríobh <code>{{endpoint}}</code> mar URL an fhreastalaí. Fág an ID cliant OAuth agus an rún folamh.",
-      "Má fhiafraíonn Claude conas is ba chóir dó é féin a aithint, roghnaigh <strong>Register automatically</strong>.",
-      "Roghnaigh <strong>Connect</strong>. Osclaíonn Claude Nessie, áit a roghnaíonn tú cad is féidir leis a dhéanamh agus brúigh tú <strong>Allow</strong>."
+      "Faoi <strong>Customize › Connectors</strong>, roghnaigh <strong>Add</strong> agus roghnaigh rogha an cheanglóra gréasáin shaincheaptha.",
+      "Ainmnigh an ceanglóir <strong>Nessie</strong>, cuir <code>{{endpoint}}</code> isteach mar a URL agus roghnaigh <strong>Continue</strong>.",
+      "Déan athbhreithniú ar na socruithe braite. Roghnaigh <strong>Sign in now</strong> agus <strong>Register automatically</strong> don chliant OAuth.",
+      "Críochnaigh an ceanglóir a chur leis. Nuair a osclaíonn Claude Nessie, déan athbhreithniú ar an rochtain agus roghnaigh <strong>Allow</strong>."
     ],
     "teamPlans": "Ar phlean Team nó Enterprise cuireann Úinéir an nascóir leis uair amháin, faoi <strong>Organization settings › Connectors</strong>, agus ansin nascann gach duine é lena gcuntas Nessie féin. Treoir Anthropic: <anthropic>Cuir nascóir leis nach bhfuil sa eolaire</anthropic>."
   },
@@ -34,10 +34,10 @@
   },
   "decide": {
     "heading": "Cad a chinneann tú nuair a nascann tú",
-    "intro": "Oibríonn an aip in Nessie mar thusa, agus sroicheann sí an méid amháin is féidir leat a shroicheadh. Ar an scáileán ceadaithe roghnaíonn tú:",
+    "intro": "Ar <strong>Connect a program</strong>, seiceáil an cuntas, an fhoireann agus an seoladh fillte. Lean ar aghaidh ach amháin má thosaigh tú an ceangal san aip sin díreach anois.",
     "items": [
       "<strong>Cad is féidir léi a dhéanamh.</strong> Clár a léamh agus a athrú, doiciméid a léamh agus iad a scríobh mar dhréachtaí, Clients a léamh, obair i Clients, custaiméirí a theachtaireacht, suíomh gréasáin do fhoirne a oibriú, gníomhairí a léamh, agus gníomhairí a chruthú agus a athrú. Tá teachtaireacht chuig custaiméirí, suíomh gréasáin a oibriú, agus gníomhairí a chruthú agus a athrú as mura gcasann tú ar iad. Níl foilsiú doiciméid ina cheadúnas riamh: ní féidir leis an aip ach iarraidh, agus ceadaíonn tusa gach ceann acu.",
-      "<strong>Cé na foirne.</strong> An fhoireann ina bhfuil tú, agus aon fhoireann eile d’eagraíochta a chliceálann tú. Oibríonn an aip i bhfoireann amháin ag an am agus ní bhogann sí rud ar bith idir iad."
+      "<strong>Cé na foirne.</strong> Maidir le ceangail a thairgeann rogha, tosaigh le d’fhoireann reatha nó roghnaigh <strong>All my teams</strong>. Áirítear leis sin foirne a nglacann tú leo níos déanaí. Oibríonn an aip i bhfoireann amháin ag an am agus bíonn rialacha gach foirne i bhfeidhm."
     ],
     "lifetime": "Maireann nasc go dtí go gcúlghairfidh tú é, nó go dtí go mbeidh an aip 90 lá gan an nasc a úsáid. Gach uair a úsáideann an aip é, tosaíonn na 90 lá arís."
   },
@@ -46,7 +46,7 @@
     "items": [
       "<strong>Ticéid:</strong> tionscadail agus clár a aimsiú, ticéid a chruthú, a chur in eagar agus a bhogadh, tuairimí a scríobh, comhaid a cheangal, agus lipéid, cineálacha ticéad agus liostaí seiceála a bhainistiú.",
       "<strong>Doiciméid:</strong> do spásanna eolais a léamh, dréachtaí agus spreadsheets a dhréachtú agus a chur in eagar, agus iarraidh ort ceann a fhoilsiú.",
-      "<strong>Clients:</strong> gach rud is féidir leat a dhéanamh i Clients: bosca isteach na gcustaiméirí ar fud ríomhphoist, SMS, Facebook, Instagram agus comhrá suímh ghréasáin; an Outbox; teagmhálaithe agus taifid custaiméirí; teagmháil le custaiméirí; nuachlitreacha; foirmeacha; cainéil; uimhreacha gutháin agus sínithe ríomhphoist na cuideachta. Fanann céimeanna áirithe leat i gcónaí: logáil isteach ar leathanach an tsoláthraí féin, pasfhocal a chlóscríobh, íocaíocht a dhéanamh, doiciméad a roinnt go poiblí agus freagra a thabhairt ar chárta formheasa."
+      "<strong>Clients:</strong> léigh comhráite agus teagmhálaithe ceadaithe custaiméirí, bainistigh comhráite agus liostaí, agus ullmhaigh nuachtlitreacha nó teagmháil amach. Teastaíonn <strong>Message customers</strong> ó fhreagraí custaiméirí agus seoltaí teagmhála amach. Fanann seoladh nuachtlitreacha le duine."
     ],
     "phoneVerification": "Chun d’uimhir theileafóin a fhíorú, oscail an nasc a thugann an aip duit agus cuir isteach an cód SMS in Nessie.",
     "start": "Tosaigh comhrá le rud éigin mar “liostaigh mo thionscadail Nessie”."
@@ -56,7 +56,7 @@
     "intro": "Is féidir le haip na boscaí poist a cheangail tú le Nessie a chuardach agus a léamh, chun ceisteanna mar “Cé acu de mo bhoscaí a fuair an meastachán athbhreithnithe?” a fhreagairt. Oscail <strong>Clients › Boscaí poist</strong> agus roghnaigh <strong>Set up in Your settings › Security › Nessie MCP</strong>. Ní léann an aip aon ríomhphost go dtí go gceadaíonn tú é:",
     "items": [
       "<strong>Is tusa a roghnaíonn gach bosca.</strong> Ar an scáileán ceadaithe, cuir tic le <strong>Léigh na boscaí poist roghnaithe</strong>, agus ansin le gach bosca a bhfuil cead ag an aip é a léamh. Feiceann tú seoladh gach bosca agus cé acu an leatsa é nó an bhfuil sé roinnte leis an bhfoireann. Níl tic le haon cheann ar dtús, agus faigheann gach foireann bhreise a rogha féin.",
-      "<strong>Ní chuirtear aon rud leis níos déanaí.</strong> Ní áirítear riamh bosca a cheanglaíonn tú ina dhiaidh sin. Chun an liosta a athrú, cúlghair an aip faoi <strong>Socruithe › Slándáil › Nessie MCP</strong> agus ceangail arís í.",
+      "<strong>Athraigh liosta an bhosca poist.</strong> Oscail <strong>Your settings › Security › Nessie MCP</strong>, cúlghair an clár agus ceangail arís é leis an rogha nua. Fágtar boscaí poist nua-nasctha gan tic.",
       "<strong>Ní dhéanann sí ach léamh.</strong> Is féidir leis an aip na boscaí roghnaithe a chuardach gan fiafraí díot gach uair. Ní féidir léi ríomhphost a sheoladh, a scriosadh ná a mharcáil mar léite.",
       "<strong>Tá cainéil ríomhphoist Clients ar leith.</strong> Léann an aip comhráite cainéil leis an gcead <strong>Léigh Clients</strong>, agus an méid atá faighte ag Clients amháin."
     ],
@@ -64,7 +64,7 @@
   },
   "manage": {
     "heading": "Na nasca a chuir tú a fheiceáil agus a dhínascadh",
-    "body": "Liostáiltear gach aip nasctha in Nessie faoi <strong>Socruithe › Slándáil › Nessie MCP</strong>, leis an méid is féidir léi a dhéanamh, na foirne a shroicheann sí agus an uair a úsáideadh den chéad uair í. Cúlghairmeann Cealaigh ar an toirt é. Feiceann úinéir na heagraíochta gach nasc san eagraíocht, agus is féidir leis nascadh a chasadh as go hiomlán faoi <strong>Admin › Slándáil › Nessie MCP</strong>. Tá na heochracha rochtana sa chéad chluaisín faoi Shlándáil."
+    "body": "Oscail <strong>Your settings › Security › Nessie MCP</strong> agus roghnaigh an clár chun a cheadanna agus a fhoirne a athbhreithniú. Roghnaigh <strong>Revoke</strong> chun a rochtain a chríochnú. Is féidir le húinéirí agus riarthóirí na heagraíochta ceangail eagraíochta a bhainistiú in <strong>Admin › Security › Nessie MCP</strong>."
   },
   "trouble": {
     "heading": "Má théann rud éigin mícheart",
@@ -76,6 +76,12 @@
       "Má theipeann ar shíniú isteach tar éis ceadú, cuir tús leis an nascadh arís ón aip chéanna. I gcás Claude Code, críochnaigh an síniú isteach ar an ríomhaire a bhfuil Claude Code ag rith air."
     ]
   },
+  "externalServices": {
+    "title": "Ceangail seirbhís do ghníomhairí in Nessie",
+    "text": [
+      "Chun ligean do ghníomhairí taobh istigh de Nessie seirbhís sheachtrach a úsáid, oscail <strong>Apps</strong>. Lean na <mcp>céimeanna ceangail seirbhíse</mcp> chun cuntas a cheangal nó freastalaí MCP cianda a chur leis."
+    ]
+  },
   "discover": {
     "heading": "Do ghníomhairí agus uirlisí a aimsíonn freastalaithe",
     "intro": "Foilsíonn Nessie na doiciméid chaighdeánacha a chuardaíonn gníomhaire:",
@@ -83,5 +89,16 @@
     "oauth": "<code>{{protectedResource}}</code> agus <code>{{authorizationServer}}</code> — conas logáil isteach (RFC 9728 agus RFC 8414). Tugann glao neamhfhíordheimhnithe ar an gcríochphointe MCP an chéad cheann.",
     "registry": "<code>{{registryName}}</code> sa Chlár oifigiúil MCP.",
     "llms": "<code>{{llms}}</code> — an leathanach seo agus an chuid eile den doiciméadú, le go léifidh samhail teanga é."
+  },
+  "teamAccess": {
+    "title": "Cuir foireann le clár nasctha",
+    "steps": [
+      "Athraigh go dtí an fhoireann is mian leat a chur leis.",
+      "Oscail <strong>Your settings › Security › Nessie MCP</strong>, oscail an clár agus roghnaigh an cnaipe <strong>Add</strong> don fhoireann sin.",
+      "Más féidir leis an gclár ríomhphost a léamh, roghnaigh na boscaí poist don fhoireann seo agus roghnaigh <strong>Add team with these mailboxes</strong> nó <strong>Add team without mail</strong>."
+    ],
+    "after": [
+      "Chun gach foireann is féidir leat a úsáid a áireamh, oscail an clár san fhoireann inar cheangail tú é agus roghnaigh <strong>Allow all teams</strong> nuair atá sé ar fáil."
+    ]
   }
 }

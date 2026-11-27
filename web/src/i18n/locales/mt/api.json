@@ -1,8 +1,8 @@
 {
   "what": {
     "heading": "X’inhu l-API",
-    "oneApi": "Nessie għandu API HTTP wieħed. L-app tal-web tal-admin, il-klijenti għal macOS u iOS, u Nessie Computer huma kollha klijenti ordinarji tagħha, u l-ebda ħaġa li jistgħu jagħmlu ma tintlaħaq b’mod ieħor. Hija API tal-JSON fuq server Fastify, mhijiex GraphQL, u m’għandhiex sett “pubbliku” separat: il-wiċċ li jsejħu s-skripts tiegħek huwa l-istess wiċċ li jsejjaħ il-prodott.",
-    "versioning": "M’hemm l-ebda segment ta’ verżjoni fil-path. Kull route tinsab taħt <code>/api</code>, ħlief l-endpoint tal-MCP li jidħol fuq <code>POST /mcp</code> u ftit dokumenti ta’ skoperta taħt <code>/.well-known/</code>. Il-kompatibbiltà tinżamm billi dejjem jiżdiedu biss oqsma, b’mod li klijent li jinjora dak li ma jagħrafx jibqa’ jaħdem."
+    "oneApi": "L-API HTTP ta’ Nessie tirritorna JSON. Uża r-rotot u l-formati tat-talbiet deskritti hawn għal integrazzjonijiet li jidħlu bħala persuna.",
+    "versioning": "Ir-rotot HTTP deskritti hawn jużaw <code>/api</code> mingħajr segment tal-verżjoni. Klijenti MCP remoti jużaw <code>POST /mcp</code> u d-dokumenti ta’ skoperta tiegħu."
   },
   "baseUrl": {
     "heading": "URL bażi",
@@ -12,11 +12,11 @@
   "auth": {
     "heading": "L-awtentikazzjoni",
     "intro": "Kull talba barra minn sett żgħir ta’ routes pubbliċi intenzjonalment iġorr token ta’ aċċess fl-header standard:",
-    "token": "It-token huwa JWT iffirmat maħluq mill-API. Huwa ta’ ħajja qasira — tletin minuta b’mod awtomatiku (<code>NESSIE_AUTH_TOKEN_TTL</code>) — u huwa l-unika kredenzjali li klijent ordinarju qatt jippreżenta. <strong>Nessie m’għandux ċavetti personali tal-API ta’ ħajja twila.</strong> Jekk tixtieq li script jsejjaħ l-API, huwa jidħol bl-istess mod kif jidħol il-browser ta’ persuna u jiġġedded it-token hekk kif jaħdem.",
+    "token": "L-API toħroġ token ta’ sessjoni ta’ ħajja qasira wara d-dħul. Uża dak it-token bħala kredenzjali bearer tiegħek u ġedded is-sessjoni kif meħtieġ. <strong>Ċwievet tal-aċċess</strong> f’Nessie jaħżnu sigrieti għall-għodod u l-integrazzjonijiet. Għall-aċċess għall-API HTTP, uża l-fluss tad-dħul hawn taħt.",
     "getting": {
       "heading": "Kif tikseb token",
       "session": "<code>POST /api/auth/session</code> joħloq sessjoni. Iwieġeb bit-token ta’ aċċess u l-identità tal-utent, u jissettja t-token tat-tiġdid bħala cookie separat ta’ HTTP-only.",
-      "modes": "Kif tipprova min int jiddependi minn kif tkun installata l-istanza. Istanza li taħdem fil-mod <code>local</code> taċċetta email u password. Fuq istanza <code>hosted</code> jew <code>selfHosted</code>, id-dħul bil-password jiġi miċħud direttament b’<code>403 PASSWORD_AUTH_DISABLED</code>, u l-unika triq ’l ġewwa hija l-fornitur tal-identità kkonfigurat — sabiex il-kont qatt ma jkun jista’ jikber it-tieni triq ta’ identità, aktar dgħajfa, lil hinn minnu."
+      "modes": "Uża l-fornitur tal-identità kkonfigurat f’deployments ospitati u ta’ intrapriża. Il-modalità lokali taċċetta email u password biss għal kont lokali f’organizzazzjoni mingħajr rabta ta’ identità esterna."
     },
     "sso": {
       "heading": "Id-dħul permezz ta’ fornitur tal-identità",
@@ -27,7 +27,7 @@
     },
     "renewing": {
       "heading": "Tiġdid tas-sessjoni",
-      "cookie": "It-token tat-tiġdid qatt ma jinsab fil-korp ta’ tweġiba. Jiġi ssettjat bħala cookie HTTP-only msemmi <code>nessie_refresh</code>, limitat għall-path <code>/api/auth</code>, b’ħajja ta’ tletin ġurnata b’mod awtomatiku (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Is-sejħa ta’ <code>POST /api/auth/refresh</code> bil-cookie dak jikkonsma dak il-cookie, toħroġ token ta’ aċċess ġdid u tissettja cookie ġdid minflok — it-tokens jiddawru, sabiex token misruq ikun validu biss sa meta l-klijent veru jiġġedded l-aħħar darba.",
+      "cookie": "It-token tat-tiġdid jiġi ssettjat bħala cookie <code>nessie_refresh</code> HTTP-only taħt <code>/api/auth</code>. <code>POST /api/auth/refresh</code> b’suċċess juża l-cookie u joħroġ token ġdid tal-aċċess u cookie ġdida. Uża l-aħħar cookie fit-tiġdid li jmiss.",
       "slots": "Browser imdaħħal f’diversi kontijiet iżomm cookie wieħed bħal dan għal kull dħul, imsemmi <slotCookie/>, u jsemmi dak li talba tikkonċerna permezz tal-header <code>x-nessie-account-slot</code>. Klijent li ma jibgħatx dak il-header jikkonċerna <code>nessie_refresh</code>, li huwa kollu li jeħtieġ klijent tal-linja tal-kmandi.",
       "cookieJar": "Klijent tal-linja tal-kmandi għalhekk jeħtieġ cookie jar. B’<code>curl</code> dan huwa <code>--cookie-jar</code> fuq is-sejħa tad-dħul u <code>--cookie</code> fuq it-tiġdid, kif fl-eżempju msemmi aktar ’l isfel."
     },
@@ -39,6 +39,23 @@
       "heading": "Kredenzjali li mhumiex token tas-sessjoni",
       "body": "Hemm żewġ kredenzjali oħra tal-bearer, u l-ebda waħda minnhom mhija ċavetta ta’ skop ġenerali. Kredenzjali tal-apparat tal-leħen tiġi aċċettata biss fuq routes tas-sejħiet tal-leħen; kredenzjali ta’ aċċess għall-aġent tiġi aċċettata biss fuq l-endpoint tal-MCP. Jekk tiġi preżentata f’post ieħor, tiġi miċħuda b’<code>403</code> li jsemmi l-kredenzjali, u mhux ippruvata mill-ġdid bħala sessjoni aktar dgħajfa — ara <mcp>MCP and connected tools</mcp> għal kif tinħareġ il-kredenzjali tal-aġent."
     }
+  },
+  "firstRequest": {
+    "title": "Iċċekkja l-konnessjoni tal-API tiegħek",
+    "text": [
+      "Ipprova l-endpoint pubbliku tas-saħħa biex tiċċekkja l-host tal-API qabel tibgħat token. Għall-hosting ta’ intrapriża, ibdel bil-host tal-API tad-deployment tiegħek."
+    ],
+    "after": [
+      "Wara li tidħol, ċempel <code>GET /api/auth/me</code> bit-token bearer tas-sessjoni tiegħek u ċċekkja l-identità u t-tim ritornati qabel taqra jew tikteb dejta tat-tim. Żomm it-token bearer u l-cookie tat-tiġdid fil-ħażna privata tal-klijent tiegħek. Għal app AI li tuża MCP, segwi <mcp>MCP u għodod konnessi</mcp>."
+    ]
+  },
+  "recovery": {
+    "title": "Irkupra l-aċċess għall-API",
+    "items": [
+      "Għal <code>TOKEN_EXPIRED</code> jew <code>REFRESH_REAUTH_REQUIRED</code> fuq talba, ipprova ġedded darba bil-cookie kurrenti tat-tiġdid. Issejvja l-cookie sostitut u uża t-token il-ġdid tal-aċċess.",
+      "Jekk it-tiġdid jitlob dħul, jew is-sessjoni ġiet revokata, ibda d-dħul mill-ġdid. Jekk tneħħa l-aċċess għat-tim, staqsi lill-amministratur tat-tim jiċċekkja s-sħubija tiegħek.",
+      "Għal <code>429 RATE_LIMITED</code>, stenna ż-żmien f’<code>Retry-After</code>. Meta terġa’ tibgħat sottomissjoni ta’ messaġġ, erġa’ uża l-<code>Idempotency-Key</code> oriġinali tiegħu biex tevita post duplikat."
+    ]
   },
   "envelope": {
     "heading": "L-envelope tat-tweġiba",
@@ -87,7 +104,7 @@
   },
   "families": {
     "heading": "Il-familji tar-riżorsi",
-    "intro": "Hemm aktar minn elf endpoint, u dan huwa wisq biex jitfgħu lista. Jgħaqqdu ruħhom f’familji, u ladarba tkun taf il-prefiss ta’ familja, ir-routes individwali huma prevedibbli — kollezzjoni fil-prefiss, rekord taħtu, u azzjonijiet imsemmija bħala sub-paths ta’ <code>POST</code>.",
+    "intro": "Dawn il-prefissi jiġbru rotot relatati. Uża l-kuntratt dokumentat għar-rotta partikolari li ċċempel.",
     "columns": {
       "family": "Familja",
       "prefix": "Prefiss",

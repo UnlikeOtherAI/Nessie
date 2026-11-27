@@ -1,5 +1,5 @@
 {
-  "intro": "Taispeánann Daoine cé atá sa fhoireann ina bhfuil tú ag obair. As sin, is féidir leat duine nua a thabhairt cuireadh agus cuirí atá fós ar feitheamh a leanúint. Taispeánann úinéirí agus riarthóirí na heagraíochta gach duine san eagraíocht ar an leathanach céanna.",
+  "intro": "Sínigh isteach i d’fhoireann, glac le cuireadh nó athraigh go foireann eile a bhfuil rochtain agat uirthi. Oscail People chun a fheiceáil cé atá san fhoireann reatha agus, má bhainistíonn tú í, rochtain a thabhairt nó a bhaint.",
   "figures": {
     "calendar": {
       "alt": "Leathanach an Fhéilire le sraith amháin do gach duine: blocanna gnóthacha, am scáthaithe as láthair agus taobh amuigh d’uaireanta oibre, trí shraith a deir cén fáth nach dtaispeántar féilire, agus bloc glas saor sa chéad sraith.",
@@ -11,6 +11,39 @@
     }
   },
   "sections": {
+    "signIn": {
+      "title": "Sínigh isteach i d’fhoireann",
+      "steps": [
+        "Oscail seoladh na foirne a thug d’eagraíocht duit. Má tugadh cuireadh duit trí ríomhphost, tosaigh leis an nasc sa ríomhphost sin.",
+        "Brúigh <strong>Get in</strong> nuair a thairgtear é agus lean na céimeanna sínithe isteach. Má sholáthraíonn d’eagraíocht rogha ar leith sínithe isteach, úsáid an rogha sin.",
+        "Má iarrtar ort foireann a roghnú, roghnaigh an ceann is mian leat a oscailt. Má thairgeann do ghléas <strong>Continue in browser</strong>, críochnaigh síniú isteach ansin."
+      ],
+      "after": [
+        "Mura féidir leat an fhoireann a oscailt, seiceáil gur úsáid tú an cuntas a bhfuil d’eagraíocht ag súil leis. Mura féidir leat dul isteach fós, iarr ar riarthóir na foirne do rochtain a sheiceáil."
+      ]
+    },
+    "switchTeams": {
+      "title": "Athraigh foirne nó cuntais",
+      "steps": [
+        "Oscail ainm nó pictiúr na foirne reatha chun <strong>Teams</strong> a oscailt.",
+        "Roghnaigh an fhoireann atá uait. Is féidir leis an roghnóir foirne ó chuntais eile atá sínithe isteach cheana ar an ngléas seo a áireamh.",
+        "Chun síniú isteach le cuntas eile, oscail roghchlár do chuntais agus roghnaigh <strong>Add another account</strong>."
+      ],
+      "after": [
+        "Má iarrann Nessie fíorú breise nuair a athraíonn tú, sínigh isteach arís don fhoireann sin. Tar éis athraithe, seiceáil ainm na foirne sula n-osclaíonn tú People nó sula gcomhroinneann tú obair."
+      ]
+    },
+    "acceptInvitation": {
+      "title": "Glac le cuireadh",
+      "steps": [
+        "Oscail ríomhphost an chuiridh agus lean a nasc. Sínigh isteach leis an seoladh ríomhphoist a fuair é.",
+        "Má tá tú sínithe isteach leis an gcuntas sin cheana, is féidir leat <strong>Teams</strong> → <strong>Invitations</strong> a oscailt agus <strong>Accept</strong> a bhrú in aice leis an bhfoireann.",
+        "Seiceáil ainm na foirne nuair a osclaíonn Nessie í."
+      ],
+      "after": [
+        "Mura bhfuil cuireadh bailí a thuilleadh, iarr ar an duine a thug cuireadh duit <strong>Pending invitations</strong> a sheiceáil nó cuireadh úr a sheoladh."
+      ]
+    },
     "where": {
       "title": "Cá bhfaighear é",
       "items": [
@@ -28,7 +61,7 @@
       ],
       "steps": [
         "Brúigh ar dhuine chun é a oscailt.",
-        "Athraigh a <strong>Ról</strong>, nó brúigh <strong>Bain as an bhfoireann</strong>. Fágann sé an fhoireann seo amháin; ní théann sé i bhfeidhm ar a bhfoirne eile."
+        "Roghnaigh <strong>Role</strong> chun é a shábháil láithreach, nó brúigh <strong>Remove from team</strong> agus deimhnigh. Baineann an bhaint leis an bhfoireann seo amháin."
       ],
       "after": [
         "Gheobhaidh tú na rialuithe seo ach amháin nuair a bhfuil cead agat baill na foirne a athrú."
@@ -39,12 +72,26 @@
       "steps": [
         "Brúigh <strong>Tabhair cuireadh do dhaoine</strong>.",
         "Roghnaigh <strong>Ó d’eagraíocht</strong> agus cuardaigh ainm, nó roghnaigh <strong>Tabhair cuireadh trí ríomhphost</strong> agus cuir isteach an seoladh.",
-        "Roghnaigh an duine, nó brúigh <strong>Seol cuireadh</strong>. Dul isteach sa fhoireann láithreach a dhéanann duine atá san eagraíocht cheana. Faigheann duine nua ríomhphost le nasc chun dul isteach."
+        "Roghnaigh ball atá ann cheana chun é a chur leis an bhfoireann seo, nó brúigh <strong>Send invitation</strong> chun nasc páirtíochta a sheoladh chuig duine nua trí ríomhphost."
       ],
       "after": [
         "Oscail roghnóir na bhfoirne chun glacadh le cuireadh a fuair tú nó é a dhiúltú.",
-        "Fanann cuireadh ar <strong>Cuirí ar feitheamh</strong> go dtí go nglactar leis. Oscail é ansin chun brú ar <strong>Seol arís</strong> nó <strong>Cealaigh an cuireadh</strong>.",
-        "Teastaíonn suíochán íoctha ó dhuine nua. Féach <billing>Suíocháin agus cuirí</billing>."
+        "Oscail an cuireadh faoi <strong>Pending invitations</strong> chun a fhoireann agus dáta éaga a sheiceáil nuair a thaispeántar é. Má bhainistíonn tú an cuireadh sin, brúigh <strong>Resend</strong> nó <strong>Cancel invitation</strong>.",
+        "Má iarrann Nessie íocaíocht nó má deir sé nach bhfuil suíocháin ar fáil, féach <billing>Suíocháin agus cuirí</billing>."
+      ]
+    },
+    "automaticAccess": {
+      "title": "Tabhair rochtain uathoibríoch foirne do dhaoine",
+      "text": [
+        "Má thaispeántar <strong>Automatic team access after sign-in</strong> faoi <strong>Admin</strong> → <strong>People</strong>, is féidir leat fearann ríomhphoist cuideachta fíoraithe a úsáid chun daoine a chur le foirne nuair a shíníonn siad isteach."
+      ],
+      "steps": [
+        "Mar riarthóir na heagraíochta, brúigh <strong>Add a domain</strong> agus cuir isteach fearann atá faoi smacht d’eagraíochta.",
+        "Cuir an taifead TXT a thugann Nessie duit le do DNS. Brúigh <strong>Check DNS now</strong>, ansin seiceáil arís deich nóiméad ar a laghad ina dhiaidh sin.",
+        "Roghnaigh <strong>Teams to add people to</strong>. Cuir <strong>Add people from [domain] automatically</strong> ar siúl agus deimhnigh le <strong>Turn on and add people</strong>."
+      ],
+      "after": [
+        "Glacann daoine páirt mar bhaill sna foirne roghnaithe. Cuirtear baill atá ann cheana agus a mheaitseálann leis sa chúlra nuair a chasann tú air. Stopann cur daoine nua leis an riail a chur ar sos. Coinníonn daoine a chuaigh isteach cheana a rochtain."
       ]
     },
     "organisation": {
@@ -54,11 +101,25 @@
       ],
       "steps": [
         "Oscail <strong>Gach duine san eagraíocht</strong> agus brúigh ar dhuine.",
-        "Athraigh a <strong>Ról san eagraíocht</strong>, nó roghnaigh a bhfoirne faoi <strong>Rochtain ar fhoirne</strong>.",
+        "Athraigh a <strong>Organisation role</strong>, nó roghnaigh ó na foirne a bhainistíonn tú faoi <strong>Team access</strong>. Sábhálann gach athrú agus tú á dhéanamh.",
         "Brúigh <strong>Díghníomhachtaigh san eagraíocht</strong> chun a rochtain ar gach foireann a chur ar sos. Is féidir leat é a athghníomhachtú ar ball."
       ],
       "after": [
         "Do shealbhóirí agus riarthóirí, liostaíonn <strong>Cuirí ar feitheamh</strong> cuirí gach foirne san eagraíocht, agus ainm na foirne in aice le gach ceann."
+      ]
+    },
+    "accessLevels": {
+      "title": "Roghnaigh an leibhéal rochtana ceart",
+      "text": [
+        "Úsáid <strong>Role</strong> ar <strong>Members</strong> chun rochtain san fhoireann seo a athrú. Úsáid <strong>Organisation role</strong> ar <strong>Everyone in the organisation</strong> le haghaidh freagrachtaí ar fud na heagraíochta. Braitheann na róil agus na gníomhartha atá ar fáil ar do cheadanna."
+      ],
+      "items": [
+        "Is róil bhainistíochta iad <strong>Owner</strong> agus <strong>Admin</strong>. Is féidir le húinéirí agus riarthóirí na heagraíochta an eagraíocht a riar agus, le haghaidh billeála óstaí, a híocaíochtaí a bhainistiú. Baineann ról bainistíochta foirne leis an bhfoireann sin.",
+        "Is é <strong>Member</strong> an gnáthról do dhuine atá ag obair san fhoireann. Tugann <strong>Viewer</strong>, nuair a thairgtear é, rochtain níos teoranta.",
+        "Áiríonn foirne <strong>Organisation-wide</strong> gach duine san eagraíocht, baill amach anseo san áireamh. Tagann a n-úinéirí agus a riarthóirí ón eagraíocht, mar sin níl liosta ballraíochta ar leith ag People don fhoireann sin."
+      ],
+      "after": [
+        "Athraigh go dtí an fhoireann lena mbaineann an obair sula n-osclaíonn tú í. Laistigh den fhoireann sin, braitheann an méid is féidir le duine a oscailt fós ar a rochtain ar an tionscadal, ar an gcomhrá nó ar mhír eile."
       ]
     },
     "inactive": {

@@ -39,7 +39,7 @@
         "<strong>Spreadsheets</strong> isiru fajls .xlsx tal-aħħar verżjoni salvata tagħhom, u huma ta’ qari biss fuq il-kompjuter. Editjahom f’Nessie."
       ],
       "after": [
-        "Mhux ikkupjati: id-dokumenti tal-aġenti stess, dokumenti maqsuma miegħek wieħed wieħed, dokumenti arkivjati, links u shortcuts, u fajls akbar minn 5 GB. Spreadsheet ġdid jidher ladarba tiġi ssejvjata l-ewwel verżjoni tiegħu."
+        "Il-folder ma jinkludix id-dokumenti tal-aġenti stess, dokumenti li tista’ taqra biss permezz ta’ qsim individwali, dokumenti arkivjati, links, shortcuts, wireframes u fajls ta’ aktar minn 5 GB. Bidliet fi spreadsheet jaslu fil-folder meta tiġi ssejvjata l-verżjoni li jmiss."
       ]
     },
     "decide": {
@@ -48,12 +48,20 @@
         "Is-sinkronizzazzjoni ssolvi ħafna affarijiet waħedha. Meta ma tistax, il-paġna Sinkronizza tgħid <strong>Qed jistenna lilek</strong> u n-nota f’Dokumenti tgħid li s-sinkronizzazzjoni teħtieġek."
       ],
       "items": [
-        "<strong>Jeħtieġ deċiżjoni tiegħek</strong> — fajl inbidel f’żewġ postijiet fl-istess ħin. It-tnejn il-verżjonijiet jinżammu. Agħfas <strong>Żomm tiegħi</strong>, <strong>Żomm dak ta’ Nessie</strong>, jew <strong>Iftaħ id-dokument</strong> biex tarah l-ewwel.",
-        "<strong>Tħassir li qed jistenna lilek</strong> — ħafna fajls tħassru fuq il-kompjuter f’daqqa. Nessie jżomm dawn sakemm tagħżel <strong>Erġa’ poġġi l-fajls</strong> jew <strong>Ħassar ukoll f’Nessie</strong>.",
-        "<strong>Noti mis-sinkronizzazzjoni</strong> — dak li s-sinkronizzazzjoni solviet waħedha, bħal editjar ta’ fajl ta’ qari biss miżmum ħdejh. Agħfas <strong>Aħbi</strong> ladarba taqra waħda."
+        "<strong>Jeħtieġ id-deċiżjoni tiegħek</strong> — jekk il-bidliet fuq iż-żewġ naħat ma jistgħux jingħaqdu, il-verżjoni Nessie tibqa’ fil-passa oriġinali u l-edit tiegħek jiġi ssejvjat bħala kopja f’kunflitt. Uża <strong>Iftaħ id-dokument</strong> biex tiċċekkja l-verżjoni Nessie qabel tagħżel <strong>Żomm tiegħi</strong> jew <strong>Żomm ta’ Nessie</strong>.",
+        "<strong>Noti mis-sinkronizzazzjoni</strong> — iċċekkja x’ħadet ħsieb is-sinkronizzazzjoni. Jekk teditja fajl li jinqara biss fuq il-kompjuter tiegħek, is-sinkronizzazzjoni terġa’ tpoġġi l-oriġinal u żżomm l-edit tiegħek maġenbu. Agħfas <strong>Neħħi</strong> wara li taqra n-nota."
       ],
       "after": [
         "Nessie Computer għandu l-lista tiegħu stess <strong>Fajls biex tiċċekkja</strong> għall-istess deċiżjonijiet, u jżomm fajls li s-sinkronizzazzjoni neħħiet taħt <strong>Fajls imħassra</strong> għal 30 ġurnata."
+      ]
+    },
+    "deletions": {
+      "title": "Ħassar fajls mill-folder sinkronizzat",
+      "text": [
+        "It-tħassir ta’ fajl sinkronizzat li tista’ teditja jista’ wkoll jarkivjah f’Nessie. Biex tneħħi l-kopji lokali waqt li żżomm id-dokumenti f’Nessie, uża <strong>Itfi</strong> qabel tħassar il-kopji."
+      ],
+      "after": [
+        "Jekk tħassar ħafna fajls f’daqqa, iċċekkja <strong>Tħassiriet jistennewk</strong> fil-paġna <strong>Sinkronizzazzjoni</strong>. Agħżel <strong>Erġa’ poġġi l-fajls</strong> biex tirrestawra l-fajls lokali, jew <strong>Ħassar ukoll f’Nessie</strong> biex tikkonferma l-lott."
       ]
     },
     "stop": {

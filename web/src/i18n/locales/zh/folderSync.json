@@ -39,7 +39,7 @@
         "<strong>Spreadsheet</strong>会变为其最近保存版本的 .xlsx 文件，并在电脑上为只读。请在 Nessie 中编辑它们。"
       ],
       "after": [
-        "不会被复制的内容：智能体自己的文档、逐一与你共享的文档、已归档的文档、链接和快捷方式，以及超过 5 GB 的文件。全新的 spreadsheet 会在其第一个版本保存之后出现。"
+        "文件夹不包含代理自己的文档、只能通过个人共享读取的文档、归档文档、链接、快捷方式、线框图和超过 5 GB 的文件。电子表格更改会在保存下一版本时同步到文件夹。"
       ]
     },
     "decide": {
@@ -48,12 +48,20 @@
         "同步大多数情况下会自行处理。当它无法处理时，“同步”页面会显示<strong>需要你处理</strong>，而“文档”中的提示则会显示同步需要你处理。"
       ],
       "items": [
-        "<strong>需要你决定</strong>——同一个文件在两处同时被更改。两个版本都会被保留。按下<strong>保留我的</strong>、<strong>保留 Nessie 的</strong>，或先按下<strong>打开文档</strong>进行查看。",
-        "<strong>等待你处理的删除</strong>——电脑上有许多文件被同时删除。在你选择<strong>将文件放回</strong>或<strong>同时在 Nessie 中删除</strong>之前，Nessie 会保留它们。",
-        "<strong>同步通知</strong>——同步自行处理的事项，例如对其旁边保留的只读文件的编辑。阅读某条通知后，请按下<strong>忽略</strong>。"
+        "<strong>Needs your decision</strong> — 如果两边的更改无法合并，Nessie 版本会保留在原路径，你的编辑会保存为冲突副本。使用 <strong>Open document</strong> 检查 Nessie 版本，然后选择 <strong>Keep mine</strong> 或 <strong>Keep Nessie’s</strong>。",
+        "<strong>Notes from sync</strong> — 检查同步处理的内容。如果你在计算机上编辑只读文件，同步会放回原文件，并将你的编辑保留在旁边。阅读备注后按 <strong>Dismiss</strong>。"
       ],
       "after": [
         "Nessie Computer 为同样的决定提供了自己的<strong>待检查的文件</strong>列表，并会将同步移除的文件在<strong>已删除的文件</strong>下保留 30 天。"
+      ]
+    },
+    "deletions": {
+      "title": "从同步文件夹删除文件",
+      "text": [
+        "删除可编辑的同步文件也可能在 Nessie 中将其归档。若要删除本地副本但保留 Nessie 中的文档，请在删除副本前使用 <strong>Turn off</strong>。"
+      ],
+      "after": [
+        "如果一次删除许多文件，请在 <strong>Sync</strong> 页面检查 <strong>Deletions waiting for you</strong>。选择 <strong>Put the files back</strong> 恢复本地文件，或选择 <strong>Delete in Nessie too</strong> 确认批量删除。"
       ]
     },
     "stop": {

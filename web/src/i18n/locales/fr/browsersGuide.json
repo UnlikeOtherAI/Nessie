@@ -2,7 +2,14 @@
   "intro": "Lorsqu’un agent utilise un navigateur — pour réserver, commander, publier ou rechercher quelque chose sur un site web —, vous pouvez suivre chaque étape depuis la conversation, garder le navigateur dans une fenêtre à part pendant que vous faites autre chose, et reprendre la main à tout moment. L’agent attend pendant que vous avez le contrôle, et poursuit lorsque vous le lui rendez.",
   "desktop": {
     "title": "Utiliser Kelpie sur votre ordinateur",
-    "text": "Laissez Nessie ouverte sur votre Mac ou PC Windows et restez connecté. Quand vous demandez à un agent de naviguer sur cet ordinateur, Kelpie s’ouvre dans une fenêtre de Nessie. Depuis votre téléphone, indiquez le nom de l’ordinateur dans votre message ou sélectionnez-le dans la liste des navigateurs de la conversation. Sur Mac, vous pouvez aussi choisir Fenêtre → Ouvrir le navigateur. Kelpie utilise le compte UnlikeOtherAI avec lequel vous avez ouvert votre session Nessie. Dans le menu du compte de l’application de bureau, « Ouvrir le navigateur sur cet appareil » se trouve à côté de « Dictée ». Sur Mac, ces deux commandes figurent aussi sous Nessie → Outils."
+    "text": "Laissez Nessie ouverte et connectée sur votre Mac ou PC Windows pour permettre à l’agent d’utiliser Kelpie là. Vous pouvez envoyer la demande depuis un autre appareil, y compris votre téléphone. Sur Mac, vous pouvez aussi ouvrir Kelpie depuis Fenêtre → Ouvrir le navigateur. Dans le menu du compte de l’application de bureau, « Ouvrir le navigateur sur cet appareil » se trouve à côté de « Dictée ». Sur Mac, ces deux commandes figurent aussi sous Nessie → Outils."
+  },
+  "computer": {
+    "steps": [
+      "Dans la zone de message, ouvrez <strong>Choisir un navigateur</strong> et appuyez sur <strong>Utiliser</strong> à côté de votre ordinateur. Vérifiez le navigateur sélectionné avant d’envoyer la demande. Le choix s’applique aux messages que vous envoyez dans cette conversation.",
+      "Si votre ordinateur est absent, hors ligne ou déconnecté, ouvrez Nessie ou Kelpie sur lui et connectez-vous avec le même compte UnlikeOtherAI. Ouvrez à nouveau le sélecteur pour vérifier si l’ordinateur est disponible. L’agent a besoin d’un modèle de texte prêt sur cet ordinateur pour extraire des informations avec l’IA locale.",
+      "Pour changer d’ordinateur, rouvrez le sélecteur et choisissez un autre. <strong>Effacer le choix de navigateur</strong> supprime la sélection pour les messages futurs. Utilisez <strong>Activité dans cette conversation</strong> pour vérifier un travail de navigateur ou appuyez sur <strong>Arrêter</strong> pendant qu’il travaille."
+    ]
   },
   "where": {
     "title": "Où le trouver",
@@ -63,6 +70,21 @@
     "alt": "La fenêtre du navigateur avec « Vous avez le contrôle » et un bouton Rendre le contrôle à Ada, un contour vert autour de la fenêtre, et le siège 12A choisi sur la page de la compagnie aérienne.",
     "someone": "Si la ligne indique <strong>Quelqu’un d’autre a le contrôle</strong>, une autre personne utilise le navigateur. <strong>Prendre le contrôle</strong> reste grisé jusqu’à ce qu’elle le rende."
   },
+  "recovery": {
+    "title": "Restaurer les commandes si la connexion tombe",
+    "items": [
+      "Si la connexion de commande s’arrête, appuyez sur <strong>Reconnecter</strong>. Vérifiez la page avant de réessayer le dernier clic ou le dernier texte. Nessie ne rejoue pas cette action.",
+      "Si la commande a expiré, appuyez à nouveau sur <strong>Prendre le contrôle</strong>. Si une autre fenêtre de votre ordinateur détient le contrôle, appuyez sur <strong>Prendre le contrôle ici</strong> pour le déplacer."
+    ]
+  },
+  "handoff": {
+    "title": "Connectez-vous lorsque l’agent vous remet le navigateur",
+    "steps": [
+      "Sur la carte de connexion de l’agent dans le chat, choisissez <strong>Ouvrir l’ordinateur</strong>. Le <strong>Navigateur</strong> de l’agent s’ouvre et liste les sites qui exigent que vous vous connectiez.",
+      "Connectez-vous sur chaque site affiché. Saisissez les mots de passe et les codes directement sur la page.",
+      "Choisissez le bouton <strong>Remettre à</strong> avec le nom de votre agent. Cela répond à la carte afin que l’agent puisse continuer."
+    ]
+  },
   "signIn": {
     "title": "Connexions et mots de passe",
     "items": [
@@ -75,13 +97,34 @@
     "title": "Le sens des termes",
     "note": "Ada désigne le nom de l’agent.",
     "items": [
-      { "term": "Ada a le contrôle", "meaning": "L’agent travaille dans le navigateur. Vous pouvez regarder, ou prendre le contrôle." },
-      { "term": "Vous avez le contrôle", "meaning": "Vous utilisez le navigateur. L’agent attend jusqu’à ce que vous le lui rendiez." },
-      { "term": "Vous avez le contrôle dans une autre fenêtre", "meaning": "Vous avez pris le contrôle dans une autre fenêtre ou un autre onglet. <strong>Prendre le contrôle ici</strong> le transfère vers celui-ci." },
-      { "term": "Quelqu’un d’autre a le contrôle", "meaning": "Une autre personne utilise le navigateur. Vous pouvez regarder jusqu’à ce qu’elle le rende." },
-      { "term": "Personne n’a le contrôle", "meaning": "Le navigateur est ouvert et personne ne l’utilise." },
-      { "term": "Lecture seule", "meaning": "Vous pouvez regarder ce navigateur mais non l’utiliser ; seul son propriétaire privé le peut." },
-      { "term": "Navigateur fermé", "meaning": "L’agent a fini avec le navigateur. Une fenêtre à part se ferme d’elle-même un instant plus tard." }
+      {
+        "term": "Ada a le contrôle",
+        "meaning": "L’agent travaille dans le navigateur. Vous pouvez regarder, ou prendre le contrôle."
+      },
+      {
+        "term": "Vous avez le contrôle",
+        "meaning": "Vous utilisez le navigateur. L’agent attend jusqu’à ce que vous le lui rendiez."
+      },
+      {
+        "term": "Vous avez le contrôle dans une autre fenêtre",
+        "meaning": "Vous avez pris le contrôle dans une autre fenêtre ou un autre onglet. <strong>Prendre le contrôle ici</strong> le transfère vers celui-ci."
+      },
+      {
+        "term": "Quelqu’un d’autre a le contrôle",
+        "meaning": "Une autre personne utilise le navigateur. Vous pouvez regarder jusqu’à ce qu’elle le rende."
+      },
+      {
+        "term": "Personne n’a le contrôle",
+        "meaning": "Le navigateur est ouvert et personne ne l’utilise."
+      },
+      {
+        "term": "Lecture seule",
+        "meaning": "Vous pouvez regarder ce navigateur mais non l’utiliser ; seul son propriétaire privé le peut."
+      },
+      {
+        "term": "Navigateur fermé",
+        "meaning": "L’agent a fini avec le navigateur. Une fenêtre à part se ferme d’elle-même un instant plus tard."
+      }
     ]
   },
   "good": {

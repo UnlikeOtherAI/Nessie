@@ -2,8 +2,8 @@
   "address": {
     "heading": "Adres",
     "intro": "Her yapay zekâ uygulaması Nessie’ye tek bir adresten bağlanır:",
-    "summary": "Hepsinin ihtiyacı olan tek şey budur. Oturum açma, uygulamayı kaydetme ve neler yapabileceğine karar verme, uygulamayı adlandıran ve sizi nereye geri döndüreceğini gösteren bir ekranda, Nessie’de gerçekleşir. Hiçbir zaman bir anahtar ya da belirteç kopyalamazsınız.",
-    "apiAddress": "<code>{{apiEndpoint}}</code>, aynı sunucunun API adresidir; Nessie bunu Ayarlar › Güvenlik altında gösterir. İkisi de çalışır. Nessie’yi kendiniz mi çalıştırıyorsunuz? Kendi API adresinizi kullanın ve sonuna <code>/mcp</code> ekleyin."
+    "summary": "İçiçinde bir AI app that supports remote MCP ile OAuth, kopya this address. Nessie opens bir sign-içinde ve approval screen that shows app ve where siz will return.",
+    "apiAddress": "You ebilir also use <code>{{apiEndpoint}}</code>. İçiçinde bir enterprise deployment, kopya server address içinde <strong>Sizin ayarlar › Security › Nessie MCP</strong>."
   },
   "chatgpt": {
     "steps": [
@@ -11,17 +11,17 @@
       "Adını <strong>Nessie</strong> koyun ve <strong>Bağlantı</strong> altına <code>{{endpoint}}</code> girin.",
       "Kimlik doğrulama için OAuth’u seçin. ChatGPT kendini Nessie’ye kaydeder; doldurulacak başka bir şey yoktur.",
       "Özel sunucular hakkındaki uyarıyı onaylayın, ardından <strong>Eklenti olarak oluştur</strong>’a basın.",
-      "ChatGPT Nessie’yi açar. İstenirse oturum açın, neler yapabileceğini seçin ve <strong>İzin ver</strong>’e basın."
+      "Install Nessie şuradan sizin plugins ve select it içinde bir konuşma by typing <code>@</code>. Ne zaman ChatGPT opens Nessie, sign içinde if asked, review what it ebilir do ve select <strong>Allow</strong>."
     ],
     "plans": "Özel bir sunucu ekleyip ekleyemeyeceğiniz ChatGPT planınıza ve bir şirket çalışma alanındaysanız, yöneticilerin neye izin verdiğine bağlıdır. OpenAI bu denetimleri zaman zaman değiştirir; sizinkiler farklı görünüyorsa, yukarıdaki adresle <openai>OpenAI’nin güncel adımlarını</openai> izleyin."
   },
   "claude": {
-    "intro": "claude.ai, masaüstü uygulaması ya da mobil uygulamada:",
+    "intro": "In Claude üzerinde web veya içinde Claude Desktop:",
     "steps": [
-      "<strong>Özelleştir › Bağlayıcılar</strong>’a gidin ve <strong>Özel bağlayıcı ekle</strong>’yi seçin.",
-      "Sunucu URL’si olarak <code>{{endpoint}}</code> girin. OAuth istemci kimliğini ve gizli anahtarını boş bırakın.",
-      "Claude kendini nasıl tanıtacağını sorarsa, <strong>Otomatik olarak kaydet</strong>’i seçin.",
-      "<strong>Bağlan</strong>’ı seçin. Claude Nessie’yi açar; orada neler yapabileceğini seçer ve <strong>İzin ver</strong>’e basarsınız."
+      "Under <strong>Customize › Connectors</strong>, select <strong>Ekleyin</strong> ve choose custom web connector option.",
+      "ad connector <strong>Nessie</strong>, enter <code>{{endpoint}}</code> as its URL ve select <strong>Continue</strong>.",
+      "Review detected ayarlar. Seçiçinde <strong>Sign içinde now</strong> ve <strong>Register automatically</strong> for OAuth client.",
+      "Finish adding connector. Ne zaman Claude opens Nessie, review erişim ve select <strong>Allow</strong>."
     ],
     "teamPlans": "Team ya da Enterprise planında bir Sahip, bağlayıcıyı bir kez <strong>Kuruluş ayarları › Bağlayıcılar</strong> altında ekler; ardından herkes bağlayıcıyı kendi Nessie hesabıyla bağlar. Anthropic’in rehberi: <anthropic>Dizinde olmayan bir bağlayıcı ekleme</anthropic>."
   },
@@ -34,10 +34,10 @@
   },
   "decide": {
     "heading": "Bağlanırken neye karar verirsiniz",
-    "intro": "Uygulama Nessie’de sizin adınıza çalışır ve yalnızca sizin ulaşabildiğiniz şeylere ulaşır. Onay ekranında şunları seçersiniz:",
+    "intro": "On <strong>Connect bir program</strong>, check hesap, ekip ve return address. Continue only if siz just başladı connection içinde that app.",
     "items": [
       "<strong>Neler yapabilir.</strong> Panoları okuyup değiştirmek, belgeleri okuyup taslak olarak yazmak, Clients’ı okuyup üzerinde çalışmak, müşterilere mesaj göndermek, ekibinizin web sitesini yönetmek, ajanlarınızı okumak ve ajan oluşturup değiştirmek. Müşterilere mesaj göndermek, web sitesini yönetmek ile ajan oluşturup değiştirmek, siz açmadıkça kapalıdır. Bir belgeyi yayınlamak asla bir izin değildir: uygulama yalnızca sorabilir ve her birini siz onaylarsınız.",
-      "<strong>Hangi ekipler.</strong> İçinde bulunduğunuz ekip ve işaretlediğiniz kuruluşunuzun diğer ekipleri. Uygulama aynı anda yalnızca bir ekiple çalışır ve ekipler arasında hiçbir şeyi taşımaz."
+      "<strong>Hangi teams.</strong> İçiçinde connections that offer bir choice, başlat ile sizin geçerli ekip veya select <strong>Tümü my teams</strong>. Şu includes teams siz join later. The app works içinde one ekip at bir saat ve each ekip’s rules apply."
     ],
     "lifetime": "Bir bağlantı, siz iptal edene kadar ya da uygulama onu 90 gün kullanmazsa sona erene kadar geçerlidir. Uygulama her kullandığında 90 gün yeniden başlar."
   },
@@ -46,7 +46,7 @@
     "items": [
       "<strong>Görevler:</strong> projeleri ve panoları bulmak, görev oluşturmak, düzenlemek ve taşımak, yorum yazmak, dosya eklemek ve etiketleri, görev türlerini ve kontrol listelerini yönetmek.",
       "<strong>Belgeler:</strong> bilgi alanlarınızı okumak, belge ve spreadsheet’leri taslak olarak yazıp düzenlemek ve birini yayınlamanızı istemek.",
-      "<strong>Clients:</strong> Clients içinde yapılabilen her şey: e-posta, SMS, Facebook, Instagram ve web sitesi sohbetindeki müşteri gelen kutusu, Outbox, kişiler ve müşteri kayıtları, outreach, bültenler, formlar, kanallar, telefon numaraları ve şirket e-posta imzası. Bazı adımlar her zaman size kalır: sağlayıcının kendi sayfasında oturum açmak, parola yazmak, ödeme yapmak, bir belgeyi herkese açık paylaşmak ve bir onay kartını yanıtlamak."
+      "<strong>Clients:</strong> read permitted customer konuşmalar ve contacts, yönet konuşmalar ve lists, ve prepare newsletters veya outreach. Customer replies ve outreach sends need <strong>mesaj customers</strong>. Newsletter sending stays ile bir person."
     ],
     "phoneVerification": "Telefon numaranızı doğrulamak için bağlı uygulamanın verdiği bağlantıyı açın ve SMS kodunu Nessie’ye girin.",
     "start": "“Nessie projelerimi listele” gibi bir şeyle bir sohbet başlatın."
@@ -56,7 +56,7 @@
     "intro": "Bir uygulama, Nessie’ye bağladığınız posta kutularında arama yapıp bunları okuyarak “Düzeltilmiş teklif hangi gelen kutuma geldi?” gibi soruları yanıtlayabilir. <strong>Clients › Posta kutuları</strong> sayfasını açın ve <strong>Set up in Your settings › Security › Nessie MCP</strong>’yı seçin. Siz izin verene kadar uygulama hiçbir e-postayı okumaz:",
     "items": [
       "<strong>Her posta kutusunu siz işaretlersiniz.</strong> Onay ekranında <strong>Seçilen posta kutularını oku</strong> seçeneğini, ardından uygulamanın okuyabileceği her posta kutusunu işaretleyin. Her birinin adresini ve sizin mi yoksa ekiple paylaşılan mı olduğunu görürsünüz. Başlangıçta hiçbiri işaretli değildir ve her ek ekip için ayrı seçim yapılır.",
-      "<strong>Sonradan hiçbir şey eklenmez.</strong> Sonradan bağladığınız bir posta kutusu asla dahil edilmez. Listeyi değiştirmek için uygulamayı <strong>Ayarlar › Güvenlik › Nessie MCP</strong> altında iptal edin ve yeniden bağlayın.",
+      "<strong>Değiştirin mailbox list.</strong> Açın <strong>Sizin ayarlar › Security › Nessie MCP</strong>, revoke program ve connect it again ile yeni selection. Newly connected mailboxes olur left unticked.",
       "<strong>Yalnızca okur.</strong> Uygulama, seçilen posta kutularında her seferinde size sormadan arama yapabilir. E-posta gönderemez, silemez veya okundu olarak işaretleyemez.",
       "<strong>Clients e-posta kanalları ayrıdır.</strong> Uygulama bir kanalın konuşmalarını <strong>Clients’ı oku</strong> izniyle okur ve yalnızca Clients’ın aldıklarını görür."
     ],
@@ -64,7 +64,7 @@
   },
   "manage": {
     "heading": "Bağladığınız şeyleri görün ve bağlantısını kesin",
-    "body": "Bağlı her uygulama Nessie’de <strong>Ayarlar › Güvenlik › Nessie MCP</strong> altında listelenir; neler yapabildiği, hangi ekiplere eriştiği ve en son ne zaman kullanıldığıyla birlikte. İptal et, bağlantıyı hemen sonlandırır. Bir kuruluş sahibi kuruluştaki her bağlantıyı görür ve <strong>Yönetici › Güvenlik › Nessie MCP</strong> altından bağlanmayı tamamen kapatabilir. Erişim anahtarları Güvenlik bölümünün ilk sekmesindedir."
+    "body": "Açın <strong>Sizin ayarlar › Security › Nessie MCP</strong> ve select program içiçinde review its permissions ve teams. Seçiçinde <strong>Revoke</strong> içiçinde end its erişim. Organisation sahipler ve yöneticiler ebilir yönet kuruluş connections içinde <strong>yönetici › Security › Nessie MCP</strong>."
   },
   "trouble": {
     "heading": "Bir şey ters giderse",
@@ -76,6 +76,12 @@
       "Onaydan sonra oturum açma başarısız olursa aynı uygulamadan bağlantıyı yeniden başlatın. Claude Code için oturum açmayı Claude Code’un çalıştığı bilgisayarda tamamlayın."
     ]
   },
+  "externalServices": {
+    "title": "Connect bir service for ajanlar içinde Nessie",
+    "text": [
+      "To let ajanlar inside Nessie use bir external service, open <strong>Apps</strong>. Follow <mcp>service connection steps</mcp> içiçinde connect bir hesap veya ekle bir remote MCP server."
+    ]
+  },
   "discover": {
     "heading": "Sunucuları keşfeden ajanlar ve araçlar için",
     "intro": "Nessie, bir ajanın aradığı standart belgeleri yayınlar:",
@@ -83,5 +89,16 @@
     "oauth": "<code>{{protectedResource}}</code> ve <code>{{authorizationServer}}</code> — nasıl oturum açılacağı (RFC 9728 ve RFC 8414). MCP uç noktasına kimlik doğrulamasız bir çağrı ilkini gösterir.",
     "registry": "Resmî MCP Kayıt Defteri’nde <code>{{registryName}}</code>.",
     "llms": "<code>{{llms}}</code> — bu sayfa ve belgelerin geri kalanı, bir dil modelinin okuması için."
+  },
+  "teamAccess": {
+    "title": "Ekleyin bir ekip içiçinde bir connected program",
+    "steps": [
+      "Geçiçinde ekip siz want içiçinde ekle.",
+      "Açın <strong>Sizin ayarlar › Security › Nessie MCP</strong>, open program ve select <strong>Ekleyin</strong> button for that ekip.",
+      "Eğer program ebilir read mail, choose mailboxes for this ekip ve select <strong>Ekleyin ekip ile these mailboxes</strong> veya <strong>Ekleyin ekip olmadan mail</strong>."
+    ],
+    "after": [
+      "To içer every ekip siz ebilir use, open program içinde ekip where siz connected it ve select <strong>Allow all teams</strong> when kullanılabilir."
+    ]
   }
 }

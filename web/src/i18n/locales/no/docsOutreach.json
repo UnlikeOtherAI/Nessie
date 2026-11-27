@@ -3,7 +3,7 @@
     "title": "Hva det er til for",
     "text": [
       "To måter å skrive til mange kunder på uten at noen skriver den samme meldingen førti ganger. En <strong>utsendelse</strong> er én kort melding til alle på en kontaktliste, på én tekst- eller e-postkanal, kontrollert og sendt én gang. <strong>Utboksen</strong> holder meldinger en agent skrev, én for hver person, for eksempel en presentasjon av hver kafé den fant, og du kontrollerer dem én om gangen.",
-      "Ingenting sendes før en person trykker på Send eller planlegger det. For en utformet e-post til en hel liste, bruk et <newsletters>nyhetsbrev</newsletters> i stedet."
+      "En person går gjennom og sender eller planlegger hver batch eller Utboks-melding i Clients. For en utformet e-post til en hel liste bruker du et <newsletters>nyhetsbrev</newsletters>."
     ]
   },
   "where": {
@@ -19,9 +19,10 @@
   "before": {
     "title": "Før du begynner",
     "items": [
-      "En tekst- eller e-postkanal koblet til Clients, og tillatelse til å svare på den. Se <channels>Kundekanaler</channels>.",
+      "En aktiv tekst- eller e-postkanal i det valgte teamet ditt. For å sende trenger du tillatelse til å svare eller administrere kanalen. Se <channels>Kundekanaler</channels>.",
+      "Kanalansvarlige og organisasjonseiere eller administratorer kan sette opp batcher og redigere maler. Teammedlemmer kan lese dem. Sending krever fortsatt tilgang til kanalen.",
       "En kontaktliste med personene du vil nå. Se <lists>Kontakter og CRM</lists>.",
-      "For markedsføringsmeldinger må samtykket være bekreftet på hver persons post. Personer uten det utelates for deg."
+      "For markedsføringsmeldinger må samtykke være bekreftet på hver persons post. Personer uten samtykke blir utelatt. Hvis du vil oversette en batch, må teamet ha satt opp oversettelse."
     ]
   },
   "batch": {
@@ -31,7 +32,7 @@
       "Gi den et <strong>Navn</strong>. Bare teamet ditt ser det.",
       "Under <strong>Send fra</strong> velger du kanalen, og under <strong>Til</strong> kontaktlisten.",
       "Velg <strong>Formål</strong>. <strong>Markedsføring</strong> når bare personer som har bekreftet samtykke til markedsføring. <strong>Tjeneste</strong> er for noe folk må vite, for eksempel en stengning, og når aldri noen som svarte STOP.",
-      "Velg en godkjent mal, eller velg <strong>Skriv min egen melding</strong> og skriv den. En e-post trenger også et <strong>Emne</strong>. Legg til et felt, for eksempel fornavnet, og hver person får sin egen.",
+      "Velg en mal, eller velg <strong>Skriv min egen melding</strong>. En e-post trenger også et <strong>Emne</strong>. Legg til et felt, for eksempel fornavn, for å gjøre meldingen personlig. En person som mangler et obligatorisk felt, blir utelatt.",
       "Trykk på <strong>Opprett utkast</strong>. Batch-siden åpnes, og lagrer hver endring etter hvert som du gjør den.",
       "For å nå hver person på deres eget språk, slå på <strong>Oversett for hver person</strong>. Under <strong>Når</strong> velger du <strong>Så snart jeg trykker på Send</strong> eller <strong>Til et tidspunkt jeg velger</strong>.",
       "Trykk på <strong>Gjennomgå…</strong>. Nessie leser listen og viser hvem som får den, hvem som ikke gjør det og hvorfor, ett eksempel på hvert språk, og det estimerte kostnaden.",
@@ -45,11 +46,20 @@
       "caption": "Gjennomgå viser nøyaktig hva hvert språk vil si, og hvem som er utelatt, før noe går ut."
     }
   },
+  "approval": {
+    "title": "Godkjenn en batch foreslått av en agent",
+    "steps": [
+      "Hvis agenten foreslår en batch, mottar kanalansvarlig som er valgt til å godkjenne den, et kort i samtalen eller i sin <strong>Personlige assistent</strong>-samtale hvis vedkommende ikke kan åpne rommet.",
+      "Åpne kortet som denne ansvarlige. Vent på at målgruppen lastes inn, og kontroller deretter ordlyden, eksemplene og hvem som vil motta den. Trykk på <strong>Send</strong> for å godkjenne den gjennomgåtte batchen, eller <strong>Avbryt</strong> for å avslå den.",
+      "Hvis listen eller utkastet er endret, går du gjennom den gjeldende versjonen før sending. Åpne batchen fra det løste kortet for å kontrollere leveringen. Hvis kortet sier at den gjennomgåtte batchen ikke kunne sendes, åpner du batchen og går gjennom den på nytt."
+    ]
+  },
   "delivery": {
     "title": "Følg en batch mens den sendes",
     "text": [
       "Åpne batchen fra <strong>Batcher</strong>. Siden teller hva som ble sendt, besvart, mislyktes, ikke sendt og ubekreftet, og <strong>Mottakere</strong> lister hver person med hva som skjedde. <strong>Vis mottakere</strong> begrenser listen, og en rad åpner den personens samtale.",
-      "Hvis sendingen stopper – for eksempel fordi tekstkreditten er oppbrukt – sier siden hvorfor. Rett det og trykk på <strong>Fortsett</strong>. En pause på grunn av en leverandørs grense fortsetter av seg selv. For å stoppe en batch, åpne <strong>Mer</strong> › <strong>Stopp sending</strong>; meldinger som allerede er sendt, kan ikke tas tilbake."
+      "Hvis SMS-kreditten tar slutt, bruker du <strong>Fyll på</strong> og trykker på <strong>Fortsett</strong>. Hvis den opprinnelige avsenderen mistet tilgangen, kan noen som kan sende fra kanalen, trykke på <strong>Fortsett</strong>. Siden viser tidspunktet for nytt forsøk når leverandøren ber Nessie om å redusere farten, eller kanalen er midlertidig utilgjengelig.",
+      "Hvis du vil stoppe en batch som allerede sendes ut, velger du <strong>Mer</strong> › <strong>Stopp sending</strong>. Meldinger som allerede er overlevert til leverandøren, kan fortsatt bli ferdige. Hvis du vil stoppe en planlagt batch før den starter, velger du <strong>Mer</strong> › <strong>Avbryt batch</strong>. Opprett en ny batch hvis du vil sende en annen ordlyd."
     ]
   },
   "templates": {
@@ -68,7 +78,7 @@
   "outbox": {
     "title": "Kontroller det en agent forberedte",
     "steps": [
-      "La en kanalleder legge teamagenten din til tekst- eller e-postkanalen med <strong>På forespørsel</strong>. I en samtale med den agenten ber du den om å forberede meldinger for at du skal kontrollere dem, i stedet for å sende dem.",
+      "Be en kanalansvarlig legge den delte agenten din til i e-postkanalen med <strong>Ved forespørsel</strong>, eller i SMS-kanalen med <strong>Hjelper når den blir spurt</strong>. I en samtale med agenten ber du den klargjøre meldinger for gjennomgang.",
       "Agenten legger ut et kort som sier hvor mange den forberedte. Trykk på <strong>Gjennomgå i utboksen</strong>, eller åpne <strong>Clients</strong> › <strong>Utboks</strong> › <strong>Til gjennomgang</strong>.",
       "Åpne en melding. Meldingen kommer først, med hvem den er til og hvem den er fra. Under den viser <strong>Hvorfor denne meldingen</strong> hvorfor agenten valgte dem, hva den fant og beviset.",
       "Er du ferdig med en del av resonnementet? Trykk på overskriften for å folde det sammen. Det forblir sammenfoldet for hver melding du åpner på denne enheten; trykk igjen for å åpne det.",
@@ -89,6 +99,17 @@
       "caption": "Hver forberedte melding har agentens begrunnelse og bevis, slik at du kan bestemme deg raskt."
     }
   },
+  "followUp": {
+    "title": "Klargjør et svar i Utboks",
+    "steps": [
+      "Åpne kundens samtale i <strong>Clients</strong>. Velg e-post- eller SMS-svarkanalen, og skriv svaret ditt.",
+      "For en kvalifisert samtale trykker du på <strong>Klargjør i Utboks</strong>. Dette åpner utkastet i <strong>Til gjennomgang</strong>, der du kan kontrollere det før sending.",
+      "Hvis Nessie sier at utkastet kanskje allerede finnes, trykker du på <strong>Kontroller klargjort utkast</strong>. Hvis samtalen er endret, leser du den nyeste meldingen og kontrollerer svaret ditt før du prøver igjen."
+    ],
+    "after": [
+      "Hvis knappen ikke er tilgjengelig, kontrollerer du at du har skrevet et svar, fylt ut alle felt i malen og fjernet eventuelle vedlegg."
+    ]
+  },
   "words": {
     "title": "Hva ordene betyr",
     "terms": [
@@ -102,7 +123,7 @@
       },
       {
         "term": "Planlagt",
-        "meaning": "Batchen går ut på tidspunktet som vises. Avbryt den for å endre noe."
+        "meaning": "Batchen sendes på tidspunktet som vises. Avbrytelse avslutter denne batchen."
       },
       {
         "term": "Sendes",
@@ -135,7 +156,6 @@
     "items": [
       "En batch når høyst 500 personer, og ingen får mer enn én batch på 24 timer.",
       "Markedsføringstekster får en linje for å melde seg av, og markedsførings-e-poster en avmeldingslenke, lagt til for deg.",
-      "Når en agent foreslår en batch, godkjenner en leder i den kanalen den fra kortet i sin samtale.",
       "Du kan sette opp WhatsApp-batcher og få malene deres godkjent, men WhatsApp-batcher leveres ikke ennå. Bruk tekst eller e-post foreløpig.",
       "Utboksen fungerer for tekst- og e-postkanaler. Den personlige assistenten forbereder ikke meldinger til Utboksen; en agent på kanalen gjør det."
     ]
