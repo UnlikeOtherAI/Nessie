@@ -41,7 +41,7 @@
     "steps": [
       "Abre <strong>Bandeja de entrada</strong> › <strong>Sin asignar</strong> para ver lo que nadie ha tomado, o <strong>Mías</strong> para las tuyas. Usa <strong>Mostrar</strong> para ordenar por <strong>Esperando más tiempo</strong>.",
       "Abre una conversación. Los datos del cliente están al lado: su registro, sus otros canales y sus correos y números.",
-      "Pulsa el botón del responsable y elige <strong>Asignar a mí</strong>, para que el equipo sepa que es tuya.",
+      "Si vas a hacerte cargo de una conversación de equipo sin asignar, abre el menú de asignación y elige <strong>Asignarme a mí</strong>.",
       "Escribe en el cuadro bajo <strong>Responder</strong> y pulsa <strong>Enviar</strong>. Escribe / para insertar una respuesta guardada. En el correo, <strong>Redactar con IA</strong> escribe una primera versión para que la edites.",
       "Cambia a <strong>Nota</strong> para dejar algo que solo vea tu equipo, y pulsa <strong>Añadir nota</strong>.",
       "Cuando esté hecho, pulsa <strong>Resolver</strong>. Si estás esperando al cliente, elige <strong>Esperando al cliente</strong> en la flecha que hay a su lado."
@@ -58,7 +58,7 @@
     "title": "Trabaja con el agente en una conversación",
     "text": [
       "Una línea encima del cuadro de respuesta indica lo que hace el agente del canal: responde automáticamente, redacta respuestas para aprobar o espera hasta que se le pida. Cuando el agente no está seguro, lo dice ahí —<em>pidió ayuda</em>— y la conversación aparece en la Bandeja de entrada.",
-      "Pulsa <strong>Tomar el control</strong> para responder tú; el agente deja de responder en esa conversación. Pulsa <strong>Reanudar respuestas automáticas</strong> para devolvérsela, o <strong>Reanudar la redacción</strong> en el correo. Un borrador que te espera tiene <strong>Revisar</strong>. <strong>Actividad del agente</strong> muestra todo lo que ha hecho el agente en el canal."
+      "Pulsa <strong>Tomar el control</strong> para responder tú y pausar al agente en esa conversación. Pulsa <strong>Reanudar respuestas automáticas</strong> para devolvérsela o <strong>Reanudar redacción</strong> en el correo. Un borrador que espera tu intervención muestra <strong>Revisar</strong>."
     ]
   },
   "records": {
@@ -204,6 +204,29 @@
       "Facebook, Instagram y WhatsApp permiten responder solo dentro de las 24 horas posteriores al último mensaje del cliente. El cuadro de respuesta te indica cuándo se ha cerrado esa ventana.",
       "En <strong>Bandeja de entrada</strong> › <strong>Cuentas</strong>, tus canales personales aparecen junto a los canales del equipo, marcados con <strong>Solo tú</strong>. Abre el menú de un buzón personal y elige <strong>Abrir ajustes del buzón</strong> para gestionarlo.",
       "En los ajustes del buzón puedes dar acceso a un agente concreto, transferir la titularidad a otra persona o compartir el buzón con tu equipo; consulta <share>Compartir un canal con tu equipo</share>. El nuevo titular de Gmail debe iniciar sesión."
+    ]
+  },
+  "assignment": {
+    "title": "Asigna una conversación",
+    "steps": [
+      "Abre <strong>Clientes</strong> › <strong>Bandeja de entrada</strong> › <strong>Sin asignar</strong> y elige una conversación de equipo.",
+      "Abre el menú <strong>Asignado</strong> encima de los mensajes y elige <strong>Asignarme a mí</strong>. Si el agente está respondiendo y ves <strong>Tomar el control</strong>, usa ese control para reclamar la conversación y pausar al agente.",
+      "Para pasar la conversación a otra persona, un responsable del canal abre el mismo menú y elige a una persona que pueda responder. Elige <strong>Sin asignar</strong> para devolverla a la cola."
+    ],
+    "after": [
+      "Usa <strong>Mías</strong> para encontrar las conversaciones que tienes asignadas. La asignación registra quién gestiona la conversación. El canal sigue decidiendo quién puede leer y responder.",
+      "En un canal personal, <strong>Solo tú</strong> sustituye al menú de asignación. Si no se guarda una asignación, actualiza la página para ver quién tiene la conversación y vuelve a intentarlo."
+    ]
+  },
+  "activity": {
+    "title": "Revisa la actividad del agente en un canal",
+    "steps": [
+      "Abre la configuración del canal desde <strong>Administración</strong> › <strong>Clientes</strong> › <strong>Canales</strong> y selecciona <strong>Abrir actividad del agente</strong>.",
+      "En <strong>Actividad del agente</strong>, abre una fila para leer el trabajo y revisar cualquier aprobación que aparezca. Usa <strong>Página siguiente</strong> para encontrar trabajos anteriores.",
+      "Selecciona <strong>Volver a actividad del agente</strong> para volver a la misma página del historial. Para escribir al cliente, abre la conversación en <strong>Bandeja de entrada</strong>."
+    ],
+    "after": [
+      "Las personas con acceso para leer la actividad pueden abrirla sin los controles para gestionar agentes. El historial de actividad no tiene un redactor de mensajes."
     ]
   }
 }

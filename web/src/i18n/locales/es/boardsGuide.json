@@ -65,7 +65,8 @@
       "<strong>Eliminar todos los tickets</strong> borra el tablero y todos sus tickets, con sus comentarios, tras una segunda confirmación. Las incidencias de GitHub, Jira, Linear o Trello no se tocan."
     ],
     "after": [
-      "Un proyecto conserva siempre al menos un tablero. Al eliminar el tablero predeterminado, eliges al mismo tiempo el nuevo predeterminado."
+      "Las tres opciones se aplican a todo el tablero, incluidos los tickets archivados y los ocultos por un filtro. Un proyecto conserva al menos un tablero activo. Cuando archives o elimines el tablero predeterminado, elige un reemplazo. Si quitas el tablero predeterminado moviendo sus tickets, el destino se convierte en el predeterminado.",
+      "Para sacar trabajo de un tablero archivado más adelante, ve a <strong>Configuración</strong> → <strong>Tableros</strong> → <strong>Tableros archivados</strong> del proyecto y abre su configuración. Las fuentes movidas permanecen pausadas."
     ]
   },
   "views": {

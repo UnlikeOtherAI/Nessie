@@ -19,7 +19,7 @@
     "title": "Antes de empezar",
     "items": [
       "Un buzón de equipo desde el que enviar, conectado en <strong>Admin</strong> › <strong>Direcciones de correo</strong>. Las respuestas vuelven a él.",
-      "Una lista de contactos. Consulta <lists>Contactos y el CRM</lists>.",
+      "Una lista de contactos en el equipo seleccionado. Consulta <lists>Contactos y el CRM</lists>. Comprueba que puedes leer los destinatarios y enviar desde el buzón antes de programar una campaña.",
       "Tu dirección postal en <strong>Boletín</strong> › <strong>Ajustes</strong> › <strong>Envío</strong>. Aparece en el pie de cada correo."
     ]
   },
@@ -135,6 +135,17 @@
       "Pulsa <strong>Elegir una imagen</strong> en cualquier bloque que la tenga. <strong>Tus imágenes</strong> muestra la carpeta de imágenes del equipo, donde <strong>Subir</strong> añade una nueva. Las <strong>Imágenes de Nessie</strong> son imágenes de archivo que puedes usar, agrupadas por <strong>Sector</strong>."
     ]
   },
+  "resume": {
+    "title": "Reanuda una campaña pausada",
+    "steps": [
+      "Abre la campaña en <strong>Boletín</strong> › <strong>Campañas</strong>. Si tu proveedor solicitó una pausa, el informe muestra cuándo volverá a intentarlo Nessie. Si el buzón necesita reconectarse, compruébalo en <strong>Administración</strong> › <strong>Direcciones de correo</strong>.",
+      "Si el informe indica que el permiso de envío original ya no está disponible, pulsa <strong>Reanudar</strong>. Necesitas acceso a los destinatarios restantes y permiso para enviar desde el buzón original.",
+      "Comprueba el correo, el remitente y el número de destinatarios restantes en <strong>Reanudar envío</strong> y pulsa <strong>Confirmar y reanudar</strong>. Si la revisión caduca, vuelve a confirmar. Si falla la comprobación de acceso, inicia sesión de nuevo si es necesario, comprueba tu acceso a la lista y al buzón y vuelve a intentarlo."
+    ],
+    "after": [
+      "La campaña continúa con el mismo correo. Los correos ya enviados o cuyo resultado de entrega se desconoce quedan excluidos del reintento."
+    ]
+  },
   "report": {
     "title": "Mira cómo le fue a una campaña",
     "text": [
@@ -162,6 +173,17 @@
     ],
     "after": [
       "Cada suscripción se confirma por correo antes de contar, así que nadie puede añadir a otra persona escribiendo su dirección. La pestaña <strong>Suscripciones</strong> muestra cada una, marca las desechables o sospechosas y puede volver a enviar la confirmación."
+    ]
+  },
+  "subscriberAlerts": {
+    "title": "Recibe avisos de nuevos suscriptores",
+    "steps": [
+      "Abre <strong>Clientes</strong> › <strong>Boletín</strong> › <strong>Configuración</strong> y busca <strong>Avisos de nuevos suscriptores</strong>.",
+      "En <strong>Avisarme por</strong>, elige <strong>Mensaje en Nessie</strong>, <strong>Correo</strong> o <strong>No avisarme</strong>. Esta es tu preferencia para el equipo seleccionado. Los avisos cuentan a las personas después de que confirman su dirección.",
+      "Usa <strong>Con qué frecuencia</strong> para elegir avisos individuales o un resumen. Para un mensaje en Nessie, usa <strong>Mensaje de</strong> para elegir tu Asistente personal u otro agente con el que puedas chatear en este equipo."
+    ],
+    "after": [
+      "Si el agente elegido deja de estar disponible, selecciona un agente disponible para reanudar los mensajes. Los avisos por correo esperan a un buzón de equipo conectado y se reanudan automáticamente cuando hay uno disponible."
     ]
   },
   "contact": {
@@ -193,7 +215,7 @@
       },
       {
         "term": "En pausa",
-        "meaning": "Tu proveedor de correo pidió una pausa, o no se pudo contactar con el buzón. La página indica cuándo continúa."
+        "meaning": "El informe indica el motivo y muestra una hora de reintento o la acción que debes realizar."
       },
       {
         "term": "Excluido",

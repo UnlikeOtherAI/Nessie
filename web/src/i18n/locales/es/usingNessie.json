@@ -1,0 +1,48 @@
+{
+  "sections": {
+    "navigation": {
+      "title": "Muévete por Nessie",
+      "text": [
+        "Cuando abres la dirección de Nessie de tu equipo, empiezas en <strong>Canales</strong>. Usa la navegación de la izquierda en un ordenador o las pestañas de la parte inferior en un teléfono para moverte entre las áreas. En el navegador del teléfono, comprueba <strong>Más</strong> si una pestaña no aparece.",
+        "Vuelve a <strong>Canales</strong> para <conversations>retomar una conversación</conversations>, abre <strong>Proyectos</strong> para <projects>encontrar un proyecto</projects> o abre <strong>Documentos</strong> para <documents>encontrar un archivo</documents>.",
+        "Usa <strong>Canales recientes</strong> para volver a una conversación que hayas visitado. En un ordenador, usa <strong>Atrás</strong> y <strong>Adelante</strong> en la barra superior para recorrer los lugares por los que has pasado."
+      ]
+    },
+    "search": {
+      "title": "Busca en tu equipo",
+      "steps": [
+        "Abre <strong>Buscar</strong>. En un ordenador, usa la barra superior o pulsa <strong>Ctrl+K</strong> (<strong>⌘K</strong> en Mac) cuando el campo de búsqueda esté visible. En el navegador del teléfono, usa <strong>Buscar</strong> en la navegación inferior.",
+        "Introduce al menos dos caracteres. Usa <strong>Texto completo</strong> cuando sepas qué palabras buscar. Elige <strong>Semántica</strong> para conservar esas coincidencias y encontrar también mensajes, tickets, documentos y recuerdos por significado cuando esté disponible.",
+        "Selecciona un resultado para abrirlo. En los resultados de la barra superior, elige <strong>Ver todos los resultados</strong> para abrir la página de búsqueda completa."
+      ],
+      "after": [
+        "La búsqueda se realiza en el equipo seleccionado. Si buscas algo en otro equipo, cambia a ese equipo y vuelve a buscar."
+      ]
+    },
+    "alerts": {
+      "title": "Ponte al día con los avisos",
+      "text": [
+        "La campana de <strong>Avisos</strong> muestra lo que necesita tu atención, como menciones, invitaciones y solicitudes de aprobación. En un ordenador, selecciónala en la barra superior para ver los avisos recientes y, después, elige <strong>Mostrar todos</strong> para consultar la lista completa. En un teléfono, ve a <strong>Canales</strong> y toca la campana del encabezado para abrir la lista."
+      ],
+      "items": [
+        "Abre un aviso para marcarlo como leído y acceder al elemento al que se refiere.",
+        "Elige <strong>Solo no leídos</strong> en la página de <strong>Avisos</strong> para ver lo que queda. Elige <strong>Marcar todo como leído</strong> para borrar a la vez los avisos no leídos."
+      ],
+      "after": [
+        "Para las conversaciones y respuestas no leídas, abre <strong>Mensajes no leídos</strong> o <strong>Hilos</strong> en <strong>Canales</strong>. Consulta <conversations>leer y gestionar conversaciones</conversations> para esos controles o <settings>Tus ajustes</settings> para las preferencias de avisos."
+      ]
+    },
+    "teams": {
+      "title": "Cambia a otro equipo",
+      "text": [
+        "Selecciona el icono o el nombre de tu equipo actual para abrir <strong>Cambiar de equipo</strong>. Elige el equipo en el que quieres trabajar. Una marca indica el equipo actual. Si Nessie te pide volver a iniciar sesión o el equipo no se abre, consulta <switching>Cambiar de equipo</switching>."
+      ]
+    },
+    "help": {
+      "title": "Busca ayuda o envía comentarios",
+      "text": [
+        "Busca en <docs>la documentación de Nessie</docs> los pasos para realizar una tarea. Para informar de un problema o sugerir una mejora, abre el menú de tu cuenta y elige <strong>Enviar comentarios</strong>. En un teléfono, encontrarás el menú de la cuenta en la parte superior de <strong>Canales</strong>."
+      ]
+    }
+  }
+}

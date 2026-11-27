@@ -3,7 +3,7 @@
     "title": "Para qué sirve",
     "text": [
       "Dos formas de escribir a muchos clientes sin que nadie teclee el mismo mensaje cuarenta veces. Un <strong>lote de envío masivo</strong> es un mensaje breve para todos los de una lista de contactos, por un canal de texto o de correo, revisado y enviado una sola vez. La <strong>Bandeja de salida</strong> contiene mensajes que escribió un agente, uno por persona, como una presentación a cada cafetería que encontró, y los revisas de uno en uno.",
-      "No sale nada hasta que una persona pulsa Enviar o lo programa. Para un correo diseñado a una lista entera, usa un <newsletters>boletín</newsletters> en su lugar."
+      "Una persona revisa y envía o programa cada lote o mensaje de la Bandeja de salida en Clientes. Para un correo diseñado para toda una lista, usa un <newsletters>boletín</newsletters>."
     ]
   },
   "where": {
@@ -19,9 +19,10 @@
   "before": {
     "title": "Antes de empezar",
     "items": [
-      "Un canal de texto o de correo conectado a Clientes, y permiso para responder en él. Consulta <channels>Canales de clientes</channels>.",
+      "Un canal de texto o correo activo en el equipo seleccionado. Para enviar, necesitas permiso para responder o gestionar ese canal. Consulta <channels>Canales de clientes</channels>.",
+      "Los responsables del canal y los propietarios o administradores de la organización pueden configurar lotes y editar plantillas. Los miembros del equipo pueden leerlos. Para enviar sigue siendo necesario tener acceso al canal.",
       "Una lista de contactos con las personas a las que quieres llegar. Consulta <lists>Contactos y el CRM</lists>.",
-      "Para los mensajes de marketing, consentimiento confirmado en el registro de cada persona. Las personas sin él quedan excluidas para ti."
+      "Para mensajes de marketing, el consentimiento debe estar confirmado en el registro de cada persona. Las personas que no lo tengan quedan excluidas. Para traducir un lote, tu equipo necesita tener configurada la traducción."
     ]
   },
   "batch": {
@@ -31,7 +32,7 @@
       "Ponle un <strong>Nombre</strong>. Solo lo ve tu equipo.",
       "En <strong>Enviar desde</strong>, elige el canal, y en <strong>Para</strong>, la lista de contactos.",
       "Elige la <strong>Finalidad</strong>. <strong>Marketing</strong> solo llega a las personas cuyo consentimiento de marketing está confirmado. <strong>Servicio</strong> es para algo que la gente necesita saber, como un cierre, y nunca llega a quien respondió STOP.",
-      "Elige una plantilla aprobada, o selecciona <strong>Escribir mi propio mensaje</strong> y escríbelo. Un correo también necesita un <strong>Asunto</strong>. Añade un campo, como el nombre, y cada persona recibe el suyo.",
+      "Elige una plantilla o selecciona <strong>Escribir mi propio mensaje</strong>. Un correo también necesita un <strong>Asunto</strong>. Añade un campo, como el nombre, para personalizar el mensaje. Las personas a las que les falte un campo obligatorio quedan excluidas.",
       "Pulsa <strong>Crear borrador</strong>. Se abre la página del lote y guarda cada cambio que haces.",
       "Para llegar a cada persona en su propio idioma, activa <strong>Traducir para cada persona</strong>. En <strong>Cuándo</strong>, elige <strong>En cuanto pulse Enviar</strong> o <strong>A una hora que elija</strong>.",
       "Pulsa <strong>Revisar…</strong>. Nessie lee la lista y muestra quién lo recibe, quién no y por qué, una muestra en cada idioma y el coste estimado.",
@@ -45,11 +46,20 @@
       "caption": "Revisar muestra exactamente lo que dirá cada idioma y quién queda excluido, antes de que salga nada."
     }
   },
+  "approval": {
+    "title": "Aprueba un lote propuesto por un agente",
+    "steps": [
+      "Si el agente propone un lote, el responsable del canal elegido para aprobarlo recibe una tarjeta en la conversación o en su conversación del <strong>Asistente personal</strong> si no puede abrir esa sala.",
+      "Abre la tarjeta como ese responsable. Espera a que se cargue la audiencia y comprueba el texto, los ejemplos y quién lo recibirá. Pulsa <strong>Enviar</strong> para aprobar el lote revisado o <strong>Cancelar</strong> para rechazarlo.",
+      "Si la lista o el borrador han cambiado, revisa la versión actual antes de enviarlo. Abre el lote desde la tarjeta resuelta para comprobar la entrega. Si la tarjeta indica que no se pudo enviar el lote revisado, abre el lote y revísalo de nuevo."
+    ]
+  },
   "delivery": {
     "title": "Sigue un lote mientras se envía",
     "text": [
       "Abre el lote desde <strong>Lotes</strong>. La página cuenta lo enviado, respondido, fallido, no enviado y sin confirmar, y <strong>Destinatarios</strong> enumera a cada persona con lo que ocurrió. <strong>Mostrar destinatarios</strong> acota la lista, y una fila abre la conversación de esa persona.",
-      "Si el envío se detiene —por ejemplo, por falta de crédito de texto—, la página indica el motivo. Corrígelo y pulsa <strong>Reanudar</strong>. Una pausa por el límite de un proveedor continúa sola. Para detener un lote, abre <strong>Más</strong> › <strong>Detener envío</strong>; los mensajes ya enviados no se pueden retirar."
+      "Si se agota el crédito de SMS, usa <strong>Recargar</strong> y pulsa <strong>Reanudar</strong>. Si el remitente original ha perdido el acceso, alguien que pueda enviar desde el canal puede pulsar <strong>Reanudar</strong>. La página muestra la hora del reintento cuando el proveedor pide a Nessie que reduzca la velocidad o el canal no está disponible temporalmente.",
+      "Para detener un lote que ya se está enviando, elige <strong>Más</strong> › <strong>Detener envío</strong>. Los mensajes que ya se hayan entregado al proveedor aún pueden terminar de enviarse. Para detener un lote programado antes de que empiece, elige <strong>Más</strong> › <strong>Cancelar lote</strong>. Crea un lote nuevo si quieres enviar un texto diferente."
     ]
   },
   "templates": {
@@ -68,7 +78,7 @@
   "outbox": {
     "title": "Revisa lo que preparó un agente",
     "steps": [
-      "Pide a un gestor del canal que añada el agente de tu equipo al canal de texto o de correo con <strong>Bajo pedido</strong>. En una conversación con ese agente, pídele que prepare mensajes para que los revises en lugar de enviarlos.",
+      "Pide a un responsable del canal que añada tu agente compartido al canal de correo con <strong>A petición</strong> o al canal de SMS con <strong>Ayuda cuando se le pida</strong>. En una conversación con ese agente, pídele que prepare mensajes para revisar.",
       "El agente publica una tarjeta que indica cuántos preparó. Pulsa <strong>Revisar en la Bandeja de salida</strong>, o abre <strong>Clientes</strong> › <strong>Bandeja de salida</strong> › <strong>Por revisar</strong>.",
       "Abre un mensaje. Primero aparece el mensaje, con a quién va y quién lo envía. Debajo, <strong>Por qué este mensaje</strong> muestra por qué el agente los eligió, lo que encontró y las pruebas.",
       "¿Terminaste con una parte del razonamiento? Pulsa su encabezado para plegarla. Permanece plegada para cada mensaje que abras en este dispositivo; púlsala de nuevo para desplegarla.",
@@ -89,6 +99,17 @@
       "caption": "Cada mensaje preparado incluye los motivos y las pruebas del agente, para que puedas decidir rápido."
     }
   },
+  "followUp": {
+    "title": "Prepara una respuesta en la Bandeja de salida",
+    "steps": [
+      "Abre la conversación del cliente en <strong>Clientes</strong>. Selecciona el canal de respuesta por correo o SMS y escribe tu respuesta.",
+      "En una conversación apta, pulsa <strong>Preparar en la Bandeja de salida</strong>. Esto abre el borrador en <strong>Por revisar</strong>, donde puedes comprobarlo antes de enviarlo.",
+      "Si Nessie indica que el borrador podría existir ya, pulsa <strong>Comprobar borrador preparado</strong>. Si la conversación ha cambiado, lee el mensaje más reciente y comprueba tu respuesta antes de volver a intentarlo."
+    ],
+    "after": [
+      "Si el botón no está disponible, comprueba que hayas escrito una respuesta, rellenado todos los campos de la plantilla y quitado los archivos adjuntos."
+    ]
+  },
   "words": {
     "title": "Qué significan las palabras",
     "terms": [
@@ -102,7 +123,7 @@
       },
       {
         "term": "Programado",
-        "meaning": "El lote sale a la hora indicada. Cancélalo para cambiar cualquier cosa."
+        "meaning": "El lote se envía a la hora mostrada. Cancelarlo finaliza ese lote."
       },
       {
         "term": "Enviando",
@@ -135,7 +156,6 @@
     "items": [
       "Un lote llega como máximo a 500 personas, y nadie recibe más de un lote en 24 horas.",
       "Los SMS de marketing incluyen una línea para darse de baja, y los correos de marketing un enlace de baja, añadidos por ti.",
-      "Cuando un agente propone un lote, un gestor de ese canal lo aprueba desde la tarjeta de su conversación.",
       "Puedes configurar lotes de WhatsApp y obtener la aprobación de sus plantillas, pero los lotes de WhatsApp todavía no se entregan. Usa texto o correo por ahora.",
       "La Bandeja de salida funciona para los canales de texto y de correo. El Personal Assistant no prepara mensajes de la Bandeja de salida; lo hace un agente del canal."
     ]

@@ -2,16 +2,16 @@
   "purpose": {
     "title": "Para qué sirven los proyectos",
     "text": [
-      "Un proyecto contiene un trabajo de principio a fin: sus tableros y tickets, sus documentos, sus conversaciones y sus paneles. Las personas y los agentes trabajan en él codo con codo, y todo el que lo abre ve la misma imagen de lo que está hecho, lo que va con retraso y quién tiene cada cosa."
+      "Un proyecto reúne los tableros, tickets, documentos, conversaciones y paneles de una parte del trabajo."
     ]
   },
   "where": {
     "title": "Dónde encontrarlos",
     "items": [
       "<strong>Proyectos</strong> en la navegación principal enumera los proyectos de tu equipo. Despliega uno para llegar a su <strong>Vista general</strong>, <strong>Tableros</strong>, <strong>Documentos</strong>, <strong>Paneles</strong> y <strong>Ajustes</strong>.",
-      "<strong>Explorar todos los proyectos</strong>, debajo de la lista, muestra cada proyecto de tu organización, incluidos aquellos en los que no estás.",
+      "<strong>Explorar todos los proyectos</strong>, debajo de la lista, muestra los proyectos de tu equipo actual, incluidos los proyectos públicos a los que no te has unido.",
       "<strong>Nuevo proyecto</strong>, debajo de la lista, y <strong>Crear nuevo</strong> → <strong>Proyecto</strong> inician uno nuevo.",
-      "En un teléfono, al tocar un proyecto se abre su tablero; las demás secciones están en la misma lista."
+      "En un teléfono, usa el proyecto expandido en <strong>Proyectos</strong> para elegir su sección."
     ]
   },
   "before": {
@@ -36,8 +36,7 @@
   "overview": {
     "title": "La vista general",
     "text": [
-      "<strong>Vista general</strong> es la portada del proyecto. Sus mosaicos abren <strong>Tableros</strong>, <strong>Documentos</strong>, <strong>Paneles</strong>, <strong>Canales</strong>, <strong>Personas</strong> y <strong>Ajustes</strong>, cada uno con un breve recuento: tickets abiertos, cuándo cambiaron por última vez los documentos, cuántos canales y personas hay.",
-      "Debajo de los mosaicos, <strong>Tu trabajo</strong> enumera los tickets abiertos que te están asignados, con contadores de <strong>Vencidos</strong>, <strong>Urgentes</strong>, <strong>Fallidos</strong> y <strong>Pendientes de aprobación</strong>. <strong>Últimos documentos</strong> enumera lo que se escribió o cambió más recientemente."
+      "<strong>Descripción general</strong> es la página principal del proyecto. Sus mosaicos abren <strong>Tableros</strong>, <strong>Documentos</strong>, <strong>Paneles</strong>, <strong>Canales</strong>, <strong>Personas</strong> y <strong>Configuración</strong>."
     ]
   },
   "people": {
@@ -60,8 +59,8 @@
   "visibility": {
     "title": "Pública o protegida",
     "items": [
-      "<strong>Pública</strong>: cualquiera de la organización puede encontrar el proyecto y abrirlo.",
-      "<strong>Protegida</strong>: solo los miembros y los administradores pueden abrirlo. Los demás lo ven con un candado en <strong>Explorar todos los proyectos</strong>, con su nombre, su descripción y sus miembros, para que sepan a quién pedírselo."
+      "<strong>Público</strong> da acceso al proyecto a las personas del equipo actual, sujeto a los permisos sobre su contenido.",
+      "<strong>Protegido</strong> da acceso al proyecto a los miembros del proyecto y a los propietarios y administradores de la organización en el equipo actual. Si no te has unido, usa <strong>Buscar</strong> para localizar el proyecto por nombre. El resultado puede mostrar el nombre, la descripción y los miembros para que sepas a quién preguntar."
     ],
     "after": [
       "Cámbiala en <strong>Ajustes</strong> → <strong>General</strong> → <strong>Visibilidad</strong>. La página indica lo que significa el cambio en cuanto lo haces."
@@ -77,7 +76,7 @@
   "docs": {
     "title": "Documentos, conversaciones y paneles",
     "items": [
-      "<strong>Documentos</strong> es el espacio de documentos propio del proyecto: notas, spreadsheets, archivos y carpetas. Cualquiera que pueda abrir el proyecto puede leerlos, y los agentes que trabajan en los tickets del proyecto pueden usarlos.",
+      "Elige <strong>Documentos</strong> debajo del proyecto en la barra lateral o en su mosaico de <strong>Descripción general</strong> para explorar sus notas, hojas de cálculo, archivos y carpetas. Consulta <documents>Documentos</documents> para saber cómo trabajar con ellos.",
       "<strong>Canales</strong> en la vista general abre la conversación más activa del proyecto. Para añadir una, ve a <strong>Canales</strong> en la navegación principal, abre el menú de la fila del proyecto y elige <strong>Añadir canal al proyecto</strong>.",
       "<strong>Paneles</strong> muestra cifras en directo de los servicios que conecta el proyecto. Empieza uno desde un <strong>Panel en blanco</strong>, o describe lo que quieres con <strong>Pedir al Diseñador de paneles</strong>; consulta <dashboards>Paneles</dashboards>."
     ]
@@ -85,7 +84,7 @@
   "general": {
     "title": "Nombre, descripción e imagen",
     "text": [
-      "<strong>Ajustes</strong> → <strong>General</strong> contiene el <strong>Nombre</strong>, la <strong>Descripción</strong> y la <strong>Imagen del proyecto</strong> del proyecto: un emoji o una foto subida. Los cambios se guardan al hacerlos. Todos en la organización pueden leer el nombre, la descripción y los miembros, incluso de un proyecto protegido."
+      "En <strong>Configuración</strong> → <strong>General</strong>, cambia el <strong>Nombre</strong>, la <strong>Descripción</strong> o la <strong>Imagen del proyecto</strong>. Elige un emoji o sube una imagen. Los cambios se guardan al realizarlos."
     ]
   },
   "shortcut": {
@@ -95,7 +94,8 @@
       "Activa <strong>Añadir a la barra lateral o a la barra de pestañas</strong>."
     ],
     "after": [
-      "El proyecto tiene ahora su propio lugar en tu barra lateral, o en la barra de pestañas de un teléfono, con su imagen. El acceso directo es solo tuyo: no cambia la navegación de nadie más, y no necesitas poder editar el proyecto para añadirlo. Un proyecto que se archiva, o que ya no puedes abrir, deja de aparecer."
+      "El proyecto obtiene su propia entrada en la barra lateral o en la barra de pestañas del teléfono. Desactiva el interruptor para quitarlo o cambia su orden en <strong>Apariencia</strong> → <strong>Secciones</strong>. En un teléfono, comprueba <strong>Más</strong> si la barra de pestañas está llena.",
+      "Cualquiera que pueda abrir el proyecto puede configurar su propio acceso directo. Un proyecto archivado o un proyecto al que pierdas el acceso desaparece de tu navegación."
     ]
   },
   "archive": {
@@ -151,5 +151,13 @@
       "alt": "Un diálogo titulado ¿Archivar Spring menu launch? que explica que todo sigue pudiéndose consultar pero nadie puede editarlo, con los botones Cancelar y Archivar proyecto.",
       "caption": "Archivar mantiene todo legible."
     }
+  },
+  "activity": {
+    "title": "Encuentra el trabajo y los documentos recientes",
+    "items": [
+      "Abre <strong>Descripción general</strong> y mira debajo de los mosaicos. <strong>Tu trabajo</strong> muestra los tickets abiertos que tienes asignados. Si no tienes ninguno, la lista muestra primero los tickets <strong>Por hacer</strong>, si los hay, y después <strong>Trabajo abierto</strong>.",
+      "Elige un ticket para abrirlo en su propio tablero. Usa los nombres de los tableros encima de la lista para ver el resto del trabajo. Los recuentos de <strong>Vencido</strong>, <strong>Urgente</strong>, <strong>Fallido</strong> y <strong>En espera de aprobación</strong> señalan el trabajo que necesita atención.",
+      "<strong>Documentos recientes</strong> muestra los documentos modificados más recientemente. Elige uno para abrirlo o elige <strong>Documentos</strong> para explorar las carpetas del proyecto."
+    ]
   }
 }
