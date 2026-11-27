@@ -175,7 +175,7 @@
     "steps": [
       "Ava <strong>Postkast</strong> › <strong>Määramata</strong>, et näha, mida keegi pole võtnud, või <strong>Minu</strong> oma vestluste jaoks. Kasuta <strong>Näita</strong>, et sortida <strong>Ootab kõige kauem</strong> järgi.",
       "Ava vestlus. Kliendi üksikasjad on selle kõrval: tema kirje, tema muud kanalid ning e-posti aadressid ja numbrid.",
-      "Vajuta määratud isiku nuppu ja vali <strong>Määra mulle</strong>, et meeskond teaks, et see on sinu.",
+      "Kui võtad määramata meeskonnavestluse enda kanda, ava määraja menüü ja vali <strong>Assign to me</strong>.",
       "Kirjuta kasti <strong>Vasta</strong> alla ja vajuta <strong>Saada</strong>. Salvestatud vastuse lisamiseks kirjuta /. E-posti puhul kirjutab <strong>Koosta tehisintellektiga</strong> sulle esimese versiooni, mida muuta.",
       "Lülitu <strong>Märkus</strong>'ile, et jätta midagi, mida näeb ainult sinu meeskond, ja vajuta <strong>Lisa märkus</strong>.",
       "Kui oled valmis, vajuta <strong>Lahenda</strong>. Kui ootad kliendi vastust, vali selle kõrval olevast noolest <strong>Ootab klienti</strong>."
@@ -192,7 +192,7 @@
     "title": "Tööta vestluses agendiga",
     "text": [
       "Vastuste kasti kohal olev rida ütleb, mida kanali agent teeb: vastab automaatselt, koostab mustandeid kinnitamiseks või ootab, kuni teda palutakse. Kui agent ei ole kindel, ütleb ta seda seal — <em>palus abi</em> — ja vestlus ilmub postkasti.",
-      "Vajuta <strong>Võta üle</strong>, et vastata ise; agent lõpetab vastamise selles vestluses. Vajuta <strong>Jätka automaatseid vastuseid</strong>, et see talle tagasi anda, või e-posti puhul <strong>Jätka mustandite koostamist</strong>. Sinu oodatav mustand on märgitud <strong>Vaata üle</strong>. <strong>Agendi tegevus</strong> näitab kõike, mida agent kanalil tegi."
+      "Ise vastamiseks ja selles vestluses agendi peatamiseks vajuta <strong>Take over</strong>. Selle tagasi andmiseks vajuta <strong>Resume auto replies</strong> või e-posti puhul <strong>Resume drafting</strong>. Sind ootaval mustandil on <strong>Review</strong>."
     ]
   },
   "records": {
@@ -340,6 +340,29 @@
       "Facebook, Instagram ja WhatsApp lubavad vastata ainult 24 tunni jooksul pärast kliendi viimast sõnumit. Vastuse kast ütleb sulle, millal see aken on sulgunud.",
       "Jaotises <strong>Postkast</strong> › <strong>Kontod</strong> on sinu isiklikud kanalid meeskonna kanalite kõrval, märgitud sõnadega <strong>Ainult sina</strong>. Ava isikliku postkasti menüü ja vali <strong>Ava postkasti seaded</strong>, et seda hallata.",
       "Postkasti seadetes saad anda kindlale agendile juurdepääsu, anda üle omandiõiguse teisele inimesele või jagada postkasti oma meeskonnaga; vaata <share>Kanali jagamine oma meeskonnaga</share>. Gmaili uus omanik peab sisse logima."
+    ]
+  },
+  "assignment": {
+    "title": "Määra vestlusele vastutaja",
+    "steps": [
+      "Ava <strong>Clients</strong> › <strong>Inbox</strong> › <strong>Unassigned</strong> ja vali meeskonnavestlus.",
+      "Ava sõnumite kohal menüü <strong>Assignee</strong> ja vali <strong>Assign to me</strong>. Kui agent vastab ja näed valikut <strong>Take over</strong>, kasuta seda vestluse endale võtmiseks ja agendi peatamiseks.",
+      "Vestluse kellelegi teisele andmiseks avab kanali haldaja sama menüü ja valib inimese, kes saab vastata. Järjekorda tagastamiseks vali <strong>Unassigned</strong>."
+    ],
+    "after": [
+      "Kasuta valikut <strong>Mine</strong>, et leida sulle määratud vestlused. Määramine näitab, kes vestlusega tegeleb. Kanal otsustab endiselt, kes saab lugeda ja vastata.",
+      "Isiklikus kanalis asendab määraja menüüd valik <strong>Only you</strong>. Kui määramise salvestamine ebaõnnestub, värskenda lehte, et näha, kelle käes vestlus on, ja proovi uuesti."
+    ]
+  },
+  "activity": {
+    "title": "Vaata kanali agendi tegevust",
+    "steps": [
+      "Ava kanali seaded valikust <strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> ja vali <strong>Open agent activity</strong>.",
+      "Ava jaotises <strong>Agent activity</strong> rida, et lugeda tööd ja vaadata seal näidatud heakskiitu. Vanema töö leidmiseks kasuta <strong>Next page</strong>.",
+      "Samale ajaloo lehele naasmiseks vali <strong>Back to agent activity</strong>. Kliendile kirjutamiseks ava vestlus jaotises <strong>Inbox</strong>."
+    ],
+    "after": [
+      "Tegevuse lugemise õigusega inimesed saavad seda avada ilma agendi haldamise juhtnuppudeta. Tegevusajalool pole sõnumikoostajat."
     ]
   }
 }

@@ -175,7 +175,7 @@
     "steps": [
       "Obre <strong>Safata d'entrada</strong> › <strong>Sense assignar</strong> per veure el que ningú no ha agafat, o <strong>Les meves</strong> per a les teves. Fes servir <strong>Mostra</strong> per ordenar per <strong>Esperant més temps</strong>.",
       "Obre una conversa. Al seu costat hi ha els detalls del client: el seu registre, els seus altres canals i els seus correus i números.",
-      "Prem el botó d'assignat i tria <strong>Assigna'm a mi</strong>, perquè l'equip sàpiga que és teva.",
+      "Si t'estàs fent càrrec d'una conversa d'equip sense assignar, obre el menú d'assignació i tria <strong>Assigna-m'ho</strong>.",
       "Escriu a la caixa sota <strong>Respon</strong> i prem <strong>Envia</strong>. Escriu / per inserir una resposta desada. Al correu, <strong>Redacta amb IA</strong> escriu una primera versió perquè la editis.",
       "Canvia a <strong>Nota</strong> per deixar alguna cosa que només veu el teu equip, i prem <strong>Afegeix una nota</strong>.",
       "Quan hagis acabat, prem <strong>Resol</strong>. Si estàs esperant el client, tria <strong>Esperant el client</strong> des de la fletxa del costat."
@@ -192,7 +192,7 @@
     "title": "Treballa amb l'agent en una conversa",
     "text": [
       "Una línia sobre la caixa de resposta indica què fa l'agent del canal: respon automàticament, redacta respostes per aprovar, o espera que li demanin. Quan l'agent té dubtes, ho diu allà —<em>ha demanat ajuda</em>— i la conversa apareix a la Safata d'entrada.",
-      "Prem <strong>Pren el control</strong> per respondre tu mateix; l'agent deixa de respondre en aquella conversa. Prem <strong>Reprèn les respostes automàtiques</strong> per tornar-la-hi, o <strong>Reprèn la redacció</strong> al correu. Un esborrany que t'espera té <strong>Revisa</strong>. <strong>Activitat de l'agent</strong> mostra tot el que ha fet l'agent al canal."
+      "Prem <strong>Fes-te'n càrrec</strong> per respondre tu i posar en pausa l'agent en aquesta conversa. Prem <strong>Reprèn les respostes automàtiques</strong> per retornar-la o <strong>Reprèn l'esborrany</strong> en un correu electrònic. Un esborrany que t'espera té l'opció <strong>Revisa</strong>."
     ]
   },
   "records": {
@@ -340,6 +340,29 @@
       "Facebook, Instagram i WhatsApp permeten respondre només dins de les 24 hores posteriors a l'últim missatge del client. La caixa de resposta t'indica quan aquesta finestra s'ha tancat.",
       "A <strong>Safata d'entrada</strong> › <strong>Comptes</strong>, les teves bústies personals apareixen al costat dels canals de l'equip, marcades amb <strong>Només tu</strong>. Obre el menú d'una bústia personal i tria <strong>Obre la configuració de la bústia</strong> per gestionar-la.",
       "A la configuració de la bústia pots permetre que un agent concret hi accedeixi, transferir-ne la propietat a una altra persona, o compartir la bústia amb el teu equip; consulta <share>Comparteix un canal amb el teu equip</share>. El nou propietari d'un Gmail ha d'iniciar sessió."
+    ]
+  },
+  "assignment": {
+    "title": "Assigna una conversa",
+    "steps": [
+      "Obre <strong>Clients</strong> › <strong>Safata d'entrada</strong> › <strong>Sense assignar</strong> i tria una conversa d'equip.",
+      "Obre el menú <strong>Persona assignada</strong> damunt dels missatges i tria <strong>Assigna-m'ho</strong>. Si l'agent està responent i veus <strong>Fes-te'n càrrec</strong>, fes servir aquest control per assumir la conversa i posar l'agent en pausa.",
+      "Per lliurar la conversa a una altra persona, un administrador del canal obre el mateix menú i tria una persona que pugui respondre. Tria <strong>Sense assignar</strong> per retornar-la a la cua."
+    ],
+    "after": [
+      "Fes servir <strong>Meves</strong> per trobar les converses que tens assignades. L'assignació registra qui gestiona la conversa. El canal continua decidint qui pot llegir i respondre.",
+      "En un canal personal, <strong>Només tu</strong> substitueix el menú d'assignació. Si no es pot desar una assignació, actualitza la pàgina per veure qui té la conversa i torna-ho a provar."
+    ]
+  },
+  "activity": {
+    "title": "Revisa l'activitat de l'agent en un canal",
+    "steps": [
+      "Obre la configuració del canal des de <strong>Administració</strong> › <strong>Clients</strong> › <strong>Canals</strong> i selecciona <strong>Obre l'activitat de l'agent</strong>.",
+      "A <strong>Activitat de l'agent</strong>, obre una fila per llegir la feina i revisar qualsevol aprovació que hi aparegui. Fes servir <strong>Pàgina següent</strong> per trobar feina més antiga.",
+      "Selecciona <strong>Torna a l'activitat de l'agent</strong> per tornar a la mateixa pàgina de l'historial. Per escriure al client, obre la conversa a <strong>Safata d'entrada</strong>."
+    ],
+    "after": [
+      "Les persones amb accés per llegir l'activitat poden obrir-la sense els controls per administrar agents. L'historial de l'activitat no té cap compositor de missatges."
     ]
   }
 }

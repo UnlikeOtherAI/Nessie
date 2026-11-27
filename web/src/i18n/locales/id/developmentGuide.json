@@ -1,15 +1,15 @@
 {
   "purpose": {
     "title": "Untuk apa ini",
-    "text": "Pekerjaan perangkat lunak di Nessie berjalan di komputer yang Anda hubungkan. Sebuah agen — biasanya yang Anda sebut CTO — menulis dan mengatur tiket di papan proyek, mengambilnya saat Anda menugaskannya, dan mengerjakan pekerjaan di salah satu komputer Anda dengan Claude Code, Codex, atau program lain yang terpasang di sana. Anda mengamati setiap sesi pengodean saat berlangsung dan menjawab apa yang diminta, dari peramban atau ponsel Anda."
+    "text": "Pekerjaan perangkat lunak di Nessie berjalan di komputer yang Anda hubungkan. Agen yang Anda beri peran CTO dapat mengatur tiket pada board proyek, mengambil pekerjaan yang ditugaskan, dan memulai asisten coding di komputer yang dapat digunakannya. Buka sesi yang dilaporkan dari browser atau ponsel untuk mengikuti pekerjaan dan menjawab permintaan yang boleh Anda tangani."
   },
   "where": {
     "title": "Di mana menemukannya",
     "items": [
       "<strong>Agen CTO:</strong> buka dari <strong>Agen</strong>, atau ajak bicara di saluran proyek tempat ia berada.",
       "<strong>Alur kerja tiket:</strong> buka papan proyek, lalu <strong>Konfigurasi → Pengaturan papan… → Siapkan dengan Manajer Proyek</strong>.",
-      "<strong>Sesi pengodean:</strong> <strong>Dev</strong>, di bawah Proyek di bilah sisi. Halaman sesi yang sama dibuka dari <strong>Admin › Komputer</strong> → sebuah komputer → <strong>Sesi</strong> → <strong>Amati</strong>.",
-      "<strong>Mulai sesi Codex sendiri:</strong> <strong>Dev</strong> → sebuah komputer di bawah <strong>Komputer</strong> → <strong>Sesi baru</strong>. Hanya orang yang menghubungkan komputer itu yang melihatnya.",
+      "<strong>Sesi coding:</strong> <strong>Admin → Komputer</strong> → pilih komputer → <strong>Sesi</strong> → buka sesinya.",
+      "<strong>Mulai sesi Codex sendiri:</strong> jika Anda melihat <strong>Dev</strong> di sidebar utama, pilih komputer Anda di bawah <strong>Komputer</strong> lalu tekan <strong>Sesi baru</strong>. Tindakan ini hanya untuk orang yang menghubungkan komputer tersebut.",
       "<strong>Siapa yang boleh menggunakan komputer:</strong> <strong>Admin › Komputer</strong> → komputernya → <strong>Agen</strong> dan <strong>Orang</strong>. Sebuah proyek mencantumkan komputernya di <strong>Pengaturan › Komputer</strong>."
     ]
   },
@@ -21,6 +21,11 @@
       "Di Nessie Computer pada komputer itu, buka <strong>Akses</strong> dan tambahkan folder proyek di bawah <strong>Folder</strong>. Claude Code, Codex, dan T3 Code boleh langsung berjalan; program lain akan bertanya kepada Anda terlebih dahulu di komputer.",
       "Miliki proyek dengan papan untuk pekerjaan tersebut. Anggota mana pun dari proyek dapat mengubah pengaturan papannya."
     ]
+  },
+  "repositories": {
+    "title": "Gunakan repositori Git",
+    "checkout": "Klon repositori di komputer tempat asisten coding akan berjalan. Di Nessie Computer, buka <strong>Akses → Folder</strong> lalu tambahkan checkout atau folder yang memuatnya. Jika tugas mencakup pengiriman branch atau pembukaan pull request, pastikan akun komputer dapat menggunakan remote Git dan akun GitHub-nya memiliki akses repositori yang diperlukan.",
+    "issues": "Untuk membawa isu GitHub ke board Nessie, hubungkan repositori di <strong>Pengaturan board… → Sumber terhubung</strong>. Pilih <strong>Hanya baca</strong> untuk mengikuti isu atau <strong>Baca & tulis</strong> untuk mengirim perubahan yang didukung kembali. <boardSources>Hubungkan GitHub ke board</boardSources> menjelaskan penyiapan akun dan izin."
   },
   "cto": {
     "title": "Siapkan agen CTO",
@@ -40,36 +45,36 @@
       "Buka papan, lalu <strong>Konfigurasi → Pengaturan papan…</strong>, dan tekan <strong>Siapkan dengan Manajer Proyek</strong>.",
       "Beri tahu Manajer Proyek apa yang seharusnya terjadi — misalnya, “Ketika sebuah tiket ditugaskan kepada CTO, bangun di komputer, buka permintaan tarik, dan pindahkan tiket ke Tinjauan.” Ia menyiapkan alur kerjanya dan membacakannya kembali kepada Anda.",
       "Tugaskan tiket kepada CTO, atau pindahkan ke kolom yang diambil alur kerja. Pekerjaan dimulai di sana: kolom menampilkan <strong>Alur kerja agen: CTO</strong>, dan tiket menampilkan agen, statusnya, dan kapan ia dimulai.",
-      "Agen membuka sesi pengodean di salah satu komputer yang boleh digunakannya. Sesi itu langsung muncul di <strong>Dev</strong>."
+      "Saat agen membuka sesi coding, cari di <strong>Admin → Komputer</strong> → komputer → <strong>Sesi</strong>."
     ],
     "rules": "Pekerjaan baru hanya dimulai ketika seseorang menugaskan tiket atau memindahkannya ke kolom pengambilan. Tiket yang dibuat atau dipindahkan sendiri oleh agen tidak memulai pekerjaan, sehingga rencana yang ditulis CTO menunggu Anda. Memindahkan tiket ke Selesai — atau kolom akhir yang disebutkan alur kerja — mengakhiri pekerjaan. Anda juga dapat menyiapkan alur kerja dari halaman agen: <strong>Jadwal → Tambahkan pemicu sendiri → Perubahan tiket</strong>.",
-    "computers": "Setiap eksekusi ditawarkan ke setiap komputer yang tersedia dan boleh digunakan agen. Jika tidak ada yang daring, agen dapat memilih komputer lain atau memeriksa lagi nanti, sesuai alur kerjanya. Dalam percakapan pribadi Anda dengan CTO, Anda juga dapat meminta langsung agar ia melakukan sesuatu di salah satu komputernya; tidak diperlukan tiket."
+    "computers": "Untuk mesin atau checkout tertentu, sebutkan keduanya dalam tiket atau percakapan Anda dengan CTO. Pilih komputer yang online, tersedia bagi agen, dan memiliki checkout di folder yang diizinkan. Jika offline, tunggu sampai tersambung kembali atau gunakan komputer lain yang memiliki akses ke repositori yang sama."
   },
   "dev": {
-    "title": "Amati dan jawab di Dev",
-    "intro": "<strong>Dev</strong> mencantumkan pekerjaan pengodean di setiap komputer yang dapat Anda jangkau: pekerjaan yang dimulai agen, dan pekerjaan yang Anda mulai sendiri. Buka sebuah sesi untuk melihat percakapannya dan, untuk jendela perintah biasa, layarnya secara langsung.",
-    "first": "Sampai ada komputer yang terhubung, Dev menampilkan satu layar yang menyatakannya, dengan tombol ke <strong>Admin › Komputer</strong>. Di sana Anda memasang Nessie Computer dan menambahkan mesin Anda.",
-    "sections": "Daftarnya memiliki empat bagian. <strong>Komputer</strong> menampilkan setiap mesin dan seberapa banyak pekerjaan Anda di dalamnya; buka salah satunya untuk pembacaannya dan, pada komputer Anda sendiri, batas Claude Code dan Codex. <strong>Sesi aktif</strong> berisi yang sedang berjalan, dengan apa pun yang membutuhkan Anda di urutan pertama. <strong>Sesi menganggur</strong> dan <strong>Sesi selesai</strong> dimulai dalam keadaan terlipat.",
-    "rollout": "Dev sedang menjangkau tim secara bertahap. Jika Anda belum melihatnya di bilah sisi, buka <strong>Admin › Komputer</strong>, pilih komputernya, lalu <strong>Sesi → Amati</strong>: itu halaman yang sama, dengan tombol yang sama."
+    "title": "Temukan sesi dan lihat hasilnya",
+    "intro": "Di <strong>Admin → Komputer</strong>, buka <strong>Sesi komputer</strong> untuk melihat berbagai komputer, atau pilih komputer lalu buka tab <strong>Sesi</strong>. Buka sesi Anda sendiri atau sesi yang dibagikan dengan Anda untuk membaca pesannya dan hasil alat yang dilaporkan, atau melihat layar langsung untuk sesi terminal.",
+    "first": "Jika Anda memiliki akses ke pratinjau <strong>Dev</strong>, Anda juga dapat menemukan sesi di sana. Untuk mempersempit daftar ke satu mesin, pilih mesin itu di bawah <strong>Komputer</strong> lalu buka <strong>Sesi komputer</strong>.",
+    "sections": "Gunakan <strong>Semua</strong> untuk melihat sesi yang dilaporkan berdasarkan sumber, atau pilih <strong>Codex</strong> atau <strong>Claude</strong> untuk mempersempit daftar. Gunakan <strong>Muat lebih banyak sesi</strong> jika muncul. Percakapan lama mungkin tidak ada jika komputer belum melaporkannya.",
+    "rollout": "Jika <strong>T3</strong> menyatakan riwayat tidak tersedia, Nessie tidak memiliki riwayat T3 yang diotorisasi untuk ditampilkan di sana. Beralih ke <strong>Semua</strong> untuk melihat sesi lain yang dilaporkan."
   },
   "start": {
     "title": "Mulai sesi Codex sendiri",
-    "intro": "Anda tidak memerlukan tiket untuk membuat Codex bekerja. Orang yang menghubungkan komputer dapat memulai sesi Codex di sana dari Dev, dan Asisten Pribadi Anda memulainya untuk Anda.",
+    "intro": "Jika Anda memiliki pratinjau Dev, Anda dapat memulai Codex di komputer yang Anda hubungkan. Asisten Pribadi Anda mengirim permintaan mulai ke komputer tersebut.",
     "steps": [
-      "Buka <strong>Dev</strong>, lalu komputer di bawah <strong>Komputer</strong>.",
+      "Buka <strong>Dev</strong> lalu pilih mesin dengan checkout di bawah <strong>Komputer</strong>.",
       "Tekan <strong>Sesi baru</strong> di bagian atas halaman.",
       "Pilih <strong>Folder</strong> — folder yang Anda tambahkan di <strong>Akses</strong> Nessie Computer — dan, jika pekerjaannya ada lebih dalam di dalamnya, sebuah <strong>Subfolder</strong> seperti <code>apps/web</code>.",
       "Jelaskan tugasnya di bawah <strong>Apa yang harus dilakukan Codex?</strong> dan tekan <strong>Mulai</strong>.",
       "Dialog menampilkan <strong>Memulai Codex di …</strong>, lalu membuka sesi. Kirim tindak lanjut, tekan <strong>Interupsi</strong> untuk menghentikan satu giliran, dan <strong>Tutup</strong> untuk mengakhiri sesi, seperti sesi lainnya."
     ],
-    "assistant": "Permintaan Anda muncul dalam percakapan Asisten Pribadi sebagai pesan Anda sendiri, dan asisten membalas di sana. Asisten memerlukan model yang tersedia sebelum dapat memulai Codex; jika host lokal yang dipilihnya tidak menjawab, buka Pengaturan → Model asisten untuk memperbaiki koneksi. Jika ia memerlukan persetujuan Anda terlebih dahulu, dialog menyebutkannya dan menautkan ke percakapan. Jika Codex tidak dapat dimulai, dialog menjelaskan sebabnya, dan asisten menjelaskannya dalam percakapan.",
-    "before": "Asisten Pribadi Anda perlu diizinkan di komputer: di halaman komputer, buka <strong>Agen</strong> dan aktifkan. Jika <strong>Sesi baru</strong> tidak ada, halaman akan menjelaskan sebabnya — misalnya, komputer sedang luring atau dijeda, atau Codex belum disiapkan di sana. Untuk komputer yang telah terhubung sebelumnya, buka Admin → Komputer dan konfirmasikan bahwa komputer itu milik Anda jika diminta. Ini mengaktifkan sesi pemrograman baru tanpa memberikan akses ke riwayat yang tersimpan."
+    "assistant": "Pilih model Asisten Pribadi di <strong>Pengaturan → Model</strong> miliknya. Jika model tersebut berjalan di host lokal, pastikan host online. Dialog mulai menggunakan Codex di komputer yang dipilih. Jika mulai memerlukan persetujuan atau Nessie tidak dapat memastikan Codex dimulai, pilih <strong>Buka percakapan</strong> dan periksa balasan asisten sebelum memulai lagi.",
+    "before": "Izinkan Asisten Pribadi Anda di komputer melalui <strong>Agen</strong>. Jika <strong>Sesi baru</strong> tidak tersedia, ikuti pesan di halaman komputer. Sambungkan kembali komputer offline, lanjutkan komputer yang dijeda di Nessie Computer, atau tambahkan folder yang diizinkan jika belum ada. Jika permintaan mulai gagal mencapai Nessie dan dialog menawarkan <strong>Coba lagi</strong>, gunakan itu untuk mencoba kembali permintaan yang sama."
   },
   "answer": {
     "title": "Jawab apa yang diminta sebuah sesi",
     "intro": "Asisten pengodean berhenti untuk bertanya sebelum menjalankan perintah, mengubah berkas, menggunakan alat, memerlukan jawaban, atau memerlukan kunci. Setiap pertanyaan berupa kartu di akhir percakapan sesi.",
     "steps": [
-      "Buka sesi dari <strong>Sesi aktif</strong>. Barisnya menyebutkan <strong>Perlu persetujuan</strong>, <strong>Ada pertanyaan</strong>, atau <strong>Meminta rahasia</strong>.",
+      "Buka sesi bertanda <strong>Memerlukan persetujuan</strong>, <strong>Memiliki pertanyaan</strong>, atau <strong>Meminta rahasia</strong>.",
       "Baca kartunya: perintah dan folder yang tepat, berkas dengan <strong>Tampilkan perubahan</strong>, atau pertanyaannya.",
       "Tekan salah satu tombol yang ditawarkan asisten. Kartu menyebutkan kapan komputer telah menerima jawaban Anda.",
       "Untuk mengarahkan sebagai gantinya, ketik di kolom pesan dan tekan <strong>Kirim</strong>. Selama persetujuan menunggu, tombolnya berbunyi <strong>Tolak dan kirim</strong>: itu menolak permintaan dan memberikan pesan Anda kepada asisten sebagai instruksi berikutnya."
@@ -153,7 +158,7 @@
   },
   "existing": {
     "title": "Sesi Claude Code dan Codex yang sudah ada di komputer Anda",
-    "text": "Nessie juga menemukan percakapan Claude Code dan Codex yang Anda mulai sendiri di komputer yang terhubung. Percakapan itu muncul di Dev dengan tanda <strong>dimulai di luar Nessie</strong>, biasanya di bawah Menganggur, karena komputer tidak selalu dapat memastikan apakah percakapan itu sedang bekerja. Agen yang memiliki akses ke komputer itu dapat membacanya dan mengirim pesan kepadanya.",
+    "text": "Saat komputer terhubung melaporkan percakapan Claude Code atau Codex yang Anda mulai di sana, cari di <strong>Sesi</strong> komputer tersebut. Nessie menandainya sebagai <strong>dimulai di luar Nessie</strong>. Sesi dapat tampil sebagai idle saat komputer tidak dapat mengetahui apakah asisten sedang bekerja.",
     "switch": "Sakelarnya ada di komputer: di Nessie Computer, <strong>Akses → Asisten pengodean → Izinkan agen membaca dan mengirim pesan ke percakapan Claude Code dan Codex Anda</strong>. Mematikannya membiarkan percakapan tetap berjalan.",
     "send": "Mengirim ke percakapan tersebut bersifat eksperimental: <strong>Antrikan untuk Codex</strong> menambahkan pesan Anda ke antrean Codex, dan <strong>Kirim ke Claude</strong> menjangkau sesi Claude Code yang disiapkan untuk menerima pesan dari Nessie. Nessie tidak dapat memastikan kapan keduanya dibaca. Permintaan yang menunggu di program seperti itu dijawab di dalam program tersebut."
   },
@@ -166,7 +171,7 @@
       "Di <strong>Agen</strong>, aktifkan setiap agen yang boleh menggunakannya."
     ],
     "who": "Orang yang dapat menggunakan komputer dapat memulai agen apa pun yang diizinkan di sana, untuk pekerjaan mereka sendiri. Seorang <strong>Admin</strong> juga mengelola agennya, pembagian, dan siklus hidupnya. Membagikan kepada tim atau proyek juga memungkinkan administrator tim mengelolanya. Menggunakan sebuah komputer tidak membuka percakapan milik orang lain di sana.",
-    "drive": "Setiap sesi di komputer berjalan atas nama orang yang menghubungkannya. Orang itu menjawab permintaannya, mengirim masukan kepadanya, dan menutupnya. Orang yang dibagi sesi dapat membaca percakapan dan kartu-kartunya, tanpa tombol."
+    "drive": "Jika tajuk sesi menyediakan <strong>Bagikan</strong>, buka, masukkan email penonton, lalu pilih <strong>Tambah penonton</strong>. Penonton dapat membuka sesi dari <strong>Sesi komputer</strong> atau tautannya. Penonton dapat mengikuti keluaran dan permintaan. Orang yang mengendalikan sesi mengirim input dan menjawab permintaan."
   },
   "pause": {
     "title": "Jeda atau matikan sebuah komputer",
@@ -200,7 +205,7 @@
       "<strong>Aturan tinggal di komputer.</strong> Folder, program, situs web, dan aplikasi lokal diatur di Nessie Computer dan tidak di tempat lain. Nessie memutuskan orang dan agen mana di tim yang boleh menggunakan komputer.",
       "<strong>Terminal diamati, bukan diketik.</strong> Jendela perintah biasa menampilkan layarnya secara langsung di Nessie; tidak ada yang dapat mengetik ke dalamnya dari Nessie.",
       "<strong>Setiap tim berdiri sendiri.</strong> Komputer yang terhubung ke satu tim tidak pernah muncul di tim lain, bahkan untuk orang yang sama.",
-      "<strong>Mengamati tidak memulai apa pun.</strong> Membuka sesi hanya membacanya. Hanya orang yang menghubungkan komputer yang dapat menekan <strong>Tutup</strong>."
+      "<strong>Melihat tidak memulai apa pun.</strong> Buka sesi untuk memeriksa statusnya. Jika komputer tidak menjawab, tunggu sampai tersambung kembali sebelum mengirim input. Gunakan <strong>Tutup</strong> jika tersedia dan Anda ingin mengakhiri sesi."
     ],
     "more": "Tentang cara Nessie Computer menjaga keamanan sebuah mesin, lihat <computers>Nessie Computer</computers>. Untuk memasangnya, lihat <setup>Siapkan Nessie Computer</setup>. Untuk gambaran yang lebih besar, baca <article>Pengembangan perangkat lunak dengan Nessie</article>."
   },

@@ -23,6 +23,23 @@
       "For WhatsApp: et WhatsApp Business-nummer du kan bekrefte når du logger inn med Meta."
     ]
   },
+  "audience": {
+    "title": "Personlig eller team",
+    "text": [
+      "Når du legger til en e-postadresse, et mobilnummer eller et WhatsApp-nummer, spør Nessie <strong>Hvem er dette for?</strong> Velg før du kobler det til."
+    ],
+    "items": [
+      "<strong>Personlig</strong>, valgt til å begynne med: bare du kan lese og svare. Kanalen er merket med <strong>Bare deg</strong>.",
+      "<strong>Team</strong>: alle i teamet ditt kan lese og svare, uansett hvem samtalen er tildelt. Når en samtale er tildelt, står det hvem som håndterer den."
+    ],
+    "after": [
+      "Trykk på <strong>Koble til for meg</strong> eller <strong>Koble til for</strong> og teamets navn. For WhatsApp heter knappen <strong>Koble til</strong>.",
+      "Ingen andre kan åpne den personlige kanalen din: verken personen en samtale er tildelt, eller en eier eller administrator i organisasjonen. Bare du administrerer den.",
+      "En teamkanal administreres av personen som koblet den til, og av eiere og administratorer i teamet. De kan koble til på nytt eller koble fra den og velge agentene sine. Frakobling stopper nye meldinger, og det teamet allerede har, blir hos teamet.",
+      "Nettsidechatter, Facebook og Instagram tilhører alltid teamet. For dem, og for en teampostboks lagt til under <strong>Admin</strong> › <strong>E-postadresser</strong>, svarer personene under <strong>Hvem kan svare</strong>.",
+      "Du kan dele en personlig kanal med teamet senere. En teamkanal kan ikke bli personlig. Se <share>Del en kanal med teamet ditt</share>."
+    ]
+  },
   "websiteChat": {
     "title": "Legg en chat på nettsiden din",
     "steps": [
@@ -95,11 +112,54 @@
       "SMS-er på et teamnummer betales fra teamets forhåndsbetalte kreditter. Serveren din må ha tekstmeldinger satt opp; hvis den ikke har det, sier dialogen det."
     ]
   },
+  "whatsapp": {
+    "title": "Koble til WhatsApp",
+    "text": [
+      "Svar kunder som sender melding til WhatsApp Business-nummeret ditt. Du logger inn med Meta, og Nessie sjekker nummeret før noen meldinger kommer inn."
+    ],
+    "steps": [
+      "I <strong>Legg til kanal</strong> trykker du på <strong>Koble til</strong> under <strong>WhatsApp</strong>.",
+      "Under <strong>Hvem er dette for?</strong> velger du <strong>Personlig</strong> eller <strong>Team</strong> og trykker på <strong>Koble til for meg</strong> eller <strong>Koble til for</strong> og teamets navn.",
+      "Trykk på <strong>Fortsett med Meta</strong> og følg Metas steg for å velge virksomheten og nummeret ditt.",
+      "Tilbake i Nessie kontrollerer du nummeret. Det vises som <strong>Nummer som slutter på</strong> med de fire siste sifrene, og valget ditt <strong>Personlig</strong> eller <strong>Team</strong> ved siden av.",
+      "Hvis Meta krever at nummeret registreres, ber Nessie om den sekssifrede <strong>WhatsApp-PIN-koden</strong>. Hvis nummeret ikke har en PIN-kode ennå, velg en nå. Trykk på knappen igjen for å fullføre."
+    ],
+    "after": [
+      "Kanalen åpnes, og nye meldinger til nummeret kommer inn i Innboks.",
+      "Hvis PIN-koden ikke stemmer, sier Nessie fra og tilbyr <strong>Åpne WhatsApp Manager</strong>, der du kan tilbakestille den.",
+      "Hvis Nessie sier <strong>Fullfører oppsett</strong>, trykker du på <strong>Prøv igjen</strong>. Svar er avslått til Meta bekrefter nummeret.",
+      "Pålogging hos Meta varer i 15 minutter. Etter det logger du inn med Meta på nytt.",
+      "Du kan svare innen 24 timer etter kundens siste melding, med tekst på opptil 4 096 tegn. Etter det blir utkastet i svarboksen, men <strong>Send</strong> er avslått til kunden skriver igjen.",
+      "Bilder, talemeldinger, videoer og filer som kunder sender, lagres sammen med meldingen. Svar er bare tekst.",
+      "Nessie sender aldri et svar to ganger. Hvis WhatsApp ikke bekrefter at et svar kom frem, viser meldingen <strong>Levering ikke bekreftet</strong>.",
+      "Agenter jobber bare på et WhatsApp-nummer som er koblet til som <strong>Team</strong>."
+    ]
+  },
+  "share": {
+    "title": "Del en kanal med teamet ditt",
+    "text": [
+      "En personlig e-postadresse, et mobilnummer eller et WhatsApp-nummer kan bli teamets. Deling går bare én vei: kanalen kan ikke gjøres personlig igjen."
+    ],
+    "steps": [
+      "Åpne kanalen. For en e-postadresse åpner du menyen under <strong>Innboks</strong> › <strong>Kontoer</strong> og velger <strong>Åpne postboksinnstillinger</strong>, eller åpner den fra <strong>Dine innstillinger</strong> › <strong>Tilkoblede kontoer</strong>. For et mobil- eller WhatsApp-nummer åpner du det under <strong>Innboks</strong> › <strong>Kontoer</strong>.",
+      "Trykk på <strong>Del med</strong> og teamets navn.",
+      "Les hva teamet får: tidligere og fremtidige meldinger, filene og kontaktene deres, og retten til å svare. Dine tidligere private notater, utkast og godkjenninger blir hos deg.",
+      "Trykk på <strong>Del med</strong> og teamets navn igjen for å bekrefte. <strong>Avbryt</strong> beholder kanalen personlig."
+    ],
+    "after": [
+      "For Gmail kan Nessie først be deg trykke på <strong>Fortsett med Google</strong> for å tillate lesing og sending av e-post. Teamkanalen fungerer da gjennom Google-tilkoblingen din. Etikettene dine, samtalene dine med agenter, Drive og Kalender forblir private.",
+      "For andre e-postadresser skriver du inn <strong>Passord for teamtilkoblingen</strong> og trykker på <strong>Send bekreftelsesmeldinger</strong>. Nessie sender én melding til adressen og én fra den. Når begge har kommet frem, trykker du på <strong>Kontroller levering</strong>, deretter på <strong>Del med</strong> og teamets navn.",
+      "Å dele en postboks slår av dine private innkommende handlinger på den.",
+      "Å dele et mobilnummer deler SMS-ene med eksterne avsendere og assistentens svar til dem, inkludert eventuelle ledige tider den har tilbudt. Dine egne samtaler med assistenten forblir private. Fra da av betaler teamet for svarene, så det trenger forhåndsbetalte kreditter og en teamagent som svarer på nummeret. Mangler noe av dette, ber dialogen deg sette det opp under <strong>Admin</strong> › <strong>Telefonnumre</strong>.",
+      "Har teamet allerede en kanal for den e-postadressen, tilbyr dialogen i stedet <strong>Åpne teamkanal</strong>, og din egen kopi forblir privat.",
+      "Hvis et svar fortsatt sendes, vent til statusen oppdateres, og del deretter."
+    ]
+  },
   "agents": {
     "title": "Velg hvem som svarer",
     "text": [
       "På en kanals side lister <strong>Hvem kan svare</strong> personene: en <strong>Svarer</strong> leser og svarer, og en <strong>Leder</strong> bestemmer også hvem som har tilgang og hvordan kanalen er satt opp. Trykk på <strong>Legg til en person</strong>, velg en <strong>Rolle</strong> og trykk på <strong>Legg til tilgang</strong>.",
-      "Under <strong>Agenter</strong> trykker du på <strong>Velg en agent</strong>, velger dens rolle og trykker på <strong>Legg til agent</strong>. Én agent per kanal utarbeider utkast eller svarer; andre agenter på kanalen hjelper når de blir bedt om det, eller leser bare. Alle på teamet kan når som helst overta en samtale fra den.",
+      "Under <strong>Agenter</strong> trykker du på <strong>Velg en agent</strong>, velger rollen dens og trykker på <strong>Legg til agent</strong>. Én agent per kanal lager utkast eller svarer; andre agenter på den hjelper når de blir bedt om det, eller leser bare. Personer som kan svare i kanalen, kan bruke <strong>Overta</strong> i en samtale.",
       "Hver agent på en kanal kan lese den: samtalene i kanalen, meldingene dens i hver liste i Utboksen, også de sendte, og outreach-seriene dens. Den leser dem når noen ber om det og i det planlagte arbeidet sitt. En agent med <strong>Kun lesing</strong> stopper der. De andre rollene hjelper også, utarbeider utkast eller svarer.",
       "Når ingen på kanalen utarbeider utkast eller svarer, tilbyr agentvelgeren <strong>Eller ansett den Salgssjefen Nessie leverer</strong>. Se <hire>Ansett en agent som Nessie leverer</hire>."
     ],
@@ -175,70 +235,23 @@
     "title": "Greit å vite",
     "items": [
       "Et WhatsApp-nummer du kobler til her, er for samtaler. Det tilbys ikke for Outreach-maler under <strong>Send inn for godkjenning</strong>.",
-      "Facebook, Instagram og WhatsApp tillater et svar innen 24 timer etter kundens siste melding.",
+      "WhatsApp-svar er tilgjengelige i 24 timer etter kundens siste melding. På Facebook og Instagram sjekker du <strong>Svar</strong> på kanalsiden. Der ser du når personer i teamet ditt kan svare, i opptil sju dager.",
       "En agent for chat på nettsiden leser bare mappene du valgte, uansett hva den ellers kan se andre steder.",
       "En agent sender høyst 8 automatiske svar i timen og 30 per dag til én samtale.",
       "En e-postadresse du kobler til som <strong>Personlig</strong>, forblir din egen post, merket med <strong>Bare deg</strong>. Den blir en teamkanal bare hvis du deler den."
     ]
   },
-  "audience": {
-    "title": "Personlig eller team",
+  "recovery": {
+    "title": "Gjenopprett en kanal når meldinger stopper",
     "text": [
-      "Når du legger til en e-postadresse, et mobilnummer eller et WhatsApp-nummer, spør Nessie <strong>Hvem er dette for?</strong> Velg før du kobler det til."
+      "Åpne <strong>Admin</strong> › <strong>Clients</strong> › <strong>Kanaler</strong> og velg den berørte kanalen. Hvis en gjenopprettingskontroll mangler, ber du noen som administrerer kanalen, om å kontrollere den."
     ],
     "items": [
-      "<strong>Personlig</strong>, valgt til å begynne med: bare du kan lese og svare. Kanalen er merket med <strong>Bare deg</strong>.",
-      "<strong>Team</strong>: alle i teamet ditt kan lese og svare, uansett hvem samtalen er tildelt. Når en samtale er tildelt, står det hvem som håndterer den."
-    ],
-    "after": [
-      "Trykk på <strong>Koble til for meg</strong> eller <strong>Koble til for</strong> og teamets navn. For WhatsApp heter knappen <strong>Koble til</strong>.",
-      "Ingen andre kan åpne den personlige kanalen din: verken personen en samtale er tildelt, eller en eier eller administrator i organisasjonen. Bare du administrerer den.",
-      "En teamkanal administreres av personen som koblet den til, og av eiere og administratorer i teamet. De kan koble til på nytt eller koble fra den og velge agentene sine. Frakobling stopper nye meldinger, og det teamet allerede har, blir hos teamet.",
-      "Nettsidechatter, Facebook og Instagram tilhører alltid teamet. For dem, og for en teampostboks lagt til under <strong>Admin</strong> › <strong>E-postadresser</strong>, svarer personene under <strong>Hvem kan svare</strong>.",
-      "Du kan dele en personlig kanal med teamet senere. En teamkanal kan ikke bli personlig. Se <share>Del en kanal med teamet ditt</share>."
-    ]
-  },
-  "whatsapp": {
-    "title": "Koble til WhatsApp",
-    "text": [
-      "Svar kunder som sender melding til WhatsApp Business-nummeret ditt. Du logger inn med Meta, og Nessie sjekker nummeret før noen meldinger kommer inn."
-    ],
-    "steps": [
-      "I <strong>Legg til kanal</strong> trykker du på <strong>Koble til</strong> under <strong>WhatsApp</strong>.",
-      "Under <strong>Hvem er dette for?</strong> velger du <strong>Personlig</strong> eller <strong>Team</strong> og trykker på <strong>Koble til for meg</strong> eller <strong>Koble til for</strong> og teamets navn.",
-      "Trykk på <strong>Fortsett med Meta</strong> og følg Metas steg for å velge virksomheten og nummeret ditt.",
-      "Tilbake i Nessie kontrollerer du nummeret. Det vises som <strong>Nummer som slutter på</strong> med de fire siste sifrene, og valget ditt <strong>Personlig</strong> eller <strong>Team</strong> ved siden av.",
-      "Hvis Meta krever at nummeret registreres, ber Nessie om den sekssifrede <strong>WhatsApp-PIN-koden</strong>. Hvis nummeret ikke har en PIN-kode ennå, velg en nå. Trykk på knappen igjen for å fullføre."
-    ],
-    "after": [
-      "Kanalen åpnes, og nye meldinger til nummeret kommer inn i Innboks.",
-      "Hvis PIN-koden ikke stemmer, sier Nessie fra og tilbyr <strong>Åpne WhatsApp Manager</strong>, der du kan tilbakestille den.",
-      "Hvis Nessie sier <strong>Fullfører oppsett</strong>, trykker du på <strong>Prøv igjen</strong>. Svar er avslått til Meta bekrefter nummeret.",
-      "Pålogging hos Meta varer i 15 minutter. Etter det logger du inn med Meta på nytt.",
-      "Du kan svare innen 24 timer etter kundens siste melding, med tekst på opptil 4 096 tegn. Etter det blir utkastet i svarboksen, men <strong>Send</strong> er avslått til kunden skriver igjen.",
-      "Bilder, talemeldinger, videoer og filer som kunder sender, lagres sammen med meldingen. Svar er bare tekst.",
-      "Nessie sender aldri et svar to ganger. Hvis WhatsApp ikke bekrefter at et svar kom frem, viser meldingen <strong>Levering ikke bekreftet</strong>.",
-      "Agenter jobber bare på et WhatsApp-nummer som er koblet til som <strong>Team</strong>."
-    ]
-  },
-  "share": {
-    "title": "Del en kanal med teamet ditt",
-    "text": [
-      "En personlig e-postadresse, et mobilnummer eller et WhatsApp-nummer kan bli teamets. Deling går bare én vei: kanalen kan ikke gjøres personlig igjen."
-    ],
-    "steps": [
-      "Åpne kanalen. For en e-postadresse åpner du menyen under <strong>Innboks</strong> › <strong>Kontoer</strong> og velger <strong>Åpne postboksinnstillinger</strong>, eller åpner den fra <strong>Dine innstillinger</strong> › <strong>Tilkoblede kontoer</strong>. For et mobil- eller WhatsApp-nummer åpner du det under <strong>Innboks</strong> › <strong>Kontoer</strong>.",
-      "Trykk på <strong>Del med</strong> og teamets navn.",
-      "Les hva teamet får: tidligere og fremtidige meldinger, filene og kontaktene deres, og retten til å svare. Dine tidligere private notater, utkast og godkjenninger blir hos deg.",
-      "Trykk på <strong>Del med</strong> og teamets navn igjen for å bekrefte. <strong>Avbryt</strong> beholder kanalen personlig."
-    ],
-    "after": [
-      "For Gmail kan Nessie først be deg trykke på <strong>Fortsett med Google</strong> for å tillate lesing og sending av e-post. Teamkanalen fungerer da gjennom Google-tilkoblingen din. Etikettene dine, samtalene dine med agenter, Drive og Kalender forblir private.",
-      "For andre e-postadresser skriver du inn <strong>Passord for teamtilkoblingen</strong> og trykker på <strong>Send bekreftelsesmeldinger</strong>. Nessie sender én melding til adressen og én fra den. Når begge har kommet frem, trykker du på <strong>Kontroller levering</strong>, deretter på <strong>Del med</strong> og teamets navn.",
-      "Å dele en postboks slår av dine private innkommende handlinger på den.",
-      "Å dele et mobilnummer deler SMS-ene med eksterne avsendere og assistentens svar til dem, inkludert eventuelle ledige tider den har tilbudt. Dine egne samtaler med assistenten forblir private. Fra da av betaler teamet for svarene, så det trenger forhåndsbetalte kreditter og en teamagent som svarer på nummeret. Mangler noe av dette, ber dialogen deg sette det opp under <strong>Admin</strong> › <strong>Telefonnumre</strong>.",
-      "Har teamet allerede en kanal for den e-postadressen, tilbyr dialogen i stedet <strong>Åpne teamkanal</strong>, og din egen kopi forblir privat.",
-      "Hvis et svar fortsatt sendes, vent til statusen oppdateres, og del deretter."
+      "<strong>E-post.</strong> I en delt postkasse kontrollerer du <strong>Innkommende e-post</strong>. Hvis det står <strong>Henter inn</strong>, ligger det mer e-post i kø. Bruk <strong>Synkroniser nå</strong> hvis det tilbys. For <strong>Innboksmonitor trenger oppmerksomhet</strong> velger du noen med gjeldende tilgang til postkassen under <strong>Leser innkommende e-post som</strong>, eller ber den nåværende monitoren logge inn på nytt. Hvis en delt Google-tilkobling trenger å kobles til igjen, ber du personen som delte den, om å koble Google-kontoen sin til på nytt. For andre delte postkasser bruker du <strong>Åpne postkasseinnstillinger</strong> når det tilbys.",
+      "<strong>Facebook og Instagram.</strong> Kontroller <strong>Innkommende meldinger</strong>. Bruk <strong>Prøv igjen</strong> hvis leverandøren ikke kunne nås, eller kanalen trenger oppmerksomhet. Hvis det står <strong>Må kobles til på nytt</strong>, bruker du <strong>Koble til på nytt</strong>. Når det står <strong>Mottar meldinger</strong>, bruker du <strong>Importer nylige samtaler</strong> hvis du trenger å hente inn nylige meldinger.",
+      "<strong>WhatsApp.</strong> Hvis oppsettet ble avbrutt, åpner du nummeret og velger <strong>Fullfør oppsett</strong>. Hvis en eksisterende kanal sier <strong>Må kobles til på nytt</strong>, velger du <strong>Koble til på nytt</strong> og velger det samme nummeret i Meta for å beholde kanalens historikk.",
+      "<strong>SMS.</strong> I <strong>Admin</strong> › <strong>Telefonnumre</strong> åpner du nummeret og kontrollerer <strong>Detaljer</strong>. Hvis meldingsoppsettet ble avbrutt, bruker du <strong>Fortsett oppsett</strong> når det tilbys. Hvis leverandøren ikke har bekreftet resultatet, bruker du <strong>Kontroller status</strong> før du prøver igjen. Hvis en teammelding mislykkes på grunn av manglende forhåndsbetalt kreditt, legger du kreditt til det tildelte teamet før du prøver igjen.",
+      "<strong>Nettstedchat.</strong> Åpne chatens designsiden og kontroller <strong>Vis på nettstedet ditt</strong> under <strong>Legg den på nettsiden din</strong>. Hvis den er på og besøkende fortsatt ikke kan se chatten, bruker du <strong>Kopier kode</strong> for å kontrollere at nettstedet har innebyggingen for denne chatten. Åpne den publiserte siden og send en testmelding. Kontroller at den vises i <strong>Clients</strong> › <strong>Innboks</strong> under chatens konto."
     ]
   }
 }

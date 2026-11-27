@@ -1,8 +1,8 @@
 {
   "what": {
     "heading": "Què és l'API",
-    "oneApi": "Nessie té una sola API HTTP. L'aplicació web d'administració, els clients de macOS i iOS i Nessie Computer són clients normals seus, i no hi ha cap manera d'arribar a res del que poden fer que no passi per aquesta API. És una API JSON sobre un servidor Fastify, no és GraphQL, i no té un subconjunt «públic» separat: la superfície que criden els teus propis scripts és la mateixa que crida el producte.",
-    "versioning": "No hi ha cap segment de versió al camí. Totes les rutes viuen sota <code>/api</code>, excepte el punt de connexió MCP d'entrada a <code>POST /mcp</code> i uns quants documents de descoberta <code>/.well-known/</code>. La compatibilitat es gestiona afegint camps, mai no eliminant-los, de manera que un client que ignora allò que no reconeix continua funcionant."
+    "oneApi": "L'API HTTP de Nessie retorna JSON. Fes servir les rutes i els formats de sol·licitud que es descriuen aquí per a integracions que inicien sessió com a persona.",
+    "versioning": "Les rutes HTTP que es descriuen aquí fan servir <code>/api</code> sense cap segment de versió. Els clients MCP remots fan servir <code>POST /mcp</code> i els seus documents de descoberta."
   },
   "baseUrl": {
     "heading": "URL base",
@@ -12,11 +12,11 @@
   "auth": {
     "heading": "Autenticació",
     "intro": "Cada petició fora d'un petit conjunt de rutes deliberadament públiques porta un testimoni d'accés a la capçalera estàndard:",
-    "token": "El testimoni és un JWT signat que emet l'API. Té una vida curta —trenta minuts per defecte (<code>NESSIE_AUTH_TOKEN_TTL</code>)— i és l'única credencial que presenta un client normal. <strong>Nessie no té claus personals d'API de llarga durada.</strong> Si vols que un script cridi l'API, s'autentica de la mateixa manera que ho fa el navegador d'una persona i renova el seu testimoni a mesura que avança.",
+    "token": "L'API emet un testimoni de sessió de curta durada després d'iniciar sessió. Fes servir aquest testimoni com a credencial de portador i renova la sessió quan calgui. Les <strong>claus d'accés</strong> de Nessie emmagatzemen secrets per a eines i integracions. Per accedir a l'API HTTP, segueix el flux d'inici de sessió següent.",
     "getting": {
       "heading": "Obtenir un testimoni",
       "session": "<code>POST /api/auth/session</code> crea una sessió. Respon amb el testimoni d'accés i la identitat del client, i defineix el testimoni de renovació com a cookie HTTP-only separada.",
-      "modes": "Com demostres qui ets depèn de com està desplegada la instància. Una instància que s'executa en mode <code>local</code> accepta un correu electrònic i una contrasenya. En una instància <code>hosted</code> o <code>selfHosted</code>, l'inici de sessió amb contrasenya es rebutja directament amb <code>403 PASSWORD_AUTH_DISABLED</code>, i l'única manera d'entrar és el proveïdor d'identitat configurat; així, el compte mai no pot tenir una segona identitat més feble al costat."
+      "modes": "Fes servir el proveïdor d'identitat configurat en els desplegaments allotjats i empresarials. El mode local només accepta un correu electrònic i una contrasenya per a un compte local d'una organització sense cap vinculació d'identitat externa."
     },
     "sso": {
       "heading": "Inici de sessió amb un proveïdor d'identitat",
@@ -27,7 +27,7 @@
     },
     "renewing": {
       "heading": "Renovar una sessió",
-      "cookie": "El testimoni de renovació mai no apareix al cos de la resposta. Es defineix com a cookie HTTP-only anomenada <code>nessie_refresh</code>, limitada a la ruta <code>/api/auth</code>, amb una durada de trenta dies per defecte (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Si crides <code>POST /api/auth/refresh</code> amb aquesta cookie, la consumeix, emet un testimoni d'accés nou i defineix una cookie nova en el seu lloc: els testimonis roten, de manera que un testimoni robat només és vàlid fins que el client real el renovi.",
+      "cookie": "El testimoni de renovació s'estableix com una galeta <code>nessie_refresh</code> només HTTP sota <code>/api/auth</code>. Una sol·licitud correcta a <code>POST /api/auth/refresh</code> consumeix la galeta i emet un testimoni d'accés i una galeta nous. Fes servir la galeta més recent en la renovació següent.",
       "slots": "Un navegador amb sessió iniciada en diversos comptes conserva una cookie d'aquest tipus per a cada inici de sessió, anomenada <slotCookie/>, i indica quina és la que afecta una petició amb la capçalera <code>x-nessie-account-slot</code>. Un client que no envia aquesta capçalera es refereix a <code>nessie_refresh</code>, que és tot el que necessita un client de línia d'ordres.",
       "cookieJar": "Per tant, un client de línia d'ordres necessita un magatzem de cookies. Amb <code>curl</code>, això és <code>--cookie-jar</code> a la crida d'inici de sessió i <code>--cookie</code> a la de renovació, com en l'exemple resolt més avall."
     },
@@ -39,6 +39,23 @@
       "heading": "Credencials que no són testimonis de sessió",
       "body": "Existeixen dues altres credencials de portador, i cap de les dues no és una clau d'ús general. Una credencial de dispositiu de veu només s'accepta a les rutes de trucades de veu; una credencial d'accés d'agent només s'accepta al punt de connexió MCP. Presentar-ne una en qualsevol altre lloc es rebutja amb un <code>403</code> que n'indica la credencial, i no es reintenta com una sessió més feble; consulta <mcp>MCP i eines connectades</mcp> per saber com s'emet la credencial de l'agent."
     }
+  },
+  "firstRequest": {
+    "title": "Comprova la connexió amb l'API",
+    "text": [
+      "Prova l'endpoint públic d'estat per comprovar l'amfitrió de l'API abans d'enviar un testimoni. Per a l'allotjament empresarial, substitueix-lo per l'amfitrió de l'API del teu desplegament."
+    ],
+    "after": [
+      "Després d'iniciar sessió, crida <code>GET /api/auth/me</code> amb el testimoni de portador de la sessió i comprova la identitat i l'equip retornats abans de llegir o escriure dades de l'equip. Conserva el testimoni de portador i la galeta de renovació a l'emmagatzematge privat del client. Per a una aplicació d'IA que utilitzi MCP, segueix <mcp>MCP i eines connectades</mcp>."
+    ]
+  },
+  "recovery": {
+    "title": "Recupera l'accés a l'API",
+    "items": [
+      "Per a <code>TOKEN_EXPIRED</code> o <code>REFRESH_REAUTH_REQUIRED</code> en una sol·licitud, prova de renovar una vegada amb la galeta de renovació actual. Desa la galeta substituta i fes servir el nou testimoni d’accés.",
+      "Si la renovació demana iniciar sessió o la sessió s’ha revocat, torna a iniciar la sessió. Si s’ha retirat l’accés a l’equip, demana a l’administrador de l’equip que comprovi la teva pertinença.",
+      "Per a <code>429 RATE_LIMITED</code>, espera el temps indicat a <code>Retry-After</code>. Quan tornis a enviar un missatge, reutilitza el seu <code>Idempotency-Key</code> original per evitar publicar-lo dues vegades."
+    ]
   },
   "envelope": {
     "heading": "L'embolcall de la resposta",
@@ -87,7 +104,7 @@
   },
   "families": {
     "heading": "Les famílies de recursos",
-    "intro": "Hi ha més de mil punts finals, massa per enumerar-los. S'agrupen en famílies, i un cop coneixes el prefix d'una família, les rutes individuals són previsibles: una col·lecció al prefix, un registre a sota i les accions amb nom com a subrutes <code>POST</code>.",
+    "intro": "Aquests prefixos agrupen rutes relacionades. Fes servir el contracte documentat per a la ruta concreta que cridis.",
     "columns": {
       "family": "Família",
       "prefix": "Prefix",

@@ -31,6 +31,17 @@
         "<strong>Röðun</strong> raðar möppu eftir heiti, breytingardagsetningu, stofndagsetningu, stærð eða gerð. Stikan neðst telur það sem er í möppunni og sýnir hversu mikið af geymslurými fyrirtækisins er í notkun."
       ]
     },
+    "search": {
+      "title": "Finndu skjal",
+      "steps": [
+        "Opnaðu <strong>Search</strong> í efstu stikunni og sláðu inn að minnsta kosti tvo stafi.",
+        "Veldu <strong>Full text</strong> til að leita að orðunum sem þú slóst inn eða <strong>Semantic</strong> til að taka með samsvörun eftir merkingu þar sem það er í boði.",
+        "Opnaðu skjal úr <strong>Knowledge</strong>-niðurstöðunum. Leitin notar valið teymi og aðgang þinn."
+      ],
+      "after": [
+        "Ef upphlaðin skrá vantar í niðurstöðurnar skaltu hægrismella á línu hennar og opna <strong>Get Info</strong>. <strong>Searchable</strong> sýnir hvort Nessie hafi skráð hana eða hvers vegna það tókst ekki."
+      ]
+    },
     "places": {
       "title": "Nýjast, Deilt með mér, Skjölin mín, Gagnatöflur, Umboðsmenn og svæði",
       "items": [
@@ -101,17 +112,23 @@
         "<strong>Word-skjöl.</strong> Hladdu upp .docx-skrá til að flytja texta hennar og grunnskipan inn í breytanlegt Nessie-skjal. Snið getur verið frábrugðið. Upprunalega skráin er áfram tiltæk til niðurhals, jafnvel eftir að skjalinu hefur verið breytt.",
         "<strong>Spreadsheet-skrár.</strong> Innhlaðin .xlsx-, .csv- eða .tsv-skrá verður spreadsheet sem þú getur breytt hér. Sjá <spreadsheets>Spreadsheet</spreadsheets>.",
         "<strong>Textaskrár.</strong> Markdown-, HTML- og venjulegar textaskrár er hægt að breyta á staðnum með <strong>Breyta Markdown</strong>, <strong>Breyta HTML</strong> eða <strong>Breyta textaskrá</strong>.",
-        "<strong>Ný útgáfa af skrá.</strong> Veldu <strong>Hlaða upp nýrri útgáfu…</strong> úr valmynd skrárinnar. Eldri útgáfurnar haldast í sögu hennar.",
+        "<strong>Ný útgáfa af skrá.</strong> Ef þú breytir skrá í öðru forriti skaltu velja <strong>Upload new version…</strong> úr valmynd skráarinnar og velja endurskoðuðu skrána. Tengill hennar og útgáfuferill fylgja henni áfram.",
         "<strong>Safnskrár.</strong> Ein .zip- eða önnur safnskrá sýnir innihald sitt með <strong>Skoða innihald safnskrár</strong>. <strong>Taka úr safni</strong> setur það í nýja möppu við hliðina á henni."
-      ],
-      "after": [
-        "Leit les texta þess sem þú hleður upp. <strong>Upplýsingar</strong> skráarinnar segja hvort hún er <strong>Leitarhæf</strong> ennþá, og hvers vegna ekki þegar hún er það ekki — til dæmis drög, mynd án texta, eða skrá sem er of stór til að lesa."
+      ]
+    },
+    "saveAttachment": {
+      "title": "Vistaðu skrá úr samtali",
+      "steps": [
+        "Opnaðu viðhengið í samtalinu og ýttu á <strong>Save to Docs</strong>.",
+        "Veldu möppu sem þú getur skrifað í. Vistaða skráin fær aðgangsreglur möppunnar, svo athugaðu hverjir geta lesið hana áður en þú vistar."
       ]
     },
     "wireframes": {
       "title": "Vírrammar",
       "text": [
-        "Vírrammi er smellanleg skissa af vefsíðu eða forriti: síður sem þú smellir á milli, teiknaðar sem <strong>Spjöld</strong> eða <strong>Línur</strong>. Veldu <strong>Nýtt</strong> → <strong>Vírrammi</strong>, ýttu síðan á <strong>Breyta með umboðsmanni</strong> og segðu hvað á að breyta; umboðsmaður breytir honum í samtali sem aðeins þú sérð, og allir sem opna vírrammann sjá vistuðu niðurstöðuna. <strong>Sækja .wf.zip</strong> flytur hann út, og ef þú hleður þeirri skrá upp kemur hann aftur sem breytanlegur vírrammi."
+        "Veldu <strong>New</strong> → <strong>Wireframe</strong> til að skissa vef eða forrit. Fylgdu tenglum í forskoðuninni eða notaðu <strong>Files</strong> til að hoppa á síðu. Ef þú breytir <strong>Wireframe style</strong> í <strong>Cards</strong> eða <strong>Lines</strong> breytist það fyrir alla sem opna vírrammann.",
+        "Ýttu á <strong>Edit with agent</strong> og segðu hvað á að breyta. Samtalið er einkamál þitt. Vistaðar breytingar birtast öllum sem geta opnað vírrammann.",
+        "Til að færa afrit skaltu velja <strong>Download .wf.zip</strong>. Í áfangamöppunni skaltu velja <strong>New</strong> → <strong>Upload…</strong> og velja pakkann. Innflutti vírramminn er breytanlegur og inniheldur sameiginlega íhluti hans."
       ]
     },
     "versions": {
@@ -165,6 +182,22 @@
         "<strong>Afrita tengil</strong> í valmynd skjals afritar vefslóð þess. <strong>Deila tengli</strong> efst á opnu skjali gerir það sama, og í síma opnar það deilingarblað símans. Viðtakandinn þarf að skrá sig inn og hafa þegar aðgang."
       ]
     },
+    "publicLinks": {
+      "title": "Deila skjali með tengli",
+      "text": [
+        "Deildu skjali eða skrá með einhverjum sem er ekki með Nessie-aðgang. Þú getur deilt skjali teymis eða verkefnis sem þú getur opnað og breytt, eða skjali sem þú átt í <strong>Skjölin mín</strong>, ef teymið þitt leyfir deilingu með tengli. Viðkvæm skjöl og skjöl sem eru einkamál umboðsmanns er ekki hægt að deila þannig."
+      ],
+      "steps": [
+        "Opnaðu valmynd skjalsins í <strong>Skjöl</strong> og veldu <strong>Deiling…</strong>.",
+        "Kveiktu á <strong>Hver sem er með tengilinn getur skoðað</strong>.",
+        "Ýttu á <strong>Afrita</strong> og sendu tengilinn. Viðtakandinn sér forskoðun eða niðurhal, eftir tegund skráarinnar.",
+        "Til að tengillinn hætti að virka, farðu aftur í <strong>Deiling…</strong> og slökktu á <strong>Hver sem er með tengilinn getur skoðað</strong>. Sá sem þegar hefur tengilinn getur ekki lengur opnað hann."
+      ],
+      "after": [
+        "Tengill getur sýnt síðari útgáfur skjalsins. Hann hættir að opnast ef skjalið er sett í geymslu, því eytt eða gert viðkvæmt. Ef skjalið er fært í annað teymi fellur tengillinn úr gildi.",
+        "Eigandi eða stjórnandi fyrirtækis getur opnað <strong>Security</strong> → <strong>Document sharing</strong> í völdu teyminu. Ef slökkt er á tengladeilingu þar loka fyrirliggjandi tenglar meðan stillingin er slökkt. Til að gera tiltekið URL óvirkt endanlega skaltu velja <strong>Stop sharing</strong> fyrir þann tengil. Ef skjalinu er deilt aftur verður til nýtt URL."
+      ]
+    },
     "organise": {
       "title": "Endurnefndu, færðu og eyddu",
       "text": [
@@ -179,18 +212,29 @@
     "bulk": {
       "title": "Sæktu, færðu eða eyddu nokkrum í einu",
       "steps": [
-        "Opnaðu möppuna og ýttu á <strong>Velja skjöl</strong>.",
+        "Opnaðu raunverulegu möppuna og ýttu á <strong>Select documents</strong>. Í síma skaltu athuga valmyndina <strong>More</strong>. Úr <strong>Latest</strong> eða <strong>Shared with me</strong> skaltu fara fyrst í möppu atriðisins.",
         "Merktu þau atriði sem þú vilt, eða <strong>Velja allt</strong>.",
         "Ýttu á <strong>Sækja ZIP</strong>, <strong>Færa í…</strong> eða <strong>Eyða</strong>."
       ],
       "after": [
-        "ZIP-skrá tekur allt að 500 atriði og 60 MiB. Möppur fylgja með öllu því sem þú getur séð í þeim. Skjöl koma sem Markdown eða HTML, spreadsheet sem .xlsx, vírrammar sem .wf.zip og skrár eins og þær voru hlaðnar upp. Ef eitt atriði mistekst að færast eða eyðast haldast hin unnin og þú getur reynt aftur við hin."
+        "Þú getur hlaðið niður atriðum sem þú mátt lesa. Til að færa eða eyða þeim þarf skrifaðgang. Ef færsla eða eyðing mistekst geturðu reynt ókláruðu atriðin aftur úr sömu möppu.",
+        "ZIP-skrá inniheldur allt að 500 atriði og 60 MiB. Hún inniheldur efni valinna mappa sem þú mátt lesa. Skjöl koma sem Markdown eða HTML, töflureiknar sem .xlsx, vírrammar sem .wf.zip og skrár í upprunalegu sniði. Ef valið er of stórt skaltu hlaða því niður í smærri lotum."
       ]
     },
     "phone": {
       "title": "Í símanum þínum",
       "text": [
         "Skjöl virkar eins í síma. Möppur opnast eina í einu; <strong>Nýtt</strong> → <strong>Hlaða upp…</strong> bætir myndum og skrám úr símanum við möppuna sem þú ert í, og <strong>Deila tengli</strong> sendir skjal í gegnum deilingarblað símans."
+      ]
+    },
+    "download": {
+      "title": "Hladdu skrá niður í tækið þitt",
+      "steps": [
+        "Opnaðu upphlaðna skrá úr <strong>Docs</strong> eða <strong>Docs</strong> verkefnis og ýttu síðan á <strong>Download</strong>. Þú getur einnig valið <strong>Download</strong> úr línuvalmynd skráarinnar.",
+        "Í Android-forritinu skaltu velja áfangamöppu. Í iPhone- eða iPad-forritinu skaltu velja <strong>Save to Files</strong> í deilingarglugganum. Í vafra fer skráin í niðurhal vafrans."
+      ],
+      "after": [
+        "Ef forritið biður þig um uppfærslu vegna niðurhala skaltu setja upp uppfærsluna eða opna Nessie í vafranum. Fyrir skrár stærri en 64 MiB skaltu nota vafrann."
       ]
     },
     "project": {
@@ -280,21 +324,6 @@
         "Óhafið rannsóknarerindi er einkamál. Birting á research.deepwater.live er sjálfgefið óvirk; ef þú virkjar hana verður fullbúna skýrslan opinber.",
         "Í ítarleika skýrslu velur Ritgerð tæmandi kafla með umfangsmeiri samningu og yfirferð sönnunargagna. Það getur tekið lengri tíma og lengdin er ekki föst. Dýpt rannsóknarinnar er áfram sjálfstæð. Aðeins samantekt sleppir lokaskýrslunni, þar með talið ritgerðinni. Leyfa DeepWater að velja skilar báðum ítarleikastillingunum til skipuleggjandans."
       ]
-    },
-    "publicLinks": {
-      "text": [
-        "Deildu skjali eða skrá með einhverjum sem er ekki með Nessie-aðgang. Þú getur deilt skjali teymis eða verkefnis sem þú getur opnað og breytt, eða skjali sem þú átt í <strong>Skjölin mín</strong>, ef teymið þitt leyfir deilingu með tengli. Viðkvæm skjöl og skjöl sem eru einkamál umboðsmanns er ekki hægt að deila þannig."
-      ],
-      "steps": [
-        "Opnaðu valmynd skjalsins í <strong>Skjöl</strong> og veldu <strong>Deiling…</strong>.",
-        "Kveiktu á <strong>Hver sem er með tengilinn getur skoðað</strong>.",
-        "Ýttu á <strong>Afrita</strong> og sendu tengilinn. Viðtakandinn sér forskoðun eða niðurhal, eftir tegund skráarinnar.",
-        "Til að tengillinn hætti að virka, farðu aftur í <strong>Deiling…</strong> og slökktu á <strong>Hver sem er með tengilinn getur skoðað</strong>. Sá sem þegar hefur tengilinn getur ekki lengur opnað hann."
-      ],
-      "after": [
-        "Eigandi eða stjórnandi fyrirtækisins getur opnað <strong>Öryggi</strong> › <strong>Skjaladeiling</strong> til að stjórna því hvort deiling með tengli er leyfð, og notað <strong>Hætta deilingu</strong> á tengli í völdu teymi."
-      ],
-      "title": "Deila skjali með tengli"
     }
   },
   "figures": {

@@ -175,7 +175,7 @@
     "steps": [
       "Opnaðu <strong>Pósthólf</strong> › <strong>Úthlutað ekki</strong> til að sjá það sem enginn hefur tekið, eða <strong>Mín</strong> fyrir þín eigin. Notaðu <strong>Sýna</strong> til að raða eftir <strong>Beðið lengst</strong>.",
       "Opnaðu samtal. Upplýsingar viðskiptavinarins eru við hliðina: skráin hans, aðrar rásir hans, og netföng hans og númer.",
-      "Ýttu á úthlutunarhnappinn og veldu <strong>Úthluta mér</strong>, svo teymið viti að það er þitt.",
+      "Ef þú tekur yfir óúthlutað teymissamtal skaltu opna úthlutunarvalmyndina og velja <strong>Assign to me</strong>.",
       "Skrifaðu í reitinn undir <strong>Svar</strong> og ýttu á <strong>Senda</strong>. Skrifaðu / til að setja inn vistað svar. Á tölvupósti skrifar <strong>Semja með gervigreind</strong> fyrstu útgáfu fyrir þig til að breyta.",
       "Skiptu yfir í <strong>Athugasemd</strong> til að skilja eitthvað eftir sem aðeins teymið þitt sér, og ýttu á <strong>Bæta við athugasemd</strong>.",
       "Þegar því er lokið skaltu ýta á <strong>Leysa</strong>. Ef þú bíður eftir viðskiptavininum velurðu <strong>Bíður eftir viðskiptavini</strong> úr örinni við hliðina."
@@ -192,7 +192,7 @@
     "title": "Vinna með umboðsmanninum í samtali",
     "text": [
       "Lína fyrir ofan svarreitinn segir hvað umboðsmaður rásarinnar er að gera: svarar sjálfkrafa, semur drög til samþykkis, eða bíður þar til hann er beðinn. Þegar umboðsmaðurinn er óviss segir hann það þar — <em>bað um aðstoð</em> — og samtalið birtist í Pósthólfinu.",
-      "Ýttu á <strong>Taka yfir</strong> til að svara í eigin persónu; umboðsmaðurinn hættir þá að svara í því samtali. Ýttu á <strong>Halda áfram sjálfvirkum svörum</strong> til að skila því, eða <strong>Halda áfram að semja drög</strong> á tölvupósti. Drög sem bíða þín hafa <strong>Yfirfara</strong>. <strong>Virkni umboðsmanns</strong> sýnir allt sem umboðsmaðurinn gerði á rásinni."
+      "Ýttu á <strong>Take over</strong> til að svara sjálf(ur) og setja umboðsmanninn í bið í þessu samtali. Ýttu á <strong>Resume auto replies</strong> til að afhenda það aftur eða á <strong>Resume drafting</strong> í tölvupósti. Drög sem bíða eftir þér hafa <strong>Review</strong>."
     ]
   },
   "records": {
@@ -340,6 +340,29 @@
       "Facebook, Instagram og WhatsApp leyfa svar aðeins innan 24 klukkustunda frá síðustu skilaboðum viðskiptavinarins. Svarreiturinn segir þér þegar sá gluggi er lokaður.",
       "Undir <strong>Pósthólf</strong> › <strong>Reikningar</strong> birtast persónulegu rásirnar þínar við hlið teymisrása, merktar <strong>Aðeins þú</strong>. Opnaðu valmynd persónulegs pósthólfs og veldu <strong>Opna stillingar pósthólfs</strong> til að sýsla við það.",
       "Í stillingum pósthólfsins geturðu veitt tilteknum umboðsmanni aðgang, flutt eignarhald til annars manns eða deilt pósthólfinu með teyminu; sjá <share>Deila rás með teyminu þínu</share>. Nýr eigandi Gmail þarf að skrá sig inn."
+    ]
+  },
+  "assignment": {
+    "title": "Úthlutaðu samtali",
+    "steps": [
+      "Opnaðu <strong>Clients</strong> › <strong>Inbox</strong> › <strong>Unassigned</strong> og veldu teymissamtal.",
+      "Opnaðu <strong>Assignee</strong>-valmyndina fyrir ofan skilaboðin og veldu <strong>Assign to me</strong>. Ef umboðsmaðurinn er að svara og þú sérð <strong>Take over</strong> skaltu nota þá stjórn til að taka yfir samtalið og setja umboðsmanninn í bið.",
+      "Til að afhenda samtalið öðrum opnar rásstjórnandi sömu valmynd og velur manneskju sem getur svarað. Veldu <strong>Unassigned</strong> til að skila því í biðröðina."
+    ],
+    "after": [
+      "Notaðu <strong>Mine</strong> til að finna samtöl sem þér eru úthlutuð. Úthlutunin skráir hver sér um samtalið. Rásin ákveður enn hverjir mega lesa og svara.",
+      "Á persónulegri rás kemur <strong>Only you</strong> í stað úthlutunarvalmyndarinnar. Ef úthlutun tekst ekki að vistast skaltu endurhlaða til að sjá hver heldur samtalinu og reyna síðan aftur."
+    ]
+  },
+  "activity": {
+    "title": "Farðu yfir virkni umboðsmanns á rás",
+    "steps": [
+      "Opnaðu rásarstillingarnar úr <strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> og veldu <strong>Open agent activity</strong>.",
+      "Í <strong>Agent activity</strong> skaltu opna línu til að lesa vinnuna og fara yfir samþykki sem birtist þar. Notaðu <strong>Next page</strong> til að finna eldri vinnu.",
+      "Veldu <strong>Back to agent activity</strong> til að fara aftur á sömu síðu ferilsins. Til að skrifa til viðskiptavinarins skaltu opna samtalið í <strong>Inbox</strong>."
+    ],
+    "after": [
+      "Fólk með aðgang til að lesa virkni getur opnað hana án stjórntækja til að stjórna umboðsmönnum. Í virkniferlinum er enginn skilaboðareitur."
     ]
   }
 }

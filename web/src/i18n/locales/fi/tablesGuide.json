@@ -33,12 +33,22 @@
         "Avaa Docsissa <strong>Tietotaulut</strong> ja paina <strong>Tuo</strong>, tai käytä Docsin tiedostossa <strong>Tee tästä tietotaulu</strong> -toimintoa.",
         "Kohdassa <strong>Missä lista on?</strong> valitse CSV- tai Excel-tiedostolle <strong>Lataa tiedosto</strong>, tai <strong>Valitse Dokumenteista</strong>. Excel-tiedostolle, jossa on useita välilehtiä, valitse yksi kohdassa <strong>Mikä välilehti?</strong>.",
         "Kohdassa <strong>Tarkista sarakkeet</strong> katso jokainen sarake: sisällytetäänkö se, sen nimi ja tyyppi, kolmen esimerkkiarvon kanssa. Nessie ehdottaa arvojen perusteella tyypin ja kertoo miksi, esimerkiksi ”Kaikki arvot ovat päivämääriä, joten niitä voi lajitella päivämäärän mukaan”. Muuta väärin oleva. <strong>Sisällytä kaikki</strong>, <strong>Älä sisällytä mitään</strong> ja <strong>Etsi sarake</strong> auttavat leveissä tiedostoissa. Jos tiedostossa ei ole otsikkoriviä, kytke pois <strong>Ensimmäinen rivi on otsikot</strong>. Ensimmäinen rivi tuodaan silloin rivinä, ja sarakkeiden nimet ovat Sarake 1, Sarake 2 ja niin edelleen, kunnes nimeät ne uudelleen.",
-        "Anna <strong>Tietotaulun nimi</strong>, valitse kuka sen voi nähdä ja muuttaa, ja paina <strong>Tuo</strong>.",
+        "Anna <strong>taulukon nimi</strong>, valitse, kuka voi nähdä ja muuttaa sitä, ja paina <strong>Tuo</strong>-painiketta, joka näyttää rivien määrän. Tarkista taulukon yleisö ennen tuontia rajoitetusta asiakirjasta.",
         "Voit poistua sivulta tuonnin aikana. Jos menetät pääsyn tiimiin, tuonti pysähtyy. Jo tuodut rivit säilyvät taulukossa."
       ],
       "after": [
-        "Kun se on valmis, Nessie kertoo, montako riviä tuotiin. Rivit, joiden arvo ei sovi sarakkeeseensa, ohitetaan: <strong>Näytä syy</strong> luettelee jokaisen syineen, ja <strong>Lataa ohitetut rivit</strong> antaa ne tiedostona korjattavaksi.",
-        "Jos haluat lisätä rivejä olemassa olevaan tietotauluun, avaa se ja valitse <strong>Tuo rivejä</strong> <strong>Lisää</strong>-valikosta. Tiedoston jokainen sarake yhdistetään tietotaulun sarakkeeseen tai asetetaan arvoon <strong>Älä tuo</strong> tai <strong>Uusi sarake</strong>."
+        "Kun tuonti on valmis, tarkista, kuinka monta riviä tuotiin tai ohitettiin, ja valitse sitten <strong>Avaa taulukko</strong>."
+      ]
+    },
+    "retryImport": {
+      "title": "Korjaa ohitetut rivit ja yritä uudelleen",
+      "steps": [
+        "Valitse tuontituloksesta <strong>Katso miksi</strong> tarkistaaksesi, mitkä arvot eivät sovi sarakkeisiinsa. <strong>Lataa ohitetut rivit</strong> näyttää raportoidut virheet CSV-tiedostona.",
+        "Korjaa lähteessäsi ohitetut tietueet. Tallenna tiedosto, joka sisältää vain kyseiset tietueet ja sarakeotsikot. Jo tuodut rivit pysyvät taulukossa.",
+        "Avaa taulukko ja valitse <strong>Lisää</strong> → <strong>Tuo rivejä</strong>. Tarkista, mihin taulukon sarakkeeseen kukin lähdesarake menee. Valitse <strong>Älä tuo</strong>, jos haluat jättää sarakkeen pois, tai <strong>Uusi sarake</strong> lisätäksesi sarakkeen."
+      ],
+      "after": [
+        "Jos tulos näyttää vain ensimmäiset ohitetut rivit, tarkista lisävirheiden varalta alkuperäisestä tiedostosta ennen kuin yrität uudelleen."
       ]
     },
     "edit": {

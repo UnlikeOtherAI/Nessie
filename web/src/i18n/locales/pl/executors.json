@@ -1,9 +1,9 @@
 {
   "what": {
     "heading": "Czym jest Nessie Computer",
-    "agentHasNoComputer": "Agent w Nessie nie ma komputera. Może czytać to, co jest w Nessie, rozmawiać z ludźmi i wywoływać podłączone narzędzia przez sieć — ale nie może otworzyć pliku na laptopie, uruchomić polecenia ani zajrzeć na stronę, która istnieje tylko za czyimś logowaniem. Nessie Computer to sposób, w jaki dajesz mu maszynę, na której może pracować.",
-    "daemon": "Nessie Computer to niewielka aplikacja, którą instalujesz na komputerze, którym zarządzasz. Łączy się na zewnątrz z twoją instancją Nessie, potwierdza, która to maszyna, kluczem, który nigdy nie opuszcza hosta, a potem oferuje stały, nazwany zestaw operacji — nic więcej. Praca przychodzi jako pojedyncze podpisane polecenia; wyniki wracają jako ograniczone, ustrukturyzowane potwierdzenia. Maszyna nigdy nie przyjmuje połączenia przychodzącego z Nessie.",
-    "isNot": "Warto precyzyjnie określić, czym Nessie Computer <strong>nie jest</strong>, bo większość narzędzi do zdalnego dostępu jest jedną z tych rzeczy, a Nessie Computer celowo nie jest żadną z nich. Nie ma tu SSH, nie ma zdalnej powłoki działającej w tle, nie ma podpinania się do multipleksera terminala, który już masz otwarty, nie ma standardowego wejścia po stronie chmury ani ogólnego proxy w sieci lokalnej. Nie jest serwerem MCP ani kontenerem czy środowiskiem wykonawczym w chmurze — Nessie ma już takie rzeczy, a to coś zupełnie innego. Komputer to punkt końcowy z możliwościami i zamkniętą listą operacji, a ta lista to cała jego powierzchnia.",
+    "agentHasNoComputer": "Nessie Computer pozwala zatwierdzonym przez Ciebie agentom korzystać z folderów, programów i AI, które udostępniasz na komputerze, którym zarządzasz.",
+    "daemon": "Zainstaluj go na maszynie, która będzie wykonywać pracę, i połącz go z Twoim zespołem Nessie. Aplikacja łączy się z Nessie przez internet.",
+    "isNot": "Decydujesz, co zespół może używać na tej maszynie. Zacznij od folderów i programów potrzebnych do pracy.",
     "development": "Aby przydzielić komputerowi pracę programistyczną — zgłoszenia, które podejmuje agent, oraz sesje Claude Code i Codex, które obserwujesz i na które odpowiadasz w Dev — zobacz <development>Tworzenie oprogramowania</development>. Aby pozwolić swoim agentom korzystać z AI na nim — Codex, Claude Code albo model, który hostujesz — zobacz <localModels>Modele AI na twoich własnych komputerach</localModels>.",
     "owner": {
       "heading": "Kto może korzystać z komputera",
@@ -16,7 +16,7 @@
       "rows": [
         {
           "scope": "Właściciel",
-          "invoke": "Korzysta z niego, zarządza nim, odpowiada na jego sesje kodowania i je zamyka. Każda sesja na nim działa jako ta osoba.",
+          "invoke": "Używa go, zarządza nim i odpowiada na oraz zamyka jego sesje kodowania. Praca korzysta z konta i uprawnień ustawionych na komputerze.",
           "manage": "Połączenie komputera. Własność nie przechodzi na nikogo innego."
         },
         {
@@ -49,7 +49,7 @@
     "yes": "Tak",
     "no": "Nie",
     "rows": {
-      "fileRead": "Wypisuje i czyta pliki wewnątrz jedynego katalogu roboczego wybranego przy parowaniu.",
+      "fileRead": "Wyświetlaj i czytaj pliki w folderach udostępnionych wybranemu zespołowi.",
       "fileWrite": "Zapisuje do roboczej kopii tego katalogu z kopiowaniem przy zapisie. Nigdy nie otwiera prawdziwego katalogu do zapisu.",
       "review": "Raportuje, co zmieniła robocza kopia — do 100 względnych ścieżek z rodzajem i liczbą bajtów oraz skrót manifestu. Nie zawiera zawartości plików.",
       "stop": "Zamyka sesję, której należy do tego uruchomienia.",
@@ -66,14 +66,14 @@
     "heading": "Jak to działa",
     "outbound": {
       "heading": "Połączenie jest zawsze wychodzące",
-      "body": "Nessie Computer nawiązuje wychodzące połączenia HTTPS i WSS wyłącznie z twoim API Nessie i z niczym innym. Nessie nigdy nie wybiera numeru laptopa, nigdy nie przechowuje jego adresu i nigdy nie traktuje żadnego punktu końcowego z katalogu jako transportu do maszyny. Dlatego działa z domowej sieci, za NAT, w firmowym VPN, bez przekierowania portu i bez reguły przychodzącej zapory — a zamknięcie Nessie Computer to pełne i natychmiastowe rozłączenie.",
+      "body": "Nessie Computer łączy się z Twoim serwerem Nessie. Dla tego połączenia możesz pozostawić wejściowe porty zapory sieciowej zamknięte i używać komputera za domowym routerem lub na firmowym VPN, które pozwala na dostęp do Nessie.",
       "https": "Źródło API musi być HTTPS. Jedynym wyjątkiem jest adres loopback dla osób, które uruchamiają Nessie na własnej maszynie, za pomocą własnej zmiennej środowiskowej; żadna zwykła flaga nie zamienia produkcyjnego źródła w zwykły HTTP."
     },
     "pairing": {
       "heading": "Połączenie potwierdza maszynę, a osoba to zatwierdza",
       "twoSided": "Połączenie to dowód dwustronny. Nessie Computer prosi Nessie o ośmiocyfrowy kod parowania, który obowiązuje dziesięć minut i działa jednorazowo; Nessie zachowuje tylko to, czego potrzebuje, by odnaleźć tę próbę. Wygaśnięcie kodu nie rozłącza wcześniej sparowanego komputera.",
       "machine": "Na maszynie Nessie Computer generuje parę kluczy Ed25519, przechowuje ją w magazynie chronionym przez system operacyjny, dostępnym tylko dla właściciela, i zapisuje dokładne podpisane żądanie na dysk <em>zanim</em> wykona jakiekolwiek wywołanie sieciowe — tak aby utracona odpowiedź mogła zostać ponowiona z tym samym przygotowanym kluczem, zamiast po cichu połączyć się dwa razy. Nessie przechowuje klucz publiczny i jego odcisk. Nigdy nie przechowuje klucza prywatnego.",
-      "confirm": "Zalogowana osoba wpisuje następnie kod w Nessie albo podąża za linkiem samej aplikacji. Nessie pokazuje jej nazwę i system komputera oraz pyta o <strong>Połącz</strong>; niczego nie uznaje się przed tym naciśnięciem. Połączenia nigdy nie da się dokończyć z tekstu czatu ani z zapisu terminala: wymaga to świadomego działania człowieka w interfejsie webowym lub desktopowym.",
+      "confirm": "Otwórz <strong>Dodaj komputer</strong> w <strong>Komputery</strong>, lub postępuj zgodnie z <strong>Otwórz Nessie, aby zakończyć</strong> z aplikacji. Wprowadź kod i sprawdź komputer i zespół pokazany przed połączeniem.",
       "lostKey": "Maszyna, która straciła klucz, nie może odzyskać swojego rekordu. Zostaje rozłączona i połączona ponownie jako nowy komputer. Rotacja klucza natomiast to pojedyncza transakcja podpisana zarówno starym, jak i nowym kluczem."
     },
     "descriptor": {
@@ -129,7 +129,7 @@
   },
   "install": {
     "heading": "Instalacja Nessie Computer i połączenie zespołu",
-    "summary": "Zainstaluj CLI na Macu przez Homebrew, aplikacje na Macu przez casks Homebrew, CLI na Linuksie przez APT lub DNF albo Nessie Computer dla Windows przez WinGet. Każdy połączony zespół ma własne uprawnienia, przechowywane na komputerze. Nessie kontroluje dostęp w obrębie zespołu; nie może zmieniać lokalnych zasobów.",
+    "summary": "Pobierz Nessie Computer dla Maca z Apple silicon lub Windows x64, albo użyj pakietów x64 Debian lub Fedora. Każdy połączony zespół ma własne lokalne ustawienia. Użyj Nessie, aby zarządzać tym, kto może używać komputera, i Nessie Computer, aby zarządzać tym, które lokalne zasoby mogą używać.",
     "guide": "<setup>Przewodnik instalacji</setup> zawiera dokładne polecenia, przepływ ośmiocyfrowego kodu, lokalne ustawienia, uruchamianie, aktualizacje i usuwanie.",
     "proven": {
       "heading": "Jak daleko każda platforma została faktycznie sprawdzona",
@@ -139,8 +139,8 @@
   "security": {
     "heading": "Bezpieczeństwo i izolacja",
     "root": {
-      "heading": "Jeden korzeń katalogu roboczego, a jego ścieżka zostaje na maszynie",
-      "selection": "Parowanie wybiera dokładnie jeden kanoniczny korzeń katalogu roboczego: jeden katalog, a nie zbiór folderów, i nigdy ich najbliższego wspólnego rodzica. Nessie dostaje nazwę bazową korzenia, dzięki czemu osoba może rozpoznać granicę w interfejsie; pełna ścieżka pozostaje w stanie maszyny dostępnym tylko dla właściciela i nigdy nie jest wysyłana. Zmiana korzenia jest możliwa, ale dopiero po usunięciu każdego lokalnego szkicu i każdej piaskownicy, a wywołuje nową rewizję deskryptora, która przechodzi ten sam ludzki przegląd co każda inna zmiana polityki. Nigdy nie może po cichu poszerzyć się do katalogu nadrzędnego.",
+      "heading": "Foldery, które udostępniasz z komputera",
+      "selection": "W Nessie Computer wybierz zespół i otwórz <strong>Dostęp</strong> › <strong>Foldery</strong>. Udostępniaj tylko foldery, których zespół potrzebuje. Sandboxowane komendy, sesje kodowania i sandboxowana przeglądarka wymagają dokładnie jednego foldera.",
       "paths": "Operacje na plikach przyjmują wyłącznie ścieżki względne. Odrzucają przechodzenie katalogów i każdy komponent będący dowiązaniem symbolicznym, ponownie sprawdzają, czy skonfigurowany korzeń nadal jest zwykłym katalogiem, i zwracają ograniczone, ustrukturyzowane wyniki bez ścieżki hosta."
     },
     "writes": {
@@ -167,7 +167,7 @@
       "immediate": "Dostęp agenta i udostępnianie zaczynają działać od razu na samej stronie, bez kontynuacji zatwierdzenia, monitu o hasło ani kroku ponownego uwierzytelnienia. Na zakładce <strong>Agenci</strong> komputera zarządzający włącza lub wyłącza dostęp agenta do maszyny bezpośrednio; w zakładce <strong>Osoby</strong> nadaje osobie Może używać albo Administrator, albo rozszerza korzystanie na projekt lub na wszystkich w bieżącym zespole, w ten sam sposób. W twojej własnej rozmowie z asystentem — tylko tam, nigdy na wspólnym kanale, w zaplanowanym zadaniu ani w uruchomieniu innego agenta — asystent może zamiast tego przygotować zmianę dostępu agenta albo przydziału, co publikuje kartę potwierdzenia w tej rozmowie; nic się nie zmienia, dopóki nie naciśniesz na niej Zezwól na dostęp, a tekst czatu nigdy nie jest potwierdzeniem.",
       "password": "Dwie zmiany nadal wymagają ponownego wpisania twojego obecnego hasła w chwili potwierdzenia: przydział przygotowany przez asystenta, który daje maszynę osobie, a nie agentowi; oraz stała polityka pozwalająca współpracownikom uruchamiać na niej polecenia jako jej właściciel — polityka pracy nad zgłoszeniami bez nadzoru. Rozłączenie albo usunięcie maszyny celowo nie wymaga żadnego z nich, bo wyłącznik awaryjny nigdy nie może być trudniejszy do osiągnięcia niż to, co zatrzymuje. Promocja sprawdzonego szkicu zawsze wymaga. Dziennik audytu zapisuje osobno działającą osobę i udział asystenta.",
       "states": "Komputer przechodzi przez mały, jawny zestaw stanów:",
-      "lifecycle": "Menu <strong>Wyłącz lub usuń</strong> na stronie komputera zawiera każdą zmianę cyklu życia: <strong>Wyłącz na razie</strong>, <strong>Włącz</strong>, <strong>Rozłącz</strong> i <strong>Usuń z Nessie</strong>. Wyłączenie zostawia komputer online, ale zatrzymuje przyjmowanie przez niego poleceń; Nessie pokazuje go jako <strong>Wyłączony</strong>. Jego właściciel może też wstrzymać go w samym Nessie Computer; Nessie wtedy pokazuje go jako <strong>Wstrzymany na komputerze</strong> i nie wysyła mu nic, dopóki nie zostanie wznowiony tam. Rozłączenie unieważnia jego poświadczenia i każdy oczekujący uchwyt kandydata i nie można tego cofnąć — rozłączony komputer łączy się ponownie jako nowy. Usunięcie robi to samo i dodatkowo usuwa komputer z listy; w przeciwieństwie do rozłączenia jest oferowane niezależnie od stanu komputera, także niedokończonego i już rozłączonego, bo to jedyny sposób na opuszczenie listy. Opróżnianie — dokończenie pracy, którą już ma, zanim przestanie przyjmować kolejną — jest w protokole realnym trzecim stanem, a interfejs może pokazać komputer w tym stanie, ale nic tutaj go nie uruchamia: robi to wyłącznie bezpośrednie wywołanie API. Każde potwierdzone zmiana dostępu i przejście cyklu życia, także opróżnienie, przesuwa też epokę połączenia komputera, więc jego następne odpytanie sterowania — najpóźniej po sekundzie — kończy się zamknięciem i zatrzymuje każdego żywego gościa, zanim zdąży się połączyć ponownie. Cofnięcie uprawnień to nie prośba, którą maszyna może zignorować."
+      "lifecycle": "Otwórz <strong>Wyłącz lub usuń</strong> na stronie komputera. Użyj <strong>Wyłącz na teraz</strong>, aby zatrzymać nowe zadania i <strong>Włącz</strong>, aby wznowić. <strong>Rozłącz</strong> kończy parowanie. <strong>Usuń z Nessie</strong> również usuwa komputer z listy. Jeśli zatrzymałeś go na komputerze, wznow go tam."
     }
   },
   "operating": {
@@ -198,7 +198,7 @@
       "stopping": "Zatrzymanie to łagodna ścieżka, którą zarządza Nessie Computer, a nie zabicie procesu. Otrzymuje sygnał zakończenia, zatrzymuje każdą sesję gościa, zwalnia swoją dzierżawę i kończy działanie. W Linuksie jednostka czeka piętnaście sekund na budżet zamknięcia wynoszący dziesięć sekund i celowo nigdy nie eskaluje do niezłapanego zabicia — ponieważ proces zabity w trakcie zamykania zostawia mikro-maszynę wirtualną i nakładkę przestrzeni roboczej bez nikogo, kto by je posprzątał. Zatrzymanie, które się zawiesza, jest więc widoczne w <code>systemctl --user status</code>, a nie ciche, a eskalacja to świadoma decyzja człowieka.",
       "linux": "Aby usunąć pakiet Linux:",
       "windows": "Na Windows <code>msiexec /x</code> zatrzymuje i usuwa usługę, jej wpisy rejestru oraz wpis autostartu. Na obu platformach stan połączenia jest celowo zostawiany — <linuxState/> w Linuksie i <windowsState/> w Windows. Połączenie to klucz maszyny i podpisana rewizja polityki, a odinstalowanie programu nie jest prośbą o ich zniszczenie; ponowna instalacja znajdzie je tam, gdzie były. Usuń katalog ręcznie, aby zapomnieć o połączeniu, a w Nessie rozłącz komputer, by zakończyć je od drugiej strony.",
-      "forget": "Nessie Computer oferuje <strong>Rozłącz</strong> dla każdego zespołu jako działanie pierwszej klasy: zatrzymuje pracę tego zespołu, usuwa klucz maszyny i wybór folderu, a po jednym potwierdzeniu trwale kasuje lokalne kopie szkiców — pozostawiając rekord po stronie serwera i jego historię audytu, aby właściciel mógł je zachować albo cofnąć."
+      "forget": "Aby zakończyć dostęp zespołu z komputera, wybierz ten zespół w Nessie Computer i wybierz <strong>Rozłącz…</strong>. To usuwa lokalne połączenie i niezatwierdzone zmiany plików. Jeśli komputer był offline, stary rekord może nadal pojawić się w Nessie. Użyj <strong>Usuń z Nessie</strong> na tym rekordzie, aby usunąć go z listy."
     },
     "failures": {
       "heading": "Częste błędy",
@@ -233,5 +233,17 @@
         }
       ]
     }
+  },
+  "computers": {
+    "title": "Znajdź swoje komputery",
+    "text": [
+      "Wybierz swój zespół, następnie otwórz <strong>Admin</strong> › <strong>Computers</strong> lub otwórz menu swojego awatara i wybierz <strong>Your settings</strong> › <strong>Your computers</strong>. Jeśli nie podłączyłeś komputera, trafiasz na zakładkę instalacji. Wybierz <strong>Computers</strong>, aby zobaczyć komputery już udostępnione z Tobą.",
+      "Lista pokazuje status każdego komputera, kiedy był ostatnio widoczny, jak możesz go używać i ile sesji możesz otworzyć. <strong>Yours</strong> identyfikuje komputer, który podłączyłeś. Udostępniony komputer wskazuje swojego właściciela, zespół lub projekt, do którego masz dostęp do tej informacji."
+    ],
+    "items": [
+      "Otwórz wiersz dla <strong>Overview</strong>, status połączenia komputera i to, co może robić. Użyj <strong>Sessions</strong> w nagłówku, aby znaleźć sesje na swoich komputerach.",
+      "Dla komputerów projektu otwórz <strong>Settings</strong> › <strong>Computers</strong> tego projektu. Jeśli lokalna zmiana folderu wymaga Twojej akceptacji, użyj <strong>Review edits</strong> powyżej listy.",
+      "<strong>Online</strong> oznacza, że komputer jest połączony. Sprawdź <strong>People</strong> i <strong>Agents</strong> na stronie komputera pod kątem dostępu. Jeśli komputer jest <strong>Offline</strong> lub <strong>Turned off</strong>, postępuj zgodnie z <recovery>Get a computer back online</recovery>."
+    ]
   }
 }

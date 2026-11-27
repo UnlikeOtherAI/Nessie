@@ -1,8 +1,8 @@
 {
   "what": {
     "heading": "Kaj je API",
-    "oneApi": "Nessie ima en HTTP API. Spletna aplikacija Admin, odjemalci za macOS in iOS ter Nessie Computer so običajni odjemalci tega API-ja, nič, kar lahko počnejo, pa ni dosegljivo drugače. Gre za JSON API nad strežnikom Fastify, ni GraphQL in nima ločene „javne“ podmnožice: površina, ki jo kličejo vaše lastne skripte, je ista, ki jo kliče izdelek.",
-    "versioning": "Pot nima segmenta z različico. Vsaka pot je pod <code>/api</code>, razen vhodne končne točke MCP na <code>POST /mcp</code> in nekaj dokumentov za odkrivanje na <code>/.well-known/</code>. Združljivost zagotavljamo tako, da dodajamo samo polja, zato odjemalec, ki ignorira tisto, kar ne prepozna, še naprej deluje."
+    "oneApi": "Nessiejev API HTTP vrača JSON. Za integracije, ki se prijavijo kot oseba, uporabite tukaj opisane poti in oblike zahtev.",
+    "versioning": "Tukaj opisane poti HTTP uporabljajo <code>/api</code> brez odseka z različico. Oddaljeni odjemalci MCP uporabljajo <code>POST /mcp</code> in njegove dokumente za odkrivanje."
   },
   "baseUrl": {
     "heading": "Osnovni URL",
@@ -12,11 +12,11 @@
   "auth": {
     "heading": "Overjanje",
     "intro": "Vsaka zahteva zunaj majhne skupine namenoma javnih poti nosi dostopni žeton v standardni glavi:",
-    "token": "Žeton je podpisan JWT, ki ga ustvari API. Kratkotrajen je – privzeto trideset minut (<code>NESSIE_AUTH_TOKEN_TTL</code>) – in je edino poverilo, ki ga običajni klic kdaj predloži. <strong>Nessie nima dolgotrajnih osebnih API ključev.</strong> Če želite, da skripta kliče API, se prijavi enako kot brskalnik osebe in po potrebi obnovi svoj žeton.",
+    "token": "API po prijavi izda kratkotrajni žeton seje. Uporabite ga kot poverilnico bearer in po potrebi obnovite sejo. <strong>Ključi za dostop</strong> v Nessie shranjujejo skrivnosti za orodja in integracije. Za dostop do API-ja HTTP uporabite spodnji prijavni tok.",
     "getting": {
       "heading": "Pridobitev žetona",
       "session": "<code>POST /api/auth/session</code> ustvari sejo. Odgovori z dostopnim žetonom in identiteto klicatelja ter nastavi žeton za obnovo kot ločen piškotek HTTP-only.",
-      "modes": "Kako dokažete, kdo ste, je odvisno od tega, kako je primerek nameščen. Primerek, ki teče v načinu <code>local</code>, sprejme e-poštni naslov in geslo. Na primerku <code>hosted</code> ali <code>selfHosted</code> je prijava z geslom brezpogojno zavrnjena s <code>403 PASSWORD_AUTH_DISABLED</code>, edini vstop pa je nastavljen ponudnik identitete – tako račun nikoli ne more dobiti druge, šibkejše identitetne poti poleg nje."
+      "modes": "Pri gostovanih in poslovnih namestitvah uporabite konfiguriranega ponudnika identitete. Lokalni način sprejme e-pošto in geslo samo za lokalni račun v organizaciji brez zunanje vezave identitete."
     },
     "sso": {
       "heading": "Prijava prek ponudnika identitete",
@@ -27,7 +27,7 @@
     },
     "renewing": {
       "heading": "Obnova seje",
-      "cookie": "Žeton za obnovo ni nikoli v telesu odgovora. Nastavljen je kot piškotek HTTP-only z imenom <code>nessie_refresh</code>, omejen na pot <code>/api/auth</code>, privzeto z življenjsko dobo trideset dni (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Klic <code>POST /api/auth/refresh</code> s tem piškotkom ga porabi, izda nov dostopni žeton in namesto njega nastavi nov piškotek – žetoni se menjajo, zato je ukraden veljaven le, dokler pravi odjemalec naslednjič ne osveži.",
+      "cookie": "Žeton za obnovo je nastavljen kot piškotek HTTP-only <code>nessie_refresh</code> pod <code>/api/auth</code>. Uspešen <code>POST /api/auth/refresh</code> porabi piškotek ter izda nov žeton dostopa in piškotek. Pri naslednji obnovi uporabite najnovejši piškotek.",
       "slots": "Brskalnik, prijavljen v več računov, hrani en tak piškotek za vsako prijavo, imenovan <slotCookie/>, in z glavo <code>x-nessie-account-slot</code> navede tistega, na katerega se zahteva nanaša. Odjemalec, ki te glave ne pošlje, se nanaša na <code>nessie_refresh</code>, kar ukazni odjemalec potrebuje.",
       "cookieJar": "Ukazni odjemalec torej potrebuje shrambo piškotkov. Pri <code>curl</code> je to <code>--cookie-jar</code> pri klicu za prijavo in <code>--cookie</code> pri obnovi, kot v spodnjem zgledu."
     },
@@ -39,6 +39,23 @@
       "heading": "Poverila, ki niso žetoni seje",
       "body": "Obstajata še dve drugi poverili za nosilca, a nobeno ni splošni ključ. Poverilo naprave za glas je sprejeto samo na poteh za glasovne klice; poverilo dostopa agenta je sprejeto samo na končni točki MCP. Predložitev enega drugje je zavrnjena s <code>403</code>, ki poimenuje poverilo, in ne poskusi znova kot šibkejše seje – glejte <mcp>MCP in povezana orodja</mcp>, kako se poverilo agenta izda."
     }
+  },
+  "firstRequest": {
+    "title": "Preverite povezavo z API-jem",
+    "text": [
+      "Poskusite javno končno točko za stanje, da preverite gostitelja API-ja, preden pošljete žeton. Pri poslovnem gostovanju zamenjajte gostitelja API-ja z gostiteljem svoje namestitve."
+    ],
+    "after": [
+      "Po prijavi pokličite <code>GET /api/auth/me</code> s prenašalnim žetonom seje in preverite vrnjeno identiteto ter ekipo, preden berete ali zapisujete podatke ekipe. Prenašalni žeton in piškotek za obnovo hranite v zasebnem pomnilniku odjemalca. Za aplikacijo z umetno inteligenco, ki uporablja MCP, sledite <mcp>MCP in povezana orodja</mcp>."
+    ]
+  },
+  "recovery": {
+    "title": "Obnovite dostop do API-ja",
+    "items": [
+      "Pri zahtevi z napako <code>TOKEN_EXPIRED</code> ali <code>REFRESH_REAUTH_REQUIRED</code> poskusite enkrat obnoviti sejo s trenutnim piškotkom za obnovo. Shranite nadomestni piškotek in uporabite nov žeton dostopa.",
+      "Če obnova zahteva prijavo ali je bila seja preklicana, znova začnite prijavo. Če je bil dostop do ekipe odstranjen, prosite skrbnika ekipe, naj preveri vaše članstvo.",
+      "Pri <code>429 RATE_LIMITED</code> počakajte toliko časa, kot je navedeno v <code>Retry-After</code>. Pri ponovnem pošiljanju sporočila uporabite njegov izvirni <code>Idempotency-Key</code>, da se izognete podvojeni objavi."
+    ]
   },
   "envelope": {
     "heading": "Ovojnica odgovora",
@@ -87,7 +104,7 @@
   },
   "families": {
     "heading": "Družine virov",
-    "intro": "Končnih točk je več kot tisoč, premalo, da bi jih vse našteli. Razvrščene so v družine, in ko poznate predpono družine, so posamezne poti predvidljive – zbirka na predponi, zapis pod njo in imenovana dejanja kot poti <code>POST</code>.",
+    "intro": "Te predpone združujejo sorodne poti. Za določeno pot, ki jo kličete, uporabite dokumentirano pogodbo.",
     "columns": {
       "family": "Družina",
       "prefix": "Predpona",

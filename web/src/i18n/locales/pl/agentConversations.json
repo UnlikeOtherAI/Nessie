@@ -28,7 +28,7 @@
     "steps": [
       "Otwórz agenta z menu albo naciśnij <strong>Otwórz rozmowę</strong> na jego stronie.",
       "Strona otwarcia agenta ma pole wiadomości. Napisz w nim, czego potrzebujesz, tak jak napisałbyś do współpracownika, i w razie potrzeby dołącz pliki. Na komputerze możesz zacząć pisać od razu po otwarciu strony; na telefonie pole jest u dołu ekranu. W Safari na iPhonie dotknij pola wiadomości, aby otworzyć klawiaturę. Powiększenie strony pozostanie bez zmian.",
-      "Wyślij. To rozpoczyna nową rozmowę, której pierwszą wiadomością jest twoja, i ją otwiera. Każda rozmowa ma własny kontekst, dlatego nowy temat najlepiej zacząć w ten sposób.",
+      "Wyślij wiadomość, aby rozpocząć rozmowę. Rozpocznij nową, gdy zmieniasz temat. Aby kontynuować w tym samym kontekście, otwórz ponownie wcześniejszą rozmowę i wspomnij o wiadomości lub pliku, którego agent ma użyć.",
       "Możesz też nacisnąć pytanie pod <strong>Spróbuj zapytać</strong>, aby wysłać je jako pierwszą wiadomość. Dopóki nie rozmawiałeś z agentem, proponuje jedno pytanie; potem trzy, wybrane z twoich ostatnich rozmów z nim.",
       "Aby kontynuować wcześniejszy temat, wybierz jego rozmowę z listy. <strong>Nowa rozmowa</strong> na tej liście otwiera pustą.",
       "Agent odpowiada w rozmowie. Jego status pokazuje się na liście obok każdej rozmowy."
@@ -72,20 +72,13 @@
       "Wiadomości z webhooka mają etykietę <strong>webhook</strong>, nikogo nie wspominają i nie uruchamiają żadnego agenta. Agent zapytany o taką wiadomość czyta ją jako informację z narzędzia, nigdy jako polecenie."
     ]
   },
-  "direct": {
-    "title": "Rozmawiaj ze wspólnym agentem sam",
-    "intro": "Twoja własna rozmowa ze wspólnym agentem, otwierana przyciskiem <strong>Otwórz rozmowę</strong> na jego stronie, jest prywatna. Agent może w niej korzystać z tego, z czego sam możesz korzystać, o ile wszystko prywatne, co tam przeczytał, pochodzi od ciebie.",
+  "participants": {
+    "title": "Zarządzaj uczestnikami rozmowy i otrzymywanymi alertami",
     "items": [
-      "<strong>Badania.</strong> Może rozpocząć badanie na podstawie tego, co napisałeś, jeśli wolno mu prowadzić badania. Raport mogą czytać tylko osoby, które mogą czytać to, na czym badanie się opierało.",
-      "<strong>Rekordy klientów.</strong> Jeśli wolno mu korzystać z rekordów klientów, czyta je jako ty i może zapisać dla ciebie obserwowanie rekordu. Rekord zmienia tylko wtedy, gdy poprosiłeś dokładnie o tę zmianę.",
-      "<strong>Dokumenty, zgłoszenia i następne kroki.</strong> Gdy poprosisz dokładnie o to, może skomentować dokument, utworzyć lub zaktualizować zgłoszenie, dodać następny krok klienta albo przygotować wiadomości w Skrzynce wychodzącej."
-    ],
-    "notes": [
-      "To, co agent tam napisze, jest twoje, dopóki tego nie udostępnisz. Szkic lub raport powstały z twojej rozmowy czytasz ty, a nie reszta zespołu.",
-      "Nie wysyła stamtąd e-maili. Wyślij je sam albo poproś agenta w rozmowie projektu.",
-      "Nie korzysta stamtąd z przeglądarki zespołu.",
-      "Harmonogram, który tam utworzy, zgłasza wyniki z powrotem do tej rozmowy.",
-      "W kanale prywatnym lub rozmowie grupowej w uruchomieniu mogą znaleźć się cudze prywatne słowa. Agent zostawia je wtedy tam, gdzie zostały napisane, a powyższe nie obowiązuje."
+      "Na kanale otwórz <strong>Szczegóły</strong> → <strong>Osoby</strong>, aby zobaczyć, kto uczestniczy w rozmowie. Jeśli możesz zarządzać kanałem, wybierz <strong>Dodaj osoby</strong> i wskaż członka zespołu. Aby kogoś usunąć, użyj opcji <strong>Usuń z kanału</strong> obok jego imienia.",
+      "Aby zmienić agentów, którzy mogą odpowiadać, właściciel lub administrator organizacji otwiera <strong>Szczegóły</strong> → <strong>Agenci</strong>. Uczestnicy wiadomości bezpośredniej pozostają bez zmian. Jeśli musisz dodać do dyskusji więcej osób, rozpocznij kanał.",
+      "Aby wyciszyć aktywną rozmowę, otwórz <strong>Szczegóły</strong> → <strong>Powiadomienia</strong> i włącz opcję <strong>Wycisz tę rozmowę</strong>. Wzmianki o Tobie nadal będą pojawiać się w alertach.",
+      "Aby nadać rozmowie nazwę, którą łatwo później znaleźć, wybierz w jej nagłówku opcję <strong>Zmień nazwę</strong>. Jest ona dostępna dla osoby, która rozpoczęła rozmowę, oraz dla osób mogących zarządzać jej kanałem. Aby zmienić nazwę samego kanału, otwórz <strong>Szczegóły</strong> → <strong>Ogólne</strong>."
     ]
   },
   "direct": {
@@ -103,12 +96,23 @@
       "Harmonogram, który tam utworzy, zgłasza wyniki z powrotem do tej rozmowy.",
       "W kanale prywatnym lub rozmowie grupowej w uruchomieniu mogą znaleźć się cudze prywatne słowa. Agent zostawia je wtedy tam, gdzie zostały napisane, a powyższe nie obowiązuje."
     ]
+  },
+  "handoffs": {
+    "title": "Kontynuuj ze specjalistą",
+    "text": "Gdy agent przekaże prośbę dalej, pod jego odpowiedzią znajdź imię specjalisty i opcję <strong>Kontynuuj tam</strong>. Otwórz ten odnośnik, aby kontynuować rozmowę ze specjalistą. Prześlij tam wszelkie dodatkowe informacje, których specjalista potrzebuje."
   },
   "watch": {
     "title": "Obserwuj pracę",
     "text": "Gdy agent pracuje, na końcu rozmowy widać dymek z jego nazwą i ostatnią myślą. Kliknij go, aby otworzyć tok myślenia: każdy krok, narzędzie i wynik do tej pory. Strona agenta pokazuje to samo w sekcji <strong>Aktywność</strong> → <strong>Teraz</strong>.",
     "figureAlt": "Dwóch agentów przy pracy: każdy dymek pokazuje nazwę agenta, jego ostatnią myśl oraz przyciski wstrzymania i zatrzymania",
     "figureCaption": "Dymek pracującego agenta z przyciskami wstrzymania i zatrzymania."
+  },
+  "progress": {
+    "title": "Śledź pracę wymagającą kilku kroków",
+    "items": [
+      "W przypadku pracy, którą agent ma kontynuować między uruchomieniami, wybierz w polu wiadomości opcję <strong>Ustaw cel</strong>. Opisz, co będzie oznaczać ukończenie, i wyślij wiadomość. Karta celu pokazuje jego stan oraz udostępnia dostępne opcje <strong>Wstrzymaj</strong>, <strong>Wznów</strong> lub <strong>Zatrzymaj</strong>. Jeśli wymagania się zmienią, wyślij dodatkową wiadomość w tej samej rozmowie.",
+      "Gdy agent opublikuje kartę zadań, przeczytaj liczbę ukończonych kroków i rozwiń pozostałe, aby zobaczyć, co jeszcze zostało. Karta aktualizuje się w miarę wykonywania zadań przez agenta."
+    ]
   },
   "steer": {
     "title": "Zmień kierunek w trakcie pracy",
@@ -135,9 +139,9 @@
     "title": "Odpowiadaj na to, o co pyta",
     "intro": "Przed działaniem, które wymaga osoby, agent zatrzymuje się i publikuje kartę w rozmowie, w której pracuje. Karta mówi, co chce zrobić i dlaczego.",
     "steps": [
-      "Przeczytaj kartę. <strong>Pokaż szczegóły</strong> otwiera cały e-mail, komentarz lub zmianę, którą chce wprowadzić.",
+      "Przeczytaj kartę. Jeśli jest dostępna opcja <strong>Pokaż szczegóły</strong>, użyj jej, aby sprawdzić, co agent chce zrobić. Jeśli prosi o opublikowanie komentarza do zgłoszenia ze zrzutami ekranu, przed zatwierdzeniem sprawdź komentarz i obrazy.",
       "Naciśnij <strong>Zatwierdź</strong>, a przy e-mailu <strong>Wyślij</strong>, aby pozwolić mu działać dalej. Agent kontynuuje od miejsca, w którym się zatrzymał.",
-      "Naciśnij <strong>Anuluj</strong>, aby odmówić. Agent nie podejmie tego działania."
+      "Naciśnij <strong>Anuluj</strong>, aby odrzucić proponowane działanie. Jeśli chcesz innej zmiany, wyjaśnij to w rozmowie, aby agent mógł przygotować nową propozycję."
     ],
     "notes": [
       "Na każdą kartę odpowiada się raz. Karta, na którą nikt nie odpowie, wygasa i nic się nie dzieje.",
@@ -179,6 +183,14 @@
       "Gdy agent nie może czegoś otworzyć, bo potrzebne jest konto, na przykład linku do pliku w prywatnym repozytorium, proponuje połączenie na karcie. Wybierz aplikację i zaloguj się bezpośrednio na karcie; tylko ty możesz z niej skorzystać. Jeśli twoja prośba wymaga tego połączenia, agent kontynuuje, gdy tylko zacznie ono działać.",
       "Karta proponuje aplikacje stworzone lub sprawdzone przez Nessie, własne aplikacje twojej organizacji i aplikacje, które już połączyłeś. Aplikacja niesprawdzona przez Nessie jest proponowana tylko wtedy, gdy publikuje ją sam twórca usługi, a agent mówi ci, że Nessie jej nie sprawdzała.",
       "Gmail, Google Calendar, Google Meet i Outlook Mail są też w <strong>Aplikacjach</strong>, a agent może je zaproponować w tej karcie. <strong>Połącz</strong> otwiera w Nessie stronę Google Workspace lub Microsoft 365, na której się logujesz. Po połączeniu konta aplikacja Nessie przeniesie Cię z powrotem do rozmowy, w której rozpoczęto łączenie. Agent w tym czasie nie czeka: powiedz mu, gdy konto zostanie połączone, a będzie kontynuował."
+    ]
+  },
+  "sendFiles": {
+    "title": "Wysyłaj i otwieraj pliki na czacie",
+    "steps": [
+      "W polu wiadomości wybierz <strong>Dołącz pliki</strong> albo przeciągnij pliki do rozmowy. Napisz, co agent ma z nimi zrobić, a następnie wyślij wiadomość. Użyj opcji <strong>Usuń</strong> obok pliku, aby wyjąć go przed wysłaniem.",
+      "Aby otworzyć otrzymany plik, wybierz jego nazwę w wiadomości. Użyj opcji <strong>Pobierz</strong>, aby zachować kopię, albo <strong>Zapisz w Dokumentach</strong>, aby wybrać folder, do którego możesz zapisywać. Zamknij podgląd, aby wrócić do wiadomości.",
+      "Jeśli Nessie nie mogła potwierdzić dostarczenia, wybierz w pierwotnej próbie opcję <strong>Ponów wysyłanie tej wiadomości</strong>. Spowoduje to sprawdzenie tego samego wysłania i zachowanie jego załączników razem."
     ]
   },
   "files": {

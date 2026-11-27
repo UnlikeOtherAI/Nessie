@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Kam tai skirta",
     "text": [
-      "CRM — tai jūsų komandos įrašas apie asmenis ir įmones, su kuriais dirbate: jų duomenys, gyvavimo etapas, pokalbiai, kuriuos turėjote, ir tai, ką pažadėjote daryti toliau. Kiekvienas, kuris parašo kanalui, tampa kontaktu, todėl įrašas pildosi pats, kol klientai rašo. Agentai skaito ir atnaujina tuos pačius įrašus kaip žmogus, kuriam dirba."
+      "CRM yra jūsų komandos įrašas apie žmones ir įmones, su kuriomis dirbate. Jame saugoma jų informacija, gyvavimo ciklo etapas, pokalbiai ir tolesni veiksmai. Žmonės, rašantys į prijungtus kanalus, tampa kontaktais. Kontaktą galite susieti su esamu asmeniu arba iš kontakto sukurti asmenį."
     ]
   },
   "where": {
@@ -23,7 +23,7 @@
   "add": {
     "title": "Pridėkite kontaktų",
     "text": [
-      "Asmenys, kurie parašo vienam iš jūsų kanalų, pridedami patys. Likusius pridėti galite paspausdami <strong>+</strong> šalia <strong>Kontaktai</strong> ir pasirinkdami <strong>Pridėti kontaktų</strong>."
+      "Žmonės, rašantys į prijungtą kanalą, rodomi kaip kontaktai. Norėdami patys pridėti žmonių, šalia <strong>Kontaktai</strong> paspauskite <strong>+</strong> ir pasirinkite <strong>Pridėti kontaktus</strong>."
     ],
     "steps": [
       "Skiltyje <strong>Kaip</strong> pasirinkite <strong>Rankiniu būdu</strong>, <strong>Importuoti</strong> ar <strong>Įklijuoti tekstą</strong>.",
@@ -48,7 +48,7 @@
     "title": "Dirbkite su asmens įrašu",
     "text": [
       "Atidarykite ką nors iš <strong>Asmenys</strong>. <strong>Apžvalga</strong> rodo, kas tai yra, jų tolesnius veiksmus, naujausią pastabą ir ryšius. <strong>Laiko juosta</strong> yra istorija: paspauskite <strong>Pridėti pastabą</strong> arba <strong>Įrašyti sąveiką</strong> skambučiui, susitikimui ar laiškui. <strong>Pokalbiai</strong> išvardija visus pokalbius su juo visuose kanaluose, o <strong>Išsami informacija</strong> talpina jų laukus.",
-      "Paspauskite <strong>Pridėti tolesnį veiksmą</strong>, jei ko nors reikia vėliau; jis atsiranda <strong>Klientai</strong> › <strong>Užduotys</strong>. Norėdami sužinoti, kada įrašas pasikeičia, paspauskite akies mygtuką ir pasirinkite <strong>Stebėti pakeitimus</strong>: pasakykite, kurie pakeitimai svarbūs, ir ar rašyti jums, ar pranešti agentui."
+      "Jei ką nors reikia atlikti vėliau, paspauskite <strong>Pridėti tolesnį veiksmą</strong>. Jis rodomas skiltyje <strong>Klientai</strong> › <strong>Užduotys</strong>."
     ],
     "figure": {
       "alt": "Asmens įrašas CRM su jo duomenimis, gyvavimo etapu, tolesniais veiksmais ir naujausia pastaba.",
@@ -68,7 +68,7 @@
     "title": "Tvarkykite įrašus",
     "items": [
       "<strong>Dar nėra CRM</strong> išvardija asmenis, kurie jums parašė, bet neturi įrašo. Paspauskite <strong>Susieti</strong>, kad juos priskirtumėte tinkamam asmeniui, arba <strong>Sukurti asmenį</strong>.",
-      "Atidarykite <strong>Sujungimo pasiūlymus</strong> skiltyje <strong>Kontaktai</strong> arba naudokite kortelę <strong>Skydelyje</strong>. Kiekvienoje eilutėje kontaktas lyginamas su kitu kontaktu arba CRM įrašu. Jų nuotraukos yra abipus centrinių rodyklių, tarp jų palikta tuščia vieta, o tekstas tęsiasi į išorę. Priežastis, pavyzdžiui, tas pats telefono numeris, el. paštas ar vardas, padeda nuspręsti, ar jie sutampa. <strong>Sujungti</strong> atveria peržiūrą, kurioje pasirenkate, kurį kontaktą palikti; <strong>Atsieti</strong> atšaukia sujungimą. <strong>Susieti</strong> atveria kontaktą, kad galėtumėte pasirinkti jo CRM įrašą. Atmetimo mygtukas pašalina pasiūlymą iš atidaryto sąrašo.",
+      "Atidarykite <strong>Sujungimo pasiūlymai</strong> skiltyje <strong>Kontaktai</strong> arba naudokite kortelę <strong>Skydelis</strong>. Patikrinkite, kodėl įrašai sutapo, pavyzdžiui, pagal bendrą telefono numerį, el. pašto adresą ar vardą. <strong>Sujungti</strong> atidaro peržiūrą, kurioje pasirenkate, kurį kontaktą palikti. <strong>Atšaukti sujungimą</strong> panaikina sujungimą. <strong>Susieti</strong> atidaro kontaktą, kad galėtumėte pasirinkti jo CRM įrašą. Atmeskite pasiūlymą, kad pašalintumėte jį iš atidaryto sąrašo.",
       "Kai klientas žinutėje mini naują detalę — naują kolegą, telefono numerį —, blokas <strong>Rasta šioje žinutėje</strong> siūlo ją pridėti. Paspauskite <strong>Pridėti</strong> arba atmeskite.",
       "<strong>Laukai</strong>, viršuje Asmenų ir Įmonių, leidžia komandos savininkui ar administratoriui pridėti pasirinktinius laukus, pavyzdžiui narystės numerį ar sutarties datą.",
       "Atverkite asmenį ar įmonę ir pasirinkite <strong>Ištrinti</strong> iš puslapio veiksmų (siauruose ekranuose — skiltyje <strong>Daugiau</strong>). Patvirtinkite, kad įrašas būtų pašalintas iš aktyvių rodinių, neištrinant jo. Ryšių taisyklės gali uždrausti ištrynimą arba pašalinti susijusius įrašus ir ryšius. Pastabos yra nepriklausomi įrašai: norėdami ištrinti jas atskirai, naudokite <strong>Atidaryti įrašą</strong> ties laiko juostos įrašu.",
@@ -115,8 +115,39 @@
     "items": [
       "Sąrašai ir kontaktai priklauso pasirinktai komandai. Kita jūsų organizacijos komanda jų nemato.",
       "Kontaktų sujungimą atlieka kiekvieno kanalo, per kurį atėjo kontaktai, vadovas.",
-      "Importas niekam nerašo. Rinkodara pasiekia žmones tik tada, kai jų sutikimas patvirtintas jų įraše.",
-      "Įrašo stebėjimas naudoja jūsų komandos kreditus, kad tikrintų pakeitimus, kai jie atkeliauja."
+      "Importas niekam nerašo. Rinkodara pasiekia žmones tik tada, kai jų sutikimas patvirtintas jų įraše."
+    ]
+  },
+  "watch": {
+    "title": "Stebėkite CRM įrašo pakeitimus",
+    "steps": [
+      "Atidarykite įrašą, pasirinkite akies mygtuką, tada pasirinkite <strong>Stebėti pakeitimus</strong>.",
+      "Skiltyje <strong>Ko ieškote?</strong> aprašykite svarbius pakeitimus.",
+      "Skiltyje <strong>Kam pranešti?</strong> pasirinkite <strong>Pranešti man</strong>, jei norite žinutės Asmeninio asistento pokalbyje, arba <strong>Pranešti agentui</strong> ir pasirinkite agentą.",
+      "Pasirinkite <strong>Pradėti stebėti</strong>. Nuo tada stebėjimas tikrina naujus pakeitimus ir jiems atsiradus naudoja jūsų komandos kreditus."
+    ],
+    "after": [
+      "Naudokite <strong>Pristabdyti stebėjimą</strong>, kad sustabdytumėte tikrinimus, ir <strong>Tęsti stebėjimą</strong>, kad pradėtumėte iš naujo. Pristabdžius atlikti pakeitimai praleidžiami.",
+      "Jei matote <strong>Stebėjimas kartojamas</strong>, Nessie patikrins dar kartą automatiškai. Jei prieigą reikia atnaujinti, prisijunkite dar kartą, iš naujo atidarykite įrašą ir pasirinkite <strong>Išsaugoti ir tęsti</strong>. Jei pasirinktas agentas nepasiekiamas, pasirinkite kitą agentą arba perjunkite į <strong>Pranešti man</strong>.",
+      "Jei kas nors išsaugojo naujesnius nustatymus, kol redagavote, pasirinkite <strong>Įkelti naujausius nustatymus</strong>. Tai pakeičia neišsaugotus pakeitimus."
+    ]
+  },
+  "affiliations": {
+    "title": "Įrašykite asmens pareigas įmonėje",
+    "text": [
+      "Naudokite sąsają vaidmeniui, pareigoms ar datoms įrašyti. Asmuo gali užimti kelias pareigas, taip pat ir toje pačioje įmonėje. Šis vadovas taikomas, kai jūsų CRM nustatytas sąsajos įrašų tipas."
+    ],
+    "steps": [
+      "Atidarykite įmonę skiltyje <strong>Klientai</strong> › <strong>Įmonės</strong> › <strong>Visos</strong>, tada atidarykite <strong>Žmonės</strong> ir pasirinkite <strong>Pridėti sąsają</strong>.",
+      "Skiltyje <strong>Asmuo</strong> pasirinkite <strong>Pasirinkti įrašą</strong> ir pasirinkite asmenį. <strong>Pavadinimas</strong> pradedamas jo vardu. Jei norite kitokios pareigų etiketės, jį pakeiskite.",
+      "Užpildykite pareigų informaciją, pavyzdžiui, <strong>Vaidmuo</strong>, <strong>Pareigos</strong> ir <strong>Pradžios data</strong>, tada pasirinkite <strong>Pridėti sąsają</strong>.",
+      "Norėdami peržiūrėti asmens pareigas, atidarykite jo įrašą ir eikite į <strong>Sąsajos</strong>. Pareigoms pasibaigus atidarykite jas, įveskite <strong>Pabaigos datą</strong> ir pasirinkite <strong>Užbaigti sąsają</strong>. Pabaigos data turi būti pradžios data arba vėlesnė."
+    ]
+  },
+  "createRecovery": {
+    "title": "Atkurkite nutrauktą įrašo kūrimą",
+    "text": [
+      "Jei kūrimo dialoge nurodyta, kad užklausa laukia rezultato, tame dialoge naudokite <strong>Bandyti dar kartą</strong>. Nessie patikrina tą pačią užklausą ir jos informaciją palieka užrakintą, kol sužino rezultatą. Prieš pradėdami naują įrašą palaukite pirminio rezultato."
     ]
   }
 }

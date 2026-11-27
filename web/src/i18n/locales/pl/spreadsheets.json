@@ -25,7 +25,8 @@
         "Przeczytaj notkę po zakończeniu importu: <strong>Zaimportowano bez utraty danych.</strong> albo listę tego, czego ta wersja nie może przenieść."
       ],
       "after": [
-        "Starych plików .xls nie da się zaimportować. Otwórz je w Excelu, zapisz jako .xlsx i wgraj ten plik."
+        "Starych plików .xls nie da się zaimportować. Otwórz je w Excelu, zapisz jako .xlsx i wgraj ten plik.",
+        "Aby użyć arkusza kalkulacyjnego jako listy z typizowanymi kolumnami, wybierz <strong>Utwórz tabelę z tego</strong>. <tables>Importuj do Tables</tables>, aby pracować z oddzielną kopią jego ostatniej zapietej wersji."
       ]
     },
     "edit": {
@@ -41,7 +42,8 @@
     "together": {
       "title": "Praca razem",
       "text": [
-        "Każdy, kto ma spreadsheet otwarty, widzi zmiany innych w trakcie ich wprowadzania oraz to, kto w nim jest, na górze. Jeśli połączenie się urwie, możesz dalej pisać: twoje zmiany czekają i są wysyłane, gdy znów jesteś online."
+        "Wszyscy z otwartym arkuszem widzą zmiany innych w momencie ich wprowadzania i widzą, kto jest w nim na górze. Jeśli połączenie spadnie, możesz nadal pisać. Nessie wysyła Twoje edycje w kolejce, gdy wrócisz do sieci.",
+        "Jeśli ktoś przesunie lub usunie wiersze, gdy edycja czeka, Nessie próbuje zastosować ją w odpowiednim miejscu. Jeśli zgłosi, że edycji nie można ponownie zastosować, sprawdź dotknięte wiersze przed ponownym wprowadzeniem jej."
       ]
     },
     "versions": {
@@ -63,7 +65,8 @@
         "Naciśnij <strong>Pobierz</strong>."
       ],
       "after": [
-        "Wiersze ukryte przez filtr pozostają ukryte w pliku, ale sam filtr nie jest zapisywany."
+        "W skoroszycie Excel wiersze ukryte przez filtr pozostają ukryte. Skoroszyt nie zachowuje reguł filtra.",
+        "W zainstalowanej aplikacji telefonicznej wykonaj <downloads>te same kroki zapisywania jak dla innych pobieranych plików Docs</downloads>."
       ]
     },
     "agents": {

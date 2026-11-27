@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Milleks see on",
     "text": [
-      "CRM on sinu meeskonna register inimestest ja ettevõtetest, kellega töötad: nende andmed, elutsükli etapp, vestlused, mida olete pidanud, ja see, mida lubasid teha järgmisena. Igast, kes kanalisse kirjutab, saab kontakt, nii et kirje täitub iseenesest, kui kliendid kirjutavad. Agendid loevad ja uuendavad samu kirjeid nagu inimene, kelle nimel nad töötavad."
+      "CRM on sinu meeskonna register inimeste ja ettevõtete kohta, kellega töötad. See sisaldab nende andmeid, elutsükli etappi, vestlusi ja järeltegevusi. Ühendatud kanalitesse kirjutavad inimesed muutuvad kontaktideks. Kontakti saad siduda olemasoleva inimesega või luua kontakti põhjal inimese."
     ]
   },
   "where": {
@@ -23,7 +23,7 @@
   "add": {
     "title": "Lisa kontakte",
     "text": [
-      "Inimesed, kes kirjutavad ühele sinu kanalitest, lisatakse iseenesest. Ülejäänud lisamiseks vajuta <strong>Kontaktide</strong> kõrval <strong>+</strong> ja vali <strong>Lisa kontakte</strong>."
+      "Ühendatud kanalisse kirjutavad inimesed ilmuvad kontaktidena. Ise inimeste lisamiseks vajuta <strong>Contacts</strong> kõrval <strong>+</strong> ja vali <strong>Add contacts</strong>."
     ],
     "steps": [
       "Jaotises <strong>Kuidas</strong> vali <strong>Käsitsi</strong>, <strong>Import</strong> või <strong>Kleebi tekst</strong>.",
@@ -48,7 +48,7 @@
     "title": "Tööta inimese kirjega",
     "text": [
       "Ava keegi jaotisest <strong>Inimesed</strong>. <strong>Ülevaade</strong> näitab, kes nad on, nende järelkontakte, viimast märkust ja nende seoseid. <strong>Ajajoon</strong> on ajalugu: vajuta <strong>Lisa märkus</strong> või <strong>Logi suhtlus</strong> kõne, kohtumise või e-kirja jaoks. <strong>Vestlused</strong> loetleb iga vestluse nendega kõigi kanalite lõikes ning <strong>Üksikasjad</strong> hoiab nende välju.",
-      "Vajuta <strong>Lisa järelkontakt</strong>, et märkida midagi hilisemaks; see ilmub jaotisse <strong>Kliendid</strong> › <strong>Ülesanded</strong>. Et kuulda, millal kirje muutub, vajuta silma-nuppu ja vali <strong>Jälgi muudatusi</strong>: ütle, millised muudatused loevad, ning kas sõnumit saata sulle või öelda agendile."
+      "Hiljem tehtava toimingu lisamiseks vajuta <strong>Add follow-up</strong>. See ilmub jaotises <strong>Clients</strong> › <strong>Tasks</strong>."
     ],
     "figure": {
       "alt": "Inimese kirje CRM-is üksikasjade, elutsükli etapi, järelkontaktide ja viimase märkusega.",
@@ -68,7 +68,7 @@
     "title": "Hoia kirjed korras",
     "items": [
       "<strong>Pole veel sinu CRM-is</strong> loetleb inimesed, kes on sulle kirjutanud, kuid kellel ei ole kirjet. Vajuta <strong>Seosta</strong>, et need õigele inimesele siduda, või <strong>Loo isik</strong>.",
-      "Ava <strong>Ühendamise ettepanekud</strong> jaotise <strong>Kontaktid</strong> all või kasuta kaarti jaotises <strong>Armatuurlaud</strong>. Iga rida võrdleb kontakti teise kontakti või CRM-i kirjega. Nende pildid on keskmiste nooltega kummalgi küljel, selge vahega, ja tekst ulatub väljapoole. Põhjus, näiteks sama telefon, e-post või nimi, aitab otsustada, kas need sobivad. <strong>Ühenda</strong> avab ülevaate, kus valid, millise kontakti alles jätta; <strong>Tühista ühendamine</strong> võtab ühendamise tagasi. <strong>Seosta</strong> avab kontakti, et valida selle CRM-i kirje. Tühistusnupp eemaldab ettepaneku avatud loendist.",
+      "Ava jaotises <strong>Contacts</strong> <strong>Merge suggestions</strong> või kasuta <strong>Dashboard</strong>-i kaarti. Kontrolli, miks kirjed kokku sobitati, näiteks ühise telefoninumbri, e-posti või nime tõttu. <strong>Merge</strong> avab ülevaate, kus valid allesjääva kontakti. <strong>Unmerge</strong> võtab ühendamise tagasi. <strong>Link</strong> avab kontakti, et saaksid valida selle CRM-kirje. Soovituse eemaldamiseks avatud loendist lükka see tagasi.",
       "Kui klient mainib sõnumis uut üksikasja — uut kolleegi, telefoninumbrit — pakub plokk <strong>Leitud sellest sõnumist</strong> selle lisamist. Vajuta <strong>Lisa</strong> või lükka kõrvale.",
       "<strong>Väljad</strong> inimeste ja ettevõtete ülaosas laseb meeskonna omanikul või administraatoril lisada kohandatud välju, näiteks liikmenumbri või lepingu kuupäeva.",
       "Ava isik või ettevõte ja vali lehe toimingute alt <strong>Kustuta</strong> (kitsastel ekraanidel jaotise <strong>Veel</strong> all). Kinnita, et eemaldada see aktiivsetest vaadetest kustutamata seda. Seoste reeglid võivad kustutamise blokeerida või kaasata seotud kirjed ja seosed. Märkused on iseseisvad kirjed: kasuta Ajajoone kirje juures nuppu <strong>Ava kirje</strong>, et see eraldi kustutada.",
@@ -115,8 +115,39 @@
     "items": [
       "Loendid ja kontaktid kuuluvad valitud meeskonnale. Teine meeskond sinu organisatsioonis neid ei näe.",
       "Kontaktide ühendamine nõuab iga kanali juhi luba, mille kaudu kontaktid tulid.",
-      "Import ei sõnumeeri kedagi. Turundus jõuab inimesteni alles siis, kui nende nõusolek on nende kirjel kinnitatud.",
-      "Kirjejälgimine kasutab sinu meeskonna krediite, et kontrollida muudatusi nende saabudes."
+      "Import ei sõnumeeri kedagi. Turundus jõuab inimesteni alles siis, kui nende nõusolek on nende kirjel kinnitatud."
+    ]
+  },
+  "watch": {
+    "title": "Jälgi CRM-kirje muudatusi",
+    "steps": [
+      "Ava kirje, vali silmanupp ja seejärel <strong>Watch changes</strong>.",
+      "Kirjelda jaotises <strong>What are you looking for?</strong> olulisi muudatusi.",
+      "Vali jaotises <strong>Who should be told?</strong> sõnumi saamiseks oma Personal Assistanti vestlusse <strong>Message me</strong> või agenti teavitamiseks <strong>Tell an agent</strong> ning vali agent.",
+      "Vali <strong>Start watching</strong>. Jälgimine kontrollib sellest hetkest uusi muudatusi ja kasutab nende saabumisel sinu meeskonna krediite."
+    ],
+    "after": [
+      "Kontrollide peatamiseks kasuta <strong>Pause watch</strong> ja uuesti alustamiseks <strong>Resume watching</strong>. Pausi ajal tehtud muudatused jäetakse vahele.",
+      "Kui näed teadet <strong>Watch retrying</strong>, kontrollib Nessie automaatselt uuesti. Kui sinu juurdepääs vajab uuendamist, logi uuesti sisse, ava kirje ja vali <strong>Save and resume</strong>. Kui valitud agent pole saadaval, vali teine agent või lülitu valikule <strong>Message me</strong>.",
+      "Kui keegi salvestas redigeerimise ajal uuemad seaded, vali <strong>Reload latest settings</strong>. See asendab sinu salvestamata muudatused."
+    ]
+  },
+  "affiliations": {
+    "title": "Salvesta inimese ametikoht ettevõttes",
+    "text": [
+      "Kasuta seost rolli, ametinimetuse või kuupäevade salvestamiseks. Inimesel võib olla mitu ametikohta, ka samas ettevõttes. See juhend kehtib siis, kui sinu CRM-is on seosekirje tüüp seadistatud."
+    ],
+    "steps": [
+      "Ava ettevõte valikus <strong>Clients</strong> › <strong>Businesses</strong> › <strong>All</strong>, ava seejärel <strong>People</strong> ja vali <strong>Add affiliation</strong>.",
+      "Vali jaotises <strong>Person</strong> <strong>Choose a record</strong> ja vali inimene. <strong>Name</strong> algab tema nimega. Muuda seda, kui soovid ametikohale teistsugust silti.",
+      "Täida ametikoha andmed, näiteks <strong>Role</strong>, <strong>Job title</strong> ja <strong>Start date</strong>, seejärel vali <strong>Add affiliation</strong>.",
+      "Inimese ametikohtade vaatamiseks ava tema kirje ja mine jaotisse <strong>Affiliations</strong>. Ametikoha lõppemisel ava see, sisesta <strong>End date</strong> ja vali <strong>End affiliation</strong>. Lõppkuupäev peab olema alguskuupäevaga samal päeval või hilisem."
+    ]
+  },
+  "createRecovery": {
+    "title": "Taasta katkenud kirje loomine",
+    "text": [
+      "Kui loomisdialoog ütleb, et päring ootab tulemust, kasuta selles dialoogis <strong>Retry</strong>. Nessie kontrollib sama päringut ja hoiab selle andmed lukus, kuni tulemus on teada. Enne uue kirje alustamist oota algset tulemust."
     ]
   }
 }

@@ -1,30 +1,70 @@
 {
+  "access": {
+    "title": "Chi può vedere la fatturazione",
+    "text": [
+      "Apri <strong>Amministrazione</strong> → <strong>Crediti e fatturazione</strong>, oppure segui il collegamento alla fatturazione in un avviso o in un avviso di accesso.",
+      "I proprietari e gli amministratori dell'organizzazione possono vedere la fattura, i crediti, le sottoscrizioni e la cronologia dei pagamenti di tutti i team nell'organizzazione. Se gestisci solo un team, passa a quel team e apri <strong>Crediti e fatturazione</strong> per vedere il suo <strong>Utilizzo del team</strong>. Solo i responsabili della fatturazione dell'organizzazione possono vedere il saldo condiviso o effettuare pagamenti."
+    ]
+  },
   "setup": {
     "title": "Configurare la fatturazione",
-    "text": [
-      "Apri Crediti e fatturazione nel menu di amministrazione o segui l’avviso di accesso. Il proprietario dell’organizzazione o un responsabile della fatturazione sceglie la regione, verifica il piano standard e aggiunge una carta."
+    "steps": [
+      "Come proprietario o amministratore dell'organizzazione, apri <strong>Crediti e fatturazione</strong>. Se richiesto, imposta la <strong>Regione di fatturazione</strong>. Questo imposta la valuta e non può essere modificata in seguito.",
+      "Controlla <strong>Il tuo piano</strong> per il prezzo, ciò che viene addebitato separatamente e le azioni che puoi eseguire. Se chiede <strong>Sedute da acquistare</strong>, inserisci il numero di sedute prima di continuare.",
+      "Segui l'azione di pagamento disponibile per aggiungere una carta o approvare il pagamento. Al ritorno, attendi che Nessie verifichi il pagamento. Usa <strong>Verifica di nuovo</strong> se richiede un'altra verifica."
+    ],
+    "after": [
+      "Se usi una versione App Store di Nessie, apri il tuo team in un browser web per effettuare pagamenti."
     ]
   },
   "seats": {
     "title": "Posti e inviti",
     "text": [
-      "Le nuove organizzazioni e quelle che passano da gratis a pagamento ricevono 7 giorni di posti gratuiti per i membri attuali. Invitare una nuova persona termina il periodo gratuito: tutti i posti, incluso quello nuovo, devono essere pagati prima dell’invio. Con un piano a pagamento, il nuovo posto viene addebitato quando invii l’invito. Dopo aver pagato un invito trattenuto, invialo di nuovo. Accettarlo non comporta un secondo addebito.",
-      "Se inviare di nuovo un invito richiede un pagamento, la finestra resta aperta e mostra il passo successivo. Un proprietario o amministratore dell’organizzazione può aprire Crediti e fatturazione, completare il pagamento, poi tornare e inviare di nuovo l’invito. Se non viene indicato un motivo preciso, controlla la configurazione e le azioni richieste in Crediti e fatturazione prima di inviare nuovamente l’invito."
+      "I requisiti di sedute dipendono dal tuo piano. Su un piano con sedute fisse, un invito può richiedere una seduta disponibile. Se Nessie dice che non ce ne sono, annulla un invito non utilizzato o contatta il supporto per ottenere più sedute.",
+      "Se l'invio o il reinvio richiede un pagamento, segui il passaggio successivo mostrato nell'invito. Un proprietario o amministratore dell'organizzazione può aprire <strong>Crediti e fatturazione</strong>, completare il pagamento, quindi tornare e inviare di nuovo l'invito."
     ]
   },
   "credits": {
     "title": "Utilizzo prepagato",
     "text": [
-      "Acquista crediti prima di usare l’IA, la ricerca e gli altri servizi pagati da Nessie. Una carta salvata e i posti gratuiti non includono crediti. Senza crediti non inizia nessun nuovo lavoro a pagamento. Aggiungere crediti non lo riprova automaticamente. I numeri di telefono richiedono un abbonamento a pagamento separato. I browser fatturati sul tuo account e i modelli locali mantengono il proprio finanziamento separato.",
-      "Quando i crediti finiscono, tutti vedono lo stesso messaggio: l’organizzazione ha esaurito i token e deve ricaricare. I proprietari e gli amministratori dell’organizzazione ricevono anche un pulsante per la fatturazione; a tutti gli altri viene chiesto di contattare l’amministratore del proprio team."
+      "I crediti pagano per lavori misurati come AI e browser cloud. Controlla <strong>Saldo dei crediti</strong> prima di iniziare lavori a pagamento. I numeri telefonici hanno una sottoscrizione separata. I tuoi account di provider e i modelli locali mantengono il proprio finanziamento.",
+      "Quando i crediti esauriscono, il lavoro che richiede crediti si interrompe. Usa <strong>Richiedi crediti</strong> dove disponibile per notificare un responsabile della fatturazione, o contatta il tuo amministratore del team. Quando i crediti sono disponibili, riesegui l'azione tu stesso."
+    ]
+  },
+  "topUp": {
+    "title": "Acquista crediti o imposta il top-up automatico",
+    "steps": [
+      "In <strong>Crediti e fatturazione</strong>, premi <strong>Acquista crediti</strong> e scegli un'offerta disponibile.",
+      "Completa il checkout nel browser. Dopo che Nessie conferma il pagamento, controlla <strong>Saldo dei crediti</strong> prima di nuovamente eseguire il lavoro.",
+      "Dove disponibile, apri <strong>Top-up automatico</strong> per scegliere quando aggiungere crediti, quanto aggiungere e il limite mensile."
+    ],
+    "after": [
+      "Se un'offerta cambia, premi <strong>Rivedi le opzioni aggiornate</strong> e scegli di nuovo. Se il top-up automatico si interrompe, controlla il metodo di pagamento e l'avviso di fatturazione per il passaggio successivo."
+    ]
+  },
+  "history": {
+    "title": "Rivedi un ciclo di fatturazione o scarica una fattura",
+    "steps": [
+      "Apri <strong>Crediti e fatturazione</strong> → <strong>Cronologia della fatturazione</strong>.",
+      "Premi <strong>Visualizza cicli di fatturazione</strong> e apri il mese per vedere le addebiti di sottoscrizione, l'utilizzo e i crediti per quel periodo.",
+      "Per i record di pagamento e i documenti legali, premi <strong>Fatture e pagamenti</strong>. Scegli un <strong>Mese di addebito</strong>, apri <strong>Visualizza fattura</strong> e premi <strong>Scarica PDF della fattura legale</strong> quando disponibile."
+    ],
+    "after": [
+      "Se la cronologia è ancora in riconciliazione, premi <strong>Aggiorna cronologia</strong> per verificare di nuovo. Se vedi <strong>Fatturazione live</strong> e <strong>Sandbox · test di pagamento</strong> separati, scegli quello di cui hai bisogno."
+    ]
+  },
+  "addOns": {
+    "title": "Gestisci sottoscrizioni e add-on",
+    "text": [
+      "Quando <strong>Sottoscrizioni e add-on</strong> appare in <strong>Crediti e fatturazione</strong>, i proprietari e gli amministratori dell'organizzazione possono esaminare le offerte disponibili e le sottoscrizioni attuali. Se scegli di annullare un add-on, controlla <strong>Termina</strong>, quindi premi <strong>Conferma annullamento</strong>."
     ]
   },
   "recovery": {
     "title": "Ripristinare l’accesso",
     "text": [
-      "Apri Avvisi dal menu dell’account o dalla campanella per vedere i promemoria della prova gratuita, le scadenze di pagamento e gli avvisi sui crediti.",
-      "I responsabili della fatturazione vedono dettagli e scadenze dei pagamenti; agli altri membri viene chiesto di contattare l’amministratore dell’organizzazione. Dopo la scadenza, nessuno nell’organizzazione può usare Nessie finché i posti non sono pagati. Crediti e fatturazione ed Esci restano disponibili. Completa il pagamento, verifica di nuovo, poi ripeti l’azione originale.",
-      "Anche quando l’accesso è sospeso, aprendo o ricaricando l’indirizzo del team puoi raggiungere l’avviso e Crediti e fatturazione."
+      "Apri <strong>Avvisi</strong> dal menu dell'account o usa la campana per vedere promemoria di prova, scadenze di pagamento e avvisi di crediti.",
+      "Se la sottoscrizione non è pagata e l'accesso è interrotto, apri l'indirizzo del tuo team per raggiungere il avviso. Il lavoro del team è salvato. Se gestisci la fatturazione, segui l'azione mostrata, come <strong>Aggiorna metodo di pagamento</strong> o <strong>Approva pagamento</strong>. Premi <strong>Verifica di nuovo</strong> e torna al tuo lavoro quando l'accesso è ripristinato.",
+      "Se non gestisci la fatturazione, chiedi a un proprietario o amministratore dell'organizzazione di ripristinare l'accesso."
     ]
   }
 }

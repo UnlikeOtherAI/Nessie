@@ -2,7 +2,14 @@
   "intro": "Amikor egy ügynök böngészőt használ — foglal, rendel, közzétesz vagy keres valamit egy weboldalon —, végigkövetheti minden lépését a beszélgetésből, a böngészőt külön ablakban tarthatja, miközben mást csinál, és bármikor átveheti az irányítást. Az ügynök várakozik, amíg Ön irányít, és folytatja, amikor visszaadja neki.",
   "desktop": {
     "title": "A Kelpie használata a számítógépen",
-    "text": "Hagyd nyitva a Nessie-t a Macen vagy a Windows rendszerű gépen, és maradj bejelentkezve. Ha megkéred az ügynököt, hogy ezen a gépen böngésszen, a Kelpie a Nessie egyik ablakában nyílik meg. Telefonról írd be a gép nevét az üzenetbe, vagy válaszd ki a beszélgetés böngészőlistájából. Macen az ablakmenüből is megnyithatod a böngészőt. A beépített Kelpie ugyanazt az UnlikeOtherAI-fiókot használja, amellyel bejelentkezett a Nessie-be. Az asztali alkalmazás fiókmenüjében a böngésző megnyitása a diktálás mellett található. Macen mindkét parancs elérhető a Nessie → Eszközök menüben is."
+    "text": "Hagyd nyitva és bejelentkezve a Nessie-t a Mac- vagy Windows-számítógépeden, hogy az ügynök használhassa rajta a Kelpie-t. A kérést másik eszközről, akár telefonról is elküldheted. Macen a Kelpie-t a Window → Open Browser menüből is megnyithatod. Az asztali alkalmazás fiókmenüjében a böngésző megnyitása a diktálás mellett található. Macen mindkét parancs elérhető a Nessie → Eszközök menüben is."
+  },
+  "computer": {
+    "steps": [
+      "Az üzenetmezőben nyisd meg a <strong>Böngésző kiválasztása</strong> menüt, és a számítógéped mellett nyomd meg a <strong>Használat</strong> gombot. A kérés elküldése előtt ellenőrizd a kiválasztott böngészőt. A választás az adott beszélgetésben küldött üzenetekre érvényes.",
+      "Ha a számítógéped hiányzik, offline vagy ki van jelentkezve, nyisd meg rajta a Nessie-t vagy a Kelpie-t, és jelentkezz be ugyanazzal az UnlikeOtherAI-fiókkal. Nyisd meg újra a választót, hogy ellenőrizd, elérhető-e a számítógép. Az ügynöknek működő szöveges modellre van szüksége azon a számítógépen, hogy helyi MI-vel információt nyerjen ki.",
+      "Számítógép váltásához nyisd meg újra a választót, és válassz másikat. A <strong>Böngészőválasztás törlése</strong> eltávolítja a jövőbeli üzenetek választását. A <strong>Tevékenység ebben a beszélgetésben</strong> lehetőséggel ellenőrizheted a böngészőfeladatot, vagy munka közben megnyomhatod a <strong>Leállítás</strong> gombot."
+    ]
   },
   "where": {
     "title": "Hol találja",
@@ -63,6 +70,21 @@
     "alt": "A böngészőablak „Ön irányít” felirattal és egy Visszaadás Ada részére gombbal, zöld kerettel az ablak körül, és a 12A ülés kiválasztva a légitársaság oldalán.",
     "someone": "Ha a sor azt írja: <strong>Valaki más irányít</strong>, egy másik személy használja a böngészőt. Az <strong>Irányítás átvétele</strong> gomb szürkén marad, amíg vissza nem adják."
   },
+  "recovery": {
+    "title": "A kapcsolat megszakadása után állítsd helyre a vezérlőket",
+    "items": [
+      "Ha a vezérlőkapcsolat leáll, nyomd meg az <strong>Újracsatlakozás</strong> gombot. Az utolsó kattintás vagy szöveg újbóli megpróbálása előtt ellenőrizd az oldalt. A Nessie nem játssza le újra a műveletet.",
+      "Ha a vezérlés lejárt, nyomd meg újra az <strong>Átvétel</strong> gombot. Ha egy másik ablakod tartja a vezérlést, a <strong>Vezérlés átvétele itt</strong> gombbal helyezd át."
+    ]
+  },
+  "handoff": {
+    "title": "Jelentkezz be, amikor az ügynök átadja neked a böngészőt",
+    "steps": [
+      "Az ügynök bejelentkezési kártyáján a beszélgetésben válaszd a <strong>Számítógép megnyitása</strong> lehetőséget. Az ügynök <strong>Böngészője</strong> megnyílik, és felsorolja azokat a webhelyeket, amelyekre be kell jelentkezned.",
+      "Jelentkezz be minden felsorolt webhelyen. A jelszavakat és kódokat közvetlenül az oldalon add meg.",
+      "Válaszd az ügynököd nevét tartalmazó <strong>Visszaadás ennek</strong> gombot. Ez megválaszolja a kártyát, így az ügynök folytathatja a munkát."
+    ]
+  },
   "signIn": {
     "title": "Bejelentkezések és jelszavak",
     "items": [
@@ -75,13 +97,34 @@
     "title": "A szavak jelentése",
     "note": "Az Ada az ügynök nevét jelöli.",
     "items": [
-      { "term": "Ada irányít", "meaning": "Az ügynök dolgozik a böngészőben. Figyelheti, vagy átveheti az irányítást." },
-      { "term": "Ön irányít", "meaning": "Ön használja a böngészőt. Az ügynök várakozik, amíg vissza nem adja." },
-      { "term": "Ön irányít egy másik ablakban", "meaning": "Egy másik ablakban vagy lapon vette át az irányítást. Az <strong>Irányítás átvétele itt</strong> gomb ide helyezi át." },
-      { "term": "Valaki más irányít", "meaning": "Egy másik személy használja a böngészőt. Figyelheti, amíg vissza nem adja." },
-      { "term": "Senki sem irányít", "meaning": "A böngésző nyitva van, és senki sem használja." },
-      { "term": "Csak megtekintés", "meaning": "Figyelheti ezt a böngészőt, de nem használhatja; csak a magántulajdonosa." },
-      { "term": "Böngésző bezárva", "meaning": "Az ügynök befejezte a böngészővel. A saját ablak egy pillanat múlva magától bezárul." }
+      {
+        "term": "Ada irányít",
+        "meaning": "Az ügynök dolgozik a böngészőben. Figyelheti, vagy átveheti az irányítást."
+      },
+      {
+        "term": "Ön irányít",
+        "meaning": "Ön használja a böngészőt. Az ügynök várakozik, amíg vissza nem adja."
+      },
+      {
+        "term": "Ön irányít egy másik ablakban",
+        "meaning": "Egy másik ablakban vagy lapon vette át az irányítást. Az <strong>Irányítás átvétele itt</strong> gomb ide helyezi át."
+      },
+      {
+        "term": "Valaki más irányít",
+        "meaning": "Egy másik személy használja a böngészőt. Figyelheti, amíg vissza nem adja."
+      },
+      {
+        "term": "Senki sem irányít",
+        "meaning": "A böngésző nyitva van, és senki sem használja."
+      },
+      {
+        "term": "Csak megtekintés",
+        "meaning": "Figyelheti ezt a böngészőt, de nem használhatja; csak a magántulajdonosa."
+      },
+      {
+        "term": "Böngésző bezárva",
+        "meaning": "Az ügynök befejezte a böngészővel. A saját ablak egy pillanat múlva magától bezárul."
+      }
     ]
   },
   "good": {

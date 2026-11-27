@@ -23,6 +23,23 @@
       "Voor WhatsApp: een WhatsApp Business-nummer dat je kunt verifiëren wanneer je inlogt met Meta."
     ]
   },
+  "audience": {
+    "title": "Persoonlijk of team",
+    "text": [
+      "Wanneer je een e-mailadres, een mobiel nummer of een WhatsApp-nummer toevoegt, vraagt Nessie <strong>Voor wie is dit?</strong> Kies voordat je het koppelt."
+    ],
+    "items": [
+      "<strong>Persoonlijk</strong>, standaard geselecteerd: alleen jij kunt lezen en antwoorden. Het kanaal is gemarkeerd met <strong>Alleen jij</strong>.",
+      "<strong>Team</strong>: iedereen in je team kan lezen en antwoorden, ongeacht aan wie het gesprek is toegewezen. Bij een toewijzing staat erbij wie het gesprek afhandelt."
+    ],
+    "after": [
+      "Druk op <strong>Koppel voor mij</strong> of op <strong>Koppel voor</strong> en de naam van je team. Bij WhatsApp is de knop <strong>Koppelen</strong>.",
+      "Niemand anders kan je persoonlijke kanaal openen: niet de persoon aan wie een gesprek is toegewezen, en ook geen eigenaar of beheerder van de organisatie. Alleen jij beheert het.",
+      "Een teamkanaal wordt beheerd door de persoon die het heeft gekoppeld en door eigenaren en beheerders van de organisatie in het team. Zij kunnen het opnieuw koppelen of ontkoppelen en de agents ervan kiezen. Ontkoppelen stopt nieuwe berichten; wat het team al heeft, blijft bij het team.",
+      "Websitechats, Facebook en Instagram zijn altijd van het team. Bij die kanalen, en bij een teampostbus die je toevoegt onder <strong>Admin</strong> › <strong>E-mailadressen</strong>, antwoorden de mensen onder <strong>Wie kan antwoorden</strong>.",
+      "Je kunt een persoonlijk kanaal later met het team delen. Een teamkanaal kan niet persoonlijk worden. Zie <share>Een kanaal met je team delen</share>."
+    ]
+  },
   "websiteChat": {
     "title": "Zet een chat op je website",
     "steps": [
@@ -95,11 +112,54 @@
       "Sms’jes op een teamnummer worden betaald uit de vooruitbetaalde credits van het team. Je server moet sms-berichten ingesteld hebben; als dat niet zo is, zegt het dialoogvenster dat."
     ]
   },
+  "whatsapp": {
+    "title": "WhatsApp koppelen",
+    "text": [
+      "Beantwoord klanten die je WhatsApp Business-nummer een bericht sturen. Je logt in met Meta, en Nessie controleert het nummer voordat er berichten binnenkomen."
+    ],
+    "steps": [
+      "Druk bij <strong>Kanaal toevoegen</strong> op <strong>Koppelen</strong> bij <strong>WhatsApp</strong>.",
+      "Kies onder <strong>Voor wie is dit?</strong> <strong>Persoonlijk</strong> of <strong>Team</strong> en druk op <strong>Koppel voor mij</strong> of op <strong>Koppel voor</strong> en de naam van je team.",
+      "Druk op <strong>Doorgaan met Meta</strong> en volg de stappen van Meta om je bedrijf en nummer te kiezen.",
+      "Controleer in Nessie het nummer. Het wordt getoond als <strong>Nummer eindigend op</strong> met de laatste vier cijfers, met je keuze <strong>Persoonlijk</strong> of <strong>Team</strong> ernaast.",
+      "Als Meta vraagt het nummer te registreren, vraagt Nessie om de zescijferige <strong>WhatsApp-pincode</strong>. Heeft het nummer nog geen pincode, kies er dan nu een. Druk nogmaals op de knop om af te ronden."
+    ],
+    "after": [
+      "Het kanaal wordt geopend, en nieuwe berichten naar het nummer komen in de Inbox terecht.",
+      "Als de pincode niet klopt, zegt Nessie dat en biedt het <strong>WhatsApp Manager openen</strong> aan, waar je hem kunt resetten.",
+      "Als Nessie <strong>Installatie afronden</strong> zegt, druk je op <strong>Opnieuw proberen</strong>. Antwoorden blijven uit tot Meta het nummer bevestigt.",
+      "De aanmelding bij Meta duurt 15 minuten. Daarna meld je je opnieuw aan bij Meta.",
+      "Je kunt antwoorden binnen 24 uur na het laatste bericht van de klant, in tekst van maximaal 4.096 tekens. Daarna blijft je concept in het antwoordvak staan, maar staat <strong>Verzenden</strong> uit tot de klant weer schrijft.",
+      "Foto’s, spraakberichten, video’s en bestanden die klanten sturen, worden bewaard bij hun bericht. Antwoorden zijn alleen tekst.",
+      "Nessie verstuurt nooit twee keer hetzelfde antwoord. Als WhatsApp niet bevestigt dat een antwoord is aangekomen, toont het bericht <strong>Aflevering niet bevestigd</strong>.",
+      "Agents werken alleen op een WhatsApp-nummer dat als <strong>Team</strong> is gekoppeld."
+    ]
+  },
+  "share": {
+    "title": "Een kanaal met je team delen",
+    "text": [
+      "Een persoonlijk e-mailadres, mobiel nummer of WhatsApp-nummer kan van het team worden. Delen werkt maar één kant op: het kanaal kan daarna niet meer persoonlijk worden."
+    ],
+    "steps": [
+      "Open het kanaal. Voor een e-mailadres open je het menu onder <strong>Inbox</strong> › <strong>Accounts</strong> en kies je <strong>Postbusinstellingen openen</strong>, of open je het via <strong>Je instellingen</strong> › <strong>Gekoppelde accounts</strong>. Voor een mobiel of WhatsApp-nummer open je het onder <strong>Inbox</strong> › <strong>Accounts</strong>.",
+      "Druk op <strong>Delen met</strong> en de naam van je team.",
+      "Lees wat het team krijgt: eerdere en toekomstige berichten, hun bestanden en contacten, en het recht om te antwoorden. Je eerdere privénotities, concepten en goedkeuringen blijven bij jou.",
+      "Druk nogmaals op <strong>Delen met</strong> en de naam van je team om te bevestigen. Met <strong>Annuleren</strong> blijft het kanaal persoonlijk."
+    ],
+    "after": [
+      "Bij Gmail vraagt Nessie je misschien eerst op <strong>Doorgaan met Google</strong> te drukken om lezen en verzenden van post toe te staan. Het teamkanaal werkt daarna via jouw Google-koppeling. Je labels, gesprekken met agents, Drive en Agenda blijven privé.",
+      "Voor elk ander e-mailadres vul je het <strong>Wachtwoord voor de teamkoppeling</strong> in en druk je op <strong>Bevestigingsmails versturen</strong>. Nessie stuurt één bericht naar het adres en één vanaf het adres. Wanneer beide zijn aangekomen, druk je op <strong>Aflevering controleren</strong> en daarna op <strong>Delen met</strong> en de naam van je team.",
+      "Een postbus delen zet je privé-inkomende acties erop uit.",
+      "Een mobiel nummer delen deelt de sms’jes met externe afzenders en de antwoorden van je assistent aan hen, inclusief eventuele beschikbare tijden die die heeft voorgesteld. Je eigen gesprekken met je assistent blijven privé. Vanaf dat moment betaalt het team de antwoorden, dus zijn vooruitbetaalde credits en een teamagent die het nummer beantwoordt nodig. Ontbreekt een van beide, dan vraagt het dialoogvenster je die in te stellen onder <strong>Admin</strong> › <strong>Telefoonnummers</strong>.",
+      "Heeft je team al een kanaal voor dat e-mailadres, dan biedt het dialoogvenster in plaats daarvan <strong>Teamkanaal openen</strong> aan, en je eigen kopie blijft privé.",
+      "Als er nog een antwoord wordt verstuurd, wacht tot de status is bijgewerkt en deel daarna."
+    ]
+  },
   "agents": {
     "title": "Kies wie antwoordt",
     "text": [
       "Op de pagina van een kanaal toont <strong>Wie kan antwoorden</strong> de personen: een <strong>Reageerder</strong> leest en antwoordt, een <strong>Beheerder</strong> beslist ook wie toegang heeft en hoe het kanaal is ingesteld. Druk op <strong>Een persoon toevoegen</strong>, kies een <strong>Rol</strong> en druk op <strong>Toegang toevoegen</strong>.",
-      "Druk onder <strong>Agents</strong> op <strong>Kies een agent</strong>, kies zijn rol en druk op <strong>Agent toevoegen</strong>. Eén agent per kanaal stelt concepten op of antwoordt; andere agents op het kanaal helpen wanneer erom wordt gevraagd of lezen alleen. Iedereen in het team kan een gesprek op elk moment van de agent overnemen.",
+      "Druk onder <strong>Agents</strong> op <strong>Een agent kiezen</strong>, kies zijn rol en druk op <strong>Agent toevoegen</strong>. Eén agent per kanaal stelt berichten op of antwoordt; andere agents in het kanaal helpen wanneer je erom vraagt of lezen alleen mee. Mensen die op het kanaal mogen antwoorden, kunnen in een gesprek <strong>Overnemen</strong> gebruiken.",
       "Elke agent op een kanaal kan het lezen: de gesprekken van het kanaal, zijn berichten in elke lijst van de Outbox, ook de verzonden, en zijn outreachbatches. Hij leest ze wanneer iemand erom vraagt en in zijn geplande werk. Een agent met <strong>Alleen lezen</strong> blijft daar. De andere rollen helpen ook, stellen concepten op of antwoorden.",
       "Als niemand op het kanaal concepten opstelt of antwoordt, biedt de agentkiezer <strong>Of huur de Verkoopdirecteur in die Nessie aanbiedt</strong> aan. Zie <hire>Een agent inhuren die Nessie aanbiedt</hire>."
     ],
@@ -175,70 +235,23 @@
     "title": "Goed om te weten",
     "items": [
       "Een WhatsApp-nummer dat je hier koppelt, is voor gesprekken. Het wordt niet aangeboden voor Outreach-sjablonen onder <strong>Ter goedkeuring indienen</strong>.",
-      "Facebook, Instagram en WhatsApp staan een antwoord toe binnen 24 uur na het laatste bericht van de klant.",
+      "WhatsApp-antwoorden zijn 24 uur beschikbaar na het laatste bericht van de klant. Controleer op Facebook en Instagram <strong>Antwoorden</strong> op de kanaalpagina. Daar staat wanneer mensen in je team maximaal zeven dagen kunnen antwoorden.",
       "Een agent van de websitechat leest alleen de mappen die jij hebt gekozen, wat hij elders ook mag zien.",
       "Een agent verstuurt hooguit 8 automatische antwoorden per uur en 30 per dag naar één gesprek.",
       "Een e-mailadres dat je als <strong>Persoonlijk</strong> koppelt, blijft je eigen post, gemarkeerd met <strong>Alleen jij</strong>. Het wordt pas een teamkanaal als je het deelt."
     ]
   },
-  "audience": {
-    "title": "Persoonlijk of team",
+  "recovery": {
+    "title": "Een kanaal herstellen wanneer berichten stoppen",
     "text": [
-      "Wanneer je een e-mailadres, een mobiel nummer of een WhatsApp-nummer toevoegt, vraagt Nessie <strong>Voor wie is dit?</strong> Kies voordat je het koppelt."
+      "Open <strong>Admin</strong> › <strong>Clients</strong> › <strong>Kanalen</strong> en kies het getroffen kanaal. Ontbreekt een herstelbediening, vraag dan iemand die het kanaal beheert het te controleren."
     ],
     "items": [
-      "<strong>Persoonlijk</strong>, standaard geselecteerd: alleen jij kunt lezen en antwoorden. Het kanaal is gemarkeerd met <strong>Alleen jij</strong>.",
-      "<strong>Team</strong>: iedereen in je team kan lezen en antwoorden, ongeacht aan wie het gesprek is toegewezen. Bij een toewijzing staat erbij wie het gesprek afhandelt."
-    ],
-    "after": [
-      "Druk op <strong>Koppel voor mij</strong> of op <strong>Koppel voor</strong> en de naam van je team. Bij WhatsApp is de knop <strong>Koppelen</strong>.",
-      "Niemand anders kan je persoonlijke kanaal openen: niet de persoon aan wie een gesprek is toegewezen, en ook geen eigenaar of beheerder van de organisatie. Alleen jij beheert het.",
-      "Een teamkanaal wordt beheerd door de persoon die het heeft gekoppeld en door eigenaren en beheerders van de organisatie in het team. Zij kunnen het opnieuw koppelen of ontkoppelen en de agents ervan kiezen. Ontkoppelen stopt nieuwe berichten; wat het team al heeft, blijft bij het team.",
-      "Websitechats, Facebook en Instagram zijn altijd van het team. Bij die kanalen, en bij een teampostbus die je toevoegt onder <strong>Admin</strong> › <strong>E-mailadressen</strong>, antwoorden de mensen onder <strong>Wie kan antwoorden</strong>.",
-      "Je kunt een persoonlijk kanaal later met het team delen. Een teamkanaal kan niet persoonlijk worden. Zie <share>Een kanaal met je team delen</share>."
-    ]
-  },
-  "whatsapp": {
-    "title": "WhatsApp koppelen",
-    "text": [
-      "Beantwoord klanten die je WhatsApp Business-nummer een bericht sturen. Je logt in met Meta, en Nessie controleert het nummer voordat er berichten binnenkomen."
-    ],
-    "steps": [
-      "Druk bij <strong>Kanaal toevoegen</strong> op <strong>Koppelen</strong> bij <strong>WhatsApp</strong>.",
-      "Kies onder <strong>Voor wie is dit?</strong> <strong>Persoonlijk</strong> of <strong>Team</strong> en druk op <strong>Koppel voor mij</strong> of op <strong>Koppel voor</strong> en de naam van je team.",
-      "Druk op <strong>Doorgaan met Meta</strong> en volg de stappen van Meta om je bedrijf en nummer te kiezen.",
-      "Controleer in Nessie het nummer. Het wordt getoond als <strong>Nummer eindigend op</strong> met de laatste vier cijfers, met je keuze <strong>Persoonlijk</strong> of <strong>Team</strong> ernaast.",
-      "Als Meta vraagt het nummer te registreren, vraagt Nessie om de zescijferige <strong>WhatsApp-pincode</strong>. Heeft het nummer nog geen pincode, kies er dan nu een. Druk nogmaals op de knop om af te ronden."
-    ],
-    "after": [
-      "Het kanaal wordt geopend, en nieuwe berichten naar het nummer komen in de Inbox terecht.",
-      "Als de pincode niet klopt, zegt Nessie dat en biedt het <strong>WhatsApp Manager openen</strong> aan, waar je hem kunt resetten.",
-      "Als Nessie <strong>Installatie afronden</strong> zegt, druk je op <strong>Opnieuw proberen</strong>. Antwoorden blijven uit tot Meta het nummer bevestigt.",
-      "De aanmelding bij Meta duurt 15 minuten. Daarna meld je je opnieuw aan bij Meta.",
-      "Je kunt antwoorden binnen 24 uur na het laatste bericht van de klant, in tekst van maximaal 4.096 tekens. Daarna blijft je concept in het antwoordvak staan, maar staat <strong>Verzenden</strong> uit tot de klant weer schrijft.",
-      "Foto’s, spraakberichten, video’s en bestanden die klanten sturen, worden bewaard bij hun bericht. Antwoorden zijn alleen tekst.",
-      "Nessie verstuurt nooit twee keer hetzelfde antwoord. Als WhatsApp niet bevestigt dat een antwoord is aangekomen, toont het bericht <strong>Aflevering niet bevestigd</strong>.",
-      "Agents werken alleen op een WhatsApp-nummer dat als <strong>Team</strong> is gekoppeld."
-    ]
-  },
-  "share": {
-    "title": "Een kanaal met je team delen",
-    "text": [
-      "Een persoonlijk e-mailadres, mobiel nummer of WhatsApp-nummer kan van het team worden. Delen werkt maar één kant op: het kanaal kan daarna niet meer persoonlijk worden."
-    ],
-    "steps": [
-      "Open het kanaal. Voor een e-mailadres open je het menu onder <strong>Inbox</strong> › <strong>Accounts</strong> en kies je <strong>Postbusinstellingen openen</strong>, of open je het via <strong>Je instellingen</strong> › <strong>Gekoppelde accounts</strong>. Voor een mobiel of WhatsApp-nummer open je het onder <strong>Inbox</strong> › <strong>Accounts</strong>.",
-      "Druk op <strong>Delen met</strong> en de naam van je team.",
-      "Lees wat het team krijgt: eerdere en toekomstige berichten, hun bestanden en contacten, en het recht om te antwoorden. Je eerdere privénotities, concepten en goedkeuringen blijven bij jou.",
-      "Druk nogmaals op <strong>Delen met</strong> en de naam van je team om te bevestigen. Met <strong>Annuleren</strong> blijft het kanaal persoonlijk."
-    ],
-    "after": [
-      "Bij Gmail vraagt Nessie je misschien eerst op <strong>Doorgaan met Google</strong> te drukken om lezen en verzenden van post toe te staan. Het teamkanaal werkt daarna via jouw Google-koppeling. Je labels, gesprekken met agents, Drive en Agenda blijven privé.",
-      "Voor elk ander e-mailadres vul je het <strong>Wachtwoord voor de teamkoppeling</strong> in en druk je op <strong>Bevestigingsmails versturen</strong>. Nessie stuurt één bericht naar het adres en één vanaf het adres. Wanneer beide zijn aangekomen, druk je op <strong>Aflevering controleren</strong> en daarna op <strong>Delen met</strong> en de naam van je team.",
-      "Een postbus delen zet je privé-inkomende acties erop uit.",
-      "Een mobiel nummer delen deelt de sms’jes met externe afzenders en de antwoorden van je assistent aan hen, inclusief eventuele beschikbare tijden die die heeft voorgesteld. Je eigen gesprekken met je assistent blijven privé. Vanaf dat moment betaalt het team de antwoorden, dus zijn vooruitbetaalde credits en een teamagent die het nummer beantwoordt nodig. Ontbreekt een van beide, dan vraagt het dialoogvenster je die in te stellen onder <strong>Admin</strong> › <strong>Telefoonnummers</strong>.",
-      "Heeft je team al een kanaal voor dat e-mailadres, dan biedt het dialoogvenster in plaats daarvan <strong>Teamkanaal openen</strong> aan, en je eigen kopie blijft privé.",
-      "Als er nog een antwoord wordt verstuurd, wacht tot de status is bijgewerkt en deel daarna."
+      "<strong>E-mail.</strong> Controleer in een gedeelde mailbox <strong>Inkomende e-mail</strong>. Staat daar <strong>Bezig met bijwerken</strong>, dan staat er meer e-mail in de wachtrij. Gebruik waar dat wordt aangeboden <strong>Nu synchroniseren</strong>. Kies voor <strong>Inboxmonitor heeft aandacht nodig</strong> iemand met actuele mailboxtoegang bij <strong>Inkomende e-mail lezen als</strong>, of vraag de huidige monitor opnieuw in te loggen. Heeft een gedeelde Google-verbinding opnieuw verbinding nodig, vraag dan degene die haar deelde het Google-account opnieuw te verbinden. Gebruik voor andere gedeelde mailboxen waar aangeboden <strong>Mailboxinstellingen openen</strong>.",
+      "<strong>Facebook en Instagram.</strong> Controleer <strong>Inkomende berichten</strong>. Gebruik <strong>Opnieuw proberen</strong> als de provider niet kon worden bereikt of het kanaal aandacht nodig heeft. Staat er <strong>Opnieuw verbinden nodig</strong>, gebruik dan <strong>Opnieuw verbinden</strong>. Staat er eenmaal <strong>Berichten ontvangen</strong>, gebruik dan <strong>Recente gesprekken importeren</strong> als je recente berichten wilt binnenhalen.",
+      "<strong>WhatsApp.</strong> Is de configuratie onderbroken, open dan het nummer en selecteer <strong>Configuratie voltooien</strong>. Zegt een bestaand kanaal <strong>Opnieuw verbinden nodig</strong>, selecteer dan <strong>Opnieuw verbinden</strong> en kies in Meta hetzelfde nummer om de geschiedenis van het kanaal te behouden.",
+      "<strong>SMS.</strong> Open in <strong>Admin</strong> › <strong>Telefoonnummers</strong> het nummer en controleer de <strong>Details</strong>. Is de berichtenconfiguratie onderbroken, gebruik dan waar aangeboden <strong>Configuratie voortzetten</strong>. Heeft de provider het resultaat nog niet bevestigd, gebruik dan <strong>Status controleren</strong> voordat je opnieuw probeert. Mislukt een team-sms door onvoldoende prepaidtegoed, voeg dan tegoed toe aan het toegewezen team voordat je het opnieuw probeert.",
+      "<strong>Websitechat.</strong> Open de ontwerppagina van de chat en controleer <strong>Op je website tonen</strong> onder <strong>Op je website plaatsen</strong>. Staat die aan maar kunnen bezoekers de chat nog steeds niet zien, gebruik dan <strong>Code kopiëren</strong> om te controleren of de site de insluitcode voor deze chat heeft. Open de gepubliceerde pagina en verstuur een testbericht. Controleer of het in <strong>Clients</strong> › <strong>Inbox</strong> onder het account van die chat verschijnt."
     ]
   }
 }

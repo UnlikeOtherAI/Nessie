@@ -7,6 +7,7 @@
       "Página de um agente → <strong>Gatilhos</strong>: tudo o que acorda este agente, com os agendamentos de uma só vez já executados listados em <strong>Concluídos</strong>. <strong>Pedir … um novo agendamento</strong> abre a sua conversa com o agente, que pode configurar um agendamento sozinho; <strong>Adicionar gatilho manualmente</strong> abre o formulário para qualquer tipo de gatilho.",
       "<strong>Admin</strong> → <strong>Automatizações</strong> → <strong>Agendamentos e gatilhos</strong>: todos os gatilhos da equipa, com filtros por agente, projeto, tipo e estado.",
       "A sua conversa com o <strong>Assistente Pessoal</strong> → <strong>Gatilhos</strong>: os gatilhos que configurou para o seu próprio assistente. Só você os vê.",
+      "Na conversa, abra <strong>Detalhes</strong> → <strong>Automações</strong> para ver o que está configurado nesse canal.",
       "As definições de coluna de um quadro de projeto, uma pasta de documentos e as definições de email de uma caixa de correio oferecem os gatilhos que pertencem a cada um: alteração de ticket, alteração de documento e email recebido."
     ]
   },
@@ -49,8 +50,8 @@
     "title": "Agendar a partir de uma conversa",
     "items": [
       "Peça a qualquer agente que faça algo mais tarde ou repetidamente. Ele pergunta-lhe o fuso horário se não o souber.",
-      "Peça-lhe que envie uma mensagem exata a uma hora definida — um lembrete, uma nota para a equipa — e ele guarda essa mensagem palavra por palavra.",
-      "Pergunte «o que agendou?» para as listar, e peça-lhe que cancele uma para a parar. Também aparecem nos gatilhos do agente."
+      "Para um lembrete ou uma nota para a equipe, informe o texto exato, o destino, o horário e o fuso horário. Por exemplo, peça para publicar “Enviem suas atualizações” aqui toda sexta-feira às 15:00 Europe/London. Todas as pessoas em um canal compartilhado recebem a mesma publicação ao mesmo tempo.",
+      "Pergunte “o que você agendou?” para conferir o texto salvo e a próxima entrega. Os agendamentos também aparecem nos gatilhos do agente. Para alterar o texto de uma mensagem exata, peça ao agente para cancelá-la e salvar a substituta."
     ]
   },
   "manage": {
@@ -62,6 +63,22 @@
       "No separador <strong>Gatilhos</strong> de um agente, os gatilhos ativos são sempre todos mostrados, acima dos concluídos. A lista de concluídos é paginada; mude de página na parte inferior. Em <strong>Automatizações</strong>, o filtro <strong>Concluídos</strong> mostra-os para toda a equipa.",
       "<strong>Eliminar gatilho</strong> remove-o de forma definitiva. Um gatilho que já executou não pode ser eliminado; pause-o em vez disso.",
       "Quando um agendamento para por si próprio, a página indica porquê e o que fazer. <strong>Reautorizar</strong> volta a iniciá-lo em seu nome, depois de corrigir a causa."
+    ]
+  },
+  "history": {
+    "title": "Verifique por que um gatilho foi executado ou não",
+    "steps": [
+      "Abra o gatilho pelo nome. Para um agendamento ou intervalo, verifique <strong>Próxima execução</strong>. Um gatilho pode estar <strong>Ativado</strong> mesmo quando a última execução falhou, então confira também o resultado mais recente.",
+      "Em <strong>Entregas recentes</strong>, encontre o horário e a origem da tentativa. <strong>Entregue</strong> significa que uma execução foi iniciada. Confira o status da execução e a conversa de destino para ver o resultado. <strong>Falhou</strong> em uma entrega significa que a execução não pôde ser iniciada. <strong>Ignorada</strong> pode significar que não havia nada a fazer ou que a execução anterior ainda estava em andamento. Leia o motivo ao lado do resultado quando ele aparecer.",
+      "Para uma tentativa mais antiga, use <strong>Próxima página</strong> ou altere <strong>Itens por página</strong>. Se o gatilho precisar de atenção, siga as instruções na página dele antes de tentar novamente."
+    ]
+  },
+  "subscriptions": {
+    "title": "Receba as atualizações de um agente por e-mail",
+    "steps": [
+      "Na página de um agente compartilhado, abra <strong>Acesso</strong> e ative <strong>Enviar por e-mail o que ele enviar</strong>. A opção está disponível para agentes autorizados a enviar e-mails aos assinantes.",
+      "Quando o agente envia uma atualização aos assinantes, ela vem do próprio endereço de e-mail do agente. Se a atualização usar material que nem todos os assinantes podem ler, o agente pedirá uma revisão na conversa antes de enviar.",
+      "Volte a <strong>Acesso</strong> e desative a opção para parar de receber atualizações. Cada colega gerencia a própria assinatura."
     ]
   },
   "words": {

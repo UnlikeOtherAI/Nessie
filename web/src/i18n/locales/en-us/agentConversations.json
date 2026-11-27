@@ -28,7 +28,7 @@
     "steps": [
       "Open the agent from the menu, or press <strong>Open conversation</strong> on its page.",
       "The agent’s opening page has a message box. Write what you need in it, as you would to a colleague, and attach files if they help. On a computer you can start typing as soon as the page opens; on a phone the box is at the bottom of the screen. In Safari on iPhone, tapping the message box opens the keyboard at the current page zoom.",
-      "Send it. That starts a new conversation with your message as its first, and opens it. Each conversation keeps its own context, so a new subject is best started this way.",
+      "Send it to start the conversation. Start a new one when you change subjects. To carry on with the same context, reopen the earlier conversation and mention the message or file you want the agent to use.",
       "Or press a question under <strong>Try asking</strong> to send it as your first message. Until you have talked to the agent it offers one question; after that, three drawn from your recent conversations with it.",
       "To carry on with an earlier subject, pick its conversation from the list instead. <strong>New conversation</strong> in that list opens an empty one.",
       "The agent answers in the conversation. Its status shows in the list beside each conversation."
@@ -72,20 +72,13 @@
       "Messages from a webhook carry a <strong>webhook</strong> label, mention nobody and start no agent. An agent asked about one reads it as information from a tool, never as an instruction."
     ]
   },
-  "direct": {
-    "title": "Talk to a shared agent on your own",
-    "intro": "Your own conversation with a shared agent, opened with <strong>Open conversation</strong> on its page, is private to you. There the agent can use what you could use yourself, as long as everything private it read there came from you.",
+  "participants": {
+    "title": "Manage who is in a conversation and what alerts you get",
     "items": [
-      "<strong>Research.</strong> It can start research from what you wrote, if it may run research. Only people who may read what the research was based on can read the report.",
-      "<strong>Client records.</strong> If it may use client records, it reads them as you and can save a watch on a record for you. It changes a record only when you asked for exactly that change.",
-      "<strong>Documents, tickets and next steps.</strong> When you ask for exactly that, it can comment on a document, create or update a ticket, add a client next step or prepare messages in the Outbox."
-    ],
-    "notes": [
-      "What the agent writes there is yours until you share it. A draft or report made from your conversation is readable by you, not by the rest of the team.",
-      "It does not send email from there. Send it yourself, or ask the agent in a project’s conversation.",
-      "It does not use the team’s browser from there.",
-      "A schedule it makes there reports back to that conversation.",
-      "In a private channel or group conversation, someone else’s private words may be in the run. Then the agent keeps them where they were written, and these do not apply."
+      "In a channel, open <strong>Details</strong> → <strong>People</strong> to see who is in the conversation. If you can manage the channel, choose <strong>Add people</strong> and select a teammate. To remove someone, use <strong>Remove from channel</strong> beside their name.",
+      "To change which agents can reply, an organization owner or admin opens <strong>Details</strong> → <strong>Agents</strong>. The people in a direct message stay the same. Start a channel if you need to bring more people into the discussion.",
+      "To quiet a busy conversation, open <strong>Details</strong> → <strong>Notifications</strong> and switch on <strong>Mute this conversation</strong>. Mentions of you still appear in your alerts.",
+      "To give a conversation a name you can find later, choose <strong>Rename</strong> in its header. This is available to the person who started it and to people who can manage its channel. To rename the channel itself, open <strong>Details</strong> → <strong>General</strong>."
     ]
   },
   "direct": {
@@ -103,12 +96,23 @@
       "A schedule it makes there reports back to that conversation.",
       "In a private channel or group conversation, someone else’s private words may be in the run. Then the agent keeps them where they were written, and these do not apply."
     ]
+  },
+  "handoffs": {
+    "title": "Continue with a specialist",
+    "text": "When an agent hands a request over, look for the specialist’s name and <strong>Continue there</strong> beneath its reply. Open that link to carry on in your conversation with the specialist. Send any further details the specialist needs there."
   },
   "watch": {
     "title": "Watch it work",
     "text": "While an agent works, a bubble at the end of the conversation shows its name and its latest thought. Select it to open the thought process: every step, tool and result so far. The agent’s page shows the same under <strong>Activity</strong> → <strong>Right now</strong>.",
     "figureAlt": "Two agents at work: each bubble shows the agent’s name, its latest thought, and pause and stop buttons",
     "figureCaption": "A working agent’s bubble, with pause and stop."
+  },
+  "progress": {
+    "title": "Follow work that takes several steps",
+    "items": [
+      "For work the agent should keep pursuing across runs, choose <strong>Set goal</strong> in the message box. Describe what would count as finished and send the message. The goal card shows its state and offers <strong>Pause</strong>, <strong>Resume</strong> or <strong>Stop</strong> as available. Send a follow-up in the same conversation if the requirements change.",
+      "When the agent posts a to-do card, read its completed step count and expand the remaining steps to see what is left. The card updates as the agent works through the to-do."
+    ]
   },
   "steer": {
     "title": "Change course while it works",
@@ -135,9 +139,9 @@
     "title": "Answer what it asks",
     "intro": "Before an action that needs a person, the agent stops and posts a card in the conversation it is working in. The card says what it wants to do and why.",
     "steps": [
-      "Read the card. <strong>Show the details</strong> opens the whole email, comment or change it wants to make.",
+      "Read the card. Use <strong>Show the details</strong> where offered to inspect what the agent wants to do. If it is asking to post a ticket comment with screenshots, check the comment and the images before approving.",
       "Press <strong>Approve</strong>, or <strong>Send</strong> for an email, to let it go ahead. The agent continues where it stopped.",
-      "Press <strong>Cancel</strong> to refuse. The agent does not take that action."
+      "Press <strong>Cancel</strong> to refuse the proposed action. If you want a different change, explain it in the conversation so the agent can prepare a new proposal."
     ],
     "notes": [
       "Each card is answered once. A card nobody answers expires, and nothing happens.",
@@ -179,6 +183,14 @@
       "When an agent cannot open something because it needs an account, such as a link to a file in a private repository, it offers the connection in a card. Choose the app and sign in inside the card; only you can use it. If your request needs that connection, the agent carries on once it works.",
       "The card suggests apps Nessie made or reviewed, your organization’s own apps and apps you have already connected. An app Nessie has not reviewed is suggested only when the maker of the service publishes it, and the agent tells you that Nessie has not reviewed it.",
       "Gmail, Google Calendar, Google Meet and Outlook Mail are on <strong>Apps</strong> too, and an agent can suggest them in this card. <strong>Connect</strong> opens the Google Workspace or Microsoft 365 page in Nessie, where you sign in. After you connect the account, the Nessie app takes you back to the conversation you started from. The agent does not wait while you do: tell it when the account is connected and it carries on."
+    ]
+  },
+  "sendFiles": {
+    "title": "Send and open files in chat",
+    "steps": [
+      "In the message box, choose <strong>Attach files</strong>, or drag files into the conversation. Write what the agent should do with them, then send the message. Use <strong>Remove</strong> beside a file to take it out before sending.",
+      "To open a file someone sent, select its name on the message. Use <strong>Download</strong> to keep a copy or <strong>Save to Docs</strong> to choose a folder you can write to. Close the preview to return to the message.",
+      "If Nessie could not confirm delivery, choose <strong>Retry sending this message</strong> on the original attempt. This checks the same send and keeps its attachments together."
     ]
   },
   "files": {

@@ -23,6 +23,23 @@
       "Za WhatsApp: številka WhatsApp Business, ki jo lahko potrdite ob prijavi prek Meta."
     ]
   },
+  "audience": {
+    "title": "Osebni ali ekipni",
+    "text": [
+      "Ko dodate e-poštni naslov, mobilno številko ali številko WhatsApp, Nessie vpraša <strong>Za koga je to?</strong> Izberite, preden jo povežete."
+    ],
+    "items": [
+      "<strong>Osebni</strong>, izbran na začetku: brati in odgovarjati lahko samo vi. Kanal je označen z <strong>Samo vi</strong>.",
+      "<strong>Ekipni</strong>: vsi v vaši ekipi lahko berejo in odgovarjajo, ne glede na to, komu je pogovor dodeljen. Dodelitev pogovora pove, kdo ga vodi."
+    ],
+    "after": [
+      "Pritisnite <strong>Poveži zame</strong> ali <strong>Poveži za</strong> in ime vaše ekipe. Pri WhatsApp je gumb <strong>Poveži</strong>.",
+      "Nihče drug ne more odpreti vašega osebnega kanala: ne oseba, ki ji je pogovor dodeljen, ne lastnik ali skrbnik organizacije. Upravljate ga samo vi.",
+      "Ekipni kanal upravlja oseba, ki ga je povezala, ter lastniki in skrbniki organizacije v ekipi. Lahko ga znova povežejo ali odklopijo ter izberejo njegove agente. Odklop ustavi nova sporočila, tisto, kar ekipa že ima, pa ostane ekipi.",
+      "Klepeti na spletnem mestu, Facebook in Instagram so vedno last ekipe. Na njih in na poštnem predalu ekipe, dodanem iz <strong>Admin</strong> › <strong>E-poštni naslovi</strong>, odgovarjajo osebe pod <strong>Kdo lahko odgovarja</strong>.",
+      "Osebni kanal lahko kasneje delite z ekipo. Ekipni kanal ne more postati osebni. Glejte <share>Deljenje kanala z ekipo</share>."
+    ]
+  },
   "websiteChat": {
     "title": "Na svoje spletno mesto postavite klepet",
     "steps": [
@@ -95,11 +112,54 @@
       "SMS-i na ekipni številki se plačujejo iz predplačniških kreditov ekipe. Vaš strežnik mora imeti nastavljeno pošiljanje sporočil; če ga nima, pogovorno okno to pove."
     ]
   },
+  "whatsapp": {
+    "title": "Povežite WhatsApp",
+    "text": [
+      "Odgovarjajte strankam, ki pišejo na vašo številko WhatsApp Business. Prijavite se prek Meta, Nessie pa preveri številko, preden prispe kakršno koli sporočilo."
+    ],
+    "steps": [
+      "V <strong>Dodaj kanal</strong> pritisnite <strong>Poveži</strong> pri <strong>WhatsApp</strong>.",
+      "Pod <strong>Za koga je to?</strong> izberite <strong>Osebni</strong> ali <strong>Ekipni</strong> in pritisnite <strong>Poveži zame</strong> ali <strong>Poveži za</strong> in ime vaše ekipe.",
+      "Pritisnite <strong>Nadaljuj z Meta</strong> in sledite korakom Meta, da izberete svoje podjetje in številko.",
+      "V Nessie znova preverite številko. Prikaže se kot <strong>Številka, ki se konča na</strong> in njene zadnje štiri številke, poleg tega je vaša izbira <strong>Osebni</strong> ali <strong>Ekipni</strong>.",
+      "Če Meta zahteva registracijo številke, Nessie zahteva njeno šestmestno <strong>geslo PIN za WhatsApp</strong>. Če številka še nima PIN-a, ga izberite zdaj. Gumb znova pritisnite za dokončanje."
+    ],
+    "after": [
+      "Kanal se odpre, nova sporočila na številko pa prispejo v nabiralnik.",
+      "Če se PIN ne ujema, Nessie to pove in ponudi <strong>Odpri WhatsApp Manager</strong>, kjer ga lahko ponastavite.",
+      "Če Nessie prikaže <strong>Dokončevanje nastavitve</strong>, pritisnite <strong>Poskusi znova</strong>. Odgovori ostanejo izklopljeni, dokler Meta ne potrdi številke.",
+      "Prijava v Meta velja 15 minut. Po tem se znova prijavite v Meta.",
+      "Odgovorite lahko v 24 urah od zadnjega sporočila stranke, z besedilom do 4.096 znakov. Potem vaš osnutek ostane v polju za odgovor, gumb <strong>Pošlji</strong> pa je onemogočen, dokler stranka znova ne napiše.",
+      "Fotografije, glasovna sporočila, videoposnetki in datoteke, ki jih pošiljajo stranke, se shranijo skupaj z njihovim sporočilom. Odgovori so samo besedilni.",
+      "Nessie nikoli ne pošlje odgovora dvakrat. Če WhatsApp ne potrdi, da je odgovor prispel, sporočilo prikaže <strong>Dostava ni potrjena</strong>.",
+      "Agenti delajo samo na številki WhatsApp, povezani kot <strong>Ekipni</strong>."
+    ]
+  },
+  "share": {
+    "title": "Deljenje kanala z ekipo",
+    "text": [
+      "Osebni e-poštni naslov, mobilna številka ali številka WhatsApp lahko postane ekipna. Deljenje deluje le v eno smer: kanal ni več mogoče narediti osebnega."
+    ],
+    "steps": [
+      "Odprite kanal. Za e-poštni naslov odprite njegov meni pod <strong>Nabiralnik</strong> › <strong>Računi</strong> in izberite <strong>Odpri nastavitve poštnega predala</strong>, ali ga odprite iz <strong>Vaših nastavitev</strong> › <strong>Povezani računi</strong>. Za mobilno številko ali številko WhatsApp jo odprite pod <strong>Nabiralnik</strong> › <strong>Računi</strong>.",
+      "Pritisnite <strong>Deli s</strong> in ime vaše ekipe.",
+      "Preberite, kaj bo ekipa dobila: prejšnja in prihodnja sporočila, njihove datoteke in stike ter pravico do odgovora. Vaše prejšnje zasebne zapiske, osnutki in odobritve ostanejo pri vas.",
+      "Za potrditev znova pritisnite <strong>Deli s</strong> in ime vaše ekipe. <strong>Prekliči</strong> ohrani kanal osebnim."
+    ],
+    "after": [
+      "Pri Gmailu vas Nessie morda najprej prosi, da pritisnete <strong>Nadaljuj z Google</strong>, da dovolite branje in pošiljanje pošte. Ekipni kanal nato deluje prek vaše povezave z Googlom. Vaše oznake, pogovori z agenti, Drive in Koledar ostanejo zasebni.",
+      "Za vsak drug e-poštni naslov vnesite <strong>Geslo za ekipno povezavo</strong> in pritisnite <strong>Pošlji preverjalna e-poštna sporočila</strong>. Nessie pošlje eno sporočilo na naslov in eno z njega. Ko obe prispeta, pritisnite <strong>Preveri dostavo</strong>, nato <strong>Deli s</strong> in ime vaše ekipe.",
+      "Deljenje poštnega predala izklopi vaša zasebna dejanja z dohodno pošto v njem.",
+      "Deljenje mobilne številke deli njena sporočila z zunanjimi pošiljatelji ter odgovore vašega asistenta nanje, vključno z morebitnimi prostimi termini, ki jih je ponudil. Vaši lastni pogovori z asistentom ostanejo zasebni. Od takrat naprej odgovore plačuje ekipa, zato potrebuje predplačniške kredite in ekipnega agenta, ki odgovarja na številko. Če česa od tega ni, vas pogovorno okno prosi, da to nastavite pod <strong>Admin</strong> › <strong>Telefonske številke</strong>.",
+      "Če ima vaša ekipa za ta e-poštni naslov že kanal, pogovorno okno namesto tega ponudi <strong>Odpri ekipni kanal</strong>, vaša lastna kopija pa ostane zasebna.",
+      "Če se odgovor še pošilja, počakajte, da se njegov status posodobi, nato delite."
+    ]
+  },
   "agents": {
     "title": "Izberite, kdo odgovarja",
     "text": [
       "Na strani kanala <strong>Kdo lahko odgovarja</strong> našteje osebe: <strong>Odgovarjalec</strong> bere in odgovarja, <strong>Upravljavec</strong> pa tudi odloča, kdo ima dostop in kako je kanal nastavljen. Pritisnite <strong>Dodaj osebo</strong>, izberite <strong>Vlogo</strong> in pritisnite <strong>Dodaj dostop</strong>.",
-      "Pod <strong>Agenti</strong> pritisnite <strong>Izberi agenta</strong>, izberite njegovo vlogo in pritisnite <strong>Dodaj agenta</strong>. En agent na kanal pripravlja osnutke ali odgovarja; drugi agenti na njem pomagajo, ko jih kdo prosi, ali samo berejo. Kdorkoli v ekipi lahko kadarkoli od agenta prevzame pogovor.",
+      "Pod <strong>Agenti</strong> pritisnite <strong>Izberi agenta</strong>, izberite njegovo vlogo in pritisnite <strong>Dodaj agenta</strong>. En agent na kanal pripravlja osnutke ali odgovarja; drugi na njem pomagajo na zahtevo ali samo berejo. Ljudje, ki lahko odgovarjajo na kanalu, lahko v pogovoru uporabijo <strong>Prevzemi</strong>.",
       "Vsak agent na kanalu ga lahko bere: pogovore kanala, njegova sporočila v vseh seznamih Odhodnega nabiralnika, tudi poslana, in njegove serije obveščanja. Bere jih, ko ga kdo prosi, in pri svojem načrtovanem delu. Agent z vlogo <strong>Samo bere</strong> tu neha. Druge vloge tudi pomagajo, pripravljajo osnutke ali odgovarjajo.",
       "Kadar na kanalu nihče ne pripravlja osnutkov in ne odgovarja, izbirnik agentov ponudi <strong>Ali najemite direktorja prodaje, ki ga zagotavlja Nessie</strong>. Glejte <hire>Najemite agenta, ki ga zagotavlja Nessie</hire>."
     ],
@@ -175,70 +235,23 @@
     "title": "Dobro je vedeti",
     "items": [
       "Številka WhatsApp, ki jo tukaj povežete, je namenjena pogovorom. Ni na voljo za predloge Outreach pod <strong>Pošlji v odobritev</strong>.",
-      "Facebook, Instagram in WhatsApp dovolijo odgovor v 24 urah od zadnjega sporočila stranke.",
+      "Odgovori v WhatsAppu so na voljo 24 ur po zadnjem sporočilu stranke. Na Facebooku in Instagramu na strani kanala preverite <strong>Odgovore</strong>. Prikazuje, kdaj lahko ljudje v vaši ekipi odgovarjajo do sedem dni.",
       "Agent klepeta na spletnem mestu bere samo mape, ki ste jih izbrali, ne glede na to, kaj lahko vidi drugje.",
       "Agent pošlje največ 8 samodejnih odgovorov na uro in 30 na dan enemu pogovoru.",
       "E-poštni naslov, ki ga povežete kot <strong>Osebni</strong>, ostane vaša lastna pošta, označena z <strong>Samo vi</strong>. Postane ekipni kanal, le če ga delite."
     ]
   },
-  "audience": {
-    "title": "Osebni ali ekipni",
+  "recovery": {
+    "title": "Obnovite kanal, ko se sporočila ustavijo",
     "text": [
-      "Ko dodate e-poštni naslov, mobilno številko ali številko WhatsApp, Nessie vpraša <strong>Za koga je to?</strong> Izberite, preden jo povežete."
+      "Odprite <strong>Skrbništvo</strong> › <strong>Stranke</strong> › <strong>Kanali</strong> in izberite prizadeti kanal. Če kontrolnik za obnovitev manjka, prosite nekoga, ki upravlja kanal, naj ga preveri."
     ],
     "items": [
-      "<strong>Osebni</strong>, izbran na začetku: brati in odgovarjati lahko samo vi. Kanal je označen z <strong>Samo vi</strong>.",
-      "<strong>Ekipni</strong>: vsi v vaši ekipi lahko berejo in odgovarjajo, ne glede na to, komu je pogovor dodeljen. Dodelitev pogovora pove, kdo ga vodi."
-    ],
-    "after": [
-      "Pritisnite <strong>Poveži zame</strong> ali <strong>Poveži za</strong> in ime vaše ekipe. Pri WhatsApp je gumb <strong>Poveži</strong>.",
-      "Nihče drug ne more odpreti vašega osebnega kanala: ne oseba, ki ji je pogovor dodeljen, ne lastnik ali skrbnik organizacije. Upravljate ga samo vi.",
-      "Ekipni kanal upravlja oseba, ki ga je povezala, ter lastniki in skrbniki organizacije v ekipi. Lahko ga znova povežejo ali odklopijo ter izberejo njegove agente. Odklop ustavi nova sporočila, tisto, kar ekipa že ima, pa ostane ekipi.",
-      "Klepeti na spletnem mestu, Facebook in Instagram so vedno last ekipe. Na njih in na poštnem predalu ekipe, dodanem iz <strong>Admin</strong> › <strong>E-poštni naslovi</strong>, odgovarjajo osebe pod <strong>Kdo lahko odgovarja</strong>.",
-      "Osebni kanal lahko kasneje delite z ekipo. Ekipni kanal ne more postati osebni. Glejte <share>Deljenje kanala z ekipo</share>."
-    ]
-  },
-  "whatsapp": {
-    "title": "Povežite WhatsApp",
-    "text": [
-      "Odgovarjajte strankam, ki pišejo na vašo številko WhatsApp Business. Prijavite se prek Meta, Nessie pa preveri številko, preden prispe kakršno koli sporočilo."
-    ],
-    "steps": [
-      "V <strong>Dodaj kanal</strong> pritisnite <strong>Poveži</strong> pri <strong>WhatsApp</strong>.",
-      "Pod <strong>Za koga je to?</strong> izberite <strong>Osebni</strong> ali <strong>Ekipni</strong> in pritisnite <strong>Poveži zame</strong> ali <strong>Poveži za</strong> in ime vaše ekipe.",
-      "Pritisnite <strong>Nadaljuj z Meta</strong> in sledite korakom Meta, da izberete svoje podjetje in številko.",
-      "V Nessie znova preverite številko. Prikaže se kot <strong>Številka, ki se konča na</strong> in njene zadnje štiri številke, poleg tega je vaša izbira <strong>Osebni</strong> ali <strong>Ekipni</strong>.",
-      "Če Meta zahteva registracijo številke, Nessie zahteva njeno šestmestno <strong>geslo PIN za WhatsApp</strong>. Če številka še nima PIN-a, ga izberite zdaj. Gumb znova pritisnite za dokončanje."
-    ],
-    "after": [
-      "Kanal se odpre, nova sporočila na številko pa prispejo v nabiralnik.",
-      "Če se PIN ne ujema, Nessie to pove in ponudi <strong>Odpri WhatsApp Manager</strong>, kjer ga lahko ponastavite.",
-      "Če Nessie prikaže <strong>Dokončevanje nastavitve</strong>, pritisnite <strong>Poskusi znova</strong>. Odgovori ostanejo izklopljeni, dokler Meta ne potrdi številke.",
-      "Prijava v Meta velja 15 minut. Po tem se znova prijavite v Meta.",
-      "Odgovorite lahko v 24 urah od zadnjega sporočila stranke, z besedilom do 4.096 znakov. Potem vaš osnutek ostane v polju za odgovor, gumb <strong>Pošlji</strong> pa je onemogočen, dokler stranka znova ne napiše.",
-      "Fotografije, glasovna sporočila, videoposnetki in datoteke, ki jih pošiljajo stranke, se shranijo skupaj z njihovim sporočilom. Odgovori so samo besedilni.",
-      "Nessie nikoli ne pošlje odgovora dvakrat. Če WhatsApp ne potrdi, da je odgovor prispel, sporočilo prikaže <strong>Dostava ni potrjena</strong>.",
-      "Agenti delajo samo na številki WhatsApp, povezani kot <strong>Ekipni</strong>."
-    ]
-  },
-  "share": {
-    "title": "Deljenje kanala z ekipo",
-    "text": [
-      "Osebni e-poštni naslov, mobilna številka ali številka WhatsApp lahko postane ekipna. Deljenje deluje le v eno smer: kanal ni več mogoče narediti osebnega."
-    ],
-    "steps": [
-      "Odprite kanal. Za e-poštni naslov odprite njegov meni pod <strong>Nabiralnik</strong> › <strong>Računi</strong> in izberite <strong>Odpri nastavitve poštnega predala</strong>, ali ga odprite iz <strong>Vaših nastavitev</strong> › <strong>Povezani računi</strong>. Za mobilno številko ali številko WhatsApp jo odprite pod <strong>Nabiralnik</strong> › <strong>Računi</strong>.",
-      "Pritisnite <strong>Deli s</strong> in ime vaše ekipe.",
-      "Preberite, kaj bo ekipa dobila: prejšnja in prihodnja sporočila, njihove datoteke in stike ter pravico do odgovora. Vaše prejšnje zasebne zapiske, osnutki in odobritve ostanejo pri vas.",
-      "Za potrditev znova pritisnite <strong>Deli s</strong> in ime vaše ekipe. <strong>Prekliči</strong> ohrani kanal osebnim."
-    ],
-    "after": [
-      "Pri Gmailu vas Nessie morda najprej prosi, da pritisnete <strong>Nadaljuj z Google</strong>, da dovolite branje in pošiljanje pošte. Ekipni kanal nato deluje prek vaše povezave z Googlom. Vaše oznake, pogovori z agenti, Drive in Koledar ostanejo zasebni.",
-      "Za vsak drug e-poštni naslov vnesite <strong>Geslo za ekipno povezavo</strong> in pritisnite <strong>Pošlji preverjalna e-poštna sporočila</strong>. Nessie pošlje eno sporočilo na naslov in eno z njega. Ko obe prispeta, pritisnite <strong>Preveri dostavo</strong>, nato <strong>Deli s</strong> in ime vaše ekipe.",
-      "Deljenje poštnega predala izklopi vaša zasebna dejanja z dohodno pošto v njem.",
-      "Deljenje mobilne številke deli njena sporočila z zunanjimi pošiljatelji ter odgovore vašega asistenta nanje, vključno z morebitnimi prostimi termini, ki jih je ponudil. Vaši lastni pogovori z asistentom ostanejo zasebni. Od takrat naprej odgovore plačuje ekipa, zato potrebuje predplačniške kredite in ekipnega agenta, ki odgovarja na številko. Če česa od tega ni, vas pogovorno okno prosi, da to nastavite pod <strong>Admin</strong> › <strong>Telefonske številke</strong>.",
-      "Če ima vaša ekipa za ta e-poštni naslov že kanal, pogovorno okno namesto tega ponudi <strong>Odpri ekipni kanal</strong>, vaša lastna kopija pa ostane zasebna.",
-      "Če se odgovor še pošilja, počakajte, da se njegov status posodobi, nato delite."
+      "<strong>E-pošta.</strong> V skupnem nabiralniku preverite <strong>Prejeto pošto</strong>. Če piše <strong>Dohitevanje</strong>, je v čakalni vrsti več pošte. Če je ponujeno, uporabite <strong>Sinhroniziraj zdaj</strong>. Pri <strong>Nadzornik mape Prejeto potrebuje pozornost</strong> pod <strong>Bere dohodno pošto kot</strong> izberite nekoga s trenutnim dostopom do nabiralnika ali prosite trenutnega nadzornika, naj se znova prijavi. Če je treba skupno Googlovo povezavo znova vzpostaviti, prosite osebo, ki jo je delila, naj znova poveže svoj račun Google. Pri drugih skupnih nabiralnikih uporabite <strong>Odpri nastavitve nabiralnika</strong>, ko je ponujeno.",
+      "<strong>Facebook in Instagram.</strong> Preverite <strong>Dohodna sporočila</strong>. Uporabite <strong>Poskusi znova</strong>, če ponudnika ni bilo mogoče doseči ali kanal potrebuje pozornost. Če piše <strong>Potrebna je ponovna povezava</strong>, uporabite <strong>Poveži znova</strong>. Ko piše <strong>Prejemanje sporočil</strong>, uporabite <strong>Uvozi nedavne pogovore</strong>, če morate pridobiti nedavna sporočila.",
+      "<strong>WhatsApp.</strong> Če je bila nastavitev prekinjena, odprite številko in izberite <strong>Dokončaj nastavitev</strong>. Če obstoječi kanal pravi <strong>Potrebna je ponovna povezava</strong>, izberite <strong>Poveži znova</strong> in v Meti izberite isto številko, da ohranite zgodovino kanala.",
+      "<strong>SMS.</strong> V razdelku <strong>Skrbništvo</strong> › <strong>Telefonske številke</strong> odprite številko in preverite njene <strong>Podrobnosti</strong>. Če je bila nastavitev sporočanja prekinjena, uporabite <strong>Nadaljuj nastavitev</strong>, ko je ponujeno. Če ponudnik še ni potrdil rezultata, pred ponovnim poskusom uporabite <strong>Preveri stanje</strong>. Če skupno besedilno sporočilo ne uspe zaradi pomanjkanja predplačniškega dobroimetja, pred ponovnim poskusom dodajte dobroimetje dodeljeni ekipi.",
+      "<strong>Klepet na spletnem mestu.</strong> Odprite oblikovno stran klepeta in pod <strong>Postavite ga na svoje spletno mesto</strong> preverite <strong>Prikaži na svojem spletnem mestu</strong>. Če je vklopljeno, obiskovalci pa klepeta še vedno ne vidijo, uporabite <strong>Kopiraj kodo</strong>, da preverite, ali ima spletno mesto vdelavo za ta klepet. Odprite objavljeno stran in pošljite testno sporočilo. Preverite, ali se prikaže v <strong>Stranke</strong> › <strong>Prejeto</strong> pod računom tega klepeta."
     ]
   }
 }

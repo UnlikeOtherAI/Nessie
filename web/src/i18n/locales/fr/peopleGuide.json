@@ -1,5 +1,5 @@
 {
-  "intro": "Personnes affiche les membres de l’équipe dans laquelle vous travaillez. Vous pouvez y inviter une nouvelle personne et suivre les invitations encore en attente. Les propriétaires et les admins de l’organisation gèrent aussi toutes les personnes de l’organisation sur la même page.",
+  "intro": "Connectez-vous à votre équipe, acceptez une invitation ou passez à une autre équipe à laquelle vous avez accès. Ouvrez People pour voir qui fait partie de l'équipe actuelle et, si vous la gérez, accordez ou retirez l'accès.",
   "figures": {
     "calendar": {
       "alt": "La page Calendrier avec une ligne par personne : des blocs occupés, des hachures pour les absences et le temps hors horaires de travail, trois lignes qui disent pourquoi aucun calendrier n’est affiché, et un bloc vert libre sur la première ligne.",
@@ -11,6 +11,39 @@
     }
   },
   "sections": {
+    "signIn": {
+      "title": "Connectez-vous à votre équipe",
+      "steps": [
+        "Ouvrez l'adresse de l'équipe que votre organisation vous a donnée. Si vous avez été invité par e-mail, commencez avec le lien dans cet e-mail.",
+        "Appuyez sur <strong>Get in</strong> lorsqu'il est proposé et suivez les étapes de connexion. Si votre organisation propose une option de connexion séparée, utilisez cette option.",
+        "Si vous êtes invité à choisir une équipe, sélectionnez celle que vous souhaitez ouvrir. Si votre appareil propose <strong>Continue in browser</strong>, terminez la connexion là."
+      ],
+      "after": [
+        "Si vous ne pouvez pas ouvrir l'équipe, vérifiez que vous avez utilisé le compte que votre organisation attend. Si vous ne pouvez toujours pas vous connecter, demandez à l'administrateur de l'équipe de vérifier votre accès."
+      ]
+    },
+    "switchTeams": {
+      "title": "Changer d'équipes ou de comptes",
+      "steps": [
+        "Ouvrez le nom ou la photo de l'équipe actuelle pour ouvrir <strong>Teams</strong>.",
+        "Sélectionnez l'équipe que vous souhaitez. Le sélecteur peut inclure des équipes d'autres comptes déjà connectés sur cet appareil.",
+        "Pour vous connecter avec un autre compte, ouvrez votre menu de compte et choisissez <strong>Add another account</strong>."
+      ],
+      "after": [
+        "Si Nessie demande une vérification supplémentaire lorsque vous changez, reconnectez-vous pour cette équipe. Après le changement, vérifiez le nom de l'équipe avant d'ouvrir People ou de partager du travail."
+      ]
+    },
+    "acceptInvitation": {
+      "title": "Accepter une invitation",
+      "steps": [
+        "Ouvrez le courriel d'invitation et suivez son lien. Connectez-vous avec l'adresse e-mail qui l'a reçu.",
+        "Si vous êtes déjà connecté avec ce compte, vous pouvez aussi ouvrir <strong>Teams</strong> → <strong>Invitations</strong> et appuyer sur <strong>Accept</strong> à côté de l'équipe.",
+        "Vérifiez le nom de l'équipe lorsque Nessie l'ouvre."
+      ],
+      "after": [
+        "Si une invitation n'est plus valide, demandez à la personne qui vous a invité de vérifier <strong>Pending invitations</strong> ou d'envoyer une nouvelle invitation."
+      ]
+    },
     "where": {
       "title": "Où le trouver",
       "items": [
@@ -28,7 +61,7 @@
       ],
       "steps": [
         "Appuyez sur une personne pour l’ouvrir.",
-        "Modifiez son <strong>Rôle</strong>, ou appuyez sur <strong>Retirer de l’équipe</strong>. Elle quitte seulement cette équipe ; ses autres équipes ne sont pas touchées."
+        "Choisissez un <strong>Role</strong> pour le enregistrer immédiatement, ou appuyez sur <strong>Remove from team</strong> et confirmez. La suppression s'applique à cette équipe uniquement."
       ],
       "after": [
         "Ces commandes ne s’affichent que si vous êtes autorisé à modifier les membres de l’équipe."
@@ -39,12 +72,26 @@
       "steps": [
         "Appuyez sur <strong>Inviter des personnes</strong>.",
         "Choisissez <strong>Depuis votre organisation</strong> puis recherchez un nom, ou choisissez <strong>Inviter par e-mail</strong> et saisissez l’adresse.",
-        "Choisissez la personne, ou appuyez sur <strong>Envoyer l’invitation</strong>. Une personne déjà présente dans votre organisation rejoint l’équipe tout de suite. Une personne nouvelle reçoit un e-mail avec un lien pour la rejoindre."
+        "Sélectionnez un membre existant pour l'ajouter à cette équipe, ou appuyez sur <strong>Send invitation</strong> pour envoyer par e-mail à une nouvelle personne un lien pour rejoindre."
       ],
       "after": [
         "Ouvrez le sélecteur d’équipe pour accepter ou refuser une invitation que vous avez reçue.",
-        "Une invitation reste dans <strong>Invitations en attente</strong> jusqu’à son acceptation. Ouvrez-la à cet endroit pour appuyer sur <strong>Renvoyer</strong> ou <strong>Annuler l’invitation</strong>.",
-        "Une nouvelle personne a besoin d’une place payante. Voir <billing>Places et invitations</billing>."
+        "Ouvrez l'invitation sous <strong>Pending invitations</strong> pour vérifier son équipe et sa date d'expiration lorsqu'elle est affichée. Si vous gérez cette invitation, appuyez sur <strong>Resend</strong> ou <strong>Cancel invitation</strong>.",
+        "Si Nessie demande un paiement ou indique qu'aucun siège n'est disponible, voir <billing>Seats and invitations</billing>."
+      ]
+    },
+    "automaticAccess": {
+      "title": "Donner un accès automatique aux équipes aux personnes",
+      "text": [
+        "Si <strong>Automatic team access after sign-in</strong> apparaît sous <strong>Admin</strong> → <strong>People</strong>, vous pouvez utiliser un domaine e-mail d'entreprise vérifié pour ajouter des personnes aux équipes lorsqu'elles se connectent."
+      ],
+      "steps": [
+        "En tant qu'administrateur d'organisation, appuyez sur <strong>Add a domain</strong> et entrez un domaine que votre organisation contrôle.",
+        "Ajoutez l'enregistrement TXT que Nessie vous donne à votre DNS. Appuyez sur <strong>Check DNS now</strong>, puis vérifiez à nouveau au moins dix minutes plus tard.",
+        "Choisissez <strong>Teams to add people to</strong>. Activez <strong>Add people from [domain] automatically</strong> et confirmez avec <strong>Turn on and add people</strong>."
+      ],
+      "after": [
+        "Les personnes rejoignent en tant que membres des équipes choisies. Les membres existants qui correspondent sont ajoutés en arrière-plan lorsque vous l'activez. La pause de la règle arrête l'ajout de nouvelles personnes. Les personnes qui ont déjà rejoint conservent leur accès."
       ]
     },
     "organisation": {
@@ -54,11 +101,25 @@
       ],
       "steps": [
         "Ouvrez <strong>Tout le monde dans l’organisation</strong> et appuyez sur une personne.",
-        "Modifiez son <strong>Rôle dans l’organisation</strong>, ou choisissez ses équipes sous <strong>Accès aux équipes</strong>.",
+        "Changez leur <strong>Organisation role</strong>, ou choisissez parmi les équipes que vous gérez sous <strong>Team access</strong>. Chaque changement est enregistré au moment où vous le faites.",
         "Appuyez sur <strong>Désactiver dans l’organisation</strong> pour suspendre son accès à toutes les équipes. Vous pourrez la réactiver plus tard."
       ],
       "after": [
         "Pour les propriétaires et les admins, <strong>Invitations en attente</strong> liste les invitations de toutes les équipes de l’organisation, chacune avec le nom de son équipe."
+      ]
+    },
+    "accessLevels": {
+      "title": "Choisir le bon niveau d'accès",
+      "text": [
+        "Utilisez <strong>Role</strong> sur <strong>Members</strong> pour changer l'accès dans cette équipe. Utilisez <strong>Organisation role</strong> sur <strong>Everyone in the organisation</strong> pour les responsabilités à l'échelle de l'organisation. Les rôles et actions disponibles dépendent de vos permissions."
+      ],
+      "items": [
+        "<strong>Owner</strong> et <strong>Admin</strong> sont des rôles de gestion. Les propriétaires et administrateurs d'organisation peuvent administrer l'organisation et, pour la facturation hébergée, gérer ses paiements. Un rôle de gestion d'équipe s'applique à cette équipe.",
+        "<strong>Member</strong> est le rôle ordinaire pour quelqu'un travaillant dans l'équipe. <strong>Viewer</strong>, lorsqu'il est proposé, accorde un accès plus limité.",
+        "Les équipes <strong>Organisation-wide</strong> incluent toutes les personnes de l'organisation, y compris les futurs membres. Leurs propriétaires et administrateurs viennent de l'organisation, donc People n'a pas de liste de membres séparée pour cette équipe."
+      ],
+      "after": [
+        "Passez à l'équipe à laquelle le travail appartient avant de l'ouvrir. Dans cette équipe, ce qu'une personne peut ouvrir dépend toujours de son accès au projet, à la conversation ou à un autre élément."
       ]
     },
     "inactive": {

@@ -19,7 +19,7 @@
     "title": "Antes de começar",
     "items": [
       "Uma caixa de correio da equipa para enviar, ligada em <strong>Admin</strong> › <strong>Endereços de email</strong>. As respostas voltam para ela.",
-      "Uma lista de contactos. Veja <lists>Contactos e o CRM</lists>.",
+      "Uma lista de contatos na equipe selecionada. Consulte <lists>Contatos e o CRM</lists>. Confira se você pode ler os destinatários e enviar pela caixa de correio antes de agendar uma campanha.",
       "A sua morada postal em <strong>Newsletter</strong> › <strong>Definições</strong> › <strong>Envio</strong>. Aparece no rodapé de cada email."
     ]
   },
@@ -135,6 +135,17 @@
       "Carregue em <strong>Escolher uma imagem</strong> em qualquer bloco que tenha uma. <strong>As suas imagens</strong> mostra a pasta de imagens da equipa, onde <strong>Carregar</strong> acrescenta uma nova. <strong>As imagens do Nessie</strong> são imagens de stock que pode usar, agrupadas por <strong>Indústria</strong>."
     ]
   },
+  "resume": {
+    "title": "Retome uma campanha pausada",
+    "steps": [
+      "Abra a campanha em <strong>Newsletter</strong> › <strong>Campanhas</strong>. Se o provedor pediu uma pausa, o relatório mostra quando o Nessie tentará novamente. Se a caixa de correio precisar ser reconectada, confira-a em <strong>Administração</strong> › <strong>Endereços de e-mail</strong>.",
+      "Se o relatório disser que a permissão de envio original não está mais disponível, pressione <strong>Retomar</strong>. Você precisa de acesso aos destinatários restantes e de permissão para enviar pela caixa de correio original.",
+      "Confira o e-mail, o remetente e a contagem restante de destinatários em <strong>Retomar envio</strong> e pressione <strong>Confirmar e retomar</strong>. Se a revisão expirar, confirme novamente. Se a verificação de acesso falhar, inicie sessão novamente se necessário, confira seu acesso à lista e à caixa de correio e tente de novo."
+    ],
+    "after": [
+      "A campanha continua com o mesmo e-mail. E-mails já enviados ou com resultado de entrega desconhecido são excluídos da tentativa novamente."
+    ]
+  },
   "report": {
     "title": "Veja como correu uma campanha",
     "text": [
@@ -162,6 +173,17 @@
     ],
     "after": [
       "Cada inscrição é confirmada por email antes de contar, por isso ninguém é acrescentado por outra pessoa a escrever o seu endereço. O separador <strong>Inscrições</strong> mostra cada uma, assinala as descartáveis ou suspeitas, e pode voltar a enviar a confirmação."
+    ]
+  },
+  "subscriberAlerts": {
+    "title": "Receba alertas de novos assinantes",
+    "steps": [
+      "Abra <strong>Clientes</strong> › <strong>Newsletter</strong> › <strong>Configurações</strong> e encontre <strong>Alertas de novos assinantes</strong>.",
+      "Em <strong>Avisar por</strong>, escolha <strong>Mensagem no Nessie</strong>, <strong>E-mail</strong> ou <strong>Não me avisar</strong>. Esta é sua preferência para a equipe selecionada. Os alertas contam as pessoas depois que elas confirmam o endereço.",
+      "Use <strong>Com que frequência</strong> para escolher alertas individuais ou um resumo. Para uma mensagem no Nessie, use <strong>Mensagem de</strong> para escolher seu Assistente pessoal ou outro agente com quem você pode conversar nesta equipe."
+    ],
+    "after": [
+      "Se o agente escolhido ficar indisponível, selecione um agente disponível para retomar as mensagens. Os alertas por e-mail aguardam uma caixa de correio conectada da equipe e são retomados automaticamente quando uma estiver disponível."
     ]
   },
   "contact": {
@@ -193,7 +215,7 @@
       },
       {
         "term": "Em pausa",
-        "meaning": "O seu fornecedor de correio pediu uma pausa, ou a caixa de correio não foi alcançada. A página indica quando retoma."
+        "meaning": "O relatório informa o motivo e mostra um horário para tentar novamente ou a ação que você precisa realizar."
       },
       {
         "term": "Fica de fora",

@@ -1,8 +1,8 @@
 {
   "what": {
     "heading": "Hvað API-ið er",
-    "oneApi": "Nessie hefur eitt HTTP API. Vefforritið fyrir stjórnun, macOS- og iOS-forritin og Nessie Computer eru allt venjulegir notendur þess, og ekkert sem þau geta gert er aðgengilegt á annan hátt. Þetta er JSON API ofan á Fastify-þjóni, það er ekki GraphQL, og það hefur ekkert sérstakt „opinbert“ undirsett: flöturinn sem þín eigin skriftur kalla á er sá sami og varan notar.",
-    "versioning": "Engin útgáfuhluti er í slóðinni. Allar leiðir eru undir <code>/api</code>, nema inntaksendapunkturinn fyrir MCP á <code>POST /mcp</code> og nokkur <code>/.well-known/</code> lýsigögn. Samhæfni er tryggð með því að bæta aðeins reitum við, þannig að biðlari sem hunsar það sem hann þekkir ekki heldur áfram að virka."
+    "oneApi": "Nessie HTTP API skilar JSON. Notaðu leiðirnar og beiðnisniðin sem lýst er hér fyrir samþættingar sem skrá sig inn sem manneskja.",
+    "versioning": "HTTP-leiðirnar sem lýst er hér nota <code>/api</code> án útgáfuhluta. Fjartengdir MCP-biðlar nota <code>POST /mcp</code> og uppgötvunarskjöl þess."
   },
   "baseUrl": {
     "heading": "Grunnslóð",
@@ -12,11 +12,11 @@
   "auth": {
     "heading": "Auðkenning",
     "intro": "Sérhver beiðni utan lítils hóps vísvitandi opinberra leiða ber aðgangsmerki í venjulega hausnum:",
-    "token": "Merkið er undirritað JWT sem API-ið gefur út. Það er skammlíft — þrjátíu mínútur sjálfgefið (<code>NESSIE_AUTH_TOKEN_TTL</code>) — og það er eina skilríkið sem venjulegur notandi framvísar nokkurn tíma. <strong>Nessie hefur engir langlífir persónulegir API-lyklar.</strong> Ef þú vilt að skrifta kalli á API-ið skráir hún sig inn á sama hátt og vafri manneskju og endurnýjar merkið eftir því sem hún keyrir.",
+    "token": "API-ið gefur út skammlíft lotumerki eftir innskráningu. Notaðu merkið sem bearer-skilríki og endurnýjaðu lotuna eftir þörfum. <strong>Access keys</strong> í Nessie geyma leyndarmál fyrir verkfæri og samþættingar. Fyrir HTTP API-aðgang skaltu nota innskráningarflæðið hér að neðan.",
     "getting": {
       "heading": "Að fá merki",
       "session": "<code>POST /api/auth/session</code> býr til setu. Það svarar með aðgangsmerkinu og auðkenni notandans, og setur endurnýjunarmerkið sem sérstaka HTTP-only smáköku.",
-      "modes": "Hvernig þú sannar hver þú ert fer eftir því hvernig þjónninn er settur upp. Þjónn sem keyrir í <code>local</code>-ham tekur við netfangi og lykilorði. Á <code>hosted</code>- eða <code>selfHosted</code>-þjóni er innskráning með lykilorði hafnað með <code>403 PASSWORD_AUTH_DISABLED</code>, og eina leiðin inn er uppsettur auðkenningaraðili — þannig getur reikningurinn aldrei eignast aðra, veikari auðkenningarleið við hlið hans."
+      "modes": "Notaðu stillta auðkennisveituna í hýstum uppsetningum og fyrirtækisuppsetningum. Staðbundin stilling tekur aðeins við netfangi og lykilorði fyrir staðbundinn reikning í fyrirtæki án ytri auðkennisbindingar."
     },
     "sso": {
       "heading": "Innskráning í gegnum auðkenningaraðila",
@@ -27,7 +27,7 @@
     },
     "renewing": {
       "heading": "Endurnýjun setu",
-      "cookie": "Endurnýjunarmerkið er aldrei í svarhlutanum. Það er sett sem HTTP-only smáka sem heitir <code>nessie_refresh</code>, takmörkuð við slóðina <code>/api/auth</code>, með þrjátíu daga líftíma sjálfgefið (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Kall á <code>POST /api/auth/refresh</code> með þeirri smáku eyðir henni, gefur út nýtt aðgangsmerki og setur nýja smáku í staðinn — merkin snúast, þannig að stolið merki dugar aðeins þar til raunverulegi biðlarinn endurnýjar næst.",
+      "cookie": "Endurnýjunarmerkið er sett sem HTTP-only <code>nessie_refresh</code>-köku undir <code>/api/auth</code>. Vel heppnuð <code>POST /api/auth/refresh</code> notar kökuna og gefur út nýtt aðgangsmerki og köku. Notaðu nýjustu kökuna við næstu endurnýjun.",
       "slots": "Vafri sem er skráður inn á marga reikninga geymir eina slíka smáku fyrir hverja innskráningu, sem heitir <slotCookie/>, og tilgreinir þá sem beiðni varðar með hausnum <code>x-nessie-account-slot</code>. Biðlari sem sendir engan slíkan haus á við <code>nessie_refresh</code>, sem er allt sem skipanalínubiðlari þarf.",
       "cookieJar": "Skipanalínubiðlari þarfnast því smákukugeymslu. Með <code>curl</code> er það <code>--cookie-jar</code> í innskráningarkallinu og <code>--cookie</code> í endurnýjuninni, eins og í dæminu hér að neðan."
     },
@@ -39,6 +39,23 @@
       "heading": "Skilríki sem eru ekki setumerki",
       "body": "Til eru tvö önnur bearer-skilríki, og hvorugt er almennur lykill. Raddtækjaskilríki eru aðeins tekin gild á raddsímtalsleiðum; aðgangsskilríki umboðsmanns eru aðeins tekin gild á MCP-endapunktinum. Ef þeim er framvísað annars staðar er það hafnað með <code>403</code> sem nefnir skilríkið, en ekki reynt aftur sem veikari seta — sjá <mcp>MCP og tengd verkfæri</mcp> til að sjá hvernig skilríki umboðsmanns eru gefin út."
     }
+  },
+  "firstRequest": {
+    "title": "Athugaðu API-tenginguna þína",
+    "text": [
+      "Prófaðu opinbera heilsufarsleið til að athuga API-hýsilinn áður en þú sendir merki. Fyrir fyrirtækishýsingu skaltu setja API-hýsil uppsetningarinnar í staðinn."
+    ],
+    "after": [
+      "Eftir innskráningu skaltu kalla á <code>GET /api/auth/me</code> með bearer-lotumerkinu þínu og athuga auðkennið og teymið sem skilað er áður en þú lest eða skrifar teymisgögn. Geymdu bearer-merkið og endurnýjunarkökuna í einka geymslu biðlarans. Fyrir gervigreindarforrit sem notar MCP skaltu fylgja <mcp>MCP og tengdum verkfærum</mcp>."
+    ]
+  },
+  "recovery": {
+    "title": "Endurheimtu API-aðgang",
+    "items": [
+      "Ef <code>TOKEN_EXPIRED</code> eða <code>REFRESH_REAUTH_REQUIRED</code> kemur í beiðni skaltu reyna einu sinni að endurnýja með núverandi endurnýjunarköku. Vistaðu nýju kökuna og notaðu nýja aðgangsmerkið.",
+      "Ef endurnýjun biður um innskráningu eða lotan var afturkölluð skaltu hefja innskráningu aftur. Ef aðgangur að teyminu var fjarlægður skaltu biðja teymisstjórnanda að athuga aðild þína.",
+      "Fyrir <code>429 RATE_LIMITED</code> skaltu bíða þann tíma sem stendur í <code>Retry-After</code>. Þegar þú reynir að senda skilaboð aftur skaltu nota upphaflega <code>Idempotency-Key</code> þeirra til að forðast tvítekna færslu."
+    ]
   },
   "envelope": {
     "heading": "Svarhjúpurinn",
@@ -87,7 +104,7 @@
   },
   "families": {
     "heading": "Auðlindaættirnar",
-    "intro": "Endapunktarnir eru vel yfir þúsund, sem er allt of margt til að telja upp. Þeir raðast í ættir, og þegar þú þekkir forskeyti ættar eru einstakar leiðir fyrirsjáanlegar — safn við forskeytið, skrá undir því, og nefndar aðgerðir sem <code>POST</code>-undirslóðir.",
+    "intro": "Þessi forskeyti flokka tengdar leiðir. Notaðu skjalfesta samninginn fyrir þá leið sem þú kallar á.",
     "columns": {
       "family": "Ætt",
       "prefix": "Forskeyti",

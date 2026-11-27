@@ -39,7 +39,7 @@
         "<strong>Spreadsheets</strong> worden .xlsx-bestanden van hun laatst opgeslagen versie, en zijn op de computer alleen-lezen. Bewerk ze in Nessie."
       ],
       "after": [
-        "Niet gekopieerd: de eigen documenten van agents, documenten die één voor één met jou zijn gedeeld, gearchiveerde documenten, links en snelkoppelingen, en bestanden groter dan 5 GB. Een gloednieuwe spreadsheet verschijnt zodra de eerste versie is opgeslagen."
+        "De map laat de eigen documenten van agents, documenten die je alleen via een individuele deling kunt lezen, gearchiveerde documenten, links, snelkoppelingen, wireframes en bestanden groter dan 5 GB weg. Spreadsheetwijzigingen komen in de map zodra de volgende versie is opgeslagen."
       ]
     },
     "decide": {
@@ -48,12 +48,20 @@
         "Synchronisatie regelt de meeste zaken zelf. Wanneer dat niet kan, zegt de pagina Synchroniseren <strong>Heeft jou nodig</strong>, en de notitie in Documenten zegt dat synchronisatie jou nodig heeft."
       ],
       "items": [
-        "<strong>Heeft jouw beslissing nodig</strong> — een bestand is op beide plekken tegelijk gewijzigd. Beide versies blijven bewaard. Druk op <strong>Die van mij houden</strong>, <strong>Die van Nessie houden</strong>, of <strong>Document openen</strong> om eerst te kijken.",
-        "<strong>Verwijderingen die op jou wachten</strong> — er zijn in één keer veel bestanden op de computer verwijderd. Nessie bewaart ze totdat je kiest voor <strong>De bestanden terugzetten</strong> of <strong>Ook in Nessie verwijderen</strong>.",
-        "<strong>Meldingen van synchronisatie</strong> — wat synchronisatie zelf heeft afgehandeld, zoals een wijziging aan een alleen-lezen bestand dat ernaast is bewaard. Druk op <strong>Sluiten</strong> zodra je er een hebt gelezen."
+        "<strong>Beslissing nodig</strong> — kunnen wijzigingen aan beide kanten niet worden samengevoegd, dan blijft de Nessie-versie op het oorspronkelijke pad en wordt je bewerking als conflicterende kopie opgeslagen. Gebruik <strong>Document openen</strong> om de Nessie-versie te controleren voordat je <strong>De mijne behouden</strong> of <strong>Die van Nessie behouden</strong> kiest.",
+        "<strong>Notities van synchronisatie</strong> — controleer wat de synchronisatie heeft afgehandeld. Bewerk je op je computer een alleen-lezenbestand, dan zet synchronisatie het origineel terug en bewaart je bewerking ernaast. Druk na het lezen op <strong>Negeren</strong>."
       ],
       "after": [
         "Nessie Computer heeft een eigen lijst <strong>Bestanden om te controleren</strong> voor dezelfde beslissingen, en bewaart bestanden die synchronisatie heeft verwijderd onder <strong>Verwijderde bestanden</strong> gedurende 30 dagen."
+      ]
+    },
+    "deletions": {
+      "title": "Bestanden uit de gesynchroniseerde map verwijderen",
+      "text": [
+        "Het verwijderen van een gesynchroniseerd bestand dat je kunt bewerken, kan het ook in Nessie archiveren. Gebruik <strong>Uitschakelen</strong> voordat je de kopieën verwijdert om de lokale kopieën te verwijderen en de documenten in Nessie te behouden."
+      ],
+      "after": [
+        "Verwijder je veel bestanden tegelijk, controleer dan <strong>Verwijderingen die op je wachten</strong> op de pagina <strong>Synchronisatie</strong>. Kies <strong>Bestanden terugzetten</strong> om de lokale bestanden te herstellen, of <strong>Ook in Nessie verwijderen</strong> om de batch te bevestigen."
       ]
     },
     "stop": {

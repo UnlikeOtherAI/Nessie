@@ -3,7 +3,7 @@
     "title": "Waarvoor het dient",
     "text": [
       "Twee manieren om naar veel klanten te schrijven zonder dat iemand dezelfde boodschap veertig keer intypt. Een <strong>outreachbatch</strong> is één korte boodschap aan iedereen op een contactlijst, via één sms- of e-mailkanaal, gecontroleerd en één keer verstuurd. De <strong>Outbox</strong> bevat berichten die een agent heeft geschreven, één per persoon, zoals een introductie aan elk café dat hij heeft gevonden, en jij controleert ze één voor één.",
-      "Er gaat niets de deur uit tot een persoon op Verzenden drukt of het inplant. Voor een ontworpen e-mail naar een hele lijst gebruik je in plaats daarvan een <newsletters>nieuwsbrief</newsletters>."
+      "Een persoon controleert en verstuurt of plant elke batch of elk Outbox-bericht in Clients. Gebruik voor een ontworpen e-mail aan een hele lijst een <newsletters>nieuwsbrief</newsletters>."
     ]
   },
   "where": {
@@ -19,9 +19,10 @@
   "before": {
     "title": "Voordat je begint",
     "items": [
-      "Een sms- of e-mailkanaal dat aan Clients is gekoppeld, en het recht om erop te antwoorden. Zie <channels>Klantkanalen</channels>.",
+      "Een actief sms- of e-mailkanaal in je geselecteerde team. Om te verzenden heb je toestemming nodig om op dat kanaal te antwoorden of het te beheren. Zie <channels>klantkanalen</channels>.",
+      "Kanaalbeheerders en eigenaren of beheerders van de organisatie kunnen batches instellen en sjablonen bewerken. Teamleden kunnen ze lezen. Voor verzenden blijft toegang tot het kanaal nodig.",
       "Een contactlijst met de mensen die je wilt bereiken. Zie <lists>Contacten en de CRM</lists>.",
-      "Voor marketingberichten: toestemming die op het record van elke persoon is bevestigd. Mensen zonder toestemming worden voor je weggelaten."
+      "Voor marketingberichten: toestemming die op het record van elke persoon is bevestigd. Mensen zonder toestemming worden weggelaten. Voor het vertalen van een batch moet je team vertaling hebben ingesteld."
     ]
   },
   "batch": {
@@ -31,7 +32,7 @@
       "Geef hem een <strong>Naam</strong>. Alleen je team ziet hem.",
       "Kies onder <strong>Verzenden vanaf</strong> het kanaal, en onder <strong>Aan</strong> de contactlijst.",
       "Kies het <strong>Doel</strong>. <strong>Marketing</strong> bereikt alleen mensen wier marketingtoestemming is bevestigd. <strong>Service</strong> is voor iets wat mensen moeten weten, zoals een sluiting, en bereikt nooit iemand die STOP heeft geantwoord.",
-      "Kies een goedgekeurd sjabloon, of kies <strong>Mijn eigen bericht schrijven</strong> en schrijf het. Een e-mail heeft ook een <strong>Onderwerp</strong> nodig. Voeg een veld toe, zoals de voornaam, en elk persoon krijgt zijn eigen tekst.",
+      "Kies een sjabloon of kies <strong>Mijn eigen bericht schrijven</strong>. Een e-mail heeft ook een <strong>Onderwerp</strong> nodig. Voeg bijvoorbeeld de voornaam toe om het bericht persoonlijk te maken. Een persoon bij wie een verplicht veld ontbreekt, wordt weggelaten.",
       "Druk op <strong>Concept aanmaken</strong>. De batchpagina opent en slaat elke wijziging op terwijl je werkt.",
       "Om elk persoon in de eigen taal te bereiken, zet je <strong>Vertalen voor elk persoon</strong> aan. Kies onder <strong>Wanneer</strong> <strong>Zodra ik op Verzenden druk</strong> of <strong>Op een tijdstip dat ik kies</strong>.",
       "Druk op <strong>Beoordelen…</strong>. Nessie leest de lijst en toont wie het krijgt, wie niet en waarom, één voorbeeld in elke taal, en de geschatte kosten.",
@@ -45,11 +46,20 @@
       "caption": "Beoordelen toont precies wat elke taal zal zeggen, en wie er wordt weggelaten, voordat er iets wordt verstuurd."
     }
   },
+  "approval": {
+    "title": "Een door een agent voorgestelde batch goedkeuren",
+    "steps": [
+      "Stelt de agent een batch voor, dan ontvangt de gekozen kanaalbeheerder een kaart in het gesprek of in diens <strong>Personal Assistant</strong>-gesprek als die de ruimte niet kan openen.",
+      "Open de kaart als die beheerder. Wacht tot het publiek is geladen en controleer de tekst, voorbeelden en wie het ontvangt. Druk op <strong>Verzenden</strong> om de gecontroleerde batch goed te keuren, of op <strong>Annuleren</strong> om die af te wijzen.",
+      "Is de lijst of het concept gewijzigd, controleer dan de huidige versie voordat je verzendt. Open de batch vanuit de opgeloste kaart om de bezorging te controleren. Zegt de kaart dat de gecontroleerde batch niet kon worden verzonden, open de batch dan en controleer die opnieuw."
+    ]
+  },
   "delivery": {
     "title": "Volg een batch terwijl hij wordt verstuurd",
     "text": [
       "Open de batch via <strong>Batches</strong>. De pagina telt wat is verstuurd, beantwoord, mislukt, niet verstuurd en niet bevestigd, en <strong>Ontvangers</strong> toont elke persoon met wat er is gebeurd. <strong>Ontvangers tonen</strong> beperkt de lijst, en een rij opent het gesprek van die persoon.",
-      "Stopt het verzenden — bijvoorbeeld door te weinig sms-tegoed — dan zegt de pagina waarom. Los het op en druk op <strong>Hervatten</strong>. Een pauze vanwege een limiet van een provider gaat vanzelf verder. Om een batch te stoppen, open je <strong>Meer</strong> › <strong>Verzenden stoppen</strong>; berichten die al zijn verstuurd, kunnen niet worden teruggehaald."
+      "Is het sms-tegoed op, gebruik dan <strong>Opwaarderen</strong> en druk op <strong>Hervatten</strong>. Heeft de oorspronkelijke afzender geen toegang meer, dan kan iemand die vanuit het kanaal mag verzenden op <strong>Hervatten</strong> drukken. De pagina toont het tijdstip voor opnieuw proberen wanneer de provider Nessie vraagt te vertragen of het kanaal tijdelijk niet beschikbaar is.",
+      "Kies <strong>Meer</strong> › <strong>Verzenden stoppen</strong> om een batch die al uitgaat te stoppen. Berichten die al aan de provider zijn overgedragen, kunnen nog worden afgerond. Kies <strong>Meer</strong> › <strong>Batch annuleren</strong> om een geplande batch te stoppen voordat die start. Maak een nieuwe batch als je andere tekst wilt verzenden."
     ]
   },
   "templates": {
@@ -68,7 +78,7 @@
   "outbox": {
     "title": "Controleer wat een agent heeft voorbereid",
     "steps": [
-      "Laat een kanaalbeheerder je teamagent met <strong>Op verzoek</strong> aan het sms- of e-mailkanaal toevoegen. Vraag de agent in een gesprek met hem om berichten voor te bereiden die jij kunt controleren, in plaats van ze te versturen.",
+      "Laat een kanaalbeheerder je gedeelde agent aan het e-mailkanaal toevoegen met <strong>Op aanvraag</strong> of aan het sms-kanaal met <strong>Helpt wanneer je erom vraagt</strong>. Vraag de agent in een gesprek om berichten ter controle voor te bereiden.",
       "De agent plaatst een kaart die zegt hoeveel hij heeft voorbereid. Druk op <strong>Beoordelen in de Outbox</strong>, of open <strong>Clients</strong> › <strong>Outbox</strong> › <strong>Te beoordelen</strong>.",
       "Open een bericht. Het bericht komt eerst, met aan wie het gaat en van wie het komt. Daaronder toont <strong>Waarom dit bericht</strong> waarom de agent hen heeft gekozen, wat hij heeft gevonden en het bewijs.",
       "Klaar met een deel van de redenering? Druk op de kop ervan om het in te klappen. Het blijft ingeklapt voor elk bericht dat je op dit apparaat opent; druk er nogmaals op om het open te klappen.",
@@ -89,6 +99,17 @@
       "caption": "Elk voorbereid bericht bevat de redenen en het bewijs van de agent, zodat je snel kunt beslissen."
     }
   },
+  "followUp": {
+    "title": "Een antwoord voorbereiden in de Outbox",
+    "steps": [
+      "Open het gesprek van de klant in <strong>Clients</strong>. Selecteer het e-mail- of sms-antwoordkanaal en schrijf je antwoord.",
+      "Druk bij een geschikt gesprek op <strong>In Outbox voorbereiden</strong>. Hiermee open je het concept bij <strong>Te controleren</strong>, waar je het vóór verzending kunt controleren.",
+      "Zegt Nessie dat het concept al kan bestaan, druk dan op <strong>Voorbereid concept controleren</strong>. Is het gesprek gewijzigd, lees dan het nieuwste bericht en controleer je antwoord voordat je het opnieuw probeert."
+    ],
+    "after": [
+      "Is de knop niet beschikbaar, controleer dan of je een antwoord hebt geschreven, elk sjabloonveld hebt ingevuld en alle bijlagen hebt verwijderd."
+    ]
+  },
   "words": {
     "title": "Wat de woorden betekenen",
     "terms": [
@@ -102,7 +123,7 @@
       },
       {
         "term": "Gepland",
-        "meaning": "De batch gaat uit op het getoonde tijdstip. Annuleer hem om iets te wijzigen."
+        "meaning": "De batch wordt op het getoonde tijdstip verstuurd. Annuleren beëindigt die batch."
       },
       {
         "term": "Verzenden",
@@ -135,7 +156,6 @@
     "items": [
       "Een batch bereikt maximaal 500 personen, en niemand krijgt meer dan één batch binnen 24 uur.",
       "Marketingsms’jes krijgen een afmeldregel en marketingmails een afmeldlink, die voor je worden toegevoegd.",
-      "Wanneer een agent een batch voorstelt, keurt een beheerder van dat kanaal hem goed vanuit de kaart in zijn gesprek.",
       "Je kunt WhatsApp-batches instellen en hun sjablonen laten goedkeuren, maar WhatsApp-batches worden nog niet afgeleverd. Gebruik voorlopig sms of e-mail.",
       "De Outbox werkt voor sms- en e-mailkanalen. De Personal Assistant bereidt geen Outbox-berichten voor; een agent op het kanaal doet dat."
     ]

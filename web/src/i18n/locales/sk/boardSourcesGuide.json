@@ -59,7 +59,16 @@
   "linear": {
     "title": "Tímy Linear naprieč viacerými nástenkami",
     "text": [
-      "Pripojenie Linear môže importovať celý tím alebo vybrané projekty Linear a každý projekt poslať na vlastnú nástenku, v tomto projekte alebo v inom. Nastaviť to môže iba osoba, ktorá pripojila účet Linear. Na týchto nástenkách spravuje stĺpce Linear: ich názvy, poradie a nové stavy nasledujú Linear a presuny používajú presný stav Linear."
+      "Ak ste pripojili účet Linear, otvorte <strong>Pripojené zdroje</strong>, vyberte uložený zdroj Linear a nájdite <strong>Tabule Linear</strong>. Nastavenie používa už pripojený účet."
+    ],
+    "steps": [
+      "V časti <strong>Čo importovať</strong> vyberte <strong>Celý tím Linear</strong> alebo <strong>Vybrané projekty Linear</strong>. Pri vybraných projektoch zaškrtnite projekty Linear, ktoré chcete importovať.",
+      "Pre každú trasu vyberte projekt Nessie a tabuľu. Vyberte vhodnú existujúcu tabuľu alebo <strong>Vytvoriť samostatnú tabuľu</strong>.",
+      "Nastavte ciele pre <strong>Všeobecné</strong> a <strong>Všetky</strong>. Pri importe celého tímu obsahuje <strong>Všeobecné</strong> problémy bez aktívnej projektovej trasy. <strong>Všetky</strong> zobrazuje problémy, ku ktorým má čitateľ prístup, naprieč smerovanými tabuľami.",
+      "Vyberte <strong>Vytvoriť tabule Linear</strong>. Keď sa vrátite k tomuto nastaveniu, zmeny uložených trás sa ukladajú priebežne."
+    ],
+    "after": [
+      "Linear riadi názvy a poradie stĺpcov. Ak chcete presunúť tiket, presuňte ho myšou alebo použite jeho pole <strong>Stĺpec</strong>. Vyberte aktuálny stav z pracovného postupu Linear daného tiketu."
     ]
   },
   "remove": {
@@ -103,6 +112,20 @@
       "Pravidlo môžete nastaviť aj sami: <strong>Admin</strong> → <strong>Automatizácie</strong> → <strong>Nový spúšťač</strong>. Vyberte agenta, <strong>Udalosť</strong> a potom <strong>Nový problém v GitHube</strong>.",
       "Spĺňajú ho iba problémy vytvorené po nainštalovaní pravidla. Import starších problémov, komentárov, úprav a opakovaných doručení webhookov nespustí ďalšie triedenie. Každý prichádzajúci problém dostane vlastnú konverzáciu vo vybranom kanáli.",
       "Agent môže porovnať tikety projektu a zmeniť štítky, prioritu, komentáre a stav uzavretia prichádzajúceho problému. Štítky, komentáre a uzavretie sa zapisujú späť do GitHubu. Priorita zostáva v Nessie. Triedenie agentovi nedáva prístup k počítaču ani nespúšťa implementačnú prácu."
+    ]
+  },
+  "githubWorkflow": {
+    "title": "Presúvajte problémy GitHubu cez tabuľu úložiska",
+    "text": [
+      "Tabuľa určená pre jedno úložisko GitHubu začína stavmi <strong>Otvorené</strong>, <strong>Prebieha</strong> a <strong>Zatvorené</strong>. Ak už tabuľa obsahuje miestne tikety alebo iné zdroje, ponechá si ich rozloženie."
+    ],
+    "items": [
+      "Presuňte problém do <strong>Prebieha</strong> a v Githube sa pridá štítok <code>in-progress</code>.",
+      "Presuňte ho do <strong>Otvorené</strong>, čím sa štítok odstráni a problém sa znova otvorí, ak bol zatvorený.",
+      "Presuňte ho do <strong>Zatvorené</strong>, čím sa štítok odstráni a problém sa v Githube zatvorí."
+    ],
+    "after": [
+      "Tieto presuny vyžadujú <strong>Čítať a zapisovať</strong>. Keď niekto zatvorí problém v Githube, zobrazí sa v <strong>Zatvorené</strong> bez ohľadu na spôsob zatvorenia alebo na to, či stále obsahuje štítok priebehu."
     ]
   }
 }

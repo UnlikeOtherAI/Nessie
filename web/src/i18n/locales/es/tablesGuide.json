@@ -33,12 +33,22 @@
         "Abre <strong>Tablas</strong> en Documentos y pulsa <strong>Importar</strong>, o usa <strong>Convertir en una tabla</strong> en un archivo de Documentos.",
         "En <strong>¿Dónde está la lista?</strong>, elige <strong>Subir un archivo</strong> para un CSV o Excel, o <strong>Elegir de Documentos</strong>. Si es un Excel con varias hojas, elige una en <strong>¿Qué hoja?</strong>.",
         "En <strong>Revisa las columnas</strong>, mira cada columna: si incluirla, su nombre y su tipo, con tres valores de ejemplo. Nessie sugiere un tipo según los valores y explica por qué, por ejemplo «Todos los valores son fechas, así que se puede ordenar por fecha». Cambia lo que esté mal. <strong>Incluir todas</strong>, <strong>No incluir ninguna</strong> y <strong>Buscar una columna</strong> ayudan con los archivos anchos. Si el archivo no tiene fila de encabezados, desactiva <strong>La primera fila contiene los encabezados</strong>. La primera fila se importa entonces como una fila más, y las columnas se llaman Columna 1, Columna 2, etc., hasta que les cambies el nombre.",
-        "Indica el <strong>Nombre de la tabla</strong>, elige quién puede verla y cambiarla, y pulsa <strong>Importar</strong>.",
+        "Indica el <strong>Nombre de la tabla</strong>, elige quién puede verla y cambiarla y pulsa el botón <strong>Importar</strong> que muestra el número de filas. Comprueba la audiencia de la tabla antes de importar desde un documento restringido.",
         "Puedes salir de la página durante la importación. Si pierdes el acceso al equipo, la importación se detiene. Las filas ya importadas permanecen en la tabla."
       ],
       "after": [
-        "Cuando termina, Nessie dice cuántas filas se han importado. Las filas con un valor que no cabía en su columna se omiten: <strong>Ver por qué</strong> enumera cada una con el motivo, y <strong>Descargar las filas omitidas</strong> te las entrega en un archivo para corregirlas.",
-        "Para añadir filas a una tabla que ya tienes, ábrela y elige <strong>Importar filas</strong> en su menú <strong>Más</strong>. Cada columna del archivo se asigna a una columna de la tabla, o se deja en <strong>No importar</strong> o en <strong>Columna nueva</strong>."
+        "Cuando termine la importación, comprueba cuántas filas se importaron u omitieron y elige <strong>Abrir tabla</strong>."
+      ]
+    },
+    "retryImport": {
+      "title": "Corrige y vuelve a intentar las filas omitidas",
+      "steps": [
+        "En el resultado de la importación, elige <strong>Ver por qué</strong> para comprobar qué valores no encajaban en sus columnas. <strong>Descargar las filas omitidas</strong> te proporciona los errores registrados como CSV.",
+        "Corrige los registros omitidos en el origen. Guarda un archivo que contenga solo esos registros y los encabezados de columna. Las filas ya importadas permanecen en la tabla.",
+        "Abre la tabla y elige <strong>Más</strong> → <strong>Importar filas</strong>. Comprueba en qué columna de la tabla termina cada columna de origen. Elige <strong>No importar</strong> para excluir una columna o <strong>Nueva columna</strong> para añadir una."
+      ],
+      "after": [
+        "Si el resultado muestra solo las primeras filas omitidas, usa el archivo original para comprobar si hay más errores antes de volver a intentarlo."
       ]
     },
     "edit": {

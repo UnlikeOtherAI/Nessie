@@ -69,7 +69,6 @@
     "after": [
       "Die Anordnung wird am Ende jedes Ziehens oder Größenänderns gespeichert: Die Zeile unter dem Titel zeigt <strong>Wird gespeichert…</strong> und danach <strong>Gespeichert</strong>. <strong>Fertig</strong> beendet nur das Bearbeiten, es gibt also nichts zu speichern oder zu verwerfen. Hat jemand anders das Dashboard geändert, während Sie es anordnen, zeigt die Zeile <strong>Gerade von jemand anderem aktualisiert</strong>, und das Dashboard lädt mit dessen Änderung neu.",
       "Ein Dashboard hat eine eigene Anordnung für breite, mittlere und telefonbreite Bildschirme. Sie ordnen jene an, die Sie gerade ansehen.",
-      "<strong>Verlauf</strong> öffnet <strong>Versionen</strong>, die Liste der Änderungen am Dashboard: wann jede gemacht wurde, was sich änderte und ob ein Agent sie vorgenommen hat. Eine Sitzung mit Umordnen zählt als eine Version. Die Liste ist ein Protokoll; sie hat keine Steuerung, um zu einer früheren Version zurückzukehren.",
       "Ein Dashboard, das neben einer Unterhaltung geöffnet ist, wird genauso angeordnet, mit <strong>Layout bearbeiten</strong> und <strong>Fertig</strong>."
     ]
   },
@@ -141,8 +140,7 @@
       "Ein Dashboard gehört zu einem Projekt. Die Mitglieder des Projekts sowie Organisationsinhaber und Administratoren können es und seine Unterhaltung öffnen. Niemand in einem anderen Team sieht es.",
       "Ein Dashboard zu ändern ist der Person vorbehalten, die es angelegt hat, sowie Organisationsinhabern und Administratoren.",
       "Wird ein Projekt archiviert, können seine Dashboards weiterhin gelesen werden, aber niemand kann sie bearbeiten, und sie behalten die Daten, die sie hatten, bis das Projekt wiederhergestellt wird.",
-      "Ein Dashboard besteht nur aus den acht Widget-Arten. Es kann keinen eigenen Code ausführen, keine andere Website darin laden und seine Farben und Gestaltung nicht selbst bestimmen; die Farben stammen aus dem eigenen Satz von Nessie.",
-      "Um ein Dashboard zu löschen, wählen Sie <strong>Bearbeiten</strong>, dann <strong>Dashboard löschen</strong> und bestätigen Sie. Das löscht das Dashboard, seine gemeinsame Unterhaltung und seine geplanten Aktualisierungen dauerhaft. Die Schaltfläche steht nur Personen zur Verfügung, die löschen dürfen."
+      "Ein Dashboard besteht nur aus den acht Widget-Arten. Es kann keinen eigenen Code ausführen, keine andere Website darin laden und seine Farben und Gestaltung nicht selbst bestimmen; die Farben stammen aus dem eigenen Satz von Nessie."
     ]
   },
   "figures": {
@@ -154,5 +152,25 @@
       "alt": "Dasselbe Dashboard Zuverlässigkeit auf einem Telefon in einer Spalte: die Notiz, dann die Kennzahl-Karten für Fehlerereignisse und Abstürze, jeweils mit ihrer Verlaufslinie, und für offene Probleme und Releases mit Fehlern.",
       "caption": "Auf einem Telefon stapeln sich die Widgets in einer Spalte."
     }
+  },
+  "versions": {
+    "title": "Änderungen an einem Dashboard prüfen",
+    "steps": [
+      "Öffnen Sie das Dashboard und wählen Sie <strong>Verlauf</strong>.",
+      "Prüfen Sie unter <strong>Versionen</strong>, wann und was am Dashboard geändert wurde und ob ein Agent die Änderung vorgenommen hat."
+    ],
+    "after": [
+      "Eine Sitzung, in der Widgets verschoben oder in der Größe geändert werden, erscheint als eine Version. Um das Layout erneut zu ändern, wählen Sie <strong>Bearbeiten</strong>."
+    ]
+  },
+  "deleteDashboard": {
+    "title": "Dashboard löschen",
+    "steps": [
+      "Öffnen Sie das Dashboard und wählen Sie <strong>Bearbeiten</strong>.",
+      "Wählen Sie <strong>Dashboard löschen</strong> und bestätigen Sie."
+    ],
+    "after": [
+      "Diese Aktion wird nur Personen angezeigt, die das Dashboard löschen dürfen. Beim Löschen werden das Dashboard, die geteilte Unterhaltung und geplante Aktualisierungen dauerhaft entfernt."
+    ]
   }
 }

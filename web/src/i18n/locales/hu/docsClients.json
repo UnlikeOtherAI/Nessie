@@ -175,7 +175,7 @@
     "steps": [
       "Nyissa meg a <strong>Postafiók</strong> › <strong>Hozzárendelés nélküli</strong> menüt, ha látni szeretné, amit senki sem vett át, vagy a <strong>Saját</strong>-at a sajátjaiért. A <strong>Megjelenítés</strong> gombbal rendezhet a <strong>Legrégebben várók</strong> szerint.",
       "Nyisson meg egy beszélgetést. Mellette látja az ügyfél adatait: a nyilvántartását, további csatornáit, e-mail-címeit és számait.",
-      "Nyomja meg a felelős gombot, és válassza a <strong>Hozzárendelés nekem</strong> lehetőséget, hogy a csapat tudja, hogy az Öné.",
+      "Ha egy nem hozzárendelt csapatbeszélgetést veszel át, nyisd meg a hozzárendelt menüt, és válaszd a <strong>Hozzám rendelés</strong> lehetőséget.",
       "Írjon a <strong>Válasz</strong> alatti mezőbe, és nyomja meg a <strong>Küldés</strong> gombot. Mentett válasz beszúrásához írjon /-t. E-mailnél a <strong>Piszkozat MI-vel</strong> gomb egy első változatot ír, amelyet Ön szerkeszthet.",
       "Váltson a <strong>Jegyzet</strong> lapra, ha valamit csak a csapatának szeretne hagyni, és nyomja meg a <strong>Jegyzet hozzáadása</strong> gombot.",
       "Amikor kész, nyomja meg a <strong>Lezárás</strong> gombot. Ha az ügyfélre vár, válassza a mellette lévő nyílból az <strong>Ügyfélre várunk</strong> lehetőséget."
@@ -192,7 +192,7 @@
     "title": "Munka az ügynökkel egy beszélgetésben",
     "text": [
       "A válaszmező fölötti sor megmondja, mit csinál a csatorna ügynöke: automatikusan válaszol, piszkozatot ír jóváhagyásra, vagy vár, amíg kérik. Ha az ügynök bizonytalan, ott jelzi — <em>segítséget kért</em> —, és a beszélgetés megjelenik a Postafiókban.",
-      "Nyomja meg az <strong>Átvétel</strong> gombot, ha maga szeretne válaszolni; az ügynök ebben a beszélgetésben nem válaszol tovább. Az <strong>Automatikus válaszok folytatása</strong> gombbal adja vissza, e-mailnél pedig a <strong>Piszkozatok folytatása</strong> gombbal. A Önre váró piszkozat mellett a <strong>Felülvizsgálat</strong> áll. Az <strong>Ügynök tevékenysége</strong> mutatja mindent, amit az ügynök a csatornán tett."
+      "Nyomd meg az <strong>Átvétel</strong> gombot, ha magad szeretnél válaszolni, és szüneteltetni akarod az ügynököt ebben a beszélgetésben. A visszaadáshoz nyomd meg az <strong>Automatikus válaszok folytatása</strong> gombot, e-mailnél pedig a <strong>Piszkozatkészítés folytatása</strong> gombot. Az előtted álló piszkozatnál a <strong>Áttekintés</strong> látható."
     ]
   },
   "records": {
@@ -340,6 +340,29 @@
       "A Facebook, az Instagram és a WhatsApp csak az ügyfél utolsó üzenetétől számított 24 órán belül engedi a választ. A válaszmező megmondja, mikor zárult le ez az időszak.",
       "A <strong>Postafiók</strong> › <strong>Fiókok</strong> alatt a személyes csatornái a csapatcsatornák mellett jelennek meg, <strong>Csak Ön</strong> jelzéssel. Nyissa meg egy személyes postafiók menüjét, és válassza a <strong>Postafiók beállításainak megnyitása</strong> lehetőséget a kezeléséhez.",
       "A postafiók beállításaiban egy adott ügynöknek hozzáférést adhat, a tulajdonjogot átadhatja másnak, vagy megoszthatja a postafiókot a csapattal; lásd: <share>Csatorna megosztása a csapatával</share>. Egy új Gmail-tulajdonosnak be kell jelentkeznie."
+    ]
+  },
+  "assignment": {
+    "title": "Beszélgetés hozzárendelése",
+    "steps": [
+      "Nyisd meg az <strong>Ügyfelek</strong> › <strong>Beérkező üzenetek</strong> › <strong>Hozzárendeletlen</strong> menüt, és válassz egy csapatbeszélgetést.",
+      "Nyisd meg az üzenetek feletti <strong>Felelős</strong> menüt, és válaszd a <strong>Hozzám rendelés</strong> lehetőséget. Ha az ügynök válaszol, és látod az <strong>Átvétel</strong> gombot, használd a beszélgetés átvételéhez és az ügynök szüneteltetéséhez.",
+      "A beszélgetés másnak átadásához a csatornakezelő megnyitja ugyanazt a menüt, és kiválaszt egy válaszolni képes személyt. A sorba visszahelyezéshez válaszd a <strong>Hozzárendeletlen</strong> lehetőséget."
+    ],
+    "after": [
+      "A <strong>Sajátjaim</strong> lehetőséggel megtalálod a hozzád rendelt beszélgetéseket. A hozzárendelés rögzíti, ki kezeli a beszélgetést. A csatorna továbbra is meghatározza, ki olvashat és válaszolhat.",
+      "Személyes csatornán a <strong>Csak te</strong> váltja fel a felelős menüjét. Ha a hozzárendelés mentése sikertelen, frissítsd az oldalt annak ellenőrzéséhez, kihez tartozik a beszélgetés, majd próbáld újra."
+    ]
+  },
+  "activity": {
+    "title": "Ügynöki tevékenység áttekintése egy csatornán",
+    "steps": [
+      "Nyisd meg a csatorna beállításait az <strong>Admin</strong> › <strong>Ügyfelek</strong> › <strong>Csatornák</strong> menüből, és válaszd az <strong>Ügynöki tevékenység megnyitása</strong> lehetőséget.",
+      "Az <strong>Ügynöki tevékenység</strong> alatt nyiss meg egy sort a munka elolvasásához, és nézd át az ott megjelenő jóváhagyást. A régebbi munkák megkereséséhez használd a <strong>Következő oldal</strong> gombot.",
+      "A korábbi előzmények ugyanazon oldalára való visszatéréshez válaszd a <strong>Vissza az ügynöki tevékenységhez</strong> lehetőséget. Az ügyfélnek íráshoz nyisd meg a beszélgetést a <strong>Beérkező üzenetek</strong> alatt."
+    ],
+    "after": [
+      "A tevékenység olvasására jogosult személyek az ügynökök kezelésére szolgáló vezérlők nélkül is megnyithatják azt. A tevékenység előzményei nem tartalmaznak üzenetszerkesztőt."
     ]
   }
 }

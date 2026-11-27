@@ -31,6 +31,17 @@
         "<strong>Trier</strong> ordonne un dossier par nom, date de modification, date de création, taille ou type. La bande en bas compte les éléments du dossier et indique la part de l’espace de stockage de votre organisation qui est utilisée."
       ]
     },
+    "search": {
+      "title": "Trouver un document",
+      "steps": [
+        "Ouvrez <strong>Recherche</strong> dans la barre supérieure et saisissez au moins deux caractères.",
+        "Choisissez <strong>Texte intégral</strong> pour rechercher les mots saisis, ou <strong>Sémantique</strong> pour inclure les correspondances par sens lorsque disponibles.",
+        "Ouvrez un document parmi les résultats <strong>Connaissances</strong>. La recherche utilise l’équipe sélectionnée et votre accès."
+      ],
+      "after": [
+        "Si un fichier téléchargé manque dans les résultats, cliquez avec le bouton droit sur sa ligne et ouvrez <strong>Obtenir les infos</strong>. <strong>Indexable</strong> indique si Nessie l’a indexé ou pourquoi il n’a pas pu l’indexer."
+      ]
+    },
     "places": {
       "title": "Récents, Partagés avec moi, Mes Documents, Tableaux, Agents et espaces",
       "items": [
@@ -101,17 +112,23 @@
         "<strong>Documents Word.</strong> Importez un fichier .docx pour reprendre son texte et sa structure de base dans un document Nessie modifiable. La mise en forme peut différer. Le fichier d’origine reste téléchargeable, même après la modification du document.",
         "<strong>Fichiers de spreadsheet.</strong> Un fichier .xlsx, .csv ou .tsv téléversé devient un spreadsheet modifiable ici. Voir <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Fichiers texte.</strong> Les fichiers Markdown, HTML et texte brut peuvent être modifiés sur place avec <strong>Modifier le Markdown</strong>, <strong>Modifier le HTML</strong> ou <strong>Modifier le fichier texte</strong>.",
-        "<strong>Une nouvelle version d’un fichier.</strong> Choisissez <strong>Téléverser une nouvelle version…</strong> depuis le menu du fichier. Les versions précédentes restent dans son historique.",
+        "<strong>Une nouvelle version d’un fichier.</strong> Si vous modifiez un fichier dans une autre application, choisissez <strong>Envoyer une nouvelle version…</strong> dans le menu du fichier et sélectionnez le fichier révisé. Son lien et son historique de versions lui restent associés.",
         "<strong>Archives.</strong> Un fichier .zip ou une autre archive affiche son contenu avec <strong>Afficher le contenu de l’archive</strong>. <strong>Extraire</strong> les place dans un nouveau dossier à côté."
-      ],
-      "after": [
-        "La recherche lit le texte de ce que vous téléversez. Les <strong>Informations</strong> d’un fichier indiquent s’il est déjà <strong>Consultable</strong>, et pourquoi il ne l’est pas lorsque ce n’est pas le cas — par exemple, un brouillon, une image sans texte, ou un fichier trop volumineux pour être lu."
+      ]
+    },
+    "saveAttachment": {
+      "title": "Enregistrer un fichier depuis une conversation",
+      "steps": [
+        "Ouvrez la pièce jointe dans la conversation et appuyez sur <strong>Enregistrer dans Docs</strong>.",
+        "Choisissez un dossier dans lequel vous pouvez écrire. Le fichier enregistré suit les règles d’accès de ce dossier, alors vérifiez qui peut le lire avant de l’enregistrer."
       ]
     },
     "wireframes": {
       "title": "Maquettes filaires",
       "text": [
-        "Une maquette filaire est une esquisse cliquable d’un site web ou d’une application : des pages entre lesquelles on peut passer en cliquant, dessinées sous forme de <strong>Cartes</strong> ou de <strong>Lignes</strong>. Choisissez <strong>Nouveau</strong> → <strong>Maquette</strong>, puis appuyez sur <strong>Modifier avec un agent</strong> et dites ce qu’il faut changer ; un agent modifie la maquette dans une conversation que vous seul voyez, et chaque personne qui ouvre la maquette voit le résultat enregistré. <strong>Télécharger le .wf.zip</strong> exporte la maquette, et téléverser ce fichier la restitue comme maquette modifiable."
+        "Choisissez <strong>Nouveau</strong> → <strong>Wireframe</strong> pour esquisser un site web ou une application. Suivez les liens dans la prévisualisation ou utilisez <strong>Fichiers</strong> pour passer à une page. Changer <strong>Style de wireframe</strong> en <strong>Cartes</strong> ou <strong>Lignes</strong> le modifie pour tous ceux qui ouvrent le wireframe.",
+        "Appuyez sur <strong>Modifier avec agent</strong> et dites ce qu’il faut changer. La conversation est privée pour vous. Les modifications enregistrées apparaissent pour tous ceux qui peuvent ouvrir le wireframe.",
+        "Pour déplacer une copie, choisissez <strong>Télécharger .wf.zip</strong>. Dans le dossier de destination, choisissez <strong>Nouveau</strong> → <strong>Envoyer…</strong> et sélectionnez le package. Le wireframe importé est modifiable et inclut ses composants partagés."
       ]
     },
     "versions": {
@@ -165,6 +182,22 @@
         "<strong>Copier le lien</strong> dans le menu d’un document copie son adresse. <strong>Partager le lien</strong>, en haut d’un document ouvert, fait de même, et sur un téléphone il ouvre la feuille de partage du téléphone. Le destinataire doit se connecter et déjà avoir accès."
       ]
     },
+    "publicLinks": {
+      "title": "Partager un document par lien",
+      "text": [
+        "Partagez un document ou un fichier avec une personne qui n’a pas de compte Nessie. Vous pouvez partager un document d’équipe ou de projet que vous pouvez ouvrir et modifier, ou un document dont vous êtes propriétaire dans <strong>Mes documents</strong>, si votre équipe autorise le partage par lien. Les documents sensibles et les documents privés d’un agent ne peuvent pas être partagés de cette façon."
+      ],
+      "steps": [
+        "Ouvrez le menu du document dans <strong>Documents</strong> et choisissez <strong>Partage…</strong>.",
+        "Activez <strong>Toute personne disposant du lien peut consulter le document</strong>.",
+        "Appuyez sur <strong>Copier</strong> et envoyez le lien. Le destinataire voit un aperçu ou un téléchargement, selon le type de fichier.",
+        "Pour que le lien ne fonctionne plus, revenez à <strong>Partage…</strong> et désactivez <strong>Toute personne disposant du lien peut consulter le document</strong>. Les personnes qui disposent déjà du lien ne peuvent plus l’ouvrir."
+      ],
+      "after": [
+        "Un lien peut afficher les versions ultérieures du document. Il cesse de s’ouvrir si le document est archivé, supprimé ou rendu sensible. Déplacer le document vers une autre équipe révoque le lien.",
+        "Un propriétaire ou un administrateur d’organisation peut ouvrir <strong>Sécurité</strong> → <strong>Partage de documents</strong> dans l’équipe sélectionnée. Désactiver le partage de liens là bloque les liens existants pendant que le réglage est désactivé. Pour retirer définitivement une URL spécifique, choisissez <strong>Arrêter le partage</strong> pour ce lien. Partager à nouveau le document crée une nouvelle URL."
+      ]
+    },
     "organise": {
       "title": "Renommer, déplacer et supprimer",
       "text": [
@@ -179,18 +212,29 @@
     "bulk": {
       "title": "Télécharger, déplacer ou supprimer plusieurs éléments à la fois",
       "steps": [
-        "Ouvrez le dossier et appuyez sur <strong>Sélectionner des documents</strong>.",
+        "Ouvrez le dossier réel et appuyez sur <strong>Sélectionner des documents</strong>. Sur un téléphone, vérifiez son menu <strong>Plus</strong>. Depuis <strong>Derniers</strong> ou <strong>Partagés avec moi</strong>, allez d’abord dans le dossier de l’élément.",
         "Cochez les éléments voulus, ou <strong>Tout sélectionner</strong>.",
         "Appuyez sur <strong>Télécharger le ZIP</strong>, <strong>Déplacer vers…</strong> ou <strong>Supprimer</strong>."
       ],
       "after": [
-        "Un ZIP contient jusqu’à 500 éléments et 60 Mio. Les dossiers sont fournis avec tout ce que vous pouvez voir à l’intérieur. Les documents arrivent en Markdown ou en HTML, les spreadsheets en .xlsx, les maquettes en .wf.zip et les fichiers tels qu’ils ont été téléversés. Si un élément ne peut pas être déplacé ou supprimé, les autres restent traités et vous pouvez réessayer pour le reste."
+        "Vous pouvez télécharger les éléments que vous pouvez lire. Les déplacer ou les supprimer nécessite un accès en écriture. Si un élément ne peut pas être déplacé ou supprimé, vous pouvez réessayer les éléments non terminés depuis le même dossier.",
+        "Un ZIP contient jusqu’à 500 éléments et 60 MiB. Il inclut le contenu des dossiers sélectionnés que vous pouvez lire. Les documents arrivent en Markdown ou HTML, les feuilles de calcul en .xlsx, les wireframes en .wf.zip et les fichiers dans leur format d’origine. Si la sélection est trop volumineuse, téléchargez-la en lots plus petits."
       ]
     },
     "phone": {
       "title": "Sur votre téléphone",
       "text": [
         "Documents fonctionne de la même manière sur un téléphone. Les dossiers s’ouvrent un à la fois ; <strong>Nouveau</strong> → <strong>Téléverser…</strong> ajoute des photos et des fichiers du téléphone au dossier où vous vous trouvez, et <strong>Partager le lien</strong> envoie un document par la feuille de partage du téléphone."
+      ]
+    },
+    "download": {
+      "title": "Télécharger un fichier sur votre appareil",
+      "steps": [
+        "Ouvrez un fichier téléchargé depuis <strong>Docs</strong> ou les <strong>Docs</strong> d’un projet, puis appuyez sur <strong>Télécharger</strong>. Vous pouvez aussi choisir <strong>Télécharger</strong> depuis le menu de la ligne du fichier.",
+        "Dans l’application Android, choisissez un dossier de destination. Dans l’application iPhone ou iPad, choisissez <strong>Enregistrer dans Fichiers</strong> dans la feuille de partage. Dans un navigateur, le fichier passe par les téléchargements de votre navigateur."
+      ],
+      "after": [
+        "Si l’application vous demande de mettre à jour pour les téléchargements, installez la mise à jour ou ouvrez Nessie dans votre navigateur. Pour les fichiers de plus de 64 MiB, utilisez le navigateur."
       ]
     },
     "project": {
@@ -280,21 +324,6 @@
         "Votre demande non démarrée reste privée. La publication sur research.deepwater.live est désactivée par défaut ; l’activer rend le rapport terminé public.",
         "Dans Niveau de détail du rapport, Dissertation sélectionne des chapitres exhaustifs avec une rédaction approfondie et un examen des éléments probants. Cela peut prendre plus de temps, sans longueur fixe. La profondeur de recherche reste indépendante. Synthèse uniquement omet le rapport final, y compris pour Dissertation. Laisser DeepWater choisir rend les deux choix de détail au planificateur."
       ]
-    },
-    "publicLinks": {
-      "text": [
-        "Partagez un document ou un fichier avec une personne qui n’a pas de compte Nessie. Vous pouvez partager un document d’équipe ou de projet que vous pouvez ouvrir et modifier, ou un document dont vous êtes propriétaire dans <strong>Mes documents</strong>, si votre équipe autorise le partage par lien. Les documents sensibles et les documents privés d’un agent ne peuvent pas être partagés de cette façon."
-      ],
-      "steps": [
-        "Ouvrez le menu du document dans <strong>Documents</strong> et choisissez <strong>Partage…</strong>.",
-        "Activez <strong>Toute personne disposant du lien peut consulter le document</strong>.",
-        "Appuyez sur <strong>Copier</strong> et envoyez le lien. Le destinataire voit un aperçu ou un téléchargement, selon le type de fichier.",
-        "Pour que le lien ne fonctionne plus, revenez à <strong>Partage…</strong> et désactivez <strong>Toute personne disposant du lien peut consulter le document</strong>. Les personnes qui disposent déjà du lien ne peuvent plus l’ouvrir."
-      ],
-      "after": [
-        "Un propriétaire ou un administrateur de l’organisation peut ouvrir <strong>Sécurité</strong> › <strong>Partage des documents</strong> pour autoriser ou non le partage par lien, et utiliser <strong>Arrêter le partage</strong> sur un lien de l’équipe sélectionnée."
-      ],
-      "title": "Partager un document par lien"
     }
   },
   "figures": {

@@ -15,6 +15,7 @@ const sections: GuideSection[] = [
   { id: 'table-or-spreadsheet', key: 'choose' },
   { figures: [desktop('create', 'new-table')], id: 'make-a-table', key: 'create' },
   { figures: [desktop('import', 'import-columns')], id: 'import', key: 'import' },
+  { id: 'retry-skipped-rows', key: 'retryImport' },
   { id: 'edit-rows-and-columns', key: 'edit' },
   { figures: [desktop('filter', 'filter')], id: 'filter-sort-summarise', key: 'filter' },
   { id: 'ask-a-question', key: 'ask' },

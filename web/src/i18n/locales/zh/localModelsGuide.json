@@ -7,18 +7,18 @@
     ]
   },
   "kinds": {
-    "title": "两种不同的东西",
+    "title": "模型在哪里运行",
     "text": [
-      "它们在模型列表中看起来相似，但并不相同，而这一差别关系到你的数据会去往何处。"
+      "根据希望模型处理请求的位置选择连接。"
     ],
     "terms": [
       {
         "term": "你自己的 AI 套餐：Codex 或 Claude Code",
-        "meaning": "Codex 或 Claude Code 已安装并登录在你的电脑上。Nessie Computer 会将每个请求交给它，再由该程序依据你自己的套餐将其发送给 OpenAI 或 Anthropic。模型运行在他们的云端，而不在你的电脑上。Nessie 不为此收取任何费用，也不使用团队积分。"
+        "meaning": "在计算机上安装并登录 Codex 或 Claude Code。Nessie Computer 将请求交给该程序，由它根据你的计划发送给 OpenAI 或 Anthropic 处理。"
       },
       {
         "term": "你托管的模型：Ollama 或其他模型服务器",
-        "meaning": "模型权重运行在你控制的硬件上：Ollama，或任何能够响应 OpenAI 聊天 API 的服务器，例如 llama.cpp、LM Studio、vLLM 或 Strata。它可以位于电脑本身上，也可以位于你本地网络中的另一台机器上。请求从 Nessie Computer 发往该服务器，而不会发往其他任何地方。"
+        "meaning": "在你的硬件上运行 Ollama 或兼容 OpenAI 的模型服务器，例如 llama.cpp、LM Studio、vLLM 或 Strata。Nessie Computer 将请求直接发送到同一台计算机或本地网络上的服务器。"
       }
     ],
     "after": [
@@ -29,7 +29,7 @@
     "title": "在哪里找到它",
     "items": [
       "<strong>管理后台</strong> › <strong>AI 模型</strong> › <strong>人员自有电脑上的 AI</strong>：决定人们是否可以在自己的电脑上使用 AI。仅限组织所有者和管理员。",
-      "电脑上的 Nessie Computer，顶部选择团队，然后打开 <strong>AI</strong> 选项卡：<strong>在此电脑上</strong>下显示 Claude Code 和 Codex，以及<strong>模型服务器</strong>。",
+      "在 Mac 和 Windows 上打开 Nessie Computer，选择顶部的团队，然后打开 <strong>AI</strong> 选项卡。在 <strong>On this computer</strong> 下找到 Claude Code 和 Codex，在 <strong>Model servers</strong> 下找到服务器。",
       "智能体的<strong>设置</strong>选项卡 › <strong>模型</strong>，位于<strong>你的电脑</strong>下：你在此处进行选择。",
       "<strong>你的设置</strong> › <strong>已连接的账户</strong> › <strong>AI 推理提供方</strong>：每台电脑的本地模型，可进行<strong>暂停本地模型</strong>和<strong>断开本地模型</strong>操作。"
     ]
@@ -39,7 +39,7 @@
     "items": [
       "在该电脑上安装 Nessie Computer，并将其添加到你工作所在的团队。参阅<setup>设置 Nessie Computer</setup>。",
       "若使用套餐：在该电脑上安装并登录 Codex 或 Claude Code。",
-      "若使用托管模型：Ollama 或其他模型服务器正在运行，并已加载你想要的模型。Nessie 绝不会替你下载或启动模型。",
+      "对于运行在你硬件上的模型，请先启动 Ollama 或模型服务器并加载所需模型，再添加其地址。",
       "一个你拥有的智能体。只有电脑的所有者可以为其自己的智能体选择该电脑的 AI。"
     ]
   },
@@ -90,7 +90,8 @@
     ],
     "after": [
       "<strong>检查连接</strong>会重新询问每个服务器。服务器上的<strong>管理</strong>可以更改其名称、地址或密钥，也可以将其移除。",
-      "Nessie 会使用服务器声称拥有的模型，并采用其报告的上下文大小和图像支持情况。该地址应指向你硬件上真正的模型服务器，而不是云服务的中继；Nessie 无法分辨两者的区别。"
+      "Nessie 会使用服务器声称拥有的模型，并采用其报告的上下文大小和图像支持情况。该地址应指向你硬件上真正的模型服务器，而不是云服务的中继；Nessie 无法分辨两者的区别。",
+      "如果 <strong>Check connections</strong> 仍显示 <strong>Offline</strong>，请打开模型服务器并确认地址和端口匹配。对于另一台计算机上的服务器，请从运行 Nessie Computer 的计算机检查地址。"
     ],
     "figure": {
       "alt": "Nessie Computer 的 AI 选项卡，已打开模型服务器表单：名称、服务器地址、运行位置设为“在此电脑上”，以及可选的 API 密钥。",
@@ -187,12 +188,12 @@
   "chatgpt": {
     "title": "连接 ChatGPT 套餐",
     "text": [
-      "Nessie Computer 可以登录你拥有的 ChatGPT 账户，并将其套餐用于你自己的智能体。登录及发往 OpenAI 的请求都保留在你的电脑上。Nessie 的服务器负责安排工作，并通过电脑的连接接收回复。"
+      "如果已安装的 Nessie Computer 提供 <strong>Add a ChatGPT plan</strong>，你可以连接自己拥有的 ChatGPT 账户供自己的代理使用。登录和 OpenAI 请求会保留在你的计算机上。托管的 Nessie 负责安排工作并接收回复。"
     ],
     "steps": [
       "打开 Nessie Computer，选择团队，然后打开 <strong>AI</strong> 选项卡。",
       "选择 <strong>添加 ChatGPT 套餐</strong>。为该连接取一个你能认出的名称，例如“ChatGPT OR Main”或“工作账户”。",
-      "选择 <strong>使用 ChatGPT 登录</strong>。Nessie Computer 1.0.40 及更早版本会先要求你确认一条关于终端和编码工具的说明。之后的版本不再询问，套餐与这些工具可以同时使用。",
+      "选择 <strong>Sign in with ChatGPT</strong>，并按已安装版本显示的确认步骤操作。",
       "浏览器会打开 OpenAI 的登录页面。选择拥有你想使用的套餐的账户，并完成登录。",
       "返回 Nessie Computer。当套餐显示 <strong>已登录</strong>时，打开 Nessie 中的 <strong>你的设置</strong> › <strong>已连接的账户</strong> › <strong>AI 套餐</strong>。",
       "找到你命名的 ChatGPT 连接，并选择其 <strong>模型</strong>。列表来自你电脑上已登录的账户；例如，只有该账户提供时，才会显示 Sol、Terra 或 Luna。"
@@ -208,37 +209,50 @@
   "dictation": {
     "title": "本地英语听写",
     "text": [
-      "在 Nessie 原生应用中，打开管理 → AI 模型 → 语音和音频，下载免费的英语模型。应用会显示下载大小。语音在您的设备上处理，不收取使用费。",
-      "点击麦克风开始听写。关闭弹窗后，只要 Nessie 仍在运行，下载就会继续。在 Mac 和 Windows 上，电脑上的其他应用无需设置即可使用本地听写：它们从只有您的账户能打开的文件中读取地址和访问密钥。可在“语音与音频”的“其他应用”中关闭共享或生成新密钥。",
-      "打开听写和历史记录，即可录音或复制已保存的文本。在手机上，请按照键盘设置说明操作。在 Apple 设备上，iCloud 可用时会同步历史记录，应用会显示同步状态。删除操作也会同步。音频绝不会同步。",
-      "在 Mac 和 Windows 上，打开左下角的用户菜单 → Nessie Dictation。在 Mac 上，也可以从菜单栏选择 Nessie → Tools → Dictation。独立的 Nessie Dictation 应用无需账户也能使用。在电脑上，从“语音与音频”打开听写窗口。搜索历史记录，点击任意转写文本即可复制。在侧边栏打开设置，可更改快捷键、历史记录保存方式或与其他应用的共享设置。",
-      "首次在电脑上使用时，选择“在所有应用中启用”以使用全局快捷键，或选择“仅在 Nessie 中使用”。之后可在“听写 → 设置 → 通用 → 在所有应用中使用听写”中更改。Mac 用户请打开辅助功能设置，允许向其他应用输入文字。启用本身不会打开麦克风；录音时才会请求权限。 此选项仅适用于Nessie内置听写。独立版Nessie Dictation始终可在所有应用中使用，没有开关。要保存不带字母的快捷键，请选择“更改”，在Windows上按Alt+Shift，在Mac上按Option+Shift，然后松开两个键。",
-      "要用手机在电脑上输入，请在听写窗口中打开“设置”→“手机”，并开启“手机作为键盘”。选择“显示配对码”，用同一网络中手机上的 Nessie Dictation 扫描；也可以输入六位数字代码，并确认手机显示相同的指纹。每个代码只能使用一次，有效期两分钟。您在手机上输入的文字会出现在正在使用的应用中；在 Mac 上，请先在“辅助功能”中允许该应用。也可以在这里移除手机。",
-      "在 iOS 上，前往“设置 → 通用 → 键盘 → 键盘”添加 Nessie Dictation，并允许完全访问以在本机传递文本。在 Nessie 中录音后返回，并在两分钟内轻点文本，即使关闭历史记录也可使用。不会自动复制任何内容。无需完全访问也能打字；密码字段使用 Apple 键盘。",
-      "如需不反复打开 Nessie 即可听写，请在键盘设置中启用五分钟键盘麦克风，然后返回文本框。在键盘上录音、完成或取消。可在任一界面关闭麦克风。听写之间的音频会被丢弃；超时、中断或锁屏会停止麦克风。",
-      "如果连接中断或应用关闭，再次打开 Nessie 时模型下载会从中断处继续。完成的文件在使用前会经过校验。",
-      "在 Android 上，请在手机的键盘设置中开启 Nessie Dictation，并在任意文本框中切换到它。轻点“听写”，说话，然后轻点“停止并插入”：语音会在手机上转写，文字无需打开 Nessie 就会直接输入到文本框中。除非关闭了历史记录，每次听写也会出现在应用的历史记录中。如果键盘显示“允许麦克风”或“设置听写”，轻点它即可在应用中完成设置。密码字段不显示听写，也不显示已保存的文字。"
+      "在原生 Nessie 应用中，打开 <strong>Admin</strong> › <strong>AI models</strong> › <strong>Voice and audio</strong>。如果设备提供 <strong>Local English dictation</strong>，请下载其模型，并在首次录音时允许麦克风访问。使用对话中的麦克风进行听写，发送前检查文本。",
+      "在头像菜单中显示 <strong>Nessie Dictation</strong> 的 Mac 和 Windows 版本上，选择它打开听写窗口。在 Mac 上，也可以在 <strong>Nessie</strong> › <strong>Tools</strong> 中找到 <strong>Dictation</strong>。请使用原生应用从浏览器设置本地听写。",
+      "识别在设备上运行。应用打开时下载会继续，重新打开应用后会恢复。应用会在模型可用前检查文件。"
     ]
   },
   "article": {
-    "caption": "英语录音会转成可编辑的草稿。这只是示意，本页面不会使用您的麦克风。",
-    "limits": "每次最多可用英语口述一小时，想说多久就说多久。需要64位设备、至少8 GB内存和2 GB可用存储空间。录音留在您的设备上。发送文字后，适用对话的正常规则。",
+    "caption": "英语录音变成可编辑的草稿。",
+    "limits": "在应用中检查下载大小和设备要求。你发送的内容遵循对话通常的访问规则。",
     "guide": "设置本地语音输入",
     "cta": "下载Nessie"
   },
   "phoneKeyboard": {
-    "title": "电脑键盘",
+    "title": "在手机文本框中听写",
     "text": [
-      "在 Android 上打开 Nessie Dictation → Computer keyboard。启动键盘，将设备设为可发现，并在电脑的蓝牙设置中批准配对。然后在这里选择该电脑。口述生成预览，检查后选择 Type on computer。",
-      "请使用标准美式布局并关闭 Caps Lock。仅支持可打印的 ASCII 字符；重音字符、表情符号和换行会被拒绝。Cancel 停止发送；Disconnect 或离开应用会断开连接。重试前请检查已输入的部分文本。PC 和 Mac 的实机输入尚未验证。",
-      "iPhone 无法作为蓝牙键盘，因此改为通过 Wi‑Fi 输入。在电脑上打开 Nessie 听写应用，开始配对手机。在 iPhone 上打开 Computer keyboard，选择 Scan pairing code 或 Enter code by hand：选择电脑，确认指纹一致，然后输入它的 6 位代码。按住大键说话，或轻点开始、再次轻点结束；文字会直接输入到电脑最前面的应用中。Forget computer 会移除配对。"
+      "如果已安装的 Nessie 应用在 Dictation 中提供 <strong>Keyboard setup</strong>，请先下载模型并允许 Nessie 使用麦克风。打开 <strong>Keyboard setup</strong> 启用键盘。",
+      "在 Android 上，在手机键盘设置中启用 <strong>Nessie Dictation</strong>，并在文本框中选择它。点击 <strong>Dictate</strong>，说话后点击 <strong>Stop and insert</strong>。如果看到 <strong>Allow microphone</strong> 或 <strong>Set up dictation</strong>，打开它在 Nessie 中完成设置。",
+      "在 iPhone 上，进入 <strong>Settings</strong> › <strong>General</strong> › <strong>Keyboard</strong> › <strong>Keyboards</strong> 添加 <strong>Nessie Dictation</strong>，并为听写开启 <strong>Allow Full Access</strong>。在普通文本框中用地球键选择它。选择 <strong>Dictate in Nessie</strong>，在 Nessie 中录音，然后返回并在两分钟内点击转录文本以插入。"
     ]
   },
   "dictationAppearance": "在 Windows 和 Mac 上，前往「你的设置 → 外观 → 颜色」选择主题。听写窗口和录音栏在打开时也会立即更新。在 iOS 或 Android 上从 Nessie 打开的听写界面也会使用相同的主题。",
   "dictationLibrary": {
     "title": "笔记、词典和模型",
+    "items": [
+      "在 Mac 或 Windows 上打开 <strong>Notes</strong> › <strong>New note</strong>，转录麦克风听到的内容。选择 <strong>Stop and save</strong>，然后重命名或复制笔记。笔记保留在此计算机上。",
+      "打开 <strong>Dictionary</strong> 并选择 <strong>Add word</strong>。输入首选拼写，以及听写通常产生的拼写（如需要）。听写和 Notes 会在此设备上使用这些替换。",
+      "在 <strong>Settings</strong> › <strong>Models</strong> 下选择 <strong>Your languages</strong>，比较模型等级。短横线表示没有测量值。为兼容模型选择 <strong>Download</strong>，然后选择 <strong>Use</strong>。手机使用英语模型。"
+    ],
     "text": [
-      "在电脑上，Notes 保存麦克风语音的转录文本：停止录音后，可以重命名或复制笔记。笔记保留在本设备上。Dictionary 将您添加的拼写形式替换为选定的词语。在 Settings → Models 中选择语言，比较实测评分，下载兼容模型，然后选择 Use。短横线表示没有测量数据。模型目录会自动更新。手机目前提供英语模型。"
+      "在 Mac 或 Windows 上打开听写窗口。这些工具会显示在侧边栏或 <strong>Settings</strong> 下，出现时即可使用。"
+    ]
+  },
+  "desktopDictation": {
+    "title": "在其他桌面应用中使用听写",
+    "steps": [
+      "首次使用时，选择 <strong>Enable in any app</strong> 使用全局快捷键，或选择 <strong>Only in Nessie</strong>。之后可在听写窗口的 <strong>Settings</strong> › <strong>General</strong> › <strong>Use dictation in any app</strong> 中更改。",
+      "在 Mac 上选择 <strong>Open Accessibility settings</strong>，允许 Nessie 在其他应用中输入。如果录音失败，请在系统设置中检查麦克风访问权限。",
+      "将光标放在要输入的应用中，使用 Dictation 设置中显示的快捷键。若要设置仅修饰键快捷键，请选择 <strong>Change</strong>，在 Windows 上按 Alt+Shift，或在 Mac 上按 Option+Shift，然后同时松开。"
+    ],
+    "after": [
+      "使用 <strong>History</strong> 查找和复制转录文本。要更改保留时间，请打开 <strong>Settings</strong>。在支持的 Apple 版本中，历史页面会显示文本是否通过 iCloud 同步。删除也会同步。音频保留在设备上。",
+      "在 Mac 和 Windows 上，兼容的本地应用可以使用听写服务。在 <strong>Voice and audio</strong> › <strong>Other apps</strong> 中关闭访问或创建新密钥。"
+    ],
+    "text": [
+      "在 Mac 或 Windows 上看到 <strong>Enable in any app</strong> 时，可以在光标所在的应用中设置听写。"
     ]
   }
 }

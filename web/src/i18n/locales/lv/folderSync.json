@@ -39,7 +39,7 @@
         "<strong>Spreadsheets</strong> kļūst par .xlsx failiem no pēdējās saglabātās versijas un datorā ir tikai lasāmas. Rediģējiet tās Nessie."
       ],
       "after": [
-        "Netiek kopēts: aģentu paši dokumenti, dokumenti, kas kopīgoti ar jums pa vienam, arhivēti dokumenti, saites un īsceļi, un faili, kas lielāki par 5 GB. Jauns spreadsheet parādās, kad tiek saglabāta tā pirmā versija."
+        "Mapē netiek iekļauti aģentu pašu dokumenti, dokumenti, kurus varat lasīt tikai ar individuālu kopīgošanu, arhivēti dokumenti, saites, saīsnes, stiepļu modeļi un faili, kas lielāki par 5 GB. Izklājlapu izmaiņas mapē nonāk, kad tiek saglabāta nākamā versija."
       ]
     },
     "decide": {
@@ -48,12 +48,20 @@
         "Sinhronizācija lielāko daļu lietu nokārto pati. Kad tā nevar, lapa Sinhronizācija saka <strong>Nepieciešama jūsu rīcība</strong>, un piezīme Dokumentos saka, ka sinhronizācijai nepieciešama jūsu rīcība."
       ],
       "items": [
-        "<strong>Nepieciešams jūsu lēmums</strong> — fails tika mainīts abās vietās vienlaikus. Abas versijas tiek saglabātas. Nospiediet <strong>Paturēt manējo</strong>, <strong>Paturēt Nessie</strong> vai <strong>Atvērt dokumentu</strong>, lai vispirms apskatītu.",
-        "<strong>Dzēšanas, kas gaida jūs</strong> — daudzi faili datorā tika dzēsti vienlaikus. Nessie tos saglabā, līdz izvēlaties <strong>Atjaunot failus</strong> vai <strong>Dzēst arī Nessie</strong>.",
-        "<strong>Ziņas no sinhronizācijas</strong> — ko sinhronizācija nokārtoja pati, piemēram, rediģēšana failā, kas ir tikai lasāms un blakus saglabāts. Nospiediet <strong>Noraidīt</strong>, kad vienu esat izlasījis."
+        "<strong>Needs your decision</strong> — ja izmaiņas abās pusēs nevar sapludināt, Nessie versija paliek sākotnējā ceļā un jūsu rediģējums tiek saglabāts kā konflikta kopija. Izmantojiet <strong>Open document</strong>, lai pārbaudītu Nessie versiju, pirms izvēlaties <strong>Keep mine</strong> vai <strong>Keep Nessie’s</strong>.",
+        "<strong>Notes from sync</strong> — pārbaudiet, ko sinhronizācija apstrādāja. Ja datorā rediģējat tikai lasāmu failu, sinhronizācija atjauno sākotnējo un saglabā jūsu rediģējumu blakus. Pēc piezīmes izlasīšanas nospiediet <strong>Dismiss</strong>."
       ],
       "after": [
         "Nessie Computer ir savs saraksts <strong>Failu pārbaude</strong> tiem pašiem lēmumiem, un tas glabā failus, ko sinhronizācija noņēma, sadaļā <strong>Dzēstie faili</strong> 30 dienas."
+      ]
+    },
+    "deletions": {
+      "title": "Dzēsiet failus no sinhronizētās mapes",
+      "text": [
+        "Sinhronizēta rediģējama faila dzēšana var to arī arhivēt Nessie. Lai noņemtu lokālās kopijas, saglabājot dokumentus Nessie, pirms kopiju dzēšanas izmantojiet <strong>Turn off</strong>."
+      ],
+      "after": [
+        "Ja dzēšat daudz failu vienlaikus, pārbaudiet <strong>Deletions waiting for you</strong> lapā <strong>Sync</strong>. Izvēlieties <strong>Put the files back</strong>, lai atjaunotu lokālos failus, vai <strong>Delete in Nessie too</strong>, lai apstiprinātu paketi."
       ]
     },
     "stop": {

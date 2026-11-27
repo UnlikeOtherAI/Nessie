@@ -1,0 +1,48 @@
+{
+  "sections": {
+    "navigation": {
+      "title": "Find rundt",
+      "text": [
+        "Når du åbner dit teams Nessie-adresse, starter du i <strong>Kanaler</strong>. Brug navigationen til venstre på en computer eller fanerne nederst på en telefon til at skifte mellem områder. I en telefonbrowser skal du kontrollere <strong>Mere</strong>, hvis en fane ikke er synlig.",
+        "Gå tilbage til <strong>Kanaler</strong> for at <conversations>fortsætte en samtale</conversations>, åbn <strong>Projekter</strong> for at <projects>finde et projekt</projects>, eller åbn <strong>Docs</strong> for at <documents>finde en fil</documents>.",
+        "Brug <strong>Seneste kanaler</strong> for at springe tilbage til en samtale, du har besøgt. På en computer skal du bruge <strong>Tilbage</strong> og <strong>Frem</strong> i den øverste bjælke for at gå tilbage gennem de steder, du har været."
+      ]
+    },
+    "search": {
+      "title": "Søg i dit team",
+      "steps": [
+        "Åbn <strong>Søg</strong>. På en computer skal du bruge den øverste bjælke eller trykke på <strong>Ctrl+K</strong> (<strong>⌘K</strong> på Mac), når søgefeltet er synligt. I en telefonbrowser skal du bruge <strong>Søg</strong> i den nederste navigation.",
+        "Indtast mindst to tegn. Brug <strong>Fuld tekst</strong>, når du kender de ord, du vil lede efter. Vælg <strong>Semantisk</strong> for at beholde disse match og også finde beskeder, tickets, dokumenter og hukommelser efter betydning, når det er muligt.",
+        "Vælg et resultat for at åbne det. Fra resultaterne i den øverste bjælke skal du vælge <strong>Se alle resultater</strong> for at åbne hele søgesiden."
+      ],
+      "after": [
+        "Søgning kører i det valgte team. Hvis du leder efter noget i et andet team, skal du skifte til det team og søge igen."
+      ]
+    },
+    "alerts": {
+      "title": "Indhent dine underretninger",
+      "text": [
+        "Klokken <strong>Underretninger</strong> viser det, der kræver din opmærksomhed, f.eks. omtaler, invitationer og anmodninger om godkendelse. På en computer skal du vælge den i den øverste bjælke for at se seneste underretninger og derefter vælge <strong>Vis alle</strong> for hele listen. På en telefon skal du gå til <strong>Kanaler</strong> og trykke på klokken i sidehovedet for at åbne listen."
+      ],
+      "items": [
+        "Åbn en underretning for at markere den som læst og gå til det element, den henviser til.",
+        "Vælg <strong>Kun ulæste</strong> på siden <strong>Underretninger</strong> for at se, hvad der er tilbage. Vælg <strong>Markér alle som læst</strong> for at rydde de ulæste underretninger på én gang."
+      ],
+      "after": [
+        "For ulæste samtaler og svar skal du åbne <strong>Ulæste beskeder</strong> eller <strong>Tråde</strong> i <strong>Kanaler</strong>. Se <conversations>læs og administrer samtaler</conversations> for disse kontroller eller <settings>Dine indstillinger</settings> for underretningsindstillinger."
+      ]
+    },
+    "teams": {
+      "title": "Skift til et andet team",
+      "text": [
+        "Vælg dit aktuelle teams ikon eller navn for at åbne <strong>Skift team</strong>. Vælg det team, du vil arbejde i. Et flueben markerer dit aktuelle team. Hvis Nessie beder dig logge ind igen, eller teamet ikke åbner, skal du se <switching>Skift team</switching>."
+      ]
+    },
+    "help": {
+      "title": "Find hjælp, eller send feedback",
+      "text": [
+        "Søg i <docs>Nessie-dokumentationen</docs> efter trin til en opgave. Hvis du vil rapportere et problem eller foreslå en forbedring, skal du åbne din kontomenu og vælge <strong>Send feedback</strong>. På en telefon finder du kontomenuen øverst i <strong>Kanaler</strong>."
+      ]
+    }
+  }
+}

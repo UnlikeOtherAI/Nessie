@@ -59,7 +59,16 @@
   "linear": {
     "title": "여러 보드에 걸친 Linear 팀",
     "text": [
-      "Linear 연결로는 팀 전체나 선택한 Linear 프로젝트를 가져올 수 있으며, 각 프로젝트를 이 프로젝트 또는 다른 프로젝트의 별도 보드로 보낼 수 있습니다. 이 설정은 Linear 계정을 연결한 사람만 할 수 있습니다. 이런 보드에서는 Linear가 열을 관리합니다. 열의 이름, 순서, 새 상태는 Linear를 따르며, 이동은 정확한 Linear 상태를 사용합니다."
+      "Linear 계정을 연결했다면 <strong>연결된 소스</strong>를 열고 저장된 Linear 소스를 선택한 뒤 <strong>Linear 보드</strong>를 찾으세요. 설정에는 이미 연결된 계정이 사용됩니다."
+    ],
+    "steps": [
+      "<strong>가져올 항목</strong>에서 <strong>전체 Linear 팀</strong> 또는 <strong>선택한 Linear 프로젝트</strong>를 선택하세요. 선택한 프로젝트의 경우 가져올 Linear 프로젝트를 선택하세요.",
+      "각 경로에 대해 Nessie 프로젝트와 보드를 선택하세요. 적합한 기존 보드를 선택하거나 <strong>별도 보드 만들기</strong>를 선택하세요.",
+      "<strong>일반</strong> 및 <strong>전체</strong>의 대상을 설정하세요. 전체 팀을 가져올 때 <strong>일반</strong>에는 활성 프로젝트 경로가 없는 이슈가 저장됩니다. <strong>전체</strong>에는 경로가 지정된 보드 전체에서 독자가 액세스할 수 있는 이슈가 표시됩니다.",
+      "<strong>Linear 보드 만들기</strong>를 선택하세요. 이 설정으로 돌아오면 저장된 경로 변경 사항이 변경하는 즉시 저장됩니다."
+    ],
+    "after": [
+      "Linear에서 열 이름과 순서를 관리합니다. 티켓을 이동하려면 끌어 놓거나 <strong>열</strong> 필드를 사용하세요. 해당 티켓의 Linear 워크플로에서 현재 상태를 선택하세요."
     ]
   },
   "remove": {
@@ -103,6 +112,20 @@
       "직접 규칙을 설정할 수도 있습니다. <strong>관리</strong> → <strong>자동화</strong> → <strong>새 트리거</strong>로 가서 에이전트, <strong>이벤트</strong>, <strong>새 GitHub 이슈</strong>를 선택하세요.",
       "규칙을 설치한 뒤에 만들어진 이슈만 대상이 됩니다. 이전 이슈, 댓글, 편집, 반복된 웹훅 전달을 가져와도 새로운 분류가 시작되지 않습니다. 들어오는 이슈마다 선택한 채널에서 자체 대화가 생깁니다.",
       "에이전트는 프로젝트 티켓을 비교하고, 들어온 이슈의 레이블, 우선순위, 댓글, 닫힘 상태를 바꿀 수 있습니다. 레이블, 댓글, 닫기는 GitHub에 다시 기록됩니다. 우선순위는 Nessie에 남습니다. 분류 작업은 에이전트에게 컴퓨터 접근 권한을 주지 않으며, 구현 작업을 시작하지도 않습니다."
+    ]
+  },
+  "githubWorkflow": {
+    "title": "저장소 보드를 통해 GitHub 이슈 이동",
+    "text": [
+      "하나의 GitHub 저장소 전용 보드는 <strong>열림</strong>, <strong>진행 중</strong> 및 <strong>닫힘</strong>으로 시작합니다. 보드에 이미 로컬 티켓이나 다른 소스가 있으면 기존 레이아웃을 유지합니다."
+    ],
+    "items": [
+      "이슈를 <strong>진행 중</strong>으로 이동하면 GitHub에 <code>in-progress</code> 라벨이 추가됩니다.",
+      "이슈를 <strong>열림</strong>으로 이동하면 라벨이 지워지고 닫혀 있었다면 이슈가 다시 열립니다.",
+      "이슈를 <strong>닫힘</strong>으로 이동하면 라벨이 지워지고 GitHub에서 이슈가 닫힙니다."
+    ],
+    "after": [
+      "이러한 이동에는 <strong>읽기 및 쓰기</strong> 권한이 필요합니다. 누군가 GitHub에서 이슈를 닫으면 어떤 방식으로 닫혔는지 또는 여전히 진행 라벨이 있는지와 관계없이 <strong>닫힘</strong>에 표시됩니다."
     ]
   }
 }

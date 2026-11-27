@@ -31,6 +31,17 @@
         "<strong>Rendit</strong> e rendit një dosje sipas emrit, datës së ndryshimit, datës së krijimit, madhësisë ose llojit. Shiriti në fund numëron çfarë ka në dosje dhe tregon sa nga hapësira e organizatës suaj është përdorur."
       ]
     },
+    "search": {
+      "title": "Gjeni një dokument",
+      "steps": [
+        "Hapni <strong>Kërko</strong> në shiritin e sipërm dhe shkruani të paktën dy karaktere.",
+        "Zgjidhni <strong>Tekst i plotë</strong> për të kërkuar fjalët që futët ose <strong>Semantik</strong> për të përfshirë përputhje sipas kuptimit kur janë të disponueshme.",
+        "Hapni një dokument nga rezultatet e <strong>Njohurive</strong>. Kërkimi përdor ekipin e zgjedhur dhe qasjen tuaj."
+      ],
+      "after": [
+        "Nëse një skedar i ngarkuar mungon nga rezultatet, klikoni me të djathtën mbi rreshtin e tij dhe hapni <strong>Merr informacion</strong>. <strong>I kërkueshëm</strong> tregon nëse Nessie e ka indeksuar ose pse nuk mundi."
+      ]
+    },
     "places": {
       "title": "Të fundit, Të ndara me mua, Dokumentet e mia, Tabelat, Agjentët dhe hapësirat",
       "items": [
@@ -101,17 +112,23 @@
         "<strong>Dokumente Word.</strong> Ngarkoni një skedar .docx për të importuar tekstin dhe strukturën bazë të tij në një dokument Nessie të redaktueshëm. Formatimi mund të ndryshojë. Skedari origjinal mbetet i disponueshëm për shkarkim edhe pasi ta redaktoni dokumentin.",
         "<strong>Skedarët e spreadsheet-eve.</strong> Një skedar .xlsx, .csv ose .tsv i ngarkuar bëhet një spreadsheet që mund ta redaktoni këtu. Shihni <spreadsheets>Spreadsheet-et</spreadsheets>.",
         "<strong>Skedarët tekst.</strong> Skedarët Markdown, HTML dhe tekst i thjeshtë mund të redaktohen në vend me <strong>Redakto Markdown</strong>, <strong>Redakto HTML</strong> ose <strong>Redakto skedarin tekst</strong>.",
-        "<strong>Një version i ri i një skedari.</strong> Zgjidhni <strong>Ngarko version të ri…</strong> nga menuja e skedarit. Versionet e vjetra mbeten në historikun e tij.",
+        "<strong>Një version i ri i një skedari.</strong> Nëse redaktoni një skedar në një aplikacion tjetër, zgjidhni <strong>Ngarko version të ri…</strong> nga menyja e skedarit dhe zgjidhni skedarin e rishikuar. Lidhja dhe historiku i versioneve mbeten me të.",
         "<strong>Arkivat.</strong> Një .zip ose arkiv tjetër shfaq përmbajtjen e vet me <strong>Shiko përmbajtjen e arkivit</strong>. <strong>Hiq nga arkivi</strong> i vendos në një dosje të re pranë tij."
-      ],
-      "after": [
-        "Kërkimi lexon tekstin e asaj që ngarkoni. <strong>Informacioni</strong> i një skedari thotë nëse është <strong>E kërkueshme</strong> tani, dhe pse jo kur nuk është — për shembull, një draft, një imazh pa tekst, ose një skedar shumë i madh për t’u lexuar."
+      ]
+    },
+    "saveAttachment": {
+      "title": "Ruani një skedar nga një bisedë",
+      "steps": [
+        "Hapni bashkëngjitjen në bisedë dhe shtypni <strong>Ruaj te Dokumentet</strong>.",
+        "Zgjidhni një dosje ku mund të shkruani. Skedari i ruajtur merr rregullat e qasjes së asaj dosjeje, prandaj kontrolloni kush mund ta lexojë para ruajtjes."
       ]
     },
     "wireframes": {
       "title": "Wireframe-et",
       "text": [
-        "Një wireframe është një skicë e klikueshme e një faqeje interneti ose aplikacioni: faqe mes të cilave mund të klikoni, të vizatuara si <strong>Kartela</strong> ose <strong>Rreshta</strong>. Zgjidhni <strong>Të re</strong> → <strong>Wireframe</strong>, pastaj shtypni <strong>Redakto me agjent</strong> dhe thoni çfarë të ndryshohet; një agjent e redakton atë në një bisedë që shihni vetëm ju, dhe këdo që e hap wireframe-in sheh rezultatin e ruajtur. <strong>Shkarko .wf.zip</strong> e eksporton, dhe ngarkimi i atij skedari e kthen si wireframe të redaktueshëm."
+        "Zgjidhni <strong>E re</strong> → <strong>Wireframe</strong> për të skicuar një sajt ose aplikacion. Ndiqni lidhjet në pamjen paraprake ose përdorni <strong>Skedarët</strong> për të kaluar te një faqe. Ndryshimi i <strong>Stilit të wireframe-it</strong> në <strong>Karta</strong> ose <strong>Vija</strong> e ndryshon për këdo që hap wireframe-in.",
+        "Shtypni <strong>Redakto me agjent</strong> dhe thoni çfarë të ndryshojë. Biseda është private për ju. Redaktimet e ruajtura shfaqen për këdo që mund ta hapë wireframe-in.",
+        "Për të lëvizur një kopje, zgjidhni <strong>Shkarko .wf.zip</strong>. Në dosjen e destinacionit zgjidhni <strong>E re</strong> → <strong>Ngarko…</strong> dhe zgjidhni paketën. Wireframe-i i importuar është i redaktueshëm dhe përfshin komponentët e tij të përbashkët."
       ]
     },
     "versions": {
@@ -165,6 +182,22 @@
         "<strong>Kopjo lidhjen</strong> në menunë e një dokumenti kopjon adresën e tij. <strong>Ndaj lidhjen</strong> në krye të një dokumenti të hapur bën të njëjtën gjë, dhe në telefon hap fletën e ndarjes së telefonit. Marrësi duhet të hyjë në llogarinë e vet dhe të ketë tashmë qasje."
       ]
     },
+    "publicLinks": {
+      "title": "Ndaj një dokument me lidhje",
+      "text": [
+        "Ndani një dokument ose skedar me dikë që nuk ka llogari Nessie. Mund të ndani një dokument ekipi ose projekti që mund ta hapni dhe ta redaktoni, ose një dokument që zotëroni te <strong>Dokumentet e mia</strong>, nëse ekipi juaj lejon ndarjen me lidhje. Dokumentet e ndjeshme dhe dokumentet private për një agjent nuk mund të ndahen në këtë mënyrë."
+      ],
+      "steps": [
+        "Hapni menunë e dokumentit te <strong>Dokumentet</strong> dhe zgjidhni <strong>Ndarja…</strong>.",
+        "Aktivizoni <strong>Kushdo me lidhjen mund të shikojë</strong>.",
+        "Shtypni <strong>Kopjo</strong> dhe dërgoni lidhjen. Marrësi sheh një pamje paraprake ose një shkarkim, në varësi të llojit të skedarit.",
+        "Për ta bërë të njëjtën lidhje të mos hapet më, kthehuni te <strong>Ndarja…</strong> dhe çaktivizoni <strong>Kushdo me lidhjen mund të shikojë</strong>. Kushdo që e ka tashmë lidhjen nuk mund ta hapë më."
+      ],
+      "after": [
+        "Një lidhje mund të shfaqë versione të mëvonshme të dokumentit. Ajo ndalon së hapuri nëse dokumenti arkivohet, fshihet ose bëhet sensitiv. Zhvendosja e dokumentit në një ekip tjetër e revokon lidhjen.",
+        "Një pronar ose administrator organizate mund të hapë <strong>Siguria</strong> → <strong>Ndarja e dokumenteve</strong> në ekipin e zgjedhur. Çaktivizimi i ndarjes së lidhjeve aty bllokon lidhjet ekzistuese ndërsa cilësimi është i çaktivizuar. Për të hequr përgjithmonë një URL specifike, zgjidhni <strong>Ndalo ndarjen</strong> për atë lidhje. Ndarja e dokumentit përsëri krijon një URL të re."
+      ]
+    },
     "organise": {
       "title": "Riemërto, zhvendos dhe fshi",
       "text": [
@@ -179,18 +212,29 @@
     "bulk": {
       "title": "Shkarkoni, zhvendosni ose fshini disa njëherësh",
       "steps": [
-        "Hapni dosjen dhe shtypni <strong>Zgjidh dokumentet</strong>.",
+        "Hapni dosjen e vërtetë dhe shtypni <strong>Zgjidh dokumentet</strong>. Në telefon, kontrolloni menynë <strong>Më shumë</strong>. Nga <strong>Të fundit</strong> ose <strong>Të ndara me mua</strong>, shkoni fillimisht te dosja e artikullit.",
         "Shënoni elementet që doni, ose <strong>Zgjidh të gjitha</strong>.",
         "Shtypni <strong>Shkarko ZIP</strong>, <strong>Zhvendos te…</strong> ose <strong>Fshi</strong>."
       ],
       "after": [
-        "Një ZIP mban deri në 500 elemente dhe 60 MiB. Dosjet vijnë me gjithçka brenda që mund ta shihni. Dokumentet vijnë si Markdown ose HTML, spreadsheet-et si .xlsx, wireframe-et si .wf.zip, dhe skedarët ashtu si u ngarkuan. Nëse një element dështon të zhvendoset ose fshihet, të tjerët mbeten të kryera dhe mund t’i riprovoni pjesën e mbetur."
+        "Mund të shkarkoni artikujt që mund t’i lexoni. Zhvendosja ose fshirja e tyre kërkon qasje shkrimi. Nëse një artikull nuk zhvendoset ose fshihet, mund t’i riprovoni artikujt e papërfunduar nga e njëjta dosje.",
+        "Një ZIP mban deri në 500 artikuj dhe 60 MiB. Ai përfshin përmbajtjen e dosjeve të zgjedhura që mund t’i lexoni. Dokumentet mbërrijnë si Markdown ose HTML, tabelat si .xlsx, wireframe-et si .wf.zip dhe skedarët në formatin e tyre origjinal. Nëse zgjedhja është shumë e madhe, shkarkojeni në grupe më të vogla."
       ]
     },
     "phone": {
       "title": "Në telefonin tuaj",
       "text": [
         "Dokumentet funksionon njësoj në telefon. Dosjet hapen një për herë; <strong>Të re</strong> → <strong>Ngarko…</strong> shton foto dhe skedarë nga telefoni në dosjen ku jeni, dhe <strong>Ndaj lidhjen</strong> dërgon një dokument përmes fletës së ndarjes të telefonit."
+      ]
+    },
+    "download": {
+      "title": "Shkarkoni një skedar në pajisjen tuaj",
+      "steps": [
+        "Hapni një skedar të ngarkuar nga <strong>Dokumentet</strong> ose <strong>Dokumentet</strong> e një projekti, pastaj shtypni <strong>Shkarko</strong>. Mund të zgjidhni edhe <strong>Shkarko</strong> nga menyja e rreshtit të skedarit.",
+        "Në aplikacionin Android, zgjidhni një dosje destinacioni. Në aplikacionin iPhone ose iPad, zgjidhni <strong>Ruaj te Skedarët</strong> në fletën e ndarjes. Në shfletues, skedari kalon përmes shkarkimeve të shfletuesit tuaj."
+      ],
+      "after": [
+        "Nëse aplikacioni ju kërkon ta përditësoni për shkarkime, instaloni përditësimin ose hapni Nessie në shfletues. Për skedarë mbi 64 MiB, përdorni shfletuesin."
       ]
     },
     "project": {
@@ -280,21 +324,6 @@
         "Kërkesa ende e pafilluar është private. Publikimi në research.deepwater.live është i çaktivizuar si parazgjedhje; aktivizimi e bën publik raportin e përfunduar.",
         "Te hollësitë e raportit, Disertacion zgjedh kapituj shterues me hartim më të zgjeruar dhe shqyrtim të provave. Mund të zgjasë më shumë, pa gjatësi të përcaktuar. Thellësia e kërkimit mbetet e pavarur. Vetëm përmbledhje anashkalon raportin përfundimtar, përfshirë disertacionin. Lëre DeepWater të zgjedhë ia kthen planifikuesit të dyja cilësimet e hollësive."
       ]
-    },
-    "publicLinks": {
-      "text": [
-        "Ndani një dokument ose skedar me dikë që nuk ka llogari Nessie. Mund të ndani një dokument ekipi ose projekti që mund ta hapni dhe ta redaktoni, ose një dokument që zotëroni te <strong>Dokumentet e mia</strong>, nëse ekipi juaj lejon ndarjen me lidhje. Dokumentet e ndjeshme dhe dokumentet private për një agjent nuk mund të ndahen në këtë mënyrë."
-      ],
-      "steps": [
-        "Hapni menunë e dokumentit te <strong>Dokumentet</strong> dhe zgjidhni <strong>Ndarja…</strong>.",
-        "Aktivizoni <strong>Kushdo me lidhjen mund të shikojë</strong>.",
-        "Shtypni <strong>Kopjo</strong> dhe dërgoni lidhjen. Marrësi sheh një pamje paraprake ose një shkarkim, në varësi të llojit të skedarit.",
-        "Për ta bërë të njëjtën lidhje të mos hapet më, kthehuni te <strong>Ndarja…</strong> dhe çaktivizoni <strong>Kushdo me lidhjen mund të shikojë</strong>. Kushdo që e ka tashmë lidhjen nuk mund ta hapë më."
-      ],
-      "after": [
-        "Një pronar ose administrator i organizatës mund të hapë <strong>Siguria</strong> › <strong>Ndarja e dokumenteve</strong> për të kontrolluar nëse lejohet ndarja me lidhje, dhe për të përdorur <strong>Ndalo ndarjen</strong> në një lidhje të ekipit të zgjedhur."
-      ],
-      "title": "Ndaj një dokument me lidhje"
     }
   },
   "figures": {

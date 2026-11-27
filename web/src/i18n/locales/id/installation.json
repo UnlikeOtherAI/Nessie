@@ -1,7 +1,7 @@
 {
   "needs": {
-    "heading": "Yang Anda perlukan sebelum memulai",
-    "intro": "Panduan ini ditujukan bagi pelanggan enterprise yang menerapkan platform Nessie pada infrastruktur organisasi mereka sendiri. Agar agen dapat bekerja di komputer Anda, <computers>instal Nessie Computer</computers> dan hubungkan ke tim Anda. Penerapan enterprise memerlukan layanan berikut. Untuk menyiapkan deployment dengan dukungan kami, tulis ke <email/>.",
+    "heading": "Host platform di infrastruktur enterprise",
+    "intro": "Pelanggan enterprise dapat menerapkan platform Nessie di infrastruktur organisasi mereka. Untuk bantuan deployment, tulis ke <email/>. Untuk memungkinkan agen bekerja di mesin Anda sendiri, <computers>instal Nessie Computer</computers> lalu hubungkan ke tim Anda.",
     "items": [
       "<strong>PostgreSQL dengan <code>pgvector</code>.</strong> Ini wajib dan tidak dapat diganti: migrasi menjalankan <code>CREATE EXTENSION vector</code> dan membuat kolom <code>vector(1024)</code>. Produksi menggunakan <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 dan pnpm.</strong> Setiap Dockerfile di <code>infrastructure/docker/</code> dibangun di atas <code>node:22-slim</code>, dan repositori menetapkan versi pengelola paket di <code>package.json</code> akar (<code>pnpm@10.22.0</code>).",
@@ -13,7 +13,11 @@
   },
   "components": {
     "heading": "Komponen dan hubungan di antaranya",
-    "columns": {"component": "Komponen", "whatItIs": "Fungsi", "ingress": "Akses masuk"},
+    "columns": {
+      "component": "Komponen",
+      "whatItIs": "Fungsi",
+      "ingress": "Akses masuk"
+    },
     "yes": "Ya",
     "no": "Tidak",
     "objectStorageName": "Penyimpanan objek",
@@ -51,7 +55,10 @@
     "layers": "Konfigurasi runtime berlapis: berkas <code>nessie.config.json</code> dipasang sebagai hanya-baca pada API dan worker, lalu variabel lingkungan menimpanya. Pemetaan keduanya ada di <code>ConfigEnvMap</code> dalam <code>packages/config</code>, yang merupakan daftar acuan.",
     "mode": "<code>NESSIE_MODE</code> memilih bentuk penerapan: <code>local</code> (default dan jalur pengembang), <code>hosted</code>, atau <code>selfHosted</code> yang digunakan untuk instalasi yang dihosting sendiri. Mode ini menonaktifkan login dev dan mewajibkan daftar izin CORS.",
     "tableIntro": "Tanpa pengaturan berikut, penerapan <code>selfHosted</code> tidak akan mulai atau tidak akan berfungsi:",
-    "columns": {"variable": "Variabel", "why": "Alasan"},
+    "columns": {
+      "variable": "Variabel",
+      "why": "Alasan"
+    },
     "rows": {
       "authSecret": "32 byte dalam heksadesimal (<code>openssl rand -hex 32</code>). Digunakan untuk menandatangani sesi dan token bootstrap. Proses mulai gagal tanpanya di luar mode <code>local</code>, dan nilainya harus sama pada setiap replika serta di seluruh penerapan, atau setiap sesi akan berakhir pada setiap rilis.",
       "cors": "Origin admin. Admin dan API memiliki origin terpisah, dan API harus memasukkan origin admin yang dilayaninya ke daftar izin.",
@@ -87,12 +94,13 @@
   "signIn": {
     "mobileLaunch": "Saat membuka Nessie di ponsel atau tablet, ilustrasi pita muncul ketika aplikasi dimulai. Di iPhone, sesi Anda dipulihkan secara otomatis saat membuka saluran. Jika Anda perlu masuk kembali, aplikasi membuka layar masuk. Semua tab menggunakan sesi masuk yang sama. Gunakan pemilih tim di bagian atas untuk berpindah tim di seluruh aplikasi. Jika Anda mengubah tema atau mode Fokus di satu perangkat, perubahan itu juga terlihat di perangkat lain tempat Anda masuk.",
     "heading": "Masuk",
-    "intro": "Nessie mengautentikasi pengguna melalui UnlikeOtherAI, yang juga mengelola struktur organisasi dan tim. Halaman login admin menampilkan satu tombol “Login / Register”. Jika Nessie meminta Anda masuk saat dibuka di ponsel, gunakan akun yang sudah Anda miliki.",
+    "intro": "Di ponsel atau tablet, gunakan akun UnlikeOtherAI yang sama dengan yang Anda gunakan untuk Nessie Cloud di browser.",
     "flow": "Integrasi ini menggunakan alur config-JWT, bukan OIDC standar: API menyajikan dokumen konfigurasi bertanda tangan RS256 di <code>GET /api/auth/sso/config</code> dan JWKS yang sesuai di <code>GET /.well-known/jwks.json</code>, keduanya pada host API. Penyiapannya dilakukan sekali: buat pasangan kunci RSA-2048 dan tetapkan <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code>, dan <code>UOA_CONTACT_EMAIL</code>; klik tombol sekali untuk mengajukan permintaan integrasi; setelah disetujui, tautan sekali pakai yang membawa client secret dikirim ke alamat kontak; tetapkan <code>UOA_CLIENT_SECRET</code> dan mulai ulang API. <code>kid</code> harus unik untuk setiap domain.",
     "iphoneDuo": "Di iPhone Duo, buka lipatan dan putar ponsel untuk menggunakan Nessie dalam orientasi potret atau lanskap. Layar luar tetap dalam orientasi potret. Semua bagian yang tersedia muncul di bilah samping pada kedua layar.",
     "switchHeading": "Beralih tim",
     "switchSteps": "Pilih ikon tim di Nessie, lalu pilih tim dari daftar. Saat Anda berganti tim, Nessie menggunakan sesi masuk Anda saat ini. Jika tim mengharuskan Anda masuk lagi, Nessie membuka halaman masuk. Tanda centang menunjukkan tim Anda saat ini.",
-    "switchRecovery": "Tunggu hingga bilah kemajuan menghilang sebelum masuk atau mencoba lagi. Jika muncul kesalahan koneksi, tunggu dan coba buka tim lagi. Masuk kembali hanya jika Nessie memintanya. Jika tim tidak tersedia, minta administrator organisasi Anda untuk memeriksa akses Anda."
+    "switchRecovery": "Tunggu hingga bilah kemajuan menghilang sebelum masuk atau mencoba lagi. Jika muncul kesalahan koneksi, tunggu dan coba buka tim lagi. Masuk kembali hanya jika Nessie memintanya. Jika tim tidak tersedia, minta administrator organisasi Anda untuk memeriksa akses Anda.",
+    "enterpriseHeading": "Konfigurasikan single sign-on UnlikeOtherAI"
   },
   "domain": {
     "heading": "Menggunakan domain dengan TLS",
@@ -102,7 +110,10 @@
     "subdomains": "Setiap organisasi dan tim dapat dilayani pada subdomain sendiri, tetapi fitur ini nonaktif secara default. Fitur ini diatur oleh <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code>; jika tidak ditetapkan, tenant sama sekali tidak dirutekan berdasarkan hostname. Gerbang penerbitan sertifikat <code>NESSIE_TLS_CHECK_KEY</code> menolak semuanya selama nilainya tidak ditetapkan—default yang tepat untuk penerapan yang tidak menggunakan fitur ini.",
     "health": {
       "heading": "Pemeriksaan kesehatan",
-      "columns": {"endpoint": "Endpoint", "question": "Pertanyaan yang dijawab"},
+      "columns": {
+        "endpoint": "Endpoint",
+        "question": "Pertanyaan yang dijawab"
+      },
       "rows": {
         "alive": "Apakah proses ini masih hidup? Gagal hanya setelah proses mulai menguras permintaan.",
         "ops": "Bagaimana kondisi penerapan? Laporan untuk manusia—heartbeat worker, kedalaman antrean, pekerjaan yang gagal permanen—bukan probe.",
@@ -126,5 +137,25 @@
     "cloud": "Untuk cloud terkelola, repositori menyediakan pohon Terraform di <code>infrastructure/terraform/</code> yang menargetkan Google Cloud: API sebagai layanan Cloud Run dengan minimal satu instance—API mempertahankan klien Postgres <code>LISTEN</code> dan menjalankan penyisiran pemeliharaan, sehingga penskalaan ke nol menghentikan pengiriman realtime—worker sebagai pool worker Cloud Run karena tidak membuka port dan Service tidak akan pernah siap, pekerjaan migrasi yang menjadi gerbang setiap rollout, Cloud SQL untuk PostgreSQL 17, dan bucket GCS yang diakses melalui backend yang kompatibel dengan S3.",
     "unwalked": "<strong>Jalur itu sudah ditulis, tetapi belum dijalankan.</strong> Repositori menyatakannya dengan jelas, begitu pula halaman ini: belum ada proyek Google Cloud untuknya, tidak ada bagian dari pohon tersebut yang telah direncanakan atau diterapkan terhadap proyek nyata, jalur unggahan multipart ke GCS belum diuji terhadap bucket nyata, tipe resource pool worker belum divalidasi, dan jumlah hop trusted proxy di dalamnya adalah nilai sementara yang harus diukur, bukan hasil pengukuran. Admin dan situs publik sama sekali belum dimodelkan di sana. Anggap ini sebagai titik awal yang perlu Anda verifikasi, bukan penerapan yang didukung.",
     "dataPage": "Lokasi data penerapan, apa yang disimpan perangkat lunak, dan apa yang sengaja tidak disimpannya dijelaskan pada halaman terpisah: <eu>Dibuat di EU, dan lokasi data Anda</eu>."
+  },
+  "hosted": {
+    "title": "Mulai menggunakan Nessie Cloud",
+    "text": [
+      "Gunakan Nessie Cloud di browser. Jika seseorang mengundang Anda ke tim yang sudah ada, mulai dari undangan mereka."
+    ],
+    "steps": [
+      "Pilih <signIn><strong>Masuk</strong></signIn> di situs web Nessie, atau buka undangan Anda.",
+      "Login melalui UnlikeOtherAI. Jika Anda diundang, gunakan akun yang sesuai dengan undangan.",
+      "Buka tim tempat Anda ingin bekerja. Gunakan ikon tim untuk memeriksa tim yang dipilih."
+    ],
+    "after": [
+      "Untuk memulai organisasi terpisah dari dalam Nessie, buka menu tim lalu pilih <strong>Tambah tim atau keluarga</strong>. Pilih <strong>Organisasi baru</strong>, isi detailnya, lalu pilih <strong>Buat organisasi</strong>. <people>Panduan orang</people> menjelaskan cara mengundang rekan tim."
+    ]
+  },
+  "hostedRecovery": {
+    "title": "Temukan tim yang mengundang Anda",
+    "text": [
+      "Jika Anda tidak dapat melihat tim setelah login, pastikan Anda menggunakan akun yang diundang lalu buka kembali undangan asli. Jika masih tidak dapat masuk, minta orang yang mengundang Anda memeriksa alamat dan akses tim Anda."
+    ]
   }
 }

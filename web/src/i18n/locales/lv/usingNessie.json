@@ -1,0 +1,48 @@
+{
+  "sections": {
+    "navigation": {
+      "title": "Atrodiet ceļu apkārt",
+      "text": [
+        "Atverot savas komandas Nessie adresi, sākat sadaļā <strong>Channels</strong>. Izmantojiet navigāciju kreisajā pusē datorā vai cilnes apakšā tālrunī, lai pārvietotos starp apgabaliem. Tālruņa pārlūkprogrammā pārbaudiet <strong>More</strong>, ja cilne nav redzama.",
+        "Atgriezieties sadaļā <strong>Channels</strong>, lai <conversations>turpinātu sarunu</conversations>, atveriet <strong>Projects</strong>, lai <projects>atrastu projektu</projects>, vai atveriet <strong>Docs</strong>, lai <documents>atrastu failu</documents>.",
+        "Izmantojiet <strong>Recent channels</strong>, lai atgrieztos pie apmeklētas sarunas. Datorā izmantojiet augšējās joslas <strong>Back</strong> un <strong>Forward</strong>, lai atkārtotu iepriekš apmeklēto vietu secību."
+      ]
+    },
+    "search": {
+      "title": "Meklējiet savā komandā",
+      "steps": [
+        "Atveriet <strong>Search</strong>. Datorā izmantojiet augšējo joslu vai nospiediet <strong>Ctrl+K</strong> (<strong>⌘K</strong> Mac datorā), kad meklēšanas lauks ir redzams. Tālruņa pārlūkprogrammā apakšējā navigācijā izmantojiet <strong>Search</strong>.",
+        "Ievadiet vismaz divas rakstzīmes. Izmantojiet <strong>Full text</strong>, ja zināt meklējamos vārdus. Izvēlieties <strong>Semantic</strong>, lai saglabātu šos rezultātus un, ja pieejams, pēc nozīmes atrastu arī ziņas, biļetes, dokumentus un atmiņas.",
+        "Atlasiet rezultātu, lai to atvērtu. Augšējās joslas rezultātos izvēlieties <strong>See all results</strong>, lai atvērtu pilno meklēšanas lapu."
+      ],
+      "after": [
+        "Meklēšana notiek atlasītajā komandā. Ja meklējat kaut ko citā komandā, pārslēdzieties uz to un meklējiet vēlreiz."
+      ]
+    },
+    "alerts": {
+      "title": "Pārskatiet brīdinājumus",
+      "text": [
+        "Zvans <strong>Alerts</strong> rāda, kam nepieciešama jūsu uzmanība, piemēram, pieminējumiem, uzaicinājumiem un apstiprināšanas pieprasījumiem. Datorā atlasiet to augšējā joslā, lai redzētu jaunākos brīdinājumus, un pēc tam izvēlieties <strong>Show all</strong>, lai redzētu pilnu sarakstu. Tālrunī dodieties uz <strong>Channels</strong> un pieskarieties zvanam galvenē, lai atvērtu sarakstu."
+      ],
+      "items": [
+        "Atveriet brīdinājumu, lai atzīmētu to kā izlasītu un pārietu uz vienumu, uz kuru tas attiecas.",
+        "Lapā <strong>Alerts</strong> izvēlieties <strong>Unread only</strong>, lai redzētu, kas palicis. Izvēlieties <strong>Mark all read</strong>, lai kopā notīrītu neizlasītos brīdinājumus."
+      ],
+      "after": [
+        "Neizlasītām sarunām un atbildēm sadaļā <strong>Channels</strong> atveriet <strong>Unread messages</strong> vai <strong>Threads</strong>. Par šīm vadīklām skatiet <conversations>sarunu lasīšanu un pārvaldību</conversations> vai paziņojumu izvēles sadaļā <settings>Jūsu iestatījumi</settings>."
+      ]
+    },
+    "teams": {
+      "title": "Pārslēdzieties uz citu komandu",
+      "text": [
+        "Atlasiet pašreizējās komandas ikonu vai nosaukumu, lai atvērtu <strong>Switch team</strong>. Izvēlieties komandu, kurā vēlaties strādāt. Atzīme norāda pašreizējo komandu. Ja Nessie lūdz pieteikties vēlreiz vai komanda neatveras, skatiet <switching>Pārslēgšanās starp komandām</switching>."
+      ]
+    },
+    "help": {
+      "title": "Atrodiet palīdzību vai nosūtiet atsauksmi",
+      "text": [
+        "Meklējiet <docs>Nessie dokumentācijā</docs> darbības konkrētam uzdevumam. Lai ziņotu par problēmu vai ieteiktu uzlabojumu, atveriet konta izvēlni un izvēlieties <strong>Send feedback</strong>. Tālrunī konta izvēlni atrodiet <strong>Channels</strong> augšdaļā."
+      ]
+    }
+  }
+}

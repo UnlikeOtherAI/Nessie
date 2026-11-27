@@ -11,6 +11,23 @@
       "<strong>Ienākoši.</strong> Nessie ir arī MCP <em>serveris</em>. Aģents, kas darbojas citur — Claude Code vai Codex izstrādātāja datorā —, var piekļūt jūsu dēļiem un dokumentiem. Šis galapunkts ir <code>POST /mcp</code>, apzināti ārpus <code>/api</code>, lai abas pretējās nozīmes nebūtu viens ceļa segments vienu no otra."
     ]
   },
+  "connectService": {
+    "title": "Pievienojiet pakalpojumu sadaļā Apps",
+    "steps": [
+      "Atveriet <strong>Apps › Public store</strong> un meklējiet pakalpojumu. Ja uzticams nodrošinātājs ir devis attālu MCP adresi, izvēlieties <strong>Add a custom app</strong>, ielīmējiet HTTPS URL laukā <strong>App address</strong> un atlasiet <strong>Add app</strong>.",
+      "Lietotnes ierakstā izvēlieties <strong>Connect for you</strong>, lai to izmantotu savās sarunās. Ja lietotne piedāvā <strong>Connect for a project or channel</strong>, izvēlieties to, lai iestatītu savienojumu šim projektam vai kanālam.",
+      "Pārskatiet savienojumu un pabeidziet nodrošinātāja pieteikšanos. Ja lietotne pieprasa atslēgu, izvēlieties <strong>Add the key</strong> un ievadiet to laukā <strong>API key or token</strong>. Nessie to glabā šifrētu un vairs neparāda.",
+      "Projekta vai kanāla savienojumam izmantojiet <strong>Agents with access</strong>, lai izvēlētos, kuri aģenti to var izmantot."
+    ]
+  },
+  "reconnectService": {
+    "title": "Labojiet vai atvienojiet pakalpojumu",
+    "items": [
+      "Ja nodrošinātāja logs tika bloķēts, savienojuma dialogā atlasiet <strong>Open sign-in ↗</strong>. Piesakieties ar kontu, kuru paredzējāt pievienot.",
+      "Ja savienojums norāda <strong>Needs reconnecting</strong>, atveriet to lietotnes lapā un atlasiet <strong>Reconnect</strong>. Pabeidziet nodrošinātāja pieteikšanos vai, ja tiek prasīts, ievadiet jaunu atslēgu.",
+      "Lai pārtrauktu turpmāku konta izmantošanu caur lietotni, atveriet savienojumu un izvēlieties <strong>Disconnect</strong>."
+    ]
+  },
   "outbound": {
     "heading": "MCP servera savienošana ar Nessie",
     "objects": {
@@ -20,7 +37,7 @@
         "<strong>Kataloga ieraksts</strong> ir servera definīcija — tā nosaukums, transports, autentifikācijas veids. To raksta vienreiz, un to var koplietot.",
         "<strong>Instance</strong> ir šis ieraksts, uzstādīts vienā darbības jomā ar akreditācijas datiem, kas tam piekļūst. Tā paša ieraksta uzstādīšana divām dažādām komandām rada divas instances."
       ],
-      "appStore": "Vairums cilvēku neskar nevienu no tiem tieši. Ieeja administrācijā ir lietotņu veikals adresē <code>/admin/apps</code>: tas pārlūko to pašu katalogu ar paslētu savienojuma informāciju, un <code>Savienot</code> uz saraksta ieraksta izveido instanci. Operatori, kam vajadzīgi neapstrādāti objekti, izmanto <code>/api/mcp/catalog</code> un <code>/api/mcp/instances</code>.",
+      "appStore": "Atveriet <strong>Apps</strong>, lai atrastu ierakstu un pārvaldītu savienojumus. Operatori var lasīt pamatierakstus un instances adresēs <code>/api/mcp/catalog</code> un <code>/api/mcp/instances</code>.",
       "discovery": "Ja servera vēl nav katalogā, <code>POST /api/mcp/discover</code> pieņem URL un atgriež to, ko serveris par sevi saka, un <code>POST /api/mcp/library/import</code> ieved ierakstu no publiskās serveru bibliotēkas. Pirmā palaišanas savienojumu var izveidot arī tieši no URL ar <code>POST /api/apps/custom</code>."
     },
     "transports": {
@@ -65,77 +82,6 @@
         "<strong>Politikas vārti</strong> nāk no politikas noteikumiem pārī <code>tool</code>/<code>invoke</code>. Noteikums, kas atļauj izsaukumu, var saturēt <code>requiresApproval</code>, un bez pārbaudīta apstiprinājuma novērtējums atgriež <code>APPROVAL_REQUIRED</code>, nevis izpildās. Noteikumus novērtē vispirms liegumi un kārto pēc darbības jomas."
       ],
       "gap": "Kura administrācijas ekrāns raksta <code>requiresApproval</code> politikas noteikumu rīkam — datu modelis un piespiešana abi ir vietā, bet mēs nevarējām apstiprināt ekrānu, kas šādu noteikumu raksta."
-    }
-  },
-  "inbound": {
-    "heading": "Ārēja aģenta savienošana ar Nessie",
-    "intro": "Otrs virziens. Nessie darbina pats savu MCP serveri adresē <code>POST /mcp</code>, pa straumējamo HTTP, un tas ir bezstāvokļa: katrs izsaukums nes savu akreditāciju un pats atrisina savu aktoru, tāpēc nav sesijas, kas piesaistītu klientu vienai replikai. ChatGPT, Claude, Claude Code, Codex vai aģents uz kāda klēpjdatora var strādāt ar jūsu dēļiem, dokumentiem un klientiem no jebkura rīka, ko šī persona jau lieto. Soli pa solim katrai lietotnei skatiet <connect>Savienot ChatGPT, Claude un citas MI lietotnes</connect>.",
-    "credential": {
-      "heading": "Kas patiesībā ir sapārota akreditācija",
-      "intro": "To jāsaprot pareizi, jo acīmredzamais mentālais modelis — API atslēga ar piešķirtām tiesībām — ir nepareizs.",
-      "notIdentity": "<strong>Sapārota akreditācija nekad nav identitāte.</strong> Tā nosauc cilvēku, un katrs rīka izsaukums darbojas kā šis cilvēks, pret tiem pašiem servisa funkcijām, ko izsauc HTTP maršruti. Aģents tādēļ nevar sasniegt neko, ko persona, kas to aizdeva, nevarētu sasniegt, nospiežot pogas. Darbības jomas vienmēr tikai sašaurina šo sasniedzamību; nav nevienas darbības jomas, kas to paplašinātu.",
-      "liveness": "Dzīvotspēja tiek pārlasīta katrā atsevišķā izsaukumā un nekad netiek uzticēta no marķiera: atsaukums, derīguma termiņš, lietotāja marķiera versija, viņa dalība organizācijā un pašreizējā loma. Pazemināšana, deaktivizēšana vai “izrakstīt mani visur” nonāk aģenta nākamajā izsaukumā, nevis pie akreditācijas derīguma termiņa beigām.",
-      "token": "Marķieris ir necaurspīdīgs, ar priedēkli <code>nag1_</code>, un glabāts tikai kā SHA-256 jaukājs. Savienojums, kas tiek atjaunots, ilgst līdz tā atsaukšanai vai līdz 90 dienām bez lietošanas; savienojums, kas netiek atjaunots, ilgst līdz apstiprinātāja pierakstīšanās beigām. Tas tiek noraidīts ar specifisku <code>403</code> jebkurā maršrutā, izņemot MCP galapunktu — ieskaitot, ka to uzrādot citur, nav daļējs panākums, ko mēģināt atkārtoti; tieši tas neļauj “es aizdevu aģentam savus dēļus” nozīmēt “es aizdevu tam savu kontu”."
-    },
-    "connect": {
-      "heading": "Divi veidi, kā savienoties",
-      "browser": "Lietotne, kas var atvērt pārlūkprogrammu — ChatGPT, Claude, Claude Code, Codex —, izmanto MCP autorizācijas profilu: OAuth 2.1 ar PKCE (S256), dinamisku klienta reģistrāciju adresē <code>POST /mcp/oauth/register</code>, atjaunošanas marķierus un resursu indikatorus. Lietotne nosūta personu uz <code>/settings/security</code>, tā izvēlas, ko tā drīkst darīt un kurām no savām komandām tā sasniedz, un pārlūkprogramma atgriežas lietotnē ar kodu. Tās piekļuves marķieris ilgst stundu, un katrs atjaunošanas marķieris darbojas tikai vienreiz; savienojums ilgst, līdz to atsauc vai 90 dienas neizmanto.",
-      "device": "Komandrindas aģents nekontrolē pārlūkprogrammu un nevar mitināt atzvanīšanas URL, tāpēc tas tā vietā savienojas ar ierīces autorizācijas piešķiršanu (RFC 8628).",
-      "steps": [
-        "Aģents izsauc <code>POST /mcp/auth/device</code> ar <code>clientName</code> un <code>scopes</code>, ko tas vēlas. Tas saņem atpakaļ <code>device_code</code>, īsu <code>user_code</code>, <code>verification_uri</code> un <code>verification_uri_complete</code> ar kodu jau vaicājumā, kā arī aptaujas <code>interval</code> un <code>expires_in</code>. Tas izdrukā URI.",
-        "Persona atver šo URI, pieteikusies, adresē <code>/settings/security</code>. Viņa redz, kurš aģents jautā, kura konta vārdā tas strādātu, līdz kuram laikam un tieši ko tas varētu darīt — un izvēlas <strong>Atļaut</strong> vai <strong>Neatļaut</strong>.",
-        "Aģents aptaujā <code>POST /mcp/auth/token</code> ar <code>deviceCode</code>, ievērojot <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> un <code>access_denied</code>. Veiksmes gadījumā tas saņem <code>{ access_token, token_type, scope, expires_at }</code>. Aģents, kas sācis ar <code>\"refresh\": true</code>, saņem arī <code>refresh_token</code> un <code>expires_in</code>, atjauno pa to pašu maršrutu un saglabā savienojumu, kamēr to izmanto."
-      ],
-      "humanStep": "Abos gadījumos ir cilvēka solis, jo akreditācija manto personas tiesības, tāpēc personai jāizvēlas tās aizdot. Nekas šeit neveido piekļuvi no nekā. Savienošanu var arī izslēgt visai organizācijai adresē <code>/admin/security?tab=programs</code>, un šī atbilde tiek pārbaudīta, kad kāds atļauj savienojumu, nevis kad aģents to sāk."
-    },
-    "discovery": {
-      "heading": "Atklāšana",
-      "chain": "Neautentificēts <code>POST /mcp</code> atbild ar <code>401</code> un galveni <code>WWW-Authenticate</code>, kas norāda uz <code>/.well-known/oauth-protected-resource</code> (RFC 9728), kas nosauc šo izcelsmi kā autorizācijas serveri; tā metadati adresē <code>/.well-known/oauth-authorization-server</code> (RFC 8414) nosauc reģistrācijas, autorizācijas, marķiera un atsaukšanas galapunktus. Šī ķēde ir viss, kas klientam vajadzīgs, kad tam ir adrese. Lai no domēna atrastu adresi, aģents lasa <code>/.well-known/ai-catalog.json</code>, kas nosauc servera karti adresē <code>/mcp/server-card</code> (MCP Server Cards, SEP-2127). Ierīces piešķiršanas galapunkti ir uzskaitīti aizsargātā resursa dokumentā zem <code>x-nessie-device-authorization</code>.",
-      "alias": "Izvietojums var atbildēt arī otrā, īsākā adresē: Nessie mākoņa <code>https://nessie.works/mcp</code> tiek pārsūtīts uz API, un klientam, kas ienāca šādi, šī adrese tiek atdota atpakaļ kā resurss, bet pieteikšanās paliek API. Pāradresācija nederētu, jo klients noraida metadatus, kas nosauc citu adresi, nekā tā, kuru tas saņēma. Operators uzskaita šīs izcelsmes <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
-    },
-    "scopes": {
-      "heading": "Darbības jomas un rīki",
-      "intro": "Pievienojiet komandu sadaļā Iestatījumi → Drošība → Nessie MCP. Visas manas komandas ietver arī komandas, kurām pievienosities vēlāk. <code>nessie_team_list</code> parāda komandas, bet <code>nessie_team_target</code> atgriež izvēlētās komandas adresi un <code>teamId</code>.",
-      "scopeHeader": "Darbības joma",
-      "reachesHeader": "Sasniedz",
-      "rows": {
-        "boardsRead": "Projektus, dēļus un uzdevumus, ar to komentāriem, failiem, etiķetēm, veidiem un kontrolsaraksti",
-        "boardsWrite": "Uzdevumu izveide, rediģēšana un pārvietošana un viss, kas tajos ir. Varat arī neatgriezeniski dzēst Nessie pieteikumu.",
-        "documentsRead": "Zināšanu telpas, dokumenti un spreadsheets. Pieprasiet projekta tabulas vai izklājlapas šūnu diapazonu.",
-        "documentsWrite": "To melnrakstu sagatavošana un rediģēšana, un lūgums publicēt vienu",
-        "clientsRead": "Klientu iesūtne, kontakti, kontaktu saraksti, jaunumu vēstules un kontaktveidlapas",
-        "clientsWrite": "Piezīmes, sarunu pārņemšana, piešķiršana un aizvēršana, kontaktu saraksti un jaunumu vēstuļu sagatavošana",
-        "clientsSend": "Viss, ko saņem klients: atbilde, pirmais e-pasts vai īsziņa. Nekad neatzīmēts, ja persona to neatzīmē",
-        "websiteTools": "Jūsu komandas reģistrētās tīmekļa vietnes lapas rīki, ko darbina mitināta pārlūkprogramma, kuru varat kontrolēt. Nekad neatzīmēts, ja persona to neatzīmē",
-        "agentsRead": "Aģenti, ko redzat, to iestatījumi un apakšaģenti, kuriem tie nodod darbu",
-        "agentsWrite": "Aģentu izveide, to norādījumu un modeļa līmeņa maiņa un apakšaģentu piešķiršana. Nekad netiek atzīmēts, ja persona to neatzīmē",
-        "calendarRead": "Jūsu komandas kalendārs, cik katrs cilvēks to rāda, laiki, kad cilvēki ir kopā brīvi, un jūsu pašu darba laiks un prombūtne",
-        "calendarWrite": "Jūsu pašu darba laiks, prombūtne un tas, ko jūsu komanda redz no jūsu kalendāra, kā arī sapulces ieplānošana jūsu kalendārā, kas nosūta uzaicinājumus viesiem. Nekad netiek atzīmēts, ja persona to neatzīmē"
-      },
-      "missingScope": "Izsaukums bez nepieciešamās darbības jomas atgriežas kā rīka rezultāts, kas nosauc darbības jomu, kas jāprasa, nevis kā transporta kļūda, tāpēc modelis var ziņot par noderīgu lietu, nevis mēģināt atkārtoti līdz sienai.",
-      "trackers": "Ārējiem izsekotājiem nav atsevišķas rīku saimes. Dēlis ir dēlis neatkarīgi no tā, vai tā uzdevumi radušies Nessie vai atspoguļoti no Linear, Jira, GitHub vai Trello, tāpēc viena rīku kopa aptver abus, un katrs uzdevums norāda, kas tas ir. Atšķiras rakstīšana: dēlis, kas atspoguļots no tikai lasāma avota, noraida rakstīšanu vārdos, aģentam sakot, ka uzdevumu pieder cita sistēma un ka atkārtošana nepalīdzēs."
-    },
-    "publishing": {
-      "heading": "Dokumenta publicēšana ir apstiprinājums, nekad darbības joma",
-      "rule": "Aģenti sagatavo melnrakstus; publicē persona. Šo noteikumu Nessie pašu aģentiem ievieš, pilnībā noraidot aģenta dalībnieku, bet sapārota akreditācija tiek atrisināta kā <em>persona</em>, tāpēc šis noraidījums to nevar notvert. Vārtiem jābūt citur.",
-      "approval": "Tāpēc <code>nessie_doc_publish</code> nepublicē. Tas atver <code>knowledge.page.publish</code> apstiprinājumu — to pašu, ko atver Nessie aģents — un atgriež <code>{ status: \"awaiting_approval\", approvalId }</code>. Aptaujājot atgriežas tas pats pieprasījums, nevis atver otru. Lēmums tiek pieņemts tā, kā tiek pieņemts jebkurš cits publicēšanas lēmums Nessie: cilvēka, par šo dokumentu, brīdī, kad tas pastāv.",
-      "noScope": "<strong>Apzināti nav publicēšanas darbības jomas.</strong> Tāda bija — atzīme savienošanas laikā, ka šis aģents drīkst publicēt —, un tā tika atsaukta. Tā vienreiz un deviņdesmit dienām izlēma jautājumu, ko produkts visur citur jautā katram dokumentam atsevišķi, un to izlēma pirms dokumenta pastāvēšanas, tāpēc persona, kas to atzīmēja, nevarēja zināt, ko tā apstiprina publicēt. <code>nessie_doc_publish</code> prasa <code>documents_write</code>, jo jautāt nav bez maksas — tas nolasa lapu un liek lēmumu kāda priekšā —, bet šī darbības joma nedod nekādas tiesības uz publicēšanu.",
-      "identities": "Pieprasījumā tiek ierakstītas divas identitātes, un atšķirība ir nesošā. <strong>Pieprasītājs ir akreditācija</strong>, nekad cilvēks, kura vārdā tā darbojas. <strong>Nepieciešamais apstiprinātājs ir šis cilvēks</strong>, un tikai viņš drīkst atbildēt. Ja pieprasījumā par pieprasītāju būtu nosaukta persona, noteikums, kas aptur kādu apstiprināt savu pašu pieprasījumu, diskvalificētu vienīgo personu, kam ir tiesības lemt."
-    },
-    "revoking": {
-      "heading": "Sapārotā redzēšana un atsaukšana",
-      "list": "Personas paši sapārotie aģenti ir uzskaitīti adresē <code>/settings/security</code>, ar etiķeti un atsaukšanas vadīklu katram. Īpašnieks vai organizācijas administrators redz katru akreditāciju organizācijā adresē <code>/admin/security?tab=programs</code> — kā katru sauc, ko tā drīkst darīt, vai tā ir aktīva un kura konta vārdā tā darbojas — un var atsaukt jebkuru no tām. Personīgais saraksts paliek tikai pašam: aktīvu akreditāciju saraksts ir saraksts ar kājas balstiem, nevis vispārīga lasāmviela.",
-      "audit": "Rakstījumi, kas veikti caur akreditāciju, tiek pierakstīti aizņemtajam cilvēkam un nes akreditācijas id revīzijas metadatos, tāpēc žurnāls var atšķirt personas paša rediģēšanu no tās, ko viņas aģents veica viņas vietā."
-    },
-    "gaps": {
-      "heading": "Kas vēl nav pieejams",
-      "intro": "Esam skaidri, jo starpība starp protokola iespējām un konkrēta servera iespējām ir vieta, kur dokumentācija parasti melo:",
-      "items": [
-        "Tērzēšana, kanāli, palaidumi un aģentu pārvaldība nav atklāti caur MCP.",
-        "Programma sagatavo jaunumu vēstuli, un persona to nosūta: nekas nenosūta, neieplāno vai nedzēš kampaņu, un pats e-pasts tiek rakstīts dizainerī.",
-        "Kontaktu saistīšana un apvienošana, CRM shēmas izmaiņas, importi un kanālu iestatīšana paliek personai pārlūkprogrammā.",
-        "Savienošanas slēdzis ir organizācijas līmeņa iestatījums. Komanda vai persona šodien nevar iestatīt komandas līmeņa vai personīgus pārrakstus."
-      ]
     }
   },
   "officialConnectors": {
@@ -397,6 +343,77 @@
     "stripeApi": {
       "heading": "Stripe",
       "body": "Lietotnēs atveriet Stripe un pievienojiet ierobežotu atslēgu. Lai to izveidotu pakalpojumā Stripe, atveriet <strong>Developers → API keys → Create secret key</strong>, izvēlieties <strong>Sharing with a third-party service</strong> un iestatiet tās tiesības. Nessie prasa apstiprināt katru izmaiņu, arī naudas atmaksu. Ar ražošanas vides atslēgu Nessie tikai lasa, tāpēc izmaiņām lietojiet testa vides atslēgu."
+    }
+  },
+  "inbound": {
+    "heading": "Ārēja aģenta savienošana ar Nessie",
+    "intro": "Otrs virziens. Nessie darbina pats savu MCP serveri adresē <code>POST /mcp</code>, pa straumējamo HTTP, un tas ir bezstāvokļa: katrs izsaukums nes savu akreditāciju un pats atrisina savu aktoru, tāpēc nav sesijas, kas piesaistītu klientu vienai replikai. ChatGPT, Claude, Claude Code, Codex vai aģents uz kāda klēpjdatora var strādāt ar jūsu dēļiem, dokumentiem un klientiem no jebkura rīka, ko šī persona jau lieto. Soli pa solim katrai lietotnei skatiet <connect>Savienot ChatGPT, Claude un citas MI lietotnes</connect>.",
+    "credential": {
+      "heading": "Kas patiesībā ir sapārota akreditācija",
+      "intro": "To jāsaprot pareizi, jo acīmredzamais mentālais modelis — API atslēga ar piešķirtām tiesībām — ir nepareizs.",
+      "notIdentity": "<strong>Sapārota akreditācija nekad nav identitāte.</strong> Tā nosauc cilvēku, un katrs rīka izsaukums darbojas kā šis cilvēks, pret tiem pašiem servisa funkcijām, ko izsauc HTTP maršruti. Aģents tādēļ nevar sasniegt neko, ko persona, kas to aizdeva, nevarētu sasniegt, nospiežot pogas. Darbības jomas vienmēr tikai sašaurina šo sasniedzamību; nav nevienas darbības jomas, kas to paplašinātu.",
+      "liveness": "Dzīvotspēja tiek pārlasīta katrā atsevišķā izsaukumā un nekad netiek uzticēta no marķiera: atsaukums, derīguma termiņš, lietotāja marķiera versija, viņa dalība organizācijā un pašreizējā loma. Pazemināšana, deaktivizēšana vai “izrakstīt mani visur” nonāk aģenta nākamajā izsaukumā, nevis pie akreditācijas derīguma termiņa beigām.",
+      "token": "Marķieris ir necaurspīdīgs, ar priedēkli <code>nag1_</code>, un glabāts tikai kā SHA-256 jaukājs. Savienojums, kas tiek atjaunots, ilgst līdz tā atsaukšanai vai līdz 90 dienām bez lietošanas; savienojums, kas netiek atjaunots, ilgst līdz apstiprinātāja pierakstīšanās beigām. Tas tiek noraidīts ar specifisku <code>403</code> jebkurā maršrutā, izņemot MCP galapunktu — ieskaitot, ka to uzrādot citur, nav daļējs panākums, ko mēģināt atkārtoti; tieši tas neļauj “es aizdevu aģentam savus dēļus” nozīmēt “es aizdevu tam savu kontu”."
+    },
+    "connect": {
+      "heading": "Divi veidi, kā savienoties",
+      "browser": "Lietotne, kas var atvērt pārlūkprogrammu — ChatGPT, Claude, Claude Code, Codex —, izmanto MCP autorizācijas profilu: OAuth 2.1 ar PKCE (S256), dinamisku klienta reģistrāciju adresē <code>POST /mcp/oauth/register</code>, atjaunošanas marķierus un resursu indikatorus. Lietotne nosūta personu uz <code>/settings/security</code>, tā izvēlas, ko tā drīkst darīt un kurām no savām komandām tā sasniedz, un pārlūkprogramma atgriežas lietotnē ar kodu. Tās piekļuves marķieris ilgst stundu, un katrs atjaunošanas marķieris darbojas tikai vienreiz; savienojums ilgst, līdz to atsauc vai 90 dienas neizmanto.",
+      "device": "Komandrindas aģents nekontrolē pārlūkprogrammu un nevar mitināt atzvanīšanas URL, tāpēc tas tā vietā savienojas ar ierīces autorizācijas piešķiršanu (RFC 8628).",
+      "steps": [
+        "Aģents izsauc <code>POST /mcp/auth/device</code> ar <code>clientName</code> un <code>scopes</code>, ko tas vēlas. Tas saņem atpakaļ <code>device_code</code>, īsu <code>user_code</code>, <code>verification_uri</code> un <code>verification_uri_complete</code> ar kodu jau vaicājumā, kā arī aptaujas <code>interval</code> un <code>expires_in</code>. Tas izdrukā URI.",
+        "Persona atver šo URI, pieteikusies, adresē <code>/settings/security</code>. Viņa redz, kurš aģents jautā, kura konta vārdā tas strādātu, līdz kuram laikam un tieši ko tas varētu darīt — un izvēlas <strong>Atļaut</strong> vai <strong>Neatļaut</strong>.",
+        "Aģents aptaujā <code>POST /mcp/auth/token</code> ar <code>deviceCode</code>, ievērojot <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> un <code>access_denied</code>. Veiksmes gadījumā tas saņem <code>{ access_token, token_type, scope, expires_at }</code>. Aģents, kas sācis ar <code>\"refresh\": true</code>, saņem arī <code>refresh_token</code> un <code>expires_in</code>, atjauno pa to pašu maršrutu un saglabā savienojumu, kamēr to izmanto."
+      ],
+      "humanStep": "Abos gadījumos ir cilvēka solis, jo akreditācija manto personas tiesības, tāpēc personai jāizvēlas tās aizdot. Nekas šeit neveido piekļuvi no nekā. Savienošanu var arī izslēgt visai organizācijai adresē <code>/admin/security?tab=programs</code>, un šī atbilde tiek pārbaudīta, kad kāds atļauj savienojumu, nevis kad aģents to sāk."
+    },
+    "discovery": {
+      "heading": "Atklāšana",
+      "chain": "Neautentificēts <code>POST /mcp</code> atbild ar <code>401</code> un galveni <code>WWW-Authenticate</code>, kas norāda uz <code>/.well-known/oauth-protected-resource</code> (RFC 9728), kas nosauc šo izcelsmi kā autorizācijas serveri; tā metadati adresē <code>/.well-known/oauth-authorization-server</code> (RFC 8414) nosauc reģistrācijas, autorizācijas, marķiera un atsaukšanas galapunktus. Šī ķēde ir viss, kas klientam vajadzīgs, kad tam ir adrese. Lai no domēna atrastu adresi, aģents lasa <code>/.well-known/ai-catalog.json</code>, kas nosauc servera karti adresē <code>/mcp/server-card</code> (MCP Server Cards, SEP-2127). Ierīces piešķiršanas galapunkti ir uzskaitīti aizsargātā resursa dokumentā zem <code>x-nessie-device-authorization</code>.",
+      "alias": "Izvietojums var atbildēt arī otrā, īsākā adresē: Nessie mākoņa <code>https://nessie.works/mcp</code> tiek pārsūtīts uz API, un klientam, kas ienāca šādi, šī adrese tiek atdota atpakaļ kā resurss, bet pieteikšanās paliek API. Pāradresācija nederētu, jo klients noraida metadatus, kas nosauc citu adresi, nekā tā, kuru tas saņēma. Operators uzskaita šīs izcelsmes <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
+    },
+    "scopes": {
+      "heading": "Darbības jomas un rīki",
+      "intro": "Izmantojiet <strong>Your settings › Security › Nessie MCP</strong>, lai pārskatītu programmas piekļuvi un pievienotu pašreizējo komandu. <strong>All my teams</strong> ietver komandas, kurām pievienosieties vēlāk. Izmantojiet <code>nessie_team_list</code>, lai redzētu pievienotās komandas, un <code>nessie_team_target</code>, lai atrastu komandu.",
+      "scopeHeader": "Darbības joma",
+      "reachesHeader": "Sasniedz",
+      "rows": {
+        "boardsRead": "Projektus, dēļus un uzdevumus, ar to komentāriem, failiem, etiķetēm, veidiem un kontrolsaraksti",
+        "boardsWrite": "Uzdevumu izveide, rediģēšana un pārvietošana un viss, kas tajos ir. Varat arī neatgriezeniski dzēst Nessie pieteikumu.",
+        "documentsRead": "Zināšanu telpas, dokumenti un spreadsheets. Pieprasiet projekta tabulas vai izklājlapas šūnu diapazonu.",
+        "documentsWrite": "To melnrakstu sagatavošana un rediģēšana, un lūgums publicēt vienu",
+        "clientsRead": "Klientu iesūtne, kontakti, kontaktu saraksti, jaunumu vēstules un kontaktveidlapas",
+        "clientsWrite": "Piezīmes, sarunu pārņemšana, piešķiršana un aizvēršana, kontaktu saraksti un jaunumu vēstuļu sagatavošana",
+        "clientsSend": "Viss, ko saņem klients: atbilde, pirmais e-pasts vai īsziņa. Nekad neatzīmēts, ja persona to neatzīmē",
+        "websiteTools": "Jūsu komandas reģistrētās tīmekļa vietnes lapas rīki, ko darbina mitināta pārlūkprogramma, kuru varat kontrolēt. Nekad neatzīmēts, ja persona to neatzīmē",
+        "agentsRead": "Aģenti, ko redzat, to iestatījumi un apakšaģenti, kuriem tie nodod darbu",
+        "agentsWrite": "Aģentu izveide, to norādījumu un modeļa līmeņa maiņa un apakšaģentu piešķiršana. Nekad netiek atzīmēts, ja persona to neatzīmē",
+        "calendarRead": "Jūsu komandas kalendārs, cik katrs cilvēks to rāda, laiki, kad cilvēki ir kopā brīvi, un jūsu pašu darba laiks un prombūtne",
+        "calendarWrite": "Jūsu pašu darba laiks, prombūtne un tas, ko jūsu komanda redz no jūsu kalendāra, kā arī sapulces ieplānošana jūsu kalendārā, kas nosūta uzaicinājumus viesiem. Nekad netiek atzīmēts, ja persona to neatzīmē"
+      },
+      "missingScope": "Izsaukums bez nepieciešamās darbības jomas atgriežas kā rīka rezultāts, kas nosauc darbības jomu, kas jāprasa, nevis kā transporta kļūda, tāpēc modelis var ziņot par noderīgu lietu, nevis mēģināt atkārtoti līdz sienai.",
+      "trackers": "Ārējiem izsekotājiem nav atsevišķas rīku saimes. Dēlis ir dēlis neatkarīgi no tā, vai tā uzdevumi radušies Nessie vai atspoguļoti no Linear, Jira, GitHub vai Trello, tāpēc viena rīku kopa aptver abus, un katrs uzdevums norāda, kas tas ir. Atšķiras rakstīšana: dēlis, kas atspoguļots no tikai lasāma avota, noraida rakstīšanu vārdos, aģentam sakot, ka uzdevumu pieder cita sistēma un ka atkārtošana nepalīdzēs."
+    },
+    "publishing": {
+      "heading": "Dokumenta publicēšana ir apstiprinājums, nekad darbības joma",
+      "rule": "Aģenti sagatavo melnrakstus; publicē persona. Šo noteikumu Nessie pašu aģentiem ievieš, pilnībā noraidot aģenta dalībnieku, bet sapārota akreditācija tiek atrisināta kā <em>persona</em>, tāpēc šis noraidījums to nevar notvert. Vārtiem jābūt citur.",
+      "approval": "Tāpēc <code>nessie_doc_publish</code> nepublicē. Tas atver <code>knowledge.page.publish</code> apstiprinājumu — to pašu, ko atver Nessie aģents — un atgriež <code>{ status: \"awaiting_approval\", approvalId }</code>. Aptaujājot atgriežas tas pats pieprasījums, nevis atver otru. Lēmums tiek pieņemts tā, kā tiek pieņemts jebkurš cits publicēšanas lēmums Nessie: cilvēka, par šo dokumentu, brīdī, kad tas pastāv.",
+      "noScope": "<strong>Apzināti nav publicēšanas darbības jomas.</strong> Tāda bija — atzīme savienošanas laikā, ka šis aģents drīkst publicēt —, un tā tika atsaukta. Tā vienreiz un deviņdesmit dienām izlēma jautājumu, ko produkts visur citur jautā katram dokumentam atsevišķi, un to izlēma pirms dokumenta pastāvēšanas, tāpēc persona, kas to atzīmēja, nevarēja zināt, ko tā apstiprina publicēt. <code>nessie_doc_publish</code> prasa <code>documents_write</code>, jo jautāt nav bez maksas — tas nolasa lapu un liek lēmumu kāda priekšā —, bet šī darbības joma nedod nekādas tiesības uz publicēšanu.",
+      "identities": "Pieprasījumā tiek ierakstītas divas identitātes, un atšķirība ir nesošā. <strong>Pieprasītājs ir akreditācija</strong>, nekad cilvēks, kura vārdā tā darbojas. <strong>Nepieciešamais apstiprinātājs ir šis cilvēks</strong>, un tikai viņš drīkst atbildēt. Ja pieprasījumā par pieprasītāju būtu nosaukta persona, noteikums, kas aptur kādu apstiprināt savu pašu pieprasījumu, diskvalificētu vienīgo personu, kam ir tiesības lemt."
+    },
+    "revoking": {
+      "heading": "Sapārotā redzēšana un atsaukšana",
+      "list": "Atveriet <strong>Your settings › Security › Nessie MCP</strong>, lai skatītu un atsauktu savus savienojumus. Organizācijas īpašnieki un administratori organizācijas savienojumus var skatīt un atsaukt sadaļā <strong>Admin › Security › Nessie MCP</strong>.",
+      "audit": "Rakstījumi, kas veikti caur akreditāciju, tiek pierakstīti aizņemtajam cilvēkam un nes akreditācijas id revīzijas metadatos, tāpēc žurnāls var atšķirt personas paša rediģēšanu no tās, ko viņas aģents veica viņas vietā."
+    },
+    "gaps": {
+      "heading": "Kas vēl nav pieejams",
+      "intro": "Esam skaidri, jo starpība starp protokola iespējām un konkrēta servera iespējām ir vieta, kur dokumentācija parasti melo:",
+      "items": [
+        "Izmantojiet pašu Nessie, lai pārvaldītu kanālus un to iestatījumus.",
+        "Programma sagatavo jaunumu vēstuli, un persona to nosūta: nekas nenosūta, neieplāno vai nedzēš kampaņu, un pats e-pasts tiek rakstīts dizainerī.",
+        "Kontaktu saistīšana un apvienošana, CRM shēmas izmaiņas, importi un kanālu iestatīšana paliek personai pārlūkprogrammā.",
+        "Savienošanas slēdzis ir organizācijas līmeņa iestatījums. Komanda vai persona šodien nevar iestatīt komandas līmeņa vai personīgus pārrakstus."
+      ]
     }
   }
 }

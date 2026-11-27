@@ -69,7 +69,6 @@
     "after": [
       "Išdėstymas išsaugomas kiekvieno tempimo ar dydžio keitimo pabaigoje: eilutė po antrašte rodo <strong>Saugoma…</strong>, tada <strong>Išsaugota</strong>. <strong>Atlikta</strong> tik išeina iš redagavimo, todėl nėra ko išsaugoti ar atmesti. Jei kas nors kitas pakeitė skydelį, kol jūs jį tvarkėte, eilutėje rodoma <strong>Ką tik atnaujino kažkas kitas</strong>, ir skydelis įkeliamas iš naujo su jų pakeitimu.",
       "Skydelis saugo atskirą išdėstymą plačiam, vidutiniam ir telefono pločio ekranui. Tvarkote tą, kurį žiūrite.",
-      "<strong>Istorija</strong> atveria <strong>Versijas</strong> — skydelio pakeitimų sąrašą: kada padarytas kiekvienas, kas pasikeitė ir ar tai padarė agentas. Vienas perstatymo seansas skaičiuojamas kaip viena versija. Sąrašas yra įrašas; grįžti į ankstesnę versiją jame valdiklio nėra.",
       "Skydelis, atidarytas šalia pokalbio, tvarkomas taip pat, su <strong>Redaguoti išdėstymą</strong> ir <strong>Atlikta</strong>."
     ]
   },
@@ -141,8 +140,7 @@
       "Skydelis priklauso vienam projektui. Projekto nariai ir organizacijos savininkai bei administratoriai gali jį atverti ir atidaryti jo pokalbį. Niekas kitoje komandoje jo nemato.",
       "Skydelį keisti gali tas, kas jį sukūrė, ir organizacijos savininkai bei administratoriai.",
       "Projektui archyvavus, jo skydeliai vis dar skaitomi, bet niekas jų negali redaguoti, ir jie išlaiko turėtus duomenis, kol projektas neatkuriamas.",
-      "Skydelis sudarytas tik iš aštuonių valdiklių tipų. Jis negali vykdyti pasirinkto kodo, įkelti kitos svetainės savo viduje ar pats pasirinkti savo spalvų ir stiliaus; spalvos ateina iš Nessie savo rinkinio.",
-      "Norėdami ištrinti skydelį, pasirinkite <strong>Redaguoti</strong>, tada <strong>Ištrinti skydelį</strong>, ir patvirtinkite. Tai visam laikui ištrina skydelį, jo bendrą pokalbį ir jo planuotus atnaujinimus. Mygtukas rodomas tik tiems, kam leista jį ištrinti."
+      "Skydelis sudarytas tik iš aštuonių valdiklių tipų. Jis negali vykdyti pasirinkto kodo, įkelti kitos svetainės savo viduje ar pats pasirinkti savo spalvų ir stiliaus; spalvos ateina iš Nessie savo rinkinio."
     ]
   },
   "figures": {
@@ -154,5 +152,25 @@
       "alt": "Tas pats Patikimumo skydelis telefone vienoje skiltyje: pastaba, tada skaičių kortelės klaidų įvykiams ir avarijoms, kiekviena su tendencijos linija, ir atviroms problemoms bei leidimams su klaidomis.",
       "caption": "Telefone valdikliai sudedami į vieną skiltį."
     }
+  },
+  "versions": {
+    "title": "Patikrinkite, kas pasikeitė skydelyje",
+    "steps": [
+      "Atidarykite skydelį ir pasirinkite <strong>Istorija</strong>.",
+      "Skiltyje <strong>Versijos</strong> patikrinkite, kada skydelis pakeistas, kas pasikeitė ir ar pakeitimą atliko agentas."
+    ],
+    "after": [
+      "Vienas valdiklių perkėlimo ar dydžio keitimo seansas rodomas kaip viena versija. Norėdami dar kartą pakeisti išdėstymą, naudokite <strong>Redaguoti</strong>."
+    ]
+  },
+  "deleteDashboard": {
+    "title": "Ištrinkite skydelį",
+    "steps": [
+      "Atidarykite skydelį ir pasirinkite <strong>Redaguoti</strong>.",
+      "Pasirinkite <strong>Ištrinti skydelį</strong> ir patvirtinkite."
+    ],
+    "after": [
+      "Šį veiksmą mato tik žmonės, turintys leidimą ištrinti skydelį. Ištrynus visam laikui pašalinamas skydelis, jo bendras pokalbis ir suplanuotos naujienos."
+    ]
   }
 }

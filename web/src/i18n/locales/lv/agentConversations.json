@@ -28,7 +28,7 @@
     "steps": [
       "Atveriet aģentu no izvēlnes vai nospiediet <strong>Atvērt sarunu</strong> tā lapā.",
       "Aģenta atvēršanas lapā ir ziņojuma lauks. Uzrakstiet, kas nepieciešams, kā kolēģim, un, ja noder, pievienojiet failus. Datorā varat sākt rakstīt, tiklīdz lapa ir atvērta; tālrunī lauks atrodas ekrāna apakšā. iPhone pārlūkā Safari pieskarieties ziņas laukam, lai atvērtu tastatūru. Lapas tālummaiņas līmenis nemainās.",
-      "Nosūtiet to. Tādējādi sākas jauna saruna, kuras pirmā ziņa ir jūsu, un saruna tiek atvērta. Katra saruna saglabā savu kontekstu, tāpēc jaunu tematu labāk sākt tieši šādi.",
+      "Nosūtiet ziņu, lai sāktu sarunu. Sāciet jaunu sarunu, kad maināt tēmu. Lai turpinātu ar to pašu kontekstu, atkārtoti atveriet iepriekšējo sarunu un pieminiet ziņu vai failu, ko aģentam jāizmanto.",
       "Vai nospiediet jautājumu zem <strong>Mēģiniet jautāt</strong>, lai to nosūtītu kā pirmo ziņu. Līdz brīdim, kad esat runājis ar aģentu, tas piedāvā vienu jautājumu; pēc tam — trīs, kas ņemti no jūsu pēdējām sarunām ar to.",
       "Lai turpinātu iepriekšēju tematu, sarakstā izvēlieties tā sarunu. Sarakstā <strong>Jauna saruna</strong> atver tukšu sarunu.",
       "Aģents atbild sarunā. Tā statuss redzams sarakstā blakus katrai sarunai."
@@ -72,20 +72,13 @@
       "Ziņām no webhook ir etiķete <strong>webhook</strong>, tās nevienu nepiemin un nepalaiž nevienu aģentu. Aģents, kuram par tādu ziņu jautā, to lasa kā informāciju no rīka, nekad kā norādījumu."
     ]
   },
-  "direct": {
-    "title": "Runājiet ar kopīgu aģentu divatā",
-    "intro": "Jūsu pašu saruna ar kopīgu aģentu, ko atver <strong>Atvērt sarunu</strong> tā lapā, ir privāta jums. Tur aģents drīkst izmantot to, ko varētu izmantot jūs paši, ja viss privātais, ko tas tur izlasīja, nācis no jums.",
+  "participants": {
+    "title": "Pārvaldiet sarunas dalībniekus un saņemtos brīdinājumus",
     "items": [
-      "<strong>Izpēte.</strong> Tas var sākt izpēti pēc tā, ko uzrakstījāt, ja tam atļauts veikt izpēti. Pārskatu var lasīt tikai cilvēki, kam atļauts lasīt to, uz ko izpēte balstīta.",
-      "<strong>Klientu ieraksti.</strong> Ja tam atļauts izmantot klientu ierakstus, tas tos lasa kā jūs un var jums saglabāt ieraksta novērošanu. Ierakstu tas maina tikai tad, kad lūdzāt tieši šo izmaiņu.",
-      "<strong>Dokumenti, uzdevumi un nākamie soļi.</strong> Kad lūdzat tieši to, tas var komentēt dokumentu, izveidot vai atjaunināt uzdevumu, pievienot klienta nākamo soli vai sagatavot ziņas Izejošajās ziņās."
-    ],
-    "notes": [
-      "Tas, ko aģents tur raksta, ir jūsu, kamēr to nekopīgojat. Melnrakstu vai pārskatu, kas izveidots no jūsu sarunas, varat lasīt jūs, nevis pārējā komanda.",
-      "No turienes tas nesūta e-pastu. Nosūtiet to paši vai palūdziet aģentam projekta sarunā.",
-      "No turienes tas neizmanto komandas pārlūkprogrammu.",
-      "Grafiks, ko tas tur izveido, ziņo atpakaļ tajā sarunā.",
-      "Privātā kanālā vai grupas sarunā izpildē var būt cita cilvēka privāti vārdi. Tad aģents tos paturēs tur, kur tie rakstīti, un iepriekšminētais neattiecas."
+      "Kanālā atveriet <strong>Details</strong> → <strong>People</strong>, lai redzētu, kas piedalās sarunā. Ja varat pārvaldīt kanālu, izvēlieties <strong>Add people</strong> un atlasiet komandas biedru. Lai kādu noņemtu, pie viņa vārda izmantojiet <strong>Remove from channel</strong>.",
+      "Lai mainītu, kuri aģenti var atbildēt, organizācijas īpašnieks vai administrators atver <strong>Details</strong> → <strong>Agents</strong>. Tiešās ziņas dalībnieki nemainās. Ja diskusijā jāiesaista vairāk cilvēku, sāciet kanālu.",
+      "Lai apklusinātu aktīvu sarunu, atveriet <strong>Details</strong> → <strong>Notifications</strong> un ieslēdziet <strong>Mute this conversation</strong>. Jūsu pieminējumi joprojām parādīsies brīdinājumos.",
+      "Lai sarunai piešķirtu nosaukumu, ko vēlāk varat atrast, tās galvenē izvēlieties <strong>Rename</strong>. Tas pieejams sarunas sāktājam un cilvēkiem, kuri var pārvaldīt tās kanālu. Lai pārdēvētu pašu kanālu, atveriet <strong>Details</strong> → <strong>General</strong>."
     ]
   },
   "direct": {
@@ -103,12 +96,23 @@
       "Grafiks, ko tas tur izveido, ziņo atpakaļ tajā sarunā.",
       "Privātā kanālā vai grupas sarunā izpildē var būt cita cilvēka privāti vārdi. Tad aģents tos paturēs tur, kur tie rakstīti, un iepriekšminētais neattiecas."
     ]
+  },
+  "handoffs": {
+    "title": "Turpiniet ar speciālistu",
+    "text": "Kad aģents nodod pieprasījumu tālāk, zem tā atbildes meklējiet speciālista vārdu un <strong>Continue there</strong>. Atveriet šo saiti, lai turpinātu sarunu ar speciālistu. Tur nosūtiet jebkādu papildu informāciju, kas speciālistam nepieciešama."
   },
   "watch": {
     "title": "Vērojiet, kā tas strādā",
     "text": "Kamēr aģents strādā, sarunas beigās redzams burbulis ar tā nosaukumu un pēdējo domu. Atlasiet to, lai atvērtu domāšanas procesu: katru soli, rīku un līdzšinējo rezultātu. Aģenta lapā to pašu redzat sadaļā <strong>Aktivitāte</strong> → <strong>Tieši tagad</strong>.",
     "figureAlt": "Divi aģenti darbā: katrs burbulis rāda aģenta nosaukumu, tā pēdējo domu un pauzes un apturēšanas pogas",
     "figureCaption": "Strādājoša aģenta burbulis ar pauzi un apturēšanu."
+  },
+  "progress": {
+    "title": "Sekojiet darbam, kas sastāv no vairākiem soļiem",
+    "items": [
+      "Darbam, ko aģentam jāturpina vairākās izpildēs, ziņas laukā izvēlieties <strong>Set goal</strong>. Aprakstiet, kas skaitītos pabeigts, un nosūtiet ziņu. Mērķa kartīte rāda tā stāvokli un, ja pieejams, piedāvā <strong>Pause</strong>, <strong>Resume</strong> vai <strong>Stop</strong>. Ja prasības mainās, nosūtiet papildu ziņu tajā pašā sarunā.",
+      "Kad aģents publicē veicamo darbu kartīti, izlasiet pabeigto soļu skaitu un izvērsiet atlikušos soļus, lai redzētu, kas vēl jādara. Kartīte tiek atjaunināta, aģentam virzoties cauri uzdevumam."
+    ]
   },
   "steer": {
     "title": "Mainiet virzienu, kamēr tas strādā",
@@ -135,9 +139,9 @@
     "title": "Atbildiet uz to, ko tas jautā",
     "intro": "Pirms darbības, kurai nepieciešama persona, aģents apstājas un sarunā, kurā strādā, ievieto kartīti. Kartītē ir teikts, ko tas vēlas darīt un kāpēc.",
     "steps": [
-      "Izlasiet kartīti. <strong>Rādīt detaļas</strong> atver visu e-pastu, komentāru vai izmaiņu, ko tas vēlas veikt.",
+      "Izlasiet kartīti. Ja pieejams, izmantojiet <strong>Show the details</strong>, lai pārbaudītu, ko aģents vēlas darīt. Ja tas lūdz publicēt biļetes komentāru ar ekrānuzņēmumiem, pirms apstiprināšanas pārbaudiet komentāru un attēlus.",
       "Nospiediet <strong>Apstiprināt</strong> vai e-pastam <strong>Sūtīt</strong>, lai ļautu tam turpināt. Aģents turpina tur, kur apstājās.",
-      "Nospiediet <strong>Atcelt</strong>, lai noraidītu. Aģents šo darbību neveic."
+      "Nospiediet <strong>Cancel</strong>, lai noraidītu ierosināto darbību. Ja vēlaties citu izmaiņu, izskaidrojiet to sarunā, lai aģents varētu sagatavot jaunu priekšlikumu."
     ],
     "notes": [
       "Uz katru kartīti atbild vienreiz. Kartīte, uz kuru neviens neatbild, beidzas, un nekas nenotiek.",
@@ -179,6 +183,14 @@
       "Kad aģents nevar kaut ko atvērt, jo tam vajadzīgs konts, piemēram, saiti uz failu privātā repozitorijā, tas piedāvā savienojumu kartītē. Izvēlieties lietotni un pierakstieties tieši kartītē; to varat izmantot tikai jūs. Ja jūsu pieprasījumam šis savienojums ir vajadzīgs, aģents turpina, tiklīdz tas darbojas.",
       "Kartītē tiek ieteiktas Nessie izveidotas vai pārskatītas lietotnes, jūsu organizācijas pašas lietotnes un lietotnes, kuras jau esat savienojis. Lietotne, ko Nessie nav pārskatījusi, tiek ieteikta tikai tad, ja to publicē pats pakalpojuma veidotājs, un aģents jums pasaka, ka Nessie to nav pārskatījusi.",
       "Gmail, Google Calendar, Google Meet un Outlook Mail ir arī sadaļā <strong>Lietotnes</strong>, un aģents tās var ieteikt šajā kartītē. <strong>Savienot</strong> atver Nessie lapu Google Workspace vai Microsoft 365, kur jūs pierakstāties. Pēc konta pievienošanas lietotne Nessie atgriež jūs sarunā, no kuras sākāt. Aģents pa to laiku negaida: pasakiet tam, kad konts ir savienots, un tas turpina."
+    ]
+  },
+  "sendFiles": {
+    "title": "Sūtiet un atveriet failus tērzēšanā",
+    "steps": [
+      "Ziņas laukā izvēlieties <strong>Attach files</strong> vai ievelciet failus sarunā. Uzrakstiet, kas aģentam ar tiem jādara, un nosūtiet ziņu. Lai pirms nosūtīšanas failu noņemtu, blakus tam izmantojiet <strong>Remove</strong>.",
+      "Lai atvērtu kāda nosūtītu failu, ziņā atlasiet tā nosaukumu. Izmantojiet <strong>Download</strong>, lai saglabātu kopiju, vai <strong>Save to Docs</strong>, lai izvēlētos mapi, kurā varat rakstīt. Aizveriet priekšskatījumu, lai atgrieztos pie ziņas.",
+      "Ja Nessie nevarēja apstiprināt piegādi, sākotnējā mēģinājumā izvēlieties <strong>Retry sending this message</strong>. Tas pārbauda to pašu nosūtīšanu un saglabā tās pielikumus kopā."
     ]
   },
   "files": {

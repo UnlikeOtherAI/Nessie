@@ -11,6 +11,23 @@
       "<strong>Spre interior.</strong> Nessie este și un <em>server</em> MCP. Un agent care rulează în altă parte — Claude Code sau Codex pe calculatorul unui dezvoltator — poate apela în panourile și documentele dvs. Acel endpoint este <code>POST /mcp</code>, în afara lui <code>/api</code> intenționat, astfel încât cele două sensuri opuse să nu fie separate doar printr-un segment de cale."
     ]
   },
+  "connectService": {
+    "title": "Conectați un serviciu în Aplicații",
+    "steps": [
+      "Deschideți <strong>Apps › Magazin public</strong> și căutați serviciul. Dacă un furnizor în care aveți încredere a furnizat o adresă MCP la distanță, alegeți <strong>Adăugați o aplicație personalizată</strong>, inserați adresa URL HTTPS în <strong>Adresa aplicației</strong> și selectați <strong>Adăugați aplicație</strong>.",
+      "Pe lista aplicației, alegeți <strong>Connect pentru you</strong> pentru a o utiliza în propriile conversații. Dacă aplicația oferă <strong>Connect pentru un proiect sau canal</strong>, alegeți-o pentru a configura o conexiune pentru acel proiect sau canal.",
+      "Examinați conexiunea și finalizați autentificarea furnizorului. Dacă aplicația solicită o cheie, alegeți <strong>Adăugați cheia</strong> și introduceți-o în cheia <strong>API sau token</strong>. Nessie îl stochează criptat și nu îl afișează din nou.",
+      "Pentru un proiect sau o conexiune la canal, utilizați <strong>Agents cu access</strong> pentru a alege ce agenți îl pot folosi."
+    ]
+  },
+  "reconnectService": {
+    "title": "Reparați sau deconectați un service",
+    "items": [
+      "Dacă fereastra furnizorului a fost blocată, selectați <strong>Open login ↗</strong> în dialogul de conectare. Conectați-vă cu contul la care ați vrut să vă conectați.",
+      "Dacă conexiunea spune <strong>Necesită reconectare</strong>, deschideți-o pe pagina aplicației și selectați <strong>Reconnect</strong>. Finalizați conectarea furnizorului sau furnizați o cheie nouă dacă vi se solicită.",
+      "Pentru a opri utilizarea viitoare a contului prin intermediul aplicației, deschideți conexiunea și alegeți <strong>Disconnect</strong>."
+    ]
+  },
   "outbound": {
     "heading": "Conectarea unui server MCP la Nessie",
     "objects": {
@@ -20,7 +37,7 @@
         "O <strong>intrare de catalog</strong> este definiția unui server — numele, transportul și modul în care se autentifică. Se scrie o singură dată și poate fi partajată.",
         "O <strong>instanță</strong> este acea intrare instalată la un anumit domeniu, cu credențialele care ajung la ea. Instalarea aceleiași intrări pentru două echipe diferite produce două instanțe."
       ],
-      "appStore": "Majoritatea oamenilor nu ating niciuna direct. Punctul de intrare din administrare este magazinul de aplicații de la <code>/admin/apps</code>: el răsfoiește același catalog, cu detaliile conexiunii ascunse, iar <code>Conectați</code> de pe un anunț creează o instanță. Operatorii care vor obiectele brute folosesc <code>/api/mcp/catalog</code> și <code>/api/mcp/instances</code>.",
+      "appStore": "Deschideți <strong>Apps</strong> pentru a găsi o listă și a gestiona conexiunile acesteia. Operatorii pot citi intrările și instanțele de bază la <code>/api/mcp/catalog</code> și <code>/api/mcp/instances</code>.",
       "discovery": "Dacă un server nu este încă în catalog, <code>POST /api/mcp/discover</code> primește o adresă URL și citește înapoi ce spune serverul despre el însuși, iar <code>POST /api/mcp/library/import</code> preia o intrare din biblioteca publică de servere. O conexiune de prima pornire poate fi creată direct dintr-un URL și cu <code>POST /api/apps/custom</code>."
     },
     "transports": {
@@ -65,77 +82,6 @@
         "<strong>Porțile de politică</strong> vin din regulile de politică de pe perechea <code>tool</code>/<code>invoke</code>. O regulă care permite o invocare poate avea <code>requiresApproval</code>, iar fără o aprobare verificată evaluarea returnează <code>APPROVAL_REQUIRED</code> în loc să ruleze. Regulile se evaluează întâi refuzul și sunt ordonate după domeniu."
       ],
       "gap": "Ce ecran de administrare scrie o regulă de politică <code>requiresApproval</code> pentru un instrument — modelul de date și aplicarea există amândouă, dar nu am putut confirma ecranul care scrie o asemenea regulă."
-    }
-  },
-  "inbound": {
-    "heading": "Conectarea unui agent din exterior la Nessie",
-    "intro": "Cealaltă direcție. Nessie rulează propriul server MCP la <code>POST /mcp</code>, prin streamable HTTP, și este fără stare: fiecare apel își poartă propria credențială și își rezolvă propriul actor, deci nu există o sesiune de legat un client de o anumită replică. ChatGPT, Claude, Claude Code, Codex sau un agent de pe laptopul cuiva pot lucra pe panourile, documentele și clienții dvs. din interiorul oricărui instrument pe care îl folosește deja persoana respectivă. Pasul cu pas pentru fiecare aplicație este la <connect>Conectați ChatGPT, Claude și alte aplicații AI</connect>.",
-    "credential": {
-      "heading": "Ce este de fapt o credențială asociată",
-      "intro": "Aici trebuie înțeles corect, pentru că modelul mental evident — o cheie API cu permisiuni atașate — este cel greșit.",
-      "notIdentity": "<strong>O credențială asociată nu este niciodată o identitate.</strong> Ea numește un om, iar fiecare apel de instrument rulează ca acel om, împotriva acelorași funcții de serviciu pe care le apelează rutele HTTP. Un agent nu poate ajunge deci la nimic la care persoana care i-a împrumutat-o nu ar putea ajunge făcând clic. Domeniile doar îi restrâng ajunsul; nu există niciun domeniu care să-l lărgească.",
-      "liveness": "Starea de viață este recitită la fiecare apel, niciodată luată din token: revocarea, expirarea, versiunea de token a utilizatorului, apartenența sa la organizație și rolul său actual. O retrogradare, o dezactivare sau o „deconectează-mă peste tot” se aplică la următorul apel al agentului, nu la expirarea credențialei.",
-      "token": "Tokenul este opac, cu prefixul <code>nag1_</code>, păstrat doar ca hash SHA-256. O conexiune care se reîmprospătează durează până este revocată sau până nu este folosită 90 de zile; una care nu se reîmprospătează durează până la încheierea autentificării aprobatorului. Este refuzat cu un <code>403</code> specific pe orice rută în afara endpoint-ului MCP — prezentarea lui în altă parte nu este un succes parțial de reîncercat, ceea ce împiedică „am împrumutat unui agent panourile mele” să însemne „i-am împrumutat contul meu”."
-    },
-    "connect": {
-      "heading": "Două moduri de a vă conecta",
-      "browser": "O aplicație care poate deschide un browser — ChatGPT, Claude, Claude Code, Codex — folosește profilul de autorizare MCP: OAuth 2.1 cu PKCE (S256), înregistrare dinamică a clientului la <code>POST /mcp/oauth/register</code>, tokenuri de reîmprospătare și indicatori de resursă. Aplicația trimite persoana la <code>/settings/security</code>, aceasta alege ce poate face și care dintre echipele sale ajunge, iar browserul se întoarce în aplicație cu un cod. Tokenul său de acces durează o oră și este reîmprospătat, iar fiecare token de reîmprospătare funcționează o singură dată; conexiunea durează până o revocați sau până nu este folosită 90 de zile.",
-      "device": "Un agent din linia de comandă nu controlează niciun browser și nu poate găzdui un URL de callback, deci se asociază în schimb cu acordarea prin cod de dispozitiv (RFC 8628).",
-      "steps": [
-        "Agentul apelează <code>POST /mcp/auth/device</code> cu un <code>clientName</code> și <code>scopes</code> pe care le dorește. Primește înapoi un <code>device_code</code>, un <code>user_code</code> scurt, un <code>verification_uri</code> și un <code>verification_uri_complete</code> cu codul deja în interogare, plus <code>interval</code> pentru sondare și un <code>expires_in</code>. Afișează URI-ul.",
-        "O persoană deschide acel URI autentificată, la <code>/settings/security</code>. Vede ce agent întreabă, în al cui cont ar lucra, până când, și exact ce ar putea face — și alege <strong>Permite</strong> sau <strong>Don’t allow</strong>.",
-        "Agentul sondează <code>POST /mcp/auth/token</code> cu <code>deviceCode</code>, respectând <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> și <code>access_denied</code>. La succes primește <code>{ access_token, token_type, scope, expires_at }</code>. Un agent care a pornit cu <code>\"refresh\": true</code> primește și <code>refresh_token</code> și <code>expires_in</code>, se reîmprospătează pe aceeași rută și își păstrează conexiunea câtă vreme este folosit."
-      ],
-      "humanStep": "În ambele cazuri există un pas uman, pentru că o credențială moștenește drepturile unei persoane, deci o persoană trebuie să aleagă să le împrumute. Nimic de aici nu creează acces din nimic. Conectarea poate fi oprită și pentru o întreagă organizație la <code>/admin/security?tab=programs</code>, iar acest răspuns este verificat când cineva permite o conexiune, nu când un agent pornește una."
-    },
-    "discovery": {
-      "heading": "Descoperirea",
-      "chain": "Un <code>POST /mcp</code> neautentificat răspunde cu <code>401</code> și un antet <code>WWW-Authenticate</code> care indică <code>/.well-known/oauth-protected-resource</code> (RFC 9728), care numește această origine drept server de autorizare; metadatele sale de la <code>/.well-known/oauth-authorization-server</code> (RFC 8414) numesc endpoint-urile de înregistrare, autorizare, token și revocare. Acest lanț este tot ce are nevoie un client odată ce are adresa. Ca să găsească adresa dintr-un domeniu, un agent citește <code>/.well-known/ai-catalog.json</code>, care numește Server Card-ul de la <code>/mcp/server-card</code> (MCP Server Carduri, SEP-2127). Endpoint-urile acordării pe dispozitiv sunt listate în documentul de resursă protejată, sub <code>x-nessie-device-authorization</code>.",
-      "alias": "O implementare poate răspunde și la o a doua adresă, mai scurtă: <code>https://nessie.works/mcp</code> al Nessie Cloud este trimis proxy către API, iar un client care a venit pe această cale primește înapoi acea adresă ca resursă, în timp ce autentificarea rămâne la API. O redirecționare nu ar ajuta, pentru că un client refuză metadate care numesc o altă adresă decât cea pe care a primit-o. Operatorul listează aceste origini în <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
-    },
-    "scopes": {
-      "heading": "Scope-uri și instrumente",
-      "intro": "Adaugă o echipă din Setări → Securitate → Nessie MCP. Toate echipele mele include și echipele în care vei intra ulterior. <code>nessie_team_list</code> afișează echipele, iar <code>nessie_team_target</code> returnează adresa și <code>teamId</code> pentru echipa selectată.",
-      "scopeHeader": "Scope",
-      "reachesHeader": "Ajunge la",
-      "rows": {
-        "boardsRead": "Proiecte, panouri și tichete, cu comentariile, fișierele, etichetele, tipurile și listele de verificare ale lor",
-        "boardsWrite": "Crearea, editarea și mutarea tichetelor și tot ce ține de ele. Poți și să ștergi definitiv un tichet din Nessie.",
-        "documentsRead": "Spații de cunoștințe, documente și spreadsheet-uri. Cere tabelele unui proiect sau un interval de celule dintr-o foaie de calcul.",
-        "documentsWrite": "Redactarea și editarea lor și cererea de publicare a unuia",
-        "clientsRead": "Căsuța de intrare a clienților, contactele, listele de contacte, buletinele informative și formularele de contact",
-        "clientsWrite": "Notă, preluarea, atribuirea și închiderea conversațiilor, listele de contacte și pregătirea buletinelor informative",
-        "clientsSend": "Orice primește un client: un răspuns, un prim e-mail sau un SMS. Nu se bifează niciodată decât dacă persoana îl bifează",
-        "websiteTools": "Instrumentele de pagină ale site-ului înregistrat al echipei dvs., operate într-un browser găzduit pe care îl puteți controla. Nu se bifează niciodată decât dacă persoana îl bifează",
-        "agentsRead": "Agenții pe care îi vedeți, modul în care este configurat fiecare și subagenții cărora le dă lucru",
-        "agentsWrite": "Crearea agenților, schimbarea instrucțiunilor și a nivelului de model ai acestora și darea de subagenți. Nu se bifează niciodată decât dacă persoana îl bifează",
-        "calendarRead": "Calendarul echipei dvs., așa cum îl arată fiecare persoană, când sunt liberi toți împreună, precum și programul dvs. de lucru și concediile dvs",
-        "calendarWrite": "Programul dvs. de lucru, concediile și ce vede echipa din calendarul dvs., precum și programarea unei întâlniri în calendarul dvs., care trimite invitații invitaților. Nu se bifează niciodată decât dacă persoana îl bifează"
-      },
-      "missingScope": "Un apel fără scope-ul de care are nevoie revine ca rezultat de instrument care numește scope-ul de cerut, nu ca eroare de transport, astfel încât modelul poate raporta ceva util în loc să reîncerce într-un zid.",
-      "trackers": "Nu există o familie separată de instrumente pentru urmăritoarele externe. Un panou este un panou indiferent dacă sarcinile sale provin din Nessie sau sunt oglindite din Linear, Jira, GitHub sau Trello, deci un singur set de instrumente acoperă ambele, iar fiecare sarcină spune din ce provine. Diferența este scrierea: un panou oglindit dintr-o sursă doar pentru citire refuză o scriere în cuvinte, spunându-i agentului că celălalt sistem deține tichetul și că reîncercarea nu va ajuta."
-    },
-    "publishing": {
-      "heading": "Publicarea unui document este o aprobare, niciodată un scope",
-      "rule": "Agenții redactează; o persoană publică. Această regulă este impusă pentru agenții proprii ai Nessie prin refuzul total al unui actor agent — dar o credențială asociată se rezolvă ca <em>persoană</em>, deci acel refuz nu o poate prinde. Poarta trebuie să fie în altă parte.",
-      "approval": "Așadar <code>nessie_doc_publish</code> nu publică. Deschide o aprobare <code>knowledge.page.publish</code> — aceeași pe care o deschide un agent Nessie — și returnează <code>{ status: \"awaiting_approval\", approvalId }</code>. Sondarea returnează aceeași cerere, în loc să deschidă una a doua. Decizia se ia așa cum se ia orice decizie de publicare în Nessie: de o persoană, despre acel document, în momentul în care există.",
-      "noScope": "<strong>Intenționat nu există niciun scope de publicare.</strong> A existat unul — o bifă la asocierea din momentul respectiv care spunea că acest agent poate publica — și a fost retras. Decidea, o dată și pentru nouăzeci de zile, o întrebare pe care produsul o pune pentru fiecare document în toate celelalte locuri, și o decidea înainte ca documentul să existe, așa că persoana care o bifa nu putea ști ce accepta să publice. <code>nessie_doc_publish</code> are nevoie de <code>documents_write</code>, pentru că a cere nu este gratuit — citește pagina și pune o decizie în fața cuiva —, dar acel scope nu acordă nimic în privința publicării.",
-      "identities": "Două identități sunt înregistrate pe cerere, iar distincția este esențială. <strong>Solicitantul este credențialul</strong>, niciodată omul în numele căruia acționează. <strong>Aprobatorul cerut este acel om</strong>, iar doar el poate răspunde. Dacă cererea l-ar numi pe om drept solicitant, regula care împiedică pe cineva să-și aprobe propria cerere l-ar descalifica tocmai pe singura persoană care are dreptul să decidă."
-    },
-    "revoking": {
-      "heading": "Vederea și revocarea a ceea ce este asociat",
-      "list": "Agenții asociați ai unei persoane sunt listați la <code>/settings/security</code>, cu o etichetă și un control de revocare pentru fiecare. Un proprietar sau administrator al organizației vede fiecare credențial din organizație la <code>/admin/security?tab=programs</code> — cum se numește fiecare, ce poate face, dacă este activ și al cui cont împrumută — și poate revoca oricare dintre ele. Lista personală rămâne doar pentru sine: o listă de credențiale active este o listă de puncte de sprijin, nu o lectură generală.",
-      "audit": "Scrierile făcute printr-o credențială sunt atribuite omului care o împrumută și poartă id-ul credențialului în metadatele de audit, astfel încât jurnalul poate deosebi o modificare proprie a unei persoane de una pe care a făcut-o agentul său pentru ea."
-    },
-    "gaps": {
-      "heading": "Ce nu este disponibil încă",
-      "intro": "Explicit, pentru că decalajul dintre capacitățile unui protocol și cele ale unui server anume este locul unde documentația de obicei minte:",
-      "items": [
-        "Conversațiile, canalele, rulările și administrarea agenților nu sunt expuse prin MCP.",
-        "Un program pregătește un buletin informativ, iar o persoană îl trimite: nimic nu trimite, nu programează și nu șterge o campanie, iar e-mailul propriu-zis este scris în editor.",
-        "Legarea și unirea contactelor, modificările schemei CRM, importurile și configurarea canalelor rămân la o persoană, în browser.",
-        "Comutatorul de conectare este o setare la nivel de organizație. Excepțiile la nivel de echipă și personale nu pot fi setate, deocamdată, nici de o echipă, nici de o persoană."
-      ]
     }
   },
   "officialConnectors": {
@@ -397,6 +343,77 @@
     "stripeApi": {
       "heading": "Stripe",
       "body": "În aplicații, deschide Stripe și adaugă o cheie restricționată. Pentru a o crea în Stripe, deschide <strong>Developers → API keys → Create secret key</strong>, alege <strong>Sharing with a third-party service</strong> și setează permisiunile ei. Nessie îți cere aprobarea pentru fiecare modificare, inclusiv pentru rambursări. Cu o cheie de producție, Nessie doar citește, așa că pentru modificări folosește o cheie din mediul de testare."
+    }
+  },
+  "inbound": {
+    "heading": "Conectarea unui agent din exterior la Nessie",
+    "intro": "Cealaltă direcție. Nessie rulează propriul server MCP la <code>POST /mcp</code>, prin streamable HTTP, și este fără stare: fiecare apel își poartă propria credențială și își rezolvă propriul actor, deci nu există o sesiune de legat un client de o anumită replică. ChatGPT, Claude, Claude Code, Codex sau un agent de pe laptopul cuiva pot lucra pe panourile, documentele și clienții dvs. din interiorul oricărui instrument pe care îl folosește deja persoana respectivă. Pasul cu pas pentru fiecare aplicație este la <connect>Conectați ChatGPT, Claude și alte aplicații AI</connect>.",
+    "credential": {
+      "heading": "Ce este de fapt o credențială asociată",
+      "intro": "Aici trebuie înțeles corect, pentru că modelul mental evident — o cheie API cu permisiuni atașate — este cel greșit.",
+      "notIdentity": "<strong>O credențială asociată nu este niciodată o identitate.</strong> Ea numește un om, iar fiecare apel de instrument rulează ca acel om, împotriva acelorași funcții de serviciu pe care le apelează rutele HTTP. Un agent nu poate ajunge deci la nimic la care persoana care i-a împrumutat-o nu ar putea ajunge făcând clic. Domeniile doar îi restrâng ajunsul; nu există niciun domeniu care să-l lărgească.",
+      "liveness": "Starea de viață este recitită la fiecare apel, niciodată luată din token: revocarea, expirarea, versiunea de token a utilizatorului, apartenența sa la organizație și rolul său actual. O retrogradare, o dezactivare sau o „deconectează-mă peste tot” se aplică la următorul apel al agentului, nu la expirarea credențialei.",
+      "token": "Tokenul este opac, cu prefixul <code>nag1_</code>, păstrat doar ca hash SHA-256. O conexiune care se reîmprospătează durează până este revocată sau până nu este folosită 90 de zile; una care nu se reîmprospătează durează până la încheierea autentificării aprobatorului. Este refuzat cu un <code>403</code> specific pe orice rută în afara endpoint-ului MCP — prezentarea lui în altă parte nu este un succes parțial de reîncercat, ceea ce împiedică „am împrumutat unui agent panourile mele” să însemne „i-am împrumutat contul meu”."
+    },
+    "connect": {
+      "heading": "Două moduri de a vă conecta",
+      "browser": "O aplicație care poate deschide un browser — ChatGPT, Claude, Claude Code, Codex — folosește profilul de autorizare MCP: OAuth 2.1 cu PKCE (S256), înregistrare dinamică a clientului la <code>POST /mcp/oauth/register</code>, tokenuri de reîmprospătare și indicatori de resursă. Aplicația trimite persoana la <code>/settings/security</code>, aceasta alege ce poate face și care dintre echipele sale ajunge, iar browserul se întoarce în aplicație cu un cod. Tokenul său de acces durează o oră și este reîmprospătat, iar fiecare token de reîmprospătare funcționează o singură dată; conexiunea durează până o revocați sau până nu este folosită 90 de zile.",
+      "device": "Un agent din linia de comandă nu controlează niciun browser și nu poate găzdui un URL de callback, deci se asociază în schimb cu acordarea prin cod de dispozitiv (RFC 8628).",
+      "steps": [
+        "Agentul apelează <code>POST /mcp/auth/device</code> cu un <code>clientName</code> și <code>scopes</code> pe care le dorește. Primește înapoi un <code>device_code</code>, un <code>user_code</code> scurt, un <code>verification_uri</code> și un <code>verification_uri_complete</code> cu codul deja în interogare, plus <code>interval</code> pentru sondare și un <code>expires_in</code>. Afișează URI-ul.",
+        "O persoană deschide acel URI autentificată, la <code>/settings/security</code>. Vede ce agent întreabă, în al cui cont ar lucra, până când, și exact ce ar putea face — și alege <strong>Permite</strong> sau <strong>Don’t allow</strong>.",
+        "Agentul sondează <code>POST /mcp/auth/token</code> cu <code>deviceCode</code>, respectând <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> și <code>access_denied</code>. La succes primește <code>{ access_token, token_type, scope, expires_at }</code>. Un agent care a pornit cu <code>\"refresh\": true</code> primește și <code>refresh_token</code> și <code>expires_in</code>, se reîmprospătează pe aceeași rută și își păstrează conexiunea câtă vreme este folosit."
+      ],
+      "humanStep": "În ambele cazuri există un pas uman, pentru că o credențială moștenește drepturile unei persoane, deci o persoană trebuie să aleagă să le împrumute. Nimic de aici nu creează acces din nimic. Conectarea poate fi oprită și pentru o întreagă organizație la <code>/admin/security?tab=programs</code>, iar acest răspuns este verificat când cineva permite o conexiune, nu când un agent pornește una."
+    },
+    "discovery": {
+      "heading": "Descoperirea",
+      "chain": "Un <code>POST /mcp</code> neautentificat răspunde cu <code>401</code> și un antet <code>WWW-Authenticate</code> care indică <code>/.well-known/oauth-protected-resource</code> (RFC 9728), care numește această origine drept server de autorizare; metadatele sale de la <code>/.well-known/oauth-authorization-server</code> (RFC 8414) numesc endpoint-urile de înregistrare, autorizare, token și revocare. Acest lanț este tot ce are nevoie un client odată ce are adresa. Ca să găsească adresa dintr-un domeniu, un agent citește <code>/.well-known/ai-catalog.json</code>, care numește Server Card-ul de la <code>/mcp/server-card</code> (MCP Server Carduri, SEP-2127). Endpoint-urile acordării pe dispozitiv sunt listate în documentul de resursă protejată, sub <code>x-nessie-device-authorization</code>.",
+      "alias": "O implementare poate răspunde și la o a doua adresă, mai scurtă: <code>https://nessie.works/mcp</code> al Nessie Cloud este trimis proxy către API, iar un client care a venit pe această cale primește înapoi acea adresă ca resursă, în timp ce autentificarea rămâne la API. O redirecționare nu ar ajuta, pentru că un client refuză metadate care numesc o altă adresă decât cea pe care a primit-o. Operatorul listează aceste origini în <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
+    },
+    "scopes": {
+      "heading": "Scope-uri și instrumente",
+      "intro": "Utilizați <strong>Setările dvs. › Securitate › Nessie MCP</strong> pentru a verifica accesul unui program și pentru a adăuga echipa actuală. <strong>Toate echipele mele</strong> include echipele la care vă alăturați mai târziu. Utilizați <code>nessie_team_list</code> pentru a vedea echipele conectate și <code>nessie_team_target</code> pentru a căuta o echipă.",
+      "scopeHeader": "Scope",
+      "reachesHeader": "Ajunge la",
+      "rows": {
+        "boardsRead": "Proiecte, panouri și tichete, cu comentariile, fișierele, etichetele, tipurile și listele de verificare ale lor",
+        "boardsWrite": "Crearea, editarea și mutarea tichetelor și tot ce ține de ele. Poți și să ștergi definitiv un tichet din Nessie.",
+        "documentsRead": "Spații de cunoștințe, documente și spreadsheet-uri. Cere tabelele unui proiect sau un interval de celule dintr-o foaie de calcul.",
+        "documentsWrite": "Redactarea și editarea lor și cererea de publicare a unuia",
+        "clientsRead": "Căsuța de intrare a clienților, contactele, listele de contacte, buletinele informative și formularele de contact",
+        "clientsWrite": "Notă, preluarea, atribuirea și închiderea conversațiilor, listele de contacte și pregătirea buletinelor informative",
+        "clientsSend": "Orice primește un client: un răspuns, un prim e-mail sau un SMS. Nu se bifează niciodată decât dacă persoana îl bifează",
+        "websiteTools": "Instrumentele de pagină ale site-ului înregistrat al echipei dvs., operate într-un browser găzduit pe care îl puteți controla. Nu se bifează niciodată decât dacă persoana îl bifează",
+        "agentsRead": "Agenții pe care îi vedeți, modul în care este configurat fiecare și subagenții cărora le dă lucru",
+        "agentsWrite": "Crearea agenților, schimbarea instrucțiunilor și a nivelului de model ai acestora și darea de subagenți. Nu se bifează niciodată decât dacă persoana îl bifează",
+        "calendarRead": "Calendarul echipei dvs., așa cum îl arată fiecare persoană, când sunt liberi toți împreună, precum și programul dvs. de lucru și concediile dvs",
+        "calendarWrite": "Programul dvs. de lucru, concediile și ce vede echipa din calendarul dvs., precum și programarea unei întâlniri în calendarul dvs., care trimite invitații invitaților. Nu se bifează niciodată decât dacă persoana îl bifează"
+      },
+      "missingScope": "Un apel fără scope-ul de care are nevoie revine ca rezultat de instrument care numește scope-ul de cerut, nu ca eroare de transport, astfel încât modelul poate raporta ceva util în loc să reîncerce într-un zid.",
+      "trackers": "Nu există o familie separată de instrumente pentru urmăritoarele externe. Un panou este un panou indiferent dacă sarcinile sale provin din Nessie sau sunt oglindite din Linear, Jira, GitHub sau Trello, deci un singur set de instrumente acoperă ambele, iar fiecare sarcină spune din ce provine. Diferența este scrierea: un panou oglindit dintr-o sursă doar pentru citire refuză o scriere în cuvinte, spunându-i agentului că celălalt sistem deține tichetul și că reîncercarea nu va ajuta."
+    },
+    "publishing": {
+      "heading": "Publicarea unui document este o aprobare, niciodată un scope",
+      "rule": "Agenții redactează; o persoană publică. Această regulă este impusă pentru agenții proprii ai Nessie prin refuzul total al unui actor agent — dar o credențială asociată se rezolvă ca <em>persoană</em>, deci acel refuz nu o poate prinde. Poarta trebuie să fie în altă parte.",
+      "approval": "Așadar <code>nessie_doc_publish</code> nu publică. Deschide o aprobare <code>knowledge.page.publish</code> — aceeași pe care o deschide un agent Nessie — și returnează <code>{ status: \"awaiting_approval\", approvalId }</code>. Sondarea returnează aceeași cerere, în loc să deschidă una a doua. Decizia se ia așa cum se ia orice decizie de publicare în Nessie: de o persoană, despre acel document, în momentul în care există.",
+      "noScope": "<strong>Intenționat nu există niciun scope de publicare.</strong> A existat unul — o bifă la asocierea din momentul respectiv care spunea că acest agent poate publica — și a fost retras. Decidea, o dată și pentru nouăzeci de zile, o întrebare pe care produsul o pune pentru fiecare document în toate celelalte locuri, și o decidea înainte ca documentul să existe, așa că persoana care o bifa nu putea ști ce accepta să publice. <code>nessie_doc_publish</code> are nevoie de <code>documents_write</code>, pentru că a cere nu este gratuit — citește pagina și pune o decizie în fața cuiva —, dar acel scope nu acordă nimic în privința publicării.",
+      "identities": "Două identități sunt înregistrate pe cerere, iar distincția este esențială. <strong>Solicitantul este credențialul</strong>, niciodată omul în numele căruia acționează. <strong>Aprobatorul cerut este acel om</strong>, iar doar el poate răspunde. Dacă cererea l-ar numi pe om drept solicitant, regula care împiedică pe cineva să-și aprobe propria cerere l-ar descalifica tocmai pe singura persoană care are dreptul să decidă."
+    },
+    "revoking": {
+      "heading": "Vederea și revocarea a ceea ce este asociat",
+      "list": "Deschideți <strong>Setările dvs. › Securitate › Nessie MCP</strong> pentru a vedea și a revoca propriile conexiuni. Proprietarii și administratorii organizațiilor pot vedea și revoca conexiunile organizației în <strong>Admin › Securitate › Nessie MCP</strong>.",
+      "audit": "Scrierile făcute printr-o credențială sunt atribuite omului care o împrumută și poartă id-ul credențialului în metadatele de audit, astfel încât jurnalul poate deosebi o modificare proprie a unei persoane de una pe care a făcut-o agentul său pentru ea."
+    },
+    "gaps": {
+      "heading": "Ce nu este disponibil încă",
+      "intro": "Explicit, pentru că decalajul dintre capacitățile unui protocol și cele ale unui server anume este locul unde documentația de obicei minte:",
+      "items": [
+        "Utilizați Nessie însuși pentru a gestiona canalele și setările acestora.",
+        "Un program pregătește un buletin informativ, iar o persoană îl trimite: nimic nu trimite, nu programează și nu șterge o campanie, iar e-mailul propriu-zis este scris în editor.",
+        "Legarea și unirea contactelor, modificările schemei CRM, importurile și configurarea canalelor rămân la o persoană, în browser.",
+        "Comutatorul de conectare este o setare la nivel de organizație. Excepțiile la nivel de echipă și personale nu pot fi setate, deocamdată, nici de o echipă, nici de o persoană."
+      ]
     }
   }
 }

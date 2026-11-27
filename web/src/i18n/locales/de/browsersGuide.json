@@ -2,7 +2,14 @@
   "intro": "Wenn ein Agent einen Browser nutzt – um auf einer Website zu buchen, zu bestellen, zu veröffentlichen oder etwas nachzuschlagen –, können Sie jeden Schritt aus der Unterhaltung heraus verfolgen, den Browser in einem eigenen Fenster behalten, während Sie etwas anderes tun, und jederzeit übernehmen. Der Agent wartet, solange Sie die Kontrolle haben, und macht weiter, sobald Sie sie zurückgeben.",
   "desktop": {
     "title": "Kelpie auf deinem Computer",
-    "text": "Lass Nessie auf deinem Mac oder Windows-PC geöffnet und bleib angemeldet. Wenn du einen Agenten bittest, auf diesem Computer zu surfen, öffnet sich Kelpie in einem Nessie-Fenster. Nenne auf dem Handy den Computer in deiner Nachricht oder wähle ihn in der Browserauswahl der Unterhaltung aus. Auf dem Mac kannst du auch Fenster → Browser öffnen wählen. Der integrierte Kelpie-Browser verwendet dasselbe UnlikeOtherAI-Konto wie Nessie. Im Kontomenü der Desktop-App steht „Browser auf diesem Gerät öffnen“ neben „Diktat“. Auf dem Mac findest du beide Befehle auch unter Nessie → Werkzeuge."
+    "text": "Lassen Sie Nessie auf Ihrem Mac oder Windows-PC geöffnet und angemeldet, damit der Agent dort Kelpie verwenden kann. Sie können die Anfrage auch von einem anderen Gerät aus senden, zum Beispiel vom Smartphone. Auf dem Mac können Sie Kelpie auch über „Fenster“ → „Browser öffnen“ starten. Im Kontomenü der Desktop-App steht „Browser auf diesem Gerät öffnen“ neben „Diktat“. Auf dem Mac findest du beide Befehle auch unter Nessie → Werkzeuge."
+  },
+  "computer": {
+    "steps": [
+      "Öffnen Sie im Nachrichtenfeld <strong>Browser auswählen</strong> und wählen Sie neben Ihrem Computer <strong>Verwenden</strong>. Prüfen Sie vor dem Senden der Anfrage, welcher Browser ausgewählt ist. Die Auswahl gilt für Nachrichten, die Sie in dieser Unterhaltung senden.",
+      "Wenn Ihr Computer fehlt, offline oder abgemeldet ist, öffnen Sie dort Nessie oder Kelpie und melden Sie sich mit demselben UnlikeOtherAI-Konto an. Öffnen Sie die Auswahl erneut, um zu prüfen, ob der Computer verfügbar ist. Damit der Agent Informationen mit lokaler KI auslesen kann, muss auf diesem Computer ein einsatzbereites Textmodell verfügbar sein.",
+      "Um den Computer zu wechseln, öffnen Sie die Auswahl erneut und wählen einen anderen aus. Mit <strong>Browserauswahl löschen</strong> entfernen Sie die Auswahl für zukünftige Nachrichten. Wählen Sie <strong>Aktivität in dieser Unterhaltung</strong>, um einen Browserauftrag zu prüfen, oder <strong>Stoppen</strong>, während er läuft."
+    ]
   },
   "where": {
     "title": "Wo Sie ihn finden",
@@ -63,6 +70,21 @@
     "alt": "Das Browserfenster mit „Sie haben die Kontrolle“ und einer Schaltfläche An Ada zurückgeben, einem grünen Rahmen um das Fenster und dem gewählten Sitz 12A auf der Seite der Fluggesellschaft.",
     "someone": "Steht in der Zeile <strong>Jemand anders hat die Kontrolle</strong>, nutzt eine andere Person den Browser. <strong>Kontrolle übernehmen</strong> bleibt ausgegraut, bis sie zurückgibt."
   },
+  "recovery": {
+    "title": "Steuerung nach einem Verbindungsabbruch wiederherstellen",
+    "items": [
+      "Wenn die Steuerungsverbindung abbricht, wählen Sie <strong>Erneut verbinden</strong>. Prüfen Sie die Seite, bevor Sie den letzten Klick oder Text erneut eingeben. Nessie wiederholt ihn nicht.",
+      "Wenn die Steuerung abgelaufen ist, wählen Sie erneut <strong>Steuerung übernehmen</strong>. Wenn ein anderes Ihrer Fenster die Steuerung hat, wählen Sie <strong>Hier Steuerung übernehmen</strong>, um sie hierher zu verlegen."
+    ]
+  },
+  "handoff": {
+    "title": "Anmelden, wenn der Agent den Browser übergibt",
+    "steps": [
+      "Wählen Sie im Anmeldehinweis des Agents im Chat <strong>Computer öffnen</strong>. Der <strong>Browser</strong> des Agents wird geöffnet und zeigt die Websites an, bei denen Sie sich anmelden müssen.",
+      "Melden Sie sich auf jeder angezeigten Website an. Geben Sie Passwörter und Codes direkt auf der jeweiligen Seite ein.",
+      "Wählen Sie die Schaltfläche <strong>Zurückgeben an</strong> mit dem Namen Ihres Agents. Dadurch wird der Hinweis bestätigt und der Agent kann weitermachen."
+    ]
+  },
   "signIn": {
     "title": "Anmeldungen und Passwörter",
     "items": [
@@ -75,13 +97,34 @@
     "title": "Was die Begriffe bedeuten",
     "note": "Ada steht für den Namen des Agenten.",
     "items": [
-      { "term": "Ada hat die Kontrolle", "meaning": "Der Agent arbeitet im Browser. Sie können zusehen oder die Kontrolle übernehmen." },
-      { "term": "Sie haben die Kontrolle", "meaning": "Sie nutzen den Browser. Der Agent wartet, bis Sie zurückgeben." },
-      { "term": "Sie haben die Kontrolle in einem anderen Fenster", "meaning": "Sie haben die Kontrolle in einem anderen Fenster oder Tab übernommen. <strong>Hier Kontrolle übernehmen</strong> verschiebt sie in dieses Fenster." },
-      { "term": "Jemand anders hat die Kontrolle", "meaning": "Eine andere Person nutzt den Browser. Sie können zusehen, bis sie zurückgibt." },
-      { "term": "Niemand hat die Kontrolle", "meaning": "Der Browser ist geöffnet, und niemand nutzt ihn." },
-      { "term": "Nur Ansicht", "meaning": "Sie können diesen Browser ansehen, aber nicht nutzen; das kann nur sein privater Eigentümer." },
-      { "term": "Browser geschlossen", "meaning": "Der Agent ist mit dem Browser fertig. Ein eigenes Fenster schließt sich einen Moment später von selbst." }
+      {
+        "term": "Ada hat die Kontrolle",
+        "meaning": "Der Agent arbeitet im Browser. Sie können zusehen oder die Kontrolle übernehmen."
+      },
+      {
+        "term": "Sie haben die Kontrolle",
+        "meaning": "Sie nutzen den Browser. Der Agent wartet, bis Sie zurückgeben."
+      },
+      {
+        "term": "Sie haben die Kontrolle in einem anderen Fenster",
+        "meaning": "Sie haben die Kontrolle in einem anderen Fenster oder Tab übernommen. <strong>Hier Kontrolle übernehmen</strong> verschiebt sie in dieses Fenster."
+      },
+      {
+        "term": "Jemand anders hat die Kontrolle",
+        "meaning": "Eine andere Person nutzt den Browser. Sie können zusehen, bis sie zurückgibt."
+      },
+      {
+        "term": "Niemand hat die Kontrolle",
+        "meaning": "Der Browser ist geöffnet, und niemand nutzt ihn."
+      },
+      {
+        "term": "Nur Ansicht",
+        "meaning": "Sie können diesen Browser ansehen, aber nicht nutzen; das kann nur sein privater Eigentümer."
+      },
+      {
+        "term": "Browser geschlossen",
+        "meaning": "Der Agent ist mit dem Browser fertig. Ein eigenes Fenster schließt sich einen Moment später von selbst."
+      }
     ]
   },
   "good": {

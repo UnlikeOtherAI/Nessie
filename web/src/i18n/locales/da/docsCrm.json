@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Hvad det er til",
     "text": [
-      "CRM’et er dit teams register over de personer og virksomheder, I arbejder med: deres oplysninger, deres livscyklustrin, de samtaler, I har haft, og det, I har lovet at gøre næste gang. Alle, der skriver til en kanal, bliver en kontakt, så posten udfylder sig selv, efterhånden som kunder skriver. Agenter læser og opdaterer de samme poster på vegne af den person, de arbejder for."
+      "CRM er dit teams fortegnelse over de personer og virksomheder, du arbejder med. Den indeholder deres oplysninger, livscyklusstadie, samtaler og opfølgninger. Personer, der skriver til forbundne kanaler, bliver til kontakter. Du kan knytte en kontakt til en eksisterende person eller oprette en person ud fra kontakten."
     ]
   },
   "where": {
@@ -23,7 +23,7 @@
   "add": {
     "title": "Tilføj kontakter",
     "text": [
-      "Personer, der skriver til en af dine kanaler, tilføjes selv. For at tilføje resten trykker du på <strong>+</strong> ved siden af <strong>Kontakter</strong> og vælger <strong>Tilføj kontakter</strong>."
+      "Personer, der skriver til en forbundet kanal, vises som kontakter. Hvis du vil tilføje personer selv, skal du trykke på <strong>+</strong> ved siden af <strong>Kontakter</strong> og vælge <strong>Tilføj kontakter</strong>."
     ],
     "steps": [
       "Under <strong>Hvordan</strong> vælger du <strong>Manuelt</strong>, <strong>Import</strong> eller <strong>Indsæt tekst</strong>.",
@@ -48,7 +48,7 @@
     "title": "Arbejd på en persons post",
     "text": [
       "Åbn en person fra <strong>Personer</strong>. <strong>Oversigt</strong> viser, hvem de er, deres opfølgninger, den seneste note og deres relationer. <strong>Tidslinje</strong> er historikken: tryk på <strong>Tilføj note</strong>, eller <strong>Registrér interaktion</strong> for et opkald, et møde eller en mail. <strong>Samtaler</strong> lister hver samtale med dem på tværs af kanaler, og <strong>Detaljer</strong> rummer deres felter.",
-      "Tryk på <strong>Tilføj opfølgning</strong> for noget, der skal gøres senere; det vises under <strong>Clients</strong> › <strong>Opgaver</strong>. For at høre, når en post ændrer sig, trykker du på øjeknappen og vælger <strong>Følg ændringer</strong>: sig, hvilke ændringer der tæller, og om du vil have en besked, eller om en agent skal have besked."
+      "Tryk på <strong>Tilføj opfølgning</strong> for noget, der skal gøres senere. Det vises under <strong>Kunder</strong> › <strong>Opgaver</strong>."
     ],
     "figure": {
       "alt": "En persons post i CRM’et, med deres oplysninger, livscyklustrin, opfølgninger og seneste note.",
@@ -68,7 +68,7 @@
     "title": "Hold posterne ryddelige",
     "items": [
       "<strong>Ikke i dit CRM endnu</strong> lister personer, der skrev til dig, men ikke har en post. Tryk på <strong>Forbind</strong> for at knytte dem til den rigtige person, eller <strong>Opret person</strong>.",
-      "Åbn <strong>Forslag til sammenlægning</strong> under <strong>Kontakter</strong>, eller brug kortet på <strong>Dashboard</strong>. Hver række sammenligner en kontakt med en anden kontakt eller en CRM-post. Deres billeder står på hver side af de centrale pile, med en klar mellemrum og tekst, der strækker sig udad. Årsagen, som samme telefon, mail eller navn, hjælper dig med at vurdere, om de passer sammen. <strong>Sammenlæg</strong> åbner en gennemgang, hvor du vælger, hvilken kontakt der skal beholdes; <strong>Fjern sammenlægning</strong> fortryder en sammenlægning. <strong>Forbind</strong> åbner kontakten, så du kan vælge dens CRM-post. Afvisningsknappen fjerner et forslag fra den åbne liste.",
+      "Åbn <strong>Foreslåede fletninger</strong> under <strong>Kontakter</strong>, eller brug kortet på <strong>Dashboard</strong>. Kontrollér, hvorfor posterne blev matchet, f.eks. et fælles telefonnummer, en mailadresse eller et navn. <strong>Flet</strong> åbner en gennemgang, hvor du vælger, hvilken kontakt der skal beholdes. <strong>Fortryd fletning</strong> ophæver en fletning. <strong>Link</strong> åbner kontakten, så du kan vælge dens CRM-post. Afvis et forslag for at fjerne det fra den åbne liste.",
       "Når en kunde nævner en ny oplysning i en besked — en ny kollega, et telefonnummer — tilbyder en blok <strong>Fundet i denne besked</strong> at tilføje den. Tryk på <strong>Tilføj</strong>, eller afvis den.",
       "<strong>Felter</strong>, øverst under Personer og Virksomheder, lader en teamejer eller administrator tilføje brugerdefinerede felter som et medlemsnummer eller en kontraktdato.",
       "Åbn en person eller virksomhed, og vælg <strong>Slet</strong> fra sidehandlingerne (under <strong>Mere</strong> på smalle skærme). Bekræft for at fjerne den fra aktive visninger uden at slette den. Relationsregler kan blokere sletning eller også fjerne beslægtede poster og forbindelser. Noter er uafhængige poster: brug <strong>Åbn post</strong> på en tidslinjepost for at slette den særskilt.",
@@ -115,8 +115,39 @@
     "items": [
       "Lister og kontakter hører til det valgte team. Et andet team i din organisation ser dem ikke.",
       "Sammenlægning af kontakter kræver en manager for hver kanal, kontakterne kom ind via.",
-      "En import sender aldrig en besked til nogen. Markedsføring når kun personer, når deres samtykke er bekræftet på deres post.",
-      "En postovervågning bruger dit teams credits til at tjekke ændringer, efterhånden som de kommer."
+      "En import sender aldrig en besked til nogen. Markedsføring når kun personer, når deres samtykke er bekræftet på deres post."
+    ]
+  },
+  "watch": {
+    "title": "Overvåg en CRM-post for ændringer",
+    "steps": [
+      "Åbn posten, vælg øjeknappen, og vælg derefter <strong>Overvåg ændringer</strong>.",
+      "Beskriv de ændringer, der betyder noget, under <strong>Hvad leder du efter?</strong>.",
+      "Under <strong>Hvem skal have besked?</strong> skal du vælge <strong>Skriv til mig</strong> for en besked i din samtale med den personlige assistent, eller <strong>Fortæl en agent</strong> og vælge agenten.",
+      "Vælg <strong>Start overvågning</strong>. Overvågningen kontrollerer nye ændringer fra da af og bruger dit teams kreditter, når ændringer kommer."
+    ],
+    "after": [
+      "Brug <strong>Sæt overvågning på pause</strong> for at sætte kontroller på pause og <strong>Genoptag overvågning</strong> for at starte igen. Ændringer, der foretages under pausen, springes over.",
+      "Hvis du ser <strong>Overvågning prøver igen</strong>, kontrollerer Nessie automatisk igen. Hvis din adgang skal fornyes, skal du logge ind igen, åbne posten og vælge <strong>Gem og genoptag</strong>. Hvis den valgte agent ikke er tilgængelig, skal du vælge en anden agent eller skifte til <strong>Skriv til mig</strong>.",
+      "Hvis nogen gemte nyere indstillinger, mens du redigerede, skal du vælge <strong>Genindlæs seneste indstillinger</strong>. Det erstatter dine ændringer, der ikke er gemt."
+    ]
+  },
+  "affiliations": {
+    "title": "Registrér en persons stilling i en virksomhed",
+    "text": [
+      "Brug en tilknytning til at registrere en rolle, jobtitel eller datoer. En person kan have flere stillinger, også i den samme virksomhed. Denne vejledning gælder, når dit CRM har en posttype for tilknytninger."
+    ],
+    "steps": [
+      "Åbn en virksomhed fra <strong>Kunder</strong> › <strong>Virksomheder</strong> › <strong>Alle</strong>, åbn derefter <strong>Personer</strong>, og vælg <strong>Tilføj tilknytning</strong>.",
+      "Under <strong>Person</strong> skal du vælge <strong>Vælg en post</strong> og vælge personen. <strong>Navn</strong> starter med personens navn. Rediger det, hvis du vil have en anden betegnelse for stillingen.",
+      "Udfyld stillingsoplysningerne, f.eks. <strong>Rolle</strong>, <strong>Jobtitel</strong> og <strong>Startdato</strong>, og vælg derefter <strong>Tilføj tilknytning</strong>.",
+      "Hvis du vil gennemgå en persons stillinger, skal du åbne personens post og gå til <strong>Tilknytninger</strong>. Åbn stillingen, når den slutter, indtast dens <strong>Slutdato</strong>, og vælg <strong>Afslut tilknytning</strong>. Slutdatoen skal være på eller efter startdatoen."
+    ]
+  },
+  "createRecovery": {
+    "title": "Gendan oprettelse af en afbrudt post",
+    "text": [
+      "Hvis en oprettelsesdialog siger, at anmodningen afventer et resultat, skal du bruge <strong>Prøv igen</strong> i dialogen. Nessie kontrollerer den samme anmodning og holder dens oplysninger låst, indtil resultatet er kendt. Vent på det oprindelige resultat, før du starter en ny post."
     ]
   }
 }

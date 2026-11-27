@@ -59,7 +59,16 @@
   "linear": {
     "title": "Lineari meeskonnad mitme tahvli üle",
     "text": [
-      "Lineari ühendus saab importida terve meeskonna või valitud Lineari projektid ning suunata iga projekti oma tahvlile, selles projektis või mõnes teises. Seda saab seadistada ainult inimene, kes Lineari konto ühendas. Neil tahvlitel haldab veerge Linear: nende nimed, järjekord ja uued olekud järgivad Linearit ning liigutused kasutavad täpset Lineari olekut."
+      "Kui Linear-konto on ühendatud, ava <strong>Connected sources</strong>, vali salvestatud Lineari allikas ja leia <strong>Linear boards</strong>. Seadistus kasutab juba ühendatud kontot."
+    ],
+    "steps": [
+      "Valikus <strong>What to import</strong> vali <strong>Whole Linear team</strong> või <strong>Selected Linear projects</strong>. Valitud projektide puhul märgi imporditavad Lineari projektid.",
+      "Vali iga marsruudi jaoks Nessie projekt ja tahvel. Vali sobiv olemasolev tahvel või <strong>Create a separate board</strong>.",
+      "Määra sihtkohad väljadele <strong>General</strong> ja <strong>All</strong>. Kogu meeskonna impordi korral sisaldab <strong>General</strong> aktiivse projektimarsruudita ülesandeid. <strong>All</strong> näitab ülesandeid, millele lugejal on marsruuditud tahvlitel juurdepääs.",
+      "Vali <strong>Create Linear boards</strong>. Kui naased sellesse seadistusse, salvestuvad salvestatud marsruutide muudatused nende tegemise ajal."
+    ],
+    "after": [
+      "Linear määrab veergude nimed ja järjekorra. Pileti liigutamiseks lohista seda või kasuta selle välja <strong>Column</strong>. Vali pileti Lineari töövoost praegune olek."
     ]
   },
   "remove": {
@@ -103,6 +112,20 @@
       "Võid reegli ka ise seadistada: <strong>Admin</strong> → <strong>Automaatika</strong> → <strong>Uus päästik</strong>. Vali agent, <strong>Sündmus</strong> ja seejärel <strong>Uus GitHubi probleem</strong>.",
       "Ainult pärast reegli paigaldamist loodud probleemid kvalifitseeruvad. Vanemate probleemide, kommentaaride, muudatuste ja korduvate veebikonksu edastuste importimine ei käivita uut sorteerimist. Iga saabuv probleem saab oma vestluse valitud kanalis.",
       "Agent saab võrrelda projekti pileteid ning muuta saabuva probleemi silte, prioriteeti, kommentaare ja suletud staatust. Sildid, kommentaarid ja sulgemine kirjutatakse GitHubi tagasi. Prioriteet jääb Nessiesse. Sorteerimine ei anna agendile ligipääsu arvutile ega alusta realiseerimistööd."
+    ]
+  },
+  "githubWorkflow": {
+    "title": "Liiguta GitHubi ülesandeid hoidla tahvlil",
+    "text": [
+      "Ühele GitHubi hoidlale pühendatud tahvel alustab olekutega <strong>Open</strong>, <strong>In Progress</strong> ja <strong>Closed</strong>. Kui tahvlil on juba kohalikke pileteid või muid allikaid, säilitab see oma paigutuse."
+    ],
+    "items": [
+      "Liiguta ülesanne olekusse <strong>In Progress</strong>, et lisada GitHubis silt <code>in-progress</code>.",
+      "Liiguta see olekusse <strong>Open</strong>, et silt eemaldada ja ülesanne uuesti avada, kui see oli suletud.",
+      "Liiguta see olekusse <strong>Closed</strong>, et silt eemaldada ja ülesanne GitHubis sulgeda."
+    ],
+    "after": [
+      "Need liigutused vajavad õigust <strong>Read & write</strong>. Kui keegi sulgeb ülesande GitHubis, ilmub see olekusse <strong>Closed</strong> olenemata sulgemisviisist või sellest, kas sellel on endiselt edenemissilt."
     ]
   }
 }

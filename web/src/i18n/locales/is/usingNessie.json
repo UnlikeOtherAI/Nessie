@@ -1,0 +1,48 @@
+{
+  "sections": {
+    "navigation": {
+      "title": "Finndu leiðina um",
+      "text": [
+        "Þegar þú opnar Nessie-vistfang teymisins byrjarðu í <strong>Channels</strong>. Notaðu leiðsögnina vinstra megin í tölvu eða flipana neðst í síma til að fara milli svæða. Í símavafra skaltu athuga <strong>More</strong> ef flipi sést ekki.",
+        "Farðu aftur í <strong>Channels</strong> til að <conversations>halda áfram með samtal</conversations>, opnaðu <strong>Projects</strong> til að <projects>finna verkefni</projects> eða opnaðu <strong>Docs</strong> til að <documents>finna skrá</documents>.",
+        "Notaðu <strong>Recent channels</strong> til að hoppa aftur í samtal sem þú heimsóttir. Í tölvu skaltu nota <strong>Back</strong> og <strong>Forward</strong> í efstu stikunni til að rekja aftur hvar þú hefur verið."
+      ]
+    },
+    "search": {
+      "title": "Leitaðu í teyminu þínu",
+      "steps": [
+        "Opnaðu <strong>Search</strong>. Í tölvu skaltu nota efstu stikuna eða ýta á <strong>Ctrl+K</strong> (<strong>⌘K</strong> á Mac) þegar leitarreiturinn er sýnilegur. Í símavafra skaltu nota <strong>Search</strong> í neðri leiðsögn.",
+        "Sláðu inn að minnsta kosti tvo stafi. Notaðu <strong>Full text</strong> þegar þú veist hvaða orð á að leita að. Veldu <strong>Semantic</strong> til að halda þeim samsvörunum og finna einnig skilaboð, verkmiða, skjöl og minningar eftir merkingu þar sem það er í boði.",
+        "Veldu niðurstöðu til að opna hana. Úr niðurstöðum efstu stikunnar skaltu velja <strong>See all results</strong> til að opna alla leitarsíðuna."
+      ],
+      "after": [
+        "Leitin keyrir í völdu teyminu. Ef þú leitar að einhverju í öðru teymi skaltu skipta yfir í það teymi og leita aftur."
+      ]
+    },
+    "alerts": {
+      "title": "Lestu uppsafnaðar tilkynningar",
+      "text": [
+        "<strong>Alerts</strong>-bjallan sýnir það sem þarfnast athygli þinnar, svo sem að þú sért nefnd(ur), boð og beiðnir um samþykki. Í tölvu skaltu velja hana í efstu stikunni til að sjá nýlegar tilkynningar og velja síðan <strong>Show all</strong> fyrir allan listann. Í síma skaltu fara í <strong>Channels</strong> og ýta á bjölluna í hausnum til að opna listann."
+      ],
+      "items": [
+        "Opnaðu tilkynningu til að merkja hana sem lesna og fara í atriðið sem hún vísar til.",
+        "Veldu <strong>Unread only</strong> á <strong>Alerts</strong>-síðunni til að sjá það sem eftir er. Veldu <strong>Mark all read</strong> til að hreinsa allar ólesnar tilkynningar saman."
+      ],
+      "after": [
+        "Fyrir ólesin samtöl og svör skaltu opna <strong>Unread messages</strong> eða <strong>Threads</strong> í <strong>Channels</strong>. Sjá <conversations>lesa og stjórna samtölum</conversations> fyrir þessar stjórnir eða <settings>stillingarnar þínar</settings> fyrir tilkynningaval."
+      ]
+    },
+    "teams": {
+      "title": "Skiptu yfir í annað teymi",
+      "text": [
+        "Veldu tákn eða heiti núverandi teymis til að opna <strong>Switch team</strong>. Veldu teymið sem þú vilt vinna í. Hak merkir núverandi teymi. Ef Nessie biður þig um að skrá þig inn aftur eða teymið opnast ekki skaltu sjá <switching>skipta um teymi</switching>."
+      ]
+    },
+    "help": {
+      "title": "Finndu hjálp eða sendu ábendingu",
+      "text": [
+        "Leitaðu í <docs>Nessie-skjölunum</docs> að skrefum fyrir verkefni. Til að tilkynna vandamál eða stinga upp á úrbót skaltu opna reikningsvalmyndina og velja <strong>Send feedback</strong>. Í síma finnurðu reikningsvalmyndina efst í <strong>Channels</strong>."
+      ]
+    }
+  }
+}

@@ -14,6 +14,7 @@ const tags = linkTags({
   browsers: '/docs/browsers',
   channels: '/docs/customer-channels',
   crm: '/docs/crm',
+  followUp: '/docs/outreach#prepare-a-follow-up',
   hire: '/docs/agents#hire',
   localModels: '/docs/local-models',
   memories: '/docs/agents#memories',
@@ -49,6 +50,7 @@ export const SalesAgentGuidePage = () => {
       <GuideSection copy={copy.review} id="review" tags={tags}>
         <GuideFigure copy={copy.review.figure} picture={crmShot('outbox')} />
       </GuideSection>
+      <GuideSection copy={copy.recovery} id="when-the-agent-cannot-finish" tags={tags} />
       <GuideSection copy={copy.learn} id="keep-the-lesson" tags={tags} />
       <GuideSection copy={copy.scale} id="scale-up" tags={tags} />
       <GuideSection copy={copy.quality} id="good-research" tags={tags} />

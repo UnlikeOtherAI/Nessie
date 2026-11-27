@@ -2,7 +2,14 @@
   "intro": "当智能体使用浏览器——在网站上预订、下单、发帖或查询信息时——你可以在对话中观看它的每一步，在做其他事情的同时将浏览器保留在独立窗口中，并随时接管。你在掌控时，智能体会等待；你交还控制后，它便会继续工作。",
   "desktop": {
     "title": "在自己的电脑上使用 Kelpie",
-    "text": "在 Mac 或 Windows 电脑上登录 Nessie，并保持应用打开。当你请智能体在这台电脑上浏览网页时，Kelpie 会在 Nessie 的窗口中打开。使用手机时，可以在消息中写明电脑名称，也可以在对话的浏览器列表中选择这台电脑。在 Mac 上还可以从窗口菜单打开浏览器。 内置的 Kelpie 使用你登录 Nessie 时所用的 UnlikeOtherAI 账户。在桌面应用的账户菜单中，「打开浏览器」就在「听写」旁边。Mac 上也可以从「Nessie」→「工具」打开这两项功能。"
+    "text": "保持 Nessie 在你的 Mac 或 Windows PC 上打开并已登录，以便 agent 在那里使用 Kelpie。你可以从另一台设备发送请求，包括你的 phone。在 Mac 上，你也可以从 Window → Open Browser 打开 Kelpie。 在桌面应用的账户菜单中，「打开浏览器」就在「听写」旁边。Mac 上也可以从「Nessie」→「工具」打开这两项功能。"
+  },
+  "computer": {
+    "steps": [
+      "在消息框中，打开 <strong>Choose a browser</strong>，并在你的电脑旁按 <strong>Use</strong>。发送请求前检查所选浏览器。该选择适用于你在该对话中发送的消息。",
+      "如果你的电脑缺失、离线或已登出，在其上打开 Nessie 或 Kelpie，并使用同一个 UnlikeOtherAI 账户登录。再次打开选择器，检查电脑是否可用。智能体需要该电脑上的一个就绪文本模型，以使用本地 AI 提取信息。",
+      "要切换电脑，重新打开选择器并选择另一台。<strong>Clear browser choice</strong> 会为未来消息移除选择。使用 <strong>Activity in this conversation</strong> 检查浏览器任务，或在其工作时按 <strong>Stop</strong>。"
+    ]
   },
   "where": {
     "title": "在哪里找到它",
@@ -63,6 +70,21 @@
     "alt": "浏览器窗口显示“你掌控中”和“交还给 Ada”按钮，窗口周围有绿色边框，航空公司页面上已选中 12A 座位。",
     "someone": "如果该行文字显示<strong>其他人掌控中</strong>，表示另一个人正在使用浏览器。在对方交还之前，<strong>接管</strong>按钮会保持灰色不可用。"
   },
+  "recovery": {
+    "title": "连接断开时恢复控制",
+    "items": [
+      "如果控制连接停止，按 <strong>Reconnect</strong>。在再次尝试最后一次点击或文本前检查页面。Nessie 不会重放它。",
+      "如果控制已过期，请再次按 <strong>Take control</strong>。如果你的另一个窗口持有控制，请按 <strong>Take control here</strong> 以移动它。"
+    ]
+  },
+  "handoff": {
+    "title": "当 agent 把浏览器交给你时，登录",
+    "steps": [
+      "在 chat 中 agent 的 sign-in card 上，选择 <strong>Open computer</strong>。agent 的 <strong>Browser</strong> 打开并列出需要你登录的网站。",
+      "在每个显示的网站上登录。直接在页面上输入密码和验证码。",
+      "选择 <strong>Hand back to</strong> 按钮，并填入你的 agent 的名字。这会回答卡片，让 agent 继续。"
+    ]
+  },
   "signIn": {
     "title": "登录与密码",
     "items": [
@@ -75,13 +97,34 @@
     "title": "各词语的含义",
     "note": "Ada 代表智能体的名称。",
     "items": [
-      { "term": "Ada 掌控中", "meaning": "智能体正在浏览器中工作。你可以观看，也可以接管。" },
-      { "term": "你掌控中", "meaning": "你正在使用浏览器。在你交还之前，智能体会等待。" },
-      { "term": "你在另一个窗口中掌控", "meaning": "你在另一个窗口或标签页中接管了控制。<strong>在此接管</strong>会将控制转移到这里。" },
-      { "term": "其他人掌控中", "meaning": "另一个人正在使用浏览器。在对方交还之前，你可以观看。" },
-      { "term": "无人掌控", "meaning": "浏览器已打开，但没有人在使用。" },
-      { "term": "仅可查看", "meaning": "你可以观看此浏览器，但不能使用；只有其私人所有者可以使用。" },
-      { "term": "浏览器已关闭", "meaning": "智能体已结束对该浏览器的使用。独立窗口稍后会自行关闭。" }
+      {
+        "term": "Ada 掌控中",
+        "meaning": "智能体正在浏览器中工作。你可以观看，也可以接管。"
+      },
+      {
+        "term": "你掌控中",
+        "meaning": "你正在使用浏览器。在你交还之前，智能体会等待。"
+      },
+      {
+        "term": "你在另一个窗口中掌控",
+        "meaning": "你在另一个窗口或标签页中接管了控制。<strong>在此接管</strong>会将控制转移到这里。"
+      },
+      {
+        "term": "其他人掌控中",
+        "meaning": "另一个人正在使用浏览器。在对方交还之前，你可以观看。"
+      },
+      {
+        "term": "无人掌控",
+        "meaning": "浏览器已打开，但没有人在使用。"
+      },
+      {
+        "term": "仅可查看",
+        "meaning": "你可以观看此浏览器，但不能使用；只有其私人所有者可以使用。"
+      },
+      {
+        "term": "浏览器已关闭",
+        "meaning": "智能体已结束对该浏览器的使用。独立窗口稍后会自行关闭。"
+      }
     ]
   },
   "good": {

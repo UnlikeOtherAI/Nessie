@@ -1,7 +1,7 @@
 {
   "needs": {
-    "heading": "X’għandek bżonn qabel tibda",
-    "intro": "Din il-gwida hija għal klijenti intrapriżari li jużaw il-pjattaforma Nessie fl-infrastruttura tal-organizzazzjoni tagħhom. Biex l-aġenti jaħdmu fuq il-kompjuter tiegħek, <computers>installa Nessie Computer</computers> u qabbdu mat-tim tiegħek minflok. L-iskjeramenti intrapriżari jeħtieġu s-servizzi li ġejjin. Biex tistabbilixxi skjerament bl-appoġġ tagħna, ikteb lil <email/>.",
+    "heading": "Ospita l-pjattaforma fuq infrastruttura ta’ intrapriża",
+    "intro": "Klijenti tal-intrapriża jistgħu jdeployjaw il-pjattaforma Nessie fuq l-infrastruttura tal-organizzazzjoni tagħhom. Għal għajnuna fid-deployment, ikteb lil <email/>. Biex tħalli lill-aġenti jaħdmu fuq il-magna tiegħek, <computers>installa Nessie Computer</computers> u qabbadha mat-tim tiegħek.",
     "items": [
       "<strong>PostgreSQL b’<code>pgvector</code>.</strong> Mhux fakultattiv u ma jistax jiġi sostitwit — il-migrazzjonijiet iħaddmu <code>CREATE EXTENSION vector</code> u joħolqu kolonni <code>vector(1024)</code>. Il-produzzjoni tuża <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 u pnpm.</strong> Kull Dockerfile f’<code>infrastructure/docker/</code> jibni fuq <code>node:22-slim</code>, u r-repożitorju jiffissa l-maniġer tal-pakketti fil-<code>package.json</code> tal-għerq (<code>pnpm@10.22.0</code>).",
@@ -94,12 +94,13 @@
   "signIn": {
     "mobileLaunch": "Meta tiftaħ Nessie fuq telefon jew tablet, tidher illustrazzjoni bi żigarelli waqt li l-app tkun qed tibda. Fuq l-iPhone, is-sessjoni tiegħek tiġi rrestawrata awtomatikament meta tiftaħ il-kanali. Jekk ikollok bżonn terġa’ tidħol, l-app tiftaħ l-iskrin tad-dħul. It-tabs kollha jużaw l-istess sessjoni. Agħżel tim fin-naħa ta’ fuq biex tibdel it-tim fl-app kollha. Meta tibdel it-tema jew il-mod ta’ konċentrazzjoni fuq apparat wieħed, il-bidla tidher ukoll fuq l-apparati l-oħra fejn tkun illoggjat.",
     "heading": "Dħul",
-    "intro": "Nessie tawtentika lin-nies permezz ta’ UnlikeOtherAI, li tamministra wkoll l-istruttura tal-organizzazzjonijiet u tat-timijiet. Il-paġna tal-login tal-amministrazzjoni turi buttuna waħda “Idħol / Irreġistra”. Jekk Nessie titolbok tidħol meta tiftaħ l-app fuq il-mowbajl, uża l-kont li diġà għandek.",
+    "intro": "Fuq telefon jew tablet, uża l-istess kont ta’ UnlikeOtherAI li tuża ma’ Nessie Cloud fil-browser tiegħek.",
     "flow": "L-integrazzjoni tuża fluss config-JWT minflok OIDC standard: l-API sservi dokument ta’ konfigurazzjoni ffirmat RS256 f’<code>GET /api/auth/sso/config</code> u l-JWKS korrispondenti f’<code>GET /.well-known/jwks.json</code>, it-tnejn fuq il-host tal-API. Is-setup isir darba: iġġenera keypair RSA-2048 u stabbilixxi <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> u <code>UOA_CONTACT_EMAIL</code>; ikklikkja l-buttuna darba biex tintbagħat talba għall-integrazzjoni; wara l-approvazzjoni tintbagħat link ta’ darba fl-indirizz ta’ kuntatt li jkun fiha s-sigriet tal-klijent; issettja <code>UOA_CLIENT_SECRET</code> u erġa’ ibda l-API. Il-<code>kid</code> irid ikun uniku għal kull dominju.",
     "iphoneDuo": "Fuq iPhone Duo, iftaħ u dawwar it-telefown biex tuża Nessie f’pożizzjoni vertikali jew orizzontali. L-iskrin ta’ barra jibqa’ f’pożizzjoni vertikali. Il-bar tal-ġenb turi t-taqsimiet kollha disponibbli fuq iż-żewġ skrins.",
     "switchHeading": "Tibdil tat-tim",
     "switchSteps": "Agħżel l-ikona tat-tim f’Nessie, imbagħad agħżel tim mil-lista. Meta tibdel it-tim, Nessie juża s-sessjoni li dħalt biha. Jekk it-tim jeħtieġ li terġa’ tidħol, Nessie jiftaħ il-paġna tad-dħul. Marka ta’ verifika tindika t-tim attwali tiegħek.",
-    "switchRecovery": "Stenna sakemm tisparixxi l-istrixxa tal-progress qabel ma tidħol jew terġa’ tipprova. Jekk jidher żball fil-konnessjoni, stenna u erġa’ pprova tiftaħ it-tim. Idħol mill-ġdid biss meta Nessie jitloblek. Jekk it-tim ma jkunx disponibbli, itlob lill-amministratur tal-organizzazzjoni tiegħek biex jiċċekkja l-aċċess tiegħek."
+    "switchRecovery": "Stenna sakemm tisparixxi l-istrixxa tal-progress qabel ma tidħol jew terġa’ tipprova. Jekk jidher żball fil-konnessjoni, stenna u erġa’ pprova tiftaħ it-tim. Idħol mill-ġdid biss meta Nessie jitloblek. Jekk it-tim ma jkunx disponibbli, itlob lill-amministratur tal-organizzazzjoni tiegħek biex jiċċekkja l-aċċess tiegħek.",
+    "enterpriseHeading": "Ikkonfigura single sign-on ta’ UnlikeOtherAI"
   },
   "domain": {
     "heading": "Tqegħid wara dominju b’TLS",
@@ -136,5 +137,25 @@
     "cloud": "Għal cloud immaniġġjat, ir-repożitorju fih siġra Terraform f’<code>infrastructure/terraform/</code> maħsuba għal Google Cloud: l-API bħala servizz Cloud Run b’mill-inqas istanza waħda — iżżomm klijent persistenti ta’ Postgres <code>LISTEN</code> u twettaq manutenzjoni, għalhekk jekk tiskalaha għal żero jieqaf it-traffiku f’ħin reali — il-worker bħala Cloud Run worker pool, għax ma jorbotx port u Service qatt ma jsir lest, xogħol ta’ migrazzjoni li jżomm kull rollout, Cloud SQL għal PostgreSQL 17 u bucket GCS aċċessat permezz tal-backend kompatibbli ma’ S3.",
     "unwalked": "<strong>Dan il-fluss huwa miktub, iżda mhux ippruvat fil-prattika.</strong> Ir-repożitorju jgħid dan b’mod ċar, u hekk tagħmel din il-paġna: ma jeżistix proġett Google Cloud għalih, xejn fis-siġra ma ġie ppjanat jew applikat kontra proġett reali, il-mogħdija tal-multipart upload għal GCS ma ġietx ittestjata fuq bucket reali, it-tip ta’ riżorsa worker-pool għadu mhux ivvalidat, u l-għadd ta’ proxy hops fdati għadu placeholder li jrid jitkejjel. L-amministrazzjoni u s-sit pubbliku lanqas ma huma mmudellati hemmhekk. Arah bħala punt tat-tluq li trid tivverifika, mhux bħala skjerament appoġġat.",
     "dataPage": "Paġna separata tispjega fejn tinsab id-data ta’ skjerament, x’taħżen is-software u x’ma jaħżinx apposta: <eu>Magħmul fl-UE, u fejn tinsab id-data tiegħek</eu>."
+  },
+  "hosted": {
+    "title": "Ibda b’Nessie Cloud",
+    "text": [
+      "Uża Nessie Cloud fil-browser tiegħek. Jekk xi ħadd stednek għal tim eżistenti, ibda bl-istedina tiegħu."
+    ],
+    "steps": [
+      "Agħżel <signIn><strong>Idħol</strong></signIn> fuq il-websajt ta’ Nessie, jew iftaħ l-istedina tiegħek.",
+      "Idħol permezz ta’ UnlikeOtherAI. Jekk ġejt mistieden, uża l-kont li jaqbel mal-istedina.",
+      "Iftaħ it-tim li trid taħdem fih. Uża l-ikona tat-tim biex tiċċekkja liema tim huwa magħżul."
+    ],
+    "after": [
+      "Biex tibda organizzazzjoni separata minn ġewwa Nessie, iftaħ il-menu tat-tim u agħżel <strong>Żid tim jew familja</strong>. Agħżel <strong>Organizzazzjoni ġdida</strong>, imla d-dettalji u agħżel <strong>Oħloq organizzazzjoni</strong>. Il-<people>gwida tan-nies</people> tispjega kif tistieden membri tat-tim."
+    ]
+  },
+  "hostedRecovery": {
+    "title": "Sib it-tim li ġejt mistieden għalih",
+    "text": [
+      "Jekk ma tistax tara t-tim wara li tidħol, iċċekkja li użajt il-kont mistieden u erġa’ iftaħ l-istedina oriġinali. Jekk għadek ma tistax tidħol, staqsi lill-persuna li stiednet biex tiċċekkja l-indirizz u l-aċċess tiegħek għat-tim."
+    ]
   }
 }

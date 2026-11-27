@@ -3,7 +3,7 @@
     "title": "Til hvers þetta er",
     "text": [
       "Tvær leiðir til að skrifa til margra viðskiptavina án þess að nokkur slái sama skilaboðin inn fjörutíu sinnum. <strong>Útsendingarhópur</strong> er eitt stutt skilaboð til allra á tengiliðalista, á einni textaskilaboða- eða tölvupóstrás, yfirfarið og sent einu sinni. <strong>Útsendingarhólfið</strong> geymir skilaboð sem umboðsmaður skrifaði, eitt fyrir hverja manneskju, svo sem kynningu fyrir hvert kaffihús sem hann fann, og þú yfirfarir þau eitt í einu.",
-      "Ekkert fer út fyrr en manneskja ýtir á Senda eða tímasetur það. Fyrir hannað tölvupóstbréf til alls lista skaltu nota <newsletters>fréttabréf</newsletters> í staðinn."
+      "Manneskja fer yfir og sendir eða tímasetur hverja lotu eða Outbox-skilaboð í Clients. Fyrir hannaðan tölvupóst á heilan lista skaltu nota <newsletters>fréttabréf</newsletters>."
     ]
   },
   "where": {
@@ -19,9 +19,10 @@
   "before": {
     "title": "Áður en þú byrjar",
     "items": [
-      "Textaskilaboða- eða tölvupóstrás tengd Viðskiptavinum, og heimild til að svara á henni. Sjá <channels>Rásir viðskiptavina</channels>.",
+      "Virk texta- eða tölvupóstsrás í völdu teyminu þínu. Til að senda þarftu heimild til að svara á rásinni eða stjórna henni. Sjá <channels>rásir viðskiptavina</channels>.",
+      "Rásstjórar og eigendur eða stjórnendur fyrirtækis geta sett upp lotur og breytt sniðmátum. Teymismeðlimir geta lesið þau. Sending krefst samt aðgangs að rásinni.",
       "Tengiliðalisti með fólkinu sem þú vilt ná til. Sjá <lists>Tengiliðir og CRM</lists>.",
-      "Fyrir markaðsskilaboð þarf samþykki staðfest á skrá hverrar manneskju. Þeir sem hafa það ekki eru skildir eftir fyrir þig."
+      "Fyrir markaðsskilaboð þarf samþykki sem staðfest er á færslu hvers og eins. Fólk án þess er skilið útundan. Til að þýða lotu þarf teymið þitt að hafa þýðingar uppsettar."
     ]
   },
   "batch": {
@@ -31,7 +32,7 @@
       "Gefðu honum <strong>Heiti</strong>. Aðeins teymið þitt sér það.",
       "Undir <strong>Senda frá</strong> velurðu rásina, og undir <strong>Til</strong> tengiliðalistann.",
       "Veldu <strong>Tilgang</strong>. <strong>Markaðssetning</strong> nær aðeins til fólks sem markaðssamþykki er staðfest hjá. <strong>Þjónusta</strong> er fyrir eitthvað sem fólk þarf að vita, svo sem lokun, og nær aldrei til þess sem svaraði STOP.",
-      "Veldu samþykkt sniðmát, eða veldu <strong>Skrifa mín eigin skilaboð</strong> og skrifaðu þau. Tölvupóstur þarf líka <strong>Efnislínu</strong>. Bættu við reit, svo sem fornafninu, og hver og einn fær sín eigin skilaboð.",
+      "Veldu sniðmát eða veldu <strong>Write my own message</strong>. Tölvupóstur þarf einnig <strong>Subject</strong>. Bættu við reit, svo sem fornafni, til að sérsníða skilaboðin. Manneskja sem vantar nauðsynlegan reit er skilin útundan.",
       "Ýttu á <strong>Búa til drög</strong>. Síða hópsins opnast og vistar hverja breytingu jafnóðum.",
       "Til að ná til hvers og eins á hans eigin tungumáli skaltu kveikja á <strong>Þýða fyrir hvern og einn</strong>. Undir <strong>Hvenær</strong> velurðu <strong>Strax og ég ýti á Senda</strong> eða <strong>Á tíma sem ég vel</strong>.",
       "Ýttu á <strong>Yfirfara…</strong>. Nessie les listann og sýnir hver fær skilaboðin, hver ekki og hvers vegna, eitt sýnishorn á hverju tungumáli, og áætlaðan kostnað.",
@@ -45,11 +46,20 @@
       "caption": "Yfirfarið sýnir nákvæmlega hvað hvert tungumál segir, og hver er skilinn eftir, áður en nokkuð fer."
     }
   },
+  "approval": {
+    "title": "Samþykktu lotu sem umboðsmaður lagði til",
+    "steps": [
+      "Ef umboðsmaður leggur til lotu fær rásstjórinn sem valinn er til að samþykkja hana spjald í samtalinu eða í samtali við <strong>Personal Assistant</strong> ef hann getur ekki opnað það rými.",
+      "Opnaðu spjaldið sem sá stjórnandi. Bíddu eftir að áhorfendahópurinn hlaðist og athugaðu síðan orðalag, sýnishorn og hverjir fá það. Ýttu á <strong>Send</strong> til að samþykkja yfirfærðu lotuna eða <strong>Cancel</strong> til að hafna henni.",
+      "Ef listinn eða drögin hafa breyst skaltu fara yfir núverandi útgáfu áður en þú sendir. Opnaðu lotuna úr afgreidda spjaldinu til að athuga afhendingu. Ef spjaldið segir að ekki hafi verið hægt að senda yfirfærðu lotuna skaltu opna lotuna og fara yfir hana aftur."
+    ]
+  },
   "delivery": {
     "title": "Fylgstu með hópi meðan hann er sendur",
     "text": [
       "Opnaðu hópinn úr <strong>Hópar</strong>. Síðan telur hvað var sent, svarað, mistókst, ekki sent og óstaðfest, og <strong>Móttakendur</strong> listar hverja manneskju með því sem gerðist. <strong>Sýna móttakendur</strong> þrengir listann, og línu má opna til að sjá samtal viðkomandi.",
-      "Ef sendingin stöðvast — til dæmis vegna ónógra textaeininga — segir síðan hvers vegna. Lagfærðu það og ýttu á <strong>Halda áfram</strong>. Hlé vegna takmarkana þjónustuveitu heldur áfram af sjálfu sér. Til að stöðva hóp opnarðu <strong>Meira</strong> › <strong>Stöðva sendingu</strong>; skilaboð sem þegar hafa verið send verða ekki tekin til baka."
+      "Ef SMS-inneign klárast skaltu nota <strong>Top up</strong> og ýta á <strong>Resume</strong>. Ef upphaflegi sendandinn missti aðgang getur einhver sem má senda úr rásinni ýtt á <strong>Resume</strong>. Síðan sýnir hvenær reynt verður aftur þegar veitandinn biður Nessie að hægja á sér eða rásin er tímabundið ótiltæk.",
+      "Til að stöðva lotu sem er þegar farin að fara út skaltu velja <strong>More</strong> › <strong>Stop sending</strong>. Skilaboð sem þegar hafa verið afhent veitandanum geta samt klárast. Til að stöðva tímasetta lotu áður en hún hefst skaltu velja <strong>More</strong> › <strong>Cancel batch</strong>. Búðu til nýja lotu ef þú vilt senda annað orðalag."
     ]
   },
   "templates": {
@@ -68,7 +78,7 @@
   "outbox": {
     "title": "Yfirfarðu það sem umboðsmaður útbjó",
     "steps": [
-      "Láttu stjórnanda rásarinnar bæta umboðsmanni teymisins við textaskilaboða- eða tölvupóstrásina með <strong>Eftir beiðni</strong>. Í samtali við þann umboðsmann skaltu biðja hann um að útbúa skilaboð fyrir þig til yfirferðar í stað þess að senda þau.",
+      "Biddu rásstjóra að bæta sameiginlega umboðsmanninum þínum við tölvupóstsrásina með <strong>On request</strong> eða SMS-rásina með <strong>Helps when asked</strong>. Í samtali við umboðsmanninn skaltu biðja hann að undirbúa skilaboð til yfirferðar.",
       "Umboðsmaðurinn birtir spjald sem segir hversu mörg hann útbjó. Ýttu á <strong>Yfirfara í Útsendingarhólfinu</strong>, eða opnaðu <strong>Viðskiptavini</strong> › <strong>Útsendingarhólf</strong> › <strong>Til yfirferðar</strong>.",
       "Opnaðu skilaboð. Skilaboðin koma fyrst, með hverjum þau eru send til og frá hverjum. Fyrir neðan sýnir <strong>Af hverju þessi skilaboð</strong> hvers vegna umboðsmaðurinn valdi þau, hvað hann fann og gögnin.",
       "Viltu fella saman einn hluta rökstuðningsins? Ýttu á fyrirsögn hans til að fella hann saman. Hann helst saman fyrir hver skilaboð sem þú opnar á þessu tæki; ýttu aftur til að opna hann.",
@@ -89,6 +99,17 @@
       "caption": "Sérhver útbúin skilaboð bera ástæður og gögn umboðsmannsins, svo þú getir ákveðið hratt."
     }
   },
+  "followUp": {
+    "title": "Undirbúðu svar í Outbox",
+    "steps": [
+      "Opnaðu samtal viðskiptavinarins í <strong>Clients</strong>. Veldu tölvupósts- eða SMS-svarrásina og skrifaðu svarið.",
+      "Fyrir samtal sem uppfyllir skilyrðin skaltu ýta á <strong>Prepare in Outbox</strong>. Þetta opnar drögin í <strong>To review</strong>, þar sem þú getur athugað þau áður en þú sendir.",
+      "Ef Nessie segir að drögin gætu þegar verið til skaltu ýta á <strong>Check prepared draft</strong>. Ef samtalið breyttist skaltu lesa nýjustu skilaboðin og athuga svarið áður en þú reynir aftur."
+    ],
+    "after": [
+      "Ef hnappurinn er ótiltækur skaltu athuga að þú hafir skrifað svar, fyllt út alla reiti sniðmátsins og fjarlægt öll viðhengi."
+    ]
+  },
   "words": {
     "title": "Hvað orðin þýða",
     "terms": [
@@ -102,7 +123,7 @@
       },
       {
         "term": "Tímasett",
-        "meaning": "Hópurinn fer út á þeim tíma sem sýndur er. Hættu við hann til að breyta einhverju."
+        "meaning": "Lotan fer út á þeim tíma sem sýndur er. Afturköllun lýkur þeirri lotu."
       },
       {
         "term": "Sendist",
@@ -135,7 +156,6 @@
     "items": [
       "Hópur nær til að hámarki 500 manns, og enginn fær meira en einn hóp á 24 klukkustundum.",
       "Markaðssetningartextar fá línu um afskráningu og markaðstölvupóstar afskráningartengil, bætt við fyrir þig.",
-      "Þegar umboðsmaður leggur til hóp samþykkir stjórnandi rásarinnar hann af spjaldinu í samtali sínu.",
       "Þú getur sett upp WhatsApp-hópa og fengið sniðmát þeirra samþykkt, en WhatsApp-hópar eru ekki afhentir ennþá. Notaðu textaskilaboð eða tölvupóst í bili.",
       "Útsendingarhólfið virkar fyrir textaskilaboða- og tölvupóstrásir. Persónulegi aðstoðarmaðurinn útbýr ekki skilaboð í Útsendingarhólfinu; umboðsmaður á rásinni gerir það."
     ]

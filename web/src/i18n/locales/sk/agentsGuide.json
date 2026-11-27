@@ -3,9 +3,9 @@
   "where": {
     "title": "Kde to nájdete",
     "items": [
-      "<strong>Admin</strong> v ľavom paneli → <strong>Agenti</strong>. Zoznam má tri karty: <strong>Moje</strong>, <strong>Zdieľané</strong> a <strong>Vstavané</strong>.",
+      "Vyberte svoj tím a potom otvorte <strong>Správa</strong> → <strong>Agenti</strong>. Pomocou možnosti <strong>Moje</strong> zobrazíte svojich súkromných agentov, <strong>Zdieľané</strong> tímových agentov, ktorých môžete vidieť, a <strong>Vstavané</strong> agentov zahrnutých v Nessie.",
       "<strong>Nový agent</strong> na vrchu tohto zoznamu alebo menu <strong>Vytvoriť</strong> → <strong>Agent</strong> spustí nového.",
-      "Vyberte agenta v zozname a otvorí sa jeho stránka. <strong>Otvoriť konverzáciu</strong> na tejto stránke s ním začne rozhovor.",
+      "Vyberte agenta v zozname a otvorte jeho stránku. Ak ponúka možnosť <strong>Otvoriť konverzáciu</strong>, použite ju na rozhovor s agentom. Na tej istej obrazovke prepnite do <strong>Obchodu s agentmi</strong> a nájdite agentov, ktorých môžete pridať do svojho tímu.",
       "V konverzácii s jedným agentom <strong>Otvoriť stránku agenta</strong> na lište názvu otvorí jeho stránku. Na malej obrazovke je pod <strong>Ďalšie akcie stránky</strong>."
     ]
   },
@@ -93,6 +93,32 @@
       "note": "Obchodný riaditeľ nevyžaduje nič z toho."
     }
   },
+  "store": {
+    "title": "Nájdite a zdieľajte kópie v Obchode s agentmi",
+    "intro": "Obchod s agentmi vám umožňuje pridať kópiu agenta, ktorého niekto zverejnil, alebo pripraviť jedného zo svojich agentov, aby si ho mohli pridať ostatní. Kópia má vo svojom tíme vlastné nastavenia a prístup.",
+    "install": {
+      "title": "Pridajte agenta, ktorého zverejnil niekto iný",
+      "figureAlt": "Záznam v Obchode s agentmi s otvorenou kartou Kontroly a viditeľným tlačidlom Pridať do môjho tímu.",
+      "figureCaption": "Otvorte Kontroly a zistite, kedy bol záznam skontrolovaný a či ho preverili pracovníci Nessie.",
+      "steps": [
+        "Prepnite na tím, ktorý agenta potrebuje. Otvorte <strong>Správa</strong> → <strong>Agenti</strong> → <strong>Obchod s agentmi</strong> → <strong>Prehľadávať</strong>. Hľadajte podľa názvu alebo zúžte výsledky pomocou možností <strong>Pre koho je</strong> a <strong>Kategória</strong>.",
+        "Otvorte záznam a v časti <strong>Čo obsahuje</strong> si prečítajte presné pokyny. V časti <strong>Kontroly</strong> zistite, čo bolo skontrolované a či to preverili pracovníci Nessie.",
+        "Vyberte <strong>Pridať do môjho tímu</strong>. Nastavte názov, model a možnosť <strong>Kto ho môže používať</strong>. Vyberte voliteľný materiál, ktorý chcete zahrnúť, a nástroje alebo pripojené aplikácie, ktoré môže používať. Pokyny sú vždy zahrnuté. V tomto kroku zvolíte, či bude kópia súkromná alebo zdieľaná.",
+        "Stlačte <strong>Pridať agenta</strong>. Otvorte kartu <strong>Informácie</strong> a v časti <strong>Z Obchodu s agentmi</strong> vyhľadajte pripojenia alebo povolenia, ktoré ešte potrebuje. Ak sa nenačítali niektoré vybrané spomienky, použite <strong>Načítať zvyšok</strong>."
+      ],
+      "after": "Prihlasovacie údaje, história a povolenia vydavateľa zostávajú pri origináli. Zahrnuté plány prídu vypnuté. Ak sa zobrazí <strong>Zobraziť zmeny</strong>, je uvedená novšia verzia. Vaša kópia si ponechá aktuálnu verziu."
+    },
+    "publish": {
+      "title": "Zverejnite kópiu svojho agenta",
+      "steps": [
+        "Otvorte agenta, ktorého spravujete, a vyberte <strong>Zverejniť v Obchode s agentmi</strong>, alebo otvorte <strong>Obchod s agentmi</strong> a vyberte <strong>Zverejniť svojho agenta</strong>.",
+        "Vyplňte záznam. V časti <strong>Kto ho môže pridať</strong> vyberte <strong>Váš tím</strong> alebo <strong>Vaša organizácia</strong>. Vlastník alebo správca organizácie môže pre prihlásených členov v celej tejto Nessie vybrať aj možnosť <strong>Verejné</strong>. Verejné záznamy musia preveriť pracovníci Nessie.",
+        "V časti <strong>Čo sa prenáša</strong> vyberte materiál, ktorý chcete zdieľať, a potom vyberte <strong>Pripraviť na zverejnenie</strong>. Zahrnuté sú oba dokumenty s pokynmi. Vyberte iba dokumenty a naučený materiál, ktorý môže vaše publikum čítať.",
+        "Prečítajte si pripravený text. Upravte alebo vylúčte všetko, čo podľa kontrol treba opraviť. Ak sa od vás žiada rozhodnutie, pred schválením si pasáž prečítajte. Po dokončení kontrol zverejnite záznam alebo odošlite verejnú verziu na kontrolu."
+      ],
+      "after": "Vráťte sa do <strong>Obchodu s agentmi</strong> → <strong>Vaše</strong> a pokračujte v rozpracovanom návrhu alebo skontrolujte odoslanie. Pri uvedenom agentovi otvorte <strong>Spravovať</strong> a zverejnite novú verziu alebo vyberte <strong>Stiahnuť z obchodu</strong>. Stiahnutie zastaví nové inštalácie. Už pridané kópie budú naďalej fungovať. Vstavaných agentov, dočasných pomocníkov, agentov externých produktov ani agentov používajúcich model vo vašom počítači nemožno zverejniť."
+    }
+  },
   "page": {
     "portrait": "Vyberte ceruzku na portréte agenta a nahrajte obrázok alebo nakreslite nový v štýle portrétov vášho tímu, prípadne v inom štýle, ale len pre tento jeden portrét. Pred uložením si ho prezrite. Nová kresba sa účtuje tímu.",
     "title": "Stránka agenta",
@@ -105,7 +131,7 @@
       "<strong>Spúšťače</strong> — všetko, čo ho prebudí: plány, udalosti, webhooky a spustenia ručne. Pozri <automations>spúšťače a automatizácie</automations>.",
       "<strong>Rozšírené</strong> — to, čo otvárate zriedka: jeho <strong>Dokumenty</strong>, jeho <strong>Spomienky</strong>, jeho <strong>Prístup</strong> (čo smie používať a kto ho môže používať) a jeho <strong>Aktivita</strong> (konverzácie a neúspešné behy), potom prepínač zoznamov úloh a vymazanie."
     ],
-    "header": "V hornej časti stránky <strong>Otvoriť konverzáciu</strong> spustí rozhovor s agentom a <strong>Publikovať do Obchodu s agentmi</strong> ponúkne jeho kópiu ostatným. Pri agentovi, ktorý nemôžete meniť, <strong>Vytvoriť kópiu, ktorú vlastním</strong> urobí vašu vlastnú kópiu na úpravy. Pod menom, na každej karte, stránka hovorí, čo agent robí práve teraz, so <strong>Zastaviť</strong>, kým pracuje, a kto ho spravuje.",
+    "header": "V hornej časti stránky je pre agentov, s ktorými sa môžete rozprávať priamo, dostupná možnosť <strong>Otvoriť konverzáciu</strong>. Ak môžete zdieľaného agenta zobraziť, ale nemôžete ho upravovať, použite <strong>Vytvoriť vlastnú kópiu</strong>. Pod názvom na každej karte vidíte, čo agent robí a kto ho spravuje. Počas jeho práce sa zobrazí <strong>Zastaviť</strong>.",
     "figureAlt": "Stránka agenta na karte Info, s radom kariet od Info po Rozšírené",
     "figureCaption": "Stránka agenta. Každá karta je jedna časť jeho nastavenia.",
     "assistantTitle": "Získajte pomoc so zmenou agenta",
@@ -140,7 +166,8 @@
       "<strong>Pokyny</strong>, na karte <strong>Info</strong>, sú miesto, kde sa každý beh začína. Napíšte, na čo agent slúži, ako má pracovať a kedy sa má opýtať. Ukladajú sa ako dokument <code>AGENTS.md</code> agenta. Preferencie, ktoré agent spozná v rozhovore, zostávajú v pamäti. Jeho trvalé pokyny upravíte tu.",
       "<strong>Ďalšie možnosti</strong> pod pokynmi obsahujú <strong>Hlas a spôsob</strong>: ako agent hovorí s ľuďmi (vyberte štýl, napríklad <strong>Stručne a priamo</strong>, a potom upravte znenie) a hlas, ktorým hovorí počas hovoru. Jeho štýl práce sa uchováva v <code>personality.md</code>.",
       "<strong>Rozšírené</strong> → <strong>Dokumenty</strong> je vlastný dokumentový priestor agenta. Uložte tam referenčné materiály, a keď pracuje, prečíta si ich. Dokument možno zdieľať užšie než samotného agenta.",
-      "Tajomstvá nepíšte do pokynov ani do dokumentov: ktokoľvek, kto môže čítať dokumenty agenta, môže čítať aj ich."
+      "Ak sa v časti <strong>Informácie</strong> zobrazí <strong>Vyžaduje sa obnovenie pokynov</strong>, niekto archivoval súbor, ktorý agent potrebuje. Osoba spravujúca agenta môže vybrať <strong>Obnoviť požadovaný súbor</strong> a obnoviť ho s uloženou históriou.",
+      "Do pokynov a dokumentov nevkladajte tajomstvá. Každý, kto môže čítať dokumenty agenta, ich môže čítať."
     ]
   },
   "skills": {
@@ -161,10 +188,10 @@
       "<strong>Relácie programovania</strong> — samostatné oprávnenia na čítanie a ovládanie relácií. Zapnutie oprávnenia nesprístupní nepodporovanú operáciu.",
       "<strong>Cloudový prehliadač</strong> — umožňuje agentovi používať webové stránky v prehliadači tímu. Zapína ho vlastník alebo správca organizácie. Pozri <browsers>agentov s prehliadačmi</browsers>.",
       "<strong>E-mail</strong> — dá agentovi vlastnú e-mailovú adresu.",
-      "<strong>Počítače, aplikácie a výskum</strong> — na ktorých počítačoch môže pracovať, sa vyberá na karte <strong>Agenti</strong> každého počítača, pripojené aplikácie na karte <strong>Agenti s prístupom</strong> každej aplikácie a výskum na stránke služby výskumu. Každý riadok odkazuje tam.",
+      "<strong>Počítače, aplikácie a výskum</strong> odkazujú na miesta, kde udeľujete prístup. Použite kartu <strong>Agenti</strong> počítača, možnosť <strong>Agenti s prístupom</strong> v aplikácii alebo stránku výskumnej služby. Ak chcete agentovi umožniť používať pripojený účet, prejdite odkazom na <strong>Pripojené účty</strong> a spravujte prístup priamo v účte.",
       "<strong>Kanály v Clients</strong> — každý kanál v Clients, na ktorom je agent v tomto tíme: jeho druh, rola agenta, či má pre ňu agent pokyny, a pri chate na webe priečinky, z ktorých odpovedá, a dnešné automatické odpovede. Každý riadok otvorí stránku kanála, kde sa menia rola a pokyny. Sekcia tiež hovorí: „Pri odpovedaní návštevníkom webu môže tento agent používať iba vybrané priečinky s odpoveďami a nástroje na odpovede zákazníkom.“"
     ],
-    "check": "<strong>Skontrolovať prístup</strong> hovorí jednoducho, čo môže agent dosiahnuť a prečo.",
+    "check": "Ak máte prístup správcu systému UnlikeOtherAI, v časti <strong>Nástroje a aplikácie</strong> sa ponúka možnosť <strong>Skontrolovať prístup</strong>, ktorá ukáže, kam sa agent môže dostať a prečo.",
     "protected": "Cloudový prehliadač, projektové a ostatné chránené nástroje udeľuje vlastník alebo správca organizácie.",
     "figureAlt": "Prístup agenta, otvorený z Rozšírené, s prepínačmi pre jeho nástroje a pripojené aplikácie",
     "figureCaption": "Prístup: každý prepínač sa uloží hneď, ako ho stlačíte."
@@ -300,15 +327,22 @@
       "<strong>Zdieľaný</strong> — agent môže pracovať v zdieľaných kanáloch. Ľudia, ktorí tieto kanály vidia, ho môžu nájsť; ľudia, ktorí tam môžu písať, mu môžu adresovať správy. Pridajte ho do kanála z <strong>Podrobnosti</strong> → <strong>Agenti</strong> kanála.",
       "To, či je agent súkromný alebo zdieľaný, sa vyberá pri vytváraní a potom sa to nedá zmeniť."
     ],
-    "ownershipIntro": "<strong>Rozšírené</strong> → <strong>Prístup</strong> → <strong>Kto ho môže používať</strong> hovoria, kto agenta spravuje:",
+    "ownershipIntro": "Otvorte <strong>Rozšírené</strong> → <strong>Prístup</strong> → <strong>Kto ho môže meniť</strong> a zistite, kto agenta spravuje:",
     "ownership": [
-      "<strong>Vo vašom vlastníctve</strong> — môžete ho meniť vy a vlastníci a správcovia organizácie.",
+      "<strong>Vlastníte ho vy</strong> znamená, že agenta môžete meniť. Vlastníci a správcovia organizácie môžu meniť aj zdieľaného agenta, ktorého vlastníte.",
       "<strong>Preniesť vlastníctvo na tím</strong> — ktokoľvek, kto sa k agentovi dostane cez kanál, potom môže upravovať jeho pokyny, model, nástroje a limity. Zobrazuje sa ako <strong>Vo vlastníctve tímu</strong>.",
       "<strong>Prevziať vlastníctvo</strong> — vráti agenta vo vlastníctve tímu späť vám, takže ho môžete upravovať iba vy a vlastníci a správcovia organizácie."
     ],
-    "store": "Ak chcete kópiu dať iným tímom, publikujte ju v <strong>Obchode s agentmi</strong> (<strong>Admin</strong> → <strong>Obchod s agentmi</strong>). Publikovanie vytvorí pripravenú kópiu: kto ju nainštaluje, dostane vlastného nezávislého agenta, a váš agent aj jeho prístup zostávajú vaše. Ak chcete agenta uložiť ako súbor, na jeho stránke otvorte <strong>Rozšírené</strong> a vyberte <strong>Stiahnuť ako balík</strong>. Súbor obsahuje agenta a jeho podagentov s pokynmi, nastaveniami, nástrojmi, dokumentmi, zoznamami úloh, zručnosťami a obrázkami, ale nie nič, čo agent a jeho podagenti zhromaždili počas práce: žiadne konverzácie, spomienky, záznamy, prihlásenia ani kľúče.",
+    "store": "Ak chcete dať ostatným kópiu, <store>zverejnite ju v Obchode s agentmi</store>. Ak chcete agenta ponechať ako súbor, otvorte <strong>Rozšírené</strong> a vyberte <strong>Stiahnuť ako balík</strong>. Balík môže obsahovať jeho podagentov, pokyny, nastavenia, dokumenty, kontrolné zoznamy, zručnosti a obrázky. Konverzácie, spomienky, záznamy zákazníkov, prihlasovacie údaje a kľúče v balíku nie sú.",
     "figureAlt": "Prístup agenta otvorený z Rozšírené: kto ho môže používať, kto ho môže meniť a tlačidlo Preniesť vlastníctvo na tím",
     "figureCaption": "Prístup: kto môže agenta používať a kto ho môže meniť."
+  },
+  "supervision": {
+    "title": "Vyberte, ktorých agentov môže používať člen pod dohľadom",
+    "items": [
+      "Správcovia tímu môžu v tíme člena otvoriť <strong>Správa</strong> → <strong>Ľudia</strong> → <strong>Členovia</strong> a vybrať danú osobu. V časti <strong>Agenti, ktorých môže používať</strong> zaškrtnite agentov, s ktorými sa môže rozprávať. Ak chcete povoliť všetkých agentov, ktorých môže inak používať, nechajte všetky políčka prázdne. Jeho Osobný asistent zostáva dostupný. Pozrite si <memberRules>pokyny, hodiny a povolených agentov</memberRules>.",
+      "Ak konverzácia spadá pod dohľad, člen uvidí <strong>Správcovia tohto tímu môžu čítať túto konverzáciu.</strong> Správcovia majú prístup iba na čítanie cez možnosť <strong>Čítať konverzácie</strong> na stránke člena. Konverzácie s Osobným asistentom člena zostávajú súkromné. Pozrite si <supervision>ako funguje dohľad</supervision>."
+    ]
   },
   "memories": {
     "title": "Čo si pamätá",
@@ -316,11 +350,11 @@
     "items": [
       "<strong>Vaše</strong> obsahuje, ako chcete, aby sa s vami zaobchádzalo, a čo sa agent naučil s vami. <strong>Zdieľané s tímom</strong> obsahuje to, čo si uchováva pre všetkých.",
       "Čo o sebe spomeniete mimochodom, napríklad stravovacie obmedzenie, hodiny, keď nie ste k dispozícii, alebo limit výdavkov, si agent zapamätá osobitne, oddelene od úlohy, na ktorú ste sa pýtali. Potom na to myslí, keď sa pýtate na niečo iné, a iba vtedy, keď sa pýtate vy.",
-      "Vyberte spomienku a uvidíte, kde sa naučila. <strong>Opraviť</strong> uloží vašu opravu ako koncept a verzia v používaní zostane v platnosti, kým sa to nestane. <strong>Zabudnúť</strong> ju odstráni pre všetkých, pre ktorých bola uchovaná.",
-      "Prepínač <strong>Uchovávať spomienky pre tohto agenta</strong> zastaví jeho učenie. Existujúce spomienky zostanú čitateľné, takže ich stále môžete zabudnúť.",
+      "Vyberte spomienku a zistite, kde sa naučila. Pri naučenej spomienke možnosť <strong>Opraviť</strong> zvyčajne uloží návrh, zatiaľ čo aktuálna verzia sa naďalej používa. Opravu neovereného miestneho postupu treba znova skontrolovať. Pri spomienke, ktorú ste výslovne požiadali agenta uložiť, možnosť <strong>Aktualizovať spomienku</strong> nahradí uloženú verziu.",
+      "Vypnite možnosť <strong>Ponechať spomienky pre tohto agenta</strong> a zastavte jeho učenie opakovane použiteľných postupov aj používanie služby spomienok. Existujúce spomienky môžete naďalej čítať alebo zabudnúť. <strong>Uložené spomienky</strong>, o ktorých ste požiadali, aby ich ponechal, zostanú dostupné aj pri vypnutej alebo odpojenej naučenej spomienke.",
       "Keď agentovi poviete, že sa niečo, čo sa naučil, zmenilo, napríklad nový postup alebo nová hodnota, ponechá si novú verziu a prestane používať starú. Ak chcete vidieť, ako to bolo predtým, opýtajte sa agenta; môže vypísať predchádzajúce verzie s dátumami zmien."
     ],
-    "note": "Vidíte len spomienky naučené na miestach, ktoré môžete otvoriť.",
+    "note": "Uvidíte iba spomienky naučené na miestach, ktoré môžete otvoriť. Pomocou možnosti Zabudnúť odstránite každú verziu pre všetkých, pre ktorých bola uchovaná. Správy už odoslané v konverzáciách tam zostanú.",
     "figureAlt": "Spomienky agenta, otvorené z Rozšírené: prepínač Uchovávať spomienky pre tohto agenta a zoznamy Vaše a Zdieľané s tímom",
     "figureCaption": "Spomienky: čítajte, opravujte alebo zabúdajte, čo sa agent naučil."
   },

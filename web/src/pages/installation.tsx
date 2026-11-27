@@ -1,16 +1,12 @@
-// How to run Nessie. Every command, port and environment variable on this page
-// is taken from the repository — `docs/deployment/`, `infrastructure/compose/`,
-// `infrastructure/terraform/` and the package scripts — rather than written
-// from memory. Where the repository does not establish a fact, the page shows a
-// dashed gap instead of a guess. The words live in the `installation` catalog;
-// commands, variables and paths stay here.
+// Getting started on Nessie Cloud and deploying the platform for enterprise.
 import type { ReactNode } from 'react'
 
 import { useCopy, type Catalogs } from '../i18n/catalog'
 import { emailTag } from '../i18n/link-tags'
 import { LocalLink } from '../i18n/paths'
-import { contactEmail } from '../home/content'
+import { contactEmail, signInUrl } from '../home/content'
 import { Rich } from '../i18n/rich'
+import { GuideSection } from './guide-section'
 import { DownloadCard } from './docs-card'
 
 type Installation = Catalogs['installation']
@@ -33,7 +29,7 @@ const componentRows: ComponentRow[] = [
 
 const Components = ({ copy }: { copy: Installation['components'] }) => (
   <>
-    <h2>{copy.heading}</h2>
+    <h2 id="platform-components">{copy.heading}</h2>
     <table>
       <thead>
         <tr>
@@ -55,7 +51,7 @@ const Components = ({ copy }: { copy: Installation['components'] }) => (
     <p><Rich text={copy.oneImage} /></p>
     <p><Rich text={copy.noRedis} /></p>
 
-    <h3>{copy.ports.heading}</h3>
+    <h3 id="ports">{copy.ports.heading}</h3>
     <p><Rich text={copy.ports.local} /></p>
     <p><Rich text={copy.ports.production} /></p>
   </>
@@ -78,7 +74,7 @@ const configRows: ConfigRow[] = [
 
 const Configuration = ({ copy }: { copy: Installation['configuration'] }) => (
   <>
-    <h2>{copy.heading}</h2>
+    <h2 id="configuration">{copy.heading}</h2>
     <p><Rich text={copy.layers} /></p>
     <p><Rich text={copy.mode} /></p>
     <p><Rich text={copy.tableIntro} /></p>
@@ -112,13 +108,13 @@ const healthRows: HealthRow[] = [
 
 const Domain = ({ copy }: { copy: Installation['domain'] }) => (
   <>
-    <h2>{copy.heading}</h2>
+    <h2 id="domain-and-tls">{copy.heading}</h2>
     <p><Rich text={copy.origins} /></p>
     <p><Rich text={copy.proxy} /></p>
     <p><Rich text={copy.hops} /></p>
     <p><Rich text={copy.subdomains} /></p>
 
-    <h3>{copy.health.heading}</h3>
+    <h3 id="health-checks">{copy.health.heading}</h3>
     <table>
       <thead>
         <tr>
@@ -143,7 +139,26 @@ export const InstallationPage = () => {
   const copy = useCopy('installation')
   return (
     <>
-      <h2>{copy.needs.heading}</h2>
+      <GuideSection
+        copy={copy.hosted}
+        id="get-started-with-nessie-cloud"
+        tags={{
+          signIn: (children) => <a href={signInUrl}>{children}</a>,
+          people: (children) => <LocalLink to="/docs/people">{children}</LocalLink>,
+        }}
+      />
+      <GuideSection copy={copy.hostedRecovery} id="find-your-team" />
+
+      <h2 id="signing-in">{copy.signIn.heading}</h2>
+      <p>{copy.signIn.mobileLaunch}</p>
+      <p>{copy.signIn.intro}</p>
+      <p>{copy.signIn.iphoneDuo}</p>
+      <h3 id="switching-teams">{copy.signIn.switchHeading}</h3>
+      <p>{copy.signIn.switchSteps}</p>
+      <p>{copy.signIn.switchRecovery}</p>
+      <DownloadCard />
+
+      <h2 id="enterprise-hosting">{copy.needs.heading}</h2>
       <p>
         <Rich
           tags={{
@@ -153,8 +168,6 @@ export const InstallationPage = () => {
           text={copy.needs.intro}
         />
       </p>
-      {/* The apps a person installs are not this guide's subject; this is where they are. */}
-      <DownloadCard />
       <ul>
         {copy.needs.items.map((item) => (
           <li key={item}><Rich text={item} /></li>
@@ -165,7 +178,7 @@ export const InstallationPage = () => {
 
       <Components copy={copy.components} />
 
-      <h2>{copy.development.heading}</h2>
+      <h2 id="local-development">{copy.development.heading}</h2>
       <p>{copy.development.intro}</p>
       <Sample>{`pnpm install
 docker compose -f infrastructure/compose/docker-compose.yml up -d postgres`}</Sample>
@@ -177,14 +190,14 @@ pnpm --filter @nessie/worker build
 pnpm dev`}</Sample>
       <p><Rich text={copy.development.afterEnv} /></p>
 
-      <h2>{copy.postgres.heading}</h2>
+      <h2 id="postgres">{copy.postgres.heading}</h2>
       <p><Rich text={copy.postgres.extensions} /></p>
       <p><Rich text={copy.postgres.vectorWidth} /></p>
       <p><Rich text={copy.postgres.sharedNetwork} /></p>
 
       <Configuration copy={copy.configuration} />
 
-      <h2>{copy.compose.heading}</h2>
+      <h2 id="docker-compose">{copy.compose.heading}</h2>
       <p><Rich text={copy.compose.intro} /></p>
       <Sample>{`COMPOSE="docker compose -f infrastructure/compose/docker-compose.prod.yml"
 
@@ -197,10 +210,10 @@ $COMPOSE run --rm --no-deps nessie-api pnpm --filter @nessie/api reconcile
 $COMPOSE up -d`}</Sample>
       <p>{copy.compose.lint}</p>
 
-      <h3>{copy.compose.reconcile.heading}</h3>
+      <h3 id="reconcile">{copy.compose.reconcile.heading}</h3>
       <p><Rich text={copy.compose.reconcile.body} /></p>
 
-      <h2>{copy.firstOwner.heading}</h2>
+      <h2 id="first-owner">{copy.firstOwner.heading}</h2>
       <p><Rich text={copy.firstOwner.intro} /></p>
       <Sample>{`docker compose -f infrastructure/compose/docker-compose.prod.yml logs nessie-api 2>&1 | grep bootstrap`}</Sample>
       <p>
@@ -210,20 +223,13 @@ $COMPOSE up -d`}</Sample>
         />
       </p>
       <p><Rich text={copy.firstOwner.sso} /></p>
+      <h3 id="enterprise-single-sign-on">{copy.signIn.enterpriseHeading}</h3>
+      <p><Rich text={copy.signIn.flow} /></p>
 
-      <h2>{copy.inference.heading}</h2>
+      <h2 id="inference">{copy.inference.heading}</h2>
       <p><Rich text={copy.inference.chat} /></p>
       <p><Rich text={copy.inference.embeddings} /></p>
       <p>{copy.inference.accounting}</p>
-
-      <h2 id="signing-in">{copy.signIn.heading}</h2>
-      <p>{copy.signIn.mobileLaunch}</p>
-      <p>{copy.signIn.intro}</p>
-      <p><Rich text={copy.signIn.flow} /></p>
-      <p>{copy.signIn.iphoneDuo}</p>
-      <h3 id="switching-teams">{copy.signIn.switchHeading}</h3>
-      <p>{copy.signIn.switchSteps}</p>
-      <p>{copy.signIn.switchRecovery}</p>
 
       <Domain copy={copy.domain} />
 
@@ -234,7 +240,7 @@ $COMPOSE up -d`}</Sample>
       <p><Rich text={copy.upgrading.parked} /></p>
       <p className="n-placeholder">{copy.upgrading.backupGap}</p>
 
-      <h2>{copy.scaling.heading}</h2>
+      <h2 id="troubleshooting">{copy.scaling.heading}</h2>
       <p>{copy.scaling.proven}</p>
       <p><Rich text={copy.scaling.enforced} /></p>
       <p><Rich text={copy.scaling.cloud} /></p>

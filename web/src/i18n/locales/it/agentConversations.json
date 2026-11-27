@@ -28,7 +28,7 @@
     "steps": [
       "Apri l’agente dal menu, oppure premi <strong>Apri conversazione</strong> nella sua pagina.",
       "La pagina iniziale dell’agente ha una casella di messaggio. Scrivi lì ciò che ti serve, come faresti con un collega, e allega i file se possono aiutare. Su computer puoi cominciare a scrivere non appena si apre la pagina; su telefono la casella è in fondo allo schermo. In Safari su iPhone, tocca il campo del messaggio per aprire la tastiera. La pagina mantiene il livello di zoom.",
-      "Invialo. Così inizia una nuova conversazione, con il tuo messaggio come primo, e la apre. Ogni conversazione conserva il proprio contesto, quindi per un argomento nuovo conviene partire così.",
+      "Invialo per avviare la conversazione. Avvia una nuova quando cambi il soggetto. Per continuare con lo stesso contesto, riapri la conversazione precedente e menziona il messaggio o il file che vuoi che l'agente usi.",
       "Oppure premi una domanda sotto <strong>Prova a chiedere</strong> per inviarla come primo messaggio. Finché non hai parlato con l’agente ne propone una sola; in seguito, tre tratte dalle tue conversazioni recenti con lui.",
       "Per proseguire su un argomento precedente, scegli invece la sua conversazione dall’elenco. <strong>Nuova conversazione</strong> in quell’elenco ne apre una vuota.",
       "L’agente risponde nella conversazione. Il suo stato compare nell’elenco accanto a ogni conversazione."
@@ -72,20 +72,13 @@
       "I messaggi di un webhook hanno l’etichetta <strong>webhook</strong>, non menzionano nessuno e non avviano alcun agente. Un agente a cui viene chiesto di uno di essi lo legge come un’informazione proveniente da uno strumento, mai come un’istruzione."
     ]
   },
-  "direct": {
-    "title": "Parlare da solo con un agente condiviso",
-    "intro": "La tua conversazione con un agente condiviso, aperta con <strong>Apri conversazione</strong> sulla sua pagina, è privata per te. Lì l’agente può usare ciò che potresti usare tu, purché tutto ciò che legge di privato venga da te.",
+  "participants": {
+    "title": "Gestisci chi è in una conversazione e quali avvisi ricevi",
     "items": [
-      "<strong>Ricerca.</strong> Può avviare una ricerca da ciò che hai scritto, se può fare ricerche. Solo chi può leggere ciò su cui si basa la ricerca può leggere il rapporto.",
-      "<strong>Schede clienti.</strong> Se può usare le schede clienti, le legge come te e può salvare per te un controllo su una scheda. Modifica una scheda solo se hai chiesto proprio quella modifica.",
-      "<strong>Documenti, ticket e prossimi passi.</strong> Quando lo chiedi in modo preciso, può commentare un documento, creare o aggiornare un ticket, aggiungere un prossimo passo per un cliente o preparare messaggi nell’Outbox."
-    ],
-    "notes": [
-      "Ciò che l’agente scrive lì è tuo finché non lo condividi. Una bozza o un rapporto fatti dalla tua conversazione li legge solo tu, non il resto del team.",
-      "Da lì non invia email. Inviala tu, oppure chiedilo all’agente nella conversazione di un progetto.",
-      "Da lì non usa il browser del team.",
-      "Una pianificazione che crea lì riferisce a quella conversazione.",
-      "In un canale privato o in una conversazione di gruppo nell’esecuzione possono esserci parole private di qualcun altro. Allora l’agente le tiene dove sono state scritte, e quanto sopra non vale."
+      "In un canale, apri <strong>Dettagli</strong> → <strong>People</strong> per vedere chi è nella conversazione. Se puoi gestire il canale, scegli <strong>Add people</strong> e seleziona un membro del team. Per rimuovere qualcuno, usa <strong>Remove from channel</strong> accanto al suo nome.",
+      "Per cambiare quali agenti possono rispondere, un proprietario o un amministratore dell'organizzazione apre <strong>Dettagli</strong> → <strong>Agents</strong>. Le persone in un messaggio diretto restano le stesse. Avvia un canale se devi portare più persone nella discussione.",
+      "Per silenziar una conversazione frenetica, apri <strong>Dettagli</strong> → <strong>Notifications</strong> e attiva <strong>Mute this conversation</strong>. I menzioni di te compaiono ancora nei tuoi avvisi.",
+      "Per dare a una conversazione un nome che puoi trovare in seguito, scegli <strong>Rename</strong> nell'intestazione. È disponibile per la persona che l'ha avviata e per le persone che possono gestire il suo canale. Per rinominare il canale stesso, apri <strong>Dettagli</strong> → <strong>General</strong>."
     ]
   },
   "direct": {
@@ -103,12 +96,23 @@
       "Una pianificazione che crea lì riferisce a quella conversazione.",
       "In un canale privato o in una conversazione di gruppo nell’esecuzione possono esserci parole private di qualcun altro. Allora l’agente le tiene dove sono state scritte, e quanto sopra non vale."
     ]
+  },
+  "handoffs": {
+    "title": "Continua con uno specialista",
+    "text": "Quando un agente passa una richiesta, cerca il nome dello specialista e <strong>Continue there</strong> sotto la sua risposta. Apri quel collegamento per continuare nella tua conversazione con lo specialista. Invia lì qualsiasi ulteriore dettaglio che lo specialista necessita."
   },
   "watch": {
     "title": "Osservalo lavorare",
     "text": "Mentre un agente lavora, in fondo alla conversazione compare un fumetto con il suo nome e il suo ultimo pensiero. Selezionalo per aprire il processo di ragionamento: ogni passaggio, strumento e risultato fino a quel momento. La pagina dell’agente mostra lo stesso in <strong>Attività</strong> → <strong>In questo momento</strong>.",
     "figureAlt": "Due agenti al lavoro: ogni fumetto mostra il nome dell’agente, il suo ultimo pensiero e i pulsanti di pausa e arresto",
     "figureCaption": "Il fumetto di un agente al lavoro, con pausa e arresto."
+  },
+  "progress": {
+    "title": "Segui il lavoro che richiede più passaggi",
+    "items": [
+      "Per il lavoro che l'agente dovrebbe continuare a perseguire tra esecuzioni, scegli <strong>Set goal</strong> nella casella del messaggio. Descrivi cosa sarebbe considerato completato e invia il messaggio. La scheda del obiettivo mostra il suo stato e offre <strong>Pause</strong>, <strong>Resume</strong> o <strong>Stop</strong> quando disponibili. Invia un follow-up nella stessa conversazione se i requisiti cambiano.",
+      "Quando l'agente pubblica una scheda to-do, leggi il conteggio dei passaggi completati ed espandi i passaggi rimanenti per vedere cosa resta. La scheda si aggiorna mentre l'agente lavora attraverso il to-do."
+    ]
   },
   "steer": {
     "title": "Cambiare rotta mentre lavora",
@@ -135,9 +139,9 @@
     "title": "Rispondi a ciò che chiede",
     "intro": "Prima di un’azione che richiede una persona, l’agente si ferma e pubblica una scheda nella conversazione in cui sta lavorando. La scheda dice cosa vuole fare e perché.",
     "steps": [
-      "Leggi la scheda. <strong>Mostra i dettagli</strong> apre l’intera email, il commento o la modifica che vuole fare.",
+      "Leggi la scheda. Usa <strong>Show the details</strong> quando disponibile per ispezionare ciò che l'agente vuole fare. Se chiede di pubblicare un commento di ticket con screenshot, controlla il commento e le immagini prima di approvare.",
       "Premi <strong>Approva</strong>, o <strong>Invia</strong> per un’email, per farlo andare avanti. L’agente prosegue da dove si era fermato.",
-      "Premi <strong>Annulla</strong> per rifiutare. L’agente non compie quell’azione."
+      "Premi <strong>Cancel</strong> per rifiutare l'azione proposta. Se vuoi un cambiamento diverso, spiegalo nella conversazione affinché l'agente possa preparare una nuova proposta."
     ],
     "notes": [
       "Ogni scheda riceve una sola risposta. Una scheda senza risposta scade e non succede nulla.",
@@ -179,6 +183,14 @@
       "Quando un agente non riesce ad aprire qualcosa perché serve un account, ad esempio un link a un file in un repository privato, ti propone la connessione in una scheda. Scegli l’app e accedi direttamente nella scheda; solo tu puoi usarla. Se la tua richiesta ha bisogno di quella connessione, l’agente riprende appena funziona.",
       "La scheda suggerisce le app create o verificate da Nessie, le app proprie della tua organizzazione e quelle che hai già collegato. Un’app che Nessie non ha verificato viene suggerita solo quando la pubblica lo stesso produttore del servizio, e l’agente ti dice che Nessie non l’ha verificata.",
       "Anche Gmail, Google Calendar, Google Meet e Outlook Mail sono in <strong>App</strong>, e un agente può suggerirle in questa scheda. <strong>Collega</strong> apre in Nessie la pagina di Google Workspace o di Microsoft 365, dove accedi. Dopo aver collegato l’account, l’app Nessie ti riporta alla conversazione da cui hai iniziato. L’agente nel frattempo non aspetta: digli quando l’account è collegato e riprende."
+    ]
+  },
+  "sendFiles": {
+    "title": "Invia e apri file in chat",
+    "steps": [
+      "Nella casella del messaggio, scegli <strong>Attach files</strong>, o trascina i file nella conversazione. Scrivi cosa l'agente dovrebbe fare con loro, quindi invia il messaggio. Usa <strong>Remove</strong> accanto a un file per rimuoverlo prima di inviare.",
+      "Per aprire un file inviato da qualcuno, seleziona il suo nome nel messaggio. Usa <strong>Download</strong> per conservare una copia o <strong>Save to Docs</strong> per scegliere una cartella in cui puoi scrivere. Chiudi l'anteprima per tornare al messaggio.",
+      "Se Nessie non è riuscita a confermare la consegna, scegli <strong>Retry sending this message</strong> sull'originale tentativo. Questo verifica lo stesso invio e mantiene gli allegati insieme."
     ]
   },
   "files": {

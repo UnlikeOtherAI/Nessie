@@ -25,7 +25,8 @@
         "Izlasiet piezīmi, kad imports beidzas: <strong>Importēts, nekas nav zaudēts.</strong>, vai sarakstu ar visu, ko šī versija nevar pārnest."
       ],
       "after": [
-        "Vecos .xls failus nevar importēt. Atveriet tos Excel, saglabājiet kā .xlsx un augšupielādējiet šo."
+        "Vecos .xls failus nevar importēt. Atveriet tos Excel, saglabājiet kā .xlsx un augšupielādējiet šo.",
+        "Lai izklājlapu izmantotu kā sarakstu ar tipizētām kolonnām, izvēlieties <strong>Make a table from this</strong>. <tables>Importējiet to Tables</tables>, lai strādātu ar atsevišķu tās pēdējās saglabātās versijas kopiju."
       ]
     },
     "edit": {
@@ -41,7 +42,8 @@
     "together": {
       "title": "Strādājiet kopā",
       "text": [
-        "Ikviens, kam ir atvērts spreadsheet, redz otra izmaiņas, kamēr tās notiek, un augšā redz, kas tajā atrodas. Ja savienojums pārtrūkst, varat turpināt rakstīt: jūsu rediģējumi gaida un tiek nosūtīti, kad atkal esat tiešsaistē."
+        "Ikviens, kam izklājlapa ir atvērta, redz citu izmaiņas to veikšanas laikā un augšdaļā redz, kas tajā atrodas. Ja savienojums pārtrūkst, varat turpināt rakstīt. Nessie nosūta rindā esošās izmaiņas, kad atkal esat tiešsaistē.",
+        "Ja kāds gaidošas rediģēšanas laikā pārvieto vai dzēš rindas, Nessie mēģina to piemērot pareizajā vietā. Ja ziņots, ka rediģēšanu nevarēja piemērot atkārtoti, pirms ievadīšanas vēlreiz pārbaudiet skartās rindas."
       ]
     },
     "versions": {
@@ -63,7 +65,8 @@
         "Nospiediet <strong>Lejupielādēt</strong>."
       ],
       "after": [
-        "Rindas, ko filtrs paslēpj, failā paliek paslēptas, bet pats filtrs netiek saglabāts."
+        "Excel darbgrāmatā rindas, ko paslēpis filtrs, paliek paslēptas. Darbgrāmatā filtra noteikumi netiek saglabāti.",
+        "Instalētajā tālruņa lietotnē izpildiet <downloads>tās pašas saglabāšanas darbības kā citiem Docs lejupielādes failiem</downloads>."
       ]
     },
     "agents": {

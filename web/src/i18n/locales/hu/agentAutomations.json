@@ -7,6 +7,7 @@
       "Egy ügynök oldala → <strong>Triggerek</strong>: minden, ami felébreszti ezt az ügynököt, a már lefutott egyszeri ütemezések pedig a <strong>Kész</strong> alatt láthatók. A <strong>Kérés … új ütemezésért</strong> megnyitja a beszélgetést az ügynökkel, amely maga is be tud állítani ütemezést; a <strong>Trigger hozzáadása saját kézzel</strong> bármilyen típusú trigger űrlapját megnyitja.",
       "<strong>Admin</strong> → <strong>Automatizálás</strong> → <strong>Ütemezések és triggerek</strong>: a csapat összes triggere, szűrhető ügynök, projekt, típus és állapot szerint.",
       "A <strong>Személyi asszisztens</strong> beszélgetése → <strong>Triggerek</strong>: az Ön saját asszisztensének beállított triggerei. Csak Ön látja őket.",
+      "A csatornán nyisd meg a <strong>Részletek</strong> → <strong>Automatizálások</strong> menüt, hogy lásd, mi van beállítva a csatornához.",
       "A projekttábla oszlopbeállításai, egy dokumentummappa és egy postafiók e-mail-beállításai felajánlják a hozzájuk tartozó triggereket: jegyváltozás, dokumentumváltozás és beérkező e-mail."
     ]
   },
@@ -49,8 +50,8 @@
     "title": "Ütemezés egy beszélgetésből",
     "items": [
       "Kérjen bármelyik ügynöktől, hogy később vagy ismétlődően végezzen el valamit. Ha nem ismeri az időzónáját, megkérdezi.",
-      "Kérje, hogy egy megadott időpontban küldjön egy pontos üzenetet — emlékeztetőt, megjegyzést a csapatnak —, és szó szerint elmenti azt az üzenetet.",
-      "Kérdezze meg: „mit ütemezett?”, és kérje a lista megjelenítését, vagy valamelyik törlését, hogy leálljon. Ezek a triggereinél is megjelennek."
+      "Emlékeztetőhöz vagy csapatjegyzethez add meg a pontos szöveget, a célt, az időpontot és az időzónát. Például kérd meg, hogy minden pénteken 15:00-kor (Europe/London) tegye közzé itt ezt: „Kérlek, küldjétek el a frissítéseiteket.” A megosztott csatorna minden tagja ugyanazt a bejegyzést kapja ugyanabban az időben.",
+      "A mentett szöveg és a következő kézbesítés ellenőrzéséhez kérdezd meg: „mit ütemeztél be?”. Az ütemezések az ügynök triggerei között is megjelennek. Egy pontos üzenet szövegének módosításához kérd meg az ügynököt, hogy törölje, majd mentse el a cserét."
     ]
   },
   "manage": {
@@ -62,6 +63,22 @@
       "Az ügynök <strong>Triggerek</strong> lapján az élő triggerek mindig az összes, a kész triggerek felett láthatók. A kész lista oldalakra van bontva; az oldalak váltása a lista alján történik. Az <strong>Automatizálás</strong> alatt a <strong>Kész</strong> szűrő a teljes csapat ilyen triggereit mutatja.",
       "A <strong>Trigger törlése</strong> véglegesen eltávolítja. Egy már lefutott triggert nem lehet törölni; helyette szüneteltesse.",
       "Ha egy ütemezés magától leáll, az oldala megmondja, miért, és mit kell tennie. Az <strong>Újra engedélyezés</strong> az ok kijavítása után ismét az Ön nevében indítja el."
+    ]
+  },
+  "history": {
+    "title": "Ellenőrizd, miért futott le vagy nem futott le egy trigger",
+    "steps": [
+      "Nyisd meg a triggert a neve alapján. Ütemezés vagy időköz esetén ellenőrizd a <strong>Következő futás</strong> értékét. Egy trigger akkor is lehet <strong>Bekapcsolva</strong>, ha az utolsó futása sikertelen volt, ezért nézd meg a legutóbbi eredményt is.",
+      "A <strong>Legutóbbi kézbesítések</strong> alatt keresd meg a kísérlet időpontját és forrását. A <strong>Kézbesítve</strong> azt jelenti, hogy a futás elindult. Az eredményért ellenőrizd a futás állapotát és a célbeszélgetést. A kézbesítésnél jelzett <strong>Sikertelen</strong> azt jelenti, hogy a futás nem indulhatott el. A <strong>Kihagyva</strong> jelentheti azt, hogy nem volt teendő, vagy hogy az előző futás még folyamatban volt. Ha megjelenik, olvasd el az eredmény melletti indoklást.",
+      "Régebbi kísérlethez használd a <strong>Következő oldal</strong> lehetőséget, vagy módosítsd az <strong>Oldalankénti elemek</strong> értékét. Ha a trigger figyelmet igényel, kövesd az oldalán látható utasításokat, mielőtt újra megpróbálnád."
+    ]
+  },
+  "subscriptions": {
+    "title": "Kapd meg egy ügynök frissítéseit e-mailben",
+    "steps": [
+      "Egy megosztott ügynök oldalán nyisd meg a <strong>Hozzáférés</strong> menüt, és kapcsold be az <strong>E-mailben kérem az általa küldött üzeneteket</strong> lehetőséget. A kapcsoló azoknál az ügynököknél érhető el, amelyek e-mailt küldhetnek a feliratkozóknak.",
+      "Amikor az ügynök frissítést küld a feliratkozóknak, az a saját e-mail-címéről érkezik. Ha a frissítés olyan anyagot használ, amelyet nem minden feliratkozó olvashat, az ügynök küldés előtt áttekintést kér a beszélgetésben.",
+      "A frissítések leállításához térj vissza a <strong>Hozzáférés</strong> menühöz, és kapcsold ki a kapcsolót. Minden csapattárs a saját feliratkozását kezeli."
     ]
   },
   "words": {

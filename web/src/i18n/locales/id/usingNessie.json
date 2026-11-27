@@ -1,0 +1,48 @@
+{
+  "sections": {
+    "navigation": {
+      "title": "Temukan jalan Anda",
+      "text": [
+        "Saat membuka alamat Nessie tim Anda, Anda mulai di <strong>Kanal</strong>. Gunakan navigasi di kiri pada komputer, atau tab di bawah pada ponsel, untuk berpindah antar area. Di browser ponsel, periksa <strong>Lainnya</strong> jika tab tidak terlihat.",
+        "Kembali ke <strong>Kanal</strong> untuk <conversations>melanjutkan percakapan</conversations>, buka <strong>Proyek</strong> untuk <projects>menemukan proyek</projects>, atau buka <strong>Dokumen</strong> untuk <documents>menemukan file</documents>.",
+        "Gunakan <strong>Kanal terbaru</strong> untuk kembali ke percakapan yang pernah Anda kunjungi. Di komputer, gunakan <strong>Kembali</strong> dan <strong>Maju</strong> di bilah atas untuk menelusuri kembali tempat yang pernah Anda buka."
+      ]
+    },
+    "search": {
+      "title": "Cari tim Anda",
+      "steps": [
+        "Buka <strong>Cari</strong>. Di komputer, gunakan bilah atas atau tekan <strong>Ctrl+K</strong> (<strong>⌘K</strong> di Mac) saat bidang pencarian terlihat. Di browser ponsel, gunakan <strong>Cari</strong> di navigasi bawah.",
+        "Masukkan sedikitnya dua karakter. Gunakan <strong>Teks lengkap</strong> jika Anda mengetahui kata yang dicari. Pilih <strong>Semantik</strong> untuk mempertahankan kecocokan tersebut dan juga menemukan pesan, tiket, dokumen, dan memori berdasarkan makna jika tersedia.",
+        "Pilih hasil untuk membukanya. Dari hasil bilah atas, pilih <strong>Lihat semua hasil</strong> untuk membuka halaman pencarian lengkap."
+      ],
+      "after": [
+        "Pencarian berjalan di tim yang dipilih. Jika mencari sesuatu di tim lain, beralihlah ke tim tersebut lalu cari lagi."
+      ]
+    },
+    "alerts": {
+      "title": "Ikuti peringatan",
+      "text": [
+        "Lonceng <strong>Peringatan</strong> menampilkan hal yang memerlukan perhatian Anda, seperti penyebutan, undangan, dan permintaan persetujuan. Di komputer, pilih di bilah atas untuk melihat peringatan terbaru, lalu pilih <strong>Tampilkan semua</strong> untuk daftar lengkap. Di ponsel, buka <strong>Kanal</strong> lalu ketuk lonceng di tajuk untuk membuka daftar."
+      ],
+      "items": [
+        "Buka peringatan untuk menandainya sebagai telah dibaca dan pergi ke item yang dirujuknya.",
+        "Pilih <strong>Hanya belum dibaca</strong> di halaman <strong>Peringatan</strong> untuk melihat yang tersisa. Pilih <strong>Tandai semua telah dibaca</strong> untuk menghapus semua peringatan belum dibaca sekaligus."
+      ],
+      "after": [
+        "Untuk percakapan dan balasan yang belum dibaca, buka <strong>Pesan belum dibaca</strong> atau <strong>Thread</strong> di <strong>Kanal</strong>. Lihat <conversations>membaca dan mengelola percakapan</conversations> untuk kontrol tersebut, atau <settings>Pengaturan Anda</settings> untuk preferensi pemberitahuan."
+      ]
+    },
+    "teams": {
+      "title": "Beralih ke tim lain",
+      "text": [
+        "Pilih ikon atau nama tim saat ini untuk membuka <strong>Beralih tim</strong>. Pilih tim tempat Anda ingin bekerja. Tanda centang menunjukkan tim saat ini. Jika Nessie meminta Anda login lagi atau tim tidak terbuka, lihat <switching>Beralih tim</switching>."
+      ]
+    },
+    "help": {
+      "title": "Temukan bantuan atau kirim masukan",
+      "text": [
+        "Cari <docs>dokumentasi Nessie</docs> untuk langkah-langkah tugas. Untuk melaporkan masalah atau menyarankan perbaikan, buka menu akun lalu pilih <strong>Kirim masukan</strong>. Di ponsel, menu akun berada di bagian atas <strong>Kanal</strong>."
+      ]
+    }
+  }
+}

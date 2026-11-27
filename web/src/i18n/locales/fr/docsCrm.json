@@ -2,7 +2,7 @@
   "purpose": {
     "title": "À quoi cela sert",
     "text": [
-      "Le CRM est le registre de votre équipe pour les personnes et les entreprises avec lesquelles vous travaillez : leurs coordonnées, leur étape dans le cycle de vie, les conversations que vous avez eues et ce que vous avez promis de faire ensuite. Toute personne qui écrit à un canal devient un contact, de sorte que la fiche se remplit d’elle-même à mesure que les clients écrivent. Les agents lisent et mettent à jour les mêmes fiches, au nom de la personne pour laquelle ils travaillent."
+      "Le CRM est le registre de votre équipe des personnes et des entreprises avec lesquelles vous travaillez. Il contient leurs détails, leur étape du cycle de vie, leurs conversations et leurs suivis. Les personnes qui écrivent aux canaux connectés deviennent des contacts. Vous pouvez lier un contact à une personne existante ou créer une personne à partir du contact."
     ]
   },
   "where": {
@@ -23,7 +23,7 @@
   "add": {
     "title": "Ajouter des contacts",
     "text": [
-      "Les personnes qui écrivent à l’un de vos canaux sont ajoutées d’elles-mêmes. Pour ajouter les autres, appuyez sur <strong>+</strong> à côté de <strong>Contacts</strong> et choisissez <strong>Ajouter des contacts</strong>."
+      "Les personnes qui écrivent à un canal connecté apparaissent comme contacts. Pour ajouter des personnes vous-même, appuyez sur <strong>+</strong> à côté de <strong>Contacts</strong> et choisissez <strong>Ajouter des contacts</strong>."
     ],
     "steps": [
       "Sous <strong>Mode</strong>, choisissez <strong>À la main</strong>, <strong>Importer</strong> ou <strong>Coller du texte</strong>.",
@@ -48,7 +48,7 @@
     "title": "Travailler sur la fiche d’une personne",
     "text": [
       "Ouvrez une personne depuis <strong>Personnes</strong>. <strong>Vue d’ensemble</strong> montre qui elle est, ses relances, la dernière note et ses relations. <strong>Chronologie</strong> est l’historique : appuyez sur <strong>Ajouter une note</strong>, ou sur <strong>Enregistrer un échange</strong> pour un appel, une réunion ou un e-mail. <strong>Conversations</strong> liste toutes les conversations avec elle, tous canaux confondus, et <strong>Détails</strong> contient ses champs.",
-      "Appuyez sur <strong>Ajouter une relance</strong> pour une action à mener plus tard ; elle apparaît dans <strong>Clients</strong> › <strong>Tâches</strong>. Pour être informé lorsqu’une fiche change, appuyez sur le bouton en forme d’œil et choisissez <strong>Suivre les modifications</strong> : indiquez quelles modifications comptent, et si vous voulez recevoir un message ou que l’agent vous prévienne."
+      "Appuyez sur <strong>Ajouter un suivi</strong> pour quelque chose à faire plus tard. Il apparaît dans <strong>Clients</strong> › <strong>Tâches</strong>."
     ],
     "figure": {
       "alt": "La fiche d’une personne dans le CRM, avec ses coordonnées, son étape du cycle de vie, ses relances et sa dernière note.",
@@ -68,7 +68,7 @@
     "title": "Garder les fiches en ordre",
     "items": [
       "<strong>Pas encore dans votre CRM</strong> liste les personnes qui vous ont écrit mais n’ont pas de fiche. Appuyez sur <strong>Lier</strong> pour les rattacher à la bonne personne, ou sur <strong>Créer la personne</strong>.",
-      "Ouvrez <strong>Suggestions de fusion</strong> sous <strong>Contacts</strong>, ou utilisez la carte du <strong>Tableau de bord</strong>. Chaque ligne compare un contact à un autre contact ou à un enregistrement du CRM. Leurs photos se trouvent de part et d’autre des flèches centrales, avec un espace net et un texte qui s’étend vers l’extérieur. La raison, comme le même téléphone, e-mail ou nom, vous aide à décider s’ils correspondent. <strong>Fusionner</strong> ouvre une revue dans laquelle vous choisissez le contact à conserver ; <strong>Défusionner</strong> annule une fusion. <strong>Lier</strong> ouvre le contact pour que vous puissiez choisir son enregistrement CRM. Le bouton d’écartement retire une suggestion de la liste ouverte.",
+      "Ouvrez <strong>Suggestions de fusion</strong> sous <strong>Contacts</strong>, ou utilisez la carte sur le <strong>Tableau de bord</strong>. Vérifiez pourquoi les enregistrements ont été appariés, comme un numéro de téléphone, une adresse e-mail ou un nom partagé. <strong>Fusion</strong> ouvre une revue où vous choisissez quel contact conserver. <strong>Défusion</strong> annule une fusion. <strong>Lien</strong> ouvre le contact pour que vous puissiez choisir son enregistrement CRM. Ignorez une suggestion pour la retirer de la liste ouverte.",
       "Lorsqu’un client mentionne un nouveau détail dans un message — un nouveau collègue, un numéro de téléphone —, un bloc <strong>Trouvé dans ce message</strong> propose de l’ajouter. Appuyez sur <strong>Ajouter</strong>, ou écartez-le.",
       "<strong>Champs</strong>, en haut des Personnes et des Entreprises, permet à un propriétaire ou administrateur de l’équipe d’ajouter des champs personnalisés, comme un numéro d’adhérent ou une date de contrat.",
       "Ouvrez une personne ou une entreprise et choisissez <strong>Supprimer</strong> dans les actions de la page (sous <strong>Plus</strong> sur les écrans étroits). Confirmez pour la retirer des vues actives sans l’effacer. Les règles de relation peuvent bloquer la suppression, ou supprimer aussi les fiches et liens associés. Les notes sont des fiches indépendantes : utilisez <strong>Ouvrir la fiche</strong> sur une entrée de la Chronologie pour la supprimer séparément.",
@@ -115,8 +115,39 @@
     "items": [
       "Les listes et les contacts appartiennent à l’équipe sélectionnée. Une autre équipe de votre organisation ne les voit pas.",
       "Fusionner des contacts exige d’être gestionnaire de chaque canal par lequel les contacts sont passés.",
-      "Un import n’envoie jamais de message à personne. Le marketing ne s’adresse aux personnes qu’une fois leur consentement confirmé sur leur fiche.",
-      "Une veille de fiche utilise les crédits de votre équipe pour vérifier les modifications à mesure qu’elles arrivent."
+      "Un import n’envoie jamais de message à personne. Le marketing ne s’adresse aux personnes qu’une fois leur consentement confirmé sur leur fiche."
+    ]
+  },
+  "watch": {
+    "title": "Surveiller un enregistrement CRM pour des changements",
+    "steps": [
+      "Ouvrez l’enregistrement, sélectionnez le bouton œil, puis choisissez <strong>Surveiller les changements</strong>.",
+      "Décrivez les changements qui comptent sous <strong>Que recherchez-vous ?</strong>.",
+      "Sous <strong>Qui doit être informé ?</strong>, choisissez <strong>Message-moi</strong> pour un message dans votre conversation Assistant personnel, ou <strong>Informer un agent</strong> et choisissez l’agent.",
+      "Sélectionnez <strong>Commencer la surveillance</strong>. La surveillance vérifie les nouveaux changements à partir de ce moment et utilise les crédits de votre équipe lorsque des changements arrivent."
+    ],
+    "after": [
+      "Utilisez <strong>Pause de la surveillance</strong> pour suspendre les vérifications et <strong>Reprendre la surveillance</strong> pour recommencer. Les changements effectués pendant la pause sont ignorés.",
+      "Si vous voyez <strong>Surveillance en réessai</strong>, Nessie vérifiera à nouveau automatiquement. Si votre accès doit être renouvelé, réinscrivez-vous, rouvrez l’enregistrement et sélectionnez <strong>Enregistrer et reprendre</strong>. Si l’agent sélectionné est indisponible, choisissez un autre agent ou passez à <strong>Message-moi</strong>.",
+      "Si quelqu’un a enregistré des paramètres plus récents pendant que vous éditiez, sélectionnez <strong>Recharger les paramètres récents</strong>. Cela remplace vos modifications non enregistrées."
+    ]
+  },
+  "affiliations": {
+    "title": "Enregistrer la position de quelqu’un dans une entreprise",
+    "text": [
+      "Utilisez une affiliation pour enregistrer un rôle, un titre de poste ou des dates. Une personne peut détenir plusieurs positions, y compris dans la même entreprise. Ce guide s’applique lorsque votre CRM a un type d’enregistrement d’affiliation configuré."
+    ],
+    "steps": [
+      "Ouvrez une entreprise depuis <strong>Clients</strong> › <strong>Entreprises</strong> › <strong>Tout</strong>, puis ouvrez <strong>Personnes</strong> et sélectionnez <strong>Ajouter une affiliation</strong>.",
+      "Sous <strong>Personne</strong>, sélectionnez <strong>Choisir un enregistrement</strong> et choisissez la personne. <strong>Nom</strong> commence par son nom. Modifiez-le si vous voulez une autre étiquette pour le poste.",
+      "Remplissez les détails du poste, comme <strong>Rôle</strong>, <strong>Titre du poste</strong> et <strong>Date de début</strong>, puis sélectionnez <strong>Ajouter une affiliation</strong>.",
+      "Pour consulter les postes de quelqu’un, ouvrez son enregistrement et allez à <strong>Affiliations</strong>. Ouvrez le poste lorsqu’il se termine, saisissez sa <strong>Date de fin</strong> et sélectionnez <strong>Mettre fin à l’affiliation</strong>. La date de fin doit être à la date de début ou après."
+    ]
+  },
+  "createRecovery": {
+    "title": "Récupérer une création d’enregistrement interrompue",
+    "text": [
+      "Si une boîte de dialogue de création indique que la demande attend un résultat, utilisez <strong>Réessayer</strong> dans cette boîte de dialogue. Nessie vérifie la même demande et maintient ses détails verrouillés jusqu’à ce qu’elle connaisse le résultat. Attendez le résultat original avant de démarrer un nouvel enregistrement."
     ]
   }
 }

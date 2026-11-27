@@ -25,7 +25,8 @@
         "Aqra n-nota meta l-importazzjoni tispiċċa: <strong>Impurtat mingħajr ma tintilef xejn.</strong>, jew lista ta’ kull ma din il-verżjoni ma tistax iżommu."
       ],
       "after": [
-        "Fajls .xls qodma ma jistgħux jiġu importati. Iftaħhom f’Excel, issejvjahom bħala .xlsx u itella’ dak."
+        "Fajls .xls qodma ma jistgħux jiġu importati. Iftaħhom f’Excel, issejvjahom bħala .xlsx u itella’ dak.",
+        "Biex tuża l-ispreadsheet bħala lista b’kolonni ttajpjati, agħżel <strong>Agħmel tabella minn dan</strong>. <tables>Importaha fit-Tabelli</tables> biex taħdem b’kopja separata tal-aħħar verżjoni ssejvjata tagħha."
       ]
     },
     "edit": {
@@ -41,7 +42,8 @@
     "together": {
       "title": "Ħdem fih flimkien",
       "text": [
-        "Kulmin ikun miftuħ fl-ispreadsheet jara l-bidliet ta’ xulxin hekk kif iseħħu, u jara min qed ikun fih fuq nett. Jekk il-konnessjoni tiegħek taqa’, tista’ tkompli tikteb: l-editjar tiegħek jistenna u jintbagħat meta terġa’ tkun online."
+        "Kulħadd bl-ispreadsheet miftuħ jara l-bidliet ta’ xulxin kif iseħħu, u jara min jinsab fih fil-parti ta’ fuq. Jekk tonqos il-konnessjoni tiegħek, tista’ tibqa’ tittajpja. Nessie tibgħat l-editji fil-kju tiegħek meta terġa’ tkun online.",
+        "Jekk xi ħadd imexxi jew iħassar ringieli waqt li edit ikun qed jistenna, Nessie tipprova tapplikah fil-post it-tajjeb. Jekk tirrapporta li edit ma setax jerġa’ jiġi applikat, iċċekkja r-ringieli affettwati qabel terġa’ ddaħħlu."
       ]
     },
     "versions": {
@@ -63,7 +65,8 @@
         "Agħfas <strong>Niżżel</strong>."
       ],
       "after": [
-        "Ringieli li filtru jaħbi jibqgħu moħbija fil-fajl, imma l-filtru stess ma jiġix issejvjat."
+        "Fil-workbook Excel, ringieli moħbija minn filtru jibqgħu moħbija. Il-workbook ma jżommx ir-regoli tal-filtru.",
+        "Fl-app tat-telefon installata, segwi l-<downloads>istess passi ta’ ssejvjar bħal għal downloads oħra tad-Dokumenti</downloads>."
       ]
     },
     "agents": {

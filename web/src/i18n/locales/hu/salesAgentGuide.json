@@ -61,7 +61,7 @@
       "Egy rövid dokumentum, amely megmondja, mit ad el, és mit állíthat: termékek, mit tesznek, és mit ne ígérjen. Az ügynök üzeneteinek nem szabad olyat állítaniuk, ami benne nincs.",
       "A csapat CRM-je. Lásd: <crm>Kapcsolatok és a CRM</crm>.",
       "Egy e-mail-csatorna vagy telefonszám a Clients-ben, ahonnan az üzenetek kimennek. Lásd: <channels>Ügyfélcsatornák</channels>.",
-      "Egy szervezeti tulajdonos vagy adminisztrátor, hogy megadja azokat az eszközöket, amelyeket csak ők adhatnak meg."
+      "Valaki, aki ügynököket hozhat létre a kiválasztott csapatban, egy csatornakezelő, aki hozzáadja az ügynököt, valamint egy tulajdonos vagy adminisztrátor minden korlátozott eszközhöz."
     ]
   },
   "hire": {
@@ -71,11 +71,11 @@
     ],
     "steps": [
       "Nyissa meg az <strong>Admin</strong> › <strong>Agent Store</strong> részt, és az <strong>A Nessie biztosítja</strong> alatt nyomja meg a <strong>Felvétel</strong> gombot az <strong>Értékesítési vezető</strong> kártyáján.",
-      "Az oldalán haladjon végig az <strong>Első lépések</strong> listán: adja hozzá egy projekt beszélgetéséhez, adjon neki szerepkört egy Clients csatornán, engedélyezze a kutatást, és hogy olvashasson ügyfélrekordokat. Minden sor megnyitja azt a helyet, ahol ez beállítható.",
+      "Az oldalán dolgozd végig a <strong>Kezdés</strong> részt. Add hozzá egy projekt beszélgetéséhez, adj neki szerepet egy Ügyfelek-csatornán, és engedélyezd a kutatást és az ügyfélrekordokhoz való hozzáférést. Egyes soroknál kapcsoló látható. Mások a megfelelő beállításokat nyitják meg, vagy megmutatják, ki segíthet.",
       "Ezután adja meg neki a listát a Docsban és a feladatot, ahogy az alábbi lépésekben."
     ],
     "after": [
-      "Amíg a Nessie nem tette közzé az értékesítési módszert, a kártya azt mondja, hogy az Értékesítési vezető még nem érhető el, és nem vehető fel. Bővebben a felvételről és az egyes sorokról: <hire>Nessie által biztosított ügynök felvétele</hire>."
+      "Ha a kártya szerint az Értékesítési vezető nem érhető el, hozz létre megosztott ügynököt a következő rész szerint. A felvételi követelményekért lásd az <hire>A Nessie által biztosított ügynök felvétele</hire> útmutatót."
     ]
   },
   "create": {
@@ -166,12 +166,22 @@
     ],
     "after": [
       "Nem jó? <strong>Visszaküldés az ügynöknek…</strong> megjegyzéssel. Az ügynök a <strong>Read The Outbox</strong> eszközzel elolvassa, és <strong>Átírva</strong> jelzéssel átírást ad vissza.",
-      "Rossz a bizonyíték, például rossz sor vagy rossz cég? Az átírás csak a tárgyat, a szöveget és az indokot változtatja, a bizonyítékot nem. Nyomja meg a <strong>Kihagyás</strong> gombot, mondja meg az ügynöknek, mi volt rossz, és kérje, hogy új kérésként készítsen helyette másikat, az indokában megnevezve, melyik üzenetet váltja ki. A régi kérés már tartalmazza azt a címet, és nem fogadja el kétszer. A kihagyott üzenet a <strong>Kihagyva</strong> alatt marad; félretettük, nem töröltük."
+      "Hibás bizonyíték, például rossz sor vagy vállalkozás? Az átírás módosítja a tárgyat, a szöveget és az indokot. A bizonyíték cseréjéhez nyomd meg a <strong>Kihagyás</strong> gombot, és kérj cserét az ügynöktől új kérésben. Kérd meg, hogy az indokban nevezze meg a régi üzenetet. A régi kérés már tartalmazza azt a címet, a régi piszkozat pedig a <strong>Kihagyva</strong> alatt marad.",
+      "Amikor az ügyfél válaszol, nyisd meg a beszélgetését az <strong>Ügyfelek</strong> részben, hogy <followUp>elkészítsd az utánkövetést a Kimenő üzenetekben</followUp>."
     ],
     "figure": {
       "alt": "A Kimenő üzenetek: átnézésre váró előkészített e-mailek a bal oldalon, a jobb oldalon egy megnyitott, elöl az e-maillel, utána azzal, miért választotta az ügynök azt a személyt, mit talált és a bizonyítékai.",
       "caption": "Minden előkészített üzenet megmutatja az ügynök indokait és bizonyítékait. A Kihagyás, a Visszaküldés az ügynöknek…, az Ütemezés… és az E-mail küldése mind a személyé."
     }
+  },
+  "recovery": {
+    "title": "Amikor az ügynök nem tudja befejezni",
+    "items": [
+      "Ha az ügynök nem tudja megnyitni a táblázatot, ellenőrizd, hogy a megfelelő csapatot választottad-e ki, és megosztottad-e a mappáját a <strong>Hozzáféréssel rendelkező ügynökök</strong> alatt. Az ügynök oldalán nyisd meg a <strong>Speciális</strong> → <strong>Hozzáférés</strong> menüt, és ellenőrizd, hogy a <strong>Tudásbázis</strong> és a <strong>Táblázatok</strong> engedélyezve van-e. Ezután próbálj újra egy sort.",
+      "Ha a <strong>Kezdés</strong> szerint a csatornaszerepet meg kell újítani, kérd meg a csatorna kezelőjét erre. Ha az ügynök olvashatja az ügyfélrekordokat, de nem tudja menteni a megállapításait, ellenőrizd a rekordok létrehozására és frissítésére szolgáló CRM-eszközöket, valamint a kérést küldő személy hozzáférését.",
+      "Ha egy e-mail kész, de a <strong>E-mail küldése</strong> nem érhető el, kérj meg valakit, aki válaszolhat a csatornán, hogy nézze át. <strong>Csak olvasható</strong> e-mailcsatornán újrapróbálás előtt engedélyezd a küldést.",
+      "Részleges futtatás után újraindítás előtt ellenőrizd a mentett CRM-rekordokat és a Kimenő üzeneteket. Mondd meg az ügynöknek, mely sorok maradtak függőben, és ha még elérhető, használd újra az eredeti kérést ezekhez a sorokhoz."
+    ]
   },
   "learn": {
     "title": "Javítsa ki egyszer, és tartsa meg a tanulságot",
@@ -239,7 +249,6 @@
     "title": "Jó tudni",
     "items": [
       "Az előkészítés nem küld semmit. A Kimenő üzeneteket a csapat minden tagja olvashatja, de az üzeneteit csak az a személy küldheti el, aki válaszolhat azon a csatornán.",
-      "A <strong>Hozzáférés ellenőrzése</strong> az ügynök <strong>Hozzáférés</strong> lapján egyszerű szavakkal megmondja, mit érhet el, és miért.",
       "Az ügynök kutatása a modelljén fut, és a csapata kreditjeit használja, hacsak a modellje nem Ön egyik számítógépén fut: lásd: <localModels>MI-modellek a saját számítógépeken</localModels>.",
       "A Kimenő üzenetek személyenként egy-egy üzenetre valók. Ugyanazt az üzenetet egy teljes listának küldeni: használjon megkeresési köteget; lásd: <outreach>Megkeresés és a Kimenő üzenetek</outreach>.",
       "Az ügynök a csatornái Kimenő üzeneteit minden listában olvassa, az elküldötteket is, azt, hogy megérkeztek-e, és hogy az ügyfél válaszolt-e. Az ütemezett munkája a Clients tartalmát is olvashatja, így egy heti áttekintéshez nem kell senkinek jelen lennie. Az ütemezett munkában az ügyfélrekordokat az olvassa, aki az ütemezést létrehozta.",

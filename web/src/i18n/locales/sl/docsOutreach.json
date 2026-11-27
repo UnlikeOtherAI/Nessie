@@ -3,7 +3,7 @@
     "title": "Čemu služi",
     "text": [
       "Dva načina za pisanje mnogim strankam, ne da bi kdo tipkal isto sporočilo štirideset krat. <strong>Serija obveščanja</strong> je eno kratko sporočilo vsem na seznamu stikov, po enem kanalu SMS ali e-pošte, preverjeno in poslano enkrat. <strong>Odhodni nabiralnik</strong> hrani sporočila, ki jih je agent napisal za vsako osebo posebej, na primer predstavitev vsake kavarne, ki jo je našel, in jih preverjate enega za drugim.",
-      "Ničesar ne odide, dokler oseba ne pritisne Pošlji ali ga ne načrtuje. Za oblikovano e-pošto celotnemu seznamu uporabite raje <newsletters>e-novico</newsletters>."
+      "Oseba pregleda in pošlje ali načrtuje vsako serijo ali sporočilo iz odhodne pošte v razdelku Stranke. Za oblikovano e-pošto celotnemu seznamu uporabite <newsletters>novice</newsletters>."
     ]
   },
   "where": {
@@ -19,9 +19,10 @@
   "before": {
     "title": "Preden začnete",
     "items": [
-      "Kanal za SMS ali e-pošto, povezan s Clients, in dovoljenje za odgovarjanje na njem. Glejte <channels>Kanali za stranke</channels>.",
+      "Aktiven besedilni ali e-poštni kanal v izbrani ekipi. Za pošiljanje potrebujete dovoljenje za odgovarjanje ali upravljanje tega kanala. Glejte <channels>Kanali za stranke</channels>.",
+      "Upravljavci kanalov in lastniki ali skrbniki organizacije lahko nastavijo serije in urejajo predloge. Člani ekipe jih lahko berejo. Za pošiljanje je še vedno potreben dostop do kanala.",
       "Seznam stikov z osebami, do katerih želite priti. Glejte <lists>Stiki in CRM</lists>.",
-      "Za trženjska sporočila mora biti soglasje vsake osebe potrjeno v njenem zapisu. Osebe brez njega za vas izpustijo."
+      "Za tržna sporočila je na zapisu vsake osebe potrjeno soglasje. Osebe brez njega so izpuščene. Za prevod serije mora imeti vaša ekipa nastavljen prevod."
     ]
   },
   "batch": {
@@ -31,7 +32,7 @@
       "Dajte ji <strong>Ime</strong>. Vidi ga samo vaša ekipa.",
       "Pod <strong>Pošlji iz</strong> izberite kanal, pod <strong>Komu</strong> pa seznam stikov.",
       "Izberite <strong>Namen</strong>. <strong>Trženje</strong> doseže samo osebe, katerih soglasje za trženje je potrjeno. <strong>Storitev</strong> je za nekaj, kar morajo ljudje vedeti, na primer zaprtje, in nikoli ne doseže nikogar, ki je odgovoril STOP.",
-      "Izberite odobreno predlogo ali izberite <strong>Napišem svoje sporočilo</strong> in ga napišite. E-pošta potrebuje tudi <strong>Zadevo</strong>. Dodajte polje, na primer ime, in vsaka oseba dobi svojega.",
+      "Izberite predlogo ali <strong>Napiši moje sporočilo</strong>. E-pošta potrebuje tudi <strong>Zadevo</strong>. Dodajte polje, na primer ime, da sporočilo prilagodite. Oseba, ki ji manjka zahtevano polje, je izpuščena.",
       "Pritisnite <strong>Ustvari osnutek</strong>. Stran serije se odpre in shranjuje vsako spremembo, ko jo naredite.",
       "Da dosežete vsako osebo v njenem jeziku, vklopite <strong>Prevedi za vsako osebo</strong>. Pod <strong>Kdaj</strong> izberite <strong>Takoj, ko pritisnem Pošlji</strong> ali <strong>Ob času, ki ga izberem</strong>.",
       "Pritisnite <strong>Preglej…</strong>. Nessie prebere seznam in pokaže, kdo sporočilo dobi, kdo ne in zakaj, en vzorec v vsakem jeziku ter ocenjeni strošek.",
@@ -45,11 +46,20 @@
       "caption": "Pregled pokaže, kaj bo vsak jezik povedal in kdo je izpuščen, preden kaj odide."
     }
   },
+  "approval": {
+    "title": "Odobrite serijo, ki jo je predlagal agent",
+    "steps": [
+      "Če agent predlaga serijo, upravljavec kanala, izbran za odobritev, prejme kartico v pogovoru ali v pogovoru svojega <strong>Osebnega pomočnika</strong>, če te sobe ne more odpreti.",
+      "Odprite kartico kot ta upravljavec. Počakajte, da se občinstvo naloži, nato preverite besedilo, vzorce in prejemnike. Pritisnite <strong>Pošlji</strong>, da odobrite pregledano serijo, ali <strong>Prekliči</strong>, da jo zavrnete.",
+      "Če se je seznam ali osnutek spremenil, pred pošiljanjem preglejte trenutno različico. Odprite serijo z razrešene kartice, da preverite dostavo. Če kartica pravi, da pregledane serije ni bilo mogoče poslati, jo odprite in znova preglejte."
+    ]
+  },
   "delivery": {
     "title": "Spremljajte serijo med pošiljanjem",
     "text": [
       "Odprite serijo iz <strong>Serij</strong>. Stran šteje, koliko je bilo poslanih, odgovorjenih, neuspešnih, neposlanih in nepotrjenih, <strong>Prejemniki</strong> pa našteva vsako osebo in kaj se je zgodilo. <strong>Prikaži prejemnike</strong> zoži seznam, vrstica pa odpre pogovor te osebe.",
-      "Če se pošiljanje ustavi – na primer zaradi premalo kreditov za SMS –, stran pove, zakaj. Popravite in pritisnite <strong>Nadaljuj</strong>. Premor zaradi omejitve ponudnika se nadaljuje sam od sebe. Da ustavite serijo, odprite <strong>Več</strong> › <strong>Ustavi pošiljanje</strong>; sporočil, ki so že poslana, ni mogoče preklicati."
+      "Če zmanjka dobroimetja za SMS, uporabite <strong>Dopolni</strong> in pritisnite <strong>Nadaljuj</strong>. Če je prvotni pošiljatelj izgubil dostop, lahko nekdo, ki sme pošiljati iz kanala, pritisne <strong>Nadaljuj</strong>. Stran prikaže čas ponovnega poskusa, ko ponudnik prosi Nessie, naj upočasni, ali ko kanal začasno ni na voljo.",
+      "Če želite ustaviti serijo, ki se že pošilja, izberite <strong>Več</strong> › <strong>Ustavi pošiljanje</strong>. Sporočila, ki so že predana ponudniku, se lahko še vedno dokončajo. Če želite ustaviti načrtovano serijo, preden se začne, izberite <strong>Več</strong> › <strong>Prekliči serijo</strong>. Če želite poslati drugačno besedilo, ustvarite novo serijo."
     ]
   },
   "templates": {
@@ -68,7 +78,7 @@
   "outbox": {
     "title": "Preverite, kaj je agent pripravil",
     "steps": [
-      "Upravljavec kanala naj doda agenta vaše ekipe na kanal za SMS ali e-pošto z <strong>Na zahtevo</strong>. V pogovoru s tem agentom ga prosite, naj pripravi sporočila, ki jih boste preverili, namesto da bi jih poslal.",
+      "Upravljavec kanala naj vašega skupnega agenta doda v e-poštni kanal z možnostjo <strong>Na zahtevo</strong> ali v kanal SMS z možnostjo <strong>Pomaga, ko ga prosite</strong>. V pogovoru s tem agentom ga prosite, naj pripravi sporočila v pregled.",
       "Agent objavi kartico, ki pove, koliko jih je pripravil. Pritisnite <strong>Preglej v odhodnem nabiralniku</strong> ali odprite <strong>Clients</strong> › <strong>Odhodni nabiralnik</strong> › <strong>Za pregled</strong>.",
       "Odprite sporočilo. Najprej pride sporočilo, z navedbo, komu je namenjeno in od koga je. Spodaj <strong>Zakaj to sporočilo</strong> prikazuje, zakaj ga je agent izbral, kaj je našel in dokaze.",
       "Ste z delom razmišljanja opravili? Pritisnite njegov naslov, da ga zložite. Ostane zložen za vsako sporočilo, ki ga odprete na tej napravi; ponovno pritisnite, da ga odprete.",
@@ -89,6 +99,17 @@
       "caption": "Vsako pripravljeno sporočilo nosi razloge in dokaze agenta, zato lahko hitro odločite."
     }
   },
+  "followUp": {
+    "title": "Pripravite odgovor v odhodni pošti",
+    "steps": [
+      "Odprite pogovor stranke v razdelku <strong>Stranke</strong>. Izberite kanal za odgovor po e-pošti ali SMS-u in napišite odgovor.",
+      "Pri upravičenem pogovoru pritisnite <strong>Pripravi v odhodni pošti</strong>. S tem odprete osnutek v <strong>Za pregled</strong>, kjer ga lahko preverite pred pošiljanjem.",
+      "Če Nessie pravi, da osnutek morda že obstaja, pritisnite <strong>Preveri pripravljeni osnutek</strong>. Če se je pogovor spremenil, preberite najnovejše sporočilo in preverite svoj odgovor, preden poskusite znova."
+    ],
+    "after": [
+      "Če gumb ni na voljo, preverite, ali ste napisali odgovor, izpolnili vsa polja predloge in odstranili vse priloge."
+    ]
+  },
   "words": {
     "title": "Kaj pomenijo besede",
     "terms": [
@@ -102,7 +123,7 @@
       },
       {
         "term": "Načrtovano",
-        "meaning": "Serija odide ob prikazanem času. Prekličite jo, da kaj spremenite."
+        "meaning": "Serija se pošlje ob prikazanem času. Preklic konča to serijo."
       },
       {
         "term": "Pošiljanje",
@@ -135,7 +156,6 @@
     "items": [
       "Serija doseže največ 500 ljudi, nihče pa ne dobi več kot ene serije v 24 urah.",
       "Trženjska besedila SMS dobijo vrstico za odjavo, trženjske e-pošte pa povezavo za odjavo, dodano samodejno.",
-      "Ko agent predlaga serijo, jo upravljavec tega kanala odobri s kartice v svojem pogovoru.",
       "Serije WhatsApp lahko nastavite in dobite odobritev njihovih predlog, vendar serije WhatsApp še niso dostavljene. Za zdaj uporabite SMS ali e-pošto.",
       "Odhodni nabiralnik deluje za kanale SMS in e-pošte. Osebni pomočnik ne pripravlja sporočil odhodnega nabiralnika; to počne agent na kanalu."
     ]

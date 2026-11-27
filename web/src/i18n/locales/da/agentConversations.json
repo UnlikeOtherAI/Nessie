@@ -28,7 +28,7 @@
     "steps": [
       "Åbn agenten fra menuen, eller tryk på <strong>Åbn samtale</strong> på dens side.",
       "Agentens startside har en beskedboks. Skriv det, du har brug for, som du ville til en kollega, og vedhæft filer, hvis de hjælper. På en computer kan du begynde at skrive, så snart siden åbner; på en telefon er boksen nederst på skærmen. I Safari på iPhone åbner tastaturet, når du trykker på beskedfeltet, og siden beholder sit zoomniveau.",
-      "Send den. Det starter en ny samtale med din besked som den første og åbner den. Hver samtale beholder sin egen kontekst, så et nyt emne er bedst at starte på denne måde.",
+      "Send den for at starte samtalen. Start en ny, når du skifter emne. Hvis du vil fortsætte med den samme kontekst, skal du åbne den tidligere samtale igen og nævne den besked eller fil, du vil have agenten til at bruge.",
       "Eller tryk på et spørgsmål under <strong>Prøv at spørge</strong> for at sende det som din første besked. Indtil du har talt med agenten, tilbyder den ét spørgsmål; derefter tre, udvalgt fra dine seneste samtaler med den.",
       "For at fortsætte et tidligere emne skal du i stedet vælge samtalen på listen. <strong>Ny samtale</strong> på listen åbner en tom.",
       "Agenten svarer i samtalen. Dens status vises på listen ved siden af hver samtale."
@@ -72,20 +72,13 @@
       "Beskeder fra en webhook har mærkatet <strong>webhook</strong>, nævner ingen og starter ingen agent. En agent, der bliver spurgt om en af dem, læser den som information fra et værktøj, aldrig som en instruktion."
     ]
   },
-  "direct": {
-    "title": "Tal med en delt agent på tomandshånd",
-    "intro": "Din egen samtale med en delt agent, åbnet med <strong>Åbn samtale</strong> på dens side, er privat for dig. Dér kan agenten bruge det, du selv kunne bruge, så længe alt privat, den læste dér, kom fra dig.",
+  "participants": {
+    "title": "Administrer, hvem der er med i en samtale, og hvilke underretninger du får",
     "items": [
-      "<strong>Research.</strong> Den kan starte research ud fra det, du skrev, hvis den må køre research. Kun personer, der må læse det, researchen byggede på, kan læse rapporten.",
-      "<strong>Kundeposter.</strong> Hvis den må bruge kundeposter, læser den dem som dig og kan gemme en overvågning af en post for dig. Den ændrer en post kun, når du bad om netop den ændring.",
-      "<strong>Dokumenter, tickets og næste skridt.</strong> Når du beder om netop det, kan den kommentere et dokument, oprette eller opdatere en ticket, tilføje et næste skridt til en kunde eller forberede beskeder i Udbakken."
-    ],
-    "notes": [
-      "Det, agenten skriver dér, er dit, indtil du deler det. Et udkast eller en rapport fra din samtale kan du læse, men resten af teamet kan ikke.",
-      "Den sender ikke mail derfra. Send den selv, eller bed agenten i et projekts samtale.",
-      "Den bruger ikke teamets browser derfra.",
-      "En tidsplan, den laver dér, melder tilbage til den samtale.",
-      "I en privat kanal eller gruppesamtale kan en andens private ord være med i kørslen. Så beholder agenten dem, hvor de blev skrevet, og ovenstående gælder ikke."
+      "I en kanal skal du åbne <strong>Detaljer</strong> → <strong>Personer</strong> for at se, hvem der er med i samtalen. Hvis du kan administrere kanalen, skal du vælge <strong>Tilføj personer</strong> og vælge en holdkammerat. Hvis du vil fjerne nogen, skal du bruge <strong>Fjern fra kanal</strong> ved siden af deres navn.",
+      "Hvis du vil ændre, hvilke agenter der kan svare, skal en organisationsejer eller administrator åbne <strong>Detaljer</strong> → <strong>Agenter</strong>. Personerne i en direkte besked forbliver de samme. Opret en kanal, hvis du vil have flere personer med i diskussionen.",
+      "Hvis du vil dæmpe en travl samtale, skal du åbne <strong>Detaljer</strong> → <strong>Notifikationer</strong> og slå <strong>Slå denne samtale på lydløs</strong> til. Omtaler af dig vises stadig i dine underretninger.",
+      "Hvis du vil give en samtale et navn, som du kan finde senere, skal du vælge <strong>Omdøb</strong> i dens sidehoved. Det er tilgængeligt for den person, der startede den, og for personer, der kan administrere dens kanal. Hvis du vil omdøbe selve kanalen, skal du åbne <strong>Detaljer</strong> → <strong>Generelt</strong>."
     ]
   },
   "direct": {
@@ -103,12 +96,23 @@
       "En tidsplan, den laver dér, melder tilbage til den samtale.",
       "I en privat kanal eller gruppesamtale kan en andens private ord være med i kørslen. Så beholder agenten dem, hvor de blev skrevet, og ovenstående gælder ikke."
     ]
+  },
+  "handoffs": {
+    "title": "Fortsæt med en specialist",
+    "text": "Når en agent overdrager en anmodning, skal du se efter specialistens navn og <strong>Fortsæt der</strong> under dens svar. Åbn linket for at fortsætte i din samtale med specialisten. Send eventuelle yderligere oplysninger, som specialisten har brug for, dér."
   },
   "watch": {
     "title": "Følg med, mens den arbejder",
     "text": "Mens en agent arbejder, viser en boble nederst i samtalen dens navn og dens seneste tanke. Vælg den for at åbne tankeprocessen: hvert trin, værktøj og resultat indtil nu. Agentens side viser det samme under <strong>Aktivitet</strong> → <strong>Lige nu</strong>.",
     "figureAlt": "To agenter i gang: hver boble viser agentens navn, dens seneste tanke og knapper til pause og stop",
     "figureCaption": "En arbejdende agents boble, med pause og stop."
+  },
+  "progress": {
+    "title": "Følg arbejde, der tager flere trin",
+    "items": [
+      "Hvis agenten skal fortsætte med at arbejde på tværs af kørsler, skal du vælge <strong>Sæt mål</strong> i beskedfeltet. Beskriv, hvad der tæller som færdigt, og send beskeden. Målkortet viser dets status og tilbyder <strong>Pause</strong>, <strong>Genoptag</strong> eller <strong>Stop</strong>, når det er relevant. Send en opfølgning i den samme samtale, hvis kravene ændrer sig.",
+      "Når agenten viser et to-do-kort, skal du læse antallet af fuldførte trin og udvide de resterende trin for at se, hvad der mangler. Kortet opdateres, mens agenten arbejder sig gennem to-do'en."
+    ]
   },
   "steer": {
     "title": "Skift kurs, mens den arbejder",
@@ -135,9 +139,9 @@
     "title": "Svar på det, den spørger om",
     "intro": "Før en handling, der kræver en person, stopper agenten og sender et kort i den samtale, den arbejder i. Kortet siger, hvad den vil gøre, og hvorfor.",
     "steps": [
-      "Læs kortet. <strong>Vis detaljerne</strong> åbner hele mailen, kommentaren eller ændringen, den vil foretage.",
+      "Læs kortet. Brug <strong>Vis detaljerne</strong>, når det tilbydes, for at se, hvad agenten vil gøre. Hvis den beder om at skrive en ticketkommentar med skærmbilleder, skal du kontrollere kommentaren og billederne, før du godkender.",
       "Tryk på <strong>Godkend</strong>, eller <strong>Send</strong> for en mail, for at lade den fortsætte. Agenten fortsætter, hvor den slap.",
-      "Tryk på <strong>Annuller</strong> for at afvise. Agenten foretager ikke den handling."
+      "Tryk på <strong>Annuller</strong> for at afvise den foreslåede handling. Hvis du ønsker en anden ændring, skal du forklare det i samtalen, så agenten kan forberede et nyt forslag."
     ],
     "notes": [
       "Hvert kort besvares én gang. Et kort, ingen besvarer, udløber, og intet sker.",
@@ -179,6 +183,14 @@
       "Når en agent ikke kan åbne noget, fordi det kræver en konto, for eksempel et link til en fil i et privat repository, tilbyder den forbindelsen i et kort. Vælg appen, og log ind direkte i kortet; kun du kan bruge det. Hvis din anmodning kræver forbindelsen, fortsætter agenten, så snart den virker.",
       "Kortet foreslår apps, som Nessie har lavet eller gennemgået, din organisations egne apps og apps, du allerede har forbundet. En app, som Nessie ikke har gennemgået, foreslås kun, når tjenestens egen udvikler udgiver den, og agenten fortæller dig, at Nessie ikke har gennemgået den.",
       "Gmail, Google Calendar, Google Meet og Outlook Mail findes også under <strong>Apps</strong>, og en agent kan foreslå dem i dette kort. <strong>Forbind</strong> åbner siden for Google Workspace eller Microsoft 365 i Nessie, hvor du logger ind. Når kontoen er tilsluttet, fører Nessie-appen dig tilbage til den samtale, du startede fra. Agenten venter ikke imens: sig til, når kontoen er forbundet, så fortsætter den."
+    ]
+  },
+  "sendFiles": {
+    "title": "Send og åbn filer i chatten",
+    "steps": [
+      "I beskedfeltet skal du vælge <strong>Vedhæft filer</strong> eller trække filer ind i samtalen. Skriv, hvad agenten skal gøre med dem, og send derefter beskeden. Brug <strong>Fjern</strong> ved siden af en fil for at tage den ud, før du sender.",
+      "Hvis du vil åbne en fil, som nogen har sendt, skal du vælge dens navn i beskeden. Brug <strong>Download</strong> for at gemme en kopi eller <strong>Gem i Docs</strong> for at vælge en mappe, du kan skrive til. Luk forhåndsvisningen for at vende tilbage til beskeden.",
+      "Hvis Nessie ikke kunne bekræfte leveringen, skal du vælge <strong>Prøv at sende denne besked igen</strong> på det oprindelige forsøg. Det kontrollerer den samme afsendelse og holder dens vedhæftede filer samlet."
     ]
   },
   "files": {

@@ -65,7 +65,8 @@
       "<strong>Supprimer tous les tickets</strong> supprime le tableau et tous ses tickets, commentaires compris, après une seconde confirmation. Les tickets GitHub, Jira, Linear ou Trello ne sont pas touchés."
     ],
     "after": [
-      "Un projet conserve toujours au moins un tableau. Lorsque vous retirez le tableau par défaut, vous choisissez en même temps le nouveau tableau par défaut."
+      "Les trois choix s’appliquent à l’ensemble du tableau, y compris les tickets archivés et les tickets masqués par un filtre. Un projet conserve au moins un tableau actif. Lorsque vous archivez ou supprimez le tableau par défaut, choisissez un remplacement. Si vous supprimez le tableau par défaut en déplaçant ses tickets, la destination devient le tableau par défaut.",
+      "Pour déplacer le travail hors d’un tableau archivé plus tard, allez dans les <strong>Paramètres</strong> → <strong>Tableaux</strong> → <strong>Tableaux archivés</strong> du projet et ouvrez ses paramètres. Les sources déplacées restent en pause."
     ]
   },
   "views": {

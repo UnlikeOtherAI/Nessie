@@ -3,9 +3,9 @@
   "where": {
     "title": "Où le trouver",
     "items": [
-      "<strong>Admin</strong> dans la barre de gauche → <strong>Agents</strong>. La liste comporte trois onglets : <strong>Mes agents</strong>, <strong>Partagés</strong> et <strong>Intégrés</strong>.",
+      "Sélectionnez votre équipe, puis ouvrez <strong>Admin</strong> → <strong>Agents</strong>. Utilisez <strong>Mes</strong> pour vos agents privés, <strong>Partagés</strong> pour les agents d’équipe que vous pouvez voir, et <strong>Intégrés</strong> pour les agents inclus avec Nessie.",
       "<strong>Nouvel agent</strong>, en haut de cette liste, ou le menu <strong>Créer</strong> → <strong>Agent</strong>, en crée un nouveau.",
-      "Sélectionnez un agent dans la liste pour ouvrir sa page. <strong>Ouvrir la conversation</strong>, sur cette page, permet de lui parler.",
+      "Sélectionnez un agent dans la liste pour ouvrir sa page. S’il offre <strong>Ouvrir la conversation</strong>, utilisez cela pour lui parler. Passez à <strong>Agent Store</strong> depuis le même écran pour trouver des agents que vous pouvez ajouter à votre équipe.",
       "Dans une conversation avec un seul agent, <strong>Ouvrir la page de l’agent</strong>, dans la barre de titre, ouvre sa page. Sur un petit écran, il se trouve dans <strong>Autres actions de la page</strong>."
     ]
   },
@@ -93,6 +93,32 @@
       "note": "Le Directeur commercial ne demande rien de tout cela."
     }
   },
+  "store": {
+    "title": "Trouver et partager des copies dans l’Agent Store",
+    "intro": "L’Agent Store vous permet d’ajouter une copie d’un agent qu’une personne a publié ou de préparer l’un de vos propres agents pour que d’autres l’ajoutent. La copie a ses propres paramètres et accès dans l’équipe qui l’ajoute.",
+    "install": {
+      "title": "Ajouter un agent qu’une personne a publié",
+      "figureAlt": "Une annonce de l’Agent Store avec l’onglet Checks ouvert et le bouton Ajouter à mon équipe visible.",
+      "figureCaption": "Ouvrez Vérifications pour voir quand la liste a été vérifiée et si le personnel de Nessie l’a examinée.",
+      "steps": [
+        "Passez à l’équipe qui a besoin de l’agent. Ouvrez <strong>Administration</strong> → <strong>Agents</strong> → <strong>Agent Store</strong> → <strong>Parcourir</strong>. Recherchez par nom ou resserrez les résultats avec <strong>Pour qui</strong> et <strong>Catégorie</strong>.",
+        "Ouvrez la liste et lisez <strong>Ce qu’il contient</strong> pour les instructions exactes. Examinez <strong>Vérifications</strong> pour voir ce qui a été vérifié et si le personnel de Nessie l’a examinée.",
+        "Choisissez <strong>Ajouter à mon équipe</strong>. Définissez le nom, le modèle et <strong>Qui peut l’utiliser</strong>. Choisissez quel matériel optionnel inclure et quels outils ou applications connectées il peut utiliser. Les instructions sont toujours incluses. Vous choisissez si la copie est privée ou partagée à cette étape.",
+        "Appuyez sur <strong>Ajouter l’agent</strong>. Ouvrez son onglet <strong>À propos</strong> et examinez <strong>Depuis l’Agent Store</strong> pour les connexions ou les autorisations qu’il nécessite encore. Si certaines des mémoires que vous avez sélectionnées n’ont pas chargé, utilisez <strong>Charger le reste</strong>."
+      ],
+      "after": "Les identifiants, l’historique et les autorisations de l’éditeur restent avec l’original. Les éventuels calendriers inclus arrivent désactivés. Si <strong>Voir ce qui a changé</strong> apparaît, une version plus récente est listée. Votre copie conserve sa version actuelle."
+    },
+    "publish": {
+      "title": "Publier une copie de votre agent",
+      "steps": [
+        "Ouvrez un agent que vous gérez et choisissez <strong>Publier dans l’Agent Store</strong>, ou ouvrez <strong>Agent Store</strong> et choisissez <strong>Publier votre agent</strong>.",
+        "Remplissez la liste. Sous <strong>Qui peut l’ajouter</strong>, choisissez <strong>Votre équipe</strong> ou <strong>Votre organisation</strong>. Un propriétaire ou administrateur d’organisation peut aussi choisir <strong>Public</strong> pour les membres connectés dans cette Nessie. Les listes publiques nécessitent une revue par le personnel de Nessie.",
+        "Sous <strong>Ce qui voyage</strong>, choisissez le matériel que vous voulez partager, puis choisissez <strong>Préparer la publication</strong>. Les deux documents d’instructions sont inclus. Choisissez uniquement les documents et le matériel appris que votre public peut lire.",
+        "Lisez le texte préparé. Éditez ou excluez tout ce que les vérifications vous obligent à corriger. Là où vous êtes invité à décider, examinez le passage avant de l’approuver. Publiez lorsque les vérifications sont terminées, ou envoyez une version publique pour revue."
+      ],
+      "after": "Retournez à <strong>Agent Store</strong> → <strong>Vos</strong> pour poursuivre un brouillon ou vérifier une soumission. Sur un agent listé, ouvrez <strong>Gérer</strong> pour publier une nouvelle version ou choisissez <strong>Retirer de l’Agent Store</strong>. Le retrait arrête les nouvelles installations. Les copies déjà ajoutées continuent de fonctionner. Les agents intégrés, les assistants temporaires, les agents de produits externes et les agents qui utilisent un modèle sur votre propre ordinateur ne peuvent pas être publiés."
+    }
+  },
   "page": {
     "portrait": "Sélectionnez le crayon sur le portrait d’un agent pour importer une image ou dessiner un nouveau portrait dans le style de portrait de votre équipe, ou dans un autre style pour ce seul portrait. Prévisualisez-le avant de l’enregistrer. Un nouveau dessin est facturé à l’équipe.",
     "title": "La page de l’agent",
@@ -105,7 +131,7 @@
       "<strong>Déclencheurs</strong> — tout ce qui le réveille : planifications, événements, webhooks et démarrages manuels. Voir <automations>déclencheurs et automatisations</automations>.",
       "<strong>Avancé</strong> — ce que vous ouvrez rarement : ses <strong>Documents</strong>, ses <strong>Souvenirs</strong>, son <strong>Accès</strong> (ce qu’il peut utiliser et qui peut l’utiliser) et son <strong>Activité</strong> (conversations et exécutions en échec), puis l’interrupteur des tâches à faire et la suppression."
     ],
-    "header": "En haut de la page, <strong>Ouvrir la conversation</strong> permet de parler à l’agent, et <strong>Publier dans la boutique d’agents</strong> en propose une copie à d’autres. Sur un agent que vous ne pouvez pas modifier, <strong>Créer une copie dont vous êtes propriétaire</strong> crée votre propre copie à ajuster. Sous le nom, sur chaque onglet, la page indique ce que fait l’agent en ce moment, avec <strong>Arrêter</strong> pendant qu’il travaille, et qui le gère.",
+    "header": "En haut de la page, <strong>Ouvrir la conversation</strong> est disponible pour les agents avec lesquels vous pouvez parler directement. Si vous pouvez voir un agent partagé mais ne pouvez pas le modifier, utilisez <strong>Créer une copie que vous possédez</strong> pour créer votre propre copie. Sous le nom, sur chaque onglet, vous pouvez voir ce que l’agent fait et qui le gère. <strong>Arrêter</strong> apparaît pendant qu’il travaille.",
     "figureAlt": "La page d’un agent sur l’onglet À propos, avec la rangée d’onglets de À propos à Avancé",
     "figureCaption": "La page d’un agent. Chaque onglet correspond à une partie de sa configuration.",
     "assistantTitle": "Obtenir de l’aide pour modifier un agent",
@@ -140,7 +166,8 @@
       "Les <strong>Instructions</strong>, sur l’onglet <strong>À propos</strong>, sont le point de départ de chaque exécution. Indiquez à quoi sert l’agent, comment il doit travailler et quand il doit poser une question. Elles sont enregistrées comme le document <code>AGENTS.md</code> de l’agent. Les préférences apprises au fil des conversations restent en mémoire. Pour modifier les instructions permanentes de l’agent, éditez-les ici.",
       "<strong>Plus d’options</strong>, sous les instructions, contient <strong>Voix et manière</strong> : la façon dont l’agent s’adresse aux personnes (choisissez un style, par exemple <strong>Bref et direct</strong>, puis modifiez la formulation) et la voix qu’il utilise lors d’un appel. Son style de travail est conservé dans <code>personality.md</code>.",
       "<strong>Avancé</strong> → <strong>Documents</strong> est l’espace de documents propre à l’agent. Placez-y des ressources de référence : il les lit lorsqu’il travaille. Un document peut être partagé de façon plus restreinte que l’agent.",
-      "Ne mettez jamais de secrets dans les instructions ni dans les documents : toute personne qui peut lire les documents de l’agent peut les lire."
+      "Si <strong>À propos</strong> montre <strong>Restaurer les instructions requises</strong>, quelqu’un a archivé un fichier dont l’agent a besoin. La personne qui gère l’agent peut choisir <strong>Restaurer le fichier requis</strong> pour le restaurer avec son historique enregistré.",
+      "Gardez les secrets hors des instructions et des documents. Toute personne qui peut lire les documents de l’agent peut les lire."
     ]
   },
   "skills": {
@@ -161,10 +188,10 @@
       "<strong>Sessions de programmation</strong> — des autorisations distinctes pour lire et contrôler les sessions. Activer une autorisation ne rend pas disponible une opération non prise en charge.",
       "<strong>Navigateur dans le cloud</strong> — permet à l’agent d’utiliser des sites web dans le navigateur de l’équipe. Un propriétaire ou administrateur de l’organisation l’active. Voir <browsers>agents avec navigateurs</browsers>.",
       "<strong>E-mail</strong> — donne à l’agent sa propre adresse e-mail.",
-      "<strong>Ordinateurs, applications et recherche</strong> — les ordinateurs sur lesquels il peut travailler se choisissent dans l’onglet <strong>Agents</strong> de chaque ordinateur, les applications connectées dans <strong>Agents avec accès</strong> de chaque application, et la recherche sur la page du service de recherche. Chaque ligne y renvoie.",
+      "<strong>Ordinateurs, applications et recherche</strong> renvoie vers l’endroit où vous accordez l’accès. Utilisez l’onglet <strong>Agents</strong> d’un ordinateur, l’onglet <strong>Agents avec accès</strong> d’une application, ou la page du service de recherche. Pour permettre à l’agent d’utiliser un compte que vous avez connecté, suivez le lien vers <strong>Comptes connectés</strong> et gérez l’accès sur le compte lui-même.",
       "<strong>Canaux Clients</strong> — chaque canal Clients sur lequel l’agent se trouve dans cette équipe : son type, le rôle de l’agent, si l’agent a des instructions pour ce canal et, pour un chat de site web, les dossiers à partir desquels il répond et les réponses automatiques du jour. Chaque ligne ouvre la page du canal, où le rôle et les instructions se modifient. La section indique aussi : « Quand il répond aux visiteurs du site, cet agent ne peut utiliser que les dossiers de réponses choisis et les outils de réponse aux clients. »"
     ],
-    "check": "<strong>Vérifier l’accès</strong> explique simplement ce que l’agent peut atteindre et pourquoi.",
+    "check": "Si vous avez un accès administrateur UnlikeOtherAI, <strong>Outils et applications</strong> offre <strong>Vérifier l’accès</strong> pour voir ce que l’agent peut atteindre et pourquoi.",
     "protected": "Le navigateur dans le cloud, les projets et les autres outils protégés sont accordés par un propriétaire ou administrateur de l’organisation.",
     "figureAlt": "L’Accès d’un agent, ouvert depuis Avancé, avec des interrupteurs pour ses outils et ses applications connectées",
     "figureCaption": "Accès : chaque interrupteur est enregistré au moment où vous l’actionnez."
@@ -300,15 +327,22 @@
       "<strong>Partagé</strong> — l’agent peut travailler dans les canaux partagés. Les personnes qui voient ces canaux peuvent le trouver ; celles qui peuvent y publier peuvent l’interpeller. Ajoutez-le à un canal depuis <strong>Détails</strong> → <strong>Agents</strong> du canal.",
       "Le choix entre agent privé et agent partagé se fait à la création et ne peut plus être modifié ensuite."
     ],
-    "ownershipIntro": "<strong>Avancé</strong> → <strong>Accès</strong> → <strong>Qui peut l’utiliser</strong> indique qui gère l’agent :",
+    "ownershipIntro": "Ouvrez <strong>Avancé</strong> → <strong>Accès</strong> → <strong>Qui peut le modifier</strong> pour voir qui gère l’agent :",
     "ownership": [
-      "<strong>Possédé par vous</strong> — vous, ainsi que les propriétaires et administrateurs de l’organisation, pouvez le modifier.",
+      "<strong>Vous en êtes propriétaire</strong> signifie que vous pouvez modifier l’agent. Les propriétaires et administrateurs d’organisation peuvent aussi modifier un agent partagé que vous possédez.",
       "<strong>Transférer la propriété à l’équipe</strong> — toute personne qui peut atteindre l’agent par un canal peut alors modifier ses instructions, son modèle, ses outils et ses limites. Il apparaît comme <strong>Propriété de l’équipe</strong>.",
       "<strong>Reprendre la propriété</strong> — redonne à un agent appartenant à l’équipe un propriétaire personnel, de sorte que vous seul et les propriétaires et administrateurs de l’organisation puissiez le modifier."
     ],
-    "store": "Pour donner une copie à d’autres équipes, publiez-la dans la <strong>Boutique d’agents</strong> (<strong>Admin</strong> → <strong>Boutique d’agents</strong>). La publication crée une copie préparée : quiconque l’installe obtient un agent indépendant qui lui appartient, tandis que votre agent et ses accès restent les vôtres. Pour conserver un agent sous forme de fichier, ouvrez <strong>Avancé</strong> sur sa page et choisissez <strong>Télécharger comme paquet</strong>. Le fichier contient l’agent et ses sous-agents, avec leurs instructions, paramètres, outils, documents, listes de contrôle, compétences et images, mais rien de ce que l’agent et ses sous-agents ont recueilli pendant leur travail : ni conversation, ni souvenir, ni fiche, ni identifiant de connexion, ni clé.",
+    "store": "Pour donner une copie à d’autres, <store>publiez-le dans l’Agent Store</store>. Pour garder un agent comme fichier, ouvrez <strong>Avancé</strong> et choisissez <strong>Télécharger en package</strong>. Le package peut inclure ses sous-agents, instructions, paramètres, documents, listes de contrôle, compétences et images. Les conversations, mémoires, dossiers clients, connexions et clés restent hors du package.",
     "figureAlt": "L’Accès d’un agent, ouvert depuis Avancé : qui peut l’utiliser, qui peut le modifier et le bouton Transférer la propriété à l’équipe",
     "figureCaption": "Accès : qui peut utiliser l’agent et qui peut le modifier."
+  },
+  "supervision": {
+    "title": "Choisissez les agents qu’un membre supervisé peut utiliser",
+    "items": [
+      "Les administrateurs d’équipe peuvent ouvrir <strong>Administration</strong> → <strong>Personnes</strong> → <strong>Membres</strong> dans l’équipe du membre et sélectionner la personne. Sous <strong>Agents qu’ils peuvent utiliser</strong>, cochez les agents avec lesquels ils peuvent parler. Laissez chaque case vide pour autoriser tous les agents qu’ils peuvent autrement utiliser. Leur Assistant personnel reste disponible. Voir <memberRules>les consignes, les heures et les agents autorisés</memberRules>.",
+      "Lorsqu’une conversation relève de la supervision, le membre voit <strong>Les admins de cette équipe peuvent lire cette conversation.</strong> Les admins ont un accès en lecture seule via <strong>Lire les conversations</strong> sur la page du membre. Les conversations de l’Assistant personnel du membre restent privées. Voir <supervision>comment la supervision fonctionne</supervision>."
+    ]
   },
   "memories": {
     "title": "Ce qu’il retient",
@@ -316,11 +350,11 @@
     "items": [
       "<strong>Les vôtres</strong> regroupe la façon dont vous souhaitez être traité et ce que l’agent a appris avec vous. <strong>Partagés avec l’équipe</strong> regroupe ce qu’il conserve pour tout le monde.",
       "Ce que vous mentionnez en passant à votre sujet, par exemple un régime alimentaire, les heures où vous êtes absent ou un plafond de dépenses, est retenu à part de la tâche sur laquelle portait votre demande. L’agent en tient ensuite compte lorsque vous demandez autre chose, et seulement lorsque c’est vous qui demandez.",
-      "Choisissez un souvenir pour voir où il a été appris. <strong>Corriger</strong> enregistre votre correction comme brouillon, et la version en usage reste en usage jusque-là. <strong>Oublier</strong> le supprime pour toutes les personnes pour lesquelles il était conservé.",
-      "L’interrupteur <strong>Conserver les souvenirs de cet agent</strong> l’empêche d’apprendre. Les souvenirs existants restent consultables, ce qui vous permet toujours de les faire oublier.",
+      "Sélectionnez une mémoire pour voir où elle a été apprise. Pour une mémoire apprise, <strong>Corriger</strong> enregistre généralement un brouillon pendant que la version actuelle reste en usage. Une correction à une procédure locale non vérifiée nécessite une nouvelle vérification. Pour une mémoire que vous avez explicitement demandé à l’agent de conserver, <strong>Mettre à jour la mémoire</strong> remplace la version enregistrée.",
+      "Désactivez <strong>Conserver les mémoires pour cet agent</strong> pour l’empêcher d’apprendre des procédures réutilisables et d’utiliser le service de mémoire. Vous pouvez toujours lire ou oublier les mémoires existantes. <strong>Mémoires enregistrées</strong> que vous avez demandé à conserver restent disponibles lorsque la mémoire apprise est désactivée ou déconnectée.",
       "Lorsque vous dites à un agent qu’un élément appris a changé, par exemple une nouvelle procédure ou une nouvelle valeur, il conserve la nouvelle version et cesse d’utiliser l’ancienne. Pour voir comment une chose se présentait auparavant, demandez-le à l’agent ; il peut énumérer les versions précédentes avec les dates de modification."
     ],
-    "note": "Vous ne voyez que les souvenirs appris dans des lieux que vous pouvez ouvrir.",
+    "note": "Vous ne voyez que les mémoires apprises dans les endroits que vous pouvez ouvrir. Utilisez Oublier pour supprimer chaque version pour toutes les personnes pour lesquelles elle a été conservée. Les messages déjà envoyés dans les conversations y restent.",
     "figureAlt": "Les souvenirs d’un agent, ouverts depuis Avancé : l’interrupteur Conserver les souvenirs de cet agent et les listes Les vôtres et Partagés avec l’équipe",
     "figureCaption": "Souvenirs : lisez, corrigez ou faites oublier ce que l’agent a appris."
   },

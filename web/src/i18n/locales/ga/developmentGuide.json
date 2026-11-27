@@ -1,15 +1,15 @@
 {
   "purpose": {
     "title": "Cad chuige a bhfuil sé",
-    "text": "Ritheann obair bogearraí in Nessie ar ríomhairí a nascann tú. Scríobhann agus eagraíonn gníomhaire — de ghnáth ceann a dtugann tú CTO air — ticéid ar chlár tionscadail, tógann sé iad nuair a shanntar duit iad, agus déanann sé an obair ar cheann de do ríomhairí le Claude Code, Codex nó clár eile a bhfuil suiteáilte ann. Breathnaíonn tú ar gach seisiún códaithe de réir mar a tharlaíonn sé, agus freagraíonn tú ar an méid a iarrann sé, ó do bhrabhsálaí nó ó do ghuthán."
+    "text": "Ritheann obair bhogearraí in Nessie ar ríomhairí a nascann tú. Is féidir le gníomhaire a dtugann tú ról CTO dó ticéid a eagrú ar chlár tionscadail, obair sannta a ghlacadh agus cúntóir códaithe a thosú ar ríomhaire is féidir leis a úsáid. Oscail seisiún tuairiscithe ó do bhrabhsálaí nó ó do ghuthán chun an obair a leanúint agus freagra a thabhairt ar iarratais a bhfuil cead agat déileáil leo."
   },
   "where": {
     "title": "Cá bhfaighear é",
     "items": [
       "<strong>Gníomhaire CTO:</strong> oscail ó <strong>Gníomhairí</strong>, nó labhair leis i gcainéal tionscadail ina bhfuil sé.",
       "<strong>Sreabhadh oibre ticéad:</strong> oscail clár an tionscadail, ansin <strong>Cumraigh → Socruithe clár… → Socraigh leis an mBainisteoir Tionscadail</strong>.",
-      "<strong>Seisiúin códaithe:</strong> <strong>Dev</strong>, faoi Thionscadail sa chliathán. Osclaítear an leathanach seisiúin céanna ó <strong>Admin › Ríomhairí</strong> → ríomhaire → <strong>Seisiúin</strong> → <strong>Faire</strong>.",
-      "<strong>Tosaigh seisiún Codex thú féin:</strong> <strong>Dev</strong> → ríomhaire faoi <strong>Ríomhairí</strong> → <strong>Seisiún nua</strong>. Ní fheiceann ach an duine a nasc an ríomhaire é.",
+      "<strong>Seisiúin códaithe:</strong> <strong>Admin → Computers</strong> → roghnaigh an ríomhaire → <strong>Sessions</strong> → oscail an seisiún.",
+      "<strong>Tosaigh seisiún Codex tú féin:</strong> má fheiceann tú <strong>Dev</strong> sa phríomh-chliathán, roghnaigh do ríomhaire faoi <strong>Computers</strong> agus brúigh <strong>New session</strong>. Tá an gníomh seo don duine a cheangail an ríomhaire.",
       "<strong>Cé a fhéadfaidh ríomhaire a úsáid:</strong> <strong>Admin › Ríomhairí</strong> → an ríomhaire → <strong>Gníomhairí</strong> agus <strong>Daoine</strong>. Liostálann tionscadal a ríomhairí faoi <strong>Socruithe › Ríomhairí</strong>."
     ]
   },
@@ -21,6 +21,11 @@
       "In Nessie Computer ar an ríomhaire sin, oscail <strong>Rochtain</strong> agus cuir fillteán an tionscadail leis faoi <strong>Fillteáin</strong>. Ritheann Claude Code, Codex agus T3 Code láithreach; fiafraíonn aon chlár eile díot ar an ríomhaire ar dtús.",
       "Bí i dtionscadal a bhfuil clár aige don obair. Is féidir le haon bhall den tionscadal socruithe a chláir a athrú."
     ]
+  },
+  "repositories": {
+    "title": "Úsáid stór Git",
+    "checkout": "Clónaigh an stór ar an ríomhaire ina rithfidh an cúntóir códaithe. In Nessie Computer, oscail <strong>Access → Folders</strong> agus cuir an tseiceáil amach nó fillteán ina bhfuil sé leis. Má bhaineann an tasc le brainse a bhrú nó iarratas tarraingthe a oscailt, seiceáil gur féidir le cuntas an ríomhaire an cianda Git a úsáid agus go bhfuil an rochtain stórtha riachtanach ag a chuntas GitHub.",
+    "issues": "Chun saincheisteanna GitHub a thabhairt isteach i gclár Nessie, ceangail an stór faoi <strong>Board settings… → Connected sources</strong>. Roghnaigh <strong>Read only</strong> chun saincheisteanna a leanúint nó <strong>Read & write</strong> chun athruithe tacaithe a sheoladh ar ais. Míníonn <boardSources>Ceangail GitHub le clár</boardSources> socrú cuntais agus ceadanna."
   },
   "cto": {
     "title": "Socraigh gníomhaire CTO",
@@ -40,36 +45,36 @@
       "Oscail an clár, ansin <strong>Cumraigh → Socruithe clár…</strong>, agus brúigh <strong>Socraigh leis an mBainisteoir Tionscadail</strong>.",
       "Inis don Bhainisteoir Tionscadail cad ba chóir a tharlú — mar shampla, “Nuair a shanntar ticéad don CTO, tóg ar ríomhaire é, oscail iarratas tarraingthe agus bog an ticéad go hAthbhreithniú.” Socraíonn sé an sreabhadh oibre agus léann sé ar ais duit é.",
       "Sann ticéad don CTO, nó bog isteach i gcolún a ghlacann sreabhadh oibre suas as é. Tosaíonn an obair ansin: taispeánann an colún <strong>Sreabhadh oibre gníomhaire: CTO</strong>, agus taispeánann an ticéad an gníomhaire, a stáit agus cathain a thosaigh sé.",
-      "Osclaíonn an gníomhaire seisiún códaithe ar cheann de na ríomhairí a fhéadann sé a úsáid. Léirítear sé i <strong>Dev</strong> láithreach."
+      "Nuair a osclaíonn an gníomhaire seisiún códaithe, lorg é faoi <strong>Admin → Computers</strong> → an ríomhaire → <strong>Sessions</strong>."
     ],
     "rules": "Ní thosaíonn obair nua ach nuair a shanneann duine ticéad nó a bhogann sé isteach i gcolún tógála. Ní thosaíonn ticéid a chruthaíonn nó a bhogann gníomhaire féin obair, mar sin fanann plean a scríobhann an CTO leatsa. Má bhogtar an ticéad go Déanta — nó go dtí an colún deiridh a ainmníonn an sreabhadh oibre — críochnaíonn an obair. Is féidir leat sreabhadh oibre a shocrú ó leathanach an ghníomhaire freisin: <strong>Sceideal → Cuir spreagadh leat féin → Athrú ticéid</strong>.",
-    "computers": "Tairgtear gach rith do gach ríomhaire atá ar fáil a fhéadann an gníomhaire a úsáid. Mura bhfuil ceann ar líne, is féidir leis ceann eile a roghnú nó seiceáil arís níos déanaí, de réir mar a deir a shreabhadh oibre. I do chomhrá féin leis an CTO, is féidir leat iarraidh air rud a dhéanamh ar cheann dá ríomhairí; ní theastaíonn ticéad ar bith uait."
+    "computers": "Maidir le meaisín nó seiceáil amach ar leith, ainmnigh an dá cheann sa ticéad nó i do chomhrá leis an CTO. Roghnaigh ríomhaire atá ar líne, atá ar fáil don ghníomhaire agus a bhfuil an tseiceáil amach ina fhillteáin cheadaithe aige. Má tá sé as líne, fan go n-athcheanglaíonn sé nó úsáid ríomhaire eile a bhfuil rochtain aige ar an stór céanna."
   },
   "dev": {
-    "title": "Breathnaigh agus freagair in Dev",
-    "intro": "Liostálann <strong>Dev</strong> an obair chódaithe ar gach ríomhaire is féidir leat a shroicheadh: obair a thosaigh gníomhairí, agus obair a thosaigh tú féin. Oscail seisiún chun a chomhrá a fheiceáil agus, le haghaidh fuinneoige orduithe shimplí, a scáileán beo.",
-    "first": "Go dtí go mbeidh ríomhaire ceangailte, taispeánann Dev scáileán amháin a deir é sin, le cnaipe chuig <strong>Admin › Ríomhairí</strong>. Is ansin a shuiteálann tú Nessie Computer agus a chuireann tú do mheaisín leis.",
-    "sections": "Tá ceithre chuid sa liosta. Taispeánann <strong>Ríomhairí</strong> gach meaisín agus cé mhéad de d’obair atá air; oscail ceann chun a léamha agus, ar do ríomhairí féin, teorainneacha Claude Code agus Codex. Is é <strong>Seisiúin ghníomhacha</strong> an rud atá ar siúl, agus an rud ar bith a theastaíonn tú uaidh ar dtús. Tosaíonn <strong>Seisiúin neamhghníomhacha</strong> agus <strong>Seisiúin chríochnaithe</strong> púicín.",
-    "rollout": "Tá Dev ag teacht chuig foirne i gcéimeanna. Mura bhfeiceann tú é i do chliathán fós, oscail <strong>Admin › Ríomhairí</strong>, roghnaigh an ríomhaire, ansin <strong>Seisiúin → Faire</strong>: is é an leathanach céanna é, leis na cnaipí céanna."
+    "title": "Aimsigh seisiún agus féach ar a thorthaí",
+    "intro": "In <strong>Admin → Computers</strong>, oscail <strong>Computer sessions</strong> chun breathnú trasna ríomhairí, nó roghnaigh ríomhaire agus oscail a chluaisín <strong>Sessions</strong>. Oscail do sheisiún féin nó ceann atá comhroinnte leat chun a theachtaireachtaí agus torthaí uirlisí tuairiscithe a léamh, nó féach ar an scáileán beo le haghaidh seisiún teirminéil.",
+    "first": "Má tá rochtain agat ar réamhamharc <strong>Dev</strong>, is féidir leat seisiúin a aimsiú ansin freisin. Chun an liosta a chúngú go meaisín amháin, roghnaigh é faoi <strong>Computers</strong> agus oscail <strong>Computer sessions</strong>.",
+    "sections": "Úsáid <strong>All</strong> chun seisiúin tuairiscithe a fheiceáil de réir foinse, nó roghnaigh <strong>Codex</strong> nó <strong>Claude</strong> chun an liosta a chúngú. Úsáid <strong>Load more sessions</strong> má thaispeántar é. D’fhéadfadh comhráite níos sine a bheith ar iarraidh mura bhfuil an ríomhaire tar éis iad a thuairisciú fós.",
+    "rollout": "Má deir <strong>T3</strong> nach bhfuil an stair ar fáil, níl aon stair T3 údaraithe ag Nessie le taispeáint duit ansin. Athraigh go <strong>All</strong> chun seisiúin thuairiscithe eile a fheiceáil."
   },
   "start": {
     "title": "Tosaigh seisiún Codex thú féin",
-    "intro": "Ní theastaíonn ticéad uait chun Codex a chur ag obair. Is féidir leis an duine a nasc an ríomhaire seisiún Codex a thosú air ó Dev, agus tosaíonn do Chúntóir Pearsanta ar do shon é.",
+    "intro": "Má tá réamhamharc Dev agat, is féidir leat Codex a thosú ar ríomhaire a cheangail tú. Seolann do Chúntóir Pearsanta an t-iarratas tosaigh chuig an ríomhaire sin.",
     "steps": [
-      "Oscail <strong>Dev</strong>, ansin an ríomhaire faoi <strong>Ríomhairí</strong>.",
+      "Oscail <strong>Dev</strong> agus roghnaigh an meaisín leis an tseiceáil amach faoi <strong>Computers</strong>.",
       "Brúigh <strong>Seisiún nua</strong> ag barr an leathanaigh.",
       "Roghnaigh <strong>Fillteán</strong> — na fillteáin a chuir tú leis faoi <strong>Rochtain</strong> in Nessie Computer — agus, má tá an obair níos doimhne ann, <strong>Fo-fhillteán</strong> mar <code>apps/web</code>.",
       "Déan cur síos ar an tasc faoi <strong>Cad ba chóir do Codex a dhéanamh?</strong> agus brúigh <strong>Tosaigh</strong>.",
       "Taispeánann an dialóg <strong>Codex á thosú ar …</strong>, agus ansin osclaíonn sé an seisiún. Seol leanúint ar aghaidh, brúigh <strong>Idirbhriseadh</strong> chun casadh amháin a stopadh, agus <strong>Dún</strong> chun é a chríochnú, mar a dhéanfá le haon seisiún."
     ],
-    "assistant": "Léirítear d’iarratas i gcomhrá do Chúntóra Pearsanta mar do theachtaireacht féin, agus freagraíonn an cúntóir ann. Teastaíonn samhail atá ar fáil ón gcúntóir sula bhféadfaidh sé Codex a thosú; mura bhfreagraíonn an t-óstach áitiúil a roghnaigh sé, oscail Socruithe → Samhail an chúntóra chun an nasc a dheisiú. Má theastaíonn do cheadú ar dtús, deir an dialóg sin agus nascann sé leis an gcomhrá. Mura dtosaíonn Codex, insíonn an dialóg cén fáth, agus míníonn an cúntóir sa chomhrá é.",
-    "before": "Ní mór cead a bheith ag do Chúntóir Pearsanta ar an ríomhaire: ar leathanach an ríomhaire, oscail <strong>Gníomhairí</strong> agus cas air. Mura bhfuil <strong>Seisiún nua</strong> ann, insíonn an leathanach cén fáth ina ionad — mar shampla, tá an ríomhaire as líne nó curtha ar sos, nó níl Codex socraithe air. I gcás ríomhaire a ceanglaíodh roimhe seo, oscail Riarachán → Ríomhairí agus deimhnigh gur leatsa é má iarrtar ort. Cumasaíonn sé seo seisiúin chódaithe nua gan rochtain a thabhairt ar an stair atá coinnithe."
+    "assistant": "Roghnaigh samhail an Chúntóra Phearsanta faoina <strong>Settings → Model</strong>. Má ritheann an tsamhail sin ar óstach áitiúil, seiceáil go bhfuil an t-óstach ar líne. Úsáideann an dialóg tosaigh Codex ar an ríomhaire roghnaithe. Má theastaíonn cead ón tús nó mura féidir le Nessie a rá ar thosaigh Codex, roghnaigh <strong>Open the conversation</strong> agus seiceáil freagra an chúntóra sula dtosaíonn tú arís.",
+    "before": "Ceadaigh do Chúntóir Pearsanta ar an ríomhaire faoi <strong>Agents</strong>. Mura bhfuil <strong>New session</strong> ar fáil, lean an teachtaireacht ar leathanach an ríomhaire. Cuir ríomhaire as líne ar ais ar líne, atosaigh ríomhaire ar sos in Nessie Computer, nó cuir fillteán ceadaithe leis má tá sé ar iarraidh. Má theip ar an iarratas tosaithe Nessie a bhaint amach agus má thairgeann an dialóg <strong>Try again</strong>, úsáid é chun an t-iarratas céanna a athiarracht."
   },
   "answer": {
     "title": "Freagair an méid a iarrann seisiún",
     "intro": "Stopann cúntóirí códaithe chun iarraidh sula rithfidh siad ordú, sula n-athróidh siad comhaid, sula n-úsáidfidh siad uirlis, sula dteastaíonn freagra nó eochair uathu. Is cárta é gach ceist ag deireadh chomhrá an tseisiúin.",
     "steps": [
-      "Oscail an seisiún ó <strong>Seisiúin ghníomhacha</strong>. Deir a shraith <strong>Teastaíonn ceadú</strong>, <strong>Tá ceist ann</strong> nó <strong>Iarrann rún</strong>.",
+      "Oscail an seisiún marcáilte <strong>Needs approval</strong>, <strong>Has a question</strong> nó <strong>Asks for a secret</strong>.",
       "Léigh an cárta: an t-ordú beacht agus an fillteán, na comhaid le <strong>Taispeáin na hathruithe</strong>, nó an cheist.",
       "Brúigh ceann de na cnaipí a thairgeann an cúntóir. Insíonn an cárta nuair a ghlac an ríomhaire le do fhreagra.",
       "Chun stiúradh in ionad sin, clóscríobh sa réimse teachtaireachta agus brúigh <strong>Seol</strong>. Fad atá iarratas ag fanacht le ceadú, léann an cnaipe <strong>Diúltaigh agus seol</strong>: diúltaíonn sé don iarratas agus tugann sé do theachtaireacht don chúntóir mar a chéad treoir eile."
@@ -153,7 +158,7 @@
   },
   "existing": {
     "title": "Seisiúin Claude Code agus Codex atá ar do ríomhaire cheana",
-    "text": "Aimsíonn Nessie comhráite Claude Code agus Codex a thosaigh tú féin ar ríomhaire nasctha freisin. Taispeántar iad i Dev marcáilte <strong>tosaithe lasmuigh de Nessie</strong>, de ghnáth faoi Neamhghníomhach, toisc nach bhfuil an ríomhaire in ann i gcónaí a rá an bhfuil siad ag obair. Is féidir le gníomhairí a bhfuil rochtain acu ar an ríomhaire sin iad a léamh agus teachtaireacht a sheoladh chucu.",
+    "text": "Nuair a thuairiscíonn ríomhaire nasctha comhrá Claude Code nó Codex a thosaigh tú ansin, lorg é faoi <strong>Sessions</strong> an ríomhaire sin. Marcálann Nessie é <strong>started outside Nessie</strong>. D’fhéadfadh sé a thaispeáint mar díomhaoin nuair nach féidir leis an ríomhaire a rá an bhfuil an cúntóir ag obair.",
     "switch": "Tá an lasc ar an ríomhaire: in Nessie Computer, <strong>Rochtain → Cúntóirí códaithe → Lig do ghníomhairí comhráite Claude Code agus Codex a léamh agus teachtaireachtaí a sheoladh chucu</strong>. Má chasann tú as é, fanann na comhráite ag rith.",
     "send": "Tá seoladh chucu turgnamhach: cuireann <strong>Cuir Codex sa scuaine</strong> do theachtaireacht sa scuaine Codex, agus sroicheann <strong>Seol chuig Claude</strong> seisiún Claude Code atá socraithe chun teachtaireachtaí ó Nessie a fháil. Ní féidir le Nessie a dhearbhú cathain a léann ceachtar acu é. Freagraítear iarratas atá ag fanacht i gclár den sort sin sa chlár sin."
   },
@@ -166,7 +171,7 @@
       "Ar <strong>Gníomhairí</strong>, cas ar gach gníomhaire a fhéadfaidh é a úsáid."
     ],
     "who": "Is féidir le daoine a fhéadann ríomhaire a úsáid aon ghníomhaire atá ceadaithe air a thosú, dá gcuid oibre féin. Bainistíonn <strong>Riarthóir</strong> a ghníomhairí, a roinnt agus a shaolré freisin. Ag roinnt leis an bhfoireann nó le tionscadal ligeann sé do riarthóirí na foirne é a bhainistiú freisin. Ní osclaíonn ríomhaire a úsáid comhráite duine ar bith eile air.",
-    "drive": "Ritheann gach seisiún ar ríomhaire mar an duine a nasc é. Freagraíonn an duine sin a iarratais, seolann sé ionchur chuige agus dúnann sé é. Is féidir le daoine a roinntear seisiún leo an comhrá agus na cártaí a léamh, gan cnaipí."
+    "drive": "Má thairgeann ceanntásc an tseisiúin <strong>Share</strong>, oscail é, cuir ríomhphost an lucht féachana isteach agus roghnaigh <strong>Add viewer</strong>. Is féidir leis an lucht féachana an seisiún a oscailt ó <strong>Computer sessions</strong> nó óna nasc. Is féidir le lucht féachana an t-aschur agus na hiarratais a leanúint. Seolann an duine atá i gceannas ar an seisiún ionchur agus freagraíonn sé iarratais."
   },
   "pause": {
     "title": "Cuir ríomhaire ar sos nó cas as",
@@ -200,7 +205,7 @@
       "<strong>Tá na rialacha ar an ríomhaire.</strong> Socraítear fillteáin, cláir, suíomhanna gréasáin agus aipeanna áitiúla i Nessie Computer agus in aon áit eile. Cinneann Nessie cé na daoine agus na gníomhairí san fhoireann a fhéadfaidh an ríomhaire a úsáid.",
       "<strong>Déantar teirminéil a fhaire, ní chlóscríobhtar iontu.</strong> Taispeánann fuinneog orduithe shimplí a scáileán beo in Nessie; ní féidir le duine ar bith clóscríobh ann ó Nessie.",
       "<strong>Seasann gach foireann ina haonar.</strong> Ní thaispeántar ríomhaire atá nasctha le foireann amháin riamh i bhfoireann eile, fiú don duine céanna.",
-      "<strong>Ní thosaíonn faire rud ar bith.</strong> Ní léann seisiún a oscailte ach. Is é an duine a nasc an ríomhaire amháin is féidir leis <strong>Dún</strong> a bhrú."
+      "<strong>Ní thosaíonn faire aon rud.</strong> Oscail an seisiún chun a stádas a sheiceáil. Mura bhfuil an ríomhaire ag freagairt, fan go n-athcheanglaíonn sé sula seolann tú ionchur. Úsáid <strong>Close</strong> má thairgeann an seisiún é agus más mian leat deireadh a chur leis an seisiún."
     ],
     "more": "Maidir le conas a choinníonn Nessie Computer meaisín sábháilte, féach <computers>Nessie Computer</computers>. Chun é a shuiteáil, féach <setup>Socraigh Nessie Computer</setup>. Don phictiúr níos mó, léigh <article>Forbairt bogearraí le Nessie</article>."
   },

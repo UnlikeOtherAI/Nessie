@@ -2,7 +2,7 @@
   "purpose": {
     "title": "La ce servește",
     "text": [
-      "CRM este evidența echipei dvs. despre persoanele și firmele cu care lucrați: datele lor, etapa din ciclul de viață, conversațiile pe care le-ați avut și ce ați promis să faceți în continuare. Oricine scrie unui canal devine un contact, așa că fișa se completează singură pe măsură ce clienții scriu. Agenții citesc și actualizează aceleași fișe, în numele persoanei pentru care lucrează."
+      "CRM-ul este înregistrarea echipei tale cu privire la oamenii și afacerile cu care lucrezi. Acesta conține detaliile lor, etapa ciclului de viață, conversațiile și urmăririle. Persoanele care scriu pe canalele conectate devin persoane de contact. Puteți lega o persoană de contact la o persoană existentă sau puteți crea o persoană din contact."
     ]
   },
   "where": {
@@ -23,7 +23,7 @@
   "add": {
     "title": "Adăugați contacte",
     "text": [
-      "Persoanele care scriu unuia dintre canalele dvs. sunt adăugate singure. Ca să le adăugați pe celelalte, apăsați <strong>+</strong> lângă <strong>Contacte</strong> și alegeți <strong>Adăugați contacte</strong>."
+      "Persoanele care scriu pe un canal conectat apar ca persoane de contact. Pentru a adăuga persoane, apăsați pe <strong>+</strong> lângă <strong>Contacte</strong> și alegeți <strong>Adăugați contacte</strong>."
     ],
     "steps": [
       "La <strong>Cum</strong>, alegeți <strong>Manual</strong>, <strong>Importă</strong> sau <strong>Lipiți text</strong>.",
@@ -48,7 +48,7 @@
     "title": "Lucrați pe fișa unei persoane",
     "text": [
       "Deschideți o persoană din <strong>Persoane</strong>. <strong>Prezentare generală</strong> arată cine este, urmăririle sale, ultima notă și relațiile sale. <strong>Cronologie</strong> este istoricul: apăsați <strong>Adăugați o notă</strong> sau <strong>Înregistrează interacțiunea</strong> pentru un apel, o întâlnire sau un e-mail. <strong>Conversații</strong> listează fiecare conversație cu ea pe toate canalele, iar <strong>Detalii</strong> păstrează câmpurile sale.",
-      "Apăsați <strong>Adăugați urmărire</strong> pentru ceva de făcut mai târziu; apare în <strong>Clienți</strong> › <strong>Sarcini</strong>. Ca să aflați când se schimbă o fișă, apăsați butonul cu ochi și alegeți <strong>Urmărește modificările</strong>: spuneți ce schimbări contează și dacă să vă scrie sau să spună unui agent."
+      "Apăsați <strong>Add follow-up</strong> pentru ceva de făcut mai târziu. Apare în <strong>Clients</strong> › <strong>Tasks</strong>."
     ],
     "figure": {
       "alt": "Fișa unei persoane în CRM, cu datele sale, etapa din ciclul de viață, urmăririle și ultima notă.",
@@ -68,7 +68,7 @@
     "title": "Păstrați fișele în ordine",
     "items": [
       "<strong>Încă nu este în CRM-ul dvs.</strong> listează persoanele care v-au scris, dar nu au nicio fișă. Apăsați <strong>Link</strong> ca să le atașați de persoana potrivită, sau <strong>Creați persoană</strong>.",
-      "Deschideți <strong>Sugestiile de îmbinare</strong> sub <strong>Contacte</strong>, sau folosiți cardul de pe <strong>Dashboard</strong>. Fiecare rând compară un contact cu alt contact sau cu o înregistrare CRM. Fotografiile lor stau de o parte și de alta a săgeților centrale, cu un spațiu clar și cu text care se întinde spre exterior. Motivul, de exemplu același telefon, același e-mail sau același nume, vă ajută să decideți dacă se potrivesc. <strong>Îmbină</strong> deschide o revizuire în care alegeți ce contact să păstrați; <strong>Desfă îmbinarea</strong> anulează o îmbinare. <strong>Atașează</strong> deschide contactul ca să alegeți înregistrarea lui CRM. Butonul de respingere scoate o sugestie din lista deschisă.",
+      "Deschideți <strong>Sugestii de îmbinare</strong> sub <strong>Contacte</strong> sau utilizați cardul pe <strong>Tabloul de bord</strong>. Verificați de ce înregistrările au fost potrivite, cum ar fi un număr de telefon partajat, o adresă de e-mail sau un nume. <strong>Merge</strong> deschide o recenzie în care alegeți ce persoană de contact să păstrați. <strong>Unmerge</strong> anulează o îmbinare. <strong>Link</strong> deschide contactul, astfel încât să puteți alege înregistrarea CRM a acestuia. Respingeți o sugestie de a o elimina din lista deschisă.",
       "Când un client menționează un detaliu nou într-un mesaj — un coleg nou, un număr de telefon —, un bloc <strong>Găsit în acest mesaj</strong> vă oferă să-l adăugați. Apăsați <strong>Adaugă</strong> sau înlăturați-l.",
       "<strong>Câmpuri</strong>, în partea de sus a Persoane și Companii, permite unui proprietar sau administrator al echipei să adauge câmpuri personalizate, precum un număr de membru sau o dată de contract.",
       "Deschideți o persoană sau o firmă și alegeți <strong>Șterge</strong> din acțiunile paginii (sub <strong>Mai multe</strong> pe ecranele înguste). Confirmați ca s-o scoateți din vederile active fără să o ștergeți efectiv. Regulile de relații pot bloca ștergerea sau pot elimina și fișele și legăturile legate. Notele sunt fișe independente: folosiți <strong>Deschide fișa</strong> pe o intrare din Cronologie ca s-o ștergeți separat.",
@@ -115,8 +115,39 @@
     "items": [
       "Listele și contactele aparțin echipei selectate. Altă echipă din organizația dvs. nu le vede.",
       "Unirea contactelor necesită un manager al fiecărui canal prin care au trecut contactele.",
-      "Un import nu trimite niciodată mesaje nimănui. Marketingul ajunge la persoane doar după ce consimțământul lor este confirmat pe fișă.",
-      "O urmărire a fișei folosește creditele echipei dvs. ca să verifice schimbările pe măsură ce sosesc."
+      "Un import nu trimite niciodată mesaje nimănui. Marketingul ajunge la persoane doar după ce consimțământul lor este confirmat pe fișă."
+    ]
+  },
+  "watch": {
+    "title": "Urmăriți o înregistrare CRM pentru modificări",
+    "steps": [
+      "Deschideți înregistrarea, selectați butonul ochi, apoi alegeți <strong>Vizionați modificările</strong>.",
+      "Descrieți modificările care contează sub <strong>Ce căutați?</strong>.",
+      "Sub <strong>Cui ar trebui să i se spună?</strong>, alegeți <strong>Mesajați-mi</strong> pentru un mesaj în conversația cu Asistentul personal sau <strong>Spuneți unui agent</strong> și alegeți agentul.",
+      "Selectați <strong>Începeți să vizionați</strong>. Ceasul verifică noile modificări de atunci și folosește creditele echipei tale când apar modificări."
+    ],
+    "after": [
+      "Folosiți <strong>Întrerupeți ceasul</strong> pentru a suspenda verificările și <strong>Reluați vizionarea</strong> pentru a începe din nou. Modificările făcute în timpul pauzei sunt ignorate.",
+      "Dacă vedeți <strong>Watch reîncercând</strong>, Nessie va verifica din nou automat. Dacă accesul dvs. trebuie reînnoit, conectați-vă din nou, redeschideți înregistrarea și selectați <strong>Salvați și reluați</strong>. Dacă agentul selectat nu este disponibil, alegeți alt agent sau comutați la <strong>Message me</strong>.",
+      "Dacă cineva a salvat setări mai noi în timp ce editați, selectați <strong>Reîncărcați cele mai recente setări</strong>. Aceasta înlocuiește editările dvs. nesalvate."
+    ]
+  },
+  "affiliations": {
+    "title": "Înregistrați poziția cuiva într-o companie",
+    "text": [
+      "Folosiți o afiliere pentru a înregistra un rol, titlul postului sau datele. O persoană poate ocupa mai multe funcții, inclusiv la aceeași afacere. Acest ghid se aplică atunci când CRM-ul dvs. are configurat un tip de înregistrare de afiliere."
+    ],
+    "steps": [
+      "Deschideți o afacere de la <strong>Clients</strong> › <strong>Businesses</strong> › <strong>All</strong>, apoi deschideți <strong>People</strong> și selectați <strong>Adăugați afiliere</strong>.",
+      "Sub <strong>Person</strong>, selectați <strong>Choose a record</strong> și alegeți persoana. <strong>Name</strong> începe cu numele lor. Editați-l dacă doriți o altă etichetă pentru poziție.",
+      "Completați detaliile poziției, cum ar fi <strong>Role</strong>, <strong>Titlul postului</strong> și <strong>Data de începere</strong>, apoi selectați <strong>Adăugați afiliere</strong>.",
+      "Pentru a examina pozițiile cuiva, deschideți-i înregistrarea și accesați <strong>Affiliations</strong>. Deschideți poziția când se încheie, introduceți <strong>Data de încheiere a acesteia</strong> și selectați <strong>Sfârșiți afilierea</strong>. Data de încheiere trebuie să fie la sau după data de începere."
+    ]
+  },
+  "createRecovery": {
+    "title": "Recuperați o înregistrare întreruptă",
+    "text": [
+      "Dacă un dialog de creare spune că cererea așteaptă un rezultat, utilizați <strong>Retry</strong> în acel dialog. Nessie verifică aceeași cerere și își păstrează detaliile blocate până când știe rezultatul. Așteptați rezultatul original înainte de a începe o nouă înregistrare."
     ]
   }
 }

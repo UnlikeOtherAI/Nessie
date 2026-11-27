@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computer kobler en maskin du kontrollerer, til Nessie. Installer den under OS-kontoen hvis filer og programmer den skal bruke.",
+  "intro": "Installer Nessie Computer på maskinen som skal gjøre arbeidet, under kontoen som eier mappene og programmene du vil bruke. Den kobler seg til Nessie-teamet ditt. Hosting av selve Nessie-plattformen er et separat bedriftsoppsett.",
   "downloads": "Nedlastinger",
   "guide": "Installer Nessie Computer",
   "macos": {
@@ -9,19 +9,53 @@
   },
   "windows": {
     "heading": "Nessie Computer for Windows",
-    "body": "Krever Windows 10 22H2 eller nyere, x64. Åpne MSI-filen, godkjenn installasjonen og åpne Nessie Computer fra Start. Ikonet kan ligge blant de skjulte ikonene i systemstatusfeltet."
+    "body": "Krever Windows 10 22H2 eller nyere, x64. Åpne MSI-filen og kontroller at utgiveren er UnlikeOtherAI s.r.o. før du godkjenner. Åpne Nessie Computer fra Start. Ikonet kan ligge under de skjulte ikonene i systemstatusfeltet."
   },
-  "linux": "Last ned riktig Linux-pakke fra utgivelsessiden og kjør kommandoen fra mappen der du lagret den.",
+  "linux": "Last ned x64-pakken og kjør kommandoen fra mappen der du lagret den. Linux-oppsett bruker kommandolinjen.",
   "debianHeading": "Debian og Ubuntu",
   "fedoraHeading": "Fedora",
-  "linuxServices": "Bakgrunnstjenester på Linux krever systemd. Pakkene inneholder kjøretiden; APT eller DNF installerer Git og tmux som avhengigheter.",
+  "linuxServices": "Bruk x64-RPM-en på Fedora. Linux-bakgrunnstjenester krever systemd. Pakkene inneholder kjøretidsmiljøet, og APT eller DNF installerer Git og tmux.",
   "cli": "Åpne en ny terminal etter installasjonen og kontroller kommandoen.",
   "pair": {
     "heading": "Koble til et team",
-    "intro": "Bruk koden fra appen til å legge datamaskinen til ønsket team i Nessie. Gå gjennom tilgangstillatelsene før agentene arbeider. For en bedriftsserver med egen adresse kopierer du adressen under Administrasjon › Datamaskiner.",
-    "permissions": "Et nytt team kan kjøre apper fra UnlikeOtherAI, Claude Code, Codex og T3 Code; alle andre programmer spør deg på maskinen først, der du svarer Tillat én gang, Tillat alltid eller Tillat ikke. Hver lokal app installert på maskinen kan brukes med mindre du slår den av. Mapper, programmer, nettsider og lokale apper settes bare på denne maskinen, under Tilgang, og Nessie kan ikke endre dem. Nessie avgjør hvilke personer og agenter i teamet som kan bruke den. Endringer trer i kraft med en gang, uten omstart.",
+    "intro": "Logg inn på Nessie og velg teamet du vil koble til. Hvis organisasjonen din hoster Nessie, åpner du <strong>Admin</strong> › <strong>Maskiner</strong> › <strong>Legg til en datamaskin</strong> for serveradressen.",
+    "permissions": "I Nessie Computer velger du teamet og åpner <strong>Tilgang</strong>. Legg til mappene agentene trenger, under <strong>Mapper</strong>. Under <strong>Programmer</strong> bruker du <strong>Bare disse programmene</strong> for å begrense hvilke programmer som kjører som kontoen din. Gå også gjennom <strong>Nettsteder</strong> og <strong>Lokale apper</strong> for teamet. På kommandolinjen bruker du tilgangskommandoene nedenfor. I Nessie bruker du datamaskinens faner <strong>Personer</strong> og <strong>Agenter</strong> for å bestemme hvem som kan bruke den.",
     "next": "Gi den deretter arbeid: <development>Utvikling</development> viser hvordan du lar en agent bruke maskinen, sende den saker og svare på kodeøktene dens. For å kjøre agenter på Codex, Claude Code eller en modell du er vert for der, se <localModels>KI-modeller på dine egne maskiner</localModels>.",
-    "recovery": "Hvis du legger til det samme teamet igjen, beholdes den eksisterende tilkoblingen og tillatelsene. Avbrytelsen fullføres automatisk når tilkoblingen er gjenopprettet. På Windows oppdages Claude Code og Codex installert via npm automatisk."
+    "steps": [
+      "På Mac eller Windows åpner du Nessie Computer og velger <strong>Legg til et annet team</strong>. Kopier den åttesifrede koden. For organisasjonens egen server velger du <strong>Egen Nessie-server</strong> og skriver inn adressen først. På Linux kjører du kommandoen nedenfor.",
+      "I Nessie går du til <strong>Admin</strong> › <strong>Maskiner</strong> og velger <strong>Legg til en datamaskin</strong>, eller velger <strong>Åpne Nessie for å fullføre</strong> i sammenkoblingsdialogen.",
+      "Skriv inn koden og velg <strong>Fortsett</strong>. Kontroller datamaskinnavnet og det valgte teamet, og velg deretter <strong>Koble til</strong>. Koden fungerer én gang og utløper etter ti minutter. Hvis den utløper, velger du <strong>Hent en ny kode</strong> i Nessie Computer.",
+      "La Nessie Computer være åpen og maskinen være våken mens Nessie tester tilkoblingen. Når du ser <strong>Datamaskin tilkoblet</strong>, går du gjennom mappene og programmene som vises."
+    ],
+    "desktop": "I Nessie Desktop på Windows eller Linux velger du <strong>Koble til denne datamaskinen</strong> hvis installasjonsfanen tilbyr det, for å koble til maskinen du bruker."
   },
-  "startupHeading": "Oppstart, status og oppdateringer"
+  "startupHeading": "Oppstart, status og oppdateringer",
+  "reconnect": {
+    "title": "Koble en datamaskin til igjen",
+    "text": [
+      "Åpne <computers>Maskiner</computers> i Nessie og velg maskinen. Kontroller statusen og når den sist ble sett."
+    ],
+    "terms": [
+      {
+        "term": "Frakoblet",
+        "meaning": "Vekk datamaskinen, kontroller nettverkstilkoblingen og åpne Nessie Computer. Velg det berørte teamet. Hvis det står <strong>Pauset</strong>, velger du <strong>Fortsett</strong>. Hvis Nessie Computer ber deg om å <strong>Koble til igjen</strong>, følger du meldingen. På Linux bruker du <code>nessie-computer status</code>."
+      },
+      {
+        "term": "Slått av",
+        "meaning": "I Nessie åpner du <strong>Slå av eller fjern</strong> og velger <strong>Slå på</strong>. Hvis datamaskinen ble satt på pause lokalt, fortsetter du den på maskinen."
+      },
+      {
+        "term": "Frakoblet",
+        "meaning": "Koble maskinen sammen på nytt. Den tidligere tilkoblingen og tillatelsene kan ikke fortsettes."
+      },
+      {
+        "term": "Problem",
+        "meaning": "Åpne Nessie Computer på den berørte maskinen og les meldingen for teamet. Hvis en lokal innstillingsendring mislyktes, bruker du <strong>Prøv igjen</strong> når du blir spurt."
+      }
+    ],
+    "after": [
+      "Hvis du legger til et team som allerede er koblet til, åpner Nessie Computer den eksisterende tilkoblingen og beholder tillatelsene. Hvis du avbryter sammenkoblingen mens du er frakoblet, kan du lukke dialogen. Avbrytelsen fullføres når tilkoblingen kommer tilbake."
+    ]
+  },
+  "startup": "På Mac og Windows bruker du <strong>Innstillinger</strong> › <strong>Åpne Nessie Computer når jeg logger inn</strong> hvis du vil at den skal starte ved innlogging. <strong>Start et team på nytt hvis det stopper</strong> starter en avbrutt tilkobling på nytt. Et team du setter på pause, forblir satt på pause til du fortsetter det."
 }

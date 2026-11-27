@@ -2,8 +2,8 @@
   "address": {
     "heading": "주소",
     "intro": "모든 AI 앱은 하나의 주소로 Nessie에 연결합니다.",
-    "summary": "그것만 있으면 충분합니다. 로그인, 앱 등록, 앱이 할 수 있는 일을 고르는 과정은 모두 Nessie에서 이루어집니다. 앱의 이름과 돌아갈 위치가 표시되는 화면에서 진행합니다. 키나 토큰을 복사할 필요는 전혀 없습니다.",
-    "apiAddress": "<code>{{apiEndpoint}}</code>는 같은 서버의 API 주소입니다. 설정 › 보안에 Nessie가 표시하는 주소이며, 둘 중 어느 쪽을 써도 됩니다. Nessie를 직접 운영하고 있나요? 여러분의 API 주소 뒤에 <code>/mcp</code>를 붙여 사용하세요."
+    "summary": "OAuth를 지원하는 원격 MCP AI 앱이라면 이 주소를 복사하세요. Nessie가 앱과 돌아갈 위치를 보여 주는 로그인 및 승인 화면을 엽니다.",
+    "apiAddress": "<code>{{apiEndpoint}}</code>도 사용할 수 있습니다. 엔터프라이즈 배포에서는 <strong>내 설정 › 보안 › Nessie MCP</strong>에 있는 서버 주소를 복사하세요."
   },
   "chatgpt": {
     "steps": [
@@ -11,17 +11,17 @@
       "이름을 <strong>Nessie</strong>로 입력하고, <strong>연결</strong>에 <code>{{endpoint}}</code>를 입력하세요.",
       "인증 방식으로 OAuth를 고르세요. ChatGPT가 Nessie에 스스로 등록하므로 다른 항목은 입력할 것이 없습니다.",
       "사용자 지정 서버에 대한 경고를 확인하고 <strong>플러그인으로 만들기</strong>를 선택하세요.",
-      "ChatGPT가 Nessie를 엽니다. 로그인하라고 하면 로그인하고, 할 수 있는 일을 고른 다음 <strong>허용</strong>을 누르세요."
+      "플러그인에서 Nessie를 설치하고 <code>@</code>를 입력해 대화에서 선택하세요. ChatGPT가 Nessie를 열면 요청 시 로그인하고 수행할 수 있는 작업을 검토한 뒤 <strong>허용</strong>을 선택하세요."
     ],
     "plans": "사용자 지정 서버를 추가할 수 있는지는 ChatGPT 요금제에 따라 다르며, 회사 워크스페이스라면 관리자가 허용한 내용에 따라 달라집니다. OpenAI는 이 설정을 이따금 옮기므로, 화면이 다르게 보이면 위의 주소와 함께 <openai>OpenAI의 최신 단계</openai>를 따르세요."
   },
   "claude": {
-    "intro": "claude.ai, 데스크톱 앱 또는 모바일 앱에서:",
+    "intro": "웹의 Claude 또는 Claude Desktop에서 다음을 수행하세요.",
     "steps": [
-      "<strong>사용자 지정 › 커넥터</strong>로 가서 <strong>사용자 지정 커넥터 추가</strong>를 선택하세요.",
-      "서버 URL로 <code>{{endpoint}}</code>를 입력하세요. OAuth 클라이언트 ID와 비밀은 비워 두세요.",
-      "Claude가 자신을 어떻게 식별할지 묻는다면 <strong>자동으로 등록</strong>을 선택하세요.",
-      "<strong>연결</strong>을 선택하세요. Claude가 Nessie를 열면, 할 수 있는 일을 고르고 <strong>허용</strong>을 누르세요."
+      "<strong>사용자 지정 › 커넥터</strong>에서 <strong>추가</strong>를 선택하고 사용자 지정 웹 커넥터 옵션을 고르세요.",
+      "커넥터 이름을 <strong>Nessie</strong>로 지정하고 URL로 <code>{{endpoint}}</code>를 입력한 다음 <strong>계속</strong>을 선택하세요.",
+      "감지된 설정을 검토하세요. OAuth 클라이언트에는 <strong>지금 로그인</strong>과 <strong>자동 등록</strong>을 선택하세요.",
+      "커넥터 추가를 완료하세요. Claude가 Nessie를 열면 액세스를 검토하고 <strong>허용</strong>을 선택하세요."
     ],
     "teamPlans": "Team 또는 Enterprise 요금제에서는 소유자가 <strong>조직 설정 › 커넥터</strong>에서 커넥터를 한 번 추가하면, 각 구성원이 자신의 Nessie 계정으로 연결합니다. Anthropic 안내: <anthropic>디렉터리에 없는 커넥터 추가하기</anthropic>."
   },
@@ -34,10 +34,10 @@
   },
   "decide": {
     "heading": "연결할 때 정하는 것",
-    "intro": "앱은 Nessie에서 여러분으로서 작동하며, 여러분이 접근할 수 있는 것에만 닿습니다. 승인 화면에서 다음을 고릅니다.",
+    "intro": "<strong>프로그램 연결</strong>에서 계정, 팀 및 돌아갈 주소를 확인하세요. 해당 앱에서 방금 연결을 시작한 경우에만 계속하세요.",
     "items": [
       "<strong>할 수 있는 일.</strong> 보드를 읽고 변경하기, 문서를 읽고 초안으로 쓰기, Clients 읽기와 작업하기, 고객에게 메시지 보내기, 팀 웹사이트 운영하기, 여러분의 에이전트 읽기, 에이전트 만들기와 변경하기입니다. 고객에게 메시지 보내기, 웹사이트 운영, 에이전트 만들기와 변경하기는 직접 켜기 전까지 꺼져 있습니다. 문서 게시는 권한으로 주어지지 않습니다. 앱은 요청만 할 수 있으며, 게시할 때마다 여러분이 승인합니다.",
-      "<strong>어느 팀.</strong> 내가 속한 팀과, 여러분이 체크하는 조직 내 다른 팀입니다. 앱은 한 번에 한 팀에서만 작동하며, 팀 사이에서 아무것도 옮기지 않습니다."
+      "<strong>어떤 팀인가요.</strong> 선택 항목을 제공하는 연결이라면 현재 팀으로 시작하거나 <strong>내 모든 팀</strong>을 선택하세요. 나중에 참여하는 팀도 포함됩니다. 앱은 한 번에 하나의 팀에서 작동하며 각 팀의 규칙이 적용됩니다."
     ],
     "lifetime": "연결은 직접 취소하거나 앱이 90일 동안 사용하지 않을 때까지 유지됩니다. 앱이 연결을 사용할 때마다 90일이 다시 시작됩니다."
   },
@@ -46,7 +46,7 @@
     "items": [
       "<strong>티켓:</strong> 프로젝트와 보드를 찾고, 티켓을 만들고, 편집하고, 옮기고, 댓글을 달고, 파일을 첨부하며, 레이블, 티켓 유형, 체크리스트를 관리합니다.",
       "<strong>문서:</strong> 지식 공간을 읽고, 문서와 spreadsheet을 초안으로 작성하고 편집하며, 문서 게시를 요청할 수 있습니다.",
-      "<strong>Clients:</strong> 이메일, SMS, Facebook, Instagram, 웹사이트 채팅의 고객 받은편지함, Outbox, 연락처와 고객 기록, outreach, 뉴스레터, 양식, 채널, 전화번호, 회사 이메일 서명까지 Clients에서 할 수 있는 모든 작업. 다음 일은 언제나 사람이 직접 합니다: 제공업체 로그인 페이지에서 로그인하기, 비밀번호 입력하기, 결제하기, 문서를 공개로 공유하기, 승인 카드에 응답하기."
+      "<strong>클라이언트:</strong> 허용된 고객 대화와 연락처를 읽고, 대화와 목록을 관리하며, 뉴스레터나 아웃리치를 준비합니다. 고객 답변과 아웃리치 전송에는 <strong>고객에게 메시지 보내기</strong>가 필요합니다. 뉴스레터 전송은 사람이 수행합니다."
     ],
     "phoneVerification": "전화번호를 인증하려면 연결된 앱이 제공한 링크를 열고 Nessie에 문자 메시지로 받은 코드를 입력하세요.",
     "start": "“내 Nessie 프로젝트 목록 보여 줘”와 같은 말로 대화를 시작하세요."
@@ -56,7 +56,7 @@
     "intro": "앱은 Nessie에 연결한 메일함을 검색하고 읽어 “수정된 견적서를 받은 받은편지함은 어디야?” 같은 질문에 답할 수 있습니다. <strong>Clients › 메일함</strong>을 열고 <strong>Set up in Your settings › Security › Nessie MCP</strong>을 선택하세요. 허용하기 전에는 앱이 메일을 읽지 않습니다:",
     "items": [
       "<strong>메일함은 직접 하나씩 선택합니다.</strong> 승인 화면에서 <strong>선택한 메일함 읽기</strong>를 체크한 다음, 앱이 읽을 수 있는 메일함을 각각 체크하세요. 각 주소와 함께 내 메일함인지 팀과 공유된 메일함인지 표시됩니다. 처음에는 아무것도 체크되어 있지 않으며, 추가하는 팀마다 따로 선택합니다.",
-      "<strong>나중에 추가되는 것은 없습니다.</strong> 나중에 연결한 메일함은 절대 포함되지 않습니다. 목록을 바꾸려면 <strong>설정 › 보안 › Nessie MCP</strong>에서 앱을 취소하고 다시 연결하세요.",
+      "<strong>사서함 목록 변경.</strong> <strong>내 설정 › 보안 › Nessie MCP</strong>를 열고 프로그램을 취소한 다음 새 선택 항목으로 다시 연결하세요. 새로 연결된 사서함은 선택되지 않은 상태로 유지됩니다.",
       "<strong>읽기만 합니다.</strong> 앱은 매번 묻지 않고 선택한 메일함을 검색할 수 있습니다. 메일을 보내거나 삭제하거나 읽음으로 표시할 수는 없습니다.",
       "<strong>Clients 이메일 채널은 별도입니다.</strong> 앱은 채널의 대화를 <strong>Clients 읽기</strong> 권한으로 읽으며, Clients가 받은 내용만 읽습니다."
     ],
@@ -64,7 +64,7 @@
   },
   "manage": {
     "heading": "내가 연결한 항목 확인하고 해제하기",
-    "body": "연결된 모든 앱은 Nessie의 <strong>설정 › 보안 › Nessie MCP</strong>에 나열되며, 할 수 있는 일, 접근하는 팀, 마지막으로 사용된 시각이 함께 표시됩니다. 취소를 누르면 즉시 끝납니다. 조직 소유자는 조직의 모든 연결을 볼 수 있으며, <strong>관리자 › 보안 › Nessie MCP</strong>에서 연결 기능 자체를 완전히 끌 수 있습니다. 액세스 키는 보안의 첫 번째 탭에 있습니다."
+    "body": "<strong>내 설정 › 보안 › Nessie MCP</strong>를 열고 프로그램을 선택해 권한과 팀을 검토하세요. 액세스를 종료하려면 <strong>취소</strong>를 선택하세요. 조직 소유자와 관리자는 <strong>관리자 › 보안 › Nessie MCP</strong>에서 조직 연결을 관리할 수 있습니다."
   },
   "trouble": {
     "heading": "문제가 생겼을 때",
@@ -76,6 +76,12 @@
       "승인 후 로그인에 실패하면 같은 앱에서 연결을 다시 시작하세요. Claude Code의 경우 Claude Code가 실행 중인 컴퓨터에서 로그인을 완료하세요."
     ]
   },
+  "externalServices": {
+    "title": "Nessie의 에이전트에 서비스 연결",
+    "text": [
+      "Nessie 내부의 에이전트가 외부 서비스를 사용하도록 하려면 <strong>앱</strong>을 여세요. <mcp>서비스 연결 단계</mcp>를 따라 계정을 연결하거나 원격 MCP 서버를 추가하세요."
+    ]
+  },
   "discover": {
     "heading": "서버를 찾는 에이전트와 도구를 위해",
     "intro": "Nessie는 에이전트가 찾는 표준 문서를 게시합니다.",
@@ -83,5 +89,16 @@
     "oauth": "<code>{{protectedResource}}</code>와 <code>{{authorizationServer}}</code> — 로그인 방법입니다(RFC 9728과 RFC 8414). MCP 엔드포인트에 인증 없이 호출하면 첫 번째 문서를 가리킵니다.",
     "registry": "공식 MCP 레지스트리의 <code>{{registryName}}</code>입니다.",
     "llms": "<code>{{llms}}</code> — 이 페이지와 나머지 문서로, 언어 모델이 읽을 수 있습니다."
+  },
+  "teamAccess": {
+    "title": "연결된 프로그램에 팀 추가",
+    "steps": [
+      "추가하려는 팀으로 전환하세요.",
+      "<strong>내 설정 › 보안 › Nessie MCP</strong>를 열고 프로그램을 연 다음 해당 팀의 <strong>추가</strong> 버튼을 선택하세요.",
+      "프로그램이 메일을 읽을 수 있다면 이 팀에 사용할 사서함을 선택하고 <strong>이 사서함으로 팀 추가</strong> 또는 <strong>메일 없이 팀 추가</strong>를 선택하세요."
+    ],
+    "after": [
+      "사용할 수 있는 모든 팀을 포함하려면 연결한 팀에서 프로그램을 열고 가능한 경우 <strong>모든 팀 허용</strong>을 선택하세요."
+    ]
   }
 }

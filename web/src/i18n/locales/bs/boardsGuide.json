@@ -65,7 +65,8 @@
       "<strong>Obriši sve tikete</strong> briše tablu i sve njene tikete, uključujući komentare, nakon drugog potvrđivanja. Problemi na GitHubu, Jira, Linearu ili Trellu se ne diraju."
     ],
     "after": [
-      "Projekat uvijek zadržava bar jednu tablu. Kad uklonite zadanu tablu, u istom trenutku birate novu zadanu."
+      "Sve tri opcije primjenjuju se na cijelu tablu, uključujući arhivirane tickete i tickete skrivene filterom. Projekat zadržava najmanje jednu aktivnu tablu. Kada arhivirate ili obrišete zadanu tablu, izaberite zamjenu. Ako zadanu tablu uklonite premještanjem njenih ticketa, odredište postaje zadano.",
+      "Da kasnije premjestite rad s arhivirane table, otvorite <strong>Postavke</strong> projekta → <strong>Table</strong> → <strong>Arhivirane table</strong> i otvorite njene postavke. Premješteni izvori ostaju pauzirani."
     ]
   },
   "views": {

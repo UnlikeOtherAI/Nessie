@@ -7,18 +7,18 @@
     ]
   },
   "kinds": {
-    "title": "Duas coisas diferentes",
+    "title": "Onde o modelo é executado",
     "text": [
-      "Estas parecem-se na lista de modelos, mas não são a mesma coisa, e a diferença importa para saber para onde vão os seus dados."
+      "Escolha uma conexão com base no local onde você quer que o modelo processe suas solicitações."
     ],
     "terms": [
       {
         "term": "O seu próprio plano de IA: Codex ou Claude Code",
-        "meaning": "O Codex ou o Claude Code está instalado e com sessão iniciada no seu computador. O Nessie Computer entrega-lhe cada pedido, e o programa envia-o à OpenAI ou à Anthropic ao abrigo do seu próprio plano. O modelo corre na cloud deles, não no seu computador. O Nessie não cobra qualquer taxa nem usa créditos da equipa para isso."
+        "meaning": "Instale e inicie sessão no Codex ou no Claude Code no seu computador. O Nessie Computer encaminha as solicitações para esse programa, que as envia à OpenAI ou à Anthropic para processamento conforme o seu plano."
       },
       {
         "term": "Um modelo que aloja: Ollama ou outro servidor de modelos",
-        "meaning": "Os pesos do modelo correm em hardware que controla: Ollama, ou qualquer servidor que responda à API de chat da OpenAI, como o llama.cpp, o LM Studio, o vLLM ou o Strata. Pode estar no próprio computador ou noutra máquina da sua rede local. Os pedidos seguem do Nessie Computer para esse servidor e para mais nenhum lado."
+        "meaning": "Execute o Ollama ou um servidor de modelos compatível com OpenAI, como llama.cpp, LM Studio, vLLM ou Strata, no seu hardware. O Nessie Computer envia as solicitações diretamente para esse servidor, na mesma máquina ou na sua rede local."
       }
     ],
     "after": [
@@ -29,7 +29,7 @@
     "title": "Onde o encontrar",
     "items": [
       "<strong>Admin</strong> › <strong>Modelos de IA</strong> › <strong>IA nos computadores próprios das pessoas</strong>: se as pessoas podem usar IA nos seus próprios computadores. Apenas proprietários e administradores da organização.",
-      "Nessie Computer no computador, a equipa no topo, depois o separador <strong>IA</strong>: Claude Code e Codex em <strong>Neste computador</strong>, e <strong>Servidores de modelos</strong>.",
+      "No Mac e no Windows, abra o Nessie Computer, escolha a equipe no topo e abra a aba <strong>IA</strong>. Encontre Claude Code e Codex em <strong>Neste computador</strong> e os servidores em <strong>Servidores de modelos</strong>.",
       "O separador <strong>Definições</strong> do agente › <strong>Modelo</strong>, em <strong>Os seus computadores</strong>: onde o escolhe.",
       "<strong>As suas definições</strong> › <strong>Contas ligadas</strong> › <strong>Fornecedor de inferência de IA</strong>: os modelos locais de cada computador, com <strong>Pausar modelos locais</strong> e <strong>Desligar modelos locais</strong>."
     ]
@@ -39,7 +39,7 @@
     "items": [
       "Nessie Computer instalado no computador e acrescentado à equipa em que trabalha. Veja <setup>Configurar o Nessie Computer</setup>.",
       "Para um plano: Codex ou Claude Code instalado e com sessão iniciada nesse computador.",
-      "Para um modelo alojado: Ollama ou outro servidor de modelos a correr, com o modelo que quer carregado. O Nessie nunca transfere nem inicia um modelo por si.",
+      "Para um modelo no seu hardware, inicie o Ollama ou o servidor de modelos e carregue o modelo desejado antes de adicionar o endereço.",
       "Um agente que lhe pertença. Só o proprietário do computador pode escolher a IA dele para os seus próprios agentes."
     ]
   },
@@ -90,7 +90,8 @@
     ],
     "after": [
       "<strong>Verificar ligações</strong> pergunta de novo a cada servidor. <strong>Gerir</strong>, num servidor, altera o seu nome, endereço ou chave, ou remove-o.",
-      "O Nessie usa os modelos que o servidor diz ter, com o tamanho de contexto e o suporte de imagem que indica. O endereço deve ser um servidor de modelos real no seu hardware, e não um reencaminhamento para um serviço na cloud; o Nessie não consegue distinguir a diferença."
+      "O Nessie usa os modelos que o servidor diz ter, com o tamanho de contexto e o suporte de imagem que indica. O endereço deve ser um servidor de modelos real no seu hardware, e não um reencaminhamento para um serviço na cloud; o Nessie não consegue distinguir a diferença.",
+      "Se <strong>Verificar conexões</strong> ainda mostrar <strong>Offline</strong>, abra o servidor de modelos e confirme se o endereço e a porta correspondem. Para um servidor em outro computador, confira o endereço na máquina que executa o Nessie Computer."
     ],
     "figure": {
       "alt": "O separador IA do Nessie Computer, com o formulário Servidor de modelos aberto: Nome, Endereço do servidor, Onde corre definido como Neste computador, e uma chave de API opcional.",
@@ -187,12 +188,12 @@
   "chatgpt": {
     "title": "Ligar um plano do ChatGPT",
     "text": [
-      "O Nessie Computer pode iniciar sessão numa conta do ChatGPT que seja sua e usar o respetivo plano para os seus próprios agentes. O início de sessão e os pedidos à OpenAI ficam no seu computador. O servidor do Nessie agenda o trabalho e recebe as respostas através da ligação do computador."
+      "Se o Nessie Computer instalado oferecer <strong>Adicionar um plano do ChatGPT</strong>, você poderá conectar uma conta do ChatGPT que pertence a você para seus próprios agentes. O login e as solicitações à OpenAI permanecem no seu computador. O Nessie hospedado agenda o trabalho e recebe as respostas."
     ],
     "steps": [
       "Abra o Nessie Computer, escolha a equipa e abra o separador <strong>IA</strong>.",
       "Escolha <strong>Adicionar um plano do ChatGPT</strong>. Dê à ligação um nome que reconheça, como «ChatGPT OR Main» ou «Conta de trabalho».",
-      "Escolha <strong>Iniciar sessão com o ChatGPT</strong>. O Nessie Computer até à versão 1.0.40 pede-lhe primeiro que confirme uma nota sobre terminais e ferramentas de programação. As versões posteriores não pedem isso: um plano e essas ferramentas funcionam ao mesmo tempo.",
+      "Escolha <strong>Iniciar sessão com o ChatGPT</strong> e siga qualquer confirmação exibida pela sua versão instalada.",
       "O navegador abre o início de sessão da OpenAI. Escolha a conta com o plano que quer usar e conclua o início de sessão.",
       "Volte ao Nessie Computer. Quando o plano mostrar <strong>Com sessão iniciada</strong>, abra, no Nessie, <strong>As suas definições</strong> › <strong>Contas ligadas</strong> › <strong>Planos de IA</strong>.",
       "Encontre a sua ligação ao ChatGPT com o nome que lhe deu e escolha o <strong>Modelo</strong>. A lista vem da conta com sessão iniciada no seu computador; por exemplo, Sol, Terra ou Luna só aparecem se essa conta os oferecer."
@@ -208,37 +209,50 @@
   "dictation": {
     "title": "Ditado local em inglês",
     "text": [
-      "Na aplicação nativa Nessie, abra Admin → Modelos de IA → Voz e áudio e transfira o modelo gratuito em inglês. A aplicação mostra o tamanho da transferência. A fala é processada no dispositivo sem custos de utilização.",
-      "Toque no microfone para ditar. A transferência continua após fechar a janela enquanto a Nessie estiver aberta. No Mac e no Windows, outras aplicações do computador podem usar o ditado local sem configuração: leem o endereço e a chave de acesso de um ficheiro que só a sua conta pode abrir. Desative a partilha ou crie uma nova chave em Outras aplicações, em Voz e áudio.",
-      "Abra o ditado e o histórico para gravar ou copiar texto guardado. No telemóvel, siga a configuração do teclado. Nos dispositivos Apple, o histórico sincroniza através do iCloud quando disponível; a aplicação mostra o estado. As eliminações também são sincronizadas. O áudio nunca é sincronizado.",
-      "No Mac e no Windows, abra o menu do utilizador no canto inferior esquerdo → Nessie Dictation. No Mac também pode escolher Nessie → Tools → Dictation na barra de menus. A aplicação autónoma Nessie Dictation também funciona sem conta. No computador, abra a janela de ditado em Voz e áudio. Pesquise no histórico e clique numa transcrição para a copiar. Abra as definições na barra lateral para alterar o atalho, a conservação do histórico ou a partilha com outras aplicações.",
-      "Na primeira utilização no computador, escolha ativar em todas as aplicações para o atalho global ou apenas no Nessie. Altere em Ditado → Definições → Geral → Usar ditado em todas as aplicações. No Mac, abra as definições de acessibilidade para permitir escrever noutras aplicações. A ativação não inicia o microfone; a permissão é pedida ao gravar. Esta escolha aplica-se apenas ao ditado integrado no Nessie. O Nessie Dictation autónomo funciona sempre em todas as aplicações e não tem interruptor. Para guardar um atalho sem letra, escolha Alterar, prima Alt+Shift no Windows ou Option+Shift no Mac e solte ambas as teclas.",
-      "Para escrever no computador a partir do telemóvel, abra Definições → Telemóvel na janela de ditado e ative Telemóvel como teclado. Escolha Mostrar código de emparelhamento e leia-o com o Nessie Dictation num telemóvel na mesma rede, ou introduza o código de seis dígitos e confirme que o telemóvel mostra a mesma impressão digital. Cada código funciona uma vez, durante dois minutos. O texto que escreve no telemóvel aparece na aplicação que está a usar; no Mac, permita primeiro a aplicação em Acessibilidade. Também pode remover um telemóvel aí.",
-      "No iOS, adicione Nessie Dictation em Definições → Geral → Teclado → Teclados e permita acesso total para transferir texto localmente. Grave no Nessie, volte e toque no texto em dois minutos, mesmo sem histórico. Nada é copiado automaticamente. Pode escrever sem acesso total; os campos de palavra-passe usam o teclado da Apple.",
-      "Para ditar sem reabrir o Nessie de cada vez, ative o microfone do teclado durante cinco minutos na configuração do teclado e volte ao campo de texto. Grave, termine e cancele no teclado. Desligue o microfone em qualquer um dos ecrãs. O áudio entre ditados é descartado; o fim do tempo, interrupções e bloqueio do ecrã param o microfone.",
-      "Se a ligação cair ou a aplicação fechar, a transferência do modelo continua de onde parou quando o Nessie voltar a estar aberto. Os ficheiros concluídos são verificados antes de serem usados.",
-      "No Android, ative o Nessie Dictation nas definições do teclado do telemóvel e mude para ele em qualquer campo de texto. Toque em Ditar, fale e depois toque em Parar e inserir: a sua voz é transcrita no telemóvel e o texto vai diretamente para o campo, sem abrir o Nessie. Cada ditado aparece também no histórico da app, exceto se o histórico estiver desativado. Se o teclado mostrar Permitir microfone ou Configurar ditado, toque nessa opção para concluir na app. Os campos de palavra-passe não mostram ditado nem texto guardado."
+      "No aplicativo nativo do Nessie, abra <strong>Administração</strong> › <strong>Modelos de IA</strong> › <strong>Voz e áudio</strong>. Se <strong>Ditado local em inglês</strong> estiver disponível no seu dispositivo, baixe o modelo e permita o acesso ao microfone quando gravar pela primeira vez. Use o microfone em uma conversa para ditar e revise o texto antes de enviar.",
+      "Em versões para Mac e Windows com <strong>Nessie Dictation</strong> no menu do avatar, escolha-o para abrir a janela de ditado. No Mac, você também pode procurar em <strong>Nessie</strong> › <strong>Ferramentas</strong> por <strong>Ditado</strong>. Use um aplicativo nativo para configurar o ditado local pelo navegador.",
+      "O reconhecimento é executado no seu dispositivo. Um download continua enquanto o aplicativo está aberto e é retomado quando você o reabre. O aplicativo verifica os arquivos antes de disponibilizar o modelo."
     ]
   },
   "article": {
-    "caption": "Uma gravação em inglês transforma-se num rascunho editável. É apenas uma ilustração; esta página não utiliza o microfone.",
-    "limits": "Dite em inglês durante o tempo que precisar, até uma hora de cada vez. Precisa de um dispositivo de 64 bits com pelo menos 8 GB de memória e 2 GB de armazenamento livre. A gravação fica no dispositivo. Ao enviar o texto, aplicam-se as regras habituais da conversa.",
+    "caption": "Uma gravação em inglês se torna um rascunho editável.",
+    "limits": "Confira o tamanho do download e os requisitos do dispositivo no aplicativo. O que você envia segue as regras de acesso habituais da conversa.",
     "guide": "Configurar o ditado local",
     "cta": "Transferir Nessie"
   },
   "phoneKeyboard": {
-    "title": "Teclado para computador",
+    "title": "Dite em um campo de texto no telefone",
     "text": [
-      "No Android, abra Nessie Dictation → Computer keyboard. Inicie o teclado, torne o dispositivo visível e aprove o emparelhamento nas definições Bluetooth do computador. Escolha esse computador aqui. Dite uma pré-visualização, reveja-a e escolha Type on computer.",
-      "Use a disposição americana padrão com Caps Lock desativado. Apenas ASCII imprimível é suportado; acentos, emoji e quebras de linha são rejeitados. Cancel para o envio; Disconnect ou sair da aplicação termina a ligação. Verifique o texto parcial antes de tentar novamente. A escrita física em PC e Mac ainda não foi verificada.",
-      "Um iPhone não pode ser um teclado Bluetooth, por isso escreve através de Wi‑Fi. No computador, abra a aplicação de ditado da Nessie e comece a emparelhar um telefone. No iPhone, abra Computer keyboard e escolha Scan pairing code ou Enter code by hand: escolha o computador, confirme que a impressão digital coincide e escreva o código de 6 dígitos. Mantenha a tecla grande premida para falar, ou toque para começar e toque novamente para terminar; o texto vai diretamente para a aplicação em primeiro plano no computador. Forget computer remove o emparelhamento."
+      "Se o aplicativo Nessie instalado oferecer <strong>Configuração do teclado</strong> em Ditado, baixe o modelo e permita primeiro o acesso ao microfone no Nessie. Abra <strong>Configuração do teclado</strong> para ativar o teclado.",
+      "No Android, ative o <strong>Nessie Dictation</strong> nas configurações de teclado do telefone e selecione-o em um campo de texto. Toque em <strong>Ditar</strong>, fale e toque em <strong>Parar e inserir</strong>. Se aparecer <strong>Permitir microfone</strong> ou <strong>Configurar ditado</strong>, abra para concluir a configuração no Nessie.",
+      "No iPhone, adicione o <strong>Nessie Dictation</strong> em <strong>Configurações</strong> › <strong>Geral</strong> › <strong>Teclado</strong> › <strong>Teclados</strong> e ative <strong>Permitir acesso total</strong> para o ditado. Selecione-o com a tecla de globo em um campo de texto comum. Escolha <strong>Ditado no Nessie</strong>, grave no Nessie, volte e toque na transcrição em até dois minutos para inseri-la."
     ]
   },
   "dictationAppearance": "No Windows e no Mac, escolha um tema em As suas definições → Aspeto → Cores. A janela de ditado e a barra de gravação atualizam-se enquanto estão abertas. O ditado também usa o mesmo tema quando é aberto a partir do Nessie no iOS ou Android.",
   "dictationLibrary": {
     "title": "Notas, dicionário e modelos",
+    "items": [
+      "No Mac ou Windows, abra <strong>Notas</strong> › <strong>Nova nota</strong> para transcrever o que o microfone ouve. Escolha <strong>Parar e salvar</strong> e depois renomeie ou copie a nota. As notas permanecem neste computador.",
+      "Abra o <strong>Dicionário</strong> e escolha <strong>Adicionar palavra</strong>. Informe a grafia preferida e, se necessário, as grafias que o ditado costuma produzir. O ditado e as Notas usam essas substituições neste dispositivo.",
+      "Em <strong>Configurações</strong> › <strong>Modelos</strong>, escolha <strong>Seus idiomas</strong> e compare as notas dos modelos. Um traço significa que não há medição. Escolha <strong>Baixar</strong> para um modelo compatível e depois <strong>Usar</strong>. Os telefones usam o modelo em inglês."
+    ],
     "text": [
-      "No computador, Notes guarda transcrições do microfone: pare a gravação e depois mude o nome ou copie a nota. As notas ficam neste dispositivo. Dictionary substitui as grafias adicionadas pelas palavras escolhidas. Em Settings → Models, selecione os idiomas, compare as classificações medidas, transfira um modelo compatível e escolha Use. Um traço significa que não há medição. O catálogo atualiza automaticamente. Os telemóveis disponibilizam atualmente o modelo em inglês."
+      "Abra a janela de ditado no Mac ou Windows. Use estas ferramentas quando aparecerem na barra lateral ou em <strong>Configurações</strong>."
+    ]
+  },
+  "desktopDictation": {
+    "title": "Use o ditado em outros aplicativos de desktop",
+    "steps": [
+      "Na primeira utilização, escolha <strong>Ativar em qualquer aplicativo</strong> para o atalho global ou <strong>Apenas no Nessie</strong>. Altere depois em <strong>Configurações</strong> › <strong>Geral</strong> › <strong>Usar ditado em qualquer aplicativo</strong> na janela de ditado.",
+      "No Mac, escolha <strong>Abrir configurações de Acessibilidade</strong> e permita que o Nessie digite em outros aplicativos. Se a gravação falhar, confira o acesso ao microfone nas configurações do sistema.",
+      "Coloque o cursor no aplicativo em que quer digitar e use o atalho mostrado nas configurações de Ditado. Para definir um atalho que use apenas modificadores, escolha <strong>Alterar</strong>, pressione Alt+Shift no Windows ou Option+Shift no Mac e solte as duas teclas."
+    ],
+    "after": [
+      "Use <strong>Histórico</strong> para encontrar e copiar uma transcrição. Para alterar por quanto tempo ela é mantida, abra <strong>Configurações</strong>. Em versões compatíveis da Apple, a tela do histórico mostra se o texto está sendo sincronizado pelo iCloud. As exclusões também são sincronizadas. O áudio permanece no dispositivo.",
+      "No Mac e no Windows, aplicativos locais compatíveis podem usar o serviço de ditado. Em <strong>Voz e áudio</strong> › <strong>Outros aplicativos</strong>, desative o acesso ou crie uma nova chave."
+    ],
+    "text": [
+      "Quando você vir <strong>Ativar em qualquer aplicativo</strong> no Mac ou Windows, poderá configurar o ditado no aplicativo que estiver sob o cursor."
     ]
   }
 }

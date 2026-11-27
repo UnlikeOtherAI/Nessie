@@ -1,30 +1,70 @@
 {
+  "access": {
+    "title": "Kto môže vidieť fakturáciu",
+    "text": [
+      "Otvorte <strong>Správa</strong> → <strong>Kredity a fakturácia</strong> alebo postupujte podľa odkazu na fakturáciu v upozornení či oznámení o prístupe.",
+      "Vlastníci a správcovia organizácie môžu vidieť účet, kredity, predplatné a históriu platieb všetkých tímov v organizácii. Ak spravujete iba tím, prepnite na tento tím a otvorte <strong>Kredity a fakturácia</strong>, kde uvidíte jeho <strong>Využitie tímu</strong>. Zdieľaný zostatok a platby môžu vidieť iba správcovia fakturácie organizácie."
+    ]
+  },
   "setup": {
     "title": "Nastavenie fakturácie",
-    "text": [
-      "V ponuke správy otvorte Credits & billing alebo použite oznámenie o prístupe. Vlastník organizácie alebo správca fakturácie vyberie oblasť, skontroluje bežný program a pridá kartu."
+    "steps": [
+      "Ako vlastník alebo správca organizácie otvorte <strong>Kredity a fakturácia</strong>. Ak sa zobrazí výzva, nastavte <strong>Región fakturácie</strong>. Tým sa nastaví mena a neskôr ju nemožno zmeniť.",
+      "V časti <strong>Váš plán</strong> skontrolujte cenu, čo sa účtuje samostatne a aké akcie môžete vykonať. Ak sa zobrazí výzva na <strong>Počet miest na nákup</strong>, pred pokračovaním zadajte počet miest.",
+      "Pomocou dostupnej platobnej akcie pridajte kartu alebo schváľte platbu. Po návrate počkajte, kým Nessie platbu skontroluje. Ak treba ďalšiu kontrolu, použite <strong>Skontrolovať znova</strong>."
+    ],
+    "after": [
+      "Ak používate verziu Nessie z Obchodu s aplikáciami, platby uskutočnite otvorením svojho tímu vo webovom prehliadači."
     ]
   },
   "seats": {
     "title": "Miesta a pozvánky",
     "text": [
-      "Nové organizácie aj tie, ktoré prechádzajú z bezplatného na platený program, dostanú 7 dní miest zdarma pre súčasných členov. Pozvanie ďalšieho človeka ukončí bezplatné obdobie: pred odoslaním pozvánky treba zaplatiť všetky miesta vrátane nového. V platenom programe sa nové miesto účtuje pri odoslaní pozvánky. Po zaplatení zadržanej pozvánky ju odošlite znova. Prijatie pozvánky sa znova neúčtuje.",
-      "Ak opätovné odoslanie pozvánky vyžaduje platbu, dialóg zostane otvorený a ukáže ďalší krok. Vlastník alebo správca organizácie môže otvoriť Kredity a fakturáciu, dokončiť platbu, vrátiť sa a pozvánku odoslať znova. Ak sa nezobrazí konkrétny dôvod, pred opätovným odoslaním pozvánky skontrolujte nastavenia platieb a potrebné kroky v časti Kredity a fakturácia."
+      "Požiadavky na miesta závisia od vášho plánu. Pri pláne s pevným počtom miest môže pozvánka vyžadovať dostupné miesto. Ak Nessie oznámi, že žiadne nie sú, zrušte nepoužitú pozvánku alebo kontaktujte podporu a požiadajte o ďalšie miesta.",
+      "Ak odoslanie alebo opätovné odoslanie vyžaduje platbu, postupujte podľa ďalšieho kroku zobrazeného v pozvánke. Vlastník alebo správca organizácie môže otvoriť <strong>Kredity a fakturácia</strong>, dokončiť platbu, vrátiť sa a pozvánku znova odoslať."
     ]
   },
   "credits": {
     "title": "Predplatená spotreba",
     "text": [
-      "Pred použitím AI, výskumu a ďalších služieb platených Nessie kúpte kredity. Uložená karta ani miesta zdarma kredity nezahŕňajú. Bez kreditov sa nová platená práca nespustí. Doplnenie kreditov ju automaticky nezopakuje. Telefónne čísla vyžadujú samostatné platené predplatné. Prehliadače účtované na váš účet a miestne modely si zachovávajú oddelené financovanie.",
-      "Keď sa minú kredity, všetci uvidia rovnakú správu: organizácii sa minuli tokeny a treba ich doplniť. Vlastníci a administrátori organizácie dostanú aj tlačidlo na fakturáciu; ostatní sú požiadaní, aby sa obrátili na administrátora svojho tímu."
+      "Kredity platia meranú prácu, napríklad AI a cloudové prehliadače. Pred začatím platenej práce skontrolujte <strong>Zostatok kreditov</strong>. Telefónne čísla majú samostatné predplatné. Vaše účty poskytovateľov a miestne modely majú vlastné financovanie.",
+      "Keď sa kredity minú, práca, ktorá ich potrebuje, sa pozastaví. Ak sa ponúka možnosť <strong>Požiadať o kredity</strong>, použite ju na upozornenie správcu fakturácie alebo kontaktujte správcu tímu. Keď budú kredity dostupné, akciu zopakujte sami."
+    ]
+  },
+  "topUp": {
+    "title": "Kúpte kredity alebo nastavte automatické dobíjanie",
+    "steps": [
+      "V časti <strong>Kredity a fakturácia</strong> stlačte <strong>Kúpiť kredity</strong> a vyberte dostupnú ponuku.",
+      "Dokončite platbu v prehliadači. Po potvrdení platby Nessie skontrolujte pred opakovaním práce <strong>Zostatok kreditov</strong>.",
+      "Ak je to dostupné, otvorte <strong>Automatické dobíjanie</strong> a vyberte, kedy sa majú kredity pridať, koľko ich pridať a aký má byť mesačný limit."
+    ],
+    "after": [
+      "Ak sa ponuka zmení, stlačte <strong>Skontrolovať aktualizované možnosti</strong> a vyberte znova. Ak sa automatické dobíjanie zastaví, skontrolujte platobnú metódu a fakturačné upozornenie, kde nájdete ďalší krok."
+    ]
+  },
+  "history": {
+    "title": "Skontrolujte fakturačné obdobie alebo stiahnite faktúru",
+    "steps": [
+      "Otvorte <strong>Kredity a fakturácia</strong> → <strong>História fakturácie</strong>.",
+      "Stlačte <strong>Zobraziť fakturačné obdobia</strong> a otvorte mesiac, aby ste videli poplatky za predplatné, využitie a kredity za dané obdobie.",
+      "Pre záznamy o platbách a právne dokumenty stlačte <strong>Faktúry a platby</strong>. Vyberte <strong>Mesiac poplatku</strong>, otvorte <strong>Zobraziť faktúru</strong> a keď je k dispozícii, stlačte <strong>Stiahnuť právnu faktúru PDF</strong>."
+    ],
+    "after": [
+      "Ak sa história stále zosúlaďuje, stlačte <strong>Obnoviť históriu</strong> a skontrolujte ju znova. Ak vidíte samostatnú históriu <strong>Živá fakturácia</strong> a <strong>Sandbox · testovacie platby</strong>, vyberte tú, ktorú potrebujete."
+    ]
+  },
+  "addOns": {
+    "title": "Spravujte predplatné a doplnky",
+    "text": [
+      "Keď sa v časti <strong>Kredity a fakturácia</strong> zobrazí <strong>Predplatné a doplnky</strong>, vlastníci a správcovia organizácie môžu skontrolovať dostupné ponuky a aktuálne predplatné. Ak sa rozhodnete doplnok zrušiť, skontrolujte <strong>Končí</strong> a potom stlačte <strong>Potvrdiť zrušenie</strong>."
     ]
   },
   "recovery": {
     "title": "Obnovenie prístupu",
     "text": [
-      "V ponuke účtu alebo cez ikonu zvončeka otvorte Upozornenia. Nájdete tam pripomienky skúšobného obdobia, termíny platieb a upozornenia na kredity.",
-      "Správcovia fakturácie vidia platobné údaje a termíny; ostatní členovia majú kontaktovať správcu organizácie. Po termíne nemôže Nessie používať nikto z organizácie, kým nie sú miesta zaplatené. Fakturácia a odhlásenie zostávajú dostupné. Dokončite platbu, znova overte stav a zopakujte pôvodnú akciu.",
-      "Aj pri pozastavenom prístupe sa po otvorení alebo obnovení adresy tímu dostanete k upozorneniu a do sekcie Kredity a fakturácia."
+      "Otvorte <strong>Upozornenia</strong> z ponuky účtu alebo použite zvonček a pozrite si pripomienky skúšobnej verzie, termíny platieb a upozornenia na kredity.",
+      "Ak je predplatné neuhradené a prístup pozastavený, otvorte adresu svojho tímu a prejdite na oznámenie. Práca tímu je uložená. Ak spravujete fakturáciu, vykonajte zobrazenú akciu, napríklad <strong>Aktualizovať platobnú metódu</strong> alebo <strong>Schváliť platbu</strong>. Stlačte <strong>Skontrolovať znova</strong> a po obnovení prístupu sa vráťte k práci.",
+      "Ak fakturáciu nespravujete, požiadajte vlastníka alebo správcu organizácie o obnovenie prístupu."
     ]
   }
 }

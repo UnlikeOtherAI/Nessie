@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Untuk apa ini",
     "text": [
-      "CRM adalah catatan tim Anda tentang orang dan bisnis yang Anda layani: rincian mereka, tahap siklus hidup mereka, percakapan yang pernah Anda lakukan, dan apa yang Anda janjikan untuk dilakukan berikutnya. Setiap orang yang menulis ke sebuah saluran menjadi kontak, sehingga catatannya terisi sendiri saat pelanggan menulis. Agen membaca dan memperbarui catatan yang sama, sebagai orang yang mereka layani."
+      "CRM adalah catatan tim Anda tentang orang dan bisnis yang Anda tangani. CRM menyimpan detail, tahap siklus hidup, percakapan, dan tindak lanjut mereka. Orang yang menulis ke kanal terhubung menjadi kontak. Anda dapat menautkan kontak ke orang yang sudah ada atau membuat orang dari kontak tersebut."
     ]
   },
   "where": {
@@ -23,7 +23,7 @@
   "add": {
     "title": "Tambahkan kontak",
     "text": [
-      "Orang yang menulis ke salah satu saluran Anda ditambahkan dengan sendirinya. Untuk menambahkan sisanya, tekan <strong>+</strong> di samping <strong>Kontak</strong> dan pilih <strong>Tambahkan kontak</strong>."
+      "Orang yang menulis ke kanal terhubung muncul sebagai kontak. Untuk menambahkan orang sendiri, tekan <strong>+</strong> di samping <strong>Kontak</strong> lalu pilih <strong>Tambah kontak</strong>."
     ],
     "steps": [
       "Di bawah <strong>Cara</strong>, pilih <strong>Secara manual</strong>, <strong>Impor</strong>, atau <strong>Tempel teks</strong>.",
@@ -48,7 +48,7 @@
     "title": "Bekerja pada catatan seseorang",
     "text": [
       "Buka seseorang dari <strong>Orang</strong>. <strong>Ikhtisar</strong> menampilkan siapa mereka, tindak lanjut mereka, catatan terbaru, dan hubungan mereka. <strong>Linimasa</strong> adalah riwayatnya: tekan <strong>Tambah catatan</strong>, atau <strong>Catat interaksi</strong> untuk panggilan, rapat, atau email. <strong>Percakapan</strong> mencantumkan setiap percakapan dengan mereka di seluruh saluran, dan <strong>Rincian</strong> memuat bidang-bidangnya.",
-      "Tekan <strong>Tambah tindak lanjut</strong> untuk sesuatu yang harus dikerjakan nanti; itu muncul di <strong>Klien</strong> › <strong>Tugas</strong>. Untuk mendengar kapan sebuah catatan berubah, tekan tombol mata dan pilih <strong>Pantau perubahan</strong>: sebutkan perubahan mana yang penting, dan apakah akan mengirimi Anda pesan atau memberi tahu agen."
+      "Tekan <strong>Tambah tindak lanjut</strong> untuk sesuatu yang akan dilakukan nanti. Tindakan itu muncul di <strong>Klien</strong> › <strong>Tugas</strong>."
     ],
     "figure": {
       "alt": "Catatan seseorang di CRM, dengan rincian, tahap siklus hidup, tindak lanjut, dan catatan terbaru.",
@@ -68,7 +68,7 @@
     "title": "Jaga catatan tetap rapi",
     "items": [
       "<strong>Belum ada di CRM Anda</strong> mencantumkan orang yang menulis kepada Anda tetapi belum memiliki catatan. Tekan <strong>Tautkan</strong> untuk menghubungkannya ke orang yang tepat, atau <strong>Buat orang</strong>.",
-      "Buka <strong>Saran penggabungan</strong> di bawah <strong>Kontak</strong>, atau gunakan kartu di <strong>Dasbor</strong>. Setiap baris membandingkan satu kontak dengan kontak lain atau catatan CRM. Foto mereka berada di kedua sisi panah tengah yang sama besar, dengan celah yang jelas dan teks yang memanjang ke luar. Alasannya, seperti nomor telepon, email, atau nama yang sama, membantu Anda memutuskan apakah keduanya cocok. <strong>Gabungkan</strong> membuka tinjauan tempat Anda memilih kontak mana yang dipertahankan; <strong>Batalkan penggabungan</strong> membatalkan penggabungan. <strong>Tautkan</strong> membuka kontak agar Anda dapat memilih catatan CRM-nya. Tombol tolak menghapus saran dari daftar yang terbuka.",
+      "Buka <strong>Saran penggabungan</strong> di bawah <strong>Kontak</strong>, atau gunakan kartu di <strong>Dasbor</strong>. Periksa alasan catatan dicocokkan, seperti nomor telepon, alamat email, atau nama yang sama. <strong>Gabungkan</strong> membuka peninjauan tempat Anda memilih kontak yang dipertahankan. <strong>Pisahkan</strong> membatalkan penggabungan. <strong>Tautkan</strong> membuka kontak agar Anda dapat memilih catatan CRM-nya. Tutup saran untuk menghapusnya dari daftar terbuka.",
       "Ketika pelanggan menyebutkan detail baru dalam pesan — rekan kerja baru, nomor telepon — blok <strong>Ditemukan dalam pesan ini</strong> menawarkan untuk menambahkannya. Tekan <strong>Tambah</strong>, atau tutup.",
       "<strong>Bidang</strong>, di bagian atas Orang dan Bisnis, memungkinkan pemilik atau admin tim menambahkan bidang kustom seperti nomor keanggotaan atau tanggal kontrak.",
       "Buka seseorang atau bisnis dan pilih <strong>Hapus</strong> dari tindakan halaman (di bawah <strong>Lainnya</strong> pada layar sempit). Konfirmasi untuk menghilangkannya dari tampilan aktif tanpa menghapusnya. Aturan hubungan dapat memblokir penghapusan atau juga menghapus catatan dan tautan terkait. Catatan adalah rekaman mandiri: gunakan <strong>Buka catatan</strong> pada entri Linimasa untuk menghapusnya secara terpisah.",
@@ -115,8 +115,39 @@
     "items": [
       "Daftar dan kontak dimiliki oleh tim yang dipilih. Tim lain di organisasi Anda tidak dapat melihatnya.",
       "Menggabungkan kontak memerlukan pengelola dari setiap saluran tempat kontak tersebut berasal.",
-      "Impor tidak pernah mengirimi siapa pun pesan. Pemasaran menjangkau orang hanya setelah persetujuan mereka dikonfirmasi pada catatan mereka.",
-      "Pantauan catatan menggunakan kredit tim Anda untuk memeriksa perubahan saat datang."
+      "Impor tidak pernah mengirimi siapa pun pesan. Pemasaran menjangkau orang hanya setelah persetujuan mereka dikonfirmasi pada catatan mereka."
+    ]
+  },
+  "watch": {
+    "title": "Pantau perubahan pada catatan CRM",
+    "steps": [
+      "Buka catatan, pilih tombol mata, lalu pilih <strong>Pantau perubahan</strong>.",
+      "Jelaskan perubahan yang penting di bagian <strong>Apa yang Anda cari?</strong>.",
+      "Di bagian <strong>Siapa yang harus diberi tahu?</strong>, pilih <strong>Pesan saya</strong> untuk pesan dalam percakapan Asisten Pribadi, atau <strong>Beri tahu agen</strong> lalu pilih agennya.",
+      "Pilih <strong>Mulai memantau</strong>. Pemantauan memeriksa perubahan baru sejak saat itu dan menggunakan kredit tim Anda saat perubahan tiba."
+    ],
+    "after": [
+      "Gunakan <strong>Jeda pemantauan</strong> untuk menangguhkan pemeriksaan dan <strong>Lanjutkan pemantauan</strong> untuk memulainya lagi. Perubahan yang dibuat saat dijeda dilewati.",
+      "Jika Anda melihat <strong>Pemantauan mencoba lagi</strong>, Nessie akan memeriksa lagi secara otomatis. Jika akses perlu diperbarui, login lagi, buka kembali catatan, lalu pilih <strong>Simpan dan lanjutkan</strong>. Jika agen yang dipilih tidak tersedia, pilih agen lain atau beralih ke <strong>Pesan saya</strong>.",
+      "Jika seseorang menyimpan pengaturan yang lebih baru saat Anda mengedit, pilih <strong>Muat ulang pengaturan terbaru</strong>. Ini menggantikan editan yang belum Anda simpan."
+    ]
+  },
+  "affiliations": {
+    "title": "Catat posisi seseorang di sebuah bisnis",
+    "text": [
+      "Gunakan afiliasi untuk mencatat peran, jabatan, atau tanggal. Seseorang dapat memegang beberapa posisi, termasuk di bisnis yang sama. Panduan ini berlaku saat CRM Anda memiliki jenis catatan afiliasi yang disiapkan."
+    ],
+    "steps": [
+      "Buka bisnis dari <strong>Klien</strong> › <strong>Bisnis</strong> › <strong>Semua</strong>, lalu buka <strong>Orang</strong> dan pilih <strong>Tambah afiliasi</strong>.",
+      "Di bagian <strong>Orang</strong>, pilih <strong>Pilih catatan</strong> lalu pilih orangnya. <strong>Nama</strong> dimulai dengan nama mereka. Edit jika Anda menginginkan label yang berbeda untuk posisinya.",
+      "Isi detail posisi, seperti <strong>Peran</strong>, <strong>Jabatan</strong>, dan <strong>Tanggal mulai</strong>, lalu pilih <strong>Tambah afiliasi</strong>.",
+      "Untuk meninjau posisi seseorang, buka catatannya lalu buka <strong>Afiliasi</strong>. Buka posisi saat berakhir, masukkan <strong>Tanggal berakhir</strong>, lalu pilih <strong>Akhiri afiliasi</strong>. Tanggal berakhir harus sama dengan atau setelah tanggal mulai."
+    ]
+  },
+  "createRecovery": {
+    "title": "Pulihkan pembuatan catatan yang terhenti",
+    "text": [
+      "Jika dialog pembuatan menyatakan permintaan sedang menunggu hasil, gunakan <strong>Coba lagi</strong> di dialog tersebut. Nessie memeriksa permintaan yang sama dan menjaga detailnya tetap terkunci sampai mengetahui hasilnya. Tunggu hasil asli sebelum memulai catatan baru."
     ]
   }
 }

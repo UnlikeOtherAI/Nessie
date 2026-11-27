@@ -1,5 +1,5 @@
 {
-  "intro": "In Ihren Einstellungen steht, was nur Ihnen gehört: wie Sie erscheinen, was Ihr Team von Ihrem Kalender sieht, die Konten, die Sie verbunden haben, und die Schlüssel, die Sie gespeichert haben. Niemand sonst kann das für Sie ändern.",
+  "intro": "Öffnen Sie „Ihre Einstellungen“, um Ihr Profil zu ändern, die App anzuordnen und festzulegen, wie Nessie Sie benachrichtigt.",
   "sections": {
     "where": {
       "title": "Wo Sie es finden",
@@ -9,8 +9,51 @@
       "items": [
         "<strong>Profil</strong> — wie Sie erscheinen.",
         "<strong>Verbundene Konten</strong> → <strong>E-Mail</strong> — Ihre E-Mail- und Kalenderkonten und was Ihr Team von Ihrem Kalender sieht.",
-        "<strong>Benachrichtigungen</strong> — was Ihre Glocke und Ihre Geräte erreicht.",
+        "<strong>Erscheinungsbild</strong> — Farben, Navigation, Textgröße und weitere Anzeigeeinstellungen.",
+        "<strong>Benachrichtigungen</strong> — welche Benachrichtigungen zugestellt werden und wann.",
         "<strong>Sicherheit</strong> → <strong>Zugriffsschlüssel</strong> — Schlüssel und Zugangsdaten, die für Integrationen gespeichert sind."
+      ]
+    },
+    "appearance": {
+      "title": "Darstellung von Nessie ändern",
+      "items": [
+        "Öffnen Sie <strong>Ihre Einstellungen</strong> → <strong>Erscheinungsbild</strong> → <strong>Farben</strong>, um ein <strong>Design</strong> für Ihr Konto auszuwählen.",
+        "Wählen Sie unter <strong>Stile</strong> die <strong>Textgröße</strong> oder den <strong>Navigationsstil</strong>. Bei <strong>Klassisch</strong> werden Unterhaltungen eines Agents neben dem Chat aufgelistet. Bei <strong>Baum</strong> erscheinen sie unter dem Agent im linken Menü, und Dokumente werden als Baum geöffnet.",
+        "Ändern Sie, sofern von der App unterstützt, unter <strong>Stile</strong> das <strong>App-Symbol</strong>."
+      ],
+      "after": [
+        "Unter <strong>Agent-Porträts</strong> sehen Sie die Porträteinstellungen des Teams. Organisationsinhaber und Administratoren können sie für das Team ändern."
+      ]
+    },
+    "navigation": {
+      "title": "Navigation neu anordnen und Projektverknüpfungen hinzufügen",
+      "steps": [
+        "Öffnen Sie <strong>Ihre Einstellungen</strong> → <strong>Erscheinungsbild</strong> → <strong>Bereiche</strong>.",
+        "Ziehen Sie einen Bereich, um ihn zu verschieben, oder verwenden Sie die Steuerelemente zum Verschieben nach oben und unten.",
+        "Wählen Sie <strong>Projekt hinzufügen</strong>, wählen Sie ein Projekt aus und wählen Sie <strong>Verknüpfung hinzufügen</strong>, um es in Ihre Navigation aufzunehmen. Verwenden Sie das Steuerelement neben der Verknüpfung, um sie zu entfernen, wenn Sie sie nicht mehr benötigen."
+      ],
+      "after": [
+        "Ihre Reihenfolge und Verknüpfungen werden für dieses Team gespeichert und auf Ihren Geräten übernommen."
+      ]
+    },
+    "notifications": {
+      "title": "Auswählen, welche Benachrichtigungen Sie erhalten",
+      "text": [
+        "Öffnen Sie <strong>Ihre Einstellungen</strong> → <strong>Benachrichtigungen</strong>. Dieselben Steuerelemente finden Sie unter <strong>Profil</strong>. Änderungen werden sofort gespeichert."
+      ],
+      "items": [
+        "Legen Sie unter <strong>Push</strong> mit <strong>Push aktiviert</strong> fest, ob Benachrichtigungen zugestellt werden. Wählen Sie unter <strong>Benachrichtigen bei</strong> die gewünschten Arten, zum Beispiel <strong>Kanalnachrichten</strong> oder <strong>Erwähnungen</strong>. Deaktivieren Sie <strong>Nachrichtentext anzeigen</strong>, damit Push-Benachrichtigungen keinen Nachrichtentext enthalten.",
+        "Aktivieren Sie <strong>Ruhezeiten</strong> und wählen Sie <strong>Beginn</strong>, <strong>Ende</strong> und <strong>Zeitzone</strong>, um Benachrichtigungen nach einem Zeitplan zu unterdrücken.",
+        "Um Benachrichtigungen auf allen Ihren Nessie-Geräten zu pausieren, wählen Sie <strong>Fokusmodus</strong> → <strong>Ablenkungen pausieren</strong>. Push-Benachrichtigungen, App-Badges und Hervorhebungen ungelesener Inhalte bleiben pausiert, bis Sie den Modus ausschalten.",
+        "Aktivieren Sie in einem unterstützten Browser <strong>Browserbenachrichtigungen</strong> und erlauben Sie Benachrichtigungen, wenn der Browser danach fragt. Haben Sie sie zuvor blockiert, ändern Sie die Berechtigung in den Browsereinstellungen."
+      ]
+    },
+    "muteConversation": {
+      "title": "Unterhaltung stummschalten oder Stummschaltung aufheben",
+      "steps": [
+        "Öffnen Sie die Unterhaltung und gehen Sie zu <strong>Details</strong> → <strong>Benachrichtigungen</strong>.",
+        "Aktivieren Sie <strong>Diese Unterhaltung stummschalten</strong>.",
+        "Um die Stummschaltung aufzuheben, öffnen Sie erneut die Einstellungen der Unterhaltung oder gehen Sie zu <strong>Ihre Einstellungen</strong> → <strong>Benachrichtigungen</strong> → <strong>Stummgeschaltete Unterhaltungen</strong> und wählen Sie daneben <strong>Stummschaltung aufheben</strong>."
       ]
     },
     "appear": {
@@ -32,7 +75,8 @@
         "Unter <strong>Verbundene Konten</strong> → <strong>E-Mail</strong> legt <strong>Was dein Team von deinem Kalender sieht</strong> fest, wie viel Ihre Teamkollegen von Ihrem verbundenen Kalender sehen. Es wird beim Klicken gespeichert und gilt für jedes Team der Organisation."
       ],
       "items": [
-        "<strong>Alles</strong> — Titel, Zeit und Ort jedes Termins. Termine, die Sie als privat markiert haben, erscheinen nur als beschäftigt.",
+        "<strong>Titel, Orte und Gäste</strong> — Veranstaltungsdetails einschließlich der Gäste.",
+        "<strong>Titel und Orte</strong> — Veranstaltungsdetails ohne Gästeliste. Als privat markierte Termine werden nur als beschäftigt angezeigt.",
         "<strong>Nur beschäftigt</strong> — wann Sie beschäftigt sind, und nichts darüber, was es ist. Damit beginnt jeder.",
         "<strong>Nichts</strong> — nichts von Ihrem Kalender."
       ],

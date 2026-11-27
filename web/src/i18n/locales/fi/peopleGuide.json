@@ -1,5 +1,5 @@
 {
-  "intro": "Ihmiset näyttää, keitä on tiimissä, jossa työskentelet. Sieltä kutsut uuden henkilön ja seuraat vastaanottamattomia kutsuja. Organisaation omistajat ja ylläpitäjät hallitsevat samalla sivulla myös kaikkia organisaatiossa.",
+  "intro": "Kirjaudu sisään tiimiisi, hyväksy kutsu tai vaihda toiseen tiimiin, johon sinulla on pääsy. Avaa Ihmiset nähdäksesi, ketkä kuuluvat nykyiseen tiimiin. Jos hallitset sitä, anna tai poista käyttöoikeus.",
   "figures": {
     "calendar": {
       "alt": "Kalenterisivu, jolla on yksi rivi henkilöä kohden: varatut palkit, viistoraidoitettu aika poissa ja työajan ulkopuolella, kolme riviä, jotka kertovat, miksi kalenteria ei näy, sekä vihreä vapaa palkki ensimmäisellä rivillä.",
@@ -11,6 +11,39 @@
     }
   },
   "sections": {
+    "signIn": {
+      "title": "Kirjaudu sisään tiimiisi",
+      "steps": [
+        "Avaa organisaatiosi antama tiimiosoite. Jos sinut kutsuttiin sähköpostitse, aloita sähköpostissa olevasta linkistä.",
+        "Paina <strong>Hae sisään</strong>, kun sitä tarjotaan, ja noudata kirjautumisvaiheita. Jos organisaatiosi tarjoaa erillisen kirjautumisvaihtoehdon, käytä sitä.",
+        "Jos sinua pyydetään valitsemaan joukkue, valitse se, jonka haluat avata. Jos laitteesi tarjoaa <strong>Jatka selaimessa</strong>, viimeistele kirjautuminen siellä."
+      ],
+      "after": [
+        "Jos et voi avata tiimiä, tarkista, että käytit organisaatiosi odottamaa tiliä. Jos et vieläkään pääse sisään, pyydä tiimin järjestelmänvalvojaa tarkistamaan käyttöoikeutesi."
+      ]
+    },
+    "switchTeams": {
+      "title": "Vaihda joukkuetta tai tiliä",
+      "steps": [
+        "Avaa nykyisen joukkueen nimi tai kuva avataksesi <strong>Teamsit</strong>.",
+        "Valitse haluamasi joukkue. Valitsija voi sisältää tiimejä muista tileistä, jotka ovat jo kirjautuneet tähän laitteeseen.",
+        "Kirjaudu sisään toisella tilillä avaamalla tilivalikko ja valitsemalla <strong>Lisää toinen tili</strong>."
+      ],
+      "after": [
+        "Jos Nessie pyytää lisävahvistusta, kun vaihdat, kirjaudu uudelleen sisään kyseiseen tiimiin. Tarkista vaihdon jälkeen tiimin nimi ennen kuin avaat Ihmiset tai jaat työn."
+      ]
+    },
+    "acceptInvitation": {
+      "title": "Hyväksy kutsu",
+      "steps": [
+        "Avaa kutsusähköposti ja seuraa sen linkkiä. Kirjaudu sisään sähköpostiosoitteella, josta se on saapunut.",
+        "Jos olet jo kirjautunut sisään kyseisellä tilillä, voit myös avata <strong>Tiimit</strong> → <strong>Kutsut</strong> ja painaa joukkueen vieressä <strong>Hyväksy</strong>.",
+        "Tarkista joukkueen nimi, kun Nessie avaa sen."
+      ],
+      "after": [
+        "Jos kutsu ei ole enää voimassa, pyydä sinut kutsunutta henkilöä tarkistamaan <strong>Odottavat kutsut</strong> tai lähettämään uusi kutsu."
+      ]
+    },
     "where": {
       "title": "Mistä löydät sen",
       "items": [
@@ -28,7 +61,7 @@
       ],
       "steps": [
         "Paina henkilöä avataksesi hänet.",
-        "Vaihda hänen <strong>Roolinsa</strong> tai paina <strong>Poista tiimistä</strong>. Hän lähtee vain tästä tiimistä; hänen muut tiiminsä eivät muutu."
+        "Valitse <strong>rooli</strong>, jos haluat tallentaa sen välittömästi, tai paina <strong>Poista tiimistä</strong> ja vahvista. Poisto koskee vain tätä joukkuetta."
       ],
       "after": [
         "Näet nämä säätimet vain, kun saat muuttaa tiimin jäseniä."
@@ -39,12 +72,26 @@
       "steps": [
         "Paina <strong>Kutsu ihmisiä</strong>.",
         "Valitse <strong>Organisaatiostasi</strong> ja hae nimeä, tai valitse <strong>Kutsu sähköpostilla</strong> ja kirjoita osoite.",
-        "Valitse henkilö tai paina <strong>Lähetä kutsu</strong>. Organisaatiossasi jo oleva liittyy tiimiin heti. Uusi henkilö saa sähköpostin, jossa on linkki liittymiseen."
+        "Valitse olemassa oleva jäsen lisätäksesi hänet tähän tiimiin tai paina <strong>Lähetä kutsu</strong> lähettääksesi uudelle henkilölle linkin, jolla hän voi liittyä."
       ],
       "after": [
         "Avaa tiiminvalitsin, kun haluat hyväksyä tai hylätä saamasi kutsun.",
-        "Kutsu pysyy kohdassa <strong>Odottavat kutsut</strong>, kunnes se hyväksytään. Avaa se siellä, jos haluat painaa <strong>Lähetä uudelleen</strong> tai <strong>Peruuta kutsu</strong>.",
-        "Uusi henkilö tarvitsee maksullisen paikan. Katso <billing>Paikat ja kutsut</billing>."
+        "Avaa kutsu kohdassa <strong>Odottavat kutsut</strong> ja tarkista sen tiimi ja viimeinen voimassaolopäivä, kun se näkyy. Jos hallinnoit kutsua, paina <strong>Lähetä uudelleen</strong> tai <strong>Peruuta kutsu</strong>.",
+        "Jos Nessie pyytää maksua tai sanoo, että paikkoja ei ole saatavilla, katso <billing>Istuimet ja kutsut</billing>."
+      ]
+    },
+    "automaticAccess": {
+      "title": "Anna ihmisille automaattinen tiimin käyttöoikeus",
+      "text": [
+        "Jos <strong>Automaattinen tiimin käyttöoikeus kirjautumisen jälkeen</strong> näkyy kohdassa <strong>Järjestelmänvalvoja</strong> → <strong>Ihmiset</strong>, voit käyttää vahvistettua yrityksen sähköpostin verkkotunnusta lisätäksesi ihmisiä tiimeihin heidän kirjautuessaan sisään."
+      ],
+      "steps": [
+        "Paina organisaation järjestelmänvalvojana <strong>Lisää verkkotunnus</strong> ja anna organisaatiosi hallitsema verkkotunnus.",
+        "Lisää Nessien antama TXT-tietue DNS:ään. Paina <strong>Tarkista DNS nyt</strong> ja tarkista sitten uudelleen vähintään kymmenen minuutin kuluttua.",
+        "Valitse <strong>Tiimit, joihin voit lisätä ihmisiä</strong>. Ota käyttöön <strong>Lisää ihmisiä verkkotunnuksesta [domain] automaattisesti</strong> ja vahvista valitsemalla <strong>Ota käyttöön ja lisää ihmisiä</strong>."
+      ],
+      "after": [
+        "Ihmiset liittyvät valittujen ryhmien jäseniksi. Vastaavat jäsenet lisätään taustalle, kun otat sen käyttöön. Säännön keskeyttäminen estää uusien ihmisten lisäämisen. Ihmiset, jotka ovat jo liittyneet, säilyttävät pääsynsä."
       ]
     },
     "organisation": {
@@ -54,11 +101,25 @@
       ],
       "steps": [
         "Avaa <strong>Kaikki organisaatiossa</strong> ja paina henkilöä.",
-        "Vaihda hänen <strong>Organisaation roolinsa</strong> tai valitse hänen tiiminsä kohdassa <strong>Tiimien käyttöoikeudet</strong>.",
+        "Muuta heidän <strong>organisaatiorooliaan</strong> tai valitse <strong>Tiimin käyttöoikeudet</strong> -kohdassa hallitsemistasi tiimeistä. Jokainen muutos tallentuu sitä mukaa kun teet sen.",
         "Paina <strong>Poista käytöstä organisaatiossa</strong> keskeyttääksesi hänen käyttöoikeutensa jokaiseen tiimiin. Voit ottaa hänet käyttöön myöhemmin."
       ],
       "after": [
         "Omistajille ja ylläpitäjille <strong>Odottavat kutsut</strong> listaa jokaisen organisaation tiimin kutsut, kukin tiimin nimellä."
+      ]
+    },
+    "accessLevels": {
+      "title": "Valitse oikea käyttöoikeustaso",
+      "text": [
+        "Käytä <strong>Roolia</strong> <strong>Jäsenissä</strong> muuttaaksesi käyttöoikeuksia tässä tiimissä. Käytä <strong>Organisaatioroolia</strong> kohdassa <strong>Kaikki organisaation jäsenet</strong> organisaationlaajuisiin velvollisuuksiin. Käytettävissä olevat roolit ja toiminnot riippuvat käyttöoikeuksistasi."
+      ],
+      "items": [
+        "<strong>Omistaja</strong> ja <strong>Järjestelmänvalvoja</strong> ovat hallinnoijan rooleja. Organisaation omistajat ja järjestelmänvalvojat voivat hallinnoida organisaatiota ja isännöidyn laskutuksen yhteydessä hallinnoida sen maksuja. Ryhmän johtajarooli koskee tätä tiimiä.",
+        "<strong>Jäsen</strong> on tiimissä työskentelevän tavallinen rooli. <strong>Katseluohjelma</strong> antaa rajoitetumman käyttöoikeuden, jos sitä tarjotaan.",
+        "<strong>Organisaation laajuisiin</strong> tiimeihin kuuluvat kaikki organisaation jäsenet, myös tulevat jäsenet. Niiden omistajat ja ylläpitäjät tulevat organisaatiosta, joten Peoplella ei ole erillistä jäsenluetteloa kyseiselle tiimille."
+      ],
+      "after": [
+        "Vaihda tiimiin, jolle teos kuuluu, ennen kuin avaat sen. Ryhmän sisällä se, mitä joku voi avata, riippuu edelleen hänen pääsystään projektiin, keskusteluun tai muuhun kohteeseen."
       ]
     },
     "inactive": {

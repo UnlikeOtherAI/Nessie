@@ -6,6 +6,7 @@ import { Fragment, type ReactNode } from 'react'
 import { fill, useCopy, type Catalogs } from '../i18n/catalog'
 import { LocalLink } from '../i18n/paths'
 import { Rich } from '../i18n/rich'
+import { GuideSection } from './guide-section'
 import * as sample from './api-samples'
 
 const mcpLink = (children: ReactNode) => <LocalLink to="/docs/mcp">{children}</LocalLink>
@@ -55,24 +56,24 @@ export const ApiPage = () => {
   const copy = useCopy('api')
   return (
     <>
-      <h2>{copy.what.heading}</h2>
+      <h2 id="api-overview">{copy.what.heading}</h2>
       <p>{copy.what.oneApi}</p>
       <p><Rich text={copy.what.versioning} /></p>
 
-      <h2>{copy.baseUrl.heading}</h2>
+      <h2 id="base-url">{copy.baseUrl.heading}</h2>
       <p><Rich text={copy.baseUrl.origin} /></p>
       <p><Rich text={copy.baseUrl.cors} /></p>
 
-      <h2>{copy.auth.heading}</h2>
+      <h2 id="authentication">{copy.auth.heading}</h2>
       <p>{copy.auth.intro}</p>
       <Sample>{sample.bearerHeader}</Sample>
       <p><Rich text={copy.auth.token} /></p>
 
-      <h3>{copy.auth.getting.heading}</h3>
+      <h3 id="getting-a-token">{copy.auth.getting.heading}</h3>
       <p><Rich text={copy.auth.getting.session} /></p>
       <p><Rich text={copy.auth.getting.modes} /></p>
 
-      <h3>{copy.auth.sso.heading}</h3>
+      <h3 id="single-sign-on">{copy.auth.sso.heading}</h3>
       <p>{copy.auth.sso.intro}</p>
       <ol>
         <li><Rich text={copy.auth.sso.providers} /></li>
@@ -88,7 +89,7 @@ export const ApiPage = () => {
         </li>
       </ol>
 
-      <h3>{copy.auth.renewing.heading}</h3>
+      <h3 id="renew-a-session">{copy.auth.renewing.heading}</h3>
       <p><Rich text={copy.auth.renewing.cookie} /></p>
       <p>
         <Rich
@@ -98,13 +99,18 @@ export const ApiPage = () => {
       </p>
       <p><Rich text={copy.auth.renewing.cookieJar} /></p>
 
-      <h3>{copy.auth.checked.heading}</h3>
+      <h3 id="request-checks">{copy.auth.checked.heading}</h3>
       <p><Rich text={copy.auth.checked.body} /></p>
 
-      <h3>{copy.auth.other.heading}</h3>
+      <h3 id="other-credentials">{copy.auth.other.heading}</h3>
       <p><Rich tags={tags} text={copy.auth.other.body} /></p>
 
-      <h2>{copy.envelope.heading}</h2>
+      <GuideSection copy={copy.firstRequest} id="check-your-connection" tags={tags}>
+        <Sample>{'curl -sS https://api.nessie.works/api/health'}</Sample>
+      </GuideSection>
+      <GuideSection copy={copy.recovery} id="recover-api-access" />
+
+      <h2 id="response-envelope">{copy.envelope.heading}</h2>
       <p><Rich text={copy.envelope.success} /></p>
       <Sample>{sample.successEnvelope}</Sample>
       <p><Rich text={copy.envelope.lists} /></p>
@@ -112,7 +118,7 @@ export const ApiPage = () => {
       <Sample>{sample.errorEnvelope}</Sample>
       <p><Rich text={copy.envelope.fields} /></p>
 
-      <h3>{copy.envelope.errors.heading}</h3>
+      <h3 id="error-codes">{copy.envelope.errors.heading}</h3>
       <table>
         <thead>
           <tr>
@@ -132,18 +138,18 @@ export const ApiPage = () => {
         </tbody>
       </table>
 
-      <h2>{copy.pagination.heading}</h2>
+      <h2 id="pagination">{copy.pagination.heading}</h2>
       <p>{copy.pagination.keyset}</p>
       <p><Rich text={copy.pagination.parameters} /></p>
       <p><Rich text={copy.pagination.meta} /></p>
       <Sample>{sample.pageMeta}</Sample>
       <p><Rich text={copy.pagination.cursors} /></p>
 
-      <h2>{copy.rateLimits.heading}</h2>
+      <h2 id="rate-limits">{copy.rateLimits.heading}</h2>
       <p><Rich text={copy.rateLimits.window} /></p>
       <p><Rich text={copy.rateLimits.buckets} /></p>
 
-      <h2>{copy.realtime.heading}</h2>
+      <h2 id="realtime">{copy.realtime.heading}</h2>
       <p>{copy.realtime.intro}</p>
       <ul>
         <li><Rich text={copy.realtime.events} /></li>
@@ -152,7 +158,7 @@ export const ApiPage = () => {
       </ul>
       <p><Rich text={copy.realtime.token} /></p>
 
-      <h2>{copy.families.heading}</h2>
+      <h2 id="resource-families">{copy.families.heading}</h2>
       <p><Rich text={copy.families.intro} /></p>
       <table>
         <thead>
@@ -181,9 +187,9 @@ export const ApiPage = () => {
       </table>
       <p>{copy.families.rights}</p>
 
-      <h2>{copy.examples.heading}</h2>
+      <h2 id="examples">{copy.examples.heading}</h2>
 
-      <h3>{copy.examples.signIn.heading}</h3>
+      <h3 id="sign-in-example">{copy.examples.signIn.heading}</h3>
       <p><Rich text={copy.examples.signIn.intro} /></p>
       <Sample>{sample.signInRequest}</Sample>
       <Sample>{sample.signInResponse}</Sample>
@@ -191,12 +197,12 @@ export const ApiPage = () => {
       <Sample>{sample.refreshRequest}</Sample>
       <p><Rich text={fill(copy.examples.signIn.refreshed, { shape: '{ token, me }' })} /></p>
 
-      <h3>{copy.examples.channels.heading}</h3>
+      <h3 id="list-channels">{copy.examples.channels.heading}</h3>
       <Sample>{sample.channelsRequest}</Sample>
       <Sample>{sample.channelsResponse}</Sample>
       <p><Rich text={copy.examples.channels.filters} /></p>
 
-      <h3>{copy.examples.post.heading}</h3>
+      <h3 id="post-a-message">{copy.examples.post.heading}</h3>
       <p><Rich text={copy.examples.post.intro} /></p>
       <Sample>{sample.postRequest}</Sample>
       <p><Rich text={copy.examples.post.created} /></p>

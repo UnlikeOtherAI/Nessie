@@ -30,7 +30,7 @@
       "Logi Microsofti sisse ja nõustu. Jõuad tagasi Nessiesse ja sinu konto ilmub jaotisse <strong>Kontod</strong>."
     ],
     "after": [
-      "Õiguse hiljem lisamiseks ava konto ja vali selle kõrval <strong>Anna</strong>. <strong>Blokeeri</strong> lülitab selle Nessies välja."
+      "Juurdepääsu muutmiseks hiljem ava konto <strong>Permissions</strong>. Microsoftilt loa küsimiseks vali <strong>Grant</strong> või Nessies selle väljalülitamiseks <strong>Block</strong>."
     ]
   },
   "products": {
@@ -77,6 +77,16 @@
       "Faile loetakse, neid ei kopeerita Nessiesse, ja üle 20 MB faili ei loeta.",
       "Agendid muudavad ainult sinu OneDrive'i töövihikuid. SharePointi töövihikuid saab lugeda, kuid mitte muuta.",
       "Nessie loeb sinu Outlooki e-kirju, kuid ei saada, teisalda ega kustuta neid kunagi."
+    ]
+  },
+  "recovery": {
+    "title": "Taasta juurdepääs või vaheta Microsofti kontot",
+    "items": [
+      "Kui sinu konto ütleb <strong>Needs reauthorization</strong>, ava see valikus <strong>Your settings › Connected accounts</strong>. Vali jaotises <strong>Status and data</strong> <strong>Sign in to Microsoft again</strong> ja kasuta sama kontot.",
+      "Kui luba ütleb <strong>Needs administrator approval</strong>, palu Microsoft 365 administraatoril Nessie oma organisatsiooni jaoks heaks kiita. Naase seejärel jaotisse <strong>Permissions</strong> ja taotle seda uuesti.",
+      "Loaga <strong>Blocked here</strong> tähistatud load jäävad pärast uut Microsofti sisselogimist blokeerituks. Agendi uuesti lubamiseks vali <strong>Unblock</strong>.",
+      "Teise konto ühendamiseks ava <strong>Apps › Microsoft 365</strong> ja vali <strong>Sign in with another Microsoft account</strong>.",
+      "Ühenduse eemaldamiseks ava konto valikus <strong>Your settings › Connected accounts</strong> ja vali jaotises <strong>Status and data</strong> <strong>Disconnect</strong>. Nessie loa tühistamiseks ka Microsoftis eemalda Nessie oma Microsofti kontolt."
     ]
   }
 }

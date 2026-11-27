@@ -175,7 +175,7 @@
     "steps": [
       "打开<strong>收件箱</strong> › <strong>未指派</strong>，查看无人接手的对话；或打开<strong>我的</strong>，查看指派给你的对话。使用<strong>显示</strong>，按<strong>等待最久</strong>排序。",
       "打开一段对话。客户的详细信息位于其旁边：他们的记录、其他渠道，以及他们的电子邮件和号码。",
-      "按下负责人按钮，并选择<strong>指派给我</strong>，让团队知道这段对话由你负责。",
+      "如果你要接手未分配的团队对话，请打开负责人菜单并选择 <strong>Assign to me</strong>。",
       "在<strong>回复</strong>下方的输入框中书写，然后按下<strong>发送</strong>。输入 / 可插入已保存的回复。对于电子邮件，<strong>用 AI 起草</strong>会为你写出第一版草稿供你编辑。",
       "切换到<strong>备注</strong>，即可留下只有团队能看到的内容，然后按下<strong>添加备注</strong>。",
       "完成后，按下<strong>解决</strong>。如果你在等待客户回复，请从其旁边的箭头中选择<strong>等待客户回复</strong>。"
@@ -192,7 +192,7 @@
     "title": "与对话中的智能体协作",
     "text": [
       "回复框上方的一行文字会说明该渠道的智能体正在做什么：自动回复、为批准而起草回复，或等待被询问。当智能体不确定时，它会在那里说明——<em>已请求帮助</em>——而该对话也会出现在收件箱中。",
-      "按下<strong>接管</strong>即可亲自回复；此时智能体会停止在该对话中回复。按下<strong>恢复自动回复</strong>即可将其交还给智能体；在电子邮件中则为<strong>恢复起草</strong>。等待你处理的草稿会显示<strong>审阅</strong>。<strong>智能体活动</strong>会显示智能体在该渠道上所做的一切。"
+      "按 <strong>Take over</strong> 亲自回复，并暂停该对话中的代理。按 <strong>Resume auto replies</strong> 将对话交还代理；邮件则使用 <strong>Resume drafting</strong>。等待你处理的草稿会显示 <strong>Review</strong>。"
     ]
   },
   "records": {
@@ -340,6 +340,29 @@
       "Facebook、Instagram 和 WhatsApp 只允许在客户最后一条消息之后的 24 小时内回复。回复框会告诉你该时间窗口何时已关闭。",
       "在<strong>收件箱</strong> › <strong>账户</strong>下，你的个人渠道会与团队渠道并列显示，标有<strong>只有你</strong>。打开个人邮箱的菜单并选择<strong>打开邮箱设置</strong>即可管理。",
       "在邮箱设置中，你可以授权特定智能体、将所有权转让给其他人，或与团队共享邮箱；参阅<share>与团队共享渠道</share>。新的 Gmail 所有者必须登录。"
+    ]
+  },
+  "assignment": {
+    "title": "分配对话",
+    "steps": [
+      "打开 <strong>Clients</strong> › <strong>Inbox</strong> › <strong>Unassigned</strong>，然后选择团队对话。",
+      "打开消息上方的 <strong>Assignee</strong> 菜单并选择 <strong>Assign to me</strong>。如果代理正在回复且出现 <strong>Take over</strong>，使用它接管对话并暂停代理。",
+      "要将对话交给其他人，频道管理员打开同一菜单并选择可以回复的人。选择 <strong>Unassigned</strong> 可将其退回队列。"
+    ],
+    "after": [
+      "使用 <strong>Mine</strong> 查找分配给你的对话。分配记录谁在处理对话；频道仍决定谁可以阅读和回复。",
+      "在个人频道中，<strong>Only you</strong> 会取代负责人菜单。如果分配未能保存，请刷新页面查看当前负责人，然后重试。"
+    ]
+  },
+  "activity": {
+    "title": "查看频道上的代理活动",
+    "steps": [
+      "从 <strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> 打开频道设置，然后选择 <strong>Open agent activity</strong>。",
+      "在 <strong>Agent activity</strong> 中打开一行，阅读工作内容并查看其中显示的批准请求。使用 <strong>Next page</strong> 查找较早的工作。",
+      "选择 <strong>Back to agent activity</strong> 返回同一历史页面。要给客户写信，请在 <strong>Inbox</strong> 中打开对话。"
+    ],
+    "after": [
+      "有权读取活动记录的人可以打开它，但看不到管理代理的控件。活动历史没有消息编辑框。"
     ]
   }
 }

@@ -1,0 +1,48 @@
+{
+  "sections": {
+    "navigation": {
+      "title": "Leia tee Nessies ringi",
+      "text": [
+        "Kui avad oma meeskonna Nessie aadressi, alustad jaotisest <strong>Channels</strong>. Arvutis liigu alade vahel vasakul oleva navigeerimise abil või telefonis all olevate vahekaartidega. Telefoni brauseris kontrolli <strong>More</strong>, kui vahekaart pole nähtav.",
+        "Naase jaotisse <strong>Channels</strong>, et <conversations>jätkata vestlust</conversations>, ava <strong>Projects</strong>, et <projects>leida projekt</projects>, või ava <strong>Docs</strong>, et <documents>leida fail</documents>.",
+        "Kasuta <strong>Recent channels</strong>, et hüpata tagasi külastatud vestlusse. Arvutis kasuta ülariba nuppe <strong>Back</strong> ja <strong>Forward</strong>, et oma samme korrata."
+      ]
+    },
+    "search": {
+      "title": "Otsi oma meeskonnast",
+      "steps": [
+        "Ava <strong>Search</strong>. Arvutis kasuta ülariba või vajuta <strong>Ctrl+K</strong> (Maci puhul <strong>⌘K</strong>), kui otsinguväli on nähtav. Telefoni brauseris kasuta alumises navigeerimises valikut <strong>Search</strong>.",
+        "Sisesta vähemalt kaks märki. Kasuta <strong>Full text</strong>, kui tead otsitavaid sõnu. Vali <strong>Semantic</strong>, et säilitada need vasted ning leida võimaluse korral tähenduse järgi ka sõnumeid, pileteid, dokumente ja mälestusi.",
+        "Ava tulemus selle valimisega. Ülariba tulemustest vali täieliku otsingulehe avamiseks <strong>See all results</strong>."
+      ],
+      "after": [
+        "Otsing töötab valitud meeskonnas. Kui otsid midagi teisest meeskonnast, lülitu sellele meeskonnale ja otsi uuesti."
+      ]
+    },
+    "alerts": {
+      "title": "Vaata hoiatused järele",
+      "text": [
+        "<strong>Alerts</strong>-i kell näitab tähelepanu vajavat, näiteks mainimisi, kutseid ja heakskiidupäringuid. Arvutis vali see ülaribalt, et näha hiljutisi hoiatusi, ja seejärel täieliku loendi jaoks <strong>Show all</strong>. Telefonis mine jaotisse <strong>Channels</strong> ja ava loend, puudutades päises kella."
+      ],
+      "items": [
+        "Ava hoiatus, et märkida see loetuks ja minna selle viidatud üksuse juurde.",
+        "Järelejäänu nägemiseks vali lehel <strong>Alerts</strong> <strong>Unread only</strong>. Kõigi lugemata hoiatuste korraga eemaldamiseks vali <strong>Mark all read</strong>."
+      ],
+      "after": [
+        "Lugemata vestluste ja vastuste puhul ava jaotises <strong>Channels</strong> <strong>Unread messages</strong> või <strong>Threads</strong>. Nende juhtnuppude kohta vaata <conversations>vestluste lugemist ja haldamist</conversations> või teavituseelistuste kohta <settings>oma seadeid</settings>."
+      ]
+    },
+    "teams": {
+      "title": "Lülitu teisele meeskonnale",
+      "text": [
+        "Ava <strong>Switch team</strong>, valides praeguse meeskonna ikooni või nime. Vali meeskond, milles soovid töötada. Linnuke tähistab praegust meeskonda. Kui Nessie palub uuesti sisse logida või meeskond ei avane, vaata <switching>meeskondade vahetamist</switching>."
+      ]
+    },
+    "help": {
+      "title": "Leia abi või saada tagasisidet",
+      "text": [
+        "Otsi ülesande juhiseid <docs>Nessie dokumentidest</docs>. Probleemist teatamiseks või paranduse soovitamiseks ava kontomenüü ja vali <strong>Send feedback</strong>. Telefonis leiad kontomenüü jaotise <strong>Channels</strong> ülaosast."
+      ]
+    }
+  }
+}

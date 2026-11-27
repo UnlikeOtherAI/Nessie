@@ -28,7 +28,7 @@
     "steps": [
       "Ajanı menüden açın ya da sayfasındaki <strong>Sohbeti aç</strong> düğmesine basın.",
       "Ajan sayfasında bir mesaj kutusu vardır. İhtiyacınızı orada bir meslektaşınıza yazar gibi yazın ve yardımcı olacaksa dosya ekleyin. Bilgisayarda sayfa açılır açılmaz yazmaya başlayabilirsiniz; telefonda kutu ekranın altındadır. iPhone’da Safari’de mesaj kutusuna dokununca klavye açılır ve sayfanın yakınlaştırma düzeyi aynı kalır.",
-      "Gönderin. Bu, mesajınızı ilk mesaj olarak içeren yeni bir sohbet başlatır ve onu açar. Her sohbet kendi bağlamını korur; bu yüzden yeni bir konu en iyi bu şekilde başlatılır.",
+      "Konuşmayı başlatmak için gönderin. Konu değiştiğinde yeni bir konuşma başlatın. Aynı bağlamla devam etmek için önceki konuşmayı yeniden açın ve ajanın kullanmasını istediğiniz mesaja veya dosyaya değinin.",
       "Ya da mesajınız olarak göndermek için <strong>Sormayı dene</strong> altındaki sorulardan birine basın. Ajanla konuşana kadar tek bir soru sunar; sonrasında son sohbetlerinizden çıkarılan üç soru sunar.",
       "Bunun yerine önceki bir konuya devam etmek için listeden o sohbeti seçin. Listedeki <strong>Yeni sohbet</strong>, boş bir sohbet açar.",
       "Ajan yanıtını sohbette verir. Durumu, her sohbetin yanındaki listede görünür."
@@ -72,20 +72,13 @@
       "Bir webhook’tan gelen mesajlar <strong>webhook</strong> etiketi taşır, kimseden bahsetmez ve hiçbir ajanı başlatmaz. Bu mesajlardan biri hakkında soru sorulan bir ajan onu bir araçtan gelen bilgi olarak okur, asla talimat olarak değil."
     ]
   },
-  "direct": {
-    "title": "Paylaşılan bir ajanla tek başınıza konuşun",
-    "intro": "Paylaşılan bir ajanla kendi görüşmeniz, ajanın sayfasındaki <strong>Görüşmeyi aç</strong> ile açılır ve yalnızca size aittir. Orada ajan, sizin kullanabildiğiniz her şeyi kullanabilir; yeter ki orada okuduğu özel her şey sizden gelmiş olsun.",
+  "participants": {
+    "title": "Bir konuşmada kimlerin olduğunu ve hangi uyarıları alacağınızı yönetin",
     "items": [
-      "<strong>Araştırma.</strong> Araştırma yürütmesine izin varsa yazdıklarınızdan bir araştırma başlatabilir. Raporu yalnızca araştırmanın dayandığı şeyi okuyabilen kişiler okuyabilir.",
-      "<strong>Müşteri kayıtları.</strong> Müşteri kayıtlarını kullanabiliyorsa onları sizin adınıza okur ve sizin için bir kayıt üzerinde izleme kaydedebilir. Bir kaydı yalnızca tam olarak o değişikliği istediğinizde değiştirir.",
-      "<strong>Belgeler, görevler ve sonraki adımlar.</strong> Tam olarak bunu istediğinizde bir belgeye yorum yazabilir, bir görev oluşturabilir veya güncelleyebilir, bir müşteri sonraki adımı ekleyebilir ya da Outbox’ta iletiler hazırlayabilir."
-    ],
-    "notes": [
-      "Ajanın orada yazdıkları siz paylaşana kadar sizindir. Görüşmenizden çıkan bir taslağı veya raporu siz okuyabilirsiniz, ekibin geri kalanı okuyamaz.",
-      "Oradan e-posta göndermez. Kendiniz gönderin ya da bir projenin görüşmesinde ajandan isteyin.",
-      "Oradan ekibin tarayıcısını kullanmaz.",
-      "Orada oluşturduğu bir zamanlama sonucu o görüşmeye bildirir.",
-      "Özel bir kanalda veya grup görüşmesinde çalışmada başkasının özel sözleri bulunabilir. O zaman ajan onları yazıldıkları yerde tutar ve bunlar geçerli olmaz."
+      "Kanalda konuşmada kimlerin olduğunu görmek için <strong>Details</strong> → <strong>People</strong> seçeneklerini açın. Kanalı yönetebiliyorsanız <strong>Add people</strong> seçeneğini belirleyin ve bir ekip arkadaşı seçin. Birini kaldırmak için adının yanındaki <strong>Remove from channel</strong> seçeneğini kullanın.",
+      "Hangi ajanların yanıt verebileceğini değiştirmek için bir kuruluş sahibi veya yöneticisi <strong>Details</strong> → <strong>Agents</strong> seçeneklerini açar. Doğrudan mesajdaki kişiler aynı kalır. Görüşmeye daha fazla kişi eklemeniz gerekiyorsa bir kanal başlatın.",
+      "Yoğun bir konuşmayı sessize almak için <strong>Details</strong> → <strong>Notifications</strong> seçeneklerini açın ve <strong>Mute this conversation</strong> düğmesini etkinleştirin. Sizden bahsedenler uyarılarınızda görünmeye devam eder.",
+      "Daha sonra bulabileceğiniz bir konuşmaya ad vermek için üst bilgisindeki <strong>Rename</strong> seçeneğini belirleyin. Bu seçenek, konuşmayı başlatan kişi ve kanalını yönetebilen kişiler için kullanılabilir. Kanalın kendisini yeniden adlandırmak için <strong>Details</strong> → <strong>General</strong> seçeneklerini açın."
     ]
   },
   "direct": {
@@ -103,12 +96,23 @@
       "Orada oluşturduğu bir zamanlama sonucu o görüşmeye bildirir.",
       "Özel bir kanalda veya grup görüşmesinde çalışmada başkasının özel sözleri bulunabilir. O zaman ajan onları yazıldıkları yerde tutar ve bunlar geçerli olmaz."
     ]
+  },
+  "handoffs": {
+    "title": "Bir uzmanla devam edin",
+    "text": "Bir ajan isteği başka bir ajana devrettiğinde, yanıtının altında uzmanın adını ve <strong>Continue there</strong> seçeneğini arayın. Uzmanla konuşmanızda devam etmek için bu bağlantıyı açın. Uzmanın ihtiyaç duyduğu ek ayrıntıları oraya gönderin."
   },
   "watch": {
     "title": "Çalışmasını izleyin",
     "text": "Bir ajan çalışırken, sohbetin sonunda bir balon adını ve en son düşüncesini gösterir. Düşünce sürecini açmak için balona tıklayın: şimdiye kadarki her adımı, aracı ve sonucu görürsünüz. Ajanın sayfasında aynı bilgi <strong>Etkinlik</strong> → <strong>Şu anda</strong> altında gösterilir.",
     "figureAlt": "Çalışan iki ajan: her balon ajanın adını, en son düşüncesini ve duraklat ile durdur düğmelerini gösteriyor",
     "figureCaption": "Çalışan bir ajanın balonu; duraklatma ve durdurma düğmeleriyle."
+  },
+  "progress": {
+    "title": "Birkaç adım süren çalışmayı takip edin",
+    "items": [
+      "Ajanın çalıştırmalar arasında sürdürmesi gereken işler için mesaj kutusundan <strong>Set goal</strong> seçeneğini belirleyin. Neyin tamamlanmış sayılacağını açıklayın ve mesajı gönderin. Hedef kartı durumunu gösterir ve uygun olduğunda <strong>Pause</strong>, <strong>Resume</strong> veya <strong>Stop</strong> seçeneklerini sunar. Gereksinimler değişirse aynı konuşmada takip mesajı gönderin.",
+      "Ajan bir yapılacaklar kartı gönderdiğinde, tamamlanan adım sayısını okuyun ve geriye kalanları genişleterek nelerin kaldığını görün. Ajan yapılacakları tamamladıkça kart güncellenir."
+    ]
   },
   "steer": {
     "title": "Çalışırken yönü değiştirin",
@@ -135,9 +139,9 @@
     "title": "Sorduğuna yanıt verin",
     "intro": "Bir kişinin gerektirdiği bir eylemden önce ajan durur ve çalıştığı sohbete bir kart gönderir. Kart ne yapmak istediğini ve nedenini anlatır.",
     "steps": [
-      "Kartı okuyun. <strong>Ayrıntıları göster</strong>, yapmak istediği tüm e-postayı, yorumu ya da değişikliği açar.",
+      "Kartı okuyun. Ajanın ne yapmak istediğini incelemek için sunulduğunda <strong>Show the details</strong> seçeneğini kullanın. Ekran görüntüleriyle bir kayıt yorumu göndermenizi istiyorsa onaylamadan önce yorumu ve görselleri kontrol edin.",
       "İlerlemesine izin vermek için <strong>Onayla</strong> düğmesine basın; e-posta ise <strong>Gönder</strong> düğmesine basın. Ajan kaldığı yerden devam eder.",
-      "Reddetmek için <strong>İptal</strong> düğmesine basın. Ajan o eylemi gerçekleştirmez."
+      "Önerilen eylemi reddetmek için <strong>Cancel</strong> düğmesine basın. Farklı bir değişiklik istiyorsanız ajanın yeni bir öneri hazırlayabilmesi için bunu konuşmada açıklayın."
     ],
     "notes": [
       "Her kart bir kez yanıtlanır. Kimsenin yanıtlamadığı bir kart süresi dolar ve hiçbir şey olmaz.",
@@ -179,6 +183,14 @@
       "Bir ajan, özel bir depodaki bir dosyanın bağlantısı gibi, hesap gerektirdiği için bir şeyi açamadığında, bağlantıyı bir kartta önerir. Uygulamayı seçin ve doğrudan kartın içinde oturum açın; kartı yalnızca siz kullanabilirsiniz. İsteğiniz bu bağlantıya ihtiyaç duyuyorsa ajan, bağlantı çalışır çalışmaz devam eder.",
       "Kart; Nessie’nin yaptığı ya da incelediği uygulamaları, kuruluşunuzun kendi uygulamalarını ve zaten bağladığınız uygulamaları önerir. Nessie’nin incelemediği bir uygulama yalnızca hizmeti yapan şirketin kendisi yayımladığında önerilir ve ajan size Nessie’nin onu incelemediğini söyler.",
       "Gmail, Google Calendar, Google Meet ve Outlook Mail de <strong>Uygulamalar</strong> bölümünde yer alır ve ajan bunları bu kartta önerebilir. <strong>Bağla</strong>, Nessie’de oturum açtığınız Google Workspace veya Microsoft 365 sayfasını açar. Hesabı bağladıktan sonra Nessie uygulaması sizi başladığınız konuşmaya geri götürür. Ajan bu sırada beklemez: hesap bağlandığında ona söyleyin, ajan devam eder."
+    ]
+  },
+  "sendFiles": {
+    "title": "Sohbette dosya gönderin ve açın",
+    "steps": [
+      "Mesaj kutusunda <strong>Attach files</strong> seçeneğini belirleyin veya dosyaları konuşmaya sürükleyin. Ajanın bunlarla ne yapması gerektiğini yazın ve mesajı gönderin. Göndermeden önce bir dosyayı çıkarmak için yanındaki <strong>Remove</strong> seçeneğini kullanın.",
+      "Birinin gönderdiği dosyayı açmak için mesajdaki adını seçin. Bir kopyasını saklamak için <strong>Download</strong> seçeneğini, yazabileceğiniz bir klasör seçmek için <strong>Save to Docs</strong> seçeneğini kullanın. Mesaja dönmek için önizlemeyi kapatın.",
+      "Nessie teslimatı doğrulayamadıysa ilk denemenin üzerindeki <strong>Retry sending this message</strong> seçeneğini belirleyin. Bu, aynı gönderimi kontrol eder ve eklerini birlikte tutar."
     ]
   },
   "files": {

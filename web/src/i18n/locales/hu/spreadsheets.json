@@ -25,7 +25,8 @@
         "Az import végén olvassa el a megjegyzést: <strong>Importálva, semmi nem veszett el.</strong>, vagy egy listát arról, amit ez a verzió nem tud átvinni."
       ],
       "after": [
-        "A régi .xls fájlok nem importálhatók. Nyissa meg őket az Excelben, mentse .xlsx formátumban, és ezt töltse fel."
+        "A régi .xls fájlok nem importálhatók. Nyissa meg őket az Excelben, mentse .xlsx formátumban, és ezt töltse fel.",
+        "Ha a táblázatot típusoszlopokat tartalmazó listaként szeretnéd használni, válaszd a <strong>Táblázat készítése ebből</strong> lehetőséget. A <tables>Táblázatokba importálás</tables> külön példányt készít a legutóbb mentett verzióból."
       ]
     },
     "edit": {
@@ -41,7 +42,8 @@
     "together": {
       "title": "Közös munka benne",
       "text": [
-        "Mindenki, akinek megnyitva van a spreadsheet, látja egymás módosításait, ahogy történnek, és felül látja, ki van benne. Ha megszakad a kapcsolata, tovább gépelhet: a szerkesztései várnak, és amint újra online lesz, elküldődnek."
+        "Mindenki, akinek meg van nyitva a táblázat, valós időben látja egymás módosításait, és felül látja, ki van benne. Ha megszakad a kapcsolatod, tovább gépelhetsz. A Nessie elküldi a sorba állított módosításaidat, amikor újra online leszel.",
+        "Ha valaki áthelyez vagy töröl sorokat, miközben egy szerkesztés várakozik, a Nessie megpróbálja a megfelelő helyen alkalmazni. Ha azt jelzi, hogy a szerkesztést nem lehetett újra alkalmazni, ellenőrizd az érintett sorokat, mielőtt újra beírod."
       ]
     },
     "versions": {
@@ -63,7 +65,8 @@
         "Nyomja meg a <strong>Letöltés</strong> gombot."
       ],
       "after": [
-        "A szűrő által elrejtett sorok a fájlban is rejtve maradnak, de magát a szűrőt nem mentjük."
+        "Az Excel-munkafüzetben a szűrő által elrejtett sorok rejtve maradnak. A munkafüzet nem őrzi meg a szűrőszabályokat.",
+        "A telepített telefonos alkalmazásban kövesd a <downloads>Dokumentumok többi letöltésénél használt mentési lépéseket</downloads>."
       ]
     },
     "agents": {

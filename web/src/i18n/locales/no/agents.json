@@ -18,7 +18,7 @@
   },
   "access": {
     "title": "Bare tilgangen du gir den",
-    "text": "En agent når ingenting utover Nessies egne verktøy som standard. Du slår på appene den kan bruke, om den kan bruke teamets nettleser, maskinene den kan arbeide på, og om den har en e-postadresse. Hver bryter lagres når du trykker på den, og <strong>Kontroller tilgang</strong> forklarer med enkle ord hva den kan nå, og hvorfor.",
+    "text": "En agent får som standard ikke tilgang til noe utenfor Nessies egne verktøy. Du slår på appene den kan bruke, om den kan bruke teamets nettleser, datamaskinene den kan arbeide på, og om den har en e-postadresse. Hver bryter lagres når du trykker på den. UnlikeOtherAI-systemadministratorer kan bruke <strong>Sjekk tilgang</strong> for å finne ut hva agenten kan nå, og hvorfor.",
     "figureAlt": "Agentens fane Tilgang, åpnet fra fanen Avansert, med en bryter for hvert verktøy og app",
     "link": "Se <guide>velg hva den kan bruke</guide> og <browsers>agenter med nettleser</browsers>."
   },

@@ -2,8 +2,8 @@
   "address": {
     "heading": "The address",
     "intro": "Every AI app connects to Nessie at one address:",
-    "summary": "That is all any of them needs. Signing in, registering the app and choosing what it may do all happen in Nessie, on a screen that names the app and where it will send you back to. You never copy a key or a token.",
-    "apiAddress": "<code>{{apiEndpoint}}</code> is the same server at its API address, the one Nessie shows under Settings › Security; either works. Running Nessie yourself? Use your own API address with <code>/mcp</code> on the end."
+    "summary": "For an AI app that supports remote MCP with OAuth, copy this address. Nessie opens a sign-in and approval screen that shows the app and where you will return.",
+    "apiAddress": "You can also use <code>{{apiEndpoint}}</code>. For an enterprise deployment, copy the server address in <strong>Your settings › Security › Nessie MCP</strong>."
   },
   "chatgpt": {
     "steps": [
@@ -11,17 +11,17 @@
       "Name it <strong>Nessie</strong>, and under <strong>Connection</strong> enter <code>{{endpoint}}</code>.",
       "Choose OAuth for authentication. ChatGPT registers itself with Nessie; there is nothing else to fill in.",
       "Confirm the warning about custom servers, then <strong>Create as a plugin</strong>.",
-      "ChatGPT opens Nessie. Sign in if you are asked, choose what it may do, and press <strong>Allow</strong>."
+      "Install Nessie from your plugins and select it in a conversation by typing <code>@</code>. When ChatGPT opens Nessie, sign in if asked, review what it may do and select <strong>Allow</strong>."
     ],
     "plans": "Whether you can add a custom server depends on your ChatGPT plan and, in a company workspace, on what its admins allow. OpenAI moves these controls from time to time; if yours look different, follow <openai>OpenAI’s current steps</openai> with the address above."
   },
   "claude": {
-    "intro": "In claude.ai, the desktop app or the mobile app:",
+    "intro": "In Claude on the web or in Claude Desktop:",
     "steps": [
-      "Go to <strong>Customize › Connectors</strong> and select <strong>Add custom connector</strong>.",
-      "Enter <code>{{endpoint}}</code> as the server URL. Leave the OAuth client ID and secret empty.",
-      "If Claude asks how it should identify itself, choose <strong>Register automatically</strong>.",
-      "Select <strong>Connect</strong>. Claude opens Nessie, where you choose what it may do and press <strong>Allow</strong>."
+      "Under <strong>Customize › Connectors</strong>, select <strong>Add</strong> and choose the custom web connector option.",
+      "Name the connector <strong>Nessie</strong>, enter <code>{{endpoint}}</code> as its URL and select <strong>Continue</strong>.",
+      "Review the detected settings. Choose <strong>Sign in now</strong> and <strong>Register automatically</strong> for the OAuth client.",
+      "Finish adding the connector. When Claude opens Nessie, review the access and select <strong>Allow</strong>."
     ],
     "teamPlans": "On a Team or Enterprise plan an Owner adds the connector once, under <strong>Organization settings › Connectors</strong>, and each person then connects it with their own Nessie account. Anthropic’s guide: <anthropic>Add a connector that isn’t in the directory</anthropic>."
   },
@@ -34,10 +34,10 @@
   },
   "decide": {
     "heading": "What you decide when you connect",
-    "intro": "The app works in Nessie as you, and reaches only what you can reach. On the approval screen you choose:",
+    "intro": "On <strong>Connect a program</strong>, check the account, team and return address. Continue only if you just started the connection in that app.",
     "items": [
       "<strong>What it may do.</strong> Read and change boards, read documents and write them as drafts, read Clients, work in Clients, message customers, operate your team’s website, read your agents, and create and change agents. Messaging customers, operating the website, and creating and changing agents are off unless you turn them on. Publishing a document is never a permission: the app can only ask, and you approve each one.",
-      "<strong>Which teams.</strong> The team you are in, and any other team of your organisation you tick. The app works in one team at a time and never moves anything between them."
+      "<strong>Which teams.</strong> For connections that offer a choice, start with your current team or select <strong>All my teams</strong>. That includes teams you join later. The app works in one team at a time and each team’s rules apply."
     ],
     "lifetime": "A connection lasts until you revoke it, or until the app goes 90 days without using it. Each time the app uses it, the 90 days start again."
   },
@@ -46,7 +46,7 @@
     "items": [
       "<strong>Tickets:</strong> find projects and boards, create, edit and move tickets, comment, attach files, and manage labels, ticket types and checklists.",
       "<strong>Documents:</strong> read your knowledge spaces, draft and edit documents and spreadsheets, and ask you to publish one.",
-      "<strong>Clients:</strong> everything you can do in Clients: the inbox across email, SMS, Facebook, Instagram and website chat, the Outbox, contacts and customer records, outreach, newsletters, forms, channels, phone numbers and the company email signature. A few steps always stay with you: signing in on a provider’s own page, typing a password, paying, sharing a document publicly and answering an approval card."
+      "<strong>Clients:</strong> read permitted customer conversations and contacts, manage conversations and lists, and prepare newsletters or outreach. Customer replies and outreach sends need <strong>Message customers</strong>. Newsletter sending stays with a person."
     ],
     "phoneVerification": "To verify your phone number, open the link your connected app gives you and enter the SMS code in Nessie.",
     "start": "Start a conversation with something like “list my Nessie projects”."
@@ -56,7 +56,7 @@
     "intro": "An app can search and read mailboxes you have connected to Nessie, to answer questions like “Which of my inboxes received the revised quote?”. Open <strong>Clients › Mailboxes</strong> and choose <strong>Set up in Your settings › Security › Nessie MCP</strong>. The app reads no mail until you allow it:",
     "items": [
       "<strong>You tick each mailbox.</strong> On the approval screen, tick <strong>Read selected mailboxes</strong>, then each mailbox the app may read. You see each address and whether it is yours or shared with the team. Nothing is ticked to start with, and each further team gets its own choice.",
-      "<strong>Nothing is added later.</strong> A mailbox you connect afterwards is never included. To change the list, revoke the app under <strong>Settings › Security › Nessie MCP</strong> and connect it again.",
+      "<strong>Change the mailbox list.</strong> Open <strong>Your settings › Security › Nessie MCP</strong>, revoke the program and connect it again with the new selection. Newly connected mailboxes are left unticked.",
       "<strong>It only reads.</strong> The app can search the chosen mailboxes without asking you each time. It cannot send, delete or mark mail as read.",
       "<strong>Clients email channels are separate.</strong> The app reads a channel’s conversations with the <strong>Read Clients</strong> permission, and only what Clients has received."
     ],
@@ -64,7 +64,7 @@
   },
   "manage": {
     "heading": "Seeing and disconnecting what you connected",
-    "body": "Every connected app is listed in Nessie under <strong>Settings › Security › Nessie MCP</strong>, with what it may do, which teams it reaches and when it was last used. Revoke ends it at once. An organisation owner sees every connection in the organisation, and can turn connecting off entirely, under <strong>Admin › Security › Nessie MCP</strong>. Access keys are in the first Security tab."
+    "body": "Open <strong>Your settings › Security › Nessie MCP</strong> and select the program to review its permissions and teams. Select <strong>Revoke</strong> to end its access. Organisation owners and admins can manage organisation connections in <strong>Admin › Security › Nessie MCP</strong>."
   },
   "trouble": {
     "heading": "If something goes wrong",
@@ -76,6 +76,10 @@
       "If sign-in fails after approval, start connecting again from the same app. For Claude Code, finish sign-in on the computer running Claude Code."
     ]
   },
+  "externalServices": {
+    "title": "Connect a service for agents in Nessie",
+    "text": ["To let agents inside Nessie use an external service, open <strong>Apps</strong>. Follow the <mcp>service connection steps</mcp> to connect an account or add a remote MCP server."]
+  },
   "discover": {
     "heading": "For agents and tools that discover servers",
     "intro": "Nessie publishes the standard documents an agent looks for:",
@@ -83,5 +87,16 @@
     "oauth": "<code>{{protectedResource}}</code> and <code>{{authorizationServer}}</code> — how to sign in (RFC 9728 and RFC 8414). An unauthenticated call to the MCP endpoint points at the first.",
     "registry": "<code>{{registryName}}</code> in the official MCP Registry.",
     "llms": "<code>{{llms}}</code> — this page and the rest of the documentation, for a language model to read."
+  },
+  "teamAccess": {
+    "title": "Add a team to a connected program",
+    "steps": [
+      "Switch to the team you want to add.",
+      "Open <strong>Your settings › Security › Nessie MCP</strong>, open the program and select the <strong>Add</strong> button for that team.",
+      "If the program can read mail, choose the mailboxes for this team and select <strong>Add team with these mailboxes</strong> or <strong>Add team without mail</strong>."
+    ],
+    "after": [
+      "To include every team you can use, open the program in the team where you connected it and select <strong>Allow all teams</strong> when available."
+    ]
   }
 }

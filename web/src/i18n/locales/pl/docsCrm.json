@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Do czego to służy",
     "text": [
-      "CRM to zapis zespołu o osobach i firmach, z którymi pracujecie: ich dane, etap w cyklu życia, rozmowy, które odbyliście, i to, co obiecaliście zrobić dalej. Każdy, kto napisze do kanału, staje się kontaktem, więc rekord uzupełnia się sam, gdy klienci piszą. Agenci odczytują i aktualizują te same rekordy co osoba, dla której pracują."
+      "CRM to zapis zespołu o ludziach i firmach, z którymi pracujesz. Zawiera ich dane, etap cyklu życia, rozmowy i follow-upy. Osoby, które piszą do połączonych kanałów, stają się kontaktami. Możesz powiązać kontakt z istniejącą osobą lub utworzyć osobę z kontaktu."
     ]
   },
   "where": {
@@ -23,7 +23,7 @@
   "add": {
     "title": "Dodawanie kontaktów",
     "text": [
-      "Osoby, które piszą do jednego z twoich kanałów, dodają się same. Aby dodać resztę, naciśnij <strong>+</strong> obok <strong>Kontakty</strong> i wybierz <strong>Dodaj kontakty</strong>."
+      "Osoby, które piszą do połączonego kanału, pojawiają się jako kontakty. Aby dodać osoby samodzielnie, naciśnij <strong>+</strong> obok <strong>Kontakty</strong> i wybierz <strong>Dodaj kontakty</strong>."
     ],
     "steps": [
       "W sekcji <strong>Sposób</strong> wybierz <strong>Ręcznie</strong>, <strong>Import</strong> albo <strong>Wklej tekst</strong>.",
@@ -48,7 +48,7 @@
     "title": "Pracuj z rekordem osoby",
     "text": [
       "Otwórz kogoś z <strong>Osób</strong>. <strong>Przegląd</strong> pokazuje, kim jest, jej kolejne działania, ostatnią notatkę i relacje. <strong>Oś czasu</strong> to historia: naciśnij <strong>Dodaj notatkę</strong> albo <strong>Zapisz kontakt</strong> przy rozmowie telefonicznej, spotkaniu lub e-mailu. <strong>Rozmowy</strong> wymienia każdą rozmowę z nią we wszystkich kanałach, a <strong>Szczegóły</strong> zawierają jej pola.",
-      "Naciśnij <strong>Dodaj kolejne działanie</strong>, by zapisać coś do zrobienia później; pojawi się w <strong>Clients</strong> › <strong>Zadania</strong>. Aby dowiedzieć się, kiedy rekord się zmieni, naciśnij przycisk z okiem i wybierz <strong>Obserwuj zmiany</strong>: określ, które zmiany się liczą, i czy ma ci wysłać wiadomość, czy powiedzieć agentowi."
+      "Naciśnij <strong>Add follow-up</strong> dla czegoś do wykonania później. Pojawia się w <strong>Clients</strong> › <strong>Tasks</strong>."
     ],
     "figure": {
       "alt": "Rekord osoby w CRM, z jej danymi, etapem cyklu życia, kolejnymi działaniami i ostatnią notatką.",
@@ -68,7 +68,7 @@
     "title": "Porządkuj rekordy",
     "items": [
       "<strong>Jeszcze nie w CRM</strong> wymienia osoby, które do ciebie napisały, ale nie mają rekordu. Naciśnij <strong>Połącz</strong>, by przypiąć je do właściwej osoby, albo <strong>Utwórz osobę</strong>.",
-      "Otwórz <strong>Sugestie scalania</strong> w <strong>Kontakty</strong> albo użyj karty na <strong>Pulpicie</strong>. Każdy wiersz porównuje kontakt z innym kontaktem lub rekordem CRM. Ich zdjęcia leżą po obu stronach centralnych strzałek, z wyraźnym odstępem i tekstem wychodzącym na zewnątrz. Powód, np. ten sam telefon, e-mail lub nazwa, pomaga ocenić, czy pasują. <strong>Scal</strong> otwiera przegląd, w którym wybierasz kontakt do zachowania; <strong>Rozdziel</strong> cofa scalenie. <strong>Połącz</strong> otwiera kontakt, abyś mógł wybrać jego rekord CRM. Przycisk odrzucenia usuwa sugestię z otwartej listy.",
+      "Otwórz <strong>Sugestie scalania</strong> w <strong>Kontakty</strong> lub użyj karty na <strong>Dashboard</strong>. Sprawdź, dlaczego rekordy zostały dopasowane, na przykład przez wspólny numer telefonu, adres e-mail lub nazwę. <strong>Scalanie</strong> otwiera przegląd, w którym wybierasz, który kontakt zachować. <strong>Cofanie scalania</strong> cofa scalanie. <strong>Powiązanie</strong> otwiera kontakt, aby wybrać jego rekord CRM. Odrzuć sugestię, aby usunąć ją z otwartej listy.",
       "Gdy klient w wiadomości podaje nowy szczegół — nowego współpracownika, numer telefonu — blok <strong>Znaleziono w tej wiadomości</strong> proponuje jego dodanie. Naciśnij <strong>Dodaj</strong> albo odrzuć.",
       "<strong>Pola</strong>, na górze Osób i Firm, pozwalają właścicielowi lub administratorowi zespołu dodać pola niestandardowe, na przykład numer członkostwa albo datę umowy.",
       "Otwórz osobę lub firmę i wybierz <strong>Usuń</strong> z działań na stronie (w sekcji <strong>Więcej</strong> na wąskich ekranach). Potwierdź, by usunąć ją z aktywnych widoków bez wymazywania. Reguły relacji mogą blokować usunięcie albo także usuwać powiązane rekordy i łącza. Notatki to niezależne rekordy: użyj <strong>Otwórz rekord</strong> przy wpisie na osi czasu, by usunąć go osobno.",
@@ -115,8 +115,39 @@
     "items": [
       "Listy i kontakty należą do wybranego zespołu. Inny zespół w twojej organizacji ich nie widzi.",
       "Scalanie kontaktów wymaga menedżera każdego kanału, przez który kontakty przyszły.",
-      "Import nigdy nikomu nie wysyła wiadomości. Marketing dociera do ludzi dopiero wtedy, gdy ich zgoda jest potwierdzona w ich rekordzie.",
-      "Obserwowanie rekordu zużywa kredyty zespołu na sprawdzanie zmian w miarę ich pojawiania się."
+      "Import nigdy nikomu nie wysyła wiadomości. Marketing dociera do ludzi dopiero wtedy, gdy ich zgoda jest potwierdzona w ich rekordzie."
+    ]
+  },
+  "watch": {
+    "title": "Obserwuj rekord CRM pod kątem zmian",
+    "steps": [
+      "Otwórz rekord, wybierz przycisk oka, a następnie wybierz <strong>Obserwuj zmiany</strong>.",
+      "Opisz zmiany, które mają znaczenie, w <strong>Czego szukasz?</strong>.",
+      "W <strong>Kto powinien zostać poinformowany?</strong> wybierz <strong>Wyślij mi wiadomość</strong>, aby otrzymać wiadomość w rozmowie z Personal Assistant, lub <strong>Powiedz agentowi</strong> i wybierz agenta.",
+      "Wybierz <strong>Rozpocznij obserwację</strong>. Obserwacja sprawdza nowe zmiany od tego momentu i wykorzystuje kredyty zespołu, gdy zmiany nadchodzą."
+    ],
+    "after": [
+      "Użyj opcji <strong>Wstrzymaj obserwowanie</strong>, aby wstrzymać kontrole, i <strong>Wznów obserwowanie</strong>, aby rozpocząć je ponownie. Zmiany wykonane podczas wstrzymania zostaną pominięte.",
+      "Jeśli widzisz komunikat <strong>Ponawianie obserwowania</strong>, Nessie sprawdzi ponownie automatycznie. Jeśli dostęp wymaga odnowienia, zaloguj się ponownie, otwórz rekord i wybierz <strong>Zapisz i wznów</strong>. Jeśli wybrany agent jest niedostępny, wybierz innego agenta albo przełącz się na <strong>Napisz do mnie</strong>.",
+      "Jeśli ktoś zapisał nowsze ustawienia podczas Twojej edycji, wybierz <strong>Wczytaj najnowsze ustawienia</strong>. Zastąpi to niezapisane zmiany."
+    ]
+  },
+  "affiliations": {
+    "title": "Zapisz stanowisko osoby w firmie",
+    "text": [
+      "Użyj powiązania, aby zapisać rolę, stanowisko lub daty. Osoba może zajmować kilka stanowisk, także w tej samej firmie. Ten przewodnik dotyczy sytuacji, gdy w Twoim CRM skonfigurowano typ rekordu powiązania."
+    ],
+    "steps": [
+      "Otwórz firmę z <strong>Klienci</strong> › <strong>Firmy</strong> › <strong>Wszystkie</strong>, następnie otwórz <strong>Osoby</strong> i wybierz <strong>Dodaj powiązanie</strong>.",
+      "W <strong>Osoba</strong>, wybierz <strong>Wybierz rekord</strong> i wybierz osobę. <strong>Nazwa</strong> zaczyna się od ich imienia. Edytuj ją, jeśli chcesz innej etykiety dla stanowiska.",
+      "Uzupełnij szczegóły stanowiska, takie jak <strong>Rola</strong>, <strong>Tytuł stanowiska</strong> i <strong>Data rozpoczęcia</strong>, następnie wybierz <strong>Dodaj powiązanie</strong>.",
+      "Aby przejrzeć stanowiska kogoś, otwórz jego rekord i przejdź do <strong>Powiązania</strong>. Otwórz stanowisko, gdy się kończy, wprowadź jego <strong>Data zakończenia</strong> i wybierz <strong>Zakończ powiązanie</strong>. Data zakończenia musi być na lub po dacie rozpoczęcia."
+    ]
+  },
+  "createRecovery": {
+    "title": "Odzyskaj przerwane tworzenie rekordu",
+    "text": [
+      "Jeśli dialog tworzenia wskazuje, że żądanie czeka na wynik, użyj <strong>Ponów</strong> w tym dialogu. Nessie sprawdza to samo żądanie i utrzymuje jego szczegóły zablokowane, dopóki nie zna wyniku. Poczekaj na oryginalny wynik przed rozpoczęciem nowego rekordu."
     ]
   }
 }

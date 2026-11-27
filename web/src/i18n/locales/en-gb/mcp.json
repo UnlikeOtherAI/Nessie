@@ -11,6 +11,23 @@
       "<strong>Inbound.</strong> Nessie is also an MCP <em>server</em>. An agent running somewhere else — Claude Code or Codex on a developer’s machine — can call into your boards and documents. That endpoint is <code>POST /mcp</code>, outside <code>/api</code> on purpose, so the two opposite meanings are not one path segment apart."
     ]
   },
+  "connectService": {
+    "title": "Connect a service in Apps",
+    "steps": [
+      "Open <strong>Apps › Public store</strong> and search for the service. If a provider you trust supplied a remote MCP address, choose <strong>Add a custom app</strong>, paste the HTTPS URL into <strong>App address</strong> and select <strong>Add app</strong>.",
+      "On the app listing, choose <strong>Connect for you</strong> to use it in your own conversations. If the app offers <strong>Connect for a project or channel</strong>, choose it to set up a connection for that project or channel.",
+      "Review the connection and complete the provider’s sign-in. If the app asks for a key, choose <strong>Add the key</strong> and enter it in <strong>API key or token</strong>. Nessie stores it encrypted and does not display it again.",
+      "For a project or channel connection, use <strong>Agents with access</strong> to choose which agents can use it."
+    ]
+  },
+  "reconnectService": {
+    "title": "Repair or disconnect a service",
+    "items": [
+      "If the provider window was blocked, select <strong>Open sign-in ↗</strong> in the connection dialog. Sign in with the account you meant to connect.",
+      "If the connection says <strong>Needs reconnecting</strong>, open it on the app page and select <strong>Reconnect</strong>. Finish the provider’s sign-in or supply a new key if prompted.",
+      "To stop future use of the account through the app, open the connection and choose <strong>Disconnect</strong>."
+    ]
+  },
   "outbound": {
     "heading": "Connecting an MCP server to Nessie",
     "objects": {
@@ -20,7 +37,7 @@
         "A <strong>catalogue entry</strong> is the definition of a server — its name, its transport, how it authenticates. It is written once and can be shared.",
         "An <strong>instance</strong> is that entry installed at one scope, with the credentials that reach it. Installing the same entry for two different teams produces two instances."
       ],
-      "appStore": "Most people never touch either directly. The doorway in the admin is the app store at <code>/admin/apps</code>: it browses the same catalogue with the connection details hidden, and <code>Connect</code> on a listing creates an instance. Operators who want the raw objects use <code>/api/mcp/catalog</code> and <code>/api/mcp/instances</code>.",
+      "appStore": "Open <strong>Apps</strong> to find a listing and manage its connections. Operators can read the underlying entries and instances at <code>/api/mcp/catalog</code> and <code>/api/mcp/instances</code>.",
       "discovery": "If a server is not in the catalogue yet, <code>POST /api/mcp/discover</code> takes a URL and reads back what the server says about itself, and <code>POST /api/mcp/library/import</code> pulls an entry from the public server library. A first-run connection can also be created straight from a URL with <code>POST /api/apps/custom</code>."
     },
     "transports": {
@@ -356,7 +373,7 @@
     },
     "scopes": {
       "heading": "Scopes and tools",
-      "intro": "Open Settings → Security → Nessie MCP to add the current team to an existing connection. All my teams includes teams you join later. Call <code>nessie_team_list</code> to see your connected teams and <code>nessie_team_target</code> for a team URL or the <code>teamId</code> to pass on a runner call.",
+      "intro": "Use <strong>Your settings › Security › Nessie MCP</strong> to review a program’s access and add your current team. <strong>All my teams</strong> includes teams you join later. Use <code>nessie_team_list</code> to see connected teams and <code>nessie_team_target</code> to look up a team.",
       "scopeHeader": "Scope",
       "reachesHeader": "Reaches",
       "rows": {
@@ -385,14 +402,14 @@
     },
     "revoking": {
       "heading": "Seeing and revoking what is paired",
-      "list": "A person’s own paired agents are listed at <code>/settings/security</code>, with a label and a revoke control for each. An owner or organisation admin sees every credential in the organisation at <code>/admin/security?tab=programs</code> — what each is called, what it may do, whether it is live, and whose account it borrows — and can revoke any of them. The personal list stays self-only: a list of live credentials is a list of footholds, not general reading.",
+      "list": "Open <strong>Your settings › Security › Nessie MCP</strong> to view and revoke your own connections. Organisation owners and admins can view and revoke organisation connections in <strong>Admin › Security › Nessie MCP</strong>.",
       "audit": "Writes made through a credential are attributed to the borrowing human and carry the credential’s id in the audit metadata, so the log can tell a person’s own edit from one their agent made for them."
     },
     "gaps": {
       "heading": "What is not available yet",
       "intro": "Being explicit, because the gap between a protocol’s capabilities and a given server’s is where documentation usually lies:",
       "items": [
-        "Chat, channels, runs and agent management are not exposed over MCP.",
+        "Use Nessie itself to manage channels and their settings.",
         "A program prepares a newsletter and a person sends it: nothing sends, schedules or deletes a campaign, and the email itself is written in the designer.",
         "Linking and merging contacts, CRM schema changes, imports and channel setup stay with a person in the browser.",
         "The connecting switch is an organisation-level setting. Team-level and personal overrides are not something a team or a person can set today."

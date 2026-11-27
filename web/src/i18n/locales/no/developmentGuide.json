@@ -1,15 +1,15 @@
 {
   "purpose": {
     "title": "Hva det er til for",
-    "text": "Programvarearbeid i Nessie kjører på maskiner du kobler til. En agent – vanligvis en du kaller CTO – skriver og organiserer saker på en prosjekttavle, plukker dem opp når du tildeler dem, og gjør arbeidet på en av maskinene dine med Claude Code, Codex eller et annet program installert der. Du følger med på hver kodeøkt etter hvert som den skjer, og svarer på det den spør om, fra nettleseren eller telefonen din."
+    "text": "Programvarearbeid i Nessie kjører på datamaskiner du kobler til. En agent du gir CTO-rollen, kan organisere saker på en prosjekttavle, ta tildelt arbeid og starte en kodeassistent på en datamaskin den kan bruke. Åpne en rapportert økt fra nettleseren eller telefonen for å følge arbeidet og svare på forespørsler du har tillatelse til å håndtere."
   },
   "where": {
     "title": "Slik finner du det",
     "items": [
       "<strong>CTO-agenten:</strong> åpne den fra <strong>Agenter</strong>, eller snakk med den i en prosjektkanal den er i.",
       "<strong>Arbeidsflyter for saker:</strong> åpne prosjektets tavle, og deretter <strong>Konfigurer → Tavleinnstillinger… → Sett opp med Project Manager</strong>.",
-      "<strong>Kodeøkter:</strong> <strong>Dev</strong>, under Prosjekter i sidemenyen. Den samme økt-siden åpnes fra <strong>Admin › Maskiner</strong> → en maskin → <strong>Økter</strong> → <strong>Følg med</strong>.",
-      "<strong>Start en Codex-økt selv:</strong> <strong>Dev</strong> → en maskin under <strong>Maskiner</strong> → <strong>Ny økt</strong>. Bare personen som koblet til maskinen, ser den.",
+      "<strong>Kodeøkter:</strong> <strong>Admin → Maskiner</strong> → velg datamaskinen → <strong>Økter</strong> → åpne økten.",
+      "<strong>Start en Codex-økt selv:</strong> Hvis du ser <strong>Dev</strong> i hovedsidemenyen, velger du datamaskinen din under <strong>Maskiner</strong> og trykker på <strong>Ny økt</strong>. Denne handlingen er for personen som koblet til datamaskinen.",
       "<strong>Hvem som kan bruke en maskin:</strong> <strong>Admin › Maskiner</strong> → maskinen → <strong>Agenter</strong> og <strong>Personer</strong>. Et prosjekt lister sine maskiner under <strong>Innstillinger › Maskiner</strong>."
     ]
   },
@@ -21,6 +21,11 @@
       "I Nessie Computer på den maskinen åpner du <strong>Tilgang</strong> og legger til prosjektets mappe under <strong>Mapper</strong>. Claude Code, Codex og T3 Code kan kjøre med én gang; alle andre programmer spør deg på maskinen først.",
       "Ha et prosjekt med en tavle for arbeidet. Alle medlemmer av prosjektet kan endre tavleinnstillingene."
     ]
+  },
+  "repositories": {
+    "title": "Bruk et Git-repositorium",
+    "checkout": "Klon repositoriet på datamaskinen der kodeassistenten skal kjøre. I Nessie Computer åpner du <strong>Tilgang → Mapper</strong> og legger til utsjekkingen eller en mappe som inneholder den. Hvis oppgaven innebærer å pushe en gren eller åpne en pull request, kontrollerer du at datamaskinkontoen kan bruke Git-fjernlageret, og at GitHub-kontoen har nødvendig tilgang til repositoriet.",
+    "issues": "Hvis du vil hente GitHub-saker inn på en Nessie-tavle, kobler du repositoriet til under <strong>Tavleinnstillinger… → Tilkoblede kilder</strong>. Velg <strong>Kun lesing</strong> for å følge saker, eller <strong>Lesing og skriving</strong> for å sende støttede endringer tilbake. <boardSources>Koble GitHub til en tavle</boardSources> forklarer konto- og tilgangsoppsettet."
   },
   "cto": {
     "title": "Sett opp CTO-agenten",
@@ -40,36 +45,36 @@
       "Åpne tavlen, deretter <strong>Konfigurer → Tavleinnstillinger…</strong>, og trykk på <strong>Sett opp med Project Manager</strong>.",
       "Fortell Project Manager hva som skal skje – for eksempel «Når en sak tildeles CTO, bygg den på en maskin, åpne en pull request og flytt saken til Gjennomgang.» Den setter opp arbeidsflyten og leser den tilbake til deg.",
       "Tildel en sak til CTO-en, eller flytt den inn i en kolonne arbeidsflyten plukker opp fra. Arbeidet starter der og da: kolonnen viser <strong>Agentarbeidsflyt: CTO</strong>, og saken viser agenten, tilstanden og når den startet.",
-      "Agenten åpner en kodeøkt på en av maskinene den har lov til å bruke. Den vises i <strong>Dev</strong> med én gang."
+      "Når agenten åpner en kodeøkt, ser du etter den under <strong>Admin → Maskiner</strong> → datamaskinen → <strong>Økter</strong>."
     ],
     "rules": "Nytt arbeid starter bare når en person tildeler en sak eller flytter den inn i en plukkekolonne. Saker en agent oppretter eller flytter selv, starter ikke arbeid, så en plan CTO-en skriver, venter på deg. Når saken flyttes til Ferdig – eller sluttkolonnen arbeidsflyten nevner – avsluttes arbeidet. Du kan også sette opp en arbeidsflyt fra agentens side: <strong>Tidsplan → Ny utløser → Sakendring</strong>.",
-    "computers": "Hver kjøring tilbys hver tilgjengelig maskin agenten har lov til å bruke. Hvis ingen er på nett, kan agenten velge en annen eller sjekke igjen senere, slik arbeidsflyten sier. I din egen samtale med CTO-en kan du også bare be den gjøre noe på en av maskinene dens; ingen sak trengs."
+    "computers": "For en bestemt maskin eller utsjekking nevner du begge i saken eller i samtalen med CTO-en. Velg en datamaskin som er på nett, er tilgjengelig for agenten og har utsjekkingen i de tillatte mappene. Hvis den er frakoblet, venter du på at den kobler seg til igjen, eller bruker en annen datamaskin med tilgang til samme repositorium."
   },
   "dev": {
-    "title": "Følg med og svar i Dev",
-    "intro": "<strong>Dev</strong> lister kodearbeidet på hver maskin du kan nå: arbeid agenter startet, og arbeid du startet selv. Åpne en økt for å se samtalen, og for et rent kommandovindu, dets levende skjerm.",
-    "first": "Inntil en maskin er koblet til, viser Dev én skjerm som sier det, med en knapp til <strong>Admin › Maskiner</strong>. Der installerer du Nessie Computer og legger til maskinen din.",
-    "sections": "Listen har fire deler. <strong>Maskiner</strong> viser hver maskin og hvor mye av arbeidet ditt som er på den; åpne en for avlesningene og, på dine egne maskiner, grensene for Claude Code og Codex. <strong>Aktive økter</strong> er det som kjører, med alt som trenger deg først. <strong>Inaktive økter</strong> og <strong>Avsluttede økter</strong> starter lukket.",
-    "rollout": "Dev når team i etapper. Hvis du ikke ser den i sidemenyen ennå, åpner du <strong>Admin › Maskiner</strong>, velger maskinen, og deretter <strong>Økter → Følg med</strong>: det er samme side, med de samme knappene."
+    "title": "Finn en økt og se resultatene",
+    "intro": "I <strong>Admin → Maskiner</strong> åpner du <strong>Datamaskinøkter</strong> for å se på tvers av datamaskiner, eller velger en datamaskin og åpner fanen <strong>Økter</strong>. Åpne din egen økt eller en som er delt med deg for å lese meldingene og de rapporterte verktøyresultatene, eller se direkteskjermen for en terminaløkt.",
+    "first": "Hvis du har tilgang til <strong>Dev</strong>-forhåndsvisningen, kan du også finne økter der. Hvis du vil begrense listen til én maskin, velger du den under <strong>Maskiner</strong> og åpner <strong>Datamaskinøkter</strong>.",
+    "sections": "Bruk <strong>Alle</strong> for å se rapporterte økter etter kilde, eller velg <strong>Codex</strong> eller <strong>Claude</strong> for å begrense listen. Bruk <strong>Last inn flere økter</strong> hvis det vises. Eldre samtaler kan mangle hvis datamaskinen ennå ikke har rapportert dem.",
+    "rollout": "Hvis <strong>T3</strong> sier at historikken ikke er tilgjengelig, har Nessie ingen autorisert T3-historikk å vise deg der. Bytt til <strong>Alle</strong> for å se andre rapporterte økter."
   },
   "start": {
     "title": "Start en Codex-økt selv",
-    "intro": "Du trenger ingen sak for å sette Codex i arbeid. Personen som koblet til en maskin, kan starte en Codex-økt på den fra Dev, og din personlige assistent starter den for deg.",
+    "intro": "Hvis du har Dev-forhåndsvisningen, kan du starte Codex på en datamaskin du har koblet til. Den personlige assistenten din sender startforespørselen til den datamaskinen.",
     "steps": [
-      "Åpne <strong>Dev</strong>, deretter maskinen under <strong>Maskiner</strong>.",
+      "Åpne <strong>Dev</strong> og velg maskinen med utsjekkingen under <strong>Maskiner</strong>.",
       "Trykk på <strong>Ny økt</strong> øverst på siden.",
       "Velg en <strong>Mappe</strong> – mappene du la til under <strong>Tilgang</strong> i Nessie Computer – og, hvis arbeidet ligger dypere inne i den, en <strong>Undermappe</strong> som <code>apps/web</code>.",
       "Beskriv oppgaven under <strong>Hva skal Codex gjøre?</strong> og trykk på <strong>Start</strong>.",
       "Dialogen viser <strong>Starter Codex på …</strong>, og åpner deretter økten. Send oppfølgingsspørsmål, trykk på <strong>Avbryt</strong> for å stoppe en runde, og <strong>Lukk</strong> for å avslutte økten, som for enhver annen økt."
     ],
-    "assistant": "Forespørselen din vises i samtalen med din personlige assistent som din egen melding, og assistenten svarer der. Assistenten trenger en tilgjengelig modell før den kan starte Codex; hvis den valgte lokale verten er frakoblet, åpner du assistentens Innstillinger → Modell for å reparere forbindelsen. Hvis den trenger godkjenningen din først, sier dialogen det og lenker til samtalen. Hvis Codex ikke startet, sier dialogen hvorfor, og assistenten forklarer det i samtalen.",
-    "before": "Din personlige assistent må være tillatt på maskinen: på maskinens side åpner du <strong>Agenter</strong> og slår den på. Hvis <strong>Ny økt</strong> mangler, sier siden hvorfor i stedet – for eksempel at maskinen er frakoblet eller pauset, eller at Codex ikke er satt opp på den. For en tidligere tilkoblet datamaskin åpner du Administrasjon → Datamaskiner og bekrefter at den er din hvis du blir bedt om det. Dette åpner for nye kodeøkter uten å gi tilgang til lagret historikk."
+    "assistant": "Velg modellen til den personlige assistenten under <strong>Innstillinger → Modell</strong>. Hvis modellen kjører på en lokal vert, kontrollerer du at verten er på nett. Startdialogen bruker Codex på den valgte datamaskinen. Hvis starten trenger godkjenning, eller Nessie ikke kan vite om Codex startet, velger du <strong>Åpne samtalen</strong> og kontrollerer assistentens svar før du starter på nytt.",
+    "before": "Tillat den personlige assistenten din på datamaskinen under <strong>Agenter</strong>. Hvis <strong>Ny økt</strong> ikke er tilgjengelig, følger du meldingen på datamaskinens side. Koble en frakoblet datamaskin til igjen, fortsett en satt på pause i Nessie Computer, eller legg til en tillatt mappe hvis den mangler. Hvis startforespørselen ikke nådde Nessie og dialogen tilbyr <strong>Prøv igjen</strong>, bruker du den for å prøve den samme forespørselen på nytt."
   },
   "answer": {
     "title": "Svar på det en økt spør om",
     "intro": "Kodeassistenter stopper og spør før de kjører en kommando, endrer filer, bruker et verktøy, trenger et svar eller trenger en nøkkel. Hvert spørsmål er et kort nederst i samtalen til økten.",
     "steps": [
-      "Åpne økten fra <strong>Aktive økter</strong>. Raden sier <strong>Trenger godkjenning</strong>, <strong>Har et spørsmål</strong> eller <strong>Ber om en hemmelighet</strong>.",
+      "Åpne økten merket <strong>Trenger godkjenning</strong>, <strong>Har et spørsmål</strong> eller <strong>Ber om en hemmelighet</strong>.",
       "Les kortet: den nøyaktige kommandoen og mappen, filene med <strong>Vis endringene</strong>, eller spørsmålet.",
       "Trykk på en av knappene assistenten tilbyr. Kortet sier når maskinen har godtatt svaret ditt.",
       "For å styre i stedet skriver du i meldingsfeltet og trykker på <strong>Send</strong>. Mens en godkjenning venter, står knappen <strong>Avslå og send</strong>: den avslår forespørselen og gir assistenten meldingen din som neste instruks."
@@ -153,7 +158,7 @@
   },
   "existing": {
     "title": "Claude Code- og Codex-økter som allerede er på maskinen din",
-    "text": "Nessie finner også Claude Code- og Codex-samtalene du startet selv på en tilkoblet maskin. De vises i Dev merket <strong>startet utenfor Nessie</strong>, vanligvis under Inaktiv, fordi maskinen ikke alltid kan si om de jobber. Agenter med tilgang til den maskinen kan lese dem og sende dem en melding.",
+    "text": "Når en tilkoblet datamaskin rapporterer en Claude Code- eller Codex-samtale du startet der, ser du etter den under datamaskinens <strong>Økter</strong>. Nessie merker den som <strong>startet utenfor Nessie</strong>. Den kan vises som inaktiv når datamaskinen ikke kan vite om assistenten arbeider.",
     "switch": "Bryteren står på maskinen: i Nessie Computer, <strong>Tilgang → Kodeassistenter → La agenter lese og sende meldinger til Claude Code- og Codex-samtalene dine</strong>. Å slå den av lar samtalene fortsette å kjøre.",
     "send": "Å sende til dem er eksperimentelt: <strong>Legg i kø for Codex</strong> legger meldingen din i Codex-køen, og <strong>Send til Claude</strong> når en Claude Code-økt som er satt opp til å motta meldinger fra Nessie. Nessie kan ikke bekrefte når noen av dem leser den. En forespørsel som venter i et slikt program, besvares i det programmet."
   },
@@ -166,7 +171,7 @@
       "Under <strong>Agenter</strong> slår du på hver agent som kan bruke den."
     ],
     "who": "Personer som kan bruke en maskin, kan starte en hvilken som helst agent som er tillatt på den, til eget arbeid. En <strong>Admin</strong> administrerer også dens agenter, deling og livssyklus. Deling med teamet eller et prosjekt lar også teamets administratorer administrere den. Å bruke en maskin åpner ingens andre samtaler på den.",
-    "drive": "Hver økt på en maskin kjører som personen som koblet den til. Den personen svarer på forespørslene, sender inn det som trengs, og lukker den. Personer en økt er delt med, kan lese samtalen og kortene, uten knapper."
+    "drive": "Hvis økthodet tilbyr <strong>Del</strong>, åpner du det, skriver inn seerens e-postadresse og velger <strong>Legg til seer</strong>. Seeren kan åpne økten fra <strong>Datamaskinøkter</strong> eller fra lenken. Seere kan følge resultatet og forespørslene. Personen som styrer økten, sender inndata og svarer på forespørsler."
   },
   "pause": {
     "title": "Sett på pause eller slå av en maskin",
@@ -200,7 +205,7 @@
       "<strong>Reglene ligger på maskinen.</strong> Mapper, programmer, nettsider og lokale apper settes i Nessie Computer og ingen andre steder. Nessie avgjør hvilke personer og agenter i teamet som kan bruke maskinen.",
       "<strong>Terminaler følges, de skrives ikke inn i.</strong> Et rent kommandovindu viser sin levende skjerm i Nessie; ingen kan skrive inn i det fra Nessie.",
       "<strong>Hvert team står alene.</strong> En maskin koblet til ett team vises aldri i et annet, heller ikke for samme person.",
-      "<strong>Å følge med starter ingenting.</strong> Å åpne en økt leser den bare. Bare personen som koblet til maskinen, kan trykke på <strong>Lukk</strong>."
+      "<strong>Å følge med starter ingenting.</strong> Åpne økten for å kontrollere statusen. Hvis datamaskinen ikke svarer, venter du på at den kobler seg til igjen før du sender inndata. Bruk <strong>Lukk</strong> hvis økten tilbyr det, og du vil avslutte økten."
     ],
     "more": "For hvordan Nessie Computer holder en maskin trygg, se <computers>Nessie Computer</computers>. For å installere den, se <setup>Sett opp Nessie Computer</setup>. For hele bildet, les <article>Programvareutvikling med Nessie</article>."
   },

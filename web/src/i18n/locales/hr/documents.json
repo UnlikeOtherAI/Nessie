@@ -31,6 +31,17 @@
         "<strong>Sortiraj</strong> slaže mapu po nazivu, datumu izmjene, datumu stvaranja, veličini ili vrsti. Traka na dnu broji što je u mapi i prikazuje koliko je pohrane vaše organizacije iskorišteno."
       ]
     },
+    "search": {
+      "title": "Pronađite dokument",
+      "steps": [
+        "Otvorite <strong>Pretraži</strong> na gornjoj traci i upišite najmanje dva znaka.",
+        "Odaberite <strong>Puni tekst</strong> da biste tražili unesene riječi ili <strong>Semantički</strong> da biste uključili podudaranja prema značenju gdje je dostupno.",
+        "Otvorite dokument iz rezultata <strong>Znanje</strong>. Pretraživanje koristi odabrani tim i vaš pristup."
+      ],
+      "after": [
+        "Ako prenesena datoteka nedostaje u rezultatima, desnom tipkom miša kliknite njezin redak i otvorite <strong>Informacije</strong>. <strong>Pretraživo</strong> prikazuje je li je Nessie indeksirao ili zašto nije mogla."
+      ]
+    },
     "places": {
       "title": "Nedavno, Podijeljeno sa mnom, Moji dokumenti, Tablice podataka, Agenti i prostori",
       "items": [
@@ -101,17 +112,23 @@
         "<strong>Word dokumenti.</strong> Prenesite .docx datoteku kako biste njezin tekst i osnovnu strukturu uvezli u Nessie dokument koji možete uređivati. Oblikovanje se može razlikovati. Izvorna datoteka ostaje dostupna za preuzimanje i nakon uređivanja dokumenta.",
         "<strong>Datoteke spreadsheeta.</strong> Učitana datoteka .xlsx, .csv ili .tsv postaje spreadsheet koji ovdje možete uređivati. Pogledajte <spreadsheets>Spreadsheeti</spreadsheets>.",
         "<strong>Tekstualne datoteke.</strong> Datoteke Markdown, HTML i obični tekst mogu se uređivati na mjestu pomoću <strong>Uredi Markdown</strong>, <strong>Uredi HTML</strong> ili <strong>Uredi tekstualnu datoteku</strong>.",
-        "<strong>Nova verzija datoteke.</strong> Odaberite <strong>Učitaj novu verziju…</strong> iz izbornika datoteke. Starije verzije ostaju u njezinoj povijesti.",
+        "<strong>Nova verzija datoteke.</strong> Ako uredite datoteku u drugoj aplikaciji, iz izbornika datoteke odaberite <strong>Učitaj novu verziju…</strong> i odaberite izmijenjenu datoteku. Njezina poveznica i povijest verzija ostaju uz nju.",
         "<strong>Arhive.</strong> Datoteka .zip ili druga arhiva prikazuje svoj sadržaj s <strong>Prikaži sadržaj arhive</strong>. <strong>Raspakiraj</strong> ih stavlja u novu mapu pokraj nje."
-      ],
-      "after": [
-        "Pretraga čita tekst onoga što učitate. <strong>Informacije</strong> datoteke kaže je li već <strong>Pretraživo</strong>, a kad nije, zašto — primjerice nacrt, slika bez teksta ili datoteka prevelika za čitanje."
+      ]
+    },
+    "saveAttachment": {
+      "title": "Spremite datoteku iz razgovora",
+      "steps": [
+        "Otvorite privitak u razgovoru i pritisnite <strong>Spremi u Dokumente</strong>.",
+        "Odaberite mapu u koju možete pisati. Spremljena datoteka preuzima pravila pristupa te mape, zato prije spremanja provjerite tko je može čitati."
       ]
     },
     "wireframes": {
       "title": "Wireframeovi",
       "text": [
-        "Wireframe je klikabilna skica web-stranice ili aplikacije: stranice između kojih se klikne, nacrtane kao <strong>Kartice</strong> ili <strong>Linije</strong>. Odaberite <strong>Novo</strong> → <strong>Wireframe</strong>, zatim pritisnite <strong>Uredi s agentom</strong> i recite što promijeniti; agent ga uređuje u razgovoru koji vidite samo vi, a svatko tko otvori wireframe vidi spremljen rezultat. <strong>Preuzmi .wf.zip</strong> ga izvozi, a učitavanjem te datoteke on se vraća kao uređivi wireframe."
+        "Odaberite <strong>Nova</strong> → <strong>Wireframe</strong> da biste skicirali web-mjesto ili aplikaciju. Slijedite poveznice u pretpregledu ili upotrijebite <strong>Datoteke</strong> za skok na stranicu. Promjena <strong>Stila wireframea</strong> na <strong>Kartice</strong> ili <strong>Linije</strong> mijenja ga za sve koji otvore wireframe.",
+        "Pritisnite <strong>Uredi s agentom</strong> i recite što treba promijeniti. Razgovor je privatan za vas. Spremljene izmjene pojavljuju se svima koji mogu otvoriti wireframe.",
+        "Da biste premjestili kopiju, odaberite <strong>Preuzmi .wf.zip</strong>. U odredišnoj mapi odaberite <strong>Nova</strong> → <strong>Učitaj…</strong> i odaberite paket. Uvezeni wireframe može se uređivati i sadrži zajedničke komponente."
       ]
     },
     "versions": {
@@ -165,6 +182,22 @@
         "<strong>Kopiraj poveznicu</strong> u izborniku dokumenta kopira njegovu adresu. <strong>Podijeli poveznicu</strong> na vrhu otvorenog dokumenta radi isto, a na telefonu otvara vlastiti izbornik za dijeljenje telefona. Primatelj se mora prijaviti i već imati pristup."
       ]
     },
+    "publicLinks": {
+      "title": "Podijelite dokument poveznicom",
+      "text": [
+        "Podijelite dokument ili datoteku s nekim tko nema račun Nessie. Možete podijeliti dokument tima ili projekta koji smijete otvoriti i uređivati ili dokument u vlasništvu u <strong>Moji dokumenti</strong>, ako tim dopušta dijeljenje poveznicom. Osjetljivi dokumenti i dokumenti privatni za agenta ne mogu se tako dijeliti."
+      ],
+      "steps": [
+        "Otvorite izbornik dokumenta u <strong>Dokumenti</strong> i odaberite <strong>Dijeljenje…</strong>.",
+        "Uključite <strong>Svatko s poveznicom može pregledavati</strong>.",
+        "Pritisnite <strong>Kopiraj</strong> i pošaljite poveznicu. Primatelj vidi pregled ili preuzimanje, ovisno o vrsti datoteke.",
+        "Da bi poveznica prestala raditi, vratite se na <strong>Dijeljenje…</strong> i isključite <strong>Svatko s poveznicom može pregledavati</strong>. Tko već ima poveznicu, više je ne može otvoriti."
+      ],
+      "after": [
+        "Poveznica može prikazivati kasnije verzije dokumenta. Prestaje se otvarati ako je dokument arhiviran, izbrisan ili označen kao osjetljiv. Premještanje dokumenta u drugi tim opoziva poveznicu.",
+        "Vlasnik ili administrator organizacije može otvoriti <strong>Sigurnost</strong> → <strong>Dijeljenje dokumenata</strong> u odabranom timu. Isključivanje dijeljenja poveznica ondje blokira postojeće poveznice dok je postavka isključena. Da biste trajno povukli određeni URL, odaberite <strong>Zaustavi dijeljenje</strong> za tu poveznicu. Ponovno dijeljenje dokumenta stvara novi URL."
+      ]
+    },
     "organise": {
       "title": "Preimenujte, premjestite i obrišite",
       "text": [
@@ -179,18 +212,29 @@
     "bulk": {
       "title": "Preuzmite, premjestite ili obrišite nekoliko odjednom",
       "steps": [
-        "Otvorite mapu i pritisnite <strong>Odaberi dokumente</strong>.",
+        "Otvorite stvarnu mapu i pritisnite <strong>Odaberi dokumente</strong>. Na telefonu provjerite njegov izbornik <strong>Više</strong>. Iz odjeljka <strong>Najnovije</strong> ili <strong>Podijeljeno sa mnom</strong> prvo prijeđite u mapu stavke.",
         "Označite stavke koje želite, ili <strong>Odaberi sve</strong>.",
         "Pritisnite <strong>Preuzmi ZIP</strong>, <strong>Premjesti u…</strong> ili <strong>Obriši</strong>."
       ],
       "after": [
-        "ZIP sadrži do 500 stavki i 60 MiB. Mape dolaze sa svime što u njima možete vidjeti. Dokumenti stižu kao Markdown ili HTML, spreadsheeti kao .xlsx, wireframeovi kao .wf.zip, a datoteke onakve kakve su učitane. Ako jedna stavka ne uspije premjestiti ili obrisati, ostale ostaju završene i ostatak možete ponoviti."
+        "Možete preuzeti stavke koje možete čitati. Za premještanje ili brisanje potreban je pristup za pisanje. Ako premještanje ili brisanje stavke ne uspije, nedovršene stavke možete ponovno pokušati iz iste mape.",
+        "ZIP sadrži do 500 stavki i 60 MiB. Uključuje sadržaj odabranih mapa koje možete čitati. Dokumenti dolaze kao Markdown ili HTML, proračunske tablice kao .xlsx, wireframei kao .wf.zip, a datoteke u izvornom formatu. Ako je odabir prevelik, preuzmite ga u manjim grupama."
       ]
     },
     "phone": {
       "title": "Na vašem telefonu",
       "text": [
         "Dokumenti rade jednako na telefonu. Mape se otvaraju jedna po jedna; <strong>Novo</strong> → <strong>Učitaj…</strong> dodaje fotografije i datoteke s telefona u mapu u kojoj ste, a <strong>Podijeli poveznicu</strong> šalje dokument kroz izbornik za dijeljenje telefona."
+      ]
+    },
+    "download": {
+      "title": "Preuzmite datoteku na svoj uređaj",
+      "steps": [
+        "Otvorite prenesenu datoteku iz <strong>Dokumenata</strong> ili projektovih <strong>Dokumenata</strong>, zatim pritisnite <strong>Preuzmi</strong>. Možete odabrati i <strong>Preuzmi</strong> iz izbornika retka datoteke.",
+        "U aplikaciji za Android odaberite odredišnu mapu. U aplikaciji za iPhone ili iPad odaberite <strong>Spremi u Datoteke</strong> na listu dijeljenja. U pregledniku datoteka prolazi kroz preuzimanja preglednika."
+      ],
+      "after": [
+        "Ako aplikacija traži ažuriranje za preuzimanja, instalirajte ažuriranje ili otvorite Nessie u pregledniku. Za datoteke veće od 64 MiB upotrijebite preglednik."
       ]
     },
     "project": {
@@ -280,21 +324,6 @@
         "Nepokrenuti nacrt istraživanja je privatan. Objavljivanje na research.deepwater.live zadano je isključeno; uključivanjem završeno izvješće postaje javno.",
         "U detaljima izvještaja Disertacija odabire iscrpna poglavlja s opširnijom obradom i provjerom dokaza. Može potrajati dulje, bez određene duljine. Dubina istraživanja ostaje neovisna. Samo sažetak preskače završni izvještaj, uključujući disertaciju. Prepusti izbor DeepWateru vraća obje postavke detalja planeru."
       ]
-    },
-    "publicLinks": {
-      "text": [
-        "Podijelite dokument ili datoteku s nekim tko nema račun Nessie. Možete podijeliti dokument tima ili projekta koji smijete otvoriti i uređivati ili dokument u vlasništvu u <strong>Moji dokumenti</strong>, ako tim dopušta dijeljenje poveznicom. Osjetljivi dokumenti i dokumenti privatni za agenta ne mogu se tako dijeliti."
-      ],
-      "steps": [
-        "Otvorite izbornik dokumenta u <strong>Dokumenti</strong> i odaberite <strong>Dijeljenje…</strong>.",
-        "Uključite <strong>Svatko s poveznicom može pregledavati</strong>.",
-        "Pritisnite <strong>Kopiraj</strong> i pošaljite poveznicu. Primatelj vidi pregled ili preuzimanje, ovisno o vrsti datoteke.",
-        "Da bi poveznica prestala raditi, vratite se na <strong>Dijeljenje…</strong> i isključite <strong>Svatko s poveznicom može pregledavati</strong>. Tko već ima poveznicu, više je ne može otvoriti."
-      ],
-      "after": [
-        "Vlasnik ili administrator organizacije može otvoriti <strong>Sigurnost</strong> › <strong>Dijeljenje dokumenata</strong> da odredi je li dijeljenje poveznicom dopušteno i upotrijebiti <strong>Zaustavi dijeljenje</strong> uz poveznicu u odabranom timu."
-      ],
-      "title": "Podijelite dokument poveznicom"
     }
   },
   "figures": {

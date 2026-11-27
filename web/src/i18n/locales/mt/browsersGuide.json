@@ -2,7 +2,14 @@
   "intro": "Meta aġent juża browser — biex jagħmel prenotazzjoni, jordna, jippubblika jew ifittex xi ħaġa fuq websajt — tista’ tara kull pass mill-konversazzjoni, iżomm il-browser f’tieqa waħda tiegħu filwaqt li tagħmel xi ħaġa oħra, u tieħu kontroll fi kwalunkwe mument. L-aġent jistenna waqt li int ikollok il-kontroll u jkompli meta tagħtih lura.",
   "desktop": {
     "title": "Uża Kelpie fuq il-kompjuter tiegħek",
-    "text": "Ħalli Nessie miftuħa fuq il-Mac jew il-PC bil-Windows tiegħek u ibqa’ fil-kont tiegħek. Meta titlob lil aġent jibbrawżja fuq dak il-kompjuter, Kelpie jinfetaħ f’tieqa ta’ Nessie. Mit-telefon, ikteb isem il-kompjuter fil-messaġġ jew agħżlu mil-lista tal-browsers fil-konversazzjoni. Fuq Mac tista’ wkoll tiftaħ il-browser mill-menu tat-twieqi. Kelpie juża l-kont ta’ UnlikeOtherAI li użajt biex tidħol f’Nessie. Fil-menu tal-kont tal-app tad-desktop, l-għażla biex tiftaħ il-brawżer tinsab ħdejn id-dettatura. Fuq Mac, it-tnejn jinsabu wkoll taħt Nessie → Għodod."
+    "text": "Ħalli Nessie miftuħ u illoggjat fuq il-Mac jew il-PC Windows tiegħek biex tħalli lill-aġent juża Kelpie hemmhekk. Tista’ tibgħat it-talba minn apparat ieħor, inkluż it-telefon tiegħek. Fuq Mac, tista’ wkoll tiftaħ Kelpie minn Window → Open Browser. Fil-menu tal-kont tal-app tad-desktop, l-għażla biex tiftaħ il-brawżer tinsab ħdejn id-dettatura. Fuq Mac, it-tnejn jinsabu wkoll taħt Nessie → Għodod."
+  },
+  "computer": {
+    "steps": [
+      "Fil-kaxxa tal-messaġġ, iftaħ <strong>Agħżel browser</strong> u agħfas <strong>Uża</strong> ħdejn il-kompjuter tiegħek. Iċċekkja l-browser magħżul qabel tibgħat it-talba. L-għażla tapplika għall-messaġġi li tibgħat f’dik il-konverżazzjoni.",
+      "Jekk il-kompjuter tiegħek nieqes, offline jew ħareġ mid-dħul, iftaħ Nessie jew Kelpie fuqu u idħol bl-istess kont ta’ UnlikeOtherAI. Iftaħ il-picker mill-ġdid biex tiċċekkja jekk il-kompjuter hux disponibbli. L-aġent jeħtieġ mudell tat-test lest fuq dak il-kompjuter biex jiġbed l-informazzjoni bl-AI lokali.",
+      "Biex tibdel il-kompjuters, iftaħ mill-ġdid il-picker u agħżel ieħor. <strong>Neħħi l-għażla tal-browser</strong> tneħħi l-għażla għall-messaġġi futuri. Uża <strong>Attività f’din il-konverżazzjoni</strong> biex tiċċekkja xogħol tal-browser jew agħfas <strong>Waqqaf</strong> waqt li jkun qed jaħdem."
+    ]
   },
   "where": {
     "title": "Fejn issibu",
@@ -62,6 +69,21 @@
     ],
     "alt": "It-tieqa tal-browser b’“Int għandek il-kontroll” u buttuna Erġa’ tagħti lura lil Ada, kontorn aħdar madwar it-tieqa, u siġġu 12A magħżul fuq il-paġna tal-linja tal-ajru.",
     "someone": "Jekk il-linja tgħid <strong>Persuna oħra għandha l-kontroll</strong>, persuna oħra qed tuża l-browser. <strong>Ħu l-kontroll</strong> jibqa’ griż sakemm jagħtih lura."
+  },
+  "recovery": {
+    "title": "Irkupra l-kontrolli jekk tonqos il-konnessjoni",
+    "items": [
+      "Jekk il-konnessjoni tal-kontroll tieqaf, agħfas <strong>Erġa’ kkonnettja</strong>. Iċċekkja l-paġna qabel terġa’ tipprova l-aħħar klikk jew test. Nessie ma terġax iddoqqha.",
+      "Jekk il-kontroll skada, agħfas <strong>Ħu l-kontroll</strong> mill-ġdid. Jekk tieqa oħra tiegħek għandha l-kontroll, agħfas <strong>Ħu l-kontroll hawn</strong> biex tmexxih."
+    ]
+  },
+  "handoff": {
+    "title": "Idħol meta l-aġent jgħaddilek il-browser",
+    "steps": [
+      "Fuq il-karta tad-dħul tal-aġent fiċ-chat, agħżel <strong>Iftaħ il-kompjuter</strong>. Il-<strong>Browser</strong> tal-aġent jinfetaħ u jelenka s-siti li jeħtieġu li tidħol fihom.",
+      "Idħol f’kull sit muri. Daħħal il-passwords u l-kodiċijiet direttament fil-paġna.",
+      "Agħżel il-buttuna <strong>Erġa’ għaddi lil</strong> bl-isem tal-aġent tiegħek. Dan iwieġeb il-karta biex l-aġent ikun jista’ jkompli."
+    ]
   },
   "signIn": {
     "title": "Dħul u passwords",

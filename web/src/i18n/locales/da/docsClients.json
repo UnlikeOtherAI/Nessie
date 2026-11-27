@@ -175,7 +175,7 @@
     "steps": [
       "Åbn <strong>Indbakke</strong> › <strong>Ikke tildelt</strong> for at se, hvad ingen har taget, eller <strong>Mine</strong> for dine egne. Brug <strong>Vis</strong> til at sortere efter <strong>Ventet længst</strong>.",
       "Åbn en samtale. Kundens oplysninger står ved siden af: deres post, deres andre kanaler og deres mails og numre.",
-      "Tryk på knappen for ansvarlig, og vælg <strong>Tildel til mig</strong>, så teamet ved, at den er din.",
+      "Hvis du overtager en team­samtale uden en ansvarlig, skal du åbne menuen for ansvarlig og vælge <strong>Tildel til mig</strong>.",
       "Skriv i feltet under <strong>Svar</strong>, og tryk på <strong>Send</strong>. Skriv / for at indsætte et gemt svar. På mail skriver <strong>Udkast med AI</strong> en første version, som du kan redigere.",
       "Skift til <strong>Note</strong> for at efterlade noget, kun dit team ser, og tryk på <strong>Tilføj note</strong>.",
       "Når den er færdig, trykker du på <strong>Afslut</strong>. Venter du på kunden, vælger du <strong>Venter på kunde</strong> fra pilen ved siden af."
@@ -192,7 +192,7 @@
     "title": "Arbejd med agenten på en samtale",
     "text": [
       "En linje over svarfeltet siger, hvad kanalens agent laver: svarer automatisk, udkaster svar til godkendelse, eller venter, til den bliver bedt om det. Når agenten er usikker, siger den det der — <em>bedt om hjælp</em> — og samtalen dukker op i indbakken.",
-      "Tryk på <strong>Overtag</strong> for at svare selv; agenten holder op med at svare i den samtale. Tryk på <strong>Genoptag automatiske svar</strong> for at give den tilbage, eller <strong>Genoptag udkast</strong> på mail. Et udkast, der venter på dig, har <strong>Gennemgå</strong>. <strong>Agentaktivitet</strong> viser alt, agenten har gjort på kanalen."
+      "Tryk på <strong>Overtag</strong> for selv at svare og sætte agenten på pause i den samtale. Tryk på <strong>Genoptag autosvar</strong> for at give den tilbage, eller på <strong>Genoptag kladde</strong> i mail. En kladde, der venter på dig, har <strong>Gennemgang</strong>."
     ]
   },
   "records": {
@@ -340,6 +340,29 @@
       "Facebook, Instagram og WhatsApp tillader kun et svar inden for 24 timer efter kundens seneste besked. Svarfeltet fortæller dig, når vinduet er lukket.",
       "Under <strong>Indbakke</strong> › <strong>Konti</strong> vises dine personlige kanaler ved siden af teamkanalerne, markeret med <strong>Kun dig</strong>. Åbn menuen for en personlig postkasse og vælg <strong>Åbn postkasseindstillinger</strong> for at administrere den.",
       "I postkasseindstillingerne kan du give en bestemt agent adgang, overføre ejerskabet til en anden person eller dele postkassen med dit team. Se <share>Del en kanal med dit team</share>. En ny Gmail-ejer skal logge ind."
+    ]
+  },
+  "assignment": {
+    "title": "Tildel en samtale",
+    "steps": [
+      "Åbn <strong>Kunder</strong> › <strong>Indbakke</strong> › <strong>Uden ansvarlig</strong>, og vælg en teamsamtale.",
+      "Åbn menuen <strong>Ansvarlig</strong> over beskederne, og vælg <strong>Tildel til mig</strong>. Hvis agenten svarer, og du ser <strong>Overtag</strong>, skal du bruge den kontrol til at tage samtalen og sætte agenten på pause.",
+      "Hvis du vil give samtalen til en anden, åbner en kanaladministrator den samme menu og vælger en person, der kan svare. Vælg <strong>Uden ansvarlig</strong> for at sende den tilbage til køen."
+    ],
+    "after": [
+      "Brug <strong>Mine</strong> for at finde samtaler, der er tildelt til dig. Tildelingen registrerer, hvem der håndterer samtalen. Kanalen bestemmer stadig, hvem der kan læse og svare.",
+      "På en personlig kanal træder <strong>Kun dig</strong> i stedet for menuen for ansvarlig. Hvis en tildeling ikke gemmes, skal du opdatere siden for at se, hvem der har samtalen, og derefter prøve igen."
+    ]
+  },
+  "activity": {
+    "title": "Gennemgå agentaktivitet på en kanal",
+    "steps": [
+      "Åbn kanalens indstillinger fra <strong>Admin</strong> › <strong>Kunder</strong> › <strong>Kanaler</strong>, og vælg <strong>Åbn agentaktivitet</strong>.",
+      "Under <strong>Agentaktivitet</strong> skal du åbne en række for at læse arbejdet og gennemgå eventuel godkendelse, der vises dér. Brug <strong>Næste side</strong> for at finde ældre arbejde.",
+      "Vælg <strong>Tilbage til agentaktivitet</strong> for at vende tilbage til den samme historikside. Hvis du vil skrive til kunden, skal du åbne samtalen i <strong>Indbakke</strong>."
+    ],
+    "after": [
+      "Personer med adgang til at læse aktivitet kan åbne den uden kontrollerne til at administrere agenter. Aktivitetshistorikken har ingen beskededitor."
     ]
   }
 }

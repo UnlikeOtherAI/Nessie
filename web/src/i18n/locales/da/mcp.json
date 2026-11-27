@@ -11,6 +11,23 @@
       "<strong>Indgående.</strong> Nessie er også en MCP-<em>server</em>. En agent, der kører et andet sted — Claude Code eller Codex på en udviklers maskine — kan kalde ind i dine tavler og dokumenter. Det endpoint er <code>POST /mcp</code>, bevidst uden for <code>/api</code>, så de to modsatte betydninger ikke står ét stisegment fra hinanden."
     ]
   },
+  "connectService": {
+    "title": "Forbind en tjeneste i Apps",
+    "steps": [
+      "Åbn <strong>Apps › Offentlig butik</strong>, og søg efter tjenesten. Hvis en udbyder, du stoler på, har leveret en ekstern MCP-adresse, skal du vælge <strong>Tilføj en brugerdefineret app</strong>, indsætte HTTPS-URL'en i <strong>Appadresse</strong> og vælge <strong>Tilføj app</strong>.",
+      "På appens opslag skal du vælge <strong>Forbind til dig</strong> for at bruge den i dine egne samtaler. Hvis appen tilbyder <strong>Forbind til et projekt eller en kanal</strong>, skal du vælge det for at opsætte en forbindelse til det pågældende projekt eller den kanal.",
+      "Gennemgå forbindelsen, og gennemfør udbyderens login. Hvis appen beder om en nøgle, skal du vælge <strong>Tilføj nøglen</strong> og indtaste den i <strong>API-nøgle eller token</strong>. Nessie gemmer den krypteret og viser den ikke igen.",
+      "For en projekt- eller kanalforbindelse skal du bruge <strong>Agenter med adgang</strong> til at vælge, hvilke agenter der må bruge den."
+    ]
+  },
+  "reconnectService": {
+    "title": "Reparer eller afbryd en tjeneste",
+    "items": [
+      "Hvis udbyderens vindue blev blokeret, skal du vælge <strong>Åbn login ↗</strong> i forbindelsesdialogen. Log ind med den konto, du ville forbinde.",
+      "Hvis forbindelsen siger <strong>Skal forbindes igen</strong>, skal du åbne den på appsiden og vælge <strong>Forbind igen</strong>. Gennemfør udbyderens login, eller angiv en ny nøgle, hvis du bliver bedt om det.",
+      "Hvis du vil stoppe fremtidig brug af kontoen gennem appen, skal du åbne forbindelsen og vælge <strong>Afbryd</strong>."
+    ]
+  },
   "outbound": {
     "heading": "Forbind en MCP-server til Nessie",
     "objects": {
@@ -20,7 +37,7 @@
         "En <strong>katalogpost</strong> er definitionen af en server — dens navn, dens transport, hvordan den godkender sig. Den skrives én gang og kan deles.",
         "En <strong>instans</strong> er den post installeret på ét omfang med de legitimationer, der når den. Installeres den samme post for to forskellige teams, giver det to instanser."
       ],
-      "appStore": "De fleste rører aldrig nogen af dem direkte. Indgangen i admin er app-butikken på <code>/admin/apps</code>: den browser det samme katalog med forbindelsesdetaljerne skjult, og <code>Connect</code> på en liste opretter en instans. Operatører, der vil have de rå objekter, bruger <code>/api/mcp/catalog</code> og <code>/api/mcp/instances</code>.",
+      "appStore": "Åbn <strong>Apps</strong> for at finde et opslag og administrere dets forbindelser. Operatører kan læse de underliggende poster og instanser på <code>/api/mcp/catalog</code> og <code>/api/mcp/instances</code>.",
       "discovery": "Hvis en server endnu ikke er i kataloget, tager <code>POST /api/mcp/discover</code> en URL og læser tilbage, hvad serveren siger om sig selv, og <code>POST /api/mcp/library/import</code> henter en post fra det offentlige serverbibliotek. En forbindelse ved første kørsel kan også oprettes direkte fra en URL med <code>POST /api/apps/custom</code>."
     },
     "transports": {
@@ -65,77 +82,6 @@
         "<strong>Politikporte</strong> kommer fra politikregler på parret <code>tool</code>/<code>invoke</code>. En regel, der tillader et kald, kan have <code>requiresApproval</code>, og uden en verificeret godkendelse returnerer evalueringen <code>APPROVAL_REQUIRED</code> i stedet for at køre. Regler evalueres afslag-først og sorteres efter omfang."
       ],
       "gap": "Hvilken admin-skærm der skriver en <code>requiresApproval</code>-politikregel for et værktøj — datamodellen og håndhævelsen er begge på plads, men vi kunne ikke bekræfte den skærm, der skriver en sådan regel."
-    }
-  },
-  "inbound": {
-    "heading": "Forbind en ekstern agent til Nessie",
-    "intro": "Den anden retning. Nessie kører en MCP-server selv på <code>POST /mcp</code>, over streamable HTTP, og den er tilstandsløs: hvert kald bærer sin egen legitimation og løser sin egen aktør, så der er ingen session at fastgøre en klient til én replika. ChatGPT, Claude, Claude Code, Codex eller en agent på nogens laptop kan arbejde på dine tavler, dokumenter og kunder inde fra det værktøj, personen allerede bruger. Trin for trin for hver app står i <connect>Forbind ChatGPT, Claude og andre AI-apps</connect>.",
-    "credential": {
-      "heading": "Hvad en parret legitimation faktisk er",
-      "intro": "Det er den del, der skal være rigtig, for den oplagte mentale model — en API-nøgle med tilladelser påsat — er den forkerte.",
-      "notIdentity": "<strong>En parret legitimation er aldrig en identitet.</strong> Den navngiver et menneske, og hvert værktøjskald kører som det menneske, mod de samme servicefunktioner, HTTP-ruterne kalder. En agent kan derfor ikke nå noget, personen, der lånte den, ikke kunne nå ved at klikke. Omfang indsnævrer kun den rækkevidde; der findes intet omfang, der udvider den.",
-      "liveness": "Aktivitet læses igen ved hvert eneste kald, aldrig stolet på fra tokenet: tilbagekaldelse, udløb, brugerens tokenversion, deres organisationsmedlemskab og deres nuværende rolle. En degradering, en deaktivering eller et »log mig ud overalt« rammer agentens næste kald i stedet for ved legitimationens udløb.",
-      "token": "Tokenet er uigennemsigtigt, præfikset <code>nag1_</code>, og gemmes kun som en SHA-256-hash. En forbindelse, der fornyes, varer, indtil den tilbagekaldes, eller indtil den har været 90 dage ubrugt; en forbindelse, der ikke fornyes, varer, indtil godkenderens login slutter. Det afvises med en specifik <code>403</code> på enhver rute ud over MCP-endpointet — at fremlægge det andre steder er ikke en delvis succes, man skal prøve igen, og det er det, der forhindrer, at »jeg lånte en agent mine tavler« betyder »jeg lånte den min konto«."
-    },
-    "connect": {
-      "heading": "To måder at forbinde på",
-      "browser": "En app, der kan åbne en browser — ChatGPT, Claude, Claude Code, Codex — bruger MCP-autorisationsprofilen: OAuth 2.1 med PKCE (S256), dynamisk klientregistrering på <code>POST /mcp/oauth/register</code>, fornyelsestokens og resource indicators. Appen sender personen til <code>/settings/security</code>, de vælger, hvad den må, og hvilke af deres teams den når, og browseren vender tilbage til appen med en kode. Dens adgangstoken varer en time, og hvert fornyelsestoken virker kun én gang; forbindelsen varer, indtil den tilbagekaldes, eller indtil den har været 90 dage ubrugt.",
-      "device": "En kommandolinjeagent styrer ingen browser og kan ikke hoste en callback-URL, så den parrer i stedet med device authorization grant (RFC 8628).",
-      "steps": [
-        "Agenten kalder <code>POST /mcp/auth/device</code> med et <code>clientName</code> og de <code>scopes</code>, den vil have. Den får en <code>device_code</code>, en kort <code>user_code</code>, en <code>verification_uri</code> og en <code>verification_uri_complete</code> med koden allerede i query'en, plus poll-<code>interval</code> og en <code>expires_in</code>. Den udskriver URI'en.",
-        "En person åbner den URI, mens de er logget ind, på <code>/settings/security</code>. De ser, hvilken agent der spørger, på hvis konto den vil arbejde, til hvornår, og præcis hvad den vil kunne gøre — og vælger <strong>Tillad</strong> eller <strong>Tillad ikke</strong>.",
-        "Agenten poller <code>POST /mcp/auth/token</code> med <code>deviceCode</code> og respekterer <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> og <code>access_denied</code>. Ved succes modtager den <code>{ access_token, token_type, scope, expires_at }</code>. En agent, der startede med <code>\"refresh\": true</code>, modtager også <code>refresh_token</code> og <code>expires_in</code>, fornyer på samme rute og bevarer sin forbindelse, så længe den bruges."
-      ],
-      "humanStep": "Uanset hvad er der et menneskeligt trin, for legitimationen arver en persons rettigheder, så en person skal vælge at låne dem. Intet her skaber adgang fra ingenting. Forbindelse kan også slås helt fra for en hel organisation på <code>/admin/security?tab=programs</code>, og det svar kontrolleres, når nogen tillader en forbindelse, ikke når en agent starter en."
-    },
-    "discovery": {
-      "heading": "Opdagelse",
-      "chain": "Et uautentificeret <code>POST /mcp</code> svarer <code>401</code> med en <code>WWW-Authenticate</code>-header, der peger på <code>/.well-known/oauth-protected-resource</code> (RFC 9728), som navngiver denne oprindelse som autorisationsserver; dens metadata på <code>/.well-known/oauth-authorization-server</code> (RFC 8414) navngiver registrerings-, autorisations-, token- og tilbagekaldelsesendpoints. Den kæde er alt, en klient behøver, når den har adressen. For at finde adressen ud fra et domæne læser en agent <code>/.well-known/ai-catalog.json</code>, som navngiver Server Card på <code>/mcp/server-card</code> (MCP Server Cards, SEP-2127). Device-grantens endpoints står i dokumentet for beskyttet ressource under <code>x-nessie-device-authorization</code>.",
-      "alias": "En udrulning kan også svare på en anden, kortere adresse: Nessie Clouds <code>https://nessie.works/mcp</code> proxies til API'et, og en klient, der kom ind på den måde, får den adresse tilbage som ressource, mens login forbliver på API'et. En redirect ville ikke virke, for en klient afviser metadata, der navngiver en anden adresse end den, den fik. Operatøren lister disse oprindelser i <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
-    },
-    "scopes": {
-      "heading": "Omfang og værktøjer",
-      "intro": "Tilføj et team under Indstillinger → Sikkerhed → Nessie MCP. Alle mine teams omfatter også teams, du senere bliver medlem af. <code>nessie_team_list</code> viser dine teams, og <code>nessie_team_target</code> giver adressen og <code>teamId</code> for det valgte team.",
-      "scopeHeader": "Omfang",
-      "reachesHeader": "Når",
-      "rows": {
-        "boardsRead": "Projekter, tavler og tickets, med deres kommentarer, filer, etiketter, typer og tjeklister",
-        "boardsWrite": "Oprettelse, redigering og flytning af tickets og alt, der hører til dem. Du kan også slette en sag i Nessie permanent.",
-        "documentsRead": "Vidensområder, dokumenter og spreadsheets. Bed om tabellerne i et projekt eller et celleområde i et regneark.",
-        "documentsWrite": "Udarbejdelse og redigering af dem og anmodning om at publicere et",
-        "clientsRead": "Kundeindbakken, kontakter, kontaktlister, nyhedsbreve og kontaktformularer",
-        "clientsWrite": "Noter, tage, tildele og lukke samtaler, kontaktlister og forberedelse af nyhedsbreve",
-        "clientsSend": "Alt, en kunde modtager: et svar, en første mail eller en sms. Sættes aldrig af, medmindre personen sætter det",
-        "websiteTools": "Sidens værktøjer på dit teams registrerede hjemmeside, betjent i en hostet browser, du må styre. Sættes aldrig af, medmindre personen sætter det",
-        "agentsRead": "De agenter, du kan se, hvordan hver er opsat, og hvilke underagenter den giver arbejde til",
-        "agentsWrite": "Oprettelse af agenter, ændring af deres instruktioner og modelniveau og tildeling af underagenter. Aldrig sat kryds, medmindre personen sætter det.",
-        "calendarRead": "Dit teams kalender, så langt hver person viser den, hvornår folk er ledige sammen, og dine egne arbejdstider og fravær",
-        "calendarWrite": "Dine egne arbejdstider, fravær og det, dit team ser af din kalender, og planlægning af et møde i din kalender, som inviterer dets gæster. Aldrig sat kryds, medmindre personen sætter det."
-      },
-      "missingScope": "Et kald uden det omfang, det behøver, kommer tilbage som et værktøjsresultat, der navngiver omfanget at spørge om, ikke som en transportfejl, så modellen kan rapportere noget nyttigt i stedet for at prøve igen mod en mur.",
-      "trackers": "Der findes ikke en særskilt familie af værktøjer til eksterne trackere. En tavle er en tavle, uanset om dens opgaver stammer fra Nessie eller spejles fra Linear, Jira, GitHub eller Trello, så ét værktøjssæt dækker begge, og hver opgave siger, hvilken den er. Det, der adskiller sig, er skrivning: en tavle, der spejler en skrivebeskyttet kilde, afviser en skrivning med ord og fortæller agenten, at det andet system ejer ticketet, og at et nyt forsøg ikke hjælper."
-    },
-    "publishing": {
-      "heading": "Publicering af et dokument er en godkendelse, aldrig et omfang",
-      "rule": "Agenter udarbejder; en person publicerer. Den regel håndhæves for Nessies egne agenter ved helt at afvise en agentaktør — men en parret legitimation løses som et <em>menneske</em>, så den afvisning kan ikke fange den. Porten skal være et andet sted.",
-      "approval": "Så <code>nessie_doc_publish</code> publicerer ikke. Den åbner en <code>knowledge.page.publish</code>-godkendelse — den samme, en Nessie-agent åbner — og returnerer <code>{ status: \"awaiting_approval\", approvalId }</code>. Polling returnerer den samme anmodning i stedet for at åbne en anden. Beslutningen træffes, som enhver anden publiceringsbeslutning i Nessie træffes: af en person, om det dokument, i det øjeblik det findes.",
-      "noScope": "<strong>Der er bevidst intet publiceringsomfang.</strong> Der var et — et flueben ved parring, der sagde, at denne agent må publicere — og det blev fjernet. Det afgjorde én gang og i ni dage et spørgsmål, produktet ellers stiller pr. dokument overalt, og det afgjorde det, før dokumentet fandtes, så personen, der satte fluebenet, ikke kunne vide, hvad de gik med til at publicere. <code>nessie_doc_publish</code> kræver <code>documents_write</code>, fordi at spørge ikke er gratis — det læser siden og lægger en beslutning foran nogen — men det omfang giver intet om publicering.",
-      "identities": "To identiteter registreres på anmodningen, og skelnen er bærende. <strong>Anmoderen er legitimationen</strong>, aldrig det menneske, den handler som. <strong>Den krævede godkender er det menneske</strong>, og kun dem må svare. Hvis anmodningen havde navngivet personen som anmoder, ville reglen, der stopper nogen i at godkende deres egen anmodning, diskvalificere den ene person, der har ret til at beslutte."
-    },
-    "revoking": {
-      "heading": "Se og tilbagekald det, der er parret",
-      "list": "En persons egne parrede agenter listes på <code>/settings/security</code>, med en etiket og en tilbagekaldelseskontrol for hver. En ejer eller organisationsadministrator ser hver legitimation i organisationen på <code>/admin/security?tab=programs</code> — hvad hver hedder, hvad den må, om den er aktiv, og hvis konto den låner — og kan tilbagekalde enhver af dem. Den personlige liste forbliver kun for en selv: en liste over aktive legitimationer er en liste over fodfæste, ikke almindelig læsning.",
-      "audit": "Skrivninger foretaget via en legitimation tilskrives det menneske, der låner den, og bærer legitimationens id i revisionsmetadata, så loggen kan skelne en persons egen redigering fra en, deres agent foretog for dem."
-    },
-    "gaps": {
-      "heading": "Hvad der ikke er tilgængeligt endnu",
-      "intro": "Eksplicit, for hullet mellem en protokols evner og en given servers er der, dokumentation normalt slår fejl:",
-      "items": [
-        "Chat, kanaler, kørsler og agentadministration eksponeres ikke over MCP.",
-        "Et program forbereder et nyhedsbrev, og en person sender det: intet sender, planlægger eller sletter en kampagne, og selve mailen skrives i designeren.",
-        "Sammenkædning og sammenlægning af kontakter, ændringer af CRM-skema, importer og kanalopsætning bliver hos en person i browseren.",
-        "Forbindelsesskiftet er en indstilling på organisationsniveau. Overstyringer på team- og personniveau kan et team eller en person ikke sætte i dag."
-      ]
     }
   },
   "officialConnectors": {
@@ -397,6 +343,77 @@
     "stripeApi": {
       "heading": "Stripe",
       "body": "Åbn Stripe under Apps, og tilføj en begrænset nøgle. Hvis du vil oprette en i Stripe, skal du åbne <strong>Developers → API keys → Create secret key</strong>, vælge <strong>Sharing with a third-party service</strong> og angive nøglens rettigheder. Nessie beder dig godkende hver ændring, også tilbagebetalinger. Med en nøgle til produktionsmiljøet kan Nessie kun læse, så brug en sandkassenøgle til ændringer."
+    }
+  },
+  "inbound": {
+    "heading": "Forbind en ekstern agent til Nessie",
+    "intro": "Den anden retning. Nessie kører en MCP-server selv på <code>POST /mcp</code>, over streamable HTTP, og den er tilstandsløs: hvert kald bærer sin egen legitimation og løser sin egen aktør, så der er ingen session at fastgøre en klient til én replika. ChatGPT, Claude, Claude Code, Codex eller en agent på nogens laptop kan arbejde på dine tavler, dokumenter og kunder inde fra det værktøj, personen allerede bruger. Trin for trin for hver app står i <connect>Forbind ChatGPT, Claude og andre AI-apps</connect>.",
+    "credential": {
+      "heading": "Hvad en parret legitimation faktisk er",
+      "intro": "Det er den del, der skal være rigtig, for den oplagte mentale model — en API-nøgle med tilladelser påsat — er den forkerte.",
+      "notIdentity": "<strong>En parret legitimation er aldrig en identitet.</strong> Den navngiver et menneske, og hvert værktøjskald kører som det menneske, mod de samme servicefunktioner, HTTP-ruterne kalder. En agent kan derfor ikke nå noget, personen, der lånte den, ikke kunne nå ved at klikke. Omfang indsnævrer kun den rækkevidde; der findes intet omfang, der udvider den.",
+      "liveness": "Aktivitet læses igen ved hvert eneste kald, aldrig stolet på fra tokenet: tilbagekaldelse, udløb, brugerens tokenversion, deres organisationsmedlemskab og deres nuværende rolle. En degradering, en deaktivering eller et »log mig ud overalt« rammer agentens næste kald i stedet for ved legitimationens udløb.",
+      "token": "Tokenet er uigennemsigtigt, præfikset <code>nag1_</code>, og gemmes kun som en SHA-256-hash. En forbindelse, der fornyes, varer, indtil den tilbagekaldes, eller indtil den har været 90 dage ubrugt; en forbindelse, der ikke fornyes, varer, indtil godkenderens login slutter. Det afvises med en specifik <code>403</code> på enhver rute ud over MCP-endpointet — at fremlægge det andre steder er ikke en delvis succes, man skal prøve igen, og det er det, der forhindrer, at »jeg lånte en agent mine tavler« betyder »jeg lånte den min konto«."
+    },
+    "connect": {
+      "heading": "To måder at forbinde på",
+      "browser": "En app, der kan åbne en browser — ChatGPT, Claude, Claude Code, Codex — bruger MCP-autorisationsprofilen: OAuth 2.1 med PKCE (S256), dynamisk klientregistrering på <code>POST /mcp/oauth/register</code>, fornyelsestokens og resource indicators. Appen sender personen til <code>/settings/security</code>, de vælger, hvad den må, og hvilke af deres teams den når, og browseren vender tilbage til appen med en kode. Dens adgangstoken varer en time, og hvert fornyelsestoken virker kun én gang; forbindelsen varer, indtil den tilbagekaldes, eller indtil den har været 90 dage ubrugt.",
+      "device": "En kommandolinjeagent styrer ingen browser og kan ikke hoste en callback-URL, så den parrer i stedet med device authorization grant (RFC 8628).",
+      "steps": [
+        "Agenten kalder <code>POST /mcp/auth/device</code> med et <code>clientName</code> og de <code>scopes</code>, den vil have. Den får en <code>device_code</code>, en kort <code>user_code</code>, en <code>verification_uri</code> og en <code>verification_uri_complete</code> med koden allerede i query'en, plus poll-<code>interval</code> og en <code>expires_in</code>. Den udskriver URI'en.",
+        "En person åbner den URI, mens de er logget ind, på <code>/settings/security</code>. De ser, hvilken agent der spørger, på hvis konto den vil arbejde, til hvornår, og præcis hvad den vil kunne gøre — og vælger <strong>Tillad</strong> eller <strong>Tillad ikke</strong>.",
+        "Agenten poller <code>POST /mcp/auth/token</code> med <code>deviceCode</code> og respekterer <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> og <code>access_denied</code>. Ved succes modtager den <code>{ access_token, token_type, scope, expires_at }</code>. En agent, der startede med <code>\"refresh\": true</code>, modtager også <code>refresh_token</code> og <code>expires_in</code>, fornyer på samme rute og bevarer sin forbindelse, så længe den bruges."
+      ],
+      "humanStep": "Uanset hvad er der et menneskeligt trin, for legitimationen arver en persons rettigheder, så en person skal vælge at låne dem. Intet her skaber adgang fra ingenting. Forbindelse kan også slås helt fra for en hel organisation på <code>/admin/security?tab=programs</code>, og det svar kontrolleres, når nogen tillader en forbindelse, ikke når en agent starter en."
+    },
+    "discovery": {
+      "heading": "Opdagelse",
+      "chain": "Et uautentificeret <code>POST /mcp</code> svarer <code>401</code> med en <code>WWW-Authenticate</code>-header, der peger på <code>/.well-known/oauth-protected-resource</code> (RFC 9728), som navngiver denne oprindelse som autorisationsserver; dens metadata på <code>/.well-known/oauth-authorization-server</code> (RFC 8414) navngiver registrerings-, autorisations-, token- og tilbagekaldelsesendpoints. Den kæde er alt, en klient behøver, når den har adressen. For at finde adressen ud fra et domæne læser en agent <code>/.well-known/ai-catalog.json</code>, som navngiver Server Card på <code>/mcp/server-card</code> (MCP Server Cards, SEP-2127). Device-grantens endpoints står i dokumentet for beskyttet ressource under <code>x-nessie-device-authorization</code>.",
+      "alias": "En udrulning kan også svare på en anden, kortere adresse: Nessie Clouds <code>https://nessie.works/mcp</code> proxies til API'et, og en klient, der kom ind på den måde, får den adresse tilbage som ressource, mens login forbliver på API'et. En redirect ville ikke virke, for en klient afviser metadata, der navngiver en anden adresse end den, den fik. Operatøren lister disse oprindelser i <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
+    },
+    "scopes": {
+      "heading": "Omfang og værktøjer",
+      "intro": "Brug <strong>Dine indstillinger › Sikkerhed › Nessie MCP</strong> til at gennemgå et programs adgang og tilføje dit aktuelle team. <strong>Alle mine teams</strong> omfatter teams, du tilslutter dig senere. Brug <code>nessie_team_list</code> for at se forbundne teams og <code>nessie_team_target</code> for at slå et team op.",
+      "scopeHeader": "Omfang",
+      "reachesHeader": "Når",
+      "rows": {
+        "boardsRead": "Projekter, tavler og tickets, med deres kommentarer, filer, etiketter, typer og tjeklister",
+        "boardsWrite": "Oprettelse, redigering og flytning af tickets og alt, der hører til dem. Du kan også slette en sag i Nessie permanent.",
+        "documentsRead": "Vidensområder, dokumenter og spreadsheets. Bed om tabellerne i et projekt eller et celleområde i et regneark.",
+        "documentsWrite": "Udarbejdelse og redigering af dem og anmodning om at publicere et",
+        "clientsRead": "Kundeindbakken, kontakter, kontaktlister, nyhedsbreve og kontaktformularer",
+        "clientsWrite": "Noter, tage, tildele og lukke samtaler, kontaktlister og forberedelse af nyhedsbreve",
+        "clientsSend": "Alt, en kunde modtager: et svar, en første mail eller en sms. Sættes aldrig af, medmindre personen sætter det",
+        "websiteTools": "Sidens værktøjer på dit teams registrerede hjemmeside, betjent i en hostet browser, du må styre. Sættes aldrig af, medmindre personen sætter det",
+        "agentsRead": "De agenter, du kan se, hvordan hver er opsat, og hvilke underagenter den giver arbejde til",
+        "agentsWrite": "Oprettelse af agenter, ændring af deres instruktioner og modelniveau og tildeling af underagenter. Aldrig sat kryds, medmindre personen sætter det.",
+        "calendarRead": "Dit teams kalender, så langt hver person viser den, hvornår folk er ledige sammen, og dine egne arbejdstider og fravær",
+        "calendarWrite": "Dine egne arbejdstider, fravær og det, dit team ser af din kalender, og planlægning af et møde i din kalender, som inviterer dets gæster. Aldrig sat kryds, medmindre personen sætter det."
+      },
+      "missingScope": "Et kald uden det omfang, det behøver, kommer tilbage som et værktøjsresultat, der navngiver omfanget at spørge om, ikke som en transportfejl, så modellen kan rapportere noget nyttigt i stedet for at prøve igen mod en mur.",
+      "trackers": "Der findes ikke en særskilt familie af værktøjer til eksterne trackere. En tavle er en tavle, uanset om dens opgaver stammer fra Nessie eller spejles fra Linear, Jira, GitHub eller Trello, så ét værktøjssæt dækker begge, og hver opgave siger, hvilken den er. Det, der adskiller sig, er skrivning: en tavle, der spejler en skrivebeskyttet kilde, afviser en skrivning med ord og fortæller agenten, at det andet system ejer ticketet, og at et nyt forsøg ikke hjælper."
+    },
+    "publishing": {
+      "heading": "Publicering af et dokument er en godkendelse, aldrig et omfang",
+      "rule": "Agenter udarbejder; en person publicerer. Den regel håndhæves for Nessies egne agenter ved helt at afvise en agentaktør — men en parret legitimation løses som et <em>menneske</em>, så den afvisning kan ikke fange den. Porten skal være et andet sted.",
+      "approval": "Så <code>nessie_doc_publish</code> publicerer ikke. Den åbner en <code>knowledge.page.publish</code>-godkendelse — den samme, en Nessie-agent åbner — og returnerer <code>{ status: \"awaiting_approval\", approvalId }</code>. Polling returnerer den samme anmodning i stedet for at åbne en anden. Beslutningen træffes, som enhver anden publiceringsbeslutning i Nessie træffes: af en person, om det dokument, i det øjeblik det findes.",
+      "noScope": "<strong>Der er bevidst intet publiceringsomfang.</strong> Der var et — et flueben ved parring, der sagde, at denne agent må publicere — og det blev fjernet. Det afgjorde én gang og i ni dage et spørgsmål, produktet ellers stiller pr. dokument overalt, og det afgjorde det, før dokumentet fandtes, så personen, der satte fluebenet, ikke kunne vide, hvad de gik med til at publicere. <code>nessie_doc_publish</code> kræver <code>documents_write</code>, fordi at spørge ikke er gratis — det læser siden og lægger en beslutning foran nogen — men det omfang giver intet om publicering.",
+      "identities": "To identiteter registreres på anmodningen, og skelnen er bærende. <strong>Anmoderen er legitimationen</strong>, aldrig det menneske, den handler som. <strong>Den krævede godkender er det menneske</strong>, og kun dem må svare. Hvis anmodningen havde navngivet personen som anmoder, ville reglen, der stopper nogen i at godkende deres egen anmodning, diskvalificere den ene person, der har ret til at beslutte."
+    },
+    "revoking": {
+      "heading": "Se og tilbagekald det, der er parret",
+      "list": "Åbn <strong>Dine indstillinger › Sikkerhed › Nessie MCP</strong> for at se og tilbagekalde dine egne forbindelser. Organisationsejere og administratorer kan se og tilbagekalde organisationsforbindelser under <strong>Admin › Sikkerhed › Nessie MCP</strong>.",
+      "audit": "Skrivninger foretaget via en legitimation tilskrives det menneske, der låner den, og bærer legitimationens id i revisionsmetadata, så loggen kan skelne en persons egen redigering fra en, deres agent foretog for dem."
+    },
+    "gaps": {
+      "heading": "Hvad der ikke er tilgængeligt endnu",
+      "intro": "Eksplicit, for hullet mellem en protokols evner og en given servers er der, dokumentation normalt slår fejl:",
+      "items": [
+        "Brug Nessie selv til at administrere kanaler og deres indstillinger.",
+        "Et program forbereder et nyhedsbrev, og en person sender det: intet sender, planlægger eller sletter en kampagne, og selve mailen skrives i designeren.",
+        "Sammenkædning og sammenlægning af kontakter, ændringer af CRM-skema, importer og kanalopsætning bliver hos en person i browseren.",
+        "Forbindelsesskiftet er en indstilling på organisationsniveau. Overstyringer på team- og personniveau kan et team eller en person ikke sætte i dag."
+      ]
     }
   }
 }

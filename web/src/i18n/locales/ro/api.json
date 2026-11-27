@@ -1,8 +1,8 @@
 {
   "what": {
     "heading": "Ce este API",
-    "oneApi": "Nessie are o singură API HTTP. Aplicația web de administrare, clienții pentru macOS și iOS și Nessie Computer sunt toți clienți obișnuiți ai acesteia, iar nimic din ce pot face nu este accesibil altfel. Este o API JSON peste un server Fastify, nu este GraphQL și nu are un subset separat „public”: suprafața pe care o apelează propriile dvs. scripturi este aceeași pe care o apelează produsul.",
-    "versioning": "Calea nu conține niciun segment de versiune. Fiecare rută se află sub <code>/api</code>, cu excepția endpoint-ului MCP de intrare, <code>POST /mcp</code>, și a câtorva documente de descoperire sub <code>/.well-known/</code>. Compatibilitatea se asigură prin simplul adăugare de câmpuri, astfel încât un client care ignoră ce nu recunoaște continuă să funcționeze."
+    "oneApi": "API-ul HTTP Nessie returnează JSON. Utilizați rutele și formatele de solicitare descrise aici pentru integrările care se conectează ca persoană.",
+    "versioning": "Rutele HTTP descrise aici folosesc <code>/api</code> fără niciun segment de versiune. Clienții MCP la distanță folosesc <code>POST /mcp</code> și documentele sale de descoperire."
   },
   "baseUrl": {
     "heading": "URL de bază",
@@ -12,11 +12,11 @@
   "auth": {
     "heading": "Autentificarea",
     "intro": "Fiecare cerere în afara unui set mic de rute deliberat publice poartă un token de acces în antetul standard:",
-    "token": "Tokenul este un JWT semnat, emis de API. Are o durată scurtă — treizeci de minute implicit (<code>NESSIE_AUTH_TOKEN_TTL</code>) — și este singura credențială pe care o prezintă un apelant obișnuit. <strong>Nessie nu are chei personale API de lungă durată.</strong> Dacă vreți ca un script să apeleze API-ul, acesta se autentifică la fel cum o face browserul unei persoane și își reînnoiește tokenul pe parcurs.",
+    "token": "API-ul emite un token de sesiune de scurtă durată după conectare. Folosiți acel token ca autentificare la purtător și reînnoiți-vă sesiunea după cum este necesar. <strong>Cheile de acces</strong> în Nessie stochează secrete pentru instrumente și integrări. Pentru acces HTTP API, utilizați fluxul de conectare de mai jos.",
     "getting": {
       "heading": "Obținerea unui token",
       "session": "<code>POST /api/auth/session</code> creează o sesiune. Răspunde cu tokenul de acces și identitatea apelantului și setează tokenul de reînnoire într-un cookie separat, HTTP-only.",
-      "modes": "Modul în care vă dovediți identitatea depinde de felul în care este implementată instanța. O instanță care rulează în modul <code>local</code> acceptă o adresă de e-mail și o parolă. Pe o instanță <code>hosted</code> sau <code>selfHosted</code>, autentificarea cu parolă este refuzată direct, cu <code>403 PASSWORD_AUTH_DISABLED</code>, iar singura cale de intrare este furnizorul de identitate configurat — astfel încât contul nu poate căpăta o a doua identitate, mai slabă, alături de ea."
+      "modes": "Utilizați furnizorul de identitate configurat pentru implementările găzduite și de întreprindere. Modul local acceptă un e-mail și o parolă numai pentru un cont local dintr-o organizație fără o identitate externă."
     },
     "sso": {
       "heading": "Autentificarea printr-un furnizor de identitate",
@@ -27,7 +27,7 @@
     },
     "renewing": {
       "heading": "Reînnoirea unei sesiuni",
-      "cookie": "Tokenul de reînnoire nu apare niciodată în corpul unui răspuns. Este setat ca un cookie HTTP-only numit <code>nessie_refresh</code>, limitat la calea <code>/api/auth</code>, cu o durată de viață implicită de treizeci de zile (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Apelul <code>POST /api/auth/refresh</code> cu acel cookie îl consumă, emite un token de acces nou și setează un cookie nou în locul lui — tokenurile se rotesc, deci unul furat este valabil doar până când clientul real se reînnoiește următoarea dată.",
+      "cookie": "Indicativul de reînnoire este setat ca un cookie <code>nessie_refresh</code> numai HTTP sub <code>/api/auth</code>. Un <code>POST /api/auth/refresh</code> de succes consumă cookie-ul și emite un nou token de acces și cookie. Utilizați cel mai recent cookie la următoarea reînnoire.",
       "slots": "Un browser conectat la mai multe conturi păstrează câte un astfel de cookie pentru fiecare autentificare, numit <slotCookie/>, și indică cu antetul <code>x-nessie-account-slot</code> pe care îl vizează o cerere. Un client care nu trimite un astfel de antet vizează <code>nessie_refresh</code>, ceea ce este tot ce are nevoie un client din linia de comandă.",
       "cookieJar": "Un client din linia de comandă are, așadar, nevoie de un cookie jar. Cu <code>curl</code>, acesta înseamnă <code>--cookie-jar</code> la apelul de autentificare și <code>--cookie</code> la reînnoire, ca în exemplul lucrat de mai jos."
     },
@@ -39,6 +39,23 @@
       "heading": "Credențiale care nu sunt tokenuri de sesiune",
       "body": "Mai există două alte credențiale de tip bearer, dar niciuna nu este o cheie de uz general. O credențială de dispozitiv vocal este acceptată doar pe rutele apelurilor vocale; o credențială de acces pentru agent este acceptată doar pe endpoint-ul MCP. Prezentarea oricăreia în altă parte este refuzată cu un <code>403</code> care numește credențiala, nu este reîncercată ca o sesiune mai slabă — vedeți <mcp>MCP și instrumentele conectate</mcp> pentru cum se emite credențiala agentului."
     }
+  },
+  "firstRequest": {
+    "title": "Verificați-vă conexiunea API",
+    "text": [
+      "Încercați punctul final de sănătate publică pentru a verifica gazda API înainte de a trimite un simbol. Pentru găzduirea companiei, înlocuiți gazda API a implementării dvs."
+    ],
+    "after": [
+      "După conectare, apelați <code>GET /api/auth/me</code> cu simbolul purtător de sesiune și verificați identitatea și echipa returnate înainte de a citi sau scrie datele echipei. Păstrați simbolul purtător și cookie-ul de reînnoire în spațiul de stocare privat al clientului dvs. Pentru o aplicație AI care utilizează MCP, urmați <mcp>MCP și instrumentele conectate</mcp>."
+    ]
+  },
+  "recovery": {
+    "title": "Recuperați accesul la API",
+    "items": [
+      "Pentru <code>TOKEN_EXPIRED</code> sau <code>REFRESH_REAUTH_REQUIRED</code> la cerere, încercați să reînnoiți o dată cu cookie-ul de reînnoire curent. Salvați cookie-ul de înlocuire și utilizați noul simbol de acces.",
+      "Dacă reînnoirea solicită conectarea sau sesiunea a fost revocată, începeți din nou conectarea. Dacă accesul echipei a fost eliminat, cereți administratorului echipei să vă verifice calitatea de membru.",
+      "Pentru <code>429 RATE_LIMITED</code>, așteptați timpul în <code>Retry-After</code>. Când reîncercați trimiterea unui mesaj, reutilizați <code>Idempotency-Key</code> original pentru a evita postarea unui duplicat."
+    ]
   },
   "envelope": {
     "heading": "Anvelopa răspunsului",
@@ -87,7 +104,7 @@
   },
   "families": {
     "heading": "Familiile de resurse",
-    "intro": "Există mult peste o mie de endpoint-uri, prea multe ca să le enumerăm. Se grupează în familii, iar odată ce cunoașteți prefixul unei familii, rutele individuale sunt previzibile — o colecție la prefix, o înregistrare dedesubt și acțiuni numite ca sub-căi <code>POST</code>.",
+    "intro": "Aceste prefixe grupează rute legate. Utilizați contractul documentat pentru ruta particulară pe care o apelați.",
     "columns": {
       "family": "Familia",
       "prefix": "Prefixul",

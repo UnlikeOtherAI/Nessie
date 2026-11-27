@@ -175,7 +175,7 @@
     "steps": [
       "Otevřete <strong>Schránku</strong> › <strong>Nepřiřazené</strong>, abyste viděli, co si nikdo nevzal, nebo <strong>Moje</strong> pro své vlastní. Pomocí <strong>Zobrazit</strong> seřadíte podle <strong>Nejdéle čeká</strong>.",
       "Otevřete konverzaci. Vedle ní jsou údaje o zákazníkovi: jeho záznam, jeho další kanály a jeho e-maily a čísla.",
-      "Stiskněte tlačítko přiřazené osoby a zvolte <strong>Přiřadit mně</strong>, aby tým věděl, že je vaše.",
+      "Pokud přebíráte nepřiřazenou týmovou konverzaci, otevřete nabídku řešitele a zvolte <strong>Přiřadit mně</strong>.",
       "Napište do pole pod <strong>Odpověď</strong> a stiskněte <strong>Odeslat</strong>. Zadáním / vložíte uloženou odpověď. U e-mailu vám <strong>Napsat s AI</strong> připraví první verzi k úpravám.",
       "Přepněte na <strong>Poznámku</strong>, chcete-li nechat něco, co vidí jen váš tým, a stiskněte <strong>Přidat poznámku</strong>.",
       "Až budete hotovi, stiskněte <strong>Vyřešit</strong>. Čekáte-li na zákazníka, zvolte <strong>Čeká na zákazníka</strong> ze šipky vedle něj."
@@ -192,7 +192,7 @@
     "title": "Pracujte s agentem v konverzaci",
     "text": [
       "Řádek nad polem pro odpověď říká, co dělá agent kanálu: odpovídá automaticky, připravuje koncepty ke schválení, nebo čeká, dokud ho o něco nepožádáte. Když si agent není jistý, řekne to tam — <em>požádal o pomoc</em> — a konverzace se objeví ve Schránce.",
-      "Stiskněte <strong>Převzít</strong>, chcete-li odpovídat sami; agent v té konverzaci přestane odpovídat. Stiskněte <strong>Obnovit automatické odpovědi</strong>, abyste ji vrátili, nebo u e-mailu <strong>Obnovit psaní konceptů</strong>. Koncept čekající na vás má <strong>Zkontrolovat</strong>. <strong>Činnost agenta</strong> ukazuje vše, co agent na kanálu udělal."
+      "Stisknutím <strong>Převzít</strong> odpovíte sami a pozastavíte agenta v této konverzaci. Stisknutím <strong>Obnovit automatické odpovědi</strong> ji předáte zpět, u e-mailu použijte <strong>Obnovit vytváření konceptu</strong>. Koncept, který čeká na vás, má volbu <strong>Zkontrolovat</strong>."
     ]
   },
   "records": {
@@ -340,6 +340,29 @@
       "Facebook, Instagram a WhatsApp dovolují odpovědět jen do 24 hodin od poslední zprávy zákazníka. Pole pro odpověď vám řekne, kdy toto okno skončilo.",
       "V části Klienti otevřete <strong>Doručené</strong> › <strong>Účty</strong>. Své osobní kanály najdete vedle týmových kanálů, označené <strong>Jen vy</strong>. Pro správu otevřete nabídku osobní schránky a zvolte <strong>Otevřít nastavení schránky</strong>.",
       "V nastavení schránky můžete povolit přístup konkrétnímu agentovi, převést vlastnictví na jinou osobu, nebo schránku sdílet s týmem; viz <share>Sdílení kanálu s týmem</share>. Nový vlastník schránky Gmail se musí přihlásit."
+    ]
+  },
+  "assignment": {
+    "title": "Přiřaďte konverzaci",
+    "steps": [
+      "Otevřete <strong>Klienti</strong> › <strong>Doručená pošta</strong> › <strong>Nepřiřazené</strong> a vyberte týmovou konverzaci.",
+      "Otevřete nabídku <strong>Řešitel</strong> nad zprávami a zvolte <strong>Přiřadit mně</strong>. Pokud agent odpovídá a vidíte <strong>Převzít</strong>, použijte tento ovládací prvek k převzetí konverzace a pozastavení agenta.",
+      "Chcete-li konverzaci předat někomu jinému, správce kanálu otevře stejnou nabídku a vybere osobu, která může odpovídat. Volbou <strong>Nepřiřazené</strong> ji vrátíte do fronty."
+    ],
+    "after": [
+      "Pomocí <strong>Moje</strong> najdete konverzace přiřazené vám. Přiřazení určuje, kdo konverzaci vyřizuje. O tom, kdo ji může číst a odpovídat na ni, stále rozhoduje kanál.",
+      "Na osobním kanálu nahrazuje nabídku řešitele možnost <strong>Jen vy</strong>. Pokud se přiřazení nepodaří uložit, obnovte stránku, abyste zjistili, komu konverzace patří, a zkuste to znovu."
+    ]
+  },
+  "activity": {
+    "title": "Prohlédněte aktivitu agenta na kanálu",
+    "steps": [
+      "Otevřete nastavení kanálu v <strong>Administrace</strong> › <strong>Klienti</strong> › <strong>Kanály</strong> a vyberte <strong>Otevřít aktivitu agenta</strong>.",
+      "V části <strong>Aktivita agenta</strong> otevřete řádek, přečtěte si práci a zkontrolujte případné zobrazené schválení. Pomocí <strong>Další stránka</strong> najdete starší práci.",
+      "Zvolte <strong>Zpět na aktivitu agenta</strong> a vraťte se na stejnou stránku historie. Chcete-li napsat zákazníkovi, otevřete konverzaci v <strong>Doručené poště</strong>."
+    ],
+    "after": [
+      "Lidé s přístupem ke čtení aktivity ji mohou otevřít bez ovládacích prvků pro správu agentů. Historie aktivity nemá editor zpráv."
     ]
   }
 }

@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Hva det er til for",
     "text": [
-      "CRM-et er teamets oversikt over personene og virksomhetene dere jobber med: deres detaljer, livssyklustrinn, samtalene dere har hatt, og det dere lovet å gjøre videre. Alle som skriver til en kanal, blir en kontakt, så posten fylles selv etter hvert som kundene skriver. Agenter leser og oppdaterer de samme postene, som personen de jobber for."
+      "CRM-et er teamets oversikt over personene og virksomhetene dere arbeider med. Det inneholder detaljene deres, livssyklusstadium, samtaler og oppfølginger. Personer som skriver til tilkoblede kanaler, blir kontakter. Du kan koble en kontakt til en eksisterende person eller opprette en person fra kontakten."
     ]
   },
   "where": {
@@ -23,7 +23,7 @@
   "add": {
     "title": "Legg til kontakter",
     "text": [
-      "Personer som skriver til en av kanalene dine, legges til av seg selv. For å legge til resten, trykk på <strong>+</strong> ved siden av <strong>Kontakter</strong> og velg <strong>Legg til kontakter</strong>."
+      "Personer som skriver til en tilkoblet kanal, vises som kontakter. Hvis du vil legge til personer selv, trykker du på <strong>+</strong> ved siden av <strong>Kontakter</strong> og velger <strong>Legg til kontakter</strong>."
     ],
     "steps": [
       "Under <strong>Hvordan</strong> velger du <strong>For hånd</strong>, <strong>Importer</strong> eller <strong>Lim inn tekst</strong>.",
@@ -48,7 +48,7 @@
     "title": "Arbeid med en persons post",
     "text": [
       "Åpne noen fra <strong>Personer</strong>. <strong>Oversikt</strong> viser hvem de er, oppfølgingene deres, det siste notatet og relasjonene deres. <strong>Tidslinje</strong> er historikken: trykk på <strong>Legg til notat</strong>, eller <strong>Logg interaksjon</strong> for en samtale, et møte eller en e-post. <strong>Samtaler</strong> lister hver samtale med dem på tvers av kanaler, og <strong>Detaljer</strong> inneholder feltene deres.",
-      "Trykk på <strong>Legg til oppfølging</strong> for noe du skal gjøre senere; den vises under <strong>Clients</strong> › <strong>Oppgaver</strong>. For å høre når en post endres, trykk på øyeknappen og velg <strong>Følg endringer</strong>: si hvilke endringer som teller, og om den skal sende deg en melding eller si fra til en agent."
+      "Trykk på <strong>Legg til oppfølging</strong> for noe som skal gjøres senere. Det vises i <strong>Clients</strong> › <strong>Oppgaver</strong>."
     ],
     "figure": {
       "alt": "En persons post i CRM-et, med detaljene, livssyklustrinnet, oppfølgingene og det siste notatet.",
@@ -68,7 +68,7 @@
     "title": "Hold postene ryddige",
     "items": [
       "<strong>Ikke i CRM-et ennå</strong> lister personer som skrev til deg, men som ikke har en post. Trykk på <strong>Koble</strong> for å knytte dem til riktig person, eller <strong>Opprett person</strong>.",
-      "Åpne <strong>Sammenslåingsforslag</strong> under <strong>Kontakter</strong>, eller bruk kortet på <strong>Dashbord</strong>. Hver rad sammenligner en kontakt med en annen kontakt eller en CRM-post. Bildene deres står på hver side av de sentrale pilene, med et tydelig mellomrom og tekst som strekker seg utover. Årsaken, som samme telefon, e-post eller navn, hjelper deg å avgjøre om de stemmer. <strong>Slå sammen</strong> åpner en gjennomgang der du velger hvilken kontakt du beholder; <strong>Angre sammenslåing</strong> ruller tilbake en sammenslåing. <strong>Koble</strong> åpner kontakten slik at du kan velge CRM-posten. Avvisningsknappen fjerner et forslag fra den åpne listen.",
+      "Åpne <strong>Forslag til sammenslåing</strong> under <strong>Kontakter</strong>, eller bruk kortet på <strong>Dashbord</strong>. Kontroller hvorfor postene ble matchet, for eksempel et felles telefonnummer, en e-postadresse eller et navn. <strong>Slå sammen</strong> åpner en gjennomgang der du velger hvilken kontakt du vil beholde. <strong>Angre sammenslåing</strong> opphever en sammenslåing. <strong>Koble</strong> åpner kontakten slik at du kan velge CRM-posten. Avvis et forslag for å fjerne det fra den åpne listen.",
       "Når en kunde nevner en ny detalj i en melding – en ny kollega, et telefonnummer – tilbyr en blokk <strong>Funnet i denne meldingen</strong> å legge det til. Trykk på <strong>Legg til</strong>, eller avvis det.",
       "<strong>Felt</strong>, øverst under Personer og Virksomheter, lar en eier eller administrator i teamet legge til egendefinerte felt, for eksempel et medlemsnummer eller en kontraktsdato.",
       "Åpne en person eller virksomhet og velg <strong>Slett</strong> fra sidehandlingene (under <strong>Mer</strong> på smale skjermer). Bekreft for å fjerne den fra aktive visninger uten å slette den. Relasjonsregler kan blokkere sletting, eller fjerne tilknyttede poster og koblinger også. Notater er egne poster: bruk <strong>Åpne post</strong> på en oppføring i tidslinjen for å slette den separat.",
@@ -115,8 +115,39 @@
     "items": [
       "Lister og kontakter hører til det valgte teamet. Et annet team i organisasjonen din ser dem ikke.",
       "Å slå sammen kontakter krever en leder i hver kanal kontaktene kom gjennom.",
-      "En import sender aldri melding til noen. Markedsføring når bare personer når samtykket deres er bekreftet på deres post.",
-      "En postovervåking bruker teamets kreditter til å sjekke endringer etter hvert som de kommer."
+      "En import sender aldri melding til noen. Markedsføring når bare personer når samtykket deres er bekreftet på deres post."
+    ]
+  },
+  "watch": {
+    "title": "Følg med på endringer i en CRM-post",
+    "steps": [
+      "Åpne posten, velg øyeknappen og velg deretter <strong>Følg endringer</strong>.",
+      "Beskriv endringene som betyr noe, under <strong>Hva ser du etter?</strong>.",
+      "Under <strong>Hvem skal få beskjed?</strong> velger du <strong>Meld meg</strong> for en melding i samtalen med den personlige assistenten din, eller <strong>Si fra til en agent</strong> og velg agenten.",
+      "Velg <strong>Start overvåking</strong>. Overvåkingen kontrollerer nye endringer fra da av og bruker teamets kreditter når endringer kommer."
+    ],
+    "after": [
+      "Bruk <strong>Sett overvåkingen på pause</strong> for å stanse kontrollene, og <strong>Fortsett overvåkingen</strong> for å starte igjen. Endringer som gjøres mens den er satt på pause, hoppes over.",
+      "Hvis du ser <strong>Overvåkingen prøver igjen</strong>, kontrollerer Nessie på nytt automatisk. Hvis tilgangen din må fornyes, logger du inn igjen, åpner posten på nytt og velger <strong>Lagre og fortsett</strong>. Hvis den valgte agenten ikke er tilgjengelig, velger du en annen agent eller bytter til <strong>Meld meg</strong>.",
+      "Hvis noen lagret nyere innstillinger mens du redigerte, velger du <strong>Last inn nyeste innstillinger</strong>. Dette erstatter endringene du ikke har lagret."
+    ]
+  },
+  "affiliations": {
+    "title": "Registrer noens stilling i en virksomhet",
+    "text": [
+      "Bruk en tilknytning for å registrere en rolle, stillingstittel eller datoer. En person kan ha flere stillinger, også i samme virksomhet. Denne veiledningen gjelder når CRM-et har satt opp en posttype for tilknytninger."
+    ],
+    "steps": [
+      "Åpne en virksomhet fra <strong>Clients</strong> › <strong>Virksomheter</strong> › <strong>Alle</strong>, åpne deretter <strong>Personer</strong> og velg <strong>Legg til tilknytning</strong>.",
+      "Under <strong>Person</strong> velger du <strong>Velg en post</strong> og velger personen. <strong>Navn</strong> starter med navnet deres. Rediger det hvis du vil ha en annen etikett for stillingen.",
+      "Fyll ut stillingsdetaljene, for eksempel <strong>Rolle</strong>, <strong>Stillingstittel</strong> og <strong>Startdato</strong>, og velg deretter <strong>Legg til tilknytning</strong>.",
+      "Hvis du vil se gjennom noens stillinger, åpner du posten deres og går til <strong>Tilknytninger</strong>. Når stillingen tar slutt, åpner du den, angir <strong>Sluttdato</strong> og velger <strong>Avslutt tilknytning</strong>. Sluttdatoen må være på eller etter startdatoen."
+    ]
+  },
+  "createRecovery": {
+    "title": "Gjenopprett en avbrutt opprettelse av en post",
+    "text": [
+      "Hvis en opprettingsdialog sier at forespørselen venter på et resultat, bruker du <strong>Prøv igjen</strong> i dialogen. Nessie kontrollerer den samme forespørselen og holder detaljene låst til den kjenner resultatet. Vent på det opprinnelige resultatet før du starter en ny post."
     ]
   }
 }

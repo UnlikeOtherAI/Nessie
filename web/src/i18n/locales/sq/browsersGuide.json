@@ -2,7 +2,14 @@
   "intro": "Kur një agjent përdor një shfletues — për të rezervuar, porositur, postuar ose kërkuar diçka në një faqe interneti — mund të shikoni çdo hap nga biseda, ta mbani shfletuesin në një dritare të vetën ndërsa bëni diçka tjetër, dhe të merrni drejtimin në çdo moment. Agjenti pret ndërsa e keni ju kontrollin dhe vazhdon kur ia ktheni.",
   "desktop": {
     "title": "Përdorni Kelpie në kompjuterin tuaj",
-    "text": "Lëreni Nessie të hapur në Mac ose në kompjuterin me Windows dhe qëndroni të identifikuar. Kur i kërkoni agjentit të shfletojë në atë kompjuter, Kelpie hapet në një dritare të Nessie. Nga telefoni, shkruani emrin e kompjuterit në mesazh ose zgjidheni nga lista e shfletuesve në bisedë. Në Mac mund ta hapni shfletuesin edhe nga menyja e dritareve. Kelpie i integruar përdor të njëjtën llogari UnlikeOtherAI me të cilën u identifikuat në Nessie. Në menunë e llogarisë së aplikacionit për kompjuter, hapja e shfletuesit gjendet pranë diktimit. Në Mac, të dyja gjenden edhe te Nessie → Veglat."
+    "text": "Lëreni Nessie të hapur dhe identifikuar në Mac ose PC-në tuaj Windows që agjenti të mund të përdorë Kelpie atje. Kërkesën mund ta dërgoni nga një pajisje tjetër, përfshirë telefonin. Në Mac mund ta hapni Kelpie edhe nga Dritarja → Hap shfletuesin. Në menunë e llogarisë së aplikacionit për kompjuter, hapja e shfletuesit gjendet pranë diktimit. Në Mac, të dyja gjenden edhe te Nessie → Veglat."
+  },
+  "computer": {
+    "steps": [
+      "Në kutinë e mesazhit, hapni <strong>Zgjidh një shfletues</strong> dhe shtypni <strong>Përdor</strong> pranë kompjuterit tuaj. Kontrolloni shfletuesin e zgjedhur para se të dërgoni kërkesën. Zgjedhja zbatohet për mesazhet që dërgoni në atë bisedë.",
+      "Nëse kompjuteri juaj mungon, është jashtë linje ose ka dalë nga llogaria, hapni Nessie ose Kelpie në të dhe hyni me të njëjtën llogari UnlikeOtherAI. Hapeni përsëri zgjedhësin për të kontrolluar nëse kompjuteri është i disponueshëm. Agjenti ka nevojë për një model teksti të gatshëm në atë kompjuter për të nxjerrë informacion me AI lokale.",
+      "Për të ndërruar kompjuterin, hapeni përsëri zgjedhësin dhe zgjidhni një tjetër. <strong>Pastro zgjedhjen e shfletuesit</strong> e heq zgjedhjen për mesazhet e ardhshme. Përdorni <strong>Aktiviteti në këtë bisedë</strong> për të kontrolluar një punë shfletuesi ose shtypni <strong>Ndalo</strong> ndërsa po punon."
+    ]
   },
   "where": {
     "title": "Ku e gjeni",
@@ -63,6 +70,21 @@
     "alt": "Dritarja e shfletuesit me “Ti ke kontrollin” dhe një buton Ktheje te Ada, një kontur jeshil rreth dritares, dhe ulësja 12A e zgjedhur në faqen e linjës ajrore.",
     "someone": "Nëse rreshti thotë <strong>Dikush tjetër ka kontrollin</strong>, një person tjetër po e përdor shfletuesin. <strong>Merr kontrollin</strong> mbetet i zbehur deri sa ta kthejnë ata."
   },
+  "recovery": {
+    "title": "Rikuperoni kontrollet nëse lidhja ndërpritet",
+    "items": [
+      "Nëse lidhja e kontrollit ndalet, shtypni <strong>Rilidhu</strong>. Kontrolloni faqen para se të provoni përsëri klikimin ose tekstin e fundit. Nessie nuk e përsërit atë.",
+      "Nëse kontrolli skadoi, shtypni përsëri <strong>Merr kontrollin</strong>. Nëse një dritare tjetër e juaja ka kontrollin, shtypni <strong>Merr kontrollin këtu</strong> për ta zhvendosur."
+    ]
+  },
+  "handoff": {
+    "title": "Identifikohuni kur agjenti ju dorëzon shfletuesin",
+    "steps": [
+      "Në kartën e hyrjes së agjentit në bisedë, zgjidhni <strong>Hap kompjuterin</strong>. Hapet <strong>Shfletuesi</strong> i agjentit dhe liston sajtet ku duhet të identifikoheni.",
+      "Hyni në secilin sajt të shfaqur. Futni fjalëkalimet dhe kodet drejtpërdrejt në faqe.",
+      "Zgjidhni butonin <strong>Ktheja te</strong> me emrin e agjentit tuaj. Kjo i përgjigjet kartës që agjenti të mund të vazhdojë."
+    ]
+  },
   "signIn": {
     "title": "Hyrjet dhe fjalëkalimet",
     "items": [
@@ -75,13 +97,34 @@
     "title": "Çfarë do të thonë fjalët",
     "note": "Ada tregon emrin e agjentit.",
     "items": [
-      { "term": "Ada ka kontrollin", "meaning": "Agjenti po punon në shfletues. Mund ta shikoni, ose të merrni kontrollin." },
-      { "term": "Ti ke kontrollin", "meaning": "Ti po e përdor shfletuesin. Agjenti pret deri sa ta ktheni." },
-      { "term": "Ti ke kontrollin në një dritare tjetër", "meaning": "E more kontrollin në një dritare ose skedë tjetër. <strong>Merr kontrollin këtu</strong> e zhvendos te kjo." },
-      { "term": "Dikush tjetër ka kontrollin", "meaning": "Një person tjetër po e përdor shfletuesin. Mund ta shikoni derisa ta kthejnë." },
-      { "term": "Askush nuk ka kontrollin", "meaning": "Shfletuesi është i hapur dhe askush nuk po e përdor." },
-      { "term": "Vetëm shikim", "meaning": "Mund ta shikoni këtë shfletues por nuk mund ta përdorni; vetëm pronari i tij privat mund ta përdorë." },
-      { "term": "Shfletuesi u mbyll", "meaning": "Agjenti ka mbaruar me shfletuesin. Një dritare e vetja mbyllet vetvetiu pak më vonë." }
+      {
+        "term": "Ada ka kontrollin",
+        "meaning": "Agjenti po punon në shfletues. Mund ta shikoni, ose të merrni kontrollin."
+      },
+      {
+        "term": "Ti ke kontrollin",
+        "meaning": "Ti po e përdor shfletuesin. Agjenti pret deri sa ta ktheni."
+      },
+      {
+        "term": "Ti ke kontrollin në një dritare tjetër",
+        "meaning": "E more kontrollin në një dritare ose skedë tjetër. <strong>Merr kontrollin këtu</strong> e zhvendos te kjo."
+      },
+      {
+        "term": "Dikush tjetër ka kontrollin",
+        "meaning": "Një person tjetër po e përdor shfletuesin. Mund ta shikoni derisa ta kthejnë."
+      },
+      {
+        "term": "Askush nuk ka kontrollin",
+        "meaning": "Shfletuesi është i hapur dhe askush nuk po e përdor."
+      },
+      {
+        "term": "Vetëm shikim",
+        "meaning": "Mund ta shikoni këtë shfletues por nuk mund ta përdorni; vetëm pronari i tij privat mund ta përdorë."
+      },
+      {
+        "term": "Shfletuesi u mbyll",
+        "meaning": "Agjenti ka mbaruar me shfletuesin. Një dritare e vetja mbyllet vetvetiu pak më vonë."
+      }
     ]
   },
   "good": {

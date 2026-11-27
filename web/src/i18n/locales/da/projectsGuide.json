@@ -2,16 +2,16 @@
   "purpose": {
     "title": "Hvad projekter er til",
     "text": [
-      "Et projekt rummer ét stykke arbejde fra start til slut: dets tavler og tickets, dets dokumenter, dets samtaler og dets dashboards. Personer og agenter arbejder i det side om side, og alle, der åbner det, ser det samme billede af, hvad der er færdigt, hvad der er forsinket, og hvem der har hvad."
+      "Et projekt samler tavler, tickets, dokumenter, samtaler og dashboards for ét stykke arbejde."
     ]
   },
   "where": {
     "title": "Sådan finder du dem",
     "items": [
       "<strong>Projekter</strong> i hovednavigationen lister projekterne i dit team. Udvid et for at nå dets <strong>Oversigt</strong>, <strong>Tavler</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> og <strong>Indstillinger</strong>.",
-      "<strong>Gennemse alle projekter</strong>, under listen, viser hvert projekt i din organisation, også dem du ikke er i.",
+      "<strong>Gennemse alle projekter</strong> under listen viser projekter i dit aktuelle team, herunder offentlige projekter, du ikke har tilsluttet dig.",
       "<strong>Nyt projekt</strong>, under listen, og <strong>Opret ny</strong> → <strong>Projekt</strong> starter et nyt.",
-      "På en telefon åbner et tryk på et projekt dets tavle; de andre afsnit står på samme liste."
+      "På en telefon skal du bruge det udvidede projekt i <strong>Projekter</strong> til at vælge dets sektion."
     ]
   },
   "before": {
@@ -36,8 +36,7 @@
   "overview": {
     "title": "Oversigten",
     "text": [
-      "<strong>Oversigt</strong> er projektets forside. Dets fliser åbner <strong>Tavler</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Kanaler</strong>, <strong>Personer</strong> og <strong>Indstillinger</strong>, hver med en kort tælling: åbne tickets, hvornår dokumenterne sidst ændrede sig, hvor mange kanaler og personer der er.",
-      "Under fliserne lister <strong>Dit arbejde</strong> de åbne tickets, der er tildelt dig, med tællere for <strong>Forfaldne</strong>, <strong>Haster</strong>, <strong>Mislykkede</strong> og <strong>Venter på godkendelse</strong>. <strong>Seneste dokumenter</strong> lister det, der sidst blev skrevet eller ændret."
+      "<strong>Oversigt</strong> er projektets forside. Dets fliser åbner <strong>Tavler</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Kanaler</strong>, <strong>Personer</strong> og <strong>Indstillinger</strong>."
     ]
   },
   "people": {
@@ -60,8 +59,8 @@
   "visibility": {
     "title": "Offentlig eller beskyttet",
     "items": [
-      "<strong>Offentlig</strong>: alle i organisationen kan finde projektet og åbne det.",
-      "<strong>Beskyttet</strong>: kun medlemmer og administratorer kan åbne det. Alle andre ser det med et lås under <strong>Gennemse alle projekter</strong>, med dets navn, beskrivelse og medlemmer, så de ved, hvem de skal spørge."
+      "<strong>Offentlig</strong> giver personer i det aktuelle team adgang til projektet, afhængigt af tilladelserne til dets indhold.",
+      "<strong>Beskyttet</strong> giver adgang til projektmedlemmer og organisationsejere og -administratorer i det aktuelle team. Hvis du ikke er med endnu, skal du bruge <strong>Søg</strong> til at slå projektet op efter navn. Resultatet kan vise navn, beskrivelse og medlemmer, så du ved, hvem du skal spørge."
     ],
     "after": [
       "Ændr det under <strong>Indstillinger</strong> → <strong>Generelt</strong> → <strong>Synlighed</strong>. Siden siger, hvad ændringen betyder, så snart du foretager den."
@@ -77,7 +76,7 @@
   "docs": {
     "title": "Docs, samtaler og dashboards",
     "items": [
-      "<strong>Docs</strong> er projektets eget dokumentrum: noter, spreadsheets, filer og mapper. Alle, der kan åbne projektet, kan læse dem, og agenter, der arbejder på projektets tickets, kan bruge dem.",
+      "Vælg <strong>Docs</strong> under projektet i sidepanelet eller fra dets flise <strong>Oversigt</strong> for at gennemse dets noter, regneark, filer og mapper. Se <documents>Dokumenter</documents> for at arbejde med dem.",
       "<strong>Kanaler</strong> på oversigten åbner projektets mest travle samtale. For at tilføje en, gå til <strong>Kanaler</strong> i hovednavigationen, åbn menuen på projektets række, og vælg <strong>Tilføj kanal til projekt</strong>.",
       "<strong>Dashboards</strong> viser live-tal fra de tjenester, projektet forbinder. Start et fra et <strong>Tomt dashboard</strong>, eller beskriv, hvad du vil have, med <strong>Spørg Dashboarddesigneren</strong>; se <dashboards>Dashboards</dashboards>."
     ]
@@ -85,7 +84,7 @@
   "general": {
     "title": "Navn, beskrivelse og billede",
     "text": [
-      "<strong>Indstillinger</strong> → <strong>Generelt</strong> rummer projektets <strong>Navn</strong>, <strong>Beskrivelse</strong> og <strong>Projektbillede</strong>: en emoji eller et uploadet foto. Ændringer gemmes, mens du foretager dem. Alle i organisationen kan læse navnet, beskrivelsen og medlemmerne, selv af et beskyttet projekt."
+      "Under <strong>Indstillinger</strong> → <strong>Generelt</strong> kan du ændre projektets <strong>Navn</strong>, <strong>Beskrivelse</strong> eller <strong>Projektbillede</strong>. Vælg en emoji, eller upload et billede. Ændringer gemmes, mens du foretager dem."
     ]
   },
   "shortcut": {
@@ -95,7 +94,8 @@
       "Slå <strong>Tilføj til sidebjælke/fanebjælke</strong> til."
     ],
     "after": [
-      "Projektet har nu sit eget sted i din sidebjælke, eller i fanebjælken på en telefon, med sit billede. Genvejen er kun din: den ændrer ingen andens navigation, og du behøver ikke at kunne redigere projektet for at tilføje den. Et projekt, der er arkiveret, eller som du ikke længere kan åbne, forsvinder."
+      "Projektet får sin egen post i dit sidepanel eller sin egen fane på telefonen. Slå kontakten fra for at fjerne den, eller omarrangér den under <strong>Udseende</strong> → <strong>Sektioner</strong>. På en telefon skal du kontrollere <strong>Mere</strong>, hvis fanelinjen er fuld.",
+      "Alle, der kan åbne projektet, kan indstille deres egen genvej. Et arkiveret projekt eller et projekt, du mister adgang til, forsvinder fra din navigation."
     ]
   },
   "archive": {
@@ -151,5 +151,13 @@
       "alt": "En dialog med titlen Arkivér Spring menu launch? der forklarer, at alt stadig kan gennemses, men ingen kan redigere, med knapperne Annullér og Arkivér projekt.",
       "caption": "Arkivering holder alt læseligt."
     }
+  },
+  "activity": {
+    "title": "Find nyligt arbejde og dokumenter",
+    "items": [
+      "Åbn <strong>Oversigt</strong>, og se under fliserne. <strong>Dit arbejde</strong> viser åbne tickets, der er tildelt til dig. Hvis du ikke har nogen, viser listen <strong>At gøre</strong>-tickets, hvis der er nogen, og derefter <strong>Åbent arbejde</strong>.",
+      "Vælg et ticket for at åbne det på sin egen tavle. Brug tavlenavnene over listen for at se resten af arbejdet. Antallene for <strong>Forfaldet</strong>, <strong>Haster</strong>, <strong>Mislykkedes</strong> og <strong>Afventer godkendelse</strong> markerer arbejde, der kræver opmærksomhed.",
+      "<strong>Seneste dokumenter</strong> viser de senest ændrede dokumenter. Vælg et for at åbne det, eller vælg <strong>Docs</strong> for at gennemse projektets mapper."
+    ]
   }
 }

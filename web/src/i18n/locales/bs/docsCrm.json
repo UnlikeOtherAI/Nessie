@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Čemu služi",
     "text": [
-      "CRM je zapis vašeg tima o osobama i firmama s kojima radite: njihovi podaci, faza životnog ciklusa, razgovori koje ste imali i šta ste obećali da ćete uraditi sljedeće. Svako ko piše na kanal postaje kontakt, pa se zapis sam popunjava kako vam kupci pišu. Agenti čitaju i ažuriraju iste zapise, kao osoba za koju rade."
+      "CRM je zapis vašeg tima o ljudima i preduzećima s kojima radite. Sadrži njihove detalje, fazu životnog ciklusa, razgovore i praćenja. Ljudi koji pišu na povezane kanale postaju kontakti. Kontakt možete povezati s postojećom osobom ili iz njega kreirati osobu."
     ]
   },
   "where": {
@@ -23,7 +23,7 @@
   "add": {
     "title": "Dodajte kontakte",
     "text": [
-      "Osobe koje pišu na jedan od vaših kanala dodaju se same. Da dodate ostale, pritisnite <strong>+</strong> pored <strong>Kontakti</strong> i izaberite <strong>Dodaj kontakte</strong>."
+      "Ljudi koji pišu na povezani kanal pojavljuju se kao kontakti. Da sami dodate ljude, pritisnite <strong>+</strong> pored <strong>Kontakti</strong> i izaberite <strong>Dodaj kontakte</strong>."
     ],
     "steps": [
       "Pod <strong>Kako</strong>, izaberite <strong>Ručno</strong>, <strong>Uvezi</strong> ili <strong>Nalijepi tekst</strong>.",
@@ -48,7 +48,7 @@
     "title": "Radite na zapisu osobe",
     "text": [
       "Otvorite nekoga iz <strong>Osobe</strong>. <strong>Pregled</strong> prikazuje ko je, njegova praćenja, posljednju bilješku i njegove veze. <strong>Vremenska linija</strong> je historija: pritisnite <strong>Dodaj bilješku</strong>, ili <strong>Zabilježi interakciju</strong> za poziv, sastanak ili e-poštu. <strong>Razgovori</strong> navodi svaki razgovor s njim preko svih kanala, a <strong>Detalji</strong> sadrže njegova polja.",
-      "Pritisnite <strong>Dodaj praćenje</strong> za nešto što treba uraditi kasnije; pojavljuje se u <strong>Klijenti</strong> › <strong>Zadaci</strong>. Da čujete kad se zapis promijeni, pritisnite dugme oka i izaberite <strong>Prati promjene</strong>: recite koje promjene se računaju, i da li da vam poruče ili da kažu agentu."
+      "Pritisnite <strong>Dodaj praćenje</strong> za nešto što treba uraditi kasnije. Pojavljuje se u <strong>Klijenti</strong> › <strong>Zadaci</strong>."
     ],
     "figure": {
       "alt": "Zapis osobe u CRM-u, s njenim podacima, fazom životnog ciklusa, praćenjima i posljednjom bilješkom.",
@@ -68,7 +68,7 @@
     "title": "Držite zapise urednim",
     "items": [
       "<strong>Još nije u vašem CRM-u</strong> navodi osobe koje su vam pisale, ali nemaju zapis. Pritisnite <strong>Poveži</strong> da ih vežete za pravu osobu, ili <strong>Kreiraj osobu</strong>.",
-      "Otvorite <strong>Prijedlozi za spajanje</strong> pod <strong>Kontakti</strong>, ili koristite karticu na <strong>Kontrolnoj tabli</strong>. Svaki red upoređuje kontakt s drugim kontaktom ili CRM zapisom. Njihove slike su s obje strane centralnih strelica, s jasnim razmakom i tekstom koji se širi prema van. Razlog, kao isti telefon, e-pošta ili ime, pomaže da odlučite da li se poklapaju. <strong>Spoji</strong> otvara pregled u kojem birate koji kontakt zadržati; <strong>Razdvoji</strong> poništava spajanje. <strong>Poveži</strong> otvara kontakt da izaberete njegov CRM zapis. Dugme za odbacivanje uklanja prijedlog s otvorenog spiska.",
+      "Otvorite <strong>Prijedlozi za spajanje</strong> pod <strong>Kontakti</strong> ili upotrijebite karticu na <strong>Kontrolnoj ploči</strong>. Provjerite zašto su zapisi upareni, kao što su zajednički broj telefona, adresa e-pošte ili ime. <strong>Spoji</strong> otvara pregled u kojem birate kontakt koji zadržati. <strong>Razdvoji</strong> poništava spajanje. <strong>Poveži</strong> otvara kontakt kako biste mogli izabrati njegov CRM zapis. Odbacite prijedlog da ga uklonite iz otvorenog spiska.",
       "Kad kupac u poruci pomene novi podatak — novog kolegu, broj telefona — blok <strong>Pronađeno u ovoj poruci</strong> nudi da ga doda. Pritisnite <strong>Dodaj</strong>, ili ga odbacite.",
       "<strong>Polja</strong>, pri vrhu Osoba i Firmi, dozvoljavaju vlasniku ili administratoru tima da dodaju prilagođena polja, kao što su broj članstva ili datum ugovora.",
       "Otvorite osobu ili firmu i izaberite <strong>Obriši</strong> iz radnji na stranici (pod <strong>Više</strong> na užim ekranima). Potvrdite da je uklonite iz aktivnih prikaza bez brisanja. Pravila veza mogu blokirati brisanje ili takođe ukloniti povezane zapise i veze. Bilješke su nezavisni zapisi: koristite <strong>Otvori zapis</strong> na unosu Vremenske linije da ga obrišete zasebno.",
@@ -115,8 +115,39 @@
     "items": [
       "Spiskovi i kontakti pripadaju izabranom timu. Drugi tim u vašoj organizaciji ih ne vidi.",
       "Spajanje kontakata zahtijeva menadžera svakog kanala kroz koji su kontakti stigli.",
-      "Uvoz nikad nikoga ne kontaktira. Marketing dopire do osoba tek kad je njihov pristanak potvrđen na njihovom zapisu.",
-      "Praćenje zapisa koristi kredite vašeg tima da provjerava promjene čim stignu."
+      "Uvoz nikad nikoga ne kontaktira. Marketing dopire do osoba tek kad je njihov pristanak potvrđen na njihovom zapisu."
+    ]
+  },
+  "watch": {
+    "title": "Pratite CRM zapis radi izmjena",
+    "steps": [
+      "Otvorite zapis, izaberite dugme s okom, zatim odaberite <strong>Prati izmjene</strong>.",
+      "Opišite važne izmjene pod <strong>Šta tražite?</strong>.",
+      "Pod <strong>Koga treba obavijestiti?</strong> izaberite <strong>Pošalji mi poruku</strong> za poruku u razgovoru s Personalnim asistentom ili <strong>Obavijesti agenta</strong> i odaberite agenta.",
+      "Izaberite <strong>Započni praćenje</strong>. Praćenje od tada provjerava nove izmjene i koristi kredite vašeg tima kada izmjene stignu."
+    ],
+    "after": [
+      "Upotrijebite <strong>Pauziraj praćenje</strong> da obustavite provjere i <strong>Nastavi praćenje</strong> da ih ponovo pokrenete. Izmjene napravljene dok je pauzirano preskaču se.",
+      "Ako vidite <strong>Ponovni pokušaj praćenja</strong>, Nessie će automatski provjeriti ponovo. Ako vaš pristup treba obnovu, prijavite se ponovo, otvorite zapis i izaberite <strong>Sačuvaj i nastavi</strong>. Ako odabrani agent nije dostupan, izaberite drugog agenta ili prebacite se na <strong>Pošalji mi poruku</strong>.",
+      "Ako je neko sačuvao novije postavke dok ste uređivali, izaberite <strong>Učitaj najnovije postavke</strong>. To zamjenjuje vaše nespremljene izmjene."
+    ]
+  },
+  "affiliations": {
+    "title": "Zabilježite nečiju funkciju u preduzeću",
+    "text": [
+      "Koristite pripadnost da zabilježite ulogu, naziv posla ili datume. Osoba može imati više funkcija, uključujući u istom preduzeću. Ovaj vodič važi kada je u vašem CRM-u podešen tip zapisa pripadnosti."
+    ],
+    "steps": [
+      "Otvorite preduzeće iz <strong>Klijenti</strong> › <strong>Preduzeća</strong> › <strong>Sve</strong>, zatim otvorite <strong>Ljudi</strong> i izaberite <strong>Dodaj pripadnost</strong>.",
+      "Pod <strong>Osoba</strong> izaberite <strong>Izaberi zapis</strong> i odaberite osobu. <strong>Ime</strong> počinje njenim imenom. Uredite ga ako želite drugačiju oznaku za funkciju.",
+      "Unesite detalje funkcije, kao što su <strong>Uloga</strong>, <strong>Naziv posla</strong> i <strong>Datum početka</strong>, zatim izaberite <strong>Dodaj pripadnost</strong>.",
+      "Da pregledate nečije funkcije, otvorite njegov zapis i idite na <strong>Pripadnosti</strong>. Otvorite funkciju kada se završi, unesite njen <strong>Datum završetka</strong> i izaberite <strong>Završi pripadnost</strong>. Datum završetka mora biti na ili nakon datuma početka."
+    ]
+  },
+  "createRecovery": {
+    "title": "Oporavite prekinuto kreiranje zapisa",
+    "text": [
+      "Ako dijalog za kreiranje kaže da zahtjev čeka rezultat, upotrijebite <strong>Pokušaj ponovo</strong> u tom dijalogu. Nessie provjerava isti zahtjev i drži njegove detalje zaključanim dok ne sazna rezultat. Sačekajte izvorni rezultat prije kreiranja novog zapisa."
     ]
   }
 }

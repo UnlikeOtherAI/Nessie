@@ -1,9 +1,9 @@
 {
   "what": {
     "heading": "Mis on Nessie Computer",
-    "agentHasNoComputer": "Nessie agendil ei ole arvutit. Ta saab lugeda seda, mis on Nessies, rääkida inimestega ja kutsuda ühendatud tööriistu võrgu kaudu — kuid ta ei saa avada faili sülearvutis, käivitada käsku ega vaadata lehte, mis eksisteerib ainult kellegi sisselogimise taga. Nessie Computer on see, kuidas annad talle masina, millega töötada.",
-    "daemon": "Nessie Computer on väike rakendus, mille paigaldad arvutisse, mida kontrollid. See ühendub väljapoole sinu Nessie instantsiga, tõendab, millist masinat ta esindab võtmega, mis ei lahku kunagi hostist, ning pakub seejärel kindlat, nimetatud toimingute komplekti — mitte midagi muud. Töö saabub üksikute allkirjastatud käskudena; tulemused tulevad tagasi piiratud ja struktureeritud kviitungitena. Masin ei võta Nessiest kunagi vastu sissetulevat ühendust.",
-    "isNot": "Tasub olla täpne, mis Nessie Computer <strong>ei ole</strong>, sest enamik kaugligipääsu tööriistu on üks neist asjadest ja Nessie Computer ei ole tahtlikult ükski neist. Seal ei ole SSH-d, mitte ühtegi kaudset kaugkesta, ei ole kinnitamist juba avatud terminali multipleksorile, ei ole pilve poolset standardsisendit ega üldist kohtvõrgu puhverserverit. See ei ole MCP-server ega konteiner ega pilvetäitmise keskkond — Nessiel on need juba olemas ja need on hoopis teine asi. Arvuti on võimekust kandev lõpp-punkt suletud toimingute nimekirjaga ning see nimekiri on kogu tema pind.",
+    "agentHasNoComputer": "Nessie Computer võimaldab sinu kinnitatud agentidel kasutada sinu kontrollitavas arvutis kättesaadavaks tehtud kaustu, programme ja AI-d.",
+    "daemon": "Paigalda see masinasse, mis töö ära teeb, ja ühenda see oma Nessie meeskonnaga. Rakendus loob Nessiega interneti kaudu väljamineva ühenduse.",
+    "isNot": "Sina otsustad, mida meeskond selles masinas kasutada võib. Alusta tööks vajalikest kaustadest ja programmidest.",
     "development": "Arvutile arendustöö andmiseks — piletid, mida agent võtab, ning Claude Code'i ja Codexi seansid, mida jälgid ja millele vastad jaotises Dev — vaata <development>Arendus</development>. Selleks, et sinu agendid kasutaksid sellest tehisintellekti — Codexi, Claude Code'i või sinu majutatud mudelit — vaata <localModels>tehisintellekti mudelid oma arvutites</localModels>.",
     "owner": {
       "heading": "Kes saab arvutit kasutada",
@@ -16,7 +16,7 @@
       "rows": [
         {
           "scope": "Omanik",
-          "invoke": "Kasutab seda, haldab seda ning vastab ja sulgeb selle kodeerimise seansid. Iga seanss selles jookseb selle inimese nimel.",
+          "invoke": "Kasutab seda, haldab seda ning vastab oma kodeerimisseanssidele ja lõpetab need. Töö kasutab arvutis määratud kontot ja õigusi.",
           "manage": "Arvuti ühendamine. Omandiõigus ei lähe kellelegi teisele."
         },
         {
@@ -49,7 +49,7 @@
     "yes": "Jah",
     "no": "Ei",
     "rows": {
-      "fileRead": "Loetleb ja loeb faile ühe töölaua juurkataloogi all, mis valiti sidumisel.",
+      "fileRead": "Loetle ja loe valitud meeskonnaga jagatud kaustades olevaid faile.",
       "fileWrite": "Kirjutab töölaua kopeerimisel-kirjutamise mustandisse. See ei ava kunagi tegelikku juurkataloogi kirjutamiseks.",
       "review": "Teatab, mida mustand muutis — kuni 100 suhtelist teed koos liigi ja baitide arvuga, ning manifesti räsi. See ei kanna faili sisu.",
       "stop": "Lõpetab selle käitu omava seansi.",
@@ -66,14 +66,14 @@
     "heading": "Kuidas see toimib",
     "outbound": {
       "heading": "Ühendus on alati väljuv",
-      "body": "Nessie Computer teeb väljuvaid HTTPS- ja WSS-ühendusi ainult sinu Nessie API-sse ega millessegi muusse. Nessie ei helista kunagi sülearvutisse, ei hoia selle aadressi ega käsitle ühtegi kataloogi lõpp-punkti masinatransportina. Seepärast töötab see koduvõrgust, NAT-i taga, ettevõtte VPN-is, ilma pordisuunamiseta ja ilma sissetulevat tulemüüri reegelita — ning seepärast on Nessie Computeri sulgemine täielik ja kohene ühenduse katkestamine.",
+      "body": "Nessie Computer ühendub sinu Nessie serveriga. Selle ühenduse jaoks võid jätta tulemüüri sissetulevad pordid suletuks ning kasutada arvutit koduruuteri taga või ettevõtte VPN-is, mis lubab juurdepääsu Nessiele.",
       "https": "API päritolu peab olema HTTPS. Ainus erand on tagasisuunamise aadress inimestele, kes käitavad Nessiet oma masinas, oma keskkonnamuutuja taga; ükski tavaline lipp ei muuda tootmispäritolu lihttekstiks HTTP-ks."
     },
     "pairing": {
       "heading": "Ühendamine tõendab masinat ja inimene kinnitab selle",
       "twoSided": "Ühendamine on kahepoolne tõend. Nessie Computer küsib Nessielt kaheksanumbrilist sidumiskoodi, mis kehtib kümme minutit ja töötab ainult üks kord; Nessie hoiab alles ainult selle, mis on vajalik selle katse leidmiseks. Koodi aegumine ei katkesta juba seotud arvuti ühendust.",
       "machine": "Masinas genereerib Nessie Computer Ed25519 võtmepaari, hoiab selle ainult omanikule ligipääsetavas OS-i kaitstud salvestuses ja kirjutab täpse allkirjastatud päringu kettale <em>enne</em>, kui teeb ühtegi võrgukõnet — nii et kadunud vastust saab uuesti proovida sama ettevalmistatud võtmega, selle asemel et vaikselt kaks korda ühenduda. Nessie salvestab avaliku võtme ja selle sõrmejälje. Privaatset võtit see ei salvesta kunagi.",
-      "confirm": "Sisse logitud inimene sisestab seejärel koodi Nessies või järgib rakenduse enda linki. Nessie näitab neile arvuti nime ja süsteemi ning küsib <strong>Ühenda</strong>; enne seda vajutust ei väideta midagi. Ühendamist ei saa lõpule viia vestlustekstist ega terminali väljavõttest: see nõuab tahtlikku inimtegevust veebi- või töölaualiideses.",
+      "confirm": "Ava jaotises <strong>Computers</strong> <strong>Add a computer</strong> või järgi rakendusest <strong>Open Nessie to finish</strong>. Sisesta kood ning kontrolli enne ühendamist näidatud arvutit ja meeskonda.",
       "lostKey": "Masin, mis kaotab oma võtme, ei saa oma kirjet tagasi. See katkestatakse ja ühendatakse uuesti uue arvutina. Võtme rotatsioon seevastu on üks tehing, mille allkirjastavad nii vana kui uus võti."
     },
     "descriptor": {
@@ -129,7 +129,7 @@
   },
   "install": {
     "heading": "Nessie Computeri paigaldamine ja meeskonna ühendamine",
-    "summary": "Paigalda Maci CLI Homebrew-ga, Maci rakendused Homebrew casks-iga, Linuxi CLI APT-ga või DNF-iga ning Nessie Computer Windowsile WinGet-iga. Igal ühendatud meeskonnal on oma load, mis on salvestatud arvutisse. Nessie juhib ligipääsu meeskonna piires; kohalikke ressursse see muuta ei saa.",
+    "summary": "Laadi Nessie Computer alla Apple Siliconiga Macile või x64 Windowsile või kasuta x64 Debiani või Fedora pakette. Igal ühendatud meeskonnal on oma kohalikud seaded. Kasuta Nessiet, et hallata, kes arvutit kasutada saab, ja Nessie Computerit, et hallata, milliseid kohalikke ressursse nad kasutada võivad.",
     "guide": "<setup>paigaldusjuhend</setup> sisaldab täpseid käske, kaheksanumbrilise koodi voogu, kohalikke seadeid, käivitamist, uuendusi ja eemaldamist.",
     "proven": {
       "heading": "Kui kaugele iga platvorm on tegelikult tõestatud",
@@ -139,8 +139,8 @@
   "security": {
     "heading": "Turvalisus ja piiramine",
     "root": {
-      "heading": "Üks töölaua juurkataloog ja selle tee jääb masinasse",
-      "selection": "Sidumine valib täpselt ühe kanoonilise töölaua juurkataloogi: ühe kataloogi, mitte kaustade hulga ega nende lähima ühise vanemkataloogi. Nessiele öeldakse juurkataloogi baasnimi, nii et inimene saab liideses piiri ära tunda; täielik tee jääb ainult omanikule ligipääsetavasse masina olekusse ega laadita kunagi üles. Juurkataloogi vahetamine on võimalik, kuid ainult pärast seda, kui kõik kohalikud mustandid ja liivakastid on eemaldatud, ning see toodab uue kirjeldaja revisjoni, mis läbib sama inimeste ülevaatuse nagu iga teine poliitikamuudatus. See ei saa kunagi vaikselt laieneda vanemkataloogile.",
+      "heading": "Arvutist jagatavad kaustad",
+      "selection": "Vali Nessie Computeris meeskond ja ava <strong>Access</strong> › <strong>Folders</strong>. Jaga ainult meeskonnale vajalikke kaustu. Liivakastikäsud, kodeerimisseansid ja liivakastibrauser vajavad täpselt ühte kausta.",
       "paths": "Failitoimingud aktsepteerivad ainult suhtelisi teid. Need lükkavad tagasi läbikäigu ja iga sümboolse lingi komponendi, kontrollivad uuesti, et seadistatud juurkataloog on endiselt tavaline kataloog, ning tagastavad piiratud struktureeritud tulemusi, mis ei sisalda hosti teed."
     },
     "writes": {
@@ -167,7 +167,7 @@
       "immediate": "Agendi ligipääs ja jagamine jõustuvad mõlemad kohe lehel endal, ilma kinnitusjätkuta, parooliküsimuseta või värske autentimise sammuta. Arvuti vahekaardil <strong>Agendid</strong> lülitab haldaja agendi ligipääsu masinale sisse või välja otse; vahekaardil <strong>Inimesed</strong> annavad nad inimesele Võib kasutada või Admin või laiendavad kasutust projektile või kõigile praeguses meeskonnas samamoodi. Sinu enda isiklikus assistendi vestluses — ainult seal, mitte kunagi jagatud kanalis, ajastatud töös ega teise agendi käitusel — võib assistent selle asemel koostada agendi ligipääsu või ülesandemuudatuse, mis postitab kinnitusekaardi selles vestluses; midagi ei muutu, kuni vajutad sellel Luba ligipääs, ja vestlustekst ei ole kunagi kinnitus.",
       "password": "Kaks muudatust nõuavad siiski, et sisestaksid oma praeguse parooli uuesti kinnituse hetkel: assistendi koostatud ülesanne, mis annab masina inimesele, mitte agendile; ja püsipoliitika, mis lubab kolleegidel selles käske alustada omaniku nimel, ilmne piletitöö poliitika. Arvuti ühendamise katkestamine või eemaldamine ei nõua kumbagi tahtlikult, sest hädapidurit ei tohi kunagi olla raskem kätte saada kui seda, mida ta peatab. Ülevaadatud mustandi rakendamine nõuab seda alati. Auditijälg salvestab tegutseva inimese ja assistendi osaluse eraldi.",
       "states": "Arvuti liigub läbi väikese selge olekute komplekti:",
-      "lifecycle": "Arvuti lehe menüü <strong>Lülita välja või eemalda</strong> sisaldab iga elutsükli muudatust: <strong>Lülita ajutiselt välja</strong>, <strong>Lülita sisse</strong>, <strong>Katkesta ühendus</strong> ja <strong>Eemalda Nessiest</strong>. Väljalülitamine jätab arvuti võrku, kuid peatab selle käskude vastuvõtmise; Nessie näitab seda kui <strong>Välja lülitatud</strong>. Selle omanik saab selle peatada ka Nessie Computeris endas; siis näitab Nessie seda kui <strong>Arvutis peatatud</strong> ja ei saada sellele midagi, kuni sealt jätkatakse. Ühendamise katkestamine tühistab selle volitusandmed ja kõik väljastanud kandidaadi käepidemed ning seda ei saa tagasi võtta — katkestatud arvuti ühendatakse uuesti uuena. Eemaldamine teeb sama ja eemaldab arvuti ka nimekirjast; erinevalt katkestamisest pakutakse seda sõltumata arvuti olekust, ka lõpetamata ja juba katkestatud arvutile, sest see on ainus viis nimekirjast lahkumiseks. Lõpetamine — enne uute tööde vastuvõtmist olemasoleva töö lõpetamine — on protokollis tõeline kolmas olek ja liides võib arvutit selles näidata, kuid miski siin ei alusta seda: ainult otsene API-kutse. Iga kinnitatud ligipääsumuudatus ja elutsükli üleminek, kaasa arvatud lõpetamine, edendab ka arvuti ühenduse ajastut, nii et selle järgmine juhtimisküsitlus — kõige rohkem sekund hiljem — ebaõnnestub suletult ja peatab iga elava külalise enne, kui see saab uuesti ühenduda. Tühistamine ei ole taotlus, mida masin võiks ignoreerida."
+      "lifecycle": "Ava arvuti lehel <strong>Turn off or remove</strong>. Uue töö peatamiseks kasuta <strong>Turn off for now</strong> ja jätkamiseks <strong>Turn on</strong>. <strong>Disconnect</strong> lõpetab ühendamise. <strong>Remove from Nessie</strong> eemaldab arvuti ka loendist. Kui peatasid selle arvutis, jätka seal."
     }
   },
   "operating": {
@@ -198,7 +198,7 @@
       "stopping": "Peatamine on viisakas tee, mida Nessie Computer ise omab, mitte tapmine. See saab lõpetussignaali, peatab iga külalise seansi, vabastab oma rendi ja väljub. Linuxis ootab üksus viisteist sekundit kümne sekundi lõpetamise eelarve jaoks ja ei eskaleeru kunagi püüdmatuks tapmiseks — sest protsess, mis tapeti lõpetamise keskel, jätab mikro-VM-i ja töölaua kattekihi ilma, et miski neid puhastaks. Seisev peatamine on seega nähtav käsus <code>systemctl --user status</code> ega ole vaikne, ja eskaleerimine on tahtlik inimese otsus.",
       "linux": "Linuxi paketi eemaldamiseks:",
       "windows": "Windowsis <code>msiexec /x</code> peatab ja eemaldab teenuse, selle registrikirjed ja käivitamiskirje. Mõlemas platvormis jäetakse ühenduse olek tahtlikult alles — <linuxState/> Linuxis ja <windowsState/> Windowsis. Ühendus on masinavõti ja allkirjastatud poliitika revisjon ning programmi desinstallimine ei ole taotlus neid hävitada; uuesti paigaldamine leiab need samasse kohta. Ühenduse unustamiseks kustuta kataloog käsitsi ja katkesta arvuti ühendus Nessies, et lõpetada see teiselt poolt.",
-      "forget": "Nessie Computer pakub iga meeskonna jaoks <strong>Katkesta ühendus</strong> esmaklassilise toiminguna: see peatab selle meeskonna töö, eemaldab masinavõtme ja kausta valiku ning kustutab kohalikud mustandi koopiad pärast ühte kinnitust jäädavalt — jättes serveripoolse kirje ja selle auditiajaloo omanikule alles, et see säilitada või tühistada."
+      "forget": "Meeskonna juurdepääsu lõpetamiseks masinas vali see meeskond Nessie Computeris ja vali <strong>Disconnect…</strong>. See eemaldab kohaliku ühenduse ja kinnitamata failimuudatused. Kui arvuti oli võrguühenduseta, võib vana kirje Nessies endiselt ilmuda. Loendist eemaldamiseks kasuta sellel kirjel <strong>Remove from Nessie</strong>."
     },
     "failures": {
       "heading": "Tavalised tõrked",
@@ -233,5 +233,17 @@
         }
       ]
     }
+  },
+  "computers": {
+    "title": "Leia oma arvutid",
+    "text": [
+      "Vali meeskond, ava seejärel <strong>Admin</strong> › <strong>Computers</strong> või ava avatari menüü ja vali <strong>Your settings</strong> › <strong>Your computers</strong>. Kui sa pole arvutit ühendanud, jõuad paigaldusvahekaardile. Juba sinuga jagatud masinate nägemiseks vali <strong>Computers</strong>.",
+      "Loend näitab iga arvuti olekut, viimast nähtavaloleku aega, kasutusviisi ja avatavate seansside arvu. <strong>Yours</strong> tähistab sinu ühendatud masinat. Jagatud arvuti puhul näidatakse omanikku, meeskonda või projekti, kui sul on nende andmete nägemise õigus."
+    ],
+    "items": [
+      "Ava rida, et näha <strong>Overview</strong>-d, arvuti ühenduse olekut ja võimalusi. Seansside leidmiseks kõigi arvutite seast kasuta päises valikut <strong>Sessions</strong>.",
+      "Projekti arvutite puhul ava projekti <strong>Settings</strong> › <strong>Computers</strong>. Kui kohaliku kausta muudatus vajab heakskiitu, kasuta loendi kohal valikut <strong>Review edits</strong>.",
+      "<strong>Online</strong> tähendab, et masin on ühendatud. Kontrolli juurdepääsu arvuti lehelt jaotistest <strong>People</strong> ja <strong>Agents</strong>. Kui masin on <strong>Offline</strong> või <strong>Turned off</strong>, järgi juhendit <recovery>arvuti võrku tagasi toomiseks</recovery>."
+    ]
   }
 }

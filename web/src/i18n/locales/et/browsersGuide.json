@@ -2,7 +2,14 @@
   "intro": "Kui agent kasutab brauserit — et broneerida, tellida, postitada või midagi veebilehel otsida — näed iga sammu vestlusest, võid hoida brauseri eraldi aknas, kui teed midagi muud, ja võtta juhtimise igal hetkel üle. Agent ootab, kuni sul on kontroll, ja jätkab, kui annad selle tagasi.",
   "desktop": {
     "title": "Kelpie kasutamine arvutis",
-    "text": "Jäta Nessie Macis või Windowsi arvutis avatuks ja püsi sisse logitud. Kui palud agendil selles arvutis veebi sirvida, avaneb Kelpie Nessie aknas. Telefonist kirjuta sõnumisse arvuti nimi või vali see vestluse brauserite loendist. Macis saad brauseri avada ka aknamenüüst. Sisseehitatud Kelpie kasutab sama UnlikeOtherAI kontot, millega Nessiesse sisse logisite. Töölauarakenduse kontomenüüs on brauseri avamise käsk dikteerimise kõrval. Macis leiad mõlemad ka menüüst Nessie → Tööriistad."
+    "text": "Jäta Nessie oma Macis või Windowsi arvutis avatuks ja sisse logituks, et agent saaks seal Kelpie't kasutada. Päringu võid saata teisest seadmest, sealhulgas telefonist. Macis saad Kelpie avada ka menüüst Window → Open Browser. Töölauarakenduse kontomenüüs on brauseri avamise käsk dikteerimise kõrval. Macis leiad mõlemad ka menüüst Nessie → Tööriistad."
+  },
+  "computer": {
+    "steps": [
+      "Ava sõnumikastis <strong>Choose a browser</strong> ja vajuta oma arvuti kõrval <strong>Use</strong>. Kontrolli enne päringu saatmist valitud brauserit. Valik kehtib selles vestluses saadetavatele sõnumitele.",
+      "Kui arvuti puudub, on võrguühenduseta või välja logitud, ava selles Nessie või Kelpie ja logi sisse sama UnlikeOtherAI kontoga. Ava valija uuesti, et kontrollida arvuti saadavust. Agent vajab selles arvutis kohalikust AI-st teabe eraldamiseks valmis tekstimudelit.",
+      "Arvuti vahetamiseks ava valija uuesti ja vali teine. <strong>Clear browser choice</strong> eemaldab valiku tulevaste sõnumite jaoks. Brauseritöö kontrollimiseks kasuta valikut <strong>Activity in this conversation</strong> või vajuta töö ajal <strong>Stop</strong>."
+    ]
   },
   "where": {
     "title": "Kust seda leida",
@@ -63,6 +70,21 @@
     "alt": "Brauseriaken tekstiga „Sul on kontroll“ ja nupuga Anna tagasi Adale, aken on ümbritsetud rohelise äärega ja lennufirma lehel on valitud koht 12A.",
     "someone": "Kui rida ütleb <strong>Keegi teine on juhtimas</strong>, kasutab brauserit mõni teine inimene. <strong>Võta kontroll</strong> on hall, kuni nad tagasi annavad."
   },
+  "recovery": {
+    "title": "Taasta ühenduse katkemisel juhtnupud",
+    "items": [
+      "Kui juhtühendus katkeb, vajuta <strong>Reconnect</strong>. Kontrolli lehte enne viimase klõpsu või teksti uuesti proovimist. Nessie ei korda seda automaatselt.",
+      "Kui juhtimine aegus, vajuta uuesti <strong>Take control</strong>. Kui sinu teine aken hoiab juhtimist, vajuta selle teisaldamiseks <strong>Take control here</strong>."
+    ]
+  },
+  "handoff": {
+    "title": "Logi sisse, kui agent annab brauseri sinu kätte",
+    "steps": [
+      "Vali vestluses agendi sisselogimiskaardil <strong>Open computer</strong>. Agendi <strong>Browser</strong> avaneb ja loetleb saidid, kuhu pead sisse logima.",
+      "Logi sisse igal näidatud saidil. Sisesta paroolid ja koodid otse lehel.",
+      "Vali nupp <strong>Hand back to</strong> koos oma agendi nimega. See vastab kaardile, et agent saaks jätkata."
+    ]
+  },
   "signIn": {
     "title": "Sisselogimised ja paroolid",
     "items": [
@@ -75,13 +97,34 @@
     "title": "Mida sõnad tähendavad",
     "note": "Ada tähistab agendi nime.",
     "items": [
-      { "term": "Ada on juhtimas", "meaning": "Agent töötab brauseris. Sa võid jälgida või võtta kontrolli." },
-      { "term": "Sul on kontroll", "meaning": "Sina kasutad brauserit. Agent ootab, kuni annad tagasi." },
-      { "term": "Sul on kontroll teises aknas", "meaning": "Võtsid kontrolli teises aknas või vahelehel. <strong>Võta kontroll siin</strong> viib selle siia." },
-      { "term": "Keegi teine on juhtimas", "meaning": "Teine inimene kasutab brauserit. Sa võid jälgida, kuni nad tagasi annavad." },
-      { "term": "Keegi ei ole juhtimas", "meaning": "Brauser on avatud ja keegi ei kasuta seda." },
-      { "term": "Ainult vaatamiseks", "meaning": "Võid seda brauserit jälgida, kuid mitte kasutada; seda saab kasutada ainult selle privaatne omanik." },
-      { "term": "Brauser suletud", "meaning": "Agent on brauseriga lõpetanud. Eraldi aken sulgub mõne hetke pärast iseenesest." }
+      {
+        "term": "Ada on juhtimas",
+        "meaning": "Agent töötab brauseris. Sa võid jälgida või võtta kontrolli."
+      },
+      {
+        "term": "Sul on kontroll",
+        "meaning": "Sina kasutad brauserit. Agent ootab, kuni annad tagasi."
+      },
+      {
+        "term": "Sul on kontroll teises aknas",
+        "meaning": "Võtsid kontrolli teises aknas või vahelehel. <strong>Võta kontroll siin</strong> viib selle siia."
+      },
+      {
+        "term": "Keegi teine on juhtimas",
+        "meaning": "Teine inimene kasutab brauserit. Sa võid jälgida, kuni nad tagasi annavad."
+      },
+      {
+        "term": "Keegi ei ole juhtimas",
+        "meaning": "Brauser on avatud ja keegi ei kasuta seda."
+      },
+      {
+        "term": "Ainult vaatamiseks",
+        "meaning": "Võid seda brauserit jälgida, kuid mitte kasutada; seda saab kasutada ainult selle privaatne omanik."
+      },
+      {
+        "term": "Brauser suletud",
+        "meaning": "Agent on brauseriga lõpetanud. Eraldi aken sulgub mõne hetke pärast iseenesest."
+      }
     ]
   },
   "good": {

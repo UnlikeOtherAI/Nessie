@@ -25,7 +25,8 @@
         "Lee la nota cuando termine la importación: <strong>Importado sin nada perdido.</strong>, o una lista de lo que esta versión no puede conservar."
       ],
       "after": [
-        "Los archivos .xls antiguos no se pueden importar. Ábrelos en Excel, guárdalos como .xlsx y sube ese archivo."
+        "Los archivos .xls antiguos no se pueden importar. Ábrelos en Excel, guárdalos como .xlsx y sube ese archivo.",
+        "Para usar la hoja de cálculo como una lista con columnas tipadas, elige <strong>Crear una tabla a partir de esto</strong>. <tables>Impórtala en Tablas</tables> para trabajar con una copia independiente de su última versión guardada."
       ]
     },
     "edit": {
@@ -41,7 +42,8 @@
     "together": {
       "title": "Trabaja en ella en equipo",
       "text": [
-        "Todas las personas con el spreadsheet abierto ven los cambios de los demás a medida que ocurren, y ven arriba quién está en ella. Si se corta tu conexión, puedes seguir escribiendo: tus ediciones esperan y se envían cuando vuelves a estar en línea."
+        "Todas las personas que tienen abierta la hoja de cálculo ven los cambios de las demás a medida que suceden y quién está dentro en la parte superior. Si se interrumpe la conexión, puedes seguir escribiendo. Nessie envía tus ediciones en cola cuando vuelves a estar conectado.",
+        "Si alguien mueve o elimina filas mientras una edición está pendiente, Nessie intenta aplicarla en el lugar correcto. Si indica que no se pudo volver a aplicar una edición, comprueba las filas afectadas antes de introducirla de nuevo."
       ]
     },
     "versions": {
@@ -63,7 +65,8 @@
         "Pulsa <strong>Descargar</strong>."
       ],
       "after": [
-        "Las filas que oculta un filtro siguen ocultas en el archivo, pero el filtro en sí no se guarda."
+        "En el libro de Excel, las filas ocultas por un filtro permanecen ocultas. El libro no conserva las reglas del filtro.",
+        "En la aplicación de teléfono instalada, sigue los <downloads>mismos pasos de guardado que para otras descargas de Documentos</downloads>."
       ]
     },
     "agents": {

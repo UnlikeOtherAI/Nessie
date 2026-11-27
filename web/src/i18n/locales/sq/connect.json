@@ -2,8 +2,8 @@
   "address": {
     "heading": "Adresa",
     "intro": "Çdo aplikacion AI lidhet me Nessie në një adresë të vetme:",
-    "summary": "Kjo është gjithçka që u duhet. Hyrja, regjistrimi i aplikacionit dhe zgjedhja e asaj që mund të bëjë ndodhin të gjitha në Nessie, në një ekran që emëron aplikacionin dhe ku do t’ju kthejë. Kurrë nuk kopjoni një çelës ose token.",
-    "apiAddress": "<code>{{apiEndpoint}}</code> është i njëjti server te adresa e tij e API-t, ajo që Nessie e shfaq nën Cilësimet › Siguria; funksionon çdo njëra. Po e ekzekutoni vetë Nessie? Përdorni adresën tuaj të API-t me <code>/mcp</code> në fund."
+    "summary": "Për një aplikacion AI që mbështet MCP në distancë me OAuth, kopjoni këtë adresë. Nessie hap një ekran hyrjeje dhe miratimi që tregon aplikacionin dhe vendin ku do të ktheheni.",
+    "apiAddress": "Mund të përdorni edhe <code>{{apiEndpoint}}</code>. Për një vendosje ndërmarrjeje, kopjoni adresën e serverit te <strong>Cilësimet tuaja › Siguria › Nessie MCP</strong>."
   },
   "chatgpt": {
     "steps": [
@@ -11,17 +11,17 @@
       "Emërtojeni <strong>Nessie</strong>, dhe te <strong>Connection</strong> shkruani <code>{{endpoint}}</code>.",
       "Zgjidhni OAuth për vërtetimin. ChatGPT regjistrohet vetë te Nessie; nuk ka asgjë tjetër për të plotësuar.",
       "Konfirmoni paralajmërimin për serverët e personalizuar, pastaj <strong>Create as a plugin</strong>.",
-      "ChatGPT hap Nessie. Hyni nëse ju kërkohet, zgjidhni çfarë mund të bëjë dhe shtypni <strong>Lejo</strong>."
+      "Instaloni Nessie nga shtojcat tuaja dhe zgjidheni në një bisedë duke shtypur <code>@</code>. Kur ChatGPT hap Nessie, hyni nëse kërkohet, rishikoni çfarë mund të bëjë dhe zgjidhni <strong>Lejo</strong>."
     ],
     "plans": "Nëse mund të shtoni një server të personalizuar varet nga plani juaj i ChatGPT dhe, në një hapësirë pune të kompanisë, nga ajo që lejojnë administratorët e saj. OpenAI i ndryshon herë pas here këto kontrolle; nëse të tuajat duken ndryshe, ndiqni <openai>hapat aktualë të OpenAI</openai> me adresën më sipër."
   },
   "claude": {
-    "intro": "Në claude.ai, aplikacionin për desktop ose atë për celular:",
+    "intro": "Në Claude në ueb ose në Claude Desktop:",
     "steps": [
-      "Shkoni te <strong>Customize › Connectors</strong> dhe zgjidhni <strong>Add custom connector</strong>.",
-      "Shkruani <code>{{endpoint}}</code> si URL të serverit. Lëni bosh ID-në dhe sekretin e klientit OAuth.",
-      "Nëse Claude pyet si duhet të identifikohet, zgjidhni <strong>Register automatically</strong>.",
-      "Zgjidhni <strong>Connect</strong>. Claude hap Nessie, ku zgjidhni çfarë mund të bëjë dhe shtypni <strong>Lejo</strong>."
+      "Te <strong>Personalizo › Lidhësit</strong>, zgjidhni <strong>Shto</strong> dhe zgjidhni opsionin e lidhësit të personalizuar të uebit.",
+      "Emërtojeni lidhësin <strong>Nessie</strong>, vendosni <code>{{endpoint}}</code> si URL dhe zgjidhni <strong>Vazhdo</strong>.",
+      "Rishikoni cilësimet e zbuluara. Zgjidhni <strong>Hyr tani</strong> dhe <strong>Regjistro automatikisht</strong> për klientin OAuth.",
+      "Përfundoni shtimin e lidhësit. Kur Claude hap Nessie, rishikoni qasjen dhe zgjidhni <strong>Lejo</strong>."
     ],
     "teamPlans": "Në një plan Team ose Enterprise, një Pronar e shton lidhësin një herë, te <strong>Cilësimet e organizatës › Connectors</strong>, dhe secili person pastaj e lidh me llogarinë e vet Nessie. Udhëzuesi i Anthropic: <anthropic>Shtoni një lidhës që nuk gjendet në katalog</anthropic>."
   },
@@ -34,10 +34,10 @@
   },
   "decide": {
     "heading": "Çfarë vendosni kur lidheni",
-    "intro": "Aplikacioni punon në Nessie si ju, dhe arrin vetëm atë që mund të arrini ju. Te ekrani i miratimit zgjidhni:",
+    "intro": "Te <strong>Lidh një program</strong>, kontrolloni llogarinë, ekipin dhe adresën e kthimit. Vazhdoni vetëm nëse sapo e nisët lidhjen në atë aplikacion.",
     "items": [
       "<strong>Çfarë mund të bëjë.</strong> Të lexojë dhe ndryshojë tabelat, të lexojë dokumentet dhe t’i shkruajë si drafte, të lexojë Klientët, të punojë në Klientët, t’u shkruajë klientëve, të operojë faqen e internetit të ekipit tuaj, të lexojë agjentët tuaj, dhe të krijojë e ndryshojë agjentë. T’u shkruhet klientëve, operimi i faqes dhe krijimi e ndryshimi i agjentëve janë të fikura përveç nëse i aktivizoni. Publikimi i një dokumenti nuk është kurrë leje: aplikacioni mund vetëm të kërkojë, dhe ju miratoni secilin.",
-      "<strong>Cilët ekipe.</strong> Ekipi ku jeni, dhe çdo ekip tjetër i organizatës suaj që shënoni. Aplikacioni punon në një ekip në të njëjtën kohë dhe nuk zhvendos kurrë asgjë mes tyre."
+      "<strong>Cilët ekipe.</strong> Për lidhjet që ofrojnë zgjedhje, nisni me ekipin aktual ose zgjidhni <strong>Të gjithë ekipet e mi</strong>. Kjo përfshin ekipet ku bashkoheni më vonë. Aplikacioni punon me një ekip në një kohë dhe rregullat e secilit ekip zbatohen."
     ],
     "lifetime": "Një lidhje zgjat derisa ta shfuqizoni, ose derisa aplikacioni ta mos e përdorë për 90 ditë. Çdo përdorim i aplikacionit i fillon 90 ditët nga e para."
   },
@@ -46,7 +46,7 @@
     "items": [
       "<strong>Biletat:</strong> gjen projekte dhe tabela, krijon, redakton dhe zhvendos biletat, komenton, bashkëngjit skedarë, dhe menaxhon etiketat, llojet e biletave dhe listat e kontrollit.",
       "<strong>Dokumentet:</strong> lexon hapësirat tuaja të njohurive, harton dhe redakton dokumente dhe spreadsheet-e, dhe të kërkon të publikosh një të tillë.",
-      "<strong>Klientët:</strong> gjithçka që mund të bëhet në Klientët: kutinë hyrëse për email, SMS, Facebook, Instagram dhe bisedën e faqes, Outbox-in, kontaktet dhe regjistrimet e klientëve, outreach, buletinet, formularët, kanalet, numrat e telefonit dhe nënshkrimin e email-it të kompanisë. Disa hapa mbeten gjithmonë te ju: hyrja në faqen e ofruesit, shkrimi i fjalëkalimit, pagesa, ndarja publike e një dokumenti dhe përgjigjja te një kartelë miratimi."
+      "<strong>Klientët:</strong> lexoni bisedat dhe kontaktet e lejuara të klientëve, menaxhoni bisedat dhe listat dhe përgatitni buletine ose kontakte. Përgjigjet e klientëve dhe dërgimet e kontakteve kërkojnë <strong>Mesazho klientët</strong>. Dërgimi i buletineve mbetet në dorë të një personi."
     ],
     "phoneVerification": "Për të verifikuar numrin e telefonit, hapni lidhjen që ju jep aplikacioni dhe vendosni kodin e SMS-së në Nessie.",
     "start": "Nisni një bisedë me diçka si “listo projektet e mia në Nessie”."
@@ -56,7 +56,7 @@
     "intro": "Një aplikacion mund të kërkojë dhe të lexojë kutitë postare që keni lidhur me Nessie, për t’iu përgjigjur pyetjeve si “Cila nga kutitë e mia mori ofertën e rishikuar?”. Hapni <strong>Klientët › Kutitë postare</strong> dhe zgjidhni <strong>Set up in Your settings › Security › Nessie MCP</strong>. Aplikacioni nuk lexon asnjë postë derisa ta lejoni:",
     "items": [
       "<strong>Ju shënoni çdo kuti.</strong> Në ekranin e miratimit, shënoni <strong>Lexo kutitë e zgjedhura</strong>, pastaj çdo kuti që aplikacioni mund të lexojë. Shihni adresën e secilës dhe nëse është e juaja apo e ndarë me ekipin. Në fillim nuk është shënuar asgjë, dhe çdo ekip shtesë ka zgjedhjen e vet.",
-      "<strong>Më vonë nuk shtohet asgjë.</strong> Një kuti që e lidhni më pas nuk përfshihet kurrë. Për të ndryshuar listën, revokoni aplikacionin te <strong>Cilësimet › Siguria › Nessie MCP</strong> dhe lidheni sërish.",
+      "<strong>Ndryshoni listën e kutive postare.</strong> Hapni <strong>Cilësimet tuaja › Siguria › Nessie MCP</strong>, anuloni programin dhe lidheni përsëri me zgjedhjen e re. Kutitë postare të lidhura rishtazi mbeten të pazgjedhura.",
       "<strong>Vetëm lexon.</strong> Aplikacioni mund të kërkojë në kutitë e zgjedhura pa ju pyetur çdo herë. Nuk mund të dërgojë, të fshijë ose të shënojë postën si të lexuar.",
       "<strong>Kanalet e email-it te Klientët janë të veçanta.</strong> Aplikacioni lexon bisedat e një kanali me lejen <strong>Lexo Klientët</strong>, dhe vetëm atë që kanë marrë Klientët."
     ],
@@ -64,7 +64,7 @@
   },
   "manage": {
     "heading": "Shikimi dhe shkëputja e asaj që lidhët",
-    "body": "Çdo aplikacion i lidhur shfaqet në Nessie te <strong>Cilësimet › Siguria › Nessie MCP</strong>, me atë që mund të bëjë, cilët ekipe arrin dhe kur u përdor për herë të fundit. Shfuqizo e ndalon menjëherë. Një pronar i organizatës sheh çdo lidhje në organizatë, dhe mund ta çaktivizojë plotësisht lidhjen, te <strong>Admin › Siguria › Nessie MCP</strong>. Çelësat e qasjes janë në skedën e parë të Sigurisë."
+    "body": "Hapni <strong>Cilësimet tuaja › Siguria › Nessie MCP</strong> dhe zgjidhni programin për të rishikuar lejet dhe ekipet e tij. Zgjidhni <strong>Anulo</strong> për t’i dhënë fund qasjes. Pronarët dhe administratorët e organizatës mund të menaxhojnë lidhjet e organizatës te <strong>Administrimi › Siguria › Nessie MCP</strong>."
   },
   "trouble": {
     "heading": "Nëse diçka shkon keq",
@@ -76,6 +76,12 @@
       "Nëse hyrja dështon pas miratimit, nisni përsëri lidhjen nga i njëjti aplikacion. Për Claude Code, përfundoni hyrjen në kompjuterin ku po ekzekutohet Claude Code."
     ]
   },
+  "externalServices": {
+    "title": "Lidhni një shërbim për agjentët në Nessie",
+    "text": [
+      "Për t’i lejuar agjentët brenda Nessie të përdorin një shërbim të jashtëm, hapni <strong>Aplikacionet</strong>. Ndiqni <mcp>hapat e lidhjes së shërbimit</mcp> për të lidhur një llogari ose për të shtuar një server MCP në distancë."
+    ]
+  },
   "discover": {
     "heading": "Për agjentët dhe mjetet që zbulojnë serverë",
     "intro": "Nessie publikon dokumentet standarde që kërkon një agjent:",
@@ -83,5 +89,16 @@
     "oauth": "<code>{{protectedResource}}</code> dhe <code>{{authorizationServer}}</code> — si të hyni (RFC 9728 dhe RFC 8414). Një thirrje e pavërtetuar te endpoint-i MCP të drejton te i pari.",
     "registry": "<code>{{registryName}}</code> në Regjistrin zyrtar MCP.",
     "llms": "<code>{{llms}}</code> — kjo faqe dhe pjesa tjetër e dokumentacionit, për një model gjuhësor ta lexojë."
+  },
+  "teamAccess": {
+    "title": "Shtoni një ekip në një program të lidhur",
+    "steps": [
+      "Kaloni te ekipi që dëshironi të shtoni.",
+      "Hapni <strong>Cilësimet tuaja › Siguria › Nessie MCP</strong>, hapni programin dhe zgjidhni butonin <strong>Shto</strong> për atë ekip.",
+      "Nëse programi mund të lexojë postën, zgjidhni kutitë postare për këtë ekip dhe zgjidhni <strong>Shto ekipin me këto kuti postare</strong> ose <strong>Shto ekipin pa postë</strong>."
+    ],
+    "after": [
+      "Për të përfshirë çdo ekip që mund të përdorni, hapni programin në ekipin ku e lidhët dhe zgjidhni <strong>Lejo të gjitha ekipet</strong> kur është e disponueshme."
+    ]
   }
 }

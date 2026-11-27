@@ -1,9 +1,9 @@
 {
   "what": {
     "heading": "Hva Nessie Computer er",
-    "agentHasNoComputer": "En agent i Nessie har ingen maskin. Den kan lese det som ligger i Nessie, snakke med folk og kalle tilkoblede verktøy over nettverket – men den kan ikke åpne en fil på en bærbar maskin, kjøre en kommando, eller se på en side som bare finnes bak noens innlogging. Nessie Computer er måten du gir den en maskin å jobbe på.",
-    "daemon": "Nessie Computer er en liten app du installerer på en maskin du kontrollerer. Den kobler seg utover til din Nessie-instans, beviser hvilken maskin den er med en nøkkel som aldri forlater verten, og tilbyr deretter et fast, navngitt sett med operasjoner – ingenting annet. Arbeid kommer som enkeltvise signerte kommandoer; resultatene kommer tilbake som avgrensede, strukturerte kvitteringer. Maskinen aksepterer aldri en innkommende tilkobling fra Nessie.",
-    "isNot": "Det er verdt å være presis om hva Nessie Computer <strong>ikke</strong> er, fordi de fleste verktøy for fjerntilgang er én av disse tingene, og Nessie Computer er med vilje ingen av dem. Det finnes ingen SSH, ingen generelt fjernskall, ingen tilkobling til en terminalmultiplekser du allerede har åpen, ingen standard inn-strøm fra skyen og ingen generell proxy for det lokale nettverket. Den er ikke en MCP-server, og den er ikke et container- eller skymiljø for kjøring – Nessie har slike allerede, og de er noe annet. En maskin er et endepunkt med egne tillatelser og en lukket liste over operasjoner, og den listen er hele flaten.",
+    "agentHasNoComputer": "Nessie Computer lar agenter du godkjenner, bruke mapper, programmer og KI du gjør tilgjengelig på en datamaskin du kontrollerer.",
+    "daemon": "Installer den på maskinen som skal gjøre arbeidet, og koble den til Nessie-teamet ditt. Appen kobler seg ut til Nessie over internett.",
+    "isNot": "Du bestemmer hva teamet kan bruke på den maskinen. Begynn med mappene og programmene som trengs for arbeidet.",
     "development": "For å gi en maskin kodearbeid – saker en agent plukker opp, og Claude Code- og Codex-økter du følger med på og svarer i Dev – se <development>Utvikling</development>. For å la agentene dine bruke KI fra den – Codex, Claude Code eller en modell du er vert for – se <localModels>KI-modeller på dine egne maskiner</localModels>.",
     "owner": {
       "heading": "Hvem som kan bruke en maskin",
@@ -16,7 +16,7 @@
       "rows": [
         {
           "scope": "Eier",
-          "invoke": "Bruker den, administrerer den, og svarer på og lukker kodeøktene den. Hver økt på den kjører som denne personen.",
+          "invoke": "Bruker den, administrerer den og svarer på og lukker kodeøktene. Arbeidet bruker kontoen og tillatelsene som er angitt på datamaskinen.",
           "manage": "Å koble til maskinen. Eierskapet flyttes ikke til noen andre."
         },
         {
@@ -49,7 +49,7 @@
     "yes": "Ja",
     "no": "Nei",
     "rows": {
-      "fileRead": "Liste og lese filer under den ene arbeidsområderoten som ble valgt ved paring.",
+      "fileRead": "Lister og leser filer i mappene som er delt med det valgte teamet.",
       "fileWrite": "Skrive inn i et kopiering-ved-skriving-utkast av det arbeidsområdet. Den åpner aldri den ekte roten for skriving.",
       "review": "Rapportere hva utkastet endret – inntil 100 relative stier med type og antall byte, pluss en manifestdigest. Den inneholder ingen filinnhold.",
       "stop": "Avslutte økten den kjøringen eier.",
@@ -66,14 +66,14 @@
     "heading": "Slik fungerer det",
     "outbound": {
       "heading": "Tilkoblingen går alltid utover",
-      "body": "Nessie Computer gjør utgående HTTPS- og WSS-tilkoblinger til ditt Nessie-API og ingenting annet. Nessie ringer aldri en bærbar maskin, holder aldri en adresse til en, og behandler aldri et katalogendepunkt som en maskintransport. Derfor fungerer det fra et hjemmenettverk, bak NAT, på et bedriftsnettverk (VPN), uten portvideresending og uten innkommende brannmurregel – og derfor er det å avslutte Nessie Computer en fullstendig og øyeblikkelig frakobling.",
+      "body": "Nessie Computer kobler seg til Nessie-serveren din. For denne tilkoblingen kan du la innkommende brannmurporter være lukket og bruke datamaskinen bak en hjemmeruter eller på en bedrifts-VPN som tillater tilgang til Nessie.",
       "https": "API-opprinnelsen må være HTTPS. Det eneste unntaket er en loopback-adresse for personer som kjører Nessie på sin egen maskin, bak sin egen miljøvariabel; ingen vanlig flagg gjør en produksjonsopprinnelse om til vanlig HTTP."
     },
     "pairing": {
       "heading": "Tilkobling beviser en maskin, og en person bekrefter den",
       "twoSided": "Å koble til er et bevis på to sider. Nessie Computer ber Nessie om en paringskode på åtte siffer, som varer i ti minutter og virker én gang; Nessie beholder bare det den trenger for å finne det forsøket. Når koden utløper, brytes ikke forbindelsen til en datamaskin som allerede er paret.",
       "machine": "På maskinen genererer Nessie Computer et Ed25519-nøkkelpar, lagrer det i eierbeskyttet lagring beskyttet av operativsystemet, og skriver den nøyaktige signerte forespørselen til disk <em>før</em> den gjør noe nettverkskall – slik at et tapt svar kan prøves på nytt med den samme forberedte nøkkelen, i stedet for å koble seg til to ganger i stillhet. Nessie lagrer den offentlige nøkkelen og fingeravtrykket. Den lagrer aldri den private nøkkelen.",
-      "confirm": "En innlogget person skriver deretter inn koden i Nessie, eller følger appens egen lenke. Nessie viser dem maskinens navn og system og spør om <strong>Koble til</strong>; ingenting regnes som gjort før det trykkes. Tilkobling kan aldri fullføres fra chat-tekst eller en terminalutskrift: det krever en bevisst menneskelig handling i nett- eller skrivebordsgrensesnittet.",
+      "confirm": "Åpne <strong>Legg til en datamaskin</strong> i <strong>Maskiner</strong>, eller følg <strong>Åpne Nessie for å fullføre</strong> fra appen. Skriv inn koden, og kontroller datamaskinen og teamet som vises, før du kobler til.",
       "lostKey": "En maskin som mister nøkkelen sin, kan ikke gjenopprette sin post. Den kobles fra og kobles til igjen som en ny maskin. Nøkkelrotasjon er derimot én transaksjon signert av både den gamle og den nye nøkkelen."
     },
     "descriptor": {
@@ -129,7 +129,7 @@
   },
   "install": {
     "heading": "Installere Nessie Computer og koble til et team",
-    "summary": "Installer Mac-CLI-en med Homebrew, Mac-appene med Homebrew-casks, Linux-CLI-en gjennom APT eller DNF, eller Nessie Computer for Windows gjennom WinGet. Hvert tilkoblede team har sine egne tillatelser, lagret på maskinen. Nessie styrer tilgang innenfor teamet; den kan ikke endre lokale ressurser.",
+    "summary": "Last ned Nessie Computer for Mac med Apple-chip eller x64 Windows, eller bruk x64-pakkene for Debian eller Fedora. Hvert tilkoblet team har egne lokale innstillinger. Bruk Nessie til å administrere hvem som kan bruke datamaskinen, og Nessie Computer til å administrere hvilke lokale ressurser de kan bruke.",
     "guide": "<setup>installasjonsveiledningen</setup> har nøyaktige kommandoer, flyten med koden på åtte siffer, lokale innstillinger, oppstart, oppdateringer og fjerning.",
     "proven": {
       "heading": "Hvor langt hver plattform faktisk er bevist",
@@ -139,8 +139,8 @@
   "security": {
     "heading": "Sikkerhet og innkapsling",
     "root": {
-      "heading": "Én arbeidsområderot, og stien holder seg på maskinen",
-      "selection": "Paring velger nøyaktig én kanonisk arbeidsområderot: én katalog, ikke et sett med mapper, og aldri deres nærmeste felles overordnede. Nessie får vite rotens basename, slik at en person kan kjenne igjen grensen i grensesnittet; den fulle stien blir i eierbeskyttet maskintilstand og lastes aldri opp. Det er mulig å endre roten, men bare etter at alle lokale utkast og sandkasser er fjernet, og det gir en ny deskriptorrevisjon som går gjennom samme menneskelige gjennomgang som enhver annen regelendring. Den kan aldri stille utvides til en overordnet katalog.",
+      "heading": "Mapper du deler fra datamaskinen",
+      "selection": "I Nessie Computer velger du teamet og åpner <strong>Tilgang</strong> › <strong>Mapper</strong>. Del bare mapper teamet trenger. Sandkassekommandoer, kodeøkter og sandkassenettleseren krever nøyaktig én mappe.",
       "paths": "Filoperasjoner godtar bare relative stier. De avviser traversering og hver symbolsk lenkekomponent, sjekker på nytt at den konfigurerte roten fortsatt er en vanlig katalog, og returnerer avgrensede strukturerte resultater uten noen vertssti."
     },
     "writes": {
@@ -167,7 +167,7 @@
       "immediate": "Agenttilgang og deling trer begge i kraft med en gang på selve siden, uten godkjenningsfortsettelse, passordforespørsel eller nytt autentiseringstrinn. På maskinens fane <strong>Agenter</strong> slår en leder en agents tilgang til maskinen av eller på direkte; under <strong>Personer</strong> gir de en person Kan bruke eller Admin, eller utvider bruken til et prosjekt eller til alle i det gjeldende teamet, på samme måte. I din egen personlige assistentsamtale – bare der, aldri i en delt kanal, en planlagt jobb eller en annen agents kjøring – kan assistenten i stedet forberede en endring av agenttilgang eller tildeling, som legger et bekreftelseskort i samtalen; ingenting endres før du trykker Tillat tilgang på det, og chat-tekst er aldri en bekreftelse.",
       "password": "To endringer krever fortsatt at du skriver inn ditt nåværende passord på nytt i det øyeblikket du bekrefter: en assistentforberedt tildeling som gir en person, ikke en agent, maskinen; og en fast regel som lar kolleger starte kommandoer på den som eier den, arbeidspolicyen for ubemannet saksarbeid. Å koble fra eller fjerne en maskin krever bevisst ingen av delene, siden en nødbryter aldri må være vanskeligere å nå enn det den stopper. Forfremmelse av et gjennomgått utkast krever alltid passordet. Revisjonssporet registrerer den handlende personen og assistentens deltakelse hver for seg.",
       "states": "En maskin går gjennom et lite, eksplisitt sett med tilstander:",
-      "lifecycle": "Menyen <strong>Slå av eller fjern</strong> på maskinens side inneholder hver livssyklusendring: <strong>Slå av inntil videre</strong>, <strong>Slå på</strong>, <strong>Koble fra</strong> og <strong>Fjern fra Nessie</strong>. Å slå den av lar en maskin være på nett, men stopper den fra å akseptere kommandoer; Nessie viser den som <strong>Slått av</strong>. Eieren kan også sette den på pause i selve Nessie Computer; Nessie viser den da som <strong>Pauset på maskinen</strong> og sender den ingenting før den fortsettes der. Å koble fra ugyldiggjør legitimasjonen og hvert utestående kandidathåndtak, og kan ikke angres – en frakoblet maskin kobles til igjen som en ny. Fjern gjør det samme og tar i tillegg maskinen av listen; i motsetning til frakobling tilbys det uansett maskinens tilstand, også ufullførte og allerede frakoblede, fordi det er den eneste måten å forlate listen på. Tømming – å fullføre arbeidet den allerede har før den slutter å ta imot mer – er en reell tredje tilstand i protokollen, og grensesnittet kan vise en maskin i den, men ingenting her starter en; bare et direkte kall til API-et gjør det. Hver bekreftet tilgangsendring og livssyklusovergang, også en tømming, flytter maskinens tilkoblingsepoke fremover, slik at dens neste kontrollavstemming – høyst et sekund senere – mislykkes lukket og stopper hver levende gjest før den kan koble seg til igjen. Tilbakekalling er ikke en forespørsel maskinen kan ignorere."
+      "lifecycle": "Åpne <strong>Slå av eller fjern</strong> på datamaskinens side. Bruk <strong>Slå av inntil videre</strong> for å stoppe nytt arbeid, og <strong>Slå på</strong> for å fortsette. <strong>Koble fra</strong> avslutter sammenkoblingen. <strong>Fjern fra Nessie</strong> fjerner også datamaskinen fra listen. Hvis du satte den på pause på datamaskinen, fortsetter du den der."
     }
   },
   "operating": {
@@ -198,7 +198,7 @@
       "stopping": "Å stoppe er en skånsom vei som Nessie Computer eier, ikke en brå avslutning. Den mottar et avslutningssignal, stopper hver gjestøkt, frigjør leien sin og avslutter. På Linux venter enheten femten sekunder på et nedrivingsbudsjett på ti sekunder, og eskalerer med vilje aldri til en ufangbar avslutning – fordi en prosess drept midt i nedrivingen etterlater en mikro-VM og et arbeidsområdeoverlegg uten noe igjen som kan rydde dem opp. En stopp som henger, er derfor synlig i <code>systemctl --user status</code> i stedet for stille, og eskalering er en bevisst menneskelig beslutning.",
       "linux": "For å fjerne Linux-pakken:",
       "windows": "På Windows stopper og fjerner <code>msiexec /x</code> tjenesten, dens registeroppføringer og oppstartsoppføringen. På begge plattformene blir tilkoblingens tilstand bevisst liggende – <linuxState/> på Linux og <windowsState/> på Windows. En tilkobling er en maskinnøkkel og en signert regelrevisjon, og å avinstallere et program er ikke en forespørsel om å ødelegge dem; ved ny installasjon finner de dem der de var. Slett katalogen for hånd for å glemme en tilkobling, og koble fra maskinen i Nessie for å avslutte den fra den andre siden.",
-      "forget": "Nessie Computer tilbyr <strong>Koble fra</strong> for hvert team som en førsteklasses handling: den stopper teamets arbeid, fjerner maskinnøkkelen og mappevalget, og sletter de lokale utkastkopiene permanent etter én bekreftelse – mens serverposten og dens revisjonshistorikk blir igjen for en eier å beholde eller tilbakekalle."
+      "forget": "Hvis du vil avslutte et teams tilgang fra maskinen, velger du teamet i Nessie Computer og velger <strong>Koble fra…</strong>. Dette fjerner den lokale tilkoblingen og ikke-godkjente filendringer. Hvis datamaskinen var frakoblet, kan den gamle posten fortsatt vises i Nessie. Bruk <strong>Fjern fra Nessie</strong> på posten for å ta den av listen."
     },
     "failures": {
       "heading": "Vanlige feil",
@@ -233,5 +233,17 @@
         }
       ]
     }
+  },
+  "computers": {
+    "title": "Finn datamaskinene dine",
+    "text": [
+      "Velg teamet ditt, og åpne deretter <strong>Admin</strong> › <strong>Maskiner</strong>, eller åpne avatar-menyen og velg <strong>Dine innstillinger</strong> › <strong>Dine datamaskiner</strong>. Hvis du ikke har koblet til en datamaskin, kommer du til installasjonsfanen. Velg <strong>Maskiner</strong> for å se datamaskiner som allerede er delt med deg.",
+      "Listen viser statusen til hver datamaskin, når den sist ble sett, hvordan du kan bruke den, og hvor mange økter du kan åpne. <strong>Dine</strong> identifiserer en maskin du koblet til. En delt datamaskin oppgir eieren, teamet eller prosjektet når du har tilgang til den informasjonen."
+    ],
+    "items": [
+      "Åpne en rad for <strong>Oversikt</strong>, datamaskinens tilkoblingsstatus og hva den kan gjøre. Bruk <strong>Økter</strong> i toppteksten for å finne økter på tvers av datamaskinene dine.",
+      "For et prosjekts datamaskiner åpner du prosjektets <strong>Innstillinger</strong> › <strong>Datamaskiner</strong>. Hvis en lokal mappeendring trenger godkjenning fra deg, bruker du <strong>Se gjennom endringer</strong> over listen.",
+      "<strong>På nett</strong> betyr at maskinen er tilkoblet. Kontroller <strong>Personer</strong> og <strong>Agenter</strong> på datamaskinens side for tilgang. Hvis maskinen er <strong>Frakoblet</strong> eller <strong>Slått av</strong>, følger du <recovery>Få en datamaskin på nett</recovery>."
+    ]
   }
 }

@@ -20,7 +20,12 @@ import { siteLocales, SITES, type Site } from './site'
 
 export { DEFAULT_LOCALE, LOCALES, siteLocales, SITES }
 
-export { searchablePages } from './pages/registry'
+/** What docs search indexes: every docs page and every Solutions article. */
+type SearchablePage = { kind: 'docs' | 'article'; path: string }
+export const searchablePages = (): SearchablePage[] =>
+  pages.flatMap((page): SearchablePage[] => page.path.startsWith('/docs/')
+    ? [{ kind: 'docs', path: page.path }]
+    : page.group === 'solutions' ? [{ kind: 'article', path: page.path }] : [])
 
 /** Every page of a site by its English path; `null` is the not-found page. */
 export const canonicalPaths = (site: Site = 'main'): (string | null)[] => site === 'family'

@@ -1,5 +1,5 @@
 {
-  "intro": "你的设置包含只属于你的内容：你的显示方式、团队能看到你日历的哪些内容、你连接的账户和你保存的密钥。其他人都不能替你更改。",
+  "intro": "打开 Your settings 更改个人资料、排列应用，并选择 Nessie 通知你的方式。",
   "sections": {
     "where": {
       "title": "在哪里找到",
@@ -9,8 +9,51 @@
       "items": [
         "<strong>个人资料</strong> — 你的显示方式。",
         "<strong>已连接的账户</strong> → <strong>邮件</strong> — 你的邮件和日历账户，以及团队能看到你日历的哪些内容。",
-        "<strong>通知</strong> — 哪些内容会到达你的铃铛和设备。",
+        "<strong>Appearance</strong> — 颜色、导航、文字大小和其他显示设置。",
+        "<strong>Notifications</strong> — 发送哪些通知以及何时发送。",
         "<strong>安全</strong> → <strong>访问密钥</strong> — 为集成保存的密钥和登录信息。"
+      ]
+    },
+    "appearance": {
+      "title": "更改 Nessie 的外观",
+      "items": [
+        "打开 <strong>Your settings</strong> → <strong>Appearance</strong> → <strong>Colours</strong>，为账户选择 <strong>Theme</strong>。",
+        "在 <strong>Styles</strong> 下选择 <strong>Text size</strong> 或 <strong>Navigation style</strong>。<strong>Classic</strong> 将代理对话列在聊天旁边。<strong>Tree</strong> 将对话列在左侧菜单的代理下，并以树状打开文档。",
+        "应用支持时，在 <strong>Styles</strong> 下更改 <strong>App icon</strong>。"
+      ],
+      "after": [
+        "<strong>Agent portraits</strong> 显示团队的头像设置。组织所有者和管理员可以为团队更改这些设置。"
+      ]
+    },
+    "navigation": {
+      "title": "重新排列导航并添加项目快捷方式",
+      "steps": [
+        "打开 <strong>Your settings</strong> → <strong>Appearance</strong> → <strong>Sections</strong>。",
+        "拖动分区移动它，或使用向上和向下移动控件。",
+        "按 <strong>Add project</strong>，选择项目并按 <strong>Add shortcut</strong> 将其加入导航。不再需要快捷方式时，使用旁边的移除控件。"
+      ],
+      "after": [
+        "你的排序和快捷方式会为此团队保存，并在各设备间同步。"
+      ]
+    },
+    "notifications": {
+      "title": "选择哪些通知可以到达你",
+      "text": [
+        "打开 <strong>Your settings</strong> → <strong>Notifications</strong>。<strong>Profile</strong> 中也有相同控件。更改会在操作时保存。"
+      ],
+      "items": [
+        "在 <strong>Push</strong> 下使用 <strong>Push enabled</strong> 控制发送。在 <strong>Notify me about</strong> 下选择需要的类型，例如 <strong>Channel messages</strong> 或 <strong>Mentions</strong>。关闭 <strong>Show message text</strong>，可避免推送通知显示消息文字。",
+        "开启 <strong>Quiet hours</strong>，选择 <strong>Start</strong>、<strong>End</strong> 和 <strong>Time zone</strong>，按计划安静通知。",
+        "要在所有 Nessie 设备上暂停通知，请使用 <strong>Focus mode</strong> → <strong>Pause distractions</strong>。它会暂停推送通知、应用徽章和未读强调，直到你关闭它。",
+        "在支持的浏览器中开启 <strong>Browser notifications</strong>，并在浏览器询问时允许通知。如果以前阻止过，请在浏览器设置中更改权限。"
+      ]
+    },
+    "muteConversation": {
+      "title": "静音或取消静音对话",
+      "steps": [
+        "打开对话，进入 <strong>Details</strong> → <strong>Notifications</strong>。",
+        "开启 <strong>Mute this conversation</strong>。",
+        "要撤销静音，请返回对话设置，或打开 <strong>Your settings</strong> → <strong>Notifications</strong> → <strong>Muted conversations</strong>，然后在该对话旁按 <strong>Unmute</strong>。"
       ]
     },
     "appear": {
@@ -32,7 +75,8 @@
         "在 <strong>已连接的账户</strong> → <strong>邮件</strong> 中，<strong>团队能看到你日历的哪些内容</strong> 决定队友能看到你已连接日历的多少内容。点按后即保存，并适用于组织中的所有团队。"
       ],
       "items": [
-        "<strong>全部</strong> — 每个日程的标题、时间和地点。你标为私密的日程只显示为忙碌。",
+        "<strong>Titles, places and guests</strong> — 活动详细信息，包括参与者。",
+        "<strong>Titles and places</strong> — 不含参与者列表的活动详细信息。你标记为私密的活动只显示为忙碌。",
         "<strong>仅忙碌</strong> — 只显示你何时忙碌，不显示具体内容。所有人的初始设置都是这个。",
         "<strong>不显示</strong> — 不显示你日历中的任何内容。"
       ],

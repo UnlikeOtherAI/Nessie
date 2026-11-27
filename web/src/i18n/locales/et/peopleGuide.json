@@ -1,5 +1,5 @@
 {
-  "intro": "Inimesed näitab, kes on selles meeskonnas, kus sa parajasti töötad. Sealt saad kutsuda uue inimese ja jälgida kutseid, mis on veel vastamata. Organisatsiooni omanikud ja administraatorid haldavad sealt ka kõiki organisatsiooni inimesi.",
+  "intro": "Logi oma meeskonda sisse, võta kutse vastu või lülitu teisele meeskonnale, millele sul on juurdepääs. Ava People, et näha praeguse meeskonna liikmeid ning selle haldamisel anda või eemaldada juurdepääsu.",
   "figures": {
     "calendar": {
       "alt": "Kalendri leht, kus on iga inimese kohta üks rida: hõivatud plokid, kriipsutatud aeg eemalolekul ja väljaspool tööaega, kolm rida, mis ütlevad, miks kalendrit ei näidata, ning roheline vaba plokk esimeses reas.",
@@ -11,6 +11,39 @@
     }
   },
   "sections": {
+    "signIn": {
+      "title": "Logi oma meeskonda sisse",
+      "steps": [
+        "Ava organisatsiooni antud meeskonnaaadress. Kui said kutse e-postiga, alusta selle kirja lingist.",
+        "Kui pakutakse, vajuta <strong>Get in</strong> ja järgi sisselogimissamme. Kui organisatsioon pakub eraldi sisselogimisvalikut, kasuta seda.",
+        "Kui palutakse valida meeskond, vali see, mida soovid avada. Kui seade pakub valikut <strong>Continue in browser</strong>, lõpeta sisselogimine seal."
+      ],
+      "after": [
+        "Kui sa ei saa meeskonda avada, kontrolli, et kasutasid kontot, mida organisatsioon ootab. Kui sa ikka sisse ei saa, palu meeskonna administraatoril oma juurdepääsu kontrollida."
+      ]
+    },
+    "switchTeams": {
+      "title": "Vaheta meeskonda või kontot",
+      "steps": [
+        "Meeskondade avamiseks ava praeguse meeskonna nimi või pilt, et avada <strong>Teams</strong>.",
+        "Vali soovitud meeskond. Valija võib sisaldada ka teiste kontode meeskondi, kuhu oled selles seadmes juba sisse logitud.",
+        "Teise kontoga sisselogimiseks ava kontomenüü ja vali <strong>Add another account</strong>."
+      ],
+      "after": [
+        "Kui Nessie küsib vahetamisel täiendavat kinnitust, logi sellesse meeskonda uuesti sisse. Pärast vahetamist kontrolli enne People'i avamist või töö jagamist meeskonna nime."
+      ]
+    },
+    "acceptInvitation": {
+      "title": "Võta kutse vastu",
+      "steps": [
+        "Ava kutse e-kiri ja järgi selle linki. Logi sisse kutse saanud e-posti aadressiga.",
+        "Kui oled selle kontoga juba sisse logitud, saad avada ka <strong>Teams</strong> → <strong>Invitations</strong> ja vajutada meeskonna kõrval <strong>Accept</strong>.",
+        "Kontrolli meeskonna nime, kui Nessie selle avab."
+      ],
+      "after": [
+        "Kui kutse enam ei kehti, palu kutsujal kontrollida jaotist <strong>Pending invitations</strong> või saata uus kutse."
+      ]
+    },
     "where": {
       "title": "Kust seda leida",
       "items": [
@@ -28,7 +61,7 @@
       ],
       "steps": [
         "Vajuta inimesel, et teda avada.",
-        "Muuda tema <strong>Roll</strong>i või vajuta <strong>Eemalda meeskonnast</strong>. Inimene lahkub ainult sellest meeskonnast; tema muud meeskonnad ei muutu."
+        "Vali salvestamiseks kohe <strong>Role</strong> või vajuta <strong>Remove from team</strong> ja kinnita. Eemaldamine kehtib ainult selles meeskonnas."
       ],
       "after": [
         "Need juhtnupud näed ainult siis, kui sul on lubatud meeskonna liikmeid muuta."
@@ -39,12 +72,26 @@
       "steps": [
         "Vajuta <strong>Kutsu inimesi</strong>.",
         "Vali <strong>Organisatsioonist</strong> ja otsi nime, või vali <strong>Kutsu e-posti teel</strong> ja sisesta aadress.",
-        "Vali inimene või vajuta <strong>Saada kutse</strong>. Organisatsiooni inimene liitub meeskonnaga kohe. Uus inimene saab e-kirja lingiga, millega ta saab liituda."
+        "Vali olemasolev liige, et ta sellesse meeskonda lisada, või vajuta <strong>Send invitation</strong>, et saata uuele inimesele liitumislink e-postiga."
       ],
       "after": [
         "Sulle saadetud kutse vastuvõtmiseks või tagasilükkamiseks ava meeskonnavalija.",
-        "Kutse jääb lehele <strong>Ootel kutsed</strong>, kuni seda vastu võetakse. Ava see seal, et vajutada <strong>Saada uuesti</strong> või <strong>Tühista kutse</strong>.",
-        "Uus inimene vajab tasulist kohta. Vaata <billing>Kohad ja kutsed</billing>."
+        "Ava kutse jaotises <strong>Pending invitations</strong>, et kontrollida selle meeskonda ja kuvamisel aegumiskuupäeva. Kui haldad kutset, vajuta <strong>Resend</strong> või <strong>Cancel invitation</strong>.",
+        "Kui Nessie küsib makset või ütleb, et kohti pole saadaval, vaata <billing>Kohti ja kutseid</billing>."
+      ]
+    },
+    "automaticAccess": {
+      "title": "Anna inimestele automaatne meeskonna juurdepääs",
+      "text": [
+        "Kui <strong>Automatic team access after sign-in</strong> ilmub jaotises <strong>Admin</strong> → <strong>People</strong>, saad kinnitatud ettevõtte e-posti domeeni abil lisada inimesi meeskondadesse nende sisselogimisel."
+      ],
+      "steps": [
+        "Organisatsiooni administraatorina vajuta <strong>Add a domain</strong> ja sisesta domeen, mida sinu organisatsioon kontrollib.",
+        "Lisa Nessie antud TXT-kirje oma DNS-i. Vajuta <strong>Check DNS now</strong> ja kontrolli seejärel uuesti vähemalt kümne minuti pärast.",
+        "Vali <strong>Teams to add people to</strong>. Lülita sisse <strong>Add people from [domain] automatically</strong> ja kinnita valikuga <strong>Turn on and add people</strong>."
+      ],
+      "after": [
+        "Inimesed liituvad valitud meeskondade liikmetena. Sobivad olemasolevad liikmed lisatakse taustal, kui selle sisse lülitad. Reegli peatamine peatab uute inimeste lisamise. Juba liitunud inimesed säilitavad juurdepääsu."
       ]
     },
     "organisation": {
@@ -54,11 +101,25 @@
       ],
       "steps": [
         "Ava <strong>Kõik organisatsioonis</strong> ja vajuta inimesel.",
-        "Muuda tema <strong>Organisatsiooni roll</strong> või vali tema meeskonnad jaotises <strong>Juurdepääs meeskondadele</strong>.",
+        "Muuda nende <strong>Organisation role</strong>-i või vali jaotises <strong>Team access</strong> hallatavad meeskonnad. Iga muudatus salvestub tegemise ajal.",
         "Vajuta <strong>Deaktiveeri organisatsioonis</strong>, et peatada tema juurdepääs kõigile meeskondadele. Hiljem saad ta uuesti aktiveerida."
       ],
       "after": [
         "Omanikele ja administraatoritele näitab <strong>Ootel kutsed</strong> organisatsiooni kõigi meeskondade kutseid, igaüks koos oma meeskonna nimega."
+      ]
+    },
+    "accessLevels": {
+      "title": "Vali sobiv juurdepääsutase",
+      "text": [
+        "Kasuta selle meeskonna juurdepääsu muutmiseks <strong>Members</strong>-is välja <strong>Role</strong>. Organisatsiooniüleste ülesannete jaoks kasuta <strong>Everyone in the organisation</strong>-is välja <strong>Organisation role</strong>. Saadaolevad rollid ja toimingud sõltuvad sinu õigustest."
+      ],
+      "items": [
+        "<strong>Owner</strong> ja <strong>Admin</strong> on haldusrollid. Organisatsiooni omanikud ja administraatorid saavad organisatsiooni hallata ning hostitud arvelduse puhul selle makseid korraldada. Meeskonna haldusroll kehtib selles meeskonnas.",
+        "<strong>Member</strong> on meeskonnas töötava inimese tavaroll. <strong>Viewer</strong>, kui seda pakutakse, annab piiratumad õigused.",
+        "<strong>Organisation-wide</strong> meeskonnad hõlmavad kõiki organisatsiooni liikmeid, ka tulevasi. Nende omanikud ja administraatorid tulevad organisatsioonist, seega pole People'is selle meeskonna jaoks eraldi liikmeloendit."
+      ],
+      "after": [
+        "Lülitu enne avamist meeskonnale, kuhu töö kuulub. Selles meeskonnas sõltub inimese avatav sisu endiselt tema juurdepääsust projektile, vestlusele või muule üksusele."
       ]
     },
     "inactive": {

@@ -19,7 +19,7 @@
     "title": "Before you start",
     "items": [
       "A team mailbox to send from, connected under <strong>Admin</strong> › <strong>Email addresses</strong>. Replies go back to it.",
-      "A contact list. See <lists>Contacts and the CRM</lists>.",
+      "A contact list in your selected team. See <lists>Contacts and the CRM</lists>. Check that you can read the recipients and send from the mailbox before you schedule a campaign.",
       "Your postal address under <strong>Newsletter</strong> › <strong>Settings</strong> › <strong>Sending</strong>. It is printed in the footer of every email."
     ]
   },
@@ -135,6 +135,17 @@
       "Press <strong>Choose a picture</strong> on any block that has one. <strong>Your pictures</strong> shows the team's pictures folder, where <strong>Upload</strong> adds a new one. <strong>Nessie's pictures</strong> are stock pictures you may use, grouped by <strong>Industry</strong>."
     ]
   },
+  "resume": {
+    "title": "Resume a paused campaign",
+    "steps": [
+      "Open the campaign under <strong>Newsletter</strong> › <strong>Campaigns</strong>. If your provider asked for a pause, the report shows when Nessie will try again. If the mailbox needs reconnecting, check it under <strong>Admin</strong> › <strong>Email addresses</strong>.",
+      "If the report says the original send permission is no longer available, press <strong>Resume</strong>. You need access to the remaining recipients and permission to send from the original mailbox.",
+      "Check the email, sender and remaining recipient count in <strong>Resume sending</strong>, then press <strong>Confirm and resume</strong>. If the review expires, confirm again. If the access check fails, sign in again if needed, check your access to the list and mailbox, and retry."
+    ],
+    "after": [
+      "The campaign continues with the same email. Emails already sent or with an unknown delivery result are excluded from the retry."
+    ]
+  },
   "report": {
     "title": "See how a campaign did",
     "text": [
@@ -162,6 +173,17 @@
     ],
     "after": [
       "Every signup is confirmed by email before it counts, so nobody is added by someone else typing their address. The <strong>Signups</strong> tab shows each one, flags throwaway or suspicious ones, and can send the confirmation again."
+    ]
+  },
+  "subscriberAlerts": {
+    "title": "Get alerts for new subscribers",
+    "steps": [
+      "Open <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Settings</strong> and find <strong>New subscriber alerts</strong>.",
+      "Under <strong>Tell me by</strong>, choose <strong>Message in Nessie</strong>, <strong>Email</strong> or <strong>Do not alert me</strong>. This is your preference for the selected team. Alerts count people after they confirm their address.",
+      "Use <strong>How often</strong> to choose individual alerts or a digest. For a message in Nessie, use <strong>Message from</strong> to choose your Personal Assistant or another agent you can chat with in this team."
+    ],
+    "after": [
+      "If your chosen agent becomes unavailable, select an available agent to resume messages. Email alerts wait for a connected team mailbox and resume automatically when one is available."
     ]
   },
   "contact": {
@@ -193,7 +215,7 @@
       },
       {
         "term": "Paused",
-        "meaning": "Your mail provider asked for a pause, or the mailbox could not be reached. The page says when it carries on."
+        "meaning": "The report gives the reason and shows either a retry time or the action you need to take."
       },
       {
         "term": "Left out",

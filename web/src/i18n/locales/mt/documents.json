@@ -31,6 +31,17 @@
         "<strong>Ordna</strong> ittella’ folder skont l-isem, id-data tal-modifika, id-data tal-ħolqien, id-daqs jew it-tip. Is-strixxa fil-qiegħ tgħodd dak li hemm fil-folder u turi kemm mill-ħażna tal-organizzazzjoni tiegħek qed tintuża."
       ]
     },
+    "search": {
+      "title": "Sib dokument",
+      "steps": [
+        "Iftaħ <strong>Fittex</strong> fil-bar ta’ fuq u ikteb mill-inqas żewġ karattri.",
+        "Agħżel <strong>Test sħiħ</strong> biex tfittex il-kliem li daħħalt, jew <strong>Semantiku</strong> biex tinkludi tqabbil skont it-tifsira fejn disponibbli.",
+        "Iftaħ dokument mir-riżultati tal-<strong>Għarfien</strong>. It-tfittxija tuża t-tim magħżul u l-aċċess tiegħek."
+      ],
+      "after": [
+        "Jekk fajl imtella’ jkun nieqes mir-riżultati, ikklikkja bil-lemin fuq ir-ringiela tiegħu u iftaħ <strong>Ikseb informazzjoni</strong>. <strong>Jista’ jitfittex</strong> turi jekk Nessie indiċjatux jew għaliex ma setgħetx."
+      ]
+    },
     "places": {
       "title": "L-aħħar, Maqsum miegħi, Id-dokumenti tiegħi, Tabelli, Aġenti u spazji",
       "items": [
@@ -101,17 +112,23 @@
         "<strong>Dokumenti Word.</strong> Tella’ fajl .docx biex timporta t-test u l-istruttura bażika tiegħu f’dokument Nessie li tista’ teditja. L-ifformattjar jista’ jkun differenti. Il-fajl oriġinali jibqa’ disponibbli biex tniżżlu, anki wara li teditja d-dokument.",
         "<strong>Fajls ta’ spreadsheet.</strong> Fajl .xlsx, .csv jew .tsv mgħobbi isir spreadsheet li tista’ teditja hawn. Ara <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Fajls tat-test.</strong> Fajls Markdown, HTML u tat-test sempliċi jistgħu jiġu editjati fuq il-post b’<strong>Editja Markdown</strong>, <strong>Editja HTML</strong> jew <strong>Editja fajl tat-test</strong>.",
-        "<strong>Verżjoni ġdida ta’ fajl.</strong> Agħżel <strong>Tella’ verżjoni ġdida…</strong> mill-menu tal-fajl. Il-verżjonijiet preċedenti jibqgħu fl-istorja tiegħu.",
+        "<strong>Verżjoni ġdida ta’ fajl.</strong> Jekk teditja fajl f’app oħra, agħżel <strong>Għabbi verżjoni ġdida…</strong> mill-menu tal-fajl u agħżel il-fajl rivedut. Il-link u l-istorja tal-verżjonijiet tiegħu jibqgħu miegħu.",
         "<strong>Arkivji.</strong> Fajl .zip jew arkivju ieħor juri l-kontenut tiegħu b’<strong>Ara l-kontenut tal-arkivju</strong>. <strong>Neħħi mill-arkivju</strong> iqiegħdu f’folder ġdid ħdejh."
-      ],
-      "after": [
-        "Is-search jaqra t-test ta’ dak li titella’. <strong>Informazzjoni</strong> ta’ fajl jgħid jekk huwiex <strong>Jista’ jinstab</strong> issa, u għaliex le meta ma jkunx — pereżempju, abbozz, stampa mingħajr test, jew fajl kbir wisq biex jinqara."
+      ]
+    },
+    "saveAttachment": {
+      "title": "Issejvja fajl minn konverżazzjoni",
+      "steps": [
+        "Iftaħ l-anness fil-konverżazzjoni u agħfas <strong>Issejvja fid-Dokumenti</strong>.",
+        "Agħżel folder li tista’ tikteb fih. Il-fajl issejvjat jieħu r-regoli tal-aċċess ta’ dak il-folder, għalhekk iċċekkja min jista’ jaqrah qabel tissejvja."
       ]
     },
     "wireframes": {
       "title": "Wireframes",
       "text": [
-        "Wireframe huwa abbozz li jista’ jiġi kklikkjat ta’ websajt jew app: paġni li tista’ tikklikkja bejniethom, imfassal bħala <strong>Kartuni</strong> jew <strong>Linji</strong>. Agħżel <strong>Ġdid</strong> → <strong>Wireframe</strong>, imbagħad agħfas <strong>Editja ma’ aġent</strong> u għid x’għandu jinbidel; aġent jeditjah f’konversazzjoni li tara int biss, u kulmin jiftaħ il-wireframe jara r-riżultat issejvjat. <strong>Niżżel .wf.zip</strong> jesporta, u jekk tittella’ dak il-fajl jerġa’ jiġi wireframe li jista’ jiġi editjat."
+        "Agħżel <strong>Ġdid</strong> → <strong>Wireframe</strong> biex tfassal websajt jew app. Segwi l-links fil-preview jew uża <strong>Fajls</strong> biex taqbeż għal paġna. Li tibdel <strong>Stil tal-wireframe</strong> għal <strong>Karti</strong> jew <strong>Linji</strong> tbiddlu għal kull min jiftaħ il-wireframe.",
+        "Agħfas <strong>Editja bl-aġent</strong> u għid x’għandu jinbidel. Il-konverżazzjoni hija privata għalik. Editji ssejvjati jidhru għal kull min jista’ jiftaħ il-wireframe.",
+        "Biex tmexxi kopja, agħżel <strong>Niżżel .wf.zip</strong>. Fil-folder tad-destinazzjoni agħżel <strong>Ġdid</strong> → <strong>Għabbi…</strong> u agħżel il-pakkett. Il-wireframe importat jista’ jiġi editjat u jinkludi l-komponenti kondiviżi tiegħu."
       ]
     },
     "versions": {
@@ -165,6 +182,22 @@
         "<strong>Ikkopja l-link</strong> fil-menu ta’ dokument jikkopja l-indirizz tiegħu. <strong>Aqsam il-link</strong> fuq nett ta’ dokument miftuħ jagħmel l-istess, u fuq it-telefon jiftaħ il-menu tal-kondiviżjoni tat-telefon. Min jirċievi jeħtieġ jidħol fil-kont u jkollu aċċess diġà."
       ]
     },
+    "publicLinks": {
+      "title": "Aqsam dokument permezz ta’ link",
+      "text": [
+        "Aqsam dokument jew fajl ma’ xi ħadd li m’għandux kont Nessie. Tista’ taqsam dokument tat-tim jew tal-proġett li tista’ tiftaħ u teditja, jew dokument tiegħek f’<strong>Id-Dokumenti Tiegħi</strong>, jekk it-tim tiegħek jippermetti l-kondiviżjoni permezz ta’ link. Dokumenti sensittivi u dokumenti privati għal aġent ma jistgħux jiġu kondiviżi b’dan il-mod."
+      ],
+      "steps": [
+        "Iftaħ il-menu tad-dokument f’<strong>Dokumenti</strong> u agħżel <strong>Kondiviżjoni…</strong>.",
+        "Ixgħel <strong>Kull min għandu l-link jista’ jara</strong>.",
+        "Agħfas <strong>Ikkopja</strong> u ibgħat il-link. Min jirċievi jara preview jew tniżżil, skont it-tip ta’ fajl.",
+        "Biex il-link l-istess jieqaf jinfetaħ, erġa’ mur għal <strong>Kondiviżjoni…</strong> u itfi <strong>Kull min għandu l-link jista’ jara</strong>. Dawk li diġà għandhom il-link ma jistgħux jiftħuh aktar."
+      ],
+      "after": [
+        "Link jista’ juri verżjonijiet aktar tard tad-dokument. Jieqaf jinfetaħ jekk id-dokument jiġi arkivjat, imħassar jew magħmul sensittiv. Iċ-ċaqliq tad-dokument għal tim ieħor jirrevoka l-link.",
+        "Sid jew amministratur tal-organizzazzjoni jista’ jiftaħ <strong>Sigurtà</strong> → <strong>Qsim tad-dokumenti</strong> fit-tim magħżul. It-tifi tal-qsim tal-links hemm jimblokka l-links eżistenti waqt li s-setting ikun mitfi. Biex tirtira URL speċifiku b’mod permanenti, agħżel <strong>Waqqaf il-qsim</strong> għal dik il-link. Il-qsim tad-dokument mill-ġdid joħloq URL ġdid."
+      ]
+    },
     "organise": {
       "title": "Ibdel l-isem, aqlaq u ħassar",
       "text": [
@@ -179,18 +212,29 @@
     "bulk": {
       "title": "Niżżel, aqlaq jew ħassar diversi f’daqqa",
       "steps": [
-        "Iftaħ il-folder u agħfas <strong>Agħżel dokumenti</strong>.",
+        "Iftaħ il-folder attwali u agħfas <strong>Agħżel dokumenti</strong>. Fuq telefon, iċċekkja l-menu <strong>Aktar</strong> tiegħu. Minn <strong>L-aktar riċenti</strong> jew <strong>Kondiviż miegħi</strong>, mur l-ewwel fil-folder tal-oġġett.",
         "Immarka l-oġġetti li tixtieq, jew <strong>Agħżel kollox</strong>.",
         "Agħfas <strong>Niżżel ZIP</strong>, <strong>Ċaqlaq għal…</strong> jew <strong>Ħassar</strong>."
       ],
       "after": [
-        "ZIP jaħżen sa 500 oġġett u 60 MiB. Folders jiġu bil-kollox li tista’ tara ġewwa fihom. Dokumenti jaslu bħala Markdown jew HTML, spreadsheets bħala .xlsx, wireframes bħala .wf.zip, u fajls kif ġew mgħobbija. Jekk oġġett wieħed ma jiċċaqlaqx jew ma jitħassarx, l-oħrajn jibqgħu lesti u tista’ terġa’ tipprova l-bqija."
+        "Tista’ tniżżel oġġetti li tista’ taqra. Iċ-ċaqliq jew it-tħassir tagħhom jeħtieġ aċċess għall-kitba. Jekk oġġett jonqos milli jiċċaqlaq jew jitħassar, tista’ terġa’ tipprova l-oġġetti mhux kompluti mill-istess folder.",
+        "ZIP iżomm sa 500 oġġett u 60 MiB. Jinkludi l-kontenut tal-folders magħżula li tista’ taqra. Id-dokumenti jaslu bħala Markdown jew HTML, spreadsheets bħala .xlsx, wireframes bħala .wf.zip u fajls fil-format oriġinali tagħhom. Jekk l-għażla tkun kbira wisq, niżżilha f’lottijiet iżgħar."
       ]
     },
     "phone": {
       "title": "Fuq it-telefon tiegħek",
       "text": [
         "Dokumenti jaħdem bl-istess mod fuq it-telefon. Il-folders jinfetħu waħda kull darba; <strong>Ġdid</strong> → <strong>Tella’ fajl…</strong> iżid ritratti u fajls mit-telefon mal-folder li int fih, u <strong>Aqsam il-link</strong> jibgħat dokument permezz tal-menu tal-kondiviżjoni tat-telefon."
+      ]
+    },
+    "download": {
+      "title": "Niżżel fajl fuq it-tagħmir tiegħek",
+      "steps": [
+        "Iftaħ fajl imtella’ minn <strong>Docs</strong> jew <strong>Docs</strong> ta’ proġett, imbagħad agħfas <strong>Niżżel</strong>. Tista’ wkoll tagħżel <strong>Niżżel</strong> mill-menu tar-ringiela tal-fajl.",
+        "Fl-app Android, agħżel folder tad-destinazzjoni. Fl-app tal-iPhone jew iPad, agħżel <strong>Issejvja fil-Fajls</strong> mill-folja tal-qsim. F’browser, il-fajl jgħaddi mit-tniżżil tal-browser tiegħek."
+      ],
+      "after": [
+        "Jekk l-app titloblek taġġorna għat-tniżżil, installa l-aġġornament jew iftaħ Nessie fil-browser tiegħek. Għal fajls ta’ aktar minn 64 MiB, uża l-browser."
       ]
     },
     "project": {
@@ -280,21 +324,6 @@
         "It-talba li għadha ma bdietx hija privata. Il-pubblikazzjoni fuq research.deepwater.live hija mitfija b’mod awtomatiku; jekk tixgħelha, ir-rapport lest isir pubbliku.",
         "Fid-dettall tar-rapport, Dissertazzjoni tagħżel kapitli eżawrjenti b’kitba aktar estensiva u reviżjoni tal-evidenza. Tista’ tieħu aktar ħin, mingħajr tul fiss. Il-profondità tar-riċerka tibqa’ separata. Sommarju biss jaqbeż ir-rapport finali, inkluża d-dissertazzjoni. Ħalli lil DeepWater jagħżel jirritorna ż-żewġ għażliet tad-dettall lill-pjanifikatur."
       ]
-    },
-    "publicLinks": {
-      "text": [
-        "Aqsam dokument jew fajl ma’ xi ħadd li m’għandux kont Nessie. Tista’ taqsam dokument tat-tim jew tal-proġett li tista’ tiftaħ u teditja, jew dokument tiegħek f’<strong>Id-Dokumenti Tiegħi</strong>, jekk it-tim tiegħek jippermetti l-kondiviżjoni permezz ta’ link. Dokumenti sensittivi u dokumenti privati għal aġent ma jistgħux jiġu kondiviżi b’dan il-mod."
-      ],
-      "steps": [
-        "Iftaħ il-menu tad-dokument f’<strong>Dokumenti</strong> u agħżel <strong>Kondiviżjoni…</strong>.",
-        "Ixgħel <strong>Kull min għandu l-link jista’ jara</strong>.",
-        "Agħfas <strong>Ikkopja</strong> u ibgħat il-link. Min jirċievi jara preview jew tniżżil, skont it-tip ta’ fajl.",
-        "Biex il-link l-istess jieqaf jinfetaħ, erġa’ mur għal <strong>Kondiviżjoni…</strong> u itfi <strong>Kull min għandu l-link jista’ jara</strong>. Dawk li diġà għandhom il-link ma jistgħux jiftħuh aktar."
-      ],
-      "after": [
-        "Is-sid jew l-amministratur tal-organizzazzjoni jista’ jiftaħ <strong>Sigurtà</strong> › <strong>Kondiviżjoni tad-dokumenti</strong> biex jikkontrolla jekk il-kondiviżjoni permezz ta’ link hijiex permessa, u juża <strong>Waqqaf il-kondiviżjoni</strong> fuq link fit-tim magħżul."
-      ],
-      "title": "Aqsam dokument permezz ta’ link"
     }
   },
   "figures": {

@@ -175,7 +175,7 @@
     "steps": [
       "Odprite <strong>Nabiralnik</strong> › <strong>Nedodeljeni</strong>, da vidite, kaj nihče še ni prevzel, ali <strong>Moji</strong> za svoje. Z <strong>Prikaži</strong> razvrstite po <strong>Čakajo najdlje</strong>.",
       "Odprite pogovor. Podrobnosti stranke so ob njem: njen zapis, njeni drugi kanali ter e-poštni naslovi in številke.",
-      "Pritisnite gumb za dodeljenega in izberite <strong>Dodeli meni</strong>, da ekipa ve, da je vaš.",
+      "Če prevzemate nedodeljen pogovor ekipe, odprite meni dodeljevalca in izberite <strong>Dodeli meni</strong>.",
       "Napišite v polje pod <strong>Odgovor</strong> in pritisnite <strong>Pošlji</strong>. Vnesite / za vstavljanje shranjenega odgovora. Pri e-pošti <strong>Osnutek z UI</strong> napiše prvo različico, ki jo lahko uredite.",
       "Preklopite na <strong>Opombo</strong>, če želite pustiti nekaj, kar vidi samo vaša ekipa, in pritisnite <strong>Dodaj opombo</strong>.",
       "Ko je opravljeno, pritisnite <strong>Razreši</strong>. Če čakate na stranko, izberite <strong>Čakam na stranko</strong> s puščice ob njem."
@@ -192,7 +192,7 @@
     "title": "Delajte z agentom v pogovoru",
     "text": [
       "Vrstica nad poljem za odgovor pove, kaj počne agent kanala: samodejno odgovarja, pripravlja odgovore za odobritev ali čaka, dokler ga kdo ne vpraša. Kadar agent ni prepričan, to pove tam – <em>prosil za pomoč</em> – in pogovor se prikaže v nabiralniku.",
-      "Pritisnite <strong>Prevzemi</strong>, če želite odgovoriti sami; agent v tem pogovoru preneha odgovarjati. Pritisnite <strong>Nadaljuj samodejne odgovore</strong>, da mu ga vrnete, ali <strong>Nadaljuj pripravljanje</strong> pri e-pošti. Osnutek, ki čaka na vas, ima <strong>Pregled</strong>. <strong>Dejavnost agenta</strong> prikazuje vse, kar je agent naredil na kanalu."
+      "Pritisnite <strong>Prevzemi</strong>, da odgovorite sami in začasno ustavite agenta v tem pogovoru. Pritisnite <strong>Nadaljuj samodejne odgovore</strong>, da ga vrnete, ali pri e-pošti <strong>Nadaljuj pripravljanje osnutkov</strong>. Osnutek, ki čaka na vas, ima možnost <strong>Preglej</strong>."
     ]
   },
   "records": {
@@ -340,6 +340,29 @@
       "Facebook, Instagram in WhatsApp dovolijo odgovor samo v 24 urah od zadnjega sporočila stranke. Polje za odgovor vam pove, kdaj se je to okno zaprlo.",
       "Pod <strong>Nabiralnik</strong> › <strong>Računi</strong> so vaši osebni kanali prikazani poleg ekipnih, označeni z <strong>Samo vi</strong>. Odprite meni osebnega poštnega predala in izberite <strong>Odpri nastavitve poštnega predala</strong>, da ga upravljate.",
       "V nastavitvah poštnega predala lahko dovolite dostop določenemu agentu, prenesete lastništvo na drugo osebo ali predal delite z ekipo; glejte <share>Deljenje kanala z ekipo</share>. Novi lastnik Gmaila se mora prijaviti."
+    ]
+  },
+  "assignment": {
+    "title": "Dodelite pogovor",
+    "steps": [
+      "Odprite <strong>Stranke</strong> › <strong>Prejeto</strong> › <strong>Nedodeljeno</strong> in izberite pogovor ekipe.",
+      "Odprite meni <strong>Dodeljenec</strong> nad sporočili in izberite <strong>Dodeli meni</strong>. Če agent odgovarja in vidite <strong>Prevzemi</strong>, uporabite ta kontrolnik, da prevzamete pogovor in začasno ustavite agenta.",
+      "Če želite pogovor predati komu drugemu, upravljavec kanala odpre isti meni in izbere osebo, ki lahko odgovarja. Izberite <strong>Nedodeljeno</strong>, da ga vrnete v čakalno vrsto."
+    ],
+    "after": [
+      "Uporabite <strong>Moji</strong>, da poiščete pogovore, ki so dodeljeni vam. Dodelitev zabeleži, kdo obravnava pogovor. Kanal še vedno določa, kdo ga lahko bere in odgovarja.",
+      "Na osebnem kanalu <strong>Samo vi</strong> zamenja meni dodeljevalca. Če se dodelitev ne shrani, osvežite stran, da vidite, kdo ima pogovor, nato poskusite znova."
+    ]
+  },
+  "activity": {
+    "title": "Preglejte dejavnost agenta v kanalu",
+    "steps": [
+      "Odprite nastavitve kanala v <strong>Skrbništvo</strong> › <strong>Stranke</strong> › <strong>Kanali</strong> in izberite <strong>Odpri dejavnost agenta</strong>.",
+      "V razdelku <strong>Dejavnost agenta</strong> odprite vrstico, da preberete delo in pregledate morebitno odobritev. Uporabite <strong>Naslednja stran</strong>, da poiščete starejše delo.",
+      "Izberite <strong>Nazaj na dejavnost agenta</strong>, da se vrnete na isto stran zgodovine. Če želite pisati stranki, odprite pogovor v razdelku <strong>Prejeto</strong>."
+    ],
+    "after": [
+      "Ljudje z dostopom za branje dejavnosti jo lahko odprejo brez kontrolnikov za upravljanje agentov. Zgodovina dejavnosti nima urejevalnika sporočil."
     ]
   }
 }

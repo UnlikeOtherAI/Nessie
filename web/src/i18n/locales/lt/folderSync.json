@@ -39,7 +39,7 @@
         "<strong>Spreadsheets</strong> tampa .xlsx failais, sudarytais iš paskutinės išsaugotos versijos, ir kompiuteryje yra tik skaitomos. Redaguokite jas „Nessie“."
       ],
       "after": [
-        "Nekopijuojama: agentų paties dokumentai, dokumentai, bendrinami su jumis pavieniui, archyvuoti dokumentai, nuorodos ir spartieji klavišai bei failai, didesni nei 5 GB. Nauja spreadsheet atsiranda, kai išsaugoma jos pirmoji versija."
+        "Aplanke neįtraukiami agentų dokumentai, dokumentai, kuriuos galite skaityti tik per individualų bendrinimą, suarchyvuoti dokumentai, nuorodos, spartieji klavišai, maketai ir didesni nei 5 GB failai. Spreadsheets pakeitimai aplanką pasiekia išsaugojus kitą versiją."
       ]
     },
     "decide": {
@@ -48,12 +48,20 @@
         "Sinchronizavimas daugumą dalykų sutvarko pats. Kai negali, Sinchronizavimo puslapyje rašoma <strong>Reikia jūsų</strong>, o pastaba Dokumentuose rašo, kad sinchronizavimui reikia jūsų."
       ],
       "items": [
-        "<strong>Reikia jūsų sprendimo</strong> — failas pakeistas abiejose vietose vienu metu. Abi versijos išsaugomos. Paspauskite <strong>Palikti mano</strong>, <strong>Palikti „Nessie“</strong> arba <strong>Atverti dokumentą</strong>, kad pirmiausia pažiūrėtumėte.",
-        "<strong>Ištrynimai laukia jūsų</strong> — kompiuteryje vienu metu ištrinta daug failų. „Nessie“ juos saugo, kol pasirinksite <strong>Grąžinti failus</strong> arba <strong>Ištrinti ir „Nessie“</strong>.",
-        "<strong>Pastabos iš sinchronizavimo</strong> — tai, ką sinchronizavimas sutvarkė pats, pavyzdžiui pakeitimas tik skaitomame šalia laikomame faile. Paspauskite <strong>Atmesti</strong>, kai perskaitėte vieną."
+        "<strong>Reikia jūsų sprendimo</strong> — jei abiejų pusių pakeitimų negalima sujungti, Nessie versija lieka pradiniame kelyje, o jūsų pakeitimas išsaugomas kaip konfliktinė kopija. Naudokite <strong>Atidaryti dokumentą</strong>, kad patikrintumėte Nessie versiją, tada pasirinkite <strong>Palikti mano</strong> arba <strong>Palikti Nessie</strong>.",
+        "<strong>Pastabos iš sinchronizavimo</strong> — patikrinkite, ką sinchronizavimas atliko. Jei kompiuteryje redaguojate tik skaitomą failą, sinchronizavimas grąžina originalą ir išlaiko jūsų pakeitimą šalia jo. Perskaitę pastabą paspauskite <strong>Atmesti</strong>."
       ],
       "after": [
         "Nessie Computer turi savo sąrašą <strong>Failai, kuriuos reikia patikrinti</strong> tiems patiems sprendimams, o failus, kuriuos sinchronizavimas pašalino, saugo skiltyje <strong>Ištrinti failai</strong> 30 dienų."
+      ]
+    },
+    "deletions": {
+      "title": "Ištrinkite failus iš sinchronizuojamo aplanko",
+      "text": [
+        "Ištrynus redaguojamą sinchronizuotą failą, jis gali būti suarchyvuotas ir Nessie. Norėdami pašalinti vietines kopijas, o dokumentus palikti Nessie, prieš trindami kopijas naudokite <strong>Išjungti</strong>."
+      ],
+      "after": [
+        "Jei vienu metu ištrinate daug failų, puslapyje <strong>Sinchronizavimas</strong> patikrinkite <strong>Jūsų laukiančios trinti bylos</strong>. Pasirinkite <strong>Grąžinti failus</strong>, kad atkurtumėte vietinius failus, arba <strong>Ištrinti ir Nessie</strong>, kad patvirtintumėte paketą."
       ]
     },
     "stop": {

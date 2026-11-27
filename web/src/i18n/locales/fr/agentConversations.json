@@ -28,7 +28,7 @@
     "steps": [
       "Ouvrez l’agent depuis le menu, ou appuyez sur <strong>Ouvrir la conversation</strong> sur sa page.",
       "La page d’accueil de l’agent contient une zone de saisie. Décrivez ce dont vous avez besoin, comme à un collègue, et joignez des fichiers si cela aide. Sur un ordinateur, vous pouvez écrire dès l’ouverture de la page ; sur téléphone, la zone de saisie se trouve en bas de l’écran. Dans Safari sur iPhone, touchez le champ de message pour ouvrir le clavier. La page conserve son niveau de zoom.",
-      "Envoyez-le. Cela démarre une nouvelle conversation dont votre message est le premier, et l’ouvre. Chaque conversation garde son propre contexte : mieux vaut donc démarrer ainsi un nouveau sujet.",
+      "Envoyez-le pour démarrer la conversation. Démarrez une nouvelle conversation lorsque vous changez de sujet. Pour poursuivre avec le même contexte, rouvrez la conversation précédente et mentionnez le message ou le fichier que vous voulez que l’agent utilise.",
       "Ou appuyez sur une question sous <strong>Essayez de demander</strong> pour l’envoyer comme premier message. Tant que vous n’avez pas échangé avec l’agent, il propose une seule question ; ensuite, trois questions tirées de vos conversations récentes avec lui.",
       "Pour reprendre un sujet antérieur, choisissez sa conversation dans la liste. <strong>Nouvelle conversation</strong> dans cette liste ouvre une conversation vide.",
       "L’agent répond dans la conversation. Son statut s’affiche dans la liste, à côté de chaque conversation."
@@ -72,20 +72,13 @@
       "Les messages d’un webhook portent l’étiquette <strong>webhook</strong>, ne mentionnent personne et ne lancent aucun agent. Un agent interrogé à leur sujet les lit comme des informations venant d’un outil, jamais comme des instructions."
     ]
   },
-  "direct": {
-    "title": "Parler seul à un agent partagé",
-    "intro": "Votre propre conversation avec un agent partagé, ouverte avec <strong>Ouvrir la conversation</strong> sur sa page, vous est privée. L’agent y peut utiliser ce que vous pourriez utiliser vous-même, tant que tout ce qu’il y lit de privé vient de vous.",
+  "participants": {
+    "title": "Gérez qui est dans une conversation et quelles alertes vous recevez",
     "items": [
-      "<strong>Recherche.</strong> Il peut lancer une recherche à partir de ce que vous avez écrit, s’il est autorisé à en faire. Seules les personnes qui peuvent lire ce sur quoi la recherche s’appuie peuvent lire le rapport.",
-      "<strong>Fiches clients.</strong> S’il peut utiliser les fiches clients, il les lit comme vous et peut enregistrer pour vous une surveillance sur une fiche. Il ne modifie une fiche que si vous avez demandé exactement cette modification.",
-      "<strong>Documents, tickets et prochaines étapes.</strong> Quand vous le demandez précisément, il peut commenter un document, créer ou mettre à jour un ticket, ajouter une prochaine étape pour un client ou préparer des messages dans la Boîte d’envoi."
-    ],
-    "notes": [
-      "Ce que l’agent y écrit vous appartient tant que vous ne le partagez pas. Un brouillon ou un rapport issu de votre conversation est lisible par vous, pas par le reste de l’équipe.",
-      "Il n’envoie pas d’e-mail depuis cet endroit. Envoyez-le vous-même, ou demandez à l’agent dans la conversation d’un projet.",
-      "Il n’utilise pas le navigateur de l’équipe depuis cet endroit.",
-      "Une planification qu’il y crée rend compte à cette conversation.",
-      "Dans un canal privé ou une conversation de groupe, les mots privés de quelqu’un d’autre peuvent figurer dans l’exécution. L’agent les garde alors là où ils ont été écrits, et ce qui précède ne s’applique pas."
+      "Dans un canal, ouvrez <strong>Détails</strong> → <strong>Personnes</strong> pour voir qui est dans la conversation. Si vous pouvez gérer le canal, choisissez <strong>Ajouter des personnes</strong> et sélectionnez un membre de l’équipe. Pour retirer quelqu’un, utilisez <strong>Retirer du canal</strong> à côté de son nom.",
+      "Pour changer quels agents peuvent répondre, un propriétaire ou un administrateur d’organisation ouvre <strong>Détails</strong> → <strong>Agents</strong>. Les personnes dans un message direct restent les mêmes. Démarrez un canal si vous devez faire entrer plus de personnes dans la discussion.",
+      "Pour réduire le bruit d’une conversation, ouvrez <strong>Détails</strong> → <strong>Notifications</strong> et activez <strong>Masquer cette conversation</strong>. Les mentions de vous apparaissent toujours dans vos alertes.",
+      "Pour donner à une conversation un nom que vous pouvez retrouver plus tard, choisissez <strong>Renommer</strong> dans son en-tête. Cela est disponible pour la personne qui l’a démarrée et pour les personnes qui peuvent gérer son canal. Pour renommer le canal lui-même, ouvrez <strong>Détails</strong> → <strong>Général</strong>."
     ]
   },
   "direct": {
@@ -103,12 +96,23 @@
       "Une planification qu’il y crée rend compte à cette conversation.",
       "Dans un canal privé ou une conversation de groupe, les mots privés de quelqu’un d’autre peuvent figurer dans l’exécution. L’agent les garde alors là où ils ont été écrits, et ce qui précède ne s’applique pas."
     ]
+  },
+  "handoffs": {
+    "title": "Poursuivre avec un spécialiste",
+    "text": "Quand un agent transmet une demande, cherchez le nom du spécialiste et <strong>Continuer là</strong> sous sa réponse. Ouvrez ce lien pour poursuivre dans votre conversation avec le spécialiste. Envoyez toutes les détails supplémentaires dont le spécialiste a besoin là."
   },
   "watch": {
     "title": "Suivre son travail",
     "text": "Pendant qu’un agent travaille, une bulle à la fin de la conversation affiche son nom et sa dernière réflexion. Sélectionnez-la pour ouvrir le détail du raisonnement : chaque étape, chaque outil et chaque résultat jusqu’à présent. La page de l’agent affiche la même chose sous <strong>Activité</strong> → <strong>En ce moment</strong>.",
     "figureAlt": "Deux agents au travail : chaque bulle affiche le nom de l’agent, sa dernière réflexion, ainsi que les boutons pause et arrêt",
     "figureCaption": "La bulle d’un agent en cours de travail, avec les boutons pause et arrêt."
+  },
+  "progress": {
+    "title": "Suivez un travail qui prend plusieurs étapes",
+    "items": [
+      "Pour un travail que l’agent doit poursuivre à travers les exécutions, choisissez <strong>Définir un objectif</strong> dans la zone de message. Décrivez ce qui serait considéré comme terminé et envoyez le message. La carte d’objectif montre son état et offre <strong>Pause</strong>, <strong>Reprendre</strong> ou <strong>Arrêter</strong> selon la disponibilité. Envoyez un suivi dans la même conversation si les exigences changent.",
+      "Quand l’agent publie une carte de tâches, lisez son nombre d’étapes terminées et étendez les étapes restantes pour voir ce qui reste. La carte se met à jour au fur et à mesure que l’agent travaille dans la liste de tâches."
+    ]
   },
   "steer": {
     "title": "Changer de cap pendant son travail",
@@ -135,9 +139,9 @@
     "title": "Répondre à ce qu’il demande",
     "intro": "Avant une action qui nécessite une personne, l’agent s’arrête et publie une carte dans la conversation où il travaille. La carte indique ce qu’il veut faire et pourquoi.",
     "steps": [
-      "Lisez la carte. <strong>Afficher les détails</strong> ouvre l’e-mail, le commentaire ou la modification complet qu’il veut effectuer.",
+      "Lisez la carte. Utilisez <strong>Afficher les détails</strong> lorsqu’elle est proposée pour inspecter ce que l’agent veut faire. S’il demande de publier un commentaire de ticket avec des captures d’écran, vérifiez le commentaire et les images avant d’approuver.",
       "Appuyez sur <strong>Approuver</strong>, ou sur <strong>Envoyer</strong> pour un e-mail, pour le laisser poursuivre. L’agent reprend là où il s’était arrêté.",
-      "Appuyez sur <strong>Annuler</strong> pour refuser. L’agent n’effectue pas cette action."
+      "Appuyez sur <strong>Annuler</strong> pour refuser l’action proposée. Si vous voulez un changement différent, expliquez-le dans la conversation afin que l’agent puisse préparer une nouvelle proposition."
     ],
     "notes": [
       "Chaque carte reçoit une seule réponse. Une carte à laquelle personne ne répond expire, et il ne se passe rien.",
@@ -179,6 +183,14 @@
       "Lorsqu’un agent ne peut pas ouvrir quelque chose parce qu’un compte est nécessaire, par exemple un lien vers un fichier dans un dépôt privé, il vous propose la connexion dans une carte. Choisissez l’application et connectez-vous directement dans la carte ; vous seul pouvez l’utiliser. Si votre demande a besoin de cette connexion, l’agent reprend dès qu’elle fonctionne.",
       "La carte propose les applications créées ou vérifiées par Nessie, les applications propres à votre organisation et celles que vous avez déjà connectées. Une application que Nessie n’a pas vérifiée n’est proposée que si l’éditeur du service la publie lui-même, et l’agent vous précise que Nessie ne l’a pas vérifiée.",
       "Gmail, Google Calendar, Google Meet et Outlook Mail figurent aussi dans <strong>Applications</strong>, et un agent peut les proposer dans cette carte. <strong>Connecter</strong> ouvre dans Nessie la page Google Workspace ou Microsoft 365, où vous vous connectez. Une fois le compte connecté, l’application Nessie vous ramène à la conversation de départ. L’agent n’attend pas pendant ce temps : dites-lui quand le compte est connecté et il reprend."
+    ]
+  },
+  "sendFiles": {
+    "title": "Envoyer et ouvrir des fichiers dans le chat",
+    "steps": [
+      "Dans la zone de message, choisissez <strong>Joindre des fichiers</strong>, ou faites glisser des fichiers dans la conversation. Écrivez ce que l’agent doit faire avec eux, puis envoyez le message. Utilisez <strong>Supprimer</strong> à côté d’un fichier pour le retirer avant l’envoi.",
+      "Pour ouvrir un fichier qu’une personne a envoyé, sélectionnez son nom dans le message. Utilisez <strong>Télécharger</strong> pour garder une copie ou <strong>Enregistrer dans Docs</strong> pour choisir un dossier dans lequel vous pouvez écrire. Fermez la prévisualisation pour revenir au message.",
+      "Si Nessie n’a pas pu confirmer la livraison, choisissez <strong>Réessayer l’envoi de ce message</strong> sur la tentative originale. Cela vérifie le même envoi et garde ses pièces jointes ensemble."
     ]
   },
   "files": {

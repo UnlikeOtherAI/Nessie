@@ -30,7 +30,7 @@
       "Melden Sie sich bei Microsoft an und stimmen Sie zu. Sie kehren zu Nessie zurück, und Ihr Konto erscheint unter <strong>Konten</strong>."
     ],
     "after": [
-      "Um später eine Berechtigung hinzuzufügen, öffnen Sie das Konto und wählen daneben <strong>Erteilen</strong>. <strong>Blockieren</strong> schaltet sie in Nessie aus."
+      "Um den Zugriff später zu ändern, öffnen Sie <strong>Berechtigungen</strong> des Kontos. Wählen Sie <strong>Gewähren</strong>, um bei Microsoft eine Berechtigung anzufordern, oder <strong>Blockieren</strong>, um sie in Nessie auszuschalten."
     ]
   },
   "products": {
@@ -77,6 +77,16 @@
       "Dateien werden gelesen, nicht in Nessie kopiert, und eine Datei über 20 MB wird nicht gelesen.",
       "Agenten ändern nur Arbeitsmappen in Ihrem OneDrive. Arbeitsmappen in SharePoint können sie lesen, aber nicht ändern.",
       "Nessie liest Ihre Outlook-E-Mails, sendet, verschiebt oder löscht sie aber nie."
+    ]
+  },
+  "recovery": {
+    "title": "Zugriff wiederherstellen oder Microsoft-Konto wechseln",
+    "items": [
+      "Wenn bei Ihrem Konto <strong>Erneute Autorisierung erforderlich</strong> angezeigt wird, öffnen Sie es unter <strong>Ihre Einstellungen › Verbundene Konten</strong>. Wählen Sie unter <strong>Status und Daten</strong> die Option <strong>Erneut bei Microsoft anmelden</strong> und verwenden Sie dasselbe Konto.",
+      "Wenn für eine Berechtigung <strong>Administratorgenehmigung erforderlich</strong> angezeigt wird, bitten Sie Ihre Microsoft-365-Administration, Nessie für Ihre Organisation zu genehmigen. Kehren Sie dann zu <strong>Berechtigungen</strong> zurück und fordern Sie die Berechtigung erneut an.",
+      "Als <strong>Hier blockiert</strong> markierte Berechtigungen bleiben nach einer erneuten Microsoft-Anmeldung blockiert. Wählen Sie <strong>Entsperren</strong>, damit Agents die Berechtigung wieder verwenden können.",
+      "Um ein anderes Konto zu verbinden, öffnen Sie <strong>Apps › Microsoft 365</strong> und wählen Sie <strong>Mit anderem Microsoft-Konto anmelden</strong>.",
+      "Um die Verbindung zu entfernen, öffnen Sie das Konto unter <strong>Ihre Einstellungen › Verbundene Konten</strong> und wählen Sie unter <strong>Status und Daten</strong> die Option <strong>Verbindung trennen</strong>. Um auch bei Microsoft die Berechtigung von Nessie zu widerrufen, entfernen Sie Nessie aus Ihrem Microsoft-Konto."
     ]
   }
 }

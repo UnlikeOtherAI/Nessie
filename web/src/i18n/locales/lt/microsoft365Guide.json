@@ -30,7 +30,7 @@
       "Prisijunkite prie Microsoft ir sutikite. Grįšite į Nessie, o jūsų paskyra atsiras skiltyje <strong>Paskyros</strong>."
     ],
     "after": [
-      "Norėdami vėliau pridėti leidimą, atidarykite paskyrą ir šalia jo pasirinkite <strong>Suteikti</strong>. <strong>Blokuoti</strong> jį išjungia Nessie."
+      "Norėdami vėliau pakeisti prieigą, atidarykite paskyros <strong>Leidimai</strong>. Pasirinkite <strong>Suteikti</strong>, kad paprašytumėte Microsoft leidimo, arba <strong>Blokuoti</strong>, kad jį išjungtumėte Nessie."
     ]
   },
   "products": {
@@ -77,6 +77,16 @@
       "Failai skaitomi, o ne kopijuojami į Nessie, o didesnis nei 20 MB failas neskaitomas.",
       "Agentai keičia tik jūsų OneDrive darbaknyges. SharePoint darbaknyges galima skaityti, bet ne keisti.",
       "Nessie skaito jūsų Outlook laiškus, bet niekada jų nesiunčia, neperkelia ir netrina."
+    ]
+  },
+  "recovery": {
+    "title": "Atkurkite prieigą arba pakeiskite Microsoft paskyras",
+    "items": [
+      "Jei paskyroje rodoma <strong>Reikia iš naujo įgalioti</strong>, atidarykite ją skiltyje <strong>Jūsų nustatymai › Prijungtos paskyros</strong>. Skiltyje <strong>Būsena ir duomenys</strong> pasirinkite <strong>Dar kartą prisijungti prie Microsoft</strong> ir naudokite tą pačią paskyrą.",
+      "Jei leidime rodoma <strong>Reikia administratoriaus patvirtinimo</strong>, paprašykite Microsoft 365 administratoriaus patvirtinti Nessie jūsų organizacijai. Tada grįžkite į <strong>Leidimai</strong> ir paprašykite jo dar kartą.",
+      "Leidimai, pažymėti <strong>Čia užblokuota</strong>, lieka užblokuoti ir po kito Microsoft prisijungimo. Pasirinkite <strong>Atblokuoti</strong>, kad vėl leistumėte agentams juos naudoti.",
+      "Norėdami prijungti kitą paskyrą, atidarykite <strong>Programos › Microsoft 365</strong> ir pasirinkite <strong>Prisijungti naudojant kitą Microsoft paskyrą</strong>.",
+      "Norėdami pašalinti ryšį, atidarykite paskyrą skiltyje <strong>Jūsų nustatymai › Prijungtos paskyros</strong> ir skiltyje <strong>Būsena ir duomenys</strong> pasirinkite <strong>Atjungti</strong>. Norėdami taip pat atšaukti Nessie leidimą Microsoft, pašalinkite Nessie iš savo Microsoft paskyros."
     ]
   }
 }

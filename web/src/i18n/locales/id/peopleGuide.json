@@ -1,5 +1,5 @@
 {
-  "intro": "Orang menunjukkan siapa saja di tim tempat Anda bekerja. Dari sini Anda mengundang orang baru dan memantau undangan yang masih menunggu. Pemilik dan admin organisasi juga mengelola semua orang di organisasi pada halaman yang sama.",
+  "intro": "Login ke tim Anda, terima undangan, atau beralih ke tim lain yang dapat Anda akses. Buka Orang untuk melihat siapa yang ada dalam tim saat ini dan, jika Anda mengelolanya, berikan atau hapus akses.",
   "figures": {
     "calendar": {
       "alt": "Halaman Kalender dengan satu baris untuk setiap orang: blok sibuk, waktu bergaris untuk waktu cuti dan di luar jam kerja, tiga baris yang menjelaskan mengapa tidak ada kalender yang ditampilkan, dan blok bebas hijau di baris pertama.",
@@ -11,6 +11,39 @@
     }
   },
   "sections": {
+    "signIn": {
+      "title": "Login ke tim Anda",
+      "steps": [
+        "Buka alamat tim yang diberikan organisasi Anda. Jika diundang melalui email, mulai dari tautan di email tersebut.",
+        "Tekan <strong>Masuk</strong> saat ditawarkan lalu ikuti langkah login. Jika organisasi Anda menyediakan opsi login terpisah, gunakan opsi tersebut.",
+        "Jika diminta memilih tim, pilih tim yang ingin Anda buka. Jika perangkat menawarkan <strong>Lanjutkan di browser</strong>, selesaikan login di sana."
+      ],
+      "after": [
+        "Jika Anda tidak dapat membuka tim, pastikan Anda menggunakan akun yang diharapkan organisasi. Jika masih tidak dapat masuk, minta administrator tim memeriksa akses Anda."
+      ]
+    },
+    "switchTeams": {
+      "title": "Beralih tim atau akun",
+      "steps": [
+        "Buka nama atau gambar tim saat ini untuk membuka <strong>Tim</strong>.",
+        "Pilih tim yang Anda inginkan. Pemilih dapat menyertakan tim dari akun lain yang sudah masuk di perangkat ini.",
+        "Untuk login dengan akun lain, buka menu akun lalu pilih <strong>Tambah akun lain</strong>."
+      ],
+      "after": [
+        "Jika Nessie meminta verifikasi tambahan saat Anda beralih, login lagi untuk tim tersebut. Setelah beralih, periksa nama tim sebelum membuka Orang atau berbagi pekerjaan."
+      ]
+    },
+    "acceptInvitation": {
+      "title": "Terima undangan",
+      "steps": [
+        "Buka email undangan lalu ikuti tautannya. Login dengan alamat email yang menerimanya.",
+        "Jika Anda sudah login dengan akun tersebut, Anda juga dapat membuka <strong>Tim</strong> → <strong>Undangan</strong> lalu menekan <strong>Terima</strong> di samping tim.",
+        "Periksa nama tim saat Nessie membukanya."
+      ],
+      "after": [
+        "Jika undangan tidak lagi berlaku, minta orang yang mengundang Anda memeriksa <strong>Undangan tertunda</strong> atau mengirim undangan baru."
+      ]
+    },
     "where": {
       "title": "Lokasinya",
       "items": [
@@ -28,7 +61,7 @@
       ],
       "steps": [
         "Tekan seseorang untuk membukanya.",
-        "Ubah <strong>Peran</strong>-nya, atau tekan <strong>Keluarkan dari tim</strong>. Orang itu hanya keluar dari tim ini; tim lain tidak terpengaruh."
+        "Pilih <strong>Peran</strong> untuk langsung menyimpannya, atau tekan <strong>Hapus dari tim</strong> lalu konfirmasi. Penghapusan hanya berlaku untuk tim ini."
       ],
       "after": [
         "Kontrol ini hanya muncul jika Anda boleh mengubah anggota tim."
@@ -39,12 +72,26 @@
       "steps": [
         "Tekan <strong>Undang orang</strong>.",
         "Pilih <strong>Dari organisasi Anda</strong> lalu cari nama, atau pilih <strong>Undang lewat email</strong> lalu masukkan alamatnya.",
-        "Pilih orangnya atau tekan <strong>Kirim undangan</strong>. Orang yang sudah ada di organisasi langsung bergabung dengan tim. Orang baru menerima email berisi tautan untuk bergabung."
+        "Pilih anggota yang sudah ada untuk menambahkannya ke tim ini, atau tekan <strong>Kirim undangan</strong> untuk mengirim tautan bergabung kepada orang baru melalui email."
       ],
       "after": [
         "Buka pemilih tim untuk menerima atau menolak undangan yang Anda terima.",
-        "Undangan tetap ada di <strong>Undangan tertunda</strong> sampai diterima. Buka di sana untuk menekan <strong>Kirim ulang</strong> atau <strong>Batalkan undangan</strong>.",
-        "Orang baru memerlukan kursi berbayar. Lihat <billing>Kursi dan undangan</billing>."
+        "Buka undangan di bawah <strong>Undangan tertunda</strong> untuk memeriksa tim dan tanggal kedaluwarsanya jika ditampilkan. Jika Anda mengelola undangan tersebut, tekan <strong>Kirim ulang</strong> atau <strong>Batalkan undangan</strong>.",
+        "Jika Nessie meminta pembayaran atau menyatakan tidak ada kursi yang tersedia, lihat <billing>Kursi dan undangan</billing>."
+      ]
+    },
+    "automaticAccess": {
+      "title": "Berikan akses tim otomatis kepada orang",
+      "text": [
+        "Jika <strong>Akses tim otomatis setelah login</strong> muncul di bawah <strong>Admin</strong> → <strong>Orang</strong>, Anda dapat menggunakan domain email perusahaan yang terverifikasi untuk menambahkan orang ke tim saat mereka login."
+      ],
+      "steps": [
+        "Sebagai administrator organisasi, tekan <strong>Tambah domain</strong> lalu masukkan domain yang dikendalikan organisasi Anda.",
+        "Tambahkan catatan TXT yang diberikan Nessie ke DNS Anda. Tekan <strong>Periksa DNS sekarang</strong>, lalu periksa lagi setidaknya sepuluh menit kemudian.",
+        "Pilih <strong>Tim untuk menambahkan orang</strong>. Aktifkan <strong>Tambahkan orang dari [domain] secara otomatis</strong> lalu konfirmasi dengan <strong>Aktifkan dan tambahkan orang</strong>."
+      ],
+      "after": [
+        "Orang bergabung sebagai anggota tim yang dipilih. Anggota yang sudah ada dan cocok ditambahkan di latar belakang saat Anda mengaktifkannya. Menjeda aturan menghentikan penambahan orang baru. Orang yang sudah bergabung tetap memiliki akses."
       ]
     },
     "organisation": {
@@ -54,11 +101,25 @@
       ],
       "steps": [
         "Buka <strong>Semua di organisasi</strong> dan tekan seseorang.",
-        "Ubah <strong>Peran di organisasi</strong>, atau pilih timnya di bawah <strong>Akses tim</strong>.",
+        "Ubah <strong>Peran organisasi</strong> mereka, atau pilih dari tim yang Anda kelola di bawah <strong>Akses tim</strong>. Setiap perubahan disimpan saat Anda membuatnya.",
         "Tekan <strong>Nonaktifkan di organisasi</strong> untuk menjeda akses mereka ke semua tim. Anda bisa mengaktifkannya lagi nanti."
       ],
       "after": [
         "Untuk pemilik dan admin, <strong>Undangan tertunda</strong> mencantumkan undangan dari setiap tim di organisasi, masing-masing dengan nama timnya."
+      ]
+    },
+    "accessLevels": {
+      "title": "Pilih tingkat akses yang tepat",
+      "text": [
+        "Gunakan <strong>Peran</strong> di <strong>Anggota</strong> untuk mengubah akses dalam tim ini. Gunakan <strong>Peran organisasi</strong> di <strong>Semua orang dalam organisasi</strong> untuk tanggung jawab seluruh organisasi. Peran dan tindakan yang tersedia bergantung pada izin Anda."
+      ],
+      "items": [
+        "<strong>Pemilik</strong> dan <strong>Admin</strong> adalah peran pengelolaan. Pemilik dan admin organisasi dapat mengelola organisasi dan, untuk penagihan ter-host, mengelola pembayarannya. Peran pengelolaan tim berlaku untuk tim tersebut.",
+        "<strong>Anggota</strong> adalah peran biasa bagi seseorang yang bekerja dalam tim. <strong>Penonton</strong>, jika ditawarkan, memberikan akses yang lebih terbatas.",
+        "Tim <strong>Seluruh organisasi</strong> mencakup semua orang dalam organisasi, termasuk anggota di masa depan. Pemilik dan adminnya berasal dari organisasi, sehingga Orang tidak memiliki daftar keanggotaan terpisah untuk tim tersebut."
+      ],
+      "after": [
+        "Beralih ke tim tempat pekerjaan berada sebelum membukanya. Di dalam tim tersebut, apa yang dapat dibuka seseorang tetap bergantung pada akses mereka ke proyek, percakapan, atau item lainnya."
       ]
     },
     "inactive": {

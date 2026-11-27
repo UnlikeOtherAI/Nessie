@@ -1,30 +1,70 @@
 {
+  "access": {
+    "title": "Quem pode ver o faturamento",
+    "text": [
+      "Abra <strong>Administração</strong> → <strong>Créditos e faturamento</strong> ou siga o link de faturamento em um alerta ou aviso de acesso.",
+      "Proprietários e administradores da organização podem ver a fatura, os créditos, as assinaturas e o histórico de pagamentos de todas as equipes da organização. Se você administrar apenas uma equipe, mude para essa equipe e abra <strong>Créditos e faturamento</strong> para ver o <strong>Uso da equipe</strong>. Somente os gerentes de faturamento da organização podem ver o saldo compartilhado ou fazer pagamentos."
+    ]
+  },
   "setup": {
     "title": "Configurar a faturação",
-    "text": [
-      "Abra Credits & billing no menu de administração ou siga o aviso de acesso. O proprietário da organização ou um gestor de faturação escolhe a região, revê o plano normal e adiciona um cartão."
+    "steps": [
+      "Como proprietário ou administrador da organização, abra <strong>Créditos e faturamento</strong>. Se solicitado, defina a <strong>Região de faturamento</strong>. Isso define a moeda e não pode ser alterado depois.",
+      "Confira <strong>Seu plano</strong> para ver o preço, o que é cobrado separadamente e as ações disponíveis. Se pedir <strong>Assentos a comprar</strong>, informe o número de assentos antes de continuar.",
+      "Siga a ação de pagamento disponível para adicionar um cartão ou aprovar o pagamento. Ao retornar, aguarde o Nessie verificar o pagamento. Use <strong>Verificar novamente</strong> se for necessária outra verificação."
+    ],
+    "after": [
+      "Se você estiver usando uma versão do Nessie da App Store, abra sua equipe em um navegador para fazer pagamentos."
     ]
   },
   "seats": {
     "title": "Lugares e convites",
     "text": [
-      "As organizações novas e as que passam de gratuito a pago recebem 7 dias de lugares gratuitos para os membros atuais. Convidar uma nova pessoa termina esse período: todos os lugares, incluindo o novo, devem ser pagos antes de enviar o convite. Num plano pago, o novo lugar é cobrado ao enviar o convite. Depois de pagar um convite retido, envie-o novamente. A aceitação não gera nova cobrança.",
-      "Se reenviar um convite exigir pagamento, a janela permanece aberta e mostra o próximo passo. Um proprietário ou administrador da organização pode abrir Créditos e faturação, pagar, regressar e reenviar o convite. Se não for apresentado um motivo específico, verifique a configuração de faturação e os passos necessários em Créditos e faturação antes de reenviar o convite."
+      "Os requisitos de assentos dependem do seu plano. Em um plano com número fixo de assentos, um convite pode precisar de um assento disponível. Se o Nessie disser que não há nenhum, cancele um convite não usado ou entre em contato com o suporte para obter mais assentos.",
+      "Se o envio ou reenvio exigir pagamento, siga a próxima etapa mostrada no convite. Um proprietário ou administrador da organização pode abrir <strong>Créditos e faturamento</strong>, concluir o pagamento e depois voltar para enviar o convite novamente."
     ]
   },
   "credits": {
     "title": "Utilização pré-paga",
     "text": [
-      "Compre créditos antes de usar IA, investigação e outros serviços pagos pela Nessie. Um cartão guardado e lugares gratuitos não incluem créditos. Sem créditos, não começa novo trabalho pago. Adicionar créditos não o repete automaticamente. Os números de telefone exigem uma subscrição paga separada. Os navegadores faturados à sua própria conta e os modelos locais mantêm o seu financiamento separado.",
-      "Quando os créditos acabam, todos veem a mesma mensagem: a organização ficou sem tokens e precisa de recarregar. Os proprietários e administradores da organização recebem também um botão para a faturação; os restantes são convidados a contactar o administrador da sua equipa."
+      "Os créditos pagam por trabalhos medidos, como IA e navegadores na nuvem. Confira o <strong>Saldo de créditos</strong> antes de iniciar um trabalho pago. Os números de telefone têm uma assinatura separada. Suas próprias contas de provedor e modelos locais mantêm seu próprio financiamento.",
+      "Quando os créditos acabam, o trabalho que precisa deles é pausado. Use <strong>Solicitar créditos</strong>, quando disponível, para avisar um gerente de faturamento, ou entre em contato com o administrador da equipe. Quando os créditos estiverem disponíveis, tente a ação novamente você mesmo."
+    ]
+  },
+  "topUp": {
+    "title": "Compre créditos ou configure a recarga automática",
+    "steps": [
+      "Em <strong>Créditos e faturamento</strong>, pressione <strong>Comprar créditos</strong> e escolha uma oferta disponível.",
+      "Conclua o checkout no navegador. Depois que o Nessie confirmar o pagamento, confira o <strong>Saldo de créditos</strong> antes de tentar o trabalho novamente.",
+      "Quando disponível, abra <strong>Recarga automática</strong> para escolher quando adicionar créditos, quanto adicionar e o limite mensal."
+    ],
+    "after": [
+      "Se uma oferta mudar, pressione <strong>Revisar opções atualizadas</strong> e escolha novamente. Se a recarga automática parar, confira o método de pagamento e o alerta de faturamento para ver a próxima etapa."
+    ]
+  },
+  "history": {
+    "title": "Revise um ciclo de faturamento ou baixe uma fatura",
+    "steps": [
+      "Abra <strong>Créditos e faturamento</strong> → <strong>Histórico de faturamento</strong>.",
+      "Pressione <strong>Ver ciclos de faturamento</strong> e abra o mês para ver as cobranças de assinatura, o uso e os créditos desse período.",
+      "Para registros de pagamento e documentos legais, pressione <strong>Faturas e pagamentos</strong>. Escolha um <strong>Mês da cobrança</strong>, abra <strong>Ver fatura</strong> e pressione <strong>Baixar PDF da fatura legal</strong> quando disponível."
+    ],
+    "after": [
+      "Se o histórico ainda estiver sendo reconciliado, pressione <strong>Atualizar histórico</strong> para verificar novamente. Se você vir os históricos separados <strong>Faturamento em produção</strong> e <strong>Sandbox · pagamentos de teste</strong>, escolha o necessário."
+    ]
+  },
+  "addOns": {
+    "title": "Gerencie assinaturas e complementos",
+    "text": [
+      "Quando <strong>Assinaturas e complementos</strong> aparecer em <strong>Créditos e faturamento</strong>, os proprietários e administradores da organização poderão revisar as ofertas disponíveis e as assinaturas atuais. Se você escolher cancelar um complemento, confira <strong>Termina</strong> e pressione <strong>Confirmar cancelamento</strong>."
     ]
   },
   "recovery": {
     "title": "Recuperar o acesso",
     "text": [
-      "Abra os Alertas no menu da conta ou no ícone do sino para ver os lembretes do período de avaliação gratuito, os prazos de pagamento e os avisos sobre créditos.",
-      "Os gestores de faturação veem os detalhes e os prazos de pagamento; os restantes membros devem contactar o administrador da organização. Após o prazo, ninguém na organização pode usar a Nessie até os lugares serem pagos. A faturação e o fim de sessão continuam disponíveis. Pague, verifique novamente e repita a ação original.",
-      "Mesmo com o acesso suspenso, abrir ou recarregar o endereço da equipa permite aceder ao aviso e a Créditos e faturação."
+      "Abra <strong>Alertas</strong> no menu da conta ou use o sino para ver lembretes de avaliação, prazos de pagamento e avisos de crédito.",
+      "Se a assinatura não for paga e o acesso estiver pausado, abra o endereço da sua equipe para chegar ao aviso. O trabalho da equipe é salvo. Se você gerenciar o faturamento, siga a ação mostrada, como <strong>Atualizar método de pagamento</strong> ou <strong>Aprovar pagamento</strong>. Pressione <strong>Verificar novamente</strong> e retorne ao trabalho quando o acesso for restaurado.",
+      "Se você não gerenciar o faturamento, peça a um proprietário ou administrador da organização para restaurar o acesso."
     ]
   }
 }
