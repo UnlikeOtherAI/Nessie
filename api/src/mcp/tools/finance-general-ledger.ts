@@ -2,14 +2,20 @@ import { z } from 'zod'
 import { GENERAL_LEDGER_PATH, GeneralLedgerCloseQuerySchema, GeneralLedgerHistoryQuerySchema,
   GeneralLedgerProposalActions, GeneralLedgerProposalSchema, GeneralLedgerReportQuerySchema,
   GeneralLedgerRequestSchema, GeneralLedgerSequenceSchema, GeneralLedgerSourcePageQuerySchema,
-  generalLedgerProposalRecordPath } from '@nessie/schemas/finance-general-ledger'
+  GeneralLedgerSourceRefSchema, generalLedgerProposalRecordPath } from '@nessie/schemas/finance-general-ledger'
+import { FinanceLedgerActivityQuerySchema, FinanceLedgerPinnedStatementQuerySchema, FinanceLedgerStatementQuerySchema }
+  from '@nessie/schemas/finance-general-ledger-statements'
+import { FinanceCashError } from '../../services/finance-cash/values.js'
 import { GeneralLedgerError } from '../../services/finance-general-ledger/errors.js'
 import { generalLedgerProposals } from '../../services/finance-general-ledger/proposals.js'
 import { readGeneralLedgerCloseReview, readGeneralLedgerHistory, readGeneralLedgerJournal, readGeneralLedgerWorkspace }
   from '../../services/finance-general-ledger/read.js'
 import { readGeneralLedgerReport } from '../../services/finance-general-ledger/report.js'
-import { generalLedgerCloseSourceAccess, generalLedgerSourceAccess, postingSourcePermissions, readGeneralLedgerSources }
+import { canReadGeneralLedgerCloseSources, generalLedgerCloseSourceAccess, generalLedgerCounterpartAccess,
+  generalLedgerSourceAccess, postingSourcePermissions, readGeneralLedgerCounterparts, readGeneralLedgerSources }
   from '../../services/finance-general-ledger/sources.js'
+import { financeLedgerStatementFile } from '../../services/finance-general-ledger-statements/export.js'
+import { readFinanceLedgerActivity, readFinanceLedgerStatement } from '../../services/finance-general-ledger-statements/statement.js'
 import type { McpToolDefinition } from '../tool-context.js'
 import { admitAtRelease, FINANCE_CASH_VIEW, financePageUrl, financeTool, guardFinance, type FinanceToolSession }
   from './finance-access.js'
@@ -28,29 +34,37 @@ export async function generalLedgerProposalLinks(session: FinanceToolSession, va
 const query = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('workspace') }).strict(),
   z.object({ kind: z.literal('report'), period: GeneralLedgerReportQuerySchema }).strict(),
+  z.object({ kind: z.literal('statement'), period: FinanceLedgerStatementQuerySchema }).strict(),
+  z.object({ kind: z.literal('account_activity'), accountId: z.string().uuid(), filter: FinanceLedgerActivityQuerySchema }).strict(),
   z.object({ kind: z.literal('history'), filter: GeneralLedgerHistoryQuerySchema }).strict(),
   z.object({ kind: z.literal('journal'), id: z.string().uuid(), throughSequence: GeneralLedgerSequenceSchema.optional() }).strict(),
   z.object({ kind: z.literal('sources'), filter: GeneralLedgerSourcePageQuerySchema }).strict(),
+  z.object({ kind: z.literal('counterparts'), source: GeneralLedgerSourceRefSchema }).strict(),
   z.object({ kind: z.literal('close_review'), filter: GeneralLedgerCloseQuerySchema }).strict(),
 ])
 
 async function readLedger(session: FinanceToolSession, input: z.infer<typeof query>) {
   const { actor, scope, context: { prisma } } = session
-  const requirements = input.kind === 'sources'
-    ? [...FINANCE_CASH_VIEW, ...generalLedgerSourceAccess(input.filter.kind)]
-    : input.kind === 'close_review' ? [...FINANCE_CASH_VIEW, ...generalLedgerCloseSourceAccess] : FINANCE_CASH_VIEW
   try {
+    const includeCloseCoverage = input.kind === 'history' && await canReadGeneralLedgerCloseSources(prisma, actor)
+    const requirements = [...FINANCE_CASH_VIEW]
+    if (input.kind === 'sources') requirements.push(...generalLedgerSourceAccess(input.filter.kind))
+    if (input.kind === 'counterparts') requirements.push(...generalLedgerCounterpartAccess(input.source.kind))
+    if (input.kind === 'close_review' || includeCloseCoverage) requirements.push(...generalLedgerCloseSourceAccess)
     return await guardFinance<unknown>(session, requirements, () => {
       if (input.kind === 'workspace') return readGeneralLedgerWorkspace(prisma, actor, scope)
       return prisma.$transaction<unknown>(tx => {
         switch (input.kind) {
           case 'report': return readGeneralLedgerReport(tx, scope, input.period)
-          case 'history': return readGeneralLedgerHistory(tx, scope, input.filter)
+          case 'statement': return readFinanceLedgerStatement(tx, scope, input.period)
+          case 'account_activity': return readFinanceLedgerActivity(tx, scope, input.accountId, input.filter)
+          case 'history': return readGeneralLedgerHistory(tx, scope, input.filter, includeCloseCoverage)
           case 'journal': return readGeneralLedgerJournal(tx, scope, input.id, input.throughSequence)
           case 'sources': return readGeneralLedgerSources(tx, scope, input.filter.kind, input.filter.after, input.filter)
+          case 'counterparts': return readGeneralLedgerCounterparts(tx, scope, input.source)
           case 'close_review': return readGeneralLedgerCloseReview(tx, scope, input.filter.until)
         }
-      }, { isolationLevel: 'RepeatableRead', timeout: 15000 })
+      }, { isolationLevel: 'RepeatableRead', timeout: input.kind === 'statement' || input.kind === 'account_activity' ? 30000 : 15000 })
     })
   } catch (error) {
     if (!(error instanceof GeneralLedgerError)) throw error
@@ -63,10 +77,26 @@ async function readLedger(session: FinanceToolSession, input: z.infer<typeof que
 export const financeGeneralLedgerTools = (): McpToolDefinition[] => [
   financeTool({
     name: 'nessie_finance_ledger_get', title: 'Read the general ledger', effect: 'read',
-    description: 'Read the selected team’s chart, statements, journals, source review, or the source coverage to close a period. '
-      + 'Use throughSequence to preserve the report or history snapshot.',
+    description: 'Read the selected team’s chart and journals, review source records and possible matching payments, '
+      + 'or check coverage before closing a period. Read a statement for a period to get its bookId and throughSequence. '
+      + 'Use both to drill into account_activity or download that version.',
     inputSchema: { query }, scopes: ['finance_read'],
     run: (session, input) => readLedger(session, query.parse(input.query)),
+  }),
+  financeTool({
+    name: 'nessie_finance_ledger_statement_download', title: 'Download pinned accounting statements', effect: 'read',
+    description: 'Download the accounting statements shown under Reports as CSV or JSON. '
+      + 'Use a period with the bookId and throughSequence returned by nessie_finance_ledger_get for a statement.',
+    inputSchema: { period: FinanceLedgerPinnedStatementQuerySchema, format: z.enum(['csv', 'json']) },
+    scopes: ['finance_read'],
+    run: (session, input) => guardFinance(session, FINANCE_CASH_VIEW, async () => {
+      const period = FinanceLedgerPinnedStatementQuerySchema.parse(input.period)
+      const report = await session.context.prisma.$transaction(
+        tx => readFinanceLedgerStatement(tx, session.scope, period),
+        { isolationLevel: 'RepeatableRead', timeout: 30000 })
+      if (!report) throw new FinanceCashError('not_found')
+      return financeLedgerStatementFile(report, input.format as 'csv' | 'json')
+    }),
   }),
   financeTool({
     name: 'nessie_finance_ledger_propose', title: 'Request approval for a general ledger change', effect: 'write',

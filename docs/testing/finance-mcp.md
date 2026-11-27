@@ -96,7 +96,8 @@ Policy is the person's `finance_*` Access rule. `r` is `finance_read`, `w` is
 | `report_get` | read | r | cash view | period report or today's balances |
 | `report_export` | write | r w | cash view, create | frozen export id |
 | `report_download` | read | r w | cash view, create | CSV or JSON |
-| `ledger_get` | read | r | cash view plus policies for source or close review | chart, pinned statements, journal detail, or saved-source coverage |
+| `ledger_get` | read | r | cash view and any required source policies | chart, statements, pinned account activity and journals, matching payments, source or close review |
+| `ledger_statement_download` | read | r | cash view | the CSV or JSON from Accounting statements for the selected book, period and journal sequence |
 | `ledger_propose` | write | r w | cash view plus source policies where applicable | frozen proposal, human review address, and receipt address after approval |
 | `proposal_get`, `proposal_cancel` | read, write | r, r w | current proposal view policies | status, retained approval receipt, and General ledger links |
 | `client_capability_get` | read | r c | CRM access | binding and record types |

@@ -11,10 +11,13 @@ const selection = {
 const validSelection = (value: z.infer<z.ZodObject<typeof selection>>) =>
   value.from <= value.until && (value.bookId === undefined) === (value.throughSequence === undefined)
 export const FinanceLedgerStatementQuerySchema = z.object(selection).strict().refine(validSelection)
+const pinnedSelection = { ...selection, bookId: id, throughSequence: sequence }
+export const FinanceLedgerPinnedStatementQuerySchema = z.object(pinnedSelection).strict().refine(validSelection)
 export const FinanceLedgerActivityModeSchema = z.enum(['closing', 'period', 'prior'])
 export const FinanceLedgerActivityQuerySchema = z.object({
-  ...selection, mode: FinanceLedgerActivityModeSchema, page: z.coerce.number().int().min(1).max(1000000).default(1),
-}).required({ bookId: true, throughSequence: true }).strict().refine(validSelection)
+  ...pinnedSelection, mode: FinanceLedgerActivityModeSchema,
+  page: z.coerce.number().int().min(1).max(1000000).default(1),
+}).strict().refine(validSelection)
 const identity = {
   organizationId: GeneralLedgerReportSchema.shape.organizationId, teamId: GeneralLedgerReportSchema.shape.teamId,
   bookId: id, from: date, until: date, throughSequence: sequence, currency,
