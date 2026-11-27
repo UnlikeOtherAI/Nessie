@@ -1,8 +1,8 @@
 {
   "what": {
     "heading": "Was die API ist",
-    "oneApi": "Nessie hat eine einzige HTTP-API. Die Admin-Webanwendung, die Clients für macOS und iOS sowie Nessie Computer sind gewöhnliche Clients dieser API, und alles, was sie tun können, ist nur auf diesem Weg erreichbar. Es ist eine JSON-API auf einem Fastify-Server, sie ist kein GraphQL und hat keine gesonderte „öffentliche“ Teilmenge: Die Schnittstelle, die Ihre eigenen Skripte aufrufen, ist dieselbe, die das Produkt aufruft.",
-    "versioning": "Im Pfad gibt es kein Versionssegment. Jede Route liegt unter <code>/api</code>, mit Ausnahme des eingehenden MCP-Endpunkts <code>POST /mcp</code> und einiger <code>/.well-known/</code>-Erkennungsdokumente. Die Kompatibilität wird dadurch gewahrt, dass ausschließlich Felder hinzugefügt werden; ein Client, der unbekannte Felder ignoriert, funktioniert weiter."
+    "oneApi": "Die Nessie-HTTP-API gibt JSON zurück. Verwenden Sie für Integrationen, die sich als Person anmelden, die hier beschriebenen Routen und Anfrageformate.",
+    "versioning": "Die hier beschriebenen HTTP-Routen verwenden <code>/api</code> ohne Versionssegment. Remote-MCP-Clients verwenden <code>POST /mcp</code> und die zugehörigen Discovery-Dokumente."
   },
   "baseUrl": {
     "heading": "Basis-URL",
@@ -12,11 +12,11 @@
   "auth": {
     "heading": "Authentifizierung",
     "intro": "Jede Anfrage außerhalb einer kleinen Gruppe bewusst öffentlicher Routen trägt ein Zugriffstoken im Standard-Header:",
-    "token": "Das Token ist ein von der API ausgestelltes, signiertes JWT. Es ist kurzlebig – standardmäßig dreißig Minuten (<code>NESSIE_AUTH_TOKEN_TTL</code>) – und ist der einzige Nachweis, den ein gewöhnlicher Aufrufer je vorlegt. <strong>Nessie hat keine langlebigen persönlichen API-Schlüssel.</strong> Wenn ein Skript die API aufrufen soll, meldet es sich genauso an wie der Browser einer Person und erneuert sein Token laufend.",
+    "token": "Nach der Anmeldung stellt die API ein kurzlebiges Sitzungstoken aus. Verwenden Sie dieses Token als Bearer-Zugangsdaten und erneuern Sie Ihre Sitzung bei Bedarf. <strong>Zugriffsschlüssel</strong> in Nessie speichern Geheimnisse für Tools und Integrationen. Für den Zugriff auf die HTTP-API folgen Sie dem unten beschriebenen Anmeldeablauf.",
     "getting": {
       "heading": "Ein Token abrufen",
       "session": "<code>POST /api/auth/session</code> erstellt eine Sitzung. Die Antwort enthält das Zugriffstoken und die Identität des Aufrufers und setzt das Erneuerungstoken als eigenes HTTP-only-Cookie.",
-      "modes": "Wie Sie Ihre Identität nachweisen, hängt davon ab, wie die Instanz bereitgestellt ist. Eine Instanz im Modus <code>local</code> akzeptiert E-Mail und Passwort. Auf einer Instanz mit <code>hosted</code> oder <code>selfHosted</code> wird die Anmeldung mit Passwort grundsätzlich mit <code>403 PASSWORD_AUTH_DISABLED</code> abgelehnt, und der einzige Zugang ist der konfigurierte Identitätsanbieter. So kann das Konto nie einen zweiten, schwächeren Identitätsweg neben ihm bekommen."
+      "modes": "Verwenden Sie bei gehosteten und Enterprise-Installationen den konfigurierten Identitätsanbieter. Im lokalen Modus sind E-Mail-Adresse und Passwort nur für ein lokales Konto in einer Organisation ohne externe Identitätsbindung zulässig."
     },
     "sso": {
       "heading": "Anmeldung über einen Identitätsanbieter",
@@ -27,7 +27,7 @@
     },
     "renewing": {
       "heading": "Eine Sitzung erneuern",
-      "cookie": "Das Erneuerungstoken steht nie im Antwortkörper. Es wird als HTTP-only-Cookie namens <code>nessie_refresh</code> gesetzt, auf den Pfad <code>/api/auth</code> beschränkt, mit standardmäßig dreißig Tagen Gültigkeit (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Ein Aufruf von <code>POST /api/auth/refresh</code> mit diesem Cookie verbraucht es, stellt ein neues Zugriffstoken aus und setzt an seiner Stelle ein neues Cookie – die Token wechseln sich ab, sodass ein gestohlenes nur bis zur nächsten Erneuerung durch den echten Client gültig ist.",
+      "cookie": "Das Erneuerungstoken wird unter <code>/api/auth</code> als HTTP-only-Cookie <code>nessie_refresh</code> gesetzt. Ein erfolgreicher Aufruf von <code>POST /api/auth/refresh</code> verbraucht das Cookie und stellt ein neues Zugriffstoken und Cookie aus. Verwenden Sie bei der nächsten Erneuerung das aktuelle Cookie.",
       "slots": "Ein Browser, der bei mehreren Konten angemeldet ist, behält pro Anmeldung ein solches Cookie, benannt <slotCookie/>, und gibt über den Header <code>x-nessie-account-slot</code> an, welches eine Anfrage betrifft. Ein Client, der diesen Header nicht sendet, meint <code>nessie_refresh</code>; das reicht einem Kommandozeilen-Client völlig.",
       "cookieJar": "Ein Kommandozeilen-Client braucht daher einen Cookie-Speicher. Mit <code>curl</code> ist das <code>--cookie-jar</code> beim Anmeldeaufruf und <code>--cookie</code> beim Erneuern, wie im folgenden Beispiel."
     },
@@ -39,6 +39,23 @@
       "heading": "Zugangsdaten, die keine Sitzungstoken sind",
       "body": "Es gibt zwei weitere Bearer-Zugangsdaten, und keines davon ist ein allgemeiner Schlüssel. Ein Gerätezugang für Sprache wird nur auf den Sprachanruf-Routen akzeptiert; ein Agent-Zugang nur auf dem MCP-Endpunkt. Wird einer der beiden anderswo vorgelegt, wird das mit einem <code>403</code> abgelehnt, das den Zugang nennt, und nicht als schwächere Sitzung neu versucht – siehe <mcp>MCP und verbundene Werkzeuge</mcp>, wie der Agent-Zugang ausgestellt wird."
     }
+  },
+  "firstRequest": {
+    "title": "API-Verbindung prüfen",
+    "text": [
+      "Rufen Sie den öffentlichen Health-Endpunkt auf, um den API-Host zu prüfen, bevor Sie ein Token senden. Ersetzen Sie bei Enterprise-Hosting den Host durch den Ihrer Bereitstellung."
+    ],
+    "after": [
+      "Melden Sie sich an und rufen Sie dann mit Ihrem Bearer-Sitzungstoken <code>GET /api/auth/me</code> auf. Prüfen Sie die zurückgegebene Identität und das Team, bevor Sie Teamdaten lesen oder ändern. Speichern Sie Bearer-Token und Erneuerungs-Cookie an einem privaten Ort in Ihrem Client. Wenn eine KI-App MCP verwendet, folgen Sie <mcp>MCP und verbundene Tools</mcp>."
+    ]
+  },
+  "recovery": {
+    "title": "API-Zugriff wiederherstellen",
+    "items": [
+      "Wenn bei einer Anfrage <code>TOKEN_EXPIRED</code> oder <code>REFRESH_REAUTH_REQUIRED</code> erscheint, erneuern Sie die Sitzung einmal mit dem aktuellen Erneuerungs-Cookie. Speichern Sie das Ersatz-Cookie und verwenden Sie das neue Zugriffstoken.",
+      "Wenn bei der Erneuerung eine Anmeldung verlangt wird oder die Sitzung widerrufen wurde, melden Sie sich erneut an. Wurde Ihr Teamzugriff entfernt, bitten Sie die Teamadministration, Ihre Mitgliedschaft zu prüfen.",
+      "Warten Sie bei <code>429 RATE_LIMITED</code> die in <code>Retry-After</code> angegebene Zeit. Verwenden Sie beim erneuten Senden einer Nachricht denselben <code>Idempotency-Key</code>, damit kein Duplikat veröffentlicht wird."
+    ]
   },
   "envelope": {
     "heading": "Die Antworthülle",
@@ -87,7 +104,7 @@
   },
   "families": {
     "heading": "Die Ressourcenfamilien",
-    "intro": "Es gibt weit über tausend Endpunkte – zu viele, um sie aufzulisten. Sie sind in Familien gruppiert, und sobald Sie das Präfix einer Familie kennen, sind die einzelnen Routen vorhersehbar: eine Sammlung unter dem Präfix, ein Datensatz darunter und benannte Aktionen als <code>POST</code>-Unterpfade.",
+    "intro": "Diese Präfixe gruppieren zusammengehörige Routen. Halten Sie sich an die dokumentierte Schnittstelle der jeweiligen Route.",
     "columns": {
       "family": "Familie",
       "prefix": "Präfix",

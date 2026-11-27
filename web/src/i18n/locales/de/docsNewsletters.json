@@ -19,7 +19,7 @@
     "title": "Bevor Sie beginnen",
     "items": [
       "Ein Team-Postfach zum Senden, verbunden unter <strong>Admin</strong> › <strong>E-Mail-Adressen</strong>. Antworten gehen dorthin zurück.",
-      "Eine Kontaktliste. Siehe <lists>Kontakte und das CRM</lists>.",
+      "Eine Kontaktliste im ausgewählten Team. Siehe <lists>Kontakte und das CRM</lists>. Prüfen Sie vor dem Planen einer Kampagne, ob Sie die Empfänger lesen und vom Postfach aus senden dürfen.",
       "Ihre Postanschrift unter <strong>Newsletter</strong> › <strong>Einstellungen</strong> › <strong>Versand</strong>. Sie steht in der Fußzeile jeder E-Mail."
     ]
   },
@@ -135,6 +135,17 @@
       "Drücken Sie bei jedem Block mit Bild auf <strong>Bild wählen</strong>. <strong>Ihre Bilder</strong> zeigt den Bilderordner des Teams, in dem <strong>Hochladen</strong> ein neues hinzufügt. <strong>Bilder von Nessie</strong> sind Archivbilder, die Sie verwenden dürfen, gruppiert nach <strong>Branche</strong>."
     ]
   },
+  "resume": {
+    "title": "Pausierte Kampagne fortsetzen",
+    "steps": [
+      "Öffnen Sie die Kampagne unter <strong>Newsletter</strong> › <strong>Kampagnen</strong>. Wenn Ihr Anbieter eine Pause angefordert hat, zeigt der Bericht, wann Nessie es erneut versucht. Muss das Postfach erneut verbunden werden, prüfen Sie es unter <strong>Admin</strong> › <strong>E-Mail-Adressen</strong>.",
+      "Wenn im Bericht steht, dass die ursprüngliche Sendeberechtigung nicht mehr verfügbar ist, wählen Sie <strong>Fortsetzen</strong>. Sie benötigen Zugriff auf die übrigen Empfänger und die Berechtigung, vom ursprünglichen Postfach aus zu senden.",
+      "Prüfen Sie unter <strong>Senden fortsetzen</strong> die E-Mail, den Absender und die verbleibende Empfängerzahl. Wählen Sie dann <strong>Bestätigen und fortsetzen</strong>. Läuft die Prüfung ab, bestätigen Sie erneut. Schlägt die Zugriffsprüfung fehl, melden Sie sich bei Bedarf erneut an, prüfen Sie Ihren Zugriff auf die Liste und das Postfach und versuchen Sie es erneut."
+    ],
+    "after": [
+      "Die Kampagne wird mit derselben E-Mail fortgesetzt. Bereits gesendete E-Mails und E-Mails mit unbekanntem Zustellstatus werden beim erneuten Versuch ausgeschlossen."
+    ]
+  },
   "report": {
     "title": "Sehen, wie eine Kampagne gelaufen ist",
     "text": [
@@ -162,6 +173,17 @@
     ],
     "after": [
       "Jede Anmeldung wird per E-Mail bestätigt, bevor sie zählt, sodass niemand von jemand anderem eingetragen werden kann, der Ihre Adresse tippt. Der Tab <strong>Anmeldungen</strong> zeigt jede einzeln, kennzeichnet Wegwerfadressen oder verdächtige und kann die Bestätigung erneut senden."
+    ]
+  },
+  "subscriberAlerts": {
+    "title": "Benachrichtigungen über neue Abonnenten erhalten",
+    "steps": [
+      "Öffnen Sie <strong>Kunden</strong> › <strong>Newsletter</strong> › <strong>Einstellungen</strong> und suchen Sie nach <strong>Benachrichtigungen über neue Abonnenten</strong>.",
+      "Wählen Sie unter <strong>Wie möchten Sie benachrichtigt werden?</strong> <strong>Nachricht in Nessie</strong>, <strong>E-Mail</strong> oder <strong>Keine Benachrichtigung</strong>. Diese Einstellung gilt für das ausgewählte Team. Benachrichtigungen zählen Personen erst, nachdem sie ihre Adresse bestätigt haben.",
+      "Wählen Sie unter <strong>Wie oft?</strong>, ob Sie einzelne Benachrichtigungen oder eine Zusammenfassung erhalten möchten. Für Nachrichten in Nessie wählen Sie unter <strong>Nachricht von</strong> Ihren persönlichen Assistant oder einen anderen Agent, mit dem Sie in diesem Team chatten können."
+    ],
+    "after": [
+      "Wird der ausgewählte Agent nicht mehr angeboten, wählen Sie einen verfügbaren Agent, um Nachrichten wieder aufzunehmen. E-Mail-Benachrichtigungen warten auf ein verbundenes Team-Postfach und werden automatisch fortgesetzt, sobald eines verfügbar ist."
     ]
   },
   "contact": {
@@ -193,7 +215,7 @@
       },
       {
         "term": "Pausiert",
-        "meaning": "Ihr Mail-Anbieter hat eine Pause verlangt oder das Postfach war nicht erreichbar. Die Seite zeigt, wann es weitergeht."
+        "meaning": "Im Bericht stehen der Grund und entweder ein Zeitpunkt für den erneuten Versuch oder die erforderliche Aktion."
       },
       {
         "term": "Ausgelassen",

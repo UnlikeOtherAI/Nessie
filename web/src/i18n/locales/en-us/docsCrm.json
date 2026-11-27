@@ -2,7 +2,7 @@
   "purpose": {
     "title": "What it is for",
     "text": [
-      "The CRM is your team's record of the people and businesses you work with: their details, their lifecycle stage, the conversations you had and what you promised to do next. Everyone who writes to a channel becomes a contact, so the record fills itself as customers write. Agents read and update the same records, as the person they work for."
+      "The CRM is your team’s record of the people and businesses you work with. It holds their details, lifecycle stage, conversations and follow-ups. People who write to connected channels become contacts. You can link a contact to an existing person or create a person from the contact."
     ]
   },
   "where": {
@@ -23,7 +23,7 @@
   "add": {
     "title": "Add contacts",
     "text": [
-      "People who write to one of your channels are added by themselves. To add the rest, press <strong>+</strong> beside <strong>Contacts</strong> and choose <strong>Add contacts</strong>."
+      "People who write to a connected channel appear as contacts. To add people yourself, press <strong>+</strong> beside <strong>Contacts</strong> and choose <strong>Add contacts</strong>."
     ],
     "steps": [
       "Under <strong>How</strong>, choose <strong>By hand</strong>, <strong>Import</strong> or <strong>Paste text</strong>.",
@@ -48,7 +48,7 @@
     "title": "Work on a person's record",
     "text": [
       "Open someone from <strong>People</strong>. <strong>Overview</strong> shows who they are, their follow-ups, the latest note and their relationships. <strong>Timeline</strong> is the history: press <strong>Add note</strong>, or <strong>Log interaction</strong> for a call, meeting or email. <strong>Conversations</strong> lists every conversation with them across channels, and <strong>Details</strong> holds their fields.",
-      "Press <strong>Add follow-up</strong> for something to do later; it appears in <strong>Clients</strong> › <strong>Tasks</strong>. To hear when a record changes, press the eye button and choose <strong>Watch changes</strong>: say which changes count, and whether to message you or tell an agent."
+      "Press <strong>Add follow-up</strong> for something to do later. It appears in <strong>Clients</strong> › <strong>Tasks</strong>."
     ],
     "figure": {
       "alt": "A person's record in the CRM, with their details, lifecycle stage, follow-ups and latest note.",
@@ -68,7 +68,7 @@
     "title": "Keep the records tidy",
     "items": [
       "<strong>Not in your CRM yet</strong> lists people who wrote to you but have no record. Press <strong>Link</strong> to attach them to the right person, or <strong>Create person</strong>.",
-      "Open <strong>Merge suggestions</strong> under <strong>Contacts</strong>, or use the card on the <strong>Dashboard</strong>. Each row compares a contact with another contact or a CRM record. Their pictures sit on either side of the central arrows, with a clear gap and text extending outwards. The reason, such as the same phone, email or name, helps you decide whether they match. <strong>Merge</strong> opens a review where you choose which contact to keep; <strong>Unmerge</strong> undoes a merge. <strong>Link</strong> opens the contact so you can choose its CRM record. The dismiss button removes a suggestion from the open list.",
+      "Open <strong>Merge suggestions</strong> under <strong>Contacts</strong>, or use the card on the <strong>Dashboard</strong>. Check why the records were matched, such as a shared phone number, email address or name. <strong>Merge</strong> opens a review where you choose which contact to keep. <strong>Unmerge</strong> undoes a merge. <strong>Link</strong> opens the contact so you can choose its CRM record. Dismiss a suggestion to remove it from the open list.",
       "When a customer mentions a new detail in a message — a new colleague, a phone number — a <strong>Found in this message</strong> block offers to add it. Press <strong>Add</strong>, or dismiss it.",
       "<strong>Fields</strong>, at the top of People and Businesses, lets a team owner or admin add custom fields such as a membership number or a contract date.",
       "Open a person or business and choose <strong>Delete</strong> from the page actions (under <strong>More</strong> on narrow screens). Confirm to remove it from active views without erasing it. Relationship rules can block deletion or also remove related records and links. Notes are independent records: use <strong>Open record</strong> on a Timeline entry to delete it separately.",
@@ -115,8 +115,39 @@
     "items": [
       "Lists and contacts belong to the selected team. Another team in your organization does not see them.",
       "Merging contacts takes a manager of every channel the contacts came through.",
-      "An import never messages anyone. Marketing reaches people only once their consent is confirmed on their record.",
-      "A record watch uses your team's credits to check changes as they arrive."
+      "An import never messages anyone. Marketing reaches people only once their consent is confirmed on their record."
+    ]
+  },
+  "watch": {
+    "title": "Watch a CRM record for changes",
+    "steps": [
+      "Open the record, select the eye button, then choose <strong>Watch changes</strong>.",
+      "Describe the changes that matter under <strong>What are you looking for?</strong>.",
+      "Under <strong>Who should be told?</strong>, choose <strong>Message me</strong> for a message in your Personal Assistant conversation, or <strong>Tell an agent</strong> and choose the agent.",
+      "Select <strong>Start watching</strong>. The watch checks new changes from then on and uses your team’s credits when changes arrive."
+    ],
+    "after": [
+      "Use <strong>Pause watch</strong> to suspend checks and <strong>Resume watching</strong> to start again. Changes made while paused are skipped.",
+      "If you see <strong>Watch retrying</strong>, Nessie will check again automatically. If your access needs renewing, sign in again, reopen the record and select <strong>Save and resume</strong>. If the selected agent is unavailable, choose another agent or switch to <strong>Message me</strong>.",
+      "If someone saved newer settings while you were editing, select <strong>Reload latest settings</strong>. This replaces your unsaved edits."
+    ]
+  },
+  "affiliations": {
+    "title": "Record someone’s position at a business",
+    "text": [
+      "Use an affiliation to record a role, job title or dates. A person can hold several positions, including at the same business. This guide applies when your CRM has an affiliation record type set up."
+    ],
+    "steps": [
+      "Open a business from <strong>Clients</strong> › <strong>Businesses</strong> › <strong>All</strong>, then open <strong>People</strong> and select <strong>Add affiliation</strong>.",
+      "Under <strong>Person</strong>, select <strong>Choose a record</strong> and choose the person. <strong>Name</strong> starts with their name. Edit it if you want a different label for the position.",
+      "Fill in the position details, such as <strong>Role</strong>, <strong>Job title</strong> and <strong>Start date</strong>, then select <strong>Add affiliation</strong>.",
+      "To review someone’s positions, open their record and go to <strong>Affiliations</strong>. Open the position when it ends, enter its <strong>End date</strong> and select <strong>End affiliation</strong>. The end date must be on or after the start date."
+    ]
+  },
+  "createRecovery": {
+    "title": "Recover an interrupted record creation",
+    "text": [
+      "If a create dialog says the request is awaiting a result, use <strong>Retry</strong> in that dialog. Nessie checks the same request and keeps its details locked until it knows the result. Wait for the original result before starting a new record."
     ]
   }
 }

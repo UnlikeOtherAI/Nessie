@@ -3,7 +3,7 @@
     "title": "Wofür es da ist",
     "text": [
       "Es gibt zwei Wege, viele Kunden anzuschreiben, ohne dass jemand dieselbe Nachricht vierzigmal tippt. Ein <strong>Outreach-Stapel</strong> ist eine kurze Nachricht an alle auf einer Kontaktliste, über einen Text- oder E-Mail-Kanal, geprüft und einmal gesendet. Die <strong>Outbox</strong> enthält Nachrichten, die ein Agent jeweils für eine einzelne Person geschrieben hat, etwa eine Vorstellung für jedes gefundene Café, und Sie prüfen sie nacheinander.",
-      "Nichts geht hinaus, bis eine Person auf Senden drückt oder die Nachricht plant. Für eine gestaltete E-Mail an eine ganze Liste verwenden Sie stattdessen einen <newsletters>Newsletter</newsletters>."
+      "Eine Person prüft und versendet oder plant jede Nachrichtenserie und jede Nachricht im Outbox in „Kunden“. Für eine gestaltete E-Mail an eine ganze Liste verwenden Sie einen <newsletters>Newsletter</newsletters>."
     ]
   },
   "where": {
@@ -19,9 +19,10 @@
   "before": {
     "title": "Bevor Sie beginnen",
     "items": [
-      "Ein mit Clients verbundener Text- oder E-Mail-Kanal und die Berechtigung, darauf zu antworten. Siehe <channels>Kundenkanäle</channels>.",
+      "Ein aktiver SMS- oder E-Mail-Kanal im ausgewählten Team. Zum Senden benötigen Sie die Berechtigung, in diesem Kanal zu antworten oder ihn zu verwalten. Siehe <channels>Kundenkanäle</channels>.",
+      "Kanalverwaltungen und Organisationsinhaber oder Administratoren können Nachrichtenserien einrichten und Vorlagen bearbeiten. Teammitglieder können sie lesen. Zum Senden ist weiterhin Zugriff auf den Kanal erforderlich.",
       "Eine Kontaktliste mit den Personen, die Sie erreichen möchten. Siehe <lists>Kontakte und das CRM</lists>.",
-      "Bei Marketingnachrichten muss die Einwilligung jeder Person in ihrem Datensatz bestätigt sein. Personen ohne Einwilligung lässt Nessie für Sie aus."
+      "Für Marketingnachrichten muss die Einwilligung im Datensatz jeder Person bestätigt sein. Personen ohne bestätigte Einwilligung werden ausgelassen. Um eine Nachrichtenserie zu übersetzen, muss Ihr Team die Übersetzungsfunktion eingerichtet haben."
     ]
   },
   "batch": {
@@ -31,7 +32,7 @@
       "Geben Sie ihm einen <strong>Namen</strong>. Nur Ihr Team sieht ihn.",
       "Wählen Sie unter <strong>Senden von</strong> den Kanal und unter <strong>An</strong> die Kontaktliste.",
       "Wählen Sie den <strong>Zweck</strong>. <strong>Marketing</strong> erreicht nur Personen, deren Marketing-Einwilligung bestätigt ist. <strong>Service</strong> dient dazu, etwas mitzuteilen, das Menschen wissen müssen, etwa eine Schließung, und erreicht nie jemanden, der mit STOP geantwortet hat.",
-      "Wählen Sie eine freigegebene Vorlage oder wählen Sie <strong>Eigene Nachricht schreiben</strong> und verfassen Sie sie. Eine E-Mail braucht außerdem einen <strong>Betreff</strong>. Fügen Sie ein Feld hinzu, etwa den Vornamen, dann erhält jede Person eine eigene Nachricht.",
+      "Wählen Sie eine Vorlage oder <strong>Eigene Nachricht schreiben</strong>. Eine E-Mail benötigt außerdem einen <strong>Betreff</strong>. Fügen Sie ein Feld wie den Vornamen ein, um die Nachricht zu personalisieren. Personen ohne erforderliches Feld werden ausgelassen.",
       "Drücken Sie <strong>Entwurf erstellen</strong>. Die Seite des Stapels öffnet sich und speichert jede Änderung, sobald Sie sie vornehmen.",
       "Um jede Person in ihrer eigenen Sprache zu erreichen, aktivieren Sie <strong>Für jede Person übersetzen</strong>. Wählen Sie unter <strong>Wann</strong> entweder <strong>Sobald ich auf Senden drücke</strong> oder <strong>Zu einem Zeitpunkt meiner Wahl</strong>.",
       "Drücken Sie <strong>Prüfen…</strong>. Nessie liest die Liste und zeigt, wer sie erhält, wer nicht und warum, dazu je ein Muster in jeder Sprache und die geschätzten Kosten.",
@@ -45,11 +46,20 @@
       "caption": "Prüfen zeigt genau, was jede Sprache sagt und wer ausgelassen wird, bevor etwas hinausgeht."
     }
   },
+  "approval": {
+    "title": "Vom Agent vorgeschlagene Nachrichtenserie genehmigen",
+    "steps": [
+      "Wenn ein Agent eine Nachrichtenserie vorschlägt, erhält die ausgewählte Kanalverwaltung zur Genehmigung eine Karte in der Unterhaltung. Kann sie den Raum nicht öffnen, erscheint die Karte in der Unterhaltung mit ihrem <strong>persönlichen Assistant</strong>.",
+      "Öffnen Sie die Karte als zuständige Verwaltungsperson. Warten Sie, bis die Zielgruppe geladen ist, und prüfen Sie dann den Wortlaut, die Beispiele und die Empfänger. Wählen Sie <strong>Senden</strong>, um die geprüfte Nachrichtenserie freizugeben, oder <strong>Abbrechen</strong>, um sie abzulehnen.",
+      "Wenn die Liste oder der Entwurf geändert wurde, prüfen Sie vor dem Senden die aktuelle Version. Öffnen Sie die Nachrichtenserie über die erledigte Karte, um die Zustellung zu prüfen. Wenn die Karte meldet, dass die geprüfte Nachrichtenserie nicht gesendet werden konnte, öffnen Sie die Serie und prüfen Sie sie erneut."
+    ]
+  },
   "delivery": {
     "title": "Einen Stapel während des Versands verfolgen",
     "text": [
       "Öffnen Sie den Stapel unter <strong>Stapel</strong>. Die Seite zählt, was gesendet, beantwortet, fehlgeschlagen, nicht gesendet und unbestätigt wurde, und <strong>Empfänger</strong> listet jede Person mit dem, was passiert ist. <strong>Empfänger anzeigen</strong> engt die Liste ein, und eine Zeile öffnet die Unterhaltung dieser Person.",
-      "Hört der Versand auf – etwa weil das Textguthaben nicht reicht –, nennt die Seite den Grund. Beheben Sie ihn und drücken Sie <strong>Fortsetzen</strong>. Eine Pause wegen eines Limits des Anbieters geht von selbst weiter. Um einen Stapel anzuhalten, öffnen Sie <strong>Mehr</strong> › <strong>Versand stoppen</strong>; bereits gesendete Nachrichten lassen sich nicht zurückholen."
+      "Wenn das SMS-Guthaben aufgebraucht ist, wählen Sie <strong>Aufladen</strong> und dann <strong>Fortsetzen</strong>. Hat der ursprüngliche Absender den Zugriff verloren, kann eine Person mit Sendeberechtigung für den Kanal <strong>Fortsetzen</strong> wählen. Die Seite zeigt den Zeitpunkt des erneuten Versuchs an, wenn der Anbieter Nessie zur Drosselung auffordert oder der Kanal vorübergehend nicht verfügbar ist.",
+      "Um das Versenden einer bereits laufenden Nachrichtenserie zu stoppen, wählen Sie <strong>Mehr</strong> › <strong>Senden stoppen</strong>. Nachrichten, die bereits an den Anbieter übergeben wurden, können noch zugestellt werden. Um eine geplante Serie vor dem Start anzuhalten, wählen Sie <strong>Mehr</strong> › <strong>Serie abbrechen</strong>. Erstellen Sie eine neue Serie, wenn Sie einen anderen Wortlaut senden möchten."
     ]
   },
   "templates": {
@@ -68,7 +78,7 @@
   "outbox": {
     "title": "Prüfen, was ein Agent vorbereitet hat",
     "steps": [
-      "Lassen Sie einen Kanal-Verwalter Ihren Team-Agenten mit <strong>Auf Anfrage</strong> zum Text- oder E-Mail-Kanal hinzufügen. Bitten Sie ihn in einer Unterhaltung mit diesem Agenten, Nachrichten zur Prüfung vorzubereiten, statt sie zu senden.",
+      "Bitten Sie eine Kanalverwaltung, Ihren geteilten Agent dem E-Mail-Kanal mit <strong>Auf Anfrage</strong> oder dem SMS-Kanal mit <strong>Hilft auf Anfrage</strong> hinzuzufügen. Bitten Sie den Agent in einer Unterhaltung, Nachrichten zur Prüfung vorzubereiten.",
       "Der Agent veröffentlicht eine Karte, die sagt, wie viele er vorbereitet hat. Drücken Sie <strong>In der Outbox prüfen</strong> oder öffnen Sie <strong>Clients</strong> › <strong>Outbox</strong> › <strong>Zu prüfen</strong>.",
       "Öffnen Sie eine Nachricht. Zuerst kommt die Nachricht, mit Empfänger und Absender. Darunter zeigt <strong>Warum diese Nachricht</strong>, weshalb der Agent sie gewählt hat, was er gefunden hat und die Belege.",
       "Ist ein Teil der Begründung erledigt? Drücken Sie seine Überschrift, um ihn einzuklappen. Er bleibt für jede Nachricht eingeklappt, die Sie auf diesem Gerät öffnen; drücken Sie erneut, um ihn zu öffnen.",
@@ -89,6 +99,17 @@
       "caption": "Jede vorbereitete Nachricht trägt die Gründe und Belege des Agenten, sodass Sie schnell entscheiden können."
     }
   },
+  "followUp": {
+    "title": "Antwort im Outbox vorbereiten",
+    "steps": [
+      "Öffnen Sie die Unterhaltung mit dem Kunden unter <strong>Kunden</strong>. Wählen Sie den E-Mail- oder SMS-Antwortkanal und schreiben Sie Ihre Antwort.",
+      "Wählen Sie bei einer geeigneten Unterhaltung <strong>Im Outbox vorbereiten</strong>. Dadurch wird der Entwurf unter <strong>Zu prüfen</strong> geöffnet, wo Sie ihn vor dem Senden kontrollieren können.",
+      "Wenn Nessie meldet, dass der Entwurf möglicherweise bereits vorhanden ist, wählen Sie <strong>Vorbereiteten Entwurf prüfen</strong>. Hat sich die Unterhaltung geändert, lesen Sie die neueste Nachricht und prüfen Sie Ihre Antwort, bevor Sie es erneut versuchen."
+    ],
+    "after": [
+      "Wenn die Schaltfläche nicht verfügbar ist, prüfen Sie, ob Sie eine Antwort geschrieben, alle Vorlagenfelder ausgefüllt und sämtliche Anhänge entfernt haben."
+    ]
+  },
   "words": {
     "title": "Was die Begriffe bedeuten",
     "terms": [
@@ -102,7 +123,7 @@
       },
       {
         "term": "Geplant",
-        "meaning": "Der Stapel geht zur angezeigten Zeit hinaus. Brechen Sie ihn ab, um etwas zu ändern."
+        "meaning": "Die Nachrichtenserie wird zum angezeigten Zeitpunkt versendet. Beim Abbrechen wird diese Serie beendet."
       },
       {
         "term": "Wird gesendet",
@@ -135,7 +156,6 @@
     "items": [
       "Ein Stapel erreicht höchstens 500 Personen, und niemand erhält mehr als einen Stapel in 24 Stunden.",
       "Marketing-SMS erhalten einen Abmeldehinweis, Marketing-E-Mails einen Abmeldelink, beides wird für Sie ergänzt.",
-      "Schlägt ein Agent einen Stapel vor, genehmigt ein Verwalter dieses Kanals ihn über die Karte in dessen Unterhaltung.",
       "Sie können WhatsApp-Stapel einrichten und deren Vorlagen freigeben lassen, aber WhatsApp-Stapel werden noch nicht zugestellt. Nutzen Sie vorerst Text oder E-Mail.",
       "Die Outbox funktioniert für Text- und E-Mail-Kanäle. Der Personal Assistant bereitet keine Outbox-Nachrichten vor; das macht ein Agent des Kanals."
     ]

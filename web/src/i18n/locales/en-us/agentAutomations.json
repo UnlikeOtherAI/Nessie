@@ -7,6 +7,7 @@
       "An agent’s page → <strong>Triggers</strong>: everything that wakes this agent, with one-off schedules that have already run listed under <strong>Done</strong>. <strong>Ask … for a new schedule</strong> opens your conversation with the agent, which can set up a schedule itself; <strong>Add a trigger yourself</strong> opens the form for any kind of trigger.",
       "<strong>Admin</strong> → <strong>Automations</strong> → <strong>Schedules and triggers</strong>: every trigger in the team, with filters by agent, project, type and status.",
       "Your <strong>Personal Assistant</strong> conversation → <strong>Triggers</strong>: the triggers you set up for your own assistant. Only you see them.",
+      "In a channel, open <strong>Details</strong> → <strong>Automations</strong> to see what is set up for that channel.",
       "A project board’s column settings, a document folder and a mailbox’s email settings offer the triggers that belong there: ticket change, document change and email received."
     ]
   },
@@ -49,8 +50,8 @@
     "title": "Schedule from a conversation",
     "items": [
       "Ask any agent to do something later or on repeat. It asks for your timezone if it does not know it.",
-      "Ask it to send an exact message at a set time — a reminder, a note to the team — and it saves that message word for word.",
-      "Ask “what have you scheduled?” to list them, and ask it to cancel one to stop it. They also appear under its triggers."
+      "For a reminder or a team note, give the exact text, destination, time and timezone. For example, ask it to post “Please send your updates” here every Friday at 15:00 Europe/London. Everyone in a shared channel gets the same post at the same time.",
+      "Ask “what have you scheduled?” to check the saved text and next delivery. The schedules also appear under the agent’s triggers. To change the wording of an exact message, ask the agent to cancel it and save the replacement."
     ]
   },
   "manage": {
@@ -62,6 +63,22 @@
       "On an agent’s <strong>Triggers</strong> tab the live triggers are always all shown, above the done ones. The done list is paged; change pages at the bottom. In <strong>Automations</strong>, the <strong>Done</strong> filter shows them for the whole team.",
       "<strong>Delete trigger</strong> removes it for good. A trigger that has already run cannot be deleted; pause it instead.",
       "When a schedule stops by itself, its page says why and what to do. <strong>Reauthorize</strong> starts it again as you once you have fixed the cause."
+    ]
+  },
+  "history": {
+    "title": "Check why a trigger did or didn’t run",
+    "steps": [
+      "Open the trigger by name. For a schedule or interval, check <strong>Next run</strong>. A trigger can be <strong>On</strong> even when its last run failed, so check the latest outcome too.",
+      "Under <strong>Recent deliveries</strong>, find the time and source of the attempt. <strong>Delivered</strong> means a run started. Check its run status and the destination conversation for the result. <strong>Failed</strong> on a delivery means the run could not start. <strong>Skipped</strong> can mean there was nothing to do or the earlier run was still going. Read the reason beside the result when one appears.",
+      "For an older attempt, use <strong>Next page</strong> or change <strong>Items per page</strong>. If the trigger needs attention, follow the instructions on its page before trying it again."
+    ]
+  },
+  "subscriptions": {
+    "title": "Get an agent’s updates by email",
+    "steps": [
+      "On a shared agent’s page, open <strong>Access</strong> and switch on <strong>Email me what it sends</strong>. The switch is available for agents allowed to email subscribers.",
+      "When the agent sends an update to subscribers, it comes from the agent’s own email address. If the update uses material subscribers cannot all read, the agent asks for a review in the conversation before sending.",
+      "Return to <strong>Access</strong> and turn the switch off to stop your updates. Each teammate manages their own subscription."
     ]
   },
   "words": {

@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Wofür es da ist",
     "text": [
-      "Das CRM ist die Aufzeichnung Ihres Teams über die Personen und Unternehmen, mit denen Sie arbeiten: ihre Angaben, ihre Lebenszyklus-Phase, die Unterhaltungen, die Sie geführt haben, und was Sie als Nächstes zugesagt haben. Jeder, der einem Kanal schreibt, wird zu einem Kontakt, sodass sich der Datensatz füllt, während Kunden schreiben. Agenten lesen und aktualisieren dieselben Datensätze, und zwar als die Person, für die sie arbeiten."
+      "Das CRM ist das Verzeichnis Ihres Teams für die Personen und Unternehmen, mit denen es arbeitet. Es enthält Kontaktdaten, Lebenszyklusphase, Unterhaltungen und Nachfassaktionen. Personen, die über verbundene Kanäle schreiben, werden zu Kontakten. Sie können einen Kontakt mit einer vorhandenen Person verknüpfen oder aus dem Kontakt eine Person erstellen."
     ]
   },
   "where": {
@@ -23,7 +23,7 @@
   "add": {
     "title": "Kontakte hinzufügen",
     "text": [
-      "Personen, die einem Ihrer Kanäle schreiben, werden von selbst hinzugefügt. Um die übrigen hinzuzufügen, drücken Sie neben <strong>Kontakte</strong> auf <strong>+</strong> und wählen <strong>Kontakte hinzufügen</strong>."
+      "Personen, die über einen verbundenen Kanal schreiben, erscheinen als Kontakte. Um selbst Personen hinzuzufügen, wählen Sie neben <strong>Kontakte</strong> <strong>+</strong> und dann <strong>Kontakte hinzufügen</strong>."
     ],
     "steps": [
       "Wählen Sie unter <strong>Wie</strong> <strong>Von Hand</strong>, <strong>Importieren</strong> oder <strong>Text einfügen</strong>.",
@@ -48,7 +48,7 @@
     "title": "An einem Personendatensatz arbeiten",
     "text": [
       "Öffnen Sie jemanden unter <strong>Personen</strong>. <strong>Übersicht</strong> zeigt, wer die Person ist, ihre Nachfassaktionen, die letzte Notiz und ihre Beziehungen. <strong>Zeitleiste</strong> ist die Historie: Drücken Sie <strong>Notiz hinzufügen</strong> oder <strong>Kontakt erfassen</strong> für einen Anruf, ein Treffen oder eine E-Mail. <strong>Unterhaltungen</strong> listet jede Unterhaltung mit ihr über alle Kanäle, und <strong>Details</strong> enthält ihre Felder.",
-      "Drücken Sie <strong>Nachfassen hinzufügen</strong> für etwas, das später zu erledigen ist; es erscheint unter <strong>Clients</strong> › <strong>Aufgaben</strong>. Um zu erfahren, wann sich ein Datensatz ändert, drücken Sie die Augen-Schaltfläche und wählen <strong>Änderungen beobachten</strong>: Sagen Sie, welche Änderungen zählen, und ob Sie eine Nachricht erhalten oder ein Agent informiert werden soll."
+      "Wählen Sie für eine spätere Aufgabe <strong>Nachfassaktion hinzufügen</strong>. Sie erscheint unter <strong>Kunden</strong> › <strong>Aufgaben</strong>."
     ],
     "figure": {
       "alt": "Der Datensatz einer Person im CRM mit ihren Angaben, der Lebenszyklus-Phase, den Nachfassaktionen und der letzten Notiz.",
@@ -68,7 +68,7 @@
     "title": "Datensätze in Ordnung halten",
     "items": [
       "<strong>Noch nicht im CRM</strong> listet Personen auf, die Ihnen geschrieben haben, aber noch keinen Datensatz haben. Drücken Sie <strong>Verknüpfen</strong>, um sie der richtigen Person zuzuordnen, oder <strong>Person anlegen</strong>.",
-      "Öffnen Sie <strong>Zusammenführungsvorschläge</strong> unter <strong>Kontakte</strong> oder nutzen Sie die Karte auf dem <strong>Dashboard</strong>. Jede Zeile vergleicht einen Kontakt mit einem anderen Kontakt oder einem CRM-Datensatz. Ihre Bilder stehen links und rechts von den Pfeilen in der Mitte, mit deutlichem Abstand; der Text reicht nach außen. Der Grund, etwa dieselbe Telefonnummer, dieselbe E-Mail oder derselbe Name, hilft Ihnen zu entscheiden, ob sie zusammengehören. <strong>Zusammenführen</strong> öffnet eine Prüfung, in der Sie wählen, welchen Kontakt Sie behalten; <strong>Trennen</strong> macht eine Zusammenführung rückgängig. <strong>Verknüpfen</strong> öffnet den Kontakt, damit Sie seinen CRM-Datensatz wählen können. Die Schaltfläche zum Verwerfen entfernt einen Vorschlag aus der offenen Liste.",
+      "Öffnen Sie unter <strong>Kontakte</strong> die <strong>Zusammenführungsvorschläge</strong> oder verwenden Sie die Karte auf dem <strong>Dashboard</strong>. Prüfen Sie, warum die Datensätze als Treffer gelten, zum Beispiel aufgrund einer übereinstimmenden Telefonnummer, E-Mail-Adresse oder eines Namens. Mit <strong>Zusammenführen</strong> öffnen Sie die Prüfung und wählen aus, welcher Kontakt erhalten bleibt. <strong>Zusammenführung aufheben</strong> macht eine Zusammenführung rückgängig. Mit <strong>Verknüpfen</strong> öffnen Sie den Kontakt und wählen seinen CRM-Datensatz aus. Verwerfen Sie einen Vorschlag, um ihn aus der offenen Liste zu entfernen.",
       "Erwähnt ein Kunde in einer Nachricht ein neues Detail – einen neuen Kollegen, eine Telefonnummer –, bietet ein Block <strong>In dieser Nachricht gefunden</strong> an, es hinzuzufügen. Drücken Sie <strong>Hinzufügen</strong> oder verwerfen Sie es.",
       "<strong>Felder</strong> oben bei Personen und Unternehmen erlaubt einem Team-Inhaber oder Administrator, benutzerdefinierte Felder hinzuzufügen, etwa eine Mitgliedsnummer oder ein Vertragsdatum.",
       "Öffnen Sie eine Person oder ein Unternehmen und wählen Sie unter den Seitenaktionen <strong>Löschen</strong> (auf schmalen Bildschirmen unter <strong>Mehr</strong>). Bestätigen Sie, um es aus den aktiven Ansichten zu entfernen, ohne es zu löschen. Beziehungsregeln können das Löschen verhindern oder verknüpfte Datensätze und Verknüpfungen ebenfalls entfernen. Notizen sind eigenständige Datensätze: Verwenden Sie <strong>Datensatz öffnen</strong> an einem Eintrag der Zeitleiste, um ihn gesondert zu löschen.",
@@ -115,8 +115,39 @@
     "items": [
       "Listen und Kontakte gehören zum ausgewählten Team. Ein anderes Team in Ihrer Organisation sieht sie nicht.",
       "Zum Zusammenführen von Kontakten braucht man einen Verwalter jedes Kanals, über den die Kontakte gekommen sind.",
-      "Ein Import schreibt nie jemandem. Marketing erreicht Personen erst, wenn ihre Einwilligung in ihrem Datensatz bestätigt ist.",
-      "Eine Datensatzbeobachtung verbraucht Credits Ihres Teams, um Änderungen zu prüfen, sobald sie eintreffen."
+      "Ein Import schreibt nie jemandem. Marketing erreicht Personen erst, wenn ihre Einwilligung in ihrem Datensatz bestätigt ist."
+    ]
+  },
+  "watch": {
+    "title": "Änderungen an einem CRM-Datensatz verfolgen",
+    "steps": [
+      "Öffnen Sie den Datensatz, wählen Sie die Schaltfläche mit dem Auge und dann <strong>Änderungen verfolgen</strong>.",
+      "Beschreiben Sie unter <strong>Wonach suchen Sie?</strong>, welche Änderungen wichtig sind.",
+      "Wählen Sie unter <strong>Wer soll benachrichtigt werden?</strong> <strong>Mir schreiben</strong>, um eine Nachricht in der Unterhaltung mit Ihrem persönlichen Assistant zu erhalten, oder <strong>Einem Agent Bescheid geben</strong> und dann den Agent auswählen.",
+      "Wählen Sie <strong>Verfolgung starten</strong>. Ab dann prüft die Verfolgung neue Änderungen und verbraucht bei ihrem Auftreten Guthaben Ihres Teams."
+    ],
+    "after": [
+      "Mit <strong>Verfolgung pausieren</strong> halten Sie die Prüfungen an, mit <strong>Verfolgung fortsetzen</strong> starten Sie sie erneut. Änderungen während der Pause werden übersprungen.",
+      "Wenn <strong>Erneuter Versuch läuft</strong> angezeigt wird, prüft Nessie automatisch erneut. Muss Ihr Zugriff erneuert werden, melden Sie sich erneut an, öffnen Sie den Datensatz und wählen Sie <strong>Speichern und fortsetzen</strong>. Ist der ausgewählte Agent nicht verfügbar, wählen Sie einen anderen Agent oder wechseln Sie zu <strong>Mir schreiben</strong>.",
+      "Wenn jemand während Ihrer Bearbeitung neuere Einstellungen gespeichert hat, wählen Sie <strong>Neueste Einstellungen laden</strong>. Dadurch werden Ihre nicht gespeicherten Änderungen ersetzt."
+    ]
+  },
+  "affiliations": {
+    "title": "Position einer Person in einem Unternehmen erfassen",
+    "text": [
+      "Mit einer Zugehörigkeit erfassen Sie eine Rolle, Berufsbezeichnung oder Beschäftigungszeiträume. Eine Person kann mehrere Positionen innehaben, auch beim selben Unternehmen. Diese Anleitung gilt, wenn Ihr CRM einen Datensatztyp für Zugehörigkeiten eingerichtet hat."
+    ],
+    "steps": [
+      "Öffnen Sie ein Unternehmen unter <strong>Kunden</strong> › <strong>Unternehmen</strong> › <strong>Alle</strong>, öffnen Sie dann <strong>Personen</strong> und wählen Sie <strong>Zugehörigkeit hinzufügen</strong>.",
+      "Wählen Sie unter <strong>Person</strong> die Option <strong>Datensatz auswählen</strong> und dann die Person aus. <strong>Name</strong> ist zunächst der Name der Person. Ändern Sie ihn, wenn Sie für die Position eine andere Bezeichnung verwenden möchten.",
+      "Geben Sie die Positionsdetails ein, zum Beispiel <strong>Rolle</strong>, <strong>Berufsbezeichnung</strong> und <strong>Startdatum</strong>, und wählen Sie dann <strong>Zugehörigkeit hinzufügen</strong>.",
+      "Um die Positionen einer Person zu prüfen, öffnen Sie ihren Datensatz und gehen Sie zu <strong>Zugehörigkeiten</strong>. Öffnen Sie die Position, wenn sie endet, tragen Sie das <strong>Enddatum</strong> ein und wählen Sie <strong>Zugehörigkeit beenden</strong>. Das Enddatum muss am oder nach dem Startdatum liegen."
+    ]
+  },
+  "createRecovery": {
+    "title": "Unterbrochene Datensatzerstellung wiederherstellen",
+    "text": [
+      "Wenn in einem Dialog zur Erstellung angezeigt wird, dass das Ergebnis der Anfrage noch aussteht, wählen Sie dort <strong>Erneut versuchen</strong>. Nessie prüft dieselbe Anfrage und sperrt die Angaben, bis das Ergebnis bekannt ist. Warten Sie das ursprüngliche Ergebnis ab, bevor Sie einen neuen Datensatz anlegen."
     ]
   }
 }
