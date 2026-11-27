@@ -59,7 +59,16 @@
   "linear": {
     "title": "Linear-csapatok több táblán",
     "text": [
-      "Egy Linear-kapcsolat egy teljes csapatot vagy kiválasztott Linear-projekteket importálhat, és minden projektet a saját táblájára küldhet, ebben a projektben vagy egy másikban. Ezt csak az a személy állíthatja be, aki a Linear-fiókot csatlakoztatta. Ezeken a táblákon a Linear kezeli az oszlopokat: a nevüket, a sorrendjüket és az új állapotokat a Linear határozza meg, a mozgatások pedig a pontos Linear-állapotot használják."
+      "Ha kapcsoltad a Linear-fiókot, nyisd meg a <strong>Kapcsolt források</strong> menüt, válaszd ki a mentett Linear-forrást, majd keresd meg a <strong>Linear-táblák</strong> részt. A beállítás a már kapcsolt fiókot használja."
+    ],
+    "steps": [
+      "A <strong>Mit importáljunk</strong> alatt válaszd a <strong>Teljes Linear-csapat</strong> vagy a <strong>Kiválasztott Linear-projektek</strong> lehetőséget. Kiválasztott projektek esetén jelöld be az importálni kívánt Linear-projekteket.",
+      "Válaszd ki a Nessie-projektet és minden útvonalhoz egy táblát. Válassz egy jogosult meglévő táblát, vagy a <strong>Külön tábla létrehozása</strong> lehetőséget.",
+      "Állíts be célokat az <strong>Általános</strong> és az <strong>Összes</strong> számára. Teljes csapat importálásakor az <strong>Általános</strong> tartalmazza az aktív projektútvonal nélküli ügyeket. Az <strong>Összes</strong> megmutatja azokat az ügyeket, amelyekhez az olvasó hozzáfér a továbbított táblákon.",
+      "Válaszd a <strong>Linear-táblák létrehozása</strong> lehetőséget. Amikor visszatérsz ehhez a beállításhoz, a mentett útvonalak módosításai mentésre kerülnek, amint elvégzed őket."
+    ],
+    "after": [
+      "A Linear vezérli az oszlopok nevét és sorrendjét. Egy jegy áthelyezéséhez húzd át, vagy használd a <strong>Oszlop</strong> mezőt. Válassz aktuális állapotot az adott jegy Linear-munkafolyamatából."
     ]
   },
   "remove": {
@@ -103,6 +112,20 @@
       "A szabályt Ön is beállíthatja: <strong>Admin</strong> → <strong>Automatizálás</strong> → <strong>Új trigger</strong>. Válassza ki az ügynököt, az <strong>Esemény</strong> mezőt, majd az <strong>Új GitHub-hiba</strong> lehetőséget.",
       "Csak azok a hibák számítanak, amelyek a szabály telepítése után jöttek létre. A régebbi hibák, megjegyzések, szerkesztések és az ismételt webhook-kézbesítések importálása nem indít újabb besorolást. Minden beérkező hiba saját beszélgetést kap a kiválasztott csatornában.",
       "Az ügynök összevetheti a projekt jegyeivel, és módosíthatja a beérkező hiba címkéit, prioritását, megjegyzéseit és lezárt állapotát. A címkék, a megjegyzések és a lezárás visszaíródnak a GitHubra. A prioritás a Nessie-ben marad. A besorolás nem ad az ügynöknek számítógép-hozzáférést, és nem indít megvalósítási munkát."
+    ]
+  },
+  "githubWorkflow": {
+    "title": "GitHub-ügyek mozgatása egy tárhely tábláján",
+    "text": [
+      "Egyetlen GitHub-tárhelynek szentelt tábla az <strong>Nyitott</strong>, <strong>Folyamatban</strong> és <strong>Lezárt</strong> oszlopokkal indul. Ha a tábla már helyi jegyeket vagy más forrásokat tartalmaz, megtartja az elrendezését."
+    ],
+    "items": [
+      "Mozgass egy ügyet a <strong>Folyamatban</strong> oszlopba, hogy a GitHubon hozzáadd az <code>in-progress</code> címkét.",
+      "Mozgasd a <strong>Nyitott</strong> oszlopba a címke törléséhez, és nyisd újra az ügyet, ha le volt zárva.",
+      "Mozgasd a <strong>Lezárt</strong> oszlopba a címke törléséhez, és zárd le az ügyet a GitHubon."
+    ],
+    "after": [
+      "Ezekhez a mozgatásokhoz <strong>Olvasás és írás</strong> hozzáférés kell. Ha valaki lezár egy ügyet a GitHubon, az a <strong>Lezárt</strong> oszlopban jelenik meg, függetlenül attól, hogyan zárták le, vagy megmaradt-e rajta a folyamat címkéje."
     ]
   }
 }

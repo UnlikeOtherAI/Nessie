@@ -1,30 +1,70 @@
 {
+  "access": {
+    "title": "Ki láthatja a számlázást",
+    "text": [
+      "Nyisd meg az <strong>Admin</strong> → <strong>Jóváírások és számlázás</strong> menüt, vagy kövesd a számlázási hivatkozást egy riasztásban vagy hozzáférési értesítésben.",
+      "A szervezet tulajdonosai és adminisztrátorai a szervezet összes csapatának számláját, jóváírásait, előfizetéseit és fizetési előzményeit láthatják. Ha csak egy csapatot kezelsz, válts arra a csapatra, és nyisd meg a <strong>Jóváírások és számlázás</strong> menüt a <strong>Csapathasználat</strong> megtekintéséhez. A megosztott egyenleget vagy a fizetéseket csak a szervezet számlázási kezelői láthatják."
+    ]
+  },
   "setup": {
     "title": "Számlázás beállítása",
-    "text": [
-      "Nyissa meg a Credits & billing oldalt az adminisztrációs menüben, vagy kövesse a hozzáférési értesítést. A szervezet tulajdonosa vagy számlázási kezelője kiválasztja a régiót, áttekinti a normál csomagot, és hozzáad egy kártyát."
+    "steps": [
+      "Szervezeti tulajdonosként vagy adminisztrátorként nyisd meg a <strong>Jóváírások és számlázás</strong> menüt. Ha a rendszer kéri, állítsd be a <strong>Számlázási régió</strong> értékét. Ez beállítja a pénznemet, és később nem módosítható.",
+      "A <strong>Saját csomagod</strong> résznél ellenőrizd az árat, a külön felszámított tételeket és a végrehajtható műveleteket. Ha a rendszer <strong>Megvásárolandó helyek</strong> számát kéri, folytatás előtt add meg a helyek számát.",
+      "Kövesd az elérhető fizetési műveletet kártya hozzáadásához vagy a fizetés jóváhagyásához. Visszatéréskor várd meg, amíg a Nessie ellenőrzi a fizetést. Ha újabb ellenőrzésre van szükség, használd az <strong>Újraellenőrzés</strong> lehetőséget."
+    ],
+    "after": [
+      "Ha a Nessie App Store-verzióját használod, a fizetéshez nyisd meg a csapatodat webböngészőben."
     ]
   },
   "seats": {
     "title": "Felhasználói helyek és meghívók",
     "text": [
-      "Az új szervezetek és az ingyenesről fizetős csomagra váltók jelenlegi tagjai 7 napig ingyenes helyeket kapnak. Új személy meghívása lezárja ezt az időszakot: a meghívás elküldése előtt minden helyet ki kell fizetni, az újat is. Fizetős csomagban az új hely díját a meghívás elküldésekor számítjuk fel. A visszatartott meghívást fizetés után küldje el újra. Az elfogadás nem jár újabb díjjal.",
-      "Ha a meghívó újraküldéséhez fizetés szükséges, az ablak nyitva marad, és megmutatja a következő lépést. A szervezet tulajdonosa vagy rendszergazdája megnyithatja a Kreditek és számlázás oldalt, fizethet, majd visszatérhet a meghívó újraküldéséhez. Ha nem jelenik meg konkrét ok, a meghívó újraküldése előtt ellenőrizze a számlázási beállításokat és a szükséges lépéseket a Kreditek és számlázás részen."
+      "A helyekre vonatkozó követelmények a csomagodtól függenek. Rögzített helyszámú csomagnál egy meghívónak szüksége lehet szabad helyre. Ha a Nessie szerint nincs szabad hely, vond vissza egy használaton kívüli meghívót, vagy kérj támogatást további helyekhez.",
+      "Ha a küldéshez vagy az újraküldéshez fizetés kell, kövesd a meghívóban megjelenő következő lépést. A szervezet tulajdonosa vagy adminisztrátora megnyithatja a <strong>Jóváírások és számlázás</strong> menüt, elvégezheti a fizetést, majd visszatérhet a meghívó újraküldéséhez."
     ]
   },
   "credits": {
     "title": "Előre fizetett használat",
     "text": [
-      "Vásároljon krediteket a Nessie által fizetett AI, kutatás és más szolgáltatások használata előtt. A mentett kártya és az ingyenes helyek nem tartalmaznak krediteket. Kredit nélkül új fizetős munka nem indul. A feltöltés nem próbálja újra automatikusan. A telefonszámokhoz külön fizetős előfizetés kell. A saját fiókjára számlázott böngészők és a helyi modellek finanszírozása külön marad.",
-      "Amikor elfogynak a kreditek, mindenki ugyanazt az üzenetet látja: a szervezetnek elfogytak a tokenjei, és fel kell tölteni őket. A szervezet tulajdonosai és adminisztrátorai egy, a számlázásra vezető gombot is kapnak; mindenki mást arra kérünk, hogy forduljon a csapata adminisztrátorához."
+      "A jóváírások mérhető munkát, például MI-használatot és felhőböngészőket fizetnek. Fizetős munka megkezdése előtt ellenőrizd a <strong>Jóváírás-egyenleg</strong> értékét. A telefonszámok külön előfizetéshez tartoznak. A saját szolgáltatói fiókjaid és helyi modelljeid saját finanszírozást használnak.",
+      "Ha elfogynak a jóváírások, a jóváírást igénylő munka szünetel. Ahol felajánlja a rendszer, használd a <strong>Jóváírás kérése</strong> lehetőséget a számlázási kezelő értesítéséhez, vagy keresd meg a csapat adminisztrátorát. Amint újra van jóváírás, próbáld meg magad újra a műveletet."
+    ]
+  },
+  "topUp": {
+    "title": "Jóváírások vásárlása vagy automatikus feltöltés beállítása",
+    "steps": [
+      "A <strong>Jóváírások és számlázás</strong> alatt nyomd meg a <strong>Jóváírások vásárlása</strong> gombot, és válassz egy elérhető ajánlatot.",
+      "Fejezd be a fizetést a böngészőben. Miután a Nessie visszaigazolja a fizetést, az újrapróbálkozás előtt ellenőrizd a <strong>Jóváírás-egyenleg</strong> értékét.",
+      "Ha elérhető, nyisd meg az <strong>Automatikus feltöltés</strong> részt annak kiválasztásához, mikor és mennyi jóváírást adjon hozzá, valamint a havi korlát beállításához."
+    ],
+    "after": [
+      "Ha egy ajánlat megváltozik, nyomd meg a <strong>Frissített lehetőségek áttekintése</strong> gombot, és válassz újra. Ha az automatikus feltöltés leáll, ellenőrizd a fizetési módot és a következő lépést jelző számlázási riasztást."
+    ]
+  },
+  "history": {
+    "title": "Számlázási ciklus áttekintése vagy számla letöltése",
+    "steps": [
+      "Nyisd meg a <strong>Jóváírások és számlázás</strong> → <strong>Számlázási előzmények</strong> menüt.",
+      "Nyomd meg a <strong>Számlázási ciklusok megtekintése</strong> gombot, és nyisd meg a hónapot az adott időszak előfizetési díjainak, használatának és jóváírásainak megtekintéséhez.",
+      "Fizetési rekordokhoz és jogi dokumentumokhoz nyomd meg a <strong>Számlák és fizetések</strong> gombot. Válaszd ki a <strong>Terhelt hónap</strong> értékét, nyisd meg a <strong>Számla megtekintése</strong> lehetőséget, majd ha elérhető, nyomd meg a <strong>Jogi számla PDF letöltése</strong> gombot."
+    ],
+    "after": [
+      "Ha az előzmények egyeztetése még folyamatban van, nyomd meg az <strong>Előzmények frissítése</strong> gombot az újraellenőrzéshez. Ha külön <strong>Élő számlázás</strong> és <strong>Sandbox · tesztfizetések</strong> előzményeket látsz, válaszd ki a szükségeset."
+    ]
+  },
+  "addOns": {
+    "title": "Előfizetések és kiegészítők kezelése",
+    "text": [
+      "Ha a <strong>Jóváírások és számlázás</strong> alatt megjelenik az <strong>Előfizetések és kiegészítők</strong> rész, a szervezet tulajdonosai és adminisztrátorai áttekinthetik az elérhető ajánlatokat és a jelenlegi előfizetéseket. Ha le szeretnél mondani egy kiegészítőt, ellenőrizd a <strong>Lejárat</strong> mezőt, majd nyomd meg a <strong>Lemondás megerősítése</strong> gombot."
     ]
   },
   "recovery": {
     "title": "Hozzáférés helyreállítása",
     "text": [
-      "A próbaidőszak emlékeztetőit, a fizetési határidőket és a kreditekkel kapcsolatos figyelmeztetéseket a fiókmenüből vagy a csengő ikonról megnyitható Értesítésekben találja.",
-      "A számlázási kezelők látják a fizetési adatokat és határidőket; a többi tagot a szervezet adminisztrátorához irányítjuk. A határidő után a szervezetben senki sem használhatja a Nessie-t, amíg a helyeket ki nem fizetik. A számlázás és a kijelentkezés elérhető marad. Fizessen, ellenőrizze újra, majd ismételje meg az eredeti műveletet.",
-      "Felfüggesztett hozzáférés esetén is elérhető az értesítés és a Kreditek és számlázás oldal a csapat címének megnyitásával vagy újratöltésével."
+      "Nyisd meg a fiókmenüből a <strong>Riasztások</strong> részt, vagy használd a harang ikont a próbaidő-emlékeztetők, fizetési határidők és jóváírás-figyelmeztetések megtekintéséhez.",
+      "Ha az előfizetés kifizetetlen, és a hozzáférés szünetel, nyisd meg a csapatod címét az értesítés eléréséhez. A csapat munkája mentve marad. Ha te kezeled a számlázást, kövesd a megjelenő műveletet, például a <strong>Fizetési mód frissítése</strong> vagy a <strong>Fizetés jóváhagyása</strong> lehetőséget. Nyomd meg az <strong>Újraellenőrzés</strong> gombot, majd a hozzáférés helyreállásakor térj vissza a munkádhoz.",
+      "Ha nem te kezeled a számlázást, kérd meg a szervezet tulajdonosát vagy adminisztrátorát a hozzáférés helyreállítására."
     ]
   }
 }

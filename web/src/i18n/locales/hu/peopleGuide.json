@@ -1,5 +1,5 @@
 {
-  "intro": "A Személyek oldalon látja, kik tartoznak ahhoz a csapathoz, amellyel dolgozik. Innen új személyt hívhat meg, és nyomon követheti a még függőben lévő meghívókat. A szervezet tulajdonosai és adminisztrátorai ugyanezen az oldalon kezelik a szervezet összes személyét is.",
+  "intro": "Jelentkezz be a csapatodba, fogadj el egy meghívót, vagy válts egy másik elérhető csapatra. Nyisd meg a Személyek részt a jelenlegi csapat tagjainak megtekintéséhez, és ha kezeled, hozzáférés adásához vagy visszavonásához.",
   "figures": {
     "calendar": {
       "alt": "A Naptár oldal, soronként egy személlyel: foglalt blokkok, csíkozott idő a távollét és a munkaidőn kívüli idő jelzésére, három sor, amely megmondja, miért nem látszik naptár, és egy zöld szabad blokk az első sorban.",
@@ -11,6 +11,39 @@
     }
   },
   "sections": {
+    "signIn": {
+      "title": "Bejelentkezés a csapatodba",
+      "steps": [
+        "Nyisd meg a szervezeted által megadott csapatcímet. Ha e-mailben hívtak meg, kezdd az e-mailben található hivatkozással.",
+        "Ha felajánlja a rendszer, nyomd meg a <strong>Belépés</strong> gombot, és kövesd a bejelentkezési lépéseket. Ha a szervezeted külön bejelentkezési lehetőséget biztosít, azt használd.",
+        "Ha a rendszer csapatválasztást kér, válaszd ki a megnyitni kívántat. Ha az eszköz felajánlja a <strong>Folytatás a böngészőben</strong> lehetőséget, fejezd be ott a bejelentkezést."
+      ],
+      "after": [
+        "Ha nem tudod megnyitni a csapatot, ellenőrizd, hogy a szervezeted által elvárt fiókot használtad-e. Ha továbbra sem tudsz belépni, kérd meg a csapat adminisztrátorát, hogy ellenőrizze a hozzáférésedet."
+      ]
+    },
+    "switchTeams": {
+      "title": "Csapatok vagy fiókok váltása",
+      "steps": [
+        "Nyisd meg az aktuális csapat nevét vagy képét a <strong>Csapatok</strong> menü megnyitásához.",
+        "Válaszd ki a kívánt csapatot. A választó tartalmazhat más, ezen az eszközön már bejelentkezett fiókokhoz tartozó csapatokat is.",
+        "Másik fiókkal való bejelentkezéshez nyisd meg a fiókmenüt, és válaszd a <strong>Másik fiók hozzáadása</strong> lehetőséget."
+      ],
+      "after": [
+        "Ha a Nessie további ellenőrzést kér váltáskor, jelentkezz be újra az adott csapathoz. Váltás után ellenőrizd a csapat nevét, mielőtt megnyitnád a Személyeket vagy munkát osztanál meg."
+      ]
+    },
+    "acceptInvitation": {
+      "title": "Meghívó elfogadása",
+      "steps": [
+        "Nyisd meg a meghívó e-mailt, és kövesd a hivatkozását. A meghívót fogadó e-mail-címmel jelentkezz be.",
+        "Ha már be vagy jelentkezve ezzel a fiókkal, a <strong>Csapatok</strong> → <strong>Meghívók</strong> menüt is megnyithatod, és a csapat mellett megnyomhatod az <strong>Elfogadás</strong> gombot.",
+        "Ellenőrizd a csapat nevét, amikor a Nessie megnyitja."
+      ],
+      "after": [
+        "Ha egy meghívó már nem érvényes, kérd meg a meghívót küldő személyt, hogy ellenőrizze a <strong>Függőben lévő meghívók</strong> részt, vagy küldjön új meghívót."
+      ]
+    },
     "where": {
       "title": "Hol találja",
       "items": [
@@ -28,7 +61,7 @@
       ],
       "steps": [
         "Kattintson a személyre a megnyitásához.",
-        "Módosítsa a <strong>Szerep</strong>ét, vagy nyomja meg az <strong>Eltávolítás a csapatból</strong> gombot. A személy csak ebből a csapatból távozik; a többi csapata nem változik."
+        "Válassz egy <strong>Szerepet</strong> az azonnali mentéshez, vagy nyomd meg az <strong>Eltávolítás a csapatból</strong> gombot, és erősítsd meg. Az eltávolítás csak erre a csapatra érvényes."
       ],
       "after": [
         "Ezeket a vezérlőket csak akkor látja, ha módosíthatja a csapat tagjait."
@@ -39,11 +72,25 @@
       "steps": [
         "Nyomja meg a <strong>Személyek meghívása</strong> gombot.",
         "Válassza az <strong>Az Ön szervezetéből</strong> lehetőséget, és keressen névre, vagy válassza a <strong>Meghívás e-mailben</strong> lehetőséget, és írja be a címet.",
-        "Válassza ki a személyt, vagy nyomja meg a <strong>Meghívó küldése</strong> gombot. Aki már a szervezetben van, azonnal csatlakozik a csapathoz. Egy új személy e-mailt kap a csatlakozáshoz vezető linkkel."
+        "Válassz ki egy meglévő tagot a csapathoz adáshoz, vagy nyomd meg a <strong>Meghívó küldése</strong> gombot, hogy egy új személy e-mailben kapjon csatlakozási hivatkozást."
       ],
       "after": [
-        "A meghívó a <strong>Függőben lévő meghívók</strong> fülön marad, amíg valaki el nem fogadja. Itt nyissa meg, ha a <strong>Újraküldés</strong> vagy a <strong>Meghívó visszavonása</strong> gombot szeretné megnyomni.",
-        "Egy új személyhez fizetett felhasználói hely szükséges. Lásd: <billing>Felhasználói helyek és meghívók</billing>."
+        "Nyisd meg a meghívót a <strong>Függőben lévő meghívók</strong> alatt a csapat és a megjelenített lejárati dátum ellenőrzéséhez. Ha kezeled a meghívót, nyomd meg az <strong>Újraküldés</strong> vagy a <strong>Meghívó törlése</strong> gombot.",
+        "Ha a Nessie fizetést kér, vagy azt mondja, hogy nincs szabad hely, lásd: <billing>Helyek és meghívók</billing>."
+      ]
+    },
+    "automaticAccess": {
+      "title": "Automatikus csapathozzáférés adása",
+      "text": [
+        "Ha a <strong>Automatikus csapathozzáférés bejelentkezés után</strong> megjelenik az <strong>Admin</strong> → <strong>Személyek</strong> alatt, igazolt vállalati e-mail-tartomány használatával hozzáadhatsz személyeket a csapatokhoz, amikor bejelentkeznek."
+      ],
+      "steps": [
+        "Szervezeti adminisztrátorként nyomd meg a <strong>Tartomány hozzáadása</strong> gombot, és adj meg egy, a szervezeted által kezelt tartományt.",
+        "Add hozzá a Nessie által megadott TXT-rekordot a DNS-edhez. Nyomd meg a <strong>DNS ellenőrzése most</strong> gombot, majd legalább tíz perccel később ellenőrizd újra.",
+        "Válaszd ki a <strong>Csapatok, amelyekhez személyeket adunk</strong> lehetőséget. Kapcsold be a <strong>Személyek automatikus hozzáadása a [domain] tartományból</strong> beállítást, majd erősítsd meg a <strong>Bekapcsolás és személyek hozzáadása</strong> gombbal."
+      ],
+      "after": [
+        "A személyek a kiválasztott csapatok tagjaiként csatlakoznak. A bekapcsoláskor egyező meglévő tagokat a háttérben adja hozzá a rendszer. A szabály szüneteltetése megakadályozza új személyek hozzáadását. A már csatlakozott személyek megtartják hozzáférésüket."
       ]
     },
     "organisation": {
@@ -53,11 +100,25 @@
       ],
       "steps": [
         "Nyissa meg az <strong>A szervezet összes tagja</strong> fület, és kattintson egy személyre.",
-        "Módosítsa a <strong>Szervezeti szerep</strong>ét, vagy válassza ki a csapatait a <strong>Csapathozzáférés</strong> alatt.",
+        "Módosítsd a <strong>Szervezeti szerep</strong> értéküket, vagy a <strong>Csapathozzáférés</strong> alatt válassz az általad kezelt csapatok közül. Minden módosítás azonnal mentésre kerül.",
         "Nyomja meg a <strong>Deaktiválás a szervezetben</strong> gombot, hogy minden csapathoz szüneteltesse a hozzáférését. Később újra aktiválhatja."
       ],
       "after": [
         "A tulajdonosok és adminisztrátorok számára a <strong>Függőben lévő meghívók</strong> a szervezet minden csapatának meghívóit listázza, mindegyiket a csapat nevével."
+      ]
+    },
+    "accessLevels": {
+      "title": "Megfelelő hozzáférési szint kiválasztása",
+      "text": [
+        "A csapaton belüli hozzáférés módosításához használd a <strong>Szerep</strong> mezőt a <strong>Tagok</strong> alatt. A szervezetszintű feladatokhoz a <strong>Szervezeti szerep</strong> mezőt használd a <strong>Szervezet minden tagja</strong> alatt. Az elérhető szerepek és műveletek az engedélyeidtől függenek."
+      ],
+      "items": [
+        "A <strong>Tulajdonos</strong> és az <strong>Adminisztrátor</strong> kezelői szerepek. A szervezet tulajdonosai és adminisztrátorai kezelhetik a szervezetet, és hosztolt számlázásnál a fizetéseit is. A csapatkezelői szerep az adott csapatra vonatkozik.",
+        "A <strong>Tag</strong> az adott csapatban dolgozók szokásos szerepe. A <strong>Megtekintő</strong>, ahol felajánlja a rendszer, korlátozottabb hozzáférést ad.",
+        "A <strong>Szervezetszintű</strong> csapatok minden szervezeti tagot tartalmaznak, a jövőbeli tagokat is. Tulajdonosaik és adminisztrátoraik a szervezetből származnak, ezért a Személyek résznek nincs külön tagsági listája ehhez a csapathoz."
+      ],
+      "after": [
+        "A megnyitás előtt válts arra a csapatra, amelyhez a munka tartozik. Az adott csapaton belül továbbra is az adott projekthez, beszélgetéshez vagy egyéb elemhez való hozzáférés határozza meg, mit nyithat meg valaki."
       ]
     },
     "inactive": {

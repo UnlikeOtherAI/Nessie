@@ -1,9 +1,9 @@
 {
   "what": {
     "heading": "Mi a Nessie Computer",
-    "agentHasNoComputer": "A Nessie egyik ügynökének nincs számítógépe. Olvashatja, ami a Nessie-ben van, beszélhet emberekkel, és hálózaton keresztül hívhat csatlakoztatott eszközöket — de nem nyithat meg egy fájlt egy laptopon, nem futtathat parancsot, és nem nézhet meg olyan oldalt, amely csak valakinek a bejelentkezése mögött létezik. A Nessie Computer az a mód, ahogyan egy gépet adhat neki, amelyen dolgozhat.",
-    "daemon": "A Nessie Computer egy kis alkalmazás, amelyet az Ön által irányított számítógépre telepít. Kifelé csatlakozik a Nessie-példányához, egy kulccsal igazolja, melyik gép ez, amelyet a gazdagépről soha nem visz el, majd egy rögzített, nevesített műveletkészletet kínál — mást semmit. A munka aláírt, egyedi parancsokként érkezik; az eredmények korlátos, strukturált nyugtákként térnek vissza. A gép soha nem fogad bejövő kapcsolatot a Nessie-től.",
-    "isNot": "Pontosan érdemes tudni, mi a Nessie Computer <strong>nem</strong>, mert a legtöbb távoli hozzáférési eszköz az egyik ilyen dolog, a Nessie Computer pedig szándékosan egyik sem. Nincs SSH, nincs általános távoli shell, nincs csatlakozás egy már megnyitott terminál-multiplexerhez, nincs felhőoldali standard bemenet és nincs általános helyi hálózati proxy. Nem MCP-kiszolgáló, és nem konténer vagy felhőbeli végrehajtási környezet — a Nessie ilyenekkel már rendelkezik, és ezek más dolgok. A számítógép egy képességeket hordozó végpont zárt műveletlistával, és ez a lista a teljes felület.",
+    "agentHasNoComputer": "A Nessie Computer lehetővé teszi, hogy az általad jóváhagyott ügynökök használják az általad elérhetővé tett mappákat, programokat és MI-t egy általad kezelt számítógépen.",
+    "daemon": "Telepítsd azon a gépen, amely elvégzi a munkát, és csatlakoztasd a Nessie-csapathoz. Az alkalmazás az interneten keresztül kifelé csatlakozik a Nessie-hez.",
+    "isNot": "Te döntöd el, mit használhat a csapat azon a gépen. Kezdd a munkához szükséges mappákkal és programokkal.",
     "development": "Ha egy számítógépen kódolási munkát szeretne — az ügynök által felvett jegyeket, valamint a Dev-ben megfigyelt és megválaszolt Claude Code- és Codex-munkameneteket —, lásd: <development>Fejlesztés</development>. Ha ügynökei MI-t szeretnének használni rajta — Codex, Claude Code vagy saját üzemeltetésű modell —, lásd: <localModels>MI-modellek a saját számítógépeken</localModels>.",
     "owner": {
       "heading": "Ki használhat egy számítógépet",
@@ -16,7 +16,7 @@
       "rows": [
         {
           "scope": "Tulajdonos",
-          "invoke": "Használja, kezeli, és válaszol a kódolási munkameneteire, illetve lezárja azokat. A rajta lévő minden munkamenet ennek a személynek a nevében fut.",
+          "invoke": "Használja, kezeli, valamint megválaszolja és lezárja a kódolási munkameneteit. A munka a számítógépen beállított fiókot és engedélyeket használja.",
           "manage": "A számítógép csatlakoztatása. A tulajdonjog senki másra nem száll át."
         },
         {
@@ -49,7 +49,7 @@
     "yes": "Igen",
     "no": "Nem",
     "rows": {
-      "fileRead": "Fájlok listázása és olvasása a párosításkor kiválasztott egyetlen munkaterület-gyökér alatt.",
+      "fileRead": "A kiválasztott csapattal megosztott mappák fájljainak listázása és olvasása.",
       "fileWrite": "Írás a munkaterület másolási-íráskor (copy-on-write) piszkozatába. Soha nem nyitja meg írásra a valódi gyökeret.",
       "review": "Jelenti, mit változtatott a piszkozat — legfeljebb 100 relatív útvonal a típusával és bájtszámával, valamint egy manifeszt-digest. Fájltartalmat nem tartalmaz.",
       "stop": "Lebontja a futás által birtokolt munkamenetet.",
@@ -66,14 +66,14 @@
     "heading": "Hogyan működik",
     "outbound": {
       "heading": "A kapcsolat mindig kimenő",
-      "body": "A Nessie Computer kimenő HTTPS- és WSS-kapcsolatokat létesít a Nessie API-jához, mást semmit. A Nessie soha nem hív egy laptopot, nem tárol annak címét, és soha nem kezel egyetlen katalógusvégpontot gépi átvitelként sem. Ezért működik otthoni hálózatról, NAT mögött, vállalati VPN-en, portátirányítás és bejövő tűzfalszabály nélkül — és ezért jelent a Nessie Computer kilépése teljes és azonnali szétkapcsolódást.",
+      "body": "A Nessie Computer csatlakozik a Nessie-szerveredhez. Ehhez a kapcsolathoz zárva hagyhatod a bejövő tűzfalportokat, és használhatod a számítógépet otthoni router mögött vagy olyan vállalati VPN-en, amely engedélyezi a Nessie elérését.",
       "https": "Az API-forrásnak HTTPS-nek kell lennie. Az egyetlen kivétel a loopback-cím azoknak, akik saját gépükön futtatják a Nessie-t, külön környezeti változón keresztül; semmilyen közönséges kapcsoló nem változtatja éles forrást sima HTTP-vé."
     },
     "pairing": {
       "heading": "A csatlakozás egy gépet igazol, és egy személy megerősíti",
       "twoSided": "A csatlakozás kétoldalú igazolás. A Nessie Computer a Nessie-től egy nyolcjegyű párosítókódot kér, amely tíz percig érvényes és egyszer használható; a Nessie csak azt tartja meg, ami ahhoz kell, hogy megtalálja ezt a próbálkozást. A kód lejárata nem szakítja meg a már párosított számítógép kapcsolatát.",
       "machine": "A gépen a Nessie Computer Ed25519 kulcspárt generál, azt csak a tulajdonos számára hozzáférhető, az operációs rendszer által védett tárolóban tárolja, és a pontos aláírt kérést lemezre írja <em>mielőtt</em> bármilyen hálózati hívást tenne — így egy elveszett válasz ugyanazzal az előkészített kulccsal újrapróbálható, nem pedig csendben kétszer csatlakozik. A Nessie a nyilvános kulcsot és annak ujjlenyomatát tárolja. A privát kulcsot soha nem tárolja.",
-      "confirm": "A bejelentkezett személy ezután beírja a kódot a Nessie-ben, vagy követi az alkalmazás saját hivatkozását. A Nessie megmutatja a számítógép nevét és rendszerét, és megkérdezi: <strong>Csatlakozás</strong>; ez előtt a gomb előtt semmi sem állítódik. A csatlakozás soha nem fejezhető be csevegési szövegből vagy terminál-naplóból: tudatos emberi lépést igényel a webes vagy asztali felületen.",
+      "confirm": "Nyisd meg a <strong>Számítógép hozzáadása</strong> menüt a <strong>Számítógépek</strong> alatt, vagy kövesd az alkalmazás <strong>Nessie megnyitása a befejezéshez</strong> utasítását. Írd be a kódot, és csatlakoztatás előtt ellenőrizd a megjelenő számítógépet és csapatot.",
       "lostKey": "Egy gép, amely elveszíti a kulcsát, nem szerezheti vissza a nyilvántartását. Szétkapcsolják, és új számítógépként újra csatlakoztatják. A kulcscsere ezzel szemben egyetlen tranzakció, amelyet a régi és az új kulcs is aláír."
     },
     "descriptor": {
@@ -129,7 +129,7 @@
   },
   "install": {
     "heading": "A Nessie Computer telepítése és egy csapat csatlakoztatása",
-    "summary": "Telepítse a Mac parancssori eszközt Homebrew-val, a Mac-alkalmazásokat Homebrew-casket-ekkel, a Linux parancssori eszközt APT-n vagy DNF-en keresztül, vagy a Nessie Computert Windowsra WinGet-tel. Minden csatlakoztatott csapatnak saját jogosultságai vannak, a számítógépen tárolva. A Nessie a csapaton belüli hozzáférést szabályozza; a helyi erőforrásokat nem módosíthatja.",
+    "summary": "Töltsd le a Nessie Computert Apple silicon Macre vagy x64 Windowsra, vagy használd az x64 Debian- vagy Fedora-csomagokat. Minden csatlakoztatott csapatnak saját helyi beállításai vannak. A Nessie-ben kezeld, ki használhatja a számítógépet, a Nessie Computerben pedig azt, milyen helyi erőforrásokat használhatnak.",
     "guide": "A <setup>telepítési útmutató</setup> pontos parancsokat, a nyolcjegyű kódos folyamatot, a helyi beállításokat, az indítást, a frissítéseket és az eltávolítást tartalmazza.",
     "proven": {
       "heading": "Mennyire igazolt az egyes platformokon",
@@ -139,8 +139,8 @@
   "security": {
     "heading": "Biztonság és elkülönítés",
     "root": {
-      "heading": "Egyetlen munkaterület-gyökér, és az útvonala a gépen marad",
-      "selection": "A párosítás pontosan egy kanonikus munkaterület-gyökeret választ ki: egyetlen könyvtárat, nem mappák halmazát, és soha nem a legközelebbi közös szülőjüket. A Nessie a gyökér alapnevét kapja meg, így a személy felismerheti a határt a felületen; a teljes útvonal a tulajdonos számára hozzáférhető gépi állapotban marad, és soha nem töltődik fel. A gyökér megváltoztatható, de csak azután, hogy minden helyi piszkozat és homokozó eltávolításra került, és új leíró-revíziót eredményez, amely ugyanazon emberi átnézésen megy át, mint bármely más szabályzati változás. Soha nem szélesülhet csendben a szülőkönyvtárra.",
+      "heading": "A számítógépről megosztott mappák",
+      "selection": "A Nessie Computerben válaszd ki a csapatot, és nyisd meg a <strong>Hozzáférés</strong> › <strong>Mappák</strong> menüt. Csak a csapat számára szükséges mappákat oszd meg. A sandboxolt parancsokhoz, kódolási munkamenetekhez és a sandboxolt böngészőhöz pontosan egy mappa kell.",
       "paths": "A fájlműveletek csak relatív útvonalakat fogadnak el. Elutasítják a bejárást és minden szimbolikus link komponenst, újraellenőrzik, hogy a beállított gyökér még egy közönséges könyvtár, és korlátos, strukturált eredményeket adnak vissza, gazdagépi útvonalat nem tartalmazva."
     },
     "writes": {
@@ -167,7 +167,7 @@
       "immediate": "Az ügynök-hozzáférés és a megosztás egyaránt azonnal érvénybe lép magán az oldalon, jóváhagyási folytatás, jelszókérés vagy új hitelesítési lépés nélkül. A számítógép <strong>Ügynökök</strong> lapján a kezelő közvetlenül be- vagy kikapcsolja egy ügynök hozzáférését a géphez; a <strong>Személyek</strong> lapon ugyanígy Használhatja vagy Adminisztrátor jogot ad egy személynek, vagy kiterjeszti a használatot egy projektre vagy a jelenlegi csapat mindenkire. A saját asszisztens-beszélgetésében — csak ott, soha nem egy megosztott csatornában, ütemezett feladatban vagy egy másik ügynök futásában — az asszisztens ehelyett egy ügynök-hozzáférési vagy kiosztási változást készíthet elő, amely megerősítő kártyát tesz közzé abban a beszélgetésben; semmi sem változik, amíg Ön a kártyán nem nyomja meg az Hozzáférés engedélyezése gombot, és a csevegési szöveg soha nem számít megerősítésnek.",
       "password": "Két változtatáshoz még most is be kell írnia a jelenlegi jelszavát a megerősítés pillanatában: egy asszisztens által előkészített kiosztáshoz, amely egy személynek — nem egy ügynöknek — adja a gépet; és egy állandó szabályzathoz, amely lehetővé teszi, hogy a kollégák a tulajdonosként parancsokat indítsanak rajta: a felügyelet nélküli jegymunka-szabályzathoz. A csatlakozás bontása vagy a gép eltávolítása szándékosan egyiket sem kéri, mert egy vészleállító soha nem lehet nehezebben elérhető annál, amit megállít. Egy átnézett piszkozat alkalmazása mindig kéri. A naplóban külön rögzítődik az eljáró személy és az asszisztens részvétele.",
       "states": "Egy számítógép egy kicsi, explicit állapotkészletben mozog:",
-      "lifecycle": "A számítógép oldalán lévő <strong>Kikapcsolás vagy eltávolítás</strong> menü tartalmazza az egyes életciklus-változásokat: <strong>Ideiglenes kikapcsolás</strong>, <strong>Bekapcsolás</strong>, <strong>Leválasztás</strong> és <strong>Eltávolítás a Nessie-ből</strong>. A kikapcsolás a számítógépet online hagyja, de leállítja a parancsok fogadását; a Nessie <strong>Kikapcsolva</strong> állapotként mutatja. A tulajdonos a Nessie Computerben magában is szüneteltetheti; a Nessie ekkor <strong>Szüneteltetve a számítógépen</strong> állapotként mutatja, és semmit nem küld neki, amíg ott újra nem indítják. A leválasztás érvényteleníti a hitelesítő adatait és minden kiálló jelölt-fogantyút, és nem vonható vissza — egy leválasztott számítógép új gépként csatlakozik újra. Az eltávolítás ugyanezt teszi, és emellett kiveszi a számítógépet a listából; a leválasztással ellentétben bármilyen állapotban felkínálják, befejezetlen és már leválasztott állapotban is, mert ez az egyetlen mód, ahogyan valaki kikerül a listából. A kiürítés — a már meglévő munka befejezése, mielőtt több munkát vesz fel — a protokollban valódi harmadik állapot, és a felület meg tudja jeleníteni, de semmi itt nem indítja el: csak egy közvetlen API-hívás. Minden megerősített hozzáférési változás és életciklus-átmenet, a kiürítést is beleértve, a számítógép kapcsolati korszakát is előrelépteti, így a következő vezérlési lekérdezése — legfeljebb egy másodperccel később — zárt hibával meghiúsul, és leállít minden élő vendéget, mielőtt újracsatlakozhatna. A visszavonás olyan kérés, amelyet a gép nem hagyhat figyelmen kívül."
+      "lifecycle": "Nyisd meg a számítógép oldalán a <strong>Kikapcsolás vagy eltávolítás</strong> menüt. Az új munka leállításához válaszd az <strong>Ideiglenes kikapcsolás</strong> lehetőséget, a folytatáshoz pedig a <strong>Bekapcsolás</strong> lehetőséget. A <strong>Leválasztás</strong> megszünteti a párosítást. A <strong>Eltávolítás a Nessie-ből</strong> a számítógépet is törli a listából. Ha a gépen szüneteltetted, ott folytasd."
     }
   },
   "operating": {
@@ -198,7 +198,7 @@
       "stopping": "A leállítás a Nessie Computer által kezelt, kecses út, nem leölés. Egy megszakító jelet kap, minden vendégmunkamenetet leállít, feloldja a bérletét, és kilép. Linuxon az egység tizenöt másodpercet vár egy tíz másodperces lebontási keretre, és szándékosan soha nem lép át megszakíthatatlan leölésre — mert egy lebontás közben megölt folyamat egy mikro-VM-et és egy munkaterület-átfedést hagy magára, takarításra alkalmas semmi nélkül. Egy beragadt leállítás ezért látható a <code>systemctl --user status</code> kimenetében, nem néma, és a leölés egyértelmű emberi döntés.",
       "linux": "A Linux-csomag eltávolításához:",
       "windows": "Windowson a <code>msiexec /x</code> leállítja és eltávolítja a szolgáltatást, annak rendszerleíró-bejegyzéseit és az indítási bejegyzést. Mindkét platformon a kapcsolat állapota szándékosan megmarad — Linuxon a <linuxState/>, Windowson a <windowsState/> alatt. A kapcsolat egy gépi kulcs és egy aláírt szabályzat-revízió, és egy program eltávolítása nem kérés ezek megsemmisítésére; az újratelepítés ott találja őket, ahol voltak. A kapcsolat elfelejtéséhez törölje a könyvtárat kézzel, a túloldalról pedig a Nessie-ben szakítsa meg a számítógép kapcsolatát.",
-      "forget": "A Nessie Computer minden csapathoz első osztályú műveletként kínálja a <strong>Leválasztás</strong> gombot: leállítja az adott csapat munkáját, eltávolítja a gépi kulcsot és a mappaválasztást, egy megerősítés után pedig véglegesen törli a helyi piszkozat-másolatokat — miközben a szerveroldali nyilvántartást és annak audit-előzményeit meghagyja, hogy a tulajdonos megtartsa vagy visszavonja."
+      "forget": "A csapat gépről való hozzáférésének megszüntetéséhez válaszd ki a csapatot a Nessie Computerben, és válaszd a <strong>Leválasztás…</strong> lehetőséget. Ez eltávolítja a helyi kapcsolatot és a nem jóváhagyott fájlmódosításokat. Ha a számítógép offline volt, a régi rekord továbbra is megjelenhet a Nessie-ben. A listából való eltávolításhoz használd azon a rekordon az <strong>Eltávolítás a Nessie-ből</strong> lehetőséget."
     },
     "failures": {
       "heading": "Gyakori hibák",
@@ -233,5 +233,17 @@
         }
       ]
     }
+  },
+  "computers": {
+    "title": "Számítógépek megkeresése",
+    "text": [
+      "Válaszd ki a csapatodat, majd nyisd meg az <strong>Admin</strong> › <strong>Számítógépek</strong> menüt, vagy nyisd meg az avatármenüt, és válaszd a <strong>Saját beállítások</strong> › <strong>Saját számítógépek</strong> lehetőséget. Ha még nem csatlakoztattál számítógépet, a telepítési lapra kerülsz. A már veled megosztott gépek megtekintéséhez válaszd a <strong>Számítógépek</strong> lehetőséget.",
+      "A lista minden számítógép állapotát, utolsó észlelési idejét, használati módját és a megnyitható munkamenetek számát mutatja. A <strong>Sajátjaim</strong> jelöli a te általad csatlakoztatott gépet. A megosztott számítógép a tulajdonosát, csapatát vagy azt a projektet nevezi meg, amelyhez van hozzáférésed."
+    ],
+    "items": [
+      "A <strong>Áttekintés</strong> megnyitásához nyiss meg egy sort; itt láthatod a számítógép kapcsolatállapotát és képességeit. A számítógépeid munkameneteinek megkereséséhez használd a fejlécben a <strong>Munkamenetek</strong> lehetőséget.",
+      "Egy projekt számítógépeihez nyisd meg a projekt <strong>Beállítások</strong> › <strong>Számítógépek</strong> menüt. Ha egy helyi mappamódosítás jóváhagyásodra vár, a lista fölött használd a <strong>Módosítások áttekintése</strong> lehetőséget.",
+      "Az <strong>Online</strong> azt jelenti, hogy a gép csatlakoztatva van. A hozzáférés ellenőrzéséhez nézd meg a számítógép oldalán a <strong>Személyek</strong> és <strong>Ügynökök</strong> lapot. Ha a gép <strong>Offline</strong> vagy <strong>Kikapcsolva</strong>, kövesd a <recovery>Számítógép visszahozása online állapotba</recovery> útmutatót."
+    ]
   }
 }

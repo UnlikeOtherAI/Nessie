@@ -7,18 +7,18 @@
     ]
   },
   "kinds": {
-    "title": "Két különböző dolog",
+    "title": "Hol fut a modell",
     "text": [
-      "A modelllistában ezek hasonlónak látszanak, de nem azonosak, és a különbség számít abban, hová kerülnek az adatai."
+      "A kapcsolatot annak alapján válaszd ki, hogy hol szeretnéd feldolgoztatni a kéréseidet a modellel."
     ],
     "terms": [
       {
         "term": "Saját MI-előfizetés: Codex vagy Claude Code",
-        "meaning": "A Codex vagy a Claude Code telepítve van és be van jelentkezve a számítógépén. A Nessie Computer minden kérést átad neki, a program pedig az Ön saját előfizetésén keresztül az OpenAI-hoz vagy az Anthropichez küldi. A modell a felhőjükben fut, nem a számítógépén. A Nessie ezért nem számít fel díjat, és csapatkrediteket sem használ."
+        "meaning": "Telepítsd és jelentkezz be a Codexbe vagy a Claude Code-ba a számítógépeden. A Nessie Computer átadja a kéréseket ennek a programnak, amely a csomagod szerint továbbítja őket feldolgozásra az OpenAI-nak vagy az Anthropicnak."
       },
       {
         "term": "Saját üzemeltetésű modell: Ollama vagy más modellszerver",
-        "meaning": "A modell súlyai az Ön által irányított hardveren futnak: Ollama, vagy bármely olyan szerver, amely válaszol az OpenAI chat API-jára, például a llama.cpp, az LM Studio, a vLLM vagy a Strata. Lehet magán a számítógépen vagy a helyi hálózat másik gépén. A kérések a Nessie Computertől csak az adott szerverhez mennek, sehová máshova."
+        "meaning": "Futtass Ollamát vagy OpenAI-kompatibilis modellszervert, például llama.cpp-t, LM Studio-t, vLLM-et vagy Stratát a saját hardvereden. A Nessie Computer közvetlenül erre a szerverre küldi a kéréseket ugyanazon a gépen vagy a helyi hálózaton."
       }
     ],
     "after": [
@@ -29,7 +29,7 @@
     "title": "Hol találja",
     "items": [
       "<strong>Admin</strong> › <strong>MI-modellek</strong> › <strong>MI az emberek saját számítógépein</strong>: hogy az emberek használhatnak-e egyáltalán MI-t a saját számítógépeiken. Csak a szervezet tulajdonosai és adminisztrátorai.",
-      "A számítógépen lévő Nessie Computer, felül a csapat, majd az <strong>MI</strong> lap: a Claude Code és a Codex az <strong>Ezen a számítógépen</strong> alatt, valamint a <strong>Modellszerverek</strong>.",
+      "Macen és Windowson nyisd meg a Nessie Computert, válaszd ki felül a csapatot, majd nyisd meg az <strong>MI</strong> lapot. A Claude Code-ot és a Codexet a <strong>Ezen a számítógépen</strong>, a szervereket pedig a <strong>Modellszerverek</strong> alatt találod.",
       "Az ügynök <strong>Beállítások</strong> lapja › <strong>Modell</strong>, az <strong>Az Ön számítógépei</strong> alatt: itt választja ki.",
       "<strong>Az Ön beállításai</strong> › <strong>Csatlakoztatott fiókok</strong> › <strong>MI-szolgáltató</strong>: az egyes számítógépek helyi modelljei, a <strong>Helyi modellek szüneteltetése</strong> és a <strong>Helyi modellek leválasztása</strong> gombokkal."
     ]
@@ -39,7 +39,7 @@
     "items": [
       "A Nessie Computer telepítve van a számítógépen, és hozzáadva ahhoz a csapathoz, amellyel dolgozik. Lásd: <setup>Nessie Computer beállítása</setup>.",
       "Előfizetéshez: a Codex vagy a Claude Code telepítve van és be van jelentkezve azon a számítógépen.",
-      "Egy saját üzemeltetésű modellhez: az Ollama vagy más modellszerver fut, a kívánt modellel betöltve. A Nessie soha nem tölt le és nem indít el helyette modellt.",
+      "Saját hardveren futó modellhez indítsd el az Ollamát vagy a modellszervert, és a cím hozzáadása előtt töltsd be a kívánt modellt.",
       "Egy ügynök, amely az Öné. Csak a számítógép tulajdonosa választhat MI-t a saját ügynökeinek."
     ]
   },
@@ -90,7 +90,8 @@
     ],
     "after": [
       "A <strong>Kapcsolatok ellenőrzése</strong> minden szervert újra megkérdez. Egy szerveren a <strong>Kezelés</strong> megváltoztatja a nevét, címét vagy kulcsát, vagy eltávolítja.",
-      "A Nessie azokat a modelleket használja, amelyeket a szerver állít, hogy van neki, a jelentett kontextusmérettel és képtámogatással. A címnek valódi, az Ön hardverén futó modellszervernek kell lennie, nem egy felhőszolgáltatóhoz vezető átjátszónak; a Nessie ezt nem tudja megkülönböztetni."
+      "A Nessie azokat a modelleket használja, amelyeket a szerver állít, hogy van neki, a jelentett kontextusmérettel és képtámogatással. A címnek valódi, az Ön hardverén futó modellszervernek kell lennie, nem egy felhőszolgáltatóhoz vezető átjátszónak; a Nessie ezt nem tudja megkülönböztetni.",
+      "Ha a <strong>Kapcsolatok ellenőrzése</strong> továbbra is <strong>Offline</strong> állapotot mutat, nyisd meg a modellszervert, és ellenőrizd, hogy a címe és portja megegyezik-e. Másik számítógépen futó szervernél ellenőrizd a címet azon a gépen, amelyen a Nessie Computer fut."
     ],
     "figure": {
       "alt": "A Nessie Computer MI lapja a Modellszerver űrlappal: Név, Szerver címe, Hol fut beállítva Ezen a számítógépen, és egy nem kötelező API-kulcs.",
@@ -187,12 +188,12 @@
   "chatgpt": {
     "title": "ChatGPT-csomag csatlakoztatása",
     "text": [
-      "A Nessie Computer be tud jelentkezni az Ön tulajdonában lévő ChatGPT-fiókba, és annak csomagját használhatja saját ügynökei számára. A bejelentkezés és az OpenAI-kérések az Ön számítógépén maradnak. A Nessie szervere ütemezi a munkát, és a válaszokat a számítógép kapcsolatán keresztül kapja meg."
+      "Ha a telepített Nessie Computer felajánlja a <strong>ChatGPT-csomag hozzáadása</strong> lehetőséget, csatlakoztathatod saját ChatGPT-fiókodat a saját ügynökeidhez. A bejelentkezés és az OpenAI-kérések a számítógépeden maradnak. A hosztolt Nessie ütemezi a munkát, és fogadja a válaszokat."
     ],
     "steps": [
       "Nyissa meg a Nessie Computert, válassza ki a csapatot, majd nyissa meg az <strong>MI</strong> lapot.",
       "Válassza a <strong>ChatGPT-csomag hozzáadása</strong> lehetőséget. Adjon a kapcsolatnak olyan nevet, amelyet felismer, például „ChatGPT OR Main” vagy „Munkafiók”.",
-      "Válassza a <strong>Bejelentkezés ChatGPT-vel</strong> lehetőséget. A Nessie Computer 1.0.40-es verzióig először meg kell erősítenie egy, a terminálokról és a kódolóeszközökről szóló megjegyzést. A későbbi verziók nem kérik ezt: a csomag és ezek az eszközök egyszerre működnek.",
+      "Válaszd a <strong>Bejelentkezés ChatGPT-vel</strong> lehetőséget, és kövesd a telepített verziód által megjelenített megerősítést.",
       "A böngészőben megnyílik az OpenAI bejelentkezési oldala. Válassza ki azt a fiókot, amelyben a használni kívánt csomag van, és fejezze be a bejelentkezést.",
       "Térjen vissza a Nessie Computerhez. Amikor a csomag <strong>Bejelentkezve</strong> állapotot mutat, nyissa meg a Nessie-ben a következőt: <strong>Az Ön beállításai</strong> › <strong>Csatlakoztatott fiókok</strong> › <strong>MI-csomagok</strong>.",
       "Keresse meg a nevesített ChatGPT-kapcsolatát, és állítsa be a <strong>Modell</strong> mezőt. A lista az Ön számítógépén bejelentkezett fiókból származik; például a Sol, a Terra vagy a Luna csak akkor jelenik meg, ha az a fiók kínálja őket."
@@ -208,37 +209,50 @@
   "dictation": {
     "title": "Helyi angol diktálás",
     "text": [
-      "A natív Nessie alkalmazásban nyissa meg az Admin → MI-modellek → Hang menüt, és töltse le az ingyenes angol modellt. Az alkalmazás mutatja a letöltés méretét. A beszéd feldolgozása az eszközön történik, használati díj nélkül.",
-      "A diktáláshoz koppintson a mikrofonra. Az ablak bezárása után is folytatódik a letöltés, amíg a Nessie nyitva van. Macen és Windowson a számítógép más alkalmazásai beállítás nélkül használhatják a helyi diktálást: a címet és a hozzáférési kulcsot egy olyan fájlból olvassák ki, amelyet csak az Ön fiókja nyithat meg. A megosztást a Hang és beszéd lap Más alkalmazások részében kapcsolhatja ki, és ott hozhat létre új kulcsot is.",
-      "Nyissa meg a diktálást és az előzményeket felvételhez vagy mentett szöveg másolásához. Telefonon kövesse a billentyűzet beállítását. Apple-eszközökön az előzmények az iCloudon keresztül szinkronizálódnak, ha elérhető; az alkalmazás jelzi az állapotot. A törlések is szinkronizálódnak. A hang soha nem szinkronizálódik.",
-      "Macen és Windowson nyissa meg a bal alsó sarokban található felhasználói menüt → Nessie Dictation. Macen a menüsorban a Nessie → Tools → Dictation lehetőséget is választhatja. Az önálló Nessie Dictation alkalmazás fiók nélkül is működik. Számítógépen a Hang és beszéd lapról nyissa meg a diktálási ablakot. Kereshet az előzményekben, és kattintással másolhatja az átiratokat. Az oldalsáv beállításaiban módosíthatja a billentyűparancsot, az előzmények megőrzését és a más alkalmazásokkal való megosztást.",
-      "Az első számítógépes használatkor válassza az engedélyezést minden alkalmazásban a globális gyorsbillentyűhöz, vagy csak a Nessie-ben. Módosítás: Diktálás → Beállítások → Általános → Diktálás használata minden alkalmazásban. Macen nyissa meg a kisegítő lehetőségek beállításait, hogy engedélyezze az írást más alkalmazásokba. Az engedélyezés nem indítja el a mikrofont; az engedélykérés felvételkor jelenik meg. Ez a választás csak a Nessie beépített diktálására vonatkozik. Az önálló Nessie Dictation mindig minden alkalmazásban működik, kapcsoló nélkül. Betű nélküli gyorsbillentyű mentéséhez válassza a Módosítás lehetőséget, nyomja meg Windowsban az Alt+Shift, Macen az Option+Shift billentyűket, majd engedje fel mindkettőt.",
-      "Ha a telefonjáról szeretne gépelni a számítógépre, nyissa meg a diktálási ablakban a Beállítások → Telefon lapot, és kapcsolja be a Telefon billentyűzetként funkciót. Válassza a Párosítási kód megjelenítése lehetőséget, és olvassa be a kódot a Nessie Dictation alkalmazással egy ugyanazon a hálózaton lévő telefonon, vagy írja be a hatjegyű kódot, és ellenőrizze, hogy a telefon ugyanazt az ujjlenyomatot mutatja. Minden kód egyszer, két percig érvényes. A telefonon begépelt szöveg abban az alkalmazásban jelenik meg, amelyet éppen használ; Macen előbb engedélyezze az alkalmazást a Kisegítő lehetőségek között. Itt távolíthatja el a telefonokat is.",
-      "iOS-en adja hozzá a Nessie Dictation billentyűzetet a Beállítások → Általános → Billentyűzet → Billentyűzetek alatt, és engedélyezze a teljes hozzáférést a helyi szövegátvitelhez. Rögzítsen a Nessie-ben, térjen vissza, és két percen belül koppintson a szövegre, kikapcsolt előzményekkel is. Semmi sem másolódik automatikusan. Gépelni teljes hozzáférés nélkül is lehet; a jelszómezők az Apple billentyűzetét használják.",
-      "Ha a Nessie újbóli megnyitása nélkül szeretne diktálni, a billentyűzet beállításánál kapcsolja be a mikrofont öt percre, majd térjen vissza a szövegmezőhöz. A felvételt a billentyűzetről indíthatja, fejezheti be vagy törölheti. A mikrofont mindkét képernyőről kikapcsolhatja. A diktálások közötti hang elvész; az idő lejárta, megszakítás vagy képernyőzár leállítja a mikrofont.",
-      "Ha megszakad a kapcsolat vagy bezárul az alkalmazás, a modell letöltése onnan folytatódik, ahol abbamaradt, amikor a Nessie újra meg van nyitva. A kész fájlokat használat előtt ellenőrzi.",
-      "Androidon kapcsolja be a Nessie Dictationt a telefon billentyűzetbeállításaiban, és váltson rá bármelyik szövegmezőben. Koppintson a Diktálás gombra, beszéljen, majd koppintson a Leállítás és beszúrás gombra: a beszéde a telefonon alakul szöveggé, és a szöveg közvetlenül a mezőbe kerül, a Nessie megnyitása nélkül. Minden diktálás az alkalmazás előzményeiben is megjelenik, hacsak az előzmények nincsenek kikapcsolva. Ha a billentyűzet a Mikrofon engedélyezése vagy a Diktálás beállítása gombot mutatja, koppintson rá, és fejezze be az alkalmazásban. A jelszómezőkben nincs diktálás és mentett szöveg sem."
+      "A natív Nessie-alkalmazásban nyisd meg az <strong>Admin</strong> › <strong>MI-modellek</strong> › <strong>Hang és hanganyag</strong> menüt. Ha az eszközödön elérhető a <strong>Helyi angol diktálás</strong>, töltsd le a modellt, és első felvételkor engedélyezd a mikrofonhozzáférést. Diktáláshoz használd a mikrofont egy beszélgetésben, és küldés előtt nézd át a szöveget.",
+      "A Mac- és Windows-verziókban, amelyek avatármenüjében megtalálható a <strong>Nessie Diktálás</strong>, válaszd ezt a diktálóablak megnyitásához. Macen a <strong>Nessie</strong> › <strong>Eszközök</strong> alatt is megtalálod a <strong>Diktálás</strong> lehetőséget. A helyi diktálás beállításához használj natív alkalmazást a böngészőből.",
+      "A felismerés az eszközödön fut. A letöltés az alkalmazás megnyitva tartása közben folytatódik, és újranyitáskor folytatódik. Az alkalmazás ellenőrzi a fájlokat, mielőtt elérhetővé tenné a modellt."
     ]
   },
   "article": {
-    "caption": "Az angol felvételből szerkeszthető piszkozat készül. Ez csak szemléltetés; az oldal nem használja a mikrofonodat.",
-    "limits": "Annyi ideig diktálhatsz angolul, amennyire szükséged van, egyszerre legfeljebb egy órán át. Legalább 8 GB memóriával és 2 GB szabad tárhellyel rendelkező, 64 bites eszköz szükséges. A felvétel az eszközödön marad. A szöveg elküldésekor a beszélgetés szokásos szabályai érvényesek.",
+    "caption": "Egy angol felvétel szerkeszthető piszkozattá válik.",
+    "limits": "Az alkalmazásban ellenőrizd a letöltés méretét és az eszközkövetelményeket. Az általad küldött tartalomra a beszélgetés szokásos hozzáférési szabályai vonatkoznak.",
     "guide": "Helyi diktálás beállítása",
     "cta": "Nessie letöltése"
   },
   "phoneKeyboard": {
-    "title": "Számítógép-billentyűzet",
+    "title": "Diktálás szövegmezőbe telefonon",
     "text": [
-      "Androidon nyissa meg a Nessie Dictation → Computer keyboard képernyőt. Indítsa el a billentyűzetet, tegye láthatóvá az eszközt, és hagyja jóvá a párosítást a számítógép Bluetooth-beállításaiban. Itt válassza ki azt a számítógépet. Diktáljon előnézetet, ellenőrizze, majd válassza a Type on computer lehetőséget.",
-      "Használjon szabványos amerikai kiosztást kikapcsolt Caps Lock mellett. Csak nyomtatható ASCII támogatott; az ékezeteket, emojikat és sortöréseket a rendszer elutasítja. A Cancel leállítja a küldést; a Disconnect vagy az alkalmazás elhagyása bontja a kapcsolatot. Újrapróbálás előtt ellenőrizze a részleges szöveget. A fizikai gépelés PC-n és Macen még nem ellenőrzött.",
-      "Az iPhone nem lehet Bluetooth-billentyűzet, ezért Wi‑Fin keresztül gépel. A számítógépen nyissa meg a Nessie diktálóalkalmazását, és kezdje el egy telefon párosítását. Az iPhone-on nyissa meg a Computer keyboard képernyőt, és válassza a Scan pairing code vagy az Enter code by hand lehetőséget: válassza ki a számítógépet, ellenőrizze, hogy az ujjlenyomat egyezik, és írja be a 6 jegyű kódját. Beszédhez tartsa lenyomva a nagy billentyűt, vagy koppintson az indításhoz, majd újra a befejezéshez; a szöveg közvetlenül a számítógép előtérben lévő alkalmazásába kerül. A Forget computer megszünteti a párosítást."
+      "Ha a telepített Nessie-alkalmazás Diktálás alatt felajánlja a <strong>Billentyűzet beállítása</strong> lehetőséget, először töltsd le a modellt, és engedélyezd a mikrofonhozzáférést a Nessie-ben. A billentyűzet engedélyezéséhez nyisd meg a <strong>Billentyűzet beállítása</strong> lehetőséget.",
+      "Androidon engedélyezd a <strong>Nessie Diktálás</strong> lehetőséget a telefon billentyűzetbeállításaiban, és válaszd ki egy szövegmezőben. Koppints a <strong>Diktálás</strong> gombra, beszélj, majd koppints a <strong>Leállítás és beszúrás</strong> gombra. Ha a <strong>Mikrofon engedélyezése</strong> vagy a <strong>Diktálás beállítása</strong> jelenik meg, nyisd meg a Nessie beállításának befejezéséhez.",
+      "iPhone-on add hozzá a <strong>Nessie Diktálás</strong> lehetőséget a <strong>Beállítások</strong> › <strong>Általános</strong> › <strong>Billentyűzet</strong> › <strong>Billentyűzetek</strong> alatt, és a diktáláshoz kapcsold be a <strong>Teljes hozzáférés engedélyezése</strong> lehetőséget. Normál szövegmezőben a földgömbbillentyűvel válaszd ki. Válaszd a <strong>Diktálás a Nessie-ben</strong> lehetőséget, rögzíts a Nessie-ben, majd térj vissza, és két percen belül koppints az átiratra a beszúráshoz."
     ]
   },
   "dictationAppearance": "Windows és Mac gépen a Saját beállítások → Megjelenés → Színek alatt választhatsz témát. A diktálási ablak és a felvételi sáv nyitott állapotban is frissül. Az iOS-es vagy androidos Nessie alkalmazásból megnyitott diktálás is ugyanezt a témát használja.",
   "dictationLibrary": {
     "title": "Jegyzetek, szótár és modellek",
+    "items": [
+      "Macen vagy Windowson nyisd meg a <strong>Jegyzetek</strong> › <strong>Új jegyzet</strong> menüt a mikrofon által hallottak átírásához. Válaszd a <strong>Leállítás és mentés</strong> lehetőséget, majd nevezd át vagy másold a jegyzetet. A jegyzetek ezen a számítógépen maradnak.",
+      "Nyisd meg a <strong>Szótár</strong> részt, és válaszd a <strong>Szó hozzáadása</strong> lehetőséget. Add meg a kívánt írásmódot, és szükség esetén azokat az írásmódokat is, amelyeket a diktálás általában létrehoz. A diktálás és a Jegyzetek ezen az eszközön ezeket a cseréket használják.",
+      "A <strong>Beállítások</strong> › <strong>Modellek</strong> alatt válaszd a <strong>Saját nyelveid</strong> lehetőséget, és hasonlítsd össze a modellek minősítését. A kötőjel azt jelenti, hogy nincs mérés. Válassz egy kompatibilis modellt a <strong>Letöltés</strong> lehetőséggel, majd a <strong>Használat</strong> gombot. A telefonok az angol modellt használják."
+    ],
     "text": [
-      "Számítógépen a Notes menti a mikrofon átiratait: állítsa le a felvételt, majd nevezze át vagy másolja a jegyzetet. A jegyzetek az eszközön maradnak. A Dictionary a hozzáadott írásváltozatokat a választott szavakra cseréli. A Settings → Models alatt válassza ki a nyelveket, hasonlítsa össze a mért osztályzatokat, töltsön le kompatibilis modellt, majd válassza a Use lehetőséget. A kötőjel hiányzó mérést jelez. A katalógus automatikusan frissül. Telefonon jelenleg az angol modell érhető el."
+      "Nyisd meg a diktálóablakot Macen vagy Windowson. Használd ezeket az eszközöket, amikor megjelennek az oldalsávban vagy a <strong>Beállítások</strong> alatt."
+    ]
+  },
+  "desktopDictation": {
+    "title": "Diktálás használata más asztali alkalmazásokban",
+    "steps": [
+      "Első használatkor válaszd a <strong>Engedélyezés bármely alkalmazásban</strong> lehetőséget a globális billentyűparancshoz, vagy a <strong>Csak a Nessie-ben</strong> lehetőséget. Később a diktálóablak <strong>Beállítások</strong> › <strong>Általános</strong> › <strong>Diktálás használata bármely alkalmazásban</strong> menüjében módosíthatod.",
+      "Macen válaszd a <strong>Kisegítő lehetőségek beállításainak megnyitása</strong> lehetőséget, és engedélyezd a Nessie számára, hogy gépeljen más alkalmazásokba. Ha a rögzítés sikertelen, ellenőrizd a mikrofon hozzáférését a rendszerbeállításokban.",
+      "Helyezd a kurzort abba az alkalmazásba, amelybe gépelni szeretnél, és használd a Diktálás beállításaiban látható billentyűparancsot. Csak módosítóbillentyűkből álló parancshoz válaszd a <strong>Módosítás</strong> lehetőséget, nyomd meg Windows alatt az Alt+Shift, Macen az Option+Shift billentyűket, majd engedd fel mindkettőt."
+    ],
+    "after": [
+      "Az átirat megkereséséhez és másolásához használd az <strong>Előzmények</strong> lehetőséget. A megőrzési idő módosításához nyisd meg a <strong>Beállítások</strong> menüt. Támogatott Apple-verziókon az előzmények oldala megmutatja, hogy a szöveg az iCloudon keresztül szinkronizálódik-e. A törlések is szinkronizálódnak. A hanganyag az eszközön marad.",
+      "Macen és Windowson a kompatibilis helyi alkalmazások használhatják a diktálási szolgáltatást. A <strong>Hang és hanganyag</strong> › <strong>Más alkalmazások</strong> alatt kapcsold ki a hozzáférést, vagy hozz létre új kulcsot."
+    ],
+    "text": [
+      "Amikor Macen vagy Windowson megjelenik az <strong>Engedélyezés bármely alkalmazásban</strong> lehetőség, a kurzor alatt lévő alkalmazásban is beállíthatod a diktálást."
     ]
   }
 }

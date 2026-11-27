@@ -31,6 +31,17 @@
         "A <strong>Rendezés</strong> név, módosítás dátuma, létrehozás dátuma, méret vagy típus szerint rendezi a mappát. Az alsó sáv megszámolja a mappa tartalmát, és megmutatja, a szervezete tárhelyéből mennyi van használatban."
       ]
     },
+    "search": {
+      "title": "Dokumentum keresése",
+      "steps": [
+        "Nyisd meg a felső sávban a <strong>Keresés</strong> lehetőséget, és írj be legalább két karaktert.",
+        "Válaszd a <strong>Teljes szöveg</strong> lehetőséget a beírt szavak kereséséhez, vagy a <strong>Szemantikus</strong> lehetőséget, hogy ahol elérhető, a jelentés szerinti találatok is bekerüljenek.",
+        "Nyiss meg egy dokumentumot a <strong>Tudás</strong> találatai közül. A keresés a kiválasztott csapatot és a hozzáférésedet használja."
+      ],
+      "after": [
+        "Ha egy feltöltött fájl hiányzik a találatokból, kattints jobb gombbal a sorára, és nyisd meg az <strong>Információk lekérése</strong> lehetőséget. A <strong>Kereshető</strong> mező megmutatja, hogy a Nessie indexelte-e, vagy miért nem sikerült."
+      ]
+    },
     "places": {
       "title": "Legutóbbi, Velem megosztva, Saját dokumentumok, Adattáblák, Ügynökök és terek",
       "items": [
@@ -101,17 +112,23 @@
         "<strong>Word-dokumentumok.</strong> Töltsön fel egy .docx-fájlt, hogy annak szövege és alapvető szerkezete szerkeszthető Nessie-dokumentumba kerüljön. A formázás eltérhet. Az eredeti fájl a dokumentum szerkesztése után is letölthető marad.",
         "<strong>Spreadsheet-fájlok.</strong> A feltöltött .xlsx-, .csv- vagy .tsv-fájl itt szerkeszthető spreadsheetté válik. Lásd: <spreadsheets>Spreadsheetek</spreadsheets>.",
         "<strong>Szövegfájlok.</strong> A Markdown-, HTML- és egyszerű szövegfájlok helyben szerkeszthetők a <strong>Markdown szerkesztése</strong>, <strong>HTML szerkesztése</strong> vagy <strong>Szövegfájl szerkesztése</strong> gombbal.",
-        "<strong>Új verzió egy fájlból.</strong> Válassza az <strong>Új verzió feltöltése…</strong> lehetőséget a fájl menüjéből. A régebbi verziók megmaradnak az előzményei között.",
+        "<strong>Egy fájl új verziója.</strong> Ha másik alkalmazásban szerkesztesz egy fájlt, válaszd a fájl menüjében az <strong>Új verzió feltöltése…</strong> lehetőséget, és válaszd ki a módosított fájlt. A hivatkozása és verzióelőzményei megmaradnak.",
         "<strong>Archívumok.</strong> Egy .zip vagy más archívum az <strong>Archívum tartalmának megtekintése</strong> gombbal mutatja a tartalmát. A <strong>Kicsomagolás</strong> egy új mappába teszi mellé."
-      ],
-      "after": [
-        "A keresés a feltöltött dolgok szövegét olvassa. Egy fájl <strong>Információk</strong> része megmondja, hogy <strong>Kereshető-e</strong> már, és ha nem, miért — például piszkozat, szöveg nélküli kép, vagy túl nagy fájl az olvasáshoz."
+      ]
+    },
+    "saveAttachment": {
+      "title": "Fájl mentése beszélgetésből",
+      "steps": [
+        "Nyisd meg a mellékletet a beszélgetésben, és nyomd meg a <strong>Mentés a Dokumentumokba</strong> gombot.",
+        "Válassz egy írható mappát. A mentett fájl átveszi a mappa hozzáférési szabályait, ezért mentés előtt ellenőrizd, ki olvashatja."
       ]
     },
     "wireframes": {
       "title": "Wireframe-ek",
       "text": [
-        "A wireframe egy weboldal vagy alkalmazás kattintható vázlata: olyan oldalak, amelyek között kattintva lehet lépni, <strong>Kártyák</strong> vagy <strong>Sorok</strong> formában rajzolva. Válassza az <strong>Új</strong> → <strong>Wireframe</strong> lehetőséget, majd nyomja meg a <strong>Szerkesztés ügynökkel</strong> gombot, és mondja meg, mit változtasson; egy ügynök olyan beszélgetésben szerkeszti, amelyet csak Ön lát, és mindenki, aki megnyitja a wireframe-et, a mentett eredményt látja. A <strong>Letöltés .wf.zip</strong> exportálja, és a fájl feltöltése egy szerkeszthető wireframe-et hoz vissza."
+        "Válaszd az <strong>Új</strong> → <strong>Drótváz</strong> lehetőséget egy webhely vagy alkalmazás vázlatának elkészítéséhez. Kövesd az előnézet hivatkozásait, vagy az oldalra ugráshoz használd a <strong>Fájlok</strong> lehetőséget. A <strong>Drótváz stílusa</strong> <strong>Kártyák</strong> vagy <strong>Vonalak</strong> értékre állítása minden megnyitónál módosítja a megjelenést.",
+        "Nyomd meg a <strong>Szerkesztés ügynökkel</strong> gombot, és írd le, mit kell módosítani. A beszélgetés csak neked privát. A mentett módosítások mindenki számára megjelennek, aki meg tudja nyitni a drótvázat.",
+        "Másolat áthelyezéséhez válaszd a <strong>.wf.zip letöltése</strong> lehetőséget. A célmappában válaszd az <strong>Új</strong> → <strong>Feltöltés…</strong> lehetőséget, majd válaszd ki a csomagot. Az importált drótváz szerkeszthető, és tartalmazza a megosztott komponenseit."
       ]
     },
     "versions": {
@@ -165,6 +182,22 @@
         "A dokumentum menüjében a <strong>Hivatkozás másolása</strong> a címét másolja. A megnyitott dokumentum tetején lévő <strong>Hivatkozás megosztása</strong> ugyanezt teszi, telefonon pedig a telefon saját megosztási lapját nyitja meg. A címzettnek be kell jelentkeznie, és már rendelkeznie kell hozzáféréssel."
       ]
     },
+    "publicLinks": {
+      "title": "Dokumentum megosztása hivatkozással",
+      "text": [
+        "Dokumentumot vagy fájlt oszthat meg olyan személlyel, akinek nincs Nessie-fiókja. Megoszthat csapat- vagy projektdokumentumot, amelyet megnyithat és szerkeszthet, vagy saját dokumentumot a <strong>Saját dokumentumok</strong>ban, ha a csapata engedélyezi a hivatkozással történő megosztást. Érzékeny dokumentumokat és ügynökhöz tartozó privát dokumentumokat így nem lehet megosztani."
+      ],
+      "steps": [
+        "Nyissa meg a dokumentum menüjét a <strong>Dokumentumok</strong>ban, és válassza a <strong>Megosztás…</strong> lehetőséget.",
+        "Kapcsolja be a <strong>Bárki, akinek megvan a hivatkozás, megtekintheti</strong> lehetőséget.",
+        "Nyomja meg a <strong>Másolás</strong> gombot, és küldje el a hivatkozást. A címzett a fájltípustól függően előnézetet lát, vagy letöltést indít.",
+        "Hogy ugyanez a hivatkozás ne működjön tovább, térjen vissza a <strong>Megosztás…</strong> menühöz, és kapcsolja ki a <strong>Bárki, akinek megvan a hivatkozás, megtekintheti</strong> lehetőséget. Aki már megkapta a hivatkozást, az sem nyithatja meg."
+      ],
+      "after": [
+        "Egy hivatkozás a dokumentum későbbi verzióit is megmutathatja. Nem nyílik meg többé, ha a dokumentumot archiválják, törlik vagy érzékennyé teszik. A dokumentum másik csapatba mozgatása visszavonja a hivatkozást.",
+        "A szervezet tulajdonosa vagy adminisztrátora a kiválasztott csapatban megnyithatja a <strong>Biztonság</strong> → <strong>Dokumentummegosztás</strong> menüt. A linkmegosztás kikapcsolása ott blokkolja a meglévő hivatkozásokat, amíg a beállítás ki van kapcsolva. Egy adott URL végleges megszüntetéséhez válaszd az adott hivatkozásnál a <strong>Megosztás leállítása</strong> lehetőséget. A dokumentum újbóli megosztása új URL-t hoz létre."
+      ]
+    },
     "organise": {
       "title": "Átnevezés, áthelyezés és törlés",
       "text": [
@@ -179,18 +212,29 @@
     "bulk": {
       "title": "Több elem letöltése, áthelyezése vagy törlése egyszerre",
       "steps": [
-        "Nyissa meg a mappát, és nyomja meg a <strong>Dokumentumok kijelölése</strong> gombot.",
+        "Nyisd meg a tényleges mappát, és nyomd meg a <strong>Dokumentumok kijelölése</strong> gombot. Telefonon ellenőrizd a <strong>Továbbiak</strong> menüt. A <strong>Legújabb</strong> vagy a <strong>Velem megosztva</strong> nézetből először lépj az elem mappájába.",
         "Jelölje be a kívánt elemeket, vagy válassza a <strong>Mindent kijelöl</strong> lehetőséget.",
         "Nyomja meg a <strong>ZIP letöltése</strong>, az <strong>Áthelyezés…</strong> vagy a <strong>Törlés</strong> gombot."
       ],
       "after": [
-        "Egy ZIP legfeljebb 500 elemet és 60 MiB-ot tartalmazhat. A mappák azzal együtt jönnek, ami bennük van és amit láthat. A dokumentumok Markdown vagy HTML formában, a spreadsheetek .xlsx-ként, a wireframe-ek .wf.zip-ként, a fájlok pedig eredeti feltöltött formájukban érkeznek. Ha egy elem áthelyezése vagy törlése nem sikerül, a többi elkészült marad, és a többit újrapróbálhatja."
+        "Az általad olvasható elemeket letöltheted. Áthelyezésükhöz vagy törlésükhöz írási hozzáférés kell. Ha egy elem áthelyezése vagy törlése sikertelen, ugyanabból a mappából újrapróbálhatod a befejezetlen elemeket.",
+        "Egy ZIP legfeljebb 500 elemet és 60 MiB-ot tartalmazhat. Beleteszi a kiválasztott, olvasható mappák tartalmát. A dokumentumok Markdown- vagy HTML-fájlként, a táblázatok .xlsx-ként, a drótvázak .wf.zip-ként, a fájlok pedig eredeti formátumukban érkeznek. Ha a kijelölés túl nagy, töltsd le kisebb kötegekben."
       ]
     },
     "phone": {
       "title": "A telefonján",
       "text": [
         "A Dokumentumok telefonon is ugyanúgy működik. A mappák egyszerre egy nyílnak meg; az <strong>Új</strong> → <strong>Feltöltés…</strong> a telefonról fotókat és fájlokat ad ahhoz a mappához, amelyben van, a <strong>Hivatkozás megosztása</strong> pedig egy dokumentumot küld el a telefon megosztási lapján keresztül."
+      ]
+    },
+    "download": {
+      "title": "Fájl letöltése az eszközödre",
+      "steps": [
+        "Nyiss meg egy feltöltött fájlt a <strong>Dokumentumok</strong> vagy egy projekt <strong>Dokumentumok</strong> részéből, majd nyomd meg a <strong>Letöltés</strong> gombot. A fájl sorának menüjéből is választhatod a <strong>Letöltés</strong> lehetőséget.",
+        "Az Android-alkalmazásban válassz célmappát. Az iPhone- vagy iPad-alkalmazásban a megosztási lapon válaszd a <strong>Mentés a Fájlokba</strong> lehetőséget. Böngészőben a fájl a böngésző letöltései között jelenik meg."
+      ],
+      "after": [
+        "Ha az alkalmazás frissítést kér a letöltésekhez, telepítsd a frissítést, vagy nyisd meg a Nessie-t a böngészőben. 64 MiB-nál nagyobb fájlokhoz használd a böngészőt."
       ]
     },
     "project": {
@@ -280,21 +324,6 @@
         "A még el nem indított kutatási megbízásod privát. A research.deepwater.live oldalon való közzététel alapértelmezetten ki van kapcsolva; bekapcsolva a kész jelentés nyilvános lesz.",
         "A jelentés részletességénél a Disszertáció kimerítő fejezeteket, bővebb kidolgozást és a bizonyítékok felülvizsgálatát választja. Ez tovább tarthat, rögzített terjedelem nélkül. A kutatás mélysége külön beállítás marad. A Csak összefoglaló kihagyja a végleges jelentést, a disszertációt is. A Bízza a DeepWaterre lehetőség mindkét részletességi beállítást visszaadja a tervezőnek."
       ]
-    },
-    "publicLinks": {
-      "text": [
-        "Dokumentumot vagy fájlt oszthat meg olyan személlyel, akinek nincs Nessie-fiókja. Megoszthat csapat- vagy projektdokumentumot, amelyet megnyithat és szerkeszthet, vagy saját dokumentumot a <strong>Saját dokumentumok</strong>ban, ha a csapata engedélyezi a hivatkozással történő megosztást. Érzékeny dokumentumokat és ügynökhöz tartozó privát dokumentumokat így nem lehet megosztani."
-      ],
-      "steps": [
-        "Nyissa meg a dokumentum menüjét a <strong>Dokumentumok</strong>ban, és válassza a <strong>Megosztás…</strong> lehetőséget.",
-        "Kapcsolja be a <strong>Bárki, akinek megvan a hivatkozás, megtekintheti</strong> lehetőséget.",
-        "Nyomja meg a <strong>Másolás</strong> gombot, és küldje el a hivatkozást. A címzett a fájltípustól függően előnézetet lát, vagy letöltést indít.",
-        "Hogy ugyanez a hivatkozás ne működjön tovább, térjen vissza a <strong>Megosztás…</strong> menühöz, és kapcsolja ki a <strong>Bárki, akinek megvan a hivatkozás, megtekintheti</strong> lehetőséget. Aki már megkapta a hivatkozást, az sem nyithatja meg."
-      ],
-      "after": [
-        "A szervezet tulajdonosa vagy adminisztrátora megnyithatja a <strong>Biztonság</strong> › <strong>Dokumentummegosztás</strong> menüpontot, hogy szabályozza, engedélyezett-e a hivatkozással történő megosztás, és a kiválasztott csapatban egy hivatkozásnál használhatja a <strong>Megosztás leállítása</strong> lehetőséget."
-      ],
-      "title": "Dokumentum megosztása hivatkozással"
     }
   },
   "figures": {
