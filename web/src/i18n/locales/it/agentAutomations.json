@@ -7,6 +7,7 @@
       "La pagina di un agente → <strong>Trigger</strong>: tutto ciò che sveglia questo agente, con le pianificazioni una tantum già eseguite elencate sotto <strong>Completate</strong>. <strong>Chiedi … una nuova pianificazione</strong> apre la conversazione con l’agente, che può impostare da solo una pianificazione; <strong>Aggiungi un trigger tu stesso</strong> apre il modulo per qualsiasi tipo di trigger.",
       "<strong>Admin</strong> → <strong>Automazioni</strong> → <strong>Pianificazioni e trigger</strong>: ogni trigger del team, con filtri per agente, progetto, tipo e stato.",
       "La tua conversazione con il tuo <strong>Assistente personale</strong> → <strong>Trigger</strong>: i trigger che hai impostato per il tuo assistente. Li vedi solo tu.",
+      "In un canale, apri <strong>Dettagli</strong> → <strong>Automazioni</strong> per vedere cosa è configurato per quel canale.",
       "Le impostazioni di colonna di una bacheca di progetto, una cartella di documenti e le impostazioni email di una casella offrono i trigger che appartengono a quel punto: modifica del ticket, modifica del documento ed email ricevuta."
     ]
   },
@@ -49,8 +50,8 @@
     "title": "Pianificare da una conversazione",
     "items": [
       "Chiedi a qualsiasi agente di fare qualcosa più tardi o a ripetizione. Ti chiederà il tuo fuso orario se non lo conosce.",
-      "Chiedigli di inviare un messaggio esatto a un’ora stabilita — un promemoria, una nota al team — e lo salverà parola per parola.",
-      "Chiedi «cosa hai pianificato?» per elencarle, e chiedigli di annullarne una per fermarla. Compaiono anche tra i suoi trigger."
+      "Per un promemoria o una nota del team, fornisci il testo esatto, la destinazione, l'ora e il fuso orario. Ad esempio, chiedi di pubblicare “Please send your updates” qui ogni venerdì alle 15:00 Europe/London. Tutti in un canale condiviso ricevono lo stesso post nello stesso momento.",
+      "Chiedi “what have you scheduled?” per verificare il testo salvato e la prossima consegna. Le pianificazioni compaiono anche sotto i trigger dell'agente. Per cambiare la formulazione di un messaggio esatto, chiedi all'agente di annullarlo e salvare la sostituzione."
     ]
   },
   "manage": {
@@ -62,6 +63,22 @@
       "Nella scheda <strong>Trigger</strong> di un agente vengono sempre mostrati tutti i trigger attivi, sopra quelli completati. L’elenco delle completate è suddiviso in pagine; cambia pagina in fondo. In <strong>Automazioni</strong>, il filtro <strong>Completate</strong> le mostra per l’intero team.",
       "<strong>Elimina trigger</strong> lo rimuove in modo definitivo. Un trigger già eseguito non può essere eliminato; mettilo invece in pausa.",
       "Quando una pianificazione si ferma da sola, la sua pagina spiega il motivo e cosa fare. <strong>Riautorizza</strong> la riavvia come te, una volta risolta la causa."
+    ]
+  },
+  "history": {
+    "title": "Controlla perché un trigger è stato eseguito o non è stato eseguito",
+    "steps": [
+      "Apri il trigger per nome. Per una pianificazione o un intervallo, controlla <strong>Next run</strong>. Un trigger può essere <strong>On</strong> anche quando la sua ultima esecuzione è fallita, quindi controlla anche l'esito più recente.",
+      "Sotto <strong>Recent deliveries</strong>, trova l'ora e la fonte del tentativo. <strong>Delivered</strong> significa che un'esecuzione è iniziata. Controlla il suo stato di esecuzione e la conversazione di destinazione per il risultato. <strong>Failed</strong> su una consegna significa che l'esecuzione non è riuscita a partire. <strong>Skipped</strong> può significare che non c'era nulla da fare o che la precedente esecuzione era ancora in corso. Leggi il motivo accanto al risultato quando ne compare uno.",
+      "Per un tentativo più vecchio, usa <strong>Next page</strong> o cambia <strong>Items per page</strong>. Se il trigger richiede attenzione, segui le istruzioni sulla sua pagina prima di riprovarlo."
+    ]
+  },
+  "subscriptions": {
+    "title": "Ricevi gli aggiornamenti di un agente per email",
+    "steps": [
+      "Nella pagina di un agente condiviso, apri <strong>Access</strong> e attiva <strong>Email me what it sends</strong>. L'interruttore è disponibile per gli agenti autorizzati a inviare email ai sottoscrittori.",
+      "Quando l'agente invia un aggiornamento ai sottoscrittori, proviene dall'indirizzo email dell'agente. Se l'aggiornamento usa materiale che non tutti i sottoscrittori possono leggere, l'agente chiede una revisione nella conversazione prima di inviare.",
+      "Torna a <strong>Access</strong> e disattiva l'interruttore per interrompere i tuoi aggiornamenti. Ogni membro del team gestisce la propria sottoscrizione."
     ]
   },
   "words": {

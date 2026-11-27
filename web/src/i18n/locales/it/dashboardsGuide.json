@@ -69,7 +69,6 @@
     "after": [
       "La disposizione viene salvata alla fine di ogni trascinamento o ridimensionamento: la riga sotto il titolo dice <strong>Salvataggio in corso…</strong>, poi <strong>Salvato</strong>. <strong>Fine</strong> esce soltanto dalla modifica, quindi non c’è nulla da salvare o scartare. Se qualcun altro ha modificato la dashboard mentre la disponevi, la riga dice <strong>Aggiornato poco fa da un’altra persona</strong> e la dashboard si ricarica con la sua modifica.",
       "Una dashboard conserva una disposizione separata per schermi larghi, medi e della larghezza di un telefono. Disponi quella che stai guardando.",
-      "<strong>Cronologia</strong> apre <strong>Versioni</strong>, l’elenco delle modifiche alla dashboard: quando è stata fatta ciascuna, cosa è cambiato e se l’ha fatto un agente. Una sessione di riordino conta come una sola versione. L’elenco è un registro; non ha un comando per tornare a una versione precedente.",
       "Una dashboard aperta accanto a una conversazione si dispone allo stesso modo, con <strong>Modifica layout</strong> e <strong>Fine</strong>."
     ]
   },
@@ -141,8 +140,7 @@
       "Una dashboard appartiene a un solo progetto. I membri del progetto, e i proprietari e gli amministratori dell’organizzazione, possono aprirla e aprire la sua conversazione. Nessuno in un altro team la vede.",
       "Modificare una dashboard è riservato a chi l’ha creata e ai proprietari e amministratori dell’organizzazione.",
       "Quando un progetto viene archiviato, le sue dashboard restano leggibili, ma nessuno può modificarle e conservano i dati che avevano finché il progetto non viene ripristinato.",
-      "Una dashboard è costruita solo con gli otto tipi di widget. Non può eseguire codice personalizzato, caricare al suo interno un altro sito web, né scegliere colori e stili propri; i colori vengono dal set di Nessie.",
-      "Per eliminare una dashboard, scegli <strong>Modifica</strong>, poi <strong>Elimina dashboard</strong>, e conferma. Questo elimina in modo definitivo la dashboard, la sua conversazione condivisa e i suoi aggiornamenti pianificati. Il pulsante è presente solo per le persone autorizzate a eliminarla."
+      "Una dashboard è costruita solo con gli otto tipi di widget. Non può eseguire codice personalizzato, caricare al suo interno un altro sito web, né scegliere colori e stili propri; i colori vengono dal set di Nessie."
     ]
   },
   "figures": {
@@ -154,5 +152,25 @@
       "alt": "La stessa dashboard Affidabilità su un telefono, in un’unica colonna: la nota, poi le schede numero per eventi di errore e arresti, ciascuna con la sua linea di tendenza, e per issue aperte e rilasci con errori.",
       "caption": "Su un telefono, i widget si impilano in un’unica colonna."
     }
+  },
+  "versions": {
+    "title": "Controlla cosa è cambiato in un dashboard",
+    "steps": [
+      "Apri il dashboard e scegli <strong>History</strong>.",
+      "In <strong>Versions</strong>, controlla quando il dashboard è cambiato, cosa è cambiato e se un agente ha compiuto la modifica."
+    ],
+    "after": [
+      "Una sessione di spostamento o ridimensionamento dei widget appare come una versione. Per modificare di nuovo il layout, usa <strong>Edit</strong>."
+    ]
+  },
+  "deleteDashboard": {
+    "title": "Elimina un dashboard",
+    "steps": [
+      "Apri il dashboard e scegli <strong>Edit</strong>.",
+      "Scegli <strong>Delete dashboard</strong> e conferma."
+    ],
+    "after": [
+      "Solo le persone con permesso di eliminare il dashboard vedono questa azione. Eliminarlo rimuove in modo permanente il dashboard, la sua conversazione condivisa e gli aggiornamenti pianificati."
+    ]
   }
 }
