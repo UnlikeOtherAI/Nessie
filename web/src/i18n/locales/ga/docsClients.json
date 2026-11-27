@@ -43,6 +43,7 @@
       "Chun admháil phostáilte a cheartú, bain aon mheaitseáil ráitis bainc óna idirbheart ar dtús. Oscail an admháil, roghnaigh <strong>Neamhbhailigh admháil</strong>, agus tabhair cúis agus dáta an cheartaithe. Fanann an bunchóip agus an ceartú i <strong>Stair na n-admhálacha</strong>."
     ],
     "after": [
+      "Is féidir le riarthóir ceadanna ar leith a thabhairt chun admhálacha a chur leis agus a chur in eagar, speansais a thaifeadadh nó admhálacha a chur ar neamhní. Má thairgeann Airgeadas dúblach a athoscailt, osclaíonn sé an admháil a d’uaslódáil tú.",
       "Chun admháil nach bhfuil postáilte a mhíriú, oscail <strong>Míreanna líne</strong> agus roghnaigh <strong>Cuir líne admhála leis</strong> nó <strong>Cuir línte in eagar</strong>. Seiceáil go bhfuil suim na línte comhionann le suim na hadmhála sábháilte sula dtaifeadann tú í nó sula nascann tú í. Má tá an comhad céanna coinnithe cheana féin, roghnaigh <strong>Oscail admháil choinnithe</strong> chun an bunchóip a oscailt agus a sonraí a sheiceáil."
     ]
   },

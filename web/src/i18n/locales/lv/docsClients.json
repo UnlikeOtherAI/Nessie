@@ -43,6 +43,7 @@
       "Lai labotu reģistrētu čeku, vispirms noņemiet bankas izraksta sasaisti no tā darījuma. Atveriet čeku, izvēlieties <strong>Anulēt čeku</strong> un norādiet iemeslu un labojuma datumu. Oriģināls un labojums paliek <strong>Čeku vēsturē</strong>."
     ],
     "after": [
+      "Administrators var atsevišķi piešķirt tiesības pievienot un rediģēt kvītis, reģistrēt izdevumus un anulēt kvītis. Ja sadaļā Finanses ir iespēja atkārtoti atvērt dublikātu, tiek atvērta jūsu augšupielādētā kvīts.",
       "Lai sadalītu nereģistrētu čeku pozīcijās, atveriet <strong>Pozīcijas</strong> un izvēlieties <strong>Pievienot čeka pozīciju</strong> vai <strong>Rediģēt pozīcijas</strong>. Pirms čeka reģistrēšanas vai saistīšanas pārbaudiet, vai pozīciju summa atbilst saglabātajai čeka summai. Ja šis fails jau ir saglabāts, izvēlieties <strong>Atvērt saglabāto čeku</strong>, lai atvērtu oriģinālu un pārbaudītu tā datus."
     ]
   },

@@ -262,7 +262,7 @@
     "voided": "Annulé",
     "receiptDetails": "Détails du reçu",
     "receiptMissing": "Ce reçu est introuvable.",
-    "duplicateReceipt": "Ce fichier figure déjà dans Reçus. Ouvrez le reçu enregistré pour modifier ses informations.",
+    "duplicateReceipt": "Ce fichier figure déjà dans Reçus.",
     "matchedReceipt": "Supprimez le rapprochement bancaire avant d’annuler ce reçu.",
     "receiptCurrency": "Choisissez un compte dans la même devise que le reçu.",
     "postReceiptHelp": "Enregistrez une dépense de {{amount}} sur le compte sélectionné.",

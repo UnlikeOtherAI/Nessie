@@ -1,5 +1,6 @@
 import { ApiClientError } from '@nessie/client-core'
 import type { PolicyAction, PolicyResourceType } from '@nessie/schemas'
+import { FINANCE_CASH_POLICY_ACTIONS } from '@nessie/schemas/finance-cash'
 
 export const POLICY_RESOURCE_TYPES = [
   'agent', 'channel', 'project', 'tool', 'session', 'task', 'finance_draft', 'finance_books',
@@ -14,7 +15,7 @@ const FINANCE_ACTIONS: Partial<Record<PolicyResourceType, readonly PolicyAction[
   finance_credit: ['view', 'create'],
   finance_settlement: ['view', 'create', 'link', 'revoke'],
   finance_forecast: ['view', 'create'],
-  finance_cash: ['view', 'create', 'link'],
+  finance_cash: FINANCE_CASH_POLICY_ACTIONS,
 }
 export const policyActionsFor = (resource: PolicyResourceType): readonly PolicyAction[] =>
   FINANCE_ACTIONS[resource] ?? ACTIONS

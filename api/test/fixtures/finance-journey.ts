@@ -103,7 +103,7 @@ const openFinanceJourney = async () => {
     registerTaskAttachmentRoutes(app, deps)
 
     const permissions = {
-      finance_cash: ['view', 'create', 'link'],
+      finance_cash: ['view', 'create', 'edit', 'link', 'revoke'],
       finance_draft: ['view', 'create', 'edit', 'revoke', 'admin'],
       finance_issuer: ['view', 'admin'],
       finance_invoice: ['view', 'create', 'edit', 'assign'],

@@ -43,6 +43,7 @@
       "For at rette en bogført kvittering skal du først fjerne eventuel kontoudtogsmatch fra dens transaktion. Åbn kvitteringen, vælg <strong>Annullér kvittering</strong>, og angiv en årsag og korrektionsdato. Originalen og korrektionen forbliver i <strong>Kvitteringshistorik</strong>."
     ],
     "after": [
+      "En administrator kan give særskilt adgang til at tilføje og redigere kvitteringer, registrere udgifter og annullere kvitteringer. Hvis Finans tilbyder at genåbne en dublet, åbnes den kvittering, du uploadede.",
       "For at opdele en ikke-bogført kvittering i linjer, åbn <strong>Linjeposter</strong> og vælg <strong>Tilføj kvitteringslinje</strong> eller <strong>Rediger linjer</strong>. Kontrollér, at linjerne summer til det gemte kvitteringsbeløb, før du registrerer eller forbinder kvitteringen. Hvis den samme fil allerede er gemt, skal du vælge <strong>Åbn gemt kvittering</strong> for at åbne originalen og kontrollere oplysningerne."
     ]
   },
