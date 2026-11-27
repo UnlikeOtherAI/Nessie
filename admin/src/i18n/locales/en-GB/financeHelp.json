@@ -158,9 +158,9 @@
   "reconciliation": {
     "summary": "Check the cash book against the team’s bank statements.",
     "import": "The button at the top of this page. Choose “{{account}}”, “{{endDate}}” and “{{closing}}”, add the “{{file}}” (or “{{paste}}”), press “{{review}}”, then “{{save}}”.",
-    "unmatched": "Open a line and choose its transaction under “{{candidates}}”.",
+    "unmatched": "Open a line. Under “{{candidates}}”, choose an unmatched transaction in this account with the same signed amount and confirm with “{{match}}”. If none is eligible, clear the search, use “{{transactions}}” to record it, then return to the line.",
     "matched": "Open a line to use “{{view}}” or “{{unmatch}}”, then confirm. If its statement is closed, first open that statement under “{{statements}}”, use “{{reopen}}”, give a reason and confirm. When “{{reopen}}” is not offered, the statement says: “{{order}}”",
-    "statements": "Open a statement to check its balance and use “{{close}}”."
+    "statements": "Open the statement. Match every line and transaction through the end date and bring “{{difference}}” to zero. The end date must be later than the account’s last closed statement. Choose “{{close}}” and confirm with the same button."
   },
   "statementImport": {
     "summary": "Upload one bank statement. Nothing is saved until the last button.",

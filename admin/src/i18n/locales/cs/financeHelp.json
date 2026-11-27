@@ -158,9 +158,9 @@
   "reconciliation": {
     "summary": "Kontrola peněžní knihy proti bankovním výpisům týmu.",
     "import": "Tlačítko v horní části stránky. Zvolte „{{account}}“, „{{endDate}}“ a „{{closing}}“, přidejte „{{file}}“ (nebo „{{paste}}“), stiskněte „{{review}}“ a pak „{{save}}“.",
-    "unmatched": "Otevřete řádek a vyberte jeho transakci v části „{{candidates}}“.",
+    "unmatched": "Otevřete řádek. V části „{{candidates}}“ vyberte nespárovanou transakci na stejném účtu se stejnou částkou včetně znaménka a potvrďte tlačítkem „{{match}}“. Pokud žádná nevyhovuje, vymažte hledaný výraz, zaznamenejte ji přes „{{transactions}}“ a vraťte se k řádku.",
     "matched": "Otevřete řádek, použijte „{{view}}“ nebo „{{unmatch}}“ a potvrďte. Je-li jeho výpis uzavřený, nejdřív ho otevřete v části „{{statements}}“, použijte „{{reopen}}“, uveďte důvod a potvrďte. Pokud „{{reopen}}“ chybí, výpis hlásí: „{{order}}“",
-    "statements": "Otevřete výpis, zkontrolujte zůstatek a použijte „{{close}}“."
+    "statements": "Otevřete výpis a spárujte všechny řádky a transakce do data konce výpisu. Hodnota „{{difference}}“ musí být nula. Datum konce musí být pozdější než u posledního uzavřeného výpisu tohoto účtu. Zvolte „{{close}}“ a potvrďte stejným tlačítkem."
   },
   "statementImport": {
     "summary": "Nahrání jednoho bankovního výpisu. Nic se neuloží před posledním tlačítkem.",

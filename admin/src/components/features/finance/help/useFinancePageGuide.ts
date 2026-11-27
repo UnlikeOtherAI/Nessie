@@ -1,15 +1,15 @@
 import { useMemo, type RefObject } from 'react'
 import type { SiteAgentCapabilityDefinition } from '@nessie/site-agent-browser'
-import { FINANCE_HELP_GUIDE_SCHEMA, FINANCE_HELP_TOPICS, financeHelpGuide, type FinanceHelpText }
-  from '../../../../facades/finance-help/model'
+import { FINANCE_HELP_GUIDE_SCHEMA, FINANCE_HELP_TOPICS, FINANCE_PAGE_GUIDE_NAME, financeHelpGuide,
+  type FinanceHelpText } from '../../../../facades/finance-help/model'
 import type { FinanceHelpPageId } from '../../../../facades/finance-help/pages'
 import { useSiteAgentCapabilities } from '../../../../hooks/useSiteAgentCapabilities'
 
-export const FINANCE_PAGE_GUIDE_NAME = 'finance_page_help'
 export const FINANCE_PAGE_GUIDE_DESCRIPTION = 'Read Nessie’s written help for this Finance page: its buttons, tabs '
   + 'and forms, including reconciliation, receipt categories, cash exports, accounting statements, ledger '
   + 'source review, approvals, invoices and payments. Call it before answering any how-to or where-is question about Finance. '
-  + 'Send no arguments for the page on screen. It returns instructions only, never financial records.'
+  + 'Send no arguments for the page on screen. It returns written instructions only. '
+  + 'Answer from a relevant result without reading it again.'
 
 /**
  * Live Finance hides its pages from the assistant. This is what it may read

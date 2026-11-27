@@ -158,9 +158,9 @@
   "reconciliation": {
     "summary": "Controllare il libro cassa con gli estratti conto del team.",
     "import": "Il pulsante in alto in questa pagina. Scegli «{{account}}», «{{endDate}}» e «{{closing}}», aggiungi «{{file}}» (o «{{paste}}»), premi «{{review}}», poi «{{save}}».",
-    "unmatched": "Apri una riga e scegli il suo movimento in «{{candidates}}».",
+    "unmatched": "Apri una riga. In «{{candidates}}», scegli un movimento non ancora abbinato sullo stesso conto, con uguale importo e segno, e conferma con «{{match}}». Se nessuno è idoneo, cancella la ricerca, usa «{{transactions}}» per registrarlo e torna alla riga.",
     "matched": "Apri una riga, usa «{{view}}» o «{{unmatch}}» e conferma. Se il suo estratto è chiuso, aprilo prima in «{{statements}}», usa «{{reopen}}», indica un motivo e conferma. Se «{{reopen}}» non è disponibile, l’estratto indica: «{{order}}»",
-    "statements": "Apri un estratto, controlla il saldo e usa «{{close}}»."
+    "statements": "Apri l’estratto conto. Abbina tutte le righe e i movimenti fino alla data di fine e porta «{{difference}}» a zero. La data di fine deve essere successiva a quella dell’ultimo estratto chiuso per il conto. Seleziona «{{close}}» e conferma con lo stesso pulsante."
   },
   "statementImport": {
     "summary": "Caricare un estratto conto. Nulla è salvato prima dell’ultimo pulsante.",

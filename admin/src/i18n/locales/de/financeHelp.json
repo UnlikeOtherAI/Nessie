@@ -158,9 +158,9 @@
   "reconciliation": {
     "summary": "Das Kassenbuch gegen die Kontoauszüge des Teams prüfen.",
     "import": "Die Schaltfläche oben auf dieser Seite. Wählen Sie „{{account}}“, „{{endDate}}“ und „{{closing}}“, fügen Sie „{{file}}“ hinzu (oder „{{paste}}“), dann „{{review}}“ und „{{save}}“.",
-    "unmatched": "Öffnen Sie eine Zeile und wählen Sie ihre Transaktion unter „{{candidates}}“.",
+    "unmatched": "Öffnen Sie eine Zeile. Wählen Sie unter „{{candidates}}“ eine nicht zugeordnete Transaktion auf diesem Konto mit demselben Betrag und Vorzeichen und bestätigen Sie mit „{{match}}“. Falls keine passt, leeren Sie die Suche, erfassen Sie sie über „{{transactions}}“ und kehren Sie zur Zeile zurück.",
     "matched": "Öffnen Sie eine Zeile, nutzen Sie „{{view}}“ oder „{{unmatch}}“ und bestätigen Sie. Ist ihr Auszug abgeschlossen, öffnen Sie ihn zuerst unter „{{statements}}“, wählen „{{reopen}}“, nennen einen Grund und bestätigen. Wird „{{reopen}}“ nicht angeboten, steht beim Auszug: „{{order}}“",
-    "statements": "Öffnen Sie einen Auszug, prüfen Sie den Saldo und nutzen Sie „{{close}}“."
+    "statements": "Öffnen Sie den Auszug. Gleichen Sie alle Zeilen und Transaktionen bis zum Enddatum ab und bringen Sie „{{difference}}“ auf null. Das Enddatum muss nach dem des zuletzt abgeschlossenen Auszugs dieses Kontos liegen. Wählen Sie „{{close}}“ und bestätigen Sie mit derselben Schaltfläche."
   },
   "statementImport": {
     "summary": "Einen Kontoauszug hochladen. Vor der letzten Schaltfläche wird nichts gespeichert.",
