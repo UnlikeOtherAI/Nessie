@@ -77,7 +77,7 @@ function CashInventory({ area, accountId }: { area: FinanceCashArea; accountId?:
     const action = editor?.action
     setEditor(null)
     setSelectedId('')
-    if (!query.canUse()) return
+    // The server has confirmed the change; the next page authorises its own read.
     if (action === 'receipt') { void open(cashReceiptPath(id)); return }
     if (action === 'account') { void open(cashRecordPath('accounts', id)); return }
     if (action === 'entry' || action === 'transfer') { void open(cashRecordPath('transactions', id)); return }
