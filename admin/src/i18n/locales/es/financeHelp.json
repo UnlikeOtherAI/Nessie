@@ -87,8 +87,9 @@
     "download": "Guarda el archivo original.",
     "priceBasis": "Elige «{{inclusive}}» si el precio unitario impreso incluye IVA o «{{exclusive}}» si el precio es antes del IVA. Indica «{{rate}}» cuando sea necesario.",
     "category": "Si la sugerencia encaja, selecciona el botón «Usar» con el nombre de la categoría. Para elegirla manualmente, abre «{{choose}}» o «{{another}}» y selecciona «{{save}}». La categoría confirmada se aplica al registrar o vincular el gasto.",
-    "categoryRetry": "Si no hay una sugerencia adecuada, usa «{{choose}}» para elegir manualmente. Si el equipo no tiene categorías de gastos, abre «{{add}}» para crear una en «{{preferences}}».",
-    "categoryWhere": "Abre el recibo guardado en «{{receipts}}». Revisa la sugerencia o selecciona la categoría manualmente en «{{category}}» y usa «{{save}}» para confirmar la elección manual.",
+    "categorySuggest": "Cuando está disponible, esta opción lee el original guardado y sugiere una categoría para que la confirmes. Usa «{{choose}}» para elegirla tú.",
+    "categoryRetry": "Si el modelo del equipo no puede leer la imagen o no hay una sugerencia útil, abre «{{choose}}», selecciona una categoría y elige «{{save}}». Si el equipo no tiene categorías de gastos, abre «{{add}}» para crear una en «{{preferences}}».",
+    "categoryWhere": "Abre el recibo guardado en «{{receipts}}». En «{{category}}», usa «{{suggest}}» si está disponible, o elige una categoría y confírmala con «{{save}}».",
     "categoryChange": "Elige una nueva categoría y selecciona «{{save}}». Si el gasto está dividido entre varias categorías, abre su transacción y usa «{{edit}}»."
   },
   "suppliers": {
