@@ -57,7 +57,7 @@ export async function checkFinanceCashRecoveryPolicy(
 }
 
 export const checkPolicyBatch = async (
-  prisma: PrismaClient,
+  prisma: Pick<PrismaClient, '$queryRaw'>,
   actorContext: AuthorizedActionContext,
   checks: PolicyCheck[],
 ): Promise<PolicyDecision[]> => {
