@@ -95,6 +95,9 @@
         "industries": {
           "label": "行业",
           "summary": "密室逃脱、餐厅、建筑师、建筑商、啤酒厂等。"
+        },
+        "teamFinance": {
+          "label": "团队财务"
         }
       }
     },
@@ -150,7 +153,8 @@
       "support": "客户支持",
       "sharedDocuments": "共享文档",
       "employees": "数字员工",
-      "industries": "行业"
+      "industries": "行业",
+      "teamFinance": "团队财务"
     },
     "documentation": {
       "title": "文档"

@@ -1,0 +1,28 @@
+{
+  "intro": "Bir müşteri faturanın bir kısmını öder, ardından siz bir alacak dekontu düzenlersiniz. Hatırlatma göndermeden önce hâlâ ne kadarı ödenmemiş? Ödemeyi, alacak dekontunu ve kalan bakiyeyi görmek için faturayı Finans’ta açın.",
+  "rollout": "Finans sınırlı kullanıma sunuluyor. Erişiminiz varsa ekibinizi seçin ve Finans’ı açın. Bu ekipteki hangi kayıtları görebileceğiniz ve değiştirebileceğiniz izinleriniz tarafından belirlenir.",
+  "example": {
+    "title": "Örnek bir fatura deneyin",
+    "invoice": "Fatura tutarı",
+    "entries": "Bakiyeye dahil et",
+    "payment": "Alınan ödeme",
+    "credit": "Alacak dekontu",
+    "balance": "Kalan alacak"
+  },
+  "receipts": {
+    "title": "Bir giderin arkasındaki fişi bulun",
+    "text": "Bir meslektaşınız zaten bir tren ücreti kaydetti. Fişi bu gidere bağlayın; özgün dosya kayıtla birlikte kalır. Aynı dosya tekrar yüklenirse, kaydedilmiş kopyayı açabilirler. Taksitle ödenen bir tedarikçi faturası için faturayı açarak her ödemeyi ve kalan tutarı görün."
+  },
+  "bank": {
+    "title": "Defterleri banka ekstresiyle karşılaştırarak kapatın",
+    "text": "Bankanın CSV dosyasını içe aktarın ve satırlarını nakit hesabınızdaki işlemlerle eşleştirin. Bakiyeler tutar ve tüm satırlar hesaba katıldığında ekstreyi kapatabilirsiniz. Daha sonra bir düzeltme gelirse, gerekçesiyle birlikte yeniden açın. Önceki kapanış geçmişte kalır."
+  },
+  "schedules": {
+    "title": "Gelecek ayın kirasını ne zaman kaydedeceğinize karar verin",
+    "text": "Bir plan, kirayı vade tarihinde gözden geçirilmek üzere öne çıkarır. Hesap bakiyesi değişmeden önce ekipten biri kaydı kontrol edip onaylar. Dönem hazır olduğunda muhasebeciniz için tarihli bir rapor kaydedin. Raporu tekrar indirdiğinizde rakamlar aynı kalır."
+  },
+  "start": {
+    "text": "Finans sayfasındaki bir görev için Nessie Asistanına nasıl yapılacağını sorabilirsiniz. <guide>ekip Finans rehberi</guide> fişleri, hesapları, mutabakatı ve planları adım adım anlatır.",
+    "cta": "Finans erişimi hakkında sor"
+  }
+}
