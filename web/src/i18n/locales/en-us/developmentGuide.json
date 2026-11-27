@@ -1,15 +1,15 @@
 {
   "purpose": {
     "title": "What it is for",
-    "text": "Software work in Nessie runs on computers you connect. An agent — usually one you call CTO — writes and organizes tickets on a project board, picks them up when you assign them, and does the work on one of your computers with Claude Code, Codex or another program installed there. You watch every coding session as it happens and answer what it asks, from your browser or your phone."
+    "text": "Software work in Nessie runs on computers you connect. An agent you give the CTO role can organise tickets on a project board, pick up assigned work and start a coding assistant on a computer it can use. Open a reported session from your browser or phone to follow the work and answer requests you have permission to handle."
   },
   "where": {
     "title": "Where to find it",
     "items": [
       "<strong>The CTO agent:</strong> open it from <strong>Agents</strong>, or talk to it in a project channel it is in.",
       "<strong>Ticket workflows:</strong> open the project’s board, then <strong>Configure → Board settings… → Set up with Project Manager</strong>.",
-      "<strong>Coding sessions:</strong> <strong>Dev</strong>, below Projects in the sidebar. The same session page opens from <strong>Admin › Computers</strong> → a computer → <strong>Sessions</strong> → <strong>Watch</strong>.",
-      "<strong>Start a Codex session yourself:</strong> <strong>Dev</strong> → a computer under <strong>Computers</strong> → <strong>New session</strong>. Only the person who connected the computer sees it.",
+      "<strong>Coding sessions:</strong> <strong>Admin → Computers</strong> → choose the computer → <strong>Sessions</strong> → open the session.",
+      "<strong>Start a Codex session yourself:</strong> if you see <strong>Dev</strong> in the main sidebar, choose your computer under <strong>Computers</strong> and press <strong>New session</strong>. This action is for the person who connected the computer.",
       "<strong>Who may use a computer:</strong> <strong>Admin › Computers</strong> → the computer → <strong>Agents</strong> and <strong>People</strong>. A project lists its computers under <strong>Settings › Computers</strong>."
     ]
   },
@@ -21,6 +21,11 @@
       "In Nessie Computer on that computer, open <strong>Access</strong> and add the project’s folder under <strong>Folders</strong>. Claude Code, Codex and T3 Code may run straight away; any other program asks you on the computer first.",
       "Have a project with a board for the work. Any member of the project can change its board settings."
     ]
+  },
+  "repositories": {
+    "title": "Use a Git repository",
+    "checkout": "Clone the repository on the computer where the coding assistant will run. In Nessie Computer, open <strong>Access → Folders</strong> and add the checkout or a folder that contains it. If the task involves pushing a branch or opening a pull request, check that the computer account can use the Git remote and that its GitHub account has the required repository access.",
+    "issues": "To bring GitHub issues into a Nessie board, connect the repository under <strong>Board settings… → Connected sources</strong>. Choose <strong>Read only</strong> to follow issues or <strong>Read & write</strong> to send supported changes back. <boardSources>Connect GitHub to a board</boardSources> explains account setup and permissions."
   },
   "cto": {
     "title": "Set up the CTO agent",
@@ -40,36 +45,36 @@
       "Open the board, then <strong>Configure → Board settings…</strong>, and press <strong>Set up with Project Manager</strong>.",
       "Tell Project Manager what should happen — for example, “When a ticket is assigned to CTO, build it on a computer, open a pull request and move the ticket to Review.” It sets up the workflow and reads it back to you.",
       "Assign a ticket to the CTO, or move it into a column the workflow picks up from. Work starts there and then: the column shows <strong>Agent workflow: CTO</strong>, and the ticket shows the agent, its state and when it started.",
-      "The agent opens a coding session on one of the computers it may use. It appears in <strong>Dev</strong> straight away."
+      "When the agent opens a coding session, look for it under <strong>Admin → Computers</strong> → the computer → <strong>Sessions</strong>."
     ],
     "rules": "New work starts only when a person assigns a ticket or moves it into a pickup column. Tickets an agent creates or moves itself do not start work, so a plan the CTO writes waits for you. Moving the ticket into Done — or the end column the workflow names — ends the work. You can also set a workflow up from the agent’s page: <strong>Schedule → Add a trigger yourself → Ticket change</strong>.",
-    "computers": "Every run is offered each available computer the agent may use. If none is online, the agent can pick another or check back later, as its workflow says. In your own conversation with the CTO, you can also just ask it to do something on one of its computers; no ticket is needed."
+    "computers": "For a specific machine or checkout, name both in the ticket or in your conversation with the CTO. Choose a computer that is online, is available to the agent and has the checkout in its allowed folders. If it is offline, wait for it to reconnect or use another computer with access to the same repository."
   },
   "dev": {
-    "title": "Watch and answer in Dev",
-    "intro": "<strong>Dev</strong> lists the coding work on every computer you can reach: work agents started, and work you started yourself. Open a session to see its conversation and, for a plain command window, its live screen.",
-    "first": "Until a computer is connected, Dev shows one screen that says so, with a button to <strong>Admin › Computers</strong>. That is where you install Nessie Computer and add your machine.",
-    "sections": "The list has four parts. <strong>Computers</strong> shows each machine and how much of your work is on it; open one for its readings and, on your own computers, the Claude Code and Codex limits. <strong>Active sessions</strong> is what is running, with anything that needs you first. <strong>Idle sessions</strong> and <strong>Finished sessions</strong> start folded.",
-    "rollout": "Dev is reaching teams in stages. If you do not see it in your sidebar yet, open <strong>Admin › Computers</strong>, pick the computer, then <strong>Sessions → Watch</strong>: it is the same page, with the same buttons."
+    "title": "Find a session and see its results",
+    "intro": "In <strong>Admin → Computers</strong>, open <strong>Computer sessions</strong> to look across computers, or choose a computer and open its <strong>Sessions</strong> tab. Open your own session or one shared with you to read its messages and reported tool results, or see the live screen for a terminal session.",
+    "first": "If you have access to the <strong>Dev</strong> preview, you can also find sessions there. To narrow the list to one machine, select it under <strong>Computers</strong> and open <strong>Computer sessions</strong>.",
+    "sections": "Use <strong>All</strong> to see reported sessions by source, or select <strong>Codex</strong> or <strong>Claude</strong> to narrow the list. Use <strong>Load more sessions</strong> if it appears. Older conversations may be missing if the computer has yet to report them.",
+    "rollout": "If <strong>T3</strong> says history is unavailable, Nessie has no authorized T3 history to show you there. Switch to <strong>All</strong> to see other reported sessions."
   },
   "start": {
     "title": "Start a Codex session yourself",
-    "intro": "You don’t need a ticket to put Codex to work. The person who connected a computer can start a Codex session on it from Dev, and your Personal Assistant starts it for you.",
+    "intro": "If you have the Dev preview, you can start Codex on a computer you connected. Your Personal Assistant sends the start request to that computer.",
     "steps": [
-      "Open <strong>Dev</strong>, then the computer under <strong>Computers</strong>.",
+      "Open <strong>Dev</strong> and choose the machine with the checkout under <strong>Computers</strong>.",
       "Press <strong>New session</strong> at the top of the page.",
       "Pick a <strong>Folder</strong> — the folders you added in Nessie Computer’s <strong>Access</strong> — and, if the work is deeper inside it, a <strong>Subfolder</strong> such as <code>apps/web</code>.",
       "Describe the task under <strong>What should Codex do?</strong> and press <strong>Start</strong>.",
       "The dialog shows <strong>Starting Codex on …</strong>, then opens the session. Send follow-ups, press <strong>Interrupt</strong> to stop a turn, and <strong>Close</strong> to end it, as with any session."
     ],
-    "assistant": "Your request appears in your Personal Assistant’s conversation as your own message, and the assistant replies there. The assistant needs an available model before it can start Codex; if its selected local host is offline, open the assistant’s Settings → Model to repair that connection. If it needs your approval first, the dialog says so and links to the conversation. If Codex didn’t start, the dialog says why, and the assistant explains in the conversation.",
-    "before": "Your Personal Assistant needs to be allowed on the computer: on the computer’s page, open <strong>Agents</strong> and switch it on. If <strong>New session</strong> is missing, the page says why instead — for example, the computer is offline or paused, or Codex isn’t set up on it. For an older computer, open Admin → Computers and use Confirm it’s mine if prompted. This enables new coding sessions without granting access to retained history."
+    "assistant": "Choose the Personal Assistant’s model under its <strong>Settings → Model</strong>. If that model runs on a local host, check that the host is online. The start dialog uses Codex on the selected computer. If the start needs approval or Nessie cannot tell whether Codex started, select <strong>Open the conversation</strong> and check the assistant’s reply before starting again.",
+    "before": "Allow your Personal Assistant on the computer under <strong>Agents</strong>. If <strong>New session</strong> is unavailable, follow the message on the computer’s page. Bring an offline computer back online, resume a paused computer in Nessie Computer, or add an allowed folder if it is missing. If the start request failed to reach Nessie and the dialog offers <strong>Try again</strong>, use it to retry the same request."
   },
   "answer": {
     "title": "Answer what a session asks",
     "intro": "Coding assistants stop to ask before they run a command, change files, use a tool, need an answer or need a key. Each question is a card at the end of the session’s conversation.",
     "steps": [
-      "Open the session from <strong>Active sessions</strong>. Its row says <strong>Needs approval</strong>, <strong>Has a question</strong> or <strong>Asks for a secret</strong>.",
+      "Open the session marked <strong>Needs approval</strong>, <strong>Has a question</strong> or <strong>Asks for a secret</strong>.",
       "Read the card: the exact command and folder, the files with <strong>Show the changes</strong>, or the question.",
       "Press one of the buttons the assistant offers. The card says when the computer has accepted your answer.",
       "To steer instead, type in the message field and press <strong>Send</strong>. While an approval waits, the button reads <strong>Decline and send</strong>: it declines the request and gives the assistant your message as its next instruction."
@@ -153,7 +158,7 @@
   },
   "existing": {
     "title": "Claude Code and Codex sessions already on your computer",
-    "text": "Nessie also finds the Claude Code and Codex conversations you started yourself on a connected computer. They show in Dev marked <strong>started outside Nessie</strong>, usually under Idle, because the computer cannot always tell whether they are working. Agents with access to that computer can read them and send them a message.",
+    "text": "When a connected computer reports a Claude Code or Codex conversation you started there, look for it under that computer’s <strong>Sessions</strong>. Nessie marks it <strong>started outside Nessie</strong>. It may show as idle when the computer cannot tell whether the assistant is working.",
     "switch": "The switch is on the computer: in Nessie Computer, <strong>Access → Coding assistants → Let agents read and message your Claude Code and Codex conversations</strong>. Turning it off leaves the conversations running.",
     "send": "Sending to them is experimental: <strong>Queue for Codex</strong> adds your message to the Codex queue, and <strong>Send to Claude</strong> reaches a Claude Code session set up to receive messages from Nessie. Nessie cannot confirm when either reads it. A request waiting in such a program is answered in that program."
   },
@@ -166,7 +171,7 @@
       "On <strong>Agents</strong>, switch on each agent that may use it."
     ],
     "who": "People who can use a computer can start any agent allowed on it, for their own work. An <strong>Admin</strong> also manages its agents, sharing and lifecycle. Sharing with the team or a project also lets the team’s administrators manage it. Using a computer does not open anyone else’s conversations on it.",
-    "drive": "Every session on a computer runs as the person who connected it. That person answers its requests, sends it input and closes it. People a session is shared with can read the conversation and the cards, without buttons."
+    "drive": "If the session header offers <strong>Share</strong>, open it, enter the viewer’s email and choose <strong>Add viewer</strong>. The viewer can open the session from <strong>Computer sessions</strong> or from its link. Viewers can follow the output and requests. The person controlling the session sends input and answers requests."
   },
   "pause": {
     "title": "Pause or turn off a computer",
@@ -200,7 +205,7 @@
       "<strong>The rules live on the computer.</strong> Folders, programs, websites and local apps are set in Nessie Computer and nowhere else. Nessie decides which people and agents in the team may use the computer.",
       "<strong>Terminals are watched, not typed into.</strong> A plain command window shows its live screen in Nessie; nobody can type into it from Nessie.",
       "<strong>Each team stands alone.</strong> A computer connected to one team never appears in another, even for the same person.",
-      "<strong>Watching does not start anything.</strong> Opening a session only reads it. Only the person who connected the computer can press <strong>Close</strong>."
+      "<strong>Watching does not start anything.</strong> Open the session to check its status. If the computer is not answering, wait for it to reconnect before sending input. Use <strong>Close</strong> if the session offers it and you want to end the session."
     ],
     "more": "For how Nessie Computer keeps a machine safe, see <computers>Nessie Computer</computers>. To install it, see <setup>Set up Nessie Computer</setup>. For the bigger picture, read <article>Software development with Nessie</article>."
   },

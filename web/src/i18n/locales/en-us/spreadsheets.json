@@ -25,7 +25,8 @@
         "Read the note when the import finishes: <strong>Imported with nothing dropped.</strong>, or a list of anything this version cannot carry."
       ],
       "after": [
-        "Old .xls files cannot be imported. Open them in Excel, save them as .xlsx and upload that."
+        "Old .xls files cannot be imported. Open them in Excel, save them as .xlsx and upload that.",
+        "To use the spreadsheet as a list with typed columns, choose <strong>Make a table from this</strong>. <tables>Import it into Tables</tables> to work with a separate copy of its last saved version."
       ]
     },
     "edit": {
@@ -41,7 +42,8 @@
     "together": {
       "title": "Work in it together",
       "text": [
-        "Everyone with the spreadsheet open sees each other’s changes as they happen, and sees who is in it at the top. If your connection drops, you can keep typing: your edits wait and are sent when you are back online."
+        "Everyone with the spreadsheet open sees each other’s changes as they happen, and sees who is in it at the top. If your connection drops, you can keep typing. Nessie sends your queued edits when you are back online.",
+        "If someone moves or deletes rows while an edit is waiting, Nessie tries to apply it in the right place. If it reports that an edit could not be re-applied, check the affected rows before entering it again."
       ]
     },
     "versions": {
@@ -63,7 +65,8 @@
         "Press <strong>Download</strong>."
       ],
       "after": [
-        "Rows a filter hides stay hidden in the file, but the filter itself is not saved."
+        "In the Excel workbook, rows hidden by a filter stay hidden. The workbook does not retain the filter rules.",
+        "In the installed phone app, follow the <downloads>same save steps as for other Docs downloads</downloads>."
       ]
     },
     "agents": {
