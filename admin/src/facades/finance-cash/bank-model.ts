@@ -1,4 +1,4 @@
-import type { FinanceCashPage, FinanceCashRow, FinanceCashStatementProposalReview,
+import type { FinanceCashBankMatchHistory, FinanceCashPage, FinanceCashRow, FinanceCashStatementProposalReview,
   FinanceCashStatementReview } from '@nessie/schemas/finance-cash'
 import { FINANCE_CURRENCY_PRECISION, type FinanceCurrency } from '@nessie/schemas/finance-money'
 import type { FinanceFactGroup, FinanceFormField, FinanceFormModel, FinanceTableModel, FinanceWorkspaceModel } from '../../lib/interface/catalogue.generated'
@@ -55,17 +55,31 @@ export function bankWorkspaceModel(
   }
 }
 
+const bankMinorUnits = (currency: FinanceCurrency, amount: string) => {
+  const [whole = '0', fraction = ''] = amount.replace('-', '').split('.')
+  const units = BigInt(whole + fraction.padEnd(FINANCE_CURRENCY_PRECISION[currency], '0'))
+  return amount.startsWith('-') ? -units : units
+}
+
 /** The exact decimal sum of saved cash amounts, in the currency's own precision. */
 export function bankSum(currency: FinanceCurrency, amounts: readonly string[]): string {
   const precision = FINANCE_CURRENCY_PRECISION[currency]
-  const total = amounts.reduce((sum, amount) => {
-    const [whole = '0', fraction = ''] = amount.replace('-', '').split('.')
-    const units = BigInt(whole + fraction.padEnd(precision, '0'))
-    return amount.startsWith('-') ? sum - units : sum + units
-  }, 0n)
+  const total = amounts.reduce((sum, amount) => sum + bankMinorUnits(currency, amount), 0n)
   const digits = (total < 0n ? -total : total).toString().padStart(precision + 1, '0')
   const point = digits.length - precision
   return (total < 0n ? '-' : '') + digits.slice(0, point) + (precision ? '.' + digits.slice(point) : '')
+}
+
+type BankMatchEntry = FinanceCashBankMatchHistory['rows'][number]['entries'][number]
+
+/** Comparisons use the same date and amount order for both saved selections. */
+export function orderBankMatchEntries(entries: readonly BankMatchEntry[]): BankMatchEntry[] {
+  return entries.map(entry => ({
+    entry, magnitude: bankMinorUnits(entry.currency, entry.amount.replace('-', '')),
+  })).sort((a, b) => a.entry.date.localeCompare(b.entry.date) || a.entry.currency.localeCompare(b.entry.currency)
+    || (a.magnitude === b.magnitude ? 0 : a.magnitude > b.magnitude ? -1 : 1)
+    || a.entry.description.localeCompare(b.entry.description) || a.entry.id.localeCompare(b.entry.id))
+    .map(({ entry }) => entry)
 }
 
 export const bankCandidateTitle = (row: FinanceCashRow) =>
