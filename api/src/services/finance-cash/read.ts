@@ -27,9 +27,11 @@ export async function cashRows(db: Db, bookId: string, q: FinanceCashQuery): Pro
       ...(text && { OR: [{ label: text }, { receiptNumber: text }, { supplier: { name: text } }] }) }
     const items = await db.financeCashReceipt.findMany({ where, ...page, orderBy: [{ issuedOn: 'desc' }, { id: 'asc' }],
       select: { id: true, label: true, issuedOn: true, amount: true, currency: true, filename: true, voidedAt: true,
-        supplier: { select: { name: true } }, entries: { select: { id: true }, take: 1 } } })
+        supplier: { select: { name: true } }, entries: { select: { id: true }, take: 1 },
+        payableBill: { select: { id: true, supplierId: true } } } })
     return { total: await db.financeCashReceipt.count({ where }), rows: items.map(r => ({ id: r.id, title: r.label,
       date: dayString(r.issuedOn), filename: r.filename, reference: r.supplier?.name, matched: r.entries.length > 0,
+      payableBill: r.payableBill ?? undefined,
       receiptStatus: r.voidedAt ? 'voided' : r.entries.length ? 'posted' : 'unposted',
       ...amountWithCurrency(r.currency, r.amount) })) }
   }

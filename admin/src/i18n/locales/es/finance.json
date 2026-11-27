@@ -1509,7 +1509,13 @@
     "openMovement": "Abrir el movimiento de tesorería",
     "source": "Justificante original",
     "openBill": "Abrir la factura de proveedor",
+    "voidBill": "Anular factura de proveedor",
+    "voidReason": "Motivo de la anulación",
+    "voidHelp": "Al anular la factura, su importe deja de estar pendiente. La factura, el justificante y el historial se conservan.",
+    "reverseCredit": "Revertir abono de proveedor",
     "kind": {
+      "credit_reversal": "Reversión de abono de proveedor",
+      "void": "Factura anulada",
       "credit": "Abono del proveedor",
       "payment": "Pago",
       "reversal": "Reversión del pago"
