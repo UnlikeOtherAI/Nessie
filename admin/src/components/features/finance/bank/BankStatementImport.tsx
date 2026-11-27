@@ -52,7 +52,9 @@ export function BankStatementImport({ binding, canUse, onOpen }: {
   }
   const result = binding?.reconcile ? reviewed?.result : undefined
   const newRows = result?.rows.filter(row => !row.duplicate).length ?? 0
-  const canImport = reviewed && result && result.issues.length === 0 && newRows > 0 && !result.existingId
+  // A header without lines records a quiet period; lines that are all saved already add nothing to import.
+  const canImport = reviewed && result && result.issues.length === 0 && !result.existingId
+    && (newRows > 0 || result.rows.length === 0)
   return <>
     <form hidden={!binding?.reconcile} aria-busy={busy || mutation.busy} onSubmit={event => { void review(event) }}>
       <fieldset disabled={busy || mutation.busy} className="grid min-w-0 gap-4">
@@ -93,7 +95,8 @@ export function BankStatementImport({ binding, canUse, onOpen }: {
         {result.issues.map((issue, index) => <li key={index}>{issue.row
           ? t('bank.rowIssue', { row: issue.row, message: t('bank.issue.' + issue.code) })
           : t('bank.issue.' + issue.code)}</li>)}
-      </ul> : !newRows ? <p role="status">{t('bank.noNewRows')}</p> : null}
+      </ul> : !result.rows.length ? <p role="status">{t('bank.emptyStatement')}</p>
+        : !newRows ? <p role="status">{t('bank.noNewRows')}</p> : null}
       {result.rows.length > 0 ? <>
         <FinanceDataTable model={bankReviewModel(result.rows.slice((page - 1) * FINANCE_CASH_PAGE_SIZE,
           page * FINANCE_CASH_PAGE_SIZE), result.currency, i18n.language, t)} />

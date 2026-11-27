@@ -25,7 +25,7 @@ export function useCashPage(
         (filters.accountId && result.selectedEntry.accountId !== filters.accountId)
         : filters.accountId && result.selectedAccount?.id !== filters.accountId))) throw new Error('Cash book scope mismatch')
     return result
-  }, enabled)
+  }, enabled, { renewInPlace: true })
 }
 
 /** A lost response can be retried after reload. Only the command digest and an opaque key live on the device. */
@@ -46,7 +46,8 @@ export async function submitCashOperation(api: ApiClient, path: string, operatio
     if (!saved.success && !writeStored(slot, key)) throw new Error('storage')
     const result = FinanceCashResultSchema.parse(await api.post(path, { key, command }))
     if (result.key !== key) throw new Error('unavailable')
-    if (!canUse()) throw new Error('unavailable')
+    // The write is saved. Page reads renew and retire while it is in flight; only a team change
+    // (checked by runInAdmittedTeamContent) discards the receipt.
     removeStored(slot)
     return result
   })
@@ -69,7 +70,8 @@ export async function reviewBankStatement(api: ApiClient, input: FinanceCashStat
   return runInAdmittedTeamContent(scope, async () => {
     if (!canUse()) throw new Error('unavailable')
     const result = FinanceCashStatementReviewSchema.parse(await api.post('/api/finance/cash/statements/review', input))
-    if (!canUse() || result.organizationId !== binding.organizationId || result.teamId !== binding.teamId
+    // The review answers the person's own file; a page read renewing meanwhile does not discard it.
+    if (result.organizationId !== binding.organizationId || result.teamId !== binding.teamId
       || result.accountId !== input.accountId)
       throw new Error('unavailable')
     return result

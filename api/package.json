@@ -263,7 +263,7 @@
     "test:finance-clients": "node --test --test-concurrency=1 --import tsx \"test/finance-clients*.test.ts\" test/comms-crm-records-create-admission.test.ts",
     "test:finance-schedule": "node --test --test-concurrency=1 --import tsx test/finance-schedule.test.ts test/finance-schedule-time.test.ts",
     "test:finance-drafts": "node --test --test-concurrency=1 --import tsx \"test/finance-drafts*.test.ts\" test/finance-draft-evidence-db.test.ts",
-    "test:finance-cash": "node --test --test-concurrency=1 --import tsx test/finance-cash.test.ts test/finance-cash-receipts.test.ts test/finance-reporting.test.ts test/finance-cash-classification.test.ts test/finance-cash-reports.test.ts test/finance-payables.test.ts",
+    "test:finance-cash": "node --test --test-concurrency=1 --import tsx test/finance-cash.test.ts test/finance-cash-bank-groups.test.ts test/finance-cash-receipts.test.ts test/finance-reporting.test.ts test/finance-cash-classification.test.ts test/finance-cash-reports.test.ts test/finance-payables.test.ts",
     "test:finance-forecast-admission": "node --test --test-concurrency=1 --import tsx test/finance-forecast-admission.test.ts",
     "test:finance-records": "node --test --test-concurrency=1 --import tsx test/finance-records.test.ts",
     "test:finance-books": "node --test --test-concurrency=1 --import tsx \"test/finance-books*.test.ts\"",

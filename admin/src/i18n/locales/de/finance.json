@@ -90,6 +90,7 @@
     "receivedAmount": "Empfangener Betrag",
     "feeAmount": "Umbuchungsgebühr",
     "openTransferFee": "Umbuchungsgebühr öffnen",
+    "openFeeTransfer": "Umbuchung öffnen",
     "category": "Kategorie",
     "receivedAmountHelp": "Geben Sie den tatsächlich auf dem Zielkonto eingegangenen Betrag ein.",
     "reverseFeeHelp": "Dabei wird auch eine bereits gebuchte Umbuchungsgebühr storniert.",
@@ -1456,14 +1457,15 @@
     "issue": {
       "header": "Verwenden Sie reference, date, description und amount als Spaltenüberschriften.",
       "syntax": "Die CSV konnte nicht gelesen werden. Prüfen Sie die Kodierung und Anführungszeichen.",
-      "empty": "Die CSV muss mindestens eine Auszugszeile enthalten.",
       "rowLimit": "Teilen Sie die CSV in Dateien mit höchstens 1.000 Zeilen auf.",
       "rowFields": "Geben Sie Referenz und Beschreibung an und prüfen Sie die Anzahl der Spalten.",
       "rowDate": "Geben Sie ein Datum im offenen Kontozeitraum bis zum Stichtag des Auszugs ein.",
       "rowAmount": "Geben Sie einen Betrag ungleich null mit Vorzeichen und den Nachkommastellen der Kontowährung ein.",
       "referenceConflict": "Diese Referenz kennzeichnet bereits eine Zeile mit anderen Angaben.",
       "endDate": "Prüfen Sie, ob der Auszug in einem offenen Abgleichszeitraum endet.",
-      "closingAmount": "Geben Sie den Saldo mit den Nachkommastellen der Kontowährung ein."
+      "closingAmount": "Geben Sie den Saldo mit den Nachkommastellen der Kontowährung ein.",
+      "samePeriod": "Für dieses Konto gibt es bereits einen Auszug mit diesem Enddatum. Prüfen Sie ihn unter Auszüge.",
+      "emptyBalance": "Ohne Auszugszeilen muss der Endsaldo dem Endsaldo des vorherigen Auszugs entsprechen, beim ersten Auszug dem Anfangssaldo."
     },
     "saveImport": "Kontoauszug importieren",
     "missing": "Dieser Eintrag ist im ausgewählten Team nicht verfügbar.",
@@ -1471,7 +1473,7 @@
     "viewTransaction": "Buchung anzeigen",
     "viewTransactionList": "Buchungen öffnen",
     "lockedLine": "Öffnen Sie den Auszug erneut, um die Zuordnung zu ändern.",
-    "candidateHelp": "Angezeigt werden nur nicht zugeordnete Buchungen dieses Kontos mit gleichem Betrag und Vorzeichen.",
+    "candidateHelp": "Nicht zugeordnete Buchungen dieses Kontos mit demselben Betrag und Vorzeichen. Um mehrere Buchungen zuzuordnen, die zusammen diese Zeile ergeben, kombinieren Sie sie.",
     "findTransaction": "Buchung suchen",
     "position": "Saldo prüfen",
     "history": "Auszugsverlauf",
@@ -1496,7 +1498,14 @@
       "correct": "Ändern Sie den Stichtag oder den Endsaldo laut Bank. Die Original-CSV bleibt verfügbar."
     },
     "help": "Importieren Sie einen Auszug für ein Konto dieses Teams. Ordnen Sie jeder Zeile eine Buchung zu. Schließen Sie den Auszug ab, sobald sein Endsaldo mit dem Kassenbuch übereinstimmt.",
-    "reopened": "Erneut geöffnet"
+    "reopened": "Erneut geöffnet",
+    "combine": "Buchungen kombinieren",
+    "combineHelp": "Wählen Sie nicht zugeordnete Buchungen dieses Kontos, deren Beträge mit Vorzeichen zusammen genau diese Zeile ergeben, etwa eine Umbuchung und ihre Gebühr.",
+    "exactOnly": "Exakte Beträge anzeigen",
+    "selectedTotal": "{{selected}} von {{amount}} ausgewählt",
+    "matchSelected": "Ausgewählte Buchungen zuordnen",
+    "viewNamedTransaction": "Buchung {{name}} anzeigen",
+    "emptyStatement": "Diese Datei enthält keine Auszugszeilen. Importieren Sie sie, um einen Auszug ohne Kontobewegungen zu erfassen."
   },
   "payables": {
     "actions": "Aktionen",

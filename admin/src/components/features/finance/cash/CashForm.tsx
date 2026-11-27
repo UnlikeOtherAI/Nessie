@@ -97,7 +97,6 @@ export function CashForm({ action, selection, receipt, template, preferredCurren
     <form onSubmit={e => { void submit(e) }} data-nessie-private>
       <fieldset disabled={busy} className="grid min-w-0 gap-4">
         {model.fields.map(f => f.control === 'record' ? <CashRecordPicker key={f.id === 'destination' ? f.id + (account?.id ?? '') : f.id} field={f}
-          accountId={f.id === 'entry' ? selection?.accountId : undefined}
           currency={action === 'postReceipt' ? receipt?.money.currency : undefined}
           selectedOption={f.id === 'supplier' ? receiptSupplier ?? option(supplier)
             : f.id === 'account' ? option(account) : f.id === 'destination' ? option(destination) : undefined}

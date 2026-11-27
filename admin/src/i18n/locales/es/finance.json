@@ -90,6 +90,7 @@
     "receivedAmount": "Importe recibido",
     "feeAmount": "Comisión de transferencia",
     "openTransferFee": "Abrir comisión de transferencia",
+    "openFeeTransfer": "Abrir la transferencia",
     "category": "Categoría",
     "receivedAmountHelp": "Introduce el importe real recibido en la cuenta de destino.",
     "reverseFeeHelp": "Esto también revierte cualquier comisión de transferencia registrada.",
@@ -1456,14 +1457,15 @@
     "issue": {
       "header": "Usa reference, date, description y amount como encabezados.",
       "syntax": "No se pudo leer el CSV. Comprueba la codificación y las comillas.",
-      "empty": "El CSV debe contener al menos una línea del extracto.",
       "rowLimit": "Divide el CSV en archivos de hasta 1.000 filas.",
       "rowFields": "Indica una referencia y una descripción y comprueba el número de columnas.",
       "rowDate": "Usa una fecha del periodo abierto de la cuenta que no sea posterior al cierre del extracto.",
       "rowAmount": "Introduce un importe con signo distinto de cero y con los decimales de la moneda de la cuenta.",
       "referenceConflict": "Esta referencia ya identifica una línea con otros datos.",
       "endDate": "Comprueba que el extracto termine en un periodo abierto a conciliación para esta cuenta.",
-      "closingAmount": "Introduce el saldo con los decimales de la moneda de la cuenta."
+      "closingAmount": "Introduce el saldo con los decimales de la moneda de la cuenta.",
+      "samePeriod": "Ya hay un extracto de esta cuenta que termina en esta fecha. Revísalo en Extractos.",
+      "emptyBalance": "Sin líneas, el saldo final debe coincidir con el saldo final del extracto anterior o, en el primero, con el saldo inicial."
     },
     "saveImport": "Importar extracto",
     "missing": "Este registro no está disponible en el equipo seleccionado.",
@@ -1471,7 +1473,7 @@
     "viewTransaction": "Ver transacción",
     "viewTransactionList": "Abrir Transacciones",
     "lockedLine": "Reabre el extracto antes de cambiar la conciliación.",
-    "candidateHelp": "Solo se muestran las transacciones sin conciliar de esta cuenta con el mismo importe y signo.",
+    "candidateHelp": "Movimientos sin conciliar de esta cuenta con el mismo importe y signo. Para conciliar varios que juntos sumen esta línea, combina movimientos.",
     "findTransaction": "Buscar una transacción",
     "position": "Comprobación del saldo",
     "history": "Historial del extracto",
@@ -1496,7 +1498,14 @@
       "correct": "Actualiza la fecha de cierre o el saldo final del banco. El CSV original sigue disponible."
     },
     "help": "Importa un extracto para una cuenta de este equipo. Concilia cada línea con una transacción registrada y cierra el extracto cuando su saldo final coincida con el libro de caja.",
-    "reopened": "Reabierto"
+    "reopened": "Reabierto",
+    "combine": "Combinar movimientos",
+    "combineHelp": "Selecciona movimientos sin conciliar de esta cuenta cuyos importes con signo sumen exactamente esta línea, por ejemplo una transferencia y su comisión.",
+    "exactOnly": "Mostrar importes exactos",
+    "selectedTotal": "Seleccionado {{selected}} de {{amount}}",
+    "matchSelected": "Conciliar movimientos seleccionados",
+    "viewNamedTransaction": "Ver el movimiento {{name}}",
+    "emptyStatement": "Este archivo no tiene líneas de extracto. Impórtalo para registrar un extracto sin movimientos bancarios."
   },
   "payables": {
     "actions": "Acciones",

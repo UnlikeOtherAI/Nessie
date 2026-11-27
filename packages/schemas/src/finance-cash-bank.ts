@@ -6,6 +6,8 @@ const id = z.string().uuid()
 const label = z.string().trim().min(1).max(240)
 export const FINANCE_STATEMENT_MAX_BYTES = 512 * 1024
 export const FINANCE_STATEMENT_MAX_ROWS = 1000
+/** The recorded movements one bank line may combine. */
+export const FINANCE_STATEMENT_MATCH_LIMIT = 20
 export const FinanceCashStatementLineSchema = z.object({
   externalId: label, date, description: label, amount: FinanceAmountSchema,
 }).strict()
@@ -16,8 +18,8 @@ export const FinanceCashStatementInputSchema = z.object({
 }).strict()
 export type FinanceCashStatementInput = z.infer<typeof FinanceCashStatementInputSchema>
 export const FinanceCashStatementIssueSchema = z.enum([
-  'header', 'syntax', 'empty', 'rowLimit', 'rowFields', 'rowDate', 'rowAmount',
-  'referenceConflict', 'endDate', 'closingAmount',
+  'header', 'syntax', 'rowLimit', 'rowFields', 'rowDate', 'rowAmount',
+  'referenceConflict', 'endDate', 'closingAmount', 'samePeriod', 'emptyBalance',
 ])
 export const FinanceCashStatementReviewSchema = z.object({
   organizationId: id, teamId: id, accountId: id, currency: FinanceCurrencySchema,

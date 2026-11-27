@@ -1,4 +1,5 @@
 import type { FinanceCashPage, FinanceCashRow, FinanceCashStatementReview } from '@nessie/schemas/finance-cash'
+import { FINANCE_CURRENCY_PRECISION, type FinanceCurrency } from '@nessie/schemas/finance-money'
 import type { FinanceFactGroup, FinanceFormField, FinanceFormModel, FinanceTableModel, FinanceWorkspaceModel } from '../../lib/interface/catalogue.generated'
 import { formatNativeSummaryAmount } from '../finance-native-summary/presentation'
 
@@ -42,6 +43,19 @@ export function bankWorkspaceModel(
         openLabel: isStatement ? t('bank.openStatement', { date: row.date ? bankDate(row.date, locale) : '' }) : row.title,
       }))),
   }
+}
+
+/** The exact decimal sum of saved cash amounts, in the currency's own precision. */
+export function bankSum(currency: FinanceCurrency, amounts: readonly string[]): string {
+  const precision = FINANCE_CURRENCY_PRECISION[currency]
+  const total = amounts.reduce((sum, amount) => {
+    const [whole = '0', fraction = ''] = amount.replace('-', '').split('.')
+    const units = BigInt(whole + fraction.padEnd(precision, '0'))
+    return amount.startsWith('-') ? sum - units : sum + units
+  }, 0n)
+  const digits = (total < 0n ? -total : total).toString().padStart(precision + 1, '0')
+  const point = digits.length - precision
+  return (total < 0n ? '-' : '') + digits.slice(0, point) + (precision ? '.' + digits.slice(point) : '')
 }
 
 export function bankCandidatesModel(rows: FinanceCashRow[], locale: string, t: BankText): FinanceTableModel {

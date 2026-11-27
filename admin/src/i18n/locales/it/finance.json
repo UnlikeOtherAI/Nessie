@@ -90,6 +90,7 @@
     "receivedAmount": "Importo ricevuto",
     "feeAmount": "Commissione di trasferimento",
     "openTransferFee": "Apri commissione di trasferimento",
+    "openFeeTransfer": "Apri il trasferimento",
     "category": "Categoria",
     "receivedAmountHelp": "Inserisci l’importo effettivamente ricevuto sul conto di destinazione.",
     "reverseFeeHelp": "Vengono stornate anche le eventuali commissioni di trasferimento registrate.",
@@ -1456,14 +1457,15 @@
     "issue": {
       "header": "Usa reference, date, description e amount come intestazioni.",
       "syntax": "Impossibile leggere il CSV. Controlla la codifica e le virgolette.",
-      "empty": "Il CSV deve contenere almeno una riga dell’estratto conto.",
       "rowLimit": "Dividi il CSV in file con un massimo di 1.000 righe.",
       "rowFields": "Inserisci un riferimento e una descrizione e verifica il numero di colonne.",
       "rowDate": "Usa una data nel periodo aperto del conto e non successiva alla chiusura dell’estratto conto.",
       "rowAmount": "Inserisci un importo con segno diverso da zero e con i decimali della valuta del conto.",
       "referenceConflict": "Questo riferimento identifica già una riga con dati diversi.",
       "endDate": "Controlla che l’estratto conto termini in un periodo aperto alla riconciliazione.",
-      "closingAmount": "Inserisci il saldo con i decimali della valuta del conto."
+      "closingAmount": "Inserisci il saldo con i decimali della valuta del conto.",
+      "samePeriod": "Esiste già un estratto di questo conto che termina in questa data. Controllalo in Estratti.",
+      "emptyBalance": "Senza righe, il saldo finale deve coincidere con quello dell’estratto precedente o, per il primo estratto, con il saldo iniziale."
     },
     "saveImport": "Importa estratto conto",
     "missing": "Questo dato non è disponibile nel team selezionato.",
@@ -1471,7 +1473,7 @@
     "viewTransaction": "Vedi movimento",
     "viewTransactionList": "Apri Movimenti",
     "lockedLine": "Riapri l’estratto conto prima di cambiare l’abbinamento.",
-    "candidateHelp": "Vedi solo i movimenti da riconciliare del conto con lo stesso importo e segno.",
+    "candidateHelp": "Movimenti non abbinati di questo conto con lo stesso importo e segno. Per abbinarne diversi che insieme corrispondono a questa riga, combina i movimenti.",
     "findTransaction": "Cerca un movimento",
     "position": "Verifica del saldo",
     "history": "Cronologia dell’estratto conto",
@@ -1496,7 +1498,14 @@
       "correct": "Aggiorna la data di chiusura o il saldo finale della banca. Il CSV originale resta disponibile."
     },
     "help": "Importa un estratto conto per un conto di questo team. Riconcilia ogni riga con un movimento registrato e chiudi l’estratto conto quando il saldo finale coincide con il registro di cassa.",
-    "reopened": "Riaperto"
+    "reopened": "Riaperto",
+    "combine": "Combina movimenti",
+    "combineHelp": "Seleziona movimenti non abbinati di questo conto i cui importi con segno sommano esattamente a questa riga, per esempio un trasferimento e la sua commissione.",
+    "exactOnly": "Mostra importi esatti",
+    "selectedTotal": "Selezionati {{selected}} su {{amount}}",
+    "matchSelected": "Abbina i movimenti selezionati",
+    "viewNamedTransaction": "Visualizza il movimento {{name}}",
+    "emptyStatement": "Questo file non contiene righe di estratto conto. Importalo per registrare un estratto senza movimenti bancari."
   },
   "payables": {
     "actions": "Azioni",
