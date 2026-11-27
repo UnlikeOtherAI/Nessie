@@ -1,5 +1,5 @@
 {
-  "intro": "Dina inställningar rymmer det som bara är ditt: hur du visas, vad ditt team ser av din kalender, kontona du anslutit och nycklarna du sparat. Ingen annan kan ändra dem åt dig.",
+  "intro": "Öppna Dina inställningar för att ändra din profil, ordna appen och välja hur Nessie meddelar dig.",
   "sections": {
     "where": {
       "title": "Var du hittar det",
@@ -9,8 +9,51 @@
       "items": [
         "<strong>Profil</strong> — hur du visas.",
         "<strong>Anslutna konton</strong> → <strong>E-post</strong> — dina e-post- och kalenderkonton, och vad ditt team ser av din kalender.",
-        "<strong>Aviseringar</strong> — vad som når din klocka och dina enheter.",
+        "<strong>Utseende</strong> — färger, navigation, textstorlek och andra visningsinställningar.",
+        "<strong>Aviseringar</strong> — vilka aviseringar som levereras och när.",
         "<strong>Säkerhet</strong> → <strong>Åtkomstnycklar</strong> — nycklar och inloggningar som sparats för integrationer."
+      ]
+    },
+    "appearance": {
+      "title": "Ändra hur Nessie ser ut",
+      "items": [
+        "Öppna <strong>Dina inställningar</strong> → <strong>Utseende</strong> → <strong>Färger</strong> för att välja ett <strong>Tema</strong> för kontot.",
+        "Under <strong>Stilar</strong> väljer du <strong>Textstorlek</strong> eller <strong>Navigationstil</strong>. <strong>Klassisk</strong> listar en agents konversationer bredvid chatten. <strong>Träd</strong> listar dem under agenten i vänstermenyn och öppnar dokument som ett träd.",
+        "Där appen stöder det ändrar du <strong>Appikon</strong> under <strong>Stilar</strong>."
+      ],
+      "after": [
+        "<strong>Agentporträtt</strong> visar teamets porträttinställningar. Organisationsägare och administratörer kan ändra dem för teamet."
+      ]
+    },
+    "navigation": {
+      "title": "Ändra ordning på navigationen och lägg till projektgenvägar",
+      "steps": [
+        "Öppna <strong>Dina inställningar</strong> → <strong>Utseende</strong> → <strong>Avsnitt</strong>.",
+        "Dra ett avsnitt för att flytta det eller använd dess kontroller för att flytta upp och ner.",
+        "Tryck på <strong>Lägg till projekt</strong>, välj ett projekt och tryck på <strong>Lägg till genväg</strong> för att lägga det i navigationen. Använd borttagningskontrollen bredvid genvägen när du inte längre behöver den."
+      ],
+      "after": [
+        "Din ordning och dina genvägar sparas för detta team och följer dig mellan enheter."
+      ]
+    },
+    "notifications": {
+      "title": "Välj vilka aviseringar som når dig",
+      "text": [
+        "Öppna <strong>Dina inställningar</strong> → <strong>Aviseringar</strong>. Samma kontroller finns under <strong>Profil</strong>. Ändringar sparas medan du gör dem."
+      ],
+      "items": [
+        "Under <strong>Push</strong> använder du <strong>Push aktiverat</strong> för att styra leveransen. Under <strong>Meddela mig om</strong> väljer du önskade typer, till exempel <strong>Kanalmeddelanden</strong> eller <strong>Omnämnanden</strong>. Stäng av <strong>Visa meddelandetext</strong> för att hålla meddelandetext borta från pushaviseringar.",
+        "Slå på <strong>Vilotider</strong> och välj <strong>Start</strong>, <strong>Slut</strong> och <strong>Tidszon</strong> för att tysta leveransen enligt ett schema.",
+        "Om du vill pausa på alla dina Nessie-enheter använder du <strong>Fokusläge</strong> → <strong>Pausa distraktioner</strong>. Det pausar pushaviseringar, appmärken och markeringar för olästa tills du stänger av det.",
+        "I en webbläsare som stöds aktiverar du <strong>Webbläsaraviseringar</strong> och tillåter aviseringar när webbläsaren frågar. Om du tidigare blockerade dem ändrar du behörigheten i webbläsarens inställningar."
+      ]
+    },
+    "muteConversation": {
+      "title": "Tysta eller slå på ljudet för en konversation",
+      "steps": [
+        "Öppna konversationen och gå till <strong>Detaljer</strong> → <strong>Aviseringar</strong>.",
+        "Slå på <strong>Tysta den här konversationen</strong>.",
+        "Om du vill ångra det återvänder du till konversationens inställningar eller öppnar <strong>Dina inställningar</strong> → <strong>Aviseringar</strong> → <strong>Tystade konversationer</strong> och trycker på <strong>Slå på ljud</strong> bredvid den."
       ]
     },
     "appear": {
@@ -32,7 +75,8 @@
         "Under <strong>Anslutna konton</strong> → <strong>E-post</strong> bestämmer <strong>Vad ditt team ser av din kalender</strong> hur mycket av din anslutna kalender dina kolleger kan se. Valet sparas när du trycker och gäller varje team i organisationen."
       ],
       "items": [
-        "<strong>Allt</strong> — varje händelses titel, tid och plats. Händelser du markerat som privata visas bara som upptagen.",
+        "<strong>Rubriker, platser och gäster</strong> — händelsedetaljer, inklusive gäster.",
+        "<strong>Rubriker och platser</strong> — händelsedetaljer utan gästlistan. Händelser som du markerat som privata visas bara som upptagen.",
         "<strong>Bara upptagen</strong> — när du är upptagen, och inget om vad det är. Här börjar alla.",
         "<strong>Inget</strong> — inget av din kalender."
       ],

@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Vad det är till för",
     "text": [
-      "CRM är ditt teams register över de personer och företag ni arbetar med: deras uppgifter, deras livscykelsteg, de konversationer ni haft och vad ni lovat att göra härnäst. Alla som skriver till en kanal blir en kontakt, så posten fylls på av sig själv när kunder skriver. Agenter läser och uppdaterar samma poster, som personen de arbetar för."
+      "CRM är ditt teams register över personerna och företagen ni arbetar med. Det innehåller deras uppgifter, livscykelsteg, konversationer och uppföljningar. Personer som skriver till anslutna kanaler blir kontakter. Du kan länka en kontakt till en befintlig person eller skapa en person från kontakten."
     ]
   },
   "where": {
@@ -23,7 +23,7 @@
   "add": {
     "title": "Lägg till kontakter",
     "text": [
-      "Personer som skriver till en av dina kanaler läggs till av sig själva. För att lägga till resten trycker du på <strong>+</strong> bredvid <strong>Kontakter</strong> och väljer <strong>Lägg till kontakter</strong>."
+      "Personer som skriver till en ansluten kanal visas som kontakter. Om du vill lägga till personer själv trycker du på <strong>+</strong> bredvid <strong>Kontakter</strong> och väljer <strong>Lägg till kontakter</strong>."
     ],
     "steps": [
       "Under <strong>Hur</strong> väljer du <strong>För hand</strong>, <strong>Importera</strong> eller <strong>Klistra in text</strong>.",
@@ -48,7 +48,7 @@
     "title": "Arbeta med en persons post",
     "text": [
       "Öppna någon från <strong>Personer</strong>. <strong>Översikt</strong> visar vem de är, deras uppföljningar, den senaste anteckningen och deras relationer. <strong>Tidslinje</strong> är historiken: tryck på <strong>Lägg till anteckning</strong>, eller <strong>Logga kontakt</strong> för ett samtal, möte eller e-post. <strong>Konversationer</strong> listar varje konversation med dem över kanalerna, och <strong>Detaljer</strong> innehåller deras fält.",
-      "Tryck på <strong>Lägg till uppföljning</strong> för något att göra senare; den visas under <strong>Clients</strong> › <strong>Uppgifter</strong>. För att få veta när en post ändras, tryck på ögonknappen och välj <strong>Bevaka ändringar</strong>: säg vilka ändringar som räknas, och om du vill få ett meddelande eller att en agent ska berättas."
+      "Tryck på <strong>Lägg till uppföljning</strong> för något som ska göras senare. Det visas i <strong>Klienter</strong> › <strong>Uppgifter</strong>."
     ],
     "figure": {
       "alt": "En persons post i CRM, med deras uppgifter, livscykelsteg, uppföljningar och senaste anteckning.",
@@ -68,7 +68,7 @@
     "title": "Håll posterna ordnade",
     "items": [
       "<strong>Ännu inte i ditt CRM</strong> listar personer som skrev till dig men som saknar en post. Tryck på <strong>Koppla</strong> för att fästa dem vid rätt person, eller <strong>Skapa person</strong>.",
-      "Öppna <strong>Förslag på sammanslagning</strong> under <strong>Kontakter</strong>, eller använd kortet på <strong>Instrumentpanelen</strong>. Varje rad jämför en kontakt med en annan kontakt eller en CRM-post. Deras bilder står på var sin sida om de centrala pilarna, med tydligt mellanrum och text som sträcker sig utåt. Skälet, till exempel samma telefon, e-post eller namn, hjälper dig att avgöra om de stämmer överens. <strong>Slå samman</strong> öppnar en granskning där du väljer vilken kontakt som ska behållas; <strong>Ångra sammanslagning</strong> ångrar en sammanslagning. <strong>Koppla</strong> öppnar kontakten så att du kan välja dess CRM-post. Avfärda-knappen tar bort ett förslag från den öppna listan.",
+      "Öppna <strong>Förslag på sammanslagning</strong> under <strong>Kontakter</strong> eller använd kortet på <strong>Instrumentpanel</strong>. Kontrollera varför posterna matchades, till exempel ett gemensamt telefonnummer, en e-postadress eller ett namn. <strong>Slå samman</strong> öppnar en granskning där du väljer vilken kontakt som ska behållas. <strong>Dela upp</strong> ångrar en sammanslagning. <strong>Länka</strong> öppnar kontakten så att du kan välja dess CRM-post. Avvisa ett förslag för att ta bort det från den öppna listan.",
       "När en kund nämner en ny uppgift i ett meddelande — en ny kollega, ett telefonnummer — erbjuder ett block <strong>Hittat i detta meddelande</strong> att lägga till den. Tryck på <strong>Lägg till</strong>, eller avfärda den.",
       "<strong>Fält</strong>, överst under Personer och Företag, låter en ägare eller administratör i teamet lägga till egna fält, till exempel ett medlemsnummer eller ett kontraktsdatum.",
       "Öppna en person eller ett företag och välj <strong>Ta bort</strong> bland sidåtgärderna (under <strong>Mer</strong> på smala skärmar). Bekräfta för att ta bort den från aktiva vyer utan att radera den. Relationsregler kan blockera borttagning eller också ta bort relaterade poster och kopplingar. Anteckningar är egna poster: använd <strong>Öppna post</strong> på en tidslinjepost för att ta bort den separat.",
@@ -115,8 +115,39 @@
     "items": [
       "Listor och kontakter hör till det valda teamet. Ett annat team i din organisation ser dem inte.",
       "Att slå samman kontakter kräver en chef för varje kanal som kontakterna kom in på.",
-      "En import skickar aldrig något meddelande till någon. Marknadsföring når personer först när deras samtycke bekräftats på deras post.",
-      "En postbevakning använder ditt teams krediter för att kontrollera ändringar när de kommer in."
+      "En import skickar aldrig något meddelande till någon. Marknadsföring når personer först när deras samtycke bekräftats på deras post."
+    ]
+  },
+  "watch": {
+    "title": "Bevaka ändringar i en CRM-post",
+    "steps": [
+      "Öppna posten, välj ögonknappen och välj sedan <strong>Bevaka ändringar</strong>.",
+      "Beskriv de ändringar som är viktiga under <strong>Vad letar du efter?</strong>.",
+      "Under <strong>Vem ska få veta?</strong> väljer du <strong>Meddela mig</strong> för ett meddelande i din konversation med den personliga assistenten, eller <strong>Meddela en agent</strong> och väljer agenten.",
+      "Välj <strong>Börja bevaka</strong>. Bevakningen kontrollerar nya ändringar från och med då och använder teamets poäng när ändringar kommer."
+    ],
+    "after": [
+      "Använd <strong>Pausa bevakning</strong> för att pausa kontroller och <strong>Återuppta bevakning</strong> för att starta igen. Ändringar som görs under pausen hoppas över.",
+      "Om du ser <strong>Bevakning försöker igen</strong> kontrollerar Nessie automatiskt igen. Om din åtkomst behöver förnyas loggar du in igen, öppnar posten och väljer <strong>Spara och återuppta</strong>. Om den valda agenten inte är tillgänglig väljer du en annan agent eller byter till <strong>Meddela mig</strong>.",
+      "Om någon sparade nyare inställningar medan du redigerade väljer du <strong>Läs in senaste inställningarna</strong>. Det ersätter dina osparade ändringar."
+    ]
+  },
+  "affiliations": {
+    "title": "Registrera någons roll på ett företag",
+    "text": [
+      "Använd en anknytning för att registrera en roll, jobbtitel eller datum. En person kan ha flera positioner, även på samma företag. Den här guiden gäller när CRM har en posttyp för anknytningar konfigurerad."
+    ],
+    "steps": [
+      "Öppna ett företag från <strong>Klienter</strong> › <strong>Företag</strong> › <strong>Alla</strong>, öppna sedan <strong>Personer</strong> och välj <strong>Lägg till anknytning</strong>.",
+      "Under <strong>Person</strong> väljer du <strong>Välj en post</strong> och väljer personen. <strong>Namn</strong> börjar med personens namn. Redigera det om du vill ha en annan etikett för positionen.",
+      "Fyll i positionsuppgifterna, till exempel <strong>Roll</strong>, <strong>Jobbtitel</strong> och <strong>Startdatum</strong>, och välj sedan <strong>Lägg till anknytning</strong>.",
+      "Om du vill granska någons positioner öppnar du personens post och går till <strong>Anknytningar</strong>. När positionen upphör öppnar du den, anger <strong>Slutdatum</strong> och väljer <strong>Avsluta anknytning</strong>. Slutdatumet måste vara samma som eller senare än startdatumet."
+    ]
+  },
+  "createRecovery": {
+    "title": "Återställ en avbruten postskapning",
+    "text": [
+      "Om en dialog för att skapa en post säger att begäran väntar på ett resultat använder du <strong>Försök igen</strong> i dialogen. Nessie kontrollerar samma begäran och håller uppgifterna låsta tills resultatet är känt. Vänta på det ursprungliga resultatet innan du startar en ny post."
     ]
   }
 }
