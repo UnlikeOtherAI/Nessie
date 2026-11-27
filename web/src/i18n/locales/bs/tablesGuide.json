@@ -33,12 +33,22 @@
         "Otvorite <strong>Tabele podataka</strong> u Dokumentima i pritisnite <strong>Uvezi</strong>, ili upotrijebite <strong>Napravi tabelu od ovoga</strong> na datoteci u Dokumentima.",
         "Pod <strong>Gdje je spisak?</strong> izaberite <strong>Otpremi datoteku</strong> za CSV ili Excel datoteku, ili <strong>Izaberi iz Dokumenata</strong>. Za Excel datoteku s više listova izaberite jedan pod <strong>Koji list?</strong>.",
         "Pod <strong>Provjerite kolone</strong> pogledajte svaku kolonu: da li se uključuje, njen naziv i tip, sa tri primjera vrijednosti. Nessie predlaže tip prema vrijednostima i objašnjava zašto, na primjer „Sve vrijednosti su datumi, pa se mogu sortirati po datumu.“ Ispravite ono što nije tačno. <strong>Uključi sve</strong>, <strong>Ne uključuj nijednu</strong> i <strong>Pronađi kolonu</strong> pomažu kod širokih datoteka. Ako datoteka nema red sa zaglavljima, isključite <strong>Prvi red sadrži zaglavlja</strong>. Prvi red se tada uvozi kao red, a kolone se zovu Kolona 1, Kolona 2 i tako dalje dok ih ne preimenujete.",
-        "Upišite <strong>Naziv tabele</strong>, izaberite ko može da je vidi i mijenja, i pritisnite <strong>Uvezi</strong>.",
+        "Unesite <strong>Naziv tabele</strong>, izaberite ko je može vidjeti i mijenjati, pa pritisnite dugme <strong>Uvezi</strong> koje prikazuje broj redova. Prije uvoza iz ograničenog dokumenta provjerite publiku tabele.",
         "Možete napustiti stranicu dok je uvoz u toku. Ako izgubite pristup timu, uvoz se zaustavlja. Već uvezeni redovi ostaju u tabeli."
       ],
       "after": [
-        "Kada završi, Nessie kaže koliko je redova uvezeno. Redovi čija vrijednost ne odgovara svojoj koloni se preskaču: <strong>Pogledaj zašto</strong> navodi svaki s razlogom, a <strong>Preuzmi preskočene redove</strong> daje ih kao datoteku za ispravku.",
-        "Da dodate redove postojećoj tabeli, otvorite je i izaberite <strong>Uvezi redove</strong> iz menija <strong>Više</strong>. Svaka kolona datoteke povezuje se s kolonom tabele ili se postavlja na <strong>Ne uvozi</strong> ili <strong>Nova kolona</strong>."
+        "Kada se uvoz završi, provjerite koliko je redova uvezeno ili preskočeno, pa izaberite <strong>Otvori tabelu</strong>."
+      ]
+    },
+    "retryImport": {
+      "title": "Ispravite i ponovo uvezite preskočene redove",
+      "steps": [
+        "U rezultatu uvoza izaberite <strong>Vidi zašto</strong> da provjerite koje vrijednosti nisu odgovarale kolonama. <strong>Preuzmi preskočene redove</strong> daje prijavljene greške kao CSV.",
+        "Ispravite preskočene zapise u izvoru. Sačuvajte datoteku koja sadrži samo te zapise i naslove kolona. Redovi koji su već uvezeni ostaju u tabeli.",
+        "Otvorite tabelu i izaberite <strong>Više</strong> → <strong>Uvezi redove</strong>. Provjerite u koju kolonu tabele ulazi svaka izvorna kolona. Izaberite <strong>Ne uvozi</strong> da izostavite kolonu ili <strong>Nova kolona</strong> da dodate jednu."
+      ],
+      "after": [
+        "Ako rezultat prikazuje samo prve preskočene redove, koristite izvornu datoteku da provjerite dodatne greške prije ponovnog pokušaja."
       ]
     },
     "edit": {

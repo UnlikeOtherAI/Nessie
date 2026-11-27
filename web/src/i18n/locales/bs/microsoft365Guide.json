@@ -30,7 +30,7 @@
       "Prijavite se kod Microsofta i prihvatite. Vraćate se u Nessie, a vaš nalog je naveden pod <strong>Nalozi</strong>."
     ],
     "after": [
-      "Da kasnije dodate dozvolu, otvorite nalog i pored nje odaberite <strong>Dodijeli</strong>. <strong>Blokiraj</strong> je isključuje u Nessieju."
+      "Da kasnije promijenite pristup, otvorite <strong>Dozvole</strong> naloga. Izaberite <strong>Odobri</strong> da zatražite dozvolu od Microsofta ili <strong>Blokiraj</strong> da je isključite u Nessieju."
     ]
   },
   "products": {
@@ -77,6 +77,16 @@
       "Datoteke se čitaju, ne kopiraju se u Nessie, a datoteka veća od 20 MB se ne čita.",
       "Agenti mijenjaju samo radne knjige u vašem OneDriveu. Radne knjige u SharePointu mogu se čitati, ali ne i mijenjati.",
       "Nessie čita vašu poštu u Outlooku, ali je nikad ne šalje, ne premješta niti briše."
+    ]
+  },
+  "recovery": {
+    "title": "Vratite pristup ili promijenite Microsoft naloge",
+    "items": [
+      "Ako vaš nalog kaže <strong>Potrebna je ponovna autorizacija</strong>, otvorite ga iz <strong>Vaše postavke › Povezani nalozi</strong>. Pod <strong>Status i podaci</strong> izaberite <strong>Ponovo se prijavite u Microsoft</strong> i koristite isti nalog.",
+      "Ako dozvola kaže <strong>Potrebno je odobrenje administratora</strong>, zamolite Microsoft 365 administratora da odobri Nessie za vašu organizaciju. Zatim se vratite u <strong>Dozvole</strong> i ponovo je zatražite.",
+      "Dozvole označene kao <strong>Blokirano ovdje</strong> ostaju blokirane nakon druge prijave u Microsoft. Izaberite <strong>Odblokiraj</strong> da agentima ponovo omogućite njihovu upotrebu.",
+      "Da povežete drugi nalog, otvorite <strong>Aplikacije › Microsoft 365</strong> i izaberite <strong>Prijavite se drugim Microsoft nalogom</strong>.",
+      "Da uklonite vezu, otvorite nalog iz <strong>Vaše postavke › Povezani nalozi</strong> i izaberite <strong>Prekini vezu</strong> pod <strong>Status i podaci</strong>. Da biste opozvali Nessiejevu dozvolu i kod Microsofta, uklonite Nessie iz svog Microsoft naloga."
     ]
   }
 }

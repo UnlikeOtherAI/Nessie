@@ -19,7 +19,7 @@
     "title": "Prije nego što počnete",
     "items": [
       "Sanduče tima s kojeg se šalje, povezano pod <strong>Admin</strong> › <strong>Adrese e-pošte</strong>. Odgovori se vraćaju na njega.",
-      "Spisak kontakata. Pogledajte <lists>Kontakti i CRM</lists>.",
+      "Spisak kontakata u odabranom timu. Pogledajte <lists>Kontakti i CRM</lists>. Provjerite da možete čitati primaoce i slati iz sandučića prije zakazivanja kampanje.",
       "Vaša poštanska adresa pod <strong>Newsletter</strong> › <strong>Postavke</strong> › <strong>Slanje</strong>. Štampa se u podnožju svakog e-maila."
     ]
   },
@@ -135,6 +135,17 @@
       "Pritisnite <strong>Izaberi sliku</strong> na svakom bloku koji ima sliku. <strong>Vaše slike</strong> prikazuje fasciklu sa slikama tima, gdje <strong>Otpremi</strong> dodaje novu. <strong>Nessie slike</strong> su slike iz fundusa koje možete koristiti, grupisane po <strong>Grani</strong>."
     ]
   },
+  "resume": {
+    "title": "Nastavite pauziranu kampanju",
+    "steps": [
+      "Otvorite kampanju pod <strong>Bilten</strong> › <strong>Kampanje</strong>. Ako je pružalac zatražio pauzu, izvještaj pokazuje kada će Nessie pokušati ponovo. Ako sandučić treba ponovno povezivanje, provjerite ga pod <strong>Admin</strong> › <strong>Adrese e-pošte</strong>.",
+      "Ako izvještaj kaže da izvorna dozvola za slanje više nije dostupna, pritisnite <strong>Nastavi</strong>. Trebate pristup preostalim primaocima i dozvolu za slanje iz izvornog sandučića.",
+      "Provjerite e-poštu, pošiljaoca i preostali broj primalaca u <strong>Nastavi slanje</strong>, zatim pritisnite <strong>Potvrdi i nastavi</strong>. Ako pregled istekne, ponovo potvrdite. Ako provjera pristupa ne uspije, po potrebi se ponovo prijavite, provjerite svoj pristup spisku i sandučiću te pokušajte ponovo."
+    ],
+    "after": [
+      "Kampanja se nastavlja istom e-poštom. E-poruke koje su već poslane ili čija je isporuka nepoznata izuzimaju se iz ponovnog pokušaja."
+    ]
+  },
   "report": {
     "title": "Pogledajte kako je kampanja prošla",
     "text": [
@@ -162,6 +173,17 @@
     ],
     "after": [
       "Svaka prijava se potvrđuje e-poštom prije nego što se računa, pa nikog ne dodaje neko drugi koji upiše njegovu adresu. Kartica <strong>Prijave</strong> prikazuje svaku, označava jednokratne ili sumnjive, i može ponovo poslati potvrdu."
+    ]
+  },
+  "subscriberAlerts": {
+    "title": "Dobijajte upozorenja o novim pretplatnicima",
+    "steps": [
+      "Otvorite <strong>Klijenti</strong> › <strong>Bilten</strong> › <strong>Postavke</strong> i pronađite <strong>Upozorenja o novim pretplatnicima</strong>.",
+      "Pod <strong>Obavijesti me putem</strong> izaberite <strong>Poruka u Nessieju</strong>, <strong>E-pošta</strong> ili <strong>Ne obavještavaj me</strong>. Ovo je vaša postavka za odabrani tim. Upozorenja broje ljude nakon što potvrde adresu.",
+      "Upotrijebite <strong>Koliko često</strong> da izaberete pojedinačna upozorenja ili sažetak. Za poruku u Nessieju upotrijebite <strong>Poruka od</strong> da izaberete Personalnog asistenta ili drugog agenta s kojim možete razgovarati u ovom timu."
+    ],
+    "after": [
+      "Ako odabrani agent postane nedostupan, izaberite dostupnog agenta da nastavite poruke. Upozorenja e-poštom čekaju povezani timski sandučić i automatski se nastavljaju kada jedan bude dostupan."
     ]
   },
   "contact": {
@@ -193,7 +215,7 @@
       },
       {
         "term": "Pauzirano",
-        "meaning": "Vaš pružalac e-pošte je tražio pauzu, ili sanduče nije moguće dostići. Stranica kaže kad nastavlja."
+        "meaning": "Izvještaj navodi razlog i prikazuje ili vrijeme ponovnog pokušaja ili radnju koju trebate poduzeti."
       },
       {
         "term": "Izostavljeno",
