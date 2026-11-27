@@ -1,0 +1,28 @@
+{
+  "intro": "Stranka plača del računa, nato izdate dobropis. Preden pošljete opomnik, koliko je še neplačanega? Odprite račun v Financah in si oglejte plačilo, dobropis in preostanek, ki ostane.",
+  "rollout": "Finance so v omejenem uvajanju. Če imate dostop, izberite svojo ekipo in odprite Finance. Vaše pravice določajo, katere zapise te ekipe lahko vidite in spreminjate.",
+  "example": {
+    "title": "Preizkusite primer računa",
+    "invoice": "Znesek računa",
+    "entries": "Vključi v stanje",
+    "payment": "Prejeto plačilo",
+    "credit": "Dobropis",
+    "balance": "Še dolguje"
+  },
+  "receipts": {
+    "title": "Poiščite potrdilo za strošek",
+    "text": "Sodelavec je že vnesel vozovnico za vlak. Povežite potrdilo s tem stroškom, izvirna datoteka pa ostane pri vnosu. Če nekdo znova naloži isto datoteko, lahko odpre shranjeno kopijo. Za račun dobavitelja, plačan v obrokih, odprite račun in si oglejte vsako plačilo ter znesek, ki še ostaja za plačilo."
+  },
+  "bank": {
+    "title": "Zaključite knjige z bančnim izpiskom",
+    "text": "Uvozite CSV datoteko banke in ujemajte njene vrstice s transakcijami na svojem denarnem računu. Ko se stanji ujemata in so vrstice obračunane, lahko izpisek zaključite. Če pozneje pride popravek, ga znova odprite z razlogom. Prejšnje zaključevanje ostane v zgodovini."
+  },
+  "schedules": {
+    "title": "Odločite se, kdaj vnesti najemnino za naslednji mesec",
+    "text": "Razpored najemnino na datum zapadlosti prikaže v pregled. Nekdo iz ekipe vnos preveri in potrdi, preden se spremeni stanje računa. Ko je obdobje pripravljeno, shranite datirano poročilo za svojega računovodjo. Številke ostanejo enake, ko ga znova prenesete."
+  },
+  "start": {
+    "text": "Z vsake strani Financ lahko vprašate Nessie Assistant, kako opraviti nalogo. <guide>Vodnik za finance ekipe</guide> opisuje potrdila, konte, uskladitev in razporede.",
+    "cta": "Vprašajte o dostopu do Financ"
+  }
+}
