@@ -1,5 +1,5 @@
 {
-  "intro": "Ljudi prikazuju ko je u timu u kojem radite. Odatle pozivate nove osobe i pratite pozivnice koje još čekaju. Vlasnici i administratori organizacije ovde takođe upravljaju svim osobama u organizaciji.",
+  "intro": "Prijavite se u svoj tim, prihvatite pozivnicu ili pređite u drugi tim kojem imate pristup. Otvorite Osobe da biste videli ko je u trenutačnom timu i, ako njime upravljate, dodijelili ili uklonili pristup.",
   "figures": {
     "calendar": {
       "alt": "Stranica Kalendar sa jednim redom po osobi: zauzeti blokovi, šrafirano vreme odsustva i van radnog vremena, tri reda koji objašnjavaju zašto se kalendar ne prikazuje i zeleni slobodni blok u prvom redu.",
@@ -11,6 +11,39 @@
     }
   },
   "sections": {
+    "signIn": {
+      "title": "Prijavite se u svoj tim",
+      "steps": [
+        "Otvorite adresu tima koju vam je dala vaša organizacija. Ako ste pozvani e-poštam, počnite poveznicom iz te poruke.",
+        "Kada se prikaže, pritisnite <strong>Uđi</strong> i slijedite korake prijave. Ako vaša organizacija nudi zasebnu mogućnost prijave, koristite nju.",
+        "Ako se od vas zatraži odabir tima, izaberite onaj koji želite otvoriti. Ako vaš uređaj nudi <strong>Nastavi u pregledniku</strong>, dovršite prijavu ondje."
+      ],
+      "after": [
+        "Ako ne možete otvoriti tim, proverite jeste li upotrijebili račun koji vaša organizacija očekuje. Ako i dalje ne možete ući, zamolite administratora tima da provjeri vaš pristup."
+      ]
+    },
+    "switchTeams": {
+      "title": "Promijenite tim ili račun",
+      "steps": [
+        "Otvorite naziv ili sliku trenutačnog tima da biste otvorili <strong>Timove</strong>.",
+        "Izaberite željeni tim. Birač može sadržavati timove drugih računa koji su već prijavljeni na ovom uređaju.",
+        "Da biste se prijavili drugim računom, otvorite izbornik računa i izaberite <strong>Dodaj drugi račun</strong>."
+      ],
+      "after": [
+        "Ako Nessie zatraži dodatnu provjeru pri promjeni, ponovo se prijavite za taj tim. Nakon promjene proverite naziv tima prije otvaranja odjeljka Osobe ili dijeljenja rada."
+      ]
+    },
+    "acceptInvitation": {
+      "title": "Prihvatite pozivnicu",
+      "steps": [
+        "Otvorite poruku s pozivnicom i slijedite njezinu poveznicu. Prijavite se adresom e-pošte na koju ste primili pozivnicu.",
+        "Ako ste već prijavljeni tim računom, možete otvoriti i <strong>Timovi</strong> → <strong>Pozivnice</strong> te pritisnuti <strong>Prihvati</strong> pored tima.",
+        "Provjerite naziv tima kada ga Nessie otvori."
+      ],
+      "after": [
+        "Ako pozivnica više nije valjana, zamolite osobu koja vas je pozvala da provjeri <strong>Pozivnice na čekanju</strong> ili pošalje novu pozivnicu."
+      ]
+    },
     "where": {
       "title": "Gde to pronaći",
       "items": [
@@ -28,7 +61,7 @@
       ],
       "steps": [
         "Pritisnite osobu da je otvorite.",
-        "Promenite joj <strong>Ulogu</strong> ili pritisnite <strong>Ukloni iz tima</strong>. Ona napušta samo ovaj tim; ostali njeni timovi nisu pogođeni."
+        "Izaberite <strong>Ulogu</strong> da biste je odmah spremili ili pritisnite <strong>Ukloni iz tima</strong> i potvrdite. Uklanjanje se odnosi samo na ovaj tim."
       ],
       "after": [
         "Ove kontrole vidite samo kada smete da menjate članove tima."
@@ -39,11 +72,25 @@
       "steps": [
         "Pritisnite <strong>Pozovi ljude</strong>.",
         "Izaberite <strong>Iz vaše organizacije</strong> i pretražite ime ili izaberite <strong>Pozovi e-poštom</strong> i unesite adresu.",
-        "Izaberite osobu ili pritisnite <strong>Pošalji pozivnicu</strong>. Neko ko je već u vašoj organizaciji odmah se pridružuje timu. Nova osoba dobija e-poruku sa vezom za pridruživanje."
+        "Izaberite postojećeg člana da biste ga dodali u ovaj tim ili pritisnite <strong>Pošalji pozivnicu</strong> da biste novoj osobi e-poštam poslali poveznicu za pridruživanje."
       ],
       "after": [
-        "Pozivnica ostaje na <strong>Pozivnice na čekanju</strong> dok je neko ne prihvati. Otvorite je tamo da biste pritisnuli <strong>Pošalji ponovo</strong> ili <strong>Otkaži pozivnicu</strong>.",
-        "Novoj osobi treba plaćeno mesto. Pogledajte <billing>Mesta i pozivnice</billing>."
+        "Otvorite pozivnicu u odeljku <strong>Pozivnice na čekanju</strong> da biste provjerili njezin tim i datum isteka, kada je prikazan. Ako upravljate tom pozivnicom, pritisnite <strong>Pošalji ponovo</strong> ili <strong>Otkaži pozivnicu</strong>.",
+        "Ako Nessie zatraži plaćanje ili kaže da nema dostupnih mesta, pogledajte <billing>Mjesta i pozivnice</billing>."
+      ]
+    },
+    "automaticAccess": {
+      "title": "Omogućite ljudima automatski pristup timu",
+      "text": [
+        "Ako se pod <strong>Administrator</strong> → <strong>Osobe</strong> pojavi <strong>Automatski pristup timu nakon prijave</strong>, proverenom domenom poslovne e-pošte možete dodati osobe u timove kada se prijave."
+      ],
+      "steps": [
+        "Kao administrator organizacije pritisnite <strong>Dodaj domenu</strong> i unesite domenu kojom vaša organizacija upravlja.",
+        "Dodajte TXT zapis koji vam Nessie daje u svoj DNS. Pritisnite <strong>Provjeri DNS sada</strong>, a zatim proverite ponovo nakon najmanje deset minuta.",
+        "Izaberite <strong>Timovi u koje treba dodati osobe</strong>. Uključite <strong>Automatski dodaj osobe s domene [domain]</strong> i potvrdite s <strong>Uključi i dodaj osobe</strong>."
+      ],
+      "after": [
+        "Osobe se pridružuju kao članovi izabranih timova. Postojeći članovi koji odgovaraju dodaju se u pozadini kada uključite pravilo. Pauziranje pravila zaustavlja dodavanje novih osoba. Osobe koje su se već pridružile zadržavaju pristup."
       ]
     },
     "organisation": {
@@ -53,11 +100,25 @@
       ],
       "steps": [
         "Otvorite <strong>Svi u organizaciji</strong> i pritisnite osobu.",
-        "Promenite joj <strong>Ulogu u organizaciji</strong> ili izaberite njene timove pod <strong>Pristup timovima</strong>.",
+        "Promijenite njihovu <strong>Ulogu u organizaciji</strong> ili izaberite timove kojima upravljate u odeljku <strong>Pristup timu</strong>. Svaka se promjena sprema čim je napravite.",
         "Pritisnite <strong>Deaktiviraj u organizaciji</strong> da biste joj privremeno zaustavili pristup svim timovima. Kasnije je možete ponovo aktivirati."
       ],
       "after": [
         "Za vlasnike i administratore, <strong>Pozivnice na čekanju</strong> prikazuju pozivnice svih timova u organizaciji, svaku sa nazivom njenog tima."
+      ]
+    },
+    "accessLevels": {
+      "title": "Izaberite odgovarajuću razinu pristupa",
+      "text": [
+        "Koristite <strong>Ulogu</strong> u odeljku <strong>Članovi</strong> za promjenu pristupa u ovom timu. Koristite <strong>Ulogu u organizaciji</strong> u odeljku <strong>Svi u organizaciji</strong> za odgovornosti na razini organizacije. Dostupne uloge i radnje ovise o vašim dozvolama."
+      ],
+      "items": [
+        "<strong>Vlasnik</strong> i <strong>Administrator</strong> upravljačke su uloge. Vlasnici i administratori organizacije mogu upravljati organizacijom i, za hosting plaćanje, njezinim plaćanjima. Uloga upravljanja timom primjenjuje se na taj tim.",
+        "<strong>Član</strong> je uobičajena uloga za osobu koja radi u timu. <strong>Pregledavatelj</strong>, ako je ponuđen, daje ograničeniji pristup.",
+        "Timovi <strong>za cijelu organizaciju</strong> uključuju sve osobe u organizaciji, uključujući buduće članove. Njihovi vlasnici i administratori dolaze iz organizacije pa Osobe nemaju zaseban spisak članstva za taj tim."
+      ],
+      "after": [
+        "Prije otvaranja pređite u tim kojem rad pripada. Unutar tog tima ono šta neko može otvoriti i dalje ovisi o njegovu pristupu projektu, razgovoru ili drugoj stavci."
       ]
     },
     "inactive": {

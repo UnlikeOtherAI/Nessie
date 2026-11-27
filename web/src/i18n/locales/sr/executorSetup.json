@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computer povezuje računar koji kontrolišete sa Nessie-jem. Instalirajte ga pod OS nalogom čije fajlove i programe treba da koristi.",
+  "intro": "Instalirajte Nessie Computer na računaru koje će obavljati posao, pod računom koji posjeduje mape i programe koje želite koristiti. Povezuje se s vašim Nessie timom. Hosting same Nessie platforme zasebno je poslovno postavljanje.",
   "downloads": "Преузимања",
   "guide": "Инсталација Nessie Computer",
   "macos": {
@@ -9,19 +9,53 @@
   },
   "windows": {
     "heading": "Nessie Computer za Windows",
-    "body": "Потребан је Windows 10 22H2 или новији, x64. Отворите MSI, одобрите инсталацију и отворите Nessie Computer из менија Start. Икона може бити међу скривеним иконама области обавештења."
+    "body": "Zahtijeva Windows 10 22H2 ili noviji, x64. Otvorite MSI i prije odobravanja proverite da je izdavač UnlikeOtherAI s.r.o. Otvorite Nessie Computer iz Starta. Njegova se ikona može nalaziti među skrivenim ikonama područja obaveštenja."
   },
-  "linux": "Preuzmite odgovarajući Linux paket sa stranice izdanja i pokrenite komandu iz fascikle u koju ste ga sačuvali.",
+  "linux": "Preuzmite x64 paket i pokrenite naredbu iz mape u koju ste ga spremili. Postavljanje Linuxa koristi naredbeni redak.",
   "debianHeading": "Debian i Ubuntu",
   "fedoraHeading": "Fedora",
-  "linuxServices": "Linux pozadinske usluge zahtevaju systemd. Paketi uključuju runtime; APT ili DNF instalira Git i tmux kao zavisnosti.",
+  "linuxServices": "Na Fedori koristite x64 RPM. Pozadinske usluge Linuxa zahtijevaju systemd. Paketi uključuju runtime, a APT ili DNF instalira Git i tmux.",
   "cli": "Posle instalacije otvorite novi terminal i proverite komandu.",
   "pair": {
     "heading": "Povežite tim",
-    "intro": "Кодом из апликације додајте рачунар жељеном тиму у Nessie. Проверите дозволе пре него што агенти почну да раде. За пословни сервер са прилагођеном адресом копирајте адресу из Администрација › Рачунари.",
-    "permissions": "Novi tim može da pokreće aplikacije iz UnlikeOtherAI, Claude Code, Codex i T3 Code; svaki drugi program prvo pita vas na računaru, gde odgovarate Dozvoli jednom, Uvek dozvoli ili Ne dozvoli. Svaka lokalna aplikacija instalirana na računaru može se koristiti dok je ne isključite. Fascikle, programi, sajtovi i lokalne aplikacije podešavaju se samo na ovom računaru, pod Pristup, i Nessie ih ne može promeniti. Nessie odlučuje koji ljudi i agenti u timu smeju da ga koriste. Promene se primenjuju odmah, bez ponovnog pokretanja.",
+    "intro": "Prijavite se u Nessie i izaberite tim koji želite povezati. Ako vaša organizacija hosta Nessie, otvorite <strong>Admin</strong> › <strong>Računala</strong> › <strong>Dodaj računar</strong> za adresu poslužitelja.",
+    "permissions": "U Nessie Computeru izaberite tim i otvorite <strong>Pristup</strong>. Dodajte mape koje agenti trebaju u odeljku <strong>Mape</strong>. U odeljku <strong>Programi</strong> koristite <strong>Samo ovi programi</strong> da biste ograničili programe koji se pokreću kao vaš račun. Provjerite i <strong>Web-mesta</strong> i <strong>Lokalne aplikacije</strong> za taj tim. U naredbenom retku koristite naredbe za pristup u nastavku. U Nessieju koristite kartice računari <strong>Osobe</strong> i <strong>Agenti</strong> da biste odlučili ko ga može koristiti.",
     "next": "Sledeće, dajte mu posao: <development>Razvoj</development> pokazuje kako agent koristi računar, šalje mu zadatke i odgovara na njegove sesije kodiranja. Za pokretanje agenata na Codex-u, Claude Code-u ili modelu koji tamo hostujete, pogledajte <localModels>AI modeli na sopstvenim računarima</localModels>.",
-    "recovery": "Ponovno dodavanje istog tima zadržava njegovu postojeću vezu i dozvole. Otkazivanje se automatski dovršava kada se veza ponovo uspostavi. Na Windowsu se Claude Code i Codex instalirani preko npm-a automatski prepoznaju."
+    "steps": [
+      "Na Macu ili Windowsu otvorite Nessie Computer i izaberite <strong>Dodaj drugi tim</strong>. Kopirajte osmeroznamenkasti kod. Za vlastiti poslužitelj organizacije izaberite <strong>Vlastiti Nessie poslužitelj</strong> i najprije unesite njegovu adresu. Na Linuxu pokrenite naredbu u nastavku.",
+      "U Nessieju otvorite <strong>Admin</strong> › <strong>Računala</strong> i izaberite <strong>Dodaj računar</strong> ili izaberite <strong>Otvori Nessie za dovršetak</strong> u dijalogu povezivanja.",
+      "Unesite kod i izaberite <strong>Nastavi</strong>. Provjerite naziv računari i izabrani tim, zatim izaberite <strong>Poveži</strong>. Kod radi jednom i istječe nakon deset minuta. Ako istekne, izaberite <strong>Preuzmi novi kod</strong> u Nessie Computeru.",
+      "Ostavite Nessie Computer otvoren i računar budnim dok Nessie testira vezu. Kada vidite <strong>Računalo povezano</strong>, pregledajte prikazane mape i programe."
+    ],
+    "desktop": "U Nessie Desktopu na Windowsu ili Linuxu, ako kartica za instalaciju nudi <strong>Poveži ovo računar</strong>, izaberite je za povezivanje računari koje koristite."
   },
-  "startupHeading": "Pokretanje, status i ažuriranja"
+  "startupHeading": "Pokretanje, status i ažuriranja",
+  "reconnect": {
+    "title": "Vratite računar na mrežu",
+    "text": [
+      "Otvorite <computers>Računala</computers> u Nessieju i izaberite stroj. Provjerite njegov status i kada je posljednji put viđen."
+    ],
+    "terms": [
+      {
+        "term": "Izvan mreže",
+        "meaning": "Probudite računar, proverite mrežnu vezu i otvorite Nessie Computer. Izaberite zahvaćeni tim. Ako piše <strong>Pauzirano</strong>, izaberite <strong>Nastavi</strong>. Ako Nessie Computer zatraži da se <strong>Ponovno povežete</strong>, slijedite taj upit. Na Linuxu koristite <code>nessie-computer status</code>."
+      },
+      {
+        "term": "Isključeno",
+        "meaning": "U Nessieju otvorite <strong>Isključi ili ukloni</strong> i izaberite <strong>Uključi</strong>. Ako je računar lokalno pauzirano, nastavite ga na stroju."
+      },
+      {
+        "term": "Odspojeno",
+        "meaning": "Ponovno uparite stroj. Prethodna veza i njezina dopuštenja ne mogu se nastaviti."
+      },
+      {
+        "term": "Problem",
+        "meaning": "Otvorite Nessie Computer na zahvaćenom stroju i pročitajte poruku za taj tim. Ako promjena lokalnih postavki nije uspjela, koristite <strong>Pokušaj ponovo</strong> kada se zatraži."
+      }
+    ],
+    "after": [
+      "Ako dodate tim koji je već povezan, Nessie Computer otvara postojeću vezu i zadržava dopuštenja. Ako otkažete uparivanje dok ste izvan mreže, možete zatvoriti dijalog. Otkazivanje završava kada se veza vrati."
+    ]
+  },
+  "startup": "Na Macu i Windowsu koristite <strong>Postavke</strong> › <strong>Otvori Nessie Computer pri prijavi</strong> ako želite da se pokrene pri prijavi. <strong>Ponovno pokreni tim ako stane</strong> ponovo pokreće prekinutu vezu. Tim koji pauzirate ostaje pauziran dok ga ne nastavite."
 }
