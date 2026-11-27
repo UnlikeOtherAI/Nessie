@@ -3,9 +3,9 @@
   "where": {
     "title": "Kje ga najdete",
     "items": [
-      "<strong>Admin</strong> v levi vrstici → <strong>Agenti</strong>. Seznam ima tri zavihke: <strong>Moji</strong>, <strong>Skupni</strong> in <strong>Vgrajeni</strong>.",
+      "Izberite svojo ekipo, nato odprite <strong>Skrbništvo</strong> → <strong>Agenti</strong>. Uporabite <strong>Moji</strong> za zasebne agente, <strong>Skupni</strong> za skupne agente ekipe, ki jih lahko vidite, in <strong>Vgrajeni</strong> za agente, vključene v Nessie.",
       "<strong>Nov agent</strong> na vrhu tega seznama ali meni <strong>Ustvari</strong> → <strong>Agent</strong> začne novega.",
-      "Izberite agenta na seznamu, da odprete njegovo stran. <strong>Odpri pogovor</strong> na tej strani omogoča pogovor z njim.",
+      "Na seznamu izberite agenta, da odprete njegovo stran. Če ponuja <strong>Odpri pogovor</strong>, ga uporabite za pogovor z njim. Na istem zaslonu preklopite v <strong>Agent Store</strong>, da poiščete agente, ki jih lahko dodate v ekipo.",
       "V pogovoru z enim agentom <strong>Odpri stran agenta</strong> v naslovni vrstici odpre njegovo stran. Na majhnem zaslonu je pod <strong>Več dejanj na strani</strong>."
     ]
   },
@@ -93,6 +93,32 @@
       "note": "Direktor prodaje ne zahteva ničesar od tega."
     }
   },
+  "store": {
+    "title": "V trgovini Agent Store poiščite in delite kopije",
+    "intro": "Agent Store vam omogoča, da dodate kopijo agenta, ki ga je objavil nekdo drug, ali pripravite enega od svojih agentov, da ga lahko dodajo drugi. Kopija ima v ekipi, ki jo doda, lastne nastavitve in dostop.",
+    "install": {
+      "title": "Dodajte agenta, ki ga je objavil nekdo drug",
+      "figureAlt": "Seznam v Agent Store z odprtim zavihkom Preverjanja in vidnim gumbom Dodaj v mojo ekipo.",
+      "figureCaption": "Odprite Preverjanja, da vidite, kdaj je bil seznam preverjen in ali ga je pregledalo osebje Nessie.",
+      "steps": [
+        "Preklopite na ekipo, ki potrebuje agenta. Odprite <strong>Skrbništvo</strong> → <strong>Agenti</strong> → <strong>Agent Store</strong> → <strong>Brskaj</strong>. Iščite po imenu ali zožite rezultate z možnostma <strong>Komu je namenjen</strong> in <strong>Kategorija</strong>.",
+        "Odprite seznam in v razdelku <strong>Kaj je v njem</strong> preberite natančna navodila. Oglejte si <strong>Preverjanja</strong>, da vidite, kaj je bilo preverjeno in ali ga je pregledalo osebje Nessie.",
+        "Izberite <strong>Dodaj v mojo ekipo</strong>. Nastavite ime, model in <strong>Kdo ga lahko uporablja</strong>. Izberite, katero neobvezno gradivo želite vključiti in katera orodja ali povezane aplikacije lahko uporablja. Navodila so vedno vključena. V tem koraku izberete, ali je kopija zasebna ali skupna.",
+        "Pritisnite <strong>Dodaj agenta</strong>. Odprite njegov zavihek <strong>O agentu</strong> in pod <strong>Iz Agent Store</strong> poiščite povezave ali dovoljenja, ki jih še potrebuje. Če se kateri od izbranih spominov ni naložil, uporabite <strong>Naloži preostalo</strong>."
+      ],
+      "after": "Poverilnice, zgodovina in dovoljenja izdajatelja ostanejo pri izvirniku. Vsi vključeni urniki prispejo izklopljeni. Če se prikaže <strong>Oglejte si, kaj se je spremenilo</strong>, je na seznamu novejša različica. Vaša kopija ohrani trenutno različico."
+    },
+    "publish": {
+      "title": "Objavite kopijo svojega agenta",
+      "steps": [
+        "Odprite agenta, ki ga upravljate, in izberite <strong>Objavi v Agent Store</strong> ali odprite <strong>Agent Store</strong> in izberite <strong>Objavi svojega agenta</strong>.",
+        "Izpolnite seznam. Pod <strong>Kdo ga lahko doda</strong> izberite <strong>Vaša ekipa</strong> ali <strong>Vaša organizacija</strong>. Lastnik ali skrbnik organizacije lahko izbere tudi <strong>Javno</strong> za prijavljene člane v tej Nessie. Javne sezname mora pregledati osebje Nessie.",
+        "Pod <strong>Kaj se prenese</strong> izberite gradivo, ki ga želite deliti, nato izberite <strong>Pripravi za objavo</strong>. Oba dokumenta z navodili sta vključena. Izberite le dokumente in naučeno gradivo, ki ga vaše občinstvo sme brati.",
+        "Preberite pripravljeno besedilo. Uredite ali izključite vse, kar morate po preverjanjih popraviti. Kjer morate sprejeti odločitev, pred odobritvijo preglejte odlomek. Objavite, ko so preverjanja končana, ali pošljite javno različico v pregled."
+      ],
+      "after": "Vrnite se v <strong>Agent Store</strong> → <strong>Vaši</strong>, da nadaljujete osnutek ali preverite oddajo. Pri agentu na seznamu odprite <strong>Upravljaj</strong>, da objavite novo različico, ali izberite <strong>Umik iz trgovine</strong>. Umik ustavi nove namestitve. Že dodane kopije še naprej delujejo. Vgrajenih agentov, začasnih pomočnikov, agentov zunanjih izdelkov in agentov, ki uporabljajo model v vašem računalniku, ni mogoče objaviti."
+    }
+  },
   "page": {
     "portrait": "Izberite svinčnik na portretu agenta in naložite sliko ali narišite novo v slogu portretov vaše ekipe ali v drugem slogu, samo za ta portret. Pred shranjevanjem si ga oglejte. Nova risba se zaračuna ekipi.",
     "title": "Stran agenta",
@@ -105,7 +131,7 @@
       "<strong>Sprožilci</strong> — vse, kar ga prebudi: urniki, dogodki, webhooki in ročni zagoni. Glejte <automations>sprožilce in avtomatizacije</automations>.",
       "<strong>Napredno</strong> — kar odprete redko: njegovi <strong>Dokumenti</strong>, njegovi <strong>Spomini</strong>, njegov <strong>Dostop</strong> (kaj sme uporabljati in kdo ga sme uporabljati) ter njegova <strong>Dejavnost</strong> (pogovori in neuspeli zagoni), nato stikalo za opravila in brisanje."
     ],
-    "header": "Na vrhu strani <strong>Odpri pogovor</strong> omogoča pogovor z agentom, <strong>Objavi v Agent Store</strong> pa ponudi njegovo kopijo drugim. Pri agentu, ki ga ne smete spreminjati, <strong>Ustvari kopijo, ki jo imate</strong> naredi vašo kopijo za prilagajanje. Pod imenom, na vsakem zavihku, stran pove, kaj agent počne zdaj, z <strong>Ustavi</strong>, medtem ko dela, in kdo ga upravlja.",
+    "header": "Na vrhu strani je za agente, s katerimi se lahko pogovarjate neposredno, na voljo <strong>Odpri pogovor</strong>. Če lahko vidite skupnega agenta, vendar ga ne morete urejati, uporabite <strong>Ustvari kopijo, ki jo imate</strong>, da naredite svojo kopijo. Pod imenom na vsakem zavihku vidite, kaj agent počne in kdo ga upravlja. Med delom se prikaže <strong>Ustavi</strong>.",
     "figureAlt": "Stran agenta na zavihku O agentu, z vrsto zavihkov od O agentu do Napredno",
     "figureCaption": "Stran agenta. Vsak zavihek je en del njegove nastavitve.",
     "assistantTitle": "Dobite pomoč pri spreminjanju agenta",
@@ -140,7 +166,8 @@
       "<strong>Navodila</strong>, na zavihku <strong>O agentu</strong>, so mesto, kjer se začne vsak zagon. Povejte, za kaj je agent, kako naj dela in kdaj naj vpraša. Shranjena so kot dokument <code>AGENTS.md</code> agenta. Nastavitve, ki jih agent spozna v pogovoru, ostanejo v njegovem pomnilniku. Njegova stalna navodila lahko uredite tukaj.",
       "<strong>Več možnosti</strong> pod navodili vsebuje <strong>Glas in način</strong>: kako agent govori z ljudmi (izberite slog, na primer <strong>Kratko in neposredno</strong>, nato uredite besedilo) in glas, s katerim govori pri klicu. Njegov način dela je shranjen v <code>personality.md</code>.",
       "<strong>Napredno</strong> → <strong>Dokumenti</strong> je agentov lasten prostor za dokumente. Tja dajte referenčno gradivo, agent pa ga prebere, ko dela. Dokument je lahko deljen ožje kot agent.",
-      "Skrivnosti ne sodijo v navodila in dokumente: kdor lahko bere agentove dokumente, lahko bere tudi njih."
+      "Če je v razdelku <strong>O agentu</strong> prikazano <strong>Obnovitev zahtevanih navodil</strong>, je nekdo arhiviral datoteko, ki jo agent potrebuje. Oseba, ki upravlja agenta, lahko izbere <strong>Obnovi zahtevano datoteko</strong> in jo obnovi s shranjeno zgodovino.",
+      "Skrivnosti ne vključujte v navodila in dokumente. Prebere jih lahko vsak, ki lahko bere dokumente agenta."
     ]
   },
   "skills": {
@@ -161,10 +188,10 @@
       "<strong>Programerske seje</strong> — ločena dovoljenja za branje in upravljanje sej. Vklop dovoljenja ne omogoči nepodprtega dejanja.",
       "<strong>Brskalnik v oblaku</strong> — agentu omogoča uporabo spletnih strani v brskalniku ekipe. Vklopi ga lastnik ali skrbnik organizacije. Glejte <browsers>agente z brskalnikom</browsers>.",
       "<strong>E-pošta</strong> — agentu da lasten e-poštni naslov.",
-      "<strong>Računalniki, aplikacije in raziskave</strong> — na katerih računalnikih sme delati, izberete na zavihku <strong>Agenti</strong> vsakega računalnika, katere povezane aplikacije na strani <strong>Agenti z dostopom</strong> vsake aplikacije, raziskave pa na strani storitve za raziskave. Vsaka vrstica vodi tja.",
+      "<strong>Računalniki, aplikacije in raziskave</strong> povezujejo na mesta, kjer podelite dostop. Uporabite zavihek <strong>Agenti</strong> pri računalniku, možnost <strong>Agenti z dostopom</strong> pri aplikaciji ali stran raziskovalne storitve. Če želite agentu omogočiti uporabo povezanega računa, sledite povezavi do <strong>Povezani računi</strong> in upravljajte dostop na samem računu.",
       "<strong>Kanali v Clients</strong> — vsak kanal v Clients, na katerem je agent v tej ekipi: njegova vrsta, agentova vloga tam, ali ima agent zanj navodila, in pri klepetu na spletnem mestu mape, iz katerih odgovarja, ter današnji samodejni odgovori. Vsaka vrstica odpre stran kanala, kjer se spremenita vloga in navodila. Razdelek pove tudi: „Ko odgovarja obiskovalcem spletnega mesta, lahko ta agent uporablja samo izbrane mape z odgovori in orodja za odgovarjanje strankam.“"
     ],
-    "check": "<strong>Preveri dostop</strong> z lastnimi besedami pojasni, kaj lahko agent doseže in zakaj.",
+    "check": "Če imate sistemski skrbniški dostop UnlikeOtherAI, <strong>Orodja in aplikacije</strong> ponujajo <strong>Preveri dostop</strong>, da vidite, do česa agent lahko dostopa in zakaj.",
     "protected": "Brskalnik v oblaku, projekti in druga zaščitena orodja lahko dodeli lastnik ali skrbnik organizacije.",
     "figureAlt": "Dostop agenta, odprt iz zavihka Napredno, s stikali za njegova orodja in povezane aplikacije",
     "figureCaption": "Dostop: vsako stikalo se shrani, ko ga pritisnete."
@@ -300,15 +327,22 @@
       "<strong>Deljeno</strong> — agent lahko dela v skupnih kanalih. Ljudje, ki vidijo te kanale, ga lahko najdejo; ljudje, ki lahko tam objavljajo, mu lahko pišejo. Dodate ga v kanal prek <strong>Podrobnosti</strong> kanala → <strong>Agenti</strong>.",
       "Ali je agent zasebni ali deljeni, izberete ob ustvarjanju; kasneje tega ne morete spremeniti."
     ],
-    "ownershipIntro": "<strong>Napredno</strong> → <strong>Dostop</strong> → <strong>Kdo ga lahko uporablja</strong> povedo, kdo upravlja agenta:",
+    "ownershipIntro": "Odprite <strong>Napredno</strong> → <strong>Dostop</strong> → <strong>Kdo ga lahko spreminja</strong>, da vidite, kdo upravlja agenta:",
     "ownership": [
-      "<strong>V vaši lasti</strong> — vi ter lastniki in skrbniki organizacije ga lahko spreminjate.",
+      "<strong>V vaši lasti</strong> pomeni, da lahko agenta spreminjate. Lastniki in skrbniki organizacije lahko spremenijo tudi skupnega agenta, ki je v vaši lasti.",
       "<strong>Prenesi lastništvo na ekipo</strong> — vsak, ki lahko doseže agenta prek kanala, lahko zatem ureja njegova navodila, model, orodja in omejitve. Prikaže se kot <strong>V lasti ekipe</strong>.",
       "<strong>Prevzemi lastništvo</strong> — agenta v lasti ekipe spet naredi vašega, tako da ga lahko urejate samo vi ter lastniki in skrbniki organizacije."
     ],
-    "store": "Če želite drugim ekipam dati kopijo, jo objavite v <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Objava ustvari pripravljeno kopijo: kdorkoli jo namesti, dobi svojega neodvisnega agenta, vaš agent in njegov dostop pa ostaneta vaša. Če želite agenta shraniti kot datoteko, na njegovi strani odprite <strong>Napredno</strong> in izberite <strong>Prenesi kot paket</strong>. Datoteka vsebuje agenta in njegove podagente z navodili, nastavitvami, orodji, dokumenti, opravili, veščinami in slikami, ne pa ničesar, kar so zbrali med delom: ne pogovorov, spominov, zapisov, prijav ali ključev.",
+    "store": "Če želite drugim dati kopijo, ga <store>objavite v Agent Store</store>. Če želite agenta obdržati kot datoteko, odprite <strong>Napredno</strong> in izberite <strong>Prenesi kot paket</strong>. Paket lahko vsebuje njegove podagente, navodila, nastavitve, dokumente, kontrolne sezname, veščine in slike. Pogovori, spomini, zapisi strank, prijave in ključi ostanejo zunaj paketa.",
     "figureAlt": "Dostop agenta, odprt iz zavihka Napredno: kdo ga lahko uporablja, kdo ga lahko spreminja in gumb Prenesi lastništvo na ekipo",
     "figureCaption": "Dostop: kdo lahko uporablja agenta in kdo ga lahko spreminja."
+  },
+  "supervision": {
+    "title": "Izberite, katere agente lahko uporablja nadzorovani član",
+    "items": [
+      "Skrbniki ekipe lahko v ekipi člana odprejo <strong>Skrbništvo</strong> → <strong>Ljudje</strong> → <strong>Člani</strong> in izberejo osebo. Pod <strong>Agenti, ki jih sme uporabljati</strong> označite agente, s katerimi se sme pogovarjati. Če pustite vsa polja prazna, lahko uporablja vse agente, ki jih sicer sme. Njegov osebni pomočnik ostane na voljo. Oglejte si <memberRules>navodila, ure in dovoljene agente</memberRules>.",
+      "Kjer pogovor spada pod nadzor, član vidi <strong>Skrbniki te ekipe lahko berejo ta pogovor.</strong> Skrbniki imajo dostop samo za branje prek možnosti <strong>Preberi pogovore</strong> na strani člana. Pogovori z osebnim pomočnikom člana ostanejo zasebni. Oglejte si <supervision>kako deluje nadzor</supervision>."
+    ]
   },
   "memories": {
     "title": "Kaj si zapomni",
@@ -316,11 +350,11 @@
     "items": [
       "<strong>Vaši</strong> hranijo, kako želite, da z vami ravnajo, in kar se je agent naučil z vami. <strong>Deljeno z ekipo</strong> hrani to, kar hrani za vse.",
       "Nekaj, kar mimogrede omenite o sebi, na primer način prehrane, ure, ko vas ni, ali omejitev porabe, si agent zapomni ločeno od naloge, o kateri ste spraševali. Nato to upošteva, ko vprašate o čem drugem, in samo takrat, ko sprašujete vi.",
-      "Izberite spomin, da vidite, kje se je naučil. <strong>Popravi</strong> shrani vaš popravek kot osnutek, medtem ko se do takrat uporablja stara različica. <strong>Pozabi</strong> ga odstrani za vse, za katere je bil shranjen.",
-      "Stikalo <strong>Hrani spomine za tega agenta</strong> ga ustavi pri učenju. Obstoječi spomini ostanejo berljivi, zato jih lahko še vedno pozabite.",
+      "Izberite spomin, da vidite, kje je bil naučen. Pri naučenem spominu možnost <strong>Popravi</strong> običajno shrani osnutek, trenutna različica pa ostane v uporabi. Popravek nepreverjenega lokalnega postopka je treba znova preveriti. Pri spominu, za katerega ste agenta izrecno prosili, naj ga shrani, <strong>Posodobi spomin</strong> zamenja shranjeno različico.",
+      "Izklopite <strong>Ohrani spomine za tega agenta</strong>, da mu preprečite učenje postopkov za ponovno uporabo in uporabo storitve spominov. Obstoječe spomine lahko še vedno berete ali pozabite. <strong>Shranjeni spomini</strong>, za katere ste ga prosili, naj jih ohrani, ostanejo na voljo, ko je naučeni spomin izklopljen ali odklopljen.",
       "Ko agentu poveste, da se je nekaj, kar se je naučil, spremenilo, na primer nov postopek ali nova vrednost, obdrži novo različico in neha uporabljati staro. Če želite videti, kako je bilo prej, vprašajte agenta; lahko našteje prejšnje različice z datumi sprememb."
     ],
-    "note": "Vidite samo spomine, pridobljene na mestih, ki jih lahko odprete.",
+    "note": "Vidite samo spomine, naučene na mestih, ki jih lahko odprete. Uporabite Pozabi, da odstranite vsako različico za vse, za katere je bila ohranjena. Sporočila, ki so že poslana v pogovorih, ostanejo tam.",
     "figureAlt": "Spomini agenta, odprti iz zavihka Napredno: stikalo Hrani spomine za tega agenta ter seznama Vaši in Deljeno z ekipo",
     "figureCaption": "Spomini: preberite, popravite ali pozabite, kar se je agent naučil."
   },

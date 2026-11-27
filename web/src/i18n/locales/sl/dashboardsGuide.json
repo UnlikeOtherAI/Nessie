@@ -69,7 +69,6 @@
     "after": [
       "Razporeditev se shrani ob koncu vsakega vleka ali spreminjanja velikosti: vrstica pod naslovom pravi <strong>Shranjujem…</strong>, nato <strong>Shranjeno</strong>. <strong>Končano</strong> samo zapusti urejanje, zato ni ničesar za shraniti ali zavreči. Če je nekdo drug med vašim razporejanjem spremenil nadzorno ploščo, vrstica pravi <strong>Pravkar posodobil nekdo drug</strong> in nadzorna plošča se naloži znova z njegovo spremembo.",
       "Nadzorna plošča ohrani ločeno razporeditev za široke, srednje in telefonske zaslone. Razporedite tisto, ki si jo ogledujete.",
-      "<strong>Zgodovina</strong> odpre <strong>Različice</strong>, seznam sprememb nadzorne plošče: kdaj je bila vsaka narejena, kaj se je spremenilo in ali jo je naredil agent. Eno sedenje preurejanja šteje kot eno različico. Seznam je zapis; nima kontrolnika za vrnitev na prejšnjo različico.",
       "Nadzorna plošča, odprta ob pogovoru, se razporedi enako, z <strong>Uredi postavitev</strong> in <strong>Končano</strong>."
     ]
   },
@@ -141,8 +140,7 @@
       "Nadzorna plošča pripada enemu projektu. Člani projekta ter lastniki in skrbniki organizacije jo lahko odprejo in tudi njen pogovor. Nihče v drugi ekipi je ne vidi.",
       "Spreminjanje nadzorne plošče je namenjeno osebi, ki jo je ustvarila, ter lastnikom in skrbnikom organizacije.",
       "Ko je projekt arhiviran, so njegove nadzorne plošče še vedno berljive, vendar jih ne more urejati nihče in ohranijo podatke, ki so jih imele, dokler projekt ni obnovljen.",
-      "Nadzorna plošča je zgrajena samo iz osmih vrst pripomočkov. Ne more zagnati lastne kode, naložiti druge spletne strani znotraj sebe ali imeti lastnih barv in sloga; barve prihajajo iz Nessiejevega lastnega nabora.",
-      "Za brisanje nadzorne plošče izberite <strong>Uredi</strong>, nato <strong>Izbriši nadzorno ploščo</strong>, in potrdite. To trajno izbriše nadzorno ploščo, njen deljeni pogovor in njene načrtovane posodobitve. Gumb je tam samo za osebe, ki jih smejo brisati."
+      "Nadzorna plošča je zgrajena samo iz osmih vrst pripomočkov. Ne more zagnati lastne kode, naložiti druge spletne strani znotraj sebe ali imeti lastnih barv in sloga; barve prihajajo iz Nessiejevega lastnega nabora."
     ]
   },
   "figures": {
@@ -154,5 +152,25 @@
       "alt": "Ista nadzorna plošča Zanesljivost na telefonu, v enem stolpcu: opomba, nato številčne kartice za dogodke napak in zrušitve, vsaka s svojo črto trenda, ter za odprte težave in izdaje z napakami.",
       "caption": "Na telefonu se pripomočki zložijo v en stolpec."
     }
+  },
+  "versions": {
+    "title": "Preverite, kaj se je spremenilo na nadzorni plošči",
+    "steps": [
+      "Odprite nadzorno ploščo in izberite <strong>Zgodovina</strong>.",
+      "V razdelku <strong>Različice</strong> preverite, kdaj se je nadzorna plošča spremenila, kaj se je spremenilo in ali je spremembo izvedel agent."
+    ],
+    "after": [
+      "Ena seja premikanja ali spreminjanja velikosti gradnikov se prikaže kot ena različica. Če želite znova spremeniti postavitev, uporabite <strong>Uredi</strong>."
+    ]
+  },
+  "deleteDashboard": {
+    "title": "Izbrišite nadzorno ploščo",
+    "steps": [
+      "Odprite nadzorno ploščo in izberite <strong>Uredi</strong>.",
+      "Izberite <strong>Izbriši nadzorno ploščo</strong> in potrdite."
+    ],
+    "after": [
+      "To dejanje vidijo samo osebe z dovoljenjem za brisanje nadzorne plošče. Z brisanjem trajno odstranite nadzorno ploščo, njen skupni pogovor in načrtovane posodobitve."
+    ]
   }
 }

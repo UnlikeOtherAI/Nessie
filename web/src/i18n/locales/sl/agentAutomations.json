@@ -7,6 +7,7 @@
       "Stran agenta → <strong>Sprožilci</strong>: vse, kar prebudi tega agenta, enkratni urniki, ki so že tekli, pa so navedeni pod <strong>Opravljeno</strong>. <strong>Vprašajte … za nov urnik</strong> odpre vaš pogovor z agentom, ki si lahko urnik nastavi sam; <strong>Dodajte sprožilec sami</strong> odpre obrazec za poljubno vrsto sprožilca.",
       "<strong>Admin</strong> → <strong>Avtomatizacije</strong> → <strong>Urniki in sprožilci</strong>: vsi sprožilci v ekipi, s filtri po agentu, projektu, vrsti in stanju.",
       "Pogovor z vašim <strong>Osebnim pomočnikom</strong> → <strong>Sprožilci</strong>: sprožilci, ki ste jih nastavili za svojega pomočnika. Vidite jih samo vi.",
+      "V kanalu odprite <strong>Podrobnosti</strong> → <strong>Avtomatizacije</strong>, da vidite, kaj je nastavljeno za ta kanal.",
       "Nastavitve stolpca na projektni tabli, mapa dokumentov in e-poštne nastavitve poštnega predala ponujajo sprožilce, ki sodijo tja: sprememba naloge, sprememba dokumenta in prejeta e-pošta."
     ]
   },
@@ -49,8 +50,8 @@
     "title": "Načrtovanje iz pogovora",
     "items": [
       "Prosite katerega koli agenta, naj nekaj naredi pozneje ali večkrat. Če ne pozna vašega časovnega pasu, vas vpraša po njem.",
-      "Prosite ga, naj ob določenem času pošlje točno določeno sporočilo – opomnik, obvestilo ekipi – in shranil bo to sporočilo dobesedno.",
-      "Vprašajte „kaj si načrtoval?“, da dobite seznam, ali ga prosite, naj enega prekliče, da se ustavi. Prikažejo se tudi pod njegovimi sprožilci."
+      "Za opomnik ali ekipno obvestilo navedite natančno besedilo, cilj, čas in časovni pas. Na primer: prosite ga, naj vsak petek ob 15:00 po času Europe/London sem objavi »Prosimo, pošljite svoje posodobitve«. Vsi v skupnem kanalu prejmejo isto objavo ob istem času.",
+      "Vprašajte »kaj ste načrtovali?«, da preverite shranjeno besedilo in naslednjo dostavo. Urniki so prikazani tudi pod sprožilci agenta. Če želite spremeniti besedilo natančnega sporočila, prosite agenta, naj ga prekliče in shrani zamenjavo."
     ]
   },
   "manage": {
@@ -62,6 +63,22 @@
       "Na zavihku <strong>Sprožilci</strong> agenta so živi sprožilci vedno vsi prikazani nad opravljenimi. Seznam opravljenih je razdeljen na strani; strani menjate spodaj. V <strong>Avtomatizacijah</strong> jih filter <strong>Opravljeno</strong> prikaže za celo ekipo.",
       "<strong>Izbriši sprožilec</strong> ga odstrani za vedno. Sprožilca, ki je že kdaj zagnal, ni mogoče izbrisati; namesto tega ga začasno ustavite.",
       "Ko se urnik sam ustavi, njegova stran pove, zakaj in kaj storiti. Ko odpravite vzrok, <strong>Ponovno odobri</strong> ga znova zažene v vašem imenu."
+    ]
+  },
+  "history": {
+    "title": "Preverite, zakaj se je sprožilec izvedel ali ne",
+    "steps": [
+      "Odprite sprožilec po imenu. Pri urniku ali intervalu preverite <strong>Naslednji zagon</strong>. Sprožilec je lahko <strong>Vklopljen</strong>, tudi ko je njegov zadnji zagon spodletel, zato preverite tudi najnovejši rezultat.",
+      "Pod <strong>Nedavne dostave</strong> poiščite čas in vir poskusa. <strong>Dostavljeno</strong> pomeni, da se je zagon začel. Preverite stanje zagona in ciljni pogovor za rezultat. <strong>Neuspešno</strong> pri dostavi pomeni, da se zagon ni mogel začeti. <strong>Preskočeno</strong> lahko pomeni, da ni bilo ničesar za opraviti ali da je prejšnji zagon še potekal. Ko se razlog prikaže, ga preberite ob rezultatu.",
+      "Pri starejšem poskusu uporabite <strong>Naslednja stran</strong> ali spremenite <strong>Elementov na stran</strong>. Če sprožilec potrebuje pozornost, pred ponovnim poskusom upoštevajte navodila na njegovi strani."
+    ]
+  },
+  "subscriptions": {
+    "title": "Prejemajte posodobitve agenta po e-pošti",
+    "steps": [
+      "Na strani skupnega agenta odprite <strong>Dostop</strong> in vklopite <strong>Pošlji mi, kar pošlje</strong>. Stikalo je na voljo za agente, ki lahko pošiljajo e-pošto naročnikom.",
+      "Ko agent pošlje posodobitev naročnikom, ta pride z agentovega lastnega e-poštnega naslova. Če posodobitev uporablja gradivo, ki ga ne morejo prebrati vsi naročniki, agent pred pošiljanjem v pogovoru zaprosi za pregled.",
+      "Vrnite se v <strong>Dostop</strong> in izklopite stikalo, da ustavite svoje posodobitve. Vsak član ekipe upravlja svojo naročnino."
     ]
   },
   "words": {

@@ -19,7 +19,7 @@
     "title": "Preden začnete",
     "items": [
       "Poštni predal ekipe, s katerega pošiljate, povezan pod <strong>Admin</strong> › <strong>E-poštni naslovi</strong>. Odgovori se vračajo vanj.",
-      "Seznam stikov. Glejte <lists>Stiki in CRM</lists>.",
+      "Seznam stikov v izbrani ekipi. Glejte <lists>Stiki in CRM</lists>. Pred načrtovanjem kampanje preverite, ali lahko berete prejemnike in pošiljate iz nabiralnika.",
       "Vaš poštni naslov pod <strong>E-novica</strong> › <strong>Nastavitve</strong> › <strong>Pošiljanje</strong>. Natisnjen je v nogi vsakega e-poštnega sporočila."
     ]
   },
@@ -135,6 +135,17 @@
       "Pritisnite <strong>Izberi sliko</strong> na katerem koli bloku, ki jo ima. <strong>Vaše slike</strong> prikažejo mapo slik ekipe, kjer <strong>Naloži</strong> doda novo. <strong>Slike Nessie</strong> so stock slike, ki jih smete uporabljati, razvrščene po <strong>Industriji</strong>."
     ]
   },
+  "resume": {
+    "title": "Nadaljujte začasno ustavljeno kampanjo",
+    "steps": [
+      "Odprite kampanjo pod <strong>Novice</strong> › <strong>Kampanje</strong>. Če je ponudnik zahteval premor, poročilo pokaže, kdaj bo Nessie poskusila znova. Če je treba nabiralnik znova povezati, ga preverite v <strong>Skrbništvo</strong> › <strong>E-poštni naslovi</strong>.",
+      "Če poročilo pravi, da izvirno dovoljenje za pošiljanje ni več na voljo, pritisnite <strong>Nadaljuj</strong>. Potrebujete dostop do preostalih prejemnikov in dovoljenje za pošiljanje iz izvirnega nabiralnika.",
+      "V razdelku <strong>Nadaljuj pošiljanje</strong> preverite e-pošto, pošiljatelja in število preostalih prejemnikov, nato pritisnite <strong>Potrdi in nadaljuj</strong>. Če pregled poteče, ga znova potrdite. Če preverjanje dostopa ne uspe, se po potrebi znova prijavite, preverite svoj dostop do seznama in nabiralnika ter poskusite znova."
+    ],
+    "after": [
+      "Kampanja se nadaljuje z isto e-pošto. E-pošte, ki so že poslane ali imajo neznan rezultat dostave, so iz ponovnega poskusa izključene."
+    ]
+  },
   "report": {
     "title": "Oglejte si, kako je kampanja uspela",
     "text": [
@@ -162,6 +173,17 @@
     ],
     "after": [
       "Vsaka prijava se pred štetjem potrdi po e-pošti, zato nihče ne more biti dodan, ker je nekdo drug vnesel njegov naslov. Zavihek <strong>Prijave</strong> prikazuje vsako prijavo, označi začasne ali sumljive in lahko ponovno pošlje potrditev."
+    ]
+  },
+  "subscriberAlerts": {
+    "title": "Prejemajte opozorila o novih naročnikih",
+    "steps": [
+      "Odprite <strong>Stranke</strong> › <strong>Novice</strong> › <strong>Nastavitve</strong> in poiščite <strong>Opozorila o novih naročnikih</strong>.",
+      "Pod <strong>Obvesti me prek</strong> izberite <strong>Sporočilo v Nessie</strong>, <strong>E-pošta</strong> ali <strong>Ne opozarjaj me</strong>. To je vaša nastavitev za izbrano ekipo. Opozorila štejejo ljudi, ko potrdijo svoj naslov.",
+      "Z možnostjo <strong>Kako pogosto</strong> izberite posamezna opozorila ali povzetek. Pri sporočilu v Nessie uporabite <strong>Sporočilo od</strong>, da izberete osebnega pomočnika ali drugega agenta, s katerim lahko klepetate v tej ekipi."
+    ],
+    "after": [
+      "Če izbrani agent postane nedosegljiv, izberite razpoložljivega agenta za nadaljevanje sporočil. E-poštna opozorila počakajo na povezan nabiralnik ekipe in se samodejno nadaljujejo, ko je ta na voljo."
     ]
   },
   "contact": {
@@ -193,7 +215,7 @@
       },
       {
         "term": "Začasno ustavljeno",
-        "meaning": "Vaš ponudnik e-pošte je zahteval premor ali poštnega predala ni bilo mogoče doseči. Stran pove, kdaj se nadaljuje."
+        "meaning": "Poročilo navede razlog in prikaže čas ponovnega poskusa ali dejanje, ki ga morate izvesti."
       },
       {
         "term": "Izpuščeno",
