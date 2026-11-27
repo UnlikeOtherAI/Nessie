@@ -4,6 +4,9 @@ The selected team’s Finance screen links to **Bank reconciliation**. The
 workspace offers **Unmatched lines**, **Matched lines** and **Statements**.
 A statement opens the two line views in context. A matched line links to its
 cash transaction. The account and currency come from the saved team cash book.
+Open a line's **Match history** to see the named transactions on either side of
+each change, the user ID and the recorded time. Select a transaction to open it.
+Only changes made after history was introduced appear here.
 
 ## Verification
 
@@ -13,7 +16,9 @@ cash transaction. The account and currency come from the saved team cash book.
   The database regression exercises source validation, exact JPY precision,
   no writes from a partially valid import, cross-team refusal, deduplication,
   line provenance, candidate eligibility, balance correction, closure and
-  reopening with retained history.
+  reopening with retained history. It replays a match and an unlink using their
+  original keys, reads the evidence from a new database client, and verifies
+  that rejected and repeated changes do not add audit events.
 - Run `pnpm --filter @nessie/admin test:e2e:finance-bank` locally. It renders
   the live router and its real UI at 1280 and 390 pixels using synthetic team
   records and explicit API responses. It covers the CSV upload form, a bad

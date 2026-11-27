@@ -35,6 +35,8 @@
     "invalidPeriod": "Wählen Sie ein Startdatum, das am oder vor dem Enddatum liegt."
   },
   "cashLabels": {
+    "actor": "Benutzer-ID",
+    "actorUnavailable": "Für diese Änderung nicht verfügbar",
     "categories": "Kategorien",
     "tags": "Schlagwörter",
     "category": "Kategorie",
@@ -1405,6 +1407,13 @@
     "downloadFailed": "Die Datei konnte nicht heruntergeladen werden. Ihr Entwurf und die Dateiverknüpfung bleiben unverändert.",
     "previewRequired": "Sehen Sie die Datei vor dem Verknüpfen an. Falls keine Vorschau möglich ist, öffnen Sie die Quelle oder wählen Sie eine andere Datei."
   },
+  "bankHistory": {
+    "title": "Zuordnungsverlauf",
+    "actor": "Benutzer-ID {{id}}",
+    "before": "Vorher",
+    "after": "Nachher",
+    "noMatch": "Keine Zuordnung"
+  },
   "bank": {
     "unmatched": "Nicht zugeordnete Zeilen",
     "matched": "Zugeordnete Zeilen",
@@ -1509,7 +1518,13 @@
     "openMovement": "Geldbewegung öffnen",
     "source": "Ursprungsbeleg",
     "openBill": "Lieferantenrechnung öffnen",
+    "voidBill": "Lieferantenrechnung stornieren",
+    "voidReason": "Stornogrund",
+    "voidHelp": "Durch das Storno entfällt der offene Betrag. Rechnung, Beleg und Verlauf bleiben erhalten.",
+    "reverseCredit": "Lieferantengutschrift stornieren",
     "kind": {
+      "credit_reversal": "Storno der Lieferantengutschrift",
+      "void": "Rechnung storniert",
       "credit": "Lieferantengutschrift",
       "payment": "Zahlung",
       "reversal": "Zahlungsstorno"

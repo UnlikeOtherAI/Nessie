@@ -32,7 +32,8 @@
     "title": "Kategorisera och tagga transaktioner",
     "steps": [
       "Öppna <strong>Ekonomi</strong> › <strong>Inställningar</strong> för att lägga till, byta namn på, arkivera eller återställa en kategori eller tagg. Arkiverade poster finns kvar på befintliga transaktioner men kan inte tilldelas till nya. Öppna en kategori eller tagg för att se motsvarande transaktioner.",
-      "Under <strong>Transaktioner</strong> öppnar du en post för att tilldela kategorier och taggar. För att dela upp den mellan kategorier anger du belopp som summerar till det ursprungliga beloppet med tecken i transaktionens valuta. Posten sparar en historik över dessa ändringar."
+      "Under <strong>Transaktioner</strong> öppnar du en post för att tilldela kategorier och taggar. För att dela upp den mellan kategorier anger du belopp som summerar till det ursprungliga beloppet med tecken i transaktionens valuta. Posten sparar en historik över dessa ändringar.",
+      "Historiken för kategorier och taggar visar användar-ID för varje ny ändring."
     ]
   },
   "financeReceipts": {
@@ -59,7 +60,8 @@
     "steps": [
       "Öppna <strong>Ekonomi</strong> › <strong>Leverantörer</strong>, välj leverantören och använd <strong>Spara faktura</strong>. Ange fakturauppgifterna och spara. För att behålla originalet tillsammans med fakturan väljer du ett obokfört <strong>Källkvitto</strong> med samma belopp och valuta. Det måste ange samma leverantör eller ha leverantörsfältet tomt. Öppna källkvittot för att ladda ner originalet.",
       "Öppna den sparade fakturan under <strong>Leverantörsfakturor</strong>. För att minska det du är skyldig väljer du <strong>Registrera leverantörskredit</strong> och anger en kredit upp till det utestående beloppet. För pengar du redan har betalat väljer du <strong>Registrera redan gjord betalning</strong> och väljer ett aktivt konto i fakturans valuta. Du kan registrera en delbetalning. När du sparar läggs en utgående kontopost till.",
-      "För att rätta en betalningspost tar du först bort eventuell bankmatchning från dess kontopost. Välj <strong>Motbokför betalningspost</strong> i leverantörsfakturan, ange en anledning och använd ett datum i en öppen period. Betalningen och rättelsen finns kvar i fakturans historik."
+      "För att rätta en betalningspost tar du först bort eventuell bankmatchning från dess kontopost. Välj <strong>Motbokför betalningspost</strong> i leverantörsfakturan, ange en anledning och använd ett datum i en öppen period. Betalningen och rättelsen finns kvar i fakturans historik.",
+      "Rätta en kreditnota från en leverantör genom att <strong>återföra den i fakturans historik</strong>. Återför fakturans betalningar och kreditnotor innan du <strong>makulerar fakturan</strong>. Fakturan, originalunderlaget och historiken sparas."
     ]
   },
   "financeBank": {
@@ -68,7 +70,8 @@
       "Öppna <strong>Ekonomi</strong> › <strong>Bankavstämning</strong> › <strong>Importera kontoutdrag</strong>. Välj kontot, ange kontoutdragets slutdatum och bankens utgående saldo och bifoga originalet som UTF-8-CSV.",
       "Använd kolumnerna <code>reference,date,description,amount</code>, datum i formatet <code>YYYY-MM-DD</code> och belopp med decimalpunkt. Använd positiva belopp för pengar in och negativa belopp för pengar ut.",
       "Välj <strong>Granska import</strong> och kontrollera ogiltiga, dubbla eller motstridiga rader. Rätta felen i CSV-filen och försök importera igen. Öppna en omatchad rad och välj <strong>Matcha transaktion</strong> för en post på samma konto med samma belopp och samma tecken.",
-      "Välj <strong>Stäng kontoutdrag</strong> när alla rader och transaktioner fram till slutdatumet är matchade och saldona stämmer. För att göra en korrigering, använd <strong>Öppna kontoutdrag igen</strong> på det senast stängda kontoutdraget och ange en anledning. Du kan granska dess historik och ladda ner det sparade originalet."
+      "Välj <strong>Stäng kontoutdrag</strong> när alla rader och transaktioner fram till slutdatumet är matchade och saldona stämmer. För att göra en korrigering, använd <strong>Öppna kontoutdrag igen</strong> på det senast stängda kontoutdraget och ange en anledning. Du kan granska dess historik och ladda ner det sparade originalet.",
+      "Öppna en kontoutdragsrad och granska transaktionerna före och efter ändringen, användar-ID:t och tidpunkten i matchningshistoriken."
     ]
   },
   "financeTemplates": {

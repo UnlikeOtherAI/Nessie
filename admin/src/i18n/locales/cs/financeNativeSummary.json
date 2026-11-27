@@ -24,6 +24,10 @@
     "invalid": "Odkaz na finance nebo jeho přesný filtr klienta není platný. Otevřete Finance a vyberte záznam znovu."
   },
   "coverage": "Pouze historie faktur evidovaná v Nessie. Externí účetnictví ani nezaevidované příjmy nejsou posouzeny. Zůstatek snižují pouze přiřazené příjmy a opravné doklady.",
+  "invoiceBalance": "Zůstatek faktur",
+  "netPosition": "Čistý zůstatek",
+  "netBasis": "Čistý zůstatek je zůstatek faktur po odečtení nepřiřazených plateb a dobropisů tohoto klienta. Záporná částka znamená, že klient má přeplatek.",
+  "netUnavailable": "Čistý zůstatek není k dispozici. K jeho výpočtu jsou potřeba úplné záznamy pro stejného dlužníka.",
   "currency": "Měna",
   "outstanding": "Zbývá uhradit",
   "payments": "Přiřazené příjmy",

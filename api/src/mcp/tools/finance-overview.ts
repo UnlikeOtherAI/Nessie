@@ -1,0 +1,148 @@
+import { FINANCE_CASH_COMMAND_BOUNDARIES, FINANCE_LABEL_COMMAND_BOUNDARIES, FINANCE_NATIVE_ACTION_BOUNDARIES,
+  FINANCE_NATIVE_ACTION_PAGES, FINANCE_PAGE_IDS, FINANCE_PAYABLE_COMMAND_BOUNDARIES, FINANCE_PERSON_CASH_PAGES,
+  FINANCE_REPORTING_COMMAND_BOUNDARIES, type FinanceIntentBoundary, type FinancePageId,
+  type FinancePersonCashAction } from '@nessie/schemas/finance-intents'
+import { z } from 'zod'
+
+import { readCashOverview } from '../../services/finance-cash-reports/service.js'
+import type { McpToolDefinition } from '../tool-context.js'
+import { FINANCE_CASH_VIEW, financePageUrl, financeRefusal, financeTool, guardFinance, readCurrentSource,
+  type FinanceToolSession } from './finance-access.js'
+import { financePersonStep, type FinanceHandoffSubject } from './finance-person-steps.js'
+
+/** Where to start, what a program may do in each part of Finance, and where the person does the rest. */
+
+type Operation = {
+  operation: string
+  completedBy: FinanceIntentBoundary
+  /** The tool that saves it, for what a program completes. */
+  tool?: string
+  page: FinancePageId
+}
+
+const entries = <K extends string>(map: Record<K, FinanceIntentBoundary>) =>
+  Object.entries(map) as [K, FinanceIntentBoundary][]
+const program = (operation: string, tool: string, page: FinancePageId): Operation =>
+  ({ operation, completedBy: 'program', tool, page })
+const person = (operation: string, page: FinancePageId): Operation => ({ operation, completedBy: 'person', page })
+
+const cashProgramPage: Record<string, FinancePageId> = {
+  renameAccount: 'accounts', archiveAccount: 'accounts', reactivateAccount: 'accounts', createTemplate: 'templates',
+  editTemplate: 'templates', archiveTemplate: 'templates', supplier: 'suppliers', receipt: 'receipts',
+  editReceipt: 'receipt', setReceiptLines: 'receipt', matchReceipt: 'receipt', detachReceipt: 'receipt',
+  match: 'reconciliation', schedule: 'schedules', editSchedule: 'schedule', stopSchedule: 'schedule',
+  skipSchedule: 'schedule', pauseSchedule: 'schedule', resumeSchedule: 'schedule', preferences: 'preferences',
+}
+
+/** Every Finance change a screen offers, with who completes it for a program. */
+export const financeOperations = (): Operation[] => [
+  ...entries(FINANCE_CASH_COMMAND_BOUNDARIES).map(([action, boundary]) => boundary === 'program'
+    ? program('cash.' + action, 'nessie_finance_cash_save', cashProgramPage[action] ?? 'home')
+    : person('cash.' + action, FINANCE_PERSON_CASH_PAGES[action as FinancePersonCashAction])),
+  ...entries(FINANCE_LABEL_COMMAND_BOUNDARIES).map(([action]) =>
+    program('label.' + action, 'nessie_finance_label_save', 'preferences')),
+  program('classification.save', 'nessie_finance_classification_save', 'transaction'),
+  ...entries(FINANCE_REPORTING_COMMAND_BOUNDARIES).map(([action]) =>
+    program('reporting.' + action, 'nessie_finance_reporting_save', 'preferences')),
+  program('report.export', 'nessie_finance_report_export', 'reports'),
+  ...entries(FINANCE_PAYABLE_COMMAND_BOUNDARIES).map(([action]) => person('payable.' + action, 'supplier')),
+  program('draft.save', 'nessie_finance_draft_save', 'draft'),
+  program('draft.delete', 'nessie_finance_draft_delete', 'draft'),
+  program('client.create', 'nessie_clients_crm_record_create', 'clients'),
+  program('client.update', 'nessie_clients_crm_record_update', 'clients'),
+  ...entries(FINANCE_NATIVE_ACTION_BOUNDARIES).map(([action]) =>
+    person(action, FINANCE_NATIVE_ACTION_PAGES[action])),
+  person('issuer.reconcile', 'issuer'),
+  person('invoice.pdf.prepare', 'invoicePreparation'),
+  person('invoice.pdf.download', 'invoice'),
+  person('credit.pdf.prepare', 'creditPreparation'),
+  person('credit.pdf.download', 'credit'),
+  person('invoice.email.send', 'invoicePreparation'),
+  person('credit.email.send', 'creditPreparation'),
+  person('settlement.review', 'settlements'),
+  person('books.declare', 'books'),
+  person('books.retire', 'books'),
+]
+
+const recordId = z.string().uuid().optional()
+const handoffSubject = z.object({
+  ledgerId: recordId, documentId: recordId, documentKind: z.enum(['invoice', 'credit']).optional(),
+  settlementId: recordId, draftId: recordId, supplierId: recordId, billId: recordId, receiptId: recordId,
+  statementId: recordId, scheduleId: recordId, entryId: recordId, accountId: recordId,
+}).strict()
+const personOperations = () => financeOperations().filter(entry => entry.completedBy === 'person')
+
+const attempt = async (run: () => Promise<unknown>) => {
+  try { return await run() }
+  catch (error) {
+    const refusal = financeRefusal(error)
+    if (refusal) return refusal
+    throw error
+  }
+}
+
+const overview = async (session: FinanceToolSession) => {
+  const { actor, finance, scope } = session
+  const clientsLent = session.context.scopes.includes('clients_read')
+  return {
+    ...scope,
+    page: await financePageUrl(session, 'home'),
+    mayPrepare: session.context.scopes.includes('finance_write'),
+    // The invoice ledger id and the native views this connection may use.
+    invoicing: await attempt(() => readCurrentSource(session, () => finance.native().readContext(actor),
+      value => [value.ledger, value.admittedActions])),
+    cash: await attempt(() => guardFinance(session, FINANCE_CASH_VIEW,
+      () => readCashOverview(session.context.prisma, scope))),
+    drafts: await attempt(() => readCurrentSource(session, () => finance.drafts().capabilities(actor),
+      value => value)),
+    clients: clientsLent ? await attempt(() => readCurrentSource(session,
+      () => finance.clients().capabilities(actor),
+      value => value.state === 'ready' ? [value.state, value.binding] : [value.state]))
+      : { code: 'FINANCE_CLIENTS_SCOPE_MISSING', error: 'Clients also needs the Read Clients permission.' },
+  }
+}
+
+export const financeOverviewTools = (): McpToolDefinition[] => [
+  financeTool({
+    name: 'nessie_finance_overview', title: 'Read the Finance overview', effect: 'read',
+    description: 'Start here: the selected team’s cash balances, the invoice ledger id and what this connection may '
+      + 'read, draft permissions, the client source and the Finance address. Finance covers one team at a time.',
+    inputSchema: {},
+    scopes: ['finance_read'],
+    run: overview,
+  }),
+  financeTool({
+    name: 'nessie_finance_handoff_get', title: 'Hand a step to the person', effect: 'read',
+    description: 'For a step only the person takes (see nessie_finance_operation_list), get the page where they take '
+      + 'it and the current saved record to review, named by its ids. Nothing is queued or changed: read the record '
+      + 'again afterwards to see whether it was done.',
+    inputSchema: { operation: z.string().min(1).max(80), subject: handoffSubject.optional() },
+    scopes: ['finance_read'],
+    run: async (session, input) => {
+      const step = personOperations().find(entry => entry.operation === input.operation)
+      if (!step) return { code: 'FINANCE_OPERATION_UNKNOWN',
+        error: 'Name a step the person completes, from nessie_finance_operation_list.' }
+      return financePersonStep(session, step.operation, step.page,
+        handoffSubject.parse(input.subject ?? {}) as FinanceHandoffSubject)
+    },
+  }),
+  financeTool({
+    name: 'nessie_finance_operation_list', title: 'List Finance steps and pages', effect: 'read',
+    description: 'List every Finance change with whether a program saves it (and with which tool) or the person '
+      + 'completes it, and the page for each. Pass recordId with an operation to link that record’s page.',
+    inputSchema: { operation: z.string().min(1).max(80).optional(), recordId: z.string().uuid().optional(),
+      page: z.enum(FINANCE_PAGE_IDS).optional().describe('Link one Finance page instead of listing steps.') },
+    scopes: ['finance_read'],
+    run: async (session, input) => {
+      const recordId = input.recordId as string | undefined
+      if (input.page) return { page: input.page,
+        url: await financePageUrl(session, input.page as FinancePageId, recordId) }
+      const found = financeOperations().filter(entry => !input.operation || entry.operation === input.operation)
+      if (!found.length) return { code: 'FINANCE_OPERATION_UNKNOWN', error: 'List the operations without a name.' }
+      return { operations: await Promise.all(found.map(async entry => ({
+        operation: entry.operation, completedBy: entry.completedBy, ...(entry.tool ? { tool: entry.tool } : {}),
+        url: await financePageUrl(session, entry.page, input.operation ? recordId : undefined),
+      }))) }
+    },
+  }),
+]

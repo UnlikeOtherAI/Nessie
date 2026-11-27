@@ -35,6 +35,8 @@
     "invalidPeriod": "Choose a start date on or before the end date."
   },
   "cashLabels": {
+    "actor": "User ID",
+    "actorUnavailable": "Unavailable for this revision",
     "categories": "Categories",
     "tags": "Tags",
     "category": "Category",
@@ -1405,6 +1407,13 @@
     "downloadFailed": "The file could not be downloaded. Your draft and file link are unchanged.",
     "previewRequired": "Preview this file before linking. If it cannot be previewed, open the source or choose another file."
   },
+  "bankHistory": {
+    "title": "Match history",
+    "actor": "User ID {{id}}",
+    "before": "Before",
+    "after": "After",
+    "noMatch": "No match"
+  },
   "bank": {
     "unmatched": "Unmatched lines",
     "matched": "Matched lines",
@@ -1509,7 +1518,13 @@
     "openMovement": "Open cash entry",
     "source": "Source receipt",
     "openBill": "Open supplier bill",
+    "voidBill": "Void bill",
+    "voidReason": "Reason for voiding",
+    "voidHelp": "Voiding removes this bill from what you owe. The bill, source receipt and activity stay on record.",
+    "reverseCredit": "Reverse supplier credit",
     "kind": {
+      "credit_reversal": "Supplier credit reversal",
+      "void": "Bill voided",
       "credit": "Supplier credit",
       "payment": "Payment",
       "reversal": "Payment reversal"

@@ -7,7 +7,8 @@ import { assertCashPeriodOpen } from './bank-period.js'
 import { cashDate, entryAmount, FinanceCashError } from './values.js'
 
 type Posting = Extract<FinanceCashCommand, { action: 'entry' | 'schedule' | 'transfer' }>
-export async function postToCashAccount(tx: Prisma.TransactionClient, bookId: string, command: Posting, key: string) {
+export async function postToCashAccount(tx: Prisma.TransactionClient, bookId: string, command: Posting, key: string,
+  actorId?: string) {
   const account = await loadActiveCashAccount(tx, bookId, command.accountId)
   const { accountId } = command
   const datedAmount = (day: string, amount: string) => {
@@ -39,8 +40,11 @@ export async function postToCashAccount(tx: Prisma.TransactionClient, bookId: st
     throw new FinanceCashError('not_found')
   const entry = await tx.financeCashEntry.create({ data: { bookId, accountId, amount, description, bookedOn,
     supplierId }, select: { id: true } })
-  if (command.categoryId) await saveClassification(tx, bookId, entry.id, {
-    expectedRevision: 0, splits: [{ categoryId: command.categoryId, amount }], tagIds: [],
-  })
+  if (command.categoryId) {
+    if (!actorId) throw new FinanceCashError('invalid')
+    await saveClassification(tx, bookId, entry.id, {
+      expectedRevision: 0, splits: [{ categoryId: command.categoryId, amount }], tagIds: [],
+    }, actorId)
+  }
   return entry.id
 }

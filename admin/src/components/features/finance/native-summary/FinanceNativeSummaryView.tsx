@@ -10,6 +10,7 @@ export const FinanceNativeSummaryView = ({ summary }: { summary: NativeSummary }
   return <div className="grid min-w-0 gap-6" data-native-summary-result>
     <Section title={model.balances.title} description={model.coverage}>
       <FinanceDataTable model={model.balances} />
+      {model.balanceNotice ? <p className="text-sm text-[color:var(--tx3)]">{model.balanceNotice}</p> : null}
       <p className="text-sm text-[color:var(--tx3)]">{model.asOf}</p>
     </Section>
     <Section title={model.scheduleTitle} description={model.scheduleBasis}>

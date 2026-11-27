@@ -9,6 +9,10 @@ const billId = '80027460-3f35-4dcc-9d60-36d4a29ca3c5'
 const accountId = '80027460-3f35-4dcc-9d60-36d4a29ca3c6'
 const entryId = '80027460-3f35-4dcc-9d60-36d4a29ca3c7'
 const adjustmentId = '80027460-3f35-4dcc-9d60-36d4a29ca3c8'
+const availableReceiptId = '80027460-3f35-4dcc-9d60-36d4a29ca3c9'
+const linkedReceiptId = '80027460-3f35-4dcc-9d60-36d4a29ca3ca'
+const creditId = '80027460-3f35-4dcc-9d60-36d4a29ca3cb'
+const reversalId = '80027460-3f35-4dcc-9d60-36d4a29ca3cc'
 const date = '2026-01-02'
 const supplier = { id: supplierId, name: 'Paper Workshop', reference: 'S-185' }
 const suppliersPath = '/finance/live/cash/suppliers'
@@ -19,6 +23,8 @@ function payableFixture() {
   const { organizationId, teamId } = fixture.binding
   let bill
   let adjustment
+  let credit
+  let creditReversal
   let write = true
   let blockPayment = true
   return { ...fixture, readOnly: () => { write = false }, async respond(route, request) {
@@ -31,6 +37,10 @@ function payableFixture() {
     if (pathname === '/api/finance/cash') {
       const area = searchParams.get('area')
       const rows = area === 'suppliers' ? [{ id: supplierId, title: supplier.name, reference: supplier.reference }]
+        : area === 'receipts' ? [
+          { id: availableReceiptId, title: 'Available receipt', receiptStatus: 'unposted' },
+          { id: linkedReceiptId, title: 'Already linked receipt', receiptStatus: 'unposted', payableBill: { id: billId, supplierId } },
+        ]
         : [{ id: accountId, title: 'Team current account', currency: 'GBP', amount: adjustment ? '45.75' : '50.00', date }]
       return json({ data: { organizationId, teamId, area, write, reconcile: write, page: 1,
         read: true, preferredCurrency: 'GBP', total: rows.length, rows } })
@@ -43,8 +53,9 @@ function payableFixture() {
         assert.equal(command.supplierId, supplierId)
         assert.equal(command.reference, 'INV-185')
         assert.deepEqual(command.money, money('10.50'))
+        assert.equal(command.sourceReceiptId, availableReceiptId)
         bill = { id: billId, reference: command.reference, issuedOn: command.issuedOn, dueOn: command.dueOn,
-          sourceReceiptId: null, revision: 1, total: command.money, due: command.money }
+          sourceReceiptId: command.sourceReceiptId, revision: 1, voidedOn: null, total: command.money, due: command.money }
       } else if (command.action === 'payment') {
         assert.equal(command.accountId, accountId)
         assert.equal(command.billId, billId)
@@ -57,17 +68,31 @@ function payableFixture() {
         bill = { ...bill, revision: 2, due: money('6.25') }
         adjustment = { id: adjustmentId, kind: 'payment', reference: command.reference, date: command.date,
           money: money(command.amount), entryId, canReverse: true }
+      } else if (command.action === 'credit') {
+        assert.equal(command.expectedRevision, 2)
+        assert.equal(command.amount, '2.25')
+        bill = { ...bill, revision: 3, due: money('4.00') }
+        credit = { id: creditId, kind: 'credit', reference: command.reference, date: command.date,
+          money: money(command.amount), entryId: null, canReverse: true }
+      } else if (command.action === 'reverseCredit') {
+        assert.equal(command.expectedRevision, 3)
+        assert.equal(command.adjustmentId, creditId)
+        bill = { ...bill, revision: 4, due: money('6.25') }
+        credit = { ...credit, canReverse: false }
+        creditReversal = { id: reversalId, kind: 'credit_reversal', reference: command.reference, date: command.date,
+          money: credit.money, entryId: null, canReverse: false, reversesReference: credit.reference }
       } else throw new Error('Unexpected payable command ' + command.action)
       return json({ data: { key, resultId: billId } })
     }
     assert.equal(searchParams.get('supplierId'), supplierId)
     const selectedId = searchParams.get('billId')
     assert.ok(!selectedId || selectedId === billId)
+    const activity = [creditReversal, credit, adjustment].filter(Boolean)
     return json({ data: { organizationId, teamId, supplier, write, page: 1,
       balances: bill ? [bill.due] : [], bills: bill && !selectedId ? [bill] : [], count: bill && !selectedId ? 1 : 0,
       selectedBill: bill && selectedId ? { ...bill,
-        adjustments: adjustment ? [{ ...adjustment, canReverse: write }] : [],
-        adjustmentCount: adjustment ? 1 : 0 } : null } })
+        adjustments: activity.map(item => ({ ...item, canReverse: write && item.canReverse })),
+        adjustmentCount: activity.length, canVoid: write && activity.length === 0 } : null } })
   } }
 }
 
@@ -90,6 +115,12 @@ try {
     })
     try {
       const button = name => page.getByRole('button', { name, exact: true }).filter({ visible: true })
+      const clickHeaderAction = async name => {
+        const action = button(name)
+        if (await action.isVisible()) return action.click()
+        await button('More page actions').click()
+        await page.getByRole('menuitem', { name, exact: true }).click()
+      }
       await page.bringToFront()
       await page.goto(adminUrl + '/finance')
       await page.waitForFunction(() => document.visibilityState === 'visible')
@@ -104,6 +135,9 @@ try {
       await page.getByLabel(/^Due date/).fill('2026-02-02')
       await page.getByLabel(/^Currency/).selectOption('GBP')
       await page.getByLabel(/^Amount/).fill('10.50')
+      const source = page.getByRole('combobox', { name: /^Source receipt/ })
+      await source.selectOption(availableReceiptId)
+      assert.equal(await source.getByRole('option', { name: 'Already linked receipt' }).count(), 0)
       await button('Save bill').click()
       await page.waitForURL(url => url.searchParams.get('bill') === billId)
       await button('Record payment already made').click()
@@ -118,6 +152,18 @@ try {
       await page.getByText('6.25 GBP', { exact: true }).waitFor()
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
       await page.reload()
+      await page.getByText('6.25 GBP', { exact: true }).waitFor()
+      await clickHeaderAction('Record supplier credit')
+      await page.getByLabel(/^Reference/).fill('Credit-185')
+      await page.getByLabel(/^Date/).fill('2026-02-02')
+      await page.getByLabel(/^Amount/).fill('2.25')
+      await button('Record supplier credit').click()
+      await page.getByText('4.00 GBP', { exact: true }).waitFor()
+      await button('Reverse supplier credit Credit-185').click()
+      await page.getByLabel(/^Reason for reversal/).fill('Duplicate adjustment')
+      await page.getByLabel(/^Date/).fill('2026-02-03')
+      await button('Reverse supplier credit').click()
+      await page.getByText('Supplier credit reversal · Credit-185', { exact: true }).waitFor()
       await page.getByText('6.25 GBP', { exact: true }).waitFor()
       fixture.readOnly()
       await page.reload()

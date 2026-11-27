@@ -35,6 +35,8 @@
     "invalidPeriod": "Elige una fecha de inicio anterior o igual a la fecha final."
   },
   "cashLabels": {
+    "actor": "ID de usuario",
+    "actorUnavailable": "No disponible para esta revisión",
     "categories": "Categorías",
     "tags": "Etiquetas",
     "category": "Categoría",
@@ -1405,6 +1407,13 @@
     "downloadFailed": "No se pudo descargar el archivo. Tu borrador y el vínculo al archivo no han cambiado.",
     "previewRequired": "Revisa la vista previa antes de vincular el archivo. Si no se puede mostrar, abre el origen o elige otro archivo."
   },
+  "bankHistory": {
+    "title": "Historial de conciliación",
+    "actor": "ID de usuario {{id}}",
+    "before": "Antes",
+    "after": "Después",
+    "noMatch": "Sin conciliar"
+  },
   "bank": {
     "unmatched": "Líneas sin conciliar",
     "matched": "Líneas conciliadas",
@@ -1509,7 +1518,13 @@
     "openMovement": "Abrir el movimiento de tesorería",
     "source": "Justificante original",
     "openBill": "Abrir la factura de proveedor",
+    "voidBill": "Anular factura de proveedor",
+    "voidReason": "Motivo de la anulación",
+    "voidHelp": "Al anular la factura, su importe deja de estar pendiente. La factura, el justificante y el historial se conservan.",
+    "reverseCredit": "Revertir abono de proveedor",
     "kind": {
+      "credit_reversal": "Reversión de abono de proveedor",
+      "void": "Factura anulada",
       "credit": "Abono del proveedor",
       "payment": "Pago",
       "reversal": "Reversión del pago"

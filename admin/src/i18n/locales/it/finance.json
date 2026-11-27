@@ -35,6 +35,8 @@
     "invalidPeriod": "Scegli una data di inizio uguale o precedente alla data di fine."
   },
   "cashLabels": {
+    "actor": "ID utente",
+    "actorUnavailable": "Non disponibile per questa revisione",
     "categories": "Categorie",
     "tags": "Etichette",
     "category": "Categoria",
@@ -1405,6 +1407,13 @@
     "downloadFailed": "Non è stato possibile scaricare il file. La bozza e il collegamento al file restano invariati.",
     "previewRequired": "Visualizza l’anteprima prima di collegare il file. Se non è disponibile, apri l’origine oppure scegli un altro file."
   },
+  "bankHistory": {
+    "title": "Cronologia delle riconciliazioni",
+    "actor": "ID utente {{id}}",
+    "before": "Prima",
+    "after": "Dopo",
+    "noMatch": "Nessuna corrispondenza"
+  },
   "bank": {
     "unmatched": "Righe da riconciliare",
     "matched": "Righe riconciliate",
@@ -1509,7 +1518,13 @@
     "openMovement": "Apri il movimento di cassa",
     "source": "Giustificativo originale",
     "openBill": "Apri la fattura del fornitore",
+    "voidBill": "Annulla fattura del fornitore",
+    "voidReason": "Motivo dell’annullamento",
+    "voidHelp": "L’annullamento rimuove la fattura dal saldo da pagare. Fattura, giustificativo e attività restano disponibili.",
+    "reverseCredit": "Storna nota di credito del fornitore",
     "kind": {
+      "credit_reversal": "Storno nota di credito del fornitore",
+      "void": "Fattura annullata",
       "credit": "Nota di credito del fornitore",
       "payment": "Pagamento",
       "reversal": "Storno del pagamento"
