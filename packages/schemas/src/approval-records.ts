@@ -67,13 +67,14 @@ export const APPROVAL_ACTIONS = {
   financeCashPostScheduled: 'finance.cash.post_scheduled',
   /** A connected program asks the named person to import or sign off an exact bank statement. */
   financeCashStatement: 'finance.cash.statement',
+  financeCashMatchGroup: 'finance.cash.match_group',
 } as const
 export type ApprovalAction = (typeof APPROVAL_ACTIONS)[keyof typeof APPROVAL_ACTIONS]
 
 /** Finance proposals complete inside their owning economic transaction. */
 export const FINANCE_PROPOSAL_APPROVAL_ACTIONS = [
   APPROVAL_ACTIONS.financeCashPostReceipt, APPROVAL_ACTIONS.financeCashPostScheduled,
-  APPROVAL_ACTIONS.financeCashStatement, APPROVAL_ACTIONS.financeCashOpenAccount,
+  APPROVAL_ACTIONS.financeCashStatement, APPROVAL_ACTIONS.financeCashMatchGroup, APPROVAL_ACTIONS.financeCashOpenAccount,
   APPROVAL_ACTIONS.financeCashPostEntry, APPROVAL_ACTIONS.financeCashTransfer,
   APPROVAL_ACTIONS.financeCashReverseEntry, APPROVAL_ACTIONS.financeCashVoidReceipt,
   APPROVAL_ACTIONS.financeGeneralLedgerSetup,

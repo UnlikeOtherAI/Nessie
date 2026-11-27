@@ -24,24 +24,35 @@ export function BankMatchHistory({ lineId, initial, openEntry }: {
           <time dateTime={event.at} title={event.at}>{formatDateTime(event.at, language)}</time>
           <span className="break-all">{t('bankHistory.actor', { id: event.actorId })}</span>
         </div>
-        <dl className="grid gap-2 sm:grid-cols-2">
-          {([{ key: 'before', entries: event.previousEntries }, { key: 'after', entries: event.entries }] as const)
-            .map(({ key, entries }) => <div key={key}>
-              <dt className="font-semibold">{t(`bankHistory.${key}`)}</dt>
-              <dd>{entries.length === 0 ? t('bankHistory.noMatch') : <ul>
-                {entries.map(entry => <li key={entry.id}>
-                  <button type="button" onClick={() => openEntry(entry.id)}
-                    className="min-h-11 text-start underline underline-offset-2">
-                    {entry.description} · {bankDate(entry.date, language)} ·{' '}
-                    {bankAmount(entry.amount, entry.currency, language)}
-                  </button>
-                </li>)}
-              </ul>}</dd>
-            </div>)}
-        </dl>
+        <BankMatchComparison previousEntries={event.previousEntries} entries={event.entries} openEntry={openEntry} />
       </li>)}
     </ol> : <BankFeedback error={query.isError ? query.error : undefined} retry={query.refetch} />}
     {initial.total > FINANCE_BANK_MATCH_HISTORY_PAGE_SIZE
       ? <BankPager page={page} total={initial.total} onChange={setPage} /> : null}
   </Section>
+}
+
+
+type MatchGroup = FinanceCashBankMatchHistory['rows'][number]['entries']
+
+export function BankMatchComparison({ previousEntries, entries, openEntry }: {
+  previousEntries: MatchGroup; entries: MatchGroup; openEntry?: (id: string) => void
+}) {
+  const { t, i18n: { language } } = useTranslation('finance')
+  return <dl className="grid gap-2 sm:grid-cols-2">
+    {([{ key: 'before', entries: previousEntries }, { key: 'after', entries }] as const)
+      .map(group => <div key={group.key}>
+        <dt className="font-semibold">{t(`bankHistory.${group.key}`)}</dt>
+        <dd>{group.entries.length === 0 ? t('bankHistory.noMatch') : <ul>
+          {group.entries.map(entry => {
+            const label = [entry.description, bankDate(entry.date, language),
+              bankAmount(entry.amount, entry.currency, language)].join(' · ')
+            return <li key={entry.id} className="break-words">
+              {openEntry ? <button type="button" onClick={() => openEntry(entry.id)}
+                className="min-h-11 text-start underline underline-offset-2">{label}</button> : label}
+            </li>
+          })}
+        </ul>}</dd>
+      </div>)}
+  </dl>
 }

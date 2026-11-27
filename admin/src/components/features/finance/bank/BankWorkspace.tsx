@@ -48,7 +48,7 @@ export function BankWorkspace({ recordId }: { recordId?: string }) {
     : accountId ? cashRecordPath('accounts', accountId) : '/finance') }
   if (recordId && valid && !invalidAccount) return tab === 'statements'
     ? <BankStatementDetails key={recordId} id={recordId} accountId={accountId} proposalId={proposalId} />
-    : <BankLineDetails key={recordId} id={recordId} tab={tab} accountId={accountId} />
+    : <BankLineDetails key={recordId} id={recordId} tab={tab} accountId={accountId} proposalId={proposalId} />
 
   const update = (key: string, value: string) => updateSearch(params => {
     if (key !== 'page') params.delete('page')

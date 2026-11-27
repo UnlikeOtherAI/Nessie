@@ -12,6 +12,7 @@ import { FinanceDataTable } from '../FinanceDataTable'
 import { BankCombineMatch, type BankChoice } from './BankCombineMatch'
 import { BankFeedback } from './BankFeedback'
 import { BankMatchHistory } from './BankMatchHistory'
+import { BankMatchProposals } from './BankMatchProposals'
 import { BankPager } from './BankPager'
 import { useBankMutation } from './useBankMutation'
 
@@ -19,7 +20,9 @@ import { useBankMutation } from './useBankMutation'
 type Decision = { next: string[]; shown: BankChoice[]; expected: string[] }
 const sameIds = (left: string[], right: string[]) => [...left].sort().join() === [...right].sort().join()
 
-export function BankLineDetails({ id, tab, accountId }: { id: string; tab: BankTab; accountId?: string }) {
+export function BankLineDetails({ id, tab, accountId, proposalId }: {
+  id: string; tab: BankTab; accountId?: string; proposalId?: string
+}) {
   const { t, i18n } = useTranslation('finance')
   const { t: common } = useTranslation('common')
   const open = useOpenRoute()
@@ -47,6 +50,13 @@ export function BankLineDetails({ id, tab, accountId }: { id: string; tab: BankT
     if (!canUse()) return
     mutation.clear()
     setDecision({ next: next.map(choice => choice.id), shown: next, expected: [] })
+  }
+  const refreshMatch = () => {
+    setDecision(undefined)
+    setChosen([])
+    setCombine(false)
+    query.refetch()
+    candidates.refetch()
   }
   const requestRemoval = () => {
     if (!canUse()) return
@@ -89,6 +99,9 @@ export function BankLineDetails({ id, tab, accountId }: { id: string; tab: BankT
               onClick={requestRemoval}>{t('cash.action.unmatch')}</button> : null}
           </Section> : null}
           {line.locked ? <p>{t('bank.lockedLine')}</p> : null}
+          {line.accountId ? <BankMatchProposals lineId={line.id} accountId={line.accountId} proposalId={proposalId}
+            previousMatchKey={line.matchHistory?.rows[0]?.key ?? null} matchedIds={matched.map(entry => entry.id)}
+            canDecide={canUse} onCompleted={refreshMatch} /> : null}
           {showCandidates ? <Section title={t(combine ? 'bank.combine' : 'bank.candidates')}
             description={t(combine ? 'bank.combineHelp' : 'bank.candidateHelp')}>
             {candidates.data && candidates.data.total === 0 && !search ? <button type="button"
@@ -134,13 +147,7 @@ export function BankLineDetails({ id, tab, accountId }: { id: string; tab: BankT
       onConfirm={() => {
         if (!decision || !line || stale) return
         void mutation.run({ action: 'matchGroup', lineId: line.id, entryIds: decision.next,
-          expectedEntryIds: decision.expected }, () => {
-          setDecision(undefined)
-          setChosen([])
-          setCombine(false)
-          query.refetch()
-          candidates.refetch()
-        })
+          expectedEntryIds: decision.expected }, refreshMatch)
       }} />
   </div>
 }

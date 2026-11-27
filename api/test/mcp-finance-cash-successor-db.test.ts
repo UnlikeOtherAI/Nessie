@@ -4,6 +4,7 @@ import test from 'node:test'
 import { z } from 'zod'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
+import { FinanceCashBankMatchProposalSchema } from '@nessie/schemas/finance-cash'
 import { FinanceCashRecoveryCapabilitySchema, FinanceCashRecoveryResultSchema } from '@nessie/schemas/finance-cash-recovery'
 
 import { deletePolicyRule } from '../src/services/policy-rules.js'
@@ -135,7 +136,7 @@ dbTest('an explicitly granted successor can read a typed cash effect by key', { 
   await deletePolicyRule(prisma, viewGrant, organizationId)
 })
 
-dbTest('cash, supplier, schedule and bank approvals share exact successor recovery', { timeout: 300_000 }, async t => {
+dbTest('cash, supplier, schedule and bank approvals share exact successor recovery', { timeout: 600_000 }, async t => {
   const fixture = await openFinanceMcpFixture({ cashOnly: true, withSuccessor: true })
   const { person, accountId, supplierId, teamId, recoveryPerson, prisma } = fixture
   assert.ok(recoveryPerson)
@@ -201,7 +202,7 @@ dbTest('cash, supplier, schedule and bank approvals share exact successor recove
   })) }).parse(inventory.body).operations
   for (const [operation, name] of [
     ['cash.entry', 'cash_save'], ['cash.postScheduled', 'cash_save'], ['cash.statementImport', 'cash_save'],
-    ['payable.payment', 'payable_propose'],
+    ['payable.payment', 'payable_propose'], ['cash.matchGroup', 'cash_save'],
   ]) {
     assert.deepEqual(operations.find(item => item.operation === operation),
       { operation, completedBy: 'person', proposalTool: 'nessie_finance_' + name })
@@ -231,17 +232,105 @@ dbTest('cash, supplier, schedule and bank approvals share exact successor recove
     accountId, endDate: date, closingAmount: '958.00', filename: 'interop.csv', original: csv.toString('base64'),
   } }, prefix + 'reconciliation')
   const line = await prisma.financeCashStatementLine.findFirstOrThrow({ where: { statementId: statement.resultId } })
-  const key = randomUUID()
-  const match = { action: 'matchGroup', lineId: line.id, entryIds: [debit.resultId, occurrence.resultId], expectedEntryIds: [] }
-  const handoff = await save(match, key)
-  const step = z.object({ handoff: z.literal('navigation_only'), performed: z.literal(false), page: z.string() }).parse(handoff.body)
-  assert.equal(new URL(step.page, fixture.adminOrigin).pathname, prefix + 'reconciliation/' + line.id)
-  assert.equal(await prisma.financeCashEntry.count({ where: { matchedLineId: line.id } }), 0)
-  const matched = await person('POST', '/api/finance/cash', { key, command: match })
-  assert.equal(matched.status, 200, JSON.stringify(matched.body))
-  assert.equal(await prisma.financeCashEntry.count({ where: { matchedLineId: line.id } }), 2)
+  const cashPath = '/api/finance/cash'
+  const reviewPath = '/api/finance/proposals/'
+  const match = { action: 'matchGroup', lineId: line.id, entryIds: [debit.resultId, occurrence.resultId], expectedEntryIds: [] as string[] }
+  const unlink = { ...match, entryIds: [], expectedEntryIds: match.entryIds }
+  const openMatch = async (command: typeof match, key = randomUUID()) => {
+    const answer = await save(command, key)
+    const step = z.object({ handoff: z.literal('approval'), performed: z.boolean(), page: z.string(),
+      proposal: FinanceCashBankMatchProposalSchema }).parse(answer.body)
+    assert.equal(step.performed, step.proposal.status === 'completed')
+    const page = new URL(step.page, fixture.adminOrigin)
+    assert.equal(page.pathname, prefix + 'reconciliation/' + line.id)
+    assert.equal(page.searchParams.get('proposal'), step.proposal.id)
+    return step.proposal
+  }
+  const decide = (proposal: Awaited<ReturnType<typeof openMatch>>, decision: 'approved' | 'declined' = 'approved') =>
+    person('POST', reviewPath + proposal.id + '/decision', { decision, intentHash: proposal.intentHash })
+  const pairedMatch = await openMatch(match)
+  const list = await person('GET', cashPath + '/bank-lines/' + line.id + '/proposals')
+  assert.equal(list.status, 200, JSON.stringify(list.body))
+  const available = FinanceCashBankMatchProposalSchema.array().parse(list.body?.data)
+  assert.deepEqual(available.map(row => row.id), [pairedMatch.id])
+  assert.deepEqual(FinanceCashBankMatchProposalSchema.parse((await person('GET', reviewPath + pairedMatch.id)).body?.data),
+    pairedMatch)
+  assert.equal(pairedMatch.review.lineAmount, '-42.00')
+  assert.equal(pairedMatch.review.lineReference, 'MAT-42')
+  assert.equal(pairedMatch.review.lineDate, date)
+  assert.deepEqual(pairedMatch.review.previousEntries, [])
+  assert.deepEqual(pairedMatch.review.entries.map(entry => [entry.description, entry.date, entry.amount]).sort(),
+    [['Recorded supplier debit', date, '-40.00'], ['Service charge', date, '-2.00']])
+  const matchedCount = () => prisma.financeCashEntry.count({ where: { matchedLineId: line.id } })
+  const historyCount = () => prisma.financeCashBankMatchEvent.count({ where: { lineId: line.id } })
+  const cashPosition = () => prisma.financeCashEntry.aggregate({
+    where: { accountId }, _count: true, _sum: { amount: true },
+  })
+  const originalCash = await cashPosition()
+  assert.equal(await matchedCount(), 0)
+  assert.equal(await historyCount(), 0)
 
-  const before = await tool(successor, 'read', 'cash_operation_get', { key })
+  const pairedDecision = await fetch(fixture.origin + reviewPath + pairedMatch.id + '/decision', {
+    method: 'POST', headers: { authorization: 'Bearer ' + fixture.tokens.full, origin: fixture.adminOrigin,
+      'content-type': 'application/json' }, body: JSON.stringify({ intentHash: pairedMatch.intentHash, decision: 'approved' }),
+  })
+  assert.ok([401, 403].includes(pairedDecision.status))
+  await pairedDecision.body?.cancel()
+  const sibling = await connect(fixture.tokens.sibling)
+  const unseen = await tool(sibling, 'read', 'proposal_get', { proposalId: pairedMatch.id })
+  assert.equal(unseen.isError, true)
+  assert.equal(z.object({ code: z.string() }).parse(unseen.body).code, 'FINANCE_CASH_NOT_FOUND')
+  const wrongBook = await tool(sibling, 'write', 'cash_save', { command: match, key: randomUUID() })
+  assert.equal(wrongBook.isError, true)
+  assert.equal(z.object({ code: z.string() }).parse(wrongBook.body).code, 'FINANCE_CASH_NOT_FOUND')
+  assert.equal(await matchedCount(), 0)
+
+  for (const command of [match, unlink]) {
+    const direct = await person('POST', cashPath, { key: randomUUID(), command })
+    assert.equal(direct.status, 200, JSON.stringify(direct.body))
+  }
+  assert.equal(await matchedCount(), 0)
+  assert.equal(await historyCount(), 2)
+  assert.equal((await decide(pairedMatch)).status, 409, 'A match and unlink retire the previous review even when IDs match again')
+  assert.equal(await historyCount(), 2)
+
+  const declined = await openMatch(match)
+  const rejection = await decide(declined, 'declined')
+  assert.equal(rejection.status, 200, JSON.stringify(rejection.body))
+  assert.equal(FinanceCashBankMatchProposalSchema.parse(rejection.body?.data).status, 'declined')
+  assert.equal((await decide(declined)).status, 409)
+  assert.equal(await matchedCount(), 0)
+
+  const originalKey = randomUUID()
+  const fresh = await openMatch(match, originalKey)
+  assert.deepEqual(await openMatch({ ...match, entryIds: [...match.entryIds].reverse() }, originalKey), fresh)
+  const deniedLink = await person('POST', grants, { resourceType: 'finance_cash', action: 'link', scope: 'team', scopeId: teamId,
+    effect: 'deny', priority: 100, bindings: [{ actorType: 'user', actorId: fresh.approverId }] })
+  assert.equal(deniedLink.status, 201, JSON.stringify(deniedLink.body))
+  const deniedId = z.object({ id: z.string().uuid() }).parse(deniedLink.body?.data).id
+  try {
+    assert.equal((await decide(fresh)).status, 403)
+    assert.equal(await matchedCount(), 0)
+  } finally {
+    await deletePolicyRule(prisma, deniedId, fixture.organizationId)
+  }
+  const matched = await decide(fresh)
+  assert.equal(matched.status, 200, JSON.stringify(matched.body))
+  const resolved = FinanceCashBankMatchProposalSchema.parse(matched.body?.data)
+  assert.deepEqual(resolved.receipt, { key: fresh.id, resultId: line.id })
+  assert.equal(resolved.status, 'completed')
+  assert.deepEqual(await openMatch(match, originalKey), resolved)
+  assert.deepEqual((await decide(fresh)).body?.data, resolved)
+  assert.equal(await matchedCount(), 2)
+  assert.equal(await historyCount(), 3)
+  assert.equal(await prisma.financeCashBankMatchEvent.count({ where: { lineId: line.id, key: fresh.id } }), 1)
+  assert.deepEqual(await cashPosition(), originalCash)
+  const matchRecord = await tool(program, 'read', 'proposal_get', { proposalId: fresh.id })
+  const readback = z.object({ receipt: z.unknown(), recordPage: z.string() }).parse(matchRecord.body)
+  assert.deepEqual(readback.receipt, resolved.receipt)
+  assert.equal(new URL(readback.recordPage, fixture.adminOrigin).pathname, prefix + 'reconciliation/' + line.id)
+
+  const before = await tool(successor, 'read', 'cash_operation_get', { key: fresh.id })
   assert.deepEqual(before.body, (await tool(successor, 'read', 'cash_operation_get', { key: randomUUID() })).body)
   for (const resourceType of ['finance_cash', 'finance_cash_recovery']) {
     const grant = await person('POST', grants, { resourceType, action: 'view', scope: 'team', scopeId: teamId,
@@ -255,10 +344,28 @@ dbTest('cash, supplier, schedule and bank approvals share exact successor recove
     { action: 'postScheduled', target: { kind: 'entry', id: occurrence.resultId } })
   assert.deepEqual(await recovery(statement.key),
     { action: 'statementImport', target: { kind: 'statement', id: statement.resultId } })
-  assert.deepEqual(await recovery(key), { action: 'matchGroup', target: { kind: 'bankLine', id: line.id } })
+  assert.deepEqual(await recovery(fresh.id), { action: 'matchGroup', target: { kind: 'bankLine', id: line.id } })
   const linked = await recoveryPerson.person('GET', '/api/finance/cash?area=reconciliation&lineId=' + line.id)
   assert.equal(linked.status, 200)
   const rows = z.object({ rows: z.array(z.object({ matchedEntries: z.array(z.object({ id: z.string() })) })) })
     .parse(linked.body?.data).rows
   assert.deepEqual(rows[0]?.matchedEntries.map(entry => entry.id).sort(), [debit.resultId, occurrence.resultId].sort())
+
+  const undo = await openMatch(unlink)
+  assert.equal(undo.review.previousMatchKey, fresh.id)
+  assert.equal(undo.review.previousEntries.length, 2)
+  assert.deepEqual(undo.review.entries, [])
+  const unlinked = await decide(undo)
+  assert.equal(unlinked.status, 200, JSON.stringify(unlinked.body))
+  const unlinkReceipt = FinanceCashBankMatchProposalSchema.parse(unlinked.body?.data).receipt
+  assert.deepEqual(unlinkReceipt, { key: undo.id, resultId: line.id })
+  assert.equal(await matchedCount(), 0)
+  assert.equal(await historyCount(), 4)
+  assert.deepEqual(await cashPosition(), originalCash)
+  const revoked = await openMatch(match)
+  await fixture.revoke('full')
+  assert.ok((await decide(revoked)).status >= 400)
+  assert.equal(await historyCount(), 4)
+  assert.equal(await matchedCount(), 0)
+  assert.deepEqual(await cashPosition(), originalCash)
 })

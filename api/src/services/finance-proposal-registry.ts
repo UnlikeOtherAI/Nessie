@@ -7,7 +7,7 @@ import { cashEffectProposals } from './finance-cash-effects.js'
 import { generalLedgerProposals } from './finance-general-ledger/proposals.js'
 import type { FinanceNativeRequirement } from './finance-native-access.js'
 import type { FinanceProposalGrantCheck } from './finance-proposals.js'
-import { bankStatementProposals } from './finance-bank-proposals.js'
+import { bankMatchProposals, bankStatementProposals } from './finance-bank-proposals.js'
 import { receiptPostingProposals } from './finance-receipt-proposals.js'
 import { financePayableProposalServices as payables } from './finance-payables/proposals.js'
 import { schedulePostingProposals } from './finance-schedule-proposals.js'
@@ -40,6 +40,7 @@ const services: Record<FinanceProposalApprovalAction, FinanceProposalRegistratio
   [APPROVAL_ACTIONS.financePayableVoidBill]: payables.voidBill,
   [APPROVAL_ACTIONS.financeCashPostScheduled]: schedulePostingProposals,
   [APPROVAL_ACTIONS.financeCashStatement]: bankStatementProposals,
+  [APPROVAL_ACTIONS.financeCashMatchGroup]: bankMatchProposals,
 }
 
 export async function financeProposalFor(db: PrismaClient, actor: AuthorizedActionContext, id: string) {

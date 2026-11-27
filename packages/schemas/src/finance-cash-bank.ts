@@ -10,6 +10,11 @@ export const FINANCE_STATEMENT_MAX_BYTES = 512 * 1024
 export const FINANCE_STATEMENT_MAX_ROWS = 1000
 /** The recorded movements one bank line may combine. */
 export const FINANCE_STATEMENT_MATCH_LIMIT = 20
+const matchedIds = z.array(id).max(FINANCE_STATEMENT_MATCH_LIMIT)
+  .refine(ids => new Set(ids.map(value => value.toLowerCase())).size === ids.length)
+export const FinanceCashBankMatchGroupCommandSchema = z.object({
+  action: z.literal('matchGroup'), lineId: id, entryIds: matchedIds, expectedEntryIds: matchedIds,
+}).strict()
 export const FinanceCashStatementLineSchema = z.object({
   externalId: label, date, description: label, amount: FinanceAmountSchema,
 }).strict()
@@ -98,3 +103,16 @@ export const FinanceCashStatementProposalSchema = z.object({ id, key: id, organi
   receipt: z.object({ key: id, resultId: id }).strict().nullable(),
 }).strict()
 export type FinanceCashStatementProposal = z.infer<typeof FinanceCashStatementProposalSchema>
+
+export const FinanceCashBankMatchProposalReviewSchema = z.object({
+  ...reviewAccount, lineId: id, lineDescription: label, lineReference: label,
+  lineDate: date, lineAmount: FinanceAmountSchema,
+  previousMatchKey: id.nullable(),
+  previousEntries: FinanceCashBankMatchEntriesSchema.max(FINANCE_STATEMENT_MATCH_LIMIT),
+  entries: FinanceCashBankMatchEntriesSchema.max(FINANCE_STATEMENT_MATCH_LIMIT),
+}).strict()
+export const FinanceCashBankMatchProposalSchema = FinanceCashStatementProposalSchema.extend({
+  operation: z.literal(APPROVAL_ACTIONS.financeCashMatchGroup),
+  review: FinanceCashBankMatchProposalReviewSchema,
+})
+export type FinanceCashBankMatchProposal = z.infer<typeof FinanceCashBankMatchProposalSchema>

@@ -67,7 +67,17 @@ would record. Approving runs the ordinary statement writer as that person and
 completes the proposal in the same transaction. It is refused when the reviewed
 facts have changed, when the program's grant has ended or when the person lacks
 the cash link permission. The person can decline and the program can cancel.
-`api/test/mcp-finance-db.test.ts` drives this over `/mcp` and the person's
-routes. A program can save a single match with `match`. A `matchGroup` request
-opens the exact bank line for a person to combine transactions or remove that
-group. The line's match history shows what the person saved.
+A program can save a single match with `match`. Use `matchGroup` to ask the
+person to match or unlink a group on the bank line. The review shows the saved
+bank line and the dated amounts before and after the change. A new match-history
+event makes an earlier review stale even when the line returns to the same
+group. Approval requires cash view and link and records the match and the
+proposal receipt together. No cash entries are created or removed.
+
+The legacy `import` command remains callable by older signed clients that send
+normalized rows. The live Finance import accepts an original CSV and saves it
+through `statementImport`.
+
+The official SDK test in `api/test/mcp-finance-cash-successor-db.test.ts` covers
+the shared signed route, both group decisions, historical replay, grant
+withdrawal and typed recovery of the matched bank line.

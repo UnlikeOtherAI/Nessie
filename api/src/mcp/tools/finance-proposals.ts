@@ -1,8 +1,9 @@
 import { z } from 'zod'
-import { FinanceCashPostReceiptSchema, FinanceCashStatementCommandSchema } from '@nessie/schemas/finance-cash'
+import { FinanceCashBankMatchGroupCommandSchema, FinanceCashBankMatchProposalSchema, FinanceCashPostReceiptSchema,
+  FinanceCashStatementCommandSchema, type FinanceCashBankMatchProposal } from '@nessie/schemas/finance-cash'
 
 import { financeProposalFor } from '../../services/finance-proposal-registry.js'
-import { bankStatementProposals } from '../../services/finance-bank-proposals.js'
+import { bankMatchProposals, bankStatementProposals } from '../../services/finance-bank-proposals.js'
 import { receiptPostingProposals } from '../../services/finance-receipt-proposals.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolDefinition } from '../tool-context.js'
@@ -40,6 +41,30 @@ export async function proposeStatementChange(session: FinanceToolSession, key: s
       error: 'Ask the person to review this exact bank statement change in Finance. Nothing has changed yet.' } : {}) }
 }
 
+export async function proposeBankMatch(session: FinanceToolSession, key: string, command: unknown) {
+  requireScope(session.context.scopes, 'finance_read')
+  const parsed = FinanceCashBankMatchGroupCommandSchema.parse(command)
+  const proposal = await guardFinance(session, [bankMatchProposals.view, { resourceType: 'finance_cash', action: 'link' }],
+    () => bankMatchProposals.open(session.context.prisma, session.actor, key, parsed), PREPARATION)
+  const { reviewPage: page } = await bankMatchProposalLinks(session, FinanceCashBankMatchProposalSchema.parse(proposal))
+  return { operation: 'cash.matchGroup', completedBy: 'person', performed: proposal.status === 'completed',
+    handoff: 'approval', page, proposal,
+    ...(proposal.status === 'pending' ? { code: 'FINANCE_PERSON_REQUIRED',
+      error: 'Ask the person to review these transactions on the bank line. The match has not changed.' } : {}) }
+}
+
+async function bankMatchProposalLinks(session: FinanceToolSession, row: FinanceCashBankMatchProposal) {
+  const recordPage = await financePageUrl(session, 'bankLine', row.review.lineId)
+  return { ...row, reviewPage: recordPage + '?proposal=' + row.id,
+    ...(row.status === 'completed' && { recordPage }) }
+}
+
+async function proposalWithLinks(session: FinanceToolSession, proposal: unknown) {
+  const match = FinanceCashBankMatchProposalSchema.safeParse(proposal)
+  return match.success ? bankMatchProposalLinks(session, match.data)
+    : cashEffectProposalLinks(session, await generalLedgerProposalLinks(session, proposal))
+}
+
 export const financeProposalTools = (): McpToolDefinition[] => [
   financeTool({
     name: 'nessie_finance_proposal_get', title: 'Check a Finance proposal', effect: 'read',
@@ -52,7 +77,7 @@ export const financeProposalTools = (): McpToolDefinition[] => [
       const service = await financeProposalFor(session.context.prisma, session.actor, id)
       admitAtRelease(session, [service.view])
       const proposal = await service.read(session.context.prisma, session.actor, id)
-      return cashEffectProposalLinks(session, await generalLedgerProposalLinks(session, proposal))
+      return proposalWithLinks(session, proposal)
     },
   }),
   financeTool({
@@ -65,7 +90,7 @@ export const financeProposalTools = (): McpToolDefinition[] => [
       const service = await financeProposalFor(session.context.prisma, session.actor, id)
       admitAtRelease(session, [service.view])
       const proposal = await service.cancel(session.context.prisma, session.actor, id)
-      return cashEffectProposalLinks(session, await generalLedgerProposalLinks(session, proposal))
+      return proposalWithLinks(session, proposal)
     },
   }),
 ]

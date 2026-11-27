@@ -123,19 +123,18 @@ const sameEntries = (left: readonly string[], right: readonly string[]) =>
   left.length === right.length && [...left].sort().join() === [...right].sort().join()
 const linked = (id: string | null) => id ? [id] : []
 
-/**
- * A bank line is settled by one recorded movement, or by several whose exact sum is the line amount (a transfer
- * debit and its fee on one bank row). A movement settles at most one line.
- */
-export async function matchCashLine(tx: Db, bookId: string,
-  command: Extract<FinanceCashCommand, { action: 'match' | 'matchGroup' }>, actorId: string, key: string) {
+const matchEntry = { id: true, description: true, bookedOn: true, amount: true } as const
+
+/** The current line and exact movements allowed by the same rules as the match writer. */
+export async function checkBankLineMatch(tx: Db, bookId: string,
+  command: Extract<FinanceCashCommand, { action: 'match' | 'matchGroup' }>) {
   const { lineId } = command
   const entryIds = command.action === 'match' ? linked(command.entryId) : command.entryIds
   const expected = command.action === 'match' ? linked(command.expectedEntryId) : command.expectedEntryIds
   const line = await tx.financeCashStatementLine.findFirst({ where: { bookId, id: lineId },
     include: { statement: { select: { endOn: true, closed: true } },
-      account: { select: { currency: true } },
-      entries: { select: { id: true, bookedOn: true } } } })
+      account, entries: { select: matchEntry, orderBy: { id: 'asc' } },
+      matchHistory: { take: 1, orderBy: { id: 'desc' }, select: { key: true } } } })
   if (!line) throw new FinanceCashError('not_found')
   const { accountId } = line
   const previous = line.entries.map(entry => entry.id)
@@ -143,10 +142,12 @@ export async function matchCashLine(tx: Db, bookId: string,
   if (line.statement?.closed) throw new FinanceCashError('closed_period')
   await assertCashPeriodOpen(tx, bookId, accountId, line.bookedOn)
   for (const entry of line.entries) await assertCashPeriodOpen(tx, bookId, accountId, entry.bookedOn)
-  if (entryIds.length) {
-    const entries = await tx.financeCashEntry.findMany({ where: { bookId, accountId, id: { in: entryIds } },
-      select: { amount: true, bookedOn: true, matchedLineId: true, reversedBy: { select: { id: true } } } })
-    if (entries.length !== entryIds.length) throw new FinanceCashError('not_found')
+  const entries = entryIds.length ? await tx.financeCashEntry.findMany({
+    where: { bookId, accountId, id: { in: entryIds } },
+    orderBy: { id: 'asc' },
+    select: { ...matchEntry, matchedLineId: true, reversedBy: { select: { id: true } } } }) : []
+  if (entries.length !== entryIds.length) throw new FinanceCashError('not_found')
+  if (entries.length) {
     const currency = cashCurrency(line.account.currency)
     const units = (amount: Prisma.Decimal) =>
       financeMoneyToMinorUnits({ currency, amount: cashAmount(currency, amount) })
@@ -160,7 +161,14 @@ export async function matchCashLine(tx: Db, bookId: string,
     }
     if (total !== units(line.amount)) throw new FinanceCashError('conflict')
   }
-  if (sameEntries(previous, entryIds)) return lineId
+  return { line, entries, previous, entryIds, changed: !sameEntries(previous, entryIds) }
+}
+
+/** A movement settles at most one line. The group and its history share the caller's transaction. */
+export async function matchCashLine(tx: Db, bookId: string,
+  command: Extract<FinanceCashCommand, { action: 'match' | 'matchGroup' }>, actorId: string, key: string) {
+  const { line: { id: lineId, accountId }, previous, entryIds, changed } = await checkBankLineMatch(tx, bookId, command)
+  if (!changed) return lineId
   await tx.financeCashEntry.updateMany({ where: { bookId, accountId, matchedLineId: lineId, id: { notIn: entryIds } },
     data: { matchedLineId: null } })
   const added = entryIds.filter(id => !previous.includes(id))
