@@ -5,6 +5,7 @@ import { registerFinanceCashRoutes } from './finance-cash.js'
 import { registerFinanceBooksRoutes } from './finance-books.js'
 import { registerFinanceDraftRoutes } from './finance-drafts.js'
 import { registerFinanceClientRoutes } from './finance-clients.js'
+import { registerGeneralLedgerRoutes } from './finance-general-ledger.js'
 
 export function registerFinanceRoutes(app: FastifyInstance, deps: RouteDeps) {
   registerFinanceClientRoutes(app, deps)
@@ -12,4 +13,5 @@ export function registerFinanceRoutes(app: FastifyInstance, deps: RouteDeps) {
   registerFinanceBooksRoutes(app, deps)
   registerFinanceNativeRoutes(app, deps)
   registerFinanceCashRoutes(app, deps)
+  registerGeneralLedgerRoutes(app, deps)
 }
