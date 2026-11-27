@@ -6,6 +6,7 @@
       "A <strong>Demonstração com registos de exemplo</strong> é um percurso de 547 ecrãs com dados fictícios. No livro de caixa da equipa, regista os movimentos de dinheiro que já ocorreram. Mesmo um lançamento de transferência apenas regista o movimento nos seus registos."
     ],
     "items": [
+      "<financeClientBalance>Consultar o saldo de um cliente</financeClientBalance>",
       "<financeAccounts>Rever contas e corrigir transações</financeAccounts>",
       "<financeCategories>Categorizar e etiquetar transações</financeCategories>",
       "<financeReceipts>Registar e lançar um recibo de despesa</financeReceipts>",
@@ -69,7 +70,7 @@
   "financeBank": {
     "title": "Reconciliar um extrato bancário",
     "steps": [
-      "Abra <strong>Finanças</strong> › <strong>Reconciliação bancária</strong> › <strong>Importar extrato</strong>. Escolha a conta, introduza a data de fim do extrato e o saldo de fecho do banco, e anexe o CSV original em UTF-8.",
+      "Abra <strong>Finanças</strong> › <strong>Reconciliação bancária</strong> › <strong>Importar extrato</strong>. Escolha a conta, introduza a data de fim do extrato e o saldo de fecho do banco, e anexe o CSV original em UTF-8. Também pode abrir a conta em <strong>Contas</strong> e escolher <strong>Reconciliação bancária</strong>. A mesma conta mantém-se selecionada durante a importação e quando volta atrás.",
       "Use as colunas <code>reference,date,description,amount</code>, datas em <code>YYYY-MM-DD</code> e valores com ponto decimal. Use valores positivos para entradas de dinheiro e valores negativos para saídas de dinheiro.",
       "Escolha <strong>Rever importação</strong> e verifique as linhas inválidas, duplicadas ou em conflito. Corrija os erros no CSV e repita a importação. Abra uma linha não associada e escolha <strong>Associar transação</strong> para um lançamento na mesma conta, com o mesmo valor com sinal.",
       "Escolha <strong>Fechar extrato</strong> quando todas as linhas e transações até à data de fim estiverem associadas e os saldos coincidirem. Para fazer uma correção, use <strong>Reabrir extrato</strong> no extrato fechado mais recente e introduza o motivo. Pode consultar o histórico e transferir o original guardado.",
@@ -127,6 +128,15 @@
     ],
     "after": [
       "Para enviar por email o PDF corrigido a partir da preparação numerada, escolha <strong>Enviar o PDF por email</strong> na data de emissão do documento (UTC). Selecione uma caixa de correio Mail partilhada com a equipa e verifique o destinatário guardado, o PDF e a mensagem. Escolha <strong>Rever email</strong> e, em seguida, <strong>Enviar email</strong>. Se o resultado não for claro, escolha <strong>Verificar estado do envio</strong>. A aceitação pelo servidor de correio regista a prova de transmissão. Regresse à preparação para confirmar a emissão."
+    ]
+  },
+  "financeClientBalance": {
+    "title": "Consultar o saldo de um cliente",
+    "text": [
+      "Abra <strong>Clientes</strong>, selecione o cliente e abra <strong>Finanças</strong>.",
+      "O <strong>Saldo de faturas</strong> mostra o montante ainda por pagar das faturas emitidas. O <strong>Saldo líquido</strong> subtrai os montantes disponíveis e ainda não aplicados de recebimentos registados e créditos do mesmo devedor. Cada moeda é apresentada separadamente. Um saldo líquido negativo é um crédito a favor do cliente. Sem os registos necessários, o saldo líquido fica indisponível.",
+      "Uma fatura em aberto de 120 GBP e um recebimento registado de 50 GBP ainda não aplicado para o mesmo devedor dão um saldo de faturas de 120 GBP e um saldo líquido de 70 GBP.",
+      "Consulte os montantes vencidos em <strong>Vencimentos contratuais</strong>. Se os montantes registados só permitirem uma repartição entre a parte contestada e a parte não contestada, a parte não contestada cujo prazo de pagamento passou aparece como vencida. Se forem possíveis várias repartições, a do saldo remanescente fica por determinar."
     ]
   },
   "financePayments": {

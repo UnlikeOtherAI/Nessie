@@ -6,6 +6,7 @@
       "<strong>Demo med eksempelposter</strong> er en rundvisning på 547 skærmbilleder med fiktive data. I teamets kassebog registrerer du penge, der allerede er flyttet. Selv en overførselspostering registrerer blot bevægelsen i dine bøger."
     ],
     "items": [
+      "<financeClientBalance>Se en kundes saldo</financeClientBalance>",
       "<financeAccounts>Gennemgå konti og ret transaktioner</financeAccounts>",
       "<financeCategories>Kategorisér og mærk transaktioner</financeCategories>",
       "<financeReceipts>Registrér og bogfør en udgiftskvittering</financeReceipts>",
@@ -69,7 +70,7 @@
   "financeBank": {
     "title": "Afstem et kontoudtog",
     "steps": [
-      "Åbn <strong>Økonomi</strong> › <strong>Bankafstemning</strong> › <strong>Importér kontoudtog</strong>. Vælg konto, angiv kontoudtogets slutdato og bankens afsluttende saldo, og vedhæft den originale UTF-8-CSV-fil.",
+      "Åbn <strong>Økonomi</strong> › <strong>Bankafstemning</strong> › <strong>Importér kontoudtog</strong>. Vælg konto, angiv kontoudtogets slutdato og bankens afsluttende saldo, og vedhæft den originale UTF-8-CSV-fil. Du kan også åbne kontoen under <strong>Konti</strong> og vælge <strong>Bankafstemning</strong>. Den samme konto forbliver valgt under importen, og når du går tilbage.",
       "Brug kolonnerne <code>reference,date,description,amount</code>, datoer i formatet <code>YYYY-MM-DD</code> og beløb med decimalpunktum. Brug positive beløb for penge ind og negative beløb for penge ud.",
       "Vælg <strong>Gennemgå import</strong>, og kontrollér eventuelle ugyldige, dublerede eller modstridende rækker. Ret fejlene i CSV-filen, og prøv importen igen. Åbn en ikke-matchet linje, og vælg <strong>Match transaktion</strong> for en postering på samme konto med samme fortegnede beløb.",
       "Vælg <strong>Luk kontoudtog</strong>, når alle linjer og transaktioner frem til slutdatoen er matchet, og saldoerne stemmer overens. For at rette noget skal du bruge <strong>Genåbn kontoudtog</strong> på det seneste lukkede kontoudtog og angive en årsag. Du kan gennemgå dets historik og hente det bevarede original.",
@@ -127,6 +128,15 @@
     ],
     "after": [
       "For at sende den fastlagte PDF fra den nummererede forberedelse, vælg <strong>Send PDF på e-mail</strong> på dokumentets udstedelsesdato (UTC). Vælg en Mail-postkasse, der deles med teamet, og kontrollér den gemte modtager, PDF’en og meddelelsen. Vælg <strong>Gennemgå e-mail</strong>, og vælg derefter <strong>Send e-mail</strong>. Hvis resultatet er uklart, vælg <strong>Kontrollér afsendelsesstatus</strong>. Mailserverens modtagelse registrerer dokumentation for afsendelsen. Gå tilbage til forberedelsen for at bekræfte udstedelsen."
+    ]
+  },
+  "financeClientBalance": {
+    "title": "Se en kundes saldo",
+    "text": [
+      "Åbn <strong>Kunder</strong>, vælg kunden, og åbn <strong>Økonomi</strong>.",
+      "<strong>Fakturasaldo</strong> viser det udestående beløb på udstedte fakturaer. <strong>Nettosaldo</strong> trækker de tilgængelige, ikke udlignede beløb fra indbetalinger og kreditnotaer for samme debitor fra. Hver valuta vises for sig. En negativ nettosaldo er et tilgodehavende for kunden. Hvis de nødvendige oplysninger mangler, kan nettosaldoen ikke vises.",
+      "En åben faktura på 120 GBP og en registreret, ikke udlignet indbetaling på 50 GBP for samme debitor giver en fakturasaldo på 120 GBP og en nettosaldo på 70 GBP.",
+      "Se forfaldne beløb under <strong>Aftalte forfaldsdatoer</strong>. Hvis de registrerede beløb kun kan fordeles på én måde mellem bestridte og ubestridte beløb, vises det ubestridte beløb efter forfaldsdatoen som forfaldent. Hvis flere fordelinger er mulige, er fordelingen af restbeløbet fortsat uafklaret."
     ]
   },
   "financePayments": {

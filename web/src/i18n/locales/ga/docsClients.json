@@ -6,6 +6,7 @@
       "Is turas 547-scáileán é <strong>Demo le taifeadtaí samplacha</strong> le sonraí ficseanúla. Sa leabhar airgid na foirne, taifeadann tú airgead a bhog cheana féin. Fiú iontráil aistrithe ní thaifeadann sí ach an ghluaiseacht i do leabhair."
     ],
     "items": [
+      "<financeClientBalance>Seiceáil iarmhéid cliaint</financeClientBalance>",
       "<financeAccounts>Athbhreithnigh cuntais agus ceartaigh idirbhearta</financeAccounts>",
       "<financeCategories>Catagóiriú agus lipéadú idirbhearta</financeCategories>",
       "<financeReceipts>Comhdaigh agus postáil admháil chaiteachais</financeReceipts>",
@@ -69,7 +70,7 @@
   "financeBank": {
     "title": "Comhthreomhairigh ráiteas bainc",
     "steps": [
-      "Oscail <strong>Airgeadas</strong> › <strong>Comhthreomhairiú bainc</strong> › <strong>Iompórtáil ráiteas</strong>. Roghnaigh an cuntas, cuir isteach dáta deiridh an ráitis agus iarmhéid dúnta an bhainc, agus ceangail an CSV UTF-8 bunaidh.",
+      "Oscail <strong>Airgeadas</strong> › <strong>Comhthreomhairiú bainc</strong> › <strong>Iompórtáil ráiteas</strong>. Roghnaigh an cuntas, cuir isteach dáta deiridh an ráitis agus iarmhéid dúnta an bhainc, agus ceangail an CSV UTF-8 bunaidh. Is féidir an cuntas a oscailt in <strong>Cuntais</strong> freisin agus <strong>Comhthreomhairiú bainc</strong> a roghnú. Fanann an cuntas céanna roghnaithe le linn an iompórtála agus nuair a théann tú ar ais.",
       "Úsáid na colúin <code>reference,date,description,amount</code>, dátaí i bhformáid <code>YYYY-MM-DD</code>, agus méideanna le pointe deachúil. Úsáid méideanna dearfacha le haghaidh airgid isteach agus méideanna diúltacha le haghaidh airgid amach.",
       "Roghnaigh <strong>Athbhreithnigh an iompórtáil</strong> agus seiceáil aon línte neamhbhailí, dúblacha nó contrártha. Ceartaigh earráidí sa CSV agus bain triail eile as an iompórtáil. Oscail líne neamhmheaitseáilte agus roghnaigh <strong>Meaitseáil idirbheart</strong> le haghaidh iontrála sa chuntas céanna leis an méid comharthaithe céanna.",
       "Roghnaigh <strong>Dún an ráiteas</strong> nuair a bheidh na línte go léir agus na hidirbhearta go dtí an dáta deiridh meaitseáilte agus go n-aontaíonn na hiarmhéideanna. Chun ceartú a dhéanamh, úsáid <strong>Athoscail an ráiteas</strong> ar an ráiteas dúnta is déanaí agus cuir isteach cúis. Is féidir leat stair an ráitis a athbhreithniú agus an bunchóip choinnithe a íoslódáil.",
@@ -127,6 +128,15 @@
     ],
     "after": [
       "Chun an PDF seasta ón ullmhúchán uimhrithe a sheoladh ar ríomhphost, roghnaigh <strong>Seol an PDF ar ríomhphost</strong> ar dháta eisiúna an doiciméid (UTC). Roghnaigh bosca poist Mail roinnte leis an bhfoireann agus seiceáil an faighteoir sábháilte, an PDF agus an teachtaireacht. Roghnaigh <strong>Athbhreithnigh an ríomhphost</strong>, agus ansin <strong>Seol an ríomhphost</strong>. Mura bhfuil an toradh soiléir, roghnaigh <strong>Seiceáil stádas seolta</strong>. Taifeadann glacadh an fhreastalaí Mail fianaithe an tarchurtha. Fill ar an ullmhúchán chun eisiúint a dhearbhú."
+    ]
+  },
+  "financeClientBalance": {
+    "title": "Seiceáil iarmhéid cliaint",
+    "text": [
+      "Oscail <strong>Cliaint</strong>, roghnaigh an cliant agus oscail <strong>Airgeadas</strong>.",
+      "Léiríonn <strong>Iarmhéid sonrasc</strong> an méid atá fós le híoc ar shonraisc eisithe. Baineann <strong>Glan-iarmhéid</strong> as na suimeanna atá fós ar fáil ó íocaíochtaí faighte agus ó chreidmheasanna neamh-leithdháilte don fhéichiúnaí céanna. Taispeántar gach airgeadra ar leithligh. Ciallaíonn glan-iarmhéid diúltach go bhfuil creidmheas ag an gcliant. Mura bhfuil na taifid riachtanacha ar fáil, ní bheidh an glan-iarmhéid ar fáil.",
+      "Má tá sonrasc oscailte 120 GBP agus íocaíocht thaifeadta neamh-leithdháilte 50 GBP ag an bhféichiúnaí céanna, is é 120 GBP iarmhéid na sonrasc agus 70 GBP an glan-iarmhéid.",
+      "Féach ar <strong>Sceideal conarthach</strong> chun na suimeanna atá thar téarma a sheiceáil. Mura gceadaíonn na suimeanna taifeadta ach aon deighilt amháin idir suimeanna faoi dhíospóid agus suimeanna nach bhfuil faoi dhíospóid, taispeántar mar shuim thar téarma an chuid neamhchonspóidte a bhfuil a dáta dlite caite. Má tá níos mó ná deighilt amháin indéanta, fanann deighilt an iarmhéid atá fágtha gan réiteach."
     ]
   },
   "financePayments": {

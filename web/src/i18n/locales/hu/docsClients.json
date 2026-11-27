@@ -6,6 +6,7 @@
       "A <strong>Példaadatokkal rendelkező bemutató</strong> egy 547 képernyős körút fiktív adatokkal. A csapat pénztárkönyvében azt a pénzmozgást rögzíti, amely már megtörtént. Még az átutalási tétel is csak a mozgást rögzíti a saját könyveiben."
     ],
     "items": [
+      "<financeClientBalance>Ellenőrizze az ügyfél egyenlegét</financeClientBalance>",
       "<financeAccounts>Számlák áttekintése és tranzakciók javítása</financeAccounts>",
       "<financeCategories>Tranzakciók kategorizálása és címkézése</financeCategories>",
       "<financeReceipts>Kiadási bizonylat rögzítése és könyvelése</financeReceipts>",
@@ -69,7 +70,7 @@
   "financeBank": {
     "title": "Banki kivonat egyeztetése",
     "steps": [
-      "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Banki egyeztetés</strong> › <strong>Kivonat importálása</strong> menüpontot. Válassza ki a számlát, adja meg a kivonat záródátumát és a bank záró egyenlegét, majd csatolja az eredeti UTF-8 kódolású CSV fájlt.",
+      "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Banki egyeztetés</strong> › <strong>Kivonat importálása</strong> menüpontot. Válassza ki a számlát, adja meg a kivonat záródátumát és a bank záró egyenlegét, majd csatolja az eredeti UTF-8 kódolású CSV fájlt. A számlát a(z) <strong>Számlák</strong> szakaszból is megnyithatja, majd választhatja a(z) <strong>Banki egyeztetés</strong> lehetőséget. Importáláskor és visszalépéskor is ugyanaz a számla marad kiválasztva.",
       "A következő oszlopokat használja: <code>reference,date,description,amount</code>. A dátumok formátuma <code>YYYY-MM-DD</code> legyen, az összegekben pedig tizedespontot használjon. A pozitív összeg bejövő, a negatív összeg kimenő pénzt jelöl.",
       "Válassza az <strong>Importálás áttekintése</strong> lehetőséget, és ellenőrizze a hibás, duplikált vagy ütköző sorokat. Javítsa a hibákat a CSV fájlban, majd ismételje meg az importálást. Nyisson meg egy párosítatlan sort, és válassza a <strong>Tranzakció párosítása</strong> lehetőséget ugyanabban a számlában szereplő, azonos előjeles összegű tételhez.",
       "Ha a záródátumig minden sor és tranzakció párosított, és az egyenlegek egyeznek, válassza a <strong>Kivonat lezárása</strong> lehetőséget. Javításhoz használja a legutóbbi lezárt kivonaton a <strong>Kivonat újranyitása</strong> lehetőséget, és adjon meg okot. Az előzményeket áttekintheti, a megőrzött eredeti fájlt pedig letöltheti.",
@@ -127,6 +128,15 @@
     ],
     "after": [
       "A rögzített PDF e-mailben történő elküldéséhez a számozott előkészítésből válassza a <strong>PDF e-mailben küldése</strong> lehetőséget a dokumentum kibocsátásának dátumán (UTC). Válasszon egy csapattal megosztott Mail postafiókot, majd ellenőrizze a mentett címzettet, a PDF-et és az üzenetet. Válassza az <strong>E-mail áttekintése</strong> lehetőséget, majd az <strong>E-mail küldése</strong> lehetőséget. Ha a kimenetel nem egyértelmű, válassza a <strong>Küldési állapot ellenőrzése</strong> lehetőséget. A levelezőszerver általi elfogadás rögzíti az átvitel bizonyítékát. Térjen vissza az előkészítéshez a kibocsátás megerősítéséhez."
+    ]
+  },
+  "financeClientBalance": {
+    "title": "Ellenőrizze az ügyfél egyenlegét",
+    "text": [
+      "Nyissa meg az <strong>Ügyfelek</strong> részt, válassza ki az ügyfelet, majd nyissa meg a <strong>Pénzügyek</strong> lapot.",
+      "A <strong>Számlaegyenleg</strong> a kiállított számlák még fizetendő összegét mutatja. A <strong>Nettó egyenleg</strong> ebből levonja az ugyanahhoz az adóshoz tartozó, rögzített befizetések és jóváírások még felhasználható, hozzá nem rendelt összegét. A pénznemek külön jelennek meg. A negatív nettó egyenleg az ügyfél javára szóló jóváírást jelent. Ha a szükséges adatok nem érhetők el, a nettó egyenleg sem jelenik meg.",
+      "Ha ugyanannak az adósnak van egy nyitott 120 GBP összegű számlája és egy rögzített, még hozzá nem rendelt 50 GBP befizetése, a számlaegyenleg 120 GBP, a nettó egyenleg pedig 70 GBP.",
+      "A lejárt összegeket a(z) <strong>Szerződés szerinti esedékességek</strong> részben találja. Ha a rögzített összegek alapján csak egyféleképpen osztható fel a tartozás vitatott és nem vitatott részre, a nem vitatott, már lejárt rész lejártként jelenik meg. Ha több felosztás lehetséges, a fennmaradó egyenleg felosztása bizonytalan marad."
     ]
   },
   "financePayments": {

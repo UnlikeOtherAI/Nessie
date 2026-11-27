@@ -6,6 +6,7 @@
       "<strong>Demo med exempelposter</strong> är en rundtur på 547 skärmar med fiktiva data. I teamets kassabok registrerar du pengar som redan har flyttats. Även en överföringspost registrerar bara förflyttningen i din bokföring."
     ],
     "items": [
+      "<financeClientBalance>Kontrollera kundens saldo</financeClientBalance>",
       "<financeAccounts>Granska konton och korrigera transaktioner</financeAccounts>",
       "<financeCategories>Kategorisera och tagga transaktioner</financeCategories>",
       "<financeReceipts>Registrera och bokför ett utgiftskvitto</financeReceipts>",
@@ -69,7 +70,7 @@
   "financeBank": {
     "title": "Avstämning av ett kontoutdrag",
     "steps": [
-      "Öppna <strong>Ekonomi</strong> › <strong>Bankavstämning</strong> › <strong>Importera kontoutdrag</strong>. Välj kontot, ange kontoutdragets slutdatum och bankens utgående saldo och bifoga originalet som UTF-8-CSV.",
+      "Öppna <strong>Ekonomi</strong> › <strong>Bankavstämning</strong> › <strong>Importera kontoutdrag</strong>. Välj kontot, ange kontoutdragets slutdatum och bankens utgående saldo och bifoga originalet som UTF-8-CSV. Du kan också öppna kontot under <strong>Konton</strong> och välja <strong>Bankavstämning</strong>. Samma konto förblir valt under importen och när du går tillbaka.",
       "Använd kolumnerna <code>reference,date,description,amount</code>, datum i formatet <code>YYYY-MM-DD</code> och belopp med decimalpunkt. Använd positiva belopp för pengar in och negativa belopp för pengar ut.",
       "Välj <strong>Granska import</strong> och kontrollera ogiltiga, dubbla eller motstridiga rader. Rätta felen i CSV-filen och försök importera igen. Öppna en omatchad rad och välj <strong>Matcha transaktion</strong> för en post på samma konto med samma belopp och samma tecken.",
       "Välj <strong>Stäng kontoutdrag</strong> när alla rader och transaktioner fram till slutdatumet är matchade och saldona stämmer. För att göra en korrigering, använd <strong>Öppna kontoutdrag igen</strong> på det senast stängda kontoutdraget och ange en anledning. Du kan granska dess historik och ladda ner det sparade originalet.",
@@ -127,6 +128,15 @@
     ],
     "after": [
       "Om du vill skicka den låsta PDF-filen från den numrerade förberedelsen via e-post väljer du <strong>Skicka PDF via e-post</strong> på dokumentets utfärdandedatum (UTC). Välj en Mail-brevlåda som delas med teamet och kontrollera den sparade mottagaren, PDF-filen och meddelandet. Välj <strong>Granska e-post</strong> och sedan <strong>Skicka e-post</strong>. Om resultatet är oklart väljer du <strong>Kontrollera sändningsstatus</strong>. Att e-postservern accepterar meddelandet dokumenteras som bevis på överföringen. Gå tillbaka till förberedelsen för att bekräfta utfärdandet."
+    ]
+  },
+  "financeClientBalance": {
+    "title": "Kontrollera kundens saldo",
+    "text": [
+      "Öppna <strong>Kunder</strong>, välj kunden och öppna <strong>Ekonomi</strong>.",
+      "<strong>Fakturasaldo</strong> visar beloppet som återstår att betala på utfärdade fakturor. <strong>Nettosaldo</strong> drar av de tillgängliga, ännu inte avräknade beloppen från registrerade inbetalningar och krediter för samma gäldenär. Varje valuta visas separat. Ett negativt nettosaldo är ett tillgodohavande för kunden. Om uppgifterna som behövs saknas visas inget nettosaldo.",
+      "En öppen faktura på 120 GBP och en registrerad, ännu inte avräknad inbetalning på 50 GBP för samma gäldenär ger ett fakturasaldo på 120 GBP och ett nettosaldo på 70 GBP.",
+      "Se förfallna belopp under <strong>Avtalade förfallodagar</strong>. Om de registrerade beloppen bara kan delas upp på ett sätt i en bestridd och en obestridd del, visas det obestridda beloppet efter förfallodagen som förfallet. Om flera uppdelningar är möjliga förblir fördelningen av det återstående saldot obestämd."
     ]
   },
   "financePayments": {

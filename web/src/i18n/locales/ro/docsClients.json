@@ -6,6 +6,7 @@
       "<strong>Demo cu înregistrări de exemplu</strong> este un tur de 547 de ecrane cu date fictive. În registrul de casă al echipei înregistrați banii care au fost deja mișcați. Chiar și o înregistrare de transfer doar consemnează mișcarea în evidențele dumneavoastră."
     ],
     "items": [
+      "<financeClientBalance>Verifică soldul unui client</financeClientBalance>",
       "<financeAccounts>Verificați conturile și corectați tranzacțiile</financeAccounts>",
       "<financeCategories>Clasificați și etichetați tranzacțiile</financeCategories>",
       "<financeReceipts>Depuneți și contabilizați o chitanță de cheltuială</financeReceipts>",
@@ -69,7 +70,7 @@
   "financeBank": {
     "title": "Reconciliați un extras bancar",
     "steps": [
-      "Deschideți <strong>Finanțe</strong> › <strong>Reconciliere bancară</strong> › <strong>Import extras</strong>. Alegeți contul, introduceți data de sfârșit a extrasului și soldul de închidere al băncii, apoi atașați fișierul CSV original, în UTF-8.",
+      "Deschideți <strong>Finanțe</strong> › <strong>Reconciliere bancară</strong> › <strong>Import extras</strong>. Alegeți contul, introduceți data de sfârșit a extrasului și soldul de închidere al băncii, apoi atașați fișierul CSV original, în UTF-8. Poți deschide contul și din <strong>Conturi</strong>, apoi alege <strong>Reconciliere bancară</strong>. Același cont rămâne selectat în timpul importului și când revii.",
       "Folosiți coloanele <code>reference,date,description,amount</code>, datele în format <code>YYYY-MM-DD</code> și sumele cu punct zecimal. Folosiți sume pozitive pentru banii intrați și sume negative pentru banii ieșiți.",
       "Alegeți <strong>Verifică importul</strong> și controlați rândurile invalide, duplicate sau conflictuale. Corectați erorile din CSV și reluați importul. Deschideți o linie neasociată și alegeți <strong>Asociază tranzacția</strong> pentru o înregistrare din același cont, cu aceeași sumă cu semn.",
       "Alegeți <strong>Închide extrasul</strong> după ce toate liniile și tranzacțiile până la data de sfârșit sunt asociate și soldurile coincid. Pentru o corecție, folosiți <strong>Redeschide extrasul</strong> pe ultimul extras închis și introduceți un motiv. Puteți verifica istoricul și descărca originalul păstrat.",
@@ -127,6 +128,15 @@
     ],
     "after": [
       "Pentru a trimite prin e-mail PDF-ul fix din pregătirea numerotată, alegeți <strong>Trimiteți PDF-ul prin e-mail</strong> la data emiterii (UTC). Selectați o cutie poștală Mail partajată cu echipa și verificați destinatarul salvat, PDF-ul și mesajul. Alegeți <strong>Verificați e-mailul</strong>, apoi <strong>Trimiteți e-mailul</strong>. Dacă rezultatul nu este clar, alegeți <strong>Verificați starea trimiterii</strong>. Acceptarea de către serverul Mail înregistrează dovada transmiterii. Reveniți la pregătire pentru a confirma emiterea."
+    ]
+  },
+  "financeClientBalance": {
+    "title": "Verifică soldul unui client",
+    "text": [
+      "Deschide <strong>Clienți</strong>, selectează clientul, apoi deschide <strong>Finanțe</strong>.",
+      "<strong>Soldul facturilor</strong> arată suma rămasă de plată din facturile emise. <strong>Soldul net</strong> scade sumele disponibile și încă nealocate din încasările înregistrate și creditele aceluiași debitor. Fiecare monedă este afișată separat. Un sold net negativ este un credit în favoarea clientului. Dacă lipsesc înregistrările necesare, soldul net nu este disponibil.",
+      "O factură deschisă de 120 GBP și o încasare înregistrată și nealocată de 50 GBP pentru același debitor dau un sold al facturilor de 120 GBP și un sold net de 70 GBP.",
+      "Vezi restanțele în secțiunea <strong>Scadențe contractuale</strong>. Dacă sumele înregistrate permit o singură împărțire între partea contestată și cea necontestată, partea necontestată a cărei scadență a trecut apare ca restantă. Dacă sunt posibile mai multe împărțiri, cea a soldului rămas rămâne nedeterminată."
     ]
   },
   "financePayments": {

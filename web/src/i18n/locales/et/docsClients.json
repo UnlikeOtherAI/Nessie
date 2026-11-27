@@ -6,6 +6,7 @@
       "<strong>Demo näidiskirjetega</strong> on 547 ekraani pikkune tutvustus väljamõeldud andmetega. Meeskonna kassaraamatus kandke raha, mis on juba liikunud. Isegi ülekande kanne kajastab liikumist ainult teie raamatutes."
     ],
     "items": [
+      "<financeClientBalance>Kontrolli kliendi saldot</financeClientBalance>",
       "<financeAccounts>Kontode ülevaatamine ja tehingute parandamine</financeAccounts>",
       "<financeCategories>Tehingute kategoriseerimine ja märgendamine</financeCategories>",
       "<financeReceipts>Kulukviitungi lisamine ja kandmine</financeReceipts>",
@@ -69,7 +70,7 @@
   "financeBank": {
     "title": "Pangaväljavõtte võrdlemine",
     "steps": [
-      "Avage <strong>Rahandus</strong> › <strong>Pangavõrdlus</strong> › <strong>Impordi väljavõte</strong>. Valige konto, sisestage väljavõtte lõppkuupäev ja panga lõppsaldo ning lisage originaal UTF-8 CSV-fail.",
+      "Avage <strong>Rahandus</strong> › <strong>Pangavõrdlus</strong> › <strong>Impordi väljavõte</strong>. Valige konto, sisestage väljavõtte lõppkuupäev ja panga lõppsaldo ning lisage originaal UTF-8 CSV-fail. Võid avada konto ka jaotises <strong>Kontod</strong> ning valida <strong>Pangavõrdlus</strong>. Sama konto jääb valituks nii importimisel kui ka tagasi liikudes.",
       "Kasutage veerge <code>reference,date,description,amount</code>, kuupäevi formaadis <code>YYYY-MM-DD</code> ning summasid kümnendpunktiga. Laekuva raha jaoks kasutage positiivseid summasid, väljamineva raha jaoks negatiivseid.",
       "Valige <strong>Vaata impordi üle</strong> ning kontrollige kehtetuid, kahekordseid või vastuolulisi ridu. Parandage vead CSV-failis ja proovige import uuesti. Avage seostamata rida ning valige <strong>Seosta tehinguga</strong> sama konto kanne, millel on sama märgiga summa.",
       "Valige <strong>Sulge väljavõte</strong>, kui kõik read ja lõppkuupäevani tehtud tehingud on seostatud ning saldod ühtivad. Parandamiseks kasutage viimase suletud väljavõtte juures nuppu <strong>Ava väljavõte uuesti</strong> ja sisestage põhjus. Saate vaadata selle ajalugu ja laadida alles jäänud originaali alla.",
@@ -127,6 +128,15 @@
     ],
     "after": [
       "Fikseeritud PDF-i saatmiseks nummerdatud koostamisest valige dokumendi väljastamiskuupäeval (UTC) <strong>Saada PDF e-kirjaga</strong>. Valige meeskonnaga jagatud Mail-postkast ja kontrollige salvestatud adressaati, PDF-i ja sõnumit. Valige <strong>Vaata e-kirja üle</strong> ja seejärel <strong>Saada e-kiri</strong>. Kui tulemus on ebaselge, valige <strong>Kontrolli saatmise olekut</strong>. Postiserveri vastuvõtt salvestab edastustõendi. Väljastamise kinnitamiseks naaske koostamise juurde."
+    ]
+  },
+  "financeClientBalance": {
+    "title": "Kontrolli kliendi saldot",
+    "text": [
+      "Ava <strong>Kliendid</strong>, vali klient ja ava <strong>Finantsid</strong>.",
+      "<strong>Arvete saldo</strong> näitab väljastatud arvete tasumata summat. <strong>Netopositsioon</strong> lahutab sellest sama võlgniku laekumiste ja kreeditite kasutamata summad. Iga valuuta kuvatakse eraldi. Negatiivne netopositsioon tähendab, et kliendil on kreeditsaldo. Kui vajalikud kirjed pole kättesaadavad, ei saa netopositsiooni näidata.",
+      "Sama võlgniku 120 GBP suuruse avatud arve ja 50 GBP suuruse registreeritud sidumata laekumise korral on arvete saldo 120 GBP ning netopositsioon 70 GBP.",
+      "Tähtaja ületanud summad leiad jaotisest <strong>Lepingulised maksetähtajad</strong>. Kui kirjendatud summad võimaldavad vaidlustatud ja vaidlustamata osa jagada ainult ühel viisil, kuvatakse tähtaja ületanud vaidlustamata summa tähtaja ületanuna. Kui jaotusvõimalusi on mitu, jääb ülejäänud saldo jaotus lahtiseks."
     ]
   },
   "financePayments": {
