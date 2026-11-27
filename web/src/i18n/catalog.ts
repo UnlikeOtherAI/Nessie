@@ -28,6 +28,7 @@ import type common from './locales/en-gb/common.json'
 import type connect from './locales/en-gb/connect.json'
 import type contact from './locales/en-gb/contact.json'
 import type crm from './locales/en-gb/crm.json'
+import type teamFinance from './locales/en-gb/teamFinance.json'
 import type dashboardsGuide from './locales/en-gb/dashboardsGuide.json'
 import type demos from './locales/en-gb/demos.json'
 import type development from './locales/en-gb/development.json'
@@ -94,6 +95,7 @@ export type Catalogs = {
   connect: typeof connect
   contact: typeof contact
   crm: typeof crm
+  teamFinance: typeof teamFinance
   dashboardsGuide: typeof dashboardsGuide
   demos: typeof demos
   development: typeof development
