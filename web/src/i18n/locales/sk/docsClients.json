@@ -44,6 +44,7 @@
       "Ak chcete upraviť zaúčtovaný doklad, najprv odstráňte jeho párovanie s bankovým výpisom v príslušnej transakcii. Otvorte doklad, zvoľte <strong>Stornovať doklad</strong> a uveďte dôvod a dátum opravy. Pôvodný záznam aj oprava zostanú v sekcii <strong>História dokladov</strong>."
     ],
     "after": [
+      "Správca môže samostatne udeliť oprávnenia na pridávanie a úpravu dokladov, zaúčtovanie výdavkov a stornovanie dokladov. Ak Financie ponúknu opätovné otvorenie duplikátu, otvorí sa doklad, ktorý ste nahrali vy.",
       "Ak chcete rozpísať položky nezaúčtovaného dokladu, otvorte <strong>Položky</strong> a zvoľte <strong>Pridať riadok dokladu</strong> alebo <strong>Upraviť riadky</strong>. Pred zaznamenaním alebo prepojením skontrolujte, že riadky dávajú dokopy uloženú sumu dokladu. Ak bol rovnaký súbor už uložený, zvoľte <strong>Otvoriť uložený doklad</strong>, aby ste otvorili originál a skontrolovali jeho údaje."
     ]
   },

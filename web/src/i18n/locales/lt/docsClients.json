@@ -44,6 +44,7 @@
       "Norėdami ištaisyti įregistruotą kvitą, pirma pašalinkite banko išrašo atitikimą iš jo operacijos. Atidarykite kvitą, pasirinkite <strong>Anuliuoti kvitą</strong> ir nurodykite priežastį bei korekcijos datą. Originalas ir korekcija lieka skiltyje <strong>Kvitų istorija</strong>."
     ],
     "after": [
+      "Administratorius gali atskirai suteikti teises pridėti ir taisyti kvitus, registruoti išlaidas ir anuliuoti kvitus. Jei Finansų skiltyje siūloma dar kartą atverti dublikatą, atveriamas jūsų įkeltas kvitas.",
       "Norėdami detalizuoti neįregistruotą kvitą, atidarykite <strong>Eilutės</strong> ir pasirinkite <strong>Pridėti kvito eilutę</strong> arba <strong>Redaguoti eilutes</strong>. Prieš įrašydami ar susiedami kvitą, patikrinkite, ar eilutės sudaro išsaugotą kvito sumą. Jei tas pats failas jau buvo išsaugotas, pasirinkite <strong>Atidaryti išsaugotą kvitą</strong>, kad atidarytumėte originalą ir patikrintumėte jo duomenis."
     ]
   },

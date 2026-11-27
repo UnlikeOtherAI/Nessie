@@ -14,8 +14,25 @@ and compare their total with the receipt. A mismatch prevents recording or
 linking an expense until you correct the lines or receipt amount. Earlier
 line revisions and the uploaded original remain available.
 
-If a file was already saved with different details, choose **Open kept receipt**
-to inspect its original and edit its details if it is still unposted.
+If you already uploaded a file with different details, choose **Open kept receipt**
+to inspect its original and edit its details if it is still unposted. A file
+saved by someone else, or without a recorded uploader, returns a duplicate
+notice without a receipt link.
+
+## Receipt access and history
+
+An administrator with access to **Access rules** selects the team and opens
+**Admin → Advanced → Access rules**. Under **Team cash book**,
+grant **View** to everyone who needs the receipt workflow. Add **Edit** for
+uploading receipts and editing their details or lines. Add **Create** for recording
+an expense, **Link** for matching or unmatching a receipt against an existing expense,
+and **Revoke** for voiding a receipt. A team can grant Edit to a person who captures
+receipts and Create to someone who reviews and posts them. Review existing Create grants
+and add Edit or Revoke explicitly where those people still need the corresponding actions.
+
+New receipt history events identify the person who acted. Display names are resolved
+from the selected team's current directory. The event keeps the person's stable reference.
+Earlier events may have no recorded actor.
 
 If the payment is already in **Transactions**, open the receipt and select
 **Find an existing expense**, or open the transaction and select **Find a
@@ -46,8 +63,9 @@ pnpm exec turbo run test:finance-cash --filter=@nessie/api --concurrency=2
 ```
 
 The receipt route case covers the actual download response bytes, selected-team
-isolation, view-only policy, currency precision, command replay, duplicate
-originals, stale edits, bank match refusal, and compensating entries. Link and
+isolation, view-only policy, separate capture and posting grants, actor history,
+currency precision, command replay, private duplicate references, stale edits,
+bank match refusal, and compensating entries. Link and
 unlink assertions cover both candidate directions, link replay, stale revisions,
 competing receipts, supplier and currency conflicts, transfer and reversal
 exclusion, closed bank periods, and retained bank matches and original bytes.

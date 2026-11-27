@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
+import { UoaRosterIdentityError, UoaRosterUnavailableError } from '@nessie/team-admin'
 import { fileContentDisposition } from '@nessie/runtime'
 import { FinanceCashDuplicateReceiptSchema, FinanceCashQuerySchema, FinanceCashRequestSchema, FinanceCashResultSchema,
   FinanceCashStatementInputSchema } from '@nessie/schemas/finance-cash'
@@ -18,6 +19,7 @@ import type { RouteDeps } from './types.js'
 import { registerFinanceCashClassificationRoutes } from './finance-cash-classification.js'
 import { registerFinanceReceiptProposalRoutes } from './finance-receipt-proposals.js'
 import { registerFinanceProposalRoutes } from './finance-proposals.js'
+import { organizationPersonNames } from '../services/organization-person-names.js'
 
 const base = '/api/finance/cash'
 const empty = z.object({}).strict()
@@ -89,9 +91,29 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps)
     if (!params) return
     const query = parse(historyQuery, request.query, reply)
     if (!query) return
-    return protect(receiptReadAccess, async () => readCashReceipt(deps.prisma, bookScope(actor.tenant), params.id,
-      query.page, await canUseFinanceCashAction(deps.prisma, actor, 'create'),
-      await canUseFinanceCashAction(deps.prisma, actor, 'link')))
+    return protect(receiptReadAccess, async () => {
+      const scope = bookScope(actor.tenant)
+      const [write, post, revoke, link] = await Promise.all([
+        canUseFinanceCashAction(deps.prisma, actor, 'edit'), canUseFinanceCashAction(deps.prisma, actor, 'create'),
+        canUseFinanceCashAction(deps.prisma, actor, 'revoke'), canUseFinanceCashAction(deps.prisma, actor, 'link'),
+      ])
+      const detail = await readCashReceipt(deps.prisma, scope, params.id, query.page, {
+        write, post, void: revoke, link,
+      })
+      if (!deps.personDisplays) return detail
+      const actorIds = [...new Set(detail.history.flatMap(event => event.actorId ? [event.actorId] : []))]
+      try {
+        const names = await organizationPersonNames(deps.prisma,
+          { ...scope, uoaIdentity: actor.actionContext.uoaIdentity }, deps.personDisplays)(actorIds)
+        return { ...detail, history: detail.history.map(event => {
+          const actorName = event.actorId && names.get(event.actorId)
+          return actorName ? { ...event, actorName } : event
+        }) }
+      } catch (error) {
+        if (error instanceof UoaRosterIdentityError || error instanceof UoaRosterUnavailableError) return detail
+        throw error
+      }
+    })
   }))
   app.get(base + '/receipts/:id/original', (request, reply) => run(request, reply, false, async (actor, protect) => {
     if (!parse(empty, request.query, reply)) return

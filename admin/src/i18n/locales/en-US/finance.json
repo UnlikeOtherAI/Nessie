@@ -264,7 +264,7 @@
     "voided": "Voided",
     "receiptDetails": "Receipt details",
     "receiptMissing": "This receipt could not be found.",
-    "duplicateReceipt": "This file is already in Receipts. Open the saved receipt to change its details.",
+    "duplicateReceipt": "This file is already in Receipts.",
     "matchedReceipt": "Remove the bank match in Bank reconciliation before voiding this receipt.",
     "receiptCurrency": "Choose an account in the same currency as the receipt.",
     "postReceiptHelp": "Record an expense of {{amount}} from the selected account.",

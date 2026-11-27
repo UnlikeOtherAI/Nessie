@@ -44,6 +44,7 @@
       "Pour corriger un justificatif comptabilisé, supprimez d’abord tout rapprochement avec un relevé bancaire pour son opération. Ouvrez le justificatif, choisissez <strong>Annuler le reçu</strong>, puis indiquez un motif et la date de correction. L’original et la correction restent visibles dans <strong>Historique du reçu</strong>."
     ],
     "after": [
+      "Un administrateur peut accorder des droits distincts pour ajouter et modifier des justificatifs, enregistrer des dépenses ou annuler des justificatifs. Si la section Finances propose de rouvrir un doublon, elle ouvre le justificatif que vous avez importé.",
       "Pour détailler un justificatif non comptabilisé, ouvrez <strong>Lignes du justificatif</strong> et choisissez <strong>Ajouter une ligne</strong> ou <strong>Modifier les lignes</strong>. Vérifiez que les lignes totalisent le montant du justificatif enregistré avant de le comptabiliser ou de le lier. Si le même fichier a déjà été conservé, choisissez <strong>Ouvrir le justificatif conservé</strong> pour ouvrir l’original et vérifier ses détails."
     ]
   },
