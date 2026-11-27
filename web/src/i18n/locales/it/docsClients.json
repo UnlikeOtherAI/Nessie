@@ -32,7 +32,8 @@
     "title": "Classificare le transazioni e assegnare tag",
     "steps": [
       "Apri <strong>Finanze</strong> › <strong>Preferenze</strong> per aggiungere, rinominare, archiviare o ripristinare una categoria o un tag. Gli elementi archiviati restano nelle transazioni esistenti e non sono disponibili per nuove assegnazioni. Apri una categoria o un tag per visualizzare le transazioni corrispondenti.",
-      "In <strong>Transazioni</strong>, apri una voce per assegnare categorie e tag. Per suddividerla tra più categorie, inserisci importi la cui somma corrisponda all’importo originale con segno, nella valuta della transazione. La voce conserva una cronologia di queste modifiche."
+      "In <strong>Transazioni</strong>, apri una voce per assegnare categorie e tag. Per suddividerla tra più categorie, inserisci importi la cui somma corrisponda all’importo originale con segno, nella valuta della transazione. La voce conserva una cronologia di queste modifiche.",
+      "La cronologia di categorie e tag mostra l’ID utente di ogni nuova modifica."
     ]
   },
   "financeReceipts": {

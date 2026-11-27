@@ -32,7 +32,8 @@
     "title": "Clasificați și etichetați tranzacțiile",
     "steps": [
       "Deschideți <strong>Finanțe</strong> › <strong>Preferințe</strong> pentru a adăuga, redenumi, arhiva sau restaura o categorie ori o etichetă. Elementele arhivate rămân asociate tranzacțiilor existente, dar nu mai pot fi atribuite unor tranzacții noi. Deschideți o categorie sau o etichetă pentru a vedea tranzacțiile corespunzătoare.",
-      "În <strong>Tranzacții</strong>, deschideți o înregistrare pentru a atribui categorii și etichete. Pentru a o împărți între categorii, introduceți sume care, în moneda tranzacției, totalizează suma originală, cu semnul aferent. Înregistrarea păstrează istoricul acestor modificări."
+      "În <strong>Tranzacții</strong>, deschideți o înregistrare pentru a atribui categorii și etichete. Pentru a o împărți între categorii, introduceți sume care, în moneda tranzacției, totalizează suma originală, cu semnul aferent. Înregistrarea păstrează istoricul acestor modificări.",
+      "Istoricul categoriilor și etichetelor afișează ID-ul utilizatorului pentru fiecare modificare nouă."
     ]
   },
   "financeReceipts": {

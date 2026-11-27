@@ -32,7 +32,8 @@
     "title": "Ikkategorizza u ittikketta t-tranżazzjonijiet",
     "steps": [
       "Iftaħ <strong>Finanzi</strong> › <strong>Preferenzi</strong> biex iżżid, tbiddel isem, tarkivja jew terġa' tirkupra kategorija jew tikketta. L-oġġetti mtarkivjati jibqgħu fuq it-tranżazzjonijiet eżistenti u ma jkunux disponibbli għal assenjazzjonijiet ġodda. Iftaħ kategorija jew tikketta biex tara t-tranżazzjonijiet korrispondenti.",
-      "Fi <strong>Tranżazzjonijiet</strong>, iftaħ ir-rekord biex tassenja kategoriji u tikketti. Biex tqassam ir-rekord bejn kategoriji, daħħal ammonti li jammontaw sal-ammont oriġinali bis-sinjal tiegħu fil-munita tat-tranżazzjoni. Ir-rekord iżomm storja ta' dawn il-bidliet."
+      "Fi <strong>Tranżazzjonijiet</strong>, iftaħ ir-rekord biex tassenja kategoriji u tikketti. Biex tqassam ir-rekord bejn kategoriji, daħħal ammonti li jammontaw sal-ammont oriġinali bis-sinjal tiegħu fil-munita tat-tranżazzjoni. Ir-rekord iżomm storja ta' dawn il-bidliet.",
+      "L-istorja tal-kategoriji u t-tikketti turi l-ID tal-utent għal kull bidla ġdida."
     ]
   },
   "financeReceipts": {

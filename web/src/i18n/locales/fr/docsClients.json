@@ -32,7 +32,8 @@
     "title": "Catégoriser et étiqueter les transactions",
     "steps": [
       "Ouvrez <strong>Finances</strong> › <strong>Préférences</strong> pour ajouter, renommer, archiver ou restaurer une catégorie ou une étiquette. Les éléments archivés restent attachés aux transactions existantes et ne peuvent plus être affectés à de nouvelles transactions. Ouvrez une catégorie ou une étiquette pour afficher les transactions correspondantes.",
-      "Dans <strong>Transactions</strong>, ouvrez une écriture pour lui affecter des catégories et des étiquettes. Pour la répartir entre plusieurs catégories, saisissez des montants dont la somme correspond au montant d’origine, avec son signe, dans la devise de la transaction. L’écriture conserve un historique de ces modifications."
+      "Dans <strong>Transactions</strong>, ouvrez une écriture pour lui affecter des catégories et des étiquettes. Pour la répartir entre plusieurs catégories, saisissez des montants dont la somme correspond au montant d’origine, avec son signe, dans la devise de la transaction. L’écriture conserve un historique de ces modifications.",
+      "L’historique des catégories et des étiquettes affiche l’ID utilisateur de chaque nouvelle modification."
     ]
   },
   "financeReceipts": {

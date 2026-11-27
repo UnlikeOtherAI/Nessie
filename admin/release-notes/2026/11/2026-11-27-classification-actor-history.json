@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "See who changed transaction categories and tags",
+  "changes": [
+    "Transaction category and tag history shows the user ID on new revisions, alongside their date, categories and tags."
+  ]
+}

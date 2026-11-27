@@ -32,7 +32,8 @@
     "title": "Tapahtumien luokittelu ja tunnisteet",
     "steps": [
       "Avaa <strong>Talous</strong> › <strong>Asetukset</strong>, jos haluat lisätä, nimetä uudelleen, arkistoida tai palauttaa luokan tai tunnisteen. Arkistoidut kohteet pysyvät olemassa olevissa tapahtumissa, mutta niitä ei voi enää liittää uusiin tapahtumiin. Avaa luokka tai tunniste nähdäksesi siihen liittyvät tapahtumat.",
-      "Avaa <strong>Tapahtumat</strong>-näkymässä merkintä liittääksesi siihen luokkia ja tunnisteita. Jos haluat jakaa merkinnän useiden luokkien kesken, syötä summat, jotka yhteensä vastaavat alkuperäistä etumerkillistä summaa tapahtuman valuutassa. Merkintä säilyttää historian näistä muutoksista."
+      "Avaa <strong>Tapahtumat</strong>-näkymässä merkintä liittääksesi siihen luokkia ja tunnisteita. Jos haluat jakaa merkinnän useiden luokkien kesken, syötä summat, jotka yhteensä vastaavat alkuperäistä etumerkillistä summaa tapahtuman valuutassa. Merkintä säilyttää historian näistä muutoksista.",
+      "Luokka- ja tunnistehistoria näyttää jokaisen uuden muutoksen käyttäjätunnisteen."
     ]
   },
   "financeReceipts": {
