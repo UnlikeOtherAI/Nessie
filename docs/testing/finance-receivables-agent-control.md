@@ -19,6 +19,17 @@ records the first unused number without assigning it to a document. Use
 version or series. The original paired grant and the approver's current issuer
 administration permission both apply at commit.
 
+Read the saved draft hash with `nessie_finance_draft_revision_get`. Use
+`nessie_finance_invoice_review` to resolve the draft's exact sources or
+`nessie_finance_credit_review` to read the original invoice and prior credits.
+`nessie_finance_document_propose` opens `invoice.prepare`, `credit.prepare`,
+`invoice.issue` and `credit.issue` proposals. The preparation doorway is the
+saved draft for an invoice and the original invoice for a credit. The numbered
+preparation is the doorway for the separate finalization decision. Recover
+each receipt by proposal ID and check the result against the real document or
+preparation. `nessie_finance_document_pdf_get` returns the retained PDF and
+SHA-256 under current Finance, Clients, and original file authority.
+
 Use `nessie_finance_application_propose` with `allocation.create`,
 `allocation.reverse` or `refund.record`. Read the original source capacity or
 invoice balance for the current ledger sequence first. The proposal retains
@@ -37,18 +48,18 @@ fresh proposal. Approval never sends money to a bank.
 | Draft list, read, create, save, delete | `finance-drafts/service.ts` | Direct. No legal or money effect. |
 | Evidence link and unlink on a draft | Draft save | Direct. Original file access still applies. |
 | Invoice and credit source review | `prepareFinanceNativeInvoice` review path | Direct. No effect. |
-| Frozen PDF preparation | `finance-native-artifacts` | Direct. Derived from the numbered document. |
+| Frozen PDF preparation and read | `finance-native-artifacts` | The person freezes the file. Paired reads return the exact stored PDF under current source grants. |
 | Document, preparation, balance, schedule, history and operation reads | `finance-native-read` | Direct. |
 | Issuer configure, series create | `finance-native-core/issuer.ts` | Bound to human approval on the issuer page. |
-| Invoice prepare (reserves a number), invoice finalize | `finance-native-issue`, `finance-native-legal/finalization.ts` | Approval-bound. |
-| Credit prepare, credit finalize | `finance-native-credit`, legal finalization | Approval-bound. |
+| Invoice prepare (reserves a number), invoice finalize | `finance-native-issue`, `finance-native-legal/finalization.ts` | Separate signed approvals and operation receipts. |
+| Credit prepare, credit finalize | `finance-native-credit`, legal finalization | Separate signed approvals and operation receipts. |
 | Legal evidence record | `finance-native-legal/record.ts` | Approval-bound. |
 | Settlement record | `finance-native-settlement` | Bound to human approval. Records money already received. |
 | Refund record | `finance-native-allocation` | Bound to human approval. Records money already refunded. |
 | Allocation create and reverse | `finance-native-allocation` | Bound to human approval. |
 | Dispute record and resolve | `finance-native-disputes/commands.ts` | Approval-bound. |
 | Client association remap | `finance-native-association` | Approval-bound. |
-| Invoice and credit mail send | `finance-native-delivery/service.ts` | Approval-bound, not bindable yet. See below. |
+| Invoice and credit mail send | `finance-native-delivery/service.ts` | Signed approval, original delivery attempt, and observed SMTP acceptance or uncertain outcome. |
 | Czech responsibility signature | Named responsible person | Person only. |
 | Mailbox connection and provider consent | Comms connections | Outside program scope. |
 | Client creation | CRM create path | Outside Finance. |
@@ -79,12 +90,17 @@ the review inside it, so they need up to 30 seconds.
 
 ## Mail send
 
-Sending opens an attempt in one transaction, calls the mailbox, and retains
-acceptance in another. An atomic hook would show the proposal as pending after
-the send had started and would allow cancelling it. Mail needs durable
-dispatching and uncertain states, the claimed original authority and exact
-attempt reconciliation first. Until then the program reports it as a person's
-action.
+`nessie_finance_document_mail_review` reads the recipient and eligible team
+mailboxes for the chosen frozen PDF. `nessie_finance_document_mail_propose`
+retains the exact sender, recipient, subject, message and attachment. The
+person finds it on the numbered preparation and chooses **Send**. Before SMTP,
+the final dispatch transaction revalidates the original grant and claims the
+proposal and exact attempt. The proposal is then `dispatching` and can no
+longer be cancelled or used to start another send. An observed final SMTP
+acceptance completes it and retains the mailbox action ID, attempt ID, PDF
+hash and timestamp. If the outcome cannot be established, the proposal shows
+`delivery_unknown`. Check the original proposal again. The approval, SMTP
+acceptance, recorded evidence and legal finalization are distinct facts.
 
 ## Gaps a program will meet
 

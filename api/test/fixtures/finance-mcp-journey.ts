@@ -11,8 +11,13 @@ import { Client } from 'pg'
 import type { AgentAccessScope } from '@prisma/client'
 import { loadConfig } from '@nessie/config'
 import { attributionFromActorContext, type HumanAuthorityAdmission, type HumanAuthorityScope } from '@nessie/runtime'
-import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, FinanceDraftContentSchema } from '@nessie/schemas'
 import { nativeReadFixture } from '../finance-native-read.fixture.js'
+import { nativeReadCommercialContent } from '../finance-native-read-evidence.fixture.js'
+import { finalizeFixtureInvoice } from '../finance-native-custody.fixture.js'
+import { financeFixtureLifecycle } from '../finance-native-fixture-files.js'
+import type { FinanceNativeMutationResult } from '@nessie/schemas'
+import type { FinanceNativeLegalFinalize } from '@nessie/schemas/finance-native-legal'
 import { createFinanceHumanAuthority } from '../finance-authority.fixture.js'
 import { createMcpFinanceRuntime } from '../../src/mcp/finance-runtime.js'
 import { createRequestHelpers } from '../../src/lib/request-helpers.js'
@@ -32,6 +37,7 @@ import { createPolicyRule } from '../../src/services/policy-rules.js'
 import { linkTaskAttachments } from '../../src/services/task-attachments.js'
 import { taskActorFromContext } from '../../src/services/task-labels.js'
 import { issueJourneySession, journeyLifetime, registerFinanceJourneyBrowser } from './finance-journey-session.js'
+import { journeyRecipient, openFinanceJourneyMailbox } from './finance-journey-mail.js'
 
 /**
  * A local companion for the Finance MCP endpoint: the production authentication
@@ -65,7 +71,7 @@ const freePort = () => new Promise<number>((done, failed) => {
 
 type Cleanup = (work: () => unknown) => void
 
-type FinanceMcpFixtureOptions = { port?: number; browserOrigin?: string }
+type FinanceMcpFixtureOptions = { port?: number; browserOrigin?: string; localMailbox?: boolean }
 
 const openCompanion = async (options: FinanceMcpFixtureOptions, after: Cleanup) => {
   assert.ok(financeMcpDbAvailable && new URL(process.env.DATABASE_URL!).hostname === loopback,
@@ -75,7 +81,10 @@ const openCompanion = async (options: FinanceMcpFixtureOptions, after: Cleanup) 
   // Registered first so it runs last, even when removing the synthetic organization is refused.
   let disconnect: (() => Promise<void>) | undefined
   after(() => disconnect?.())
-  const native = await nativeReadFixture(lifetime, true, { authorityLifetimeSeconds: journeyLifetime })
+  const contact = options.localMailbox ? { id: 'finance-mcp-recipient', name: 'Synthetic accounts',
+    email: journeyRecipient } : undefined
+  const native = await nativeReadFixture(lifetime, true, { authorityLifetimeSeconds: journeyLifetime,
+    journeyContact: contact })
   const { f, files } = native
   const { prisma, org, team, sibling, state } = f
   disconnect = () => prisma.$disconnect()
@@ -159,9 +168,15 @@ const openCompanion = async (options: FinanceMcpFixtureOptions, after: Cleanup) 
 
   const drafts = createFinanceDraftService({ prisma, fileService: files, clients: f.service,
     crmEndpoint: f.serviceDeps.deepCrm.mcpUrl })
-  const reviewed = financeReviewedFor(f.serviceDeps, files, { encryptionSecret: f.serviceDeps.encryptionKeyRing })
+  const mailDirectory = resolve(repo, '.artifacts', 'finance-mcp')
+  if (contact) await mkdir(mailDirectory, { recursive: true })
+  const mailbox = contact ? await openFinanceJourneyMailbox({ prisma, organizationId: org.id, teamId: team.id,
+    localPath: await mkdtemp(join(mailDirectory, 'smtp-')), encryption: f.serviceDeps.encryptionKeyRing }) : undefined
+  if (mailbox) after(mailbox.close)
+  const reviewed = financeReviewedFor(f.serviceDeps, files,
+    mailbox?.mail ?? { encryptionSecret: f.serviceDeps.encryptionKeyRing })
   if (options.browserOrigin) registerFinanceJourneyBrowser(app, f, session, port)
-  registerFinanceCashRoutes(app, deps, () => reviewed.settlements)
+  registerFinanceCashRoutes(app, deps, () => reviewed.settlements, () => reviewed.lifecycle, () => reviewed.delivery)
   registerFinanceClientRoutes(app, deps, f.service)
   registerFinanceDraftRoutes(app, deps, drafts)
   registerFinanceNativeRoutes(app, deps, { reviewed: () => reviewed, delivery: () => reviewed.delivery })
@@ -219,6 +234,19 @@ const openCompanion = async (options: FinanceMcpFixtureOptions, after: Cleanup) 
     { taskId: ticket.id, attachmentIds: [attachment.id] })
   assert.ok('attachments' in linked, 'The evidence file must be linked through the ordinary ticket writer')
 
+  const invoiceInput = (value: string, date: string) => {
+    const request = f.request('record-1', value)
+    const content = nativeReadCommercialContent(request.content, date)
+    return { ...request, content: contact ? FinanceDraftContentSchema.parse({ ...content,
+      deliveryContact: { role: 'person', reference: { ...f.reference, nativeObjectId: state.personObjectId,
+        nativeRecordId: contact.id }, name: { value: contact.name, source: { kind: 'entered' } },
+      email: { value: contact.email, source: { kind: 'entered' } } } }) : content }
+  }
+  const prepareLegalFixture = (kind: 'invoice' | 'credit', documentId: string,
+    finalizeVia: (command: FinanceNativeLegalFinalize) => Promise<FinanceNativeMutationResult>) =>
+    finalizeFixtureInvoice({ prisma, files, actor, kind, ledgerId: native.ledgerId, documentId,
+      lifecycle: financeFixtureLifecycle(f.serviceDeps, files), finalizeVia, ticketId: ticket.id, format: 'pdf' })
+
   /** Hold the audit chain so a test can end access while an answer waits to be recorded. */
   const lockAudit = async () => {
     const holder = new Client({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 3000 })
@@ -245,6 +273,8 @@ const openCompanion = async (options: FinanceMcpFixtureOptions, after: Cleanup) 
     supplierId, ledgerId: native.ledgerId, invoiceId: invoice.id, draftId: invoice.request.draftId,
     creditId: credit.id, settlementId: settlement.id, allocationId: allocation.id,
     companyObjectId: state.companyObjectId, personObjectId: state.personObjectId,
+    invoiceInput, prepareLegalFixture, mailbox, issuer: invoice.issuer, invoiceSeries: native.invoiceSeries,
+    creditSeries: native.creditSeries,
     evidence: { ticketId: ticket.id, attachmentId: attachment.id },
     draftContent: f.content, debtorReference: f.reference, crmState: state, prisma,
     authorize, humanAuthority, lockAudit,

@@ -20,6 +20,8 @@ export const openFinanceJourneyMailbox = async (input: {
   const password = randomBytes(32).toString('base64url')
   const auth = 'AUTH PLAIN ' + Buffer.from('\0' + sender + '\0' + password).toString('base64')
   const sockets = new Set<Socket>()
+  let captured = 0
+  let dropNext = false
   const server = createServer(socket => {
     sockets.add(socket)
     const lines = createInterface({ input: socket, crlfDelay: Infinity })
@@ -40,7 +42,11 @@ export const openFinanceJourneyMailbox = async (input: {
           envelope = ''
           const receipt = 'finance-' + randomUUID()
           void writeFile(join(input.localPath, receipt + '.eml'), mime, { flag: 'wx' })
-            .then(() => { socket.write('250 2.0.0 Queued as ' + receipt + '\r\n') },
+            .then(() => {
+              captured++
+              if (dropNext) { dropNext = false; socket.destroy(); return }
+              socket.write('250 2.0.0 Queued as ' + receipt + '\r\n')
+            },
               () => { socket.write('451 4.3.0 Local capture unavailable\r\n') })
           return
         }
@@ -101,7 +107,8 @@ export const openFinanceJourneyMailbox = async (input: {
         } finally { closeSmtpSession(session) }
       } finally { socket.destroy() }
     }
-    return { mail: { encryptionSecret: input.encryption, sendMailbox }, sender, close }
+    return { mail: { encryptionSecret: input.encryption, sendMailbox }, sender, close,
+      captured: () => captured, dropNextReply: () => { dropNext = true } }
   } catch (error) {
     await close()
     throw error

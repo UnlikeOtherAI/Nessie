@@ -32,6 +32,7 @@ export const financeProposalTools = (): McpToolDefinition[] => [
       const id = proposalId.parse(input.proposalId)
       const service = await financeProposalFor(session.context.prisma, session.actor, id)
       admitAtRelease(session, service.views)
+      session.beforeRelease(() => service.requireReadGrant(session.context.prisma, session.actor))
       return service.read(session.context.prisma, session.actor, id)
     },
   }),

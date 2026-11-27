@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
-import type { AuthorizedActionContext, FinanceNativeAction, FinanceNativeMutationResult } from '@nessie/schemas'
+import type { AuthorizedActionContext, FinanceNativeAction, FinanceNativeMutationResult,
+  FinanceNativeReceipt } from '@nessie/schemas'
 import { FINANCE_NATIVE_API_BASE as Base } from '@nessie/schemas/finance-native-transport'
 import { FinanceNativeCreditPrepareSchema, FinanceNativeInvoicePrepareSchema, FinanceNativeLegalFinalizeSchema,
   FinanceNativeLegalReadSchema, FinanceNativeLegalRecordCommandSchema } from '@nessie/schemas/finance-native-legal'
@@ -14,6 +15,7 @@ import { FinancePreparationDetail, FinancePreparationQuery, listFinancePreparati
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse,
   financeNativeTransportOutput as output } from './finance-native-boundary.js'
 import { verifiedFinanceMutation } from './finance-native-commands.js'
+import type { FinanceProposalCommit } from '../services/finance-proposals.js'
 import type { RouteDeps } from './types.js'
 
 const Empty = z.object({}).strict()
@@ -25,7 +27,8 @@ const Kind = z.enum(['invoice', 'credit'])
 const detailQuery = Ledger.extend({ kind: Kind }).strict()
 type Actor = AuthorizedActionContext
 type Reviewed = { number: string; state: { issueOperationId: string | null } }
-type Command<M extends z.ZodTypeAny> = (actor: Actor, input: z.output<M>) => Promise<FinanceNativeMutationResult>
+type Command<M extends z.ZodTypeAny> = (actor: Actor, input: z.output<M>,
+  approval?: FinanceProposalCommit<FinanceNativeReceipt>) => Promise<FinanceNativeMutationResult>
 export interface DocumentLifecycleOperations {
   reviewInvoice(actor: Actor, input: z.output<typeof FinanceNativeInvoicePrepareSchema>): Promise<unknown>
   reviewCredit(actor: Actor, input: z.output<typeof FinanceNativeCreditReviewQuerySchema>): Promise<unknown>
