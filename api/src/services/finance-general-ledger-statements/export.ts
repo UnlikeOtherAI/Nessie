@@ -4,6 +4,15 @@ import type {
 import { cashCsvText } from '../finance-cash-reports/csv.js'
 
 export const ledgerStatementPath = '/finance/live/cash/reports'
+
+export function financeLedgerStatementFile(report: FinanceLedgerStatement, format: 'csv' | 'json') {
+  return {
+    filename: 'accounting-statements-' + report.from + '--' + report.until + '-seq-' + report.throughSequence + '.' + format,
+    mime: format === 'csv' ? 'text/csv' : 'application/json',
+    content: format === 'csv' ? financeLedgerStatementCsv(report) : JSON.stringify(report, null, 2),
+  }
+}
+
 const cell = (value: string) => '"' + value.replace(/"/g, '""') + '"'
 
 function reportLink(report: FinanceLedgerStatement, statement: string,

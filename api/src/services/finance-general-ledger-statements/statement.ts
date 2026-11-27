@@ -1,13 +1,43 @@
 import type { Prisma } from '@prisma/client'
 import {
-  FinanceLedgerStatementSchema, type FinanceLedgerStatementQuery,
+  FinanceLedgerActivitySchema, FinanceLedgerStatementSchema,
+  type FinanceLedgerActivityQuery, type FinanceLedgerStatementQuery,
 } from '@nessie/schemas/finance-general-ledger-statements'
-import { FinanceCashError } from '../finance-cash/values.js'
+import { cashAmount, cashDate, dayString, FinanceCashError } from '../finance-cash/values.js'
 import { GeneralLedgerError } from '../finance-general-ledger/errors.js'
 import { readGeneralLedgerReport } from '../finance-general-ledger/report.js'
 import { decimalUnits, getFinanceCurrencyPrecision } from '../finance-money/exact.js'
 
 export type LedgerStatementScope = { organizationId: string; teamId: string }
+
+export async function readFinanceLedgerActivity(tx: Prisma.TransactionClient, scope: LedgerStatementScope,
+  accountId: string, query: FinanceLedgerActivityQuery) {
+  const { from, until, bookId, throughSequence, page, mode } = query
+  const pageSize = 25
+  const report = await readFinanceLedgerStatement(tx, scope, query)
+  const account = report?.accounts.find(item => item.id === accountId)
+  if (!report || !account) throw new FinanceCashError('not_found')
+  const effectiveOn = mode === 'prior' ? { lt: cashDate(from) }
+    : { lte: cashDate(until), ...(mode === 'period' && { gte: cashDate(from) }) }
+  const lines = await tx.financeGeneralLedgerLine.findMany({
+    where: { bookId, accountId: account.id,
+      operation: { sequence: { lte: BigInt(throughSequence) }, effectiveOn } },
+    orderBy: [{ operation: { sequence: 'desc' } }, { position: 'asc' }],
+    skip: (page - 1) * pageSize, take: pageSize + 1,
+    select: { position: true, side: true, amount: true,
+      operation: { select: { id: true, memo: true, sequence: true, effectiveOn: true, reversesId: true } } },
+  })
+  return FinanceLedgerActivitySchema.parse({
+    ...scope, bookId, throughSequence, from, until, currency: report.currency, account, mode, page,
+    hasNext: lines.length > pageSize,
+    entries: lines.slice(0, pageSize).map(({ position, side, amount, operation }) => ({
+      id: operation.id + ':' + position, side, amount: cashAmount(report.currency, amount),
+      journalId: operation.id, memo: operation.memo ?? '',
+      sequence: operation.sequence.toString(), date: dayString(operation.effectiveOn!),
+      reversesId: operation.reversesId,
+    })),
+  })
+}
 
 /** Statement totals can exceed the bound for a single journal line. */
 function fixed(units: bigint, scale: number) {

@@ -49,6 +49,7 @@ export const financeOperations = (): Operation[] => [
   ...entries(FINANCE_REPORTING_COMMAND_BOUNDARIES).map(([action]) =>
     program('reporting.' + action, 'nessie_finance_reporting_save', 'preferences')),
   program('report.export', 'nessie_finance_report_export', 'reports'),
+  program('generalLedger.statement.download', 'nessie_finance_ledger_statement_download', 'reports'),
   ...entries(FINANCE_PAYABLE_COMMAND_BOUNDARIES).map(([action]) => person('payable.' + action, 'supplier')),
   ...entries(FINANCE_GENERAL_LEDGER_COMMAND_BOUNDARIES).map(([action]) => ({
     ...person('generalLedger.' + action, 'generalLedger'), proposalTool: 'nessie_finance_ledger_propose',

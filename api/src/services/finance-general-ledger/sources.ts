@@ -23,6 +23,9 @@ export const generalLedgerSourceAccess = (kind: GeneralLedgerSourceKind): Financ
   }
 }
 
+export const generalLedgerCounterpartAccess = (kind: GeneralLedgerSourceKind) =>
+  generalLedgerSourceAccess(kind === 'cash_entry' ? 'native_settlement' : kind)
+
 export const postingSourcePermissions = (source: GeneralLedgerPostingSource) => {
   const kinds = [source.primary, ...(source.aliases ?? [])].map(ref => ref.kind)
   if (source.distinctReason && source.primary.kind === 'cash_entry') kinds.push('native_settlement')

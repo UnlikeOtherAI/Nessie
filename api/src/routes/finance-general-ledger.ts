@@ -10,8 +10,8 @@ import { GeneralLedgerError } from '../services/finance-general-ledger/errors.js
 import { listGeneralLedgerProposals } from '../services/finance-general-ledger/proposals.js'
 import { readGeneralLedgerCloseReview, readGeneralLedgerHistory, readGeneralLedgerJournal,
   readGeneralLedgerWorkspace } from '../services/finance-general-ledger/read.js'
-import { canReadGeneralLedgerCloseSources, generalLedgerCloseSourceAccess, generalLedgerSourceAccess,
-  readGeneralLedgerCounterparts, readGeneralLedgerSources }
+import { canReadGeneralLedgerCloseSources, generalLedgerCloseSourceAccess, generalLedgerCounterpartAccess,
+  generalLedgerSourceAccess, readGeneralLedgerCounterparts, readGeneralLedgerSources }
   from '../services/finance-general-ledger/sources.js'
 import { saveGeneralLedger } from '../services/finance-general-ledger/write.js'
 import { registerFinanceGeneralLedgerStatementRoutes } from './finance-general-ledger-statements.js'
@@ -89,7 +89,7 @@ export function registerGeneralLedgerRoutes(app: FastifyInstance, deps: RouteDep
   app.get(base + '/sources/:kind/:id/counterparts', (request, reply) => run(request, reply, false, async (actor, protect) => {
     const ref = parse(GeneralLedgerSourceRefSchema, request.params, reply)
     if (!ref || !parse(empty, request.query, reply)) return
-    const sourceAccess = generalLedgerSourceAccess(ref.kind === 'cash_entry' ? 'native_settlement' : ref.kind)
+    const sourceAccess = generalLedgerCounterpartAccess(ref.kind)
     return ledgerResponse(reply, () => protect([...view, ...sourceAccess], async () =>
       GeneralLedgerCounterpartsSchema.parse(await db.$transaction(tx =>
         readGeneralLedgerCounterparts(tx, scope(actor.tenant), ref), snapshot))))
