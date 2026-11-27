@@ -3,7 +3,7 @@
     "title": "La ce servește",
     "text": [
       "Două moduri de a scrie unui număr mare de clienți fără ca cineva să tasteze același mesaj de patruzeci de ori. Un <strong>lot de outreach</strong> este un singur mesaj scurt către toți de pe o listă de contacte, pe un singur canal de text sau de e-mail, verificat și trimis o dată. <strong>Cutia de ieșire</strong> păstrează mesajele pe care un agent le-a scris câte unul pentru fiecare persoană, precum o prezentare către fiecare cafenea pe care a găsit-o, iar dumneavoastră le verificați pe rând.",
-      "Nimic nu pleacă până când o persoană nu apasă Trimite sau nu îl programează. Pentru un e-mail proiectat către o listă întreagă, folosiți în schimb un <newsletters>buletin informativ</newsletters>."
+      "O persoană examinează și trimite sau programează fiecare lot sau mesaj de ieșire din Clienți. Pentru un e-mail proiectat către o listă întreagă, utilizați un buletin informativ <newsletters></newsletters>."
     ]
   },
   "where": {
@@ -19,9 +19,10 @@
   "before": {
     "title": "Înainte de a începe",
     "items": [
-      "Un canal de text sau de e-mail conectat la Clienți și permisiunea de a răspunde pe el. Vedeți <channels>Canalele cu clienții</channels>.",
+      "Un canal activ de text sau de e-mail în echipa selectată. Pentru a trimite, aveți nevoie de permisiunea de a răspunde sau de a gestiona canalul respectiv. Consultați <channels>Canale clienți</channels>.",
+      "Managerii de canal și proprietarii sau administratorii organizațiilor pot configura loturi și edita șabloane. Membrii echipei le pot citi. Trimiterea necesită încă acces la canal.",
       "O listă de contacte cu persoanele pe care vreți să le contactați. Vedeți <lists>Contacte și CRM</lists>.",
-      "Pentru mesajele de marketing, consimțământul confirmat pe fișa fiecărei persoane. Persoanele fără el sunt excluse pentru dumneavoastră."
+      "Pentru mesajele de marketing, consimțământul confirmat pe evidența fiecărei persoane. Oamenii fără ea sunt lăsați afară. Pentru a traduce un lot, echipa dvs. are nevoie de configurarea traducerii."
     ]
   },
   "batch": {
@@ -31,7 +32,7 @@
       "Dați-i un <strong>Nume</strong>. Îl vede doar echipa dvs.",
       "Sub <strong>Trimite de la</strong>, alegeți canalul, iar sub <strong>Către</strong>, lista de contacte.",
       "Alegeți <strong>Scop</strong>. <strong>Marketing</strong> ajunge doar la persoanele al căror consimțământ pentru marketing este confirmat. <strong>Serviciu</strong> este pentru ceva ce oamenii trebuie să știe, cum ar fi o închidere, și nu ajunge niciodată la cineva care a răspuns STOP.",
-      "Alegeți un șablon aprobat sau alegeți <strong>Scriu singur mesajul</strong> și scrieți-l. Un e-mail are nevoie și de un <strong>Subiect</strong>. Adăugați un câmp, cum ar fi prenumele, și fiecare persoană primește mesajul propriu.",
+      "Alegeți un șablon sau alegeți <strong>Scrieți-mi propriul mesaj</strong>. Un e-mail are nevoie și de un <strong>Subject</strong>. Adăugați un câmp, cum ar fi numele, pentru a personaliza mesajul. O persoană care lipsește un câmp obligatoriu este exclusă.",
       "Apăsați <strong>Creați ciorna</strong>. Pagina lotului se deschide și salvează fiecare modificare pe măsură ce o faceți.",
       "Ca să ajungeți la fiecare persoană în propria limbă, activați <strong>Traduceți pentru fiecare persoană</strong>. Sub <strong>Când</strong>, alegeți <strong>Imediat ce apăs Trimite</strong> sau <strong>La o oră aleasă de mine</strong>.",
       "Apăsați <strong>Revizuiește…</strong>. Nessie citește lista și arată cine primește, cine nu și de ce, câte un exemplu în fiecare limbă și costul estimat.",
@@ -45,11 +46,20 @@
       "caption": "Revizuire arată exact ce spune fiecare limbă și cine este exclus, înainte ca ceva să plece."
     }
   },
+  "approval": {
+    "title": "Aprobați un lot propus de un agent",
+    "steps": [
+      "Dacă agentul propune un lot, managerul de canal ales să îl aprobe primește un card în conversație sau în conversația sa <strong>Personal Assistant</strong> dacă nu poate deschide camera respectivă.",
+      "Deschide cardul ca administrator. Așteptați să se încarce publicul, apoi verificați formularea, mostrele și cine le va primi. Apăsați <strong>Send</strong> pentru a aproba lotul revizuit sau <strong>Cancel</strong> pentru a-l respinge.",
+      "Dacă lista sau schița s-a modificat, examinați versiunea curentă înainte de a trimite. Deschideți lotul de pe cardul rezolvat pentru a verifica livrarea. Dacă cardul spune că lotul revizuit nu a putut fi trimis, deschideți lotul și revizuiți-l din nou."
+    ]
+  },
   "delivery": {
     "title": "Urmăriți un lot cât timp se trimite",
     "text": [
       "Deschideți lotul din <strong>Loturi</strong>. Pagina numără ce a fost trimis, ce a primit răspuns, ce a eșuat, ce nu a fost trimis și ce nu este confirmat, iar <strong>Destinatari</strong> listează fiecare persoană cu ce s-a întâmplat. <strong>Afișează destinatarii</strong> restrânge lista, iar un rând deschide conversația acelei persoane.",
-      "Dacă trimiterea se oprește — de exemplu din lipsă de credit pentru text —, pagina spune de ce. Remediați problema și apăsați <strong>Reia</strong>. O pauză impusă de limita unui furnizor continuă singură. Ca să opriți un lot, deschideți <strong>Mai multe</strong> › <strong>Oprește trimiterea</strong>; mesajele deja trimise nu pot fi retrase."
+      "Dacă creditul SMS se epuizează, utilizați <strong>Top up</strong> și apăsați <strong>Resume</strong>. Dacă expeditorul inițial a pierdut accesul, cineva care poate trimite de pe canal poate apăsa <strong>Resume</strong>. Pagina arată timpul de reîncercare când furnizorul îi cere lui Nessie să încetinească sau canalul este temporar indisponibil.",
+      "Pentru a opri un lot care este deja disponibil, alegeți <strong>More</strong> › <strong>Opriți trimiterea</strong>. Mesajele deja transmise furnizorului se pot termina. Pentru a opri un lot programat înainte de a începe, alegeți <strong>More</strong> › <strong>Anulați lot</strong>. Creați un lot nou dacă doriți să trimiteți o formulare diferită."
     ]
   },
   "templates": {
@@ -68,7 +78,7 @@
   "outbox": {
     "title": "Verificați ce a pregătit un agent",
     "steps": [
-      "Cereți unui manager de canal să adauge agentul echipei dvs. pe canalul de text sau de e-mail, cu <strong>La cerere</strong>. Într-o conversație cu acel agent, cereți-i să pregătească mesaje pe care să le verificați, în loc să le trimită.",
+      "Solicitați unui manager de canal să vă adauge agentul partajat la canalul de e-mail cu <strong>La cerere</strong> sau la canalul SMS cu <strong>Ajutor atunci când vi se solicită</strong>. Într-o conversație cu acel agent, cereți-i să pregătească mesaje pentru revizuire.",
       "Agentul publică un card care spune câte mesaje a pregătit. Apăsați <strong>Revizuiți în cutia de ieșire</strong> sau deschideți <strong>Clienți</strong> › <strong>Cutia de ieșire</strong> › <strong>De revizuit</strong>.",
       "Deschideți un mesaj. Mesajul vine primul, cu destinatarul și expeditorul. Dedesubt, <strong>De ce acest mesaj</strong> arată de ce l-a ales agentul, ce a găsit și dovezile.",
       "Ați terminat cu o parte din raționament? Apăsați titlul ei ca s-o strângeți. Rămâne strânsă pentru fiecare mesaj pe care îl deschideți de pe acest dispozitiv; apăsați din nou ca s-o deschideți.",
@@ -89,6 +99,17 @@
       "caption": "Fiecare mesaj pregătit poartă motivele și dovezile agentului, ca să decideți rapid."
     }
   },
+  "followUp": {
+    "title": "Pregătiți un răspuns în Căsuța de ieșire",
+    "steps": [
+      "Deschideți conversația clientului în <strong>Clients</strong>. Selectați canalul de răspuns prin e-mail sau SMS și scrieți răspunsul.",
+      "Pentru o conversație eligibilă, apăsați <strong>Prepare în Outbox</strong>. Aceasta deschide schița în <strong>Pentru a revizui</strong>, unde o puteți verifica înainte de a trimite.",
+      "Dacă Nessie spune că schița poate exista deja, apăsați <strong>Verificați schița pregătită</strong>. Dacă conversația s-a schimbat, citiți cel mai recent mesaj și verificați răspunsul înainte de a încerca din nou."
+    ],
+    "after": [
+      "Dacă butonul nu este disponibil, verificați dacă ați scris un răspuns, ați completat fiecare câmp al șablonului și ați eliminat orice atașamente."
+    ]
+  },
   "words": {
     "title": "Ce înseamnă cuvintele",
     "terms": [
@@ -102,7 +123,7 @@
       },
       {
         "term": "Programat",
-        "meaning": "Lotul pleacă la ora afișată. Anulați-l ca să schimbați ceva."
+        "meaning": "Lotul se stinge la ora indicată. Anularea încheie acel lot."
       },
       {
         "term": "Se trimite",
@@ -135,7 +156,6 @@
     "items": [
       "Un lot ajunge la cel mult 500 de persoane, iar nimeni nu primește mai mult de un lot în 24 de ore.",
       "Mesajele text de marketing primesc o linie de dezabonare, iar e-mailurile de marketing un link de dezabonare, adăugate pentru dumneavoastră.",
-      "Când un agent propune un lot, un manager al canalului îl aprobă din cardul de pe conversația sa.",
       "Puteți configura loturi WhatsApp și puteți obține aprobarea șabloanelor lor, dar loturile WhatsApp nu sunt livrate încă. Folosiți deocamdată text sau e-mail.",
       "Cutia de ieșire funcționează pentru canalele de text și de e-mail. Asistentul personal nu pregătește mesaje în Cutia de ieșire; le pregătește un agent de pe canal."
     ]

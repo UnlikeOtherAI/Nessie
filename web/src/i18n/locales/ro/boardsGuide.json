@@ -65,7 +65,8 @@
       "<strong>Șterge toate tichetele</strong> șterge panoul și toate tichetele lui, cu comentarii cu tot, după o a doua confirmare. Problemele din GitHub, Jira, Linear sau Trello nu sunt atinse."
     ],
     "after": [
-      "Un proiect păstrează întotdeauna cel puțin un panou. Când eliminați panoul implicit, alegeți în același timp noul panou implicit."
+      "Toate cele trei opțiuni se aplică întregului tablou, inclusiv biletele arhivate și biletele ascunse de un filtru. Un proiect păstrează cel puțin un tablou activ. Când arhivați sau ștergeți placa implicită, alegeți un înlocuitor. Dacă eliminați panoul implicit mutându-i biletele, destinația devine implicită.",
+      "Pentru a muta mai târziu lucrarea dintr-o placă arhivată, accesați <strong>Settings</strong> → <strong>Boards</strong> → <strong>Plăci arhivate</strong> și deschideți setările acestuia. Sursele mutate rămân întrerupte."
     ]
   },
   "views": {

@@ -61,7 +61,7 @@
       "Un document scurt care spune ce vindeți și ce puteți afirma: produsele, ce fac și ce să nu promiteți. Mesajele agentului nu trebuie să spună nimic care nu se află în el.",
       "CRM-ul echipei. Vedeți <crm>Contacte și CRM</crm>.",
       "Un canal de e-mail sau un număr de telefon în Clienți, de pe care vor pleca mesajele. Vedeți <channels>Canalele cu clienții</channels>.",
-      "Un proprietar sau administrator al organizației, pentru instrumentele pe care le pot acorda doar ei."
+      "Cineva care poate crea agenți în echipa selectată, un manager de canal pentru a adăuga agentul și un proprietar sau administrator pentru orice instrument restricționat."
     ]
   },
   "hire": {
@@ -71,11 +71,11 @@
     ],
     "steps": [
       "Deschideți <strong>Admin</strong> › <strong>Agent Store</strong> și, sub <strong>Furnizat de Nessie</strong>, apăsați <strong>Angajați</strong> pe cardul <strong>Directorului de vânzări</strong>.",
-      "Pe pagina lui, parcurgeți <strong>Primii pași</strong>: adăugați-l la conversația unui proiect, dați-i un rol pe un canal Clienți, permiteți-i să facă cercetări și să citească fișele de client. Fiecare rând deschide locul în care se setează.",
+      "Pe pagina sa, lucrați prin <strong>Noțiuni introductive</strong>. Adăugați-l la conversația unui proiect, acordați-i un rol pe un canal de clienți și permiteți cercetarea și accesul la înregistrările clienților. Unele rânduri au un comutator. Alții deschid setările relevante sau spun cine poate ajuta.",
       "Apoi dați-i lista din Documente și sarcina, ca în pașii de mai jos."
     ],
     "after": [
-      "Până când Nessie publică metoda de vânzări, cardul spune că Directorul de vânzări nu este încă disponibil și nu poate fi angajat. Mai multe despre angajare și despre fiecare rând: <hire>Angajați un agent furnizat de Nessie</hire>."
+      "Dacă cardul spune că directorul de vânzări este indisponibil, creați un agent partajat utilizând secțiunea următoare. Consultați <hire>Angajați un agent oferit de Nessie</hire> pentru cerințele de angajare."
     ]
   },
   "create": {
@@ -166,12 +166,22 @@
     ],
     "after": [
       "Cuvinte greșite? <strong>Trimiteți înapoi agentului…</strong> cu o notă. Agentul o citește cu <strong>Read The Outbox</strong> și returnează o rescriere marcată <strong>Rescris</strong>.",
-      "Dovezi greșite, de exemplu rândul greșit sau firma greșită? O rescriere schimbă doar subiectul, textul și motivul, nu dovezile. Apăsați <strong>Omite</strong>, spuneți agentului ce a fost greșit și cereți-i să pregătească un înlocuitor ca o cerere nouă, scriind în motiv ce mesaj înlocuiește. Cererea veche deține deja acea adresă și nu o va accepta a doua oară. Un mesaj sărit rămâne sub <strong>Omis</strong>; este pus deoparte, nu șters."
+      "Dovezi greșite, cum ar fi rândul greșit sau compania greșită? O rescrie schimbă subiectul, textul și motivul. Pentru a înlocui dovezile, apăsați <strong>Skip</strong> și solicitați agentului o înlocuire într-o nouă solicitare. Cereți-i să numească mesajul vechi în motivul său. Vechea solicitare deține deja adresa respectivă, iar versiunea nefinalizată rămâne sub <strong>Skipped</strong>.",
+      "Când clientul răspunde, deschideți conversația în <strong>Clients</strong> la <followUp>pregătiți-vă urmărirea în Outbox</followUp>."
     ],
     "figure": {
       "alt": "Cutia de ieșire-ul: e-mailuri pregătite de verificat în stânga, unul deschis în dreapta, cu e-mailul întâi, apoi de ce a ales agentul acea persoană, ce a găsit și dovezile sale.",
       "caption": "Fiecare mesaj pregătit arată motivele și dovezile agentului. Omite, Trimiteți înapoi agentului…, Programează… și Trimite email sunt toate ale persoanei."
     }
+  },
+  "recovery": {
+    "title": "Când agentul nu poate termina",
+    "items": [
+      "Dacă agentul nu poate deschide foaia de calcul, verificați dacă ați selectat echipa potrivită și ați partajat folderul acesteia sub <strong>Agents with access</strong>. Pe pagina agentului, deschideți <strong>Advanced</strong> → <strong>Access</strong> și verificați dacă <strong>Baza de cunoștințe</strong> și <strong>Spreadsheets</strong> sunt activate. Apoi încercați din nou un rând.",
+      "Dacă <strong>Începerea</strong> spune că rolul canalului trebuie reînnoit, cereți managerului canalului respectiv să îl reînnoiască. Dacă agentul poate citi înregistrările clientului, dar nu poate salva constatările sale, verificați instrumentele CRM pentru crearea și actualizarea înregistrărilor și accesul persoanei solicitante.",
+      "Dacă un e-mail este gata, dar <strong>Trimite e-mail</strong> nu este disponibil, cereți pe cineva care poate răspunde pe canal să îl examineze. Pentru un canal de e-mail <strong>Numai citire</strong>, activați trimiterea înainte de a încerca din nou.",
+      "După o rulare parțială, verificați înregistrările CRM salvate și Căsuța de ieșire înainte de a reporni. Spuneți agentului care rânduri sunt încă nerezolvate și reutilizați cererea inițială pentru acele rânduri dacă este încă disponibilă."
+    ]
   },
   "learn": {
     "title": "Corectați-l o dată și păstrați lecția",
@@ -239,7 +249,6 @@
     "title": "Bine de știut",
     "items": [
       "Pregătirea nu trimite nimic. Toată echipa poate citi Cutia de ieșire, dar doar o persoană care poate răspunde pe acel canal îi poate trimite mesajele.",
-      "<strong>Verificați accesul</strong> de pe fila <strong>Acces</strong> a agentului spune în cuvinte simple ce poate atinge și de ce.",
       "Cercetarea agentului rulează pe modelul său și folosește creditele echipei dvs., cu excepția cazului în care modelul său rulează pe un computer al dvs.: vedeți <localModels>Modelele AI de pe propriile computere</localModels>.",
       "Mesajele din Cutia de ieșire sunt câte unul pentru fiecare persoană. Ca să trimiteți același mesaj unei liste întregi, folosiți un lot de outreach: vedeți <outreach>Outreach și Cutia de ieșire</outreach>.",
       "Agentul citește Cutia de ieșire a canalelor lui în fiecare listă, inclusiv ce a fost trimis, dacă a ajuns și dacă clientul a răspuns. Munca lui programată poate citi și Clienți, așa că o revizuire săptămânală nu are nevoie de nimeni prezent. Fișele de client din munca programată sunt citite ca persoana care a creat programarea.",

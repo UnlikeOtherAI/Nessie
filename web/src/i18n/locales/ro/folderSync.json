@@ -39,7 +39,7 @@
         "<strong>Spreadsheet-urile</strong> devin fișiere .xlsx cu ultima versiune salvată și sunt doar pentru citire pe computer. Editați-le în Nessie."
       ],
       "after": [
-        "Nu se copiază: documentele proprii ale agenților, documentele partajate cu dumneavoastră unul câte unul, documentele arhivate, linkurile și scurtăturile și fișierele mai mari de 5 GB. Un spreadsheet nou-creat apare după ce i se salvează prima versiune."
+        "Dosarul omite documentele proprii ale agenților, documente pe care le puteți citi doar printr-o partajare individuală, documente arhivate, linkuri, comenzi rapide, wireframe și fișiere de peste 5 GB. Modificările foilor de calcul ajung în dosar atunci când următoarea versiune este salvată."
       ]
     },
     "decide": {
@@ -48,12 +48,20 @@
         "Sincronizarea rezolvă singură majoritatea lucrurilor. Când nu poate, pagina Sincronizare spune <strong>Necesită atenția dvs.</strong>, iar nota din Documente spune că sincronizarea are nevoie de dumneavoastră."
       ],
       "items": [
-        "<strong>Necesită decizia dvs.</strong> — un fișier a fost modificat în ambele locuri deodată. Ambele versiuni se păstrează. Apăsați <strong>Păstrează-le pe ale mele</strong>, <strong>Păstrează-le pe ale Nessie</strong> sau <strong>Deschideți documentul</strong> ca să priviți întâi.",
-        "<strong>Ștergeri care așteaptă confirmarea dvs.</strong> — multe fișiere au fost șterse deodată pe computer. Nessie le păstrează până alegeți <strong>Readuce fișierele</strong> sau <strong>Șterge și în Nessie</strong>.",
-        "<strong>Notă din sincronizare</strong> — ce a rezolvat sincronizarea singură, precum o modificare a unui fișier doar pentru citire, păstrată alături. Apăsați <strong>Închide</strong> după ce ați citit una."
+        "<strong>Necesită decizia dvs.</strong> — dacă modificările de pe ambele părți nu pot fi îmbinate, versiunea Nessie rămâne pe calea originală și editarea dvs. este salvată ca o copie în conflict. Utilizați <strong>Open document</strong> pentru a verifica versiunea Nessie înainte de a alege <strong>Keep mine</strong> sau <strong>Keep Nessie’s</strong>.",
+        "<strong>Note de la sync</strong> — verificați ce sincronizare a gestionat. Dacă editați un fișier numai pentru citire pe computer, sincronizarea pune originalul înapoi și păstrează editarea dvs. lângă el. Apăsați <strong>Dismiss</strong> după ce ați citit nota."
       ],
       "after": [
         "Nessie Computer are propria listă <strong>Fișiere de verificat</strong> pentru aceleași decizii și păstrează fișierele pe care le-a eliminat sincronizarea sub <strong>Fișiere șterse</strong>, timp de 30 de zile."
+      ]
+    },
+    "deletions": {
+      "title": "Ștergeți fișierele din folderul sincronizat",
+      "text": [
+        "Ștergerea unui fișier sincronizat pe care îl puteți edita îl poate arhiva și în Nessie. Pentru a elimina copiile locale în timp ce păstrați documentele în Nessie, utilizați <strong>Dezactivați</strong> înainte de a șterge copiile."
+      ],
+      "after": [
+        "Dacă ștergeți mai multe fișiere simultan, verificați <strong>Deletions care vă așteaptă</strong> pe pagina <strong>Sync</strong>. Alegeți <strong>Puneți fișierele înapoi</strong> pentru a restabili fișierele locale sau <strong>Delete în Nessie too</strong> pentru a confirma lotul."
       ]
     },
     "stop": {

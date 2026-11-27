@@ -31,6 +31,17 @@
         "<strong>Sortează</strong> ordonează un dosar după nume, data modificării, data creării, dimensiune sau tip. Banda de jos numără ce se află în dosar și arată cât din spațiul de stocare al organizației dvs. este folosit."
       ]
     },
+    "search": {
+      "title": "Găsiți un document",
+      "steps": [
+        "Deschideți <strong>Search</strong> în bara de sus și introduceți cel puțin două caractere.",
+        "Alegeți <strong>Text complet</strong> pentru a căuta cuvintele pe care le-ați introdus sau <strong>Semantic</strong> pentru a include potriviri după semnificație, acolo unde sunt disponibile.",
+        "Deschideți un document din rezultatele <strong>Knowledge</strong>. Căutarea folosește echipa selectată și accesul dvs."
+      ],
+      "after": [
+        "Dacă un fișier încărcat lipsește din rezultate, faceți clic dreapta pe rândul său și deschideți <strong>Get Info</strong>. <strong>Searchable</strong> arată dacă Nessie l-a indexat sau de ce nu."
+      ]
+    },
     "places": {
       "title": "Cele mai recente, Partajate cu mine, Documentele mele, Tabele, Agenți și spații",
       "items": [
@@ -101,17 +112,23 @@
         "<strong>Documente Word.</strong> Încărcați un fișier .docx pentru a-i importa textul și structura de bază într-un document Nessie editabil. Formatarea poate fi diferită. Fișierul original rămâne disponibil pentru descărcare chiar și după editarea documentului.",
         "<strong>Spreadsheet-uri.</strong> Un fișier .xlsx, .csv sau .tsv încărcat devine un spreadsheet pe care îl puteți edita aici. Vedeți <spreadsheets>Spreadsheet-uri</spreadsheets>.",
         "<strong>Fișiere text.</strong> Fișierele Markdown, HTML și text simplu pot fi editate pe loc cu <strong>Editați Markdown</strong>, <strong>Editați HTML</strong> sau <strong>Editați fișierul text</strong>.",
-        "<strong>O versiune nouă a unui fișier.</strong> Alegeți <strong>Încărcați o versiune nouă…</strong> din meniul fișierului. Versiunile mai vechi rămân în istoricul lui.",
+        "<strong>A versiune nouă a unui fișier.</strong> Dacă editați un fișier într-o altă aplicație, alegeți <strong>Uîncărcați versiunea nouă...</strong> din meniul fișierului și selectați fișierul revizuit. Link-ul și istoricul versiunilor rămân cu el.",
         "<strong>Arhive.</strong> O arhivă .zip sau alta arată conținutul ei cu <strong>Vizualizează conținutul arhivei</strong>. <strong>Dezarhivează</strong> le pune într-un dosar nou, alături."
-      ],
-      "after": [
-        "Căutarea citește textul a ceea ce încărcați. <strong>Informații</strong> al unui fișier spune dacă este deja <strong>Căutabil</strong> și de ce nu, când nu este — de exemplu, o ciornă, o imagine fără text sau un fișier prea mare ca să fie citit."
+      ]
+    },
+    "saveAttachment": {
+      "title": "Salvați un fișier dintr-o conversație",
+      "steps": [
+        "Deschideți atașamentul în conversație și apăsați <strong>Salvați în Docs</strong>.",
+        "Alegeți un folder în care puteți scrie. Fișierul salvat preia regulile de acces ale acelui folder, așa că verificați cine îl poate citi înainte de a salva."
       ]
     },
     "wireframes": {
       "title": "Wireframe-uri",
       "text": [
-        "Un wireframe este o schiță pe care se poate face clic a unui site web sau a unei aplicații: pagini între care puteți naviga, desenate ca <strong>Carduri</strong> sau <strong>Rânduri</strong>. Alegeți <strong>Nou</strong> → <strong>Wireframe</strong>, apoi apăsați <strong>Editează cu agentul</strong> și spuneți ce să schimbe; un agent îl editează într-o conversație pe care o vedeți doar dumneavoastră, iar oricine deschide wireframe-ul vede rezultatul salvat. <strong>Descarcă .wf.zip</strong> îl exportă, iar încărcarea acelui fișier îl aduce înapoi ca wireframe editabil."
+        "Alegeți <strong>New</strong> → <strong>Wireframe</strong> pentru a schița un site web sau o aplicație. Urmați linkurile din previzualizare sau utilizați <strong>Files</strong> pentru a sări la o pagină. Schimbarea stilului <strong>Wireframe</strong> în <strong>Cards</strong> sau <strong>Lines</strong> îl schimbă pentru toți cei care deschid wireframe.",
+        "Apăsați <strong>Edit cu agent</strong> și spuneți ce să schimbați. Conversația este privată pentru tine. Editările salvate apar pentru toți cei care pot deschide wireframe-ul.",
+        "Pentru a muta o copie, alegeți <strong>Download .wf.zip</strong>. În folderul de destinație alegeți <strong>New</strong> → <strong>Upload…</strong> și selectați pachetul. Wireframeul importat este editabil și include componentele sale partajate."
       ]
     },
     "versions": {
@@ -165,6 +182,22 @@
         "<strong>Copiază linkul</strong> din meniul unui document copiază adresa acestuia. <strong>Link de partajare</strong> din partea de sus a unui document deschis face același lucru, iar pe telefon deschide foaia de partajare a telefonului. Destinatarul trebuie să se conecteze și să aibă deja acces."
       ]
     },
+    "publicLinks": {
+      "title": "Partajați un document prin link",
+      "text": [
+        "Partajați un document sau un fișier cu cineva care nu are cont Nessie. Puteți partaja un document al echipei sau al proiectului pe care îl puteți deschide și edita ori un document propriu din <strong>Documentele mele</strong>, dacă echipa dvs. permite partajarea prin link. Documentele sensibile și documentele private pentru un agent nu pot fi partajate în acest fel."
+      ],
+      "steps": [
+        "Deschideți meniul documentului din <strong>Documente</strong> și alegeți <strong>Partajare…</strong>.",
+        "Activați <strong>Oricine are linkul poate vedea</strong>.",
+        "Apăsați <strong>Copiază</strong> și trimiteți linkul. Destinatarul vede o previzualizare sau o descărcare, în funcție de tipul fișierului.",
+        "Ca linkul să nu mai poată fi deschis, reveniți la <strong>Partajare…</strong> și dezactivați <strong>Oricine are linkul poate vedea</strong>. Cei care au deja linkul nu îl mai pot deschide."
+      ],
+      "after": [
+        "Un link poate afișa versiuni ulterioare ale documentului. Se oprește deschiderea dacă documentul este arhivat, șters sau sensibilizat. Mutarea documentului într-o altă echipă revocă legătura.",
+        "Proprietarul sau administratorul unei organizații poate deschide <strong>Security</strong> → <strong>Partajare documente</strong> în echipa selectată. Dezactivarea partajării linkurilor acolo blochează linkurile existente când setarea este dezactivată. Pentru a retrage definitiv o anumită adresă URL, alegeți <strong>Opriți partajarea</strong> pentru acel link. Distribuirea din nou a documentului creează o nouă adresă URL."
+      ]
+    },
     "organise": {
       "title": "Redenumiți, mutați și ștergeți",
       "text": [
@@ -179,18 +212,29 @@
     "bulk": {
       "title": "Descărcați, mutați sau ștergeți mai multe deodată",
       "steps": [
-        "Deschideți dosarul și apăsați <strong>Selectați documente</strong>.",
+        "Deschideți folderul real și apăsați <strong>Selectare documente</strong>. Pe un telefon, verificați meniul <strong>More</strong>. Din <strong>Latest</strong> sau <strong>Shared cu me</strong>, accesați mai întâi folderul articolului.",
         "Bifați elementele dorite sau <strong>Selectează tot</strong>.",
         "Apăsați <strong>Descărcați ZIP</strong>, <strong>Mutați la…</strong> sau <strong>Șterge</strong>."
       ],
       "after": [
-        "Un ZIP conține până la 500 de elemente și 60 MiB. Dosarele vin cu tot ce conțin și pe care îl puteți vedea. Documentele sosesc ca Markdown sau HTML, spreadsheet-urile ca .xlsx, wireframe-urile ca .wf.zip, iar fișierele așa cum au fost încărcate. Dacă un element nu se poate muta sau șterge, celelalte rămân făcute, iar restul îl puteți reîncerca."
+        "Puteți descărca articole pe care le puteți citi. Mutarea sau ștergerea acestora necesită acces la scriere. Dacă un element nu reușește să se mute sau să se ștergă, puteți reîncerca elementele neterminate din același dosar.",
+        "Un ZIP conține până la 500 de articole și 60 MiB. Include conținutul folderelor selectate pe care le puteți citi. Documentele ajung ca Markdown sau HTML, foile de calcul ca .xlsx, wireframes ca .wf.zip și fișierele în formatul lor original. Dacă selecția este prea mare, descărcați-o în loturi mai mici."
       ]
     },
     "phone": {
       "title": "Pe telefonul dvs.",
       "text": [
         "Documente funcționează la fel pe telefon. Dosarele se deschid pe rând; <strong>Nou</strong> → <strong>Încărcați…</strong> adaugă fotografii și fișiere de pe telefon în dosarul în care sunteți, iar <strong>Link de partajare</strong> trimite un document prin foaia de partajare a telefonului."
+      ]
+    },
+    "download": {
+      "title": "Descărcați un fișier pe dispozitiv",
+      "steps": [
+        "Deschideți un fișier încărcat din <strong>Docs</strong> sau <strong>Docs</strong> al unui proiect, apoi apăsați <strong>Download</strong>. De asemenea, puteți alege <strong>Download</strong> din meniul rând al fișierului.",
+        "În aplicația Android, alegeți un dosar de destinație. În aplicația pentru iPhone sau iPad, alegeți <strong>Save to Files</strong> în foaia de distribuire. Într-un browser, fișierul trece prin descărcările browserului dvs."
+      ],
+      "after": [
+        "Dacă aplicația vă solicită să actualizați pentru descărcări, instalați actualizarea sau deschideți Nessie în browser. Pentru fișierele de peste 64 MiB, utilizați browserul."
       ]
     },
     "project": {
@@ -280,21 +324,6 @@
         "Solicitarea nepornită este privată. Publicarea pe research.deepwater.live este dezactivată implicit; activarea ei face public raportul finalizat.",
         "La nivelul de detaliu al raportului, Disertație selectează capitole exhaustive cu redactare extinsă și verificarea dovezilor. Poate dura mai mult, fără o lungime fixă. Profunzimea cercetării rămâne independentă. Doar rezumat omite raportul final, inclusiv disertația. Lasă DeepWater să aleagă returnează ambele setări de detaliu planificatorului."
       ]
-    },
-    "publicLinks": {
-      "text": [
-        "Partajați un document sau un fișier cu cineva care nu are cont Nessie. Puteți partaja un document al echipei sau al proiectului pe care îl puteți deschide și edita ori un document propriu din <strong>Documentele mele</strong>, dacă echipa dvs. permite partajarea prin link. Documentele sensibile și documentele private pentru un agent nu pot fi partajate în acest fel."
-      ],
-      "steps": [
-        "Deschideți meniul documentului din <strong>Documente</strong> și alegeți <strong>Partajare…</strong>.",
-        "Activați <strong>Oricine are linkul poate vedea</strong>.",
-        "Apăsați <strong>Copiază</strong> și trimiteți linkul. Destinatarul vede o previzualizare sau o descărcare, în funcție de tipul fișierului.",
-        "Ca linkul să nu mai poată fi deschis, reveniți la <strong>Partajare…</strong> și dezactivați <strong>Oricine are linkul poate vedea</strong>. Cei care au deja linkul nu îl mai pot deschide."
-      ],
-      "after": [
-        "Un proprietar sau administrator al organizației poate deschide <strong>Securitate</strong> › <strong>Partajarea documentelor</strong> ca să controleze dacă este permisă partajarea prin link și ca să folosească <strong>Oprește partajarea</strong> pentru un link din echipa selectată."
-      ],
-      "title": "Partajați un document prin link"
     }
   },
   "figures": {

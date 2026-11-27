@@ -1,30 +1,70 @@
 {
+  "access": {
+    "title": "Cine poate vedea facturarea",
+    "text": [
+      "Deschideți <strong>Admin</strong> → <strong>Credite și facturare</strong> sau urmați linkul de facturare dintr-o alertă sau notificare de acces.",
+      "Proprietarii și administratorii organizației pot vedea factura, creditele, abonamentele și istoricul plăților pentru toate echipele din organizație. Dacă administrați doar o echipă, treceți la acea echipă și deschideți <strong>Credits and billing</strong> pentru a vedea utilizarea <strong>Team </strong>. Numai managerii de facturare ale organizației pot vedea soldul comun sau pot efectua plăți."
+    ]
+  },
   "setup": {
     "title": "Configurarea facturării",
-    "text": [
-      "Deschide Credits & billing din meniul de administrare sau urmează notificarea de acces. Proprietarul organizației sau un responsabil de facturare alege regiunea, verifică planul obișnuit și adaugă un card."
+    "steps": [
+      "În calitate de proprietar sau administrator al unei organizații, deschideți <strong>Credits and billing</strong>. Dacă vi se cere, setați <strong>Billing region</strong>. Aceasta setează moneda și nu poate fi schimbată ulterior.",
+      "Verificați <strong>Planul dvs.</strong> pentru preț, ce se percepe separat și acțiunile pe care le puteți întreprinde. Dacă solicită ca <strong>Seats să achiziționeze</strong>, introduceți numărul de locuri înainte de a continua.",
+      "Urmați acțiunea de plată disponibilă pentru a adăuga un card sau pentru a aproba plata. La întoarcere, așteptați ca Nessie să verifice plata. Utilizați <strong>Check din nou</strong> dacă are nevoie de o altă verificare."
+    ],
+    "after": [
+      "Dacă utilizați o versiune App Store a Nessie, deschideți-vă echipa într-un browser web pentru a efectua plăți."
     ]
   },
   "seats": {
     "title": "Locuri și invitații",
     "text": [
-      "Organizațiile noi și cele care trec de la gratuit la plătit primesc 7 zile de locuri gratuite pentru membrii actuali. Invitarea unei persoane noi încheie perioada: toate locurile, inclusiv cel nou, trebuie plătite înainte de trimiterea invitației. Pe un plan plătit, locul nou este taxat la trimitere. După plata unei invitații reținute, trimite-o din nou. Acceptarea nu este taxată din nou.",
-      "Dacă retrimiterea unei invitații necesită plată, fereastra rămâne deschisă și arată pasul următor. Un proprietar sau administrator al organizației poate deschide Credite și facturare, plăti, apoi reveni și retrimite invitația. Dacă nu este afișat un motiv concret, verifică setările de facturare și pașii necesari în Credite și facturare înainte de a retrimite invitația."
+      "Cerințele de locuri depind de planul dvs. Pe un plan cu locuri fixe, o invitație poate avea nevoie de un loc disponibil. Dacă Nessie spune că nu există, anulați o invitație nefolosită sau contactați asistența pentru mai multe locuri.",
+      "Dacă trimiterea sau retrimiterea necesită plată, urmați următorul pas afișat în invitație. Proprietarul sau administratorul unei organizații poate deschide <strong>Credits și facturare</strong>, poate finaliza plata, apoi poate returna și trimite din nou invitația."
     ]
   },
   "credits": {
     "title": "Utilizare preplătită",
     "text": [
-      "Cumpără credite înainte de a folosi AI, cercetare și alte servicii plătite de Nessie. Un card salvat și locurile gratuite nu includ credite. Fără credite nu începe o lucrare nouă cu plată. Adăugarea creditelor nu o reîncearcă automat. Numerele de telefon necesită un abonament plătit separat. Browserele facturate pe contul tău și modelele locale își păstrează finanțarea separată.",
-      "Când creditele se termină, toată lumea vede același mesaj: organizația a rămas fără tokeni și trebuie să reîncarce. Proprietarii și administratorii organizației primesc și un buton către facturare; tuturor celorlalți li se cere să contacteze administratorul echipei lor."
+      "Creditele plătesc pentru munca măsurată, cum ar fi AI și browserele cloud. Verificați <strong>Soldul creditului</strong> înainte de a începe munca plătită. Numerele de telefon au un abonament separat. Conturile dvs. de furnizor și modelele locale își păstrează propria finanțare.",
+      "Când creditele se epuizează, munca care necesită credite se întrerupe. Utilizați <strong>Solicitați credite</strong> acolo unde vi se oferă pentru a notifica un manager de facturare sau contactați administratorul echipei. Odată ce creditele sunt disponibile, reîncercați singur acțiunea."
+    ]
+  },
+  "topUp": {
+    "title": "Cumpărați credite sau configurați reîncărcarea automată",
+    "steps": [
+      "În <strong>Credite și facturare</strong>, apăsați <strong>Cumpărați credite</strong> și alegeți o ofertă disponibilă.",
+      "Finalizați verificarea în browser. După ce Nessie confirmă plata, verificați <strong>Soldul creditului</strong> înainte de a reîncerca lucrarea.",
+      "Acolo unde este disponibil, deschideți <strong>Încărcare automată</strong> pentru a alege când să adăugați credite, cât să adăugați și plafonul lunar."
+    ],
+    "after": [
+      "Dacă o ofertă se modifică, apăsați <strong>Examinați opțiunile actualizate</strong> și alegeți din nou. Dacă încărcarea automată se oprește, verificați metoda de plată și alerta de facturare pentru următorul pas."
+    ]
+  },
+  "history": {
+    "title": "Examinați un ciclu de facturare sau descărcați o factură",
+    "steps": [
+      "Deschideți <strong>Credite și facturare</strong> → <strong>Istoricul facturării</strong>.",
+      "Apăsați <strong>Vizualizați ciclurile de facturare</strong> și deschideți luna pentru a vedea taxele de abonament, utilizarea și creditele pentru perioada respectivă.",
+      "Pentru evidența plăților și documentele legale, apăsați <strong>Facturi și plăți</strong>. Alegeți o lună de taxare <strong></strong>, deschideți <strong>Vizualizați factura</strong> și apăsați <strong>Descărcați factura legală PDF</strong> atunci când este disponibilă."
+    ],
+    "after": [
+      "Dacă istoricul este încă în curs de reconciliere, apăsați <strong>Reîmprospătați istoricul</strong> pentru a verifica din nou. Dacă vedeți <strong>Facturare live </strong> și <strong>Sandbox · testați istoricul plăților</strong>, alegeți-l pe cel de care aveți nevoie."
+    ]
+  },
+  "addOns": {
+    "title": "Gestionați abonamentele și suplimentele",
+    "text": [
+      "Când <strong>Abonamente și suplimente</strong> apare în <strong>Credite și facturare</strong>, proprietarii și administratorii organizațiilor pot examina ofertele disponibile și abonamentele curente. Dacă alegeți să anulați un supliment, bifați <strong>Ends</strong>, apoi apăsați <strong>Confirm cancellation</strong>."
     ]
   },
   "recovery": {
     "title": "Restabilirea accesului",
     "text": [
-      "Deschide Alerte din meniul contului sau de la pictograma clopoțelului pentru a vedea mementourile despre perioada de încercare, termenele de plată și avertismentele privind creditele.",
-      "Responsabilii de facturare văd detaliile și termenele de plată; ceilalți membri sunt îndrumați către administratorul organizației. După termen, nimeni din organizație nu poate folosi Nessie până la plata locurilor. Facturarea și deconectarea rămân disponibile. Plătește, verifică din nou și repetă acțiunea inițială.",
-      "Chiar dacă accesul este suspendat, deschiderea sau reîncărcarea adresei echipei permite accesul la notificare și la Credite și facturare."
+      "Deschideți <strong>Alerts</strong> din meniul contului sau utilizați clopoțelul pentru a vedea mementourile de încercare, termenele limită de plată și avertismentele de credit.",
+      "Dacă abonamentul este neplătit și accesul este întrerupt, deschideți adresa echipei pentru a ajunge la notificare. Munca echipei este salvată. Dacă gestionați facturarea, urmați acțiunea afișată, cum ar fi <strong>Uactualizați metoda de plată</strong> sau <strong>Aprobați plata</strong>. Apăsați <strong>Verificați din nou</strong> și reveniți la locul de muncă când accesul este restabilit.",
+      "Dacă nu gestionați facturarea, cereți unui proprietar sau unui administrator al organizației să restabilească accesul."
     ]
   }
 }
