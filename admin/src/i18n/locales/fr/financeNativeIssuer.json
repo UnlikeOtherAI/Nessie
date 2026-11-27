@@ -1,0 +1,160 @@
+{
+  "title": "Émetteur et numérotation",
+  "intro": "Définissez les coordonnées de l’entreprise figurant sur les factures et avoirs natifs.",
+  "identity": "Identité de l’entreprise",
+  "commercial": "Contact et immatriculation",
+  "countryAndRules": "Pays, devise et règles",
+  "countryHint": "Saisissez les codes pays à deux lettres et le code devise à trois lettres. Les informations manquantes restent absentes.",
+  "supportedBounds": "Les règles de 2026 couvrent les opérations nationales achevées entre entreprises pour les sociétés britanniques private limited en Grande-Bretagne et les s.r.o. tchèques, au régime ordinaire sans immatriculation à la TVA ou au taux normal. Les autres cas ne sont pas pris en charge.",
+  "vat": "Statut TVA daté",
+  "datedHint": "Indiquez les dates de validité réelles. Une date de fin inconnue ne signifie pas une validité sans limite. Utilisez AAAA-MM-JJ.",
+  "ukTaxPoint": "Fait générateur de TVA britannique",
+  "ukHint": "Le taux normal exige une règle datée et étayée pour la facturation sous 14 jours. L’option pour le fait générateur de base n’est pas prise en charge.",
+  "evidenceRetained": "La règle enregistrée contient une référence à une preuve conservée. L’émission doit encore valider cette preuve.",
+  "evidenceMissing": "Aucune preuve n’est enregistrée pour cette règle. Cette page ne peut pas ajouter de preuve juridique ; la TVA britannique au taux normal reste indisponible.",
+  "missing": "Non renseigné",
+  "retainedUnsupported": "Valeur enregistrée (non prise en charge)",
+  "invalidField": "Vérifiez cette valeur et le format requis.",
+  "remove": "Retirer",
+  "registration": {
+    "scheme": "Immatriculation {{number}} — type",
+    "value": "Immatriculation {{number}} — numéro",
+    "remove": "Retirer l’immatriculation {{number}}",
+    "add": "Ajouter une immatriculation"
+  },
+  "fields": {
+    "legalName": "Raison sociale",
+    "legalForm": "Forme juridique",
+    "address1": "Adresse, ligne 1",
+    "address2": "Adresse, ligne 2",
+    "address3": "Adresse, ligne 3",
+    "address4": "Adresse, ligne 4",
+    "locality": "Ville",
+    "region": "Région",
+    "postalCode": "Code postal",
+    "addressCountry": "Code pays de l’adresse",
+    "country": "Code pays d’émission",
+    "currency": "Code devise par défaut",
+    "establishedCountry": "Code pays d’établissement",
+    "rules": "Règles des documents",
+    "registrations": "Immatriculations de l’entreprise",
+    "taxRegistrations": "Immatriculations fiscales",
+    "territory": "Territoire fiscal",
+    "regime": "Régime fiscal",
+    "vatStatus": "Immatriculation TVA",
+    "vatFrom": "Statut TVA valable à partir du",
+    "vatUntil": "Statut TVA valable jusqu’au",
+    "vatEnd": "Fin du statut TVA",
+    "contact": "Coordonnées de l’émetteur",
+    "registerEntry": "Inscription au registre du commerce tchèque",
+    "ukMethod": "Règle du fait générateur britannique",
+    "ukFrom": "Règle valable à partir du",
+    "ukUntil": "Règle valable jusqu’au",
+    "ukEnd": "Fin de validité de la règle",
+    "kind": "Type de document",
+    "prefix": "Préfixe du numéro",
+    "firstNumber": "Premier numéro"
+  },
+  "options": {
+    "legalForm": {
+      "uk_private_limited": "Société britannique private limited",
+      "cz_sro": "s.r.o. tchèque",
+      "other": "Autre (non prise en charge)"
+    },
+    "rules": {
+      "GB": "Documents professionnels nationaux britanniques — 2026",
+      "CZ": "Documents professionnels nationaux tchèques — 2026",
+      "retained": "Conserver les règles enregistrées (non prises en charge)"
+    },
+    "territory": {
+      "great_britain": "Grande-Bretagne",
+      "czech_republic": "République tchèque",
+      "northern_ireland": "Irlande du Nord (non prise en charge)",
+      "other": "Autre (non pris en charge)"
+    },
+    "regime": {
+      "ordinary": "Ordinaire",
+      "cash_accounting": "TVA sur encaissements (non prise en charge)",
+      "flat_rate": "Forfait (non pris en charge)",
+      "margin": "Régime de la marge (non pris en charge)",
+      "vat_group": "Groupe TVA (non pris en charge)",
+      "self_billing": "Autofacturation (non prise en charge)",
+      "other": "Autre (non pris en charge)"
+    },
+    "vatStatus": {
+      "non_registered": "Non immatriculé à la TVA",
+      "registered": "Immatriculé à la TVA",
+      "identified_person": "Personne identifiée (non prise en charge)",
+      "unknown": "Inconnu"
+    },
+    "vatEnd": {
+      "open": "Sans date de fin",
+      "dated": "Date de fin connue"
+    },
+    "ukEnd": {
+      "open": "Sans date de fin",
+      "dated": "Date de fin connue"
+    },
+    "ukMethod": {
+      "invoice_within_14_days": "Facture sous 14 jours après l’opération",
+      "elected_basic": "Option pour le fait générateur de base (non prise en charge)"
+    },
+    "kind": {
+      "invoice": "Facture",
+      "credit": "Avoir"
+    }
+  },
+  "seriesTitle": "Séries de numérotation",
+  "seriesCoverage": "Séries renvoyées par Finance. Ce résultat limité ne prouve pas l’absence d’autres séries.",
+  "nextNumber": "Prochain numéro inutilisé",
+  "noSeries": "Aucune série dans ce résultat.",
+  "noPrefix": "Sans préfixe",
+  "createSeries": "Créer une série",
+  "seriesHint": "Choisissez facture ou avoir, un préfixe composé de A–Z, 0–9, / ou -, et le premier entier positif. Les numéros ne sont jamais réutilisés.",
+  "seriesDenied": "Créer une série exige une autorisation actuelle d’administration de l’émetteur.",
+  "configureFirst": "Enregistrez d’abord les données de l’émetteur.",
+  "loading": "Chargement des données de l’émetteur…",
+  "unavailable": "Les données de l’émetteur sont indisponibles. Réessayez de les charger.",
+  "refresh": "Charger les données actuelles",
+  "check": "Vérifier le résultat initial",
+  "retryExact": "Réessayer la même demande",
+  "retryStorage": "Réessayer l’enregistrement sur cet appareil",
+  "pendingHint": "La demande initiale est conservée. Vérifiez son résultat ou réessayez cette même demande avant d’en lancer une autre.",
+  "viewOnly": "Vous pouvez lire ces données. Leur modification exige une autorisation distincte.",
+  "readDenied": "Vous n’avez pas actuellement accès aux données de l’émetteur. Les demandes conservées restent sur cet appareil.",
+  "changedTitle": "Vérifier les données actuelles",
+  "changedHint": "Vos modifications sont conservées. Comparez-les aux dernières données enregistrées avant de sauvegarder à nouveau.",
+  "reviewLatest": "Revoir mes modifications sur la dernière version",
+  "showErrors": "Afficher les champs à vérifier",
+  "save": "Enregistrer les données de l’émetteur",
+  "localHint": "Les modifications non envoyées restent sur cet appareil. Utilisez Enregistrer les données de l’émetteur pour les enregistrer dans Finance.",
+  "previousAttempts": "Demandes récentes sur cet appareil",
+  "savedIssuer": "Demande de données de l’émetteur",
+  "savedSeries": "Demande de série de numérotation",
+  "historyAccepted": "Enregistré par Finance.",
+  "historyRefused": "Refusé en raison d’un conflit avec les données ou la numérotation enregistrées. Demande initiale conservée.",
+  "tabs": {
+    "identity": "Données de l’entreprise",
+    "tax": "Fiscalité et règles",
+    "series": "Numérotation"
+  },
+  "status": {
+    "local": "Vos modifications sont conservées sur cet appareil.",
+    "working": "Vérification et enregistrement de votre demande…",
+    "accepted": "Finance a enregistré la demande initiale. Les données actuelles doivent encore être chargées.",
+    "saved": "Enregistré par Finance.",
+    "retry": "Aucun résultat enregistré n’a été trouvé. Vous pouvez réessayer la même demande avec une autorisation actuelle.",
+    "conflict": "La version ou la série enregistrée a changé. Vérifiez le résultat initial, puis les données actuelles.",
+    "collision": "La référence de demande correspond à un autre contenu. La demande initiale est conservée ; ne la répétez pas avec une nouvelle référence.",
+    "storage": "Cet appareil n’a pas pu conserver la demande en toute sécurité. Réessayez l’enregistrement local avant l’envoi.",
+    "unavailable": "Le résultat n’a pas pu être confirmé. Votre demande initiale et les modifications ultérieures sont conservées.",
+    "denied": "L’autorisation actuelle ne permet pas cette action. La demande initiale reste disponible pour récupérer son résultat.",
+    "invalid": "Vérifiez les champs signalés. Les informations manquantes peuvent rester absentes.",
+    "review": "Comparez vos modifications conservées à la dernière version avant d’enregistrer."
+  },
+  "help": {
+    "identity": "Utilisez les données juridiques de l’entreprise, pas le profil de l’opérateur ni le nom de l’équipe. Les données incomplètes peuvent être enregistrées. Une configuration enregistrée ne donne jamais le droit d’émettre.",
+    "series": "Les factures et avoirs utilisent des séries distinctes. Saisissez exactement le premier numéro inutilisé. Créer une série n’émet aucun document et ne réutilise aucun ancien numéro.",
+    "recovery": "Si une réponse est perdue, conservez la demande initiale. Consultez son résultat avec l’autorisation actuelle de lecture, ou répétez exactement la même demande avec l’autorisation actuelle d’administration. Aucune de ces actions n’envoie quoi que ce soit au client."
+  }
+}

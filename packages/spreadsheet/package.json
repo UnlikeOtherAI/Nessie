@@ -23,6 +23,10 @@
     "./xlsx-warnings": {
       "types": "./src/xlsx-warnings.ts",
       "default": "./dist/xlsx-warnings.js"
+    },
+    "./csv-parser": {
+      "types": "./src/csv-parser.ts",
+      "default": "./dist/csv-parser.js"
     }
   },
   "scripts": {

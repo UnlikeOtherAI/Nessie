@@ -1,0 +1,160 @@
+{
+  "title": "Vystavovatel a číslování",
+  "intro": "Nastavte firemní údaje pro vlastní faktury a opravné doklady.",
+  "identity": "Identifikace firmy",
+  "commercial": "Kontakt a zápis v rejstříku",
+  "countryAndRules": "Země, měna a pravidla",
+  "countryHint": "Zadejte dvoupísmenné kódy zemí a třípísmenný kód měny. Chybějící údaje zůstanou nevyplněné.",
+  "supportedBounds": "Pravidla pro rok 2026 pokrývají dokončená tuzemská plnění mezi podnikateli u britských společností private limited ve Velké Británii a českých s.r.o., v běžném režimu neplátce nebo se základní sazbou DPH. Ostatní případy nejsou podporovány.",
+  "vat": "Časová platnost registrace k DPH",
+  "datedHint": "Uveďte skutečná data platnosti. Neznámý konec platnosti není totéž jako neomezená platnost. Použijte formát RRRR-MM-DD.",
+  "ukTaxPoint": "Okamžik vzniku britské DPH",
+  "ukHint": "Základní sazba britské DPH vyžaduje doložené pravidlo s daty platnosti pro fakturaci do 14 dnů. Volba základního okamžiku zdanění není podporována.",
+  "evidenceRetained": "Uložené pravidlo obsahuje odkaz na uchovaný podklad. Při vystavení je nutné podklad znovu ověřit.",
+  "evidenceMissing": "Podklad k pravidlu není zaznamenán. Tato stránka právní podklady nepřidává; britská DPH v základní sazbě zůstává nedostupná.",
+  "missing": "Nezadáno",
+  "retainedUnsupported": "Uložená hodnota (nepodporovaná)",
+  "invalidField": "Zkontrolujte hodnotu a požadovaný formát.",
+  "remove": "Odebrat",
+  "registration": {
+    "scheme": "Registrace {{number}} — typ",
+    "value": "Registrace {{number}} — číslo",
+    "remove": "Odebrat registraci {{number}}",
+    "add": "Přidat registraci"
+  },
+  "fields": {
+    "legalName": "Právní název firmy",
+    "legalForm": "Právní forma",
+    "address1": "Adresa — řádek 1",
+    "address2": "Adresa — řádek 2",
+    "address3": "Adresa — řádek 3",
+    "address4": "Adresa — řádek 4",
+    "locality": "Obec",
+    "region": "Kraj",
+    "postalCode": "PSČ",
+    "addressCountry": "Kód země adresy",
+    "country": "Kód země vystavení",
+    "currency": "Kód výchozí měny",
+    "establishedCountry": "Kód země usazení firmy",
+    "rules": "Pravidla dokladů",
+    "registrations": "Firemní registrace",
+    "taxRegistrations": "Daňové registrace",
+    "territory": "Daňové území",
+    "regime": "Daňový režim",
+    "vatStatus": "Registrace k DPH",
+    "vatFrom": "Stav DPH platí od",
+    "vatUntil": "Stav DPH platí do",
+    "vatEnd": "Konec platnosti stavu DPH",
+    "contact": "Kontaktní údaje vystavovatele",
+    "registerEntry": "Zápis v českém obchodním rejstříku",
+    "ukMethod": "Pravidlo vzniku britské DPH",
+    "ukFrom": "Pravidlo platí od",
+    "ukUntil": "Pravidlo platí do",
+    "ukEnd": "Konec platnosti pravidla",
+    "kind": "Typ dokladu",
+    "prefix": "Předpona čísla",
+    "firstNumber": "První číslo"
+  },
+  "options": {
+    "legalForm": {
+      "uk_private_limited": "Britská private limited company",
+      "cz_sro": "Česká s.r.o.",
+      "other": "Jiná (nepodporovaná)"
+    },
+    "rules": {
+      "GB": "Britské tuzemské firemní doklady — 2026",
+      "CZ": "České tuzemské firemní doklady — 2026",
+      "retained": "Ponechat uložená pravidla (nepodporovaná)"
+    },
+    "territory": {
+      "great_britain": "Velká Británie",
+      "czech_republic": "Česká republika",
+      "northern_ireland": "Severní Irsko (nepodporované)",
+      "other": "Jiné (nepodporované)"
+    },
+    "regime": {
+      "ordinary": "Běžný",
+      "cash_accounting": "Hotovostní režim (nepodporovaný)",
+      "flat_rate": "Paušální režim (nepodporovaný)",
+      "margin": "Režim marže (nepodporovaný)",
+      "vat_group": "Skupina DPH (nepodporovaná)",
+      "self_billing": "Vystavení odběratelem (nepodporované)",
+      "other": "Jiný (nepodporovaný)"
+    },
+    "vatStatus": {
+      "non_registered": "Neplátce DPH",
+      "registered": "Plátce DPH",
+      "identified_person": "Identifikovaná osoba (nepodporovaná)",
+      "unknown": "Neznámý"
+    },
+    "vatEnd": {
+      "open": "Bez konce platnosti",
+      "dated": "Známý konec platnosti"
+    },
+    "ukEnd": {
+      "open": "Bez konce platnosti",
+      "dated": "Známý konec platnosti"
+    },
+    "ukMethod": {
+      "invoice_within_14_days": "Faktura do 14 dnů od plnění",
+      "elected_basic": "Zvolený základní okamžik zdanění (nepodporovaný)"
+    },
+    "kind": {
+      "invoice": "Faktura",
+      "credit": "Opravný doklad"
+    }
+  },
+  "seriesTitle": "Číselné řady",
+  "seriesCoverage": "Řady vrácené Financemi. Tento omezený výsledek nedokládá, že jiné řady neexistují.",
+  "nextNumber": "Další nepoužité číslo",
+  "noSeries": "V tomto výsledku nejsou žádné řady.",
+  "noPrefix": "Bez předpony",
+  "createSeries": "Vytvořit číselnou řadu",
+  "seriesHint": "Vyberte fakturu nebo opravný doklad, předponu ze znaků A–Z, 0–9, / či - a první kladné celé číslo. Čísla se nikdy nepoužívají znovu.",
+  "seriesDenied": "Vytvoření řady vyžaduje aktuální oprávnění ke správě vystavovatele.",
+  "configureFirst": "Nejprve uložte údaje vystavovatele.",
+  "loading": "Načítání údajů vystavovatele…",
+  "unavailable": "Údaje vystavovatele nejsou dostupné. Zkuste je načíst znovu.",
+  "refresh": "Načíst aktuální údaje",
+  "check": "Ověřit původní výsledek",
+  "retryExact": "Zopakovat stejný požadavek",
+  "retryStorage": "Znovu uložit na tomto zařízení",
+  "pendingHint": "Původní požadavek je uchován. Před dalším požadavkem ověřte jeho výsledek nebo zopakujte tentýž požadavek.",
+  "viewOnly": "Tyto údaje můžete číst. Úpravy vyžadují samostatné oprávnění.",
+  "readDenied": "Nemáte aktuální přístup ke čtení údajů vystavovatele. Uchované požadavky zůstávají na tomto zařízení.",
+  "changedTitle": "Zkontrolujte aktuální údaje",
+  "changedHint": "Vaše změny zůstaly zachovány. Před dalším uložením je porovnejte s aktuálními údaji.",
+  "reviewLatest": "Zkontrolovat mé změny v aktuální verzi",
+  "showErrors": "Zobrazit pole ke kontrole",
+  "save": "Uložit údaje vystavovatele",
+  "localHint": "Neodeslané změny se ukládají na tomto zařízení. Do Financí je zapíšete tlačítkem Uložit údaje vystavovatele.",
+  "previousAttempts": "Nedávné požadavky na tomto zařízení",
+  "savedIssuer": "Požadavek na údaje vystavovatele",
+  "savedSeries": "Požadavek na číselnou řadu",
+  "historyAccepted": "Zapsáno ve Financích.",
+  "historyRefused": "Odmítnuto kvůli konfliktu uložených údajů nebo číslování. Původní požadavek je uchován.",
+  "tabs": {
+    "identity": "Firemní údaje",
+    "tax": "Daně a pravidla",
+    "series": "Číslování"
+  },
+  "status": {
+    "local": "Vaše změny jsou uchovány na tomto zařízení.",
+    "working": "Ověřování a zápis požadavku…",
+    "accepted": "Finance zapsaly původní požadavek. Aktuální údaje je ještě nutné načíst.",
+    "saved": "Zapsáno ve Financích.",
+    "retry": "Nebyl nalezen zapsaný výsledek. S aktuálním oprávněním můžete zopakovat stejný požadavek.",
+    "conflict": "Uložená verze nebo řada se změnila. Ověřte původní výsledek a potom zkontrolujte aktuální údaje.",
+    "collision": "Odkaz požadavku patří jinému obsahu. Původní požadavek je uchován; neopakujte jej pod novým odkazem.",
+    "storage": "Na tomto zařízení se nepodařilo požadavek bezpečně uchovat. Před odesláním zopakujte místní uložení.",
+    "unavailable": "Výsledek se nepodařilo potvrdit. Původní požadavek i pozdější úpravy zůstaly zachovány.",
+    "denied": "Aktuální oprávnění tuto akci nepovoluje. Původní požadavek zůstává uchován pro obnovení výsledku.",
+    "invalid": "Zkontrolujte označená pole. Chybějící skutečnosti lze ponechat nevyplněné.",
+    "review": "Před uložením porovnejte zachované změny s aktuální verzí."
+  },
+  "help": {
+    "identity": "Použijte právní údaje firmy, ne profil uživatele nebo název týmu. Neúplné údaje lze uložit. Uložené nastavení nikdy neuděluje oprávnění vystavovat.",
+    "series": "Faktury a opravné doklady používají samostatné řady. První nepoužité číslo zadejte přesně. Vytvoření řady nevystavuje doklad ani znovu nepoužije dřívější číslo.",
+    "recovery": "Při ztrátě odpovědi ponechte původní požadavek. Výsledek lze načíst s aktuálním oprávněním ke čtení nebo zopakovat přesně stejný požadavek s aktuálním oprávněním ke správě. Žádná z akcí nic neposílá zákazníkovi."
+  }
+}

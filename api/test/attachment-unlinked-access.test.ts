@@ -42,6 +42,9 @@ const makePrisma = (published: Published = {}): PrismaClient =>
     smsDocument: { findFirst: async () => published.legalDocument ? { business: { organizationId } } : null },
     toolImageAttachment: { findUnique: async () => null, count: async () => 0 },
     personalAssistantPortrait: { count: async () => 0 },
+    financeNativeArtifactOutput: { count: async () => 0 },
+    financeCashReceipt: { count: async () => 0 },
+    financeCashStatement: { count: async () => 0 },
     toolImageAttachmentRun: { findMany: async () => [] },
     commsStream: {
       findUnique: async () => published.customerPictureTeam

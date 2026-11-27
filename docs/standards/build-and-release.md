@@ -435,10 +435,11 @@ the test setup when another case changes an ACL there.
   the Claude SDK subpath resolves to `dist/claude-sdk/runtime.d.ts`;
   the vendored billing protocol has its own explicit declaration mapping.
   These explicit entries precede the general workspace wildcard.
-  Admin, team-admin, dashboard and mcp-manage use the same declaration map:
-  checking their transitive dependency implementations exhausted the 5 GiB cap.
+  Admin, executor-manage, team-admin, dashboard and mcp-manage use the same
+  declaration map. Checking their transitive dependency implementations
+  exhausted the 5 GiB cap.
   Their typechecks retain `^typecheck` and require `^build`; the declaration
-  boundary gate also checks the three shared server packages.
+  boundary gate also checks the four shared server packages.
   The worker's focused tool-group harness also inherits the map through its
   separate `tsconfig.typecheck.json`; its gate builds dependencies first and
   the declaration regression resolves that harness's full dependency closure.
@@ -465,10 +466,10 @@ the test setup when another case changes an ACL there.
   this declaration-resolution check without connecting to Postgres. Keep
   the source-based package exports and the `^typecheck` chain: this boundary
   changes neither a package's public types nor runtime module resolution.
-  Nothing imports the API, so its build emits JavaScript only: no
-  declarations, declaration maps or build info.
+  Nothing imports the API. Its published build contains JavaScript and
+  static assets.
 - **The API typecheck also uses dependency declarations.** The supported Turbo
-  task checks `api/tsconfig.build.json` with `--noEmit`, after both `^typecheck`
+  task derives its projects from `api/tsconfig.build.json` after both `^typecheck`
   and `^build`. Dependencies retain their own source checks and their typecheck
   hashes; their builds provide the declarations before the API check starts.
   `api/tsconfig.json` remains the source-based editor configuration. Checking
@@ -476,6 +477,15 @@ the test setup when another case changes an ACL there.
   worker, exceeded the 5 GiB compiler allowance in CI on 2026-11-04. The
   declaration boundary avoids that duplicate work without raising the limit.
   Run API typechecks through Turbo so both prerequisites are satisfied.
+- **The API checks services and contracts in a referenced project.** Both package
+  commands plan the API-local dependencies of services and contracts, then
+  run the referenced project and the full API project in separate compiler
+  processes. The full project uses the generated declarations for referenced
+  sources. Typecheck emits those temporary declarations and checks the full
+  project with `noEmit`. The build publishes one complete output directory at
+  the existing runtime location after both compilers finish and the static
+  files are copied. It verifies every original JavaScript output path, so
+  rebuilding after a rename removes the previous path.
 - **The T3 transport compiles separately from the API.**
   `@nessie/t3-session-gateway` owns dispatch, the typed Effect RPC handlers and
   socket framing. Checking that descriptor graph inside the full API exhausted

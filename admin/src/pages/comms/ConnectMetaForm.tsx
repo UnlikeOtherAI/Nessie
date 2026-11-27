@@ -7,7 +7,7 @@ import { Switch } from '../../components/primitives/Switch'
 import { RowList } from '../../components/shared/RowList'
 import { useCompleteCommsMetaConnect } from '../../facades/comms/meta'
 import { useRedirect } from '../../navigation/redirect'
-import { draftKey, useDraft } from '../../navigation/useDraft'
+import { draftKey, useDraft } from '../../hooks/useDraft'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 
 type Provider = 'facebook' | 'instagram'

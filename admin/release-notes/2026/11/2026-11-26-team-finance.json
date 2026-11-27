@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "title": "Work with saved team finances",
+  "changes": [
+    "Open Finance in the selected team to prepare invoices and credit notes, keep issued documents, and record settlements.",
+    "Track cash accounts, supplier bills, transfers and expenses. Keep original receipts and match them to existing transactions.",
+    "Review and reconcile bank statements, close periods, and confirm or skip scheduled entries.",
+    "See cash totals in each currency and download a dated report with links to the underlying records."
+  ],
+  "pullRequest": 1922
+}

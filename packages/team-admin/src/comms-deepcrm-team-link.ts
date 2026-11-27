@@ -1,6 +1,9 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { DEEPCRM_CATALOG_ID, type AuthorizedActionContext } from '@nessie/schemas'
 import { withCustomerAuthorityLock } from './comms-customer-authority-lock.js'
+
+/** Optional caller admission, consumed after the canonical lock and before auto-link mutation. */
+export type CustomerAuthorityTransactionGuard = (tx: Prisma.TransactionClient) => Promise<void>
 
 /** Product-owned CRM references only; UOA remains the organisation/team authority. */
 export const DEEPCRM_CUSTOMER_MAPPING = {
@@ -18,6 +21,7 @@ export const ensureDeepCrmTeamLink = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,
   teamId: string,
+  guard?: CustomerAuthorityTransactionGuard,
 ) => {
   const scope = { organizationId: actor.tenant.organizationId, teamId }
   const current = await prisma.commsCrmAuthority.findUnique({ where: { organizationId_teamId: scope } })
@@ -32,10 +36,13 @@ export const ensureDeepCrmTeamLink = async (
     || identity.teamId !== team.externalTeamId) return null
   return withCustomerAuthorityLock(prisma, scope, async (tx) => {
     const prior = await tx.commsCrmAuthority.findUnique({ where: { organizationId_teamId: scope } })
+    await guard?.(tx)
     if (prior) return prior
-    return tx.commsCrmAuthority.create({ data: {
+    const created = await tx.commsCrmAuthority.create({ data: {
       ...scope, ...team, provider: 'deepcrm', connectionRef: DEEPCRM_CATALOG_ID,
       ...DEEPCRM_CUSTOMER_MAPPING,
     } })
+    await guard?.(tx)
+    return created
   })
 }

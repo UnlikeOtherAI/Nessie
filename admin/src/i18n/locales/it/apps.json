@@ -567,7 +567,7 @@
       "tooLarge": "Verifica: Troppo grande per una verifica completa",
       "uncertain": "Verifica: Contenuto non confermato",
       "memberReference": "Membro del team {{id}}",
-    "unavailable": "Verifica: Non disponibile"
+      "unavailable": "Verifica: Non disponibile"
     },
     "incompleteHelp": "Questo editor richiede metadati pubblici completi di strumenti e risorse, senza accesso a un account o modelli di prompt irrisolti. Chiedi all’editore un endpoint pubblico supportato nelle impostazioni di trasporto, poi verifica di nuovo. Le modifiche salvate restano disponibili; la classificazione può cambiare se il testo resta invariato.",
     "unavailableHelp": "La verifica non è partita. Ripristina l’endpoint pubblico dei metadati o il servizio di verifica, poi salva e verifica di nuovo. Le modifiche salvate restano disponibili."
@@ -707,5 +707,54 @@
     "edit": "Modifica accesso",
     "save": "Salva accesso",
     "failed": "Impossibile salvare l’accesso."
+  },
+  "books": {
+    "title": "Titolarità della contabilità",
+    "explanation": "Riserva questa contabilità Xero ai dati di vendita del team selezionato.",
+    "connectFirst": "Collega un account Xero, poi torna qui per esaminare la sua contabilità.",
+    "connection": "Connessione",
+    "teamLoading": "Verifica del team selezionato…",
+    "checking": "Verifica della contabilità e degli accessi…",
+    "checkAgain": "Verifica di nuovo",
+    "accessRules": "Regole di accesso",
+    "configured": "Dichiarazione di titolarità salvata.",
+    "retired": "Questa dichiarazione non è più attiva. Esamina la contabilità attuale prima di confermarne nuovamente l’appartenenza.",
+    "notConfigured": "Nessuna dichiarazione di titolarità salvata.",
+    "noFinancialReads": "Questa dichiarazione collega soltanto la contabilità Xero. Non consente di leggere o modificare i registri di vendita Xero.",
+    "retire": "Ritira dichiarazione",
+    "retireTitle": "Ritirare la titolarità della contabilità?",
+    "retireBody": "Ritirare la dichiarazione per {{books}} e {{team}}? La cronologia viene conservata. Per riutilizzare questa contabilità servirà una nuova dichiarazione.",
+    "review": "Verifica titolarità",
+    "declaration": "Confermo che tutti i registri di vendita pertinenti di questa contabilità Xero appartengono a questo team Nessie.",
+    "save": "Salva dichiarazione",
+    "cancel": "Annulla",
+    "confirmTitle": "Conferma che questa contabilità Xero appartiene al team",
+    "errors": {
+      "viewDenied": "Serve l’accesso Visualizza alla contabilità Finance per questo team. Un amministratore può concederlo nelle Regole di accesso.",
+      "adminDenied": "La configurazione richiede Amministra e Visualizza per la contabilità Finance del team, oltre all’accesso attuale separato alle app.",
+      "authorityDenied": "Non è stato possibile confermare il tuo accesso attuale al team. Accedi di nuovo o contatta un amministratore.",
+      "authorityUnavailable": "La verifica dei permessi attuali del team è temporaneamente indisponibile. Riprova.",
+      "pilotDenied": "La configurazione della contabilità non è abilitata per questo account.",
+      "connectionMissing": "Questa connessione non è disponibile per te. Scegli una connessione Xero accessibile o apri gli account Xero.",
+      "connectionInactive": "Questa connessione è inattiva. Ricollegala da Account.",
+      "providerUnsupported": "Questa connessione non supporta la configurazione della contabilità Xero.",
+      "booksMissing": "Non è selezionata un’organizzazione Xero valida. Completa la connessione.",
+      "credentialMissing": "Accedi a questa connessione Xero con il tuo account, poi verifica di nuovo.",
+      "credentialRejected": "Xero ha rifiutato l’accesso. Ricollega l’account da Account.",
+      "providerDenied": "Xero ha negato l’accesso alle organizzazioni collegate. Controlla le autorizzazioni del tuo account Xero, poi verifica di nuovo.",
+      "booksNotAuthorized": "Il tuo accesso Xero non autorizza più questa contabilità. Ricollega l’account e seleziona l’organizzazione corretta.",
+      "sourceUnproven": "Xero non ha fornito dati sufficienti sull’identità della connessione. Riprova o contatta l’assistenza.",
+      "booksClaimed": "Questa contabilità ha già un team titolare attivo in questa installazione. Ritira la dichiarazione prima che un altro team la rivendichi.",
+      "preparationExpired": "Questa verifica è scaduta. Verifica di nuovo la contabilità attuale.",
+      "bindingChanged": "La connessione o la dichiarazione è cambiata. Verifica di nuovo la contabilità attuale.",
+      "unavailable": "Non è stato possibile verificare la configurazione della contabilità. Riprova."
+    },
+    "team": "Team",
+    "xeroBooks": "Contabilità Xero",
+    "identifiers": "Identificativi",
+    "openAccounts": "Apri account Xero",
+    "nativeIndependent": "Le funzioni Finance native non richiedono una connessione Xero.",
+    "exclusive": "Solo un team Nessie può essere collegato a questa contabilità Xero in questa installazione.",
+    "confirmOwnership": "Conferma appartenenza"
   }
 }

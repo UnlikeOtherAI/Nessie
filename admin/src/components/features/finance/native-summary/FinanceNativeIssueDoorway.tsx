@@ -1,0 +1,24 @@
+import { FinanceNativeIssueAction } from '../native-actions'
+import { PreparationDoorway } from '../native-preparations/PreparationDoorway'
+import { preparationPath } from '../../../../facades/finance-native-preparations/api'
+import { hasNativeAction, useFinanceNativeHomeContext } from '../../../../facades/finance-native-summary/reads'
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
+import { useFinanceNativeIntegration } from './integration'
+
+/** A saved draft supplies intent; selected-team context supplies the ledger, never an invented id. */
+export const FinanceNativeIssueDoorway = ({ draftId }: { draftId: string }) => {
+  const context = useFinanceNativeHomeContext()
+  const ports = useFinanceNativeIntegration()
+  const open = useOpenRoute()
+  const ledgerId = context.data?.ledger?.id
+  if (!ledgerId || !context.canUse()) return null
+  const canCreate = Boolean(context.data && hasNativeAction(context.data, { resourceType: 'finance_invoice', action: 'create' }))
+  const canView = Boolean(context.data && hasNativeAction(context.data, { resourceType: 'finance_invoice', action: 'view' }))
+  return <div className="flex flex-wrap gap-3">
+    {canCreate ? <FinanceNativeIssueAction ledgerId={ledgerId} draftId={draftId} gateway={ports.issueGateway}
+      beforeOpen={async () => { if (!context.canUse()) throw new Error('Retired Finance issue doorway') }}
+      onRecorded={id => { if (context.canUse()) void open(preparationPath('invoice', id)) }}
+      onConfigureIssuer={() => { if (context.canUse()) void open('/finance/live/issuer') }} /> : null}
+    {canView ? <PreparationDoorway kind="invoice" origin={{ draftId }} canUse={context.canUse} /> : null}
+  </div>
+}

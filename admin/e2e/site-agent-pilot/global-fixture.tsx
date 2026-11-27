@@ -10,7 +10,9 @@ import { SiteAgentHostProvider } from '../../src/providers/SiteAgentHostProvider
 import { SiteAgentGlobalRail } from '../../src/components/shared/SiteAgentGlobalRail'
 import { ChannelConversationComposePage } from '../../src/pages/ChannelConversationComposePage'
 import { HelpRail, HelpRailLayout, HelpRailSection, useHelpRail } from '../../src/components/shared/HelpRail'
+import { Dialog } from '../../src/components/shared/Dialog'
 import { ScreenHeader } from '../../src/components/shared/ScreenHeader'
+import { FinanceHelpLayout } from '../../src/components/features/finance/FinanceHelpLayout'
 import { activateTeamContent, retireTeamContent } from '../../src/lib/team-content-context'
 import type { MeResponse } from '@nessie/schemas'
 import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
@@ -88,6 +90,8 @@ const Page = () => {
   const route = useLocation()
   const [count, setCount] = useState(0)
   const [draft, setDraft] = useState('')
+  const [review, setReview] = useState(false)
+  const [confirm, setConfirm] = useState(false)
   const projects = route.pathname === '/projects'
   const admin = route.pathname === '/admin'
   const nextQueue = new URLSearchParams(route.search)
@@ -105,6 +109,7 @@ const Page = () => {
       <button className="admin-button admin-button-secondary w-fit" onClick={() => setCount((current) => current + 1)}>
         Press counter
       </button><p data-testid="global-counter">{count}</p>
+      <button type="button" className="admin-button w-fit" onClick={() => setReview(true)}>Open sample review</button>
       <label>Draft name <input className="admin-input" aria-label="Draft name" value={draft}
         onChange={(event) => setDraft(event.target.value)} /></label>
       <p data-testid="global-draft">{draft}</p>
@@ -113,7 +118,14 @@ const Page = () => {
       <div hidden>Hidden previous page secret.</div>
     </div>
   </div>
-  return body
+  return <>{body}<Dialog open={review} onClose={() => setReview(false)} title="Sample review" size="lg">
+    <ScreenHeader title="Review details" />
+    <label>Review note <input className="admin-input" aria-label="Review note" /></label>
+    <button type="button" className="admin-button" onClick={() => setConfirm(true)}>Open nested confirmation</button>
+  </Dialog>
+  <Dialog open={confirm} blocking onClose={() => setConfirm(false)} title="Sample confirmation">
+    <button type="button" className="admin-button" onClick={() => setConfirm(false)}>Return to review</button>
+  </Dialog></>
 }
 const FixtureLanguage = () => {
   const { i18n } = useTranslation()
@@ -138,6 +150,18 @@ const PageWithHelp = () => {
       {actualList ? <SiteAgentsPage /> : <Page />}
     </HelpRailLayout>
 }
+const FinancePreparationFixture = () => {
+  const title = 'Prepared invoice FINANCE-FIXTURE-123'
+  useEffect(() => { document.title = title }, [title])
+  return <FinanceHelpLayout screenId="fixture-preparation" help={<p>Review the prepared document before issuing it.</p>}>
+    <ScreenHeader title={title} actions={[{ id: 'finalize-fixture', label: 'Finalize fixture invoice',
+      priority: 10, primary: true, onSelect: () => undefined }]} />
+    <div className="admin-page-body p-5" data-nessie-private>
+      <p>Fixture balance 123.45 GBP</p>
+    </div>
+    <nav data-nessie-finance-navigation><Link to="/finance">Finance home</Link></nav>
+  </FinanceHelpLayout>
+}
 const PeopleFixture = () => {
   useEffect(() => { document.title = 'People' }, [])
   return <MembersRosterPanel organisation={false} team={{ id: identity.teamId, name: 'Journey team' }} />
@@ -146,6 +170,7 @@ const router = createBrowserRouter([{ element: <Shell />, children: [
   { path: '/admin/site-agents', element: <PageWithHelp /> }, { path: '/projects', element: <Page /> },
   { path: '/admin', element: <PageWithHelp /> }, { path: '/admin/people', element: <PeopleFixture /> },
   { path: '/channels/new', element: <ChannelConversationComposePage /> },
+  { path: '/finance/live/invoices/preparations/:preparationId', element: <FinancePreparationFixture /> },
   { path: '/admin/site-agents/new', element: <NewSiteAgentPage /> },
   { path: '/admin/site-agents/:installationId', element: <SiteAgentDetailPage /> },
 ] }])

@@ -1,3 +1,5 @@
+import { ClientFinanceContext } from '../../finance/live/ClientFinanceContext'
+import { useClientFinanceSection } from '../../finance/live/useClientFinanceSection'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { ClientTaskList, useClientTaskRows } from '../tasks/ClientTaskList'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
@@ -43,6 +45,8 @@ export const CrmRecordDetail = ({ below, kind }: {
 }) => {
   const { t } = useTranslation('commsCrm')
   const { t: common } = useTranslation('common')
+  const { t: finance } = useTranslation('finance')
+  const financeSection = useClientFinanceSection()
   const navigate = useOpenRoute()
   const identity = useCrmIdentity()
   const { provider, teamId, objectId, recordId } = useParams()
@@ -94,7 +98,8 @@ export const CrmRecordDetail = ({ below, kind }: {
   const summary = query.isError && base.isSuccess ? base.data : null
   const role = Object.entries(catalog.data?.mapping?.objects ?? {}).find(
     ([, id]) => id === detail?.schema.objectId,
-  )?.[0] ?? (detail?.schema.objectType === 'person' ? 'person' : undefined)
+  )?.[0] ?? (detail?.schema.objectType === 'person' ? 'person'
+    : detail?.schema.objectType === 'company' ? 'business' : undefined)
   // A person's record is the one page about them: who they are in Clients
   // sits beside what the CRM holds (docs/plans/2026-10-16-clients-people-list.md §2).
   const person = usePersonRecord({
@@ -120,6 +125,9 @@ export const CrmRecordDetail = ({ below, kind }: {
       { value: 'people', roles: ['affiliation_location'] },
     )
   if (role === 'person' && catalog.data?.mapping?.objects.affiliation) panels.push({ value: 'affiliations', roles: ['affiliation_person'] })
+  if (financeSection.enabled && scope && scope.teamId === financeSection.teamId && scope.provider === 'deepcrm'
+    && (isPerson || kind === 'businesses' || role === 'business'))
+    panels.push({ value: 'finance', label: finance('title') })
   panels.push({ value: 'relationships' })
   if (person?.sections) panels.push({ value: 'history', label: t('contact.sections.history') })
   const [selected, selectSection] = useTabParam('section', panels.map(panel => panel.value), panels[0]!.value,
@@ -154,18 +162,20 @@ export const CrmRecordDetail = ({ below, kind }: {
       priority: 10, items: [{ id: 'record-delete', label: t('recordLifecycle.delete'),
         onSelect: () => setLifecycleOpen(true) }] })
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="flex h-full min-h-0 flex-col" data-nessie-private={section.value === 'finance' || undefined}>
       <ScreenHeader
         onBack={() => void navigate(objectId && provider && teamId
           ? `/comms/objects/${provider}/${teamId}/${objectId}` : '/comms/customers')}
-        actions={actions}
-        leading={person?.leading}
-        title={detail?.record.displayName ?? summary?.displayName ?? t('detail.title')}
+        actions={section.value === 'finance' ? [] : actions}
+        leading={section.value === 'finance' ? undefined : person?.leading}
+        title={section.value === 'finance' ? finance('live.clientFinance')
+          : detail?.record.displayName ?? summary?.displayName ?? t('detail.title')}
       />
       {watchOpen && watchScope ? <CrmRecordWatchDialog key={`${identity}:${watchScope.teamId}:${recordId}`}
         recordLoading={authorities.isLoading || query.isLoading}
         source={watchSource} onClose={() => setWatchOpen(false)} /> : null}
       <PageBody>
+        {financeSection.notice ? <p role="status">{finance('live.unavailable')}</p> : null}
         <QueryState loadingVariant="detail"
           errorLabel={t('fields.loadFailed')}
           loadingLabel={t('loading')}
@@ -203,7 +213,7 @@ export const CrmRecordDetail = ({ below, kind }: {
                             redactedKeys={detail.record.redactedKeys}
                             valueOf={field => detail.record.values[field.key]} />
                         </> : <>
-                        {person?.intro}
+                        {section.value !== 'finance' ? person?.intro : null}
                         <TabBar
                           ariaLabel={t('profiles.sections')}
                           idPrefix="client-record"
@@ -220,7 +230,11 @@ export const CrmRecordDetail = ({ below, kind }: {
                           id={`client-record-tabpanel-${section.value}`}
                           role="tabpanel"
                         >
-                          {section.value === 'overview' && isPerson ? (
+                          {section.value === 'finance' && financeSection.enabled && scope ? (
+                            <ClientFinanceContext key={financeSection.identity} crm={{ provider: scope.provider,
+                              teamId: scope.teamId, authorityId: detail.schema.authorityId, role: isPerson ? 'person' : 'business',
+                              objectId: detail.schema.objectId, recordId: detail.record.id }} />
+                          ) : section.value === 'overview' && isPerson ? (
                             <PersonOverview schema={detail.schema} record={detail.record} onSection={selectSection} />
                           ) : section.value === 'timeline' && isPerson ? (
                             <PersonTimeline key={`${identity}:${detail.schema.authorityId}:${detail.schema.objectId}:${detail.record.id}`}

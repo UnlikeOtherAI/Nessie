@@ -1,0 +1,62 @@
+# Live expense receipts
+
+Open **Finance → Receipts** for the selected team. **Add receipt** accepts a PDF,
+JPEG or PNG and requires the amount shown on the receipt. Open the saved row to
+download the original or correct its details. **Record expense** uses the saved
+amount and currency, and asks for the account and date the payment occurred.
+Open the expense in Transactions from the receipt, or open the receipt from its
+transaction.
+
+For itemised evidence, open **Line items** and choose **Add receipt line**.
+Enter the description, quantity, unit price before tax and the tax treatment
+shown on the original. For **Standard VAT**, include the rate. Save the lines
+and compare their total with the receipt. A mismatch prevents recording or
+linking an expense until you correct the lines or receipt amount. Earlier
+line revisions and the uploaded original remain available.
+
+If a file was already saved with different details, choose **Open kept receipt**
+to inspect its original and edit its details if it is still unposted.
+
+If the payment is already in **Transactions**, open the receipt and select
+**Find an existing expense**, or open the transaction and select **Find a
+receipt**. Choose a candidate and confirm **Link receipt**. Candidates have the
+same amount and currency, belong to the selected team, and come from an open
+cash period. They must be ordinary outgoing entries and cannot already have a
+receipt. If both records have a supplier, they must name the same one.
+
+To correct that link, open the receipt, select **Unlink receipt**, and enter a
+reason. You can then link a different payment. The history records both links
+and the unlink reason. The payment, bank match and original receipt stay
+available. Reopen a closed bank period before correcting a link in that period.
+
+To correct an expense recorded from a receipt, remove its match in **Bank reconciliation**, if one
+exists. **Void receipt** records a reason and adds an opposite entry on the
+chosen correction date. Use a date after the last closed statement. The
+original, prior details and both entries remain available. A voided original
+can be uploaded again with corrected details. Voiding an unposted receipt
+changes its status without creating a ledger entry.
+
+## Focused checks
+
+Set `DATABASE_URL` to a disposable migrated database with `clients_finance` in
+its name and export `TZ=UTC`. Run the focused suite.
+
+```sh
+pnpm exec turbo run test:finance-cash --filter=@nessie/api --concurrency=2
+```
+
+The receipt route case covers the actual download response bytes, selected-team
+isolation, view-only policy, currency precision, command replay, duplicate
+originals, stale edits, bank match refusal, and compensating entries. Link and
+unlink assertions cover both candidate directions, link replay, stale revisions,
+competing receipts, supplier and currency conflicts, transfer and reversal
+exclusion, closed bank periods, and retained bank matches and original bytes.
+
+In a desktop and phone browser, select a team with cash-book write access.
+Upload a sample file, edit its reference, download the original, then record the
+expense to an account of the same currency. Reload and inspect the receipt,
+transaction and account balance. Void it and inspect both entries and the
+history. For an expense already recorded, link the receipt from Transactions,
+open it from the transaction, unlink it with a reason, and select a different
+expense from the receipt. Check the account balance and bank match. Switch teams and verify the saved receipt URL and original are
+unavailable in the second team. Keep evidence outside Git.

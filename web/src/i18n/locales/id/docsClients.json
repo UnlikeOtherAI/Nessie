@@ -1,4 +1,138 @@
 {
+  "teamFinance": {
+    "title": "Mengelola keuangan tim",
+    "text": [
+      "Pilih tim Anda lalu buka <strong>Keuangan</strong> di navigasi utama. Setiap tim memiliki catatannya sendiri. Akses Anda dalam tim tersebut menentukan apa yang dapat Anda lihat dan ubah.",
+      "<strong>Demo dengan contoh data</strong> adalah tur 547 layar dengan data fiktif. Di buku kas tim, Anda mencatat uang yang sudah berpindah. Bahkan entri transfer hanya mencatat perpindahan dalam pembukuan Anda."
+    ],
+    "items": [
+      "<financeAccounts>Tinjau akun dan koreksi transaksi</financeAccounts>",
+      "<financeCategories>Beri kategori dan tag pada transaksi</financeCategories>",
+      "<financeReceipts>Simpan dan posting kwitansi pengeluaran</financeReceipts>",
+      "<financeReceiptMatching>Tautkan kwitansi ke pengeluaran yang tercatat</financeReceiptMatching>",
+      "<financeSupplierBills>Lacak tagihan dan pembayaran pemasok</financeSupplierBills>",
+      "<financeBank>Rekonsiliasi rekening koran bank</financeBank>",
+      "<financeTemplates>Gunakan kembali templat transaksi dan transfer</financeTemplates>",
+      "<financeSchedules>Jadwalkan entri berulang</financeSchedules>",
+      "<financeCashReports>Tinjau laporan kas dan bekukan ekspor akuntan</financeCashReports>",
+      "<financeReporting>Atur preferensi pelaporan dan kurs valuta</financeReporting>",
+      "<financeInvoices>Siapkan dan terbitkan faktur atau nota kredit</financeInvoices>",
+      "<financePayments>Terapkan pembayaran dan lacak faktur yang disengketakan</financePayments>"
+    ]
+  },
+  "financeAccounts": {
+    "title": "Tinjau akun dan koreksi transaksi",
+    "steps": [
+      "Buka <strong>Keuangan</strong> › <strong>Akun</strong> lalu pilih <strong>Tambah akun</strong>. Masukkan nama, mata uang, tanggal pembukaan, dan saldo awal. Gunakan akun yang aktif untuk entri baru.",
+      "Buka sebuah akun untuk meninjau transaksinya. Atur <strong>Sampai</strong> untuk melihat saldonya pada tanggal pembukuan tersebut. Pilih <strong>Kelola akun</strong> untuk mengganti nama, mengarsipkan, atau mengaktifkan kembali. Akhiri jadwal yang tersisa sebelum mengarsipkan. Akun tetap menyimpan riwayat dan saldonya.",
+      "Dari akun atau <strong>Transaksi</strong>, buka entri yang ingin Anda koreksi. Lepaskan dahulu pencocokan rekening koran bank, dengan memeriksa kedua akun untuk transfer. Pilih <strong>Balik transaksi</strong> atau <strong>Balik transfer</strong>, lalu masukkan tanggal dan alasannya. Pembalikan transfer mengimbangi kedua entri. Jika transaksi berasal dari kwitansi, buka kwitansi tersebut untuk mengoreksinya."
+    ]
+  },
+  "financeCategories": {
+    "title": "Beri kategori dan tag pada transaksi",
+    "steps": [
+      "Buka <strong>Keuangan</strong> › <strong>Preferensi</strong> untuk menambah, mengganti nama, mengarsipkan, atau memulihkan kategori atau tag. Item yang diarsipkan tetap ada pada transaksi yang sudah ada dan tidak dapat ditetapkan untuk transaksi baru. Buka kategori atau tag untuk melihat transaksi yang sesuai.",
+      "Di <strong>Transaksi</strong>, buka entri untuk menetapkan kategori dan tag. Untuk membagi entri ke beberapa kategori, masukkan jumlah yang totalnya sama dengan jumlah bertanda asli dalam mata uang transaksi (positif untuk uang masuk, negatif untuk uang keluar). Entri ini menyimpan riwayat perubahan tersebut."
+    ]
+  },
+  "financeReceipts": {
+    "title": "Simpan dan posting kwitansi pengeluaran",
+    "steps": [
+      "Buka <strong>Keuangan</strong> › <strong>Kwitansi</strong>. Tambahkan pemasok bila perlu, lalu pilih <strong>Tambah kwitansi</strong> dan lampirkan PDF, JPEG, atau PNG asli, hingga 5 MiB. Masukkan jumlah dan mata uang yang tertera pada kwitansi.",
+      "Buka kwitansi yang tersimpan dan pilih <strong>Catat pengeluaran</strong>. Pilih akun yang aktif dalam mata uang kwitansi lalu masukkan tanggal pembayaran yang sebenarnya. Anda dapat mengunduh berkas asli dari kwitansi.",
+      "Untuk mengoreksi kwitansi yang sudah diposting, lepaskan dahulu pencocokan rekening koran bank dari transaksinya. Buka kwitansi, pilih <strong>Batalkan kwitansi</strong>, lalu berikan alasan dan tanggal koreksi. Kwitansi asli dan koreksinya tetap tersimpan di <strong>Riwayat kwitansi</strong>."
+    ],
+    "after": [
+      "Untuk merinci kwitansi yang belum diposting, buka <strong>Item baris</strong> lalu pilih <strong>Tambah baris kwitansi</strong> atau <strong>Edit baris</strong>. Pastikan jumlah baris sesuai dengan total kwitansi yang disimpan sebelum mencatat atau menautkannya. Jika file yang sama sudah disimpan sebelumnya, pilih <strong>Buka kwitansi yang disimpan</strong> untuk membuka dokumen asli dan memeriksa rinciannya."
+    ]
+  },
+  "financeReceiptMatching": {
+    "title": "Tautkan kwitansi ke pengeluaran yang tercatat",
+    "steps": [
+      "Di <strong>Keuangan</strong> › <strong>Kwitansi</strong>, buka kwitansi tersimpan yang belum diposting dan pilih <strong>Cari pengeluaran yang ada</strong>. Anda juga dapat memulai dari pengeluaran keluar di <strong>Transaksi</strong> dan memilih <strong>Cari kwitansi</strong>.",
+      "Pilih catatan yang cocok lalu pilih <strong>Tautkan kwitansi</strong>. Jumlah dan mata uang harus sesuai. Jika kedua catatan mencantumkan pemasok, pemasoknya harus sama. File asli tetap tersimpan pada kwitansi, dan pengeluaran tetap mempertahankan saldo serta pencocokan banknya.",
+      "Untuk mengoreksi tautan, buka kwitansi, pilih <strong>Lepas tautan kwitansi</strong>, dan isi alasannya. Lalu pilih pengeluaran lain jika diperlukan. Untuk periode yang sudah ditutup, buka kembali periode tersebut di <strong>Rekonsiliasi bank</strong> terlebih dahulu."
+    ]
+  },
+  "financeSupplierBills": {
+    "title": "Lacak tagihan dan pembayaran pemasok",
+    "steps": [
+      "Buka <strong>Keuangan</strong> › <strong>Pemasok</strong>, pilih pemasok, lalu gunakan <strong>Simpan tagihan</strong>. Masukkan rincian tagihan dan simpan. Untuk menyimpan dokumen asli bersama tagihan, pilih <strong>Kwitansi sumber</strong> yang belum diposting dengan jumlah dan mata uang yang sama. Kwitansi tersebut harus mencantumkan pemasok yang sama atau kolom pemasoknya kosong. Buka kwitansi sumber untuk mengunduh dokumen asli.",
+      "Buka tagihan yang tersimpan di <strong>Tagihan pemasok</strong>. Untuk mengurangi jumlah yang harus dibayar, pilih <strong>Catat kredit pemasok</strong> dan masukkan kredit hingga jumlah yang belum dibayar. Untuk pembayaran yang sudah dilakukan, pilih <strong>Catat pembayaran yang sudah dilakukan</strong> dan pilih rekening aktif dalam mata uang tagihan. Anda dapat mencatat pembayaran sebagian. Menyimpan akan menambahkan entri kas keluar.",
+      "Untuk mengoreksi catatan pembayaran, hapus lebih dulu pencocokan bank dari entri kasnya. Di tagihan pemasok, pilih <strong>Balikkan catatan pembayaran</strong>, masukkan alasan, dan gunakan tanggal dalam periode yang terbuka. Pembayaran dan koreksinya tetap tercatat dalam riwayat tagihan."
+    ]
+  },
+  "financeBank": {
+    "title": "Rekonsiliasi rekening koran bank",
+    "steps": [
+      "Buka <strong>Keuangan</strong> › <strong>Rekonsiliasi bank</strong> › <strong>Impor rekening koran</strong>. Pilih akun, masukkan tanggal akhir rekening koran dan saldo penutup bank, lalu lampirkan berkas CSV UTF-8 asli.",
+      "Gunakan kolom <code>reference,date,description,amount</code>, tanggal dalam format <code>YYYY-MM-DD</code>, dan jumlah dengan titik desimal. Gunakan nilai positif untuk uang masuk dan nilai negatif untuk uang keluar.",
+      "Pilih <strong>Tinjau impor</strong> dan periksa baris yang tidak valid, duplikat, atau bertentangan. Perbaiki kesalahan dalam CSV lalu coba impor lagi. Buka baris yang belum cocok dan pilih <strong>Cocokkan transaksi</strong> untuk entri dalam akun yang sama dengan jumlah bertanda yang sama.",
+      "Pilih <strong>Tutup rekening koran</strong> setelah semua baris dan transaksi hingga tanggal akhir telah dicocokkan dan saldonya sesuai. Untuk membuat koreksi, gunakan <strong>Buka kembali rekening koran</strong> pada rekening koran tertutup terbaru lalu masukkan alasannya. Anda dapat meninjau riwayatnya dan mengunduh berkas asli yang tersimpan."
+    ]
+  },
+  "financeTemplates": {
+    "title": "Gunakan kembali templat transaksi dan transfer",
+    "steps": [
+      "Di <strong>Keuangan</strong> › <strong>Transaksi</strong>, buka <strong>Templat transaksi</strong> dan pilih <strong>Templat baru</strong>. Pilih pemasukan, pengeluaran, atau transfer. Simpan rekening dan deskripsi, beserta nilai default apa pun yang ingin Anda gunakan kembali. Untuk transfer, pilih rekening tujuan.",
+      "Pilih <strong>Gunakan templat</strong> untuk membuka entri baru dengan nilai default tersebut. Periksa tanggal dan jumlah sebenarnya sebelum mencatatnya. Untuk transfer lintas mata uang, masukkan <strong>Jumlah diterima</strong> dalam mata uang tujuan. <strong>Biaya transfer</strong> opsional dicatat secara terpisah sebagai pengeluaran.",
+      "Untuk mengulang transfer sesuai jadwal, buka <strong>Entri terjadwal</strong> › <strong>Jadwal baru</strong> dan pilih <strong>Transfer</strong> di bawah <strong>Jenis transaksi terjadwal</strong>. Atur perulangannya. Saat tanggalnya jatuh tempo, pilih <strong>Catat entri</strong> dan periksa rinciannya sebelum mencatatnya."
+    ],
+    "after": [
+      "Anda juga dapat membuka <strong>Templat transaksi</strong> dari menu Keuangan. Buka templat yang tersimpan dan pilih <strong>Edit templat</strong> untuk mengubah pengaturan defaultnya, atau <strong>Arsipkan templat</strong> untuk menghapusnya dari daftar templat yang tersedia."
+    ]
+  },
+  "financeSchedules": {
+    "title": "Jadwalkan entri berulang",
+    "steps": [
+      "Buka <strong>Keuangan</strong> › <strong>Entri terjadwal</strong> › <strong>Jadwal baru</strong>. Pilih akun yang aktif dan masukkan jumlah positif untuk uang masuk atau jumlah negatif untuk uang keluar.",
+      "Atur frekuensi dan tanggal pertama. Anda dapat mengakhiri jadwal pada suatu tanggal atau setelah sejumlah kejadian. Periksa <strong>Kejadian berikutnya</strong> sebelum menyimpan.",
+      "Saat entri jatuh tempo, pilih <strong>Catat entri</strong> dan konfirmasi jumlah serta deskripsi yang sebenarnya untuk memposting entri, atau pilih <strong>Lewati entri</strong>. Gunakan kontrol jadwal untuk mengedit entri mendatang, menjeda, melanjutkan, atau membatalkan jadwal. Saat melanjutkan, pilih apakah tanggal yang terlewat akan ditinjau atau dilewati."
+    ]
+  },
+  "financeCashReports": {
+    "title": "Tinjau laporan kas dan bekukan ekspor akuntan",
+    "steps": [
+      "Di <strong>Keuangan</strong>, temukan <strong>Saldo kas</strong> dan pilih <strong>Laporan</strong>. Atur <strong>Dari</strong> dan <strong>Hingga</strong>, pilih mata uang pelaporan secara opsional, lalu pilih <strong>Terapkan periode</strong>.",
+      "Periksa saldo rekening hingga tanggal akhir, termasuk rekening yang diarsipkan. <strong>Arus kas</strong> menampilkan penerimaan, pembayaran, dan pergerakan bersih dalam setiap mata uang asli. Transfer muncul di entri sumber dan tidak termasuk dalam total arus kas. Koreksi dihitung pada tanggal koreksinya.",
+      "Pilih total mata uang untuk menyaring <strong>Entri sumber</strong>, lalu buka sebuah entri untuk melihat rinciannya. Total yang dikonversi menggunakan kurs tersimpan untuk tanggal entri yang tepat dan menampilkan jumlah entri yang dikecualikan.",
+      "Di bawah <strong>Ekspor akuntan</strong>, pilih <strong>Bekukan ekspor</strong>. Unduh CSV atau JSON di samping cap waktu yang tersimpan. Untuk mengunduh data yang sama nanti, buka kembali periode yang sama dan gunakan ekspor yang tersimpan. Ekspor akuntan berupa salinan tetap yang mencakup catatan kas untuk periode yang dipilih."
+    ],
+    "after": [
+      "Ekspor mencakup rincian rekening koran bank yang berakhir pada periode yang dipilih beserta tautan ke dokumen aslinya. Ekspor juga mencakup piutang dan tagihan pemasok hingga tanggal akhir, jika tersedia. Ekspor mencantumkan bagian apa pun yang tidak dapat disertakan. Untuk mengunduh ekspor tersimpan yang berisi piutang, Anda memerlukan akses ke catatan tersebut.",
+      "Untuk tim yang memiliki piutang tercatat, Anda dapat membekukan ekspor sebelum menambahkan akun kas. Anda memerlukan izin untuk melihat dan membuat catatan kas serta membaca piutang tim."
+    ]
+  },
+  "financeReporting": {
+    "title": "Atur preferensi pelaporan dan kurs valuta",
+    "steps": [
+      "Di <strong>Keuangan</strong> › <strong>Preferensi</strong>, atur mata uang pelaporan, zona waktu, dan awal tahun keuangan.",
+      "Untuk menyimpan kurs konversi, pilih <strong>Tambahkan kurs</strong> di <strong>Preferensi</strong>. Masukkan mata uang sumber dan target, tanggal kurs, nilai kurs, serta sumbernya. Gunakan <strong>Koreksi kurs</strong> untuk mengganti nilai yang sudah disimpan. Versi sebelumnya tetap tersimpan dalam riwayat.",
+      "Gunakan <strong>Pratinjau konversi</strong> untuk memeriksa pasangan mata uang, tanggal, dan jumlah. Nessie hanya melakukan konversi jika kurs tersimpan cocok dengan arah dan tanggal tersebut. Jumlah dan mata uang asli tetap seperti yang dicatat."
+    ]
+  },
+  "financeInvoices": {
+    "title": "Siapkan dan terbitkan faktur atau nota kredit",
+    "steps": [
+      "Atur <strong>Penerbit dan penomoran</strong> di <strong>Keuangan</strong>. Buka <strong>Draf faktur</strong>, pilih klien tim yang tersimpan untuk ditagih, isi dokumen, lalu simpan. Untuk menyiapkan nota kredit, buka faktur yang sudah diterbitkan dan pilih <strong>Tinjau nota kredit</strong>.",
+      "Buka draf yang tersimpan dan pilih <strong>Tinjau faktur tersimpan</strong>. Periksa faktanya lalu pilih <strong>Siapkan dokumen bernomor</strong>. Gunakan <strong>Buka persiapan bernomor</strong> atau temukan di <strong>Dokumen yang disiapkan</strong>, lalu pilih <strong>Unduh PDF tetap</strong>.",
+      "Dalam persiapan, pilih <strong>Tautkan bukti asli</strong> dan pilih JSON asli dari tiket tim yang dapat Anda baca. Pastikan bukti tersebut mencatat kapan penerima dikirimi PDF yang persis sama atau dapat mengaksesnya. Tinjau faktanya lalu pilih <strong>Catat bukti ini</strong>.",
+      "Untuk dokumen Ceko yang memerlukan pernyataan, setiap orang yang bertanggung jawab dapat menggunakan <strong>Unduh pernyataan saya</strong>, lalu melampirkan JSON asli mereka ke tiket tim dan mencatat persetujuan mereka sendiri. Kedua peran ini mencakup dua tanggung jawab yang berbeda: atas transaksi dan atas entri pembukuan.",
+      "Setelah bukti yang diperlukan tercatat, pilih <strong>Finalisasi penerbitan</strong> dan <strong>Konfirmasi penerbitan</strong>. Gunakan <strong>Buka dokumen yang diterbitkan</strong> untuk memeriksa hasilnya. Persiapan dokumen bernomor dianggap telah diterbitkan setelah Anda mengonfirmasi dan Nessie mencatat penerbitan."
+    ],
+    "after": [
+      "Untuk mengirim PDF yang sudah tetap dari persiapan bernomor melalui email, pilih <strong>Kirim PDF melalui email</strong> pada tanggal terbit dokumen (UTC). Pilih kotak surat Mail yang dibagikan dengan tim, lalu periksa penerima, PDF, dan pesan yang tersimpan. Pilih <strong>Tinjau email</strong>, lalu <strong>Kirim email</strong>. Jika hasilnya belum jelas, pilih <strong>Periksa status pengiriman</strong>. Penerimaan oleh server Mail mencatat bukti pengiriman. Kembali ke persiapan untuk memastikan faktur telah diterbitkan."
+    ]
+  },
+  "financePayments": {
+    "title": "Terapkan pembayaran dan lacak faktur yang disengketakan",
+    "steps": [
+      "Di <strong>Keuangan</strong> › <strong>Penerimaan dan pengembalian dana yang dicatat</strong>, pilih <strong>Catat uang yang diterima</strong> untuk uang yang sudah diterima. Masukkan debitur asli, jumlah, mata uang, dan tanggal, lalu identifikasi rekening koran atau tanda terima asli. Tinjau dan konfirmasi catatan tersebut.",
+      "Buka tanda terima dan pilih <strong>Alokasikan ke faktur</strong>. Pilih faktur yang diterbitkan beserta jumlahnya. Untuk mengoreksi alokasi, pilih <strong>Balikkan seluruh alokasi</strong>, lalu buat alokasi baru jika diperlukan. Gunakan <strong>Catat pengembalian dana yang teramati</strong> untuk dana yang sebelumnya dikembalikan dari jumlah yang belum dialokasikan.",
+      "Buka faktur yang diterbitkan di <strong>Faktur</strong>. Pilih <strong>Catat sengketa</strong> dan masukkan jumlah, tanggal, alasan, dan sumbernya. Setelah sengketa diselesaikan, pilih <strong>Selesaikan sengketa</strong> dan catat tanggal penyelesaian, alasan, serta sumbernya.",
+      "<strong>Jadwal kontrak</strong> di <strong>Keuangan</strong> menggunakan tanggal jatuh tempo, alokasi, dan sengketa yang tercatat untuk menunjukkan apa yang harus dibayar. Jadwal ini menampilkan tanggal dan jumlah yang disepakati."
+    ]
+  },
   "purpose": {
     "title": "Untuk apa ini",
     "text": [
