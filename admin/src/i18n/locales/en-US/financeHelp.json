@@ -1,0 +1,331 @@
+{
+  "sections": {
+    "here": "On this page",
+    "forms": "The draft’s tabs",
+    "upload": "Upload a bank statement",
+    "reconcile": "Match and close",
+    "export": "Export for your accountant",
+    "words": "What the words mean",
+    "notes": "Good to know",
+    "where": "Where things are",
+    "access": "Access and the assistant"
+  },
+  "terms": {
+    "openRow": "Open a row",
+    "filters": "Filters",
+    "links": "Links",
+    "csv": "CSV format",
+    "manual": "Nothing records itself",
+    "clientPayments": "Payments from clients",
+    "clientPayment": "A client’s payment",
+    "history": "Recorded history",
+    "czech": "Czech documents",
+    "draft": "A draft is not an invoice",
+    "saving": "Saving",
+    "creditAllocation": "Allocating a credit",
+    "noMoney": "No money moves",
+    "lostResponse": "Lost response",
+    "access": "Your access",
+    "assistant": "Page assistant"
+  },
+  "common": {
+    "search": "Filters the list as you type. The arrows under the list turn the pages.",
+    "access": "Finance shows only this team’s records that you may read. If a page or button is missing, your access does not include it.",
+    "assistant": "The page assistant can explain these steps and help you find the page. It cannot read the names, amounts or files shown here."
+  },
+  "home": {
+    "summary": "Cash balances, what clients still owe, and the way into every Finance task.",
+    "balances": "Balances of the cash accounts. “{{reports}}” opens cash flow for a period and the export.",
+    "records": "Rows open “{{issuer}}”, “{{invoices}}”, “{{credits}}” and “{{settlements}}”.",
+    "outstanding": "What clients owe on issued invoices after allocated receipts and credits, in each currency.",
+    "more": "The cash book pages, “{{drafts}}”, “{{clients}}” and a demo with example records."
+  },
+  "accounts": {
+    "summary": "The team’s bank and cash accounts and their balances.",
+    "add": "Enter “{{name}}”, “{{currency}}”, “{{date}}” and “{{opening}}”, then “{{add}}”.",
+    "open": "Shows the account’s balance and transactions."
+  },
+  "accountLedger": {
+    "summary": "One account, its balance and its transactions.",
+    "entry": "Money in or out of this account: “{{date}}”, “{{description}}” and “{{amount}}” (plus for money in, minus for money out).",
+    "transfer": "Enter “{{destination}}”, “{{date}}” and “{{amount}}”. “{{received}}” appears when the currencies differ; “{{fee}}” is optional.",
+    "manage": "“{{rename}}”, “{{archive}}” or “{{reactivate}}”. End upcoming schedules before archiving.",
+    "schedules": "Shows the schedules for this account.",
+    "period": "With “{{through}}”, limits the list to a period and shows the balance up to that date."
+  },
+  "transactions": {
+    "summary": "Every cash entry in the team’s accounts.",
+    "entry": "Enter “{{account}}”, “{{date}}”, “{{description}}” and “{{amount}}” (plus for money in, minus for money out). “{{supplier}}” and “{{receipt}}” are optional.",
+    "transfer": "Choose “{{account}}” and “{{destination}}”, then “{{date}}” and “{{amount}}”. “{{received}}” appears when the currencies differ; “{{fee}}” is optional.",
+    "templates": "Saved details for entries you repeat.",
+    "filters": "“{{categories}}”, “{{tags}}” and “{{search}}” narrow the list.",
+    "open": "Categorize the transaction, link a receipt or reverse it."
+  },
+  "transaction": {
+    "summary": "One cash entry and what is linked to it.",
+    "classify": "Choose “{{assign}}” or “{{split}}”, add tags, then “{{save}}”. “{{history}}” shows earlier versions.",
+    "findReceipt": "Shown on money going out with no receipt. It links a saved expense receipt with the same amount and currency, without adding an entry.",
+    "reverse": "Adds an opposite entry and keeps the original. For a transfer the button reads “{{reverseTransfer}}”. First remove a bank match in “{{reconciliation}}” and reopen a closed statement period.",
+    "links": "Buttons open the account, the other side of a transfer, the receipt or the supplier bill."
+  },
+  "receipts": {
+    "summary": "Expense receipts: the original file and whether the expense is recorded.",
+    "add": "Choose the “{{original}}” (PDF, JPEG or PNG up to 5 MiB), then enter “{{description}}”, “{{date}}”, “{{currency}}” and “{{amount}}”. “{{number}}” and “{{supplier}}” are optional.",
+    "open": "Record the expense, edit the receipt, link it or void it.",
+    "clientPayments": "These receipts are expenses. Money received from clients is recorded under “{{settlements}}”.",
+    "unposted": "Saved, with no cash entry yet.",
+    "posted": "An expense entry exists.",
+    "voided": "Kept for history and no longer usable."
+  },
+  "receipt": {
+    "summary": "One expense receipt with its original file and history.",
+    "post": "Choose an “{{account}}” in the same currency and the “{{paidDate}}”. Shown while nothing is recorded and any line items add up to the receipt amount.",
+    "match": "Links an expense already in the cash book instead of recording a new one. “{{detach}}” removes the link.",
+    "edit": "Corrects the details while no expense is recorded.",
+    "void": "Keeps the original. A recorded expense also gets an opposite entry. First remove a bank match in “{{reconciliation}}”.",
+    "lines": "Use “{{add}}” or “{{edit}}” to enter quantity, price and tax for each line.",
+    "download": "Saves the original file."
+  },
+  "suppliers": {
+    "summary": "The people and businesses the team pays.",
+    "add": "Enter “{{name}}” and, if useful, “{{reference}}”.",
+    "open": "Shows the supplier’s bills and what is still unpaid."
+  },
+  "supplier": {
+    "summary": "One supplier’s bills and what is still unpaid.",
+    "addBill": "Records a bill: “{{reference}}”, “{{issued}}”, “{{due}}”, “{{currency}}” and “{{amount}}”. “{{source}}” is optional.",
+    "open": "Open a bill to use “{{payment}}” or “{{credit}}”.",
+    "outstanding": "The unpaid amount in each currency."
+  },
+  "supplierBill": {
+    "summary": "One supplier bill with its payments and credits.",
+    "payment": "For money already paid: “{{reference}}”, “{{date}}”, “{{amount}}” and “{{account}}”. It adds an outgoing cash entry and sends no money.",
+    "credit": "Reduces the bill without moving money.",
+    "reversal": "Beside a payment in “{{activity}}”. It needs a reason.",
+    "movement": "Shows the payment in the cash book."
+  },
+  "schedules": {
+    "summary": "Entries and transfers that come due on set dates.",
+    "add": "Choose “{{kind}}” and “{{account}}”, enter “{{amount}}” and the first “{{date}}”, then set “{{unit}}”, “{{interval}}” and “{{ends}}”.",
+    "open": "Record, edit, skip, pause or cancel the schedule.",
+    "manual": "A due entry reaches the cash book only when you review it and record it."
+  },
+  "schedule": {
+    "summary": "One schedule, its next dates and what has been recorded.",
+    "post": "Shown when a date is due. Check the amount and description, then record it.",
+    "skip": "Moves to the next date without recording anything.",
+    "pause": "Holds the upcoming dates. “{{resume}}” then asks what to do with missed dates.",
+    "edit": "Changes upcoming dates only.",
+    "cancel": "Removes the upcoming dates.",
+    "history": "Open a recorded date to see its transaction."
+  },
+  "templates": {
+    "summary": "Saved details for entries you repeat without fixed dates.",
+    "add": "Enter “{{kind}}”, “{{name}}”, “{{account}}” and “{{description}}”. “{{amount}}”, “{{supplier}}” and “{{category}}” are optional.",
+    "open": "Use, edit or archive the template."
+  },
+  "template": {
+    "title": "Template",
+    "summary": "One saved set of transaction details.",
+    "use": "Opens a filled-in transaction or transfer. Nothing is recorded until you save it.",
+    "edit": "Changes the saved details.",
+    "archive": "Hides the template from the list. Recorded transactions stay."
+  },
+  "reports": {
+    "summary": "Cash balances and cash flow for a period, and the export for your accountant.",
+    "period": "Set “{{from}}”, “{{through}}” and “{{currency}}”, then “{{apply}}”.",
+    "flow": "Choose a currency row to filter “{{sources}}”. Open a source entry to see its record.",
+    "flowType": "Limits the source entries to one type of cash flow.",
+    "missingRate": "Some entries have no saved exchange rate. Add it in “{{preferences}}”.",
+    "freeze": "Under “{{section}}”. It saves a fixed copy of this period, which you then download as “{{csv}}” or “{{json}}”.",
+    "recent": "Earlier copies of the same period can be downloaded again."
+  },
+  "preferences": {
+    "summary": "Reporting settings, exchange rates, categories and tags.",
+    "settings": "Set “{{currency}}”, “{{timeZone}}” and the start of the financial year, then “{{save}}”.",
+    "rate": "Enter one direction on one date with its source, then “{{save}}”. Choose a saved rate to use “{{correct}}”.",
+    "conversion": "“{{preview}}” checks an amount against the saved rates.",
+    "categories": "Use “{{addCategory}}”, or “{{addTag}}” under “{{tags}}”. Rename or archive them, and choose a name to see its transactions."
+  },
+  "bank": {
+    "csv": "A UTF-8 CSV with the columns reference, date, description and amount. Dates as YYYY-MM-DD, a decimal point, a minus sign for money out. Up to 512 KB and 1,000 rows."
+  },
+  "reconciliation": {
+    "summary": "Check the cash book against the team’s bank statements.",
+    "import": "The button at the top of this page. Choose “{{account}}”, “{{endDate}}” and “{{closing}}”, add the “{{file}}” (or “{{paste}}”), press “{{review}}”, then “{{save}}”.",
+    "unmatched": "Open a line and choose its transaction under “{{candidates}}”.",
+    "matched": "Open a line to use “{{view}}” or “{{unmatch}}”, then confirm. If its statement is closed, first open that statement under “{{statements}}”, use “{{reopen}}”, give a reason and confirm. When “{{reopen}}” is not offered, the statement says: “{{order}}”",
+    "statements": "Open a statement to check its balance and use “{{close}}”."
+  },
+  "statementImport": {
+    "summary": "Upload one bank statement. Nothing is saved until the last button.",
+    "account": "The cash account the statement belongs to.",
+    "endDate": "The last day the statement covers.",
+    "closing": "The balance the bank shows on that day.",
+    "file": "A CSV file. “{{paste}}” lets you paste its rows instead.",
+    "review": "Checks the rows and marks each as “{{new}}” or “{{duplicate}}”. Fix any listed errors in the CSV and review again.",
+    "save": "Shown after “{{review}}” finds new lines and no errors. It saves them and opens the statement."
+  },
+  "statementLine": {
+    "summary": "One bank line and the transaction it matches.",
+    "candidates": "Only unmatched transactions in this account with the same signed amount. Choose one and confirm “{{match}}”.",
+    "find": "Searches those transactions.",
+    "missing": "Shown when none is eligible. Record the missing transaction there, then come back to this line.",
+    "unmatch": "On a matched line, choose it and confirm in the dialog. If the line is locked, first open its statement under “{{statements}}”, use “{{reopen}}”, give a reason and confirm. When “{{reopen}}” is not offered, the statement says: “{{order}}”",
+    "statement": "The button under the line’s details opens its statement."
+  },
+  "statement": {
+    "summary": "One imported statement and whether it agrees with the cash book.",
+    "balance": "To close, match every line and transaction up to the end date and bring “{{difference}}” to zero.",
+    "close": "Shown when those conditions are met. It locks matches and transactions up to the end date.",
+    "correct": "Changes the end date or the bank’s closing balance, with a reason.",
+    "reopen": "Unlocks a closed period, with a reason. When it is not offered, the page says: “{{order}}”",
+    "lines": "Shows this statement’s lines that still need a match.",
+    "download": "Saves the file as it was imported."
+  },
+  "issuer": {
+    "summary": "The business that issues invoices and credit notes, and its numbering.",
+    "identity": "Legal name and form, address and registrations.",
+    "tax": "Issuing country, currency, VAT status and document rules.",
+    "save": "Saves a version. Incomplete details can be saved, but saving never permits issuing by itself.",
+    "series": "Invoices and credit notes need separate series. Use “{{create}}” with the first unused number. It issues nothing.",
+    "recovery": "If a response was lost, reads what happened to the original request before you try again."
+  },
+  "documents": {
+    "preparations": "Numbered documents, including those still waiting to be issued.",
+    "clearFilter": "Shown when the list is limited to one client.",
+    "history": "Names, addresses and amounts are as recorded on the issued document. Current client details are not read here.",
+    "recovery": "Reads whether the original request was recorded. It changes nothing."
+  },
+  "invoices": {
+    "summary": "Issued invoices recorded in Finance. Open one to see what is still owed.",
+    "open": "Shows the invoice, the amount owed, disputes, credit and the PDF.",
+    "outstanding": "The invoice total minus the receipts and credits allocated to it."
+  },
+  "invoice": {
+    "summary": "One issued invoice and what is still owed on it.",
+    "balance": "“{{payments}}”, “{{credits}}” and “{{due}}”. Only allocations reduce what is owed.",
+    "payment": "Under “{{settlements}}” use “{{record}}”, then open that receipt and use “{{allocate}}” for this invoice.",
+    "dispute": "Under “{{disputes}}”: disputed amounts, date, reason and where it was reported. “{{resolve}}” closes a dispute.",
+    "credit": "Prepares a correction of this invoice. “{{preparations}}” lists its numbered credit notes.",
+    "pdf": "“{{pdf}}” saves the issued document."
+  },
+  "credits": {
+    "summary": "Issued credit notes. Open one to see how much of it has been used.",
+    "open": "Shows the correction, the original invoice, the credit used and the PDF.",
+    "meaning": "It corrects an invoice. Issuing it, allocating it and refunding money are separate steps."
+  },
+  "credit": {
+    "summary": "One issued credit note and how much of it has been used.",
+    "original": "Opens the invoice this note corrects.",
+    "balance": "“{{allocated}}”, “{{refunds}}” and “{{available}}”. Unused credit does not pay an invoice.",
+    "pdf": "“{{pdf}}” saves the issued document.",
+    "allocation": "Finance pages do not yet have a button to allocate or refund a credit note."
+  },
+  "invoicePreparations": {
+    "summary": "Numbered invoices waiting to be issued, and those already issued."
+  },
+  "creditPreparations": {
+    "summary": "Numbered credit notes waiting to be issued, and those already issued."
+  },
+  "preparations": {
+    "open": "Download or email the PDF, add evidence and finalize issuance.",
+    "prepared": "The number is reserved. Issuance is not recorded yet.",
+    "issued": "Issuance is recorded in Finance."
+  },
+  "invoicePreparation": {
+    "title": "Invoice preparation",
+    "summary": "One numbered invoice, before and after issuance."
+  },
+  "creditPreparation": {
+    "title": "Credit note preparation",
+    "summary": "One numbered credit note, before and after issuance."
+  },
+  "preparation": {
+    "download": "Saves the numbered PDF.",
+    "email": "Shown once the PDF has been downloaded. Choose a team mailbox, then “{{review}}” and “{{send}}”. Sending does not issue the document.",
+    "evidence": "Use “{{choose}}” to pick the JSON statement on a ticket that records what happened to the PDF, then “{{record}}”. “{{template}}” gives an empty statement.",
+    "finalize": "Shown when the required evidence is recorded. “{{confirm}}” records the document as issued and sends nothing.",
+    "openIssued": "After issuance, opens the issued document.",
+    "czech": "Czech documents also need both accounting responsibility declarations first."
+  },
+  "settlements": {
+    "summary": "Money received from clients, and how it is applied to invoices.",
+    "record": "For money already received. Use “{{debtor}}”, enter who paid, the amount, currency and date, then “{{evidence}}”: type the “{{reference}}” and “{{use}}”. Finish with “{{review}}” and “{{confirm}}”.",
+    "open": "Open a receipt to use “{{allocate}}” or record a refund.",
+    "refresh": "Reads the latest recorded receipts.",
+    "noMoney": "Finance records money that has already moved. It does not charge or pay anyone.",
+    "recovery": "Use “{{recover}}” before trying again. It creates no second record."
+  },
+  "settlement": {
+    "summary": "One receipt: how much of it is used and which invoices it paid.",
+    "allocate": "Choose an invoice of the same debtor, enter all or part of the money and the date, then “{{review}}” and “{{confirm}}”. Unused money stays available.",
+    "reverse": "Beside an allocation under “{{list}}”. It reverses the whole allocation and needs a reason.",
+    "refund": "For money already returned. Give the bank reference under “{{evidence}}”.",
+    "capacity": "The original amount, what is allocated or refunded, and what is still available.",
+    "history": "Shows the position as it was known at an earlier time."
+  },
+  "clients": {
+    "summary": "Choose a client to see their details, invoice drafts and Finance records.",
+    "type": "Switch between “{{businesses}}” and “{{people}}”.",
+    "search": "Type part of the client’s name.",
+    "open": "Choose the exact record. Compare the record ID when names repeat."
+  },
+  "client": {
+    "summary": "One client’s details from Clients, with their Finance records.",
+    "drafts": "Invoice drafts for this client.",
+    "records": "Opens invoices, credit notes or receipts limited to this client.",
+    "outstanding": "What this client still owes on issued invoices.",
+    "open": "Contact details are changed there."
+  },
+  "drafts": {
+    "summary": "Invoice drafts that have not been issued.",
+    "add": "Starts a draft.",
+    "open": "Continue the draft, or read it if you may not edit it.",
+    "all": "Shown when the list is limited to one client.",
+    "notInvoice": "A draft creates no invoice and no amount owed. Issued invoices are under “{{invoices}}”."
+  },
+  "draft": {
+    "summary": "Everything that goes on one invoice before it gets a number.",
+    "parties": "Use “{{billTo}}”, “{{payer}}” and “{{delivery}}”. “{{copy}}” takes the client’s current name.",
+    "document": "Currency, intended issue and due dates, payment terms and issuer details.",
+    "lines": "Use “{{add}}”, then enter description, quantity, unit price, discount and tax calculation.",
+    "files": "Use “{{choose}}” to pick a file from a ticket in this team, preview it, then “{{link}}”.",
+    "saving": "Changes save by themselves once the required fields are valid. If saving pauses, follow the message above the draft.",
+    "review": "Shown on a saved draft. Go through the facts, use “{{check}}”, then “{{prepare}}” to reserve a number. “{{preparations}}” lists them.",
+    "delete": "Found in the “{{actions}}” menu at the top of the draft."
+  },
+  "map": {
+    "upload": "Upload a bank statement",
+    "uploadWhere": "“{{reconciliation}}” → “{{action}}”.",
+    "reconcile": "Match and close a statement",
+    "reconcileWhere": "“{{reconciliation}}”: match under “{{unmatched}}”, close under “{{statements}}”.",
+    "unmatch": "Undo a wrong match",
+    "unmatchWhere": "“{{reconciliation}}” → “{{matched}}” → the line → “{{unmatch}}”, then confirm. If the statement is closed, first: “{{statements}}” → that statement → “{{reopen}}”, give a reason and confirm. No “{{reopen}}” there? “{{order}}”",
+    "categorise": "Categorize a transaction",
+    "categoriseWhere": "“{{transactions}}” → transaction → “{{edit}}”, then “{{save}}”.",
+    "money": "Record money in or out",
+    "moneyWhere": "“{{transactions}}” → “{{entry}}” or “{{transfer}}”.",
+    "expense": "Add an expense receipt",
+    "expenseWhere": "“{{receipts}}” → “{{add}}”, then “{{post}}” on the receipt.",
+    "supplier": "Enter and pay a supplier bill",
+    "supplierWhere": "“{{suppliers}}” → supplier → “{{bill}}”; open the bill → “{{payment}}”.",
+    "repeat": "Repeat entries",
+    "repeatWhere": "“{{schedules}}” for dated entries; “{{templates}}” (from “{{transactions}}”) for reusable details.",
+    "invoice": "Invoice a client",
+    "invoiceWhere": "Set up “{{issuer}}”, then “{{drafts}}” → “{{add}}”, and “{{review}}” on the saved draft.",
+    "receivable": "See what a client owes",
+    "receivableWhere": "“{{invoices}}” → invoice → “{{due}}”. Finance home totals it as “{{outstanding}}”.",
+    "payment": "Record a client’s payment",
+    "paymentWhere": "“{{settlements}}” → “{{record}}”, fill in the form, “{{review}}” → “{{confirm}}”. Then open the receipt → “{{allocate}}” → “{{invoice}}”, enter the “{{amount}}” (all or part) and the date → “{{review}}” → “{{confirm}}”.",
+    "export": "Export for your accountant",
+    "exportWhere": "“{{reports}}”: set the dates, “{{apply}}”, “{{freeze}}”, then “{{csv}}” or “{{json}}”.",
+    "pdf": "Get or send an invoice PDF",
+    "pdfWhere": "Issued: “{{invoices}}” → invoice → “{{pdf}}”. Before issuance: “{{preparations}}” → “{{download}}” or “{{email}}”.",
+    "settings": "Categories, currency and exchange rates",
+    "settingsWhere": "“{{preferences}}”."
+  },
+  "unknown": {
+    "summary": "This Finance address does not match a page in this team. Open the record again from the Finance menu."
+  }
+}

@@ -70,7 +70,8 @@ export const installJourneySession = async (app: FastifyInstance, f: Fixture, al
         projectId: f.team.projectId, teamId: f.team.id },
       session: { issuedAt: new Date(session.claims.iat * 1_000).toISOString(), sessionId: session.sessionId },
       user: { id: current.id, superAdmin: current.superAdmin, displayName: 'Finance test operator',
-        email: 'operator@finance.fixture.invalid', roleIds: actor.actor.roles, preferences: { language: 'en-GB' } },
+        email: 'operator@finance.fixture.invalid', roleIds: actor.actor.roles,
+        preferences: { language: process.env.FINANCE_JOURNEY_LANGUAGE ?? 'en-GB' } },
     })
   })
   app.get('/api/auth/providers', { config: { public: true } }, () => createApiResponse([]))

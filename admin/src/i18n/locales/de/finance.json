@@ -1171,7 +1171,6 @@
     "viewDemo": "Finanzdemo ansehen",
     "demoLabel": "Demo · fiktive Daten",
     "intro": "Wählen Sie einen Kunden, um seine Angaben und Rechnungsentwürfe zu sehen.",
-    "help": "Wählen Sie einen Kunden dieses Teams, um seine aktuellen Angaben aus DeepCRM und seine gespeicherten Rechnungsentwürfe zu sehen. Unter Finanzen finden Sie im Bereich Rechnungen die ausgestellten Belege und offenen Beträge.",
     "recordsUnavailable": "Finanzdatensätze sind noch nicht verfügbar.",
     "unnamedClient": "Name nicht verfügbar",
     "nativeId": "CRM-Datensatz-ID",
@@ -1211,7 +1210,6 @@
     "new": "Neuer Rechnungsentwurf",
     "editorTitle": "Rechnungsentwurf",
     "intro": "Bereiten Sie einen Rechnungsentwurf vor. Änderungen werden automatisch gespeichert, sobald alle Pflichtfelder gültig sind. Ein Entwurf erstellt weder eine Rechnung noch eine Forderung.",
-    "help": "Änderungen werden automatisch gespeichert, sobald alle Pflichtfelder gültig sind. Ist das Speichern pausiert, folgen Sie der Meldung über dem Entwurf. Aktuellen Namen in diesen Entwurf kopieren ersetzt den Namen im Entwurf durch den aktuellen Clients-Namen. Ein Entwurf erstellt weder eine Rechnung noch einen fälligen Betrag.",
     "clientFilter": "Nach dem Kundenverweis in diesem Link gefiltert. Aktuelle Kundendaten sind nicht verfügbar.",
     "all": "Alle Entwürfe anzeigen",
     "empty": "Noch keine Rechnungsentwürfe. Erstellen Sie einen Rechnungsentwurf, um zu beginnen.",
@@ -1361,7 +1359,6 @@
       "payer": "Der auf diesem Entwurf gespeicherte Zahler, falls vorhanden.",
       "deliveryContact": "Der auf diesem Entwurf gespeicherte Zustellkontakt. Dies bestätigt keine Zustellung."
     },
-    "inventoryHelp": "Öffnen Sie einen Entwurf zum Weiterbearbeiten oder wählen Sie Neuer Rechnungsentwurf. Rechnungsempfängernamen sind gespeicherter Dokumentinhalt. Ein Kundenfilter verwendet den genauen Kundenverweis im Link; aktuelle Clients-Daten erfordern einen eigenen Zugriff.",
     "inventoryIntro": "Öffnen Sie einen Rechnungsentwurf, um seine gespeicherten Angaben zu prüfen. Ein Entwurf erstellt weder eine Rechnung noch einen fälligen Betrag.",
     "clientFilterNamed": "Entwürfe für {{name}}",
     "savedNamesHint": "Die folgenden Rechnungsempfängernamen sind gespeicherter Dokumentinhalt.",
@@ -1369,8 +1366,7 @@
     "chooseBillTo": "Rechnungsempfänger auswählen",
     "choosePayer": "Zahler auswählen",
     "chooseDeliveryContact": "Zustellkontakt auswählen",
-    "emptyReadOnly": "Noch keine Rechnungsentwürfe.",
-    "inventoryHelpReadOnly": "Öffnen Sie einen Entwurf, um seine gespeicherten Angaben zu prüfen. Rechnungsempfängernamen sind gespeicherter Dokumentinhalt. Ein Kundenfilter verwendet den genauen Kundenverweis im Link; aktuelle Clients-Daten erfordern einen eigenen Zugriff."
+    "emptyReadOnly": "Noch keine Rechnungsentwürfe."
   },
   "evidence": {
     "title": "Vorhandene Datei auswählen",
@@ -1488,7 +1484,6 @@
       "reopen": "Geben Sie den Zeitraum für Korrekturen frei. Der frühere Abschluss bleibt im Verlauf.",
       "correct": "Ändern Sie den Stichtag oder den Endsaldo laut Bank. Die Original-CSV bleibt verfügbar."
     },
-    "help": "Importieren Sie einen Auszug für ein Konto dieses Teams. Ordnen Sie jeder Zeile eine Buchung zu. Schließen Sie den Auszug ab, sobald sein Endsaldo mit dem Kassenbuch übereinstimmt.",
     "reopened": "Erneut geöffnet"
   },
   "payables": {

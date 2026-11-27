@@ -183,7 +183,6 @@
       "issued": "Vystaveno"
     },
     "unavailable": "Přípravu nelze otevřít. Zkontrolujte přístup k původním záznamům a zkuste to znovu.",
-    "help": "Stáhněte neměnné PDF, připojte důkaz o tom, co se stalo mimo Nessie, a po uložení potřebných důkazů potvrďte vystavení.",
     "downloadPdf": "Stáhnout neměnné PDF",
     "openIssued": "Otevřít vystavený doklad",
     "finalize": "Dokončit vystavení",

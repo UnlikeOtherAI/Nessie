@@ -10,11 +10,3 @@ export const DocumentCoverage = ({ point }: { point: NativeDocumentPoint }) => {
     <p>{t('coverage.point', { known: time(point.knownThrough), effective: time(point.effectiveThrough) })}</p>
   </div>
 }
-export const DocumentHelp = ({ kind }: { kind: 'invoice' | 'credit' }) => {
-  const { t } = useTranslation('financeNativeDocuments')
-  return <div className="grid gap-4 text-sm [overflow-wrap:anywhere]">
-    <h2 className="font-semibold">{t('help.title')}</h2>
-    <p>{t('help.history')}</p><p>{t('help.' + kind)}</p>
-    <p>{t('help.association')}</p><p>{t('help.delivery')}</p><p>{t('help.recovery')}</p>
-  </div>
-}

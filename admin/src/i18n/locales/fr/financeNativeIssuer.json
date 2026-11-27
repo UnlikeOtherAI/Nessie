@@ -151,10 +151,5 @@
     "denied": "L’autorisation actuelle ne permet pas cette action. La demande initiale reste disponible pour récupérer son résultat.",
     "invalid": "Vérifiez les champs signalés. Les informations manquantes peuvent rester absentes.",
     "review": "Comparez vos modifications conservées à la dernière version avant d’enregistrer."
-  },
-  "help": {
-    "identity": "Utilisez les données juridiques de l’entreprise, pas le profil de l’opérateur ni le nom de l’équipe. Les données incomplètes peuvent être enregistrées. Une configuration enregistrée ne donne jamais le droit d’émettre.",
-    "series": "Les factures et avoirs utilisent des séries distinctes. Saisissez exactement le premier numéro inutilisé. Créer une série n’émet aucun document et ne réutilise aucun ancien numéro.",
-    "recovery": "Si une réponse est perdue, conservez la demande initiale. Consultez son résultat avec l’autorisation actuelle de lecture, ou répétez exactement la même demande avec l’autorisation actuelle d’administration. Aucune de ces actions n’envoie quoi que ce soit au client."
   }
 }
