@@ -42,6 +42,7 @@
         "Válassza ki a személyt, vagy nyomja meg a <strong>Meghívó küldése</strong> gombot. Aki már a szervezetben van, azonnal csatlakozik a csapathoz. Egy új személy e-mailt kap a csatlakozáshoz vezető linkkel."
       ],
       "after": [
+        "A kapott meghívó elfogadásához vagy elutasításához nyissa meg a csapatválasztót.",
         "A meghívó a <strong>Függőben lévő meghívók</strong> fülön marad, amíg valaki el nem fogadja. Itt nyissa meg, ha a <strong>Újraküldés</strong> vagy a <strong>Meghívó visszavonása</strong> gombot szeretné megnyomni.",
         "Egy új személyhez fizetett felhasználói hely szükséges. Lásd: <billing>Felhasználói helyek és meghívók</billing>."
       ]

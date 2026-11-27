@@ -42,6 +42,7 @@
         "Valitse henkilö tai paina <strong>Lähetä kutsu</strong>. Organisaatiossasi jo oleva liittyy tiimiin heti. Uusi henkilö saa sähköpostin, jossa on linkki liittymiseen."
       ],
       "after": [
+        "Avaa tiiminvalitsin, kun haluat hyväksyä tai hylätä saamasi kutsun.",
         "Kutsu pysyy kohdassa <strong>Odottavat kutsut</strong>, kunnes se hyväksytään. Avaa se siellä, jos haluat painaa <strong>Lähetä uudelleen</strong> tai <strong>Peruuta kutsu</strong>.",
         "Uusi henkilö tarvitsee maksullisen paikan. Katso <billing>Paikat ja kutsut</billing>."
       ]

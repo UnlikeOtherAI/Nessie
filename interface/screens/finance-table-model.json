@@ -1,0 +1,9 @@
+{
+  "component": "FinanceTableModel",
+  "fields": {
+    "title": "string",
+    "columns": "FinanceTableColumn[]",
+    "rows": "FinanceTableRow[]",
+    "emptyLabel": "string"
+  }
+}

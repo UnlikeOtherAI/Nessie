@@ -2,7 +2,7 @@
   "intro": "Når en agent bruker en nettleser – for å booke, bestille, publisere eller slå opp noe på en nettside – kan du følge hvert steg fra samtalen, holde nettleseren i et eget vindu mens du gjør noe annet, og ta over når som helst. Agenten venter mens du har kontrollen, og fortsetter når du gir den tilbake.",
   "desktop": {
     "title": "Bruk Kelpie på datamaskinen din",
-    "text": "La Nessie være åpen på Mac-en eller Windows-PC-en, og behold innloggingen. Når du ber en agent om å bruke nettleseren på den maskinen, åpnes Kelpie i et Nessie-vindu. Fra telefonen kan du skrive navnet på maskinen i meldingen eller velge den i nettleserlisten i samtalen. På Mac kan du også åpne nettleseren fra vindusmenyen. Den innebygde Kelpie-nettleseren bruker samme UnlikeOtherAI-konto som Nessie."
+    "text": "La Nessie være åpen på Mac-en eller Windows-PC-en, og behold innloggingen. Når du ber en agent om å bruke nettleseren på den maskinen, åpnes Kelpie i et Nessie-vindu. Fra telefonen kan du skrive navnet på maskinen i meldingen eller velge den i nettleserlisten i samtalen. På Mac kan du også åpne nettleseren fra vindusmenyen. Den innebygde Kelpie-nettleseren bruker samme UnlikeOtherAI-konto som Nessie. I kontomenyen i skrivebordsappen finner du Åpne nettleser ved siden av Diktering. På Mac ligger begge også under Nessie → Verktøy."
   },
   "where": {
     "title": "Slik finner du den",

@@ -24,10 +24,11 @@ test('a theme switch replaces the open chat palette', () => {
 test('native team presentation carries its public picture and clears invalid values', () => {
   const withTeam = reduceNativeShellPresentation(DEFAULT_NATIVE_SHELL_PRESENTATION, {
     type: 'nessie:team',
-    name: 'Design',
+    name: 'Design', teamContextId: 'design',
     teamAvatarUrl: 'https://authentication.example/teams/design/avatar',
   })
   assert.equal(withTeam.teamName, 'Design')
+  assert.equal(withTeam.teamContextId, 'design')
   assert.equal(
     withTeam.teamAvatarUrl,
     'https://authentication.example/teams/design/avatar',

@@ -57,6 +57,7 @@ struct ChatDirectory {
   let me: ChatValue
   let channels, agents: [ChatValue]
   let assistant: ChatValue
+  let mentions: ChatMentions
 
   func agent(for channel: ChatValue) -> ChatValue? {
     if assistant["channel"].id == channel.id { return assistant["agent"] }
@@ -80,15 +81,18 @@ struct ChatDirectory {
     async let rooms = api.get("/api/channels")
     async let roster = api.get("/api/agents")
     async let personal = api.get("/api/personal-assistant")
+    async let directory = try? api.get("/api/users")
     let (me, channels, agents, assistant) = try await (identity, rooms, roster, personal)
+    let people = await directory?.items ?? []
     try Task.checkCancellation()
     guard me["user"].id == api.userID, me["context"]["teamId"].text == api.teamID else {
       throw ChatFailure(message: L("Your team changed. Reopen Channels."))
     }
-    var people = agents.items
+    var availableAgents = agents.items
     let agent = assistant["agent"]
-    if !agent.id.isEmpty && !people.contains(where: { $0.id == agent.id }) { people.append(agent) }
-    return Self(me: me, channels: channels.items, agents: people, assistant: assistant)
+    if !agent.id.isEmpty && !availableAgents.contains(where: { $0.id == agent.id }) { availableAgents.append(agent) }
+    return Self(me: me, channels: channels.items, agents: availableAgents, assistant: assistant,
+      mentions: ChatMentions(people: people, agents: availableAgents))
   }
 }
 
@@ -200,20 +204,21 @@ struct NativeChatPage: View {
                 Text(problem)
                 Button(L("Try again")) { Task { await load() } }
               }
-            } else if directory == nil {
-              ProgressView()
-            } else if path == "/threads" || path == "/unread-messages" {
+            } else if let directory, path == "/threads" || path == "/unread-messages" {
               ChatInbox(
-                api: api, channels: channels, agents: agents,
+                api: api, channels: channels, agents: agents, mentions: directory.mentions,
                 unreadMessages: path == "/unread-messages", navigate: go)
             } else if let channel, parts.count == 3 {
               ChannelDetails(api: api, channel: channel, section: parts[2], navigate: go)
             } else if let channel, let agent = roomAgent, parts.count == 2 {
               AgentChatHome(api: api, channel: channel, agent: agent, navigate: go)
-            } else if let channel, !thread.isEmpty {
+            } else if let directory, let channel, !thread.isEmpty {
               ChatConversation(
-                api: api, channel: channel, thread: thread, root: root, agents: agents, navigate: go
+                api: api, channel: channel, thread: thread, root: root, agents: agents,
+                mentions: directory.mentions, navigate: go
               )
+            } else if directory == nil {
+              ProgressView()
             } else {
               Text(L("Conversation unavailable"))
             }
@@ -262,6 +267,7 @@ struct NativeChatPage: View {
         .task(id: api.owner) { if loadedOwner != api.owner { await load() } }
       }
     }
+    .background(NativeChatStatusInkObserver())
     .alert(L("Open in web"), isPresented: $confirmWebHandoff) {
       Button(L("Open in web")) { action("present-web", "") }
       Button(L("Cancel"), role: .cancel) {}
@@ -271,6 +277,7 @@ struct NativeChatPage: View {
     .sheet(
       isPresented: $account,
       onDismiss: {
+        NativeChatStatusInk.refresh?()
         if let exit = accountExit {
           accountExit = nil
           action(exit.id, exit.value)
@@ -290,6 +297,7 @@ struct NativeChatPage: View {
           }
         },
         close: { account = false })
+        .background(NativeChatStatusInkObserver())
     }
     .tint(palette.link)
   }
@@ -305,6 +313,7 @@ struct ChatInbox: View {
   let api: ChatAPI
   let channels: [ChatValue]
   let agents: [ChatValue]
+  let mentions: ChatMentions
   let unreadMessages: Bool
   let navigate: (String) -> Void
   @State private var items: [ChatValue] = []
@@ -412,7 +421,7 @@ struct ChatInbox: View {
                       ChatConversation(
                         api: api, channel: channel, thread: item["threadId"].text,
                         root: item["rootMessageId"].text,
-                        agents: agents, navigate: navigate, inline: true)
+                        agents: agents, mentions: mentions, navigate: navigate, inline: true)
                     } else {
                       ChatMarkdown(text: item["root"]["content"].text)
                       ChatMarkdown(text: item["latestReply"]["content"].text)
@@ -547,6 +556,7 @@ struct AgentChatHome: View {
 enum ChatNewItem: String, Identifiable {
   case project, channel, message
   var id: String { rawValue }
+  var cancelAction: String { self == .message ? "back" : "close" }
   init?(path: String) {
     switch path {
     case "/channels/new": self = .message
@@ -567,13 +577,16 @@ private struct ChatCreationSheet: View {
     Color.clear.onAppear { presented = true }.sheet(
       isPresented: $presented,
       onDismiss: {
-        if let destination { action("navigate", destination) } else { action("close", "") }
+        NativeChatStatusInk.refresh?()
+        if let destination { action("navigate", destination) }
+        else { action(kind.cancelAction, "") }
       }
     ) {
-      ChatCreate(api: api, kind: kind) { path in
+      ChatCreate(api: api, kind: kind, cancel: { presented = false }) { path in
         destination = path
         presented = false
       }
+      .background(NativeChatStatusInkObserver())
     }
   }
 }
@@ -584,8 +597,8 @@ struct ChatCreate: View {
   let kind: ChatNewItem
   @State private var agents: [ChatValue] = []
   @State private var projects: [ChatValue] = []
+  let cancel: () -> Void
   let open: (String) -> Void
-  @Environment(\.dismiss) private var dismiss
   @State private var people: [ChatValue] = []
   @State private var selectedPeople: Set<String> = []
   @State private var selectedAgents: Set<String> = []
@@ -682,7 +695,7 @@ struct ChatCreate: View {
       .toolbarBackground(.visible, for: .navigationBar)
       .toolbarColorScheme(palette.contentScheme, for: .navigationBar)
       .toolbar {
-        ToolbarItem(placement: .cancellationAction) { Button(L("Cancel")) { dismiss() } }
+        ToolbarItem(placement: .cancellationAction) { Button(L("Cancel"), action: cancel) }
         ToolbarItem(placement: .confirmationAction) {
           Button(L(kind == .message ? "Open" : "Create"), action: create)
             .disabled(

@@ -1,0 +1,102 @@
+import { randomBytes } from 'node:crypto'
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
+import { issueSessionToken } from '../../src/auth/session.js'
+import { createApiResponse, sendApiError } from '../../src/lib/api.js'
+import { requireSuperAdmin } from '../../src/lib/super-admin.js'
+import type { RouteDeps } from '../../src/routes/types.js'
+import { isAuthSessionRevoked, recordAuthSession } from '../../src/services/auth-session-registry.js'
+import { issueRefreshToken } from '../../src/services/refresh-token-issuance.js'
+import { createRequestAdmission, getAuthorizationToken } from '../../src/services/request-admission.js'
+import type { createFinanceClientFixture } from '../finance-clients-fixture.js'
+
+type Fixture = Awaited<ReturnType<typeof createFinanceClientFixture>>
+export const journeyLifetime = 2 * 60 * 60
+
+/** Admit all Finance requests through the normal bearer, session registry and signed UOA decision. */
+export const installJourneySession = async (app: FastifyInstance, f: Fixture, allowedCorsOrigins: Set<string>) => {
+  const secret = randomBytes(32).toString('hex')
+  const user = await f.prisma.user.findUniqueOrThrow({ where: { id: f.state.actor.actor.actorId } })
+  const identity = f.human.identity
+  const session = await issueSessionToken({ sub: user.id, org: f.org.id, proj: f.team.projectId!,
+    team: f.team.id, providerId: 'finance-journey', providerType: 'uoa', roles: ['member'],
+    tv: user.tokenVersion, uoaIdentity: identity }, secret, journeyLifetime)
+  await recordAuthSession(f.prisma, { sessionId: session.sessionId, userId: user.id })
+  await issueRefreshToken(f.prisma, { userId: user.id, organizationId: f.org.id,
+    providerId: session.claims.providerId, providerType: 'uoa', sessionId: session.sessionId,
+    ttlSeconds: journeyLifetime, encryption: f.human.encryption, uoaSession: {
+      configUrl: f.human.configUrl, identity, assurance: f.human.proof,
+      refreshToken: randomBytes(32).toString('hex'),
+      refreshTokenExpiresAt: new Date(session.expiresAt),
+    } })
+  const authenticate = createRequestAdmission({ authSecret: secret, prisma: f.prisma,
+    getAuthorizationToken, isSessionRevokedById: id => isAuthSessionRevoked(f.prisma, id),
+    humanAuthority: f.human.admission })
+
+  const fixtureHost = '127.0.0.1:' + process.env.NESSIE_API_PORT
+  const canStart = (request: FastifyRequest) => request.ip === '127.0.0.1'
+    && request.headers.host === fixtureHost
+    && ['none', 'same-origin'].includes(String(request.headers['sec-fetch-site']))
+  app.get('/api/finance-journey/start', (request, reply) => {
+    if (!canStart(request)) return reply.code(404).send()
+    const token = JSON.stringify(session.token)
+    const mode = JSON.stringify(JSON.stringify({ mode: 'imported', token: session.token }))
+    return reply.header('Cache-Control', 'no-store')
+      .header('Content-Security-Policy', "default-src 'none'; script-src 'unsafe-inline'; frame-ancestors 'none'")
+      .header('X-Content-Type-Options', 'nosniff').type('text/html').send(
+        `<!doctype html><meta charset="utf-8"><title>Finance fixture</title><script>
+          localStorage.setItem('nessie.admin.token', ${token});
+          localStorage.setItem('nessie.admin.token-mode', ${mode});
+          location.replace('/finance');
+        </script>`)
+  })
+  app.addHook('preHandler', async (request, reply) => {
+    if (request.routeOptions.config.public === true
+      || request.url === '/api/health' || request.url === '/api/finance-journey/start') return
+    if (!await authenticate(request, reply)) return
+    request.authenticatedWith = 'session'
+    if (request.url.startsWith('/api/tasks') && !['GET', 'HEAD'].includes(request.method)) {
+      return reply.code(405).send()
+    }
+  })
+
+  // The Vite entry point mounts the real shell; these thin shell readbacks only describe its synthetic sign-in.
+  app.get('/api/auth/me', async (request, reply) => {
+    const actor = request.actorContext
+    if (!actor) return sendApiError(reply, 401, 'AUTH_REQUIRED', 'Authentication required')
+    const current = await f.prisma.user.findUniqueOrThrow({ where: { id: actor.actor.actorId } })
+    return createApiResponse({
+      auth: { autoRedirectToSso: false, providerId: session.claims.providerId, providerType: 'uoa' },
+      context: { bootstrapMode: false, channelId: null, organizationId: f.org.id,
+        projectId: f.team.projectId, teamId: f.team.id },
+      session: { issuedAt: new Date(session.claims.iat * 1_000).toISOString(), sessionId: session.sessionId },
+      user: { id: current.id, superAdmin: current.superAdmin, displayName: 'Finance test operator',
+        email: 'operator@finance.fixture.invalid', roleIds: actor.actor.roles, preferences: { language: 'en-GB' } },
+    })
+  })
+  app.get('/api/auth/providers', { config: { public: true } }, () => createApiResponse([]))
+  app.get('/api/themes', () => createApiResponse({ themes: [], organizationDefault: null, teamDefault: null,
+    effectiveDefault: 'nessie', canManageOrganization: false, canManageTeam: false }))
+  app.get('/api/organizations/current', () => createApiResponse(null))
+  app.get('/api/health', () => createApiResponse({ ok: true }))
+
+  return {
+    prisma: f.prisma, authSecret: secret, encryptionKeyRing: f.serviceDeps.encryptionKeyRing,
+    allowedCorsOrigins,
+    config: { mode: 'hosted', integrations: { deepCrmMcpUrl: f.serviceDeps.deepCrm.mcpUrl } },
+    requireActorContext(request: FastifyRequest, reply: FastifyReply) {
+      if (request.actorContext) return request.actorContext
+      sendApiError(reply, 401, 'AUTH_REQUIRED', 'Authentication required')
+      return null
+    },
+    requireUserActor(actor: NonNullable<FastifyRequest['actorContext']>, reply: FastifyReply) {
+      if (actor.actor.actorType === 'user') return true
+      sendApiError(reply, 403, 'FORBIDDEN', 'User actor required')
+      return false
+    },
+    requireSuperAdmin: requireSuperAdmin.bind(null, f.prisma),
+    parseHeaderValue: (value?: string) => value?.trim() || undefined,
+    isJsonContentType: (request: FastifyRequest) => /^(application\/json)(;|$)/i
+      .test(String(request.headers['content-type'] ?? '')),
+  } as Pick<RouteDeps, 'prisma' | 'authSecret' | 'encryptionKeyRing' | 'allowedCorsOrigins' | 'config' | 'requireActorContext'
+    | 'requireUserActor' | 'requireSuperAdmin' | 'parseHeaderValue' | 'isJsonContentType'>
+}

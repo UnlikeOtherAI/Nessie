@@ -12,7 +12,8 @@ import { appendSiteAgentProgress, appendSiteAgentReply, retireSiteAgentConversat
 import { siteAgentHostCards } from '../lib/site-agent-host-cards'
 import { siteAgentFailure, type SiteAgentFailure } from '../lib/site-agent-failure'
 import { useViewport } from '../hooks/useViewport'
-import { siteAgentPageAddress, siteAgentRouteTemplate } from '../navigation/site-agent-route'
+import { isPrivateFinanceSiteAgentRoute, siteAgentObservationRoots, siteAgentPageAddress,
+  siteAgentPageTitle, siteAgentRouteTemplate } from '../navigation/site-agent-route'
 import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
 import { useTabParam } from '../navigation/useTabParam'
 import { SiteAgentContext, SiteAgentDrawerContext,
@@ -35,7 +36,8 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
   siteOrigin?: string
   chatApi?: SiteAgentChatApi
 }) => {
-  const { i18n } = useTranslation()
+  const { i18n, t } = useTranslation('common')
+  const financeTitle = t('screenRoots.finance')
   const locale = i18n.resolvedLanguage ?? i18n.language
   const defaultApi = useSiteAgentChatApi(endpoint, siteOrigin)
   const api: SiteAgentChatApi = chatApi ?? defaultApi
@@ -69,8 +71,9 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
   const inference = useRef<SiteAgentChatMessage[]>([])
   const awaitingInput = useRef(false)
   const mounted = useRef(true)
-  const latest = useRef({ api, location, navigation, setMode, enabled, wide, transport, fallbackOpen, locale })
-  latest.current = { api, location, navigation, setMode, enabled, wide, transport, fallbackOpen, locale }
+  const inputs = { api, location, navigation, setMode, enabled, wide, transport, fallbackOpen, locale, financeTitle }
+  const latest = useRef(inputs)
+  latest.current = inputs
 
   const currentRail = useCallback(() => [...rails.current.values()].find((rail) =>
     rail.path === latest.current.location.pathname), [])
@@ -158,8 +161,9 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
   }, [enabled, retire, stop, transport])
   useEffect(() => {
     if (!enabled || !supported || transport) return
-    const pageTools = createPageTools({ document, epoch: () => epoch.current,
-      roots: () => siteAgentPageRoots(document), showHelp: show,
+    const roots = () => siteAgentObservationRoots(isPrivateFinanceSiteAgentRoute(window.location.pathname)
+      ? window.location.pathname : latest.current.location.pathname, siteAgentPageRoots(document))
+    const pageTools = createPageTools({ document, epoch: () => epoch.current, roots, showHelp: show,
       onCapabilitiesChanged: retire,
       back: () => latest.current.navigation?.performBack(),
       beforeAction: () => prepareSiteAgentPageAction({ rail: currentRail(), wide: latest.current.wide,
@@ -172,9 +176,9 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
       if (disposed) dispose()
       else disposeNative = dispose
     }).catch((error) => { if (mounted.current) setError(siteAgentFailure(error)) })
-    let previous = siteAgentPageRoots(document)[0]
+    let previous = roots()[0]
     const observer = new MutationObserver(() => {
-      const current = siteAgentPageRoots(document)[0]
+      const current = roots()[0]
       if (current !== previous) { previous = current; retire() }
     })
     observer.observe(document.body, { subtree: true, childList: true, attributes: true })
@@ -239,7 +243,9 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
         const evidence = siteAgentPageEvidence(snapshot.value)
         const page = SiteAgentPageSchema.parse({ epoch: pageEpoch, instanceId: instance.current,
           routeTemplate: template,
-          title: (remote?.title ?? document.title).slice(0, 200), text: evidence.text,
+          title: siteAgentPageTitle(remote ? template : latest.current.location.pathname,
+            latest.current.financeTitle, remote?.title),
+          text: evidence.text,
           tools: registry.descriptors.map(({ name, description, inputSchema }) => ({ name, description, inputSchema })),
           capabilityFingerprint: snapshotValue.capabilityFingerprint,
           capabilityStatus: evidence.controlsTruncated && snapshotValue.capabilityStatus === 'ready'

@@ -307,6 +307,8 @@
     }
   },
   "policy": {
+    "financeBooksScope": "Applies to the selected team. Books setup requires View, Admin and separate Apps access.",
+    "financeDraftScope": "Applies to the selected team. View is required for every draft action; Revoke allows deleting drafts. No permissions are granted by default.",
     "title": "Policy rules",
     "createTitle": "Create rule",
     "resourceType": "Resource type",
@@ -341,7 +343,15 @@
       "tool": "Tool",
       "session": "Session",
       "task": "Task",
-      "admin": "Administration"
+      "admin": "Administration",
+      "finance_draft": "Finance drafts",
+      "finance_books": "Finance books",
+      "finance_issuer": "Finance issuers",
+      "finance_invoice": "Finance invoices",
+      "finance_credit": "Finance credit notes",
+      "finance_settlement": "Finance settlements",
+      "finance_forecast": "Finance forecasts",
+      "finance_cash": "Team cash book"
     },
     "action": {
       "view": "View",
@@ -350,7 +360,10 @@
       "edit": "Edit",
       "bind": "Bind",
       "admin": "Administer",
-      "approve": "Approve"
+      "approve": "Approve",
+      "revoke": "Revoke",
+      "assign": "Assign",
+      "link": "Link"
     },
     "role": {
       "all": "Every role",
@@ -375,7 +388,8 @@
     "scopeNamed": "{{scope}} {{id}}",
     "ruleApplies": "Applies to {{roles}} across {{scope}} · priority {{priority}}",
     "protectedDeleteBody": "Every organization keeps this rule, so it comes back with the next update.",
-    "ruleDeleteBody": "{{resource}}.{{action}} for {{roles}} will stop applying immediately."
+    "ruleDeleteBody": "{{resource}}.{{action}} for {{roles}} will stop applying immediately.",
+    "financeNativeScope": "Applies to the selected team. Each action is independent; View is not required for other actions. No permissions are granted by default."
   },
   "rootPages": {
     "advanced": "Advanced",

@@ -42,6 +42,7 @@
         "Elige la persona o pulsa <strong>Enviar invitación</strong>. Alguien que ya está en tu organización se une al equipo de inmediato. Alguien nuevo recibe un correo con un enlace para unirse."
       ],
       "after": [
+        "Abre el selector de equipos para aceptar o rechazar una invitación que hayas recibido.",
         "Una invitación permanece en <strong>Invitaciones pendientes</strong> hasta que se acepta. Ábrela allí para pulsar <strong>Volver a enviar</strong> o <strong>Cancelar invitación</strong>.",
         "Una persona nueva necesita una plaza de pago. Consulta <billing>Plazas e invitaciones</billing>."
       ]

@@ -1,4 +1,138 @@
 {
+  "teamFinance": {
+    "title": "Gerir as finanças da equipa",
+    "text": [
+      "Selecione a sua equipa e abra <strong>Finanças</strong> no menu principal. Cada equipa tem os seus próprios registos. O seu acesso nessa equipa determina o que pode ver e alterar.",
+      "A <strong>Demonstração com registos de exemplo</strong> é um percurso de 547 ecrãs com dados fictícios. No livro de caixa da equipa, regista os movimentos de dinheiro que já ocorreram. Mesmo um lançamento de transferência apenas regista o movimento nos seus registos."
+    ],
+    "items": [
+      "<financeAccounts>Rever contas e corrigir transações</financeAccounts>",
+      "<financeCategories>Categorizar e etiquetar transações</financeCategories>",
+      "<financeReceipts>Registar e lançar um recibo de despesa</financeReceipts>",
+      "<financeReceiptMatching>Associar um recibo a uma despesa registada</financeReceiptMatching>",
+      "<financeSupplierBills>Acompanhar faturas e pagamentos a fornecedores</financeSupplierBills>",
+      "<financeBank>Reconciliar um extrato bancário</financeBank>",
+      "<financeTemplates>Reutilizar modelos de transações e transferências</financeTemplates>",
+      "<financeSchedules>Agendar um lançamento recorrente</financeSchedules>",
+      "<financeCashReports>Rever relatórios de caixa e bloquear uma exportação para o contabilista</financeCashReports>",
+      "<financeReporting>Definir preferências de reporte e taxas de câmbio</financeReporting>",
+      "<financeInvoices>Preparar e emitir uma fatura ou nota de crédito</financeInvoices>",
+      "<financePayments>Aplicar recebimentos e acompanhar faturas contestadas</financePayments>"
+    ]
+  },
+  "financeAccounts": {
+    "title": "Rever contas e corrigir transações",
+    "steps": [
+      "Abra <strong>Finanças</strong> › <strong>Contas</strong> e escolha <strong>Adicionar conta</strong>. Introduza o nome, a moeda, a data de abertura e o saldo inicial. Use uma conta ativa para novos lançamentos.",
+      "Abra uma conta para rever as suas transações. Defina <strong>Até</strong> para ver o saldo à data de lançamento indicada. Escolha <strong>Gerir conta</strong> para mudar o nome, arquivar ou reativar a conta. Termine os agendamentos restantes antes de arquivar. A conta mantém o histórico e o saldo.",
+      "A partir da conta ou de <strong>Transações</strong>, abra o lançamento que pretende corrigir. Remova primeiro qualquer associação com o extrato bancário, verificando ambas as contas no caso de uma transferência. Escolha <strong>Estornar transação</strong> ou <strong>Estornar transferência</strong> e introduza a data e o motivo. O estorno de uma transferência anula ambos os lançamentos. Se a transação provier de um recibo, abra o recibo para o corrigir."
+    ]
+  },
+  "financeCategories": {
+    "title": "Categorizar e etiquetar transações",
+    "steps": [
+      "Abra <strong>Finanças</strong> › <strong>Preferências</strong> para adicionar, renomear, arquivar ou restaurar uma categoria ou etiqueta. Os itens arquivados mantêm-se nas transações existentes e deixam de estar disponíveis para novas atribuições. Abra uma categoria ou etiqueta para ver as transações correspondentes.",
+      "Em <strong>Transações</strong>, abra um registo para atribuir categorias e etiquetas. Para o dividir entre categorias, introduza montantes cuja soma seja igual ao montante original com sinal, na moeda da transação. O registo mantém um histórico destas alterações."
+    ]
+  },
+  "financeReceipts": {
+    "title": "Registar e lançar um recibo de despesa",
+    "steps": [
+      "Abra <strong>Finanças</strong> › <strong>Recibos</strong>. Adicione o fornecedor, se necessário, e escolha <strong>Adicionar recibo</strong>. Anexe o PDF, JPEG ou PNG original, até 5 MiB. Introduza o valor e a moeda indicados no recibo.",
+      "Abra o recibo guardado e escolha <strong>Registar despesa</strong>. Selecione uma conta ativa na moeda do recibo e introduza a data real do pagamento. Pode transferir o original a partir do recibo.",
+      "Para corrigir um recibo já lançado, remova primeiro qualquer associação ao extrato bancário na respetiva transação. Abra o recibo, escolha <strong>Anular recibo</strong> e indique o motivo e a data da correção. O original e a correção ficam em <strong>Histórico de recibos</strong>."
+    ],
+    "after": [
+      "Para detalhar um recibo não lançado, abra <strong>Linhas de itens</strong> e escolha <strong>Adicionar linha de recibo</strong> ou <strong>Editar linhas</strong>. Confirme que as linhas somam o valor do recibo guardado antes de o registar ou associar. Se o mesmo ficheiro já tiver sido guardado, escolha <strong>Abrir recibo guardado</strong> para abrir o original e verificar os respetivos dados."
+    ]
+  },
+  "financeReceiptMatching": {
+    "title": "Associar um recibo a uma despesa registada",
+    "steps": [
+      "Em <strong>Finanças</strong> › <strong>Recibos</strong>, abra um recibo guardado que ainda não tenha sido lançado e escolha <strong>Encontrar uma despesa existente</strong>. Também pode começar por uma despesa de saída em <strong>Transações</strong> e escolher <strong>Encontrar um recibo</strong>.",
+      "Selecione o registo correspondente e escolha <strong>Associar recibo</strong>. O montante e a moeda têm de coincidir. Se ambos os registos indicarem um fornecedor, tem de ser o mesmo fornecedor. O ficheiro original mantém-se no recibo, e a despesa conserva o seu saldo e a sua correspondência bancária.",
+      "Para corrigir uma associação, abra o recibo, escolha <strong>Desassociar recibo</strong> e indique um motivo. Depois, se necessário, escolha outra despesa. Num período fechado, reabra-o primeiro em <strong>Conciliação bancária</strong>."
+    ]
+  },
+  "financeSupplierBills": {
+    "title": "Acompanhar faturas e pagamentos a fornecedores",
+    "steps": [
+      "Abra <strong>Finanças</strong> › <strong>Fornecedores</strong>, escolha o fornecedor e use <strong>Guardar fatura</strong>. Introduza os dados da fatura e guarde. Para manter o original junto da fatura, escolha um <strong>Recibo de origem</strong> ainda não lançado, com o mesmo montante e moeda. Deve indicar o mesmo fornecedor ou ter o fornecedor em branco. Abra o recibo de origem para transferir o original.",
+      "Abra a fatura guardada em <strong>Faturas de fornecedor</strong>. Para reduzir o valor em dívida, escolha <strong>Registar crédito de fornecedor</strong> e introduza um crédito até ao montante em aberto. Para dinheiro já pago, escolha <strong>Registar pagamento já efetuado</strong> e selecione uma conta ativa na moeda da fatura. Pode registar um pagamento parcial. Ao guardar, é acrescentado um movimento de caixa de saída.",
+      "Para corrigir um registo de pagamento, remova primeiro qualquer correspondência bancária do respetivo movimento de caixa. Na fatura do fornecedor, escolha <strong>Estornar registo de pagamento</strong>, introduza um motivo e use uma data num período aberto. O pagamento e a correção ficam no histórico da fatura."
+    ]
+  },
+  "financeBank": {
+    "title": "Reconciliar um extrato bancário",
+    "steps": [
+      "Abra <strong>Finanças</strong> › <strong>Reconciliação bancária</strong> › <strong>Importar extrato</strong>. Escolha a conta, introduza a data de fim do extrato e o saldo de fecho do banco, e anexe o CSV original em UTF-8.",
+      "Use as colunas <code>reference,date,description,amount</code>, datas em <code>YYYY-MM-DD</code> e valores com ponto decimal. Use valores positivos para entradas de dinheiro e valores negativos para saídas de dinheiro.",
+      "Escolha <strong>Rever importação</strong> e verifique as linhas inválidas, duplicadas ou em conflito. Corrija os erros no CSV e repita a importação. Abra uma linha não associada e escolha <strong>Associar transação</strong> para um lançamento na mesma conta, com o mesmo valor com sinal.",
+      "Escolha <strong>Fechar extrato</strong> quando todas as linhas e transações até à data de fim estiverem associadas e os saldos coincidirem. Para fazer uma correção, use <strong>Reabrir extrato</strong> no extrato fechado mais recente e introduza o motivo. Pode consultar o histórico e transferir o original guardado."
+    ]
+  },
+  "financeTemplates": {
+    "title": "Reutilizar modelos de transações e transferências",
+    "steps": [
+      "Em <strong>Finanças</strong> › <strong>Transações</strong>, abra <strong>Modelos de transação</strong> e escolha <strong>Novo modelo</strong>. Escolha receita, despesa ou transferência. Guarde a conta e a descrição, bem como os valores predefinidos que pretende reutilizar. Numa transferência, escolha a conta de destino.",
+      "Escolha <strong>Usar modelo</strong> para abrir um novo lançamento com esses valores predefinidos. Verifique a data e os montantes reais antes de o registar. Numa transferência entre moedas, introduza o <strong>Montante recebido</strong> na moeda de destino. A <strong>Comissão de transferência</strong>, que é opcional, é registada separadamente como despesa.",
+      "Para repetir uma transferência de forma periódica, abra <strong>Lançamentos agendados</strong> › <strong>Novo agendamento</strong> e escolha <strong>Transferência</strong> em <strong>Tipo de transação agendada</strong>. Defina a periodicidade. Quando a data for devida, escolha <strong>Registar lançamento</strong> e verifique os dados antes de o registar."
+    ],
+    "after": [
+      "Também pode abrir os <strong>Modelos de transação</strong> a partir do menu Finanças. Abra um modelo guardado e escolha <strong>Editar modelo</strong> para alterar as suas predefinições ou <strong>Arquivar modelo</strong> para o remover da lista de modelos disponíveis."
+    ]
+  },
+  "financeSchedules": {
+    "title": "Agendar um lançamento recorrente",
+    "steps": [
+      "Abra <strong>Finanças</strong> › <strong>Lançamentos agendados</strong> › <strong>Novo agendamento</strong>. Escolha uma conta ativa e introduza um valor positivo para entradas de dinheiro ou um valor negativo para saídas de dinheiro.",
+      "Defina a periodicidade e a primeira data. Pode terminar o agendamento numa data ou após um número de ocorrências. Verifique <strong>Próximas ocorrências</strong> antes de guardar.",
+      "Quando um lançamento vencer, escolha <strong>Registar lançamento</strong> e confirme o valor real e a descrição para o lançar, ou escolha <strong>Ignorar lançamento</strong>. Use os controlos do agendamento para editar lançamentos futuros, pausar, retomar ou cancelar o agendamento. Ao retomar, escolha se pretende rever ou ignorar as datas em falta."
+    ]
+  },
+  "financeCashReports": {
+    "title": "Rever relatórios de caixa e bloquear uma exportação para o contabilista",
+    "steps": [
+      "Em <strong>Finanças</strong>, localize <strong>Saldos de caixa</strong> e escolha <strong>Relatórios</strong>. Defina <strong>De</strong> e <strong>Até</strong>, opcionalmente escolha uma moeda de reporte e selecione <strong>Aplicar período</strong>.",
+      "Verifique os saldos das contas até à data final, incluindo as contas arquivadas. O <strong>Fluxo de caixa</strong> mostra entradas, saídas e movimento líquido em cada moeda original. As transferências aparecem nos movimentos de origem e ficam fora dos totais do fluxo de caixa. As correções contam na data da correção.",
+      "Escolha um total por moeda para filtrar os <strong>Movimentos de origem</strong> e abra um movimento para ver os respetivos detalhes. Os totais convertidos usam as taxas de câmbio guardadas para a data exata de cada movimento e indicam quantos movimentos foram excluídos.",
+      "Em <strong>Exportação para o contabilista</strong>, escolha <strong>Bloquear exportação</strong>. Transfira o CSV ou o JSON ao lado da data e hora guardadas. Para transferir os mesmos dados mais tarde, reabra o mesmo período e use a exportação guardada, uma cópia fixa. A exportação abrange os registos de caixa do período selecionado."
+    ],
+    "after": [
+      "A exportação inclui os detalhes dos extratos bancários que terminam no período selecionado, com ligações para os respetivos originais. Inclui as contas a receber e as faturas de fornecedores até à data de fim, quando disponíveis. A exportação indica as secções que não foi possível incluir. Para transferir uma exportação guardada com contas a receber, é necessário ter acesso a esses registos.",
+      "Para uma equipa com contas a receber registadas, pode congelar uma exportação antes de adicionar uma conta de caixa. É necessário ter permissão para ver e criar registos de caixa e ler as contas a receber da equipa."
+    ]
+  },
+  "financeReporting": {
+    "title": "Definir preferências de reporte e taxas de câmbio",
+    "steps": [
+      "Em <strong>Finanças</strong> › <strong>Preferências</strong>, defina uma moeda de reporte, um fuso horário e o início do ano financeiro.",
+      "Para guardar uma taxa de câmbio, escolha <strong>Adicionar taxa de câmbio</strong> em <strong>Preferências</strong>. Introduza as moedas de origem e de destino, a data da taxa, a taxa e a fonte. Utilize <strong>Corrigir taxa</strong> para substituir um valor guardado. As versões anteriores mantêm-se no histórico.",
+      "Utilize <strong>Pré-visualizar conversão</strong> para verificar um par de moedas, a data e o montante. A Nessie só converte quando existe uma taxa guardada que corresponda a esse sentido e data. O montante original e a moeda mantêm-se tal como foram registados."
+    ]
+  },
+  "financeInvoices": {
+    "title": "Preparar e emitir uma fatura ou nota de crédito",
+    "steps": [
+      "Configure o <strong>Emitente e numeração</strong> em <strong>Finanças</strong>. Abra <strong>Rascunhos de faturas</strong>, escolha um cliente da equipa guardado a faturar, preencha o documento e guarde-o. Para preparar uma nota de crédito, abra a fatura emitida e escolha <strong>Rever nota de crédito</strong>.",
+      "Abra o rascunho guardado e escolha <strong>Rever fatura guardada</strong>. Verifique os dados e escolha <strong>Preparar documento numerado</strong>. Use <strong>Abrir preparação numerada</strong> ou encontre-a em <strong>Documentos preparados</strong> e escolha <strong>Transferir PDF final</strong>.",
+      "Na preparação, escolha <strong>Associar prova original</strong> e selecione o JSON original de um ticket da equipa a que tenha acesso. Verifique se regista quando o destinatário recebeu o PDF exato ou pôde aceder a ele. Reveja os dados e escolha <strong>Registar esta prova</strong>.",
+      "Para os documentos checos que exigem declarações, cada pessoa responsável pode usar <strong>Transferir a minha declaração</strong>, depois anexar o seu JSON original a um ticket da equipa e registar a sua própria aceitação. As duas funções cobrem a responsabilidade pela transação e pelo lançamento contabilístico.",
+      "Quando a prova necessária estiver registada, escolha <strong>Finalizar emissão</strong> e <strong>Confirmar emissão</strong>. Use <strong>Abrir documento emitido</strong> para verificar o resultado. A preparação numerada conta como emitida depois de confirmar e o Nessie registar a emissão."
+    ],
+    "after": [
+      "Para enviar por email o PDF corrigido a partir da preparação numerada, escolha <strong>Enviar o PDF por email</strong> na data de emissão do documento (UTC). Selecione uma caixa de correio Mail partilhada com a equipa e verifique o destinatário guardado, o PDF e a mensagem. Escolha <strong>Rever email</strong> e, em seguida, <strong>Enviar email</strong>. Se o resultado não for claro, escolha <strong>Verificar estado do envio</strong>. A aceitação pelo servidor de correio regista a prova de transmissão. Regresse à preparação para confirmar a emissão."
+    ]
+  },
+  "financePayments": {
+    "title": "Aplicar recebimentos e acompanhar faturas contestadas",
+    "steps": [
+      "Em <strong>Finanças</strong> › <strong>Recebimentos e reembolsos registados</strong>, escolha <strong>Registar dinheiro recebido</strong> para dinheiro já recebido. Introduza o devedor original, o montante, a moeda e a data, e identifique o extrato ou recibo original. Reveja e confirme o registo.",
+      "Abra o recebimento e escolha <strong>Afetar a uma fatura</strong>. Selecione a fatura emitida e o montante. Para corrigir uma afetação, escolha <strong>Estornar afetação total</strong> e, se necessário, faça uma nova afetação. Utilize <strong>Registar um reembolso observado</strong> para o dinheiro devolvido anteriormente, a partir do montante não aplicado.",
+      "Abra uma fatura emitida em <strong>Faturas</strong>. Escolha <strong>Registar contestação</strong> e indique o montante, a data, o motivo e a origem. Quando a contestação estiver resolvida, escolha <strong>Resolver contestação</strong> e registe a data, o motivo e a origem da resolução.",
+      "O <strong>Calendário contratual</strong> em <strong>Finanças</strong> usa as datas de vencimento registadas, as afetações e as contestações para mostrar o que é devido. Apresenta as datas e os montantes acordados."
+    ]
+  },
   "purpose": {
     "title": "Para que serve",
     "text": [
@@ -116,8 +250,10 @@
     ],
     "after": [
       "Se o rascunho indicar que o envio vai partilhar um documento ou um vídeo de <strong>Documentos</strong>, enviar ou agendar cria uma ligação que qualquer pessoa pode abrir. Para desativar essa ligação, abra <publicDocument>os controlos de partilha do documento</publicDocument> e desative <strong>Qualquer pessoa com a ligação pode ver</strong>.",
-      "Um proprietário ou administrador da organização configura o rodapé em <strong>Admin</strong> › <strong>Endereços de email</strong> › <strong>Assinatura da empresa</strong>. Comece por um modelo ou use <strong>Alterar modelo</strong>, depois escolha um esquema, logótipo, cor de destaque, separador, banner com ligação e texto legal. Selecione uma imagem nos dados da assinatura para usar <strong>Adicionar ligação</strong> ou <strong>Descrever a imagem</strong>. Ative <strong>Usar em todos os endereços de email</strong> para a tornar a predefinição da empresa. Cada endereço pode fazer a sua escolha em <strong>Usar a assinatura da empresa</strong>.",
-      "Preencha os seus próprios dados de assinatura em <strong>As suas definições</strong> › <strong>Perfil</strong>."
+      "Um proprietário ou administrador da organização configura o rodapé em <strong>Admin</strong> › <strong>Endereços de email</strong> › <strong>Assinaturas de email</strong>. Comece por um modelo ou use <strong>Alterar modelo</strong>, depois escolha um esquema, logótipo, cor de destaque, separador, banner com ligação e texto legal. Selecione uma imagem nos dados da assinatura para usar <strong>Adicionar ligação</strong> ou <strong>Descrever a imagem</strong>. Ative <strong>Usar em todos os endereços de email</strong> para a tornar a predefinição da empresa. Cada endereço pode fazer a sua escolha em <strong>Usar a assinatura da empresa</strong>.",
+      "Sempre que possível, utilize imagens de assinatura com menos de 100 KB. O limite de carregamento é de 500 KB por imagem.",
+      "Preencha os seus próprios dados de assinatura em <strong>As suas definições</strong> › <strong>Perfil</strong>.",
+      "Os administradores da organização podem adicionar assinaturas para todos e os administradores de equipa para a sua equipa. Escolha a sua assinatura para esta equipa no perfil ou ao escrever um e-mail."
     ]
   },
   "translate": {

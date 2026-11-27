@@ -42,6 +42,7 @@
         "Choisissez la personne, ou appuyez sur <strong>Envoyer l’invitation</strong>. Une personne déjà présente dans votre organisation rejoint l’équipe tout de suite. Une personne nouvelle reçoit un e-mail avec un lien pour la rejoindre."
       ],
       "after": [
+        "Ouvrez le sélecteur d’équipe pour accepter ou refuser une invitation que vous avez reçue.",
         "Une invitation reste dans <strong>Invitations en attente</strong> jusqu’à son acceptation. Ouvrez-la à cet endroit pour appuyer sur <strong>Renvoyer</strong> ou <strong>Annuler l’invitation</strong>.",
         "Une nouvelle personne a besoin d’une place payante. Voir <billing>Places et invitations</billing>."
       ]

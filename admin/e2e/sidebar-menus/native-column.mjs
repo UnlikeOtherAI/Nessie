@@ -262,11 +262,15 @@ try {
     window.testDestination?.kind === 'menu' && window.testDestination)).jsonValue()
   assert.equal(root.key, home.routeKey)
   assert.equal(root.generation, home.generation)
-  const room = home.model.entries.find(entry => entry.title === 'Watercooler')
-  const openRoom = { owner: home.owner, epoch: home.epoch, revision: home.revision,
-    id: room.commands.find(command => command.role === 'select').id }
-  await send('menu-presented', openRoom)
-  await send('menu-command', openRoom)
+  // Artwork can publish a newer revision between driver calls. Tap the row
+  // from the currently displayed column, as the native presenter does.
+  await page.evaluate(owner => {
+    const { model, epoch, revision } = window.testColumns.get(owner)
+    const room = model.entries.find(entry => entry.title === 'Watercooler')
+    const detail = { owner, epoch, revision, id: room.commands.find(command => command.role === 'select').id }
+    window.dispatchEvent(new CustomEvent('nessie:menu-presented', { detail }))
+    window.dispatchEvent(new CustomEvent('nessie:menu-command', { detail }))
+  }, home.owner)
   const admitted = await (await page.waitForFunction(() =>
     window.testDestination?.kind === 'chat' && window.testChat?.key === window.testDestination.key
     && { route: window.testDestination, chat: window.testChat })).jsonValue()

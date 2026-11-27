@@ -42,6 +42,7 @@
         "Wybierz osobę albo naciśnij <strong>Wyślij zaproszenie</strong>. Osoba, która już należy do organizacji, dołącza do zespołu od razu. Nowa osoba dostaje e-mail z linkiem do dołączenia."
       ],
       "after": [
+        "Otwórz menu wyboru zespołu, aby przyjąć lub odrzucić otrzymane zaproszenie.",
         "Zaproszenie pozostaje na <strong>Oczekujące zaproszenia</strong>, dopóki nie zostanie przyjęte. Otwórz je tam, aby nacisnąć <strong>Wyślij ponownie</strong> albo <strong>Anuluj zaproszenie</strong>.",
         "Nowa osoba potrzebuje płatnego miejsca. Zobacz <billing>Miejsca i zaproszenia</billing>."
       ]

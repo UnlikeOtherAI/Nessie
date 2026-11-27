@@ -66,6 +66,7 @@ test('the directory is read from team_directory, across organisations', async ()
   const directory = await call(ORG_ME_BODY)
 
   assert.ok(directory)
+  assert.equal(directory.entries[1]?.avatarImageUrl, 'https://authentication.example.test/teams/uoa-team-2/avatar')
   assert.deepEqual(
     directory.entries.map((entry) => [entry.organizationId, entry.teamId, entry.label]),
     [

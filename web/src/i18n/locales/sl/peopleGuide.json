@@ -42,6 +42,7 @@
         "Izberite osebo ali pritisnite <strong>Pošlji povabilo</strong>. Oseba, ki je že v vaši organizaciji, se ekipi pridruži takoj. Nova oseba prejme e-sporočilo s povezavo za pridružitev."
       ],
       "after": [
+        "Odprite meni za izbiro ekipe, da sprejmete ali zavrnete prejeto povabilo.",
         "Povabilo ostane na <strong>Čakajoča povabila</strong>, dokler ga nekdo ne sprejme. Odprite ga tam, če želite pritisniti <strong>Pošlji znova</strong> ali <strong>Prekliči povabilo</strong>.",
         "Nova oseba potrebuje plačano mesto. Glejte <billing>Mesta in povabila</billing>."
       ]

@@ -58,11 +58,18 @@ import { FinanceLanguageSettings, type FinanceLanguageSettingsHandle } from './F
 import { sourceEvidenceLayout } from './source-evidence-presentation'
 import { FinanceTags } from './FinanceTags'
 
+type ScreenInventory = Record<string, MockScreen>
+let desktopScreens: Promise<ScreenInventory> | undefined
+let phoneScreens: Promise<ScreenInventory> | undefined
 const loadScreens = async (phone: boolean) => {
-  const [desktop, mobile] = await Promise.all([import('./data/desktop.json'),
-    phone ? import('./data/mobile.json') : Promise.resolve(undefined)])
-  return financeInventory(desktop.default as unknown as Record<string, MockScreen>,
-    mobile?.default as unknown as Record<string, MockScreen> | undefined)
+  // The source-coverage gate verifies these catalogues. Keep their thousands of literal
+  // properties out of the compiler and parse each lazy asset once per session.
+  desktopScreens ??= import('./data/desktop.json?raw').then(asset => JSON.parse(asset.default) as ScreenInventory)
+    .catch(error => { desktopScreens = undefined; throw error })
+  if (phone) phoneScreens ??= import('./data/mobile.json?raw').then(asset => JSON.parse(asset.default) as ScreenInventory)
+    .catch(error => { phoneScreens = undefined; throw error })
+  const [desktop, mobile] = await Promise.all([desktopScreens, phone ? phoneScreens : undefined])
+  return financeInventory(desktop, mobile)
 }
 
 /** Native Nessie controls over the complete, authored Finance mock inventory. */

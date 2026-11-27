@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Plan live feeds: stream data into Tables and build live dashboards from it",
+  "changes": [
+    "Adds the design plan for live feeds: a system connects over the open Feedwire protocol, Nessie asks it to describe its data, validates everything it sends, stores each stream in the team's Tables with a chosen retention, and agents build dashboards that update live. Planning only: nothing is visible yet."
+  ]
+}

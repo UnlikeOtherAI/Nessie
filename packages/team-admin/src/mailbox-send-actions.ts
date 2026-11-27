@@ -36,8 +36,8 @@ import { signOutgoingMail } from './email-signature.js'
 import { loadSignatureInlineImages } from './email-signature-inline-images.js'
 
 /** The words, and — only when there are any — each attached file's name, type and bytes. */
-const mailboxSendFingerprint = (
-  input: ConnectedMailboxSendInput,
+export const mailboxSendFingerprint = (
+  input: Pick<ConnectedMailboxSendInput, 'to' | 'cc' | 'bcc' | 'subject' | 'body' | 'inReplyTo'>,
   attachments: readonly OutboundAttachment[] = [],
   html?: string,
   inlineImages: readonly SignatureInlineImage[] = [],
@@ -148,6 +148,10 @@ export type MailboxSendActionInput = {
   attachments?: readonly OutboundAttachment[]
   /** Set only by the server's original-thread automatic reply dispatcher. */
   automaticReply?: true
+  /** Trusted consumer retains the provider's final acknowledgement with this exact send. */
+  retainAcceptance?: (tx: Prisma.TransactionClient, observation: {
+    actionId: string; messageId: string; observedAt: Date; reply: Buffer
+  }) => Promise<void>
   /** A marketing email's RFC 8058 one-click way out (docs/standards/outreach.md); part of the content it fixes. */
   listUnsubscribe?: { url: string }
   /** Required when a shared mailbox has been enrolled as a Comms endpoint. */
@@ -372,6 +376,7 @@ export const dispatchMailboxSendAction = async (
     throw error
   }
   let providerStarted = false
+  let acceptance: { reply: Buffer; observedAt: Date } | undefined
   try {
     const send = async () => {
       providerStarted = true
@@ -385,7 +390,9 @@ export const dispatchMailboxSendAction = async (
         ? { autoSubmitted: 'auto-replied' as const } : {}),
       ...(input.attachments?.length ? { attachments: [...input.attachments] } : {}),
       ...(input.listUnsubscribe ? { listUnsubscribe: input.listUnsubscribe } : {}),
-      }, mailboxDialOptions())
+      }, { ...mailboxDialOptions(), ...(input.retainAcceptance ? {
+        onAccepted: (reply, observedAt) => { acceptance = { reply, observedAt } },
+      } : {}) })
     }
     if (deps.authorizeDispatch) await deps.authorizeDispatch(send)
     else await send()
@@ -420,14 +427,23 @@ export const dispatchMailboxSendAction = async (
     throw new ConnectedMailError('DELIVERY_UNKNOWN', action.id, settled.count === 1)
   }
   try {
-    const settled = await prisma.mailboxSendAction.updateMany({
-      // A stale sweep may have made an in-flight provider call terminally
-      // unknown. Its terminal decision must never be overwritten by a late
-      // transport completion.
-      where: { id: action.id, state: 'dispatching', claimedAt },
-      data: { state: 'sent', sentAt: new Date(), claimedAt: null },
-    })
-    if (settled.count !== 1) throw new Error('mailbox send claim was terminalized')
+    const markSent = async (db: Prisma.TransactionClient) => {
+      // A stale sweep may have made an in-flight provider call terminally unknown.
+      const settled = await db.mailboxSendAction.updateMany({
+        where: { id: action.id, state: 'dispatching', claimedAt },
+        data: { state: 'sent', sentAt: acceptance?.observedAt ?? new Date(), claimedAt: null },
+      })
+      if (settled.count !== 1) throw new Error('mailbox send claim was terminalized')
+    }
+    const retain = input.retainAcceptance
+    if (retain) {
+      const observation = acceptance
+      if (!observation) throw new Error('mailbox acknowledgement could not be retained')
+      await prisma.$transaction(async tx => {
+        await markSent(tx)
+        await retain(tx, { actionId: action.id, messageId: action.messageId, ...observation })
+      })
+    } else await markSent(prisma)
   } catch {
     const settled = await prisma.mailboxSendAction.updateMany({
       where: { id: action.id, state: 'dispatching' }, data: { state: 'delivery_unknown', claimedAt: null },

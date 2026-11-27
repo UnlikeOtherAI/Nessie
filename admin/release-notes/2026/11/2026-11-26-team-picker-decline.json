@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Respond to invitations in the team switcher",
+  "changes": ["Accept or decline a team invitation in the switcher on web, iOS and Android.", "Search text and icons are easier to read in the toolbar, including in Focus mode."]
+}

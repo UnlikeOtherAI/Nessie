@@ -42,6 +42,7 @@
         "Izvēlieties cilvēku vai nospiediet <strong>Nosūtīt uzaicinājumu</strong>. Organizācijas cilvēks uzreiz pievienojas komandai. Jaunais cilvēks saņem e-pastu ar saiti, lai pievienotos."
       ],
       "after": [
+        "Lai pieņemtu vai noraidītu saņemtu uzaicinājumu, atveriet komandu izvēlni.",
         "Uzaicinājums paliek sadaļā <strong>Gaidošie uzaicinājumi</strong>, līdz to pieņem. Atveriet to tur, lai nospiestu <strong>Nosūtīt vēlreiz</strong> vai <strong>Atcelt uzaicinājumu</strong>.",
         "Jaunam cilvēkam nepieciešama maksas vieta. Skatiet <billing>Vietas un uzaicinājumi</billing>."
       ]

@@ -150,6 +150,49 @@ test('selecting a tab replaces, keeps other params, and never grows history', as
   }
 })
 
+test('a search edit made while tab navigation is pending keeps the selected tab', async () => {
+  const harness = await mountHarness()
+  const { act, createElement: h } = harness.react
+  const { createMemoryRouter, RouterProvider } = await import('react-router-dom')
+  const { useTabParam } = await import('../src/navigation/useTabParam.js')
+
+  let select: ((next: (typeof TABS)[number]) => void) | undefined
+  let updateSearch: ((edit: (params: URLSearchParams) => void) => void) | undefined
+  const Probe = () => {
+    const [, setTab, , edit] = useTabParam('tab', TABS, 'messages', { clears: ['search', 'page'] })
+    select = setTab
+    updateSearch = edit
+    return null
+  }
+  let settleTab: (value: null) => void = () => undefined
+  const pending = new Promise<null>((resolve) => { settleTab = resolve })
+  const entryState = { returnTo: '/projects/p1' }
+  const router = createMemoryRouter([{
+    path: '/c/:id',
+    element: h(Probe),
+    hydrateFallbackElement: h('p', null, 'Loading'),
+    loader: ({ request }) => new URL(request.url).searchParams.has('tab') ? pending : null,
+  }], {
+    initialEntries: [{ pathname: '/c/1', search: '?view=column&search=old&page=3', state: entryState }],
+  })
+
+  try {
+    await harness.render(h(RouterProvider, { router }))
+    await act(async () => { select?.('files') })
+    assert.equal(router.state.location.search, '?view=column&search=old&page=3')
+    assert.equal(router.state.navigation.location?.search, '?view=column&tab=files')
+    await act(async () => { updateSearch?.((params) => { params.set('search', 'receipt') }) })
+    assert.equal(router.state.navigation.location?.search, '?view=column&tab=files&search=receipt')
+    await act(async () => { settleTab(null) })
+    assert.equal(router.state.location.search, '?view=column&tab=files&search=receipt')
+    assert.deepEqual(router.state.location.state, entryState)
+  } finally {
+    settleTab(null)
+    router.dispose()
+    await harness.dispose()
+  }
+})
+
 test('a tab change keeps the entry state the screen arrived with', async () => {
   const harness = await mountHarness()
   const { act, createElement: h } = harness.react
@@ -318,6 +361,25 @@ const COMPONENT_STATE_ALLOWLIST = [
   'admin/src/pages/settings/organization/OrganizationAppearancePage.tsx',
 ]
 
+// These radio groups edit one draft, preview or embedded picker. Keep the
+// exception at the value binding so a new section in the same file is still checked.
+const LOCAL_RADIO_VALUES = new Set([
+  'admin/src/components/features/comms/newsletter/builder/PicturePicker.tsx (source)',
+  'admin/src/components/features/comms/newsletter/builder/StockPictures.tsx (industry)',
+  'admin/src/components/features/comms/newsletter/builder/fields/FontField.tsx (filter)',
+  'admin/src/components/features/comms/newsletter/email/EmailPreviewDialog.tsx (width)',
+  'admin/src/components/features/comms/public-forms/PublicFormPreview.tsx (width)',
+  'admin/src/components/features/comms/services/ServiceDialog.tsx (draft.effect)',
+  'admin/src/components/features/comms/services/ServiceDialog.tsx (draft.identity)',
+  'admin/src/components/features/email-signatures/SignaturePreview.tsx (width)',
+  'admin/src/components/features/email-signatures/SignatureTemplateEditor.tsx (mode)',
+  'admin/src/components/features/executors/T3CatalogDirectory.tsx (view)',
+  'admin/src/components/shared/email-composer/EmailMediaDialog.tsx (source)',
+])
+// Blocks and Outline are transient tools inside the newsletter editor. The
+// editor's linkable assistant tab uses the shared URL hook.
+const NEWSLETTER_BUILDER_PANE = 'admin/src/components/features/comms/newsletter/builder/BuilderLayout.tsx (sideTab)'
+
 test('no tab strip keeps its selection in component state', () => {
   const tracked = execFileSync('git', ['ls-files', 'admin/src/*.tsx', 'admin/src/*.ts'], {
     cwd: repoRoot,
@@ -343,11 +405,15 @@ test('no tab strip keeps its selection in component state', () => {
     // replace contract. Only the TabBar element's own `value` counts — a
     // <select> beside it is a form field, not a tab.
     for (const start of tabBarElements(content)) {
-      const identifier = /value=\{([A-Za-z0-9_]+)/.exec(start)?.[1]
+      const binding = /value=\{([A-Za-z0-9_.]+)\}/.exec(start)?.[1]
+      const identifier = binding?.split('.')[0]
       if (!identifier) continue
+      const control = `${file} (${binding})`
+      const localValue = control === NEWSLETTER_BUILDER_PANE
+        || (start.includes('role="radiogroup"') && LOCAL_RADIO_VALUES.has(control))
       const declaredUseState = new RegExp(`const \\[${identifier}, [A-Za-z0-9_]+\\] = useState`)
-      if (declaredUseState.test(content) || derivesFromSearchParams(content, identifier)) {
-        violations.push(`${file} (${identifier})`)
+      if ((declaredUseState.test(content) && !localValue) || derivesFromSearchParams(content, identifier)) {
+        violations.push(control)
       }
     }
   }
@@ -398,6 +464,8 @@ test('every tab host resolves its tab through the one hook', () => {
     ['../src/components/features/settings/MembersRosterPanel.tsx', 'tab'],
     ['../src/pages/admin/LocalPeopleRoster.tsx', 'tab'],
     ['../src/pages/ConnectedMailPage.tsx', 'filter'],
+    ['../src/components/features/comms/newsletter/builder/BuilderLayout.tsx', 'assistant'],
+    ['../src/components/features/finance/bank/BankWorkspace.tsx', 'tab'],
     // Usage and limits' breakdown and period, and Telemetry's two breakdowns.
     ['../src/components/features/usage/LocalUsageSection.tsx', 'by'],
     ['../src/components/features/usage/LocalUsageSection.tsx', 'period'],
@@ -437,7 +505,10 @@ test("the Finder's view and sort keep their defaults as the URL's fallback", () 
   assert.match(workspace, /const defaultView = useFinderDefaultView\(\)/)
   assert.match(workspace, /useTabParam\('view', FINDER_VIEWS, defaultView\)/)
   assert.match(workspace, /defaultView=\{defaultView\}/)
-  assert.match(workspace, /onBack=\{stacked \|\| view === 'tree' \? undefined : closeDocument\}/)
+  assert.match(
+    workspace,
+    /onBack=\{stacked \|\| \(view === 'tree' && !sharedItemAccess\) \? undefined : closeDocument\}/,
+  )
   assert.doesNotMatch(finder, /useFinderDefaultView/)
   assert.match(finder, /useTabParam\('view', FINDER_VIEWS, defaultView\)/)
   assert.doesNotMatch(pane, /useFinderDefaultView|useTabParam/)

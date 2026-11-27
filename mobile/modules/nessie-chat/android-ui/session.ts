@@ -3,6 +3,7 @@ import { nativeChatApiOrigin } from '../../../src/lib/native-chat-origin'
 
 type Grant = Record<string, string>
 type Row = Record<string, unknown>
+const uuid = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i
 type StreamEvent = { owner: string; id: string; event: string; cursor: string; data: string }
 type Transport = {
   admit(grant: Grant, origin: string): void
@@ -79,6 +80,12 @@ export class ChatSession {
   }
   async request(path: string, method: string, body?: unknown) { return (await this.page(path, method, body))?.data }
   get(path: string) { return this.request(path, 'GET') }
+  async directMessagePath(userId: string): Promise<string> {
+    if (!uuid.test(userId)) throw new Error()
+    const channel: Row | null = await this.request('/api/dm/' + encodeURIComponent(userId), 'POST', {})
+    if (typeof channel?.id !== 'string' || !uuid.test(channel.id)) throw new Error()
+    return '/channels/' + encodeURIComponent(channel.id)
+  }
   async upload(file: { uri: string; name: string; mimeType: string }) {
     const value = await this.perform({ ...file, path: '/api/uploads', kind: 'upload', method: 'POST' })
     return JSON.parse(value).data
@@ -119,7 +126,6 @@ export class ChatSession {
   messageLink(channel: string, message: Row): string | null {
     const { id, threadId, rootMessageId } = message
     const root = rootMessageId || id
-    const uuid = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i
     if (![channel, threadId, id, root].every(v => typeof v === 'string' && uuid.test(v))) return null
     try {
       const target = new URL(this.messageLinkEntry ?? '')

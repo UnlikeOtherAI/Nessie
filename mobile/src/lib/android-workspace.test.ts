@@ -28,7 +28,7 @@ test('the native agent home follows private channel membership and personal assi
   const owned = { id: 'personal-agent' }
   const agent = { id: 'agent', channelIds: [room] }
   const directory: Directory = {
-    me: {}, channels: [], agents: [{ id: 'other', channelIds: [thread] }, agent],
+    me: {}, channels: [], people: [], agents: [{ id: 'other', channelIds: [thread] }, agent],
     assistant: { channel: { id: 'personal' }, agent: owned },
   }
   assert.equal(roomAgent(directory, { id: room, type: 'dm' }), agent)
@@ -42,10 +42,16 @@ test('the native directory refuses a returned session for a different user, orga
   const identity = {
     user: { id: scope.userId }, context: { teamId: scope.teamId, organizationId: scope.organizationId },
   }
-  const api = { ...scope, get: async (path: string) => path === '/api/auth/me' ? identity : [] }
+  const people = [{ id: 'matej', displayName: 'Matěj Machač' }]
+  const api = { ...scope, get: async (path: string) => path === '/api/auth/me' ? identity : path === '/api/users' ? people : [] }
   assert.deepEqual(await readDirectory(api, 'scope changed'), {
-    me: identity, channels: [], agents: [], assistant: {},
+    me: identity, channels: [], people, agents: [], assistant: {},
   })
+  const noDirectory = { ...api, get: async (path: string) => {
+    if (path === '/api/users') throw new Error('unavailable')
+    return api.get(path)
+  } }
+  assert.deepEqual((await readDirectory(noDirectory, 'scope changed')).people, [])
   for (const stale of [
     { ...api, userId: 'other' }, { ...api, organizationId: 'other' }, { ...api, teamId: 'other' },
   ]) {

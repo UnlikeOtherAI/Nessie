@@ -2,7 +2,8 @@ import { buildChannelMessagePath } from '@nessie/schemas'
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useLocation } from 'react-router-dom'
 import { readNativeShellInfo, supportsNativeChat } from '../../lib/native-shell'
-import { readTeamContentContext, isCurrentTeamContent, subscribeTeamContent } from '../../lib/team-content-context'
+import { readTeamContentContext, isCurrentTeamContent, subscribeTeamContent, teamContentKey } from '../../lib/team-content-context'
+import { getBaseUrl } from '../../lib/api-client'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useFocusMode } from '../../providers/FocusModeProvider'
 import { teamsFromMe } from '../../lib/teams'
@@ -75,8 +76,11 @@ export function NativePhoneChat({ path, close, logout, openAccountInWeb }: {
   const open = useOpenRoute()
   const navigation = usePhoneNavigation()
   const location = useLocation()
-  const routeKey = location.key
+  const home = path === '/channels-home'
   const isRoute = location.pathname === path
+  // A sheet opened over the current route keeps its grant across changes to
+  // the underlying location. Its own close handler still owns dismissal.
+  const routeKey = !home && isRoute ? location.key : path
   const routeAddress = isRoute ? location.pathname + location.search + location.hash : undefined
   const teams = teamsFromMe(me, 'work')
   const { select } = useTeamSelect({ activeTeamId: me?.context.teamId ?? null, onDone: close ?? (() => {}) })
@@ -90,14 +94,15 @@ export function NativePhoneChat({ path, close, logout, openAccountInWeb }: {
   })
   const userId = me?.user.id, teamId = me?.context.teamId, organizationId = me?.context.organizationId
   const sendToken = useRef<((token: string) => void) | undefined>(undefined)
+  const scope = useSyncExternalStore(subscribeTeamContent, readTeamContentContext, readTeamContentContext)
   const signedIn = Boolean(token)
   useLayoutEffect(() => {
-    const scope = readTeamContentContext()
     if (!scope.key || !userId || !teamId || !organizationId || !signedIn) return
-    if (!supportsNativeChat()) return
+    if (scope.key !== teamContentKey({ apiOrigin: getBaseUrl() || window.location.origin, userId,
+      organizationId, teamId }) || !supportsNativeChat()) return
     const apiOrigin = readNativeShellInfo()?.chatApiOrigin
     const owner = crypto.randomUUID()
-    const releaseForeground = holdNativeInterfaceForeground()
+    const releaseForeground = home ? undefined : holdNativeInterfaceForeground()
     // A route can leave native chat before the account or team changes. Keep
     // one draft retirement listener for the whole team content admission.
     if (!draftScopes.has(scope.signal)) {
@@ -111,7 +116,7 @@ export function NativePhoneChat({ path, close, logout, openAccountInWeb }: {
     const retire = () => {
       if (retired) return
       retired = true
-      releaseForeground()
+      releaseForeground?.()
       post({ owner, retire: true })
     }
     const act = (e: Event) => {
@@ -124,6 +129,16 @@ export function NativePhoneChat({ path, close, logout, openAccountInWeb }: {
         if (!back || backPending) return
         backPending = back.kind === 'route'
         navigation.performBackAction(back)
+        return
+      }
+      if (home && info.id === 'present-account-web') {
+        ;(window as Window & { __nessieOpenWebAccountMenu?: () => void }).__nessieOpenWebAccountMenu?.()
+        return
+      }
+      if (home && ['present-web', 'channel-section'].includes(info.id)) {
+        if (typeof info.value === 'string' && /^\/(?!\/)/.test(info.value) && !/[\\\u0000-\u001f]/.test(info.value)) {
+          void open(info.value, { state: { interfaceChatPresenter: 'web' } })
+        }
         return
       }
       if (info.id === 'present-web' && isRoute && routeAddress) {
@@ -195,12 +210,14 @@ export function NativePhoneChat({ path, close, logout, openAccountInWeb }: {
       if (isCurrentOwner()) post({ owner, path, routeKey, generation: scope.generation, token: credential,
         userId, organizationId, teamId, apiOrigin, sections: current.current.sections,
         messageLinkEntry: new URL(currentAppFolder() + '/login', sharedBrowserOrigin() ?? window.location.origin).href,
-        teams: JSON.stringify(current.current.teams.map(({ teamId: id, label }) => ({ id, label }))) })
+        teams: JSON.stringify(current.current.teams.map(({ teamId: id, label, avatarImageUrl: image }) =>
+          ({ id, label, image }))) })
     }
     const replay = () => {
       const token = current.current.token
       if (token) sendToken.current?.(token)
     }
+    replay()
     window.addEventListener('nessie:native-chat-ready', replay)
     return () => {
       sendToken.current = undefined
@@ -209,7 +226,7 @@ export function NativePhoneChat({ path, close, logout, openAccountInWeb }: {
       scope.signal.removeEventListener('abort', retire)
       retire()
     }
-  }, [path, routeKey, isRoute, signedIn, userId, teamId, organizationId, sessionMode])
+  }, [path, routeKey, isRoute, signedIn, userId, teamId, organizationId, sessionMode, home, scope])
   useEffect(() => {
     if (token) sendToken.current?.(token)
   }, [path, routeKey, token, userId, teamId, organizationId, sessionMode, sections])

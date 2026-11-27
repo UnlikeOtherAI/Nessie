@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, typ
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useViewport } from '../../hooks/useViewport'
-import { nativeChromeSuspended, subscribeNativeChromeSuspended } from '../../navigation/full-bleed-layers'
+import { nativeChromeOverlayOwner, subscribeNativeChromeSuspended } from '../../navigation/full-bleed-layers'
 import { siteAgentRailMode, useSiteAgentDrawer, useSiteAgentRail } from '../../providers/site-agent-context'
 import { OverlayPortal } from '../overlays/OverlayPortal'
 import { useOverlay } from '../overlays/useOverlay'
@@ -17,15 +17,17 @@ const ZERO = () => 0
  * Persistent shared rail: its authenticated iframe never leaves this one portal,
  * including when pages contribute different help or the viewport changes.
  * The existing overlay owner supplies narrow-screen Back, focus and dismissal.
- * On wide layouts the same layer stays live as a non-trapping popover, so it
- * can rise above a dialog without turning the docked rail into a modal.
+ * A background rail stays below dialogs. Its explicit Help doorway may raise
+ * it over the same covering overlay, until that overlay lifetime ends.
  */
 export const SiteAgentGlobalRail = ({ children }: { children: ReactNode }) => {
   const drawer = useSiteAgentDrawer()
   const path = useLocation().pathname
   const { t } = useTranslation('common')
   const wide = useViewport().atLeast.lg
-  const coveringDocument = useSyncExternalStore(subscribeNativeChromeSuspended, nativeChromeSuspended, () => false)
+  const coveringOwner = useSyncExternalStore(subscribeNativeChromeSuspended, nativeChromeOverlayOwner, () => null)
+  const request = drawer?.overlayRequest
+  const aboveCover = coveringOwner !== null && request?.owner === coveringOwner
   const geometry = useSidePanelGeometry('nessie.assistant.width', { isPresent: false })
   const anchor = useRef<HTMLDivElement>(null)
   const [bounds, setBounds] = useState({ top: 0, left: 0, width: 0, height: 0 })
@@ -46,10 +48,17 @@ export const SiteAgentGlobalRail = ({ children }: { children: ReactNode }) => {
     })
   }
   const overlay = useOverlay({ id: 'site-agent-global-rail', kind: wide ? 'popover' : 'sheet', side: 'right',
-    // Help can be opened from a dialog's own ScreenHeader. Keep the same
-    // shared panel above that dialog so its doorway never opens behind it.
-    ownerKind: !wide || coveringDocument ? 'modal' : undefined,
+    // Only a Help request made during this exact overlay lifetime rises above it.
+    // Opening a dialog never raises an already-open background rail.
+    ownerKind: aboveCover ? 'modal' : undefined,
     label: t('helpRail.hide'), open, motionReady: !wide, onClose: close })
+  useLayoutEffect(() => {
+    // An explicit Help request above a dialog must own the next keyboard action.
+    // Releasing a newer overlay does not repeat this request or steal its restored focus.
+    if (wide && open && request?.owner && request.owner === nativeChromeOverlayOwner()) {
+      overlay.panelRef.current?.focus({ preventScroll: true })
+    }
+  }, [open, overlay.panelRef, request, wide])
   useLayoutEffect(() => {
     const element = anchor.current
     if (!element) return
@@ -78,9 +87,9 @@ export const SiteAgentGlobalRail = ({ children }: { children: ReactNode }) => {
     {enabled ? <OverlayPortal>
       <div {...overlay.scrimProps} data-nessie-assistant-panel data-nessie-site-agent-ignore
         style={{ position: 'fixed', inset: 0, ...overlay.layerStyle,
-          // A docked rail is part of the page, below its menus. Only a rail
-          // over a full-bleed surface needs the dialog-owned overlay layer.
-          ...(wide && !coveringDocument ? { zIndex: 'var(--layer-card)' } : {}),
+          // A docked rail is part of the page, below its menus. Only Help explicitly
+          // opened for the current covering overlay takes its owned layer.
+          ...(wide && !aboveCover ? { zIndex: 'var(--layer-card)' } : {}),
           display: visible ? 'block' : 'none', pointerEvents: wide || !open ? 'none' : 'auto',
           background: wide ? 'transparent' : 'var(--scrim)' }}>
         <div aria-modal={!wide && open ? true : undefined} ref={overlay.panelRef}

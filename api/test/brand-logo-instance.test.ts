@@ -205,6 +205,9 @@ test('every re-link path refuses executor and run-scoped tool images', async () 
     toolImageAttachment: { count: async ({ where }: { where: { attachmentId: string } }) =>
       where.attachmentId === 'tool-image' ? 1 : 0 },
     personalAssistantPortrait: { count: async () => 0 },
+    financeNativeArtifactOutput: { count: async () => 0 },
+    financeCashReceipt: { count: async () => 0 },
+    financeCashStatement: { count: async () => 0 },
   } as unknown as PrismaClient
   assert.equal(await isRelinkableAttachment(prisma, { id: 'executor-image',
     executorCommandId: '00000000-0000-4000-8000-0000000000c6' }), false)

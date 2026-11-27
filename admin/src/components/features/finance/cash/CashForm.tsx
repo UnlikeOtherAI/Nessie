@@ -1,0 +1,141 @@
+import { useRef, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { FinanceCashReceiptDetail, FinanceCashRow } from '@nessie/schemas/finance-cash'
+import { useFinancePageAdmission } from '../../../../facades/finance-page-read'
+import { cashReceiptPath, duplicateCashReceipt } from '../../../../facades/finance-cash/receipts'
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
+import { useApiClient } from '../../../../providers/ApiClientProvider'
+import { cashFormDefaults, cashFormModel, type CashAction, type CashValues } from '../../../../facades/finance-cash/form'
+import { cashTemplateValues } from '../../../../facades/finance-cash/template-presentation'
+import { cashCommand } from '../../../../facades/finance-cash/commands'
+import { scheduleFormContext, scheduleFormPreview, scheduleFormValues } from '../../../../facades/finance-cash/schedule-presentation'
+import { useCashLabels } from '../../../../facades/finance-cash/classification-api'
+import { cashErrorKey, submitCash } from '../../../../facades/finance-cash/api'
+import { formatNativeSummaryAmount } from '../../../../facades/finance-native-summary/presentation'
+import { Input, Select, Textarea } from '../../../shared/FormControls'
+import { FormField } from '../../../shared/FormField'
+import { Section } from '../../../shared/PageBody'
+import { CashRecordPicker } from './CashRecordPicker'
+
+export function CashForm({ action, selection, receipt, template, preferredCurrency, visible = true, suspended, canUse,
+  onSaved, onCancel, onConflict }: {
+  action: CashAction; selection?: FinanceCashRow; receipt?: FinanceCashReceiptDetail
+  preferredCurrency: string | null
+  template?: FinanceCashRow; visible?: boolean; suspended?: boolean; canUse: () => boolean
+  onSaved: (resultId: string) => void; onCancel: () => void
+  onConflict?: () => void
+}) {
+  const { t, i18n } = useTranslation('finance')
+  const { t: common } = useTranslation('common')
+  const api = useApiClient()
+  const scope = useFinancePageAdmission()
+  const open = useOpenRoute()
+  const fixedAccount = action === 'entry' || action === 'transfer' ? selection : undefined
+  const defaults = template ?? (action === 'editTemplate' ? selection : undefined)
+  const templateEditor = action === 'createTemplate' || action === 'editTemplate'
+  const labels = useCashLabels(templateEditor || Boolean(template))
+  const categories = labels.data?.labels.filter(label => label.group === 'category' && !label.archived)
+    .map(label => ({ id: label.id, label: label.name }))
+  const initialAccount = defaults?.accountId
+    ? { id: defaults.accountId, title: defaults.account ?? '', currency: defaults.currency } : fixedAccount
+  const [account, setAccount] = useState<FinanceCashRow | undefined>(initialAccount)
+  const [destination, setDestination] = useState<FinanceCashRow | undefined>(defaults?.destinationId
+    ? { id: defaults.destinationId, title: defaults.transferAccount ?? '', currency: defaults.destinationCurrency } : undefined)
+  const [supplier, setSupplier] = useState<FinanceCashRow | undefined>(defaults?.template?.supplierId
+    ? { id: defaults.template.supplierId, title: defaults.template.supplier ?? '' } : undefined)
+  const [values, setValues] = useState<CashValues>(() => {
+    const initial = cashFormDefaults(action, preferredCurrency, receipt)
+    return { ...initial, templateKind: 'expense', date: action === 'reverseEntry' && selection?.date && selection.date > initial.date
+      ? selection.date : initial.date, account: fixedAccount?.id ?? '', name: action === 'renameAccount' ? selection?.title ?? '' : '',
+      ...scheduleFormValues(action, selection),
+      ...cashTemplateValues(defaults) }
+  })
+  const [file, setFile] = useState<File>()
+  const [error, setError] = useState('')
+  const [duplicate, setDuplicate] = useState<string>()
+  const [busy, setBusy] = useState(false)
+  const pending = useRef(false)
+  const model = cashFormModel(action, values, t, selection, receipt, {
+    sourceCurrency: account?.currency ?? selection?.currency,
+    destinationCurrency: destination?.currency ?? selection?.destinationCurrency,
+    categories, fromTemplate: Boolean(template),
+  })
+  const context = scheduleFormContext(action, i18n.language, t, selection)
+  const preview = scheduleFormPreview(action, values, i18n.language, t, selection)
+  const change = (key: string, value: string) => {
+    setValues(v => ({ ...v, [key]: value }))
+    setError('')
+    setDuplicate(undefined)
+  }
+  const submit = async (event: FormEvent) => {
+    event.preventDefault()
+    if (pending.current || !canUse()) return
+    pending.current = true; setBusy(true); setError('')
+    try {
+      const command = await cashCommand(action, values, selection, file, receipt)
+      onSaved((await submitCash(api, command, canUse)).resultId)
+    } catch (e) {
+      const problem = cashErrorKey(e)
+      setDuplicate(canUse() ? duplicateCashReceipt(e, scope) : undefined)
+      if (problem === 'conflict' || problem === 'matchedReceipt') onConflict?.()
+      setError(problem)
+    }
+    finally { pending.current = false; setBusy(false) }
+  }
+  if (!visible || suspended) return null
+  let description = context?.caption || model.context
+  if (action === 'voidReceipt') description = t(receipt?.movement ? 'cash.voidPostedHelp' : 'cash.voidDraftHelp')
+  if (action === 'postReceipt' && receipt) {
+    const amount = formatNativeSummaryAmount(receipt.money.amount, i18n.language) + ' ' + receipt.money.currency
+    description = t('cash.postReceiptHelp', { amount })
+  }
+  const option = (row?: FinanceCashRow) => row ? { id: row.id, label: row.title } : undefined
+  const receiptSupplier = receipt?.supplierId && receipt.supplier
+    ? { id: receipt.supplierId, label: receipt.supplier } : undefined
+  return <Section title={model.title} description={description}>
+    {model.notice ? <p>{model.notice}</p> : null}
+    <form onSubmit={e => { void submit(e) }} data-nessie-private>
+      <fieldset disabled={busy} className="grid min-w-0 gap-4">
+        {model.fields.map(f => f.control === 'record' ? <CashRecordPicker key={f.id === 'destination' ? f.id + (account?.id ?? '') : f.id} field={f}
+          accountId={f.id === 'entry' ? selection?.accountId : undefined}
+          currency={action === 'postReceipt' ? receipt?.money.currency : undefined}
+          selectedOption={f.id === 'supplier' ? receiptSupplier ?? option(supplier)
+            : f.id === 'account' ? option(account) : f.id === 'destination' ? option(destination) : undefined}
+          excludeId={f.id === 'destination' ? account?.id : undefined} disabled={f.id === 'destination' && !account}
+          onChange={(value, row) => {
+            if (f.id === 'account') {
+              setAccount(row); setDestination(undefined); change('destination', ''); change('receivedAmount', '')
+            }
+            if (f.id === 'destination') { setDestination(row); change('receivedAmount', '') }
+            if (f.id === 'supplier') setSupplier(row)
+            change(f.id, value)
+          }} /> :
+          <FormField key={f.id} label={f.label} help={f.hint} required={f.required}>
+            {f.control === 'choice' ? <Select value={f.value} required={f.required} onChange={e => change(f.id, e.target.value)}>
+              <option value="">{t('cash.choose')}</option>{f.options.map(o => <option value={o.id} key={o.id}>{o.label}</option>)}
+            </Select> : f.control === 'attachment' ? <Input type="file" accept="application/pdf,image/jpeg,image/png" required
+              onChange={e => { setFile(e.target.files?.[0]); setDuplicate(undefined); setError('') }} /> : f.control === 'statement' ?
+              <Textarea rows={6} value={f.value} required onChange={e => change(f.id, e.target.value)} /> :
+              <Input type={f.control === 'calendar' ? 'date' : f.control === 'integer' ? 'number' : 'text'}
+                inputMode={f.control === 'decimal' ? 'decimal' : undefined} required={f.required} value={f.value}
+                min={f.control === 'integer' ? 1 : action === 'reverseEntry' && f.id === 'date' ? selection?.date
+                  : action === 'voidReceipt' && f.id === 'date' ? receipt?.movement?.date : undefined} onChange={e => change(f.id, e.target.value)} />}
+          </FormField>)}
+        {context?.help ? <p>{context.help}</p> : null}
+        {preview ? <div><strong>{preview.title}</strong>
+          {preview.facts.map(f => <p key={f.label}>{f.value} · {f.label}</p>)}</div> : null}
+        {labels.isError && model.fields.some(field => field.id === 'category') ?
+          <p role="alert">{t('cash.' + cashErrorKey(labels.error))}</p> : null}
+        {error ? <p role="alert">{t('cash.' + error)}</p> : null}
+        <div className="flex flex-wrap gap-2">
+          {error === 'duplicateReceipt' && duplicate ? <button type="button" className="admin-button admin-button-secondary"
+            onClick={() => { if (canUse()) { onCancel(); void open(cashReceiptPath(duplicate)) } }}>
+            {t('cash.receiptLines.openKept')}
+          </button> : null}
+          <button type="submit" className="admin-button admin-button-primary" disabled={!canUse()}>{model.submitLabel}</button>
+          <button type="button" className="admin-button admin-button-secondary" onClick={onCancel}>{common('cancel')}</button>
+        </div>
+      </fieldset>
+    </form>
+  </Section>
+}

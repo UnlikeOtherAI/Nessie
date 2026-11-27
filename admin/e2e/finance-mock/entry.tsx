@@ -21,7 +21,7 @@ import { TeamOpeningProvider } from '../../src/layouts/admin-shell/TeamOpeningPr
 import { CommsSidebarNav } from '../../src/layouts/admin-shell/CommsSidebarNav'
 import { FinanceSidebarNav } from '../../src/layouts/admin-shell/FinanceSidebarNav'
 import { PhoneContextualRoot } from '../../src/layouts/admin-shell/PhoneContextualRoot'
-import { FinancePage } from '../../src/pages/FinancePage'
+import { FinancePreviewPage as FinancePage } from '../../src/pages/FinancePreviewPage'
 import { ScreenHeader } from '../../src/components/shared/ScreenHeader'
 import { useViewport } from '../../src/hooks/useViewport'
 import { initializeLocalization } from '../../src/i18n/i18n'

@@ -37,6 +37,8 @@ export type ExecutionDependencies = {
   personDisplays?: import('@nessie/team-admin').LivePersonDisplayResolver
   /** Attempt-owned closure, never persisted or supplied by a job payload. */
   assertHumanAuthority?: () => Promise<unknown>
+  /** API-owned native adapter; absent keeps native tools unavailable. Never serialized. */
+  financeNativeAgent?: import('@nessie/runtime/finance-native-agent').FinanceNativeAgentAdapter
   clientsIdentityOperation?: (request: CommsContactAgentRequest) => Promise<unknown>
   personalInferenceConfig?: import('@nessie/config').NessieConfig
   /** Dedicated deployment ring for every durable secret a builtin reads or writes. */

@@ -12,6 +12,7 @@
       "W menu wiadomości skopiuj link, aby otworzyć ją w rozmowie odpowiedniego zespołu, lub oznacz ją u siebie jako nieprzeczytaną.",
       "Otwórz <strong>Nieprzeczytane wiadomości</strong> w widoku <strong>Kanały</strong>, aby zobaczyć wiadomości uwzględnione w liczniku na karcie. Liczą się tylko nieprzeczytane wiadomości z kanałów, do których należysz. Za każdym razem, gdy dołączasz do kanału, licznik nieprzeczytanych wiadomości zaczyna od zera.",
       "W widoku <strong>Kanały</strong> każda zwinięta sekcja wyświetla łączną liczbę znajdujących się w niej nieprzeczytanych pozycji.",
+      "Na iPhonie otwórz <strong>Kanały</strong> i stuknij pływający przycisk <strong>+</strong> nad dolnymi kartami. Wybierz <strong>Wiadomość</strong>, <strong>Projekt</strong>, <strong>Kanał</strong> lub <strong>Agent</strong>. Opcja <strong>Zadanie</strong> pojawia się, jeśli masz projekt, w którym możesz tworzyć zadania.",
       "W aplikacji mobilnej stuknij <strong>Więcej</strong> na dolnym pasku nawigacji. Przycisk plusa pozostaje ukryty, dopóki menu jest otwarte.",
       "<strong>Osobisty asystent</strong> w lewym menu to rozmowa z twoim asystentem. Poproś asystenta, aby wyszukał kogoś na aktualnej liście członków zespołu.",
       "Każdy agent, z którym rozmawiasz, ma swoje rozmowy pod nazwą w menu. <strong>Nowa rozmowa</strong> rozpoczyna kolejną.",
@@ -46,6 +47,7 @@
     ]
   },
   "mentionTeammate": {
+    "openChat": "Kliknij lub stuknij wyróżnioną @nazwę członka zespołu w kanale, aby otworzyć z nim bezpośrednią rozmowę.",
     "title": "Wspomnij osobę z zespołu, która nie należy do kanału",
     "intro": "W poście na kanale lub odpowiedzi w wątku wpisz @, wybierz osobę i naciśnij Wyślij. Jeśli nie należy do kanału, Nessie pokaże kartę widoczną tylko dla Ciebie, także na kanale publicznym. Każda opcja publikuje pierwotną wiadomość tam, gdzie została napisana.",
     "choices": [

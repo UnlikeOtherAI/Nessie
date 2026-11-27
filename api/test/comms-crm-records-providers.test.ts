@@ -147,7 +147,7 @@ test('DeepCRM refuses a foreign object with the same id and missing business sch
     protectedFields: [],
     call: async () => ({ content: [], isError: true, structuredContent: { code: 'UNKNOWN_OBJECT_TYPE' } }),
   })
-  await assert.rejects(missing.schema(), /CRM_SCHEMA_UNAVAILABLE/)
+  await assert.rejects(missing.schema(), { status: 404, code: 'CRM_RECORD_NOT_FOUND' })
 })
 
 test('DeepCRM preserves structured names by the live field type and preserves other structured values', async () => {
@@ -214,7 +214,7 @@ test('DeepCRM directory search uses the cursor query contract at the full page l
   assert.deepEqual(args, {
     object_type: 'company',
     record_state: 'active',
-    filter: { text: 'Harbour' },
+    filter: { attribute: 'name', op: 'contains', value: 'Harbour' },
     cursor: 'after-page',
     limit: 100,
   })
@@ -493,4 +493,32 @@ test('delete and restore retain native refusal, relationship restriction, confli
   await assert.rejects(provider.delete('record-1', '4'))
   await assert.rejects(provider.restore('record-1'))
   assert.equal(calls, 2, 'unknown responses never replay mutations')
+})
+
+test('native schema refusal preserves canonical denied, missing and upstream error classes', async () => {
+  for (const [nativeCode, status, code] of [
+    ['POLICY_DENIED', 403, 'CRM_UNAUTHORIZED'],
+    ['ACCESS_DENIED', 403, 'CRM_UNAUTHORIZED'],
+    ['ROLE_REQUIRED', 403, 'CRM_UNAUTHORIZED'],
+    ['UNKNOWN_OBJECT_TYPE', 404, 'CRM_RECORD_NOT_FOUND'],
+    ['INTERNAL_ERROR', 502, 'CRM_UPSTREAM_ERROR'],
+  ] as const) {
+    const provider = createDeepCrmRecordProvider({ objectType: 'company', protectedFields: [],
+      call: async () => ({ content: [], isError: true, structuredContent: { code: nativeCode } }) })
+    await assert.rejects(provider.schema(), { status, code })
+  }
+})
+
+
+test('a primary-redacted native record uses only its permitted ID as the derived display label', async () => {
+  const raw = { ...record(), display_name: 'Hidden primary name',
+    data: { ...record().data, name: 'Hidden primary name' }, redacted_attributes: ['name', 'secret'] }
+  const provider = createDeepCrmRecordProvider({ objectType: 'company', protectedFields: [],
+    call: async tool => tool === 'crm_schema_get' ? ok(schema())
+      : tool === 'crm_records_query' ? ok({ records: [raw], next_cursor: null }) : ok({ record: raw }) })
+  const listed = await provider.list({ limit: 25 })
+  const selected = await provider.get(raw.id)
+  assert.equal(listed.records[0]?.displayName, raw.id)
+  assert.equal(selected.displayName, raw.id)
+  assert.equal(JSON.stringify([listed, selected]).includes('Hidden primary name'), false)
 })

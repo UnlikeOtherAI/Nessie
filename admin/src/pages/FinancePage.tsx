@@ -1,43 +1,94 @@
-import { withInvoiceRoute } from '../components/features/finance/invoice-identity'
-import { useParams, useSearchParams } from 'react-router-dom'
-import { FinanceMockScreen } from '../components/features/finance/FinanceMockScreen'
-import { useFinanceMock } from '../components/features/finance/mock-store'
-import navigation from '../components/features/finance/data/navigation.json'
-import { resolveFinanceDestination } from '../components/features/finance/finance-transition'
-import { withReceiptRoute } from '../components/features/finance/receipt-route'
-import { withRetailRoute } from '../components/features/finance/retail-route'
+import { z } from 'zod'
+import { FinanceCashAreaSchema } from '@nessie/schemas/finance-cash'
+import { BankWorkspace } from '../components/features/finance/bank/BankWorkspace'
+import { CashWorkspace } from '../components/features/finance/cash/CashWorkspace'
+import { CashTemplates } from '../components/features/finance/cash/CashTemplates'
+import { CashSchedules } from '../components/features/finance/cash/CashSchedules'
+import { ConnectedFinanceNativeProvider } from '../components/features/finance/native-summary/ConnectedFinanceNativeProvider'
+import { FinanceDraftInventory } from '../components/features/finance/drafts/FinanceDraftInventory'
+import { FinanceDraftEditor } from '../components/features/finance/drafts/FinanceDraftEditor'
+import { useFinanceDraftCapabilities } from '../facades/finance-drafts/reads'
+import { useLocation, useParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { FinancePreviewPage } from './FinancePreviewPage'
+import { FinanceHelpLayout } from '../components/features/finance/FinanceHelpLayout'
+import { FinanceLiveClients } from '../components/features/finance/live/FinanceLiveClients'
+import { ClientFinanceContext } from '../components/features/finance/live/ClientFinanceContext'
+import { FinanceClientState } from '../components/features/finance/live/FinanceClientState'
+import { useFinanceClientAdmission } from '../facades/finance-clients/hooks'
+import { financeRouteReference } from '../facades/finance-clients/model'
+import { ScreenHeader } from '../components/shared/ScreenHeader'
+import { PageBody } from '../components/shared/PageBody'
+import { FinanceNativeHome } from '../components/features/finance/native-summary/FinanceNativeHome'
+import { FinanceNativeRoute } from '../components/features/finance/native-summary/FinanceNativeRoute'
+import { FinanceNativeIssueDoorway } from '../components/features/finance/native-summary/FinanceNativeIssueDoorway'
+import { Icon } from '../components/primitives/icons'
+import { useOpenRoute } from '../navigation/useOpenRoute'
 
-export const FinancePage = ({ allowCatalog = false }: { allowCatalog?: boolean }) => {
-  const { screen } = useParams<{ screen: string }>()
-  const [params] = useSearchParams()
-  const readNumber = (key: string): number | undefined => {
-    const value = Number(params.get(key))
-    return Number.isInteger(value) && value > 0 && value <= 1000000 ? value : undefined
-  }
-  const requestedPage = readNumber('page')
-  const requestedSize = readNumber('limit')
-  const stored = useFinanceMock()
-  const invoiceId = params.get('invoice') ?? undefined
-  const receiptId = params.get('receipt') ?? undefined
-  const sourceId = params.get('source') ?? undefined
-  const sourcePage = readNumber('sourcePage')
-  const movementId = params.get('movement') ?? undefined, scheduleId = params.get('schedule') ?? undefined
-  const reportSourceId = params.get('reportSource') ?? undefined
-  const retailAccountId = params.get('retailAccount') ?? undefined
-  const retailReceiptId = params.get('retailReceipt') ?? undefined
-  const snapshot = withRetailRoute(withReceiptRoute(withInvoiceRoute(stored, invoiceId), receiptId, movementId,
-    scheduleId, sourceId, sourcePage === undefined ? undefined : sourcePage - 1),
-    retailAccountId, retailReceiptId)
-  const { menuScreen } = snapshot
-  const home = (navigation.destinations as Record<string, Record<string, string>>)[menuScreen]?.overview ?? 'overview'
-  const target = screen ?? home
-  const catalog = target.startsWith('review_') && target !== 'review_queue'
-  const screenId = catalog && !allowCatalog ? 'not_found' : resolveFinanceDestination(target, snapshot)
-  return <FinanceMockScreen screenId={screenId} invoiceId={invoiceId} receiptId={receiptId}
-    reportSourceId={reportSourceId}
-    sourceId={sourceId} sourcePage={sourcePage === undefined ? undefined : sourcePage - 1}
-    retailAccountId={retailAccountId} retailReceiptId={retailReceiptId}
-    movementId={movementId} scheduleId={scheduleId}
-    page={requestedPage ? requestedPage - 1 : undefined}
-    pageSize={requestedSize ? Math.min(requestedSize, 100) : undefined} />
+const FinancePageContent = () => {
+  const params = useParams()
+  const { pathname } = useLocation()
+  const { t } = useTranslation('finance')
+  const admission = useFinanceClientAdmission()
+  const open = useOpenRoute()
+  const drafts = useFinanceDraftCapabilities(pathname === '/finance/live/drafts')
+  if (pathname === '/finance' || pathname === '/finance/live') return <FinanceNativeHome />
+  const cash = FinanceCashAreaSchema.safeParse(params.cashArea)
+  if (cash.success && cash.data === 'templates') return <CashTemplates
+    key={admission.identity + (params.cashRecordId ?? '')} recordId={params.cashRecordId} />
+  if (cash.success && cash.data === 'schedules') return <CashSchedules
+    key={admission.identity + (params.cashRecordId ?? '')} recordId={params.cashRecordId} />
+  if (cash.success && cash.data === 'reconciliation') return <FinanceHelpLayout screenId="bank-reconciliation"
+    help={<p>{t('bank.help')}</p>}>
+    <BankWorkspace key={admission.identity} recordId={params.cashRecordId} />
+  </FinanceHelpLayout>
+  if (cash.success) return <CashWorkspace key={JSON.stringify([admission.identity, cash.data, params.cashRecordId])}
+    area={cash.data} recordId={params.cashRecordId} />
+  const nativeDocuments = /^\/finance\/live\/(?:invoices|credits)(?:\/preparations(?:\/[^/]+)?|\/[^/]+)?$/
+  if (nativeDocuments.test(pathname) || /^\/finance\/live\/(?:issuer|settlements(?:\/[^/]+)?)$/.test(pathname))
+    return <FinanceNativeRoute />
+  const draftInventory = pathname === '/finance/live/drafts'
+  const draftDetail = pathname.startsWith('/finance/live/drafts/') && pathname.split('/').length === 5
+  const inventoryHelp = drafts.data?.actions.create && drafts.data?.actions.edit
+    ? 'drafts.inventoryHelp' : 'drafts.inventoryHelpReadOnly'
+  if (draftInventory || draftDetail) return <FinanceHelpLayout screenId="drafts"
+    help={<p>{t(draftInventory ? inventoryHelp : 'drafts.help')}</p>}>
+    {draftInventory ? <FinanceDraftInventory key={admission.identity} />
+      : z.string().uuid().safeParse(params.draftId).success ? <FinanceDraftEditor
+        key={admission.identity + params.draftId} id={params.draftId!}
+        renderIssueAction={record => <FinanceNativeIssueDoorway draftId={record.id} />} />
+        : <><ScreenHeader title={t('drafts.editorTitle')} onBack={() => { void open('/finance/live/drafts') }} />
+          <PageBody><FinanceClientState state="invalid_route" /></PageBody></>}
+  </FinanceHelpLayout>
+  const picker = pathname === '/finance/live/clients'
+  const reference = financeRouteReference(params, admission.organizationId, admission.teamId)
+  const exact = pathname.startsWith('/finance/live/clients/') && pathname.split('/').length === 9
+  return <FinanceHelpLayout screenId="live-clients" help={<p>{t('live.help')}</p>}>
+    <div className="flex h-full min-h-0 min-w-0 flex-col" data-finance-live={picker ? 'picker' : 'context'}>
+      <ScreenHeader title={t(picker ? 'live.chooseClient' : 'live.clientFinance')}
+        leading={<Icon name="credits" size="lg" />}
+        onBack={() => { void open(picker ? '/finance' : '/finance/live/clients') }} />
+      <PageBody className="[overflow-wrap:anywhere]">
+        {!admission.enabled ? <p role="status">{t('live.unavailable')}</p> : picker ? <FinanceLiveClients key={admission.identity} />
+          : exact && reference ? <ClientFinanceContext key={JSON.stringify([admission.identity, reference])}
+            reference={reference} /> : <FinanceClientState state="invalid_route" />}
+      </PageBody>
+    </div>
+  </FinanceHelpLayout>
+}
+
+export const FinancePage = () => {
+  const { pathname } = useLocation()
+  const { t: summary } = useTranslation('financeNativeSummary')
+  const open = useOpenRoute()
+  const live = pathname === '/finance' || pathname === '/finance/live' || pathname.startsWith('/finance/live/')
+  return live ? <ConnectedFinanceNativeProvider><FinancePageContent /></ConnectedFinanceNativeProvider> : <div className="flex h-full min-h-0 flex-col">
+    <aside className="flex items-center justify-between gap-3 border-b border-[color:var(--border)] px-4 py-2 text-sm">
+      <span>{summary('demo')}</span>
+      <button type="button" className="admin-button admin-button-secondary" onClick={() => { void open('/finance') }}>
+        {summary('returnToFinance')}
+      </button>
+    </aside>
+    <div className="min-h-0 flex-1"><FinancePreviewPage /></div>
+  </div>
 }

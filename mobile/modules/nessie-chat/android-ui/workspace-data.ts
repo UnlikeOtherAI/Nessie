@@ -42,13 +42,16 @@ export function workspaceLocation(path: string): WorkspaceLocation {
   return { kind: 'web' }
 }
 
-export type Directory = { me: ChatRecord; channels: ChatRecord[]; agents: ChatRecord[]; assistant: ChatRecord }
+export type Directory = {
+  me: ChatRecord; channels: ChatRecord[]; agents: ChatRecord[]; people: ChatRecord[]; assistant: ChatRecord
+}
 
 export async function readDirectory(
   api: Pick<ChatSession, 'get' | 'userId' | 'teamId' | 'organizationId'>, problemLabel: string,
 ): Promise<Directory> {
-  const [identity, channels, agents, personal] = await Promise.all([
+  const [identity, channels, agents, personal, people] = await Promise.all([
     api.get('/api/auth/me'), api.get('/api/channels'), api.get('/api/agents'), api.get('/api/personal-assistant'),
+    api.get('/api/users').catch(() => []),
   ])
   const me = record(identity)
   const context = record(me.context)
@@ -58,7 +61,7 @@ export async function readDirectory(
   const agent = record(assistant.agent)
   const roster = records(agents)
   return {
-    me, channels: records(channels), assistant,
+    me, channels: records(channels), assistant, people: records(people),
     agents: agent.id && !roster.some(item => item.id === agent.id) ? [...roster, agent] : roster,
   }
 }

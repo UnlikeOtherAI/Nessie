@@ -2,7 +2,7 @@
   "intro": "Lorsqu’un agent utilise un navigateur — pour réserver, commander, publier ou rechercher quelque chose sur un site web —, vous pouvez suivre chaque étape depuis la conversation, garder le navigateur dans une fenêtre à part pendant que vous faites autre chose, et reprendre la main à tout moment. L’agent attend pendant que vous avez le contrôle, et poursuit lorsque vous le lui rendez.",
   "desktop": {
     "title": "Utiliser Kelpie sur votre ordinateur",
-    "text": "Laissez Nessie ouverte sur votre Mac ou PC Windows et restez connecté. Quand vous demandez à un agent de naviguer sur cet ordinateur, Kelpie s’ouvre dans une fenêtre de Nessie. Depuis votre téléphone, indiquez le nom de l’ordinateur dans votre message ou sélectionnez-le dans la liste des navigateurs de la conversation. Sur Mac, vous pouvez aussi choisir Fenêtre → Ouvrir le navigateur. Kelpie utilise le compte UnlikeOtherAI avec lequel vous avez ouvert votre session Nessie."
+    "text": "Laissez Nessie ouverte sur votre Mac ou PC Windows et restez connecté. Quand vous demandez à un agent de naviguer sur cet ordinateur, Kelpie s’ouvre dans une fenêtre de Nessie. Depuis votre téléphone, indiquez le nom de l’ordinateur dans votre message ou sélectionnez-le dans la liste des navigateurs de la conversation. Sur Mac, vous pouvez aussi choisir Fenêtre → Ouvrir le navigateur. Kelpie utilise le compte UnlikeOtherAI avec lequel vous avez ouvert votre session Nessie. Dans le menu du compte de l’application de bureau, « Ouvrir le navigateur sur cet appareil » se trouve à côté de « Dictée ». Sur Mac, ces deux commandes figurent aussi sous Nessie → Outils."
   },
   "where": {
     "title": "Où le trouver",
