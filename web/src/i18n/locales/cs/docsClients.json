@@ -339,5 +339,11 @@
       "V části Klienti otevřete <strong>Doručené</strong> › <strong>Účty</strong>. Své osobní kanály najdete vedle týmových kanálů, označené <strong>Jen vy</strong>. Pro správu otevřete nabídku osobní schránky a zvolte <strong>Otevřít nastavení schránky</strong>.",
       "V nastavení schránky můžete povolit přístup konkrétnímu agentovi, převést vlastnictví na jinou osobu, nebo schránku sdílet s týmem; viz <share>Sdílení kanálu s týmem</share>. Nový vlastník schránky Gmail se musí přihlásit."
     ]
+  },
+  "financeGeneralLedger": {
+    "title": "Hlavní kniha",
+    "text": [
+      "Otevřete <strong>Finance › Hlavní kniha</strong> a vyberte měnu a první účetní den. Přidejte účty a k tomuto dni zaúčtujte počáteční zůstatky. Před zaúčtováním zkontrolujte uložené doklady a kurzy. Po kontrole období uzavřete a případný opravný zápis zaúčtujte do otevřeného období."
+    ]
   }
 }

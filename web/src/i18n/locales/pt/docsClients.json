@@ -339,5 +339,11 @@
       "Em Clientes, abra <strong>Caixa de entrada</strong> › <strong>Contas</strong>. As suas caixas de correio pessoais aparecem junto aos canais da equipa, marcadas com <strong>Só você</strong>. Abra o menu de uma caixa de correio pessoal e escolha <strong>Abrir definições da caixa de correio</strong> para a gerir.",
       "Nas definições da caixa de correio pode dar acesso a um agente específico, transferir a propriedade para outra pessoa ou partilhar a caixa com a equipa; veja <share>Partilhar um canal com a sua equipa</share>. O novo titular de uma conta Gmail tem de iniciar sessão."
     ]
+  },
+  "financeGeneralLedger": {
+    "title": "Razão geral",
+    "text": [
+      "Abra <strong>Finance › General ledger</strong> e escolha a moeda e a data inicial. Adicione as contas e contabilize os saldos de abertura nessa data. Reveja os registos e as taxas de câmbio antes de contabilizar, estorne os lançamentos quando necessário e feche o período revisto."
+    ]
   }
 }

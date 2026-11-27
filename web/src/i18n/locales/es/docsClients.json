@@ -339,5 +339,11 @@
       "En <strong>Bandeja de entrada</strong> › <strong>Cuentas</strong>, tus canales personales aparecen junto a los canales del equipo, marcados con <strong>Solo tú</strong>. Abre el menú de un buzón personal y elige <strong>Abrir ajustes del buzón</strong> para gestionarlo.",
       "En los ajustes del buzón puedes dar acceso a un agente concreto, transferir la titularidad a otra persona o compartir el buzón con tu equipo; consulta <share>Compartir un canal con tu equipo</share>. El nuevo titular de Gmail debe iniciar sesión."
     ]
+  },
+  "financeGeneralLedger": {
+    "title": "Libro mayor",
+    "text": [
+      "Abre <strong>Finanzas › Libro mayor</strong> y elige la moneda y la primera fecha contable. Añade las cuentas y contabiliza los saldos iniciales en esa fecha. Revisa los registros y los tipos de cambio antes de contabilizar. Tras la revisión, cierra el período y registra cualquier reversión en un período abierto."
+    ]
   }
 }

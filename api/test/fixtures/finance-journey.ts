@@ -22,6 +22,7 @@ import { registerTaskAttachmentRoutes } from '../../src/routes/task-attachments.
 import { linkTaskAttachments } from '../../src/services/task-attachments.js'
 import { taskActorFromContext } from '../../src/services/task-labels.js'
 import { registerFinanceCashRoutes } from '../../src/routes/finance-cash.js'
+import { registerGeneralLedgerRoutes } from '../../src/routes/finance-general-ledger.js'
 import { registerFinanceClientRoutes } from '../../src/routes/finance-clients.js'
 import { registerFinanceDraftRoutes } from '../../src/routes/finance-drafts.js'
 import { financeReviewedFor } from '../../src/routes/finance-native-composition.js'
@@ -99,6 +100,7 @@ const openFinanceJourney = async () => {
     const finance = financeReviewedFor(f.serviceDeps, fileService, mailbox.mail)
     registerFinanceNativeRoutes(app, deps, { reviewed: () => finance, delivery: () => finance.delivery })
     registerFinanceCashRoutes(app, deps)
+    registerGeneralLedgerRoutes(app, deps)
     registerTaskRoutes(app, deps)
     registerTaskAttachmentRoutes(app, deps)
 

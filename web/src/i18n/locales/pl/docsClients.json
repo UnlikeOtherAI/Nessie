@@ -339,5 +339,11 @@
       "W sekcji Klienci otwórz <strong>Skrzynka odbiorcza</strong> › <strong>Konta</strong>. Twoje osobiste skrzynki pojawiają się obok kanałów zespołu, oznaczone jako <strong>Tylko ty</strong>. Otwórz menu skrzynki i wybierz <strong>Otwórz ustawienia skrzynki</strong>, aby nią zarządzać.",
       "W ustawieniach skrzynki możesz zezwolić wybranemu agentowi na dostęp, przekazać własność innej osobie lub udostępnić skrzynkę zespołowi; zobacz <share>Udostępnij kanał swojemu zespołowi</share>. Nowy właściciel konta Gmail musi się zalogować."
     ]
+  },
+  "financeGeneralLedger": {
+    "title": "Księga główna",
+    "text": [
+      "Otwórz <strong>Finance › General ledger</strong> i wybierz walutę oraz datę rozpoczęcia. Dodaj konta i zaksięguj salda otwarcia na ten dzień. Przed księgowaniem sprawdź zapisane dokumenty i kursy walut, w razie potrzeby odwróć zapisy i zamknij sprawdzony okres."
+    ]
   }
 }

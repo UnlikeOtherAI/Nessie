@@ -22,17 +22,21 @@ import { PageBody } from '../components/shared/PageBody'
 import { FinanceNativeHome } from '../components/features/finance/native-summary/FinanceNativeHome'
 import { FinanceNativeRoute } from '../components/features/finance/native-summary/FinanceNativeRoute'
 import { FinanceNativeIssueDoorway } from '../components/features/finance/native-summary/FinanceNativeIssueDoorway'
+import { GeneralLedgerWorkspace } from '../components/features/finance/general-ledger/GeneralLedgerWorkspace'
+import { generalLedgerPath } from '../facades/finance-general-ledger'
 import { Icon } from '../components/primitives/icons'
 import { useOpenRoute } from '../navigation/useOpenRoute'
 
 const FinancePageContent = () => {
   const params = useParams()
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   const { t } = useTranslation('finance')
   const admission = useFinanceClientAdmission()
   const open = useOpenRoute()
   const drafts = useFinanceDraftCapabilities(pathname === '/finance/live/drafts')
   if (pathname === '/finance' || pathname === '/finance/live') return <FinanceNativeHome />
+  if (pathname === generalLedgerPath || pathname.startsWith(generalLedgerPath + '/'))
+    return <GeneralLedgerWorkspace key={admission.identity + pathname + (pathname.endsWith('/sources') ? search : '')} />
   const cash = FinanceCashAreaSchema.safeParse(params.cashArea)
   if (cash.success && cash.data === 'templates') return <CashTemplates
     key={admission.identity + (params.cashRecordId ?? '')} recordId={params.cashRecordId} />

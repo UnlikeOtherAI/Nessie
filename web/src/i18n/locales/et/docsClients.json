@@ -339,5 +339,11 @@
       "Jaotises <strong>Postkast</strong> › <strong>Kontod</strong> on sinu isiklikud kanalid meeskonna kanalite kõrval, märgitud sõnadega <strong>Ainult sina</strong>. Ava isikliku postkasti menüü ja vali <strong>Ava postkasti seaded</strong>, et seda hallata.",
       "Postkasti seadetes saad anda kindlale agendile juurdepääsu, anda üle omandiõiguse teisele inimesele või jagada postkasti oma meeskonnaga; vaata <share>Kanali jagamine oma meeskonnaga</share>. Gmaili uus omanik peab sisse logima."
     ]
+  },
+  "financeGeneralLedger": {
+    "title": "Pearaamat",
+    "text": [
+      "Ava <strong>Finance › General ledger</strong> ning vali valuuta ja alguskuupäev. Lisa kontod ning kirjenda algsaldod selle kuupäevaga. Vaata salvestatud kanded ja vahetuskursid enne kirjendamist üle, vajadusel tühista kanne vastukandega ja sulge kontrollitud periood."
+    ]
   }
 }

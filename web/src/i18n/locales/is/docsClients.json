@@ -339,5 +339,11 @@
       "Undir <strong>Pósthólf</strong> › <strong>Reikningar</strong> birtast persónulegu rásirnar þínar við hlið teymisrása, merktar <strong>Aðeins þú</strong>. Opnaðu valmynd persónulegs pósthólfs og veldu <strong>Opna stillingar pósthólfs</strong> til að sýsla við það.",
       "Í stillingum pósthólfsins geturðu veitt tilteknum umboðsmanni aðgang, flutt eignarhald til annars manns eða deilt pósthólfinu með teyminu; sjá <share>Deila rás með teyminu þínu</share>. Nýr eigandi Gmail þarf að skrá sig inn."
     ]
+  },
+  "financeGeneralLedger": {
+    "title": "Fjárhagsbók",
+    "text": [
+      "Opnaðu <strong>Finance › General ledger</strong> og veldu gjaldmiðil og upphafsdag. Bættu við reikningum og bókaðu upphafsstöðu á þeim degi. Yfirfarðu færslur og gengi fyrir bókun, bakfærðu eftir þörfum og lokaðu yfirförnu tímabili."
+    ]
   }
 }

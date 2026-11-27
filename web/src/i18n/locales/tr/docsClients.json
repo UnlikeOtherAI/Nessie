@@ -339,5 +339,11 @@
       "<strong>Gelen kutusu</strong> › <strong>Hesaplar</strong> altında kişisel kanallarınız, ekip kanallarının yanında <strong>Yalnızca siz</strong> olarak işaretlenmiş görünür. Kişisel bir posta kutusunun menüsünü açıp <strong>Posta kutusu ayarlarını aç</strong>’ı seçerek onu yönetin.",
       "Posta kutusu ayarlarında belirli bir ajana izin verebilir, sahipliği başka bir kişiye devredebilir ya da posta kutusunu <share>Bir kanalı ekibinizle paylaşın</share> bölümünde anlatıldığı gibi ekiple paylaşabilirsiniz. Yeni bir Gmail sahibinin oturum açması gerekir."
     ]
+  },
+  "financeGeneralLedger": {
+    "title": "Büyük defter",
+    "text": [
+      "<strong>Finance › General ledger</strong> bölümünü açın ve para birimini ve başlangıç tarihini seçin. Hesapları ekleyin ve açılış bakiyelerini bu tarihte kaydedin. Muhasebeleştirmeden önce kayıtları ve döviz kurlarını inceleyin, gerektiğinde ters kayıt yapın ve incelenen dönemi kapatın."
+    ]
   }
 }

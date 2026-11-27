@@ -74,11 +74,13 @@ export const GeneralLedgerJournalSchema = z.object({
   }).strict(),
 }).strict()
 export const GeneralLedgerSourcePageQuerySchema = z.object({
-  kind: GeneralLedgerSourceKindSchema, after: id.optional(),
-}).strict()
+  kind: GeneralLedgerSourceKindSchema, after: id.optional(), from: date.optional(), until: date.optional(),
+  throughSequence: GeneralLedgerSequenceSchema.optional(),
+}).strict().refine(period => !period.from || !period.until || period.from <= period.until)
 export const GeneralLedgerSourcePageSchema = z.object({ ...scope, next: id.nullable(), rows: z.array(z.object({
   ref: GeneralLedgerSourceRefSchema, canonical: GeneralLedgerSourceRefSchema, label: z.string(), date,
   currency: FinanceCurrencySchema, amount: total, postingAmount: total.nullable(), journalId: id.nullable(),
+  postedBySequence: z.boolean(),
   rate: z.object({ id, value: z.string(), source: z.string() }).strict().nullable(),
 }).strict()) }).strict()
 export const GeneralLedgerCounterpartsSchema = z.object({ ...scope, rows: z.array(z.object({
@@ -102,4 +104,6 @@ export type GeneralLedgerSourceKind = z.infer<typeof GeneralLedgerSourceKindSche
 export type GeneralLedgerPostingSource = z.infer<typeof GeneralLedgerPostingSourceSchema>
 export type GeneralLedgerReportQuery = z.infer<typeof GeneralLedgerReportQuerySchema>
 export type GeneralLedgerReport = z.infer<typeof GeneralLedgerReportSchema>
+export type GeneralLedgerReceipt = z.infer<typeof GeneralLedgerReceiptSchema>
 export type GeneralLedgerHistoryQuery = z.infer<typeof GeneralLedgerHistoryQuerySchema>
+export type GeneralLedgerSourcePageQuery = z.infer<typeof GeneralLedgerSourcePageQuerySchema>

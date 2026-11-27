@@ -339,5 +339,11 @@
       "Kohdassa <strong>Postilaatikko</strong> › <strong>Tilit</strong> henkilökohtaiset postilaatikkosi näkyvät tiimikanavien vieressä, merkittynä <strong>Vain sinä</strong>. Avaa postilaatikon valikko ja valitse <strong>Avaa postilaatikon asetukset</strong> sen hallitsemiseksi.",
       "Postilaatikon asetuksissa voit sallia tietyn agentin, siirtää omistajuuden toiselle henkilölle tai jakaa postilaatikon tiimin kanssa; katso <share>Kanavan jakaminen tiimin kanssa</share>. Uuden Gmail-omistajan on kirjauduttava sisään."
     ]
+  },
+  "financeGeneralLedger": {
+    "title": "Pääkirja",
+    "text": [
+      "Avaa <strong>Finance › General ledger</strong> ja valitse valuutta ja aloituspäivä. Lisää tilit ja kirjaa alkusaldot tälle päivälle. Tarkista tallennetut tapahtumat ja valuuttakurssit ennen kirjaamista, tee tarvittaessa vastakirjaus ja sulje tarkastettu kausi."
+    ]
   }
 }
