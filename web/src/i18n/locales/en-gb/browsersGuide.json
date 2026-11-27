@@ -2,7 +2,14 @@
   "intro": "When an agent uses a browser — to book, order, post or look something up on a website — you can watch every step from the conversation, keep the browser in a window of its own while you do something else, and take over at any moment. The agent waits while you have control and carries on when you hand it back.",
   "desktop": {
     "title": "Use Kelpie on your computer",
-    "text": "Leave Nessie open and signed in on your Mac or Windows PC. When you ask an agent to browse on that computer, Kelpie opens in a Nessie window. From your phone, name the computer in your message or select it in the conversation’s browser picker. On Mac, you can also choose Window → Open Browser. Kelpie uses the UnlikeOtherAI account you signed into Nessie with."
+    "text": "Leave Nessie open and signed in on your Mac or Windows PC to let the agent use Kelpie there. You can send the request from another device, including your phone. On Mac, you can also open Kelpie from Window → Open Browser."
+  },
+  "computer": {
+    "steps": [
+      "In the message box, open <strong>Choose a browser</strong> and press <strong>Use</strong> beside your computer. Check the selected browser before sending the request. The choice applies to messages you send in that conversation.",
+      "If your computer is missing, offline or signed out, open Nessie or Kelpie on it and sign in with the same UnlikeOtherAI account. Open the picker again to check whether the computer is available. The agent needs a ready text model on that computer to extract information with local AI.",
+      "To switch computers, reopen the picker and choose another. <strong>Clear browser choice</strong> removes the selection for future messages. Use <strong>Activity in this conversation</strong> to check a browser job or press <strong>Stop</strong> while it is working."
+    ]
   },
   "where": {
     "title": "Where to find it",
@@ -62,6 +69,21 @@
     ],
     "alt": "The browser window with “You have control” and a Hand back to Ada button, a green outline round the window, and seat 12A chosen on the airline’s page.",
     "someone": "If the line says <strong>Someone else has control</strong>, another person is using the browser. <strong>Take control</strong> stays greyed out until they hand back."
+  },
+  "recovery": {
+    "title": "Recover the controls if the connection drops",
+    "items": [
+      "If the control connection stops, press <strong>Reconnect</strong>. Check the page before trying the last click or text again. Nessie does not replay it.",
+      "If control expired, press <strong>Take control</strong> again. If another window of yours holds control, press <strong>Take control here</strong> to move it."
+    ]
+  },
+  "handoff": {
+    "title": "Sign in when the agent hands you the browser",
+    "steps": [
+      "On the agent’s sign-in card in chat, choose <strong>Open computer</strong>. The agent’s <strong>Browser</strong> opens and lists the sites that need you to sign in.",
+      "Sign in on each site shown. Enter passwords and codes directly on the page.",
+      "Choose <strong>Hand back to Ada</strong>, with the agent’s name on the button. This answers the card so the agent can carry on."
+    ]
   },
   "signIn": {
     "title": "Sign-ins and passwords",
