@@ -58,7 +58,13 @@ const runTool = async (connection: McpConnection, tool: McpToolDefinition, input
   if (connection.requireTeamId && !teamId) return toolResult({ code: 'TEAM_REQUIRED', error: 'Choose a team from nessie_team_list.' }, true)
   const selected = selectConnectionTeam(connection.teams, teamId)
   if ('error' in selected) return toolResult(selected, true)
-  const resolved = await connection.contextIn(selected.team)
+  let resolved
+  try { resolved = await connection.contextIn(selected.team) }
+  catch (error) {
+    // Anything thrown past here reaches the program verbatim, including database diagnostics.
+    console.error(`[mcp] team admission for ${tool.name} failed`, error)
+    return toolResult({ code: 'TEAM_UNAVAILABLE', error: 'Team access could not be verified. Retry the call.' }, true)
+  }
   if ('error' in resolved) return toolResult(resolved, true)
   try {
     const payload = await tool.run(resolved.context, toolInput)
