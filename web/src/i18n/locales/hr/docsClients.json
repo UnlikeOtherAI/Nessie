@@ -43,7 +43,8 @@
       "Za ispravak knjižene potvrde prvo uklonite svako poklapanje s izvodom banke iz njezine transakcije. Otvorite potvrdu, odaberite <strong>Poništi potvrdu</strong> i navedite razlog i datum ispravka. Izvornik i ispravak ostaju u <strong>Povijest potvrda</strong>."
     ],
     "after": [
-      "Za raščlambu neproknjižene potvrde na stavke otvorite <strong>Stavke retka</strong> i odaberite <strong>Dodaj redak potvrde</strong> ili <strong>Uredi retke</strong>. Prije evidentiranja ili povezivanja provjerite da se stavke retka zbrajaju u iznos spremljene potvrde. Ako je ista datoteka već bila pohranjena, odaberite <strong>Otvori pohranjenu potvrdu</strong> da otvorite izvornik i provjerite njegove pojedinosti."
+      "Za raščlambu neproknjižene potvrde na stavke otvorite <strong>Stavke retka</strong> i odaberite <strong>Dodaj redak potvrde</strong> ili <strong>Uredi retke</strong>. Prije evidentiranja ili povezivanja provjerite da se stavke retka zbrajaju u iznos spremljene potvrde. Ako je ista datoteka već bila pohranjena, odaberite <strong>Otvori pohranjenu potvrdu</strong> da otvorite izvornik i provjerite njegove pojedinosti.",
+      "Kada otvorite račun bez kategorije, Nessie ga čita pomoću AI modela vašeg tima i predlaže jednu od vaših kategorija troškova. Provjerite prijedlog prema izvorniku, zatim ga prihvatite ili odaberite drugu kategoriju. Kategorija se primjenjuje na trošak kada ga evidentirate ili povežete. Najprije dodajte kategorije troškova u <strong>Financije</strong> › <strong>Postavke</strong>. Ako se datoteka ne može pročitati ili AI model nije dostupan, sami odaberite kategoriju."
     ]
   },
   "financeReceiptMatching": {

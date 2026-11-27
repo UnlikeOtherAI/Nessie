@@ -43,7 +43,8 @@
       "Ak chcete upraviť zaúčtovaný doklad, najprv odstráňte jeho párovanie s bankovým výpisom v príslušnej transakcii. Otvorte doklad, zvoľte <strong>Stornovať doklad</strong> a uveďte dôvod a dátum opravy. Pôvodný záznam aj oprava zostanú v sekcii <strong>História dokladov</strong>."
     ],
     "after": [
-      "Ak chcete rozpísať položky nezaúčtovaného dokladu, otvorte <strong>Položky</strong> a zvoľte <strong>Pridať riadok dokladu</strong> alebo <strong>Upraviť riadky</strong>. Pred zaznamenaním alebo prepojením skontrolujte, že riadky dávajú dokopy uloženú sumu dokladu. Ak bol rovnaký súbor už uložený, zvoľte <strong>Otvoriť uložený doklad</strong>, aby ste otvorili originál a skontrolovali jeho údaje."
+      "Ak chcete rozpísať položky nezaúčtovaného dokladu, otvorte <strong>Položky</strong> a zvoľte <strong>Pridať riadok dokladu</strong> alebo <strong>Upraviť riadky</strong>. Pred zaznamenaním alebo prepojením skontrolujte, že riadky dávajú dokopy uloženú sumu dokladu. Ak bol rovnaký súbor už uložený, zvoľte <strong>Otvoriť uložený doklad</strong>, aby ste otvorili originál a skontrolovali jeho údaje.",
+      "Keď otvoríte doklad bez kategórie, Nessie ho prečíta pomocou modelu AI vášho tímu a navrhne jednu z vašich kategórií výdavkov. Návrh porovnajte s originálom a potom ho prijmite alebo vyberte inú kategóriu. Kategória sa použije na výdavok, keď ho zaúčtujete alebo prepojíte. Kategórie výdavkov najprv pridajte v ponuke <strong>Financie</strong> › <strong>Predvoľby</strong>. Ak súbor nemožno prečítať alebo nie je dostupný žiadny model AI, vyberte kategóriu sami."
     ]
   },
   "financeReceiptMatching": {

@@ -10,15 +10,17 @@ import { loadActiveCashAccount } from './accounts.js'
 import { calculateReceiptLines, readReceiptLines } from './receipt-lines.js'
 import { cashReceiptMatch, cashReceiptPeriodLocked, receiptBankLine } from './receipt-matching.js'
 import { assertCashPeriodOpen } from './bank-period.js'
+import { carryReceiptCategory, decideReceiptCategory, setExpenseCategory } from './receipt-category.js'
 import { reverseCashEntry } from './reversal.js'
 import { cashAmount, cashCurrency, cashDate, dayString, entryAmount, FinanceCashError, receiptBytes } from './values.js'
 
 type Tx = Prisma.TransactionClient
-type ReceiptAction = Extract<FinanceCashCommand, { action: 'receipt' | 'editReceipt' | 'postReceipt' | 'voidReceipt' | 'matchReceipt' | 'detachReceipt' | 'setReceiptLines' }>
+type ReceiptAction = Extract<FinanceCashCommand, { action: 'receipt' | 'editReceipt' | 'postReceipt' | 'voidReceipt'
+  | 'matchReceipt' | 'detachReceipt' | 'setReceiptLines' | 'categoriseReceipt' }>
 const receiptFacts = {
   id: true, label: true, supplierId: true, currency: true, amount: true, issuedOn: true,
   filename: true, receiptNumber: true, revision: true, voidedAt: true, matchedExisting: true,
-  lineEvidence: true, lineTotal: true, supplier: { select: { name: true } },
+  lineEvidence: true, lineTotal: true, categoryId: true, supplier: { select: { name: true } },
   payableBill: { select: { id: true, supplierId: true } },
   entries: { select: { id: true, accountId: true, description: true, bookedOn: true,
     account: { select: { name: true } }, matchedLine: receiptBankLine,
@@ -98,6 +100,7 @@ async function postReceipt(tx: Tx, bookId: string, receipt: ReceiptRecord,
   })) throw new FinanceCashError('not_found')
   const entry = await tx.financeCashEntry.create({ data: { bookId, accountId, bookedOn, amount,
     description: legacy?.description ?? receipt.label, receiptId: receipt.id, supplierId }, select: { id: true } })
+  await carryReceiptCategory(tx, bookId, entry.id, receipt.categoryId)
   await recordReceiptChange(tx, receipt, { kind: 'posted' })
   return entry.id
 }
@@ -114,6 +117,7 @@ async function changeExistingMatch(tx: Tx, bookId: string, receipt: ReceiptRecor
     if (!movementLink) throw new FinanceCashError('conflict')
     await tx.financeCashEntry.update({ where: { bookId_id: { bookId, id: command.entryId } },
       data: { receiptId: receipt.id } })
+    await carryReceiptCategory(tx, bookId, command.entryId, receipt.categoryId)
     await recordReceiptChange(tx, receipt, { kind: 'matched', movementLink, actorId }, { matchedExisting: true })
     return receipt.id
   }
@@ -129,12 +133,24 @@ async function changeExistingMatch(tx: Tx, bookId: string, receipt: ReceiptRecor
   return receipt.id
 }
 
+async function categoriseReceipt(tx: Tx, bookId: string, receipt: ReceiptRecord, actorId: string,
+  { categoryId, entryId }: Extract<ReceiptAction, { action: 'categoriseReceipt' }>) {
+  const expense = receipt.entries[0]
+  // The decision classifies exactly the expense it was admitted for.
+  if ((expense?.id ?? null) !== entryId || expense?.reversedBy) throw new FinanceCashError('conflict')
+  const categoryDecision = await decideReceiptCategory(tx, bookId, receipt.id, categoryId)
+  if (expense) await setExpenseCategory(tx, bookId, expense.id, categoryId)
+  await recordReceiptChange(tx, receipt, { kind: 'categorised', actorId, categoryDecision }, { categoryId })
+  return receipt.id
+}
+
 export async function applyCashReceipt(tx: Tx, bookId: string, command: ReceiptAction, key: string, actorId: string) {
   if (command.action === 'receipt') return saveReceiptOriginal(tx, bookId, command)
   const receipt = await currentReceipt(tx, bookId, command.receiptId)
   if (receipt.revision !== command.expectedRevision || receipt.voidedAt || receipt.payableBill) throw new FinanceCashError('conflict')
   if (command.action === 'matchReceipt' || command.action === 'detachReceipt')
     return changeExistingMatch(tx, bookId, receipt, actorId, command)
+  if (command.action === 'categoriseReceipt') return categoriseReceipt(tx, bookId, receipt, actorId, command)
   if (command.action === 'postReceipt') {
     await postReceipt(tx, bookId, receipt, command.accountId, command.date)
     return receipt.id
@@ -199,7 +215,8 @@ export async function readCashReceipt(db: PrismaClient, scope: CashBookScope,
           ? { id: movement.reversedBy.id, date: dayString(movement.reversedBy.bookedOn) } : null,
       } : null,
       historyPage, historyTotal,
-      history: history.map(({ previous, reason, revision, kind, recordedAt, movementLink }) => ({ revision, kind,
+      history: history.map(({ previous, reason, revision, kind, recordedAt, movementLink, categoryDecision }) => ({
+        revision, kind, ...(kind === 'categorised' && categoryDecision as Prisma.JsonObject),
         recordedAt: recordedAt.toISOString(), ...((kind === 'edited' || kind === 'lines') && { previous }),
         ...((kind === 'matched' || kind === 'detached') && { movement: movementLink }),
         ...((kind === 'voided' || kind === 'detached') && { reason }) })),

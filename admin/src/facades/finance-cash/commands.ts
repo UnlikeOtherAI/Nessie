@@ -1,19 +1,20 @@
 import { parseCsv } from '@nessie/spreadsheet/csv-parser'
-import { FINANCE_RECEIPT_MAX_BYTES, FinanceCashCommandSchema, type FinanceCashCommand,
+import { FINANCE_RECEIPT_MAX_BYTES, FinanceCashCommandSchema, FinanceReceiptMimeSchema, type FinanceCashCommand,
   type FinanceCashReceiptDetail, type FinanceCashRow } from '@nessie/schemas/finance-cash'
 import { cashScheduleRecurrenceValues, type CashAction, type CashValues } from './form'
 
 async function original(file?: File) {
-  if (!file || !file.size || file.size > FINANCE_RECEIPT_MAX_BYTES) throw new Error('invalid')
+  const extension = file?.name.split('.').pop()?.toLowerCase()
+  const fromName = extension === 'pdf' ? 'application/pdf' : extension === 'jpg' || extension === 'jpeg' ? 'image/jpeg'
+    : extension === 'png' ? 'image/png' : undefined
+  const mime = FinanceReceiptMimeSchema.safeParse(file?.type || fromName)
+  if (!file || !file.size || file.size > FINANCE_RECEIPT_MAX_BYTES || !mime.success) throw new Error('receiptFile')
   const bytes = new Uint8Array(await file.arrayBuffer())
   const parts: string[] = []
   for (let start = 0; start < bytes.length; start += 8192) {
     parts.push(String.fromCharCode(...bytes.subarray(start, start + 8192)))
   }
-  const extension = file.name.split('.').pop()?.toLowerCase()
-  const fromName = extension === 'pdf' ? 'application/pdf' : extension === 'jpg' || extension === 'jpeg' ? 'image/jpeg'
-    : extension === 'png' ? 'image/png' : undefined
-  return { filename: file.name, mime: file.type || fromName, original: btoa(parts.join('')) }
+  return { filename: file.name, mime: mime.data, original: btoa(parts.join('')) }
 }
 export function statementRows(value: string) {
   const [header = [], ...rows] = parseCsv(value)

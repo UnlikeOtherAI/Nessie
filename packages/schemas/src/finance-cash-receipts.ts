@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { FinanceMoneySchema, FinanceNonnegativeAmountSchema, FinancePercentageSchema, FinanceQuantitySchema,
   FinanceUnitPriceSchema } from './finance-money.js'
 import { FinanceNativeRuleDateSchema as date } from './finance-native-rules.js'
+import { FinanceCashReceiptCategoryRefSchema } from './finance-cash-receipt-category.js'
 
 const id = z.string().uuid()
 const label = z.string().trim().min(1).max(240)
@@ -45,6 +46,10 @@ export const cashReceiptCommands = [
   z.object({ action: z.literal('postReceipt'), receiptId: id, expectedRevision: revision, accountId: id, date }).strict(),
   z.object({ action: z.literal('setReceiptLines'), receiptId: id, expectedRevision: revision, lines: linesInput }).strict(),
   z.object({ action: z.literal('matchReceipt'), receiptId: id, expectedRevision: revision, entryId: id }).strict(),
+  // `entryId` names the recorded expense this decision also classifies, or null while there is none,
+  // so what a decision changes is known before it is admitted.
+  z.object({ action: z.literal('categoriseReceipt'), receiptId: id, expectedRevision: revision,
+    categoryId: id.nullable(), entryId: id.nullable() }).strict(),
   z.object({ action: z.literal('detachReceipt'), receiptId: id, expectedRevision: revision, entryId: id,
     reason: z.string().trim().min(1).max(500) }).strict(),
   z.object({ action: z.literal('voidReceipt'), receiptId: id, expectedRevision: revision,
@@ -83,6 +88,8 @@ export const FinanceCashReceiptDetailSchema = z.object({
     commonEvent.extend({ kind: z.literal('posted') }).strict(),
     commonEvent.extend({ kind: z.literal('lines'), previous: lineEvidence }).strict(),
     commonEvent.extend({ kind: z.literal('matched'), movement: link }).strict(),
+    commonEvent.extend({ kind: z.literal('categorised'), category: FinanceCashReceiptCategoryRefSchema.nullable(),
+      suggested: z.boolean() }).strict(),
     commonEvent.extend({ kind: z.literal('detached'), movement: link, reason: z.string().min(1).max(500) }).strict(),
     commonEvent.extend({ kind: z.literal('voided'), reason: z.string().min(1).max(500) }).strict(),
   ])).max(25),

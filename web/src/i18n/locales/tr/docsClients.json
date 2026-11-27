@@ -43,7 +43,8 @@
       "Kaydedilmiş bir makbuzu düzeltmek için önce işlemindeki banka ekstresi eşleşmesini kaldırın. Makbuzu açın, <strong>Makbuzu geçersiz kıl</strong> seçeneğini seçin ve neden ile düzeltme tarihini girin. Özgün kayıt ve düzeltme, <strong>Makbuz geçmişi</strong> içinde kalır."
     ],
     "after": [
-      "Kaydedilmemiş bir makbuzu kalemlerine ayırmak için <strong>Kalemler</strong> bölümünü açın ve <strong>Makbuz kalemi ekle</strong> ya da <strong>Kalemleri düzenle</strong> seçeneğini seçin. Makbuzu kaydetmeden veya bağlamadan önce kalemlerin toplamının kaydedilmiş makbuz tutarına eşit olduğunu kontrol edin. Aynı dosya zaten saklanmışsa, özgün dosyayı açmak ve ayrıntılarını kontrol etmek için <strong>Saklanan makbuzu aç</strong> seçeneğini seçin."
+      "Kaydedilmemiş bir makbuzu kalemlerine ayırmak için <strong>Kalemler</strong> bölümünü açın ve <strong>Makbuz kalemi ekle</strong> ya da <strong>Kalemleri düzenle</strong> seçeneğini seçin. Makbuzu kaydetmeden veya bağlamadan önce kalemlerin toplamının kaydedilmiş makbuz tutarına eşit olduğunu kontrol edin. Aynı dosya zaten saklanmışsa, özgün dosyayı açmak ve ayrıntılarını kontrol etmek için <strong>Saklanan makbuzu aç</strong> seçeneğini seçin.",
+      "Kategorisi olmayan bir fişi açtığınızda Nessie onu ekibinizin yapay zekâ modeliyle okur ve gider kategorilerinizden birini önerir. Öneriyi asıl belgeyle karşılaştırın, ardından kabul edin veya başka bir kategori seçin. Kategori, gideri kaydettiğinizde veya bağladığınızda gidere uygulanır. Önce <strong>Finans</strong> › <strong>Tercihler</strong> bölümünden gider kategorileri ekleyin. Dosya okunamıyorsa veya kullanılabilir bir yapay zekâ modeli yoksa kategoriyi kendiniz seçin."
     ]
   },
   "financeReceiptMatching": {

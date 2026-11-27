@@ -43,7 +43,8 @@
       "Egy könyvelt bizonylat javításához először távolítsa el a tranzakcióhoz tartozó banki kivonat-párosítást. Nyissa meg a bizonylatot, válassza a <strong>Bizonylat érvénytelenítése</strong> lehetőséget, majd adjon meg okot és a javítás dátumát. Az eredeti bejegyzés és a javítás is megmarad a <strong>Bizonylat előzmények</strong> között."
     ],
     "after": [
-      "Egy még nem könyvelt bizonylat tételekre bontásához nyissa meg a <strong>Tételsorok</strong> menüpontot, majd válassza a <strong>Bizonylatsor hozzáadása</strong> vagy a <strong>Sorok szerkesztése</strong> lehetőséget. A rögzítés vagy összekapcsolás előtt ellenőrizze, hogy a sorok összege megegyezik a mentett bizonylat összegével. Ha ugyanezt a fájlt már megőrizték, válassza a <strong>Megőrzött bizonylat megnyitása</strong> lehetőséget az eredeti bizonylat megnyitásához és adatainak ellenőrzéséhez."
+      "Egy még nem könyvelt bizonylat tételekre bontásához nyissa meg a <strong>Tételsorok</strong> menüpontot, majd válassza a <strong>Bizonylatsor hozzáadása</strong> vagy a <strong>Sorok szerkesztése</strong> lehetőséget. A rögzítés vagy összekapcsolás előtt ellenőrizze, hogy a sorok összege megegyezik a mentett bizonylat összegével. Ha ugyanezt a fájlt már megőrizték, válassza a <strong>Megőrzött bizonylat megnyitása</strong> lehetőséget az eredeti bizonylat megnyitásához és adatainak ellenőrzéséhez.",
+      "Amikor megnyit egy kategória nélküli bizonylatot, a Nessie a csapata MI-modelljével elolvassa, és az Ön egyik kiadási kategóriáját javasolja. Vesse össze a javaslatot az eredetivel, majd fogadja el, vagy válasszon másik kategóriát. A kategória akkor kerül a kiadásra, amikor rögzíti vagy hozzákapcsolja. Először vegyen fel kiadási kategóriákat itt: <strong>Pénzügyek</strong> › <strong>Beállítások</strong>. Ha a fájl nem olvasható, vagy nincs elérhető MI-modell, válassza ki a kategóriát Ön."
     ]
   },
   "financeReceiptMatching": {

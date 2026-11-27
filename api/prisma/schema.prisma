@@ -19157,6 +19157,10 @@ model FinanceCashReceipt {
   matchedExisting Boolean @default(false) @map("matched_existing")
   lineEvidence Json? @map("line_evidence")
   lineTotal  Decimal? @map("line_total") @db.Decimal(21, 3)
+  /// The expense category chosen for this receipt before an expense carries its own.
+  categoryId String? @map("category_id") @db.Uuid
+  category   FinanceCashLabel? @relation(fields: [bookId, categoryId], references: [bookId, id], onDelete: Restrict, map: "finance_cash_receipts_category_fkey")
+  suggestions FinanceCashReceiptSuggestion[]
   changes    FinanceCashReceiptChange[]
   book       FinanceCashBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
   supplier   FinanceCashSupplier? @relation(fields: [bookId, supplierId], references: [bookId, id], onDelete: Restrict)
@@ -19178,9 +19182,29 @@ model FinanceCashReceiptChange {
   reason     String?
   movementLink Json? @map("movement_link")
   actorId    String? @map("actor_id") @db.Uuid
+  categoryDecision Json? @map("category_decision")
   receipt    FinanceCashReceipt @relation(fields: [bookId, receiptId], references: [bookId, id], onDelete: Restrict)
   @@id([bookId, receiptId, revision])
   @@map("finance_cash_receipt_changes")
+}
+
+/// One model reading of a receipt for one exact input. It proposes; a person decides.
+model FinanceCashReceiptSuggestion {
+  bookId      String   @map("book_id") @db.Uuid
+  receiptId   String   @map("receipt_id") @db.Uuid
+  inputHash   String   @map("input_hash") @db.VarChar(64)
+  state       String
+  categoryId  String?  @map("category_id") @db.Uuid
+  reason      String?
+  readFacts   Json?    @map("read_facts")
+  provider    String
+  model       String
+  requestedBy String   @map("requested_by") @db.Uuid
+  requestedAt DateTime @map("requested_at") @db.Timestamptz(3)
+  receipt     FinanceCashReceipt @relation(fields: [bookId, receiptId], references: [bookId, id], onDelete: Restrict, map: "finance_cash_receipt_suggestions_receipt_fkey")
+  category    FinanceCashLabel? @relation(fields: [bookId, categoryId], references: [bookId, id], onDelete: Restrict, map: "finance_cash_receipt_suggestions_category_fkey")
+  @@id([bookId, receiptId, inputHash])
+  @@map("finance_cash_receipt_suggestions")
 }
 
 model FinanceCashEntry {
@@ -19230,6 +19254,8 @@ model FinanceCashLabel {
   archived  Boolean @default(false)
   book      FinanceCashBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
   templates FinanceCashTemplate[]
+  receipts  FinanceCashReceipt[]
+  suggestions FinanceCashReceiptSuggestion[]
   @@unique([bookId, id])
   @@unique([bookId, group, nameKey])
   @@map("finance_cash_labels")
