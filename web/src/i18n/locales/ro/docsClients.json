@@ -116,8 +116,9 @@
     ],
     "after": [
       "Dacă ciorna spune că trimiterea va partaja un document sau un videoclip din <strong>Documente</strong>, trimiterea sau programarea creează un link pe care îl poate deschide oricine. Ca să dezactivați acest link, deschideți <publicDocument>setările de partajare ale documentului</publicDocument> și dezactivați <strong>Oricine are linkul poate vedea</strong>.",
-      "Un proprietar sau administrator al organizației configurează subsolul în <strong>Admin</strong> › <strong>Adrese de e-mail</strong> › <strong>Semnătura companiei</strong>. Porniți de la un design sau folosiți <strong>Schimbă designul</strong>, apoi alegeți un aspect, un logo, culoarea de accent, separatorul, un banner cu link și textul mărunt. Selectați o imagine în detaliile semnăturii ca să folosiți <strong>Adaugă link</strong> sau <strong>Descrieți imaginea</strong>. Activați <strong>Folosiți pe fiecare adresă de e-mail</strong> ca să devină implicită pentru companie. Fiecare adresă își poate face propria alegere sub <strong>Folosește semnătura companiei</strong>.",
-      "Completați-vă detaliile proprii de semnătură în <strong>Setările dvs.</strong> › <strong>Profil</strong>."
+      "Un proprietar sau administrator al organizației configurează subsolul în <strong>Admin</strong> › <strong>Adrese de e-mail</strong> › <strong>Semnături de e-mail</strong>. Porniți de la un design sau folosiți <strong>Schimbă designul</strong>, apoi alegeți un aspect, un logo, culoarea de accent, separatorul, un banner cu link și textul mărunt. Selectați o imagine în detaliile semnăturii ca să folosiți <strong>Adaugă link</strong> sau <strong>Descrieți imaginea</strong>. Activați <strong>Folosiți pe fiecare adresă de e-mail</strong> ca să devină implicită pentru companie. Fiecare adresă își poate face propria alegere sub <strong>Folosește semnătura companiei</strong>.",
+      "Completați-vă detaliile proprii de semnătură în <strong>Setările dvs.</strong> › <strong>Profil</strong>.",
+      "Administratorii organizației pot adăuga semnături pentru toți, iar administratorii echipei pentru propria echipă. Alege semnătura pentru această echipă în profil sau când scrii un e-mail."
     ]
   },
   "translate": {

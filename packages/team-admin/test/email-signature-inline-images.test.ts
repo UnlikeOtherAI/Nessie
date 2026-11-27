@@ -98,8 +98,9 @@ test('a person\'s SMTP send carries the signature picture as an inline MIME part
     mailboxConnection: { findFirst: async () => connection },
     mailboxSignatureSetting: { findUnique: async () => ({ enabled: true, agentIdentity: 'agent',
       agentSubtitle: null, contactUserId: null }) },
-    emailSignatureTemplate: { findUnique: async () => ({
-      bodyMarkdown: `![Logo](/api/attachments/${LOGO})\n**{FULL_NAME}**` }) },
+    emailSignatureChoice: { findFirst: async () => ({ signature: {
+      bodyMarkdown: `![Logo](/api/attachments/${LOGO})\n**{FULL_NAME}**`, design: null,
+    } }) },
     organizationMember: { findFirst: async () => ({ organization: { externalOrgId: null },
       user: { displayName: 'Ada' } }) },
     emailSignatureValue: { findMany: async () => [] },

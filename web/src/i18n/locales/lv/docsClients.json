@@ -116,8 +116,9 @@
     ],
     "after": [
       "Ja melnrakstā teikts, ka sūtīšana kopīgos dokumentu vai video no <strong>Dokumenti</strong>, nosūtot vai ieplānojot tiek izveidota saite, ko var atvērt ikviens. Lai šo saiti atceltu, atveriet <publicDocument>dokumenta kopīgošanas iestatījumus</publicDocument> un izslēdziet <strong>Ikviens ar saiti var skatīt</strong>.",
-      "Organizācijas īpašnieks vai administrators kājeni iestata sadaļā <strong>Admin</strong> › <strong>E-pasta adreses</strong> › <strong>Uzņēmuma paraksts</strong>. Sāciet no dizaina vai izvēlieties <strong>Mainīt dizainu</strong>, pēc tam izvēlieties izkārtojumu, logotipu, akcentkrāsu, atdalītāju, saistīto baneri un sīko drukātu. Parakstā atlasiet attēlu, lai izmantotu <strong>Pievienot saiti</strong> vai <strong>Aprakstīt attēlu</strong>. Ieslēdziet <strong>Izmantot katrā e-pasta adresē</strong>, lai tas kļūtu par uzņēmuma noklusējumu. Katra adrese var izdarīt savu izvēli sadaļā <strong>Lietot uzņēmuma parakstu</strong>.",
-      "Savus parakstu datus aizpildiet sadaļā <strong>Jūsu iestatījumi</strong> › <strong>Profils</strong>."
+      "Organizācijas īpašnieks vai administrators kājeni iestata sadaļā <strong>Admin</strong> › <strong>E-pasta adreses</strong> › <strong>E-pasta paraksti</strong>. Sāciet no dizaina vai izvēlieties <strong>Mainīt dizainu</strong>, pēc tam izvēlieties izkārtojumu, logotipu, akcentkrāsu, atdalītāju, saistīto baneri un sīko drukātu. Parakstā atlasiet attēlu, lai izmantotu <strong>Pievienot saiti</strong> vai <strong>Aprakstīt attēlu</strong>. Ieslēdziet <strong>Izmantot katrā e-pasta adresē</strong>, lai tas kļūtu par uzņēmuma noklusējumu. Katra adrese var izdarīt savu izvēli sadaļā <strong>Lietot uzņēmuma parakstu</strong>.",
+      "Savus parakstu datus aizpildiet sadaļā <strong>Jūsu iestatījumi</strong> › <strong>Profils</strong>.",
+      "Organizācijas administratori var pievienot parakstus visiem, bet komandas administratori – savai komandai. Izvēlieties šai komandai paredzēto parakstu savā profilā vai rakstot e-pastu."
     ]
   },
   "translate": {

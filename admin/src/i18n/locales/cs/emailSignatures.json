@@ -1,4 +1,21 @@
 {
+  "library": {
+    "title": "E-mailové podpisy",
+    "default": "Výchozí podpis organizace",
+    "organization": "Podpisy organizace",
+    "team": "Podpisy týmu",
+    "add": "Přidat podpis",
+    "name": "Název podpisu",
+    "myChoice": "Můj podpis pro tento tým",
+    "choiceError": "Výběr podpisu se nepodařilo uložit.",
+    "manage": "Spravovat e-mailové podpisy",
+    "delete": "Smazat podpis",
+    "deleteTitle": "Smazat podpis {{name}}?",
+    "deleteBody": "Lidem, kteří používají tento podpis, se nastaví výchozí podpis organizace.",
+    "deleteError": "Podpis se nepodařilo smazat.",
+    "examplePreview": "Náhled s ukázkovými údaji",
+    "examplePosition": "Vedoucí marketingu"
+  },
   "panel": {
     "loading": "Načítám firemní podpis…",
     "loadError": "Firemní podpis se nepodařilo načíst.",

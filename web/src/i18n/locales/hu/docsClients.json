@@ -116,8 +116,9 @@
     ],
     "after": [
       "Ha a piszkozat szerint a küldés megoszt egy dokumentumot vagy videót a <strong>Dokumentumok</strong>ból, a küldés vagy az ütemezés olyan hivatkozást hoz létre, amelyet bárki megnyithat. A hivatkozás működésének megszüntetéséhez nyissa meg <publicDocument>a dokumentum megosztási beállításait</publicDocument>, és kapcsolja ki a <strong>Bárki, akinek megvan a hivatkozás, megtekintheti</strong> lehetőséget.",
-      "A szervezet tulajdonosa vagy adminisztrátora az <strong>Admin</strong> › <strong>E-mail-címek</strong> › <strong>Céges aláírás</strong> menüpontban állítja be az aláírás láblécét. Kezdje egy sablonból, vagy használja a <strong>Dizájn módosítása</strong> lehetőséget, majd válasszon elrendezést, logót, kiemelő színt, elválasztót, linkelt bannert és apró betűs szöveget. Az aláírás adatai között jelöljön ki egy képet, ha használni szeretné a <strong>Hivatkozás hozzáadása</strong> vagy a <strong>Kép leírása</strong> funkciót. Kapcsolja be a <strong>Használat minden e-mail-címen</strong> lehetőséget, hogy ez legyen a céges alapértelmezés. Minden cím saját döntést hozhat a <strong>Céges aláírás használata</strong> alatt.",
-      "Töltse ki saját aláírási adatait a <strong>Beállításai</strong> › <strong>Profil</strong> menüpontban."
+      "A szervezet tulajdonosa vagy adminisztrátora az <strong>Admin</strong> › <strong>E-mail-címek</strong> › <strong>E-mail-aláírások</strong> menüpontban állítja be az aláírás láblécét. Kezdje egy sablonból, vagy használja a <strong>Dizájn módosítása</strong> lehetőséget, majd válasszon elrendezést, logót, kiemelő színt, elválasztót, linkelt bannert és apró betűs szöveget. Az aláírás adatai között jelöljön ki egy képet, ha használni szeretné a <strong>Hivatkozás hozzáadása</strong> vagy a <strong>Kép leírása</strong> funkciót. Kapcsolja be a <strong>Használat minden e-mail-címen</strong> lehetőséget, hogy ez legyen a céges alapértelmezés. Minden cím saját döntést hozhat a <strong>Céges aláírás használata</strong> alatt.",
+      "Töltse ki saját aláírási adatait a <strong>Beállításai</strong> › <strong>Profil</strong> menüpontban.",
+      "A szervezet adminisztrátorai mindenki számára, a csapatadminisztrátorok a saját csapatuknak adhatnak hozzá aláírásokat. A csapatban használt aláírást a profiljában vagy levélíráskor választhatja ki."
     ]
   },
   "translate": {

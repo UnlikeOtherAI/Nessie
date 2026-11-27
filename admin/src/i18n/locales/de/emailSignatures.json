@@ -1,4 +1,21 @@
 {
+  "library": {
+    "title": "E-Mail-Signaturen",
+    "default": "Unternehmensstandard",
+    "organization": "Signaturen der Organisation",
+    "team": "Team-Signaturen",
+    "add": "Signatur hinzufügen",
+    "name": "Name der Signatur",
+    "myChoice": "Meine Signatur für dieses Team",
+    "choiceError": "Die Signaturauswahl konnte nicht gespeichert werden.",
+    "manage": "E-Mail-Signaturen verwalten",
+    "delete": "Signatur löschen",
+    "deleteTitle": "„{{name}}“ löschen?",
+    "deleteBody": "Wer diese Signatur verwendet, erhält wieder die Standardsignatur des Unternehmens.",
+    "deleteError": "Die Signatur konnte nicht gelöscht werden.",
+    "examplePreview": "Vorschau mit Beispieldaten",
+    "examplePosition": "Marketingleitung"
+  },
   "panel": {
     "loading": "Firmensignatur wird geladen…",
     "loadError": "Die Firmensignatur konnte nicht geladen werden.",

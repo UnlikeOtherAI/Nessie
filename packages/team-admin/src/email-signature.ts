@@ -247,6 +247,10 @@ const senderValues = async (
   }
 }
 
+export const availableNamedSignatures = (organizationId: string,
+  teamId?: string | null): Prisma.NamedEmailSignatureWhereInput =>
+  ({ organizationId, OR: [{ teamId: null }, ...(teamId ? [{ teamId }] : [])] })
+
 /**
  * The company signature for one send, or null when the organisation has none
  * (or the agent's mailbox turned it off). Whether a human send carries it is
@@ -256,13 +260,20 @@ export const resolveEmailSignature = async (
   db: Db,
   input: {
     organizationId: string
+    teamId?: string | null
     sender: EmailSignatureSender | (() => Promise<EmailSignatureSender | null>)
     publicApiOrigin?: string
     publicAssetUrl?: string | null
     inlinePictures?: boolean
   },
 ): Promise<RenderedEmailSignature | null> => {
-  const template = await db.emailSignatureTemplate.findUnique({
+  const person = typeof input.sender === 'function' || input.sender.kind !== 'user' ? null : input.sender
+  const choice = input.teamId && person ? await db.emailSignatureChoice.findFirst({
+    where: { teamId: input.teamId, userId: person.userId,
+      signature: availableNamedSignatures(input.organizationId, input.teamId) },
+    select: { signature: { select: { bodyMarkdown: true, design: true } } },
+  }) : null
+  const template = choice?.signature ?? await db.emailSignatureTemplate.findUnique({
     where: { organizationId: input.organizationId }, select: { bodyMarkdown: true, design: true },
   })
   if (!template) return null
@@ -297,14 +308,15 @@ export const resolveEmailSignature = async (
  */
 export const resolveMailboxSendSignature = async (
   db: Db,
-  input: { organizationId: string; kind: SignatureMailboxKind; mailboxId: string; address: string;
+  input: { organizationId: string; teamId?: string | null; kind: SignatureMailboxKind;
+    mailboxId: string; address: string;
     author: { kind: 'person'; userId: string; include?: boolean }
       | { kind: 'agent'; agentId: string; displayName?: string } },
 ): Promise<RenderedEmailSignature | null> => {
   const settings = await readMailboxSignatureSettings(db, input)
   if (input.author.kind === 'person') {
     if (!(input.author.include ?? settings.enabled)) return null
-    return resolveEmailSignature(db, { organizationId: input.organizationId,
+    return resolveEmailSignature(db, { organizationId: input.organizationId, teamId: input.teamId,
       sender: { kind: 'user', userId: input.author.userId, address: input.address } })
   }
   if (!settings.enabled) return null
@@ -325,7 +337,7 @@ export const resolveMailboxSendSignature = async (
 export const signOutgoingMail = async (
   db: Db,
   input: Parameters<typeof resolveMailboxSendSignature>[1] & {
-    body: string; format?: EmailBodyFormat; teamId?: string | null
+    body: string; format?: EmailBodyFormat
     documentLinks?: Pick<EmailDocumentLinks, 'findActive'>
     mediaAuthority: EmailMediaAuthority; bodyMedia?: false; resolvedBodyMedia?: ResolvedEmailBodyMedia
   },
