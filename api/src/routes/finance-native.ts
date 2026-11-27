@@ -14,7 +14,7 @@ import { financeNativeRequirement } from '../services/finance-native-core/transa
 import { createFinanceNativeTransportServices, type FinanceNativeTransportServices,
   type FinanceNativeTransportCommands,
   type FinanceNativeTransportSettlementReaders } from '../services/finance-native-transport/services.js'
-import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse,
+import { createFinanceNativeContextBoundary, createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse,
   financeNativeTransportOutput as output, FinanceNativeTransportUnavailable } from './finance-native-boundary.js'
 import { registerFinanceNativeDeliveryRoutes } from './finance-native-delivery.js'
 import { registerFinanceDocumentLifecycleRoutes, type DocumentLifecycleOperations } from './finance-document-lifecycle.js'
@@ -41,6 +41,7 @@ export const registerFinanceNativeRoutes = (app: FastifyInstance, deps: RouteDep
   options: FinanceNativeRouteOptions = {}) => {
   const services = options.services ?? createFinanceNativeTransportServices(deps.prisma)
   const boundary = createFinanceNativeRouteBoundary(deps)
+  const contextBoundary = createFinanceNativeContextBoundary(deps, Empty)
   let reviewedServices: ReturnType<typeof createFinanceNativeReviewedServices> | undefined
   const defaults = () => reviewedServices ??= createFinanceNativeReviewedServices(deps)
   const reviewed = options.reviewed ?? defaults
@@ -49,9 +50,7 @@ export const registerFinanceNativeRoutes = (app: FastifyInstance, deps: RouteDep
       reviewed().settlements.recordFinanceNativeSettlement(actor, input),
     allocateFinanceNativeSource, reverseFinanceNativeAllocation, recordFinanceNativeRefund,
   }
-  app.get(Base + '/settlements/capabilities', (request, reply) => boundary(request, reply, false, async actor => {
-    if (!parse(Empty, request.query, reply)) return undefined
-    const context = await services.readContext(actor)
+  app.get(Base + '/settlements/capabilities', (request, reply) => contextBoundary(request, reply, context => {
     const pairs = [
       ['settlement.record', commands.recordFinanceNativeSettlement], ['refund.record', commands.recordFinanceNativeRefund],
       ['allocation.create', commands.allocateFinanceNativeSource], ['allocation.reverse', commands.reverseFinanceNativeAllocation],
@@ -64,10 +63,8 @@ export const registerFinanceNativeRoutes = (app: FastifyInstance, deps: RouteDep
     return output(FinanceSettlementCapabilitiesSchema, { organizationId: context.organizationId, teamId: context.teamId,
       ledgerId: context.ledger?.id ?? null, actions })
   }))
-  app.get(Base + '/context', (request, reply) => boundary(request, reply, false, async actor => {
-    if (!parse(Empty, request.query, reply)) return undefined
-    return output(FinanceNativeTransportContextSchema, await services.readContext(actor))
-  }))
+  app.get(Base + '/context', (request, reply) => contextBoundary(request, reply, context =>
+    output(FinanceNativeTransportContextSchema, context)))
   app.post(Base + '/issuer/reconcile', (request, reply) => boundary(request, reply, true, async (actor, protect) => {
     if (!parse(Empty, request.query, reply)) return undefined
     const command = parse(FinanceNativeIssuerSetupSchema, request.body, reply)

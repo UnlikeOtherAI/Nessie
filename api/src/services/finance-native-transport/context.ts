@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { FinanceNativeTransportContextSchema,
   type FinanceNativeTransportRequirement } from '@nessie/schemas/finance-native-transport'
@@ -11,46 +11,57 @@ const reject = (failure: 'not_found' | 'unavailable' | 'denied' | 'pilot_denied'
   throw new FinanceNativeAccessError(failure === 'not_found' ? 'scope_not_found'
     : failure === 'unavailable' ? 'authority_unavailable' : failure === 'denied' ? 'authority_denied' : failure)
 }
-export const requireFinanceNativeTransportHuman = async (db: PrismaClient,
-  source: AuthorizedActionContext, fresh = false) => {
+const prepareTransportHuman = async (source: AuthorizedActionContext, fresh: boolean) => {
   if (source.actor.actorType !== 'user' || source.actionContext.agentId || source.actionContext.toolId
     || source.actionContext.teamId && source.actionContext.teamId !== source.tenant.teamId
     || source.actionContext.agentCredentialId && !isPairedFinanceHuman(source))
     throw new FinanceNativeAccessError('scope_not_found')
-  const actor = await prepareFinanceHumanAuthority(source, fresh, reject)
-  return requireFinanceHumanAccess(db, actor, reject)
+  return prepareFinanceHumanAuthority(source, fresh, reject)
 }
+
+export const requireFinanceNativeTransportHuman = async (db: PrismaClient, source: AuthorizedActionContext) =>
+  requireFinanceHumanAccess(db, await prepareTransportHuman(source, false), reject)
+
 const requirements: readonly FinanceNativeTransportRequirement[] = [
   { resourceType: 'finance_issuer', action: 'view' }, { resourceType: 'finance_issuer', action: 'admin' },
   { resourceType: 'finance_invoice', action: 'view' }, { resourceType: 'finance_invoice', action: 'create' },
-  { resourceType: 'finance_invoice', action: 'edit' }, { resourceType: 'finance_invoice', action: 'assign' }, { resourceType: 'finance_credit', action: 'view' },
+  { resourceType: 'finance_invoice', action: 'edit' }, { resourceType: 'finance_invoice', action: 'assign' },
+  { resourceType: 'finance_credit', action: 'view' },
   { resourceType: 'finance_credit', action: 'create' }, { resourceType: 'finance_settlement', action: 'view' },
   { resourceType: 'finance_settlement', action: 'create' }, { resourceType: 'finance_settlement', action: 'link' },
   { resourceType: 'finance_settlement', action: 'revoke' }, { resourceType: 'finance_forecast', action: 'view' },
   { resourceType: 'finance_forecast', action: 'create' },
 ]
-async function admittedActions(db: PrismaClient, actor: AuthorizedActionContext,
+async function admittedActions(db: Prisma.TransactionClient, actor: AuthorizedActionContext,
   candidates: readonly FinanceNativeTransportRequirement[]) {
   if (isPairedFinanceHuman(actor) && !(await pairedFinanceScopes(db, actor))?.includes('finance_read')) return []
   const decisions = await checkPolicyBatch(db, actor, [...candidates])
   return candidates.filter((_, index) => decisions[index]?.allowed)
 }
 
-/** Use one current person and the canonical policy evaluator for the entire discovery request. */
+/** Prepare once, then recheck current authority and policy after reading the selected team's ledger. */
 export const readFinanceNativeTransportContext = async (db: PrismaClient, source: AuthorizedActionContext) => {
   const paired = isPairedFinanceHuman(source)
-  const actor = await requireFinanceNativeTransportHuman(db, source, !paired)
+  // Preparing can call UOA, so it must finish before either database transaction takes a custody lock.
+  const prepared = await prepareTransportHuman(source, !paired)
   const candidates = paired ? requirements.filter(item => item.action === 'view') : requirements
-  const admitted = await admittedActions(db, actor, candidates)
-  const ledger = admitted.length ? await db.financeNativeLedger.findFirst({
-    where: { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }, select: { id: true },
-  }) : null
-  const deliveryActor = await requireFinanceHumanAccess(db, actor, reject)
-  const current = await admittedActions(db, deliveryActor, admitted)
-  await requireFinanceHumanAccess(db, deliveryActor, reject)
-  if (paired && !(await pairedFinanceScopes(db, deliveryActor))?.includes('finance_read')) current.length = 0
+  const { admitted, ledger } = await db.$transaction(async tx => {
+    const actor = await requireFinanceHumanAccess(tx, prepared, reject)
+    const admitted = await admittedActions(tx, actor, candidates)
+    const ledger = admitted.length ? await tx.financeNativeLedger.findFirst({
+      where: { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }, select: { id: true },
+    }) : null
+    return { admitted, ledger }
+  }, { isolationLevel: 'ReadCommitted', timeout: 15000 })
+  const current = await db.$transaction(async tx => {
+    // This fresh phase sees revocations committed while the source was being read.
+    const actor = await requireFinanceHumanAccess(tx, prepared, reject)
+    const current = await admittedActions(tx, actor, admitted)
+    await requireFinanceHumanAccess(tx, actor, reject)
+    return paired && !(await pairedFinanceScopes(tx, actor))?.includes('finance_read') ? [] : current
+  }, { isolationLevel: 'ReadCommitted', timeout: 15000 })
   return FinanceNativeTransportContextSchema.parse({ contractVersion: 1,
-    organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId,
+    organizationId: prepared.tenant.organizationId, teamId: prepared.tenant.teamId,
     ledger: current.length ? ledger : null, admittedActions: current,
     effects: 'unavailable', customerAvailability: 'not_asserted' })
 }
