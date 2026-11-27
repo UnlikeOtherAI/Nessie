@@ -40,7 +40,7 @@ export function BankMatchProposals({
         <p role="status">{approval(financeProposalStatusKey[row.status])}</p>
         <p className="break-words">
           {review.lineDescription} · {bankDate(review.lineDate, language)} ·{' '}
-          {bankAmount(review.lineAmount, review.currency, language)}
+          <bdi className="whitespace-nowrap tabular-nums">{bankAmount(review.lineAmount, review.currency, language)}</bdi>
         </p>
         <BankMatchComparison previousEntries={review.previousEntries} entries={review.entries} />
         {pending ? <div className="flex flex-wrap gap-2">

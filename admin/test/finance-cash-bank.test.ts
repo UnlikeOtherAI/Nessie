@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { bankProposalModel, bankSum } from '../src/facades/finance-cash/bank-model'
+import { bankProposalModel, bankSum, orderBankMatchEntries } from '../src/facades/finance-cash/bank-model'
 
 test('a combined bank match totals saved amounts exactly in each currency precision', () => {
   assert.equal(bankSum('GBP', ['-100.00', '-2.00']), '-102.00')
@@ -8,6 +8,17 @@ test('a combined bank match totals saved amounts exactly in each currency precis
   assert.equal(bankSum('GBP', []), '0.00')
   assert.equal(bankSum('JPY', ['19000', '-1']), '18999')
   assert.equal(bankSum('KWD', ['999999999999999999.999', '-0.001', '0.002']), '1000000000000000000.000')
+})
+
+test('bank match comparisons order both groups by their saved facts regardless of input order', () => {
+  const sameDay = { description: 'Reserve transfer', date: '2026-11-27', currency: 'GBP' } as const
+  const bigger = { ...sameDay, id: 'b', amount: '-999999999999999999.99' }
+  const smaller = { ...sameDay, id: 'a', amount: '-999999999999999999.98' }
+  const older = { ...smaller, id: 'c', date: '2026-11-26' }
+  const entries = [smaller, bigger, older]
+  assert.deepEqual(orderBankMatchEntries(entries), [older, bigger, smaller])
+  assert.deepEqual(orderBankMatchEntries([...entries].reverse()), [older, bigger, smaller])
+  assert.deepEqual(entries, [smaller, bigger, older])
 })
 
 test('a proposed statement change shows what approval would record', () => {
