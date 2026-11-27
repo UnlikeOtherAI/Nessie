@@ -68,9 +68,9 @@
       "summary": "Com treballar amb Nessie i els seus agents, i com configurar-los i connectar-los a les eines que ja fas servir."
     },
     "installation": {
-      "navLabel": "Allotjament empresarial",
-      "title": "Allotjar Nessie per a empreses",
-      "summary": "Desplega la plataforma Nessie a la infraestructura de la teva organització per a ús empresarial. Per connectar el teu ordinador personal o el del teu equip, instal·la Nessie Computer."
+      "navLabel": "Comença",
+      "title": "Comença amb Nessie",
+      "summary": "Inicia sessió a Nessie Cloud, troba el teu equip o desplega la plataforma Nessie a la infraestructura de la teva organització com a client empresarial."
     },
     "api": {
       "navLabel": "API",
@@ -246,6 +246,11 @@
       "navLabel": "Persones",
       "title": "Persones del teu equip",
       "summary": "Mira qui hi ha a l’equip, convida algú de nou i gestiona totes les persones de l’organització."
+    },
+    "usingNessie": {
+      "title": "Fes servir Nessie",
+      "summary": "Troba la teva feina, cerca a l’equip, posa’t al dia dels avisos i obtén ajuda a Nessie.",
+      "navLabel": "Fes servir Nessie"
     },
     "yourSettings": {
       "navLabel": "La teva configuració",

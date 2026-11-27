@@ -7,6 +7,7 @@
       "Pàgina d’un agent → <strong>Disparadors</strong>: tot el que desperta aquest agent, amb les programacions d’una sola vegada que ja s’han executat enumerades a <strong>Fet</strong>. <strong>Demana … una programació nova</strong> obre la conversa amb l’agent, que pot configurar una programació ell mateix; <strong>Afegeix un disparador tu mateix</strong> obre el formulari per a qualsevol tipus de disparador.",
       "<strong>Admin</strong> → <strong>Automatitzacions</strong> → <strong>Programacions i disparadors</strong>: tots els disparadors de l'equip, amb filtres per agent, projecte, tipus i estat.",
       "La conversa amb el teu <strong>Assistent personal</strong> → <strong>Disparadors</strong>: els disparadors que has configurat per al teu assistent. Només els veus tu.",
+      "En un canal, obre <strong>Detalls</strong> → <strong>Automatitzacions</strong> per veure què està configurat per a aquest canal.",
       "La configuració de columnes d'un tauler de projecte, una carpeta de documents i la configuració de correu d'una bústia ofereixen els disparadors que hi pertoquen: canvi de tasca, canvi de document i correu rebut."
     ]
   },
@@ -49,8 +50,8 @@
     "title": "Programa des d'una conversa",
     "items": [
       "Demana a qualsevol agent que faci alguna cosa més tard o de forma repetida. Et preguntarà la teva zona horària si no la sap.",
-      "Demana-li que enviï un missatge exacte a una hora fixada —un recordatori, una nota per a l'equip— i el desarà paraula per paraula.",
-      "Pregunta «què has programat?» per veure'n la llista, i demana-li que n'anul·li alguna per aturar-la. També apareixen als seus disparadors."
+      "Per a un recordatori o una nota per a l’equip, indica el text exacte, la destinació, l’hora i la zona horària. Per exemple, demana-li que publiqui «Envieu les vostres actualitzacions» aquí cada divendres a les 15:00 Europe/London. Tothom en un canal compartit rep la mateixa publicació a la mateixa hora.",
+      "Pregunta «què has programat?» per comprovar el text desat i la propera entrega. Les programacions també apareixen als disparadors de l’agent. Per canviar el text d’un missatge exacte, demana a l’agent que el cancel·li i desa el reemplaçament."
     ]
   },
   "manage": {
@@ -62,6 +63,22 @@
       "A la pestanya <strong>Disparadors</strong> d’un agent sempre es mostren tots els disparadors actius, per sobre dels fets. La llista de fets es pagina; canvia de pàgina a la part inferior. A <strong>Automatitzacions</strong>, el filtre <strong>Fet</strong> els mostra per a tot l’equip.",
       "<strong>Elimina el disparador</strong> el suprimeix per sempre. Un disparador que ja s’ha executat no es pot suprimir; pausa’l en lloc seu.",
       "Quan una programació s’atura sola, la seva pàgina explica per què i què cal fer. <strong>Torna a autoritzar</strong> la reinicia com a tu un cop has resolt la causa."
+    ]
+  },
+  "history": {
+    "title": "Comprova per què s’ha executat o no un disparador",
+    "steps": [
+      "Obre el disparador pel nom. Per a una programació o un interval, comprova <strong>Propera execució</strong>. Un disparador pot estar <strong>Activat</strong> encara que l’última execució hagi fallat, així que comprova també el resultat més recent.",
+      "A <strong>Entregues recents</strong>, troba l’hora i l’origen de l’intent. <strong>Entregat</strong> vol dir que s’ha iniciat una execució. Comprova l’estat de l’execució i la conversa de destinació per veure’n el resultat. <strong>Ha fallat</strong> en una entrega vol dir que l’execució no s’ha pogut iniciar. <strong>Omesa</strong> pot voler dir que no hi havia res a fer o que l’execució anterior encara continuava. Llegeix el motiu que hi ha al costat del resultat quan n’aparegui un.",
+      "Per a un intent més antic, fes servir <strong>Pàgina següent</strong> o canvia <strong>Elements per pàgina</strong>. Si el disparador necessita atenció, segueix les instruccions de la seva pàgina abans de tornar-ho a provar."
+    ]
+  },
+  "subscriptions": {
+    "title": "Rep les actualitzacions d’un agent per correu electrònic",
+    "steps": [
+      "A la pàgina d’un agent compartit, obre <strong>Accés</strong> i activa <strong>Envia’m per correu el que envia</strong>. L’opció està disponible per als agents autoritzats a enviar correus als subscriptors.",
+      "Quan l’agent envia una actualització als subscriptors, prové de la seva pròpia adreça electrònica. Si l’actualització conté material que no poden llegir tots els subscriptors, l’agent demana una revisió a la conversa abans d’enviar-la.",
+      "Torna a <strong>Accés</strong> i desactiva l’opció per deixar de rebre les teves actualitzacions. Cada company gestiona la seva pròpia subscripció."
     ]
   },
   "words": {

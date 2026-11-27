@@ -2,8 +2,8 @@
   "address": {
     "heading": "L'adreça",
     "intro": "Cada aplicació d'IA es connecta a Nessie a una sola adreça:",
-    "summary": "Això és tot el que necessita qualsevol d'elles. Iniciar sessió, registrar l'aplicació i triar què pot fer es fan tots a Nessie, en una pantalla que indica el nom de l'aplicació i on et tornarà a enviar. Mai no has de copiar una clau ni un testimoni.",
-    "apiAddress": "<code>{{apiEndpoint}}</code> és el mateix servidor a la seva adreça d'API, la que Nessie mostra a Configuració › Seguretat; qualsevol de les dues funciona. Executes Nessie tu mateix? Fes servir la teva adreça d'API amb <code>/mcp</code> al final."
+    "summary": "Per a una aplicació d'IA que admeti MCP remot amb OAuth, copia aquesta adreça. Nessie obre una pantalla d'inici de sessió i aprovació que mostra l'aplicació i on tornaràs.",
+    "apiAddress": "També pots fer servir <code>{{apiEndpoint}}</code>. En un desplegament empresarial, copia l'adreça del servidor a <strong>La teva configuració › Seguretat › Nessie MCP</strong>."
   },
   "chatgpt": {
     "steps": [
@@ -11,17 +11,17 @@
       "Posa-li el nom <strong>Nessie</strong> i, a <strong>Connexió</strong>, escriu <code>{{endpoint}}</code>.",
       "Tria OAuth com a autenticació. ChatGPT es registra sol a Nessie; no hi ha res més a omplir.",
       "Confirma l'avís sobre els servidors personalitzats i després <strong>Crea-ho com a connector</strong>.",
-      "ChatGPT obre Nessie. Inicia sessió si et ho demana, tria què pot fer i prem <strong>Permet</strong>."
+      "Instal·la Nessie des dels teus connectors i selecciona'l en una conversa escrivint <code>@</code>. Quan ChatGPT obri Nessie, inicia sessió si t'ho demana, revisa què pot fer i selecciona <strong>Permet</strong>."
     ],
     "plans": "Que puguis afegir un servidor personalitzat depèn del teu pla de ChatGPT i, en un espai de treball d'empresa, del que permetin els seus administradors. OpenAI canvia aquests controls de tant en tant; si els teus es veuen diferents, segueix els <openai>passos actuals d'OpenAI</openai> amb l'adreça de dalt."
   },
   "claude": {
-    "intro": "A claude.ai, a l'aplicació d'escriptori o a l'aplicació mòbil:",
+    "intro": "A Claude al web o a Claude Desktop:",
     "steps": [
-      "Ves a <strong>Personalitza › Connectors</strong> i selecciona <strong>Afegeix un connector personalitzat</strong>.",
-      "Escriu <code>{{endpoint}}</code> com a URL del servidor. Deixa buits l'identificador i el secret del client OAuth.",
-      "Si Claude et pregunta com s'ha d'identificar, tria <strong>Registra't automàticament</strong>.",
-      "Selecciona <strong>Connecta</strong>. Claude obre Nessie, on tries què pot fer i prems <strong>Permet</strong>."
+      "A <strong>Personalitza › Connectors</strong>, selecciona <strong>Afegeix</strong> i tria l'opció de connector web personalitzat.",
+      "Anomena el connector <strong>Nessie</strong>, introdueix <code>{{endpoint}}</code> com a URL i selecciona <strong>Continua</strong>.",
+      "Revisa la configuració detectada. Tria <strong>Inicia sessió ara</strong> i <strong>Registra automàticament</strong> per al client OAuth.",
+      "Acaba d'afegir el connector. Quan Claude obri Nessie, revisa l'accés i selecciona <strong>Permet</strong>."
     ],
     "teamPlans": "En un pla Team o Enterprise, un propietari afegeix el connector una sola vegada, a <strong>Configuració de l'organització › Connectors</strong>, i després cada persona el connecta amb el seu propi compte de Nessie. Guia d'Anthropic: <anthropic>Afegeix un connector que no és al directori</anthropic>."
   },
@@ -34,10 +34,10 @@
   },
   "decide": {
     "heading": "Què decideixes en connectar",
-    "intro": "L'aplicació treballa a Nessie com tu, i només arriba al que tu hi pots arribar. A la pantalla d'aprovació, tries:",
+    "intro": "A <strong>Connecta un programa</strong>, comprova el compte, l'equip i l'adreça de retorn. Continua només si acabes d'iniciar la connexió en aquesta aplicació.",
     "items": [
       "<strong>Què pot fer.</strong> Llegir i canviar taulers, llegir documents i escriure'ls com a esborranys, llegir Clients, treballar a Clients, enviar missatges als clients, gestionar el lloc web del teu equip, llegir els teus agents, i crear i canviar agents. Enviar missatges als clients, gestionar el lloc web, i crear i canviar agents estan desactivats tret que els activis. Publicar un document mai no és un permís: l'aplicació només pot demanar-ho, i tu aproves cadascun.",
-      "<strong>Quins equips.</strong> L'equip en què ets, i qualsevol altre equip de la teva organització que marquis. L'aplicació treballa en un equip alhora i mai no mou res entre ells."
+      "<strong>Quins equips.</strong> Per a les connexions que ofereixen una opció, comença pel teu equip actual o selecciona <strong>Tots els meus equips</strong>. Això inclou els equips als quals t'incorporis més endavant. L'aplicació funciona en un equip cada vegada i s'apliquen les regles de cada equip."
     ],
     "lifetime": "Una connexió dura fins que la revoquis, o fins que l'aplicació passi 90 dies sense usar-la. Cada vegada que l'aplicació l'usa, els 90 dies tornen a començar."
   },
@@ -46,7 +46,7 @@
     "items": [
       "<strong>Tiquets:</strong> trobar projectes i taulers, crear, editar i moure tiquets, comentar, adjuntar fitxers, i gestionar etiquetes, tipus de tiquet i llistes de comprovació.",
       "<strong>Documents:</strong> llegir els teus espais de coneixement, redactar i editar documents i spreadsheets, i demanar-te que n'publiquis un.",
-      "<strong>Clients:</strong> tot el que pots fer a Clients: la safata d'entrada de clients per correu, SMS, Facebook, Instagram i el xat del lloc web; la Outbox; contactes i fitxes de clients; contactes amb clients; butlletins; formularis; canals; números de telèfon i la signatura de correu de l'empresa. Alguns passos sempre els fas tu: iniciar sessió a la pàgina del proveïdor, escriure una contrasenya, pagar, compartir un document públicament i respondre una targeta d'aprovació."
+      "<strong>Clients:</strong> llegeix converses i contactes de clients permesos, administra converses i llistes i prepara butlletins o comunicacions. Les respostes als clients i l'enviament de comunicacions necessiten <strong>Envia missatges als clients</strong>. L'enviament de butlletins continua en mans d'una persona."
     ],
     "phoneVerification": "Per verificar el teu número de telèfon, obre l’enllaç que et dona l’aplicació i introdueix el codi de l’SMS a Nessie.",
     "start": "Comença una conversa amb alguna cosa com «llista els meus projectes de Nessie»."
@@ -56,7 +56,7 @@
     "intro": "Una aplicació pot cercar i llegir les bústies que has connectat a Nessie, per respondre preguntes com «Quina de les meves bústies va rebre el pressupost revisat?». Obre <strong>Clients › Bústies</strong> i tria <strong>Set up in Your settings › Security › Nessie MCP</strong>. L’aplicació no llegeix cap correu fins que ho permets:",
     "items": [
       "<strong>Tu marques cada bústia.</strong> A la pantalla d’aprovació, marca <strong>Llegir les bústies escollides</strong> i després cada bústia que l’aplicació pot llegir. Veus l’adreça de cadascuna i si és teva o compartida amb l’equip. Al principi no n’hi ha cap de marcada, i cada equip addicional té la seva pròpia elecció.",
-      "<strong>No s’hi afegeix res més tard.</strong> Una bústia que connectis després no s’hi inclou mai. Per canviar la llista, revoca l’aplicació a <strong>Configuració › Seguretat › Nessie MCP</strong> i torna-la a connectar.",
+      "<strong>Canvia la llista de bústies.</strong> Obre <strong>La teva configuració › Seguretat › Nessie MCP</strong>, revoca el programa i torna'l a connectar amb la nova selecció. Les bústies connectades noves queden desmarcades.",
       "<strong>Només llegeix.</strong> L’aplicació pot cercar a les bústies escollides sense preguntar-te cada vegada. No pot enviar, esborrar ni marcar correu com a llegit.",
       "<strong>Els canals de correu de Clients són a part.</strong> L’aplicació llegeix les converses d’un canal amb el permís <strong>Llegir Clients</strong>, i només el que Clients ha rebut."
     ],
@@ -64,7 +64,7 @@
   },
   "manage": {
     "heading": "Veure i desconnectar el que has connectat",
-    "body": "Cada aplicació connectada apareix a Nessie sota <strong>Configuració › Seguretat › Nessie MCP</strong>, amb el que pot fer, a quins equips arriba i quan es va fer servir per última vegada. Revocar-la la finalitza a l'instant. Un propietari de l'organització veu totes les connexions de l'organització, i pot desactivar completament la connexió, a <strong>Admin › Seguretat › Nessie MCP</strong>. Les claus d’accés són a la primera pestanya de Seguretat."
+    "body": "Obre <strong>La teva configuració › Seguretat › Nessie MCP</strong> i selecciona el programa per revisar-ne els permisos i els equips. Selecciona <strong>Revoca</strong> per finalitzar-ne l'accés. Els propietaris i administradors de l'organització poden administrar les connexions de l'organització a <strong>Administració › Seguretat › Nessie MCP</strong>."
   },
   "trouble": {
     "heading": "Si alguna cosa va malament",
@@ -76,6 +76,12 @@
       "Si l’inici de sessió falla després de l’aprovació, torna a iniciar la connexió des de la mateixa aplicació. Per a Claude Code, completa l’inici de sessió a l’ordinador on s’executa Claude Code."
     ]
   },
+  "externalServices": {
+    "title": "Connecta un servei per als agents de Nessie",
+    "text": [
+      "Per permetre que els agents de Nessie utilitzin un servei extern, obre <strong>Aplicacions</strong>. Segueix els <mcp>passos per connectar el servei</mcp> per connectar un compte o afegir un servidor MCP remot."
+    ]
+  },
   "discover": {
     "heading": "Per a agents i eines que descobreixen servidors",
     "intro": "Nessie publica els documents estàndard que busca un agent:",
@@ -83,5 +89,16 @@
     "oauth": "<code>{{protectedResource}}</code> i <code>{{authorizationServer}}</code> — com iniciar sessió (RFC 9728 i RFC 8414). Una crida sense autenticar al punt de connexió MCP remet al primer.",
     "registry": "<code>{{registryName}}</code> al Registre oficial de MCP.",
     "llms": "<code>{{llms}}</code> — aquesta pàgina i la resta de la documentació, perquè la llegeixi un model de llenguatge."
+  },
+  "teamAccess": {
+    "title": "Afegeix un equip a un programa connectat",
+    "steps": [
+      "Canvia a l’equip que vols afegir.",
+      "Obre <strong>La teva configuració › Seguretat › Nessie MCP</strong>, obre el programa i selecciona el botó <strong>Afegeix</strong> d’aquest equip.",
+      "Si el programa pot llegir el correu, tria les bústies d’aquest equip i selecciona <strong>Afegeix l’equip amb aquestes bústies</strong> o <strong>Afegeix l’equip sense correu</strong>."
+    ],
+    "after": [
+      "Per incloure tots els equips que pots fer servir, obre el programa a l’equip on l’has connectat i selecciona <strong>Permet tots els equips</strong> quan estigui disponible."
+    ]
   }
 }

@@ -65,7 +65,8 @@
       "<strong>Suprimeix tots els tiquets</strong> suprimeix el tauler i tots els seus tiquets, comentaris inclosos, després d'una segona confirmació. Les incidències de GitHub, Jira, Linear o Trello no es toquen."
     ],
     "after": [
-      "Un projecte sempre conserva almenys un tauler. Quan elimines el tauler per defecte, tries el nou per defecte al mateix temps."
+      "Les tres opcions s'apliquen a tot el tauler, inclosos els tiquets arxivats i els tiquets ocults per un filtre. Un projecte conserva com a mínim un tauler actiu. Quan arxives o elimines el tauler predeterminat, tria'n un substitut. Si elimines el tauler predeterminat movent-ne els tiquets, el destí es converteix en el predeterminat.",
+      "Per treure feina d'un tauler arxivat més endavant, ves a <strong>Configuració</strong> → <strong>Taulers</strong> → <strong>Taulers arxivats</strong> del projecte i obre'n la configuració. Les fonts mogudes continuen en pausa."
     ]
   },
   "views": {

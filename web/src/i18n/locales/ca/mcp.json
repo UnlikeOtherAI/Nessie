@@ -11,6 +11,23 @@
       "<strong>Cap endins.</strong> Nessie també és un <em>servidor</em> MCP. Un agent que s'executa en un altre lloc —Claude Code o Codex en l'ordinador d'una desenvolupadora— pot cridar els teus taulers i documents. Aquest punt final és <code>POST /mcp</code>, fora de <code>/api</code> a propòsit, perquè els dos significats oposats no quedin a un sol segment de camí de distància."
     ]
   },
+  "connectService": {
+    "title": "Connecta un servei a Aplicacions",
+    "steps": [
+      "Obre <strong>Aplicacions › Botiga pública</strong> i busca el servei. Si un proveïdor de confiança t’ha donat una adreça MCP remota, tria <strong>Afegeix una aplicació personalitzada</strong>, enganxa l’URL HTTPS a <strong>Adreça de l’aplicació</strong> i selecciona <strong>Afegeix l’aplicació</strong>.",
+      "A la fitxa de l’aplicació, tria <strong>Connecta per a tu</strong> per fer-la servir en les teves converses. Si l’aplicació ofereix <strong>Connecta per a un projecte o canal</strong>, tria-ho per configurar una connexió per a aquell projecte o canal.",
+      "Revisa la connexió i completa l’inici de sessió del proveïdor. Si l’aplicació demana una clau, tria <strong>Afegeix la clau</strong> i introdueix-la a <strong>Clau d’API o testimoni</strong>. Nessie la desa xifrada i no la torna a mostrar.",
+      "Per a una connexió de projecte o canal, fes servir <strong>Agents amb accés</strong> per triar quins agents la poden fer servir."
+    ]
+  },
+  "reconnectService": {
+    "title": "Repara o desconnecta un servei",
+    "items": [
+      "Si la finestra del proveïdor s’ha bloquejat, selecciona <strong>Obre l’inici de sessió ↗</strong> al diàleg de connexió. Inicia sessió amb el compte que volies connectar.",
+      "Si la connexió diu <strong>Cal tornar a connectar</strong>, obre-la a la pàgina de l’aplicació i selecciona <strong>Torna a connectar</strong>. Completa l’inici de sessió del proveïdor o proporciona una clau nova si se’t demana.",
+      "Per aturar l’ús futur del compte a través de l’aplicació, obre la connexió i tria <strong>Desconnecta</strong>."
+    ]
+  },
   "outbound": {
     "heading": "Connectar un servidor MCP a Nessie",
     "objects": {
@@ -20,7 +37,7 @@
         "Una <strong>entrada del catàleg</strong> és la definició d'un servidor —el seu nom, el seu transport, com s'autentica. S'escriu una vegada i es pot compartir.",
         "Una <strong>instància</strong> és aquesta entrada instal·lada en un àmbit, amb les credencials que hi arriben. Instal·lar la mateixa entrada per a dos equips diferents produeix dues instàncies."
       ],
-      "appStore": "La majoria de persones no toquen cap de les dues directament. La porta d'entrada a l'administració és l'Agent Store d'aplicacions a <code>/admin/apps</code>: navega pel mateix catàleg amb els detalls de connexió amagats, i <code>Connecta</code> en un anunci crea una instància. Els operadors que volen els objectes en brut fan servir <code>/api/mcp/catalog</code> i <code>/api/mcp/instances</code>.",
+      "appStore": "Obre <strong>Aplicacions</strong> per trobar una fitxa i gestionar-ne les connexions. Els operadors poden llegir les entrades i les instàncies subjacents a <code>/api/mcp/catalog</code> i <code>/api/mcp/instances</code>.",
       "discovery": "Si un servidor encara no és al catàleg, <code>POST /api/mcp/discover</code> rep una URL i retorna el que el servidor diu de si mateix, i <code>POST /api/mcp/library/import</code> extreu una entrada de la biblioteca pública de servidors. Una connexió de primera execució també es pot crear directament des d'una URL amb <code>POST /api/apps/custom</code>."
     },
     "transports": {
@@ -65,77 +82,6 @@
         "Les <strong>portes de política</strong> provenen de regles de política sobre el parell <code>tool</code>/<code>invoke</code>. Una regla que permet una invocació pot portar <code>requiresApproval</code>, i sense una aprovació verificada l'avaluació retorna <code>APPROVAL_REQUIRED</code> en lloc d'executar-se. Les regles s'avaluen primer les denegacions i s'ordenen per àmbit."
       ],
       "gap": "No podem confirmar quina pantalla de l'administració crea una regla de política <code>requiresApproval</code> per a una eina: el model de dades i l'aplicació estan tots dos implementats, però no hem pogut confirmar la pantalla que escriu aquesta regla."
-    }
-  },
-  "inbound": {
-    "heading": "Connectar un agent extern a Nessie",
-    "intro": "L'altra direcció. Nessie executa el seu propi servidor MCP a <code>POST /mcp</code>, sobre HTTP en flux, i és sense estat: cada crida porta la seva pròpia credencial i resol el seu propi actor, de manera que no hi ha cap sessió a la qual fixar un client a una rèplica. ChatGPT, Claude, Claude Code, Codex o un agent a l'ordinador portàtil d'algú poden treballar amb els teus taulers, documents i clients des de dins de qualsevol eina que aquella persona ja fa servir. El pas a pas per a cada aplicació és a <connect>Connecta ChatGPT, Claude i altres aplicacions d'IA</connect>.",
-    "credential": {
-      "heading": "Què és realment una credencial aparellada",
-      "intro": "Aquesta és la part que cal entendre bé, perquè el model mental evident —una clau d'API amb permisos adjunts— és el model equivocat.",
-      "notIdentity": "<strong>Una credencial aparellada mai no és una identitat.</strong> Designa una persona, i cada crida d'eina s'executa com aquella persona, contra les mateixes funcions de servei que criden les rutes HTTP. Per tant, un agent no pot arribar a res que la persona que l'ha deixat no pogués arribar fent clic. Els àmbits només poden restringir aquest abast; no hi ha cap àmbit que l'ampliï.",
-      "liveness": "La vigència es torna a llegir en cada crida, mai no es confia en el testimoni: la revocació, la caducitat, la versió del testimoni de la persona, la seva pertinença a l'organització i el seu rol actual. Una degradació, una desactivació o un «tanca'm la sessió a tot arreu» arriben a la següent crida de l'agent, no quan la credencial caduca.",
-      "token": "El testimoni és opac, amb el prefix <code>nag1_</code>, i s'emmagatzema només com a hash SHA-256. Una connexió que es renova dura fins que es revoca o passen 90 dies sense ús; una que no es renova dura fins que acaba la sessió de qui l'ha aprovat. Es rebutja amb un <code>403</code> específic en qualsevol ruta que no sigui el punt final MCP —presentar-lo en un altre lloc no és un èxit parcial que calgui tornar a intentar, que és el que evita que «he deixat a un agent els meus taulers» voldria dir «li he deixat el meu compte»."
-    },
-    "connect": {
-      "heading": "Dues maneres de connectar",
-      "browser": "Una aplicació que pot obrir un navegador —ChatGPT, Claude, Claude Code, Codex— utilitza el perfil d'autorització MCP: OAuth 2.1 amb PKCE (S256), registre dinàmic de clients a <code>POST /mcp/oauth/register</code>, testimonis de renovació i indicadors de recurs. L'aplicació envia la persona a <code>/settings/security</code>, ella tria què pot fer i a quins dels seus equips arriba, i el navegador torna a l'aplicació amb un codi. El seu testimoni d'accés dura una hora, i cada testimoni de renovació funciona una sola vegada; la connexió dura fins que es revoca o passen 90 dies sense ús.",
-      "device": "Un agent de línia d'ordres no controla cap navegador i no pot allotjar cap URL de retorn, de manera que s'aparella amb el flux d'autorització de dispositiu (RFC 8628).",
-      "steps": [
-        "L'agent crida <code>POST /mcp/auth/device</code> amb un <code>clientName</code> i els <code>scopes</code> que vol. Rep un <code>device_code</code>, un <code>user_code</code> curt, un <code>verification_uri</code> i un <code>verification_uri_complete</code> amb el codi ja a la consulta, més l'<code>interval</code> de sondeig i un <code>expires_in</code>. Mostra la URI.",
-        "Una persona obre aquella URI amb la sessió iniciada, a <code>/settings/security</code>. Veu quin agent ho demana, com a quin compte treballaria, fins quan, i exactament què podria fer —i tria <strong>Permet</strong> o <strong>No permetis</strong>.",
-        "L'agent sondeja <code>POST /mcp/auth/token</code> amb el <code>deviceCode</code>, respectant <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> i <code>access_denied</code>. En cas d'èxit, rep <code>{ access_token, token_type, scope, expires_at }</code>. Un agent que ha començat amb <code>\"refresh\": true</code> rep també <code>refresh_token</code> i <code>expires_in</code>, es renova a la mateixa ruta i manté la connexió mentre s'usa."
-      ],
-      "humanStep": "En qualsevol cas hi ha un pas humà, perquè la credencial hereta els drets d'una persona, de manera que una persona ha de triar deixar-los. Aquí no es crea accés de la nada. Connectar també es pot desactivar per a tota una organització a <code>/admin/security?tab=programs</code>, i aquesta resposta es comprova quan algú permet una connexió, no quan un agent en comença una."
-    },
-    "discovery": {
-      "heading": "Descoberta",
-      "chain": "Un <code>POST /mcp</code> sense autenticar respon <code>401</code> amb una capçalera <code>WWW-Authenticate</code> que apunta a <code>/.well-known/oauth-protected-resource</code> (RFC 9728), que nomena aquest origen com a servidor d'autorització; les seves metadades a <code>/.well-known/oauth-authorization-server</code> (RFC 8414) nomenen els punts finals de registre, autorització, testimoni i revocació. Aquesta cadena és tot el que necessita un client quan ja té l'adreça. Per trobar l'adreça a partir d'un domini, un agent llegeix <code>/.well-known/ai-catalog.json</code>, que nomena la targeta del servidor a <code>/mcp/server-card</code> (Targetes de servidor MCP, SEP-2127). Els punts finals del flux de dispositiu es llisten al document de recurs protegit sota <code>x-nessie-device-authorization</code>.",
-      "alias": "Un desplegament també pot respondre en una segona adreça més curta: el <code>https://nessie.works/mcp</code> de Nessie Cloud es redirigeix (proxy) a l'API, i un client que ha arribat per aquesta via rep aquella adreça de tornada com a recurs, mentre que l'inici de sessió es manté a l'API. Una redirecció no serviria, perquè un client rebutja les metadades que nomenen una adreça diferent de la que li han donat. L'operador enumera aquests orígens a <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
-    },
-    "scopes": {
-      "heading": "Àmbits i eines",
-      "intro": "Afegiu un equip a Configuració → Seguretat → Nessie MCP. Tots els meus equips inclou els equips als quals us uniu més endavant. <code>nessie_team_list</code> mostra els equips i <code>nessie_team_target</code> retorna l’adreça i el <code>teamId</code> de l’equip triat.",
-      "scopeHeader": "Àmbit",
-      "reachesHeader": "Arriba a",
-      "rows": {
-        "boardsRead": "Projectes, taulers i tiquets, amb els seus comentaris, fitxers, etiquetes, tipus i llistes de comprovació",
-        "boardsWrite": "Crear, editar i moure tiquets, i tot el que hi ha en ells. També podeu suprimir definitivament un tiquet de Nessie.",
-        "documentsRead": "Espais de coneixement, documents i spreadsheets. Demaneu les taules d’un projecte o un interval de cel·les d’un full de càlcul.",
-        "documentsWrite": "Redactar-los i editar-los, i demanar publicar-ne un",
-        "clientsRead": "La safata de clients, els contactes, les llistes de contactes, els butlletins i els formularis de contacte",
-        "clientsWrite": "Notes, prendre, assignar i tancar converses, llistes de contactes i preparar butlletins",
-        "clientsSend": "Qualsevol cosa que rep un client: una resposta, un primer correu o un SMS. Mai no es marca tret que la persona el marqui",
-        "websiteTools": "Les eines de pàgina del lloc web registrat de l'equip, operades en un navegador allotjat que pots controlar. Mai no es marca tret que la persona el marqui",
-        "agentsRead": "Els agents que pots veure, com està configurat cadascun i a quins subagents delega feina",
-        "agentsWrite": "Crear agents, canviar-ne les instruccions i el nivell de model, i donar-los subagents. Mai no es marca tret que la persona ho marqui.",
-        "calendarRead": "El calendari de l’equip tal com el mostra cadascú, quan les persones estan lliures alhora, i el teu propi horari laboral i les teves absències",
-        "calendarWrite": "El teu propi horari laboral, les teves absències i què veu l’equip del teu calendari, i programar una reunió al teu calendari, que n’envia la invitació als convidats. Mai no es marca tret que la persona ho marqui."
-      },
-      "missingScope": "Una crida sense l'àmbit que necessita torna com a resultat d'eina que nomena l'àmbit que cal demanar, no com a error de transport, perquè el model pugui informar de quelcom útil en lloc de tornar a intentar-ho contra una paret.",
-      "trackers": "No hi ha una família separada d'eines per a sistemes de seguiment externs. Un tauler és un tauler tant si les seves tasques s'originen a Nessie com si es reflecteixen des de Linear, Jira, GitHub o Trello, de manera que un sol conjunt d'eines cobreix tots dos, i cada tasca indica de quin és. El que canvia és l'escriptura: un tauler reflectit d'una font de només lectura rebutja una escriptura amb paraules, i diu a l'agent que l'altre sistema és propietari del tiquet i que tornar a intentar-ho no ajudarà."
-    },
-    "publishing": {
-      "heading": "Publicar un document és una aprovació, mai un àmbit",
-      "rule": "Els agents redacten; una persona publica. Aquesta regla s'aplica als agents propis de Nessie rebutjant directament un actor agent, però una credencial aparellada es resol com una <em>persona</em>, de manera que aquell rebuig no la pot detectar. La porta ha d'estar en un altre lloc.",
-      "approval": "Així doncs, <code>nessie_doc_publish</code> no publica. Obre una aprovació <code>knowledge.page.publish</code> —la mateixa que obre un agent de Nessie— i retorna <code>{ status: \"awaiting_approval\", approvalId }</code>. El sondeig retorna la mateixa sol·licitud en lloc d'obrir-ne una segona. La decisió es pren de la mateixa manera que totes les altres decisions de publicació a Nessie: per una persona, sobre aquell document, en el moment en què existeix.",
-      "noScope": "<strong>Deliberadament no hi ha cap àmbit de publicació.</strong> En va haver-hi un —una casella marcada en aparellar que deia que aquest agent podia publicar— i es va retirar. Decidia, una vegada i durant noranta dies, una pregunta que el producte fa per document a tot arreu, i la decidia abans que el document existís, de manera que la persona que la marcava no podia saber què acceptava publicar. <code>nessie_doc_publish</code> necessita <code>documents_write</code>, perquè demanar no és gratuït —llegeix la pàgina i posa una decisió davant d'algú—, però aquest àmbit no concedeix res sobre la publicació.",
-      "identities": "Dues identitats queden registrades a la sol·licitud, i la distinció és portant de càrrega. El <strong>sol·licitant és la credencial</strong>, mai la persona com a la qual actua. L'<strong>aprovador requerit és aquella persona</strong>, i només ella pot respondre. Si la sol·licitud nomenés la persona com a sol·licitant, la regla que impedeix que algú aprovi la seva pròpia sol·licitud inhabilitaria l'única persona amb dret a decidir."
-    },
-    "revoking": {
-      "heading": "Veure i revocar el que està aparellat",
-      "list": "Els agents aparellats d'una persona es llisten a <code>/settings/security</code>, amb una etiqueta i un control de revocació per a cadascun. Un propietari o administrador de l'organització veu totes les credencials de l'organització a <code>/admin/security?tab=programs</code> —com es diu cadascuna, què pot fer, si està activa, i de quin compte pren prestat— i en pot revocar qualsevol. La llista personal és només per a un mateix: una llista de credencials actives és una llista de punts d'entrada, no una lectura general.",
-      "audit": "Les escriptures fetes amb una credencial s'atribueixen a la persona que la presta i porten l'identificador de la credencial a les metadades d'auditoria, de manera que el registre pot distingir una edició pròpia d'una persona de la que ha fet el seu agent per a ella."
-    },
-    "gaps": {
-      "heading": "Què encara no està disponible",
-      "intro": "Ho diem explícitament, perquè la diferència entre les capacitats d'un protocol i les d'un servidor concret és on normalment la documentació falla:",
-      "items": [
-        "Els xats, els canals, les execucions i la gestió d'agents no estan exposats per MCP.",
-        "Un programa prepara un butlletí i una persona l'envia: res no envia, programa ni suprimeix una campanya, i el correu en si s'escriu al dissenyador.",
-        "Enllaçar i fusionar contactes, els canvis d'esquema del CRM, les importacions i la configuració de canals es queden amb una persona al navegador.",
-        "L'interruptor de connexió és una configuració a nivell d'organització. Les sobreescriptures a nivell d'equip i personals no són una cosa que un equip o una persona pugui establir avui."
-      ]
     }
   },
   "officialConnectors": {
@@ -397,6 +343,77 @@
     "stripeApi": {
       "heading": "Stripe",
       "body": "A Aplicacions, obre Stripe i afegeix una clau restringida. Per crear-la a Stripe, obre <strong>Developers → API keys → Create secret key</strong>, tria <strong>Sharing with a third-party service</strong> i defineix-ne els permisos. Nessie et demana que aprovis cada canvi, inclosos els reemborsaments. Amb una clau de producció Nessie només llegeix; per fer canvis, utilitza una clau de l’entorn de proves."
+    }
+  },
+  "inbound": {
+    "heading": "Connectar un agent extern a Nessie",
+    "intro": "L'altra direcció. Nessie executa el seu propi servidor MCP a <code>POST /mcp</code>, sobre HTTP en flux, i és sense estat: cada crida porta la seva pròpia credencial i resol el seu propi actor, de manera que no hi ha cap sessió a la qual fixar un client a una rèplica. ChatGPT, Claude, Claude Code, Codex o un agent a l'ordinador portàtil d'algú poden treballar amb els teus taulers, documents i clients des de dins de qualsevol eina que aquella persona ja fa servir. El pas a pas per a cada aplicació és a <connect>Connecta ChatGPT, Claude i altres aplicacions d'IA</connect>.",
+    "credential": {
+      "heading": "Què és realment una credencial aparellada",
+      "intro": "Aquesta és la part que cal entendre bé, perquè el model mental evident —una clau d'API amb permisos adjunts— és el model equivocat.",
+      "notIdentity": "<strong>Una credencial aparellada mai no és una identitat.</strong> Designa una persona, i cada crida d'eina s'executa com aquella persona, contra les mateixes funcions de servei que criden les rutes HTTP. Per tant, un agent no pot arribar a res que la persona que l'ha deixat no pogués arribar fent clic. Els àmbits només poden restringir aquest abast; no hi ha cap àmbit que l'ampliï.",
+      "liveness": "La vigència es torna a llegir en cada crida, mai no es confia en el testimoni: la revocació, la caducitat, la versió del testimoni de la persona, la seva pertinença a l'organització i el seu rol actual. Una degradació, una desactivació o un «tanca'm la sessió a tot arreu» arriben a la següent crida de l'agent, no quan la credencial caduca.",
+      "token": "El testimoni és opac, amb el prefix <code>nag1_</code>, i s'emmagatzema només com a hash SHA-256. Una connexió que es renova dura fins que es revoca o passen 90 dies sense ús; una que no es renova dura fins que acaba la sessió de qui l'ha aprovat. Es rebutja amb un <code>403</code> específic en qualsevol ruta que no sigui el punt final MCP —presentar-lo en un altre lloc no és un èxit parcial que calgui tornar a intentar, que és el que evita que «he deixat a un agent els meus taulers» voldria dir «li he deixat el meu compte»."
+    },
+    "connect": {
+      "heading": "Dues maneres de connectar",
+      "browser": "Una aplicació que pot obrir un navegador —ChatGPT, Claude, Claude Code, Codex— utilitza el perfil d'autorització MCP: OAuth 2.1 amb PKCE (S256), registre dinàmic de clients a <code>POST /mcp/oauth/register</code>, testimonis de renovació i indicadors de recurs. L'aplicació envia la persona a <code>/settings/security</code>, ella tria què pot fer i a quins dels seus equips arriba, i el navegador torna a l'aplicació amb un codi. El seu testimoni d'accés dura una hora, i cada testimoni de renovació funciona una sola vegada; la connexió dura fins que es revoca o passen 90 dies sense ús.",
+      "device": "Un agent de línia d'ordres no controla cap navegador i no pot allotjar cap URL de retorn, de manera que s'aparella amb el flux d'autorització de dispositiu (RFC 8628).",
+      "steps": [
+        "L'agent crida <code>POST /mcp/auth/device</code> amb un <code>clientName</code> i els <code>scopes</code> que vol. Rep un <code>device_code</code>, un <code>user_code</code> curt, un <code>verification_uri</code> i un <code>verification_uri_complete</code> amb el codi ja a la consulta, més l'<code>interval</code> de sondeig i un <code>expires_in</code>. Mostra la URI.",
+        "Una persona obre aquella URI amb la sessió iniciada, a <code>/settings/security</code>. Veu quin agent ho demana, com a quin compte treballaria, fins quan, i exactament què podria fer —i tria <strong>Permet</strong> o <strong>No permetis</strong>.",
+        "L'agent sondeja <code>POST /mcp/auth/token</code> amb el <code>deviceCode</code>, respectant <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> i <code>access_denied</code>. En cas d'èxit, rep <code>{ access_token, token_type, scope, expires_at }</code>. Un agent que ha començat amb <code>\"refresh\": true</code> rep també <code>refresh_token</code> i <code>expires_in</code>, es renova a la mateixa ruta i manté la connexió mentre s'usa."
+      ],
+      "humanStep": "En qualsevol cas hi ha un pas humà, perquè la credencial hereta els drets d'una persona, de manera que una persona ha de triar deixar-los. Aquí no es crea accés de la nada. Connectar també es pot desactivar per a tota una organització a <code>/admin/security?tab=programs</code>, i aquesta resposta es comprova quan algú permet una connexió, no quan un agent en comença una."
+    },
+    "discovery": {
+      "heading": "Descoberta",
+      "chain": "Un <code>POST /mcp</code> sense autenticar respon <code>401</code> amb una capçalera <code>WWW-Authenticate</code> que apunta a <code>/.well-known/oauth-protected-resource</code> (RFC 9728), que nomena aquest origen com a servidor d'autorització; les seves metadades a <code>/.well-known/oauth-authorization-server</code> (RFC 8414) nomenen els punts finals de registre, autorització, testimoni i revocació. Aquesta cadena és tot el que necessita un client quan ja té l'adreça. Per trobar l'adreça a partir d'un domini, un agent llegeix <code>/.well-known/ai-catalog.json</code>, que nomena la targeta del servidor a <code>/mcp/server-card</code> (Targetes de servidor MCP, SEP-2127). Els punts finals del flux de dispositiu es llisten al document de recurs protegit sota <code>x-nessie-device-authorization</code>.",
+      "alias": "Un desplegament també pot respondre en una segona adreça més curta: el <code>https://nessie.works/mcp</code> de Nessie Cloud es redirigeix (proxy) a l'API, i un client que ha arribat per aquesta via rep aquella adreça de tornada com a recurs, mentre que l'inici de sessió es manté a l'API. Una redirecció no serviria, perquè un client rebutja les metadades que nomenen una adreça diferent de la que li han donat. L'operador enumera aquests orígens a <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
+    },
+    "scopes": {
+      "heading": "Àmbits i eines",
+      "intro": "Fes servir <strong>La teva configuració › Seguretat › Nessie MCP</strong> per revisar l’accés d’un programa i afegir-hi l’equip actual. <strong>Tots els meus equips</strong> inclou els equips als quals t’uneixis més endavant. Fes servir <code>nessie_team_list</code> per veure els equips connectats i <code>nessie_team_target</code> per buscar un equip.",
+      "scopeHeader": "Àmbit",
+      "reachesHeader": "Arriba a",
+      "rows": {
+        "boardsRead": "Projectes, taulers i tiquets, amb els seus comentaris, fitxers, etiquetes, tipus i llistes de comprovació",
+        "boardsWrite": "Crear, editar i moure tiquets, i tot el que hi ha en ells. També podeu suprimir definitivament un tiquet de Nessie.",
+        "documentsRead": "Espais de coneixement, documents i spreadsheets. Demaneu les taules d’un projecte o un interval de cel·les d’un full de càlcul.",
+        "documentsWrite": "Redactar-los i editar-los, i demanar publicar-ne un",
+        "clientsRead": "La safata de clients, els contactes, les llistes de contactes, els butlletins i els formularis de contacte",
+        "clientsWrite": "Notes, prendre, assignar i tancar converses, llistes de contactes i preparar butlletins",
+        "clientsSend": "Qualsevol cosa que rep un client: una resposta, un primer correu o un SMS. Mai no es marca tret que la persona el marqui",
+        "websiteTools": "Les eines de pàgina del lloc web registrat de l'equip, operades en un navegador allotjat que pots controlar. Mai no es marca tret que la persona el marqui",
+        "agentsRead": "Els agents que pots veure, com està configurat cadascun i a quins subagents delega feina",
+        "agentsWrite": "Crear agents, canviar-ne les instruccions i el nivell de model, i donar-los subagents. Mai no es marca tret que la persona ho marqui.",
+        "calendarRead": "El calendari de l’equip tal com el mostra cadascú, quan les persones estan lliures alhora, i el teu propi horari laboral i les teves absències",
+        "calendarWrite": "El teu propi horari laboral, les teves absències i què veu l’equip del teu calendari, i programar una reunió al teu calendari, que n’envia la invitació als convidats. Mai no es marca tret que la persona ho marqui."
+      },
+      "missingScope": "Una crida sense l'àmbit que necessita torna com a resultat d'eina que nomena l'àmbit que cal demanar, no com a error de transport, perquè el model pugui informar de quelcom útil en lloc de tornar a intentar-ho contra una paret.",
+      "trackers": "No hi ha una família separada d'eines per a sistemes de seguiment externs. Un tauler és un tauler tant si les seves tasques s'originen a Nessie com si es reflecteixen des de Linear, Jira, GitHub o Trello, de manera que un sol conjunt d'eines cobreix tots dos, i cada tasca indica de quin és. El que canvia és l'escriptura: un tauler reflectit d'una font de només lectura rebutja una escriptura amb paraules, i diu a l'agent que l'altre sistema és propietari del tiquet i que tornar a intentar-ho no ajudarà."
+    },
+    "publishing": {
+      "heading": "Publicar un document és una aprovació, mai un àmbit",
+      "rule": "Els agents redacten; una persona publica. Aquesta regla s'aplica als agents propis de Nessie rebutjant directament un actor agent, però una credencial aparellada es resol com una <em>persona</em>, de manera que aquell rebuig no la pot detectar. La porta ha d'estar en un altre lloc.",
+      "approval": "Així doncs, <code>nessie_doc_publish</code> no publica. Obre una aprovació <code>knowledge.page.publish</code> —la mateixa que obre un agent de Nessie— i retorna <code>{ status: \"awaiting_approval\", approvalId }</code>. El sondeig retorna la mateixa sol·licitud en lloc d'obrir-ne una segona. La decisió es pren de la mateixa manera que totes les altres decisions de publicació a Nessie: per una persona, sobre aquell document, en el moment en què existeix.",
+      "noScope": "<strong>Deliberadament no hi ha cap àmbit de publicació.</strong> En va haver-hi un —una casella marcada en aparellar que deia que aquest agent podia publicar— i es va retirar. Decidia, una vegada i durant noranta dies, una pregunta que el producte fa per document a tot arreu, i la decidia abans que el document existís, de manera que la persona que la marcava no podia saber què acceptava publicar. <code>nessie_doc_publish</code> necessita <code>documents_write</code>, perquè demanar no és gratuït —llegeix la pàgina i posa una decisió davant d'algú—, però aquest àmbit no concedeix res sobre la publicació.",
+      "identities": "Dues identitats queden registrades a la sol·licitud, i la distinció és portant de càrrega. El <strong>sol·licitant és la credencial</strong>, mai la persona com a la qual actua. L'<strong>aprovador requerit és aquella persona</strong>, i només ella pot respondre. Si la sol·licitud nomenés la persona com a sol·licitant, la regla que impedeix que algú aprovi la seva pròpia sol·licitud inhabilitaria l'única persona amb dret a decidir."
+    },
+    "revoking": {
+      "heading": "Veure i revocar el que està aparellat",
+      "list": "Obre <strong>La teva configuració › Seguretat › Nessie MCP</strong> per veure i revocar les teves connexions. Els propietaris i administradors de l’organització poden veure i revocar les connexions de l’organització a <strong>Admin › Seguretat › Nessie MCP</strong>.",
+      "audit": "Les escriptures fetes amb una credencial s'atribueixen a la persona que la presta i porten l'identificador de la credencial a les metadades d'auditoria, de manera que el registre pot distingir una edició pròpia d'una persona de la que ha fet el seu agent per a ella."
+    },
+    "gaps": {
+      "heading": "Què encara no està disponible",
+      "intro": "Ho diem explícitament, perquè la diferència entre les capacitats d'un protocol i les d'un servidor concret és on normalment la documentació falla:",
+      "items": [
+        "Fes servir Nessie per gestionar els canals i la seva configuració.",
+        "Un programa prepara un butlletí i una persona l'envia: res no envia, programa ni suprimeix una campanya, i el correu en si s'escriu al dissenyador.",
+        "Enllaçar i fusionar contactes, els canvis d'esquema del CRM, les importacions i la configuració de canals es queden amb una persona al navegador.",
+        "L'interruptor de connexió és una configuració a nivell d'organització. Les sobreescriptures a nivell d'equip i personals no són una cosa que un equip o una persona pugui establir avui."
+      ]
     }
   }
 }
