@@ -85,7 +85,11 @@
     "void": "Keeps the original. A recorded expense also gets an opposite entry. First remove a bank match in “{{reconciliation}}”.",
     "lines": "Use “{{add}}” or “{{edit}}” to enter quantity, price and tax for each line.",
     "download": "Saves the original file.",
-    "priceBasis": "Choose “{{inclusive}}” if the printed unit price includes VAT, or “{{exclusive}}” for a price before VAT. Enter “{{rate}}” when required."
+    "priceBasis": "Choose “{{inclusive}}” if the printed unit price includes VAT, or “{{exclusive}}” for a price before VAT. Enter “{{rate}}” when required.",
+    "category": "If the suggestion fits, select the “Use” button with the category’s name. To pick one yourself, open “{{choose}}” or “{{another}}” and select “{{save}}”. The confirmed category applies when you record or link the expense.",
+    "categoryRetry": "If there is no usable suggestion, use “{{choose}}” to choose manually. If the team has no expense categories, open “{{add}}” to create one in “{{preferences}}”.",
+    "categoryWhere": "Open the saved receipt in “{{receipts}}”. Review the suggestion or choose manually under “{{category}}” and select “{{save}}” to confirm a manual choice.",
+    "categoryChange": "Choose a replacement and select “{{save}}”. If the expense is split across categories, open its transaction and use “{{edit}}”."
   },
   "suppliers": {
     "summary": "The people and businesses the team pays.",

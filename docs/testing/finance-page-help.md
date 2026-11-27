@@ -19,6 +19,8 @@ takes no argument for the page on screen, or one page kind from its list.
 
 The page assistant can explain where to find a record and which controls to use.
 Its page guide contains no balances or record details and performs no writes.
+Receipt category suggestions run through the receipt workflow. A person confirms
+the category before it can be applied to an expense.
 
 ## Automated checks
 
@@ -47,7 +49,7 @@ starts. An address that matches no page says so.
 | Transactions | `/live/cash/transactions` | Record, transfer, filters |
 | Transaction | `/live/cash/transactions/:id` | Categories, links, corrections |
 | Receipts | `/live/cash/receipts` | Add receipt, original file |
-| Expense receipt | `/live/cash/receipts/:id` | Enter prices with or without VAT, record the expense |
+| Expense receipt | `/live/cash/receipts/:id` | Confirm a category, retry a suggestion, enter prices with or without VAT, record the expense |
 | Suppliers | `/live/cash/suppliers` | Add supplier |
 | Supplier | `/live/cash/suppliers/:id` | Bills, balances |
 | Supplier bill | `/live/cash/suppliers/:id?bill=` | Payments and credits |

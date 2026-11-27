@@ -85,7 +85,11 @@
     "void": "L’originale resta. Una spesa registrata riceve anche una registrazione opposta. Prima rimuovi l’abbinamento in «{{reconciliation}}».",
     "lines": "Usa «{{add}}» o «{{edit}}» per inserire quantità, prezzo e imposta per riga.",
     "download": "Salva il file originale.",
-    "priceBasis": "Scegli «{{inclusive}}» se il prezzo unitario stampato include l’IVA oppure «{{exclusive}}» se il prezzo è al netto dell’IVA. Indica «{{rate}}» quando richiesto."
+    "priceBasis": "Scegli «{{inclusive}}» se il prezzo unitario stampato include l’IVA oppure «{{exclusive}}» se il prezzo è al netto dell’IVA. Indica «{{rate}}» quando richiesto.",
+    "category": "Se il suggerimento è adatto, seleziona il pulsante «Usa» con il nome della categoria. Per sceglierla a mano, apri «{{choose}}» o «{{another}}» e seleziona «{{save}}». La categoria confermata viene applicata quando registri o colleghi la spesa.",
+    "categoryRetry": "Se non c’è un suggerimento adatto, usa «{{choose}}» per scegliere manualmente. Se il team non ha categorie di spesa, apri «{{add}}» per crearne una in «{{preferences}}».",
+    "categoryWhere": "Apri la ricevuta salvata in «{{receipts}}». Controlla il suggerimento o scegli manualmente in «{{category}}», quindi seleziona «{{save}}» per confermare la scelta manuale.",
+    "categoryChange": "Scegli una nuova categoria e seleziona «{{save}}». Se la spesa è suddivisa tra più categorie, apri la sua transazione e usa «{{edit}}»."
   },
   "suppliers": {
     "summary": "Le persone e le aziende che il team paga.",
