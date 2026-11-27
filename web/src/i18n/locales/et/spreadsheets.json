@@ -25,7 +25,8 @@
         "Loe märkust, kui import lõpeb: <strong>Imporditud, midagi ei jäänud välja.</strong> või loend kõigest, mida see versioon ei suuda kanda."
       ],
       "after": [
-        "Vanad .xls failid ei saa importida. Ava need Excelis, salvesta .xlsx-na ja laadi see üles."
+        "Vanad .xls failid ei saa importida. Ava need Excelis, salvesta .xlsx-na ja laadi see üles.",
+        "Arvutustabeli tüpiseeritud veergudega loendina kasutamiseks vali <strong>Make a table from this</strong>. <tables>Impordi see Tablesisse</tables>, et töötada eraldi koopiaga selle viimati salvestatud versioonist."
       ]
     },
     "edit": {
@@ -41,7 +42,8 @@
     "together": {
       "title": "Tööta koos",
       "text": [
-        "Kõik, kellel spreadsheet on avatud, näevad teiste muudatusi nende toimumise ajal ja näevad ülal, kes seal on. Kui ühendus katkeb, võid jätkata kirjutamist: sinu muudatused ootavad ja saadetakse, kui oled taas võrgus."
+        "Kõik, kellel arvutustabel on avatud, näevad üksteise muudatusi nende tegemise ajal ning üleval näidatakse, kes selles on. Kui ühendus katkeb, saad edasi kirjutada. Võrgus tagasi olles saadab Nessie järjekorras olnud muudatused.",
+        "Kui keegi liigutab või kustutab rea ajal, mil muudatus ootab, proovib Nessie seda õigesse kohta rakendada. Kui teatatakse, et muudatust ei saanud uuesti rakendada, kontrolli mõjutatud ridu enne selle uuesti sisestamist."
       ]
     },
     "versions": {
@@ -63,7 +65,8 @@
         "Vajuta <strong>Laadi alla</strong>."
       ],
       "after": [
-        "Read, mille filter peidab, jäävad failis peidetuks, kuid filtrit ennast ei salvestata."
+        "Exceli töövihikus jäävad filtriga peidetud read peidetuks. Töövihik ei säilita filtrireegleid.",
+        "Paigaldatud telefonirakenduses järgi <downloads>samu salvestamissamme nagu teiste Docs-i allalaadimiste puhul</downloads>."
       ]
     },
     "agents": {

@@ -3,9 +3,9 @@
   "where": {
     "title": "Kust seda leida",
     "items": [
-      "Vasakus ribas <strong>Admin</strong> → <strong>Agendid</strong>. Loendil on kolm vahekaarti: <strong>Minu</strong>, <strong>Jagatud</strong> ja <strong>Sisseehitatud</strong>.",
+      "Valige oma meeskond, siis avage <strong>Admin</strong> → <strong>Agents</strong>. Kasutage <strong>Mine</strong> oma privaatse agentide jaoks, <strong>Shared</strong> meeskonna agentide jaoks, mida te näete, ja <strong>Built-in</strong> Nessie’ga kaasatud agentide jaoks.",
       "<strong>Uus agent</strong> loendi ülaosas või menüü <strong>Loo</strong> → <strong>Agent</strong> alustab uut.",
-      "Vali loendis agent, et avada tema leht. Selle lehe nupp <strong>Ava vestlus</strong> alustab temaga juttu.",
+      "Valige agent loendist, et avada selle lehekülg. Kui see pakub <strong>Open conversation</strong>, kasutage seda, et rääkida sellega. Lülitage samal ekraanil <strong>Agent Store</strong>, et leida agentid, mida te võite oma meeskonda lisada.",
       "Vestluses ühe agendiga avab pealkirjaribal oleva <strong>Ava agendi leht</strong> tema lehe. Väikesel ekraanil on see jaotises <strong>Veel lehe toiminguid</strong>."
     ]
   },
@@ -93,6 +93,32 @@
       "note": "Müügidirektor ei küsi midagi sellest."
     }
   },
+  "store": {
+    "title": "Leida ja jagada koopiaid Agent Store’is",
+    "intro": "Agent Store võimaldab lisada koopia mõne poolest avaldatud agentist või valmistada oma agenti teiste lisamiseks. Koopial on oma seaded ja juurdepääs meeskonnas, mis selle lisab.",
+    "install": {
+      "title": "Lisa mõne poolest avaldatud agent",
+      "figureAlt": "Agent Store'i loend, kus Kontrollid-vahekaart on avatud ja Lisa minu meeskonda-nupp on nähtav.",
+      "figureCaption": "Ava Checks, et näha, millal kirjet kontrolliti ja kas Nessie töötajad selle üle vaatasid.",
+      "steps": [
+        "Lülitu meeskonnale, kes agenti vajab. Ava <strong>Admin</strong> → <strong>Agents</strong> → <strong>Agent Store</strong> → <strong>Browse</strong>. Otsi nime järgi või kitsenda tulemusi väljadega <strong>Who it is for</strong> ja <strong>Category</strong>.",
+        "Ava kirje ja loe täpseid juhiseid jaotisest <strong>What's inside</strong>. Vaata <strong>Checks</strong>, et näha, mida kontrolliti ja kas Nessie töötajad selle üle vaatasid.",
+        "Vali <strong>Add to my team</strong>. Määra nimi, mudel ja <strong>Who can use it</strong>. Vali, millist valikulist materjali lisada ning milliseid tööriistu või ühendatud rakendusi see kasutada võib. Juhised lisatakse alati. Selles sammus otsustad, kas koopia on privaatne või jagatud.",
+        "Vajuta <strong>Add agent</strong>. Ava selle vahekaart <strong>About</strong> ja vaata jaotist <strong>From the Agent Store</strong>, et leida veel vajalikke ühendusi või õigusi. Kui mõni valitud mälestus ei laadinud, vali <strong>Load the rest</strong>."
+      ],
+      "after": "Avaldaja mandaadid, ajalugu ja õigused jäävad algse agendi juurde. Kaasa võetud ajakavad saabuvad väljalülitatuna. Kui kuvatakse <strong>See what changed</strong>, on loendis uuem versioon. Sinu koopia säilitab praeguse versiooni."
+    },
+    "publish": {
+      "title": "Avalda oma agendi koopia",
+      "steps": [
+        "Ava hallatav agent ja vali <strong>Publish to the Agent Store</strong> või ava <strong>Agent Store</strong> ja vali <strong>Publish your agent</strong>.",
+        "Täida kirje. Jaotises <strong>Who can add it</strong> vali <strong>Your team</strong> või <strong>Your organisation</strong>. Organisatsiooni omanik või administraator võib sisseloginud liikmetele kogu selles Nessies valida ka <strong>Public</strong>. Avalikud kirjed vajavad Nessie töötajate ülevaatust.",
+        "Jaotises <strong>What travels</strong> vali materjal, mida soovid jagada, ja seejärel <strong>Prepare for publishing</strong>. Mõlemad juhisedokumendid kaasatakse. Vali ainult dokumendid ja õpitud materjal, mida sinu sihtrühm võib lugeda.",
+        "Loe ettevalmistatud tekst läbi. Muuda või jäta välja kõik, mida kontrollid nõuavad parandada. Kui sul palutakse teha otsus, vaata lõik enne heakskiitmist üle. Avalda, kui kontrollid on lõpetatud, või saada avalik versioon ülevaatuseks."
+      ],
+      "after": "Jätkamiseks või esildise kontrollimiseks naase <strong>Agent Store</strong> → <strong>Yours</strong>. Loendis oleva agendi puhul ava <strong>Manage</strong>, et avaldada uus versioon, või vali <strong>Withdraw from the store</strong>. Tagasivõtmine peatab uued paigaldused; juba lisatud koopiad töötavad edasi. Sisseehitatud agente, ajutisi abilisi, väliste toodete agente ega agente, mis kasutavad sinu arvutis töötavat mudelit, ei saa avaldada."
+    }
+  },
   "page": {
     "portrait": "Vali agendi portreel pliiats, et laadida üles pilt või joonistada uus oma meeskonna portreestiilis või selle ühe portree jaoks mõnes muus stiilis. Vaata enne salvestamist eelvaadet. Uue joonise eest tasutakse meeskonna arvelt.",
     "title": "Agendi leht",
@@ -105,7 +131,7 @@
       "<strong>Päästikud</strong> — kõik, mis teda iseseisvalt äratab: ajastused, sündmused, veebikonksud ja käsitsi käivitused. Vaata <automations>päästikud ja automaatika</automations>.",
       "<strong>Täpsemalt</strong> — mida avad harva: tema <strong>Dokumendid</strong>, tema <strong>Mälestused</strong>, tema <strong>Ligipääs</strong> (mida ta tohib kasutada ja kes teda kasutada tohib) ja tema <strong>Tegevus</strong> (vestlused ja ebaõnnestunud käitused), seejärel ülesannete lüliti ja kustutamine."
     ],
-    "header": "Lehe ülaosas <strong>Ava vestlus</strong> räägib agendiga ja <strong>Avalda agentide poes</strong> pakub tema koopiat teistele. Agendil, mida sa ei saa muuta, teeb <strong>Loo oma koopia</strong> sinu enda koopia kohandamiseks. Nime all, igal vahekaardil, ütleb leht, mida agent parasjagu teeb, ja kui ta töötab, siis nupu <strong>Peata</strong>, ning ütleb, kes teda haldab.",
+    "header": "Lehe ülaosas on otse vesteldavate agentide puhul saadaval <strong>Open conversation</strong>. Kui näed jagatud agenti, kuid ei saa seda muuta, kasuta enda koopia loomiseks valikut <strong>Create a copy you own</strong>. Nime all näed igal vahekaardil, mida agent teeb ja kes seda haldab. Töö ajal kuvatakse <strong>Stop</strong>.",
     "figureAlt": "Agendi leht vahekaardil Teave, rida vahekaartidest Teave kuni Täpsemalt",
     "figureCaption": "Agendi leht. Iga vahekaart on üks osa tema seadistusest.",
     "assistantTitle": "Saa abi agendi muutmisel",
@@ -140,7 +166,8 @@
       "<strong>Juhised</strong> vahekaardil <strong>Teave</strong> on koht, kus iga käitus algab. Ütle, milleks agent on, kuidas ta peaks töötama ja millal ta peaks küsima. Need salvestatakse agendi dokumendina <code>AGENTS.md</code>. Vestluses õpitud eelistused jäävad mällu. Agendi püsijuhiseid saad muuta siin.",
       "<strong>Rohkem valikuid</strong> juhiste all sisaldab <strong>Hääl ja viis</strong>: kuidas agent inimestega räägib (vali stiil, näiteks <strong>Lühidalt ja otse</strong>, ja muuda seejärel sõnastust) ning hääl, millega ta kõnes räägib. Tema töö stiil hoitakse failis <code>personality.md</code>.",
       "<strong>Täpsemalt</strong> → <strong>Dokumendid</strong> on agendi enda dokumendiruum. Pane sinna viitematerjal ja ta loeb seda töötades. Dokumenti saab jagada kitsamalt kui agenti.",
-      "Hoia saladused juhistest ja dokumentidest eemal: igaüks, kes saab agendi dokumente lugeda, saab neid lugeda."
+      "Kui <strong>About</strong> näitab <strong>Restore required instructions</strong>, arhiveeris keegi faili, mida agent vajab. Agendi haldaja saab valida <strong>Restore required file</strong>, et taastada fail koos salvestatud ajalooga.",
+      "Hoia saladused juhistest ja dokumentidest eemal. Igaüks, kes saab agendi dokumente lugeda, võib neid lugeda."
     ]
   },
   "skills": {
@@ -161,10 +188,10 @@
       "<strong>Programmeerimisseansid</strong> — eraldi õigused seansside lugemiseks ja juhtimiseks. Õiguse lubamine ei tee toetamata toimingut kättesaadavaks.",
       "<strong>Pilvebrauser</strong> — laseb agendil kasutada veebilehti meeskonna brauseris. Organisatsiooni omanik või administraator lülitab selle sisse. Vaata <browsers>brauseritega agendid</browsers>.",
       "<strong>E-post</strong> — annab agendile tema enda e-posti aadressi.",
-      "<strong>Arvutid, rakendused ja uuringud</strong> — millistel arvutitel ta tohib töötada, valitakse iga arvuti vahekaardil <strong>Agendid</strong>, millised ühendatud rakendused iga rakenduse vahekaardil <strong>Ligipääsuga agendid</strong> ning uuringud uuringuteenuse lehel. Iga rida viib sinna lingiga.",
+      "<strong>Computers, apps and research</strong> viib kohtadesse, kus juurdepääsu annad. Kasuta arvuti vahekaarti <strong>Agents</strong>, rakenduse valikut <strong>Agents with access</strong> või uurimisteenuse lehte. Ühendatud konto kasutamiseks järgi linki <strong>Connected accounts</strong> ja halda juurdepääsu konto enda seadetes.",
       "<strong>Klientide kanalid</strong> — iga selle meeskonna Klientide kanal, kus agent on: selle liik, agendi roll seal, kas agendil on selle jaoks juhised, ja veebivestluse puhul kaustad, millest ta vastab, ning tänased automaatsed vastused. Iga rida avab kanali lehe, kus rolli ja juhiseid muudetakse. Jaotis ütleb ka: „Veebilehe külastajatele vastates tohib see agent kasutada ainult valitud vastuste kaustu ja kliendile vastamise tööriistu.“"
     ],
-    "check": "<strong>Kontrolli ligipääsu</strong> selgitab lihtsate sõnadega, mida agent võib saavutada ja miks.",
+    "check": "Kui sul on UnlikeOtherAI süsteemiadministraatori juurdepääs, pakub <strong>Tools and apps</strong> valikut <strong>Check access</strong>, et näha, milleni agent ulatub ja miks.",
     "protected": "Pilvebrauseri, projekti ja muid kaitstud tööriistu annab organisatsiooni omanik või administraator.",
     "figureAlt": "Agendi Ligipääs, mis avatakse vahekaardilt Täpsemalt, lülititega tema tööriistade ja ühendatud rakenduste jaoks",
     "figureCaption": "Ligipääs: iga lüliti salvestub, kui vajutad."
@@ -300,15 +327,22 @@
       "<strong>Jagatud</strong> — agent võib töötada jagatud kanalites. Inimesed, kes neid kanaleid näevad, saavad teda leida; inimesed, kes sinna kirjutada saavad, saavad teda kutsuda. Lisa ta kanalisse kanali <strong>Üksikasjad</strong> → <strong>Agendid</strong> kaudu.",
       "Kas agent on privaatne või jagatud, valitakse loomisel ja seda ei saa hiljem muuta."
     ],
-    "ownershipIntro": "<strong>Täpsemalt</strong> → <strong>Ligipääs</strong> → <strong>Kellel on õigus seda kasutada</strong> ütleb, kes agenti haldab:",
+    "ownershipIntro": "Ava <strong>Advanced</strong> → <strong>Access</strong> → <strong>Who may change it</strong>, et näha, kes agenti haldab:",
     "ownership": [
-      "<strong>Sinu omanduses</strong> — sina ning organisatsiooni omanikud ja administraatorid saate seda muuta.",
+      "<strong>Owned by you</strong> tähendab, et saad agenti muuta. Organisatsiooni omanikud ja administraatorid saavad muuta ka sinu omanduses olevat jagatud agenti.",
       "<strong>Anna omandiõigus meeskonnale</strong> — kõik, kes pääsevad agendini kanali kaudu, saavad siis muuta tema juhiseid, mudelit, tööriistu ja piiranguid. Näidatakse kui <strong>Meeskonna omanduses</strong>.",
       "<strong>Võta omandiõigus</strong> — teeb meeskonna omanduses oleva agendi jälle sinu omaks, nii et seda saavad muuta ainult sina ning organisatsiooni omanikud ja administraatorid."
     ],
-    "store": "Teistele meeskondadele koopia andmiseks avalda see <strong>Agentide poes</strong> (<strong>Admin</strong> → <strong>Agentide pood</strong>). Avaldamine loob ettevalmistatud koopia: keegi, kes selle paigaldab, saab oma sõltumatu agendi, ning sinu agent ja tema ligipääs jäävad sinu omaks. Agendi faili salvestamiseks ava tema lehel <strong>Täpsemalt</strong> ja vali <strong>Laadi alla paketina</strong>. Fail sisaldab agenti ja tema alamagente koos juhiste, seadete, tööriistade, dokumentide, kontrollnimekirjade, oskuste ja piltidega, kuid mitte seda, mida agent ja tema alamagendid töö käigus kogusid: ei vestlusi, mälestusi, kirjeid, sisselogimisandmeid ega võtmeid.",
+    "store": "Teistele koopia andmiseks <store>avalda see Agent Store'is</store>. Agendi failina hoidmiseks ava <strong>Advanced</strong> ja vali <strong>Download as a package</strong>. Pakett võib sisaldada alam-agente, juhiseid, seadeid, dokumente, kontrollnimekirju, oskusi ja pilte. Vestlused, mälestused, kliendikirjed, sisselogimised ja võtmed paketti ei lähe.",
     "figureAlt": "Agendi Ligipääs, mis avatakse vahekaardilt Täpsemalt: kes seda kasutada võib, kes seda muuta võib ja nupp Anna omandiõigus meeskonnale",
     "figureCaption": "Ligipääs: kes agenti kasutada võib ja kes seda muuta võib."
+  },
+  "supervision": {
+    "title": "Vali, milliseid agente juhendatav liige kasutada saab",
+    "items": [
+      "Meeskonna administraatorid saavad liikme meeskonnas avada <strong>Admin</strong> → <strong>People</strong> → <strong>Members</strong> ja inimese valida. Jaotises <strong>Agents they may use</strong> märgi agendid, kellega ta vestelda võib. Jäta kõik kastid tühjaks, et lubada kõik agendid, mida ta muidu kasutada saaks. Tema Personal Assistant jääb kättesaadavaks. Vaata <memberRules>juhiseid, kellaaegu ja lubatud agente</memberRules>.",
+      "Kui vestlus kuulub juhendamise alla, näeb liige teadet <strong>Admins of this team can read this conversation.</strong> Administraatoritel on liikme lehel valiku <strong>Read conversations</strong> kaudu ainult lugemisõigus. Liikme enda Personal Assistanti vestlused jäävad privaatseks. Vaata <supervision>kuidas juhendamine töötab</supervision>."
+    ]
   },
   "memories": {
     "title": "Mida ta mäletab",
@@ -316,11 +350,11 @@
     "items": [
       "<strong>Sinu</strong> hoiab seda, kuidas sa soovid, et sinuga käitutaks, ja mida agent on sinuga koos õppinud. <strong>Jagatud meeskonnaga</strong> hoiab seda, mida ta kõigile hoiab.",
       "Midagi, mida mainid enda kohta möödaminnes, näiteks toitumisviis, tunnid, mil sa ära oled, või kulupiirang, jäetakse meelde eraldi ülesandest, mille kohta küsisid. Agent peab seda seejärel silmas, kui küsid millegi muu kohta, ja ainult siis, kui küsid sina.",
-      "Vali mälestus, et näha, kus see õpiti. <strong>Paranda</strong> salvestab sinu parandust mustandina ja kasutusel olev versioon jääb kasutusse kuni selle ajani. <strong>Unusta</strong> eemaldab selle kõigi jaoks, kellele see hoiti.",
-      "Lüliti <strong>Hoia selle agendi mälestusi</strong> lõpetab õppimise. Olemasolevad mälestused jäävad loetavaks, nii et saad neid ikka unustada.",
+      "Vali mälestus, et näha, kus see õpiti. Õpitud mälestuse puhul salvestab <strong>Correct</strong> tavaliselt mustandi, samal ajal kui praegune versioon jääb kasutusse. Kontrollimata kohaliku protseduuri parandust tuleb uuesti kontrollida. Mälestuse puhul, mille salvestamist agendilt selgesõnaliselt palusid, asendab <strong>Update memory</strong> salvestatud versiooni.",
+      "Lülita <strong>Keep memories for this agent</strong> välja, et agent lõpetaks taaskasutatavate protseduuride õppimise ja mäluteenuse kasutamise. Olemasolevaid mälestusi saad endiselt lugeda või unustada. <strong>Saved memories</strong>, millel palusid alles jääda, on saadaval ka siis, kui õpitud mälu on välja lülitatud või ühenduseta.",
       "Kui ütled agendile, et midagi, mida ta õppis, on muutunud, näiteks uus protsess või uus väärtus, hoiab ta uut versiooni ja lõpetab vana kasutamise. Selleks, et näha, kuidas midagi varem oli, küsi agendilt; ta saab loetleda varasemad versioonid koos muutmise kuupäevadega."
     ],
-    "note": "Näed ainult neis kohtades õpitud mälestusi, mida saad avada.",
+    "note": "Näed ainult mälestusi, mis on õpitud kohtades, mida saad avada. Kasuta valikut Forget, et eemaldada kõik versioonid kõigi nende jaoks, kelle tarbeks seda hoiti. Vestlustes juba saadetud sõnumid jäävad alles.",
     "figureAlt": "Agendi Mälestused, mis avatakse vahekaardilt Täpsemalt: lüliti Hoia selle agendi mälestusi ning nimekirjad Sinu ja Jagatud meeskonnaga",
     "figureCaption": "Mälestused: loe, paranda või unusta, mida agent õppis."
   },
