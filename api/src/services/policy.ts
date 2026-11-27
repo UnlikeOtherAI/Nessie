@@ -5,6 +5,7 @@ import type {
   PolicyDecision,
   PolicyResourceType,
 } from '@nessie/schemas'
+import { FINANCE_CASH_POLICY_ACTIONS } from '@nessie/schemas/finance-cash'
 import {
   buildScopeChain,
   loadRulesForChecks,
@@ -24,7 +25,7 @@ const NATIVE_ACTIONS = {
   finance_credit: ['view', 'create'],
   finance_settlement: ['view', 'create', 'link', 'revoke'],
   finance_forecast: ['view', 'create'],
-  finance_cash: ['view', 'create', 'link'],
+  finance_cash: FINANCE_CASH_POLICY_ACTIONS,
 } as const satisfies {
   [R in FinanceNativeRequirement['resourceType']]: readonly Extract<FinanceNativeRequirement, { resourceType: R }>['action'][]
 }

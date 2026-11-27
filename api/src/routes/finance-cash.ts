@@ -1,7 +1,9 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
+import { UoaRosterIdentityError, UoaRosterUnavailableError } from '@nessie/team-admin'
 import { fileContentDisposition } from '@nessie/runtime'
-import { FinanceCashDuplicateReceiptSchema, FinanceCashQuerySchema, FinanceCashRequestSchema, FinanceCashResultSchema,
+import { FINANCE_CASH_RECEIPT_DETAIL_HEADER, FINANCE_CASH_RECEIPT_DETAIL_VERSION,
+  FinanceCashDuplicateReceiptSchema, FinanceCashQuerySchema, FinanceCashRequestSchema, FinanceCashResultSchema,
   FinanceCashStatementInputSchema } from '@nessie/schemas/finance-cash'
 import { sendApiError } from '../lib/api.js'
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
@@ -10,6 +12,7 @@ import { readBankStatementOriginal, reviewBankStatement } from '../services/fina
 import { FinanceCashError } from '../services/finance-cash/values.js'
 import { readCashReceiptMatches } from '../services/finance-cash/receipt-matching.js'
 import { readCashReceipt, readCashReceiptOriginal } from '../services/finance-cash/receipts.js'
+import { legacyReceiptDetail } from '../services/finance-cash/receipt-contract.js'
 import { registerFinanceReportingRoutes } from './finance-reporting.js'
 import { registerFinanceCashReportRoutes } from './finance-cash-reports.js'
 import { registerFinancePayableRoutes } from './finance-payables.js'
@@ -18,6 +21,8 @@ import type { RouteDeps } from './types.js'
 import { registerFinanceCashClassificationRoutes } from './finance-cash-classification.js'
 import { registerFinanceReceiptProposalRoutes } from './finance-receipt-proposals.js'
 import { registerFinanceProposalRoutes } from './finance-proposals.js'
+import { organizationPersonNames } from '../services/organization-person-names.js'
+import { registerFinanceReceiptCategoryRoutes } from './finance-cash-receipt-category.js'
 
 const base = '/api/finance/cash'
 const empty = z.object({}).strict()
@@ -33,6 +38,7 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps)
   registerFinanceCashClassificationRoutes(app, deps)
   registerFinanceReceiptProposalRoutes(app, deps)
   registerFinanceProposalRoutes(app, deps)
+  registerFinanceReceiptCategoryRoutes(app, deps)
   const run = createFinanceNativeRouteBoundary(deps)
   app.get(base, (request, reply) => run(request, reply, false, async actor => {
     const query = parse(FinanceCashQuerySchema, request.query, reply)
@@ -44,7 +50,8 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps)
       const input = parse(FinanceCashRequestSchema, request.body, reply)
       if (!input) return
       try {
-        return FinanceCashResultSchema.parse(await saveFinanceCash(deps.prisma, actor, input.key, input.command))
+        return FinanceCashResultSchema.parse(
+          await saveFinanceCash(deps.prisma, actor, input.key, input.command, deps.fileService))
       } catch (error) {
         if (!(error instanceof FinanceCashError) || error.code !== 'duplicate_receipt' || !error.relatedReceiptId) {
           throw error
@@ -89,16 +96,42 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps)
     if (!params) return
     const query = parse(historyQuery, request.query, reply)
     if (!query) return
-    return protect(receiptReadAccess, async () => readCashReceipt(deps.prisma, bookScope(actor.tenant), params.id,
-      query.page, await canUseFinanceCashAction(deps.prisma, actor, 'create'),
-      await canUseFinanceCashAction(deps.prisma, actor, 'link')))
+    const version = request.headers[FINANCE_CASH_RECEIPT_DETAIL_HEADER]
+    if (version !== undefined && version !== FINANCE_CASH_RECEIPT_DETAIL_VERSION) {
+      return sendApiError(reply, 400, 'FINANCE_CASH_RECEIPT_CONTRACT_INVALID', 'FINANCE_CASH_RECEIPT_CONTRACT_INVALID')
+    }
+    return protect(receiptReadAccess, async () => {
+      const scope = bookScope(actor.tenant)
+      const [write, post, revoke, link] = await Promise.all([
+        canUseFinanceCashAction(deps.prisma, actor, 'edit'), canUseFinanceCashAction(deps.prisma, actor, 'create'),
+        canUseFinanceCashAction(deps.prisma, actor, 'revoke'), canUseFinanceCashAction(deps.prisma, actor, 'link'),
+      ])
+      const detail = await readCashReceipt(deps.prisma, scope, params.id, query.page, {
+        write, post, void: revoke, link,
+      })
+      if (version !== FINANCE_CASH_RECEIPT_DETAIL_VERSION) return legacyReceiptDetail(detail)
+      const current = { ...detail, contractVersion: 2 as const }
+      if (!deps.personDisplays) return current
+      const actorIds = [...new Set(detail.history.flatMap(event => event.actorId ? [event.actorId] : []))]
+      try {
+        const names = await organizationPersonNames(deps.prisma,
+          { ...scope, uoaIdentity: actor.actionContext.uoaIdentity }, deps.personDisplays)(actorIds)
+        return { ...current, history: detail.history.map(event => {
+          const actorName = event.actorId && names.get(event.actorId)
+          return actorName ? { ...event, actorName } : event
+        }) }
+      } catch (error) {
+        if (error instanceof UoaRosterIdentityError || error instanceof UoaRosterUnavailableError) return current
+        throw error
+      }
+    })
   }))
   app.get(base + '/receipts/:id/original', (request, reply) => run(request, reply, false, async (actor, protect) => {
     if (!parse(empty, request.query, reply)) return
     const params = parse(receiptParams, request.params, reply)
     if (!params) return
     const file = await protect(receiptReadAccess,
-      async () => readCashReceiptOriginal(deps.prisma, bookScope(actor.tenant), params.id))
+      async () => readCashReceiptOriginal(deps.prisma, bookScope(actor.tenant), params.id, deps.fileService))
     const filename = Buffer.from(file.filename, 'utf8').toString('utf8')
     reply.type(file.mime).header('Content-Disposition', fileContentDisposition('attachment', filename))
       .header('Content-Security-Policy', "default-src 'none'; sandbox").header('Referrer-Policy', 'no-referrer')

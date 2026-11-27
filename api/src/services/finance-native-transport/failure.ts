@@ -31,7 +31,10 @@ export const financeNativeFailure = (error: unknown): FinanceNativeFailure => {
   }
   if (error instanceof FinanceCashError || error instanceof FinanceMoneyError) {
     const reason = error instanceof FinanceCashError ? error.code : 'invalid'
-    return as(reason === 'invalid' || reason === 'receipt_currency' ? 400 : reason === 'not_found' ? 404 : 409,
+    if (reason === 'receipt_upgrade_required') return as(426, 'FINANCE_CASH_RECEIPT_UPGRADE_REQUIRED')
+    if (reason === 'receipt_credits') return as(402, 'FINANCE_CASH_RECEIPT_CREDITS')
+    if (reason === 'storage_quota') return as(413, 'FINANCE_CASH_STORAGE_QUOTA')
+    return as(['invalid', 'receipt_currency', 'receipt_file'].includes(reason) ? 400 : reason === 'not_found' ? 404 : 409,
       'FINANCE_CASH_' + reason.toUpperCase())
   }
   const owned = error instanceof FinanceNativeIssueError ? 'ISSUE_' + error.issueReason.toUpperCase()

@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { FinanceAmountSchema, FinanceCurrencySchema, FinanceMoneySchema } from './finance-money.js'
 import { ClientCalendarDateSchema as date } from './clients-opening-hours.js'
 import { FinanceCashRecurrenceFields, FinanceCashScheduleDetailsSchema } from './finance-cash-recurrence.js'
+import type { PolicyAction } from './governance.js'
 
 export { advanceCashSchedule, cashBusinessDate, cashDate, dayString, FinanceCashSchedulePreviewSchema,
   FINANCE_CASH_MAX_RESUME_SKIPS, nextCashDate, previewCashSchedule } from './finance-cash-recurrence.js'
@@ -11,14 +12,17 @@ import { FinanceCashBankMatchHistorySchema, FinanceCashStatementInputSchema, Fin
   FinanceCashStatementSchema } from './finance-cash-bank.js'
 export * from './finance-cash-bank.js'
 import { cashReceiptCommands, FinanceCashReceiptStatusSchema } from './finance-cash-receipts.js'
-export { FINANCE_RECEIPT_MATCH_PAGE_SIZE, FINANCE_RECEIPT_LINE_LIMIT, FinanceReceiptTaxTreatmentSchema,
+export { FINANCE_RECEIPT_MATCH_PAGE_SIZE, FINANCE_RECEIPT_LINE_LIMIT,
+  FinanceReceiptPriceBasisSchema, FinanceReceiptTaxTreatmentSchema,
   FinanceCashPostReceiptSchema, FinanceCashReceiptPostingReviewSchema, FinanceCashReceiptProposalSchema,
   type FinanceCashReceiptProposal,
   FinanceCashReceiptLineEvidenceSchema, FinanceCashDuplicateReceiptSchema, type FinanceCashReceiptLineInput,
   FinanceCashReceiptMatchPageSchema, type FinanceCashReceiptMatchPage, type FinanceCashReceiptLink,
   FINANCE_RECEIPT_HISTORY_PAGE_SIZE, FINANCE_RECEIPT_MAX_BYTES, FinanceCashReceiptDetailSchema,
+  FINANCE_CASH_RECEIPT_DETAIL_HEADER, FINANCE_CASH_RECEIPT_DETAIL_VERSION, FinanceCashReceiptLegacyDetailSchema,
   FinanceReceiptMimeSchema, type FinanceCashReceiptDetail, type FinanceCashReceiptSnapshot } from './finance-cash-receipts.js'
 
+export const FINANCE_CASH_POLICY_ACTIONS = ['view', 'create', 'edit', 'link', 'revoke'] as const satisfies readonly PolicyAction[]
 const id = z.string().uuid()
 const label = z.string().trim().min(1).max(240)
 const transferFields = {

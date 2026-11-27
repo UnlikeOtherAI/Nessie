@@ -4,8 +4,10 @@ import { getFinanceCurrencyPrecision, normalizeFinanceMoney } from '../finance-m
 
 export class FinanceCashError extends Error {
   constructor(readonly code: 'invalid' | 'not_found' | 'conflict' | 'account_archived' | 'account_has_schedules'
-    | 'duplicate_receipt' | 'receipt_line_total' | 'matched_receipt' | 'receipt_currency'
-    | 'closed_period' | 'matched_entry' | 'reversed_entry', readonly relatedReceiptId?: string) { super(code) }
+    | 'duplicate_receipt' | 'receipt_line_total' | 'receipt_upgrade_required' | 'matched_receipt' | 'receipt_currency'
+    | 'closed_period' | 'matched_entry' | 'reversed_entry' | 'receipt_file' | 'receipt_credits'
+    | 'storage_quota',
+    readonly relatedReceiptId?: string) { super(code) }
 }
 export { cashDate, dayString, nextCashDate } from '@nessie/schemas/finance-cash'
 export const cashCurrency = (value: string) => FinanceCurrencySchema.parse(value)
@@ -24,8 +26,13 @@ export function receiptBytes(command: Extract<FinanceCashCommand, { action: 'rec
   const bytes = Buffer.from(command.original, 'base64')
   const signature = command.mime === 'application/pdf' ? '255044462d' : command.mime === 'image/png'
     ? '89504e470d0a1a0a' : 'ffd8ff'
-  if (bytes.length === 0 || bytes.length > FINANCE_RECEIPT_MAX_BYTES || bytes.toString('base64') !== command.original
-    || !bytes.subarray(0, signature.length / 2).equals(Buffer.from(signature, 'hex'))
-    || /[\\/\u0000-\u001f\u007f]/.test(command.filename)) throw new FinanceCashError('invalid')
+  if (bytes.toString('base64') !== command.original || /[\\/\u0000-\u001f\u007f]/.test(command.filename)) {
+    throw new FinanceCashError('invalid')
+  }
+  // Contents that are not the claimed type, or too large, name the file as the thing to change.
+  if (bytes.length === 0 || bytes.length > FINANCE_RECEIPT_MAX_BYTES
+    || !bytes.subarray(0, signature.length / 2).equals(Buffer.from(signature, 'hex'))) {
+    throw new FinanceCashError('receipt_file')
+  }
   return bytes
 }

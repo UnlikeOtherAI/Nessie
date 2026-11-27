@@ -1,9 +1,8 @@
-import { createHash } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
+import type { FileService } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { FinanceCashPageSchema, type FinanceCashCommand, type FinanceCashQuery } from '@nessie/schemas/finance-cash'
-import { FinanceNativeAccessError, isFinanceNativePermissionRefusal,
-  prepareFinanceNativeAccess } from '../finance-native-access.js'
+import { FinanceNativeAccessError, isFinanceNativePermissionRefusal, prepareFinanceNativeAccess } from '../finance-native-access.js'
 import { isFinanceProgramCashAction } from '@nessie/schemas/finance-intents'
 import { pairedFinanceCredentialId } from '../finance-paired-access.js'
 import { normalizeFinanceMoney } from '../finance-money/index.js'
@@ -16,10 +15,14 @@ import { importBankSource, importLegacyBankLines } from './bank-import.js'
 import { changeBankStatement, matchCashLine } from './bank-statements.js'
 import { changeCashSchedule } from './schedules.js'
 import { applyCashReceipt, postLegacyReceipt } from './receipts.js'
+import { uploadCashReceipt, type CashReceiptUpload } from './receipt-upload.js'
+import { cashCommandHash, closeCashCommand, openCashCommand, prepareCashActions, type CashAction } from './command-book.js'
 import { cashDate, FinanceCashError } from './values.js'
 
+type LedgerCommand = Exclude<FinanceCashCommand, CashReceiptUpload>
+
 async function apply(
-  tx: Prisma.TransactionClient, bookId: string, command: FinanceCashCommand, key: string, actorId: string,
+  tx: Prisma.TransactionClient, bookId: string, command: LedgerCommand, key: string, actorId: string,
 ) {
   switch (command.action) {
     case 'account': return (await tx.financeCashAccount.create({ data: {
@@ -32,12 +35,12 @@ async function apply(
     case 'supplier': return (await tx.financeCashSupplier.create({
       data: { bookId, name: command.name, reference: command.reference },
     })).id
-    case 'receipt': case 'editReceipt': case 'postReceipt': case 'voidReceipt': case 'setReceiptLines':
-    case 'matchReceipt': case 'detachReceipt':
+    case 'editReceipt': case 'postReceipt': case 'voidReceipt': case 'setReceiptLines':
+    case 'matchReceipt': case 'detachReceipt': case 'categoriseReceipt':
       return applyCashReceipt(tx, bookId, command, key, actorId)
     case 'entry':
       if (command.receiptId && command.categoryId) throw new FinanceCashError('invalid')
-      if (command.receiptId) return postLegacyReceipt(tx, bookId, command.receiptId, command)
+      if (command.receiptId) return postLegacyReceipt(tx, bookId, command.receiptId, command, actorId)
       return postToCashAccount(tx, bookId, command, key, actorId)
     case 'transfer': case 'schedule': return postToCashAccount(tx, bookId, command, key)
     case 'editSchedule': case 'postScheduled': case 'stopSchedule': case 'pauseSchedule': case 'resumeSchedule':
@@ -55,9 +58,23 @@ async function apply(
 const bankActions: ReadonlySet<FinanceCashCommand['action']> = new Set([
   'import', 'match', 'matchReceipt', 'detachReceipt', 'statementImport', 'statementClose', 'statementReopen', 'statementCorrect',
 ])
+const receiptEditActions: ReadonlySet<FinanceCashCommand['action']> = new Set(['receipt', 'editReceipt', 'setReceiptLines'])
+const receiptReviewActions: ReadonlySet<FinanceCashCommand['action']> = new Set([
+  'postReceipt', 'voidReceipt', 'matchReceipt', 'detachReceipt',
+])
+function cashCommandActions(command: FinanceCashCommand): CashAction[] {
+  if (command.action === 'categoriseReceipt') return command.entryId ? ['view', 'edit', 'create'] : ['view', 'edit']
+  if (receiptEditActions.has(command.action)) return ['view', 'edit']
+  if (receiptReviewActions.has(command.action) || (command.action === 'entry' && command.receiptId)) {
+    if (command.action === 'voidReceipt') return ['view', 'revoke']
+    return ['view', bankActions.has(command.action) ? 'link' : 'create']
+  }
+  return [bankActions.has(command.action) ? 'link' : 'create']
+}
 
 export async function saveFinanceCash(
   db: PrismaClient, actor: AuthorizedActionContext, key: string, command: FinanceCashCommand,
+  files?: FileService | null,
   approval?: {
     check: (tx: Prisma.TransactionClient, bookId: string, replaying: boolean) => Promise<void>
     complete: (tx: Prisma.TransactionClient, bookId: string, resultId: string) => Promise<void>
@@ -65,31 +82,21 @@ export async function saveFinanceCash(
 ) {
   if (pairedFinanceCredentialId(actor) && !isFinanceProgramCashAction(command.action))
     throw new FinanceNativeAccessError('person_required')
-  const action = bankActions.has(command.action) ? 'link' : 'create'
-  const access = await prepareFinanceNativeAccess(db, actor, { resourceType: 'finance_cash', action },
-    undefined, { pairedPreparation: true })
-  const { organizationId, teamId, sponsorUserId: actorId } = access
-  const inputHash = createHash('sha256').update(JSON.stringify(command)).digest('hex')
+  const accesses = await prepareCashActions(db, actor, cashCommandActions(command))
   try {
+    if (command.action === 'receipt') {
+      if (!files) throw new Error('Receipt file storage is unavailable')
+      return await uploadCashReceipt(db, files, actor, key, command, accesses)
+    }
+    const inputHash = cashCommandHash(command)
     return await db.$transaction(async tx => {
-      // Also serializes the first write to an empty team's book.
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'finance-cash:' + organizationId + ':' + teamId},0))`
-      await access.lockForCommit(tx)
-      await access.consume(tx)
-      const book = await tx.financeCashBook.upsert({ where: { organizationId_teamId: { organizationId, teamId } },
-        update: {}, create: { organizationId, teamId }, select: { id: true } })
-      const existing = await tx.financeCashMutation.findUnique({ where: { bookId_key: { bookId: book.id, key } } })
-      if (existing && (existing.inputHash !== inputHash || existing.actorId !== actorId)) throw new FinanceCashError('conflict')
-      await approval?.check(tx, book.id, Boolean(existing))
-      const resultId = existing?.resultId ?? await apply(tx, book.id, command, key, actorId)
-      if (!existing) await tx.financeCashMutation.create({
-        data: { bookId: book.id, key, actorId, inputHash, resultId },
-      })
-      if (!existing) await approval?.complete(tx, book.id, resultId)
-      await access.consume(tx)
+      const book = await openCashCommand(tx, accesses, key, inputHash)
+      await approval?.check(tx, book.bookId, Boolean(book.replayed))
+      const resultId = book.replayed ?? await apply(tx, book.bookId, command, key, accesses[0]!.sponsorUserId)
+      await closeCashCommand(tx, accesses, book, key, inputHash, resultId, approval?.complete)
       return { key, resultId }
     }, { timeout: 30000 })
-  } finally { await access.recheckDelivery(db) }
+  } finally { for (const access of accesses) await access.recheckDelivery(db) }
 }
 
 export async function readFinanceCash(db: PrismaClient, actor: AuthorizedActionContext, query: FinanceCashQuery) {
@@ -98,7 +105,8 @@ export async function readFinanceCash(db: PrismaClient, actor: AuthorizedActionC
   const { organizationId, teamId } = access
   try {
     const [write, reconcile] = await Promise.all([
-      canUseFinanceCashAction(db, actor, 'create'), canUseFinanceCashAction(db, actor, 'link'),
+      canUseFinanceCashAction(db, actor, query.area === 'receipts' ? 'edit' : 'create'),
+      canUseFinanceCashAction(db, actor, 'link'),
     ])
     return await db.$transaction(async tx => {
       const book = await tx.financeCashBook.findUnique({ where: { organizationId_teamId: { organizationId, teamId } } })
@@ -112,7 +120,7 @@ export async function readFinanceCash(db: PrismaClient, actor: AuthorizedActionC
 }
 
 export async function canUseFinanceCashAction(db: PrismaClient, actor: AuthorizedActionContext,
-  action: 'create' | 'link') {
+  action: Exclude<CashAction, 'view'>) {
   try {
     const possible = await prepareFinanceNativeAccess(db, actor, { resourceType: 'finance_cash', action },
       undefined, { pairedPreparation: true })

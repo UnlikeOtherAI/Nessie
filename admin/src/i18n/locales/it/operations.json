@@ -389,6 +389,7 @@
     "ruleApplies": "Si applica a {{roles}} in {{scope}} · priorità {{priority}}",
     "protectedDeleteBody": "Ogni organizzazione conserva questa regola, che verrà ripristinata al prossimo aggiornamento.",
     "ruleDeleteBody": "La regola {{resource}}.{{action}} per {{roles}} smetterà di applicarsi immediatamente.",
+    "financeCashReceiptScope": "Si applica al team selezionato. Le azioni sulle ricevute richiedono anche Visualizza. Modifica consente di aggiungere e modificare le ricevute, Crea di registrare le spese, Collega di abbinare ricevute e spese e Revoca di annullare le ricevute.",
     "financeNativeScope": "Si applica al team selezionato. Ogni azione ha un permesso indipendente; il permesso Visualizza non è necessario per le altre azioni. Per impostazione predefinita non viene concesso alcun permesso."
   },
   "rootPages": {

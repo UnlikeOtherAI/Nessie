@@ -18,26 +18,32 @@ const blankLine: FinanceCashReceiptLineInput = {
 }
 const newLine = (): Draft => ({ key: crypto.randomUUID(), value: blankLine })
 
-export function CashReceiptLines({ id, receipt, canUse, onSaved }: {
+export function CashReceiptLines({ id, receipt, canUse, onSaved, onEditingChange }: {
   id: string; receipt?: FinanceCashReceiptDetail; canUse: () => boolean; onSaved: () => void
+  onEditingChange: (editing: boolean) => void
 }) {
   const { t, i18n } = useTranslation('finance')
   const { t: common } = useTranslation('common')
   const [editing, setEditing] = useState<{ revision: number; rows: Draft[] }>()
   const editable = Boolean(receipt?.write && receipt.status === 'unposted' && !receipt.payableBill)
   const mutation = useBankMutation(() => canUse() && editable)
-  const form = cashReceiptLineForm(blankLine, t, common('save'))
+  const supportsInclusive = receipt?.contractVersion === 2
+  const form = cashReceiptLineForm(blankLine, t, common('save'), supportsInclusive)
   const heading = form.title
   const start = () => {
     if (!canUse() || !receipt || !editable) return
-    const rows = receipt.lines?.rows.map(({ description, quantity, unitPrice, treatment, rate }) => ({
-      key: crypto.randomUUID(), value: { description, quantity, unitPrice, treatment, rate },
+    const rows = receipt.lines?.rows.map(({ description, quantity, unitPrice, treatment, rate, priceBasis }) => ({
+      key: crypto.randomUUID(), value: { description, quantity, unitPrice, treatment, rate, priceBasis },
     })) ?? [newLine()]
     mutation.clear()
     setEditing({ revision: receipt.revision, rows })
+    onEditingChange(true)
   }
-  const close = () => setEditing(undefined)
-  const stale = Boolean(editing && receipt?.revision !== editing.revision)
+  const close = () => {
+    setEditing(undefined)
+    onEditingChange(false)
+  }
+  const stale = Boolean(editing && (!editable || receipt?.revision !== editing.revision))
   const update = (key: string, field: ReceiptLineField, input: string) => {
     setEditing(value => value && ({ ...value, rows: value.rows.map(row => row.key === key
       ? { ...row, value: changeCashReceiptLine(row.value, field, input) } : row) }))
@@ -45,7 +51,7 @@ export function CashReceiptLines({ id, receipt, canUse, onSaved }: {
   useLocalBack({ id: 'cash-receipt-lines-' + id, active: Boolean(editing && receipt), label: heading,
     priority: LOCAL_BACK_PRIORITY.columnBase, onBack: close })
   if (!receipt) return null
-  if (!receipt.lines?.rows.length && !editable) return null
+  if (!receipt.lines?.rows.length && !editable && !editing) return null
   const amount = receipt.lines?.total
     ? formatNativeSummaryAmount(receipt.lines.total, i18n.language) + ' ' + receipt.money.currency : null
   const add = () => {
@@ -68,7 +74,7 @@ export function CashReceiptLines({ id, receipt, canUse, onSaved }: {
         lines: editing.rows.map(row => row.value) }, () => { close(); onSaved() })
     }}>
       {editing.rows.map(({ key, value }) => {
-        const model = cashReceiptLineForm(value, t, common('save'))
+        const model = cashReceiptLineForm(value, t, common('save'), supportsInclusive)
         return <fieldset key={key} disabled={mutation.busy} className="grid gap-3 border-b border-[color:var(--sep)] pb-3">
           <div className="grid gap-3 sm:grid-cols-2">
             {model.fields.map(field => <FinanceFieldControl key={field.id} field={field}

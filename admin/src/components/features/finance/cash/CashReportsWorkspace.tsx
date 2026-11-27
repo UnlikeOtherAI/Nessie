@@ -70,15 +70,16 @@ function CashReportResults({ period, selection, onFilter }: { period: FinanceRep
     setBusy(true); setStatus('')
     try {
       await freezeCashReport(api, period, canExport)
-      if (canExport()) { setStatus('exportSaved'); query.refetch() }
-    } catch (error) { if (canExport()) setStatus(error instanceof Error && error.message === 'storage' ? 'exportRetry' : 'exportFailed') }
-    finally { setBusy(false) }
+      setStatus('exportSaved')
+    } catch { setStatus('exportFailed') }
+    // The list also shows a snapshot whose confirmation was lost on the way back.
+    finally { setBusy(false); query.refetch() }
   }
   const download = async (id: string, format: 'csv' | 'json') => {
     if (!canExport() || busy) return
     setBusy(true); setStatus('')
     try { await downloadCashReport(id, format, period, readToken?.() ?? null, canExport) }
-    catch { if (canExport()) setStatus('exportFailed') }
+    catch { setStatus('exportFailed') }
     finally { setBusy(false) }
   }
   const pageCount = Math.ceil(report.total / FINANCE_CASH_PAGE_SIZE)
@@ -165,7 +166,11 @@ export function CashReportsWorkspace() {
   const open = useOpenRoute()
   const overview = useCashOverview()
   const [params, setParams] = useSearchParams()
-  const through = overview.data?.through
+  // The team's business date only seeds the period. Keeping the last one read leaves the period form, and an export
+  // in progress, in place while the page re-reads; the report itself is still shown only from a current read.
+  const [lastThrough, setLastThrough] = useState<string>()
+  if (overview.data && overview.data.through !== lastThrough) setLastThrough(overview.data.through)
+  const through = overview.data?.through ?? lastThrough
   const selection = through ? FinanceCashReportQuerySchema.safeParse({
     since: params.get('since') || through.slice(0, 8) + '01', until: params.get('until') || through,
     currency: params.get('currency') || undefined, sourceCurrency: params.get('sourceCurrency') || undefined,

@@ -170,6 +170,16 @@ test('native contractual dates require complete recorded dispute coverage indepe
     { basis: 'reviewed_association', client: summaryClient }, [nativeSummaryId(10)]), /mismatch/)
 })
 
+test('a schedule week names its last included day because a due date on its end belongs to the next week', () => {
+  const output = admitNativeSchedule(summarySchedule('complete'), summaryPoint, null, [nativeSummaryId(10)],
+    summaryDisputePrefix())
+  const model = financeSummaryModel({ point: summaryPoint, filter: null, invoiceIds: [nativeSummaryId(10)],
+    balances: sumNativeBalances([summaryBalance()]), schedule: { state: 'read', output } }, 'en-GB',
+  (key, options) => key === 'bucket' ? options!.start + ' to ' + options!.end : key)
+  // The half-open bucket 9 November to 8 December ends on 7 December.
+  assert.equal(model.groups[0]!.facts.at(-1)!.label, '9 Nov 2026 to 7 Dec 2026')
+})
+
 test('explicit native route filters survive encoding and reject malformed, duplicate, foreign-team or unknown-provider input', () => {
   const path = financeNativePath('invoices', summaryClient)
   const search = path.slice(path.indexOf('?'))

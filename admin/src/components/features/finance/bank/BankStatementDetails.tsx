@@ -66,7 +66,9 @@ export function BankStatementDetails({ id }: { id: string }) {
             <p role="status">{t(statement.closed ? 'bank.closed' : 'bank.open')}</p>
             {statement.filename ? <button type="button" className="admin-button admin-button-secondary justify-self-start"
               onClick={() => {
-                if (query.canUse()) void downloadAuthedPath('/api/finance/cash/statements/' + id + '/original',
+                if (!query.canUse()) return
+                setProblem(undefined)
+                void downloadAuthedPath('/api/finance/cash/statements/' + id + '/original',
                   statement.filename!, session?.token ?? null).catch(setProblem)
               }}>{t('bank.download')}</button> : null}
           </Section>
