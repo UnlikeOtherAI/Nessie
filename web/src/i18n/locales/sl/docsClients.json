@@ -91,6 +91,7 @@
     ]
   },
   "financeCashReports": {
+    "text": ["Novi izvozi vključujejo začetno in končno stanje denarnih sredstev za obdobje. Storno uporabi menjalni tečaj z datuma prvotne knjižbe. Presečni čas za terjatve sledi časovnemu pasu poročila."],
     "title": "Pregled denarnih poročil in zamrznitev izvoza za računovodjo",
     "steps": [
       "V <strong>Finance</strong> poiščite <strong>Stanja na računih</strong> in izberite <strong>Poročila</strong>. Nastavite <strong>Od</strong> in <strong>Do</strong>, po želji izberite valuto poročanja in izberite <strong>Uporabi obdobje</strong>.",
@@ -101,6 +102,12 @@
     "after": [
       "Izvoz vključuje podrobnosti bančnih izpiskov, ki se končajo v izbranem obdobju, in povezave do njihovih izvirnikov. Vključuje terjatve in račune dobaviteljev do končnega datuma, kadar so na voljo. Izvoz navaja vse razdelke, ki jih ni bilo mogoče vključiti. Za prenos shranjenega izvoza s terjatvami potrebujete dostop do teh zapisov.",
       "Za ekipo z zabeleženimi terjatvami lahko izvoz zamrznete, preden dodate denarni račun. Potrebujete dovoljenje za ogled in ustvarjanje denarnih zapisov ter za branje terjatev ekipe."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Računovodski izkazi",
+    "text": [
+      "Odprite Finance → Poročila → Računovodski izkazi in izberite obdobje. Odprite konto za ogled knjižb, ki sestavljajo stanje. Izkazi in prenesene datoteke vključujejo knjižbe do prikazane zaporedne številke."
     ]
   },
   "financeReporting": {

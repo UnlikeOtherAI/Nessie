@@ -7,6 +7,7 @@ import { FINANCE_CASH_PAGE_SIZE } from '@nessie/schemas/finance-cash'
 import { useApiClient } from '../../../../providers/ApiClientProvider'
 import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
+import { useTabParam } from '../../../../navigation/useTabParam'
 import { cashErrorKey } from '../../../../facades/finance-cash/api'
 import { cashAreaLabel, cashPagePath } from '../../../../facades/finance-cash/presentation'
 import { downloadCashReport, freezeCashReport, useCashOverview, useCashReport } from '../../../../facades/finance-cash-reports/api'
@@ -14,15 +15,20 @@ import {
   cashBalancesModel, cashReportCurrencyOptions, cashReportFormModel, cashReportModel, reportFlows,
 } from '../../../../facades/finance-cash-reports/model'
 import { PageBody, PageFooter } from '../../../shared/PageBody'
+import { TabBar } from '../../../primitives/TabBar'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { FormField } from '../../../shared/FormField'
 import { Select } from '../../../shared/FormControls'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { FinanceDataTable } from '../FinanceDataTable'
 import { CashFacts } from './CashFacts'
+import { LedgerStatementsWorkspace } from './LedgerStatementsWorkspace'
 import { ReportingForm } from './ReportingForm'
 
 const secondary = 'admin-button admin-button-secondary admin-button-wrap min-h-11'
+const reportViews = ['cash', 'accounting'] as const
+const filterParams = ['since', 'until', 'currency', 'sourceCurrency', 'flow', 'page', 'from', 'bookId',
+  'throughSequence', 'statement', 'account', 'mode', 'activityPage']
 
 function CashBalances({ balances, through }: { balances: FinanceCashReport['balances']; through: string }) {
   const { t, i18n } = useTranslation('finance')
@@ -161,6 +167,7 @@ export function CashReportsWorkspace() {
   const open = useOpenRoute()
   const overview = useCashOverview()
   const [params, setParams] = useSearchParams()
+  const [view, setView] = useTabParam('view', reportViews, 'cash', { clears: filterParams })
   const through = overview.data?.through
   const selection = through ? FinanceCashReportQuerySchema.safeParse({
     since: params.get('since') || through.slice(0, 8) + '01', until: params.get('until') || through,
@@ -175,9 +182,14 @@ export function CashReportsWorkspace() {
   return <div className="flex h-full min-h-0 min-w-0 flex-col" data-nessie-private>
     <ScreenHeader title={t('menu.reports')} onBack={() => { void open('/finance') }} />
     <PageBody>
+      <TabBar ariaLabel={t('menu.reports')} value={view} onChange={setView} items={[
+        { value: 'cash', label: t('ledgerStatements.cash') },
+        { value: 'accounting', label: t('ledgerStatements.title') },
+      ]} />
       {overview.isError ? <div><p role="alert">{t('cash.' + cashErrorKey(overview.error))}</p>
         <button type="button" className={secondary} onClick={overview.refetch}>{t('cash.retry')}</button></div>
-        : active && period ? <>
+        : view === 'accounting' && through ? <LedgerStatementsWorkspace through={through} />
+          : view === 'cash' && active && period ? <>
           <CashPeriodForm key={periodKey} selection={active} onApply={value => {
             setParams(new URLSearchParams({ since: value.since, until: value.until,
               ...(value.currency && { currency: value.currency }) }), { replace: true })

@@ -91,6 +91,7 @@
     ]
   },
   "financeCashReports": {
+    "text": ["Las nuevas exportaciones incluyen los saldos inicial y final del periodo. Las reversiones utilizan el tipo de cambio de la fecha del asiento original. El corte de las cuentas por cobrar sigue la zona horaria del informe."],
     "title": "Revisar informes de tesorería y guardar una copia fija de la exportación para contabilidad",
     "steps": [
       "En <strong>Finanzas</strong>, busque <strong>Saldos de tesorería</strong> y elija <strong>Informes</strong>. Defina <strong>Desde</strong> y <strong>Hasta</strong>, elija opcionalmente una divisa de informe y seleccione <strong>Aplicar periodo</strong>.",
@@ -101,6 +102,12 @@
     "after": [
       "La exportación incluye el detalle de los extractos bancarios que finalizan en el periodo seleccionado, así como enlaces a sus originales. Incluye las cuentas por cobrar y las facturas de proveedor hasta la fecha de fin, cuando estén disponibles. La exportación indica las secciones que no ha podido incluir. Para descargar una exportación guardada con cuentas por cobrar, necesita tener acceso a esos registros.",
       "Para un equipo con cuentas por cobrar registradas, puede congelar una exportación antes de añadir una cuenta de caja. Necesita permiso para ver y crear registros de caja, y para leer las cuentas por cobrar del equipo."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Informes contables",
+    "text": [
+      "Abre Finanzas → Informes → Informes contables y elige un periodo. Abre una cuenta para ver los asientos que explican su saldo. Los informes y los archivos descargados incluyen los asientos contabilizados hasta el número indicado."
     ]
   },
   "financeReporting": {

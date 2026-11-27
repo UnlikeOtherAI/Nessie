@@ -91,6 +91,7 @@
     ]
   },
   "financeCashReports": {
+    "text": ["Exporturile noi includ soldurile de numerar la începutul și la sfârșitul perioadei. Stornările folosesc cursul de schimb de la data înregistrării inițiale. Limita de raportare a creanțelor urmează fusul orar al raportului."],
     "title": "Revizuiți rapoartele de numerar și înghețați un export pentru contabil",
     "steps": [
       "În <strong>Finanțe</strong>, găsiți <strong>Soldurile de numerar</strong> și alegeți <strong>Rapoarte</strong>. Setați <strong>De la</strong> și <strong>Până la</strong>, opțional alegeți o monedă de raportare și selectați <strong>Aplicați perioada</strong>.",
@@ -101,6 +102,12 @@
     "after": [
       "Exportul include detaliile extraselor bancare încheiate în perioada selectată și legăturile către originalele acestora. Include creanțele și facturile furnizorilor până la data de încheiere, atunci când sunt disponibile. Exportul enumeră secțiunile pe care nu le-a putut include. Pentru a descărca un export salvat care conține creanțe, aveți nevoie de acces la aceste înregistrări.",
       "Pentru o echipă cu creanțe înregistrate, puteți îngheța un export înainte de adăugarea unui cont de numerar. Aveți nevoie de permisiunea de a vedea și de a crea înregistrări de numerar și de a citi creanțele echipei."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Rapoarte contabile",
+    "text": [
+      "Deschide Finanțe → Rapoarte → Rapoarte contabile și alege o perioadă. Deschide un cont pentru a vedea înregistrările care formează soldul. Rapoartele și fișierele descărcate includ înregistrările contabile până la numărul afișat."
     ]
   },
   "financeReporting": {
