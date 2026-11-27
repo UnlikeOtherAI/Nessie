@@ -558,13 +558,6 @@ export const pages: Page[] = [
   },
 ]
 
-/** What docs search indexes: every docs page and every Solutions article. */
-export type SearchablePage = { kind: 'docs' | 'article'; path: string }
-export const searchablePages = (): SearchablePage[] =>
-  pages.flatMap((page): SearchablePage[] => page.path.startsWith('/docs/')
-    ? [{ kind: 'docs', path: page.path }]
-    : page.group === 'solutions' ? [{ kind: 'article', path: page.path }] : [])
-
 export const pagesInGroup = (group: PageGroup): Page[] =>
   pages.filter((page) => page.group === group)
 
