@@ -59,7 +59,16 @@
   "linear": {
     "title": "Linear-Teams über mehrere Boards",
     "text": [
-      "Eine Linear-Verbindung kann ein ganzes Team oder ausgewählte Linear-Projekte übernehmen und jedes Projekt auf ein eigenes Board schicken, in diesem Projekt oder einem anderen. Nur die Person, die das Linear-Konto verbunden hat, kann das einrichten. Auf diesen Boards verwaltet Linear die Spalten: Ihre Namen, Reihenfolge und neue Zustände folgen Linear, und Verschiebungen verwenden genau den Linear-Zustand."
+      "Wenn Sie das Linear-Konto verbunden haben, öffnen Sie <strong>Verbundene Quellen</strong>, wählen Sie die gespeicherte Linear-Quelle und suchen Sie nach <strong>Linear-Boards</strong>. Die Einrichtung verwendet das bereits verbundene Konto."
+    ],
+    "steps": [
+      "Wählen Sie unter <strong>Was soll importiert werden?</strong> die Option <strong>Gesamtes Linear-Team</strong> oder <strong>Ausgewählte Linear-Projekte</strong>. Markieren Sie bei ausgewählten Projekten die Linear-Projekte, die Sie importieren möchten.",
+      "Wählen Sie für jede Route das Nessie-Projekt und ein Board aus. Wählen Sie ein geeignetes vorhandenes Board oder <strong>Separates Board erstellen</strong>.",
+      "Legen Sie Ziele für <strong>Allgemein</strong> und <strong>Alle</strong> fest. Bei einem Import des gesamten Teams enthält <strong>Allgemein</strong> Aufgaben ohne aktive Projektroute. Unter <strong>Alle</strong> werden die Aufgaben angezeigt, auf die die lesende Person über die verknüpften Boards zugreifen kann.",
+      "Wählen Sie <strong>Linear-Boards erstellen</strong>. Wenn Sie zu dieser Einrichtung zurückkehren, werden Änderungen an den gespeicherten Routen jeweils sofort gespeichert."
+    ],
+    "after": [
+      "Linear legt Namen und Reihenfolge der Spalten fest. Um ein Ticket zu verschieben, ziehen Sie es an die gewünschte Stelle oder verwenden Sie das Feld <strong>Spalte</strong>. Wählen Sie einen aktuellen Status aus dem Linear-Workflow des Tickets."
     ]
   },
   "remove": {
@@ -103,6 +112,20 @@
       "Sie können die Regel auch selbst einrichten: <strong>Admin</strong> → <strong>Automatisierungen</strong> → <strong>Neuer Trigger</strong>. Wählen Sie den Agenten, <strong>Ereignis</strong> und dann <strong>Neues GitHub-Issue</strong>.",
       "Nur Issues, die nach der Installation der Regel angelegt wurden, werden erfasst. Das Übernehmen älterer Issues, Kommentare, Änderungen und wiederholte Webhook-Zustellungen starten keine weitere Sichtung. Jedes eingehende Issue erhält seine eigene Unterhaltung im gewählten Kanal.",
       "Der Agent kann Projekttickets vergleichen und die Labels, die Priorität, die Kommentare und den Schließstatus des eingehenden Issues ändern. Labels, Kommentare und das Schließen werden zurück an GitHub geschrieben. Die Priorität bleibt in Nessie. Die Sichtung gibt dem Agenten keinen Zugriff auf Computer und startet keine Umsetzungsarbeit."
+    ]
+  },
+  "githubWorkflow": {
+    "title": "GitHub-Issues über ein Repository-Board verschieben",
+    "text": [
+      "Ein Board, das einem einzelnen GitHub-Repository gewidmet ist, beginnt mit <strong>Offen</strong>, <strong>In Bearbeitung</strong> und <strong>Geschlossen</strong>. Enthält das Board bereits lokale Tickets oder andere Quellen, bleibt sein Layout erhalten."
+    ],
+    "items": [
+      "Verschieben Sie ein Issue nach <strong>In Bearbeitung</strong>, um ihm in GitHub das Label <code>in-progress</code> hinzuzufügen.",
+      "Verschieben Sie es nach <strong>Offen</strong>, um das Label zu entfernen und das Issue wieder zu öffnen, falls es geschlossen war.",
+      "Verschieben Sie es nach <strong>Geschlossen</strong>, um das Label zu entfernen und das Issue in GitHub zu schließen."
+    ],
+    "after": [
+      "Für diese Verschiebungen ist <strong>Lesen und Schreiben</strong> erforderlich. Wenn jemand ein Issue in GitHub schließt, erscheint es unter <strong>Geschlossen</strong>, unabhängig davon, wie es geschlossen wurde und ob das Fortschrittslabel noch vorhanden ist."
     ]
   }
 }

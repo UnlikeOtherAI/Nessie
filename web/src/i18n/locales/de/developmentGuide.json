@@ -1,15 +1,15 @@
 {
   "purpose": {
     "title": "Wofür es da ist",
-    "text": "Softwarearbeit läuft in Nessie auf Computern, die Sie verbinden. Ein Agent – meist einer, den Sie CTO nennen – schreibt und ordnet Tickets auf einem Projekt-Board, übernimmt sie, wenn Sie sie zuweisen, und erledigt die Arbeit auf einem Ihrer Computer mit Claude Code, Codex oder einem anderen dort installierten Programm. Jede Coding-Sitzung verfolgen Sie, während sie stattfindet, und beantworten, was sie fragt – aus Ihrem Browser oder von Ihrem Telefon."
+    "text": "Softwarearbeit in Nessie läuft auf verbundenen Computern. Ein Agent mit der CTO-Rolle kann Tickets auf einem Projektboard organisieren, zugewiesene Aufgaben übernehmen und auf einem verfügbaren Computer einen Coding-Assistenten starten. Öffnen Sie eine gemeldete Sitzung in Ihrem Browser oder auf dem Smartphone, um den Fortschritt zu verfolgen und Anfragen zu beantworten, für die Sie berechtigt sind."
   },
   "where": {
     "title": "Wo Sie es finden",
     "items": [
       "<strong>Der CTO-Agent:</strong> öffnen Sie ihn unter <strong>Agenten</strong> oder sprechen Sie mit ihm in einem Projektkanal, in dem er ist.",
       "<strong>Ticket-Workflows:</strong> öffnen Sie das Board des Projekts und dann <strong>Konfigurieren → Board-Einstellungen… → Mit Project Manager einrichten</strong>.",
-      "<strong>Coding-Sitzungen:</strong> <strong>Dev</strong>, unterhalb von Projekten in der Seitenleiste. Dieselbe Sitzungsseite öffnet sich unter <strong>Admin › Computer</strong> → ein Computer → <strong>Sitzungen</strong> → <strong>Beobachten</strong>.",
-      "<strong>Selbst eine Codex-Sitzung starten:</strong> <strong>Dev</strong> → ein Computer unter <strong>Computer</strong> → <strong>Neue Sitzung</strong>. Nur die Person, die den Computer verbunden hat, sieht sie.",
+      "<strong>Coding-Sitzungen:</strong> <strong>Admin → Computer</strong> → Computer auswählen → <strong>Sitzungen</strong> → Sitzung öffnen.",
+      "<strong>Selbst eine Codex-Sitzung starten:</strong> Wenn in der Hauptseitenleiste <strong>Dev</strong> angezeigt wird, wählen Sie unter <strong>Computer</strong> Ihren Computer aus und wählen Sie <strong>Neue Sitzung</strong>. Diese Aktion steht der Person zur Verfügung, die den Computer verbunden hat.",
       "<strong>Wer einen Computer nutzen darf:</strong> <strong>Admin › Computer</strong> → der Computer → <strong>Agenten</strong> und <strong>Personen</strong>. Ein Projekt listet seine Computer unter <strong>Einstellungen › Computer</strong> auf."
     ]
   },
@@ -21,6 +21,11 @@
       "Öffnen Sie in Nessie Computer auf diesem Computer den Bereich <strong>Zugriff</strong> und fügen Sie den Ordner des Projekts unter <strong>Ordner</strong> hinzu. Claude Code, Codex und T3 Code dürfen sofort loslegen; jedes andere Programm fragt Sie zuerst am Computer.",
       "Halten Sie für die Arbeit ein Projekt mit einem Board bereit. Jedes Mitglied des Projekts darf dessen Board-Einstellungen ändern."
     ]
+  },
+  "repositories": {
+    "title": "Ein Git-Repository verwenden",
+    "checkout": "Klonen Sie das Repository auf dem Computer, auf dem der Coding-Assistent ausgeführt wird. Öffnen Sie in Nessie Computer <strong>Zugriff → Ordner</strong> und fügen Sie das Checkout oder einen übergeordneten Ordner hinzu. Wenn die Aufgabe das Pushen eines Branches oder das Erstellen eines Pull-Requests umfasst, prüfen Sie, ob das Computerkonto das Git-Remote und das GitHub-Konto den erforderlichen Repository-Zugriff verwenden kann.",
+    "issues": "Um GitHub-Issues in ein Nessie-Board zu übernehmen, verbinden Sie das Repository unter <strong>Board-Einstellungen… → Verbundene Quellen</strong>. Wählen Sie <strong>Nur lesen</strong>, um Issues zu verfolgen, oder <strong>Lesen und Schreiben</strong>, um unterstützte Änderungen zurückzusenden. <boardSources>GitHub mit einem Board verbinden</boardSources> erklärt die Kontoeinrichtung und Berechtigungen."
   },
   "cto": {
     "title": "Den CTO-Agenten einrichten",
@@ -40,36 +45,36 @@
       "Öffnen Sie das Board und wählen Sie dann <strong>Konfigurieren → Board-Einstellungen…</strong> und drücken Sie <strong>Mit Project Manager einrichten</strong>.",
       "Sagen Sie dem Project Manager, was geschehen soll – zum Beispiel: „Wenn ein Ticket dem CTO zugewiesen wird, baue es auf einem Computer, öffne einen Pull Request und verschiebe das Ticket nach Review.“ Er richtet den Workflow ein und liest ihn Ihnen vor.",
       "Weisen Sie ein Ticket dem CTO zu oder verschieben Sie es in eine Spalte, aus der der Workflow aufnimmt. Die Arbeit beginnt dann: Die Spalte zeigt <strong>Agenten-Workflow: CTO</strong>, und das Ticket zeigt den Agenten, seinen Zustand und den Startzeitpunkt.",
-      "Der Agent öffnet eine Coding-Sitzung auf einem der Computer, die er nutzen darf. Sie erscheint sofort in <strong>Dev</strong>."
+      "Wenn der Agent eine Coding-Sitzung öffnet, finden Sie sie unter <strong>Admin → Computer</strong> → Computer → <strong>Sitzungen</strong>."
     ],
     "rules": "Neue Arbeit beginnt nur, wenn eine Person ein Ticket zuweist oder es in eine Aufnahme-Spalte verschiebt. Tickets, die ein Agent selbst anlegt oder verschiebt, starten keine Arbeit; ein Plan, den der CTO schreibt, wartet daher auf Sie. Das Verschieben des Tickets nach Erledigt – oder in die Endspalte, die der Workflow nennt – beendet die Arbeit. Sie können einen Workflow auch auf der Seite des Agenten einrichten: <strong>Zeitplan → Trigger selbst hinzufügen → Ticketänderung</strong>.",
-    "computers": "Jeder Lauf wird jedem verfügbaren Computer angeboten, den der Agent nutzen darf. Ist keiner online, kann der Agent einen anderen wählen oder später erneut nachsehen, wie es sein Workflow vorgibt. In Ihrer eigenen Unterhaltung mit dem CTO können Sie ihn auch einfach bitten, etwas auf einem seiner Computer zu tun; dafür ist kein Ticket nötig."
+    "computers": "Nennen Sie im Ticket oder in der Unterhaltung mit dem CTO sowohl den gewünschten Computer als auch das Checkout, wenn es auf eine bestimmte Maschine oder Arbeitskopie ankommt. Wählen Sie einen Computer, der online und für den Agent verfügbar ist und das Checkout in einem freigegebenen Ordner enthält. Ist er offline, warten Sie, bis er wieder verbunden ist, oder verwenden Sie einen anderen Computer mit Zugriff auf dasselbe Repository."
   },
   "dev": {
-    "title": "In Dev beobachten und antworten",
-    "intro": "<strong>Dev</strong> listet die Coding-Arbeit auf jedem Computer, den Sie erreichen können: Arbeit, die Agenten gestartet haben, und Arbeit, die Sie selbst gestartet haben. Öffnen Sie eine Sitzung, um ihre Unterhaltung zu sehen und bei einem einfachen Befehlsfenster den Live-Bildschirm.",
-    "first": "Bis ein Computer verbunden ist, zeigt Dev einen einzigen Bildschirm, der das sagt, mit einer Schaltfläche zu <strong>Admin › Computer</strong>. Dort installieren Sie Nessie Computer und fügen Ihren Rechner hinzu.",
-    "sections": "Die Liste hat vier Teile. <strong>Computer</strong> zeigt jeden Rechner und wie viel Ihrer Arbeit darauf liegt; öffnen Sie einen, um seine Messwerte und auf Ihren eigenen Computern die Grenzen von Claude Code und Codex zu sehen. <strong>Aktive Sitzungen</strong> zeigt, was läuft, mit allem, das zuerst Sie braucht. <strong>Inaktive Sitzungen</strong> und <strong>Beendete Sitzungen</strong> starten eingeklappt.",
-    "rollout": "Dev erreicht Teams schrittweise. Sehen Sie es noch nicht in Ihrer Seitenleiste, öffnen Sie <strong>Admin › Computer</strong>, wählen Sie den Computer und dann <strong>Sitzungen → Beobachten</strong>: Es ist dieselbe Seite mit denselben Schaltflächen."
+    "title": "Sitzung finden und Ergebnisse ansehen",
+    "intro": "Öffnen Sie unter <strong>Admin → Computer</strong> die <strong>Computersitzungen</strong>, um alle Computer zu durchsuchen, oder wählen Sie einen Computer und öffnen Sie den Tab <strong>Sitzungen</strong>. Öffnen Sie Ihre eigene Sitzung oder eine mit Ihnen geteilte Sitzung, um Nachrichten und gemeldete Tool-Ergebnisse zu lesen oder den Live-Bildschirm einer Terminalsitzung anzusehen.",
+    "first": "Wenn Sie Zugriff auf die <strong>Dev</strong>-Vorschau haben, finden Sie Sitzungen auch dort. Um die Liste auf einen Computer einzugrenzen, wählen Sie ihn unter <strong>Computer</strong> aus und öffnen Sie <strong>Computersitzungen</strong>.",
+    "sections": "Unter <strong>Alle</strong> sehen Sie gemeldete Sitzungen nach Quelle. Wählen Sie <strong>Codex</strong> oder <strong>Claude</strong>, um die Liste einzugrenzen. Wählen Sie <strong>Weitere Sitzungen laden</strong>, falls verfügbar. Ältere Unterhaltungen fehlen möglicherweise, wenn der Computer sie noch nicht gemeldet hat.",
+    "rollout": "Wenn <strong>T3</strong> meldet, dass der Verlauf nicht verfügbar ist, hat Nessie keinen autorisierten T3-Verlauf, den es dort anzeigen kann. Wechseln Sie zu <strong>Alle</strong>, um weitere gemeldete Sitzungen zu sehen."
   },
   "start": {
     "title": "Selbst eine Codex-Sitzung starten",
-    "intro": "Um Codex an die Arbeit zu schicken, brauchen Sie kein Ticket. Die Person, die einen Computer verbunden hat, kann darauf aus Dev eine Codex-Sitzung starten, und Ihr Personal Assistant startet sie für Sie.",
+    "intro": "Wenn Sie die Dev-Vorschau haben, können Sie Codex auf einem verbundenen Computer starten. Ihr persönlicher Assistant sendet die Startanfrage an diesen Computer.",
     "steps": [
-      "Öffnen Sie <strong>Dev</strong> und dann den Computer unter <strong>Computer</strong>.",
+      "Öffnen Sie <strong>Dev</strong> und wählen Sie unter <strong>Computer</strong> die Maschine aus, auf der sich das Checkout befindet.",
       "Drücken Sie oben auf der Seite <strong>Neue Sitzung</strong>.",
       "Wählen Sie einen <strong>Ordner</strong> – die Ordner, die Sie unter <strong>Zugriff</strong> in Nessie Computer hinzugefügt haben – und, falls die Arbeit tiefer darin liegt, einen <strong>Unterordner</strong> wie <code>apps/web</code>.",
       "Beschreiben Sie die Aufgabe unter <strong>Was soll Codex tun?</strong> und drücken Sie <strong>Starten</strong>.",
       "Der Dialog zeigt <strong>Codex wird gestartet auf …</strong> und öffnet dann die Sitzung. Senden Sie Folgenachrichten, drücken Sie <strong>Unterbrechen</strong>, um einen Durchgang zu stoppen, und <strong>Schließen</strong>, um die Sitzung zu beenden, wie bei jeder anderen Sitzung."
     ],
-    "assistant": "Ihre Anfrage erscheint in der Unterhaltung Ihres Personal Assistant als Ihre eigene Nachricht, und der Assistent antwortet dort. Der Assistent braucht ein verfügbares Modell, bevor er Codex starten kann; ist der gewählte lokale Host offline, öffnen Sie die Einstellungen → Modell des Assistenten, um die Verbindung zu reparieren. Braucht die Anfrage zuerst Ihre Freigabe, sagt der Dialog das und verlinkt die Unterhaltung. Startet Codex nicht, nennt der Dialog den Grund, und der Assistent erklärt ihn in der Unterhaltung.",
-    "before": "Ihr Personal Assistant muss auf dem Computer zugelassen sein: Öffnen Sie auf der Seite des Computers <strong>Agenten</strong> und schalten Sie ihn ein. Fehlt <strong>Neue Sitzung</strong>, nennt die Seite stattdessen den Grund – etwa dass der Computer offline oder pausiert ist oder dass Codex darauf nicht eingerichtet ist. Öffnen Sie bei einem früher verbundenen Computer Admin → Computer und bestätigen Sie bei Aufforderung, dass er Ihnen gehört. Dies ermöglicht neue Programmiersitzungen, gewährt aber keinen Zugriff auf gespeicherte Verläufe."
+    "assistant": "Wählen Sie unter <strong>Einstellungen → Modell</strong> das Modell des persönlichen Assistants aus. Läuft das Modell auf einem lokalen Host, prüfen Sie, ob dieser online ist. Das Startfenster verwendet Codex auf dem ausgewählten Computer. Wenn der Start eine Genehmigung erfordert oder Nessie nicht feststellen kann, ob Codex gestartet wurde, wählen Sie <strong>Unterhaltung öffnen</strong> und prüfen Sie die Antwort des Assistants, bevor Sie es erneut versuchen.",
+    "before": "Erlauben Sie Ihrem persönlichen Assistant auf dem Computer den Zugriff unter <strong>Agents</strong>. Wenn <strong>Neue Sitzung</strong> nicht verfügbar ist, folgen Sie dem Hinweis auf der Computerseite. Verbinden Sie einen Offline-Computer erneut, setzen Sie einen pausierten Computer in Nessie Computer fort oder fügen Sie einen fehlenden erlaubten Ordner hinzu. Wenn die Startanfrage Nessie nicht erreicht hat und im Dialog <strong>Erneut versuchen</strong> angeboten wird, wählen Sie es, um dieselbe Anfrage erneut zu senden."
   },
   "answer": {
     "title": "Beantworten, was eine Sitzung fragt",
     "intro": "Coding-Assistenten halten an und fragen, bevor sie einen Befehl ausführen, Dateien ändern, ein Werkzeug nutzen, eine Antwort brauchen oder einen Schlüssel benötigen. Jede Frage ist eine Karte am Ende der Unterhaltung der Sitzung.",
     "steps": [
-      "Öffnen Sie die Sitzung unter <strong>Aktive Sitzungen</strong>. Ihre Zeile sagt <strong>Braucht Freigabe</strong>, <strong>Hat eine Frage</strong> oder <strong>Fragt nach einem Geheimnis</strong>.",
+      "Öffnen Sie die Sitzung mit dem Hinweis <strong>Genehmigung erforderlich</strong>, <strong>Frage vorhanden</strong> oder <strong>Geheimnis angefordert</strong>.",
       "Lesen Sie die Karte: den genauen Befehl und Ordner, die Dateien mit <strong>Änderungen anzeigen</strong> oder die Frage.",
       "Drücken Sie eine der Schaltflächen, die der Assistent anbietet. Die Karte zeigt an, wann der Computer Ihre Antwort angenommen hat.",
       "Um stattdessen zu lenken, tippen Sie in das Nachrichtenfeld und drücken Sie <strong>Senden</strong>. Während eine Freigabe wartet, lautet die Schaltfläche <strong>Ablehnen und senden</strong>: Sie lehnt die Anfrage ab und gibt dem Assistenten Ihre Nachricht als nächste Anweisung."
@@ -153,7 +158,7 @@
   },
   "existing": {
     "title": "Claude-Code- und Codex-Sitzungen, die bereits auf Ihrem Computer sind",
-    "text": "Nessie findet außerdem die Claude-Code- und Codex-Unterhaltungen, die Sie selbst auf einem verbundenen Computer gestartet haben. Sie erscheinen in Dev mit der Markierung <strong>außerhalb von Nessie gestartet</strong>, meist unter Inaktiv, weil der Computer nicht immer erkennen kann, ob sie arbeiten. Agenten mit Zugriff auf diesen Computer können sie lesen und ihnen eine Nachricht schicken.",
+    "text": "Wenn ein verbundener Computer eine dort gestartete Claude-Code- oder Codex-Unterhaltung meldet, finden Sie sie unter <strong>Sitzungen</strong> dieses Computers. Nessie kennzeichnet sie als <strong>außerhalb von Nessie gestartet</strong>. Sie kann als inaktiv erscheinen, wenn der Computer nicht feststellen kann, ob der Assistant gerade arbeitet.",
     "switch": "Der Schalter liegt auf dem Computer: In Nessie Computer unter <strong>Zugriff → Coding-Assistenten → Agenten erlauben, Ihre Claude-Code- und Codex-Unterhaltungen zu lesen und ihnen Nachrichten zu senden</strong>. Ausschalten lässt die Unterhaltungen weiterlaufen.",
     "send": "Das Senden an sie ist experimentell: <strong>In die Codex-Warteschlange</strong> legt Ihre Nachricht in die Codex-Warteschlange, und <strong>An Claude senden</strong> erreicht eine Claude-Code-Sitzung, die für Nachrichten von Nessie eingerichtet ist. Nessie kann bei keiner der beiden bestätigen, wann sie gelesen werden. Eine Anfrage, die in einem solchen Programm wartet, beantworten Sie in diesem Programm."
   },
@@ -166,7 +171,7 @@
       "Schalten Sie unter <strong>Agenten</strong> jeden Agenten ein, der ihn nutzen darf."
     ],
     "who": "Personen, die einen Computer nutzen dürfen, können für ihre eigene Arbeit jeden Agenten starten, der darauf erlaubt ist. Ein <strong>Administrator</strong> verwaltet außerdem dessen Agenten, Freigaben und Lebenszyklus. Das Teilen mit dem Team oder einem Projekt erlaubt auch den Administratoren des Teams, ihn zu verwalten. Die Nutzung eines Computers öffnet niemandem fremde Unterhaltungen darauf.",
-    "drive": "Jede Sitzung auf einem Computer läuft im Namen der Person, die ihn verbunden hat. Diese Person beantwortet seine Anfragen, sendet ihm Eingaben und schließt ihn. Personen, mit denen eine Sitzung geteilt ist, können die Unterhaltung und die Karten lesen, aber ohne Schaltflächen."
+    "drive": "Wenn in der Kopfzeile der Sitzung <strong>Teilen</strong> angeboten wird, öffnen Sie die Option, geben Sie die E-Mail-Adresse der lesenden Person ein und wählen Sie <strong>Lesenden hinzufügen</strong>. Diese Person kann die Sitzung über <strong>Computersitzungen</strong> oder den Link öffnen. Lesende können Ausgabe und Anfragen verfolgen. Eingaben senden und Anfragen beantworten kann die Person, die die Sitzung steuert."
   },
   "pause": {
     "title": "Einen Computer pausieren oder ausschalten",
@@ -200,7 +205,7 @@
       "<strong>Die Regeln liegen auf dem Computer.</strong> Ordner, Programme, Websites und lokale Apps werden in Nessie Computer festgelegt und nirgends sonst. Nessie entscheidet, welche Personen und Agenten im Team den Computer nutzen dürfen.",
       "<strong>Terminals werden beobachtet, nicht bedient.</strong> Ein einfaches Befehlsfenster zeigt seinen Live-Bildschirm in Nessie; aus Nessie heraus kann niemand hineintippen.",
       "<strong>Jedes Team steht für sich.</strong> Ein Computer, der mit einem Team verbunden ist, erscheint nie in einem anderen, auch nicht für dieselbe Person.",
-      "<strong>Beobachten startet nichts.</strong> Eine Sitzung zu öffnen liest sie nur. Nur die Person, die den Computer verbunden hat, kann <strong>Schließen</strong> drücken."
+      "<strong>Das Beobachten startet nichts.</strong> Öffnen Sie die Sitzung, um ihren Status zu prüfen. Wenn der Computer nicht antwortet, warten Sie, bis er wieder verbunden ist, bevor Sie Eingaben senden. Wählen Sie <strong>Schließen</strong>, falls die Sitzung diese Option anbietet und Sie sie beenden möchten."
     ],
     "more": "Wie Nessie Computer einen Rechner sicher hält, lesen Sie unter <computers>Nessie Computer</computers>. Zur Installation siehe <setup>Nessie Computer einrichten</setup>. Den größeren Zusammenhang beschreibt <article>Softwareentwicklung mit Nessie</article>."
   },
