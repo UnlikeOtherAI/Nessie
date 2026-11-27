@@ -18,6 +18,17 @@ export const financeDocumentMailTools = (): McpToolDefinition[] => [
     },
   }),
   financeTool({
+    name: 'nessie_finance_document_mail_attempt_get', title: 'Read a saved Finance delivery attempt', effect: 'read',
+    description: 'Read the saved From, To, subject and message, attempt status and exact frozen PDF identity. '
+      + 'Requires current document access and a live grant for the shared sending mailbox.',
+    inputSchema: { selection: FinanceMailSelectionSchema }, scopes: ['finance_read', 'clients_read', 'mail_read'],
+    run: (session, input) => {
+      const selection = FinanceMailSelectionSchema.parse(input.selection)
+      return readCurrentSource(session,
+        () => session.finance.reviewed().delivery.readPairedAttempt(session.actor, selection), value => value)
+    },
+  }),
+  financeTool({
     name: 'nessie_finance_document_mail_propose', title: 'Request approval to send the frozen document', effect: 'write',
     description: 'Prepare one message with the exact PDF. The person approves it in Finance. Check the proposal ID '
       + 'for SMTP acceptance or an uncertain outcome. Never repeat an uncertain send.',

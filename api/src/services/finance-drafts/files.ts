@@ -56,20 +56,23 @@ export const openFinanceDraftFile = async (prisma: PrismaClient, files: FileServ
   const original = await requireFinanceDraftFile(prisma, actor, attachmentId, expectedSource)
   const result = await files.openStream(attachmentId, actor.tenant.organizationId)
   if (!result) draftFailure(404, 'FINANCE_DRAFT_FILE_NOT_FOUND')
-  try {
+  const matches = (file: typeof original) => {
+    const source = financeDraftFileSource(original), current = financeDraftFileSource(file)
+    return file.id === original.id && file.organizationId === original.organizationId
+      && current?.kind === source?.kind && current?.id === source?.id
+      && file.storageKey === original.storageKey && file.filename === original.filename
+      && file.mime === original.mime && file.sizeBytes === original.sizeBytes
+      && file.storedSha256 === original.storedSha256 && file.contentDigest === original.contentDigest
+  }
+  const recheck = async () => {
     const current = await requireFinanceDraftFile(prisma, actor, attachmentId, expectedSource)
-    const source = financeDraftFileSource(original), openedSource = financeDraftFileSource(result!.attachment)
-    const currentSource = financeDraftFileSource(current)
-    if (result!.attachment.id !== attachmentId || result!.attachment.organizationId !== actor.tenant.organizationId
-      || currentSource?.kind !== source?.kind || currentSource?.id !== source?.id
-      || openedSource?.kind !== source?.kind || openedSource?.id !== source?.id
-      || current.storageKey !== original.storageKey || result!.attachment.storageKey !== original.storageKey
-      || current.filename !== original.filename || current.mime !== original.mime
-      || current.sizeBytes !== original.sizeBytes
-      || result!.attachment.filename !== original.filename || result!.attachment.mime !== original.mime
-      || result!.attachment.sizeBytes !== original.sizeBytes)
+    if (!matches(current)) draftFailure(404, 'FINANCE_DRAFT_FILE_NOT_FOUND')
+  }
+  try {
+    await recheck()
+    if (!matches(result!.attachment) || expectedSource?.kind === 'ticket' && result!.attachment.removedAt)
       draftFailure(404, 'FINANCE_DRAFT_FILE_NOT_FOUND')
   }
   catch (error) { result!.stream.destroy(); throw error }
-  return result!
+  return { ...result!, recheck }
 }
