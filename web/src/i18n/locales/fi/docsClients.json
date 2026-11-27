@@ -46,7 +46,8 @@
     "after": [
       "Ylläpitäjä voi myöntää erilliset oikeudet kuittien lisäämiseen ja muokkaamiseen, kulujen kirjaamiseen sekä kuittien mitätöintiin. Jos Talous tarjoaa kaksoiskappaleen avaamista, se avaa itse lataamasi kuitin.",
       "Jos haluat eritellä kirjaamattoman kuitin, avaa <strong>Rivierät</strong> ja valitse <strong>Lisää kuittirivi</strong> tai <strong>Muokkaa rivejä</strong>. Tarkista ennen kuitin kirjaamista tai linkittämistä, että rivien summa vastaa tallennetun kuitin summaa. Jos sama tiedosto on jo arkistoitu, valitse <strong>Avaa arkistoitu kuitti</strong> ja tarkista alkuperäisen kuitin tiedot.",
-      "Valitse alkuperäinen tiedosto, jos haluat esikatsella tai ladata sen. Jos kuitin yksikköhinta sisältää arvonlisäveron, valitse verollinen hinta ja syötä kuitissa näkyvä hinta."
+      "Valitse alkuperäinen tiedosto, jos haluat esikatsella tai ladata sen. Jos kuitin yksikköhinta sisältää arvonlisäveron, valitse verollinen hinta ja syötä kuitissa näkyvä hinta.",
+      "Kun avaat kuitin, jolla ei ole luokkaa, Nessie lukee sen tiimisi tekoälymallilla ja ehdottaa yhtä kululuokistasi. Vertaa ehdotusta alkuperäiseen ja hyväksy se tai valitse toinen luokka. Luokka lisätään kuluun, kun kirjaat tai liität sen. Lisää ensin kululuokat kohdassa <strong>Talous</strong> › <strong>Asetukset</strong>. Jos tiedostoa ei voi lukea tai tekoälymallia ei ole käytettävissä, valitse luokka itse."
     ]
   },
   "financeReceiptMatching": {
