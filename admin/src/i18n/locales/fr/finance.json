@@ -1501,6 +1501,7 @@
     "reopened": "Rouvert"
   },
   "payables": {
+    "reviewUpdatedBill": "Vérifier la facture mise à jour",
     "actions": "Actions",
     "bills": "Factures fournisseurs",
     "billDetailsLabel": "Facture fournisseur",

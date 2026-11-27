@@ -1501,6 +1501,7 @@
     "reopened": "Riaperto"
   },
   "payables": {
+    "reviewUpdatedBill": "Controlla la fattura aggiornata",
     "actions": "Azioni",
     "bills": "Fatture fornitori",
     "billDetailsLabel": "Fattura fornitore",
