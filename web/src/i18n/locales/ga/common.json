@@ -95,6 +95,9 @@
         "industries": {
           "label": "Tionscail",
           "summary": "Seomraí éalaithe, bialanna, ailtirí, tógálaithe, grúdlanna agus go leor eile."
+        },
+        "teamFinance": {
+          "label": "Airgeadas na foirne"
         }
       }
     },
@@ -150,7 +153,8 @@
       "support": "Tacaíocht custaiméirí",
       "sharedDocuments": "Cáipéisí roinnte",
       "employees": "Fostaithe digiteacha",
-      "industries": "Tionscail"
+      "industries": "Tionscail",
+      "teamFinance": "Airgeadas na foirne"
     },
     "documentation": {
       "title": "Doiciméadú"

@@ -95,6 +95,9 @@
         "industries": {
           "label": "Delatnosti",
           "summary": "Sobe za bekstvo, restorani, arhitekte, građevinari, pivare i još mnogo toga."
+        },
+        "teamFinance": {
+          "label": "Finansije tima"
         }
       }
     },
@@ -150,7 +153,8 @@
       "support": "Podrška kupcima",
       "sharedDocuments": "Zajednički dokumenti",
       "employees": "Digitalni zaposleni",
-      "industries": "Delatnosti"
+      "industries": "Delatnosti",
+      "teamFinance": "Finansije tima"
     },
     "documentation": {
       "title": "Dokumentacija"

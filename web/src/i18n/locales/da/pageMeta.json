@@ -266,6 +266,11 @@
       "navLabel": "Kundesupport",
       "title": "Kundesupport, der svarer ud fra det, du ved",
       "summary": "Alle kundekanaler i én indbakke. En agent svarer ud fra de dokumenter, du har valgt, på kundens sprog og giver samtalen videre til en person, når den er usikker."
+    },
+    "teamFinance": {
+      "navLabel": "Teamøkonomi",
+      "title": "Før teamets bøger med Nessie Økonomi",
+      "summary": "Se hvad en kunde stadig skylder, find kvitteringen bag en udgift, og afstem bøgerne med en kontoudskrift."
     }
   }
 }

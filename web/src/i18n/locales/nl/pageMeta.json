@@ -266,6 +266,11 @@
       "navLabel": "Klantenservice",
       "title": "Klantenservice die antwoordt vanuit wat je weet",
       "summary": "Elk klantkanaal in één inbox. Een agent antwoordt vanuit de documenten die je hebt gekozen, in de taal van de klant, en draagt het gesprek over aan een persoon als hij het niet zeker weet."
+    },
+    "teamFinance": {
+      "navLabel": "Teamfinanciën",
+      "title": "Houd de boeken van je team bij met Nessie Financiën",
+      "summary": "Zie wat een klant nog verschuldigd is, vind het bonnetje achter een uitgave en stem de boeken af op een bankafschrift."
     }
   }
 }

@@ -1,0 +1,28 @@
+{
+  "intro": "Kupac plaća deo fakture, a vi zatim izdajete knjižno odobrenje. Pre nego što pošaljete podsetnik, koliko još treba da se plati? Otvorite fakturu u Finansijama da vidite uplatu, odobrenje i saldo koji ostaje.",
+  "rollout": "Finansije su u ograničenom uvođenju. Ako imate pristup, izaberite svoj tim i otvorite Finansije. Vaša prava određuju koje zapise tog tima možete da vidite i menjate.",
+  "example": {
+    "title": "Isprobajte primer fakture",
+    "invoice": "Iznos fakture",
+    "entries": "Uključi u saldo",
+    "payment": "Primljena uplata",
+    "credit": "Knjižno odobrenje",
+    "balance": "Još se duguje"
+  },
+  "receipts": {
+    "title": "Pronađite priznanicu za trošak",
+    "text": "Kolega je već evidentirao kartu za voz. Povežite priznanicu sa tim troškom i originalna datoteka ostaje uz unos. Ako neko ponovo otpremi istu datoteku, može da otvori sačuvanu kopiju. Za račun dobavljača plaćen na rate otvorite račun da vidite svaku uplatu i iznos koji još treba da se plati."
+  },
+  "bank": {
+    "title": "Zatvorite knjige prema bankovnom izvodu",
+    "text": "Uvezite CSV datoteku banke i uskladite njene stavke sa transakcijama na vašem gotovinskom računu. Kada se salda slažu i sve stavke su evidentirane, možete zatvoriti izvod. Ako kasnije stigne ispravka, ponovo ga otvorite uz razlog. Ranije zatvaranje ostaje u istoriji."
+  },
+  "schedules": {
+    "title": "Odlučite kada ćete evidentirati kiriju za naredni mesec",
+    "text": "Raspored kiriju prikazuje za proveru na datum dospeća. Neko iz tima proverava unos i potvrđuje ga pre nego što se stanje računa promeni. Kada je period spreman, sačuvajte datirani izveštaj za svog računovođu. Brojevi ostaju isti kada ga ponovo preuzmete."
+  },
+  "start": {
+    "text": "Sa bilo koje stranice Finansija možete da pitate Nessie Assistant kako da obavite zadatak. <guide>Vodič za finansije tima</guide> objašnjava priznanice, konta, usklađivanje i rasporede.",
+    "cta": "Pitajte o pristupu Finansijama"
+  }
+}
