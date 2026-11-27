@@ -32,7 +32,8 @@
     "title": "Darījumu kategorizēšana un atzīmēšana",
     "steps": [
       "Atveriet <strong>Finanses</strong> › <strong>Iestatījumi</strong>, lai pievienotu, pārdēvētu, arhivētu vai atjaunotu kategoriju vai atzīmi. Arhivētie vienumi paliek esošajos darījumos un nav pieejami jaunām piešķiršanām. Atveriet kategoriju vai atzīmi, lai redzētu atbilstošos darījumus.",
-      "Sadaļā <strong>Darījumi</strong> atveriet ierakstu, lai piešķirtu kategorijas un atzīmes. Lai to sadalītu starp kategorijām, ievadiet summas, kuru kopsumma atbilst sākotnējai summai ar zīmi darījuma valūtā. Ierakstā tiek saglabāta šo izmaiņu vēsture."
+      "Sadaļā <strong>Darījumi</strong> atveriet ierakstu, lai piešķirtu kategorijas un atzīmes. Lai to sadalītu starp kategorijām, ievadiet summas, kuru kopsumma atbilst sākotnējai summai ar zīmi darījuma valūtā. Ierakstā tiek saglabāta šo izmaiņu vēsture.",
+      "Kategoriju un birku vēsturē katrai jaunai izmaiņai ir redzams lietotāja ID."
     ]
   },
   "financeReceipts": {
@@ -69,7 +70,8 @@
       "Atveriet <strong>Finanses</strong> › <strong>Bankas saskaņošana</strong> › <strong>Importēt izrakstu</strong>. Izvēlieties kontu, ievadiet izraksta beigu datumu un bankas noslēguma atlikumu un pievienojiet oriģinālo UTF-8 CSV failu.",
       "Izmantojiet kolonnas <code>reference,date,description,amount</code>, datumus formātā <code>YYYY-MM-DD</code> un summas ar decimālpunktu. Ienākošajiem maksājumiem izmantojiet pozitīvas summas, bet izejošajiem — negatīvas.",
       "Izvēlieties <strong>Pārskatīt importu</strong> un pārbaudiet nederīgās, dublētās vai konfliktējošās rindas. Izlabojiet kļūdas CSV failā un importējiet atkārtoti. Atveriet nesaskaņoto rindu un izvēlieties <strong>Sasaistīt darījumu</strong> ierakstam tajā pašā kontā ar tādu pašu summu un zīmi.",
-      "Izvēlieties <strong>Slēgt izrakstu</strong>, kad visas rindas un darījumi līdz beigu datumam ir sasaistīti un atlikumi sakrīt. Lai veiktu labojumu, pēdējam slēgtajam izrakstam izmantojiet <strong>Atvērt izrakstu atkārtoti</strong> un ievadiet iemeslu. Varat apskatīt tā vēsturi un lejupielādēt saglabāto oriģinālu."
+      "Izvēlieties <strong>Slēgt izrakstu</strong>, kad visas rindas un darījumi līdz beigu datumam ir sasaistīti un atlikumi sakrīt. Lai veiktu labojumu, pēdējam slēgtajam izrakstam izmantojiet <strong>Atvērt izrakstu atkārtoti</strong> un ievadiet iemeslu. Varat apskatīt tā vēsturi un lejupielādēt saglabāto oriģinālu.",
+      "Atveriet izraksta rindu un sasaistes vēsturē pārskatiet darījumus pirms un pēc izmaiņām, lietotāja ID un izmaiņu laiku."
     ]
   },
   "financeTemplates": {

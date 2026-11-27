@@ -32,7 +32,8 @@
     "title": "Catégoriser et étiqueter les transactions",
     "steps": [
       "Ouvrez <strong>Finances</strong> › <strong>Préférences</strong> pour ajouter, renommer, archiver ou restaurer une catégorie ou une étiquette. Les éléments archivés restent attachés aux transactions existantes et ne peuvent plus être affectés à de nouvelles transactions. Ouvrez une catégorie ou une étiquette pour afficher les transactions correspondantes.",
-      "Dans <strong>Transactions</strong>, ouvrez une écriture pour lui affecter des catégories et des étiquettes. Pour la répartir entre plusieurs catégories, saisissez des montants dont la somme correspond au montant d’origine, avec son signe, dans la devise de la transaction. L’écriture conserve un historique de ces modifications."
+      "Dans <strong>Transactions</strong>, ouvrez une écriture pour lui affecter des catégories et des étiquettes. Pour la répartir entre plusieurs catégories, saisissez des montants dont la somme correspond au montant d’origine, avec son signe, dans la devise de la transaction. L’écriture conserve un historique de ces modifications.",
+      "L’historique des catégories et des étiquettes affiche l’ID utilisateur de chaque nouvelle modification."
     ]
   },
   "financeReceipts": {
@@ -69,7 +70,8 @@
       "Ouvrez <strong>Finances</strong> › <strong>Rapprochement bancaire</strong> › <strong>Importer un relevé</strong>. Choisissez le compte, saisissez la date de fin du relevé et le solde de clôture de la banque, puis joignez le fichier CSV UTF-8 d’origine.",
       "Utilisez les colonnes <code>reference,date,description,amount</code>, des dates au format <code>YYYY-MM-DD</code> et des montants avec un point décimal. Utilisez des montants positifs pour les encaissements et négatifs pour les décaissements.",
       "Choisissez <strong>Vérifier l’import</strong> et contrôlez les lignes invalides, en double ou en conflit. Corrigez les erreurs dans le CSV puis relancez l’import. Ouvrez une ligne non rapprochée et choisissez <strong>Rapprocher l’opération</strong> pour une écriture du même compte avec le même montant et le même signe.",
-      "Choisissez <strong>Clôturer le relevé</strong> lorsque toutes les lignes et opérations jusqu’à la date de fin sont rapprochées et que les soldes concordent. Pour apporter une correction, utilisez <strong>Rouvrir le relevé</strong> sur le dernier relevé clôturé et saisissez un motif. Vous pouvez consulter son historique et télécharger l’original conservé."
+      "Choisissez <strong>Clôturer le relevé</strong> lorsque toutes les lignes et opérations jusqu’à la date de fin sont rapprochées et que les soldes concordent. Pour apporter une correction, utilisez <strong>Rouvrir le relevé</strong> sur le dernier relevé clôturé et saisissez un motif. Vous pouvez consulter son historique et télécharger l’original conservé.",
+      "Ouvrez une ligne du relevé et consultez l’historique des rapprochements pour voir les transactions avant et après chaque modification, l’ID utilisateur et l’heure du changement."
     ]
   },
   "financeTemplates": {

@@ -32,7 +32,8 @@
     "title": "Kategorizácia a označovanie transakcií",
     "steps": [
       "Otvorte <strong>Financie</strong> › <strong>Predvoľby</strong>, kde môžete pridať, premenovať, archivovať alebo obnoviť kategóriu či štítok. Archivované položky zostávajú pri existujúcich transakciách a nedajú sa priradiť k novým. Otvorte kategóriu alebo štítok, aby ste zobrazili zodpovedajúce transakcie.",
-      "V časti <strong>Transakcie</strong> otvorte položku, ktorej chcete priradiť kategórie a štítky. Ak ju chcete rozdeliť medzi kategórie, zadajte sumy, ktorých súčet sa rovná pôvodnej sume vrátane znamienka v mene transakcie. Položka uchováva históriu týchto zmien."
+      "V časti <strong>Transakcie</strong> otvorte položku, ktorej chcete priradiť kategórie a štítky. Ak ju chcete rozdeliť medzi kategórie, zadajte sumy, ktorých súčet sa rovná pôvodnej sume vrátane znamienka v mene transakcie. Položka uchováva históriu týchto zmien.",
+      "História kategórií a štítkov zobrazuje ID používateľa pri každej novej zmene."
     ]
   },
   "financeReceipts": {
@@ -69,7 +70,8 @@
       "Otvorte <strong>Financie</strong> › <strong>Bankové párovanie</strong> › <strong>Importovať výpis</strong>. Zvoľte účet, zadajte dátum konca výpisu a konečný zostatok podľa banky a priložte originálny súbor CSV v kódovaní UTF-8.",
       "Použite stĺpce <code>reference,date,description,amount</code>, dátumy vo formáte <code>YYYY-MM-DD</code> a sumy s desatinnou bodkou. Kladné sumy používajte pre príjmy a záporné sumy pre výdavky.",
       "Zvoľte <strong>Skontrolovať import</strong> a overte neplatné, duplicitné alebo konfliktné riadky. Chyby opravte v súbore CSV a import zopakujte. Otvorte nespárovaný riadok a zvoľte <strong>Spárovať transakciu</strong> pre záznam v rovnakom účte s rovnakou sumou vrátane znamienka.",
-      "Zvoľte <strong>Uzavrieť výpis</strong>, keď sú všetky riadky a transakcie až do dátumu konca spárované a zostatky sa zhodujú. Opravu vykonáte tak, že na najnovšom uzavretom výpise zvolíte <strong>Znovu otvoriť výpis</strong> a zadáte dôvod. Históriu si môžete prezrieť a stiahnuť uchovaný originál."
+      "Zvoľte <strong>Uzavrieť výpis</strong>, keď sú všetky riadky a transakcie až do dátumu konca spárované a zostatky sa zhodujú. Opravu vykonáte tak, že na najnovšom uzavretom výpise zvolíte <strong>Znovu otvoriť výpis</strong> a zadáte dôvod. Históriu si môžete prezrieť a stiahnuť uchovaný originál.",
+      "Otvorte riadok výpisu a v histórii párovania skontrolujte transakcie pred zmenou a po nej, ID používateľa a čas zmeny."
     ]
   },
   "financeTemplates": {

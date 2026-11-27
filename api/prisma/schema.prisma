@@ -19341,6 +19341,7 @@ model FinanceCashClassificationRevision {
   entryId  String @map("entry_id") @db.Uuid
   revision Int
   snapshot Json
+  actorId  String? @map("actor_id") @db.Uuid
   savedAt  DateTime @default(now()) @map("saved_at")
   classification FinanceCashClassification @relation(fields: [bookId, entryId], references: [bookId, entryId], onDelete: Restrict)
   @@id([bookId, entryId, revision])
@@ -19361,11 +19362,26 @@ model FinanceCashStatementLine {
   statement   FinanceCashStatement? @relation(fields: [bookId, accountId, statementId], references: [bookId, accountId, id], onDelete: Restrict, map: "finance_cash_statement_lines_statement_scope_fkey")
   account     FinanceCashAccount @relation(fields: [bookId, accountId], references: [bookId, id], onDelete: Restrict)
   entry       FinanceCashEntry? @relation(fields: [accountId, entryId], references: [accountId, id], onDelete: Restrict)
+  matchHistory FinanceCashBankMatchEvent[]
   @@unique([accountId, externalId])
   @@unique([accountId, entryId])
   @@index([bookId, bookedOn, id])
   @@index([statementId])
   @@map("finance_cash_statement_lines")
+}
+
+model FinanceCashBankMatchEvent {
+  id              BigInt   @id @default(autoincrement())
+  lineId          String   @map("line_id") @db.Uuid
+  key             String   @db.Uuid
+  actorId         String   @map("actor_id") @db.Uuid
+  recordedAt      DateTime @default(dbgenerated("clock_timestamp()")) @map("recorded_at") @db.Timestamptz(3)
+  previousEntries Json     @map("previous_entries")
+  entries         Json
+  line            FinanceCashStatementLine @relation(fields: [lineId], references: [id], onDelete: Restrict)
+  @@unique([lineId, key])
+  @@index([lineId, id])
+  @@map("finance_cash_bank_match_events")
 }
 
 model FinanceCashStatement {
