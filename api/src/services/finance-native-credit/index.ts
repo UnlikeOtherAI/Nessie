@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext, FinanceNativeMutationResult } from '@nessie/schemas'
+import type { AuthorizedActionContext, FinanceNativeMutationResult, FinanceNativeReceipt } from '@nessie/schemas'
 import { FinanceNativeCreditCommitSchema } from '@nessie/schemas/finance-native-operations'
 import type { FinanceNativeRuntime } from '../finance-native-access.js'
 import { executeFinanceNativeMutation, FinanceNativeCoreError } from '../finance-native-core/index.js'
@@ -11,6 +11,7 @@ import { requireFinanceNativeLegalPreparation } from '../finance-native-legal/ad
 import { fenceFinanceLegalOriginal } from '../finance-native-legal/custody.js'
 import { refuseFinanceNativeCore as refuse } from '../finance-native-core/errors.js'
 import { prepareFinanceNativeCredit } from './preparation.js'
+import type { FinanceProposalCommit } from '../finance-proposals.js'
 
 export { readFinanceNativeCreditReview, FinanceNativeCreditReviewQuerySchema } from './review.js'
 export type { FinanceNativeCreditReview } from './review.js'
@@ -26,7 +27,7 @@ class CreditSourcesNeeded extends FinanceNativeCoreError {
   constructor() { super('rules_refused') }
 }
 export async function prepareNumberedFinanceCredit(db: PrismaClient, actor: AuthorizedActionContext,
-  input: unknown, runtime?: FinanceNativeIssueRuntime) {
+  input: unknown, runtime?: FinanceNativeIssueRuntime, approval?: FinanceProposalCommit<FinanceNativeReceipt>) {
   const command = FinanceNativeCreditCommitSchema.parse(input)
   type Sources = Awaited<ReturnType<typeof capturePreparedSources>>
   const run = (capture?: { sources: Sources } | { error: unknown }) => executeFinanceNativeMutation(
@@ -46,7 +47,7 @@ export async function prepareNumberedFinanceCredit(db: PrismaClient, actor: Auth
         await persistFinanceNativeLegalPreparation(context, prepared.resultId)
       } }
     },
-  }, runtime?.authority)
+  }, runtime?.authority, approval)
   try { return await run() } catch (error) { if (!(error instanceof CreditSourcesNeeded)) throw error }
   let captured
   try {

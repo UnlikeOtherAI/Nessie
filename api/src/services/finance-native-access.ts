@@ -16,6 +16,7 @@ import { isPairedFinanceHuman, pairedFinanceScopes } from './finance-paired-acce
 type Db = PrismaClient | Prisma.TransactionClient
 export type FinanceNativeRequirement =
   | { resourceType: 'finance_issuer'; action: 'view' | 'admin' }
+  | { resourceType: 'finance_draft'; action: 'view' }
   | { resourceType: 'finance_invoice'; action: 'view' | 'create' | 'assign' | 'edit' }
   | { resourceType: 'finance_credit'; action: 'view' | 'create' }
   | { resourceType: 'finance_settlement'; action: 'view' | 'create' | 'link' | 'revoke' }
@@ -33,6 +34,7 @@ export type FinanceNativeAdmissionOptions = {
 }
 const actions = {
   finance_issuer: ['view', 'admin'], finance_invoice: ['view', 'create', 'assign', 'edit'],
+  finance_draft: ['view'],
   finance_credit: ['view', 'create'], finance_settlement: ['view', 'create', 'link', 'revoke'],
   finance_forecast: ['view', 'create'], finance_cash: FINANCE_CASH_POLICY_ACTIONS,
 } as const
@@ -178,7 +180,8 @@ export const prepareFinanceNativeAccess = async (db: PrismaClient, source: Autho
           requireFinanceNativeSourceDelivery(original)
           return
         }
-        if (requirement.resourceType === 'finance_cash') return fail('disclosure_unrepresentable')
+        if (requirement.resourceType === 'finance_cash' || requirement.resourceType === 'finance_draft')
+          return fail('disclosure_unrepresentable')
         requireFinanceNativeSourceDelivery(original, delivery)
         await recheckFinanceNativeSourceDelivery(client, delivery,
           financeNativeSourceBinding(original, runId!), requirement)

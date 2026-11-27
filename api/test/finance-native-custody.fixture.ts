@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID, createHash } from 'node:crypto'
 import { Readable } from 'node:stream'
 import type { PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { AuthorizedActionContext, FinanceNativeMutationResult } from '@nessie/schemas'
 import { FinanceNativeLegalFinalizeSchema, type FinanceNativeLegalFinalize, type FinanceNativeLegalStatement } from '@nessie/schemas/finance-native-legal'
 import type { FileService } from '@nessie/runtime'
 import { linkTaskAttachments } from '@nessie/team-admin'
@@ -31,6 +31,8 @@ export async function finalizeFixtureInvoice(args: {
   files: FileService; prisma: PrismaClient; actor: AuthorizedActionContext; ledgerId: string; documentId: string
   ticketId?: string; issueDate?: string; kind?: 'invoice' | 'credit'
   beforeFinalize?: (command: FinanceNativeLegalFinalize) => Promise<void>
+  finalizeVia?: (command: FinanceNativeLegalFinalize) => Promise<FinanceNativeMutationResult>
+  format?: 'pdf' | 'html'
 }) {
   const { actor, files, prisma, ledgerId, documentId, lifecycle } = args, kind = args.kind ?? 'invoice'
   const query = { ledgerId, documentId, kind }
@@ -41,7 +43,7 @@ export async function finalizeFixtureInvoice(args: {
     }
   })).id
   const saved = await lifecycle.readPreparation(actor, query)
-  const receipt = await lifecycle.artifacts.prepare(actor, { ...query, format: 'html', locale: 'en-GB' })
+  const receipt = await lifecycle.artifacts.prepare(actor, { ...query, format: args.format ?? 'html', locale: 'en-GB' })
   const artifact = { id: receipt.artifactId, version: receipt.documentVersion, sha256: receipt.sha256 }
   const submit = async (statement: FinanceNativeLegalStatement) => {
     const evidence = await ticketStatement(prisma, files, actor, ticketId, statement)
@@ -74,7 +76,8 @@ export async function finalizeFixtureInvoice(args: {
     responsibilityRecordIds, expectedLegalSequence: state.legalSequence
   }
   await args.beforeFinalize?.(FinanceNativeLegalFinalizeSchema.parse(command))
-  const result = await lifecycle.finalize(actor, command)
+  const result = args.finalizeVia ? await args.finalizeVia(FinanceNativeLegalFinalizeSchema.parse(command))
+    : await lifecycle.finalize(actor, command)
   assert.equal(result.receipt.resultId, documentId)
   return { ...result, command, availability, artifact: receipt, ticketId }
 }

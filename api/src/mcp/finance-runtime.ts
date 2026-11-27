@@ -18,7 +18,7 @@ import { resolveTeamAppUrl } from '../services/team-app-address.js'
 export type McpFinanceRuntime = {
   clients: () => ReturnType<typeof createFinanceClientService>
   drafts: () => ReturnType<typeof createFinanceDraftService>
-  reviewed: () => Pick<ReturnType<typeof createFinanceNativeReviewedServices>, 'lifecycle' | 'settlements'>
+  reviewed: () => Pick<ReturnType<typeof createFinanceNativeReviewedServices>, 'lifecycle' | 'settlements' | 'delivery'>
   native: () => ReturnType<typeof createFinanceNativeTransportServices>
   /** The browser address of the selected team's app, where a person completes their own steps. */
   appUrl: (actor: AuthorizedActionContext) => Promise<string | null>

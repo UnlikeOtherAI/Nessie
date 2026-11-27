@@ -4,12 +4,14 @@ import { requireFinanceNativeLegalPreparation } from '../finance-native-legal/ad
 import { fenceFinanceLegalOriginal } from '../finance-native-legal/custody.js'
 import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext, FinanceNativeMutationResult } from '@nessie/schemas'
+import type { AuthorizedActionContext, FinanceNativeMutationResult, FinanceNativeReceipt } from '@nessie/schemas'
 import { FinanceNativeInvoiceCommitSchema, type FinanceNativeInvoiceCommit } from '@nessie/schemas/finance-native-operations'
 import { prepareFinanceNativeAccess, type FinanceNativeRuntime } from '../finance-native-access.js'
 import { executeFinanceNativeMutation, financeNativeInputCommitment, financeNativeRuleContext,
   prepareFinanceNativeIssueEvidence, FinanceNativeCoreError, type FinanceNativeWriter } from '../finance-native-core/index.js'
 import { freezeFinanceNativeIntent } from '../finance-native-core/commitment.js'
+import { isPairedFinanceHuman } from '../finance-paired-access.js'
+import type { FinanceProposalCommit } from '../finance-proposals.js'
 import { lockFinanceNativeLedger } from '../finance-native-core/transaction.js'
 import { requireFinanceDraftAccess } from '../finance-drafts/access.js'
 import { lockFinanceDraftTeam } from '../finance-drafts/receipts.js'
@@ -37,9 +39,10 @@ type Prepared = { ok: true; expiresAt: number;
 const prepareSources = async (
   db: PrismaClient, source: AuthorizedActionContext,
   command: FinanceNativeInvoiceCommit, runtime?: FinanceNativeIssueRuntime,
+  review = false,
 ): Promise<Extract<Prepared, { ok: true }>> => {
   const access = await prepareFinanceNativeAccess(db, source,
-    { resourceType: 'finance_invoice', action: 'create' }, runtime?.authority)
+    { resourceType: 'finance_invoice', action: review && isPairedFinanceHuman(source) ? 'view' : 'create' }, runtime?.authority)
   await access.recheckDelivery(db)
   try {
     const actor = await access.consume(db)
@@ -87,9 +90,12 @@ const writerFor = (db: PrismaClient, runtime?: FinanceNativeIssueRuntime, prepar
 
 /** Number, freeze and retain the reviewed draft in one transaction. */
 const submit = async (db: PrismaClient, actor: AuthorizedActionContext,
-  input: unknown, runtime?: FinanceNativeIssueRuntime, reviewOnly = false) => {
+  input: unknown, runtime?: FinanceNativeIssueRuntime, reviewOnly = false,
+  approval?: FinanceProposalCommit<FinanceNativeReceipt>) => {
   const command = freezeFinanceNativeIntent(FinanceNativeInvoiceCommitSchema.parse(input))
-  try { return await executeFinanceNativeMutation(db, actor, command, writerFor(db, runtime), runtime?.authority) }
+  try {
+    return await executeFinanceNativeMutation(db, actor, command, writerFor(db, runtime), runtime?.authority, approval)
+  }
   catch (error) { if (!(error instanceof SourcePreparationNeeded)) throw error }
   // Replay/collision has already been checked without CRM/file/draft I/O. Source failure is deferred
   // into the next kernel attempt, where any concurrently committed matching receipt still wins.
@@ -97,17 +103,19 @@ const submit = async (db: PrismaClient, actor: AuthorizedActionContext,
   try { prepared = await prepareSources(db, actor, command, runtime) }
   catch (error) { prepared = { ok: false, error } }
   return executeFinanceNativeMutation(db, actor, command, writerFor(db, runtime, prepared, reviewOnly),
-    runtime?.authority)
+    runtime?.authority, approval)
 }
 
 /** Review data only: no number reservation, native operation, rule evidence or customer issue is created. */
 export const prepareFinanceNativeInvoice = async (db: PrismaClient, actor: AuthorizedActionContext,
   input: unknown, runtime?: FinanceNativeIssueRuntime) => {
   const command = freezeFinanceNativeIntent(FinanceNativeInvoiceCommitSchema.parse(input))
-  const access = await prepareFinanceNativeAccess(db, actor, { resourceType: 'finance_invoice', action: 'create' }, runtime?.authority)
+  const access = await prepareFinanceNativeAccess(db, actor, {
+    resourceType: 'finance_invoice', action: isPairedFinanceHuman(actor) ? 'view' : 'create',
+  }, runtime?.authority)
   await access.recheckDelivery(db)
   try {
-    const prepared = await prepareSources(db, actor, command, runtime)
+    const prepared = await prepareSources(db, actor, command, runtime, true)
     const snapshot = await db.$transaction(async tx => {
       await lockFinanceDraftTeam(tx, access.organizationId, access.teamId)
       await lockFinanceNativeLedger(tx, command.ledgerId)
@@ -138,7 +146,8 @@ export const prepareFinanceNativeInvoice = async (db: PrismaClient, actor: Autho
 }
 
 export const prepareNumberedFinanceInvoice = (db: PrismaClient, actor: AuthorizedActionContext,
-  input: unknown, runtime?: FinanceNativeIssueRuntime) => submit(db, actor, input, runtime)
+  input: unknown, runtime?: FinanceNativeIssueRuntime, approval?: FinanceProposalCommit<FinanceNativeReceipt>) =>
+  submit(db, actor, input, runtime, false, approval)
 
 // Legacy callers submit only a draft. They still receive source and country validation errors.
 export async function issueFinanceNativeInvoice(db: PrismaClient, actor: AuthorizedActionContext,

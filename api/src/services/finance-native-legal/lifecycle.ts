@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import type { FileService } from '@nessie/runtime'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { AuthorizedActionContext, FinanceNativeReceipt } from '@nessie/schemas'
 import {
   FinanceNativeLegalFinalizeSchema, FinanceNativeLegalReadSchema, FinanceNativeLegalRecordCommandSchema,
   type FinanceNativeLegalTarget
@@ -15,6 +15,7 @@ import { loadPreparedDocument, type PreparationQuery } from '../finance-native-a
 import { financeNativeAttribution } from '../finance-native-core/transaction.js'
 import { financeNativeHash } from '../finance-native-core/index.js'
 import { withFinanceNativeRead, type FinanceNativeRuntime } from '../finance-native-access.js'
+import type { FinanceProposalCommit } from '../finance-proposals.js'
 import { capturePreparedSources, recheckPreparedSources } from '../finance-native-issue/index.js'
 import { recheckFinancialFinalization } from '../finance-native-credit/index.js'
 import { fenceFinanceLegalOriginal } from './custody.js'
@@ -119,7 +120,8 @@ export function financeDocumentLifecycleFor(crm: CrmProfileDeps, files: FileServ
       record(actor, input, false, runtime),
     recordSmtpReceipt: (actor: AuthorizedActionContext, input: unknown, runtime?: FinanceNativeRuntime) =>
       record(actor, input, true, runtime),
-    finalize: async (actor: AuthorizedActionContext, input: unknown, runtime?: FinanceNativeRuntime) => {
+    finalize: async (actor: AuthorizedActionContext, input: unknown, runtime?: FinanceNativeRuntime,
+      approval?: FinanceProposalCommit<FinanceNativeReceipt>) => {
       const command = FinanceNativeLegalFinalizeSchema.parse(input)
       let attachment: string | undefined
       return withPreparedSources(crm, actor, runtime, check => finalizeFinanceNativeLegalDocument(db, actor, command, {
@@ -130,7 +132,7 @@ export function financeDocumentLifecycleFor(crm: CrmProfileDeps, files: FileServ
           if (!attachment) return refuseLegal('artifact_unavailable')
           await consumeRetainedLegalCustody(ctx, id, attachment, retention, history, smtp)
         }
-      }, runtime))
+      }, runtime, approval))
     }
   }
 }
