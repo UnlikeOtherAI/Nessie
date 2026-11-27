@@ -18,7 +18,7 @@
   },
   "access": {
     "title": "Tikai tāda piekļuve, kādu jūs tam piešķirat",
-    "text": "Aģents bez Nessie paša rīkiem nesasniedz neko pēc noklusējuma. Jūs ieslēdzat lietotnes, ko tas drīkst izmantot, to, vai tas drīkst izmantot komandas pārlūkprogrammu, datorus, ar kuriem tas var strādāt, un to, vai tam ir e-pasta adrese. Katrs slēdzis saglabājas, tiklīdz to nospiežat, un <strong>Pārbaudīt piekļuvi</strong> vienkāršos vārdos paskaidro, ko tas var sasniegt un kāpēc.",
+    "text": "Pēc noklusējuma aģents nevar piekļūt nekam ārpus paša Nessie rīkiem. Jūs ieslēdzat lietotnes, ko tas drīkst izmantot, vai tas drīkst izmantot komandas pārlūkprogrammu, datorus, ar kuriem tas drīkst strādāt, un vai tam ir e-pasta adrese. Katrs slēdzis tiek saglabāts, tiklīdz to nospiežat. UnlikeOtherAI sistēmas administratori var izmantot <strong>Check access</strong>, lai noskaidrotu, kam aģents var piekļūt un kāpēc.",
     "figureAlt": "Aģenta cilne Piekļuve, atvērta no cilnes Papildu, ar slēdzi katram rīkam un lietotnei",
     "link": "Skatiet <guide>izvēlēties, ko tas drīkst izmantot</guide> un <browsers>aģenti ar pārlūkprogrammu</browsers>."
   },

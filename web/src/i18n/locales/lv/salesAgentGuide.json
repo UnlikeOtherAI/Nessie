@@ -61,7 +61,7 @@
       "Īss dokuments, kas saka, ko jūs pārdodat un ko drīkst apgalvot: produkti, ko tie dara, un ko nedrīkst solīt. Aģenta ziņām nevajadzētu saturēt neko, kā tajā nav.",
       "Komandas CRM. Skatiet <crm>Kontakti un CRM</crm>.",
       "E-pasta kanāls vai tālruņa numurs Klientos, no kura ziņas aizies. Skatiet <channels>Klientu kanāli</channels>.",
-      "Organizācijas īpašnieks vai administrators, kam nodot rīkus, ko tikai viņi var piešķirt."
+      "Kāds, kas atlasītajā komandā var izveidot aģentus, kanāla pārvaldītājs aģenta pievienošanai un īpašnieks vai administrators jebkādiem ierobežotiem rīkiem."
     ]
   },
   "hire": {
@@ -71,11 +71,11 @@
     ],
     "steps": [
       "Atveriet <strong>Admin</strong> › <strong>Aģentu veikals</strong> un zem <strong>Nodrošina Nessie</strong> nospiediet <strong>Pieņemt darbā</strong> kartītē <strong>Pārdošanas direktors</strong>.",
-      "Tā lapā izejiet <strong>Darba sākšana</strong>: pievienojiet to projekta sarunai, dodiet lomu Klientu kanālā, ļaujiet veikt izpēti un lasīt klientu ierakstus. Katra rinda atver vietu, kur tas tiek iestatīts.",
+      "Tās lapā izpildiet <strong>Getting started</strong> darbības. Pievienojiet to projekta sarunai, piešķiriet lomu Clients kanālā un atļaujiet izpēti un piekļuvi klientu ierakstiem. Dažām rindām ir slēdzis. Citas atver atbilstošus iestatījumus vai norāda, kas var palīdzēt.",
       "Pēc tam dodiet tam sarakstu Docs un uzdevumu, kā tālāk norādītajos soļos."
     ],
     "after": [
-      "Kamēr Nessie nav publicējusi pārdošanas metodi, kartītē rakstīts, ka Pārdošanas direktors vēl nav pieejams, un to nevar pieņemt darbā. Vairāk par pieņemšanu darbā un katru rindu: <hire>Pieņemiet darbā aģentu, ko nodrošina Nessie</hire>."
+      "Ja kartīte norāda, ka Sales Director nav pieejams, izveidojiet koplietotu aģentu, izmantojot nākamo sadaļu. Par pieņemšanas prasībām skatiet <hire>Nolīgstiet Nessie nodrošinātu aģentu</hire>."
     ]
   },
   "create": {
@@ -166,12 +166,22 @@
     ],
     "after": [
       "Vārdi nepareizi? <strong>Nosūtīt aģentam atpakaļ…</strong> ar piezīmi. Aģents to izlasa ar <strong>Read The Outbox</strong> un atgriež pārrakstījumu, atzīmētu kā <strong>Pārrakstīts</strong>.",
-      "Pierādījums nepareizs, piemēram, nepareiza rinda vai nepareizs uzņēmums? Pārrakstījums maina tikai tematu, tekstu un iemeslu, nevis pierādījumu. Nospiediet <strong>Izlaist</strong>, pastāstiet aģentam, kas bija nepareizi, un lūdziet tam sagatavot aizstājēju kā jaunu pieprasījumu, savā iemeslā norādot, kuru ziņu tas aizstāj. Vecais pieprasījums jau satur šo adresi un to otrreiz nepieņems. Izlaista ziņa paliek sadaļā <strong>Izlaists</strong>; tā ir nolikta malā, nevis dzēsta."
+      "Nepareizi pierādījumi, piemēram, nepareiza rinda vai uzņēmums? Pārrakstīšana maina tematu, tekstu un iemeslu. Lai aizstātu pierādījumus, nospiediet <strong>Skip</strong> un lūdziet aģentam jaunu pieprasījumu. Lūdziet tam iemeslā nosaukt veco ziņu. Vecais pieprasījums jau glabā šo adresi, un vecais melnraksts paliek sadaļā <strong>Skipped</strong>.",
+      "Kad klients atbild, atveriet viņa sarunu sadaļā <strong>Clients</strong>, lai <followUp>sagatavotu turpmāko atbildi Outbox</followUp>."
     ],
     "figure": {
       "alt": "Izejošās ziņas: sagatavoti e-pasti pārskatīšanai pa kreisi, viens atvērts pa labi ar e-pastu pirmajā vietā, pēc tam, kāpēc aģents izvēlējās šo personu, ko tas atrada un tā pierādījumu.",
       "caption": "Katra sagatavotā ziņa rāda aģenta iemeslus un pierādījumus. Izlaist, Nosūtīt aģentam atpakaļ…, Ieplānot… un Sūtīt e-pastu ir visi personas lēmumi."
     }
+  },
+  "recovery": {
+    "title": "Kad aģents nevar pabeigt darbu",
+    "items": [
+      "Ja aģents nevar atvērt izklājlapu, pārbaudiet, vai atlasījāt pareizo komandu un kopīgojāt tās mapi sadaļā <strong>Agents with access</strong>. Aģenta lapā atveriet <strong>Advanced</strong> → <strong>Access</strong> un pārbaudiet, vai <strong>Knowledge base</strong> un <strong>Spreadsheets</strong> ir iespējoti. Pēc tam mēģiniet vēlreiz ar vienu rindu.",
+      "Ja <strong>Getting started</strong> norāda, ka kanāla loma jāatjauno, lūdziet šī kanāla pārvaldītājam to atjaunot. Ja aģents var lasīt klientu ierakstus, bet nevar saglabāt secinājumus, pārbaudiet CRM rīkus ierakstu izveidei un atjaunināšanai un pieprasītāja piekļuvi.",
+      "Ja e-pasts ir gatavs, bet <strong>Send email</strong> nav pieejams, lūdziet kādam, kas kanālā var atbildēt, to pārskatīt. <strong>Read only</strong> e-pasta kanālam pirms atkārtota mēģinājuma iespējojiet sūtīšanu.",
+      "Pēc daļējas izpildes pirms atkārtotas sākšanas pārbaudiet saglabātos CRM ierakstus un Outbox. Pastāstiet aģentam, kuras rindas vēl nav apstrādātas, un, ja pieejams, atkārtoti izmantojiet sākotnējo pieprasījumu šīm rindām."
+    ]
   },
   "learn": {
     "title": "Izlabojiet to vienreiz un paturiet mācību",
@@ -239,7 +249,6 @@
     "title": "Noderīgi zināt",
     "items": [
       "Sagatavošana nenosūta neko. Izejošās ziņas var lasīt ikviens komandā, bet tās ziņas var sūtīt tikai persona, kas var atbildēt šajā kanālā.",
-      "<strong>Pārbaudīt piekļuvi</strong> aģenta cilnē <strong>Piekļuve</strong> vienkāršos vārdos saka, ko tas var sasniegt un kāpēc.",
       "Aģenta izpēte darbojas ar tā modeli un izmanto jūsu komandas kredītus, ja vien tā modelis nedarbojas datorā, kas ir jūsu: skatiet <localModels>MI modeļi jūsu pašu datoros</localModels>.",
       "Izejošās ziņas ir paredzētas katrai personai atsevišķi. Lai nosūtītu tādu pašu ziņu visam sarakstam, izmantojiet sazināšanās izsūtni: skatiet <outreach>Sazināšanās un izejošās ziņas</outreach>.",
       "Aģents lasa savu kanālu Izejošās ziņas katrā sarakstā, arī to, kas nosūtīts, vai tas ir ticis galā un vai klients atbildējis. Tā plānotais darbs var lasīt arī Klientus, tāpēc iknedēļas pārskatam neviena klātbūtne nav vajadzīga. Klientu ierakstus plānotajā darbā lasa kā cilvēks, kas izveidoja grafiku.",

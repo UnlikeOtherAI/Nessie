@@ -33,12 +33,22 @@
         "Atveriet <strong>Tabulas</strong> sadaļā Dokumenti un nospiediet <strong>Importēt</strong>, vai izmantojiet <strong>Izveidot tabulu no šī</strong> failam sadaļā Dokumenti.",
         "Zem <strong>Kur ir saraksts?</strong> izvēlieties <strong>Augšupielādēt failu</strong> CSV vai Excel failam vai <strong>Izvēlēties no Dokumentiem</strong>. Excel failam ar vairākām lapām zem <strong>Kura lapa?</strong> izvēlieties vienu.",
         "Zem <strong>Pārbaudiet kolonnas</strong> apskatiet katru kolonnu: vai to iekļaut, tās nosaukumu un tipu, ar trim paraugvērtībām. Nessie pēc vērtībām iesaka tipu un paskaidro, kāpēc, piemēram: „Visas vērtības ir datumi, tāpēc to var kārtot pēc datuma.“ Labojiet to, kas nav pareizi. <strong>Iekļaut visas</strong>, <strong>Neiekļaut nevienu</strong> un <strong>Atrast kolonnu</strong> palīdz plašiem failiem. Ja failam nav virsrakstu rindas, izslēdziet <strong>Pirmā rinda ir virsraksti</strong>. Tad pirmā rinda tiek importēta kā rinda, un kolonnas sauc Kolonna 1, Kolonna 2 un tā tālāk, līdz tās pārdēvējat.",
-        "Ievadiet <strong>Tabulas nosaukumu</strong>, izvēlieties, kas to var redzēt un mainīt, un nospiediet <strong>Importēt</strong>.",
+        "Norādiet <strong>Table name</strong>, izvēlieties, kas to var redzēt un mainīt, un nospiediet pogu <strong>Import</strong>, kurā redzams rindu skaits. Pirms importēšanas no ierobežota dokumenta pārbaudiet tabulas auditoriju.",
         "Importēšanas laikā varat aiziet no lapas. Ja zaudēsiet piekļuvi komandai, importēšana tiks pārtraukta. Jau importētās rindas paliks tabulā."
       ],
       "after": [
-        "Kad tas ir pabeigts, Nessie saka, cik rindu importēts. Rindas ar vērtību, kas neietilpst savā kolonnā, tiek izlaistas: <strong>Skatīt iemeslu</strong> uzskaita katru ar iemeslu, bet <strong>Lejupielādēt izlaistās rindas</strong> dod tās failā labošanai.",
-        "Lai pievienotu rindas jau esošai tabulai, atveriet to un izvēlnē <strong>Vairāk</strong> izvēlieties <strong>Importēt rindas</strong>. Katra faila kolonna tiek saskaņota ar tabulas kolonnu vai iestatīta uz <strong>Neimportēt</strong> vai <strong>Jauna kolonna</strong>."
+        "Kad imports pabeigts, pārbaudiet, cik rindu importēts vai izlaists, un pēc tam izvēlieties <strong>Open table</strong>."
+      ]
+    },
+    "retryImport": {
+      "title": "Izlabojiet un mēģiniet vēlreiz ar izlaistajām rindām",
+      "steps": [
+        "Importa rezultātā izvēlieties <strong>See why</strong>, lai pārbaudītu, kuras vērtības neatbilda kolonnām. <strong>Download the skipped rows</strong> nodrošina ziņotās kļūdas kā CSV.",
+        "Izlabojiet izlaistos ierakstus avotā. Saglabājiet failu, kurā ir tikai šie ieraksti un kolonnu virsraksti. Jau importētās rindas paliek tabulā.",
+        "Atveriet tabulu un izvēlieties <strong>More</strong> → <strong>Import rows</strong>. Pārbaudiet, kurā tabulas kolonnā nonāk katra avota kolonna. Izvēlieties <strong>Don't import</strong>, lai kolonnu izlaistu, vai <strong>New column</strong>, lai to pievienotu."
+      ],
+      "after": [
+        "Ja rezultātā redzamas tikai pirmās izlaistās rindas, pirms atkārtota mēģinājuma izmantojiet sākotnējo failu, lai pārbaudītu turpmākas kļūdas."
       ]
     },
     "edit": {
