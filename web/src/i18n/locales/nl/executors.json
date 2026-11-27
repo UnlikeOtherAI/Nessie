@@ -1,9 +1,9 @@
 {
   "what": {
     "heading": "Wat Nessie Computer is",
-    "agentHasNoComputer": "Een agent in Nessie heeft geen computer. Hij kan lezen wat in Nessie staat, met mensen praten en verbonden tools over het netwerk aanroepen — maar hij kan geen bestand op een laptop openen, geen opdracht uitvoeren en geen pagina bekijken die alleen achter iemands inlog bestaat. Nessie Computer is de manier waarop je er een machine aan geeft om op te werken.",
-    "daemon": "Nessie Computer is een kleine app die je installeert op een computer die je beheert. Hij maakt verbinding naar buiten toe met je Nessie-instantie, bewijst met een sleutel die de host nooit verlaat welke machine hij is, en biedt daarna een vaste, benoemde set bewerkingen aan — niets anders. Werk komt binnen als afzonderlijke ondertekende opdrachten; resultaten gaan terug als begrensde, gestructureerde ontvangstbewijzen. De machine accepteert nooit een inkomende verbinding van Nessie.",
-    "isNot": "Het is belangrijk precies te zijn over wat Nessie Computer <strong>niet</strong> is, want de meeste hulpmiddelen voor toegang op afstand zijn een van deze dingen, en Nessie Computer is er bewust geen van. Er is geen SSH, geen sluimerende externe shell, geen koppeling aan een terminal-multiplexer die je al open hebt, geen standaardinvoer vanuit de cloud en geen algemene proxy voor het lokale netwerk. Het is geen MCP-server, en het is geen container of cloud-uitvoeringsomgeving — Nessie heeft die al, en het zijn andere dingen. Een computer is een eindpunt met capaciteiten en een gesloten lijst van bewerkingen, en die lijst is het volledige oppervlak.",
+    "agentHasNoComputer": "Met Nessie Computer kunnen agents die je goedkeurt mappen, programma’s en AI gebruiken die je beschikbaar maakt op een computer die jij beheert.",
+    "daemon": "Installeer het op de machine waarop het werk wordt gedaan en verbind het met je Nessie-team. De app maakt via internet verbinding naar buiten met Nessie.",
+    "isNot": "Jij bepaalt wat het team op die machine mag gebruiken. Begin met de mappen en programma’s die voor het werk nodig zijn.",
     "development": "Om een computer codeerwerk te geven — tickets die een agent oppakt, en Claude Code- en Codex-sessies die je in Dev bekijkt en beantwoordt — zie <development>Ontwikkeling</development>. Om je agents AI vanaf die computer te laten gebruiken — Codex, Claude Code of een model dat je host — zie <localModels>AI-modellen op je eigen computers</localModels>.",
     "owner": {
       "heading": "Wie een computer kan gebruiken",
@@ -16,7 +16,7 @@
       "rows": [
         {
           "scope": "Eigenaar",
-          "invoke": "Gebruikt hem, beheert hem, en beantwoordt en sluit zijn codesessies. Elke sessie erop draait als deze persoon.",
+          "invoke": "Gebruikt en beheert het, en beantwoordt en sluit zijn codesessies. Het werk gebruikt het account en de machtigingen die op de computer zijn ingesteld.",
           "manage": "De computer koppelen. Het eigendom gaat nooit naar iemand anders."
         },
         {
@@ -49,7 +49,7 @@
     "yes": "Ja",
     "no": "Nee",
     "rows": {
-      "fileRead": "Lijst en lees bestanden onder de ene werkmap die bij het koppelen is gekozen.",
+      "fileRead": "Bestanden in de met het geselecteerde team gedeelde mappen opsommen en lezen.",
       "fileWrite": "Schrijf naar een copy-on-write-concept van die werkmap. Hij opent de echte map nooit voor schrijven.",
       "review": "Meld wat het concept heeft gewijzigd — tot 100 relatieve paden met soort en aantal bytes, plus een manifest-digest. Het bevat geen bestandsinhoud.",
       "stop": "Ruim de sessie op die de run bezit.",
@@ -66,14 +66,14 @@
     "heading": "Hoe het werkt",
     "outbound": {
       "heading": "De verbinding is altijd uitgaand",
-      "body": "Nessie Computer maakt uitgaande HTTPS- en WSS-verbindingen naar je Nessie-API en naar niets anders. Nessie belt nooit een laptop, houdt nooit een adres voor een laptop bij, en behandelt geen enkel catalogus-eindpunt als machinetransport. Daarom werkt het vanuit een thuisnetwerk, achter NAT, op een zakelijke VPN, zonder portdoorstuur en zonder inkomende firewallregel — en daarom is het afsluiten van Nessie Computer een volledige en onmiddellijke verbreking.",
+      "body": "Nessie Computer maakt verbinding met je Nessie-server. Je kunt voor die verbinding inkomende firewallpoorten gesloten laten en de computer achter een thuisrouter gebruiken of op een bedrijfs-VPN die toegang tot Nessie toestaat.",
       "https": "De API-oorsprong moet HTTPS zijn. De enige uitzondering is een loopback-adres voor mensen die Nessie op hun eigen machine draaien, achter een eigen omgevingsvariabele; geen gewone vlag maakt van een productie-oorsprong gewone HTTP."
     },
     "pairing": {
       "heading": "Verbinden bewijst een machine, en een persoon bevestigt het",
       "twoSided": "Verbinden is een tweezijdig bewijs. Nessie Computer vraagt Nessie om een koppelcode van acht cijfers, die tien minuten geldig is en één keer werkt; Nessie bewaart alleen wat nodig is om die poging terug te vinden. Als de code verloopt, blijft een al gekoppelde computer verbonden.",
       "machine": "Op de machine genereert Nessie Computer een Ed25519-sleutelpaar, bewaart het in opslag die alleen de eigenaar kan lezen en die door het besturingssysteem wordt beschermd, en schrijft het exacte ondertekende verzoek naar schijf <em>voordat</em> er een netwerkaanroep wordt gedaan — zodat een verloren antwoord opnieuw kan worden geprobeerd met dezelfde voorbereide sleutel in plaats van stilletjes twee keer te verbinden. Nessie bewaart de publieke sleutel en de vingerafdruk ervan. Het bewaart nooit de privésleutel.",
-      "confirm": "Een aangemelde persoon voert daarna de code in Nessie in, of volgt de eigen link van de app. Nessie toont hen de naam en het systeem van de computer en vraagt om <strong>Verbinden</strong>; er wordt niets geclaimd vóór die druk. Verbinden kan nooit worden voltooid vanuit chattekst of een terminaltranscript: het vraagt een bewuste menselijke handeling in de web- of desktopinterface.",
+      "confirm": "Open <strong>Een computer toevoegen</strong> in <strong>Computers</strong>, of volg <strong>Nessie openen om te voltooien</strong> vanuit de app. Voer de code in en controleer vóór het verbinden de getoonde computer en het team.",
       "lostKey": "Een machine die zijn sleutel verliest, kan zijn record niet terugeisen. Hij wordt verbroken en opnieuw verbonden als een nieuwe computer. Sleutelrotatie daarentegen is één transactie die door zowel de oude als de nieuwe sleutel wordt ondertekend."
     },
     "descriptor": {
@@ -129,7 +129,7 @@
   },
   "install": {
     "heading": "Nessie Computer installeren en een team koppelen",
-    "summary": "Installeer de Mac-CLI met Homebrew, de Mac-apps met Homebrew-casks, de Linux-CLI via APT of DNF, of Nessie Computer voor Windows via WinGet. Elk gekoppeld team heeft zijn eigen rechten, opgeslagen op de computer. Nessie regelt de toegang binnen het team; het kan lokale middelen niet wijzigen.",
+    "summary": "Download Nessie Computer voor Mac met Apple silicon of x64 Windows, of gebruik de x64-pakketten voor Debian of Fedora. Elk verbonden team heeft eigen lokale instellingen. Gebruik Nessie om te beheren wie de computer mag gebruiken en Nessie Computer om te beheren welke lokale bronnen ze mogen gebruiken.",
     "guide": "De <setup>installatiegids</setup> bevat de exacte opdrachten, de stroom met de code van acht cijfers, lokale instellingen, opstarten, updates en verwijderen.",
     "proven": {
       "heading": "Hoe ver elk platform daadwerkelijk is bewezen",
@@ -139,8 +139,8 @@
   "security": {
     "heading": "Beveiliging en insluiting",
     "root": {
-      "heading": "Eén werkmapwortel, en het pad ervan blijft op de machine",
-      "selection": "Koppelen kiest precies één kanonieke werkmapwortel: één map, geen verzameling mappen, en nooit hun dichtstbijzijnde gemeenschappelijke bovenliggende map. Nessie krijgt de basisnaam van de wortel te horen, zodat een persoon de grens in de interface kan herkennen; het volledige pad blijft in de machinestatus die alleen de eigenaar kan lezen en wordt nooit geüpload. De wortel wijzigen kan, maar pas nadat elk lokaal concept en elke sandbox is verwijderd, en het levert een nieuwe descriptorrevisie op die door dezelfde menselijke beoordeling gaat als elke andere beleidswijziging. Het kan nooit stilletjes naar een bovenliggende map worden verruimd.",
+      "heading": "Mappen die je vanaf de computer deelt",
+      "selection": "Kies in Nessie Computer het team en open <strong>Toegang</strong> › <strong>Mappen</strong>. Deel alleen mappen die het team nodig heeft. Gesandboxte opdrachten, codesessies en de gesandboxte browser vereisen precies één map.",
       "paths": "Bestandsbewerkingen accepteren alleen relatieve paden. Ze weigeren doorlopen en elk symbolische-koppelingscomponent, controleren opnieuw dat de geconfigureerde wortel nog steeds een gewone map is, en geven begrensde gestructureerde resultaten terug zonder hostpad."
     },
     "writes": {
@@ -167,7 +167,7 @@
       "immediate": "Toegang voor agents en delen gaan beide meteen in op de pagina zelf, zonder goedkeuringsvervolg, wachtwoordvraag of stap voor herauthenticatie. Op het tabblad <strong>Agents</strong> van de computer zet een beheerder de toegang van een agent tot de machine direct aan of uit; op <strong>Personen</strong> geven ze een persoon Kan gebruiken of Beheerder, of breiden ze het gebruik uit naar een project of naar iedereen in het huidige team, op dezelfde manier. In je eigen gesprek met je assistent — alleen daar, nooit in een gedeeld kanaal, een geplande taak of de run van een andere agent — kan de assistent in plaats daarvan een wijziging van agenttoegang of toewijzing voorbereiden, wat een bevestigingskaart in dat gesprek plaatst; er verandert niets totdat je op die kaart op Toegang toestaan drukt, en chattekst is nooit een bevestiging.",
       "password": "Twee wijzigingen vereisen nog steeds dat je je huidige wachtwoord opnieuw invoert op het moment van bevestigen: een door de assistent voorbereide toewijzing die een persoon, in plaats van een agent, de machine geeft; en een vast beleid dat collega’s toestaat opdrachten erop te starten als de eigenaar, het beleid voor onbeheerd ticketwerk. Verbreken of verwijderen van een machine vraagt bewust om geen van beide, omdat een noodstopknop nooit moeilijker te bereiken mag zijn dan wat hij stopt. Het promoveren van een beoordeeld concept vraagt het altijd. Het auditspoor registreert de handelende persoon en de betrokkenheid van de assistent afzonderlijk.",
       "states": "Een computer doorloopt een kleine, expliciete set toestanden:",
-      "lifecycle": "Het menu <strong>Uitzetten of verwijderen</strong> op de pagina van de computer bevat elke levenscycluswijziging: <strong>Voorlopig uitzetten</strong>, <strong>Aanzetten</strong>, <strong>Verbinding verbreken</strong> en <strong>Verwijderen uit Nessie</strong>. Uitzetten laat een computer online maar stopt hem met het accepteren van opdrachten; Nessie toont hem als <strong>Uitgeschakeld</strong>. Zijn eigenaar kan hem ook in Nessie Computer zelf pauzeren; Nessie toont hem dan als <strong>Gepauzeerd op de computer</strong> en stuurt hem niets totdat hij daar wordt hervat. Verbreken maakt zijn credentials en elke openstaande kandidaathandle ongeldig, en kan niet ongedaan worden gemaakt — een losgekoppelde computer wordt opnieuw verbonden als een nieuwe. Verwijderen doet hetzelfde en haalt de computer bovendien van de lijst; anders dan verbreken wordt het aangeboden ongeacht de toestand van de computer, ook onafgemaakt en al losgekoppeld, omdat het de enige manier is waarop iemand van de lijst verdwijnt. Leegmaken — het afmaken van het werk dat hij al heeft voordat hij er geen meer aanneemt — is een echte derde toestand in het protocol, en de interface kan een computer in die toestand tonen, maar niets hier start er een: alleen een rechtstreekse aanroep van de API doet dat. Elke bevestigde toegangswijziging en levenscyclusovergang, ook een leegmaken, verhoogt bovendien het verbindingstijdperk van de computer, zodat zijn volgende besturingspeiling — hooguit een seconde later — mislukt op een veilige manier en elke actieve gast stopt voordat hij opnieuw kan verbinden. Intrekken is geen verzoek dat de machine mag negeren."
+      "lifecycle": "Open <strong>Uitschakelen of verwijderen</strong> op de computerpagina. Gebruik <strong>Nu uitschakelen</strong> om nieuw werk te stoppen en <strong>Inschakelen</strong> om te hervatten. <strong>Verbinding verbreken</strong> beëindigt het koppelen. <strong>Uit Nessie verwijderen</strong> verwijdert de computer ook uit de lijst. Pauzeerde je hem op de computer, hervat hem daar dan."
     }
   },
   "operating": {
@@ -198,7 +198,7 @@
       "stopping": "Stoppen is een nette route die Nessie Computer zelf beheert, geen afbreken. Het ontvangt een beëindigingssignaal, stopt elke gastsessie, geeft zijn lease vrij en stopt. Op Linux wacht de unit vijftien seconden voor een opruimbudget van tien seconden en escaleert bewust nooit naar een niet-vangbare kill — omdat een proces dat midden in het opruimen wordt gedood, een micro-VM en een werkmap-overlay achterlaat zonder iets dat ze kan opruimen. Een stop die blijft hangen, is daarom zichtbaar in <code>systemctl --user status</code> in plaats van stil, en escaleren is een expliciete menselijke beslissing.",
       "linux": "Om het Linux-pakket te verwijderen:",
       "windows": "Op Windows stopt en verwijdert <code>msiexec /x</code> de service, de registeritems en het opstartitem. Op beide platforms blijft de status van de verbinding bewust achter — <linuxState/> op Linux en <windowsState/> op Windows. Een verbinding is een machinesleutel en een ondertekende beleidsrevisie, en het verwijderen van een programma is geen verzoek om die te vernietigen; opnieuw installeren vindt ze waar ze stonden. Verwijder de map met de hand om een verbinding te vergeten, en verbreek de computer in Nessie om hem van de andere kant te beëindigen.",
-      "forget": "Nessie Computer biedt <strong>Verbreken</strong> per team als eersteklas actie: het stopt het werk van dat team, verwijdert de machinesleutel en de mapselectie, en verwijdert de lokale conceptkopieën na één bevestiging definitief — terwijl het het serverrecord en de auditgeschiedenis laat staan voor een eigenaar om te bewaren of in te trekken."
+      "forget": "Selecteer in Nessie Computer dat team en kies <strong>Verbinding verbreken…</strong> om de toegang van een team vanaf de machine te beëindigen. Dit verwijdert de lokale verbinding en niet-goedgekeurde bestandswijzigingen. Was de computer offline, dan kan het oude record nog zichtbaar zijn. Gebruik <strong>Uit Nessie verwijderen</strong> op dat record om het uit de lijst te halen."
     },
     "failures": {
       "heading": "Veelvoorkomende storingen",
@@ -233,5 +233,17 @@
         }
       ]
     }
+  },
+  "computers": {
+    "title": "Je computers vinden",
+    "text": [
+      "Selecteer je team en open <strong>Admin</strong> › <strong>Computers</strong>, of open je avatarmenu en kies <strong>Je instellingen</strong> › <strong>Je computers</strong>. Heb je geen computer verbonden, dan kom je op het installatietabblad. Kies <strong>Computers</strong> om machines te zien die al met jou zijn gedeeld.",
+      "De lijst toont de status van elke computer, wanneer die voor het laatst is gezien, hoe je hem kunt gebruiken en hoeveel sessies je kunt openen. <strong>Van jou</strong> markeert een machine die je hebt verbonden. Een gedeelde computer vermeldt de eigenaar, het team of project waarvan je toegang hebt tot die informatie."
+    ],
+    "items": [
+      "Open een rij voor <strong>Overzicht</strong>, de verbindingsstatus van de computer en wat hij kan. Gebruik <strong>Sessies</strong> in de kop om sessies op al je computers te vinden.",
+      "Open voor de computers van een project <strong>Instellingen</strong> › <strong>Computers</strong> van dat project. Moet een wijziging van een lokale map door jou worden goedgekeurd, gebruik dan <strong>Bewerkingen controleren</strong> boven de lijst.",
+      "<strong>Online</strong> betekent dat de machine is verbonden. Controleer <strong>Mensen</strong> en <strong>Agents</strong> op de computerpagina voor toegang. Is de machine <strong>Offline</strong> of <strong>Uitgeschakeld</strong>, volg dan <recovery>Een computer weer online krijgen</recovery>."
+    ]
   }
 }

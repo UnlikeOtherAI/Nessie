@@ -3,9 +3,9 @@
   "where": {
     "title": "Waar je het vindt",
     "items": [
-      "<strong>Admin</strong> in het linkermenu → <strong>Agents</strong>. De lijst heeft drie tabbladen: <strong>Mijn</strong>, <strong>Gedeeld</strong> en <strong>Ingebouwd</strong>.",
+      "Selecteer je team en open daarna <strong>Admin</strong> → <strong>Agents</strong>. Gebruik <strong>Mijn</strong> voor je privéagents, <strong>Gedeeld</strong> voor de teamagents die je kunt zien en <strong>Ingebouwd</strong> voor agents die bij Nessie horen.",
       "<strong>Nieuwe agent</strong> bovenaan die lijst, of het menu <strong>Maken</strong> → <strong>Agent</strong>, start een nieuwe.",
-      "Selecteer een agent in de lijst om zijn pagina te openen. <strong>Gesprek openen</strong> op die pagina start een gesprek met hem.",
+      "Selecteer een agent in de lijst om zijn pagina te openen. Biedt die <strong>Gesprek openen</strong>, gebruik dat dan om ermee te praten. Schakel vanaf hetzelfde scherm over naar <strong>Agent Store</strong> om agents te vinden die je aan je team kunt toevoegen.",
       "In een gesprek met één agent opent <strong>Agentpagina openen</strong> in de titelbalk zijn pagina. Op een klein scherm staat die onder <strong>Meer paginacties</strong>."
     ]
   },
@@ -93,6 +93,32 @@
       "note": "De Verkoopdirecteur vraagt hier niets van."
     }
   },
+  "store": {
+    "title": "Kopieën vinden en delen in de Agent Store",
+    "intro": "In de Agent Store kun je een kopie toevoegen van een agent die iemand heeft gepubliceerd, of een van je eigen agents voorbereiden zodat anderen hem kunnen toevoegen. De kopie heeft eigen instellingen en toegang in het team dat hem toevoegt.",
+    "install": {
+      "title": "Een agent toevoegen die iemand heeft gepubliceerd",
+      "figureAlt": "Een vermelding in de Agent Store met het tabblad Controles geopend en de knop Aan mijn team toevoegen zichtbaar.",
+      "figureCaption": "Open Controles om te zien wanneer de vermelding is gecontroleerd en of Nessie-medewerkers haar hebben beoordeeld.",
+      "steps": [
+        "Schakel over naar het team dat de agent nodig heeft. Open <strong>Admin</strong> → <strong>Agents</strong> → <strong>Agent Store</strong> → <strong>Bladeren</strong>. Zoek op naam of beperk de resultaten met <strong>Voor wie</strong> en <strong>Categorie</strong>.",
+        "Open de vermelding en lees <strong>Wat zit erin</strong> voor de exacte instructies. Kijk bij <strong>Controles</strong> wat is gecontroleerd en of Nessie-medewerkers haar hebben beoordeeld.",
+        "Kies <strong>Aan mijn team toevoegen</strong>. Stel de naam, het model en <strong>Wie mag het gebruiken</strong> in. Kies welk optioneel materiaal je wilt opnemen en welke tools of gekoppelde apps het mag gebruiken. De instructies worden altijd opgenomen. In deze stap kies je of de kopie privé of gedeeld is.",
+        "Druk op <strong>Agent toevoegen</strong>. Open het tabblad <strong>Over</strong> en kijk bij <strong>Uit de Agent Store</strong> welke verbindingen of rechten nog nodig zijn. Zijn sommige geselecteerde herinneringen niet geladen, gebruik dan <strong>De rest laden</strong>."
+      ],
+      "after": "De inloggegevens, geschiedenis en rechten van de uitgever blijven bij het origineel. Meegeleverde planningen komen uitgeschakeld aan. Verschijnt <strong>Bekijk wat er is gewijzigd</strong>, dan staat er een nieuwere versie. Je kopie houdt de huidige versie."
+    },
+    "publish": {
+      "title": "Een kopie van je agent publiceren",
+      "steps": [
+        "Open een agent die je beheert en kies <strong>Publiceren in de Agent Store</strong>, of open <strong>Agent Store</strong> en kies <strong>Je agent publiceren</strong>.",
+        "Vul de vermelding in. Kies bij <strong>Wie kan dit toevoegen</strong> <strong>Je team</strong> of <strong>Je organisatie</strong>. Een organisatie-eigenaar of -beheerder kan ook <strong>Openbaar</strong> kiezen voor ingelogde leden in deze Nessie. Openbare vermeldingen moeten door Nessie-medewerkers worden beoordeeld.",
+        "Kies bij <strong>Wat gaat mee</strong> het materiaal dat je wilt delen en kies daarna <strong>Voor publicatie voorbereiden</strong>. Beide instructiedocumenten worden opgenomen. Kies alleen documenten en aangeleerd materiaal dat je publiek mag lezen.",
+        "Lees de voorbereide tekst. Bewerk of sluit alles uit wat volgens de controles moet worden aangepast. Waar je een beslissing moet nemen, controleer je de passage voordat je haar goedkeurt. Publiceer wanneer de controles klaar zijn, of stuur een openbare versie ter beoordeling."
+      ],
+      "after": "Ga terug naar <strong>Agent Store</strong> → <strong>Van jou</strong> om een concept voort te zetten of een inzending te controleren. Open bij een vermelde agent <strong>Beheren</strong> om een nieuwe versie te publiceren of kies <strong>Uit de store terugtrekken</strong>. Terugtrekken stopt nieuwe installaties. Al toegevoegde kopieën blijven werken. Ingebouwde agents, tijdelijke helpers, agents van externe producten en agents die een model op je eigen computer gebruiken, kunnen niet worden gepubliceerd."
+    }
+  },
   "page": {
     "portrait": "Selecteer het potlood op het portret van een agent om een afbeelding te uploaden of een nieuwe te tekenen in de portretstijl van je team, of in een andere stijl voor dat ene portret. Bekijk het voorbeeld voordat je opslaat. Een nieuwe tekening wordt aan het team in rekening gebracht.",
     "title": "De pagina van de agent",
@@ -105,7 +131,7 @@
       "<strong>Triggers</strong> — alles wat hem wekt: planningen, gebeurtenissen, webhooks en handmatige starts. Zie <automations>triggers en automatiseringen</automations>.",
       "<strong>Geavanceerd</strong> — wat je zelden opent: zijn <strong>Documenten</strong>, zijn <strong>Herinneringen</strong>, zijn <strong>Toegang</strong> (wat hij mag gebruiken en wie hem mag gebruiken) en zijn <strong>Activiteit</strong> (gesprekken en mislukte uitvoeringen), daarna de to-do-schakelaar en het verwijderen van hem."
     ],
-    "header": "Bovenaan de pagina praat <strong>Gesprek openen</strong> met de agent, en <strong>Publiceren in de Agent Store</strong> biedt een kopie daarvan aan anderen aan. Bij een agent die je niet kunt wijzigen, maakt <strong>Een eigen kopie maken</strong> je eigen kopie om aan te passen. Onder de naam toont de pagina op elk tabblad wat de agent nu doet, met <strong>Stoppen</strong> terwijl hij werkt, en wie hem beheert.",
+    "header": "Bovenaan de pagina is <strong>Gesprek openen</strong> beschikbaar voor agents met wie je rechtstreeks kunt praten. Kun je een gedeelde agent wel bekijken maar niet bewerken, gebruik dan <strong>Een kopie maken die van jou is</strong>. Onder de naam zie je op elk tabblad wat de agent doet en wie hem beheert. <strong>Stoppen</strong> verschijnt terwijl hij werkt.",
     "figureAlt": "De pagina van een agent op het tabblad Info, met de rij tabbladen van Info tot Geavanceerd",
     "figureCaption": "De pagina van een agent. Elk tabblad is één onderdeel van de instellingen.",
     "assistantTitle": "Hulp krijgen bij het wijzigen van een agent",
@@ -140,7 +166,8 @@
       "<strong>Instructies</strong>, op het tabblad <strong>Info</strong>, zijn waar elke uitvoering begint. Zeg waar de agent voor is, hoe hij moet werken en wanneer hij moet vragen. Ze worden opgeslagen als het document <code>AGENTS.md</code> van de agent. Voorkeuren die de agent tijdens een gesprek leert, blijven in het geheugen. Je wijzigt de vaste instructies van de agent hier.",
       "<strong>Meer opties</strong> onder de instructies bevat <strong>Stem en toon</strong>: hoe de agent met mensen praat (kies een stijl zoals <strong>Kort en direct</strong> en pas daarna de formulering aan) en de stem waarmee hij spreekt in een gesprek. Zijn werkwijze staat in <code>personality.md</code>.",
       "<strong>Geavanceerd</strong> → <strong>Documenten</strong> is de eigen documentruimte van de agent. Zet er referentiemateriaal in en hij leest het wanneer hij werkt. Een document kan smaller worden gedeeld dan de agent zelf.",
-      "Houd geheimen uit de instructies en documenten: iedereen die de documenten van de agent kan lezen, kan ze ook zien."
+      "Toont <strong>Over</strong> de optie <strong>Vereiste instructies herstellen</strong>, dan heeft iemand een bestand gearchiveerd dat de agent nodig heeft. Degene die de agent beheert, kan <strong>Vereist bestand herstellen</strong> kiezen om het met de opgeslagen geschiedenis terug te zetten.",
+      "Houd geheimen uit instructies en documenten. Iedereen die de documenten van de agent kan lezen, kan ze lezen."
     ]
   },
   "skills": {
@@ -161,10 +188,10 @@
       "<strong>Programmeersessies</strong> — aparte rechten voor het lezen en besturen van sessies. Een recht inschakelen maakt een niet-ondersteunde bewerking niet beschikbaar.",
       "<strong>Cloudbrowser</strong> — laat de agent websites gebruiken in de browser van het team. Een eigenaar of beheerder van de organisatie zet hem aan. Zie <browsers>agents met browsers</browsers>.",
       "<strong>E-mail</strong> — geeft de agent een eigen e-mailadres.",
-      "<strong>Computers, apps en onderzoek</strong> — welke computers hij mag gebruiken, kies je op het tabblad <strong>Agents</strong> van elke computer, welke verbonden apps op <strong>Agents met toegang</strong> van elke app, en onderzoek op de pagina van de onderzoeksdienst. Elke regel linkt daarheen.",
+      "<strong>Computers, apps en onderzoek</strong> verwijst naar de plekken waar je toegang verleent. Gebruik het tabblad <strong>Agents</strong> van een computer, <strong>Agents met toegang</strong> van een app of de pagina van de onderzoeksdienst. Wil je de agent een door jou gekoppeld account laten gebruiken, volg dan de link naar <strong>Gekoppelde accounts</strong> en beheer de toegang op het account zelf.",
       "<strong>Clients-kanalen</strong> — elk Clients-kanaal waarop de agent in dit team zit: het soort, de rol van de agent daar, of de agent instructies ervoor heeft, en bij een websitechat de mappen waaruit hij antwoordt en de automatische antwoorden van vandaag. Elke rij opent de pagina van het kanaal, waar de rol en de instructies worden gewijzigd. Het onderdeel zegt ook: “Bij het beantwoorden van websitebezoekers kan deze agent alleen de gekozen antwoordmappen en de tools voor klantantwoorden gebruiken.”"
     ],
-    "check": "<strong>Toegang controleren</strong> legt in gewone woorden uit wat de agent kan bereiken en waarom.",
+    "check": "Heb je systeembeheerderstoegang voor UnlikeOtherAI, dan biedt <strong>Tools en apps</strong> <strong>Toegang controleren</strong> om te zien waar de agent bij kan en waarom.",
     "protected": "Cloudbrowser, project- en andere beschermde tools kan alleen een eigenaar of beheerder van de organisatie toekennen.",
     "figureAlt": "Toegang van de agent, geopend vanuit Geavanceerd, met schakelaars voor zijn tools en verbonden apps",
     "figureCaption": "Toegang: elke schakelaar wordt opgeslagen zodra je erop drukt."
@@ -300,15 +327,22 @@
       "<strong>Gedeeld</strong> — de agent kan in gedeelde kanalen werken. Mensen die die kanalen kunnen zien, kunnen hem vinden; mensen die daar kunnen posten, kunnen hem aanspreken. Voeg hem toe aan een kanaal via <strong>Details</strong> → <strong>Agents</strong> van het kanaal.",
       "Of een agent privé of gedeeld is, wordt gekozen bij het maken en kan daarna niet meer worden gewijzigd."
     ],
-    "ownershipIntro": "<strong>Geavanceerd</strong> → <strong>Toegang</strong> → <strong>Wie hem mag gebruiken</strong> zegt wie de agent beheert:",
+    "ownershipIntro": "Open <strong>Geavanceerd</strong> → <strong>Toegang</strong> → <strong>Wie mag dit wijzigen</strong> om te zien wie de agent beheert:",
     "ownership": [
-      "<strong>Van jou</strong> — jij, en eigenaars en beheerders van de organisatie, kunnen hem wijzigen.",
+      "<strong>Van jou</strong> betekent dat je de agent kunt wijzigen. Eigenaren en beheerders van de organisatie kunnen ook een gedeelde agent wijzigen die van jou is.",
       "<strong>Eigenaarschap overdragen aan team</strong> — iedereen die de agent via een kanaal kan bereiken, kan dan zijn instructies, model, tools en limieten bewerken. Het staat als <strong>Van het team</strong>.",
       "<strong>Eigenaarschap overnemen</strong> — maakt een door het team beheerde agent weer van jou, zodat alleen jij en eigenaars en beheerders van de organisatie hem kunnen bewerken."
     ],
-    "store": "Om andere teams een kopie te geven, publiceer je hem in de <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Publiceren maakt een voorbereide kopie: wie hem installeert, krijgt een eigen onafhankelijke agent, en jouw agent en zijn toegang blijven van jou. Om een agent als bestand te bewaren, open je op zijn pagina <strong>Geavanceerd</strong> en kies je <strong>Downloaden als pakket</strong>. Het bestand bevat de agent en zijn subagents met hun instructies, instellingen, tools, documenten, checklists, vaardigheden en afbeeldingen, maar niets van wat de agent en zijn subagents tijdens het werk hebben verzameld: geen gesprek, geen herinneringen, geen records, geen login en geen sleutel.",
+    "store": "Wil je anderen een kopie geven, <store>publiceer hem in de Agent Store</store>. Wil je een agent als bestand bewaren, open dan <strong>Geavanceerd</strong> en kies <strong>Downloaden als pakket</strong>. Het pakket kan zijn subagents, instructies, instellingen, documenten, checklists, vaardigheden en afbeeldingen bevatten. Gesprekken, herinneringen, klantrecords, logins en sleutels blijven buiten het pakket.",
     "figureAlt": "Toegang van de agent, geopend vanuit Geavanceerd: wie hem mag gebruiken, wie hem mag wijzigen en de knop Eigenaarschap overdragen aan team",
     "figureCaption": "Toegang: wie de agent mag gebruiken en wie hem mag wijzigen."
+  },
+  "supervision": {
+    "title": "Kiezen welke agents een lid onder toezicht mag gebruiken",
+    "items": [
+      "Teambeheerders kunnen in het team van het lid <strong>Admin</strong> → <strong>Mensen</strong> → <strong>Leden</strong> openen en de persoon selecteren. Vink onder <strong>Agents die hij mag gebruiken</strong> de agents aan met wie hij mag praten. Laat alle vakjes leeg om alle agents toe te staan die hij anders mag gebruiken. Zijn Personal Assistant blijft beschikbaar. Zie <memberRules>richtlijnen, uren en toegestane agents</memberRules>.",
+      "Valt een gesprek onder toezicht, dan ziet het lid <strong>Beheerders van dit team kunnen dit gesprek lezen.</strong> Beheerders hebben alleen-lezen-toegang via <strong>Gesprekken lezen</strong> op de pagina van het lid. De eigen gesprekken van de Personal Assistant van het lid blijven privé. Zie <supervision>hoe toezicht werkt</supervision>."
+    ]
   },
   "memories": {
     "title": "Wat hij onthoudt",
@@ -316,11 +350,11 @@
     "items": [
       "<strong>Van jou</strong> bevat hoe je wilt worden behandeld en wat de agent met jou heeft geleerd. <strong>Gedeeld met het team</strong> bevat wat hij voor iedereen bewaart.",
       "Iets wat je terloops over jezelf noemt, zoals een dieet, de uren waarop je weg bent of een bestedingslimiet, wordt los van de taak waar je om vroeg onthouden. De agent houdt er daarna rekening mee wanneer je iets anders vraagt, en alleen wanneer jij het bent die vraagt.",
-      "Kies een herinnering om te zien waar die is geleerd. <strong>Corrigeren</strong> bewaart je correctie als concept, en de versie die in gebruik is, blijft in gebruik tot dan. <strong>Vergeten</strong> verwijdert de herinnering voor iedereen voor wie hij bewaard was.",
-      "De schakelaar <strong>Herinneringen voor deze agent bewaren</strong> stopt het leren. Bestaande herinneringen blijven leesbaar, zodat je ze nog kunt vergeten.",
+      "Selecteer een herinnering om te zien waar die is geleerd. Bij een geleerde herinnering slaat <strong>Corrigeren</strong> meestal een concept op terwijl de huidige versie in gebruik blijft. Een correctie op een niet-geverifieerde lokale procedure moet opnieuw worden gecontroleerd. Bij een herinnering die je de agent uitdrukkelijk vroeg op te slaan, vervangt <strong>Herinnering bijwerken</strong> de opgeslagen versie.",
+      "Schakel <strong>Herinneringen voor deze agent bewaren</strong> uit om te stoppen met het leren van herbruikbare procedures en het gebruik van de herinneringsdienst. Je kunt bestaande herinneringen nog lezen of vergeten. <strong>Opgeslagen herinneringen</strong> die je vroeg te bewaren, blijven beschikbaar wanneer geleerde herinneringen zijn uitgeschakeld of niet verbonden.",
       "Wanneer je een agent vertelt dat iets wat hij heeft geleerd is veranderd, zoals een nieuw proces of een nieuwe waarde, houdt hij de nieuwe versie aan en stopt hij met de oude. Om te zien hoe iets vroeger was, vraag je het aan de agent; hij kan de eerdere versies met de data van de wijzigingen weergeven."
     ],
-    "note": "Je ziet alleen herinneringen die geleerd zijn op plekken die je kunt openen.",
+    "note": "Je ziet alleen herinneringen die zijn geleerd op plekken die je kunt openen. Gebruik Vergeten om elke versie te verwijderen voor iedereen voor wie de herinnering is bewaard. Berichten die al in gesprekken zijn verzonden, blijven daar staan.",
     "figureAlt": "Herinneringen van de agent, geopend vanuit Geavanceerd: de schakelaar Herinneringen voor deze agent bewaren, en de lijsten Van jou en Gedeeld met het team",
     "figureCaption": "Herinneringen: lees, corrigeer of vergeet wat de agent heeft geleerd."
   },

@@ -1,7 +1,7 @@
 {
   "needs": {
-    "heading": "Wat u nodig hebt voordat u begint",
-    "intro": "Deze handleiding is bedoeld voor zakelijke klanten die het Nessie-platform op de infrastructuur van hun organisatie installeren. Wilt u agents op uw eigen computer laten werken, <computers>installeer dan Nessie Computer</computers> en verbind het met uw team. Een zakelijke installatie heeft de volgende diensten nodig. Wilt u een implementatie met onze ondersteuning laten inrichten, schrijf dan naar <email/>.",
+    "heading": "Het platform op enterprise-infrastructuur hosten",
+    "intro": "Enterprise-klanten kunnen het Nessie-platform op de infrastructuur van hun organisatie implementeren. Schrijf voor hulp bij implementatie naar <email/>. Installeer <computers>Nessie Computer</computers> en verbind die met je team om agents op je eigen machine te laten werken.",
     "items": [
       "<strong>PostgreSQL met <code>pgvector</code>.</strong> Dit is verplicht en kan niet worden vervangen: de migraties voeren <code>CREATE EXTENSION vector</code> uit en maken kolommen van het type <code>vector(1024)</code>. Productie gebruikt <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 en pnpm.</strong> Elke Dockerfile in <code>infrastructure/docker/</code> bouwt op <code>node:22-slim</code>; de repository legt de pakketbeheerder vast in de <code>package.json</code> in de hoofdmap (<code>pnpm@10.22.0</code>).",
@@ -94,12 +94,13 @@
   "signIn": {
     "mobileLaunch": "Wanneer je Nessie op een telefoon of tablet opent, zie je tijdens het opstarten een illustratie met linten.",
     "heading": "Aanmelden",
-    "intro": "Nessie authenticeert gebruikers via UnlikeOtherAI, dat ook de organisatie- en teamstructuur beheert. De aanmeldpagina van de admin toont één knop: ‘Login / Register’. Als Nessie bij het openen op uw telefoon vraagt om in te loggen, gebruik dan uw bestaande account.",
+    "intro": "Gebruik op een telefoon of tablet in je browser hetzelfde UnlikeOtherAI-account als voor Nessie Cloud.",
     "flow": "De integratie gebruikt een config-JWT-proces in plaats van standaard OIDC. De API biedt een ondertekend RS256-configuratiedocument aan op <code>GET /api/auth/sso/config</code> en de bijbehorende JWKS op <code>GET /.well-known/jwks.json</code>, beide op de API-host. De eenmalige inrichting verloopt als volgt: genereer een RSA-2048-sleutelpaar en stel <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> en <code>UOA_CONTACT_EMAIL</code> in; klik eenmaal op de knop om een integratieverzoek aan te maken; laat dit goedkeuren, waarna een eenmalige link met het clientgeheim naar het contactadres wordt gestuurd; stel <code>UOA_CLIENT_SECRET</code> in en herstart de API. De <code>kid</code> moet per domein uniek zijn.",
     "iphoneDuo": "Klap je iPhone Duo open en draai de telefoon om Nessie staand of liggend te gebruiken. Het buitenste scherm blijft in de staande stand. Op beide schermen staan alle beschikbare onderdelen in de zijbalk.",
     "switchHeading": "Van team wisselen",
     "switchSteps": "Selecteer het teampictogram in Nessie en kies een team uit de lijst. Als je van team wisselt, gebruikt Nessie je huidige sessie. Als je voor het team opnieuw moet inloggen, opent Nessie de inlogpagina. Een vinkje geeft je huidige team aan.",
-    "switchRecovery": "Wacht tot de voortgangsbalk verdwijnt voordat je inlogt of het opnieuw probeert. Wacht bij een verbindingsfout even en probeer het team opnieuw te openen. Meld u alleen opnieuw aan als Nessie daarom vraagt. Is het team niet beschikbaar, vraag dan de beheerder van uw organisatie om uw toegang te controleren."
+    "switchRecovery": "Wacht tot de voortgangsbalk verdwijnt voordat je inlogt of het opnieuw probeert. Wacht bij een verbindingsfout even en probeer het team opnieuw te openen. Meld u alleen opnieuw aan als Nessie daarom vraagt. Is het team niet beschikbaar, vraag dan de beheerder van uw organisatie om uw toegang te controleren.",
+    "enterpriseHeading": "UnlikeOtherAI single sign-on configureren"
   },
   "domain": {
     "heading": "Achter een domein met TLS plaatsen",
@@ -136,5 +137,25 @@
     "cloud": "Voor een beheerde cloud bevat de repository een Terraform-configuratie in <code>infrastructure/terraform/</code> voor Google Cloud: de API als Cloud Run-service met minimaal één instantie, omdat deze een permanente Postgres <code>LISTEN</code>-client heeft en onderhoudsrondes uitvoert en realtime levering stopt als hij naar nul schaalt; de worker als Cloud Run-workerpool, omdat die geen poort gebruikt en een Service nooit gereed zou worden; een migratietaak die elke uitrol controleert; Cloud SQL voor PostgreSQL 17; en een GCS-bucket die via de S3-compatibele backend wordt bereikt.",
     "unwalked": "<strong>Dit pad is beschreven, maar niet doorlopen.</strong> De repository en deze pagina zijn daar duidelijk over: er bestaat geen Google Cloud-project voor, geen onderdeel van de configuratie is tegen een echt project gepland of toegepast, de meerdelige upload naar GCS is niet met een echte bucket getest, het resourcetype voor de workerpool is niet gevalideerd en het aantal vertrouwde proxyhops is een nog te meten placeholder. De admin en de openbare website zijn er helemaal niet in gemodelleerd. Zie dit als een uitgangspunt dat u zelf moet verifiëren, niet als een ondersteunde installatie.",
     "dataPage": "Waar de gegevens van een installatie staan, wat de software bewaart en wat bewust niet, staat op een aparte pagina: <eu>Gemaakt in de EU en waar uw gegevens staan</eu>."
+  },
+  "hosted": {
+    "title": "Aan de slag met Nessie Cloud",
+    "text": [
+      "Gebruik Nessie Cloud in je browser. Is iemand je voor een bestaand team uitgenodigd, begin dan met diens uitnodiging."
+    ],
+    "steps": [
+      "Selecteer <signIn><strong>Inloggen</strong></signIn> op de Nessie-website of open je uitnodiging.",
+      "Log in via UnlikeOtherAI. Gebruik bij een uitnodiging het account dat bij de uitnodiging past.",
+      "Open het team waarin je wilt werken. Controleer met het teamicoon welk team is geselecteerd."
+    ],
+    "after": [
+      "Wil je vanuit Nessie een afzonderlijke organisatie starten, open dan het teammenu en kies <strong>Een team of familie toevoegen</strong>. Selecteer <strong>Nieuwe organisatie</strong>, vul de gegevens in en kies <strong>Organisatie maken</strong>. De <people>handleiding voor mensen</people> legt uit hoe je teamgenoten uitnodigt."
+    ]
+  },
+  "hostedRecovery": {
+    "title": "Het team vinden waarvoor je bent uitgenodigd",
+    "text": [
+      "Kun je het team na het inloggen niet zien, controleer dan of je het uitgenodigde account hebt gebruikt en open de oorspronkelijke uitnodiging opnieuw. Kom je er nog steeds niet in, vraag dan degene die je uitnodigde het adres en je teamtoegang te controleren."
+    ]
   }
 }

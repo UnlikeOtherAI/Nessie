@@ -30,7 +30,7 @@
       "Meld je aan bij Microsoft en ga akkoord. Je komt terug in Nessie, en je account staat onder <strong>Accounts</strong>."
     ],
     "after": [
-      "Wil je later een machtiging toevoegen, open dan het account en kies <strong>Verlenen</strong> ernaast. <strong>Blokkeren</strong> zet er een uit in Nessie."
+      "Open later het <strong>Machtigingen</strong> van het account om de toegang te wijzigen. Selecteer <strong>Toekennen</strong> om een machtiging bij Microsoft aan te vragen of <strong>Blokkeren</strong> om die in Nessie uit te schakelen."
     ]
   },
   "products": {
@@ -77,6 +77,16 @@
       "Bestanden worden gelezen, niet naar Nessie gekopieerd, en een bestand groter dan 20 MB wordt niet gelezen.",
       "Agents wijzigen alleen werkmappen in je OneDrive. Werkmappen in SharePoint kunnen ze lezen, maar niet wijzigen.",
       "Nessie leest je Outlook-mail, maar verstuurt, verplaatst of verwijdert die nooit."
+    ]
+  },
+  "recovery": {
+    "title": "Toegang herstellen of Microsoft-accounts wijzigen",
+    "items": [
+      "Zegt je account <strong>Opnieuw autoriseren nodig</strong>, open het dan via <strong>Je instellingen › Verbonden accounts</strong>. Kies onder <strong>Status en gegevens</strong> <strong>Opnieuw bij Microsoft inloggen</strong> en gebruik hetzelfde account.",
+      "Zegt een machtiging <strong>Goedkeuring van beheerder nodig</strong>, vraag dan je Microsoft 365-beheerder Nessie voor je organisatie goed te keuren. Ga daarna terug naar <strong>Machtigingen</strong> en vraag de machtiging opnieuw aan.",
+      "Machtigingen met de markering <strong>Hier geblokkeerd</strong> blijven geblokkeerd na een nieuwe Microsoft-login. Selecteer <strong>Deblokkeren</strong> om agents die weer te laten gebruiken.",
+      "Open <strong>Apps › Microsoft 365</strong> en selecteer <strong>Met een ander Microsoft-account inloggen</strong> om een ander account te verbinden.",
+      "Open het account via <strong>Je instellingen › Verbonden accounts</strong> en selecteer onder <strong>Status en gegevens</strong> <strong>Verbinding verbreken</strong> om de verbinding te verwijderen. Verwijder Nessie ook uit je Microsoft-account om de machtiging bij Microsoft in te trekken."
     ]
   }
 }

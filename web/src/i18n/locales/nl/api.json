@@ -1,8 +1,8 @@
 {
   "what": {
     "heading": "Wat de API is",
-    "oneApi": "Nessie heeft één HTTP-API. De webapp van de admin, de macOS- en iOS-clients en Nessie Computer zijn allemaal gewone clients ervan, en alles wat zij kunnen doen, is niet op een andere manier bereikbaar. Het is een JSON-API op een Fastify-server, het is geen GraphQL, en er is geen aparte „publieke” subset: het oppervlak dat je eigen scripts aanroepen, is het oppervlak dat het product zelf gebruikt.",
-    "versioning": "Er is geen versiesegment in het pad. Elke route staat onder <code>/api</code>, behalve het inkomende MCP-eindpunt op <code>POST /mcp</code> en een handvol <code>/.well-known/</code>-discoverydocumenten. Compatibiliteit wordt beheerd door alleen velden toe te voegen, zodat een client die onbekende velden negeert, blijft werken."
+    "oneApi": "De Nessie HTTP-API retourneert JSON. Gebruik de routes en aanvraagindelingen die hier staan voor integraties die als persoon inloggen.",
+    "versioning": "De HTTP-routes die hier staan gebruiken <code>/api</code> zonder versiesegment. Externe MCP-clients gebruiken <code>POST /mcp</code> en de bijbehorende discoverydocumenten."
   },
   "baseUrl": {
     "heading": "Basis-URL",
@@ -12,11 +12,11 @@
   "auth": {
     "heading": "Authenticatie",
     "intro": "Elk verzoek buiten een kleine set bewust openbare routes draagt een toegangstoken in de standaardheader:",
-    "token": "Het token is een ondertekende JWT die door de API wordt uitgegeven. Het is kortlevend — standaard dertig minuten (<code>NESSIE_AUTH_TOKEN_TTL</code>) — en het is het enige inloggegeven dat een gewone aanroeper ooit toont. <strong>Nessie kent geen langlevende persoonlijke API-sleutels.</strong> Als je wilt dat een script de API aanroept, meldt het zich aan zoals de browser van een persoon dat doet en vernieuwt het zijn token onderweg.",
+    "token": "De API geeft na het inloggen een sessietoken met korte geldigheid uit. Gebruik dat token als bearerreferentie en vernieuw je sessie wanneer dat nodig is. <strong>Toegangssleutels</strong> in Nessie bewaren geheimen voor tools en integraties. Gebruik voor toegang tot de HTTP-API de inlogprocedure hieronder.",
     "getting": {
       "heading": "Een token krijgen",
       "session": "<code>POST /api/auth/session</code> maakt een sessie aan. Het antwoord bevat het toegangstoken en de identiteit van de aanroeper, en zet het verlengtoken als een apart HTTP-only cookie.",
-      "modes": "Hoe je bewijst wie je bent, hangt af van hoe de instantie is geïmplementeerd. Een instantie die draait in de modus <code>local</code> accepteert een e-mailadres en wachtwoord. Op een instantie met <code>hosted</code> of <code>selfHosted</code> wordt aanmelden met wachtwoord direct geweigerd met <code>403 PASSWORD_AUTH_DISABLED</code>, en de enige toegang is de geconfigureerde identiteitsprovider — zodat het account nooit een tweede, zwakkere identiteitsroute naast die provider kan krijgen."
+      "modes": "Gebruik de geconfigureerde identiteitsprovider bij gehoste en enterprise-implementaties. In de lokale modus accepteert Nessie alleen e-mailadres en wachtwoord voor een lokaal account in een organisatie zonder externe identiteitskoppeling."
     },
     "sso": {
       "heading": "Aanmelden via een identiteitsprovider",
@@ -27,7 +27,7 @@
     },
     "renewing": {
       "heading": "Een sessie verlengen",
-      "cookie": "Het verlengtoken staat nooit in een antwoordbody. Het wordt gezet als HTTP-only cookie met de naam <code>nessie_refresh</code>, beperkt tot het pad <code>/api/auth</code>, met standaard een levensduur van dertig dagen (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Een aanroep van <code>POST /api/auth/refresh</code> met dat cookie verbruikt het, geeft een nieuw toegangstoken uit en zet een nieuw cookie in de plaats — de tokens roteren, dus een gestolen token is alleen geldig tot de echte client het volgende keer verlengt.",
+      "cookie": "De vernieuwingstoken wordt als een HTTP-only <code>nessie_refresh</code>-cookie ingesteld onder <code>/api/auth</code>. Een geslaagde <code>POST /api/auth/refresh</code> gebruikt de cookie en geeft een nieuw toegangstoken en nieuwe cookie uit. Gebruik de nieuwste cookie bij je volgende vernieuwing.",
       "slots": "Een browser die bij meerdere accounts is aangemeld, bewaart per aanmelding zo'n cookie, genaamd <slotCookie/>, en noemt het cookie waar een verzoek over gaat met de header <code>x-nessie-account-slot</code>. Een client die geen zo'n header stuurt, heeft het over <code>nessie_refresh</code>, wat voor een opdrachtregelclient alles is wat nodig is.",
       "cookieJar": "Een opdrachtregelclient heeft dus een cookiebestand nodig. Met <code>curl</code> is dat <code>--cookie-jar</code> bij de aanmeldaanroep en <code>--cookie</code> bij het verlengen, zoals in het uitgewerkte voorbeeld hieronder."
     },
@@ -39,6 +39,23 @@
       "heading": "Inloggegevens die geen sessietoken zijn",
       "body": "Er bestaan twee andere bearer-inloggegevens, en geen van beide is een sleutel voor algemeen gebruik. Een spraakapparaatcredential wordt alleen geaccepteerd op de routes voor spraakgesprekken; een agenttoegangscredential alleen op het MCP-eindpunt. Als je een van beide ergens anders aanbiedt, wordt het geweigerd met een <code>403</code> die het credential noemt, en wordt het niet opnieuw geprobeerd als zwakkere sessie — zie <mcp>MCP en gekoppelde tools</mcp> voor hoe het agentcredential wordt uitgegeven."
     }
+  },
+  "firstRequest": {
+    "title": "Je API-verbinding controleren",
+    "text": [
+      "Probeer het openbare health-endpoint om de API-host te controleren voordat je een token verstuurt. Vervang bij enterprise-hosting de API-host door die van je implementatie."
+    ],
+    "after": [
+      "Roep na het inloggen <code>GET /api/auth/me</code> aan met je bearer-sessietoken en controleer de geretourneerde identiteit en het team voordat je teamgegevens leest of schrijft. Bewaar het bearer-token en de vernieuwingscookie in de privéopslag van je client. Gebruik voor een AI-app die MCP gebruikt <mcp>MCP en verbonden tools</mcp>."
+    ]
+  },
+  "recovery": {
+    "title": "API-toegang herstellen",
+    "items": [
+      "Probeer bij <code>TOKEN_EXPIRED</code> of <code>REFRESH_REAUTH_REQUIRED</code> in een aanvraag één keer te vernieuwen met de huidige vernieuwingscookie. Sla de vervangende cookie op en gebruik het nieuwe toegangstoken.",
+      "Vraagt de vernieuwing om opnieuw in te loggen, of is de sessie ingetrokken, begin dan opnieuw met inloggen. Is de teamtoegang verwijderd, vraag dan de teambeheerder je lidmaatschap te controleren.",
+      "Wacht bij <code>429 RATE_LIMITED</code> de tijd in <code>Retry-After</code> af. Gebruik bij het opnieuw proberen van een bericht dezelfde oorspronkelijke <code>Idempotency-Key</code> om een dubbele plaatsing te voorkomen."
+    ]
   },
   "envelope": {
     "heading": "De responsenvelop",
@@ -87,7 +104,7 @@
   },
   "families": {
     "heading": "De resourcefamilies",
-    "intro": "Er zijn ruim duizend endpoints, te veel om op te sommen. Ze zijn gegroepeerd in families, en zodra je het voorvoegsel van een familie kent, zijn de afzonderlijke routes voorspelbaar — een verzameling onder het voorvoegsel, een record eronder, en benoemde acties als <code>POST</code>-subpaden.",
+    "intro": "Deze voorvoegsels groeperen verwante routes. Gebruik het beschreven contract voor de specifieke route die je aanroept.",
     "columns": {
       "family": "Familie",
       "prefix": "Voorvoegsel",

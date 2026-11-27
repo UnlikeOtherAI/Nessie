@@ -61,7 +61,7 @@
       "Een kort document dat zegt wat je verkoopt en wat je mag beweren: producten, wat ze doen, en wat je niet belooft. De berichten van de agent mogen niets zeggen dat er niet in staat.",
       "De CRM van het team. Zie <crm>Contacten en de CRM</crm>.",
       "Een e-mailkanaal of telefoonnummer in Clients waarvandaan de berichten vertrekken. Zie <channels>Klantkanalen</channels>.",
-      "Een eigenaar of beheerder van de organisatie om de tools te geven die alleen zij kunnen toekennen."
+      "Iemand die agents kan maken in het geselecteerde team, een kanaalbeheerder om de agent toe te voegen en een eigenaar of beheerder voor eventuele beperkte tools."
     ]
   },
   "hire": {
@@ -71,11 +71,11 @@
     ],
     "steps": [
       "Open <strong>Admin</strong> › <strong>Agent Store</strong> en druk onder <strong>Aangeboden door Nessie</strong> op <strong>Inhuren</strong> op de kaart <strong>Verkoopdirecteur</strong>.",
-      "Werk op zijn pagina <strong>Aan de slag</strong> af: hem toevoegen aan het gesprek van een project, hem een rol geven op een Clients-kanaal, hem onderzoek laten doen en hem klantrecords laten lezen. Elke rij opent de plek waar dat wordt ingesteld.",
+      "Doorloop op de pagina <strong>Aan de slag</strong>. Voeg de agent toe aan een projectgesprek, geef hem een rol in een Clients-kanaal en geef toegang tot onderzoek en klantrecords. Sommige rijen hebben een schakelaar. Andere openen de relevante instellingen of zeggen wie kan helpen.",
       "Geef hem daarna de lijst in Docs en de opdracht, zoals in de stappen hieronder."
     ],
     "after": [
-      "Zolang Nessie de verkoopmethode niet heeft gepubliceerd, zegt de kaart dat de Verkoopdirecteur nog niet beschikbaar is en kun je hem niet inhuren. Meer over inhuren en elke rij: <hire>Een agent inhuren die Nessie aanbiedt</hire>."
+      "Zegt de kaart dat de Sales Director niet beschikbaar is, maak dan een gedeelde agent met de volgende sectie. Zie <hire>Een agent inhuren die Nessie aanbiedt</hire> voor de vereisten."
     ]
   },
   "create": {
@@ -166,12 +166,22 @@
     ],
     "after": [
       "Woorden fout? <strong>Terugsturen naar agent…</strong> met een notitie. De agent leest die met <strong>Read The Outbox</strong> en stuurt een herschrijving terug die als <strong>Herschreven</strong> wordt gemarkeerd.",
-      "Bewijs fout, zoals de verkeerde rij of het verkeerde bedrijf? Een herschrijving wijzigt alleen het onderwerp, de tekst en de reden, niet het bewijs. Druk op <strong>Overslaan</strong>, vertel de agent wat er mis was, en vraag hem een vervanging voor te bereiden als nieuw verzoek, met in de reden welk bericht hij vervangt. Het oude verzoek heeft dat adres al en neemt het niet twee keer aan. Een overgeslagen bericht blijft staan onder <strong>Overgeslagen</strong>; het is opzij gezet, niet verwijderd."
+      "Is het bewijs verkeerd, bijvoorbeeld de verkeerde rij of het verkeerde bedrijf? Een herschrijving wijzigt onderwerp, tekst en reden. Druk op <strong>Overslaan</strong> en vraag de agent in een nieuw verzoek om vervanging om het bewijs te vervangen. Vraag hem het oude bericht in zijn reden te noemen. Het oude verzoek bevat dat adres al en het oude concept blijft onder <strong>Overgeslagen</strong> staan.",
+      "Open wanneer de klant antwoordt diens gesprek in <strong>Clients</strong> om <followUp>je vervolgactie in de Outbox voor te bereiden</followUp>."
     ],
     "figure": {
       "alt": "De Outbox: voorbereide e-mails om te beoordelen links, één open rechts met eerst de e-mail, daarna waarom de agent die persoon koos, wat hij vond en zijn bewijs.",
       "caption": "Elk voorbereid bericht toont de redenen en het bewijs van de agent. Overslaan, Terugsturen naar agent…, Plannen… en E-mail versturen zijn allemaal aan de persoon."
     }
+  },
+  "recovery": {
+    "title": "Wanneer de agent niet kan afronden",
+    "items": [
+      "Kan de agent de spreadsheet niet openen, controleer dan of je het juiste team hebt geselecteerd en de map bij <strong>Agents met toegang</strong> hebt gedeeld. Open op de agentpagina <strong>Geavanceerd</strong> → <strong>Toegang</strong> en controleer of <strong>Kennisbank</strong> en <strong>Spreadsheets</strong> zijn ingeschakeld. Probeer daarna opnieuw één rij.",
+      "Zegt <strong>Aan de slag</strong> dat de kanaalrol moet worden vernieuwd, vraag dan de beheerder van dat kanaal haar te vernieuwen. Kan de agent klantrecords lezen maar zijn bevindingen niet opslaan, controleer dan de CRM-tools voor het maken en bijwerken van records en de toegang van de aanvragende persoon.",
+      "Is een e-mail klaar maar <strong>E-mail verzenden</strong> niet beschikbaar, vraag dan iemand die op het kanaal mag antwoorden die te controleren. Activeer voor een e-mailkanaal met <strong>Alleen lezen</strong> het verzenden voordat je het opnieuw probeert.",
+      "Controleer na een gedeeltelijke run de opgeslagen CRM-records en de Outbox voordat je opnieuw start. Vertel de agent welke rijen nog openstaan en gebruik voor die rijen het oorspronkelijke verzoek opnieuw als dat nog beschikbaar is."
+    ]
   },
   "learn": {
     "title": "Corrigeer hem één keer, en bewaar de les",
@@ -239,7 +249,6 @@
     "title": "Goed om te weten",
     "items": [
       "Voorbereiden verstuurt niets. Iedereen in het team kan de Outbox lezen, maar alleen een persoon die op dat kanaal kan antwoorden, kan de berichten ervan versturen.",
-      "<strong>Toegang controleren</strong> op het tabblad <strong>Toegang</strong> van de agent zegt in gewone woorden wat hij kan bereiken en waarom.",
       "Het onderzoek van de agent draait op zijn model en gebruikt de credits van je team, tenzij zijn model op een van je computers draait: zie <localModels>AI-modellen op je eigen computers</localModels>.",
       "Outbox-berichten zijn elk voor één persoon. Om hetzelfde bericht naar een hele lijst te sturen, gebruik je een outreachbatch: zie <outreach>Outreach en de Outbox</outreach>.",
       "De agent leest de Outbox van zijn kanalen in elke lijst, ook wat is verzonden, of het is aangekomen en of de klant heeft teruggeschreven. Zijn geplande werk kan ook Clients lezen, dus voor een wekelijkse controle hoeft niemand erbij te zijn. Klantrecords worden in geplande taken gelezen als de persoon die het schema maakte.",
