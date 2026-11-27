@@ -195,6 +195,8 @@ test('team cash book persists movements, matches and originals exactly once and 
     await assert.rejects(write({ action: 'statementImport', source: invalid }), { code: 'invalid' })
     const yenLines = await inventory('reconciliation', actor, { accountId: yen })
     assert.equal(yenLines.total, 0, 'The valid prefix of a bad CSV is never committed')
+    assert.deepEqual(yenLines.selectedAccount, { id: yen, title: 'Yen account', archived: false })
+    await assert.rejects(inventory('reconciliation', other, { accountId: yen }), { code: 'not_found' })
     assert.deepEqual((await review({ ...source,
       original: raw('2024-02-15,J-1,"Unfinished quote,-5'),
     })).review.issues, [{ code: 'syntax' }])

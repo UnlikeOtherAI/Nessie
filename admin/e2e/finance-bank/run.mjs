@@ -39,6 +39,15 @@ try {
       if (shots) await page.screenshot({ path: resolve(shots, width + '-' + name + '.png'), fullPage: true })
     }
     try {
+      await page.goto(adminUrl + '/finance/live/cash/accounts/' + ids.account)
+      await button('Bank reconciliation').click()
+      await page.waitForURL(url => url.pathname === path && url.searchParams.get('account') === ids.account)
+      await button('Import statement').click()
+      await page.waitForURL(url => url.pathname === path + '/import' && url.searchParams.get('account') === ids.account)
+      await page.locator('form:visible output').filter({ hasText: 'Team current account' }).waitFor()
+      assert.equal(await page.getByRole('combobox', { name: /^Account/ }).count(), 0)
+      await page.goBack()
+      await page.waitForURL(url => url.pathname === path && url.searchParams.get('account') === ids.account)
       await page.goto(adminUrl + '/finance')
       const doorway = width === 390
         ? page.getByText('Bank reconciliation', { exact: true }).filter({ visible: true })
