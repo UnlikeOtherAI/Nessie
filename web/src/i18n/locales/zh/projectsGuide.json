@@ -2,16 +2,16 @@
   "purpose": {
     "title": "项目的用途",
     "text": [
-      "一个项目从头到尾承载一项工作：它的看板和工单、文档、对话以及仪表盘。人与智能体在其中并肩工作，打开它的每个人看到的都是同一幅画面：哪些已经完成、哪些已经延误，以及谁负责什么。"
+      "项目将一项工作的看板、工单、文档、对话和仪表盘集中在一起。"
     ]
   },
   "where": {
     "title": "在哪里找到它们",
     "items": [
       "主导航中的<strong>项目</strong>列出你团队中的项目。展开某个项目，即可进入其<strong>概览</strong>、<strong>看板</strong>、<strong>文档</strong>、<strong>仪表盘</strong>和<strong>设置</strong>。",
-      "列表下方的<strong>浏览所有项目</strong>会显示你组织中的每个项目，包括你不在其中的项目。",
+      "列表下的 <strong>Browse all projects</strong> 显示当前团队中的项目，包括你尚未加入的公开项目。",
       "列表下方的<strong>新建项目</strong>，以及<strong>新建</strong> → <strong>项目</strong>，都可以开始一个新项目。",
-      "在手机上，点击某个项目会打开它的看板；其他部分则位于同一列表中。"
+      "在手机上，使用 <strong>Projects</strong> 中展开的项目选择其分区。"
     ]
   },
   "before": {
@@ -36,8 +36,7 @@
   "overview": {
     "title": "概览",
     "text": [
-      "<strong>概览</strong>是项目的首页。其磁贴分别打开<strong>看板</strong>、<strong>文档</strong>、<strong>仪表盘</strong>、<strong>渠道</strong>、<strong>人员</strong>和<strong>设置</strong>，每个磁贴都附有简短的计数：未完成的工单数、文档的最近修改时间、渠道和人员的数量。",
-      "在磁贴下方，<strong>你的工作</strong>列出指派给你的未完成工单，并显示<strong>已逾期</strong>、<strong>紧急</strong>、<strong>失败</strong>和<strong>等待审批</strong>的计数。<strong>最新文档</strong>则列出最近撰写或修改的内容。"
+      "<strong>Overview</strong> 是项目的首页。其磁贴可以打开 <strong>Boards</strong>、<strong>Docs</strong>、<strong>Dashboards</strong>、<strong>Channels</strong>、<strong>People</strong> 和 <strong>Settings</strong>。"
     ]
   },
   "people": {
@@ -60,8 +59,8 @@
   "visibility": {
     "title": "公开或受保护",
     "items": [
-      "<strong>公开</strong>：组织中的任何人都可以找到该项目并打开它。",
-      "<strong>受保护</strong>：只有成员和管理员可以打开它。其他人在<strong>浏览所有项目</strong>中会看到带有锁标记的该项目，并可看到其名称、描述和成员，以便知道应当询问谁。"
+      "<strong>Public</strong> 让当前团队成员可以访问项目，但仍受其内容权限限制。",
+      "<strong>Protected</strong> 允许当前团队中的项目成员以及组织所有者和管理员访问。如果你尚未加入，请使用 <strong>Search</strong> 按名称查找项目。结果可能显示名称、描述和成员，便于你知道应向谁询问。"
     ],
     "after": [
       "在<strong>设置</strong> → <strong>常规</strong> → <strong>可见性</strong>中进行更改。你一经更改，页面便会说明该变更的含义。"
@@ -77,7 +76,7 @@
   "docs": {
     "title": "文档、对话与仪表盘",
     "items": [
-      "<strong>文档</strong>是项目自有的文档空间：笔记、spreadsheet、文件和文件夹。任何能打开该项目的人都可以阅读它们，而在项目工单上工作的智能体也可以使用它们。",
+      "在侧边栏项目下或其 <strong>Overview</strong> 磁贴中选择 <strong>Docs</strong>，浏览笔记、电子表格、文件和文件夹。有关操作方法，请参阅 <documents>Documents</documents>。",
       "概览中的<strong>渠道</strong>会打开该项目中最活跃的对话。若要添加渠道，请前往主导航中的<strong>渠道</strong>，打开该项目所在行的菜单，然后选择<strong>将渠道添加到项目</strong>。",
       "<strong>仪表盘</strong>会显示该项目所连接服务的实时数字。可以从<strong>空白仪表盘</strong>开始，也可以使用<strong>询问仪表盘设计师</strong>描述你想要的内容；参阅<dashboards>仪表盘</dashboards>。"
     ]
@@ -85,7 +84,7 @@
   "general": {
     "title": "名称、描述与图片",
     "text": [
-      "<strong>设置</strong> → <strong>常规</strong>中保存着项目的<strong>名称</strong>、<strong>描述</strong>和<strong>项目图片</strong>：可以是表情符号，也可以是上传的照片。更改会在你操作时即时保存。组织中的每个人都可以阅读名称、描述和成员，即使是受保护项目也不例外。"
+      "在 <strong>Settings</strong> → <strong>General</strong> 下更改项目的 <strong>Name</strong>、<strong>Description</strong> 或 <strong>Project picture</strong>。选择表情符号或上传图片。更改会在操作时保存。"
     ]
   },
   "shortcut": {
@@ -95,7 +94,8 @@
       "开启<strong>添加到侧边栏/标签栏</strong>。"
     ],
     "after": [
-      "该项目随即在你的侧边栏中拥有了自己的位置，在手机上则位于标签栏中，并附带其图片。该快捷方式仅属于你：它不会改变其他人的导航，你也无需拥有编辑该项目的权限即可添加它。已归档或你已无法打开的项目会从中移除。"
+      "项目会在侧边栏或手机标签栏中获得独立入口。关闭开关即可移除，或在 <strong>Appearance</strong> → <strong>Sections</strong> 中重新排序。在手机上，如果标签栏已满，请查看 <strong>More</strong>。",
+      "任何能打开项目的人都可以设置自己的快捷方式。归档的项目或你失去访问权限的项目会从导航中移除。"
     ]
   },
   "archive": {
@@ -151,5 +151,13 @@
       "alt": "标题为“归档 Spring 菜单启动？”的对话框，说明所有内容仍可浏览但无人可以编辑，并附有“取消”和“归档项目”按钮。",
       "caption": "归档后，所有内容仍可阅读。"
     }
+  },
+  "activity": {
+    "title": "查找最近的工作和文档",
+    "items": [
+      "打开 <strong>Overview</strong>，查看磁贴下方。<strong>Your work</strong> 显示分配给你的未完成工单。如果没有，列表会先显示 <strong>To do</strong> 工单（如有），然后显示 <strong>Open work</strong>。",
+      "选择工单，在其独立看板中打开。使用列表上方的看板名称查看其他工作。<strong>Overdue</strong>、<strong>Urgent</strong>、<strong>Failed</strong> 和 <strong>Awaiting approval</strong> 的数量会标记需要处理的工作。",
+      "<strong>Latest documents</strong> 显示最近更改的文档。选择一个打开，或选择 <strong>Docs</strong> 浏览项目文件夹。"
+    ]
   }
 }
