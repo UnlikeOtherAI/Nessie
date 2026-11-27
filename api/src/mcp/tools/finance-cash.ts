@@ -94,7 +94,138 @@ export const financeCashTools = (): McpToolDefinition[] => [
     description: 'Save a cash book change the person can see and undo: ' + FINANCE_PROGRAM_CASH_ACTIONS.join(', ')
       + '. A receipt takes the original PDF, JPEG or PNG as base64. Use a new UUID `key` per change and repeat it '
       + 'only to retry that same change. Account openings, entries, transfers, entry reversals, receipt posting or '
-      + 'voiding, and scheduled posting return a proposal for the person to approve. Transfers record cash book entries '
-      + 'only. For postScheduled pass the current schedule revision and expected due date. Use '
-      + 'nessie_finance_proposal_get or repeat the original command and key to check the outcome. Person actions: '
+      + 'voiding, scheduled posting, and statement changes return a proposal for the person to approve. '
+      + 'Transfers record cash book entries only. For postScheduled pass the current revision and expected due date. '
+      + 'Use nessie_finance_proposal_get or repeat the original command and key to check the outcome. Person actions: '
       + FINANCE_PERSON_CASH_ACTIONS.join(', ') + '.',
+    inputSchema: { key: id, command: FinanceCashCommandSchema },
+    scopes: ['finance_write'],
+    run: (session, input) =>
+      saveCash(session, input.key as string, FinanceCashCommandSchema.parse(input.command)),
+  }),
+  financeTool({
+    name: 'nessie_finance_change_get', title: 'Check a saved change', effect: 'read',
+    description: 'After a lost answer, learn whether a change you sent with this `key` was committed, for cash '
+      + 'records, categories, tags, movement splits, reporting settings, rates and report exports. Uncommitted is '
+      + 'not proof of refusal: repeat the same change with the same key.',
+    inputSchema: { key: id },
+    scopes: ['finance_read'],
+    run: (session, input) => {
+      admitAtRelease(session, view)
+      return readFinanceCashChange(session.context.prisma, session.actor, input.key as string, session.beforeRelease)
+    },
+  }),
+  financeTool({
+    name: 'nessie_finance_cash_operation_get', title: 'Look up a team cash operation', effect: 'read',
+    description: 'Read a cash or supplier bill operation by its original key in the selected team. '
+      + 'Requires the team’s Finance operation recovery grant and current access to the underlying record. '
+      + 'Returns the recorded effect reference and time. Use nessie_finance_change_get for your own changes.',
+    inputSchema: { key: FinanceCashRecoveryKeySchema },
+    scopes: ['finance_read'],
+    run: (session, input) => readFinanceCashSuccessorOperation(session.context.prisma, session.actor,
+      FinanceCashRecoveryKeySchema.parse(input.key), session.beforeRelease),
+  }),
+  financeTool({
+    name: 'nessie_finance_receipt_get', title: 'Read a receipt', effect: 'read',
+    description: 'Read one receipt: its facts, lines, status, the movement it is posted or matched to and its '
+      + 'history, with the revision a change must name.',
+    inputSchema: { receiptId: id, historyPage: page },
+    scopes: ['finance_read'],
+    run: (session, input) => readReceipt(session, input.receiptId as string, input.historyPage as number),
+  }),
+  financeTool({
+    name: 'nessie_finance_receipt_category_get', title: 'Read a receipt category', effect: 'read',
+    description: 'Read the saved category, the latest suggested category and facts read from the original receipt.',
+    inputSchema: { receiptId: id }, scopes: ['finance_read'],
+    run: (session, input) => guardFinance(session, view, () => readCashReceiptCategory(session.finance.receiptReader(),
+      session.actor, input.receiptId as string, session.context.scopes.includes('finance_write'))),
+  }),
+  financeTool({
+    name: 'nessie_finance_receipt_category_suggest', title: 'Suggest a receipt category', effect: 'write',
+    description: 'Ask the team’s configured model to read the original. Review the suggestion and discrepancies before '
+      + 'saving a category with categoriseReceipt and the current revision. Set retry to repeat a failed reading.',
+    inputSchema: { receiptId: id, retry: z.boolean().default(false) }, scopes: ['finance_read', 'finance_write'],
+    run: (session, input) => guardFinance(session, viewAndEdit, async () => {
+      const models = session.finance.receiptReader()
+      const receiptId = input.receiptId as string
+      await suggestCashReceiptCategory(models, session.actor, receiptId, input.retry === true)
+      return readCashReceiptCategory(models, session.actor, receiptId)
+    }, PREPARATION),
+  }),
+  financeTool({
+    name: 'nessie_finance_receipt_match_list', title: 'List receipt match candidates', effect: 'read',
+    description: 'For an unposted receipt, list the saved movements it could be matched to; for a movement '
+      + '(source "entry"), the receipts. Needs the preparation permission, as matching does.',
+    inputSchema: { source: z.enum(['receipt', 'entry']), recordId: id, page },
+    scopes: ['finance_read', 'finance_write'],
+    run: (session, input) => guardFinance(session, viewAndLink, () => readCashReceiptMatches(
+      session.context.prisma, session.scope, input.source as 'receipt' | 'entry', input.recordId as string,
+      input.page as number), PREPARATION),
+  }),
+  financeTool({
+    name: 'nessie_finance_statement_review', title: 'Check a bank statement file', effect: 'read',
+    description: 'Parse a bank CSV (reference, date, description, amount) against one account and report its rows, '
+      + 'duplicates and problems. Nothing is imported: the person imports the file in Finance. Needs the preparation '
+      + 'permission.',
+    inputSchema: { source: FinanceCashStatementInputSchema },
+    scopes: ['finance_read', 'finance_write'],
+    run: async (session, input) => ({
+      review: await guardFinance(session, viewAndLink, () => reviewBankStatement(session.context.prisma,
+        session.scope, FinanceCashStatementInputSchema.parse(input.source)), PREPARATION),
+      importPage: await financePageUrl(session, 'reconciliation'),
+    }),
+  }),
+  financeTool({
+    name: 'nessie_finance_file_get', title: 'Read a saved cash file', effect: 'read',
+    description: 'Read the original file saved with a receipt (up to 5 MB) or an imported bank statement.',
+    inputSchema: { kind: z.enum(['receipt', 'statement']), recordId: id },
+    scopes: ['finance_read'],
+    run: (session, input) =>
+      readOriginal(session, input.kind as 'receipt' | 'statement', input.recordId as string),
+  }),
+  financeTool({
+    name: 'nessie_finance_classification_get', title: 'Read categories and tags', effect: 'read',
+    description: 'Read the cash categories and tags. Pass entryId to also read that movement’s current split, tags '
+      + 'and history, with the revision a change must name.',
+    inputSchema: { entryId: id.optional(), before: z.number().int().positive().optional() },
+    scopes: ['finance_read'],
+    run: (session, input) => {
+      admitAtRelease(session, view)
+      return readCashClassification(session.context.prisma, session.actor, input.entryId
+        ? { entryId: input.entryId as string, before: input.before as number | undefined } : undefined)
+    },
+  }),
+  financeTool({
+    name: 'nessie_finance_label_save', title: 'Save a category or tag', effect: 'write',
+    description: 'Create, rename, archive or restore a cash category or tag. Use a new UUID `key` per change.',
+    inputSchema: { key: id, command: FinanceCashLabelCommandSchema },
+    scopes: ['finance_write'],
+    run: (session, input) => saveCashClassificationChange(session.context.prisma, session.actor,
+      input.key as string, { label: FinanceCashLabelCommandSchema.parse(input.command) }),
+  }),
+  financeTool({
+    name: 'nessie_finance_classification_save', title: 'Categorise a movement', effect: 'write',
+    description: 'Set a movement’s category split and tags. The split must add up to the movement, or be empty. '
+      + 'Name the current revision (0 when none). Use a new UUID `key` per change.',
+    inputSchema: { key: id, entryId: id, command: FinanceCashClassificationCommandSchema },
+    scopes: ['finance_write'],
+    run: (session, input) => saveCashClassificationChange(session.context.prisma, session.actor,
+      input.key as string, { entryId: (input.entryId as string).toLowerCase(),
+        classification: FinanceCashClassificationCommandSchema.parse(input.command) }),
+  }),
+  financeTool({
+    name: 'nessie_finance_payable_get', title: 'Read supplier bills', effect: 'read',
+    description: 'Read one supplier’s bills, balances by currency and, with billId, that bill’s credits, payments '
+      + 'and reversals. The person records every bill change in Finance.',
+    inputSchema: { query: FinancePayableQuerySchema },
+    scopes: ['finance_read'],
+    run: async (session, input) => {
+      const query = FinancePayableQuerySchema.parse(input.query)
+      admitAtRelease(session, view)
+      return {
+        ...await readFinancePayables(session.context.prisma, session.actor, query),
+        changes: await financePersonStep(session, 'payable.bill', 'supplier', { recordId: query.supplierId }),
+      }
+    },
+  }),
+]

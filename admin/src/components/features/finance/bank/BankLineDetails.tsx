@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCashPage } from '../../../../facades/finance-cash/api'
-import { bankAmount, bankCandidatesModel, bankDate, bankListPath, bankRecordPath, type BankTab } from '../../../../facades/finance-cash/bank-model'
+import { bankAmount, bankCandidateTitle, bankCandidatesModel, bankDate, bankListPath, bankRecordPath, type BankTab } from '../../../../facades/finance-cash/bank-model'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { Icon } from '../../../primitives/icons'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
@@ -9,10 +9,15 @@ import { Input } from '../../../shared/FormControls'
 import { PageBody, PageFooter, Section } from '../../../shared/PageBody'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { FinanceDataTable } from '../FinanceDataTable'
+import { BankCombineMatch, type BankChoice } from './BankCombineMatch'
 import { BankFeedback } from './BankFeedback'
 import { BankMatchHistory } from './BankMatchHistory'
 import { BankPager } from './BankPager'
 import { useBankMutation } from './useBankMutation'
+
+/** `next` is the set the line will hold (empty removes the match); `expected` is the set the person saw. */
+type Decision = { next: string[]; shown: BankChoice[]; expected: string[] }
+const sameIds = (left: string[], right: string[]) => [...left].sort().join() === [...right].sort().join()
 
 export function BankLineDetails({ id, tab, accountId }: { id: string; tab: BankTab; accountId?: string }) {
   const { t, i18n } = useTranslation('finance')
@@ -20,18 +25,35 @@ export function BankLineDetails({ id, tab, accountId }: { id: string; tab: BankT
   const open = useOpenRoute()
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
-  const [decision, setDecision] = useState<{ id: string | null; title: string; expectedEntryId: string | null }>()
+  const [decision, setDecision] = useState<Decision>()
+  const [combine, setCombine] = useState(false)
+  const [chosen, setChosen] = useState<BankChoice[]>([])
   const query = useCashPage('reconciliation', 1, '', { lineId: id, lineHistoryPage: '1', ...(accountId && { accountId }) })
   const line = query.data?.rows[0]
+  const matched = line?.matchedEntries ?? []
   const canMatch = Boolean(query.data?.reconcile && line && !line.locked)
   const canUse = () => Boolean(canMatch && query.canUse())
-  const showCandidates = canMatch && !line?.entryId
-  const candidates = useCashPage('reconciliation', page, search, { candidateFor: id }, showCandidates)
+  const showCandidates = canMatch && !matched.length
+  const candidates = useCashPage('reconciliation', page, search,
+    { candidateFor: id, ...(combine && { candidateGroup: 'true' }) }, showCandidates)
   const mutation = useBankMutation(canUse)
   const date = (value: string) => bankDate(value, i18n.language)
-  const action = decision?.id ? t('cash.action.match') : t('cash.action.unmatch')
+  const money = (value: string) => line?.currency ? bankAmount(value, line.currency, i18n.language) : value
+  const action = !decision?.next.length ? t('cash.action.unmatch')
+    : decision.next.length > 1 ? t('bank.matchSelected') : t('cash.action.match')
   const source = line?.source
-  const stale = Boolean(decision && (line?.entryId ?? null) !== decision.expectedEntryId)
+  const stale = Boolean(decision && line && !sameIds(matched.map(entry => entry.id), decision.expected))
+  const decide = (next: BankChoice[]) => {
+    if (!canUse()) return
+    mutation.clear()
+    setDecision({ next: next.map(choice => choice.id), shown: next, expected: [] })
+  }
+  const requestRemoval = () => {
+    if (!canUse()) return
+    mutation.clear()
+    const shown = matched.map(({ id, description, date, amount }) => ({ id, title: description, date, amount }))
+    setDecision({ next: [], expected: shown.map(entry => entry.id), shown })
+  }
 
   return <div className="flex h-full min-h-0 min-w-0 flex-col" data-nessie-private>
     <ScreenHeader title={t('bank.line')} leading={<Icon name="credits" size="lg" />}
@@ -44,34 +66,31 @@ export function BankLineDetails({ id, tab, accountId }: { id: string; tab: BankT
               <li>{t('cash.account')} <strong>{line.account}</strong></li>
               <li>{t('cash.date')} <strong>{line.date ? date(line.date) : ''}</strong></li>
               <li>{t('cash.reference')} <strong className="break-words">{line.reference}</strong></li>
-              <li>{t('cash.amount')} <strong>
-                {line.amount && line.currency ? bankAmount(line.amount, line.currency, i18n.language) : ''}
-              </strong></li>
+              <li>{t('cash.amount')} <strong>{line.amount ? money(line.amount) : ''}</strong></li>
             </ul>
             {source ? <button type="button" className="admin-button admin-button-secondary justify-self-start"
               onClick={() => { if (query.canUse()) void open(bankRecordPath(source.statementId, 'statements', accountId)) }}>
               {t('bank.fromStatement', { date: date(source.endDate), row: source.row })}
             </button> : null}
           </Section>
-          {line.matchedEntry ? <Section title={t('cash.matched')}>
-            <p>{line.matchedEntry.description} · {date(line.matchedEntry.date)}</p>
-            <div className="flex flex-wrap gap-2">
-              <button type="button" className="admin-button admin-button-secondary"
-                onClick={() => { if (query.canUse() && line.matchedEntry) void open('/finance/live/cash/transactions/' + line.matchedEntry.id) }}>
-                {t('bank.viewTransaction')}
-              </button>
-              {canMatch ? <button type="button" className="admin-button admin-button-secondary"
-                onClick={() => {
-                  if (canUse() && line.matchedEntry) setDecision({
-                    id: null, title: line.matchedEntry.description, expectedEntryId: line.matchedEntry.id,
-                  })
-                }}>
-                {t('cash.action.unmatch')}
-              </button> : null}
-            </div>
+          {matched.length ? <Section title={t('cash.matched')}>
+            <ul className="grid gap-3">
+              {matched.map(entry => <li key={entry.id} className="flex flex-wrap items-center justify-between gap-2">
+                <span className="break-words">{entry.description} · {date(entry.date)} · {money(entry.amount)}</span>
+                <button type="button" className="admin-button admin-button-secondary"
+                  aria-label={matched.length > 1
+                    ? t('bank.viewNamedTransaction', { name: entry.description + ' · ' + money(entry.amount) }) : undefined}
+                  onClick={() => { if (query.canUse()) void open('/finance/live/cash/transactions/' + entry.id) }}>
+                  {t('bank.viewTransaction')}
+                </button>
+              </li>)}
+            </ul>
+            {canMatch ? <button type="button" className="admin-button admin-button-secondary justify-self-start"
+              onClick={requestRemoval}>{t('cash.action.unmatch')}</button> : null}
           </Section> : null}
           {line.locked ? <p>{t('bank.lockedLine')}</p> : null}
-          {showCandidates ? <Section title={t('bank.candidates')} description={t('bank.candidateHelp')}>
+          {showCandidates ? <Section title={t(combine ? 'bank.combine' : 'bank.candidates')}
+            description={t(combine ? 'bank.combineHelp' : 'bank.candidateHelp')}>
             {candidates.data && candidates.data.total === 0 && !search ? <button type="button"
               className="admin-button admin-button-secondary justify-self-start"
               onClick={() => { if (query.canUse()) void open('/finance/live/cash/transactions') }}>
@@ -79,13 +98,21 @@ export function BankLineDetails({ id, tab, accountId }: { id: string; tab: BankT
             </button> : null}
             <Input type="search" aria-label={t('bank.findTransaction')} placeholder={t('bank.findTransaction')}
               value={search} onChange={event => { setSearch(event.target.value); setPage(1) }} />
-            {candidates.data ? <FinanceDataTable model={bankCandidatesModel(candidates.data.rows, i18n.language, t)}
-              onOpen={entryId => {
-                const entry = candidates.data?.rows.find(row => row.id === entryId)
-                if (entry && canUse() && candidates.canUse())
-                  setDecision({ id: entryId, title: entry.title, expectedEntryId: null })
-              }} /> : <BankFeedback error={candidates.isError ? candidates.error : undefined}
-              retry={candidates.refetch} />}
+            {!candidates.data ? <BankFeedback error={candidates.isError ? candidates.error : undefined}
+              retry={candidates.refetch} />
+              : combine && line.currency && line.amount ? <BankCombineMatch rows={candidates.data.rows} chosen={chosen}
+                onChoose={setChosen} currency={line.currency} lineAmount={line.amount}
+                canUse={() => canUse() && candidates.canUse()} onMatch={() => decide(chosen)} />
+                : <FinanceDataTable model={bankCandidatesModel(candidates.data.rows, i18n.language, t)}
+                  onOpen={entryId => {
+                    const entry = candidates.data?.rows.find(row => row.id === entryId)
+                    if (entry && candidates.canUse()) decide([{ id: entryId, title: bankCandidateTitle(entry),
+                      date: entry.date ?? '', amount: entry.amount ?? '' }])
+                  }} />}
+            <button type="button" className="admin-button admin-button-secondary justify-self-start"
+              onClick={() => { setCombine(!combine); setChosen([]); setPage(1) }}>
+              {t(combine ? 'bank.exactOnly' : 'bank.combine')}
+            </button>
           </Section> : null}
           {mutation.error && !decision ? <BankFeedback error={mutation.error} retry={query.refetch} /> : null}
           {line.matchHistory && line.matchHistory.total > 0 ? <BankMatchHistory key={line.id} lineId={line.id}
@@ -96,15 +123,24 @@ export function BankLineDetails({ id, tab, accountId }: { id: string; tab: BankT
     {showCandidates && candidates.data ? <PageFooter><BankPager page={page} total={candidates.data.total}
       onChange={setPage} /></PageFooter> : null}
     <ConfirmDialog open={Boolean(decision && canMatch)} title={action} confirmLabel={action} cancelLabel={common('cancel')}
-      pending={mutation.busy} onCancel={() => { setDecision(undefined); mutation.clear() }} confirmDisabled={stale}
-      body={<div data-nessie-private>
-        <p>{decision?.title}</p>
+      pending={mutation.busy} stackActionsOnPhone confirmDisabled={stale}
+      onCancel={() => { setDecision(undefined); mutation.clear() }}
+      body={<div data-nessie-private className="grid gap-2">
+        <ul className="grid gap-1">{decision?.shown.map(entry => <li key={entry.id}>
+          {[entry.title, entry.date && date(entry.date), entry.amount && money(entry.amount)].filter(Boolean).join(' · ')}
+        </li>)}</ul>
         {stale ? <p role="alert">{t('cash.conflict')}</p> : mutation.error ? <BankFeedback error={mutation.error} /> : null}
       </div>}
       onConfirm={() => {
         if (!decision || !line || stale) return
-        void mutation.run({ action: 'match', lineId: line.id, entryId: decision.id, expectedEntryId: decision.expectedEntryId },
-          () => { setDecision(undefined); query.refetch(); candidates.refetch() })
+        void mutation.run({ action: 'matchGroup', lineId: line.id, entryIds: decision.next,
+          expectedEntryIds: decision.expected }, () => {
+          setDecision(undefined)
+          setChosen([])
+          setCombine(false)
+          query.refetch()
+          candidates.refetch()
+        })
       }} />
   </div>
 }

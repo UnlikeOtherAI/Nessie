@@ -7,6 +7,7 @@ import { cashEffectProposals } from './finance-cash-effects.js'
 import { generalLedgerProposals } from './finance-general-ledger/proposals.js'
 import type { FinanceNativeRequirement } from './finance-native-access.js'
 import type { FinanceProposalGrantCheck } from './finance-proposals.js'
+import { bankStatementProposals } from './finance-bank-proposals.js'
 import { receiptPostingProposals } from './finance-receipt-proposals.js'
 import { financePayableProposalServices as payables } from './finance-payables/proposals.js'
 import { schedulePostingProposals } from './finance-schedule-proposals.js'
@@ -19,7 +20,7 @@ type FinanceProposalRegistration = {
     intentHash: string, checkOriginalGrant: FinanceProposalGrantCheck) => Promise<unknown>
 }
 
-const services: Partial<Record<FinanceProposalApprovalAction, FinanceProposalRegistration>> = {
+const services: Record<FinanceProposalApprovalAction, FinanceProposalRegistration> = {
   [APPROVAL_ACTIONS.financeCashPostReceipt]: receiptPostingProposals,
   [APPROVAL_ACTIONS.financeCashOpenAccount]: cashEffectProposals.account,
   [APPROVAL_ACTIONS.financeCashPostEntry]: cashEffectProposals.entry,
@@ -38,6 +39,7 @@ const services: Partial<Record<FinanceProposalApprovalAction, FinanceProposalReg
   [APPROVAL_ACTIONS.financePayableReverseCredit]: payables.reverseCredit,
   [APPROVAL_ACTIONS.financePayableVoidBill]: payables.voidBill,
   [APPROVAL_ACTIONS.financeCashPostScheduled]: schedulePostingProposals,
+  [APPROVAL_ACTIONS.financeCashStatement]: bankStatementProposals,
 }
 
 export async function financeProposalFor(db: PrismaClient, actor: AuthorizedActionContext, id: string) {

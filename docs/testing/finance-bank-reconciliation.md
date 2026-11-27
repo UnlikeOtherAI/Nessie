@@ -34,13 +34,40 @@ current access and the source under the team cash-book write lock. The team
 and account bind a statement to its original bytes. An identical source opens
 the saved statement. An existing bank reference can be skipped when the amount,
 date and description match. A changed row under the same reference requires
-review. A failed import saves no lines. A row presents its original statement and
-logical CSV row number. Older pasted records retain their existing match state.
+review. A file whose lines are all saved already cannot be imported again. A
+failed import saves no lines. A row presents its original statement and logical
+CSV row number. Older pasted records retain their existing match state.
 
-A match uses one unmatched cash transaction from the same account with the same
-signed amount. A statement closes at its saved end date when the recorded
-balance equals the bank closing balance and all lines and transactions through
-that date are matched. Ledger postings and match changes through the closing
+A header without lines records a period with no bank activity. Its closing
+balance equals the previous statement's closing balance, or the account's opening
+balance for the first statement, and one statement per account ends on a date.
+Because such files repeat between periods, their identity includes the end date.
+
+A match settles one line with unmatched cash transactions from the same account
+whose exact signed sum equals the line. The line offers single transactions with
+that amount; **Combine transactions** selects up to 20, such as a transfer debit
+and its fee listed as one bank row. A transaction settles at most one line, the
+destination of a transfer is matched on its own account, and banks that list the
+parts separately keep one-to-one matches. Removing a match releases the whole
+group. A statement closes at its saved end date when the recorded balance equals
+the bank closing balance and all lines and transactions through that date are
+matched. Ledger postings and match changes through the closing
 date require reopening. Reopen the latest closed statement first. Closing,
 reopening and corrections keep append-only history with the recorded balance.
 Editing statement details leaves the original source bytes intact.
+
+## Changes proposed by a connected program
+
+A paired program cannot import, close, reopen or correct a statement itself.
+Sending one of those commands through `nessie_finance_cash_save` opens a
+proposal for the person who approved the credential, in the selected team, and
+changes nothing. Import proposals wait on the **Bank reconciliation** list; the
+others wait on their statement. The review shows the lines or balances the change
+would record. Approving runs the ordinary statement writer as that person and
+completes the proposal in the same transaction. It is refused when the reviewed
+facts have changed, when the program's grant has ended or when the person lacks
+the cash link permission. The person can decline and the program can cancel.
+`api/test/mcp-finance-db.test.ts` drives this over `/mcp` and the person's
+routes. A program can save a single match with `match`. A `matchGroup` request
+opens the exact bank line for a person to combine transactions or remove that
+group. The line's match history shows what the person saved.

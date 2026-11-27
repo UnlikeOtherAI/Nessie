@@ -81,7 +81,8 @@
       "Verwenden Sie die Spalten <code>reference,date,description,amount</code>, Datumsangaben im Format <code>YYYY-MM-DD</code> und Beträge mit Dezimalpunkt. Verwenden Sie positive Beträge für Zahlungseingänge und negative Beträge für Zahlungsausgänge.",
       "Wählen Sie <strong>Import prüfen</strong> und kontrollieren Sie ungültige, doppelte oder widersprüchliche Zeilen. Korrigieren Sie Fehler in der CSV-Datei und wiederholen Sie den Import. Öffnen Sie eine nicht zugeordnete Zeile und wählen Sie <strong>Buchung zuordnen</strong> für eine Buchung im selben Konto mit demselben vorzeichenbehafteten Betrag.",
       "Wählen Sie <strong>Kontoauszug abschließen</strong>, sobald alle Zeilen und Transaktionen bis zum Enddatum zugeordnet sind und die Salden übereinstimmen. Für eine Korrektur verwenden Sie <strong>Kontoauszug erneut öffnen</strong> beim zuletzt abgeschlossenen Auszug und geben Sie einen Grund an. Sie können dessen Verlauf einsehen und das aufbewahrte Original herunterladen.",
-      "Öffnen Sie eine Zeile des Kontoauszugs. Im Zuordnungsverlauf finden Sie die Transaktionen vor und nach der Änderung, die Benutzer-ID und den Änderungszeitpunkt."
+      "Öffnen Sie eine Zeile des Kontoauszugs. Im Zuordnungsverlauf finden Sie die Transaktionen vor und nach der Änderung, die Benutzer-ID und den Änderungszeitpunkt.",
+      "Öffnen Sie den Link zum Vorschlag aus dem verbundenen Programm. Prüfen Sie die Buchungszeilen oder Salden und bestätigen Sie die Änderung oder lehnen Sie sie ab."
     ]
   },
   "financeTemplates": {

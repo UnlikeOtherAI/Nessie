@@ -81,7 +81,8 @@
       "Përdorni kolonat <code>reference,date,description,amount</code>, datat në formatin <code>YYYY-MM-DD</code> dhe shumat me pikë dhjetore. Përdorni shuma pozitive për para që hyjnë dhe shuma negative për para që dalin.",
       "Zgjidhni <strong>Shqyrto importin</strong> dhe kontrolloni rreshtat e pavlefshëm, të dyfishtë ose në konflikt. Korrigjoni gabimet në CSV dhe riprovoni importin. Hapni një rresht të pa përputhur dhe zgjidhni <strong>Lidh transaksionin</strong> për një regjistrim në të njëjtën llogari me të njëjtën shumë me shenjë.",
       "Zgjidhni <strong>Mbyll pasqyrën</strong> kur të gjitha rreshtat dhe transaksionet deri në datën e fundit janë të lidhura dhe gjendjet përputhen. Për të bërë një korrigjim, përdorni <strong>Rihap pasqyrën</strong> te pasqyra e fundit e mbyllur dhe shkruani një arsye. Mund ta shqyrtoni historikun e saj dhe të shkarkoni origjinalin e ruajtur.",
-      "Hapni një rresht të pasqyrës bankare dhe shihni në historikun e përputhjeve transaksionet para dhe pas ndryshimit, ID-në e përdoruesit dhe kohën e ndryshimit."
+      "Hapni një rresht të pasqyrës bankare dhe shihni në historikun e përputhjeve transaksionet para dhe pas ndryshimit, ID-në e përdoruesit dhe kohën e ndryshimit.",
+      "Hapni lidhjen e propozimit nga programi i lidhur. Kontrolloni rreshtat e pasqyrës bankare ose gjendjet, pastaj miratoni ose refuzoni ndryshimin."
     ]
   },
   "financeTemplates": {

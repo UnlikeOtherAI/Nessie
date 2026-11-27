@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Match one bank line to several transactions",
+  "changes": [
+    "Combine transactions on a statement line, such as a transfer and its fee, when their amounts add up exactly to the line.",
+    "Import a statement without lines to record and close a period with no bank activity.",
+    "Saved cash entries, labels and exchange rates are confirmed even when the page refreshes while they are saving.",
+    "Cash pages stay on screen while they refresh."
+  ]
+}

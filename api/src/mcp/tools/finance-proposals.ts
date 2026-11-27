@@ -1,11 +1,13 @@
 import { z } from 'zod'
-import { FinanceCashPostReceiptSchema } from '@nessie/schemas/finance-cash'
+import { FinanceCashPostReceiptSchema, FinanceCashStatementCommandSchema } from '@nessie/schemas/finance-cash'
 
 import { financeProposalFor } from '../../services/finance-proposal-registry.js'
+import { bankStatementProposals } from '../../services/finance-bank-proposals.js'
 import { receiptPostingProposals } from '../../services/finance-receipt-proposals.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolDefinition } from '../tool-context.js'
-import { admitAtRelease, financePageUrl, financeTool, type FinanceToolSession } from './finance-access.js'
+import { admitAtRelease, financePageUrl, financeTool, guardFinance, PREPARATION, type FinanceToolSession }
+  from './finance-access.js'
 import { generalLedgerProposalLinks } from './finance-general-ledger.js'
 import { cashEffectProposalLinks } from './finance-cash-effect-proposals.js'
 
@@ -21,6 +23,21 @@ export async function proposeReceiptPosting(session: FinanceToolSession, key: st
     handoff: 'approval', page: `${receiptPage}?proposal=${proposal.id}`, proposal,
     ...(proposal.status === 'pending' ? { code: 'FINANCE_PERSON_REQUIRED',
       error: 'Ask the person to review this exact expense in Finance. No expense has been posted.' } : {}) }
+}
+
+export async function proposeStatementChange(session: FinanceToolSession, key: string, command: unknown) {
+  requireScope(session.context.scopes, 'finance_read')
+  const parsed = FinanceCashStatementCommandSchema.parse(command)
+  const proposal = await guardFinance(session, [bankStatementProposals.view, { resourceType: 'finance_cash', action: 'link' }],
+    () => bankStatementProposals.open(session.context.prisma, session.actor, key, parsed), PREPARATION)
+  const { review } = proposal
+  const page = review.action === 'statementImport'
+    ? `${await financePageUrl(session, 'reconciliation')}?proposal=${proposal.id}`
+    : `${await financePageUrl(session, 'statement', review.statementId)}&proposal=${proposal.id}`
+  return { operation: 'cash.' + review.action, completedBy: 'person', performed: proposal.status === 'completed',
+    handoff: 'approval', page, proposal,
+    ...(proposal.status === 'pending' ? { code: 'FINANCE_PERSON_REQUIRED',
+      error: 'Ask the person to review this exact bank statement change in Finance. Nothing has changed yet.' } : {}) }
 }
 
 export const financeProposalTools = (): McpToolDefinition[] => [

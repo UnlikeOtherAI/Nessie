@@ -81,7 +81,8 @@
       "Uporabite stolpce <code>reference,date,description,amount</code>, datume v obliki <code>YYYY-MM-DD</code> in zneske z decimalno piko. Pozitivni zneski označujejo prilive, negativni pa odlive denarja.",
       "Izberite <strong>Preglej uvoz</strong> in preverite neveljavne, podvojene ali nasprotujoče si vrstice. Napake v datoteki CSV popravite in uvoz ponovite. Odprite nepovezano postavko in izberite <strong>Poveži transakcijo</strong> za vnos na istem računu z enakim predznačenim zneskom.",
       "Izberite <strong>Zaključi izpisek</strong>, ko so vse postavke in transakcije do datuma konca povezane ter se stanji ujemata. Za popravek uporabite <strong>Ponovno odpri izpisek</strong> pri zadnjem zaključenem izpisku in navedite razlog. Zgodovino si lahko ogledate in prenesete ohranjeni izvirnik.",
-      "Odprite vrstico izpiska in v zgodovini povezovanja preverite transakcije pred spremembo in po njej, ID uporabnika ter čas spremembe."
+      "Odprite vrstico izpiska in v zgodovini povezovanja preverite transakcije pred spremembo in po njej, ID uporabnika ter čas spremembe.",
+      "Odprite povezavo do predloga iz povezanega programa. Preverite postavke izpiska ali stanja, nato spremembo odobrite ali zavrnite."
     ]
   },
   "financeTemplates": {

@@ -118,10 +118,10 @@ async function readSources(tx: Prisma.TransactionClient, scope: ScopeIds, kind: 
       if (!scope.cashBookId) return noSources
       const rows = await tx.financePayableAdjustment.findMany({ ...page,
         where: { bookId: scope.cashBookId, ...ids, recordedOn: dates },
-        select: { id: true, reference: true, recordedOn: true, amount: true, entryId: true,
+        select: { id: true, reference: true, recordedOn: true, amount: true, entryId: true, existingEntryId: true, existingEntryId: true,
           bill: { select: { currency: true } } } })
-      return rows.map(({ id, reference, recordedOn, amount, entryId, bill }) =>
-        ({ id, label: reference, date: recordedOn, currency: bill.currency, amount, cashEntryId: entryId }))
+      return rows.map(({ id, reference, recordedOn, amount, entryId, existingEntryId, bill }) =>
+        ({ id, label: reference, date: recordedOn, currency: bill.currency, amount, cashEntryId: entryId ?? existingEntryId }))
     }
   }
 }

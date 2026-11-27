@@ -81,7 +81,8 @@
       "Utilisez les colonnes <code>reference,date,description,amount</code>, des dates au format <code>YYYY-MM-DD</code> et des montants avec un point décimal. Utilisez des montants positifs pour les encaissements et négatifs pour les décaissements.",
       "Choisissez <strong>Vérifier l’import</strong> et contrôlez les lignes invalides, en double ou en conflit. Corrigez les erreurs dans le CSV puis relancez l’import. Ouvrez une ligne non rapprochée et choisissez <strong>Rapprocher l’opération</strong> pour une écriture du même compte avec le même montant et le même signe.",
       "Choisissez <strong>Clôturer le relevé</strong> lorsque toutes les lignes et opérations jusqu’à la date de fin sont rapprochées et que les soldes concordent. Pour apporter une correction, utilisez <strong>Rouvrir le relevé</strong> sur le dernier relevé clôturé et saisissez un motif. Vous pouvez consulter son historique et télécharger l’original conservé.",
-      "Ouvrez une ligne du relevé et consultez l’historique des rapprochements pour voir les transactions avant et après chaque modification, l’ID utilisateur et l’heure du changement."
+      "Ouvrez une ligne du relevé et consultez l’historique des rapprochements pour voir les transactions avant et après chaque modification, l’ID utilisateur et l’heure du changement.",
+      "Ouvrez le lien vers la proposition du programme connecté. Vérifiez les lignes du relevé ou les soldes, puis approuvez ou refusez la modification."
     ]
   },
   "financeTemplates": {

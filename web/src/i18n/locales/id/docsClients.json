@@ -81,7 +81,8 @@
       "Gunakan kolom <code>reference,date,description,amount</code>, tanggal dalam format <code>YYYY-MM-DD</code>, dan jumlah dengan titik desimal. Gunakan nilai positif untuk uang masuk dan nilai negatif untuk uang keluar.",
       "Pilih <strong>Tinjau impor</strong> dan periksa baris yang tidak valid, duplikat, atau bertentangan. Perbaiki kesalahan dalam CSV lalu coba impor lagi. Buka baris yang belum cocok dan pilih <strong>Cocokkan transaksi</strong> untuk entri dalam akun yang sama dengan jumlah bertanda yang sama.",
       "Pilih <strong>Tutup rekening koran</strong> setelah semua baris dan transaksi hingga tanggal akhir telah dicocokkan dan saldonya sesuai. Untuk membuat koreksi, gunakan <strong>Buka kembali rekening koran</strong> pada rekening koran tertutup terbaru lalu masukkan alasannya. Anda dapat meninjau riwayatnya dan mengunduh berkas asli yang tersimpan.",
-      "Buka satu baris laporan bank, lalu lihat riwayat pencocokan untuk memeriksa transaksi sebelum dan sesudah perubahan, ID pengguna, dan waktu perubahan."
+      "Buka satu baris laporan bank, lalu lihat riwayat pencocokan untuk memeriksa transaksi sebelum dan sesudah perubahan, ID pengguna, dan waktu perubahan.",
+      "Buka tautan usulan dari program yang terhubung. Periksa baris rekening koran atau saldo, lalu setujui atau tolak perubahan."
     ]
   },
   "financeTemplates": {

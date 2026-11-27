@@ -81,7 +81,8 @@
       "Izmantojiet kolonnas <code>reference,date,description,amount</code>, datumus formātā <code>YYYY-MM-DD</code> un summas ar decimālpunktu. Ienākošajiem maksājumiem izmantojiet pozitīvas summas, bet izejošajiem — negatīvas.",
       "Izvēlieties <strong>Pārskatīt importu</strong> un pārbaudiet nederīgās, dublētās vai konfliktējošās rindas. Izlabojiet kļūdas CSV failā un importējiet atkārtoti. Atveriet nesaskaņoto rindu un izvēlieties <strong>Sasaistīt darījumu</strong> ierakstam tajā pašā kontā ar tādu pašu summu un zīmi.",
       "Izvēlieties <strong>Slēgt izrakstu</strong>, kad visas rindas un darījumi līdz beigu datumam ir sasaistīti un atlikumi sakrīt. Lai veiktu labojumu, pēdējam slēgtajam izrakstam izmantojiet <strong>Atvērt izrakstu atkārtoti</strong> un ievadiet iemeslu. Varat apskatīt tā vēsturi un lejupielādēt saglabāto oriģinālu.",
-      "Atveriet izraksta rindu un sasaistes vēsturē pārskatiet darījumus pirms un pēc izmaiņām, lietotāja ID un izmaiņu laiku."
+      "Atveriet izraksta rindu un sasaistes vēsturē pārskatiet darījumus pirms un pēc izmaiņām, lietotāja ID un izmaiņu laiku.",
+      "Atveriet pieslēgtās programmas nosūtīto priekšlikuma saiti. Pārbaudiet bankas izraksta rindas vai atlikumus, pēc tam apstipriniet vai noraidiet izmaiņas."
     ]
   },
   "financeTemplates": {

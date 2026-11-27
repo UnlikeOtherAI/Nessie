@@ -81,7 +81,8 @@
       "Koristite kolone <code>reference,date,description,amount</code>, datume u formatu <code>YYYY-MM-DD</code> i iznose s decimalnom tačkom. Za priliv novca koristite pozitivne iznose, a za odliv negativne.",
       "Odaberite <strong>Pregledaj uvoz</strong> i provjerite neispravne, duplirane ili sukobljene redove. Ispravite greške u CSV-u i ponovite uvoz. Otvorite nepodudarajuću stavku i odaberite <strong>Podudari transakciju</strong> za unos na istom računu s istim predznačenim iznosom.",
       "Odaberite <strong>Zatvori izvod</strong> kada su sve stavke i transakcije do datuma završetka podudarene i stanja se slažu. Za ispravku koristite <strong>Ponovo otvori izvod</strong> na posljednjem zatvorenom izvodu i unesite razlog. Historiju možete pregledati i preuzeti sačuvani original.",
-      "Otvorite red izvoda i pogledajte historiju povezivanja da vidite transakcije prije i poslije promjene, ID korisnika i vrijeme promjene."
+      "Otvorite red izvoda i pogledajte historiju povezivanja da vidite transakcije prije i poslije promjene, ID korisnika i vrijeme promjene.",
+      "Otvorite vezu do prijedloga iz povezanog programa. Provjerite stavke izvoda ili stanja, pa odobrite ili odbijte promjenu."
     ]
   },
   "financeTemplates": {

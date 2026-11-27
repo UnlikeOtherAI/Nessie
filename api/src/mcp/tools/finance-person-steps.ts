@@ -3,7 +3,7 @@ import { FINANCE_PERSON_CASH_PAGES, type FinancePageId,
 import { FinanceCashEffectOperations } from '@nessie/schemas/finance-cash'
 
 import { readCashReceipt } from '../../services/finance-cash/receipts.js'
-import { proposeReceiptPosting } from './finance-proposals.js'
+import { proposeReceiptPosting, proposeStatementChange } from './finance-proposals.js'
 import { proposeCashEffect } from './finance-cash-effect-proposals.js'
 import { proposeScheduledPosting } from './finance-schedule-proposals.js'
 import { readFinanceCash } from '../../services/finance-cash/service.js'
@@ -21,7 +21,7 @@ import { admitAtRelease, FINANCE_CASH_VIEW, financePageUrl, financeRefusal, guar
 
 export type FinanceHandoffSubject = {
   ledgerId?: string; documentId?: string; documentKind?: 'invoice' | 'credit'; settlementId?: string
-  draftId?: string; supplierId?: string; billId?: string; receiptId?: string; statementId?: string
+  draftId?: string; supplierId?: string; billId?: string; receiptId?: string; statementId?: string; lineId?: string
   scheduleId?: string; entryId?: string; accountId?: string; templateId?: string; recordId?: string
   expectedRevision?: number; key?: string
 }
@@ -29,7 +29,7 @@ export type FinanceHandoffSubject = {
 /** Which named record each record page opens on. */
 const PAGE_SUBJECT: Partial<Record<FinancePageId, keyof FinanceHandoffSubject>> = {
   draft: 'draftId', account: 'accountId', transaction: 'entryId', receipt: 'receiptId', supplier: 'supplierId',
-  statement: 'statementId', schedule: 'scheduleId', template: 'templateId', invoice: 'documentId',
+  bankLine: 'lineId', statement: 'statementId', schedule: 'scheduleId', template: 'templateId', invoice: 'documentId',
   invoicePreparation: 'documentId', credit: 'documentId', creditPreparation: 'documentId',
   settlement: 'settlementId',
 }
@@ -37,14 +37,16 @@ const query = { page: 1, search: '' }
 
 const cashRecord = async (session: FinanceToolSession, subject: FinanceHandoffSubject) => {
   const { prisma } = session.context
-  const { receiptId, statementId, scheduleId, entryId, accountId } = subject
+  const { receiptId, statementId, lineId, scheduleId, entryId, accountId } = subject
   if (receiptId) return guardFinance(session, FINANCE_CASH_VIEW, async () => {
-    const receipt = await readCashReceipt(prisma, session.scope, receiptId, 1, { write: false })
+    const receipt = await readCashReceipt(prisma, session.scope, receiptId, 1,
+      { write: false, post: false, void: false, link: false })
     return { kind: 'receipt', id: receipt.id, revision: receipt.revision, status: receipt.status,
       label: receipt.label, date: receipt.date, money: receipt.money }
   })
   const named = statementId
     ? ['statement', { ...query, area: 'reconciliation' as const, statementView: 'statements' as const, statementId }]
+    : lineId ? ['bankLine', { ...query, area: 'reconciliation' as const, lineId }]
     : scheduleId ? ['schedule', { ...query, area: 'schedules' as const, scheduleId }]
     : entryId ? ['movement', { ...query, area: 'transactions' as const, entryId }]
     : accountId ? ['account', { ...query, area: 'accounts' as const, accountId }] : null
@@ -125,6 +127,9 @@ export const financeCashPersonStep = (
   session: FinanceToolSession, command: Record<string, unknown> & { action: FinancePersonCashAction }, key: string,
 ) => {
   if (command.action === 'postReceipt') return proposeReceiptPosting(session, key, command)
+  if (command.action === 'statementImport' || command.action === 'statementClose'
+    || command.action === 'statementReopen' || command.action === 'statementCorrect')
+    return proposeStatementChange(session, key, command)
   if (command.action === 'postScheduled') return proposeScheduledPosting(session, key, command)
   if (command.action === 'entry' && command.receiptId)
     return financePersonStep(session, 'cash.postReceipt', 'receipt', { ...command, key } as FinanceHandoffSubject)
