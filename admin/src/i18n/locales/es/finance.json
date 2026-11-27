@@ -264,7 +264,7 @@
     "voided": "Anulado",
     "receiptDetails": "Datos del recibo",
     "receiptMissing": "No se ha encontrado este recibo.",
-    "duplicateReceipt": "Este archivo ya está en Recibos. Abre el recibo guardado para cambiar sus datos.",
+    "duplicateReceipt": "Este archivo ya está en Recibos.",
     "matchedReceipt": "Elimina la coincidencia en Conciliación bancaria antes de anular este recibo.",
     "receiptCurrency": "Elige una cuenta que use la misma moneda que el recibo.",
     "postReceiptHelp": "Registra un gasto de {{amount}} en la cuenta seleccionada.",

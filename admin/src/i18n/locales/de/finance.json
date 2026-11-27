@@ -264,7 +264,7 @@
     "voided": "Storniert",
     "receiptDetails": "Belegdetails",
     "receiptMissing": "Dieser Beleg wurde nicht gefunden.",
-    "duplicateReceipt": "Diese Datei befindet sich bereits unter „Belege“. Öffnen Sie den gespeicherten Beleg, um seine Angaben zu ändern.",
+    "duplicateReceipt": "Diese Datei befindet sich bereits unter „Belege“.",
     "matchedReceipt": "Heben Sie die Zuordnung im Bankabgleich auf, bevor Sie diesen Beleg stornieren.",
     "receiptCurrency": "Wählen Sie ein Konto in der Währung des Belegs aus.",
     "postReceiptHelp": "Erfassen Sie eine Ausgabe von {{amount}} auf dem ausgewählten Konto.",

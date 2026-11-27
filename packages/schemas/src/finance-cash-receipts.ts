@@ -82,9 +82,11 @@ export type FinanceCashReceiptMatchPage = z.infer<typeof FinanceCashReceiptMatch
 const movement = z.object({ id, account: z.string(), date, matched: z.boolean(),
   existing: z.boolean().optional(), locked: z.boolean().optional(),
   reversal: z.object({ id, date }).strict().nullable() }).strict()
-const commonEvent = z.object({ revision, recordedAt: z.string().datetime() })
+const commonEvent = z.object({ revision, recordedAt: z.string().datetime(),
+  actorId: id.nullable().optional(), actorName: z.string().optional() })
 export const FinanceCashReceiptDetailSchema = z.object({
   organizationId: id, teamId: id, id, write: z.boolean(), revision,
+  post: z.boolean().optional(), void: z.boolean().optional(),
   ...snapshot.shape,
   link: z.boolean().optional(),
   lines: lineEvidence.optional(),

@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { FinanceAmountSchema, FinanceCurrencySchema, FinanceMoneySchema } from './finance-money.js'
 import { ClientCalendarDateSchema as date } from './clients-opening-hours.js'
 import { FinanceCashRecurrenceFields, FinanceCashScheduleDetailsSchema } from './finance-cash-recurrence.js'
+import type { PolicyAction } from './governance.js'
 
 export { advanceCashSchedule, cashBusinessDate, cashDate, dayString, FinanceCashSchedulePreviewSchema,
   FINANCE_CASH_MAX_RESUME_SKIPS, nextCashDate, previewCashSchedule } from './finance-cash-recurrence.js'
@@ -19,6 +20,7 @@ export { FINANCE_RECEIPT_MATCH_PAGE_SIZE, FINANCE_RECEIPT_LINE_LIMIT, FinanceRec
   FINANCE_RECEIPT_HISTORY_PAGE_SIZE, FINANCE_RECEIPT_MAX_BYTES, FinanceCashReceiptDetailSchema,
   FinanceReceiptMimeSchema, type FinanceCashReceiptDetail, type FinanceCashReceiptSnapshot } from './finance-cash-receipts.js'
 
+export const FINANCE_CASH_POLICY_ACTIONS = ['view', 'create', 'edit', 'link', 'revoke'] as const satisfies readonly PolicyAction[]
 const id = z.string().uuid()
 const label = z.string().trim().min(1).max(240)
 const transferFields = {

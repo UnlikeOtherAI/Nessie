@@ -11,17 +11,18 @@ Admin → Advanced → Access rules (/admin/advanced/access-rules) owns rule aut
 | finance_credit | view, create |
 | finance_settlement | view, create, link, revoke |
 | finance_forecast | view, create |
+| finance_cash | view, create, edit, link, revoke |
 
 Invoice Edit covers dispute recording and full resolution. Preparation and legal
 invoice lifecycle actions require Create; Assign remains reviewed association only.
 
-Each action is independent. A native Create, Edit, Assign, Link, Revoke or Administer rule has no blanket View prerequisite. There are no new default grants, role bypasses, Xero/books prerequisites, personal-account custody grants or Finance approval queues. Owner/admin management parity still comes from the existing organization-administration gate and shared policy evaluator. The existing draft/books action choices and their distinct requirements remain unchanged.
+Each action is independent. A native Create, Edit, Assign, Link, Revoke or Administer rule has no blanket View prerequisite. Cash receipt actions also require View because they operate on receipt evidence and may return a duplicate or related record. The [receipt guide](finance-cash-receipts.md#receipt-access-and-history) lists the grants to give each role. There are no default grants, role bypasses, Xero/books prerequisites, personal-account custody grants or Finance approval queues. Owner/admin management parity still comes from the existing organization-administration gate and shared policy evaluator. Drafts and books retain their existing action choices and requirements.
 
 The facade derives team scope and scopeId from the current selected team. Missing team and invalid financial action pairs refuse before POST; arbitrary input scope, scopeId and priority cannot override the generated payload. The existing team-content mutation fence rejects a retired team's form. The API's normal current authorization and canonical native service guard remain the authority: this form is a rule authoring surface, not an operation-admission receipt.
 
 ## Effective-policy contract
 
-The existing authenticated GET /api/policy/effective doorway returns all fourteen native resource/action pairs, including settlement Link. The service’s optional resource/action filters intersect the valid native matrix; invalid native pairs do not appear. Empty filters return an empty decision list without an empty SQL IN query.
+The existing authenticated GET /api/policy/effective doorway returns all nineteen native resource/action pairs. The service’s optional resource/action filters intersect the valid native matrix. Empty selections return an empty decision list.
 
 Native discovery and native batch checks use financePolicyActor, the same policy-only projection used by finance-native-access.ts. Only explicit organization/team/principal policy scopes participate; the ambient session project, channel, agent and tool cannot grant, deny or narrow native discovery. No selected team returns SCOPE_NOT_AVAILABLE. Other resource discovery, including existing drafts/books, retains its prior action set and scope behavior.
 
@@ -31,11 +32,11 @@ The shared evaluator still supplies policyRuleId, policySource, allow/deny, unme
 
 All authored cases live under normal package discovery. They were not executed by the bounded worker; only source checks were permitted on Minis.
 
-- api/test/finance-native-policy.test.ts: exact fourteen-pair discovery, no defaults/role bypass, canonical source metadata, independent actions, project/channel/tool/sibling/foreign exclusions, deny/approval/unmet conditions, missing team, invalid/empty selections and unchanged draft/books discovery. Its SQL fake models all bound org/resource/action/scope predicates.
+- api/test/finance-native-policy.test.ts: exact action discovery, no defaults/role bypass, canonical source metadata, independent actions, project/channel/tool/sibling/foreign exclusions, deny/approval/unmet conditions, missing team, invalid/empty selections and unchanged draft/books discovery. Its SQL fake models all bound org/resource/action/scope predicates.
 - api/test/finance-native-policy-routes.test.ts: the real effective-policy route and response schema, settlement Link, conditional source metadata and authentication refusal. Its isolated authentication fixture does not establish live membership acceptance.
 - api/test/finance-native-policy-db.test.ts: actual policy SQL reads for the matrix, selected-team/foreign scope isolation, independent grants, owner/admin binding equivalence and conditional/deny outcomes. It requires an exclusive migrated database whose name includes clients_finance; a skip is unverified. The fixture stores stable UOA references only and does not claim native financial admission.
 - admin/test/finance-native-policy.test.ts: render-free exact choices, scope construction, invalid pairs, caller override rejection and seven-locale policy labels.
-- admin/test/finance-native-policy-ui.test.tsx: local-only real PolicyPage/Create rule dialog, all fourteen POST pairs, translated options/list, invalid-action reset, denied submission/retry, owner/admin management parity, member refusal and retired-team mutation fencing. The ordinary admin unit selector excludes this rendering file; it must never run in CI.
+- admin/test/finance-native-policy-ui.test.tsx: local-only real PolicyPage/Create rule dialog, all supported POST pairs, translated options/list, invalid-action reset, denied submission/retry, owner/admin management parity, member refusal and retired-team mutation fencing. The ordinary admin unit selector excludes this rendering file.
 
 The parent owns these proposed focused scripts and Turbo/catalog registration; this worker does not modify root/package/Turbo wiring:
 

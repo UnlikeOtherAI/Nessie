@@ -44,6 +44,7 @@
       "Kaydedilmiş bir makbuzu düzeltmek için önce işlemindeki banka ekstresi eşleşmesini kaldırın. Makbuzu açın, <strong>Makbuzu geçersiz kıl</strong> seçeneğini seçin ve neden ile düzeltme tarihini girin. Özgün kayıt ve düzeltme, <strong>Makbuz geçmişi</strong> içinde kalır."
     ],
     "after": [
+      "Bir yönetici makbuz ekleyip düzenleme, gider kaydetme ve makbuz iptal etme yetkilerini ayrı ayrı verebilir. Finans bir kopyayı yeniden açmayı önerirse sizin yüklediğiniz makbuz açılır.",
       "Kaydedilmemiş bir makbuzu kalemlerine ayırmak için <strong>Kalemler</strong> bölümünü açın ve <strong>Makbuz kalemi ekle</strong> ya da <strong>Kalemleri düzenle</strong> seçeneğini seçin. Makbuzu kaydetmeden veya bağlamadan önce kalemlerin toplamının kaydedilmiş makbuz tutarına eşit olduğunu kontrol edin. Aynı dosya zaten saklanmışsa, özgün dosyayı açmak ve ayrıntılarını kontrol etmek için <strong>Saklanan makbuzu aç</strong> seçeneğini seçin."
     ]
   },

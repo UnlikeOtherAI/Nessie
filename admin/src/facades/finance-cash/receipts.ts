@@ -99,10 +99,13 @@ export function cashReceiptLineModel(
 
 export type ReceiptAction = 'editReceipt' | 'postReceipt' | 'voidReceipt'
 export function cashReceiptActions(receipt: FinanceCashReceiptDetail): ReceiptAction[] {
-  if (receipt.payableBill || !receipt.write || receipt.status === 'voided') return []
-  if (receipt.status === 'unposted') return cashReceiptLinesAgree(receipt)
-    ? ['postReceipt', 'editReceipt', 'voidReceipt'] : ['editReceipt', 'voidReceipt']
-  return receipt.movement?.existing || receipt.movement?.matched ? [] : ['voidReceipt']
+  if (receipt.payableBill || receipt.status === 'voided') return []
+  if (receipt.status === 'unposted') return [
+    ...(receipt.post && cashReceiptLinesAgree(receipt) ? ['postReceipt' as const] : []),
+    ...(receipt.write ? ['editReceipt' as const] : []),
+    ...(receipt.void ? ['voidReceipt' as const] : []),
+  ]
+  return receipt.void && !receipt.movement?.existing && !receipt.movement?.matched ? ['voidReceipt'] : []
 }
 
 export function cashReceiptFacts(record: FinanceCashReceiptSnapshot, locale: string, t: CashText): FinanceFact[] {
@@ -116,13 +119,17 @@ export function cashReceiptFacts(record: FinanceCashReceiptSnapshot, locale: str
   ]
 }
 
-export function cashReceiptHistory(receipt: FinanceCashReceiptDetail, locale: string, t: CashText): FinanceFactGroup[] {
+export function cashReceiptHistory(receipt: FinanceCashReceiptDetail, locale: string, t: CashText,
+  actorLabel: string, unknownActor: string): FinanceFactGroup[] {
   const time = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' })
   return receipt.history.map(event => ({
     id: String(event.revision),
     title: t('cash.receiptHistory.' + event.kind),
     facts: [
       { label: t('cash.receiptHistory.recordedAt'), value: time.format(new Date(event.recordedAt)) },
+      ...(event.actorId === undefined ? [] : [{
+        label: actorLabel, value: event.actorName ?? event.actorId ?? unknownActor,
+      }]),
       ...(event.kind === 'matched' || event.kind === 'detached' ? [{ label: t('cash.entry'),
         value: [event.movement.title, event.movement.account, event.movement.date].join(' · ') }] : []),
       ...(event.kind === 'voided' || event.kind === 'detached' ? [{ label: t('cash.reason'), value: event.reason }] : []),

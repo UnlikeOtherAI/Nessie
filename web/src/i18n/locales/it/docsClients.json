@@ -44,6 +44,7 @@
       "Per correggere un giustificativo già registrato, rimuovi prima dal relativo movimento eventuali abbinamenti con l'estratto conto. Apri il giustificativo, scegli <strong>Annulla ricevuta</strong> e indica motivo e data della correzione. L'originale e la correzione restano in <strong>Cronologia della ricevuta</strong>."
     ],
     "after": [
+      "Un amministratore può assegnare permessi distinti per aggiungere e modificare le ricevute, registrare le spese o annullare le ricevute. Se Finanze propone di riaprire un duplicato, apre la ricevuta che hai caricato tu.",
       "Per suddividere in voci una ricevuta non registrata, apri <strong>Voci della ricevuta</strong> e scegli <strong>Aggiungi voce</strong> oppure <strong>Modifica voci</strong>. Verifica che la somma delle voci corrisponda all'importo salvato della ricevuta prima di registrarla o collegarla. Se lo stesso file è già stato conservato, scegli <strong>Apri la ricevuta conservata</strong> per aprire l'originale e controllarne i dettagli."
     ]
   },

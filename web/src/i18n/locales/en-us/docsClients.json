@@ -44,6 +44,7 @@
       "To correct a posted receipt, remove any bank statement match from its transaction first. Open the receipt, choose <strong>Void receipt</strong> and give a reason and correction date. The original and the correction stay in <strong>Receipt history</strong>."
     ],
     "after": [
+      "An administrator can give people separate access to add and edit receipts, record expenses, or void receipts. When Finance offers to reopen a duplicate, it opens the receipt you uploaded.",
       "To itemize an unposted receipt, open <strong>Line items</strong> and choose <strong>Add receipt line</strong> or <strong>Edit lines</strong>. Check that the lines add up to the saved receipt amount before you record or link it. If the same file was already kept, choose <strong>Open kept receipt</strong> to open the original and check its details."
     ]
   },

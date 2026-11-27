@@ -44,6 +44,7 @@
       "Kantud kviitungi parandamiseks eemaldage esmalt selle tehingu pangaväljavõtte seos. Avage kviitung, valige <strong>Tühista kviitung</strong> ja märkige põhjus ning parandamise kuupäev. Algne kviitung ja parandus jäävad jaotisse <strong>Kviitungite ajalugu</strong>."
     ],
     "after": [
+      "Administraator saab anda eraldi õigused kviitungite lisamiseks ja muutmiseks, kulude kirjendamiseks ning kviitungite tühistamiseks. Kui Finantsid pakub duplikaadi uuesti avamist, avatakse sinu üles laaditud kviitung.",
       "Kandmata kviitungi kirjete lahtiselt esitamiseks avage <strong>Rearead</strong> ja valige <strong>Lisa kulukviitungi rida</strong> või <strong>Muuda ridu</strong>. Enne kande tegemist või sidumist kontrollige, et ridade summa vastaks salvestatud kviitungi summale. Kui sama fail on juba säilitatud, valige <strong>Ava säilitatud kviitung</strong>, et avada originaal ja kontrollida selle andmeid."
     ]
   },

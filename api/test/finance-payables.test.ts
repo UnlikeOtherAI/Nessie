@@ -27,7 +27,7 @@ test('supplier bills retain their originals and settle once against selected-tea
     const actorForTeam = async () => {
       const team = await db.team.create({ data: { projectId: project.id } })
       await db.teamMember.create({ data: { teamId: team.id, userId: user.id } })
-      for (const action of ['view', 'create', 'link'] as const) {
+      for (const action of ['view', 'create', 'edit', 'link'] as const) {
         await createPolicyRule(db, { organizationId: org.id, scope: 'team', scopeId: team.id, action,
           resourceType: 'finance_cash', effect: 'allow', createdBy: user.id,
           bindings: [{ actorType: 'user', actorId: user.id }] })
@@ -75,7 +75,7 @@ test('supplier bills retain their originals and settle once against selected-tea
     await assert.rejects(cash({ action: 'postReceipt', receiptId, expectedRevision: 1, accountId, date }), { code: 'conflict' })
     const scope = { organizationId: org.id, teamId: actor.tenant.teamId! }
     assert.deepEqual(Buffer.from((await readCashReceiptOriginal(db, scope, receiptId)).original), original)
-    assert.deepEqual((await readCashReceipt(db, scope, receiptId, 1, true)).payableBill, { id: billId, supplierId })
+    assert.deepEqual((await readCashReceipt(db, scope, receiptId, 1, { write: true })).payableBill, { id: billId, supplierId })
     const receipts = await readFinanceCash(db, actor, FinanceCashQuerySchema.parse({ area: 'receipts' }))
     assert.deepEqual(receipts.rows.find(row => row.id === receiptId)?.payableBill, { id: billId, supplierId })
     const read = () => readFinancePayables(db, actor, { supplierId, billId, page: 1 })

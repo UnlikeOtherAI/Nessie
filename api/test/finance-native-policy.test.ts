@@ -10,6 +10,7 @@ const matrix = {
   finance_issuer: ['view', 'admin'], finance_invoice: ['view', 'create', 'assign', 'edit'],
   finance_credit: ['view', 'create'], finance_settlement: ['view', 'create', 'link', 'revoke'],
   finance_forecast: ['view', 'create'],
+  finance_cash: ['view', 'create', 'edit', 'link', 'revoke'],
 } as const
 const resources = Object.keys(matrix) as Array<keyof typeof matrix>
 const expected = resources.flatMap(resourceType =>
@@ -40,14 +41,14 @@ const fixture = (rows: Row[] = []) => {
 const nativeDecisions = async (prisma: PrismaClient, selected = actor) =>
   (await getEffectivePolicy(prisma, selected, resources)).decisions
 
-test('effective discovery includes exactly fourteen supported native pairs with no default grants or role bypass', async () => {
+test('effective discovery includes exactly the native pairs with no default grants or role bypass', async () => {
   const f = fixture()
   const all = await getEffectivePolicy(f.prisma, actor)
   assert.deepEqual(all.decisions.filter(d => resources.includes(d.resourceType as keyof typeof matrix))
     .map(({ resourceType, action }) => ({ resourceType, action })), expected)
   for (const role of ['owner', 'admin', 'member']) {
     const decisions = await nativeDecisions(f.prisma, { ...actor, actor: { ...actor.actor, roles: [role] } })
-    assert.equal(decisions.length, 14)
+    assert.equal(decisions.length, 19)
     for (const d of decisions) assert.deepEqual(d.decision,
       { allowed: false, reasonCode: 'NO_MATCHING_ALLOW', policySource: 'none' })
   }
@@ -112,7 +113,8 @@ test('missing team, invalid pairs and empty filters never produce a native allow
     { resourceType: 'finance_settlement', action: 'edit' }]
   assert.ok((await checkPolicyBatch(f.prisma, actor, invalid)).every(d => !d.allowed))
   assert.equal(f.queries.length, 0)
-  assert.deepEqual((await getEffectivePolicy(f.prisma, actor, resources, ['link'])).decisions.map(d => d.action), ['link'])
+  assert.deepEqual((await getEffectivePolicy(f.prisma, actor, resources, ['link'])).decisions
+    .map(d => d.resourceType), ['finance_settlement', 'finance_cash'])
 })
 
 test('ordinary resource and existing draft/books discovery retain their previous scope and action set', async () => {

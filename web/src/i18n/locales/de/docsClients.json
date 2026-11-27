@@ -44,6 +44,7 @@
       "Um einen verbuchten Beleg zu korrigieren, heben Sie zuerst jede Zuordnung zum Kontoauszug für die zugehörige Transaktion auf. Öffnen Sie den Beleg, wählen Sie <strong>Beleg stornieren</strong> und geben Sie einen Grund und das Korrekturdatum an. Das Original und die Korrektur bleiben im <strong>Belegverlauf</strong> erhalten."
     ],
     "after": [
+      "Die Administration kann getrennte Berechtigungen zum Hinzufügen und Bearbeiten von Belegen, zum Erfassen von Ausgaben und zum Stornieren von Belegen vergeben. Wenn Finanzen anbietet, einen doppelten Beleg erneut zu öffnen, öffnet sich der von Ihnen hochgeladene Beleg.",
       "Um einen nicht verbuchten Beleg aufzugliedern, öffnen Sie <strong>Positionen</strong> und wählen Sie <strong>Belegposition hinzufügen</strong> oder <strong>Positionen bearbeiten</strong>. Prüfen Sie, ob die Positionen den gespeicherten Belegbetrag ergeben, bevor Sie den Beleg erfassen oder verknüpfen. Wenn dieselbe Datei bereits aufbewahrt wurde, wählen Sie <strong>Beibehaltenen Beleg öffnen</strong>, um das Original zu öffnen und dessen Angaben zu prüfen."
     ]
   },

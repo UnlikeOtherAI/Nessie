@@ -44,6 +44,7 @@
       "Për të korrigjuar një dëftesë të kontabilizuar, hiqni fillimisht çdo përputhje me pasqyrën bankare nga transaksioni i saj. Hapni dëftesën, zgjidhni <strong>Anulo dëftesën</strong> dhe jepni një arsye dhe datën e korrigjimit. Origjinali dhe korrigjimi mbeten në <strong>Historiku i dëftesave</strong>."
     ],
     "after": [
+      "Administratori mund të japë leje të veçanta për shtimin dhe ndryshimin e faturave, regjistrimin e shpenzimeve dhe anulimin e faturave. Nëse Financa ofron të rihapë një dublikatë, hap faturën që keni ngarkuar ju.",
       "Për të detajuar një dëftesë të pakontabilizuar, hapni <strong>Rreshtat e artikujve</strong> dhe zgjidhni <strong>Shto rresht dëftese</strong> ose <strong>Ndrysho rreshtat</strong>. Kontrolloni që rreshtat të mbledhin shumën e ruajtur të dëftesës përpara se ta regjistroni ose lidhni. Nëse e njëjta skedë ishte ruajtur më parë, zgjidhni <strong>Hap dëftesën e ruajtur</strong> për të hapur origjinalin dhe për të kontrolluar detajet e tij."
     ]
   },
