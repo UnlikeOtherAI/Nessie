@@ -2,16 +2,16 @@
   "purpose": {
     "title": "K čemu projekty slouží",
     "text": [
-      "Projekt drží jednu část práce od začátku do konce: své nástěnky a úkoly, své dokumenty, své konverzace a své dashboardy. Lidé a agenti v něm pracují vedle sebe a každý, kdo ho otevře, vidí stejný obrázek o tom, co je hotovo, co je opožděné a kdo co drží."
+      "Projekt sdružuje panely, tikety, dokumenty, konverzace a dashboardy pro jednu pracovní oblast."
     ]
   },
   "where": {
     "title": "Kde je najdete",
     "items": [
       "<strong>Projekty</strong> v hlavní navigaci vypisují projekty vašeho týmu. Rozbalte jeden a dostanete se k jeho <strong>Přehledu</strong>, <strong>Nástěnkám</strong>, <strong>Dokumentům</strong>, <strong>Dashboardům</strong> a <strong>Nastavení</strong>.",
-      "<strong>Procházet všechny projekty</strong> pod seznamem ukáže každý projekt ve vaší organizaci, včetně těch, do kterých nepatříte.",
+      "<strong>Procházet všechny projekty</strong> pod seznamem zobrazí projekty v aktuálním týmu včetně veřejných projektů, ke kterým jste se nepřipojili.",
       "<strong>Nový projekt</strong> pod seznamem a <strong>Vytvořit nové</strong> → <strong>Projekt</strong> založí nový.",
-      "V telefonu klepnutí na projekt otevře jeho nástěnku; ostatní sekce jsou ve stejném seznamu."
+      "Na telefonu použijte rozbalený projekt v části <strong>Projekty</strong> a vyberte jeho sekci."
     ]
   },
   "before": {
@@ -36,8 +36,7 @@
   "overview": {
     "title": "Přehled",
     "text": [
-      "<strong>Přehled</strong> je titulní stránka projektu. Jeho dlaždice otevírají <strong>Nástěnky</strong>, <strong>Dokumenty</strong>, <strong>Dashboardy</strong>, <strong>Kanály</strong>, <strong>Lidi</strong> a <strong>Nastavení</strong>, každá s krátkým počtem: otevřené úkoly, kdy se naposledy změnily dokumenty, kolik je kanálů a lidí.",
-      "Pod dlaždicemi <strong>Vaše práce</strong> vypisuje otevřené úkoly přiřazené vám, s počítadly pro <strong>Po termínu</strong>, <strong>Naléhavé</strong>, <strong>Selhalo</strong> a <strong>Čeká na schválení</strong>. <strong>Poslední dokumenty</strong> vypisují to, co bylo naposledy napsáno nebo změněno."
+      "<strong>Přehled</strong> je úvodní stránkou projektu. Jeho dlaždice otevírají <strong>Panely</strong>, <strong>Dokumenty</strong>, <strong>Dashboardy</strong>, <strong>Kanály</strong>, <strong>Lidi</strong> a <strong>Nastavení</strong>."
     ]
   },
   "people": {
@@ -60,8 +59,8 @@
   "visibility": {
     "title": "Veřejný, nebo chráněný",
     "items": [
-      "<strong>Veřejný</strong>: kdokoli v organizaci může projekt najít a otevřít.",
-      "<strong>Chráněný</strong>: otevřít ho mohou jen členové a správci. Ostatní ho vidí se zámkem v <strong>Procházet všechny projekty</strong>, s jeho názvem, popisem a členy, takže vědí, koho se zeptat."
+      "<strong>Veřejné</strong> poskytuje lidem v aktuálním týmu přístup k projektu podle oprávnění k jeho obsahu.",
+      "<strong>Chráněné</strong> poskytuje přístup členům projektu a vlastníkům či administrátorům organizace v aktuálním týmu. Pokud jste se nepřipojili, použijte <strong>Hledat</strong> a vyhledejte projekt podle názvu. Výsledek může ukázat název, popis a členy, abyste věděli, koho se zeptat."
     ],
     "after": [
       "Změníte to v <strong>Nastavení</strong> → <strong>Obecné</strong> → <strong>Viditelnost</strong>. Stránka řekne, co změna znamená, hned jak ji uděláte."
@@ -77,7 +76,7 @@
   "docs": {
     "title": "Dokumenty, konverzace a dashboardy",
     "items": [
-      "<strong>Dokumenty</strong> jsou vlastní prostor projektu pro dokumenty: poznámky, spreadsheety, soubory a složky. Kdokoli, kdo může projekt otevřít, je může číst a agenti pracující na úkolech projektu je mohou používat.",
+      "Volbou <strong>Dokumenty</strong> pod projektem v postranním panelu nebo z jeho dlaždice <strong>Přehled</strong> procházejte poznámky, tabulky, soubory a složky. Viz <documents>Dokumenty</documents>, kde najdete práci s nimi.",
       "<strong>Kanály</strong> v přehledu otevřou nejrušnější konverzaci projektu. Chcete-li přidat další, přejděte na <strong>Kanály</strong> v hlavní navigaci, otevřete nabídku na řádku projektu a zvolte <strong>Přidat kanál do projektu</strong>.",
       "<strong>Dashboardy</strong> ukazují živá čísla ze služeb, které projekt připojuje. Spusťte jeden z <strong>Prázdného dashboardu</strong>, nebo popište, co chcete, přes <strong>Zeptat se Dashboard Designeru</strong>; viz <dashboards>Dashboardy</dashboards>."
     ]
@@ -85,7 +84,7 @@
   "general": {
     "title": "Název, popis a obrázek",
     "text": [
-      "<strong>Nastavení</strong> → <strong>Obecné</strong> obsahuje <strong>Název</strong> projektu, <strong>Popis</strong> a <strong>Obrázek projektu</strong>: emotikonu nebo nahranou fotku. Změny se ukládají, jakmile je uděláte. Každý v organizaci může číst název, popis a členy, i u chráněného projektu."
+      "V části <strong>Nastavení</strong> → <strong>Obecné</strong> změňte <strong>Název</strong>, <strong>Popis</strong> nebo <strong>Obrázek projektu</strong>. Vyberte emoji nebo nahrajte obrázek. Změny se ukládají průběžně."
     ]
   },
   "shortcut": {
@@ -95,7 +94,8 @@
       "Zapněte <strong>Přidat do postranního panelu / lišty záložek</strong>."
     ],
     "after": [
-      "Projekt má teď vlastní místo ve vašem postranním panelu, nebo v liště záložek na telefonu, s obrázkem. Zkratka je jen vaše: nemění navigaci nikoho jiného a k jejímu přidání nepotřebujete možnost projekt upravovat. Projekt, který je archivovaný nebo který už nemůžete otevřít, z ní zmizí."
+      "Projekt dostane vlastní položku v postranním panelu nebo na liště karet telefonu. Vypnutím přepínače ji odeberete nebo ji přeuspořádáte v <strong>Vzhled</strong> → <strong>Sekce</strong>. Pokud je lišta karet telefonu plná, zkontrolujte <strong>Další</strong>.",
+      "Vlastní zkratku si může nastavit každý, kdo projekt může otevřít. Archivovaný projekt nebo projekt, ke kterému ztratíte přístup, z navigace zmizí."
     ]
   },
   "archive": {
@@ -151,5 +151,13 @@
       "alt": "Dialog nazvaný Archivovat Spring menu launch? vysvětlující, že vše lze stále procházet, ale nikdo to nemůže upravovat, s tlačítky Zrušit a Archivovat projekt.",
       "caption": "Archivace ponechá vše čitelné."
     }
+  },
+  "activity": {
+    "title": "Najděte nedávnou práci a dokumenty",
+    "items": [
+      "Otevřete <strong>Přehled</strong> a pod dlaždicemi najděte <strong>Vaše práce</strong>. Zobrazují se otevřené tikety přiřazené vám. Pokud žádné nemáte, seznam ukáže případné tikety <strong>Úkoly</strong> a potom <strong>Otevřenou práci</strong>.",
+      "Vyberte tiket a otevřete ho na vlastním panelu. Zbývající práci zobrazíte pomocí názvů panelů nad seznamem. Počty <strong>Po termínu</strong>, <strong>Urgentní</strong>, <strong>Selhané</strong> a <strong>Čeká na schválení</strong> označují práci, která vyžaduje pozornost.",
+      "<strong>Nejnovější dokumenty</strong> zobrazují naposledy změněné dokumenty. Jeden otevřete výběrem, nebo zvolte <strong>Dokumenty</strong> a procházejte složky projektu."
+    ]
   }
 }

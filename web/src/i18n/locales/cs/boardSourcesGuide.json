@@ -59,7 +59,16 @@
   "linear": {
     "title": "Týmy v Linearu napříč několika nástěnkami",
     "text": [
-      "Připojení Linearu může importovat celý tým nebo vybrané projekty Linearu a každý projekt poslat na vlastní nástěnku, v tomto projektu nebo v jiném. Nastavit to může jen osoba, která připojila účet Linear. Na těchto nástěnkách spravuje sloupce Linear: jejich názvy, pořadí a nové stavy následují Linear a přesuny používají přesný stav z Linearu."
+      "Pokud jste připojili účet Linear, otevřete <strong>Připojené zdroje</strong>, vyberte uložený zdroj Linear a najděte <strong>Panely Linear</strong>. Nastavení používá účet, který je už připojený."
+    ],
+    "steps": [
+      "V části <strong>Co importovat</strong> zvolte <strong>Celý tým Linear</strong> nebo <strong>Vybrané projekty Linear</strong>. U vybraných projektů zaškrtněte projekty Linear, které chcete importovat.",
+      "Vyberte projekt Nessie a panel pro každou trasu. Zvolte vhodný existující panel nebo <strong>Vytvořit samostatný panel</strong>.",
+      "Nastavte cíle pro <strong>Obecné</strong> a <strong>Vše</strong>. Při importu celého týmu obsahuje <strong>Obecné</strong> požadavky bez aktivní projektové trasy. <strong>Vše</strong> zobrazuje požadavky, ke kterým má čtenář přístup napříč směrovanými panely.",
+      "Zvolte <strong>Vytvořit panely Linear</strong>. Když se k tomuto nastavení vrátíte, změny uložených tras se ukládají průběžně."
+    ],
+    "after": [
+      "Linear určuje názvy a pořadí sloupců. Chcete-li tiket přesunout, přetáhněte ho nebo použijte pole <strong>Sloupec</strong>. Vyberte aktuální stav z pracovního postupu Linear daného tiketu."
     ]
   },
   "remove": {
@@ -103,6 +112,20 @@
       "Pravidlo můžete nastavit i sami: <strong>Admin</strong> → <strong>Automatizace</strong> → <strong>Nový spouštěč</strong>. Zvolte agenta, <strong>Událost</strong> a pak <strong>Nový problém na GitHubu</strong>.",
       "Počítají se jen problémy vytvořené poté, co bylo pravidlo nainstalováno. Import starších problémů, komentářů, úprav a opakovaných doručení webhooků nespustí další třídění. Každý příchozí problém dostane vlastní konverzaci ve zvoleném kanálu.",
       "Agent může porovnávat úkoly projektu a měnit štítky, prioritu, komentáře a stav uzavření příchozího problému. Štítky, komentáře a uzavření se zapisují zpět do GitHubu. Priorita zůstává v Nessie. Třídění agentovi nedává přístup k počítači ani nespouští implementační práci."
+    ]
+  },
+  "githubWorkflow": {
+    "title": "Přesouvejte požadavky GitHubu v panelu repozitáře",
+    "text": [
+      "Panel určený jednomu repozitáři GitHubu začíná stavy <strong>Otevřené</strong>, <strong>Probíhá</strong> a <strong>Uzavřené</strong>. Pokud panel už obsahuje místní tikety nebo jiné zdroje, zachová si své rozložení."
+    ],
+    "items": [
+      "Přesuňte požadavek do <strong>Probíhá</strong> a přidejte mu v GitHubu štítek <code>in-progress</code>.",
+      "Přesuňte ho do <strong>Otevřené</strong>, čímž štítek odstraníte a znovu otevřete požadavek, pokud byl uzavřený.",
+      "Přesuňte ho do <strong>Uzavřené</strong>, čímž štítek odstraníte a požadavek v GitHubu uzavřete."
+    ],
+    "after": [
+      "Tyto přesuny vyžadují <strong>Čtení a zápis</strong>. Když někdo požadavek v GitHubu uzavře, zobrazí se v <strong>Uzavřené</strong> bez ohledu na způsob uzavření nebo na to, zda stále má štítek průběhu."
     ]
   }
 }

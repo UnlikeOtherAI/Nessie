@@ -61,7 +61,7 @@
       "Krátký dokument, který říká, co prodáváte a co smíte tvrdit: produkty, co dělají a co neslibovat. Zprávy agenta nesmí říkat nic, co v něm není.",
       "CRM vašeho týmu. Viz <crm>Kontakty a CRM</crm>.",
       "E-mailový kanál nebo telefonní číslo v Klientech, ze kterých zprávy odejdou. Viz <channels>Zákaznické kanály</channels>.",
-      "Vlastníka nebo správce organizace, kterému předáte nástroje, které mohou udělit jen oni."
+      "Někdo, kdo může ve vybraném týmu vytvářet agenty, správce kanálu, který agenta přidá, a vlastník či administrátor pro případné omezené nástroje."
     ]
   },
   "hire": {
@@ -71,11 +71,11 @@
     ],
     "steps": [
       "Otevřete <strong>Admin</strong> › <strong>Agent Store</strong> a v části <strong>Od Nessie</strong> stiskněte <strong>Najmout</strong> na kartě <strong>Obchodní ředitel</strong>.",
-      "Na jeho stránce projděte <strong>Začínáme</strong>: přidejte ho do konverzace projektu, dejte mu roli v kanálu v Klientech, povolte mu průzkum a čtení záznamů klientů. Každý řádek otevře místo, kde se to nastavuje.",
+      "Na jeho stránce projděte <strong>Začínáme</strong>. Přidejte ho do konverzace projektu, přidělte mu roli v kanálu Klienti a povolte výzkum a přístup k záznamům klientů. Některé řádky mají přepínač, jiné otevřou příslušné nastavení nebo uvedou, kdo může pomoci.",
       "Pak mu dejte seznam v Dokumentech a úkol, jako v krocích níže."
     ],
     "after": [
-      "Dokud Nessie nezveřejní obchodní metodu, karta říká, že Obchodní ředitel zatím není k dispozici, a nelze ho najmout. Více o najímání a o každém řádku: <hire>Najměte agenta od Nessie</hire>."
+      "Pokud karta uvádí, že Obchodní ředitel není dostupný, vytvořte sdíleného agenta podle další části. Požadavky na najmutí najdete v <hire>Najměte agenta poskytovaného Nessie</hire>."
     ]
   },
   "create": {
@@ -166,12 +166,22 @@
     ],
     "after": [
       "Špatná slova? <strong>Poslat zpět agentovi…</strong> s poznámkou. Agent ji přečte pomocí <strong>Read The Outbox</strong> a vrátí přepis označený <strong>Přepsáno</strong>.",
-      "Špatné důkazy, například špatný řádek nebo špatná firma? Přepis mění jen předmět, text a důvod, ne důkazy. Stiskněte <strong>Přeskočit</strong>, řekněte agentovi, co bylo špatně, a požádejte ho, aby připravil náhradu jako nový požadavek, a ve svém důvodu uvedl, kterou zprávu nahrazuje. Starý požadavek už tu adresu drží a nepřijme ji podruhé. Přeskočená zpráva zůstane pod <strong>Přeskočené</strong>; je odložena, ne smazána."
+      "Je důkaz nesprávný, například nesprávný řádek nebo firma? Přepsáním změníte předmět, text i důvod. Chcete-li důkaz nahradit, stiskněte <strong>Přeskočit</strong> a požádejte agenta o náhradu v novém požadavku. Požádejte ho, aby ve zdůvodnění uvedl starou zprávu. Starý požadavek už tuto adresu obsahuje a starý koncept zůstane pod <strong>Přeskočeno</strong>.",
+      "Když zákazník odpoví, otevřete jeho konverzaci v <strong>Klientech</strong> a <followUp>připravte následnou odpověď v Outboxu</followUp>."
     ],
     "figure": {
       "alt": "Fronta K odeslání: připravené e-maily ke kontrole vlevo, jeden otevřený vpravo, nejdřív e-mail, pak důvod, proč agent vybral tu osobu, co zjistil a jeho důkazy.",
       "caption": "Každá připravená zpráva ukazuje důvody a důkazy agenta. Přeskočit, Poslat zpět agentovi…, Naplánovat… a Odeslat e-mail jsou vše rozhodnutí člověka."
     }
+  },
+  "recovery": {
+    "title": "Když agent nemůže dokončit práci",
+    "items": [
+      "Pokud agent nemůže otevřít tabulku, ověřte, že jste vybrali správný tým a jeho složku sdíleli v části <strong>Agenti s přístupem</strong>. Na stránce agenta otevřete <strong>Pokročilé</strong> → <strong>Přístup</strong> a zkontrolujte, že jsou povolené <strong>Znalostní báze</strong> a <strong>Tabulky</strong>. Potom zkuste znovu jeden řádek.",
+      "Pokud <strong>Začínáme</strong> uvádí, že roli kanálu je potřeba obnovit, požádejte správce kanálu o její obnovení. Pokud agent může číst záznamy klientů, ale nemůže uložit svá zjištění, zkontrolujte nástroje CRM pro vytváření a aktualizaci záznamů i přístup žádající osoby.",
+      "Pokud je e-mail připravený, ale <strong>Odeslat e-mail</strong> není dostupné, požádejte někoho, kdo může v kanálu odpovídat, aby ho zkontroloval. U e-mailového kanálu <strong>Jen čtení</strong> před dalším pokusem povolte odesílání.",
+      "Po částečném spuštění před restartem zkontrolujte uložené záznamy CRM a Outbox. Řekněte agentovi, které řádky ještě chybí, a pro tyto řádky znovu použijte původní požadavek, pokud je stále dostupný."
+    ]
   },
   "learn": {
     "title": "Opravte ho jednou a uchovejte poučení",
@@ -239,7 +249,6 @@
     "title": "Dobré vědět",
     "items": [
       "Příprava neodesílá nic. K odeslání může číst každý v týmu, ale zprávy z něj může odeslat jen osoba, která na tom kanálu může odpovídat.",
-      "<strong>Zkontrolovat přístup</strong> na záložce <strong>Přístup</strong> agenta srozumitelně říká, čeho může dosáhnout a proč.",
       "Výzkum agenta běží na jeho modelu a čerpá kredity vašeho týmu, pokud jeho model neběží na vašem počítači: viz <localModels>Modely AI na vašich vlastních počítačích</localModels>.",
       "Zprávy ve frontě K odeslání jsou určeny vždy jedné osobě. Chcete-li poslat stejnou zprávu celému seznamu, použijte dávku oslovení: viz <outreach>Oslovování a fronta K odeslání</outreach>.",
       "Agent čte K odeslání svých kanálů ve všech seznamech, včetně toho, co bylo odesláno, zda to dorazilo a zda zákazník odpověděl. Jeho plánovaná práce může číst i Klienty, takže týdenní kontrola nepotřebuje nikoho u toho. Záznamy klientů se v plánované práci čtou jako osoba, která plán vytvořila.",

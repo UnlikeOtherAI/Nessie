@@ -33,12 +33,22 @@
         "Otevřete <strong>Tabulky</strong> v Dokumentech a stiskněte <strong>Importovat</strong>, nebo použijte <strong>Udělat z toho tabulku</strong> u souboru v Dokumentech.",
         "Pod <strong>Kde je seznam?</strong> zvolte <strong>Nahrát soubor</strong> u souboru CSV nebo Excel, nebo <strong>Vybrat z Dokumentů</strong>. U souboru Excel s více listy vyberte jeden pod <strong>Který list?</strong>.",
         "Pod <strong>Zkontrolujte sloupce</strong> projděte každý sloupec: zda ho zahrnout, jeho název a typ, se třemi ukázkovými hodnotami. Nessie navrhne typ podle hodnot a řekne proč, například „Všechny hodnoty jsou data, takže lze řadit podle data.“ Co je špatně, změňte. U širokých souborů pomohou <strong>Zahrnout vše</strong>, <strong>Nezahrnout nic</strong> a <strong>Najít sloupec</strong>. Pokud soubor nemá řádek s názvy sloupců, vypněte <strong>První řádek obsahuje názvy sloupců</strong>. První řádek se pak naimportuje jako řádek a sloupce se jmenují Sloupec 1, Sloupec 2 a tak dále, dokud je nepřejmenujete.",
-        "Zadejte <strong>Název tabulky</strong>, zvolte, kdo ji může vidět a měnit, a stiskněte <strong>Importovat</strong>.",
+        "Zadejte <strong>Název tabulky</strong>, zvolte, kdo ji může zobrazit a měnit, a stiskněte tlačítko <strong>Importovat</strong> s uvedeným počtem řádků. Před importem z omezeného dokumentu zkontrolujte publikum tabulky.",
         "Během importu můžete stránku opustit. Pokud ztratíte přístup k týmu, import se zastaví. Již importované řádky v tabulce zůstanou."
       ],
       "after": [
-        "Po dokončení Nessie napíše, kolik řádků bylo naimportováno. Řádky s hodnotou, která se do sloupce nevešla, se přeskočí: <strong>Zobrazit proč</strong> vypíše každý z nich s důvodem a <strong>Stáhnout vynechané řádky</strong> vám je dá jako soubor k opravě.",
-        "Řádky do existující tabulky přidáte tak, že ji otevřete a v nabídce <strong>Další</strong> zvolíte <strong>Importovat řádky</strong>. Každý sloupec souboru se spáruje se sloupcem tabulky, nebo se nastaví na <strong>Neimportovat</strong> nebo <strong>Nový sloupec</strong>."
+        "Po dokončení importu zkontrolujte, kolik řádků se importovalo nebo přeskočilo, a potom zvolte <strong>Otevřít tabulku</strong>."
+      ]
+    },
+    "retryImport": {
+      "title": "Opravte a zopakujte přeskočené řádky",
+      "steps": [
+        "Ve výsledku importu zvolte <strong>Zobrazit proč</strong> a zkontrolujte, které hodnoty se nevešly do sloupců. <strong>Stáhnout přeskočené řádky</strong> vám poskytne nahlášené chyby jako CSV.",
+        "Opravte přeskočené záznamy ve zdroji. Uložte soubor obsahující jen tyto záznamy a záhlaví sloupců. Již importované řádky zůstanou v tabulce.",
+        "Otevřete tabulku a zvolte <strong>Další</strong> → <strong>Importovat řádky</strong>. Zkontrolujte, do kterého sloupce tabulky se každý zdrojový sloupec vloží. Volbou <strong>Neimportovat</strong> sloupec vynecháte nebo volbou <strong>Nový sloupec</strong> jeden přidáte."
+      ],
+      "after": [
+        "Pokud výsledek zobrazuje jen první přeskočené řádky, před opakováním použijte původní soubor a zkontrolujte další chyby."
       ]
     },
     "edit": {

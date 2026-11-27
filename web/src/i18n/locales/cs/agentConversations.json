@@ -27,7 +27,7 @@
     "steps": [
       "Otevřete agenta z menu, nebo stiskněte <strong>Otevřít konverzaci</strong> na jeho stránce.",
       "Stránka úvodu agenta má pole pro zprávu. Napište do něj, co potřebujete, jako byste psali kolegovi, a přiložte soubory, pokud pomohou. Na počítači můžete začít psát hned, jak se stránka otevře; na telefonu je pole dole na obrazovce. V Safari na iPhonu klepněte na pole pro zprávu. Otevře se klávesnice a přiblížení stránky se nezmění.",
-      "Odešlete ji. To zahájí novou konverzaci s vaší zprávou jako prvním příspěvkem a otevře ji. Každá konverzace si drží vlastní kontext, takže nové téma je nejlepší začít takto.",
+      "Odešlete zprávu a začněte konverzaci. Když změníte téma, začněte novou. Chcete-li pokračovat ve stejném kontextu, znovu otevřete dřívější konverzaci a uveďte zprávu nebo soubor, který má agent použít.",
       "Nebo stiskněte otázku pod <strong>Zkuste se zeptat</strong> a pošlete ji jako první zprávu. Dokud s agentem nemluvíte, nabízí jednu otázku; potom tři z vašich nedávných konverzací s ním.",
       "Chcete-li pokračovat v dřívějším tématu, vyberte jeho konverzaci ze seznamu. <strong>Nová konverzace</strong> v tomto seznamu otevře prázdnou.",
       "Agent odpovídá v konverzaci. Jeho stav se zobrazuje v seznamu vedle každé konverzace."
@@ -70,20 +70,13 @@
       "Zprávy z webhooku nesou štítek <strong>webhook</strong>, nikoho nezmiňují a nespouštějí žádného agenta. Agent, kterého se na takovou zprávu zeptáte, ji čte jako informaci z nástroje, nikdy jako pokyn."
     ]
   },
-  "direct": {
-    "title": "Pracujte se sdíleným agentem sami",
-    "intro": "Vaše vlastní konverzace se sdíleným agentem, kterou otevřete tlačítkem <strong>Otevřít konverzaci</strong> na jeho stránce, je soukromá. Agent v ní smí používat to, co smíte používat vy, pokud všechno soukromé, co tam četl, pochází od vás.",
+  "participants": {
+    "title": "Spravujte účastníky konverzace a upozornění, která dostáváte",
     "items": [
-      "<strong>Průzkum.</strong> Z toho, co jste napsali, může zahájit průzkum, pokud smí průzkum provádět. Zprávu si přečtou jen lidé, kteří smějí číst to, z čeho průzkum vycházel.",
-      "<strong>Záznamy klientů.</strong> Pokud smí používat záznamy klientů, čte je jako vy a může vám uložit sledování záznamu. Záznam změní, jen když jste o přesně tuto změnu požádali.",
-      "<strong>Dokumenty, úkoly a další kroky.</strong> Když o to požádáte přesně, může okomentovat dokument, vytvořit nebo upravit úkol, přidat další krok u klienta nebo připravit zprávy v K odeslání."
-    ],
-    "notes": [
-      "To, co tam agent napíše, je vaše, dokud to nesdílíte. Koncept nebo zprávu vytvořenou z vaší konverzace čtete vy, ne zbytek týmu.",
-      "E-mail odtamtud neodesílá. Odešlete ho sami, nebo o to požádejte agenta v konverzaci projektu.",
-      "Prohlížeč týmu odtamtud nepoužívá.",
-      "Plán, který tam vytvoří, hlásí výsledek zpět do té konverzace.",
-      "V soukromém kanálu nebo skupinové konverzaci mohou být v běhu cizí soukromá slova. Agent je pak ponechá tam, kde byla napsána, a výše uvedené neplatí."
+      "V kanálu otevřete <strong>Podrobnosti</strong> → <strong>Lidé</strong> a uvidíte, kdo je v konverzaci. Pokud můžete kanál spravovat, zvolte <strong>Přidat lidi</strong> a vyberte spoluhráče. Chcete-li někoho odebrat, použijte u jeho jména <strong>Odebrat z kanálu</strong>.",
+      "Chcete-li změnit, kteří agenti mohou odpovídat, vlastník organizace nebo administrátor otevře <strong>Podrobnosti</strong> → <strong>Agenti</strong>. Lidé v přímé zprávě zůstávají stejní. Pokud potřebujete zapojit více lidí, založte kanál.",
+      "Chcete-li ztišit rušnou konverzaci, otevřete <strong>Podrobnosti</strong> → <strong>Oznámení</strong> a zapněte <strong>Ztlumit tuto konverzaci</strong>. Zmínky o vás se v upozorněních stále zobrazí.",
+      "Chcete-li dát konverzaci název, pod kterým ji později najdete, zvolte v záhlaví <strong>Přejmenovat</strong>. Je to dostupné osobě, která ji založila, a lidem, kteří mohou spravovat její kanál. Chcete-li přejmenovat samotný kanál, otevřete <strong>Podrobnosti</strong> → <strong>Obecné</strong>."
     ]
   },
   "direct": {
@@ -101,12 +94,23 @@
       "Plán, který tam vytvoří, hlásí výsledek zpět do té konverzace.",
       "V soukromém kanálu nebo skupinové konverzaci mohou být v běhu cizí soukromá slova. Agent je pak ponechá tam, kde byla napsána, a výše uvedené neplatí."
     ]
+  },
+  "handoffs": {
+    "title": "Pokračujte se specialistou",
+    "text": "Když agent předá požadavek dál, hledejte pod jeho odpovědí jméno specialisty a možnost <strong>Pokračovat tam</strong>. Otevřete tento odkaz a pokračujte v konverzaci se specialistou. Další podrobnosti, které specialista potřebuje, pošlete tam."
   },
   "watch": {
     "title": "Sledujte, jak pracuje",
     "text": "Zatímco agent pracuje, bublina na konci konverzace ukazuje jeho jméno a jeho poslední myšlenku. Výběrem ji otevřete celý postup: každý krok, nástroj a dosavadní výsledek. Stránka agenta zobrazuje totéž v části <strong>Aktivita</strong> → <strong>Právě teď</strong>.",
     "figureAlt": "Dva agenti při práci: každá bublina ukazuje jméno agenta, jeho poslední myšlenku a tlačítka pozastavit a zastavit",
     "figureCaption": "Bublina pracujícího agenta s tlačítky pozastavit a zastavit."
+  },
+  "progress": {
+    "title": "Sledujte práci, která má několik kroků",
+    "items": [
+      "U práce, v níž má agent pokračovat i při dalších spuštěních, zvolte v poli zprávy <strong>Nastavit cíl</strong>. Popište, podle čeho poznáte dokončení, a zprávu odešlete. Karta cíle zobrazuje jeho stav a podle potřeby nabízí <strong>Pozastavit</strong>, <strong>Pokračovat</strong> nebo <strong>Zastavit</strong>. Pokud se požadavky změní, pošlete doplňující zprávu ve stejné konverzaci.",
+      "Když agent zveřejní kartu úkolů, přečtěte si počet dokončených kroků a rozbalte zbývající, abyste viděli, co ještě zbývá. Karta se aktualizuje, jak agent úkol postupně zpracovává."
+    ]
   },
   "steer": {
     "title": "Změňte postup během práce",
@@ -133,9 +137,9 @@
     "title": "Odpovězte na to, na co se ptá",
     "intro": "Před akcí, která vyžaduje člověka, se agent zastaví a v konverzaci, ve které pracuje, zveřejní kartu. Karta říká, co chce udělat a proč.",
     "steps": [
-      "Přečtěte kartu. <strong>Zobrazit podrobnosti</strong> otevře celý e-mail, komentář nebo změnu, kterou chce provést.",
+      "Přečtěte si kartu. Pokud je k dispozici, použijte <strong>Zobrazit podrobnosti</strong> a prohlédněte si, co chce agent provést. Když žádá o zveřejnění komentáře k tiketu se snímky obrazovky, před schválením zkontrolujte komentář i obrázky.",
       "Stiskněte <strong>Schválit</strong>, nebo u e-mailu <strong>Odeslat</strong>, aby mohl pokračovat. Agent naváže tam, kde přestal.",
-      "Stiskněte <strong>Zrušit</strong>, pokud chcete odmítnout. Agent tu akci neprovede."
+      "Navrhovanou akci odmítnete stisknutím <strong>Zrušit</strong>. Chcete-li jinou změnu, vysvětlete ji v konverzaci, aby agent mohl připravit nový návrh."
     ],
     "notes": [
       "Na každou kartu se odpovídá jednou. Karta, na kterou nikdo neodpoví, vyprší a nic se nestane.",
@@ -177,6 +181,14 @@
       "Když agent nemůže něco otevřít, protože k tomu potřebuje účet, například odkaz na soubor v soukromém repozitáři, nabídne připojení v kartě. Vyberte aplikaci a přihlaste se přímo v kartě; použít ji můžete jen vy. Pokud vaše žádost toto připojení potřebuje, agent pokračuje, jakmile začne fungovat.",
       "Karta navrhuje aplikace vytvořené nebo zkontrolované Nessie, vlastní aplikace vaší organizace a aplikace, které už máte připojené. Aplikaci, kterou Nessie nezkontrolovala, navrhne jen tehdy, když ji vydává přímo tvůrce dané služby, a agent vám řekne, že ji Nessie nezkontrolovala.",
       "Gmail, Google Calendar, Google Meet a Outlook Mail najdete také v <strong>Aplikacích</strong> a agent je může nabídnout v této kartě. <strong>Připojit</strong> otevře v Nessie stránku Google Workspace nebo Microsoft 365, kde se přihlásíte. Po připojení účtu vás aplikace Nessie vrátí do konverzace, ze které jste začali. Agent mezitím nečeká: řekněte mu, až bude účet připojený, a bude pokračovat."
+    ]
+  },
+  "sendFiles": {
+    "title": "Posílejte a otevírejte soubory v chatu",
+    "steps": [
+      "V poli zprávy zvolte <strong>Připojit soubory</strong> nebo soubory přetáhněte do konverzace. Napište, co s nimi má agent udělat, a zprávu odešlete. Před odesláním soubor odeberete volbou <strong>Odebrat</strong> vedle něj.",
+      "Chcete-li otevřít soubor, který vám někdo poslal, vyberte jeho název ve zprávě. Pomocí <strong>Stáhnout</strong> si ponecháte kopii nebo zvolte <strong>Uložit do Dokumentů</strong> a vyberte složku, do které můžete zapisovat. Náhled zavřete a vraťte se ke zprávě.",
+      "Pokud Nessie nemohla potvrdit doručení, zvolte u původního pokusu <strong>Zkusit odeslat tuto zprávu znovu</strong>. Ověří se stejné odeslání a přílohy zůstanou pohromadě."
     ]
   },
   "files": {
