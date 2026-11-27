@@ -145,6 +145,7 @@
       "U odjeljku <strong>Financije</strong> › <strong>Evidentirane uplate i povrati</strong> odaberite <strong>Evidentiraj primljeni novac</strong> za novac koji je već primljen. Unesite izvornog dužnika, iznos, valutu i datum te navedite izvorni izvod ili potvrdu. Pregledajte i potvrdite zapis.",
       "Otvorite potvrdu i odaberite <strong>Dodijeli fakturi</strong>. Odaberite izdanu fakturu i iznos. Da biste ispravili dodjelu, odaberite <strong>Storniraj cjelokupnu dodjelu</strong>, a zatim po potrebi napravite novu dodjelu. Upotrijebite <strong>Evidentiraj zabilježeni povrat</strong> za ranije vraćeni novac iz nedodijeljenog iznosa.",
       "Otvorite izdanu fakturu u odjeljku <strong>Fakture</strong>. Odaberite <strong>Evidentiraj spor</strong> i unesite iznos, datum, razlog i izvor. Kada se spor riješi, odaberite <strong>Riješi spor</strong> i evidentirajte datum, razlog i izvor rješenja.",
+      "U odjeljku <strong>Financije</strong> › <strong>Evidentirane uplate i povrati</strong> pregledajte zahtjeve na čekanju za evidentiranje primljenog novca, primjenu uplate ili odobrenja na račun, potpuno poništenje raspodjele ili evidentiranje već izvršenog povrata. Provjerite dužnika, iznos i datum pa potvrdite ili odbijte zahtjev. Ako su se knjiženja promijenila, zatražite novi pregled.",
       "<strong>Ugovorni raspored</strong> u odjeljku <strong>Financije</strong> koristi evidentirane datume dospijeća, dodjele i sporove da prikaže što dospijeva. Prikazuje ugovorene datume i iznose."
     ]
   },

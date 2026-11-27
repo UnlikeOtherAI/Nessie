@@ -145,6 +145,7 @@
       "Kohdassa <strong>Talous</strong> › <strong>Kirjatut suoritukset ja hyvitykset</strong> valitse <strong>Kirjaa saatu maksu</strong>, kun raha on jo vastaanotettu. Syötä alkuperäinen maksaja, summa, valuutta ja päivämäärä sekä tunnista alkuperäinen tiliote tai kuitti. Tarkista kirjaus ja vahvista se.",
       "Avaa kuitti ja valitse <strong>Kohdista laskulle</strong>. Valitse laskutettu lasku ja summa. Jos haluat korjata kohdistuksen, valitse <strong>Peru koko kohdistus</strong> ja tee tarvittaessa uusi kohdistus. Kirjaa aiemmin palautettu raha kohdistamattomasta summasta valitsemalla <strong>Kirjaa havaittu hyvitys</strong>.",
       "Avaa laskutettu lasku kohdassa <strong>Laskut</strong>. Valitse <strong>Kirjaa reklamaatio</strong> ja anna summa, päivämäärä, syy ja lähde. Kun reklamaatio on ratkaistu, valitse <strong>Ratkaise reklamaatio</strong> ja kirjaa ratkaisun päivämäärä, syy ja lähde.",
+      "Tarkista kohdassa <strong>Talous</strong> › <strong>Kirjatut suoritukset ja hyvitykset</strong> odottavat pyynnöt. Pyyntö voi koskea saadun maksun kirjaamista, maksun tai hyvityksen kohdistamista laskuun, kohdistuksen perumista kokonaan tai jo tehdyn palautuksen kirjaamista. Tarkista velallinen, summa ja päiväys ja vahvista tai hylkää pyyntö. Pyydä uusi tarkistus, jos kirjanpito on muuttunut.",
       "<strong>Sopimuksen aikataulu</strong> kohdassa <strong>Talous</strong> hyödyntää kirjattuja eräpäiviä, kohdistuksia ja reklamaatioita näyttääkseen, mitä on maksettava. Se näyttää sovitut päivämäärät ja summat."
     ]
   },

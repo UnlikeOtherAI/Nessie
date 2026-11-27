@@ -145,6 +145,7 @@
       "V <strong>Finance</strong> › <strong>Evidentirana prejemanja in vračila</strong> izberite <strong>Evidentiraj prejeta sredstva</strong> za denar, ki je že prejet. Vnesite prvotnega dolžnika, znesek, valuto in datum ter navedite prvotni izpisek ali potrdilo. Preglejte evidenco in jo potrdite.",
       "Odprite prejemek in izberite <strong>Dodeli računu</strong>. Izberite izdani račun in znesek. Za popravek dodelitve izberite <strong>Storniraj celotno dodelitev</strong>, ki ustvari protiknjižbo, nato pa po potrebi ustvarite novo dodelitev. Za prej vrnjena sredstva iz nedodeljenega zneska uporabite <strong>Evidentiraj ugotovljeno vračilo</strong>.",
       "Odprite izdani račun v <strong>Fakture</strong>. Izberite <strong>Evidentiraj spor</strong> in vnesite znesek, datum, razlog in vir. Ko je spor rešen, izberite <strong>Reši spor</strong> ter evidentirajte datum rešitve, razlog in vir.",
+      "V razdelku <strong>Finance</strong> › <strong>Evidentirana prejemanja in vračila</strong> preglejte čakajoče zahteve za evidentiranje prejetega denarja, razporeditev plačila ali dobropisa na račun, razveljavitev celotne razporeditve ali evidentiranje že opravljenega vračila. Preverite dolžnika, znesek in datum ter zahtevo potrdite ali zavrnite. Če so se knjigovodski zapisi spremenili, zahtevajte nov pregled.",
       "<strong>Pogodbeni razpored</strong> v <strong>Finance</strong> uporablja evidentirane datume zapadlosti, dodelitve in spore, da prikaže, kaj zapade v plačilo. Prikazuje dogovorjene datume in zneske."
     ]
   },
