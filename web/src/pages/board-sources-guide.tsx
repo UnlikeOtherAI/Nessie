@@ -18,6 +18,7 @@ export const BoardSourcesGuidePage = () => {
       <GuideSection copy={copy.connect} id="connect-a-source" tags={tags} />
       <GuideSection copy={copy.mapping} id="match-statuses-fields-and-people" tags={tags} />
       <GuideSection copy={copy.sync} id="keep-it-up-to-date" tags={tags} />
+      <GuideSection copy={copy.githubWorkflow} id="move-github-issues" tags={tags} />
       <GuideSection copy={copy.triage} id="triage-new-github-issues" tags={tags} />
       <GuideSection copy={copy.watchers} id="watchers" tags={tags} />
       <GuideSection copy={copy.linear} id="linear-teams-across-several-boards" tags={tags} />
