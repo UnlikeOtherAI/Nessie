@@ -1,7 +1,7 @@
 {
   "needs": {
-    "heading": "Kas nepieciešams pirms darba sākšanas",
-    "intro": "Šī rokasgrāmata paredzēta uzņēmumu klientiem, kuri izvieto Nessie platformu savā infrastruktūrā. Lai aģenti varētu strādāt jūsu datorā, <computers>instalējiet Nessie Computer</computers> un pievienojiet to savai komandai. Uzņēmuma izvietošanai nepieciešami šādi pakalpojumi. Lai uzstādītu izvietojumu ar mūsu atbalstu, rakstiet uz <email/>.",
+    "heading": "Mitiniet platformu uzņēmuma infrastruktūrā",
+    "intro": "Uzņēmumu klienti var izvietot Nessie platformu savā organizācijas infrastruktūrā. Lai saņemtu palīdzību ar izvietošanu, rakstiet uz <email/>. Lai aģenti varētu strādāt jūsu datorā, <computers>instalējiet Nessie Computer</computers> un pievienojiet to savai komandai.",
     "items": [
       "<strong>PostgreSQL ar <code>pgvector</code>.</strong> Tas ir obligāts, un to nevar aizstāt — migrācijas izpilda <code>CREATE EXTENSION vector</code> un izveido <code>vector(1024)</code> kolonnas. Ražošanas vidē tiek izmantots <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 un pnpm.</strong> Katrs Dockerfile mapē <code>infrastructure/docker/</code> veido attēlu uz <code>node:22-slim</code> pamata, un repozitorija saknes <code>package.json</code> fiksē pakotņu pārvaldnieka versiju (<code>pnpm@10.22.0</code>).",
@@ -94,12 +94,13 @@
   "signIn": {
     "mobileLaunch": "Atverot Nessie tālrunī vai planšetdatorā, lietotnes palaišanas laikā tiek rādīta lentīšu ilustrācija.",
     "heading": "Pieteikšanās",
-    "intro": "Nessie autentificē lietotājus ar UnlikeOtherAI, kas pārvalda arī organizāciju un komandu struktūru. Administrēšanas saskarnes pieteikšanās lapā ir viena poga “Pieteikties / Reģistrēties”. Ja, tālrunī atverot Nessie, tiek prasīts pierakstīties, izmantojiet savu esošo kontu.",
+    "intro": "Tālrunī vai planšetdatorā izmantojiet to pašu UnlikeOtherAI kontu, ko pārlūkprogrammā izmantojat ar Nessie Cloud.",
     "flow": "Integrācijā izmantota config-JWT plūsma, nevis standarta OIDC: API savā resursdatorā nodrošina parakstītu RS256 konfigurācijas dokumentu vietnē <code>GET /api/auth/sso/config</code> un atbilstošu JWKS vietnē <code>GET /.well-known/jwks.json</code>. Iestatīšana jāveic vienreiz: ģenerējiet RSA-2048 atslēgu pāri un iestatiet <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> un <code>UOA_CONTACT_EMAIL</code>; vienreiz nospiediet pogu, lai iesniegtu integrācijas pieprasījumu; sagaidiet tā apstiprināšanu un vienreizējo saiti ar klienta noslēpumu, kas tiks nosūtīta uz norādīto kontaktadresi; iestatiet <code>UOA_CLIENT_SECRET</code> un restartējiet API. <code>kid</code> katrā domēnā jābūt unikālam.",
     "iphoneDuo": "Atveriet un pagrieziet iPhone Duo, lai lietotu Nessie portreta vai ainavas orientācijā. Ārējais ekrāns paliek portreta orientācijā. Visas pieejamās sadaļas abos ekrānos redzamas sānjoslā.",
     "switchHeading": "Komandas maiņa",
     "switchSteps": "Nessie izvēlieties komandas ikonu un pēc tam komandu no saraksta. Mainot komandu, Nessie izmanto jūsu pašreizējo pierakstīšanās sesiju. Ja komandai jāpierakstās no jauna, Nessie atver pierakstīšanās lapu. Pašreizējā komanda ir atzīmēta ar ķeksīti.",
-    "switchRecovery": "Pirms pierakstīšanās vai atkārtota mēģinājuma uzgaidiet, līdz pazūd norises josla. Ja parādās savienojuma kļūda, uzgaidiet un mēģiniet komandu atvērt vēlreiz. Piesakieties vēlreiz tikai tad, kad Nessie to lūdz. Ja komanda nav pieejama, lūdziet savas organizācijas administratoram pārbaudīt jūsu piekļuvi."
+    "switchRecovery": "Pirms pierakstīšanās vai atkārtota mēģinājuma uzgaidiet, līdz pazūd norises josla. Ja parādās savienojuma kļūda, uzgaidiet un mēģiniet komandu atvērt vēlreiz. Piesakieties vēlreiz tikai tad, kad Nessie to lūdz. Ja komanda nav pieejama, lūdziet savas organizācijas administratoram pārbaudīt jūsu piekļuvi.",
+    "enterpriseHeading": "Konfigurējiet UnlikeOtherAI vienoto pieteikšanos"
   },
   "domain": {
     "heading": "Domēns un TLS",
@@ -136,5 +137,25 @@
     "cloud": "Pārvaldītam mākonim repozitorijā ir Terraform konfigurācija mapē <code>infrastructure/terraform/</code>, kas paredzēta Google Cloud: API kā Cloud Run servisam ar vismaz vienu instanci — tai ir pastāvīgs Postgres <code>LISTEN</code> savienojums un tā veic uzturēšanas uzdevumus, tāpēc mērogošana līdz nullei aptur reāllaika ziņojumu piegādi; darbiniekam kā Cloud Run darbinieku pūlam, jo tas neatver portu un serviss nekad nekļūtu gatavs; migrāciju uzdevumam, kas ir katras izvēršanas priekšnosacījums; Cloud SQL for PostgreSQL 17; un GCS spainim, kam piekļūst, izmantojot S3 saderīgu aizmugursistēmu.",
     "unwalked": "<strong>Šis ceļš ir aprakstīts, bet nav izmēģināts.</strong> To skaidri norāda gan repozitorijs, gan šī lapa: šim risinājumam nav izveidots Google Cloud projekts, konfigurācija nav plānota vai lietota īstā projektā, GCS vairāku daļu augšupielāde nav pārbaudīta īstā spainī, darbinieku pūla resursa tips nav validēts, bet uzticamo starpniekservera posmu skaits ir tikai nosakāms vietturis, nevis izmērīta vērtība. Administrēšanas saskarne un publiskā vietne tur vispār nav aprakstītas. Uztveriet šo konfigurāciju kā sākumpunktu, kas jāpārbauda, nevis kā atbalstītu izvietošanu.",
     "dataPage": "Atsevišķā lapā aprakstīts, kur atrodas izvietošanas dati, ko programmatūra glabā un ko apzināti neglabā: <eu>Ražots ES un kur atrodas jūsu dati</eu>."
+  },
+  "hosted": {
+    "title": "Sāciet darbu ar Nessie Cloud",
+    "text": [
+      "Izmantojiet Nessie Cloud pārlūkprogrammā. Ja kāds jūs uzaicināja esošā komandā, sāciet ar viņa uzaicinājumu."
+    ],
+    "steps": [
+      "Nessie vietnē atlasiet <signIn><strong>Sign in</strong></signIn> vai atveriet uzaicinājumu.",
+      "Piesakieties, izmantojot UnlikeOtherAI. Ja esat uzaicināts, izmantojiet uzaicinājumam atbilstošo kontu.",
+      "Atveriet komandu, kurā vēlaties strādāt. Izmantojiet komandas ikonu, lai pārbaudītu, kura komanda ir atlasīta."
+    ],
+    "after": [
+      "Lai Nessie iekšienē sāktu atsevišķu organizāciju, atveriet komandas izvēlni un izvēlieties <strong>Add a team or a family</strong>. Atlasiet <strong>New organisation</strong>, aizpildiet informāciju un izvēlieties <strong>Create organisation</strong>. <people>Cilvēku rokasgrāmata</people> skaidro, kā uzaicināt komandas biedrus."
+    ]
+  },
+  "hostedRecovery": {
+    "title": "Atrodiet komandu, uz kuru tikāt uzaicināts",
+    "text": [
+      "Ja pēc pieteikšanās komandu neredzat, pārbaudiet, vai izmantojāt uzaicināto kontu, un vēlreiz atveriet sākotnējo uzaicinājumu. Ja joprojām nevarat piekļūt, lūdziet uzaicinātājam pārbaudīt adresi un jūsu komandas piekļuvi."
+    ]
   }
 }

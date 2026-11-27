@@ -1,5 +1,5 @@
 {
-  "intro": "Jūsu iestatījumos ir tas, kas pieder tikai jums: kā jūs izskatāties, ko jūsu komanda redz no jūsu kalendāra, jūsu savienotie konti un saglabātās atslēgas. Neviens cits tos jūsu vietā mainīt nevar.",
+  "intro": "Atveriet Jūsu iestatījumi, lai mainītu profilu, sakārtotu lietotni un izvēlētos, kā Nessie jums paziņo.",
   "sections": {
     "where": {
       "title": "Kur to atrast",
@@ -9,8 +9,51 @@
       "items": [
         "<strong>Profils</strong> — kā jūs izskatāties.",
         "<strong>Savienotie konti</strong> → <strong>E-pasts</strong> — jūsu pasta un kalendāra konti un tas, ko jūsu komanda redz no jūsu kalendāra.",
-        "<strong>Paziņojumi</strong> — kas nonāk jūsu zvaniņā un ierīcēs.",
+        "<strong>Appearance</strong> — krāsas, navigācija, teksta lielums un citi attēlojuma iestatījumi.",
+        "<strong>Notifications</strong> — kuri paziņojumi tiek piegādāti un kad.",
         "<strong>Drošība</strong> → <strong>Piekļuves atslēgas</strong> — integrācijām saglabātās atslēgas un pieteikšanās dati."
+      ]
+    },
+    "appearance": {
+      "title": "Mainiet Nessie izskatu",
+      "items": [
+        "Atveriet <strong>Your settings</strong> → <strong>Appearance</strong> → <strong>Colours</strong>, lai savam kontam izvēlētos <strong>Theme</strong>.",
+        "Sadaļā <strong>Styles</strong> izvēlieties <strong>Text size</strong> vai <strong>Navigation style</strong>. <strong>Classic</strong> aģenta sarunas uzskaita blakus tērzēšanai. <strong>Tree</strong> tās uzskaita zem aģenta kreisajā izvēlnē un dokumentus atver kā koku.",
+        "Ja lietotne to atbalsta, sadaļā <strong>Styles</strong> mainiet <strong>App icon</strong>."
+      ],
+      "after": [
+        "<strong>Agent portraits</strong> rāda komandas portretu iestatījumus. Organizācijas īpašnieki un administratori tos var mainīt komandai."
+      ]
+    },
+    "navigation": {
+      "title": "Pārkārtojiet navigāciju un pievienojiet projektu saīsnes",
+      "steps": [
+        "Atveriet <strong>Your settings</strong> → <strong>Appearance</strong> → <strong>Sections</strong>.",
+        "Velciet sadaļu, lai to pārvietotu, vai izmantojiet tās pārvietošanas augšup un lejup vadīklas.",
+        "Nospiediet <strong>Add project</strong>, izvēlieties projektu un nospiediet <strong>Add shortcut</strong>, lai to ievietotu navigācijā. Kad saīsne vairs nav vajadzīga, blakus tai izmantojiet noņemšanas vadīklu."
+      ],
+      "after": [
+        "Jūsu secība un saīsnes tiek saglabātas šai komandai un seko jums starp ierīcēm."
+      ]
+    },
+    "notifications": {
+      "title": "Izvēlieties, kuri paziņojumi jūs sasniedz",
+      "text": [
+        "Atveriet <strong>Your settings</strong> → <strong>Notifications</strong>. Tās pašas vadīklas ir arī sadaļā <strong>Profile</strong>. Izmaiņas tiek saglabātas uzreiz."
+      ],
+      "items": [
+        "Sadaļā <strong>Push</strong> izmantojiet <strong>Push enabled</strong>, lai kontrolētu piegādi. Sadaļā <strong>Notify me about</strong> izvēlieties vajadzīgos veidus, piemēram, <strong>Channel messages</strong> vai <strong>Mentions</strong>. Izslēdziet <strong>Show message text</strong>, lai ziņu teksts neparādītos push paziņojumos.",
+        "Ieslēdziet <strong>Quiet hours</strong> un izvēlieties <strong>Start</strong>, <strong>End</strong> un <strong>Time zone</strong>, lai pēc grafika apklusinātu piegādi.",
+        "Lai apturētu paziņojumus visās Nessie ierīcēs, izmantojiet <strong>Focus mode</strong> → <strong>Pause distractions</strong>. Tas aptur push paziņojumus, lietotnes emblēmas un neizlasīto izcelšanu, līdz to izslēdzat.",
+        "Atbalstītā pārlūkprogrammā ieslēdziet <strong>Browser notifications</strong> un atļaujiet paziņojumus, kad pārlūkprogramma to lūdz. Ja iepriekš tos bloķējāt, mainiet atļauju pārlūkprogrammas iestatījumos."
+      ]
+    },
+    "muteConversation": {
+      "title": "Apklusiniet vai atkal ieslēdziet sarunu",
+      "steps": [
+        "Atveriet sarunu un dodieties uz <strong>Details</strong> → <strong>Notifications</strong>.",
+        "Ieslēdziet <strong>Mute this conversation</strong>.",
+        "Lai to atceltu, atgriezieties sarunas iestatījumos vai atveriet <strong>Your settings</strong> → <strong>Notifications</strong> → <strong>Muted conversations</strong> un blakus tai nospiediet <strong>Unmute</strong>."
       ]
     },
     "appear": {
@@ -32,7 +75,8 @@
         "Sadaļā <strong>Savienotie konti</strong> → <strong>E-pasts</strong> iestatījums <strong>Ko jūsu komanda redz no jūsu kalendāra</strong> nosaka, cik daudz no jūsu savienotā kalendāra redz kolēģi. Tas saglabājas, kad nospiežat, un attiecas uz visām organizācijas komandām."
       ],
       "items": [
-        "<strong>Visu</strong> — katra notikuma nosaukums, laiks un vieta. Notikumi, ko atzīmējāt kā privātus, redzami tikai kā aizņemts laiks.",
+        "<strong>Titles, places and guests</strong> — pasākuma informācija, tostarp viesi.",
+        "<strong>Titles and places</strong> — pasākuma informācija bez viesu saraksta. Pasākumi, kurus atzīmējāt kā privātus, tiek rādīti tikai kā aizņemts laiks.",
         "<strong>Tikai aizņemts</strong> — kad esat aizņemts, un nekas par to, kas tas ir. No šejienes sāk visi.",
         "<strong>Neko</strong> — neko no jūsu kalendāra."
       ],

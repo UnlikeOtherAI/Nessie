@@ -69,7 +69,6 @@
     "after": [
       "Izkārtojums saglabājas katras velkšanas vai izmēra maiņas beigās: rinda zem nosaukuma rāda <strong>Saglabā…</strong>, pēc tam <strong>Saglabāts</strong>. <strong>Gatavs</strong> tikai atstāj rediģēšanu, tāpēc nav nekas, ko saglabāt vai atmest. Ja kāds cits mainīja informācijas paneli, kamēr jūs to izkārtojāt, rinda rāda <strong>Nupat atjaunoja kāds cits</strong>, un informācijas panelis ielādējas no jauna ar viņa izmaiņu.",
       "Informācijas panelis glabā atsevišķu izkārtojumu platiem, vidējiem un tālruņa platuma ekrāniem. Jūs izkārtojat to, ko skatāties.",
-      "<strong>Vēsture</strong> atver <strong>Versijas</strong> — izmaiņu sarakstu informācijas panelim: kad katra veikta, kas mainījās un vai to izdarīja aģents. Viena pārkārtošanas sesija skaitās kā viena versija. Saraksts ir ieraksts; tam nav vadības pogas, lai atgrieztos pie iepriekšējas versijas.",
       "Informācijas panelis, kas atvērts līdzās sarunai, tiek izkārtots tāpat, ar <strong>Rediģēt izkārtojumu</strong> un <strong>Gatavs</strong>."
     ]
   },
@@ -141,8 +140,7 @@
       "Informācijas panelis pieder vienam projektam. Projekta dalībnieki, kā arī organizācijas īpašnieki un administratori var to atvērt un atvērt tā sarunu. Neviens citā komandā to neredz.",
       "Informācijas paneļa mainīšana ir paredzēta personai, kas to izveidoja, un organizācijas īpašniekiem un administratoriem.",
       "Kad projekts tiek arhivēts, tā informācijas paneļus joprojām var lasīt, bet neviens tos nevar rediģēt, un tie saglabā datus, kādi bija, līdz projekts tiek atjaunots.",
-      "Informācijas panelis tiek veidots tikai no astoņiem logrīku veidiem. Tas nevar palaist pielāgotu kodu, ielādēt citu vietni tajā vai pats paņemt savas krāsas un stilu; krāsas nāk no Nessie paša komplekta.",
-      "Lai dzēstu informācijas paneli, izvēlieties <strong>Rediģēt</strong>, pēc tam <strong>Dzēst informācijas paneli</strong> un apstipriniet. Tas neatgriezeniski dzēš informācijas paneli, tā kopīgoto sarunu un tā plānotos atjauninājumus. Poga ir paredzēta tikai cilvēkiem, kam atļauts to dzēst."
+      "Informācijas panelis tiek veidots tikai no astoņiem logrīku veidiem. Tas nevar palaist pielāgotu kodu, ielādēt citu vietni tajā vai pats paņemt savas krāsas un stilu; krāsas nāk no Nessie paša komplekta."
     ]
   },
   "figures": {
@@ -154,5 +152,25 @@
       "alt": "Tas pats Reliability informācijas panelis tālrunī vienā kolonnā: piezīme, tad skaitļu kartītes kļūdu notikumiem un avārijām, katrai ar tendences līniju, un atvērtajām problēmām un izlaidumiem ar kļūdām.",
       "caption": "Tālrunī logrīki ir sakrauti vienā kolonnā."
     }
+  },
+  "versions": {
+    "title": "Pārbaudiet, kas mainījies informācijas panelī",
+    "steps": [
+      "Atveriet informācijas paneli un izvēlieties <strong>History</strong>.",
+      "Sadaļā <strong>Versions</strong> pārbaudiet, kad informācijas panelis mainīts, kas mainīts un vai izmaiņas veica aģents."
+    ],
+    "after": [
+      "Viena logrīku pārvietošanas vai izmēra maiņas sesija tiek parādīta kā viena versija. Lai vēlreiz mainītu izkārtojumu, izmantojiet <strong>Edit</strong>."
+    ]
+  },
+  "deleteDashboard": {
+    "title": "Dzēsiet informācijas paneli",
+    "steps": [
+      "Atveriet informācijas paneli un izvēlieties <strong>Edit</strong>.",
+      "Izvēlieties <strong>Delete dashboard</strong> un apstipriniet."
+    ],
+    "after": [
+      "Šo darbību redz tikai cilvēki, kuriem ir atļauja dzēst informācijas paneli. Dzēšana neatgriezeniski noņem informācijas paneli, tā koplietoto sarunu un ieplānotos atjauninājumus."
+    ]
   }
 }

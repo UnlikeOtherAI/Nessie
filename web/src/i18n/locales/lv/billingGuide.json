@@ -1,30 +1,70 @@
 {
+  "access": {
+    "title": "Kas var redzēt norēķinus",
+    "text": [
+      "Atveriet <strong>Admin</strong> → <strong>Credits and billing</strong> vai sekojiet norēķinu saitei brīdinājumā vai piekļuves paziņojumā.",
+      "Organizācijas īpašnieki un administratori var redzēt rēķinu, kredītus, abonementus un maksājumu vēsturi visām organizācijas komandām. Ja administrējat tikai komandu, pārslēdzieties uz šo komandu un atveriet <strong>Credits and billing</strong>, lai redzētu tās <strong>Team usage</strong>. Kopīgo atlikumu vai maksājumus var redzēt tikai organizācijas norēķinu pārvaldnieki."
+    ]
+  },
   "setup": {
     "title": "Norēķinu iestatīšana",
-    "text": [
-      "Administrēšanas izvēlnē atveriet Credits & billing vai sekojiet piekļuves paziņojumam. Organizācijas īpašnieks vai norēķinu pārvaldnieks izvēlas reģionu, pārskata parasto plānu un pievieno karti."
+    "steps": [
+      "Kā organizācijas īpašnieks vai administrators atveriet <strong>Credits and billing</strong>. Ja tiek prasīts, iestatiet <strong>Billing region</strong>. Tas nosaka valūtu, un vēlāk to nevar mainīt.",
+      "Pārbaudiet <strong>Your plan</strong>, lai redzētu cenu, kas tiek iekasēts atsevišķi un kādas darbības varat veikt. Ja tiek prasīts <strong>Seats to purchase</strong>, pirms turpināšanas ievadiet vietu skaitu.",
+      "Izmantojiet pieejamo maksājuma darbību, lai pievienotu karti vai apstiprinātu maksājumu. Pēc atgriešanās uzgaidiet, līdz Nessie pārbauda maksājumu. Ja nepieciešama atkārtota pārbaude, izmantojiet <strong>Check again</strong>."
+    ],
+    "after": [
+      "Ja izmantojat Nessie App Store versiju, maksājumu veikšanai atveriet savu komandu tīmekļa pārlūkprogrammā."
     ]
   },
   "seats": {
     "title": "Vietas un uzaicinājumi",
     "text": [
-      "Jaunas organizācijas un tās, kas pāriet no bezmaksas uz maksas plānu, saņem 7 dienu bezmaksas vietas pašreizējiem dalībniekiem. Jauna cilvēka uzaicināšana beidz šo periodu: pirms ielūguma nosūtīšanas jāapmaksā visas vietas, arī jaunā. Maksas plānā jaunā vieta tiek iekasēta, nosūtot ielūgumu. Pēc aizturēta ielūguma apmaksas nosūtiet to vēlreiz. Pieņemšana netiek apmaksāta atkārtoti.",
-      "Ja ielūguma atkārtotai nosūtīšanai nepieciešams maksājums, logs paliek atvērts un parāda nākamo soli. Organizācijas īpašnieks vai administrators var atvērt Kredīti un norēķini, samaksāt, atgriezties un nosūtīt ielūgumu vēlreiz. Ja konkrēts iemesls nav norādīts, pirms uzaicinājuma atkārtotas nosūtīšanas sadaļā Kredīti un norēķini pārbaudiet norēķinu iestatījumus un nepieciešamās darbības."
+      "Vietu prasības ir atkarīgas no jūsu plāna. Fiksētu vietu plānā uzaicinājumam var būt nepieciešama brīva vieta. Ja Nessie norāda, ka vietu nav, atceliet neizmantotu uzaicinājumu vai sazinieties ar atbalstu, lai iegūtu vairāk vietu.",
+      "Ja nosūtīšanai vai atkārtotai nosūtīšanai nepieciešams maksājums, izpildiet uzaicinājumā parādīto nākamo soli. Organizācijas īpašnieks vai administrators var atvērt <strong>Credits and billing</strong>, pabeigt maksājumu, pēc tam atgriezties un vēlreiz nosūtīt uzaicinājumu."
     ]
   },
   "credits": {
     "title": "Priekšapmaksas lietojums",
     "text": [
-      "Pirms MI, izpētes un citu Nessie apmaksātu pakalpojumu izmantošanas iegādājieties kredītus. Saglabāta karte un bezmaksas vietas neietver kredītus. Bez kredītiem jauns maksas darbs nesākas. Kredītu papildināšana to automātiski neatkārto. Tālruņa numuriem vajadzīgs atsevišķs maksas abonements. Pārlūkprogrammas, par kurām maksājat savā kontā, un lokālie modeļi saglabā atsevišķu finansējumu.",
-      "Kad kredīti beidzas, visi redz vienu un to pašu ziņojumu: organizācijai ir beigušies žetoni (tokens), un tie ir jāpapildina. Organizācijas īpašnieki un administratori saņem arī pogu uz norēķiniem; visiem pārējiem tiek lūgts sazināties ar savas komandas administratoru."
+      "Kredīti apmaksā uzskaitāmu darbu, piemēram, AI un mākoņa pārlūkprogrammas. Pirms maksas darba sākšanas pārbaudiet <strong>Credit balance</strong>. Tālruņa numuriem ir atsevišķs abonements. Jūsu paša nodrošinātāju kontiem un vietējiem modeļiem ir savs finansējums.",
+      "Kad kredīti beidzas, darbs, kam tie nepieciešami, tiek apturēts. Ja pieejams, izmantojiet <strong>Ask for credits</strong>, lai paziņotu norēķinu pārvaldniekam, vai sazinieties ar komandas administratoru. Kad kredīti ir pieejami, atkārtojiet darbību pats."
+    ]
+  },
+  "topUp": {
+    "title": "Pērciet kredītus vai iestatiet automātisku papildināšanu",
+    "steps": [
+      "Sadaļā <strong>Credits and billing</strong> nospiediet <strong>Buy credits</strong> un izvēlieties pieejamu piedāvājumu.",
+      "Pabeidziet norēķināšanos pārlūkprogrammā. Kad Nessie apstiprina maksājumu, pirms darba atkārtošanas pārbaudiet <strong>Credit balance</strong>.",
+      "Ja pieejams, atveriet <strong>Automatic top-up</strong>, lai izvēlētos, kad pievienot kredītus, cik daudz pievienot un kāds ir mēneša limits."
+    ],
+    "after": [
+      "Ja piedāvājums mainās, nospiediet <strong>Review updated options</strong> un izvēlieties vēlreiz. Ja automātiskā papildināšana apstājas, pārbaudiet maksāšanas veidu un norēķinu brīdinājumu, lai uzzinātu nākamo soli."
+    ]
+  },
+  "history": {
+    "title": "Pārskatiet norēķinu ciklu vai lejupielādējiet rēķinu",
+    "steps": [
+      "Atveriet <strong>Credits and billing</strong> → <strong>Billing history</strong>.",
+      "Nospiediet <strong>View billing cycles</strong> un atveriet mēnesi, lai redzētu abonementa maksas, lietojumu un kredītus par šo periodu.",
+      "Maksājumu ierakstiem un juridiskajiem dokumentiem nospiediet <strong>Invoices and payments</strong>. Izvēlieties <strong>Charge month</strong>, atveriet <strong>View invoice</strong> un, ja pieejams, nospiediet <strong>Download legal invoice PDF</strong>."
+    ],
+    "after": [
+      "Ja vēsture joprojām tiek saskaņota, nospiediet <strong>Refresh history</strong>, lai pārbaudītu vēlreiz. Ja redzat atsevišķu <strong>Live billing</strong> un <strong>Sandbox · test payments</strong> vēsturi, izvēlieties vajadzīgo."
+    ]
+  },
+  "addOns": {
+    "title": "Pārvaldiet abonementus un papildinājumus",
+    "text": [
+      "Kad sadaļā <strong>Credits and billing</strong> parādās <strong>Subscriptions & add-ons</strong>, organizācijas īpašnieki un administratori var pārskatīt pieejamos piedāvājumus un pašreizējos abonementus. Ja izvēlaties atcelt papildinājumu, pārbaudiet <strong>Ends</strong> un pēc tam nospiediet <strong>Confirm cancellation</strong>."
     ]
   },
   "recovery": {
     "title": "Piekļuves atjaunošana",
     "text": [
-      "Konta izvēlnē vai ar zvana ikonu atveriet brīdinājumus, lai skatītu izmēģinājuma atgādinājumus, maksājumu termiņus un brīdinājumus par kredītiem.",
-      "Norēķinu pārvaldnieki redz maksājumu datus un termiņus; citi dalībnieki tiek aicināti sazināties ar organizācijas administratoru. Pēc termiņa neviens organizācijā nevar izmantot Nessie, kamēr vietas nav apmaksātas. Norēķini un izrakstīšanās paliek pieejami. Samaksājiet, pārbaudiet vēlreiz un atkārtojiet sākotnējo darbību.",
-      "Arī apturētas piekļuves laikā, atverot vai pārlādējot komandas adresi, var piekļūt paziņojumam un sadaļai Kredīti un norēķini."
+      "Atveriet <strong>Alerts</strong> konta izvēlnē vai izmantojiet zvanu, lai redzētu izmēģinājuma atgādinājumus, maksājumu termiņus un brīdinājumus par kredītiem.",
+      "Ja abonements nav apmaksāts un piekļuve ir apturēta, atveriet savas komandas adresi, lai sasniegtu paziņojumu. Komandas darbs ir saglabāts. Ja pārvaldāt norēķinus, izpildiet norādīto darbību, piemēram, <strong>Update payment method</strong> vai <strong>Approve payment</strong>. Nospiediet <strong>Check again</strong> un, kad piekļuve atjaunota, atgriezieties pie darba.",
+      "Ja nepārvaldāt norēķinus, lūdziet organizācijas īpašniekam vai administratoram atjaunot piekļuvi."
     ]
   }
 }

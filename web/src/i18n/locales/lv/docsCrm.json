@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Kam tas paredzēts",
     "text": [
-      "CRM ir jūsu komandas ieraksts par personām un uzņēmumiem, ar kuriem strādājat: viņu dati, dzīves cikla posms, sarunas, kas bijušas, un tas, ko apsolījāt darīt tālāk. Ikviens, kas raksta kanālā, kļūst par kontaktu, tāpēc ieraksts aizpildās pats, kamēr klienti raksta. Aģenti lasa un atjaunina tos pašus ierakstus kā persona, kurai tie strādā."
+      "CRM ir jūsu komandas ieraksts par cilvēkiem un uzņēmumiem, ar kuriem strādājat. Tajā glabājas viņu informācija, dzīves cikla posms, sarunas un turpmākie uzdevumi. Cilvēki, kas raksta uz pievienotajiem kanāliem, kļūst par kontaktiem. Kontaktpersonu var piesaistīt esošai personai vai no tās izveidot personu."
     ]
   },
   "where": {
@@ -23,7 +23,7 @@
   "add": {
     "title": "Pievienojiet kontaktus",
     "text": [
-      "Personas, kas raksta jūsu kanāliem, tiek pievienotas pašas. Lai pievienotu pārējos, nospiediet <strong>+</strong> blakus <strong>Kontakti</strong> un izvēlieties <strong>Pievienot kontaktus</strong>."
+      "Cilvēki, kas raksta uz pievienotu kanālu, parādās kā kontakti. Lai pievienotu cilvēkus pats, blakus <strong>Contacts</strong> nospiediet <strong>+</strong> un izvēlieties <strong>Add contacts</strong>."
     ],
     "steps": [
       "Sadaļā <strong>Kā</strong> izvēlieties <strong>Ar roku</strong>, <strong>Importēt</strong> vai <strong>Ielīmēt tekstu</strong>.",
@@ -48,7 +48,7 @@
     "title": "Strādājiet ar personas ierakstu",
     "text": [
       "Atveriet kādu no <strong>Personas</strong>. <strong>Pārskats</strong> rāda, kas viņi ir, turpmākos soļus, pēdējo piezīmi un viņu saites. <strong>Hronoloģija</strong> ir vēsture: nospiediet <strong>Pievienot piezīmi</strong> vai <strong>Reģistrēt saziņu</strong> zvanam, sanāksmei vai e-pastam. <strong>Sarunas</strong> uzskaita katru sarunu ar viņiem visos kanālos, bet <strong>Informācija</strong> satur viņu laukus.",
-      "Nospiediet <strong>Pievienot turpmāko soli</strong>, lai atzīmētu kaut ko, kas jādara vēlāk; tas parādās <strong>Klienti</strong> › <strong>Uzdevumi</strong>. Lai saņemtu ziņu, kad ieraksts mainās, nospiediet acs pogu un izvēlieties <strong>Vērot izmaiņas</strong>: pasakiet, kuras izmaiņas ir svarīgas un vai jūs ziņot ziņā vai pastāstīt aģentam."
+      "Nospiediet <strong>Add follow-up</strong>, lai izveidotu vēlāk darāmu uzdevumu. Tas parādās sadaļā <strong>Clients</strong> › <strong>Tasks</strong>."
     ],
     "figure": {
       "alt": "Personas ieraksts CRM ar viņu informāciju, dzīves cikla posmu, turpmākajiem soļiem un pēdējo piezīmi.",
@@ -68,7 +68,7 @@
     "title": "Uzturiet ierakstus kārtībā",
     "items": [
       "<strong>Vēl nav jūsu CRM</strong> uzskaita personas, kas jums rakstīja, bet kuriem nav ieraksta. Nospiediet <strong>Saistīt</strong>, lai piesaistītu tās pareizajai personai, vai <strong>Izveidot personu</strong>.",
-      "Atveriet <strong>Apvienošanas ieteikumi</strong> sadaļā <strong>Kontakti</strong> vai izmantojiet kartīti <strong>Informācijas panelī</strong>. Katrā rindā kontakts tiek salīdzināts ar citu kontaktu vai CRM ierakstu. Viņu attēli atrodas abpus centrālajām bultiņām ar skaidru atstarpi, un teksts stiepjas uz āru. Iemesls, piemēram, tas pats tālrunis, e-pasts vai vārds, palīdz izlemt, vai tie sakrīt. <strong>Apvienot</strong> atver pārskatu, kur izvēlaties, kuru kontaktu paturēt; <strong>Atdalīt</strong> atceļ apvienošanu. <strong>Saistīt</strong> atver kontaktu, lai izvēlētos tā CRM ierakstu. Noraidīšanas poga noņem ieteikumu no atvērtā saraksta.",
+      "Atveriet <strong>Merge suggestions</strong> sadaļā <strong>Contacts</strong> vai izmantojiet kartīti <strong>Dashboard</strong>. Pārbaudiet, kāpēc ieraksti tika sasaistīti, piemēram, kopīga tālruņa numura, e-pasta adreses vai vārda dēļ. <strong>Merge</strong> atver pārskatu, kurā izvēlaties saglabājamo kontaktu. <strong>Unmerge</strong> atceļ sapludināšanu. <strong>Link</strong> atver kontaktu, lai varētu izvēlēties tā CRM ierakstu. Noraidiet ieteikumu, lai to noņemtu no atvērtā saraksta.",
       "Kad klients ziņā min jaunu detaļu — jaunu kolēģi, tālruņa numuru —, parādās bloks <strong>Atrasts šajā ziņā</strong>, kas piedāvā to pievienot. Nospiediet <strong>Pievienot</strong> vai noraidiet.",
       "<strong>Lauki</strong>, personu un uzņēmumu augšdaļā, ļauj komandas īpašniekam vai administratoram pievienot pielāgotus laukus, piemēram, dalības numuru vai līguma datumu.",
       "Atveriet personu vai uzņēmumu un izvēlieties <strong>Dzēst</strong> no lapas darbībām (šaurākos ekrānos zem <strong>Vairāk</strong>). Apstipriniet, lai to noņemtu no aktīviem skatiem, neizdzēšot to. Saišu noteikumi var liegt dzēšanu vai arī dzēst saistītos ierakstus un saites. Piezīmes ir neatkarīgi ieraksti: lai to dzēstu atsevišķi, izmantojiet <strong>Atvērt ierakstu</strong> hronoloģijas ierakstā.",
@@ -115,8 +115,39 @@
     "items": [
       "Saraksti un kontakti pieder izvēlētajai komandai. Cita komanda jūsu organizācijā tos neredz.",
       "Kontaktu apvienošanai nepieciešams pārvaldnieks katrā kanālā, caur kuru kontakti nākuši.",
-      "Importēšana nevienam neraksta. Mārketings sasniedz cilvēkus tikai tad, kad viņu piekrišana ir apstiprināta viņu ierakstā.",
-      "Ieraksta vērošana izmanto jūsu komandas kredītus, lai pārbaudītu izmaiņas, kad tās ienāk."
+      "Importēšana nevienam neraksta. Mārketings sasniedz cilvēkus tikai tad, kad viņu piekrišana ir apstiprināta viņu ierakstā."
+    ]
+  },
+  "watch": {
+    "title": "Sekojiet CRM ieraksta izmaiņām",
+    "steps": [
+      "Atveriet ierakstu, atlasiet acs pogu un pēc tam izvēlieties <strong>Watch changes</strong>.",
+      "Sadaļā <strong>What are you looking for?</strong> aprakstiet izmaiņas, kas ir svarīgas.",
+      "Sadaļā <strong>Who should be told?</strong> izvēlieties <strong>Message me</strong>, lai saņemtu ziņu savā Personal Assistant sarunā, vai <strong>Tell an agent</strong> un izvēlieties aģentu.",
+      "Atlasiet <strong>Start watching</strong>. Uzraudzība no tā brīža pārbauda jaunas izmaiņas un, tām pienākot, izmanto jūsu komandas kredītus."
+    ],
+    "after": [
+      "Izmantojiet <strong>Pause watch</strong>, lai apturētu pārbaudes, un <strong>Resume watching</strong>, lai sāktu no jauna. Izmaiņas, kas veiktas apturēšanas laikā, tiek izlaistas.",
+      "Ja redzat <strong>Watch retrying</strong>, Nessie pārbaudīs vēlreiz automātiski. Ja piekļuve jāatjauno, piesakieties vēlreiz, atkārtoti atveriet ierakstu un atlasiet <strong>Save and resume</strong>. Ja atlasītais aģents nav pieejams, izvēlieties citu aģentu vai pārslēdzieties uz <strong>Message me</strong>.",
+      "Ja kāds rediģēšanas laikā saglabāja jaunākus iestatījumus, atlasiet <strong>Reload latest settings</strong>. Tas aizstāj jūsu nesaglabātās izmaiņas."
+    ]
+  },
+  "affiliations": {
+    "title": "Ierakstiet personas amatu uzņēmumā",
+    "text": [
+      "Izmantojiet piederību, lai ierakstītu lomu, amata nosaukumu vai datumus. Personai var būt vairāki amati, arī vienā un tajā pašā uzņēmumā. Šī rokasgrāmata attiecas tad, ja jūsu CRM ir iestatīts piederības ieraksta tips."
+    ],
+    "steps": [
+      "Atveriet uzņēmumu sadaļā <strong>Clients</strong> › <strong>Businesses</strong> › <strong>All</strong>, pēc tam atveriet <strong>People</strong> un atlasiet <strong>Add affiliation</strong>.",
+      "Sadaļā <strong>Person</strong> atlasiet <strong>Choose a record</strong> un izvēlieties personu. <strong>Name</strong> sākas ar tās vārdu. Ja amatam vēlaties citu etiķeti, to rediģējiet.",
+      "Aizpildiet amata informāciju, piemēram, <strong>Role</strong>, <strong>Job title</strong> un <strong>Start date</strong>, pēc tam atlasiet <strong>Add affiliation</strong>.",
+      "Lai pārskatītu personas amatus, atveriet tās ierakstu un dodieties uz <strong>Affiliations</strong>. Kad amats beidzas, atveriet to, ievadiet <strong>End date</strong> un atlasiet <strong>End affiliation</strong>. Beigu datumam jābūt vienādam ar sākuma datumu vai vēlākam."
+    ]
+  },
+  "createRecovery": {
+    "title": "Atjaunojiet pārtrauktu ieraksta izveidi",
+    "text": [
+      "Ja izveides dialogā norādīts, ka pieprasījums gaida rezultātu, izmantojiet <strong>Retry</strong> šajā dialogā. Nessie pārbauda to pašu pieprasījumu un glabā tā informāciju bloķētu, līdz uzzina rezultātu. Pirms jauna ieraksta sākšanas uzgaidiet sākotnējo rezultātu."
     ]
   }
 }

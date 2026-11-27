@@ -2,7 +2,14 @@
   "intro": "Kad aģents izmanto pārlūkprogrammu — lai rezervētu, pasūtītu, publicētu vai meklētu kaut ko tīmekļa vietnē —, jūs varat vērot katru soli no sarunas, turēt pārlūkprogrammu atsevišķā logā, kamēr darāt ko citu, un jebkurā brīdī pārņemt vadību. Aģents gaida, kamēr jūs vadāt, un turpina, kad atdodat vadību atpakaļ.",
   "desktop": {
     "title": "Lietojiet Kelpie savā datorā",
-    "text": "Atstājiet Nessie atvērtu savā Mac vai Windows datorā un palieciet pierakstījies. Kad lūgsiet aģentu pārlūkot tīmekli šajā datorā, Kelpie atvērsies Nessie logā. Tālrunī ierakstiet ziņojumā datora nosaukumu vai izvēlieties to sarunas pārlūku sarakstā. Mac datorā pārlūku var atvērt arī no logu izvēlnes. Iebūvētais Kelpie izmanto to pašu UnlikeOtherAI kontu, ar kuru pierakstījāties Nessie."
+    "text": "Atstājiet Nessie atvērtu un pieteiktu savā Mac vai Windows datorā, lai aģents tur varētu izmantot Kelpie. Pieprasījumu varat nosūtīt no citas ierīces, arī tālruņa. Mac datorā Kelpie varat atvērt arī no Window → Open Browser."
+  },
+  "computer": {
+    "steps": [
+      "Ziņas laukā atveriet <strong>Choose a browser</strong> un blakus savam datoram nospiediet <strong>Use</strong>. Pirms pieprasījuma nosūtīšanas pārbaudiet atlasīto pārlūkprogrammu. Izvēle attiecas uz ziņām, ko sūtāt šajā sarunā.",
+      "Ja jūsu datora nav, tas ir bezsaistē vai no tā izrakstīts, atveriet tajā Nessie vai Kelpie un piesakieties ar to pašu UnlikeOtherAI kontu. Atveriet izvēli vēlreiz, lai pārbaudītu, vai dators ir pieejams. Lai iegūtu informāciju ar vietējo AI, aģentam šajā datorā nepieciešams gatavs teksta modelis.",
+      "Lai mainītu datoru, atveriet izvēli vēlreiz un izvēlieties citu. <strong>Clear browser choice</strong> noņem izvēli turpmākajām ziņām. Izmantojiet <strong>Activity in this conversation</strong>, lai pārbaudītu pārlūkprogrammas darbu, vai nospiediet <strong>Stop</strong>, kamēr tas darbojas."
+    ]
   },
   "where": {
     "title": "Kur to atrast",
@@ -63,6 +70,21 @@
     "alt": "Pārlūkprogrammas logs ar “Jūs vadāt” un pogu Atdot Adai vadību, zaļa kontūra ap logu un izvēlēta sēdvieta 12A aviokompānijas lapā.",
     "someone": "Ja rindā ir teikts <strong>Vada kāds cits</strong>, pārlūkprogrammu izmanto cita persona. <strong>Pārņemt vadību</strong> paliek pelēka, kamēr viņi nedod vadību atpakaļ."
   },
+  "recovery": {
+    "title": "Atjaunojiet vadīklas, ja savienojums pārtrūkst",
+    "items": [
+      "Ja vadības savienojums apstājas, nospiediet <strong>Reconnect</strong>. Pirms pēdējā klikšķa vai teksta atkārtošanas pārbaudiet lapu. Nessie to neatkārto automātiski.",
+      "Ja vadība beidzās, vēlreiz nospiediet <strong>Take control</strong>. Ja vadību tur jūsu cits logs, nospiediet <strong>Take control here</strong>, lai to pārvietotu."
+    ]
+  },
+  "handoff": {
+    "title": "Piesakieties, kad aģents nodod jums pārlūkprogrammu",
+    "steps": [
+      "Aģenta pieteikšanās kartītē tērzēšanā izvēlieties <strong>Open computer</strong>. Tiek atvērta aģenta <strong>Browser</strong>, kurā uzskaitītas vietnes, kurās jums jāpiesakās.",
+      "Piesakieties katrā norādītajā vietnē. Paroles un kodus ievadiet tieši lapā.",
+      "Izvēlieties pogu <strong>Hand back to</strong> ar sava aģenta vārdu. Tādējādi kartīte tiek atbildēta un aģents var turpināt darbu."
+    ]
+  },
   "signIn": {
     "title": "Pieteikšanās un paroles",
     "items": [
@@ -75,13 +97,34 @@
     "title": "Ko nozīmē vārdi",
     "note": "Ada apzīmē aģenta vārdu.",
     "items": [
-      { "term": "Ada vada", "meaning": "Aģents strādā pārlūkprogrammā. Jūs varat vērot vai pārņemt vadību." },
-      { "term": "Jūs vadāt", "meaning": "Jūs izmantojat pārlūkprogrammu. Aģents gaida, līdz atdodat vadību atpakaļ." },
-      { "term": "Jūs vadāt citā logā", "meaning": "Jūs pārņēmāt vadību citā logā vai cilnē. <strong>Pārņemt vadību šeit</strong> to pārceļ uz šo." },
-      { "term": "Vada kāds cits", "meaning": "Cita persona izmanto pārlūkprogrammu. Jūs varat vērot, līdz viņi atdod vadību atpakaļ." },
-      { "term": "Nevada neviens", "meaning": "Pārlūkprogramma ir atvērta, un neviens to neizmanto." },
-      { "term": "Tikai skatīt", "meaning": "Jūs varat vērot šo pārlūkprogrammu, bet nevarat to izmantot; to var tikai tās privātais īpašnieks." },
-      { "term": "Pārlūkprogramma aizvērta", "meaning": "Aģents ir pabeidzis darbu ar pārlūkprogrammu. Logs, kas ir atsevišķs, aizveras pats pēc brīža." }
+      {
+        "term": "Ada vada",
+        "meaning": "Aģents strādā pārlūkprogrammā. Jūs varat vērot vai pārņemt vadību."
+      },
+      {
+        "term": "Jūs vadāt",
+        "meaning": "Jūs izmantojat pārlūkprogrammu. Aģents gaida, līdz atdodat vadību atpakaļ."
+      },
+      {
+        "term": "Jūs vadāt citā logā",
+        "meaning": "Jūs pārņēmāt vadību citā logā vai cilnē. <strong>Pārņemt vadību šeit</strong> to pārceļ uz šo."
+      },
+      {
+        "term": "Vada kāds cits",
+        "meaning": "Cita persona izmanto pārlūkprogrammu. Jūs varat vērot, līdz viņi atdod vadību atpakaļ."
+      },
+      {
+        "term": "Nevada neviens",
+        "meaning": "Pārlūkprogramma ir atvērta, un neviens to neizmanto."
+      },
+      {
+        "term": "Tikai skatīt",
+        "meaning": "Jūs varat vērot šo pārlūkprogrammu, bet nevarat to izmantot; to var tikai tās privātais īpašnieks."
+      },
+      {
+        "term": "Pārlūkprogramma aizvērta",
+        "meaning": "Aģents ir pabeidzis darbu ar pārlūkprogrammu. Logs, kas ir atsevišķs, aizveras pats pēc brīža."
+      }
     ]
   },
   "good": {
