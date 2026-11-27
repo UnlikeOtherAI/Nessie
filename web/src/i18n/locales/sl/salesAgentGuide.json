@@ -61,7 +61,7 @@
       "Kratek dokument, ki pove, kaj prodajate in kaj smete trditi: izdelki, kaj počnejo in česa ne obljubljati. Sporočila agenta ne smejo navajati ničesar, česar ni v njem.",
       "CRM vaše ekipe. Glejte <crm>Stiki in CRM</crm>.",
       "Kanal e-pošte ali telefonska številka v Clients, s katerih bodo odšla sporočila. Glejte <channels>Kanali za stranke</channels>.",
-      "Lastnik ali skrbnik organizacije, ki mu lahko predate orodja, ki jih lahko dodeli samo on."
+      "Nekdo, ki lahko ustvarja agente v izbrani ekipi, upravljavec kanala, ki doda agenta, ter lastnik ali skrbnik za vsa omejena orodja."
     ]
   },
   "hire": {
@@ -71,11 +71,11 @@
     ],
     "steps": [
       "Odprite <strong>Admin</strong> › <strong>Agent Store</strong> in pod <strong>Zagotavlja Nessie</strong> pritisnite <strong>Najemi</strong> na kartici <strong>Direktor prodaje</strong>.",
-      "Na njegovi strani pojdite po <strong>Prvi koraki</strong>: dodajte ga v pogovor projekta, dajte mu vlogo na kanalu v Clients, dovolite mu raziskave in branje zapisov strank. Vsaka vrstica odpre mesto, kjer se to nastavi.",
+      "Na njegovi strani pojdite skozi <strong>Začetek</strong>. Dodajte ga v pogovor projekta, mu dodelite vlogo v kanalu Stranke ter omogočite raziskave in dostop do zapisov strank. Nekatere vrstice imajo stikalo. Druge odprejo ustrezne nastavitve ali povedo, kdo lahko pomaga.",
       "Nato mu dajte seznam v Dokumentih in nalogo, kot v korakih spodaj."
     ],
     "after": [
-      "Dokler Nessie ne objavi prodajne metode, kartica pravi, da Direktor prodaje še ni na voljo, in ga ni mogoče najeti. Več o najemu in vsaki vrstici: <hire>Najemite agenta, ki ga zagotavlja Nessie</hire>."
+      "Če kartica pravi, da Direktor prodaje ni na voljo, ustvarite skupnega agenta v naslednjem razdelku. Za zahteve zaposlitve glejte <hire>Najemite agenta, ki ga zagotavlja Nessie</hire>."
     ]
   },
   "create": {
@@ -166,12 +166,22 @@
     ],
     "after": [
       "Besedila niso prava? <strong>Pošlji nazaj agentu…</strong> z opombo. Agent jo prebere z <strong>Read The Outbox</strong> in vrne prepis, označen z <strong>Prepisano</strong>.",
-      "Dokazi niso pravi, na primer napačna vrstica ali napačno podjetje? Prepis spremeni samo zadevo, besedilo in razlog, ne pa dokazov. Pritisnite <strong>Preskoči</strong>, agentu povejte, kaj je bilo narobe, in ga prosite, naj pripravi nadomestilo kot novo zahtevo, v razlogu pa navede, katero sporočilo nadomešča. Stara zahteva že ima ta naslov in ga ne sprejme dvakrat. Preskočeno sporočilo ostane pod <strong>Preskočeno</strong>; je odloženo, ne izbrisano."
+      "Napačni dokazi, na primer napačna vrstica ali napačno podjetje? Pri prepisu se spremenijo zadeva, besedilo in razlog. Če želite zamenjati dokaz, pritisnite <strong>Preskoči</strong> in v novi zahtevi prosite agenta za zamenjavo. Prosite ga, naj v razlogu poimenuje staro sporočilo. Stara zahteva že vsebuje ta naslov, stari osnutek pa ostane pod <strong>Preskočeno</strong>.",
+      "Ko stranka odgovori, odprite njen pogovor v <strong>Stranke</strong>, da <followUp>pripravite nadaljnje sporočilo v odhodni pošti</followUp>."
     ],
     "figure": {
       "alt": "Odhodni nabiralnik: pripravljena e-poštna sporočila za pregled na levi, eno odprto na desni z najprej e-pošto, nato razlogom, zakaj je agent izbral to osebo, kaj je našel in njegovimi dokazi.",
       "caption": "Vsako pripravljeno sporočilo prikazuje razloge in dokaze agenta. Preskoči, Pošlji nazaj agentu…, Načrtuj… in Pošlji e-pošto so vsi v rokah osebe."
     }
+  },
+  "recovery": {
+    "title": "Ko agent ne more dokončati",
+    "items": [
+      "Če agent ne more odpreti preglednice, preverite, ali ste izbrali pravo ekipo in njeno mapo delili pod <strong>Agenti z dostopom</strong>. Na strani agenta odprite <strong>Napredno</strong> → <strong>Dostop</strong> in preverite, ali sta <strong>Baza znanja</strong> in <strong>Preglednice</strong> omogočeni. Nato znova poskusite eno vrstico.",
+      "Če <strong>Začetek</strong> pravi, da je treba vlogo kanala obnoviti, prosite upravljavca tega kanala, naj jo obnovi. Če agent lahko bere zapise strank, vendar svojih ugotovitev ne more shraniti, preverite orodja CRM za ustvarjanje in posodabljanje zapisov ter dostop osebe, ki je zahtevala delo.",
+      "Če je e-pošta pripravljena, vendar <strong>Pošlji e-pošto</strong> ni na voljo, prosite nekoga, ki lahko odgovarja na kanalu, naj jo pregleda. Pri e-poštnem kanalu <strong>Samo branje</strong> pred ponovnim poskusom omogočite pošiljanje.",
+      "Po delnem zagonu pred ponovnim zagonom preverite shranjene zapise CRM in odhodno pošto. Agentu povejte, katere vrstice še čakajo, in za te vrstice znova uporabite izvirno zahtevo, če je še na voljo."
+    ]
   },
   "learn": {
     "title": "Popravite ga enkrat in ohranite lekcijo",
@@ -239,7 +249,6 @@
     "title": "Dobro je vedeti",
     "items": [
       "Priprava ne pošlje ničesar. Odhodni nabiralnik lahko bere vsak v ekipi, njegova sporočila pa lahko pošlje samo oseba, ki lahko odgovarja na tem kanalu.",
-      "<strong>Preveri dostop</strong> na zavihku <strong>Dostop</strong> agenta z besedami pove, kaj lahko doseže in zakaj.",
       "Raziskave agenta tečejo na njegovem modelu in porabljajo kredite vaše ekipe, razen če njegov model teče na vašem računalniku: glejte <localModels>modele UI na lastnih računalnikih</localModels>.",
       "Sporočila v odhodnem nabiralniku so za eno osebo vsako. Za pošiljanje istega sporočila celotnemu seznamu uporabite serijo obveščanja: glejte <outreach>Obveščanje in odhodni nabiralnik</outreach>.",
       "Agent bere Odhodni nabiralnik svojih kanalov v vseh seznamih, tudi kaj je bilo poslano, ali je prispelo in ali je stranka odgovorila. Njegovo načrtovano delo lahko bere tudi Clients, zato tedenski pregled ne potrebuje nikogar zraven. Zapisi strank se pri načrtovanem delu berejo kot oseba, ki je ustvarila urnik.",

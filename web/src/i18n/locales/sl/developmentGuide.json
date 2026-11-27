@@ -1,15 +1,15 @@
 {
   "purpose": {
     "title": "Čemu služi",
-    "text": "Programsko delo v Nessie teče na računalnikih, ki jih povežete. Agent – običajno tisti, ki ga imenujete CTO – piše in ureja naloge na projektni tabli, jih prevzame, ko jih dodelite, in delo opravi na enem od vaših računalnikov s Claude Codeom, Codexom ali drugim programom, nameščenim tam. Vsako sejo kodiranja spremljate, ko se dogaja, in odgovarjate na njena vprašanja iz brskalnika ali telefona."
+    "text": "Programersko delo v Nessie teče na računalnikih, ki jih povežete. Agentu, ki mu dodelite vlogo tehničnega direktorja, lahko omogočite organiziranje vstopnic na projektni tabli, prevzem dodeljenega dela in zagon pomočnika za programiranje na računalniku, ki ga lahko uporablja. Odprite prijavljeno sejo v brskalniku ali telefonu, da spremljate delo in odgovarjate na zahteve, za katere imate dovoljenje."
   },
   "where": {
     "title": "Kje ga najdete",
     "items": [
       "<strong>Agent CTO:</strong> odprite ga iz <strong>Agentov</strong> ali se z njim pogovorite v kanalu projekta, v katerem je.",
       "<strong>Delovni tokovi nalog:</strong> odprite tablo projekta, nato <strong>Nastavi → Nastavitve table… → Nastavi z Vodjo projekta</strong>.",
-      "<strong>Seje kodiranja:</strong> <strong>Razvoj</strong>, pod Projekti v stranski vrstici. Ista stran seje se odpre iz <strong>Admin › Računalniki</strong> → računalnik → <strong>Seje</strong> → <strong>Spremljaj</strong>.",
-      "<strong>Sami začnite sejo s Codexom:</strong> <strong>Razvoj</strong> → računalnik pod <strong>Računalniki</strong> → <strong>Nova seja</strong>. Vidi jo samo oseba, ki je povezala računalnik.",
+      "<strong>Programerske seje:</strong> <strong>Skrbništvo → Računalniki</strong> → izberite računalnik → <strong>Seje</strong> → odprite sejo.",
+      "<strong>Začnite sejo Codex sami:</strong> če v glavni stranski vrstici vidite <strong>Dev</strong>, pod <strong>Računalniki</strong> izberite svoj računalnik in pritisnite <strong>Nova seja</strong>. To dejanje je namenjeno osebi, ki je povezala računalnik.",
       "<strong>Kdo sme uporabljati računalnik:</strong> <strong>Admin › Računalniki</strong> → računalnik → <strong>Agenti</strong> in <strong>Osebe</strong>. Projekt našteje svoje računalnike pod <strong>Nastavitve › Računalniki</strong>."
     ]
   },
@@ -21,6 +21,11 @@
       "V Nessie Computer na tem računalniku odprite <strong>Dostop</strong> in pod <strong>Mape</strong> dodajte mapo projekta. Claude Code, Codex in T3 Code lahko začnejo takoj; vsak drug program vas najprej vpraša na računalniku.",
       "Za delo imejte projekt s tablo. Vsak član projekta lahko spremeni nastavitve njegove table."
     ]
+  },
+  "repositories": {
+    "title": "Uporabite repozitorij Git",
+    "checkout": "Klonirajte repozitorij v računalniku, kjer bo tekel pomočnik za programiranje. V Nessie Computer odprite <strong>Dostop → Mape</strong> in dodajte klon ali mapo, ki ga vsebuje. Če opravilo vključuje pošiljanje veje ali odpiranje zahteve za združitev, preverite, da lahko račun računalnika uporablja oddaljeni Git in da ima njegov račun GitHub zahtevani dostop do repozitorija.",
+    "issues": "Če želite zadeve GitHub pripeljati na tablo Nessie, povežite repozitorij pod <strong>Nastavitve table… → Povezani viri</strong>. Izberite <strong>Samo branje</strong>, če želite spremljati zadeve, ali <strong>Branje in pisanje</strong>, če želite podprte spremembe poslati nazaj. <boardSources>Povežite GitHub s tablo</boardSources> razlaga nastavitev računa in dovoljenja."
   },
   "cto": {
     "title": "Nastavite agenta CTO",
@@ -40,36 +45,36 @@
       "Odprite tablo, nato <strong>Nastavi → Nastavitve table…</strong> in pritisnite <strong>Nastavi z Vodjo projekta</strong>.",
       "Vodji projekta povejte, kaj naj se zgodi – na primer: „Ko je nalogo dodeljena CTO-ju, jo zgradi na računalniku, odpri zahtevo za spremembo in premakni nalogo v Pregled.“ Nastavi delovni tok in vam ga prebere nazaj.",
       "Nalogo dodelite CTO-ju ali jo premaknite v stolpec, iz katerega jo prevzame delovni tok. Delo se tam začne: stolpec prikaže <strong>Delovni tok agenta: CTO</strong>, naloga pa agenta, njegovo stanje in čas začetka.",
-      "Agent odpre sejo kodiranja na enem od računalnikov, ki jih sme uporabljati. Takoj se prikaže v <strong>Razvoju</strong>."
+      "Ko agent odpre programersko sejo, jo poiščite pod <strong>Skrbništvo → Računalniki</strong> → računalnik → <strong>Seje</strong>."
     ],
     "rules": "Novo delo se začne samo tedaj, ko oseba dodeli nalogo ali jo premakne v stolpec za prevzem. Naloge, ki jih agent ustvari ali premakne sam, ne sprožijo dela, zato načrt, ki ga napiše CTO, počaka na vas. Premik naloge v Opravljeno – ali končni stolpec, ki ga navede delovni tok – konča delo. Delovni tok lahko nastavite tudi na strani agenta: <strong>Urnik → Dodaj sprožilec sami → Sprememba naloge</strong>.",
-    "computers": "Vsak zagon se ponudi vsakemu razpoložljivemu računalniku, ki ga sme agent uporabljati. Če nobeden ni na spletu, lahko agent izbere drugega ali pa preveri pozneje, kot določa njegov delovni tok. V svojem pogovoru s CTO-jem ga lahko tudi samo prosite, naj nekaj naredi na enem od njegovih računalnikov; naloga ni potrebna."
+    "computers": "Za določen računalnik ali klon navedite oba v vstopnici ali pogovoru s tehničnim direktorjem. Izberite računalnik, ki je povezan, je na voljo agentu in ima klon v dovoljenih mapah. Če je brez povezave, počakajte, da se znova poveže, ali uporabite drug računalnik z dostopom do istega repozitorija."
   },
   "dev": {
-    "title": "Spremljajte in odgovarjajte v Razvoju",
-    "intro": "<strong>Razvoj</strong> našteje delo kodiranja na vsakem računalniku, do katerega imate dostop: delo, ki so ga začeli agenti, in delo, ki ste ga začeli sami. Odprite sejo in vidite njen pogovor, za navadno okno ukazov pa še njen živi zaslon.",
-    "first": "Dokler ni povezan noben računalnik, Razvoj prikazuje en zaslon, ki to pove, z gumbom do <strong>Admin › Računalniki</strong>. Tam namestite Nessie Computer in dodate svojo napravo.",
-    "sections": "Seznam ima štiri dele. <strong>Računalniki</strong> prikaže vsak stroj in koliko vašega dela je na njem; odprite enega za njegove meritve in na lastnih računalnikih še omejitve Claude Codea in Codexa. <strong>Aktivne seje</strong> so tiste, ki tečejo, z vsem, kar najprej potrebuje vas. <strong>Nedejavne seje</strong> in <strong>Končane seje</strong> se začnejo zložene.",
-    "rollout": "Razvoj se postopoma uvaja ekipam. Če ga še ne vidite v stranski vrstici, odprite <strong>Admin › Računalniki</strong>, izberite računalnik, nato <strong>Seje → Spremljaj</strong>: to je ista stran z istimi gumbi."
+    "title": "Poiščite sejo in si oglejte njene rezultate",
+    "intro": "V razdelku <strong>Skrbništvo → Računalniki</strong> odprite <strong>Seje računalnikov</strong>, da pregledate računalnike, ali izberite računalnik in odprite njegov zavihek <strong>Seje</strong>. Odprite svojo sejo ali sejo, ki je v skupni rabi z vami, da preberete njena sporočila in prijavljene rezultate orodij ali si ogledate zaslon v živo za terminalsko sejo.",
+    "first": "Če imate dostop do predogleda <strong>Dev</strong>, lahko seje poiščete tudi tam. Če želite seznam omejiti na en računalnik, ga izberite pod <strong>Računalniki</strong> in odprite <strong>Seje računalnikov</strong>.",
+    "sections": "Uporabite <strong>Vse</strong>, da vidite prijavljene seje po viru, ali izberite <strong>Codex</strong> oziroma <strong>Claude</strong>, da seznam zožite. Če se prikaže, uporabite <strong>Naloži več sej</strong>. Starejši pogovori lahko manjkajo, če jih računalnik še ni prijavil.",
+    "rollout": "Če <strong>T3</strong> pravi, da zgodovina ni na voljo, vam Nessie tam nima pooblaščene zgodovine T3, ki bi jo lahko prikazala. Preklopite na <strong>Vse</strong>, da vidite druge prijavljene seje."
   },
   "start": {
     "title": "Sami začnite sejo s Codexom",
-    "intro": "Za delo s Codexom ne potrebujete naloge. Oseba, ki je povezala računalnik, lahko nanj začne sejo s Codexom iz Razvoja, vaš osebni pomočnik pa jo začne za vas.",
+    "intro": "Če imate predogled Dev, lahko začnete Codex v računalniku, ki ste ga povezali. Vaš osebni pomočnik pošlje zahtevo za začetek temu računalniku.",
     "steps": [
-      "Odprite <strong>Razvoj</strong>, nato računalnik pod <strong>Računalniki</strong>.",
+      "Odprite <strong>Dev</strong> in pod <strong>Računalniki</strong> izberite napravo s klonom.",
       "Na vrhu strani pritisnite <strong>Nova seja</strong>.",
       "Izberite <strong>Mapo</strong> – mape, ki ste jih dodali v <strong>Dostop</strong> Nessie Computer – in, če je delo globlje v njej, <strong>Podmapo</strong>, na primer <code>apps/web</code>.",
       "Opišite nalogo pod <strong>Kaj naj naredi Codex?</strong> in pritisnite <strong>Začni</strong>.",
       "Pogovorno okno prikaže <strong>Zagon Codexa na …</strong>, nato odpre sejo. Pošiljajte nadaljnja sporočila, pritisnite <strong>Prekini</strong>, da ustavite krog, in <strong>Zapri</strong>, da sejo končate, kot pri vsaki seji."
     ],
-    "assistant": "Vaša zahteva se prikaže v pogovoru z osebnim pomočnikom kot vaše lastno sporočilo, pomočnik pa tam odgovori. Pomočnik potrebuje na voljo model, preden lahko zažene Codex; če je izbrani lokalni gostitelj nedosegljiv, odprite Nastavitve → Model pomočnika in popravite povezavo. Če najprej potrebuje vašo odobritev, pogovorno okno to pove in povezuje do pogovora. Če se Codex ni zagnal, pogovorno okno pove zakaj, pomočnik pa razloži v pogovoru.",
-    "before": "Vaš osebni pomočnik mora imeti na računalniku dovoljenje: na strani računalnika odprite <strong>Agenti</strong> in ga vklopite. Če manjka <strong>Nova seja</strong>, stran namesto tega pove, zakaj – na primer, računalnik je brez povezave ali začasno ustavljen ali Codex na njem ni nastavljen. Za prej povezan računalnik odprite Skrbništvo → Računalniki in na zahtevo potrdite, da je vaš. S tem omogočite nove seje programiranja, ne pa tudi dostopa do ohranjene zgodovine."
+    "assistant": "Model osebnega pomočnika izberite pod njegovimi <strong>Nastavitve → Model</strong>. Če model teče na lokalnem gostitelju, preverite, ali je gostitelj povezan. Pogovorno okno za začetek uporablja Codex v izbranem računalniku. Če začetek potrebuje odobritev ali Nessie ne more povedati, ali se je Codex zagnal, izberite <strong>Odpri pogovor</strong> in preverite odgovor pomočnika, preden začnete znova.",
+    "before": "Osebnemu pomočniku dovolite uporabo računalnika pod <strong>Agenti</strong>. Če <strong>Nova seja</strong> ni na voljo, sledite sporočilu na strani računalnika. Računalnik brez povezave znova povežite, začasno ustavljen računalnik nadaljujte v Nessie Computer ali dodajte dovoljeno mapo, če manjka. Če začetna zahteva ni dosegla Nessie in pogovorno okno ponuja <strong>Poskusi znova</strong>, jo uporabite za ponovitev iste zahteve."
   },
   "answer": {
     "title": "Odgovorite na to, kar seja sprašuje",
     "intro": "Pomočniki za kodiranje se ustavijo in vprašajo, preden zaženejo ukaz, spremenijo datoteke, uporabijo orodje, potrebujejo odgovor ali ključ. Vsako vprašanje je kartica na koncu pogovora seje.",
     "steps": [
-      "Odprite sejo iz <strong>Aktivnih sej</strong>. Njena vrstica pravi <strong>Potrebuje odobritev</strong>, <strong>Ima vprašanje</strong> ali <strong>Zahteva skrivnost</strong>.",
+      "Odprite sejo z oznako <strong>Potrebna odobritev</strong>, <strong>Ima vprašanje</strong> ali <strong>Prosi za skrivnost</strong>.",
       "Preberite kartico: točen ukaz in mapo, datoteke z <strong>Pokaži spremembe</strong> ali vprašanje.",
       "Pritisnite enega od gumbov, ki jih ponudi pomočnik. Kartica pove, kdaj je računalnik sprejel vaš odgovor.",
       "Če želite usmeriti drugače, vtipkajte v polje za sporočilo in pritisnite <strong>Pošlji</strong>. Medtem ko čaka odobritev, gumb pravi <strong>Zavrni in pošlji</strong>: zavrne zahtevo in pomočniku da vaše sporočilo kot naslednje navodilo."
@@ -153,7 +158,7 @@
   },
   "existing": {
     "title": "Seje Claude Codea in Codexa, ki so že na vašem računalniku",
-    "text": "Nessie najde tudi pogovore s Claude Codeom in Codexom, ki ste jih začeli sami na povezanem računalniku. Prikažejo se v Razvoju z oznako <strong>zagnano zunaj Nessie</strong>, običajno pod Nedejavno, ker računalnik ne more vedno ugotoviti, ali delajo. Agenti z dostopom do tega računalnika jih lahko berejo in jim pošljejo sporočilo.",
+    "text": "Ko povezani računalnik prijavi pogovor Claude Code ali Codex, ki ste ga tam začeli, ga poiščite pod <strong>Seje</strong> tega računalnika. Nessie ga označi kot <strong>začeto zunaj Nessie</strong>. Lahko se prikaže kot nedejavno, ko računalnik ne more povedati, ali pomočnik dela.",
     "switch": "Stikalo je na računalniku: v Nessie Computer <strong>Dostop → Pomočniki za kodiranje → Naj agenti berejo in pišejo vaše pogovore s Claude Codeom in Codexom</strong>. Če ga izklopite, pogovori še naprej tečejo.",
     "send": "Pošiljanje tem pogovorom je poskusno: <strong>Postavi v čakalno vrsto za Codex</strong> doda vaše sporočilo v čakalno vrsto Codexa, <strong>Pošlji Claudeu</strong> pa doseže sejo Claude Codea, nastavljeno za sprejem sporočil iz Nessie. Nessie ne more potrditi, kdaj jih kateri od obeh prebere. Zahteva, ki čaka v takem programu, se odgovori v tem programu."
   },
@@ -166,7 +171,7 @@
       "Pod <strong>Agenti</strong> vklopite vsakega agenta, ki ga sme uporabljati."
     ],
     "who": "Osebe, ki lahko uporabljajo računalnik, lahko za svoje delo zaženejo katerega koli agenta, ki je na njem dovoljen. <strong>Skrbnik</strong> upravlja tudi njegove agente, deljenje in življenjski cikel. Deljenje z ekipo ali projektom omogoči tudi skrbnikom ekipe, da ga upravljajo. Uporaba računalnika ne odpre tuji pogovorov na njem.",
-    "drive": "Vsaka seja na računalniku teče v imenu osebe, ki ga je povezala. Ta oseba odgovarja na njegove zahteve, mu pošilja vnose in ga zapira. Osebe, s katerimi je seja deljena, lahko berejo pogovor in kartice, brez gumbov."
+    "drive": "Če glava seje ponuja <strong>Deli</strong>, jo odprite, vnesite e-pošto gledalca in izberite <strong>Dodaj gledalca</strong>. Gledalec lahko sejo odpre v razdelku <strong>Seje računalnikov</strong> ali prek njene povezave. Gledalci lahko spremljajo izpis in zahteve. Oseba, ki upravlja sejo, pošilja vnose in odgovarja na zahteve."
   },
   "pause": {
     "title": "Začasno ustavite ali izklopite računalnik",
@@ -200,7 +205,7 @@
       "<strong>Pravila živijo na računalniku.</strong> Mape, programi, spletna mesta in lokalne aplikacije se nastavijo v Nessie Computer in nikjer drugje. Nessie odloča, katere osebe in agenti v ekipi smejo uporabljati računalnik.",
       "<strong>Terminali se spremljajo, vanje se ne tipka.</strong> Navadno okno ukazov v Nessie prikaže svoj živi zaslon; iz Nessie vanj ne more tipkati nihče.",
       "<strong>Vsaka ekipa stoji zase.</strong> Računalnik, povezan z eno ekipo, se nikoli ne prikaže v drugi, tudi ne za isto osebo.",
-      "<strong>Spremljanje nič ne zažene.</strong> Odprtje seje jo samo prebere. Samo oseba, ki je povezala računalnik, lahko pritisne <strong>Zapri</strong>."
+      "<strong>Spremljanje ničesar ne zažene.</strong> Odprite sejo, da preverite njeno stanje. Če računalnik ne odgovarja, pred pošiljanjem vnosa počakajte, da se znova poveže. Uporabite <strong>Zapri</strong>, če jo seja ponuja in jo želite končati."
     ],
     "more": "Kako Nessie Computer varuje stroj, glejte <computers>Nessie Computer</computers>. Za namestitev glejte <setup>Nastavitev Nessie Computer</setup>. Za širšo sliko preberite <article>Razvoj programske opreme z Nessie</article>."
   },

@@ -1,5 +1,5 @@
 {
-  "intro": "Osebe prikazujejo, kdo je v ekipi, v kateri delate. Od tam povabite novo osebo in spremljate povabila, ki še čakajo. Lastniki in skrbniki organizacije tukaj upravljajo tudi vse osebe v organizaciji.",
+  "intro": "Prijavite se v svojo ekipo, sprejmite povabilo ali preklopite na drugo ekipo, do katere imate dostop. Odprite Ljudje, da vidite, kdo je v trenutni ekipi, in če jo upravljate, podelite ali odstranite dostop.",
   "figures": {
     "calendar": {
       "alt": "Stran Koledar z eno vrstico za vsako osebo: zasedeni bloki, črtkan čas odsotnosti in zunaj delovnega časa, tri vrstice, ki povedo, zakaj koledar ni prikazan, ter zelen prost blok v prvi vrstici.",
@@ -11,6 +11,39 @@
     }
   },
   "sections": {
+    "signIn": {
+      "title": "Prijavite se v svojo ekipo",
+      "steps": [
+        "Odprite naslov ekipe, ki vam ga je dala organizacija. Če ste bili povabljeni po e-pošti, začnite s povezavo v tem sporočilu.",
+        "Ko je ponujeno, pritisnite <strong>Vstopi</strong> in sledite korakom za prijavo. Če vaša organizacija ponuja ločeno možnost prijave, uporabite to možnost.",
+        "Če morate izbrati ekipo, izberite tisto, ki jo želite odpreti. Če vaša naprava ponuja <strong>Nadaljuj v brskalniku</strong>, tam dokončajte prijavo."
+      ],
+      "after": [
+        "Če ekipe ne morete odpreti, preverite, ali ste uporabili račun, ki ga pričakuje vaša organizacija. Če še vedno ne morete vstopiti, prosite skrbnika ekipe, naj preveri vaš dostop."
+      ]
+    },
+    "switchTeams": {
+      "title": "Preklopite med ekipami ali računi",
+      "steps": [
+        "Odprite ime ali sliko trenutne ekipe, da odprete <strong>Ekipe</strong>.",
+        "Izberite želeno ekipo. Izbirnik lahko vključuje ekipe iz drugih računov, ki so v tej napravi že prijavljeni.",
+        "Če se želite prijaviti z drugim računom, odprite meni računa in izberite <strong>Dodaj drug račun</strong>."
+      ],
+      "after": [
+        "Če Nessie pri preklopu zahteva dodatno preverjanje, se znova prijavite za to ekipo. Po preklopu preverite ime ekipe, preden odprete Ljudje ali delite delo."
+      ]
+    },
+    "acceptInvitation": {
+      "title": "Sprejmite povabilo",
+      "steps": [
+        "Odprite e-pošto s povabilom in sledite njeni povezavi. Prijavite se z e-poštnim naslovom, ki je povabilo prejel.",
+        "Če ste s tem računom že prijavljeni, lahko odprete tudi <strong>Ekipe</strong> → <strong>Povabila</strong> in ob ekipi pritisnete <strong>Sprejmi</strong>.",
+        "Ko jo Nessie odpre, preverite ime ekipe."
+      ],
+      "after": [
+        "Če povabilo ni več veljavno, prosite osebo, ki vas je povabila, naj preveri <strong>Čakajoča povabila</strong> ali pošlje novo povabilo."
+      ]
+    },
     "where": {
       "title": "Kje to najti",
       "items": [
@@ -28,7 +61,7 @@
       ],
       "steps": [
         "Pritisnite osebo, da jo odprete.",
-        "Spremenite njeno <strong>Vlogo</strong> ali pritisnite <strong>Odstrani iz ekipe</strong>. Oseba zapusti samo to ekipo; njene druge ekipe ostanejo nespremenjene."
+        "Izberite <strong>Vlogo</strong>, da jo takoj shranite, ali pritisnite <strong>Odstrani iz ekipe</strong> in potrdite. Odstranitev velja samo za to ekipo."
       ],
       "after": [
         "Te kontrole vidite samo, če smete spreminjati člane ekipe."
@@ -39,11 +72,25 @@
       "steps": [
         "Pritisnite <strong>Povabi osebe</strong>.",
         "Izberite <strong>Iz vaše organizacije</strong> in poiščite ime ali izberite <strong>Povabi po e-pošti</strong> in vnesite naslov.",
-        "Izberite osebo ali pritisnite <strong>Pošlji povabilo</strong>. Oseba, ki je že v vaši organizaciji, se ekipi pridruži takoj. Nova oseba prejme e-sporočilo s povezavo za pridružitev."
+        "Izberite obstoječega člana, da ga dodate v to ekipo, ali pritisnite <strong>Pošlji povabilo</strong>, da novi osebi po e-pošti pošljete povezavo za pridružitev."
       ],
       "after": [
-        "Povabilo ostane na <strong>Čakajoča povabila</strong>, dokler ga nekdo ne sprejme. Odprite ga tam, če želite pritisniti <strong>Pošlji znova</strong> ali <strong>Prekliči povabilo</strong>.",
-        "Nova oseba potrebuje plačano mesto. Glejte <billing>Mesta in povabila</billing>."
+        "Odprite povabilo pod <strong>Čakajoča povabila</strong>, da preverite njegovo ekipo in datum poteka, ko je prikazan. Če upravljate to povabilo, pritisnite <strong>Pošlji znova</strong> ali <strong>Prekliči povabilo</strong>.",
+        "Če Nessie zahteva plačilo ali pravi, da ni na voljo sedežev, glejte <billing>Sedeži in povabila</billing>."
+      ]
+    },
+    "automaticAccess": {
+      "title": "Ljudem omogočite samodejni dostop do ekipe",
+      "text": [
+        "Če se pod <strong>Skrbništvo</strong> → <strong>Ljudje</strong> prikaže <strong>Samodejni dostop do ekipe po prijavi</strong>, lahko s preverjeno domeno službene e-pošte ob prijavi dodajate ljudi v ekipe."
+      ],
+      "steps": [
+        "Kot skrbnik organizacije pritisnite <strong>Dodaj domeno</strong> in vnesite domeno, ki jo nadzoruje vaša organizacija.",
+        "Zapis TXT, ki vam ga da Nessie, dodajte v svoj DNS. Pritisnite <strong>Preveri DNS zdaj</strong>, nato preverite znova čez vsaj deset minut.",
+        "Izberite <strong>Ekipe, v katere želite dodati ljudi</strong>. Vklopite <strong>Samodejno dodaj ljudi iz [domena]</strong> in potrdite z <strong>Vklopi in dodaj ljudi</strong>."
+      ],
+      "after": [
+        "Ljudje se pridružijo kot člani izbranih ekip. Obstoječi člani, ki ustrezajo, se ob vklopu dodajo v ozadju. Začasna ustavitev pravila prepreči dodajanje novih ljudi. Ljudje, ki so se že pridružili, ohranijo svoj dostop."
       ]
     },
     "organisation": {
@@ -53,11 +100,25 @@
       ],
       "steps": [
         "Odprite <strong>Vsi v organizaciji</strong> in pritisnite osebo.",
-        "Spremenite njeno <strong>Vlogo v organizaciji</strong> ali izberite njene ekipe pod <strong>Dostop do ekip</strong>.",
+        "Spremenite njihovo <strong>Vlogo v organizaciji</strong> ali izberite med ekipami, ki jih upravljate, pod <strong>Dostop do ekipe</strong>. Vsaka sprememba se shrani sproti.",
         "Pritisnite <strong>Deaktiviraj v organizaciji</strong>, da začasno ustavite njen dostop do vseh ekip. Pozneje jo lahko znova aktivirate."
       ],
       "after": [
         "Za lastnike in skrbnike <strong>Čakajoča povabila</strong> prikazujejo povabila vseh ekip v organizaciji, vsakega z imenom njegove ekipe."
+      ]
+    },
+    "accessLevels": {
+      "title": "Izberite pravo raven dostopa",
+      "text": [
+        "Z možnostjo <strong>Vloga</strong> pod <strong>Člani</strong> spremenite dostop v tej ekipi. Z možnostjo <strong>Vloga v organizaciji</strong> pod <strong>Vsi v organizaciji</strong> določite odgovornosti na ravni organizacije. Razpoložljive vloge in dejanja so odvisni od vaših dovoljenj."
+      ],
+      "items": [
+        "<strong>Lastnik</strong> in <strong>Skrbnik</strong> sta upravljavski vlogi. Lastniki in skrbniki organizacije lahko upravljajo organizacijo in pri gostovanem obračunavanju tudi njena plačila. Vloga za upravljanje ekipe velja za to ekipo.",
+        "<strong>Član</strong> je običajna vloga za nekoga, ki dela v ekipi. <strong>Pregledovalec</strong>, kjer je na voljo, omogoča bolj omejen dostop.",
+        "Ekipe <strong>Na ravni organizacije</strong> vključujejo vse v organizaciji, tudi prihodnje člane. Njihovi lastniki in skrbniki prihajajo iz organizacije, zato Ljudje za to ekipo nimajo ločenega seznama članstva."
+      ],
+      "after": [
+        "Preden ga odprete, preklopite na ekipo, ki ji delo pripada. Znotraj te ekipe je to, kar lahko nekdo odpre, še vedno odvisno od njegovega dostopa do projekta, pogovora ali drugega elementa."
       ]
     },
     "inactive": {
