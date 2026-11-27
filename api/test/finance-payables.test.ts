@@ -4,6 +4,7 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { FinanceCashQuerySchema, type FinanceCashCommand } from '@nessie/schemas/finance-cash'
+import { FinanceCashExportPayableSchema } from '@nessie/schemas/finance-cash-reports'
 import type { FinancePayableCommand } from '@nessie/schemas/finance-payables'
 import { readFinanceCash, saveFinanceCash } from '../src/services/finance-cash/service.js'
 import { readCashReceipt, readCashReceiptOriginal } from '../src/services/finance-cash/receipts.js'
@@ -71,6 +72,8 @@ test('supplier bills retain their originals and settle once against selected-tea
     const scope = { organizationId: org.id, teamId: actor.tenant.teamId! }
     assert.deepEqual(Buffer.from((await readCashReceiptOriginal(db, scope, receiptId)).original), original)
     assert.deepEqual((await readCashReceipt(db, scope, receiptId, 1, true)).payableBill, { id: billId, supplierId })
+    const receipts = await readFinanceCash(db, actor, FinanceCashQuerySchema.parse({ area: 'receipts' }))
+    assert.deepEqual(receipts.rows.find(row => row.id === receiptId)?.payableBill, { id: billId, supplierId })
     const read = () => readFinancePayables(db, actor, { supplierId, billId, page: 1 })
     const detail = async () => (await read()).selectedBill!
     const cashBalance = async () => (await readFinanceCash(db, actor, FinanceCashQuerySchema.parse({ area: 'accounts' })))
@@ -131,5 +134,51 @@ test('supplier bills retain their originals and settle once against selected-tea
       description: 'Stationery', date: '2026-02-02', amount: '-10.50' })).resultId
     assert.deepEqual((await readCashReceiptMatches(db, scope, 'entry', candidateExpense, 1)).candidates, [])
     await assert.rejects(cash({ action: 'matchReceipt', receiptId, entryId: candidateExpense, expectedRevision: 1 }))
+
+    const voidBill = { action: 'voidBill', billId, expectedRevision: 4, date: '2026-02-04',
+      reference: 'Duplicate bill' } as const
+    assert.equal((await detail()).canVoid, false)
+    await assert.rejects(write(voidBill), { code: 'conflict' })
+    const creditAdjustment = (await detail()).adjustments.find(row => row.kind === 'credit')!
+    assert.equal(creditAdjustment.canReverse, true)
+    const reverseCredit = { action: 'reverseCredit', billId, expectedRevision: 4, adjustmentId: creditAdjustment.id,
+      date: '2026-02-03', reference: 'Credit entered by mistake' } as const
+    await assert.rejects(write({ ...reverseCredit, date: '2026-01-01' }), { code: 'invalid' })
+    await assert.rejects(write({ ...reverseCredit, adjustmentId: item.id }), { code: 'not_found' })
+    const reverseKey = randomUUID()
+    const reversal = await write(reverseCredit, reverseKey)
+    assert.deepEqual(await write(reverseCredit, reverseKey), reversal)
+    await assert.rejects(write({ ...reverseCredit, expectedRevision: 5 }), { code: 'conflict' })
+    const corrected = await detail()
+    assert.equal(corrected.due.amount, '10.50')
+    assert.equal(corrected.canVoid, true)
+    assert.equal(corrected.adjustments[0]?.reversesReference, 'C1')
+    assert.equal(corrected.adjustments[0]?.entryId, null)
+    assert.equal(corrected.adjustments.find(row => row.id === creditAdjustment.id)?.canReverse, false)
+    await assert.rejects(write({ ...voidBill, expectedRevision: 5, date: '2026-02-02' }), { code: 'invalid' })
+    const voidKey = randomUUID()
+    const voided = await write({ ...voidBill, expectedRevision: 5 }, voidKey)
+    assert.deepEqual(await write({ ...voidBill, expectedRevision: 5 }, voidKey), voided)
+    assert.equal((await detail()).voidedOn, voidBill.date)
+    assert.equal((await detail()).due.amount, '0.00')
+    assert.equal((await detail()).total.amount, '10.50')
+    assert.equal((await detail()).sourceReceiptId, receiptId)
+    assert.equal((await detail()).canVoid, false)
+    assert.equal((await detail()).adjustments[0]?.kind, 'void')
+    assert.deepEqual((await read()).balances, [{ currency: 'KWD', amount: '1.000' }])
+    assert.equal(await cashBalance(), '39.50')
+    assert.deepEqual(Buffer.from((await readCashReceiptOriginal(db, scope, receiptId)).original), original)
+    await assert.rejects(write({ ...payment, expectedRevision: 6, reference: 'After void', date: '2026-02-05' }),
+      { code: 'conflict' })
+    const exportedBill = (until: string) => db.$transaction(async tx =>
+      (await readCashReportPayables(tx, book.id, until)).find(row => row.id === billId)!)
+    assert.equal((await exportedBill('2026-02-02')).outstanding, '8.25')
+    const beforeVoid = await exportedBill('2026-02-03')
+    assert.equal(beforeVoid.outstanding, '10.50')
+    assert.equal(beforeVoid.voidedOn, undefined)
+    const afterVoid = await exportedBill('2026-02-04')
+    assert.equal(afterVoid.amount, '10.50')
+    assert.equal(afterVoid.outstanding, '0.00')
+    assert.equal(FinanceCashExportPayableSchema.parse(afterVoid).voidedOn, voidBill.date)
   } finally { await db.$disconnect() }
 })

@@ -59,7 +59,8 @@
     "steps": [
       "Otevřete <strong>Finance</strong> › <strong>Dodavatelé</strong>, zvolte dodavatele a použijte <strong>Uložit fakturu</strong>. Zadejte údaje faktury a uložte je. Chcete-li k faktuře uchovat originál, zvolte nezaúčtovaný <strong>Zdrojový doklad</strong> se stejnou částkou a měnou. Musí uvádět stejného dodavatele, nebo mít dodavatele prázdného. Originál si stáhnete tak, že otevřete zdrojový doklad.",
       "Otevřete uloženou fakturu v <strong>Přijaté faktury</strong>. Chcete-li snížit částku k úhradě, zvolte <strong>Zaznamenat dobropis dodavatele</strong> a zadejte dobropis nejvýše do výše nezaplacené částky. U částek, které jste již zaplatili, zvolte <strong>Zaznamenat provedenou platbu</strong> a vyberte aktivní účet v měně faktury. Můžete zaznamenat i částečnou platbu. Uložením se přidá odchozí peněžní pohyb.",
-      "Chcete-li opravit záznam o platbě, nejprve u jejího peněžního pohybu odstraňte případné párování s bankou. Na faktuře zvolte <strong>Stornovat záznam o platbě</strong>, zadejte důvod a použijte datum v otevřeném období. Platba i oprava zůstanou v historii faktury."
+      "Chcete-li opravit záznam o platbě, nejprve u jejího peněžního pohybu odstraňte případné párování s bankou. Na faktuře zvolte <strong>Stornovat záznam o platbě</strong>, zadejte důvod a použijte datum v otevřeném období. Platba i oprava zůstanou v historii faktury.",
+      "V historii faktury opravte dobropis volbou <strong>Stornovat dodavatelský dobropis</strong>. Před stornem faktury stornujte její platby a dobropisy. Pak zvolte <strong>Stornovat přijatou fakturu</strong>. Faktura, zdrojový doklad i historie zůstanou uložené."
     ]
   },
   "financeBank": {

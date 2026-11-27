@@ -59,7 +59,8 @@
     "steps": [
       "Avaa <strong>Talous</strong> › <strong>Toimittajat</strong>, valitse toimittaja ja käytä <strong>Tallenna lasku</strong> -toimintoa. Syötä laskun tiedot ja tallenna. Jos haluat säilyttää alkuperäisen laskun laskun yhteydessä, valitse kirjaamaton <strong>Lähdekuitti</strong>, jonka summa ja valuutta ovat samat. Sen on nimettävä sama toimittaja tai toimittajakenttä on tyhjä. Avaa lähdekuitti ladataksesi alkuperäisen.",
       "Avaa tallennettu lasku kohdassa <strong>Toimittajalaskut</strong>. Pienentääksesi maksettavaa summaa valitse <strong>Kirjaa toimittajahyvitys</strong> ja syötä hyvitys enintään avoimen määrän suuruisena. Jo maksetuille summille valitse <strong>Kirjaa tehty maksu</strong> ja valitse aktiivinen tili laskun valuutassa. Voit kirjata osittaisen maksun. Tallennus lisää lähtevän kassakirjauksen.",
-      "Maksukirjauksen korjaamiseksi poista ensin kassakirjauksen mahdollinen pankkivastaavuus. Valitse toimittajalaskussa <strong>Kirjaa maksun peruutus</strong>, anna syy ja käytä päivämäärää avoimella jaksolla. Alkuperäinen maksu ja peruutus säilyvät laskun historiassa."
+      "Maksukirjauksen korjaamiseksi poista ensin kassakirjauksen mahdollinen pankkivastaavuus. Valitse toimittajalaskussa <strong>Kirjaa maksun peruutus</strong>, anna syy ja käytä päivämäärää avoimella jaksolla. Alkuperäinen maksu ja peruutus säilyvät laskun historiassa.",
+      "Korjaa toimittajan hyvityslasku <strong>peruuttamalla se laskun tapahtumahistoriassa</strong>. Peruuta laskun maksut ja hyvitykset ennen <strong>laskun mitätöintiä</strong>. Lasku, alkuperäinen tosite ja historia säilyvät."
     ]
   },
   "financeBank": {

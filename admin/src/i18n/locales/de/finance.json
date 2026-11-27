@@ -1509,7 +1509,13 @@
     "openMovement": "Geldbewegung öffnen",
     "source": "Ursprungsbeleg",
     "openBill": "Lieferantenrechnung öffnen",
+    "voidBill": "Lieferantenrechnung stornieren",
+    "voidReason": "Stornogrund",
+    "voidHelp": "Durch das Storno entfällt der offene Betrag. Rechnung, Beleg und Verlauf bleiben erhalten.",
+    "reverseCredit": "Lieferantengutschrift stornieren",
     "kind": {
+      "credit_reversal": "Storno der Lieferantengutschrift",
+      "void": "Rechnung storniert",
       "credit": "Lieferantengutschrift",
       "payment": "Zahlung",
       "reversal": "Zahlungsstorno"
