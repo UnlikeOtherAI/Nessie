@@ -18,7 +18,7 @@
   },
   "access": {
     "title": "Yalnızca verdiğiniz erişim",
-    "text": "Bir ajan varsayılan olarak Nessie’nin kendi araçlarının ötesinde hiçbir şeye ulaşamaz. Kullanabileceği uygulamaları, ekibin tarayıcısını kullanıp kullanamayacağını, üzerinde çalışabileceği bilgisayarları ve bir e-posta adresinin olup olmayacağını siz açarsınız. Her anahtar, basıldığı anda kaydedilir; <strong>Erişimi kontrol et</strong> ise neye ulaşabildiğini ve bunun nedenini sade bir dille açıklar.",
+    "text": "Bir ajan, Nessie'nin kendi araçlarının ötesinde varsayılan olarak hiçbir yere erişemez. Kullanabileceği uygulamaları, ekibin tarayıcısını kullanıp kullanamayacağını, üzerinde çalışabileceği bilgisayarları ve bir e-posta adresi olup olmayacağını siz etkinleştirirsiniz. Her düğme bastığınız anda kaydedilir. UnlikeOtherAI sistem yöneticileri, ajanın nereye ve neden erişebildiğini öğrenmek için <strong>Check access</strong> seçeneğini kullanabilir.",
     "figureAlt": "Bir ajanın Gelişmiş sekmesinden açılan Erişim sekmesi; her araç ve uygulama için bir anahtar",
     "link": "Bkz. <guide>neleri kullanabileceğini seçin</guide> ve <browsers>tarayıcılı ajanlar</browsers>."
   },

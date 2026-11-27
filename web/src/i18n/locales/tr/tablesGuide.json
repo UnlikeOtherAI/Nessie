@@ -33,12 +33,22 @@
         "Belgeler’de <strong>Tablolar</strong>’ı açın ve <strong>İçe aktar</strong>’a basın ya da Belgeler’deki bir dosyada <strong>Bundan tablo oluştur</strong>’u kullanın.",
         "<strong>Liste nerede?</strong> altında, bir CSV ya da Excel dosyası için <strong>Dosya yükle</strong>’yi ya da <strong>Belgeler’den seç</strong>’i seçin. Birden çok sayfası olan bir Excel dosyasında <strong>Hangi sayfa?</strong> altından birini seçin.",
         "<strong>Sütunları kontrol edin</strong> altında her sütuna bakın: dahil edilip edilmeyeceğine, adına ve türüne, üç örnek değerle. Nessie değerlerden bir tür önerir ve nedenini söyler, örneğin “Her değer bir tarih, bu yüzden tarihe göre sıralanabilir.” Yanlış olan her şeyi değiştirin. Geniş dosyalarda <strong>Tümünü dahil et</strong>, <strong>Hiçbirini dahil etme</strong> ve <strong>Sütun bul</strong> işinizi kolaylaştırır. Dosyada başlık satırı yoksa <strong>İlk satır başlıklardır</strong> seçeneğini kapatın. İlk satır o zaman bir satır olarak içe aktarılır ve sütunlar siz yeniden adlandırana kadar Sütun 1, Sütun 2 diye adlandırılır.",
-        "<strong>Tablo adı</strong>nı yazın, kimlerin görebileceğini ve değiştirebileceğini seçin ve <strong>İçe aktar</strong>’a basın.",
+        "Verin <strong>Table ad</strong>, choose who ebilir gör ve change it, ve press <strong>Import</strong> button showing row count. Kontrol edin table’s audience before importing şuradan bir restricted belge.",
         "İçe aktarma sürerken sayfadan ayrılabilirsiniz. Ekibe erişiminizi kaybederseniz içe aktarma durur. O ana kadar içe aktarılan satırlar tabloda kalır."
       ],
       "after": [
-        "Bitince Nessie kaç satırın içe aktarıldığını söyler. Değeri sütununa sığmayan satırlar atlanır: <strong>Nedenini gör</strong> her birini nedeniyle listeler, <strong>Atlanan satırları indir</strong> ise düzeltmeniz için bunları bir dosya olarak verir.",
-        "Zaten var olan bir tabloya satır eklemek için tabloyu açın ve <strong>Daha fazla</strong> menüsünden <strong>Satırları içe aktar</strong>’ı seçin. Dosyanın her sütunu tablonun bir sütunuyla eşleştirilir ya da <strong>İçe aktarma</strong> veya <strong>Yeni sütun</strong> olarak ayarlanır."
+        "Ne zaman import finishes, check how many rows olur imported veya skipped, then choose <strong>Açın table</strong>."
+      ]
+    },
+    "retryImport": {
+      "title": "Fix ve retry skipped rows",
+      "steps": [
+        "On import sonuç, choose <strong>gör why</strong> içiçinde check which values did not fit their columns. <strong>Download skipped rows</strong> gives siz reported errors as bir CSV.",
+        "Correct skipped records içinde sizin source. Kaydedin bir dosya containing just those records ve column headings. Rows already imported stay içinde table.",
+        "Açın table ve choose <strong>More</strong> → <strong>Import rows</strong>. Kontrol edin which table column each source column goes into. Seçiçinde <strong>Don't import</strong> içiçinde leave bir column out veya <strong>yeni column</strong> içiçinde ekle one."
+      ],
+      "after": [
+        "Eğer sonuç shows only first skipped rows, use original dosya içiçinde check for further errors before retrying."
       ]
     },
     "edit": {

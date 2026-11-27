@@ -1,30 +1,70 @@
 {
+  "access": {
+    "title": "Kim ebilir gör billing",
+    "text": [
+      "Açın <strong>yönetici</strong> → <strong>Credits ve billing</strong>, veya follow billing link içinde bir alert veya erişim notice.",
+      "Organisation sahipler ve yöneticiler ebilir gör bill, credits, subscriptions ve payment history for all teams içinde kuruluş. Eğer siz only administer bir ekip, switch içiçinde that ekip ve open <strong>Credits ve billing</strong> içiçinde gör its <strong>Team usage</strong>. Yalnızca kuruluş billing managers ebilir gör paylaşılan balance veya make payments."
+    ]
+  },
   "setup": {
     "title": "Faturalandırmayı ayarlama",
-    "text": [
-      "Yönetim menüsünde Credits & billing bölümünü açın veya erişim bildirimini izleyin. Kuruluş sahibi ya da faturalandırma yöneticisi bölgeyi seçer, normal planı inceler ve kart ekler."
+    "steps": [
+      "As bir kuruluş sahip veya yönetici, open <strong>Credits ve billing</strong>. Eğer asked, set <strong>Billing region</strong>. Bu sets currency ve cannot olur changed later.",
+      "Kontrol edin <strong>Sizin plan</strong> for price, what olur charged separately ve actions siz ebilir take. Eğer it asks for <strong>Seats içiçinde purchase</strong>, enter number of seats before continuing.",
+      "Follow kullanılabilir payment action içiçinde ekle bir card veya approve payment. On return, wait for Nessie içiçinde check payment. Kullanın <strong>Kontrol edin again</strong> if it needs another check."
+    ],
+    "after": [
+      "Eğer siz olur using bir App Store sürüm of Nessie, open sizin ekip içinde bir web browser içiçinde make payments."
     ]
   },
   "seats": {
     "title": "Koltuklar ve davetler",
     "text": [
-      "Yeni kuruluşlar ve ücretsizden ücretli plana geçenler, mevcut üyeleri için 7 gün ücretsiz koltuk alır. Yeni birini davet etmek bu süreyi bitirir: davet gönderilmeden önce yeni koltuk dahil tüm koltuklar ödenmelidir. Ücretli planda yeni koltuk, daveti gönderdiğinizde ücretlendirilir. Bekletilen davetin ödemesinden sonra daveti yeniden gönderin. Kabul edildiğinde tekrar ücret alınmaz.",
-      "Bir daveti yeniden göndermek ödeme gerektiriyorsa iletişim kutusu açık kalır ve sonraki adımı gösterir. Kuruluş sahibi veya yöneticisi Krediler ve faturalandırma bölümünü açıp ödeme yaptıktan sonra geri dönerek daveti yeniden gönderebilir. Belirli bir neden gösterilmiyorsa daveti yeniden göndermeden önce Krediler ve faturalandırma bölümünde faturalandırma ayarlarını ve gerekli adımları kontrol edin."
+      "Seat requirements depend üzerinde sizin plan. On bir fixed-seat plan, bir invitation ebilir need bir kullanılabilir seat. Eğer Nessie says there olur none, cancel bir unused invitation veya contact support for more seats.",
+      "Eğer sending veya resending requires payment, follow sonraki step shown içinde invitation. An kuruluş sahip veya yönetici ebilir open <strong>Credits ve billing</strong>, complete payment, then return ve send invitation again."
     ]
   },
   "credits": {
     "title": "Ön ödemeli kullanım",
     "text": [
-      "Nessie’nin ödediği yapay zekâ, araştırma ve diğer hizmetleri kullanmadan önce kredi satın alın. Kayıtlı kart ve ücretsiz koltuklar kredi içermez. Kredi olmadan yeni ücretli iş başlamaz. Kredi eklemek işi otomatik olarak yeniden denemez. Telefon numaraları ayrı ücretli abonelik gerektirir. Kendi hesabınıza faturalandırılan tarayıcılar ve yerel modeller ayrı finansmanlarını korur.",
-      "Krediler bittiğinde herkes aynı mesajı görür: kuruluşun tokenları bitti ve bakiye yüklenmesi gerekiyor. Kuruluş sahipleri ve yöneticileri ayrıca faturalandırmaya giden bir düğme görür; diğer herkesten ekip yöneticisiyle iletişime geçmesi istenir."
+      "Credits pay for metered çalışma such as AI ve cloud browsers. Kontrol edin <strong>Credit balance</strong> before starting paid çalışma. Telephone numbers have bir separate subscription. Sizin own provider hesaplar ve local models keep their own funding.",
+      "Ne zaman credits run out, çalışma that needs credits pauses. Kullanın <strong>Ask for credits</strong> where offered içiçinde notify bir billing manager, veya contact sizin ekip yönetici. Once credits olur kullanılabilir, retry action yourself."
+    ]
+  },
+  "topUp": {
+    "title": "Buy credits veya set up automatic top-up",
+    "steps": [
+      "In <strong>Credits ve billing</strong>, press <strong>Buy credits</strong> ve choose bir kullanılabilir offer.",
+      "Complete checkout içinde browser. Sonra Nessie confirms payment, check <strong>Credit balance</strong> before retrying çalışma.",
+      "Nerede kullanılabilir, open <strong>Automatic top-up</strong> içiçinde choose when içiçinde ekle credits, how much içiçinde ekle ve monthly cap."
+    ],
+    "after": [
+      "Eğer bir offer changes, press <strong>Review updated options</strong> ve choose again. Eğer automatic top-up stops, check payment method ve billing alert for sonraki step."
+    ]
+  },
+  "history": {
+    "title": "Review bir billing cycle veya download bir invoice",
+    "steps": [
+      "Açın <strong>Credits ve billing</strong> → <strong>Billing history</strong>.",
+      "Basın <strong>View billing cycles</strong> ve open month içiçinde gör subscription charges, usage ve credits for that period.",
+      "İçiçinde payment records ve legal belgeler, press <strong>Invoices ve payments</strong>. Seçiçinde bir <strong>Charge month</strong>, open <strong>View invoice</strong> ve press <strong>Download legal invoice PDF</strong> when kullanılabilir."
+    ],
+    "after": [
+      "Eğer history olur still olur reconciled, press <strong>Refresh history</strong> içiçinde check again. Eğer siz gör separate <strong>Live billing</strong> ve <strong>Sandbox · test payments</strong> history, choose one siz need."
+    ]
+  },
+  "addOns": {
+    "title": "yönet subscriptions ve ekle-ons",
+    "text": [
+      "Ne zaman <strong>Subscriptions & ekle-ons</strong> appears içinde <strong>Credits ve billing</strong>, kuruluş sahipler ve yöneticiler ebilir review kullanılabilir offers ve geçerli subscriptions. Eğer siz choose içiçinde cancel bir ekle-üzerinde, check <strong>Ends</strong>, then press <strong>Confirm cancellation</strong>."
     ]
   },
   "recovery": {
     "title": "Erişimi geri açma",
     "text": [
-      "Ücretsiz deneme hatırlatıcılarını, ödeme tarihlerini ve kredi uyarılarını görmek için hesap menüsünden veya zil simgesinden Bildirimler’i açın.",
-      "Faturalandırma yöneticileri ödeme ayrıntılarını ve son tarihleri görür; diğer üyeler kuruluş yöneticisine yönlendirilir. Son tarihten sonra koltuklar ödenene kadar kuruluştaki hiç kimse Nessie’yi kullanamaz. Faturalandırma ve çıkış kullanılabilir kalır. Ödemeyi tamamlayın, tekrar kontrol edin ve ilk işleminizi yeniden deneyin.",
-      "Erişim duraklatılmış olsa bile ekip adresini açmak veya yeniden yüklemek bildirime ve Krediler ve faturalandırma bölümüne ulaşmanızı sağlar."
+      "Açın <strong>Alerts</strong> şuradan hesap menu veya use bell içiçinde gör trial reminders, payment deadlines ve credit warnings.",
+      "Eğer subscription olur unpaid ve erişim olur paused, open sizin ekip’s address içiçinde reach notice. The ekip’s çalışma olur saved. Eğer siz yönet billing, follow action shown, such as <strong>Update payment method</strong> veya <strong>Approve payment</strong>. Basın <strong>Kontrol edin again</strong> ve return içiçinde sizin çalışma when erişim olur restored.",
+      "Eğer siz do not yönet billing, ask bir kuruluş sahip veya yönetici içiçinde restore erişim."
     ]
   }
 }

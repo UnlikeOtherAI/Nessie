@@ -59,7 +59,16 @@
   "linear": {
     "title": "Birden fazla panoya yayılan Linear ekipleri",
     "text": [
-      "Bir Linear bağlantısı, tüm bir ekibi ya da seçilen Linear projelerini içe aktarabilir ve her projeyi kendi panosuna gönderebilir; bu projede ya da başka bir projede. Bunu yalnızca Linear hesabını bağlayan kişi kurabilir. Bu panolarda sütunları Linear yönetir: adları, sırası ve yeni durumları Linear’ı izler ve taşımalar tam Linear durumunu kullanır."
+      "Eğer siz connected Linear hesap, open <strong>Connected sources</strong>, select saved Linear source ve find <strong>Linear boards</strong>. Setup uses hesap already connected."
+    ],
+    "steps": [
+      "Under <strong>Ne içiçinde import</strong>, choose <strong>Whole Linear ekip</strong> veya <strong>Selected Linear projeler</strong>. İçiçinde selected projeler, tick Linear projeler siz want içiçinde import.",
+      "Seçiçinde Nessie proje ve bir board for each route. Seçiçinde bir eligible existing board veya <strong>Create bir separate board</strong>.",
+      "Set destinations for <strong>General</strong> ve <strong>Tümü</strong>. İçiçinde bir whole-ekip import, <strong>General</strong> holds issues olmadan bir active proje route. <strong>Tümü</strong> shows issues reader ebilir erişim across routed boards.",
+      "Seçiçinde <strong>Create Linear boards</strong>. Ne zaman siz return içiçinde this setup, changes içiçinde saved routes save as siz make them."
+    ],
+    "after": [
+      "Linear controls names ve order of columns. To move bir ticket, drag it veya use its <strong>Column</strong> field. Seçiçinde bir geçerli state şuradan that ticket’s Linear workflow."
     ]
   },
   "remove": {
@@ -103,6 +112,20 @@
       "Kuralı kendiniz de yapılandırabilirsiniz: <strong>Yönetici</strong> → <strong>Otomasyonlar</strong> → <strong>Yeni tetikleyici</strong>. Ajanı, <strong>Olay</strong>’ı ve ardından <strong>Yeni GitHub sorunu</strong>’nu seçin.",
       "Yalnızca kural kurulduktan sonra oluşturulan sorunlar kapsanır. Daha eski sorunların, yorumların, düzenlemelerin ve yinelenen webhook teslimatlarının içe aktarılması yeni bir ayıklama başlatmaz. Gelen her sorun, seçilen kanalda kendi sohbetini alır.",
       "Ajan proje görevlerini karşılaştırabilir ve gelen sorunun etiketlerini, önceliğini, yorumlarını ve kapalı durumunu değiştirebilir. Etiketler, yorumlar ve kapatma GitHub’a geri yazılır. Öncelik Nessie’de kalır. Ayıklama, ajana bilgisayar erişimi vermez ve uygulama işi başlatmaz."
+    ]
+  },
+  "githubWorkflow": {
+    "title": "Move GitHub issues through bir repository board",
+    "text": [
+      "A board dedicated içiçinde one GitHub repository starts ile <strong>Açın</strong>, <strong>In Progress</strong> ve <strong>Closed</strong>. Eğer board already contains local tickets veya other sources, it keeps its layout."
+    ],
+    "items": [
+      "Move bir issue içiçinde <strong>In Progress</strong> içiçinde ekle <code>içinde-progress</code> label içinde GitHub.",
+      "Move it içiçinde <strong>Açın</strong> içiçinde clear label ve reopen issue if it olur closed.",
+      "Move it içiçinde <strong>Closed</strong> içiçinde clear label ve close issue içinde GitHub."
+    ],
+    "after": [
+      "Bunlar moves need <strong>Okuyun & write</strong>. Ne zaman someone closes bir issue içinde GitHub, it appears içinde <strong>Closed</strong> regardless of how it olur closed veya whether it still has progress label."
     ]
   }
 }
