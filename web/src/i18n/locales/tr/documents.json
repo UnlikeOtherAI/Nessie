@@ -31,6 +31,17 @@
         "<strong>Sırala</strong>, bir klasörü ada, değiştirilme tarihine, oluşturulma tarihine, boyuta ya da türe göre sıralar. Alttaki şerit, klasördeki öğeleri sayar ve kuruluşunuzun depolamasının ne kadarının kullanıldığını gösterir."
       ]
     },
+    "search": {
+      "title": "Bulun bir belge",
+      "steps": [
+        "Açın <strong>arama</strong> içinde top bar ve type at least two characters.",
+        "Seçiçinde <strong>Full metin</strong> içiçinde look for words siz entered, veya <strong>Semantic</strong> içiçinde içer matches by meaning where kullanılabilir.",
+        "Açın bir belge şuradan <strong>Knowledge</strong> sonuçlar. arama uses selected ekip ve sizin erişim."
+      ],
+      "after": [
+        "Eğer bir uploaded dosya olur missing şuradan sonuçlar, right-click its row ve open <strong>Get Info</strong>. <strong>Searchable</strong> shows whether Nessie has indexed it veya why it could not."
+      ]
+    },
     "places": {
       "title": "Son, Benimle paylaşılan, Belgelerim, Tablolar, Ajanlar ve alanlar",
       "items": [
@@ -101,17 +112,23 @@
         "<strong>Word belgeleri.</strong> Metnini ve temel yapısını düzenlenebilir bir Nessie belgesine aktarmak için .docx dosyası yükleyin. Biçimlendirme farklı olabilir. Belgeyi düzenledikten sonra da özgün dosyayı indirebilirsiniz.",
         "<strong>Spreadsheet dosyaları.</strong> Yüklenen bir .xlsx, .csv ya da .tsv dosyası, burada düzenleyebileceğiniz bir spreadsheet olur. Bkz. <spreadsheets>Spreadsheet’ler</spreadsheets>.",
         "<strong>Metin dosyaları.</strong> Markdown, HTML ve düz metin dosyaları, <strong>Markdown’ı düzenle</strong>, <strong>HTML’yi düzenle</strong> ya da <strong>Metin dosyasını düzenle</strong> ile yerinde düzenlenebilir.",
-        "<strong>Bir dosyanın yeni sürümü.</strong> Dosyanın menüsünden <strong>Yeni sürüm yükle…</strong>’yi seçin. Eski sürümler geçmişinde kalır.",
+        "<strong>A yeni sürüm of bir dosya.</strong> Eğer siz edit bir dosya içinde another app, choose <strong>Upload yeni sürüm…</strong> şuradan dosya’s menu ve select revised dosya. Its link ve sürüm history stay ile it.",
         "<strong>Arşivler.</strong> Bir .zip ya da başka bir arşiv, içeriğini <strong>Arşiv içeriğini görüntüle</strong> ile gösterir. <strong>Arşivden çıkar</strong>, içeriği yanında yeni bir klasöre koyar."
-      ],
-      "after": [
-        "Arama, yüklediğiniz şeylerin metnini okur. Bir dosyanın <strong>Bilgi al</strong> bölümü, dosyanın şu an <strong>Aranabilir</strong> olup olmadığını ve olmadığında nedenini söyler — örneğin bir taslak, metni olmayan bir resim ya da okunamayacak kadar büyük bir dosya."
+      ]
+    },
+    "saveAttachment": {
+      "title": "Kaydedin bir dosya şuradan bir konuşma",
+      "steps": [
+        "Açın attachment içinde konuşma ve press <strong>Kaydedin içiçinde Docs</strong>.",
+        "Seçiçinde bir folder siz ebilir write içiçinde. The saved dosya takes that folder’s erişim rules, so check who ebilir read it before saving."
       ]
     },
     "wireframes": {
       "title": "Wireframe’ler",
       "text": [
-        "Bir wireframe, bir web sitesinin ya da uygulamanın tıklanabilir bir taslağıdır: aralarında tıklayabileceğiniz sayfalar, <strong>Kartlar</strong> ya da <strong>Satırlar</strong> olarak çizilmiş. <strong>Yeni</strong> → <strong>Wireframe</strong>’i seçin, ardından <strong>Ajanla düzenle</strong>’ye basın ve neyin değişeceğini söyleyin; bir ajan, yalnızca sizin gördüğünüz bir sohbette düzenler ve wireframe’i açan herkes kaydedilmiş sonucu görür. <strong>.wf.zip indir</strong> onu dışa aktarır ve bu dosyayı yüklemek onu düzenlenebilir bir wireframe olarak geri getirir."
+        "Seçiçinde <strong>yeni</strong> → <strong>Wireframe</strong> içiçinde sketch bir website veya app. Follow links içinde preview veya use <strong>dosyalar</strong> içiçinde jump içiçinde bir sayfa. Changing <strong>Wireframe style</strong> içiçinde <strong>Cards</strong> veya <strong>Lines</strong> changes it for everyone who opens wireframe.",
+        "Basın <strong>Edit ile ajan</strong> ve say what içiçinde change. The konuşma olur özel içiçinde siz. Saved edits appear for everyone who ebilir open wireframe.",
+        "To move bir kopya, choose <strong>Download.wf.zip</strong>. In destination folder choose <strong>yeni</strong> → <strong>Upload…</strong> ve select package. The imported wireframe olur editable ve includes its paylaşılan components."
       ]
     },
     "versions": {
@@ -165,6 +182,22 @@
         "Bir belgenin menüsündeki <strong>Bağlantıyı kopyala</strong>, adresini kopyalar. Açık bir belgenin üstündeki <strong>Bağlantıyı paylaş</strong> aynısını yapar; telefonda ise telefonun kendi paylaşım sayfasını açar. Alıcının oturum açması ve belgeye zaten erişimi olması gerekir."
       ]
     },
+    "publicLinks": {
+      "title": "Bir belgeyi bağlantıyla paylaşın",
+      "text": [
+        "Nessie hesabı olmayan biriyle bir belge ya da dosya paylaşın. Ekibiniz bağlantıyla paylaşıma izin veriyorsa, açabildiğiniz ve düzenleyebildiğiniz bir ekip ya da proje belgesini, ya da <strong>Belgelerim</strong> içindeki kendi belgenizi paylaşabilirsiniz. Hassas belgeler ve bir ajana özel belgeler bu yolla paylaşılamaz."
+      ],
+      "steps": [
+        "<strong>Belgeler</strong> içinde belgenin menüsünü açın ve <strong>Paylaşım…</strong> seçeneğini seçin.",
+        "<strong>Bağlantıya sahip herkes görüntüleyebilir</strong> seçeneğini açın.",
+        "<strong>Kopyala</strong> düğmesine basın ve bağlantıyı gönderin. Alıcı, dosya türüne göre bir önizleme ya da indirme görür.",
+        "Aynı bağlantının açılmasını durdurmak için <strong>Paylaşım…</strong> bölümüne dönün ve <strong>Bağlantıya sahip herkes görüntüleyebilir</strong> seçeneğini kapatın. Bağlantıya zaten sahip olanlar artık açamaz."
+      ],
+      "after": [
+        "A link ebilir göster later sürümler of belge. It stops opening if belge olur archived, deleted veya made sensitive. Moving belge içiçinde another ekip revokes link.",
+        "An kuruluş sahip veya yönetici ebilir open <strong>Security</strong> → <strong>belge sharing</strong> içinde selected ekip. Turning off link sharing there blocks existing links while setting olur off. To retire bir specific URL permanently, choose <strong>durdur sharing</strong> for that link. Sharing belge again creates bir yeni URL."
+      ]
+    },
     "organise": {
       "title": "Yeniden adlandırın, taşıyın ve silin",
       "text": [
@@ -179,18 +212,29 @@
     "bulk": {
       "title": "Birkaç öğeyi birden indirin, taşıyın ya da silin",
       "steps": [
-        "Klasörü açın ve <strong>Belgeleri seç</strong>’e basın.",
+        "Açın actual folder ve press <strong>Seçiçinde belgeler</strong>. On bir telefon, check its <strong>More</strong> menu. From <strong>en son</strong> veya <strong>paylaşılan ile me</strong>, go içiçinde item’s folder first.",
         "İstediğiniz öğeleri işaretleyin ya da <strong>Tümünü seç</strong>’i kullanın.",
         "<strong>ZIP indir</strong>, <strong>Taşı…</strong> ya da <strong>Sil</strong>’e basın."
       ],
       "after": [
-        "Bir ZIP en fazla 500 öğe ve 60 MiB tutar. Klasörler, görebildiğiniz içindeki her şeyle birlikte gelir. Belgeler Markdown ya da HTML, spreadsheet’ler .xlsx, wireframe’ler .wf.zip ve dosyalar yüklendikleri haliyle gelir. Bir öğe taşınamaz ya da silinemezse, diğerleri tamamlanmış kalır ve kalanları yeniden deneyebilirsiniz."
+        "You ebilir download items siz ebilir read. Moving veya deleting them needs write erişim. Eğer bir item fails içiçinde move veya sil, siz ebilir retry unfinished items şuradan same folder.",
+        "A ZIP holds up içiçinde 500 items ve 60 MiB. It includes contents of selected folders that siz ebilir read. belgeler arrive as Markdown veya HTML, spreadsheets as.xlsx, wireframes as.wf.zip ve dosyalar içinde their original format. Eğer selection olur too large, download it içinde smaller batches."
       ]
     },
     "phone": {
       "title": "Telefonunuzda",
       "text": [
         "Belgeler telefonda da aynı çalışır. Klasörler birer birer açılır; <strong>Yeni</strong> → <strong>Yükle…</strong>, telefondaki fotoğrafları ve dosyaları içinde bulunduğunuz klasöre ekler ve <strong>Bağlantıyı paylaş</strong>, bir belgeyi telefonun paylaşım sayfasından gönderir."
+      ]
+    },
+    "download": {
+      "title": "Download bir dosya içiçinde sizin device",
+      "steps": [
+        "Açın bir uploaded dosya şuradan <strong>Docs</strong> veya bir proje’s <strong>Docs</strong>, then press <strong>Download</strong>. You ebilir also choose <strong>Download</strong> şuradan dosya’s row menu.",
+        "In Android app, choose bir destination folder. In iPhone veya iPad app, choose <strong>Kaydedin içiçinde dosyalar</strong> içinde share sheet. In bir browser, dosya goes through sizin browser’s downloads."
+      ],
+      "after": [
+        "Eğer app asks siz içiçinde update for downloads, install update veya open Nessie içinde sizin browser. İçiçinde dosyalar over 64 MiB, use browser."
       ]
     },
     "project": {
@@ -280,21 +324,6 @@
         "Henüz başlatılmamış araştırma talebiniz özeldir. research.deepwater.live üzerinde yayınlama varsayılan olarak kapalıdır; açıldığında tamamlanan rapor herkese açık olur.",
         "Rapor ayrıntısında Tez, kapsamlı bölümlerle daha geniş yazım ve kanıt incelemesini seçer. Daha uzun sürebilir; sabit bir uzunluğu yoktur. Araştırma derinliği bağımsız kalır. Yalnızca özet, tez dâhil nihai raporun yazımını atlar. DeepWater seçsin, her iki ayrıntı ayarını da planlayıcıya geri verir."
       ]
-    },
-    "publicLinks": {
-      "text": [
-        "Nessie hesabı olmayan biriyle bir belge ya da dosya paylaşın. Ekibiniz bağlantıyla paylaşıma izin veriyorsa, açabildiğiniz ve düzenleyebildiğiniz bir ekip ya da proje belgesini, ya da <strong>Belgelerim</strong> içindeki kendi belgenizi paylaşabilirsiniz. Hassas belgeler ve bir ajana özel belgeler bu yolla paylaşılamaz."
-      ],
-      "steps": [
-        "<strong>Belgeler</strong> içinde belgenin menüsünü açın ve <strong>Paylaşım…</strong> seçeneğini seçin.",
-        "<strong>Bağlantıya sahip herkes görüntüleyebilir</strong> seçeneğini açın.",
-        "<strong>Kopyala</strong> düğmesine basın ve bağlantıyı gönderin. Alıcı, dosya türüne göre bir önizleme ya da indirme görür.",
-        "Aynı bağlantının açılmasını durdurmak için <strong>Paylaşım…</strong> bölümüne dönün ve <strong>Bağlantıya sahip herkes görüntüleyebilir</strong> seçeneğini kapatın. Bağlantıya zaten sahip olanlar artık açamaz."
-      ],
-      "after": [
-        "Bir kuruluşun sahibi ya da yöneticisi, bağlantıyla paylaşımın izinli olup olmadığını denetlemek için <strong>Güvenlik</strong> › <strong>Belge paylaşımı</strong> bölümünü açabilir ve seçili ekipteki bir bağlantıda <strong>Paylaşmayı durdur</strong> seçeneğini kullanabilir."
-      ],
-      "title": "Bir belgeyi bağlantıyla paylaşın"
     }
   },
   "figures": {

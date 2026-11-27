@@ -3,9 +3,9 @@
   "where": {
     "title": "Nerede bulunur",
     "items": [
-      "Sol menüde <strong>Yönetici</strong> → <strong>Ajanlar</strong>. Listede üç sekme vardır: <strong>Benim</strong>, <strong>Paylaşılan</strong> ve <strong>Yerleşik</strong>.",
+      "Ekibinizi seçin, ardından <strong>Admin</strong> → <strong>Agents</strong> seçeneklerini açın. Özel ajanlarınız için <strong>Mine</strong>, görebildiğiniz ekip ajanları için <strong>Shared</strong> ve Nessie'ye dahil edilen ajanlar için <strong>Built-in</strong> seçeneğini kullanın.",
       "Bu listenin üstündeki <strong>Yeni ajan</strong> ya da <strong>Oluştur</strong> menüsü → <strong>Ajan</strong>, yeni bir ajan başlatır.",
-      "Sayfasını açmak için listeden bir ajan seçin. Bu sayfadaki <strong>Sohbeti aç</strong>, onunla konuşmanızı sağlar.",
+      "Sayfasını açmak için listeden bir ajan seçin. <strong>Open conversation</strong> seçeneği sunuluyorsa ajanla konuşmak için bunu kullanın. Ekibinize ekleyebileceğiniz ajanları bulmak için aynı ekrandan <strong>Agent Store</strong>'a geçin.",
       "Tek bir ajanla olan bir sohbetin başlık çubuğundaki <strong>Ajan sayfasını aç</strong>, sayfasını açar. Küçük bir ekranda <strong>Diğer sayfa işlemleri</strong> altındadır."
     ]
   },
@@ -93,6 +93,32 @@
       "note": "Satış Direktörü bunların hiçbirini istemez."
     }
   },
+  "store": {
+    "title": "Agent Store'da kopyalar bulun ve paylaşın",
+    "intro": "Agent Store, birinin yayımladığı ajanın bir kopyasını eklemenize veya kendi ajanlarınızdan birini başkalarının ekleyebilmesi için hazırlamanıza olanak tanır. Kopyanın, onu ekleyen ekipte kendine ait ayarları ve erişimi vardır.",
+    "install": {
+      "title": "Birinin yayımladığı ajanı ekleyin",
+      "figureAlt": "Checks sekmesi açık ve Add to my team düğmesi görünür olan bir Agent Store listesi.",
+      "figureCaption": "Açın Checks içiçinde gör when listing olur checked ve whether Nessie staff reviewed it.",
+      "steps": [
+        "Geçiçinde ekip that needs ajan. Açın <strong>yönetici</strong> → <strong>ajanlar</strong> → <strong>ajan Store</strong> → <strong>Browse</strong>. arama by ad veya narrow sonuçlar ile <strong>Kim it olur for</strong> ve <strong>Category</strong>.",
+        "Açın listing ve read <strong>Ne's inside</strong> for exact instructions. Bakın <strong>Checks</strong> içiçinde gör what olur checked ve whether Nessie staff reviewed it.",
+        "Seçiçinde <strong>Ekleyin içiçinde my ekip</strong>. Set ad, model ve <strong>Kim ebilir use it</strong>. Seçiçinde which optional material içiçinde içer ve which tools veya connected apps it ebilir use. The instructions olur always included. You choose whether kopya olur özel veya paylaşılan at this step.",
+        "Basın <strong>Ekleyin ajan</strong>. Açın its <strong>About</strong> tab ve look under <strong>From ajan Store</strong> for connections veya grants it still needs. Eğer some of memories siz selected did not load, use <strong>Load rest</strong>."
+      ],
+      "after": "The publisher’s credentials, history ve grants stay ile original. Herhangi bir included schedules arrive switched off. Eğer <strong>gör what changed</strong> appears, bir newer sürüm olur listed. Sizin kopya keeps its geçerli sürüm."
+    },
+    "publish": {
+      "title": "Yayınlayın bir kopya of sizin ajan",
+      "steps": [
+        "Açın bir ajan siz yönet ve choose <strong>Yayınlayın içiçinde ajan Store</strong>, veya open <strong>ajan Store</strong> ve choose <strong>Yayınlayın sizin ajan</strong>.",
+        "Doldurun listing. Under <strong>Kim ebilir ekle it</strong>, choose <strong>Sizin ekip</strong> veya <strong>Sizin kuruluş</strong>. An kuruluş sahip veya yönetici ebilir also choose <strong>herkese açık</strong> for signed-içinde members across this Nessie. herkese açık listings need bir review by Nessie staff.",
+        "Under <strong>Ne travels</strong>, choose material siz want içiçinde share, then choose <strong>Prepare for publishing</strong>. Both instruction belgeler olur included. Seçiçinde only belgeler ve learned material that sizin audience ebilir read.",
+        "Okuyun prepared metin. Edit veya exclude anything checks require siz içiçinde fix. Nerede siz olur asked içiçinde decide, review passage before approving it. Yayınlayın when checks olur complete, veya send bir herkese açık sürüm for review."
+      ],
+      "after": "Şuraya dönün: <strong>ajan Store</strong> → <strong>Yours</strong> içiçinde continue bir draft veya check bir submission. On bir listed ajan, open <strong>yönet</strong> içiçinde publish bir yeni sürüm veya choose <strong>Withdraw şuradan store</strong>. Withdrawal stops yeni installs. kopyalar already added keep çalışıyor. Built-içinde ajanlar, temporary helpers, external product ajanlar ve ajanlar that use bir model üzerinde sizin own computer cannot olur published."
+    }
+  },
   "page": {
     "portrait": "Bir ajanın portresindeki kalem simgesini seçerek resim yükleyebilir ya da ekibinizin portre stilinde yeni bir çizim yapabilirsiniz; yalnızca o portre için başka bir stil de seçebilirsiniz. Kaydetmeden önce önizleyin. Yeni bir çizim ekibinize ücretlendirilir.",
     "title": "Ajanın sayfası",
@@ -105,7 +131,7 @@
       "<strong>Tetikleyiciler</strong> — onu uyandıran her şey: zamanlamalar, olaylar, webhook’lar ve elle başlatmalar. Bkz. <automations>tetikleyiciler ve otomasyonlar</automations>.",
       "<strong>Gelişmiş</strong> — nadiren açtıklarınız: <strong>Belgeler</strong>, <strong>Hatıralar</strong>, <strong>Erişim</strong> (kullanabileceği ve kimin kullanabileceği) ve <strong>Etkinlik</strong> (sohbetler ve başarısız çalıştırmalar); ardından yapılacaklar anahtarı ve silme."
     ],
-    "header": "Sayfanın üstünde <strong>Sohbeti aç</strong> ajanla konuşmanızı sağlar; <strong>Ajan Mağazası’nda yayınla</strong> ise bir kopyasını başkalarına sunar. Değiştiremediğiniz bir ajanda <strong>Size ait bir kopya oluştur</strong>, ayarlamanız için kendi kopyanızı yapar. Adın altında, her sekmede sayfa, ajanın şu an ne yaptığını gösterir; çalışırken <strong>Durdur</strong> ile birlikte, ve onu kimin yönettiğini.",
+    "header": "At top of sayfa, <strong>Açın konuşma</strong> olur kullanılabilir for ajanlar siz ebilir talk içiçinde directly. Eğer siz ebilir view bir paylaşılan ajan but cannot edit it, use <strong>Create bir kopya siz own</strong> içiçinde make sizin own kopya. Under ad, üzerinde every tab, siz ebilir gör what ajan olur doing ve who manages it. <strong>durdur</strong> appears while it works.",
     "figureAlt": "Bir ajanın Hakkında sekmesindeki sayfası; Hakkında’dan Gelişmiş’e kadar sekmeler sırasında",
     "figureCaption": "Bir ajanın sayfası. Her sekme kurulumunun bir parçasıdır.",
     "assistantTitle": "Bir ajanı değiştirmek için yardım alın",
@@ -140,7 +166,8 @@
       "<strong>Talimatlar</strong>, <strong>Hakkında</strong> sekmesinde, her çalıştırmanın başladığı yerdir. Ajanın ne için olduğunu, nasıl çalışması gerektiğini ve ne zaman sorması gerektiğini yazın. Ajanın <code>AGENTS.md</code> belgesi olarak kaydedilirler. Ajanın sohbet sırasında öğrendiği tercihler belleğinde kalır. Kalıcı talimatlarını değiştirmek için burada düzenleyin.",
       "Talimatların altındaki <strong>Diğer seçenekler</strong>, <strong>Ses ve tavır</strong>’ı içerir: ajanın insanlarla nasıl konuşacağı (<strong>Kısa ve doğrudan</strong> gibi bir üslup seçin, ardından sözcükleri düzenleyin) ve bir aramada kullanacağı ses. Çalışma biçimi <code>personality.md</code> dosyasında tutulur.",
       "<strong>Gelişmiş</strong> → <strong>Belgeler</strong>, ajanın kendi belge alanıdır. Başvuru materyalini oraya koyun; ajan çalışırken onu okur. Bir belge, ajandan daha dar bir kapsamla paylaşılabilir.",
-      "Talimatlarda ve belgelerde gizli bilgileri tutmayın: ajanın belgelerini okuyabilen herkes bunları okuyabilir."
+      "Eğer <strong>About</strong> shows <strong>Restore gerekli instructions</strong>, someone archived bir dosya ajan needs. The person who manages ajan ebilir choose <strong>Restore gerekli dosya</strong> içiçinde restore it ile its saved history.",
+      "Tutun secrets out of instructions ve belgeler. Anyone who ebilir read ajan’s belgeler ebilir read them."
     ]
   },
   "skills": {
@@ -161,10 +188,10 @@
       "<strong>Kodlama oturumları</strong> — oturumları okumak ve kontrol etmek için ayrı izinler. Bir izni açmak, desteklenmeyen bir işlemi kullanılabilir hâle getirmez.",
       "<strong>Bulut tarayıcısı</strong> — ajanın ekibin tarayıcısındaki web sitelerini kullanmasını sağlar. Bir kuruluş sahibi ya da yöneticisi açar. Bkz. <browsers>tarayıcılı ajanlar</browsers>.",
       "<strong>E-posta</strong> — ajana kendi e-posta adresini verir.",
-      "<strong>Bilgisayarlar, uygulamalar ve araştırma</strong> — üzerinde çalışabileceği bilgisayarlar her bilgisayarın <strong>Ajanlar</strong> sekmesinde, bağlı uygulamalar her uygulamanın <strong>Erişimi olan ajanlar</strong> bölümünde, araştırma ise araştırma hizmetinin sayfasında seçilir. Her satır oraya bağlanır.",
+      "<strong>Computers, apps ve research</strong> links içiçinde where siz grant erişim. Kullanın bir computer’s <strong>ajanlar</strong> tab, bir app’s <strong>ajanlar ile erişim</strong>, veya research service’s sayfa. To let ajan use bir hesap siz connected, follow link içiçinde <strong>Connected hesaplar</strong> ve yönet erişim üzerinde hesap itself.",
       "<strong>Clients kanalları</strong> — ajanın bu ekipte bulunduğu her Clients kanalı: türü, ajanın oradaki rolü, ajanın o kanal için talimatı olup olmadığı ve bir web sitesi sohbeti için yanıt verdiği klasörler ile bugünkü otomatik yanıtlar. Her satır, rolün ve talimatların değiştirildiği kanal sayfasını açar. Bölüm şunu da söyler: “When answering website visitors, this agent can use only the selected answer folders and the customer-reply tools.”"
     ],
-    "check": "<strong>Erişimi kontrol et</strong>, ajanın neye ulaşabildiğini ve bunun nedenini sade bir dille açıklar.",
+    "check": "Eğer siz have UnlikeOtherAI system administrator erişim, <strong>Tools ve apps</strong> offers <strong>Kontrol edin erişim</strong> içiçinde gör what ajan ebilir reach ve why.",
     "protected": "Bulut tarayıcısı, proje ve diğer korumalı araçları bir kuruluş sahibi ya da yöneticisi verir.",
     "figureAlt": "Gelişmiş’ten açılan Erişim; ajanın araçları ve bağlı uygulamaları için anahtarlarla",
     "figureCaption": "Erişim: her anahtar, basıldığı anda kaydedilir."
@@ -300,15 +327,22 @@
       "<strong>Paylaşılan</strong> — ajan paylaşılan kanallarda çalışabilir. Bu kanalları görebilen kişiler onu bulabilir; oraya yazabilen kişiler ona hitap edebilir. Kanala, kanalın <strong>Ayrıntılar</strong> → <strong>Ajanlar</strong> bölümünden ekleyin.",
       "Bir ajanın özel mi yoksa paylaşılan mı olacağı oluşturulduğunda seçilir ve sonradan değiştirilemez."
     ],
-    "ownershipIntro": "<strong>Gelişmiş</strong> → <strong>Erişim</strong> → <strong>Kimin kullanabileceği</strong>, ajanı kimin yönettiğini söyler:",
+    "ownershipIntro": "Açın <strong>Advanced</strong> → <strong>erişim</strong> → <strong>Kim ebilir change it</strong> içiçinde gör who manages ajan:",
     "ownership": [
-      "<strong>Size ait</strong> — siz, kuruluş sahipleri ve yöneticiler değiştirebilir.",
+      "<strong>Owned by siz</strong> means siz ebilir change ajan. Organisation sahipler ve yöneticiler ebilir also change bir paylaşılan ajan that siz own.",
       "<strong>Sahipliği ekibe devret</strong> — bir kanal üzerinden ajana ulaşabilen herkes talimatlarını, modelini, araçlarını ve sınırlarını düzenleyebilir. <strong>Ekip sahipli</strong> olarak görünür.",
       "<strong>Sahipliği al</strong> — ekip sahipli bir ajanı yeniden size verir; böylece yalnızca siz ve kuruluş sahipleri ile yöneticiler onu düzenleyebilir."
     ],
-    "store": "Başka ekiplere bir kopya vermek için onu <strong>Ajan Mağazası</strong>’nda (<strong>Yönetici</strong> → <strong>Ajan Mağazası</strong>) yayınlayın. Yayınlamak hazırlanmış bir kopya oluşturur: onu kuran herkes kendi bağımsız ajanını alır; sizin ajanınız ve erişimi sizde kalır. Bir ajanı dosya olarak saklamak için sayfasındaki <strong>Gelişmiş</strong> bölümünü açın ve <strong>Paket olarak indir</strong> seçeneğini seçin. Dosyada ajan ve alt ajanları, talimatları, ayarları, araçları, belgeleri, yapılacakları, becerileri ve resimleri bulunur; ancak ajanın ve alt ajanlarının çalışırken topladığı hiçbir şey bulunmaz: sohbet, hatıra, kayıt, oturum açma bilgisi ya da anahtar yoktur.",
+    "store": "To give others bir kopya, <store>publish it içinde ajan Store</store>. To keep bir ajan as bir dosya, open <strong>Advanced</strong> ve choose <strong>Download as bir package</strong>. The package ebilir içer its sub-ajanlar, instructions, ayarlar, belgeler, checklists, skills ve pictures. konuşmalar, memories, customer records, logins ve keys stay out of package.",
     "figureAlt": "Gelişmiş’ten açılan Erişim; kimin kullanabileceği, kimin değiştirebileceği ve Sahipliği ekibe devret düğmesi",
     "figureCaption": "Erişim: ajanı kimin kullanabileceği ve kimin değiştirebileceği."
+  },
+  "supervision": {
+    "title": "Seçiçinde which ajanlar bir supervised üye ebilir use",
+    "items": [
+      "Team yöneticiler ebilir open <strong>yönetici</strong> → <strong>kişiler</strong> → <strong>Members</strong> içinde üye’s ekip ve select person. Under <strong>ajanlar they ebilir use</strong>, tick ajanlar they ebilir talk içiçinde. Leave every box clear içiçinde allow all ajanlar they ebilir otherwise use. Their Personal Assistant stays kullanılabilir. gör <memberRules>guidance, hours ve allowed ajanlar</memberRules>.",
+      "Nerede bir konuşma falls under supervision, üye sees <strong>yöneticiler of this ekip ebilir read this konuşma.</strong> yöneticiler have read-only erişim through <strong>Okuyun konuşmalar</strong> üzerinde üye’s sayfa. The üye’s own Personal Assistant konuşmalar stay özel. gör <supervision>how supervision works</supervision>."
+    ]
   },
   "memories": {
     "title": "Neleri hatırlar",
@@ -316,11 +350,11 @@
     "items": [
       "<strong>Sizin</strong> hatıralar, nasıl ele alınmak istediğinizi ve ajanın sizinle birlikte öğrendiklerini tutar. <strong>Ekiple paylaşılan</strong> ise herkes için sakladıklarını tutar.",
       "Kendiniz hakkında laf arasında söz ettiğiniz bir şey, örneğin bir beslenme biçimi, müsait olmadığınız saatler ya da bir harcama sınırı, sorduğunuz görevden ayrı olarak hatırlanır. Ajan bunu daha sonra başka bir şey sorduğunuzda göz önünde bulundurur ve yalnızca soran siz olduğunuzda.",
-      "Bir hatıraya bakarak nerede öğrenildiğini görün. <strong>Düzelt</strong>, düzeltmenizi bir taslak olarak kaydeder; kullanımda olan sürüm, o zamana kadar kullanımda kalır. <strong>Unut</strong>, onun saklandığı herkes için hatırayı kaldırır.",
-      "<strong>Bu ajan için hatıraları tut</strong> anahtarı, öğrenmesini durdurur. Mevcut hatıralar okunabilir kalır, böylece onları yine de unutturabilirsiniz.",
+      "Seçiçinde bir memory içiçinde gör where it olur learned. İçiçinde bir learned memory, <strong>Correct</strong> usually saves bir draft while geçerli sürüm stays içinde use. A correction içiçinde bir unverified local procedure needs checking again. İçiçinde bir memory siz explicitly asked ajan içiçinde save, <strong>Update memory</strong> replaces saved sürüm.",
+      "Switch off <strong>Tutun memories for this ajan</strong> içiçinde durdur it learning reusable procedures ve using memory service. You ebilir still read veya forget existing memories. <strong>Saved memories</strong> siz asked it içiçinde keep stay kullanılabilir when learned memory olur off veya disconnected.",
       "Bir ajana öğrendiği bir şeyin değiştiğini söylediğinizde, örneğin yeni bir süreç ya da yeni bir değer, yeni sürümü tutar ve eskisini kullanmayı bırakır. Bir şeyin eskiden nasıl olduğunu görmek için ajana sorun; değiştikleri tarihlerle önceki sürümleri listeleyebilir."
     ],
-    "note": "Yalnızca açabildiğiniz yerlerde öğrenilen hatıraları görürsünüz.",
+    "note": "You only gör memories learned içinde places siz ebilir open. Kullanın Forget içiçinde kaldır every sürüm for everyone it olur kept for. mesajlar already sent içinde konuşmalar stay there.",
     "figureAlt": "Gelişmiş’ten açılan Hatıralar; Bu ajan için hatıraları tut anahtarı ve Sizin ile Ekiple paylaşılan listeleri",
     "figureCaption": "Hatıralar: ajanın öğrendiklerini okuyun, düzeltin ya da unutturun."
   },
