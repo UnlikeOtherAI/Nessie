@@ -98,6 +98,7 @@
     ]
   },
   "financeCashReports": {
+    "text": ["Ekspor baru mencakup saldo kas awal dan akhir periode. Pembalikan memakai kurs pada tanggal entri awal. Batas waktu piutang mengikuti zona waktu laporan."],
     "title": "Tinjau laporan kas dan bekukan ekspor akuntan",
     "steps": [
       "Di <strong>Keuangan</strong>, temukan <strong>Saldo kas</strong> dan pilih <strong>Laporan</strong>. Atur <strong>Dari</strong> dan <strong>Hingga</strong>, pilih mata uang pelaporan secara opsional, lalu pilih <strong>Terapkan periode</strong>.",
@@ -108,6 +109,12 @@
     "after": [
       "Ekspor mencakup rincian rekening koran bank yang berakhir pada periode yang dipilih beserta tautan ke dokumen aslinya. Ekspor juga mencakup piutang dan tagihan pemasok hingga tanggal akhir, jika tersedia. Ekspor mencantumkan bagian apa pun yang tidak dapat disertakan. Untuk mengunduh ekspor tersimpan yang berisi piutang, Anda memerlukan akses ke catatan tersebut.",
       "Untuk tim yang memiliki piutang tercatat, Anda dapat membekukan ekspor sebelum menambahkan akun kas. Anda memerlukan izin untuk melihat dan membuat catatan kas serta membaca piutang tim."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Laporan akuntansi",
+    "text": [
+      "Buka Keuangan → Laporan → Laporan akuntansi dan pilih periode. Buka akun untuk melihat entri jurnal yang membentuk saldonya. Laporan dan unduhan mencakup entri yang telah dibukukan hingga nomor urut yang ditampilkan."
     ]
   },
   "financeReporting": {
@@ -360,7 +367,8 @@
   "financeGeneralLedger": {
     "title": "Buku besar",
     "text": [
-      "Buka <strong>Finance › General ledger</strong>, lalu pilih mata uang dan tanggal awal. Tambahkan akun dan catat saldo awal pada tanggal itu. Tinjau catatan dan kurs sebelum membukukan, balik jurnal jika diperlukan, lalu tutup periode yang sudah diperiksa."
+      "Buka <strong>Finance › General ledger</strong>, lalu pilih mata uang dan tanggal awal. Tambahkan akun dan catat saldo awal pada tanggal itu. Tinjau catatan dan kurs sebelum membukukan, balik jurnal jika diperlukan, lalu tutup periode yang sudah diperiksa.",
+      "Tinjau usulan program di Buku besar. Periksa dokumen yang belum dibukukan sebelum menutup periode dan catat penyesuaian berikutnya dalam periode terbuka."
     ]
   }
 }

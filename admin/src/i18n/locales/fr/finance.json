@@ -1,4 +1,39 @@
 {
+  "ledgerStatements": {
+    "sources": "Vérifier les écritures sources",
+    "cash": "Rapports de trésorerie",
+    "title": "États comptables",
+    "trial_balance": "Balance générale",
+    "profit_and_loss": "Compte de résultat",
+    "balance_sheet": "Bilan",
+    "earnings": "Résultat des périodes antérieures",
+    "total": "Total",
+    "debit": "Débit",
+    "credit": "Crédit",
+    "account_type": "Type de compte",
+    "asset": "Actifs",
+    "liability": "Dettes",
+    "equity": "Capitaux propres comptabilisés",
+    "income": "Produits",
+    "expense": "Charges",
+    "net": "Résultat net",
+    "prior_earnings": "Résultat des périodes antérieures",
+    "period_earnings": "Résultat de la période",
+    "liabilities_and_equity": "Dettes et capitaux propres",
+    "coverage": "Ces états reposent sur les écritures comptabilisées dans le grand livre. Les mouvements de trésorerie et les factures clients et fournisseurs apparaissent après leur comptabilisation dans le grand livre.",
+    "position": "{{currency}} · Jusqu’à l’écriture n° {{sequence}}",
+    "pin": "Conserver cette version dans le lien",
+    "download": "Télécharger les états comptables au format {{format}}",
+    "unavailable": "L’état comptable ou les mouvements du compte sont indisponibles.",
+    "noBook": "Configurez le grand livre pour générer les états comptables.",
+    "ledger": "Grand livre",
+    "back": "Retour aux états",
+    "activityPeriod": {
+      "closing": "Écritures jusqu’au {{until}} inclus",
+      "period": "Écritures du {{from}} au {{until}} inclus",
+      "prior": "Écritures antérieures au {{from}}"
+    }
+  },
   "cashReports": {
     "cashBalances": "Soldes de trésorerie",
     "balanceDate": "Au {{date}}",
@@ -1205,7 +1240,6 @@
     "viewDemo": "Voir la démonstration Finance",
     "demoLabel": "Démonstration · données fictives",
     "intro": "Sélectionnez un client pour consulter ses coordonnées et ses brouillons de facture.",
-    "help": "Sélectionnez un client de cette équipe pour consulter ses coordonnées à jour dans DeepCRM et ses brouillons de facture enregistrés. Dans Finances, ouvrez Factures pour voir les documents émis et les montants restant à payer.",
     "recordsUnavailable": "Les données financières ne sont pas encore disponibles.",
     "unnamedClient": "Nom indisponible",
     "nativeId": "Identifiant de fiche CRM",
@@ -1245,7 +1279,6 @@
     "new": "Nouveau brouillon de facture",
     "editorTitle": "Brouillon de facture",
     "intro": "Préparez un brouillon de facture. Les modifications sont enregistrées automatiquement lorsque tous les champs obligatoires sont valides. Un brouillon ne crée ni facture ni créance.",
-    "help": "Les modifications sont enregistrées automatiquement lorsque tous les champs obligatoires sont valides. Si l’enregistrement est suspendu, suivez le message au-dessus du brouillon. Copier le nom actuel dans ce brouillon remplace le nom du brouillon par le nom actuel dans Clients. Un brouillon ne crée pas de facture et n’enregistre aucun montant dû.",
     "clientFilter": "Filtré sur la référence client de ce lien. Les coordonnées actuelles du client sont indisponibles.",
     "all": "Afficher tous les brouillons",
     "empty": "Aucun brouillon de facture pour le moment. Créez-en un pour commencer.",
@@ -1395,7 +1428,6 @@
       "payer": "Le payeur enregistré sur ce brouillon, le cas échéant.",
       "deliveryContact": "Le contact de livraison enregistré sur ce brouillon. Cela ne confirme pas la livraison."
     },
-    "inventoryHelp": "Ouvrez un brouillon pour poursuivre sa modification ou choisissez Nouveau brouillon de facture. Les noms de facturation sont du contenu documentaire enregistré. Un filtre client utilise la référence exacte du lien ; les coordonnées actuelles dans Clients nécessitent un accès distinct.",
     "inventoryIntro": "Ouvrez un brouillon de facture pour consulter ses informations enregistrées. Un brouillon ne crée pas de facture et n’enregistre aucun montant dû.",
     "clientFilterNamed": "Brouillons pour {{name}}",
     "savedNamesHint": "Les noms de facturation ci-dessous sont du contenu documentaire enregistré.",
@@ -1403,8 +1435,7 @@
     "chooseBillTo": "Choisir qui facturer",
     "choosePayer": "Choisir le payeur",
     "chooseDeliveryContact": "Choisir le contact de livraison",
-    "emptyReadOnly": "Aucun brouillon de facture pour le moment.",
-    "inventoryHelpReadOnly": "Ouvrez un brouillon pour consulter ses informations enregistrées. Les noms de facturation sont du contenu documentaire enregistré. Un filtre client utilise la référence exacte du lien ; les coordonnées actuelles dans Clients nécessitent un accès distinct."
+    "emptyReadOnly": "Aucun brouillon de facture pour le moment."
   },
   "evidence": {
     "title": "Choisir un fichier existant",
@@ -1529,7 +1560,6 @@
       "reopen": "Déverrouillez la période pour les corrections. La clôture précédente figure dans l’historique.",
       "correct": "Modifiez la date de fin ou le solde de clôture bancaire. Le CSV original reste disponible."
     },
-    "help": "Importez un relevé pour un compte de cette équipe. Rapprochez chaque ligne d’une écriture et clôturez le relevé lorsque son solde correspond au livre de caisse.",
     "reopened": "Rouvert"
   },
   "payables": {
@@ -1651,6 +1681,13 @@
     "postedLater": "Comptabilisé après ce rapport",
     "sourceReportPin": "Les pièces affichées sont actuelles. L’état de comptabilisation est comparé à la séquence d’écritures {{sequence}}.",
     "moreMatches": "D’autres pièces ont la même date et le même montant. Vérifiez les pièces d’origine avant de comptabiliser.",
+    "proposals": "Approbations du grand livre",
+    "viewPosting": "Voir l’enregistrement sauvegardé",
+    "closeCoverage": "Pièces non comptabilisées du {{from}} au {{until}} ({{count}})",
+    "acknowledgeCloseCoverage": "J’ai vérifié les pièces non comptabilisées pour cette clôture.",
+    "priorPeriodHelp": "Cette pièce relève d’une période clôturée. Comptabilisez l’ajustement à une date d’une période ouverte et indiquez le motif.",
+    "priorPeriodReason": "Motif de l’ajustement",
+    "sourceDate": "Date d’origine de la pièce",
     "errors": {
       "invalid": "Vérifiez les numéros de compte, les montants et la date comptable.",
       "unbalanced": "Les totaux au débit et au crédit doivent être égaux.",

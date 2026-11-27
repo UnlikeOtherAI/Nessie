@@ -98,6 +98,7 @@
     ]
   },
   "financeCashReports": {
+    "text": ["Jaunajos eksportos ir iekļauts perioda sākuma un beigu naudas atlikums. Storno ierakstiem izmanto sākotnējā ieraksta datuma valūtas kursu. Debitoru parādu perioda beigas nosaka pārskata laika josla."],
     "title": "Pārskatiet naudas pārskatus un iesaldējiet grāmatveža eksportu",
     "steps": [
       "Sadaļā <strong>Finanses</strong> atrodiet <strong>Naudas atlikumi</strong> un izvēlieties <strong>Pārskati</strong>. Iestatiet <strong>No</strong> un <strong>Līdz</strong>, pēc izvēles izvēlieties pārskata valūtu un nospiediet <strong>Piemērot periodu</strong>.",
@@ -108,6 +109,12 @@
     "after": [
       "Eksportā ir informācija par bankas izrakstiem, kas beidzas izvēlētajā periodā, un saites uz to oriģinālajiem ierakstiem. Ja tie ir pieejami, eksportā iekļauti debitoru parādi un piegādātāju rēķini līdz beigu datumam. Eksportā norādītas visas sadaļas, kuras nevarēja iekļaut. Lai lejupielādētu saglabātu eksportu ar debitoru parādiem, jums nepieciešama piekļuve šiem ierakstiem.",
       "Komandai, kurai ir reģistrēti debitoru parādi, pirms naudas konta pievienošanas var iesaldēt eksportu. Nepieciešama atļauja skatīt un izveidot kases ierakstus un lasīt komandas debitoru parādus."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Grāmatvedības pārskati",
+    "text": [
+      "Atveriet Finanses → Pārskati → Grāmatvedības pārskati un izvēlieties periodu. Atveriet kontu, lai redzētu ierakstus, kas veido tā atlikumu. Pārskatos un lejupielādēs ir iegrāmatotie ieraksti līdz parādītajam kārtas numuram."
     ]
   },
   "financeReporting": {
@@ -360,7 +367,8 @@
   "financeGeneralLedger": {
     "title": "Virsgrāmata",
     "text": [
-      "Atveriet <strong>Finance › General ledger</strong> un izvēlieties valūtu un sākuma datumu. Pievienojiet kontus un iegrāmatojiet sākuma atlikumus šajā datumā. Pārbaudiet saglabātos ierakstus un valūtas kursus pirms grāmatošanas, pēc vajadzības veiciet pretgrāmatojumu un slēdziet pārbaudīto periodu."
+      "Atveriet <strong>Finance › General ledger</strong> un izvēlieties valūtu un sākuma datumu. Pievienojiet kontus un iegrāmatojiet sākuma atlikumus šajā datumā. Pārbaudiet saglabātos ierakstus un valūtas kursus pirms grāmatošanas, pēc vajadzības veiciet pretgrāmatojumu un slēdziet pārbaudīto periodu.",
+      "Programmu priekšlikumus pārskatiet virsgrāmatā. Pirms perioda slēgšanas pārbaudiet neiegrāmatotos dokumentus un vēlākus labojumus iegrāmatojiet atvērtā periodā."
     ]
   }
 }

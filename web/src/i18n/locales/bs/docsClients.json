@@ -98,6 +98,7 @@
     ]
   },
   "financeCashReports": {
+    "text": ["Novi izvozi uključuju početno i završno stanje za period. Storno koristi kurs s datuma prvobitnog knjiženja. Presjek potraživanja prati vremensku zonu izvještaja."],
     "title": "Pregledajte izvještaje o gotovini i zamrznite izvoz za računovođu",
     "steps": [
       "U <strong>Finansije</strong> pronađite <strong>Stanja gotovine</strong> i odaberite <strong>Izvještaji</strong>. Postavite <strong>Od</strong> i <strong>Do</strong>, po želji odaberite valutu izvještavanja i odaberite <strong>Primijeni period</strong>.",
@@ -108,6 +109,12 @@
     "after": [
       "Izvoz uključuje detalje bankovnih izvoda koji završavaju u odabranom periodu i veze na njihove originale. Uključuje potraživanja i dobavljačke račune zaključno s krajnjim datumom, kada su dostupni. Izvoz navodi sve odjeljke koje nije mogao uključiti. Za preuzimanje sačuvanog izvoza s potraživanjima potreban vam je pristup tim zapisima.",
       "Za tim sa evidentiranim potraživanjima možete sačuvati izvoz prije dodavanja novčanog računa. Potrebna vam je dozvola da pregledate i kreirate knjigovodstvene zapise o gotovini i da čitate potraživanja tima."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Računovodstveni izvještaji",
+    "text": [
+      "Otvorite Finansije → Izvještaji → Računovodstveni izvještaji i izaberite period. Otvorite konto da vidite knjiženja iza salda. Izvještaji i preuzete datoteke obuhvataju knjižene stavke do prikazanog rednog broja."
     ]
   },
   "financeReporting": {
@@ -360,7 +367,8 @@
   "financeGeneralLedger": {
     "title": "Glavna knjiga",
     "text": [
-      "Otvorite <strong>Finance › General ledger</strong> i odaberite valutu i početni datum. Dodajte račune i unesite početna stanja na taj datum. Prije knjiženja provjerite sačuvane zapise i kurseve, po potrebi stornirajte knjiženja i zatvorite pregledani period."
+      "Otvorite <strong>Finance › General ledger</strong> i odaberite valutu i početni datum. Dodajte račune i unesite početna stanja na taj datum. Prije knjiženja provjerite sačuvane zapise i kurseve, po potrebi stornirajte knjiženja i zatvorite pregledani period.",
+      "Pregledajte prijedloge programa u glavnoj knjizi. Provjerite neproknjižene dokumente prije zatvaranja i evidentirajte naknadnu ispravku u otvorenom periodu."
     ]
   }
 }

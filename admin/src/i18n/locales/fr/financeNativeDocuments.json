@@ -94,15 +94,6 @@
     "unknown": "Aucun reçu validé n’est visible à cette date limite. L’opération peut encore être validée ; conservez la tentative d’origine.",
     "readOnly": "Seule l’opération d’origine est vérifiée. Aucune action financière n’est répétée et aucun reçu n’est remplacé."
   },
-  "help": {
-    "title": "Lire les documents natifs",
-    "history": "Les noms, adresses et montants acceptés du document sont des données historiques. Cette vue ne charge pas les profils CRM actuels.",
-    "invoice": "Le reste à payer est le brut enregistré moins les affectations actives d’encaissements et d’avoirs. Les affectations annulées sont exclues à la date limite choisie.",
-    "credit": "Un avoir corrige une facture d’origine. Émettre un avoir, l’affecter et enregistrer un remboursement sont des étapes distinctes.",
-    "association": "Le regroupement vérifié modifie l’emplacement du document dans la liste. Il ne transfère jamais la dette d’origine ni la valeur utilisable à un autre client.",
-    "delivery": "La préparation, le téléchargement par l’émetteur et la mise à disposition du client sont des faits distincts. Ces lectures ne prouvent ni remise légale ni reconnaissance fiscale.",
-    "recovery": "Une lecture de reçu absente ou refusée n’annule pas une opération validée. Conservez la clé d’origine et utilisez la procédure de récupération prise en charge."
-  },
   "disputes": {
     "title": "Litiges enregistrés",
     "coverage": "Litiges actuellement enregistrés dans Nessie pour cette facture.",

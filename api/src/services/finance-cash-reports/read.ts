@@ -18,13 +18,15 @@ function fixed(currency: FinanceCurrency, value: bigint) {
 }
 const byCurrency = <T>(values: Map<FinanceCurrency, T>) => [...values].sort(([a], [b]) => a.localeCompare(b))
 
-export async function cashBalances(tx: Prisma.TransactionClient, bookId: string, through: string) {
-  const day = cashDate(through)
+export async function cashBalances(tx: Prisma.TransactionClient, bookId: string, date: string,
+  boundary: 'through' | 'before' = 'through') {
+  const day = cashDate(date)
+  const cutoff = boundary === 'before' ? { lt: day } : { lte: day }
   const [accounts, amounts] = await Promise.all([
-    tx.financeCashAccount.findMany({ where: { bookId, openedOn: { lte: day } },
+    tx.financeCashAccount.findMany({ where: { bookId, openedOn: cutoff },
       select: { id: true, name: true, openedOn: true, currency: true, opening: true },
       orderBy: [{ currency: 'asc' }, { name: 'asc' }, { id: 'asc' }] }),
-    tx.financeCashEntry.groupBy({ by: ['accountId'], where: { bookId, bookedOn: { lte: day } }, _sum: { amount: true } }),
+    tx.financeCashEntry.groupBy({ by: ['accountId'], where: { bookId, bookedOn: cutoff }, _sum: { amount: true } }),
   ])
   const movements = new Map(amounts.map(row => [row.accountId, row._sum.amount]))
   const balanceMap = new Map<FinanceCurrency, bigint>()
@@ -54,12 +56,25 @@ const flowRow = (currency: FinanceCurrency, { incoming, outgoing }: Flow) =>
 const sourceSelect = {
   id: true, accountId: true, bookedOn: true, description: true, amount: true, receiptId: true,
   reversesId: true, transferKey: true, account: { select: { name: true, currency: true } },
-  reverses: { select: { amount: true, transferKey: true, receiptId: true } },
+  reverses: { select: { amount: true, transferKey: true, receiptId: true, bookedOn: true } },
 } satisfies Prisma.FinanceCashEntrySelect
+
+async function priorExchangeDates(tx: Prisma.TransactionClient, bookId: string, period: FinanceReportPeriod) {
+  const rows = await tx.$queryRaw<Array<{ bookedOn: Date }>>`
+    SELECT DISTINCT original.booked_on AS "bookedOn"
+    FROM finance_cash_entries reversal
+    JOIN finance_cash_entries original ON original.book_id = reversal.book_id AND original.id = reversal.reverses_id
+    WHERE reversal.book_id = ${bookId}::uuid AND reversal.booked_on >= ${period.since}::date
+      AND reversal.booked_on <= ${period.until}::date AND original.booked_on < ${period.since}::date
+      AND original.transfer_key IS NULL
+  `
+  return rows.map(row => row.bookedOn)
+}
 
 export async function cashPeriodSources(tx: Prisma.TransactionClient, bookId: string, period: FinanceReportPeriod,
   filter?: { page: number; flow?: FinanceCashReportSource['flow']; sourceCurrency?: FinanceCurrency }) {
-  const rates = period.currency ? await loadFinanceRateBook(tx, bookId, period.since, period.until) : undefined
+  const rates = period.currency ? await loadFinanceRateBook(tx, bookId, period.since, period.until,
+    await priorExchangeDates(tx, bookId, period)) : undefined
   const native = new Map<FinanceCurrency, Flow>()
   const reporting = emptyFlow()
   const sources: FinanceCashReportSource[] = []
@@ -83,8 +98,10 @@ export async function cashPeriodSources(tx: Prisma.TransactionClient, bookId: st
       const transferKey = row.transferKey ?? row.reverses?.transferKey ?? null
       const flow: FinanceCashReportSource['flow'] = transferKey ? 'transfers'
         : (row.reverses?.amount ?? row.amount).isPositive() ? 'receipts' : 'payments'
+      // A correction cancels the original converted movement. Its own date still controls inclusion.
+      const conversionDate = row.reverses ? dayString(row.reverses.bookedOn) : date
       const conversion = flow !== 'transfers' && period.currency
-        ? rates?.convert({ currency, amount }, period.currency, date) : undefined
+        ? rates?.convert({ currency, amount }, period.currency, conversionDate) : undefined
       let reportAmount: string | null = null
       let rate: FinanceCashReportSource['rate'] = null
       let exclusion: FinanceCashReportSource['exclusion'] = null

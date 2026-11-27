@@ -98,6 +98,7 @@
     ]
   },
   "financeCashReports": {
+    "text": ["Uudet viennit sisältävät kauden alku- ja loppusaldot. Vastakirjauksissa käytetään alkuperäisen kirjauksen päivämäärän vaihtokurssia. Myyntisaamisten katkaisussa noudatetaan raportin aikavyöhykettä."],
     "title": "Tarkista kassaraportit ja lukitse kirjanpitäjän vienti",
     "steps": [
       "Avaa <strong>Talous</strong>-kohdasta <strong>Kassasaldot</strong> ja valitse <strong>Raportit</strong>. Aseta <strong>Alkaen</strong> ja <strong>Päättyen</strong>, valitse halutessasi raportointivaluutta ja valitse <strong>Käytä jaksoa</strong>.",
@@ -108,6 +109,12 @@
     "after": [
       "Vienti sisältää valitulla jaksolla päättyvien pankkitiliotteiden tiedot ja linkit niiden alkuperäiskappaleisiin. Se sisältää saatavat ja toimittajalaskut loppupäivään asti, jos ne ovat saatavilla. Vienti luettelee kaikki osiot, joita se ei voinut sisällyttää. Tallennetun viennin lataaminen, joka sisältää saatavat, edellyttää pääsyä näihin tietueisiin.",
       "Tiimille, jolla on kirjattuja saatavia, voi jäädyttää viennin ennen kassatilin lisäämistä. Tarvitaan oikeus nähdä ja luoda kassakirjauksia sekä lukea tiimin saatavat."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Kirjanpitoraportit",
+    "text": [
+      "Avaa Talous → Raportit → Kirjanpitoraportit ja valitse ajanjakso. Avaa tili nähdäksesi saldon taustalla olevat kirjaukset. Raportit ja ladatut tiedostot sisältävät kirjaukset näytettyyn järjestysnumeroon asti."
     ]
   },
   "financeReporting": {
@@ -360,7 +367,8 @@
   "financeGeneralLedger": {
     "title": "Pääkirja",
     "text": [
-      "Avaa <strong>Finance › General ledger</strong> ja valitse valuutta ja aloituspäivä. Lisää tilit ja kirjaa alkusaldot tälle päivälle. Tarkista tallennetut tapahtumat ja valuuttakurssit ennen kirjaamista, tee tarvittaessa vastakirjaus ja sulje tarkastettu kausi."
+      "Avaa <strong>Finance › General ledger</strong> ja valitse valuutta ja aloituspäivä. Lisää tilit ja kirjaa alkusaldot tälle päivälle. Tarkista tallennetut tapahtumat ja valuuttakurssit ennen kirjaamista, tee tarvittaessa vastakirjaus ja sulje tarkastettu kausi.",
+      "Tarkista ohjelmien ehdotukset pääkirjassa. Tarkista kirjaamattomat tositteet ennen sulkemista ja kirjaa myöhemmät oikaisut avoimelle kaudelle."
     ]
   }
 }

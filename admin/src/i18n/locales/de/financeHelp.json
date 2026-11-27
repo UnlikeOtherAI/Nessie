@@ -1,0 +1,384 @@
+{
+  "sections": {
+    "here": "Auf dieser Seite",
+    "forms": "Die Register des Entwurfs",
+    "upload": "Kontoauszug hochladen",
+    "reconcile": "Zuordnen und abschließen",
+    "export": "Export für die Buchhaltung",
+    "words": "Was die Begriffe bedeuten",
+    "notes": "Gut zu wissen",
+    "where": "Wo Sie was finden",
+    "access": "Zugriff und Assistent"
+  },
+  "terms": {
+    "openRow": "Eine Zeile öffnen",
+    "filters": "Filter",
+    "links": "Verknüpfungen",
+    "csv": "CSV-Format",
+    "manual": "Nichts bucht sich selbst",
+    "clientPayments": "Zahlungen von Kunden",
+    "clientPayment": "Zahlung eines Kunden",
+    "history": "Erfasster Verlauf",
+    "czech": "Tschechische Belege",
+    "draft": "Ein Entwurf ist keine Rechnung",
+    "saving": "Speichern",
+    "creditAllocation": "Eine Gutschrift zuordnen",
+    "noMoney": "Es fließt kein Geld",
+    "lostResponse": "Verlorene Antwort",
+    "access": "Ihr Zugriff",
+    "assistant": "Seitenassistent"
+  },
+  "common": {
+    "search": "Filtert die Liste beim Tippen. Die Pfeile unter der Liste blättern durch die Seiten.",
+    "access": "Finanzen zeigt nur Datensätze dieses Teams, die Sie lesen dürfen. Fehlt eine Seite oder Schaltfläche, schließt Ihr Zugriff sie nicht ein.",
+    "assistant": "Der Seitenassistent kann diese Schritte erklären und beim Finden der Seite helfen. Die hier angezeigten Namen, Beträge oder Dateien kann er nicht lesen."
+  },
+  "home": {
+    "summary": "Kontostände, offene Beträge der Kunden und der Weg zu jeder Aufgabe in Finanzen.",
+    "balances": "Salden der Geldkonten. „{{reports}}“ öffnet den Cashflow eines Zeitraums und den Export.",
+    "records": "Die Zeilen öffnen „{{issuer}}“, „{{invoices}}“, „{{credits}}“ und „{{settlements}}“.",
+    "outstanding": "Was Kunden auf ausgestellte Rechnungen nach zugeordneten Eingängen und Gutschriften schulden, je Währung.",
+    "more": "Die Seiten des Kassenbuchs, „{{drafts}}“, „{{clients}}“ und eine Demo mit Beispieldaten."
+  },
+  "accounts": {
+    "summary": "Die Bank- und Geldkonten des Teams und ihre Salden.",
+    "add": "Geben Sie „{{name}}“, „{{currency}}“, „{{date}}“ und „{{opening}}“ ein und wählen Sie „{{add}}“.",
+    "open": "Zeigt Saldo und Transaktionen des Kontos."
+  },
+  "accountLedger": {
+    "summary": "Ein Konto mit Saldo und Transaktionen.",
+    "entry": "Geldein- oder -ausgang auf diesem Konto: „{{date}}“, „{{description}}“ und „{{amount}}“ (Plus für Eingang, Minus für Ausgang).",
+    "transfer": "Geben Sie „{{destination}}“, „{{date}}“ und „{{amount}}“ ein. „{{received}}“ erscheint bei unterschiedlichen Währungen; „{{fee}}“ ist optional.",
+    "manage": "„{{rename}}“, „{{archive}}“ oder „{{reactivate}}“. Beenden Sie vor dem Archivieren anstehende Planungen.",
+    "schedules": "Zeigt die geplanten Buchungen dieses Kontos.",
+    "period": "Zusammen mit „{{through}}“ wird die Liste auf einen Zeitraum begrenzt und der Saldo bis zu diesem Datum gezeigt."
+  },
+  "transactions": {
+    "summary": "Alle Buchungen der Konten des Teams.",
+    "entry": "Geben Sie „{{account}}“, „{{date}}“, „{{description}}“ und „{{amount}}“ ein (Plus für Eingang, Minus für Ausgang). „{{supplier}}“ und „{{receipt}}“ sind optional.",
+    "transfer": "Wählen Sie „{{account}}“ und „{{destination}}“, dann „{{date}}“ und „{{amount}}“. „{{received}}“ erscheint bei unterschiedlichen Währungen; „{{fee}}“ ist optional.",
+    "templates": "Gespeicherte Angaben für wiederkehrende Buchungen.",
+    "filters": "„{{categories}}“, „{{tags}}“ und „{{search}}“ grenzen die Liste ein.",
+    "open": "Die Transaktion kategorisieren, einen Beleg verknüpfen oder sie stornieren."
+  },
+  "transaction": {
+    "summary": "Eine Buchung und was mit ihr verknüpft ist.",
+    "classify": "Wählen Sie „{{assign}}“ oder „{{split}}“, ergänzen Sie Tags und dann „{{save}}“. „{{history}}“ zeigt frühere Fassungen.",
+    "findReceipt": "Erscheint bei Geldausgängen ohne Beleg. Verknüpft einen gespeicherten Ausgabenbeleg mit gleichem Betrag und gleicher Währung, ohne neu zu buchen.",
+    "reverse": "Bucht eine Gegenbuchung und behält das Original. Bei einer Umbuchung heißt die Schaltfläche „{{reverseTransfer}}“. Entfernen Sie zuerst eine Bankzuordnung unter „{{reconciliation}}“ und öffnen Sie eine abgeschlossene Auszugsperiode wieder.",
+    "links": "Die Schaltflächen öffnen das Konto, die Gegenseite einer Umbuchung, den Beleg oder die Lieferantenrechnung."
+  },
+  "receipts": {
+    "summary": "Ausgabenbelege: die Originaldatei und ob die Ausgabe gebucht ist.",
+    "add": "Wählen Sie „{{original}}“ (PDF, JPEG oder PNG bis 5 MiB) und geben Sie „{{description}}“, „{{date}}“, „{{currency}}“ und „{{amount}}“ ein. „{{number}}“ und „{{supplier}}“ sind optional.",
+    "open": "Ausgabe buchen, Beleg bearbeiten, verknüpfen oder ungültig machen.",
+    "clientPayments": "Diese Belege sind Ausgaben. Von Kunden erhaltenes Geld wird unter „{{settlements}}“ erfasst.",
+    "unposted": "Gespeichert, noch ohne Buchung.",
+    "posted": "Es gibt eine Ausgabenbuchung.",
+    "voided": "Für den Verlauf aufbewahrt und nicht mehr nutzbar."
+  },
+  "receipt": {
+    "summary": "Ein Ausgabenbeleg mit Originaldatei und Verlauf.",
+    "post": "Wählen Sie ein „{{account}}“ in derselben Währung und „{{paidDate}}“. Sichtbar, solange nichts gebucht ist und vorhandene Positionen den Belegbetrag ergeben.",
+    "match": "Verknüpft eine bereits gebuchte Ausgabe, statt neu zu buchen. „{{detach}}“ löst die Verknüpfung.",
+    "edit": "Korrigiert die Angaben, solange keine Ausgabe gebucht ist.",
+    "void": "Das Original bleibt. Eine gebuchte Ausgabe erhält zusätzlich eine Gegenbuchung. Entfernen Sie zuerst eine Bankzuordnung unter „{{reconciliation}}“.",
+    "lines": "Mit „{{add}}“ oder „{{edit}}“ erfassen Sie Menge, Preis und Steuer je Position.",
+    "download": "Speichert die Originaldatei.",
+    "priceBasis": "Wählen Sie „{{inclusive}}“, wenn der aufgedruckte Stückpreis die MwSt. enthält, sonst „{{exclusive}}“. Geben Sie bei Bedarf „{{rate}}“ ein."
+  },
+  "suppliers": {
+    "summary": "Die Personen und Unternehmen, die das Team bezahlt.",
+    "add": "Geben Sie „{{name}}“ und bei Bedarf „{{reference}}“ ein.",
+    "open": "Zeigt die Rechnungen des Lieferanten und was noch offen ist."
+  },
+  "supplier": {
+    "summary": "Die Rechnungen eines Lieferanten und die offenen Beträge.",
+    "addBill": "Erfasst eine Rechnung: „{{reference}}“, „{{issued}}“, „{{due}}“, „{{currency}}“ und „{{amount}}“. „{{source}}“ ist optional.",
+    "open": "Öffnen Sie eine Rechnung für „{{payment}}“ oder „{{credit}}“.",
+    "outstanding": "Der offene Betrag je Währung."
+  },
+  "supplierBill": {
+    "summary": "Eine Lieferantenrechnung mit Zahlungen und Gutschriften.",
+    "payment": "Für bereits gezahltes Geld: „{{reference}}“, „{{date}}“, „{{amount}}“ und „{{account}}“. Bucht einen Geldausgang und überweist nichts.",
+    "credit": "Mindert die Rechnung ohne Geldbewegung.",
+    "reversal": "Neben einer Zahlung unter „{{activity}}“. Ein Grund ist erforderlich.",
+    "movement": "Zeigt die Zahlung im Kassenbuch."
+  },
+  "schedules": {
+    "summary": "Buchungen und Umbuchungen, die an festen Terminen fällig werden.",
+    "add": "Wählen Sie „{{kind}}“ und „{{account}}“, geben Sie „{{amount}}“ und das erste „{{date}}“ ein und legen Sie „{{unit}}“, „{{interval}}“ und „{{ends}}“ fest.",
+    "open": "Die Planung erfassen, bearbeiten, überspringen, pausieren oder abbrechen.",
+    "manual": "Eine fällige Buchung kommt erst ins Kassenbuch, wenn Sie sie prüfen und erfassen."
+  },
+  "schedule": {
+    "summary": "Eine Planung mit nächsten Terminen und bereits Erfasstem.",
+    "post": "Erscheint bei fälligem Termin. Prüfen Sie Betrag und Beschreibung und erfassen Sie die Buchung.",
+    "skip": "Springt zum nächsten Termin, ohne zu buchen.",
+    "pause": "Hält anstehende Termine zurück. „{{resume}}“ fragt dann nach den verpassten.",
+    "edit": "Ändert nur anstehende Termine.",
+    "cancel": "Entfernt die anstehenden Termine.",
+    "history": "Öffnen Sie einen erfassten Termin, um seine Transaktion zu sehen."
+  },
+  "templates": {
+    "summary": "Gespeicherte Angaben für Buchungen, die ohne feste Termine wiederkehren.",
+    "add": "Geben Sie „{{kind}}“, „{{name}}“, „{{account}}“ und „{{description}}“ ein. „{{amount}}“, „{{supplier}}“ und „{{category}}“ sind optional.",
+    "open": "Die Vorlage verwenden, bearbeiten oder archivieren."
+  },
+  "template": {
+    "title": "Vorlage",
+    "summary": "Ein gespeicherter Satz von Transaktionsangaben.",
+    "use": "Öffnet eine ausgefüllte Transaktion oder Umbuchung. Erfasst wird erst beim Speichern.",
+    "edit": "Ändert die gespeicherten Angaben.",
+    "archive": "Blendet die Vorlage aus der Liste aus. Erfasste Transaktionen bleiben."
+  },
+  "reports": {
+    "summary": "Salden und Cashflow eines Zeitraums sowie der Export für die Buchhaltung.",
+    "period": "Legen Sie „{{from}}“, „{{through}}“ und „{{currency}}“ fest und wählen Sie „{{apply}}“.",
+    "flow": "Eine Währungszeile filtert „{{sources}}“. Ein Quelleintrag öffnet den zugehörigen Datensatz.",
+    "flowType": "Begrenzt die Quelleinträge auf eine Art von Zahlungsfluss.",
+    "missingRate": "Für manche Einträge fehlt ein Wechselkurs. Ergänzen Sie ihn unter „{{preferences}}“.",
+    "freeze": "Unter „{{section}}“. Speichert eine unveränderliche Kopie des Zeitraums, die Sie dann als „{{csv}}“ oder „{{json}}“ herunterladen.",
+    "recent": "Frühere Kopien desselben Zeitraums lassen sich erneut herunterladen."
+  },
+  "preferences": {
+    "summary": "Berichtseinstellungen, Wechselkurse, Kategorien und Tags.",
+    "settings": "Legen Sie „{{currency}}“, „{{timeZone}}“ und den Beginn des Geschäftsjahres fest und wählen Sie „{{save}}“.",
+    "rate": "Erfassen Sie eine Richtung für ein Datum mit Quelle und wählen Sie „{{save}}“. Bei einem gewählten Kurs steht „{{correct}}“ bereit.",
+    "conversion": "„{{preview}}“ prüft einen Betrag mit den gespeicherten Kursen.",
+    "categories": "Nutzen Sie „{{addCategory}}“ oder unter „{{tags}}“ „{{addTag}}“. Sie lassen sich umbenennen oder archivieren; ein Name zeigt seine Transaktionen."
+  },
+  "bank": {
+    "csv": "Eine UTF-8-CSV mit den Spalten reference, date, description und amount. Daten als JJJJ-MM-TT, Dezimalpunkt, Minuszeichen für Ausgänge. Höchstens 512 KB und 1.000 Zeilen."
+  },
+  "reconciliation": {
+    "summary": "Das Kassenbuch gegen die Kontoauszüge des Teams prüfen.",
+    "import": "Die Schaltfläche oben auf dieser Seite. Wählen Sie „{{account}}“, „{{endDate}}“ und „{{closing}}“, fügen Sie „{{file}}“ hinzu (oder „{{paste}}“), dann „{{review}}“ und „{{save}}“.",
+    "unmatched": "Öffnen Sie eine Zeile und wählen Sie ihre Transaktion unter „{{candidates}}“.",
+    "matched": "Öffnen Sie eine Zeile, nutzen Sie „{{view}}“ oder „{{unmatch}}“ und bestätigen Sie. Ist ihr Auszug abgeschlossen, öffnen Sie ihn zuerst unter „{{statements}}“, wählen „{{reopen}}“, nennen einen Grund und bestätigen. Wird „{{reopen}}“ nicht angeboten, steht beim Auszug: „{{order}}“",
+    "statements": "Öffnen Sie einen Auszug, prüfen Sie den Saldo und nutzen Sie „{{close}}“."
+  },
+  "statementImport": {
+    "summary": "Einen Kontoauszug hochladen. Vor der letzten Schaltfläche wird nichts gespeichert.",
+    "account": "Das Geldkonto, zu dem der Auszug gehört.",
+    "endDate": "Der letzte Tag, den der Auszug abdeckt.",
+    "closing": "Der Saldo, den die Bank an diesem Tag ausweist.",
+    "file": "Eine CSV-Datei. Mit „{{paste}}“ fügen Sie stattdessen die Zeilen ein.",
+    "review": "Prüft die Zeilen und markiert jede als „{{new}}“ oder „{{duplicate}}“. Beheben Sie angezeigte Fehler in der CSV und prüfen Sie erneut.",
+    "save": "Erscheint, wenn „{{review}}“ neue Zeilen und keine Fehler findet. Speichert sie und öffnet den Auszug."
+  },
+  "statementLine": {
+    "summary": "Eine Bankzeile und die zugeordnete Transaktion.",
+    "candidates": "Nur nicht zugeordnete Transaktionen dieses Kontos mit gleichem Betrag samt Vorzeichen. Wählen Sie eine und bestätigen Sie „{{match}}“.",
+    "find": "Durchsucht diese Transaktionen.",
+    "missing": "Erscheint, wenn keine passt. Erfassen Sie dort die fehlende Transaktion und kehren Sie zu dieser Zeile zurück.",
+    "unmatch": "Bei einer zugeordneten Zeile wählen und im Dialog bestätigen. Ist die Zeile gesperrt, öffnen Sie zuerst ihren Auszug unter „{{statements}}“, wählen „{{reopen}}“, nennen einen Grund und bestätigen. Wird „{{reopen}}“ nicht angeboten, steht beim Auszug: „{{order}}“",
+    "statement": "Die Schaltfläche unter den Zeilenangaben öffnet den Auszug."
+  },
+  "statement": {
+    "summary": "Ein importierter Auszug und ob er mit dem Kassenbuch übereinstimmt.",
+    "balance": "Zum Abschließen alle Zeilen und Transaktionen bis zum Enddatum zuordnen und „{{difference}}“ auf null bringen.",
+    "close": "Erscheint, wenn diese Bedingungen erfüllt sind. Sperrt Zuordnungen und Transaktionen bis zum Enddatum.",
+    "correct": "Ändert Enddatum oder Banksaldo, mit Begründung.",
+    "reopen": "Entsperrt eine abgeschlossene Periode, mit Begründung. Wird die Aktion nicht angeboten, steht auf der Seite: „{{order}}“",
+    "lines": "Zeigt die Zeilen dieses Auszugs, die noch zugeordnet werden müssen.",
+    "download": "Speichert die Datei wie importiert."
+  },
+  "issuer": {
+    "summary": "Das Unternehmen, das Rechnungen und Gutschriften ausstellt, und seine Nummerierung.",
+    "identity": "Firmenname und Rechtsform, Anschrift und Registrierungen.",
+    "tax": "Ausstellungsland, Währung, Umsatzsteuerstatus und Belegregeln.",
+    "save": "Speichert eine Fassung. Unvollständige Angaben dürfen gespeichert werden; das Speichern allein erlaubt nie die Ausstellung.",
+    "series": "Rechnungen und Gutschriften brauchen getrennte Nummernkreise. Nutzen Sie „{{create}}“ mit der ersten unbenutzten Nummer. Dabei wird nichts ausgestellt.",
+    "recovery": "Ging eine Antwort verloren, wird vor einem neuen Versuch geprüft, was mit der ursprünglichen Anfrage geschah."
+  },
+  "documents": {
+    "preparations": "Nummerierte Belege, auch solche, die noch ausgestellt werden müssen.",
+    "clearFilter": "Erscheint, wenn die Liste auf einen Kunden begrenzt ist.",
+    "history": "Namen, Anschriften und Beträge entsprechen dem ausgestellten Beleg. Aktuelle Kundendaten werden hier nicht gelesen.",
+    "recovery": "Prüft, ob die ursprüngliche Anfrage erfasst wurde. Ändert nichts."
+  },
+  "invoices": {
+    "summary": "In Finanzen erfasste, ausgestellte Rechnungen. Öffnen Sie eine, um den offenen Betrag zu sehen.",
+    "open": "Zeigt Rechnung, offenen Betrag, Streitfälle, Gutschrift und PDF.",
+    "outstanding": "Rechnungsbetrag abzüglich zugeordneter Eingänge und Gutschriften."
+  },
+  "invoice": {
+    "summary": "Eine ausgestellte Rechnung und was darauf noch offen ist.",
+    "balance": "„{{payments}}“, „{{credits}}“ und „{{due}}“. Nur Zuordnungen mindern den offenen Betrag.",
+    "payment": "Nutzen Sie unter „{{settlements}}“ „{{record}}“, öffnen Sie dann diesen Eingang und wählen Sie „{{allocate}}“ für diese Rechnung.",
+    "dispute": "Unter „{{disputes}}“: strittige Beträge, Datum, Grund und Meldeweg. „{{resolve}}“ schließt den Streitfall.",
+    "credit": "Bereitet eine Korrektur dieser Rechnung vor. „{{preparations}}“ listet ihre nummerierten Gutschriften.",
+    "pdf": "„{{pdf}}“ speichert den ausgestellten Beleg."
+  },
+  "credits": {
+    "summary": "Ausgestellte Gutschriften. Öffnen Sie eine, um ihre Verwendung zu sehen.",
+    "open": "Zeigt Korrektur, ursprüngliche Rechnung, verwendetes Guthaben und PDF.",
+    "meaning": "Sie korrigiert eine Rechnung. Ausstellen, Zuordnen und Erstatten sind getrennte Schritte."
+  },
+  "credit": {
+    "summary": "Eine ausgestellte Gutschrift und wie viel davon verwendet wurde.",
+    "original": "Öffnet die korrigierte Rechnung.",
+    "balance": "„{{allocated}}“, „{{refunds}}“ und „{{available}}“. Ungenutztes Guthaben bezahlt keine Rechnung.",
+    "pdf": "„{{pdf}}“ speichert den ausgestellten Beleg.",
+    "allocation": "Die Finanzseiten haben noch keine Schaltfläche, um eine Gutschrift zuzuordnen oder zu erstatten."
+  },
+  "invoicePreparations": {
+    "summary": "Nummerierte Rechnungen, die auf die Ausstellung warten, und bereits ausgestellte."
+  },
+  "creditPreparations": {
+    "summary": "Nummerierte Gutschriften, die auf die Ausstellung warten, und bereits ausgestellte."
+  },
+  "preparations": {
+    "open": "PDF herunterladen oder senden, Nachweise ergänzen und die Ausstellung abschließen.",
+    "prepared": "Die Nummer ist reserviert. Die Ausstellung ist noch nicht erfasst.",
+    "issued": "Die Ausstellung ist in Finanzen erfasst."
+  },
+  "invoicePreparation": {
+    "title": "Rechnungsvorbereitung",
+    "summary": "Eine nummerierte Rechnung vor und nach der Ausstellung."
+  },
+  "creditPreparation": {
+    "title": "Gutschriftvorbereitung",
+    "summary": "Eine nummerierte Gutschrift vor und nach der Ausstellung."
+  },
+  "preparation": {
+    "download": "Speichert das nummerierte PDF.",
+    "email": "Erscheint, sobald das PDF heruntergeladen wurde. Wählen Sie ein Teampostfach, dann „{{review}}“ und „{{send}}“. Senden stellt den Beleg nicht aus.",
+    "evidence": "Mit „{{choose}}“ wählen Sie die JSON-Erklärung an einem Ticket, die festhält, was mit dem PDF geschah, dann „{{record}}“. „{{template}}“ liefert eine leere Erklärung.",
+    "finalize": "Erscheint, wenn die nötigen Nachweise erfasst sind. „{{confirm}}“ erfasst den Beleg als ausgestellt und sendet nichts.",
+    "openIssued": "Öffnet nach der Ausstellung den ausgestellten Beleg.",
+    "czech": "Tschechische Belege brauchen zuerst auch beide Erklärungen zur buchhalterischen Verantwortung."
+  },
+  "settlements": {
+    "summary": "Von Kunden erhaltenes Geld und seine Zuordnung zu Rechnungen.",
+    "record": "Für bereits erhaltenes Geld. Nutzen Sie „{{debtor}}“, erfassen Sie Zahler, Betrag, Währung und Datum, dann „{{evidence}}“: „{{reference}}“ eingeben und „{{use}}“. Abschließen mit „{{review}}“ und „{{confirm}}“.",
+    "open": "Öffnen Sie einen Eingang für „{{allocate}}“ oder eine Erstattung.",
+    "refresh": "Liest die zuletzt erfassten Eingänge.",
+    "noMoney": "Finanzen erfasst Geld, das bereits geflossen ist. Es zieht nichts ein und zahlt nichts aus.",
+    "recovery": "Nutzen Sie vor einem neuen Versuch „{{recover}}“. Es entsteht kein zweiter Datensatz."
+  },
+  "settlement": {
+    "summary": "Ein Eingang: wie viel verwendet ist und welche Rechnungen er bezahlt hat.",
+    "allocate": "Wählen Sie eine Rechnung desselben Schuldners, geben Sie den ganzen Betrag oder einen Teil und das Datum ein, dann „{{review}}“ und „{{confirm}}“. Ungenutztes Geld bleibt verfügbar.",
+    "reverse": "Neben einer Zuordnung unter „{{list}}“. Hebt die gesamte Zuordnung auf und braucht einen Grund.",
+    "refund": "Für bereits erstattetes Geld. Geben Sie die Bankreferenz unter „{{evidence}}“ an.",
+    "capacity": "Ursprünglicher Betrag, Zugeordnetes oder Erstattetes und der verfügbare Rest.",
+    "history": "Zeigt den Stand, wie er zu einem früheren Zeitpunkt bekannt war."
+  },
+  "clients": {
+    "summary": "Wählen Sie einen Kunden, um Angaben, Rechnungsentwürfe und Finanzdatensätze zu sehen.",
+    "type": "Wechselt zwischen „{{businesses}}“ und „{{people}}“.",
+    "search": "Geben Sie einen Teil des Kundennamens ein.",
+    "open": "Wählen Sie den genauen Datensatz. Vergleichen Sie bei gleichen Namen die Datensatz-ID."
+  },
+  "client": {
+    "summary": "Die Angaben eines Kunden aus Kunden mit seinen Finanzdatensätzen.",
+    "drafts": "Rechnungsentwürfe dieses Kunden.",
+    "records": "Öffnet Rechnungen, Gutschriften oder Eingänge nur dieses Kunden.",
+    "outstanding": "Was dieser Kunde auf ausgestellte Rechnungen noch schuldet.",
+    "open": "Dort werden Kontaktdaten geändert."
+  },
+  "drafts": {
+    "summary": "Noch nicht ausgestellte Rechnungsentwürfe.",
+    "add": "Beginnt einen Entwurf.",
+    "open": "Den Entwurf fortsetzen oder lesen, wenn Sie ihn nicht bearbeiten dürfen.",
+    "all": "Erscheint, wenn die Liste auf einen Kunden begrenzt ist.",
+    "notInvoice": "Ein Entwurf erzeugt weder Rechnung noch Forderung. Ausgestellte Rechnungen stehen unter „{{invoices}}“."
+  },
+  "draft": {
+    "summary": "Alles, was auf eine Rechnung gehört, bevor sie eine Nummer erhält.",
+    "parties": "Nutzen Sie „{{billTo}}“, „{{payer}}“ und „{{delivery}}“. „{{copy}}“ übernimmt den aktuellen Kundennamen.",
+    "document": "Währung, geplantes Ausstellungs- und Fälligkeitsdatum, Zahlungsbedingungen und Ausstellerangaben.",
+    "lines": "Nutzen Sie „{{add}}“ und erfassen Sie Beschreibung, Menge, Einzelpreis, Rabatt und Steuerberechnung.",
+    "files": "Mit „{{choose}}“ wählen Sie eine Datei aus einem Ticket dieses Teams, sehen die Vorschau und dann „{{link}}“.",
+    "saving": "Änderungen speichern sich selbst, sobald die Pflichtfelder gültig sind. Pausiert das Speichern, folgen Sie der Meldung über dem Entwurf.",
+    "review": "Bei einem gespeicherten Entwurf. Angaben durchgehen, „{{check}}“ nutzen und mit „{{prepare}}“ eine Nummer reservieren. „{{preparations}}“ listet sie.",
+    "delete": "Zu finden im Menü „{{actions}}“ oben im Entwurf."
+  },
+  "map": {
+    "upload": "Kontoauszug hochladen",
+    "uploadWhere": "„{{reconciliation}}“ → „{{action}}“.",
+    "reconcile": "Auszug zuordnen und abschließen",
+    "reconcileWhere": "„{{reconciliation}}“: zuordnen unter „{{unmatched}}“, abschließen unter „{{statements}}“.",
+    "unmatch": "Falsche Zuordnung aufheben",
+    "unmatchWhere": "„{{reconciliation}}“ → „{{matched}}“ → Zeile → „{{unmatch}}“ und bestätigen. Bei abgeschlossenem Auszug zuerst: „{{statements}}“ → dieser Auszug → „{{reopen}}“, Grund nennen und bestätigen. „{{reopen}}“ fehlt dort? „{{order}}“",
+    "categorise": "Eine Transaktion kategorisieren",
+    "categoriseWhere": "„{{transactions}}“ → Transaktion → „{{edit}}“, dann „{{save}}“.",
+    "money": "Geldein- oder -ausgang erfassen",
+    "moneyWhere": "„{{transactions}}“ → „{{entry}}“ oder „{{transfer}}“.",
+    "expense": "Ausgabenbeleg hinzufügen",
+    "expenseWhere": "„{{receipts}}“ → „{{add}}“, dann am Beleg „{{post}}“.",
+    "supplier": "Lieferantenrechnung erfassen und bezahlen",
+    "supplierWhere": "„{{suppliers}}“ → Lieferant → „{{bill}}“; Rechnung öffnen → „{{payment}}“.",
+    "repeat": "Buchungen wiederholen",
+    "repeatWhere": "„{{schedules}}“ für terminierte Buchungen; „{{templates}}“ (aus „{{transactions}}“) für wiederverwendbare Angaben.",
+    "invoice": "Einem Kunden eine Rechnung stellen",
+    "invoiceWhere": "„{{issuer}}“ einrichten, dann „{{drafts}}“ → „{{add}}“ und am gespeicherten Entwurf „{{review}}“.",
+    "receivable": "Sehen, was ein Kunde schuldet",
+    "receivableWhere": "„{{invoices}}“ → Rechnung → „{{due}}“. Die Finanzen-Startseite summiert es als „{{outstanding}}“.",
+    "payment": "Zahlung eines Kunden erfassen",
+    "paymentWhere": "„{{settlements}}“ → „{{record}}“, Formular ausfüllen, „{{review}}“ → „{{confirm}}“. Dann den Eingang öffnen → „{{allocate}}“ → „{{invoice}}“, „{{amount}}“ (ganz oder teilweise) und Datum eingeben → „{{review}}“ → „{{confirm}}“.",
+    "export": "Export für die Buchhaltung",
+    "exportWhere": "„{{reports}}“: Daten festlegen, „{{apply}}“, „{{freeze}}“, dann „{{csv}}“ oder „{{json}}“.",
+    "pdf": "Rechnungs-PDF abrufen oder senden",
+    "pdfWhere": "Ausgestellt: „{{invoices}}“ → Rechnung → „{{pdf}}“. Vor der Ausstellung: „{{preparations}}“ → „{{download}}“ oder „{{email}}“.",
+    "settings": "Kategorien, Währung und Wechselkurse",
+    "settingsWhere": "„{{preferences}}“."
+  },
+  "unknown": {
+    "summary": "Diese Finanzadresse passt zu keiner Seite dieses Teams. Öffnen Sie den Datensatz erneut über das Menü Finanzen."
+  },
+  "ledgerHelp": {
+    "summary": "Richten Sie die Bücher des Teams ein, verwalten Sie Konten und erfassen Sie Buchungen.",
+    "setup": "Wählen Sie für neue Bücher „{{currency}}“ und „{{date}}“ und richten Sie die Bücher ein.",
+    "chart": "Legen Sie mit „{{add}}“ ein Hauptbuchkonto an. Wählen Sie in der Kontozeile „{{history}}“, um die Buchungen anzuzeigen.",
+    "journals": "Erfassen Sie mit „{{add}}“ eine Eröffnungsbuchung, Abgrenzung, Korrektur oder manuelle Buchung.",
+    "sourcesLink": "Prüfen Sie gespeicherte Finanzdatensätze und ihren Buchungsstatus.",
+    "closeLink": "Prüfen Sie die Bücher, bevor Sie eine Buchungsperiode abschließen.",
+    "accountSummary": "Fügen Sie ein Hauptbuchkonto für Buchungszeilen hinzu.",
+    "account": "Geben Sie „{{code}}“ und „{{name}}“ ein und wählen Sie „{{type}}“. Falls der Code bereits existiert, prüfen Sie den Kontenplan, bevor Sie einen anderen Code verwenden.",
+    "historySummary": "Hier finden Sie Buchungen und weitere Aktivitäten. Ein Kontolink grenzt die Liste auf dieses Konto ein.",
+    "history": "Öffnen Sie eine Buchung in ihrer Zeile. Wechseln Sie mit „{{older}}“ oder „{{first}}“ in der Liste.",
+    "create": "Beginnen Sie eine Buchung mit dem passenden Buchungstyp.",
+    "sourcesSummary": "Prüfen Sie gespeicherte Finanzdatensätze, bevor Sie sie im Hauptbuch buchen.",
+    "sourceType": "Wählen Sie die Datensatzart. Öffnen Sie einen gebuchten Datensatz mit „{{journal}}“.",
+    "postedLater": "In der Quellenprüfung eines datierten Berichts wurde diese Buchung nach dem gespeicherten Stand des Berichts erfasst.",
+    "review": "Erfassen Sie einen fehlenden Wechselkurs zum genauen Datum unter „{{settings}}“. Wenn Datensätze dieselbe Zahlung oder Erstattung betreffen, prüfen Sie vor dem Buchen „{{counterpart}}“. Um separat zu buchen, wählen Sie „{{separate}}“ und geben einen Grund an.",
+    "post": "Prüfen Sie „{{date}}“ und „{{description}}“. Nutzen Sie „{{line}}“ und legen Sie je Zeile „{{account}}“ und „{{side}}“ fest. Soll und Haben müssen gleich hoch sein. Ist das Datum gesperrt, wählen Sie ein Datum in einer offenen Periode.",
+    "closeSummary": "Prüfen Sie Konten und Quelldatensätze, bevor Sie eine Periode sperren.",
+    "beforeClose": "Prüfen Sie die Periode und suchen Sie unter „{{sources}}“ nach ausstehenden Datensätzen.",
+    "close": "Geben Sie „{{date}}“ und „{{reason}}“ ein. Der Abschluss sperrt das gewählte und alle früheren Daten dauerhaft.",
+    "newSummary": "Erfassen Sie eine ausgeglichene Buchung in der Buchwährung des Teams.",
+    "journalKind": "Wählen Sie den passenden Typ für den Geschäftsvorfall.",
+    "journalSummary": "Lesen Sie Konten, Daten, Beträge und Verknüpfungen einer erfassten Buchung.",
+    "original": "Öffnen Sie die Stornobuchung von der ursprünglichen Buchung aus mit „{{reversal}}“. Von der Stornobuchung aus öffnen Sie die ursprüngliche Buchung.",
+    "reverse": "Geben Sie „{{date}}“ in einer offenen Periode und „{{reason}}“ ein. Die Stornobuchung kehrt die Zeilen um und erhält die ursprüngliche Buchung im Verlauf.",
+    "where": "Öffnen Sie in Finanzen „{{ledger}}“. Gespeicherte Datensätze finden Sie unter „{{sources}}“ und Buchungen unter „{{history}}“. Ausstehende Änderungen finden Sie unter „{{approvals}}“.",
+    "approvalsLink": "Öffnen Sie eine ausstehende Änderung, um die gespeicherten Angaben vor Ihrer Entscheidung zu lesen.",
+    "approvalSummary": "Prüfen Sie eine gespeicherte Hauptbuchänderung, bevor Sie sie genehmigen oder ablehnen.",
+    "approve": "Prüfen Sie die gespeicherten Angaben einschließlich etwaiger Buchungszeilen, Daten und des Abschlussumfangs. Genehmigen Sie nur Angaben, die Ihrer Absicht entsprechen.",
+    "decline": "Lehnen Sie die Anfrage ab, wenn die gespeicherten Angaben geändert werden müssen.",
+    "viewSaved": "Nach der Genehmigung öffnen Sie hier den entstandenen Datensatz, sobald er verfügbar ist.",
+    "approvalRetry": "Kann die Anfrage nicht geladen werden, öffnen Sie dieselbe Prüfung erneut.",
+    "closeCoverage": "Prüfen Sie in „{{sources}}“ nicht gebuchte Datensätze aller Quellenarten für die angegebenen Daten und den Buchungsstand. Bestätigen Sie die Prüfung vor dem Abschluss, wenn nicht gebuchte Datensätze verbleiben.",
+    "priorPeriod": "Geben Sie für eine Quelle aus einer abgeschlossenen Periode „{{date}}“ in einer offenen Periode und einen Grund ein. Die Korrektur behält das ursprüngliche Quelldatum und den erfassten Kurs bei."
+  },
+  "statementHelp": {
+    "summary": "Lesen Sie eine datierte Saldenliste, Gewinn- und Verlustrechnung oder Bilanz aus gebuchten Hauptbucheinträgen.",
+    "period": "Legen Sie „{{from}}“ und „{{until}}“ fest und übernehmen Sie den Zeitraum. Andere Daten öffnen die aktuelle Version für den neuen Zeitraum.",
+    "trialBalance": "Prüfen Sie die Soll- und Habensalden bis zum Periodenende. Öffnen Sie eine Kontozeile, um ihre Buchungen anzuzeigen.",
+    "profitAndLoss": "Sehen Sie Erträge und Aufwendungen für die gewählte Periode. Öffnen Sie eine Kontozeile, um ihre Buchungen anzuzeigen.",
+    "balanceSheet": "Prüfen Sie Vermögen, Verbindlichkeiten und Eigenkapital zum Periodenende. Öffnen Sie „{{prior}}“ oder „{{period}}“, um das Ergebnis nachzuvollziehen.",
+    "sources": "Öffnen Sie „{{review}}“ mit den Daten und dem Buchungsstand des Berichts. „{{later}}“ kennzeichnet Datensätze, die nach dieser Version gebucht wurden.",
+    "pin": "Halten Sie Daten und Buchungsstand dieser Version im Link fest. Damit lassen sich die verlinkten Zahlen auch nach späteren Buchungen reproduzieren.",
+    "download": "Laden Sie die angezeigte Version mit dieser Schaltfläche oder „{{json}}“ herunter. Falls der Download fehlschlägt, wählen Sie erneut dieselbe Formatschaltfläche.",
+    "activityTitle": "Kontobewegungen",
+    "activitySummary": "Prüfen Sie die Buchungen des gewählten Kontos mit den Daten und dem Buchungsstand des Berichts.",
+    "journal": "Öffnen Sie eine Buchungszeile, um den Eintrag zum selben gespeicherten Stand anzuzeigen.",
+    "back": "Kehren Sie mit den gewählten Daten und demselben Buchungsstand zum Bericht zurück.",
+    "retry": "Falls die Kontobewegungen nicht verfügbar sind, laden Sie dieselbe Auswahl erneut.",
+    "switch": "Wählen Sie in Berichte diese Registerkarte für Auswertungen aus gebuchten Einträgen.",
+    "where": "Öffnen Sie „{{reports}}“ und wählen Sie „{{statements}}“."
+  }
+}
