@@ -172,7 +172,11 @@ export const createFinanceDraftService = (deps: FinanceDraftDeps) => {
       try {
         return await withFinanceDraftAuthority(deps.prisma, source, 'view', async actor => {
           opened = await openFinanceDraftFile(deps.prisma, deps.fileService, actor, attachmentId, holder)
-          return opened
+          const file = opened
+          return { ...file, recheck: async () => {
+            await requireFinanceDraftAccess(deps.prisma, actor)
+            await file.recheck()
+          } }
         })
       } catch (error) { opened?.stream.destroy(); throw error }
     },

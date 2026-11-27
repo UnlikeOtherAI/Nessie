@@ -34,7 +34,7 @@ import type { RouteDeps } from '../../src/routes/types.js'
 import { createFinanceDraftService } from '../../src/services/finance-drafts/service.js'
 import { mintAgentAccessCredential } from '../../src/services/mcp-agent/agent-credential.js'
 import { createPolicyRule } from '../../src/services/policy-rules.js'
-import { linkTaskAttachments } from '../../src/services/task-attachments.js'
+import { linkTaskAttachments, removeTaskAttachment } from '../../src/services/task-attachments.js'
 import { taskActorFromContext } from '../../src/services/task-labels.js'
 import { issueJourneySession, journeyLifetime, registerFinanceJourneyBrowser } from './finance-journey-session.js'
 import { journeyRecipient, openFinanceJourneyMailbox } from './finance-journey-mail.js'
@@ -123,6 +123,7 @@ const openCompanion = async <T extends object>(options: CompanionOptions, after:
     for (const action of ['create', 'link', 'revoke']) await allow(team.id, 'finance_settlement', action)
   const siblingGrants = options.documentsOnly ? ['finance_issuer', 'finance_invoice', 'finance_credit'] as const
     : Object.keys(grants) as (keyof typeof grants)[]
+  if (options.documentsOnly) await allow(sibling.id, 'finance_draft', 'view')
   for (const resourceType of siblingGrants)
     for (const action of grants[resourceType]) await allow(sibling.id, resourceType, action)
 
@@ -209,18 +210,16 @@ const openCompanion = async <T extends object>(options: CompanionOptions, after:
 
   after(() => app.close())
   await app.listen({ host: loopback, port })
-  const mint = (name: FinanceMcpCredential) => {
-    const other = name === 'sibling'
-    return mintAgentAccessCredential(prisma, { label: 'Finance MCP companion ' + name, userId,
+  const mintCredential = (name: string, scopes: readonly AgentAccessScope[], other = false) =>
+    mintAgentAccessCredential(prisma, { label: 'Finance MCP companion ' + name, userId,
       organizationId: org.id, teamId: other ? sibling.id : team.id,
-      projectId: (other ? sibling.projectId : team.projectId)!, scopes: [...FINANCE_MCP_CREDENTIALS[name]],
+      projectId: (other ? sibling.projectId : team.projectId)!, scopes: [...scopes],
       uoaIdentity: other ? siblingAuthority.identity : f.human.identity }, authorize)
-  }
   const names = Object.keys(FINANCE_MCP_CREDENTIALS) as FinanceMcpCredential[]
   const tokens = {} as Record<FinanceMcpCredential, string>
   const credentialIds = {} as Record<FinanceMcpCredential, string>
   for (const name of names) {
-    const minted = await mint(name)
+    const minted = await mintCredential(name, FINANCE_MCP_CREDENTIALS[name], name === 'sibling')
     tokens[name] = minted.token
     credentialIds[name] = minted.credential.id
   }
@@ -251,13 +250,19 @@ const openCompanion = async <T extends object>(options: CompanionOptions, after:
   await prisma.projectMember.create({ data: { projectId: project.id, userId, role: 'member' } })
   const ticket = await prisma.task.create({ data: { organizationId: org.id, projectId: project.id,
     title: 'Work acceptance', ownerUserId: userId, createdByUserId: userId } })
-  const { attachment } = await files.store({ organizationId: org.id, uploaderId: userId,
-    attribution: attributionFromActorContext(actor), scope: { projectId: project.id, teamId: team.id },
-    filename: 'work-acceptance.txt', mime: 'text/plain', computeDigest: true,
-    body: Readable.from([Buffer.from('Harbour Studio accepted the fixture work.\n')]) })
-  const linked = await linkTaskAttachments(prisma, taskActorFromContext(actor),
-    { taskId: ticket.id, attachmentIds: [attachment.id] })
-  assert.ok('attachments' in linked, 'The evidence file must be linked through the ordinary ticket writer')
+  const storeTicketEvidence = async (filename: string, mime: string, bytes: Buffer) => {
+    const { attachment } = await files.store({ organizationId: org.id, uploaderId: userId,
+      attribution: attributionFromActorContext(actor), scope: { projectId: project.id, teamId: team.id },
+      filename, mime, computeDigest: true, body: Readable.from([bytes]) })
+    const linked = await linkTaskAttachments(prisma, taskActorFromContext(actor),
+      { taskId: ticket.id, attachmentIds: [attachment.id] })
+    assert.ok('attachments' in linked, 'The evidence file must be linked through the ordinary ticket writer')
+    return { ticketId: ticket.id, attachmentId: attachment.id }
+  }
+  const evidence = await storeTicketEvidence('work-acceptance.txt', 'text/plain',
+    Buffer.from('Harbour Studio accepted the fixture work.\n'))
+  const removeTicketEvidence = (attachmentId: string) =>
+    removeTaskAttachment(prisma, taskActorFromContext(actor), { taskId: ticket.id, attachmentId })
 
   const invoiceInput = (value: string, date: string) => {
     const request = f.request('record-1', value)
@@ -305,7 +310,7 @@ const openCompanion = async <T extends object>(options: CompanionOptions, after:
     invoiceInput, prepareLegalFixture, storeLegalOriginal, mailbox, issuer: native.issuer,
     invoiceSeries: native.invoiceSeries,
     creditSeries: native.creditSeries,
-    evidence: { ticketId: ticket.id, attachmentId: attachment.id },
+    evidence, storeTicketEvidence, removeTicketEvidence, mintCredential,
     draftContent: f.content, debtorReference: f.reference, crmState: state, prisma,
     authorize, humanAuthority, lockAudit, diagnostics,
     revoke: (name: FinanceMcpCredential) => prisma.agentAccessCredential.update({
@@ -333,8 +338,9 @@ export const openFinanceMcpFixture = async (options: FinanceMcpFixtureOptions = 
   assert.ok(fixture.cashFixture)
   return { ...fixture, ...fixture.cashFixture }
 }
-export const openFinanceMcpDocumentFixture = (country: 'GB' | 'CZ' = 'GB') =>
-  openFixture({ documentsOnly: true }, async () => ({}), country)
+export const openFinanceMcpDocumentFixture = (country: 'GB' | 'CZ' = 'GB',
+  options: Pick<FinanceMcpFixtureOptions, 'localMailbox'> = {}) =>
+  openFixture({ ...options, documentsOnly: true }, async () => ({}), country)
 
 const main = async () => {
   const port = Number(process.env.NESSIE_API_PORT)
