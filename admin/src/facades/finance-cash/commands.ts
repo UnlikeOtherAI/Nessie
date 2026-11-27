@@ -21,7 +21,7 @@ export function receiptFileError(file?: File): ReceiptFileError | undefined {
 
 export class InvalidReceiptFile extends Error {
   constructor(readonly reason: ReceiptFileError) {
-    super(reason)
+    super('receiptFile')
   }
 }
 

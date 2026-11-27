@@ -34,6 +34,7 @@ export const FINANCE_CASH_COMMAND_BOUNDARIES = {
   postReceipt: 'person',
   voidReceipt: 'person',
   setReceiptLines: 'program',
+  categoriseReceipt: 'program',
   matchReceipt: 'program',
   detachReceipt: 'program',
   import: 'person',

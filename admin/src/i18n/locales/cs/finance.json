@@ -308,6 +308,33 @@
       "linked": "Připojeno k zaúčtovanému výdaji.",
       "locked": "Tento výdaj spadá do uzavřeného peněžního období. Pro odpojení účtenky období znovu otevřete."
     },
+    "receiptCategory": {
+      "title": "Kategorie výdaje",
+      "reading": "Čtení dokladu…",
+      "suggested": "Návrh: {{category}}",
+      "use": "Použít kategorii {{category}}",
+      "choose": "Vybrat kategorii",
+      "chooseAnother": "Vybrat jinou kategorii",
+      "change": "Změnit kategorii",
+      "save": "Uložit kategorii",
+      "carried": "Použije se u výdaje, až ho zaúčtujete nebo připojíte.",
+      "noMatch": "K tomuto dokladu se nehodí žádná z vašich kategorií. Vyberte ji sami.",
+      "unreadable": "Soubor se nepodařilo přečíst. Vyberte kategorii sami, nebo nahrajte čitelnou fotografii dokladu.",
+      "failed": "Návrh se tentokrát nepodařilo vytvořit. Vyberte kategorii sami, nebo o návrh požádejte znovu.",
+      "again": "Navrhnout znovu",
+      "noCategories": "Přidejte kategorii výdajů a k dokladům začnete dostávat návrhy.",
+      "addCategories": "Přidat kategorie",
+      "noModel": "Tento tým nemá nastavený žádný model AI, proto není k dispozici návrh.",
+      "noPictures": "Model AI tohoto týmu neumí číst obrázky, proto není k dispozici návrh.",
+      "split": "Tento výdaj je rozdělen do více kategorií. Změňte je u transakce.",
+      "amountDiffers": "V souboru je částka {{read}}, ale doklad je uložen s částkou {{entered}}. Zkontrolujte částku.",
+      "dateDiffers": "Soubor má datum {{read}}, ale doklad je uložen s datem {{entered}}. Zkontrolujte datum.",
+      "source": "Zdroj volby",
+      "fromSuggestion": "Návrh"
+    },
+    "receiptFile": "Vyberte soubor PDF, JPEG nebo PNG o velikosti nejvýše 5 MiB.",
+    "storageQuota": "Úložiště týmu je plné, takže se doklad neuložil. Uvolněte místo nebo požádejte správce o zvýšení limitu a doklad přidejte znovu.",
+    "receiptCredits": "Týmu nezbývají žádné kredity AI, proto návrh nevznikl.",
     "receiptHistory": {
       "lines": "Položky upraveny",
       "matched": "Připojení k zaúčtovanému výdaji",
@@ -317,7 +344,8 @@
       "edited": "Předchozí údaje",
       "posted": "Výdaj zaúčtován",
       "voided": "Doklad stornován",
-      "recordedAt": "Čas záznamu"
+      "recordedAt": "Čas záznamu",
+      "categorised": "Kategorie vybrána"
     }
   },
   "invoicePresentation": {
