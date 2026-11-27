@@ -2,7 +2,14 @@
   "intro": "Kad agent koristi preglednik — za rezervaciju, narudžbu, objavu ili pretragu nečega na web-stranici — svaki korak možete pratiti iz razgovora, držati preglednik u vlastitom prozoru dok radite nešto drugo i preuzeti upravljanje u bilo kojem trenutku. Agent čeka dok vi imate kontrolu i nastavlja kad mu je vratite.",
   "desktop": {
     "title": "Kelpie na vašem računalu",
-    "text": "Ostavite Nessie otvoren na Macu ili računalu sa sustavom Windows i ostanite prijavljeni. Kad zamolite agenta da pregledava web na tom računalu, Kelpie se otvara u prozoru aplikacije Nessie. Na telefonu napišite naziv računala u poruci ili ga odaberite s popisa preglednika u razgovoru. Na Macu možete otvoriti preglednik i iz izbornika prozora. Ugrađeni Kelpie koristi isti UnlikeOtherAI račun kao Nessie."
+    "text": "Ostavite Nessie otvoren i prijavljen na svom Macu ili Windows PC-ju kako biste agentu dopustili korištenje Kelpieja. Zahtjev možete poslati s drugog uređaja, uključujući telefon. Na Macu možete otvoriti Kelpie i putem Window → Open Browser."
+  },
+  "computer": {
+    "steps": [
+      "U okviru za poruku otvorite <strong>Odaberi preglednik</strong> i pritisnite <strong>Upotrijebi</strong> pokraj svog računala. Prije slanja zahtjeva provjerite odabrani preglednik. Odabir se primjenjuje na poruke koje šaljete u tom razgovoru.",
+      "Ako računalo nedostaje, izvan mreže je ili odjavljeno, otvorite Nessie ili Kelpie na njemu i prijavite se istim računom UnlikeOtherAI. Ponovno otvorite birač da biste provjerili je li računalo dostupno. Agentu je potreban spreman tekstualni model na tom računalu za izdvajanje informacija pomoću lokalnog AI-ja.",
+      "Da biste promijenili računalo, ponovno otvorite birač i odaberite drugo. <strong>Izbriši odabir preglednika</strong> uklanja odabir za buduće poruke. Upotrijebite <strong>Aktivnost u ovom razgovoru</strong> da biste provjerili posao preglednika ili pritisnite <strong>Zaustavi</strong> dok radi."
+    ]
   },
   "where": {
     "title": "Gdje ga pronaći",
@@ -62,6 +69,21 @@
     ],
     "alt": "Prozor preglednika s natpisom „Imate kontrolu” i gumbom Vrati Adi, zelenim obrubom oko prozora i odabranim sjedalom 12A na stranici zrakoplovne kompanije.",
     "someone": "Ako redak kaže <strong>Kontrolu ima netko drugi</strong>, preglednik koristi druga osoba. <strong>Preuzmi kontrolu</strong> ostaje sivo dok ona ne vrati kontrolu."
+  },
+  "recovery": {
+    "title": "Obnovite kontrole ako se veza prekine",
+    "items": [
+      "Ako se upravljačka veza prekine, pritisnite <strong>Ponovno poveži</strong>. Provjerite stranicu prije ponavljanja zadnjeg klika ili teksta. Nessie ga ne ponavlja.",
+      "Ako je upravljanje isteklo, ponovno pritisnite <strong>Preuzmi kontrolu</strong>. Ako drugi vaš prozor drži kontrolu, pritisnite <strong>Preuzmi kontrolu ovdje</strong> da biste je premjestili."
+    ]
+  },
+  "handoff": {
+    "title": "Prijavite se kada vam agent preda preglednik",
+    "steps": [
+      "Na kartici za prijavu agenta u razgovoru odaberite <strong>Otvori računalo</strong>. Agentov se <strong>Preglednik</strong> otvara i navodi stranice na kojima se trebate prijaviti.",
+      "Prijavite se na svakoj prikazanoj stranici. Lozinke i kodove unesite izravno na stranici.",
+      "Odaberite gumb <strong>Vrati natrag</strong> s nazivom svog agenta. Time odgovarate na karticu kako bi agent mogao nastaviti."
+    ]
   },
   "signIn": {
     "title": "Prijave i lozinke",

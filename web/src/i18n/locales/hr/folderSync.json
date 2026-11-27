@@ -39,7 +39,7 @@
         "<strong>Spreadsheeti</strong> postaju datoteke .xlsx svoje zadnje spremljene verzije i na računalu su samo za čitanje. Uređujte ih u Nessieju."
       ],
       "after": [
-        "Ne kopira se: vlastiti dokumenti agenata, dokumenti podijeljeni s vama pojedinačno, arhivirani dokumenti, poveznice i prečaci te datoteke veće od 5 GB. Spreadsheet koji je tek stvoren pojavljuje se kad se spremi njegova prva verzija."
+        "Mapa izostavlja vlastite dokumente agenata, dokumente koje možete čitati samo putem pojedinačnog dijeljenja, arhivirane dokumente, poveznice, prečace, wireframee i datoteke veće od 5 GB. Promjene proračunskih tablica stižu u mapu kada se spremi sljedeća verzija."
       ]
     },
     "decide": {
@@ -48,12 +48,20 @@
         "Sinkronizacija većinu stvari rješava sama. Kad ne može, stranica Sinkronizacija kaže <strong>Čeka vas</strong>, a napomena u Dokumentima kaže da sinkronizacija treba vas."
       ],
       "items": [
-        "<strong>Treba vaša odluka</strong> — datoteka je promijenjena na oba mjesta istodobno. Obje verzije se čuvaju. Pritisnite <strong>Zadrži moju</strong>, <strong>Zadrži Nessiejevu</strong> ili <strong>Otvori dokument</strong> da prvo pogledate.",
-        "<strong>Brisanja čekaju vas</strong> — mnogo je datoteka odjednom obrisano na računalu. Nessie ih zadržava dok ne odaberete <strong>Vrati datoteke</strong> ili <strong>Obriši i u Nessieju</strong>.",
-        "<strong>Napomene sinkronizacije</strong> — što je sinkronizacija riješila sama, primjerice izmjena datoteke samo za čitanje koja je zadržana uz nju. Pritisnite <strong>Odbaci</strong> kad ste je pročitali."
+        "<strong>Potrebna je vaša odluka</strong> — ako se promjene na obje strane ne mogu spojiti, Nessie verzija ostaje na izvornoj putanji, a vaša se izmjena sprema kao sukobljena kopija. Upotrijebite <strong>Otvori dokument</strong> za provjeru Nessie verzije prije odabira <strong>Zadrži moje</strong> ili <strong>Zadrži Nessiejevo</strong>.",
+        "<strong>Bilješke sinkronizacije</strong> — provjerite što je sinkronizacija obradila. Ako uredite datoteku samo za čitanje na računalu, sinkronizacija vraća izvornik i zadržava vašu izmjenu pokraj njega. Nakon čitanja bilješke pritisnite <strong>Odbaci</strong>."
       ],
       "after": [
         "Nessie Computer ima vlastiti popis <strong>Datoteke za provjeru</strong> za iste odluke i zadržava datoteke koje je sinkronizacija uklonila pod <strong>Obrisane datoteke</strong> 30 dana."
+      ]
+    },
+    "deletions": {
+      "title": "Izbrišite datoteke iz sinkronizirane mape",
+      "text": [
+        "Brisanje sinkronizirane datoteke koju možete uređivati može je i arhivirati u Nessieju. Da biste uklonili lokalne kopije, a zadržali dokumente u Nessieju, prije brisanja kopija upotrijebite <strong>Isključi</strong>."
+      ],
+      "after": [
+        "Ako izbrišete mnogo datoteka odjednom, provjerite <strong>Brisanja koja vas čekaju</strong> na stranici <strong>Sinkronizacija</strong>. Odaberite <strong>Vrati datoteke</strong> da biste obnovili lokalne datoteke ili <strong>Izbriši i u Nessieju</strong> da biste potvrdili grupu."
       ]
     },
     "stop": {

@@ -7,6 +7,7 @@
       "Stranica agenta → <strong>Okidači</strong>: sve što budi ovog agenta; jednokratni rasporedi koji su se već izvršili navedeni su pod <strong>Gotovo</strong>. <strong>Zatražite … novi raspored</strong> otvara vaš razgovor s agentom, koji sam može postaviti raspored; <strong>Dodajte okidač sami</strong> otvara obrazac za bilo koju vrstu okidača.",
       "<strong>Administracija</strong> → <strong>Automatizacije</strong> → <strong>Rasporedi i okidači</strong>: svi okidači u timu, s filtrima po agentu, projektu, vrsti i statusu.",
       "Razgovor s vašim <strong>Personal Assistant</strong> → <strong>Okidači</strong>: okidači koje ste postavili za svog osobnog asistenta. Vidite ih samo vi.",
+      "Otvorite <strong>Detalje</strong> → <strong>Automatizacije</strong> u kanalu da biste vidjeli što je postavljeno za taj kanal.",
       "Postavke stupca na ploči projekta, mapa dokumenata i postavke e-pošte sandučića nude okidače koji tamo pripadaju: promjena zadatka, promjena dokumenta i primljena e-pošta."
     ]
   },
@@ -49,8 +50,8 @@
     "title": "Zakazivanje iz razgovora",
     "items": [
       "Zamolite bilo kojeg agenta da nešto učini kasnije ili ponavljajuće. Ako ne zna vašu vremensku zonu, pitat će za nju.",
-      "Zamolite ga da pošalje točnu poruku u zadano vrijeme — podsjetnik, bilješku timu — i spremit će tu poruku doslovno.",
-      "Pitajte „što si zakazao?” da ih popiše, a zatražite otkazivanje ako želite zaustaviti jedno. Pojavljuju se i među njegovim okidačima."
+      "Za podsjetnik ili bilješku tima navedite točan tekst, odredište, vrijeme i vremensku zonu. Na primjer, zatražite da ovdje svakog petka u 15:00 po vremenu Europe/London objavi „Pošaljite svoje novosti”. Svi u zajedničkom kanalu dobit će istu objavu u isto vrijeme.",
+      "Pitajte „što ste zakazali?” da biste provjerili spremljeni tekst i sljedeću isporuku. Rasporedi se prikazuju i među okidačima agenta. Ako želite promijeniti tekst točne poruke, zatražite od agenta da je otkaže i spremi zamjenu."
     ]
   },
   "manage": {
@@ -62,6 +63,22 @@
       "Na kartici <strong>Okidači</strong> agenta uvijek se prikazuju svi aktivni okidači, iznad gotovih. Popis gotovih je straničen; promijenite stranicu pri dnu. U <strong>Automatizacijama</strong> filtar <strong>Gotovo</strong> prikazuje ih za cijeli tim.",
       "<strong>Obriši okidač</strong> ga trajno uklanja. Okidač koji se već pokrenuo ne može se obrisati; umjesto toga ga pauzirajte.",
       "Kad se raspored sam zaustavi, njegova stranica kaže zašto i što učiniti. Nakon što otklonite uzrok, <strong>Ponovno autoriziraj</strong> ga ponovno pokreće kao vi."
+    ]
+  },
+  "history": {
+    "title": "Provjerite zašto se okidač pokrenuo ili nije pokrenuo",
+    "steps": [
+      "Otvorite okidač prema nazivu. Za raspored ili interval provjerite <strong>Sljedeće pokretanje</strong>. Okidač može biti <strong>Uključen</strong> i kada njegovo posljednje pokretanje nije uspjelo, zato provjerite i najnoviji ishod.",
+      "U odjeljku <strong>Nedavne isporuke</strong> pronađite vrijeme i izvor pokušaja. <strong>Isporučeno</strong> znači da je pokretanje započelo. Provjerite njegov status i odredišni razgovor za rezultat. <strong>Neuspjelo</strong> znači da se pokretanje nije moglo započeti. <strong>Preskočeno</strong> može značiti da nije bilo ničega za učiniti ili da je prethodno pokretanje još trajalo. Pročitajte razlog uz rezultat ako je prikazan.",
+      "Za stariji pokušaj upotrijebite <strong>Sljedeću stranicu</strong> ili promijenite <strong>Stavke po stranici</strong>. Ako okidač zahtijeva pažnju, slijedite upute na njegovoj stranici prije ponovnog pokušaja."
+    ]
+  },
+  "subscriptions": {
+    "title": "Primajte agentove novosti e-poštom",
+    "steps": [
+      "Na stranici zajedničkog agenta otvorite <strong>Pristup</strong> i uključite <strong>Pošalji mi ono što šalje</strong>. Prekidač je dostupan za agente kojima je dopušteno slati e-poštu pretplatnicima.",
+      "Kada agent pošalje novost pretplatnicima, ona dolazi s vlastite adrese e-pošte agenta. Ako novost koristi materijal koji ne mogu svi pretplatnici pročitati, agent će prije slanja zatražiti provjeru u razgovoru.",
+      "Vratite se na <strong>Pristup</strong> i isključite prekidač da biste prestali primati novosti. Svaki član tima upravlja vlastitom pretplatom."
     ]
   },
   "words": {
