@@ -85,7 +85,11 @@
     "void": "Das Original bleibt. Eine gebuchte Ausgabe erhält zusätzlich eine Gegenbuchung. Entfernen Sie zuerst eine Bankzuordnung unter „{{reconciliation}}“.",
     "lines": "Mit „{{add}}“ oder „{{edit}}“ erfassen Sie Menge, Preis und Steuer je Position.",
     "download": "Speichert die Originaldatei.",
-    "priceBasis": "Wählen Sie „{{inclusive}}“, wenn der aufgedruckte Stückpreis die MwSt. enthält, sonst „{{exclusive}}“. Geben Sie bei Bedarf „{{rate}}“ ein."
+    "priceBasis": "Wählen Sie „{{inclusive}}“, wenn der aufgedruckte Stückpreis die MwSt. enthält, sonst „{{exclusive}}“. Geben Sie bei Bedarf „{{rate}}“ ein.",
+    "category": "Wenn der Vorschlag passt, wählen Sie die Schaltfläche mit dem Namen der Kategorie und „übernehmen“. Für die manuelle Auswahl öffnen Sie „{{choose}}“ oder „{{another}}“ und wählen Sie „{{save}}“. Die bestätigte Kategorie wird beim Erfassen oder Verknüpfen der Ausgabe verwendet.",
+    "categoryRetry": "Falls kein passender Vorschlag vorliegt, wählen Sie mit „{{choose}}“ manuell. Falls das Team keine Ausgabenkategorien hat, öffnen Sie „{{add}}“, um unter „{{preferences}}“ eine Kategorie anzulegen.",
+    "categoryWhere": "Öffnen Sie den gespeicherten Beleg unter „{{receipts}}“. Prüfen Sie den Vorschlag oder wählen Sie unter „{{category}}“ manuell. Bestätigen Sie die manuelle Auswahl mit „{{save}}“.",
+    "categoryChange": "Wählen Sie eine neue Kategorie und wählen Sie „{{save}}“. Falls die Ausgabe auf mehrere Kategorien aufgeteilt ist, öffnen Sie die Transaktion und verwenden Sie „{{edit}}“."
   },
   "suppliers": {
     "summary": "Die Personen und Unternehmen, die das Team bezahlt.",
