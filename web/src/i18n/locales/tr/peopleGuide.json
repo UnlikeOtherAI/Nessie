@@ -1,5 +1,5 @@
 {
-  "intro": "Kişiler, içinde çalıştığınız ekipte kimlerin olduğunu gösterir. Buradan yeni birini davet edebilir ve henüz yanıtlanmamış davetleri takip edebilirsiniz. Kuruluş sahipleri ve yöneticileri aynı sayfada kuruluştaki herkesi de yönetir.",
+  "intro": "Sign içinde içiçinde sizin ekip, accept bir invitation veya switch içiçinde another ekip siz ebilir erişim. Açın kişiler içiçinde gör who olur içinde geçerli ekip ve, if siz yönet it, give veya kaldır erişim.",
   "figures": {
     "calendar": {
       "alt": "Her kişi için bir satır bulunan Takvim sayfası: meşgul bloklar, çalışma saatleri dışındaki ve izindeki çizgili alanlar, takvimin neden gösterilmediğini söyleyen üç satır ve ilk satırda yeşil bir boş blok.",
@@ -11,6 +11,39 @@
     }
   },
   "sections": {
+    "signIn": {
+      "title": "Sign içinde içiçinde sizin ekip",
+      "steps": [
+        "Açın ekip address sizin kuruluş gave siz. Eğer siz olur invited by e-posta, başlat ile link içinde that e-posta.",
+        "Basın <strong>Get içinde</strong> when offered ve follow sign-içinde steps. Eğer sizin kuruluş provides bir separate sign-içinde option, use that option.",
+        "Eğer siz olur asked içiçinde choose bir ekip, select one siz want içiçinde open. Eğer sizin device offers <strong>Continue içinde browser</strong>, finish signing içinde there."
+      ],
+      "after": [
+        "Eğer siz cannot open ekip, check that siz used hesap sizin kuruluş expects. Eğer siz still cannot get içinde, ask ekip administrator içiçinde check sizin erişim."
+      ]
+    },
+    "switchTeams": {
+      "title": "Switch teams veya hesaplar",
+      "steps": [
+        "Açın geçerli ekip’s ad veya picture içiçinde open <strong>Teams</strong>.",
+        "Seçiçinde ekip siz want. The chooser ebilir içer teams şuradan other hesaplar already signed içinde üzerinde this device.",
+        "To sign içinde ile another hesap, open sizin hesap menu ve choose <strong>Ekleyin another hesap</strong>."
+      ],
+      "after": [
+        "Eğer Nessie asks for further verification when siz switch, sign içinde again for that ekip. Sonra switching, check ekip ad before opening kişiler veya sharing çalışma."
+      ]
+    },
+    "acceptInvitation": {
+      "title": "Accept bir invitation",
+      "steps": [
+        "Açın invitation e-posta ve follow its link. Sign içinde ile e-posta address that received it.",
+        "Eğer siz olur already signed içinde ile that hesap, siz ebilir also open <strong>Teams</strong> → <strong>Invitations</strong> ve press <strong>Accept</strong> beside ekip.",
+        "Kontrol edin ekip ad when Nessie opens it."
+      ],
+      "after": [
+        "Eğer bir invitation olur no longer valid, ask person who invited siz içiçinde check <strong>Pending invitations</strong> veya send bir fresh invitation."
+      ]
+    },
     "where": {
       "title": "Nerede bulunur",
       "items": [
@@ -28,7 +61,7 @@
       ],
       "steps": [
         "Birine basarak onu açın.",
-        "<strong>Rol</strong> alanını değiştirin ya da <strong>Ekipten çıkar</strong> düğmesine basın. Kişi yalnızca bu ekipten ayrılır; diğer ekipleri etkilenmez."
+        "Seçiçinde bir <strong>rol</strong> içiçinde save it immediately, veya press <strong>kaldır şuradan ekip</strong> ve confirm. Removal applies içiçinde this ekip only."
       ],
       "after": [
         "Bu denetimleri yalnızca ekibin üyelerini değiştirmenize izin verildiğinde görürsünüz."
@@ -39,11 +72,25 @@
       "steps": [
         "<strong>Kişi davet et</strong> düğmesine basın.",
         "<strong>Kuruluşunuzdan</strong> seçeneğini seçip bir ad arayın ya da <strong>E-postayla davet et</strong> seçeneğini seçip adresi girin.",
-        "Kişiyi seçin ya da <strong>Daveti gönder</strong> düğmesine basın. Kuruluşunuzda olan biri hemen ekibe katılır. Yeni biri ekibe katılmak için bağlantı içeren bir e-posta alır."
+        "Seçiçinde bir existing üye içiçinde ekle them içiçinde this ekip, veya press <strong>Gönderin invitation</strong> içiçinde e-posta bir yeni person bir link içiçinde join."
       ],
       "after": [
-        "Davet, kabul edilene kadar <strong>Bekleyen davetler</strong> listesinde kalır. Orada açıp <strong>Yeniden gönder</strong> ya da <strong>Daveti iptal et</strong> düğmesine basabilirsiniz.",
-        "Yeni bir kişi için ücretli koltuk gerekir. Bkz. <billing>Koltuklar ve davetler</billing>."
+        "Açın invitation under <strong>Pending invitations</strong> içiçinde check its ekip ve expiry tarih when shown. Eğer siz yönet that invitation, press <strong>Resend</strong> veya <strong>Cancel invitation</strong>.",
+        "Eğer Nessie asks for payment veya says no seats olur kullanılabilir, gör <billing>Seats ve invitations</billing>."
+      ]
+    },
+    "automaticAccess": {
+      "title": "Verin kişiler automatic ekip erişim",
+      "text": [
+        "Eğer <strong>Automatic ekip erişim after sign-içinde</strong> appears under <strong>yönetici</strong> → <strong>kişiler</strong>, siz ebilir use bir verified company e-posta domain içiçinde ekle kişiler içiçinde teams when they sign içinde."
+      ],
+      "steps": [
+        "As bir kuruluş administrator, press <strong>Ekleyin bir domain</strong> ve enter bir domain sizin kuruluş controls.",
+        "Ekleyin TXT record Nessie gives siz içiçinde sizin DNS. Basın <strong>Kontrol edin DNS now</strong>, then check again at least ten minutes later.",
+        "Seçiçinde <strong>Teams içiçinde ekle kişiler içiçinde</strong>. Açın <strong>Ekleyin kişiler şuradan [domain] automatically</strong> ve confirm ile <strong>Açın ve ekle kişiler</strong>."
+      ],
+      "after": [
+        "kişiler join as members of chosen teams. Existing members who match olur added içinde background when siz turn it üzerinde. Pausing rule stops yeni kişiler olur added. kişiler who already joined keep their erişim."
       ]
     },
     "organisation": {
@@ -53,11 +100,25 @@
       ],
       "steps": [
         "<strong>Kuruluştaki herkes</strong> sekmesini açın ve bir kişiye basın.",
-        "<strong>Kuruluş rolü</strong> alanını değiştirin ya da ekiplerini <strong>Ekip erişimi</strong> altında seçin.",
+        "Değiştirin their <strong>Organisation rol</strong>, veya choose şuradan teams siz yönet under <strong>Team erişim</strong>. Her change saves as siz make it.",
         "Tüm ekiplere erişimini durdurmak için <strong>Kuruluşta devre dışı bırak</strong> düğmesine basın. Daha sonra yeniden etkinleştirebilirsiniz."
       ],
       "after": [
         "Sahipler ve yöneticiler için <strong>Bekleyen davetler</strong>, kuruluştaki her ekibin davetlerini, her birinde ekibin adıyla birlikte listeler."
+      ]
+    },
+    "accessLevels": {
+      "title": "Seçiçinde right erişim level",
+      "text": [
+        "Kullanın <strong>rol</strong> üzerinde <strong>Members</strong> içiçinde change erişim içinde this ekip. Kullanın <strong>Organisation rol</strong> üzerinde <strong>Everyone içinde kuruluş</strong> for kuruluş-wide responsibilities. The kullanılabilir roles ve actions depend üzerinde sizin permissions."
+      ],
+      "items": [
+        "<strong>sahip</strong> ve <strong>yönetici</strong> olur management roles. Organisation sahipler ve yöneticiler ebilir administer kuruluş ve, for hosted billing, yönet its payments. A ekip management rol applies içiçinde that ekip.",
+        "<strong>Member</strong> olur ordinary rol for someone çalışıyor içinde ekip. <strong>Viewer</strong>, where offered, grants more limited erişim.",
+        "<strong>Organisation-wide</strong> teams içer everyone içinde kuruluş, including future members. Their sahipler ve yöneticiler come şuradan kuruluş, so kişiler has no separate membership list for that ekip."
+      ],
+      "after": [
+        "Geçiçinde ekip çalışma belongs içiçinde before opening it. Within that ekip, what someone ebilir open still depends üzerinde their erişim içiçinde proje, konuşma veya other item."
       ]
     },
     "inactive": {

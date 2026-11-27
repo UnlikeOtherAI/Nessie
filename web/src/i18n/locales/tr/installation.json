@@ -1,7 +1,7 @@
 {
   "needs": {
-    "heading": "Başlamadan önce neye ihtiyacınız var",
-    "intro": "Bu rehber, Nessie platformunu kendi kuruluşlarının altyapısına dağıtan kurumsal müşteriler içindir. Ajanların kendi makinenizde çalışmasını istiyorsanız, bunun yerine <computers>Nessie Computer’ı kurun</computers> ve ekibinize bağlayın. Kurumsal dağıtımlar aşağıdaki hizmetlere ihtiyaç duyar. Desteğimizle bir dağıtım kurmak için <email/> adresine yazın.",
+    "heading": "Host platform üzerinde enterprise infrastructure",
+    "intro": "Enterprise customers ebilir deploy Nessie platform üzerinde their kuruluş’s infrastructure. İçiçinde deployment yardım, write içiçinde <email/>. To let ajanlar çalışma üzerinde sizin own machine, <computers>install Nessie Computer</computers> ve connect it içiçinde sizin ekip.",
     "items": [
       "<strong><code>pgvector</code> ile PostgreSQL.</strong> İsteğe bağlı değildir ve yerine bir şey konamaz — geçişler <code>CREATE EXTENSION vector</code> çalıştırır ve <code>vector(1024)</code> sütunları oluşturur. Üretim <code>pgvector/pgvector:pg17</code> çalıştırır.",
       "<strong>Node 22 ve pnpm.</strong> <code>infrastructure/docker/</code> içindeki her Dockerfile <code>node:22-slim</code> üzerine kurulur ve depo paket yöneticisini kök <code>package.json</code> içinde sabitler (<code>pnpm@10.22.0</code>).",
@@ -94,12 +94,13 @@
   "signIn": {
     "mobileLaunch": "Nessie’yi bir telefonda veya tablette açtığınızda uygulama başlarken kurdele çizimi görünür.",
     "heading": "Oturum açma",
-    "intro": "Nessie, insanları kuruluş ve ekip yapısını da yöneten UnlikeOtherAI üzerinden doğrular. Yönetici oturum açma sayfası tek bir “Oturum aç / Kaydol” düğmesi gösterir. Telefonunuzda Nessie’yi açtığınızda oturum açmanız istenirse mevcut hesabınızı kullanın.",
+    "intro": "On bir telefon veya tablet, use same UnlikeOtherAI hesap siz use ile Nessie Cloud içinde sizin browser.",
     "flow": "Entegrasyon, standart OIDC yerine bir config-JWT akışıdır: API, <code>GET /api/auth/sso/config</code> adresinde imzalı bir RS256 yapılandırma belgesi ve <code>GET /.well-known/jwks.json</code> adresinde eşleşen JWKS sunar; ikisi de API sunucusundadır. Kurmak tek seferlik bir dizidir — bir RSA-2048 anahtar çifti üretin ve <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> ve <code>UOA_CONTACT_EMAIL</code> değerlerini ayarlayın; düğmeye bir kez tıklayın, bu bir entegrasyon isteği açar; onaylanmasını sağlayın, bu da istemci sırrını taşıyan tek kullanımlık bir bağlantıyı iletişim adresine gönderir; <code>UOA_CLIENT_SECRET</code> değerini ayarlayın ve API’yi yeniden başlatın. <code>kid</code>, alan adı başına benzersiz olmalıdır.",
     "iphoneDuo": "iPhone Duo’da Nessie’yi dikey veya yatay kullanmak için telefonu açıp döndürün. Dış ekran dikey kalır. Kullanılabilir tüm bölümler her iki ekranda da yan çubukta görünür.",
     "switchHeading": "Takım değiştirme",
     "switchSteps": "Nessie’de takım simgesini seçin, ardından listeden bir takım seçin. Ekip değiştirdiğinizde Nessie mevcut oturumunuzu kullanır. Ekip yeniden oturum açmanızı gerektirirse Nessie oturum açma sayfasını açar. Geçerli takımınızın yanında bir onay işareti görünür.",
-    "switchRecovery": "Oturum açmadan veya yeniden denemeden önce ilerleme çubuğunun kaybolmasını bekleyin. Bağlantı hatası görünürse bekleyin ve takımı yeniden açmayı deneyin. Yalnızca Nessie istediğinde yeniden oturum açın. Takım kullanılamıyorsa kuruluş yöneticinizden erişiminizi kontrol etmesini isteyin."
+    "switchRecovery": "Oturum açmadan veya yeniden denemeden önce ilerleme çubuğunun kaybolmasını bekleyin. Bağlantı hatası görünürse bekleyin ve takımı yeniden açmayı deneyin. Yalnızca Nessie istediğinde yeniden oturum açın. Takım kullanılamıyorsa kuruluş yöneticinizden erişiminizi kontrol etmesini isteyin.",
+    "enterpriseHeading": "Configure UnlikeOtherAI single sign-üzerinde"
   },
   "domain": {
     "heading": "Bir alan adının arkasına, TLS ile koymak",
@@ -136,5 +137,25 @@
     "cloud": "Yönetilen bir bulut için depo, Google Cloud’u hedefleyen bir Terraform ağacı taşır: <code>infrastructure/terraform/</code> içinde API bir Cloud Run hizmeti olarak en az bir örnekle — kalıcı bir Postgres <code>LISTEN</code> istemcisi tutar ve bakım taramaları çalıştırır; sıfıra ölçeklemek gerçek zamanlı teslimi durdurur — worker bir Cloud Run worker havuzu olarak, çünkü bir bağlantı noktası bağlamaz ve bir Hizmet asla hazır olmazdı; her dağıtımı geçitleyen bir geçiş işi, Cloud SQL for PostgreSQL 17 ve S3 uyumlu arka uç üzerinden erişilen bir GCS kovası.",
     "unwalked": "<strong>Bu yol yazılmıştır, ama yürünmemiştir.</strong> Depo bunu açıkça söyler; bu sayfa da öyle: bunun için bir Google Cloud projesi yoktur, ağaçtaki hiçbir şey gerçek bir projeye karşı planlanmamış ya da uygulanmamıştır, GCS’e çok parçalı yükleme yolu gerçek bir kovaya karşı sınanmamıştır, worker havuzu kaynak türü doğrulanmamıştır ve içindeki güvenilir vekil atlama sayısı, ölçülmüş bir değer değil, ölçülmesi gereken bir yer tutucudur. Yönetici ve herkese açık site orada hiç modellenmemiştir. Doğrulayacağınız bir başlangıç noktası olarak ele alın; desteklenen bir dağıtım olarak değil.",
     "dataPage": "Bir dağıtımın verisinin nerede yaşadığı, yazılımın neyi tuttuğu ve bilerek neyi tutmadığı ayrı bir sayfadadır: <eu>AB’de üretildi ve verileriniz nerede yaşar</eu>."
+  },
+  "hosted": {
+    "title": "Get başladı ile Nessie Cloud",
+    "text": [
+      "Kullanın Nessie Cloud içinde sizin browser. Eğer someone invited siz içiçinde bir existing ekip, başlat ile their invitation."
+    ],
+    "steps": [
+      "Seçiçinde <signIn><strong>Sign içinde</strong></signIn> üzerinde Nessie website, veya open sizin invitation.",
+      "Sign içinde through UnlikeOtherAI. Eğer siz olur invited, use hesap that matches invitation.",
+      "Açın ekip siz want içiçinde çalışma içinde. Kullanın ekip icon içiçinde check which ekip olur selected."
+    ],
+    "after": [
+      "To başlat bir separate kuruluş şuradan inside Nessie, open ekip menu ve choose <strong>Ekleyin bir ekip veya bir family</strong>. Seçiçinde <strong>yeni kuruluş</strong>, fill içinde ayrıntılar ve choose <strong>Create kuruluş</strong>. The <people>kişiler guide</people> explains how içiçinde invite teammates."
+    ]
+  },
+  "hostedRecovery": {
+    "title": "Bulun ekip siz olur invited içiçinde",
+    "text": [
+      "Eğer siz cannot gör ekip after signing içinde, check that siz used invited hesap ve open original invitation again. Eğer siz still cannot get içinde, ask person who invited siz içiçinde check address ve sizin ekip erişim."
+    ]
   }
 }

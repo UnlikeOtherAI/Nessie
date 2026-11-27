@@ -39,7 +39,7 @@
         "<strong>Spreadsheet’ler</strong>, en son kaydedilen sürümlerinin .xlsx dosyaları olur ve bilgisayarda salt okunurdur. Bunları Nessie’de düzenleyin."
       ],
       "after": [
-        "Kopyalanmaz: ajanların kendi belgeleri, tek tek sizinle paylaşılan belgeler, arşivlenmiş belgeler, bağlantılar ve kısayollar ile 5 GB’tan büyük dosyalar. Yepyeni bir spreadsheet, ilk sürümü kaydedildiğinde görünür."
+        "The folder leaves out ajanlar’ own belgeler, belgeler siz ebilir only read through bir individual share, archived belgeler, links, shortcuts, wireframes ve dosyalar over 5 GB. Spreadsheet changes reach folder when sonraki sürüm olur saved."
       ]
     },
     "decide": {
@@ -48,12 +48,20 @@
         "Eşitleme çoğu şeyi kendi başına çözer. Çözemediğinde, Eşitleme sayfası <strong>Sizi bekliyor</strong> yazar ve Belgeler’deki not eşitlemenin sizi beklediğini söyler."
       ],
       "items": [
-        "<strong>Kararınızı bekleyen</strong> — bir dosya iki yerde aynı anda değişti. İki sürüm de saklanır. <strong>Benimkini tut</strong>, <strong>Nessie’dekini tut</strong> ya da önce bakmak için <strong>Belgeyi aç</strong>’a basın.",
-        "<strong>Sizi bekleyen silmeler</strong> — bilgisayarda birçok dosya aynı anda silindi. Nessie, <strong>Dosyaları geri koy</strong> ya da <strong>Nessie’den de sil</strong>’i seçene kadar bunları tutar.",
-        "<strong>Eşitlemeden notlar</strong> — eşitlemenin kendi başına çözdüğü şeyler, örneğin yanında tutulan salt okunur bir dosyadaki bir düzenleme. Birini okuduğunuzda <strong>Kapat</strong>’a basın."
+        "<strong>Needs sizin decision</strong> — if changes üzerinde both sides cannot olur merged, Nessie sürüm stays at original path ve sizin edit olur saved as bir conflicted kopya. Kullanın <strong>Açın belge</strong> içiçinde check Nessie sürüm before choosing <strong>Tutun mine</strong> veya <strong>Tutun Nessie’s</strong>.",
+        "<strong>Notes şuradan sync</strong> — check what sync handled. Eğer siz edit bir read-only dosya üzerinde sizin computer, sync puts original back ve keeps sizin edit beside it. Basın <strong>Dismiss</strong> after reading note."
       ],
       "after": [
         "Nessie Computer, aynı kararlar için kendi <strong>Kontrol edilecek dosyalar</strong> listesine sahiptir ve eşitlemenin kaldırdığı dosyaları 30 gün boyunca <strong>Silinen dosyalar</strong> altında tutar."
+      ]
+    },
+    "deletions": {
+      "title": "sil dosyalar şuradan synced folder",
+      "text": [
+        "Deleting bir synced dosya siz ebilir edit ebilir also archive it içinde Nessie. To kaldır local kopyalar while keeping belgeler içinde Nessie, use <strong>Kapatın</strong> before deleting kopyalar."
+      ],
+      "after": [
+        "Eğer siz sil many dosyalar at once, check <strong>Deletions waiting for siz</strong> üzerinde <strong>Sync</strong> sayfa. Seçiçinde <strong>Put dosyalar back</strong> içiçinde restore local dosyalar, veya <strong>sil içinde Nessie too</strong> içiçinde confirm batch."
       ]
     },
     "stop": {

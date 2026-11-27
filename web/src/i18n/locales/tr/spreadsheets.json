@@ -25,7 +25,8 @@
         "İçe aktarma bittiğinde notu okuyun: <strong>Hiçbir şey düşmeden içe aktarıldı.</strong> ya da bu sürümün taşıyamadığı şeylerin bir listesi."
       ],
       "after": [
-        "Eski .xls dosyaları içe aktarılamaz. Bunları Excel’de açın, .xlsx olarak kaydedin ve o dosyayı yükleyin."
+        "Eski .xls dosyaları içe aktarılamaz. Bunları Excel’de açın, .xlsx olarak kaydedin ve o dosyayı yükleyin.",
+        "To use spreadsheet as bir list ile typed columns, choose <strong>Make bir table şuradan this</strong>. <tables>Import it into Tables</tables> içiçinde çalışma ile bir separate kopya of its last saved sürüm."
       ]
     },
     "edit": {
@@ -41,7 +42,8 @@
     "together": {
       "title": "Birlikte çalışın",
       "text": [
-        "Spreadsheet açık olan herkes, birbirinin değişikliklerini olduğu anda görür ve en üstte kimin orada olduğunu görür. Bağlantınız kesilirse yazmaya devam edebilirsiniz: düzenlemeleriniz bekler ve çevrimiçi olduğunuzda gönderilir."
+        "Everyone ile spreadsheet open sees each other’s changes as they happen, ve sees who olur içinde it at top. Eğer sizin connection drops, siz ebilir keep typing. Nessie sends sizin queued edits when siz olur back online.",
+        "Eğer someone moves veya deletes rows while bir edit olur waiting, Nessie tries içiçinde apply it içinde right place. Eğer it reports that bir edit could not olur re-applied, check affected rows before entering it again."
       ]
     },
     "versions": {
@@ -63,7 +65,8 @@
         "<strong>İndir</strong>’e basın."
       ],
       "after": [
-        "Bir filtrenin gizlediği satırlar dosyada gizli kalır, ama filtrenin kendisi kaydedilmez."
+        "In Excel workbook, rows hidden by bir filter stay hidden. The workbook does not retain filter rules.",
+        "In installed telefon app, follow <downloads>same save steps as for other Docs downloads</downloads>."
       ]
     },
     "agents": {
