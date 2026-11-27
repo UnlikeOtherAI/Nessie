@@ -24,6 +24,10 @@
     "invalid": "Este enlace financiero o su filtro exacto de cliente no es válido. Abre Finanzas y vuelve a elegir el documento."
   },
   "coverage": "Solo el historial de facturas registradas en Nessie. No se evalúan libros externos ni cobros sin registrar. Solo los cobros y abonos aplicados reducen el saldo.",
+  "invoiceBalance": "Saldo de facturas",
+  "netPosition": "Saldo neto",
+  "netBasis": "El saldo neto resta del saldo de facturas los cobros y abonos pendientes de aplicar de este cliente. Un importe negativo es un saldo a favor del cliente.",
+  "netUnavailable": "El saldo neto no está disponible. Para calcularlo se necesitan registros completos del mismo deudor.",
   "currency": "Moneda",
   "outstanding": "Pendiente de pago",
   "payments": "Cobros aplicados",

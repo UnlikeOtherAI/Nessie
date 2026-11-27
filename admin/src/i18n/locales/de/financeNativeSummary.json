@@ -24,6 +24,10 @@
     "invalid": "Dieser Finanzlink oder sein genauer Kundenfilter ist ungültig. Öffnen Sie Finanzen und wählen Sie den Beleg erneut aus."
   },
   "coverage": "Nur die in Nessie erfasste Rechnungshistorie. Externe Bücher und nicht erfasste Zahlungseingänge werden nicht bewertet. Nur zugeordnete Zahlungseingänge und Gutschriften verringern den Saldo.",
+  "invoiceBalance": "Offener Rechnungsbetrag",
+  "netPosition": "Nettosaldo",
+  "netBasis": "Der Nettosaldo ergibt sich aus dem offenen Rechnungsbetrag abzüglich der noch nicht zugeordneten Zahlungseingänge und Gutschriften dieses Kunden. Ein negativer Betrag ist ein Guthaben.",
+  "netUnavailable": "Der Nettosaldo ist nicht verfügbar. Dafür sind vollständige Belege für denselben Schuldner erforderlich.",
   "currency": "Währung",
   "outstanding": "Noch offen",
   "payments": "Zugeordnete Zahlungseingänge",
