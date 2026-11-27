@@ -67,6 +67,11 @@
       "title": "Dokumentace Nessie",
       "summary": "Jak pracovat s Nessie a jejími agenty, nastavit je a propojit s nástroji, které už používáte."
     },
+    "usingNessie": {
+      "navLabel": "Používání Nessie",
+      "title": "Jak používat Nessie",
+      "summary": "Najděte svou práci, vyhledávejte ve svém týmu, projděte si upozornění a najděte pomoc v Nessie."
+    },
     "installation": {
       "navLabel": "Firemní hosting",
       "title": "Hosting Nessie pro firemní zákazníky",
