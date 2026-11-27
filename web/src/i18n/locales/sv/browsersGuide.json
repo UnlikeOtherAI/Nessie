@@ -2,7 +2,14 @@
   "intro": "När en agent använder en webbläsare — för att boka, beställa, publicera något eller slå upp något på en webbplats — kan du följa varje steg från konversationen, behålla webbläsaren i ett eget fönster medan du gör något annat, och ta över när som helst. Agenten väntar medan du har kontrollen och fortsätter när du lämnar tillbaka den.",
   "desktop": {
     "title": "Använd Kelpie på din dator",
-    "text": "Låt Nessie vara öppet på din Mac eller Windows-dator och förbli inloggad. När du ber en agent att surfa på den datorn öppnas Kelpie i ett Nessie-fönster. Från telefonen kan du skriva datorns namn i meddelandet eller välja den i samtalets lista över webbläsare. På Mac kan du också öppna webbläsaren från fönstermenyn. Den inbyggda Kelpie-webbläsaren använder samma UnlikeOtherAI-konto som Nessie."
+    "text": "Låt Nessie vara öppen och inloggad på din Mac- eller Windows-dator så att agenten kan använda Kelpie där. Du kan skicka begäran från en annan enhet, även från telefonen. På Mac kan du också öppna Kelpie via Fönster → Öppna webbläsare."
+  },
+  "computer": {
+    "steps": [
+      "Öppna <strong>Välj en webbläsare</strong> i meddelanderutan och tryck på <strong>Använd</strong> bredvid din dator. Kontrollera den valda webbläsaren innan du skickar begäran. Valet gäller meddelanden du skickar i den konversationen.",
+      "Om din dator saknas, är offline eller utloggad öppnar du Nessie eller Kelpie på den och loggar in med samma UnlikeOtherAI-konto. Öppna väljaren igen för att kontrollera om datorn är tillgänglig. Agenten behöver en färdig textmodell på datorn för att hämta information med lokal AI.",
+      "Om du vill byta dator öppnar du väljaren igen och väljer en annan. <strong>Rensa webbläsarval</strong> tar bort valet för framtida meddelanden. Använd <strong>Aktivitet i den här konversationen</strong> för att kontrollera ett webbläsarjobb eller tryck på <strong>Stoppa</strong> medan det arbetar."
+    ]
   },
   "where": {
     "title": "Så hittar du det",
@@ -63,6 +70,21 @@
     "alt": "Webbläsarfönstret med ”Du har kontrollen” och en knapp Lämna tillbaka till Ada, en grön kontur runt fönstret, och plats 12A vald på flygbolagets sida.",
     "someone": "Om raden säger <strong>Någon annan har kontrollen</strong> använder en annan person webbläsaren. <strong>Ta kontroll</strong> är nedtonad tills de lämnar tillbaka den."
   },
+  "recovery": {
+    "title": "Återställ kontrollerna om anslutningen bryts",
+    "items": [
+      "Om kontrollanslutningen avbryts trycker du på <strong>Anslut igen</strong>. Kontrollera sidan innan du försöker med det senaste klicket eller den senaste texten igen. Nessie spelar inte upp det på nytt.",
+      "Om kontrollen har löpt ut trycker du på <strong>Ta kontroll</strong> igen. Om ett annat fönster som tillhör dig har kontrollen trycker du på <strong>Ta kontroll här</strong> för att flytta den."
+    ]
+  },
+  "handoff": {
+    "title": "Logga in när agenten lämnar över webbläsaren",
+    "steps": [
+      "Välj <strong>Öppna dator</strong> på agentens inloggningskort i chatten. Agentens <strong>Webbläsare</strong> öppnas och listar webbplatserna där du behöver logga in.",
+      "Logga in på varje webbplats som visas. Ange lösenord och koder direkt på sidan.",
+      "Välj knappen <strong>Lämna tillbaka till</strong> med agentens namn. Det besvarar kortet så att agenten kan fortsätta."
+    ]
+  },
   "signIn": {
     "title": "Inloggningar och lösenord",
     "items": [
@@ -75,13 +97,34 @@
     "title": "Vad orden betyder",
     "note": "Ada står för agentens namn.",
     "items": [
-      { "term": "Ada har kontrollen", "meaning": "Agenten arbetar i webbläsaren. Du kan följa med, eller ta kontroll." },
-      { "term": "Du har kontrollen", "meaning": "Du använder webbläsaren. Agenten väntar tills du lämnar tillbaka den." },
-      { "term": "Du har kontrollen i ett annat fönster", "meaning": "Du tog kontroll i ett annat fönster eller en annan flik. <strong>Ta kontroll här</strong> flyttar den till det här fönstret." },
-      { "term": "Någon annan har kontrollen", "meaning": "En annan person använder webbläsaren. Du kan följa med tills de lämnar tillbaka den." },
-      { "term": "Ingen har kontrollen", "meaning": "Webbläsaren är öppen och ingen använder den." },
-      { "term": "Endast visning", "meaning": "Du kan följa den här webbläsaren men inte använda den; bara dess privata ägare kan det." },
-      { "term": "Webbläsaren stängd", "meaning": "Agenten är klar med webbläsaren. Ett eget fönster stängs av sig självt en stund senare." }
+      {
+        "term": "Ada har kontrollen",
+        "meaning": "Agenten arbetar i webbläsaren. Du kan följa med, eller ta kontroll."
+      },
+      {
+        "term": "Du har kontrollen",
+        "meaning": "Du använder webbläsaren. Agenten väntar tills du lämnar tillbaka den."
+      },
+      {
+        "term": "Du har kontrollen i ett annat fönster",
+        "meaning": "Du tog kontroll i ett annat fönster eller en annan flik. <strong>Ta kontroll här</strong> flyttar den till det här fönstret."
+      },
+      {
+        "term": "Någon annan har kontrollen",
+        "meaning": "En annan person använder webbläsaren. Du kan följa med tills de lämnar tillbaka den."
+      },
+      {
+        "term": "Ingen har kontrollen",
+        "meaning": "Webbläsaren är öppen och ingen använder den."
+      },
+      {
+        "term": "Endast visning",
+        "meaning": "Du kan följa den här webbläsaren men inte använda den; bara dess privata ägare kan det."
+      },
+      {
+        "term": "Webbläsaren stängd",
+        "meaning": "Agenten är klar med webbläsaren. Ett eget fönster stängs av sig självt en stund senare."
+      }
     ]
   },
   "good": {

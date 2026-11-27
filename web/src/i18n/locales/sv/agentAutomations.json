@@ -7,6 +7,7 @@
       "Agentens sida → <strong>Utlösare</strong>: allt som väcker den här agenten, med engångsscheman som redan körts under <strong>Klara</strong>. <strong>Fråga … om ett nytt schema</strong> öppnar din konversation med agenten, som kan ställa in ett schema själv; <strong>Lägg till en utlösare själv</strong> öppnar formuläret för alla slags utlösare.",
       "<strong>Admin</strong> → <strong>Automatiseringar</strong> → <strong>Scheman och utlösare</strong>: alla utlösare i teamet, med filter för agent, projekt, typ och status.",
       "Din konversation med <strong>Din personliga assistent</strong> → <strong>Utlösare</strong>: de utlösare du har satt upp för din egen assistent. Bara du ser dem.",
+      "I en kanal öppnar du <strong>Detaljer</strong> → <strong>Automatiseringar</strong> för att se vad som har ställts in för kanalen.",
       "En projekttavlas kolumninställningar, en dokumentmapp och en postlådas e-postinställningar erbjuder de utlösare som hör dit: ärendeändring, dokumentändring och e-post mottagen."
     ]
   },
@@ -49,8 +50,8 @@
     "title": "Schemalägg från en konversation",
     "items": [
       "Be vilken agent som helst att göra något senare eller återkommande. Den frågar efter din tidszon om den inte känner till den.",
-      "Be den skicka ett exakt meddelande vid en angiven tid — en påminnelse, en notis till teamet — så sparar den meddelandet ord för ord.",
-      "Fråga ”vad har du schemalagt?” för att få en lista, och be den avbryta ett för att stoppa det. De visas också under agentens utlösare."
+      "För en påminnelse eller en teamanteckning anger du den exakta texten, destinationen, tiden och tidszonen. Du kan till exempel be den att publicera ”Skicka era uppdateringar” här varje fredag kl. 15:00 Europe/London. Alla i en delad kanal får samma inlägg samtidigt.",
+      "Fråga ”vad har du schemalagt?” för att kontrollera den sparade texten och nästa leverans. Scheman visas också under agentens utlösare. Om du vill ändra ordalydelsen i ett exakt meddelande ber du agenten att avbryta det och spara ersättningen."
     ]
   },
   "manage": {
@@ -62,6 +63,22 @@
       "På en agents flik <strong>Utlösare</strong> visas de aktiva utlösarna alltid, ovanför de klara. Listan över klara är sidnumrerad; byt sida längst ned. Under <strong>Automatiseringar</strong> visar filtret <strong>Klara</strong> dem för hela teamet.",
       "<strong>Ta bort utlösare</strong> tar bort den för gott. En utlösare som redan har körts kan inte tas bort; pausa den i stället.",
       "När ett schema slutar av sig självt visar dess sida varför och vad du ska göra. <strong>Auktorisera om</strong> startar den igen som du, när du har åtgärdat orsaken."
+    ]
+  },
+  "history": {
+    "title": "Kontrollera varför en utlösare kördes eller inte kördes",
+    "steps": [
+      "Öppna utlösaren med namn. För ett schema eller intervall kontrollerar du <strong>Nästa körning</strong>. En utlösare kan vara <strong>På</strong> även när den senaste körningen misslyckades, så kontrollera även det senaste resultatet.",
+      "Under <strong>Senaste leveranser</strong> hittar du tiden och källan för försöket. <strong>Levererad</strong> betyder att en körning startade. Kontrollera körningens status och destinationskonversationen för resultatet. <strong>Misslyckad</strong> på en leverans betyder att körningen inte kunde starta. <strong>Överhoppad</strong> kan betyda att det inte fanns något att göra eller att den tidigare körningen fortfarande pågick. Läs orsaken bredvid resultatet när den visas.",
+      "För ett äldre försök använder du <strong>Nästa sida</strong> eller ändrar <strong>Objekt per sida</strong>. Om utlösaren behöver åtgärdas följer du instruktionerna på dess sida innan du försöker igen."
+    ]
+  },
+  "subscriptions": {
+    "title": "Få en agents uppdateringar via e-post",
+    "steps": [
+      "På en delad agents sida öppnar du <strong>Åtkomst</strong> och aktiverar <strong>Skicka det den skickar till mig via e-post</strong>. Växeln är tillgänglig för agenter som får skicka e-post till prenumeranter.",
+      "När agenten skickar en uppdatering till prenumeranter kommer den från agentens egen e-postadress. Om uppdateringen använder material som inte alla prenumeranter kan läsa ber agenten om en granskning i konversationen innan den skickas.",
+      "Gå tillbaka till <strong>Åtkomst</strong> och stäng av växeln för att sluta få uppdateringar. Varje teammedlem hanterar sin egen prenumeration."
     ]
   },
   "words": {

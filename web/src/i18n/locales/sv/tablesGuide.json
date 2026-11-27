@@ -33,12 +33,22 @@
         "Öppna <strong>Tabeller</strong> i Dokument och tryck på <strong>Importera</strong>, eller använd <strong>Gör en tabell av det här</strong> på en fil i Dokument.",
         "Under <strong>Var finns listan?</strong> väljer du <strong>Ladda upp en fil</strong> för en CSV- eller Excel-fil, eller <strong>Välj från Dokument</strong>. För en Excel-fil med flera blad väljer du ett under <strong>Vilket blad?</strong>.",
         "Under <strong>Kontrollera kolumnerna</strong> går du igenom varje kolumn: om den ska tas med, dess namn och typ, med tre exempelvärden. Nessie föreslår en typ utifrån värdena och förklarar varför, till exempel ”Alla värden är datum, så de kan sorteras efter datum.” Ändra det som är fel. <strong>Inkludera alla</strong>, <strong>Inkludera inga</strong> och <strong>Hitta en kolumn</strong> hjälper till med breda filer. Om filen saknar rubrikrad stänger du av <strong>Första raden är rubrikerna</strong>. Den första raden importeras då som en rad, och kolumnerna heter Kolumn 1, Kolumn 2 och så vidare tills du byter namn på dem.",
-        "Ange <strong>Tabellnamn</strong>, välj vem som kan se och ändra den och tryck på <strong>Importera</strong>.",
+        "Ange <strong>Tabellnamn</strong>, välj vem som får se och ändra den och tryck på knappen <strong>Importera</strong> som visar antalet rader. Kontrollera tabellens målgrupp innan du importerar från ett begränsat dokument.",
         "Du kan lämna sidan medan importen pågår. Om du förlorar åtkomsten till teamet stoppas importen. Rader som redan har importerats finns kvar i tabellen."
       ],
       "after": [
-        "När den är klar säger Nessie hur många rader som importerades. Rader med ett värde som inte fick plats i sin kolumn hoppas över: <strong>Visa varför</strong> listar var och en med skälet, och <strong>Ladda ner de överhoppade raderna</strong> ger dem som en fil att rätta.",
-        "Vill du lägga till rader i en tabell du redan har öppnar du den och väljer <strong>Importera rader</strong> i menyn <strong>Mer</strong>. Varje kolumn i filen kopplas till en kolumn i tabellen, eller sätts till <strong>Importera inte</strong> eller <strong>Ny kolumn</strong>."
+        "När importen är klar kontrollerar du hur många rader som importerades eller hoppades över och väljer sedan <strong>Öppna tabell</strong>."
+      ]
+    },
+    "retryImport": {
+      "title": "Rätta och försök igen med överhoppade rader",
+      "steps": [
+        "I importresultatet väljer du <strong>Se varför</strong> för att kontrollera vilka värden som inte passade kolumnerna. <strong>Ladda ner överhoppade rader</strong> ger dig de rapporterade felen som CSV.",
+        "Rätta de överhoppade posterna i källan. Spara en fil som endast innehåller dessa poster och kolumnrubrikerna. Redan importerade rader stannar i tabellen.",
+        "Öppna tabellen och välj <strong>Mer</strong> → <strong>Importera rader</strong>. Kontrollera vilken tabellkolumn varje källkolumn hamnar i. Välj <strong>Importera inte</strong> för att utelämna en kolumn eller <strong>Ny kolumn</strong> för att lägga till en."
+      ],
+      "after": [
+        "Om resultatet bara visar de första överhoppade raderna använder du originalfilen för att kontrollera fler fel innan du försöker igen."
       ]
     },
     "edit": {

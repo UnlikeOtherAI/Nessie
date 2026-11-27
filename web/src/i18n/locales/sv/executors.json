@@ -1,9 +1,9 @@
 {
   "what": {
     "heading": "Vad Nessie Computer är",
-    "agentHasNoComputer": "En agent i Nessie har ingen dator. Den kan läsa det som finns i Nessie, prata med personer och anropa anslutna verktyg över nätverket — men den kan inte öppna en fil på en bärbar dator, köra ett kommando eller titta på en sida som bara finns bakom någons inloggning. Nessie Computer är hur du ger en agent en maskin att arbeta på.",
-    "daemon": "Nessie Computer är en liten app som du installerar på en dator du styr. Den ansluter utåt till din Nessie-instans, bevisar vilken maskin den är med en nyckel som aldrig lämnar värden, och erbjuder sedan en fast, namngiven uppsättning operationer — inget annat. Arbete kommer som enskilda signerade kommandon; resultat går tillbaka som avgränsade, strukturerade kvitton. Maskinen accepterar aldrig en inkommande anslutning från Nessie.",
-    "isNot": "Det är värt att vara exakt om vad Nessie Computer <strong>inte</strong> är, eftersom de flesta verktyg för fjärråtkomst är en av dessa saker och Nessie Computer är medvetet ingen av dem. Det finns ingen SSH, inget allmänt fjärrskal, ingen koppling till en terminalmultiplexer du redan har öppen, ingen standardindata från molnsidan och ingen allmän proxy för det lokala nätverket. Det är inte en MCP-server, och det är inte en container eller en molnbaserad körmiljö — Nessie har redan sådana, och de är något annat. En dator är en förmågebärande slutpunkt med en sluten lista över operationer, och den listan är hela ytan.",
+    "agentHasNoComputer": "Nessie Computer låter agenter som du godkänner använda mappar, program och AI som du gör tillgängliga på en dator du kontrollerar.",
+    "daemon": "Installera den på maskinen som ska utföra arbetet och anslut den till ditt Nessie-team. Appen ansluter ut till Nessie över internet.",
+    "isNot": "Du bestämmer vad teamet får använda på maskinen. Börja med mapparna och programmen som behövs för arbetet.",
     "development": "För att ge en dator kodningsarbete — ärenden som en agent plockar upp, och Claude Code- och Codex-sessioner som du följer och besvarar i Dev — se <development>Utveckling</development>. För att låta dina agenter använda AI från den — Codex, Claude Code eller en modell du är värd för — se <localModels>AI-modeller på dina egna datorer</localModels>.",
     "owner": {
       "heading": "Vem som kan använda en dator",
@@ -16,7 +16,7 @@
       "rows": [
         {
           "scope": "Ägare",
-          "invoke": "Använder den, hanterar den, och svarar på och stänger dess kodsessioner. Varje session på den körs som den här personen.",
+          "invoke": "Använder och hanterar den samt besvarar och stänger dess kodsessioner. Arbetet använder kontot och behörigheterna som ställts in på datorn.",
           "manage": "Att ansluta datorn. Ägarskapet flyttas inte till någon annan."
         },
         {
@@ -49,7 +49,7 @@
     "yes": "Ja",
     "no": "Nej",
     "rows": {
-      "fileRead": "Lista och läs filer under den enda arbetsytans rot som valdes vid parkoppling.",
+      "fileRead": "Lista och läs filer i mapparna som delas med det valda teamet.",
       "fileWrite": "Skriv in i ett kopierat-vid-skrivning-utkast av den arbetsytan. Den öppnar aldrig den riktiga roten för skrivning.",
       "review": "Rapportera vad utkastet ändrade — upp till 100 relativa sökvägar med typ och antal byte, samt ett manifestdigest. Den innehåller inga filinnehåll.",
       "stop": "Riv ner sessionen som körningen äger.",
@@ -66,14 +66,14 @@
     "heading": "Så fungerar det",
     "outbound": {
       "heading": "Anslutningen är alltid utgående",
-      "body": "Nessie Computer gör utgående HTTPS- och WSS-anslutningar till ditt Nessie-API och ingenting annat. Nessie ringer aldrig upp en bärbar dator, håller aldrig en adress till en, och behandlar aldrig någon katalogslutpunkt som en maskintransport. Det är därför det fungerar från ett hemnätverk, bakom NAT, på ett företags VPN, utan portvidarebefordran och utan någon inkommande brandväggsregel — och varför det att avsluta Nessie Computer är en fullständig och omedelbar frånkoppling.",
+      "body": "Nessie Computer ansluter till din Nessie-server. För den anslutningen kan du lämna inkommande brandväggsportar stängda och använda datorn bakom en hemrouter eller ett företags-VPN som tillåter åtkomst till Nessie.",
       "https": "API-ursprunget måste vara HTTPS. Det enda undantaget är en loopback-adress för personer som kör Nessie på sin egen maskin, bakom en egen miljövariabel; ingen vanlig flagga gör ett produktionsursprung till vanlig HTTP."
     },
     "pairing": {
       "heading": "Anslutning bevisar en maskin, och en person bekräftar den",
       "twoSided": "Att ansluta är ett tvåsidigt bevis. Nessie Computer ber Nessie om en parkopplingskod med åtta siffror, som gäller i tio minuter och fungerar en gång; Nessie behåller bara det som behövs för att hitta just det försöket. När koden löper ut kopplas inte en redan parkopplad dator från.",
       "machine": "På maskinen genererar Nessie Computer ett Ed25519-nyckelpar, lagrar det i ägarskyddad lagring skyddad av operativsystemet, och skriver den exakta signerade begäran till disk <em>innan</em> den gör något nätverksanrop — så att ett förlorat svar kan försökas igen med samma förberedda nyckel i stället för att tyst ansluta två gånger. Nessie lagrar den publika nyckeln och dess fingeravtryck. Den lagrar aldrig den privata nyckeln.",
-      "confirm": "En inloggad person anger sedan koden i Nessie, eller följer appens egen länk. Nessie visar dem datorns namn och system och frågar <strong>Anslut</strong>; ingenting påstås före det trycket. Anslutning kan aldrig slutföras från chattext eller en terminalutskrift: det kräver en avsiktlig mänsklig handling i webb- eller skrivbordsgränssnittet.",
+      "confirm": "Öppna <strong>Lägg till en dator</strong> i <strong>Datorer</strong> eller följ <strong>Öppna Nessie för att slutföra</strong> från appen. Ange koden och kontrollera den visade datorn och teamet innan du ansluter.",
       "lostKey": "En maskin som förlorar sin nyckel kan inte återta sin post. Den kopplas bort och ansluts igen som en ny dator. Nyckelrotation är däremot en enda transaktion som signeras av både den gamla och den nya nyckeln."
     },
     "descriptor": {
@@ -129,7 +129,7 @@
   },
   "install": {
     "heading": "Installera Nessie Computer och anslut ett team",
-    "summary": "Installera Mac-kommandoradsverktyget med Homebrew, Mac-apparna med Homebrew-casks, Linux-kommandoradsverktyget via APT eller DNF, eller Nessie Computer för Windows via WinGet. Varje anslutet team har sina egna behörigheter, lagrade på datorn. Nessie styr åtkomst inom teamet; det kan inte ändra lokala resurser.",
+    "summary": "Ladda ner Nessie Computer för Apple Silicon Mac eller x64 Windows, eller använd x64-paketen för Debian eller Fedora. Varje anslutet team har egna lokala inställningar. Använd Nessie för att hantera vem som får använda datorn och Nessie Computer för att hantera vilka lokala resurser de får använda.",
     "guide": "<setup>installationsguiden</setup> har exakta kommandon, flödet med åttasiffrig kod, lokala inställningar, start, uppdateringar och borttagning.",
     "proven": {
       "heading": "Hur långt varje plattform faktiskt har bevisats",
@@ -139,8 +139,8 @@
   "security": {
     "heading": "Säkerhet och inneslutning",
     "root": {
-      "heading": "En arbetsytenrot, och dess sökväg stannar på maskinen",
-      "selection": "Parkopplingen väljer exakt en kanonisk arbetsytenrot: en katalog, inte en uppsättning mappar, och aldrig deras närmaste gemensamma förälder. Nessie får veta rotens basnamn, så att en person kan känna igen gränsen i gränssnittet; den fullständiga sökvägen stannar i ägarskyddat maskintillstånd och laddas aldrig upp. Det går att byta rot, men bara efter att varje lokalt utkast och varje sandlåda har tagits bort, och det ger en ny beskrivningsrevision som går genom samma mänskliga granskning som alla andra policyändringar. Den kan aldrig tyst vidgas till en föräldrakatalog.",
+      "heading": "Mappar du delar från datorn",
+      "selection": "I Nessie Computer väljer du teamet och öppnar <strong>Åtkomst</strong> › <strong>Mappar</strong>. Dela bara mappar som teamet behöver. Sandlådade kommandon, kodsessioner och den sandlådade webbläsaren kräver exakt en mapp.",
       "paths": "Filoperationer accepterar bara relativa sökvägar. De avvisar traversering och varje symboliskt länkkomponent, kontrollerar på nytt att den konfigurerade roten fortfarande är en vanlig katalog, och returnerar avgränsade strukturerade resultat som inte innehåller någon värdsökväg."
     },
     "writes": {
@@ -167,7 +167,7 @@
       "immediate": "Agentåtkomst och delning träder båda i kraft direkt på själva sidan, utan något godkännandesteg, lösenordsfråga eller steg för ny autentisering. På datorns flik <strong>Agenter</strong> slår en chef på eller av en agents åtkomst till maskinen direkt; under <strong>Personer</strong> ger de en person Kan använda eller Admin, eller utökar användningen till ett projekt eller alla i det aktuella teamet, på samma sätt. I din egen assistentkonversation — bara där, aldrig i en delad kanal, ett schemalagt jobb eller en annan agents körning — kan assistenten i stället förbereda en ändring av agentåtkomst eller tilldelning, vilket lägger ett bekräftelsekort i den konversationen; ingenting ändras förrän du trycker på Tillåt åtkomst på det, och chattext är aldrig en bekräftelse.",
       "password": "Två ändringar kräver fortfarande att du anger ditt nuvarande lösenord på nytt i ögonblicket för bekräftelsen: en assistentförberedd tilldelning som ger en person, snarare än en agent, maskinen; och en stående policy som låter kollegor starta kommandon på den som dess ägare, policyn för obevakat ärendearbete. Att koppla bort eller ta bort en maskin frågar avsiktligt inte efter något av det, eftersom en nödbroms aldrig får vara svårare att nå än det den stoppar. Publicering av ett granskat utkast kräver alltid det. Granskningsloggen registrerar den handlande personen och assistentens inblandning separat.",
       "states": "En dator rör sig genom en liten, explicit uppsättning tillstånd:",
-      "lifecycle": "Menyn <strong>Stäng av eller ta bort</strong> på datorns sida innehåller varje livscykelförändring: <strong>Stäng av tills vidare</strong>, <strong>Slå på</strong>, <strong>Koppla bort</strong> och <strong>Ta bort från Nessie</strong>. Att stänga av den lämnar datorn online men stoppar den från att ta emot kommandon; Nessie visar den som <strong>Avstängd</strong>. Dess ägare kan också pausa den i Nessie Computer självt; Nessie visar den då som <strong>Pausad på datorn</strong> och skickar den ingenting tills den återupptas där. Att koppla bort ogiltigförklarar dess autentiseringsuppgifter och varje utestående kandidathandtag, och kan inte ångras — en frånkopplad dator ansluts igen som en ny. Ta bort gör detsamma och tar dessutom bort datorn från listan; till skillnad från frånkoppling erbjuds den oavsett datorns tillstånd, även ofärdig och redan frånkopplad, eftersom det är det enda sättet att lämna listan. Dränering — att slutföra det arbete den redan har innan den slutar ta emot mer — är ett verkligt tredje tillstånd i protokollet, och gränssnittet kan visa en dator i det, men ingenting här startar ett: bara ett direkt anrop till API:et gör det. Varje bekräftad åtkomständring och livscykelövergång, dränering inräknad, avancerar också datorns anslutningsepok, så dess nästa kontrollförfrågan — högst en sekund senare — misslyckas stängt och stoppar varje levande gäst innan den kan ansluta igen. Återkallelse är ingen begäran som maskinen får ignorera."
+      "lifecycle": "Öppna <strong>Stäng av eller ta bort</strong> på datorns sida. Använd <strong>Stäng av tills vidare</strong> för att stoppa nytt arbete och <strong>Slå på</strong> för att återuppta. <strong>Koppla från</strong> avslutar parningen. <strong>Ta bort från Nessie</strong> tar också bort datorn från listan. Om du pausade den på datorn återupptar du den där."
     }
   },
   "operating": {
@@ -198,7 +198,7 @@
       "stopping": "Att stoppa är en mjuk väg som Nessie Computer äger, inte ett dödande. Den tar emot en avslutningssignal, stoppar varje gästsession, släpper sitt lease och avslutas. På Linux väntar enheten femton sekunder för en budget på tio sekunder för nedstängning, och eskalerar avsiktligt aldrig till ett ofångbart dödande — eftersom en process som dödas mitt i nedstängningen lämnar en mikrovirtuell maskin och en arbetsyteöverlagring kvar utan något som kan städa upp dem. Ett stopp som hänger sig syns därför i <code>systemctl --user status</code> i stället för att vara tyst, och eskalering är ett uttryckligt mänskligt beslut.",
       "linux": "För att ta bort Linux-paketet:",
       "windows": "På Windows stoppar och tar <code>msiexec /x</code> bort tjänsten, dess registerposter och startposten. På båda plattformarna lämnas teamets tillstånd medvetet kvar — <linuxState/> på Linux och <windowsState/> på Windows. En anslutning är en maskinnyckel och en signerad policyrevision, och att avinstallera ett program är ingen begäran om att förstöra dem; en ny installation hittar dem där de var. Ta bort katalogen för hand för att glömma en anslutning, och koppla bort datorn i Nessie för att avsluta den från andra sidan.",
-      "forget": "Nessie Computer erbjuder <strong>Koppla bort</strong> för varje team som en förstklassig åtgärd: den stoppar det teamets arbete, tar bort maskinnyckeln och mappvalet, och raderar permanent de lokala utkastkopiorna efter en bekräftelse — samtidigt som postern på servern och dess granskningshistorik lämnas kvar för en ägare att behålla eller återkalla."
+      "forget": "Om du vill avsluta ett teams åtkomst från maskinen väljer du teamet i Nessie Computer och väljer <strong>Koppla från…</strong>. Det tar bort den lokala anslutningen och ej godkända filändringar. Om datorn var offline kan den gamla posten fortfarande visas i Nessie. Använd <strong>Ta bort från Nessie</strong> på posten för att ta bort den från listan."
     },
     "failures": {
       "heading": "Vanliga fel",
@@ -233,5 +233,17 @@
         }
       ]
     }
+  },
+  "computers": {
+    "title": "Hitta dina datorer",
+    "text": [
+      "Välj teamet och öppna sedan <strong>Admin</strong> › <strong>Datorer</strong>, eller öppna din avatar-meny och välj <strong>Dina inställningar</strong> › <strong>Dina datorer</strong>. Om du inte har anslutit en dator hamnar du på installationsfliken. Välj <strong>Datorer</strong> för att se maskiner som redan delats med dig.",
+      "Listan visar varje dators status, när den senast sågs, hur du kan använda den och hur många sessioner du kan öppna. <strong>Dina</strong> markerar en maskin som du anslöt. En delad dator anger ägaren, teamet eller projektet där du har åtkomst till den informationen."
+    ],
+    "items": [
+      "Öppna en rad för <strong>Översikt</strong>, datorns anslutningsstatus och vad den kan göra. Använd <strong>Sessioner</strong> i rubriken för att hitta sessioner på dina datorer.",
+      "För ett projekts datorer öppnar du projektets <strong>Inställningar</strong> › <strong>Datorer</strong>. Om en lokal mappändring behöver ditt godkännande använder du <strong>Granska ändringar</strong> ovanför listan.",
+      "<strong>Online</strong> betyder att maskinen är ansluten. Kontrollera <strong>Personer</strong> och <strong>Agenter</strong> på datorns sida för åtkomst. Om maskinen är <strong>Offline</strong> eller <strong>Avstängd</strong> följer du <recovery>Få en dator online igen</recovery>."
+    ]
   }
 }

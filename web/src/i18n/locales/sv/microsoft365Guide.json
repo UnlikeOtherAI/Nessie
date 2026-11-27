@@ -30,7 +30,7 @@
       "Logga in hos Microsoft och godkänn. Du kommer tillbaka till Nessie, och ditt konto visas under <strong>Konton</strong>."
     ],
     "after": [
-      "Vill du lägga till en behörighet senare öppnar du kontot och väljer <strong>Ge</strong> bredvid den. <strong>Blockera</strong> stänger av den i Nessie."
+      "Om du vill ändra åtkomsten senare öppnar du kontots <strong>Behörigheter</strong>. Välj <strong>Bevilja</strong> för att begära en behörighet från Microsoft eller <strong>Blockera</strong> för att stänga av den i Nessie."
     ]
   },
   "products": {
@@ -77,6 +77,16 @@
       "Filer läses, de kopieras inte till Nessie, och en fil över 20 MB läses inte.",
       "Agenter ändrar bara arbetsböcker i din OneDrive. Arbetsböcker i SharePoint kan läsas men inte ändras.",
       "Nessie läser din Outlook-e-post men skickar, flyttar eller raderar den aldrig."
+    ]
+  },
+  "recovery": {
+    "title": "Återställ åtkomst eller byt Microsoft-konto",
+    "items": [
+      "Om ditt konto visar <strong>Behöver ny auktorisering</strong> öppnar du det från <strong>Dina inställningar › Anslutna konton</strong>. Under <strong>Status och data</strong> väljer du <strong>Logga in på Microsoft igen</strong> och använder samma konto.",
+      "Om en behörighet visar <strong>Behöver administratörsgodkännande</strong> ber du Microsoft 365-administratören godkänna Nessie för organisationen. Återvänd sedan till <strong>Behörigheter</strong> och begär den igen.",
+      "Behörigheter markerade <strong>Blockerad här</strong> förblir blockerade efter en ny Microsoft-inloggning. Välj <strong>Avblockera</strong> för att låta agenter använda en igen.",
+      "Om du vill ansluta ett annat konto öppnar du <strong>Appar › Microsoft 365</strong> och väljer <strong>Logga in med ett annat Microsoft-konto</strong>.",
+      "Om du vill ta bort anslutningen öppnar du kontot från <strong>Dina inställningar › Anslutna konton</strong> och väljer <strong>Koppla från</strong> under <strong>Status och data</strong>. Om du även vill återkalla Nessies behörighet hos Microsoft tar du bort Nessie från ditt Microsoft-konto."
     ]
   }
 }
