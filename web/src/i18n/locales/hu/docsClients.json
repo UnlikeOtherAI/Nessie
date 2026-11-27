@@ -32,7 +32,8 @@
     "title": "Tranzakciók kategorizálása és címkézése",
     "steps": [
       "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Beállítások</strong> menüt kategória vagy címke hozzáadásához, átnevezéséhez, archiválásához vagy visszaállításához. Az archivált elemek a meglévő tranzakciókon maradnak, de új hozzárendelésre nem használhatók. Kategória vagy címke megnyitásával megtekintheti a hozzá tartozó tranzakciókat.",
-      "A <strong>Tranzakciók</strong> menüben nyisson meg egy tételt kategóriák és címkék hozzárendeléséhez. Ha több kategória között szeretné felosztani, adjon meg olyan összegeket, amelyek a tranzakció pénznemében összesen kiadják az eredeti előjeles összeget. A tétel megőrzi ezeknek a módosításoknak az előzményeit."
+      "A <strong>Tranzakciók</strong> menüben nyisson meg egy tételt kategóriák és címkék hozzárendeléséhez. Ha több kategória között szeretné felosztani, adjon meg olyan összegeket, amelyek a tranzakció pénznemében összesen kiadják az eredeti előjeles összeget. A tétel megőrzi ezeknek a módosításoknak az előzményeit.",
+      "A kategória- és címkeelőzmények minden új módosításnál megjelenítik a felhasználói azonosítót."
     ]
   },
   "financeReceipts": {

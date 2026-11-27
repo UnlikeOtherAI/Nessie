@@ -19254,6 +19254,7 @@ model FinanceCashClassificationRevision {
   entryId  String @map("entry_id") @db.Uuid
   revision Int
   snapshot Json
+  actorId  String? @map("actor_id") @db.Uuid
   savedAt  DateTime @default(now()) @map("saved_at")
   classification FinanceCashClassification @relation(fields: [bookId, entryId], references: [bookId, entryId], onDelete: Restrict)
   @@id([bookId, entryId, revision])

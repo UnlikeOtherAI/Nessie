@@ -32,7 +32,8 @@
     "title": "İşlemleri kategorilere ayırma ve etiketleme",
     "steps": [
       "<strong>Finans</strong> › <strong>Tercihler</strong> bölümünü açarak bir kategori veya etiketi ekleyebilir, yeniden adlandırabilir, arşivleyebilir ya da geri yükleyebilirsiniz. Arşivlenmiş öğeler mevcut işlemlerde kalır ve yeni atamalar için kullanılamaz. Eşleşen işlemleri görmek için bir kategori veya etiketi açın.",
-      "<strong>İşlemler</strong> bölümünde bir kayıt açarak kategori ve etiket atayın. Bir kaydı kategoriler arasında bölmek için, işlemin para birimindeki özgün işaretli tutarına toplamı eşit olacak tutarlar girin. Para girişi pozitif, para çıkışı negatif olarak gösterilir. Kayıt, bu değişikliklerin geçmişini tutar."
+      "<strong>İşlemler</strong> bölümünde bir kayıt açarak kategori ve etiket atayın. Bir kaydı kategoriler arasında bölmek için, işlemin para birimindeki özgün işaretli tutarına toplamı eşit olacak tutarlar girin. Para girişi pozitif, para çıkışı negatif olarak gösterilir. Kayıt, bu değişikliklerin geçmişini tutar.",
+      "Kategori ve etiket geçmişinde her yeni değişiklik için kullanıcı kimliği gösterilir."
     ]
   },
   "financeReceipts": {

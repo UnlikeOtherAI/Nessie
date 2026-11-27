@@ -32,7 +32,8 @@
     "title": "Flokkið og merkið færslur",
     "steps": [
       "Opnið <strong>Fjármál</strong> › <strong>Stillingar</strong> til að bæta við, endurnefna, geyma eða endurheimta flokk eða merki. Geymd atriði haldast á fyrirliggjandi færslum en er ekki hægt að úthluta á nýjar færslur. Opnið flokk eða merki til að sjá færslur sem tengjast því.",
-      "Í <strong>Færslur</strong> opnið þið færslu til að úthluta flokkum og merkjum. Til að skipta henni milli flokka skal slá inn fjárhæðir sem leggjast saman í upphaflegu fjárhæðina með sama formerki í gjaldmiðli færslunnar. Færslan heldur skrá yfir þessar breytingar."
+      "Í <strong>Færslur</strong> opnið þið færslu til að úthluta flokkum og merkjum. Til að skipta henni milli flokka skal slá inn fjárhæðir sem leggjast saman í upphaflegu fjárhæðina með sama formerki í gjaldmiðli færslunnar. Færslan heldur skrá yfir þessar breytingar.",
+      "Ferill flokka og merkja sýnir auðkenni notandans fyrir hverja nýja breytingu."
     ]
   },
   "financeReceipts": {

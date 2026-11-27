@@ -32,7 +32,8 @@
     "title": "Kategorizácia a označovanie transakcií",
     "steps": [
       "Otvorte <strong>Financie</strong> › <strong>Predvoľby</strong>, kde môžete pridať, premenovať, archivovať alebo obnoviť kategóriu či štítok. Archivované položky zostávajú pri existujúcich transakciách a nedajú sa priradiť k novým. Otvorte kategóriu alebo štítok, aby ste zobrazili zodpovedajúce transakcie.",
-      "V časti <strong>Transakcie</strong> otvorte položku, ktorej chcete priradiť kategórie a štítky. Ak ju chcete rozdeliť medzi kategórie, zadajte sumy, ktorých súčet sa rovná pôvodnej sume vrátane znamienka v mene transakcie. Položka uchováva históriu týchto zmien."
+      "V časti <strong>Transakcie</strong> otvorte položku, ktorej chcete priradiť kategórie a štítky. Ak ju chcete rozdeliť medzi kategórie, zadajte sumy, ktorých súčet sa rovná pôvodnej sume vrátane znamienka v mene transakcie. Položka uchováva históriu týchto zmien.",
+      "História kategórií a štítkov zobrazuje ID používateľa pri každej novej zmene."
     ]
   },
   "financeReceipts": {

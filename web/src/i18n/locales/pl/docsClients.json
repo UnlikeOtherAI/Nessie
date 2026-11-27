@@ -32,7 +32,8 @@
     "title": "Kategoryzuj i oznaczaj transakcje",
     "steps": [
       "Otwórz <strong>Finanse</strong> › <strong>Preferencje</strong>, aby dodać, zmienić nazwę, zarchiwizować lub przywrócić kategorię albo tag. Zarchiwizowane pozycje pozostają w istniejących transakcjach i nie są dostępne przy nowych przypisaniach. Otwórz kategorię lub tag, aby zobaczyć pasujące transakcje.",
-      "W sekcji <strong>Transakcje</strong> otwórz wpis, aby przypisać kategorie i tagi. Aby podzielić go między kategorie, wpisz kwoty, których suma równa się pierwotnej kwocie ze znakiem w walucie transakcji. Wpis zachowuje historię tych zmian."
+      "W sekcji <strong>Transakcje</strong> otwórz wpis, aby przypisać kategorie i tagi. Aby podzielić go między kategorie, wpisz kwoty, których suma równa się pierwotnej kwocie ze znakiem w walucie transakcji. Wpis zachowuje historię tych zmian.",
+      "Historia kategorii i tagów pokazuje identyfikator użytkownika przy każdej nowej zmianie."
     ]
   },
   "financeReceipts": {

@@ -35,7 +35,7 @@ async function apply(
     case 'entry':
       if (command.receiptId && command.categoryId) throw new FinanceCashError('invalid')
       if (command.receiptId) return postLegacyReceipt(tx, bookId, command.receiptId, command)
-      return postToCashAccount(tx, bookId, command, key)
+      return postToCashAccount(tx, bookId, command, key, actorId)
     case 'transfer': case 'schedule': return postToCashAccount(tx, bookId, command, key)
     case 'editSchedule': case 'postScheduled': case 'stopSchedule': case 'pauseSchedule': case 'resumeSchedule':
     case 'skipSchedule': return changeCashSchedule(tx, bookId, command, new Date(), key)

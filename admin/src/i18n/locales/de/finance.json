@@ -35,6 +35,8 @@
     "invalidPeriod": "Wählen Sie ein Startdatum, das am oder vor dem Enddatum liegt."
   },
   "cashLabels": {
+    "actor": "Benutzer-ID",
+    "actorUnavailable": "Für diese Änderung nicht verfügbar",
     "categories": "Kategorien",
     "tags": "Schlagwörter",
     "category": "Kategorie",
