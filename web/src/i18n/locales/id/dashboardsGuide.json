@@ -69,7 +69,6 @@
     "after": [
       "Susunan tersimpan di akhir setiap seretan atau perubahan ukuran: baris di bawah judul menampilkan <strong>Menyimpan…</strong>, lalu <strong>Tersimpan</strong>. <strong>Selesai</strong> hanya keluar dari mode edit, jadi tidak ada yang perlu disimpan atau dibuang. Jika orang lain mengubah dasbor saat Anda sedang mengaturnya, baris itu menyebutkan <strong>Diperbarui oleh orang lain baru saja</strong> dan dasbor dimuat ulang dengan perubahan mereka.",
       "Sebuah dasbor menyimpan susunan terpisah untuk layar lebar, sedang, dan lebar ponsel. Anda mengatur yang sedang Anda lihat.",
-      "<strong>Riwayat</strong> membuka <strong>Versi</strong>, daftar perubahan pada dasbor: kapan setiap perubahan dibuat, apa yang berubah, dan apakah agen yang membuatnya. Satu sesi penataan ulang dihitung sebagai satu versi. Daftar ini adalah catatan; tidak ada kontrol untuk kembali ke versi sebelumnya.",
       "Dasbor yang dibuka di samping percakapan diatur dengan cara yang sama, dengan <strong>Edit tata letak</strong> dan <strong>Selesai</strong>."
     ]
   },
@@ -141,8 +140,7 @@
       "Sebuah dasbor termasuk dalam satu proyek. Anggota proyek, serta pemilik dan admin organisasi, dapat membukanya beserta percakapannya. Tidak ada orang di tim lain yang melihatnya.",
       "Mengubah dasbor adalah hak orang yang membuatnya serta pemilik dan admin organisasi.",
       "Ketika sebuah proyek diarsipkan, dasbornya masih dapat dibaca, tetapi tidak ada yang dapat mengeditnya dan dasbor tetap menyimpan data yang dimilikinya sampai proyek dipulihkan.",
-      "Sebuah dasbor dibangun hanya dari delapan jenis widget. Ia tidak dapat menjalankan kode kustom, memuat situs web lain di dalamnya, atau mengatur warna dan gayanya sendiri; warna berasal dari kumpulan warna Nessie sendiri.",
-      "Untuk menghapus dasbor, pilih <strong>Edit</strong>, lalu <strong>Hapus dasbor</strong>, dan konfirmasi. Ini menghapus dasbor secara permanen beserta percakapan bersamanya dan pembaruan terjadwalnya. Tombol ini hanya ada bagi orang yang diizinkan menghapusnya."
+      "Sebuah dasbor dibangun hanya dari delapan jenis widget. Ia tidak dapat menjalankan kode kustom, memuat situs web lain di dalamnya, atau mengatur warna dan gayanya sendiri; warna berasal dari kumpulan warna Nessie sendiri."
     ]
   },
   "figures": {
@@ -154,5 +152,25 @@
       "alt": "Dasbor Reliability yang sama di ponsel, dalam satu kolom: catatan, lalu kartu angka untuk peristiwa galat dan crash, masing-masing dengan garis tren, serta untuk isu terbuka dan rilis dengan galat.",
       "caption": "Di ponsel, widget tersusun dalam satu kolom."
     }
+  },
+  "versions": {
+    "title": "Periksa perubahan pada dasbor",
+    "steps": [
+      "Buka dasbor lalu pilih <strong>Riwayat</strong>.",
+      "Di bagian <strong>Versi</strong>, periksa kapan dasbor berubah, apa yang berubah, dan apakah agen yang membuat perubahan."
+    ],
+    "after": [
+      "Satu sesi pemindahan atau pengubahan ukuran widget muncul sebagai satu versi. Untuk mengubah tata letak lagi, gunakan <strong>Edit</strong>."
+    ]
+  },
+  "deleteDashboard": {
+    "title": "Hapus dasbor",
+    "steps": [
+      "Buka dasbor lalu pilih <strong>Edit</strong>.",
+      "Pilih <strong>Hapus dasbor</strong> lalu konfirmasi."
+    ],
+    "after": [
+      "Hanya orang yang memiliki izin untuk menghapus dasbor yang dapat melihat tindakan ini. Penghapusan menghapus dasbor, percakapan bersamanya, dan pembaruan terjadwal secara permanen."
+    ]
   }
 }

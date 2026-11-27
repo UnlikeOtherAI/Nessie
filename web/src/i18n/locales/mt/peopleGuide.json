@@ -1,5 +1,5 @@
 {
-  "intro": "Persuni juri min qiegħed fit-tim li qiegħed taħdem fih. Minn hemm tista’ tistieden lil xi ħadd ġdid u ssegwi l-istediniet li għadhom qed jistennew. Sidien u amministraturi tal-organizzazzjoni jmexxu wkoll lil kulħadd fl-organizzazzjoni fl-istess paġna.",
+  "intro": "Idħol fit-tim tiegħek, aċċetta stedina jew aqleb għal tim ieħor li tista’ taċċessa. Iftaħ Nies biex tara min jinsab fit-tim kurrenti u, jekk timmaniġġjah, agħti jew neħħi l-aċċess.",
   "figures": {
     "calendar": {
       "alt": "Il-paġna tal-Kalendarju b’ringiela għal kull persuna: blokki okkupati, ħin b’linji diagonali barra mill-ħinijiet tax-xogħol, tliet ringieli li jgħidu għaliex ma jidher l-ebda kalendarju, u blokk aħdar liberu fl-ewwel ringiela.",
@@ -11,6 +11,39 @@
     }
   },
   "sections": {
+    "signIn": {
+      "title": "Idħol fit-tim tiegħek",
+      "steps": [
+        "Iftaħ l-indirizz tat-tim li tak l-organizzazzjoni tiegħek. Jekk ġejt mistieden bl-email, ibda bil-link f’dik l-email.",
+        "Agħfas <strong>Idħol</strong> meta offrut u segwi l-passi tad-dħul. Jekk l-organizzazzjoni tiegħek tipprovdi għażla ta’ dħul separata, uża dik l-għażla.",
+        "Jekk tintalab tagħżel tim, agħżel dak li trid tiftaħ. Jekk it-tagħmir tiegħek joffri <strong>Kompli fil-browser</strong>, spiċċa d-dħul hemmhekk."
+      ],
+      "after": [
+        "Jekk ma tistax tiftaħ it-tim, iċċekkja li użajt il-kont li tistenna l-organizzazzjoni tiegħek. Jekk għadek ma tistax tidħol, staqsi lill-amministratur tat-tim jiċċekkja l-aċċess tiegħek."
+      ]
+    },
+    "switchTeams": {
+      "title": "Aqleb bejn timijiet jew kontijiet",
+      "steps": [
+        "Iftaħ l-isem jew l-istampa tat-tim kurrenti biex tiftaħ <strong>Timijiet</strong>.",
+        "Agħżel it-tim li trid. L-għażla tista’ tinkludi timijiet minn kontijiet oħra diġà illoggjati fuq dan it-tagħmir.",
+        "Biex tidħol b’kont ieħor, iftaħ il-menu tal-kont tiegħek u agħżel <strong>Żid kont ieħor</strong>."
+      ],
+      "after": [
+        "Jekk Nessie titlob verifika addizzjonali meta taqleb, erġa’ idħol għal dak it-tim. Wara li taqleb, iċċekkja l-isem tat-tim qabel tiftaħ Nies jew taqsam xogħol."
+      ]
+    },
+    "acceptInvitation": {
+      "title": "Aċċetta stedina",
+      "steps": [
+        "Iftaħ l-email tal-istedina u segwi l-link tagħha. Idħol bl-indirizz tal-email li rċieva l-istedina.",
+        "Jekk diġà dħalt b’dak il-kont, tista’ wkoll tiftaħ <strong>Timijiet</strong> → <strong>Stediniet</strong> u tagħfas <strong>Aċċetta</strong> ħdejn it-tim.",
+        "Iċċekkja l-isem tat-tim meta Nessie tiftaħu."
+      ],
+      "after": [
+        "Jekk stedina ma tibqax valida, staqsi lill-persuna li stiednet biex tiċċekkja <strong>Stediniet pendenti</strong> jew tibgħat stedina ġdida."
+      ]
+    },
     "where": {
       "title": "Fejn tinsab",
       "items": [
@@ -28,7 +61,7 @@
       ],
       "steps": [
         "Agħfas fuq persuna biex tiftaħha.",
-        "Ibdel ir-<strong>Rwol</strong> tagħha, jew agħfas <strong>Neħħi mit-tim</strong>. Titlaq biss minn dan it-tim; it-timijiet l-oħra tagħha ma jinbidlux."
+        "Agħżel <strong>Rwol</strong> biex tissejvjah immedjatament, jew agħfas <strong>Neħħi mit-tim</strong> u kkonferma. It-tneħħija tapplika għal dan it-tim biss."
       ],
       "after": [
         "Dawn il-kontrolli jidhru biss jekk għandek id-dritt li tbiddel il-membri tat-tim."
@@ -39,11 +72,25 @@
       "steps": [
         "Agħfas <strong>Stieden persuni</strong>.",
         "Agħżel <strong>Mill-organizzazzjoni tiegħek</strong> u fittex isem, jew agħżel <strong>Stieden bl-email</strong> u daħħal l-indirizz.",
-        "Agħżel il-persuna, jew agħfas <strong>Ibgħat l-istedina</strong>. Min diġà jinsab fl-organizzazzjoni tiegħek jingħaqad mat-tim minnufih. Min hu ġdid jirċievi email b’link biex jingħaqad."
+        "Agħżel membru eżistenti biex iżżidu ma’ dan it-tim, jew agħfas <strong>Ibgħat stedina</strong> biex tibgħat email lil persuna ġdida b’link biex tingħaqad."
       ],
       "after": [
-        "Stedina tibqa’ fuq <strong>Stedinet pendenti</strong> sakemm tiġi aċċettata. Iftaħha hemm biex tagħfas <strong>Ibgħat mill-ġdid</strong> jew <strong>Ikkanċella l-istedina</strong>.",
-        "Persuna ġdida teħtieġ post b’ħlas. Ara <billing>Postijiet u stediniet</billing>."
+        "Iftaħ l-istedina taħt <strong>Stediniet pendenti</strong> biex tiċċekkja t-tim u d-data tal-iskadenza tagħha meta murija. Jekk timmaniġġja dik l-istedina, agħfas <strong>Erġa’ ibgħat</strong> jew <strong>Ikkanċella l-istedina</strong>.",
+        "Jekk Nessie titlob ħlas jew tgħid li m’hemmx siġġijiet disponibbli, ara <billing>Siġġijiet u stediniet</billing>."
+      ]
+    },
+    "automaticAccess": {
+      "title": "Agħti aċċess awtomatiku għat-tim lin-nies",
+      "text": [
+        "Jekk <strong>Aċċess awtomatiku għat-tim wara d-dħul</strong> tidher taħt <strong>Amministrazzjoni</strong> → <strong>Nies</strong>, tista’ tuża dominju tal-email tal-kumpanija verifikat biex iżżid nies mat-timijiet meta jidħlu."
+      ],
+      "steps": [
+        "Bħala amministratur tal-organizzazzjoni, agħfas <strong>Żid dominju</strong> u daħħal dominju li tikkontrolla l-organizzazzjoni tiegħek.",
+        "Żid ir-rekord TXT li tagħtik Nessie mad-DNS tiegħek. Agħfas <strong>Iċċekkja d-DNS issa</strong>, imbagħad erġa’ ċċekkja mill-inqas għaxar minuti wara.",
+        "Agħżel <strong>Timijiet fejn iżżid in-nies</strong>. Ixgħel <strong>Żid in-nies minn [domain] awtomatikament</strong> u kkonferma b’<strong>Ixgħel u żid in-nies</strong>."
+      ],
+      "after": [
+        "In-nies jingħaqdu bħala membri tat-timijiet magħżula. Membri eżistenti li jaqblu jiżdiedu fl-isfond meta tixgħelha. Il-pawża tar-regola twaqqaf iż-żieda ta’ nies ġodda. Nies li diġà ngħaqdu jżommu l-aċċess tagħhom."
       ]
     },
     "organisation": {
@@ -53,11 +100,25 @@
       ],
       "steps": [
         "Iftaħ <strong>Kulħadd fl-organizzazzjoni</strong> u agħfas fuq persuna.",
-        "Ibdel ir-<strong>Rwol fl-organizzazzjoni</strong> tagħha, jew agħżel it-timijiet tagħha taħt <strong>Aċċess għat-timijiet</strong>.",
+        "Ibdel ir-<strong>Rwol fl-organizzazzjoni</strong> tagħhom, jew agħżel mit-timijiet li timmaniġġja taħt <strong>Aċċess għat-tim</strong>. Kull bidla tissejvja hekk kif tagħmilha.",
         "Agħfas <strong>Iddiżattiva fl-organizzazzjoni</strong> biex tpoġġi l-aċċess tagħha għat-timijiet kollha fuq pawża. Tista’ terġa’ tattivaha aktar tard."
       ],
       "after": [
         "Għas-sidien u l-amministraturi, <strong>Stedinet pendenti</strong> jelenka l-istediniet ta’ kull tim fl-organizzazzjoni, u kull wieħed bl-isem tat-tim tiegħu."
+      ]
+    },
+    "accessLevels": {
+      "title": "Agħżel il-livell it-tajjeb ta’ aċċess",
+      "text": [
+        "Uża <strong>Rwol</strong> fuq <strong>Membri</strong> biex tibdel l-aċċess f’dan it-tim. Uża <strong>Rwol fl-organizzazzjoni</strong> fuq <strong>Kulħadd fl-organizzazzjoni</strong> għar-responsabbiltajiet mal-organizzazzjoni kollha. Ir-rwoli u l-azzjonijiet disponibbli jiddependu mill-permessi tiegħek."
+      ],
+      "items": [
+        "<strong>Sid</strong> u <strong>Amministratur</strong> huma rwoli ta’ mmaniġġjar. Is-sidien u l-amministraturi tal-organizzazzjoni jistgħu jamministraw l-organizzazzjoni u, għall-kontijiet ospitati, jimmaniġġjaw il-ħlasijiet tagħha. Rwol ta’ mmaniġġjar tat-tim japplika għal dak it-tim.",
+        "<strong>Membru</strong> huwa r-rwol ordinarju għal min jaħdem fit-tim. <strong>Telespettatur</strong>, fejn offrut, jagħti aċċess aktar limitat.",
+        "Timijiet <strong>Mal-organizzazzjoni kollha</strong> jinkludu lil kulħadd fl-organizzazzjoni, inklużi membri futuri. Is-sidien u l-amministraturi tagħhom jiġu mill-organizzazzjoni, għalhekk Nies m’għandhiex lista ta’ sħubija separata għal dak it-tim."
+      ],
+      "after": [
+        "Aqleb għat-tim li jappartjeni għalih ix-xogħol qabel tiftaħu. Fi ħdan dak it-tim, dak li jista’ jiftaħ xi ħadd xorta jiddependi mill-aċċess tiegħu għall-proġett, konverżazzjoni jew oġġett ieħor."
       ]
     },
     "inactive": {

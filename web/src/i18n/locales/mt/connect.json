@@ -2,8 +2,8 @@
   "address": {
     "heading": "L-indirizz",
     "intro": "Kull app tal-IA tikkonnettja ma’ Nessie f’indirizz wieħed:",
-    "summary": "Dan huwa kollu li jeħtieġu. Id-dħul, ir-reġistrazzjoni tal-app u l-għażla ta’ x’tista’ tagħmel jseħħu kollha f’Nessie, f’skrin li jsemmi l-app u fejn tibagħtek lura. Qatt ma tikkopja ċavetta jew token.",
-    "apiAddress": "<code>{{apiEndpoint}}</code> huwa l-istess server fl-indirizz tal-API tiegħu, dak li Nessie juri taħt Impostazzjonijiet › Sigurtà; it-tnejn jaħdmu. Qed tħaddem Nessie waħdek? Uża l-indirizz tal-API tiegħek b’<code>/mcp</code> fl-aħħar."
+    "summary": "Għal app AI li tappoġġja MCP remot b’OAuth, ikkopja dan l-indirizz. Nessie tiftaħ skrin ta’ dħul u approvazzjoni li juri l-app u fejn se terġa’ lura.",
+    "apiAddress": "Tista’ tuża wkoll <code>{{apiEndpoint}}</code>. Għal deployment ta’ intrapriża, ikkopja l-indirizz tas-server f’<strong>Settings tiegħek › Sigurtà › Nessie MCP</strong>."
   },
   "chatgpt": {
     "steps": [
@@ -11,17 +11,17 @@
       "Agħtiha l-isem <strong>Nessie</strong>, u taħt <strong>Konnessjoni</strong> daħħal <code>{{endpoint}}</code>.",
       "Agħżel OAuth għall-awtentikazzjoni. ChatGPT jirreġistra lilu nnifsu ma’ Nessie; m’hemm xejn ieħor x’timla.",
       "Ikkonferma t-twissija dwar is-servers personalizzati, imbagħad <strong>Oħloq bħala plugin</strong>.",
-      "ChatGPT jiftaħ Nessie. Idħol jekk tintalab, agħżel x’jista’ jagħmel, u agħfas <strong>Ippermetti</strong>."
+      "Installa Nessie mill-plugins tiegħek u agħżelha f’konverżazzjoni billi tittajpja <code>@</code>. Meta ChatGPT tiftaħ Nessie, idħol jekk tintalab, irrevedi x’jista’ jagħmel u agħżel <strong>Ħalli</strong>."
     ],
     "plans": "Jekk tistax iżid server personalizzat jiddependi mill-pjan tiegħek fuq ChatGPT u, f’workspace ta’ kumpanija, minn dak li jippermettu l-amministraturi tiegħu. OpenAI jbiddel dawn il-kontrolli minn żmien għal żmien; jekk tiegħek jidhru differenti, segwi <openai>il-passi attwali ta’ OpenAI</openai> bl-indirizz hawn fuq."
   },
   "claude": {
-    "intro": "F’claude.ai, fl-app tad-desktop jew fl-app tal-mobile:",
+    "intro": "F’Claude fuq il-web jew f’Claude Desktop:",
     "steps": [
-      "Mur għal <strong>Personalizza › Connectors</strong> u agħżel <strong>Żid connector personalizzat</strong>.",
-      "Daħħal <code>{{endpoint}}</code> bħala l-URL tas-server. Ħalli l-client ID u s-sigriet tal-OAuth vojta.",
-      "Jekk Claude jistaqsi kif għandu jidentifika lilu nnifsu, agħżel <strong>Irreġistra awtomatikament</strong>.",
-      "Agħżel <strong>Ikkonnetti</strong>. Claude jiftaħ Nessie, fejn tagħżel x’jista’ jagħmel u tagħfas <strong>Ippermetti</strong>."
+      "Taħt <strong>Ippersonalizza › Konnetturi</strong>, agħżel <strong>Żid</strong> u agħżel l-għażla tal-konnettur web personalizzat.",
+      "Semmi l-konnettur <strong>Nessie</strong>, daħħal <code>{{endpoint}}</code> bħala l-URL tiegħu u agħżel <strong>Kompli</strong>.",
+      "Irrevedi s-settings misjuba. Agħżel <strong>Idħol issa</strong> u <strong>Irreġistra awtomatikament</strong> għall-klijent OAuth.",
+      "Spiċċa ż-żieda tal-konnettur. Meta Claude tiftaħ Nessie, irrevedi l-aċċess u agħżel <strong>Ħalli</strong>."
     ],
     "teamPlans": "Fuq pjan ta’ Team jew Enterprise, Sid iżid il-connector darba, taħt <strong>Impostazzjonijiet tal-organizzazzjoni › Connectors</strong>, u kull persuna mbagħad tikkonnettjah bil-kont tagħha ta’ Nessie. Il-gwida ta’ Anthropic: <anthropic>Żid connector li mhuwiex fid-direttorju</anthropic>."
   },
@@ -34,10 +34,10 @@
   },
   "decide": {
     "heading": "X’tiddeċiedi meta tikkonnettja",
-    "intro": "L-app taħdem f’Nessie bismek, u tilħaq biss dak li tista’ tilħaq int. Fuq l-iskrin tal-approvazzjoni tagħżel:",
+    "intro": "Fuq <strong>Qabbad programm</strong>, iċċekkja l-kont, it-tim u l-indirizz tar-ritorn. Kompli biss jekk għadek kemm bdejt il-konnessjoni f’dik l-app.",
     "items": [
       "<strong>X’jista’ jagħmel.</strong> Jaqra u jbiddel boards, jaqra dokumenti u jikteb fihom bħala abbozzi, jaqra Clients, jaħdem f’Clients, jibgħat messaġġi lill-klijenti, jaħdem il-websajt tat-tim tiegħek, jaqra l-aġenti tiegħek, u joħloq u jbiddel aġenti. Il-messaġġi lill-klijenti, il-ħidma fuq il-websajt, u l-ħolqien u t-tibdil tal-aġenti huma mitfija sakemm int ma tixgħelhomx. Il-pubblikazzjoni ta’ dokument qatt mhijiex permess: l-app tista’ biss titlob, u int tapprova kull wieħed.",
-      "<strong>Liema timijiet.</strong> It-tim li int fih, u kwalunkwe tim ieħor tal-organizzazzjoni tiegħek li tagħżel. L-app taħdem f’tim wieħed fil-ħin u qatt ma tmexxi xejn bejn timijiet."
+      "<strong>Liema timijiet.</strong> Għal konnessjonijiet li joffru għażla, ibda bit-tim kurrenti tiegħek jew agħżel <strong>It-timijiet kollha tiegħi</strong>. Dan jinkludi timijiet li tingħaqad magħhom aktar tard. L-app taħdem f’tim wieħed kull darba u r-regoli ta’ kull tim japplikaw."
     ],
     "lifetime": "Konnessjoni tibqa’ sakemm titwarrab, jew sakemm l-app tmur 90 ġurnata mingħajr ma tużah. Kull darba li l-app tuża l-konnessjoni, it-90 ġurnata jerġgħu jibdew."
   },
@@ -46,7 +46,7 @@
     "items": [
       "<strong>Biljetti:</strong> isib proġetti u boards, joħloq, jeditja u jmexxi biljetti, jikkummenta, janness fajls, u jimmaniġġja t-tikketti, it-tipi tal-biljetti u l-checklists.",
       "<strong>Dokumenti:</strong> jaqra l-ispazji tal-għarfien tiegħek, jabbozza u jeditja dokumenti u spreadsheets, u jitlobek tippubblika wieħed.",
-      "<strong>Clients:</strong> kull ma tista’ tagħmel fil-Clients: l-inbox tal-klijenti fuq email, SMS, Facebook, Instagram u chat tal-websajt, l-Outbox, kuntatti u rekords tal-klijenti, outreach, newsletters, formoli, kanali, numri tat-telefon u l-firma tal-email tal-kumpanija. Xi passi dejjem jibqgħu f’idejk: id-dħul fil-paġna tal-fornitur, it-tajpjar tal-password, il-ħlas, il-kondiviżjoni pubblika ta’ dokument, u t-tweġiba għal kard ta’ approvazzjoni."
+      "<strong>Klijenti:</strong> aqra konverżazzjonijiet u kuntatti tal-klijenti permessi, immaniġġja konverżazzjonijiet u listi, u ħejji newsletters jew komunikazzjoni. It-tweġibiet tal-klijenti u l-bgħit ta’ komunikazzjoni jeħtieġu <strong>Ibgħat messaġġi lill-klijenti</strong>. Il-bgħit tan-newsletters jibqa’ f’idejn persuna."
     ],
     "phoneVerification": "Biex tivverifika n-numru tat-telefon tiegħek, iftaħ il-link li tagħtik l-app u daħħal il-kodiċi tal-SMS f’Nessie.",
     "start": "Ibda konversazzjoni b’xi ħaġa bħal “elenka l-proġetti Nessie tiegħi”."
@@ -56,7 +56,7 @@
     "intro": "App tista’ tfittex u taqra l-kaxxi tal-posta li qabbadt ma’ Nessie, biex twieġeb mistoqsijiet bħal “Liema waħda mill-inbox tiegħi rċeviet il-kwotazzjoni riveduta?”. Iftaħ <strong>Clients › Kaxxi tal-posta</strong> u agħżel <strong>Set up in Your settings › Security › Nessie MCP</strong>. L-app ma taqra l-ebda posta sakemm ma tippermettilhiex:",
     "items": [
       "<strong>Inti timmarka kull kaxxa.</strong> Fuq l-iskrin tal-approvazzjoni, immarka <strong>Aqra l-kaxxi tal-posta magħżula</strong>, imbagħad kull kaxxa li l-app tista’ taqra. Tara l-indirizz ta’ kull waħda u jekk hijiex tiegħek jew maqsuma mat-tim. Fil-bidu xejn mhu mmarkat, u kull tim addizzjonali jieħu l-għażla tiegħu.",
-      "<strong>Xejn ma jiżdied wara.</strong> Kaxxa li tqabbad wara qatt ma tkun inkluża. Biex tbiddel il-lista, irtira l-app taħt <strong>Impostazzjonijiet › Sigurtà › Nessie MCP</strong> u erġa’ qabbadha.",
+      "<strong>Ibdel il-lista tal-kaxxi tal-posta.</strong> Iftaħ <strong>Settings tiegħek › Sigurtà › Nessie MCP</strong>, irrevoka l-programm u kkonnettjah mill-ġdid bl-għażla l-ġdida. Il-kaxxi tal-posta konnessi ġodda jitħallew mhux immarkati.",
       "<strong>Taqra biss.</strong> L-app tista’ tfittex fil-kaxxi magħżula mingħajr ma tistaqsik kull darba. Ma tistax tibgħat, tħassar jew timmarka posta bħala moqrija.",
       "<strong>Il-kanali tal-email ta’ Clients huma separati.</strong> L-app taqra l-konversazzjonijiet ta’ kanal bil-permess <strong>Aqra Clients</strong>, u biss dak li rċieva Clients."
     ],
@@ -64,7 +64,7 @@
   },
   "manage": {
     "heading": "Ara u iskonnettja dak li konnettjajt",
-    "body": "Kull app konnessa titlaqqa’ f’Nessie taħt <strong>Impostazzjonijiet › Sigurtà › Nessie MCP</strong>, b’dak li jista’ jagħmel, liema timijiet jilħaq u meta ntuża l-aħħar darba. Irrevoka itemmha minnufih. Sid tal-organizzazzjoni jara kull konnessjoni fl-organizzazzjoni, u jista’ jitfi l-konnessjonijiet kollha, taħt <strong>Amministrazzjoni › Sigurtà › Nessie MCP</strong>. Iċ-ċwievet tal-aċċess jinsabu fl-ewwel tab tas-Sigurtà."
+    "body": "Iftaħ <strong>Settings tiegħek › Sigurtà › Nessie MCP</strong> u agħżel il-programm biex tirrevedi l-permessi u t-timijiet tiegħu. Agħżel <strong>Irrevoka</strong> biex ittemm l-aċċess tiegħu. Is-sidien u l-amministraturi tal-organizzazzjoni jistgħu jimmaniġġjaw il-konnessjonijiet tal-organizzazzjoni f’<strong>Amministrazzjoni › Sigurtà › Nessie MCP</strong>."
   },
   "trouble": {
     "heading": "Jekk xi ħaġa tmur ħażin",
@@ -76,6 +76,12 @@
       "Jekk id-dħul ifalli wara l-approvazzjoni, erġa’ ibda l-konnessjoni mill-istess app. Għal Claude Code, lesti d-dħul fuq il-kompjuter li qed iħaddem Claude Code."
     ]
   },
+  "externalServices": {
+    "title": "Qabbad servizz għall-aġenti f’Nessie",
+    "text": [
+      "Biex tħalli lill-aġenti ġewwa Nessie jużaw servizz estern, iftaħ <strong>Apps</strong>. Segwi l-<mcp>passi tal-konnessjoni tas-servizz</mcp> biex tikkonnettja kont jew iżżid server MCP remot."
+    ]
+  },
   "discover": {
     "heading": "Għal aġenti u għodod li jiskopru servers",
     "intro": "Nessie jippubblika d-dokumenti standard li aġent ifittex:",
@@ -83,5 +89,16 @@
     "oauth": "<code>{{protectedResource}}</code> u <code>{{authorizationServer}}</code> — kif tidħol (RFC 9728 u RFC 8414). Sejħa mhux awtentikata lill-endpoint tal-MCP tindika lejn l-ewwel wieħed.",
     "registry": "<code>{{registryName}}</code> fir-Reġistru uffiċjali tal-MCP.",
     "llms": "<code>{{llms}}</code> — din il-paġna u l-bqija tad-dokumentazzjoni, biex mudell tal-lingwa jaqraha."
+  },
+  "teamAccess": {
+    "title": "Żid tim ma’ programm konness",
+    "steps": [
+      "Aqleb għat-tim li trid iżżid.",
+      "Iftaħ <strong>Settings tiegħek › Sigurtà › Nessie MCP</strong>, iftaħ il-programm u agħżel il-buttuna <strong>Żid</strong> għal dak it-tim.",
+      "Jekk il-programm jista’ jaqra l-posta, agħżel il-kaxxi tal-posta għal dan it-tim u agħżel <strong>Żid tim b’dawn il-kaxxi tal-posta</strong> jew <strong>Żid tim mingħajr posta</strong>."
+    ],
+    "after": [
+      "Biex tinkludi kull tim li tista’ tuża, iftaħ il-programm fit-tim fejn ikkonnettjajtu u agħżel <strong>Ħalli t-timijiet kollha</strong> meta disponibbli."
+    ]
   }
 }

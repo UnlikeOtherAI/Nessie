@@ -61,7 +61,7 @@
       "Dokumen singkat yang menyebutkan apa yang Anda jual dan apa yang boleh Anda klaim: produk, fungsinya, dan apa yang tidak boleh dijanjikan. Pesan agen tidak boleh menyebutkan apa pun yang tidak ada di dalamnya.",
       "CRM tim. Lihat <crm>Kontak dan CRM</crm>.",
       "Saluran email atau nomor telepon di Klien yang akan digunakan untuk mengirim pesan. Lihat <channels>Saluran pelanggan</channels>.",
-      "Pemilik atau admin organisasi untuk alat-alat yang hanya mereka yang dapat memberikannya."
+      "Seseorang yang dapat membuat agen di tim yang dipilih, pengelola kanal untuk menambahkan agen, dan pemilik atau admin untuk alat yang dibatasi."
     ]
   },
   "hire": {
@@ -71,11 +71,11 @@
     ],
     "steps": [
       "Buka <strong>Admin</strong> › <strong>Toko Agen</strong> dan, di bawah <strong>Disediakan oleh Nessie</strong>, tekan <strong>Pekerjakan</strong> pada kartu <strong>Direktur Penjualan</strong>.",
-      "Di halamannya, kerjakan <strong>Memulai</strong>: tambahkan ke percakapan proyek, beri peran di saluran Klien, izinkan menjalankan riset, dan izinkan membaca catatan klien. Setiap baris membuka tempat hal itu diatur.",
+      "Di halamannya, ikuti <strong>Mulai</strong>. Tambahkan ke percakapan proyek, berikan peran di kanal Klien, dan izinkan riset serta akses ke catatan klien. Beberapa baris memiliki sakelar. Yang lain membuka pengaturan terkait atau menyebutkan siapa yang dapat membantu.",
       "Lalu beri ia daftar di Dokumen dan pekerjaannya, seperti pada langkah di bawah."
     ],
     "after": [
-      "Sampai Nessie menerbitkan metode penjualan, kartu menyebut Direktur Penjualan belum tersedia, dan ia tidak dapat dipekerjakan. Selengkapnya tentang mempekerjakan dan setiap baris: <hire>Pekerjakan agen yang disediakan Nessie</hire>."
+      "Jika kartu menyatakan Direktur Penjualan tidak tersedia, buat agen bersama menggunakan bagian berikutnya. Lihat <hire>Pekerjakan agen yang disediakan Nessie</hire> untuk persyaratan perekrutan."
     ]
   },
   "create": {
@@ -166,12 +166,22 @@
     ],
     "after": [
       "Kata-katanya salah? <strong>Kirim kembali ke agen…</strong> dengan catatan. Agen membacanya dengan <strong>Read The Outbox</strong> dan mengembalikan tulisan ulang yang ditandai <strong>Ditulis ulang</strong>.",
-      "Buktinya salah, misalnya baris atau perusahaan yang keliru? Tulis ulang hanya mengubah subjek, teks, dan alasan, bukan buktinya. Tekan <strong>Lewati</strong>, beri tahu agen apa yang salah, dan minta ia menyiapkan pengganti sebagai permintaan baru, dengan menyebutkan dalam alasannya pesan mana yang digantikannya. Permintaan lama sudah menyimpan alamat itu dan tidak akan menerimanya dua kali. Pesan yang dilewati tetap berada di <strong>Dilewati</strong>; ia disisihkan, bukan dihapus."
+      "Bukti salah, seperti baris atau perusahaan yang salah? Penulisan ulang mengubah subjek, teks, dan alasan. Untuk mengganti bukti, tekan <strong>Lewati</strong> lalu minta agen pengganti dalam permintaan baru. Minta agen menyebutkan pesan lama dalam alasannya. Permintaan lama sudah menyimpan alamat tersebut, dan draf lama tetap berada di bawah <strong>Dilewati</strong>.",
+      "Saat pelanggan membalas, buka percakapan mereka di <strong>Klien</strong> untuk <followUp>menyiapkan tindak lanjut di Kotak keluar</followUp>."
     ],
     "figure": {
       "alt": "Kotak Keluar: email yang disiapkan untuk ditinjau di sebelah kiri, satu terbuka di sebelah kanan dengan emailnya lebih dulu, lalu alasan agen memilih orang itu, apa yang ditemukannya, dan buktinya.",
       "caption": "Setiap pesan yang disiapkan menampilkan alasan dan bukti agen. Lewati, Kirim kembali ke agen…, Jadwalkan… dan Kirim email adalah keputusan orang tersebut."
     }
+  },
+  "recovery": {
+    "title": "Saat agen tidak dapat menyelesaikan pekerjaan",
+    "items": [
+      "Jika agen tidak dapat membuka spreadsheet, pastikan Anda memilih tim yang benar dan membagikan foldernya di bawah <strong>Agen dengan akses</strong>. Di halaman agen, buka <strong>Lanjutan</strong> → <strong>Akses</strong> lalu pastikan <strong>Basis pengetahuan</strong> dan <strong>Spreadsheet</strong> aktif. Kemudian coba satu baris lagi.",
+      "Jika <strong>Mulai</strong> menyatakan peran kanal perlu diperbarui, minta pengelola kanal tersebut memperbaruinya. Jika agen dapat membaca catatan klien tetapi tidak dapat menyimpan temuannya, periksa alat CRM untuk membuat dan memperbarui catatan serta akses orang yang meminta.",
+      "Jika email sudah siap tetapi <strong>Kirim email</strong> tidak tersedia, minta seseorang yang dapat menjawab di kanal untuk meninjaunya. Untuk kanal email <strong>Hanya baca</strong>, aktifkan pengiriman sebelum mencoba lagi.",
+      "Setelah proses sebagian, periksa catatan CRM yang tersimpan dan Kotak keluar sebelum memulai ulang. Beri tahu agen baris mana yang masih tertunda dan gunakan kembali permintaan asli untuk baris tersebut jika masih tersedia."
+    ]
   },
   "learn": {
     "title": "Koreksi sekali, dan simpan pelajarannya",
@@ -239,7 +249,6 @@
     "title": "Perlu diketahui",
     "items": [
       "Menyiapkan tidak mengirim apa pun. Semua orang di tim dapat membaca Kotak Keluar, tetapi hanya orang yang dapat menjawab di saluran itu yang dapat mengirim pesannya.",
-      "<strong>Periksa akses</strong> di tab <strong>Akses</strong> agen menjelaskan dengan kata-kata sederhana apa yang dapat dijangkaunya dan mengapa.",
       "Riset agen berjalan dengan modelnya dan menggunakan kredit tim Anda, kecuali modelnya berjalan di komputer milik Anda: lihat <localModels>model AI di komputer Anda sendiri</localModels>.",
       "Pesan Kotak Keluar untuk satu orang masing-masing. Untuk mengirim pesan yang sama ke seluruh daftar, gunakan kumpulan penjangkauan: lihat <outreach>Penjangkauan dan Kotak Keluar</outreach>.",
       "Agen membaca Kotak Keluar saluran-salurannya di setiap daftar, termasuk yang terkirim, apakah sudah sampai, dan apakah pelanggan membalas. Pekerjaan terjadwalnya juga dapat membaca Klien, jadi tinjauan mingguan tidak membutuhkan siapa pun hadir. Catatan klien dalam pekerjaan terjadwal dibaca sebagai orang yang membuat jadwalnya.",

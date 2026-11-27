@@ -65,7 +65,8 @@
       "<strong>Ħassar il-biljetti kollha</strong> iħassar il-bord u l-biljetti kollha tiegħu, inklużi l-kummenti, wara tieni konferma. Kwistjonijiet fil-GitHub, Jira, Linear jew Trello ma jiġux imbiegħda."
     ],
     "after": [
-      "Proġett dejjem iżomm mill-inqas bord wieħed. Meta tneħħi l-bord predefinit, tagħżel il-ġdid predefinit fl-istess ħin."
+      "It-tliet għażliet japplikaw għall-bord kollu, inklużi biljetti arkivjati u biljetti moħbija minn filtru. Proġett iżomm mill-inqas bord attiv wieħed. Meta tarkivja jew tħassar il-bord default, agħżel sostitut. Jekk tneħħi l-bord default billi tmexxi l-biljetti tiegħu, id-destinazzjoni ssir id-default.",
+      "Biex tmexxi xogħol ’il barra minn bord arkivjat aktar tard, mur fis-<strong>Settings</strong> tal-proġett → <strong>Bordijiet</strong> → <strong>Bordijiet arkivjati</strong> u iftaħ is-settings tiegħu. Is-sorsi mċaqalqa jibqgħu pawżati."
     ]
   },
   "views": {

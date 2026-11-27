@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computer menghubungkan komputer yang Anda kendalikan ke Nessie. Pasang di bawah akun OS yang berkas dan programnya harus digunakan.",
+  "intro": "Instal Nessie Computer di mesin yang akan melakukan pekerjaan, menggunakan akun yang memiliki folder dan program yang ingin Anda gunakan. Aplikasi ini terhubung ke tim Nessie Anda. Hosting platform Nessie sendiri merupakan penyiapan enterprise yang terpisah.",
   "downloads": "Unduhan",
   "guide": "Instal Nessie Computer",
   "macos": {
@@ -9,19 +9,53 @@
   },
   "windows": {
     "heading": "Nessie Computer untuk Windows",
-    "body": "Memerlukan Windows 10 22H2 atau lebih baru, x64. Buka MSI, setujui instalasi, lalu buka Nessie Computer dari Start. Ikonnya mungkin berada di antara ikon tersembunyi di area notifikasi."
+    "body": "Memerlukan Windows 10 22H2 atau lebih baru, x64. Buka MSI dan periksa bahwa penerbitnya adalah UnlikeOtherAI s.r.o. sebelum menyetujui. Buka Nessie Computer dari Start. Ikonnya mungkin berada di bawah ikon tersembunyi area notifikasi."
   },
-  "linux": "Unduh paket Linux yang sesuai dari halaman rilis, lalu jalankan perintah dari folder tempat Anda menyimpannya.",
+  "linux": "Unduh paket x64 lalu jalankan perintah dari folder tempat Anda menyimpannya. Penyiapan Linux menggunakan baris perintah.",
   "debianHeading": "Debian dan Ubuntu",
   "fedoraHeading": "Fedora",
-  "linuxServices": "Layanan latar belakang Linux memerlukan systemd. Paket menyertakan runtime; APT atau DNF memasang Git dan tmux sebagai dependensi.",
+  "linuxServices": "Gunakan RPM x64 di Fedora. Layanan latar Linux memerlukan systemd. Paket menyertakan runtime, dan APT atau DNF memasang Git serta tmux.",
   "cli": "Setelah instalasi, buka terminal baru dan periksa perintahnya.",
   "pair": {
     "heading": "Hubungkan sebuah tim",
-    "intro": "Gunakan kode di aplikasi untuk menambahkan komputer ke tim yang diinginkan di Nessie. Tinjau izin akses sebelum agen bekerja. Untuk server perusahaan dengan alamat khusus, salin alamat yang ditampilkan di Administrasi › Komputer.",
-    "permissions": "Tim baru boleh menjalankan aplikasi dari UnlikeOtherAI, Claude Code, Codex, dan T3 Code; program lain akan bertanya kepada Anda di komputer terlebih dahulu, tempat Anda menjawab Izinkan sekali, Selalu izinkan, atau Jangan izinkan. Setiap aplikasi lokal yang terpasang di komputer dapat digunakan kecuali Anda mematikannya. Folder, program, situs web, dan aplikasi lokal hanya diatur di komputer ini, di bawah Akses, dan Nessie tidak dapat mengubahnya. Nessie memutuskan orang dan agen mana di tim yang boleh menggunakannya. Perubahan berlaku seketika, tanpa perlu memulai ulang.",
+    "intro": "Login ke Nessie lalu pilih tim yang ingin Anda hubungkan. Jika organisasi Anda meng-host Nessie, buka <strong>Admin</strong> › <strong>Komputer</strong> › <strong>Tambah komputer</strong> untuk alamat servernya.",
+    "permissions": "Di Nessie Computer, pilih tim lalu buka <strong>Akses</strong>. Tambahkan folder yang dibutuhkan agen di bawah <strong>Folder</strong>. Di bawah <strong>Program</strong>, gunakan <strong>Hanya program ini</strong> untuk membatasi program yang berjalan sebagai akun Anda. Tinjau juga <strong>Situs web</strong> dan <strong>Aplikasi lokal</strong> untuk tim tersebut. Di baris perintah, gunakan perintah akses di bawah. Di Nessie, gunakan tab <strong>Orang</strong> dan <strong>Agen</strong> komputer untuk menentukan siapa yang dapat menggunakannya.",
     "next": "Selanjutnya, berikan pekerjaan: <development>Pengembangan</development> menunjukkan cara membiarkan agen menggunakan komputer, mengirimkan tiket, dan menjawab sesi pengodeannya. Untuk menjalankan agen dengan Codex, Claude Code, atau model yang Anda host di sana, lihat <localModels>model AI di komputer Anda sendiri</localModels>.",
-    "recovery": "Menambahkan tim yang sama lagi akan mempertahankan koneksi dan izin yang sudah ada. Pembatalan selesai secara otomatis setelah koneksi pulih. Di Windows, Claude Code dan Codex yang diinstal melalui npm terdeteksi secara otomatis."
+    "steps": [
+      "Di Mac atau Windows, buka Nessie Computer lalu pilih <strong>Tambah tim lain</strong>. Salin kode delapan digit. Untuk server milik organisasi, pilih <strong>Server Nessie milik sendiri</strong> dan masukkan alamatnya terlebih dahulu. Di Linux, jalankan perintah di bawah.",
+      "Di Nessie, buka <strong>Admin</strong> › <strong>Komputer</strong> lalu pilih <strong>Tambah komputer</strong>, atau pilih <strong>Buka Nessie untuk menyelesaikan</strong> dalam dialog pemasangan.",
+      "Masukkan kode lalu pilih <strong>Lanjutkan</strong>. Periksa nama komputer dan tim yang dipilih, lalu pilih <strong>Hubungkan</strong>. Kode hanya berfungsi sekali dan kedaluwarsa setelah sepuluh menit. Jika kedaluwarsa, pilih <strong>Dapatkan kode baru</strong> di Nessie Computer.",
+      "Biarkan Nessie Computer tetap terbuka dan mesin tetap aktif saat Nessie menguji koneksi. Saat melihat <strong>Komputer terhubung</strong>, tinjau folder dan program yang ditampilkan."
+    ],
+    "desktop": "Di Nessie Desktop pada Windows atau Linux, jika tab instalasi menawarkan <strong>Hubungkan komputer ini</strong>, pilih untuk menghubungkan mesin yang sedang Anda gunakan."
   },
-  "startupHeading": "Peluncuran, status, dan pembaruan"
+  "startupHeading": "Peluncuran, status, dan pembaruan",
+  "reconnect": {
+    "title": "Buat komputer kembali online",
+    "text": [
+      "Buka <computers>Komputer</computers> di Nessie lalu pilih mesin tersebut. Periksa statusnya dan kapan terakhir kali terlihat."
+    ],
+    "terms": [
+      {
+        "term": "Offline",
+        "meaning": "Bangunkan komputer, periksa koneksi jaringannya, lalu buka Nessie Computer. Pilih tim yang terdampak. Jika tertulis <strong>Dijeda</strong>, pilih <strong>Lanjutkan</strong>. Jika Nessie Computer meminta Anda <strong>Hubungkan lagi</strong>, ikuti perintah tersebut. Di Linux gunakan <code>nessie-computer status</code>."
+      },
+      {
+        "term": "Dimatikan",
+        "meaning": "Di Nessie, buka <strong>Matikan atau hapus</strong> lalu pilih <strong>Nyalakan</strong>. Jika komputer dijeda secara lokal, lanjutkan di mesin tersebut."
+      },
+      {
+        "term": "Terputus",
+        "meaning": "Pasangkan mesin lagi. Koneksi sebelumnya beserta izinnya tidak dapat dilanjutkan."
+      },
+      {
+        "term": "Masalah",
+        "meaning": "Buka Nessie Computer pada mesin yang terdampak lalu baca pesan untuk tim tersebut. Jika perubahan pengaturan lokal gagal, gunakan <strong>Coba lagi</strong> saat diminta."
+      }
+    ],
+    "after": [
+      "Jika Anda menambahkan tim yang sudah terhubung, Nessie Computer membuka koneksi yang ada dan mempertahankan izinnya. Jika Anda membatalkan pemasangan saat offline, Anda dapat menutup dialog. Pembatalan selesai saat koneksi kembali."
+    ]
+  },
+  "startup": "Di Mac dan Windows, gunakan <strong>Pengaturan</strong> › <strong>Buka Nessie Computer saat saya login</strong> jika ingin aplikasi mulai saat login. <strong>Mulai ulang tim jika berhenti</strong> memulai ulang koneksi yang terhenti. Tim yang Anda jeda tetap dijeda sampai Anda melanjutkannya."
 }
