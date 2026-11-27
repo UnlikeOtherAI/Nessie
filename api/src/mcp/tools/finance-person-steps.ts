@@ -2,6 +2,7 @@ import { FINANCE_PERSON_CASH_PAGES, type FinancePageId,
   type FinancePersonCashAction } from '@nessie/schemas/finance-intents'
 
 import { readCashReceipt } from '../../services/finance-cash/receipts.js'
+import { proposeReceiptPosting } from './finance-proposals.js'
 import { readFinanceCash } from '../../services/finance-cash/service.js'
 import { readFinancePayables } from '../../services/finance-payables/service.js'
 import { admitAtRelease, FINANCE_CASH_VIEW, financePageUrl, financeRefusal, guardFinance, readCurrentSource,
@@ -116,8 +117,9 @@ export const financePersonStep = async (
   }
 }
 
-/** `key` names this attempt; the handoff saves nothing under it. */
 export const financeCashPersonStep = (
   session: FinanceToolSession, command: Record<string, unknown> & { action: FinancePersonCashAction }, key: string,
-) => financePersonStep(session, 'cash.' + command.action, FINANCE_PERSON_CASH_PAGES[command.action],
-  { ...command, key } as FinanceHandoffSubject)
+) => command.action === 'postReceipt'
+  ? proposeReceiptPosting(session, key, command)
+  : financePersonStep(session, 'cash.' + command.action, FINANCE_PERSON_CASH_PAGES[command.action],
+    { ...command, key } as FinanceHandoffSubject)
