@@ -11,6 +11,14 @@ approver reviews the amount, date, payer, original debtor and statement
 reference. Confirmation records one settlement and returns its ledger receipt
 under the command key. The recorded receipt can then be allocated in Finance.
 
+`nessie_finance_issuer_propose` takes an `issuer.configure` or `series.create`
+intent using the original operation key. The person reviews it in **Finance →
+Issuer and numbering**. Saving creates an issuer version. Creating a series
+records the first unused number without assigning it to a document. Use
+`proposal_get` to recover the decision and `issuer_get` to check the saved
+version or series. The original paired grant and the approver's current issuer
+administration permission both apply at commit.
+
 ## Classification
 
 | Operation | Canonical writer | Class |
@@ -20,7 +28,7 @@ under the command key. The recorded receipt can then be allocated in Finance.
 | Invoice and credit source review | `prepareFinanceNativeInvoice` review path | Direct. No effect. |
 | Frozen PDF preparation | `finance-native-artifacts` | Direct. Derived from the numbered document. |
 | Document, preparation, balance, schedule, history and operation reads | `finance-native-read` | Direct. |
-| Issuer configure, series create | `finance-native-core/issuer.ts` | Approval-bound. |
+| Issuer configure, series create | `finance-native-core/issuer.ts` | Bound to human approval on the issuer page. |
 | Invoice prepare (reserves a number), invoice finalize | `finance-native-issue`, `finance-native-legal/finalization.ts` | Approval-bound. |
 | Credit prepare, credit finalize | `finance-native-credit`, legal finalization | Approval-bound. |
 | Legal evidence record | `finance-native-legal/record.ts` | Approval-bound. |

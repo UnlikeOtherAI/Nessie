@@ -98,6 +98,7 @@ const openCompanion = async (options: FinanceMcpFixtureOptions, after: Cleanup) 
     effect: 'allow', createdBy: userId, bindings: [{ actorType: 'user', actorId: userId }],
   })
   for (const action of grants.finance_cash) await allow(team.id, 'finance_cash', action)
+  await allow(team.id, 'finance_issuer', 'admin')
   await allow(team.id, 'finance_settlement', 'create')
   for (const resourceType of Object.keys(grants) as (keyof typeof grants)[])
     for (const action of grants[resourceType]) await allow(sibling.id, resourceType, action)

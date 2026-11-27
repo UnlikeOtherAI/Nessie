@@ -26,6 +26,12 @@ const program = (operation: string, tool: string, page: FinancePageId): Operatio
   ({ operation, completedBy: 'program', tool, page })
 const person = (operation: string, page: FinancePageId): Operation => ({ operation, completedBy: 'person', page })
 
+const nativeProposalTools: Record<string, string> = {
+  'settlement.record': 'nessie_finance_native_propose',
+  'issuer.configure': 'nessie_finance_issuer_propose',
+  'series.create': 'nessie_finance_issuer_propose',
+}
+
 const cashProgramPage: Record<string, FinancePageId> = {
   renameAccount: 'accounts', archiveAccount: 'accounts', reactivateAccount: 'accounts', createTemplate: 'templates',
   editTemplate: 'templates', archiveTemplate: 'templates', supplier: 'suppliers', receipt: 'receipts',
@@ -50,9 +56,9 @@ export const financeOperations = (): Operation[] => [
   program('draft.delete', 'nessie_finance_draft_delete', 'draft'),
   program('client.create', 'nessie_clients_crm_record_create', 'clients'),
   program('client.update', 'nessie_clients_crm_record_update', 'clients'),
-  ...entries(FINANCE_NATIVE_ACTION_BOUNDARIES).map(([action]) =>
-    action === 'settlement.record' ? { ...person(action, FINANCE_NATIVE_ACTION_PAGES[action]),
-      tool: 'nessie_finance_native_propose' } : person(action, FINANCE_NATIVE_ACTION_PAGES[action])),
+  ...entries(FINANCE_NATIVE_ACTION_BOUNDARIES).map(([action]) => ({
+    ...person(action, FINANCE_NATIVE_ACTION_PAGES[action]), tool: nativeProposalTools[action],
+  })),
   person('issuer.reconcile', 'issuer'),
   person('invoice.pdf.prepare', 'invoicePreparation'),
   person('invoice.pdf.download', 'invoice'),
