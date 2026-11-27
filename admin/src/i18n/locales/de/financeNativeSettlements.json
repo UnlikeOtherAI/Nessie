@@ -101,6 +101,7 @@
     "absent": "Für genau diesen Versuch wurde kein bestätigter Eintrag gefunden. Er bleibt gespeichert; eine Wiederholung ist nur bei zugelassener Erfassung verfügbar.",
     "unknown": "Das Ergebnis ist unbekannt. Der ursprüngliche Versuch ist gespeichert; prüfen Sie sein Ergebnis vor weiteren Aktionen.",
     "conflict": "Der erfasste Verlauf hat sich geändert. Aktualisieren Sie ihn und prüfen Sie eine neue Absicht. Der abgelehnte Versuch bleibt im Verlauf.",
+    "capacity": "Der Betrag übersteigt das, was aus der Quelle verfügbar oder auf der Rechnung noch offen ist. Prüfen Sie die Beträge und einen neuen Eintrag. Der abgelehnte Versuch bleibt im Verlauf.",
     "source": "Die ursprüngliche Quelle oder das Ziel ist nicht verfügbar oder geändert. Stellen Sie den Zugriff wieder her und aktualisieren Sie; keine Ersatzquelle wurde gewählt.",
     "historical": "Der historische Stand konnte nicht zugelassen werden. Prüfen Sie Zeitpunkte und Originalbelege; es wird kein Saldo angenommen.",
     "effectsUnavailable": "Erfassungsaktionen sind für dieses Buch nicht verfügbar. Der bestehende Verlauf bleibt schreibgeschützt.",
