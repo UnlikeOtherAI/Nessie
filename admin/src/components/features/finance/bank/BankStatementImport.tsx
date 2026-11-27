@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FINANCE_CASH_PAGE_SIZE, type FinanceCashPage, type FinanceCashStatementInput,
   type FinanceCashStatementReview } from '@nessie/schemas/finance-cash'
@@ -26,6 +26,7 @@ export function BankStatementImport({ binding, canUse, onOpen }: {
   const [error, setError] = useState<unknown>()
   const [page, setPage] = useState(1)
   const reviewing = useRef(false)
+  const reviewHeading = useRef<HTMLSpanElement>(null)
   const [busy, setBusy] = useState(false)
   const mutation = useBankMutation(canUse)
   const reset = () => { setReviewed(undefined); setError(undefined); mutation.clear(); setPage(1) }
@@ -51,6 +52,9 @@ export function BankStatementImport({ binding, canUse, onOpen }: {
     finally { reviewing.current = false; setBusy(false) }
   }
   const result = binding?.reconcile ? reviewed?.result : undefined
+  useEffect(() => {
+    if (result) reviewHeading.current?.focus()
+  }, [result])
   const newRows = result?.rows.filter(row => !row.duplicate).length ?? 0
   // A header without lines records a quiet period; lines that are all saved already add nothing to import.
   const canImport = reviewed && result && result.issues.length === 0 && !result.existingId
@@ -86,7 +90,8 @@ export function BankStatementImport({ binding, canUse, onOpen }: {
     </form>
     {error instanceof Error && error.message === 'fileType' ? <p role="alert">{t('bank.fileType')}</p>
       : error ? <BankFeedback error={error} /> : null}
-    {result ? <Section title={t('bank.review')} description={t('bank.reviewHelp')}>
+    {result ? <Section title={<span ref={reviewHeading} tabIndex={-1}>{t('bank.review')}</span>}
+      description={t('bank.reviewHelp')}>
       {result.existingId && !result.issues.length ? <div className="grid justify-items-start gap-2">
         <p role="status">{t('bank.alreadyImported')}</p>
         <button type="button" className="admin-button admin-button-secondary"

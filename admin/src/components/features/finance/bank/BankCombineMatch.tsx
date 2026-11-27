@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { FINANCE_STATEMENT_MATCH_LIMIT, type FinanceCashRow } from '@nessie/schemas/finance-cash'
 import type { FinanceCurrency } from '@nessie/schemas/finance-money'
-import { bankAmount, bankCandidatesModel, bankSum } from '../../../../facades/finance-cash/bank-model'
+import { bankAmount, bankCandidateTitle, bankCandidatesModel, bankSum } from '../../../../facades/finance-cash/bank-model'
 import { Checkbox } from '../../../primitives/Checkbox'
 import { FinanceDataTable } from '../FinanceDataTable'
 
@@ -19,13 +19,13 @@ export function BankCombineMatch({ rows, chosen, onChoose, currency, lineAmount,
   const toggle = (row: FinanceCashRow, selected: boolean) => {
     if (!selected) onChoose(chosen.filter(choice => choice.id !== row.id))
     else if (row.date && row.amount)
-      onChoose([...chosen, { id: row.id, title: row.title, date: row.date, amount: row.amount }])
+      onChoose([...chosen, { id: row.id, title: bankCandidateTitle(row), date: row.date, amount: row.amount }])
   }
   return <>
     <FinanceDataTable model={bankCandidatesModel(rows, i18n.language, t)} expandable={false}
       renderCell={(tableRow, column) => {
         const row = column === 'title' ? rows.find(candidate => candidate.id === tableRow.id) : undefined
-        return row ? <Checkbox target="touch" label={row.title} checked={isChosen(row.id)}
+        return row ? <Checkbox target="touch" label={bankCandidateTitle(row)} checked={isChosen(row.id)}
           disabled={!isChosen(row.id) && chosen.length >= FINANCE_STATEMENT_MATCH_LIMIT}
           onChange={selected => toggle(row, selected)} /> : undefined
       }} />

@@ -58,11 +58,14 @@ export function bankSum(currency: FinanceCurrency, amounts: readonly string[]): 
   return (total < 0n ? '-' : '') + digits.slice(0, point) + (precision ? '.' + digits.slice(point) : '')
 }
 
+export const bankCandidateTitle = (row: FinanceCashRow) =>
+  row.reference ? row.title + ' · ' + row.reference : row.title
+
 export function bankCandidatesModel(rows: FinanceCashRow[], locale: string, t: BankText): FinanceTableModel {
   return table(t('bank.candidates'), t('bank.empty.candidates'),
     [['title', t('cash.description')], ['date', t('cash.date')], ['amount', t('cash.amount'), true]],
-    rows.map(row => ({ id: row.id, openLabel: t('bank.selectMatch', { name: row.title }),
-      cells: [row.title, row.date ? bankDate(row.date, locale) : '',
+    rows.map(row => ({ id: row.id, openLabel: t('bank.selectMatch', { name: bankCandidateTitle(row) }),
+      cells: [bankCandidateTitle(row), row.date ? bankDate(row.date, locale) : '',
         row.amount && row.currency ? bankAmount(row.amount, row.currency, locale) : ''] })))
 }
 

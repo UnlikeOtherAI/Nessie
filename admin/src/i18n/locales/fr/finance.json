@@ -1423,7 +1423,7 @@
     "line": "Ligne du relevé",
     "endDate": "Date de fin du relevé",
     "closingAmount": "Solde de clôture bancaire",
-    "recordedBalance": "Solde comptabilisé",
+    "recordedBalance": "Solde comptable",
     "difference": "Écart",
     "unmatchedEntries": "Écritures non rapprochées",
     "closed": "Clôturé",

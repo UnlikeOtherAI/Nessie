@@ -1423,7 +1423,7 @@
     "line": "Línea del extracto",
     "endDate": "Fecha de cierre del extracto",
     "closingAmount": "Saldo final del banco",
-    "recordedBalance": "Saldo registrado",
+    "recordedBalance": "Saldo contable",
     "difference": "Diferencia",
     "unmatchedEntries": "Transacciones sin conciliar",
     "closed": "Cerrado",

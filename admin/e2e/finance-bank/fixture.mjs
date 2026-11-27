@@ -27,6 +27,8 @@ export function bankFixture() {
     difference: '0.00', revision, importedOn, filename: originalName, closed, unmatched: 1, unmatchedEntries: 1,
     canClose: false, canReopen: false,
   }
+  const supplier = 'Northstar Print Services'
+  const otherSupplier = 'Southbank Print Services'
   const sameBook = { organizationId: fixture.binding.organizationId, teamId: fixture.binding.teamId }
   const match = { id: ids.entry, description: 'Recorded printing', date: '2026-11-01', amount: '-22.40' }
   return { ...fixture, seen, readOnly: () => { readOnly = true }, async respond(route, request) {
@@ -114,7 +116,11 @@ export function bankFixture() {
     if (filter.area === 'accounts') rows = [account]
     else if (filter.area === 'reconciliation' && imported) {
       if (filter.candidateFor === ids.line && !matched) {
-        rows = [{ ...amount, date: match.date, id: match.id, title: match.description }]
+        rows = [
+          { ...amount, date: match.date, id: '60951f65-73f1-448a-9340-23f4ef81b0fd',
+            title: match.description, reference: otherSupplier },
+          { ...amount, date: match.date, id: match.id, title: match.description, reference: supplier },
+        ].filter(row => !filter.search || row.reference.toLowerCase().includes(filter.search.toLowerCase()))
       }
       else if (filter.statementView === 'statements') rows = [{ ...amount, id: ids.statement, title: originalName, date,
         amount: '77.60', statement: { ...statement, revision, closed, unmatched: matched ? 0 : 1, unmatchedEntries: matched ? 0 : 1,

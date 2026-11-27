@@ -1423,7 +1423,7 @@
     "line": "Auszugszeile",
     "endDate": "Stichtag des Auszugs",
     "closingAmount": "Endsaldo laut Bank",
-    "recordedBalance": "Gebuchter Saldo",
+    "recordedBalance": "Buchsaldo",
     "difference": "Differenz",
     "unmatchedEntries": "Nicht zugeordnete Buchungen",
     "closed": "Abgeschlossen",

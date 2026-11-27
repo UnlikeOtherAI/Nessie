@@ -1423,7 +1423,7 @@
     "line": "Statement line",
     "endDate": "Statement end date",
     "closingAmount": "Bank closing balance",
-    "recordedBalance": "Recorded balance",
+    "recordedBalance": "Book balance",
     "difference": "Difference",
     "unmatchedEntries": "Unmatched transactions",
     "closed": "Closed",
