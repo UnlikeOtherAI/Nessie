@@ -1,5 +1,5 @@
 {
-  "intro": "Cilësimet tuaja mbajnë atë që është vetëm e juaja: si dukeni, çfarë sheh ekipi juaj nga kalendari juaj, llogaritë që lidhët dhe çelësat që ruajtët. Askush tjetër nuk mund t’i ndryshojë në vendin tuaj.",
+  "intro": "Hapni Cilësimet tuaja për të ndryshuar profilin, për të rregulluar aplikacionin dhe për të zgjedhur si ju njofton Nessie.",
   "sections": {
     "where": {
       "title": "Ku t’i gjeni",
@@ -9,8 +9,51 @@
       "items": [
         "<strong>Profili</strong> — si dukeni.",
         "<strong>Llogaritë e lidhura</strong> → <strong>Email</strong> — llogaritë tuaja të postës dhe kalendarit, dhe çfarë sheh ekipi juaj nga kalendari juaj.",
-        "<strong>Njoftimet</strong> — çfarë arrin në zilen dhe pajisjet tuaja.",
+        "<strong>Pamja</strong> — ngjyrat, navigimi, madhësia e tekstit dhe cilësime të tjera të shfaqjes.",
+        "<strong>Njoftimet</strong> — cilat njoftime dorëzohen dhe kur.",
         "<strong>Siguria</strong> → <strong>Çelësat e aksesit</strong> — çelësa dhe të dhëna hyrjeje të ruajtura për integrimet."
+      ]
+    },
+    "appearance": {
+      "title": "Ndryshoni pamjen e Nessie",
+      "items": [
+        "Hapni <strong>Cilësimet tuaja</strong> → <strong>Pamja</strong> → <strong>Ngjyrat</strong> për të zgjedhur një <strong>Temë</strong> për llogarinë tuaj.",
+        "Te <strong>Stilet</strong>, zgjidhni <strong>Madhësia e tekstit</strong> ose <strong>Stili i navigimit</strong>. <strong>Klasik</strong> i liston bisedat e agjentit pranë bisedës. <strong>Pema</strong> i liston nën agjentin në menynë e majtë dhe i hap dokumentet si pemë.",
+        "Kur aplikacioni e mbështet, ndryshoni <strong>Ikonën e aplikacionit</strong> te <strong>Stilet</strong>."
+      ],
+      "after": [
+        "<strong>Portretet e agjentëve</strong> tregon cilësimet e portreteve të ekipit. Pronarët dhe administratorët e organizatës mund t’i ndryshojnë për ekipin."
+      ]
+    },
+    "navigation": {
+      "title": "Rirenditni navigimin dhe shtoni shkurtesa projektesh",
+      "steps": [
+        "Hapni <strong>Cilësimet tuaja</strong> → <strong>Pamja</strong> → <strong>Seksionet</strong>.",
+        "Tërhiqni një seksion për ta lëvizur ose përdorni kontrollet e lëvizjes lart dhe poshtë.",
+        "Shtypni <strong>Shto projekt</strong>, zgjidhni një projekt dhe shtypni <strong>Shto shkurtore</strong> për ta vendosur në navigimin tuaj. Përdorni kontrollin e heqjes pranë shkurtores kur nuk ju nevojitet më."
+      ],
+      "after": [
+        "Renditja dhe shkurtesat tuaja ruhen për këtë ekip dhe ju ndjekin nëpër pajisje."
+      ]
+    },
+    "notifications": {
+      "title": "Zgjidhni cilat njoftime t’ju arrijnë",
+      "text": [
+        "Hapni <strong>Cilësimet tuaja</strong> → <strong>Njoftimet</strong>. Të njëjtat kontrolle janë te <strong>Profili</strong>. Ndryshimet ruhen ndërsa i bëni."
+      ],
+      "items": [
+        "Te <strong>Push</strong>, përdorni <strong>Push-i aktiv</strong> për të kontrolluar dërgimin. Te <strong>Njoftomë për</strong>, zgjidhni llojet që dëshironi, si <strong>Mesazhet e kanalit</strong> ose <strong>Përmendjet</strong>. Çaktivizoni <strong>Shfaq tekstin e mesazhit</strong> për ta mbajtur tekstin jashtë njoftimeve push.",
+        "Aktivizoni <strong>Orët e qeta</strong> dhe zgjidhni <strong>Fillimi</strong>, <strong>Fundi</strong> dhe <strong>Zona kohore</strong> për ta qetësuar dërgimin sipas një orari.",
+        "Për një pauzë në të gjitha pajisjet tuaja Nessie, përdorni <strong>Modaliteti i fokusit</strong> → <strong>Ndalo shpërqendrimet</strong>. Ai pezullon njoftimet push, shenjat e aplikacionit dhe theksimin e të palexuarave derisa ta çaktivizoni.",
+        "Në një shfletues të mbështetur, aktivizoni <strong>Njoftimet e shfletuesit</strong> dhe lejoni njoftimet kur shfletuesi pyet. Nëse i bllokuat më parë, ndryshoni lejen në cilësimet e shfletuesit."
+      ]
+    },
+    "muteConversation": {
+      "title": "Heshtni ose aktivizoni përsëri një bisedë",
+      "steps": [
+        "Hapni bisedën dhe shkoni te <strong>Detajet</strong> → <strong>Njoftimet</strong>.",
+        "Aktivizoni <strong>Hesht këtë bisedë</strong>.",
+        "Për ta zhbërë, kthehuni te cilësimet e bisedës ose hapni <strong>Cilësimet tuaja</strong> → <strong>Njoftimet</strong> → <strong>Bisedat e heshtura</strong> dhe shtypni <strong>Aktivizo zërin</strong> pranë saj."
       ]
     },
     "appear": {
@@ -32,7 +75,8 @@
         "Te <strong>Llogaritë e lidhura</strong> → <strong>Email</strong>, <strong>Çfarë sheh ekipi juaj nga kalendari juaj</strong> përcakton sa nga kalendari juaj i lidhur shohin kolegët. Ruhet kur e shtypni dhe vlen për të gjitha ekipet e organizatës."
       ],
       "items": [
-        "<strong>Gjithçka</strong> — titulli, ora dhe vendi i çdo ngjarjeje. Ngjarjet që i shënuat private shfaqen vetëm si të zëna.",
+        "<strong>Titujt, vendet dhe të ftuarit</strong> — hollësi të ngjarjes, përfshirë të ftuarit.",
+        "<strong>Titujt dhe vendet</strong> — hollësi të ngjarjes pa listën e të ftuarve. Ngjarjet që i shënuat private shfaqen vetëm si të zëna.",
         "<strong>Vetëm i zënë</strong> — kur jeni i zënë, pa asgjë për çfarë është. Të gjithë nisin nga këtu.",
         "<strong>Asgjë</strong> — asgjë nga kalendari juaj."
       ],

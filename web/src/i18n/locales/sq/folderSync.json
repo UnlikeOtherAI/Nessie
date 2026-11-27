@@ -39,7 +39,7 @@
         "<strong>Spreadsheet-et</strong> bëhen skedarë .xlsx të versionit më të fundit të ruajtur, dhe janë vetëm për lexim në kompjuter. Redaktojini në Nessie."
       ],
       "after": [
-        "Nuk kopjohen: dokumentet vetjake të agjentëve, dokumentet e ndara me ju një nga një, dokumentet e arkivuara, lidhjet dhe shkurtoret, dhe skedarët mbi 5 GB. Një spreadsheet krejt i ri shfaqet pasi të ruhet versioni i parë."
+        "Dosja lë jashtë dokumentet e vetë agjentëve, dokumentet që mund t’i lexoni vetëm përmes një ndarjeje individuale, dokumentet e arkivuara, lidhjet, shkurtesat, wireframe-et dhe skedarët mbi 5 GB. Ndryshimet e tabelës arrijnë në dosje kur ruhet versioni tjetër."
       ]
     },
     "decide": {
@@ -48,12 +48,20 @@
         "Sinkronizimi zgjidh shumicën e gjërave vetë. Kur nuk mund ta bëjë, faqja e Sinkronizimit thotë <strong>Ka nevojë për ju</strong>, dhe shënimi te Dokumentet thotë se sinkronizimi ka nevojë për ju."
       ],
       "items": [
-        "<strong>Duhet vendimi yt</strong> — një skedar u ndryshua në të dy vendet njëherësh. Të dy versionet ruhen. Shtypni <strong>Mbaj timen</strong>, <strong>Mbaj të Nessie</strong>, ose <strong>Hap dokumentin</strong> për të parë më parë.",
-        "<strong>Fshirje që pret ju</strong> — shumë skedarë u fshinë në kompjuter njëherësh. Nessie i mban deri sa të zgjidhni <strong>Ktheji skedarët</strong> ose <strong>Fshi edhe në Nessie</strong>.",
-        "<strong>Shënime nga sinkronizimi</strong> — çfarë zgjidhi vetë sinkronizimi, si një redaktim i një skedari vetëm për lexim që u ruajt pranë tij. Shtypni <strong>Hiqe</strong> pasi ta keni lexuar një të tillë."
+        "<strong>Kërkon vendimin tuaj</strong> — nëse ndryshimet në të dyja anët nuk mund të bashkohen, versioni Nessie mbetet në shtegun origjinal dhe redaktimi juaj ruhet si kopje konfliktuale. Përdorni <strong>Hap dokumentin</strong> për të kontrolluar versionin Nessie para se të zgjidhni <strong>Mbaj timin</strong> ose <strong>Mbaj të Nessie</strong>.",
+        "<strong>Shënime nga sinkronizimi</strong> — kontrolloni çfarë trajtoi sinkronizimi. Nëse redaktoni një skedar vetëm për lexim në kompjuterin tuaj, sinkronizimi vendos origjinalin përsëri dhe e mban redaktimin tuaj pranë tij. Shtypni <strong>Hiq</strong> pasi ta lexoni shënimin."
       ],
       "after": [
         "Nessie Computer ka listën e vet <strong>Skedarët për t’u kontrolluar</strong> për të njëjtat vendime, dhe mban skedarët që sinkronizimi i hoqi te <strong>Skedarët e fshirë</strong> për 30 ditë."
+      ]
+    },
+    "deletions": {
+      "title": "Fshini skedarët nga dosja e sinkronizuar",
+      "text": [
+        "Fshirja e një skedari të sinkronizuar që mund ta redaktoni mund ta arkivojë gjithashtu në Nessie. Për të hequr kopjet lokale ndërsa i mbani dokumentet në Nessie, përdorni <strong>Çaktivizo</strong> para se të fshini kopjet."
+      ],
+      "after": [
+        "Nëse fshini shumë skedarë njëherësh, kontrolloni <strong>Fshirjet që presin ju</strong> në faqen <strong>Sinkronizo</strong>. Zgjidhni <strong>Vendosi skedarët përsëri</strong> për të rikthyer skedarët lokalë ose <strong>Fshi edhe në Nessie</strong> për të konfirmuar grupin."
       ]
     },
     "stop": {

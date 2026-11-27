@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computer lidh një kompjuter që kontrolloni me Nessie. Instalojeni nën llogarinë e sistemit operativ, skedarët dhe programet e së cilës duhet të përdorë.",
+  "intro": "Instaloni Nessie Computer në makinën që do të kryejë punën, nën llogarinë që zotëron dosjet dhe programet që dëshironi të përdorni. Ai lidhet me ekipin tuaj Nessie. Hostimi i vetë platformës Nessie është një konfigurim i veçantë ndërmarrjeje.",
   "downloads": "Shkarkime",
   "guide": "Instaloni Nessie Computer",
   "macos": {
@@ -9,19 +9,53 @@
   },
   "windows": {
     "heading": "Nessie Computer për Windows",
-    "body": "Kërkon Windows 10 22H2 ose më të ri, x64. Hapni MSI, miratoni instalimin dhe hapni Nessie Computer nga Start. Ikona mund të jetë mes ikonave të fshehura në zonën e njoftimeve."
+    "body": "Kërkon Windows 10 22H2 ose më të ri, x64. Hapni MSI-në dhe kontrolloni që botuesi është UnlikeOtherAI s.r.o. para miratimit. Hapni Nessie Computer nga Start. Ikona e tij mund të jetë te ikonat e fshehura të zonës së njoftimeve."
   },
-  "linux": "Shkarkoni paketën e duhur për Linux nga faqja e versioneve dhe ekzekutoni komandën nga dosja ku e ruajtët.",
+  "linux": "Shkarkoni paketën x64 dhe ekzekutoni komandën nga dosja ku e ruajtët. Konfigurimi i Linux-it përdor vijën e komandës.",
   "debianHeading": "Debian dhe Ubuntu",
   "fedoraHeading": "Fedora",
-  "linuxServices": "Shërbimet e sfondit në Linux kërkojnë systemd. Paketat përfshijnë ekzekutimin; APT ose DNF instalon Git dhe tmux si varësi.",
+  "linuxServices": "Përdorni RPM-në x64 në Fedora. Shërbimet në sfond të Linux-it kërkojnë systemd. Paketat përfshijnë runtime-in dhe APT ose DNF instalon Git dhe tmux.",
   "cli": "Pas instalimit, hapni një terminal të ri dhe kontrolloni komandën.",
   "pair": {
     "heading": "Lidhni një ekip",
-    "intro": "Përdorni kodin nga aplikacioni për ta shtuar kompjuterin në ekipin e dëshiruar në Nessie. Kontrolloni lejet para se agjentët të punojnë. Për një server ndërmarrjeje me adresë të personalizuar, kopjoni adresën te Administrimi › Kompjuterët.",
-    "permissions": "Një ekip i ri mund të ekzekutojë aplikacione nga UnlikeOtherAI, Claude Code, Codex dhe T3 Code; çdo program tjetër ju pyet së pari në kompjuter, ku përgjigjeni Lejo një herë, Lejo gjithmonë ose Mos lejo. Çdo aplikacion lokal i instaluar në kompjuter është i përdorshëm, përveç nëse e fikni. Dosjet, programet, faqet e internetit dhe aplikacionet lokale caktohen vetëm në këtë kompjuter, nën Qasja, dhe Nessie nuk mund t’i ndryshojë ato. Nessie vendos cilët persona dhe agjentë të ekipit mund ta përdorin. Ndryshimet zbatohen menjëherë, pa rinisur.",
+    "intro": "Hyni në Nessie dhe zgjidhni ekipin që dëshironi të lidhni. Nëse organizata juaj hoston Nessie, hapni <strong>Administrimi</strong> › <strong>Kompjuterët</strong> › <strong>Shto një kompjuter</strong> për adresën e serverit.",
+    "permissions": "Në Nessie Computer, zgjidhni ekipin dhe hapni <strong>Qasja</strong>. Shtoni dosjet që u duhen agjentëve te <strong>Dosjet</strong>. Te <strong>Programet</strong>, përdorni <strong>Vetëm këto programe</strong> për të kufizuar programet që ekzekutohen si llogaria juaj. Rishikoni edhe <strong>Sajtet</strong> dhe <strong>Aplikacionet lokale</strong> për atë ekip. Në vijën e komandës, përdorni komandat e qasjes më poshtë. Në Nessie, përdorni skedat <strong>Personat</strong> dhe <strong>Agjentët</strong> e kompjuterit për të vendosur kush mund ta përdorë.",
     "next": "Më pas, jepini punë: <development>Zhvillimi</development> tregon si ta lejoni një agjent të përdorë kompjuterin, t’i dërgoni bileta dhe t’i përgjigjeni seancave të tij të kodimit. Për të ekzekutuar agjentë me Codex, Claude Code ose një model që strehoni atje, shihni <localModels>modelet e IA-së në kompjuterët tuaj</localModels>.",
-    "recovery": "Shtimi sërish i të njëjtit ekip ruan lidhjen dhe lejet ekzistuese. Anulimi përfundon automatikisht kur lidhja rikthehet. Në Windows, Claude Code dhe Codex të instaluar përmes npm zbulohen automatikisht."
+    "steps": [
+      "Në Mac ose Windows, hapni Nessie Computer dhe zgjidhni <strong>Shto një ekip tjetër</strong>. Kopjoni kodin tetëshifror. Për serverin e vetë organizatës, zgjidhni <strong>Serveri yt Nessie</strong> dhe vendosni adresën fillimisht. Në Linux, ekzekutoni komandën më poshtë.",
+      "Në Nessie, shkoni te <strong>Administrimi</strong> › <strong>Kompjuterët</strong> dhe zgjidhni <strong>Shto një kompjuter</strong>, ose zgjidhni <strong>Hap Nessie për të përfunduar</strong> në dialogun e çiftimit.",
+      "Vendosni kodin dhe zgjidhni <strong>Vazhdo</strong>. Kontrolloni emrin e kompjuterit dhe ekipin e zgjedhur, pastaj zgjidhni <strong>Lidhu</strong>. Kodi funksionon një herë dhe skadon pas dhjetë minutash. Nëse skadon, zgjidhni <strong>Merr kod të ri</strong> në Nessie Computer.",
+      "Mbajeni Nessie Computer të hapur dhe makinën zgjuar ndërsa Nessie teston lidhjen. Kur shihni <strong>Kompjuteri u lidh</strong>, rishikoni dosjet dhe programet e shfaqura."
+    ],
+    "desktop": "Në Nessie Desktop në Windows ose Linux, nëse skeda e instalimit ofron <strong>Lidh këtë kompjuter</strong>, zgjidheni për të lidhur makinën që po përdorni."
   },
-  "startupHeading": "Nisja, statusi dhe përditësimet"
+  "startupHeading": "Nisja, statusi dhe përditësimet",
+  "reconnect": {
+    "title": "Kthejeni një kompjuter në linjë",
+    "text": [
+      "Hapni <computers>Kompjuterët</computers> në Nessie dhe zgjidhni makinën. Kontrolloni statusin e saj dhe kur u pa për herë të fundit."
+    ],
+    "terms": [
+      {
+        "term": "Jashtë linje",
+        "meaning": "Zgjojeni kompjuterin, kontrolloni lidhjen e rrjetit dhe hapni Nessie Computer. Zgjidhni ekipin e prekur. Nëse thotë <strong>Pezulluar</strong>, zgjidhni <strong>Rifillo</strong>. Nëse Nessie Computer ju kërkon të <strong>Lidheni përsëri</strong>, ndiqni atë kërkesë. Në Linux përdorni <code>nessie-computer status</code>."
+      },
+      {
+        "term": "I çaktivizuar",
+        "meaning": "Në Nessie, hapni <strong>Çaktivizo ose hiq</strong> dhe zgjidhni <strong>Aktivizo</strong>. Nëse kompjuteri u pezullua lokalisht, rifillojeni në makinë."
+      },
+      {
+        "term": "I shkëputur",
+        "meaning": "Çiftojeni makinën përsëri. Lidhja e mëparshme dhe lejet e saj nuk mund të rifillohen."
+      },
+      {
+        "term": "Problem",
+        "meaning": "Hapni Nessie Computer në makinën e prekur dhe lexoni mesazhin për atë ekip. Nëse një ndryshim i cilësimeve lokale dështoi, përdorni <strong>Provo përsëri</strong> kur kërkohet."
+      }
+    ],
+    "after": [
+      "Nëse shtoni një ekip që është tashmë i lidhur, Nessie Computer hap lidhjen ekzistuese dhe ruan lejet e saj. Nëse anuloni çiftimin ndërsa jeni jashtë linje, mund ta mbyllni dialogun. Anulimi përfundon kur lidhja rikthehet."
+    ]
+  },
+  "startup": "Në Mac dhe Windows, përdorni <strong>Cilësimet</strong> › <strong>Hap Nessie Computer kur identifikohem</strong> nëse dëshironi të nisë gjatë hyrjes. <strong>Rinis një ekip nëse ndalon</strong> rinis një lidhje të ndërprerë. Një ekip që pezulloni mbetet i pezulluar derisa ta rifilloni."
 }

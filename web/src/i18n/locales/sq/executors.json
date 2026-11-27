@@ -1,9 +1,9 @@
 {
   "what": {
     "heading": "Çfarë është Nessie Computer",
-    "agentHasNoComputer": "Një agjent në Nessie nuk ka kompjuter. Mund të lexojë çfarë ka në Nessie, të flasë me persona dhe të thërrasë mjete të lidhura nëpër rrjet — por nuk mund të hapë një skedar në një laptop, të ekzekutojë një komandë, ose të shikojë një faqe që ekziston vetëm pas hyrjes së dikujt. Nessie Computer është mënyra si i jepni një makinë për të punuar.",
-    "daemon": "Nessie Computer është një aplikacion i vogël që instaloni në një kompjuter që kontrolloni. Lidhet nga brenda jashtë me instancën tuaj të Nessie, dëshmon se cila makinë është me një çelës që nuk del kurrë nga pritësi, dhe pastaj ofron një grup fiks, të emërtuar operacionesh — asgjë tjetër. Puna arrin si komanda të veçanta të nënshkruara; rezultatet kthehen si konfirmime të kufizuara e të strukturuara. Makina nuk pranon kurrë një lidhje hyrëse nga Nessie.",
-    "isNot": "Vlen të jemi të saktë për atë që <strong>nuk</strong> është Nessie Computer, sepse shumica e mjeteve të qasjes nga larg janë një nga këto gjëra dhe Nessie Computer qëllimisht nuk është asnjëra prej tyre. Nuk ka SSH, nuk ka një shell të përgjithshëm nga larg, nuk lidhet me një shumëfishues terminali që keni hapur tashmë, nuk ka hyrje standarde nga ana e cloud dhe nuk ka një proxy të përgjithshëm të rrjetit lokal. Nuk është një server MCP, dhe nuk është një kontejner ose një mjedis ekzekutimi në cloud — Nessie i ka këto tashmë, dhe janë diçka tjetër. Një kompjuter është një pikë fundore me aftësi, me një listë të mbyllur operacionesh, dhe kjo listë është e gjithë sipërfaqja.",
+    "agentHasNoComputer": "Nessie Computer u lejon agjentëve që miratoni të përdorin dosjet, programet dhe AI-në që vini në dispozicion në një kompjuter që kontrolloni.",
+    "daemon": "Instalojeni në makinën që do të kryejë punën dhe lidheni me ekipin tuaj Nessie. Aplikacioni lidhet me Nessie përmes internetit.",
+    "isNot": "Ju vendosni çfarë mund të përdorë ekipi në atë makinë. Nisni me dosjet dhe programet e nevojshme për punën.",
     "development": "Për t’i dhënë një kompjuteri punë kodimi — bileta që merr një agjent, dhe seanca Claude Code dhe Codex që shikoni dhe u përgjigjeni në Zhvillimi — shihni <development>Zhvillimin</development>. Për t’i lejuar agjentët tuaj të përdorin AI nga ai — Codex, Claude Code ose një model që strehoni ju — shihni <localModels>modelet e IA-së në kompjuterët tuaj</localModels>.",
     "owner": {
       "heading": "Kush mund të përdorë një kompjuter",
@@ -16,7 +16,7 @@
       "rows": [
         {
           "scope": "Pronari",
-          "invoke": "E përdor, e menaxhon, dhe u përgjigjet dhe i mbyll seancat e kodimit të tij. Çdo seancë në të ekzekutohet si ky person.",
+          "invoke": "E përdor, e menaxhon dhe u përgjigjet seancave të kodimit e i mbyll ato. Puna përdor llogarinë dhe lejet e vendosura në kompjuter.",
           "manage": "Lidhja e kompjuterit. Pronësia nuk kalon te askush tjetër."
         },
         {
@@ -49,7 +49,7 @@
     "yes": "Po",
     "no": "Jo",
     "rows": {
-      "fileRead": "Liston dhe lexon skedarë nën rrënjën e vetme të punës të zgjedhur gjatë çiftimit.",
+      "fileRead": "Listoni dhe lexoni skedarët në dosjet e ndara me ekipin e zgjedhur.",
       "fileWrite": "Shkruan në një draft kopje-me-shkrim të asaj pune. Kurrë nuk e hap rrënjën reale për shkrim.",
       "review": "Raporton çfarë ndryshoi drafti — deri në 100 shtigje relative me llojin dhe numrin e bajtëve, plus një përmbledhje manifesti. Nuk mban asnjë përmbajtje skedari.",
       "stop": "Shkatërron seancën që zotëron ekzekutimi.",
@@ -66,14 +66,14 @@
     "heading": "Si funksionon",
     "outbound": {
       "heading": "Lidhja është gjithmonë nga brenda jashtë",
-      "body": "Nessie Computer bën lidhje HTTPS dhe WSS nga brenda jashtë me API-n tuaj të Nessie dhe me asgjë tjetër. Nessie nuk e thërret kurrë një laptop, nuk mban adresë për të, dhe nuk e trajton asnjë pikë fundore katalogu si transport makine. Kjo është arsyeja pse funksionon nga një rrjet shtëpie, prapa NAT-it, në një VPN korporate, pa përcjellje porti dhe pa rregull firewall hyrës — dhe pse mbyllja e Nessie Computer është shkëputje e plotë dhe e menjëhershme.",
+      "body": "Nessie Computer lidhet me serverin tuaj Nessie. Për atë lidhje, mund t’i lini portat hyrëse të firewall-it të mbyllura dhe ta përdorni kompjuterin pas një ruteri shtëpie ose në një VPN kompanie që lejon qasjen në Nessie.",
       "https": "Origjina e API-t duhet të jetë HTTPS. Përjashtimi i vetëm është një adresë loopback për njerëzit që e ekzekutojnë Nessie në makinën e tyre, nëpërmjet një ndryshoreje mjedisi të veçantë; asnjë flamur i zakonshëm nuk e kthen një origjinë prodhimi në HTTP të thjeshtë."
     },
     "pairing": {
       "heading": "Lidhja dëshmon një makinë, dhe një person e konfirmon",
       "twoSided": "Lidhja është një dëshmi me dy anë. Nessie Computer i kërkon Nessie një kod çiftimi me tetë shifra, që zgjat dhjetë minuta dhe funksionon një herë; Nessie mban vetëm atë që i duhet për të gjetur atë përpjekje. Skadimi i kodit nuk e shkëput një kompjuter që është çiftuar tashmë.",
       "machine": "Në makinë, Nessie Computer gjeneron një çift çelësash Ed25519, e ruan në ruajtje të mbrojtur nga sistemi operativ, vetëm për pronarin, dhe e shkruan kërkesën e saktë të nënshkruar në disk <em>përpara</em> se të bëjë ndonjë thirrje rrjeti — kështu që një përgjigje e humbur mund të riprovohet me të njëjtin çelës të përgatitur, në vend që të lidhet heshtazi dy herë. Nessie ruan çelësin publik dhe shenjën e tij. Nuk e ruan kurrë çelësin privat.",
-      "confirm": "Një person i kyçur pastaj e fut kodin në Nessie, ose ndjek lidhjen e vetë aplikacionit. Nessie i tregon emrin dhe sistemin e kompjuterit dhe pyet <strong>Lidh</strong>; asgjë nuk pretendohet para atij shtypjeje. Lidhja nuk mund të përfundojë kurrë nga teksti i një bisede ose nga një transkript terminali: kërkon një veprim të qëllimshëm njerëzor në ndërfaqen web ose desktop.",
+      "confirm": "Hapni <strong>Shto një kompjuter</strong> te <strong>Kompjuterët</strong> ose ndiqni <strong>Hap Nessie për të përfunduar</strong> nga aplikacioni. Vendosni kodin dhe kontrolloni kompjuterin e ekipin e shfaqur para lidhjes.",
       "lostKey": "Një makinë që humb çelësin nuk mund ta rimarrë regjistrin e vet. Shkëputet dhe lidhet sërish si një kompjuter i ri. Rrotullimi i çelësit, përkundrazi, është një transaksion i vetëm i nënshkruar nga çelësi i vjetër dhe ai i ri."
     },
     "descriptor": {
@@ -129,7 +129,7 @@
   },
   "install": {
     "heading": "Instalimi i Nessie Computer dhe lidhja e një ekipi",
-    "summary": "Instaloni CLI për Mac me Homebrew, aplikacionet për Mac me kasat e Homebrew, CLI për Linux nëpërmjet APT ose DNF, ose Nessie Computer për Windows me WinGet. Çdo ekip i lidhur ka lejet e veta, të ruajtura në kompjuter. Nessie kontrollon qasjen brenda ekipit; nuk mund të ndryshojë burimet lokale.",
+    "summary": "Shkarkoni Nessie Computer për Mac me Apple silicon ose Windows x64, ose përdorni paketat x64 për Debian ose Fedora. Çdo ekip i lidhur ka cilësimet e veta lokale. Përdorni Nessie për të menaxhuar kush mund ta përdorë kompjuterin dhe Nessie Computer për të menaxhuar cilat burime lokale mund të përdorin.",
     "guide": "<setup>udhëzuesi i instalimit</setup> ka komandat e sakta, rrjedhën e kodit me tetë shifra, cilësimet lokale, nisjen, përditësimet dhe heqjen.",
     "proven": {
       "heading": "Sa larg është provuar realisht çdo platformë",
@@ -139,8 +139,8 @@
   "security": {
     "heading": "Siguria dhe mbajtja brenda kufijve",
     "root": {
-      "heading": "Një rrënjë e vetme pune, dhe shtegu i saj mbetet në makinë",
-      "selection": "Çiftimi zgjedh saktësisht një rrënjë të vetme pune kanonike: një drejtori, jo një grup dosjesh, dhe kurrë prindin e tyre më të afërt të përbashkët. Nessie i thuhet emri bazë i rrënjës, që një person ta njohë kufirin në ndërfaqe; shtegu i plotë mbetet në gjendjen e makinës, vetëm për pronarin, dhe nuk ngarkohet kurrë. Ndryshimi i rrënjës është i mundur, por vetëm pasi të jenë hequr çdo draft dhe sandbox lokal, dhe prodhon një revizion të ri përshkruesi që kalon nëpër të njëjtin shqyrtim njerëzor si çdo ndryshim tjetër politike. Nuk mund të zgjerohet kurrë heshtazi në një drejtori prind.",
+      "heading": "Dosjet që ndani nga kompjuteri",
+      "selection": "Në Nessie Computer, zgjidhni ekipin dhe hapni <strong>Qasja</strong> › <strong>Dosjet</strong>. Ndani vetëm dosjet që i nevojiten ekipit. Komandat në sandbox, seancat e kodimit dhe shfletuesi në sandbox kërkojnë saktësisht një dosje.",
       "paths": "Operacionet mbi skedarë pranojnë vetëm shtigje relative. Refuzojnë kalimin dhe çdo përbërës lidhje simbolike, rikontrollojnë që rrënja e konfiguruar është ende një drejtori e zakonshme, dhe kthejnë rezultate të kufizuara e të strukturuara që nuk përmbajnë asnjë shteg pritësi."
     },
     "writes": {
@@ -167,7 +167,7 @@
       "immediate": "Qasja e agjentit dhe ndarja të dyja hyjnë në fuqi menjëherë në vetë faqen, pa vazhdim miratimi, kërkesë fjalëkalimi ose hap ri-vërtetimi. Te skeda <strong>Agjentët</strong> e kompjuterit, një menaxher e ndez ose e fik drejtpërdrejt qasjen e një agjenti në makinë; te <strong>Personat</strong>, i jep një personi Mund ta përdorë ose Admin, ose e zgjeron përdorimin te një projekt ose te gjithë ekipi aktual, në të njëjtën mënyrë. Në bisedën tuaj personale me asistentin — vetëm aty, kurrë në një kanal të përbashkët, një punë e programuar ose një ekzekutim tjetër agjenti — asistenti mund të përgatitë në vend të kësaj një ndryshim qasjeje agjenti ose caktimi, që postoi një kartelë konfirmimi në atë bisedë; asgjë nuk ndryshon deri sa të shtypni Lejo qasjen mbi të, dhe teksti i bisedës nuk është kurrë konfirmim.",
       "password": "Dy ndryshime kërkojnë akoma të rishkruani fjalëkalimin tuaj aktual në momentin e konfirmimit: një caktim i përgatitur nga asistenti që i jep një personi, jo një agjenti, makinën; dhe një politikë e përhershme që i lejon kolegët të nisin komanda në të si pronari i saj, politika e punës së biletave pa mbikëqyrje. Shkëputja ose heqja e një makine qëllimisht nuk kërkon asnjërin, sepse një çelës ndalimi nuk duhet kurrë të jetë më i vështirë të arrihet sesa ajo që ndalon. Promovimi i një drafti të shqyrtuar kërkon gjithmonë. Regjistri i auditimit i regjistron veçmas personin që vepron dhe pjesëmarrjen e asistentit.",
       "states": "Një kompjuter kalon përmes një grupi të vogël, të qartë gjendjesh:",
-      "lifecycle": "Menuja <strong>Fik ose hiq</strong> në faqen e kompjuterit mban çdo ndryshim të ciklit të jetës: <strong>Fik për momentin</strong>, <strong>Ndiz</strong>, <strong>Shkëput</strong> dhe <strong>Hiq nga Nessie</strong>. Fikja e lë kompjuterin në linjë, por e ndalon së pranuari komanda; Nessie e shfaq si <strong>Fikur</strong>. Pronari i tij mund ta vendosë në pauzë edhe në vetë Nessie Computer; Nessie e shfaq atëherë si <strong>Në pauzë në kompjuter</strong> dhe nuk i dërgon asgjë deri sa të vazhdohet atje. Shkëputja i shfuqizon kredencialet e tij dhe çdo dorezë kandidati në pritje, dhe nuk mund të zhbëhet — një kompjuter i shkëputur lidhet sërish si një i ri. Heqja bën të njëjtën gjë dhe e heq edhe kompjuterin nga lista; ndryshe nga shkëputja, ofrohet pavarësisht gjendjes së kompjuterit, edhe të papërfunduar dhe të shkëputur tashmë, sepse është i vetmi mënyrë për të dalë nga lista. Zbrazja — përfundimi i punës që ka tashmë përpara se të pushojë së marri të tjera — është një gjendje e tretë reale në protokoll, dhe ndërfaqja mund ta shfaqë një kompjuter në të, por asgjë këtu nuk e nis një të tillë: vetëm një thirrje e drejtpërdrejtë te API e bën. Çdo ndryshim i konfirmuar qasjeje dhe çdo kalim i ciklit të jetës, përfshirë zbrazjen, e avancon gjithashtu epokën e lidhjes së kompjuterit, kështu që sondazhi i tij i radhës i kontrollit — jo më shumë se një sekondë më vonë — dështon në mënyrë të sigurt dhe ndalon çdo mysafir të drejtpërdrejtë përpara se të mund të rilidhet. Shfuqizimi nuk është një kërkesë që makina mund ta injorojë."
+      "lifecycle": "Hapni <strong>Çaktivizo ose hiq</strong> në faqen e kompjuterit. Përdorni <strong>Çaktivizo tani</strong> për të ndaluar punën e re dhe <strong>Aktivizo</strong> për të vazhduar. <strong>Shkëput</strong> përfundon çiftimin. <strong>Hiq nga Nessie</strong> e heq gjithashtu kompjuterin nga lista. Nëse e pezulluat në kompjuter, rifillojeni atje."
     }
   },
   "operating": {
@@ -198,7 +198,7 @@
       "stopping": "Ndalimi është një rrugë e rregullt që e zotëron Nessie Computer, jo një vrasje. Merr një sinjal përfundimi, ndalon çdo seancë mysafiri, lëshon afatin e vet dhe del. Në Linux, njësia pret pesëmbëdhjetë sekonda për një buxhet shkatërrimi prej dhjetë sekondash dhe qëllimisht nuk përshkallëzohet kurrë në një vrasje të pakapshme — sepse një proces i vrarë gjatë shkatërrimit lë një mikro-VM dhe një mbivendosje punë pa asgjë që ta pastrojë. Një ndalim që varet është për rrjedhojë i dukshëm në <code>systemctl --user status</code> dhe jo i heshtur, dhe përshkallëzimi është një vendim i qartë njerëzor.",
       "linux": "Për të hequr paketën e Linux:",
       "windows": "Në Windows, <code>msiexec /x</code> ndalon dhe heq shërbimin, hyrjet e tij të regjistrit dhe hyrjen e nisjes. Në të dyja platformat, gjendja e lidhjes qëllimisht mbetet — <linuxState/> në Linux dhe <windowsState/> në Windows. Një lidhje është një çelës makine dhe një revizion politike i nënshkruar, dhe çinstalimi i një programi nuk është kërkesë për t’i shkatërruar ato; rinstalimi i gjen aty ku ishin. Fshini drejtorinë me dorë për të harruar një lidhje, dhe shkëputni kompjuterin në Nessie për ta mbyllur nga ana tjetër.",
-      "forget": "Nessie Computer ofron <strong>Shkëput</strong> për çdo ekip si veprim të plotë: ndalon punën e atij ekipi, heq çelësin e makinës dhe zgjedhjen e dosjes, dhe fshin përgjithmonë kopjet lokale të draftit pas një konfirmimi — ndërsa lë regjistrin në server dhe historikun e auditimit që një pronar ta mbajë ose ta shfuqizojë."
+      "forget": "Për t’i dhënë fund qasjes së një ekipi nga makina, zgjidhni atë ekip në Nessie Computer dhe zgjidhni <strong>Shkëput…</strong>. Kjo heq lidhjen lokale dhe ndryshimet e skedarëve të pamiratuara. Nëse kompjuteri ishte jashtë linje, regjistri i vjetër mund të shfaqet ende në Nessie. Përdorni <strong>Hiq nga Nessie</strong> në atë regjistër për ta hequr nga lista."
     },
     "failures": {
       "heading": "Dështimet e zakonshme",
@@ -233,5 +233,17 @@
         }
       ]
     }
+  },
+  "computers": {
+    "title": "Gjeni kompjuterët tuaj",
+    "text": [
+      "Zgjidhni ekipin tuaj, pastaj hapni <strong>Administrimi</strong> › <strong>Kompjuterët</strong> ose hapni menynë e avatarit dhe zgjidhni <strong>Cilësimet tuaja</strong> › <strong>Kompjuterët tuaj</strong>. Nëse nuk keni lidhur një kompjuter, do të kaloni te skeda e instalimit. Zgjidhni <strong>Kompjuterët</strong> për të parë makinat e ndara tashmë me ju.",
+      "Lista tregon statusin e çdo kompjuteri, kur u pa për herë të fundit, si mund ta përdorni dhe sa seanca mund të hapni. <strong>Të tutë</strong> identifikon një makinë që e lidhët ju. Një kompjuter i përbashkët emërton pronarin, ekipin ose projektin ku keni qasje në atë informacion."
+    ],
+    "items": [
+      "Hapni një rresht për <strong>Përmbledhjen</strong>, statusin e lidhjes së kompjuterit dhe çfarë mund të bëjë. Përdorni <strong>Seancat</strong> në krye për të gjetur seanca nëpër kompjuterët tuaj.",
+      "Për kompjuterët e një projekti, hapni <strong>Cilësimet</strong> › <strong>Kompjuterët</strong> e atij projekti. Nëse një ndryshim i dosjes lokale kërkon miratimin tuaj, përdorni <strong>Rishiko redaktimet</strong> mbi listë.",
+      "<strong>Në linjë</strong> do të thotë se makina është e lidhur. Kontrolloni <strong>Personat</strong> dhe <strong>Agjentët</strong> në faqen e kompjuterit për qasje. Nëse makina është <strong>Jashtë linje</strong> ose <strong>E çaktivizuar</strong>, ndiqni <recovery>Ktheni një kompjuter në linjë</recovery>."
+    ]
   }
 }

@@ -25,7 +25,8 @@
         "Lexoni shënimin kur mbaron importi: <strong>U importua pa humbur asgjë.</strong>, ose një listë me çdo gjë që kjo version nuk mund ta mbajë."
       ],
       "after": [
-        "Skedarët e vjetër .xls nuk mund të importohen. Hapini në Excel, ruajini si .xlsx dhe ngarkoni atë."
+        "Skedarët e vjetër .xls nuk mund të importohen. Hapini në Excel, ruajini si .xlsx dhe ngarkoni atë.",
+        "Për ta përdorur tabelën si listë me kolona të tipizuara, zgjidhni <strong>Bëj tabelë nga kjo</strong>. <tables>Importojeni në Tabela</tables> për të punuar me një kopje të veçantë të versionit të fundit të ruajtur."
       ]
     },
     "edit": {
@@ -41,7 +42,8 @@
     "together": {
       "title": "Punoni bashkë",
       "text": [
-        "Kushdo me spreadsheet-in të hapur sheh ndryshimet e njëri-tjetrit ndërsa ndodhin, dhe sheh kush është në të, në krye. Nëse lidhja juaj prishet, mund të vazhdoni të shkruani: redaktimet tuaja presin dhe dërgohen kur jeni sërish në linjë."
+        "Të gjithë me tabelën e hapur shohin ndryshimet e njëri-tjetrit ndërsa ndodhin dhe shohin kush është në të në krye. Nëse lidhja bie, mund të vazhdoni të shkruani. Nessie i dërgon redaktimet në radhë kur ktheheni në linjë.",
+        "Nëse dikush lëviz ose fshin rreshta ndërsa një redaktim është në pritje, Nessie përpiqet ta zbatojë në vendin e duhur. Nëse raporton se një redaktim nuk mund të zbatohej përsëri, kontrolloni rreshtat e prekur para se ta fusni përsëri."
       ]
     },
     "versions": {
@@ -63,7 +65,8 @@
         "Shtypni <strong>Shkarko</strong>."
       ],
       "after": [
-        "Rreshtat që fshih një filtër mbeten të fshehur në skedar, por vetë filtri nuk ruhet."
+        "Në librin Excel, rreshtat e fshehur nga një filtër mbeten të fshehur. Libri nuk i ruan rregullat e filtrit.",
+        "Në aplikacionin e instaluar të telefonit, ndiqni <downloads>të njëjtat hapa ruajtjeje si për shkarkimet e tjera të Dokumenteve</downloads>."
       ]
     },
     "agents": {
