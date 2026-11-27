@@ -20,7 +20,11 @@ const sections: GuideSection[] = [
   { id: 'good-to-know', key: 'good' },
 ]
 
-const tags = linkTags({ documents: '/docs/documents#who-can-see-what' })
+const tags = linkTags({
+  documents: '/docs/documents#who-can-see-what',
+  tables: '/docs/tables#import',
+  downloads: '/docs/documents#download-a-file',
+})
 
 export const SpreadsheetsPage = () => {
   const copy = useCopy('spreadsheets')
