@@ -6,6 +6,7 @@
       "<strong>Demo s primeri zapisov</strong> je vodič z 547 zasloni in izmišljenimi podatki. V blagajniški knjigi ekipe beležite denar, ki se je že premaknil. Tudi vnos prenosa le beleži premik v vaših knjigah."
     ],
     "items": [
+      "<financeClientBalance>Preverite stanje stranke</financeClientBalance>",
       "<financeAccounts>Pregled računov in popravljanje transakcij</financeAccounts>",
       "<financeCategories>Razvrstite in označite transakcije</financeCategories>",
       "<financeReceipts>Vložitev in knjiženje potrdila o stroških</financeReceipts>",
@@ -70,7 +71,7 @@
   "financeBank": {
     "title": "Uskladitev bančnega izpiska",
     "steps": [
-      "Odprite <strong>Finance</strong> › <strong>Uskladitev z banko</strong> › <strong>Uvozi izpisek</strong>. Izberite račun, vnesite datum konca izpiska in bančno zaključno stanje ter priložite izvirno datoteko UTF-8 CSV.",
+      "Odprite <strong>Finance</strong> › <strong>Uskladitev z banko</strong> › <strong>Uvozi izpisek</strong>. Izberite račun, vnesite datum konca izpiska in bančno zaključno stanje ter priložite izvirno datoteko UTF-8 CSV. Račun lahko odprete tudi v razdelku <strong>Računi</strong> in izberete <strong>Uskladitev z banko</strong>. Isti račun ostane izbran med uvozom in ko se vrnete.",
       "Uporabite stolpce <code>reference,date,description,amount</code>, datume v obliki <code>YYYY-MM-DD</code> in zneske z decimalno piko. Pozitivni zneski označujejo prilive, negativni pa odlive denarja.",
       "Izberite <strong>Preglej uvoz</strong> in preverite neveljavne, podvojene ali nasprotujoče si vrstice. Napake v datoteki CSV popravite in uvoz ponovite. Odprite nepovezano postavko in izberite <strong>Poveži transakcijo</strong> za vnos na istem računu z enakim predznačenim zneskom.",
       "Izberite <strong>Zaključi izpisek</strong>, ko so vse postavke in transakcije do datuma konca povezane ter se stanji ujemata. Za popravek uporabite <strong>Ponovno odpri izpisek</strong> pri zadnjem zaključenem izpisku in navedite razlog. Zgodovino si lahko ogledate in prenesete ohranjeni izvirnik.",
@@ -137,12 +138,22 @@
       "Če želite popravljeni PDF poslati po e-pošti iz oštevilčene priprave, na datum izdaje dokumenta (UTC) izberite <strong>Pošlji PDF po e-pošti</strong>. Izberite poštni predal Mail, ki ga deli ekipa, in preverite shranjenega prejemnika, PDF in sporočilo. Izberite <strong>Preglej e-pošto</strong>, nato <strong>Pošlji e-pošto</strong>. Če izid ni jasen, izberite <strong>Preveri stanje pošiljanja</strong>. Sprejem na poštnem strežniku zabeleži dokaz o prenosu. Vrnite se na pripravo in potrdite izdajo."
     ]
   },
+  "financeClientBalance": {
+    "title": "Preverite stanje stranke",
+    "text": [
+      "Odprite <strong>Stranke</strong>, izberite stranko in odprite <strong>Finance</strong>.",
+      "<strong>Stanje računov</strong> prikazuje neporavnani znesek izdanih računov. <strong>Neto stanje</strong> odšteje razpoložljive še nerazporejene zneske evidentiranih prejemkov in dobropisov istega dolžnika. Vsaka valuta je prikazana posebej. Negativno neto stanje pomeni dobroimetje stranke. Če potrebni podatki niso na voljo, neto stanje ni na voljo.",
+      "Odprti račun za 120 GBP in evidentirano nerazporejeno plačilo 50 GBP za istega dolžnika pomenita stanje računov 120 GBP in neto stanje 70 GBP.",
+      "Zapadle zneske preverite v razdelku <strong>Pogodbeni roki plačila</strong>. Če evidentirani zneski dopuščajo samo eno delitev na sporni in nesporni del, je nesporni del, ki mu je rok plačila potekel, prikazan kot zapadel. Če je možnih več delitev, ostane delitev preostalega stanja nedoločena."
+    ]
+  },
   "financePayments": {
     "title": "Uveljavite plačila in spremljajte sporne račune",
     "steps": [
       "V <strong>Finance</strong> › <strong>Evidentirana prejemanja in vračila</strong> izberite <strong>Evidentiraj prejeta sredstva</strong> za denar, ki je že prejet. Vnesite prvotnega dolžnika, znesek, valuto in datum ter navedite prvotni izpisek ali potrdilo. Preglejte evidenco in jo potrdite.",
       "Odprite prejemek in izberite <strong>Dodeli računu</strong>. Izberite izdani račun in znesek. Za popravek dodelitve izberite <strong>Storniraj celotno dodelitev</strong>, ki ustvari protiknjižbo, nato pa po potrebi ustvarite novo dodelitev. Za prej vrnjena sredstva iz nedodeljenega zneska uporabite <strong>Evidentiraj ugotovljeno vračilo</strong>.",
       "Odprite izdani račun v <strong>Fakture</strong>. Izberite <strong>Evidentiraj spor</strong> in vnesite znesek, datum, razlog in vir. Ko je spor rešen, izberite <strong>Reši spor</strong> ter evidentirajte datum rešitve, razlog in vir.",
+      "V razdelku <strong>Finance</strong> › <strong>Evidentirana prejemanja in vračila</strong> preglejte čakajoče zahteve za evidentiranje prejetega denarja, razporeditev plačila ali dobropisa na račun, razveljavitev celotne razporeditve ali evidentiranje že opravljenega vračila. Preverite dolžnika, znesek in datum ter zahtevo potrdite ali zavrnite. Če so se knjigovodski zapisi spremenili, zahtevajte nov pregled.",
       "<strong>Pogodbeni razpored</strong> v <strong>Finance</strong> uporablja evidentirane datume zapadlosti, dodelitve in spore, da prikaže, kaj zapade v plačilo. Prikazuje dogovorjene datume in zneske."
     ]
   },

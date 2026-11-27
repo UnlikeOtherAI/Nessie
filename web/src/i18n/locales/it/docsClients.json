@@ -6,6 +6,7 @@
       "La <strong>Demo con dati di esempio</strong> è un percorso guidato di 547 schermate con dati fittizi. Nel libro di cassa del team registri il denaro già movimentato. Anche una registrazione di trasferimento documenta solo il movimento nei tuoi registri."
     ],
     "items": [
+      "<financeClientBalance>Controlla il saldo di un cliente</financeClientBalance>",
       "<financeAccounts>Verifica conti e correggi i movimenti</financeAccounts>",
       "<financeCategories>Classificare le transazioni e assegnare tag</financeCategories>",
       "<financeReceipts>Archivia e registra un giustificativo di spesa</financeReceipts>",
@@ -70,7 +71,7 @@
   "financeBank": {
     "title": "Riconcilia un estratto conto bancario",
     "steps": [
-      "Apri <strong>Finanze</strong> › <strong>Riconciliazione bancaria</strong> › <strong>Importa estratto conto</strong>. Scegli il conto, inserisci la data di chiusura dell'estratto e il saldo di chiusura della banca, quindi allega il file CSV originale in UTF-8.",
+      "Apri <strong>Finanze</strong> › <strong>Riconciliazione bancaria</strong> › <strong>Importa estratto conto</strong>. Scegli il conto, inserisci la data di chiusura dell'estratto e il saldo di chiusura della banca, quindi allega il file CSV originale in UTF-8. Puoi anche aprire il conto in <strong>Conti</strong> e scegliere <strong>Riconciliazione bancaria</strong>. Lo stesso conto resta selezionato durante l’importazione e quando torni indietro.",
       "Usa le colonne <code>reference,date,description,amount</code>, date nel formato <code>YYYY-MM-DD</code> e importi con punto decimale. Usa importi positivi per le entrate e negativi per le uscite.",
       "Scegli <strong>Verifica importazione</strong> e controlla eventuali righe non valide, duplicate o in conflitto. Correggi gli errori nel CSV e ripeti l'importazione. Apri una riga non abbinata e scegli <strong>Abbina movimento</strong> per un movimento dello stesso conto con lo stesso importo con segno.",
       "Scegli <strong>Chiudi estratto conto</strong> quando tutte le righe e i movimenti fino alla data di chiusura sono abbinati e i saldi coincidono. Per apportare una correzione, usa <strong>Riapri estratto conto</strong> sull'ultimo estratto chiuso e inserisci un motivo. Puoi consultarne la cronologia e scaricare l'originale conservato.",
@@ -137,12 +138,22 @@
       "Per inviare via email il PDF bloccato dalla preparazione numerata, scegli <strong>Invia il PDF per email</strong> nella data di emissione del documento (UTC). Seleziona una casella Mail condivisa con il team e verifica il destinatario salvato, il PDF e il messaggio. Scegli <strong>Rivedi l’email</strong>, quindi <strong>Invia email</strong>. Se l'esito non è chiaro, scegli <strong>Controlla lo stato dell’invio</strong>. L'accettazione da parte del server di posta registra la prova di trasmissione. Torna alla preparazione per confermare l'emissione."
     ]
   },
+  "financeClientBalance": {
+    "title": "Controlla il saldo di un cliente",
+    "text": [
+      "Apri <strong>Clienti</strong>, seleziona il cliente e apri <strong>Finanze</strong>.",
+      "Il <strong>Saldo delle fatture</strong> mostra l’importo ancora da pagare sulle fatture emesse. Il <strong>Saldo netto</strong> sottrae gli importi disponibili e non ancora imputati degli incassi e dei crediti dello stesso debitore. Ogni valuta è mostrata separatamente. Un saldo netto negativo è un credito a favore del cliente. Se mancano i dati necessari, il saldo netto non è disponibile.",
+      "Con una fattura aperta di 120 GBP e un incasso registrato di 50 GBP non ancora imputato per lo stesso debitore, il saldo delle fatture è di 120 GBP e il saldo netto è di 70 GBP.",
+      "Controlla gli importi scaduti in <strong>Scadenze contrattuali</strong>. Se gli importi registrati consentono una sola ripartizione tra quota contestata e quota non contestata, la quota non contestata oltre la data di scadenza risulta scaduta. Se sono possibili più ripartizioni, quella del saldo residuo resta indeterminata."
+    ]
+  },
   "financePayments": {
     "title": "Applicare i pagamenti e monitorare le fatture contestate",
     "steps": [
       "In <strong>Finanze</strong> › <strong>Incassi e rimborsi registrati</strong>, scegli <strong>Registra denaro ricevuto</strong> per le somme già incassate. Inserisci il debitore originale, l’importo, la valuta e la data, e indica l’estratto conto o la ricevuta originale. Verifica e conferma la registrazione.",
       "Apri la ricevuta e scegli <strong>Alloca a una fattura</strong>. Seleziona la fattura emessa e l’importo. Per correggere un’allocazione, scegli <strong>Storna l’intera allocazione</strong> e, se necessario, crea una nuova allocazione. Usa <strong>Registra un rimborso osservato</strong> per il denaro già restituito, a valere sull’importo non allocato.",
       "Apri una fattura emessa in <strong>Fatture</strong>. Scegli <strong>Registra contestazione</strong> e indica importo, data, motivo e fonte. Quando la contestazione è chiusa, scegli <strong>Risolvi contestazione</strong> e registra la data, il motivo e la fonte della risoluzione.",
+      "In <strong>Finanze</strong> › <strong>Incassi e rimborsi registrati</strong>, esamina le richieste in attesa per registrare denaro ricevuto, imputare un pagamento o un credito a una fattura, stornare un’imputazione per intero o registrare un rimborso già effettuato. Controlla il debitore, l’importo e la data, quindi conferma o rifiuta la richiesta. Se le registrazioni contabili sono cambiate, richiedi una nuova revisione.",
       "Le <strong>Scadenze contrattuali</strong> in <strong>Finanze</strong> usano le date di scadenza registrate, le allocazioni e le contestazioni per mostrare cosa è dovuto. Mostra date e importi concordati."
     ]
   },

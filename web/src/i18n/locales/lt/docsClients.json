@@ -6,6 +6,7 @@
       "<strong>Demonstracija su pavyzdiniais įrašais</strong> – tai 547 ekranų apžvalga su išgalvotais duomenimis. Komandos kasos knygoje įrašote jau įvykusius pinigų judėjimus. Net ir pervedimo įrašas tik fiksuoja judėjimą jūsų apskaitos knygose."
     ],
     "items": [
+      "<financeClientBalance>Patikrinkite kliento likutį</financeClientBalance>",
       "<financeAccounts>Peržiūrėti sąskaitas ir taisyti operacijas</financeAccounts>",
       "<financeCategories>Priskirkite operacijoms kategorijas ir žymas</financeCategories>",
       "<financeReceipts>Įkelti ir įregistruoti išlaidų kvitą</financeReceipts>",
@@ -70,7 +71,7 @@
   "financeBank": {
     "title": "Suderinti banko išrašą",
     "steps": [
-      "Atidarykite <strong>Finansai</strong> › <strong>Banko išrašo suderinimas</strong> › <strong>Importuoti išrašą</strong>. Pasirinkite sąskaitą, įveskite išrašo pabaigos datą ir banko uždarymo likutį, tada prikabinkite originalų UTF-8 CSV failą.",
+      "Atidarykite <strong>Finansai</strong> › <strong>Banko išrašo suderinimas</strong> › <strong>Importuoti išrašą</strong>. Pasirinkite sąskaitą, įveskite išrašo pabaigos datą ir banko uždarymo likutį, tada prikabinkite originalų UTF-8 CSV failą. Taip pat galite atverti sąskaitą skiltyje <strong>Sąskaitos</strong> ir pasirinkti <strong>Banko išrašo suderinimas</strong>. Ta pati sąskaita lieka pasirinkta importuojant ir grįžus atgal.",
       "Naudokite stulpelius <code>reference,date,description,amount</code>, datas formatu <code>YYYY-MM-DD</code>, o sumas rašykite su dešimtainiu tašku. Teigiamos sumos žymi pinigų įplaukas, neigiamos – pinigų išmokas.",
       "Pasirinkite <strong>Peržiūrėti importą</strong> ir patikrinkite negaliojančias, dublikuotas ar prieštaringas eilutes. Ištaisykite klaidas CSV faile ir pakartokite importą. Atidarykite neatitinkančią eilutę ir pasirinkite <strong>Susieti operaciją</strong> – tos pačios sąskaitos įrašą su tokia pačia suma su ženklu.",
       "Pasirinkite <strong>Uždaryti išrašą</strong>, kai visos eilutės ir operacijos iki pabaigos datos susietos ir likučiai sutampa. Norėdami ką nors ištaisyti, naudokite <strong>Atidaryti išrašą iš naujo</strong> naujausiame uždarytame išraše ir nurodykite priežastį. Galite peržiūrėti jo istoriją ir atsisiųsti išsaugotą originalą.",
@@ -137,12 +138,22 @@
       "Norėdami išsiųsti fiksuotą PDF failą el. paštu iš sunumeruoto paruošimo, dokumento išrašymo dieną (UTC) pasirinkite <strong>Siųsti PDF el. paštu</strong>. Pasirinkite komandai bendrą „Mail“ pašto dėžutę ir patikrinkite išsaugotą gavėją, PDF failą bei pranešimą. Pasirinkite <strong>Peržiūrėti el. laišką</strong>, tada – <strong>Siųsti el. laišką</strong>. Jei rezultatas neaiškus, pasirinkite <strong>Tikrinti siuntimo būseną</strong>. Pašto serverio priėmimas fiksuoja perdavimo įrodymą. Grįžkite į paruošimą ir patvirtinkite išrašymą."
     ]
   },
+  "financeClientBalance": {
+    "title": "Patikrinkite kliento likutį",
+    "text": [
+      "Atverkite <strong>Klientai</strong>, pasirinkite klientą ir atverkite <strong>Finansai</strong>.",
+      "<strong>Sąskaitų likutis</strong> rodo dar neapmokėtą išrašytų sąskaitų sumą. <strong>Grynasis likutis</strong> iš jos atima to paties skolininko užregistruotų įmokų ir kreditų likusias nepaskirstytas sumas. Kiekviena valiuta rodoma atskirai. Neigiamas grynasis likutis reiškia kreditą kliento naudai. Jei reikalingi įrašai neprieinami, grynasis likutis nerodomas.",
+      "Jei tas pats skolininkas turi neapmokėtą 120 GBP sąskaitą ir užregistruotą nepaskirstytą 50 GBP įmoką, sąskaitų likutis yra 120 GBP, o grynasis likutis – 70 GBP.",
+      "Pradelstas sumas rasite skiltyje <strong>Sutartiniai mokėjimo terminai</strong>. Jei registruotas sumas galima tik vienu būdu padalyti į ginčijamą ir neginčijamą dalis, neginčijama dalis, kurios mokėjimo terminas praėjo, rodoma kaip pradelsta. Jei galimi keli skirstymo būdai, likučio padalijimas lieka nenustatytas."
+    ]
+  },
   "financePayments": {
     "title": "Taikykite mokėjimus ir sekite ginčijamas sąskaitas faktūras",
     "steps": [
       "Atverkite <strong>Finansai</strong> › <strong>Užregistruoti gavimai ir grąžinimai</strong> ir pasirinkite <strong>Įrašyti gautus pinigus</strong>, jei pinigai jau gauti. Įveskite pirminį skolininką, sumą, valiutą ir datą bei nurodykite pradinį išrašą ar kvitą. Peržiūrėkite įrašą ir patvirtinkite jį.",
       "Atverkite kvitą ir pasirinkite <strong>Paskirstyti sąskaitai faktūrai</strong>. Pasirinkite išrašytą sąskaitą faktūrą ir sumą. Norėdami ištaisyti paskirstymą, pasirinkite <strong>Anuliuoti visą paskirstymą</strong>, o prireikus vėliau atlikite naują paskirstymą. Anksčiau grąžintoms sumoms iš nepaskirstytos sumos įrašyti naudokite <strong>Įrašyti stebimą grąžinimą</strong>.",
       "Skiltyje <strong>Sąskaitos faktūros</strong> atverkite išrašytą sąskaitą faktūrą. Pasirinkite <strong>Įrašyti ginčą</strong> ir nurodykite sumą, datą, priežastį bei šaltinį. Kai ginčas išspręstas, pasirinkite <strong>Išspręsti ginčą</strong> ir įrašykite sprendimo datą, priežastį bei šaltinį.",
+      "Skiltyje <strong>Finansai</strong> › <strong>Užregistruoti gavimai ir grąžinimai</strong> peržiūrėkite laukiančius prašymus užregistruoti gautus pinigus, priskirti įmoką arba kreditą sąskaitai, visiškai atšaukti priskyrimą arba užregistruoti jau atliktą pinigų grąžinimą. Patikrinkite skolininką, sumą ir datą, tada patvirtinkite arba atmeskite prašymą. Jei apskaitos įrašai pasikeitė, prašykite naujos peržiūros.",
       "<strong>Sutartinis grafikas</strong> skiltyje <strong>Finansai</strong> naudoja užregistruotas mokėjimo datas, paskirstymus ir ginčus, kad parodytų, kas mokėtina. Jame rodomos sutartos datos ir sumos."
     ]
   },

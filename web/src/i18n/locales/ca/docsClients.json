@@ -6,6 +6,7 @@
       "La <strong>Demostració amb registres d’exemple</strong> és un recorregut de 547 pantalles amb dades fictícies. Al llibre de caixa de l’equip registreu els diners que ja s’han mogut. Fins i tot un assentament de transferència només registra el moviment als vostres llibres."
     ],
     "items": [
+      "<financeClientBalance>Consulta el saldo d’un client</financeClientBalance>",
       "<financeAccounts>Revisa els comptes i corregeix les transaccions</financeAccounts>",
       "<financeCategories>Categoritzar i etiquetar transaccions</financeCategories>",
       "<financeReceipts>Arxiva i comptabilitza un justificant de despesa</financeReceipts>",
@@ -70,7 +71,7 @@
   "financeBank": {
     "title": "Concilia un extracte bancari",
     "steps": [
-      "Obriu <strong>Finances</strong> › <strong>Conciliació bancària</strong> › <strong>Importa l’extracte</strong>. Trieu el compte, introduïu la data de final de l’extracte i el saldo de tancament del banc, i adjunteu el CSV original en UTF-8.",
+      "Obriu <strong>Finances</strong> › <strong>Conciliació bancària</strong> › <strong>Importa l’extracte</strong>. Trieu el compte, introduïu la data de final de l’extracte i el saldo de tancament del banc, i adjunteu el CSV original en UTF-8. També pots obrir el compte des de <strong>Comptes</strong> i triar <strong>Conciliació bancària</strong>. El mateix compte continua seleccionat durant la importació i quan tornes enrere.",
       "Utilitzeu les columnes <code>reference,date,description,amount</code>, les dates en format <code>YYYY-MM-DD</code> i els imports amb el punt com a separador decimal. Feu servir imports positius per als ingressos i imports negatius per a les despeses.",
       "Trieu <strong>Revisa la importació</strong> i comproveu les files no vàlides, duplicades o en conflicte. Corregiu els errors del CSV i torneu a provar la importació. Obriu una línia sense vincular i trieu <strong>Vincula la transacció</strong> per a un assentament del mateix compte amb el mateix import i el mateix signe.",
       "Trieu <strong>Tanca l’extracte</strong> quan totes les línies i transaccions fins a la data final estiguin vinculades i els saldos coincideixin. Per fer una correcció, utilitzeu <strong>Reobre l’extracte</strong> a l’últim extracte tancat i introduïu-ne el motiu. Podeu revisar-ne l’historial i descarregar l’original conservat.",
@@ -137,12 +138,22 @@
       "Per enviar per correu electrònic el PDF definitiu de la preparació numerada, trieu <strong>Enviar el PDF per correu electrònic</strong> en la data d’emissió del document (UTC). Seleccioneu una bústia de Mail compartida amb l’equip i comproveu el destinatari desat, el PDF i el missatge. Trieu <strong>Revisar el correu electrònic</strong> i després <strong>Enviar el correu electrònic</strong>. Si el resultat no és clar, trieu <strong>Comprovar l’estat de l’enviament</strong>. L’acceptació del servidor de correu registra l’evidència de la transmissió. Torneu a la preparació per confirmar l’emissió."
     ]
   },
+  "financeClientBalance": {
+    "title": "Consulta el saldo d’un client",
+    "text": [
+      "Obre <strong>Clients</strong>, selecciona el client i obre <strong>Finances</strong>.",
+      "El <strong>Saldo de factures</strong> mostra l’import pendent de les factures emeses. El <strong>Saldo net</strong> en resta els imports disponibles dels cobraments i crèdits pendents d’aplicar del mateix deutor. Cada moneda es mostra per separat. Un saldo net negatiu és un saldo a favor del client. Si falten els registres necessaris, el saldo net no està disponible.",
+      "Amb una factura oberta de 120 GBP i un cobrament registrat de 50 GBP pendent d’aplicar del mateix deutor, el saldo de factures és de 120 GBP i el saldo net és de 70 GBP.",
+      "Consulta els imports vençuts a <strong>Venciments contractuals</strong>. Si els imports registrats només permeten una distribució entre la part disputada i la no disputada, la part no disputada que ha passat del venciment figura com a vençuda. Si hi ha més d’una distribució possible, la del saldo pendent queda sense resoldre."
+    ]
+  },
   "financePayments": {
     "title": "Aplicar cobraments i fer seguiment de factures en disputa",
     "steps": [
       "A <strong>Finances</strong> › <strong>Cobraments i reemborsaments registrats</strong>, trieu <strong>Registrar diners rebuts</strong> per als diners que ja s’han cobrat. Introduïu el deutor original, l’import, la moneda i la data, i identifiqueu l’extracte o el rebut original. Reviseu el registre i confirmeu-lo.",
       "Obriu el rebut i trieu <strong>Assignar a una factura</strong>. Seleccioneu la factura emesa i l’import. Per corregir una assignació, trieu <strong>Revertir l’assignació completa</strong> i, si cal, feu una nova assignació. Utilitzeu <strong>Registrar un reemborsament observat</strong> per als diners retornats anteriorment, a partir de l’import no aplicat.",
       "Obriu una factura emesa a <strong>Factures</strong>. Trieu <strong>Registrar disputa</strong> i indiqueu l’import, la data, el motiu i la font. Quan la disputa estigui resolta, trieu <strong>Resoldre disputa</strong> i registreu la data, el motiu i la font de la resolució.",
+      "A <strong>Finances</strong> › <strong>Cobraments i reemborsaments registrats</strong>, revisa les sol·licituds pendents per registrar diners rebuts, aplicar un pagament o un crèdit a una factura, revertir una imputació completa o registrar un reemborsament ja fet. Comprova el deutor, l’import i la data i confirma o rebutja la sol·licitud. Si el llibre comptable ha canviat, demana una nova revisió.",
       "El <strong>Calendari contractual</strong> de <strong>Finances</strong> utilitza les dates de venciment registrades, les assignacions i les disputes per mostrar què és pendent de pagament. Mostra les dates i els imports acordats."
     ]
   },

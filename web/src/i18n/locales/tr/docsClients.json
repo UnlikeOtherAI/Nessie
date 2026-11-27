@@ -6,6 +6,7 @@
       "<strong>Örnek kayıtlarla demo</strong>, kurgusal verilerle hazırlanmış 547 ekranlık bir turdur. Ekip kasa defterinde, zaten hareket etmiş parayı kaydedersiniz. Bir transfer kaydı bile yalnızca hareketi kendi defterlerinize işler."
     ],
     "items": [
+      "<financeClientBalance>Müşteri bakiyesini kontrol edin</financeClientBalance>",
       "<financeAccounts>Hesapları gözden geçirin ve işlemleri düzeltin</financeAccounts>",
       "<financeCategories>İşlemleri kategorilere ayırma ve etiketleme</financeCategories>",
       "<financeReceipts>Bir gider makbuzunu dosyalayın ve kaydedin</financeReceipts>",
@@ -70,7 +71,7 @@
   "financeBank": {
     "title": "Bir banka ekstresinin mutabakatını yapın",
     "steps": [
-      "<strong>Finans</strong> › <strong>Banka mutabakatı</strong> › <strong>Ekstre içe aktar</strong> bölümünü açın. Hesabı seçin, ekstrenin bitiş tarihini ve bankanın kapanış bakiyesini girin, ardından özgün UTF-8 CSV dosyasını ekleyin.",
+      "<strong>Finans</strong> › <strong>Banka mutabakatı</strong> › <strong>Ekstre içe aktar</strong> bölümünü açın. Hesabı seçin, ekstrenin bitiş tarihini ve bankanın kapanış bakiyesini girin, ardından özgün UTF-8 CSV dosyasını ekleyin. Hesabı <strong>Hesaplar</strong> bölümünde açıp <strong>Banka mutabakatı</strong> seçeneğini de kullanabilirsiniz. İçe aktarma sırasında ve geri döndüğünüzde aynı hesap seçili kalır.",
       "<code>reference,date,description,amount</code> sütunlarını kullanın, tarihleri <code>YYYY-MM-DD</code> biçiminde yazın ve tutarları ondalık nokta ile girin. Giren para için pozitif, çıkan para için negatif tutarlar kullanın.",
       "<strong>İçe aktarımı gözden geçir</strong> seçeneğini seçin ve geçersiz, yinelenen veya çakışan satırları kontrol edin. CSV dosyasındaki hataları düzeltin ve içe aktarmayı yeniden deneyin. Eşleşmeyen bir satırı açın ve aynı hesaptaki, aynı işaretli tutara sahip bir kayıt için <strong>İşlemi eşleştir</strong> seçeneğini seçin.",
       "Bitiş tarihine kadar tüm satırlar ve işlemler eşleşip bakiyeler uyuştuğunda <strong>Ekstreyi kapat</strong> seçeneğini seçin. Düzeltme yapmak için en son kapatılmış ekstrede <strong>Ekstreyi yeniden aç</strong> seçeneğini kullanın ve bir neden girin. Geçmişini inceleyebilir ve saklanan özgün dosyayı indirebilirsiniz.",
@@ -137,12 +138,22 @@
       "Numaralandırılmış hazırlıktan sabitlenmiş PDF’i e-postayla göndermek için, belgenin düzenleme tarihinde (UTC) <strong>PDF’i e-postayla gönder</strong> seçeneğini seçin. Ekiple paylaşılan bir Mail posta kutusu seçin ve kayıtlı alıcıyı, PDF’i ve iletiyi kontrol edin. <strong>E-postayı gözden geçir</strong> seçeneğini, ardından <strong>E-postayı gönder</strong> seçeneğini seçin. Sonuç belirsizse <strong>Gönderim durumunu denetle</strong> seçeneğini seçin. Mail sunucusunun iletiyi kabul etmesi, iletim kanıtını kaydeder. Faturanın düzenlendiğini onaylamak için hazırlık ekranına dönün."
     ]
   },
+  "financeClientBalance": {
+    "title": "Müşteri bakiyesini kontrol edin",
+    "text": [
+      "<strong>Müşteriler</strong> bölümünü açın, müşteriyi seçin, ardından <strong>Finans</strong> bölümünü açın.",
+      "<strong>Fatura bakiyesi</strong>, düzenlenmiş faturalarda ödenmesi gereken kalan tutarı gösterir. <strong>Net bakiye</strong>, aynı borçlu için kayıtlı tahsilat ve alacaklardan kullanılabilir durumda olan, henüz mahsup edilmemiş tutarları düşer. Her para birimi ayrı gösterilir. Negatif net bakiye, müşteri lehine bir alacak olduğunu gösterir. Gerekli kayıtlar yoksa net bakiye gösterilmez.",
+      "Aynı borçlu için 120 GBP tutarında açık bir fatura ve 50 GBP tutarında kayıtlı, henüz mahsup edilmemiş bir tahsilat varsa fatura bakiyesi 120 GBP, net bakiye 70 GBP olur.",
+      "Vadesi geçen tutarları <strong>Sözleşmeye bağlı vadeler</strong> bölümünde görebilirsiniz. Kayıtlı tutarlar itirazlı ve itirazsız kısımlar arasında yalnızca tek bir ayrıma izin veriyorsa vadesi geçmiş itirazsız tutar gecikmiş olarak görünür. Birden fazla ayrım mümkünse kalan bakiyenin dağılımı belirsiz kalır."
+    ]
+  },
   "financePayments": {
     "title": "Ödemeleri uygulama ve itirazlı faturaları izleme",
     "steps": [
       "<strong>Finans</strong> › <strong>Kaydedilen tahsilatlar ve iadeler</strong> bölümünde, zaten alınmış para için <strong>Alınan parayı kaydet</strong> seçeneğini seçin. Özgün borçluyu, tutarı, para birimini ve tarihi girin, ardından özgün ekstreyi veya makbuzu belirtin. Kaydı gözden geçirip onaylayın.",
       "Makbuzu açın ve <strong>Faturaya tahsis et</strong> seçeneğini seçin. Düzenlenmiş faturayı ve tutarı seçin. Bir tahsisi düzeltmek için <strong>Tüm tahsisi ters kayıtla iptal et</strong> seçeneğini seçin, gerekirse ardından yeni bir tahsis yapın. Uygulanmamış tutardan önce iade edilmiş para için <strong>Gözlemlenen iadeyi kaydet</strong> seçeneğini kullanın.",
       "<strong>Faturalar</strong> bölümünde düzenlenmiş bir faturayı açın. <strong>İtirazı kaydet</strong> seçeneğini seçin ve tutarı, tarihi, nedeni ve kaynağı girin. İtiraz sonuçlandığında <strong>İtirazı sonuçlandır</strong> seçeneğini seçin ve sonuçlanma tarihini, nedenini ve kaynağını kaydedin.",
+      "<strong>Finans</strong> › <strong>Kaydedilen tahsilatlar ve iadeler</strong> bölümünde alınan parayı kaydetme, faturaya ödeme veya alacak uygulama, mahsup işlemini tamamen geri alma ya da yapılmış bir iadeyi kaydetme yönündeki bekleyen talepleri inceleyin. Borçluyu, tutarı ve tarihi kontrol edin, ardından talebi onaylayın veya reddedin. Defter kayıtları değiştiyse yeni bir inceleme isteyin.",
       "<strong>Finans</strong> bölümündeki <strong>Sözleşme takvimi</strong>, neyin ödenmesi gerektiğini göstermek için kaydedilmiş vade tarihlerini, tahsisleri ve itirazları kullanır. Kararlaştırılmış tarihleri ve tutarları gösterir."
     ]
   },
