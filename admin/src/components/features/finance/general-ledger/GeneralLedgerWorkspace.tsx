@@ -5,15 +5,18 @@ import { GeneralLedgerSourceKindSchema, type GeneralLedgerSourceKind } from '@ne
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { generalLedgerError, generalLedgerPath, useGeneralLedger, useGeneralLedgerCounterparts, useGeneralLedgerHistory,
   useGeneralLedgerJournal, useGeneralLedgerSources } from '../../../../facades/finance-general-ledger'
+import { ledgerJournalFacts, ledgerLines, ledgerSourceFacts, ledgerSourceFilter, ledgerSourceTable } from '../../../../facades/finance-ledger-presentation'
+import { FinanceDataTable } from '../FinanceDataTable'
+import { LedgerSourceReferences } from './LedgerSourceReferences'
+import { FinanceFacts } from '../FinanceCatalogue'
 import { DataTable } from '../../../shared/DataTable'
-import { FormField } from '../../../shared/FormField'
-import { Select } from '../../../shared/FormControls'
+import { FinanceFieldControl } from '../FinanceFieldControl'
 import { PageBody } from '../../../shared/PageBody'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { Icon } from '../../../primitives/icons'
 import { TabBar } from '../../../primitives/TabBar'
 import { LedgerAccountForm, LedgerDrafts, LedgerJournalForm, LedgerPeriodForm, LedgerSetupForm,
-  type SourceRow, type Workspace } from './LedgerForms'
+  type Workspace } from './LedgerForms'
 import { LedgerProposals } from './LedgerProposals'
 
 const secondary = 'admin-button admin-button-secondary'
@@ -120,17 +123,9 @@ function LedgerSources({ workspace, canUse, selection, onChange }: ActiveWorkspa
   const canMatch = kind === 'cash_entry' || kind === 'native_settlement' || kind === 'native_refund'
   const counterparts = useGeneralLedgerCounterparts(canMatch ? chosen?.ref : undefined)
   const canPostSources = workspace.canWrite && workspace.accounts.length >= 2
-  const isReviewable = (row: SourceRow) => Boolean(!row.journalId && canPostSources
-    && row.postingAmount && /[1-9]/.test(row.postingAmount)
-    && row.date >= workspace.book.opensOn)
-  const status = (row: SourceRow) => {
-    if (row.journalId) return row.postedBySequence ? 'posted' : 'postedLater'
-    if (row.date < workspace.book.opensOn) return 'beforeOpening'
-    if (!row.postingAmount) return 'unmapped'
-    if (workspace.book.closedThrough && row.date <= workspace.book.closedThrough) return 'closedSource'
-    return 'unposted'
-  }
-  if (chosen && isReviewable(chosen)) {
+  const inventory = ledgerSourceTable(sources.data?.rows ?? [], workspace.book, canPostSources, t)
+  const chosenAction = inventory.model.rows.find(row => row.id === selected)?.openLabel
+  if (chosen && !chosen.journalId && chosenAction) {
     return <div className="grid gap-4">
       <button type="button" className={secondary + ' justify-self-start'} onClick={() => onChange({ selected: null })}>
         {t('ledger.backToSources')}
@@ -150,31 +145,25 @@ function LedgerSources({ workspace, canUse, selection, onChange }: ActiveWorkspa
     <p>{t('ledger.sourceHelp')}</p>
     {from && until && <p>{from} – {until}</p>}
     {pin && <p>{t('ledger.sourceReportPin', { sequence: pin })}</p>}
-    {sources.data?.rows.some(row => !row.journalId && row.postingAmount === null) && <button type="button"
+    {inventory.settings && <button type="button"
       className={secondary + ' justify-self-start'} onClick={() => {
         if (sources.canUse()) void open('/finance/live/cash/preferences')
       }}>{t('reporting.settings')}</button>}
-    <FormField label={t('ledger.sourceType')}><Select value={kind} onChange={event => {
-      onChange({ kind: GeneralLedgerSourceKindSchema.parse(event.target.value), after: null, selected: null })
-    }}>
-      {GeneralLedgerSourceKindSchema.options.map(value => <option key={value} value={value}>{t('ledger.' + value)}</option>)}
-    </Select></FormField>
+    <FinanceFieldControl field={ledgerSourceFilter(kind, t)} change={(_, value) => {
+      onChange({ kind: GeneralLedgerSourceKindSchema.parse(value), after: null, selected: null })
+    }} />
     {sources.data ? <>
-      <DataTable label={t('ledger.sources')} rows={sources.data.rows} rowKey={row => row.ref.id} stackBelowSm expandable={false}
-        empty={t('ledger.noSources')} canOpenRow={row => Boolean(row.journalId) || isReviewable(row)}
-        rowActionLabel={row => t(row.journalId ? 'ledger.viewJournal' : 'ledger.reviewSource')}
-        onRowClick={row => {
+      <FinanceDataTable model={inventory.model} expandable={false}
+        canOpen={id => Boolean(inventory.model.rows.find(row => row.id === id)?.openLabel)}
+        onOpen={id => {
           if (!sources.canUse()) return
+          const row = sources.data?.rows.find(item => item.ref.id === id)
+          if (!row) return
           if (row.journalId) {
             const snapshot = pin && row.postedBySequence ? '?' + new URLSearchParams({ throughSequence: pin }) : ''
             void open(journalPath(row.journalId) + snapshot)
-          } else onChange({ selected: row.ref.id })
-        }} columns={[
-          { key: 'source', header: t('ledger.source'), render: row => <bdi className="break-words">{row.label}</bdi> },
-          { key: 'date', header: t('ledger.effectiveDate'), render: row => row.date },
-          { key: 'amount', header: t('cash.amount'), align: 'right', render: row => row.amount + ' ' + row.currency },
-          { key: 'status', header: t('ledger.status'), render: row => t('ledger.' + status(row)) },
-        ]} />
+          } else onChange({ selected: id })
+        }} />
       <div className="flex flex-wrap gap-2">
         {after && <button type="button" className={secondary}
           onClick={() => onChange({ after: null })}>{t('ledger.firstPage')}</button>}
@@ -196,28 +185,13 @@ function LedgerJournal({ id, workspace, canUse, reverse, showReverse }: ActiveWo
   const query = useGeneralLedgerJournal(id, throughSequence)
   if (!query.data) return <ReadStatus error={query.error} retry={query.refetch} />
   const { journal, currency } = query.data
+  const facts = ledgerJournalFacts(journal, i18n.language, t)
   const related = journal.reversesId ?? journal.reversedById
   return <div className="grid gap-4">
-    <h2 className="break-words">{journal.memo}</h2>
-    <dl className="grid gap-2 sm:grid-cols-2">
-      <div><dt>{t('ledger.effectiveDate')}</dt><dd>{journal.date}</dd></div>
-      <div><dt>{t('ledger.recorded')}</dt><dd>{new Date(journal.recordedAt).toLocaleString(i18n.language)}</dd></div>
-      <div><dt>{t('ledger.actor')}</dt><dd className="break-all">{journal.actorId}</dd></div>
-      <div><dt>{t('ledger.sequence')}</dt><dd>{journal.sequence}</dd></div>
-      {journal.priorPeriodSource && <>
-        <div><dt>{t('ledger.sourceDate')}</dt><dd>{journal.priorPeriodSource.sourceDate}</dd></div>
-        <div><dt>{t('ledger.priorPeriodReason')}</dt><dd>{journal.priorPeriodSource.reason}</dd></div>
-      </>}
-    </dl>
-    <DataTable label={t('ledger.viewJournal')} rows={journal.lines} rowKey={row => String(row.position)}
-      stackBelowSm expandable={false} columns={[
-      { key: 'account', header: t('ledger.account'), render: row => row.account.code + ' ' + row.account.name },
-      { key: 'side', header: t('ledger.side'), render: row => t('ledger.' + row.side) },
-      { key: 'amount', header: t('ledger.amount', { currency }), align: 'right', render: row => row.amount },
-    ]} />
-    {journal.sources.length > 0 && <ul aria-label={t('ledger.source')}>
-      {journal.sources.map(ref => <li key={ref.kind + ref.id} className="break-all">{t('ledger.' + ref.kind)} · {ref.id}</li>)}
-    </ul>}
+    <h2 className="break-words">{facts.title}</h2>
+    <FinanceFacts group={facts} />
+    <FinanceDataTable model={ledgerLines(journal.lines, currency, t)} expandable={false} />
+    {journal.sources.length > 0 && <LedgerSourceReferences group={ledgerSourceFacts(journal.sources, t)} />}
     {related && <button type="button" className={secondary + ' justify-self-start'} onClick={() => {
       const search = ledgerHistoryParams(params).toString()
       if (query.canUse()) void open(journalPath(related) + (search ? '?' + search : ''))
