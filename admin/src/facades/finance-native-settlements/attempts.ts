@@ -17,7 +17,8 @@ export const SettlementJournalEntrySchema = z.object({ attempt: SettlementAttemp
   state: z.enum(['pending', 'refused', 'committed']), receipt: FinanceNativeReceiptSchema.nullable() }).strict()
 export type SettlementJournalEntry = z.infer<typeof SettlementJournalEntrySchema>
 export const SettlementJournalSchema = z.array(SettlementJournalEntrySchema).max(1000)
-export type SettlementFailure = 'invalid' | 'conflict' | 'source' | 'authority' | 'historical' | 'unavailable'
+export type SettlementFailure = 'invalid' | 'conflict' | 'capacity' | 'source' | 'authority' | 'historical'
+  | 'unavailable'
 /** Only transport-confirmed pre-commit refusals may use this class. Timeouts/disclosure loss stay unknown. */
 export class SettlementRefusal extends Error {
   constructor(readonly reason: SettlementFailure) { super(reason); this.name = 'SettlementRefusal' }

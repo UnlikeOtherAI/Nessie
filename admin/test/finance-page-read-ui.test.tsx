@@ -68,6 +68,21 @@ const mountFinanceReaders = () => {
     descriptors.set(name, Object.getOwnPropertyDescriptor(globalThis, name))
     Object.defineProperty(globalThis, name, { configurable: true, writable: true, value })
   }
+  const renewals = new Set<() => void>()
+  const expiries = new Map<number, () => void>()
+  const realTimeout = window.setTimeout.bind(window)
+  let timers = 0
+  const holdRenewal = (callback: () => void) => { renewals.add(callback); return ++timers }
+  window.setInterval = holdRenewal as typeof window.setInterval
+  window.clearInterval = () => {}
+  // Lease-length timers are held for the test to fire; shorter ones keep their ordinary schedule.
+  window.setTimeout = ((callback: () => void, delay = 0) => {
+    if (delay < 1_000) return realTimeout(callback, delay)
+    expiries.set(++timers + 1_000_000, callback)
+    return timers + 1_000_000
+  }) as typeof window.setTimeout
+  const realClear = window.clearTimeout.bind(window)
+  window.clearTimeout = ((id: number) => { if (!expiries.delete(id)) realClear(id) }) as typeof window.clearTimeout
   const layer = window.document.getElementById('finance-layer')!
   const getLayer = () => layer
   const root = createRoot(window.document.getElementById('root')!)
@@ -113,6 +128,9 @@ const mountFinanceReaders = () => {
   })
   return {
     current, requests, render, flush, waitFor, visibilityChange,
+    renew: () => act(async () => { for (const callback of renewals) callback() }),
+    expire: () => act(async () => { for (const callback of [...expiries.values()]) callback() }),
+    refuseNext: () => { denied = true },
     cover: () => act(async () => { layer.hidden = true }),
     deny: () => act(async () => { denied = true; window.dispatchEvent(new window.Event('focus')) }),
     close: async () => {
@@ -181,6 +199,74 @@ test('held Finance reads retire when a team, access, layer or visibility changes
       }
       if (boundary === 'denied') await ui.waitFor(() => Boolean(ui.current.get('sidebar')?.isError))
       if (boundary === 'revoked') assert.equal(ui.requests.length, 2)
+    } finally { await ui.close() }
+  }
+})
+
+const accept = async (ui: ReturnType<typeof mountFinanceReaders>, index: number, value: string) => {
+  await act(async () => { ui.requests[index]?.finish(value) })
+  await ui.waitFor(() => ui.current.get('sidebar')?.data === value)
+}
+
+test('a periodic renewal keeps the accepted read and its actions until the replacement arrives', async t => {
+  let now = Date.now()
+  t.mock.method(Date, 'now', () => now)
+  const ui = mountFinanceReaders()
+  try {
+    await ui.render(false)
+    await ui.waitFor(() => ui.requests.length === 1)
+    await accept(ui, 0, 'granted')
+    const shown = ui.current.get('sidebar')!
+    now += 25_000
+    await ui.renew()
+    await ui.waitFor(() => ui.requests.length === 2)
+    assert.equal(ui.current.get('sidebar')?.data, 'granted')
+    assert.equal(ui.current.get('sidebar')?.isLoading, false)
+    assert.ok(shown.canUse())
+    await accept(ui, 1, 'renewed')
+    assert.ok(ui.current.get('sidebar')?.canUse())
+  } finally { await ui.close() }
+})
+
+test('a renewal still pending when the lease ends removes the read without another event', async t => {
+  let now = Date.now()
+  t.mock.method(Date, 'now', () => now)
+  const ui = mountFinanceReaders()
+  try {
+    await ui.render(false)
+    await ui.waitFor(() => ui.requests.length === 1)
+    await accept(ui, 0, 'granted')
+    const shown = ui.current.get('sidebar')!
+    now += 25_000
+    await ui.renew()
+    await ui.waitFor(() => ui.requests.length === 2)
+    now += 5_000
+    assert.equal(shown.canUse(), false)
+    await ui.expire()
+    assert.equal(ui.current.get('sidebar')?.data, undefined)
+    await accept(ui, 1, 'renewed')
+  } finally { await ui.close() }
+})
+
+test('a refused, hidden or explicitly refreshed renewal retires the accepted read at once', async t => {
+  let now = Date.now()
+  t.mock.method(Date, 'now', () => now)
+  for (const boundary of ['refused', 'hidden', 'refresh'] as const) {
+    const ui = mountFinanceReaders()
+    try {
+      await ui.render(false)
+      await ui.waitFor(() => ui.requests.length === 1)
+      await accept(ui, 0, 'granted')
+      const shown = ui.current.get('sidebar')!
+      now += 25_000
+      if (boundary === 'refused') ui.refuseNext()
+      await ui.renew()
+      if (boundary === 'hidden') await ui.visibilityChange('hidden')
+      if (boundary === 'refresh') await act(async () => { ui.current.get('sidebar')?.refetch() })
+      if (boundary === 'refused') await ui.waitFor(() => Boolean(ui.current.get('sidebar')?.isError))
+      assert.equal(ui.current.get('sidebar')?.data, undefined, boundary)
+      if (boundary !== 'refused') assert.equal(shown.canUse(), false, boundary)
+      assert.equal(ui.current.get('sidebar')?.canUse(), false, boundary)
     } finally { await ui.close() }
   }
 })

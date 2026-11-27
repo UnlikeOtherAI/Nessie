@@ -36,7 +36,11 @@ export const mountNativeAction = async (effects = true) => {
   let held: Promise<void> | null = null; let release: () => void = () => undefined
   const gateway: FinanceNativeActionGateway = {
     load: async () => { if (sourceDenied) throw new Error('source denied'); return structuredClone(data.invoice) },
-    review: async input => { review = makeNativeActionReview(data.invoice, input); return structuredClone(review) },
+    review: async input => {
+      review = makeNativeActionReview(data.invoice, input)
+      if (held) await held
+      return structuredClone(review)
+    },
     recover: async query => {
       const receipt = receipts.get(query.key) ?? null
       if (held) await held
