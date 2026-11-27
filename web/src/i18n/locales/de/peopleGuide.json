@@ -42,6 +42,7 @@
         "Wählen Sie die Person aus oder drücken Sie <strong>Einladung senden</strong>. Wer schon in Ihrer Organisation ist, tritt dem Team sofort bei. Wer neu ist, erhält eine E-Mail mit einem Link zum Beitritt."
       ],
       "after": [
+        "Öffne die Teamauswahl, um eine Einladung anzunehmen oder abzulehnen.",
         "Eine Einladung bleibt unter <strong>Ausstehende Einladungen</strong>, bis sie angenommen wird. Öffnen Sie sie dort, um <strong>Erneut senden</strong> oder <strong>Einladung abbrechen</strong> zu drücken.",
         "Eine neue Person braucht einen bezahlten Platz. Siehe <billing>Plätze und Einladungen</billing>."
       ]

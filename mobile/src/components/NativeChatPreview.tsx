@@ -28,10 +28,32 @@ const chatModule = (__DEV__ || process.env.EXPO_PUBLIC_RELEASE_CHANNEL === 'dire
   && APP_VARIANT.id === 'nessie' && process.env.EXPO_PUBLIC_NATIVE_CHAT_PREVIEW === '1' ? getChatModule() : null
 export const chatApiOrigin = nativeChatApiOrigin(ADMIN_URL, process.env.EXPO_PUBLIC_CHAT_API_ORIGIN)
 export const chatPreviewEnabled = Boolean(chatModule && chatApiOrigin)
-const presentsSheet = (path: string) => path === '/account-menu' || path === '/channels/new' || path.startsWith('/compose/')
+const presentsCreation = (path: string) => path === '/channels/new' || path === '/compose/channel' || path === '/compose/project'
+const presentsSheet = (path: string) => path === '/account-menu' || presentsCreation(path)
 const Screen = chatModule ? getChatScreen() : null
+const hasCreationPresenter = Boolean(chatModule?.presentCreation && chatModule.addListener)
+
+function NativeCreationPresentation({ owner, palette }: { owner: string; palette: Record<string, string> }) {
+  useEffect(() => { chatModule?.presentCreation?.(owner, palette) }, [owner, palette])
+  return null
+}
+
 // Keep the credential out of view props, navigation state, logs and persistent storage.
-export function useNativeChatPreview(runScript: (script: string) => void, locale: NativeLocale) {
+export function useNativeChatPreview(
+  runScript: (script: string) => void, locale: NativeLocale, refreshStatusInk: () => void,
+) {
+  const sendAction = useCallback((event: NativeChatAction) => {
+    runScript(`window.dispatchEvent(new CustomEvent('nessie:native-chat-navigation',{detail:${JSON.stringify(event)}}))`)
+  }, [runScript])
+  useEffect(() => {
+    if (!hasCreationPresenter) return
+    const subscription = chatModule?.addListener?.('onCreation', sendAction)
+    return () => subscription?.remove()
+  }, [sendAction])
+  useEffect(() => {
+    const subscription = chatModule?.addListener?.('onStatusInk', refreshStatusInk)
+    return () => subscription?.remove()
+  }, [refreshStatusInk])
   useEffect(() => {
     if (chatPreviewEnabled) {
       type Preferences = { setPreferencesAsync(v: object): Promise<void> }
@@ -39,10 +61,11 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
       void preferences?.setPreferencesAsync({ showFloatingActionButton: false }).catch(() => undefined)
     }
   }, [])
-  const [screens, setScreens] = useState<Admission[]>([])
+  const [admissions, setScreens] = useState<Admission[]>([])
   const [destination, setDestination] = useState<Destination | null>(null)
   const [columns, setColumns] = useState<Column[]>([])
   const [webMenuOpen, setWebMenuOpen] = useState(false)
+  const [creationOwner, setCreationOwner] = useState<string | null>(null)
   // The outgoing native scene remains mounted while the next menu obtains its command owner.
   const drawnScope = useRef<string | undefined>(undefined)
   const unavailableMenus = useRef(new Set<string>())
@@ -61,6 +84,7 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
     revisions.current.clear()
     drawnScope.current = undefined
     unavailableMenus.current.clear()
+    setCreationOwner(null)
     chatModule?.retire(''); setScreens([]); setColumns([]); setDestination(null); setWebMenuOpen(false)
   }, [])
   const receiveColumn = (raw: unknown, source: string) => {
@@ -129,18 +153,53 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
     } else if (chatApiOrigin && data.apiOrigin === chatApiOrigin) {
       const grant = nativeChatGrant(data)
       if (!grant) return
-      if (!presentsSheet(data.path)) drawnScope.current = data.generation
+      if (data.path !== '/channels-home' && !presentsSheet(data.path)) drawnScope.current = data.generation
       chatModule.admit(grant, chatApiOrigin)
       const screen = { owner: data.owner, path: data.path, routeKey: data.routeKey, generation: data.generation }
       setScreens(prev => [...prev.filter(item => item.owner !== data.owner), screen])
     }
   }
+  const home = admissions.find(item => item.path === '/channels-home' && item.generation === destination?.generation)
+  const screens = admissions.filter(item => item.path !== '/channels-home')
+  const sheets = screens.filter(item => presentsSheet(item.path))
+  const nativeSheetOpen = sheets.length > 0
+  const overlayOpen = webMenuOpen || nativeSheetOpen
+  const homeShowing = Boolean(home && destination?.kind === 'menu' && destination.address === '/channels'
+    && !webMenuOpen)
+  const nativeChannelsRoot = Boolean(home && creationOwner === home.owner)
   const active = destination ? destination.kind === 'chat' : screens.some(screen => !presentsSheet(screen.path))
   const menu = destination?.kind === 'menu' ? columns.find(column => column.kind === 'menu'
       && column.generation === destination.generation && column.routeKey === destination.key) : undefined
   const preparingMenu = destination?.kind === 'menu' && drawnScope.current === destination.generation
     && !unavailableMenus.current.has(destination.key)
   const coversWeb = !webMenuOpen && (active || Boolean(menu) || preparingMenu)
+  const renderSheets = (theme: NativeShellPresentation) => {
+    if (!Screen) return null
+    const palette = nativeChatPalette(theme, 0, locale)
+    // Keep sheet owners mounted across content changes, so their dismissal can
+    // reach the web handler even when a transient menu or the native home shows.
+    return sheets.map(({ owner, path }) => hasCreationPresenter && presentsCreation(path)
+      ? <NativeCreationPresentation key={owner} owner={owner} palette={palette} />
+      : <Screen key={owner} owner={owner} palette={palette} style={styles.account} onAction={({ nativeEvent }) => {
+        if (nativeEvent.owner === owner) sendAction(nativeEvent)
+      }} />)
+  }
+  const renderHome = (theme: NativeShellPresentation, bottom: number, creationClearance: number) => {
+    if (!Screen || !home) return null
+    return <Screen key={home.owner} owner={home.owner}
+      palette={{ ...nativeChatPalette(theme, bottom, locale), creationClearance: String(creationClearance) }}
+      style={StyleSheet.absoluteFill} onAction={({ nativeEvent }) => {
+        if (nativeEvent.owner !== home.owner) return
+        if (nativeEvent.id === 'team-picker') runScript('window.__nessieToggleTeamMenu?.(16)')
+        else if (nativeEvent.id === 'create' && ['project', 'channel', 'message'].includes(nativeEvent.value)) {
+          runScript(`window.__nessieCreateFromPhoneMenu?.(${JSON.stringify(nativeEvent.value)})`)
+        } else if (nativeEvent.id === 'creation-available') {
+          if (nativeEvent.value === 'true') setCreationOwner(home.owner)
+          else setCreationOwner(current => current === home.owner ? null : current)
+        } else if (nativeEvent.id === 'status-ink') refreshStatusInk()
+        else sendAction(nativeEvent)
+      }} />
+  }
   const render = (bottom: number, theme: NativeShellPresentation, stackLayer: boolean, header: number) => {
     if (!Screen) return null
     const palette = nativeChatPalette(theme, bottom, locale)
@@ -157,7 +216,7 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
         const name = 'nessie:' + column.kind + (nativeEvent.id === 'presented' ? '-presented' : '-command')
         runScript(`window.dispatchEvent(new CustomEvent('${name}',{detail:${JSON.stringify(detail)}}))`)
       } else if (screens.some(screen => screen.owner === nativeEvent.owner)) {
-        runScript(`window.dispatchEvent(new CustomEvent('nessie:native-chat-navigation',{detail:${JSON.stringify(nativeEvent)}}))`)
+        sendAction(nativeEvent)
       }
     }
     if (stackLayer && destination) {
@@ -168,9 +227,6 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
           pointerEvents={coversWeb ? 'auto' : 'none'} accessibilityElementsHidden={!coversWeb} importantForAccessibility={coversWeb ? 'auto' : 'no-hide-descendants'}
           style={[StyleSheet.absoluteFill, !coversWeb && styles.covered]}
           onAction={send} />
-        {screens.filter(item => presentsSheet(item.path)).map(({ owner }) => (
-          <Screen key={owner} owner={owner} palette={palette} style={styles.account} onAction={send} />
-        ))}
       </>
     }
     if (stackLayer) return null
@@ -180,32 +236,37 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
           {...(column.kind === 'panel' ? { panel: column.json } : { column: column.json })}
           palette={palette} style={{ position: 'absolute', ...column.bounds }} onAction={send} />
       ))}
-      {!destination && screens.map(({ owner, path }) => (
+      {!destination && screens.filter(item => !presentsSheet(item.path)).map(({ owner }) => (
         <Screen key={owner} owner={owner} palette={palette}
           accessibilityElementsHidden={webMenuOpen} pointerEvents={webMenuOpen ? 'none' : 'auto'}
-          style={[presentsSheet(path) ? styles.account : StyleSheet.absoluteFill, webMenuOpen && styles.covered]}
+          style={[StyleSheet.absoluteFill, webMenuOpen && styles.covered]}
           onAction={send} />
       ))}
     </>
   }
   // Keep the frame geometry stable while a web popover covers chat. A WebView
   // resize dismisses the section switcher, including the tap that just opened it.
-  return { receiveColumn, documentReady, active, stableFrame: Boolean(destination), coversWeb,
+  return { receiveColumn, documentReady, active, homeShowing, nativeChannelsRoot, nativeSheetOpen,
+    overlayOpen, renderHome, renderSheets,
+    stableFrame: Boolean(destination), coversWeb,
     receive, render, retire, setWebMenuOpen }
 }
 /** The colours, pictures and language every native chat surface draws with. */
 export const nativeChatPalette = (theme: NativeShellPresentation, bottom: number, locale: NativeLocale) => {
   const list = theme.listSurface ?? theme.chromeSurface
-  // Before any page has posted its list colours, keep the fallback ink readable on the list.
+  const content = theme.chatColors
+  const surface = content?.surface || theme.background
+  const text = nativeReadableForeground(surface, content?.text || theme.phoneText, theme.phoneHeaderText)
+  const ink = nativeReadableForeground(list, theme.listText || theme.phoneText, theme.phoneHeaderText)
   return {
-    surface: theme.background,
-    text: nativeReadableForeground(theme.background, theme.phoneText, theme.phoneHeaderText),
-    textMuted: nativeReadableForeground(theme.background, theme.phoneTextMuted, theme.inactive),
-    link: theme.strongAccent, ...theme.chatColors,
-    list, ink: theme.listText ?? nativeReadableForeground(list, theme.phoneText, theme.phoneHeaderText),
-    muted: theme.listTextMuted ?? nativeReadableForeground(list, theme.phoneTextMuted, theme.inactive),
+    ...content, surface, text,
+    textMuted: nativeReadableForeground(surface, content?.textMuted || theme.phoneTextMuted, text),
+    link: nativeReadableForeground(surface, content?.link || theme.strongAccent, text),
+    list, ink, muted: nativeReadableForeground(list, theme.listTextMuted || theme.phoneTextMuted, ink),
     rail: theme.phoneHeaderSurface,
-    railInk: theme.phoneHeaderText, accent: theme.accent, onAccent: theme.phoneOnAccent,
+    railInk: nativeReadableForeground(theme.phoneHeaderSurface, theme.phoneHeaderText, theme.phoneText),
+    accent: theme.accent, onAccent: nativeReadableForeground(theme.accent, theme.phoneOnAccent, ink),
+    teamContextId: theme.teamContextId ?? '', photoUserId: theme.nativeAccount.userId ?? '',
     teamPhoto: theme.teamAvatarUrl ?? '', userPhoto: theme.nativeAccount.avatarUrl ?? '',
     presence: theme.nativeAccount.presence, focus: String(theme.nativeAccount.focusModeEnabled),
     clearance: String(bottom), language: locale,

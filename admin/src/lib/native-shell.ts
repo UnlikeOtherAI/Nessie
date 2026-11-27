@@ -19,6 +19,7 @@ import { invokeDesktop } from './desktop-invoke'
 
 export type NativeShellInfo = {
   teamPicker?: 1
+  channelsHome?: 1
   channelPanels?: 1
   menuColumns?: 1
   chatApiOrigin?: string

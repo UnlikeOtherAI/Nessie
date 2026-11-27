@@ -42,6 +42,7 @@
         "Kişiyi seçin ya da <strong>Daveti gönder</strong> düğmesine basın. Kuruluşunuzda olan biri hemen ekibe katılır. Yeni biri ekibe katılmak için bağlantı içeren bir e-posta alır."
       ],
       "after": [
+        "Aldığınız daveti kabul etmek veya reddetmek için takım seçiciyi açın.",
         "Davet, kabul edilene kadar <strong>Bekleyen davetler</strong> listesinde kalır. Orada açıp <strong>Yeniden gönder</strong> ya da <strong>Daveti iptal et</strong> düğmesine basabilirsiniz.",
         "Yeni bir kişi için ücretli koltuk gerekir. Bkz. <billing>Koltuklar ve davetler</billing>."
       ]

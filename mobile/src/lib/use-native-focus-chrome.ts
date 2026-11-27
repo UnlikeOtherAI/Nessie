@@ -1,3 +1,4 @@
+import { AccessibilityInfo } from 'react-native'
 import { useEffect, useRef, useState } from 'react'
 
 import {
@@ -38,10 +39,25 @@ export const useNativeFocusChrome = (
   const targetRef = useRef<NativeChromeColors>(targetChrome)
   targetRef.current = targetChrome
 
+  const [reduceMotion, setReduceMotion] = useState(false)
+  useEffect(() => {
+    let active = true
+    void AccessibilityInfo.isReduceMotionEnabled()
+      .then(value => { if (active) setReduceMotion(value) })
+      .catch(() => undefined)
+    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion)
+    return () => { active = false; subscription.remove() }
+  }, [])
   useEffect(() => {
     const from = shownRef.current
     const to = targetRef.current
     if (nativeChromeKey(from) === targetKey) return undefined
+
+    if (reduceMotion) {
+      shownRef.current = to
+      setShown(to)
+      return undefined
+    }
 
     let frame = 0
     const started = Date.now()
@@ -55,7 +71,7 @@ export const useNativeFocusChrome = (
     }
     frame = requestAnimationFrame(step)
     return () => cancelAnimationFrame(frame)
-  }, [targetKey])
+  }, [targetKey, reduceMotion])
 
   return {
     ...target, ...shown,

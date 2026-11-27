@@ -78,6 +78,17 @@ test('every item stays reachable, including a disabled primary and all six kinds
   assert.equal(result.visible.find((row) => row.id === 'save')?.disabled, true)
 })
 
+test('direct Alerts retains its badge when it is the only overflow action', () => {
+  for (const badge of [null, 7]) {
+    const alerts = item('alerts', { badge })
+    const direct = partitionNativeScreenBarItems([alerts, focus, account], 2)
+    assert.deepEqual(direct.visible, [alerts, focus, account])
+    assert.deepEqual(direct.overflow, [])
+    const menu = partitionNativeScreenBarItems([item('recents'), alerts, focus, account], 3)
+    assert.equal(menu.overflow.find(entry => entry.id === 'alerts')?.badge, badge)
+  }
+})
+
 test('every reduced tablet mode retains the pinned controls and a More slot', () => {
   for (const mode of ['compact', 'icons'] as const) {
     const result = partitionNativeScreenBarItems([item('search'), item('alerts'), focus, account],
@@ -97,11 +108,11 @@ test('tablet chrome has an explicit width for More, Focus, account and surface p
   assert.equal(nativeTabletBarRowWidth([item('save', { primary: true, icon: null }), account], 'full'), 3 * 44 + 8)
 })
 
-test('team name belongs only to the Channels menu page', () => {
-  assert.equal(nativeTeamNameVisible('/channels'), true)
-  for (const path of [null, '/channels/room', '/projects', '/comms', '/knowledge', '/admin']) {
-    assert.equal(nativeTeamNameVisible(path), false)
+test('team identity follows the authenticated shell across tabs and details', () => {
+  for (const path of ['/channels', '/channels/room', '/projects', '/comms', '/knowledge', '/admin']) {
+    assert.equal(nativeTeamNameVisible(path), true)
   }
+  for (const path of [null, '/login', '/bootstrap']) assert.equal(nativeTeamNameVisible(path), false)
 })
 
 test('all-fit and tied candidates retain declaration order without changing item identity', () => {

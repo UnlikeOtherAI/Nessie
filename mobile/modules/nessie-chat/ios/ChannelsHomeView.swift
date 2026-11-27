@@ -1,3 +1,4 @@
+import Network
 import SwiftUI
 
 /// The Channels tab's data, live: one read of everything the menu shows, refreshed
@@ -14,47 +15,29 @@ final class ChannelsHomeStore: ObservableObject {
       compose()
     }
   }
-  let session: NativeSession
   /// What the menu column draws; each composition is a new revision.
   let column = MenuColumnState()
-  private(set) var api: ChatAPI?
+  let api: ChatAPI
   private var pages: [String: ChatAPI] = [:]
   private var events: Task<Void, Never>?
   private var lastEventID = ""
   private var retryDelay: Duration = .seconds(1)
   private var pending: Task<Void, Never>?
-  private var drafts: ChatDrafts?
-
-  init(session: NativeSession) { self.session = session }
-
-  private var scope: String {
-    guard let identity = session.identity else { return "" }
-    return [identity.userID, identity.organizationID, identity.teamID].joined(separator: ":")
+  init(api: ChatAPI) {
+    self.api = api
+    data = api.cachedHome
+    collapsed = Set(UserDefaults.standard.stringArray(forKey: "nessie.channels.collapsed." + scope) ?? [])
+    recents = readRecents()
+    compose()
   }
 
-  /// A chat API for this session; each page keeps its own so leaving it ends its requests.
-  private func makeAPI(path: String) -> ChatAPI? {
-    guard let identity = session.identity else { return nil }
-    let token = session.currentToken
-    guard !token.isEmpty else { return nil }
-    let grant = [
-      "owner": UUID().uuidString, "path": path, "userId": identity.userID, "teamId": identity.teamID,
-      "organizationId": identity.organizationID, "generation": "native:" + scope, "token": token,
-    ]
-    guard let api = ChatAPI(grant, session.endpoint.absoluteString, drafts: drafts) else { return nil }
-    drafts = api.drafts
-    api.authorizationFailed = { [weak self, weak api] in
-      Task { @MainActor in
-        guard let self, let api, let token = try? await self.session.renew() else { return }
-        api.replaceToken(token)
-      }
-    }
-    return api
+  private var scope: String {
+    [api.userID, api.drafts.scope.organization, api.teamID].joined(separator: ":")
   }
 
   func page(_ path: String) -> ChatAPI? {
     if let page = pages[path], page.isActive { return page }
-    let page = makeAPI(path: path)
+    let page = api.childPage(path)
     pages[path] = page
     return page
   }
@@ -67,22 +50,15 @@ final class ChannelsHomeStore: ObservableObject {
   }
 
   func start() async {
-    guard session.phase == .signedIn else { return }
-    if api == nil || api?.isActive != true {
-      api = makeAPI(path: "/channels")
-      collapsed = Set(UserDefaults.standard.stringArray(forKey: "nessie.channels.collapsed." + scope) ?? [])
-      recents = readRecents()
-    }
+    guard api.isActive else { return }
     await reload()
-    listen()
+    if !Task.isCancelled { listen() }
   }
 
   func stop() {
     events?.cancel()
     events = nil
     pending?.cancel()
-    api?.retire()
-    api = nil
     for page in pages.values { page.retire() }
     pages = [:]
     // Nothing from the last sign-in or team stays on screen.
@@ -94,22 +70,29 @@ final class ChannelsHomeStore: ObservableObject {
   }
 
   func reload() async {
-    guard let api else { return }
+    guard api.isActive else { return }
     do {
-      if let token = try? await session.token() { api.replaceToken(token) }
-      data = try await ChannelsHomeData.read(api)
+      let fresh = try await ChannelsHomeData.read(api)
+      guard api.isActive, !Task.isCancelled else { return }
+      api.cachedHome = fresh
+      data = fresh
       problem = nil
       compose()
     } catch is CancellationError {
     } catch {
+      guard api.isActive, !Task.isCancelled else { return }
       problem = error.localizedDescription
     }
+  }
+
+  var focused = false {
+    didSet { if oldValue != focused { compose() } }
   }
 
   private func compose() {
     guard let data else { return }
     var next = data.menu(collapsed: collapsed)
-    if data.bar.focus {
+    if focused {
       // Focus mode mutes attention cues, as the web menu does.
       next.column = MenuColumn(id: next.column.id, label: next.column.label, entries: next.column.entries.map {
         MenuEntry(id: $0.id, kind: $0.kind, depth: $0.depth, title: $0.title, hint: $0.hint, count: $0.count,
@@ -142,7 +125,8 @@ final class ChannelsHomeStore: ObservableObject {
     guard events == nil else { return }
     events = Task { [weak self] in
       while !Task.isCancelled {
-        guard let self, let api = self.api else { return }
+        guard let self, self.api.isActive else { return }
+        let api = self.api
         do {
           // The delay resets only once events flow, so a stream that closes at once backs off.
           try await api.channelEvents(after: lastEventID, connected: {}, receive: { [weak self] name, id, value in
@@ -155,7 +139,7 @@ final class ChannelsHomeStore: ObservableObject {
         } catch is CancellationError {
           return
         } catch {
-          if let token = try? await self.session.renew() { api.replaceToken(token) }
+          // The shared session renews the access token after an authorization failure.
         }
         try? await Task.sleep(for: retryDelay)
         retryDelay = min(retryDelay * 2, .seconds(30))
@@ -189,22 +173,16 @@ final class ChannelsHomeStore: ObservableObject {
     }
   }
 
-  func setFocus(_ enabled: Bool) async {
-    guard let api else { return }
-    _ = try? await api.get("/api/auth/me/preferences", "PATCH", ["focusModeEnabled": enabled])
-    await reload()
-  }
-
   /// Open a person's conversation, creating the DM the first time.
   func directMessage(with user: String) async -> String? {
-    guard let api else { return nil }
-    guard let room = try? await api.get("/api/dm/" + user, "POST", [:]) else { return nil }
+    guard api.isActive else { return nil }
+    guard let path = try? await api.directMessagePath(for: user) else { return nil }
     scheduleReload(after: .zero)
-    return room.id.isEmpty ? nil : "/channels/" + room.id
+    return path
   }
 
   func assistantRoom() async -> String? {
-    guard let api else { return nil }
+    guard api.isActive else { return nil }
     let state = try? await api.get("/api/personal-assistant/bootstrap", "POST", [:])
     let room = state?["channel"]["id"].text ?? ""
     scheduleReload(after: .zero)
@@ -217,17 +195,6 @@ struct RecentChannel: Hashable {
   let title: String
 }
 
-/// The bar's own glass capsule, so a picture can be its round end.
-private struct BarCapsule: ViewModifier {
-  func body(content: Content) -> some View {
-    if #available(iOS 26.0, *) {
-      content.glassEffect(.regular.interactive(), in: .capsule)
-    } else {
-      content.background(.ultraThinMaterial, in: Capsule())
-    }
-  }
-}
-
 /// A screen the home pushes: a conversation path the chat page understands.
 struct ChannelsRoute: Hashable {
   let path: String
@@ -237,33 +204,49 @@ struct ChannelsRoute: Hashable {
 /// all in one navigation stack with one system navigation bar.
 struct ChannelsHomeView: View {
   @EnvironmentObject private var palette: ChatPalette
-  @ObservedObject var session: NativeSession
+  @ObservedObject var api: ChatAPI
   @StateObject private var store: ChannelsHomeStore
   @State private var path: [ChannelsRoute] = []
-  @State private var teams = false
-  @State private var switching = false
   @State private var account = false
-  @State private var teamProblem: String?
-  @Environment(\.scenePhase) private var scenePhase
+  @Environment(\.displayScale) private var displayScale
+  @State private var width: CGFloat = 0
+  @State private var trailingWidth: CGFloat = 0
+  @State private var offline = false
   let action: (String, String) -> Void
 
-  init(session: NativeSession, action: @escaping (String, String) -> Void) {
-    self.session = session
+  init(api: ChatAPI, action: @escaping (String, String) -> Void) {
+    self.api = api
     self.action = action
-    _store = StateObject(wrappedValue: ChannelsHomeStore(session: session))
+    _store = StateObject(wrappedValue: ChannelsHomeStore(api: api))
   }
 
   private var bar: ChannelsHomeData.Bar { store.data?.bar ?? .init() }
 
+  private var teamName: String { bar.teamName.isEmpty ? api.teams.first(where: { $0["id"].text == api.teamID })?["label"].text ?? "" : bar.teamName }
+  private var teamPhoto: String {
+    if palette.values["teamContextId"] == api.teamID, let photo = palette.values["teamPhoto"], !photo.isEmpty {
+      return photo
+    }
+    return bar.teamPhoto
+  }
+  private var userPhoto: String {
+    if palette.values["photoUserId"] == api.userID, let photo = palette.values["userPhoto"], !photo.isEmpty {
+      return photo
+    }
+    return bar.userPhoto
+  }
+  private var creationAvailable: Bool { api.isActive && store.menu != nil && path.isEmpty && !account }
+
   var body: some View {
     NavigationStack(path: $path) {
       home
-        .navigationTitle(bar.teamName)
+        .background(NativeChatStatusInkObserver())
+        .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(palette.rail, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbarColorScheme(palette.railScheme, for: .navigationBar)
-        .toolbar { if session.phase == .signedIn { homeBar } }
+        .toolbar { if api.isActive { homeBar } }
         .navigationDestination(for: ChannelsRoute.self) { route in
           if let api = store.page(route.path) {
             let send: ChatAction = { id, value in handle(id, value) }
@@ -275,48 +258,70 @@ struct ChannelsHomeView: View {
           }
         }
     }
+    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
     .tint(palette.railInk)
     .accessibilityIdentifier("nessie.channels.home")
-    .sheet(isPresented: $teams, onDismiss: { action("status-ink", "") }) { teamPicker.presentationDetents([.medium, .large]) }
     .sheet(isPresented: $account, onDismiss: { action("status-ink", "") }) {
-      if let api = store.api {
-        ChatAccountMenu(api: api, action: { id, value in
+      ChatAccountMenu(api: api, action: { id, value in
           // The menu asks for other accounts when it opens; only leaving it closes it.
           if id != "accounts" && id != "switch-account" { account = false }
           handle(id, value)
         }, close: { account = false })
-      }
+        .background(NativeChatStatusInkObserver())
     }
-    .task(id: session.phase) {
-      if session.phase == .restoring { await session.restore() }
-      if session.phase == .signedIn { await store.start() } else { store.stop() }
+    .task {
+      api.authorizationFailed = { action("renew", "") }
+      await store.start()
     }
-    .onChange(of: session.identity) { _, _ in
+    .onChange(of: palette.focused, initial: true) { _, enabled in store.focused = enabled }
+    .onChange(of: api.credentialRevision) { _, _ in
+      if store.problem != nil { store.scheduleReload(after: .zero) }
+    }
+    .onChange(of: creationAvailable, initial: true) { _, available in
+      action("creation-available", available ? "true" : "false")
+    }
+    .onDisappear {
+      action("creation-available", "false")
       store.stop()
-      path = []
-      Task { await store.start() }
+    }
+    .task {
+      let monitor = NWPathMonitor()
+      let (updates, continuation) = AsyncStream<Bool>.makeStream(bufferingPolicy: .bufferingNewest(1))
+      monitor.pathUpdateHandler = { continuation.yield($0.status == .unsatisfied) }
+      monitor.start(queue: DispatchQueue(label: "works.nessie.channels.connectivity"))
+      defer {
+        monitor.cancel()
+        continuation.finish()
+      }
+      for await disconnected in updates {
+        let reconnected = offline && !disconnected
+        offline = disconnected
+        if reconnected { store.scheduleReload(after: .zero) }
+      }
     }
     .onChange(of: path) { old, next in
       store.released(keeping: next.map(\.path))
-      // UIKit resets the status bar ink when the stack pushes or pops.
-      action("status-ink", "")
       // A conversation may have been starred or read; the home shows it on return.
       if next.count < old.count { store.scheduleReload(after: .zero) }
     }
-    .onReceive(NativeHome.shared.$requestedPath) { requested in
-      guard let requested, ChannelsRoute.isNative(requested) else { return }
-      NativeHome.shared.requestedPath = nil
-      path = [ChannelsRoute(path: requested)]
+    .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
       store.scheduleReload(after: .zero)
     }
-    .onChange(of: scenePhase) { _, phase in if phase == .active { store.scheduleReload(after: .zero) } }
   }
 
   @ViewBuilder private var home: some View {
-    switch session.phase {
-    case .signedIn:
+    if offline && store.menu == nil {
+      ContentUnavailableView(L("Offline"), systemImage: "wifi.slash")
+        .frame(maxWidth: .infinity, maxHeight: .infinity).background(palette.list)
+    } else {
+      sessionContent
+    }
+  }
+
+  @ViewBuilder private var sessionContent: some View {
       if let menu = store.menu {
-        MenuColumnView(state: store.column) { _, id, _ in press(id, in: menu) }
+        let creationClearance = CGFloat(Double(palette.values["creationClearance"] ?? "") ?? 0)
+        MenuColumnView(state: store.column, additionalBottomClearance: creationClearance) { _, id, _ in press(id, in: menu) }
           .environment(\.menuDisclosureInline, true)
           .tint(palette.accent)
           .frame(maxWidth: .infinity, maxHeight: .infinity).background(palette.list)
@@ -330,93 +335,55 @@ struct ChannelsHomeView: View {
       } else {
         ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity).background(palette.list)
       }
-    case .restoring:
-      ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity).background(palette.list)
-    case .signedOut, .signingIn, .unavailable:
-      signIn
-    }
   }
 
-  private var signIn: some View {
-    VStack(spacing: 16) {
-      Spacer()
-      Image(systemName: "bubble.left.and.bubble.right").font(.system(size: 44)).foregroundStyle(palette.muted)
-      Text(L("Sign in to see your channels")).font(.title3.weight(.semibold)).multilineTextAlignment(.center)
-      if case .unavailable(let message) = session.phase {
-        Text(message).font(.subheadline).foregroundStyle(palette.muted).multilineTextAlignment(.center)
-      }
-      Button {
-        Task { await session.signInInteractively() }
-      } label: {
-        if session.phase == .signingIn { ProgressView() } else { Text(L("Sign in")).frame(maxWidth: 240) }
-      }
-      .buttonStyle(.borderedProminent).controlSize(.large).disabled(session.phase == .signingIn)
-      .accessibilityIdentifier("nessie.channels.sign-in")
-      // An offline renewal keeps the sign-in; retrying it needs no sign-in sheet.
-      if case .unavailable = session.phase, session.hasStoredSignIn {
-        Button(L("Try again")) { Task { await session.restore() } }
-      }
-      Spacer()
-    }
-    .padding(24).frame(maxWidth: .infinity, maxHeight: .infinity)
-    .foregroundStyle(palette.ink).background(palette.list)
-  }
-
-  // Layout B, today's bar: the team switcher leads; History, ··· (Alerts), Focus and the account trail.
+  // Empty history leaves one direct Alerts button. History and Alerts otherwise share the menu.
   @ToolbarContentBuilder private var homeBar: some ToolbarContent {
-    // One full-width item: the system never folds Focus or the account into an overflow menu.
     if #available(iOS 26.0, *) {
-      ToolbarItem(placement: .principal) { barRow }.sharedBackgroundVisibility(.hidden)
+      ToolbarItem(placement: .topBarLeading) { teamSwitcher }.sharedBackgroundVisibility(.hidden)
+      ToolbarItem(placement: .topBarTrailing) { trailingControls }.sharedBackgroundVisibility(.hidden)
     } else {
-      ToolbarItem(placement: .principal) { barRow }
+      ToolbarItem(placement: .topBarLeading) { teamSwitcher }
+      ToolbarItem(placement: .topBarTrailing) { trailingControls }
     }
-  }
-
-  private var barRow: some View {
-    HStack(spacing: 8) {
-      teamSwitcher
-      Spacer(minLength: 8)
-      trailingControls
-    }
-    .frame(maxWidth: .infinity)
   }
 
   private var trailingControls: some View {
     HStack(spacing: 8) {
       HStack(spacing: 0) {
-        Menu {
-          if store.recents.isEmpty {
-            Text(L("No recent channels"))
-          } else {
-            ForEach(store.recents, id: \.id) { recent in
-              Button(recent.title, systemImage: "number") { path = [ChannelsRoute(path: "/channels/" + recent.id)] }
-            }
-          }
-        } label: {
-          barGlyph("clock.arrow.circlepath")
+        if store.recents.isEmpty {
+          Button { action("present-web", "/alerts") } label: { attentionGlyph("bell") }
+            .accessibilityLabel(L("Alerts")).accessibilityValue(alertCount > 0 ? String(alertCount) : "")
+        } else {
+          Menu {
+            Menu {
+              ForEach(store.recents, id: \.id) { recent in
+                Button(recent.title, systemImage: "number") { path = [ChannelsRoute(path: "/channels/" + recent.id)] }
+              }
+            } label: { Label(L("Recent channels"), systemImage: "clock.arrow.circlepath") }
+            Button { action("present-web", "/alerts") } label: {
+              Label {
+                Text(L("Alerts"))
+              } icon: {
+                if alertCount > 0 { Image(uiImage: menuAlertBadge).renderingMode(.original) }
+                else { Image(systemName: "bell") }
+              }
+            }.accessibilityValue(alertCount > 0 ? String(alertCount) : "")
+          } label: { attentionGlyph("ellipsis") }
+          .accessibilityLabel(L("More actions")).accessibilityValue(alertCount > 0 ? L("Alerts") + ", " + String(alertCount) : "")
         }
-        .accessibilityLabel(L("Recent channels"))
-        Menu {
-          let alerts = store.data?.attention["unreadCount"].count ?? 0
-          Button(alerts > 0 ? L("Alerts") + " (" + String(alerts) + ")" : L("Alerts"), systemImage: "bell") {
-            action("present-web", "/alerts")
-          }
-        } label: {
-          barGlyph("ellipsis")
-        }
-        .accessibilityLabel(L("More actions"))
-        Button { Task { await store.setFocus(!bar.focus) } } label: {
-          barGlyph(bar.focus ? "moon.fill" : "moon")
+        Button { action("focus", "") } label: {
+          barGlyph(palette.focused ? "moon.fill" : "moon")
         }
         .accessibilityLabel(L("Focus mode"))
-        .accessibilityValue(L(bar.focus ? "On" : "Off"))
+        .accessibilityValue(L(palette.focused ? "On" : "Off"))
       }
       .padding(.horizontal, 4)
-      .modifier(BarCapsule())
       accountButton
     }
     .buttonStyle(.plain)
     .fixedSize()
+    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { trailingWidth = $0 }
   }
 
   private func barGlyph(_ symbol: String) -> some View {
@@ -424,76 +391,44 @@ struct ChannelsHomeView: View {
       .frame(width: 40, height: 44).contentShape(Rectangle())
   }
 
-  /// The team's picture is the round end of the pill: a full circle as tall as the bar control.
-  private var teamSwitcher: some View {
-    Button { teams = true } label: {
-      HStack(spacing: 10) {
-        ChatAvatar(name: bar.teamName, photo: bar.teamPhoto, size: 44, background: palette.accent,
-          foreground: palette.onAccent, round: true)
-        Text(bar.teamName).font(.headline).lineLimit(1).foregroundStyle(palette.railInk)
-          .frame(maxWidth: 140, alignment: .leading)
-        Image(systemName: "chevron.down").font(.caption.weight(.bold)).foregroundStyle(palette.railInk.opacity(0.62))
-      }
-      .padding(.trailing, 14)
-      .fixedSize(horizontal: true, vertical: false)
-      .frame(height: 44)
-      .modifier(BarCapsule())
-      .contentShape(Capsule())
+  private var alertCount: Int { store.data?.attention["unreadCount"].count ?? 0 }
+
+  private var alertBadge: some View {
+    Text(verbatim: alertCount > 99 ? "99+" : String(alertCount))
+      .font(.caption2.bold()).monospacedDigit()
+      .foregroundStyle(ChatPalette.readableInk(on: palette.danger))
+      .padding(.horizontal, 4).frame(minWidth: 16, minHeight: 16)
+      .background(palette.danger, in: Capsule())
+  }
+
+  // A system menu row displays a title and an image. Draw the same badge as its image.
+  private var menuAlertBadge: UIImage {
+    let renderer = ImageRenderer(content: alertBadge)
+    renderer.scale = displayScale
+    return renderer.uiImage ?? UIImage()
+  }
+
+  private func attentionGlyph(_ symbol: String) -> some View {
+    barGlyph(symbol).overlay(alignment: .topTrailing) {
+      if alertCount > 0 { alertBadge.accessibilityHidden(true) }
     }
-    .buttonStyle(.plain)
-    .accessibilityLabel(L("Switch team"))
-    .accessibilityValue(bar.teamName)
-    .accessibilityIdentifier("nessie.channels.team")
+  }
+
+  private var teamSwitcher: some View {
+    ChannelsTeamButton(name: teamName, photo: teamPhoto, availableWidth: max(30, width - trailingWidth - 56)) { action("team-picker", "") }
   }
 
   /// The account picture fills its whole round control.
   private var accountButton: some View {
     Button { account = true } label: {
-      ChatAvatar(name: bar.userName, photo: bar.userPhoto, size: 44, background: palette.accent,
+      ChatAvatar(name: bar.userName, photo: userPhoto, size: 44, background: palette.accent,
         foreground: palette.onAccent, border: palette.rail, presence: bar.presence, round: true)
+        // A toolbar otherwise applies vibrancy separately to the fill and initials.
+        .drawingGroup()
     }
     .buttonStyle(.plain)
     .accessibilityLabel(bar.userName)
     .accessibilityIdentifier("nessie.channels.account")
-  }
-
-  private var teamPicker: some View {
-    NavigationStack {
-      List {
-        ForEach(store.data?.teams ?? [], id: \.self) { team in
-          let active = team["active"].yes || team["teamId"].text == session.identity?.teamID
-          Button {
-            guard !active else { teams = false; return }
-            switching = true
-            teamProblem = nil
-            Task {
-              teamProblem = await session.switchTeam(
-                organizationID: team["organizationId"].text, teamID: team["teamId"].text)
-              switching = false
-              if teamProblem == nil { teams = false }
-            }
-          } label: {
-            HStack(spacing: 12) {
-              ChatAvatar(name: team["name"].text, photo: team["avatarImageUrl"].text, size: 32,
-                background: palette.accent, foreground: palette.onAccent)
-              VStack(alignment: .leading, spacing: 2) {
-                Text(team["name"].text).foregroundStyle(.primary)
-                Text(team["organizationName"].text).font(.caption).foregroundStyle(.secondary)
-              }
-              Spacer()
-              if active { Image(systemName: "checkmark").foregroundStyle(.tint) }
-            }
-          }.disabled(switching)
-        }
-      }
-      .overlay { if switching { ProgressView() } }
-      .safeAreaInset(edge: .bottom) {
-        if let teamProblem {
-          Text(teamProblem).font(.footnote).foregroundStyle(.red).padding()
-        }
-      }
-      .navigationTitle(L("Switch team")).navigationBarTitleDisplayMode(.inline)
-    }
   }
 
   private func press(_ id: String, in menu: ChannelsHomeMenu) {
@@ -522,18 +457,14 @@ struct ChannelsHomeView: View {
     case "navigate":
       guard value.hasPrefix("/") else { return }
       if ChannelsRoute.isNative(value) {
-        if let last = path.last, value.hasPrefix(last.path + "/") { path.append(ChannelsRoute(path: value)) }
-        else { path = [ChannelsRoute(path: value)] }
+        // A link from a room, thread or inbox is a push even when its URL is in another room.
+        guard path.last?.path != value else { return }
+        path.append(ChannelsRoute(path: value))
       } else {
         action("present-web", value)
       }
     case "back", "close":
       if !path.isEmpty { path.removeLast() }
-    case "renew":
-      Task { _ = try? await session.renew() }
-    case "logout":
-      store.stop()
-      Task { await session.signOut() }
     case "present-web":
       action(id, value.isEmpty ? (path.last?.path ?? "/channels") : value)
     case "present-message":
@@ -542,13 +473,47 @@ struct ChannelsHomeView: View {
       guard parts.count == 4, parts.allSatisfy({ UUID(uuidString: $0) != nil }) else { return }
       let room = "/channels/" + parts[0] + "/threads/" + parts[1]
       path.append(ChannelsRoute(path: parts[2] == parts[3] ? room : room + "/replies/" + parts[2]))
-    case "accounts", "switch-account":
-      // One account per device in the native session; adding another is a web flow for now.
-      break
     default:
       // Sections, sheets and anything else that is still a web screen.
       action(id, value)
     }
+  }
+}
+
+/// Fit the actual SwiftUI glyphs at the current Dynamic Type size before dropping any part of the control.
+struct ChannelsTeamButton: View {
+  @EnvironmentObject private var palette: ChatPalette
+  let name: String
+  let photo: String
+  let availableWidth: CGFloat
+  let open: () -> Void
+
+  var body: some View {
+    Button(action: open) {
+      ViewThatFits(in: .horizontal) {
+        if !name.isEmpty { content(label: name, chevron: true) }
+        if name.count > 5 { content(label: String(name.prefix(5)) + "…", chevron: true) }
+        content(label: nil, chevron: true)
+        content(label: nil, chevron: false)
+      }
+      .frame(width: availableWidth, alignment: .leading)
+      .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel(L("Switch team")).accessibilityValue(name)
+    .accessibilityIdentifier("nessie.channels.team")
+  }
+
+  private func content(label: String?, chevron: Bool) -> some View {
+    HStack(spacing: 5) {
+      ChatAvatar(name: name, photo: photo, teamMark: true, size: 30,
+        background: palette.railInk.opacity(0.10), foreground: palette.railInk)
+      if let label { Text(verbatim: label).font(.headline).lineLimit(1) }
+      if chevron { Image(systemName: "chevron.down").font(.caption.weight(.bold)) }
+    }
+    .fixedSize()
+    .foregroundStyle(palette.railInk)
   }
 }
 

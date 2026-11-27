@@ -1,6 +1,7 @@
 import ExpoModulesCore
 import os
 import SwiftUI
+import UIKit
 
 private final class ChatSessions: ObservableObject {
   static let shared = ChatSessions()
@@ -35,41 +36,20 @@ private final class ChatSessions: ObservableObject {
   }
 }
 
-/// The one native sign-in of this app, for the API the installed build names.
-@MainActor
-final class NativeHome: ObservableObject {
-  static let shared = NativeHome()
-  @Published private(set) var session: NativeSession?
-  /// A conversation the shell asks the home to open, such as one just created in a web flow.
-  @Published var requestedPath: String?
-
-  func configure(apiOrigin: String, callback: String) {
-    guard let endpoint = URL(string: apiOrigin), endpoint.user == nil, endpoint.password == nil,
-      endpoint.scheme == "https" || (endpoint.scheme == "http"
-        && ["127.0.0.1", "localhost", "::1"].contains(endpoint.host ?? "")),
-      let callback = URL(string: callback)
-    else { return }
-    if session?.endpoint == endpoint { return }
-    session = NativeSession(endpoint: endpoint, callback: callback)
-  }
-}
-
-private struct NativeHomeHost: View {
-  @ObservedObject var home = NativeHome.shared
-  let action: (String, String) -> Void
-  var body: some View {
-    if let session = home.session {
-      ChannelsHomeView(session: session, action: action).id(ObjectIdentifier(session))
-    }
-  }
-}
-
 public final class NessieChatModule: Module {
   public func definition() -> ModuleDefinition {
     Name("NessieChat")
+    AsyncFunction("prepareSharedSession") { (site: String, origin: String) async in
+      guard let admin = URL(string: site), let api = URL(string: origin) else { return }
+      await NativeSessionUpgrade.prepare(admin: admin, api: api)
+    }
+    Constant("sharedChannelsHomeVersion") { 1 }
     Constant("teamPickerVersion") { 1 }
     Function("admit") { (grant: [String: String], origin: String) in
-      DispatchQueue.main.async { ChatSessions.shared.admit(grant, origin: origin) }
+      DispatchQueue.main.async {
+        ChatSessions.shared.admit(grant, origin: origin)
+        ChatCreationPresenter.dismissIfRetired()
+      }
     }
     Function("accounts") { (owner: String, data: String) in
       guard let accounts = try? JSONDecoder().decode([ChatValue].self, from: Data(data.utf8)) else {
@@ -78,35 +58,47 @@ public final class NessieChatModule: Module {
       DispatchQueue.main.async { ChatSessions.shared.sessions[owner]?.accounts = accounts }
     }
     Function("retire") { (owner: String) in
-      DispatchQueue.main.async { ChatSessions.shared.retire(owner) }
+      DispatchQueue.main.async {
+        ChatSessions.shared.retire(owner)
+        ChatCreationPresenter.dismissIfRetired()
+      }
     }
     Function("retireScope") { (generation: String) in
-      DispatchQueue.main.async { ChatSessions.shared.retireScope(generation) }
+      DispatchQueue.main.async {
+        ChatSessions.shared.retireScope(generation)
+        ChatCreationPresenter.dismissIfRetired()
+      }
     }
-    Events("onMore")
+    Events("onMore", "onCreation", "onStatusInk")
+    Function("presentCreation") { (owner: String, palette: [String: String]) in
+      DispatchQueue.main.async { [weak self] in
+        guard let self, let api = ChatSessions.shared.sessions[owner], let kind = ChatNewItem(path: api.path) else { return }
+        ChatCreationPresenter.present(api: api, kind: kind, values: palette,
+          from: self.appContext?.utilities?.currentViewController()) { [weak self] id, value in
+          self?.sendEvent("onCreation", ["owner": owner, "id": id, "value": value])
+        }
+      }
+    }
     OnCreate {
       let module = self
       Task { @MainActor in
+        NativeChatStatusInk.refresh = { [weak module] in module?.sendEvent("onStatusInk", [:]) }
         MoreSheetPresenter.send = { [weak module] event in
           module?.sendEvent("onMore", event)
-          // The order is the reader's, per team: the web reads the same preference.
-          guard event["type"] as? String == "order", let ids = event["ids"] as? [String],
-            let session = NativeHome.shared.session, let team = session.identity?.teamID
-          else { return }
-          Task { try? await session.send("/api/auth/me/navigation-sections", method: "PATCH",
-            body: ["teamId": team, "order": ids]) }
+          if event["type"] as? String == "order", let ids = event["ids"] as? [String],
+            let home = ChatSessions.shared.sessions.values.first(where: { $0.path == "/channels-home" }) {
+            Task { _ = try? await home.get("/api/auth/me/navigation-sections", "PATCH",
+              ["teamId": home.teamID, "order": ids]) }
+          }
         }
       }
+    }
+    Function("updateMorePalette") { (palette: [String: String]) in
+      Task { @MainActor in MoreSheetPresenter.update(palette) }
     }
     Function("presentMore") { (json: String, palette: [String: String]) in
       guard let request = try? JSONDecoder().decode(MoreRequest.self, from: Data(json.utf8)) else { return }
       Task { @MainActor in MoreSheetPresenter.present(request, palette: palette) }
-    }
-    Function("openNativeHome") { (path: String) in
-      Task { @MainActor in NativeHome.shared.requestedPath = path }
-    }
-    Function("configureNativeHome") { (apiOrigin: String, callback: String) in
-      Task { @MainActor in NativeHome.shared.configure(apiOrigin: apiOrigin, callback: callback) }
     }
     View(ChatSurfaceView.self) {
       Events("onAction")
@@ -125,14 +117,7 @@ public final class NessieChatModule: Module {
         }
       }
       Prop("palette") { (view: ChatSurfaceView, values: [String: String]) in
-        if view.palette.values != values {
-          localizedChat.withLock { copy in
-            if let language = values["language"], language != copy.language {
-              copy = ChatLocalization(language: language, resources: nativeStrings)
-            }
-          }
-          view.palette.values = values
-        }
+        updateChatPalette(view.palette, values)
       }
       Prop("owner") { (view: ChatSurfaceView, owner: String) in view.show(owner) }
     }
@@ -162,7 +147,9 @@ private struct NativeDestination: View {
   let owner: String
   let action: (String, String) -> Void
   var body: some View {
-    if let api = registry.sessions[owner] {
+    if let api = registry.sessions[owner], api.path == "/channels-home" {
+      ChannelsHomeView(api: api, action: action).id(owner)
+    } else if let api = registry.sessions[owner] {
       ChatWorkspace(api: api, action: action)
         .environment(\.channelSectionAction, { action("channel-section", $0) })
         .environment(\.openMessagePresenter, { action("present-message", $0) })
@@ -260,6 +247,7 @@ private struct PhoneNavigationView: View {
           .offset(x: rect.left, y: route.header + rect.top)
         }
       }
+      .background(NativeChatStatusInkObserver())
       .toolbar(.hidden, for: .navigationBar)
       .navigationDestination(for: String.self) { key in
         if let api = pages[key] {
@@ -304,7 +292,118 @@ private struct LocalizedChatRoot<Content: View>: View {
 
   var body: some View {
     content.environmentObject(palette)
+      .environment(\.colorScheme, palette.contentScheme)
       .environment(\.locale, Locale(identifier: palette.values["language"] ?? "en-GB"))
+  }
+}
+
+@MainActor
+enum NativeChatStatusInk {
+  static var refresh: (() -> Void)?
+}
+
+/// Follow UIKit's appearance callbacks, including a completed or cancelled edge swipe.
+struct NativeChatStatusInkObserver: UIViewControllerRepresentable {
+  func makeUIViewController(context: Context) -> UIViewController {
+    let observer = Observer()
+    observer.view.isUserInteractionEnabled = false
+    observer.view.accessibilityElementsHidden = true
+    return observer
+  }
+
+  func updateUIViewController(_ controller: UIViewController, context: Context) {}
+
+  private final class Observer: UIViewController {
+    override func viewDidAppear(_ animated: Bool) {
+      super.viewDidAppear(animated)
+      NativeChatStatusInk.refresh?()
+    }
+  }
+}
+
+/// UIKit can change the status-bar ink while presenting or dismissing a sheet.
+/// Tell the shell when it can reassert the ink for the surface behind it.
+final class NativeChatSheetController<Content: View>: UIHostingController<Content> {
+  override func viewDidAppear(_ animated: Bool) {
+    super.viewDidAppear(animated)
+    NativeChatStatusInk.refresh?()
+  }
+
+  override func viewDidDisappear(_ animated: Bool) {
+    super.viewDidDisappear(animated)
+    NativeChatStatusInk.refresh?()
+  }
+}
+
+/// The admitted creation session owns the sheet even when its underlying React view changes.
+@MainActor
+private final class ChatCreationPresenter: NSObject, UIAdaptivePresentationControllerDelegate {
+  private static var active: ChatCreationPresenter?
+
+  private let api: ChatAPI
+  private let kind: ChatNewItem
+  private let action: ChatAction
+  private let palette = ChatPalette()
+  private var host: UIViewController?
+  private var dismissing = false
+
+  private init(api: ChatAPI, kind: ChatNewItem, action: @escaping ChatAction) {
+    self.api = api
+    self.kind = kind
+    self.action = action
+    super.init()
+  }
+
+  static func present(api: ChatAPI, kind: ChatNewItem, values: [String: String],
+    from presenter: UIViewController?, action: @escaping ChatAction) {
+    guard api.isActive else { return }
+    if let active {
+      if active.api.owner == api.owner { updateChatPalette(active.palette, values) }
+      return
+    }
+    guard let presenter, presenter.viewIfLoaded?.window != nil, !presenter.isBeingDismissed else {
+      action(kind.cancelAction, "")
+      return
+    }
+    let sheet = ChatCreationPresenter(api: api, kind: kind, action: action)
+    updateChatPalette(sheet.palette, values)
+    let form = ChatCreate(api: api, kind: kind, cancel: { [weak sheet] in sheet?.dismiss() }) { [weak sheet] path in
+      sheet?.dismiss(destination: path)
+    }
+    let host = NativeChatSheetController(rootView: LocalizedChatRoot(palette: sheet.palette, content: form))
+    host.modalPresentationStyle = .pageSheet
+    host.presentationController?.delegate = sheet
+    sheet.host = host
+    active = sheet
+    api.authorizationFailed = { action("renew", "") }
+    presenter.present(host, animated: true)
+  }
+
+  /// Native account, team or document retirement revokes the grant before calling this.
+  static func dismissIfRetired() {
+    guard let active, !active.api.isActive else { return }
+    if active.host == nil { Self.active = nil }
+    else { active.dismiss(animated: false) }
+  }
+
+  private func dismiss(destination: String? = nil, animated: Bool = true) {
+    guard !dismissing, let host else { return }
+    dismissing = true
+    host.dismiss(animated: animated) { [weak self] in self?.complete(destination: destination) }
+  }
+
+  func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
+    if !dismissing { complete() }
+  }
+
+  private func complete(destination: String? = nil) {
+    guard Self.active === self, host != nil else { return }
+    host = nil
+    // Keep the owner consumed until the web handler retires it. A theme or
+    // credential renewal racing the terminal event must not reopen the sheet.
+    guard api.isActive else { Self.active = nil; return }
+    if let destination { action("navigate", destination) }
+    else { action(kind.cancelAction, "") }
   }
 }
 
@@ -346,6 +445,7 @@ final class ChatSurfaceView: ExpoView {
     super.layoutSubviews()
     if host.view.frame != bounds { host.view.frame = bounds }
   }
+
   func setNavigation(_ json: String?) {
     guard json != navigationJSON else { return }
     navigationJSON = json
@@ -388,12 +488,6 @@ final class ChatSurfaceView: ExpoView {
       }))
       return
     }
-    if owner == "channels-home" {
-      host.rootView = AnyView(LocalizedChatRoot(palette: palette, content: NativeHomeHost { [weak self] id, value in
-        self?.onAction(["owner": owner, "id": id, "value": value])
-      }))
-      return
-    }
     if owner == "navigation" {
       host.rootView = AnyView(LocalizedChatRoot(palette: palette, content: PhoneNavigationView(state: navigation) {
         [weak self] owner, id, value, revision in
@@ -429,6 +523,16 @@ let nativeStrings =
   .flatMap(Bundle.init(url:)) ?? Bundle.main
 private let localizedChat = OSAllocatedUnfairLock(
   initialState: ChatLocalization(language: "en-GB", resources: nativeStrings))
+
+private func updateChatPalette(_ palette: ChatPalette, _ values: [String: String]) {
+  guard palette.values != values else { return }
+  localizedChat.withLock { copy in
+    if let language = values["language"], language != copy.language {
+      copy = ChatLocalization(language: language, resources: nativeStrings)
+    }
+  }
+  palette.values = values
+}
 
 func L(_ key: String) -> String {
   localizedChat.withLock { $0.text(key) }

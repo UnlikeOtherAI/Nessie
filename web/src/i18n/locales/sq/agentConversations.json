@@ -12,6 +12,7 @@
       "Në menynë e mesazhit, kopjoni lidhjen për ta hapur në ekipin dhe bisedën përkatëse, ose shënojeni si të palexuar për vete.",
       "Hapni <strong>Mesazhet e palexuara</strong> te <strong>Kanalet</strong> për të parë mesazhet që numërohen në skedë. Numërohen vetëm mesazhet e palexuara në kanalet ku jeni anëtar. Sa herë që i bashkoheni një kanali, numri i mesazheve të palexuara fillon nga zero.",
       "Te <strong>Kanalet</strong>, çdo seksion i palosur tregon numrin e përgjithshëm të elementeve të palexuara që përmban.",
+      "Në iPhone, hapni <strong>Kanalet</strong> dhe prekni butonin lundrues <strong>+</strong> mbi skedat e poshtme. Zgjidhni <strong>Mesazh</strong>, <strong>Projekt</strong>, <strong>Kanal</strong> ose <strong>Agjent</strong>. Opsioni <strong>Detyrë</strong> shfaqet nëse keni një projekt ku mund të krijoni detyra.",
       "Në aplikacionin për celular, prekni <strong>Më shumë</strong> në shiritin e poshtëm të navigimit. Butoni plus fshihet sa kohë që menuja është e hapur.",
       "<strong>Asistenti personal</strong> në menunë e majtë është biseda e asistentit tuaj personal. Kërkojini asistentit të gjejë dikë në listën aktuale të anëtarëve të ekipit.",
       "Çdo agjent me të cilin flisni ka bisedat e veta nën emrin e tij në menu. <strong>Bisedë e re</strong> hap një tjetër.",
@@ -46,6 +47,7 @@
     ]
   },
   "mentionTeammate": {
+    "openChat": "Në kanal, kliko ose prek @emrin e theksuar të një anëtari të ekipit për të hapur një bisedë të drejtpërdrejtë.",
     "title": "Përmendni një koleg që nuk është anëtar i kanalit",
     "intro": "Në një postim të kanalit ose në një përgjigje brenda një vargu, shkruani @, zgjidhni kolegun dhe shtypni Dërgo. Nëse nuk është anëtar i kanalit, Nessie shfaq një kartelë që e shihni vetëm ju, edhe në një kanal publik. Çdo zgjedhje publikon mesazhin fillestar aty ku e keni shkruar.",
     "choices": [

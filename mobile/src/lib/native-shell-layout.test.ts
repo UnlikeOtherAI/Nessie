@@ -134,7 +134,7 @@ test('split landscape uses its compact band without changing unsafe-edge ownersh
 
 test('floating creation stays on the visible Channels root rather than a stage over that pathname', () => {
   const root = { bandShowing: true, isTabRoot: true, leading: { kind: 'team' as const, label: 'Team' },
-    section: 'channels' as const, showTabBar: true, split: false, suspended: false }
+    nativeChannelsRoot: null, section: 'channels' as const, showTabBar: true, split: false, suspended: false }
   assert.equal(shouldShowNativePhoneCreationControl(root), true)
   assert.equal(shouldShowNativePhoneCreationControl({ ...root, leading: null }), false)
   assert.equal(shouldShowNativePhoneCreationControl({ ...root, leading: { kind: 'back', label: 'Channels' } }), false)
@@ -142,4 +142,17 @@ test('floating creation stays on the visible Channels root rather than a stage o
   assert.equal(shouldShowNativePhoneCreationControl({ ...root, split: true }), false)
   assert.equal(shouldShowNativePhoneCreationControl({ ...root, showTabBar: false }), false)
   assert.equal(shouldShowNativePhoneCreationControl({ ...root, section: 'projects' }), false)
+})
+
+test('native Channels owns creation visibility independently of the web screen bar', () => {
+  const nativeRoot = { bandShowing: false, isTabRoot: false, leading: null, nativeChannelsRoot: true,
+    section: 'projects' as const, showTabBar: true, split: true, suspended: false }
+  assert.equal(shouldShowNativePhoneCreationControl(nativeRoot), true)
+  assert.equal(shouldShowNativePhoneCreationControl({ ...nativeRoot, suspended: true }), false)
+  assert.equal(shouldShowNativePhoneCreationControl({ ...nativeRoot, showTabBar: false }), false)
+
+  const backgroundWebRoot = { ...nativeRoot, bandShowing: true, isTabRoot: true,
+    leading: { kind: 'team' as const, label: 'Team' }, section: 'channels' as const, split: false }
+  assert.equal(shouldShowNativePhoneCreationControl({ ...backgroundWebRoot, nativeChannelsRoot: null }), true)
+  assert.equal(shouldShowNativePhoneCreationControl({ ...backgroundWebRoot, nativeChannelsRoot: false }), false)
 })

@@ -371,6 +371,8 @@
     "invitedBy": "Invito di {{name}}",
     "accepting": "Accettazione…",
     "accept": "Accetta",
+    "decline": "Rifiuta",
+    "declineFailed": "Impossibile rifiutare l’invito. Riprova.",
     "acceptFailed": "Impossibile accettare questo invito. Riprova.",
     "switch": "Cambia team",
     "named": "Team: {{name}}",

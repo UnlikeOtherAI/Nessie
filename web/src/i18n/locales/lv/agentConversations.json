@@ -12,6 +12,7 @@
       "Ziņojuma izvēlnē kopējiet saiti, lai atvērtu ziņojumu attiecīgās komandas sarunā, vai atzīmējiet to sev kā nelasītu.",
       "Sadaļā <strong>Kanāli</strong> atveriet <strong>Nelasītie ziņojumi</strong>, lai redzētu ziņojumus, kas iekļauti cilnē norādītajā skaitā. Tiek skaitītas tikai nelasītās ziņas kanālos, kuros esat dalībnieks. Ikreiz, kad pievienojaties kanālam, nelasīto ziņu skaits sākas no nulles.",
       "Sadaļā <strong>Kanāli</strong> pie katras sakļautās kategorijas ir redzams kopējais nelasīto vienumu skaits tajā.",
+      "iPhone tālrunī atveriet <strong>Kanāli</strong> un pieskarieties peldošajai pogai <strong>+</strong> virs apakšējām cilnēm. Izvēlieties <strong>Ziņojums</strong>, <strong>Projekts</strong>, <strong>Kanāls</strong> vai <strong>Aģents</strong>. Opcija <strong>Uzdevums</strong> parādās, ja jums ir projekts, kurā varat veidot uzdevumus.",
       "Mobilās lietotnes apakšējā navigācijas joslā pieskarieties <strong>Vairāk</strong>. Kamēr izvēlne ir atvērta, plusa poga ir paslēpta.",
       "<strong>Personīgais asistents</strong> kreisajā izvēlnē ir jūsu pašu asistenta saruna. Palūdziet asistentam atrast cilvēku pašreizējā komandas dalībnieku sarakstā.",
       "Katram aģentam, ar kuru runājat, sarunas atrodas zem tā nosaukuma izvēlnē. <strong>Jauna saruna</strong> sāk citu.",
@@ -46,6 +47,7 @@
     ]
   },
   "mentionTeammate": {
+    "openChat": "Kanālā noklikšķiniet vai pieskarieties izceltajam komandas biedra @vārdam, lai atvērtu tiešu sarunu.",
     "title": "Pieminiet komandas biedru, kurš nav pievienojies kanālam",
     "intro": "Kanāla ziņā vai atbildē pavedienā ievadiet @, izvēlieties komandas biedru un nospiediet sūtīšanas pogu. Ja šis cilvēks nav kanāla dalībnieks, Nessie parāda kartīti tikai jums, arī publiskā kanālā. Ar katru izvēli sākotnējā ziņa tiek publicēta tur, kur to rakstījāt.",
     "choices": [

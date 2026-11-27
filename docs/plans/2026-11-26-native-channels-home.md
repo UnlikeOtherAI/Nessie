@@ -4,10 +4,9 @@ Status: in progress, 2026-11-26.
 
 ## Rule
 
-Once a screen is native, nothing about it runs in the WebView. The Channels tab
-on iPhone signs in, reads its data, listens for changes, navigates and draws its
-bar natively. No WebView is mounted while it shows. The web shell stays only for
-tabs that are not converted yet, and it is created when one of them is opened.
+The iPhone Channels menu, conversations and navigation stack are native. One
+signed-in admin document stays mounted for the life of the shell. It owns the
+account, team selection and access-token renewal for every tab.
 
 ## Layout
 
@@ -19,12 +18,17 @@ The home keeps today's layout, drawn as a system `UINavigationBar` (layout "B"):
   with presence (account menu).
 - Body: the Channels menu list on the lighter list surface.
 
+The toolbar appears with the loaded menu. Opening Channels without a network
+connection shows its offline state. Reconnecting retries the home or session read.
+
 A pushed conversation uses the same navigation bar, so nothing is swapped mid-push.
 
 Rows are single tap targets: a conversation row opens it, a project row and a
 section header open and close (the chevron sits right after the title). Only
 Projects and Shared channels keep a ⊕, which opens the web creation flow over
-Channels; a conversation it creates is handed back to the native home. Starring
+Channels; a conversation it creates is handed back to the native home. The
+floating + at the bottom of the Channels menu opens the shared creation menu.
+It hides when a conversation or sheet opens. Starring
 is the star in a conversation's own bar (a person for a DM, an agent for an
 agent's room, otherwise the room), stored as a favourite like the web does.
 
@@ -34,14 +38,13 @@ tab bar follows, and the order is saved with `PATCH /api/auth/me/navigation-sect
 
 ## Pieces
 
-1. **Session** (`mobile/modules/nessie-chat/ios/NativeSession.swift`). UOA sign-in
-   through `ASWebAuthenticationSession` with PKCE:
-   `GET /api/auth/providers/uoa/authorize?codeChallenge&redirectUri&state`, then
-   `POST /api/auth/session {providerId:'uoa', code, codeVerifier, redirectUri}`.
-   The `nessie_refresh` cookie value is kept in the Keychain and presented as a
-   `Cookie` header to `POST /api/auth/refresh`, which rotates it. The access token
-   lives in memory only. Requests send `x-nessie-session-client: native-ios`.
-   The redirect is the app's registered `nessie://auth/callback`.
+1. **Session**. The authenticated shell admits the home through the existing
+   epoch- and team-scoped chat grant. The bearer lives in memory. A team or
+   account change retires the home, its pages and its cached menu. A returning
+   tab in the same team can reuse the menu while it checks for new messages.
+   On upgrade a web account or existing web account history takes precedence.
+   An installation that used only native Channels can transfer its legacy
+   Keychain credential once to the API's secure HttpOnly refresh cookie.
 2. **Data** (`ChannelsHome.swift`). The home reads the same endpoints the web
    menu reads and applies the same rules (sources below).
 3. **Live updates**. The home holds its own `/api/events/stream` connection and
@@ -49,9 +52,9 @@ tab bar follows, and the order is saved with `PATCH /api/auth/me/navigation-sect
    `agent.updated`, `alert.created`, `alert.read`. It also refetches when the app
    becomes active.
 4. **Navigation**. One `NavigationStack` owns the home and every pushed
-   conversation (`NativeChatPage` with a `ChatAPI` built from the native session).
-5. **Shell**. With the native home enabled, `App.tsx` does not mount the admin
-   WebView while the Channels tab shows.
+   conversation (`NativeChatPage` with a `ChatAPI` admitted by the same team grant).
+5. **Shell**. Tab selections use the existing document’s navigation ledger.
+   Older hosted admin versions continue to draw the available section menu.
 
 ## Data sources (web parity)
 

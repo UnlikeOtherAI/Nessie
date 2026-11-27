@@ -12,6 +12,7 @@
       "Sõnumi menüüst saad kopeerida lingi, mis avab sõnumi õiges meeskonnas ja vestluses, või märkida sõnumi enda jaoks lugemata sõnumiks.",
       "Ava vaates <strong>Kanalid</strong> valik <strong>Lugemata sõnumid</strong>, et näha vahekaardi loendurisse arvestatud sõnumeid. Arvesse lähevad ainult lugemata sõnumid kanalites, mille liige oled. Kanaliga liitudes algab lugemata sõnumite arv nullist.",
       "Vaates <strong>Kanalid</strong> näitab iga ahendatud jaotis selles olevate lugemata üksuste koguarvu.",
+      "Avage iPhone’is <strong>Kanalid</strong> ja puudutage alumiste vahelehtede kohal olevat hõljuvat nuppu <strong>+</strong>. Valige <strong>Sõnum</strong>, <strong>Projekt</strong>, <strong>Kanal</strong> või <strong>Agent</strong>. Valik <strong>Ülesanne</strong> ilmub, kui teil on projekt, kus saate ülesandeid luua.",
       "Puudutage mobiilirakenduse alumisel navigeerimisribal valikut <strong>Rohkem</strong>. Plussnupp on menüü avamise ajal peidetud.",
       "<strong>Isiklik assistent</strong> vasakus menüüs on sinu enda assistendi vestlus. Palu assistendil otsida inimest meeskonna praeguste liikmete nimekirjast.",
       "Iga agent, kellega räägid, on menüüs oma nime all oma vestluste loendis. <strong>Uus vestlus</strong> alustab järgmist.",
@@ -46,6 +47,7 @@
     ]
   },
   "mentionTeammate": {
+    "openChat": "Otsevestluse avamiseks klõpsa või puuduta kanalis tiimikaaslase esiletõstetud @nime.",
     "title": "Maini tiimikaaslast, kes pole kanaliga liitunud",
     "intro": "Kirjuta kanalipostitusse või lõime vastusesse @, vali tiimikaaslane ja vajuta saatmisnuppu. Kui ta pole kanali liige, näitab Nessie ainult sulle kaarti. See kehtib ka avalikes kanalites. Iga valik postitab algse sõnumi sinna, kuhu selle kirjutasid.",
     "choices": [
