@@ -117,29 +117,32 @@ export function projectScheduleDocument(input: FinanceScheduleInput, document: F
   const gross = unsigned(principal.gross, currency), disputedGross = unsigned(dispute.disputedGross, currency)
   requireSchedule(disputedGross <= gross, 'invalid_financial_components')
   const active = activeAllocations(allocations, currency, exclusions)
-  let disputedReduction = 0n, undisputedReduction = 0n, unresolved = false
+  let disputedReduction = 0n, undisputedReduction = 0n
   for (const allocation of active) {
+    if (allocation.disputedReduction === null) continue
     const amount = unsigned(allocation.amount, currency)
-    requireSchedule(amount > 0n, 'invalid_financial_components')
-    if (!allocation.disputedReduction) unresolved = true
-    else {
-      const reduction = unsigned(allocation.disputedReduction, currency)
-      requireSchedule(reduction <= amount, 'invalid_financial_components')
-      disputedReduction += reduction
-      undisputedReduction += amount - reduction
-    }
+    const reduction = unsigned(allocation.disputedReduction, currency)
+    disputedReduction += reduction
+    undisputedReduction += amount - reduction
   }
   requireSchedule(disputedReduction <= disputedGross && undisputedReduction <= gross - disputedGross,
     'invalid_financial_components')
   const outstanding = calculateFinanceBalance({ issued: principal.gross,
     allocatedPayments: active.filter(event => event.kind === 'payment').map(event => event.amount),
     allocatedCredits: active.filter(event => event.kind === 'credit').map(event => event.amount) })
+  const remaining = financeMoneyToMinorUnits(outstanding)
+  const disputedCapacity = disputedGross - disputedReduction
+  const undisputedCapacity = gross - disputedGross - undisputedReduction
+  // The remaining amount must fit both capacities. A missing split only matters if
+  // more than one final partition can satisfy those bounds.
+  const minimumDisputed = remaining > undisputedCapacity ? remaining - undisputedCapacity : 0n
+  const maximumDisputed = remaining < disputedCapacity ? remaining : disputedCapacity
+  const unresolved = minimumDisputed !== maximumDisputed
   const partition = emptySchedulePartition(currency, input)
   if (unresolved) partition.unresolved = outstanding
   else {
-    partition.disputed = financeMoneyFromMinorUnits(currency, disputedGross - disputedReduction)
-    const remainder = financeMoneyFromMinorUnits(currency,
-      financeMoneyToMinorUnits(outstanding) - financeMoneyToMinorUnits(partition.disputed))
+    partition.disputed = financeMoneyFromMinorUnits(currency, minimumDisputed)
+    const remainder = financeMoneyFromMinorUnits(currency, remaining - minimumDisputed)
     if (contribution.dateStatus === 'overdue') partition.overdue = remainder
     else if (contribution.dateStatus === 'unplaced') partition.unplaced = remainder
     else if (contribution.dateStatus === 'outside_horizon') partition.datedOutside = remainder
