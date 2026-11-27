@@ -7,6 +7,7 @@ import { cashBusinessDate, FinanceCashQuerySchema, type FinanceCashCommand, type
 import { inspectBankSource } from '../src/services/finance-cash/bank-import.js'
 import { saveFinanceCash, readFinanceCash } from '../src/services/finance-cash/service.js'
 import { readCashReceiptOriginal } from '../src/services/finance-cash/receipts.js'
+import { readBankStatementOriginal } from '../src/services/finance-cash/statement-read.js'
 import { createReceiptFiles } from './finance-cash-files.fixture.js'
 import { dayString, cashDate, nextCashDate } from '../src/services/finance-cash/values.js'
 import { createPolicyRule } from '../src/services/policy-rules.js'
@@ -28,7 +29,7 @@ test('monthly and yearly entries return to their original day after a short mont
 
 test('team cash book persists movements, matches and originals exactly once and isolates teams', {
   skip: !process.env.DATABASE_URL,
-}, async () => {
+}, async t => {
   const db = new PrismaClient()
   const user = await db.user.create({ data: { superAdmin: true } })
   const org = await db.organization.create({ data: {} })
@@ -46,6 +47,7 @@ test('team cash book persists movements, matches and originals exactly once and 
     }
     const actor = await teamActor(), other = await teamActor()
     const receiptFiles = await createReceiptFiles(db)
+    t.after(receiptFiles.close)
     const write = (cmd: FinanceCashCommand, key = randomUUID()) =>
       saveFinanceCash(db, actor, key, cmd, receiptFiles.files)
     const inventory = (area: FinanceCashArea, viewer = actor, filters: Record<string, string> = {}) =>
@@ -71,9 +73,11 @@ test('team cash book persists movements, matches and originals exactly once and 
     await assert.rejects(write({ action: 'reverseEntry', entryId: movement.resultId, date: entry.date,
       description: 'Receipt-linked expense' }), { code: 'conflict' })
     const scope = { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }
+    const savedReceipt = await db.financeCashReceipt.findUniqueOrThrow({ where: { id: receipt.resultId } })
+    assert.equal(savedReceipt.original, null)
+    assert.ok(savedReceipt.originalAttachmentId)
     const kept = await readCashReceiptOriginal(db, scope, receipt.resultId, receiptFiles.files)
     assert.deepEqual(kept.original, original)
-    await receiptFiles.close()
     const transfer = await write({ action: 'transfer', accountId, destinationId: reserve, date: entry.date,
       description: 'Float', amount: '2.00' })
     const statement = { action: 'import', accountId, lines: [{ externalId: 'EXT-1', date: entry.date,
@@ -207,7 +211,12 @@ test('team cash book persists movements, matches and originals exactly once and 
     assert.equal(statementA.resultId, statementB.resultId, 'Independently retried files reuse the original statement')
     const statementId = statementA.resultId
     const stored = await db.financeCashStatement.findUniqueOrThrow({ where: { id: statementId } })
-    assert.deepEqual(Buffer.from(stored.original), Buffer.from(originalStatement, 'base64'))
+    assert.equal(stored.original, null)
+    assert.ok(stored.originalAttachmentId)
+    const bankOriginal = await readBankStatementOriginal(db, scope, statementId, receiptFiles.files)
+    const statementBytes = Buffer.from(originalStatement, 'base64')
+    assert.deepEqual(Buffer.from(bankOriginal.original), statementBytes)
+    assert.equal(await receiptFiles.files.usageForScope(scope), BigInt(original.length + statementBytes.length))
     const collision = { ...source, original: raw('2024-02-15,J-1,Altered,-5') }
     assert.deepEqual((await review(collision)).review.issues, [{ code: 'referenceConflict', row: 2 }])
     const read = (filters: object, viewer = actor) => readFinanceCash(db, viewer,

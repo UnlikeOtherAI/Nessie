@@ -13,6 +13,7 @@ import { saveCashSupplier } from './suppliers.js'
 import { reverseCashEntry } from './reversal.js'
 import { postToCashAccount } from './posting.js'
 import { importBankSource, importLegacyBankLines } from './bank-import.js'
+import { withBankOriginal } from './bank-original.js'
 import { changeBankStatement, matchCashLine } from './bank-statements.js'
 import { changeCashSchedule } from './schedules.js'
 import { applyCashReceipt, postLegacyReceipt } from './receipts.js'
@@ -20,7 +21,7 @@ import { uploadCashReceipt, type CashReceiptUpload } from './receipt-upload.js'
 import { cashCommandHash, closeCashCommand, openCashCommand, prepareCashActions, type CashAction } from './command-book.js'
 import { cashDate, FinanceCashError } from './values.js'
 
-type LedgerCommand = Exclude<FinanceCashCommand, CashReceiptUpload>
+type LedgerCommand = Exclude<FinanceCashCommand, CashReceiptUpload | { action: 'statementImport' }>
 
 async function apply(
   tx: Prisma.TransactionClient, bookId: string, command: LedgerCommand, key: string, actorId: string,
@@ -45,7 +46,6 @@ async function apply(
     case 'editSchedule': case 'postScheduled': case 'stopSchedule': case 'pauseSchedule': case 'resumeSchedule':
     case 'skipSchedule': return changeCashSchedule(tx, bookId, command, new Date(), key)
     case 'import': return importLegacyBankLines(tx, bookId, command)
-    case 'statementImport': return importBankSource(tx, bookId, actorId, command.source)
     case 'statementClose': case 'statementReopen': case 'statementCorrect': return changeBankStatement(tx, bookId, actorId, command)
     case 'match': case 'matchGroup': return matchCashLine(tx, bookId, command, actorId, key)
     case 'preferences': return (await tx.financeCashBook.update({
@@ -89,13 +89,20 @@ export async function saveFinanceCash(
       return await uploadCashReceipt(db, files, actor, key, command, accesses)
     }
     const inputHash = cashCommandHash(command)
-    return await db.$transaction(async tx => {
+    const commit = async (tx: Prisma.TransactionClient, applyCommand: (bookId: string) => Promise<string>) => {
       const book = await openCashCommand(tx, accesses, key, inputHash)
       await approval?.check(tx, book.bookId, Boolean(book.replayed))
-      const resultId = book.replayed ?? await apply(tx, book.bookId, command, key, accesses[0]!.sponsorUserId)
+      const resultId = book.replayed ?? await applyCommand(book.bookId)
       await closeCashCommand(tx, accesses, book, key, inputHash, resultId, command.action, approval?.complete)
       return { key, resultId }
-    }, { timeout: 30000 })
+    }
+    const access = accesses[0]!
+    if (command.action === 'statementImport') return await withBankOriginal(db, files, actor, {
+      organizationId: access.organizationId, teamId: access.teamId,
+    }, (tx, attachOriginal) => commit(tx, bookId =>
+      importBankSource(tx, bookId, access.sponsorUserId, command.source, attachOriginal)))
+    return await db.$transaction(tx => commit(tx, bookId =>
+      apply(tx, bookId, command, key, access.sponsorUserId)), { timeout: 30000 })
   } finally { for (const access of accesses) await access.recheckDelivery(db) }
 }
 

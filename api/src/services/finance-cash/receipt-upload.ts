@@ -69,7 +69,7 @@ export async function uploadCashReceipt(db: PrismaClient, files: FileService, ac
         // Saved by another request while the bytes were written: these are discarded.
         if (receiptId || !details) throw new AlreadyKept()
         resultId = (await writer.financeCashReceipt.create({ data: { bookId: book.bookId, ...details,
-          attachmentId: attachment.id, storedSha256: written.contentDigest!, originalSha256,
+          originalAttachmentId: attachment.id, storedSha256: written.contentDigest!, originalSha256,
           filename: command.filename, mime: command.mime,
           changes: { create: { kind: 'saved', revision: 1, actorId: sponsorUserId } } },
         select: { id: true } })).id

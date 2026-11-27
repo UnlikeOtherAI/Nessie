@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import type { FileService } from '@nessie/runtime'
 import { APPROVAL_ACTIONS, isFinanceProposalApprovalAction, type AuthorizedActionContext,
   type FinanceProposalApprovalAction } from '@nessie/schemas'
 
@@ -8,7 +9,7 @@ import { cashEffectProposals } from './finance-cash-effects.js'
 import { generalLedgerProposals } from './finance-general-ledger/proposals.js'
 import type { FinanceNativeRequirement } from './finance-native-access.js'
 import type { FinanceProposalGrantCheck } from './finance-proposals.js'
-import { bankMatchProposals, bankStatementProposals } from './finance-bank-proposals.js'
+import { bankMatchProposals, createBankStatementProposals } from './finance-bank-proposals.js'
 import { receiptPostingProposals } from './finance-receipt-proposals.js'
 import { financePayableProposalServices as payables } from './finance-payables/proposals.js'
 import { schedulePostingProposals } from './finance-schedule-proposals.js'
@@ -54,7 +55,6 @@ const services: Partial<Record<FinanceProposalApprovalAction, FinanceProposalReg
   [APPROVAL_ACTIONS.financePayableReverseCredit]: payables.reverseCredit,
   [APPROVAL_ACTIONS.financePayableVoidBill]: payables.voidBill,
   [APPROVAL_ACTIONS.financeCashPostScheduled]: schedulePostingProposals,
-  [APPROVAL_ACTIONS.financeCashStatement]: bankStatementProposals,
   [APPROVAL_ACTIONS.financeCashMatchGroup]: bankMatchProposals,
   [APPROVAL_ACTIONS.financeNativeConfigureIssuer]: issuerConfigurationProposals,
   [APPROVAL_ACTIONS.financeNativeCreateSeries]: seriesCreationProposals,
@@ -64,13 +64,14 @@ const services: Partial<Record<FinanceProposalApprovalAction, FinanceProposalReg
 
 export async function financeProposalFor(db: PrismaClient, actor: AuthorizedActionContext, id: string,
   settlement?: () => SettlementProposalPort, lifecycle?: () => DocumentProposalPort, mail?: () => MailProposalPort,
-  association?: () => AssociationProposalPort) {
+  association?: () => AssociationProposalPort, statementFiles?: FileService | null) {
   const { organizationId, teamId } = actor.tenant
   const credentialId = actor.actionContext.agentCredentialId
   if (!teamId) throw new FinanceCashError('not_found')
   const row = await db.approvalRequest.findFirst({ where: { id, organizationId, teamId,
     requiredApproverUserId: actor.actor.actorId, ...(credentialId ? { agentAccessCredentialId: credentialId } : {}) },
   select: { action: true } })
+  if (row?.action === APPROVAL_ACTIONS.financeCashStatement) return createBankStatementProposals(statementFiles)
   if (row?.action === APPROVAL_ACTIONS.financeNativeRemapInvoice) return associationRemappingProposals('invoice', association)
   if (row?.action === APPROVAL_ACTIONS.financeNativeRemapCredit) return associationRemappingProposals('credit', association)
   const docs = documentProposals(lifecycle)

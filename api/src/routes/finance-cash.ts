@@ -69,6 +69,9 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps,
         return FinanceCashResultSchema.parse(
           await saveFinanceCash(deps.prisma, actor, input.key, input.command, deps.fileService))
       } catch (error) {
+        if (error instanceof FinanceCashError && error.code === 'storage_quota') {
+          return sendApiError(reply, 507, 'STORAGE_QUOTA_EXCEEDED', 'STORAGE_QUOTA_EXCEEDED')
+        }
         if (error instanceof FinanceSupplierConflict && error.supplierId) {
           const supplierId = error.supplierId
           const details = await protect([{ resourceType: 'finance_cash', action: 'view' }], async () =>
@@ -101,7 +104,7 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps,
     const params = parse(z.object({ id: z.string().uuid() }).strict(), request.params, reply)
     if (!params) return
     const file = await protect([{ resourceType: 'finance_cash', action: 'view' }],
-      () => readBankStatementOriginal(deps.prisma, bookScope(actor.tenant), params.id))
+      () => readBankStatementOriginal(deps.prisma, bookScope(actor.tenant), params.id, deps.fileService))
     reply.type('text/csv; charset=utf-8').header('Content-Disposition', "attachment; filename*=UTF-8''" +
       encodeURIComponent(file.filename).replace(/['()*]/g, c => '%' + c.charCodeAt(0).toString(16)))
     return reply.send(Buffer.from(file.original))

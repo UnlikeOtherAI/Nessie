@@ -257,6 +257,15 @@ const canAccessCommsCustomerPicture = async (
   return stream.endpoint.organizationId === input.organizationId && stream.endpoint.teamId === input.teamId
 }
 
+const isFinancePrivateAttachment = async (prisma: PrismaClient, attachmentId: string): Promise<boolean> => {
+  const [artifact, receipt, statement] = await Promise.all([
+    prisma.financeNativeArtifactOutput.count({ where: { attachmentId } }),
+    prisma.financeCashReceipt.count({ where: { originalAttachmentId: attachmentId } }),
+    prisma.financeCashStatement.count({ where: { originalAttachmentId: attachmentId } }),
+  ])
+  return artifact > 0 || receipt > 0 || statement > 0
+}
+
 /**
  * Whether an attachment may be linked somewhere new — a logo, an avatar, a
  * feedback item. Every such surface serves the file on its own authority,
@@ -273,13 +282,12 @@ export const isRelinkableAttachment = async (
   attachment: { id: string; executorCommandId?: string | null; commsMessageId?: string | null },
 ): Promise<boolean> => {
   if (attachment.executorCommandId || attachment.commsMessageId) return false
-  const [toolImage, portrait, financeArtifact, financeReceipt] = await Promise.all([
+  const [toolImage, portrait, financePrivate] = await Promise.all([
     prisma.toolImageAttachment.count({ where: { attachmentId: attachment.id } }),
     prisma.personalAssistantPortrait.count({ where: { attachmentId: attachment.id } }),
-    prisma.financeNativeArtifactOutput.count({ where: { attachmentId: attachment.id } }),
-    prisma.financeCashReceipt.count({ where: { attachmentId: attachment.id } }),
+    isFinancePrivateAttachment(prisma, attachment.id),
   ])
-  return toolImage === 0 && portrait === 0 && financeArtifact === 0 && financeReceipt === 0
+  return toolImage === 0 && portrait === 0 && !financePrivate
 }
 
 const isOrganizationAdmin = async (
@@ -318,12 +326,10 @@ export const canAccessAttachment = async (
   },
 ): Promise<boolean> => {
   if (attachment.organizationId !== input.organizationId) return false
-  // A retained Finance output or expense receipt original can only be downloaded through
-  // Finance's current source ACLs.
+  // Retained Finance outputs and receipt or statement originals use their Finance source ACLs.
   if (attachment.uploaderId === null && !attachment.messageId && !attachment.emailMessageId
     && !attachment.commsMessageId && !attachment.taskId && !attachment.knowledgePageId && !attachment.executorCommandId
-    && (await prisma.financeNativeArtifactOutput.count({ where: { attachmentId: attachment.id } })
-      || await prisma.financeCashReceipt.count({ where: { attachmentId: attachment.id } }))) return false
+    && await isFinancePrivateAttachment(prisma, attachment.id)) return false
   if (input.liveEntitlements && !liveEntitlementsMatchReader(input.liveEntitlements,
     input.organizationId, input.userId, input.teamId)) return false
   // Legal submission evidence follows fresh org-management authority before uploader or asset shortcuts.

@@ -1,3 +1,4 @@
+import { QuotaExceededError } from '@nessie/runtime'
 import { FinanceNativeArtifactError } from '../finance-native-artifacts/contract.js'
 import { FinanceDraftError } from '../finance-drafts/errors.js'
 import { FinanceNativeAccessError } from '../finance-native-access.js'
@@ -23,6 +24,7 @@ const as = (status: number, code: string): FinanceNativeFailure => ({ status, co
  * never a claim that nothing happened.
  */
 export const financeNativeFailure = (error: unknown): FinanceNativeFailure => {
+  if (error instanceof QuotaExceededError) return as(507, 'STORAGE_QUOTA_EXCEEDED')
   if (error instanceof FinanceDraftError) return as(error.status, error.code)
   if (error instanceof FinanceNativeArtifactError) {
     const status = error.code === 'not_found' ? 404 : error.code === 'invalid_request' ? 400
