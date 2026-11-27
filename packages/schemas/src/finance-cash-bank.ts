@@ -45,3 +45,17 @@ export const FinanceCashStatementSchema = z.object({
   }).strict()).optional(),
 }).strict()
 export type FinanceCashStatement = z.infer<typeof FinanceCashStatementSchema>
+
+const FinanceCashBankMatchEntrySchema = z.object({
+  id, description: label, date, amount: FinanceAmountSchema, currency: FinanceCurrencySchema,
+}).strict()
+export const FinanceCashBankMatchEntriesSchema = z.array(FinanceCashBankMatchEntrySchema)
+export const FINANCE_BANK_MATCH_HISTORY_PAGE_SIZE = 25
+export const FinanceCashBankMatchHistorySchema = z.object({
+  total: z.number().int().nonnegative(),
+  rows: z.array(z.object({
+    key: id, actorId: id, at: z.string().datetime(),
+    previousEntries: FinanceCashBankMatchEntriesSchema, entries: FinanceCashBankMatchEntriesSchema,
+  }).strict()).max(FINANCE_BANK_MATCH_HISTORY_PAGE_SIZE),
+}).strict()
+export type FinanceCashBankMatchHistory = z.infer<typeof FinanceCashBankMatchHistorySchema>

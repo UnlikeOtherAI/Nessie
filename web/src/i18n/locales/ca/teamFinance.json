@@ -1,0 +1,28 @@
+{
+  "intro": "Un client paga una part d’una factura i després emeteu una nota de crèdit. Abans d’enviar un recordatori, quant queda pendent? Obriu la factura a Finances per veure el pagament, la nota de crèdit i el saldo que en resulta.",
+  "rollout": "Finances està en implantació limitada. Si hi teniu accés, seleccioneu l’equip i obriu Finances. Els vostres permisos determinen quins registres d’aquest equip podeu veure i modificar.",
+  "example": {
+    "title": "Proveu una factura d’exemple",
+    "invoice": "Import de la factura",
+    "entries": "Inclòs en el saldo",
+    "payment": "Pagament rebut",
+    "credit": "Nota de crèdit",
+    "balance": "Encara pendent"
+  },
+  "receipts": {
+    "title": "Trobeu el justificant d’una despesa",
+    "text": "Un company ja ha registrat un bitllet de tren. Vinculeu-hi el justificant i el fitxer original es conserva amb l’assentament. Si algú torna a pujar el mateix fitxer, pot obrir la còpia desada. Per a una factura de proveïdor pagada a terminis, obriu-la per veure cada pagament i l’import que encara queda per pagar."
+  },
+  "bank": {
+    "title": "Tanqueu els comptes amb l’extracte bancari",
+    "text": "Importeu el CSV del banc i vinculeu-ne les línies amb les transaccions del compte de caixa. Quan els saldos coincideixin i totes les línies estiguin comptabilitzades, podeu tancar l’extracte. Si més endavant arriba una correcció, reobriu-lo amb un motiu. El tancament anterior es manté a l’historial."
+  },
+  "schedules": {
+    "title": "Decidiu quan registrar el lloguer del mes següent",
+    "text": "Una programació porta el lloguer a revisió en la seva data de venciment. Algú de l’equip revisa l’assentament i el confirma abans que canviï el saldo del compte. Quan el període estigui llest, deseu un informe datat per al vostre comptable. Les xifres es mantenen iguals quan el torneu a descarregar."
+  },
+  "start": {
+    "text": "Podeu preguntar a l’Assistent de Nessie com fer una tasca des d’una pàgina de Finances. La <guide>guia de Finances de l’equip</guide> explica els justificants, els comptes, la conciliació i les programacions.",
+    "cta": "Pregunteu sobre l’accés a Finances"
+  }
+}
