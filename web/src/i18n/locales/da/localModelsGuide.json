@@ -234,6 +234,7 @@
       "En iPhone kan ikke være et Bluetooth-tastatur, så den skriver via Wi‑Fi i stedet. Åbn Nessies dikteringsapp på computeren, og start parring af en telefon. Åbn Computer keyboard på iPhonen, og vælg Scan pairing code eller Enter code by hand: Vælg computeren, kontrollér at fingeraftrykket stemmer, og indtast dens 6-cifrede kode. Hold den store tast nede for at tale, eller tryk for at starte og tryk igen for at stoppe; teksten går direkte til appen i forgrunden på computeren. Forget computer fjerner parringen."
     ]
   },
+  "dictationAppearance": "På Windows og Mac kan du vælge et tema under Dine indstillinger → Udseende → Farver. Dikteringsvinduet og optagelseslinjen opdateres, mens de er åbne. Diktering bruger også samme tema, når du åbner den fra Nessie på iOS eller Android.",
   "dictationLibrary": {
     "title": "Noter, ordbog og modeller",
     "text": [

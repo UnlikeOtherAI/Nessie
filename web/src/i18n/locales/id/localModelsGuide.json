@@ -234,6 +234,7 @@
       "iPhone tidak bisa menjadi keyboard Bluetooth, jadi iPhone mengetik melalui Wi‑Fi. Di komputer, buka aplikasi dikte Nessie dan mulai memasangkan ponsel. Di iPhone, buka Computer keyboard lalu pilih Scan pairing code atau Enter code by hand: pilih komputer, pastikan sidik jarinya cocok, lalu ketik kode 6 digitnya. Tahan tombol besar untuk berbicara, atau ketuk untuk mulai dan ketuk lagi untuk selesai; teks langsung masuk ke aplikasi yang sedang di depan pada komputer. Forget computer menghapus pemasangan."
     ]
   },
+  "dictationAppearance": "Di Windows dan Mac, pilih tema di Pengaturan Anda → Tampilan → Warna. Jendela dikte dan bilah rekaman langsung berubah meskipun sedang terbuka. Dikte yang dibuka dari Nessie di iOS atau Android juga menggunakan tema yang sama.",
   "dictationLibrary": {
     "title": "Catatan, kamus, dan model",
     "text": [

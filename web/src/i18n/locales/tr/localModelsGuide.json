@@ -234,6 +234,7 @@
       "iPhone bir Bluetooth klavye olamaz, bu yüzden bunun yerine Wi‑Fi üzerinden yazar. Bilgisayarda Nessie dikte uygulamasını açın ve bir telefonu eşleştirmeye başlayın. iPhone’da Computer keyboard’u açın ve Scan pairing code veya Enter code by hand seçeneğini seçin: bilgisayarı seçin, parmak izinin eşleştiğini kontrol edin ve 6 haneli kodunu yazın. Konuşmak için büyük tuşu basılı tutun ya da başlatmak için dokunup bitirmek için yeniden dokunun; metin doğrudan bilgisayarda öndeki uygulamaya gider. Forget computer eşleştirmeyi kaldırır."
     ]
   },
+  "dictationAppearance": "Windows ve Mac’te Ayarlarınız → Görünüm → Renkler bölümünden bir tema seçin. Dikte penceresi ve kayıt çubuğu açıkken de güncellenir. iOS veya Android’de Nessie içinden açılan dikte ekranı da aynı temayı kullanır.",
   "dictationLibrary": {
     "title": "Notlar, sözlük ve modeller",
     "text": [

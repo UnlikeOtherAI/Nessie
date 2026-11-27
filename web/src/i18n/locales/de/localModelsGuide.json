@@ -234,6 +234,7 @@
       "Ein iPhone kann keine Bluetooth-Tastatur sein, daher schreibt es stattdessen über WLAN. Öffnen Sie auf dem Computer die Nessie-Diktier-App und starten Sie das Koppeln eines Telefons. Öffnen Sie auf dem iPhone Computertastatur und wählen Sie Kopplungscode scannen oder Code von Hand eingeben: Wählen Sie den Computer, prüfen Sie, ob der Fingerabdruck übereinstimmt, und geben Sie den 6-stelligen Code ein. Halten Sie die große Taste zum Sprechen oder tippen Sie zum Starten und erneut zum Beenden; der Text geht direkt an die App im Vordergrund des Computers. Computer vergessen entfernt die Kopplung."
     ]
   },
+  "dictationAppearance": "Wähle unter Windows und auf dem Mac ein Design unter Deine Einstellungen → Erscheinungsbild → Farben. Das Diktierfenster und die Aufnahmeleiste wechseln die Farben auch, während sie geöffnet sind. Wenn du die Diktierfunktion in Nessie auf iOS oder Android öffnest, verwendet sie ebenfalls dieses Design.",
   "dictationLibrary": {
     "title": "Notizen, Wörterbuch und Modelle",
     "text": [

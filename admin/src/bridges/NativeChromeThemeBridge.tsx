@@ -78,16 +78,15 @@ export const NativeChromeThemeBridge = () => {
       if (!probe) return
       const palette = getComputedStyle(probe)
       const chrome = readNativeChromeTheme(palette)
-      // The desktop window takes the chrome itself: it is what a reload paints
-      // while there is no document, and what macOS draws its titlebar in.
-      publishDesktopChrome(chrome)
-      const bridge = target.ReactNativeWebView
-      if (!bridge) return
       const frame = probe.parentElement
       const shell = frame?.classList.contains('focus-mode')
         ? frame.querySelector(':scope > .admin-shell')
         : null
       const shellStyle = shell ? getComputedStyle(shell) : null
+      const content = shellStyle ?? getComputedStyle(document.documentElement)
+      publishDesktopChrome(chrome, palette, content, shellStyle ? 'light' : content.colorScheme)
+      const bridge = target.ReactNativeWebView
+      if (!bridge) return
       const shellBackground = shellStyle?.backgroundColor ?? ''
       const focusSurface = shell && !isTransparentColour(shellBackground) ? shellBackground : null
       // Only the React Native shell floats a creation sheet over the list; a
@@ -103,7 +102,7 @@ export const NativeChromeThemeBridge = () => {
       postPalette(
         bridge,
         { ...chrome, ...listPalette, chatColors: readNativeChatColors(
-          shellStyle ?? getComputedStyle(document.documentElement), list ? getComputedStyle(list) : palette) },
+          content, list ? getComputedStyle(list) : palette) },
         readNativeBackdrop({ focusSurface, ipad, iosPhone, palette }),
       )
     }
@@ -115,10 +114,11 @@ export const NativeChromeThemeBridge = () => {
     // bridge that remounts in the same commit keeps ownership without a flash.
     const handBack = (): void => {
       if (target.__nessieChromeThemePublisher) return
-      const documentPalette = readNativeChromeTheme(getComputedStyle(document.documentElement), { fromPage: false })
+      const content = getComputedStyle(document.documentElement)
+      const documentPalette = readNativeChromeTheme(content, { fromPage: false })
       // The sign-in doorway has colours of its own; the window follows it out
       // of the shell rather than keeping the chrome of a session that ended.
-      publishDesktopChrome(documentPalette)
+      publishDesktopChrome(documentPalette, content, content)
       const bridge = target.ReactNativeWebView
       if (!bridge) return
       const bodyBackground = document.body ? getComputedStyle(document.body).backgroundColor : ''
@@ -135,7 +135,7 @@ export const NativeChromeThemeBridge = () => {
     // A theme switch writes `data-theme`; the organisation palette is a
     // <style> in <head>; focus mode is a class on the frame.
     const rootObserver = new MutationObserver(schedule)
-    rootObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] })
+    rootObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-appearance', 'class'] })
     const headObserver = new MutationObserver((records) => {
       if (touchesOrganizationTheme(records)) schedule()
     })

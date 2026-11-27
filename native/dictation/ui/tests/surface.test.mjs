@@ -29,7 +29,7 @@ function fixture({ bar = false, platform = 'Win32' } = {}) {
   const state = {
     status: { phase: 'downloading', enabled: false, downloadedBytes: 350, totalBytes: 1000 },
     settings: { shortcut: 'Control+Shift+Space', retainHistory: true, captureError: 'microphone' },
-    history: [],
+    history: [], appearance: '',
   }
   let rejectCopy = false, rejectShortcut = false
   const calls = [], requests = [], timers = new Map(), listeners = new Map()
@@ -63,12 +63,29 @@ function fixture({ bar = false, platform = 'Win32' } = {}) {
   vm.runInContext(source, context)
   const refresh = () => vm.runInContext('refresh()', context)
   return { element, state, refresh, calls, requests,
+    appearanceChanged: () => listeners.get('dictation-appearance')?.(),
     nativeShortcut: payload => listeners.get('dictation-shortcut')?.({ payload }), expireToast: () => {
     for (const [id, timer] of timers) if (timer.delay === 2000) { timers.delete(id); timer.callback() }
   }, rejectCopy: value => { rejectCopy = value },
     rejectShortcut: value => { rejectShortcut = value } }
 }
 const chord = (code, modifiers = {}) => ({ key: code, code, preventDefault() {}, ...modifiers })
+test('the library and recording bar accept live appearance changes and recover from a failed read', async () => {
+  for (const bar of [false, true]) {
+    const { state, element, appearanceChanged } = fixture({ bar });
+    await appearanceChanged();
+    state.appearance = ':root{--nav-surface:#181827;--surface:#fff;color-scheme:light;}';
+    await appearanceChanged();
+    assert.equal(element('appearance').textContent, state.appearance);
+    state.reject = 'appearance';
+    state.appearance = ':root{--nav-surface:#dfe7fd;--surface:#fff;color-scheme:light;}';
+    await appearanceChanged();
+    assert.match(element('appearance').textContent, /#181827/);
+    state.reject = null;
+    await appearanceChanged();
+    assert.equal(element('appearance').textContent, state.appearance);
+  }
+});
 test('first use asks before recording and declining keeps local dictation available', async () => {
   const { state, element, refresh, requests } = fixture()
   state.status.phase = 'ready'; state.status.enabled = true

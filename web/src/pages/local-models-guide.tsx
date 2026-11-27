@@ -38,6 +38,7 @@ export const LocalModelsGuidePage = () => {
       <GuideSection copy={copy.share} id="share-with-your-team" tags={tags} />
       <GuideSection copy={copy.words} id="what-the-words-mean" tags={tags} />
       <GuideSection copy={copy.dictation} id="local-english-dictation" tags={tags}>
+        <p>{copy.dictationAppearance}</p>
         <pre><code>{`POST http://127.0.0.1:17861/v1/audio/transcriptions
 Authorization: Bearer <TOKEN>
 Content-Type: application/json

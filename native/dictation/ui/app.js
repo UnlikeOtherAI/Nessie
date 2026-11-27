@@ -416,8 +416,17 @@ async function refresh() {
   renderPhone(p);
 }
 const reportRefresh = () => { refresh().catch(() => error(t[62])); };
+let appearanceRequest = 0;
+async function refreshAppearance() {
+  const request = ++appearanceRequest;
+  try {
+    const css = await invoke('appearance');
+    if (request === appearanceRequest && typeof css === 'string') el('appearance').textContent = css;
+  } catch { /* Keep the palette served with the document if the bridge is unavailable. */ }
+}
 const events = window.__TAURI__.event;
 if (events) {
+  events.listen('dictation-appearance', refreshAppearance).then(refreshAppearance, refreshAppearance);
   events.listen('dictation-updated', reportRefresh).then(reportRefresh).catch(() => error(t[62]));
   events.listen('dictation-level', event => {
     const level = Number(event.payload);
@@ -425,3 +434,4 @@ if (events) {
   }).catch(() => {});
 } else setTimeout(reportRefresh);
 window.addEventListener?.('focus', reportRefresh);
+window.addEventListener?.('focus', refreshAppearance);

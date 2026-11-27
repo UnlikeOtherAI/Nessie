@@ -234,6 +234,7 @@
       "iPhone nie może być klawiaturą Bluetooth, więc zamiast tego pisze przez Wi‑Fi. Na komputerze otwórz aplikację do dyktowania Nessie i rozpocznij parowanie telefonu. Na iPhonie otwórz Computer keyboard i wybierz Scan pairing code lub Enter code by hand: wybierz komputer, sprawdź, czy odcisk się zgadza, i wpisz jego 6-cyfrowy kod. Przytrzymaj duży klawisz, aby mówić, lub dotknij, aby zacząć, i ponownie, aby zakończyć; tekst trafia prosto do aplikacji na pierwszym planie na komputerze. Forget computer usuwa parowanie."
     ]
   },
+  "dictationAppearance": "W systemie Windows i na Macu wybierz motyw w sekcji Twoje ustawienia → Wygląd → Kolory. Okno dyktowania i pasek nagrywania zmienią kolory od razu, nawet jeśli są otwarte. Dyktowanie otwarte z aplikacji Nessie na iOS lub Androidzie również korzysta z tego samego motywu.",
   "dictationLibrary": {
     "title": "Notatki, słownik i modele",
     "text": [

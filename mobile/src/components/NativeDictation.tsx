@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Alert, AppState, DeviceEventEmitter, Linking, Modal, PermissionsAndroid, Platform,
-  Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native'
+  Pressable, ScrollView, StatusBar, StyleSheet, Switch, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { dictationCore, dictationMicrophone } from '../../modules/nessie-dictation'
 import { DictationCapture } from '../lib/dictation-capture'
@@ -14,6 +14,7 @@ import { PhoneKeyboardDoorway } from './PhoneKeyboard'
 import keyboardStrings from '../../modules/nessie-dictation/keyboard-ios/host-strings.json'
 import { readNativeLocale } from '../i18n/native'
 import { DictationButton as Button, DictationText as Text, useDictationColours } from './DictationSurface'
+import { isDark } from '../lib/native-colour'
 
 type Row = { id: number; text: string }
 export const NativeDictation = ({ standalone = false }: { standalone?: boolean }) => {
@@ -210,6 +211,7 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
     { text: t[71], style: 'destructive', onPress: () => void act(() => localDictation({ action: 'clearHistory' })) },
   ])
   return <Modal visible={visible} onRequestClose={close}>
+    {visible && !standalone ? <StatusBar barStyle={isDark(colours.background) ? 'light-content' : 'dark-content'} /> : null}
     <SafeAreaView style={[styles.safe, { backgroundColor: colours.background }]}>
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
         <View style={styles.header}><View style={styles.flex}>
@@ -264,10 +266,11 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
           <Text style={styles.title}>{t[6]}</Text>
           <View style={styles.row}><Text style={styles.flex}>{t[7]}</Text>
             <Switch value={status?.enabled ?? false}
+              trackColor={colours.switchTrack}
               disabled={!ready || recording || starting || busy || keyboardActive}
               accessibilityLabel={t[7]} onValueChange={(enabled) => void act(() => localDictation({ action: 'enable', enabled }))} /></View>
           <View style={styles.row}><Text style={styles.flex}>{t[11]}</Text>
-            <Switch value={retain} accessibilityLabel={t[11]}
+            <Switch value={retain} accessibilityLabel={t[11]} trackColor={colours.switchTrack}
             onValueChange={(enabled) => void act(() => localDictation({ action: 'retainHistory', enabled }))} /></View>
           {historySync ? <Text accessibilityLiveRegion="polite" style={{ color: colours.muted }}>{t[151]} {t[syncIndex]}</Text> : null}
         </View>

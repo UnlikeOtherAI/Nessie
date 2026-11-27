@@ -2,6 +2,26 @@ import { isDesktopApp } from './desktop'
 import { invokeDesktop } from './desktop-invoke'
 import type { NativeChromeThemeMessage } from './native-chrome-theme'
 
+const workColors = {
+  surface: '--main', soft: '--panel-soft', hover: '--main-hover',
+  text: '--tx', muted: '--tx2', line: '--line', button: '--accent',
+  'on-button': '--on-accent', accent: '--accent', focus: '--accent',
+  live: '--danger-text', danger: '--danger-text', 'danger-soft': '--danger-soft',
+  scrim: '--scrim',
+}
+
+const navColors = {
+  'nav-surface': '--rail', 'nav-text': '--tx', 'nav-muted': '--tx2',
+  'nav-hover': '--overlay-weak', selected: '--accent-soft',
+  'nav-line': '--line',
+  'nav-live': '--danger-text', warning: '--warning-text',
+}
+
+type PaletteStyle = Pick<CSSStyleDeclaration, 'colorScheme' | 'getPropertyValue'>
+
+const readColors = (style: PaletteStyle, tokens: Record<string, string>) =>
+  Object.fromEntries(Object.entries(tokens).map(([key, token]) => [key, style.getPropertyValue(token).trim()]))
+
 /**
  * Hands the Tauri window the chrome the page is drawing, because two parts of
  * it are the shell's to paint and not the page's
@@ -22,10 +42,20 @@ import type { NativeChromeThemeMessage } from './native-chrome-theme'
  * element the React Native shell reads, so a theme with its own chrome scope
  * and focus mode both reach the window by CSS alone.
  */
-export const publishDesktopChrome = (chrome: NativeChromeThemeMessage): void => {
+export const publishDesktopChrome = (
+  chrome: NativeChromeThemeMessage,
+  navigation: PaletteStyle,
+  content: PaletteStyle,
+  contentScheme = content.colorScheme,
+): void => {
   if (!isDesktopApp() || !chrome.headerSurface) return
   void invokeDesktop('desktop_set_chrome', {
     background: chrome.headerSurface,
     scheme: chrome.scheme,
+    appearance: {
+      ...readColors(content, workColors),
+      ...readColors(navigation, navColors),
+      'content-scheme': contentScheme,
+    },
   }).catch(() => undefined)
 }

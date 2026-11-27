@@ -234,6 +234,7 @@
       "iPhone은 Bluetooth 키보드가 될 수 없으므로 대신 Wi‑Fi로 입력합니다. 컴퓨터에서 Nessie 받아쓰기 앱을 열고 전화기 페어링을 시작하세요. iPhone에서 Computer keyboard를 열고 Scan pairing code 또는 Enter code by hand를 선택하세요. 컴퓨터를 고르고 지문이 일치하는지 확인한 뒤 6자리 코드를 입력합니다. 큰 키를 누르고 있는 동안 말하거나, 탭하여 시작하고 다시 탭하여 끝냅니다. 텍스트는 컴퓨터의 맨 앞 앱으로 바로 입력됩니다. Forget computer는 페어링을 해제합니다."
     ]
   },
+  "dictationAppearance": "Windows와 Mac에서는 내 설정 → 모양 → 색상에서 테마를 선택하세요. 받아쓰기 창과 녹음 막대는 열려 있는 동안에도 업데이트됩니다. iOS나 Android에서 Nessie를 통해 연 받아쓰기에도 같은 테마가 적용됩니다.",
   "dictationLibrary": {
     "title": "노트, 사전 및 모델",
     "text": [
