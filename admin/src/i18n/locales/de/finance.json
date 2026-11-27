@@ -86,6 +86,12 @@
     "manage": "Kategorien und Schlagwörter verwalten"
   },
   "cash": {
+    "operationLookup": "Finanzvorgang nachschlagen",
+    "operationKey": "Vorgangsschlüssel",
+    "operationInvalid": "Geben Sie einen gültigen Vorgangsschlüssel ein.",
+    "operationUnavailable": "Vorgang nicht verfügbar.",
+    "operationRecorded": "Erfasst am {{date}}",
+    "operationOpen": "Datensatz öffnen",
     "templateKind": "Transaktionsart",
     "scheduleKind": "Art der geplanten Transaktion",
     "receivedAmount": "Empfangener Betrag",

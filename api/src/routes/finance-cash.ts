@@ -19,6 +19,7 @@ import { registerFinancePayableRoutes } from './finance-payables.js'
 import { readCashReportPayables } from '../services/finance-payables/service.js'
 import type { RouteDeps } from './types.js'
 import { registerFinanceCashClassificationRoutes } from './finance-cash-classification.js'
+import { registerFinanceCashRecoveryRoutes } from './finance-cash-recovery.js'
 import { registerFinanceReceiptProposalRoutes } from './finance-receipt-proposals.js'
 import { registerFinanceScheduleProposalRoutes } from './finance-schedule-proposals.js'
 import { registerFinanceProposalRoutes } from './finance-proposals.js'
@@ -36,6 +37,7 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps)
   registerFinanceCashReportRoutes(app, deps, readCashReportPayables)
   registerFinancePayableRoutes(app, deps)
   registerFinanceCashClassificationRoutes(app, deps)
+  registerFinanceCashRecoveryRoutes(app, deps)
   registerFinanceReceiptProposalRoutes(app, deps)
   registerFinanceScheduleProposalRoutes(app, deps)
   registerFinanceProposalRoutes(app, deps)

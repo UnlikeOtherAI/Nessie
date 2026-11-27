@@ -96,6 +96,10 @@
       "types": "./src/finance-cash-reports.ts",
       "default": "./dist/finance-cash-reports.js"
     },
+    "./finance-cash-recovery": {
+      "types": "./src/finance-cash-recovery.ts",
+      "default": "./dist/finance-cash-recovery.js"
+    },
     "./finance-reporting": {
       "types": "./src/finance-reporting.ts",
       "default": "./dist/finance-reporting.js"

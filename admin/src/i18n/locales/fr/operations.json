@@ -307,6 +307,7 @@
     }
   },
   "policy": {
+    "financeCashRecoveryScope": "S’applique à l’équipe sélectionnée. L’autorisation de lecture permet de rechercher une opération enregistrée par sa clé si la fiche correspondante est aussi accessible.",
     "financeBooksScope": "S’applique à l’équipe sélectionnée. La configuration exige Afficher, Administrer et un accès distinct aux applications.",
     "financeDraftScope": "S’applique à l’équipe sélectionnée. Chaque action sur un brouillon nécessite le droit Voir ; Révoquer permet de supprimer des brouillons. Aucun droit n’est accordé par défaut.",
     "title": "Règles de politique",
@@ -337,6 +338,7 @@
     "invalidEffect": "Choisissez un effet valide.",
     "invalidActor": "Saisissez un ID d’acteur valide.",
     "resource": {
+      "finance_cash_recovery": "Recherche d’opérations financières",
       "agent": "Agent",
       "channel": "Canal",
       "project": "Projet",

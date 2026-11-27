@@ -25,7 +25,8 @@
     "steps": [
       "Otvorite <strong>Finansije</strong> › <strong>Računi</strong> i odaberite <strong>Dodaj račun</strong>. Unesite naziv, valutu, datum otvaranja i početno stanje. Za nove unose koristite aktivan račun.",
       "Otvorite račun da pregledate njegove transakcije. Postavite <strong>Do</strong> da vidite njegovo stanje na taj datum knjiženja. Odaberite <strong>Upravljaj računom</strong> za preimenovanje, arhiviranje ili ponovnu aktivaciju. Prije arhiviranja završite preostale zakazane unose. Račun zadržava historiju i stanje.",
-      "Iz računa ili iz <strong>Transakcije</strong> otvorite unos koji želite ispraviti. Prvo uklonite podudaranje s bankovnim izvodom, provjeravajući oba računa zbog prijenosa. Odaberite <strong>Storniraj transakciju</strong> ili <strong>Storniraj prijenos</strong> i unesite datum i razlog. Storniranje prijenosa poništava oba unosa. Ako je transakcija nastala iz priznanice za trošak, otvorite tu priznanicu da je ispravite."
+      "Iz računa ili iz <strong>Transakcije</strong> otvorite unos koji želite ispraviti. Prvo uklonite podudaranje s bankovnim izvodom, provjeravajući oba računa zbog prijenosa. Odaberite <strong>Storniraj transakciju</strong> ili <strong>Storniraj prijenos</strong> i unesite datum i razlog. Storniranje prijenosa poništava oba unosa. Ako je transakcija nastala iz priznanice za trošak, otvorite tu priznanicu da je ispravite.",
+      "Za provjeru sačuvane operacije otvorite <strong>Finansije</strong> › <strong>Transakcije</strong> › <strong>Pronađi finansijsku operaciju</strong> i unesite izvorni ključ operacije. Potrebne su dozvole odabranog tima za oporavak operacija i pregled povezanog zapisa."
     ]
   },
   "financeCategories": {

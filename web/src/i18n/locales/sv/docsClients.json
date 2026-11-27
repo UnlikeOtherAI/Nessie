@@ -25,7 +25,8 @@
     "steps": [
       "Öppna <strong>Ekonomi</strong> › <strong>Konton</strong> och välj <strong>Lägg till konto</strong>. Ange namn, valuta, öppningsdatum och ingående saldo. Använd ett aktivt konto för nya poster.",
       "Öppna ett konto för att granska dess transaktioner. Ställ in <strong>Till och med</strong> för att se saldot per den bokningsdagen. Välj <strong>Hantera konto</strong> för att byta namn på, arkivera eller återaktivera kontot. Avsluta eventuella återstående scheman innan du arkiverar kontot. Kontot behåller sin historik och sitt saldo.",
-      "Öppna posten du vill korrigera, från kontot eller från <strong>Transaktioner</strong>. Ta först bort eventuell matchning mot kontoutdraget och kontrollera båda kontona vid en överföring. Välj <strong>Motbokför transaktion</strong> eller <strong>Motbokför överföring</strong> och ange datum och anledning. En motbokning av en överföring kvittar båda posterna. Om transaktionen kommer från ett kvitto, öppna kvittot för att korrigera det."
+      "Öppna posten du vill korrigera, från kontot eller från <strong>Transaktioner</strong>. Ta först bort eventuell matchning mot kontoutdraget och kontrollera båda kontona vid en överföring. Välj <strong>Motbokför transaktion</strong> eller <strong>Motbokför överföring</strong> och ange datum och anledning. En motbokning av en överföring kvittar båda posterna. Om transaktionen kommer från ett kvitto, öppna kvittot för att korrigera det.",
+      "Öppna <strong>Ekonomi</strong> › <strong>Transaktioner</strong> › <strong>Sök en ekonomisk åtgärd</strong> och ange den ursprungliga åtgärdsnyckeln. Du behöver behörighet att återfinna åtgärder i det valda teamet och att visa den tillhörande posten."
     ]
   },
   "financeCategories": {

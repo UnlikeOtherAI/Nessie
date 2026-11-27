@@ -25,7 +25,8 @@
     "steps": [
       "Otvorte <strong>Financie</strong> › <strong>Účty</strong> a zvoľte <strong>Pridať účet</strong>. Zadajte jeho názov, menu, dátum začiatku a počiatočný zostatok. Pre nové záznamy použite aktívny účet.",
       "Otvorte účet a zobrazte jeho transakcie. Nastavením poľa <strong>Do</strong> zobrazíte zostatok účtu k danému dátumu zaúčtovania. Zvoľte <strong>Spravovať účet</strong>, ak ho chcete premenovať, archivovať alebo znovu aktivovať. Pred archiváciou ukončite jeho zostávajúce plány. Účet si ponechá históriu aj zostatok.",
-      "Z účtu alebo z <strong>Transakcie</strong> otvorte záznam, ktorý chcete opraviť. Najprv odstráňte prípadné párovanie s bankovým výpisom a pri prevode skontrolujte oba účty. Zvoľte <strong>Stornovať transakciu</strong> alebo <strong>Stornovať prevod</strong> a zadajte dátum a dôvod. Storno prevodu vytvorí protizápisy pre oba záznamy. Ak transakcia pochádza z dokladu, otvorte doklad a opravte ho."
+      "Z účtu alebo z <strong>Transakcie</strong> otvorte záznam, ktorý chcete opraviť. Najprv odstráňte prípadné párovanie s bankovým výpisom a pri prevode skontrolujte oba účty. Zvoľte <strong>Stornovať transakciu</strong> alebo <strong>Stornovať prevod</strong> a zadajte dátum a dôvod. Storno prevodu vytvorí protizápisy pre oba záznamy. Ak transakcia pochádza z dokladu, otvorte doklad a opravte ho.",
+      "Uloženú operáciu overíte v ponuke <strong>Financie</strong> › <strong>Transakcie</strong> › <strong>Vyhľadať finančnú operáciu</strong>. Zadajte pôvodný kľúč. Potrebujete oprávnenie na obnovu operácií vo vybranom tíme a na zobrazenie príslušného záznamu."
     ]
   },
   "financeCategories": {

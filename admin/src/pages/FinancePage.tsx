@@ -4,6 +4,7 @@ import { BankWorkspace } from '../components/features/finance/bank/BankWorkspace
 import { CashWorkspace } from '../components/features/finance/cash/CashWorkspace'
 import { CashTemplates } from '../components/features/finance/cash/CashTemplates'
 import { CashSchedules } from '../components/features/finance/cash/CashSchedules'
+import { CashOperationLookup } from '../components/features/finance/cash/CashOperationLookup'
 import { ConnectedFinanceNativeProvider } from '../components/features/finance/native-summary/ConnectedFinanceNativeProvider'
 import { FinanceDraftInventory } from '../components/features/finance/drafts/FinanceDraftInventory'
 import { FinanceDraftEditor } from '../components/features/finance/drafts/FinanceDraftEditor'
@@ -37,6 +38,7 @@ const FinancePageContent = () => {
   if (pathname === '/finance' || pathname === '/finance/live') return <FinanceNativeHome />
   if (pathname === generalLedgerPath || pathname.startsWith(generalLedgerPath + '/'))
     return <GeneralLedgerWorkspace key={admission.identity + pathname + (pathname.endsWith('/sources') ? search : '')} />
+  if (params.cashArea === 'operations' && !params.cashRecordId) return <CashOperationLookup key={admission.identity} />
   const cash = FinanceCashAreaSchema.safeParse(params.cashArea)
   if (cash.success && cash.data === 'templates') return <CashTemplates
     key={admission.identity + (params.cashRecordId ?? '')} recordId={params.cashRecordId} />

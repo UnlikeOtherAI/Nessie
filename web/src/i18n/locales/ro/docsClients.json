@@ -25,7 +25,8 @@
     "steps": [
       "Deschideți <strong>Finanțe</strong> › <strong>Conturi</strong> și alegeți <strong>Adaugă cont</strong>. Introduceți numele, moneda, data de deschidere și soldul de deschidere. Folosiți un cont activ pentru înregistrările noi.",
       "Deschideți un cont pentru a-i verifica tranzacțiile. Setați <strong>Până la</strong> pentru a vedea soldul de la data respectivă a înregistrării. Alegeți <strong>Gestionează contul</strong> pentru a redenumi, arhiva sau reactiva contul. Încheiați programările rămase înainte de arhivare. Contul își păstrează istoricul și soldul.",
-      "Din cont sau din <strong>Tranzacții</strong>, deschideți înregistrarea pe care doriți să o corectați. Înlăturați mai întâi asocierea cu extrasul bancar, verificând ambele conturi în cazul unui transfer. Alegeți <strong>Stornează tranzacția</strong> sau <strong>Stornează transferul</strong> și introduceți data și motivul. Stornarea unui transfer compensează ambele înregistrări. Dacă tranzacția provine dintr-o chitanță, deschideți chitanța pentru a o corecta."
+      "Din cont sau din <strong>Tranzacții</strong>, deschideți înregistrarea pe care doriți să o corectați. Înlăturați mai întâi asocierea cu extrasul bancar, verificând ambele conturi în cazul unui transfer. Alegeți <strong>Stornează tranzacția</strong> sau <strong>Stornează transferul</strong> și introduceți data și motivul. Stornarea unui transfer compensează ambele înregistrări. Dacă tranzacția provine dintr-o chitanță, deschideți chitanța pentru a o corecta.",
+      "Pentru a verifica o operațiune salvată, deschideți <strong>Finanțe</strong> › <strong>Tranzacții</strong> › <strong>Caută o operațiune financiară</strong> și introduceți cheia originală. Aveți nevoie de permisiunea de recuperare a operațiunilor în echipa selectată și de acces la înregistrarea aferentă."
     ]
   },
   "financeCategories": {

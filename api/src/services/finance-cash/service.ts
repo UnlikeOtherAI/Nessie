@@ -17,6 +17,7 @@ import { changeBankStatement, matchCashLine } from './bank-statements.js'
 import { changeCashSchedule } from './schedules.js'
 import { applyCashReceipt, postLegacyReceipt } from './receipts.js'
 import { cashDate, FinanceCashError } from './values.js'
+import { cashMutationTarget, recordCashMutation } from './mutation-record.js'
 
 async function apply(
   tx: Prisma.TransactionClient, bookId: string, command: FinanceCashCommand, key: string, actorId: string,
@@ -95,9 +96,8 @@ export async function saveFinanceCash(
       if (existing && (existing.inputHash !== inputHash || existing.actorId !== actorId)) throw new FinanceCashError('conflict')
       await approval?.check(tx, book.id, Boolean(existing))
       const resultId = existing?.resultId ?? await apply(tx, book.id, command, key, actorId)
-      if (!existing) await tx.financeCashMutation.create({
-        data: { bookId: book.id, key, actorId, inputHash, resultId },
-      })
+      if (!existing) await recordCashMutation(tx, { bookId: book.id, key, actorId, inputHash, resultId },
+        command.action, cashMutationTarget(command.action, resultId))
       if (!existing) await approval?.complete(tx, book.id, resultId)
       for (const access of accesses) await access.consume(tx)
       return { key, resultId }

@@ -86,6 +86,12 @@
     "manage": "Spravovat kategorie a štítky"
   },
   "cash": {
+    "operationLookup": "Vyhledat finanční operaci",
+    "operationKey": "Klíč operace",
+    "operationInvalid": "Zadejte platný klíč operace.",
+    "operationUnavailable": "Operace není dostupná.",
+    "operationRecorded": "Zaúčtováno {{date}}",
+    "operationOpen": "Otevřít záznam",
     "templateKind": "Typ transakce",
     "scheduleKind": "Typ naplánované transakce",
     "receivedAmount": "Přijatá částka",

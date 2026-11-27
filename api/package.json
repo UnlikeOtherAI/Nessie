@@ -277,6 +277,7 @@
     "test:finance-mcp": "node --test --test-concurrency=1 --import tsx \"test/mcp-finance*.test.ts\" test/mcp-tool-sections.test.ts",
     "test:finance-schedule-approval": "node --test --test-concurrency=1 --import tsx test/mcp-finance-schedule-approval-db.test.ts",
     "test:finance-cash-recovery": "node --test --test-concurrency=1 --import tsx test/mcp-finance-cash-recovery-db.test.ts",
+    "test:finance-cash-successor": "node --test --test-concurrency=1 --import tsx test/mcp-finance-cash-successor-db.test.ts",
     "test:finance-native-policy": "node --test --test-concurrency=1 --import tsx \"test/finance-native-policy*.test.ts\"",
     "test:finance-native-core": "node --test --test-concurrency=1 --import tsx \"test/finance-native-core*.test.ts\"",
     "test:finance-native-savepoints": "node --test --test-concurrency=1 --test-name-pattern=\"released savepoints\" --import tsx test/finance-native-ledger-db.test.ts",
