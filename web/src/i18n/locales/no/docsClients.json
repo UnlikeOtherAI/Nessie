@@ -66,7 +66,8 @@
       "Åpne den lagrede fakturaen under <strong>Leverandørfakturaer</strong>. For å redusere det du skylder, velger du <strong>Registrer leverandørkreditering</strong> og oppgir en kreditering opp til det utestående beløpet. For penger du allerede har betalt, velger du <strong>Registrer betaling som allerede er gjort</strong> og velger en aktiv konto i fakturaens valuta. Du kan registrere en delbetaling. Ved lagring legges det til en utgående kontantpost.",
       "For å korrigere en betalingsregistrering må du først fjerne eventuelt banktreff fra kontantposten. På leverandørfakturaen velger du <strong>Reverser betalingsregistrering</strong>, oppgir en begrunnelse og bruker en dato i en åpen periode. Betalingen og korrigeringen beholdes i fakturaens historikk.",
       "Korriger en kreditnota fra leverandøren ved å <strong>reversere den i fakturaens historikk</strong>. Reverser fakturaens betalinger og kreditnotaer før du <strong>annullerer fakturaen</strong>. Fakturaen, originalbilaget og historikken beholdes.",
-      "Når et tilkoblet program foreslår en endring, åpner du leverandøren eller fakturaen. Kontroller beløp og eventuelle pengebevegelser, og godkjenn eller avslå forslaget."
+      "Når et tilkoblet program foreslår en endring, åpner du leverandøren eller fakturaen. Kontroller beløp og eventuelle pengebevegelser, og godkjenn eller avslå forslaget.",
+      "Knytt den registrerte belastningen til fakturaen. Den opprinnelige posteringen beholdes når du fjerner koblingen."
     ]
   },
   "financeBank": {

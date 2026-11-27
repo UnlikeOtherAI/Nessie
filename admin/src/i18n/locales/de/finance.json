@@ -1537,6 +1537,15 @@
     "reopened": "Erneut geöffnet"
   },
   "payables": {
+    "paymentSource": "Zahlungsquelle",
+    "newDebit": "Neue Abbuchung erfassen",
+    "linkDebit": "Erfasste Abbuchung verknüpfen",
+    "recordedDebit": "Erfasste Abbuchung",
+    "findDebit": "Abbuchung suchen",
+    "linkDebitHelp": "Wählen Sie eine bereits erfasste Abbuchung für diesen Lieferanten. Die Verknüpfung ändert den offenen Rechnungsbetrag und erhält die Buchung.",
+    "detachDebit": "Zahlungsverknüpfung lösen",
+    "detachDebitHelp": "Beim Lösen der Verknüpfung erhöht sich der offene Rechnungsbetrag wieder. Die ursprüngliche Buchung bleibt bestehen.",
+    "noCashChange": "Zahlungsmittel unverändert",
     "review": {
       "title": "Freigaben für Verbindlichkeiten",
       "approve": "Freigeben",
@@ -1574,6 +1583,8 @@
     "voidHelp": "Durch das Storno entfällt der offene Betrag. Rechnung, Beleg und Verlauf bleiben erhalten.",
     "reverseCredit": "Lieferantengutschrift stornieren",
     "kind": {
+      "linkedDebit": "Erfasste Abbuchung verknüpft",
+      "detachedDebit": "Zahlungsverknüpfung gelöst",
       "credit_reversal": "Storno der Lieferantengutschrift",
       "void": "Rechnung storniert",
       "credit": "Lieferantengutschrift",

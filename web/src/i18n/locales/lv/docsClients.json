@@ -66,7 +66,8 @@
       "Atveriet saglabāto rēķinu sadaļā <strong>Piegādātāju rēķini</strong>. Lai samazinātu neapmaksāto summu, izvēlieties <strong>Reģistrēt piegādātāja kredītu</strong> un ievadiet kredītu līdz neapmaksātajai summai. Par jau samaksātu naudu izvēlieties <strong>Reģistrēt jau veikto maksājumu</strong> un atlasiet aktīvu kontu rēķina valūtā. Varat reģistrēt daļēju maksājumu. Saglabājot, tiek pievienots izejošs naudas ieraksts.",
       "Lai labotu maksājuma ierakstu, vispirms noņemiet jebkuru bankas atbilstību no tā naudas ieraksta. Piegādātāja rēķinā izvēlieties <strong>Atcelt maksājuma ierakstu</strong>, ievadiet iemeslu un izmantojiet datumu atvērtā periodā. Maksājums un labojums paliek rēķina vēsturē.",
       "Lai labotu piegādātāja kredītrēķinu, <strong>atceliet tā ierakstu rēķina vēsturē</strong>. Pirms <strong>rēķina anulēšanas</strong> atceliet saistītos maksājumus un kredītrēķinus. Rēķins, sākotnējais dokuments un darbību vēsture tiek saglabāti.",
-      "Ja pievienota programma ierosina izmaiņas, atveriet piegādātāju vai rēķinu. Pārbaudiet summas un naudas kustību, pēc tam apstipriniet vai noraidiet priekšlikumu."
+      "Ja pievienota programma ierosina izmaiņas, atveriet piegādātāju vai rēķinu. Pārbaudiet summas un naudas kustību, pēc tam apstipriniet vai noraidiet priekšlikumu.",
+      "Saistiet reģistrēto debeta darījumu ar rēķinu. Noņemot saiti, sākotnējais ieraksts tiek saglabāts."
     ]
   },
   "financeBank": {

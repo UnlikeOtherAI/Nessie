@@ -66,7 +66,8 @@
       "Open the saved bill in <strong>Supplier bills</strong>. To reduce what you owe, choose <strong>Record supplier credit</strong> and enter a credit up to the amount outstanding. For money you have already paid, choose <strong>Record payment already made</strong> and select an active account in the bill’s currency. You can record a partial payment. Saving adds an outgoing cash entry.",
       "To correct a payment record, first remove any bank match from its cash entry. In the supplier bill, choose <strong>Reverse payment record</strong>, enter a reason, and use a date in an open period. The payment and the correction remain in the bill history.",
       "In Bill activity, choose <strong>Reverse supplier credit</strong> to correct a credit. To cancel a bill, reverse its payments and credits first, then choose <strong>Void bill</strong>. The bill, source receipt, and history stay on record.",
-      "When a connected program proposes a change, open the supplier or bill. Check the amounts and any cash movement, then approve or decline the proposal."
+      "When a connected program proposes a change, open the supplier or bill. Check the amounts and any cash movement, then approve or decline the proposal.",
+      "Link a recorded debit to the bill. Detaching the link restores the bill balance and keeps the original cash entry."
     ]
   },
   "financeBank": {

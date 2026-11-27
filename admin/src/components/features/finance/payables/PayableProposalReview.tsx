@@ -48,10 +48,17 @@ export function PayableProposalReview({ supplierId, billId, proposalId, write, o
         ...(review.originalAdjustment ? [fact('payables.review.originalAdjustment', review.originalAdjustment.reference)] : []),
         ...(review.sourceReceipt ? [fact('payables.source', review.sourceReceipt.label)] : []),
         ...(review.account ? [fact('cash.account', review.account.name)] : []),
+        ...(review.existingDebit ? [
+          fact('payables.recordedDebit',
+            [review.existingDebit.description, day(review.existingDebit.bookedOn)].filter(Boolean).join(' · ')),
+          fact('payables.review.cashEffect', t('payables.noCashChange')),
+        ] : []),
         ...(review.cashEffect ? [fact('payables.review.cashEffect', money(review.cashEffect))] : []),
       ]
       return <div key={row.id} className="flex flex-col gap-2">
-        <CashFacts model={{ id: row.id, title: t('payables.' + review.action), facts }} />
+        <CashFacts model={{ id: row.id, title: t(review.existingDebit
+          ? review.action === 'reversal' ? 'payables.detachDebit' : 'payables.linkDebit'
+          : 'payables.' + review.action), facts }} />
         {row.status === 'pending' ? <div className="flex flex-wrap gap-2">
           {write ? <button type="button" className="admin-button admin-button-primary" disabled={proposals.saving}
             onClick={() => void proposals.decide(row, 'approved')}>{t('payables.review.approve')}</button> : null}

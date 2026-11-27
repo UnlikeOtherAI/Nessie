@@ -66,7 +66,8 @@
       "Otwórz zapisaną fakturę w sekcji <strong>Faktury dostawców</strong>. Aby zmniejszyć kwotę do zapłaty, wybierz <strong>Zarejestruj kredyt dostawcy</strong> i wpisz kredyt nie większy niż kwota pozostała do zapłaty. W przypadku środków, które już zapłaciłeś, wybierz <strong>Zarejestruj dokonaną płatność</strong> i wskaż aktywne konto w walucie faktury. Możesz zarejestrować płatność częściową. Zapisanie dodaje wychodzący wpis kasowy o ujemnej kwocie.",
       "Aby poprawić zapis płatności, najpierw usuń dopasowanie do banku z jego wpisu kasowego. W fakturze dostawcy wybierz <strong>Storno wpisu płatności</strong>, podaj powód i użyj daty z otwartego okresu. Płatność i korekta pozostają w historii faktury.",
       "Aby poprawić notę kredytową dostawcy, <strong>cofnij jej zapis w historii faktury</strong>. Przed <strong>anulowaniem faktury</strong> cofnij powiązane płatności i noty kredytowe. Faktura, dokument źródłowy i historia pozostają zapisane.",
-      "Gdy połączony program zaproponuje zmianę, otwórz dostawcę lub fakturę. Sprawdź kwoty i ewentualny przepływ pieniędzy, a następnie zatwierdź albo odrzuć propozycję."
+      "Gdy połączony program zaproponuje zmianę, otwórz dostawcę lub fakturę. Sprawdź kwoty i ewentualny przepływ pieniędzy, a następnie zatwierdź albo odrzuć propozycję.",
+      "Połącz zaksięgowane obciążenie z fakturą. Odłączenie zachowuje pierwotny zapis."
     ]
   },
   "financeBank": {

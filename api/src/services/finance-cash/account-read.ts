@@ -56,6 +56,7 @@ const movementLinks = {
   supplier: { select: { name: true } },
   reverses: { select: { receiptId: true, scheduleId: true } },
   payableAdjustment: { select: { bill: { select: { id: true, supplierId: true } } } },
+  payableAllocation: { select: { adjustment: { select: { bill: { select: { id: true, supplierId: true } } } } } },
 } as const
 
 async function movementRows(db: Prisma.TransactionClient, bookId: string,
@@ -91,8 +92,9 @@ async function movementRows(db: Prisma.TransactionClient, bookId: string,
       transferEntryId: row.transferKey ? other?.id : undefined,
       transferFeeId: row.transferKey ? fee?.id : undefined, transferFeeForId: row.transferFeeForId ?? undefined,
       reversesId: row.reversesId ?? undefined, reversedById: row.reversedBy?.id,
-      payableBill: row.payableAdjustment?.bill,
-      canReverse: !row.payableAdjustment && !receiptId && !row.reversesId && !row.reversedBy && !row.matchedLine
+      payableBill: row.payableAdjustment?.bill ?? row.payableAllocation?.adjustment.bill,
+      canReverse: !row.payableAdjustment && !row.payableAllocation
+        && !receiptId && !row.reversesId && !row.reversedBy && !row.matchedLine
         && (!key || Boolean(group?.length === 2 && other
           && !group.some(leg => leg.matchedLine || leg.reversedBy) && !fee?.matchedLine && !fee?.reversedBy)),
     }

@@ -66,7 +66,8 @@
       "Otvorite sačuvanu obavezu na stranici <strong>Obaveze prema dobavljačima</strong>. Da biste smanjili iznos koji dugujete, izaberite <strong>Evidentiraj odobrenje dobavljača</strong> i unesite odobrenje do visine neizmirenog iznosa. Za novac koji je već plaćen izaberite <strong>Evidentiraj već izvršenu uplatu</strong> i izaberite aktivan račun u valuti obaveze. Možete evidentirati delimičnu uplatu. Čuvanjem se dodaje odlazni unos gotovine.",
       "Da biste ispravili zapis o uplati, prvo uklonite bankovno podudaranje sa njenog unosa gotovine. Na obavezi prema dobavljaču izaberite <strong>Storniraj zapis o uplati</strong>, unesite razlog i koristite datum u otvorenom periodu. Uplata i storno ostaju u istoriji obaveze.",
       "Да бисте исправили одобрење добављача, <strong>сторнирајте га у историји рачуна</strong>. Пре <strong>поништавања рачуна</strong> сторнирајте повезана плаћања и одобрења. Рачун, изворни документ и историја остају сачувани.",
-      "Када повезани програм предложи измену, отворите добављача или фактуру. Проверите износе и кретање новца, па одобрите или одбијте предлог."
+      "Када повезани програм предложи измену, отворите добављача или фактуру. Проверите износе и кретање новца, па одобрите или одбијте предлог.",
+      "Повежите евидентирано задужење са фактуром. Уклањање везе задржава првобитно књижење."
     ]
   },
   "financeBank": {

@@ -1537,6 +1537,15 @@
     "reopened": "Rouvert"
   },
   "payables": {
+    "paymentSource": "Source du paiement",
+    "newDebit": "Enregistrer un nouveau débit",
+    "linkDebit": "Associer un débit enregistré",
+    "recordedDebit": "Débit enregistré",
+    "findDebit": "Rechercher un débit",
+    "linkDebitHelp": "Choisissez un débit déjà enregistré pour ce fournisseur. Le solde de la facture est mis à jour et le mouvement existant est conservé.",
+    "detachDebit": "Dissocier le paiement",
+    "detachDebitHelp": "La dissociation rétablit le solde de la facture et conserve le mouvement d’origine.",
+    "noCashChange": "Trésorerie inchangée",
     "review": {
       "title": "Approbations des dettes fournisseurs",
       "approve": "Approuver",
@@ -1574,6 +1583,8 @@
     "voidHelp": "L’annulation retire cette facture du montant à payer. La facture, le justificatif et l’historique restent disponibles.",
     "reverseCredit": "Annuler l’avoir fournisseur",
     "kind": {
+      "linkedDebit": "Débit enregistré associé",
+      "detachedDebit": "Paiement dissocié",
       "credit_reversal": "Annulation de l’avoir fournisseur",
       "void": "Facture annulée",
       "credit": "Avoir fournisseur",

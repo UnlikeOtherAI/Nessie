@@ -66,7 +66,8 @@
       "Åbn den gemte regning under <strong>Leverandørregninger</strong>. For at reducere det beløb, du skylder, skal du vælge <strong>Registrér leverandørkredit</strong> og indtaste en kredit op til det udestående beløb. For penge, du allerede har betalt, skal du vælge <strong>Registrér allerede foretaget betaling</strong> og vælge en aktiv konto i regningens valuta. Du kan registrere en delbetaling. Ved lagring tilføjes en udgående kontopostering.",
       "For at rette en betalingsregistrering skal du først fjerne eventuel bankmatch fra dens kontopostering. På leverandørregningen skal du vælge <strong>Modpostér betalingsregistrering</strong>, angive en begrundelse og bruge en dato i en åben periode. Betalingen og rettelsen forbliver i regningens historik.",
       "Ret en leverandørkreditnota ved at <strong>tilbageføre den i fakturaens aktivitet</strong>. Tilbagefør fakturaens betalinger og kreditnotaer, før du <strong>annullerer fakturaen</strong>. Fakturaen, det oprindelige bilag og historikken gemmes.",
-      "Når et tilsluttet program foreslår en ændring, skal du åbne leverandøren eller fakturaen. Tjek beløbene og pengebevægelsen, og godkend eller afvis forslaget."
+      "Når et tilsluttet program foreslår en ændring, skal du åbne leverandøren eller fakturaen. Tjek beløbene og pengebevægelsen, og godkend eller afvis forslaget.",
+      "Knyt den registrerede hævning til fakturaen. Den oprindelige postering bevares, hvis du fjerner tilknytningen."
     ]
   },
   "financeBank": {

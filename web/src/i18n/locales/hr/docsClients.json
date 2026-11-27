@@ -66,7 +66,8 @@
       "Otvorite spremljeni račun u odjeljku <strong>Računi dobavljača</strong>. Da biste smanjili iznos koji dugujete, odaberite <strong>Evidentiraj odobrenje dobavljača</strong> i unesite odobrenje do iznosa koji je još neplaćen, čime se smanjuje račun. Za novac koji ste već platili odaberite <strong>Evidentiraj već izvršeno plaćanje</strong> i odaberite aktivni račun u valuti računa. Moguće je evidentirati djelomično plaćanje. Spremanjem se dodaje odlazni unos gotovine.",
       "Za ispravak zapisa o plaćanju prvo uklonite svako podudaranje s bankom iz njegova unosa gotovine. Na računu dobavljača odaberite <strong>Storniraj zapis o plaćanju</strong>, unesite razlog i upotrijebite datum u otvorenom razdoblju. Plaćanje i ispravak ostaju u povijesti računa.",
       "Da biste ispravili dobavljačko odobrenje, <strong>stornirajte ga u povijesti računa</strong>. Prije <strong>poništenja računa</strong> stornirajte povezana plaćanja i odobrenja. Račun, izvorni dokument i povijest ostaju sačuvani.",
-      "Kada povezani program predloži izmjenu, otvorite dobavljača ili račun. Provjerite iznose i kretanje novca, a zatim odobrite ili odbijte prijedlog."
+      "Kada povezani program predloži izmjenu, otvorite dobavljača ili račun. Provjerite iznose i kretanje novca, a zatim odobrite ili odbijte prijedlog.",
+      "Povežite evidentirano terećenje s računom. Uklanjanje veze zadržava izvorno knjiženje."
     ]
   },
   "financeBank": {

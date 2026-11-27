@@ -66,7 +66,8 @@
       "Obriu la factura desada a <strong>Factures de proveïdors</strong>. Per reduir l’import pendent, trieu <strong>Registrar crèdit del proveïdor</strong> i introduïu un crèdit fins a l’import pendent. Per als diners que ja heu pagat, trieu <strong>Registrar pagament ja fet</strong> i seleccioneu un compte actiu en la moneda de la factura. Podeu registrar un pagament parcial. En desar, s’afegeix un assentament de caixa de sortida.",
       "Per corregir un registre de pagament, primer elimineu qualsevol conciliació bancària del seu assentament de caixa. A la factura del proveïdor, trieu <strong>Revertir el registre de pagament</strong>, introduïu-ne el motiu i utilitzeu una data d’un període obert. El pagament i la correcció es conserven a l’historial de la factura.",
       "Per corregir un abonament de proveïdor, <strong>reverteix-lo des de l’activitat de la factura</strong>. Abans <strong>d’anul·lar la factura</strong>, reverteix-ne els pagaments i els abonaments. Es conserven la factura, el justificant original i l’historial.",
-      "Quan un programa connectat proposi un canvi, obriu el proveïdor o la factura. Reviseu els imports i el moviment de diners, i aproveu o rebutgeu la proposta."
+      "Quan un programa connectat proposi un canvi, obriu el proveïdor o la factura. Reviseu els imports i el moviment de diners, i aproveu o rebutgeu la proposta.",
+      "Vinculeu el càrrec registrat a la factura. Desvincular-lo conserva el moviment original."
     ]
   },
   "financeBank": {

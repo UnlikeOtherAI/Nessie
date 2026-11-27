@@ -66,7 +66,8 @@
       "Otevřete uloženou fakturu v <strong>Přijaté faktury</strong>. Chcete-li snížit částku k úhradě, zvolte <strong>Zaznamenat dobropis dodavatele</strong> a zadejte dobropis nejvýše do výše nezaplacené částky. U částek, které jste již zaplatili, zvolte <strong>Zaznamenat provedenou platbu</strong> a vyberte aktivní účet v měně faktury. Můžete zaznamenat i částečnou platbu. Uložením se přidá odchozí peněžní pohyb.",
       "Chcete-li opravit záznam o platbě, nejprve u jejího peněžního pohybu odstraňte případné párování s bankou. Na faktuře zvolte <strong>Stornovat záznam o platbě</strong>, zadejte důvod a použijte datum v otevřeném období. Platba i oprava zůstanou v historii faktury.",
       "V historii faktury opravte dobropis volbou <strong>Stornovat dodavatelský dobropis</strong>. Před stornem faktury stornujte její platby a dobropisy. Pak zvolte <strong>Stornovat přijatou fakturu</strong>. Faktura, zdrojový doklad i historie zůstanou uložené.",
-      "Když připojený program navrhne změnu, otevřete dodavatele nebo fakturu. Zkontrolujte částky a pohyb peněz a návrh schvalte nebo zamítněte."
+      "Když připojený program navrhne změnu, otevřete dodavatele nebo fakturu. Zkontrolujte částky a pohyb peněz a návrh schvalte nebo zamítněte.",
+      "Připojte zaznamenaný odpis k faktuře. Odpojením se původní peněžní pohyb zachová."
     ]
   },
   "financeBank": {

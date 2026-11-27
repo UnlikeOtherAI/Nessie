@@ -4,6 +4,7 @@ import { cashDate, FinanceCashError } from './values.js'
 
 type Reversal = { entryId: string; date: string; description: string }
 const links = { account: { select: { currency: true } }, payableAdjustment: { select: { id: true } },
+  payableAllocation: { select: { adjustmentId: true } },
   matchedLine: { select: { id: true } }, reversedBy: { select: { id: true } } } as const
 
 /** Call within a cash book write transaction. All legs share the correction date and mutation key. */
@@ -14,6 +15,7 @@ export async function reverseCashEntry(tx: Prisma.TransactionClient, bookId: str
   const original = await tx.financeCashEntry.findFirst({ where: { bookId, id: input.entryId }, include: links })
   if (!original) throw new FinanceCashError('not_found')
   if (original.reversesId || original.reversedBy) throw new FinanceCashError('reversed_entry')
+  if (original.payableAllocation) throw new FinanceCashError('conflict')
   if (original.payableAdjustment && !allowPayable) throw new FinanceCashError('conflict')
   if (original.receiptId && !allowReceipt) throw new FinanceCashError('conflict')
 

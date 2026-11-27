@@ -66,7 +66,8 @@
       "Open de opgeslagen factuur in <strong>Leverancierfacturen</strong>. Om het bedrag dat je verschuldigd bent te verlagen, kies je <strong>Leveranciers-creditering registreren</strong> en vul je een creditering in tot het openstaande bedrag. Voor geld dat je al hebt betaald, kies je <strong>Reeds gedane betaling registreren</strong> en selecteer je een actieve rekening in de valuta van de factuur. Je kunt ook een gedeeltelijke betaling registreren. Bij opslaan wordt een uitgaande kasboeking toegevoegd.",
       "Om een betalingsregistratie te corrigeren, verwijder je eerst de eventuele bankkoppeling van de kasboeking. Kies in de leverancierfactuur <strong>Betalingsregistratie tegenboeken</strong>, geef een reden op en gebruik een datum in een open periode. De betaling en de correctie blijven zichtbaar in de factuurgeschiedenis.",
       "Corrigeer een leverancierscredit door <strong>deze in de factuurgeschiedenis terug te draaien</strong>. Draai de bijbehorende betalingen en crediteringen terug voordat je <strong>de factuur annuleert</strong>. De factuur, het originele bewijsstuk en de geschiedenis blijven bewaard.",
-      "Wanneer een gekoppeld programma een wijziging voorstelt, open je de leverancier of factuur. Controleer de bedragen en eventuele geldbewegingen en keur het voorstel goed of wijs het af."
+      "Wanneer een gekoppeld programma een wijziging voorstelt, open je de leverancier of factuur. Controleer de bedragen en eventuele geldbewegingen en keur het voorstel goed of wijs het af.",
+      "Koppel een geboekte afschrijving aan de factuur. Bij het ontkoppelen blijft de oorspronkelijke boeking behouden."
     ]
   },
   "financeBank": {

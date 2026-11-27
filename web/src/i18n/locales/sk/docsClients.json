@@ -66,7 +66,8 @@
       "Uloženú faktúru otvorte v časti <strong>Dodávateľské faktúry</strong>. Ak chcete znížiť svoj záväzok, zvoľte <strong>Zaznamenať kredit dodávateľa</strong> a zadajte kredit až do výšky nesplatenej sumy. Pri peniazoch, ktoré ste už zaplatili, zvoľte <strong>Zaznamenať už uhradenú platbu</strong> a vyberte aktívny účet v mene faktúry. Môžete zaznamenať aj čiastočnú platbu. Uložením sa pridá odchádzajúci pokladničný záznam.",
       "Ak chcete opraviť záznam o platbe, najprv zrušte bankové spárovanie jej pokladničného záznamu. V dodávateľskej faktúre zvoľte <strong>Stornovať záznam o platbe</strong>, uveďte dôvod a použite dátum v otvorenom období. Platba aj oprava zostanú v histórii faktúry.",
       "Ak chcete opraviť dodávateľský dobropis, <strong>stornujte ho v histórii faktúry</strong>. Pred <strong>stornovaním faktúry</strong> stornujte všetky súvisiace platby a dobropisy. Faktúra, pôvodný doklad a história zostanú uložené.",
-      "Keď pripojený program navrhne zmenu, otvorte dodávateľa alebo faktúru. Skontrolujte sumy a pohyb peňazí a návrh schváľte alebo zamietnite."
+      "Keď pripojený program navrhne zmenu, otvorte dodávateľa alebo faktúru. Skontrolujte sumy a pohyb peňazí a návrh schváľte alebo zamietnite.",
+      "Pripojte zaznamenaný odpis k faktúre. Odpojením sa zachová pôvodný peňažný pohyb."
     ]
   },
   "financeBank": {

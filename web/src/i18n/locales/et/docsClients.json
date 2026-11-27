@@ -66,7 +66,8 @@
       "Avage salvestatud arve jaotises <strong>Tarnijaarved</strong>. Tasumata summa vähendamiseks valige <strong>Registreeri tarnijakrediit</strong> ja sisestage krediit kuni tasumata summani. Juba tehtud makse puhul valige <strong>Registreeri juba tehtud makse</strong> ja valige arve valuutas aktiivne konto. Võite registreerida ka osamakse. Salvestamisel lisatakse väljamineva raha kassakanne.",
       "Makse kande parandamiseks eemaldage kõigepealt kassakandelt kõik pangavastavused. Tarnijaarvel valige <strong>Storneeri makse kanne</strong>, sisestage põhjus ja kasutage avatud perioodi kuupäeva. Makse ja parandus jäävad arve ajalukku.",
       "Tarnija kreeditarve parandamiseks <strong>tühista see arve tegevuste ajaloos</strong>. Enne <strong>arve tühistamist</strong> tühista sellega seotud maksed ja kreeditarved. Arve, algdokument ja ajalugu säilivad.",
-      "Kui ühendatud programm pakub välja muudatuse, ava tarnija või arve. Kontrolli summasid ja võimalikku rahaliikumist ning kinnita ettepanek või lükka see tagasi."
+      "Kui ühendatud programm pakub välja muudatuse, ava tarnija või arve. Kontrolli summasid ja võimalikku rahaliikumist ning kinnita ettepanek või lükka see tagasi.",
+      "Seo kirjendatud väljaminek arvega. Seose eemaldamisel jääb algne kanne alles."
     ]
   },
   "financeBank": {
