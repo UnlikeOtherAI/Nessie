@@ -77,7 +77,7 @@ export async function reviewBankStatement(api: ApiClient, input: FinanceCashStat
   return runInAdmittedTeamContent(scope, async () => {
     if (!canUse()) throw new Error('unavailable')
     const result = FinanceCashStatementReviewSchema.parse(await api.post('/api/finance/cash/statements/review', input))
-    if (!canUse() || result.organizationId !== binding.organizationId || result.teamId !== binding.teamId
+    if (result.organizationId !== binding.organizationId || result.teamId !== binding.teamId
       || result.accountId !== input.accountId)
       throw new Error('unavailable')
     return result

@@ -8,8 +8,8 @@ export { advanceCashSchedule, cashBusinessDate, cashDate, dayString, FinanceCash
   FINANCE_CASH_MAX_RESUME_SKIPS, nextCashDate, previewCashSchedule } from './finance-cash-recurrence.js'
 export type { FinanceCashRecurrence } from './finance-cash-recurrence.js'
 
-import { FinanceCashBankMatchHistorySchema, FinanceCashStatementInputSchema, FinanceCashStatementLineSchema,
-  FinanceCashStatementSchema } from './finance-cash-bank.js'
+import { FINANCE_STATEMENT_MATCH_LIMIT, FinanceCashBankMatchHistorySchema, FinanceCashStatementInputSchema,
+  FinanceCashStatementLineSchema, FinanceCashStatementSchema } from './finance-cash-bank.js'
 export * from './finance-cash-bank.js'
 import { cashReceiptCommands, FinanceCashReceiptStatusSchema } from './finance-cash-receipts.js'
 export { FINANCE_RECEIPT_MATCH_PAGE_SIZE, FINANCE_RECEIPT_LINE_LIMIT,
@@ -36,6 +36,8 @@ const templateFence = { templateId: id, expectedRevision: z.number().int().posit
 const account = z.object({ accountId: id })
 const occurrence = account.extend({ date, description: label, amount: FinanceAmountSchema })
 const optionalId = id.nullable()
+const matchedIds = z.array(id).max(FINANCE_STATEMENT_MATCH_LIMIT)
+  .refine(ids => new Set(ids).size === ids.length)
 const scheduleFence = z.object({ scheduleId: id, expectedDate: date,
   expectedRevision: z.number().int().nonnegative().optional() })
 const editFence = scheduleFence.extend({ expectedRevision: z.number().int().nonnegative() })
@@ -60,6 +62,7 @@ export const FinanceCashCommandSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('statementCorrect'), statementId: id, expectedRevision: z.number().int().positive(),
     endDate: date, closingAmount: FinanceAmountSchema, reason: label }).strict(),
   z.object({ action: z.literal('match'), lineId: id, entryId: optionalId, expectedEntryId: optionalId }).strict(),
+  z.object({ action: z.literal('matchGroup'), lineId: id, entryIds: matchedIds, expectedEntryIds: matchedIds }).strict(),
   occurrence.extend({ action: z.literal('schedule'), ...transferTarget, ...FinanceCashRecurrenceFields }).strict(),
   editFence.extend({ action: z.literal('editSchedule'), date, description: label, amount: FinanceAmountSchema,
     ...transferFields, ...FinanceCashRecurrenceFields }).strict(),
@@ -85,9 +88,11 @@ export const FinanceCashQuerySchema = z.object({ area: FinanceCashAreaSchema,
   categoryId: id.optional(), tagId: id.optional(),
   statementId: id.optional(), lineId: id.optional(), candidateFor: id.optional(),
   lineHistoryPage: z.coerce.number().int().min(1).max(1000000).optional(),
+  candidateGroup: z.literal('true').optional(),
 }).strict().refine(q => !q.since || !q.until || q.since <= q.until)
   .refine(q => q.area === 'reconciliation' || (!q.statementView && !q.statementId && !q.lineId && !q.candidateFor))
   .refine(q => !q.candidateFor || (!q.statementId && !q.lineId && !q.statementView))
+  .refine(q => !q.candidateGroup || q.candidateFor)
   .refine(q => !q.lineHistoryPage || (q.lineId && q.statementView !== 'statements'))
   .refine(q => !q.templateId || q.area === 'templates')
   .refine(q => !q.entryId || q.area === 'transactions')
@@ -104,7 +109,7 @@ const row = z.object({ id: z.string(), title: z.string(), account: z.string().op
   accountId: id.optional(), reference: z.string().optional(), date: date.optional(),
   currency: FinanceCurrencySchema.optional(), amount: z.string().optional(),
   incoming: z.string().optional(), outgoing: z.string().optional(), matched: z.boolean().optional(),
-  entryId: id.nullable().optional(), nextDate: date.nullable().optional(), filename: z.string().optional(),
+  nextDate: date.nullable().optional(), filename: z.string().optional(),
   receiptStatus: FinanceCashReceiptStatusSchema.optional(),
   schedule: FinanceCashScheduleDetailsSchema.optional(),
   destinationId: id.optional(), destinationCurrency: FinanceCurrencySchema.optional(),
@@ -117,7 +122,8 @@ const row = z.object({ id: z.string(), title: z.string(), account: z.string().op
   locked: z.boolean().optional(),
   source: z.object({ statementId: id, filename: label.nullable(), endDate: date,
     row: z.number().int().min(2) }).strict().optional(),
-  matchedEntry: z.object({ id, description: label, date }).strict().optional(),
+  matchedEntries: z.array(z.object({ id, description: label, date, amount: z.string() }).strict())
+    .min(1).max(FINANCE_STATEMENT_MATCH_LIMIT).optional(),
   matchHistory: FinanceCashBankMatchHistorySchema.optional(),
   unit: z.string().optional(), interval: z.number().int().optional(), archived: z.boolean().optional(),
   opening: z.string().optional(), receiptId: id.optional(), scheduleId: id.optional(), statementLineId: id.optional(),

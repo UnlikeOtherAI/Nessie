@@ -34,7 +34,7 @@ function matchingPairs(tx: Tx, bookId: string, anchor: Prisma.Sql, order: Prisma
     LEFT JOIN finance_cash_suppliers receipt_supplier
       ON receipt_supplier.book_id = receipt.book_id AND receipt_supplier.id = receipt.supplier_id
     LEFT JOIN finance_cash_statement_lines line ON line.book_id = entry.book_id
-      AND line.account_id = entry.account_id AND line.entry_id = entry.id
+      AND line.account_id = entry.account_id AND line.id = entry.matched_line_id
     WHERE entry.book_id = ${bookId}::uuid AND ${anchor}
       AND entry.amount < 0 AND entry.transfer_key IS NULL AND entry.receipt_id IS NULL AND entry.reverses_id IS NULL
       AND entry.transfer_fee_for_id IS NULL AND receipt.voided_at IS NULL AND NOT receipt.matched_existing

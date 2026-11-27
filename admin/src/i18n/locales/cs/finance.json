@@ -91,6 +91,7 @@
     "receivedAmount": "Přijatá částka",
     "feeAmount": "Poplatek za převod",
     "openTransferFee": "Otevřít poplatek za převod",
+    "openFeeTransfer": "Otevřít převod",
     "category": "Kategorie",
     "receivedAmountHelp": "Zadejte skutečnou částku přijatou na cílový účet.",
     "reverseFeeHelp": "Tím se stornuje také případný poplatek za převod.",
@@ -1463,14 +1464,15 @@
     "issue": {
       "header": "Použijte názvy sloupců reference, date, description a amount.",
       "syntax": "Soubor CSV nelze přečíst. Zkontrolujte kódování a uvozovky.",
-      "empty": "CSV musí obsahovat alespoň jeden řádek výpisu.",
       "rowLimit": "Rozdělte CSV na soubory po nejvýše 1 000 řádcích.",
       "rowFields": "Zadejte referenci a popis a zkontrolujte počet sloupců.",
       "rowDate": "Zadejte datum v otevřeném období účtu, nejpozději k datu konce výpisu.",
       "rowAmount": "Zadejte nenulovou částku se znaménkem a s přesností měny účtu.",
       "referenceConflict": "Tato reference již označuje řádek s jinými údaji.",
       "endDate": "Zkontrolujte, zda výpis končí v otevřeném období účtu.",
-      "closingAmount": "Zadejte zůstatek s přesností měny účtu."
+      "closingAmount": "Zadejte zůstatek s přesností měny účtu.",
+      "samePeriod": "Výpis tohoto účtu k tomuto datu už existuje. Zkontrolujte ho v části Výpisy.",
+      "emptyBalance": "U výpisu bez řádků se konečný zůstatek musí rovnat konečnému zůstatku předchozího výpisu, u prvního výpisu počátečnímu zůstatku."
     },
     "saveImport": "Importovat výpis",
     "missing": "Tento záznam není ve vybraném týmu dostupný.",
@@ -1478,7 +1480,7 @@
     "viewTransaction": "Zobrazit transakci",
     "viewTransactionList": "Otevřít transakce",
     "lockedLine": "Před změnou spárování výpis znovu otevřete.",
-    "candidateHelp": "Zobrazují se nespárované transakce tohoto účtu se stejnou částkou a znaménkem.",
+    "candidateHelp": "Nespárované transakce tohoto účtu se stejnou částkou a znaménkem. Chcete-li spárovat více transakcí, které dohromady dávají tento řádek, použijte spojení transakcí.",
     "findTransaction": "Najít transakci",
     "position": "Kontrola zůstatku",
     "history": "Historie výpisu",
@@ -1503,7 +1505,14 @@
       "correct": "Upravte datum konce nebo konečný zůstatek banky. Původní CSV zůstane dostupné."
     },
     "help": "Importujte výpis k účtu tohoto týmu. Spárujte každý řádek s evidovanou transakcí a uzavřete výpis, až se jeho konečný zůstatek shoduje s pokladní knihou.",
-    "reopened": "Znovu otevřeno"
+    "reopened": "Znovu otevřeno",
+    "combine": "Spojit transakce",
+    "combineHelp": "Vyberte nespárované transakce tohoto účtu, jejichž částky se znaménkem dohromady přesně odpovídají tomuto řádku, například převod a jeho poplatek.",
+    "exactOnly": "Zobrazit přesné částky",
+    "selectedTotal": "Vybráno {{selected}} z {{amount}}",
+    "matchSelected": "Spárovat vybrané transakce",
+    "viewNamedTransaction": "Zobrazit transakci {{name}}",
+    "emptyStatement": "Soubor neobsahuje žádné řádky výpisu. Importem uložíte výpis bez pohybů na účtu."
   },
   "payables": {
     "reviewUpdatedBill": "Zkontrolovat aktualizovanou fakturu",
