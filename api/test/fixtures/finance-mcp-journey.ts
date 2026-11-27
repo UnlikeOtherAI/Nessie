@@ -38,6 +38,7 @@ import { linkTaskAttachments } from '../../src/services/task-attachments.js'
 import { taskActorFromContext } from '../../src/services/task-labels.js'
 import { issueJourneySession, journeyLifetime, registerFinanceJourneyBrowser } from './finance-journey-session.js'
 import { journeyRecipient, openFinanceJourneyMailbox } from './finance-journey-mail.js'
+import { financeMcpAuthorityDiagnostics } from './finance-mcp-authority-diagnostics.js'
 
 /**
  * A local companion for the Finance MCP endpoint: the production authentication
@@ -72,6 +73,7 @@ const freePort = () => new Promise<number>((done, failed) => {
 type Cleanup = (work: () => unknown) => void
 
 type FinanceMcpFixtureOptions = { port?: number; browserOrigin?: string; localMailbox?: boolean }
+type CompanionOptions = FinanceMcpFixtureOptions & { documentsOnly?: boolean }
 type NativeFixture = Awaited<ReturnType<typeof nativeReadFixture>>
 async function seedNativeDocuments(native: NativeFixture) {
   const invoice = await native.invoice()
@@ -82,7 +84,7 @@ async function seedNativeDocuments(native: NativeFixture) {
     creditId: credit.id, settlementId: settlement.id, allocationId: allocation.id }
 }
 
-const openCompanion = async <T extends object>(options: FinanceMcpFixtureOptions, after: Cleanup,
+const openCompanion = async <T extends object>(options: CompanionOptions, after: Cleanup,
   seed: (native: NativeFixture) => Promise<T>, country: 'GB' | 'CZ') => {
   assert.ok(financeMcpDbAvailable && new URL(process.env.DATABASE_URL!).hostname === loopback,
     'The Finance MCP companion requires an exclusive loopback clients_finance_journey database')
@@ -94,12 +96,14 @@ const openCompanion = async <T extends object>(options: FinanceMcpFixtureOptions
   const contact = options.localMailbox ? { id: 'finance-mcp-recipient', name: 'Synthetic accounts',
     email: journeyRecipient } : undefined
   const native = await nativeReadFixture(lifetime, true, { authorityLifetimeSeconds: journeyLifetime,
-    journeyContact: contact }, country)
+    journeyContact: contact, connectionLimit: options.documentsOnly ? 3 : undefined }, country)
   const { f, files } = native
   const { prisma, org, team, sibling, state } = f
   disconnect = () => prisma.$disconnect()
   const actor = state.actor
   const userId = actor.actor.actorId
+  const diagnostics = financeMcpAuthorityDiagnostics()
+  if (options.documentsOnly) diagnostics.instrument(f.human.admission)
 
   const seeded = await seed(native)
 
@@ -112,10 +116,14 @@ const openCompanion = async <T extends object>(options: FinanceMcpFixtureOptions
     organizationId: org.id, scope: 'team', scopeId: teamId, resourceType, action: action as 'view',
     effect: 'allow', createdBy: userId, bindings: [{ actorType: 'user', actorId: userId }],
   })
-  for (const action of grants.finance_cash) await allow(team.id, 'finance_cash', action)
+  if (!options.documentsOnly)
+    for (const action of grants.finance_cash) await allow(team.id, 'finance_cash', action)
   await allow(team.id, 'finance_issuer', 'admin')
-  for (const action of ['create', 'link', 'revoke']) await allow(team.id, 'finance_settlement', action)
-  for (const resourceType of Object.keys(grants) as (keyof typeof grants)[])
+  if (!options.documentsOnly)
+    for (const action of ['create', 'link', 'revoke']) await allow(team.id, 'finance_settlement', action)
+  const siblingGrants = options.documentsOnly ? ['finance_issuer', 'finance_invoice', 'finance_credit'] as const
+    : Object.keys(grants) as (keyof typeof grants)[]
+  for (const resourceType of siblingGrants)
     for (const action of grants[resourceType]) await allow(sibling.id, resourceType, action)
 
   // The sibling team is a second selected team with its own captured sign-in.
@@ -126,6 +134,7 @@ const openCompanion = async <T extends object>(options: FinanceMcpFixtureOptions
   const externalTeams = [team.externalTeamId!, sibling.externalTeamId!]
   const siblingAuthority = await createFinanceHumanAuthority(prisma, siblingSource, externalTeams, journeyLifetime)
   after(siblingAuthority.close)
+  if (options.documentsOnly) diagnostics.instrument(siblingAuthority.admission)
   const pick = (scope: HumanAuthorityScope) =>
     scope.uoaIdentity?.assuranceCredentialId === siblingAuthority.identity.assuranceCredentialId
       ? siblingAuthority.admission : f.human.admission
@@ -179,8 +188,16 @@ const openCompanion = async <T extends object>(options: FinanceMcpFixtureOptions
   const mailbox = contact ? await openFinanceJourneyMailbox({ prisma, organizationId: org.id, teamId: team.id,
     localPath: await mkdtemp(join(mailDirectory, 'smtp-')), encryption: f.serviceDeps.encryptionKeyRing }) : undefined
   if (mailbox) after(mailbox.close)
-  const reviewed = financeReviewedFor(f.serviceDeps, files,
+  const canonical = financeReviewedFor(f.serviceDeps, files,
     mailbox?.mail ?? { encryptionSecret: f.serviceDeps.encryptionKeyRing })
+  const reviewed = options.documentsOnly ? { ...canonical, lifecycle: { ...canonical.lifecycle,
+    reviewInvoice: (...args: Parameters<typeof canonical.lifecycle.reviewInvoice>) =>
+      diagnostics.observe('canonical invoice review', () => canonical.lifecycle.reviewInvoice(...args)),
+    record: (...args: Parameters<typeof canonical.lifecycle.record>) =>
+      diagnostics.observe('canonical evidence record', () => canonical.lifecycle.record(...args)),
+    finalize: (...args: Parameters<typeof canonical.lifecycle.finalize>) =>
+      diagnostics.observe('canonical document finalize', () => canonical.lifecycle.finalize(...args)),
+  } } : canonical
   if (options.browserOrigin) registerFinanceJourneyBrowser(app, f, session, port)
   registerFinanceCashRoutes(app, deps, () => reviewed.settlements, () => reviewed.lifecycle, () => reviewed.delivery)
   registerFinanceClientRoutes(app, deps, f.service)
@@ -222,9 +239,11 @@ const openCompanion = async <T extends object>(options: FinanceMcpFixtureOptions
     assert.equal(answer.status, 200, 'The fixture person could not seed the cash book')
     return (answer.body as { data: { resultId: string } }).data.resultId
   }
-  const accountId = await cash({ action: 'account', name: 'Fixture current account', date: '2026-01-01',
-    opening: { currency: 'GBP', amount: '1000.00' } })
-  const supplierId = await cash({ action: 'supplier', name: 'Fixture stationer', reference: 'FX-1' })
+  const cashFixture = options.documentsOnly ? null : {
+    accountId: await cash({ action: 'account', name: 'Fixture current account', date: '2026-01-01',
+      opening: { currency: 'GBP', amount: '1000.00' } }),
+    supplierId: await cash({ action: 'supplier', name: 'Fixture stationer', reference: 'FX-1' }),
+  }
 
   // A ticket file the person may read, to link as draft evidence.
   const project = await prisma.project.create({ data: { organizationId: org.id, teamId: team.id,
@@ -250,10 +269,11 @@ const openCompanion = async <T extends object>(options: FinanceMcpFixtureOptions
   }
   const prepareLegalFixture = (kind: 'invoice' | 'credit', documentId: string,
     finalizeVia: (command: FinanceNativeLegalFinalize) => Promise<FinanceNativeMutationResult>,
-    recordVia?: Parameters<typeof finalizeFixtureInvoice>[0]['recordVia']) =>
+    recordVia?: Parameters<typeof finalizeFixtureInvoice>[0]['recordVia'],
+    artifactReceipt?: Parameters<typeof finalizeFixtureInvoice>[0]['artifactReceipt']) =>
     finalizeFixtureInvoice({ prisma, files, actor, kind, ledgerId: native.ledgerId, documentId,
       lifecycle: financeFixtureLifecycle(f.serviceDeps, files), finalizeVia, recordVia, ticketId: ticket.id, format: 'pdf',
-      locale: country === 'CZ' ? 'cs-CZ' : 'en-GB' })
+      locale: country === 'CZ' ? 'cs-CZ' : 'en-GB', artifactReceipt })
   const storeLegalOriginal = (statement: Parameters<typeof ticketStatement>[4]) =>
     ticketStatement(prisma, files, actor, ticket.id, statement)
 
@@ -279,21 +299,21 @@ const openCompanion = async <T extends object>(options: FinanceMcpFixtureOptions
   }
 
   return { origin, mcpUrl: origin + '/mcp', adminOrigin, organizationId: org.id, teamId: team.id,
-    siblingTeamId: sibling.id, tokens, credentialIds, browserToken: session.token, person, accountId,
-    supplierId, ledgerId: native.ledgerId, ...seeded,
+    siblingTeamId: sibling.id, tokens, credentialIds, browserToken: session.token, person, cashFixture,
+    ledgerId: native.ledgerId, ...seeded,
     companyObjectId: state.companyObjectId, personObjectId: state.personObjectId,
     invoiceInput, prepareLegalFixture, storeLegalOriginal, mailbox, issuer: native.issuer,
     invoiceSeries: native.invoiceSeries,
     creditSeries: native.creditSeries,
     evidence: { ticketId: ticket.id, attachmentId: attachment.id },
     draftContent: f.content, debtorReference: f.reference, crmState: state, prisma,
-    authorize, humanAuthority, lockAudit,
+    authorize, humanAuthority, lockAudit, diagnostics,
     revoke: (name: FinanceMcpCredential) => prisma.agentAccessCredential.update({
       where: { id: credentialIds[name] }, data: { revokedAt: new Date() } }) }
 }
 
 /** Everything opened is closed again, including after a failure part-way through setup. */
-const openFixture = async <T extends object>(options: FinanceMcpFixtureOptions,
+const openFixture = async <T extends object>(options: CompanionOptions,
   seed: (native: NativeFixture) => Promise<T>, country: 'GB' | 'CZ') => {
   const cleanups: (() => unknown)[] = []
   const close = async () => {
@@ -308,10 +328,13 @@ const openFixture = async <T extends object>(options: FinanceMcpFixtureOptions,
     throw error
   }
 }
-export const openFinanceMcpFixture = (options: FinanceMcpFixtureOptions = {}) =>
-  openFixture(options, seedNativeDocuments, 'GB')
+export const openFinanceMcpFixture = async (options: FinanceMcpFixtureOptions = {}) => {
+  const fixture = await openFixture(options, seedNativeDocuments, 'GB')
+  assert.ok(fixture.cashFixture)
+  return { ...fixture, ...fixture.cashFixture }
+}
 export const openFinanceMcpDocumentFixture = (country: 'GB' | 'CZ' = 'GB') =>
-  openFixture({}, async () => ({}), country)
+  openFixture({ documentsOnly: true }, async () => ({}), country)
 
 const main = async () => {
   const port = Number(process.env.NESSIE_API_PORT)

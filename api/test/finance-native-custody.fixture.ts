@@ -36,6 +36,7 @@ export async function finalizeFixtureInvoice(args: {
   recordVia?: (command: FinanceNativeLegalRecordCommand) => Promise<FinanceNativeMutationResult>
   format?: 'pdf' | 'html'
   locale?: 'en-GB' | 'cs-CZ'
+  artifactReceipt?: Awaited<ReturnType<ReturnType<typeof financeDocumentLifecycleFor>['artifacts']['prepare']>>
 }) {
   const { actor, files, prisma, ledgerId, documentId, lifecycle } = args, kind = args.kind ?? 'invoice'
   const query = { ledgerId, documentId, kind }
@@ -46,9 +47,10 @@ export async function finalizeFixtureInvoice(args: {
     }
   })).id
   const saved = await lifecycle.readPreparation(actor, query)
-  const receipt = await lifecycle.artifacts.prepare(actor, {
+  const receipt = args.artifactReceipt ?? await lifecycle.artifacts.prepare(actor, {
     ...query, format: args.format ?? 'html', locale: args.locale ?? 'en-GB',
   })
+  assert.equal(receipt.documentId, documentId)
   const artifact = { id: receipt.artifactId, version: receipt.documentVersion, sha256: receipt.sha256 }
   const submit = async (statement: FinanceNativeLegalStatement) => {
     const evidence = await ticketStatement(prisma, files, actor, ticketId, statement)
