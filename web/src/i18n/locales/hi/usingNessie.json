@@ -1,0 +1,48 @@
+{
+  "sections": {
+    "navigation": {
+      "title": "अपना रास्ता खोजें",
+      "text": [
+        "अपनी टीम का Nessie पता खोलने पर आप <strong>Channels</strong> में शुरू होते हैं। क्षेत्रों के बीच जाने के लिए कंप्यूटर पर बाईं ओर नेविगेशन या फ़ोन पर नीचे टैब इस्तेमाल करें। फ़ोन ब्राउज़र में टैब दिखाई न दे तो <strong>More</strong> जाँचें।",
+        "बातचीत <conversations>जारी रखने</conversations> के लिए <strong>Channels</strong> लौटें, प्रोजेक्ट <projects>खोजने</projects> के लिए <strong>Projects</strong> खोलें या फ़ाइल <documents>खोजने</documents> के लिए <strong>Docs</strong> खोलें।",
+        "देखी बातचीत पर लौटने के लिए <strong>Recent channels</strong> इस्तेमाल करें। कंप्यूटर पर ऊपर की पट्टी में <strong>Back</strong> और <strong>Forward</strong> से पहले देखी जगहों पर लौटें।"
+      ]
+    },
+    "search": {
+      "title": "अपनी टीम खोजें",
+      "steps": [
+        "<strong>Search</strong> खोलें। कंप्यूटर पर ऊपर की पट्टी या खोज फ़ील्ड दिखाई देने पर <strong>Ctrl+K</strong> (Mac पर <strong>⌘K</strong>) दबाएँ। फ़ोन ब्राउज़र में नीचे नेविगेशन में <strong>Search</strong> इस्तेमाल करें।",
+        "कम-से-कम दो अक्षर दर्ज करें। खोजने वाले शब्द पता हों तो <strong>Full text</strong> इस्तेमाल करें। उन मिलानों को रखने और जहाँ उपलब्ध हो अर्थ से संदेश, टिकट, दस्तावेज़ व मेमोरी खोजने के लिए <strong>Semantic</strong> चुनें।",
+        "खोलने के लिए परिणाम चुनें। ऊपर की पट्टी के परिणामों से पूरा खोज पेज खोलने के लिए <strong>See all results</strong> चुनें।"
+      ],
+      "after": [
+        "Search चुनी टीम में चलता है। दूसरी टीम में कुछ खोज रहे हों तो उस टीम पर स्विच करके फिर खोजें।"
+      ]
+    },
+    "alerts": {
+      "title": "अलर्ट देखें",
+      "text": [
+        "<strong>Alerts</strong> घंटी बताती है कि किस पर आपका ध्यान चाहिए, जैसे उल्लेख, निमंत्रण और मंज़ूरी अनुरोध। कंप्यूटर पर हाल के अलर्ट देखने के लिए ऊपर की पट्टी में इसे चुनें, फिर पूरी सूची के लिए <strong>Show all</strong> चुनें। फ़ोन पर <strong>Channels</strong> में जाकर सूची खोलने के लिए हेडर की घंटी टैप करें।"
+      ],
+      "items": [
+        "अलर्ट खोलने से वह पढ़ा हुआ चिह्नित होता है और संबंधित आइटम पर जाता है।",
+        "बचे अलर्ट देखने के लिए <strong>Alerts</strong> पेज पर <strong>Unread only</strong> चुनें। सभी अपठित अलर्ट साथ हटाने के लिए <strong>Mark all read</strong> चुनें।"
+      ],
+      "after": [
+        "अपठित बातचीत और जवाब के लिए <strong>Channels</strong> में <strong>Unread messages</strong> या <strong>Threads</strong> खोलें। इन नियंत्रणों के लिए <conversations>बातचीत पढ़ना और प्रबंधित करना</conversations> या नोटिफ़िकेशन पसंद के लिए <settings>आपकी सेटिंग्स</settings> देखें।"
+      ]
+    },
+    "teams": {
+      "title": "दूसरी टीम पर स्विच करें",
+      "text": [
+        "<strong>Switch team</strong> खोलने के लिए वर्तमान टीम का आइकन या नाम चुनें। जिस टीम में काम करना है चुनें। टिक वर्तमान टीम को चिह्नित करता है। Nessie फिर साइन-इन माँगे या टीम न खुले तो <switching>टीम बदलना</switching> देखें।"
+      ]
+    },
+    "help": {
+      "title": "सहायता पाएँ या प्रतिक्रिया भेजें",
+      "text": [
+        "किसी काम के चरणों के लिए <docs>Nessie docs</docs> खोजें। समस्या रिपोर्ट या सुधार सुझाव देने के लिए खाता मेन्यू खोलें और <strong>Send feedback</strong> चुनें। फ़ोन पर खाता मेन्यू <strong>Channels</strong> के ऊपर खोजें।"
+      ]
+    }
+  }
+}

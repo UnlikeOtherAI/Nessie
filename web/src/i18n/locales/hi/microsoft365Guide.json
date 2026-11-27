@@ -30,7 +30,7 @@
       "Microsoft पर साइन इन करें और स्वीकार करें। आप Nessie पर लौट आते हैं, और आपका खाता <strong>खाते</strong> में दिखता है।"
     ],
     "after": [
-      "बाद में कोई अनुमति जोड़ने के लिए, खाता खोलें और उसके बगल में <strong>दें</strong> चुनें। <strong>ब्लॉक करें</strong> उसे Nessie में बंद कर देता है।"
+      "बाद में पहुँच बदलने के लिए खाते की <strong>Permissions</strong> खोलें। Microsoft से अनुमति माँगने के लिए <strong>Grant</strong> या Nessie में इसे बंद करने के लिए <strong>Block</strong> चुनें।"
     ]
   },
   "products": {
@@ -77,6 +77,16 @@
       "फ़ाइलें पढ़ी जाती हैं, Nessie में कॉपी नहीं होतीं, और 20 MB से बड़ी फ़ाइल नहीं पढ़ी जाती।",
       "एजेंट सिर्फ़ आपके OneDrive की वर्कबुक बदलते हैं। SharePoint की वर्कबुक पढ़ी जा सकती हैं, बदली नहीं जा सकतीं।",
       "Nessie आपकी Outlook मेल पढ़ता है, लेकिन उसे कभी भेजता, हटाता या मिटाता नहीं।"
+    ]
+  },
+  "recovery": {
+    "title": "पहुँच बहाल करें या Microsoft खाते बदलें",
+    "items": [
+      "खाता <strong>Needs reauthorization</strong> कहे तो <strong>Your settings › Connected accounts</strong> से खोलें। <strong>Status and data</strong> में <strong>Sign in to Microsoft again</strong> चुनें और वही खाता इस्तेमाल करें।",
+      "अनुमति <strong>Needs administrator approval</strong> कहे तो Microsoft 365 एडमिन से अपने संगठन के लिए Nessie मंज़ूर करने को कहें। फिर <strong>Permissions</strong> पर लौटकर दोबारा अनुरोध करें।",
+      "<strong>Blocked here</strong> चिह्नित अनुमतियाँ दूसरे Microsoft साइन-इन के बाद भी ब्लॉक रहती हैं। एजेंटों को फिर इस्तेमाल करने देने के लिए <strong>Unblock</strong> चुनें।",
+      "दूसरा खाता कनेक्ट करने के लिए <strong>Apps › Microsoft 365</strong> खोलें और <strong>Sign in with another Microsoft account</strong> चुनें।",
+      "कनेक्शन हटाने के लिए <strong>Your settings › Connected accounts</strong> से खाता खोलें और <strong>Status and data</strong> के अंतर्गत <strong>Disconnect</strong> चुनें। Microsoft पर Nessie की अनुमति भी रद्द करने के लिए अपने Microsoft खाते से Nessie हटाएँ।"
     ]
   }
 }
