@@ -1,14 +1,16 @@
 import type { FastifyInstance } from 'fastify'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import { FinanceNativeIdSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { z } from 'zod'
 
 import { FinanceNativeAccessError } from '../services/finance-native-access.js'
 import type { FinanceProposalGrantCheck } from '../services/finance-proposals.js'
 import { financeProposalFor } from '../services/finance-proposal-registry.js'
+import { settlementRecordingProposals, type SettlementProposalPort } from '../services/finance-native-proposals/settlement.js'
 import { agentGrantDeps } from '../services/mcp-agent/agent-connection-grant.js'
 import { admitAgentTeam, agentConnectionTeams } from '../services/mcp-agent/agent-teams.js'
 import { admitStandingTeam, standingPathTeam, TeamDirectoryError } from '../services/mcp-agent/standing-teams.js'
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
+import { createFinanceNativeReviewedServices } from './finance-native-composition.js'
 import type { RouteDeps } from './types.js'
 
 const params = z.object({ proposalId: z.string().uuid().transform(value => value.toLowerCase()) }).strict()
@@ -51,7 +53,8 @@ async function verifyCredentialTeam(deps: RouteDeps, human: AuthorizedActionCont
   throw new FinanceNativeAccessError('authority_denied')
 }
 
-export function registerFinanceProposalRoutes(app: FastifyInstance, deps: RouteDeps) {
+export function registerFinanceProposalRoutes(app: FastifyInstance, deps: RouteDeps,
+  settlement: () => SettlementProposalPort = () => createFinanceNativeReviewedServices(deps).settlements) {
   const run = createFinanceNativeRouteBoundary(deps)
   const path = '/api/finance/proposals/:proposalId'
   app.get(path, (request, reply) => run(request, reply, false, async actor => {
@@ -64,8 +67,16 @@ export function registerFinanceProposalRoutes(app: FastifyInstance, deps: RouteD
     if (!target || !parse(empty, request.query, reply)) return undefined
     const body = parse(review, request.body, reply)
     if (!body) return undefined
-    const service = await financeProposalFor(deps.prisma, actor, target.proposalId)
+    const service = await financeProposalFor(deps.prisma, actor, target.proposalId, settlement)
     return service.decide(deps.prisma, actor, target.proposalId, body.decision, body.intentHash,
       verifyOrigin(deps, actor))
+  }))
+  const list = z.object({ ledgerId: FinanceNativeIdSchema }).strict()
+  app.get('/api/finance/native/settlements/proposals', (request, reply) => run(request, reply, false, async actor => {
+    const query = parse(list, request.query, reply)
+    if (!query) return undefined
+    return settlementRecordingProposals().list(deps.prisma, actor, {
+      path: ['intent', 'command', 'ledgerId'], equals: query.ledgerId,
+    })
   }))
 }

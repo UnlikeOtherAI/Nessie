@@ -90,7 +90,7 @@ const openCompanion = async (options: FinanceMcpFixtureOptions, after: Cleanup) 
 
   const grants = {
     finance_cash: ['view', 'create', 'link'], finance_draft: ['view', 'create', 'edit', 'revoke'],
-    finance_issuer: ['view'], finance_invoice: ['view'], finance_credit: ['view'], finance_settlement: ['view'],
+    finance_issuer: ['view'], finance_invoice: ['view'], finance_credit: ['view'], finance_settlement: ['view', 'create'],
     finance_forecast: ['view'],
   } as const
   const allow = (teamId: string, resourceType: keyof typeof grants, action: string) => createPolicyRule(prisma, {
@@ -98,6 +98,7 @@ const openCompanion = async (options: FinanceMcpFixtureOptions, after: Cleanup) 
     effect: 'allow', createdBy: userId, bindings: [{ actorType: 'user', actorId: userId }],
   })
   for (const action of grants.finance_cash) await allow(team.id, 'finance_cash', action)
+  await allow(team.id, 'finance_settlement', 'create')
   for (const resourceType of Object.keys(grants) as (keyof typeof grants)[])
     for (const action of grants[resourceType]) await allow(sibling.id, resourceType, action)
 
@@ -159,7 +160,7 @@ const openCompanion = async (options: FinanceMcpFixtureOptions, after: Cleanup) 
     crmEndpoint: f.serviceDeps.deepCrm.mcpUrl })
   const reviewed = financeReviewedFor(f.serviceDeps, files, { encryptionSecret: f.serviceDeps.encryptionKeyRing })
   if (options.browserOrigin) registerFinanceJourneyBrowser(app, f, session, port)
-  registerFinanceCashRoutes(app, deps)
+  registerFinanceCashRoutes(app, deps, () => reviewed.settlements)
   registerFinanceClientRoutes(app, deps, f.service)
   registerFinanceDraftRoutes(app, deps, drafts)
   registerFinanceNativeRoutes(app, deps, { reviewed: () => reviewed, delivery: () => reviewed.delivery })
@@ -244,7 +245,8 @@ const openCompanion = async (options: FinanceMcpFixtureOptions, after: Cleanup) 
     creditId: credit.id, settlementId: settlement.id, allocationId: allocation.id,
     companyObjectId: state.companyObjectId, personObjectId: state.personObjectId,
     evidence: { ticketId: ticket.id, attachmentId: attachment.id },
-    draftContent: f.content, crmState: state, prisma, authorize, humanAuthority, lockAudit,
+    draftContent: f.content, debtorReference: f.reference, crmState: state, prisma,
+    authorize, humanAuthority, lockAudit,
     revoke: (name: FinanceMcpCredential) => prisma.agentAccessCredential.update({
       where: { id: credentialIds[name] }, data: { revokedAt: new Date() } }) }
 }

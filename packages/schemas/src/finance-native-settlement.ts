@@ -1,7 +1,9 @@
 import { z } from 'zod'
 import { FinanceClientRefSchema, FinanceClientRoleSchema } from './finance-clients.js'
 import { FinanceDraftEvidenceSourceSchema } from './finance-draft-evidence.js'
-import { FinanceNativeHashSchema, FinanceNativeIdSchema, FinanceNativeEventSchema } from './finance-native-ledger.js'
+import { FinanceNativeHashSchema, FinanceNativeIdSchema, FinanceNativeEventSchema,
+  FinanceNativeReceiptSchema } from './finance-native-ledger.js'
+import { APPROVAL_ACTIONS } from './approval-records.js'
 import { FinanceNativeSettlementRecordSchema, FinanceNativeSettlementSchema } from './finance-native-ledger-settlements.js'
 import { FinanceNativeReadSnapshotSchema, FinanceNativeReadPointSchema } from './finance-native-read.js'
 
@@ -34,6 +36,24 @@ export const FinanceNativeSettlementCommitSchema = FinanceNativeSettlementRecord
 })
 export type FinanceNativeSettlementCommit = z.infer<typeof FinanceNativeSettlementCommitSchema>
 export type FinanceNativeSettlementReview = z.infer<typeof FinanceNativeSettlementReviewSchema>
+export const FinanceNativeSettlementProposalReviewSchema = FinanceNativeSettlementCommitSchema.innerType().pick({
+  ledgerId: true, settlementId: true, issuer: true, debtor: true, payer: true, money: true, receivedDate: true,
+  evidence: true, reviewed: true,
+}).extend({ issuerConfigurationHash: FinanceNativeHashSchema }).strict()
+export const FinanceNativeSettlementProposalSchema = z.object({ id: FinanceNativeIdSchema, key: FinanceNativeIdSchema,
+  organizationId: FinanceNativeIdSchema, teamId: FinanceNativeIdSchema, approverId: FinanceNativeIdSchema,
+  operation: z.literal(APPROVAL_ACTIONS.financeNativeRecordSettlement),
+  status: z.enum(['pending', 'completed', 'declined', 'cancelled', 'expired']), expiresAt: z.string().datetime(),
+  review: FinanceNativeSettlementProposalReviewSchema, intentHash: FinanceNativeHashSchema,
+  receipt: FinanceNativeReceiptSchema.nullable(),
+}).strict().superRefine((value, ctx) => {
+  const { receipt, key, review, status } = value
+  if ((status === 'completed') !== Boolean(receipt) || receipt && (receipt.action !== 'settlement.record'
+    || receipt.key !== key || receipt.ledgerId !== review.ledgerId || receipt.resultId !== review.settlementId))
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['receipt'], message: 'Settlement receipt does not match proposal' })
+})
+export type FinanceNativeSettlementProposal = z.infer<typeof FinanceNativeSettlementProposalSchema>
+
 export const FinanceNativeSettlementInventoryQuerySchema = z.object({ snapshot: FinanceNativeReadSnapshotSchema,
   filter: z.object({ basis: z.literal('economic_debtor'), client: FinanceClientRefSchema }).strict().nullable().default(null),
   limit: z.number().int().min(1).max(100).default(25), cursor: z.string().min(1).max(4096).optional(),

@@ -1,14 +1,15 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { FinanceIssuerConfigurationSchema, type AuthorizedActionContext } from '@nessie/schemas'
+import { FinanceIssuerConfigurationSchema, type AuthorizedActionContext, type FinanceNativeReceipt } from '@nessie/schemas'
 import { FINANCE_NATIVE_ISSUER_RULESETS } from '@nessie/schemas/finance-native-rules'
 import type { CrmProfileDeps } from '../comms/crm-records/access.js'
 import type { FinanceNativeRuntime } from '../finance-native-access.js'
 import { executeFinanceNativeMutation, requireFinanceNativeIssuerVersion, financeNativeHash,
-  financeNativeInputCommitment, FinanceNativeCoreError } from '../finance-native-core/index.js'
+  financeNativeInputCommitment, FinanceNativeCoreError, type FinanceNativeTransaction } from '../finance-native-core/index.js'
 import { normalizeFinanceMoney } from '../finance-money/index.js'
-import { FinanceNativeSettlementCommitSchema } from './contract.js'
+import { FinanceNativeSettlementCommitSchema, type FinanceNativeSettlementCommit } from './contract.js'
 import { FinanceNativeSettlementError, refuseSettlement } from './errors.js'
-import { PreparedSettlementSources, reviewSettlementSources } from './sources.js'
+import { PreparedSettlementSources, reviewSettlementSources, reviewSettlementProposalSources } from './sources.js'
+import type { FinanceProposalCommit } from '../finance-proposals.js'
 
 export * from './contract.js'
 export { FinanceNativeSettlementError } from './errors.js'
@@ -19,28 +20,37 @@ export type { FinanceNativeSettlementReadService, FinanceNativeSettlementInvento
 export type FinanceNativeSettlementRuntime = Partial<FinanceNativeRuntime>
   & { settlementSources?: PreparedSettlementSources }
 
+export async function reviewFinanceNativeSettlementState(
+  context: Pick<FinanceNativeTransaction, 'tx' | 'organizationId' | 'teamId' | 'ledgerId'>,
+  command: FinanceNativeSettlementCommit,
+) {
+  const version = await requireFinanceNativeIssuerVersion(context, command.issuer)
+  const configuration = FinanceIssuerConfigurationSchema.parse(version.configuration)
+  if (financeNativeHash(configuration) !== version.configurationHash
+    || financeNativeHash(configuration.reference) !== financeNativeHash(command.issuer))
+    throw new FinanceNativeCoreError('evidence_mismatch')
+  const rules = FINANCE_NATIVE_ISSUER_RULESETS.find(candidate =>
+    financeNativeHash(candidate.reference) === financeNativeHash(configuration.ruleset)
+    && candidate.issuingCountryCode === configuration.issuingCountryCode)
+  if (!rules?.supportedCurrencyCodes.includes(command.money.currency)) return refuseSettlement('currency_unsupported')
+  const [clock] = await context.tx.$queryRaw<Array<{ today: string }>>`SELECT
+    to_char(clock_timestamp() AT TIME ZONE 'UTC','YYYY-MM-DD') AS today`
+  if (!clock || command.receivedDate < '0001-01-01' || command.receivedDate > clock.today)
+    return refuseSettlement('received_date_invalid')
+  if (await context.tx.financeNativeSettlement.findFirst({ where: { ledgerId: context.ledgerId,
+    sourceKey: command.evidence.sourceKey }, select: { id: true } })) return refuseSettlement('source_collision')
+  if (await context.tx.financeNativeSettlement.findFirst({
+    where: { ledgerId: context.ledgerId, id: command.settlementId }, select: { id: true } })) return refuseSettlement('settlement_collision')
+  return version.configurationHash
+}
+
 /** Fixed effect seam. The core owns locking, original-key replay, authority, receipt and event. */
 export const recordFinanceNativeSettlement = (db: PrismaClient, actor: AuthorizedActionContext,
-  input: unknown, runtime?: FinanceNativeSettlementRuntime) => executeFinanceNativeMutation(db, actor, input, {
+  input: unknown, runtime?: FinanceNativeSettlementRuntime, approval?: FinanceProposalCommit<FinanceNativeReceipt>) =>
+  executeFinanceNativeMutation(db, actor, input, {
   schema: FinanceNativeSettlementCommitSchema, action: 'settlement.record',
   prepare: async (context, command) => {
-    const version = await requireFinanceNativeIssuerVersion(context, command.issuer)
-    const configuration = FinanceIssuerConfigurationSchema.parse(version.configuration)
-    if (financeNativeHash(configuration) !== version.configurationHash
-      || financeNativeHash(configuration.reference) !== financeNativeHash(command.issuer))
-      throw new FinanceNativeCoreError('evidence_mismatch')
-    const rules = FINANCE_NATIVE_ISSUER_RULESETS.find(candidate =>
-      financeNativeHash(candidate.reference) === financeNativeHash(configuration.ruleset)
-      && candidate.issuingCountryCode === configuration.issuingCountryCode)
-    if (!rules?.supportedCurrencyCodes.includes(command.money.currency)) return refuseSettlement('currency_unsupported')
-    const [clock] = await context.tx.$queryRaw<Array<{ today: string }>>`SELECT
-      to_char(clock_timestamp() AT TIME ZONE 'UTC','YYYY-MM-DD') AS today`
-    if (!clock || command.receivedDate < '0001-01-01' || command.receivedDate > clock.today)
-      return refuseSettlement('received_date_invalid')
-    if (await context.tx.financeNativeSettlement.findFirst({ where: { ledgerId: context.ledgerId,
-      sourceKey: command.evidence.sourceKey }, select: { id: true } })) return refuseSettlement('source_collision')
-    if (await context.tx.financeNativeSettlement.findFirst({
-      where: { ledgerId: context.ledgerId, id: command.settlementId }, select: { id: true } })) return refuseSettlement('settlement_collision')
+    await reviewFinanceNativeSettlementState(context, command)
     const sources = runtime?.settlementSources
     if (!(sources instanceof PreparedSettlementSources) || !sources.matches(db, actor, context.inputHash))
       return refuseSettlement('source_preparation_required')
@@ -60,17 +70,20 @@ export const recordFinanceNativeSettlement = (db: PrismaClient, actor: Authorize
         evidence: command.evidence as Prisma.InputJsonValue, operationId: context.operationId } })
     } }
   },
-}, runtime?.runId ? { runId: runtime.runId, sourceDelivery: runtime.sourceDelivery } : undefined)
+}, runtime?.runId ? { runId: runtime.runId, sourceDelivery: runtime.sourceDelivery } : undefined, approval)
 
 /** Canonical CRM/file preparation stays outside the financial transaction, including on retry. */
 export const createFinanceNativeSettlementService = (deps: CrmProfileDeps) => Object.freeze({
   reviewFinanceNativeSettlement: (actor: AuthorizedActionContext, input: unknown, runtime?: FinanceNativeRuntime) =>
     reviewSettlementSources(deps, actor, input, runtime),
-  async recordFinanceNativeSettlement(actor: AuthorizedActionContext, input: unknown, runtime?: FinanceNativeRuntime) {
+  reviewSettlementProposalSources: (actor: AuthorizedActionContext, input: unknown) =>
+    reviewSettlementProposalSources(deps, actor, input),
+  async recordFinanceNativeSettlement(actor: AuthorizedActionContext, input: unknown, runtime?: FinanceNativeRuntime,
+    approval?: FinanceProposalCommit<FinanceNativeReceipt>) {
     const command = FinanceNativeSettlementCommitSchema.parse(input)
     // Probe through the real kernel: an accepted original replays before source/configuration checks.
     // An unaccepted attempt rolls back without an operation/event before doing external source I/O.
-    try { return await recordFinanceNativeSettlement(deps.prisma, actor, command, runtime) }
+    try { return await recordFinanceNativeSettlement(deps.prisma, actor, command, runtime, approval) }
     catch (error) {
       if (!(error instanceof FinanceNativeSettlementError) || error.code !== 'source_preparation_required') throw error
     }
@@ -82,7 +95,7 @@ export const createFinanceNativeSettlementService = (deps: CrmProfileDeps) => Ob
       if (financeNativeHash(sources.review()) !== financeNativeHash(reviewed)) return refuseSettlement('source_changed')
     } catch (error) {
       // Preparation may race a successful exact attempt. Only the kernel decides committed replay/collision.
-      try { return await recordFinanceNativeSettlement(deps.prisma, actor, command, runtime) }
+      try { return await recordFinanceNativeSettlement(deps.prisma, actor, command, runtime, approval) }
       catch (replayError) {
         if (replayError instanceof FinanceNativeSettlementError && replayError.code === 'source_preparation_required')
           throw error
@@ -90,7 +103,8 @@ export const createFinanceNativeSettlementService = (deps: CrmProfileDeps) => Ob
       }
     }
     // The core replays again if another exact attempt committed during preparation or source I/O.
-    return recordFinanceNativeSettlement(deps.prisma, actor, command, { ...runtime, settlementSources: sources })
+    return recordFinanceNativeSettlement(deps.prisma, actor, command,
+      { ...runtime, settlementSources: sources }, approval)
   },
 })
 export type FinanceNativeSettlementService = ReturnType<typeof createFinanceNativeSettlementService>

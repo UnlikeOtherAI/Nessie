@@ -6,6 +6,7 @@ import { FinanceCashError } from './finance-cash/values.js'
 import type { FinanceNativeRequirement } from './finance-native-access.js'
 import type { FinanceProposalGrantCheck } from './finance-proposals.js'
 import { receiptPostingProposals } from './finance-receipt-proposals.js'
+import { settlementRecordingProposals, type SettlementProposalPort } from './finance-native-proposals/settlement.js'
 
 type FinanceProposalRegistration = {
   view: FinanceNativeRequirement
@@ -19,14 +20,17 @@ const services: Partial<Record<FinanceProposalApprovalAction, FinanceProposalReg
   [APPROVAL_ACTIONS.financeCashPostReceipt]: receiptPostingProposals,
 }
 
-export async function financeProposalFor(db: PrismaClient, actor: AuthorizedActionContext, id: string) {
+export async function financeProposalFor(db: PrismaClient, actor: AuthorizedActionContext, id: string,
+  settlement?: () => SettlementProposalPort) {
   const { organizationId, teamId } = actor.tenant
   const credentialId = actor.actionContext.agentCredentialId
   if (!teamId) throw new FinanceCashError('not_found')
   const row = await db.approvalRequest.findFirst({ where: { id, organizationId, teamId,
     requiredApproverUserId: actor.actor.actorId, ...(credentialId ? { agentAccessCredentialId: credentialId } : {}) },
   select: { action: true } })
-  const service = row && isFinanceProposalApprovalAction(row.action) && services[row.action]
+  const service = row?.action === APPROVAL_ACTIONS.financeNativeRecordSettlement
+    ? settlementRecordingProposals(settlement)
+    : row && isFinanceProposalApprovalAction(row.action) && services[row.action]
   if (!service) throw new FinanceCashError('not_found')
   return service
 }

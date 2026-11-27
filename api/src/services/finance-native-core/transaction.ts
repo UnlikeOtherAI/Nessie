@@ -3,13 +3,15 @@ import { randomUUID } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { z } from 'zod'
 import { FinanceNativeReceiptSchema, type AuthorizedActionContext, type FinanceNativeAction,
-  type FinanceNativeAttribution, type FinanceNativeMutationResult } from '@nessie/schemas'
+  type FinanceNativeAttribution, type FinanceNativeMutationResult, type FinanceNativeReceipt } from '@nessie/schemas'
 import { FinanceNativeInvoicePrepareSchema, FinanceNativeCreditPrepareSchema,
   FinanceNativeInvoiceFinalizeSchema, FinanceNativeCreditFinalizeSchema } from '@nessie/schemas/finance-native-legal'
 import { FinanceNativeAccessError, prepareFinanceNativeAccess,
   type FinanceNativeRuntime } from '../finance-native-access.js'
 import { financeNativeInputCommitment, freezeFinanceNativeIntent } from './commitment.js'
 import { FinanceNativeCoreError, refuseFinanceNativeCore as refuse } from './errors.js'
+import { FinanceCashError } from '../finance-cash/values.js'
+import type { FinanceProposalCommit } from '../finance-proposals.js'
 
 type Command = { contractVersion: 1; ledgerId: string; key: string }
 export type FinanceNativeTransaction = {
@@ -61,7 +63,8 @@ export const financeNativeReceipt = (row: Prisma.FinanceNativeOperationGetPayloa
 /** One original attempt; never refresh its authority inside locks, on replay or at response delivery. */
 export const executeFinanceNativeMutation = async <C extends Command>(db: PrismaClient,
   source: AuthorizedActionContext, input: unknown, writer: FinanceNativeWriter<C>,
-  runtime?: FinanceNativeRuntime): Promise<FinanceNativeMutationResult> => {
+  runtime?: FinanceNativeRuntime,
+  approval?: FinanceProposalCommit<FinanceNativeReceipt>): Promise<FinanceNativeMutationResult> => {
   const action = writer.action
   const command = writer.schema.parse(input)
   // Validate the action's full strict payload without replacing the writer's already parsed intent.
@@ -102,6 +105,7 @@ export const executeFinanceNativeMutation = async <C extends Command>(db: Prisma
         if (original.action !== action || original.contractVersion !== command.contractVersion
           || original.inputHash !== inputHash || original.humanSubject !== attribution.humanSubject
           || original.agentId !== attribution.agentId) return refuse('operation_collision')
+        await approval?.check(tx, true)
         await access.consume(tx)
         return { receipt: financeNativeReceipt(original), replayed: true }
       }
@@ -109,6 +113,7 @@ export const executeFinanceNativeMutation = async <C extends Command>(db: Prisma
       const context: FinanceNativeTransaction = { tx, organizationId: access.organizationId,
         teamId: access.teamId, ledgerId: command.ledgerId, operationId, actor,
         action, inputHash, command }
+      await approval?.check(tx, false)
       const effect = await writer.prepare(context, command)
       await access.consume(tx)
       await tx.financeNativeOperation.create({ data: { id: operationId, ledgerId: command.ledgerId,
@@ -121,12 +126,14 @@ export const executeFinanceNativeMutation = async <C extends Command>(db: Prisma
         where: { ledgerId: command.ledgerId, id: operationId }, include: { event: true },
       })
       const receipt = financeNativeReceipt(committed)
+      await approval?.complete(tx, receipt)
       await access.consume(tx)
       return { receipt, replayed: false }
-    }, { isolationLevel: 'ReadCommitted', maxWait: 5000, timeout: 15000 })
+    }, { isolationLevel: 'ReadCommitted', maxWait: 5000, timeout: approval ? 30000 : 15000 })
   } catch (error) {
     await access.recheckDelivery(db)
-    if (error instanceof FinanceNativeCoreError || error instanceof FinanceNativeAccessError) throw error
+    if (error instanceof FinanceNativeCoreError || error instanceof FinanceNativeAccessError
+      || approval && error instanceof FinanceCashError) throw error
     // A transaction/transport error is not evidence of non-acceptance; reconcile the original key.
     throw new FinanceNativeCoreError('transaction_failed', error)
   }
