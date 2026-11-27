@@ -251,6 +251,7 @@ test('team cash book persists movements, matches and originals exactly once and 
       date: '2024-01-31', interval: 1, unit: 'month', count: 2, endsOn: null })
     await write({ action: 'postScheduled', scheduleId: secondSchedule.resultId, expectedDate: '2024-01-31' })
     await checkScheduleLifecycle(db, actor, other, reserve, secondSchedule.resultId)
+    await checkCashBalancePrecision(db, actor)
     await checkCashWritePolicyFence(db, actor, accountId)
     await db.teamMember.deleteMany({ where: { teamId: actor.tenant.teamId, userId: user.id } })
     await assert.rejects(inventory('receipts'), { statusCode: 404 })
@@ -282,6 +283,26 @@ test('team cash book persists movements, matches and originals exactly once and 
     } finally { await db.$disconnect() }
   }
 })
+
+async function checkCashBalancePrecision(db: PrismaClient, actor: Parameters<typeof saveFinanceCash>[1]) {
+  const write = (command: FinanceCashCommand) => saveFinanceCash(db, actor, randomUUID(), command)
+  const { resultId: accountId } = await write({ action: 'account', name: 'Kuwaiti dinar account',
+    date: '2024-01-01', opening: { amount: '0.001', currency: 'KWD' } })
+  const entry = { action: 'entry', accountId, date: '2024-01-10', description: 'Deposit',
+    amount: '499999999999999999.999', receiptId: null, supplierId: null } as const
+  await write(entry)
+  await write(entry)
+  await write({ ...entry, date: '2024-01-11', amount: '-0.001', description: 'Fee' })
+
+  const read = (area: FinanceCashArea, until: string) => readFinanceCash(db, actor,
+    FinanceCashQuerySchema.parse({ area, accountId, until }))
+  assert.equal((await read('accounts', '2023-12-31')).rows[0]?.amount, '0.000')
+  assert.equal((await read('accounts', '2024-01-09')).rows[0]?.amount, '0.001')
+  assert.equal((await read('accounts', '2024-01-10')).rows[0]?.amount, '999999999999999999.999')
+  assert.equal((await read('transactions', '2024-01-11')).selectedAccount?.amount, '999999999999999999.998')
+  assert.deepEqual((await read('reports', '2024-01-11')).rows.map(row => [row.incoming, row.outgoing, row.amount]),
+    [['999999999999999999.998', '0.001', '999999999999999999.997']])
+}
 
 async function checkScheduleLifecycle(db: PrismaClient, actor: Parameters<typeof saveFinanceCash>[1],
   other: Parameters<typeof saveFinanceCash>[1], accountId: string, scheduleId: string) {
