@@ -1,8 +1,8 @@
 {
   "what": {
     "heading": "Kas ir API",
-    "oneApi": "Nessie ir viens HTTP API. Administratora tīmekļa lietotne, macOS un iOS klienti un Nessie Computer ir parasti šī API klienti, un nekas, ko tie var darīt, nav sasniedzams citādi. Tas ir JSON API virs Fastify servera, nevis GraphQL, un tam nav atsevišķas “publiskās” apakškopas: API, ko izsauc jūsu skripti, ir tā pati, ko izsauc produkts.",
-    "versioning": "Ceļā nav versijas segmenta. Katrs maršruts atrodas zem <code>/api</code>, izņemot ienākošo MCP galapunktu <code>POST /mcp</code> un dažus <code>/.well-known/</code> atklāšanas dokumentus. Saderība tiek nodrošināta, tikai pievienojot laukus, tāpēc klients, kas ignorē to, ko neatpazīst, turpina strādāt."
+    "oneApi": "Nessie HTTP API atgriež JSON. Izmantojiet šeit aprakstītos maršrutus un pieprasījumu formātus integrācijām, kas piesakās kā persona.",
+    "versioning": "Šeit aprakstītie HTTP maršruti izmanto <code>/api</code> bez versijas segmenta. Attālie MCP klienti izmanto <code>POST /mcp</code> un tā atklāšanas dokumentus."
   },
   "baseUrl": {
     "heading": "Bāzes URL",
@@ -12,11 +12,11 @@
   "auth": {
     "heading": "Autentifikācija",
     "intro": "Katram pieprasījumam ārpus neliela, tīši publiska maršrutu kopuma ir piekļuves pilnvara standarta galvenē:",
-    "token": "Pilnvara ir API izveidots parakstīts JWT. Tā ir īslaicīga — pēc noklusējuma trīsdesmit minūtes (<code>NESSIE_AUTH_TOKEN_TTL</code>) — un tā ir vienīgā akreditācijas datne, ko parasts izsaucējs jebkad uzrāda. <strong>Nessie nav ilgtermiņa personīgo API atslēgu.</strong> Ja skriptam jāizsauc API, tas pieteicas tāpat kā personas pārlūkprogramma un atjauno savu pilnvaru, kamēr strādā.",
+    "token": "Pēc pieteikšanās API izsniedz īslaicīgu sesijas pilnvaru. Izmantojiet šo pilnvaru kā bearer akreditācijas datus un pēc vajadzības atjaunojiet sesiju. Nessie <strong>Access keys</strong> glabā rīku un integrāciju noslēpumus. HTTP API piekļuvei izmantojiet tālāk aprakstīto pieteikšanās plūsmu.",
     "getting": {
       "heading": "Pilnvaras iegūšana",
       "session": "<code>POST /api/auth/session</code> izveido sesiju. Tas atbild ar piekļuves pilnvaru un izsaucēja identitāti un iestata atjaunošanas pilnvaru kā atsevišķu HTTP-only sīkdatni.",
-      "modes": "Kā jūs pierādāt, kas esat, ir atkarīgs no tā, kā instance ir izvietota. Instance, kas darbojas <code>local</code> režīmā, pieņem e-pastu un paroli. Instancē <code>hosted</code> vai <code>selfHosted</code> pieteikšanās ar paroli tiek noraidīta ar <code>403 PASSWORD_AUTH_DISABLED</code>, un vienīgais ceļš iekšā ir konfigurētais identitātes sniedzējs — tāpēc kontam nekad nerodas otrs, vājāks identitātes ceļš blakus tam."
+      "modes": "Izmantojiet konfigurēto identitātes nodrošinātāju mitinātās un uzņēmumu izvietošanas reizēs. Vietējā režīmā e-pastu un paroli var izmantot tikai vietējam kontam organizācijā bez ārējas identitātes piesaistes."
     },
     "sso": {
       "heading": "Pieteikšanās caur identitātes sniedzēju",
@@ -27,7 +27,7 @@
     },
     "renewing": {
       "heading": "Sesijas atjaunošana",
-      "cookie": "Atjaunošanas pilnvara nekad neatrodas atbildes saturā. Tā tiek iestatīta kā HTTP-only sīkdatne ar nosaukumu <code>nessie_refresh</code>, ierobežota ar ceļu <code>/api/auth</code>, ar noklusējuma derīguma termiņu trīsdesmit dienas (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Izsaucot <code>POST /api/auth/refresh</code> ar šo sīkdatni, tā tiek patērēta, izdota jauna piekļuves pilnvara un iestatīta jauna sīkdatne tās vietā — pilnvaras rotē, tāpēc nozagta ir derīga tikai līdz brīdim, kad īstais klients nākamreiz atjauno.",
+      "cookie": "Atjaunošanas pilnvara tiek iestatīta kā HTTP-only <code>nessie_refresh</code> sīkdatne zem <code>/api/auth</code>. Veiksmīgs <code>POST /api/auth/refresh</code> izmanto sīkdatni un izsniedz jaunu piekļuves pilnvaru un sīkdatni. Nākamajā atjaunošanā izmantojiet jaunāko sīkdatni.",
       "slots": "Pārlūkprogramma, kas pieteikta vairākos kontos, glabā vienu šādu sīkdatni katrai pieteikšanās reizei, ar nosaukumu <slotCookie/>, un norāda, kuru no tām pieprasījums attiecas, ar galveni <code>x-nessie-account-slot</code>. Klients, kas šādu galveni nesūta, attiecas uz <code>nessie_refresh</code>, un tas ir viss, kas nepieciešams komandrindas klientam.",
       "cookieJar": "Komandrindas klientam tādējādi nepieciešama sīkdatņu glabātuve. Ar <code>curl</code> tā ir <code>--cookie-jar</code> pieteikšanās izsaukumā un <code>--cookie</code> atjaunošanā, kā zemāk esošajā darba piemērā."
     },
@@ -39,6 +39,23 @@
       "heading": "Akreditācijas datnes, kas nav sesijas pilnvaras",
       "body": "Pastāv divas citas nesēja akreditācijas datnes, un neviena no tām nav vispārējas nozīmes atslēga. Balss ierīces akreditācijas datne tiek pieņemta tikai balss zvanu maršrutos; aģenta piekļuves akreditācijas datne tiek pieņemta tikai MCP galapunktā. Ja tās uzrāda jebkur citur, tiek atteikts ar <code>403</code>, kas nosauc akreditācijas datni, un nav mēģināts atkārtoti kā vājāka sesija — skatiet <mcp>MCP un pievienotie rīki</mcp>, lai redzētu, kā aģenta akreditācijas datne tiek izdota."
     }
+  },
+  "firstRequest": {
+    "title": "Pārbaudiet API savienojumu",
+    "text": [
+      "Pirms pilnvaras nosūtīšanas izmēģiniet publisko veselības pārbaudes galapunktu, lai pārbaudītu API resursdatoru. Uzņēmuma mitināšanai aizstājiet to ar savas izvietošanas API resursdatoru."
+    ],
+    "after": [
+      "Pēc pieteikšanās izsauciet <code>GET /api/auth/me</code> ar sesijas bearer pilnvaru un pirms komandas datu lasīšanas vai rakstīšanas pārbaudiet atgriezto identitāti un komandu. Glabājiet bearer pilnvaru un atjaunošanas sīkdatni klienta privātajā krātuvē. AI lietotnei, kas izmanto MCP, skatiet <mcp>MCP un pievienotos rīkus</mcp>."
+    ]
+  },
+  "recovery": {
+    "title": "Atjaunojiet API piekļuvi",
+    "items": [
+      "Ja pieprasījumā saņemat <code>TOKEN_EXPIRED</code> vai <code>REFRESH_REAUTH_REQUIRED</code>, mēģiniet vienreiz atjaunot sesiju ar pašreizējo atjaunošanas sīkdatni. Saglabājiet aizstājējsīkdatni un izmantojiet jauno piekļuves pilnvaru.",
+      "Ja atjaunošanai nepieciešama pieteikšanās vai sesija ir atsaukta, sāciet pieteikšanos no jauna. Ja komandas piekļuve ir noņemta, lūdziet komandas administratoram pārbaudīt jūsu dalību.",
+      "Ja saņemat <code>429 RATE_LIMITED</code>, nogaidiet laiku, kas norādīts <code>Retry-After</code>. Atkārtoti nosūtot ziņu, izmantojiet tās sākotnējo <code>Idempotency-Key</code>, lai izvairītos no dublikāta publicēšanas."
+    ]
   },
   "envelope": {
     "heading": "Atbildes aploksne",
@@ -87,7 +104,7 @@
   },
   "families": {
     "heading": "Resursu saimes",
-    "intro": "Ir vairāk nekā tūkstotis galapunktu — pārāk daudz, lai tos uzskaitītu. Tie tiek grupēti saimēs, un, kad zināt saimes prefiksu, atsevišķie maršruti ir paredzami: kolekcija prefiksā, ieraksts zem tā un nosauktas darbības kā <code>POST</code> apakšceļi.",
+    "intro": "Šie prefiksi apvieno saistītus maršrutus. Konkrētajam izsauktajam maršrutam izmantojiet dokumentēto līgumu.",
     "columns": {
       "family": "Saime",
       "prefix": "Prefikss",

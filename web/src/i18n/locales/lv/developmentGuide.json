@@ -1,15 +1,15 @@
 {
   "purpose": {
     "title": "Kam tas paredzēts",
-    "text": "Programmatūras darbs Nessie notiek datoros, ko jūs savienojat. Aģents — parasti tas, ko sauc par CTO — raksta un organizē uzdevumus projekta dēlī, paņem tos, kad jūs tos piešķirat, un veic darbu vienā no jūsu datoriem ar Claude Code, Codex vai citu tajā instalētu programmu. Jūs vērojat katru kodēšanas sesiju, kamēr tā notiek, un atbildat uz to, ko tā jautā, no jūsu pārlūkprogrammas vai tālruņa."
+    "text": "Programmatūras darbs Nessie notiek datoros, kurus pievienojat. Aģents, kuram piešķirat CTO lomu, var organizēt biļetes projekta dēlī, paņemt piešķirto darbu un sākt kodēšanas palīgu datorā, ko tas drīkst izmantot. Atveriet ziņotu sesiju savā pārlūkprogrammā vai tālrunī, lai sekotu darbam un atbildētu uz pieprasījumiem, kurus drīkstat apstrādāt."
   },
   "where": {
     "title": "Kur to atrast",
     "items": [
       "<strong>CTO aģents:</strong> atveriet to no <strong>Aģenti</strong> vai runājiet ar to projekta kanālā, kurā tas atrodas.",
       "<strong>Uzdevumu darbplūsmas:</strong> atveriet projekta dēli, pēc tam <strong>Konfigurēt → Dēļa iestatījumi… → Iestatīt ar Projektu vadītāju</strong>.",
-      "<strong>Kodēšanas sesijas:</strong> <strong>Dev</strong>, zem Projektiem sānjoslā. Tā pati sesijas lapa atveras no <strong>Admin › Datori</strong> → dators → <strong>Sesijas</strong> → <strong>Skatīt</strong>.",
-      "<strong>Sāciet Codex sesiju pats:</strong> <strong>Dev</strong> → dators sadaļā <strong>Datori</strong> → <strong>Jauna sesija</strong>. To redz tikai persona, kas savienoja datoru.",
+      "<strong>Coding sessions:</strong> <strong>Admin → Computers</strong> → izvēlieties datoru → <strong>Sessions</strong> → atveriet sesiju.",
+      "<strong>Start a Codex session yourself:</strong> ja galvenajā sānjoslā redzat <strong>Dev</strong>, sadaļā <strong>Computers</strong> izvēlieties savu datoru un nospiediet <strong>New session</strong>. Šī darbība paredzēta personai, kas pievienoja datoru.",
       "<strong>Kas drīkst izmantot datoru:</strong> <strong>Admin › Datori</strong> → dators → <strong>Aģenti</strong> un <strong>Cilvēki</strong>. Projekts uzskaita savus datorus sadaļā <strong>Iestatījumi › Datori</strong>."
     ]
   },
@@ -21,6 +21,11 @@
       "Nessie Computer tajā datorā atveriet <strong>Piekļuve</strong> un pievienojiet projekta mapi sadaļā <strong>Mapes</strong>. Claude Code, Codex un T3 Code var darboties uzreiz; jebkura cita programma datorā vispirms jautā jums.",
       "Jums jābūt projektam ar dēli darbam. Ikviens projekta dalībnieks var mainīt tā dēļa iestatījumus."
     ]
+  },
+  "repositories": {
+    "title": "Izmantojiet Git repozitoriju",
+    "checkout": "Klonējiet repozitoriju datorā, kur darbosies kodēšanas palīgs. Nessie Computer atveriet <strong>Access → Folders</strong> un pievienojiet klonu vai mapi, kurā tas atrodas. Ja uzdevums ietver zara nosūtīšanu vai pull request atvēršanu, pārbaudiet, vai datora konts var izmantot Git attālo repozitoriju un vai tā GitHub kontam ir vajadzīgā repozitorija piekļuve.",
+    "issues": "Lai GitHub jautājumus ievietotu Nessie dēlī, pievienojiet repozitoriju sadaļā <strong>Board settings… → Connected sources</strong>. Izvēlieties <strong>Read only</strong>, lai sekotu jautājumiem, vai <strong>Read & write</strong>, lai nosūtītu atbalstītās izmaiņas atpakaļ. <boardSources>GitHub pievienošana dēlim</boardSources> skaidro konta iestatīšanu un atļaujas."
   },
   "cto": {
     "title": "Iestatiet CTO aģentu",
@@ -40,36 +45,36 @@
       "Atveriet dēli, pēc tam <strong>Konfigurēt → Dēļa iestatījumi…</strong> un nospiediet <strong>Iestatīt ar Projektu vadītāju</strong>.",
       "Pasakiet Projektu vadītājam, kas jānotiek — piemēram, “Kad uzdevums tiek piešķirts CTO, būvē to datorā, atver pull request un pārvieto uzdevumu uz Pārskatīšanu”. Tas iestata darbplūsmu un jums to atkārto.",
       "Piešķiriet uzdevumu CTO vai pārvietojiet to kolonnā, no kuras darbplūsma to paņem. Darbs sākas tur: kolonnā redzams <strong>Aģenta darbplūsma: CTO</strong>, un uzdevumā redzams aģents, tā stāvoklis un kad tas sākās.",
-      "Aģents atver kodēšanas sesiju vienā no datoriem, ko tas drīkst izmantot. Tā uzreiz parādās sadaļā <strong>Dev</strong>."
+      "Kad aģents atver kodēšanas sesiju, meklējiet to sadaļā <strong>Admin → Computers</strong> → dators → <strong>Sessions</strong>."
     ],
     "rules": "Jaunais darbs sākas tikai tad, kad persona piešķir uzdevumu vai pārvieto to paņemšanas kolonnā. Uzdevumi, ko aģents izveido vai pārvieto pats, darbu nesāk, tāpēc plāns, ko raksta CTO, gaida jūs. Uzdevuma pārvietošana uz Pabeigts — vai beigu kolonnu, ko nosauc darbplūsma — beidz darbu. Darbplūsmu var iestatīt arī no aģenta lapas: <strong>Grafiks → Jauns trigeris → Uzdevuma izmaiņa</strong>.",
-    "computers": "Katra izpilde tiek piedāvāta katram pieejamajam datoram, ko aģents drīkst izmantot. Ja neviens nav tiešsaistē, aģents var izvēlēties citu vai pārbaudīt vēlāk, kā norāda tā darbplūsma. Savā sarunā ar CTO varat arī vienkārši lūgt tam kaut ko izdarīt vienā no tā datoriem; uzdevums nav vajadzīgs."
+    "computers": "Konkrētam datoram vai klonam norādiet abus biļetē vai sarunā ar CTO. Izvēlieties datoru, kas ir tiešsaistē, pieejams aģentam un kuram klons atrodas atļautajās mapēs. Ja tas ir bezsaistē, uzgaidiet, līdz tas atkal izveido savienojumu, vai izmantojiet citu datoru ar piekļuvi tam pašam repozitorijam."
   },
   "dev": {
-    "title": "Vērojiet un atbildiet sadaļā Dev",
-    "intro": "<strong>Dev</strong> uzskaita kodēšanas darbu katrā datorā, ko varat sasniegt: darbu, ko sākuši aģenti, un darbu, ko esat sācis pats. Atveriet sesiju, lai redzētu tās sarunu un, parastam komandu logam, tā tiešraides ekrānu.",
-    "first": "Kamēr nav pievienots neviens dators, Dev rāda vienu ekrānu, kurā tas pateikts, ar pogu uz <strong>Admin › Datori</strong>. Tur jūs instalējat Nessie Computer un pievienojat savu datoru.",
-    "sections": "Sarakstam ir četras daļas. <strong>Datori</strong> rāda katru mašīnu un to, cik daudz jūsu darba tajā ir; atveriet vienu, lai redzētu tās rādījumus un, uz saviem datoriem, Claude Code un Codex ierobežojumus. <strong>Aktīvās sesijas</strong> ir tas, kas darbojas, ar visu, kam nepieciešams jūs vispirms. <strong>Dīkstāves sesijas</strong> un <strong>Pabeigtās sesijas</strong> sākumā ir salocītas.",
-    "rollout": "Dev pakāpeniski sasniedz komandas. Ja to vēl neredzat sānjoslā, atveriet <strong>Admin › Datori</strong>, izvēlieties datoru un pēc tam <strong>Sesijas → Skatīt</strong>: tā ir tā pati lapa ar tām pašām pogām."
+    "title": "Atrodiet sesiju un skatiet tās rezultātus",
+    "intro": "Sadaļā <strong>Admin → Computers</strong> atveriet <strong>Computer sessions</strong>, lai skatītu visus datorus, vai izvēlieties datoru un atveriet tā cilni <strong>Sessions</strong>. Atveriet savu sesiju vai ar jums koplietotu sesiju, lai lasītu ziņas un ziņotos rīku rezultātus, vai skatītu termināļa sesijas tiešo ekrānu.",
+    "first": "Ja jums ir piekļuve <strong>Dev</strong> priekšskatījumam, sesijas varat atrast arī tur. Lai sarakstu sašaurinātu līdz vienai mašīnai, sadaļā <strong>Computers</strong> atlasiet to un atveriet <strong>Computer sessions</strong>.",
+    "sections": "Izmantojiet <strong>All</strong>, lai redzētu ziņotās sesijas pēc avota, vai atlasiet <strong>Codex</strong> vai <strong>Claude</strong>, lai sašaurinātu sarakstu. Ja parādās, izmantojiet <strong>Load more sessions</strong>. Vecākas sarunas var nebūt pieejamas, ja dators tās vēl nav ziņojis.",
+    "rollout": "Ja <strong>T3</strong> norāda, ka vēsture nav pieejama, Nessie nav autorizētas T3 vēstures, ko tur parādīt. Pārslēdzieties uz <strong>All</strong>, lai redzētu citas ziņotās sesijas."
   },
   "start": {
     "title": "Sāciet Codex sesiju pats",
-    "intro": "Lai Codex sāktu darbu, uzdevums nav vajadzīgs. Persona, kas savienoja datoru, var sākt Codex sesiju tajā no Dev, un jūsu Personīgais asistents to sāk jums.",
+    "intro": "Ja jums ir Dev priekšskatījums, varat sākt Codex datorā, kuru pievienojāt. Jūsu Personal Assistant nosūta sākšanas pieprasījumu uz šo datoru.",
     "steps": [
-      "Atveriet <strong>Dev</strong>, pēc tam datoru sadaļā <strong>Datori</strong>.",
+      "Atveriet <strong>Dev</strong> un sadaļā <strong>Computers</strong> izvēlieties mašīnu ar klonu.",
       "Nospiediet <strong>Jauna sesija</strong> lapas augšdaļā.",
       "Izvēlieties <strong>Mapi</strong> — mapes, ko pievienojāt Nessie Computer sadaļā <strong>Piekļuve</strong> — un, ja darbs atrodas dziļāk tajā, <strong>Apakšmapi</strong>, piemēram, <code>apps/web</code>.",
       "Aprakstiet uzdevumu sadaļā <strong>Ko Codex vajadzētu darīt?</strong> un nospiediet <strong>Sākt</strong>.",
       "Dialoglodziņš rāda <strong>Codex sāk darbu uz …</strong>, pēc tam atver sesiju. Sūtiet papildjautājumus, nospiediet <strong>Pārtraukt</strong>, lai apturētu soli, un <strong>Aizvērt</strong>, lai to beigtu, kā jebkurā sesijā."
     ],
-    "assistant": "Jūsu pieprasījums parādās jūsu Personīgā asistenta sarunā kā jūsu pašu ziņa, un asistents tur atbild. Asistentam vispirms vajadzīgs pieejams modelis, lai varētu palaist Codex; ja izvēlētais vietējais resursdators nav pieejams, atveriet asistenta cilni Iestatījumi → Modelis un salabojiet savienojumu. Ja tam vispirms vajadzīgs jūsu apstiprinājums, dialoglodziņš to saka un ved uz sarunu. Ja Codex nesākās, dialoglodziņš saka, kāpēc, un asistents to izskaidro sarunā.",
-    "before": "Jūsu Personīgajam asistentam jābūt atļautam datorā: datora lapā atveriet <strong>Aģenti</strong> un ieslēdziet to. Ja <strong>Jauna sesija</strong> trūkst, lapa tā vietā saka, kāpēc — piemēram, dators ir bezsaistē vai pauzēts vai tajā nav iestatīts Codex. Iepriekš pievienotam datoram atveriet Administrēšana → Datori un pēc pieprasījuma apstipriniet, ka tas ir jūsu. Tas ļauj sākt jaunas programmēšanas sesijas, bet nepiešķir piekļuvi saglabātajai vēsturei."
+    "assistant": "Sadaļā <strong>Settings → Model</strong> izvēlieties Personal Assistant modeli. Ja modelis darbojas vietējā resursdatorā, pārbaudiet, vai resursdators ir tiešsaistē. Sākšanas dialogā atlasītajā datorā tiek izmantots Codex. Ja sākšanai nepieciešams apstiprinājums vai Nessie nevar noteikt, vai Codex tika sākts, izvēlieties <strong>Open the conversation</strong> un pirms atkārtotas sākšanas pārbaudiet asistenta atbildi.",
+    "before": "Atļaujiet savam Personal Assistant datorā piekļūt sadaļā <strong>Agents</strong>. Ja <strong>New session</strong> nav pieejama, izpildiet datora lapā redzamo ziņu. Atgrieziet bezsaistes datoru tiešsaistē, atsāciet apturētu datoru Nessie Computer vai pievienojiet atļauto mapi, ja tās trūkst. Ja sākšanas pieprasījums nesasniedza Nessie un dialogā ir <strong>Try again</strong>, izmantojiet to paša pieprasījuma atkārtošanai."
   },
   "answer": {
     "title": "Atbildiet uz to, ko sesija jautā",
     "intro": "Kodēšanas palīgi apstājas un jautā, pirms izpilda komandu, maina failus, izmanto rīku, vajag atbildi vai atslēgu. Katrs jautājums ir kartīte sesijas sarunas beigās.",
     "steps": [
-      "Atveriet sesiju no <strong>Aktīvās sesijas</strong>. Tās rindā ir teikts <strong>Nepieciešams apstiprinājums</strong>, <strong>Ir jautājums</strong> vai <strong>Pieprasa noslēpumu</strong>.",
+      "Atveriet sesiju ar atzīmi <strong>Needs approval</strong>, <strong>Has a question</strong> vai <strong>Asks for a secret</strong>.",
       "Izlasiet kartīti: precīzo komandu un mapi, failus ar <strong>Rādīt izmaiņas</strong> vai jautājumu.",
       "Nospiediet kādu no pogām, ko piedāvā palīgs. Kartīte parāda, kad dators ir pieņēmis jūsu atbildi.",
       "Lai vadītu, rakstiet ziņu lauka un nospiediet <strong>Sūtīt</strong>. Kamēr apstiprinājums gaida, poga ir <strong>Noraidīt un sūtīt</strong>: tā noraida pieprasījumu un nodod jūsu ziņu asistentam kā nākamo norādījumu."
@@ -153,7 +158,7 @@
   },
   "existing": {
     "title": "Claude Code un Codex sesijas, kas jau ir jūsu datorā",
-    "text": "Nessie atrod arī Claude Code un Codex sarunas, ko esat sācis pats savienotā datorā. Tās Dev parādās atzīmētas kā <strong>sākta ārpus Nessie</strong>, parasti zem Dīkstāvē, jo dators ne vienmēr var pateikt, vai tās strādā. Aģenti ar piekļuvi šim datoram var tās lasīt un tām nosūtīt ziņu.",
+    "text": "Kad pievienots dators ziņo par jūsu tur sākto Claude Code vai Codex sarunu, meklējiet to šī datora sadaļā <strong>Sessions</strong>. Nessie to atzīmē kā <strong>started outside Nessie</strong>. Tā var tikt rādīta kā neaktīva, ja dators nevar noteikt, vai palīgs darbojas.",
     "switch": "Slēdzis atrodas datorā: Nessie Computer sadaļā <strong>Piekļuve → Kodēšanas palīgi → Ļaut aģentiem lasīt un sūtīt ziņas jūsu Claude Code un Codex sarunām</strong>. Izslēdzot to, sarunas turpina darboties.",
     "send": "Sūtīšana tām ir eksperimentāla: <strong>Ievietot Codex rindā</strong> pievieno jūsu ziņu Codex rindai, un <strong>Sūtīt Claude</strong> sasniedz Claude Code sesiju, kas iestatīta saņemt ziņas no Nessie. Nessie nevar apstiprināt, kad kāds no tiem to nolasa. Pieprasījumu, kas gaida šādā programmā, atbild tajā pašā programmā."
   },
@@ -166,7 +171,7 @@
       "Sadaļā <strong>Aģenti</strong> ieslēdziet katru aģentu, kas drīkst to izmantot."
     ],
     "who": "Cilvēki, kas var izmantot datoru, var sākt jebkuru aģentu, kas tajā atļauts, savam darbam. <strong>Administrators</strong> arī pārvalda tā aģentus, kopīgošanu un dzīves ciklu. Kopīgošana ar komandu vai projektu ļauj arī komandas administratoriem to pārvaldīt. Datora izmantošana neatver nevienam citam sarunas tajā.",
-    "drive": "Katra sesija datorā darbojas kā persona, kas to savienoja. Šī persona atbild uz tās pieprasījumiem, sūta tai ievadi un to aizver. Cilvēki, ar kuriem sesija ir kopīgota, var lasīt sarunu un kartītes, bez pogām."
+    "drive": "Ja sesijas galvenē ir <strong>Share</strong>, atveriet to, ievadiet skatītāja e-pastu un izvēlieties <strong>Add viewer</strong>. Skatītājs var atvērt sesiju no <strong>Computer sessions</strong> vai tās saites. Skatītāji var sekot izvadei un pieprasījumiem. Sesijas vadītājs nosūta ievadi un atbild uz pieprasījumiem."
   },
   "pause": {
     "title": "Pauzējiet vai izslēdziet datoru",
@@ -200,7 +205,7 @@
       "<strong>Noteikumi atrodas datorā.</strong> Mapes, programmas, tīmekļa vietnes un vietējās lietotnes iestata Nessie Computer un nekur citur. Nessie izlemj, kuri cilvēki un aģenti komandā drīkst izmantot datoru.",
       "<strong>Termināļi tiek vēroti, nevis rakstīti.</strong> Parastais komandu logs Nessie rāda savu tiešraides ekrānu; neviens no Nessie nevar tajā rakstīt.",
       "<strong>Katra komanda ir neatkarīga.</strong> Dators, kas savienots ar vienu komandu, nekad neparādās citā, pat tai pašai personai.",
-      "<strong>Vērošana neko nesāk.</strong> Sesijas atvēršana to tikai nolasa. Tikai persona, kas savienoja datoru, var nospiest <strong>Aizvērt</strong>."
+      "<strong>Watching does not start anything.</strong> Atveriet sesiju, lai pārbaudītu tās statusu. Ja dators neatbild, pirms ievades nosūtīšanas uzgaidiet, līdz tas atkal izveido savienojumu. Izmantojiet <strong>Close</strong>, ja sesija to piedāvā un vēlaties sesiju beigt."
     ],
     "more": "Par to, kā Nessie Computer sargā mašīnu, skatiet <computers>Nessie Computer</computers>. Lai to instalētu, skatiet <setup>Nessie Computer iestatīšana</setup>. Lielāko ainu lasiet <article>Programmatūras izstrāde ar Nessie</article>."
   },
