@@ -41,6 +41,9 @@ test('GBP 100 overdue, GBP 40 disputed, payment 20 undisputed partitions 40 and 
 })
 test('unknown allocation dispute split leaves the whole outstanding unresolved', () => {
   const input = oneInvoice()
+  const dispute = input.events.find(event => event.kind === 'dispute')
+  assert.ok(dispute)
+  dispute.disputedGross.amount = '40'
   payment(input, { disputedReduction: null })
   const result = calculate(input), contribution = result.contributions[0]
   assert.equal(result.state, 'partial')
@@ -49,6 +52,26 @@ test('unknown allocation dispute split leaves the whole outstanding unresolved',
   assert.equal(contribution?.partition?.unresolved.amount, '100.00')
   assert.equal(contribution?.partition?.disputed.amount, '0.00')
   assert.equal(contribution?.partition?.buckets[0]?.amount.amount, '0.00')
+})
+test('missing splits still yield exact ageing when complete amounts force the remaining partition', () => {
+  for (const [disputedGross, paymentAmount, state, overdue, disputed] of [
+    ['0', '20', 'complete', '100.00', '0.00'],
+    ['120', '20', 'complete', '0.00', '100.00'],
+    ['40', '120', 'complete_zero', '0.00', '0.00'],
+  ] as const) {
+    const input = oneInvoice()
+    principal(input).dueDate = '2026-11-06'
+    const dispute = input.events.find(event => event.kind === 'dispute')
+    assert.ok(dispute)
+    dispute.disputedGross.amount = disputedGross
+    payment(input, { amount: { currency: 'GBP', amount: paymentAmount }, disputedReduction: null })
+    const result = calculate(input), contribution = result.contributions[0]
+    assert.equal(result.state, state)
+    assert.equal(contribution?.state, 'exact')
+    assert.equal(contribution.partition?.overdue.amount, overdue)
+    assert.equal(contribution.partition?.disputed.amount, disputed)
+    assert.equal(contribution.partition?.unresolved.amount, '0.00')
+  }
 })
 test('negative, overallocated, wrong-currency and impossible dispute components refuse', () => {
   for (const amount of ['-1', '121']) {
