@@ -25,12 +25,13 @@ export const isPairedFinanceHuman = (actor: AuthorizedActionContext): boolean =>
  * Null when the actor is not a paired person or the credential is no longer live.
  */
 export const pairedFinanceScopes = async (
-  db: Db, actor: AuthorizedActionContext,
+  db: Db, actor: AuthorizedActionContext, required: AgentAccessScope[] = [],
 ): Promise<FinancePairedScope[] | null> => {
   const id = pairedFinanceCredentialId(actor)
   if (!id || !isPairedFinanceHuman(actor)) return null
   const credential = await db.agentAccessCredential.findFirst({
-    where: { id, userId: actor.actor.actorId, revokedAt: null, expiresAt: { gt: new Date() } },
+    where: { id, userId: actor.actor.actorId, revokedAt: null, expiresAt: { gt: new Date() },
+      ...(required.length ? { scopes: { hasEvery: required } } : {}) },
     select: { scopes: true },
   })
   if (!credential) return null

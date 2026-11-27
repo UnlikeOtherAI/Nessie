@@ -5,12 +5,12 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import { FinanceNativeIssuerProposalSchema, FinanceNativeIssuerStateSchema } from '@nessie/schemas/finance-native-operations'
 import { FINANCE_NATIVE_NUMBERING_POLICY } from '@nessie/schemas/finance-native-rules'
-import { financeMcpDbAvailable, openFinanceMcpFixture } from './fixtures/finance-mcp-journey.js'
+import { financeMcpDbAvailable, openFinanceMcpDocumentFixture } from './fixtures/finance-mcp-journey.js'
 
 test('paired issuer and series approval retains the exact native operation over HTTP', {
   skip: (!financeMcpDbAvailable || Boolean(process.env.CI)) && 'Use an exclusive loopback Finance journey database',
 }, async t => {
-  const f = await openFinanceMcpFixture()
+  const f = await openFinanceMcpDocumentFixture()
   t.after(f.close)
   const connect = async (token: string) => {
     const client = new Client({ name: 'Issuer approval protocol', version: '1.0.0' })
@@ -61,6 +61,16 @@ test('paired issuer and series approval retains the exact native operation over 
   assert.equal(list.status, 200)
   assert.deepEqual(list.body?.data, [proposal])
   const verify = (action: string, key: string) => run('operation_get', { ledgerId: f.ledgerId, key, action })
+  const namespace = { ...intent.command, key: randomUUID(), ledgerId: randomUUID() }
+  const lostSetup = await run('issuer_reconcile', { command: namespace })
+  assert.equal(lostSetup.error, false, JSON.stringify(lostSetup.value))
+  assert.equal(lostSetup.value.status, 'namespace_rejected')
+  assert.deepEqual(lostSetup.value.canonical, { ledgerId: f.ledgerId,
+    issuerId: old.configuration.reference.issuerId, configurationVersion: 1 })
+  assert.equal((await run('issuer_reconcile', { command: intent.command })).value.status, 'unresolved')
+  const crossed = await run('issuer_reconcile', { command: namespace }, sibling)
+  assert.equal(crossed.error, true)
+  assert.equal(crossed.value.canonical, undefined)
   const decide = (id: string, intentHash: string, decision = 'approved') =>
     f.person('POST', `/api/finance/proposals/${id}/decision`, { decision, intentHash })
   assert.equal((await verify(intent.action, intent.command.key)).value.receipt, null)

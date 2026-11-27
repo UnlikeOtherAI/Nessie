@@ -10,6 +10,7 @@ import { settlementRecordingProposals, type SettlementProposalPort } from './fin
 import { issuerConfigurationProposals, seriesCreationProposals } from './finance-native-proposals/issuer.js'
 import { documentProposals, type DocumentProposalPort } from './finance-native-proposals/documents.js'
 import { financeMailProposal, type MailProposalPort } from './finance-native-proposals/mail.js'
+import { legalProposalRegistration } from './finance-native-proposals/legal.js'
 
 import { applicationProposals } from './finance-native-proposals/application.js'
 
@@ -18,9 +19,10 @@ type FinanceProposalRegistration = {
   view: FinanceNativeRequirement
   read: (db: PrismaClient, actor: AuthorizedActionContext, id: string) => Promise<unknown>
   requireReadGrant: (db: PrismaClient, actor: AuthorizedActionContext) => Promise<void>
+  verifyRead?: (db: PrismaClient, actor: AuthorizedActionContext, id: string) => Promise<void>
   cancel: (db: PrismaClient, actor: AuthorizedActionContext, id: string) => Promise<unknown>
   decide: (db: PrismaClient, actor: AuthorizedActionContext, id: string, decision: 'approved' | 'declined',
-    intentHash: string, checkOriginalGrant: FinanceProposalGrantCheck) => Promise<unknown>
+    intentHash: string, checkOriginalGrant: FinanceProposalGrantCheck, confirmation?: unknown) => Promise<unknown>
 }
 
 const services: Partial<Record<FinanceProposalApprovalAction, FinanceProposalRegistration>> = {
@@ -49,7 +51,8 @@ export async function financeProposalFor(db: PrismaClient, actor: AuthorizedActi
   }
   const service = row?.action === APPROVAL_ACTIONS.financeNativeRecordSettlement
     ? settlementRecordingProposals(settlement)
-    : row && isFinanceProposalApprovalAction(row.action) && (services[row.action] ?? reviewed[row.action])
+    : row && isFinanceProposalApprovalAction(row.action)
+      && (services[row.action] ?? reviewed[row.action] ?? legalProposalRegistration(row.action, lifecycle))
   if (!service) throw new FinanceCashError('not_found')
   return service
 }

@@ -72,10 +72,11 @@ export const FinanceNativeLegalStatementSchema = z.discriminatedUnion('kind', [A
       } else if (v.settlementPeriodEnd) fail('settlementPeriodEnd', 'Settlement period requires settlement evidence')
     }
   })
-export const FinanceNativeLegalRecordCommandSchema = FinanceNativeCommandBaseSchema.extend({
+const LegalRecord = FinanceNativeCommandBaseSchema.extend({
   statement: FinanceNativeLegalStatementSchema, evidence: FinanceNativeLegalSourceSchema,
   expectedAttemptRevision: z.number().int().min(0).max(2147483646),
-}).strict().superRefine((v, ctx) => {
+}).strict()
+export const FinanceNativeLegalRecordCommandSchema = LegalRecord.superRefine((v, ctx) => {
   if (v.statement.kind !== 'availability' && v.expectedAttemptRevision !== 0)
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['expectedAttemptRevision'], message: 'Only attempts have revisions' })
 })
@@ -87,6 +88,47 @@ export type FinanceNativeLegalStatement = z.infer<typeof FinanceNativeLegalState
 export type FinanceNativeLegalSource = z.infer<typeof FinanceNativeLegalSourceSchema>
 export type FinanceNativeLegalArtifact = z.infer<typeof FinanceNativeLegalArtifactSchema>
 export type FinanceNativeLegalRecordCommand = z.infer<typeof FinanceNativeLegalRecordCommandSchema>
+
+const TicketEvidence = FinanceNativeLegalSourceSchema.extend({
+  source: z.object({ kind: z.literal('ticket'), id: FinanceNativeIdSchema }).strict(),
+})
+export const FinanceNativeAvailabilityProposalCommandSchema = LegalRecord.extend({
+  statement: Availability, evidence: TicketEvidence,
+}).superRefine((input, ctx) => {
+  const parsed = FinanceNativeLegalRecordCommandSchema.safeParse(input)
+  if (!parsed.success) parsed.error.issues.forEach(issue => ctx.addIssue(issue))
+})
+export const FinanceNativeRetentionProposalCommandSchema = LegalRecord.extend({
+  statement: Retention, evidence: TicketEvidence, expectedAttemptRevision: z.literal(0),
+}).superRefine((input, ctx) => {
+  const parsed = FinanceNativeLegalRecordCommandSchema.safeParse(input)
+  if (!parsed.success) parsed.error.issues.forEach(issue => ctx.addIssue(issue))
+})
+export const FinanceNativeExistingEvidenceProposalSchema = z.union([
+  FinanceNativeAvailabilityProposalCommandSchema, FinanceNativeRetentionProposalCommandSchema,
+])
+export const FinanceNativeResponsibilityRequestSchema = FinanceNativeCommandBaseSchema.extend({
+  target: FinanceNativeLegalTargetSchema.options[0], referenceId: FinanceNativeIdSchema,
+  role: Responsibility.shape.role,
+}).strict()
+export const FinanceNativeHumanDeclarationSchema = z.object({
+  text: z.string().trim().min(1).max(2000), source: FinanceNativeLegalSourceSchema,
+}).strict().superRefine((input, ctx) => {
+  if (input.source.source.kind !== 'ticket')
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'The person must select the original declaration file' })
+})
+export const FinanceNativeEvidenceProposalReviewSchema = z.object({
+  ledgerId: FinanceNativeIdSchema, target: FinanceNativeLegalTargetSchema.options[0],
+  documentNumber: Text, subject: z.enum(['availability', 'retention', 'responsibility']),
+  role: Responsibility.shape.role.nullable(), statement: FinanceNativeLegalStatementSchema.nullable(),
+  evidence: FinanceNativeLegalSourceSchema.nullable(), snapshotHash: FinanceNativeHashSchema,
+}).strict()
+export const FinanceNativeEvidenceProposalSchema = FinanceNativeProposalEnvelopeSchema.extend({
+  operation: z.enum(['finance.native.invoice.availability.record', 'finance.native.credit.availability.record',
+    'finance.native.invoice.retention.extend', 'finance.native.credit.retention.extend',
+    'finance.native.invoice.responsibility.record', 'finance.native.credit.responsibility.record']),
+  review: FinanceNativeEvidenceProposalReviewSchema,
+}).strict()
 
 /** Preparation retains full reviewed intent but creates no issued principal or available credit. */
 export const FinanceNativeInvoicePrepareSchema = FinanceNativeInvoiceCommitSchema

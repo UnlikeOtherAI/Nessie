@@ -10,12 +10,13 @@ import { financeNativeLegalAction } from '../services/finance-native-legal/index
 import { FinanceNativeCreditReviewQuerySchema } from '../services/finance-native-credit/index.js'
 import { FinanceNativeArtifactPrepareSchema, FinanceNativeArtifactReadSchema,
   FinanceNativeArtifactReceiptSchema, type FinanceNativeArtifactService } from '../services/finance-native-artifacts/index.js'
-import { FinancePreparationDetail, FinancePreparationQuery, listFinancePreparations,
+import { FinancePreparationQuery, listFinancePreparations,
   readFinanceDraftRevision } from '../services/finance-native-read/preparations.js'
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse,
   financeNativeTransportOutput as output } from './finance-native-boundary.js'
 import { verifiedFinanceMutation } from './finance-native-commands.js'
 import type { FinanceProposalCommit } from '../services/finance-proposals.js'
+import type { DocumentProposalPort } from '../services/finance-native-proposals/documents.js'
 import type { RouteDeps } from './types.js'
 
 const Empty = z.object({}).strict()
@@ -26,7 +27,6 @@ const Ledger = z.object({ ledgerId: Id }).strict()
 const Kind = z.enum(['invoice', 'credit'])
 const detailQuery = Ledger.extend({ kind: Kind }).strict()
 type Actor = AuthorizedActionContext
-type Reviewed = { number: string; state: { issueOperationId: string | null } }
 type Command<M extends z.ZodTypeAny> = (actor: Actor, input: z.output<M>,
   approval?: FinanceProposalCommit<FinanceNativeReceipt>) => Promise<FinanceNativeMutationResult>
 export interface DocumentLifecycleOperations {
@@ -35,8 +35,9 @@ export interface DocumentLifecycleOperations {
   prepareInvoice: Command<typeof FinanceNativeInvoicePrepareSchema>
   prepareCredit: Command<typeof FinanceNativeCreditPrepareSchema>
   record: Command<typeof FinanceNativeLegalRecordCommandSchema>
+  reviewLegalOriginal(actor: Actor, input: z.output<typeof FinanceNativeLegalRecordCommandSchema>): Promise<void>
   finalize: Command<typeof FinanceNativeLegalFinalizeSchema>
-  readPreparation(actor: Actor, input: z.output<typeof FinancePreparationDetail>): Promise<Reviewed>
+  readPreparation: DocumentProposalPort['readPreparation']
   readEvidence(actor: Actor, input: z.output<typeof FinanceNativeLegalReadSchema>): Promise<unknown>
   artifacts: FinanceNativeArtifactService
 }

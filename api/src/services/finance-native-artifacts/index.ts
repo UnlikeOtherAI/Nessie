@@ -3,7 +3,7 @@ import { Readable } from 'node:stream'
 import type { FileService } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { FinanceNativeAccessError, prepareFinanceNativeAccess, type FinanceNativeRuntime } from '../finance-native-access.js'
-import { isPairedFinanceHuman } from '../finance-paired-access.js'
+import { isPairedFinanceHuman, pairedFinanceScopes } from '../finance-paired-access.js'
 import { FINANCE_NATIVE_RENDER_VERSION, FinanceNativeRenderError, renderFinanceNativeDocument,
   renderFinanceNativePrintable } from '../finance-native-render/index.js'
 import { FinanceNativeRenderInputSchema } from '../finance-native-render/contract.js'
@@ -44,9 +44,15 @@ export function createFinanceNativeArtifactService(deps: FinanceNativeArtifactDe
     return input
   }
   const artifacts = {
-    async prepare(source: AuthorizedActionContext, raw: FinanceNativeArtifactPrepare, runtime?: FinanceNativeRuntime) {
+    async prepare(source: AuthorizedActionContext, raw: FinanceNativeArtifactPrepare, runtime?: FinanceNativeRuntime,
+      pairedPdf = false) {
       const query = parseArtifact(FinanceNativeArtifactPrepareSchema, raw)
-      const access = await accessFor(source, query.kind, runtime)
+      const access = await accessFor(source, query.kind, runtime, pairedPdf)
+      const affirmScope = async (client: Parameters<typeof access.consume>[0]) => {
+        if (pairedPdf && !await pairedFinanceScopes(client, source, ['finance_read', 'finance_write', 'clients_read']))
+          throw new FinanceNativeAccessError('agent_scope_missing')
+      }
+      await affirmScope(db)
       await access.recheckDelivery(db)
       let artifact: ArtifactRow | null = null
       try {
@@ -61,6 +67,7 @@ export function createFinanceNativeArtifactService(deps: FinanceNativeArtifactDe
           await recheckArtifactSources(deps, actor, input, runtime)
           artifact = await db.$transaction(async tx => {
             await access.lockForCommit(tx)
+            await affirmScope(tx)
             await fenceArtifactTicketSources(tx, await access.consume(tx), input)
             return freezeArtifact(tx, query.ledgerId, input)
           }, { timeout: 15_000 })
@@ -91,6 +98,7 @@ export function createFinanceNativeArtifactService(deps: FinanceNativeArtifactDe
               onStored: async (tx, attachment, written) => {
                 await lockArtifact(tx, artifactId)
                 await access.lockForCommit(tx)
+                await affirmScope(tx)
                 await fenceArtifactTicketSources(tx, await access.consume(tx), input)
                 if (await findOutput(tx, artifactId, query.format)) return refuseArtifact('input_collision')
                 if (written.contentDigest !== 'sha256:' + bytes.sha256
@@ -182,7 +190,10 @@ export function createFinanceNativeArtifactService(deps: FinanceNativeArtifactDe
     },
   }
   return Object.freeze({
-    prepare: artifacts.prepare,
+    prepare: (source: AuthorizedActionContext, input: FinanceNativeArtifactPrepare, runtime?: FinanceNativeRuntime) =>
+      artifacts.prepare(source, input, runtime),
+    preparePairedPdf: (source: AuthorizedActionContext, input: Omit<FinanceNativeArtifactPrepare, 'format'>) =>
+      artifacts.prepare(source, { ...input, format: 'pdf' }, undefined, true),
     open: (source: AuthorizedActionContext, input: FinanceNativeArtifactRead,
       request: { range?: string; ifRange?: string } = {}, runtime?: FinanceNativeRuntime) =>
       artifacts.open(source, input, request, runtime),

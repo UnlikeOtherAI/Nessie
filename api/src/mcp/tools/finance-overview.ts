@@ -15,7 +15,7 @@ import { financePersonStep, type FinanceHandoffSubject } from './finance-person-
 type Operation = {
   operation: string
   completedBy: FinanceIntentBoundary
-  /** The tool that saves it, for what a program completes. */
+  /** The tool that runs the action or files the person's proposal. */
   tool?: string
   page: FinancePageId
 }
@@ -37,6 +37,12 @@ const nativeProposalTools: Record<string, string> = {
   'credit.prepare': 'nessie_finance_document_propose',
   'invoice.issue': 'nessie_finance_document_propose',
   'credit.issue': 'nessie_finance_document_propose',
+  'invoice.availability.record': 'nessie_finance_document_evidence_propose',
+  'credit.availability.record': 'nessie_finance_document_evidence_propose',
+  'invoice.responsibility.record': 'nessie_finance_document_evidence_propose',
+  'credit.responsibility.record': 'nessie_finance_document_evidence_propose',
+  'invoice.retention.extend': 'nessie_finance_document_evidence_propose',
+  'credit.retention.extend': 'nessie_finance_document_evidence_propose',
 }
 
 const cashProgramPage: Record<string, FinancePageId> = {
@@ -66,10 +72,10 @@ export const financeOperations = (): Operation[] => [
   ...entries(FINANCE_NATIVE_ACTION_BOUNDARIES).map(([action]) => ({
     ...person(action, FINANCE_NATIVE_ACTION_PAGES[action]), tool: nativeProposalTools[action],
   })),
-  person('issuer.reconcile', 'issuer'),
-  person('invoice.pdf.prepare', 'invoicePreparation'),
+  program('issuer.reconcile', 'nessie_finance_issuer_reconcile', 'issuer'),
+  program('invoice.pdf.prepare', 'nessie_finance_document_pdf_prepare', 'invoicePreparation'),
   program('invoice.pdf.download', 'nessie_finance_document_pdf_get', 'invoice'),
-  person('credit.pdf.prepare', 'creditPreparation'),
+  program('credit.pdf.prepare', 'nessie_finance_document_pdf_prepare', 'creditPreparation'),
   program('credit.pdf.download', 'nessie_finance_document_pdf_get', 'credit'),
   program('invoice.review', 'nessie_finance_invoice_review', 'draft'),
   program('credit.review', 'nessie_finance_credit_review', 'invoice'),

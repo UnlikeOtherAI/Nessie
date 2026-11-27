@@ -33,14 +33,15 @@ export function useFinanceProposalReview<T extends Proposal>({
     return rows
   }, true)
 
-  const decide = async (row: T, decision: 'approved' | 'declined') => {
+  const decide = async (row: T, decision: 'approved' | 'declined', declaration?: unknown) => {
     if (!proposals.canUse() || saving) return
     const scope = readTeamContentContext()
     setSaving(true)
     setFailure(undefined)
     try {
       const result = await runInAdmittedTeamContent(scope, async () => schema.parse(
-        await api.post(`${path}${row.id}/decision`, { decision, intentHash: row.intentHash })))
+        await api.post(`${path}${row.id}/decision`, { decision, intentHash: row.intentHash,
+          ...(declaration === undefined ? {} : { declaration }) })))
       if (!accepted(result) || result.id !== row.id) throw new Error('Proposal scope mismatch')
       setActive(row.id)
       if (result.status === 'completed') onCompleted()

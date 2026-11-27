@@ -59,6 +59,12 @@ export const APPROVAL_ACTIONS = {
   financeNativeIssueCredit: 'finance.native.credit.issue',
   financeNativeSendInvoice: 'finance.native.invoice.email.send',
   financeNativeSendCredit: 'finance.native.credit.email.send',
+  financeNativeInvoiceAvailability: 'finance.native.invoice.availability.record',
+  financeNativeCreditAvailability: 'finance.native.credit.availability.record',
+  financeNativeInvoiceResponsibility: 'finance.native.invoice.responsibility.record',
+  financeNativeCreditResponsibility: 'finance.native.credit.responsibility.record',
+  financeNativeInvoiceRetention: 'finance.native.invoice.retention.extend',
+  financeNativeCreditRetention: 'finance.native.credit.retention.extend',
 } as const
 export type ApprovalAction = (typeof APPROVAL_ACTIONS)[keyof typeof APPROVAL_ACTIONS]
 
@@ -70,7 +76,10 @@ export const FINANCE_PROPOSAL_APPROVAL_ACTIONS = [APPROVAL_ACTIONS.financeCashPo
   APPROVAL_ACTIONS.financeNativePrepareInvoice,
   APPROVAL_ACTIONS.financeNativePrepareCredit, APPROVAL_ACTIONS.financeNativeIssueInvoice,
   APPROVAL_ACTIONS.financeNativeIssueCredit, APPROVAL_ACTIONS.financeNativeSendInvoice,
-  APPROVAL_ACTIONS.financeNativeSendCredit] as const
+  APPROVAL_ACTIONS.financeNativeSendCredit, APPROVAL_ACTIONS.financeNativeInvoiceAvailability,
+  APPROVAL_ACTIONS.financeNativeCreditAvailability, APPROVAL_ACTIONS.financeNativeInvoiceResponsibility,
+  APPROVAL_ACTIONS.financeNativeCreditResponsibility, APPROVAL_ACTIONS.financeNativeInvoiceRetention,
+  APPROVAL_ACTIONS.financeNativeCreditRetention] as const
 export type FinanceProposalApprovalAction = (typeof FINANCE_PROPOSAL_APPROVAL_ACTIONS)[number]
 export const isFinanceProposalApprovalAction = (action: string): action is FinanceProposalApprovalAction =>
   FINANCE_PROPOSAL_APPROVAL_ACTIONS.some(candidate => candidate === action)
