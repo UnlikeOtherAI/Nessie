@@ -1,4 +1,4 @@
-import type { ApprovalRequest, Prisma, PrismaClient } from '@prisma/client'
+import type { AgentAccessScope, ApprovalRequest, Prisma, PrismaClient } from '@prisma/client'
 import { hashJsonValue } from '@nessie/runtime'
 import { FINANCE_PROPOSAL_APPROVAL_ACTIONS, type FinanceProposalApprovalAction, type AuthorizedActionContext }
   from '@nessie/schemas'
@@ -29,11 +29,14 @@ export type FinanceProposalAction<Command, Review, Receipt> = {
   review: z.ZodType<Review>
   receipt: z.ZodType<Receipt>
   view: FinanceNativeRequirement & { action: 'view' }
+  extraProgramScopes?: AgentAccessScope[]
   normalize: (command: Command) => Command
   /** Commands that carry their own canonical operation key keep it through approval. */
   keyOf?: (command: Command) => string
+  /** Review live source evidence before filing a new proposal, without holding effect locks. */
+  verifyOpen?: (actor: AuthorizedActionContext, command: Command) => Promise<void>
   readReview: (db: FinanceProposalDb, scope: Scope, command: Command, actor: AuthorizedActionContext) => Promise<Review>
-  lockReview: (tx: Prisma.TransactionClient, scope: Scope) => Promise<void>
+  lockReview: (tx: Prisma.TransactionClient, scope: Scope, command: Command) => Promise<void>
   apply: (db: PrismaClient, human: AuthorizedActionContext, key: string, command: Command,
     approval: FinanceProposalCommit<Receipt>) => Promise<unknown>
 }
@@ -43,11 +46,12 @@ const scopeOf = ({ organizationId, teamId }: AuthorizedActionContext['tenant']):
   return { organizationId, teamId }
 }
 
-async function granted(db: FinanceProposalDb, actor: AuthorizedActionContext, credentialId: string) {
+async function granted(db: FinanceProposalDb, actor: AuthorizedActionContext, credentialId: string,
+  extraScopes: AgentAccessScope[]) {
   const { organizationId, teamId } = scopeOf(actor.tenant)
   const credential = await db.agentAccessCredential.findFirst({ where: {
     id: credentialId, userId: actor.actor.actorId, revokedAt: null, expiresAt: { gt: new Date() },
-    scopes: { hasEvery: ['finance_read', 'finance_write'] }, NOT: { blockedOrgIds: { has: organizationId } },
+    scopes: { hasEvery: ['finance_read', 'finance_write', ...extraScopes] }, NOT: { blockedOrgIds: { has: organizationId } },
     OR: [{ allTeams: true, reachedOrgIds: { has: organizationId } }, { organizationId, teamId },
       { organizationId, teams: { some: { teamId } } }],
   }, select: { tokenVersion: true, resourceTeamId: true, user: { select: { tokenVersion: true } } } })
@@ -75,6 +79,8 @@ const stateOf = (row: ApprovalRequest, hasReceipt: boolean): Status => {
 export function createFinanceProposalService<Command extends Prisma.InputJsonObject,
   Review extends Prisma.InputJsonObject,
   Receipt extends Prisma.InputJsonObject>(domain: FinanceProposalAction<Command, Review, Receipt>) {
+  const requireProgramGrant = (db: FinanceProposalDb, actor: AuthorizedActionContext, credentialId: string) =>
+    granted(db, actor, credentialId, domain.extraProgramScopes ?? [])
   const intent = z.object({ command: domain.command, review: domain.review }).strict()
   const stored = z.object({ intent, receipt: domain.receipt.nullable() }).strict()
   const own = (actor: AuthorizedActionContext) => {
@@ -121,7 +127,7 @@ export function createFinanceProposalService<Command extends Prisma.InputJsonObj
     readFor(db, actor, async () => {
       const credentialId = actor.actionContext.agentCredentialId
       if (!credentialId) throw new FinanceNativeAccessError('authority_denied')
-      await granted(db, actor, credentialId)
+      await requireProgramGrant(db, actor, credentialId)
       const scope = scopeOf(actor.tenant)
       const key = operationKey.toLowerCase()
       const command = domain.command.parse(domain.normalize(domain.command.parse(input)))
@@ -137,6 +143,7 @@ export function createFinanceProposalService<Command extends Prisma.InputJsonObj
       const prior = await previous(db)
       if (prior) return project(prior)
       const inspect = await prepareFinanceNativeAccess(db, actor, domain.view)
+      await domain.verifyOpen?.(actor, command)
       const review = domain.review.parse(await domain.readReview(db, scope, command, actor))
       const content = { command, review }
       const opened = await createApprovalRequestOnce(db, {
@@ -146,10 +153,10 @@ export function createFinanceProposalService<Command extends Prisma.InputJsonObj
         resumeState: { intent: content, receipt: null }, lockKey: 'finance-proposal:' + credentialId,
         matches: () => false, findExisting: previous, pendingActions: FINANCE_PROPOSAL_APPROVAL_ACTIONS,
         prepare: async tx => {
-          await domain.lockReview(tx, scope)
+          await domain.lockReview(tx, scope, command)
           await inspect.lockForCommit(tx)
           await lockGrant(tx, credentialId, scope.teamId)
-          await granted(tx, actor, credentialId)
+          await requireProgramGrant(tx, actor, credentialId)
           await inspect.consume(tx)
           if (hashJsonValue(await domain.readReview(tx, scope, command, actor)) !== hashJsonValue(review))
             throw new FinanceCashError('conflict')
@@ -165,7 +172,7 @@ export function createFinanceProposalService<Command extends Prisma.InputJsonObj
       if (Boolean(program) !== (decision === 'cancelled') || actor.actor.actorType !== 'user'
         || actor.actionContext.agentId || actor.actionContext.toolId)
         throw new FinanceNativeAccessError('authority_denied')
-      if (program) await granted(db, actor, program)
+      if (program) await requireProgramGrant(db, actor, program)
       const row = await find(db, actor, id)
       const initial = project(row)
       if (decision !== 'cancelled' && intentHash !== initial.intentHash) throw new FinanceCashError('conflict')
@@ -178,7 +185,7 @@ export function createFinanceProposalService<Command extends Prisma.InputJsonObj
       if (decision !== 'approved') {
         await db.$transaction(async tx => {
           await inspect.lockForCommit(tx)
-          if (program) { await lockGrant(tx, program, initial.teamId); await granted(tx, actor, program) }
+          if (program) { await lockGrant(tx, program, initial.teamId); await requireProgramGrant(tx, actor, program) }
           await inspect.consume(tx)
           const now = new Date()
           const { count } = await tx.approvalRequest.updateMany({ where: pending(now), data: {
@@ -198,7 +205,7 @@ export function createFinanceProposalService<Command extends Prisma.InputJsonObj
             // Revocation can also retire pending approvals. Lock the original grant before the approval row.
             await inspect.lockForCommit(tx)
             await lockGrant(tx, credentialId, initial.teamId)
-            await granted(tx, actor, credentialId)
+            await requireProgramGrant(tx, actor, credentialId)
             await inspect.consume(tx)
             await tx.$queryRaw`SELECT id FROM approval_requests WHERE id = ${id}::uuid FOR UPDATE`
             const current = project(await find(tx, actor, id))

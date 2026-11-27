@@ -13,11 +13,13 @@ const seriesValue = (row: FinanceNativeSeries) =>
   FinanceNativeSeriesSchema.parse({ id: row.id, ledgerId: row.ledgerId, issuerId: row.issuerId,
     kind: row.kind, prefix: row.prefix, firstNumber: row.firstNumber.toString(), nextNumber: row.nextNumber.toString(),
     numberingPolicy: row.numberingPolicy })
-const selectedIssuer = (context: FinanceNativeTransaction, reference: { organizationId: string; teamId: string }) => {
+const selectedIssuer = (context: Pick<FinanceNativeTransaction, 'organizationId' | 'teamId'>,
+  reference: { organizationId: string; teamId: string }) => {
   if (reference.organizationId !== context.organizationId || reference.teamId !== context.teamId)
     refuse('scope_not_found')
 }
-export const requireFinanceNativeIssuerVersion = async (context: FinanceNativeTransaction,
+export const requireFinanceNativeIssuerVersion = async (context: Pick<FinanceNativeTransaction,
+  'tx' | 'organizationId' | 'teamId' | 'ledgerId'>,
   reference: { organizationId: string; teamId: string; issuerId: string; configurationVersion: number }) => {
   selectedIssuer(context, reference)
   const version = await context.tx.financeNativeIssuerVersion.findFirst({

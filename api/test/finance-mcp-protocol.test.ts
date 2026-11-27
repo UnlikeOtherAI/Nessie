@@ -6,6 +6,9 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import { FinanceCashPageSchema, FinanceCashReceiptDetailSchema, FinanceCashReceiptProposalSchema,
   FinanceCashResultSchema } from '@nessie/schemas/finance-cash'
+import { FinanceNativeSettlementProposalSchema, FinanceNativeSettlementReviewSchema }
+  from '@nessie/schemas/finance-native-settlement'
+import { FinanceIssuerConfigurationSchema } from '@nessie/schemas'
 
 import { openFinanceMcpFixture } from './fixtures/finance-mcp-journey.js'
 
@@ -20,6 +23,25 @@ const tools = {
 const database = process.env.DATABASE_URL && new URL(process.env.DATABASE_URL)
 const readbackDb = Boolean(database && database.hostname === '127.0.0.1'
   && database.pathname.startsWith('/clients_finance_journey_mcp') && !process.env.CI)
+
+function financeCalls() {
+  const call = async (client: Client, name: string, args: Record<string, unknown> = {}) => {
+    const result = await client.callTool({ name, arguments: args }, undefined, { timeout: 60_000 })
+    const first = result.content[0]
+    assert.ok(first?.type === 'text', name)
+    return { isError: result.isError === true, data: JSON.parse(first.text) }
+  }
+  const run = (client: Client, effect: 'read' | 'write', name: string, args: Record<string, unknown>) =>
+    call(client, `nessie_tool_run_${effect}`, { name, arguments: args })
+  const refusal = async (result: ReturnType<typeof call>, expected: Record<string, unknown>) => {
+    const answer = await result
+    assert.equal(answer.isError, true, JSON.stringify(answer.data))
+    for (const [key, value] of Object.entries(expected))
+      assert.deepEqual(answer.data[key], value, JSON.stringify(answer.data))
+    return answer.data
+  }
+  return { call, run, refusal }
+}
 
 test('paired Finance discovers, recovers and verifies a receipt over Streamable HTTP', {
   skip: !readbackDb && 'Use an exclusive loopback clients_finance_journey_mcp database',
@@ -65,20 +87,7 @@ test('paired Finance discovers, recovers and verifies a receipt over Streamable 
     }))
     return client
   }
-  const call = async (client: Client, name: string, args: Record<string, unknown> = {}) => {
-    const result = await client.callTool({ name, arguments: args }, undefined, { timeout: 60_000 })
-    const first = result.content[0]
-    assert.ok(first?.type === 'text', name)
-    return { isError: result.isError === true, data: JSON.parse(first.text) }
-  }
-  const run = (client: Client, effect: 'read' | 'write', name: string, args: Record<string, unknown>) =>
-    call(client, `nessie_tool_run_${effect}`, { name, arguments: args })
-  const refusal = async (result: ReturnType<typeof call>, expected: Record<string, unknown>) => {
-    const answer = await result
-    assert.equal(answer.isError, true)
-    for (const [key, value] of Object.entries(expected)) assert.deepEqual(answer.data[key], value)
-    return answer.data
-  }
+  const { call, run, refusal } = financeCalls()
   const read = async (client: Client, receiptId: string) => {
     const response = await run(client, 'read', tools.receipt, { receiptId })
     assert.equal(response.isError, false, JSON.stringify(response.data))
@@ -132,7 +141,7 @@ test('paired Finance discovers, recovers and verifies a receipt over Streamable 
   assert.equal(droppedUploadResponse, true)
   const recovered = await run(reader, 'read', tools.changes, { key: upload.key })
   assert.equal(recovered.isError, false, JSON.stringify(recovered.data))
-  assert.equal(recovered.data.committed, true)
+  assert.equal(recovered.data.committed, true, JSON.stringify(recovered.data))
   const receiptId = FinanceCashResultSchema.parse({ key: upload.key, resultId: recovered.data.resultId }).resultId
   const replayed = await run(writer, 'write', tools.save, upload)
   assert.equal(replayed.isError, false)
@@ -288,4 +297,88 @@ test('paired Finance discovers, recovers and verifies a receipt over Streamable 
   assert.equal(refused.status, 403)
   const unchanged = await fixture.person('GET', `/api/finance/cash/receipts/${withdrawnId}`)
   assert.equal(FinanceCashReceiptDetailSchema.parse(unchanged.body?.data).status, 'unposted')
+})
+
+test('paired native settlement retains one effect through explicit human confirmation', {
+  skip: !readbackDb && 'Use an exclusive loopback clients_finance_journey_mcp database',
+}, async t => {
+  const fixture = await openFinanceMcpFixture({})
+  const clients: Client[] = []
+  t.after(async () => {
+    try { await Promise.all(clients.map(client => client.close())) }
+    finally { await fixture.close() }
+  })
+  const connect = async (token: string) => {
+    const client = new Client({ name: 'Native Finance settlements', version: '1.0.0' })
+    clients.push(client)
+    await client.connect(new StreamableHTTPClientTransport(new URL(fixture.mcpUrl), {
+      requestInit: { headers: { Authorization: `Bearer ${token}` } },
+    }))
+    return client
+  }
+  const writer = await connect(fixture.tokens.full)
+  const reader = await connect(fixture.tokens.readOnly)
+  const sibling = await connect(fixture.tokens.sibling)
+  const { run, refusal } = financeCalls()
+  const route = '/api/finance/proposals'
+  const native = { propose: 'nessie_finance_native_propose', review: 'nessie_finance_settlement_review',
+    operation: 'nessie_finance_operation_get', settlement: 'nessie_finance_settlement_get' }
+  const issuer = await fixture.prisma.financeNativeIssuerVersion.findFirstOrThrow({
+    where: { ledgerId: fixture.ledgerId }, orderBy: { version: 'desc' }, select: { configuration: true },
+  })
+  const received = { contractVersion: 1, key: randomUUID(), settlementId: randomUUID(), ledgerId: fixture.ledgerId,
+    issuer: FinanceIssuerConfigurationSchema.parse(issuer.configuration).reference,
+    debtor: fixture.debtorReference, payer: { description: 'Observed third-party payer', reference: null },
+    money: { amount: '35.00', currency: 'GBP' }, receivedDate: new Date().toISOString().slice(0, 10),
+    evidence: { kind: 'manual', reference: 'Synthetic incoming transfer', sourceKey: randomUUID(), attachmentId: null } }
+  const observed = await run(writer, 'read', native.review, { command: received })
+  assert.equal(observed.isError, false, JSON.stringify(observed.data))
+  const proposalInput = { action: 'settlement.record', command: { ...received,
+    reviewed: FinanceNativeSettlementReviewSchema.parse(observed.data.reviewed) } }
+  await refusal(run(reader, 'write', native.propose, proposalInput), { scope: 'finance_write' })
+  assert.equal((await run(sibling, 'write', native.propose, proposalInput)).isError, true)
+  const related = { ...proposalInput, command: { ...proposalInput.command, key: randomUUID(),
+    issuer: { ...received.issuer, configurationVersion: received.issuer.configurationVersion + 1 } } }
+  await refusal(run(writer, 'write', native.propose, related), { code: 'FINANCE_NATIVE_STALE_ISSUER' })
+  const reviewNative = (input: typeof proposalInput) => refusal(run(writer, 'write', native.propose, input), {
+    code: 'FINANCE_PERSON_REQUIRED', performed: false, handoff: 'approval',
+  })
+  const nativePending = FinanceNativeSettlementProposalSchema.parse((await reviewNative(proposalInput)).proposal)
+  assert.equal(nativePending.key, received.key)
+  assert.deepEqual(nativePending.review.money, received.money)
+  assert.deepEqual((await reviewNative(proposalInput)).proposal, nativePending)
+  const originalKey = { ledgerId: fixture.ledgerId, key: received.key, action: 'settlement.record' }
+  const pendingLedger = await run(reader, 'read', native.operation, originalKey)
+  assert.equal(pendingLedger.isError, false, JSON.stringify(pendingLedger.data))
+  assert.equal(pendingLedger.data.receipt, null)
+  const listNative = await fixture.person('GET', `/api/finance/native/settlements/proposals?ledgerId=${fixture.ledgerId}`)
+  assert.equal(listNative.status, 200, JSON.stringify(listNative.body))
+  assert.deepEqual(FinanceNativeSettlementProposalSchema.array().parse(listNative.body?.data), [nativePending])
+  const nativePath = `${route}/${nativePending.id}/decision`
+  const nativeDecision = { decision: 'approved', intentHash: nativePending.intentHash }
+  assert.equal((await fixture.person('POST', nativePath, { ...nativeDecision, intentHash: '0'.repeat(64) })).status, 409)
+  const directProgramDecision = await fetch(new URL(nativePath, fixture.origin), {
+    method: 'POST', headers: { Authorization: `Bearer ${fixture.tokens.full}`, 'content-type': 'application/json',
+      Origin: fixture.adminOrigin }, body: JSON.stringify(nativeDecision),
+  })
+  assert.equal(directProgramDecision.status, 403)
+  const cancelledNative = FinanceNativeSettlementProposalSchema.parse((await reviewNative({ ...proposalInput,
+    command: { ...proposalInput.command, key: randomUUID(), settlementId: randomUUID() } })).proposal)
+  assert.equal((await run(writer, 'write', tools.cancel, { proposalId: cancelledNative.id })).data.status, 'cancelled')
+  assert.equal((await run(reader, 'read', native.operation, { ...originalKey, key: cancelledNative.key })).data.receipt, null)
+  const approvedNative = await fixture.person('POST', nativePath, nativeDecision)
+  assert.equal(approvedNative.status, 200, JSON.stringify(approvedNative.body))
+  const completedNative = FinanceNativeSettlementProposalSchema.parse(approvedNative.body?.data)
+  assert.equal(completedNative.status, 'completed')
+  assert.deepEqual((await fixture.person('POST', nativePath, nativeDecision)).body?.data, completedNative)
+  assert.deepEqual((await run(writer, 'write', native.propose, proposalInput)).data.proposal, completedNative)
+  assert.deepEqual((await run(reader, 'read', native.operation, originalKey)).data.receipt, completedNative.receipt)
+  const readback = await run(reader, 'read', native.settlement, {
+    snapshot: { ledgerId: fixture.ledgerId }, settlementId: received.settlementId,
+  })
+  assert.equal(readback.isError, false, JSON.stringify(readback.data))
+  assert.deepEqual(readback.data.settlement.value.money, received.money)
+  assert.equal(await fixture.prisma.financeNativeOperation.count({ where: { ledgerId: fixture.ledgerId,
+    key: received.key } }), 1)
+
 })

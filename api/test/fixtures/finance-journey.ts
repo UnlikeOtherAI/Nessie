@@ -99,7 +99,7 @@ const openFinanceJourney = async () => {
       encryption: f.serviceDeps.encryptionKeyRing })
     const finance = financeReviewedFor(f.serviceDeps, fileService, mailbox.mail)
     registerFinanceNativeRoutes(app, deps, { reviewed: () => finance, delivery: () => finance.delivery })
-    registerFinanceCashRoutes(app, deps)
+    registerFinanceCashRoutes(app, deps, () => finance.settlements)
     registerGeneralLedgerRoutes(app, deps)
     registerTaskRoutes(app, deps)
     registerTaskAttachmentRoutes(app, deps)

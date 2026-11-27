@@ -2,9 +2,14 @@
 
 This is the plan for binding native receivables to the typed Finance proposal
 service (`api/src/services/finance-proposals.ts`, first published at
-`8ca0b9f5d3` on `t3/finance-mcp-parity-review`). Nothing in this list is bound
-yet. Until a binding lands on the integrated branch, a paired program can read
-or be sent to a screen, and the person performs the effect.
+`8ca0b9f5d3` on `t3/finance-mcp-parity-review`). For received money,
+`nessie_finance_settlement_review` captures the exact debtor and payer source
+versions. `nessie_finance_native_propose` accepts `settlement.record` with the
+same command key and reviewed facts. In Finance, open **Recorded receipts**
+to find pending proposals, or follow the link to the exact proposal. The
+approver reviews the amount, date, payer, original debtor and statement
+reference. Confirmation records one settlement and returns its ledger receipt
+under the command key. The recorded receipt can then be allocated in Finance.
 
 ## Classification
 
@@ -19,7 +24,8 @@ or be sent to a screen, and the person performs the effect.
 | Invoice prepare (reserves a number), invoice finalize | `finance-native-issue`, `finance-native-legal/finalization.ts` | Approval-bound. |
 | Credit prepare, credit finalize | `finance-native-credit`, legal finalization | Approval-bound. |
 | Legal evidence record | `finance-native-legal/record.ts` | Approval-bound. |
-| Settlement record, refund record | `finance-native-settlement`, `finance-native-allocation` | Approval-bound. Records money already moved. |
+| Settlement record | `finance-native-settlement` | Bound to human approval. Records money already received. |
+| Refund record | `finance-native-allocation` | Approval binding planned. Records money already refunded. |
 | Allocation create and reverse | `finance-native-allocation` | Approval-bound. |
 | Dispute record and resolve | `finance-native-disputes/commands.ts` | Approval-bound. |
 | Client association remap | `finance-native-association` | Approval-bound. |

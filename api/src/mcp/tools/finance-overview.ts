@@ -51,7 +51,8 @@ export const financeOperations = (): Operation[] => [
   program('client.create', 'nessie_clients_crm_record_create', 'clients'),
   program('client.update', 'nessie_clients_crm_record_update', 'clients'),
   ...entries(FINANCE_NATIVE_ACTION_BOUNDARIES).map(([action]) =>
-    person(action, FINANCE_NATIVE_ACTION_PAGES[action])),
+    action === 'settlement.record' ? { ...person(action, FINANCE_NATIVE_ACTION_PAGES[action]),
+      tool: 'nessie_finance_native_propose' } : person(action, FINANCE_NATIVE_ACTION_PAGES[action])),
   person('issuer.reconcile', 'issuer'),
   person('invoice.pdf.prepare', 'invoicePreparation'),
   person('invoice.pdf.download', 'invoice'),
@@ -59,7 +60,7 @@ export const financeOperations = (): Operation[] => [
   person('credit.pdf.download', 'credit'),
   person('invoice.email.send', 'invoicePreparation'),
   person('credit.email.send', 'creditPreparation'),
-  person('settlement.review', 'settlements'),
+  program('settlement.review', 'nessie_finance_settlement_review', 'settlements'),
   person('books.declare', 'books'),
   person('books.retire', 'books'),
 ]
