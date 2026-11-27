@@ -266,6 +266,11 @@
       "navLabel": "Dukungan pelanggan",
       "title": "Dukungan pelanggan yang menjawab dari apa yang Anda ketahui",
       "summary": "Semua saluran pelanggan dalam satu kotak masuk. Agen menjawab dari dokumen yang Anda pilih, dalam bahasa pelanggan, dan menyerahkan ke orang bila ia tidak yakin."
+    },
+    "teamFinance": {
+      "navLabel": "Keuangan tim",
+      "title": "Kelola pembukuan tim dengan Nessie Finance",
+      "summary": "Lihat berapa yang masih harus dibayar pelanggan, temukan kwitansi di balik setiap biaya, dan cocokkan pembukuan dengan rekening koran bank."
     }
   }
 }
