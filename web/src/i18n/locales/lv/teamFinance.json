@@ -11,11 +11,15 @@
   },
   "receipts": {
     "title": "Atrodiet izdevumam piederošo čeku",
-    "text": "Kolēģis jau ir reģistrējis vilciena biļetes cenu. Saistiet čeku ar šo izdevumu, un oriģinālfails paliks pie ieraksta. Ja kāds augšupielādē to pašu failu vēlreiz, viņš var atvērt saglabāto kopiju. Piegādātāja rēķinam, kas maksāts pa daļām, atveriet rēķinu, lai redzētu katru maksājumu un atlikušo summu."
+    "text": "Kolēģis jau ir reģistrējis vilciena biļetes cenu. Saistiet čeku ar šo izdevumu, un oriģinālfails paliks pie ieraksta. Ja atkārtoti augšupielādējat paša saglabātu oriģinālu, čeku varat atvērt atkārtoti, kamēr jums ir piekļuve. Piegādātāja rēķinam, kas maksāts pa daļām, atveriet rēķinu, lai redzētu katru maksājumu un atlikušo summu."
   },
   "bank": {
     "title": "Slēdziet grāmatas pēc bankas izraksta",
     "text": "Importējiet bankas CSV failu un saskaņojiet tā rindas ar darījumiem jūsu naudas kontā. Kad atlikumi sakrīt un rindas ir uzskaitītas, izrakstu var slēgt. Ja vēlāk pienāk labojums, atveriet to atkal un norādiet iemeslu. Iepriekšējais slēgums paliek vēsturē."
+  },
+  "accounting": {
+    "title": "Grāmatvedības pārskati",
+    "text": "Atveriet <strong>Finanses → Pārskati → Grāmatvedības pārskati</strong> un izvēlieties periodu. Apgrozījuma bilancē, peļņas vai zaudējumu aprēķinā un bilancē ir tikai iegrāmatotie ieraksti. Izvēlieties <strong>Saglabāt šo versiju saitē</strong> vai lejupielādējiet to CSV vai JSON formātā."
   },
   "schedules": {
     "title": "Izlemiet, kad reģistrēt nākamā mēneša īri",

@@ -13,6 +13,7 @@
     "test:e2e:family": "node e2e/family.mjs",
     "test:e2e:language": "node e2e/language.mjs",
     "test:e2e:region-badge": "node e2e/region-badge.mjs",
+    "test:e2e:team-finance": "node e2e/team-finance.mjs",
     "test:e2e:team-links": "node e2e/team-links.mjs",
     "typecheck": "node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json"
   },

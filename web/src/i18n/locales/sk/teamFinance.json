@@ -11,11 +11,15 @@
   },
   "receipts": {
     "title": "Nájdite doklad k výdavku",
-    "text": "Kolega už zaznamenal cestovný lístok na vlak. Prepojte doklad s týmto výdavkom a pôvodný súbor zostane pri zázname. Ak niekto nahrá rovnaký súbor znova, môže otvoriť uloženú kópiu. Pri dodávateľskej faktúre uhrádzanej na splátky otvorte faktúru a uvidíte každú platbu aj sumu, ktorá ešte zostáva."
+    "text": "Kolega už zaznamenal cestovný lístok na vlak. Prepojte doklad s týmto výdavkom a pôvodný súbor zostane pri zázname. Ak znova nahráte originál, ktorý ste sami uložili, doklad môžete otvoriť, kým k nemu máte prístup. Pri dodávateľskej faktúre uhrádzanej na splátky otvorte faktúru a uvidíte každú platbu aj sumu, ktorá ešte zostáva."
   },
   "bank": {
     "title": "Uzavrite účtovníctvo podľa bankového výpisu",
     "text": "Importujte CSV súbor banky a spárujte jeho riadky s transakciami na vašom peňažnom účte. Keď sa zostatky zhodujú a riadky sú zaúčtované, výpis môžete uzavrieť. Ak príde neskôr oprava, znova ho otvorte s uvedením dôvodu. Predchádzajúce uzavretie zostane v histórii."
+  },
+  "accounting": {
+    "title": "Účtovné výkazy",
+    "text": "Otvorte <strong>Financie → Prehľady → Účtovné výkazy</strong> a vyberte obdobie. Obratová predvaha, výkaz ziskov a strát a súvaha zahŕňajú len zaúčtované zápisy. Vyberte <strong>Zachovať túto verziu v odkaze</strong> alebo ju stiahnite vo formáte CSV či JSON."
   },
   "schedules": {
     "title": "Rozhodnite, kedy zaúčtovať budúcomesačný nájom",

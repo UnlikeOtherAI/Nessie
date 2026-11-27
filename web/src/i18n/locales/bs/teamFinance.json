@@ -11,11 +11,15 @@
   },
   "receipts": {
     "title": "Pronađite račun za trošak",
-    "text": "Kolega je već evidentirao kartu za voz. Povežite račun s tim troškom i originalna datoteka ostaje uz unos. Ako neko ponovo učita istu datoteku, može otvoriti sačuvanu kopiju. Za račun dobavljača plaćen u ratama otvorite račun da vidite svaku uplatu i iznos koji još treba platiti."
+    "text": "Kolega je već evidentirao kartu za voz. Povežite račun s tim troškom i originalna datoteka ostaje uz unos. Ako ponovo učitate original koji ste sami sačuvali, možete otvoriti račun dok god mu imate pristup. Za račun dobavljača plaćen u ratama otvorite račun da vidite svaku uplatu i iznos koji još treba platiti."
   },
   "bank": {
     "title": "Zatvorite knjige prema bankovnom izvodu",
     "text": "Uvezite CSV datoteku banke i uskladite njene stavke s transakcijama na vašem gotovinskom računu. Kada se salda slažu i sve stavke su obračunate, možete zatvoriti izvod. Ako kasnije stigne ispravka, ponovo ga otvorite uz razlog. Ranije zatvaranje ostaje u historiji."
+  },
+  "accounting": {
+    "title": "Računovodstveni izvještaji",
+    "text": "Otvorite <strong>Finansije → Izvještaji → Računovodstveni izvještaji</strong> i izaberite period. Bruto bilans, bilans uspjeha i bilans stanja obuhvataju samo proknjižene stavke. Odaberite <strong>Zadrži ovu verziju u vezi</strong> ili preuzmite verziju kao CSV ili JSON."
   },
   "schedules": {
     "title": "Odlučite kada ćete evidentirati stanarinu za sljedeći mjesec",

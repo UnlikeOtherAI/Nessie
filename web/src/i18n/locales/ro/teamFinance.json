@@ -11,11 +11,15 @@
   },
   "receipts": {
     "title": "Găsiți chitanța unei cheltuieli",
-    "text": "Un coleg a înregistrat deja un bilet de tren. Asociați chitanța cu cheltuiala, iar fișierul original rămâne atașat înregistrării. Dacă cineva încarcă din nou același fișier, poate deschide copia salvată. Pentru o factură de furnizor plătită în rate, deschideți factura pentru a vedea fiecare plată și suma rămasă de plată."
+    "text": "Un coleg a înregistrat deja un bilet de tren. Asociați chitanța cu cheltuiala, iar fișierul original rămâne atașat înregistrării. Dacă reîncărcați un original pe care l-ați salvat dumneavoastră, puteți redeschide chitanța cât timp aveți acces la ea. Pentru o factură de furnizor plătită în rate, deschideți factura pentru a vedea fiecare plată și suma rămasă de plată."
   },
   "bank": {
     "title": "Închideți registrele cu extrasul bancar",
     "text": "Importați fișierul CSV al băncii și reconciliați liniile cu tranzacțiile din contul de casă. Când soldurile coincid și toate liniile sunt contabilizate, puteți închide extrasul. Dacă o corecție sosește mai târziu, redeschideți-l cu un motiv. Închiderea anterioară rămâne în istoric."
+  },
+  "accounting": {
+    "title": "Rapoarte contabile",
+    "text": "Deschideți <strong>Finanțe → Rapoarte → Rapoarte contabile</strong> și alegeți o perioadă. Balanța de verificare, contul de profit și pierdere și bilanțul includ numai notele deja înregistrate în registrul contabil. Alegeți <strong>Păstrați această versiune în link</strong> sau descărcați-o în format CSV ori JSON."
   },
   "schedules": {
     "title": "Decideți când să înregistrați chiria lunii viitoare",

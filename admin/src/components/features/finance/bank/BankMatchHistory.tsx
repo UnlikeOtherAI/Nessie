@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { FINANCE_BANK_MATCH_HISTORY_PAGE_SIZE, type FinanceCashBankMatchHistory } from '@nessie/schemas/finance-cash'
 import { useTranslation } from 'react-i18next'
 import { formatDateTime } from '../../../../i18n/formatters'
-import { bankAmount, bankDate } from '../../../../facades/finance-cash/bank-model'
+import { bankAmount, bankDate, orderBankMatchEntries } from '../../../../facades/finance-cash/bank-model'
 import { useCashPage } from '../../../../facades/finance-cash/api'
 import { Section } from '../../../shared/PageBody'
 import { BankFeedback } from './BankFeedback'
@@ -44,9 +44,11 @@ export function BankMatchComparison({ previousEntries, entries, openEntry }: {
       .map(group => <div key={group.key}>
         <dt className="font-semibold">{t(`bankHistory.${group.key}`)}</dt>
         <dd>{group.entries.length === 0 ? t('bankHistory.noMatch') : <ul>
-          {group.entries.map(entry => {
-            const label = [entry.description, bankDate(entry.date, language),
-              bankAmount(entry.amount, entry.currency, language)].join(' · ')
+          {orderBankMatchEntries(group.entries).map(entry => {
+            const label = <>
+              {entry.description} · {bankDate(entry.date, language)} ·{' '}
+              <bdi className="whitespace-nowrap tabular-nums">{bankAmount(entry.amount, entry.currency, language)}</bdi>
+            </>
             return <li key={entry.id} className="break-words">
               {openEntry ? <button type="button" onClick={() => openEntry(entry.id)}
                 className="min-h-11 text-start underline underline-offset-2">{label}</button> : label}

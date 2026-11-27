@@ -11,11 +11,15 @@
   },
   "receipts": {
     "title": "Encontre o recibo de uma despesa",
-    "text": "Um colega já registou um bilhete de comboio. Associe o recibo a essa despesa e o ficheiro original fica guardado com o lançamento. Se alguém carregar novamente o mesmo ficheiro, pode abrir a cópia guardada. Numa fatura de fornecedor paga em prestações, abra-a para ver cada pagamento e o montante que ainda falta pagar."
+    "text": "Um colega já registou um bilhete de comboio. Associe o recibo a essa despesa e o ficheiro original fica guardado com o lançamento. Se voltar a carregar um original que guardou, pode reabrir o recibo enquanto tiver acesso. Numa fatura de fornecedor paga em prestações, abra-a para ver cada pagamento e o montante que ainda falta pagar."
   },
   "bank": {
     "title": "Feche as contas com o extrato bancário",
     "text": "Importe o CSV do banco e concilie as suas linhas com as transações da conta de caixa. Quando os saldos coincidirem e todas as linhas estiverem registadas, pode fechar o extrato. Se mais tarde chegar uma correção, reabra-o com um motivo. O fecho anterior fica no histórico."
+  },
+  "accounting": {
+    "title": "Mapas contabilísticos",
+    "text": "Abra <strong>Finanças → Relatórios → Mapas contabilísticos</strong> e escolha um período. O balancete, a demonstração de resultados e o balanço incluem apenas lançamentos contabilizados. Escolha <strong>Manter esta versão na ligação</strong> ou descarregue-a em CSV ou JSON."
   },
   "schedules": {
     "title": "Decida quando registar a renda do próximo mês",
