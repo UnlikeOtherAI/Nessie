@@ -61,7 +61,7 @@
       "Trumpas dokumentas, kuriame nurodoma, ką parduodate ir ką galite tvirtinti: produktai, ką jie daro ir ko neturite žadėti. Agento žinutės neturi sakyti nieko, ko jame nėra.",
       "Komandos CRM. Žr. <crm>Kontaktai ir CRM</crm>.",
       "El. pašto kanalas ar telefono numeris „Klientuose“, iš kurio išeis žinutės. Žr. <channels>Klientų kanalai</channels>.",
-      "Organizacijos savininkas ar administratorius, kurie suteiktų įrankius, kuriuos gali suteikti tik jie."
+      "Asmuo, galintis kurti agentus pasirinktoje komandoje, kanalo tvarkytojas, galintis pridėti agentą, ir savininkas arba administratorius bet kokiems ribotiems įrankiams."
     ]
   },
   "hire": {
@@ -71,11 +71,11 @@
     ],
     "steps": [
       "Atidarykite <strong>Administravimas</strong> › <strong>Agentų parduotuvė</strong> ir skiltyje <strong>Teikia Nessie</strong> paspauskite <strong>Pasamdyti</strong> kortelėje <strong>Pardavimų direktorius</strong>.",
-      "Jo puslapyje atlikite <strong>Darbo pradžia</strong>: pridėkite jį prie projekto pokalbio, suteikite vaidmenį Klientų kanale, leiskite atlikti tyrimus ir skaityti klientų įrašus. Kiekviena eilutė atidaro vietą, kur tai nustatoma.",
+      "Jo puslapyje atlikite <strong>Pradžia</strong> veiksmus. Pridėkite jį prie projekto pokalbio, suteikite vaidmenį Klientų kanale ir leiskite tyrimus bei prieigą prie klientų įrašų. Kai kuriose eilutėse yra jungiklis. Kitos atidaro atitinkamus nustatymus arba nurodo, kas gali padėti.",
       "Tada duokite jam sąrašą Docs ir užduotį, kaip nurodyta toliau esančiuose žingsniuose."
     ],
     "after": [
-      "Kol Nessie nepaskelbs pardavimų metodo, kortelėje parašyta, kad Pardavimų direktorius dar nepasiekiamas, ir jo pasamdyti negalima. Daugiau apie samdymą ir kiekvieną eilutę: <hire>Pasamdykite Nessie teikiamą agentą</hire>."
+      "Jei kortelėje nurodyta, kad Pardavimų direktorius nepasiekiamas, sukurkite bendrą agentą naudodami kitą sekciją. Žr. <hire>Pasamdykite Nessie teikiamą agentą</hire>, kur paaiškinti samdymo reikalavimai."
     ]
   },
   "create": {
@@ -166,12 +166,22 @@
     ],
     "after": [
       "Žodžiai netinka? <strong>Grąžinti agentui…</strong> su pastaba. Agentas ją perskaito su <strong>Read The Outbox</strong> ir grąžina perrašymą, pažymėtą <strong>Perrašyta</strong>.",
-      "Įrodymai netinka, pavyzdžiui, netinkama eilutė ar įmonė? Perrašymas keičia tik temą, tekstą ir priežastį, o ne įrodymus. Paspauskite <strong>Praleisti</strong>, pasakykite agentui, kas buvo neteisinga, ir paprašykite parengti pakaitalą kaip naują užklausą, priežastyje nurodydami, kurią žinutę jis pakeičia. Senoji užklausa jau turi tą adresą ir jo dar kartą nepriims. Praleista žinutė lieka skiltyje <strong>Praleista</strong>; ji nukelta į šalį, o ne ištrinta."
+      "Įrodymai neteisingi, pavyzdžiui, pasirinkta ne ta eilutė ar įmonė? Perrašius pakeičiamas subjektas, tekstas ir priežastis. Norėdami pakeisti įrodymą, paspauskite <strong>Praleisti</strong> ir naujoje užklausoje paprašykite agento pakaitalo. Paprašykite jo priežastyje įvardyti seną žinutę. Senoje užklausoje tas adresas jau saugomas, o senas juodraštis lieka skiltyje <strong>Praleista</strong>.",
+      "Kai klientas atsako, atidarykite jo pokalbį skiltyje <strong>Klientai</strong>, kad <followUp>paruoštumėte tolesnį atsakymą Gautuosiuose</followUp>."
     ],
     "figure": {
       "alt": "Siuntimo dėžutė: parengti el. laiškai peržiūrai kairėje, vienas atidarytas dešinėje — pirmiausia laiškas, tada kodėl agentas pasirinko tą asmenį, ką jis rado ir įrodymai.",
       "caption": "Kiekviena parengta žinutė rodo agento priežastis ir įrodymus. Praleisti, Grąžinti agentui…, Planuoti… ir Siųsti el. laišką — visi yra asmens sprendimai."
     }
+  },
+  "recovery": {
+    "title": "Kai agentas negali užbaigti darbo",
+    "items": [
+      "Jei agentas negali atidaryti spreadsheet, patikrinkite, ar pasirinkote tinkamą komandą ir bendrinote jo aplanką skiltyje <strong>Agentai, turintys prieigą</strong>. Agento puslapyje atidarykite <strong>Išplėstinė</strong> → <strong>Prieiga</strong> ir patikrinkite, ar įjungtos <strong>Žinių bazė</strong> ir <strong>Spreadsheets</strong>. Tada dar kartą pabandykite vieną eilutę.",
+      "Jei <strong>Pradžia</strong> nurodo, kad kanalo vaidmenį reikia atnaujinti, paprašykite to kanalo tvarkytojo jį atnaujinti. Jei agentas gali skaityti klientų įrašus, bet negali išsaugoti rezultatų, patikrinkite CRM įrankius įrašams kurti ir atnaujinti bei prašančio asmens prieigą.",
+      "Jei el. laiškas paruoštas, bet <strong>Siųsti el. laišką</strong> nepasiekiama, paprašykite kanale galinčio atsakyti asmens jį peržiūrėti. Jei el. pašto kanalas yra <strong>Tik skaityti</strong>, prieš bandydami dar kartą įjunkite siuntimą.",
+      "Po dalinio paleidimo prieš pradėdami iš naujo patikrinkite išsaugotus CRM įrašus ir Gautuosius. Pasakykite agentui, kurios eilutės dar nebaigtos, ir, jei galima, toms eilutėms pakartotinai naudokite pradinę užklausą."
+    ]
   },
   "learn": {
     "title": "Ištaisykite jį vieną kartą ir išsaugokite pamoką",
@@ -239,7 +249,6 @@
     "title": "Verta žinoti",
     "items": [
       "Ruošimas nieko neišsiunčia. Siuntimo dėžutę gali skaityti visi komandos nariai, bet jos žinutes siųsti gali tik asmuo, galintis atsakyti tame kanale.",
-      "<strong>Patikrinti prieigą</strong> agento skirtuke <strong>Prieiga</strong> paprastais žodžiais nurodo, ką jis gali pasiekti ir kodėl.",
       "Agento tyrimas veikia pagal jo modelį ir naudoja jūsų komandos kreditus, nebent jo modelis veikia jūsų kompiuteryje: žr. <localModels>DI modeliai jūsų kompiuteriuose</localModels>.",
       "Siuntimo dėžutės žinutės skirtos po vienam asmeniui. Norėdami išsiųsti tą pačią žinutę visam sąrašui, naudokite siuntimo paketą: žr. <outreach>Siuntimas ir Siuntimo dėžutė</outreach>.",
       "Agentas skaito savo kanalų Siuntimo dėžutę kiekviename sąraše, įskaitant tai, kas išsiųsta, ar pasiekė ir ar klientas atsakė. Jo suplanuotas darbas taip pat gali skaityti Klientus, todėl savaitinei peržiūrai niekam nereikia būti šalia. Klientų įrašai suplanuotame darbe skaitomi kaip tas, kas sukūrė tvarkaraštį.",

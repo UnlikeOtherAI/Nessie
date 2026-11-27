@@ -1,0 +1,48 @@
+{
+  "sections": {
+    "navigation": {
+      "title": "Orientuokitės Nessie aplinkoje",
+      "text": [
+        "Atidarę savo komandos Nessie adresą pradedate skiltyje <strong>Kanalai</strong>. Kompiuteryje naudokite navigaciją kairėje, o telefone – skirtukus apačioje, kad pereitumėte tarp sričių. Telefono naršyklėje, jei skirtukas nematomas, patikrinkite <strong>Daugiau</strong>.",
+        "Grįžkite į <strong>Kanalai</strong>, kad <conversations>tęstumėte pokalbį</conversations>, atidarykite <strong>Projektai</strong>, kad <projects>rastumėte projektą</projects>, arba atidarykite <strong>Docs</strong>, kad <documents>rastumėte failą</documents>.",
+        "Naudokite <strong>Naujausi kanalai</strong>, kad grįžtumėte į aplankytą pokalbį. Kompiuteryje viršutinėje juostoje naudokite <strong>Atgal</strong> ir <strong>Pirmyn</strong>, kad grįžtumėte per aplankytas vietas."
+      ]
+    },
+    "search": {
+      "title": "Ieškokite savo komandoje",
+      "steps": [
+        "Atidarykite <strong>Paieška</strong>. Kompiuteryje naudokite viršutinę juostą arba, kai matomas paieškos laukas, paspauskite <strong>Ctrl+K</strong> (Mac sistemoje <strong>⌘K</strong>). Telefono naršyklėje apatinėje navigacijoje naudokite <strong>Paieška</strong>.",
+        "Įveskite bent du simbolius. Kai žinote ieškomus žodžius, naudokite <strong>Visas tekstas</strong>. Pasirinkite <strong>Semantinė</strong>, kad išlaikytumėte tuos rezultatus ir, jei galima, papildomai rastumėte žinutes, bilietus, dokumentus ir atmintis pagal reikšmę.",
+        "Pasirinkite rezultatą, kad jį atidarytumėte. Viršutinės juostos rezultatuose pasirinkite <strong>Rodyti visus rezultatus</strong>, kad atidarytumėte visą paieškos puslapį."
+      ],
+      "after": [
+        "Paieška vykdoma pasirinktoje komandoje. Jei ko nors ieškote kitoje komandoje, perjunkite į ją ir ieškokite dar kartą."
+      ]
+    },
+    "alerts": {
+      "title": "Peržiūrėkite įspėjimus",
+      "text": [
+        "<strong>Įspėjimų</strong> varpelis rodo, kam reikia jūsų dėmesio, pavyzdžiui, paminėjimus, kvietimus ir patvirtinimo užklausas. Kompiuteryje pasirinkite jį viršutinėje juostoje, kad pamatytumėte naujausius įspėjimus, tada pasirinkite <strong>Rodyti visus</strong>, kad pamatytumėte visą sąrašą. Telefone eikite į <strong>Kanalai</strong> ir antraštėje palieskite varpelį, kad atidarytumėte sąrašą."
+      ],
+      "items": [
+        "Atidarykite įspėjimą, kad pažymėtumėte jį kaip perskaitytą ir pereitumėte į nurodytą elementą.",
+        "Puslapyje <strong>Įspėjimai</strong> pasirinkite <strong>Tik neskaityti</strong>, kad pamatytumėte, kas liko. Pasirinkite <strong>Pažymėti visus kaip perskaitytus</strong>, kad kartu išvalytumėte neskaitytus įspėjimus."
+      ],
+      "after": [
+        "Neskaitytiems pokalbiams ir atsakymams skiltyje <strong>Kanalai</strong> atidarykite <strong>Neskaitytos žinutės</strong> arba <strong>Gijos</strong>. Šiuos valdiklius žr. <conversations>skaityti ir tvarkyti pokalbius</conversations>, o pranešimų nuostatas – <settings>Jūsų nustatymai</settings>."
+      ]
+    },
+    "teams": {
+      "title": "Perjunkite į kitą komandą",
+      "text": [
+        "Pasirinkite dabartinės komandos piktogramą arba pavadinimą, kad atidarytumėte <strong>Perjungti komandą</strong>. Pasirinkite komandą, kurioje norite dirbti. Varnelė žymi dabartinę komandą. Jei Nessie prašo prisijungti dar kartą arba komanda neatsidaro, žr. <switching>Komandų perjungimas</switching>."
+      ]
+    },
+    "help": {
+      "title": "Raskite pagalbą arba siųskite atsiliepimą",
+      "text": [
+        "Ieškokite <docs>Nessie dokumentacijoje</docs> užduoties veiksmų. Norėdami pranešti apie problemą arba pasiūlyti patobulinimą, atidarykite paskyros meniu ir pasirinkite <strong>Siųsti atsiliepimą</strong>. Telefone paskyros meniu rasite <strong>Kanalai</strong> viršuje."
+      ]
+    }
+  }
+}

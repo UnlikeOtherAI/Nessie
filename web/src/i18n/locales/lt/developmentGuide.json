@@ -1,15 +1,15 @@
 {
   "purpose": {
     "title": "Kam tai skirta",
-    "text": "Programinės įrangos darbas „Nessie“ vyksta jūsų prijungtuose kompiuteriuose. Agentas — paprastai tas, kurį vadinate CTO — rašo ir tvarko užduotis projekto lentoje, paima jas, kai jas priskiriate, ir atlieka darbą viename iš jūsų kompiuterių su Claude Code, Codex ar kita ten įdiegta programa. Kiekvieną kodavimo sesiją stebite, kai ji vyksta, ir atsakote į jos klausimus iš naršyklės ar telefono."
+    "text": "Programinis darbas Nessie vykdomas jūsų prijungtuose kompiuteriuose. Agentas, kuriam suteiktas CTO vaidmuo, gali tvarkyti bilietus projekto lentoje, paimti priskirtą darbą ir paleisti kodavimo asistentą kompiuteryje, kurį gali naudoti. Atidarykite praneštą seansą naršyklėje arba telefone, kad sektumėte darbą ir atsakytumėte į užklausas, kurias turite teisę tvarkyti."
   },
   "where": {
     "title": "Kur tai rasti",
     "items": [
       "<strong>CTO agentas:</strong> atidarykite jį iš <strong>Agentai</strong> arba kalbėkitės su juo projekto kanale, kuriame jis yra.",
       "<strong>Užduočių darbo eigos:</strong> atidarykite projekto lentą, tada <strong>Konfigūruoti → Lentos nustatymai… → Nustatyti su Projektų vadovu</strong>.",
-      "<strong>Kodavimo sesijos:</strong> <strong>Dev</strong>, šoniniame meniu po Projektais. Ta pati sesijos peržiūra atsidaro iš <strong>Administravimas › Kompiuteriai</strong> → kompiuteris → <strong>Sesijos</strong> → <strong>Stebėti</strong>.",
-      "<strong>Pradėkite Codex sesiją patys:</strong> <strong>Dev</strong> → kompiuteris skiltyje <strong>Kompiuteriai</strong> → <strong>Nauja sesija</strong>. Ją mato tik asmuo, prijungęs kompiuterį.",
+      "<strong>Kodavimo seansai:</strong> <strong>Administravimas → Kompiuteriai</strong> → pasirinkite kompiuterį → <strong>Seansai</strong> → atidarykite seansą.",
+      "<strong>Pradėkite Codex seansą patys:</strong> jei pagrindinėje šoninėje juostoje matote <strong>Dev</strong>, skiltyje <strong>Kompiuteriai</strong> pasirinkite savo kompiuterį ir paspauskite <strong>Naujas seansas</strong>. Šis veiksmas skirtas kompiuterį prijungusiam asmeniui.",
       "<strong>Kas gali naudoti kompiuterį:</strong> <strong>Administravimas › Kompiuteriai</strong> → kompiuteris → <strong>Agentai</strong> ir <strong>Žmonės</strong>. Projektas savo kompiuterius išvardija skiltyje <strong>Nustatymai › Kompiuteriai</strong>."
     ]
   },
@@ -21,6 +21,11 @@
       "Tame kompiuteryje Nessie Computer atidarykite <strong>Prieiga</strong> ir pridėkite projekto aplanką skiltyje <strong>Aplankai</strong>. Claude Code, Codex ir T3 Code gali veikti iš karto; bet kuri kita programa kompiuteryje pirmiausia klausia jūsų.",
       "Turėkite projektą su lenta darbui. Bet kuris projekto narys gali keisti jos nustatymus."
     ]
+  },
+  "repositories": {
+    "title": "Naudokite Git saugyklą",
+    "checkout": "Nuklonuokite saugyklą kompiuteryje, kuriame veiks kodavimo asistentas. Nessie Computer atidarykite <strong>Prieiga → Aplankai</strong> ir pridėkite išsiregistruotą saugyklą arba aplanką, kuriame ji yra. Jei atliekant užduotį reikia išsiųsti šaką ar atidaryti ištraukimo užklausą, patikrinkite, ar kompiuterio paskyra gali naudoti Git nuotolinę saugyklą ir ar jos GitHub paskyra turi reikiamą prieigą prie saugyklos.",
+    "issues": "Norėdami perkelti GitHub problemas į Nessie lentą, prijunkite saugyklą skiltyje <strong>Lentos nustatymai… → Prijungti šaltiniai</strong>. Pasirinkite <strong>Tik skaityti</strong>, kad sektumėte problemas, arba <strong>Skaityti ir rašyti</strong>, kad palaikomi pakeitimai būtų siunčiami atgal. <boardSources>Prijungti GitHub prie lentos</boardSources> paaiškina paskyros sąranką ir leidimus."
   },
   "cto": {
     "title": "Nustatykite CTO agentą",
@@ -40,36 +45,36 @@
       "Atidarykite lentą, tada <strong>Konfigūruoti → Lentos nustatymai…</strong>, ir paspauskite <strong>Nustatyti su Projektų vadovu</strong>.",
       "Pasakykite Projektų vadovui, kas turi vykti — pavyzdžiui: „Kai užduotis priskiriama CTO, sukurk ją kompiuteryje, atidaryk pull request ir perkelk užduotį į Peržiūrą“. Jis nustato darbo eigą ir perskaito ją jums.",
       "Priskirkite užduotį CTO arba perkelkite ją į stulpelį, iš kurio darbo eiga ją paima. Darbas prasideda iškart: stulpelyje rodoma <strong>Agento darbo eiga: CTO</strong>, o užduotyje — agentas, jo būsena ir kada jis pradėjo.",
-      "Agentas atidaro kodavimo sesiją viename iš kompiuterių, kuriuos gali naudoti. Ji iš karto pasirodo skiltyje <strong>Dev</strong>."
+      "Kai agentas atidaro kodavimo seansą, ieškokite jo skiltyje <strong>Administravimas → Kompiuteriai</strong> → kompiuteris → <strong>Seansai</strong>."
     ],
     "rules": "Naujas darbas prasideda tik tada, kai žmogus priskiria užduotį arba perkelia ją į paėmimo stulpelį. Užduotys, kurias agentas pats sukuria ar perkelia, darbo nepradeda, todėl CTO parašytas planas laukia jūsų. Perkėlus užduotį į Atlikta — arba į galutinį stulpelį, kurį nurodo darbo eiga —, darbas baigiasi. Darbo eigą taip pat galite nustatyti iš agento puslapio: <strong>Tvarkaraštis → Naujas paleidiklis → Užduoties pokytis</strong>.",
-    "computers": "Kiekvienas vykdymas pasiūlomas kiekvienam prieinamam kompiuteriui, kurį agentas gali naudoti. Jei nė vienas nėra prisijungęs, agentas gali pasirinkti kitą arba patikrinti vėliau — kaip nurodo jo darbo eiga. Savo pokalbyje su CTO galite tiesiog paprašyti jo ką nors padaryti vienu iš jo kompiuterių; užduoties nereikia."
+    "computers": "Konkrečiai mašinai ar išsiregistruotai saugyklai nurodykite abi vietas biliete arba pokalbyje su CTO. Pasirinkite kompiuterį, kuris yra prisijungęs, pasiekiamas agentui ir turi saugyklą leidžiamuose aplankuose. Jei jis neprisijungęs, palaukite, kol vėl prisijungs, arba naudokite kitą kompiuterį, turintį prieigą prie tos pačios saugyklos."
   },
   "dev": {
-    "title": "Stebėkite ir atsakykite skiltyje Dev",
-    "intro": "<strong>Dev</strong> išvardija kodavimo darbą kiekviename kompiuteryje, kurį galite pasiekti: darbą, kurį pradėjo agentai, ir darbą, kurį pradėjote patys. Atidarykite sesiją, kad pamatytumėte jos pokalbį, o paprastam komandų langui — jo gyvą ekraną.",
-    "first": "Kol neprijungtas joks kompiuteris, Dev rodo vieną ekraną, kuriame tai pasakyta, su mygtuku į <strong>Administravimas › Kompiuteriai</strong>. Ten įdiegiate Nessie Computer ir pridedate savo kompiuterį.",
-    "sections": "Sąrašas turi keturias dalis. <strong>Kompiuteriai</strong> rodo kiekvieną mašiną ir kiek jūsų darbo joje yra; atidarykite vieną, kad pamatytumėte jos rodmenis ir, jūsų kompiuteriuose, Claude Code ir Codex ribas. <strong>Aktyvios sesijos</strong> — tai, kas vyksta, su viskuo, kas pirmiausia reikalauja jūsų. <strong>Neaktyvios sesijos</strong> ir <strong>Baigtos sesijos</strong> pradžioje suskleistos.",
-    "rollout": "Dev pasiekia komandas etapais. Jei jos dar nematote šoniniame meniu, atidarykite <strong>Administravimas › Kompiuteriai</strong>, pasirinkite kompiuterį, tada <strong>Sesijos → Stebėti</strong>: tai tas pats puslapis su tais pačiais mygtukais."
+    "title": "Raskite seansą ir peržiūrėkite jo rezultatus",
+    "intro": "Skiltyje <strong>Administravimas → Kompiuteriai</strong> atidarykite <strong>Kompiuterių seansai</strong>, kad peržiūrėtumėte kelis kompiuterius, arba pasirinkite kompiuterį ir atidarykite jo skirtuką <strong>Seansai</strong>. Atidarykite savo seansą arba su jumis bendrinamą seansą, kad perskaitytumėte jo žinutes ir praneštus įrankių rezultatus, arba pamatytumėte terminalo seanso tiesioginį ekraną.",
+    "first": "Jei turite prieigą prie <strong>Dev</strong> peržiūros, seansus galite rasti ir ten. Norėdami susiaurinti sąrašą iki vienos mašinos, pasirinkite ją skiltyje <strong>Kompiuteriai</strong> ir atidarykite <strong>Kompiuterių seansai</strong>.",
+    "sections": "Naudokite <strong>Visi</strong>, kad matytumėte praneštus seansus pagal šaltinį, arba pasirinkite <strong>Codex</strong> ar <strong>Claude</strong>, kad susiaurintumėte sąrašą. Jei rodoma, naudokite <strong>Įkelti daugiau seansų</strong>. Senesnių pokalbių gali trūkti, jei kompiuteris dar nepranešė apie juos.",
+    "rollout": "Jei <strong>T3</strong> sako, kad istorija nepasiekiama, Nessie neturi jums rodyti leidžiamos T3 istorijos. Perjunkite į <strong>Visi</strong>, kad pamatytumėte kitus praneštus seansus."
   },
   "start": {
     "title": "Pradėkite Codex sesiją patys",
-    "intro": "Kad Codex pradėtų dirbti, užduoties nereikia. Asmuo, prijungęs kompiuterį, gali jame pradėti Codex sesiją iš Dev, o jūsų Asmeninis asistentas ją pradeda jums.",
+    "intro": "Jei turite Dev peržiūrą, galite paleisti Codex prijungtame kompiuteryje. Jūsų Asmeninis asistentas siunčia paleidimo užklausą į tą kompiuterį.",
     "steps": [
-      "Atidarykite <strong>Dev</strong>, tada kompiuterį skiltyje <strong>Kompiuteriai</strong>.",
+      "Atidarykite <strong>Dev</strong> ir skiltyje <strong>Kompiuteriai</strong> pasirinkite mašiną, kurioje yra išsiregistruota saugykla.",
       "Viršuje paspauskite <strong>Nauja sesija</strong>.",
       "Pasirinkite <strong>Aplanką</strong> — aplankus, kuriuos pridėjote Nessie Computer skiltyje <strong>Prieiga</strong> —, ir, jei darbas yra giliau jame, <strong>Poaplankį</strong>, pavyzdžiui <code>apps/web</code>.",
       "Aprašykite užduotį skiltyje <strong>Ką turėtų padaryti Codex?</strong> ir paspauskite <strong>Pradėti</strong>.",
       "Dialogas rodo <strong>Pradedamas Codex …</strong>, tada atidaro sesiją. Siųskite tęsinius, paspauskite <strong>Pertraukti</strong>, kad sustabdytumėte posūkį, ir <strong>Uždaryti</strong>, kad užbaigtumėte, kaip ir bet kurioje sesijoje."
     ],
-    "assistant": "Jūsų užklausa pasirodo jūsų Asmeninio asistento pokalbyje kaip jūsų pačių žinutė, ir asistentas atsako ten. Asistentui reikia turimo modelio, kad galėtų paleisti Codex; jei pasirinktas vietinis įrenginys neprisijungęs, atidarykite asistento skirtuką Nustatymai → Modelis ir atkurkite ryšį. Jei jai reikia jūsų patvirtinimo, dialogas tai nurodo ir susieja su pokalbiu. Jei Codex nepasileido, dialogas parodo priežastį, o asistentas paaiškina pokalbyje.",
-    "before": "Jūsų Asmeniniam asistentui kompiuteryje reikia leidimo: kompiuterio puslapyje atidarykite <strong>Agentai</strong> ir jį įjunkite. Jei <strong>Nauja sesija</strong> nerodoma, puslapis vietoj to parodo priežastį — pavyzdžiui, kompiuteris neprisijungęs ar pristabdytas arba Codex jame nenustatytas. Jei kompiuteris buvo prijungtas anksčiau, atverkite Administravimas → Kompiuteriai ir, jei prašoma, patvirtinkite, kad jis jūsų. Tai leidžia pradėti naujus programavimo seansus, bet nesuteikia prieigos prie išsaugotos istorijos."
+    "assistant": "Pasirinkite Asmeninio asistento modelį skiltyje <strong>Nustatymai → Modelis</strong>. Jei modelis veikia vietiniame priegloboje, patikrinkite, ar priegloba prisijungusi. Paleidimo dialogas naudoja Codex pasirinktame kompiuteryje. Jei paleidimui reikia patvirtinimo arba Nessie negali nustatyti, ar Codex pradėjo veikti, pasirinkite <strong>Atidaryti pokalbį</strong> ir prieš paleisdami dar kartą patikrinkite asistento atsakymą.",
+    "before": "Leiskite savo Asmeniniam asistentui kompiuteryje veikti skiltyje <strong>Agentai</strong>. Jei <strong>Naujas seansas</strong> nepasiekiamas, vadovaukitės kompiuterio puslapyje pateiktu pranešimu. Vėl prijunkite neprisijungusį kompiuterį, tęskite pristabdytą kompiuterį Nessie Computer arba pridėkite leidžiamą aplanką, jei jo trūksta. Jei paleidimo užklausa nepasiekė Nessie ir dialoge siūloma <strong>Bandyti dar kartą</strong>, naudokite tai tai pačiai užklausai pakartoti."
   },
   "answer": {
     "title": "Atsakykite į tai, ko klausia sesija",
     "intro": "Kodavimo asistentai sustoja ir klausia prieš vykdydami komandą, keisdami failus, naudodami įrankį, laukdami atsakymo ar reikalaudami rakto. Kiekvienas klausimas yra kortelė sesijos pokalbio pabaigoje.",
     "steps": [
-      "Atidarykite sesiją iš <strong>Aktyvių sesijų</strong>. Jos eilutėje parašyta <strong>Reikia patvirtinimo</strong>, <strong>Turi klausimą</strong> arba <strong>Prašo paslapties</strong>.",
+      "Atidarykite seansą, pažymėtą <strong>Reikia patvirtinimo</strong>, <strong>Yra klausimas</strong> arba <strong>Prašo paslapties</strong>.",
       "Perskaitykite kortelę: tikslią komandą ir aplanką, failus su <strong>Rodyti pakeitimus</strong>, ar klausimą.",
       "Paspauskite vieną iš mygtukų, kuriuos siūlo asistentas. Kortelėje nurodyta, kada kompiuteris priėmė jūsų atsakymą.",
       "Jei vietoj to norite nukreipti, rašykite žinučių lauke ir paspauskite <strong>Siųsti</strong>. Kol laukia patvirtinimas, mygtukas rodo <strong>Atmesti ir siųsti</strong>: jis atmeta užklausą ir perduoda jūsų žinutę asistentui kaip kitą nurodymą."
@@ -153,7 +158,7 @@
   },
   "existing": {
     "title": "Claude Code ir Codex sesijos, jau esančios jūsų kompiuteryje",
-    "text": "Nessie taip pat randa Claude Code ir Codex pokalbius, kuriuos pradėjote patys prijungtame kompiuteryje. Jie rodomi Dev pažymėti <strong>pradėta už Nessie ribų</strong>, paprastai po Neaktyvios, nes kompiuteris ne visada gali pasakyti, ar jie dirba. Agentai, turintys prieigą prie to kompiuterio, gali juos skaityti ir jiems siųsti žinutę.",
+    "text": "Kai prijungtas kompiuteris praneša apie ten jūsų pradėtą Claude Code arba Codex pokalbį, ieškokite jo to kompiuterio skiltyje <strong>Seansai</strong>. Nessie pažymi jį <strong>pradėtas ne Nessie</strong>. Kai kompiuteris negali nustatyti, ar asistentas dirba, seansas gali būti rodomas kaip neaktyvus.",
     "switch": "Jungiklis yra kompiuteryje: Nessie Computer — <strong>Prieiga → Kodavimo asistentai → Leisti agentams skaityti ir rašyti į jūsų Claude Code ir Codex pokalbius</strong>. Jį išjungus pokalbiai toliau veikia.",
     "send": "Siuntimas į juos yra eksperimentinis: <strong>Įdėti Codex į eilę</strong> prideda jūsų žinutę į Codex eilę, o <strong>Siųsti Claude</strong> pasiekia Claude Code sesiją, nustatytą gauti žinutes iš Nessie. Nessie negali patvirtinti, kada bet kuri iš jų ją perskaito. Užklausa, laukianti tokioje programoje, atsakoma toje programoje."
   },
@@ -166,7 +171,7 @@
       "Skiltyje <strong>Agentai</strong> įjunkite kiekvieną agentą, kuris gali juo naudotis."
     ],
     "who": "Žmonės, galintys naudoti kompiuterį, gali pradėti bet kurį agentą, leistą jame, savo darbui. <strong>Administratorius</strong> taip pat tvarko jo agentus, bendrinimą ir gyvavimo ciklą. Bendrinimas su komanda ar projektu leidžia ir komandos administratoriams jį tvarkyti. Kompiuterio naudojimas neatveria kieno nors kito pokalbių jame.",
-    "drive": "Kiekviena sesija kompiuteryje vyksta su asmeniu, kuris jį prijungė. Tas asmuo atsako į jos užklausas, siunčia jai įvestį ir ją uždaro. Asmenys, su kuriais sesija bendrinama, gali skaityti pokalbį ir korteles be mygtukų."
+    "drive": "Jei seanso antraštėje siūloma <strong>Bendrinti</strong>, atidarykite ją, įveskite žiūrovo el. paštą ir pasirinkite <strong>Pridėti žiūrovą</strong>. Žiūrovas gali atidaryti seansą iš <strong>Kompiuterių seansai</strong> arba jo nuorodos. Žiūrovai gali sekti išvestį ir užklausas. Seansą valdantis asmuo siunčia įvestį ir atsako į užklausas."
   },
   "pause": {
     "title": "Pristabdykite ar išjunkite kompiuterį",
@@ -200,7 +205,7 @@
       "<strong>Taisyklės gyvena kompiuteryje.</strong> Aplankai, programos, svetainės ir vietinės programėlės nustatomos tik Nessie Computer. Nessie nusprendžia, kurie komandos asmenys ir agentai gali naudoti kompiuterį.",
       "<strong>Terminalai stebimi, bet į juos nerašoma.</strong> Paprastas komandų langas rodo savo gyvą ekraną Nessie; iš Nessie į jį niekas negali rašyti.",
       "<strong>Kiekviena komanda veikia atskirai.</strong> Kompiuteris, prijungtas prie vienos komandos, niekada nepasirodo kitoje — net tam pačiam asmeniui.",
-      "<strong>Stebėjimas nieko nepradeda.</strong> Sesijos atidarymas tik ją skaito. Tik asmuo, prijungęs kompiuterį, gali paspausti <strong>Uždaryti</strong>."
+      "<strong>Stebėjimas nieko nepradeda.</strong> Atidarykite seansą, kad patikrintumėte jo būseną. Jei kompiuteris neatsako, prieš siųsdami įvestį palaukite, kol jis vėl prisijungs. Jei seansas siūlo <strong>Uždaryti</strong> ir norite jį baigti, naudokite šį veiksmą."
     ],
     "more": "Apie tai, kaip Nessie Computer saugo mašiną, žr. <computers>Nessie Computer</computers>. Kaip ją įdiegti, žr. <setup>Nustatyti Nessie Computer</setup>. Platesniam vaizdui skaitykite <article>Programinės įrangos kūrimas su Nessie</article>."
   },
