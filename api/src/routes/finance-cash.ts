@@ -101,7 +101,7 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps,
     const params = parse(z.object({ id: z.string().uuid() }).strict(), request.params, reply)
     if (!params) return
     const file = await protect([{ resourceType: 'finance_cash', action: 'view' }],
-      () => readBankStatementOriginal(deps.prisma, bookScope(actor.tenant), params.id))
+      () => readBankStatementOriginal(deps.prisma, bookScope(actor.tenant), params.id, deps.fileService))
     reply.type('text/csv; charset=utf-8').header('Content-Disposition', "attachment; filename*=UTF-8''" +
       encodeURIComponent(file.filename).replace(/['()*]/g, c => '%' + c.charCodeAt(0).toString(16)))
     return reply.send(Buffer.from(file.original))

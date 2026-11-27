@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import type { FileService } from '@nessie/runtime'
 import { APPROVAL_ACTIONS } from '@nessie/schemas'
 import { FinanceCashBankMatchGroupCommandSchema, FinanceCashBankMatchProposalReviewSchema,
   FinanceCashBankMatchProposalSchema,
@@ -7,6 +7,7 @@ import { FinanceCashBankMatchGroupCommandSchema, FinanceCashBankMatchProposalRev
 
 import { createFinanceProposalService, type FinanceProposalDb as Db } from './finance-proposals.js'
 import { inspectBankSource, loadStatementAccount } from './finance-cash/bank-import.js'
+import { bankStatementContentHash } from './finance-cash/bank-original.js'
 import { checkBankLineMatch, checkStatementChange } from './finance-cash/bank-statements.js'
 import { lockFinanceCashBook } from './finance-cash/command-book.js'
 import { saveFinanceCash } from './finance-cash/service.js'
@@ -29,7 +30,7 @@ async function statementReview(db: Db, scope: { organizationId: string; teamId: 
     const account = await loadStatementAccount(db, book.id, source.accountId)
     return FinanceCashStatementProposalReviewSchema.parse({ action: command.action, accountId: account.id,
       accountName: account.name, currency: review.currency, filename: source.filename, endDate: dayString(endOn),
-      closingAmount: closing, originalSha256: createHash('sha256').update(bytes).digest('hex'), rows: review.rows })
+      closingAmount: closing, originalSha256: bankStatementContentHash(bytes), rows: review.rows })
   }
   const { statement, nextEndOn, nextClosing, position } = await checkStatementChange(db, book.id, command)
   const currency = cashCurrency(statement.account.currency)
@@ -45,7 +46,7 @@ async function statementReview(db: Db, scope: { organizationId: string; teamId: 
   })
 }
 
-export const bankStatementProposals = createFinanceProposalService({
+export const createBankStatementProposals = (files?: FileService | null) => createFinanceProposalService({
   action: APPROVAL_ACTIONS.financeCashStatement,
   reason: 'A connected program asked you to decide a bank statement change in Finance.',
   command: FinanceCashStatementCommandSchema,
@@ -57,11 +58,13 @@ export const bankStatementProposals = createFinanceProposalService({
     : { ...command, statementId: command.statementId.toLowerCase() },
   readReview: statementReview,
   lockReview: lockFinanceCashBook,
-  apply: (db, actor, key, command, approval) => saveFinanceCash(db, actor, key, command, undefined, {
+  apply: (db, actor, key, command, approval) => saveFinanceCash(db, actor, key, command, files, {
     check: (tx, _bookId, replaying) => approval.check(tx, replaying),
     complete: (tx, _bookId, resultId) => approval.complete(tx, { key, resultId }),
   }),
 })
+
+export const bankStatementProposals = createBankStatementProposals()
 
 /** The person's pending statement decisions for one statement, or the pending imports when no statement is named. */
 export const listFinanceStatementProposals = (db: Parameters<typeof bankStatementProposals.list>[0],

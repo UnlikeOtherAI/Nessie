@@ -5,6 +5,7 @@ import {
 } from '@nessie/schemas/finance-cash'
 import { financeMoneyToMinorUnits, normalizeFinanceMoney } from '../finance-money/index.js'
 import { appendBankMatchHistory, readBankMatchHistory } from './bank-match-history.js'
+import { bankOriginalFilename } from './bank-original.js'
 import { assertCashPeriodOpen, latestClosedCashPeriod, readCashStatementPosition } from './bank-period.js'
 import { cashAmount, cashCurrency, cashDate, dayString, FinanceCashError } from './values.js'
 
@@ -46,7 +47,7 @@ async function statementRow(tx: Db, statement: Statement, detail: boolean): Prom
   return { id, accountId, title: filename ?? endDate, account: statement.account.name, date: endDate, currency,
     amount: amount(closingAmount), statement: { id, endDate, closingAmount: amount(closingAmount),
       recordedBalance: amount(position.recorded), difference: amount(position.difference), revision,
-      importedOn: importedAt.toISOString(), filename, closed,
+      importedOn: importedAt.toISOString(), filename: filename ?? bankOriginalFilename, closed,
       unmatched: position.unmatched, unmatchedEntries: position.unmatchedEntries,
       canClose, canReopen: closed && closedUntil?.valueOf() === endOn.valueOf(), history,
     } }

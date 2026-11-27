@@ -7,6 +7,7 @@ import { cashBusinessDate, FinanceCashQuerySchema, type FinanceCashCommand, type
 import { inspectBankSource } from '../src/services/finance-cash/bank-import.js'
 import { saveFinanceCash, readFinanceCash } from '../src/services/finance-cash/service.js'
 import { readCashReceiptOriginal } from '../src/services/finance-cash/receipts.js'
+import { readBankStatementOriginal } from '../src/services/finance-cash/statement-read.js'
 import { createReceiptFiles } from './finance-cash-files.fixture.js'
 import { dayString, cashDate, nextCashDate } from '../src/services/finance-cash/values.js'
 import { createPolicyRule } from '../src/services/policy-rules.js'
@@ -207,7 +208,11 @@ test('team cash book persists movements, matches and originals exactly once and 
     assert.equal(statementA.resultId, statementB.resultId, 'Independently retried files reuse the original statement')
     const statementId = statementA.resultId
     const stored = await db.financeCashStatement.findUniqueOrThrow({ where: { id: statementId } })
-    assert.deepEqual(Buffer.from(stored.original), Buffer.from(originalStatement, 'base64'))
+    assert.equal(stored.original, null)
+    assert.ok(stored.originalAttachmentId)
+    const bankOriginal = await readBankStatementOriginal(db, { organizationId: org.id, teamId: actor.tenant.teamId! },
+      statementId, receiptFiles.files)
+    assert.deepEqual(Buffer.from(bankOriginal.original), Buffer.from(originalStatement, 'base64'))
     const collision = { ...source, original: raw('2024-02-15,J-1,Altered,-5') }
     assert.deepEqual((await review(collision)).review.issues, [{ code: 'referenceConflict', row: 2 }])
     const read = (filters: object, viewer = actor) => readFinanceCash(db, viewer,
