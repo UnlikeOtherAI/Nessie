@@ -92,7 +92,6 @@
           "when": "Svakog ponedeljka · 08:00",
           "chores": {
             "report": "Nedeljni izveštaj za #leadership",
-            "invoices": "Urgencija za neplaćene fakture",
             "roadmap": "Ažuriranje dokumenta s planom razvoja"
           },
           "chip": "Završeno za 38. nedelju · sledeće pokretanje za 7 dana"

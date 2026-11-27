@@ -4,8 +4,8 @@ import type { ModelConfig } from '@nessie/config'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { FINANCE_RECEIPT_SUGGESTION_CLAIM_MS, FinanceCashReceiptCategorySchema,
   type FinanceReceiptSuggestionBlock } from '@nessie/schemas/finance-cash-receipt-category'
-import { attributionFromActorContext, createInferenceService, isCreditsExhaustedError,
-  resolveRuntimeProvider, type createModelClient, type FileService, type LedgerIdentityService } from '@nessie/runtime'
+import { attributionFromActorContext, isCreditsExhaustedError, isLedgerEndpoint,
+  type createModelClient, type FileService, type LedgerIdentityService } from '@nessie/runtime'
 import { resolveOrganisationModel } from '@nessie/team-admin'
 import { readPdfDocumentText } from '@nessie/worker/attachment-content'
 import type { PreparedFinanceNativeAccess } from '../finance-native-access.js'
@@ -16,6 +16,8 @@ import { canUseFinanceCashAction } from './service.js'
 import { FINANCE_RECEIPT_READER, receiptReaderMessages, receiptReading, unreadableReceipt,
   type ReceiptReaderInput, type ReceiptReading } from './receipt-reader.js'
 import { readCashReceiptOriginal } from './receipts.js'
+import { receiptModelConfig, receiptModelReadsImages } from './receipt-model.js'
+import { receiptOcrAvailable, receiptPhotoPdf } from './receipt-ocr.js'
 import { FinanceCashError } from './values.js'
 
 type Db = Prisma.TransactionClient
@@ -36,17 +38,6 @@ export type ReceiptSuggestionDeps = {
   logger: { warn: (bindings: unknown, message: string) => void }
   /** Test seam; production always uses the egress-pinned runtime client. */
   createClient?: typeof createModelClient
-}
-
-type Model = { provider: string; model: string }
-
-/** The connector's own answer, asked the way agent runs ask it before sending a picture. */
-const readsPictures = async (config: ModelConfig, { provider, model }: Model) => {
-  const service = createInferenceService({ ...config, modelName: model, serviceId: provider,
-    provider: resolveRuntimeProvider(provider) ?? config.provider })
-  try {
-    return (await service.getCapabilities(model)).effectiveSnapshot.supportsVision
-  } finally { service.close() }
 }
 
 const receiptSelect = {
@@ -76,13 +67,11 @@ async function loadSubject(db: Db, deps: ReceiptSuggestionDeps, scope: Scope, re
     config: deps.config, levelAccess: 'ignore', ...scope, tier: TIER,
   }) : null
   const model = resolution && resolution.kind !== 'unavailable' ? { provider: resolution.provider,
-    model: resolution.model, effort: resolution.kind === 'assigned' ? resolution.effort : 'none' as const } : null
+    model: resolution.model, residency: resolution.residency,
+    effort: resolution.kind === 'assigned' ? resolution.effort : 'none' as const } : null
   let blocked: FinanceReceiptSuggestionBlock | null = null
   if (!categories.length) blocked = 'no_categories'
   else if (!model) blocked = 'no_model'
-  else if (receipt.mime.startsWith('image/') && !await readsPictures(deps.config, model)) {
-    blocked = 'model_cannot_read_images'
-  }
   const expense = receipt.entries[0]
   const appliedIds = expense ? expense.classification?.categoryIds ?? []
     : receipt.categoryId ? [receipt.categoryId] : []
@@ -92,7 +81,7 @@ async function loadSubject(db: Db, deps: ReceiptSuggestionDeps, scope: Scope, re
   }) : null
   const inputHash = model ? createHash('sha256').update(JSON.stringify([FINANCE_RECEIPT_READER,
     receipt.originalSha256, receipt.label, receipt.supplier?.name ?? null, categories,
-    model.provider, model.model])).digest('hex') : null
+    model.provider, model.model, model.effort, model.residency])).digest('hex') : null
   const where = { bookId, receiptId }
   const saved = (inputHash ? await db.financeCashReceiptSuggestion.findUnique({
     where: { bookId_receiptId_inputHash: { ...where, inputHash } }, select: suggestionSelect,
@@ -106,25 +95,47 @@ async function loadSubject(db: Db, deps: ReceiptSuggestionDeps, scope: Scope, re
     editable: !receipt.voidedAt && !receipt.payableBill && !expense?.reversedBy && !split }
 }
 
+type Subject = Awaited<ReturnType<typeof loadSubject>>
+const photoMime = (mime: string) => mime === 'image/jpeg' || mime === 'image/png' ? mime : null
+async function readPlan(deps: ReceiptSuggestionDeps, actor: AuthorizedActionContext, subject: Subject,
+  allowImageProcessing = true) {
+  const { model, receipt } = subject
+  if (!model || subject.blocked) return null
+  const maySendImages = allowImageProcessing && actor.actor.actorType === 'user'
+    && !actor.actionContext.agentCredentialId && !actor.actionContext.agentId
+  const signed = Boolean(actor.actionContext.uoaIdentity && deps.ledgerIdentity)
+  const canOcr = receiptOcrAvailable(model.residency, deps.ledgerIdentity,
+    maySendImages && signed)
+  const mime = photoMime(receipt.mime)
+  if (!mime) return { kind: 'pdf', canOcr } as const
+  if (!maySendImages || isLedgerEndpoint(deps.config.baseUrl) && !signed) return null
+  if (await receiptModelReadsImages(receiptModelConfig(deps.config, model), model.model)) {
+    return { kind: 'vision', mime } as const
+  }
+  return canOcr ? { kind: 'photo-ocr', mime } as const : null
+}
+
 export async function readCashReceiptCategory(deps: ReceiptSuggestionDeps, actor: AuthorizedActionContext,
   receiptId: string, mayChange = true) {
   const scope = { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }
   const [edit, post] = mayChange ? await Promise.all([
     canUseFinanceCashAction(deps.prisma, actor, 'edit'), canUseFinanceCashAction(deps.prisma, actor, 'create'),
   ]) : [false, false]
-  return deps.prisma.$transaction(async tx => {
-    const subject = await loadSubject(tx, deps, scope, receiptId)
-    const { saved, receipt, editable } = subject
-    const write = edit && (!subject.entryId || post)
-    return FinanceCashReceiptCategorySchema.parse({
-      ...scope, receiptId: receipt.id, revision: receipt.revision, write,
-      applied: subject.applied, entryId: subject.entryId, split: subject.split,
-      editable: write && editable, categories: write && editable ? subject.categories : [],
-      blocked: editable ? subject.blocked : null,
-      suggestion: saved && { state: saved.state, category: saved.category, reason: saved.reason,
-        read: saved.readFacts, requestedAt: saved.requestedAt.toISOString(), current: subject.current },
-    })
-  }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead })
+  const subject = await deps.prisma.$transaction(tx => loadSubject(tx, deps, scope, receiptId),
+    { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead })
+  const { saved, receipt, editable } = subject
+  const write = edit && (!subject.entryId || post)
+  const maySuggest = edit && editable && !subject.applied
+  const blocked = maySuggest && !subject.blocked && !await readPlan(deps, actor, subject)
+    ? 'model_cannot_read_images' : subject.blocked
+  return FinanceCashReceiptCategorySchema.parse({
+    ...scope, receiptId: receipt.id, revision: receipt.revision, write,
+    applied: subject.applied, entryId: subject.entryId, split: subject.split,
+    editable: write && editable, categories: write && editable ? subject.categories : [],
+    blocked: editable ? blocked : null,
+    suggestion: saved && { state: saved.state, category: saved.category, reason: saved.reason,
+      read: saved.readFacts, requestedAt: saved.requestedAt.toISOString(), current: subject.current },
+  })
 }
 
 /** One locked step of a suggestion, under the person's current right to change the cash book. */
@@ -145,10 +156,11 @@ async function inBook<T>(deps: ReceiptSuggestionDeps, accesses: readonly Prepare
 
 /** Take the one in-flight slot for this exact input, or nothing when no call is needed. */
 const claimSuggestion = (deps: ReceiptSuggestionDeps, accesses: readonly PreparedFinanceNativeAccess[],
-  receiptId: string, retry: boolean) => inBook(deps, accesses, async (tx, scope, userId) => {
+  receiptId: string, expected: Subject, retry: boolean) => inBook(deps, accesses, async (tx, scope, userId) => {
   const subject = await loadSubject(tx, deps, scope, receiptId)
   const { bookId, model, inputHash, saved } = subject
   if (!subject.editable || subject.applied || subject.blocked || !model || !inputHash
+    || inputHash !== expected.inputHash || subject.receipt.revision !== expected.receipt.revision
     || subject.current && !(retry && saved?.state === 'failed')) return null
   const key = { bookId, receiptId: subject.receipt.id, inputHash }
   const requestedAt = new Date()
@@ -160,28 +172,41 @@ const claimSuggestion = (deps: ReceiptSuggestionDeps, accesses: readonly Prepare
     categories: subject.categories, model }
 })
 type Claim = NonNullable<Awaited<ReturnType<typeof claimSuggestion>>>
+type ReadPlan = NonNullable<Awaited<ReturnType<typeof readPlan>>>
+
+const stillCurrent = (claim: Claim, subject: Subject) => subject.editable && !subject.applied && !subject.blocked
+  && subject.inputHash === claim.fence.inputHash && subject.receipt.revision === claim.receipt.revision
 
 async function readClaimed(deps: ReceiptSuggestionDeps, actor: AuthorizedActionContext,
-  { scope, receipt, categories, model }: Claim, recheck: () => Promise<void>): Promise<ReceiptReading> {
+  { scope, receipt, categories, model }: Claim, plan: ReadPlan, recheck: () => Promise<void>): Promise<ReceiptReading> {
+  const signal = AbortSignal.timeout(CALL_TIMEOUT_MS)
+  await recheck()
   const { original } = await readCashReceiptOriginal(deps.prisma, scope, receipt.id, deps.fileService)
   await recheck()
   const attribution = { ...attributionFromActorContext(actor, { systemComponent: SYSTEM_COMPONENT }),
     teamId: scope.teamId }
   const facts = { description: receipt.label, supplier: receipt.supplier?.name ?? null, categories }
   let input: ReceiptReaderInput
-  if (receipt.mime.startsWith('image/')) {
-    input = { ...facts, image: { mime: receipt.mime, dataBase64: original.toString('base64') } }
+  if (plan.kind === 'vision') {
+    input = { ...facts, image: { mime: plan.mime, dataBase64: original.toString('base64') } }
   } else {
-    const text = await readPdfDocumentText(original, { maxPages: PDF_PAGES, ocr: { attribution,
-      ledgerIdentity: deps.ledgerIdentity, toolCallId: SYSTEM_COMPONENT + ':' + receipt.id } })
+    const photo = plan.kind === 'photo-ocr'
+    const source = photo ? await receiptPhotoPdf(original, plan.mime) : original
+    const text = await readPdfDocumentText(source, { maxPages: photo ? 1 : PDF_PAGES,
+      ...(photo || plan.canOcr ? { ocr: { attribution, ledgerIdentity: deps.ledgerIdentity,
+        toolCallId: SYSTEM_COMPONENT + ':' + receipt.id, beforeDispatch: recheck, signal } } : {}) })
     if (!text) return unreadableReceipt
     input = { ...facts, text }
   }
+  const config = receiptModelConfig(deps.config, model)
+  if (plan.kind === 'vision' && !await receiptModelReadsImages(config, model.model)) throw new FinanceCashError('conflict')
   await recheck()
+  signal.throwIfAborted()
   const answer = await organisationChatJson({
-    ...deps, ...model, attribution, systemComponent: SYSTEM_COMPONENT, teamId: scope.teamId,
+    ...deps, ...model, config, attribution,
+    systemComponent: SYSTEM_COMPONENT, teamId: scope.teamId,
     messages: receiptReaderMessages(input), maxTokens: 4_000, temperature: 0,
-    signal: AbortSignal.timeout(CALL_TIMEOUT_MS),
+    signal,
   })
   return receiptReading(input, answer)
 }
@@ -191,13 +216,23 @@ async function readClaimed(deps: ReceiptSuggestionDeps, actor: AuthorizedActionC
  * The outcome is saved for a person to accept or correct; nothing is applied.
  */
 export async function suggestCashReceiptCategory(deps: ReceiptSuggestionDeps, actor: AuthorizedActionContext,
-  receiptId: string, retry: boolean) {
+  receiptId: string, retry: boolean, allowImageProcessing = false) {
   const accesses = await prepareCashActions(deps.prisma, actor, ['view', 'edit'])
-  const claim = await claimSuggestion(deps, accesses, receiptId, retry)
+  const { organizationId, teamId } = accesses[0]!
+  const scope = { organizationId, teamId }
+  const expected = await loadSubject(deps.prisma, deps, scope, receiptId)
+  if (!expected.editable || expected.applied || expected.current && !(retry && expected.saved?.state === 'failed')) return
+  const plan = await readPlan(deps, actor, expected, allowImageProcessing)
+  if (!plan) return
+  const claim = await claimSuggestion(deps, accesses, receiptId, expected, retry)
   if (!claim) return
   let reading: ReceiptReading | null = null
   try {
-    reading = await readClaimed(deps, actor, claim, async () => {
+    reading = await readClaimed(deps, actor, claim, plan, async () => {
+      const subject = await loadSubject(deps.prisma, deps, scope, receiptId)
+      if (!stillCurrent(claim, subject) || !await deps.prisma.financeCashReceiptSuggestion.findFirst({
+        where: claim.fence, select: { requestedAt: true },
+      })) throw new FinanceCashError('conflict')
       for (const access of accesses) await access.recheckDelivery(deps.prisma)
     })
   } catch (error) {
@@ -210,7 +245,13 @@ export async function suggestCashReceiptCategory(deps: ReceiptSuggestionDeps, ac
   }
   // The model may have taken minutes: the person's right to save is checked again, and a
   // claim somebody else has since taken over is left to them.
-  await inBook(deps, accesses, tx => tx.financeCashReceiptSuggestion.updateMany({ where: claim.fence,
-    data: reading ? { state: reading.state, categoryId: reading.categoryId, reason: reading.reason,
-      readFacts: reading.read ?? Prisma.DbNull } : { state: 'failed' } }))
+  await inBook(deps, accesses, async tx => {
+    if (!stillCurrent(claim, await loadSubject(tx, deps, scope, receiptId))) {
+      await tx.financeCashReceiptSuggestion.deleteMany({ where: claim.fence })
+      return
+    }
+    await tx.financeCashReceiptSuggestion.updateMany({ where: claim.fence,
+      data: reading ? { state: reading.state, categoryId: reading.categoryId, reason: reading.reason,
+        readFacts: reading.read ?? Prisma.DbNull } : { state: 'failed' } })
+  })
 }

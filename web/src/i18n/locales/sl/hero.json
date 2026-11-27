@@ -63,9 +63,9 @@
       },
       "finance": {
         "label": "Finance",
-        "title": "Zaključite knjige brez neprespanih noči.",
-        "summary": "Zapadle račune terja vsak teden, v vašem tonu.",
-        "stages": ["Preverjanje ob ponedeljkih", "Najde zapadle", "Pripravi opomine", "Vi odobrite", "Denar priteče"]
+        "title": "Preglejte zapadle račune",
+        "summary": "Priložite izvoz iz Financ, da pregledate zapadle račune in pripravite osnutke opominov.",
+        "stages": ["Priložite izvoz", "Najde zapadle", "Pripravi opomine"]
       },
       "operations": {
         "label": "Poslovanje",

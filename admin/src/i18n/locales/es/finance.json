@@ -344,6 +344,8 @@
       "locked": "Este gasto pertenece a un periodo de tesorería cerrado. Vuelve a abrir el periodo para desvincular el recibo."
     },
     "receiptCategory": {
+      "suggest": "Sugerir categoría",
+      "readNotice": "El modelo de tu equipo lee el recibo. Un lector de documentos autorizado puede procesar primero los escaneos.",
       "title": "Categoría del gasto",
       "reading": "Leyendo el recibo…",
       "suggested": "Sugerencia: {{category}}",

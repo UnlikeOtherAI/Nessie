@@ -88,7 +88,6 @@
           "when": "Setiap Senin · 08:00",
           "chores": {
             "report": "Laporan mingguan ke #leadership",
-            "invoices": "Tagih faktur yang belum dibayar",
             "roadmap": "Perbarui dokumen roadmap"
           },
           "chip": "Selesai untuk minggu ke-38 · jalan lagi dalam 7 hari"

@@ -63,9 +63,9 @@
       },
       "finance": {
         "label": "Finanças",
-        "title": "Feche as contas sem noitadas.",
-        "summary": "Faturas em atraso cobradas todas as semanas, com o seu tom.",
-        "stages": ["Verificação de segunda", "Encontra atrasos", "Redige lembretes", "A sua aprovação", "O dinheiro entra"]
+        "title": "Reveja as faturas em atraso",
+        "summary": "Anexe um ficheiro exportado de Finanças para rever as faturas em atraso e preparar rascunhos de lembretes de pagamento.",
+        "stages": ["Anexe o ficheiro", "Encontra atrasos", "Redige lembretes"]
       },
       "operations": {
         "label": "Operações",

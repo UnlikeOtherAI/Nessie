@@ -48,7 +48,7 @@
       "An administrator can give people separate access to add and edit receipts, record expenses, or void receipts. When Finance offers to reopen a duplicate, it opens the receipt you uploaded.",
       "To itemize an unposted receipt, open <strong>Line items</strong> and choose <strong>Add receipt line</strong> or <strong>Edit lines</strong>. Check that the lines add up to the saved receipt amount before you record or link it. If the same file was already kept, choose <strong>Open kept receipt</strong> to open the original and check its details.",
       "Select the original file to preview or download it. If the printed unit price includes VAT, choose Including VAT and enter the printed price.",
-      "When you open an uncategorized receipt, Nessie reads it with your team’s AI model and suggests one of your expense categories. Check the suggestion against the original, then accept it or choose another category. The category is applied to the expense when you record or link it. Add expense categories first in <strong>Finance</strong> › <strong>Preferences</strong>. If the file cannot be read or no AI model is available, choose the category yourself."
+      "Choose <strong>Suggest category</strong> to ask your team’s model for an expense category. Check the suggestion against the original, then accept it or choose another category. The category is applied to the expense when you record or link it. Add expense categories first in <strong>Finance</strong> › <strong>Preferences</strong>. If the file cannot be read or no AI model is available, choose the category yourself."
     ]
   },
   "financeReceiptMatching": {

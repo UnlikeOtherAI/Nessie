@@ -60,6 +60,7 @@ import { resolveRunTeamId } from '../pa-tools/access.js'
 import { admitRunToolset, joinInOrder } from './run-setup-toolset.js'
 import { loadEmailReplyConfinement, emailReplyConfinementPrompt } from './email-trigger-reply-confinement.js'
 import { loadFormOfAddress } from './form-of-address.js'
+import { loadFinanceRoutingFacts } from './finance-routing.js'
 
 // Everything the agentic loop needs, assembled once: the agent's toolset, its
 // conversation window, recalled memories, any checkpoint left by an earlier
@@ -241,7 +242,9 @@ export const prepareRunExecution = async (
     return recalled
   }
   // The checkpoint and approval reads are pure, so they wait beside recall.
-  const [{ learnedContext, memories }, loadedCheckpoint, approvalInstruction, formOfAddress] = await joinInOrder(
+  const [
+    { learnedContext, memories }, loadedCheckpoint, approvalInstruction, formOfAddress, finance,
+  ] = await joinInOrder(
     recallAndMark(),
     // Admission or the canonical resumer already claimed this exact checkpoint
     // before setup could spend. Never repeat the conversation candidate claim:
@@ -269,6 +272,9 @@ export const prepareRunExecution = async (
     // What the person this run works for asked to be called, read once here.
     loadFormOfAddress(deps.prisma, {
       actorContext: payload.actorContext, organizationId: context.channel.organizationId,
+    }),
+    loadFinanceRoutingFacts(deps.prisma, {
+      actorContext: payload.actorContext, agentId: context.agent.id, toolIds: resolvedToolIds,
     }),
   )
   // Recall already fitted both halves to the memory budget (`retrieveRunRecall`).
@@ -355,6 +361,7 @@ export const prepareRunExecution = async (
       executorReach: admission.executorReach,
       replyPlan: buildOneOnOnePlanBlock(context.oneOnOnePlan),
       deepCrm: input.isHandoffTurn ? null : deepCrmRoutingFacts(mcpToolset, resolvedToolIds),
+      finance: input.isHandoffTurn ? null : finance,
       routing: {
         hasDelegate: resolvedToolIds.has('delegate'),
         researchTools: mcpToolset.managedResearchToolNames,

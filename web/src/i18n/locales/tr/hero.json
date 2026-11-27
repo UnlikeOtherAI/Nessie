@@ -63,9 +63,9 @@
       },
       "finance": {
         "label": "Finans",
-        "title": "Defterleri uykusuz geceler olmadan kapatın.",
-        "summary": "Vadesi geçen faturalar her hafta, sizin üslubunuzla takip edilir.",
-        "stages": ["Pazartesi kontrolü", "Gecikenleri bulur", "Hatırlatmaları taslaklar", "Siz onaylarsınız", "Para gelir"]
+        "title": "Vadesi geçmiş faturaları inceleyin",
+        "summary": "Vadesi geçmiş faturaları incelemek ve ödeme hatırlatmaları hazırlamak için Finans'tan dışa aktardığınız dosyayı ekleyin.",
+        "stages": ["Dışa aktarılan dosyayı ekleyin", "Gecikenleri bulur", "Hatırlatmaları taslaklar"]
       },
       "operations": {
         "label": "Operasyon",

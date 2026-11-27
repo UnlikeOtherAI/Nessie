@@ -88,7 +88,6 @@
           "when": "Her pazartesi · 08:00",
           "chores": {
             "report": "#yönetim kanalına haftalık rapor",
-            "invoices": "Ödenmemiş faturaları takip et",
             "roadmap": "Yol haritası belgesini güncelle"
           },
           "chip": "38. hafta tamam · sonraki çalışma 7 gün sonra"

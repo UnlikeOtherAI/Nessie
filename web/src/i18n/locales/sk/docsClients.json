@@ -48,7 +48,7 @@
       "Správca môže samostatne udeliť oprávnenia na pridávanie a úpravu dokladov, zaúčtovanie výdavkov a stornovanie dokladov. Ak Financie ponúknu opätovné otvorenie duplikátu, otvorí sa doklad, ktorý ste nahrali vy.",
       "Ak chcete rozpísať položky nezaúčtovaného dokladu, otvorte <strong>Položky</strong> a zvoľte <strong>Pridať riadok dokladu</strong> alebo <strong>Upraviť riadky</strong>. Pred zaznamenaním alebo prepojením skontrolujte, že riadky dávajú dokopy uloženú sumu dokladu. Ak bol rovnaký súbor už uložený, zvoľte <strong>Otvoriť uložený doklad</strong>, aby ste otvorili originál a skontrolovali jeho údaje.",
       "Vyberte pôvodný súbor, ak si ho chcete zobraziť alebo stiahnuť. Ak jednotková cena na doklade zahŕňa DPH, vyberte možnosť s DPH a zadajte uvedenú cenu.",
-      "Keď otvoríte doklad bez kategórie, Nessie ho prečíta pomocou modelu AI vášho tímu a navrhne jednu z vašich kategórií výdavkov. Návrh porovnajte s originálom a potom ho prijmite alebo vyberte inú kategóriu. Kategória sa použije na výdavok, keď ho zaúčtujete alebo prepojíte. Kategórie výdavkov najprv pridajte v ponuke <strong>Financie</strong> › <strong>Predvoľby</strong>. Ak súbor nemožno prečítať alebo nie je dostupný žiadny model AI, vyberte kategóriu sami."
+      "Výberom možnosti <strong>Navrhnúť kategóriu</strong> požiadajte model svojho tímu o návrh kategórie výdavkov. Návrh porovnajte s originálom a potom ho prijmite alebo vyberte inú kategóriu. Kategória sa použije na výdavok, keď ho zaúčtujete alebo prepojíte. Kategórie výdavkov najprv pridajte v ponuke <strong>Financie</strong> › <strong>Predvoľby</strong>. Ak súbor nemožno prečítať alebo nie je dostupný žiadny model AI, vyberte kategóriu sami."
     ]
   },
   "financeReceiptMatching": {
