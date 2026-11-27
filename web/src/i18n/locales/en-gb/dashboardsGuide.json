@@ -69,7 +69,6 @@
     "after": [
       "The arrangement saves at the end of every drag or resize: the line under the title says <strong>Saving…</strong>, then <strong>Saved</strong>. <strong>Done</strong> only leaves editing, so there is nothing to save or discard. If someone else changed the dashboard while you were arranging it, the line says <strong>Updated by someone else just now</strong> and the dashboard reloads with their change.",
       "A dashboard keeps a separate arrangement for wide, medium and phone-width screens. You arrange the one you are looking at.",
-      "<strong>History</strong> opens <strong>Versions</strong>, the list of changes to the dashboard: when each was made, what changed, and whether an agent made it. One sitting of rearranging counts as one version. The list is a record; it has no control for going back to an earlier version.",
       "A dashboard opened beside a conversation is arranged the same way, with <strong>Edit layout</strong> and <strong>Done</strong>."
     ]
   },
@@ -141,8 +140,7 @@
       "A dashboard belongs to one project. The project's members, and organisation owners and admins, can open it and its conversation. Nobody in another team sees it.",
       "Changing a dashboard is for the person who created it and for organisation owners and admins.",
       "When a project is archived, its dashboards can still be read, but nobody can edit them and they keep the data they had until the project is restored.",
-      "A dashboard is built from the eight kinds of widget only. It cannot run custom code, load another website inside it, or take its own colours and styling; colours come from Nessie's own set.",
-      "To delete a dashboard, choose <strong>Edit</strong>, then <strong>Delete dashboard</strong>, and confirm. This permanently deletes the dashboard, its shared conversation and its scheduled updates. The button is there only for people who are allowed to delete it."
+      "A dashboard is built from the eight kinds of widget only. It cannot run custom code, load another website inside it, or take its own colours and styling; colours come from Nessie's own set."
     ]
   },
   "figures": {
@@ -154,5 +152,25 @@
       "alt": "The same Reliability dashboard on a phone, in one column: the note, then the number cards for error events and crashes, each with its trend line, and for open issues and releases with errors.",
       "caption": "On a phone, the widgets stack in one column."
     }
+  },
+  "versions": {
+    "title": "Check what changed on a dashboard",
+    "steps": [
+      "Open the dashboard and choose <strong>History</strong>.",
+      "In <strong>Versions</strong>, check when the dashboard changed, what changed and whether an agent made the change."
+    ],
+    "after": [
+      "One session of moving or resizing widgets appears as one version. To change the layout again, use <strong>Edit</strong>."
+    ]
+  },
+  "deleteDashboard": {
+    "title": "Delete a dashboard",
+    "steps": [
+      "Open the dashboard and choose <strong>Edit</strong>.",
+      "Choose <strong>Delete dashboard</strong> and confirm."
+    ],
+    "after": [
+      "Only people with permission to delete the dashboard see this action. Deleting it permanently removes the dashboard, its shared conversation and its scheduled updates."
+    ]
   }
 }
