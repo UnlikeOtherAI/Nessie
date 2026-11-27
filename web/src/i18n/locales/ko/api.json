@@ -1,8 +1,8 @@
 {
   "what": {
     "heading": "API란 무엇인가",
-    "oneApi": "Nessie에는 HTTP API가 하나 있습니다. 관리자 웹 앱, macOS와 iOS 클라이언트, Nessie Computer는 모두 이 API의 일반 클라이언트이며, 할 수 있는 모든 작업은 다른 경로로 접근할 수 없습니다. Fastify 서버 위에서 동작하는 JSON API이며, GraphQL이 아닙니다. 별도의 “공개” 부분집합도 없습니다. 여러분의 스크립트가 호출하는 API가 곧 제품이 호출하는 API입니다.",
-    "versioning": "경로에 버전 세그먼트가 없습니다. 모든 경로는 <code>/api</code> 아래에 있으며, 예외로 인바운드 MCP 엔드포인트 <code>POST /mcp</code>와 몇 개의 <code>/.well-known/</code> 검색 문서가 있습니다. 호환성은 필드를 추가하기만 하는 방식으로 관리되므로, 인식하지 못하는 항목을 무시하는 클라이언트는 계속 동작합니다."
+    "oneApi": "Nessie HTTP API는 JSON을 반환합니다. 사람으로 로그인하는 통합에 사용할 경로와 요청 형식은 여기 설명된 내용을 따르세요.",
+    "versioning": "여기에 설명된 HTTP 경로는 버전 세그먼트 없이 <code>/api</code>를 사용합니다. 원격 MCP 클라이언트는 <code>POST /mcp</code>와 해당 검색 문서를 사용합니다."
   },
   "baseUrl": {
     "heading": "기본 URL",
@@ -12,11 +12,11 @@
   "auth": {
     "heading": "인증",
     "intro": "의도적으로 공개된 소수의 경로를 제외한 모든 요청에는 표준 헤더에 액세스 토큰이 담겨 있습니다.",
-    "token": "토큰은 API가 발급하는 서명된 JWT입니다. 수명이 짧아서 기본값은 30분입니다(<code>NESSIE_AUTH_TOKEN_TTL</code>). 일반 호출자가 제시하는 자격 증명은 이것뿐입니다. <strong>Nessie에는 장기간 유효한 개인 API 키가 없습니다.</strong> 스크립트가 API를 호출하려면 사람의 브라우저와 같은 방식으로 로그인하고, 진행하면서 토큰을 갱신합니다.",
+    "token": "API는 로그인 후 수명이 짧은 세션 토큰을 발급합니다. 해당 토큰을 bearer 자격 증명으로 사용하고 필요할 때 세션을 갱신하세요. Nessie의 <strong>액세스 키</strong>는 도구와 통합을 위한 비밀을 저장합니다. HTTP API 액세스에는 아래 로그인 흐름을 사용하세요.",
     "getting": {
       "heading": "토큰 받기",
       "session": "<code>POST /api/auth/session</code>은 세션을 만듭니다. 액세스 토큰과 호출자의 신원을 응답으로 돌려주며, 갱신 토큰은 별도의 HTTP 전용 쿠키로 설정합니다.",
-      "modes": "본인임을 어떻게 증명하는지는 인스턴스가 어떻게 배포되었는지에 따라 다릅니다. <code>local</code> 모드로 실행되는 인스턴스는 이메일과 비밀번호를 받습니다. <code>hosted</code> 또는 <code>selfHosted</code> 인스턴스에서는 비밀번호 로그인이 <code>403 PASSWORD_AUTH_DISABLED</code>로 완전히 거부되며, 유일한 로그인 경로는 설정된 신원 공급자입니다. 따라서 계정이 그 옆에 더 약한 두 번째 신원 경로를 만들 수 없습니다."
+      "modes": "호스팅 및 엔터프라이즈 배포에서는 구성된 ID 공급자를 사용하세요. 로컬 모드는 외부 ID 연결이 없는 조직의 로컬 계정에 대해서만 이메일과 비밀번호를 허용합니다."
     },
     "sso": {
       "heading": "신원 공급자로 로그인하기",
@@ -27,7 +27,7 @@
     },
     "renewing": {
       "heading": "세션 갱신하기",
-      "cookie": "갱신 토큰은 응답 본문에 절대 담기지 않습니다. <code>nessie_refresh</code>라는 이름의 HTTP 전용 쿠키로 설정되며, 범위는 <code>/api/auth</code> 경로이고, 기본 수명은 30일입니다(<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). 그 쿠키와 함께 <code>POST /api/auth/refresh</code>를 호출하면 쿠키가 소비되고, 새 액세스 토큰이 발급되며, 새 쿠키가 그 자리에 설정됩니다. 토큰은 교체되므로, 탈취된 토큰은 실제 클라이언트가 다음에 갱신할 때까지만 유효합니다.",
+      "cookie": "갱신 토큰은 <code>/api/auth</code> 아래의 HTTP 전용 <code>nessie_refresh</code> 쿠키로 설정됩니다. 성공한 <code>POST /api/auth/refresh</code>는 쿠키를 사용하고 새 액세스 토큰과 쿠키를 발급합니다. 다음 갱신에는 가장 최근 쿠키를 사용하세요.",
       "slots": "여러 계정에 로그인한 브라우저는 로그인마다 이런 쿠키를 하나씩 보관하며, 이름은 <slotCookie/>입니다. 요청이 어느 쿠키에 해당하는지는 <code>x-nessie-account-slot</code> 헤더로 지정합니다. 이 헤더를 보내지 않는 클라이언트는 <code>nessie_refresh</code>를 사용하는 것으로 간주되며, 명령줄 클라이언트에는 이것만으로 충분합니다.",
       "cookieJar": "따라서 명령줄 클라이언트에는 쿠키 저장소가 필요합니다. <code>curl</code>을 사용한다면 로그인 호출에 <code>--cookie-jar</code>를, 갱신 호출에 <code>--cookie</code>를 사용합니다. 아래의 예시를 참고하세요."
     },
@@ -39,6 +39,23 @@
       "heading": "세션 토큰이 아닌 자격 증명",
       "body": "다른 베어러 자격 증명이 두 가지 있으며, 둘 다 범용 키는 아닙니다. 음성 기기 자격 증명은 음성 통화 경로에서만 허용됩니다. 에이전트 접근 자격 증명은 MCP 엔드포인트에서만 허용됩니다. 이 둘을 다른 곳에 제시하면 약한 세션으로 다시 시도되지 않고, 자격 증명 이름을 밝히며 <code>403</code>으로 거부됩니다. 에이전트 자격 증명이 발급되는 방식은 <mcp>MCP 및 연결된 도구</mcp>를 참고하세요."
     }
+  },
+  "firstRequest": {
+    "title": "API 연결 확인",
+    "text": [
+      "토큰을 보내기 전에 공개 상태 엔드포인트를 호출해 API 호스트를 확인하세요. 엔터프라이즈 호스팅에서는 배포의 API 호스트로 바꾸세요."
+    ],
+    "after": [
+      "로그인한 후 세션 bearer 토큰과 함께 <code>GET /api/auth/me</code>를 호출하고 팀 데이터를 읽거나 쓰기 전에 반환된 ID와 팀을 확인하세요. bearer 토큰과 갱신 쿠키는 클라이언트의 비공개 저장소에 보관하세요. MCP를 사용하는 AI 앱이라면 <mcp>MCP 및 연결된 도구</mcp>를 따르세요."
+    ]
+  },
+  "recovery": {
+    "title": "API 액세스 복구",
+    "items": [
+      "요청에서 <code>TOKEN_EXPIRED</code> 또는 <code>REFRESH_REAUTH_REQUIRED</code>가 반환되면 현재 갱신 쿠키로 한 번 갱신해 보세요. 새 쿠키를 저장하고 새 액세스 토큰을 사용하세요.",
+      "갱신에서 로그인을 요청하거나 세션이 취소되었다면 로그인을 다시 시작하세요. 팀 액세스가 제거되었다면 팀 관리자에게 멤버십을 확인해 달라고 요청하세요.",
+      "<code>429 RATE_LIMITED</code>가 반환되면 <code>Retry-After</code>의 시간만큼 기다리세요. 메시지 제출을 재시도할 때는 원래 <code>Idempotency-Key</code>를 재사용해 중복 게시를 피하세요."
+    ]
   },
   "envelope": {
     "heading": "응답 봉투",
@@ -87,7 +104,7 @@
   },
   "families": {
     "heading": "리소스 계열",
-    "intro": "엔드포인트는 천 개가 넘어서 모두 나열하기에는 너무 많습니다. 계열별로 묶여 있으며, 계열의 접두사를 알면 개별 경로를 예측할 수 있습니다. 접두사 자체는 컬렉션이고, 그 아래에 개별 기록이 있으며, 이름이 붙은 작업은 <code>POST</code> 하위 경로로 제공됩니다.",
+    "intro": "이 접두사는 관련 경로를 그룹화합니다. 호출하는 특정 경로에는 문서화된 계약을 사용하세요.",
     "columns": {
       "family": "계열",
       "prefix": "접두사",

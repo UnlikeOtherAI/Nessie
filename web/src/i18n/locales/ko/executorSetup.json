@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computer는 여러분이 관리하는 컴퓨터를 Nessie에 연결합니다. 그 컴퓨터가 사용해야 할 파일과 프로그램이 있는 OS 계정 아래에 설치하세요.",
+  "intro": "작업을 수행할 컴퓨터에 Nessie Computer를 설치하고 사용하려는 폴더와 프로그램을 소유한 계정으로 설치하세요. Nessie 팀에 연결됩니다. Nessie 플랫폼 자체를 호스팅하는 것은 별도의 엔터프라이즈 설정입니다.",
   "downloads": "다운로드",
   "guide": "Nessie Computer 설치",
   "macos": {
@@ -9,19 +9,53 @@
   },
   "windows": {
     "heading": "Windows용 Nessie Computer",
-    "body": "Windows 10 22H2 이상, x64가 필요합니다. MSI를 열고 설치를 승인한 다음 시작 메뉴에서 Nessie Computer를 실행하세요. 아이콘은 알림 영역의 숨겨진 아이콘에 있을 수 있습니다."
+    "body": "Windows 10 22H2 이상, x64가 필요합니다. MSI를 열고 승인하기 전에 게시자가 UnlikeOtherAI s.r.o.인지 확인하세요. 시작 메뉴에서 Nessie Computer를 여세요. 아이콘이 알림 영역의 숨겨진 아이콘 아래에 있을 수 있습니다."
   },
-  "linux": "릴리스 페이지에서 적절한 Linux 패키지를 다운로드한 다음 저장한 폴더에서 명령을 실행하세요.",
+  "linux": "x64 패키지를 다운로드하고 저장한 폴더에서 명령을 실행하세요. Linux 설정은 명령줄을 사용합니다.",
   "debianHeading": "Debian과 Ubuntu",
   "fedoraHeading": "Fedora",
-  "linuxServices": "Linux 백그라운드 서비스에는 systemd가 필요합니다. 패키지에는 런타임이 포함되며, APT 또는 DNF가 Git과 tmux를 종속 항목으로 함께 설치합니다.",
+  "linuxServices": "Fedora에서는 x64 RPM을 사용하세요. Linux 백그라운드 서비스에는 systemd가 필요합니다. 패키지에 런타임이 포함되며 APT 또는 DNF가 Git과 tmux를 설치합니다.",
   "cli": "설치 후 새 터미널을 열어 명령을 확인하세요.",
   "pair": {
     "heading": "팀 연결하기",
-    "intro": "앱에 표시된 코드를 사용해 컴퓨터를 Nessie의 원하는 팀에 추가하세요. 에이전트가 작업하기 전에 접근 권한을 검토하세요. 사용자 지정 주소를 사용하는 기업 서버의 경우 관리 › 컴퓨터에 표시된 주소를 복사하세요.",
-    "permissions": "새로 연결된 팀은 UnlikeOtherAI, Claude Code, Codex, T3 Code 앱을 실행할 수 있습니다. 다른 프로그램은 컴퓨터에서 먼저 여러분에게 묻고, 여러분은 여기서 한 번 허용, 항상 허용, 허용 안 함 중 하나로 답합니다. 컴퓨터에 설치된 모든 로컬 앱은 여러분이 끄지 않는 한 사용할 수 있습니다. 폴더, 프로그램, 웹사이트, 로컬 앱은 이 컴퓨터의 접근 메뉴에서만 설정되며, Nessie는 이를 바꿀 수 없습니다. 팀의 어떤 사람과 에이전트가 이 컴퓨터를 사용할 수 있는지는 Nessie가 정합니다. 변경 사항은 재시작하지 않아도 즉시 적용됩니다.",
+    "intro": "Nessie에 로그인하고 연결할 팀을 선택하세요. 조직에서 Nessie를 호스팅한다면 서버 주소에 대해 <strong>관리자</strong> › <strong>컴퓨터</strong> › <strong>컴퓨터 추가</strong>를 여세요.",
+    "permissions": "Nessie Computer에서 팀을 선택하고 <strong>액세스</strong>를 여세요. 에이전트에 필요한 폴더를 <strong>폴더</strong> 아래에 추가하세요. <strong>프로그램</strong>에서 <strong>이 프로그램만</strong>을 사용해 계정으로 실행할 프로그램을 제한하세요. 해당 팀의 <strong>웹사이트</strong>와 <strong>로컬 앱</strong>도 검토하세요. 명령줄에서는 아래 액세스 명령을 사용하세요. Nessie에서는 컴퓨터의 <strong>사람</strong> 및 <strong>에이전트</strong> 탭으로 사용할 수 있는 사람을 결정하세요.",
     "next": "다음으로 작업을 주세요. <development>개발</development>에서는 에이전트가 컴퓨터를 사용하게 하고, 티켓을 보내고, 코딩 세션에 답하는 방법을 보여 줍니다. Codex, Claude Code 또는 여기서 호스팅하는 모델로 에이전트를 실행하려면 <localModels>내 컴퓨터의 AI 모델</localModels>을 참고하세요.",
-    "recovery": "같은 팀을 다시 추가해도 기존 연결과 권한은 유지됩니다. 연결이 복구되면 취소가 자동으로 완료됩니다. Windows에서는 npm으로 설치한 Claude Code와 Codex가 자동으로 감지됩니다."
+    "steps": [
+      "Mac 또는 Windows에서 Nessie Computer를 열고 <strong>다른 팀 추가</strong>를 선택하세요. 8자리 코드를 복사하세요. 조직 자체 서버라면 먼저 <strong>내 Nessie 서버</strong>를 선택하고 주소를 입력하세요. Linux에서는 아래 명령을 실행하세요.",
+      "Nessie에서 <strong>관리자</strong> › <strong>컴퓨터</strong>로 이동해 <strong>컴퓨터 추가</strong>를 선택하거나 페어링 대화 상자에서 <strong>완료를 위해 Nessie 열기</strong>를 선택하세요.",
+      "코드를 입력하고 <strong>계속</strong>을 선택하세요. 컴퓨터 이름과 선택한 팀을 확인한 다음 <strong>연결</strong>을 선택하세요. 코드는 한 번 사용할 수 있고 10분 후 만료됩니다. 만료되면 Nessie Computer에서 <strong>새 코드 받기</strong>를 선택하세요.",
+      "Nessie가 연결을 테스트하는 동안 Nessie Computer를 열어 두고 컴퓨터가 깨어 있도록 하세요. <strong>컴퓨터 연결됨</strong>이 표시되면 표시된 폴더와 프로그램을 검토하세요."
+    ],
+    "desktop": "Windows 또는 Linux의 Nessie Desktop에서 설치 탭에 <strong>이 컴퓨터 연결</strong>이 표시되면 이를 선택해 사용 중인 컴퓨터를 연결하세요."
   },
-  "startupHeading": "시작, 상태, 업데이트"
+  "startupHeading": "시작, 상태, 업데이트",
+  "reconnect": {
+    "title": "컴퓨터를 다시 온라인으로 전환",
+    "text": [
+      "Nessie에서 <computers>컴퓨터</computers>를 열고 머신을 선택하세요. 상태와 마지막으로 확인된 시간을 확인하세요."
+    ],
+    "terms": [
+      {
+        "term": "오프라인",
+        "meaning": "컴퓨터를 깨우고 네트워크 연결을 확인한 다음 Nessie Computer를 여세요. 영향을 받은 팀을 선택하세요. <strong>일시중지됨</strong>이라고 표시되면 <strong>재개</strong>를 선택하세요. Nessie Computer에서 <strong>다시 연결</strong>을 요청하면 해당 안내를 따르세요. Linux에서는 <code>nessie-computer status</code>를 사용하세요."
+      },
+      {
+        "term": "꺼짐",
+        "meaning": "Nessie에서 <strong>끄기 또는 제거</strong>를 열고 <strong>켜기</strong>를 선택하세요. 컴퓨터가 로컬에서 일시중지되었다면 머신에서 재개하세요."
+      },
+      {
+        "term": "연결 해제됨",
+        "meaning": "머신을 다시 페어링하세요. 이전 연결과 권한은 재개할 수 없습니다."
+      },
+      {
+        "term": "문제",
+        "meaning": "영향을 받은 머신에서 Nessie Computer를 열고 해당 팀의 메시지를 읽으세요. 로컬 설정 변경에 실패했다면 요청될 때 <strong>다시 시도</strong>를 사용하세요."
+      }
+    ],
+    "after": [
+      "이미 연결된 팀을 추가하면 Nessie Computer가 기존 연결을 열고 권한을 유지합니다. 오프라인에서 페어링을 취소하면 대화 상자를 닫을 수 있습니다. 연결이 돌아오면 취소가 완료됩니다."
+    ]
+  },
+  "startup": "Mac과 Windows에서는 로그인할 때 시작하려면 <strong>설정</strong> › <strong>로그인 시 Nessie Computer 열기</strong>를 사용하세요. <strong>중지되면 팀 다시 시작</strong>은 중단된 연결을 다시 시작합니다. 일시중지한 팀은 재개할 때까지 일시중지된 상태로 유지됩니다."
 }
