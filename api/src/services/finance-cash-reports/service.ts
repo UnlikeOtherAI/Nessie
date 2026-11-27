@@ -61,7 +61,8 @@ export async function readCashReport(db: PrismaClient, actor: AuthorizedActionCo
 export async function freezeCashReport(db: PrismaClient, actor: AuthorizedActionContext, key: string,
   period: FinanceReportPeriod, readPayables?: ReadCashReportPayables) {
   const view = await prepareFinanceNativeAccess(db, actor, { resourceType: 'finance_cash', action: 'view' })
-  const create = await prepareFinanceNativeAccess(db, actor, { resourceType: 'finance_cash', action: 'create' })
+  const create = await prepareFinanceNativeAccess(db, actor, { resourceType: 'finance_cash', action: 'create' },
+    undefined, { pairedPreparation: true })
   const { organizationId, teamId, sponsorUserId: actorId } = create
   const scope = { organizationId, teamId }
   const periodKey = cashReportPeriodKey(period)

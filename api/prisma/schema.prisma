@@ -14341,6 +14341,14 @@ enum AgentAccessScope {
   /// one explicit selection per team (`AgentAccessCredentialMailbox`). Never
   /// granted unless the person ticks it (docs/plans/2026-11-23-mailbox-mcp.md).
   mail_read
+  /// Read the selected team's Finance as the person's own Finance permissions
+  /// allow. Never granted unless the person ticks it
+  /// (docs/standards/paired-agents.md, "Finance").
+  finance_read
+  /// Prepare Finance records the person can see and undo. Recording money,
+  /// signing off, issuing and sending stay with the person. Never granted
+  /// unless the person ticks it.
+  finance_write
 }
 
 /// Which live mail reader a program's mailbox selection names.

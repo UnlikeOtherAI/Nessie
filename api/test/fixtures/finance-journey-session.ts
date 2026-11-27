@@ -12,8 +12,8 @@ import type { createFinanceClientFixture } from '../finance-clients-fixture.js'
 type Fixture = Awaited<ReturnType<typeof createFinanceClientFixture>>
 export const journeyLifetime = 2 * 60 * 60
 
-/** Admit all Finance requests through the normal bearer, session registry and signed UOA decision. */
-export const installJourneySession = async (app: FastifyInstance, f: Fixture, allowedCorsOrigins: Set<string>) => {
+/** A real signed person session for the fixture's superuser, admitted the way a browser's would be. */
+export const issueJourneySession = async (f: Fixture) => {
   const secret = randomBytes(32).toString('hex')
   const user = await f.prisma.user.findUniqueOrThrow({ where: { id: f.state.actor.actor.actorId } })
   const identity = f.human.identity
@@ -31,6 +31,12 @@ export const installJourneySession = async (app: FastifyInstance, f: Fixture, al
   const authenticate = createRequestAdmission({ authSecret: secret, prisma: f.prisma,
     getAuthorizationToken, isSessionRevokedById: id => isAuthSessionRevoked(f.prisma, id),
     humanAuthority: f.human.admission })
+  return { secret, session, authenticate }
+}
+
+/** Admit all Finance requests through the normal bearer, session registry and signed UOA decision. */
+export const installJourneySession = async (app: FastifyInstance, f: Fixture, allowedCorsOrigins: Set<string>) => {
+  const { secret, session, authenticate } = await issueJourneySession(f)
 
   const fixtureHost = '127.0.0.1:' + process.env.NESSIE_API_PORT
   const canStart = (request: FastifyRequest) => request.ip === '127.0.0.1'
