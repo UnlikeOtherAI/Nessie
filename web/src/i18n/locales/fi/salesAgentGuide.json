@@ -61,7 +61,7 @@
       "Lyhyt dokumentti, joka kertoo, mitä myyt ja mitä saat väittää: tuotteet, mitä ne tekevät ja mitä ei pidä luvata. Agentin viestien ei pidä sanoa mitään, mitä siinä ei ole.",
       "Tiimin CRM. Katso <crm>Kontaktit ja CRM</crm>.",
       "Sähköpostikanava tai puhelinnumero Clientsissa, josta viestit lähtisivät. Katso <channels>Asiakaskanavat</channels>.",
-      "Organisaation omistaja tai ylläpitäjä, jolle annat oikeudet, joita vain he voivat myöntää."
+      "Joku, joka voi luoda agentteja valittuun tiimiin, kanavavastaava agentin lisäämiseksi ja omistaja tai järjestelmänvalvoja kaikille rajoitetuille työkaluille."
     ]
   },
   "hire": {
@@ -71,11 +71,11 @@
     ],
     "steps": [
       "Avaa <strong>Ylläpito</strong> › <strong>Agent Store</strong> ja paina kohdassa <strong>Nessien tarjoama</strong> <strong>Myyntijohtaja</strong>-kortissa <strong>Palkkaa</strong>.",
-      "Käy sen sivulla läpi <strong>Aloittaminen</strong>: lisää se projektin keskusteluun, anna sille rooli Clients-kanavalla, anna sen tehdä tutkimusta ja anna sen lukea asiakastietueita. Jokainen rivi avaa paikan, jossa se asetetaan.",
+      "Käy sen sivulla läpi <strong>Aloitusopas</strong>. Lisää se projektin keskusteluun, anna sille rooli asiakaskanavalla ja salli tutkimus ja pääsy asiakastietoihin. Joillakin riveillä on kytkin. Muut avaavat tarvittavat asetukset tai sanovat kuka voi auttaa.",
       "Anna sille sitten lista Docsissa ja tehtävä, kuten alla olevissa vaiheissa."
     ],
     "after": [
-      "Kunnes Nessie on julkaissut myyntimenetelmän, kortti sanoo, ettei Myyntijohtaja ole vielä saatavilla, eikä sitä voi palkata. Lisää palkkaamisesta ja jokaisesta rivistä: <hire>Palkkaa agentti, jonka Nessie tarjoaa</hire>."
+      "Jos kortissa lukee, että myyntijohtaja ei ole tavoitettavissa, luo jaettu agentti seuraavan osion avulla. Katso <hire>Nessien tarjoaman agentin palkkaaminen</hire> saadaksesi tietoja palkkausvaatimuksista."
     ]
   },
   "create": {
@@ -166,12 +166,22 @@
     ],
     "after": [
       "Sanat väärin? <strong>Lähetä takaisin agentille…</strong> muistiinpanon kera. Agentti lukee sen työkalulla <strong>Read The Outbox</strong> ja palauttaa uudelleenkirjoituksen, joka on merkitty <strong>Uudelleenkirjoitettu</strong>.",
-      "Todisteet väärin, kuten väärä rivi tai väärä yritys? Uudelleenkirjoitus muuttaa vain aiheen, tekstin ja perustelun, ei todisteita. Paina <strong>Ohita</strong>, kerro agentille, mikä oli väärin, ja pyydä sitä valmistelemaan korvaava pyyntö uutena pyyntönä ja kertomaan perustelussaan, mitä viestiä se korvaa. Vanha pyyntö pitää jo kyseistä osoitetta eikä hyväksy sitä kahdesti. Ohitettu viesti jää kohtaan <strong>Ohitetut</strong>; se on sivuun asetettu, ei poistettu."
+      "Todisteet väärin, kuten väärä rivi tai väärä yritys? Uudelleenkirjoitus muuttaa aiheen, tekstin ja syyn. Jos haluat korvata todisteet, paina <strong>Ohita</strong> ja pyydä edustajaa korvaamaan uusi pyyntö. Pyydä sitä nimeämään vanha viesti syyn mukaan. Vanhassa pyynnössä on jo kyseinen osoite, ja vanha luonnos pysyy kohdassa <strong>Ohitettu</strong>.",
+      "Kun asiakas vastaa, avaa hänen keskustelunsa <strong>Asiakkaat</strong> -kohdassa <followUp>valmistaaksesi seurantasi Lähtevät-kansiossa</followUp>."
     ],
     "figure": {
       "alt": "Lähtevät: valmistellut sähköpostit tarkistettavana vasemmalla, ja yksi avattuna oikealla, jossa ensin sähköposti, sitten miksi agentti valitsi kyseisen henkilön, mitä se löysi ja sen todisteet.",
       "caption": "Jokainen valmisteltu viesti näyttää agentin perustelut ja todisteet. Ohita, Lähetä takaisin agentille…, Ajasta… ja Lähetä sähköposti ovat kaikki henkilön päätettävissä."
     }
+  },
+  "recovery": {
+    "title": "Kun agentti ei voi lopettaa",
+    "items": [
+      "Jos edustaja ei voi avata laskentataulukkoa, tarkista, että valitsit oikean tiimin ja jaoit sen kansion kohdassa <strong>Agentit, joilla on käyttöoikeus</strong>. Avaa edustajan sivulla <strong>Lisäasetukset</strong> → <strong>Käyttöoikeus</strong> ja tarkista, että <strong>Tietopohja</strong> ja <strong>Laskentataulukot</strong> ovat käytössä. Yritä sitten yhtä riviä uudelleen.",
+      "Jos <strong>Aloitusopas</strong> sanoo, että kanavan rooli on uusittava, pyydä kanavan johtajaa uusimaan se. Jos agentti voi lukea asiakastietueita, mutta ei voi tallentaa löydöstään, tarkista CRM-työkalut tietueiden luomiseen ja päivittämiseen sekä pyytävän henkilön käyttöoikeudet.",
+      "Jos sähköposti on valmis, mutta <strong>Lähetä sähköposti</strong> ei ole käytettävissä, pyydä jotakuta, joka voi vastata kanavalla, tarkistamaan se. Jos kyseessä on <strong>Vain luku</strong> -sähköpostikanava, aktivoi lähetys ennen kuin yrität uudelleen.",
+      "Tarkista osittaisen ajon jälkeen tallennetut CRM-tietueet ja Lähtevät-kansio ennen uudelleenkäynnistystä. Kerro agentille, mitkä rivit ovat vielä avoinna, ja käytä uudelleen alkuperäistä pyyntöä näille riveille, jos se on edelleen käytettävissä."
+    ]
   },
   "learn": {
     "title": "Korjaa kerran ja säilytä opetus",
@@ -239,7 +249,6 @@
     "title": "Hyvä tietää",
     "items": [
       "Valmistelu ei lähetä mitään. Kaikki tiimissä voivat lukea Lähtevät, mutta vain henkilö, joka voi vastata kyseisellä kanavalla, voi lähettää sen viestit.",
-      "<strong>Tarkista käyttöoikeudet</strong> agentin <strong>Käyttöoikeudet</strong>-välilehdellä kertoo selkeästi sanoin, mihin se yltää ja miksi.",
       "Agentin tutkimus toimii sen mallilla ja käyttää tiimisi krediittejä, ellei sen malli toimi tietokoneella, joka on sinun: katso <localModels>Tekoälymallit omilla tietokoneillasi</localModels>.",
       "Lähtevien viestit ovat yhtä henkilöä varten kerrallaan. Lähettääksesi saman viestin koko listalle käytä tavoitteluerää: katso <outreach>Tavoittelu ja Lähtevät</outreach>.",
       "Agentti lukee kanaviensa Lähtevät jokaisessa listassa, myös mitä lähetettiin, saapuiko se perille ja kirjoittiko asiakas takaisin. Sen ajastettu työ voi lukea myös Clientsia, joten viikoittainen tarkistus ei vaadi ketään paikalle. Asiakastietueet luetaan ajastetussa työssä sinä henkilönä, joka teki aikataulun.",

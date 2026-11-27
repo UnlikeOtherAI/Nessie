@@ -3,7 +3,7 @@
     "title": "Mihin se on tarkoitettu",
     "text": [
       "Kaksi tapaa kirjoittaa monille asiakkaille, ilman että kukaan kirjoittaa samaa viestiä neljäkymmentä kertaa. <strong>Tavoitteluerä</strong> on yksi lyhyt viesti kaikille kontaktilistalla, yhdellä tekstiviesti- tai sähköpostikanavalla, tarkistettuna ja lähetettynä kerran. <strong>Lähtevät</strong> pitää sisällään viestit, jotka agentti kirjoitti kullekin henkilölle erikseen, kuten esittelyn jokaiselle löytämälleen kahvilalle, ja tarkistat ne yksi kerrallaan.",
-      "Mitään ei lähde ennen kuin henkilö painaa Lähetä tai ajastaa sen. Koko listalle suunnitellun sähköpostin tekemiseen käytä sen sijaan <newsletters>uutiskirjettä</newsletters>."
+      "Henkilö tarkistaa ja lähettää tai ajoittaa jokaisen erän tai Lähtevät-viestin Asiakassovelluksessa. Jos haluat suunnitella sähköpostin koko luetteloon, käytä <newsletters>uutiskirjettä</newsletters>."
     ]
   },
   "where": {
@@ -19,9 +19,10 @@
   "before": {
     "title": "Ennen kuin aloitat",
     "items": [
-      "Tekstiviesti- tai sähköpostikanava, joka on yhdistetty Clientsiin, ja lupa vastata siellä. Katso <channels>Asiakaskanavat</channels>.",
+      "Aktiivinen teksti- tai sähköpostikanava valitsemassasi tiimissä. Lähettääksesi tarvitset luvan vastata kanavaan tai hallita sitä. Katso <channels>Asiakaskanavat</channels>.",
+      "Kanavien ylläpitäjät ja organisaation omistajat tai järjestelmänvalvojat voivat määrittää eriä ja muokata malleja. Ryhmän jäsenet voivat lukea ne. Lähetys vaatii edelleen pääsyn kanavaan.",
       "Kontaktilista ihmisistä, joihin haluat tavoittaa. Katso <lists>Kontaktit ja CRM</lists>.",
-      "Markkinointiviesteille kunkin henkilön tietueeseen vahvistettu suostumus. Ilman sitä olevat jätetään sinulle pois."
+      "Markkinointiviestien osalta suostumus vahvistetaan jokaisen henkilön tietueeseen. Ihmiset ilman sitä jäävät ulkopuolelle. Ryhmäsi tarvitsee käännösasetukset, jotta voit kääntää erän."
     ]
   },
   "batch": {
@@ -31,7 +32,7 @@
       "Anna sille <strong>Nimi</strong>. Vain tiimisi näkee sen.",
       "Kohdassa <strong>Lähetä kanavalta</strong> valitse kanava ja kohdassa <strong>Vastaanottajat</strong> kontaktilista.",
       "Valitse <strong>Tarkoitus</strong>. <strong>Markkinointi</strong> tavoittaa vain ihmiset, joilta markkinointisuostumus on vahvistettu. <strong>Palvelu</strong> on tarkoitettu tiedoksi, kuten sulkemisilmoitus, eikä koskaan tavoita ketään, joka vastasi STOP.",
-      "Valitse hyväksytty malli tai valitse <strong>Kirjoita oma viesti</strong> ja kirjoita se. Sähköposti tarvitsee myös <strong>Aiheen</strong>. Lisää kenttä, kuten etunimi, ja jokainen henkilö saa oman viestinsä.",
+      "Valitse malli tai valitse <strong>Kirjoita oma viestini</strong>. Sähköposti vaatii myös <strong>aiheen</strong>. Mukauta viestiä lisäämällä kenttä, kuten etunimi. Henkilö, joka puuttuu pakollisesta kentästä, jätetään pois.",
       "Paina <strong>Luo luonnos</strong>. Erän sivu avautuu ja tallentaa jokaisen muutoksen heti.",
       "Tavoittaaksesi jokaisen omalla kielellään kytke <strong>Käännä jokaiselle henkilölle</strong> päälle. Kohdassa <strong>Milloin</strong> valitse <strong>Heti kun painan Lähetä</strong> tai <strong>Valitsemaani aikaan</strong>.",
       "Paina <strong>Tarkista…</strong>. Nessie lukee listan ja näyttää, kuka saa viestin, kuka ei ja miksi, yhden näytteen jokaisella kielellä ja arvioidun kustannuksen.",
@@ -45,11 +46,20 @@
       "caption": "Tarkista näyttää juuri sen, mitä kukin kieli sanoo, ja kuka jää pois, ennen kuin mitään lähtee."
     }
   },
+  "approval": {
+    "title": "Hyväksy edustajan ehdottama erä",
+    "steps": [
+      "Jos edustaja ehdottaa erää, sen hyväksyvä kanavan hallinnoija saa kortin keskusteluun tai <strong>henkilökohtainen avustaja</strong> -keskusteluun, jos hän ei voi avata kyseistä huonetta.",
+      "Avaa kortti johtajana. Odota, että yleisö latautuu, ja tarkista sitten sanat, näytteet ja kuka sen saa. Hyväksy tarkistettu erä painamalla <strong>Lähetä</strong> tai hylkää se painamalla <strong>Peruuta</strong>.",
+      "Jos luettelo tai luonnos on muuttunut, tarkista nykyinen versio ennen lähettämistä. Avaa erä ratkaistusta kortista ja tarkista toimitus. Jos kortissa lukee, että tarkistettua erää ei voitu lähettää, avaa erä ja tarkista se uudelleen."
+    ]
+  },
   "delivery": {
     "title": "Seuraa erää sen lähettämisen aikana",
     "text": [
       "Avaa erä kohdasta <strong>Erät</strong>. Sivu laskee, kuinka monta lähetettiin, sai vastauksen, epäonnistui, jäi lähettämättä ja on vahvistamaton, ja <strong>Vastaanottajat</strong> listaa jokaisen henkilön ja sen, mitä hänelle tapahtui. <strong>Näytä vastaanottajat</strong> kaventaa listaa, ja rivi avaa kyseisen henkilön keskustelun.",
-      "Jos lähettäminen pysähtyy — esimerkiksi tekstikrediittejä ei ole tarpeeksi — sivu kertoo syyn. Korjaa se ja paina <strong>Jatka</strong>. Palveluntarjoajan rajoituksen aiheuttama tauko jatkuu itsestään. Erän pysäyttämiseksi avaa <strong>Lisää</strong> › <strong>Lopeta lähettäminen</strong>; jo lähetettyjä viestejä ei voi perua."
+      "Jos tekstiviestisaldo loppuu, valitse <strong>Täytä</strong> ja paina <strong>Jatka</strong>. Jos alkuperäinen lähettäjä menetti käyttöoikeuden, joku, joka voi lähettää kanavalta, voi painaa <strong>Jatka</strong>. Sivu näyttää uudelleenyritysajan, kun palveluntarjoaja pyytää Nessieä hidastamaan tai kanava on tilapäisesti poissa käytöstä.",
+      "Jos haluat estää erän jo menemisen, valitse <strong>Lisää</strong> › <strong>Lopeta lähetys</strong>. Palveluntarjoajalle jo luovutetut viestit voivat silti päättyä. Jos haluat pysäyttää ajoitetun erän ennen sen alkamista, valitse <strong>Lisää</strong> › <strong>Peruuta erä</strong>. Luo uusi erä, jos haluat lähettää toisenlaisen sanamuodon."
     ]
   },
   "templates": {
@@ -68,7 +78,7 @@
   "outbox": {
     "title": "Tarkista, mitä agentti valmisteli",
     "steps": [
-      "Pyydä kanavan ylläpitäjää lisäämään tiimisi agentti tekstiviesti- tai sähköpostikanavalle kohdalla <strong>Pyynnöstä</strong>. Pyydä keskustelussa sitä agentin kanssa valmistelemaan viestejä tarkistettaviksi sen sijaan, että se lähettäisi ne.",
+      "Pyydä kanavavastaavaa lisäämään jaettu agentti sähköpostikanavaan <strong>Pyynnöstä</strong> tai tekstiviestikanavaan <strong>Auttaa pyydettäessä</strong>. Pyydä edustajan kanssa keskustelussa valmistelemaan viestit tarkistettavaksi.",
       "Agentti lähettää kortin, joka kertoo, kuinka monta se valmisteli. Paina <strong>Tarkista Lähtevissä</strong> tai avaa <strong>Clients</strong> › <strong>Lähtevät</strong> › <strong>Tarkistettavana</strong>.",
       "Avaa viesti. Viesti tulee ensin, ja siinä kerrotaan, kenelle se on menossa ja keneltä. Sen alla <strong>Miksi tämä viesti</strong> näyttää, miksi agentti valitsi heidät, mitä se löysi ja todisteet.",
       "Oletko valmis jonkin perustelun osan kanssa? Paina sen otsikkoa taittaaksesi sen. Se pysyy taitettuna jokaisessa tällä laitteella avaamassasi viestissä; paina uudelleen avataksesi sen.",
@@ -89,6 +99,17 @@
       "caption": "Jokaisessa valmistellussa viestissä on agentin perustelut ja todisteet, joten voit päättää nopeasti."
     }
   },
+  "followUp": {
+    "title": "Valmistele vastaus Lähtevät-kansioon",
+    "steps": [
+      "Avaa asiakkaan keskustelu <strong>Asiakkaat</strong> -kohdassa. Valitse sähköposti- tai tekstiviestivastauskanava ja kirjoita vastauksesi.",
+      "Jos haluat keskustelun kelvollisen, paina <strong>Valmista Lähtevät-kansiossa</strong>. Tämä avaa luonnoksen <strong>Tarkistaa</strong>-kohdassa, josta voit tarkistaa sen ennen lähettämistä.",
+      "Jos Nessie sanoo, että luonnos saattaa jo olla olemassa, paina <strong>Tarkista valmis luonnos</strong>. Jos keskustelu muuttui, lue viimeisin viesti ja tarkista vastauksesi ennen kuin yrität uudelleen."
+    ],
+    "after": [
+      "Jos painike ei ole käytettävissä, tarkista, että olet kirjoittanut vastauksen, täyttänyt kaikki mallin kentät ja poistanut kaikki liitteet."
+    ]
+  },
   "words": {
     "title": "Mitä sanat tarkoittavat",
     "terms": [
@@ -102,7 +123,7 @@
       },
       {
         "term": "Ajastettu",
-        "meaning": "Erä lähtee näytettyyn aikaan. Peru se muuttaaksesi mitään."
+        "meaning": "Erä sammuu näytetyllä hetkellä. Peruutus päättää erän."
       },
       {
         "term": "Lähetetään",
@@ -135,7 +156,6 @@
     "items": [
       "Erä tavoittaa enintään 500 ihmistä, eikä kukaan saa enempää kuin yhden erän 24 tunnin aikana.",
       "Markkinointitekstiviesteihin lisätään puolestasi peruutusrivi ja markkinointisähköposteihin peruutuslinkki.",
-      "Kun agentti ehdottaa erää, kanavan manageri hyväksyy sen kortista hänen keskustelussaan.",
       "Voit asettaa WhatsApp-eriä ja hakea niille mallien hyväksynnän, mutta WhatsApp-eriä ei vielä toimiteta. Käytä toistaiseksi tekstiviestiä tai sähköpostia.",
       "Lähtevät toimii tekstiviesti- ja sähköpostikanavilla. Personal Assistant ei valmistele Lähtevien viestejä; kanavalla oleva agentti tekee sen."
     ]

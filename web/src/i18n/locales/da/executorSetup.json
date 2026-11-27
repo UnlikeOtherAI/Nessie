@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computer forbinder en computer, du styrer, til Nessie. Installér den under den OS-konto, hvis filer og programmer den skal bruge.",
+  "intro": "Installér Nessie Computer på den maskine, der skal udføre arbejdet, under den konto, der ejer de mapper og programmer, du vil bruge. Den forbinder til dit Nessie-team. Hosting af selve Nessie-platformen er en separat enterprise-opsætning.",
   "downloads": "Downloads",
   "guide": "Installer Nessie Computer",
   "macos": {
@@ -9,19 +9,53 @@
   },
   "windows": {
     "heading": "Nessie Computer til Windows",
-    "body": "Kræver Windows 10 22H2 eller nyere, x64. Åbn MSI-filen, godkend installationen, og åbn Nessie Computer fra Start. Ikonet kan ligge blandt meddelelsesområdets skjulte ikoner."
+    "body": "Kræver Windows 10 22H2 eller nyere, x64. Åbn MSI-filen, og kontrollér, at udgiveren er UnlikeOtherAI s.r.o., før du godkender. Åbn Nessie Computer fra Start. Ikonet kan være under meddelelsesområdets skjulte ikoner."
   },
-  "linux": "Hent den relevante Linux-pakke fra udgivelsessiden, og kør kommandoen fra den mappe, hvor du gemte den.",
+  "linux": "Download x64-pakken, og kør kommandoen fra den mappe, hvor du gemte den. Linux-opsætning bruger kommandolinjen.",
   "debianHeading": "Debian og Ubuntu",
   "fedoraHeading": "Fedora",
-  "linuxServices": "Linux-baggrundstjenester kræver systemd. Pakkerne indeholder runtimen; APT eller DNF installerer Git og tmux som afhængigheder.",
+  "linuxServices": "Brug x64-RPM'en på Fedora. Linux-baggrundstjenester kræver systemd. Pakkerne indeholder runtime, og APT eller DNF installerer Git og tmux.",
   "cli": "Åbn en ny terminal efter installationen, og kontrollér kommandoen.",
   "pair": {
     "heading": "Forbind et team",
-    "intro": "Brug koden fra appen til at føje computeren til det ønskede team i Nessie. Gennemgå adgangstilladelserne, før agenterne arbejder. For en virksomhedsserver med egen adresse skal du kopiere adressen under Administration › Computere.",
-    "permissions": "Et nyt team må køre apps fra UnlikeOtherAI, Claude Code, Codex og T3 Code; ethvert andet program spørger dig på computeren først, hvor du svarer Tillad én gang, Tillad altid eller Tillad ikke. Hver lokal app installeret på computeren kan bruges, medmindre du slår den fra. Mapper, programmer, hjemmesider og lokale apps sættes kun på denne computer, under Adgang, og Nessie kan ikke ændre dem. Nessie afgør, hvilke personer og agenter i teamet der må bruge den. Ændringer træder i kraft med det samme, uden genstart.",
+    "intro": "Log ind på Nessie, og vælg det team, du vil forbinde. Hvis din organisation hoster Nessie, skal du åbne <strong>Admin</strong> › <strong>Computere</strong> › <strong>Tilføj en computer</strong> for dens serveradresse.",
+    "permissions": "I Nessie Computer skal du vælge teamet og åbne <strong>Adgang</strong>. Tilføj de mapper, agenterne har brug for, under <strong>Mapper</strong>. Under <strong>Programmer</strong> skal du bruge <strong>Kun disse programmer</strong> for at begrænse, hvilke programmer der kører under din konto. Gennemgå også <strong>Websteder</strong> og <strong>Lokale apps</strong> for teamet. På kommandolinjen skal du bruge adgangskommandoerne nedenfor. I Nessie skal du bruge computerens faner <strong>Personer</strong> og <strong>Agenter</strong> for at beslutte, hvem der kan bruge den.",
     "next": "Dernæst giver du den arbejde: <development>Udvikling</development> viser, hvordan du lader en agent bruge computeren, sender den tickets og besvarer dens kodesessioner. For at køre agenter på Codex, Claude Code eller en model, du hoster der, se <localModels>AI-modeller på dine egne computere</localModels>.",
-    "recovery": "Hvis du tilføjer det samme team igen, bevares dets eksisterende forbindelse og tilladelser. Annulleringen afsluttes automatisk, når forbindelsen er genoprettet. På Windows registreres Claude Code og Codex installeret via npm automatisk."
+    "steps": [
+      "På Mac eller Windows skal du åbne Nessie Computer og vælge <strong>Tilføj et andet team</strong>. Kopiér den ottecifrede kode. På en organisations egen server skal du vælge <strong>Egen Nessie-server</strong> og indtaste dens adresse først. På Linux skal du køre kommandoen nedenfor.",
+      "I Nessie skal du gå til <strong>Admin</strong> › <strong>Computere</strong> og vælge <strong>Tilføj en computer</strong>, eller vælge <strong>Åbn Nessie for at afslutte</strong> i forbindelsesdialogen.",
+      "Indtast koden, og vælg <strong>Fortsæt</strong>. Kontrollér computerens navn og det valgte team, og vælg derefter <strong>Forbind</strong>. Koden virker én gang og udløber efter ti minutter. Hvis den udløber, skal du vælge <strong>Hent en ny kode</strong> i Nessie Computer.",
+      "Lad Nessie Computer være åben, og hold maskinen vågen, mens Nessie tester forbindelsen. Når du ser <strong>Computer forbundet</strong>, skal du gennemgå de viste mapper og programmer."
+    ],
+    "desktop": "Hvis installationsfanen i Nessie Desktop på Windows eller Linux tilbyder <strong>Forbind denne computer</strong>, skal du vælge den for at forbinde den maskine, du bruger."
   },
-  "startupHeading": "Opstart, status og opdateringer"
+  "startupHeading": "Opstart, status og opdateringer",
+  "reconnect": {
+    "title": "Få en computer online igen",
+    "text": [
+      "Åbn <computers>Computere</computers> i Nessie, og vælg maskinen. Kontrollér dens status, og hvornår den sidst blev set."
+    ],
+    "terms": [
+      {
+        "term": "Offline",
+        "meaning": "Væk computeren, kontrollér dens netværksforbindelse, og åbn Nessie Computer. Vælg det berørte team. Hvis der står <strong>Sat på pause</strong>, skal du vælge <strong>Genoptag</strong>. Hvis Nessie Computer beder dig om at <strong>Forbinde igen</strong>, skal du følge anvisningen. På Linux skal du bruge <code>nessie-computer status</code>."
+      },
+      {
+        "term": "Slået fra",
+        "meaning": "I Nessie skal du åbne <strong>Slå fra eller fjern</strong> og vælge <strong>Slå til</strong>. Hvis computeren blev sat på pause lokalt, skal du genoptage den på maskinen."
+      },
+      {
+        "term": "Afbrudt",
+        "meaning": "Par maskinen igen. Den tidligere forbindelse og dens tilladelser kan ikke genoptages."
+      },
+      {
+        "term": "Problem",
+        "meaning": "Åbn Nessie Computer på den berørte maskine, og læs beskeden for teamet. Hvis en lokal indstillingsændring mislykkedes, skal du bruge <strong>Prøv igen</strong>, når du bliver bedt om det."
+      }
+    ],
+    "after": [
+      "Hvis du tilføjer et team, der allerede er forbundet, åbner Nessie Computer den eksisterende forbindelse og bevarer dens tilladelser. Hvis du annullerer parringen, mens du er offline, kan du lukke dialogen. Annulleringen afsluttes, når forbindelsen vender tilbage."
+    ]
+  },
+  "startup": "På Mac og Windows skal du bruge <strong>Indstillinger</strong> › <strong>Åbn Nessie Computer, når jeg logger ind</strong>, hvis du vil starte den ved login. <strong>Genstart et team, hvis det stopper</strong> genstarter en afbrudt forbindelse. Et team, du sætter på pause, forbliver sat på pause, indtil du genoptager det."
 }

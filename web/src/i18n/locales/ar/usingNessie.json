@@ -1,0 +1,48 @@
+{
+  "sections": {
+    "navigation": {
+      "title": "اعثر على طريقك",
+      "text": [
+        "عند فتح عنوان Nessie لفريقك، تبدأ في <strong>Channels</strong>. استخدم التنقل على اليسار على جهاز كمبيوتر، أو التبويبات في الأسفل على هاتف، للانتقال بين الأقسام. في متصفح هاتف، تحقق من <strong>More</strong> إذا كان التبويب خارج الشاشة.",
+        "عُد إلى <strong>Channels</strong> ل<conversations>استئناف محادثة</conversations>، وافتح <strong>Projects</strong> ل<projects>العثور على مشروع</projects>، أو افتح <strong>Docs</strong> ل<documents>العثور على ملف</documents>.",
+        "استخدم <strong>Recent channels</strong> للعودة إلى محادثة زرتها. على جهاز كمبيوتر، استخدم <strong>Back</strong> و<strong>Forward</strong> في الشريط العلوي لتتبع ما أتيت منه."
+      ]
+    },
+    "search": {
+      "title": "ابحث في فريقك",
+      "steps": [
+        "افتح <strong>Search</strong>. على جهاز كمبيوتر، استخدم الشريط العلوي أو اضغط <strong>Ctrl+K</strong> (<strong>⌘K</strong> على جهاز Mac) عندما يكون حقل البحث ظاهرًا. في متصفح هاتف، استخدم <strong>Search</strong> في التنقل السفلي.",
+        "أدخل حرفين على الأقل. استخدم <strong>Full text</strong> عندما تعرف الكلمات التي تبحث عنها. اختر <strong>Semantic</strong> للإبقاء على تلك المطابقات وأيضًا العثور على الرسائل والتذاكر والمستندات والذكريات حسب المعنى حيثما توفر ذلك.",
+        "اختر نتيجة لفتحها. من نتائج الشريط العلوي، اختر <strong>See all results</strong> لفتح صفحة البحث الكاملة."
+      ],
+      "after": [
+        "يعمل البحث في الفريق المحدد. إذا كنت تبحث عن شيء في فريق آخر، انتقل إلى ذلك الفريق وابحث مرة أخرى."
+      ]
+    },
+    "alerts": {
+      "title": "اطّلع على التنبيهات",
+      "text": [
+        "جرس <strong>Alerts</strong> يظهر ما يحتاج إلى انتباهك، مثل الإشارات والدعوات وطلبات الموافقة. على جهاز كمبيوتر، اختره في الشريط العلوي لرؤية التنبيهات الحديثة، ثم اختر <strong>Show all</strong> للقائمة الكاملة. على هاتف، انتقل إلى <strong>Channels</strong> واضغط على الجرس في الترويسة لفتح القائمة."
+      ],
+      "items": [
+        "افتح تنبيهًا لتحديده كمقروء والانتقال إلى العنصر الذي يشير إليه.",
+        "اختر <strong>Unread only</strong> في صفحة <strong>Alerts</strong> لرؤية ما بقي. اختر <strong>Mark all read</strong> لمسح التنبيهات غير المقروءة معًا."
+      ],
+      "after": [
+        "للمحادثات والردود غير المقروءة، افتح <strong>Unread messages</strong> أو <strong>Threads</strong> في <strong>Channels</strong>. انظر <conversations>قراءة وإدارة المحادثات</conversations> لهذه المكونات، أو <settings>Your settings</settings> لتفضيلات الإشعارات."
+      ]
+    },
+    "teams": {
+      "title": "انتقل إلى فريق آخر",
+      "text": [
+        "اختر أيقونة فريقك الحالي أو اسمه لفتح <strong>Switch team</strong>. اختر الفريق الذي تريد العمل فيه. علامة اختيار تشير إلى فريقك الحالي. إذا طلب Nessie منك تسجيل الدخول مرة أخرى أو لم يفتح الفريق، انظر <switching>Switching teams</switching>."
+      ]
+    },
+    "help": {
+      "title": "ابحث عن المساعدة أو أرسل ملاحظات",
+      "text": [
+        "ابحث في <docs>Nessie docs</docs> عن خطوات لإنجاز مهمة. للإبلاغ عن مشكلة أو اقتراح تحسين، افتح قائمة حسابك واختر <strong>Send feedback</strong>. على هاتف، توجد قائمة الحساب في أعلى <strong>Channels</strong>."
+      ]
+    }
+  }
+}

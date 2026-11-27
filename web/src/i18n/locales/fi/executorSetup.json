@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computer yhdistää hallitsemasi tietokoneen Nessieen. Asenna se sen käyttöjärjestelmätilin alle, jonka tiedostoja ja ohjelmia sen pitää käyttää.",
+  "intro": "Asenna Nessie Computer koneeseen, joka tekee työn, tilille, joka omistaa kansiot ja ohjelmat, joita haluat käyttää. Se yhdistää Nessie-tiimiisi. Itse Nessie-alustan isännöinti on erillinen yritysasetus.",
   "downloads": "Lataukset",
   "guide": "Asenna Nessie Computer",
   "macos": {
@@ -9,19 +9,53 @@
   },
   "windows": {
     "heading": "Nessie Computer Windowsille",
-    "body": "Vaatii Windows 10 22H2:n tai uudemman, x64. Avaa MSI, hyväksy asennus ja avaa Nessie Computer Käynnistä-valikosta. Kuvake voi olla ilmaisinalueen piilotettujen kuvakkeiden joukossa."
+    "body": "Vaatii Windows 10 22H2:n tai uudemman, x64. Avaa MSI ja tarkista, että julkaisija on UnlikeOtherAI s.r.o. ennen hyväksymistä. Avaa Nessie Computer alusta. Sen kuvake voi olla ilmoitusalueen piilotettujen kuvakkeiden alla."
   },
-  "linux": "Lataa sopiva Linux-paketti julkaisusivulta ja suorita komento kansiossa, johon tallensit sen.",
+  "linux": "Lataa x64-paketti ja suorita komento kansiosta, johon sen tallensit. Linux-asennus käyttää komentoriviä.",
   "debianHeading": "Debian ja Ubuntu",
   "fedoraHeading": "Fedora",
-  "linuxServices": "Linuxin taustapalvelut vaativat systemd:n. Paketit sisältävät ajonaikaisen ympäristön; APT tai DNF asentaa Gitin ja tmuxin riippuvuuksina.",
+  "linuxServices": "Käytä x64 RPM Fedorassa. Linuxin taustapalvelut vaativat systemd. Paketit sisältävät suoritusajan, ja APT tai DNF asentaa Gitin ja tmuxin.",
   "cli": "Avaa asennuksen jälkeen uusi pääte ja tarkista komento.",
   "pair": {
     "heading": "Yhdistä tiimi",
-    "intro": "Lisää tietokone haluamaasi Nessie-tiimiin sovelluksen näyttämällä koodilla. Tarkista käyttöoikeudet ennen agenttien työskentelyä. Jos yrityspalvelimella on oma osoite, kopioi se kohdasta Hallinta › Tietokoneet.",
-    "permissions": "Uusi tiimi saa ajaa UnlikeOtherAI:n, Claude Coden, Codexin ja T3 Coden sovelluksia; mikä tahansa muu ohjelma kysyy sinulta ensin koneella, jossa vastaat Salli kerran, Salli aina tai Älä salli. Jokainen koneelle asennettu paikallinen sovellus on käytettävissä, ellet kytke sitä pois. Kansiot, ohjelmat, verkkosivustot ja paikalliset sovellukset asetetaan vain tällä koneella kohdassa Käyttöoikeudet, eikä Nessie voi muuttaa niitä. Nessie päättää, mitkä tiimin henkilöt ja agentit saavat käyttää konetta. Muutokset astuvat voimaan heti ilman uudelleenkäynnistystä.",
+    "intro": "Kirjaudu Nessieen ja valitse joukkue, johon haluat muodostaa yhteyden. Jos organisaatiosi isännöi Nessieä, avaa palvelinosoitteeksi <strong>Järjestelmänvalvoja</strong> › <strong>Tietokonet</strong> › <strong>Lisää tietokone</strong>.",
+    "permissions": "Valitse Nessie Computerissa tiimi ja avaa <strong>Access</strong>. Lisää agenttien tarvitsemat kansiot kohtaan <strong>Kansiot</strong>. Valitse <strong>Ohjelmat</strong> -kohdassa <strong>Vain nämä ohjelmat</strong> rajoittaaksesi, mitkä ohjelmat toimivat tililläsi. Tarkista myös kyseisen tiimin <strong>verkkosivustot</strong> ja <strong>paikalliset sovellukset</strong>. Käytä komentorivillä alla olevia pääsykomentoja. Nessiessä voit päättää, kuka voi käyttää sitä tietokoneen <strong>Ihmiset</strong>- ja <strong>Agentit</strong>-välilehdillä.",
     "next": "Anna sille seuraavaksi työtä: <development>Kehitys</development> näyttää, miten annat agentin käyttää konetta, lähetät sille tikettejä ja vastaat sen koodaussessioihin. Jos haluat ajaa agentteja siellä Codexilla, Claude Codella tai itse ylläpitämälläsi mallilla, katso <localModels>tekoälymallit omilla tietokoneilla</localModels>.",
-    "recovery": "Saman tiimin lisääminen uudelleen säilyttää sen nykyisen yhteyden ja käyttöoikeudet. Peruutus valmistuu automaattisesti, kun yhteys palautuu. Windowsissa npm:n kautta asennetut Claude Code ja Codex tunnistetaan automaattisesti."
+    "steps": [
+      "Avaa Macissa tai Windowsissa Nessie Computer ja valitse <strong>Lisää toinen tiimi</strong>. Kopioi kahdeksannumeroinen koodi. Valitse organisaation omalle palvelimelle <strong>Oma Nessie-palvelin</strong> ja kirjoita ensin sen osoite. Linuxissa, suorita alla oleva komento.",
+      "Siirry Nessiessä kohtaan <strong>Järjestelmänvalvoja</strong> › <strong>Tietokoneet</strong> ja valitse <strong>Lisää tietokone</strong> tai valitse pariliitosvalintaikkunasta <strong>Avaa Nessie lopettaaksesi</strong>.",
+      "Anna koodi ja valitse <strong>Jatka</strong>. Tarkista tietokoneen nimi ja valittu tiimi ja valitse sitten <strong>Yhdistä</strong>. Koodi toimii kerran ja vanhenee kymmenen minuutin kuluttua. Jos se vanhenee, valitse Nessie Computerissa <strong>Hanki uusi koodi</strong>.",
+      "Pidä Nessie-tietokone auki ja kone hereillä, kun Nessie testaa yhteyttä. Kun näet tekstin <strong>Tietokone yhdistetty</strong>, tarkista näytettävät kansiot ja ohjelmat."
+    ],
+    "desktop": "Jos Nessie Desktopissa Windows- tai Linux-käyttöjärjestelmässä asennusvälilehti tarjoaa <strong>Yhdistä tämä tietokone</strong>, valitse se yhdistääksesi käyttämäsi koneen."
   },
-  "startupHeading": "Käynnistys, tila ja päivitykset"
+  "startupHeading": "Käynnistys, tila ja päivitykset",
+  "reconnect": {
+    "title": "Hanki tietokone takaisin verkkoon",
+    "text": [
+      "Avaa <computers>Computers</computers> Nessiessä ja valitse kone. Tarkista sen tila ja milloin se on viimeksi nähty."
+    ],
+    "terms": [
+      {
+        "term": "Offline-tilassa",
+        "meaning": "Herätä tietokone, tarkista sen verkkoyhteys ja avaa Nessie Computer. Valitse tiimi, jota asia koskee. Jos siinä lukee <strong>Keskeytetty</strong>, valitse <strong>Jatka</strong>. Jos Nessie Computer pyytää sinua <strong>Yhdistä uudelleen</strong>, noudata kehotetta. Linuxissa käytä <code>nessie-tietokoneen tilaa</code>."
+      },
+      {
+        "term": "Pois päältä",
+        "meaning": "Avaa Nessiessä <strong>Sammuta tai poista</strong> ja valitse <strong>Ota käyttöön</strong>. Jos tietokone keskeytettiin paikallisesti, jatka sitä koneella."
+      },
+      {
+        "term": "Yhteys katkaistu",
+        "meaning": "Yhdistä kone uudelleen. Aiempaa yhteyttä ja sen käyttöoikeuksia ei voida jatkaa."
+      },
+      {
+        "term": "Ongelma",
+        "meaning": "Avaa Nessie Computer kyseisellä koneella ja lue kyseisen tiimin viesti. Jos paikallisten asetusten muuttaminen epäonnistui, valitse <strong>Yritä uudelleen</strong> pyydettäessä."
+      }
+    ],
+    "after": [
+      "Jos lisäät tiimin, joka on jo yhteydessä, Nessie Computer avaa olemassa olevan yhteyden ja säilyttää sen käyttöoikeudet. Jos peruutat pariliitoksen offline-tilassa, voit sulkea valintaikkunan. Peruutus päättyy, kun yhteys palaa."
+    ]
+  },
+  "startup": "Käytä Macissa ja Windowsissa <strong>Asetukset</strong> › <strong>Avaa Nessie Computer, kun kirjaudun sisään</strong>, jos haluat sen käynnistyvän sisäänkirjautumisen yhteydessä. <strong>Käynnistä tiimi uudelleen, jos se pysähtyy</strong> käynnistää katkenneen yhteyden uudelleen. Keskeyttämäsi tiimi pysyy keskeytettynä, kunnes jatkat sitä."
 }

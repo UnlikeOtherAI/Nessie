@@ -1,5 +1,5 @@
 {
-  "intro": "تضم إعداداتك ما يخصك وحدك: كيف تظهر، وما يراه فريقك من تقويمك، والحسابات التي ربطتها، والمفاتيح التي حفظتها. لا يستطيع أحد غيرك تغييرها نيابة عنك.",
+  "intro": "افتح Your settings لتغيير ملفك الشخصي، وترتيب التطبيق، واختيار كيفية إشعارك من Nessie.",
   "sections": {
     "where": {
       "title": "أين تجدها",
@@ -9,8 +9,51 @@
       "items": [
         "<strong>الملف الشخصي</strong> — كيف تظهر.",
         "<strong>الحسابات المتصلة</strong> → <strong>البريد الإلكتروني</strong> — حسابات البريد والتقويم لديك، وما يراه فريقك من تقويمك.",
-        "<strong>الإشعارات</strong> — ما يصل إلى جرسك وأجهزتك.",
+        "<strong>Appearance</strong> — الألوان والتنقل وحجم النص وإعدادات العرض الأخرى.",
+        "<strong>Notifications</strong> — أي الإشعارات تُسلَّم ومتى.",
         "<strong>الأمان</strong> → <strong>مفاتيح الوصول</strong> — مفاتيح وبيانات دخول محفوظة للتكاملات."
+      ]
+    },
+    "appearance": {
+      "title": "غيّر شكل Nessie",
+      "items": [
+        "افتح <strong>Your settings</strong> → <strong>Appearance</strong> → <strong>Colours</strong> لاختيار <strong>Theme</strong> لحسابك.",
+        "تحت <strong>Styles</strong>، اختر <strong>Text size</strong> أو <strong>Navigation style</strong>. <strong>Classic</strong> يعرض محادثة وكيل بجانب المحادثة. <strong>Tree</strong> يعرضها تحت الوكيل في القائمة اليسرى ويفتح المستندات كشجرة.",
+        "حيثما يدعم التطبيق ذلك، غيّر <strong>App icon</strong> تحت <strong>Styles</strong>."
+      ],
+      "after": [
+        "<strong>Agent portraits</strong> يعرض إعدادات صور الفريق. مالكو المنظمات والمشرفون يمكنهم تغييرها للفريق."
+      ]
+    },
+    "navigation": {
+      "title": "أعد ترتيب التنقل وأضف اختصارات المشاريع",
+      "steps": [
+        "افتح <strong>Your settings</strong> → <strong>Appearance</strong> → <strong>Sections</strong>.",
+        "اسحب قسمًا لتحريكه، أو استخدم عناصر التحريك للأعلى وللأسفل الخاصة به.",
+        "اضغط <strong>Add project</strong>، واختر مشروعًا، واضغط <strong>Add shortcut</strong> لإضافته إلى تنقلك. استخدم عنصر الإزالة بجانب الاختصار عندما لا تحتاج إليه بعد الآن."
+      ],
+      "after": [
+        "ترتيبك واختصاراتك محفوظة لهذا الفريق وتتبعك عبر الأجهزة."
+      ]
+    },
+    "notifications": {
+      "title": "اختر أي الإشعارات تصل إليك",
+      "text": [
+        "افتح <strong>Your settings</strong> → <strong>Notifications</strong>. نفس المكونات في <strong>Profile</strong>. التغييرات تُحفظ أثناء تنفيذها."
+      ],
+      "items": [
+        "تحت <strong>Push</strong>، استخدم <strong>Push enabled</strong> للتحكم في التسليم. تحت <strong>Notify me about</strong>، اختر الأنواع التي تريدها، مثل <strong>Channel messages</strong> أو <strong>Mentions</strong>. أوقف <strong>Show message text</strong> لإبقاء نص الرسائل خارج إشعارات الدفع.",
+        "فعّل <strong>Quiet hours</strong> واختر <strong>Start</strong> و<strong>End</strong> و<strong>Time zone</strong> لإخماد التسليم على جدول.",
+        "لإيقاف مؤقت عبر أجهزة Nessie الخاصة بك، استخدم <strong>Focus mode</strong> → <strong>Pause distractions</strong>. إيقاف مؤقت للإشعارات الدفعية وشارات التطبيق وتشديد غير المقروء حتى إيقافه.",
+        "في متصفح مدعوم، فعِّل <strong>Browser notifications</strong> وامنح الإشعارات عندما يطلب المتصفح ذلك. إذا كنت قد حظرتها سابقًا، غيّر الإذن في إعدادات المتصفح."
+      ]
+    },
+    "muteConversation": {
+      "title": "كتم محادثة أو إلغاء كتمها",
+      "steps": [
+        "افتح المحادثة وانتقل إلى <strong>Details</strong> → <strong>Notifications</strong>.",
+        "فعِّل <strong>Mute this conversation</strong>.",
+        "للتراجع عنه، عُد إلى إعدادات المحادثة أو افتح <strong>Your settings</strong> → <strong>Notifications</strong> → <strong>Muted conversations</strong> واضغط <strong>Unmute</strong> بجواره."
       ]
     },
     "appear": {
@@ -32,7 +75,8 @@
         "في <strong>الحسابات المتصلة</strong> → <strong>البريد الإلكتروني</strong>، يحدد <strong>ما يراه فريقك من تقويمك</strong> مقدار ما يراه زملاؤك من تقويمك المرتبط. يُحفظ عند الضغط ويسري على جميع فرق المؤسسة."
       ],
       "items": [
-        "<strong>كل شيء</strong> — عنوان كل حدث ووقته ومكانه. الأحداث التي وسمتها بأنها خاصة تظهر مشغولاً فقط.",
+        "<strong>Titles, places and guests</strong> — تفاصيل الحدث، بما فيها الضيوف.",
+        "<strong>Titles and places</strong> — تفاصيل الحدث دون قائمة الضيوف. الأحداث التي جعلتها خاصة تظهر فقط كمشغولة.",
         "<strong>مشغول فقط</strong> — متى تكون مشغولاً، دون أي شيء عن ماهيته. يبدأ الجميع من هنا.",
         "<strong>لا شيء</strong> — لا شيء من تقويمك."
       ],

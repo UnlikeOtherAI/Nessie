@@ -18,7 +18,7 @@
   },
   "access": {
     "title": "Kun den adgang, du giver den",
-    "text": "Som standard har agenten ikke adgang til andet end Nessies egne værktøjer. Du slår de apps, den må bruge, til, vælger om den må bruge teamets browser og hvilke computere den må arbejde på, og bestemmer, om den skal have en mailadresse. Hver indstilling gemmes, når du trykker på den, og <strong>Tjek adgang</strong> forklarer med almindelige ord, hvad agenten kan få adgang til og hvorfor.",
+    "text": "En agent har som standard ingen adgang ud over Nessies egne værktøjer. Du slår de apps, den må bruge, til, vælger om den må bruge teamets browser, hvilke computere den må arbejde på, og om den skal have en mailadresse. Hver kontakt gemmes, når du trykker på den. UnlikeOtherAI-systemadministratorer kan bruge <strong>Tjek adgang</strong> for at finde ud af, hvad agenten kan få adgang til, og hvorfor.",
     "figureAlt": "En agents fane Adgang, åbnet fra fanen Avanceret, med en indstilling for hvert værktøj og hver app",
     "link": "Se <guide>vælg, hvad agenten må bruge</guide> og <browsers>agenter med browsere</browsers>."
   },

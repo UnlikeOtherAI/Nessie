@@ -2,7 +2,14 @@
   "intro": "Kun agentti käyttää selainta — varaa, tilaa, julkaisee tai hakee jotakin verkkosivustolta — voit seurata jokaista vaihetta keskustelusta, pitää selaimen omassa ikkunassa, kun teet jotain muuta, ja ottaa ohjat milloin tahansa. Agentti odottaa, kun sinulla on ohjat, ja jatkaa, kun palautat ne sille.",
   "desktop": {
     "title": "Käytä Kelpie-selainta tietokoneellasi",
-    "text": "Jätä Nessie auki Macissa tai Windows-tietokoneessa ja pysy kirjautuneena. Kun pyydät agenttia selaamaan verkkoa tällä tietokoneella, Kelpie avautuu Nessien ikkunaan. Kirjoita puhelimella viestiin tietokoneen nimi tai valitse se keskustelun selainvalikosta. Macissa selaimen voi avata myös ikkunavalikosta. Sisäinen Kelpie-selain käyttää samaa UnlikeOtherAI-tiliä kuin Nessie."
+    "text": "Jätä Nessie auki ja kirjautuneena sisään Mac- tai Windows-tietokoneellesi, jotta agentti voi käyttää Kelpieä siellä. Voit lähettää pyynnön toisesta laitteesta, mukaan lukien puhelimestasi. Macissa voit myös avata Kelpien valitsemalla Ikkuna → Avaa selain."
+  },
+  "computer": {
+    "steps": [
+      "Avaa viestikentässä <strong>Valitse selain</strong> ja paina tietokoneen vieressä <strong>Käytä</strong>. Tarkista valittu selain ennen pyynnön lähettämistä. Valinta koskee viestejä, jotka lähetät kyseisessä keskustelussa.",
+      "Jos tietokoneesi puuttuu, offline-tilassa tai olet kirjautunut ulos, avaa Nessie tai Kelpie siinä ja kirjaudu sisään samalla UnlikeOtherAI-tilillä. Avaa valitsin uudelleen tarkistaaksesi, onko tietokone käytettävissä. Agentti tarvitsee valmiin tekstimallin kyseisellä tietokoneella poimiakseen tietoja paikallisella tekoälyllä.",
+      "Vaihda tietokonetta avaamalla valitsin uudelleen ja valitsemalla toinen. <strong>Tyhjennä selainvalinta</strong> poistaa valinnan tulevia viestejä varten. Tarkista selaintyö valitsemalla <strong>Tämän keskustelun toiminnot</strong> tai paina <strong>Lopeta</strong> sen ollessa käynnissä."
+    ]
   },
   "where": {
     "title": "Mistä sen löytää",
@@ -63,6 +70,21 @@
     "alt": "Selainikkuna, jossa on ”Sinulla on ohjat” ja painike Palauta Adalle, vihreä reunus ikkunan ympärillä ja paikka 12A valittuna lentoyhtiön sivulla.",
     "someone": "Jos rivi kertoo <strong>Jollakin muulla on ohjat</strong>, toinen henkilö käyttää selainta. <strong>Ota ohjat</strong> pysyy harmaana, kunnes hän palauttaa ne."
   },
+  "recovery": {
+    "title": "Palauta säätimet, jos yhteys katkeaa",
+    "items": [
+      "Jos ohjausyhteys katkeaa, paina <strong>Yhdistä uudelleen</strong>. Tarkista sivu ennen kuin yrität viimeistä napsautusta tai tekstiä uudelleen. Nessie ei toista sitä.",
+      "Jos hallinta on vanhentunut, paina <strong>Ota hallintaasi</strong> uudelleen. Jos toinen ikkunasi hallitsee sitä, siirrä se painamalla <strong>Ota hallintaasi tästä</strong>."
+    ]
+  },
+  "handoff": {
+    "title": "Kirjaudu sisään, kun agentti luovuttaa sinulle selaimen",
+    "steps": [
+      "Valitse agentin kirjautumiskortista chatissa <strong>Avaa tietokone</strong>. Edustajan <strong>selain</strong> avautuu ja näyttää sivustot, joihin sinun on kirjauduttava.",
+      "Kirjaudu sisään jokaiselle näytetylle sivustolle. Syötä salasanat ja koodit suoraan sivulle.",
+      "Valitse <strong>Palauta</strong> -painike, jossa näkyy edustajasi nimi. Tämä vastaa korttiin, jotta agentti voi jatkaa."
+    ]
+  },
   "signIn": {
     "title": "Kirjautumiset ja salasanat",
     "items": [
@@ -75,13 +97,34 @@
     "title": "Mitä sanat tarkoittavat",
     "note": "Ada tarkoittaa agentin nimeä.",
     "items": [
-      { "term": "Ada hallitsee", "meaning": "Agentti työskentelee selaimessa. Voit seurata tai ottaa ohjat." },
-      { "term": "Sinulla on ohjat", "meaning": "Käytät selainta. Agentti odottaa, kunnes palautat ohjat." },
-      { "term": "Sinulla on ohjat toisessa ikkunassa", "meaning": "Otit ohjat toisessa ikkunassa tai välilehdessä. <strong>Ota ohjat täällä</strong> siirtää ne tähän." },
-      { "term": "Jollakin muulla on ohjat", "meaning": "Toinen henkilö käyttää selainta. Voit seurata, kunnes hän palauttaa ohjat." },
-      { "term": "Kenelläkään ei ole ohjia", "meaning": "Selain on auki, eikä kukaan käytä sitä." },
-      { "term": "Vain katselu", "meaning": "Voit seurata tätä selainta, mutta et käyttää sitä; vain sen yksityinen omistaja voi." },
-      { "term": "Selain suljettu", "meaning": "Agentti on lopettanut selaimen käytön. Oma ikkuna sulkeutuu itsestään hetken kuluttua." }
+      {
+        "term": "Ada hallitsee",
+        "meaning": "Agentti työskentelee selaimessa. Voit seurata tai ottaa ohjat."
+      },
+      {
+        "term": "Sinulla on ohjat",
+        "meaning": "Käytät selainta. Agentti odottaa, kunnes palautat ohjat."
+      },
+      {
+        "term": "Sinulla on ohjat toisessa ikkunassa",
+        "meaning": "Otit ohjat toisessa ikkunassa tai välilehdessä. <strong>Ota ohjat täällä</strong> siirtää ne tähän."
+      },
+      {
+        "term": "Jollakin muulla on ohjat",
+        "meaning": "Toinen henkilö käyttää selainta. Voit seurata, kunnes hän palauttaa ohjat."
+      },
+      {
+        "term": "Kenelläkään ei ole ohjia",
+        "meaning": "Selain on auki, eikä kukaan käytä sitä."
+      },
+      {
+        "term": "Vain katselu",
+        "meaning": "Voit seurata tätä selainta, mutta et käyttää sitä; vain sen yksityinen omistaja voi."
+      },
+      {
+        "term": "Selain suljettu",
+        "meaning": "Agentti on lopettanut selaimen käytön. Oma ikkuna sulkeutuu itsestään hetken kuluttua."
+      }
     ]
   },
   "good": {
