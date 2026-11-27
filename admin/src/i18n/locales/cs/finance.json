@@ -1406,6 +1406,13 @@
     "downloadFailed": "Soubor se nepodařilo stáhnout. Návrh i odkaz na soubor zůstávají beze změny.",
     "previewRequired": "Před připojením si soubor prohlédněte. Pokud náhled není dostupný, otevřete zdroj nebo vyberte jiný soubor."
   },
+  "bankHistory": {
+    "title": "Historie párování",
+    "actor": "ID uživatele {{id}}",
+    "before": "Před změnou",
+    "after": "Po změně",
+    "noMatch": "Bez spárování"
+  },
   "bank": {
     "unmatched": "Nespárované řádky",
     "matched": "Spárované řádky",

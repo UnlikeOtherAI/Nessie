@@ -68,7 +68,8 @@
       "Open <strong>Financiën</strong> › <strong>Bankafstemming</strong> › <strong>Afschrift importeren</strong>. Kies de rekening, vul de einddatum van het afschrift en het slotsaldo van de bank in, en voeg het originele UTF-8-CSV-bestand toe.",
       "Gebruik de kolommen <code>reference,date,description,amount</code>, datums in <code>YYYY-MM-DD</code> en bedragen met een decimaalpunt. Gebruik positieve bedragen voor inkomend geld en negatieve bedragen voor uitgaand geld.",
       "Kies <strong>Import controleren</strong> en controleer ongeldige, dubbele of conflicterende regels. Corrigeer fouten in het CSV-bestand en probeer de import opnieuw. Open een niet-gekoppelde regel en kies <strong>Transactie koppelen</strong> voor een boeking op dezelfde rekening met hetzelfde bedrag en hetzelfde plus- of minteken.",
-      "Kies <strong>Afschrift afsluiten</strong> zodra alle regels en transacties tot en met de einddatum zijn gekoppeld en de saldi overeenkomen. Om te corrigeren, gebruik je <strong>Afschrift heropenen</strong> bij het laatst afgesloten afschrift en vul je een reden in. Je kunt de geschiedenis bekijken en het bewaarde origineel downloaden."
+      "Kies <strong>Afschrift afsluiten</strong> zodra alle regels en transacties tot en met de einddatum zijn gekoppeld en de saldi overeenkomen. Om te corrigeren, gebruik je <strong>Afschrift heropenen</strong> bij het laatst afgesloten afschrift en vul je een reden in. Je kunt de geschiedenis bekijken en het bewaarde origineel downloaden.",
+      "Open een afschriftregel en bekijk in de koppelgeschiedenis de transacties vóór en na de wijziging, de gebruikers-ID en het tijdstip van de wijziging."
     ]
   },
   "financeTemplates": {

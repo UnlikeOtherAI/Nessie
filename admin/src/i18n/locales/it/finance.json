@@ -1405,6 +1405,13 @@
     "downloadFailed": "Non è stato possibile scaricare il file. La bozza e il collegamento al file restano invariati.",
     "previewRequired": "Visualizza l’anteprima prima di collegare il file. Se non è disponibile, apri l’origine oppure scegli un altro file."
   },
+  "bankHistory": {
+    "title": "Cronologia delle riconciliazioni",
+    "actor": "ID utente {{id}}",
+    "before": "Prima",
+    "after": "Dopo",
+    "noMatch": "Nessuna corrispondenza"
+  },
   "bank": {
     "unmatched": "Righe da riconciliare",
     "matched": "Righe riconciliate",

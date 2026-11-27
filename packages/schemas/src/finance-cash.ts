@@ -7,7 +7,8 @@ export { advanceCashSchedule, cashBusinessDate, cashDate, dayString, FinanceCash
   FINANCE_CASH_MAX_RESUME_SKIPS, nextCashDate, previewCashSchedule } from './finance-cash-recurrence.js'
 export type { FinanceCashRecurrence } from './finance-cash-recurrence.js'
 
-import { FinanceCashStatementInputSchema, FinanceCashStatementLineSchema, FinanceCashStatementSchema } from './finance-cash-bank.js'
+import { FinanceCashBankMatchHistorySchema, FinanceCashStatementInputSchema, FinanceCashStatementLineSchema,
+  FinanceCashStatementSchema } from './finance-cash-bank.js'
 export * from './finance-cash-bank.js'
 import { cashReceiptCommands, FinanceCashReceiptStatusSchema } from './finance-cash-receipts.js'
 export { FINANCE_RECEIPT_MATCH_PAGE_SIZE, FINANCE_RECEIPT_LINE_LIMIT, FinanceReceiptTaxTreatmentSchema,
@@ -77,9 +78,11 @@ export const FinanceCashQuerySchema = z.object({ area: FinanceCashAreaSchema,
   until: date.optional(), statementView: z.enum(['statements', 'matched', 'unmatched']).optional(),
   categoryId: id.optional(), tagId: id.optional(),
   statementId: id.optional(), lineId: id.optional(), candidateFor: id.optional(),
+  lineHistoryPage: z.coerce.number().int().min(1).max(1000000).optional(),
 }).strict().refine(q => !q.since || !q.until || q.since <= q.until)
   .refine(q => q.area === 'reconciliation' || (!q.statementView && !q.statementId && !q.lineId && !q.candidateFor))
   .refine(q => !q.candidateFor || (!q.statementId && !q.lineId && !q.statementView))
+  .refine(q => !q.lineHistoryPage || (q.lineId && q.statementView !== 'statements'))
   .refine(q => !q.templateId || q.area === 'templates')
   .refine(q => !q.entryId || q.area === 'transactions')
   .refine(q => (!q.activeOnly && !q.currency) || q.area === 'accounts')
@@ -109,6 +112,7 @@ const row = z.object({ id: z.string(), title: z.string(), account: z.string().op
   source: z.object({ statementId: id, filename: label.nullable(), endDate: date,
     row: z.number().int().min(2) }).strict().optional(),
   matchedEntry: z.object({ id, description: label, date }).strict().optional(),
+  matchHistory: FinanceCashBankMatchHistorySchema.optional(),
   unit: z.string().optional(), interval: z.number().int().optional(), archived: z.boolean().optional(),
   opening: z.string().optional(), receiptId: id.optional(), scheduleId: id.optional(), statementLineId: id.optional(),
   transferEntryId: id.optional(), transferAccount: z.string().optional(),

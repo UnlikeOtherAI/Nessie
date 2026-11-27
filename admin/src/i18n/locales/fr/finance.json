@@ -1405,6 +1405,13 @@
     "downloadFailed": "Le fichier n’a pas pu être téléchargé. Votre brouillon et le lien vers le fichier restent inchangés.",
     "previewRequired": "Consultez l’aperçu avant de lier ce fichier. Si l’aperçu est indisponible, ouvrez la source ou choisissez un autre fichier."
   },
+  "bankHistory": {
+    "title": "Historique des rapprochements",
+    "actor": "ID utilisateur {{id}}",
+    "before": "Avant",
+    "after": "Après",
+    "noMatch": "Aucun rapprochement"
+  },
   "bank": {
     "unmatched": "Lignes non rapprochées",
     "matched": "Lignes rapprochées",

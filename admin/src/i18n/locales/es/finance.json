@@ -1405,6 +1405,13 @@
     "downloadFailed": "No se pudo descargar el archivo. Tu borrador y el vínculo al archivo no han cambiado.",
     "previewRequired": "Revisa la vista previa antes de vincular el archivo. Si no se puede mostrar, abre el origen o elige otro archivo."
   },
+  "bankHistory": {
+    "title": "Historial de conciliación",
+    "actor": "ID de usuario {{id}}",
+    "before": "Antes",
+    "after": "Después",
+    "noMatch": "Sin conciliar"
+  },
   "bank": {
     "unmatched": "Líneas sin conciliar",
     "matched": "Líneas conciliadas",

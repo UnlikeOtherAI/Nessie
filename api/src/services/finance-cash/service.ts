@@ -42,7 +42,7 @@ async function apply(
     case 'import': return importLegacyBankLines(tx, bookId, command)
     case 'statementImport': return importBankSource(tx, bookId, actorId, command.source)
     case 'statementClose': case 'statementReopen': case 'statementCorrect': return changeBankStatement(tx, bookId, actorId, command)
-    case 'match': return matchCashLine(tx, bookId, command)
+    case 'match': return matchCashLine(tx, bookId, command, actorId, key)
     case 'preferences': return (await tx.financeCashBook.update({
       where: { id: bookId }, data: { currency: command.currency, preferencesRevision: { increment: 1 } },
     })).id
