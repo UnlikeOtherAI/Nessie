@@ -47,7 +47,7 @@
       "Kerfisstjóri getur veitt aðskildar heimildir til að bæta við og breyta kvittunum, skrá útgjöld og ógilda kvittanir. Ef Fjármál bjóða upp á að opna tvítekna kvittun aftur opnast kvittunin sem þú hlóðst upp.",
       "Til að sundurliða kvittun sem ekki hefur verið bókuð, opnið <strong>Línuliðir</strong> og veljið <strong>Bæta við kvittunarlínu</strong> eða <strong>Breyta línum</strong>. Athugið hvort línurnar gefi samtals upphæð vistuðu kvittunarinnar áður en hún er skráð eða tengd. Ef sama skrá var þegar vistuð, veljið <strong>Opna vistaða kvittun</strong> til að opna frumritið og yfirfara upplýsingar þess.",
       "Veldu upprunalegu skrána til að forskoða hana eða sækja. Ef prentað einingarverð inniheldur VSK skaltu velja verð með VSK og slá inn prentaða verðið.",
-      "Þegar þú opnar kvittun án flokks les Nessie hana með gervigreindarlíkani teymisins og leggur til einn af útgjaldaflokkunum þínum. Berðu tillöguna saman við frumritið og samþykktu hana eða veldu annan flokk. Flokkurinn er settur á útgjöldin þegar þú skráir eða tengir þau. Bættu fyrst við útgjaldaflokkum í <strong>Fjármál</strong> › <strong>Stillingar</strong>. Ef ekki er hægt að lesa skrána eða ekkert gervigreindarlíkan er tiltækt skaltu velja flokkinn sjálf(ur)."
+      "Veldu <strong>Stinga upp á flokki</strong> til að biðja líkan teymisins um útgjaldaflokk. Berðu tillöguna saman við frumritið og samþykktu hana eða veldu annan flokk. Flokkurinn er settur á útgjöldin þegar þú skráir eða tengir þau. Bættu fyrst við útgjaldaflokkum í <strong>Fjármál</strong> › <strong>Stillingar</strong>. Ef ekki er hægt að lesa skrána eða ekkert gervigreindarlíkan er tiltækt skaltu velja flokkinn sjálf(ur)."
     ]
   },
   "financeReceiptMatching": {

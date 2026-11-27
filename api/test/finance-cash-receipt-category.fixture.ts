@@ -36,6 +36,14 @@ export const startModelStub = async () => {
   const requests: string[] = []
   let answer: () => Promise<{ status: number; content: string }> = async () => ({ status: 500, content: '' })
   const server = createServer((request, response) => {
+    if (request.method === 'GET' && request.url === '/v1/models') {
+      response.writeHead(200, { 'content-type': 'application/json' })
+      response.end(JSON.stringify({ data: [
+        { id: 'stub-vision', architecture: { input_modalities: ['text', 'image'] } },
+        { id: 'stub-text', architecture: { input_modalities: ['text'] } },
+      ] }))
+      return
+    }
     const chunks: Buffer[] = []
     request.on('data', chunk => chunks.push(chunk as Buffer))
     request.on('end', () => {
@@ -112,8 +120,9 @@ export const createReceiptCategoryFixture = async () => {
     assert.equal(response.statusCode, 200, response.body)
     return FinanceCashReceiptCategorySchema.parse(response.json().data)
   }
-  const requestSuggestion = (receiptId: string, retry = false) =>
-    post(base + '/receipts/' + receiptId + '/category-suggestion', { retry })
+  const requestSuggestion = (receiptId: string, retry = false, allowImageProcessing = true) =>
+    post(base + '/receipts/' + receiptId + '/category-suggestion', { retry,
+      ...(allowImageProcessing ? { allowImageProcessing: true } : {}) })
   const suggest = async (receiptId: string, retry = false) => {
     const response = await requestSuggestion(receiptId, retry)
     assert.equal(response.statusCode, 200, response.body)

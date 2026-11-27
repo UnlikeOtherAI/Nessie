@@ -309,6 +309,8 @@
       "locked": "Tento výdaj spadá do uzavřeného peněžního období. Pro odpojení účtenky období znovu otevřete."
     },
     "receiptCategory": {
+      "suggest": "Navrhnout kategorii",
+      "readNotice": "Účtenku přečte model vašeho týmu. Sken může nejdřív zpracovat schválená čtečka dokumentů.",
       "title": "Kategorie výdaje",
       "reading": "Čtení dokladu…",
       "suggested": "Návrh: {{category}}",

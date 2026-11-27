@@ -83,9 +83,9 @@ is an expense, the section reads and writes that transaction's classification
 and keeps its tags; a split across categories is edited on the transaction.
 Every decision joins **Receipt history** with whether it was the suggested one.
 
-Opening an uncategorised receipt asks for a reading, for people who may change
-the cash book. `GET /api/finance/cash/receipts/:id/category` never calls a
-model; `POST …/category-suggestion` does, through `resolveOrganisationModel`
+People who can change the cash book choose **Suggest category** when they
+want a reading. Opening the receipt reads the saved suggestion and available
+model input types. `POST …/category-suggestion` requests a reading through `resolveOrganisationModel`
 (the `medium` level under the team's residency) and the organisation-paid
 `organisationChatJson` call, so usage joins the token ledger as
 `finance-receipt-category` and a Ledger route admits funding before dispatch.
@@ -94,10 +94,16 @@ supplier, the active categories and the model. Reopening shows the saved answer
 without another call. A failed call is asked again only by **Suggest again**,
 and a request abandoned for three minutes is taken over by the next one.
 
-The model receives the description, supplier, category names and either the
-picture or the text of the PDF's first five pages. It receives no record ids and
-no entered date or amount, so what it says it read can be compared with them.
-Pages without text use the Ledger OCR service where the deployment has one. The
+The model receives the description, supplier, category names and either a
+supported picture or up to five pages of PDF text. The original is sent to a
+vision model or the approved document OCR service only on an explicit request.
+For a text-only model, OCR wraps a JPEG or PNG in a private one-page PDF and
+sends only the extracted text to classification. OCR requires the signed user
+and team, configured Ledger service and an eligible team residency. Without
+that path, people can still choose the category manually. Paired MCP can ask
+for classification from an existing PDF text layer. Original image processing
+requires the person's explicit receipt request. The classifier
+receives no record ids, entered date or entered amount. The
 answer stays on the receipt for people with `finance_cash` view; no agent read
 of cash records is enabled by this.
 
@@ -156,3 +162,16 @@ history. For an expense already recorded, link the receipt from Transactions,
 open it from the transaction, unlink it with a reason, and select a different
 expense from the receipt. Check the account balance and bank match. Switch teams and verify the saved receipt URL and original are
 unavailable in the second team. Keep evidence outside Git.
+
+### Receipt model on Maxis
+
+The real Fastify routes ran with a migrated PostgreSQL database, a synthetic
+local team, and Strata's `inkling-2-mini-sq-10` model. The text PDF read Harbor
+City Cabs, 26 November 2026 and £12.50. It suggested Travel. The owner confirmed
+the category separately, and receipt history stored that person's actor ID.
+The scanned JPEG PDF returned `unreadable`, and the API stayed healthy. The
+PNG returned `model_cannot_read_images` and had no suggestion. The local team
+had no signed Ledger OCR grant. A separate protocol test used a synthetic
+signer to check private OCR input, text-only classification and HTTP 402
+credit refusal. It exercised the transport contract with a stub response.
+Dictator's browser was unavailable for this walkthrough.
