@@ -9,7 +9,10 @@ import { receiptPostingProposals } from './finance-receipt-proposals.js'
 import { settlementRecordingProposals, type SettlementProposalPort } from './finance-native-proposals/settlement.js'
 import { issuerConfigurationProposals, seriesCreationProposals } from './finance-native-proposals/issuer.js'
 
+import { applicationProposals } from './finance-native-proposals/application.js'
+
 type FinanceProposalRegistration = {
+  views: readonly FinanceNativeRequirement[]
   view: FinanceNativeRequirement
   read: (db: PrismaClient, actor: AuthorizedActionContext, id: string) => Promise<unknown>
   cancel: (db: PrismaClient, actor: AuthorizedActionContext, id: string) => Promise<unknown>
@@ -21,6 +24,7 @@ const services: Partial<Record<FinanceProposalApprovalAction, FinanceProposalReg
   [APPROVAL_ACTIONS.financeCashPostReceipt]: receiptPostingProposals,
   [APPROVAL_ACTIONS.financeNativeConfigureIssuer]: issuerConfigurationProposals,
   [APPROVAL_ACTIONS.financeNativeCreateSeries]: seriesCreationProposals,
+  ...applicationProposals,
 }
 
 export async function financeProposalFor(db: PrismaClient, actor: AuthorizedActionContext, id: string,

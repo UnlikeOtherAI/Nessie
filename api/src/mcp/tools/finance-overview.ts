@@ -30,6 +30,9 @@ const nativeProposalTools: Record<string, string> = {
   'settlement.record': 'nessie_finance_native_propose',
   'issuer.configure': 'nessie_finance_issuer_propose',
   'series.create': 'nessie_finance_issuer_propose',
+  'allocation.create': 'nessie_finance_application_propose',
+  'allocation.reverse': 'nessie_finance_application_propose',
+  'refund.record': 'nessie_finance_application_propose',
 }
 
 const cashProgramPage: Record<string, FinancePageId> = {

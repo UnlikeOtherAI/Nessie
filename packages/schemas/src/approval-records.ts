@@ -50,13 +50,17 @@ export const APPROVAL_ACTIONS = {
   financeNativeRecordSettlement: 'finance.native.settlement.record',
   financeNativeConfigureIssuer: 'finance.native.issuer.configure',
   financeNativeCreateSeries: 'finance.native.series.create',
+  financeNativeAllocate: 'finance.native.allocation.create',
+  financeNativeReverseAllocation: 'finance.native.allocation.reverse',
+  financeNativeRecordRefund: 'finance.native.refund.record',
 } as const
 export type ApprovalAction = (typeof APPROVAL_ACTIONS)[keyof typeof APPROVAL_ACTIONS]
 
 /** Finance proposals complete inside their owning economic transaction. */
 export const FINANCE_PROPOSAL_APPROVAL_ACTIONS = [APPROVAL_ACTIONS.financeCashPostReceipt,
   APPROVAL_ACTIONS.financeNativeRecordSettlement, APPROVAL_ACTIONS.financeNativeConfigureIssuer,
-  APPROVAL_ACTIONS.financeNativeCreateSeries] as const
+  APPROVAL_ACTIONS.financeNativeCreateSeries, APPROVAL_ACTIONS.financeNativeAllocate,
+  APPROVAL_ACTIONS.financeNativeReverseAllocation, APPROVAL_ACTIONS.financeNativeRecordRefund] as const
 export type FinanceProposalApprovalAction = (typeof FINANCE_PROPOSAL_APPROVAL_ACTIONS)[number]
 export const isFinanceProposalApprovalAction = (action: string): action is FinanceProposalApprovalAction =>
   FINANCE_PROPOSAL_APPROVAL_ACTIONS.some(candidate => candidate === action)
