@@ -61,7 +61,7 @@
       "Kratak dokument koji kaže što prodajete i što smijete tvrditi: proizvode, što rade i čega ne obećavati. Poruke agenta ne smiju sadržavati ništa što nije u njemu.",
       "CRM vašeg tima. Pogledajte <crm>Kontakti i CRM</crm>.",
       "Kanal e-pošte ili telefonski broj u Clientsu s kojeg će poruke odlaziti. Pogledajte <channels>Kanale s kupcima</channels>.",
-      "Vlasnika ili administratora organizacije za alate koje samo oni mogu dodijeliti."
+      "Netko tko može stvarati agente u odabranom timu, upravitelj kanala koji može dodati agenta te vlasnik ili administrator za ograničene alate."
     ]
   },
   "hire": {
@@ -71,11 +71,11 @@
     ],
     "steps": [
       "Otvorite <strong>Administracija</strong> › <strong>Agent Store</strong> i pod <strong>Pruža Nessie</strong> pritisnite <strong>Unajmi</strong> na kartici <strong>Direktor prodaje</strong>.",
-      "Na njegovoj stranici prođite <strong>Prvi koraci</strong>: dodajte ga u razgovor projekta, dajte mu ulogu na kanalu u Clients, dopustite mu istraživanja i čitanje zapisa klijenata. Svaki redak otvara mjesto na kojem se to postavlja.",
+      "Na njegovoj stranici prođite kroz <strong>Prvi koraci</strong>. Dodajte ga u razgovor projekta, dodijelite mu ulogu na kanalu Klijenti i dopustite istraživanje te pristup zapisima klijenata. Neki redci imaju prekidač. Drugi otvaraju odgovarajuće postavke ili navode kome se možete obratiti.",
       "Zatim mu dajte popis u Dokumentima i zadatak, kao u koracima ispod."
     ],
     "after": [
-      "Dok Nessie ne objavi prodajnu metodu, kartica kaže da Direktor prodaje još nije dostupan i ne može se unajmiti. Više o unajmljivanju i svakom retku: <hire>Unajmite agenta kojeg pruža Nessie</hire>."
+      "Ako na kartici piše da Direktor prodaje nije dostupan, izradite dijeljenog agenta pomoću sljedećeg odjeljka. Pogledajte <hire>Unajmite agenta kojeg pruža Nessie</hire> za uvjete unajmljivanja."
     ]
   },
   "create": {
@@ -166,12 +166,22 @@
     ],
     "after": [
       "Riječi su krive? <strong>Vrati agentu…</strong> s bilješkom. Agent je čita pomoću <strong>Read The Outbox</strong> i vraća prepisanu verziju označenu s <strong>Prepisano</strong>.",
-      "Dokazi su krivi, primjerice pogrešan redak ili pogrešna tvrtka? Ponovno pisanje mijenja samo predmet, tekst i razlog, ne i dokaze. Pritisnite <strong>Preskoči</strong>, recite agentu što nije u redu i zamolite ga da pripremi zamjensku poruku kao novi zahtjev, navodeći u razlogu koju poruku zamjenjuje. Stari zahtjev već sadrži tu adresu i neće je primiti dvaput. Preskočena poruka ostaje pod <strong>Preskočeno</strong>; odložena je, nije obrisana."
+      "Pogrešan dokaz, primjerice pogrešan redak ili tvrtka? Prepisivanjem se mijenjaju predmet, tekst i razlog. Da biste zamijenili dokaz, pritisnite <strong>Preskoči</strong> i zatražite zamjenu od agenta u novom zahtjevu. Zatražite da u razlogu navede staru poruku. Stari zahtjev već sadrži tu adresu, a stari nacrt ostaje pod <strong>Preskočeno</strong>.",
+      "Kada klijent odgovori, otvorite njegov razgovor u odjeljku <strong>Klijenti</strong> da biste <followUp>pripremili daljnji odgovor u Izlaznoj pošti</followUp>."
     ],
     "figure": {
       "alt": "Odlazna pošta: pripremljene e-poruke za pregled s lijeve strane, jedna otvorena s desne strane, s e-poštom prvo, zatim zašto je agent odabrao tu osobu, što je pronašao i dokazi.",
       "caption": "Svaka pripremljena poruka prikazuje agentove razloge i dokaze. Preskoči, Vrati agentu…, Zakaži… i Pošalji e-poštu su sve odluke koje imate."
     }
+  },
+  "recovery": {
+    "title": "Kada agent ne može završiti",
+    "items": [
+      "Ako agent ne može otvoriti proračunsku tablicu, provjerite jeste li odabrali pravi tim i podijelili njegovu mapu u odjeljku <strong>Agenti s pristupom</strong>. Na stranici agenta otvorite <strong>Napredno</strong> → <strong>Pristup</strong> i provjerite jesu li omogućeni <strong>Baza znanja</strong> i <strong>Proračunske tablice</strong>. Zatim ponovno pokušajte s jednim retkom.",
+      "Ako <strong>Prvi koraci</strong> kažu da treba obnoviti ulogu kanala, zamolite upravitelja tog kanala da je obnovi. Ako agent može čitati zapise klijenata, ali ne može spremiti nalaze, provjerite CRM alate za stvaranje i ažuriranje zapisa te pristup osobe koja je poslala zahtjev.",
+      "Ako je e-pošta spremna, ali <strong>Pošalji e-poštu</strong> nije dostupan, zamolite osobu koja može odgovoriti na kanalu da je pregleda. Za kanal e-pošte <strong>Samo za čitanje</strong> uključite slanje prije ponovnog pokušaja.",
+      "Nakon djelomičnog pokretanja provjerite spremljene CRM zapise i Izlaznu poštu prije ponovnog pokretanja. Recite agentu koji su retci još otvoreni i ponovno upotrijebite izvorni zahtjev za te retke ako je još dostupan."
+    ]
   },
   "learn": {
     "title": "Ispravite jednom i zadržite pouku",
@@ -239,7 +249,6 @@
     "title": "Dobro je znati",
     "items": [
       "Priprema ništa ne šalje. Odlaznu poštu može čitati svatko u timu, ali njezine poruke može slati samo osoba koja može odgovarati na tom kanalu.",
-      "<strong>Provjeri pristup</strong> na kartici <strong>Pristup</strong> agenta običnim riječima kaže čemu može doći i zašto.",
       "Istraživanje agenta radi na njegovom modelu i troši kredite vašeg tima, osim ako se njegov model ne izvodi na vašem računalu: pogledajte <localModels>AI modele na vlastitim računalima</localModels>.",
       "Poruke Outboxa su za jednu osobu svaka. Da pošaljete istu poruku cijelom popisu, koristite izlaznu seriju: pogledajte <outreach>Izlaznu komunikaciju i Outbox</outreach>.",
       "Agent čita odlaznu poštu svojih kanala u svim popisima, uključujući što je poslano, je li stiglo i je li kupac odgovorio. Njegov planirani rad može čitati i Clients, pa tjedni pregled ne treba nikoga uz sebe. Zapisi klijenata u planiranom radu čitaju se kao osoba koja je napravila raspored.",
