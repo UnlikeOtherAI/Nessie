@@ -43,6 +43,7 @@
       "Aby poprawić zaksięgowany rachunek, najpierw usuń dopasowanie do wyciągu bankowego z jego transakcji. Otwórz rachunek, wybierz <strong>Unieważnij rachunek</strong> i podaj powód oraz datę korekty. Oryginał i korekta pozostają w <strong>Historia rachunków</strong>."
     ],
     "after": [
+      "Administrator może przyznać osobne uprawnienia do dodawania i edytowania dowodów zakupu, księgowania wydatków oraz anulowania dowodów zakupu. Jeśli w Finansach pojawi się opcja ponownego otwarcia duplikatu, otworzy ona dowód zakupu przesłany przez Ciebie.",
       "Aby rozbić na pozycje rachunek, który nie został zaksięgowany, otwórz <strong>Pozycje</strong> i wybierz <strong>Dodaj pozycję rachunku</strong> lub <strong>Edytuj pozycje</strong>. Przed zarejestrowaniem lub powiązaniem rachunku sprawdź, czy pozycje sumują się do zapisanej kwoty rachunku. Jeśli ten sam plik został już zachowany, wybierz <strong>Otwórz zachowany rachunek</strong>, aby otworzyć oryginał i sprawdzić jego dane."
     ]
   },

@@ -43,6 +43,7 @@
       "Om een geboekte bon te corrigeren, verwijder je eerst de koppeling met een bankafschriftregel bij de transactie. Open de bon, kies <strong>Bon ongeldig maken</strong> en geef een reden en correctiedatum op. Het origineel en de correctie blijven staan in de <strong>Bongeschiedenis</strong>."
     ],
     "after": [
+      "Een beheerder kan afzonderlijke rechten geven voor het toevoegen en bewerken van bonnen, het boeken van uitgaven en het ongeldig maken van bonnen. Wanneer Financiën aanbiedt een duplicaat opnieuw te openen, wordt de bon geopend die je zelf hebt geüpload.",
       "Om een niet-geboekte bon uit te splitsen, open je <strong>Regels</strong> en kies je <strong>Bonregel toevoegen</strong> of <strong>Regels bewerken</strong>. Controleer of de regels optellen tot het bedrag van de opgeslagen bon voordat je de bon boekt of koppelt. Als hetzelfde bestand al is bewaard, kies je <strong>Bewaarde bon openen</strong> om het origineel te openen en de gegevens te controleren."
     ]
   },

@@ -262,7 +262,7 @@
     "voided": "Stornováno",
     "receiptDetails": "Podrobnosti dokladu",
     "receiptMissing": "Doklad se nepodařilo najít.",
-    "duplicateReceipt": "Tento soubor už je v Dokladech. Chcete-li změnit údaje, otevřete uložený doklad.",
+    "duplicateReceipt": "Tento soubor už je v Dokladech.",
     "matchedReceipt": "Před stornováním dokladu zrušte spárování s pohybem v bankovním výpisu v části Párování výpisu.",
     "receiptCurrency": "Vyberte účet ve stejné měně, jaká je uvedena na dokladu.",
     "postReceiptHelp": "Zaúčtujte z vybraného účtu výdaj ve výši {{amount}}.",

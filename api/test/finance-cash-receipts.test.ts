@@ -4,8 +4,9 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import {
-  FinanceCashPageSchema, FinanceCashReceiptDetailSchema, FinanceCashReceiptMatchPageSchema,
+  FINANCE_CASH_POLICY_ACTIONS, FinanceCashPageSchema, FinanceCashReceiptDetailSchema, FinanceCashReceiptMatchPageSchema,
   FinanceCashResultSchema, type FinanceCashCommand,
 } from '@nessie/schemas/finance-cash'
 import { registerFinanceCashRoutes } from '../src/routes/finance-cash.js'
@@ -24,17 +25,20 @@ test('selected-team receipts preserve original bytes, post exactly once, and com
   const owner = await db.user.create({ data: { superAdmin: true } })
   // The reader joins the pilot after the first denied read. Their cash policy stays view-only.
   const viewer = await db.user.create({ data: {} })
+  const capturer = await db.user.create({ data: { superAdmin: true } })
+  const poster = await db.user.create({ data: { superAdmin: true, displayName: 'Receipt reviewer' } })
+  const voider = await db.user.create({ data: { superAdmin: true } })
   const org = await db.organization.create({ data: {} })
   const project = await db.project.create({ data: { organizationId: org.id, name: 'Receipt verification' } })
   const team = await db.team.create({ data: { projectId: project.id } })
   const other = await db.team.create({ data: { projectId: project.id } })
   const app = Fastify()
   try {
-    const admit = async (personId: string, teamId: string, writable: boolean) => {
+    const admit = async (personId: string, teamId: string, allowed: ReadonlyArray<typeof FINANCE_CASH_POLICY_ACTIONS[number]>) => {
       await db.teamMember.create({ data: { teamId, userId: personId } })
-      for (const action of ['view', 'create', 'link'] as const) await createPolicyRule(db, {
+      for (const action of FINANCE_CASH_POLICY_ACTIONS) await createPolicyRule(db, {
         organizationId: org.id, scope: 'team', scopeId: teamId, action, resourceType: 'finance_cash',
-        effect: action === 'view' || writable ? 'allow' : 'deny', createdBy: owner.id,
+        effect: allowed.includes(action) ? 'allow' : 'deny', createdBy: owner.id,
         bindings: [{ actorType: 'user', actorId: personId }],
       })
       return admitLocalFinanceHuman(db, AuthorizedActionContextSchema.parse({
@@ -42,16 +46,20 @@ test('selected-team receipts preserve original bytes, post exactly once, and com
         actionContext: { requestId: randomUUID() },
       }))
     }
-    await db.organizationMember.createMany({ data: [owner, viewer].map(user => ({
+    await db.organizationMember.createMany({ data: [owner, viewer, capturer, poster, voider].map(user => ({
       organizationId: org.id, userId: user.id, role: 'member',
     })) })
-    const actor = await admit(owner.id, team.id, true)
-    const otherActor = await admit(owner.id, other.id, true)
-    const reader = await admit(viewer.id, team.id, false)
+    const actor = await admit(owner.id, team.id, FINANCE_CASH_POLICY_ACTIONS)
+    const otherActor = await admit(owner.id, other.id, FINANCE_CASH_POLICY_ACTIONS)
+    const reader = await admit(viewer.id, team.id, ['view'])
+    const captureActor = await admit(capturer.id, team.id, ['view', 'edit'])
+    const postActor = await admit(poster.id, team.id, ['view', 'create'])
+    const voidActor = await admit(voider.id, team.id, ['view', 'revoke'])
     let principal = actor
     registerFinanceCashRoutes(app, { prisma: db, requireActorContext: () => principal, requireUserActor: () => true,
       allowedCorsOrigins: new Set(['https://nessie.test']), config: { mode: 'local' },
       parseHeaderValue: (value: unknown) => typeof value === 'string' ? value : null, isJsonContentType: () => true,
+      personDisplays: createLivePersonDisplayResolver(),
     } as unknown as RouteDeps)
     const send = (command: FinanceCashCommand, key = randomUUID()) => app.inject({
       method: 'POST', path: base, headers: { origin: 'https://nessie.test', 'content-type': 'application/json' },
@@ -63,7 +71,8 @@ test('selected-team receipts preserve original bytes, post exactly once, and com
     }
     const save = async (command: FinanceCashCommand) => saved(await send(command))
     const detail = async (receiptId: string) => {
-      const response = await app.inject(base + '/receipts/' + receiptId)
+      const response = await app.inject({ url: base + '/receipts/' + receiptId,
+        headers: { 'x-nessie-finance-receipt-detail': '2' } })
       assert.equal(response.statusCode, 200, response.body)
       return FinanceCashReceiptDetailSchema.parse(response.json().data)
     }
@@ -77,6 +86,9 @@ test('selected-team receipts preserve original bytes, post exactly once, and com
 
     const accountId = await save(opening)
     const wrongAccount = await save({ ...opening, name: 'Pounds', opening: { currency: 'GBP', amount: '4' } })
+    principal = captureActor
+    assert.equal((await app.inject(base + '?area=receipts')).json().data.write, true)
+    assert.equal((await app.inject(base + '?area=accounts')).json().data.write, false)
     assert.equal((await send({ ...upload, money: { ...upload.money, amount: '2.1371' } })).statusCode, 400)
     assert.equal((await send({ ...upload, mime: 'application/pdf' })).statusCode, 400)
     const receiptId = await save(upload)
@@ -85,6 +97,11 @@ test('selected-team receipts preserve original bytes, post exactly once, and com
     assert.equal(duplicate.statusCode, 409)
     assert.equal(duplicate.json().error.code, 'FINANCE_CASH_DUPLICATE_RECEIPT')
     assert.deepEqual(duplicate.json().error.details, { organizationId: org.id, teamId: team.id, receiptId })
+    principal = actor
+    const otherPersonDuplicate = await send(upload)
+    assert.equal(otherPersonDuplicate.statusCode, 409)
+    assert.equal(otherPersonDuplicate.json().error.code, 'FINANCE_CASH_DUPLICATE_RECEIPT')
+    assert.equal(otherPersonDuplicate.json().error.details, undefined)
 
     const originalPath = base + '/receipts/' + receiptId + '/original'
     const original = await app.inject(originalPath)
@@ -115,11 +132,19 @@ test('selected-team receipts preserve original bytes, post exactly once, and com
     const post = { action: 'postReceipt', receiptId, accountId, expectedRevision: 2, date: '2024-01-16' } as const
     assert.equal((await send(post)).statusCode, 403)
 
-    principal = actor
+    principal = captureActor
+    const captured = await detail(receiptId)
+    assert.deepEqual([captured.write, captured.post, captured.void, captured.link], [true, false, false, false])
+    assert.equal((await send(post)).statusCode, 403)
+    assert.equal((await send({ action: 'voidReceipt', receiptId, expectedRevision: 1, reason: 'Correction' })).statusCode, 403)
     const edit = { action: 'editReceipt', receiptId, expectedRevision: 1, label: 'Display cable',
       date: upload.date, supplierId: null, receiptNumber: 'PO-14', money: upload.money } as const
     assert.equal(await save(edit), receiptId)
     assert.equal((await send(edit)).statusCode, 409)
+    principal = postActor
+    const readyToPost = await detail(receiptId)
+    assert.deepEqual([readyToPost.write, readyToPost.post, readyToPost.void, readyToPost.link], [false, true, false, false])
+    assert.equal((await send({ ...edit, expectedRevision: 2 })).statusCode, 403)
     assert.equal((await send({ ...post, accountId: otherAccount })).statusCode, 404)
     const wrongCurrency = await send({ ...post, accountId: wrongAccount })
     assert.equal(wrongCurrency.statusCode, 400)
@@ -135,21 +160,30 @@ test('selected-team receipts preserve original bytes, post exactly once, and com
     assert.equal(posted.label, 'Display cable')
     assert.equal(posted.movement?.date, post.date)
     assert.deepEqual(posted.history.map(change => change.kind), ['posted', 'edited', 'saved'])
+    assert.deepEqual(posted.history.map(change => change.actorId), [poster.id, capturer.id, capturer.id])
+    assert.equal(posted.history[0]?.actorName, 'Receipt reviewer')
     assert.equal(posted.history[1]?.kind === 'edited' && posted.history[1].previous.receiptNumber, 'PO-13')
     assert.equal((await accounts()).find(row => row.id === accountId)?.amount, '7.864')
 
     const voidReceipt = { action: 'voidReceipt', receiptId, expectedRevision: 3,
       date: '2024-01-17', reason: 'Recorded from the wrong account' } as const
+    assert.equal((await send(voidReceipt)).statusCode, 403)
+    principal = actor
     await save({ action: 'import', accountId, lines: [{ externalId: 'match_1', date: post.date,
       description: 'Display cable', amount: '-2.137' }] })
     const lines = FinanceCashPageSchema.parse((await app.inject(base + '?area=reconciliation')).json().data)
     const lineId = lines.rows[0]!.id
     const entryId = posted.movement!.id
     await save({ action: 'match', lineId, entryId, expectedEntryId: null })
+    principal = voidActor
+    const readyToVoid = await detail(receiptId)
+    assert.deepEqual([readyToVoid.write, readyToVoid.post, readyToVoid.void, readyToVoid.link], [false, false, true, false])
     const matched = await send(voidReceipt)
     assert.equal(matched.statusCode, 409)
     assert.equal(matched.json().error.code, 'FINANCE_CASH_MATCHED_RECEIPT')
+    principal = actor
     await save({ action: 'match', lineId, expectedEntryId: entryId, entryId: null })
+    principal = voidActor
     const voidKey = randomUUID()
     assert.equal(saved(await send(voidReceipt, voidKey)), receiptId)
     assert.equal(saved(await send(voidReceipt, voidKey)), receiptId)
@@ -159,8 +193,10 @@ test('selected-team receipts preserve original bytes, post exactly once, and com
     assert.equal(voided.movement?.id, entryId)
     assert.equal(voided.movement?.reversal?.date, voidReceipt.date)
     assert.equal(voided.history[0]?.kind === 'voided' && voided.history[0].reason, voidReceipt.reason)
+    assert.equal(voided.history[0]?.actorId, voider.id)
     assert.equal((await accounts()).find(row => row.id === accountId)?.amount, '10.001')
     assert.deepEqual((await app.inject(originalPath)).rawPayload, png)
+    principal = actor
     const replacement = await save(upload)
     assert.notEqual(replacement, receiptId, 'a void leaves the original available for a corrected receipt')
     const expense = { action: 'entry', accountId, description: 'Expense already recorded',
@@ -291,7 +327,7 @@ test('selected-team receipts preserve original bytes, post exactly once, and com
       await db.financeCashMutation.deleteMany({ where: byBook })
       await db.financeCashBook.deleteMany({ where: { id: { in: bookIds } } })
       await db.organization.delete({ where: { id: org.id } })
-      await db.user.deleteMany({ where: { id: { in: [owner.id, viewer.id] } } })
+      await db.user.deleteMany({ where: { id: { in: [owner.id, viewer.id, capturer.id, poster.id, voider.id] } } })
     } finally { await db.$disconnect() }
   }
 })

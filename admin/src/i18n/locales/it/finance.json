@@ -262,7 +262,7 @@
     "voided": "Annullata",
     "receiptDetails": "Dati della ricevuta",
     "receiptMissing": "Impossibile trovare questa ricevuta.",
-    "duplicateReceipt": "Questo file è già presente in Ricevute. Apri la ricevuta salvata per modificarne i dati.",
+    "duplicateReceipt": "Questo file è già presente in Ricevute.",
     "matchedReceipt": "Rimuovi l’abbinamento in Riconciliazione bancaria prima di annullare la ricevuta.",
     "receiptCurrency": "Scegli un conto nella stessa valuta della ricevuta.",
     "postReceiptHelp": "Registra una spesa di {{amount}} sul conto selezionato.",

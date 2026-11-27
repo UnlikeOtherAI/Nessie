@@ -43,6 +43,7 @@
       "Til að leiðrétta bókaða kvittun skal fyrst fjarlægja allar paranir við bankayfirlit úr færslunni. Opnið kvittunina, veljið <strong>Ógilda kvittun</strong> og skráið ástæðu og dagsetningu leiðréttingar. Upprunalega kvittunin og leiðréttingin haldast í <strong>Saga kvittana</strong>."
     ],
     "after": [
+      "Kerfisstjóri getur veitt aðskildar heimildir til að bæta við og breyta kvittunum, skrá útgjöld og ógilda kvittanir. Ef Fjármál bjóða upp á að opna tvítekna kvittun aftur opnast kvittunin sem þú hlóðst upp.",
       "Til að sundurliða kvittun sem ekki hefur verið bókuð, opnið <strong>Línuliðir</strong> og veljið <strong>Bæta við kvittunarlínu</strong> eða <strong>Breyta línum</strong>. Athugið hvort línurnar gefi samtals upphæð vistuðu kvittunarinnar áður en hún er skráð eða tengd. Ef sama skrá var þegar vistuð, veljið <strong>Opna vistaða kvittun</strong> til að opna frumritið og yfirfara upplýsingar þess."
     ]
   },

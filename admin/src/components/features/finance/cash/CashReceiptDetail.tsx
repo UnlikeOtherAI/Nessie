@@ -35,6 +35,8 @@ function ReceiptFacts({ facts }: { facts: FinanceFact[] }) {
 
 export function CashReceiptDetail({ id }: { id: string }) {
   const { t, i18n } = useTranslation('finance')
+  const { t: tOperations } = useTranslation('operations')
+  const { t: tCommon } = useTranslation('common')
   const session = useOptionalAuthSession()
   const { identity } = useFinancePageAdmission()
   const open = useOpenRoute()
@@ -50,7 +52,8 @@ export function CashReceiptDetail({ id }: { id: string }) {
     priority: LOCAL_BACK_PRIORITY.columnBase, onBack: () => setEditor(undefined) })
   const actions = detail ? cashReceiptActions(detail) : []
   const facts = detail ? cashReceiptFacts(detail, i18n.language, t).slice(1) : []
-  const history = detail ? cashReceiptHistory(detail, i18n.language, t) : []
+  const history = detail ? cashReceiptHistory(detail, i18n.language, t,
+    tOperations('audit.actor'), tCommon('unknownUser')) : []
   const count = Math.ceil((detail?.historyTotal ?? 0) / FINANCE_RECEIPT_HISTORY_PAGE_SIZE)
   const stale = Boolean(editor && detail
     && (editor.receipt.revision !== detail.revision || !actions.includes(editor.action)))
@@ -139,7 +142,7 @@ export function CashReceiptDetail({ id }: { id: string }) {
           {movement.existing ? <p className="mt-3">{t(movement.locked ? 'cash.receiptMatch.locked' : 'cash.receiptMatch.linked')}</p> : null}
           {movement.existing && !movement.locked && detail.link ? <CashReceiptDetach receipt={detail}
             entryId={movement.id} canUse={query.canUse} onSaved={refresh} /> : null}
-          {matched && detail.write && !movement.existing ? <div className="mt-3 grid justify-items-start gap-2">
+          {matched && detail.void && !movement.existing ? <div className="mt-3 grid justify-items-start gap-2">
             <p>{t('cash.matchedReceipt')}</p>
             <button type="button" className="admin-button admin-button-secondary"
               onClick={() => { void open(cashPagePath('reconciliation')) }}>{t('cash.reconciliation')}</button>

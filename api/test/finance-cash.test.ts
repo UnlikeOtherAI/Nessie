@@ -36,7 +36,7 @@ test('team cash book persists movements, matches and originals exactly once and 
     const teamActor = async () => {
       const team = await db.team.create({ data: { projectId: project.id } })
       await db.teamMember.create({ data: { teamId: team.id, userId: user.id } })
-      for (const action of ['view', 'create', 'link'] as const) await createPolicyRule(db, {
+      for (const action of ['view', 'create', 'edit', 'link'] as const) await createPolicyRule(db, {
         organizationId: org.id, scope: 'team', scopeId: team.id, action, resourceType: 'finance_cash',
         effect: 'allow', createdBy: user.id, bindings: [{ actorType: 'user', actorId: user.id }] })
       return admitLocalFinanceHuman(db, AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: user.id },
