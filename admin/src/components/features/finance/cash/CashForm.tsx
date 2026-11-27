@@ -81,7 +81,9 @@ export function CashForm({ action, selection, receipt, template, preferredCurren
         return
       }
       const problem = cashErrorKey(e)
-      setDuplicate(canUse() ? duplicateCashReceipt(e, scope) : undefined)
+      // Kept even when the page's short read lease renewed during the request: the id is
+      // the selected team's own answer, and opening it is admitted again at the press.
+      setDuplicate(duplicateCashReceipt(e, scope))
       if (problem === 'conflict' || problem === 'matchedReceipt') onConflict?.()
       setError(problem)
     }

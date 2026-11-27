@@ -308,6 +308,33 @@
       "linked": "Vinculado a un gasto registrado.",
       "locked": "Este gasto pertenece a un periodo de tesorería cerrado. Vuelve a abrir el periodo para desvincular el recibo."
     },
+    "receiptCategory": {
+      "title": "Categoría del gasto",
+      "reading": "Leyendo el recibo…",
+      "suggested": "Sugerencia: {{category}}",
+      "use": "Usar {{category}}",
+      "choose": "Elegir una categoría",
+      "chooseAnother": "Elegir otra categoría",
+      "change": "Cambiar categoría",
+      "save": "Guardar categoría",
+      "carried": "Se aplicará al gasto cuando lo registres o lo vincules.",
+      "noMatch": "Ninguna de tus categorías encaja con este recibo. Elige una.",
+      "unreadable": "No se pudo leer este archivo. Elige tú la categoría o añade una foto nítida del recibo.",
+      "failed": "Esta vez no se pudo hacer una sugerencia. Elige tú la categoría o vuelve a pedirla.",
+      "again": "Sugerir de nuevo",
+      "noCategories": "Añade una categoría de gasto para recibir sugerencias para tus recibos.",
+      "addCategories": "Añadir categorías",
+      "noModel": "Este equipo no tiene configurado ningún modelo de IA, así que no hay sugerencia.",
+      "noPictures": "El modelo de IA del equipo no puede leer imágenes, así que no hay sugerencia.",
+      "split": "Este gasto está dividido entre varias categorías. Cámbialas en la transacción.",
+      "amountDiffers": "El archivo muestra {{read}}, pero el recibo se guardó con {{entered}}. Comprueba el importe.",
+      "dateDiffers": "El archivo tiene fecha {{read}}, pero el recibo se guardó con {{entered}}. Comprueba la fecha.",
+      "source": "Elegida a partir de",
+      "fromSuggestion": "Sugerencia"
+    },
+    "receiptFile": "Elige un archivo PDF, JPEG o PNG de hasta 5 MiB.",
+    "storageQuota": "El almacenamiento del equipo está lleno, así que el recibo no se guardó. Libera espacio o pide a un administrador que amplíe el límite y vuelve a añadirlo.",
+    "receiptCredits": "Al equipo no le quedan créditos de IA, así que no se hizo ninguna sugerencia.",
     "receiptHistory": {
       "lines": "Partidas editadas",
       "matched": "Vinculado a un gasto registrado",
@@ -317,7 +344,8 @@
       "edited": "Datos anteriores",
       "posted": "Gasto registrado",
       "voided": "Recibo anulado",
-      "recordedAt": "Fecha del registro"
+      "recordedAt": "Fecha del registro",
+      "categorised": "Categoría elegida"
     }
   },
   "invoicePresentation": {

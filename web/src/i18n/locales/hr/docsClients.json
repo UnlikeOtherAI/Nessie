@@ -46,7 +46,8 @@
     "after": [
       "Administrator može dodijeliti zasebne dozvole za dodavanje i uređivanje računa, knjiženje troškova i poništavanje računa. Ako Financije ponude ponovno otvaranje duplikata, otvorit će račun koji ste vi prenijeli.",
       "Za raščlambu neproknjižene potvrde na stavke otvorite <strong>Stavke retka</strong> i odaberite <strong>Dodaj redak potvrde</strong> ili <strong>Uredi retke</strong>. Prije evidentiranja ili povezivanja provjerite da se stavke retka zbrajaju u iznos spremljene potvrde. Ako je ista datoteka već bila pohranjena, odaberite <strong>Otvori pohranjenu potvrdu</strong> da otvorite izvornik i provjerite njegove pojedinosti.",
-      "Odaberite izvornu datoteku za pregled ili preuzimanje. Ako otisnuta jedinična cijena uključuje PDV, odaberite cijenu s PDV-om i unesite otisnutu cijenu."
+      "Odaberite izvornu datoteku za pregled ili preuzimanje. Ako otisnuta jedinična cijena uključuje PDV, odaberite cijenu s PDV-om i unesite otisnutu cijenu.",
+      "Kada otvorite račun bez kategorije, Nessie ga čita pomoću AI modela vašeg tima i predlaže jednu od vaših kategorija troškova. Provjerite prijedlog prema izvorniku, zatim ga prihvatite ili odaberite drugu kategoriju. Kategorija se primjenjuje na trošak kada ga evidentirate ili povežete. Najprije dodajte kategorije troškova u <strong>Financije</strong> › <strong>Postavke</strong>. Ako se datoteka ne može pročitati ili AI model nije dostupan, sami odaberite kategoriju."
     ]
   },
   "financeReceiptMatching": {

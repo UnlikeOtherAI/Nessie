@@ -8,6 +8,7 @@ import { FinanceCashPageSchema, FinanceCashReceiptDetailSchema, FinanceCashRecei
   FinanceCashResultSchema } from '@nessie/schemas/finance-cash'
 import { FinancePayablePageSchema, FinancePayableProposalSchema,
   type FinancePayableCommand } from '@nessie/schemas/finance-payables'
+import { FinanceCashReceiptCategorySchema } from '@nessie/schemas/finance-cash-receipt-category'
 
 import { openFinanceMcpFixture } from './fixtures/finance-mcp-journey.js'
 
@@ -15,6 +16,7 @@ const section = 'finance'
 const tools = {
   save: 'nessie_finance_cash_save', changes: 'nessie_finance_change_get',
   receipt: 'nessie_finance_receipt_get', list: 'nessie_finance_cash_list', original: 'nessie_finance_file_get',
+  category: 'nessie_finance_receipt_category_get', suggest: 'nessie_finance_receipt_category_suggest',
   handoff: 'nessie_finance_handoff_get',
   proposal: 'nessie_finance_proposal_get', cancel: 'nessie_finance_proposal_cancel',
 }
@@ -228,7 +230,7 @@ test('paired Finance discovers, recovers and verifies a receipt over Streamable 
   assert.equal(descriptors.isError, false)
   const expected = { [tools.save]: 'write', [tools.changes]: 'read', [tools.receipt]: 'read',
     [tools.list]: 'read', [tools.original]: 'read', [tools.handoff]: 'read',
-    [tools.proposal]: 'read', [tools.cancel]: 'write' }
+    [tools.proposal]: 'read', [tools.cancel]: 'write', [tools.category]: 'read', [tools.suggest]: 'write' }
   for (const [name, effect] of Object.entries(expected)) {
     const descriptor = descriptors.data.tools.find((entry: { name: string }) => entry.name === name)
     assert.ok(descriptor, name)
@@ -276,6 +278,25 @@ test('paired Finance discovers, recovers and verifies a receipt over Streamable 
   assert.equal(before.write, false)
   assert.equal(before.movement, null)
   assert.deepEqual(before.money, upload.command.money)
+  const category = await run(reader, 'read', tools.category, { receiptId })
+  assert.equal(category.isError, false, JSON.stringify(category.data))
+  const current = FinanceCashReceiptCategorySchema.parse(category.data)
+  assert.equal(current.receiptId, receiptId)
+  assert.equal(current.write, false)
+  assert.equal(current.applied, null)
+  const operation = await run(reader, 'read', 'nessie_finance_operation_list', {
+    operation: 'receipt.category.suggest', recordId: receiptId,
+  })
+  assert.equal(operation.isError, false)
+  assert.equal(operation.data.operations[0]?.tool, tools.suggest)
+  assert.ok(operation.data.operations[0]?.url.endsWith('/receipts/' + receiptId))
+  await refusal(run(reader, 'write', tools.suggest, { receiptId }), { scope: 'finance_write' })
+  const suggestion = await run(writer, 'write', tools.suggest, { receiptId })
+  assert.equal(suggestion.isError, false, JSON.stringify(suggestion.data))
+  const resultCategory = FinanceCashReceiptCategorySchema.parse(suggestion.data)
+  assert.equal(resultCategory.blocked, 'no_categories')
+  assert.equal(resultCategory.revision, before.revision)
+  assert.equal(resultCategory.applied, null)
   const file = await run(reader, 'read', tools.original, { kind: 'receipt', recordId: receiptId })
   assert.equal(file.isError, false, JSON.stringify(file.data))
   const bytes = Buffer.from(upload.command.original, 'base64')

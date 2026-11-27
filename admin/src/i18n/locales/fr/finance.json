@@ -308,6 +308,33 @@
       "linked": "Associé à une dépense enregistrée.",
       "locked": "Cette dépense appartient à une période de trésorerie clôturée. Rouvrez la période pour dissocier le justificatif."
     },
+    "receiptCategory": {
+      "title": "Catégorie de dépense",
+      "reading": "Lecture du reçu…",
+      "suggested": "Suggestion : {{category}}",
+      "use": "Utiliser {{category}}",
+      "choose": "Choisir une catégorie",
+      "chooseAnother": "Choisir une autre catégorie",
+      "change": "Changer de catégorie",
+      "save": "Enregistrer la catégorie",
+      "carried": "Elle sera appliquée à la dépense lorsque vous l’enregistrerez ou l’associerez.",
+      "noMatch": "Aucune de vos catégories ne correspond à ce reçu. Choisissez-en une.",
+      "unreadable": "Ce fichier n’a pas pu être lu. Choisissez vous-même une catégorie ou ajoutez une photo nette du reçu.",
+      "failed": "Aucune suggestion n’a pu être faite cette fois. Choisissez une catégorie ou demandez à nouveau.",
+      "again": "Suggérer à nouveau",
+      "noCategories": "Ajoutez une catégorie de dépense pour recevoir des suggestions pour vos reçus.",
+      "addCategories": "Ajouter des catégories",
+      "noModel": "Aucun modèle d’IA n’est configuré pour cette équipe, il n’y a donc pas de suggestion.",
+      "noPictures": "Le modèle d’IA de l’équipe ne peut pas lire les images, il n’y a donc pas de suggestion.",
+      "split": "Cette dépense est répartie entre plusieurs catégories. Modifiez-les sur la transaction.",
+      "amountDiffers": "Le fichier indique {{read}}, mais le reçu a été enregistré avec {{entered}}. Vérifiez le montant.",
+      "dateDiffers": "Le fichier est daté du {{read}}, mais le reçu a été enregistré au {{entered}}. Vérifiez la date.",
+      "source": "Choisie à partir de",
+      "fromSuggestion": "Suggestion"
+    },
+    "receiptFile": "Choisissez un fichier PDF, JPEG ou PNG de 5 Mio au maximum.",
+    "storageQuota": "L’espace de stockage de l’équipe est plein, le reçu n’a donc pas été enregistré. Libérez de l’espace ou demandez à un administrateur d’augmenter la limite, puis ajoutez-le à nouveau.",
+    "receiptCredits": "L’équipe n’a plus de crédits IA, aucune suggestion n’a donc été faite.",
     "receiptHistory": {
       "lines": "Lignes modifiées",
       "matched": "Association à une dépense enregistrée",
@@ -317,7 +344,8 @@
       "edited": "Informations précédentes",
       "posted": "Dépense enregistrée",
       "voided": "Reçu annulé",
-      "recordedAt": "Enregistré le"
+      "recordedAt": "Enregistré le",
+      "categorised": "Catégorie choisie"
     }
   },
   "invoicePresentation": {

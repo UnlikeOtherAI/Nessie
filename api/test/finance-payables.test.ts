@@ -8,6 +8,7 @@ import { FinanceCashExportPayableSchema } from '@nessie/schemas/finance-cash-rep
 import type { FinancePayableCommand } from '@nessie/schemas/finance-payables'
 import { readFinanceCash, saveFinanceCash } from '../src/services/finance-cash/service.js'
 import { readCashReceipt, readCashReceiptOriginal } from '../src/services/finance-cash/receipts.js'
+import { createReceiptFiles } from './finance-cash-files.fixture.js'
 import { readCashReceiptMatches } from '../src/services/finance-cash/receipt-matching.js'
 import { lockFinancePayableBook, readCashReportPayables, readFinancePayables,
   readFinancePayableProposalReview, saveFinancePayable } from '../src/services/finance-payables/service.js'
@@ -52,7 +53,9 @@ test('supplier bills retain their originals and settle once against selected-tea
       actor: { actorType: 'user', actorId: viewer.id }, tenant: { organizationId: org.id, teamId },
       actionContext: { requestId: randomUUID() },
     }))
-    const cash = (command: FinanceCashCommand) => saveFinanceCash(db, actor, randomUUID(), command)
+    const receiptFiles = await createReceiptFiles(db)
+    const cash = (command: FinanceCashCommand) =>
+      saveFinanceCash(db, actor, randomUUID(), command, receiptFiles.files)
     const write = (command: FinancePayableCommand, key = randomUUID()) => saveFinancePayable(db, actor, key, command)
     const supplierId = (await cash({ action: 'supplier', name: 'Paper shop', reference: 'SUP-5' })).resultId
     const account = { action: 'account', name: 'Till', date: '2026-01-01', opening: { amount: '50', currency: 'GBP' } } as const
@@ -74,8 +77,10 @@ test('supplier bills retain their originals and settle once against selected-tea
     await assert.rejects(readFinancePayables(db, other, { supplierId, billId, page: 1 }), { code: 'not_found' })
     await assert.rejects(cash({ action: 'postReceipt', receiptId, expectedRevision: 1, accountId, date }), { code: 'conflict' })
     const scope = { organizationId: org.id, teamId: actor.tenant.teamId! }
-    assert.deepEqual(Buffer.from((await readCashReceiptOriginal(db, scope, receiptId)).original), original)
-    assert.deepEqual((await readCashReceipt(db, scope, receiptId, 1, { write: true })).payableBill, { id: billId, supplierId })
+    const evidenceFile = await readCashReceiptOriginal(db, scope, receiptId, receiptFiles.files)
+    assert.deepEqual(Buffer.from(evidenceFile.original), original)
+    const evidence = await readCashReceipt(db, scope, receiptId, 1, { write: true })
+    assert.deepEqual(evidence.payableBill, { id: billId, supplierId })
     const receipts = await readFinanceCash(db, actor, FinanceCashQuerySchema.parse({ area: 'receipts' }))
     assert.deepEqual(receipts.rows.find(row => row.id === receiptId)?.payableBill, { id: billId, supplierId })
     const read = () => readFinancePayables(db, actor, { supplierId, billId, page: 1 })
@@ -189,7 +194,8 @@ test('supplier bills retain their originals and settle once against selected-tea
     assert.equal((await detail()).adjustments[0]?.kind, 'void')
     assert.deepEqual((await read()).balances, [{ currency: 'KWD', amount: '1.000' }])
     assert.equal(await cashBalance(), '39.50')
-    assert.deepEqual(Buffer.from((await readCashReceiptOriginal(db, scope, receiptId)).original), original)
+    const voidedEvidence = await readCashReceiptOriginal(db, scope, receiptId, receiptFiles.files)
+    assert.deepEqual(voidedEvidence.original, original)
     await assert.rejects(write({ ...payment, expectedRevision: 6, reference: 'After void', date: '2026-02-05' }),
       { code: 'conflict' })
     const exportedBill = (until: string) => db.$transaction(async tx =>
