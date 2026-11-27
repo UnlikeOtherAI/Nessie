@@ -88,7 +88,6 @@
           "when": "Každý pondelok · 08:00",
           "chores": {
             "report": "Týždenný report do #leadership",
-            "invoices": "Urgovať neuhradené faktúry",
             "roadmap": "Aktualizovať dokument s plánom"
           },
           "chip": "Hotovo za týždeň 38 · ďalší beh o 7 dní"

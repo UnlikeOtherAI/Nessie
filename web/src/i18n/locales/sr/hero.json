@@ -101,15 +101,9 @@
       },
       "finance": {
         "label": "Finansije",
-        "title": "Zaključite knjige bez neprospavanih noći.",
-        "summary": "Zakasnele fakture se urgiraju svake nedelje, vašim tonom.",
-        "stages": [
-          "Provera ponedeljkom",
-          "Nalazi zakasnele",
-          "Piše opomene",
-          "Vi odobravate",
-          "Novac stiže"
-        ]
+        "title": "Pregledajte dospele fakture",
+        "summary": "Priložite izvoz iz Finansija da pregledate dospele fakture i pripremite nacrte opomena.",
+        "stages": ["Priložite izvoz", "Nalazi zakasnele", "Piše opomene"]
       },
       "operations": {
         "label": "Operativa",

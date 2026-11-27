@@ -48,7 +48,7 @@
       "En administratör kan ge separata behörigheter för att lägga till och redigera kvitton, bokföra utgifter och makulera kvitton. Om Ekonomi erbjuder att öppna en dubblett igen visas kvittot som du laddade upp.",
       "För att specificera ett ej bokfört kvitto, öppna <strong>Radposter</strong> och välj <strong>Lägg till kvittorad</strong> eller <strong>Redigera rader</strong>. Kontrollera att raderna summerar till det sparade kvittobeloppet innan du registrerar eller kopplar kvittot. Om samma fil redan har sparats, välj <strong>Öppna sparat kvitto</strong> för att öppna originalet och kontrollera uppgifterna.",
       "Välj originalfilen för att förhandsgranska eller ladda ned den. Om det tryckta styckpriset inkluderar moms väljer du alternativet med moms och anger det tryckta priset.",
-      "När du öppnar ett kvitto utan kategori läser Nessie det med ditt teams AI-modell och föreslår en av dina utgiftskategorier. Jämför förslaget med originalet och godkänn det eller välj en annan kategori. Kategorin läggs på utgiften när du bokför eller kopplar den. Lägg först till utgiftskategorier under <strong>Ekonomi</strong> › <strong>Inställningar</strong>. Om filen inte kan läsas eller ingen AI-modell är tillgänglig väljer du kategorin själv."
+      "Välj <strong>Föreslå kategori</strong> för att be teamets modell om en utgiftskategori. Jämför förslaget med originalet och godkänn det eller välj en annan kategori. Kategorin läggs på utgiften när du bokför eller kopplar den. Lägg först till utgiftskategorier under <strong>Ekonomi</strong> › <strong>Inställningar</strong>. Om filen inte kan läsas eller ingen AI-modell är tillgänglig väljer du kategorin själv."
     ]
   },
   "financeReceiptMatching": {

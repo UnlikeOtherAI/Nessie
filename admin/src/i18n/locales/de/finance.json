@@ -344,6 +344,8 @@
       "locked": "Diese Ausgabe liegt in einem geschlossenen Buchungszeitraum. Öffnen Sie den Zeitraum erneut, um die Belegverknüpfung zu lösen."
     },
     "receiptCategory": {
+      "suggest": "Kategorie vorschlagen",
+      "readNotice": "Das Modell Ihres Teams liest den Beleg. Scans kann zuerst der zugelassene Dokumentenleser verarbeiten.",
       "title": "Ausgabenkategorie",
       "reading": "Beleg wird gelesen…",
       "suggested": "Vorschlag: {{category}}",

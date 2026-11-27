@@ -18,6 +18,10 @@ from trustworthy sources, preferring government, tax authorities and regulators.
 It records sources, dates and applicable rules. Every agent-driven calculation
 must be independently recomputed and adversarially reviewed by an internal
 subagent before use or reporting; discrepancies are resolved and checked again.
+That subagent's recomputation completes the check. It inherits CFO's
+instructions and cannot start workers of its own, so the prompt tells it to
+report as the reviewer, and tells CFO to commission another review only after a
+correction or changed figures.
 
 ## Authentication and payments
 
@@ -38,6 +42,23 @@ Check uncertain payment outcomes before retrying to avoid duplication.
 The payment instruction is prompt guidance using existing cards, not a new
 financial classifier or universal runtime payment gate. Do not describe it as
 a technical guarantee against every possible payment route.
+
+## Records on the Finance pages
+
+Nessie conversations have no built-in access to the cash book, receipts,
+supplier bills, invoices or reports kept on the Finance pages. `finance_native_read` and
+`finance_native_recover` stay out of the catalogue
+([native agent tools](../testing/finance-native-agent-tools.md)).
+
+`worker/src/run/execute/finance-routing.ts` tells a run this. The block is added
+for a person in the Finance rollout, outside the website assistant. Tool names
+do not establish access to the records. The guidance directs an authorized
+person to **Finance** → **Reports** → **Freeze export**. Download the CSV and
+attach it to a private conversation you choose. The file follows ordinary
+attachment access. The agent should explain the date and coverage of the file.
+
+The block is prompt guidance. Check it in a real conversation
+([Finance AI services](../testing/finance-ai-services.md)).
 
 ## Tool contracts and verification
 

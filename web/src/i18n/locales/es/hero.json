@@ -63,9 +63,9 @@
       },
       "finance": {
         "label": "Finanzas",
-        "title": "Cierra las cuentas sin trasnochar.",
-        "summary": "Las facturas vencidas se reclaman cada semana, con tu tono.",
-        "stages": ["Revisión del lunes", "Detecta impagos", "Redacta recordatorios", "Tú apruebas", "Entra el dinero"]
+        "title": "Revisa las facturas vencidas",
+        "summary": "Adjunta una exportación de Finanzas para revisar las facturas vencidas y redactar recordatorios.",
+        "stages": ["Adjunta la exportación", "Detecta impagos", "Redacta recordatorios"]
       },
       "operations": {
         "label": "Operaciones",

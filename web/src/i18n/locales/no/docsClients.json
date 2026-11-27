@@ -48,7 +48,7 @@
       "En administrator kan gi separate tilganger til å legge til og redigere kvitteringer, føre utgifter og annullere kvitteringer. Hvis Økonomi tilbyr å åpne et duplikat på nytt, åpnes kvitteringen du selv lastet opp.",
       "For å spesifisere en ikke-bokført kvittering, åpne <strong>Linjer</strong> og velg <strong>Legg til kvitteringslinje</strong> eller <strong>Rediger linjer</strong>. Kontroller at linjene summerer seg til det lagrede kvitteringsbeløpet før du bokfører eller kobler kvitteringen. Hvis samme fil allerede er arkivert, velg <strong>Åpne arkivert kvittering</strong> for å åpne originalen og kontrollere opplysningene.",
       "Velg originalfilen for å forhåndsvise eller laste den ned. Hvis den trykte enhetsprisen inkluderer merverdiavgift, velger du pris med mva. og skriver inn den trykte prisen.",
-      "Når du åpner en kvittering uten kategori, leser Nessie den med teamets AI-modell og foreslår en av utgiftskategoriene dine. Sammenlign forslaget med originalen, og godta det eller velg en annen kategori. Kategorien legges på utgiften når du registrerer eller kobler den. Legg først til utgiftskategorier under <strong>Økonomi</strong> › <strong>Innstillinger</strong>. Hvis filen ikke kan leses, eller ingen AI-modell er tilgjengelig, velger du kategorien selv."
+      "Velg <strong>Foreslå kategori</strong> for å be teamets modell om en utgiftskategori. Sammenlign forslaget med originalen, og godta det eller velg en annen kategori. Kategorien legges på utgiften når du registrerer eller kobler den. Legg først til utgiftskategorier under <strong>Økonomi</strong> › <strong>Innstillinger</strong>. Hvis filen ikke kan leses, eller ingen AI-modell er tilgjengelig, velger du kategorien selv."
     ]
   },
   "financeReceiptMatching": {

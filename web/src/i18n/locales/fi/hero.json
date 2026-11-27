@@ -63,9 +63,9 @@
       },
       "finance": {
         "label": "Talous",
-        "title": "Kirjanpito kiinni ilman valvottuja öitä.",
-        "summary": "Erääntyneistä laskuista muistutetaan joka viikko sinun sävyssäsi.",
-        "stages": ["Maanantain tarkistus", "Löytää erääntyneet", "Luonnostelee muistutukset", "Sinä hyväksyt", "Rahat tulevat"]
+        "title": "Tarkista erääntyneet laskut",
+        "summary": "Liitä Talous-osion vientitiedosto, jotta voit tarkistaa erääntyneet laskut ja luonnostella maksumuistutuksia.",
+        "stages": ["Liitä vientitiedosto", "Löytää erääntyneet", "Luonnostelee muistutukset"]
       },
       "operations": {
         "label": "Toiminta",

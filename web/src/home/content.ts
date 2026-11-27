@@ -168,7 +168,7 @@ export function useAiBandCopy() {
       card(cards.repeat, {
         kind: 'repeat',
         when: cards.repeat.demo.when,
-        chores: [chores.report, chores.invoices, chores.roadmap],
+        chores: [chores.report, chores.roadmap],
         chip: cards.repeat.demo.chip,
       }),
       card(cards.approval, { kind: 'approval', ...cards.approval.demo }),

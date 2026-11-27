@@ -48,7 +48,7 @@
       "Skrbnik lahko ločeno dodeli dovoljenja za dodajanje in urejanje potrdil, knjiženje stroškov in razveljavitev potrdil. Če Finance ponudijo ponovno odpiranje dvojnika, odprejo potrdilo, ki ste ga naložili vi.",
       "Če želite razčleniti potrdilo, ki še ni knjiženo, odprite <strong>Postavke</strong> in izberite <strong>Dodaj postavko potrdila</strong> ali <strong>Uredi postavke</strong>. Preverite, ali se postavke seštejejo v znesek shranjenega potrdila, preden ga evidentirate ali povežete. Če je bila ista datoteka že shranjena, izberite <strong>Odpri shranjeno potrdilo</strong>, da odprete izvirnik in preverite njegove podatke.",
       "Izberite izvirno datoteko za predogled ali prenos. Če natisnjena cena na enoto vključuje DDV, izberite možnost s DDV in vnesite natisnjeno ceno.",
-      "Ko odprete račun brez kategorije, ga Nessie prebere z modelom UI vaše ekipe in predlaga eno od vaših kategorij stroškov. Predlog primerjajte z izvirnikom, nato ga sprejmite ali izberite drugo kategorijo. Kategorija se uporabi pri strošku, ko ga knjižite ali povežete. Najprej dodajte kategorije stroškov v razdelku <strong>Finance</strong> › <strong>Nastavitve</strong>. Če datoteke ni mogoče prebrati ali model UI ni na voljo, kategorijo izberite sami."
+      "Izberite <strong>Predlagaj kategorijo</strong>, da model vaše ekipe predlaga kategorijo izdatka. Predlog primerjajte z izvirnikom, nato ga sprejmite ali izberite drugo kategorijo. Kategorija se uporabi pri strošku, ko ga knjižite ali povežete. Najprej dodajte kategorije stroškov v razdelku <strong>Finance</strong> › <strong>Nastavitve</strong>. Če datoteke ni mogoče prebrati ali model UI ni na voljo, kategorijo izberite sami."
     ]
   },
   "financeReceiptMatching": {

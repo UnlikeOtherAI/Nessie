@@ -63,9 +63,9 @@
       },
       "finance": {
         "label": "Finansije",
-        "title": "Zaključite knjige bez noćnih smjena.",
-        "summary": "Neplaćene fakture se svake sedmice urgiraju, vašim tonom.",
-        "stages": ["Provjera ponedjeljkom", "Nalazi dospjele", "Priprema opomene", "Vi odobravate", "Novac stiže"]
+        "title": "Pregledajte dospjele fakture",
+        "summary": "Priložite izvoz iz Finansija da pregledate dospjele fakture i sastavite nacrte opomena.",
+        "stages": ["Priložite izvoz", "Nalazi dospjele", "Priprema opomene"]
       },
       "operations": {
         "label": "Operacije",
