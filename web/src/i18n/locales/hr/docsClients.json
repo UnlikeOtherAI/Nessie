@@ -92,7 +92,8 @@
     "steps": [
       "Otvorite <strong>Financije</strong> › <strong>Zakazani unosi</strong> › <strong>Novi raspored</strong>. Odaberite aktivni račun i unesite pozitivan iznos za uplatu ili negativan iznos za isplatu.",
       "Postavite učestalost i prvi datum. Raspored možete završiti na datum ili nakon određenog broja ponavljanja. Prije spremanja provjerite <strong>Sljedeća ponavljanja</strong>.",
-      "Kada je unos dospio, odaberite <strong>Evidentiraj unos</strong> i potvrdite stvarni iznos i opis kako biste ga proknjižili, ili odaberite <strong>Preskoči unos</strong>. Pomoću kontrola rasporeda uredite buduće unose, pauzirajte, nastavite ili otkažite raspored. Pri nastavku odaberite hoćete li pregledati ili preskočiti propuštene datume."
+      "Kada je unos dospio, odaberite <strong>Evidentiraj unos</strong> i potvrdite stvarni iznos i opis kako biste ga proknjižili, ili odaberite <strong>Preskoči unos</strong>. Pomoću kontrola rasporeda uredite buduće unose, pauzirajte, nastavite ili otkažite raspored. Pri nastavku odaberite hoćete li pregledati ili preskočiti propuštene datume.",
+      "Povezana aplikacija može zatražiti da evidentirate dospjelu stavku. Otvorite raspored iz zahtjeva i prije odluke provjerite datum, račune i iznose. Dovršeni zahtjev vodi do evidentirane transakcije."
     ]
   },
   "financeCashReports": {

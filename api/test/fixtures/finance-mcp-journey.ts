@@ -135,7 +135,6 @@ const openCompanion = async (options: FinanceMcpFixtureOptions, after: Cleanup) 
   const config = { ...base, mode: 'hosted' as const,
     integrations: { ...base.integrations, deepCrmMcpUrl: f.serviceDeps.deepCrm.mcpUrl } }
   const rateLimiter = { guard: async () => ({ allowed: true as const }) }
-  const app = Fastify({ bodyLimit: 16 * 1024 * 1024 })
   const deps = { prisma, config, authSecret: secret, encryptionKeyRing: f.serviceDeps.encryptionKeyRing,
     allowedCorsOrigins: new Set([adminOrigin]), fileService: files, humanAuthority, authorizeUoa: authorize,
     uoaAssuranceResolver: f.human.admission.assuranceResolver, rateLimiter, sharedModelClient: null,
@@ -152,23 +151,31 @@ const openCompanion = async (options: FinanceMcpFixtureOptions, after: Cleanup) 
     isJsonContentType: (request: { headers: Record<string, unknown> }) =>
       /^application\/json(;|$)/i.test(String(request.headers['content-type'] ?? '')),
   } as unknown as RouteDeps
-  registerGlobalAuthHook(app, { authenticateRequest: authenticate, authorizeUoaRequest: authorize, config, prisma,
-    rateLimiter })
-
-  const drafts = createFinanceDraftService({ prisma, fileService: files, clients: f.service,
-    crmEndpoint: f.serviceDeps.deepCrm.mcpUrl })
-  const reviewed = financeReviewedFor(f.serviceDeps, files, { encryptionSecret: f.serviceDeps.encryptionKeyRing })
-  if (options.browserOrigin) registerFinanceJourneyBrowser(app, f, session, port)
-  registerFinanceCashRoutes(app, deps)
-  registerFinanceClientRoutes(app, deps, f.service)
-  registerFinanceDraftRoutes(app, deps, drafts)
-  registerFinanceNativeRoutes(app, deps, { reviewed: () => reviewed, delivery: () => reviewed.delivery })
-  registerMcpEndpointRoutes(app, deps, undefined, null, createMcpFinanceRuntime(deps, {
-    clients: () => f.service, drafts: () => drafts, reviewed: () => reviewed, appUrl: async () => adminOrigin,
-  }))
-
-  after(() => app.close())
-  await app.listen({ host: loopback, port })
+  let app: ReturnType<typeof Fastify> | undefined
+  const startApi = async () => {
+    const server = Fastify({ bodyLimit: 16 * 1024 * 1024 })
+    app = server
+    registerGlobalAuthHook(server, { authenticateRequest: authenticate, authorizeUoaRequest: authorize, config, prisma,
+      rateLimiter })
+    const drafts = createFinanceDraftService({ prisma, fileService: files, clients: f.service,
+      crmEndpoint: f.serviceDeps.deepCrm.mcpUrl })
+    const reviewed = financeReviewedFor(f.serviceDeps, files, { encryptionSecret: f.serviceDeps.encryptionKeyRing })
+    if (options.browserOrigin) registerFinanceJourneyBrowser(server, f, session, port)
+    registerFinanceCashRoutes(server, deps)
+    registerFinanceClientRoutes(server, deps, f.service)
+    registerFinanceDraftRoutes(server, deps, drafts)
+    registerFinanceNativeRoutes(server, deps, { reviewed: () => reviewed, delivery: () => reviewed.delivery })
+    registerMcpEndpointRoutes(server, deps, undefined, null, createMcpFinanceRuntime(deps, {
+      clients: () => f.service, drafts: () => drafts, reviewed: () => reviewed, appUrl: async () => adminOrigin,
+    }))
+    await server.listen({ host: loopback, port })
+  }
+  after(() => app?.close())
+  await startApi()
+  const restartApi = async () => {
+    await app?.close()
+    await startApi()
+  }
   const mint = (name: FinanceMcpCredential) => {
     const other = name === 'sibling'
     return mintAgentAccessCredential(prisma, { label: 'Finance MCP companion ' + name, userId,
@@ -239,7 +246,7 @@ const openCompanion = async (options: FinanceMcpFixtureOptions, after: Cleanup) 
   }
 
   return { origin, mcpUrl: origin + '/mcp', adminOrigin, organizationId: org.id, teamId: team.id,
-    siblingTeamId: sibling.id, tokens, credentialIds, browserToken: session.token, person, accountId,
+    siblingTeamId: sibling.id, tokens, credentialIds, browserToken: session.token, person, accountId, restartApi,
     supplierId, ledgerId: native.ledgerId, invoiceId: invoice.id, draftId: invoice.request.draftId,
     creditId: credit.id, settlementId: settlement.id, allocationId: allocation.id,
     companyObjectId: state.companyObjectId, personObjectId: state.personObjectId,

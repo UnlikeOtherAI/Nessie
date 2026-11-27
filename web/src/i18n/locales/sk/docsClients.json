@@ -92,7 +92,8 @@
     "steps": [
       "Otvorte <strong>Financie</strong> › <strong>Naplánované záznamy</strong> › <strong>Nový plán</strong>. Zvoľte aktívny účet a zadajte kladnú sumu pre príjmy alebo zápornú sumu pre výdavky.",
       "Nastavte frekvenciu a prvý dátum. Plán môžete ukončiť k určitému dátumu alebo po určitom počte opakovaní. Pred uložením skontrolujte <strong>Najbližšie výskyty</strong>.",
-      "Keď je záznam splatný, zvoľte <strong>Zaznamenať záznam</strong> a potvrďte skutočnú sumu a popis, aby sa zaúčtoval, alebo zvoľte <strong>Preskočiť záznam</strong>. Budúce záznamy upravíte, plán pozastavíte, obnovíte alebo zrušíte pomocou ovládacích prvkov plánu. Pri obnovení zvoľte, či chcete zmeškané dátumy skontrolovať, alebo ich preskočiť."
+      "Keď je záznam splatný, zvoľte <strong>Zaznamenať záznam</strong> a potvrďte skutočnú sumu a popis, aby sa zaúčtoval, alebo zvoľte <strong>Preskočiť záznam</strong>. Budúce záznamy upravíte, plán pozastavíte, obnovíte alebo zrušíte pomocou ovládacích prvkov plánu. Pri obnovení zvoľte, či chcete zmeškané dátumy skontrolovať, alebo ich preskočiť.",
+      "Pripojená aplikácia vás môže požiadať o zaúčtovanie splatnej položky. Zo žiadosti otvorte plán a pred rozhodnutím skontrolujte dátum, účty a sumy. Vybavená žiadosť odkazuje na zaúčtovanú transakciu."
     ]
   },
   "financeCashReports": {

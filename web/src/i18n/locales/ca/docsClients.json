@@ -92,7 +92,8 @@
     "steps": [
       "Obriu <strong>Finances</strong> › <strong>Assentaments programats</strong> › <strong>Nova programació</strong>. Trieu un compte actiu i introduïu un import positiu per als ingressos o un import negatiu per a les despeses.",
       "Definiu la freqüència i la primera data. Podeu finalitzar la programació en una data o després d’un nombre d’ocurrències. Comproveu <strong>Properes ocurrències</strong> abans de desar.",
-      "Quan un assentament toqui, trieu <strong>Registra l’assentament</strong> i confirmeu l’import i la descripció reals per comptabilitzar-lo, o trieu <strong>Omet l’assentament</strong>. Utilitzeu els controls de la programació per editar els assentaments futurs, pausar, reprendre o cancel·lar la programació. En reprendre-la, trieu si voleu revisar o ometre les dates perdudes."
+      "Quan un assentament toqui, trieu <strong>Registra l’assentament</strong> i confirmeu l’import i la descripció reals per comptabilitzar-lo, o trieu <strong>Omet l’assentament</strong>. Utilitzeu els controls de la programació per editar els assentaments futurs, pausar, reprendre o cancel·lar la programació. En reprendre-la, trieu si voleu revisar o ometre les dates perdudes.",
+      "Una aplicació connectada et pot demanar que registris un apunt que ja venç. Obre la programació des de la sol·licitud i comprova la data, els comptes i els imports abans de decidir. La sol·licitud completada enllaça amb la transacció registrada."
     ]
   },
   "financeCashReports": {

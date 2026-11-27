@@ -12,6 +12,9 @@ import { FinanceCashBankMatchHistorySchema, FinanceCashStatementInputSchema, Fin
   FinanceCashStatementSchema } from './finance-cash-bank.js'
 export * from './finance-cash-bank.js'
 import { cashReceiptCommands, FinanceCashReceiptStatusSchema } from './finance-cash-receipts.js'
+export { FinanceCashPostScheduledSchema, FinanceCashScheduledPostingReviewSchema, FinanceCashScheduleProposalSchema,
+  type FinanceCashPostScheduled, type FinanceCashScheduledPostingReview, type FinanceCashScheduleProposal,
+} from './finance-cash-schedule-proposals.js'
 export { FINANCE_RECEIPT_MATCH_PAGE_SIZE, FINANCE_RECEIPT_LINE_LIMIT,
   FinanceReceiptPriceBasisSchema, FinanceReceiptTaxTreatmentSchema,
   FinanceCashPostReceiptSchema, FinanceCashReceiptPostingReviewSchema, FinanceCashReceiptProposalSchema,

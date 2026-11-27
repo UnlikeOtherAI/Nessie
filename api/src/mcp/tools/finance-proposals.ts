@@ -25,7 +25,7 @@ export const financeProposalTools = (): McpToolDefinition[] => [
   financeTool({
     name: 'nessie_finance_proposal_get', title: 'Check a Finance proposal', effect: 'read',
     description: 'Read a proposal opened by this connection in the selected team. '
-      + 'Use nessie_finance_cash_save with postReceipt to open a receipt posting proposal. '
+      + 'Use nessie_finance_cash_save with postReceipt or postScheduled to open a posting proposal. '
       + 'A completed answer includes the operation receipt. Pending means this proposal has performed no effect.',
     inputSchema: { proposalId }, scopes: ['finance_read'],
     run: async (session, input) => {

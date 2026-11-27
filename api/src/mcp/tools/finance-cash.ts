@@ -82,9 +82,11 @@ export const financeCashTools = (): McpToolDefinition[] => [
     name: 'nessie_finance_cash_save', title: 'Prepare a cash record', effect: 'write',
     description: 'Save a cash book change the person can see and undo: ' + FINANCE_PROGRAM_CASH_ACTIONS.join(', ')
       + '. A receipt takes the original PDF, JPEG or PNG as base64. Use a new UUID `key` per change and repeat it '
-      + 'only to retry that same change. ' + FINANCE_PERSON_CASH_ACTIONS.join(', ')
-      + ' change recorded money or sign off a period: they are never saved here, and answer with the current '
-      + 'record and the Finance page where the person does it.',
+      + 'only to retry that same change. postReceipt and postScheduled open an approval without recording money. '
+      + 'For postScheduled pass the current schedule revision and expected due date. Get the proposal outcome '
+      + 'with nessie_finance_proposal_get or repeat the original command and key. Other person-only actions ('
+      + FINANCE_PERSON_CASH_ACTIONS.filter(action => action !== 'postReceipt' && action !== 'postScheduled').join(', ')
+      + ') return the Finance page where the person completes the step.',
     inputSchema: { key: id, command: FinanceCashCommandSchema },
     scopes: ['finance_write'],
     run: (session, input) =>

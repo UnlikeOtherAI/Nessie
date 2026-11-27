@@ -92,7 +92,8 @@
     "steps": [
       "Hapni <strong>Financat</strong> › <strong>Regjistrimet e planifikuara</strong> › <strong>Planifikim i ri</strong>. Zgjidhni një llogari aktive dhe shkruani një shumë pozitive për para që hyjnë ose një shumë negative për para që dalin.",
       "Caktoni frekuencën dhe datën e parë. Planifikimin mund ta mbyllni në një datë të caktuar ose pas një numri përsëritjesh. Kontrolloni <strong>Përsëritjet e ardhshme</strong> para se ta ruani.",
-      "Kur një regjistrim është në afat, zgjidhni <strong>Regjistro hyrjen</strong> dhe konfirmoni shumën dhe përshkrimin aktual për ta kontabilizuar, ose zgjidhni <strong>Kapërce hyrjen</strong>. Përdorni kontrollet e planifikimit për të modifikuar hyrjet e ardhshme, për ta pezulluar, rifilluar ose anuluar planifikimin. Kur rifilloni, zgjidhni nëse dëshironi të shqyrtoni ose të kapërceni datat e humbura."
+      "Kur një regjistrim është në afat, zgjidhni <strong>Regjistro hyrjen</strong> dhe konfirmoni shumën dhe përshkrimin aktual për ta kontabilizuar, ose zgjidhni <strong>Kapërce hyrjen</strong>. Përdorni kontrollet e planifikimit për të modifikuar hyrjet e ardhshme, për ta pezulluar, rifilluar ose anuluar planifikimin. Kur rifilloni, zgjidhni nëse dëshironi të shqyrtoni ose të kapërceni datat e humbura.",
+      "Një aplikacion i lidhur mund t’ju kërkojë të regjistroni një zë që ka arritur afatin. Hapni planin nga kërkesa dhe kontrolloni datën, llogaritë dhe shumat para se të vendosni. Nga kërkesa e përfunduar mund të hapni transaksionin e regjistruar."
     ]
   },
   "financeCashReports": {

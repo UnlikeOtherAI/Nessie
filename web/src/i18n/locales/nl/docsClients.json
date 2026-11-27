@@ -92,7 +92,8 @@
     "steps": [
       "Open <strong>Financiën</strong> › <strong>Geplande boekingen</strong> › <strong>Nieuw schema</strong>. Kies een actieve rekening en vul een positief bedrag in voor inkomend geld of een negatief bedrag voor uitgaand geld.",
       "Stel de frequentie en de eerste datum in. Je kunt het schema op een datum laten eindigen of na een aantal herhalingen. Controleer <strong>Volgende voorkomens</strong> voordat je opslaat.",
-      "Wanneer een boeking verschuldigd is, kies <strong>Boeking vastleggen</strong> en bevestig het werkelijke bedrag en de omschrijving om te boeken, of kies <strong>Boeking overslaan</strong>. Gebruik de schemabediening om toekomstige boekingen te wijzigen, het schema te pauzeren, te hervatten of te annuleren. Bij het hervatten kies je of gemiste data gecontroleerd of overgeslagen worden."
+      "Wanneer een boeking verschuldigd is, kies <strong>Boeking vastleggen</strong> en bevestig het werkelijke bedrag en de omschrijving om te boeken, of kies <strong>Boeking overslaan</strong>. Gebruik de schemabediening om toekomstige boekingen te wijzigen, het schema te pauzeren, te hervatten of te annuleren. Bij het hervatten kies je of gemiste data gecontroleerd of overgeslagen worden.",
+      "Een gekoppelde app kan je vragen een vervallen boeking vast te leggen. Open de planning vanuit het verzoek en controleer de datum, rekeningen en bedragen voordat je beslist. Via het voltooide verzoek open je de geboekte transactie."
     ]
   },
   "financeCashReports": {

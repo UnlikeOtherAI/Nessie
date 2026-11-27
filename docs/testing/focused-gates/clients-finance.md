@@ -6,6 +6,7 @@ Use the repository-pinned pnpm on Maxis after a bounded resource reservation. Ru
 | --- | --- |
 | test:finance-cash --filter=@nessie/api | PostgreSQL-backed accounts, transfers and reversals, [receipts and matching](../finance-cash-receipts.md), classification, supplier bills, [bank reconciliation](../finance-bank-reconciliation.md), [scheduled entries](../finance-cash-schedules.md), exchange rates and frozen period reports |
 | test:finance-cash --filter=@nessie/admin | Shared view models for scheduled entries, supplier bills and period reports |
+| test:finance-schedule-approval --filter=@nessie/api | Scheduled posting through the paired MCP SDK and signed decision route, current grants, restart recovery and frozen exports |
 | test:finance-general-ledger --filter=@nessie/api | Balanced journals, hard cutoff, reversal, source deduplication, immutable audit and linked statement totals in PostgreSQL |
 | test:finance-clients --filter=@nessie/schemas --filter=@nessie/api | Strict references; current native create-admission observations and adapters; immutable binding/namespace transitions and PostgreSQL races |
 | test:finance-drafts --filter=@nessie/schemas --filter=@nessie/api | Durable intent, current policy/reference/file fences, bounded source evidence, receipts, CAS, tombstones and PostgreSQL races |

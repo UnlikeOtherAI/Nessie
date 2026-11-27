@@ -92,7 +92,8 @@
     "steps": [
       "Apri <strong>Finanze</strong> › <strong>Registrazioni pianificate</strong> › <strong>Nuova pianificazione</strong>. Scegli un conto attivo e inserisci un importo positivo per le entrate o negativo per le uscite.",
       "Imposta la frequenza e la data di inizio. Puoi terminare la pianificazione a una data o dopo un certo numero di occorrenze. Verifica <strong>Prossime scadenze</strong> prima di salvare.",
-      "Quando una registrazione è in scadenza, scegli <strong>Registra movimento</strong> e conferma importo e descrizione effettivi per registrarla, oppure scegli <strong>Salta movimento</strong>. Usa i controlli della pianificazione per modificare le registrazioni future, sospendere, riprendere o annullare la pianificazione. Quando la riprendi, scegli se verificare o saltare le date mancate."
+      "Quando una registrazione è in scadenza, scegli <strong>Registra movimento</strong> e conferma importo e descrizione effettivi per registrarla, oppure scegli <strong>Salta movimento</strong>. Usa i controlli della pianificazione per modificare le registrazioni future, sospendere, riprendere o annullare la pianificazione. Quando la riprendi, scegli se verificare o saltare le date mancate.",
+      "Un’app collegata può chiederti di registrare un movimento arrivato a scadenza. Apri la pianificazione dalla richiesta e controlla la data, i conti e gli importi prima di decidere. La richiesta completata rimanda alla transazione registrata."
     ]
   },
   "financeCashReports": {

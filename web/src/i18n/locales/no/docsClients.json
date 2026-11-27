@@ -92,7 +92,8 @@
     "steps": [
       "Åpne <strong>Økonomi</strong> › <strong>Planlagte poster</strong> › <strong>Ny plan</strong>. Velg en aktiv konto og skriv inn et positivt beløp for innbetaling eller et negativt beløp for utbetaling.",
       "Angi frekvens og første dato. Du kan avslutte planen på en dato eller etter et antall forekomster. Kontroller <strong>Neste forekomster</strong> før du lagrer.",
-      "Når en post forfaller, velger du <strong>Registrer post</strong> og bekrefter det faktiske beløpet og beskrivelsen for å bokføre den, eller du velger <strong>Hopp over post</strong>. Bruk plankontrollene til å redigere kommende poster, sette på pause, gjenoppta eller avbryte planen. Når du gjenopptar, velger du om du vil gjennomgå eller hoppe over tapte datoer."
+      "Når en post forfaller, velger du <strong>Registrer post</strong> og bekrefter det faktiske beløpet og beskrivelsen for å bokføre den, eller du velger <strong>Hopp over post</strong>. Bruk plankontrollene til å redigere kommende poster, sette på pause, gjenoppta eller avbryte planen. Når du gjenopptar, velger du om du vil gjennomgå eller hoppe over tapte datoer.",
+      "En tilkoblet app kan be deg bokføre en oppføring som har forfalt. Åpne planen fra forespørselen og sjekk datoen, kontoene og beløpene før du tar stilling. Den fullførte forespørselen lenker til den bokførte transaksjonen."
     ]
   },
   "financeCashReports": {

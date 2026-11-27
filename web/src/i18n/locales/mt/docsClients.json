@@ -92,7 +92,8 @@
     "steps": [
       "Iftaħ <strong>Finanzi</strong> › <strong>Entrati programmati</strong> › <strong>Skeda ġdida</strong>. Agħżel kont attiv u daħħal ammont pożittiv għal dħul jew ammont negattiv għal ħruġ.",
       "Issettja l-frekwenza u l-ewwel data. Tista' tispiċċa l-iskeda f'data jew wara numru ta' okkorrenzi. Iċċekkja <strong>Okkorrenzi li jmiss</strong> qabel ma tisalva.",
-      "Meta entrata tkun dovuta, agħżel <strong>Irrekord l-entrata</strong> u ikkonferma l-ammont attwali u d-deskrizzjoni biex tippostjaha, jew agħżel <strong>Aqbeż l-entrata</strong>. Uża l-kontrolli tal-iskeda biex tirrevedi entrati futuri, twaqqaf, terġa' tibda jew tikkanċella l-iskeda. Meta terġa' tibda, agħżel jekk trid tirrevedi jew taqbeż id-dati mitlufa."
+      "Meta entrata tkun dovuta, agħżel <strong>Irrekord l-entrata</strong> u ikkonferma l-ammont attwali u d-deskrizzjoni biex tippostjaha, jew agħżel <strong>Aqbeż l-entrata</strong>. Uża l-kontrolli tal-iskeda biex tirrevedi entrati futuri, twaqqaf, terġa' tibda jew tikkanċella l-iskeda. Meta terġa' tibda, agħżel jekk trid tirrevedi jew taqbeż id-dati mitlufa.",
+      "App konnessa tista’ titolbok tirreġistra entrata li waslet biex tiġi rreġistrata. Iftaħ l-iskeda mit-talba u ċċekkja d-data, il-kontijiet u l-ammonti qabel tiddeċiedi. It-talba kompluta twasslek għat-tranżazzjoni rreġistrata."
     ]
   },
   "financeCashReports": {

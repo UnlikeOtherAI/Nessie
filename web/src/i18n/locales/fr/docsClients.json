@@ -92,7 +92,8 @@
     "steps": [
       "Ouvrez <strong>Finances</strong> › <strong>Écritures planifiées</strong> › <strong>Nouvelle planification</strong>. Choisissez un compte actif et saisissez un montant positif pour un encaissement ou négatif pour un décaissement.",
       "Définissez la fréquence et la première date. Vous pouvez terminer la planification à une date donnée ou après un nombre d’échéances. Vérifiez <strong>Prochaines échéances</strong> avant d’enregistrer.",
-      "Lorsqu’une écriture arrive à échéance, choisissez <strong>Enregistrer l’écriture</strong> et confirmez le montant réel et la description pour la comptabiliser, ou choisissez <strong>Ignorer l’écriture</strong>. Utilisez les commandes de la planification pour modifier les écritures à venir, suspendre, reprendre ou annuler la planification. Lors de la reprise, choisissez si vous souhaitez examiner ou ignorer les dates manquées."
+      "Lorsqu’une écriture arrive à échéance, choisissez <strong>Enregistrer l’écriture</strong> et confirmez le montant réel et la description pour la comptabiliser, ou choisissez <strong>Ignorer l’écriture</strong>. Utilisez les commandes de la planification pour modifier les écritures à venir, suspendre, reprendre ou annuler la planification. Lors de la reprise, choisissez si vous souhaitez examiner ou ignorer les dates manquées.",
+      "Une application connectée peut vous demander d’enregistrer une écriture arrivée à échéance. Ouvrez la planification depuis la demande et vérifiez la date, les comptes et les montants avant de décider. La demande traitée donne accès à la transaction enregistrée."
     ]
   },
   "financeCashReports": {

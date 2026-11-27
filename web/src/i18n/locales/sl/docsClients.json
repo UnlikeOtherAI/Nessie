@@ -92,7 +92,8 @@
     "steps": [
       "Odprite <strong>Finance</strong> › <strong>Načrtovani vnosi</strong> › <strong>Nov načrt</strong>. Izberite aktiven račun in vnesite pozitiven znesek za priliv ali negativen znesek za odliv denarja.",
       "Nastavite pogostost in prvi datum. Načrt lahko zaključite na določen datum ali po določenem številu ponovitev. Pred shranjevanjem preverite <strong>Naslednje ponovitve</strong>.",
-      "Ko je vnos zapadel, izberite <strong>Knjiži vnos</strong> in potrdite dejanski znesek ter opis za knjiženje ali izberite <strong>Preskoči vnos</strong>. Z nadzornimi elementi načrta uredite prihodnje vnose ter načrt začasno ustavite, nadaljujete ali prekličete. Ob nadaljevanju izberite, ali želite pregledati zamujene datume ali jih preskočiti."
+      "Ko je vnos zapadel, izberite <strong>Knjiži vnos</strong> in potrdite dejanski znesek ter opis za knjiženje ali izberite <strong>Preskoči vnos</strong>. Z nadzornimi elementi načrta uredite prihodnje vnose ter načrt začasno ustavite, nadaljujete ali prekličete. Ob nadaljevanju izberite, ali želite pregledati zamujene datume ali jih preskočiti.",
+      "Povezana aplikacija lahko zahteva knjiženje zapadle postavke. Iz zahteve odprite razpored in pred odločitvijo preverite datum, račune in zneske. Dokončana zahteva vsebuje povezavo do knjižene transakcije."
     ]
   },
   "financeCashReports": {
