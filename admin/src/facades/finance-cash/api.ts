@@ -95,7 +95,7 @@ export const cashErrorKey = (e: unknown) => {
     if (e.code === 'FINANCE_CASH_RECEIPT_UPGRADE_REQUIRED') return 'receiptLines.upgradeRequired'
     if (e.code === 'FINANCE_CASH_RECEIPT_CURRENCY') return 'receiptCurrency'
     if (e.code === 'FINANCE_CASH_RECEIPT_FILE') return 'receiptFile'
-    if (e.code === 'FINANCE_CASH_STORAGE_QUOTA') return 'storageQuota'
+    if (e.code === 'STORAGE_QUOTA_EXCEEDED' || e.code === 'FINANCE_CASH_STORAGE_QUOTA') return 'storageQuota'
     if (e.code === 'FINANCE_CASH_RECEIPT_CREDITS') return 'receiptCredits'
     if (e.status === 401 || e.status === 403) return 'denied'
     switch (e.code) {
@@ -114,7 +114,9 @@ export const cashErrorKey = (e: unknown) => {
   return 'unavailable'
 }
 
-export function conflictingCashSupplier(error: unknown, scope: { organizationId?: string | null; teamId?: string | null }) {
+export function conflictingCashSupplier(
+  error: unknown, scope: { organizationId?: string | null; teamId?: string | null },
+) {
   if (!(error instanceof ApiClientError)) return
   const kind = cashErrorKey(error)
   if (kind !== 'duplicateSupplier' && kind !== 'supplierReferenceConflict') return

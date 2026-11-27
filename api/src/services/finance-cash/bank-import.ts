@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto'
 import { Prisma } from '@prisma/client'
 import { parseCsv } from '@nessie/spreadsheet/csv-parser'
 import {
@@ -8,6 +7,7 @@ import {
 import { normalizeFinanceMoney } from '../finance-money/index.js'
 import { cashAmount, cashCurrency, cashDate, dayString, entryAmount, FinanceCashError } from './values.js'
 import { latestClosedCashPeriod } from './bank-period.js'
+import { bankOriginalFilename, bankStatementContentHash, type AttachBankOriginal } from './bank-original.js'
 
 type Db = Prisma.TransactionClient
 type Row = FinanceCashStatementReview['rows'][number]
@@ -49,9 +49,7 @@ export async function inspectBankSource(tx: Db, bookId: string, input: FinanceCa
   // A header without lines records a period with no bank activity.
   const empty = raw.length > 0 && !raw.slice(1).some(cells => cells.some(cell => cell.trim()))
   // Such a file is byte-identical from one quiet period to the next, so its identity includes the end date.
-  const identity = createHash('sha256').update(bytes)
-  if (empty) identity.update('\0' + endDate)
-  const hash = identity.digest('hex')
+  const hash = bankStatementContentHash(bytes, empty ? endDate : undefined)
   const rows: Row[] = []
   const existing = await tx.financeCashStatement.findUnique({ where: {
     accountId_contentHash: { accountId, contentHash: hash },
@@ -125,7 +123,8 @@ export async function inspectBankSource(tx: Db, bookId: string, input: FinanceCa
     adopt, bytes, hash, closing, endOn }
 }
 
-export async function importBankSource(tx: Db, bookId: string, actorId: string, input: FinanceCashStatementInput) {
+export async function importBankSource(tx: Db, bookId: string, actorId: string, input: FinanceCashStatementInput,
+  attachOriginal: AttachBankOriginal) {
   const { review, adopt, bytes, hash, closing, endOn } = await inspectBankSource(tx, bookId, input)
   if (review.issues.length || closing === undefined) throw new FinanceCashError('invalid')
   if (review.existingId) return review.existingId
@@ -134,7 +133,8 @@ export async function importBankSource(tx: Db, bookId: string, actorId: string, 
   // A file whose every line is already saved adds nothing; only a file without any lines records a quiet period.
   if (!incoming.length && review.rows.length) throw new FinanceCashError('conflict')
   const statement = await tx.financeCashStatement.create({ data: {
-    bookId, accountId, filename, contentHash: hash, original: Uint8Array.from(bytes), endOn,
+    bookId, accountId, filename, contentHash: hash, endOn,
+    originalAttachmentId: attachOriginal(bytes, filename ?? bankOriginalFilename),
     closingAmount: closing, importedBy: actorId,
   }, select: { id: true } })
   const data = incoming.map(row => ({ row, existing: adopt.get(row.externalId), source: {

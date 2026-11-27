@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { createHash, randomUUID } from 'node:crypto'
+import { Readable } from 'node:stream'
 import test from 'node:test'
 import { canAccessAttachment, isRelinkableAttachment } from '@nessie/dashboard'
 import { createPolicyRule } from '../src/services/policy-rules.js'
@@ -85,8 +86,8 @@ test('an upload is admitted by the storage quota, stored once and recoverable', 
     })
     const key = randomUUID()
     const refused = await upload(key)
-    assert.equal(refused.statusCode, 413, refused.body)
-    assert.equal(refused.json().error.code, 'FINANCE_CASH_STORAGE_QUOTA')
+    assert.equal(refused.statusCode, 507, refused.body)
+    assert.equal(refused.json().error.code, 'STORAGE_QUOTA_EXCEEDED')
     assert.deepEqual(await receiptCounts(f), [0, 0, 0, 0, 0], 'a refused upload keeps nothing')
     assert.ok(staged)
     assert.equal(await f.storage.get(staged), null)
@@ -105,10 +106,10 @@ test('an upload is admitted by the storage quota, stored once and recoverable', 
     assert.equal((await upload(randomUUID())).statusCode, 200, 'a kept receipt needs no new storage')
 
     const saved = await f.db.financeCashReceipt.findUniqueOrThrow({ where: { id: receiptId },
-      include: { attachment: true } })
+      include: { originalAttachment: true } })
     assert.equal(saved.original, null)
     assert.equal(saved.originalSha256, createHash('sha256').update(original).digest('hex'))
-    const attachment = saved.attachment!
+    const attachment = saved.originalAttachment!
     assert.deepEqual([attachment.uploaderId, attachment.filename, attachment.mime, Number(attachment.sizeBytes)],
       [null, 'quota.pdf', 'application/pdf', original.length])
     assert.deepEqual(await f.stored(receiptId), original)
@@ -118,6 +119,10 @@ test('an upload is admitted by the storage quota, stored once and recoverable', 
       isOrganizationAdmin: true }
     assert.equal(await canAccessAttachment(f.db, attachment, reader), false, 'only Finance serves the original')
     assert.equal(await isRelinkableAttachment(f.db, attachment), false)
+    await assert.rejects(f.files.delete(attachment.id, organizationId, {
+      organizationId, actorType: 'user', actorId: reader.userId,
+    }), { code: 'P2003' })
+    assert.deepEqual(await f.stored(receiptId), original)
   } finally { await f.close() }
 })
 
@@ -171,6 +176,32 @@ test('a receipt saved before FileService keeps its own bytes and reads the same 
     assert.equal((await f.suggest(legacy.id)).suggestion?.state, 'suggested')
     assert.ok(f.stub.requests[0]!.includes(png.toString('base64')))
     await assert.rejects(f.db.financeCashReceipt.update({ where: { id: legacy.id }, data: { original: null } }),
-      /finance_cash_receipts_original_custody_check/)
+      /Receipt original is immutable/)
+  } finally { await f.close() }
+})
+
+test('the published FileService receipt keeps its original without a separate stored digest', { skip }, async () => {
+  const f = await createReceiptCategoryFixture()
+  try {
+    const original = await receiptPdf('Earlier FileService original')
+    const organizationId = f.org.id
+    const teamId = f.team.id
+    const actorId = f.actors.writer.actor.actorId
+    const book = await f.db.financeCashBook.create({ data: { organizationId, teamId } })
+    const { attachment } = await f.files.store({ organizationId, uploaderId: null, scope: { teamId },
+      attribution: { organizationId, teamId, actorId, actorType: 'user' },
+      filename: 'original.pdf', mime: 'application/octet-stream', body: Readable.from([original]) })
+    const digest = createHash('sha256').update(original).digest('hex')
+    const receipt = await f.db.financeCashReceipt.create({ data: { bookId: book.id, label: 'Earlier FileService',
+      issuedOn: new Date('2024-01-02T00:00:00Z'), currency: 'GBP', amount: '3.00', filename: 'original.pdf',
+      mime: 'application/pdf', originalAttachmentId: attachment.id, originalSha256: digest,
+      changes: { create: { kind: 'saved', revision: 1, actorId } } } })
+    assert.equal(receipt.storedSha256, null)
+    assert.deepEqual(await f.stored(receipt.id), original)
+    assert.equal(await canAccessAttachment(f.db, attachment, { organizationId, teamId, userId: actorId }), false)
+    assert.equal(await isRelinkableAttachment(f.db, attachment), false)
+    await assert.rejects(f.db.financeCashReceipt.update({ where: { id: receipt.id }, data: {
+      storedSha256: 'sha256:' + digest,
+    } }), /Receipt original is immutable/)
   } finally { await f.close() }
 })

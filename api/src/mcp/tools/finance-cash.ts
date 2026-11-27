@@ -53,7 +53,7 @@ const readOriginal = async (session: FinanceToolSession, kind: 'receipt' | 'stat
   const { prisma } = session.context
   if (kind === 'statement') {
     const file = await guardFinance(session, view,
-      () => readBankStatementOriginal(prisma, session.scope, recordId))
+      () => readBankStatementOriginal(prisma, session.scope, recordId, session.context.fileService))
     const bytes = Buffer.from(file.original)
     return { filename: file.filename, mime: 'text/csv', byteLength: bytes.length, base64: bytes.toString('base64') }
   }

@@ -18,7 +18,7 @@ import { waitForNativeBlockers } from './finance-native-race-barrier.fixture.js'
 
 test('supplier bills retain their originals and settle once against selected-team cash', {
   skip: !process.env.DATABASE_URL,
-}, async () => {
+}, async t => {
   const db = new PrismaClient()
   try {
     const user = await db.user.create({ data: { superAdmin: true } })
@@ -54,6 +54,7 @@ test('supplier bills retain their originals and settle once against selected-tea
       actionContext: { requestId: randomUUID() },
     }))
     const receiptFiles = await createReceiptFiles(db)
+    t.after(receiptFiles.close)
     const cash = (command: FinanceCashCommand) =>
       saveFinanceCash(db, actor, randomUUID(), command, receiptFiles.files)
     const write = (command: FinancePayableCommand, key = randomUUID()) => saveFinancePayable(db, actor, key, command)

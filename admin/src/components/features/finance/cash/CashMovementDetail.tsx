@@ -41,6 +41,8 @@ export function CashMovementDetail({ id }: { id: string }) {
           : reviewing ? <CashReceiptMatching source="entry" id={id} canUse={query.canUse}
             onCancel={() => setReviewReceipt(false)} onSaved={() => { setReviewReceipt(false); query.refetch() }} />
             : <>
+              {entry?.id === id && <CashEffectProposals target="transaction" entryId={id} canUse={query.canUse}
+                canApprove={canReverse()} onCompleted={query.refetch} />}
               {!entry || !model ? <p role="status">{t('cash.loading')}</p> : <CashFacts model={model.facts} />}
               {/* Mounted through a re-read, so unsaved categories and tags survive it. */}
               <CashTransactionClassification entryId={id} />

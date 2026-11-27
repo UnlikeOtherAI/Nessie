@@ -11168,7 +11168,8 @@ model McpOAuthClient {
 // message is a nullable scalar `messageId` set after upload when the message
 // is created; integrity is enforced at the application layer.
 model Attachment {
-  financeCashReceipt FinanceCashReceipt?
+  financeCashReceiptOriginal FinanceCashReceipt?
+  financeCashStatementOriginal FinanceCashStatement?
   financeRetainedFile FinanceRetainedFile?
   personalAssistantPortrait PersonalAssistantPortrait?
   nativeLegalRecords FinanceNativeLegalRecord[]
@@ -19253,10 +19254,11 @@ model FinanceCashReceipt {
   original   Bytes?
   /// Digest of the file as the person uploaded it, which duplicate detection compares.
   originalSha256 String @default("") @map("original_sha256") @db.VarChar(64)
-  /// The original in FileService, and the digest of the bytes it stored.
-  attachmentId String? @unique @map("attachment_id") @db.Uuid
+  /// One FileService original, shared by both generations of the receipt writer.
+  originalAttachmentId String? @unique @map("original_attachment_id") @db.Uuid
+  /// Stored-byte digest for uploads that could strip metadata. Earlier FileService uploads preserve the raw bytes.
   storedSha256 String? @map("stored_sha256") @db.VarChar(71)
-  attachment Attachment? @relation(fields: [attachmentId], references: [id], onDelete: Restrict)
+  originalAttachment Attachment? @relation(fields: [originalAttachmentId], references: [id], onDelete: Restrict)
   receiptNumber String @default("") @map("receipt_number")
   revision   Int @default(1)
   voidedAt   DateTime? @map("voided_at") @db.Timestamptz(3)
@@ -19440,7 +19442,9 @@ model FinanceCashStatement {
   closingAmount  Decimal @map("closing_amount") @db.Decimal(21, 3)
   contentHash    String @map("content_hash") @db.Char(64)
   filename       String?
-  original       Bytes
+  original       Bytes?
+  originalAttachmentId String? @unique @map("original_attachment_id") @db.Uuid
+  originalAttachment Attachment? @relation(fields: [originalAttachmentId], references: [id], onDelete: Restrict)
   importedAt     DateTime @default(now()) @map("imported_at")
   importedBy     String @map("imported_by") @db.Uuid
   revision       Int @default(1)

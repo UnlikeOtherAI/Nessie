@@ -100,6 +100,13 @@ test('selected-team receipts preserve original bytes, post exactly once, and com
     assert.equal((await app.inject(base + '?area=accounts')).json().data.write, false)
     assert.equal((await send({ ...upload, money: { ...upload.money, amount: '2.1371' } })).statusCode, 400)
     assert.equal((await send({ ...upload, mime: 'application/pdf' })).statusCode, 400)
+    const storageLimit = await db.budget.create({ data: { organizationId: org.id, mode: 'off',
+      scopeType: 'team', scopeId: team.id, storageLimitBytes: 1n } })
+    const deniedUpload = await send(upload)
+    assert.equal(deniedUpload.statusCode, 507)
+    assert.equal(deniedUpload.json().error.code, 'STORAGE_QUOTA_EXCEEDED')
+    assert.equal(await receiptFiles.files.usageForScope({ organizationId: org.id, teamId: team.id }), 0n)
+    await db.budget.delete({ where: { id: storageLimit.id } })
     const receiptId = await save(upload)
     assert.equal(await save(upload), receiptId, 'same file and facts are retriable under a fresh key')
     const duplicate = await send({ ...upload, label: 'Same file, different facts' })
@@ -121,6 +128,8 @@ test('selected-team receipts preserve original bytes, post exactly once, and com
     assert.deepEqual(original.rawPayload, png)
     const digest = createHash('sha256').update(png).digest('hex')
     const stored = await db.financeCashReceipt.findUniqueOrThrow({ where: { id: receiptId } })
+    assert.equal(stored.original, null)
+    assert.ok(stored.originalAttachmentId)
     assert.equal(stored.originalSha256, digest)
     await assert.rejects(db.financeCashReceipt.update({ where: { id: receiptId }, data: { originalSha256: '0'.repeat(64) } }))
 

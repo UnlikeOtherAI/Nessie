@@ -40,10 +40,10 @@ export const receiptFileSha256 = (receipt: { originalSha256: string; storedSha25
 
 export async function verifiedReceiptHash(tx: Tx, bookId: string, receiptId: string) {
   const source = await tx.financeCashReceipt.findUnique({ where: { bookId_id: { bookId, id: receiptId } },
-    select: { original: true, originalSha256: true, attachmentId: true, storedSha256: true } })
+    select: { original: true, originalSha256: true, originalAttachmentId: true, storedSha256: true } })
   if (!source) throw new FinanceCashError('not_found')
   const retainedDigest = receiptFileSha256(source)
-  const hash = source.attachmentId ? retainedDigest : source.original && hashOriginal(source.original)
+  const hash = source.originalAttachmentId ? retainedDigest : source.original && hashOriginal(source.original)
   if (!hash || !/^[0-9a-f]{64}$/.test(hash) || retainedDigest && retainedDigest !== hash)
     throw new FinanceCashError('conflict')
   return hash
@@ -247,10 +247,11 @@ export async function readCashReceipt(db: PrismaClient, scope: CashBookScope,
 export async function readCashReceiptOriginal(db: PrismaClient, scope: CashBookScope, receiptId: string,
   files: FileService | null | undefined) {
   const receipt = await db.financeCashReceipt.findFirst({ where: { id: receiptId, book: scope }, select: {
-    filename: true, mime: true, original: true, originalSha256: true, attachmentId: true, storedSha256: true } })
+    filename: true, mime: true, original: true, originalSha256: true,
+    originalAttachmentId: true, storedSha256: true } })
   if (!receipt) throw new FinanceCashError('not_found')
-  const { filename, mime, attachmentId } = receipt
-  const stored = attachmentId ? await files?.openStream(attachmentId, scope.organizationId) : null
+  const { filename, mime, originalAttachmentId } = receipt
+  const stored = originalAttachmentId ? await files?.openStream(originalAttachmentId, scope.organizationId) : null
   const original = stored ? await buffer(stored.stream) : receipt.original && Buffer.from(receipt.original)
   if (!original) throw new Error('Receipt original is missing from storage')
   if (hashOriginal(original) !== receiptFileSha256(receipt)) throw new Error('Receipt original checksum mismatch')
