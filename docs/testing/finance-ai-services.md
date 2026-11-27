@@ -80,6 +80,10 @@ with one overdue, one part-paid and one not yet due. Then:
    30-day cash outlook. Check every figure against the file, including the
    export date and left-out sections.
 3. Ask the Personal Assistant the first question and expect the same answer.
+4. In a separate private Personal Assistant conversation, attach a synthetic
+   invoice handover. Ask for a reminder that stays in the conversation and
+   check the invoice reference, amount, currency and due date against the
+   attachment. Check that the request produces no customer delivery.
 
 Finance pages read nothing while their browser tab is hidden. Bring the tab to
 the front before judging a loading page.
@@ -151,3 +155,34 @@ verified the guidance. The original native tool and retained source checks used
 separate suites. The two focused native source gates passed 100 cases without
 skips, including 29 PostgreSQL cases for exact reads, revocation, selected-team
 withdrawal, held output and explicit fresh-read recovery.
+
+### Signed attachment follow-up
+
+On revision `3fbe0233e9c927980f5aabd2f13dec46027e68ab`, Maxis ran the production
+signed routes in process with a disposable PostgreSQL database, the embedded
+worker and the local Strata model `inkling-2-mini-sq-10`. Only the synthetic
+owner received selected-team Finance cash view and create grants. Neither
+conversation received a Finance credential or a native Finance reader.
+
+- **CFO.** The owner froze the 1–31 October 2026 report and downloaded its 1,615
+  byte CSV. A second download and the file retrieved from the private message
+  were byte-identical. The signed upload went through the standard attachment
+  service. The CFO used `attachment_read` and reported a balance of GBP 1,737.42,
+  the period end of 31 October 2026 and the UTC save date of 27 November 2026.
+  All three values matched the CSV. The run completed in 81 seconds and
+  recorded five model invocations. The CSV SHA-256 was
+  `279047e54a72836c70ad51ab8499dd5368dd32db60bc430e966b690d176535b3`.
+- **Personal Assistant.** In a separate private conversation, the owner shared
+  a synthetic text handover for invoice ALD-SOL10-42. The assistant used
+  `attachment_read` and drafted a reminder with EUR 317.26 and the 16 November
+  2026 due date. The run completed in 53 seconds and recorded five model
+  invocations. Customer outbound messages, mailbox send actions, Outbox
+  requests and connected mailboxes all stayed at zero. The handover SHA-256
+  was `c0b6f8fa39594b53d534116f94a4e1274629593248ae5d8442d201889b73ec49`.
+
+Each conversation had the owner as its sole reader. Its message list and
+attachment download returned HTTP 401 when requested signed out. The checks ran
+through the signed API with no mailbox connected. A shared PostgreSQL
+connection limit interrupted the first signed attempt before inference. Both
+requests completed on a dedicated loopback PostgreSQL instance. Strata
+returned HTTP 404 for memory embeddings, and the attachment reads succeeded.
