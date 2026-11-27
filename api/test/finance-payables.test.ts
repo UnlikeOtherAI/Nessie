@@ -9,9 +9,11 @@ import type { FinancePayableCommand } from '@nessie/schemas/finance-payables'
 import { readFinanceCash, saveFinanceCash } from '../src/services/finance-cash/service.js'
 import { readCashReceipt, readCashReceiptOriginal } from '../src/services/finance-cash/receipts.js'
 import { readCashReceiptMatches } from '../src/services/finance-cash/receipt-matching.js'
-import { readCashReportPayables, readFinancePayables, saveFinancePayable } from '../src/services/finance-payables/service.js'
-import { createPolicyRule } from '../src/services/policy-rules.js'
+import { lockFinancePayableBook, readCashReportPayables, readFinancePayables,
+  readFinancePayableProposalReview, saveFinancePayable } from '../src/services/finance-payables/service.js'
+import { createPolicyRule, updatePolicyRule } from '../src/services/policy-rules.js'
 import { admitLocalFinanceHuman } from './finance-authority.fixture.js'
+import { waitForNativeBlockers } from './finance-native-race-barrier.fixture.js'
 
 test('supplier bills retain their originals and settle once against selected-team cash', {
   skip: !process.env.DATABASE_URL,
@@ -39,10 +41,12 @@ test('supplier bills retain their originals and settle once against selected-tea
     const viewer = await db.user.create({ data: { superAdmin: true } })
     await db.organizationMember.create({ data: { organizationId: org.id, userId: viewer.id, role: 'member' } })
     await db.teamMember.create({ data: { teamId, userId: viewer.id } })
+    const viewerRules = new Map<string, string>()
     for (const action of ['view', 'create'] as const) {
-      await createPolicyRule(db, { organizationId: org.id, scope: 'team', scopeId: teamId, action,
+      const rule = await createPolicyRule(db, { organizationId: org.id, scope: 'team', scopeId: teamId, action,
         resourceType: 'finance_cash', effect: action === 'view' ? 'allow' : 'deny', createdBy: user.id,
         bindings: [{ actorType: 'user', actorId: viewer.id }] })
+      viewerRules.set(action, rule.id)
     }
     const observer = await admitLocalFinanceHuman(db, AuthorizedActionContextSchema.parse({
       actor: { actorType: 'user', actorId: viewer.id }, tenant: { organizationId: org.id, teamId },
@@ -85,18 +89,36 @@ test('supplier bills retain their originals and settle once against selected-tea
     assert.equal((await detail()).due.amount, '8.25')
     assert.equal(await cashBalance(), '50.00')
     const payment = { action: 'payment', billId, expectedRevision: 2, reference: 'P1', amount: '3.10', accountId, date } as const
+    const paymentReview = await readFinancePayableProposalReview(db, scope, payment)
+    assert.deepEqual(paymentReview.currentOutstanding, { currency: 'GBP', amount: '8.25' })
+    assert.deepEqual(paymentReview.resultingOutstanding, { currency: 'GBP', amount: '5.15' })
+    assert.deepEqual(paymentReview.cashEffect, { currency: 'GBP', amount: '-3.10' })
     const key = randomUUID()
     const [paid, repeated] = await Promise.all([write(payment, key), write(payment, key)])
     assert.deepEqual(paid, repeated)
     await assert.rejects(write({ ...payment, reference: 'P2' }), { code: 'conflict' })
     await assert.rejects(write({ ...payment, expectedRevision: 3 }), { code: 'conflict' })
     await assert.rejects(write({ ...payment, expectedRevision: 3, reference: 'Too high', amount: '5.16' }), { code: 'conflict' })
+    const failedKey = randomUUID()
+    await assert.rejects(saveFinancePayable(db, actor, failedKey,
+      { ...payment, expectedRevision: 3, reference: 'Operation receipt rejected', amount: '1.00' }, {
+        async check(_tx, replaying) { assert.equal(replaying, false) },
+        async complete(_tx, effect) {
+          assert.equal(effect.key, failedKey)
+          assert.equal(effect.billId, billId)
+          assert.equal(effect.actorId, user.id)
+          assert.ok(effect.adjustmentId)
+          assert.ok(effect.entryId)
+          throw Error('Completion rejected')
+        },
+      }), /Completion rejected/)
     assert.equal(await cashBalance(), '46.90')
     const settled = await detail()
     assert.equal(settled.due.amount, '5.15')
     assert.deepEqual((await read()).balances, [{ currency: 'GBP', amount: '5.15' }, { currency: 'KWD', amount: '1.000' }])
     const item = settled.adjustments.find(row => row.kind === 'payment')!
     assert.ok(item.entryId)
+    assert.deepEqual(item.operation, { key, actorId: user.id })
     await assert.rejects(cash({ action: 'reverseEntry', entryId: item.entryId, date, description: 'Cash reversal' }),
       { code: 'conflict' })
     const paymentReceipt = (await cash({ action: 'receipt', label: 'Card receipt', date, supplierId,
@@ -180,5 +202,48 @@ test('supplier bills retain their originals and settle once against selected-tea
     assert.equal(afterVoid.amount, '10.50')
     assert.equal(afterVoid.outstanding, '0.00')
     assert.equal(FinanceCashExportPayableSchema.parse(afterVoid).voidedOn, voidBill.date)
+
+    await assert.rejects(db.financePayableAdjustment.update({ where: { id: item.id },
+      data: { operationActorId: viewer.id } }), /Finance payable adjustments are immutable/)
+    const permission = (action: 'view' | 'create', effect: 'allow' | 'deny') =>
+      updatePolicyRule(db, viewerRules.get(action)!, org.id, { effect })
+    await permission('view', 'deny')
+    await permission('create', 'allow')
+    const writeAsClerk = (command: FinancePayableCommand, operationKey = randomUUID()) =>
+      saveFinancePayable(db, observer, operationKey, command)
+    const source = (await cash({ action: 'receipt', label: 'Second original', date, money,
+      filename: 'second.pdf', mime: 'application/pdf',
+      original: Buffer.from('%PDF-1.4\nsecond original').toString('base64') })).resultId
+    const evidenceBill = { ...bill, sourceReceiptId: source, reference: 'Receipt-backed bill' }
+    await writeAsClerk({ ...evidenceBill, reference: 'Independent bill', sourceReceiptId: undefined })
+    await assert.rejects(writeAsClerk(evidenceBill), { reason: 'policy_denied' })
+    await assert.rejects(writeAsClerk({ ...evidenceBill, sourceReceiptId: randomUUID() }), { reason: 'policy_denied' })
+
+    await permission('view', 'allow')
+    const holding = Promise.withResolvers<number>()
+    const release = Promise.withResolvers<void>()
+    const holder = db.$transaction(async tx => {
+      await lockFinancePayableBook(tx, scope)
+      holding.resolve((await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`)[0]!.pid)
+      await release.promise
+    }, { timeout: 15000 })
+    try {
+      const pid = await Promise.race([holding.promise, holder.then(() => { throw new Error('Book lock was lost') })])
+      const attempt = writeAsClerk(evidenceBill)
+      void attempt.catch(() => {})
+      await waitForNativeBlockers(db, pid, 1)
+      await permission('view', 'deny')
+      release.resolve()
+      await assert.rejects(attempt, { reason: 'policy_denied' })
+    } finally {
+      release.resolve()
+      await holder
+    }
+    assert.equal(await db.financePayableBill.count({ where: { bookId: book.id, sourceReceiptId: source } }), 0)
+    await permission('view', 'allow')
+    const evidenceKey = randomUUID()
+    await writeAsClerk(evidenceBill, evidenceKey)
+    await permission('view', 'deny')
+    await assert.rejects(writeAsClerk(evidenceBill, evidenceKey), { reason: 'policy_denied' })
   } finally { await db.$disconnect() }
 })
