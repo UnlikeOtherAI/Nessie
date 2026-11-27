@@ -97,6 +97,7 @@
     ]
   },
   "financeCashReports": {
+    "text": ["New exports include opening and closing cash balances for the period. Reversals use the exchange rate dated to the original entry. The receivables cutoff follows the reporting time zone."],
     "title": "Review cash reports and freeze an accountant export",
     "steps": [
       "In <strong>Finance</strong>, find <strong>Cash balances</strong> and choose <strong>Reports</strong>. Set <strong>From</strong> and <strong>Through</strong>, optionally choose a reporting currency, and select <strong>Apply period</strong>.",
@@ -107,6 +108,12 @@
     "after": [
       "The export includes details of bank statements ending in the selected period and links to their originals. It includes receivables and supplier bills through the end date when available. The export lists any sections it could not include. To download a saved export with receivables, you need access to those records.",
       "For a team with recorded receivables, you can freeze an export before adding a cash account. You need permission to view and create cash records and read the team’s receivables."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Accounting statements",
+    "text": [
+      "Open Finance → Reports → Accounting statements and choose a period. Open an account to see the journal entries behind its balance. The trial balance, profit and loss, balance sheet and downloads include posted journals through the displayed sequence."
     ]
   },
   "financeReporting": {
@@ -349,7 +356,8 @@
   "financeGeneralLedger": {
     "title": "General ledger",
     "text": [
-      "Open <strong>Finance › General ledger</strong> and choose the book currency and first accounting date. Add the accounts and post the opening balances on that date. Use Source review to choose accounts and check dated exchange rates for saved Finance records. Open a journal to reverse it in an open period. Review the accounting reports and pending records before using Period close to lock dates."
+      "Open <strong>Finance › General ledger</strong> and choose the book currency and first accounting date. Add the accounts and post the opening balances on that date. Use Source review to choose accounts and check dated exchange rates for saved Finance records. Open a journal to reverse it in an open period. Review the accounting reports and pending records before using Period close to lock dates.",
+      "Review requests from connected programs in General ledger. Check unposted sources before closing and record any later adjustment in an open period."
     ]
   }
 }

@@ -97,6 +97,7 @@
     ]
   },
   "financeCashReports": {
+    "text": ["Le nuove esportazioni includono i saldi di cassa iniziale e finale del periodo. Gli storni usano il tasso di cambio alla data della scrittura originale. La data e l’ora limite per i crediti seguono il fuso orario del report."],
     "title": "Verificare i report di cassa e salvare un'esportazione per la contabilità",
     "steps": [
       "In <strong>Finanze</strong>, trova <strong>Saldi di cassa</strong> e scegli <strong>Report</strong>. Imposta <strong>Dal</strong> e <strong>Al</strong>, facoltativamente scegli una valuta di reporting e seleziona <strong>Applica periodo</strong>.",
@@ -107,6 +108,12 @@
     "after": [
       "L'esportazione include i dettagli degli estratti conto bancari che terminano nel periodo selezionato e i collegamenti ai relativi originali. Comprende i crediti e le fatture dei fornitori fino alla data di fine, quando disponibili. L'esportazione elenca le sezioni che non è stato possibile includere. Per scaricare un'esportazione salvata con i crediti è necessario avere accesso a tali registrazioni.",
       "Per un team con crediti registrati, è possibile congelare un'esportazione prima di aggiungere un conto di cassa. Sono necessarie le autorizzazioni per visualizzare e creare registrazioni di cassa e per leggere i crediti del team."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Prospetti contabili",
+    "text": [
+      "Apri Finanza → Report → Prospetti contabili e scegli un periodo. Apri un conto per vedere le scritture alla base del saldo. I prospetti e i file scaricati includono le scritture registrate fino al numero visualizzato."
     ]
   },
   "financeReporting": {
@@ -349,7 +356,8 @@
   "financeGeneralLedger": {
     "title": "Libro mastro",
     "text": [
-      "Apri <strong>Finanza › Libro mastro</strong> e scegli la valuta e la prima data contabile. Aggiungi i conti e contabilizza i saldi di apertura in quella data. Controlla i documenti e i tassi di cambio prima di contabilizzare. Dopo il controllo chiudi il periodo e registra eventuali storni in un periodo aperto."
+      "Apri <strong>Finanza › Libro mastro</strong> e scegli la valuta e la prima data contabile. Aggiungi i conti e contabilizza i saldi di apertura in quella data. Controlla i documenti e i tassi di cambio prima di contabilizzare. Dopo il controllo chiudi il periodo e registra eventuali storni in un periodo aperto.",
+      "Esamina le proposte dei programmi nel libro mastro. Controlla i documenti non contabilizzati prima della chiusura e registra le rettifiche successive in un periodo aperto."
     ]
   }
 }

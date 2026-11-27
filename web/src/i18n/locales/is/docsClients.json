@@ -97,6 +97,7 @@
     ]
   },
   "financeCashReports": {
+    "text": ["Nýr útflutningur inniheldur upphafs- og lokastöðu handbærs fjár á tímabilinu. Bakfærslur nota gengi á dagsetningu upphaflegu færslunnar. Viðmiðunartími krafna miðast við tímabelti skýrslunnar."],
     "title": "Yfirfara sjóðskýrslur og frysta útflutning fyrir bókara",
     "steps": [
       "Í <strong>Fjármál</strong> finnið þið <strong>Sjóðsstaða</strong> og veljið <strong>Skýrslur</strong>. Stillið <strong>Frá</strong> og <strong>Til</strong>, veljið ef vill skýrslugjaldmiðil og veljið <strong>Beita tímabili</strong>.",
@@ -107,6 +108,12 @@
     "after": [
       "Útflutningurinn inniheldur upplýsingar um bankayfirlit sem ná yfir valið tímabil og tengla á frumritin. Hann nær til krafna og reikninga birgja fram til lokadagsetningar, þegar þeir liggja fyrir. Í útflutningnum er listi yfir hluta sem ekki var hægt að taka með. Til að sækja vistaðan útflutning með kröfum þarf aðgang að þeim skjölum.",
       "Fyrir teymi með skráðar kröfur er hægt að frysta útflutning áður en peningareikningi er bætt við. Til þess þarf heimild til að skoða og búa til kassafærslur og til að lesa kröfur teymisins."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Bókhaldsskýrslur",
+    "text": [
+      "Opnaðu Fjármál → Skýrslur → Bókhaldsskýrslur og veldu tímabil. Opnaðu reikning til að sjá færslurnar að baki stöðunni. Skýrslur og sóttar skrár ná yfir bókaðar færslur að birtu raðnúmeri."
     ]
   },
   "financeReporting": {
@@ -349,7 +356,8 @@
   "financeGeneralLedger": {
     "title": "Fjárhagsbók",
     "text": [
-      "Opnaðu <strong>Finance › General ledger</strong> og veldu gjaldmiðil og upphafsdag. Bættu við reikningum og bókaðu upphafsstöðu á þeim degi. Yfirfarðu færslur og gengi fyrir bókun, bakfærðu eftir þörfum og lokaðu yfirförnu tímabili."
+      "Opnaðu <strong>Finance › General ledger</strong> og veldu gjaldmiðil og upphafsdag. Bættu við reikningum og bókaðu upphafsstöðu á þeim degi. Yfirfarðu færslur og gengi fyrir bókun, bakfærðu eftir þörfum og lokaðu yfirförnu tímabili.",
+      "Farðu yfir tillögur forrita í aðalbók. Yfirfarðu óbókuð fylgiskjöl fyrir lokun og bókaðu síðari leiðréttingar á opnu tímabili."
     ]
   }
 }

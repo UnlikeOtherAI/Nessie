@@ -14,7 +14,6 @@
   "clients": "Scegli cliente",
   "demo": "Demo con dati di esempio",
   "allFinance": "Mostra tutti i documenti finanziari",
-  "help": "Usa i conti di tesoreria per registrare movimenti e ricevute ed eseguire la riconciliazione bancaria. Per emettere una fattura, configura l’emittente e la numerazione e controlla una bozza salvata. Puoi inviare il documento preparato da una casella di posta collegata. Registra i pagamenti ricevuti e associali alle fatture.",
   "state": {
     "loading": "Lettura dei documenti finanziari interni…",
     "noLedger": "Configura l’emittente e la numerazione per emettere la prima fattura di questo team.",

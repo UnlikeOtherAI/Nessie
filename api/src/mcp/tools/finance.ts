@@ -1,6 +1,7 @@
 import type { McpToolDefinition } from '../tool-context.js'
 import { financeCashTools } from './finance-cash.js'
 import { financeDocumentTools } from './finance-documents.js'
+import { financeGeneralLedgerTools } from './finance-general-ledger.js'
 import { financeOverviewTools } from './finance-overview.js'
 import { financeProposalTools } from './finance-proposals.js'
 import { financeRecordTools } from './finance-records.js'
@@ -20,4 +21,5 @@ export const financeTools = (): McpToolDefinition[] => [
   ...financeReportTools(),
   ...financeRecordTools(),
   ...financeDocumentTools(),
+  ...financeGeneralLedgerTools(),
 ]
