@@ -7,6 +7,7 @@
       "Agendi lehel → <strong>Päästikud</strong>: kõik, mis seda agenti äratab, ja ühekordsed ajastused, mis on juba käivitunud, on loetletud jaotises <strong>Lõpetatud</strong>. <strong>Küsi … uut ajastust</strong> avab vestluse agendiga, kes saab ajastuse ise seadistada; <strong>Lisa päästik ise</strong> avab vormi igat tüüpi päästiku jaoks.",
       "<strong>Admin</strong> → <strong>Automaatika</strong> → <strong>Ajastused ja päästikud</strong>: kõik meeskonna päästikud, mida saab filtreerida agendi, projekti, tüübi ja oleku järgi.",
       "Sinu <strong>isikliku assistendi</strong> vestlus → <strong>Päästikud</strong>: sinu assistendi jaoks seadistatud päästikud. Neid näed ainult sina.",
+      "Kanalis ava <strong>Details</strong> → <strong>Automations</strong>, et näha, mis on selle kanali jaoks seadistatud.",
       "Projektitahvli veergude seadistused, dokumendikaust ja postkasti e-posti seaded pakuvad päästikuid, mis neisse kuuluvad: pileti muutus, dokumendi muutus ja saabunud e-kiri."
     ]
   },
@@ -49,8 +50,8 @@
     "title": "Ajasta vestlusest",
     "items": [
       "Palu mis tahes agendil teha midagi hiljem või korduvalt. Kui ta ei tea sinu ajavööndit, küsib ta seda.",
-      "Palu tal saata kindlal ajal täpne sõnum — meeldetuletus, märkus meeskonnale — ja ta salvestab selle sõna-sõnalt.",
-      "Küsi „mida sa oled ajastanud?“, et neid loetleda, ning palu tal üks tühistada, et see peatada. Need ilmuvad ka agendi päästikute hulgas."
+      "Meeldetuletuse või meeskonna märgukirja jaoks anna täpne tekst, sihtkoht, aeg ja ajavöönd. Näiteks, anna talle käsk postitada “Please send your updates” siinkohal igal reedel 15:00 Europe/London. Jagatud kanalis saavad kõik sama postituse samal ajal.",
+      "Küsi “what have you scheduled?”, et kontrollida salvestatud teksti ja järgmist ülekannet. Kellendused ilmuvad ka agenti triggers all. Täpse sõnumi sõnastuse muutmiseks anna agentile käsk tühistada see ja salvestada asendus."
     ]
   },
   "manage": {
@@ -62,6 +63,22 @@
       "Agendi vahekaardil <strong>Päästikud</strong> kuvatakse aktiivsed päästikud alati kõik, lõpetatutest eespool. Lõpetatute loend on lehekülgedel; lehtede vahetamine on all. Jaotises <strong>Automaatika</strong> näitab filter <strong>Lõpetatud</strong> neid kogu meeskonna kohta.",
       "<strong>Kustuta päästik</strong> eemaldab selle jäädavalt. Päästikut, mis on juba käivitunud, ei saa kustutada; selle asemel peata see.",
       "Kui ajastus peatub iseenesest, ütleb selle leht, miks ja mida teha. <strong>Anna uuesti luba</strong> käivitab selle uuesti sinu nimel, kui oled põhjuse kõrvaldanud."
+    ]
+  },
+  "history": {
+    "title": "Kontrolli, miks trigger käivitati või ei käivitunud",
+    "steps": [
+      "Ava trigger nime järgi. Kellenduse või intervalli puhul kontrolli <strong>Next run</strong>. Trigger võib olla <strong>On</strong>, isegi kui selle viimane käivitus ebaõnnestus, nii et kontrolli ka viimast tulemust.",
+      "<strong>Recent deliveries</strong> all, leia katse aeg ja allikas. <strong>Delivered</strong> tähendab, et käivitus algas. Kontrolli selle run status ja sihtkoht conversation tulemust. <strong>Failed</strong> ülekannel tähendab, et käivitus ei saanud alata. <strong>Skipped</strong> võib tähendada, et ei olnud midagi teha või varasem käivitus oli veel käimas. Leia põhjus tulemuste kõrval, kui üks ilmub.",
+      "Vanemale katsele kasuta <strong>Next page</strong> või muuda <strong>Items per page</strong>. Kui trigger vajab tähelepanu, järgi selle lehe juhiseid enne taas proovimist."
+    ]
+  },
+  "subscriptions": {
+    "title": "Saada agenti uuendused e-posti teel",
+    "steps": [
+      "Jaga agenti lehel avage <strong>Access</strong> ja lülitage sisse <strong>Email me what it sends</strong>. Lülitus on saadaval agentidele, kes on lubatud saata uudise tellijatele.",
+      "Kui agent saadab uudise tellijatele, tuleb see agenti enda e-posti aadressilt. Kui uudises kasutatakse materjali, mida kõik tellijad ei saa lugeda, küsib agent enne saatmist ülevaatust vestluses.",
+      "Tagasi <strong>Access</strong> ja lülitage lülitus välja, et peatada oma uudised. Iga meeskonnakaaslane haldab oma tellimust."
     ]
   },
   "words": {

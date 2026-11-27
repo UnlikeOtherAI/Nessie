@@ -31,6 +31,17 @@
         "<strong>Sorteeri</strong> järjestab kausta nime, muutmiskuupäeva, loomiskuupäeva, suuruse või liigi järgi. Allservas olev riba loendab, mis kaustas on, ja näitab, kui palju on sinu organisatsiooni mahust kasutusel."
       ]
     },
+    "search": {
+      "title": "Leia dokument",
+      "steps": [
+        "Ava ülaribal <strong>Search</strong> ja sisesta vähemalt kaks märki.",
+        "Sisestatud sõnade otsimiseks vali <strong>Full text</strong> või tähendusepõhiste vastete kaasamiseks, kui need on saadaval, <strong>Semantic</strong>.",
+        "Ava dokument <strong>Knowledge</strong>-i tulemustest. Otsing kasutab valitud meeskonda ja sinu juurdepääsu."
+      ],
+      "after": [
+        "Kui üleslaaditud fail tulemustest puudub, tee selle real paremklõps ja ava <strong>Get Info</strong>. <strong>Searchable</strong> näitab, kas Nessie indekseeris faili või miks see ebaõnnestus."
+      ]
+    },
     "places": {
       "title": "Viimased, Minuga jagatud, Minu dokumendid, Andmetabelid, Agendid ja ruumid",
       "items": [
@@ -101,17 +112,23 @@
         "<strong>Wordi dokumendid.</strong> Laadige üles .docx-fail, et importida selle tekst ja põhistruktuur redigeeritavasse Nessie dokumenti. Vorming võib erineda. Algne fail jääb allalaadimiseks kättesaadavaks ka pärast dokumendi muutmist.",
         "<strong>Spreadsheeti failid.</strong> Üleslaaditud fail .xlsx, .csv või .tsv muutub spreadsheetiks, mida saad siin muuta. Vaata <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Tekstifailid.</strong> Markdowni, HTML-i ja lihttekstifaile saab muuta kohapeal nuppudega <strong>Muuda Markdowni</strong>, <strong>Muuda HTML-i</strong> või <strong>Muuda tekstifaili</strong>.",
-        "<strong>Faili uus versioon.</strong> Vali faili menüüst <strong>Laadi üles uus versioon…</strong>. Vanemad versioonid jäävad ajalukku.",
+        "<strong>Faili uus versioon.</strong> Kui muudad faili mõnes teises rakenduses, vali faili menüüst <strong>Upload new version…</strong> ja vali muudetud fail. Selle link ja versiooniajalugu jäävad alles.",
         "<strong>Arhiivid.</strong> .zip või muu arhiiv näitab oma sisu nupuga <strong>Vaata arhiivi sisu</strong>. <strong>Paki lahti</strong> paneb need uude kausta selle kõrvale."
-      ],
-      "after": [
-        "Otsing loeb üleslaaditud faili teksti. Faili <strong>Näita infot</strong> ütleb, kas see on juba <strong>Otsitav</strong>, ja kui ei ole, siis miks — näiteks mustand, pilt ilma tekstita või liiga suur fail lugemiseks."
+      ]
+    },
+    "saveAttachment": {
+      "title": "Salvesta fail vestlusest",
+      "steps": [
+        "Ava vestluses manus ja vajuta <strong>Save to Docs</strong>.",
+        "Vali kaust, kuhu saad kirjutada. Salvestatud fail võtab selle kausta juurdepääsureeglid, seega kontrolli enne salvestamist, kes seda lugeda saab."
       ]
     },
     "wireframes": {
       "title": "Vaateraamid",
       "text": [
-        "Vaateraam on klõpsatav visand veebilehest või rakendusest: lehed, mille vahel saab klõpsata, joonistatud <strong>Kaartidena</strong> või <strong>Ridadena</strong>. Vali <strong>Uus</strong> → <strong>Vaateraam</strong>, seejärel vajuta <strong>Muuda agendiga</strong> ja ütle, mida muuta; agent muudab seda vestluses, mida näed ainult sina, ning kõik, kes vaateraami avavad, näevad salvestatud tulemust. <strong>Laadi alla .wf.zip</strong> ekspordib selle ja selle faili üleslaadimine toob selle tagasi muudetava vaateraamina."
+        "Veebisaidi või rakenduse visandamiseks vali <strong>New</strong> → <strong>Wireframe</strong>. Järgi eelvaate linke või kasuta lehele hüppamiseks <strong>Files</strong>. <strong>Wireframe style</strong>-i muutmine väärtuseks <strong>Cards</strong> või <strong>Lines</strong> muudab seda kõigi jaoks, kes traatraami avavad.",
+        "Vajuta <strong>Edit with agent</strong> ja ütle, mida muuta. Vestlus on ainult sinule nähtav. Salvestatud muudatused ilmuvad kõigile, kes saavad traatraami avada.",
+        "Koopia teisaldamiseks vali <strong>Download .wf.zip</strong>. Sihtkaustas vali <strong>New</strong> → <strong>Upload…</strong> ja vali pakett. Imporditud traatraam on muudetav ja sisaldab jagatud komponente."
       ]
     },
     "versions": {
@@ -165,6 +182,22 @@
         "<strong>Kopeeri link</strong> dokumendi menüüs kopeerib selle aadressi. <strong>Jaga linki</strong> avatud dokumendi ülaosas teeb sama ja telefonis avab telefoni enda jagamise paneeli. Adressaat peab sisse logima ja tal peab juba olema ligipääs."
       ]
     },
+    "publicLinks": {
+      "title": "Dokumendi jagamine lingiga",
+      "text": [
+        "Jaga dokumenti või faili inimesega, kellel pole Nessie kontot. Saad jagada meeskonna või projekti dokumenti, mida saad avada ja muuta, või enda dokumenti jaotisest <strong>Minu dokumendid</strong>, kui sinu meeskond lubab lingiga jagamist. Tundlikke dokumente ja agendile privaatseid dokumente ei saa nii jagada."
+      ],
+      "steps": [
+        "Ava dokumendi menüü jaotises <strong>Dokumendid</strong> ja vali <strong>Jagamine…</strong>.",
+        "Lülita sisse <strong>Igaüks, kellel on link, saab vaadata</strong>.",
+        "Vajuta <strong>Kopeeri</strong> ja saada link. Adressaat näeb olenevalt failitüübist eelvaadet või allalaadimist.",
+        "Et link lakkaks toimimast, mine tagasi jaotisse <strong>Jagamine…</strong> ja lülita välja <strong>Igaüks, kellel on link, saab vaadata</strong>. Kes linki juba omab, ei saa seda enam avada."
+      ],
+      "after": [
+        "Link võib näidata dokumendi hilisemaid versioone. See lakkab avanemast, kui dokument arhiveeritakse, kustutatakse või tundlikuks märgitakse. Dokumendi teise meeskonda liigutamine tühistab lingi.",
+        "Organisatsiooni omanik või administraator saab valitud meeskonnas avada <strong>Security</strong> → <strong>Document sharing</strong>. Linkide jagamise väljalülitamine blokeerib olemasolevad lingid seni, kuni seade on välja lülitatud. Konkreetse URL-i jäädavalt lõpetamiseks vali selle lingi juures <strong>Stop sharing</strong>. Dokumendi uuesti jagamine loob uue URL-i."
+      ]
+    },
     "organise": {
       "title": "Nimeta ümber, liiguta ja kustuta",
       "text": [
@@ -179,18 +212,29 @@
     "bulk": {
       "title": "Laadi alla, teisalda või kustuta mitu korraga",
       "steps": [
-        "Ava kaust ja vajuta <strong>Vali dokumendid</strong>.",
+        "Ava tegelik kaust ja vajuta <strong>Select documents</strong>. Telefonis kontrolli selle menüüd <strong>More</strong>. Valikust <strong>Latest</strong> või <strong>Shared with me</strong> mine esmalt üksuse kausta.",
         "Märgi soovitud kirjed või vali <strong>Vali kõik</strong>.",
         "Vajuta <strong>Laadi ZIP alla</strong>, <strong>Teisalda…</strong> või <strong>Kustuta</strong>."
       ],
       "after": [
-        "ZIP mahutab kuni 500 kirjet ja 60 MiB. Kaustad tulevad kaasa kogu sisuga, mida näed. Dokumendid tulevad Markdownina või HTML-ina, spreadsheetid .xlsx-na, vaateraamid .wf.zip-na ja failid nii, nagu need üles laeti. Kui üks kirje ei teisalda või kustu, jäävad teised tehtuks ja ülejäänud saab uuesti proovida."
+        "Alla laadida saad üksusi, mida saad lugeda. Nende liigutamiseks või kustutamiseks on vaja kirjutamisõigust. Kui üksuse liigutamine või kustutamine ebaõnnestub, saad lõpetamata üksusi samast kaustast uuesti proovida.",
+        "ZIP sisaldab kuni 500 üksust ja 60 MiB. See hõlmab valitud kaustade loetavat sisu. Dokumendid saabuvad Markdowni või HTML-ina, arvutustabelid .xlsx-failidena, traatraamid .wf.zip-failidena ja muud failid algses vormingus. Kui valik on liiga suur, laadi see alla väiksemate pakkidena."
       ]
     },
     "phone": {
       "title": "Sinu telefonis",
       "text": [
         "Dokumendid töötavad telefonis samamoodi. Kaustad avanevad korraga ühe kaupa; <strong>Uus</strong> → <strong>Laadi üles…</strong> lisab fotod ja failid telefonist kausta, kus oled, ning <strong>Jaga linki</strong> saadab dokumendi läbi telefoni jagamispaneeli."
+      ]
+    },
+    "download": {
+      "title": "Laadi fail seadmesse alla",
+      "steps": [
+        "Ava üleslaaditud fail <strong>Docs</strong>-ist või projekti <strong>Docs</strong>-ist ja vajuta <strong>Download</strong>. Faili real olevast menüüst saad valida ka <strong>Download</strong>.",
+        "Androidi rakenduses vali sihtkaust. iPhone'i või iPadi rakenduses vali jagamislehel <strong>Save to Files</strong>. Brauseris liigub fail brauseri allalaadimistesse."
+      ],
+      "after": [
+        "Kui rakendus palub allalaadimiseks uuendada, paigalda uuendus või ava Nessie brauseris. Üle 64 MiB failide puhul kasuta brauserit."
       ]
     },
     "project": {
@@ -280,21 +324,6 @@
         "Veel alustamata lähteülesanne on privaatne. Avaldamine saidil research.deepwater.live on vaikimisi välja lülitatud; selle lubamine teeb valmis aruande avalikuks.",
         "Aruande detailsuse valik Väitekiri määrab ammendavad peatükid koos põhjalikuma koostamise ja tõendite ülevaatusega. See võib võtta kauem ning pikkus pole kindel. Uuringu sügavus jääb eraldi valikuks. Ainult kokkuvõte jätab lõpparuande, sealhulgas väitekirja, koostamata. Lase DeepWateril valida annab mõlemad detailsuse seaded tagasi planeerijale."
       ]
-    },
-    "publicLinks": {
-      "text": [
-        "Jaga dokumenti või faili inimesega, kellel pole Nessie kontot. Saad jagada meeskonna või projekti dokumenti, mida saad avada ja muuta, või enda dokumenti jaotisest <strong>Minu dokumendid</strong>, kui sinu meeskond lubab lingiga jagamist. Tundlikke dokumente ja agendile privaatseid dokumente ei saa nii jagada."
-      ],
-      "steps": [
-        "Ava dokumendi menüü jaotises <strong>Dokumendid</strong> ja vali <strong>Jagamine…</strong>.",
-        "Lülita sisse <strong>Igaüks, kellel on link, saab vaadata</strong>.",
-        "Vajuta <strong>Kopeeri</strong> ja saada link. Adressaat näeb olenevalt failitüübist eelvaadet või allalaadimist.",
-        "Et link lakkaks toimimast, mine tagasi jaotisse <strong>Jagamine…</strong> ja lülita välja <strong>Igaüks, kellel on link, saab vaadata</strong>. Kes linki juba omab, ei saa seda enam avada."
-      ],
-      "after": [
-        "Organisatsiooni omanik või administraator saab avada jaotise <strong>Turvalisus</strong> › <strong>Dokumentide jagamine</strong>, et kontrollida, kas lingiga jagamine on lubatud, ja kasutada valitud meeskonna lingi puhul nuppu <strong>Lõpeta jagamine</strong>."
-      ],
-      "title": "Dokumendi jagamine lingiga"
     }
   },
   "figures": {
