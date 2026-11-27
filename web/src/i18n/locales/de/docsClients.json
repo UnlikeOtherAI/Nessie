@@ -64,10 +64,13 @@
   "financeSupplierBills": {
     "title": "Lieferantenrechnungen und Zahlungen nachverfolgen",
     "steps": [
+      "Verwenden Sie für jeden Lieferanten mit demselben Namen eine eigene Referenz.",
       "Öffnen Sie <strong>Finanzen</strong> › <strong>Lieferanten</strong>, wählen Sie den Lieferanten und verwenden Sie <strong>Rechnung speichern</strong>. Geben Sie die Rechnungsdaten ein und speichern Sie. Um das Original zusammen mit der Rechnung aufzubewahren, wählen Sie einen nicht festgeschriebenen <strong>Ursprungsbeleg</strong> mit demselben Betrag und derselben Währung. Er muss denselben Lieferanten nennen oder ohne Lieferanten sein. Öffnen Sie den Ursprungsbeleg, um das Original herunterzuladen.",
       "Öffnen Sie die gespeicherte Rechnung unter <strong>Lieferantenrechnungen</strong>. Um den offenen Betrag zu verringern, wählen Sie <strong>Lieferantengutschrift erfassen</strong> und geben eine Gutschrift bis zur Höhe des offenen Betrags ein. Für bereits geleistete Zahlungen wählen Sie <strong>Bereits geleistete Zahlung erfassen</strong> und ein aktives Konto in der Währung der Rechnung. Sie können eine Teilzahlung erfassen. Beim Speichern wird eine ausgehende Kassenbuchung hinzugefügt.",
       "Um eine Zahlungsbuchung zu korrigieren, entfernen Sie zuerst jede Bankzuordnung aus deren Kassenbuchung. Wählen Sie in der Lieferantenrechnung <strong>Zahlungsbuchung stornieren</strong>, geben Sie eine Begründung ein und verwenden Sie ein Datum in einem offenen Zeitraum. Zahlung und Korrektur bleiben im Verlauf der Rechnung erhalten.",
-      "Korrigieren Sie eine Gutschrift im Rechnungsverlauf mit <strong>Lieferantengutschrift stornieren</strong>. Stornieren Sie vor der Rechnung alle zugehörigen Zahlungen und Gutschriften. Wählen Sie dann <strong>Lieferantenrechnung stornieren</strong>. Rechnung, Beleg und Verlauf bleiben erhalten."
+      "Korrigieren Sie eine Gutschrift im Rechnungsverlauf mit <strong>Lieferantengutschrift stornieren</strong>. Stornieren Sie vor der Rechnung alle zugehörigen Zahlungen und Gutschriften. Wählen Sie dann <strong>Lieferantenrechnung stornieren</strong>. Rechnung, Beleg und Verlauf bleiben erhalten.",
+      "Wenn ein verbundenes Programm eine Änderung vorschlägt, öffnen Sie den Lieferanten oder die Rechnung. Prüfen Sie die Beträge und die Kontobewegung und geben Sie den Vorschlag frei oder lehnen Sie ihn ab.",
+      "Verknüpfen Sie die erfasste Abbuchung mit der Rechnung. Beim Lösen der Verknüpfung bleibt die ursprüngliche Buchung erhalten."
     ]
   },
   "financeBank": {

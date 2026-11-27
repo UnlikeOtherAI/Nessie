@@ -10,6 +10,8 @@ import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse 
 import { canUseFinanceCashAction, readFinanceCash, saveFinanceCash } from '../services/finance-cash/service.js'
 import { readBankStatementOriginal, reviewBankStatement } from '../services/finance-cash/statement-read.js'
 import { FinanceCashError } from '../services/finance-cash/values.js'
+import { FinanceSupplierConflict } from '../services/finance-cash/suppliers.js'
+import { FinanceCashSupplierConflictSchema } from '@nessie/schemas/finance-cash'
 import { readCashReceiptMatches } from '../services/finance-cash/receipt-matching.js'
 import { readCashReceipt, readCashReceiptOriginal } from '../services/finance-cash/receipts.js'
 import { legacyReceiptDetail } from '../services/finance-cash/receipt-contract.js'
@@ -55,6 +57,13 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps)
         return FinanceCashResultSchema.parse(
           await saveFinanceCash(deps.prisma, actor, input.key, input.command, deps.fileService))
       } catch (error) {
+        if (error instanceof FinanceSupplierConflict && error.supplierId) {
+          const supplierId = error.supplierId
+          const details = await protect([{ resourceType: 'finance_cash', action: 'view' }], async () =>
+            FinanceCashSupplierConflictSchema.parse({ ...bookScope(actor.tenant), supplierId }))
+          const code = 'FINANCE_CASH_' + error.code.toUpperCase()
+          return sendApiError(reply, 409, code, code, undefined, details)
+        }
         if (!(error instanceof FinanceCashError) || error.code !== 'duplicate_receipt' || !error.relatedReceiptId) {
           throw error
         }

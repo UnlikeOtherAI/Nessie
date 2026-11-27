@@ -121,6 +121,10 @@
     "manage": "Spravovat kategorie a štítky"
   },
   "cash": {
+    "duplicateSupplier": "Dodavatel s těmito údaji již existuje.",
+    "supplierReferenceConflict": "Tato reference patří jinému dodavateli.",
+    "openExistingSupplier": "Otevřít stávajícího dodavatele",
+    "supplierReferenceHelp": "Dodavatele se stejným názvem rozlište pomocí jedinečné reference.",
     "templateKind": "Typ transakce",
     "scheduleKind": "Typ naplánované transakce",
     "receivedAmount": "Přijatá částka",
@@ -1564,6 +1568,29 @@
     "reopened": "Znovu otevřeno"
   },
   "payables": {
+    "paymentSource": "Zdroj platby",
+    "newDebit": "Zaznamenat nový odpis",
+    "linkDebit": "Připojit zaznamenaný odpis",
+    "recordedDebit": "Zaznamenaný odpis",
+    "findDebit": "Najít odpis",
+    "linkDebitHelp": "Vyberte odpis již zaznamenaný u tohoto dodavatele. Připojením se aktualizuje zůstatek faktury a původní odpis zůstane zachován.",
+    "detachDebit": "Odpojit platbu",
+    "detachDebitHelp": "Odpojením se obnoví zůstatek faktury a původní odpis zůstane zachován.",
+    "noCashChange": "Peníze beze změny",
+    "review": {
+      "title": "Schvalování závazků",
+      "approve": "Schválit",
+      "decline": "Zamítnout",
+      "pending": "Čeká na schválení",
+      "completed": "Zaznamenáno",
+      "declined": "Zamítnuto",
+      "cancelled": "Zrušeno",
+      "expired": "Platnost vypršela",
+      "resultingOutstanding": "Zbývá uhradit po schválení",
+      "originalAdjustment": "Původní úprava",
+      "cashEffect": "Pohyb peněz",
+      "openBill": "Otevřít fakturu"
+    },
     "reviewUpdatedBill": "Zkontrolovat aktualizovanou fakturu",
     "actions": "Akce",
     "bills": "Přijaté faktury",
@@ -1587,6 +1614,8 @@
     "voidHelp": "Stornovaná faktura se už nezapočítává do dluhu. Faktura, zdrojový doklad i historie zůstanou uložené.",
     "reverseCredit": "Stornovat dodavatelský dobropis",
     "kind": {
+      "linkedDebit": "Zaznamenaný odpis připojen",
+      "detachedDebit": "Platba odpojena",
       "credit_reversal": "Storno dodavatelského dobropisu",
       "void": "Faktura stornována",
       "credit": "Dobropis dodavatele",

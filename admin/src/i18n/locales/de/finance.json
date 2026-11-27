@@ -121,6 +121,10 @@
     "manage": "Kategorien und Schlagwörter verwalten"
   },
   "cash": {
+    "duplicateSupplier": "Ein Lieferant mit diesen Angaben ist bereits vorhanden.",
+    "supplierReferenceConflict": "Diese Referenz gehört zu einem anderen Lieferanten.",
+    "openExistingSupplier": "Vorhandenen Lieferanten öffnen",
+    "supplierReferenceHelp": "Verwenden Sie eine eindeutige Referenz für Lieferanten mit demselben Namen.",
     "templateKind": "Transaktionsart",
     "scheduleKind": "Art der geplanten Transaktion",
     "receivedAmount": "Empfangener Betrag",
@@ -1563,6 +1567,29 @@
     "reopened": "Erneut geöffnet"
   },
   "payables": {
+    "paymentSource": "Zahlungsquelle",
+    "newDebit": "Neue Abbuchung erfassen",
+    "linkDebit": "Erfasste Abbuchung verknüpfen",
+    "recordedDebit": "Erfasste Abbuchung",
+    "findDebit": "Abbuchung suchen",
+    "linkDebitHelp": "Wählen Sie eine bereits erfasste Abbuchung für diesen Lieferanten. Die Verknüpfung ändert den offenen Rechnungsbetrag und erhält die Buchung.",
+    "detachDebit": "Zahlungsverknüpfung lösen",
+    "detachDebitHelp": "Beim Lösen der Verknüpfung erhöht sich der offene Rechnungsbetrag wieder. Die ursprüngliche Buchung bleibt bestehen.",
+    "noCashChange": "Zahlungsmittel unverändert",
+    "review": {
+      "title": "Freigaben für Verbindlichkeiten",
+      "approve": "Freigeben",
+      "decline": "Ablehnen",
+      "pending": "Wartet auf Freigabe",
+      "completed": "Erfasst",
+      "declined": "Abgelehnt",
+      "cancelled": "Storniert",
+      "expired": "Abgelaufen",
+      "resultingOutstanding": "Offener Betrag nach Freigabe",
+      "originalAdjustment": "Ursprüngliche Korrektur",
+      "cashEffect": "Kontobewegung",
+      "openBill": "Rechnung öffnen"
+    },
     "reviewUpdatedBill": "Aktualisierte Rechnung prüfen",
     "actions": "Aktionen",
     "bills": "Lieferantenrechnungen",
@@ -1586,6 +1613,8 @@
     "voidHelp": "Durch das Storno entfällt der offene Betrag. Rechnung, Beleg und Verlauf bleiben erhalten.",
     "reverseCredit": "Lieferantengutschrift stornieren",
     "kind": {
+      "linkedDebit": "Erfasste Abbuchung verknüpft",
+      "detachedDebit": "Zahlungsverknüpfung gelöst",
       "credit_reversal": "Storno der Lieferantengutschrift",
       "void": "Rechnung storniert",
       "credit": "Lieferantengutschrift",

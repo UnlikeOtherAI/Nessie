@@ -6,6 +6,8 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import { FinanceCashPageSchema, FinanceCashReceiptDetailSchema, FinanceCashReceiptProposalSchema,
   FinanceCashResultSchema } from '@nessie/schemas/finance-cash'
+import { FinancePayablePageSchema, FinancePayableProposalSchema,
+  type FinancePayableCommand } from '@nessie/schemas/finance-payables'
 import { FinanceCashReceiptCategorySchema } from '@nessie/schemas/finance-cash-receipt-category'
 
 import { openFinanceMcpFixture } from './fixtures/finance-mcp-journey.js'
@@ -22,6 +24,231 @@ const tools = {
 const database = process.env.DATABASE_URL && new URL(process.env.DATABASE_URL)
 const readbackDb = Boolean(database && database.hostname === '127.0.0.1'
   && database.pathname.startsWith('/clients_finance_journey_mcp') && !process.env.CI)
+
+test('paired supplier saves keep existing references and distinguish vendors with the same name', {
+  skip: !readbackDb && 'Use an exclusive loopback clients_finance_journey_mcp database',
+}, async t => {
+  const fixture = await openFinanceMcpFixture()
+  const client = new Client({ name: 'Supplier deduplication acceptance', version: '1.0.0' })
+  t.after(async () => {
+    try { await client.close() } finally { await fixture.close() }
+  })
+  await client.connect(new StreamableHTTPClientTransport(new URL(fixture.mcpUrl), {
+    requestInit: { headers: { Authorization: `Bearer ${fixture.tokens.full}` } },
+  }))
+  const input = { action: 'supplier', name: 'Workshop Parts', reference: 'VAT-23' }
+  const save = (command = input, key = randomUUID()) => fixture.person('POST', '/api/finance/cash', { key, command })
+  const key = randomUUID()
+  const original = await save(input, key)
+  assert.equal(original.status, 200)
+  const { resultId } = FinanceCashResultSchema.parse(original.body?.data)
+  assert.deepEqual(await save(input, key), original)
+  const duplicate = { ...input, name: ' workshop  parts ', reference: 'vat-23' }
+  const mcp = await client.callTool({ name: 'nessie_tool_run_write', arguments: {
+    name: tools.save, arguments: { key: randomUUID(), command: duplicate },
+  } })
+  assert.equal(mcp.isError, true)
+  assert.ok(mcp.content[0]?.type === 'text')
+  const refused = JSON.parse(mcp.content[0].text)
+  assert.equal(refused.code, 'FINANCE_CASH_DUPLICATE_SUPPLIER')
+  assert.equal(refused.supplierId, resultId)
+  const referenceCollision = await save({ ...input, name: 'Another workshop' })
+  assert.equal(referenceCollision.status, 409)
+  assert.match(JSON.stringify(referenceCollision.body), /FINANCE_CASH_SUPPLIER_REFERENCE_CONFLICT/)
+  const distinct = await save({ ...input, reference: 'VAT-27' })
+  assert.equal(distinct.status, 200)
+  assert.notEqual(FinanceCashResultSchema.parse(distinct.body?.data).resultId, resultId)
+  const ambiguous = await save({ ...input, reference: '' })
+  assert.equal(ambiguous.status, 409)
+  assert.match(JSON.stringify(ambiguous.body), /FINANCE_CASH_DUPLICATE_SUPPLIER/)
+  assert.ok(!JSON.stringify(ambiguous.body).includes(resultId))
+  const supplierBook = await fixture.prisma.financeCashBook.findUniqueOrThrow({
+    where: { organizationId_teamId: { organizationId: fixture.organizationId, teamId: fixture.teamId } },
+  })
+  assert.equal(await fixture.prisma.financeCashSupplier.count({
+    where: { bookId: supplierBook.id, name: input.name },
+  }), 2)
+})
+
+test('paired payable proposals recover and record six approvals through signed Finance routes', {
+  skip: !readbackDb && 'Use an exclusive loopback clients_finance_journey_mcp database',
+}, async t => {
+  const fixture = await openFinanceMcpFixture({
+    cashOnly: true,
+    port: process.env.NESSIE_API_PORT ? Number(process.env.NESSIE_API_PORT) : undefined,
+  })
+  const client = new Client({ name: 'Payable approval acceptance', version: '1.0.0' })
+  t.after(async () => {
+    try { await client.close() } finally { await fixture.close() }
+  })
+  const proposer = 'nessie_finance_payable_propose'
+  const firstKey = randomUUID()
+  let lostProposal = false
+  await client.connect(new StreamableHTTPClientTransport(new URL(fixture.mcpUrl), {
+    requestInit: { headers: { Authorization: `Bearer ${fixture.tokens.full}` } },
+    fetch: async (url, init) => {
+      const response = await fetch(url, init)
+      if (lostProposal || typeof init?.body !== 'string') return response
+      const request = JSON.parse(init.body)
+      const args = request.params?.arguments
+      if (request.method !== 'tools/call' || args?.name !== proposer || args.arguments?.key !== firstKey)
+        return response
+      assert.ok(response.ok)
+      await response.arrayBuffer()
+      lostProposal = true
+      throw new Error('Dropped payable proposal response')
+    },
+  }))
+  const call = async (name: string, args: Record<string, unknown>) => {
+    const result = await client.callTool({ name, arguments: args }, undefined, { timeout: 60_000 })
+    const content = result.content[0]
+    assert.ok(content?.type === 'text')
+    assert.equal(Boolean(result.isError), false, content.text)
+    return JSON.parse(content.text)
+  }
+  const run = (effect: 'read' | 'write', name: string, args: Record<string, unknown>) =>
+    call(`nessie_tool_run_${effect}`, { name, arguments: args })
+  const section = await call('nessie_tool_section_get', { section: 'finance' })
+  const descriptor = section.tools.find((tool: { name: string }) => tool.name === proposer)
+  assert.equal(descriptor?.effect, 'write')
+  for (const action of ['bill', 'payment', 'credit', 'reversal', 'reverseCredit', 'voidBill'])
+    assert.ok(JSON.stringify(descriptor.inputSchema).includes(`"${action}"`), action)
+
+  const route = '/api/finance/proposals'
+  const payable = '/api/finance/cash/payables?supplierId=' + fixture.supplierId
+  const date = '2026-01-02'
+  const readBill = async (billId?: string) => {
+    const result = await fixture.person('GET', payable + (billId ? '&billId=' + billId : ''))
+    assert.equal(result.status, 200, JSON.stringify(result.body))
+    return FinancePayablePageSchema.parse(result.body?.data)
+  }
+  const approve = async (command: FinancePayableCommand, key = randomUUID(), loseDecision = false) => {
+    const args = { key, command }
+    const answer = await run('write', proposer, args)
+    const proposal = FinancePayableProposalSchema.parse(answer.proposal)
+    const page = new URL(answer.page)
+    const billId = command.action === 'bill' ? null : command.billId
+    assert.equal(page.pathname, '/finance/live/cash/suppliers/' + fixture.supplierId)
+    assert.equal(page.searchParams.get('proposal'), proposal.id)
+    assert.equal(page.searchParams.get('bill'), billId)
+    assert.equal(answer.performed, false)
+    assert.equal(proposal.status, 'pending')
+    assert.equal(proposal.receipt, null)
+    if (command.action === 'payment' && command.existingEntryId) {
+      assert.equal(proposal.review.existingDebit?.id, command.existingEntryId)
+      assert.equal(proposal.review.cashEffect, null)
+    }
+    assert.deepEqual((await fixture.person('GET', `${route}/${proposal.id}`)).body?.data, proposal)
+    const list = await fixture.person('GET', payable.replace('payables?', 'payables/proposals?')
+      + (billId ? '&billId=' + billId : ''))
+    assert.equal(list.status, 200)
+    assert.ok(FinancePayableProposalSchema.array().parse(list.body?.data).some(row => row.id === proposal.id))
+    const decision = { decision: 'approved', intentHash: proposal.intentHash }
+    const choose = () => fixture.person('POST', `${route}/${proposal.id}/decision`, decision)
+    if (loseDecision) {
+      // Let the signed request commit, then discard the response and recover through MCP.
+      await assert.rejects(async () => {
+        const response = await fetch(new URL(`${route}/${proposal.id}/decision`, fixture.origin), {
+          method: 'POST', body: JSON.stringify(decision),
+          headers: { Authorization: `Bearer ${fixture.browserToken}`, Origin: fixture.adminOrigin,
+            'content-type': 'application/json' },
+        })
+        assert.equal(response.status, 200)
+        await response.arrayBuffer()
+        throw new Error('Dropped signed decision response')
+      }, /Dropped signed decision response/)
+    }
+    const result = loseDecision ? await run('read', tools.proposal, { proposalId: proposal.id })
+      : (await choose()).body?.data
+    const recorded = FinancePayableProposalSchema.parse(result)
+    assert.equal(recorded.status, 'completed')
+    assert.equal(recorded.receipt?.key, proposal.id)
+    assert.equal(recorded.receipt?.actorId, proposal.approverId)
+    assert.deepEqual((await choose()).body?.data, recorded)
+    assert.deepEqual(await run('read', tools.proposal, { proposalId: proposal.id }), recorded)
+    assert.deepEqual((await run('write', proposer, args)).proposal, recorded)
+    return recorded.receipt!
+  }
+  const bill = { action: 'bill', supplierId: fixture.supplierId, reference: 'Supplier invoice',
+    issuedOn: date, dueOn: date, money: { currency: 'GBP', amount: '10.00' } } as const
+  await assert.rejects(run('write', proposer, { key: firstKey, command: bill }), /Dropped payable proposal response/)
+  assert.equal(lostProposal, true)
+  assert.equal((await readBill()).count, 0)
+  const { billId, actorId } = await approve(bill, firstKey)
+  const credit = await approve({
+    action: 'credit', billId, expectedRevision: 1, date, reference: 'Credit', amount: '2.00',
+  })
+  const payment = await approve({ action: 'payment', billId, expectedRevision: 2, date, reference: 'Part payment',
+    amount: '3.00', accountId: fixture.accountId }, randomUUID(), true)
+  assert.equal((await readBill(billId)).selectedBill?.due.amount, '5.00')
+  const reversal = await approve({ action: 'reversal', billId, expectedRevision: 3, date, reference: 'Payment reversal',
+    adjustmentId: payment.adjustmentId! })
+  await approve({ action: 'reverseCredit', billId, expectedRevision: 4, date, reference: 'Credit reversal',
+    adjustmentId: credit.adjustmentId! })
+  const voided = await approve({ action: 'voidBill', billId, expectedRevision: 5, date, reference: 'Void bill' })
+
+  const detail = (await readBill(billId)).selectedBill!
+  assert.equal(detail.voidedOn, date)
+  assert.equal(detail.due.amount, '0.00')
+  assert.equal(detail.total.amount, '10.00')
+  assert.equal(detail.adjustments.length, 5)
+  const voidRow = detail.adjustments.find(row => row.id === voided.adjustmentId)
+  assert.deepEqual(voidRow?.operation, { key: voided.key, actorId })
+  const entries = await fixture.prisma.financeCashEntry.findMany({
+    where: { accountId: fixture.accountId, id: { in: [payment.entryId!, reversal.entryId!] } },
+  })
+  assert.deepEqual(entries.map(entry => entry.amount.toNumber()).sort(), [-3, 3])
+  assert.equal(entries.find(entry => entry.id === reversal.entryId)?.reversesId, payment.entryId)
+
+  const currentBill = (await approve({ ...bill, reference: 'Allocate recorded debit' })).billId
+  const existing = await fixture.person('POST', '/api/finance/cash', { key: randomUUID(), command: {
+    action: 'entry', accountId: fixture.accountId, date, amount: '-4.00', description: 'Earlier debit',
+    supplierId: fixture.supplierId, receiptId: null,
+  } })
+  assert.equal(existing.status, 200, JSON.stringify(existing.body))
+  const existingEntryId = FinanceCashResultSchema.parse(existing.body?.data).resultId
+  const cashCount = () => fixture.prisma.financeCashEntry.count({ where: { accountId: fixture.accountId } })
+  const beforeLink = await cashCount()
+  const entryQuery = { supplierId: fixture.supplierId, billId: currentBill }
+  const queryPath = '/api/finance/cash/payables/payment-entries?' + new URLSearchParams(entryQuery)
+  assert.ok((await fixture.person('GET', queryPath)).body?.data)
+  const readCandidates = () => run('read', 'nessie_finance_payable_entries_list', { query: entryQuery })
+  assert.deepEqual((await readCandidates()).entries.map((row: { id: string }) => row.id), [existingEntryId])
+  const link = { action: 'payment', billId: currentBill, expectedRevision: 1, date, reference: 'Link a debit',
+    amount: '4.00', accountId: fixture.accountId, existingEntryId } as const
+  const wrong = (command: FinancePayableCommand) => run('write', proposer, { key: randomUUID(), command })
+  await assert.rejects(wrong({ ...link, amount: '3.99' }), /FINANCE_CASH_CONFLICT/)
+  await assert.rejects(wrong({ ...link, date: '2026-01-03' }), /FINANCE_CASH_CONFLICT/)
+  await assert.rejects(wrong({ ...link, accountId: randomUUID() }), /FINANCE_CASH_CONFLICT/)
+  const otherBillId = (await approve({ ...bill, reference: 'Another possible allocation' })).billId
+  const competing = FinancePayableProposalSchema.parse((await wrong({ ...link, billId: otherBillId })).proposal)
+  const allocated = await approve(link)
+  assert.equal(allocated.entryId, existingEntryId)
+  assert.equal((await readBill(currentBill)).selectedBill?.due.amount, '6.00')
+  assert.deepEqual((await readCandidates()).entries, [])
+  const blocked = await fixture.person('POST', '/api/finance/cash', { key: randomUUID(), command: {
+    action: 'reverseEntry', entryId: existingEntryId, date, description: 'One live payable claim',
+  } })
+  assert.equal(blocked.status, 409)
+  const staleApproval = await fixture.person('POST', `${route}/${competing.id}/decision`, {
+    decision: 'approved', intentHash: competing.intentHash,
+  })
+  assert.equal(staleApproval.status, 409)
+  await assert.rejects(wrong({ ...link, billId: otherBillId }), /FINANCE_CASH_CONFLICT/)
+  const detach = await approve({ action: 'reversal', billId: currentBill, expectedRevision: 2,
+    adjustmentId: allocated.adjustmentId!, date: '2026-01-03', reference: 'Detach from original bill' })
+  assert.equal(detach.entryId, null)
+  assert.equal((await readBill(currentBill)).selectedBill?.due.amount, '10.00')
+  await assert.rejects(wrong({ ...link, billId: otherBillId }), /FINANCE_CASH_CONFLICT/)
+  const moved = await approve({ ...link, billId: otherBillId, date: '2026-01-03' })
+  assert.equal(moved.entryId, existingEntryId)
+  const savedCash = await fixture.prisma.financeCashEntry.findFirstOrThrow({ where: { id: existingEntryId },
+    include: { reversedBy: true, payableAllocation: true } })
+  assert.equal(savedCash.amount.toFixed(2), '-4.00')
+  assert.equal(savedCash.reversedBy, null)
+  assert.equal(savedCash.payableAllocation?.adjustmentId, moved.adjustmentId)
+  assert.equal(await cashCount(), beforeLink)
+})
 
 test('paired Finance discovers, recovers and verifies a receipt over Streamable HTTP', {
   skip: !readbackDb && 'Use an exclusive loopback clients_finance_journey_mcp database',

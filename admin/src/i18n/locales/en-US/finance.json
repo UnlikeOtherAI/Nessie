@@ -121,6 +121,10 @@
     "manage": "Manage categories and tags"
   },
   "cash": {
+    "duplicateSupplier": "A supplier with these details already exists.",
+    "supplierReferenceConflict": "That reference belongs to another supplier.",
+    "openExistingSupplier": "Open existing supplier",
+    "supplierReferenceHelp": "Use a distinct reference to tell suppliers with the same name apart.",
     "templateKind": "Transaction type",
     "scheduleKind": "Scheduled transaction type",
     "receivedAmount": "Amount received",
@@ -1563,6 +1567,29 @@
     "reopened": "Reopened"
   },
   "payables": {
+    "paymentSource": "Payment source",
+    "newDebit": "Record a new debit",
+    "linkDebit": "Link a recorded debit",
+    "recordedDebit": "Recorded debit",
+    "findDebit": "Find a debit",
+    "linkDebitHelp": "Choose a debit already recorded for this supplier. Linking updates the bill balance and keeps the existing cash entry.",
+    "detachDebit": "Detach payment link",
+    "detachDebitHelp": "Detaching restores the bill balance and keeps the original cash entry.",
+    "noCashChange": "Cash unchanged",
+    "review": {
+      "title": "Payable approvals",
+      "approve": "Approve",
+      "decline": "Decline",
+      "pending": "Awaiting approval",
+      "completed": "Recorded",
+      "declined": "Declined",
+      "cancelled": "Cancelled",
+      "expired": "Expired",
+      "resultingOutstanding": "Outstanding after approval",
+      "originalAdjustment": "Original adjustment",
+      "cashEffect": "Cash movement",
+      "openBill": "Open bill"
+    },
     "reviewUpdatedBill": "Review updated bill",
     "actions": "Actions",
     "bills": "Supplier bills",
@@ -1586,6 +1613,8 @@
     "voidHelp": "Voiding removes this bill from what you owe. The bill, source receipt, and activity stay on record.",
     "reverseCredit": "Reverse supplier credit",
     "kind": {
+      "linkedDebit": "Recorded debit linked",
+      "detachedDebit": "Payment link detached",
       "credit_reversal": "Supplier credit reversal",
       "void": "Bill voided",
       "credit": "Supplier credit",

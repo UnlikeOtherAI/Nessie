@@ -121,6 +121,10 @@
     "manage": "Gestisci categorie ed etichette"
   },
   "cash": {
+    "duplicateSupplier": "Esiste già un fornitore con questi dati.",
+    "supplierReferenceConflict": "Questo riferimento appartiene a un altro fornitore.",
+    "openExistingSupplier": "Apri fornitore esistente",
+    "supplierReferenceHelp": "Usa un riferimento distinto per distinguere i fornitori con lo stesso nome.",
     "templateKind": "Tipo di transazione",
     "scheduleKind": "Tipo di transazione pianificata",
     "receivedAmount": "Importo ricevuto",
@@ -1563,6 +1567,29 @@
     "reopened": "Riaperto"
   },
   "payables": {
+    "paymentSource": "Origine del pagamento",
+    "newDebit": "Registra un nuovo addebito",
+    "linkDebit": "Collega un addebito registrato",
+    "recordedDebit": "Addebito registrato",
+    "findDebit": "Cerca un addebito",
+    "linkDebitHelp": "Scegli un addebito già registrato per questo fornitore. Il collegamento aggiorna il saldo della fattura e conserva il movimento esistente.",
+    "detachDebit": "Scollega il pagamento",
+    "detachDebitHelp": "Scollegando il pagamento si ripristina il saldo della fattura e si conserva l’addebito originale.",
+    "noCashChange": "Cassa invariata",
+    "review": {
+      "title": "Approvazioni dei debiti verso fornitori",
+      "approve": "Approva",
+      "decline": "Rifiuta",
+      "pending": "In attesa di approvazione",
+      "completed": "Registrato",
+      "declined": "Rifiutato",
+      "cancelled": "Annullato",
+      "expired": "Scaduto",
+      "resultingOutstanding": "Saldo residuo dopo l’approvazione",
+      "originalAdjustment": "Rettifica originale",
+      "cashEffect": "Movimento di cassa",
+      "openBill": "Apri fattura"
+    },
     "reviewUpdatedBill": "Controlla la fattura aggiornata",
     "actions": "Azioni",
     "bills": "Fatture fornitori",
@@ -1586,6 +1613,8 @@
     "voidHelp": "L’annullamento rimuove la fattura dal saldo da pagare. Fattura, giustificativo e attività restano disponibili.",
     "reverseCredit": "Storna nota di credito del fornitore",
     "kind": {
+      "linkedDebit": "Addebito registrato collegato",
+      "detachedDebit": "Pagamento scollegato",
       "credit_reversal": "Storno nota di credito del fornitore",
       "void": "Fattura annullata",
       "credit": "Nota di credito del fornitore",

@@ -37,9 +37,12 @@ export function payableWorkspaceModel(data: FinancePayablePage, locale: string, 
     title, actions: actions.map(id => ({ id, label: t('payables.' + id) })),
     table: { title: t(bill ? 'payables.activity' : 'payables.bills'), emptyLabel: t('cash.empty'),
       columns: labels.map((label, index) => ({ id: label, label: t(label), numeric: bill ? index === 3 : index >= 2 })),
-      rows: bill ? bill.adjustments.map(item => ({ id: item.id, openLabel: item.reference,
-        cells: [item.reference, [t('payables.kind.' + item.kind), item.reversesReference].filter(Boolean).join(' · '),
-          date(item.date), money(item.money), ''] }))
+      rows: bill ? bill.adjustments.map(item => {
+        const kind = item.allocation ? item.kind === 'reversal' ? 'detachedDebit' : 'linkedDebit' : item.kind
+        return { id: item.id, openLabel: item.reference,
+          cells: [item.reference, [t('payables.kind.' + kind), item.reversesReference].filter(Boolean).join(' · '),
+            date(item.date), money(item.money), ''] }
+      })
         : data.bills.map(item => {
           const reference = item.voidedOn ? item.reference + ' · ' + t('cash.voided') : item.reference
           return { id: item.id, openLabel: reference,
@@ -51,7 +54,7 @@ export function payableWorkspaceModel(data: FinancePayablePage, locale: string, 
     source: bill?.sourceReceiptId ? {
       label: t('payables.source'), path: cashRecordPath('receipts', bill.sourceReceiptId),
     } : null,
-    adjustmentActions: bill?.adjustments.map(item => ({ id: item.id, label: item.reference,
+    adjustmentActions: bill?.adjustments.map(item => ({ id: item.id, label: item.reference, allocation: item.allocation,
       cashPath: item.entryId ? cashRecordPath('transactions', item.entryId) : null,
       reversal: item.canReverse ? (item.kind === 'credit' ? 'reverseCredit' as const : 'reversal' as const) : null })) ?? [] }
 }

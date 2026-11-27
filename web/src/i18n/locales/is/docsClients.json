@@ -64,10 +64,13 @@
   "financeSupplierBills": {
     "title": "Fylgjast með reikningum og greiðslum birgja",
     "steps": [
+      "Notaðu sérstaka tilvísun fyrir hvern birgi með sama nafni.",
       "Opnið <strong>Fjármál</strong> › <strong>Birgjar</strong>, veljið birgjann og notið <strong>Vista reikning</strong>. Sláið inn upplýsingar reikningsins og vistið. Til að geyma frumritið með reikningnum, veljið óbókfærða <strong>Upprunakvittun</strong> með sömu upphæð og gjaldmiðli. Hún verður að tilgreina sama birgja eða hafa birgja auðan. Opnið upprunakvittunina til að sækja frumritið.",
       "Opnið vistaðan reikninginn í <strong>Reikningar birgja</strong>. Til að lækka það sem þið skuldið, veljið <strong>Skrá inneign birgja</strong> og sláið inn inneign sem er mest upp í útistandandi fjárhæð. Fyrir greiðslu sem þegar hefur verið innt af hendi, veljið <strong>Skrá greiðslu sem þegar hefur verið innt af hendi</strong> og veljið virkan reikning í gjaldmiðli reikningsins. Þið getið skráð hlutagreiðslu. Með vistun bætist við útgreiðslufærsla í sjóði.",
       "Til að leiðrétta greiðsluskráningu, fjarlægið fyrst bankasamsvörun af sjóðfærslunni. Í reikningi birgjans veljið <strong>Mótfæra greiðsluskráningu</strong>, sláið inn ástæðu og notið dagsetningu í opnu tímabili. Greiðslan og leiðréttingin haldast í feril reikningsins.",
-      "Til að leiðrétta kreditnótu frá birgi skaltu <strong>bakfæra hana í ferli reikningsins</strong>. Bakfærðu greiðslur og kreditnótur reikningsins áður en þú <strong>ógildir hann</strong>. Reikningurinn, upprunalega fylgiskjalið og ferillinn varðveitast."
+      "Til að leiðrétta kreditnótu frá birgi skaltu <strong>bakfæra hana í ferli reikningsins</strong>. Bakfærðu greiðslur og kreditnótur reikningsins áður en þú <strong>ógildir hann</strong>. Reikningurinn, upprunalega fylgiskjalið og ferillinn varðveitast.",
+      "Þegar tengt forrit leggur til breytingu skaltu opna birgðann eða reikninginn. Farðu yfir fjárhæðir og hugsanlegar peningahreyfingar og samþykktu eða hafnaðu tillögunni.",
+      "Tengdu skráða skuldfærslu við reikninginn. Upprunalega færslan helst þegar tengingin er fjarlægð."
     ]
   },
   "financeBank": {

@@ -108,6 +108,7 @@ export function cashFormModel(action: CashAction, values: CashValues, t: CashTex
     : action === 'reverseEntry' && transfer ? 'reverseTransfer' : action
   const title = t('cash.action.' + name)
   const notice = action === 'archiveTemplate' ? t('cash.template.archiveHelp') : action === 'archiveAccount' ? t('cash.archiveHint')
+    : action === 'supplier' ? t('cash.supplierReferenceHelp')
     : action === 'reverseEntry' ? [t(transfer ? 'cash.reverseTransferHint' : 'cash.reverseHint'),
       selection?.transferFeeId || selection?.transferFeeForId ? t('cash.reverseFeeHelp') : undefined].filter(Boolean).join(' ') : undefined
   return { title, submitLabel: title, fields, context: selection?.title, notice }

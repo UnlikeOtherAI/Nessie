@@ -121,6 +121,10 @@
     "manage": "Gérer les catégories et étiquettes"
   },
   "cash": {
+    "duplicateSupplier": "Un fournisseur possède déjà ces coordonnées.",
+    "supplierReferenceConflict": "Cette référence appartient à un autre fournisseur.",
+    "openExistingSupplier": "Ouvrir le fournisseur existant",
+    "supplierReferenceHelp": "Utilisez une référence distincte pour différencier les fournisseurs qui portent le même nom.",
     "templateKind": "Type de transaction",
     "scheduleKind": "Type de transaction planifiée",
     "receivedAmount": "Montant reçu",
@@ -1563,6 +1567,29 @@
     "reopened": "Rouvert"
   },
   "payables": {
+    "paymentSource": "Source du paiement",
+    "newDebit": "Enregistrer un nouveau débit",
+    "linkDebit": "Associer un débit enregistré",
+    "recordedDebit": "Débit enregistré",
+    "findDebit": "Rechercher un débit",
+    "linkDebitHelp": "Choisissez un débit déjà enregistré pour ce fournisseur. Le solde de la facture est mis à jour et le mouvement existant est conservé.",
+    "detachDebit": "Dissocier le paiement",
+    "detachDebitHelp": "La dissociation rétablit le solde de la facture et conserve le mouvement d’origine.",
+    "noCashChange": "Trésorerie inchangée",
+    "review": {
+      "title": "Approbations des dettes fournisseurs",
+      "approve": "Approuver",
+      "decline": "Refuser",
+      "pending": "En attente d’approbation",
+      "completed": "Enregistré",
+      "declined": "Refusé",
+      "cancelled": "Annulé",
+      "expired": "Expiré",
+      "resultingOutstanding": "Solde à payer après approbation",
+      "originalAdjustment": "Ajustement d’origine",
+      "cashEffect": "Mouvement de trésorerie",
+      "openBill": "Ouvrir la facture"
+    },
     "reviewUpdatedBill": "Vérifier la facture mise à jour",
     "actions": "Actions",
     "bills": "Factures fournisseurs",
@@ -1586,6 +1613,8 @@
     "voidHelp": "L’annulation retire cette facture du montant à payer. La facture, le justificatif et l’historique restent disponibles.",
     "reverseCredit": "Annuler l’avoir fournisseur",
     "kind": {
+      "linkedDebit": "Débit enregistré associé",
+      "detachedDebit": "Paiement dissocié",
       "credit_reversal": "Annulation de l’avoir fournisseur",
       "void": "Facture annulée",
       "credit": "Avoir fournisseur",

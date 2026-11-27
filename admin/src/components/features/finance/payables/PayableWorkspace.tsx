@@ -17,6 +17,7 @@ import { FinanceDataTable } from '../FinanceDataTable'
 import { CashFacts } from '../cash/CashFacts'
 import type { PayableEditor } from '../../../../facades/finance-payables/form'
 import { PayableForm } from './PayableForm'
+import { PayableProposalReview } from './PayableProposalReview'
 
 export function PayableWorkspace({ supplierId }: { supplierId: string }) {
   const [params] = useSearchParams()
@@ -32,6 +33,8 @@ function PayableRecord({ supplierId, bill }: { supplierId: string; bill: string 
   const page = z.coerce.number().int().min(1).max(1000000).catch(1).parse(params.get('page'))
   const validBill = z.string().uuid().safeParse(bill)
   const billId = validBill.success ? validBill.data.toLowerCase() : undefined
+  const proposal = z.string().uuid().safeParse(params.get('proposal'))
+  const proposalId = proposal.success ? proposal.data.toLowerCase() : undefined
   const query = usePayablePage(supplierId, billId, page, !bill || validBill.success)
   const data = query.data
   const record = data?.selectedBill
@@ -76,6 +79,8 @@ function PayableRecord({ supplierId, bill }: { supplierId: string; bill: string 
       {saved ? <p role="status">{t('cash.saved')}</p> : null}
       {model && !editor ? <>
         {model.facts.facts.length ? <CashFacts model={model.facts} /> : null}
+        {data ? <PayableProposalReview supplierId={supplierId} billId={billId} proposalId={proposalId}
+          write={data.write} onCompleted={query.refetch} /> : null}
         {model.source ? <button type="button" className="admin-button admin-button-secondary self-start"
           onClick={() => { if (query.canUse() && model.source) void open(model.source.path) }}>
           {model.source.label}
@@ -93,12 +98,12 @@ function PayableRecord({ supplierId, bill }: { supplierId: string; bill: string 
                 onClick={() => { if (query.canUse() && item.cashPath) void open(item.cashPath) }}>
                 {t('payables.openMovement')}</button> : null}
               {item.reversal ? <button type="button" className="admin-button admin-button-secondary"
-                aria-label={t('payables.' + item.reversal) + ' ' + item.label}
+                aria-label={t(item.allocation ? 'payables.detachDebit' : 'payables.' + item.reversal) + ' ' + item.label}
                 onClick={() => {
                   if (!query.canUse() || !item.reversal) return
                   setSaved(false)
-                  setEditor({ action: item.reversal, bill: record, adjustmentId: item.id })
-                }}>{t('payables.' + item.reversal)}</button> : null}
+                  setEditor({ action: item.reversal, bill: record, adjustmentId: item.id, allocation: item.allocation })
+                }}>{t(item.allocation ? 'payables.detachDebit' : 'payables.' + item.reversal)}</button> : null}
             </div>
           } : undefined} />
         </Section>
