@@ -85,13 +85,15 @@ describe('SMTP client', () => {
 
   test('greets, authenticates and delivers a message with binary files', async () => {
     const seen: string[] = []
+    const accepted: { bytes: Buffer; observedAt: Date }[] = []
+    const reply = '250-mail.example.com accepted\r\n250 2.0.0 Ok: queued as ABC\r\n'
     let body = ''
     let inData = false
     const port = await scriptedServer((line, socket) => {
       if (inData) {
         if (line === '.') {
           inData = false
-          socket.write('250 2.0.0 Ok: queued as ABC\r\n')
+          socket.write(reply)
           return
         }
         body += `${line}\n`
@@ -136,8 +138,13 @@ describe('SMTP client', () => {
         attachments: [{ filename: 'žluťoučký.pdf', contentType: 'application/pdf', content: Buffer.from([0, 255, 1]) }],
       }),
       recipients: ['someone@example.org'],
-    })
+    }, { onAccepted: (bytes, observedAt) => { accepted.push({ bytes, observedAt }) } })
     closeSmtpSession(session)
+
+    assert.equal(accepted.length, 1)
+    const observation = accepted[0]!
+    assert.deepEqual(observation.bytes, Buffer.from(reply))
+    assert.ok(observation.observedAt.getTime() <= Date.now())
 
     const auth = seen.find((line) => line.startsWith('AUTH PLAIN'))
     assert.ok(auth, 'the client authenticated')
@@ -155,6 +162,35 @@ describe('SMTP client', () => {
     assert.equal(parsed.attachments[0]?.filename, 'žluťoučký.pdf')
     assert.equal(parsed.attachments[0]?.contentType, 'application/pdf')
     assert.deepEqual(parsed.attachments[0]?.content, Buffer.from([0, 255, 1]))
+  })
+
+
+  test('a connection lost after DATA produces no acceptance observation', async () => {
+    let inData = false
+    let bodyEnded = false
+    const port = await scriptedServer((line, socket) => {
+      if (inData) {
+        if (line === '.') { bodyEnded = true; socket.destroy() }
+      } else if (line.startsWith('EHLO')) {
+        socket.write('250 AUTH PLAIN\r\n')
+      } else if (line.startsWith('AUTH')) {
+        socket.write('235 authentication successful\r\n')
+      } else if (line.startsWith('MAIL FROM') || line.startsWith('RCPT TO')) {
+        socket.write('250 accepted\r\n')
+      } else if (line === 'DATA') {
+        inData = true
+        socket.write('354 continue\r\n')
+      }
+    }, '220 mail.example.com ESMTP\r\n')
+    const session = await runSmtpHandshake(await openSocket(port), endpoint('tls'),
+      { password: 'fixture', username: 'sender@example.com' }, options)
+    try {
+      await assert.rejects(sendOverSmtp(session, {
+        from: 'sender@example.com', recipients: ['recipient@example.org'],
+        mime: 'Subject: invoice\r\n\r\nFixture PDF',
+      }, { onAccepted: () => assert.fail('unacknowledged DATA was accepted') }))
+      assert.equal(bodyEnded, true)
+    } finally { closeSmtpSession(session) }
   })
 
   test('refuses to authenticate over a STARTTLS server that does not offer it', async () => {

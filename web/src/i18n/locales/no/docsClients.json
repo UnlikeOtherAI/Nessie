@@ -1,4 +1,138 @@
 {
+  "teamFinance": {
+    "title": "Arbeid med teamets økonomi",
+    "text": [
+      "Velg teamet ditt og åpne <strong>Økonomi</strong> i hovednavigasjonen. Hvert team har egne poster. Tilgangen din i teamet avgjør hva du kan se og endre.",
+      "<strong>Demo med eksempelposter</strong> er en omvisning på 547 skjermbilder med fiktive data. I teamets kassabok registrerer du penger som allerede er flyttet. Også en overføringspost registrerer bare bevegelsen i dine egne regnskaper."
+    ],
+    "items": [
+      "<financeAccounts>Gjennomgå kontoer og korriger transaksjoner</financeAccounts>",
+      "<financeCategories>Kategoriser og merk transaksjoner</financeCategories>",
+      "<financeReceipts>Arkiver og bokfør en utgiftskvittering</financeReceipts>",
+      "<financeReceiptMatching>Koble en kvittering til en registrert utgift</financeReceiptMatching>",
+      "<financeSupplierBills>Følg leverandørfakturaer og betalinger</financeSupplierBills>",
+      "<financeBank>Avstem en kontoutskrift</financeBank>",
+      "<financeTemplates>Gjenbruk transaksjons- og overføringsmaler</financeTemplates>",
+      "<financeSchedules>Planlegg en gjentakende post</financeSchedules>",
+      "<financeCashReports>Gjennomgå kontantrapporter og lås en eksport til revisor</financeCashReports>",
+      "<financeReporting>Angi rapporteringsinnstillinger og valutakurser</financeReporting>",
+      "<financeInvoices>Klargjør og utsted en faktura eller kreditnota</financeInvoices>",
+      "<financePayments>Fordel betalinger og følg omtvistede fakturaer</financePayments>"
+    ]
+  },
+  "financeAccounts": {
+    "title": "Gjennomgå kontoer og korriger transaksjoner",
+    "steps": [
+      "Åpne <strong>Økonomi</strong> › <strong>Kontoer</strong> og velg <strong>Legg til konto</strong>. Skriv inn navn, valuta, åpningsdato og inngående saldo. Bruk en aktiv konto for nye poster.",
+      "Åpne en konto for å gjennomgå transaksjonene. Sett <strong>Til og med</strong> for å se saldoen per bokføringsdato. Velg <strong>Administrer konto</strong> for å gi nytt navn til, arkivere eller aktivere kontoen på nytt. Avslutt gjenværende planer før du arkiverer. Kontoen beholder historikken og saldoen.",
+      "Fra kontoen eller <strong>Transaksjoner</strong> åpner du posten du vil korrigere. Fjern først eventuell kobling til kontoutskriften, og kontroller begge kontoene hvis det gjelder en overføring. Velg <strong>Reverser transaksjon</strong> eller <strong>Reverser overføring</strong>, og skriv inn dato og årsak. En reversering av overføring motposterer begge postene. Hvis transaksjonen kom fra en kvittering, åpner du kvitteringen for å korrigere den."
+    ]
+  },
+  "financeCategories": {
+    "title": "Kategoriser og merk transaksjoner",
+    "steps": [
+      "Åpne <strong>Økonomi</strong> › <strong>Innstillinger</strong> for å legge til, gi nytt navn til, arkivere eller gjenopprette en kategori eller merkelapp. Arkiverte elementer forblir på eksisterende transaksjoner og kan ikke tilordnes på nytt. Åpne en kategori eller merkelapp for å se de tilhørende transaksjonene.",
+      "Under <strong>Transaksjoner</strong> åpner du en post for å tilordne kategorier og merkelapper. For å fordele den på flere kategorier angir du beløp som summerer til det opprinnelige beløpet med fortegn i transaksjonens valuta. Posten beholder en historikk over disse endringene."
+    ]
+  },
+  "financeReceipts": {
+    "title": "Arkiver og bokfør en utgiftskvittering",
+    "steps": [
+      "Åpne <strong>Økonomi</strong> › <strong>Kvitteringer</strong>. Legg til leverandøren ved behov, velg deretter <strong>Legg til kvittering</strong> og legg ved originalfilen som PDF, JPEG eller PNG, opptil 5 MiB. Skriv inn beløpet og valutaen som vises på kvitteringen.",
+      "Åpne den lagrede kvitteringen og velg <strong>Registrer utgift</strong>. Velg en aktiv konto i kvitteringens valuta, og skriv inn den faktiske betalingsdatoen. Du kan laste ned originalen fra kvitteringen.",
+      "For å korrigere en bokført kvittering fjerner du først eventuell kobling til kontoutskriften fra transaksjonen. Åpne kvitteringen, velg <strong>Annuller kvittering</strong>, og oppgi årsak og korrigeringsdato. Originalen og korrigeringen blir værende i <strong>Kvitteringshistorikk</strong>."
+    ],
+    "after": [
+      "For å spesifisere en ikke-bokført kvittering, åpne <strong>Linjer</strong> og velg <strong>Legg til kvitteringslinje</strong> eller <strong>Rediger linjer</strong>. Kontroller at linjene summerer seg til det lagrede kvitteringsbeløpet før du bokfører eller kobler kvitteringen. Hvis samme fil allerede er arkivert, velg <strong>Åpne arkivert kvittering</strong> for å åpne originalen og kontrollere opplysningene."
+    ]
+  },
+  "financeReceiptMatching": {
+    "title": "Koble en kvittering til en registrert utgift",
+    "steps": [
+      "I <strong>Økonomi</strong> › <strong>Kvitteringer</strong> åpner du en lagret, ikke bokført kvittering og velger <strong>Finn en eksisterende utgift</strong>. Du kan også starte fra en utgående utgift i <strong>Transaksjoner</strong> og velge <strong>Finn en kvittering</strong>.",
+      "Velg den matchende posten og velg <strong>Koble kvittering</strong>. Beløp og valuta må stemme overens. Hvis begge postene oppgir en leverandør, må det være samme leverandør. Originalfilen blir værende på kvitteringen, og utgiften beholder sin saldo og sitt banktreff.",
+      "For å korrigere en kobling åpner du kvitteringen, velger <strong>Fjern kobling til kvittering</strong> og oppgir en begrunnelse. Velg deretter en annen utgift om nødvendig. For en avsluttet periode må du først gjenåpne den under <strong>Bankavstemming</strong>."
+    ]
+  },
+  "financeSupplierBills": {
+    "title": "Følg leverandørfakturaer og betalinger",
+    "steps": [
+      "Åpne <strong>Økonomi</strong> › <strong>Leverandører</strong>, velg leverandøren og bruk <strong>Lagre faktura</strong>. Fyll inn fakturaopplysningene og lagre. For å beholde originalen sammen med fakturaen velger du en ikke bokført <strong>Kildekvittering</strong> med samme beløp og valuta. Den må oppgi samme leverandør eller ha leverandørfeltet tomt. Åpne kildekvitteringen for å laste ned originalen.",
+      "Åpne den lagrede fakturaen under <strong>Leverandørfakturaer</strong>. For å redusere det du skylder, velger du <strong>Registrer leverandørkreditering</strong> og oppgir en kreditering opp til det utestående beløpet. For penger du allerede har betalt, velger du <strong>Registrer betaling som allerede er gjort</strong> og velger en aktiv konto i fakturaens valuta. Du kan registrere en delbetaling. Ved lagring legges det til en utgående kontantpost.",
+      "For å korrigere en betalingsregistrering må du først fjerne eventuelt banktreff fra kontantposten. På leverandørfakturaen velger du <strong>Reverser betalingsregistrering</strong>, oppgir en begrunnelse og bruker en dato i en åpen periode. Betalingen og korrigeringen beholdes i fakturaens historikk."
+    ]
+  },
+  "financeBank": {
+    "title": "Avstem en kontoutskrift",
+    "steps": [
+      "Åpne <strong>Økonomi</strong> › <strong>Bankavstemming</strong> › <strong>Importer kontoutskrift</strong>. Velg kontoen, skriv inn sluttdatoen for kontoutskriften og bankens utgående saldo, og legg ved originalfilen i UTF-8 CSV-format.",
+      "Bruk kolonnene <code>reference,date,description,amount</code>, datoer i formatet <code>YYYY-MM-DD</code> og beløp med desimalpunktum. Bruk positive beløp for innbetalinger og negative beløp for utbetalinger.",
+      "Velg <strong>Gjennomgå import</strong> og kontroller ugyldige, dupliserte eller motstridende rader. Rett feilene i CSV-filen og prøv importen på nytt. Åpne en ukoblet linje og velg <strong>Koble transaksjon</strong> for en post på samme konto med samme beløp og fortegn.",
+      "Velg <strong>Lukk kontoutskrift</strong> når alle linjer og transaksjoner til og med sluttdatoen er koblet, og saldoene stemmer. For å gjøre en korreksjon bruker du <strong>Gjenåpne kontoutskrift</strong> på den siste lukkede kontoutskriften og skriver inn en årsak. Du kan se historikken og laste ned den lagrede originalen."
+    ]
+  },
+  "financeTemplates": {
+    "title": "Gjenbruk transaksjons- og overføringsmaler",
+    "steps": [
+      "Under <strong>Økonomi</strong> › <strong>Transaksjoner</strong> åpner du <strong>Transaksjonsmaler</strong> og velger <strong>Ny mal</strong>. Velg inntekt, utgift eller overføring. Lagre kontoen og beskrivelsen, sammen med eventuelle standardverdier du vil gjenbruke. For en overføring velger du målkontoen.",
+      "Velg <strong>Bruk mal</strong> for å åpne en ny post med disse standardverdiene. Kontroller dato og faktiske beløp før du registrerer den. For en overføring mellom valutaer skriver du inn <strong>Mottatt beløp</strong> i målvalutaen. Et valgfritt <strong>Overføringsgebyr</strong> registreres separat som en utgift.",
+      "For å gjenta en overføring etter en plan åpner du <strong>Planlagte poster</strong> › <strong>Ny plan</strong> og velger <strong>Overføring</strong> under <strong>Planlagt transaksjonstype</strong>. Angi gjentakelsen. Når datoen forfaller, velger du <strong>Registrer post</strong> og kontrollerer opplysningene før du registrerer den."
+    ],
+    "after": [
+      "Du kan også åpne <strong>Transaksjonsmaler</strong> fra Økonomi-menyen. Åpne en lagret mal og velg <strong>Rediger mal</strong> for å endre standardverdiene, eller <strong>Arkiver mal</strong> for å fjerne den fra listen over tilgjengelige maler."
+    ]
+  },
+  "financeSchedules": {
+    "title": "Planlegg en gjentakende post",
+    "steps": [
+      "Åpne <strong>Økonomi</strong> › <strong>Planlagte poster</strong> › <strong>Ny plan</strong>. Velg en aktiv konto og skriv inn et positivt beløp for innbetaling eller et negativt beløp for utbetaling.",
+      "Angi frekvens og første dato. Du kan avslutte planen på en dato eller etter et antall forekomster. Kontroller <strong>Neste forekomster</strong> før du lagrer.",
+      "Når en post forfaller, velger du <strong>Registrer post</strong> og bekrefter det faktiske beløpet og beskrivelsen for å bokføre den, eller du velger <strong>Hopp over post</strong>. Bruk plankontrollene til å redigere kommende poster, sette på pause, gjenoppta eller avbryte planen. Når du gjenopptar, velger du om du vil gjennomgå eller hoppe over tapte datoer."
+    ]
+  },
+  "financeCashReports": {
+    "title": "Gjennomgå kontantrapporter og lås en eksport til revisor",
+    "steps": [
+      "I <strong>Økonomi</strong> finner du <strong>Kontantsaldoer</strong> og velger <strong>Rapporter</strong>. Angi <strong>Fra</strong> og <strong>Til</strong>, velg eventuelt en rapporteringsvaluta, og velg <strong>Bruk periode</strong>.",
+      "Kontroller kontosaldoene til og med sluttdatoen, inkludert arkiverte kontoer. <strong>Kontantstrøm</strong> viser innbetalinger, utbetalinger og netto bevegelse i hver opprinnelige valuta. Overføringer vises i kildepostene og holdes utenfor summene for kontantstrøm. Korrigeringer telles på korrigeringsdatoen.",
+      "Velg et valutatotal for å filtrere <strong>Kildeposter</strong>, og åpne en post for å se detaljene. Omregnede totaler bruker lagrede kurser for nøyaktig postdato og viser hvor mange poster som er utelatt.",
+      "Under <strong>Revisoreksport</strong> velger du <strong>Lås eksport</strong>. Eksporten er da en låst kopi. Last ned CSV eller JSON ved siden av det lagrede tidsstempelet. For å laste ned de samme dataene senere, åpner du samme periode på nytt og bruker den lagrede eksporten. Eksporten dekker kontantpostene for den valgte perioden."
+    ],
+    "after": [
+      "Eksporten inkluderer detaljer om kontoutskrifter som slutter i den valgte perioden, og lenker til originalene. Den inkluderer kundefordringer og leverandørfakturaer til og med sluttdatoen, når de er tilgjengelige. Eksporten viser alle deler den ikke kunne ta med. For å laste ned en lagret eksport med kundefordringer trenger du tilgang til disse postene.",
+      "For et team med registrerte kundefordringer kan du fryse en eksport før du legger til en kontantkonto. Du trenger tillatelse til å se og opprette kontantposter og lese teamets kundefordringer."
+    ]
+  },
+  "financeReporting": {
+    "title": "Angi rapporteringsinnstillinger og valutakurser",
+    "steps": [
+      "I <strong>Økonomi</strong> › <strong>Innstillinger</strong> angir du en rapporteringsvaluta, tidssone og starten på regnskapsåret.",
+      "For å lagre en valutakurs velger du <strong>Legg til valutakurs</strong> under <strong>Innstillinger</strong>. Angi kilde- og målvaluta, kursdato, kurs og kilde. Bruk <strong>Korriger kurs</strong> for å erstatte en lagret verdi. Tidligere versjoner beholdes i historikken.",
+      "Bruk <strong>Forhåndsvis konvertering</strong> for å kontrollere et valutapar, en dato og et beløp. Nessie konverterer bare når en lagret kurs samsvarer med retningen og datoen. Opprinnelig beløp og valuta beholdes slik de ble registrert."
+    ]
+  },
+  "financeInvoices": {
+    "title": "Klargjør og utsted en faktura eller kreditnota",
+    "steps": [
+      "Sett opp <strong>Utsteder og nummerering</strong> i <strong>Økonomi</strong>. Åpne <strong>Fakturautkast</strong>, velg en lagret teamkunde å fakturere, fyll ut dokumentet og lagre det. For å klargjøre en kreditnota åpner du den utstedte fakturaen og velger <strong>Gjennomgå kreditnota</strong>.",
+      "Åpne det lagrede utkastet og velg <strong>Gjennomgå lagret faktura</strong>. Kontroller opplysningene og velg <strong>Klargjør nummerert dokument</strong>. Bruk <strong>Åpne nummerert klargjøring</strong> eller finn den under <strong>Klargjorte dokumenter</strong>, og velg deretter <strong>Last ned fast PDF</strong>.",
+      "I klargjøringen velger du <strong>Koble til originalbevis</strong> og velger den originale JSON-filen fra en teamsak du kan lese. Kontroller at den registrerer når mottakeren fikk tilsendt den nøyaktige PDF-filen, eller når mottakeren fikk tilgang til den. Gå gjennom opplysningene og velg <strong>Registrer dette beviset</strong>.",
+      "For tsjekkiske dokumenter som krever erklæringer, kan hver ansvarlige person bruke <strong>Last ned min erklæring</strong>. Deretter legger personen ved sin originale JSON-fil i en teamsak og registrerer sin egen aksept. De to rollene dekker to ulike ansvar: for transaksjonen og for regnskapsføringen.",
+      "Når nødvendig bevis er registrert, velger du <strong>Fullfør utstedelse</strong> og <strong>Bekreft utstedelse</strong>. Bruk <strong>Åpne utstedt dokument</strong> for å kontrollere resultatet. Den nummererte klargjøringen regnes som utstedt når du har bekreftet, og Nessie registrerer utstedelsen."
+    ],
+    "after": [
+      "For å sende den fastsatte PDF-en fra den nummererte klargjøringen per e-post, velg <strong>Send PDF på e-post</strong> på dokumentets utstedelsesdato (UTC). Velg en Mail-postkasse som er delt med teamet, og kontroller den lagrede mottakeren, PDF-en og meldingen. Velg <strong>Gjennomgå e-post</strong>, og deretter <strong>Send e-post</strong>. Hvis resultatet er uklart, velg <strong>Sjekk sendingsstatus</strong>. Mail-serverens godkjenning dokumenterer overføringen. Gå tilbake til klargjøringen for å bekrefte utstedelsen."
+    ]
+  },
+  "financePayments": {
+    "title": "Fordel betalinger og følg omtvistede fakturaer",
+    "steps": [
+      "I <strong>Økonomi</strong> › <strong>Registrerte innbetalinger og refusjoner</strong> velger du <strong>Registrer mottatte penger</strong> for penger som allerede er mottatt. Angi opprinnelig debitor, beløp, valuta og dato, og identifiser den opprinnelige kontoutskriften eller kvitteringen. Kontroller og bekreft posteringen.",
+      "Åpne kvitteringen og velg <strong>Fordel til en faktura</strong>. Velg den utstedte fakturaen og beløpet. For å korrigere en fordeling velger du <strong>Reverser hele fordelingen</strong> og lager deretter en ny fordeling ved behov. Bruk <strong>Registrer observert refusjon</strong> for penger som tidligere er returnert fra det ikke-fordelte beløpet.",
+      "Åpne en utstedt faktura under <strong>Fakturaer</strong>. Velg <strong>Registrer tvist</strong> og angi beløp, dato, årsak og kilde. Når tvisten er avgjort, velger du <strong>Løs tvist</strong> og registrerer datoen, årsaken og kilden for løsningen.",
+      "<strong>Kontraktsplan</strong> under <strong>Økonomi</strong> bruker registrerte forfallsdatoer, fordelinger og tvister for å vise hva som forfaller. Den viser avtalte datoer og beløp."
+    ]
+  },
   "purpose": {
     "title": "Hva det er til for",
     "text": [
@@ -116,8 +250,10 @@
     ],
     "after": [
       "Hvis utkastet sier at sending deler et dokument eller en video fra <strong>Dokumenter</strong>, lager sending eller planlegging en lenke som alle kan åpne. For å avslutte lenken åpner du <publicDocument>dokumentets delingsinnstillinger</publicDocument> og slår av <strong>Alle med lenken kan se</strong>.",
-      "En eier eller administrator i organisasjonen setter opp bunnteksten under <strong>Admin</strong> › <strong>E-postadresser</strong> › <strong>Firmasignatur</strong>. Start fra en design, eller bruk <strong>Endre design</strong>, og velg deretter oppsett, logo, aksentfarge, skillelinje, lenket banner og småtrykk. Velg et bilde i signaturopplysningene for å bruke <strong>Legg til lenke</strong> eller <strong>Beskriv bildet</strong>. Slå på <strong>Bruk på alle e-postadresser</strong> for å gjøre den til firmaets standard. Hver adresse kan gjøre sitt eget valg under <strong>Bruk firmasignaturen</strong>.",
-      "Fyll inn dine egne signaturopplysninger under <strong>Dine innstillinger</strong> › <strong>Profil</strong>."
+      "En eier eller administrator i organisasjonen setter opp bunnteksten under <strong>Admin</strong> › <strong>E-postadresser</strong> › <strong>E-postsignaturer</strong>. Start fra en design, eller bruk <strong>Endre design</strong>, og velg deretter oppsett, logo, aksentfarge, skillelinje, lenket banner og småtrykk. Velg et bilde i signaturopplysningene for å bruke <strong>Legg til lenke</strong> eller <strong>Beskriv bildet</strong>. Slå på <strong>Bruk på alle e-postadresser</strong> for å gjøre den til firmaets standard. Hver adresse kan gjøre sitt eget valg under <strong>Bruk firmasignaturen</strong>.",
+      "Bruk signaturbilder under 100 KB hvis mulig. Opplastingsgrensen er 500 KB per bilde.",
+      "Fyll inn dine egne signaturopplysninger under <strong>Dine innstillinger</strong> › <strong>Profil</strong>.",
+      "Organisasjonsadministratorer kan legge til signaturer for alle, og teamadministratorer kan legge til signaturer for sitt eget team. Velg signaturen din for teamet i profilen din eller når du skriver en e-post."
     ]
   },
   "translate": {

@@ -1,3 +1,4 @@
+import { selectedTeamIdOf } from '@nessie/db'
 import type { AuthorizedActionContext, UpdateMailboxSignatureSettingsBody } from '@nessie/schemas'
 import { mailConnectionSignatureSettings, readMailboxSignatureSettings, resolveEmailSignature } from '@nessie/team-admin'
 
@@ -49,7 +50,7 @@ export const createAddressSignatureService = (deps: Pick<RouteDeps, 'prisma' | '
     async get(actor: AuthorizedActionContext, target: SignatureAddress) {
       const { address, settings, agent } = await settingsFor(actor, target)
       const signature = settings.enabled ? await resolveEmailSignature(prisma, {
-        organizationId: actor.tenant.organizationId,
+        organizationId: actor.tenant.organizationId, teamId: selectedTeamIdOf(actor.tenant),
         sender: agent ? { kind: 'agent', ...agent, settings, address }
           : { kind: 'user', userId: actor.actor.actorId, address },
         publicAssetUrl: deps.config?.storage?.publicAssetUrl,

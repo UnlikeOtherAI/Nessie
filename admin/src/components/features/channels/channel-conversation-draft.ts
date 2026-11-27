@@ -6,7 +6,7 @@ import {
   type RunCreditBudgetIntent,
 } from '@nessie/schemas'
 import type { Recipient } from '../../../lib/channel-compose-recipients'
-import { draftKey } from '../../../navigation/useDraft'
+import { draftKey } from '../../../hooks/useDraft'
 import type { StagedAttachment } from './useComposerAttachments'
 
 export type ChannelConversationDraft = {

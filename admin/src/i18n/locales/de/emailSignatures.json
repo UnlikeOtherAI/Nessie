@@ -1,4 +1,21 @@
 {
+  "library": {
+    "title": "E-Mail-Signaturen",
+    "default": "Unternehmensstandard",
+    "organization": "Signaturen der Organisation",
+    "team": "Team-Signaturen",
+    "add": "Signatur hinzufügen",
+    "name": "Name der Signatur",
+    "myChoice": "Meine Signatur für dieses Team",
+    "choiceError": "Die Signaturauswahl konnte nicht gespeichert werden.",
+    "manage": "E-Mail-Signaturen verwalten",
+    "delete": "Signatur löschen",
+    "deleteTitle": "„{{name}}“ löschen?",
+    "deleteBody": "Wer diese Signatur verwendet, erhält wieder die Standardsignatur des Unternehmens.",
+    "deleteError": "Die Signatur konnte nicht gelöscht werden.",
+    "examplePreview": "Vorschau mit Beispieldaten",
+    "examplePosition": "Marketingleitung"
+  },
   "panel": {
     "loading": "Firmensignatur wird geladen…",
     "loadError": "Die Firmensignatur konnte nicht geladen werden.",
@@ -126,6 +143,7 @@
     "uploadPicture": "{{picture}} hochladen",
     "replacePicture": "{{picture}} ersetzen",
     "removePicture": "{{picture}} entfernen",
+    "pictureTooLarge": "Wähle ein Bild mit höchstens {{max}} KB.",
     "uploadError": "Das Bild konnte nicht hochgeladen werden. Versuchen Sie es erneut.",
     "useOnEveryAddress": "Für alle E-Mail-Adressen verwenden",
     "coverage": "Für {{signing}} von {{addresses}} Adressen aktiviert",

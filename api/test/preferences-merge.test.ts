@@ -30,7 +30,8 @@ const claims = {
  * it for the session; the SQL double applies the atomic key patch to its current row.
  */
 const makeApp = (initialPreferences: Record<string, unknown>) => {
-  const state = { stored: initialPreferences }
+  const notifications: unknown[] = []
+  const state = { stored: initialPreferences, notifications }
 
   const prisma = {
     $executeRaw: async (sql: TemplateStringsArray, removed: string[], values: string, id: string) => {
@@ -56,11 +57,15 @@ const makeApp = (initialPreferences: Record<string, unknown>) => {
   const app = Fastify({ logger: false })
   registerAuthRoutes(app, {
     prisma,
+    realtimeHub: { publishWs: async (scopes: unknown, event: unknown) => {
+      notifications.push({ scopes, event, saved: { ...state.stored } })
+    } },
     config: { mode: 'local', auth: { autoRedirectToSso: false }, automaticMembership: { enabled: false },
       teamData: { enabled: false } },
     authenticateRequest: async () => ({
       user: { id: userId, preferences: state.stored },
       claims,
+      actorContext: { tenant: { organizationId, teamId } },
     }),
   } as unknown as Parameters<typeof registerAuthRoutes>[1])
 
@@ -222,4 +227,22 @@ test('PATCH /api/auth/me/preferences refuses a navigation style it does not know
   assert.equal(response.statusCode, 400)
   assert.deepEqual(state.stored, { navigationStyle: 'tree' })
   await app.close()
+})
+
+test('appearance changes notify only the signed-in user after saving, including switching Focus off', async t => {
+  const { app, state } = makeApp({})
+  t.after(() => app.close())
+  for (const patch of [{ theme: 'midnight' }, { focusModeEnabled: true }, { focusModeEnabled: false }]) {
+    const before = state.notifications.length
+    const response = await app.inject({ method: 'PATCH', url: '/api/auth/me/preferences', payload: patch })
+    assert.equal(response.statusCode, 200)
+    assert.deepEqual(state.notifications.slice(before), [{
+      scopes: [{ kind: 'user', organizationId, userId }],
+      event: { event: 'appearance.updated', data: { source: 'preferences' } }, saved: state.stored,
+    }])
+  }
+  for (const [payload, status] of [[{ pushEnabled: false }, 200], [{ theme: 'invalid-theme' }, 400]] as const) {
+    assert.equal((await app.inject({ method: 'PATCH', url: '/api/auth/me/preferences', payload })).statusCode, status)
+  }
+  assert.equal(state.notifications.length, 3)
 })

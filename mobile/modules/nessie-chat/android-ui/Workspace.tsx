@@ -146,7 +146,7 @@ function AndroidRoom(props: WorkspaceProps & RoomDirectory & { threadId?: string
     {agent ? <AgentChatHome {...props} agent={agent} draft={draft} draftKey={draftKey}
       openSections={records(record(api.sections).controls).length ? choose : undefined} />
       : thread ? <AndroidConversation api={api} channel={channel} threadId={thread} rootId={rootId}
-        palette={palette} action={action} agents={directory.agents} openSections={choose} />
+        palette={palette} action={action} agents={directory.agents} people={directory.people} openSections={choose} />
         : <WorkspaceStatus palette={palette} empty={t('Conversation unavailable')} />}
     {sections && <WorkspaceSheet palette={palette} title={t('Messages')} onClose={() => setSections(false)}>
       <WorkspaceGroup palette={palette}>

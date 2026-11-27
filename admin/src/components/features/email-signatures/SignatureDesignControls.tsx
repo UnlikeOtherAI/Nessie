@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { EMAIL_MEDIA_LIMITS, EMAIL_PICTURE_MIMES, type SignatureDesign } from '@nessie/schemas'
+import { EMAIL_MEDIA_LIMITS, EMAIL_PICTURE_MIMES, SIGNATURE_PICTURE_UPLOAD_MAX_BYTES,
+  SIGNATURE_PICTURE_UPLOAD_MAX_KB, type SignatureDesign } from '@nessie/schemas'
 
 import { uploadAttachment } from '../../../lib/uploads'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
@@ -18,16 +19,20 @@ const PictureField = ({ children, disabled, label, onChange, onUpload, present }
   const { token } = useAuthSession()
   const input = useRef<HTMLInputElement>(null)
   const [uploading, setUploading] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const [uploadError, setUploadError] = useState<string | null>(null)
   const upload = async (file: File) => {
-    setFailed(false)
+    setUploadError(null)
+    if (file.size > SIGNATURE_PICTURE_UPLOAD_MAX_BYTES) {
+      setUploadError(t('design.pictureTooLarge', { max: SIGNATURE_PICTURE_UPLOAD_MAX_KB }))
+      return
+    }
     setUploading(true)
     onUpload(true)
     try {
       const result = await uploadAttachment(file, token)
       onChange(result.id)
     } catch {
-      setFailed(true)
+      setUploadError(t('design.uploadError'))
     } finally {
       setUploading(false)
       onUpload(false)
@@ -50,7 +55,7 @@ const PictureField = ({ children, disabled, label, onChange, onUpload, present }
         {present ? <button className="admin-button admin-button-secondary" disabled={disabled || uploading}
           onClick={() => onChange(null)} type="button">{t('design.removePicture', { picture: label })}</button> : null}
       </div>
-      {failed ? <FormError>{t('design.uploadError')}</FormError> : null}
+      {uploadError ? <FormError>{uploadError}</FormError> : null}
       {children}
     </div>
   )

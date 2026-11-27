@@ -567,7 +567,7 @@
       "tooLarge": "Check: Too large to check completely",
       "uncertain": "Check: Could not confirm this content",
       "memberReference": "Team member {{id}}",
-    "unavailable": "Check: Unavailable"
+      "unavailable": "Check: Unavailable"
     },
     "incompleteHelp": "This editor needs complete public tool and resource metadata without account access or unresolved prompt templates. Ask the publisher to provide a supported public endpoint in transport settings, then check again. Your saved changes remain available; classification can change while the text stays unchanged.",
     "unavailableHelp": "The check could not run. Restore the public metadata endpoint or the content-check service, then save and check again. Your saved changes remain available."
@@ -707,5 +707,54 @@
     "edit": "Edit audience",
     "save": "Save audience",
     "failed": "Could not save the audience."
+  },
+  "books": {
+    "title": "Books ownership",
+    "explanation": "Reserve these Xero books for the selected team’s sales records.",
+    "connectFirst": "Connect a Xero account, then return here to review its books.",
+    "connection": "Connection",
+    "teamLoading": "Checking the selected team…",
+    "checking": "Checking books and access…",
+    "checkAgain": "Check again",
+    "accessRules": "Access rules",
+    "configured": "Ownership declaration saved.",
+    "retired": "This declaration is no longer active. Review the current books before confirming ownership again.",
+    "notConfigured": "No ownership declaration is saved.",
+    "noFinancialReads": "This declaration links Xero books only. It does not enable reading or changing Xero sales records.",
+    "retire": "Retire declaration",
+    "retireTitle": "Retire books ownership?",
+    "retireBody": "Retire the declaration for {{books}} and {{team}}? History is kept. Using these books again requires a new declaration.",
+    "review": "Review ownership",
+    "declaration": "I confirm that all relevant sales records in these Xero books belong to this Nessie team.",
+    "save": "Save declaration",
+    "cancel": "Cancel",
+    "confirmTitle": "Confirm team ownership of these Xero books",
+    "errors": {
+      "viewDenied": "You need Finance books View access for this team. An administrator can set it in Access rules.",
+      "adminDenied": "Setup requires Finance books Admin and View for this team, plus separate current Apps access.",
+      "authorityDenied": "Your current team access could not be confirmed. Sign in again or ask an administrator.",
+      "authorityUnavailable": "Current team authority is temporarily unavailable. Try again.",
+      "pilotDenied": "Books setup is not enabled for this account.",
+      "connectionMissing": "This connection is unavailable to you. Choose an accessible Xero connection or open Xero accounts.",
+      "connectionInactive": "This connection is inactive. Reconnect it from Accounts.",
+      "providerUnsupported": "This connection does not support Xero books setup.",
+      "booksMissing": "No valid Xero organisation is selected. Complete the connection setup.",
+      "credentialMissing": "Sign in to this Xero connection with your own account, then check again.",
+      "credentialRejected": "Xero rejected your sign-in. Reconnect from Accounts.",
+      "providerDenied": "Xero refused access to the connected organizations. Check the permissions of your Xero account, then check again.",
+      "booksNotAuthorized": "Your Xero sign-in no longer authorizes these books. Reconnect and select the right organisation.",
+      "sourceUnproven": "Xero did not supply enough connection identity information. Try again or contact support.",
+      "booksClaimed": "These books already have an active team owner in this installation. Retire that declaration before another team claims them.",
+      "preparationExpired": "This review expired. Check the current books again.",
+      "bindingChanged": "The connection or declaration changed. Check the current books again.",
+      "unavailable": "Books setup could not be checked. Try again."
+    },
+    "team": "Team",
+    "xeroBooks": "Xero books",
+    "identifiers": "Identifiers",
+    "openAccounts": "Open Xero accounts",
+    "nativeIndependent": "Native Finance does not require a Xero connection.",
+    "exclusive": "Only one Nessie team can link to these Xero books in this installation.",
+    "confirmOwnership": "Confirm ownership"
   }
 }

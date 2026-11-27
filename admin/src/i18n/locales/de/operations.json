@@ -307,6 +307,8 @@
     }
   },
   "policy": {
+    "financeBooksScope": "Gilt für das ausgewählte Team. Die Einrichtung erfordert Anzeigen, Verwalten und einen separaten App-Zugriff.",
+    "financeDraftScope": "Gilt für das ausgewählte Team. Jede Entwurfsaktion erfordert die Berechtigung Anzeigen; Entziehen erlaubt das Löschen von Entwürfen. Standardmäßig werden keine Berechtigungen erteilt.",
     "title": "Richtlinienregeln",
     "createTitle": "Regel erstellen",
     "resourceType": "Ressourcentyp",
@@ -341,7 +343,15 @@
       "tool": "Werkzeug",
       "session": "Sitzung",
       "task": "Aufgabe",
-      "admin": "Administration"
+      "admin": "Administration",
+      "finance_draft": "Finanzentwürfe",
+      "finance_books": "Finanzbuchhaltung",
+      "finance_issuer": "Finanzen: Rechnungsaussteller",
+      "finance_invoice": "Finanzen: Rechnungen",
+      "finance_credit": "Finanzen: Gutschriften",
+      "finance_settlement": "Finanzen: Ausgleichsbuchungen",
+      "finance_forecast": "Finanzen: Prognosen",
+      "finance_cash": "Kassenbuch des Teams"
     },
     "action": {
       "view": "Ansehen",
@@ -350,7 +360,10 @@
       "edit": "Bearbeiten",
       "bind": "Binden",
       "admin": "Verwalten",
-      "approve": "Genehmigen"
+      "approve": "Genehmigen",
+      "revoke": "Entziehen",
+      "assign": "Zuweisen",
+      "link": "Verknüpfen"
     },
     "role": {
       "all": "Alle Rollen",
@@ -375,7 +388,8 @@
     "scopeNamed": "{{scope}} {{id}}",
     "ruleApplies": "Gilt für {{roles}} in {{scope}} · Priorität {{priority}}",
     "protectedDeleteBody": "Diese Regel gilt in jeder Organisation und wird beim nächsten Update wiederhergestellt.",
-    "ruleDeleteBody": "{{resource}}.{{action}} für {{roles}} wird sofort nicht mehr angewendet."
+    "ruleDeleteBody": "{{resource}}.{{action}} für {{roles}} wird sofort nicht mehr angewendet.",
+    "financeNativeScope": "Gilt für das ausgewählte Team. Jede Aktion hat eine eigene Berechtigung; Anzeigen ist für andere Aktionen nicht erforderlich. Standardmäßig werden keine Berechtigungen erteilt."
   },
   "rootPages": {
     "advanced": "Erweitert",

@@ -11,7 +11,7 @@ import {
   type MailComposeCardRecord,
 } from '@nessie/schemas'
 
-import { draftKey, useDraft } from '../../../navigation/useDraft'
+import { draftKey, useDraft } from '../../../hooks/useDraft'
 import { emailMediaProblems, useEmailMediaCheck } from '../../shared/email-composer/use-email-media-check'
 import { useEmailComposerMedia } from '../comms/useEmailComposerMedia'
 import { ComposerAttachments } from '../channels/ComposerAttachments'

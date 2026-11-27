@@ -1,11 +1,11 @@
-import { useMemo, useRef } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { AccessibilityInfo, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import Svg, { Path } from 'react-native-svg'
 import { SCREEN_BAR_ICONS, type ScreenBar, type ScreenBarItem } from '@nessie/screen-bar'
 import { IpadNativeAccountButton, type IpadNativeAccount } from './IpadNativeAccountMenu'
 import { NativeFocusModeButton } from './NativeFocusModeButton'
-import { NativeTeamAvatar } from './NativeTeamAvatar'
+import { NativeTeamAvatar, NativeTeamName } from './NativeTeamAvatar'
 import { rememberAndroidTeamPickerTrigger } from './NativeTeamPicker'
 import { createIpadNativeChromeTheme, withOpacity } from '../lib/ipad-native-chrome'
 import { nativeReadableForeground } from '../lib/native-readable-foreground'
@@ -42,12 +42,13 @@ const BackChevron = ({ color }: { color: string }) => (
 
 /** One set of native item controls, shared by phone layers and tablet shell chrome. */
 export const NativeScreenBarRow = ({
-  bar, layerKey, slotBudget, showLeading = true, showTeamName, width, accentColor, account, dark,
+  bar, layerKey, slotBudget, showLeading = true, showTeamName, accentColor, account, dark,
   headerSurface, headerText, onAccentColor, dangerColor,
   onAction, onBack, onMenu, teamAvatarUrl, teamName,
 }: NativeScreenBarRowProps): React.JSX.Element => {
   const copy = useNativeCopy()
   const teamTrigger = useRef<View>(null)
+  const [teamWidth, setTeamWidth] = useState(0)
   const { visible, overflow } = useMemo(
     () => partitionNativeScreenBarItems(bar?.items ?? [], slotBudget), [bar, slotBudget],
   )
@@ -67,6 +68,14 @@ export const NativeScreenBarRow = ({
     if (item.kind === 'menu') onMenu(layerKey, item.id)
     else onAction(layerKey, item.id)
   }
+  const alertBadge = overflow.find(item => item.id === 'alerts')?.badge ?? 0
+  const renderBadge = (value: number, active: boolean) => (
+    <View style={[styles.badge, onAccentColor ? { backgroundColor: active ? onAccentColor : accentColor } : null]}>
+      <Text style={[styles.badgeText, onAccentColor ? { color: active ? accentColor : onAccentColor } : null]}>
+        {value}
+      </Text>
+    </View>
+  )
   const renderItem = (item: ScreenBarItem): React.JSX.Element => {
     const label = item.accessibilityLabel ?? item.label
     if (item.kind === 'account') return (
@@ -99,27 +108,24 @@ export const NativeScreenBarRow = ({
           { opacity: item.disabled ? 0.4 : pressed ? 0.55 : 1 }]}>
         {glyph ? <MaterialIcons color={iconColor} name={glyph} size={22} />
           : <Text numberOfLines={1} style={[styles.label, { color: foreground }]}>{item.label}</Text>}
-        {item.badge ? (
-          <View style={[styles.badge, onAccentColor
-            ? { backgroundColor: active ? onAccentColor : accentColor } : null]}>
-            <Text style={[styles.badgeText, onAccentColor
-              ? { color: active ? accentColor : onAccentColor } : null]}>{item.badge}</Text>
-          </View>
-        ) : null}
+        {item.badge !== null && item.badge > 0 ? renderBadge(item.badge, active) : null}
       </Pressable>
     )
   }
   const team = showLeading && bar?.leading?.kind === 'team'
   const occupied = visible.reduce((slots, item) => slots + (item.primary && !item.icon
     && item.kind !== 'account' && item.kind !== 'focus' ? 2 : 1), overflow.length ? 1 : 0)
-  const teamNameFits = showTeamName && width - occupied * 44 - 24 - 46 >= 72
+  const showChevron = teamWidth >= 30 + 4 + 22
+  const labelWidth = teamWidth - 30 - 22 - 8
   // Back and trailing share one width, keeping the title physically centered.
   const sideWidth = team || !showLeading ? undefined
     : Math.max(44, (Number.isFinite(slotBudget) ? slotBudget : occupied) * 44)
   return (
     <View style={[styles.content, team ? { paddingHorizontal: 12 } : null]}>
       {!showLeading ? null : team ? (
-        <Pressable accessibilityLabel={bar.leading?.label} accessibilityRole="button" ref={teamTrigger}
+        <Pressable accessibilityLabel={bar.leading?.label}
+          accessibilityRole="button" ref={teamTrigger}
+          onLayout={event => setTeamWidth(event.nativeEvent.layout.width)}
           onPress={() => {
             if (!layerKey) return
             if (Platform.OS === 'android') rememberAndroidTeamPickerTrigger(() => {
@@ -129,14 +135,13 @@ export const NativeScreenBarRow = ({
             })
             onAction(layerKey, 'team', '16')
           }}
-          style={({ pressed }) => [styles.team, pressed ? { opacity: 0.6 } : null]}>
+          style={({ pressed }) => [styles.team, pressed && { opacity: 0.6 }]}>
           <NativeTeamAvatar backgroundColor={withOpacity(headerText, 0.10)}
             imageUrl={teamAvatarUrl} label={teamName ?? copy.account.team} size={30}
             textColor={headerText} />
-          {teamNameFits ? <Text numberOfLines={1} style={[styles.teamName, { color: headerText }]}>
-            {teamName ?? copy.account.team}
-          </Text> : null}
-          <MaterialIcons color={headerText} name="keyboard-arrow-down" size={22} />
+          {showTeamName && showChevron && <NativeTeamName name={teamName ?? copy.account.team} width={labelWidth}
+            style={{ ...styles.teamName, color: headerText }} />}
+          {showChevron && <MaterialIcons color={headerText} name="keyboard-arrow-down" size={22} />}
         </Pressable>
       ) : (
         <>
@@ -161,10 +166,12 @@ export const NativeScreenBarRow = ({
         {visible.filter((item) => item.kind !== 'account' && item.kind !== 'focus').map(renderItem)}
         {overflow.length ? <View style={styles.slot}>
           <Pressable accessibilityLabel={copy.toolbar.moreActions} accessibilityRole="button"
+            accessibilityValue={alertBadge <= 0 ? undefined : { text: String(alertBadge) }}
             onPress={() => layerKey && onMenu(layerKey, null, overflow.map((item) => item.id))}
             style={({ pressed }) => [styles.circle, circle,
               pressed ? { opacity: 0.55 } : null]}>
             <MaterialIcons color={headerText} name="more-horiz" size={20} />
+            {alertBadge > 0 ? renderBadge(alertBadge, false) : null}
           </Pressable>
         </View> : null}
         {visible.filter((item) => item.kind === 'focus' || item.kind === 'account').map(renderItem)}

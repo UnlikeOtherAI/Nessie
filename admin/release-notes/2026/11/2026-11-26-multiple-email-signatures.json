@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Choose your email signature for each team",
+  "changes": [
+    "Organisation admins can add company signatures, and team admins can add signatures for their team. Preview them with example contact details and pictures.",
+    "Choose your signature for the current team in your profile or while writing an email."
+  ]
+}

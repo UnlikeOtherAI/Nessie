@@ -307,6 +307,8 @@
     }
   },
   "policy": {
+    "financeBooksScope": "Se aplica al equipo seleccionado. La configuración exige Visualizar, Administrar y acceso independiente a Aplicaciones.",
+    "financeDraftScope": "Se aplica al equipo seleccionado. Todas las acciones sobre borradores requieren el permiso Ver; Revocar permite eliminar borradores. No se conceden permisos de forma predeterminada.",
     "title": "Reglas de políticas",
     "createTitle": "Crear regla",
     "resourceType": "Tipo de recurso",
@@ -341,7 +343,15 @@
       "tool": "Herramienta",
       "session": "Sesión",
       "task": "Tarea",
-      "admin": "Administración"
+      "admin": "Administración",
+      "finance_draft": "Borradores financieros",
+      "finance_books": "Contabilidad de Finanzas",
+      "finance_issuer": "Finanzas: emisores",
+      "finance_invoice": "Finanzas: facturas",
+      "finance_credit": "Finanzas: notas de crédito",
+      "finance_settlement": "Finanzas: liquidaciones",
+      "finance_forecast": "Finanzas: previsiones",
+      "finance_cash": "Libro de caja del equipo"
     },
     "action": {
       "view": "Ver",
@@ -350,7 +360,10 @@
       "edit": "Editar",
       "bind": "Vincular",
       "admin": "Administrar",
-      "approve": "Aprobar"
+      "approve": "Aprobar",
+      "revoke": "Revocar",
+      "assign": "Asignar",
+      "link": "Vincular"
     },
     "role": {
       "all": "Todos los roles",
@@ -375,7 +388,8 @@
     "scopeNamed": "{{scope}} {{id}}",
     "ruleApplies": "Se aplica a {{roles}} en {{scope}} · prioridad {{priority}}",
     "protectedDeleteBody": "Todas las organizaciones conservan esta regla y se restaurará con la próxima actualización.",
-    "ruleDeleteBody": "La regla {{resource}}.{{action}} para {{roles}} dejará de aplicarse de inmediato."
+    "ruleDeleteBody": "La regla {{resource}}.{{action}} para {{roles}} dejará de aplicarse de inmediato.",
+    "financeNativeScope": "Se aplica al equipo seleccionado. Cada acción tiene su propio permiso; el permiso Ver no es necesario para las demás acciones. No se conceden permisos de forma predeterminada."
   },
   "rootPages": {
     "advanced": "Avanzado",

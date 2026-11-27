@@ -12,6 +12,7 @@
       "I roghchlár na teachtaireachta, cóipeáil a nasc chun í a oscailt sa bhfoireann cheart agus sa chomhrá ceart, nó marcáil mar neamhléite duit féin í.",
       "Oscail <strong>Teachtaireachtaí neamhléite</strong> faoi <strong>Cainéil</strong> chun na teachtaireachtaí san áireamh ar an táb a fheiceáil. Ní áirítear ach teachtaireachtaí neamhléite sna cainéil a bhfuil tú i do bhall díobh. Gach uair a théann tú isteach i gcainéal, tosaíonn líon na dteachtaireachtaí neamhléite ag nialas.",
       "Faoi <strong>Cainéil</strong>, taispeánann gach rannán fillte líon iomlán na míreanna neamhléite atá ann.",
+      "Ar an iPhone, oscail <strong>Cainéil</strong> agus tapáil an cnaipe ar snámh <strong>+</strong> os cionn na gcluaisíní ag bun an scáileáin. Roghnaigh <strong>Teachtaireacht</strong>, <strong>Tionscadal</strong>, <strong>Cainéal</strong> nó <strong>Gníomhaire</strong>. Feicfidh tú <strong>Ticéad</strong> má tá tionscadal agat inar féidir leat ticéid a chruthú.",
       "San aip mhóibíleach, tapáil <strong>Tuilleadh</strong> ar an mbarra nascleanúna ag bun an scáileáin. Bíonn an cnaipe móide i bhfolach fad a bhíonn an roghchlár ar oscailt.",
       "<strong>Cúntóir Pearsanta</strong> sa roghchlár ar thaobh na láimhe clé is comhrá do do chúntóra féin é. Iarr ar do chúntóir duine a aimsiú ar liosta reatha bhaill na foirne.",
       "Tá a chomhráite ag gach gníomhaire a labhraíonn tú leis faoina ainm sa roghchlár. Tosaíonn <strong>Comhrá nua</strong> ceann eile.",
@@ -46,6 +47,7 @@
     ]
   },
   "mentionTeammate": {
+    "openChat": "Sa chainéal, cliceáil nó tapáil ar @ainm aibhsithe duine den fhoireann chun comhrá díreach a oscailt leis an duine sin.",
     "title": "Luaigh duine den fhoireann nach ball den chainéal é",
     "intro": "Clóscríobh @ i bpostáil sa chainéal nó i bhfreagra i snáithe, roghnaigh an duine agus brúigh Seol. Mura bhfuil an duine ina bhall den chainéal, taispeánann Nessie cárta duitse amháin, fiú i gcainéal poiblí. Le gach rogha, foilsítear an teachtaireacht bhunaidh san áit ar scríobh tú í.",
     "choices": [

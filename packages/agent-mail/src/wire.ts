@@ -116,10 +116,15 @@ export class MailWire {
 
   /** One CRLF-terminated line, without its terminator. */
   async readLine(timeoutMs = this.options.timeoutMs): Promise<string> {
+    return (await this.readLineBytes(timeoutMs)).toString('utf8')
+  }
+
+  /** Preserve exact SMTP acknowledgement bytes for a caller retaining the provider observation. */
+  async readLineBytes(timeoutMs = this.options.timeoutMs): Promise<Buffer> {
     for (;;) {
       const index = this.buffered.indexOf('\r\n')
       if (index >= 0) {
-        const line = this.buffered.subarray(0, index).toString('utf8')
+        const line = this.buffered.subarray(0, index)
         this.buffered = this.buffered.subarray(index + 2)
         return line
       }

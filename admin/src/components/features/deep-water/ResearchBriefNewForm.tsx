@@ -8,7 +8,7 @@ import {
 import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import { useDeepWaterViewerScope } from '../../../facades/deep-water/hooks'
 import { useCreateResearchBrief } from '../../../facades/deep-water/mutations'
-import { draftKey, useDraft } from '../../../navigation/useDraft'
+import { draftKey, useDraft } from '../../../hooks/useDraft'
 import { FormField } from '../../shared/FormField'
 import { Textarea } from '../../shared/FormControls'
 import { newBriefFailure } from './brief-action-errors'

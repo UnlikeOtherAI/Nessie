@@ -1,3 +1,4 @@
+import { dispatchFinanceNativeTool } from './finance-native-tools.js'
 import { dispatchFileTool } from './file-tool-dispatch.js'
 import { AGENT_PORTRAIT_CARD_TOOL } from '@nessie/schemas'
 import { runAgentPortraitOfferTool } from './pa-tools/agent-portrait-offer.js'
@@ -151,6 +152,8 @@ const executeBuiltinToolUncorrected = async (
   context: BuiltinToolRuntimeContext,
   dependencies: BuiltinToolDependencies = DEFAULT_BUILTIN_TOOL_DEPENDENCIES,
 ): Promise<AgenticToolResult> => {
+  const nativeFinance = dispatchFinanceNativeTool(toolName, args, context)
+  if (nativeFinance) return nativeFinance
   const inputSummary = summarizeToolInput(args)
   const platformSkillTool = dispatchPlatformSkillTool(toolName, args, context, inputSummary)
   if (platformSkillTool) return platformSkillTool

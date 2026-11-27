@@ -42,6 +42,7 @@
         "Pasirinkite žmogų arba spustelėkite <strong>Siųsti kvietimą</strong>. Organizacijos žmogus iškart prisijungia prie komandos. Naujas žmogus gauna el. laišką su nuoroda prisijungti."
       ],
       "after": [
+        "Norėdami priimti arba atmesti gautą kvietimą, atidarykite komandų pasirinkimo meniu.",
         "Kvietimas lieka skirtuke <strong>Laukiantys kvietimai</strong>, kol jis bus priimtas. Atidarykite jį ten, kad spustelėtumėte <strong>Siųsti dar kartą</strong> arba <strong>Atšaukti kvietimą</strong>.",
         "Naujam žmogui reikia mokamos vietos. Žr. <billing>Vietos ir kvietimai</billing>."
       ]

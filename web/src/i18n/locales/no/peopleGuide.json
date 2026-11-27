@@ -42,6 +42,7 @@
         "Velg personen, eller trykk på <strong>Send invitasjon</strong>. Noen som allerede er i organisasjonen, blir med i teamet med en gang. Noen nye får en e-post med en lenke for å bli med."
       ],
       "after": [
+        "Åpne teamvelgeren for å godta eller avslå en invitasjon du har mottatt.",
         "En invitasjon blir værende under <strong>Ventende invitasjoner</strong> til den er akseptert. Åpne den der for å trykke på <strong>Send på nytt</strong> eller <strong>Avbryt invitasjon</strong>.",
         "En ny person trenger en betalt plass. Se <billing>Plasser og invitasjoner</billing>."
       ]

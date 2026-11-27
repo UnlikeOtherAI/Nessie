@@ -47,7 +47,8 @@ export class SmtpError extends Error {
   }
 }
 
-type SmtpReply = { code: number; lines: string[] }
+type SmtpReply = { code: number; lines: string[]; original: Buffer | null }
+const MAX_RETAINED_REPLY_BYTES = 8192
 
 /**
  * RFC 2034: an enhanced status opens the reply text and its class repeats the
@@ -63,17 +64,25 @@ const replyText = (reply: SmtpReply): string => `${reply.code} ${reply.lines[0] 
 const answeredAt = (stage: SmtpStage, reply: SmtpReply) =>
   ({ enhanced: enhancedStatus(reply), reply: replyText(reply), stage })
 
-const readReply = async (wire: MailWire, timeoutMs?: number): Promise<SmtpReply> => {
+const readReply = async (wire: MailWire, timeoutMs?: number, retainOriginal = false): Promise<SmtpReply> => {
   const lines: string[] = []
+  const original: Buffer[] = []
+  let byteLength = 0
   for (;;) {
-    const line = await wire.readLine(timeoutMs)
+    const bytes = retainOriginal ? await wire.readLineBytes(timeoutMs) : null
+    const line = bytes?.toString('utf8') ?? await wire.readLine(timeoutMs)
+    if (bytes) {
+      byteLength += bytes.length + 2
+      if (byteLength <= MAX_RETAINED_REPLY_BYTES) original.push(bytes, Buffer.from('\r\n'))
+    }
     const code = Number(line.slice(0, 3))
     if (!Number.isInteger(code)) {
       throw new SmtpError('The mail server sent a reply we could not read.', null, 'protocol')
     }
     lines.push(line.slice(4))
     // `250-` continues the reply; `250 ` ends it.
-    if (line[3] !== '-') return { code, lines }
+    if (line[3] !== '-') return { code, lines,
+      original: retainOriginal && byteLength <= MAX_RETAINED_REPLY_BYTES ? Buffer.concat(original, byteLength) : null }
   }
 }
 
@@ -84,8 +93,9 @@ const expect = async (
   stage: SmtpStage = 'session',
   deliveryMayHaveStarted = false,
   timeoutMs?: number,
+  retainOriginal = false,
 ) => {
-  const reply = await readReply(wire, timeoutMs)
+  const reply = await readReply(wire, timeoutMs, retainOriginal)
   if (!ok(reply.code)) {
     const kind = reply.code >= 500 ? 'protocol' : 'transient'
     throw new SmtpError(
@@ -276,6 +286,8 @@ export type SmtpDeliveryOptions = {
    * it leaves a message that may have been delivered and can never be resent.
    */
   bodyAnswerTimeoutMs?: number
+  /** Actual bytes of the final positive SMTP DATA response, bounded at the wire. */
+  onAccepted?: (original: Buffer, observedAt: Date) => void
 }
 
 /** One mail transaction. `handover.body` turns true the moment the body starts to leave. */
@@ -311,14 +323,17 @@ const transact = async (
   await command(wire, 'DATA', (code) => code === 354, 'The mail server refused the message body', 'data')
   handover.body = true
   wire.write(`${dotStuff(message.mime)}\r\n.\r\n`)
-  await expect(
+  const accepted = await expect(
     wire, (code) => code === 250, 'The mail server did not accept the message', 'body', true,
-    options.bodyAnswerTimeoutMs,
+    options.bodyAnswerTimeoutMs, options.onAccepted !== undefined,
   )
+  const original = accepted.original
+  if (original && /^(?:250-[^\r\n]*\r\n)*250(?: [^\r\n]*)?\r\n$/.test(original.toString('latin1')))
+    options.onAccepted?.(original, new Date())
 }
 
-export const sendOverSmtp = (session: SmtpSession, message: SmtpMessage): Promise<void> =>
-  transact(session, message, { body: false })
+export const sendOverSmtp = (session: SmtpSession, message: SmtpMessage,
+  options?: SmtpDeliveryOptions): Promise<void> => transact(session, message, { body: false }, options)
 
 /** What became of one message on a session that carries several. */
 export type SmtpDelivery =

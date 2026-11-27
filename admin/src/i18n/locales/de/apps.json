@@ -567,7 +567,7 @@
       "tooLarge": "Prüfung: Für eine vollständige Prüfung zu groß",
       "uncertain": "Prüfung: Inhalt konnte nicht bestätigt werden",
       "memberReference": "Teammitglied {{id}}",
-    "unavailable": "Prüfung: Nicht verfügbar"
+      "unavailable": "Prüfung: Nicht verfügbar"
     },
     "incompleteHelp": "Dieser Editor benötigt vollständige öffentliche Werkzeug- und Ressourcenmetadaten ohne Kontozugriff oder ungelöste Prompt-Vorlagen. Bitten Sie den Anbieter um einen unterstützten öffentlichen Endpunkt in den Transporteinstellungen und prüfen Sie erneut. Gespeicherte Änderungen bleiben verfügbar; bei unverändertem Text kann die Einstufung geändert werden.",
     "unavailableHelp": "Die Prüfung konnte nicht ausgeführt werden. Stellen Sie den öffentlichen Metadatenendpunkt oder den Prüfdienst wieder her und speichern und prüfen Sie erneut. Gespeicherte Änderungen bleiben verfügbar."
@@ -707,5 +707,54 @@
     "edit": "Zugriff bearbeiten",
     "save": "Zugriff speichern",
     "failed": "Der Zugriff konnte nicht gespeichert werden."
+  },
+  "books": {
+    "title": "Eigentum an der Buchhaltung",
+    "explanation": "Reservieren Sie diese Xero-Buchhaltung für die Verkaufsdaten des ausgewählten Teams.",
+    "connectFirst": "Verbinden Sie ein Xero-Konto und kehren Sie dann hierher zurück, um dessen Buchhaltung zu prüfen.",
+    "connection": "Verbindung",
+    "teamLoading": "Ausgewähltes Team wird geprüft…",
+    "checking": "Buchhaltung und Zugriff werden geprüft…",
+    "checkAgain": "Erneut prüfen",
+    "accessRules": "Zugriffsregeln",
+    "configured": "Eigentumserklärung gespeichert.",
+    "retired": "Diese Erklärung ist nicht mehr aktiv. Prüfen Sie die aktuelle Buchhaltung, bevor Sie die Zugehörigkeit erneut bestätigen.",
+    "notConfigured": "Keine Eigentumserklärung gespeichert.",
+    "noFinancialReads": "Diese Erklärung verknüpft nur die Xero-Buchhaltung. Sie ermöglicht weder das Lesen noch das Ändern von Verkaufsdatensätzen in Xero.",
+    "retire": "Erklärung außer Kraft setzen",
+    "retireTitle": "Buchhaltungseigentum außer Kraft setzen?",
+    "retireBody": "Erklärung für {{books}} und {{team}} außer Kraft setzen? Der Verlauf bleibt erhalten. Eine erneute Nutzung erfordert eine neue Erklärung.",
+    "review": "Eigentum prüfen",
+    "declaration": "Ich bestätige, dass alle relevanten Verkaufsdatensätze in dieser Xero-Buchhaltung zu diesem Nessie-Team gehören.",
+    "save": "Erklärung speichern",
+    "cancel": "Abbrechen",
+    "confirmTitle": "Teamzugehörigkeit dieser Xero-Buchhaltung bestätigen",
+    "errors": {
+      "viewDenied": "Sie benötigen für dieses Team das Recht Anzeigen für Finanzbuchhaltung. Ein Administrator kann es unter Zugriffsregeln vergeben.",
+      "adminDenied": "Die Einrichtung erfordert Verwalten und Anzeigen für die Finanzbuchhaltung dieses Teams sowie einen separaten aktuellen App-Zugriff.",
+      "authorityDenied": "Ihr aktueller Teamzugriff konnte nicht bestätigt werden. Melden Sie sich erneut an oder fragen Sie einen Administrator.",
+      "authorityUnavailable": "Die aktuelle Team-Berechtigungsprüfung ist vorübergehend nicht verfügbar. Versuchen Sie es erneut.",
+      "pilotDenied": "Die Buchhaltungseinrichtung ist für dieses Konto nicht aktiviert.",
+      "connectionMissing": "Diese Verbindung ist für Sie nicht verfügbar. Wählen Sie eine zugängliche Xero-Verbindung oder öffnen Sie die Xero-Konten.",
+      "connectionInactive": "Diese Verbindung ist inaktiv. Verbinden Sie sie unter Konten erneut.",
+      "providerUnsupported": "Diese Verbindung unterstützt keine Xero-Buchhaltungseinrichtung.",
+      "booksMissing": "Keine gültige Xero-Organisation ausgewählt. Schließen Sie die Verbindungseinrichtung ab.",
+      "credentialMissing": "Melden Sie sich mit Ihrem eigenen Konto bei dieser Xero-Verbindung an und prüfen Sie dann erneut.",
+      "credentialRejected": "Xero hat Ihre Anmeldung abgelehnt. Verbinden Sie sich unter Konten erneut.",
+      "providerDenied": "Xero hat den Zugriff auf die verbundenen Organisationen verweigert. Prüfen Sie die Berechtigungen Ihres Xero-Kontos und versuchen Sie es dann erneut.",
+      "booksNotAuthorized": "Ihre Xero-Anmeldung berechtigt nicht mehr zum Zugriff auf diese Buchhaltung. Verbinden Sie sich erneut und wählen Sie die richtige Organisation.",
+      "sourceUnproven": "Xero hat nicht genügend Verbindungsidentitätsdaten geliefert. Versuchen Sie es erneut oder kontaktieren Sie den Support.",
+      "booksClaimed": "Diese Buchhaltung hat in dieser Installation bereits ein aktives Eigentümerteam. Dessen Erklärung muss vor einer Übernahme außer Kraft gesetzt werden.",
+      "preparationExpired": "Diese Prüfung ist abgelaufen. Prüfen Sie die aktuelle Buchhaltung erneut.",
+      "bindingChanged": "Die Verbindung oder Erklärung wurde geändert. Prüfen Sie die aktuelle Buchhaltung erneut.",
+      "unavailable": "Die Buchhaltungseinrichtung konnte nicht geprüft werden. Versuchen Sie es erneut."
+    },
+    "team": "Team",
+    "xeroBooks": "Xero-Buchhaltung",
+    "identifiers": "Kennungen",
+    "openAccounts": "Xero-Konten öffnen",
+    "nativeIndependent": "Die native Finanzverwaltung erfordert keine Xero-Verbindung.",
+    "exclusive": "Nur ein Nessie-Team kann in dieser Installation mit dieser Xero-Buchhaltung verknüpft sein.",
+    "confirmOwnership": "Zugehörigkeit bestätigen"
   }
 }
