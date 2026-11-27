@@ -11,6 +11,7 @@ import { Row, RowList } from '../../../shared/RowList'
 import { Icon } from '../../../primitives/icons'
 import { FinanceNativeSummary } from './FinanceNativeSummary'
 import { CashOverview } from '../cash/CashReportsWorkspace'
+import { generalLedgerPath } from '../../../../facades/finance-general-ledger'
 
 export const FinanceNativeHome = () => {
   const { t } = useTranslation('financeNativeSummary')
@@ -28,6 +29,9 @@ export const FinanceNativeHome = () => {
           <FinanceNativeSummary key={'native:' + admission.identity} home />
           <div className="contents" data-nessie-finance-navigation>
             <RowList label={t('more')}>
+              {cash.data && <Row title={finance('ledger.title')} wrapTitle
+                onClick={() => { if (cash.canUse()) void open(generalLedgerPath) }}
+                trailing={<Icon name="chevronRight" size="sm" />} />}
               {cash.data && cash.canUse() ? cashAreas.filter(area => area !== 'reports').map(area =>
                 <Row key={area} title={cashAreaLabel(area, finance)} wrapTitle
                   onClick={() => { if (cash.canUse()) void open(cashPagePath(area)) }}

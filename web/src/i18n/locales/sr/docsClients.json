@@ -339,5 +339,11 @@
       "Pod <strong>Inbox</strong> › <strong>Nalozi</strong>, vaši lični kanali prikazani su pored timskih, označeni sa <strong>Samo vi</strong>. Otvorite meni ličnog sandučeta i izaberite <strong>Otvori podešavanja sandučeta</strong> da njime upravljate.",
       "U podešavanjima sandučeta možete da dozvolite pristup određenom agentu, prenesete vlasništvo na drugu osobu ili podelite sanduče sa timom; pogledajte <share>Deljenje kanala sa timom</share>. Novi vlasnik Gmail naloga mora da se prijavi."
     ]
+  },
+  "financeGeneralLedger": {
+    "title": "Главна књига",
+    "text": [
+      "Отворите <strong>Finance › General ledger</strong> и изаберите валуту и датум почетка. Додајте рачуне и књижите почетна стања на тај датум. Проверите записе и курсеве пре књижења, по потреби сторнирајте записе и затворите прегледани период."
+    ]
   }
 }

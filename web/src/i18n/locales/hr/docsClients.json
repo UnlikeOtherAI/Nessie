@@ -339,5 +339,11 @@
       "Pod <strong>Sandučić</strong> › <strong>Računi</strong> vaši osobni sandučići prikazuju se uz timske kanale, označeni s <strong>Samo vi</strong>. Otvorite izbornik osobnog sandučića i odaberite <strong>Otvori postavke sandučića</strong> da ga upravljate.",
       "U postavkama sandučića možete odobriti određenog agenta, prenijeti vlasništvo na drugu osobu ili podijeliti sandučić s timom; pogledajte <share>Podijelite kanal s timom</share>. Novi vlasnik Gmail računa mora se prijaviti."
     ]
+  },
+  "financeGeneralLedger": {
+    "title": "Glavna knjiga",
+    "text": [
+      "Otvorite <strong>Finance › General ledger</strong> i odaberite valutu i datum početka. Dodajte račune i knjižite početna stanja na taj datum. Prije knjiženja provjerite spremljene zapise i tečajeve, po potrebi stornirajte knjiženje i zatvorite pregledano razdoblje."
+    ]
   }
 }

@@ -86,6 +86,14 @@ test('posted journals balance statements across cutoffs, enforce close, and acco
     const sources = await db.$transaction(tx => readGeneralLedgerSources(tx, scope, 'cash_entry'))
     assert.equal(sources.rows.find(row => row.ref.id === source.id)?.journalId, sourceJournal.id)
     assert.equal(sources.rows.find(row => row.ref.id === source.id)?.rate?.id, rate.id)
+    assert.equal(sources.rows.find(row => row.ref.id === source.id)?.postedBySequence, true)
+    const historicalSources = await db.$transaction(tx => readGeneralLedgerSources(tx, scope, 'cash_entry', undefined, {
+      from: '2026-02-01', until: '2026-02-28', throughSequence: closed.sequence,
+    }))
+    assert.equal(historicalSources.rows.find(row => row.ref.id === source.id)?.postedBySequence, false)
+    assert.equal((await db.$transaction(tx => readGeneralLedgerSources(tx, scope, 'cash_entry', undefined, {
+      from: '2026-01-01', until: '2026-01-31',
+    }))).rows.length, 0)
     const supplier = await saveFinanceCash(db, actor, randomUUID(), { action: 'supplier', name: 'Supplier',
       reference: 'Original supplier observation' })
     const bill = await db.financePayableBill.create({ data: {
@@ -122,7 +130,30 @@ test('posted journals balance statements across cutoffs, enforce close, and acco
       bookId, key: randomUUID(), sequence: BigInt(current!.throughSequence) + 1n, actorId: user.id, inputHash: '0'.repeat(64),
       action: 'post', journalKind: 'manual', memo: 'Incomplete direct SQL writer', effectiveOn: cashDate('2026-02-03'),
     } }), /unbalanced general ledger journal/)
+    const pending = { action: 'post', kind: 'manual', date: '2026-02-03', memo: 'Approval transaction rollback',
+      lines: balanced(bank, income, '1.01') } as const
+    await assert.rejects(saveGeneralLedger(db, actor, { key: randomUUID(), command: pending }, { approval: {
+      async check(_tx, replaying) { assert.equal(replaying, false) },
+      async complete(tx, receipt) {
+        assert.equal(await tx.financeGeneralLedgerLine.count({ where: { operationId: receipt.id } }), 2)
+        throw Error('Approval completion failed')
+      },
+    } }), /Approval completion failed/)
     assert.equal((await report('2026-02-01', '2026-02-28'))?.throughSequence, current!.throughSequence)
+    const approvalInput = { key: randomUUID(), command: pending }
+    const approvalChecks: boolean[] = []
+    let approvalCompletions = 0
+    const approval = {
+      async check(_tx: unknown, replaying: boolean) { approvalChecks.push(replaying) },
+      async complete() { approvalCompletions++ },
+    }
+    const [first, second] = await Promise.all([
+      saveGeneralLedger(db, actor, approvalInput, { approval }),
+      saveGeneralLedger(db, actor, approvalInput, { approval }),
+    ])
+    assert.deepEqual(first, second)
+    assert.deepEqual(approvalChecks, [false, true])
+    assert.equal(approvalCompletions, 1)
   } finally {
     // Retain the immutable evidence in the disposable migrated database.
     await db.$disconnect()

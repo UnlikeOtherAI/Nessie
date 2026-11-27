@@ -339,5 +339,11 @@
       "Taħt <strong>Inbox</strong> › <strong>Kontijiet</strong>, il-kanali personali tiegħek jidhru ħdejn il-kanali tat-tim, immarkati <strong>Tiegħi biss</strong>. Iftaħ il-menu ta’ kaxxa tal-posta personali u agħżel <strong>Iftaħ settings tal-kaxxa tal-posta</strong> biex timmaniġġjaha.",
       "Fis-settings tal-kaxxa tal-posta tista’ tagħti aċċess lil aġent partikolari, tittrasferixxi s-sjieda lil persuna oħra jew taqsam il-kaxxa tal-posta mat-tim tiegħek; ara <share>Aqsam kanal mat-tim tiegħek</share>. Is-sid il-ġdid tal-Gmail irid jidħol."
     ]
+  },
+  "financeGeneralLedger": {
+    "title": "Ktieb ġenerali",
+    "text": [
+      "Iftaħ <strong>Finance › General ledger</strong> u agħżel il-munita u d-data tal-bidu. Żid il-kontijiet u rreġistra l-bilanċi tal-ftuħ f’dik id-data. Iċċekkja r-rekords u r-rati tal-kambju qabel tirreġistra, aqleb l-entrati meta jkun meħtieġ u agħlaq il-perjodu li tkun ivverifikajt."
+    ]
   }
 }

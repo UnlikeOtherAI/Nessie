@@ -339,5 +339,11 @@
       "A <strong>Postafiók</strong> › <strong>Fiókok</strong> alatt a személyes csatornái a csapatcsatornák mellett jelennek meg, <strong>Csak Ön</strong> jelzéssel. Nyissa meg egy személyes postafiók menüjét, és válassza a <strong>Postafiók beállításainak megnyitása</strong> lehetőséget a kezeléséhez.",
       "A postafiók beállításaiban egy adott ügynöknek hozzáférést adhat, a tulajdonjogot átadhatja másnak, vagy megoszthatja a postafiókot a csapattal; lásd: <share>Csatorna megosztása a csapatával</share>. Egy új Gmail-tulajdonosnak be kell jelentkeznie."
     ]
+  },
+  "financeGeneralLedger": {
+    "title": "Főkönyv",
+    "text": [
+      "Nyissa meg a <strong>Finance › General ledger</strong> oldalt, és válassza ki a pénznemet és a kezdőnapot. Vegye fel a számlákat, és könyvelje a nyitóegyenlegeket erre a napra. Könyvelés előtt ellenőrizze a bizonylatokat és az árfolyamokat, szükség esetén sztornózzon, majd zárja le az ellenőrzött időszakot."
+    ]
   }
 }

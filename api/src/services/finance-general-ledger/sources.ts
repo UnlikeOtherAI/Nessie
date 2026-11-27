@@ -1,7 +1,8 @@
 import type { Prisma } from '@prisma/client'
-import { dayString } from '@nessie/schemas/finance-cash'
+import { cashDate, dayString } from '@nessie/schemas/finance-cash'
 import { FinanceCurrencySchema } from '@nessie/schemas/finance-money'
-import type { GeneralLedgerPostingSource, GeneralLedgerSourceKind, GeneralLedgerSourceRef } from '@nessie/schemas/finance-general-ledger'
+import type { GeneralLedgerPostingSource, GeneralLedgerSourceKind, GeneralLedgerSourcePageQuery,
+  GeneralLedgerSourceRef } from '@nessie/schemas/finance-general-ledger'
 import type { FinanceNativeRequirement } from '../finance-native-access.js'
 import { financeMoneyToMinorUnits } from '../finance-money/index.js'
 import { exchangeRateRecord, financeRateBook } from '../finance-reporting/exchange.js'
@@ -28,6 +29,7 @@ type RawSource = { id: string; label: string; date: Date; currency: string; amou
 const noSources: RawSource[] = []
 const sourcePage = 40
 const counterpartLimit = 50
+type SourcePeriod = Pick<GeneralLedgerSourcePageQuery, 'from' | 'until' | 'throughSequence'>
 
 async function scopedSourceIds(tx: Prisma.TransactionClient, scope: GeneralLedgerScope): Promise<ScopeIds> {
   const [cash, native] = await Promise.all([
@@ -38,13 +40,18 @@ async function scopedSourceIds(tx: Prisma.TransactionClient, scope: GeneralLedge
 }
 
 async function readSources(tx: Prisma.TransactionClient, scope: ScopeIds, kind: GeneralLedgerSourceKind,
-  filter: { id: string } | { after?: string }): Promise<RawSource[]> {
+  filter: { id: string } | { after?: string; from?: string; until?: string }): Promise<RawSource[]> {
   const ids = 'id' in filter ? { id: filter.id } : filter.after ? { id: { gt: filter.after } } : {}
   const page = { orderBy: { id: 'asc' } as const, take: 'id' in filter ? 1 : sourcePage + 1 }
+  const dates = 'id' in filter ? undefined : {
+    gte: filter.from ? cashDate(filter.from) : undefined,
+    lte: filter.until ? cashDate(filter.until) : undefined,
+  }
   switch (kind) {
     case 'cash_entry': {
       if (!scope.cashBookId) return noSources
-      const rows = await tx.financeCashEntry.findMany({ where: { bookId: scope.cashBookId, ...ids }, ...page,
+      const rows = await tx.financeCashEntry.findMany({ where: { bookId: scope.cashBookId, ...ids, bookedOn: dates },
+        ...page,
         select: { id: true, description: true, bookedOn: true, amount: true, transferKey: true, reversesId: true,
           account: { select: { currency: true } } } })
       return rows.map(({ id, description, bookedOn, account, amount, transferKey, reversesId }) =>
@@ -52,7 +59,8 @@ async function readSources(tx: Prisma.TransactionClient, scope: ScopeIds, kind: 
     }
     case 'native_document': {
       if (!scope.nativeLedgerId) return noSources
-      const rows = await tx.financeNativeDocument.findMany({ where: { ledgerId: scope.nativeLedgerId, ...ids }, ...page,
+      const rows = await tx.financeNativeDocument.findMany({ ...page,
+        where: { ledgerId: scope.nativeLedgerId, ...ids, issueDate: dates },
         select: { id: true, number: true, issueDate: true, currency: true, grossAmount: true } })
       return rows.map(({ id, number, issueDate, currency, grossAmount }) =>
         ({ id, label: number, date: issueDate, currency, amount: grossAmount }))
@@ -60,28 +68,31 @@ async function readSources(tx: Prisma.TransactionClient, scope: ScopeIds, kind: 
     case 'native_settlement': {
       if (!scope.nativeLedgerId) return noSources
       const rows = await tx.financeNativeSettlement.findMany({ ...page,
-        where: { ledgerId: scope.nativeLedgerId, ...ids },
+        where: { ledgerId: scope.nativeLedgerId, ...ids, receivedDate: dates },
         select: { id: true, receivedDate: true, currency: true, amount: true } })
       return rows.map(({ id, receivedDate, currency, amount }) =>
         ({ id, label: id, date: receivedDate, currency, amount }))
     }
     case 'native_refund': {
       if (!scope.nativeLedgerId) return noSources
-      const rows = await tx.financeNativeRefund.findMany({ where: { ledgerId: scope.nativeLedgerId, ...ids }, ...page,
+      const rows = await tx.financeNativeRefund.findMany({ ...page,
+        where: { ledgerId: scope.nativeLedgerId, ...ids, refundedDate: dates },
         select: { id: true, refundedDate: true, currency: true, amount: true } })
       return rows.map(({ id, refundedDate, currency, amount }) =>
         ({ id, label: id, date: refundedDate, currency, amount }))
     }
     case 'payable_bill': {
       if (!scope.cashBookId) return noSources
-      const rows = await tx.financePayableBill.findMany({ where: { bookId: scope.cashBookId, ...ids }, ...page,
+      const rows = await tx.financePayableBill.findMany({ ...page,
+        where: { bookId: scope.cashBookId, ...ids, issuedOn: dates },
         select: { id: true, reference: true, issuedOn: true, currency: true, amount: true } })
       return rows.map(({ id, reference, issuedOn, currency, amount }) =>
         ({ id, label: reference, date: issuedOn, currency, amount }))
     }
     case 'payable_adjustment': {
       if (!scope.cashBookId) return noSources
-      const rows = await tx.financePayableAdjustment.findMany({ where: { bookId: scope.cashBookId, ...ids }, ...page,
+      const rows = await tx.financePayableAdjustment.findMany({ ...page,
+        where: { bookId: scope.cashBookId, ...ids, recordedOn: dates },
         select: { id: true, reference: true, recordedOn: true, amount: true, entryId: true,
           bill: { select: { currency: true } } } })
       return rows.map(({ id, reference, recordedOn, amount, entryId, bill }) =>
@@ -208,11 +219,15 @@ export async function preparePostingSources(
 const bookScope = ({ organizationId, teamId }: GeneralLedgerScope) => ({ organizationId, teamId })
 
 export async function readGeneralLedgerSources(tx: Prisma.TransactionClient, identity: GeneralLedgerScope,
-  kind: GeneralLedgerSourceKind, after?: string) {
+  kind: GeneralLedgerSourceKind, after?: string, period: SourcePeriod = {}) {
   const book = await tx.financeGeneralLedgerBook.findUnique({ where: { organizationId_teamId: identity } })
   if (!book) throw new GeneralLedgerError('not_found')
+  const sequence = period.throughSequence ? BigInt(period.throughSequence) : undefined
+  if (sequence && !await tx.financeGeneralLedgerOperation.findUnique({ where: { bookId_sequence: {
+    bookId: book.id, sequence,
+  } }, select: { id: true } })) throw new GeneralLedgerError('invalid')
   const scope = await scopedSourceIds(tx, identity)
-  const entries = await readSources(tx, scope, kind, { after })
+  const entries = await readSources(tx, scope, kind, { after, from: period.from, until: period.until })
   const rows = await Promise.all(entries.slice(0, sourcePage).map(async row => {
     const ref = { kind, id: row.id }
     const canonical = await canonicalSource(tx, scope, ref, row)
@@ -222,7 +237,7 @@ export async function readGeneralLedgerSources(tx: Prisma.TransactionClient, ide
     const [posted, rate] = await Promise.all([
       tx.financeGeneralLedgerSource.findUnique({ where: { bookId_kind_sourceId: {
         bookId: book.id, kind: canonical.kind, sourceId: canonical.id,
-      } }, select: { operationId: true } }),
+      } }, select: { operationId: true, operation: { select: { sequence: true } } } }),
       rateFor(tx, scope.cashBookId, canonicalRow, book.currency),
     ])
     const money = {
@@ -232,7 +247,8 @@ export async function readGeneralLedgerSources(tx: Prisma.TransactionClient, ide
       dayString(canonicalRow.date))
     return { ref, canonical, label: row.label, date: dayString(canonicalRow.date), currency: money.currency,
       amount: canonicalRow.amount.toFixed(), rate: rate && { id: rate.id, value: rate.rate, source: rate.source },
-      postingAmount: 'money' in conversion ? conversion.money.amount : null, journalId: posted?.operationId ?? null }
+      postingAmount: 'money' in conversion ? conversion.money.amount : null, journalId: posted?.operationId ?? null,
+      postedBySequence: Boolean(posted && (sequence === undefined || posted.operation.sequence <= sequence)) }
   }))
   return { ...identity, rows, next: entries.length > sourcePage ? rows.at(-1)!.ref.id : null }
 }

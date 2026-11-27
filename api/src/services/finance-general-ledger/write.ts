@@ -2,22 +2,48 @@ import { createHash } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { canonicalExecutorJson, type AuthorizedActionContext } from '@nessie/schemas'
 import { cashBusinessDate, cashDate, dayString } from '@nessie/schemas/finance-cash'
-import { FinanceCurrencySchema } from '@nessie/schemas/finance-money'
-import { GeneralLedgerRequestSchema, type GeneralLedgerCommand, type GeneralLedgerLine } from '@nessie/schemas/finance-general-ledger'
+import { FinanceCurrencySchema, type FinanceCurrency } from '@nessie/schemas/finance-money'
+import { GeneralLedgerRequestSchema, type GeneralLedgerCommand, type GeneralLedgerLine,
+  type GeneralLedgerReceipt } from '@nessie/schemas/finance-general-ledger'
 import { prepareFinanceNativeAccess, type FinanceNativeRequirement,
   type PreparedFinanceNativeAccess } from '../finance-native-access.js'
 import { financeMoneyToMinorUnits } from '../finance-money/index.js'
 import { GeneralLedgerError } from './errors.js'
 import { preparePostingSources, postingSourcePermissions } from './sources.js'
+import type { GeneralLedgerScope } from './report.js'
 
 type Book = { id: string; currency: string; opensOn: Date; organizationId: string; teamId: string }
 type Posting = Extract<GeneralLedgerCommand, { action: 'post' }>
+type ApprovalCommit = {
+  check(tx: Prisma.TransactionClient, replaying: boolean): Promise<void>
+  complete(tx: Prisma.TransactionClient, receipt: GeneralLedgerReceipt): Promise<void>
+}
+
+export async function lockGeneralLedger(tx: Prisma.TransactionClient, { organizationId, teamId }: GeneralLedgerScope) {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'finance-gl:' + organizationId + ':' + teamId}, 0))`
+}
+
+async function lockBook(tx: Prisma.TransactionClient, bookId: string) {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'finance-gl-book:' + bookId}, 0))`
+}
 
 export const generalLedgerRequirements = (command: GeneralLedgerCommand): FinanceNativeRequirement[] => [
   { resourceType: 'finance_cash', action: 'view' },
   { resourceType: 'finance_cash', action: command.action === 'close' ? 'link' : 'create' },
   ...(command.action === 'post' && command.source ? postingSourcePermissions(command.source) : []),
 ]
+
+export function balancedJournalUnits(currency: FinanceCurrency, lines: GeneralLedgerLine[]) {
+  let debit = 0n
+  let credit = 0n
+  for (const line of lines) {
+    const units = financeMoneyToMinorUnits({ currency, amount: line.amount })
+    if (line.side === 'debit') debit += units
+    else credit += units
+  }
+  if (debit !== credit || !debit) throw new GeneralLedgerError('unbalanced')
+  return debit
+}
 
 async function checkedPosting(tx: Prisma.TransactionClient, book: Book, command: Posting) {
   const currency = FinanceCurrencySchema.parse(book.currency)
@@ -26,15 +52,8 @@ async function checkedPosting(tx: Prisma.TransactionClient, book: Book, command:
   if (accounts.length !== accountIds.length || accountIds.length < 2) throw new GeneralLedgerError('invalid')
   if (command.kind === 'opening' && (command.date !== dayString(book.opensOn) || command.source
     || accounts.some(account => account.kind === 'income' || account.kind === 'expense'))) throw new GeneralLedgerError('invalid')
-  let debit = 0n
-  let credit = 0n
-  for (const line of command.lines) {
-    const units = financeMoneyToMinorUnits({ currency, amount: line.amount })
-    if (line.side === 'debit') debit += units
-    else credit += units
-  }
-  if (debit !== credit || !debit) throw new GeneralLedgerError('unbalanced')
-  return command.source ? preparePostingSources(tx, book, command.source, command.date, debit) : []
+  const units = balancedJournalUnits(currency, command.lines)
+  return command.source ? preparePostingSources(tx, book, command.source, command.date, units) : []
 }
 
 async function reversedLines(tx: Prisma.TransactionClient, book: Book,
@@ -50,7 +69,8 @@ async function reversedLines(tx: Prisma.TransactionClient, book: Book,
 }
 
 export async function saveGeneralLedger(
-  db: PrismaClient, actor: AuthorizedActionContext, input: unknown, now = new Date(),
+  db: PrismaClient, actor: AuthorizedActionContext, input: unknown,
+  { now = new Date(), approval }: { now?: Date; approval?: ApprovalCommit } = {},
 ) {
   const { key, command } = GeneralLedgerRequestSchema.parse(input)
   const requirements = generalLedgerRequirements(command)
@@ -61,23 +81,33 @@ export async function saveGeneralLedger(
   const inputHash = createHash('sha256').update(canonicalExecutorJson(command)).digest('hex')
   try {
     return await db.$transaction(async tx => {
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'finance-gl:' + organizationId + ':' + teamId}, 0))`
+      await lockGeneralLedger(tx, scope)
       for (const access of accesses) await access.lockForCommit(tx)
       for (const access of accesses) await access.consume(tx)
+      const finish = async (receipt: GeneralLedgerReceipt, replaying = false) => {
+        if (!replaying) await approval?.complete(tx, receipt)
+        for (const access of accesses) await access.consume(tx)
+        return receipt
+      }
       let book = await tx.financeGeneralLedgerBook.findUnique({ where: { organizationId_teamId: scope } })
+      if (book) await lockBook(tx, book.id)
+      const existing = book && await tx.financeGeneralLedgerOperation.findUnique({
+        where: { bookId_key: { bookId: book.id, key } },
+      })
+      if (existing && (existing.actorId !== actorId || existing.inputHash !== inputHash))
+        throw new GeneralLedgerError('conflict')
+      await approval?.check(tx, Boolean(existing))
+      if (existing) {
+        return finish({ key, id: existing.id, sequence: existing.sequence.toString() }, true)
+      }
       if (!book) {
         if (command.action !== 'setup') throw new GeneralLedgerError('not_found')
         book = await tx.financeGeneralLedgerBook.create({ data: {
           ...scope, currency: command.currency, opensOn: cashDate(command.opensOn),
         } })
+        await lockBook(tx, book.id)
       }
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'finance-gl-book:' + book.id}, 0))`
       const bookId = book.id
-      const existing = await tx.financeGeneralLedgerOperation.findUnique({ where: { bookId_key: { bookId, key } } })
-      if (existing) {
-        if (existing.actorId !== actorId || existing.inputHash !== inputHash) throw new GeneralLedgerError('conflict')
-        return { key, id: existing.id, sequence: existing.sequence.toString() }
-      }
       const latest = await tx.financeGeneralLedgerOperation.findFirst({ where: { bookId }, orderBy: { sequence: 'desc' } })
       const sequence = (latest?.sequence ?? 0n) + 1n
       if (command.action === 'setup' && latest) throw new GeneralLedgerError('conflict')
@@ -110,8 +140,7 @@ export async function saveGeneralLedger(
       if (sources.length) await tx.financeGeneralLedgerSource.createMany({ data: sources.map(source => ({
         ...source, bookId, operationId: operation.id,
       })) })
-      for (const access of accesses) await access.consume(tx)
-      return { key, id: operation.id, sequence: sequence.toString() }
+      return finish({ key, id: operation.id, sequence: sequence.toString() })
     }, { timeout: 30000 })
   } finally {
     for (const access of accesses) await access.recheckDelivery(db)

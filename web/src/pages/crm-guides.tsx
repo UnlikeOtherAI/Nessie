@@ -52,6 +52,7 @@ const clientsSections: GuideSectionSpec<Keys<'docsClients'>>[] = [
   { id: 'where-to-find-it', key: 'where' },
   { id: 'sales-lifecycle', key: 'salesLifecycle' },
   { id: 'team-finance', key: 'teamFinance' },
+  { id: 'finance-general-ledger', key: 'financeGeneralLedger', level: 3 },
   { id: 'finance-accounts', key: 'financeAccounts', level: 3 },
   { id: 'finance-categories-and-tags', key: 'financeCategories', level: 3 },
   { id: 'finance-expense-receipts', key: 'financeReceipts', level: 3 },

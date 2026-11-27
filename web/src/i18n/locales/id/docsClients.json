@@ -339,5 +339,11 @@
       "Di bawah <strong>Kotak masuk</strong> › <strong>Akun</strong>, saluran pribadi Anda muncul di samping saluran tim, ditandai <strong>Hanya Anda</strong>. Buka menu kotak surat pribadi dan pilih <strong>Buka pengaturan kotak surat</strong> untuk mengelolanya.",
       "Di pengaturan kotak surat, Anda dapat mengizinkan agen tertentu, mengalihkan kepemilikan ke orang lain, atau membagikan kotak surat dengan tim; lihat <share>Bagikan saluran dengan tim Anda</share>. Pemilik Gmail baru harus masuk."
     ]
+  },
+  "financeGeneralLedger": {
+    "title": "Buku besar",
+    "text": [
+      "Buka <strong>Finance › General ledger</strong>, lalu pilih mata uang dan tanggal awal. Tambahkan akun dan catat saldo awal pada tanggal itu. Tinjau catatan dan kurs sebelum membukukan, balik jurnal jika diperlukan, lalu tutup periode yang sudah diperiksa."
+    ]
   }
 }

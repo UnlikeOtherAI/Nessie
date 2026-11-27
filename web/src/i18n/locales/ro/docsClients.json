@@ -339,5 +339,11 @@
       "În Clienți, deschideți <strong>Căsuța de intrare</strong> › <strong>Conturi</strong>. Canalele dvs. personale apar lângă canalele echipei, marcate cu <strong>Doar dvs.</strong> Deschideți meniul unei cutii poștale și alegeți <strong>Deschideți setările cutiei poștale</strong> pentru a o gestiona.",
       "În setările cutiei poștale puteți da acces unui anumit agent, puteți transfera proprietatea altei persoane sau puteți partaja cutia cu echipa; vedeți <share>Partajați un canal cu echipa dvs.</share>. Noul proprietar al contului Gmail trebuie să se conecteze."
     ]
+  },
+  "financeGeneralLedger": {
+    "title": "Registru contabil general",
+    "text": [
+      "Deschide <strong>Finance › General ledger</strong> și alege moneda și data de început. Adaugă conturile și înregistrează soldurile inițiale la acea dată. Verifică documentele și cursurile de schimb înainte de înregistrare, stornează când e nevoie și închide perioada verificată."
+    ]
   }
 }

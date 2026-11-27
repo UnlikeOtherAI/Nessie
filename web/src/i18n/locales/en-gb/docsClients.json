@@ -339,5 +339,11 @@
       "Under <strong>Inbox</strong> › <strong>Accounts</strong>, your personal channels appear beside team channels, marked <strong>Only you</strong>. Open a personal mailbox's menu and choose <strong>Open mailbox settings</strong> to manage it.",
       "In mailbox settings you can allow a specific agent, transfer ownership to another person, or share the mailbox with your team; see <share>Share a channel with your team</share>. A new Gmail owner must sign in."
     ]
+  },
+  "financeGeneralLedger": {
+    "title": "General ledger",
+    "text": [
+      "Open <strong>Finance › General ledger</strong> and choose the book currency and first accounting date. Add the accounts and post the opening balances on that date. Use Source review to choose accounts and check dated exchange rates for saved Finance records. Open a journal to reverse it in an open period. Review the accounting reports and pending records before using Period close to lock dates."
+    ]
   }
 }

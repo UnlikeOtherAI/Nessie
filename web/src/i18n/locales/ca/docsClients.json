@@ -339,5 +339,11 @@
       "A <strong>Safata d'entrada</strong> › <strong>Comptes</strong>, les teves bústies personals apareixen al costat dels canals de l'equip, marcades amb <strong>Només tu</strong>. Obre el menú d'una bústia personal i tria <strong>Obre la configuració de la bústia</strong> per gestionar-la.",
       "A la configuració de la bústia pots permetre que un agent concret hi accedeixi, transferir-ne la propietat a una altra persona, o compartir la bústia amb el teu equip; consulta <share>Comparteix un canal amb el teu equip</share>. El nou propietari d'un Gmail ha d'iniciar sessió."
     ]
+  },
+  "financeGeneralLedger": {
+    "title": "Llibre major",
+    "text": [
+      "Obre <strong>Finance › General ledger</strong> i tria la moneda i la data inicial. Afegeix els comptes i registra els saldos d’obertura en aquella data. Revisa els registres i els tipus de canvi abans de comptabilitzar, reverteix els assentaments quan calgui i tanca el període revisat."
+    ]
   }
 }

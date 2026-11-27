@@ -339,5 +339,11 @@
       "V časti <strong>Schránka</strong> › <strong>Účty</strong> sa vaše osobné kanály zobrazujú vedľa tímových kanálov, označené <strong>Iba vy</strong>. Otvorte ponuku osobnej poštovej schránky a vyberte <strong>Otvoriť nastavenia schránky</strong>, ak ju chcete spravovať.",
       "V nastaveniach schránky môžete povoliť prístup konkrétnemu agentovi, previesť vlastníctvo na inú osobu alebo schránku zdieľať s tímom; pozri <share>Zdieľanie kanála s tímom</share>. Nový vlastník Gmailu sa musí prihlásiť."
     ]
+  },
+  "financeGeneralLedger": {
+    "title": "Hlavná kniha",
+    "text": [
+      "Otvorte <strong>Finance › General ledger</strong> a vyberte menu a prvý účtovný deň. Pridajte účty a k tomuto dňu zaúčtujte počiatočné zostatky. Pred zaúčtovaním skontrolujte uložené doklady a kurzy, v prípade potreby účtujte storno a uzavrite skontrolované obdobie."
+    ]
   }
 }

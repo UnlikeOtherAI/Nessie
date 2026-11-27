@@ -32,8 +32,15 @@ export function useCashPage(
 export const submitCash = (api: ApiClient, command: FinanceCashCommand, canUse: () => boolean) =>
   submitCashOperation(api, '/api/finance/cash', 'cash', command, canUse)
 
-export async function submitCashOperation(api: ApiClient, path: string, operation: string,
+export function submitCashOperation(api: ApiClient, path: string, operation: string,
   command: object, canUse: () => boolean) {
+  return submitFinanceOperation(api, path, operation, command, canUse, value => FinanceCashResultSchema.parse(value))
+}
+
+export async function submitFinanceOperation<Result extends { key: string }>(
+  api: ApiClient, path: string, operation: string, command: object,
+  canUse: () => boolean, parse: (value: unknown) => Result,
+) {
   const scope = readTeamContentContext()
   return runInAdmittedTeamContent(scope, async () => {
     const input = path === '/api/finance/cash' ? command : [path, command]
@@ -44,7 +51,7 @@ export async function submitCashOperation(api: ApiClient, path: string, operatio
     const saved = z.string().uuid().safeParse(readStored(slot))
     const key = saved.success ? saved.data : crypto.randomUUID()
     if (!saved.success && !writeStored(slot, key)) throw new Error('storage')
-    const result = FinanceCashResultSchema.parse(await api.post(path, { key, command }))
+    const result = parse(await api.post(path, { key, command }))
     if (result.key !== key) throw new Error('unavailable')
     if (!canUse()) throw new Error('unavailable')
     removeStored(slot)

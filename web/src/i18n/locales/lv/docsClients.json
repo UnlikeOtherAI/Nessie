@@ -339,5 +339,11 @@
       "Sadaļā <strong>Iesūtne</strong> › <strong>Konti</strong> jūsu personīgie kanāli redzami blakus komandas kanāliem, atzīmēti ar <strong>Tikai jums</strong>. Atveriet personīgās pastkastes izvēlni un izvēlieties <strong>Atvērt pastkastes iestatījumus</strong>, lai to pārvaldītu.",
       "Pastkastes iestatījumos varat piešķirt piekļuvi konkrētam aģentam, nodot īpašumtiesības citai personai vai kopīgot pastkasti ar savu komandu; skatiet <share>Kanāla kopīgošana ar komandu</share>. Jaunajam Gmail īpašniekam ir jāpierakstās."
     ]
+  },
+  "financeGeneralLedger": {
+    "title": "Virsgrāmata",
+    "text": [
+      "Atveriet <strong>Finance › General ledger</strong> un izvēlieties valūtu un sākuma datumu. Pievienojiet kontus un iegrāmatojiet sākuma atlikumus šajā datumā. Pārbaudiet saglabātos ierakstus un valūtas kursus pirms grāmatošanas, pēc vajadzības veiciet pretgrāmatojumu un slēdziet pārbaudīto periodu."
+    ]
   }
 }

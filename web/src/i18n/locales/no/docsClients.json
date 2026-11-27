@@ -339,5 +339,11 @@
       "Under <strong>Innboks</strong> › <strong>Kontoer</strong> vises de personlige kanalene dine ved siden av teamkanalene, merket med <strong>Bare deg</strong>. Åpne menyen til en personlig postboks og velg <strong>Åpne postboksinnstillinger</strong> for å administrere den.",
       "I postboksinnstillingene kan du gi en bestemt agent tilgang, overføre eierskapet til en annen person eller dele postboksen med teamet ditt; se <share>Del en kanal med teamet ditt</share>. En ny Gmail-eier må logge inn."
     ]
+  },
+  "financeGeneralLedger": {
+    "title": "Hovedbok",
+    "text": [
+      "Åpne <strong>Finance › General ledger</strong>, og velg valuta og startdato. Legg til kontoer og bokfør inngående saldoer på den datoen. Kontroller lagrede poster og valutakurser før bokføring, reverser ved behov og lukk den gjennomgåtte perioden."
+    ]
   }
 }

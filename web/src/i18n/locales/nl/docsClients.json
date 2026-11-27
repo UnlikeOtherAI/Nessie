@@ -339,5 +339,11 @@
       "Open onder <strong>Inbox</strong> › <strong>Accounts</strong>. Je persoonlijke kanalen staan naast de teamkanalen, gemarkeerd met <strong>Alleen jij</strong>. Open het menu van een persoonlijk postvak en kies <strong>Postbusinstellingen openen</strong> om het te beheren.",
       "In de postbusinstellingen kun je een specifieke agent toegang geven, het eigendom overdragen aan iemand anders of de postbus met je team delen; zie <share>Een kanaal met je team delen</share>. Een nieuwe Gmail-eigenaar moet inloggen."
     ]
+  },
+  "financeGeneralLedger": {
+    "title": "Grootboek",
+    "text": [
+      "Open <strong>Finance › General ledger</strong> en kies de valuta en begindatum. Voeg rekeningen toe en boek de beginsaldi op die datum. Controleer opgeslagen records en wisselkoersen voordat je boekt, draai boekingen zo nodig terug en sluit de gecontroleerde periode af."
+    ]
   }
 }

@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { JSDOM } from 'jsdom'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { parseTeamId } from '@nessie/schemas'
 import { makeMe } from '../e2e/live-entitlements/data'
+import { LedgerDrafts, LedgerSetupForm } from '../src/components/features/finance/general-ledger/LedgerForms'
 import { useFinancePageRead } from '../src/facades/finance-page-read'
 import { activateTeamContent, retireTeamContent } from '../src/lib/team-content-context'
 import { OverlayLayerProvider } from '../src/navigation/overlay-layer'
@@ -13,6 +15,49 @@ import { AuthSessionContext, type AuthSessionContextValue } from '../src/provide
 
 type Reader = 'sidebar' | 'home'
 type Read = ReturnType<typeof useFinancePageRead<string>>
+
+test('ledger setup keeps typed fields while the same team read refreshes and clears them on a team change', async () => {
+  const dom = new JSDOM('<div id="root"></div>', { pretendToBeVisual: true })
+  const { window } = dom
+  const descriptors = new Map<string, PropertyDescriptor | undefined>()
+  const globals = { window, document: window.document, HTMLInputElement: window.HTMLInputElement,
+    HTMLSelectElement: window.HTMLSelectElement, IS_REACT_ACT_ENVIRONMENT: true }
+  for (const [name, value] of Object.entries(globals)) {
+    descriptors.set(name, Object.getOwnPropertyDescriptor(globalThis, name))
+    Object.defineProperty(globalThis, name, { configurable: true, writable: true, value })
+  }
+  const root = createRoot(window.document.getElementById('root')!)
+  const client = {} as ApiClient
+  const render = (team: string, ready: boolean) => act(async () => root.render(
+    <ApiClientProvider client={client}>
+      <LedgerDrafts key={team}>
+        {ready && <LedgerSetupForm today="2026-01-01" canUse={() => ready} onSaved={() => {}} />}
+      </LedgerDrafts>
+    </ApiClientProvider>,
+  ))
+  const currency = () => window.document.querySelector<HTMLSelectElement>('select[name="currency"]')
+  try {
+    await render('team-1', true)
+    await act(async () => {
+      const input = currency()!
+      input.value = 'GBP'
+      input.dispatchEvent(new window.Event('change', { bubbles: true }))
+    })
+    await render('team-1', false)
+    assert.equal(currency(), null)
+    await render('team-1', true)
+    assert.equal(currency()?.value, 'GBP')
+    await render('team-2', true)
+    assert.equal(currency()?.value, '')
+  } finally {
+    await act(async () => root.unmount())
+    window.close()
+    for (const [name, descriptor] of descriptors) {
+      if (descriptor) Object.defineProperty(globalThis, name, descriptor)
+      else Reflect.deleteProperty(globalThis, name)
+    }
+  }
+})
 
 const mountFinanceReaders = () => {
   const dom = new JSDOM('<div id="root"></div><div id="finance-layer"></div>', { pretendToBeVisual: true })
