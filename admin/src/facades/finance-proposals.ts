@@ -16,7 +16,7 @@ export function useFinanceProposalReview<T extends Proposal>({
   proposalId?: string
   schema: z.ZodType<T>
   matches: (row: T) => boolean
-  onCompleted: () => void
+  onCompleted: (row: T) => void
 }) {
   const api = useApiClient()
   const admission = useFinancePageAdmission()
@@ -43,7 +43,7 @@ export function useFinanceProposalReview<T extends Proposal>({
         await api.post(`${path}${row.id}/decision`, { decision, intentHash: row.intentHash })))
       if (!accepted(result) || result.id !== row.id) throw new Error('Proposal scope mismatch')
       setActive(row.id)
-      if (result.status === 'completed') onCompleted()
+      if (result.status === 'completed') onCompleted(result)
       proposals.refetch()
     } catch (error) {
       setFailure({ error })

@@ -13,6 +13,8 @@ import { admitStandingTeam, standingPathTeam, TeamDirectoryError } from '../serv
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
 import { createFinanceNativeReviewedServices } from './finance-native-composition.js'
 import type { RouteDeps } from './types.js'
+import type { AssociationProposalPort } from '../services/finance-native-proposals/debt-adjustments.js'
+import { registerFinanceDebtAdjustmentProposalRoutes } from './finance-debt-adjustment-proposals.js'
 
 const params = z.object({ proposalId: z.string().uuid().transform(value => value.toLowerCase()) }).strict()
 const review = z.object({ decision: z.enum(['approved', 'declined']),
@@ -55,8 +57,10 @@ async function verifyCredentialTeam(deps: RouteDeps, human: AuthorizedActionCont
 }
 
 export function registerFinanceProposalRoutes(app: FastifyInstance, deps: RouteDeps,
-  settlement: () => SettlementProposalPort = () => createFinanceNativeReviewedServices(deps).settlements) {
+  settlement: () => SettlementProposalPort = () => createFinanceNativeReviewedServices(deps).settlements,
+  association: () => AssociationProposalPort = () => createFinanceNativeReviewedServices(deps).association) {
   const run = createFinanceNativeRouteBoundary(deps)
+  registerFinanceDebtAdjustmentProposalRoutes(app, deps)
   const path = '/api/finance/proposals/:proposalId'
   app.get(path, (request, reply) => run(request, reply, false, async actor => {
     const target = parse(params, request.params, reply)
@@ -68,7 +72,7 @@ export function registerFinanceProposalRoutes(app: FastifyInstance, deps: RouteD
     if (!target || !parse(empty, request.query, reply)) return undefined
     const body = parse(review, request.body, reply)
     if (!body) return undefined
-    const service = await financeProposalFor(deps.prisma, actor, target.proposalId, settlement)
+    const service = await financeProposalFor(deps.prisma, actor, target.proposalId, settlement, association)
     return service.decide(deps.prisma, actor, target.proposalId, body.decision, body.intentHash,
       verifyOrigin(deps, actor))
   }))

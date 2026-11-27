@@ -23,9 +23,14 @@ const units = (money: FinanceMoney, currency: FinanceCurrency): bigint => {
 }
 type Change = { sequence: bigint; effectiveAt: string; components: Array<[string, bigint]>;
   gross: bigint; allocated: bigint; disputedAllocation: bigint; undisputedAllocation: bigint }
+export type DisputeHistoryChange = {
+  dispute: FinanceNativeDisputeHistoryEntry['dispute']
+  recorded: Pick<FinanceNativeDisputeHistoryEntry['recorded'], 'event'>
+  resolution: Pick<NonNullable<FinanceNativeDisputeHistoryEntry['resolution']>, 'value' | 'event'> | null
+}
 /** Replay every known/effective prefix, including backdated changes and reversals; never use Number money. */
 export function evaluateFinanceNativeDisputeHistory(invoice: FinanceNativeDisputeInvoice,
-  history: readonly FinanceNativeDisputeHistoryEntry[], allocations: readonly FinanceNativeDisputeAllocation[]) {
+  history: readonly DisputeHistoryChange[], allocations: readonly FinanceNativeDisputeAllocation[]) {
   const currency = invoice.currency, gross = units(invoice.gross, currency)
   const caps = new Map(invoice.components.map(part => [componentKey(part), units(part.money, currency)]))
   if (caps.size !== invoice.components.length || [...caps.values()].reduce((sum, value) => sum + value, 0n) !== gross)

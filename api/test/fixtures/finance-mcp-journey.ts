@@ -99,6 +99,7 @@ const openCompanion = async (options: FinanceMcpFixtureOptions, after: Cleanup) 
   })
   for (const action of grants.finance_cash) await allow(team.id, 'finance_cash', action)
   for (const action of ['create', 'link', 'revoke']) await allow(team.id, 'finance_settlement', action)
+  for (const action of ['edit', 'assign']) await allow(team.id, 'finance_invoice', action)
   for (const resourceType of Object.keys(grants) as (keyof typeof grants)[])
     for (const action of grants[resourceType]) await allow(sibling.id, resourceType, action)
 
@@ -160,12 +161,13 @@ const openCompanion = async (options: FinanceMcpFixtureOptions, after: Cleanup) 
     crmEndpoint: f.serviceDeps.deepCrm.mcpUrl })
   const reviewed = financeReviewedFor(f.serviceDeps, files, { encryptionSecret: f.serviceDeps.encryptionKeyRing })
   if (options.browserOrigin) registerFinanceJourneyBrowser(app, f, session, port)
-  registerFinanceCashRoutes(app, deps, () => reviewed.settlements)
+  registerFinanceCashRoutes(app, deps, () => reviewed.settlements, () => reviewed.association)
   registerFinanceClientRoutes(app, deps, f.service)
   registerFinanceDraftRoutes(app, deps, drafts)
   registerFinanceNativeRoutes(app, deps, { reviewed: () => reviewed, delivery: () => reviewed.delivery })
   registerMcpEndpointRoutes(app, deps, undefined, null, createMcpFinanceRuntime(deps, {
-    clients: () => f.service, drafts: () => drafts, reviewed: () => reviewed, appUrl: async () => adminOrigin,
+    clients: () => f.service, drafts: () => drafts, reviewed: () => reviewed,
+    association: () => reviewed.association, appUrl: async () => adminOrigin,
   }))
 
   after(() => app.close())

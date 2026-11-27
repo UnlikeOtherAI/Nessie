@@ -58,7 +58,11 @@ export const FinanceNativeRoute = () => {
   const badOrigin = (query.has('draftId') && (kind !== 'invoice' || !FinanceNativeIdSchema.safeParse(draftId).success))
     || (query.has('originalInvoiceId') && (kind !== 'credit' || !FinanceNativeIdSchema.safeParse(originalInvoiceId).success))
     || Boolean(origin && (!preparations || preparationId))
-  const invalid = filter.state === 'invalid' || (documentId && !FinanceNativeIdSchema.safeParse(documentId).success)
+  const debtProposals = query.getAll('debtProposal')
+  const badDebtProposal = debtProposals.length > 1 || debtProposals.length === 1
+    && (!documentId || preparations || !FinanceNativeIdSchema.safeParse(debtProposals[0]).success)
+  const invalid = filter.state === 'invalid' || badDebtProposal
+    || (documentId && !FinanceNativeIdSchema.safeParse(documentId).success)
     || (settlementId && !FinanceNativeIdSchema.safeParse(settlementId).success)
     || Boolean(preparationId && !FinanceNativeIdSchema.safeParse(preparationId).success) || badOrigin
     || (preparations && (filter.state !== 'team' || ['throughSequence', 'knownThrough', 'effectiveThrough', 'limit'].some(key => query.has(key))))
@@ -93,6 +97,8 @@ export const FinanceNativeRoute = () => {
   const canViewCredit = hasNativeAction(context.data, { resourceType: 'finance_credit', action: 'view' })
   return documentId ? <FinanceNativeDocumentPage key={admission.identity + kind + documentId}
     reader={reader} snapshot={snapshot} kind={kind} documentId={documentId} artifacts={ports.documentArtifacts}
+    canDecideDebtAdjustment={action => Boolean(context.canUse() && context.data && hasNativeAction(context.data,
+      { resourceType: 'finance_invoice', action: action === 'association.remap' ? 'assign' : 'edit' }))}
     renderDisputes={({ document, firstEffectiveDate, canUse }) => <DocumentDisputes invoice={document}
       firstEffectiveDate={firstEffectiveDate} canUse={canUse} canEditInvoice={() => Boolean(context.canUse()
         && context.data && hasNativeAction(context.data, { resourceType: 'finance_invoice', action: 'edit' }))} />}

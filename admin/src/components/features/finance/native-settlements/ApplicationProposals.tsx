@@ -9,7 +9,8 @@ import { formatNativeSummaryAmount } from '../../../../facades/finance-native-su
 import { useFinanceProposalReview } from '../../../../facades/finance-proposals'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { Section } from '../../../shared/PageBody'
-import { ReviewedDebtor, SettlementProposalDecision, SettlementProposalStatus } from './SettlementProposals'
+import { FinanceProposalDecision, FinanceProposalStatus } from '../FinanceProposalDecision'
+import { ReviewedDebtor } from './SettlementProposals'
 
 const actionLabel = {
   'allocation.create': 'actions.allocation.create', 'allocation.reverse': 'actions.allocation.reverse',
@@ -92,9 +93,9 @@ export function ApplicationProposals({ context, proposalId, filter, canUse, onCo
     </div> : null}
     {review.target && review.isLoading ? <p role="status">{t('states.pending')}</p> : null}
     {review.data?.map(row => <section key={row.id} className="grid gap-3" data-nessie-private>
-      <SettlementProposalStatus status={row.status} expiresAt={row.expiresAt} />
+      <FinanceProposalStatus status={row.status} expiresAt={row.expiresAt} />
       <ApplicationFacts review={row.review} canUse={active} />
-      {row.status === 'pending' ? <SettlementProposalDecision approveLabel={t(actionLabel[row.review.action])}
+      {row.status === 'pending' ? <FinanceProposalDecision approveLabel={t(actionLabel[row.review.action])}
         canApprove={context.effects === 'admitted' && context.actions.includes(row.review.action)}
         saving={review.saving} canUse={active} decide={decision => { void review.decide(row, decision) }} /> : null}
     </section>)}
