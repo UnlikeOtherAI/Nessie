@@ -1,5 +1,5 @@
 {
-  "intro": "Žmonės rodo, kas yra komandoje, su kuria dirbate. Čia galite pakviesti naują žmogų ir sekti kvietimus, kurie dar laukia atsakymo. Organizacijos savininkai ir administratoriai šiame puslapyje tvarko ir visus organizacijos žmones.",
+  "intro": "Prisijunkite prie komandos, priimkite kvietimą arba perjunkite į kitą komandą, prie kurios turite prieigą. Atidarykite Žmonės, kad pamatytumėte, kas yra dabartinėje komandoje, o jei ją tvarkote, suteikite arba pašalinkite prieigą.",
   "figures": {
     "calendar": {
       "alt": "Kalendoriaus puslapis su kiekvienam žmogui sava eilute: užimti blokai, brūkšniuotas laikas, kai žmogaus nėra ir kai jis nedirba, trys eilutės, paaiškinančios, kodėl kalendorius nerodomas, ir žalias laisvas blokas pirmoje eilutėje.",
@@ -11,6 +11,39 @@
     }
   },
   "sections": {
+    "signIn": {
+      "title": "Prisijunkite prie savo komandos",
+      "steps": [
+        "Atidarykite organizacijos pateiktą komandos adresą. Jei buvote pakviesti el. paštu, pradėkite nuo tame laiške esančios nuorodos.",
+        "Kai siūloma, paspauskite <strong>Patekti</strong> ir vykdykite prisijungimo veiksmus. Jei organizacija pateikia atskirą prisijungimo parinktį, naudokite ją.",
+        "Jei prašoma pasirinkti komandą, pasirinkite norimą atidaryti. Jei įrenginys siūlo <strong>Tęsti naršyklėje</strong>, užbaikite prisijungimą ten."
+      ],
+      "after": [
+        "Jei negalite atidaryti komandos, patikrinkite, ar naudojote organizacijos tikėtiną paskyrą. Jei vis tiek negalite patekti, paprašykite komandos administratoriaus patikrinti jūsų prieigą."
+      ]
+    },
+    "switchTeams": {
+      "title": "Perjunkite komandas arba paskyras",
+      "steps": [
+        "Atidarykite dabartinės komandos pavadinimą arba paveikslėlį, kad atidarytumėte <strong>Komandos</strong>.",
+        "Pasirinkite norimą komandą. Pasirinkiklyje gali būti kitų paskyrų komandos, prie kurių šiame įrenginyje jau prisijungta.",
+        "Norėdami prisijungti kita paskyra, atidarykite paskyros meniu ir pasirinkite <strong>Pridėti kitą paskyrą</strong>."
+      ],
+      "after": [
+        "Jei perjungiant Nessie prašo papildomai patikrinti, dar kartą prisijunkite prie tos komandos. Perjungę patikrinkite komandos pavadinimą prieš atidarydami Žmonės arba bendrindami darbą."
+      ]
+    },
+    "acceptInvitation": {
+      "title": "Priimkite kvietimą",
+      "steps": [
+        "Atidarykite kvietimo laišką ir sekite jo nuorodą. Prisijunkite el. pašto adresu, kuriuo jis gautas.",
+        "Jei jau prisijungėte ta paskyra, taip pat galite atidaryti <strong>Komandos</strong> → <strong>Kvietimai</strong> ir šalia komandos paspausti <strong>Priimti</strong>.",
+        "Kai Nessie ją atidaro, patikrinkite komandos pavadinimą."
+      ],
+      "after": [
+        "Jei kvietimas nebegalioja, paprašykite kvietusio asmens patikrinti <strong>Laukiantys kvietimai</strong> arba išsiųsti naują kvietimą."
+      ]
+    },
     "where": {
       "title": "Kur tai rasti",
       "items": [
@@ -28,7 +61,7 @@
       ],
       "steps": [
         "Spustelėkite žmogų, kad jį atidarytumėte.",
-        "Pakeiskite jo <strong>Vaidmuo</strong> arba spustelėkite <strong>Pašalinti iš komandos</strong>. Žmogus išeina tik iš šios komandos; kitos jo komandos nepaveikiamos."
+        "Pasirinkite <strong>Vaidmenį</strong>, kad jį iš karto išsaugotumėte, arba paspauskite <strong>Pašalinti iš komandos</strong> ir patvirtinkite. Pašalinimas taikomas tik šiai komandai."
       ],
       "after": [
         "Šiuos valdiklius matote tik tada, kai galite keisti komandos narius."
@@ -39,11 +72,25 @@
       "steps": [
         "Spustelėkite <strong>Kviesti žmones</strong>.",
         "Pasirinkite <strong>Iš jūsų organizacijos</strong> ir ieškokite vardo, arba pasirinkite <strong>Kviesti el. paštu</strong> ir įveskite adresą.",
-        "Pasirinkite žmogų arba spustelėkite <strong>Siųsti kvietimą</strong>. Organizacijos žmogus iškart prisijungia prie komandos. Naujas žmogus gauna el. laišką su nuoroda prisijungti."
+        "Pasirinkite esamą narį, kad pridėtumėte jį prie šios komandos, arba paspauskite <strong>Siųsti kvietimą</strong>, kad naujam asmeniui el. paštu išsiųstumėte prisijungimo nuorodą."
       ],
       "after": [
-        "Kvietimas lieka skirtuke <strong>Laukiantys kvietimai</strong>, kol jis bus priimtas. Atidarykite jį ten, kad spustelėtumėte <strong>Siųsti dar kartą</strong> arba <strong>Atšaukti kvietimą</strong>.",
-        "Naujam žmogui reikia mokamos vietos. Žr. <billing>Vietos ir kvietimai</billing>."
+        "Atidarykite kvietimą skiltyje <strong>Laukiantys kvietimai</strong>, kad patikrintumėte jo komandą ir galiojimo datą, kai ji rodoma. Jei valdote tą kvietimą, paspauskite <strong>Siųsti dar kartą</strong> arba <strong>Atšaukti kvietimą</strong>.",
+        "Jei Nessie prašo mokėjimo arba sako, kad vietų nėra, žr. <billing>Vietos ir kvietimai</billing>."
+      ]
+    },
+    "automaticAccess": {
+      "title": "Suteikite žmonėms automatinę prieigą prie komandos",
+      "text": [
+        "Jei skiltyje <strong>Administravimas</strong> → <strong>Žmonės</strong> rodoma <strong>Automatinė komandos prieiga po prisijungimo</strong>, galite naudoti patvirtintą įmonės el. pašto domeną žmonėms į komandas pridėti, kai jie prisijungia."
+      ],
+      "steps": [
+        "Būdami organizacijos administratoriumi paspauskite <strong>Pridėti domeną</strong> ir įveskite domeną, kurį valdo jūsų organizacija.",
+        "Į DNS pridėkite Nessie pateiktą TXT įrašą. Paspauskite <strong>Patikrinti DNS dabar</strong>, tada patikrinkite dar kartą praėjus bent dešimčiai minučių.",
+        "Pasirinkite <strong>Komandos, į kurias pridėti žmones</strong>. Įjunkite <strong>Automatiškai pridėti žmones iš [domain]</strong> ir patvirtinkite pasirinkdami <strong>Įjungti ir pridėti žmones</strong>."
+      ],
+      "after": [
+        "Žmonės prisijungia kaip pasirinktų komandų nariai. Esami tinkantys nariai įjungiami fone, kai taisyklę įjungiate. Pristabdžius taisyklę nauji žmonės nebepridedami. Jau prisijungę žmonės išlaiko prieigą."
       ]
     },
     "organisation": {
@@ -53,11 +100,25 @@
       ],
       "steps": [
         "Atidarykite <strong>Visi organizacijoje</strong> ir spustelėkite žmogų.",
-        "Pakeiskite jo <strong>Vaidmuo organizacijoje</strong> arba pasirinkite jo komandas skyriuje <strong>Prieiga prie komandų</strong>.",
+        "Pakeiskite jų <strong>Organizacijos vaidmenį</strong> arba skiltyje <strong>Komandos prieiga</strong> pasirinkite iš jūsų valdomų komandų. Kiekvienas pakeitimas išsaugomas jį atliekant.",
         "Spustelėkite <strong>Deaktyvuoti organizacijoje</strong>, kad sustabdytumėte jo prieigą prie visų komandų. Vėliau galite jį vėl aktyvuoti."
       ],
       "after": [
         "Savininkams ir administratoriams skirtuke <strong>Laukiantys kvietimai</strong> rodomi visų organizacijos komandų kvietimai, kiekvienas su tos komandos pavadinimu."
+      ]
+    },
+    "accessLevels": {
+      "title": "Pasirinkite tinkamą prieigos lygį",
+      "text": [
+        "Skiltyje <strong>Nariai</strong> naudokite <strong>Vaidmuo</strong>, kad pakeistumėte prieigą šioje komandoje. Skiltyje <strong>Visi organizacijos nariai</strong> naudokite <strong>Organizacijos vaidmuo</strong>, kad nustatytumėte visos organizacijos atsakomybes. Galimi vaidmenys ir veiksmai priklauso nuo jūsų leidimų."
+      ],
+      "items": [
+        "<strong>Savininkas</strong> ir <strong>Administratorius</strong> yra valdymo vaidmenys. Organizacijos savininkai ir administratoriai gali administruoti organizaciją ir, kai atsiskaitymai priglobti, tvarkyti jos mokėjimus. Komandos valdymo vaidmuo taikomas tai komandai.",
+        "<strong>Narys</strong> yra įprastas komandoje dirbančio asmens vaidmuo. <strong>Žiūrovas</strong>, jei siūlomas, suteikia ribotesnę prieigą.",
+        "<strong>Visos organizacijos</strong> komandos apima visus organizacijos narius, taip pat būsimus narius. Jų savininkai ir administratoriai ateina iš organizacijos, todėl Žmonės neturi atskiro tos komandos narių sąrašo."
+      ],
+      "after": [
+        "Prieš atidarydami darbą perjunkite į komandą, kuriai jis priklauso. Toje komandoje tai, ką asmuo gali atidaryti, vis tiek priklauso nuo jo prieigos prie projekto, pokalbio ar kito elemento."
       ]
     },
     "inactive": {

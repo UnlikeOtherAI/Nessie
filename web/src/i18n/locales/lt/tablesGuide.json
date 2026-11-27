@@ -33,12 +33,22 @@
         "Atidarykite <strong>Lentelės</strong> Docs skiltyje ir paspauskite <strong>Importuoti</strong>, arba naudokite <strong>Sukurti lentelę iš šio failo</strong> faile Docs.",
         "Skiltyje <strong>Kur sąrašas?</strong> pasirinkite <strong>Įkelti failą</strong> CSV ar Excel failui arba <strong>Pasirinkti iš Dokumentų</strong>. Excel faile su keliais lapais pasirinkite vieną skiltyje <strong>Kuris lapas?</strong>.",
         "Skiltyje <strong>Patikrinkite stulpelius</strong> peržiūrėkite kiekvieną stulpelį: ar įtraukti, jo pavadinimą, tipą ir tris pavyzdines reikšmes. Nessie pagal reikšmes pasiūlo tipą ir paaiškina, kodėl, pavyzdžiui: „Visos reikšmės yra datos, todėl pagal ją galima rikiuoti.“ Pataisykite tai, kas neteisinga. Plačiems failams padeda <strong>Įtraukti visus</strong>, <strong>Neįtraukti nieko</strong> ir <strong>Rasti stulpelį</strong>. Jei faile nėra antraščių eilutės, išjunkite <strong>Pirmoje eilutėje yra antraštės</strong>. Tada pirmoji eilutė importuojama kaip eilutė, o stulpeliai vadinami Stulpelis 1, Stulpelis 2 ir taip toliau, kol juos pervadinsite.",
-        "Įveskite <strong>Lentelės pavadinimą</strong>, pasirinkite, kas ją gali matyti ir keisti, ir paspauskite <strong>Importuoti</strong>.",
+        "Nurodykite <strong>Lentelės pavadinimą</strong>, pasirinkite, kas gali ją matyti ir keisti, ir paspauskite <strong>Importuoti</strong> mygtuką, kuriame rodomas eilučių skaičius. Prieš importuodami iš riboto dokumento patikrinkite lentelės auditoriją.",
         "Kol vyksta importavimas, galite išeiti iš puslapio. Jei neteksite prieigos prie komandos, importavimas sustos. Jau importuotos eilutės liks lentelėje."
       ],
       "after": [
-        "Baigus importą Nessie nurodo, kiek eilučių importuota. Eilutės, kurių reikšmė netilpo į savo stulpelį, praleidžiamos: <strong>Sužinoti priežastį</strong> išvardija kiekvieną su priežastimi, o <strong>Atsisiųsti praleistas eilutes</strong> duoda jas failu ištaisymui.",
-        "Eilučių pridėjimui prie jau turimos lentelės ją atidarykite ir iš meniu <strong>Daugiau</strong> pasirinkite <strong>Importuoti eilutes</strong>. Kiekvienas failo stulpelis susiejamas su lentelės stulpeliu arba nustatomas į <strong>Neimportuoti</strong> ar <strong>Naujas stulpelis</strong>."
+        "Kai importavimas baigtas, patikrinkite, kiek eilučių importuota arba praleista, tada pasirinkite <strong>Atidaryti lentelę</strong>."
+      ]
+    },
+    "retryImport": {
+      "title": "Pataisykite ir dar kartą importuokite praleistas eilutes",
+      "steps": [
+        "Importavimo rezultate pasirinkite <strong>Žiūrėti, kodėl</strong>, kad patikrintumėte, kurios reikšmės netiko stulpeliams. <strong>Atsisiųsti praleistas eilutes</strong> pateikia praneštas klaidas CSV faile.",
+        "Šaltinyje pataisykite praleistus įrašus. Išsaugokite failą, kuriame yra tik tie įrašai ir stulpelių antraštės. Jau importuotos eilutės lentelėje lieka.",
+        "Atidarykite lentelę ir pasirinkite <strong>Daugiau</strong> → <strong>Importuoti eilutes</strong>. Patikrinkite, į kurį lentelės stulpelį patenka kiekvienas šaltinio stulpelis. Pasirinkite <strong>Neimportuoti</strong>, kad stulpelį praleistumėte, arba <strong>Naujas stulpelis</strong>, kad jį pridėtumėte."
+      ],
+      "after": [
+        "Jei rezultate rodomos tik pirmosios praleistos eilutės, prieš kartodami naudokite pradinį failą papildomoms klaidoms patikrinti."
       ]
     },
     "edit": {
