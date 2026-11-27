@@ -45,7 +45,8 @@
     ],
     "after": [
       "Amministratur jista’ jagħti permessi separati biex jiżdiedu u jiġu editjati l-irċevuti, jiġu rreġistrati l-ispejjeż jew jiġu annullati l-irċevuti. Jekk il-Finanzi joffru li jerġgħu jiftħu duplikat, jiftħu l-irċevuta li tellajt int.",
-      "Biex tiddettalja riċevuta mhux ippostjata, iftaħ <strong>Linji tal-oġġetti</strong> u agħżel <strong>Żid linja tar-riċevuta</strong> jew <strong>Editja l-linji</strong>. Iċċekkja li l-linji jilħqu l-ammont tar-riċevuta salvata qabel ma tirreġistraha jew torbitha ma' rekord ieħor. Jekk l-istess fajl diġà nżamm, agħżel <strong>Iftaħ ir-riċevuta miżmuma</strong> biex tiftaħ l-oriġinali u tiċċekkja d-dettalji tiegħu."
+      "Biex tiddettalja riċevuta mhux ippostjata, iftaħ <strong>Linji tal-oġġetti</strong> u agħżel <strong>Żid linja tar-riċevuta</strong> jew <strong>Editja l-linji</strong>. Iċċekkja li l-linji jilħqu l-ammont tar-riċevuta salvata qabel ma tirreġistraha jew torbitha ma' rekord ieħor. Jekk l-istess fajl diġà nżamm, agħżel <strong>Iftaħ ir-riċevuta miżmuma</strong> biex tiftaħ l-oriġinali u tiċċekkja d-dettalji tiegħu.",
+      "Agħżel il-fajl oriġinali biex tipprevedih jew tniżżlu. Jekk il-prezz unitarju stampat jinkludi l-VAT, agħżel il-prezz bil-VAT u daħħal il-prezz stampat."
     ]
   },
   "financeReceiptMatching": {

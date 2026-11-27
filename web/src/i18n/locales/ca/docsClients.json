@@ -45,7 +45,8 @@
     ],
     "after": [
       "L’administrador pot concedir permisos per separat per afegir i editar rebuts, registrar despeses o anul·lar rebuts. Si Finances us ofereix tornar a obrir un duplicat, obre el rebut que vau pujar.",
-      "Per detallar un justificant no comptabilitzat, obriu <strong>Línies</strong> i trieu <strong>Afegeix línia del justificant</strong> o <strong>Edita les línies</strong>. Comproveu que la suma de les línies coincideix amb l’import del justificant desat abans de registrar-lo o vincular-lo. Si el mateix fitxer ja s’havia conservat, trieu <strong>Obre el justificant conservat</strong> per obrir l’original i revisar-ne els detalls."
+      "Per detallar un justificant no comptabilitzat, obriu <strong>Línies</strong> i trieu <strong>Afegeix línia del justificant</strong> o <strong>Edita les línies</strong>. Comproveu que la suma de les línies coincideix amb l’import del justificant desat abans de registrar-lo o vincular-lo. Si el mateix fitxer ja s’havia conservat, trieu <strong>Obre el justificant conservat</strong> per obrir l’original i revisar-ne els detalls.",
+      "Selecciona el fitxer original per previsualitzar-lo o baixar-lo. Si el preu unitari imprès inclou l’IVA, tria l’opció amb IVA i introdueix el preu imprès."
     ]
   },
   "financeReceiptMatching": {

@@ -45,7 +45,8 @@
     ],
     "after": [
       "An administrator can give people separate access to add and edit receipts, record expenses, or void receipts. When Finance offers to reopen a duplicate, it opens the receipt you uploaded.",
-      "To itemise an unposted receipt, open <strong>Line items</strong> and choose <strong>Add receipt line</strong> or <strong>Edit lines</strong>. Check that the lines add up to the saved receipt amount before recording or linking it. If the same file was already kept, choose <strong>Open kept receipt</strong> to open the original and check its details."
+      "To itemise an unposted receipt, open <strong>Line items</strong> and choose <strong>Add receipt line</strong> or <strong>Edit lines</strong>. Check that the lines add up to the saved receipt amount before recording or linking it. If the same file was already kept, choose <strong>Open kept receipt</strong> to open the original and check its details.",
+      "Select the original file to preview or download it. If the printed unit price includes VAT, choose Including VAT and enter the printed price."
     ]
   },
   "financeReceiptMatching": {

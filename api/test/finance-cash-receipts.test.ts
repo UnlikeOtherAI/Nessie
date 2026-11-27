@@ -6,7 +6,10 @@ import Fastify from 'fastify'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import {
-  FINANCE_CASH_POLICY_ACTIONS, FinanceCashPageSchema, FinanceCashReceiptDetailSchema, FinanceCashReceiptMatchPageSchema,
+  FINANCE_CASH_POLICY_ACTIONS,
+  FINANCE_CASH_RECEIPT_DETAIL_HEADER, FINANCE_CASH_RECEIPT_DETAIL_VERSION,
+  FinanceCashPageSchema, FinanceCashReceiptDetailSchema, FinanceCashReceiptLegacyDetailSchema,
+  FinanceCashReceiptMatchPageSchema,
   FinanceCashResultSchema, type FinanceCashCommand,
 } from '@nessie/schemas/finance-cash'
 import { registerFinanceCashRoutes } from '../src/routes/finance-cash.js'
@@ -70,9 +73,10 @@ test('selected-team receipts preserve original bytes, post exactly once, and com
       return FinanceCashResultSchema.parse(response.json().data).resultId
     }
     const save = async (command: FinanceCashCommand) => saved(await send(command))
+    const receiptUrl = (receiptId: string) => base + '/receipts/' + receiptId
     const detail = async (receiptId: string) => {
-      const response = await app.inject({ url: base + '/receipts/' + receiptId,
-        headers: { 'x-nessie-finance-receipt-detail': '2' } })
+      const response = await app.inject({ url: receiptUrl(receiptId),
+        headers: { [FINANCE_CASH_RECEIPT_DETAIL_HEADER]: FINANCE_CASH_RECEIPT_DETAIL_VERSION } })
       assert.equal(response.statusCode, 200, response.body)
       return FinanceCashReceiptDetailSchema.parse(response.json().data)
     }
@@ -127,7 +131,15 @@ test('selected-team receipts preserve original bytes, post exactly once, and com
     assert.equal(pilotDenied.statusCode, 403)
     assert.equal(pilotDenied.json().error.code, 'FINANCE_NATIVE_PILOT_DENIED')
     await db.user.update({ where: { id: viewer.id }, data: { superAdmin: true } })
-    assert.equal((await detail(receiptId)).write, false)
+    const readable = await detail(receiptId)
+    assert.equal(readable.write, false)
+    assert.equal(readable.originalMime, 'image/png')
+    assert.equal(readable.contractVersion, 2)
+    assert.equal(FinanceCashReceiptLegacyDetailSchema.safeParse(readable).success, false)
+    const legacy = await app.inject(receiptUrl(receiptId))
+    assert.equal(legacy.statusCode, 200)
+    assert.equal(FinanceCashReceiptLegacyDetailSchema.parse(legacy.json().data).write, false)
+    assert.equal(FinanceCashReceiptDetailSchema.parse(legacy.json().data).contractVersion, undefined)
     assert.deepEqual((await app.inject(originalPath)).rawPayload, png)
     const post = { action: 'postReceipt', receiptId, accountId, expectedRevision: 2, date: '2024-01-16' } as const
     assert.equal((await send(post)).statusCode, 403)
@@ -210,6 +222,42 @@ test('selected-team receipts preserve original bytes, post exactly once, and com
     principal = actor
     const replacement = await save(upload)
     assert.notEqual(replacement, receiptId, 'a void leaves the original available for a corrected receipt')
+
+    const retailReceipt = await save({ ...upload, label: 'VAT-inclusive retail receipt',
+      filename: 'retail.pdf', mime: 'application/pdf', original: Buffer.from('%PDF-1.7\nretail receipt').toString('base64'),
+      money: { currency: 'GBP', amount: '10.05' } })
+    const vatLine = { description: 'Retail item', quantity: '1', treatment: 'standard', rate: '20' } as const
+    await save({ action: 'setReceiptLines', receiptId: retailReceipt, expectedRevision: 1,
+      lines: [{ ...vatLine, unitPrice: '8.37' }] })
+    const exclusive = await app.inject(receiptUrl(retailReceipt))
+    assert.equal(exclusive.statusCode, 200)
+    assert.deepEqual(FinanceCashReceiptLegacyDetailSchema.parse(exclusive.json().data).lines,
+      { total: '10.04', rows: [{ ...vatLine, unitPrice: '8.37', netAmount: '8.37', grossAmount: '10.04' }] })
+    const recordRetail = { action: 'postReceipt', receiptId: retailReceipt, expectedRevision: 2,
+      date: '2024-01-16', accountId: wrongAccount } as const
+    const mismatch = await send(recordRetail)
+    assert.equal(mismatch.statusCode, 409)
+    assert.equal(mismatch.json().error.code, 'FINANCE_CASH_RECEIPT_LINE_TOTAL')
+    const inclusive = { ...vatLine, unitPrice: '10.05', priceBasis: 'inclusive' } as const
+    await save({ action: 'setReceiptLines', receiptId: retailReceipt, expectedRevision: 2, lines: [inclusive] })
+    const evidence = { total: '10.05', rows: [{ ...inclusive, netAmount: '8.37', taxAmount: '1.68', grossAmount: '10.05' }] }
+    assert.deepEqual((await detail(retailReceipt)).lines, evidence)
+    const legacyInclusive = await app.inject(receiptUrl(retailReceipt))
+    assert.equal(legacyInclusive.statusCode, 426)
+    assert.equal(legacyInclusive.json().error.code, 'FINANCE_CASH_RECEIPT_UPGRADE_REQUIRED')
+    await save({ action: 'setReceiptLines', receiptId: retailReceipt, expectedRevision: 3,
+      lines: [{ ...vatLine, unitPrice: '8.37' }] })
+    const history = (await detail(retailReceipt)).history[0]
+    assert.deepEqual(history?.kind === 'lines' && history.previous, evidence)
+    assert.equal((await app.inject(receiptUrl(retailReceipt))).statusCode, 426)
+    await save({ action: 'setReceiptLines', receiptId: retailReceipt, expectedRevision: 4, lines: [inclusive] })
+    await save({ ...recordRetail, expectedRevision: 5 })
+    assert.equal((await accounts()).find(row => row.id === wrongAccount)?.amount, '-6.05')
+    await save({ action: 'voidReceipt', receiptId: retailReceipt, expectedRevision: 6,
+      date: '2024-01-17', reason: 'Incorrect account' })
+    assert.equal((await accounts()).find(row => row.id === wrongAccount)?.amount, '4.00')
+    assert.deepEqual((await detail(retailReceipt)).lines, evidence)
+
     const expense = { action: 'entry', accountId, description: 'Expense already recorded',
       date: '2024-02-01', amount: '-2.137', supplierId: null, receiptId: null } as const
     const cardId = await save({ ...opening, name: 'Card' })

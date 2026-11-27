@@ -45,7 +45,8 @@
     ],
     "after": [
       "Administrator dapat memberikan izin terpisah untuk menambah dan mengedit kuitansi, mencatat pengeluaran, atau membatalkan kuitansi. Jika Keuangan menawarkan untuk membuka kembali duplikat, yang dibuka adalah kuitansi yang Anda unggah.",
-      "Untuk merinci kwitansi yang belum diposting, buka <strong>Item baris</strong> lalu pilih <strong>Tambah baris kwitansi</strong> atau <strong>Edit baris</strong>. Pastikan jumlah baris sesuai dengan total kwitansi yang disimpan sebelum mencatat atau menautkannya. Jika file yang sama sudah disimpan sebelumnya, pilih <strong>Buka kwitansi yang disimpan</strong> untuk membuka dokumen asli dan memeriksa rinciannya."
+      "Untuk merinci kwitansi yang belum diposting, buka <strong>Item baris</strong> lalu pilih <strong>Tambah baris kwitansi</strong> atau <strong>Edit baris</strong>. Pastikan jumlah baris sesuai dengan total kwitansi yang disimpan sebelum mencatat atau menautkannya. Jika file yang sama sudah disimpan sebelumnya, pilih <strong>Buka kwitansi yang disimpan</strong> untuk membuka dokumen asli dan memeriksa rinciannya.",
+      "Pilih berkas asli untuk melihat pratinjau atau mengunduhnya. Jika harga satuan yang tercetak sudah termasuk PPN, pilih opsi harga termasuk PPN dan masukkan harga yang tercetak."
     ]
   },
   "financeReceiptMatching": {

@@ -45,7 +45,8 @@
     ],
     "after": [
       "Administraator saab anda eraldi õigused kviitungite lisamiseks ja muutmiseks, kulude kirjendamiseks ning kviitungite tühistamiseks. Kui Finantsid pakub duplikaadi uuesti avamist, avatakse sinu üles laaditud kviitung.",
-      "Kandmata kviitungi kirjete lahtiselt esitamiseks avage <strong>Rearead</strong> ja valige <strong>Lisa kulukviitungi rida</strong> või <strong>Muuda ridu</strong>. Enne kande tegemist või sidumist kontrollige, et ridade summa vastaks salvestatud kviitungi summale. Kui sama fail on juba säilitatud, valige <strong>Ava säilitatud kviitung</strong>, et avada originaal ja kontrollida selle andmeid."
+      "Kandmata kviitungi kirjete lahtiselt esitamiseks avage <strong>Rearead</strong> ja valige <strong>Lisa kulukviitungi rida</strong> või <strong>Muuda ridu</strong>. Enne kande tegemist või sidumist kontrollige, et ridade summa vastaks salvestatud kviitungi summale. Kui sama fail on juba säilitatud, valige <strong>Ava säilitatud kviitung</strong>, et avada originaal ja kontrollida selle andmeid.",
+      "Eelvaateks või allalaadimiseks valige algfail. Kui kviitungile trükitud ühikuhind sisaldab käibemaksu, valige käibemaksuga hind ja sisestage trükitud hind."
     ]
   },
   "financeReceiptMatching": {

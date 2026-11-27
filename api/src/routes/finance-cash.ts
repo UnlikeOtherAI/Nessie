@@ -2,7 +2,8 @@ import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { UoaRosterIdentityError, UoaRosterUnavailableError } from '@nessie/team-admin'
 import { fileContentDisposition } from '@nessie/runtime'
-import { FinanceCashDuplicateReceiptSchema, FinanceCashQuerySchema, FinanceCashRequestSchema, FinanceCashResultSchema,
+import { FINANCE_CASH_RECEIPT_DETAIL_HEADER, FINANCE_CASH_RECEIPT_DETAIL_VERSION,
+  FinanceCashDuplicateReceiptSchema, FinanceCashQuerySchema, FinanceCashRequestSchema, FinanceCashResultSchema,
   FinanceCashStatementInputSchema } from '@nessie/schemas/finance-cash'
 import { sendApiError } from '../lib/api.js'
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
@@ -11,6 +12,7 @@ import { readBankStatementOriginal, reviewBankStatement } from '../services/fina
 import { FinanceCashError } from '../services/finance-cash/values.js'
 import { readCashReceiptMatches } from '../services/finance-cash/receipt-matching.js'
 import { readCashReceipt, readCashReceiptOriginal } from '../services/finance-cash/receipts.js'
+import { legacyReceiptDetail } from '../services/finance-cash/receipt-contract.js'
 import { registerFinanceReportingRoutes } from './finance-reporting.js'
 import { registerFinanceCashReportRoutes } from './finance-cash-reports.js'
 import { registerFinancePayableRoutes } from './finance-payables.js'
@@ -91,6 +93,10 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps)
     if (!params) return
     const query = parse(historyQuery, request.query, reply)
     if (!query) return
+    const version = request.headers[FINANCE_CASH_RECEIPT_DETAIL_HEADER]
+    if (version !== undefined && version !== FINANCE_CASH_RECEIPT_DETAIL_VERSION) {
+      return sendApiError(reply, 400, 'FINANCE_CASH_RECEIPT_CONTRACT_INVALID', 'FINANCE_CASH_RECEIPT_CONTRACT_INVALID')
+    }
     return protect(receiptReadAccess, async () => {
       const scope = bookScope(actor.tenant)
       const [write, post, revoke, link] = await Promise.all([
@@ -100,17 +106,19 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps)
       const detail = await readCashReceipt(deps.prisma, scope, params.id, query.page, {
         write, post, void: revoke, link,
       })
-      if (!deps.personDisplays) return detail
+      if (version !== FINANCE_CASH_RECEIPT_DETAIL_VERSION) return legacyReceiptDetail(detail)
+      const current = { ...detail, contractVersion: 2 as const }
+      if (!deps.personDisplays) return current
       const actorIds = [...new Set(detail.history.flatMap(event => event.actorId ? [event.actorId] : []))]
       try {
         const names = await organizationPersonNames(deps.prisma,
           { ...scope, uoaIdentity: actor.actionContext.uoaIdentity }, deps.personDisplays)(actorIds)
-        return { ...detail, history: detail.history.map(event => {
+        return { ...current, history: detail.history.map(event => {
           const actorName = event.actorId && names.get(event.actorId)
           return actorName ? { ...event, actorName } : event
         }) }
       } catch (error) {
-        if (error instanceof UoaRosterIdentityError || error instanceof UoaRosterUnavailableError) return detail
+        if (error instanceof UoaRosterIdentityError || error instanceof UoaRosterUnavailableError) return current
         throw error
       }
     })

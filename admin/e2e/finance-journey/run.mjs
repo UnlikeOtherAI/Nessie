@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
 import { chooseDraftTab } from '../finance-drafts/journeys.mjs'
+import { verifyReceiptLines } from './receipt-lines.mjs'
 
 assert.ok(!process.env.CI, 'Finance journey is local-only')
 const port = Number(process.env.NESSIE_ADMIN_PORT)
@@ -32,6 +33,8 @@ try {
       page.setDefaultTimeout(45_000)
       await page.goto(start, { waitUntil: 'domcontentloaded', timeout: 120_000 })
       await page.waitForURL(origin + '/finance', { timeout: 120_000 })
+      await verifyReceiptLines(page, width)
+      await page.goto(origin + '/finance', { waitUntil: 'domcontentloaded' })
       const drafts = page.getByRole('button', { name: 'Invoice drafts', exact: true })
         .or(page.getByRole('link', { name: 'Invoice drafts', exact: true })).first()
       await drafts.click({ timeout: 240_000 })
@@ -88,7 +91,7 @@ try {
       await terms.waitFor()
       assert.equal(await terms.inputValue(), statement)
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
-      process.stdout.write('Passed real Finance draft, CRM, original download, and saved terms at ' + width + ' px\n')
+      process.stdout.write('Passed real Finance receipt lines, original preview and download, and draft at ' + width + ' px\n')
     } catch (error) {
       console.error('Finance journey failed at ' + width + ' px',
         { url: page.url(), linkedEvidenceRequests: fileRequests.slice(-12) })

@@ -1,5 +1,6 @@
 import { ApiClientError } from '@nessie/client-core'
-import { FinanceCashDuplicateReceiptSchema, FinanceCashReceiptDetailSchema, FinanceCashReceiptMatchPageSchema,
+import { FINANCE_CASH_RECEIPT_DETAIL_HEADER, FINANCE_CASH_RECEIPT_DETAIL_VERSION,
+  FinanceCashDuplicateReceiptSchema, FinanceCashReceiptDetailSchema, FinanceCashReceiptMatchPageSchema,
   type FinanceCashReceiptMatchPage, type FinanceCashCommand, type FinanceCashReceiptDetail, type FinanceCashReceiptSnapshot } from '@nessie/schemas/finance-cash'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useFinancePageAdmission, useFinancePageRead } from '../finance-page-read'
@@ -14,7 +15,8 @@ export function useCashReceipt(id: string, page: number, enabled: boolean) {
   const api = useApiClient()
   const admission = useFinancePageAdmission()
   return useFinancePageRead(['cashReceipt', id, page], async () => {
-    const result = FinanceCashReceiptDetailSchema.parse(await api.get('/api/finance/cash/receipts/' + id + '?page=' + page))
+    const result = await api.get('/api/finance/cash/receipts/' + id + '?page=' + page, FinanceCashReceiptDetailSchema,
+      { [FINANCE_CASH_RECEIPT_DETAIL_HEADER]: FINANCE_CASH_RECEIPT_DETAIL_VERSION })
     if (result.organizationId !== admission.organizationId || result.teamId !== admission.teamId
       || result.id !== id || result.historyPage !== page) throw new Error('Cash receipt scope mismatch')
     return result
@@ -84,14 +86,17 @@ export function cashReceiptLineModel(
     columns: [
       { id: 'description', label: t('cash.description'), numeric: false },
       { id: 'quantity', label: t('cash.receiptLines.quantity'), numeric: true },
-      { id: 'unitPrice', label: t('cash.receiptLines.unitPrice'), numeric: true },
+      { id: 'unitPrice', label: t('cash.receiptLines.unitPriceLabel'), numeric: true },
       { id: 'tax', label: t('cash.receiptLines.taxTreatment'), numeric: false },
       { id: 'total', label: t('cash.amount'), numeric: true },
     ],
     rows: receipt.lines?.rows.map((line, index) => ({ id: String(index), cells: [
       line.description, formatNativeSummaryAmount(line.quantity, locale),
-      formatNativeSummaryAmount(line.unitPrice, locale),
-      t('cash.receiptLines.tax.' + line.treatment) + (line.rate ? ' · ' + line.rate + '%' : ''),
+      [formatNativeSummaryAmount(line.unitPrice, locale),
+        line.priceBasis === 'inclusive' ? t('cash.receiptLines.price.inclusive') : null].filter(Boolean).join(' · '),
+      [t('cash.receiptLines.tax.' + line.treatment), line.rate ? line.rate + '%' : null,
+        line.taxAmount ? formatNativeSummaryAmount(line.taxAmount, locale) + ' ' + receipt.money.currency : null]
+        .filter(Boolean).join(' · '),
       formatNativeSummaryAmount(line.grossAmount, locale) + ' ' + receipt.money.currency,
     ] })) ?? [],
   }
