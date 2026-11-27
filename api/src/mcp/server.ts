@@ -58,7 +58,13 @@ const runTool = async (connection: McpConnection, tool: McpToolDefinition, input
   if (connection.requireTeamId && !teamId) return toolResult({ code: 'TEAM_REQUIRED', error: 'Choose a team from nessie_team_list.' }, true)
   const selected = selectConnectionTeam(connection.teams, teamId)
   if ('error' in selected) return toolResult(selected, true)
-  const resolved = await connection.contextIn(selected.team)
+  let resolved
+  try { resolved = await connection.contextIn(selected.team) }
+  catch (error) {
+    // Anything thrown past here reaches the program verbatim, including database diagnostics.
+    console.error(`[mcp] team admission for ${tool.name} failed`, error)
+    return toolResult({ code: 'TEAM_UNAVAILABLE', error: 'Team access could not be verified. Retry the call.' }, true)
+  }
   if ('error' in resolved) return toolResult(resolved, true)
   try {
     const payload = await tool.run(resolved.context, toolInput)
@@ -114,7 +120,7 @@ export const buildNessieMcpServer = (
     },
     {
       instructions: [
-        'Nessie is a team workspace for projects and tickets, documents, agents, the team calendar, coding sessions, websites and customer work. Tables are available where enabled.',
+        'Nessie is a team workspace for projects and tickets, documents, agents, the team calendar, coding sessions, websites, Finance and customer work. Tables are available where enabled.',
         'Use nessie_tool_section_list to find a tool. Clients has sections for Inbox, Outbox and email, People and CRM, Campaigns, Channels and Phone.',
         'Mail searches live personal and shared mailboxes selected for this program. Clients · Inbox searches customer channel history.',
         'Call nessie_tool_section_get for one section or a list of tool names to read their effects and input schemas.',
@@ -123,6 +129,7 @@ export const buildNessieMcpServer = (
         'Tools run with the person’s access and the scopes they granted. Messaging customers, including sending newsletters, as well as spending and calls require clients_send.',
         'The person approves provider consent, enters passwords and secrets, pays at checkout, completes carrier verification, and answers requests for human approval.',
         'The person also creates public document links, publishes knowledge pages and hires recruits. Read receipts and typing indicators come from the person’s app.',
+        'In Finance the person records money, signs off statements, issues invoices and credits and sends them; those tools answer with the page where they do it.',
       ].join('\n'),
     },
   )

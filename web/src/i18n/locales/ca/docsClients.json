@@ -32,7 +32,8 @@
     "title": "Categoritzar i etiquetar transaccions",
     "steps": [
       "Obriu <strong>Finances</strong> › <strong>Preferències</strong> per afegir, canviar el nom, arxivar o restaurar una categoria o etiqueta. Els elements arxivats es mantenen a les transaccions existents i no estan disponibles per a noves assignacions. Obriu una categoria o etiqueta per veure les transaccions corresponents.",
-      "A <strong>Transaccions</strong>, obriu una entrada per assignar-li categories i etiquetes. Per repartir-la entre categories, introduïu imports que sumin l’import original amb signe de la transacció, en la moneda de la transacció. L’entrada conserva un historial d’aquests canvis."
+      "A <strong>Transaccions</strong>, obriu una entrada per assignar-li categories i etiquetes. Per repartir-la entre categories, introduïu imports que sumin l’import original amb signe de la transacció, en la moneda de la transacció. L’entrada conserva un historial d’aquests canvis.",
+      "L’historial de categories i etiquetes mostra l’ID d’usuari de cada canvi nou."
     ]
   },
   "financeReceipts": {
@@ -59,7 +60,8 @@
     "steps": [
       "Obriu <strong>Finances</strong> › <strong>Proveïdors</strong>, trieu el proveïdor i utilitzeu <strong>Desar factura</strong>. Introduïu les dades de la factura i deseu-la. Per conservar l’original amb la factura, trieu un <strong>Justificant d’origen</strong> no assentat amb el mateix import i la mateixa moneda. Ha d’indicar el mateix proveïdor o deixar-lo en blanc. Obriu el justificant d’origen per descarregar l’original.",
       "Obriu la factura desada a <strong>Factures de proveïdors</strong>. Per reduir l’import pendent, trieu <strong>Registrar crèdit del proveïdor</strong> i introduïu un crèdit fins a l’import pendent. Per als diners que ja heu pagat, trieu <strong>Registrar pagament ja fet</strong> i seleccioneu un compte actiu en la moneda de la factura. Podeu registrar un pagament parcial. En desar, s’afegeix un assentament de caixa de sortida.",
-      "Per corregir un registre de pagament, primer elimineu qualsevol conciliació bancària del seu assentament de caixa. A la factura del proveïdor, trieu <strong>Revertir el registre de pagament</strong>, introduïu-ne el motiu i utilitzeu una data d’un període obert. El pagament i la correcció es conserven a l’historial de la factura."
+      "Per corregir un registre de pagament, primer elimineu qualsevol conciliació bancària del seu assentament de caixa. A la factura del proveïdor, trieu <strong>Revertir el registre de pagament</strong>, introduïu-ne el motiu i utilitzeu una data d’un període obert. El pagament i la correcció es conserven a l’historial de la factura.",
+      "Per corregir un abonament de proveïdor, <strong>reverteix-lo des de l’activitat de la factura</strong>. Abans <strong>d’anul·lar la factura</strong>, reverteix-ne els pagaments i els abonaments. Es conserven la factura, el justificant original i l’historial."
     ]
   },
   "financeBank": {
@@ -68,7 +70,8 @@
       "Obriu <strong>Finances</strong> › <strong>Conciliació bancària</strong> › <strong>Importa l’extracte</strong>. Trieu el compte, introduïu la data de final de l’extracte i el saldo de tancament del banc, i adjunteu el CSV original en UTF-8.",
       "Utilitzeu les columnes <code>reference,date,description,amount</code>, les dates en format <code>YYYY-MM-DD</code> i els imports amb el punt com a separador decimal. Feu servir imports positius per als ingressos i imports negatius per a les despeses.",
       "Trieu <strong>Revisa la importació</strong> i comproveu les files no vàlides, duplicades o en conflicte. Corregiu els errors del CSV i torneu a provar la importació. Obriu una línia sense vincular i trieu <strong>Vincula la transacció</strong> per a un assentament del mateix compte amb el mateix import i el mateix signe.",
-      "Trieu <strong>Tanca l’extracte</strong> quan totes les línies i transaccions fins a la data final estiguin vinculades i els saldos coincideixin. Per fer una correcció, utilitzeu <strong>Reobre l’extracte</strong> a l’últim extracte tancat i introduïu-ne el motiu. Podeu revisar-ne l’historial i descarregar l’original conservat."
+      "Trieu <strong>Tanca l’extracte</strong> quan totes les línies i transaccions fins a la data final estiguin vinculades i els saldos coincideixin. Per fer una correcció, utilitzeu <strong>Reobre l’extracte</strong> a l’últim extracte tancat i introduïu-ne el motiu. Podeu revisar-ne l’historial i descarregar l’original conservat.",
+      "Obriu una línia de l’extracte i consulteu l’historial de conciliació per veure les transaccions abans i després del canvi, l’ID d’usuari i l’hora del canvi."
     ]
   },
   "financeTemplates": {

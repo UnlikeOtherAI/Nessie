@@ -32,7 +32,8 @@
     "title": "Kategorisér og mærk transaktioner",
     "steps": [
       "Åbn <strong>Økonomi</strong> › <strong>Indstillinger</strong> for at tilføje, omdøbe, arkivere eller gendanne en kategori eller et mærke. Arkiverede elementer forbliver på eksisterende transaktioner, men kan ikke længere tildeles nye transaktioner. Åbn en kategori eller et mærke for at se de tilsvarende transaktioner.",
-      "Under <strong>Transaktioner</strong> åbnes en post for at tildele kategorier og mærker. Hvis du vil fordele beløbet mellem kategorier, indtastes beløb, der tilsammen svarer til det oprindelige beløb med fortegn i transaktionens valuta. Posten gemmer en historik over disse ændringer."
+      "Under <strong>Transaktioner</strong> åbnes en post for at tildele kategorier og mærker. Hvis du vil fordele beløbet mellem kategorier, indtastes beløb, der tilsammen svarer til det oprindelige beløb med fortegn i transaktionens valuta. Posten gemmer en historik over disse ændringer.",
+      "Historikken for kategorier og mærker viser bruger-id’et for hver ny ændring."
     ]
   },
   "financeReceipts": {
@@ -59,7 +60,8 @@
     "steps": [
       "Åbn <strong>Økonomi</strong> › <strong>Leverandører</strong>, vælg leverandøren og brug <strong>Gem regning</strong>. Indtast oplysningerne om regningen og gem. For at gemme originalen sammen med regningen skal du vælge en ikke bogført <strong>Kildekvittering</strong> med samme beløb og valuta. Den skal angive samme leverandør eller have leverandørfeltet tomt. Åbn kildekvitteringen for at hente originalen.",
       "Åbn den gemte regning under <strong>Leverandørregninger</strong>. For at reducere det beløb, du skylder, skal du vælge <strong>Registrér leverandørkredit</strong> og indtaste en kredit op til det udestående beløb. For penge, du allerede har betalt, skal du vælge <strong>Registrér allerede foretaget betaling</strong> og vælge en aktiv konto i regningens valuta. Du kan registrere en delbetaling. Ved lagring tilføjes en udgående kontopostering.",
-      "For at rette en betalingsregistrering skal du først fjerne eventuel bankmatch fra dens kontopostering. På leverandørregningen skal du vælge <strong>Modpostér betalingsregistrering</strong>, angive en begrundelse og bruge en dato i en åben periode. Betalingen og rettelsen forbliver i regningens historik."
+      "For at rette en betalingsregistrering skal du først fjerne eventuel bankmatch fra dens kontopostering. På leverandørregningen skal du vælge <strong>Modpostér betalingsregistrering</strong>, angive en begrundelse og bruge en dato i en åben periode. Betalingen og rettelsen forbliver i regningens historik.",
+      "Ret en leverandørkreditnota ved at <strong>tilbageføre den i fakturaens aktivitet</strong>. Tilbagefør fakturaens betalinger og kreditnotaer, før du <strong>annullerer fakturaen</strong>. Fakturaen, det oprindelige bilag og historikken gemmes."
     ]
   },
   "financeBank": {
@@ -68,7 +70,8 @@
       "Åbn <strong>Økonomi</strong> › <strong>Bankafstemning</strong> › <strong>Importér kontoudtog</strong>. Vælg konto, angiv kontoudtogets slutdato og bankens afsluttende saldo, og vedhæft den originale UTF-8-CSV-fil.",
       "Brug kolonnerne <code>reference,date,description,amount</code>, datoer i formatet <code>YYYY-MM-DD</code> og beløb med decimalpunktum. Brug positive beløb for penge ind og negative beløb for penge ud.",
       "Vælg <strong>Gennemgå import</strong>, og kontrollér eventuelle ugyldige, dublerede eller modstridende rækker. Ret fejlene i CSV-filen, og prøv importen igen. Åbn en ikke-matchet linje, og vælg <strong>Match transaktion</strong> for en postering på samme konto med samme fortegnede beløb.",
-      "Vælg <strong>Luk kontoudtog</strong>, når alle linjer og transaktioner frem til slutdatoen er matchet, og saldoerne stemmer overens. For at rette noget skal du bruge <strong>Genåbn kontoudtog</strong> på det seneste lukkede kontoudtog og angive en årsag. Du kan gennemgå dets historik og hente det bevarede original."
+      "Vælg <strong>Luk kontoudtog</strong>, når alle linjer og transaktioner frem til slutdatoen er matchet, og saldoerne stemmer overens. For at rette noget skal du bruge <strong>Genåbn kontoudtog</strong> på det seneste lukkede kontoudtog og angive en årsag. Du kan gennemgå dets historik og hente det bevarede original.",
+      "Åbn en kontoudtogslinje, og se matchhistorikken for at finde transaktionerne før og efter ændringen, bruger-id’et og tidspunktet for ændringen."
     ]
   },
   "financeTemplates": {

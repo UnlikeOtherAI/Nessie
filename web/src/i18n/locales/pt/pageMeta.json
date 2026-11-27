@@ -132,6 +132,11 @@
       "title": "Contacto e caixa de saída",
       "summary": "Envie uma mensagem a uma lista inteira por SMS ou email e reveja as mensagens preparadas pelos agentes antes do envio."
     },
+    "teamFinance": {
+      "navLabel": "Finanças da equipa",
+      "title": "Mantenha a contabilidade da equipa com o Nessie Finanças",
+      "summary": "Veja o que um cliente ainda deve, encontre o recibo de uma despesa e confira as contas com um extrato bancário."
+    },
     "projectManagement": {
       "navLabel": "Gestão de projetos",
       "title": "Gestão de projetos com agentes no quadro",

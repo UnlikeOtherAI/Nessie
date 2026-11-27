@@ -132,6 +132,11 @@
       "title": "Prospection et boîte d’envoi",
       "summary": "Envoyez un message par SMS ou e-mail à toute une liste et vérifiez les messages préparés par les agents avant leur envoi."
     },
+    "teamFinance": {
+      "navLabel": "Finances de l’équipe",
+      "title": "Tenez la comptabilité de l’équipe avec Nessie Finances",
+      "summary": "Voyez ce qu’un client doit encore, retrouvez le justificatif d’une dépense et vérifiez les comptes avec un relevé bancaire."
+    },
     "projectManagement": {
       "navLabel": "Gestion de projet",
       "title": "Gérer des projets avec des agents dans le tableau",

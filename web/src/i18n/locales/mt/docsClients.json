@@ -32,7 +32,8 @@
     "title": "Ikkategorizza u ittikketta t-tranżazzjonijiet",
     "steps": [
       "Iftaħ <strong>Finanzi</strong> › <strong>Preferenzi</strong> biex iżżid, tbiddel isem, tarkivja jew terġa' tirkupra kategorija jew tikketta. L-oġġetti mtarkivjati jibqgħu fuq it-tranżazzjonijiet eżistenti u ma jkunux disponibbli għal assenjazzjonijiet ġodda. Iftaħ kategorija jew tikketta biex tara t-tranżazzjonijiet korrispondenti.",
-      "Fi <strong>Tranżazzjonijiet</strong>, iftaħ ir-rekord biex tassenja kategoriji u tikketti. Biex tqassam ir-rekord bejn kategoriji, daħħal ammonti li jammontaw sal-ammont oriġinali bis-sinjal tiegħu fil-munita tat-tranżazzjoni. Ir-rekord iżomm storja ta' dawn il-bidliet."
+      "Fi <strong>Tranżazzjonijiet</strong>, iftaħ ir-rekord biex tassenja kategoriji u tikketti. Biex tqassam ir-rekord bejn kategoriji, daħħal ammonti li jammontaw sal-ammont oriġinali bis-sinjal tiegħu fil-munita tat-tranżazzjoni. Ir-rekord iżomm storja ta' dawn il-bidliet.",
+      "L-istorja tal-kategoriji u t-tikketti turi l-ID tal-utent għal kull bidla ġdida."
     ]
   },
   "financeReceipts": {
@@ -59,7 +60,8 @@
     "steps": [
       "Iftaħ <strong>Finanzi</strong> › <strong>Fornituri</strong>, agħżel il-fornitur u uża <strong>Ħażen il-fattura</strong>. Daħħal id-dettalji tal-fattura u ħażinhom. Biex iż-żomm l-oriġinal mal-fattura, agħżel <strong>Riċevuta sors</strong> mhux ippostjata bl-istess ammont u munita. Trid ikollha l-istess fornitur jew ikun bla fornitur. Iftaħ ir-riċevuta sors biex tniżżel l-oriġinal.",
       "Iftaħ il-fattura maħżuna f'<strong>Fatturi tal-fornituri</strong>. Biex tnaqqas dak li għandek tħallas, agħżel <strong>Irreġistra kreditu tal-fornitur</strong> u daħħal kreditu sa l-ammont li għadu dovut. Għal flus diġà mħallsa, agħżel <strong>Irreġistra ħlas li diġà sar</strong> u agħżel kont attiv bl-istess munita tal-fattura. Tista' tirreġistra ħlas parzjali. Il-ħażna tirreġistra entrata ta' flus li joħorġu.",
-      "Biex tikkoreġi rekord ta' ħlas, qabel xejn neħħi kwalunkwe korrispondenza bankarja mill-entrata tal-flus tiegħu. Fil-fattura tal-fornitur, agħżel <strong>Ikkumpensa r-rekord tal-ħlas</strong>, daħħal raġuni u uża data f'perjodu miftuħ. Il-ħlas u l-korrezzjoni jibqgħu fl-istorja tal-fattura."
+      "Biex tikkoreġi rekord ta' ħlas, qabel xejn neħħi kwalunkwe korrispondenza bankarja mill-entrata tal-flus tiegħu. Fil-fattura tal-fornitur, agħżel <strong>Ikkumpensa r-rekord tal-ħlas</strong>, daħħal raġuni u uża data f'perjodu miftuħ. Il-ħlas u l-korrezzjoni jibqgħu fl-istorja tal-fattura.",
+      "Biex tikkoreġi nota ta’ kreditu tal-fornitur, <strong>irreġġagħha lura mill-istorja tal-fattura</strong>. Qabel <strong>tannulla l-fattura</strong>, irreġġa’ lura l-pagamenti u n-noti ta’ kreditu marbuta magħha. Il-fattura, l-irċevuta oriġinali u l-istorja jinżammu."
     ]
   },
   "financeBank": {
@@ -68,7 +70,8 @@
       "Iftaħ <strong>Finanzi</strong> › <strong>Konċiljazzjoni bankarja</strong> › <strong>Importa dikjarazzjoni</strong>. Agħżel il-kont, daħħal id-data tat-tmiem tad-dikjarazzjoni u l-bilanċ tal-għeluq tal-bank, u eħmeż il-CSV UTF-8 oriġinali.",
       "Uża l-kolonni <code>reference,date,description,amount</code>, id-dati fil-format <code>YYYY-MM-DD</code>, u ammonti b'punt deċimali. Uża ammonti pożittivi għal dħul u ammonti negattivi għal ħruġ.",
       "Agħżel <strong>Irrevedi l-importazzjoni</strong> u iċċekkja kwalunkwe ringiela invalida, duplikata jew kunflittwali. Ikkoreġi l-iżbalji fil-CSV u erġa' pprova l-importazzjoni. Iftaħ linja mhux abbinata u agħżel <strong>Abbina t-tranżazzjoni</strong> għal entrata fl-istess kont bl-istess ammont u bl-istess sinjal.",
-      "Agħżel <strong>Agħlaq id-dikjarazzjoni</strong> meta l-linji u t-tranżazzjonijiet kollha sa d-data tat-tmiem ikunu abbinati u l-bilanċi jaqblu. Biex tagħmel korrezzjoni, uża <strong>Erġa' iftaħ id-dikjarazzjoni</strong> fl-aħħar dikjarazzjoni magħluqa u daħħal raġuni. Tista' tirrevedi l-istorja tagħha u tniżżel l-oriġinal miżmum."
+      "Agħżel <strong>Agħlaq id-dikjarazzjoni</strong> meta l-linji u t-tranżazzjonijiet kollha sa d-data tat-tmiem ikunu abbinati u l-bilanċi jaqblu. Biex tagħmel korrezzjoni, uża <strong>Erġa' iftaħ id-dikjarazzjoni</strong> fl-aħħar dikjarazzjoni magħluqa u daħħal raġuni. Tista' tirrevedi l-istorja tagħha u tniżżel l-oriġinal miżmum.",
+      "Iftaħ linja tar-rendikont u ara l-istorja tat-tqabbil biex tivverifika t-tranżazzjonijiet qabel u wara l-bidla, l-ID tal-utent u l-ħin tal-bidla."
     ]
   },
   "financeTemplates": {

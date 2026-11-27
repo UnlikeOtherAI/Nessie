@@ -139,21 +139,25 @@ function CashReportResults({ period, selection, onFilter }: { period: FinanceRep
   </>
 }
 
-function CashPeriodForm({ selection, onApply }: {
-  selection: ReportQuery; onApply: (period: FinanceReportPeriod) => void
+function CashPeriodForm({ selection, periodKey, onApply }: {
+  selection: ReportQuery; periodKey: string; onApply: (period: FinanceReportPeriod) => void
 }) {
   const { t } = useTranslation('finance')
-  const [editor, setEditor] = useState({ since: selection.since, until: selection.until, currency: selection.currency ?? '' })
-  const [invalid, setInvalid] = useState(false)
+  const initial = { periodKey, since: selection.since, until: selection.until, currency: selection.currency ?? '', invalid: false }
+  const [editor, setEditor] = useState(initial)
+  // Reset the draft on period changes without remounting the focused control.
+  if (editor.periodKey !== periodKey) setEditor(initial)
   return <ReportingForm model={cashReportFormModel(editor, t)} blank={t('cashReports.originalCurrencies')} busy={false}
-    onChange={(id, value) => { setInvalid(false); setEditor(previous => ({ ...previous, [id]: value })) }}
+    onChange={(id, value) => setEditor(previous => ({ ...previous, [id]: value, invalid: false }))}
     onSubmit={event => {
       event.preventDefault()
-      const parsed = FinanceReportPeriodSchema.safeParse({ ...editor, currency: editor.currency || undefined })
+      const parsed = FinanceReportPeriodSchema.safeParse({
+        since: editor.since, until: editor.until, currency: editor.currency || undefined,
+      })
       if (parsed.success) onApply(parsed.data)
-      else setInvalid(true)
+      else setEditor(previous => ({ ...previous, invalid: true }))
     }}>
-    {invalid && <p role="alert">{t('cashReports.invalidPeriod')}</p>}
+    {editor.invalid && <p role="alert">{t('cashReports.invalidPeriod')}</p>}
   </ReportingForm>
 }
 
@@ -183,9 +187,14 @@ export function CashReportsWorkspace() {
       {overview.isError ? <div><p role="alert">{t('cash.' + cashErrorKey(overview.error))}</p>
         <button type="button" className={secondary} onClick={overview.refetch}>{t('cash.retry')}</button></div>
         : active && period ? <>
-          <CashPeriodForm key={periodKey} selection={active} onApply={value => {
-            setParams(new URLSearchParams({ since: value.since, until: value.until,
-              ...(value.currency && { currency: value.currency }) }), { replace: true })
+          <CashPeriodForm periodKey={periodKey} selection={active} onApply={value => {
+            const next = new URLSearchParams(params)
+            next.set('since', value.since)
+            next.set('until', value.until)
+            if (value.currency) next.set('currency', value.currency)
+            else next.delete('currency')
+            for (const key of ['sourceCurrency', 'flow', 'page']) next.delete(key)
+            setParams(next, { replace: true })
           }} />
           <CashReportResults key={periodKey} period={period} selection={active} onFilter={(key, value) => {
             const next = new URLSearchParams(params)

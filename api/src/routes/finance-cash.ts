@@ -2,11 +2,11 @@ import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { fileContentDisposition } from '@nessie/runtime'
 import { FinanceCashDuplicateReceiptSchema, FinanceCashQuerySchema, FinanceCashRequestSchema, FinanceCashResultSchema,
-  FinanceCashStatementInputSchema, FinanceCashStatementReviewSchema } from '@nessie/schemas/finance-cash'
+  FinanceCashStatementInputSchema } from '@nessie/schemas/finance-cash'
 import { sendApiError } from '../lib/api.js'
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
 import { canUseFinanceCashAction, readFinanceCash, saveFinanceCash } from '../services/finance-cash/service.js'
-import { inspectBankSource } from '../services/finance-cash/bank-import.js'
+import { readBankStatementOriginal, reviewBankStatement } from '../services/finance-cash/statement-read.js'
 import { FinanceCashError } from '../services/finance-cash/values.js'
 import { readCashReceiptMatches } from '../services/finance-cash/receipt-matching.js'
 import { readCashReceipt, readCashReceiptOriginal } from '../services/finance-cash/receipts.js'
@@ -16,6 +16,8 @@ import { registerFinancePayableRoutes } from './finance-payables.js'
 import { readCashReportPayables } from '../services/finance-payables/service.js'
 import type { RouteDeps } from './types.js'
 import { registerFinanceCashClassificationRoutes } from './finance-cash-classification.js'
+import { registerFinanceReceiptProposalRoutes } from './finance-receipt-proposals.js'
+import { registerFinanceProposalRoutes } from './finance-proposals.js'
 
 const base = '/api/finance/cash'
 const empty = z.object({}).strict()
@@ -29,6 +31,8 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps)
   registerFinanceCashReportRoutes(app, deps, readCashReportPayables)
   registerFinancePayableRoutes(app, deps)
   registerFinanceCashClassificationRoutes(app, deps)
+  registerFinanceReceiptProposalRoutes(app, deps)
+  registerFinanceProposalRoutes(app, deps)
   const run = createFinanceNativeRouteBoundary(deps)
   app.get(base, (request, reply) => run(request, reply, false, async actor => {
     const query = parse(FinanceCashQuerySchema, request.query, reply)
@@ -57,33 +61,17 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps)
       if (!parse(empty, request.query, reply)) return
       const input = parse(FinanceCashStatementInputSchema, request.body, reply)
       if (!input) return
-      const organizationId = actor.tenant.organizationId
-      const teamId = actor.tenant.teamId!
       return protect([
         { resourceType: 'finance_cash', action: 'view' },
         { resourceType: 'finance_cash', action: 'link' },
-      ], async () => {
-        return deps.prisma.$transaction(async tx => {
-          const book = await tx.financeCashBook.findUnique({
-            where: { organizationId_teamId: { organizationId, teamId } }, select: { id: true },
-          })
-          if (!book) throw new FinanceCashError('not_found')
-          const { review } = await inspectBankSource(tx, book.id, input)
-          return FinanceCashStatementReviewSchema.parse({ organizationId, teamId, ...review })
-        }, { isolationLevel: 'RepeatableRead' })
-      })
+      ], () => reviewBankStatement(deps.prisma, bookScope(actor.tenant), input))
     }))
   app.get(base + '/statements/:id/original', (request, reply) => run(request, reply, false, async (actor, protect) => {
     if (!parse(empty, request.query, reply)) return
     const params = parse(z.object({ id: z.string().uuid() }).strict(), request.params, reply)
     if (!params) return
-    const file = await protect([{ resourceType: 'finance_cash', action: 'view' }], async () => {
-      const result = await deps.prisma.financeCashStatement.findFirst({ where: { id: params.id,
-        account: { book: { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! } } },
-        select: { filename: true, original: true } })
-      if (!result?.filename) throw new FinanceCashError('not_found')
-      return { filename: result.filename, original: result.original }
-    })
+    const file = await protect([{ resourceType: 'finance_cash', action: 'view' }],
+      () => readBankStatementOriginal(deps.prisma, bookScope(actor.tenant), params.id))
     reply.type('text/csv; charset=utf-8').header('Content-Disposition', "attachment; filename*=UTF-8''" +
       encodeURIComponent(file.filename).replace(/['()*]/g, c => '%' + c.charCodeAt(0).toString(16)))
     return reply.send(Buffer.from(file.original))

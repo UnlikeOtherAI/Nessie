@@ -32,7 +32,8 @@
     "title": "Transaktionen kategorisieren und mit Tags versehen",
     "steps": [
       "Öffnen Sie <strong>Finanzen</strong> › <strong>Einstellungen</strong>, um eine Kategorie oder ein Tag hinzuzufügen, umzubenennen, zu archivieren oder wiederherzustellen. Archivierte Einträge bleiben bei bestehenden Transaktionen erhalten, können aber nicht mehr neu zugewiesen werden. Öffnen Sie eine Kategorie oder ein Tag, um die zugehörigen Transaktionen anzuzeigen.",
-      "Öffnen Sie unter <strong>Transaktionen</strong> einen Eintrag, um Kategorien und Tags zuzuweisen. Um ihn auf mehrere Kategorien aufzuteilen, geben Sie Beträge ein, die in der Währung der Transaktion in Summe dem ursprünglichen Betrag mit Vorzeichen entsprechen. Der Eintrag protokolliert diese Änderungen."
+      "Öffnen Sie unter <strong>Transaktionen</strong> einen Eintrag, um Kategorien und Tags zuzuweisen. Um ihn auf mehrere Kategorien aufzuteilen, geben Sie Beträge ein, die in der Währung der Transaktion in Summe dem ursprünglichen Betrag mit Vorzeichen entsprechen. Der Eintrag protokolliert diese Änderungen.",
+      "Der Verlauf der Kategorien und Tags zeigt die Benutzer-ID für jede neue Änderung."
     ]
   },
   "financeReceipts": {
@@ -59,7 +60,8 @@
     "steps": [
       "Öffnen Sie <strong>Finanzen</strong> › <strong>Lieferanten</strong>, wählen Sie den Lieferanten und verwenden Sie <strong>Rechnung speichern</strong>. Geben Sie die Rechnungsdaten ein und speichern Sie. Um das Original zusammen mit der Rechnung aufzubewahren, wählen Sie einen nicht festgeschriebenen <strong>Ursprungsbeleg</strong> mit demselben Betrag und derselben Währung. Er muss denselben Lieferanten nennen oder ohne Lieferanten sein. Öffnen Sie den Ursprungsbeleg, um das Original herunterzuladen.",
       "Öffnen Sie die gespeicherte Rechnung unter <strong>Lieferantenrechnungen</strong>. Um den offenen Betrag zu verringern, wählen Sie <strong>Lieferantengutschrift erfassen</strong> und geben eine Gutschrift bis zur Höhe des offenen Betrags ein. Für bereits geleistete Zahlungen wählen Sie <strong>Bereits geleistete Zahlung erfassen</strong> und ein aktives Konto in der Währung der Rechnung. Sie können eine Teilzahlung erfassen. Beim Speichern wird eine ausgehende Kassenbuchung hinzugefügt.",
-      "Um eine Zahlungsbuchung zu korrigieren, entfernen Sie zuerst jede Bankzuordnung aus deren Kassenbuchung. Wählen Sie in der Lieferantenrechnung <strong>Zahlungsbuchung stornieren</strong>, geben Sie eine Begründung ein und verwenden Sie ein Datum in einem offenen Zeitraum. Zahlung und Korrektur bleiben im Verlauf der Rechnung erhalten."
+      "Um eine Zahlungsbuchung zu korrigieren, entfernen Sie zuerst jede Bankzuordnung aus deren Kassenbuchung. Wählen Sie in der Lieferantenrechnung <strong>Zahlungsbuchung stornieren</strong>, geben Sie eine Begründung ein und verwenden Sie ein Datum in einem offenen Zeitraum. Zahlung und Korrektur bleiben im Verlauf der Rechnung erhalten.",
+      "Korrigieren Sie eine Gutschrift im Rechnungsverlauf mit <strong>Lieferantengutschrift stornieren</strong>. Stornieren Sie vor der Rechnung alle zugehörigen Zahlungen und Gutschriften. Wählen Sie dann <strong>Lieferantenrechnung stornieren</strong>. Rechnung, Beleg und Verlauf bleiben erhalten."
     ]
   },
   "financeBank": {
@@ -68,7 +70,8 @@
       "Öffnen Sie <strong>Finanzen</strong> › <strong>Bankabgleich</strong> › <strong>Kontoauszug importieren</strong>. Wählen Sie das Konto, geben Sie das Enddatum des Auszugs und den Abschlusssaldo der Bank ein und hängen Sie die Originaldatei als UTF-8-CSV an.",
       "Verwenden Sie die Spalten <code>reference,date,description,amount</code>, Datumsangaben im Format <code>YYYY-MM-DD</code> und Beträge mit Dezimalpunkt. Verwenden Sie positive Beträge für Zahlungseingänge und negative Beträge für Zahlungsausgänge.",
       "Wählen Sie <strong>Import prüfen</strong> und kontrollieren Sie ungültige, doppelte oder widersprüchliche Zeilen. Korrigieren Sie Fehler in der CSV-Datei und wiederholen Sie den Import. Öffnen Sie eine nicht zugeordnete Zeile und wählen Sie <strong>Buchung zuordnen</strong> für eine Buchung im selben Konto mit demselben vorzeichenbehafteten Betrag.",
-      "Wählen Sie <strong>Kontoauszug abschließen</strong>, sobald alle Zeilen und Transaktionen bis zum Enddatum zugeordnet sind und die Salden übereinstimmen. Für eine Korrektur verwenden Sie <strong>Kontoauszug erneut öffnen</strong> beim zuletzt abgeschlossenen Auszug und geben Sie einen Grund an. Sie können dessen Verlauf einsehen und das aufbewahrte Original herunterladen."
+      "Wählen Sie <strong>Kontoauszug abschließen</strong>, sobald alle Zeilen und Transaktionen bis zum Enddatum zugeordnet sind und die Salden übereinstimmen. Für eine Korrektur verwenden Sie <strong>Kontoauszug erneut öffnen</strong> beim zuletzt abgeschlossenen Auszug und geben Sie einen Grund an. Sie können dessen Verlauf einsehen und das aufbewahrte Original herunterladen.",
+      "Öffnen Sie eine Zeile des Kontoauszugs. Im Zuordnungsverlauf finden Sie die Transaktionen vor und nach der Änderung, die Benutzer-ID und den Änderungszeitpunkt."
     ]
   },
   "financeTemplates": {

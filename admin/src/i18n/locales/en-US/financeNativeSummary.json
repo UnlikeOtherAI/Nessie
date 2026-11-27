@@ -24,6 +24,10 @@
     "invalid": "This Finance link or its exact client filter is invalid. Open Finance and choose the record again."
   },
   "coverage": "Invoice history recorded in Nessie only. External books and unrecorded receipts are not assessed. Only applied receipts and credits reduce the balance.",
+  "invoiceBalance": "Invoice balance",
+  "netPosition": "Net position",
+  "netBasis": "Net position deducts this client’s unapplied receipts and credits from the invoice balance. A negative amount is a credit balance.",
+  "netUnavailable": "Net position is unavailable. It needs complete records for the same debtor.",
   "currency": "Currency",
   "outstanding": "Still owed",
   "payments": "Receipts applied",

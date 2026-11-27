@@ -95,6 +95,9 @@
         "industries": {
           "label": "القطاعات",
           "summary": "غرف الهروب، والمطاعم، والمعماريون، والمقاولون، ومصانع الجعة وغيرها."
+        },
+        "teamFinance": {
+          "label": "مالية الفريق"
         }
       }
     },
@@ -150,7 +153,8 @@
       "support": "دعم العملاء",
       "sharedDocuments": "المستندات المشتركة",
       "employees": "الموظفون الرقميون",
-      "industries": "القطاعات"
+      "industries": "القطاعات",
+      "teamFinance": "مالية الفريق"
     },
     "documentation": {
       "title": "الوثائق"

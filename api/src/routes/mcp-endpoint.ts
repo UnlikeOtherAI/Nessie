@@ -17,6 +17,7 @@ import { buildNessieMcpServer } from '../mcp/server.js'
 import { createT3CodingSessionToolGateway } from '@nessie/executor-manage'
 import { resolveMcpResourceOrigin, resolvePublicOrigin } from '../lib/public-origin.js'
 import { createMcpCalendarRuntime } from '../mcp/calendar-runtime.js'
+import { createMcpFinanceRuntime, type McpFinanceRuntime } from '../mcp/finance-runtime.js'
 import { commsAdminBaseUrl } from './comms/oauth-config.js'
 import { createSitePagesRuntime } from '../mcp/site-pages-runtime.js'
 import { MCP_ATTACHMENT_MAX_BYTES } from '../mcp/tools/task-activity.js'
@@ -89,6 +90,8 @@ export const registerMcpEndpointRoutes = (
   spreadsheetContext?: SpreadsheetRouteContext,
   /** The Clients tools' runtime, built with the Clients routes' own Meta, SMS and stage readers. */
   clients: McpClientsRuntime | null = null,
+  /** Only the local Finance companion replaces these, with its synthetic CRM readers. */
+  finance: McpFinanceRuntime = createMcpFinanceRuntime(deps),
 ): void => {
   const { prisma, isProjectAccessibleToActor } = deps
   const sitePages = createSitePagesRuntime(deps)
@@ -206,6 +209,7 @@ export const registerMcpEndpointRoutes = (
         telephoneVoice,
         sitePages,
         calendar,
+        finance,
         checkPolicy: (client, actor, resourceType, action) =>
           checkPolicy(client, actor, resourceType, action),
         // The same narrowing the task routes apply. Owners see the whole

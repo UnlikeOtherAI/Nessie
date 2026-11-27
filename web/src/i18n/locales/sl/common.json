@@ -95,6 +95,9 @@
         "industries": {
           "label": "Panoge",
           "summary": "Sobe za pobeg, restavracije, arhitekti, gradbeniki, pivovarne in še več."
+        },
+        "teamFinance": {
+          "label": "Finance ekipe"
         }
       }
     },
@@ -150,7 +153,8 @@
       "support": "Podpora strankam",
       "sharedDocuments": "Skupni dokumenti",
       "employees": "Digitalni zaposleni",
-      "industries": "Panoge"
+      "industries": "Panoge",
+      "teamFinance": "Finance ekipe"
     },
     "documentation": {
       "title": "Dokumentacija"

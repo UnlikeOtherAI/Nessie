@@ -95,6 +95,9 @@
         "industries": {
           "label": "Branchen",
           "summary": "Escape Rooms, Restaurants, Architekturbüros, Bauunternehmen, Brauereien und mehr."
+        },
+        "teamFinance": {
+          "label": "Teamfinanzen"
         }
       }
     },
@@ -150,7 +153,8 @@
       "support": "Kundensupport",
       "sharedDocuments": "Geteilte Dokumente",
       "employees": "Digitale Mitarbeitende",
-      "industries": "Branchen"
+      "industries": "Branchen",
+      "teamFinance": "Teamfinanzen"
     },
     "documentation": {
       "title": "Dokumentation"

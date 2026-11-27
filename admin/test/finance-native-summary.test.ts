@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
-import type { ApiClient } from '@nessie/client-core'
+import { ApiClientError, type ApiClient } from '@nessie/client-core'
+import type { FinanceCurrency, FinanceNativeAllocationSource } from '@nessie/schemas'
 import { createFinanceNativeDocumentsHttpReader } from '../src/facades/finance-native-summary/document-reader'
-import { sumNativeBalances, nativeScheduleComplete, admitNativeSchedule } from '../src/facades/finance-native-summary/model'
+import { sumNativeBalances, nativeScheduleComplete, admitNativeSchedule, canReadNativeSummary } from '../src/facades/finance-native-summary/model'
 import { loadFinanceNativeSummary, NativeSummaryLimitError, type NativeSummaryTransport } from '../src/facades/finance-native-summary/load'
 import { financeSummaryModel } from '../src/facades/finance-native-summary/presentation'
 import { financeNativePath, financeNativeRouteFilter } from '../src/facades/finance-native-summary/routes'
@@ -17,6 +18,129 @@ const transport = (): NativeSummaryTransport => ({
   listInvoices: async () => summaryInventory(),
   getInvoiceBalance: async () => summaryBalanceRead(),
   getSchedule: async () => ({ output: summarySchedule(), disputePrefix: null, coverage: summaryCoverage() }),
+})
+
+const reviewedClient = { basis: 'reviewed_association', client: summaryClient } as const
+const economicClient = { basis: 'economic_debtor', client: summaryClient } as const
+const sourceRecord = (id: number, currency: FinanceCurrency, original: string) => {
+  const invoice = summaryDocument()
+  const record = { id: nativeSummaryId(id), authority: invoice.authority, economicDebtor: summaryClient,
+    payer: { reference: null, description: 'Fixture payer' }, money: { currency, amount: original },
+    receivedDate: '2026-11-01', evidence: { kind: 'manual', sourceKey: nativeSummaryId(id + 1),
+      reference: 'Fixture receipt', attachmentId: null }, operationId: nativeSummaryId(id + 2) }
+  const event = { ...summaryRecordedDocument().event, entityId: record.id, kind: 'settlement.record', operationId: record.operationId }
+  return { value: record, event }
+}
+
+const clientPositionTransport = (paid = '0', creditApplied = '0', refund = '0') => {
+  const invoice = summaryDocument()
+  if (invoice.kind !== 'invoice') throw new Error('Expected invoice')
+  const { sourceDraftId, sourceDraftRevision, ...creditBase } = summaryDocument(nativeSummaryId(59)) as typeof invoice
+  void sourceDraftId
+  void sourceDraftRevision
+  const credit = { ...creditBase, kind: 'credit' as const, originalInvoiceId: invoice.id, reason: 'Fixture credit' }
+  const gbp = sourceRecord(50, 'GBP', '50'), eur = sourceRecord(55, 'EUR', '10')
+  const records = [gbp]
+  const credits: (typeof credit)[] = []
+  const capacity = (source: FinanceNativeAllocationSource) => {
+    const record = source.kind === 'credit' ? { ...summaryRecordedDocument(credit),
+      event: { ...summaryRecordedDocument(credit).event, kind: 'credit.issue' } }
+      : source.settlementId === gbp.value.id ? gbp : eur
+    const original = 'money' in record.value ? record.value.money : { currency: 'GBP' as const, amount: '120' }
+    const active = source.kind === 'credit' ? creditApplied : record === gbp ? paid : '0'
+    const refunded = record === gbp ? refund : '0'
+    const money = (amount: string) => ({ currency: original.currency, amount })
+    return { record, allocations: [], refunds: [], coverage: summaryCoverage(),
+      capacity: { source, throughSequence: summaryPoint.throughSequence, original,
+        activeAllocated: money(active), recordedRefunds: money(refunded),
+        available: money(String(BigInt(original.amount) - BigInt(active) - BigInt(refunded))) },
+      compatibility: { authority: record.value.authority, economicDebtor: summaryClient,
+        currency: original.currency, basis: 'immutable_economic_anchors' } }
+  }
+  const read: NativeSummaryTransport = {
+    ...transport(),
+    listInvoices: async () => ({ ...summaryInventory(), filter: reviewedClient }),
+    getInvoiceBalance: async () => ({ ...summaryBalanceRead(),
+      balance: summaryBalance(invoice.id, 'GBP', String(120n - BigInt(paid) - BigInt(creditApplied)), paid, creditApplied) }),
+    clientPosition: {
+      listDocuments: async request => {
+        assert.deepEqual(request.filter, economicClient)
+        assert.equal(request.snapshot.throughSequence, summaryPoint.throughSequence)
+        return { ...summaryInventory(request.kind === 'invoice' ? [invoice] : credits), filter: economicClient }
+      },
+      listSettlements: async request => {
+        assert.deepEqual(request.filter, economicClient)
+        const { snapshot, sourceIdentity } = summaryInventory()
+        return { settlements: records, snapshot, sourceIdentity, filter: economicClient, pageCoverage: 'exhausted',
+          nextCursor: null, coverage: { point: snapshot, basis: 'native_recorded_only', settlements: 'complete',
+            externalBooks: 'not_assessed' }, evidenceMeaning: 'recorded_observation', bankExecution: 'not_performed' }
+      },
+      getCapacity: async ({ source, snapshot }) => {
+        assert.equal(snapshot.knownThrough, summaryPoint.knownThrough)
+        return capacity(source)
+      },
+    },
+  }
+  return { read, records, eur, credits, credit }
+}
+
+test('client position shows GBP 120 invoice balance and GBP 70 net, with source-only EUR credit separately', async () => {
+  const { read, records, eur } = clientPositionTransport()
+  records.push(eur)
+  const result = await loadFinanceNativeSummary(read, scope, reviewedClient, () => true)
+  assert.equal(result.balances[0]?.outstanding, '120.00')
+  assert.deepEqual(result.clientPosition, { state: 'complete', amounts: { GBP: '70.00', EUR: '-10.00' } })
+  const model = financeSummaryModel(result, 'en-GB', key => key)
+  assert.deepEqual(model.balances.rows.map(row => row.cells), [
+    ['EUR', '0.00', '0.00', '0.00', '-10.00'], ['GBP', '120.00', '0.00', '0.00', '70.00'],
+  ])
+  assert.equal(model.balanceNotice, 'netBasis')
+  assert.equal(model.disputeNotice, 'disputesMissing')
+})
+
+test('applying or reversing cash and credit conserves net position, and a refund consumes only source value', async () => {
+  for (const [paid, creditApplied, refund, open, net] of [
+    ['0', '0', '0', '120.00', '-50.00'], ['35', '15', '0', '70.00', '-50.00'],
+    ['0', '0', '10', '120.00', '-40.00'], ['35', '15', '10', '70.00', '-40.00'],
+  ]) {
+    const { read, credits, credit } = clientPositionTransport(paid, creditApplied, refund)
+    credits.push(credit)
+    const result = await loadFinanceNativeSummary(read, scope, reviewedClient, () => true)
+    assert.equal(result.balances[0]?.outstanding, open)
+    assert.deepEqual(result.clientPosition, { state: 'complete', amounts: { GBP: net } })
+  }
+})
+
+test('incomplete grants, remapped invoices and untrusted capacity can never display a net figure', async () => {
+  const admittedActions = [{ resourceType: 'finance_invoice', action: 'view' },
+    { resourceType: 'finance_credit', action: 'view' }, { resourceType: 'finance_settlement', action: 'view' }] as const
+  assert.equal(canReadNativeSummary({ admittedActions: [...admittedActions] }), true)
+  for (const action of admittedActions) assert.equal(canReadNativeSummary({
+    admittedActions: admittedActions.filter(item => item !== action),
+  }), false)
+  const revoked = clientPositionTransport().read
+  revoked.clientPosition!.listSettlements = async () => { throw new ApiClientError('Denied', 'FORBIDDEN', 403) }
+  await assert.rejects(loadFinanceNativeSummary(revoked, scope, reviewedClient, () => true), { status: 403 })
+  for (const problem of ['unavailable', 'remap', 'unrelated', 'capacity', 'wrongKind'] as const) {
+    const { read, records, credit } = clientPositionTransport()
+    if (problem === 'unavailable') read.clientPosition!.listSettlements = async () => {
+      throw new ApiClientError('Temporarily unavailable', 'UNAVAILABLE', 503)
+    }
+    if (problem === 'remap') read.clientPosition!.listDocuments = async () => ({ ...summaryInventory([]), filter: economicClient })
+    if (problem === 'unrelated') records[0]!.value.economicDebtor = { ...summaryClient, nativeRecordId: 'other-client' }
+    if (problem === 'capacity') read.clientPosition!.getCapacity = async () => ({ capacity: { available: '50' } })
+    if (problem === 'wrongKind') {
+      const getCapacity = read.clientPosition!.getCapacity
+      read.clientPosition!.getCapacity = async input => ({ ...await getCapacity(input) as object,
+        record: summaryRecordedDocument({ ...credit, id: records[0]!.value.id }) })
+    }
+    const result = await loadFinanceNativeSummary(read, scope, reviewedClient, () => true)
+    assert.deepEqual(result.clientPosition, { state: 'unavailable' })
+    assert.equal(result.balances[0]?.outstanding, '120.00')
+    const model = financeSummaryModel(result, 'en-GB', key => key)
+    assert.equal(model.balanceNotice, 'netUnavailable')
+    assert.ok(model.balances.columns.every(column => column.id !== 'net'))
+  }
 })
 
 test('recorded balances conserve exact 18-digit amounts without mixing currencies or counting credit issue as payment', () => {

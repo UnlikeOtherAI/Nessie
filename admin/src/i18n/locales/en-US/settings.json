@@ -845,7 +845,9 @@
       "agentsRead": "Read agents",
       "agentsWrite": "Create and change agents",
       "calendarRead": "Read the calendar",
-      "calendarWrite": "Change your calendar"
+      "calendarWrite": "Change your calendar",
+      "financeRead": "Read Finance",
+      "financeWrite": "Prepare Finance records"
     },
     "pair": "Pair an agent",
     "title": "Paired agents",
@@ -957,6 +959,14 @@
       "calendar_write": {
         "label": "Change your calendar",
         "detail": "Change your working hours, time off and what your team sees of your calendar, and schedule meetings on your calendar. Guests receive invitations. Off unless you turn it on."
+      },
+      "finance_read": {
+        "label": "Read Finance",
+        "detail": "See the selected team’s cash book, receipts, bank statements, reports, invoice drafts, invoices, credits and settlements as your Finance permissions allow. Client details also need Read Clients. Off unless you turn it on."
+      },
+      "finance_write": {
+        "label": "Prepare Finance records",
+        "detail": "Save receipts, suppliers, categories, scheduled entries, matches, report settings and exports, and invoice drafts as you. You still record money, sign off statements, issue invoices and credits and send them yourself. Off unless you turn it on."
       }
     },
     "revokedAt": "revoked {{date}}",
