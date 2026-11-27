@@ -69,11 +69,15 @@
   "financeBank": {
     "title": "Uzgadnianie wyciągu bankowego",
     "steps": [
-      "Otwórz <strong>Finanse</strong> › <strong>Uzgadnianie bankowe</strong> › <strong>Importuj wyciąg</strong>. Wybierz konto, wpisz datę końcową wyciągu oraz saldo końcowe banku i załącz oryginalny plik CSV w kodowaniu UTF-8.",
+      "Otwórz <strong>Finanse</strong> › <strong>Uzgadnianie bankowe</strong> › <strong>Importuj wyciąg</strong>. Wybierz konto, wpisz datę końcową wyciągu oraz saldo końcowe banku i załącz oryginalny plik CSV w kodowaniu UTF-8. Możesz też otworzyć konto w sekcji <strong>Konta</strong>, a potem wybrać <strong>Uzgadnianie bankowe</strong>. To samo konto pozostaje wybrane podczas importu i po powrocie.",
       "Użyj kolumn <code>reference,date,description,amount</code>, dat w formacie <code>YYYY-MM-DD</code> oraz kwot z kropką dziesiętną. Używaj dodatnich kwot dla wpływów i ujemnych kwot dla wypływów.",
+      "Aby zarejestrować okres bez operacji bankowych, prześlij plik CSV zawierający tylko wymienione wyżej nagłówki kolumn. Wpisz datę końcową w otwartym okresie, dla której nie zapisano jeszcze wyciągu z tego rachunku. Podaj saldo końcowe poprzedniego wyciągu lub saldo początkowe rachunku, jeśli jest to pierwszy wyciąg. Wybierz <strong>Sprawdź import</strong>, a następnie <strong>Importuj wyciąg</strong>.",
       "Wybierz <strong>Sprawdź import</strong> i zweryfikuj wiersze nieprawidłowe, zduplikowane lub sprzeczne. Popraw błędy w pliku CSV i ponów import. Otwórz niedopasowaną pozycję i wybierz <strong>Dopasuj transakcję</strong> dla wpisu na tym samym koncie o tej samej kwocie ze znakiem.",
+      "Jeśli jedna pozycja wyciągu obejmuje kilka zapisów, na przykład przelew i opłatę za niego, wybierz w tej pozycji <strong>Połącz transakcje</strong>. Wybierz co najmniej dwa pasujące zapisy na tym samym rachunku i w tej samej walucie, których kwoty z uwzględnieniem znaków sumują się dokładnie do kwoty pozycji. Wybierz <strong>Dopasuj wybrane transakcje</strong> i potwierdź.",
+      "Otwórz prośbę programu z linku do odpowiedniej pozycji wyciągu. Porównaj <strong>Przed</strong> i <strong>Po</strong>, aby sprawdzić daty i kwoty zapisów objętych zmianą. W prośbie wybierz <strong>Dopasuj wybrane transakcje</strong>, aby ją potwierdzić.",
       "Wybierz <strong>Zamknij wyciąg</strong>, gdy wszystkie pozycje i transakcje do daty końcowej są dopasowane, a salda się zgadzają. Aby wprowadzić korektę, użyj <strong>Otwórz wyciąg ponownie</strong> na najnowszym zamkniętym wyciągu i podaj powód. Możesz przeglądać jego historię i pobrać zachowany oryginał.",
-      "Otwórz pozycję wyciągu i w historii dopasowań sprawdź transakcje przed zmianą i po niej, identyfikator użytkownika oraz czas zmiany."
+      "Otwórz pozycję wyciągu i w historii dopasowań sprawdź transakcje przed zmianą i po niej, identyfikator użytkownika oraz czas zmiany.",
+      "Otwórz link do propozycji z połączonego programu. Sprawdź pozycje wyciągu lub salda, a następnie zatwierdź albo odrzuć zmianę."
     ]
   },
   "financeTemplates": {

@@ -69,11 +69,15 @@
   "financeBank": {
     "title": "Párovanie bankového výpisu",
     "steps": [
-      "Otvorte <strong>Financie</strong> › <strong>Bankové párovanie</strong> › <strong>Importovať výpis</strong>. Zvoľte účet, zadajte dátum konca výpisu a konečný zostatok podľa banky a priložte originálny súbor CSV v kódovaní UTF-8.",
+      "Otvorte <strong>Financie</strong> › <strong>Bankové párovanie</strong> › <strong>Importovať výpis</strong>. Zvoľte účet, zadajte dátum konca výpisu a konečný zostatok podľa banky a priložte originálny súbor CSV v kódovaní UTF-8. Účet môžete otvoriť aj v časti <strong>Účty</strong> a potom zvoliť <strong>Bankové párovanie</strong>. Rovnaký účet zostane vybraný pri importe aj po návrate späť.",
       "Použite stĺpce <code>reference,date,description,amount</code>, dátumy vo formáte <code>YYYY-MM-DD</code> a sumy s desatinnou bodkou. Kladné sumy používajte pre príjmy a záporné sumy pre výdavky.",
+      "Ak v období nebol na účte žiadny pohyb, nahrajte súbor CSV iba s uvedenými hlavičkami stĺpcov. Zadajte dátum konca v otvorenom období, ku ktorému pre tento účet ešte nie je uložený výpis. Zadajte konečný zostatok predchádzajúceho výpisu alebo počiatočný zostatok účtu pri prvom výpise. Vyberte <strong>Skontrolovať import</strong> a potom <strong>Importovať výpis</strong>.",
       "Zvoľte <strong>Skontrolovať import</strong> a overte neplatné, duplicitné alebo konfliktné riadky. Chyby opravte v súbore CSV a import zopakujte. Otvorte nespárovaný riadok a zvoľte <strong>Spárovať transakciu</strong> pre záznam v rovnakom účte s rovnakou sumou vrátane znamienka.",
+      "Ak jeden riadok výpisu zahŕňa viacero zápisov, napríklad prevod a poplatok zaň, vyberte pri tomto riadku <strong>Zlúčiť transakcie</strong>. Vyberte aspoň dva vhodné zápisy z rovnakého účtu v rovnakej mene, ktorých sumy so znamienkami spolu presne zodpovedajú sume riadka. Vyberte <strong>Spárovať vybrané transakcie</strong> a potvrďte.",
+      "Otvorte požiadavku programu prostredníctvom odkazu na príslušný riadok výpisu. Porovnajte <strong>Pred zmenou</strong> a <strong>Po zmene</strong> a skontrolujte dátumy a sumy dotknutých zápisov. Na potvrdenie požiadavky v nej vyberte <strong>Spárovať vybrané transakcie</strong>.",
       "Zvoľte <strong>Uzavrieť výpis</strong>, keď sú všetky riadky a transakcie až do dátumu konca spárované a zostatky sa zhodujú. Opravu vykonáte tak, že na najnovšom uzavretom výpise zvolíte <strong>Znovu otvoriť výpis</strong> a zadáte dôvod. Históriu si môžete prezrieť a stiahnuť uchovaný originál.",
-      "Otvorte riadok výpisu a v histórii párovania skontrolujte transakcie pred zmenou a po nej, ID používateľa a čas zmeny."
+      "Otvorte riadok výpisu a v histórii párovania skontrolujte transakcie pred zmenou a po nej, ID používateľa a čas zmeny.",
+      "Otvorte odkaz na návrh z pripojeného programu. Skontrolujte položky výpisu alebo zostatky a zmenu schváľte alebo zamietnite."
     ]
   },
   "financeTemplates": {

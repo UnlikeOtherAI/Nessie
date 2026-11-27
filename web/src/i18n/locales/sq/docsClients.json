@@ -69,11 +69,15 @@
   "financeBank": {
     "title": "Rakordo një pasqyrë bankare",
     "steps": [
-      "Hapni <strong>Financat</strong> › <strong>Rakordimi bankar</strong> › <strong>Importo pasqyrën</strong>. Zgjidhni llogarinë, shkruani datën e fundit të pasqyrës dhe gjendjen mbyllëse të bankës, dhe bashkëngjitni CSV-në origjinale UTF-8.",
+      "Hapni <strong>Financat</strong> › <strong>Rakordimi bankar</strong> › <strong>Importo pasqyrën</strong>. Zgjidhni llogarinë, shkruani datën e fundit të pasqyrës dhe gjendjen mbyllëse të bankës, dhe bashkëngjitni CSV-në origjinale UTF-8. Mund ta hapni llogarinë edhe nga <strong>Llogaritë</strong> dhe të zgjidhni <strong>Rakordimi bankar</strong>. E njëjta llogari mbetet e përzgjedhur gjatë importimit dhe kur ktheheni pas.",
       "Përdorni kolonat <code>reference,date,description,amount</code>, datat në formatin <code>YYYY-MM-DD</code> dhe shumat me pikë dhjetore. Përdorni shuma pozitive për para që hyjnë dhe shuma negative për para që dalin.",
+      "Për një periudhë pa lëvizje bankare, ngarkoni një skedar CSV vetëm me titujt e kolonave të treguara më sipër. Vendosni një datë përfundimi brenda periudhës së hapur për të cilën nuk ka pasqyrë të ruajtur për këtë llogari. Vendosni gjendjen përfundimtare të pasqyrës së mëparshme ose gjendjen fillestare të llogarisë nëse është pasqyra e parë. Zgjidhni <strong>Shqyrto importin</strong> dhe pastaj <strong>Importo pasqyrën</strong>.",
       "Zgjidhni <strong>Shqyrto importin</strong> dhe kontrolloni rreshtat e pavlefshëm, të dyfishtë ose në konflikt. Korrigjoni gabimet në CSV dhe riprovoni importin. Hapni një rresht të pa përputhur dhe zgjidhni <strong>Lidh transaksionin</strong> për një regjistrim në të njëjtën llogari me të njëjtën shumë me shenjë.",
+      "Nëse një rresht i pasqyrës përmbledh disa regjistrime, si një transfertë dhe tarifën e saj, në atë rresht zgjidhni <strong>Kombino transaksionet</strong>. Zgjidhni dy ose më shumë regjistrime të përshtatshme në të njëjtën llogari dhe monedhë, shumat e të cilave, me shenjën përkatëse, japin saktësisht shumën e rreshtit. Zgjidhni <strong>Lidh transaksionet e zgjedhura</strong> dhe konfirmoni.",
+      "Hapni kërkesën e programit nga lidhja me rreshtin përkatës të pasqyrës. Krahasoni <strong>Para</strong> dhe <strong>Pas</strong> për të kontrolluar datat dhe shumat e regjistrimeve që preken. Për ta konfirmuar kërkesën, zgjidhni <strong>Lidh transaksionet e zgjedhura</strong> brenda saj.",
       "Zgjidhni <strong>Mbyll pasqyrën</strong> kur të gjitha rreshtat dhe transaksionet deri në datën e fundit janë të lidhura dhe gjendjet përputhen. Për të bërë një korrigjim, përdorni <strong>Rihap pasqyrën</strong> te pasqyra e fundit e mbyllur dhe shkruani një arsye. Mund ta shqyrtoni historikun e saj dhe të shkarkoni origjinalin e ruajtur.",
-      "Hapni një rresht të pasqyrës bankare dhe shihni në historikun e përputhjeve transaksionet para dhe pas ndryshimit, ID-në e përdoruesit dhe kohën e ndryshimit."
+      "Hapni një rresht të pasqyrës bankare dhe shihni në historikun e përputhjeve transaksionet para dhe pas ndryshimit, ID-në e përdoruesit dhe kohën e ndryshimit.",
+      "Hapni lidhjen e propozimit nga programi i lidhur. Kontrolloni rreshtat e pasqyrës bankare ose gjendjet, pastaj miratoni ose refuzoni ndryshimin."
     ]
   },
   "financeTemplates": {

@@ -69,11 +69,15 @@
   "financeBank": {
     "title": "Täsmäytä pankkitiliote",
     "steps": [
-      "Avaa <strong>Talous</strong> › <strong>Pankkitäsmäytys</strong> › <strong>Tuo tiliote</strong>. Valitse tili, anna tiliotteen loppupäivä ja pankin loppusaldo sekä liitä alkuperäinen UTF-8 CSV -tiedosto.",
+      "Avaa <strong>Talous</strong> › <strong>Pankkitäsmäytys</strong> › <strong>Tuo tiliote</strong>. Valitse tili, anna tiliotteen loppupäivä ja pankin loppusaldo sekä liitä alkuperäinen UTF-8 CSV -tiedosto. Voit myös avata tilin kohdassa <strong>Tilit</strong> ja valita <strong>Pankkitäsmäytys</strong>. Sama tili pysyy valittuna tuonnin aikana ja kun palaat takaisin.",
       "Käytä sarakkeita <code>reference,date,description,amount</code>, päivämäärät muodossa <code>YYYY-MM-DD</code> ja summat desimaalipisteellä. Käytä positiivisia summia rahan tulolle ja negatiivisia summia rahan lähdölle.",
+      "Jos tilillä ei ollut pankkitapahtumia, lataa CSV-tiedosto, jossa on vain edellä mainitut sarakeotsikot. Anna avoimelle kaudelle kuuluva päättymispäivä, jolle ei ole vielä tallennettu tämän tilin tiliotetta. Anna edellisen tiliotteen loppusaldo tai ensimmäiselle tiliotteelle tilin alkusaldo. Valitse <strong>Tarkista tuonti</strong> ja sitten <strong>Tuo tiliote</strong>.",
       "Valitse <strong>Tarkista tuonti</strong> ja tarkista virheelliset, kaksoiskappaleet ja ristiriitaiset rivit. Korjaa virheet CSV-tiedostossa ja yritä tuontia uudelleen. Avaa yhdistämätön rivi ja valitse <strong>Yhdistä tapahtuma</strong> saman tilin kirjaukselle, jonka etumerkillinen summa on sama.",
+      "Jos yhdellä pankkirivillä on useita kirjauksia, kuten tilisiirto ja sen palvelumaksu, valitse rivillä <strong>Yhdistä useita tapahtumia</strong>. Valitse samalta tililtä ja samassa valuutassa vähintään kaksi sopivaa kirjausta, joiden etumerkillinen summa vastaa täsmälleen rivin summaa. Valitse <strong>Yhdistä valitut tapahtumat</strong> ja vahvista.",
+      "Avaa ohjelman pyyntö tiliotteen riville vievästä linkistä. Vertaa kohtia <strong>Ennen</strong> ja <strong>Jälkeen</strong> ja tarkista muutoksen kohteena olevien kirjausten päivämäärät ja summat. Vahvista pyyntö valitsemalla siinä <strong>Yhdistä valitut tapahtumat</strong>.",
       "Valitse <strong>Sulje tiliote</strong>, kun kaikki rivit ja loppupäivään asti olevat tapahtumat on yhdistetty ja saldot täsmäävät. Korjataksesi virheen käytä viimeksi suljetulle tiliotteelle kohtaa <strong>Avaa tiliote uudelleen</strong> ja anna syy. Voit tarkastella sen historiaa ja ladata säilytetyn alkuperäisen tiedoston.",
-      "Avaa tiliotteen rivi ja tarkista täsmäytyshistoriasta tapahtumat ennen muutosta ja sen jälkeen, käyttäjätunniste sekä muutoksen ajankohta."
+      "Avaa tiliotteen rivi ja tarkista täsmäytyshistoriasta tapahtumat ennen muutosta ja sen jälkeen, käyttäjätunniste sekä muutoksen ajankohta.",
+      "Avaa yhdistetyn ohjelman lähettämä ehdotuslinkki. Tarkista tiliotteen rivit tai saldot ja hyväksy tai hylkää muutos."
     ]
   },
   "financeTemplates": {

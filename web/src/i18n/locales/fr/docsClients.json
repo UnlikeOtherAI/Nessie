@@ -69,11 +69,15 @@
   "financeBank": {
     "title": "Effectuer le rapprochement d’un relevé bancaire",
     "steps": [
-      "Ouvrez <strong>Finances</strong> › <strong>Rapprochement bancaire</strong> › <strong>Importer un relevé</strong>. Choisissez le compte, saisissez la date de fin du relevé et le solde de clôture de la banque, puis joignez le fichier CSV UTF-8 d’origine.",
+      "Ouvrez <strong>Finances</strong> › <strong>Rapprochement bancaire</strong> › <strong>Importer un relevé</strong>. Choisissez le compte, saisissez la date de fin du relevé et le solde de clôture de la banque, puis joignez le fichier CSV UTF-8 d’origine. Vous pouvez aussi ouvrir le compte dans <strong>Comptes</strong>, puis choisir <strong>Rapprochement bancaire</strong>. Le même compte reste sélectionné pendant l’importation et quand vous revenez en arrière.",
       "Utilisez les colonnes <code>reference,date,description,amount</code>, des dates au format <code>YYYY-MM-DD</code> et des montants avec un point décimal. Utilisez des montants positifs pour les encaissements et négatifs pour les décaissements.",
+      "Pour une période sans mouvement bancaire, importez un fichier CSV qui contient uniquement les en-têtes de colonnes indiqués. Indiquez une date de fin dans la période ouverte pour laquelle aucun relevé de ce compte n’est déjà enregistré. Saisissez le solde de clôture du relevé précédent ou le solde d’ouverture du compte s’il s’agit de son premier relevé. Choisissez <strong>Vérifier l’import</strong>, puis <strong>Importer le relevé</strong>.",
       "Choisissez <strong>Vérifier l’import</strong> et contrôlez les lignes invalides, en double ou en conflit. Corrigez les erreurs dans le CSV puis relancez l’import. Ouvrez une ligne non rapprochée et choisissez <strong>Rapprocher l’opération</strong> pour une écriture du même compte avec le même montant et le même signe.",
+      "Si une ligne bancaire regroupe plusieurs écritures, par exemple un virement et ses frais, choisissez <strong>Regrouper des mouvements</strong> sur cette ligne. Sélectionnez au moins deux écritures admissibles du même compte et dans la même devise, dont la somme des montants signés correspond exactement au montant de la ligne. Choisissez <strong>Rapprocher les mouvements sélectionnés</strong> et confirmez.",
+      "Ouvrez la demande du programme depuis le lien vers la ligne du relevé. Comparez <strong>Avant</strong> et <strong>Après</strong> pour vérifier les dates et les montants des écritures concernées. Dans la demande, choisissez <strong>Rapprocher les mouvements sélectionnés</strong> pour la confirmer.",
       "Choisissez <strong>Clôturer le relevé</strong> lorsque toutes les lignes et opérations jusqu’à la date de fin sont rapprochées et que les soldes concordent. Pour apporter une correction, utilisez <strong>Rouvrir le relevé</strong> sur le dernier relevé clôturé et saisissez un motif. Vous pouvez consulter son historique et télécharger l’original conservé.",
-      "Ouvrez une ligne du relevé et consultez l’historique des rapprochements pour voir les transactions avant et après chaque modification, l’ID utilisateur et l’heure du changement."
+      "Ouvrez une ligne du relevé et consultez l’historique des rapprochements pour voir les transactions avant et après chaque modification, l’ID utilisateur et l’heure du changement.",
+      "Ouvrez le lien vers la proposition du programme connecté. Vérifiez les lignes du relevé ou les soldes, puis approuvez ou refusez la modification."
     ]
   },
   "financeTemplates": {

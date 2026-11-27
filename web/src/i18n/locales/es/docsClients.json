@@ -69,11 +69,15 @@
   "financeBank": {
     "title": "Realizar la conciliación bancaria de un extracto",
     "steps": [
-      "Abra <strong>Finanzas</strong> › <strong>Conciliación bancaria</strong> › <strong>Importar extracto</strong>. Elija la cuenta, introduzca la fecha de cierre del extracto y el saldo final del banco, y adjunte el CSV original en UTF-8.",
+      "Abra <strong>Finanzas</strong> › <strong>Conciliación bancaria</strong> › <strong>Importar extracto</strong>. Elija la cuenta, introduzca la fecha de cierre del extracto y el saldo final del banco, y adjunte el CSV original en UTF-8. También puedes abrir la cuenta en <strong>Cuentas</strong> y elegir <strong>Conciliación bancaria</strong>. La misma cuenta sigue seleccionada durante la importación y al volver atrás.",
       "Use las columnas <code>reference,date,description,amount</code>, con fechas en formato <code>YYYY-MM-DD</code> e importes con punto decimal. Use importes positivos para las entradas de dinero y negativos para las salidas.",
+      "Para un período sin actividad bancaria, suba un CSV que solo contenga los encabezados indicados. Indique una fecha de cierre dentro del período abierto para la que todavía no haya un extracto guardado para esa cuenta. Introduzca el saldo final del extracto anterior o el saldo inicial de la cuenta si es su primer extracto. Elija <strong>Revisar importación</strong> y después <strong>Importar extracto</strong>.",
       "Elija <strong>Revisar importación</strong> y compruebe las filas no válidas, duplicadas o en conflicto. Corrija los errores en el CSV y repita la importación. Abra una línea sin conciliar y elija <strong>Conciliar movimiento</strong> para seleccionar un asiento de la misma cuenta con el mismo importe, incluido su signo.",
+      "Si una línea del banco abarca varios asientos, como una transferencia y su comisión, elija <strong>Combinar movimientos</strong> en esa línea. Seleccione dos o más asientos admisibles de la misma cuenta y moneda cuyos importes con signo sumen exactamente el importe de la línea. Elija <strong>Conciliar movimientos seleccionados</strong> y confirme.",
+      "Abra la solicitud del programa desde el enlace a esa línea del extracto. Compare <strong>Antes</strong> y <strong>Después</strong> para comprobar las fechas y los importes de los asientos afectados. En la solicitud, elija <strong>Conciliar movimientos seleccionados</strong> para confirmarla.",
       "Elija <strong>Cerrar extracto</strong> cuando todas las líneas y movimientos hasta la fecha de cierre estén conciliados y los saldos coincidan. Para realizar una corrección, use <strong>Reabrir extracto</strong> sobre el último extracto cerrado e indique un motivo. Puede consultar su historial y descargar el original conservado.",
-      "Abre una línea del extracto y consulta el Historial de conciliación para ver las transacciones antes y después del cambio, el ID de usuario y la hora del cambio."
+      "Abre una línea del extracto y consulta el Historial de conciliación para ver las transacciones antes y después del cambio, el ID de usuario y la hora del cambio.",
+      "Abre el enlace a la propuesta del programa conectado. Revisa las líneas del extracto o los saldos y aprueba o rechaza el cambio."
     ]
   },
   "financeTemplates": {
