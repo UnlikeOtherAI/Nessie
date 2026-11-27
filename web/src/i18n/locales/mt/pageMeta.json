@@ -266,6 +266,11 @@
       "navLabel": "Appoġġ tal-klijenti",
       "title": "Appoġġ tal-klijenti li jwieġeb minn dak li taf",
       "summary": "Kull kanal tal-klijenti f’inbox wieħed. Aġent iwieġeb mid-dokumenti li agħżilt, bil-lingwa tal-klijent, u jgħaddi l-konversazzjoni lil persuna meta ma jkunx ċert."
+    },
+    "teamFinance": {
+      "navLabel": "Finanzi tat-tim",
+      "title": "Żomm il-kotba tat-tim ma’ Nessie Finance",
+      "summary": "Ara kemm għadu jiddovu klijent, sib ir-riċevuta wara spiża u iċċekkja l-kotba kontra l-istqarija bankarja."
     }
   }
 }

@@ -10,6 +10,7 @@ import { PageBody, PageFooter, Section } from '../../../shared/PageBody'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { FinanceDataTable } from '../FinanceDataTable'
 import { BankFeedback } from './BankFeedback'
+import { BankMatchHistory } from './BankMatchHistory'
 import { BankPager } from './BankPager'
 import { useBankMutation } from './useBankMutation'
 
@@ -20,7 +21,7 @@ export function BankLineDetails({ id, tab }: { id: string; tab: BankTab }) {
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
   const [decision, setDecision] = useState<{ id: string | null; title: string; expectedEntryId: string | null }>()
-  const query = useCashPage('reconciliation', 1, '', { lineId: id })
+  const query = useCashPage('reconciliation', 1, '', { lineId: id, lineHistoryPage: '1' })
   const line = query.data?.rows[0]
   const canMatch = Boolean(query.data?.reconcile && line && !line.locked)
   const canUse = () => Boolean(canMatch && query.canUse())
@@ -87,6 +88,9 @@ export function BankLineDetails({ id, tab }: { id: string; tab: BankTab }) {
               retry={candidates.refetch} />}
           </Section> : null}
           {mutation.error && !decision ? <BankFeedback error={mutation.error} retry={query.refetch} /> : null}
+          {line.matchHistory && line.matchHistory.total > 0 ? <BankMatchHistory key={line.id} lineId={line.id}
+            initial={line.matchHistory}
+            openEntry={entryId => { if (query.canUse()) void open('/finance/live/cash/transactions/' + entryId) }} /> : null}
         </>}
     </PageBody>
     {showCandidates && candidates.data ? <PageFooter><BankPager page={page} total={candidates.data.total}

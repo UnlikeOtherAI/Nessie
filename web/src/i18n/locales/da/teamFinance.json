@@ -1,0 +1,28 @@
+{
+  "intro": "En kunde betaler en del af en faktura, og så udsteder du en kreditnota. Hvor meget skylder kunden, før du sender en rykker? Åbn fakturaen i Økonomi for at se betalingen, kreditnotaen og det beløb, der står tilbage.",
+  "rollout": "Økonomi er i begrænset udrulning. Har du adgang, så vælg dit team og åbn Økonomi. Dine rettigheder afgør, hvilke af teamets poster du kan se og ændre.",
+  "example": {
+    "title": "Prøv en eksempelfaktura",
+    "invoice": "Fakturabeløb",
+    "entries": "Medtages i saldoen",
+    "payment": "Modtaget betaling",
+    "credit": "Kreditnota",
+    "balance": "Stadig skyldigt"
+  },
+  "receipts": {
+    "title": "Find kvitteringen bag en udgift",
+    "text": "En kollega har allerede registreret en togbillet. Knyt kvitteringen til udgiften, så bliver den oprindelige fil liggende ved posten. Hvis nogen uploader den samme fil igen, kan de åbne den gemte kopi. Ved en leverandørregning, der betales i rater, åbner du regningen for at se hver betaling og det beløb, der stadig skal betales."
+  },
+  "bank": {
+    "title": "Luk bøgerne mod kontoudskriften",
+    "text": "Importér bankens CSV-fil, og match linjerne med transaktionerne på din kassekonto. Når saldiene stemmer, og alle linjer er behandlet, kan du lukke udskriften. Kommer der senere en rettelse, genåbner du den med en begrundelse. Den tidligere lukning bliver liggende i historikken."
+  },
+  "schedules": {
+    "title": "Bestem, hvornår næste måneds husleje bogføres",
+    "text": "En plan sender huslejen til gennemgang på forfaldsdatoen. En i teamet kontrollerer posten og bekræfter den, før kontosaldoen ændres. Når perioden er klar, gemmer du en dateret rapport til din revisor. Tallene bliver de samme, når du henter den igen."
+  },
+  "start": {
+    "text": "Du kan spørge Nessies assistent, hvordan du udfører en opgave fra en Økonomi-side. <guide>Teamets guide til Økonomi</guide> gennemgår kvitteringer, konti, afstemning og planer.",
+    "cta": "Spørg om adgang til Økonomi"
+  }
+}

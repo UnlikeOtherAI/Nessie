@@ -32,7 +32,8 @@
     "title": "Categorizar e etiquetar transações",
     "steps": [
       "Abra <strong>Finanças</strong> › <strong>Preferências</strong> para adicionar, renomear, arquivar ou restaurar uma categoria ou etiqueta. Os itens arquivados mantêm-se nas transações existentes e deixam de estar disponíveis para novas atribuições. Abra uma categoria ou etiqueta para ver as transações correspondentes.",
-      "Em <strong>Transações</strong>, abra um registo para atribuir categorias e etiquetas. Para o dividir entre categorias, introduza montantes cuja soma seja igual ao montante original com sinal, na moeda da transação. O registo mantém um histórico destas alterações."
+      "Em <strong>Transações</strong>, abra um registo para atribuir categorias e etiquetas. Para o dividir entre categorias, introduza montantes cuja soma seja igual ao montante original com sinal, na moeda da transação. O registo mantém um histórico destas alterações.",
+      "O histórico de categorias e etiquetas mostra o ID do utilizador para cada nova alteração."
     ]
   },
   "financeReceipts": {
@@ -69,7 +70,8 @@
       "Abra <strong>Finanças</strong> › <strong>Reconciliação bancária</strong> › <strong>Importar extrato</strong>. Escolha a conta, introduza a data de fim do extrato e o saldo de fecho do banco, e anexe o CSV original em UTF-8.",
       "Use as colunas <code>reference,date,description,amount</code>, datas em <code>YYYY-MM-DD</code> e valores com ponto decimal. Use valores positivos para entradas de dinheiro e valores negativos para saídas de dinheiro.",
       "Escolha <strong>Rever importação</strong> e verifique as linhas inválidas, duplicadas ou em conflito. Corrija os erros no CSV e repita a importação. Abra uma linha não associada e escolha <strong>Associar transação</strong> para um lançamento na mesma conta, com o mesmo valor com sinal.",
-      "Escolha <strong>Fechar extrato</strong> quando todas as linhas e transações até à data de fim estiverem associadas e os saldos coincidirem. Para fazer uma correção, use <strong>Reabrir extrato</strong> no extrato fechado mais recente e introduza o motivo. Pode consultar o histórico e transferir o original guardado."
+      "Escolha <strong>Fechar extrato</strong> quando todas as linhas e transações até à data de fim estiverem associadas e os saldos coincidirem. Para fazer uma correção, use <strong>Reabrir extrato</strong> no extrato fechado mais recente e introduza o motivo. Pode consultar o histórico e transferir o original guardado.",
+      "Abra uma linha do extrato e consulte o histórico de conciliação para ver as transações antes e depois da alteração, o ID do utilizador e a hora da alteração."
     ]
   },
   "financeTemplates": {

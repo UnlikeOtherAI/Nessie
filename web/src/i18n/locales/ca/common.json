@@ -62,6 +62,9 @@
         "crm": {
           "label": "CRM i canals de clients"
         },
+        "teamFinance": {
+          "label": "Finances de l’equip"
+        },
         "development": {
           "label": "Desenvolupament de programari"
         },
@@ -140,6 +143,7 @@
       "title": "Solucions",
       "sales": "Departament de vendes",
       "crm": "CRM i canals de clients",
+      "teamFinance": "Finances de l’equip",
       "development": "Desenvolupament de programari",
       "projectManagement": "Gestió de projectes",
       "localAi": "Models d’IA propis",

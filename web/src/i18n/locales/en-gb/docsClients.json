@@ -32,7 +32,8 @@
     "title": "Categorise and tag transactions",
     "steps": [
       "Open <strong>Finance</strong> › <strong>Preferences</strong> to add, rename, archive or restore a category or tag. Archived items stay on existing transactions and are unavailable for new assignments. Open a category or tag to see the matching transactions.",
-      "In <strong>Transactions</strong>, open an entry to assign categories and tags. To split it between categories, enter amounts that add up to the original signed amount in the transaction’s currency. The entry keeps a history of these changes."
+      "In <strong>Transactions</strong>, open an entry to assign categories and tags. To split it between categories, enter amounts that add up to the original signed amount in the transaction’s currency. The entry keeps a history of these changes.",
+      "Open the category and tag history to see the user ID for each new change."
     ]
   },
   "financeReceipts": {
@@ -69,7 +70,8 @@
       "Open <strong>Finance</strong> › <strong>Bank reconciliation</strong> › <strong>Import statement</strong>. Choose the account, enter the statement end date and the bank’s closing balance, and attach the original UTF-8 CSV.",
       "Use the columns <code>reference,date,description,amount</code>, dates in <code>YYYY-MM-DD</code>, and amounts with a decimal point. Use positive amounts for money in and negative amounts for money out.",
       "Choose <strong>Review import</strong> and check any invalid, duplicate or conflicting rows. Correct errors in the CSV and retry the import. Open an unmatched line and choose <strong>Match transaction</strong> for an entry in the same account with the same signed amount.",
-      "Choose <strong>Close statement</strong> once all lines and transactions through the end date are matched and the balances agree. To make a correction, use <strong>Reopen statement</strong> on the latest closed statement and enter a reason. You can review its history and download the retained original."
+      "Choose <strong>Close statement</strong> once all lines and transactions through the end date are matched and the balances agree. To make a correction, use <strong>Reopen statement</strong> on the latest closed statement and enter a reason. You can review its history and download the retained original.",
+      "Open a statement line and use <strong>Match history</strong> to review the transactions before and after each change, the user ID and the time of the change."
     ]
   },
   "financeTemplates": {

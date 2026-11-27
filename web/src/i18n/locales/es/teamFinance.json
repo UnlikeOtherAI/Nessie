@@ -1,0 +1,28 @@
+{
+  "intro": "Un cliente paga una parte de una factura y luego usted emite una nota de crédito. Antes de enviar un recordatorio, ¿cuánto queda por cobrar? Abra la factura en Finanzas para ver el pago, la nota de crédito y el saldo pendiente que resulta.",
+  "rollout": "Finanzas está en implantación limitada. Si tiene acceso, seleccione su equipo y abra Finanzas. Sus permisos determinan qué registros de ese equipo puede ver y modificar.",
+  "example": {
+    "title": "Pruebe una factura de ejemplo",
+    "invoice": "Importe de la factura",
+    "entries": "Incluir en el saldo",
+    "payment": "Pago recibido",
+    "credit": "Nota de crédito",
+    "balance": "Pendiente de cobro"
+  },
+  "receipts": {
+    "title": "Encuentre el justificante de un gasto",
+    "text": "Un compañero ya ha registrado un billete de tren. Vincule el justificante a ese gasto y el archivo original queda unido al asiento. Si alguien vuelve a subir el mismo archivo, puede abrir la copia guardada. En una factura de proveedor pagada a plazos, ábrala para ver cada pago y el importe que queda pendiente."
+  },
+  "bank": {
+    "title": "Cierre los libros con el extracto bancario",
+    "text": "Importe el CSV del banco y concilie sus líneas con los movimientos de su cuenta de caja. Cuando los saldos coincidan y todas las líneas estén contabilizadas, puede cerrar el extracto. Si más adelante llega una corrección, reábralo indicando un motivo. El cierre anterior queda en el historial."
+  },
+  "schedules": {
+    "title": "Decida cuándo registrar el alquiler del mes siguiente",
+    "text": "Una programación lleva el alquiler a revisión en su fecha de vencimiento. Alguien del equipo revisa el asiento y lo confirma antes de que cambie el saldo de la cuenta. Cuando el periodo esté listo, guarde un informe con fecha para su contable. Sus cifras no cambian al volver a descargarlo."
+  },
+  "start": {
+    "text": "Puede preguntar al Asistente de Nessie cómo realizar una tarea desde una página de Finanzas. La <guide>guía de Finanzas del equipo</guide> explica los justificantes, las cuentas, la conciliación y las programaciones.",
+    "cta": "Preguntar sobre el acceso a Finanzas"
+  }
+}

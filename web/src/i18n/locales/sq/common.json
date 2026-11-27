@@ -95,6 +95,9 @@
         "industries": {
           "label": "Industritë",
           "summary": "Dhoma arratisjeje, restorante, arkitektë, ndërtues, birrari dhe të tjera."
+        },
+        "teamFinance": {
+          "label": "Financat e ekipit"
         }
       }
     },
@@ -150,7 +153,8 @@
       "support": "Mbështetja e klientëve",
       "sharedDocuments": "Dokumentet e përbashkëta",
       "employees": "Punonjësit digjitalë",
-      "industries": "Industritë"
+      "industries": "Industritë",
+      "teamFinance": "Financat e ekipit"
     },
     "documentation": {
       "title": "Dokumentacioni"

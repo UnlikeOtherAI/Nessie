@@ -12,13 +12,15 @@ const readLabels = async (db: Db, bookId: string) => (await db.financeCashLabel.
   select: { id: true, group: true, kind: true, name: true, archived: true, revision: true },
 })).map(({ kind, ...label }) => FinanceCashLabelSchema.parse(kind ? { ...label, kind } : label))
 
-const savedRevision = (row: { snapshot: Prisma.JsonValue; revision: number; savedAt: Date }) => ({
+const savedRevision = (row: { snapshot: Prisma.JsonValue; revision: number; savedAt: Date; actorId: string | null },
+  attribution: boolean | undefined) => ({
   ...FinanceCashClassificationSnapshotSchema.parse(row.snapshot), revision: row.revision,
   savedAt: row.savedAt.toISOString(),
+  ...(attribution && { actorId: row.actorId }),
 })
 
 export async function readCashClassification(db: PrismaClient, actor: AuthorizedActionContext,
-  selection?: { entryId: string; before?: number }) {
+  selection?: { entryId: string; before?: number; attribution?: boolean }) {
   const resourceType = 'finance_cash'
   const access = await prepareFinanceNativeAccess(db, actor, { resourceType, action: 'view' })
   const { organizationId, teamId } = access
@@ -42,7 +44,7 @@ export async function readCashClassification(db: PrismaClient, actor: Authorized
       if (!selection) return FinanceCashLabelsSchema.parse({
         ...scope, labels: book ? await readLabels(tx, book.id) : [],
       })
-      const { entryId, before } = selection
+      const { entryId, before, attribution } = selection
       if (!book) throw new FinanceCashError('not_found')
       const bookId = book.id
       const entry = await tx.financeCashEntry.findUnique({ where: { bookId_id: { bookId, id: entryId } },
@@ -61,7 +63,8 @@ export async function readCashClassification(db: PrismaClient, actor: Authorized
       const visible = history.slice(0, FINANCE_CASH_CLASSIFICATION_HISTORY_SIZE)
       return FinanceCashClassificationSchema.parse({ ...scope, entryId, labels: await readLabels(tx, bookId),
         money: { currency, amount: cashAmount(currency, entry.amount) }, transfer: Boolean(entry.transferKey),
-        current: current ? savedRevision(current) : null, history: visible.map(savedRevision),
+        current: current ? savedRevision(current, attribution) : null,
+        history: visible.map(row => savedRevision(row, attribution)),
         nextBefore: history.length > visible.length ? visible.at(-1)?.revision : null })
     }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead })
   } finally { await access.recheckDelivery(db) }

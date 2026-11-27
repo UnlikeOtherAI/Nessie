@@ -95,6 +95,9 @@
         "industries": {
           "label": "Djelatnosti",
           "summary": "Escape roomovi, restorani, arhitekti, graditelji, pivovare i ostali."
+        },
+        "teamFinance": {
+          "label": "Financije tima"
         }
       }
     },
@@ -150,7 +153,8 @@
       "support": "Podrška kupcima",
       "sharedDocuments": "Zajednički dokumenti",
       "employees": "Digitalni zaposlenici",
-      "industries": "Djelatnosti"
+      "industries": "Djelatnosti",
+      "teamFinance": "Financije tima"
     },
     "documentation": {
       "title": "Dokumentacija"

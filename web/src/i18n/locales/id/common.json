@@ -95,6 +95,9 @@
         "industries": {
           "label": "Industri",
           "summary": "Ruang escape, restoran, arsitek, kontraktor, pabrik bir, dan lainnya."
+        },
+        "teamFinance": {
+          "label": "Keuangan tim"
         }
       }
     },
@@ -150,7 +153,8 @@
       "support": "Dukungan pelanggan",
       "sharedDocuments": "Dokumen bersama",
       "employees": "Karyawan digital",
-      "industries": "Industri"
+      "industries": "Industri",
+      "teamFinance": "Keuangan tim"
     },
     "documentation": {
       "title": "Dokumentasi"

@@ -1,0 +1,28 @@
+{
+  "intro": "Viðskiptavinur greiðir hluta reiknings og síðan gefið þið út kreditreikning. Hve mikið er enn ógreitt áður en þið sendið áminningu? Opnið reikninginn í Fjármálum til að sjá greiðsluna, kreditreikninginn og eftirstöðvarnar.",
+  "rollout": "Fjármál eru í takmarkaðri innleiðingu. Ef þið hafið aðgang veljið þið teymið og opnið Fjármál. Heimildir ykkar ákvarða hvaða skrár teymisins þið getið séð og breytt.",
+  "example": {
+    "title": "Prófið dæmireikning",
+    "invoice": "Reikningsfjárhæð",
+    "entries": "Tekið með í stöðu",
+    "payment": "Móttekin greiðsla",
+    "credit": "Kreditreikningur",
+    "balance": "Enn ógreitt"
+  },
+  "receipts": {
+    "title": "Finnið kvittunina á bak við kostnað",
+    "text": "Samstarfsmaður hefur þegar skráð lestarmiða. Tengið kvittunina við kostnaðinn og upprunalega skráin geymist með færslunni. Ef einhver hleður sömu skrá aftur upp getur hann opnað vistaða afritið. Fyrir reikning frá birgja sem er greiddur í afborgunum opnið þið reikninginn til að sjá hverja greiðslu og það sem enn er ógreitt."
+  },
+  "bank": {
+    "title": "Stemmið bókhaldið af við bankayfirlit",
+    "text": "Flytjið inn CSV-skrá bankans og parið línurnar við færslurnar á bankareikningnum ykkar. Þegar stöðurnar stemma og allar línur eru bókaðar má loka yfirlitinu. Berist leiðrétting síðar opnið þið það aftur með ástæðu. Fyrri lokunin helst í sögunni."
+  },
+  "schedules": {
+    "title": "Ákveðið hvenær leiga næsta mánaðar er færð",
+    "text": "Áætlun sendir leiguna til yfirferðar á gjalddaga. Einhver í teyminu yfirfer færsluna og staðfestir hana áður en staða reiknings breytist. Þegar tímabilið er tilbúið vistið þið dagsetta skýrslu fyrir bókarann. Tölurnar haldast þær sömu þegar þið sækið hana aftur."
+  },
+  "start": {
+    "text": "Þið getið spurt aðstoðarmann Nessie hvernig á að framkvæma verkefni af hvaða Fjármálasíðu sem er. <guide>leiðbeiningar um Fjármál fyrir teymi</guide> fara yfir kvittanir, reikninga, stemmingu og áætlanir.",
+    "cta": "Spyrjið um aðgang að Fjármálum"
+  }
+}
