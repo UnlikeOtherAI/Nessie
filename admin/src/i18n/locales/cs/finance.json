@@ -25,7 +25,6 @@
     "exportHelp": "Uložte pevnou kopii zůstatků, pohybů, kurzů, údajů o výpisech a odkazů na zdroje za dané období. Pohledávky a dodavatelské faktury jsou součástí exportu, pokud k nim máte přístup. Soubor uvádí vynechané části.",
     "freezeExport": "Uložit pevnou kopii",
     "exportSaved": "Export je uložený. Stáhněte si ho jako CSV nebo JSON.",
-    "exportRetry": "Klíč pro opakování se nepodařilo uložit. Ověřte, že prohlížeč povoluje místní úložiště, a zkuste to znovu.",
     "exportFailed": "Export se nepodařilo uložit nebo stáhnout. Zkuste to znovu.",
     "recentExports": "Nedávné uložené exporty za toto období",
     "csv": "CSV",

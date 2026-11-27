@@ -39,8 +39,8 @@ export function CashTemplates({ recordId }: { recordId?: string }) {
   const pageCount = Math.ceil((data?.total ?? 0) / FINANCE_CASH_PAGE_SIZE)
   const close = () => setEditor(null)
   const update = (next: Record<string, string>) => setParams(next, { replace: true })
+  // The server has confirmed the change; the next page authorises its own read.
   const save = (id: string) => {
-    if (!allowed()) return
     close()
     query.refetch()
     if (editor?.action === 'use') { void open(cashRecordPath('transactions', id)); return }

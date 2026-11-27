@@ -47,6 +47,12 @@ export function cashWorkspaceModel(page: FinanceCashPage, locale: string, t: Cas
     rows: page.rows.map(row => ({ id: row.id, openLabel: row.title, cells: fields.map(key => format(row, key)) })) } }
 }
 
+/** A saved record as a picker names it, with the same dates and amounts its own page shows. */
+export const cashRecordOptionLabel = (row: FinanceCashRow, locale: string) => [row.title,
+  row.date ? cashDateLabel(row.date, locale) : undefined,
+  row.amount && row.currency ? cashMoneyLabel(row.amount, locale, row.currency) : undefined,
+].filter(Boolean).join(' · ')
+
 export function cashAccountModel(row: FinanceCashRow, write: boolean, locale: string, t: CashText, through?: string) {
   const facts: FinanceFactGroup = { id: 'account', title: t('cash.account'), facts: [
     { label: t('cash.status'), value: t('cash.' + cashStatus(row)) },
