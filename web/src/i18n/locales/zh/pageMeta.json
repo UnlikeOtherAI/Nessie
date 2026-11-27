@@ -68,9 +68,9 @@
       "summary": "了解如何使用 Nessie 及其智能体，以及如何设置 Nessie 并连接现有工具。"
     },
     "installation": {
-      "navLabel": "企业托管",
-      "title": "为企业客户托管 Nessie",
-      "summary": "在组织的基础设施上部署 Nessie 平台，供企业使用。如需连接个人或团队计算机，请改为安装 Nessie Computer。"
+      "navLabel": "开始使用",
+      "title": "开始使用 Nessie",
+      "summary": "登录 Nessie Cloud，找到团队，或作为企业客户在组织自己的基础设施上部署 Nessie 平台。"
     },
     "api": {
       "navLabel": "API",
@@ -246,6 +246,11 @@
       "navLabel": "人员",
       "title": "团队中的人员",
       "summary": "查看团队成员，邀请新成员，并管理组织中的所有人。"
+    },
+    "usingNessie": {
+      "title": "使用 Nessie",
+      "summary": "在 Nessie 中查找工作、搜索团队、查看提醒并获得帮助。",
+      "navLabel": "使用 Nessie"
     },
     "yourSettings": {
       "navLabel": "你的设置",
