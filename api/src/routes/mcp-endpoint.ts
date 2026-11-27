@@ -91,7 +91,7 @@ export const registerMcpEndpointRoutes = (
   /** The Clients tools' runtime, built with the Clients routes' own Meta, SMS and stage readers. */
   clients: McpClientsRuntime | null = null,
   /** Only the local Finance companion replaces these, with its synthetic CRM readers. */
-  finance: McpFinanceRuntime = createMcpFinanceRuntime(deps),
+  finance: McpFinanceRuntime = createMcpFinanceRuntime(deps, app.log),
 ): void => {
   const { prisma, isProjectAccessibleToActor } = deps
   const sitePages = createSitePagesRuntime(deps)
