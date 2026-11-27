@@ -19,7 +19,9 @@ import { useBankMutation } from './useBankMutation'
 
 const commandFor = { close: 'statementClose', reopen: 'statementReopen', correct: 'statementCorrect' } as const
 
-export function BankStatementDetails({ id, accountId, proposalId }: { id: string; accountId?: string; proposalId?: string }) {
+export function BankStatementDetails({ id, accountId, proposalId }: {
+  id: string; accountId?: string; proposalId?: string
+}) {
   const { t, i18n } = useTranslation('finance')
   const { t: common } = useTranslation('common')
   const locale = i18n.language
@@ -63,7 +65,8 @@ export function BankStatementDetails({ id, accountId, proposalId }: { id: string
     <PageBody>
       {!query.data ? <BankFeedback error={query.isError ? query.error : undefined} retry={query.refetch} />
         : !statement || !model ? <p role="alert">{t('bank.missing')}</p> : <>
-          <BankStatementProposals statementId={id.toLowerCase()} accountId={accountId} revision={statement.revision} proposalId={proposalId}
+          <BankStatementProposals statementId={id.toLowerCase()} accountId={accountId}
+            revision={statement.revision} proposalId={proposalId}
             canDecide={canUse} onCompleted={query.refetch} />
           <Section title={statement.filename ?? t('bank.pasted')}
             description={t('bank.importedOn', { date: bankInstant(statement.importedOn, locale) })}>

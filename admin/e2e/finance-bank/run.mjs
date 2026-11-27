@@ -24,6 +24,7 @@ try {
     page.setDefaultTimeout(30_000)
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
+    page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
     page.on('response', response => {
       if (new URL(response.url()).hostname === '127.0.0.1' && response.status() >= 500) {
         errors.push(response.status() + ' ' + response.url())
@@ -41,7 +42,11 @@ try {
       if (shots) await page.screenshot({ path: resolve(shots, width + '-' + name + '.png'), fullPage: true })
     }
     try {
-      await page.goto(adminUrl + '/finance/live/cash/accounts/' + ids.account)
+      await page.goto(adminUrl + '/finance')
+      const financeLink = name => page.getByText(name, { exact: true }).filter({ visible: true })
+      await financeLink('Accounts').click({ timeout: 120_000 })
+      await page.getByRole('button', { name: 'Team current account', exact: true }).click({ timeout: 120_000 })
+      await page.waitForURL(url => url.pathname === '/finance/live/cash/accounts/' + ids.account)
       await button('Bank reconciliation').click()
       await page.waitForURL(url => url.pathname === path && url.searchParams.get('account') === ids.account)
       await button('Import statement').click()
@@ -51,8 +56,7 @@ try {
       await page.goBack()
       await page.waitForURL(url => url.pathname === path && url.searchParams.get('account') === ids.account)
       await page.goto(adminUrl + '/finance')
-      const doorway = page.getByText('Bank reconciliation', { exact: true }).filter({ visible: true })
-      await doorway.click({ timeout: 120_000 })
+      await financeLink('Bank reconciliation').click({ timeout: 120_000 })
       await page.waitForURL(url => url.pathname === path)
       await page.getByText('No unmatched lines.', { exact: true }).waitFor()
       await button('Import statement').click()
@@ -106,10 +110,14 @@ try {
       await page.getByRole('button', { name: reviewCandidate, exact: true }).waitFor()
       await button('Combine transactions').click()
       assert.equal(await button('Match selected transactions').isDisabled(), true)
-      await page.getByRole('checkbox', { name: candidate, exact: true }).check()
+      await page.getByRole('checkbox', { name: 'Reserve transfer', exact: true }).check()
+      assert.equal(await button('Match selected transactions').isDisabled(), true)
+      await page.getByRole('checkbox', { name: 'Transfer fee', exact: true }).check()
       await shot('combine')
       await button('Match selected transactions').click()
-      await confirm('Match transaction').click()
+      await confirm('Match selected transactions').click()
+      await page.getByText('Reserve transfer · 1 Nov 2026 · -20.00 GBP', { exact: true }).waitFor()
+      await page.getByText('Transfer fee · 1 Nov 2026 · -2.40 GBP', { exact: true }).waitFor()
       await button('Remove match').click()
       await confirm('Remove match').click()
       await page.getByRole('button', { name: reviewCandidate, exact: true }).waitFor()
