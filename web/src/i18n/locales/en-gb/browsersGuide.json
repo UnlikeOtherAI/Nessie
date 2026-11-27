@@ -82,7 +82,7 @@
     "steps": [
       "On the agent’s sign-in card in chat, choose <strong>Open computer</strong>. The agent’s <strong>Browser</strong> opens and lists the sites that need you to sign in.",
       "Sign in on each site shown. Enter passwords and codes directly on the page.",
-      "Choose <strong>Hand back to Ada</strong>, with the agent’s name on the button. This answers the card so the agent can carry on."
+      "Choose the <strong>Hand back to</strong> button with your agent’s name. This answers the card so the agent can carry on."
     ]
   },
   "signIn": {

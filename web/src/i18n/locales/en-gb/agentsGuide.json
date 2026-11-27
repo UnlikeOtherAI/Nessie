@@ -98,6 +98,8 @@
     "intro": "The Agent Store lets you add a copy of an agent someone has published or prepare one of your own agents for others to add. The copy has its own settings and access in the team that adds it.",
     "install": {
       "title": "Add an agent someone published",
+      "figureAlt": "An Agent Store listing with the Checks tab open and the Add to my team button visible.",
+      "figureCaption": "Open Checks to see when the listing was checked and whether Nessie staff reviewed it.",
       "steps": [
         "Switch to the team that needs the agent. Open <strong>Admin</strong> → <strong>Agents</strong> → <strong>Agent Store</strong> → <strong>Browse</strong>. Search by name or narrow the results with <strong>Who it is for</strong> and <strong>Category</strong>.",
         "Open the listing and read <strong>What's inside</strong> for the exact instructions. Look at <strong>Checks</strong> to see what was checked and whether Nessie staff reviewed it.",

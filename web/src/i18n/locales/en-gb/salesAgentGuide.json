@@ -177,7 +177,7 @@
   "recovery": {
     "title": "When the agent cannot finish",
     "items": [
-      "If the agent cannot open the spreadsheet, check that you selected the right team, shared its folder under <strong>Agents with access</strong>, and enabled <strong>Knowledge base</strong> and <strong>Spreadsheets</strong>. On the agent’s <strong>Access</strong> tab, use <strong>Check access</strong> before trying one row again.",
+      "If the agent cannot open the spreadsheet, check that you selected the right team and shared its folder under <strong>Agents with access</strong>. On the agent’s page, open <strong>Advanced</strong> → <strong>Access</strong> and check that <strong>Knowledge base</strong> and <strong>Spreadsheets</strong> are enabled. Then try one row again.",
       "If <strong>Getting started</strong> says the channel role needs renewing, ask that channel’s manager to renew it. If the agent can read client records but cannot save its findings, check the CRM tools for creating and updating records and the requesting person’s access.",
       "If an email is ready but <strong>Send email</strong> is unavailable, ask someone who can answer on the channel to review it. For a <strong>Read only</strong> email channel, activate sending before trying again.",
       "After a partial run, check the saved CRM records and the Outbox before restarting. Tell the agent which rows are still outstanding and reuse the original request for those rows if it is still available."

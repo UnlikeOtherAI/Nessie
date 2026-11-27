@@ -71,20 +71,16 @@ export const AgentsGuidePage = () => {
       <RichItems items={copy.hire.access.items} />
       <p>{copy.hire.access.note}</p>
 
-      {copy.store && (
-        <>
-          <h2 id="agent-store">{copy.store.title}</h2>
-          <p>{copy.store.intro}</p>
+      <h2 id="agent-store">{copy.store.title}</h2>
+      <p>{copy.store.intro}</p>
 
-          <h3 id="install-agent">{copy.store.install.title}</h3>
-          <RichSteps items={copy.store.install.steps} />
-          <p><Rich text={copy.store.install.after} /></p>
+      <h3 id="install-agent">{copy.store.install.title}</h3>
+      <RichSteps items={copy.store.install.steps} />
+      <p><Rich text={copy.store.install.after} /></p>
 
-          <h3 id="publish-agent">{copy.store.publish.title}</h3>
-          <RichSteps items={copy.store.publish.steps} />
-          <p><Rich text={copy.store.publish.after} /></p>
-        </>
-      )}
+      <h3 id="publish-agent">{copy.store.publish.title}</h3>
+      <RichSteps items={copy.store.publish.steps} />
+      <p><Rich text={copy.store.publish.after} /></p>
 
       <h2 id="agent-page">{copy.page.title}</h2>
       <p>{copy.page.intro}</p>
@@ -159,12 +155,8 @@ export const AgentsGuidePage = () => {
       <DocFigure alt={copy.sharing.figureAlt} caption={copy.sharing.figureCaption} {...agentMedia.settings} />
       <p><Rich tags={tags} text={copy.sharing.store} /></p>
 
-      {copy.supervision && (
-        <>
-          <h3 id="supervised-agent-access">{copy.supervision.title}</h3>
-          <RichItems items={copy.supervision.items} tags={tags} />
-        </>
-      )}
+      <h3 id="supervised-agent-access">{copy.supervision.title}</h3>
+      <RichItems items={copy.supervision.items} tags={tags} />
 
       <h2 id="memories">{copy.memories.title}</h2>
       <p><Rich text={copy.memories.intro} /></p>

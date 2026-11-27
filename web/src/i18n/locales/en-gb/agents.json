@@ -18,7 +18,7 @@
   },
   "access": {
     "title": "Only the access you give it",
-    "text": "An agent reaches nothing by default beyond Nessie’s own tools. You switch on the apps it may use, whether it may use the team’s browser, the computers it may work on and whether it has an email address. Each switch saves as you press it, and <strong>Check access</strong> explains in plain words what it can reach and why.",
+    "text": "An agent reaches nothing by default beyond Nessie’s own tools. You switch on the apps it may use, whether it may use the team’s browser, the computers it may work on and whether it has an email address. Each switch saves as you press it. UnlikeOtherAI system administrators can use <strong>Check access</strong> to find out what the agent can reach and why.",
     "figureAlt": "An agent’s Access, opened from its Advanced tab, with a switch for each tool and app",
     "link": "See <guide>choose what it may use</guide> and <browsers>agents with browsers</browsers>."
   },
