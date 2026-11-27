@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { APPROVAL_ACTIONS } from './approval-records.js'
 import { FinanceMoneySchema, FinanceNonnegativeAmountSchema, FinancePercentageSchema, FinanceQuantitySchema,
   FinanceUnitPriceSchema } from './finance-money.js'
 import { FinanceNativeRuleDateSchema as date } from './finance-native-rules.js'
@@ -38,11 +39,27 @@ const lineEvidence = z.object({
 export const FinanceCashReceiptLineEvidenceSchema = lineEvidence
 export const FinanceCashDuplicateReceiptSchema = z.object({ organizationId: id, teamId: id, receiptId: id }).strict()
 
+export const FinanceCashPostReceiptSchema = z.object({ action: z.literal('postReceipt'), receiptId: id,
+  expectedRevision: revision, accountId: id, date }).strict()
+
+export const FinanceCashReceiptPostingReviewSchema = z.object({ receiptId: id, revision, label,
+  money: FinanceMoneySchema, originalSha256: z.string().regex(/^[0-9a-f]{64}$/), accountId: id,
+  accountName: label, date }).strict()
+
+export const FinanceCashReceiptProposalSchema = z.object({ id, key: id, organizationId: id, teamId: id, approverId: id,
+  operation: z.literal(APPROVAL_ACTIONS.financeCashPostReceipt),
+  status: z.enum(['pending', 'completed', 'declined', 'cancelled', 'expired']),
+  expiresAt: z.string().datetime(), review: FinanceCashReceiptPostingReviewSchema,
+  intentHash: z.string().regex(/^[0-9a-f]{64}$/),
+  receipt: z.object({ key: id, resultId: id, entryId: id }).strict().nullable(),
+}).strict()
+export type FinanceCashReceiptProposal = z.infer<typeof FinanceCashReceiptProposalSchema>
+
 export const cashReceiptCommands = [
   details.extend({ action: z.literal('receipt'), filename: label, mime: FinanceReceiptMimeSchema,
     original: z.string().min(4).max(4 * Math.ceil(FINANCE_RECEIPT_MAX_BYTES / 3)) }).strict(),
   details.extend({ action: z.literal('editReceipt'), receiptId: id, expectedRevision: revision }).strict(),
-  z.object({ action: z.literal('postReceipt'), receiptId: id, expectedRevision: revision, accountId: id, date }).strict(),
+  FinanceCashPostReceiptSchema,
   z.object({ action: z.literal('setReceiptLines'), receiptId: id, expectedRevision: revision, lines: linesInput }).strict(),
   z.object({ action: z.literal('matchReceipt'), receiptId: id, expectedRevision: revision, entryId: id }).strict(),
   z.object({ action: z.literal('detachReceipt'), receiptId: id, expectedRevision: revision, entryId: id,
