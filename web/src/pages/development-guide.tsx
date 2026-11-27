@@ -5,17 +5,9 @@ import { linkTags } from '../i18n/link-tags'
 import { Rich } from '../i18n/rich'
 import { DocFigure } from './doc-media'
 
-// The development guide: the CTO agent, ticket workflows that reach a
-// computer, the Dev section and its request cards, existing Claude Code and
-// Codex sessions, sharing and pausing. Every label is the admin's own
-// (admin/src/i18n/locales/en-GB/{dev,computerPage,computersHome,projects}.json)
-// or Nessie Computer's (executor/docs/wiki). Each claim is checked against
-// docs/standards/{dev-section,ticket-work,executor-sharing}.md (New session: dev-section.md → Starting a session),
-// docs/executor-protocol/owner-pause.md and
-// docs/plans/2026-09-26-existing-coding-sessions/overview.md.
-
 const tags = linkTags({
   article: '/development',
+  boardSources: '/docs/board-sources',
   computers: '/docs/executors',
   setup: '/docs/executor-setup',
 })
@@ -44,7 +36,7 @@ const Table = ({ headers, rows }: { headers: readonly string[]; rows: readonly (
 
 export const DevelopmentGuidePage = () => {
   const copy = useCopy('developmentGuide')
-  const { answer, figures, pause, words } = copy
+  const { answer, figures, pause, repositories, words } = copy
   return (
     <>
       <h2 id="what-it-is-for">{copy.purpose.title}</h2>
@@ -55,6 +47,14 @@ export const DevelopmentGuidePage = () => {
 
       <h2 id="before-you-start">{copy.before.title}</h2>
       <Items items={copy.before.items} />
+
+      {repositories && (
+        <>
+          <h2 id="repositories">{repositories.title}</h2>
+          <Para text={repositories.checkout} />
+          <Para text={repositories.issues} />
+        </>
+      )}
 
       <h2 id="cto-agent">{copy.cto.title}</h2>
       <p>{copy.cto.intro}</p>
@@ -124,7 +124,7 @@ export const DevelopmentGuidePage = () => {
         width={1280}
       />
       <Para text={copy.sharing.who} />
-      <p>{copy.sharing.drive}</p>
+      <Para text={copy.sharing.drive} />
 
       <h2 id="pausing">{pause.title}</h2>
       <Table
