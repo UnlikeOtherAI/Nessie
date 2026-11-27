@@ -2,8 +2,8 @@
   "address": {
     "heading": "Adresa",
     "intro": "Každá aplikácia AI sa pripája k Nessie na jednej adrese:",
-    "summary": "Viac nič nepotrebujú. Prihlásenie, registrácia aplikácie a výber toho, čo smie robiť, sa všetko odohráva v Nessie, na obrazovke, ktorá pomenuje aplikáciu a kam vás pošle späť. Nikdy nekopírujete kľúč ani token.",
-    "apiAddress": "<code>{{apiEndpoint}}</code> je ten istý server na svojej adrese API, tej, ktorú Nessie zobrazuje v Nastavenia › Zabezpečenie; funguje ktorákoľvek. Prevádzkujete Nessie sami? Použite svoju adresu API s <code>/mcp</code> na konci."
+    "summary": "Pri AI aplikácii, ktorá podporuje vzdialené MCP s OAuth, skopírujte túto adresu. Nessie otvorí prihlasovaciu a schvaľovaciu obrazovku, ktorá zobrazí aplikáciu a miesto vášho návratu.",
+    "apiAddress": "Použiť môžete aj <code>{{apiEndpoint}}</code>. Pri podnikovom nasadení skopírujte adresu servera v časti <strong>Vaše nastavenia › Zabezpečenie › Nessie MCP</strong>."
   },
   "chatgpt": {
     "steps": [
@@ -11,17 +11,17 @@
       "Pomenujte ho <strong>Nessie</strong> a v časti <strong>Pripojenie</strong> zadajte <code>{{endpoint}}</code>.",
       "Pri overení vyberte OAuth. ChatGPT sa registruje u Nessie sám; nemusíte nič ďalšie vypĺňať.",
       "Potvrďte upozornenie o vlastných serveroch a potom <strong>Vytvoriť ako plugin</strong>.",
-      "ChatGPT otvorí Nessie. Ak sa to od vás vyžaduje, prihláste sa, vyberte, čo smie robiť, a stlačte <strong>Povoliť</strong>."
+      "Nainštalujte Nessie z doplnkov a v konverzácii ju vyberte zadaním <code>@</code>. Keď ChatGPT otvorí Nessie, ak sa zobrazí výzva, prihláste sa, skontrolujte, čo môže robiť, a vyberte <strong>Povoliť</strong>."
     ],
     "plans": "Či môžete pridať vlastný server, závisí od vášho plánu ChatGPT a v firemnom pracovnom priestore od toho, čo povolia jeho správcovia. OpenAI tieto ovládacie prvky občas presúva; ak vaše vyzerajú inak, postupujte podľa <openai>aktuálnych krokov OpenAI</openai> s adresou vyššie."
   },
   "claude": {
-    "intro": "V claude.ai, v aplikácii pre počítač alebo v mobilnej aplikácii:",
+    "intro": "V Claude na webe alebo v Claude Desktop:",
     "steps": [
-      "Prejdite na <strong>Prispôsobiť › Konektory</strong> a vyberte <strong>Pridať vlastný konektor</strong>.",
-      "Ako adresu servera zadajte <code>{{endpoint}}</code>. Pole OAuth ID klienta a tajomstvo nechajte prázdne.",
-      "Ak sa Claude opýta, ako sa má identifikovať, vyberte <strong>Registrovať automaticky</strong>.",
-      "Vyberte <strong>Pripojiť</strong>. Claude otvorí Nessie, kde vyberiete, čo smie robiť, a stlačíte <strong>Povoliť</strong>."
+      "V časti <strong>Prispôsobiť › Konektory</strong> vyberte <strong>Pridať</strong> a zvoľte možnosť vlastného webového konektora.",
+      "Konektor pomenujte <strong>Nessie</strong>, ako jeho URL zadajte <code>{{endpoint}}</code> a vyberte <strong>Pokračovať</strong>.",
+      "Skontrolujte zistené nastavenia. Vyberte <strong>Prihlásiť sa teraz</strong> a pri klientovi OAuth zvoľte <strong>Registrovať automaticky</strong>.",
+      "Dokončite pridávanie konektora. Keď Claude otvorí Nessie, skontrolujte prístup a vyberte <strong>Povoliť</strong>."
     ],
     "teamPlans": "V pláne Team alebo Enterprise vlastník pridá konektor raz, v <strong>Nastavenia organizácie › Konektory</strong>, a každá osoba sa potom pripojí vlastným účtom Nessie. Príručka Anthropic: <anthropic>Pridanie konektora, ktorý nie je v adresári</anthropic>."
   },
@@ -34,10 +34,10 @@
   },
   "decide": {
     "heading": "Čo rozhodujete pri pripájaní",
-    "intro": "Aplikácia pracuje v Nessie ako vy a dosiahne iba to, čo môžete dosiahnuť vy. Na obrazovke schválenia vyberiete:",
+    "intro": "Na obrazovke <strong>Pripojiť program</strong> skontrolujte účet, tím a návratovú adresu. Pokračujte iba vtedy, ak ste pripojenie v danej aplikácii práve začali.",
     "items": [
       "<strong>Čo smie robiť.</strong> Čítať a meniť nástenky, čítať dokumenty a zapisovať ich ako koncepty, čítať Clients, pracovať v Clients, písať zákazníkom, prevádzkovať webovú stránku vášho tímu, čítať vašich agentov a vytvárať a meniť agentov. Písanie zákazníkom, prevádzkovanie webovej stránky a vytváranie a úprava agentov sú vypnuté, kým ich nezapnete. Zverejnenie dokumentu nikdy nie je oprávnenie: aplikácia iba môže požiadať a každé zverejnenie schvaľujete vy.",
-      "<strong>Ktoré tímy.</strong> Tím, v ktorom ste, a ľubovoľné ďalšie tímy vašej organizácie, ktoré označíte. Aplikácia pracuje v jednom tíme naraz a nikdy nič medzi nimi nepresúva."
+      "<strong>Ktoré tímy.</strong> Pri pripojeniach, ktoré ponúkajú výber, začnite svojím aktuálnym tímom alebo vyberte <strong>Všetky moje tímy</strong>. Zahŕňa to aj tímy, ku ktorým sa pridáte neskôr. Aplikácia pracuje vždy v jednom tíme a platia pravidlá daného tímu."
     ],
     "lifetime": "Pripojenie trvá, kým ho zrušíte, alebo kým aplikácia pripojenie 90 dní nepoužíva. Každé použitie aplikáciou začne 90 dní odznova."
   },
@@ -46,7 +46,7 @@
     "items": [
       "<strong>Tikety:</strong> nájsť projekty a nástenky, vytvárať, upravovať a presúvať tikety, komentovať, prikladať súbory a spravovať štítky, typy tiketov a kontrolné zoznamy.",
       "<strong>Dokumenty:</strong> čítať vaše znalostné priestory, pripravovať a upravovať dokumenty a spreadsheety a požiadať vás o zverejnenie jedného z nich.",
-      "<strong>Clients:</strong> všetko, čo sa dá robiť v Clients: zákaznícku schránku pre e-mail, SMS, Facebook, Instagram a webový chat, Outbox, kontakty a zákaznícke záznamy, outreach, newslettery, formuláre, kanály, telefónne čísla a firemný podpis e-mailu. Niektoré kroky zostávajú vždy na vás: prihlásenie na stránke poskytovateľa, zadanie hesla, platba, verejné zdieľanie dokumentu a odpoveď na schvaľovaciu kartu."
+      "<strong>Klienti:</strong> čítať povolené konverzácie so zákazníkmi a kontakty, spravovať konverzácie a zoznamy a pripravovať bulletiny alebo oslovenia. Odpovede zákazníkov a odosielanie oslovení vyžadujú <strong>Spravovať správy zákazníkov</strong>. Odosielanie bulletinov zostáva na osobe."
     ],
     "phoneVerification": "Ak chcete overiť telefónne číslo, otvorte odkaz z aplikácie a v Nessie zadajte kód z SMS.",
     "start": "Začnite konverzáciu niečím ako „vypíš moje projekty v Nessie“."
@@ -56,7 +56,7 @@
     "intro": "Aplikácia môže vyhľadávať a čítať poštové schránky, ktoré ste pripojili k Nessie, a odpovedať na otázky ako „Ktorá z mojich schránok dostala upravenú ponuku?“. Otvorte <strong>Clients › Poštové schránky</strong> a zvoľte <strong>Set up in Your settings › Security › Nessie MCP</strong>. Aplikácia nečíta žiadnu poštu, kým jej to nepovolíte:",
     "items": [
       "<strong>Každú schránku označujete sami.</strong> Na obrazovke schválenia označte <strong>Čítať vybrané schránky</strong> a potom každú schránku, ktorú aplikácia smie čítať. Pri každej vidíte adresu a či je vaša, alebo zdieľaná s tímom. Na začiatku nie je označená žiadna a každý ďalší tím má vlastnú voľbu.",
-      "<strong>Neskôr sa nič nepridá.</strong> Schránka, ktorú pripojíte potom, sa nikdy nezahrnie. Ak chcete zoznam zmeniť, odvolajte aplikáciu v <strong>Nastavenia › Zabezpečenie › Nessie MCP</strong> a pripojte ju znova.",
+      "<strong>Zmeniť zoznam schránok.</strong> Otvorte <strong>Vaše nastavenia › Zabezpečenie › Nessie MCP</strong>, zrušte program a znova ho pripojte s novým výberom. Novo pripojené schránky zostanú nezaškrtnuté.",
       "<strong>Len číta.</strong> Aplikácia môže vybrané schránky prehľadávať bez toho, aby sa vás zakaždým pýtala. Nemôže posielať ani mazať poštu, ani ju označovať ako prečítanú.",
       "<strong>E-mailové kanály v Clients sú osobitne.</strong> Konverzácie kanála aplikácia číta s oprávnením <strong>Čítať Clients</strong>, a len to, čo Clients prijal."
     ],
@@ -64,7 +64,7 @@
   },
   "manage": {
     "heading": "Pozrite si a odpojte to, čo ste pripojili",
-    "body": "Každá pripojená aplikácia je uvedená v Nessie pod <strong>Nastavenia › Zabezpečenie › Nessie MCP</strong> spolu s tým, čo smie robiť, ktoré tímy dosahuje a kedy sa naposledy použila. Odvolať ju ukončí okamžite. Vlastník organizácie vidí každé pripojenie v organizácii a môže pripájanie úplne vypnúť v <strong>Admin › Zabezpečenie › Nessie MCP</strong>. Prístupové kľúče nájdete na prvej karte v časti Zabezpečenie."
+    "body": "Otvorte <strong>Vaše nastavenia › Zabezpečenie › Nessie MCP</strong> a vyberte program, aby ste skontrolovali jeho povolenia a tímy. Výberom možnosti <strong>Odvolať</strong> ukončíte jeho prístup. Vlastníci a správcovia organizácie môžu spravovať pripojenia organizácie v časti <strong>Správa › Zabezpečenie › Nessie MCP</strong>."
   },
   "trouble": {
     "heading": "Ak sa niečo pokazí",
@@ -76,6 +76,12 @@
       "Ak prihlásenie po schválení zlyhá, spustite pripojenie znova z rovnakej aplikácie. Pri Claude Code dokončite prihlásenie na počítači, na ktorom Claude Code beží."
     ]
   },
+  "externalServices": {
+    "title": "Pripojte službu pre agentov v Nessie",
+    "text": [
+      "Ak chcete agentom v Nessie umožniť používať externú službu, otvorte <strong>Aplikácie</strong>. Pri pripojení účtu alebo pridaní vzdialeného servera MCP postupujte podľa <mcp>krokov pripojenia služby</mcp>."
+    ]
+  },
   "discover": {
     "heading": "Pre agentov a nástroje, ktoré objavujú servery",
     "intro": "Nessie zverejňuje štandardné dokumenty, ktoré agent hľadá:",
@@ -83,5 +89,16 @@
     "oauth": "<code>{{protectedResource}}</code> a <code>{{authorizationServer}}</code> — ako sa prihlásiť (RFC 9728 a RFC 8414). Neoverené volanie koncového bodu MCP ukazuje na prvý z nich.",
     "registry": "<code>{{registryName}}</code> v oficiálnom registri MCP.",
     "llms": "<code>{{llms}}</code> — táto stránka a zvyšok dokumentácie na prečítanie jazykovým modelom."
+  },
+  "teamAccess": {
+    "title": "Pridajte tím k pripojenému programu",
+    "steps": [
+      "Prepnite na tím, ktorý chcete pridať.",
+      "Otvorte <strong>Vaše nastavenia › Zabezpečenie › Nessie MCP</strong>, otvorte program a pri danom tíme vyberte tlačidlo <strong>Pridať</strong>.",
+      "Ak program dokáže čítať poštu, vyberte schránky pre tento tím a zvoľte <strong>Pridať tím s týmito schránkami</strong> alebo <strong>Pridať tím bez pošty</strong>."
+    ],
+    "after": [
+      "Ak chcete zahrnúť každý tím, ktorý môžete používať, otvorte program v tíme, v ktorom ste ho pripojili, a ak je to dostupné, vyberte <strong>Povoliť všetky tímy</strong>."
+    ]
   }
 }

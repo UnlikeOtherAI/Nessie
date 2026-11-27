@@ -68,9 +68,9 @@
       "summary": "Ako pracovať s Nessie a jej agentmi, nastaviť ich a prepojiť s nástrojmi, ktoré už používate."
     },
     "installation": {
-      "navLabel": "Podnikové hostovanie",
-      "title": "Hostovanie Nessie pre podnikových zákazníkov",
-      "summary": "Nasaďte platformu Nessie na infraštruktúre svojej organizácie pre podnikové použitie. Na pripojenie osobného alebo tímového počítača si namiesto toho nainštalujte Nessie Computer."
+      "navLabel": "Začíname",
+      "title": "Začíname s Nessie",
+      "summary": "Prihláste sa do Nessie Cloud, nájdite tím alebo ako podnikový zákazník nasaďte platformu Nessie na infraštruktúre svojej organizácie."
     },
     "api": {
       "navLabel": "API",
@@ -187,6 +187,11 @@
       "title": "Spreadsheety",
       "summary": "Vytvárajte, importujte, upravujte a exportujte spreadsheety, na ktorých ľudia a agenti pracujú súčasne."
     },
+    "tablesGuide": {
+      "navLabel": "Tabuľky",
+      "title": "Tabuľky",
+      "summary": "Držte zoznamy svojho tímu v tabuľkách: importujte ich, filtrujte a počítajte, pýtajte sa vlastnými slovami a nechajte agentov, aby ich udržiavali aktuálne."
+    },
     "folderSync": {
       "navLabel": "Synchronizácia dokumentov s počítačom",
       "title": "Synchronizácia dokumentov s počítačom",
@@ -227,11 +232,6 @@
       "title": "Stiahnuť Nessie",
       "summary": "Aplikácia Nessie pre Mac a Windows a Nessie Computer, ktorý vašim agentom umožní pracovať na počítači podľa vášho výberu."
     },
-    "tablesGuide": {
-      "navLabel": "Tabuľky",
-      "title": "Tabuľky",
-      "summary": "Držte zoznamy svojho tímu v tabuľkách: importujte ich, filtrujte a počítajte, pýtajte sa vlastnými slovami a nechajte agentov, aby ich udržiavali aktuálne."
-    },
     "dictation": {
       "title": "Bezplatné diktovanie v angličtine",
       "summary": "Nadiktujte návrh, skontrolujte text a odošlite ho, keď budete pripravení. Bez poplatkov za minútu.",
@@ -246,6 +246,11 @@
       "navLabel": "Ľudia",
       "title": "Ľudia vo vašom tíme",
       "summary": "Pozrite si, kto je vo vašom tíme, pozvite nového človeka a spravujte všetkých v organizácii."
+    },
+    "usingNessie": {
+      "title": "Používanie Nessie",
+      "summary": "Nájdite svoju prácu, prehľadajte tím, prečítajte si upozornenia a získajte pomoc v Nessie.",
+      "navLabel": "Používanie Nessie"
     },
     "yourSettings": {
       "navLabel": "Vaše nastavenia",

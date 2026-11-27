@@ -1,7 +1,7 @@
 {
   "needs": {
-    "heading": "Čo potrebujete pred začiatkom",
-    "intro": "Tento návod je určený podnikovým zákazníkom, ktorí nasadzujú platformu Nessie na infraštruktúre svojej organizácie. Ak chcete agentom umožniť pracovať na vlastnom počítači, <computers>nainštalujte Nessie Computer</computers> a pripojte ho k svojmu tímu. Podnikové nasadenie vyžaduje nasledujúce služby. Ak chcete nasadenie nastaviť s našou podporou, napíšte na <email/>.",
+    "heading": "Hostujte platformu na podnikovej infraštruktúre",
+    "intro": "Podnikoví zákazníci môžu nasadiť platformu Nessie na infraštruktúre svojej organizácie. Ak potrebujete pomoc s nasadením, napíšte na <email/>. Ak chcete agentom umožniť pracovať na vlastnom počítači, <computers>nainštalujte Nessie Computer</computers> a pripojte ju k tímu.",
     "items": [
       "<strong>PostgreSQL s <code>pgvector</code>.</strong> Je povinný a nedá sa nahradiť — migrácie spúšťajú <code>CREATE EXTENSION vector</code> a vytvárajú stĺpce <code>vector(1024)</code>. V produkcii beží <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 a pnpm.</strong> Každý Dockerfile v <code>infrastructure/docker/</code> vychádza z <code>node:22-slim</code> a repozitár určuje verziu správcu balíkov v koreňovom <code>package.json</code> (<code>pnpm@10.22.0</code>).",
@@ -94,12 +94,13 @@
   "signIn": {
     "mobileLaunch": "Keď otvoríte Nessie na telefóne alebo tablete, počas spúšťania aplikácie sa zobrazí ilustrácia so stuhami.",
     "heading": "Prihlásenie",
-    "intro": "Nessie overuje ľudí cez UnlikeOtherAI, ktoré spravuje aj štruktúru organizácií a tímov. Prihlasovacia stránka administrácie zobrazuje jediné tlačidlo „Login / Register“. Ak vás Nessie po otvorení v telefóne vyzve na prihlásenie, použite svoj existujúci účet.",
+    "intro": "Na telefóne alebo tablete použite rovnaký účet UnlikeOtherAI, aký používate s Nessie Cloud v prehliadači.",
     "flow": "Integrácia používa postup s konfiguračným JWT, nie štandardné OIDC: API poskytuje podpísaný konfiguračný dokument RS256 na <code>GET /api/auth/sso/config</code> a príslušný JWKS na <code>GET /.well-known/jwks.json</code>, oboje na hostiteľovi API. Jednorazové nastavenie: vytvorte pár kľúčov RSA-2048 a nastavte <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> a <code>UOA_CONTACT_EMAIL</code>; raz kliknite na tlačidlo, čím vznikne žiadosť o integráciu; po jej schválení príde na kontaktnú adresu jednorazový odkaz s klientskym tajomstvom; nastavte <code>UOA_CLIENT_SECRET</code> a reštartujte API. Hodnota <code>kid</code> musí byť pre každú doménu jedinečná.",
     "iphoneDuo": "Na iPhone Duo telefón roztvorte a otočte, aby ste mohli používať Nessie na výšku alebo na šírku. Vonkajší displej zostáva na výšku. Na oboch displejoch nájdete všetky dostupné sekcie v bočnom paneli.",
     "switchHeading": "Prepínanie tímov",
     "switchSteps": "V Nessie vyberte ikonu tímu a potom zvoľte tím zo zoznamu. Pri prepnutí tímu Nessie použije vaše aktuálne prihlásenie. Ak tím vyžaduje nové prihlásenie, Nessie otvorí prihlasovaciu stránku. Aktuálny tím je označený začiarknutím.",
-    "switchRecovery": "Pred prihlásením alebo opakovaním pokusu počkajte, kým zmizne ukazovateľ priebehu. Ak sa zobrazí chyba pripojenia, chvíľu počkajte a skúste tím otvoriť znova. Znova sa prihláste, iba keď vás na to Nessie vyzve. Ak tím nie je dostupný, požiadajte správcu organizácie o kontrolu vášho prístupu."
+    "switchRecovery": "Pred prihlásením alebo opakovaním pokusu počkajte, kým zmizne ukazovateľ priebehu. Ak sa zobrazí chyba pripojenia, chvíľu počkajte a skúste tím otvoriť znova. Znova sa prihláste, iba keď vás na to Nessie vyzve. Ak tím nie je dostupný, požiadajte správcu organizácie o kontrolu vášho prístupu.",
+    "enterpriseHeading": "Nakonfigurujte jednotné prihlásenie UnlikeOtherAI"
   },
   "domain": {
     "heading": "Doména a TLS",
@@ -136,5 +137,25 @@
     "cloud": "Pre spravovaný cloud obsahuje repozitár konfiguráciu Terraform v <code>infrastructure/terraform/</code> pre Google Cloud: API ako službu Cloud Run s aspoň jednou inštanciou — drží trvalého klienta Postgres <code>LISTEN</code> a vykonáva údržbu, takže zníženie na nulu zastaví doručovanie v reálnom čase — worker ako Cloud Run worker pool, pretože nepočúva na porte a služba by nikdy nebola pripravená, migračnú úlohu podmieňujúcu každé nasadenie, Cloud SQL pre PostgreSQL 17 a bucket GCS dostupný cez úložisko kompatibilné s S3.",
     "unwalked": "<strong>Tento postup je napísaný, ale nebol vyskúšaný.</strong> Repozitár aj táto stránka to uvádzajú otvorene: neexistuje preň projekt Google Cloud, nič z konfigurácie nebolo naplánované ani použité v skutočnom projekte, viacdielne nahrávanie do GCS nebolo overené na skutočnom buckete, typ zdroja worker pool nie je overený a počet dôveryhodných proxy je zástupná hodnota, ktorú treba zmerať. Administrácia a verejný web tu vôbec nie sú modelované. Berte to ako východisko na vlastné overenie, nie ako podporované nasadenie.",
     "dataPage": "Kde sa nachádzajú dáta nasadenia, čo softvér uchováva a čo zámerne nie, opisuje samostatná stránka: <eu>Vyrobené v EÚ a kde sú vaše dáta</eu>."
+  },
+  "hosted": {
+    "title": "Začnite s Nessie Cloud",
+    "text": [
+      "Nessie Cloud používajte v prehliadači. Ak vás niekto pozval do existujúceho tímu, začnite jeho pozvánkou."
+    ],
+    "steps": [
+      "Na webovej stránke Nessie vyberte <signIn><strong>Prihlásiť sa</strong></signIn> alebo otvorte pozvánku.",
+      "Prihláste sa cez UnlikeOtherAI. Ak ste dostali pozvánku, použite účet, ktorý sa zhoduje s pozvánkou.",
+      "Otvorte tím, v ktorom chcete pracovať. Pomocou ikony tímu skontrolujte, ktorý tím je vybraný."
+    ],
+    "after": [
+      "Ak chcete v Nessie založiť samostatnú organizáciu, otvorte ponuku tímu a vyberte <strong>Pridať tím alebo rodinu</strong>. Vyberte <strong>Nová organizácia</strong>, vyplňte údaje a vyberte <strong>Vytvoriť organizáciu</strong>. <people>Príručka pre ľudí</people> vysvetľuje, ako pozvať spoluhráčov."
+    ]
+  },
+  "hostedRecovery": {
+    "title": "Nájdite tím, do ktorého vás pozvali",
+    "text": [
+      "Ak tím po prihlásení nevidíte, skontrolujte, či ste použili pozvaný účet, a znova otvorte pôvodnú pozvánku. Ak sa stále nemôžete dostať dnu, požiadajte osobu, ktorá vás pozvala, aby skontrolovala adresu a váš prístup k tímu."
+    ]
   }
 }

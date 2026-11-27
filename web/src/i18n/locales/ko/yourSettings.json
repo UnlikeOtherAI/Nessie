@@ -1,5 +1,5 @@
 {
-  "intro": "내 설정에는 나만의 것이 담겨 있습니다. 표시 방식, 팀이 내 캘린더에서 보는 내용, 연결한 계정, 저장한 키입니다. 다른 누구도 나를 대신해 바꿀 수 없습니다.",
+  "intro": "프로필을 변경하고 앱을 정리하며 Nessie가 알림을 보내는 방법을 선택하려면 내 설정을 여세요.",
   "sections": {
     "where": {
       "title": "찾는 곳",
@@ -9,8 +9,51 @@
       "items": [
         "<strong>프로필</strong> — 표시 방식.",
         "<strong>연결된 계정</strong> → <strong>이메일</strong> — 메일과 캘린더 계정, 그리고 팀이 내 캘린더에서 보는 내용.",
-        "<strong>알림</strong> — 종 아이콘과 기기에 도착하는 것.",
+        "<strong>모양</strong> — 색상, 탐색, 텍스트 크기 및 기타 표시 설정입니다.",
+        "<strong>알림</strong> — 어떤 알림이 언제 전달되는지 설정합니다.",
         "<strong>보안</strong> → <strong>액세스 키</strong> — 연동용으로 저장한 키와 로그인 정보."
+      ]
+    },
+    "appearance": {
+      "title": "Nessie의 모양 변경",
+      "items": [
+        "<strong>내 설정</strong> → <strong>모양</strong> → <strong>색상</strong>을 열어 계정의 <strong>테마</strong>를 선택하세요.",
+        "<strong>스타일</strong>에서 <strong>텍스트 크기</strong> 또는 <strong>탐색 스타일</strong>을 선택하세요. <strong>클래식</strong>은 채팅 옆에 에이전트의 대화를 나열합니다. <strong>트리</strong>는 왼쪽 메뉴의 에이전트 아래에 대화를 나열하고 문서를 트리로 엽니다.",
+        "앱에서 지원하는 경우 <strong>스타일</strong>에서 <strong>앱 아이콘</strong>을 변경하세요."
+      ],
+      "after": [
+        "<strong>에이전트 초상화</strong>에는 팀의 초상화 설정이 표시됩니다. 조직 소유자와 관리자는 팀에 대해 초상화를 변경할 수 있습니다."
+      ]
+    },
+    "navigation": {
+      "title": "탐색 순서 변경 및 프로젝트 바로가기 추가",
+      "steps": [
+        "<strong>내 설정</strong> → <strong>모양</strong> → <strong>섹션</strong>을 여세요.",
+        "섹션을 끌어 이동하거나 위아래 이동 제어 기능을 사용하세요.",
+        "<strong>프로젝트 추가</strong>를 누르고 프로젝트를 선택한 다음 <strong>바로가기 추가</strong>를 눌러 탐색에 넣으세요. 더 이상 필요하지 않으면 바로가기 옆의 제거 제어 기능을 사용하세요."
+      ],
+      "after": [
+        "순서와 바로가기는 이 팀에 저장되며 여러 기기에서 유지됩니다."
+      ]
+    },
+    "notifications": {
+      "title": "나에게 도달하는 알림 선택",
+      "text": [
+        "<strong>내 설정</strong> → <strong>알림</strong>을 여세요. 같은 제어 기능은 <strong>프로필</strong>에도 있습니다. 변경 사항은 변경하는 즉시 저장됩니다."
+      ],
+      "items": [
+        "<strong>푸시</strong>에서 <strong>푸시 사용</strong>을 사용해 전달을 제어하세요. <strong>알림 받을 항목</strong>에서 <strong>채널 메시지</strong> 또는 <strong>멘션</strong>과 같이 원하는 종류를 선택하세요. 푸시 알림에 메시지 텍스트가 표시되지 않게 하려면 <strong>메시지 텍스트 표시</strong>를 끄세요.",
+        "<strong>방해 금지 시간</strong>을 켜고 <strong>시작</strong>, <strong>종료</strong> 및 <strong>시간대</strong>를 선택해 일정에 따라 전달을 조용히 하세요.",
+        "Nessie 기기 전체에서 일시중지하려면 <strong>집중 모드</strong> → <strong>방해 요소 일시중지</strong>를 사용하세요. 끌 때까지 푸시 알림, 앱 배지 및 읽지 않음 강조 표시가 일시중지됩니다.",
+        "지원되는 브라우저에서 <strong>브라우저 알림</strong>을 켜고 브라우저가 요청하면 알림을 허용하세요. 이전에 차단했다면 브라우저 설정에서 권한을 변경하세요."
+      ]
+    },
+    "muteConversation": {
+      "title": "대화 음소거 또는 음소거 해제",
+      "steps": [
+        "대화를 열고 <strong>세부 정보</strong> → <strong>알림</strong>으로 이동하세요.",
+        "<strong>이 대화 음소거</strong>를 켜세요.",
+        "취소하려면 대화 설정으로 돌아가거나 <strong>내 설정</strong> → <strong>알림</strong> → <strong>음소거한 대화</strong>를 열고 해당 항목 옆의 <strong>음소거 해제</strong>를 누르세요."
       ]
     },
     "appear": {
@@ -32,7 +75,8 @@
         "<strong>연결된 계정</strong> → <strong>이메일</strong>의 <strong>팀이 내 캘린더에서 보는 내용</strong>에서 연결된 캘린더를 팀원에게 얼마나 보여 줄지 정합니다. 누르면 저장되며 조직의 모든 팀에 적용됩니다."
       ],
       "items": [
-        "<strong>전체</strong> — 일정마다 제목, 시간, 장소. 비공개로 표시한 일정은 바쁨으로만 보입니다.",
+        "<strong>제목, 장소 및 참석자</strong> — 참석자를 포함한 이벤트 세부 정보입니다.",
+        "<strong>제목 및 장소</strong> — 참석자 목록을 제외한 이벤트 세부 정보입니다. 비공개로 표시한 이벤트는 바쁨으로만 표시됩니다.",
         "<strong>바쁨만</strong> — 바쁜 시간만 보이고 무엇인지는 보이지 않습니다. 처음에는 모두 이 설정입니다.",
         "<strong>없음</strong> — 캘린더 내용을 전혀 보여 주지 않습니다."
       ],

@@ -61,7 +61,7 @@
       "Krátky dokument, ktorý hovorí, čo predávate a čo smiete tvrdiť: produkty, čo robia a čo nesľubovať. Správy agenta nesmú hovoriť nič, čo v ňom nie je.",
       "CRM vášho tímu. Pozri <crm>Kontakty a CRM</crm>.",
       "E-mailový kanál alebo telefónne číslo v Clients, z ktorého budú správy odchádzať. Pozri <channels>Zákaznícke kanály</channels>.",
-      "Vlastníka alebo správcu organizácie, ktorý vám predá prístup k nástrojom, ktoré môžu udeliť iba oni."
+      "Niekto, kto môže vo vybranom tíme vytvárať agentov, správca kanála, ktorý agenta pridá, a vlastník alebo správca pre všetky obmedzené nástroje."
     ]
   },
   "hire": {
@@ -71,11 +71,11 @@
     ],
     "steps": [
       "Otvorte <strong>Admin</strong> › <strong>Obchod s agentmi</strong> a v časti <strong>Poskytuje Nessie</strong> stlačte <strong>Najať</strong> na karte <strong>Obchodný riaditeľ</strong>.",
-      "Na jeho stránke prejdite <strong>Začíname</strong>: pridajte ho do konverzácie projektu, dajte mu rolu v kanáli v Clients, povoľte mu výskum a čítanie záznamov klientov. Každý riadok otvorí miesto, kde sa to nastavuje.",
+      "Na jeho stránke prejdite časťou <strong>Začíname</strong>. Pridajte ho do konverzácie projektu, udeľte mu úlohu na kanáli Klienti a povoľte výskum a prístup k záznamom klientov. Niektoré riadky majú prepínač. Iné otvárajú príslušné nastavenia alebo uvádzajú, kto môže pomôcť.",
       "Potom mu dajte zoznam v Dokumentoch a úlohu, ako v krokoch nižšie."
     ],
     "after": [
-      "Kým Nessie nezverejní obchodnú metódu, karta hovorí, že Obchodný riaditeľ zatiaľ nie je k dispozícii, a nemožno ho najať. Viac o najímaní a o každom riadku: <hire>Najmite agenta od Nessie</hire>."
+      "Ak karta oznámi, že Obchodný riaditeľ nie je dostupný, vytvorte zdieľaného agenta pomocou ďalšej časti. Pozrite si <hire>Najatie agenta, ktorého poskytuje Nessie</hire>, kde nájdete požiadavky na najatie."
     ]
   },
   "create": {
@@ -166,12 +166,22 @@
     ],
     "after": [
       "Slová nesprávne? <strong>Poslať späť agentovi…</strong> s poznámkou. Agent ju prečíta cez <strong>Read The Outbox</strong> a vráti prepísanie označené <strong>Prepísané</strong>.",
-      "Dôkazy nesprávne, napríklad zlý riadok alebo zlá firma? Prepísanie mení iba predmet, text a dôvod, nie dôkazy. Stlačte <strong>Preskočiť</strong>, povedzte agentovi, čo bolo zle, a požiadajte ho, aby pripravil náhradu ako novú žiadosť, s uvedením v dôvode, ktorú správu nahrádza. Pôvodná žiadosť už tú adresu drží a druhýkrát ju neprijme. Preskočená správa zostáva pod <strong>Preskočené</strong>; je odložená, nie zmazaná."
+      "Je dôkaz nesprávny, napríklad nesprávny riadok alebo firma? Prepísaním sa zmení predmet, text a dôvod. Ak chcete dôkaz nahradiť, stlačte <strong>Preskočiť</strong> a požiadajte agenta o náhradu v novej požiadavke. Požiadajte ho, aby vo svojom dôvode pomenoval starú správu. Stará požiadavka už túto adresu obsahuje a starý návrh zostane v časti <strong>Preskočené</strong>.",
+      "Keď zákazník odpovie, otvorte jeho konverzáciu v časti <strong>Klienti</strong> a <followUp>pripravte následnú odpoveď v odosielanej pošte</followUp>."
     ],
     "figure": {
       "alt": "Odchádzajúce: pripravené e-maily na kontrolu vľavo, jeden otvorený vpravo s e-mailom najprv, potom prečo agent vybral tú osobu, čo zistil a jeho dôkazy.",
       "caption": "Každá pripravená správa ukazuje dôvody a dôkazy agenta. Preskočiť, Poslať späť agentovi…, Naplánovať… a Odoslať e-mail sú všetko rozhodnutia osoby."
     }
+  },
+  "recovery": {
+    "title": "Keď agent nemôže dokončiť prácu",
+    "items": [
+      "Ak agent nemôže otvoriť tabuľku, skontrolujte, či ste vybrali správny tím a zdieľali jeho priečinok v časti <strong>Agenti s prístupom</strong>. Na stránke agenta otvorte <strong>Rozšírené</strong> → <strong>Prístup</strong> a skontrolujte, či sú zapnuté <strong>Znalostná báza</strong> a <strong>Tabuľky</strong>. Potom zopakujte jeden riadok.",
+      "Ak <strong>Začíname</strong> oznámi, že úloha kanála potrebuje obnovu, požiadajte správcu kanála, aby ju obnovil. Ak agent môže čítať záznamy klientov, ale nemôže uložiť zistenia, skontrolujte nástroje CRM na vytváranie a aktualizáciu záznamov a prístup žiadajúcej osoby.",
+      "Ak je e-mail pripravený, ale <strong>Odoslať e-mail</strong> nie je dostupné, požiadajte niekoho, kto môže na kanáli odpovedať, aby ho skontroloval. Pri e-mailovom kanáli <strong>Iba čítať</strong> pred ďalším pokusom aktivujte odosielanie.",
+      "Po čiastočnom spustení pred reštartom skontrolujte uložené záznamy CRM a odosielanú poštu. Povedzte agentovi, ktoré riadky ešte zostávajú, a ak je pôvodná požiadavka stále dostupná, znova ju použite pre tieto riadky."
+    ]
   },
   "learn": {
     "title": "Opravte ho raz a ponechajte si ponaučenie",
@@ -239,7 +249,6 @@
     "title": "Dobré vedieť",
     "items": [
       "Príprava nič neodosiela. Odchádzajúce môže čítať každý v tíme, ale jeho správy môže odoslať iba osoba, ktorá na tom kanáli môže odpovedať.",
-      "<strong>Skontrolovať prístup</strong> na karte <strong>Prístup</strong> agenta jednoducho povie, čo môže dosiahnuť a prečo.",
       "Výskum agenta beží na jeho modeli a používa kredity vášho tímu, pokiaľ jeho model nebeží na vašom počítači: pozri <localModels>Modely AI na vašich vlastných počítačoch</localModels>.",
       "Správy v Odchádzajúcich sú určené po jednej osobe. Ak chcete poslať rovnakú správu celému zoznamu, použite dávku oslovenia: pozri <outreach>Oslovovanie a Odchádzajúce</outreach>.",
       "Agent číta Odchádzajúce svojich kanálov vo všetkých zoznamoch, vrátane toho, čo bolo odoslané, či to dorazilo a či zákazník odpovedal. Jeho plánovaná práca môže čítať aj Clients, takže týždenná kontrola nepotrebuje nikoho pri tom. Záznamy klientov sa v plánovanej práci čítajú ako osoba, ktorá plán vytvorila.",
