@@ -24,6 +24,10 @@
     "invalid": "Ce lien financier ou son filtre client exact est invalide. Ouvrez Finances et sélectionnez à nouveau le document."
   },
   "coverage": "Historique des factures enregistrées dans Nessie uniquement. Les comptes externes et les encaissements non enregistrés ne sont pas évalués. Seuls les encaissements et avoirs affectés réduisent le solde.",
+  "invoiceBalance": "Solde des factures",
+  "netPosition": "Solde net",
+  "netBasis": "Le solde net déduit du solde des factures les encaissements et les avoirs non affectés de ce client. Un montant négatif indique un solde créditeur.",
+  "netUnavailable": "Le solde net est indisponible. Son calcul exige des données complètes pour le même débiteur.",
   "currency": "Devise",
   "outstanding": "Reste dû",
   "payments": "Encaissements affectés",
