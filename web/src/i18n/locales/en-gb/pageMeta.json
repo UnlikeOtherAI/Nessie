@@ -247,6 +247,11 @@
       "title": "People in your team",
       "summary": "See who is in your team, invite someone new and manage everyone in the organisation."
     },
+    "usingNessie": {
+      "title": "Using Nessie",
+      "summary": "Find your work, search your team, catch up on alerts and get help in Nessie.",
+      "navLabel": "Using Nessie"
+    },
     "yourSettings": {
       "navLabel": "Your settings",
       "title": "Your settings",
