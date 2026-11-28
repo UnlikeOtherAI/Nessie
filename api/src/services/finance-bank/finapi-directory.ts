@@ -20,7 +20,8 @@ export function finApiDirectory(client: FinApiClient, environment: BankEnvironme
     const token = await client.authorize()
     const { availableBankGroups: countries } = await client.request('access', '/api/v2/clientConfiguration', configuration, { token })
     if (query.country && !countries.includes(query.country)) throw new FinanceCashError('invalid')
-    if (!countries.length || (!bankId && !query.search && !query.country && !query.page)) return { countries, banks: [], hasMore: false }
+    const countriesOnly = !bankId && !query.search && !query.country && !query.page
+    if (!countries.length || countriesOnly) return { countries, banks: [], hasMore: false }
     const params = new URLSearchParams({ supportedBankingInterfaces: 'XS2A', perPage: '25', page: String(query.page ?? 1) })
     params.set('location', query.country ?? countries.join(','))
     if (query.search) params.set('search', query.search)
