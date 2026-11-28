@@ -78,7 +78,7 @@
   "financeBank": {
     "title": "Afstem et kontoudtog",
     "steps": [
-      "Åbn <strong>Administration › Økonomi › Bankforbindelser</strong> for at forbinde en britisk bank via Plaid eller vælge land og bank via Salt Edge. Godkend læseadgang til saldi og transaktioner hos banken.",
+      "Under <strong>Administration › Økonomi › Bankforbindelser</strong> kan du tilføje din første bankforbindelse. Søg efter banken i alle understøttede lande, eller vælg et land for at se bankerne dér. Vælg banken, og godkend læseadgang i finAPI. Når du vender tilbage, vises banken og dens konti i tabellen.",
       "Åbn <strong>Økonomi</strong> › <strong>Bankafstemning</strong> › <strong>Importér kontoudtog</strong>. Vælg konto, angiv kontoudtogets slutdato og bankens afsluttende saldo, og vedhæft den originale UTF-8-CSV-fil. Du kan også åbne kontoen under <strong>Konti</strong> og vælge <strong>Bankafstemning</strong>. Den samme konto forbliver valgt under importen, og når du går tilbage.",
       "Brug kolonnerne <code>reference,date,description,amount</code>, datoer i formatet <code>YYYY-MM-DD</code> og beløb med decimalpunktum. Brug positive beløb for penge ind og negative beløb for penge ud.",
       "For en periode uden bevægelser på kontoen skal du uploade en CSV-fil med kun de angivne kolonneoverskrifter. Angiv en slutdato i den åbne periode, som kontoen ikke allerede har et gemt kontoudtog for. Angiv slutsaldoen fra det forrige kontoudtog eller kontoens startsaldo, hvis det er det første udtog. Vælg <strong>Gennemgå import</strong> og derefter <strong>Importér kontoudtog</strong>.",

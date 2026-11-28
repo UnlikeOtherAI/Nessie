@@ -78,7 +78,7 @@
   "financeBank": {
     "title": "Concilia un extracte bancari",
     "steps": [
-      "Obre <strong>Administració › Finances › Connexions bancàries</strong> per connectar un banc del Regne Unit amb Plaid o triar un país i un banc amb Salt Edge. Autoritza al banc l’accés de només lectura als saldos i moviments.",
+      "A <strong>Administració › Finances › Connexions bancàries</strong>, afegiu la primera connexió bancària. Cerqueu el banc entre tots els països disponibles o trieu un país per veure’n els bancs. Seleccioneu el banc i autoritzeu l’accés de només lectura a finAPI. Quan torneu, la taula mostrarà el banc i els comptes.",
       "Obriu <strong>Finances</strong> › <strong>Conciliació bancària</strong> › <strong>Importa l’extracte</strong>. Trieu el compte, introduïu la data de final de l’extracte i el saldo de tancament del banc, i adjunteu el CSV original en UTF-8. També pots obrir el compte des de <strong>Comptes</strong> i triar <strong>Conciliació bancària</strong>. El mateix compte continua seleccionat durant la importació i quan tornes enrere.",
       "Utilitzeu les columnes <code>reference,date,description,amount</code>, les dates en format <code>YYYY-MM-DD</code> i els imports amb el punt com a separador decimal. Feu servir imports positius per als ingressos i imports negatius per a les despeses.",
       "Per registrar un període sense activitat bancària, pugeu un fitxer CSV que només contingui les capçaleres indicades. Introduïu una data de tancament del període obert per a la qual el compte encara no tingui cap extracte desat. Introduïu el saldo final de l’extracte anterior o el saldo inicial del compte si és el primer extracte. Trieu <strong>Revisa la importació</strong> i després <strong>Importa l’extracte</strong>.",

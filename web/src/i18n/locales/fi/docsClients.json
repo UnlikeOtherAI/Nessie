@@ -78,7 +78,7 @@
   "financeBank": {
     "title": "Täsmäytä pankkitiliote",
     "steps": [
-      "Avaa <strong>Ylläpito › Talous › Pankkiyhteydet</strong> ja yhdistä brittiläinen pankki Plaidin kautta tai valitse maa ja pankki Salt Edgessä. Hyväksy pankissasi saldojen ja tilitapahtumien lukuoikeus.",
+      "Lisää ensimmäinen pankkiyhteytesi kohdassa <strong>Ylläpito › Talous › Pankkiyhteydet</strong>. Hae pankkia kaikista tuetuista maista tai valitse maa nähdäksesi sen pankit. Valitse pankki ja myönnä finAPIssa lukuoikeus. Kun palaat, näet pankin ja sen tilit taulukossa.",
       "Avaa <strong>Talous</strong> › <strong>Pankkitäsmäytys</strong> › <strong>Tuo tiliote</strong>. Valitse tili, anna tiliotteen loppupäivä ja pankin loppusaldo sekä liitä alkuperäinen UTF-8 CSV -tiedosto. Voit myös avata tilin kohdassa <strong>Tilit</strong> ja valita <strong>Pankkitäsmäytys</strong>. Sama tili pysyy valittuna tuonnin aikana ja kun palaat takaisin.",
       "Käytä sarakkeita <code>reference,date,description,amount</code>, päivämäärät muodossa <code>YYYY-MM-DD</code> ja summat desimaalipisteellä. Käytä positiivisia summia rahan tulolle ja negatiivisia summia rahan lähdölle.",
       "Jos tilillä ei ollut pankkitapahtumia, lataa CSV-tiedosto, jossa on vain edellä mainitut sarakeotsikot. Anna avoimelle kaudelle kuuluva päättymispäivä, jolle ei ole vielä tallennettu tämän tilin tiliotetta. Anna edellisen tiliotteen loppusaldo tai ensimmäiselle tiliotteelle tilin alkusaldo. Valitse <strong>Tarkista tuonti</strong> ja sitten <strong>Tuo tiliote</strong>.",

@@ -78,7 +78,7 @@
   "financeBank": {
     "title": "Een bankafschrift afstemmen",
     "steps": [
-      "Open <strong>Beheer › Financiën › Bankverbindingen</strong> om een ondersteunde Britse bank via Plaid te koppelen of kies een land en bank via Salt Edge. Geef bij de bank alleen leestoegang tot saldi en transacties.",
+      "Voeg onder <strong>Beheer › Financiën › Bankverbindingen</strong> je eerste bankverbinding toe. Zoek je bank in alle ondersteunde landen of kies een land om de banken daar te bekijken. Selecteer de bank en geef in finAPI alleen-lezen toegang. Als je terugkomt, staan de bank en de rekeningen in de tabel.",
       "Open <strong>Financiën</strong> › <strong>Bankafstemming</strong> › <strong>Afschrift importeren</strong>. Kies de rekening, vul de einddatum van het afschrift en het slotsaldo van de bank in, en voeg het originele UTF-8-CSV-bestand toe. Je kunt de rekening ook openen onder <strong>Rekeningen</strong> en vervolgens <strong>Bankafstemming</strong> kiezen. Dezelfde rekening blijft geselecteerd tijdens het importeren en wanneer je teruggaat.",
       "Gebruik de kolommen <code>reference,date,description,amount</code>, datums in <code>YYYY-MM-DD</code> en bedragen met een decimaalpunt. Gebruik positieve bedragen voor inkomend geld en negatieve bedragen voor uitgaand geld.",
       "Upload voor een periode zonder bankmutaties een CSV-bestand met alleen de bovenstaande kolomkoppen. Voer een einddatum in de open periode in waarvoor nog geen afschrift voor deze rekening is opgeslagen. Gebruik het eindsaldo van het vorige afschrift of het beginsaldo van de rekening als dit het eerste afschrift is. Kies <strong>Import controleren</strong> en daarna <strong>Afschrift importeren</strong>.",

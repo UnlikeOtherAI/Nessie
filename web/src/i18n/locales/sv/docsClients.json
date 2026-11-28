@@ -78,7 +78,7 @@
   "financeBank": {
     "title": "Avstämning av ett kontoutdrag",
     "steps": [
-      "Öppna <strong>Administration › Ekonomi › Bankanslutningar</strong> för att ansluta en brittisk bank via Plaid eller välja land och bank via Salt Edge. Godkänn läsåtkomst till saldon och transaktioner hos banken.",
+      "Lägg till din första bankanslutning under <strong>Administration › Ekonomi › Bankanslutningar</strong>. Sök efter banken i alla länder som stöds eller välj ett land för att se dess banker. Välj banken och godkänn läsbehörighet i finAPI. När du kommer tillbaka visas banken och dess konton i tabellen.",
       "Öppna <strong>Ekonomi</strong> › <strong>Bankavstämning</strong> › <strong>Importera kontoutdrag</strong>. Välj kontot, ange kontoutdragets slutdatum och bankens utgående saldo och bifoga originalet som UTF-8-CSV. Du kan också öppna kontot under <strong>Konton</strong> och välja <strong>Bankavstämning</strong>. Samma konto förblir valt under importen och när du går tillbaka.",
       "Använd kolumnerna <code>reference,date,description,amount</code>, datum i formatet <code>YYYY-MM-DD</code> och belopp med decimalpunkt. Använd positiva belopp för pengar in och negativa belopp för pengar ut.",
       "För en period utan kontohändelser laddar du upp en CSV-fil med bara kolumnrubrikerna ovan. Ange ett slutdatum i den öppna perioden som det ännu inte finns något sparat kontoutdrag för på det här kontot. Ange föregående kontoutdrags utgående saldo eller kontots ingående saldo om det är det första utdraget. Välj <strong>Granska import</strong> och sedan <strong>Importera kontoutdrag</strong>.",

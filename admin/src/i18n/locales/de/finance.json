@@ -1764,7 +1764,7 @@
       "ledger": "Hauptbuch einrichten"
     },
     "settings": "Finanzeinstellungen",
-    "intro": "Wählen Sie einen Anbieter. Personen mit Zugriff auf das Kassenbuch dieses Teams können Kontostände und Umsätze einsehen. Der Bankzugriff ist schreibgeschützt.",
+    "intro": "Über Bankverbindungen kann dieses Team Kontostände und Umsätze lesen.",
     "unavailable": "Dieser Anbieter ist in dieser Installation nicht verfügbar.",
     "bank": "Bank",
     "activity": "Letzte Umsätze (bis zu 100 in 30 Tagen)",
@@ -1787,18 +1787,15 @@
       "connected": "Verbunden",
       "disconnecting": "Verbindung wird getrennt"
     },
-    "instructions": "Wählen Sie Ihre Bank und die Konten, erlauben Sie den Lesezugriff und kehren Sie hierher zurück. Über Bankdaten aktualisieren sehen Sie die zuletzt verfügbaren Werte.",
-    "start": {
-      "plaid": "Britische Bank über Plaid verbinden",
-      "saltedge": "Bank über Salt Edge verbinden"
-    },
-    "detail": {
-      "plaid": "Britische Banken, die Plaid unterstützt.",
-      "saltedge": "Wählen Sie Land und Bank bei Salt Edge. Für die Verbindung übermittelt Nessie Ihre Anmelde-E-Mail-Adresse an Salt Edge."
-    },
-    "provider": {
-      "plaid": "Plaid",
-      "saltedge": "Salt Edge"
-    }
+    "instructions": "Wählen Sie ein Land oder suchen Sie nach Ihrer Bank. Wählen Sie die Bank und bestätigen Sie den Lesezugriff in finAPI. Nach Ihrer Rückkehr erscheinen die Konten in der Tabelle.",
+    "first": "Erste Bankverbindung hinzufügen",
+    "add": "Bankverbindung hinzufügen",
+    "search": "Länder oder Banken suchen",
+    "countries": "Länder",
+    "allBanks": "Alle Banken",
+    "testBank": "Testbank",
+    "empty": "Noch keine Bank verbunden.",
+    "accounts": "Verbundene Konten",
+    "state": "Status"
   }
 }

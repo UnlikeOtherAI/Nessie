@@ -1764,7 +1764,7 @@
       "ledger": "Configuration du grand livre"
     },
     "settings": "Paramètres financiers",
-    "intro": "Choisissez un prestataire pour partager les soldes et les opérations en lecture seule avec les personnes qui ont accès au livre de caisse de cette équipe.",
+    "intro": "Les connexions bancaires donnent à cette équipe un accès en lecture seule aux soldes et aux opérations.",
     "unavailable": "Ce prestataire est indisponible sur cette installation.",
     "bank": "Banque",
     "activity": "Opérations récentes (jusqu’à 100 sur 30 jours)",
@@ -1787,18 +1787,15 @@
       "connected": "Connectée",
       "disconnecting": "Déconnexion en cours"
     },
-    "instructions": "Choisissez la banque et les comptes, autorisez l’accès en lecture seule et revenez ici. Utilisez Actualiser les données bancaires pour obtenir les dernières données disponibles.",
-    "start": {
-      "plaid": "Connecter une banque britannique avec Plaid",
-      "saltedge": "Connecter une banque avec Salt Edge"
-    },
-    "detail": {
-      "plaid": "Banques britanniques prises en charge par Plaid.",
-      "saltedge": "Choisissez le pays et la banque dans Salt Edge. Pour établir la connexion, Nessie communique votre adresse e-mail de connexion à Salt Edge."
-    },
-    "provider": {
-      "plaid": "Plaid",
-      "saltedge": "Salt Edge"
-    }
+    "instructions": "Choisissez un pays ou recherchez votre banque. Sélectionnez la banque et autorisez l’accès en lecture seule dans finAPI. À votre retour, les comptes apparaîtront dans le tableau.",
+    "first": "Ajouter votre première connexion bancaire",
+    "add": "Ajouter une connexion bancaire",
+    "search": "Rechercher un pays ou une banque",
+    "countries": "Pays",
+    "allBanks": "Toutes les banques",
+    "testBank": "Banque de test",
+    "empty": "Aucune banque connectée.",
+    "accounts": "Comptes connectés",
+    "state": "Statut"
   }
 }

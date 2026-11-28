@@ -1764,7 +1764,7 @@
       "ledger": "Configurazione della contabilità"
     },
     "settings": "Impostazioni finanziarie",
-    "intro": "Scegli un fornitore per condividere saldi e movimenti in sola lettura con chi può consultare il libro cassa di questo team.",
+    "intro": "I collegamenti bancari permettono al team di consultare saldi e movimenti in sola lettura.",
     "unavailable": "Questo fornitore non è disponibile in questa installazione.",
     "bank": "Banca",
     "activity": "Movimenti recenti (fino a 100 in 30 giorni)",
@@ -1787,18 +1787,15 @@
       "connected": "Collegata",
       "disconnecting": "Scollegamento in corso"
     },
-    "instructions": "Seleziona la banca e i conti, autorizza l’accesso in sola lettura e torna qui. Scegli Aggiorna dati bancari per vedere gli ultimi dati disponibili.",
-    "start": {
-      "plaid": "Collega una banca del Regno Unito con Plaid",
-      "saltedge": "Collega una banca con Salt Edge"
-    },
-    "detail": {
-      "plaid": "Banche del Regno Unito supportate da Plaid.",
-      "saltedge": "Scegli il paese e la banca in Salt Edge. Per stabilire la connessione, Nessie comunica a Salt Edge il tuo indirizzo email di accesso."
-    },
-    "provider": {
-      "plaid": "Plaid",
-      "saltedge": "Salt Edge"
-    }
+    "instructions": "Scegli un paese o cerca la tua banca. Seleziona la banca e autorizza l’accesso in sola lettura in finAPI. Al ritorno, i conti appariranno nella tabella.",
+    "first": "Aggiungi il primo collegamento bancario",
+    "add": "Aggiungi un collegamento bancario",
+    "search": "Cerca paesi o banche",
+    "countries": "Paesi",
+    "allBanks": "Tutte le banche",
+    "testBank": "Banca di prova",
+    "empty": "Nessuna banca collegata.",
+    "accounts": "Conti collegati",
+    "state": "Stato"
   }
 }

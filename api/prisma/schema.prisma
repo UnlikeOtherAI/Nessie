@@ -19219,6 +19219,7 @@ model FinanceBankProviderCustomer {
   providerScope String @map("provider_scope") @db.VarChar(100)
   userId        String @map("user_id") @db.Uuid
   customerId    String @map("customer_id") @db.VarChar(100)
+  credential    String?
   @@id([providerScope, userId])
   @@unique([providerScope, customerId], map: "finance_bank_customers_remote_key")
   @@map("finance_bank_provider_customers")

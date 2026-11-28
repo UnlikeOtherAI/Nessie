@@ -78,7 +78,7 @@
   "financeBank": {
     "title": "Uzgadnianie wyciągu bankowego",
     "steps": [
-      "Otwórz <strong>Administracja › Finanse › Połączenia bankowe</strong>, aby połączyć obsługiwany bank w Wielkiej Brytanii przez Plaid lub wybrać kraj i bank w Salt Edge. W banku zatwierdź dostęp tylko do odczytu sald i transakcji.",
+      "W sekcji <strong>Administracja › Finanse › Połączenia bankowe</strong> dodaj pierwsze połączenie z bankiem. Wyszukaj bank we wszystkich obsługiwanych krajach lub wybierz kraj, aby zobaczyć jego banki. Wybierz bank i zezwól w finAPI na dostęp tylko do odczytu. Po powrocie zobaczysz bank i jego rachunki w tabeli.",
       "Otwórz <strong>Finanse</strong> › <strong>Uzgadnianie bankowe</strong> › <strong>Importuj wyciąg</strong>. Wybierz konto, wpisz datę końcową wyciągu oraz saldo końcowe banku i załącz oryginalny plik CSV w kodowaniu UTF-8. Możesz też otworzyć konto w sekcji <strong>Konta</strong>, a potem wybrać <strong>Uzgadnianie bankowe</strong>. To samo konto pozostaje wybrane podczas importu i po powrocie.",
       "Użyj kolumn <code>reference,date,description,amount</code>, dat w formacie <code>YYYY-MM-DD</code> oraz kwot z kropką dziesiętną. Używaj dodatnich kwot dla wpływów i ujemnych kwot dla wypływów.",
       "Aby zarejestrować okres bez operacji bankowych, prześlij plik CSV zawierający tylko wymienione wyżej nagłówki kolumn. Wpisz datę końcową w otwartym okresie, dla której nie zapisano jeszcze wyciągu z tego rachunku. Podaj saldo końcowe poprzedniego wyciągu lub saldo początkowe rachunku, jeśli jest to pierwszy wyciąg. Wybierz <strong>Sprawdź import</strong>, a następnie <strong>Importuj wyciąg</strong>.",

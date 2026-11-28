@@ -36,6 +36,7 @@ export function createSaltEdgeProvider(settings: SaltEdgeSettings, db: PrismaCli
   return {
     id: 'saltedge', environment: settings.environment,
     async start(input) {
+      if (!input.email) throw new BankProviderError('retry')
       const customerId = await saltEdgeCustomer(db, client, input.actorId, input.email)
       const nonce = randomUUID()
       const { start } = bankPeriod(new Date())

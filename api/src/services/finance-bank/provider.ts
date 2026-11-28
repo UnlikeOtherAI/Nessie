@@ -1,14 +1,18 @@
 import type { PinnedFetch, ResolveHost } from '@nessie/runtime/url-safety'
-import type { FinanceBankProviderId, FinanceBankSnapshot } from '@nessie/schemas/finance-bank-connections'
+import type { z } from 'zod'
+import type { FinanceBankDirectorySchema, FinanceBankDirectoryQuery, FinanceBankProviderId, FinanceBankSnapshot } from '@nessie/schemas/finance-bank-connections'
 
 export type BankHttp = { fetchImpl?: PinnedFetch; resolveHost?: ResolveHost }
 export type BankEnvironment = 'sandbox' | 'production'
-export type BankStart = { teamId: string; actorId: string; returnUrl: string; email: () => Promise<string> }
+export type BankStart = { teamId: string; actorId: string; returnUrl: string
+  bankId?: string; email?: () => Promise<string> }
 export type CompletedBankLink = { public_token: string; institution: { name: string } }
 export interface FinanceBankProvider {
   id: FinanceBankProviderId
   environment: BankEnvironment
-  start(input: BankStart): Promise<{ link_token: string; hosted_link_url: string; expiration: string }>
+  directory?(query: FinanceBankDirectoryQuery): Promise<Omit<z.infer<typeof FinanceBankDirectorySchema>, 'teamId' | 'organizationId'>>
+  start(input: BankStart): Promise<{ link_token: string; hosted_link_url: string
+    expiration: string; institution?: string }>
   result(link: string): Promise<{ item?: CompletedBankLink; exited: boolean }>
   exchange(proof: string): Promise<{ access_token: string }>
   snapshot(token: string, now?: Date): Promise<FinanceBankSnapshot>

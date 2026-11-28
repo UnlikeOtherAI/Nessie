@@ -18,8 +18,7 @@ type BankHelpPage = Extract<FinanceHelpPageId, 'bankConnections' | 'reconciliati
 
 export const bankHelp: Record<BankHelpPage, FinanceHelpPageContent> = {
   bankConnections: { title: fin('bankSettings.tabs.banks'), summary: fin('bankSettings.intro'), groups: [
-    group('reconcile', [{ term: fin('bankSettings.start.plaid'), text: fin('bankSettings.instructions'), labels: {} },
-      { term: fin('bankSettings.start.saltedge'), text: fin('bankSettings.detail.saltedge'), labels: {} },
+    group('reconcile', [{ term: fin('bankSettings.first'), text: fin('bankSettings.instructions'), labels: {} },
       { term: fin('bankSettings.disconnect'), text: fin('bankSettings.confirm'), labels: {} }]),
   ] },
   reconciliation: { title: fin('cash.reconciliation'), summary: own('reconciliation.summary'), groups: [

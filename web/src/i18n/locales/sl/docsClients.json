@@ -78,7 +78,7 @@
   "financeBank": {
     "title": "Uskladitev bančnega izpiska",
     "steps": [
-      "Odprite <strong>Skrbništvo › Finance › Bančne povezave</strong> in povežite britansko banko prek storitve Plaid ali v storitvi Salt Edge izberite državo in banko. V banki dovolite dostop do stanj in transakcij samo za branje.",
+      "V razdelku <strong>Skrbništvo › Finance › Bančne povezave</strong> dodajte prvo bančno povezavo. Poiščite banko v vseh podprtih državah ali izberite državo za pregled njenih bank. Izberite banko in v finAPI odobrite dostop samo za branje. Po vrnitvi bodo banka in njeni računi prikazani v tabeli.",
       "Odprite <strong>Finance</strong> › <strong>Uskladitev z banko</strong> › <strong>Uvozi izpisek</strong>. Izberite račun, vnesite datum konca izpiska in bančno zaključno stanje ter priložite izvirno datoteko UTF-8 CSV. Račun lahko odprete tudi v razdelku <strong>Računi</strong> in izberete <strong>Uskladitev z banko</strong>. Isti račun ostane izbran med uvozom in ko se vrnete.",
       "Uporabite stolpce <code>reference,date,description,amount</code>, datume v obliki <code>YYYY-MM-DD</code> in zneske z decimalno piko. Pozitivni zneski označujejo prilive, negativni pa odlive denarja.",
       "Za obdobje brez prometa na računu naložite datoteko CSV, ki vsebuje samo zgoraj navedene naslove stolpcev. Vnesite končni datum v odprtem obdobju, za katerega še ni shranjenega izpiska za ta račun. Vnesite končno stanje prejšnjega izpiska ali začetno stanje računa, če je to prvi izpisek. Izberite <strong>Preglej uvoz</strong> in nato <strong>Uvozi izpisek</strong>.",

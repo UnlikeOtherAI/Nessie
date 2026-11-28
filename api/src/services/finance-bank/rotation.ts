@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import { countsFor, packedReplacement, rotatePages, type AtRestSecretRotationResult } from '../at-rest-secret-rotation-core.js'
+import { finApiCustomerPurpose } from './finapi-customer.js'
 import { bankCredentialPurpose } from './custody.js'
 
 export async function rotateBankCredentials(prisma: PrismaClient, ring: EncryptionKeyRingInput,
@@ -19,4 +20,22 @@ export async function rotateBankCredentials(prisma: PrismaClient, ring: Encrypti
     })
     return changed.count === 1
   }, countsFor(result, 'finance_bank_connections'))
+  type Key = { providerScope: string; userId: string }
+  await rotatePages('finance_bank_provider_customers', async (after: Key | null) => {
+    const rows = await prisma.financeBankProviderCustomer.findMany({
+      where: { credential: { not: null }, ...(after && { OR: [
+        { providerScope: { gt: after.providerScope } },
+        { providerScope: after.providerScope, userId: { gt: after.userId } },
+      ] }) },
+      orderBy: [{ providerScope: 'asc' }, { userId: 'asc' }], take: batchSize,
+      select: { providerScope: true, userId: true, customerId: true, credential: true },
+    })
+    return rows.map(row => ({ id: { providerScope: row.providerScope, userId: row.userId }, row }))
+  }, async row => {
+    const credential = packedReplacement(ring, finApiCustomerPurpose(row), row.credential!)
+    const updated = await prisma.financeBankProviderCustomer.updateMany({
+      where: { providerScope: row.providerScope, userId: row.userId, credential: row.credential }, data: { credential },
+    })
+    return updated.count === 1
+  }, countsFor(result, 'finance_bank_provider_customers'))
 }

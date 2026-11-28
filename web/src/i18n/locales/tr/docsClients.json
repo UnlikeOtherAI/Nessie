@@ -78,7 +78,7 @@
   "financeBank": {
     "title": "Bir banka ekstresinin mutabakatını yapın",
     "steps": [
-      "<strong>Yönetim › Finans › Banka bağlantıları</strong> bölümünde Plaid ile desteklenen bir Birleşik Krallık bankasını bağlayabilir veya Salt Edge ile ülke ve banka seçebilirsiniz. Bankanızda bakiyelere ve işlemlere salt okunur erişimi onaylayın.",
+      "<strong>Yönetim › Finans › Banka bağlantıları</strong> bölümünde ilk banka bağlantınızı ekleyin. Desteklenen tüm ülkelerde bankanızı arayın veya bankaları listelemek için bir ülke seçin. Bankayı seçip finAPI’de salt okunur erişimi onaylayın. Döndüğünüzde banka ve hesapları tabloda görünür.",
       "<strong>Finans</strong> › <strong>Banka mutabakatı</strong> › <strong>Ekstre içe aktar</strong> bölümünü açın. Hesabı seçin, ekstrenin bitiş tarihini ve bankanın kapanış bakiyesini girin, ardından özgün UTF-8 CSV dosyasını ekleyin. Hesabı <strong>Hesaplar</strong> bölümünde açıp <strong>Banka mutabakatı</strong> seçeneğini de kullanabilirsiniz. İçe aktarma sırasında ve geri döndüğünüzde aynı hesap seçili kalır.",
       "<code>reference,date,description,amount</code> sütunlarını kullanın, tarihleri <code>YYYY-MM-DD</code> biçiminde yazın ve tutarları ondalık nokta ile girin. Giren para için pozitif, çıkan para için negatif tutarlar kullanın.",
       "Hesapta hareket olmayan bir dönemi kaydetmek için yalnızca yukarıdaki sütun başlıklarını içeren bir CSV dosyası yükleyin. Açık dönem içinde, bu hesap için henüz ekstre kaydedilmemiş bir bitiş tarihi girin. Önceki ekstrenin kapanış bakiyesini, ilk ekstre içinse hesabın açılış bakiyesini girin. Önce <strong>İçe aktarımı gözden geçir</strong>, ardından <strong>Ekstre içe aktar</strong> seçeneğini seçin.",

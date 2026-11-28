@@ -18,7 +18,7 @@ test('human Finance settings scope consent, keep tokens private and never post b
   const { db, state, actors } = fixture
   const userId = actors.writer.actor.actorId
   const teamId = fixture.team.id
-  const applicant = 'https://secure.plaid.com/hl/only-test'
+  const applicant = 'https://webform-sandbox.finapi.io/wf/' + randomUUID()
   const exchangeStarted = Promise.withResolvers<void>()
   const releaseExchange = Promise.withResolvers<void>()
   const refreshStarted = Promise.withResolvers<void>()
@@ -29,8 +29,10 @@ test('human Finance settings scope consent, keep tokens private and never post b
   let removed = 0
   let withdraw = false
   const provider: FinanceBankProvider = {
-    id: 'plaid', environment: 'sandbox',
+    id: 'finapi', environment: 'sandbox',
+    async directory() { return { countries: ['CZ'], banks: [], hasMore: false } },
     async start(input) {
+      assert.equal(input.bankId, '42')
       assert.equal(input.teamId, teamId)
       assert.equal(input.actorId, userId)
       assert.match(new URL(input.returnUrl).pathname, /\/admin\/finance$/)
@@ -60,22 +62,29 @@ test('human Finance settings scope consent, keep tokens private and never post b
   const deps = { prisma: db, requireActorContext: () => state.actor, requireUserActor: () => true,
     config: { mode: 'local' }, allowedCorsOrigins: new Set(['https://nessie.test']), encryptionKeyRing: ring,
     parseHeaderValue: (v: unknown) => typeof v === 'string' ? v : null, isJsonContentType: () => true } as unknown as RouteDeps
-  registerFinanceBankConnections(server, deps, { plaid: provider })
+  registerFinanceBankConnections(server, deps, { finapi: provider, plaid: { ...provider, id: 'plaid' } })
   const read = () => server.inject({ url: path })
   const post = (suffix: string, payload: object = {}) => server.inject({ method: 'POST', url: path + suffix,
     headers: { origin: 'https://nessie.test', 'content-type': 'application/json' }, payload })
   const id = randomUUID()
   try {
-    const first = await post('', { id, provider: 'plaid' })
+    assert.deepEqual((await read()).json().data.providers.map((p: { id: string }) => p.id), ['finapi'])
+    for (const disabled of ['plaid', 'saltedge']) assert.equal((await post('', { id, provider: disabled, bankId: '42' })).statusCode, 400)
+    assert.equal((await post('', { id, provider: 'finapi' })).statusCode, 400)
+    const directory = () => server.inject({ url: path + '/directory' })
+    assert.deepEqual((await directory()).json().data.countries, ['CZ'])
+    const first = await post('', { id, provider: 'finapi', bankId: '42' })
     assert.equal(first.statusCode, 200, first.body)
     assert.deepEqual(first.json().data, { id, url: applicant })
-    const retry = await post('', { id, provider: 'plaid' })
+    assert.equal((await post('', { id, provider: 'finapi', bankId: '43' })).statusCode, 409)
+    const retry = await post('', { id, provider: 'finapi' })
     assert.deepEqual(retry.json(), first.json())
     assert.equal(calls, 1)
     state.actor = actors.sibling
     assert.deepEqual((await read()).json().data.connections, [])
     assert.equal((await post('/' + id + '/finish')).statusCode, 404)
     state.actor = actors.reader
+    assert.equal((await directory()).statusCode, 403)
     assert.deepEqual((await read()).json().data.connections, [])
     assert.equal((await post('/' + id + '/finish')).statusCode, 403)
     state.actor = actors.writer
@@ -117,7 +126,7 @@ test('human Finance settings scope consent, keep tokens private and never post b
     assert.equal(removed, 1)
     assert.equal(await db.financeCashEntry.count({ where: { bookId: saved.bookId } }), 0)
     const next = randomUUID()
-    assert.equal((await post('', { id: next, provider: 'plaid' })).statusCode, 200)
+    assert.equal((await post('', { id: next, provider: 'finapi', bankId: '42' })).statusCode, 200)
     withdraw = true
     const stale = await post('/' + next + '/finish')
     assert.notEqual(stale.statusCode, 200)

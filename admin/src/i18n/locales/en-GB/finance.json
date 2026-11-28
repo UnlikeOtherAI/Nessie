@@ -1764,7 +1764,7 @@
       "ledger": "Ledger setup"
     },
     "settings": "Finance settings",
-    "intro": "Choose a provider to share read-only balances and transactions with people who can view this team’s cash book.",
+    "intro": "Bank connections give this team read-only access to balances and transactions.",
     "unavailable": "This provider is unavailable on this installation.",
     "bank": "Bank",
     "activity": "Recent transactions (up to 100 in 30 days)",
@@ -1787,18 +1787,15 @@
       "connected": "Connected",
       "disconnecting": "Disconnecting"
     },
-    "instructions": "Select your bank and accounts, approve read-only access, then return here. Use Refresh bank data to see the latest available figures.",
-    "start": {
-      "plaid": "Connect a UK bank with Plaid",
-      "saltedge": "Connect a bank with Salt Edge"
-    },
-    "detail": {
-      "plaid": "UK banks supported by Plaid.",
-      "saltedge": "Choose the country and bank in Salt Edge. To open the connection, Nessie shares your sign-in email with Salt Edge."
-    },
-    "provider": {
-      "plaid": "Plaid",
-      "saltedge": "Salt Edge"
-    }
+    "instructions": "Choose a country or search for your bank. Select the bank and approve read-only access in finAPI. Your accounts will appear in the table when you return.",
+    "first": "Add your first bank connection",
+    "add": "Add bank connection",
+    "search": "Search countries or banks",
+    "countries": "Countries",
+    "allBanks": "All banks",
+    "testBank": "Test bank",
+    "empty": "No banks connected yet.",
+    "accounts": "Connected accounts",
+    "state": "Status"
   }
 }

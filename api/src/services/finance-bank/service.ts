@@ -38,7 +38,7 @@ const ownedRow = async (db: PrismaClient, scope: Access, id: string) => {
   return row
 }
 const requireProvider = (deps: BankServices, id: string, environment?: string) => {
-  const provider = Object.values(deps.providers).find(p => p.id === id)
+  const provider = Object.values(deps.providers).find(p => p?.id === id)
   if (!provider || (environment && environment !== provider.environment)) throw new Error('Bank service unavailable')
   return provider
 }
@@ -51,8 +51,8 @@ export async function readBankSettings(deps: BankServices, actor: AuthorizedActi
       status: true, expiresAt: true, refreshedAt: true, snapshot: true } }),
     canUseFinanceCashAction(db, actor, 'link'), canUseFinanceCashAction(db, actor, 'revoke'),
   ])
-  const providers = Object.values(deps.providers).filter(p => p.id !== 'saltedge' || actor.actionContext.uoaIdentity)
-    .map(p => ({ id: p.id, environment: p.environment }))
+  const enabled = deps.providers.finapi
+  const providers = enabled ? [{ id: enabled.id, environment: enabled.environment }] : []
   return FinanceBankSettingsSchema.parse({ ...bookWhere(scope), providers, canLink, canDisconnect,
     connections: rows.map(r => ({ id: r.id, provider: r.provider, environment: r.environment,
       institution: r.institution, own: r.actorId === scope.sponsorUserId,
@@ -62,24 +62,25 @@ export async function readBankSettings(deps: BankServices, actor: AuthorizedActi
 }
 
 export async function startBankConnection(deps: BankServices, grants: Access[], id: string,
-  providerId: FinanceBankProviderId, appUrl: string, email: () => Promise<string>) {
+  appUrl: string, bankId?: string) {
   const scope = grants[0]!
-  const provider = requireProvider(deps, providerId)
+  const provider = requireProvider(deps, 'finapi')
   const previous = await deps.prisma.financeBankConnection.findFirst({ where: { id, book: bookWhere(scope) } })
   function resume(row: FinanceBankConnection) {
     if (row.actorId !== scope.sponsorUserId || row.provider !== provider.id || row.status !== 'pending' || row.environment !== provider.environment
       || row.expiresAt.getTime() <= Date.now()) throw conflict()
     const saved = readBankCredential(deps.encryptionKeyRing, row)
-    if (saved.kind !== 'link') throw conflict()
+    if (saved.kind !== 'link' || (bankId && saved.bankId !== bankId)) throw conflict()
     return { id, url: saved.url }
   }
   if (previous) return resume(previous)
+  if (!bankId) throw new FinanceCashError('invalid')
   const home = new URL(appUrl.replace(/\/$/, '') + '/admin/finance')
   if (home.protocol !== 'https:' && !(provider.environment === 'sandbox' && ['127.0.0.1', 'localhost'].includes(home.hostname)))
     throw new Error('Bank return requires a secure team address')
   home.search = new URLSearchParams({ bankReturn: id }).toString()
   const pending = await provider.start({
-    teamId: scope.teamId, actorId: scope.sponsorUserId, returnUrl: home.href, email,
+    teamId: scope.teamId, actorId: scope.sponsorUserId, returnUrl: home.href, bankId,
   })
   // Only the recorded link is returned. A simultaneous first request may create another
   // unissued, short-lived link upstream, but cannot expose it or associate it with a bank.
@@ -89,9 +90,9 @@ export async function startBankConnection(deps: BankServices, grants: Access[], 
     const existing = await tx.financeBankConnection.findFirst({ where: { id, bookId: book.id } })
     if (existing) return resume(existing)
     const owner = { id, bookId: book.id, provider: provider.id, environment: provider.environment }
-    const credential = sealBankCredential(deps.encryptionKeyRing, owner, { kind: 'link', token: pending.link_token, url: pending.hosted_link_url })
+    const credential = sealBankCredential(deps.encryptionKeyRing, owner, { kind: 'link', token: pending.link_token, url: pending.hosted_link_url, bankId })
     await tx.financeBankConnection.create({ data: { ...owner, actorId: scope.sponsorUserId, status: 'pending',
-      credential, expiresAt: new Date(pending.expiration) } })
+      credential, institution: pending.institution, expiresAt: new Date(pending.expiration) } })
     return { id, url: pending.hosted_link_url }
   })
 }

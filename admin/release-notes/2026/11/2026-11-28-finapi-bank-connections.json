@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Find and connect your bank",
+  "changes": [
+    "In Admin → Finance → Bank connections, search for a bank across supported countries or browse by country. Approve read-only access through finAPI to see the bank and its accounts in the table."
+  ]
+}
