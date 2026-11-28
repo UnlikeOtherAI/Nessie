@@ -95,6 +95,9 @@
         "industries": {
           "label": "業種別",
           "summary": "脱出ゲーム、飲食店、建築設計、建設業、醸造所など。"
+        },
+        "teamFinance": {
+          "label": "チーム財務"
         }
       }
     },
@@ -150,7 +153,8 @@
       "support": "顧客サポート",
       "sharedDocuments": "共有ドキュメント",
       "employees": "デジタル社員",
-      "industries": "業種別"
+      "industries": "業種別",
+      "teamFinance": "チーム財務"
     },
     "documentation": {
       "title": "ドキュメント"

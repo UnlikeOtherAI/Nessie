@@ -1,0 +1,32 @@
+{
+  "intro": "A customer pays part of an invoice, then you issue a credit note. Before you send a reminder, how much is still due? Open the invoice in Finance to see the payment, the credit and the balance they leave.",
+  "rollout": "Finance is in limited rollout. If you have access, select your team and open Finance. Your permissions determine which of that team’s records you can see and change.",
+  "example": {
+    "title": "Try an example invoice",
+    "invoice": "Invoice amount",
+    "entries": "Include in the balance",
+    "payment": "Payment received",
+    "credit": "Credit note",
+    "balance": "Still owed"
+  },
+  "receipts": {
+    "title": "Find the receipt behind an expense",
+    "text": "A colleague has already recorded a train fare. Link the receipt to that expense and the original file stays with the entry. If you re-upload your own saved original, you can reopen the receipt while you still have access. For a supplier bill paid in instalments, open the bill to see each payment and the amount left to pay."
+  },
+  "bank": {
+    "title": "Close the books against the bank statement",
+    "text": "Import the bank’s CSV and match its lines to the transactions in your cash account. When the balances agree and the lines are accounted for, you can close the statement. If a correction comes in later, reopen it with a reason. The earlier closure stays in the history."
+  },
+  "accounting": {
+    "title": "Accounting statements",
+    "text": "Open <strong>Finance → Reports → Accounting statements</strong> and choose a period. The trial balance, profit and loss and balance sheet show only posted journal entries. Choose <strong>Keep this version in the link</strong> or download it as CSV or JSON."
+  },
+  "schedules": {
+    "title": "Decide when to record next month’s rent",
+    "text": "A schedule brings the rent up for review on its due date. Someone on the team checks the entry and confirms it before the account balance changes. Once the period is ready, save a dated report for your accountant. Its figures stay the same when you download it again."
+  },
+  "start": {
+    "text": "You can ask Nessie’s Assistant how to do a task from a Finance page. The <guide>team Finance guide</guide> walks through receipts, accounts, reconciliation and schedules.",
+    "cta": "Ask about Finance access"
+  }
+}

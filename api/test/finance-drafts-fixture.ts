@@ -9,8 +9,8 @@ import { createPolicyRule } from '../src/services/policy-rules.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 export const draftEntered = <T>(value: T) => ({ value, source: { kind: 'entered' } })
-export const createFinanceDraftFixture = async () => {
-  const f = await createFinanceClientFixture()
+export const createFinanceDraftFixture = async (options: Parameters<typeof createFinanceClientFixture>[0] = {}) => {
+  const f = await createFinanceClientFixture(options)
   const capability = await f.service.capabilities(f.state.actor)
   if (capability.state !== 'ready') throw Error('Fixture CRM binding is not ready')
   const human = f.human

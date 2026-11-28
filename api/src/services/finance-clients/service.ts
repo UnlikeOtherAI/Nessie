@@ -6,6 +6,7 @@ import { FinanceClientRefSchema, FinanceClientSearchQuerySchema, FinanceClientCr
 import { createCrmAuthorityAccess, readProfileMapping, type CrmProfileDeps } from '../comms/crm-records/access.js'
 import { loadVisibleCustomerAuthority } from '../comms/customer-authority-access.js'
 import { prepareFinanceHumanAuthority, requireFinanceHumanAccess } from '../finance-authority.js'
+import { pairedFinanceCredentialId } from '../finance-paired-access.js'
 import { financeClientBindingFor } from './binding.js'
 import { canonicalFinanceCrmEndpoint, initializeFinanceClientNamespace,
   transitionFinanceClientNamespace } from './namespace.js'
@@ -196,6 +197,8 @@ export const createFinanceClientService = (deps: CrmProfileDeps) => {
     },
     async transitionNamespace(source: AuthorizedActionContext,
       input: { endpoint: string; expectedNamespaceId: string }) {
+      if (pairedFinanceCredentialId(source))
+        throw new FinanceClientError(403, 'denied', 'FINANCE_CLIENT_PERSON_REQUIRED')
       return withAuthority(source, actor => transitionFinanceClientNamespace(deps.prisma, input, actor))
     },
   }

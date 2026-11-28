@@ -132,14 +132,18 @@ export const downloadAuthedPath = async (
   await saveDownloadBlob(blob, filename, context)
 }
 
+/** A document number such as "J/000001" carries path separators, which the phone app's save sheet refuses. */
+const downloadFileName = (filename: string): string => filename.replace(/[\u0000-\u001f\u007f\\/]/g, '-')
+
 /** Save generated exports through the same browser/native owner as downloaded files. */
 export const saveDownloadBlob = async (
   blob: Blob, filename: string, context: TeamContentContext,
 ): Promise<void> => {
   assertCurrentTeamContent(context)
-  if (await downloadNativeFile(blob, filename, context.signal)) return
+  const name = downloadFileName(filename)
+  if (await downloadNativeFile(blob, name, context.signal)) return
   assertCurrentTeamContent(context)
-  saveBrowserDownloadBlob(blob, filename)
+  saveBrowserDownloadBlob(blob, name)
 }
 
 export const saveBrowserDownloadBlob = (blob: Blob, filename: string): void => {

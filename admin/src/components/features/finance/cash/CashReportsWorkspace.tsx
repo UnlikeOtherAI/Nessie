@@ -7,6 +7,7 @@ import { FINANCE_CASH_PAGE_SIZE } from '@nessie/schemas/finance-cash'
 import { useApiClient } from '../../../../providers/ApiClientProvider'
 import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
+import { useTabParam } from '../../../../navigation/useTabParam'
 import { cashErrorKey } from '../../../../facades/finance-cash/api'
 import { cashAreaLabel, cashPagePath } from '../../../../facades/finance-cash/presentation'
 import { downloadCashReport, freezeCashReport, useCashOverview, useCashReport } from '../../../../facades/finance-cash-reports/api'
@@ -14,15 +15,20 @@ import {
   cashBalancesModel, cashReportCurrencyOptions, cashReportFormModel, cashReportModel, reportFlows,
 } from '../../../../facades/finance-cash-reports/model'
 import { PageBody, PageFooter } from '../../../shared/PageBody'
+import { TabBar } from '../../../primitives/TabBar'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { FormField } from '../../../shared/FormField'
 import { Select } from '../../../shared/FormControls'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { FinanceDataTable } from '../FinanceDataTable'
 import { CashFacts } from './CashFacts'
+import { LedgerStatementsWorkspace } from './LedgerStatementsWorkspace'
 import { ReportingForm } from './ReportingForm'
 
 const secondary = 'admin-button admin-button-secondary admin-button-wrap min-h-11'
+const reportViews = ['cash', 'accounting'] as const
+const filterParams = ['since', 'until', 'currency', 'sourceCurrency', 'flow', 'page', 'from', 'bookId',
+  'throughSequence', 'statement', 'account', 'mode', 'activityPage']
 
 function CashBalances({ balances, through }: { balances: FinanceCashReport['balances']; through: string }) {
   const { t, i18n } = useTranslation('finance')
@@ -70,15 +76,16 @@ function CashReportResults({ period, selection, onFilter }: { period: FinanceRep
     setBusy(true); setStatus('')
     try {
       await freezeCashReport(api, period, canExport)
-      if (canExport()) { setStatus('exportSaved'); query.refetch() }
-    } catch (error) { if (canExport()) setStatus(error instanceof Error && error.message === 'storage' ? 'exportRetry' : 'exportFailed') }
-    finally { setBusy(false) }
+      setStatus('exportSaved')
+    } catch { setStatus('exportFailed') }
+    // The list also shows a snapshot whose confirmation was lost on the way back.
+    finally { setBusy(false); query.refetch() }
   }
   const download = async (id: string, format: 'csv' | 'json') => {
     if (!canExport() || busy) return
     setBusy(true); setStatus('')
     try { await downloadCashReport(id, format, period, readToken?.() ?? null, canExport) }
-    catch { if (canExport()) setStatus('exportFailed') }
+    catch { setStatus('exportFailed') }
     finally { setBusy(false) }
   }
   const pageCount = Math.ceil(report.total / FINANCE_CASH_PAGE_SIZE)
@@ -138,21 +145,25 @@ function CashReportResults({ period, selection, onFilter }: { period: FinanceRep
   </>
 }
 
-function CashPeriodForm({ selection, onApply }: {
-  selection: ReportQuery; onApply: (period: FinanceReportPeriod) => void
+function CashPeriodForm({ selection, periodKey, onApply }: {
+  selection: ReportQuery; periodKey: string; onApply: (period: FinanceReportPeriod) => void
 }) {
   const { t } = useTranslation('finance')
-  const [editor, setEditor] = useState({ since: selection.since, until: selection.until, currency: selection.currency ?? '' })
-  const [invalid, setInvalid] = useState(false)
+  const initial = { periodKey, since: selection.since, until: selection.until, currency: selection.currency ?? '', invalid: false }
+  const [editor, setEditor] = useState(initial)
+  // Reset the draft on period changes without remounting the focused control.
+  if (editor.periodKey !== periodKey) setEditor(initial)
   return <ReportingForm model={cashReportFormModel(editor, t)} blank={t('cashReports.originalCurrencies')} busy={false}
-    onChange={(id, value) => { setInvalid(false); setEditor(previous => ({ ...previous, [id]: value })) }}
+    onChange={(id, value) => setEditor(previous => ({ ...previous, [id]: value, invalid: false }))}
     onSubmit={event => {
       event.preventDefault()
-      const parsed = FinanceReportPeriodSchema.safeParse({ ...editor, currency: editor.currency || undefined })
+      const parsed = FinanceReportPeriodSchema.safeParse({
+        since: editor.since, until: editor.until, currency: editor.currency || undefined,
+      })
       if (parsed.success) onApply(parsed.data)
-      else setInvalid(true)
+      else setEditor(previous => ({ ...previous, invalid: true }))
     }}>
-    {invalid && <p role="alert">{t('cashReports.invalidPeriod')}</p>}
+    {editor.invalid && <p role="alert">{t('cashReports.invalidPeriod')}</p>}
   </ReportingForm>
 }
 
@@ -161,7 +172,12 @@ export function CashReportsWorkspace() {
   const open = useOpenRoute()
   const overview = useCashOverview()
   const [params, setParams] = useSearchParams()
-  const through = overview.data?.through
+  const [view, setView] = useTabParam('view', reportViews, 'cash', { clears: filterParams })
+  // The team's business date only seeds the period. Keeping the last one read leaves the period form, and an export
+  // in progress, in place while the page re-reads; the report itself is still shown only from a current read.
+  const [lastThrough, setLastThrough] = useState<string>()
+  if (overview.data && overview.data.through !== lastThrough) setLastThrough(overview.data.through)
+  const through = overview.data?.through ?? lastThrough
   const selection = through ? FinanceCashReportQuerySchema.safeParse({
     since: params.get('since') || through.slice(0, 8) + '01', until: params.get('until') || through,
     currency: params.get('currency') || undefined, sourceCurrency: params.get('sourceCurrency') || undefined,
@@ -175,12 +191,22 @@ export function CashReportsWorkspace() {
   return <div className="flex h-full min-h-0 min-w-0 flex-col" data-nessie-private>
     <ScreenHeader title={t('menu.reports')} onBack={() => { void open('/finance') }} />
     <PageBody>
+      <TabBar ariaLabel={t('menu.reports')} value={view} onChange={setView} items={[
+        { value: 'cash', label: t('ledgerStatements.cash') },
+        { value: 'accounting', label: t('ledgerStatements.title') },
+      ]} />
       {overview.isError ? <div><p role="alert">{t('cash.' + cashErrorKey(overview.error))}</p>
         <button type="button" className={secondary} onClick={overview.refetch}>{t('cash.retry')}</button></div>
-        : active && period ? <>
-          <CashPeriodForm key={periodKey} selection={active} onApply={value => {
-            setParams(new URLSearchParams({ since: value.since, until: value.until,
-              ...(value.currency && { currency: value.currency }) }), { replace: true })
+        : view === 'accounting' && through ? <LedgerStatementsWorkspace through={through} />
+          : view === 'cash' && active && period ? <>
+          <CashPeriodForm periodKey={periodKey} selection={active} onApply={value => {
+            const next = new URLSearchParams(params)
+            next.set('since', value.since)
+            next.set('until', value.until)
+            if (value.currency) next.set('currency', value.currency)
+            else next.delete('currency')
+            for (const key of ['sourceCurrency', 'flow', 'page']) next.delete(key)
+            setParams(next, { replace: true })
           }} />
           <CashReportResults key={periodKey} period={period} selection={active} onFilter={(key, value) => {
             const next = new URLSearchParams(params)

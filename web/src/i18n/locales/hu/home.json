@@ -88,7 +88,6 @@
           "when": "Minden hétfőn · 08:00",
           "chores": {
             "report": "Heti jelentés a #leadership csatornára",
-            "invoices": "Kifizetetlen számlák sürgetése",
             "roadmap": "Az ütemterv-dokumentum frissítése"
           },
           "chip": "A 38. hét kész · a következő futás 7 nap múlva"

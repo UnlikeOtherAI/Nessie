@@ -132,6 +132,11 @@
       "title": "Contactes i safata de sortida",
       "summary": "Envia un missatge a tota una llista per correu o missatge de text, i revisa els missatges que els agents han preparat abans d’enviar-los."
     },
+    "teamFinance": {
+      "navLabel": "Finances de l’equip",
+      "title": "Porteu la comptabilitat de l’equip amb Nessie Finances",
+      "summary": "Vegeu què encara deu un client, trobeu el justificant d’una despesa i comproveu els comptes amb un extracte bancari."
+    },
     "projectManagement": {
       "navLabel": "Gestió de projectes",
       "title": "Gestionar projectes amb agents als taulers",

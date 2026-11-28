@@ -1,6 +1,7 @@
 import type { FinanceCashArea, FinanceCashPage, FinanceCashRow } from '@nessie/schemas/finance-cash'
 import type { FinanceFactGroup, FinanceOption, FinanceWorkspaceModel } from '../../lib/interface/catalogue.generated'
 import { formatNativeSummaryAmount } from '../finance-native-summary/presentation'
+import { bankListPath } from './bank-model'
 
 export type CashText = (key: string) => string
 export const cashAreas = ['accounts', 'transactions', 'receipts', 'suppliers', 'reconciliation', 'schedules', 'templates', 'reports', 'preferences'] as const
@@ -47,6 +48,12 @@ export function cashWorkspaceModel(page: FinanceCashPage, locale: string, t: Cas
     rows: page.rows.map(row => ({ id: row.id, openLabel: row.title, cells: fields.map(key => format(row, key)) })) } }
 }
 
+/** A saved record as a picker names it, with the same dates and amounts its own page shows. */
+export const cashRecordOptionLabel = (row: FinanceCashRow, locale: string) => [row.title,
+  row.date ? cashDateLabel(row.date, locale) : undefined,
+  row.amount && row.currency ? cashMoneyLabel(row.amount, locale, row.currency) : undefined,
+].filter(Boolean).join(' · ')
+
 export function cashAccountModel(row: FinanceCashRow, write: boolean, locale: string, t: CashText, through?: string) {
   const facts: FinanceFactGroup = { id: 'account', title: t('cash.account'), facts: [
     { label: t('cash.status'), value: t('cash.' + cashStatus(row)) },
@@ -55,7 +62,10 @@ export function cashAccountModel(row: FinanceCashRow, write: boolean, locale: st
   ] }
   const management = (['renameAccount', row.archived ? 'reactivateAccount' : 'archiveAccount'] as const)
     .map(id => ({ id, label: t('cash.action.' + id) }))
-  const links: FinanceOption[] = [{ id: cashPagePath('schedules') + '?account=' + row.id, label: cashAreaLabel('schedules', t) }]
+  const links: FinanceOption[] = [
+    { id: bankListPath('unmatched', row.id), label: cashAreaLabel('reconciliation', t) },
+    { id: cashPagePath('schedules') + '?account=' + row.id, label: cashAreaLabel('schedules', t) },
+  ]
   return { title: row.title, facts, management: write ? management : [], links }
 }
 
@@ -72,7 +82,8 @@ export function cashMovementModel(row: FinanceCashRow, write: boolean, locale: s
   if (row.accountId) links.push({ id: cashRecordPath('accounts', row.accountId), label: row.account ?? t('cash.account') })
   if (row.transferEntryId) links.push({ id: cashRecordPath('transactions', row.transferEntryId), label: t('cash.openTransferLeg') })
   if (row.transferFeeId) links.push({ id: cashRecordPath('transactions', row.transferFeeId), label: t('cash.openTransferFee') })
-  if (row.transferFeeForId) links.push({ id: cashRecordPath('transactions', row.transferFeeForId), label: t('cash.openTransferLeg') })
+  // A fee posts in the sending account, so its transfer is not "in the other account".
+  if (row.transferFeeForId) links.push({ id: cashRecordPath('transactions', row.transferFeeForId), label: t('cash.openFeeTransfer') })
   if (row.reversesId) links.push({ id: cashRecordPath('transactions', row.reversesId), label: t('cash.openOriginal') })
   if (row.reversedById) links.push({ id: cashRecordPath('transactions', row.reversedById), label: t('cash.openReversal') })
   if (row.payableBill) links.push({ id: cashRecordPath('suppliers', row.payableBill.supplierId) + '?bill=' + row.payableBill.id,

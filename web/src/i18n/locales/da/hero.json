@@ -63,9 +63,9 @@
       },
       "finance": {
         "label": "Økonomi",
-        "title": "Luk regnskabet uden sene nætter.",
-        "summary": "Forfaldne fakturaer rykkes hver uge, i din tone.",
-        "stages": ["Mandagstjek", "Finder forfaldne", "Skriver rykkere", "Du godkender", "Pengene kommer ind"]
+        "title": "Gennemgå forfaldne fakturaer",
+        "summary": "Vedhæft en eksport fra Økonomi for at gennemgå forfaldne fakturaer og skrive udkast til rykkere.",
+        "stages": ["Vedhæft eksporten", "Finder forfaldne", "Skriver rykkere"]
       },
       "operations": {
         "label": "Drift",

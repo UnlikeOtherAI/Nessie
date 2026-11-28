@@ -3,9 +3,11 @@
     "title": "Arbeta med teamets ekonomi",
     "text": [
       "Välj ditt team och öppna <strong>Ekonomi</strong> i huvudnavigeringen. Varje team har sina egna poster. Din åtkomst i teamet avgör vad du kan se och ändra.",
-      "<strong>Demo med exempelposter</strong> är en rundtur på 547 skärmar med fiktiva data. I teamets kassabok registrerar du pengar som redan har flyttats. Även en överföringspost registrerar bara förflyttningen i din bokföring."
+      "<strong>Demo med exempelposter</strong> är en rundtur på 547 skärmar med fiktiva data. I teamets kassabok registrerar du pengar som redan har flyttats. Även en överföringspost registrerar bara förflyttningen i din bokföring.",
+      "Om ett anslutet program begär att ägarskapet för bokföringen i Xero ska ändras öppnar du <strong>Appar</strong> › <strong>Xero</strong> › <strong>Översikt</strong>. Välj teamets anslutning, kontrollera Xero-organisationen och bekräfta eller avböj begäran. Ekonomi i Nessie fungerar även utan Xero."
     ],
     "items": [
+      "<financeClientBalance>Kontrollera kundens saldo</financeClientBalance>",
       "<financeAccounts>Granska konton och korrigera transaktioner</financeAccounts>",
       "<financeCategories>Kategorisera och tagga transaktioner</financeCategories>",
       "<financeReceipts>Registrera och bokför ett utgiftskvitto</financeReceipts>",
@@ -25,25 +27,32 @@
     "steps": [
       "Öppna <strong>Ekonomi</strong> › <strong>Konton</strong> och välj <strong>Lägg till konto</strong>. Ange namn, valuta, öppningsdatum och ingående saldo. Använd ett aktivt konto för nya poster.",
       "Öppna ett konto för att granska dess transaktioner. Ställ in <strong>Till och med</strong> för att se saldot per den bokningsdagen. Välj <strong>Hantera konto</strong> för att byta namn på, arkivera eller återaktivera kontot. Avsluta eventuella återstående scheman innan du arkiverar kontot. Kontot behåller sin historik och sitt saldo.",
-      "Öppna posten du vill korrigera, från kontot eller från <strong>Transaktioner</strong>. Ta först bort eventuell matchning mot kontoutdraget och kontrollera båda kontona vid en överföring. Välj <strong>Motbokför transaktion</strong> eller <strong>Motbokför överföring</strong> och ange datum och anledning. En motbokning av en överföring kvittar båda posterna. Om transaktionen kommer från ett kvitto, öppna kvittot för att korrigera det."
+      "Öppna posten du vill korrigera, från kontot eller från <strong>Transaktioner</strong>. Ta först bort eventuell matchning mot kontoutdraget och kontrollera båda kontona vid en överföring. Välj <strong>Motbokför transaktion</strong> eller <strong>Motbokför överföring</strong> och ange datum och anledning. En motbokning av en överföring kvittar båda posterna. Om transaktionen kommer från ett kvitto, öppna kvittot för att korrigera det.",
+      "Granska begäranden från anslutna program under <strong>Godkännanden i kassaboken</strong>.",
+      "Öppna <strong>Ekonomi</strong> › <strong>Transaktioner</strong> › <strong>Sök en ekonomisk åtgärd</strong> och ange den ursprungliga åtgärdsnyckeln. Du behöver behörighet att återfinna åtgärder i det valda teamet och att visa den tillhörande posten."
     ]
   },
   "financeCategories": {
     "title": "Kategorisera och tagga transaktioner",
     "steps": [
       "Öppna <strong>Ekonomi</strong> › <strong>Inställningar</strong> för att lägga till, byta namn på, arkivera eller återställa en kategori eller tagg. Arkiverade poster finns kvar på befintliga transaktioner men kan inte tilldelas till nya. Öppna en kategori eller tagg för att se motsvarande transaktioner.",
-      "Under <strong>Transaktioner</strong> öppnar du en post för att tilldela kategorier och taggar. För att dela upp den mellan kategorier anger du belopp som summerar till det ursprungliga beloppet med tecken i transaktionens valuta. Posten sparar en historik över dessa ändringar."
+      "Under <strong>Transaktioner</strong> öppnar du en post för att tilldela kategorier och taggar. För att dela upp den mellan kategorier anger du belopp som summerar till det ursprungliga beloppet med tecken i transaktionens valuta. Posten sparar en historik över dessa ändringar.",
+      "Historiken för kategorier och taggar visar användar-ID för varje ny ändring."
     ]
   },
   "financeReceipts": {
     "title": "Registrera och bokför ett utgiftskvitto",
     "steps": [
-      "Öppna <strong>Ekonomi</strong> › <strong>Kvitton</strong>. Lägg till leverantören vid behov, välj sedan <strong>Lägg till kvitto</strong> och bifoga originalet som PDF, JPEG eller PNG, upp till 5 MiB. Ange beloppet och valutan som visas på kvittot.",
+      "Öppna <strong>Ekonomi</strong> › <strong>Kvitton</strong>. Lägg till leverantören vid behov, välj sedan <strong>Lägg till kvitto</strong> och bifoga originalet som PDF, JPEG eller PNG, upp till 5 MiB. Ange beloppet och valutan som visas på kvittot. Du kan också be om ett förslag när du lägger till kvittot.",
       "Öppna det sparade kvittot och välj <strong>Registrera utgift</strong>. Välj ett aktivt konto i kvittots valuta och ange det faktiska betalningsdatumet. Du kan ladda ner originalet från kvittot.",
-      "För att korrigera ett bokfört kvitto, ta först bort eventuell matchning mot kontoutdraget för dess transaktion. Öppna kvittot, välj <strong>Makulera kvitto</strong> och ange en anledning och korrigeringsdatum. Originalet och korrigeringen finns kvar i <strong>Kvittohistorik</strong>."
+      "För att korrigera ett bokfört kvitto, ta först bort eventuell matchning mot kontoutdraget för dess transaktion. Öppna kvittot, välj <strong>Makulera kvitto</strong> och ange en anledning och korrigeringsdatum. Originalet och korrigeringen finns kvar i <strong>Kvittohistorik</strong>.",
+      "Granska begäranden från anslutna program under <strong>Godkännanden i kassaboken</strong>."
     ],
     "after": [
-      "För att specificera ett ej bokfört kvitto, öppna <strong>Radposter</strong> och välj <strong>Lägg till kvittorad</strong> eller <strong>Redigera rader</strong>. Kontrollera att raderna summerar till det sparade kvittobeloppet innan du registrerar eller kopplar kvittot. Om samma fil redan har sparats, välj <strong>Öppna sparat kvitto</strong> för att öppna originalet och kontrollera uppgifterna."
+      "En administratör kan ge separata behörigheter för att lägga till och redigera kvitton, bokföra utgifter och makulera kvitton. Om Ekonomi erbjuder att öppna en dubblett igen visas kvittot som du laddade upp.",
+      "För att specificera ett ej bokfört kvitto, öppna <strong>Radposter</strong> och välj <strong>Lägg till kvittorad</strong> eller <strong>Redigera rader</strong>. Kontrollera att raderna summerar till det sparade kvittobeloppet innan du registrerar eller kopplar kvittot. Om samma fil redan har sparats, välj <strong>Öppna sparat kvitto</strong> för att öppna originalet och kontrollera uppgifterna.",
+      "Välj originalfilen för att förhandsgranska eller ladda ned den. Om det tryckta styckpriset inkluderar moms väljer du alternativet med moms och anger det tryckta priset.",
+      "Välj <strong>Föreslå kategori</strong> för att be teamets modell om en utgiftskategori. Jämför förslaget med originalet och godkänn det eller välj en annan kategori. Kategorin läggs på utgiften när du bokför eller kopplar den. Lägg först till utgiftskategorier under <strong>Ekonomi</strong> › <strong>Inställningar</strong>. Om filen inte kan läsas eller ingen AI-modell är tillgänglig väljer du kategorin själv."
     ]
   },
   "financeReceiptMatching": {
@@ -57,18 +66,27 @@
   "financeSupplierBills": {
     "title": "Följ upp leverantörsfakturor och betalningar",
     "steps": [
+      "Använd en unik referens för varje leverantör med samma namn.",
       "Öppna <strong>Ekonomi</strong> › <strong>Leverantörer</strong>, välj leverantören och använd <strong>Spara faktura</strong>. Ange fakturauppgifterna och spara. För att behålla originalet tillsammans med fakturan väljer du ett obokfört <strong>Källkvitto</strong> med samma belopp och valuta. Det måste ange samma leverantör eller ha leverantörsfältet tomt. Öppna källkvittot för att ladda ner originalet.",
       "Öppna den sparade fakturan under <strong>Leverantörsfakturor</strong>. För att minska det du är skyldig väljer du <strong>Registrera leverantörskredit</strong> och anger en kredit upp till det utestående beloppet. För pengar du redan har betalat väljer du <strong>Registrera redan gjord betalning</strong> och väljer ett aktivt konto i fakturans valuta. Du kan registrera en delbetalning. När du sparar läggs en utgående kontopost till.",
-      "För att rätta en betalningspost tar du först bort eventuell bankmatchning från dess kontopost. Välj <strong>Motbokför betalningspost</strong> i leverantörsfakturan, ange en anledning och använd ett datum i en öppen period. Betalningen och rättelsen finns kvar i fakturans historik."
+      "För att rätta en betalningspost tar du först bort eventuell bankmatchning från dess kontopost. Välj <strong>Motbokför betalningspost</strong> i leverantörsfakturan, ange en anledning och använd ett datum i en öppen period. Betalningen och rättelsen finns kvar i fakturans historik.",
+      "Rätta en kreditnota från en leverantör genom att <strong>återföra den i fakturans historik</strong>. Återför fakturans betalningar och kreditnotor innan du <strong>makulerar fakturan</strong>. Fakturan, originalunderlaget och historiken sparas.",
+      "När ett anslutet program föreslår en ändring öppnar du leverantören eller fakturan. Kontrollera beloppen och eventuella betalningsrörelser och godkänn eller avvisa förslaget.",
+      "Koppla den registrerade debiteringen till fakturan. Den ursprungliga bokföringsposten finns kvar om kopplingen tas bort."
     ]
   },
   "financeBank": {
     "title": "Avstämning av ett kontoutdrag",
     "steps": [
-      "Öppna <strong>Ekonomi</strong> › <strong>Bankavstämning</strong> › <strong>Importera kontoutdrag</strong>. Välj kontot, ange kontoutdragets slutdatum och bankens utgående saldo och bifoga originalet som UTF-8-CSV.",
+      "Öppna <strong>Ekonomi</strong> › <strong>Bankavstämning</strong> › <strong>Importera kontoutdrag</strong>. Välj kontot, ange kontoutdragets slutdatum och bankens utgående saldo och bifoga originalet som UTF-8-CSV. Du kan också öppna kontot under <strong>Konton</strong> och välja <strong>Bankavstämning</strong>. Samma konto förblir valt under importen och när du går tillbaka.",
       "Använd kolumnerna <code>reference,date,description,amount</code>, datum i formatet <code>YYYY-MM-DD</code> och belopp med decimalpunkt. Använd positiva belopp för pengar in och negativa belopp för pengar ut.",
+      "För en period utan kontohändelser laddar du upp en CSV-fil med bara kolumnrubrikerna ovan. Ange ett slutdatum i den öppna perioden som det ännu inte finns något sparat kontoutdrag för på det här kontot. Ange föregående kontoutdrags utgående saldo eller kontots ingående saldo om det är det första utdraget. Välj <strong>Granska import</strong> och sedan <strong>Importera kontoutdrag</strong>.",
       "Välj <strong>Granska import</strong> och kontrollera ogiltiga, dubbla eller motstridiga rader. Rätta felen i CSV-filen och försök importera igen. Öppna en omatchad rad och välj <strong>Matcha transaktion</strong> för en post på samma konto med samma belopp och samma tecken.",
-      "Välj <strong>Stäng kontoutdrag</strong> när alla rader och transaktioner fram till slutdatumet är matchade och saldona stämmer. För att göra en korrigering, använd <strong>Öppna kontoutdrag igen</strong> på det senast stängda kontoutdraget och ange en anledning. Du kan granska dess historik och ladda ner det sparade originalet."
+      "Om en rad i kontoutdraget omfattar flera poster, till exempel en överföring och avgiften för den, väljer du <strong>Kombinera transaktioner</strong> på raden. Välj minst två lämpliga poster på samma konto och i samma valuta vars belopp med respektive tecken summerar till exakt radens belopp. Välj <strong>Matcha valda transaktioner</strong> och bekräfta.",
+      "Öppna programmets begäran via länken till raden i kontoutdraget. Jämför <strong>Före</strong> och <strong>Efter</strong> för att kontrollera datum och belopp för de berörda posterna. Välj <strong>Matcha valda transaktioner</strong> i begäran för att bekräfta den.",
+      "Välj <strong>Stäng kontoutdrag</strong> när alla rader och transaktioner fram till slutdatumet är matchade och saldona stämmer. För att göra en korrigering, använd <strong>Öppna kontoutdrag igen</strong> på det senast stängda kontoutdraget och ange en anledning. Du kan granska dess historik och ladda ner det sparade originalet.",
+      "Öppna en kontoutdragsrad och granska transaktionerna före och efter ändringen, användar-ID:t och tidpunkten i matchningshistoriken.",
+      "Öppna länken till förslaget från det anslutna programmet. Kontrollera raderna på kontoutdraget eller saldona och godkänn eller avvisa ändringen."
     ]
   },
   "financeTemplates": {
@@ -87,10 +105,12 @@
     "steps": [
       "Öppna <strong>Ekonomi</strong> › <strong>Schemalagda poster</strong> › <strong>Nytt schema</strong>. Välj ett aktivt konto och ange ett positivt belopp för pengar in eller ett negativt belopp för pengar ut.",
       "Ange frekvens och första datum. Du kan avsluta schemat på ett datum eller efter ett visst antal tillfällen. Kontrollera <strong>Nästa tillfällen</strong> innan du sparar.",
-      "När en post förfaller väljer du <strong>Registrera post</strong> och bekräftar det faktiska beloppet och beskrivningen för att bokföra den, eller väljer <strong>Hoppa över post</strong>. Använd schemats kontroller för att redigera kommande poster, pausa, återuppta eller avbryta schemat. När du återupptar väljer du om du vill granska eller hoppa över missade datum."
+      "När en post förfaller väljer du <strong>Registrera post</strong> och bekräftar det faktiska beloppet och beskrivningen för att bokföra den, eller väljer <strong>Hoppa över post</strong>. Använd schemats kontroller för att redigera kommande poster, pausa, återuppta eller avbryta schemat. När du återupptar väljer du om du vill granska eller hoppa över missade datum.",
+      "En ansluten app kan be dig bokföra en post som har förfallit. Öppna schemat från begäran och kontrollera datum, konton och belopp innan du bestämmer dig. Den slutförda begäran länkar till den bokförda transaktionen."
     ]
   },
   "financeCashReports": {
+    "text": ["Nya exporter innehåller periodens ingående och utgående kassasaldo. Motbokningar använder växelkursen för den ursprungliga postens datum. Bryttiden för fordringar följer rapportens tidszon."],
     "title": "Granska kassarapporter och frys en revisorsexport",
     "steps": [
       "Under <strong>Ekonomi</strong> hittar du <strong>Kassasaldon</strong> och väljer <strong>Rapporter</strong>. Ange <strong>Från</strong> och <strong>Till</strong>, välj eventuellt en rapporteringsvaluta och välj <strong>Tillämpa period</strong>.",
@@ -101,6 +121,12 @@
     "after": [
       "Exporten innehåller uppgifter om kontoutdrag som slutar i den valda perioden och länkar till originalen. Den innehåller kundfordringar och leverantörsfakturor till och med slutdatumet, när sådana finns tillgängliga. Exporten listar de avsnitt som den inte kunde ta med. För att ladda ner en sparad export med kundfordringar behöver du åtkomst till dessa poster.",
       "För ett team med registrerade kundfordringar kan du frysa en export innan du lägger till ett kassakonto. Du behöver behörighet att visa och skapa kassaposter och läsa teamets kundfordringar."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Bokföringsrapporter",
+    "text": [
+      "Öppna Ekonomi → Rapporter → Bokföringsrapporter och välj period. Öppna ett konto för att se verifikationerna bakom saldot. Rapporterna och nedladdningarna omfattar bokförda poster till och med det visade löpnumret."
     ]
   },
   "financeReporting": {
@@ -118,10 +144,20 @@
       "Öppna det sparade utkastet och välj <strong>Granska sparad faktura</strong>. Kontrollera uppgifterna och välj <strong>Förbered numrerat dokument</strong>. Använd <strong>Öppna numrerad förberedelse</strong> eller hitta den under <strong>Förberedda dokument</strong> och välj <strong>Ladda ner fast PDF</strong>.",
       "I förberedelsen väljer du <strong>Koppla originalbevis</strong> och väljer det ursprungliga JSON-underlaget från ett teamärende du har läsbehörighet till. Kontrollera att det visar när mottagaren fick exakt PDF-filen eller fick åtkomst till den. Granska uppgifterna och välj <strong>Registrera detta bevis</strong>.",
       "För tjeckiska dokument som kräver deklarationer kan varje ansvarig person använda <strong>Ladda ner min deklaration</strong>, bifoga sedan sitt originella JSON-underlag till ett teamärende och registrera sitt eget godkännande. De två rollerna omfattar två separata ansvarsområden: ansvaret för transaktionen och ansvaret för bokföringsposten.",
-      "När det krävda beviset är registrerat väljer du <strong>Slutför utfärdande</strong> och <strong>Bekräfta utfärdande</strong>. Använd <strong>Öppna utfärdat dokument</strong> för att kontrollera resultatet. Den numrerade förberedelsen räknas som utfärdad när du har bekräftat och Nessie har registrerat utfärdandet."
+      "När det krävda beviset är registrerat väljer du <strong>Slutför utfärdande</strong> och <strong>Bekräfta utfärdande</strong>. Använd <strong>Öppna utfärdat dokument</strong> för att kontrollera resultatet. Den numrerade förberedelsen räknas som utfärdad när du har bekräftat och Nessie har registrerat utfärdandet.",
+      "Öppna den utfärdade kreditnotan i Ekonomi. Fördela det tillgängliga beloppet på en faktura eller registrera en redan genomförd återbetalning."
     ],
     "after": [
       "Om du vill skicka den låsta PDF-filen från den numrerade förberedelsen via e-post väljer du <strong>Skicka PDF via e-post</strong> på dokumentets utfärdandedatum (UTC). Välj en Mail-brevlåda som delas med teamet och kontrollera den sparade mottagaren, PDF-filen och meddelandet. Välj <strong>Granska e-post</strong> och sedan <strong>Skicka e-post</strong>. Om resultatet är oklart väljer du <strong>Kontrollera sändningsstatus</strong>. Att e-postservern accepterar meddelandet dokumenteras som bevis på överföringen. Gå tillbaka till förberedelsen för att bekräfta utfärdandet."
+    ]
+  },
+  "financeClientBalance": {
+    "title": "Kontrollera kundens saldo",
+    "text": [
+      "Öppna <strong>Kunder</strong>, välj kunden och öppna <strong>Ekonomi</strong>.",
+      "<strong>Fakturasaldo</strong> visar beloppet som återstår att betala på utfärdade fakturor. <strong>Nettosaldo</strong> drar av de tillgängliga, ännu inte avräknade beloppen från registrerade inbetalningar och krediter för samma gäldenär. Varje valuta visas separat. Ett negativt nettosaldo är ett tillgodohavande för kunden. Om uppgifterna som behövs saknas visas inget nettosaldo.",
+      "En öppen faktura på 120 GBP och en registrerad, ännu inte avräknad inbetalning på 50 GBP för samma gäldenär ger ett fakturasaldo på 120 GBP och ett nettosaldo på 70 GBP.",
+      "Se förfallna belopp under <strong>Avtalade förfallodagar</strong>. Om de registrerade beloppen bara kan delas upp på ett sätt i en bestridd och en obestridd del, visas det obestridda beloppet efter förfallodagen som förfallet. Om flera uppdelningar är möjliga förblir fördelningen av det återstående saldot obestämd."
     ]
   },
   "financePayments": {
@@ -130,6 +166,7 @@
       "Under <strong>Ekonomi</strong> › <strong>Registrerade inbetalningar och återbetalningar</strong> väljer du <strong>Registrera mottaget belopp</strong> för pengar som redan har tagits emot. Ange ursprunglig gäldenär, belopp, valuta och datum samt vilket ursprungligt kontoutdrag eller kvitto det avser. Granska och bekräfta posten.",
       "Öppna kvittot och välj <strong>Tilldela till faktura</strong>. Välj den utfärdade fakturan och beloppet. För att korrigera en tilldelning väljer du <strong>Återför hela tilldelningen</strong> och gör sedan en ny tilldelning vid behov. Använd <strong>Registrera observerad återbetalning</strong> för tidigare returnerade pengar från det ej tilldelade beloppet.",
       "Öppna en utfärdad faktura under <strong>Fakturor</strong>. Välj <strong>Registrera tvist</strong> och ange belopp, datum, orsak och källa. När tvisten är avgjord väljer du <strong>Avsluta tvist</strong> och registrerar avgörandedatum, orsak och källa.",
+      "Granska väntande förfrågningar under <strong>Ekonomi</strong> › <strong>Registrerade inbetalningar och återbetalningar</strong>. En förfrågan kan gälla registrering av mottagna pengar, avräkning av en betalning eller kredit mot en faktura, återföring av en hel avräkning eller registrering av en återbetalning som redan har gjorts. Kontrollera gäldenär, belopp och datum och bekräfta eller avböj. Be om en ny granskning om bokföringen har ändrats.",
       "Den <strong>Avtalade betalningsplanen</strong> i <strong>Ekonomi</strong> använder registrerade förfallodatum, tilldelningar och tvister för att visa vad som ska betalas. Den visar avtalade datum och belopp."
     ]
   },
@@ -363,6 +400,13 @@
     ],
     "after": [
       "Personer med åtkomst att läsa aktivitet kan öppna den utan kontroller för att hantera agenter. Aktivitetshistoriken har ingen meddelanderuta."
+    ]
+  },
+  "financeGeneralLedger": {
+    "title": "Huvudbok",
+    "text": [
+      "Öppna <strong>Finance › General ledger</strong> och välj valuta och startdatum. Lägg till konton och bokför ingående balanser på det datumet. Granska sparade poster och växelkurser före bokföring, återför vid behov och stäng den granskade perioden.",
+      "Granska programmens förslag i huvudboken. Kontrollera obokförda underlag före stängning och bokför senare korrigeringar i en öppen period."
     ]
   }
 }

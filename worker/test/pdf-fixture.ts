@@ -8,10 +8,17 @@
  * file without falling back to its repair path.
  */
 
+/** An 8 by 8 grey JPEG, the encoding a scanner or a phone puts in a PDF. */
+const JPEG = Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdB'
+  + 'RkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P'
+  + 'T09PT09PT09PT09PT0//wAARCAAIAAgDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAb/xAAUEAEAAAAAAAAAAAAAAAAA'
+  + 'AAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAAAP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AKwAH//Z', 'base64')
+
 const escapePdfText = (text: string): string => text.replace(/[\\()]/g, (character) => `\\${character}`)
 
 export const buildPdf = (
-  pages: ReadonlyArray<string | null>, images: Readonly<Record<number, { width: number; height: number }>> = {},
+  pages: ReadonlyArray<string | null>,
+  images: Readonly<Record<number, { width: number; height: number; jpeg?: boolean }>> = {},
 ): Buffer => {
   const objects: string[] = []
   objects[1] = '<</Type/Catalog/Pages 2 0 R>>'
@@ -29,8 +36,11 @@ export const buildPdf = (
     let imageResources = ''
     if (image) {
       const imageNumber = next++
-      objects[imageNumber] = '<</Type/XObject/Subtype/Image/Width 1/Height 1/ColorSpace/DeviceRGB'
-        + '/BitsPerComponent 8/Filter/ASCIIHexDecode/Length 7>>\nstream\n000000>\nendstream'
+      objects[imageNumber] = image.jpeg
+        ? '<</Type/XObject/Subtype/Image/Width 8/Height 8/ColorSpace/DeviceRGB/BitsPerComponent 8'
+          + `/Filter/DCTDecode/Length ${JPEG.length}>>\nstream\n${JPEG.toString('latin1')}\nendstream`
+        : '<</Type/XObject/Subtype/Image/Width 1/Height 1/ColorSpace/DeviceRGB'
+          + '/BitsPerComponent 8/Filter/ASCIIHexDecode/Length 7>>\nstream\n000000>\nendstream'
       imageResources = `/XObject<</Im1 ${imageNumber} 0 R>>`
       stream += `\nq ${image.width} 0 0 ${image.height} 72 72 cm /Im1 Do Q`
     }

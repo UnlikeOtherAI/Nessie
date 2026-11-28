@@ -307,6 +307,7 @@
     }
   },
   "policy": {
+    "financeCashRecoveryScope": "Applies to the selected team. View lets people check a saved operation by its key when they can also view the underlying record.",
     "financeBooksScope": "Applies to the selected team. Books setup requires View, Admin and separate Apps access.",
     "financeDraftScope": "Applies to the selected team. View is required for every draft action; Revoke allows deleting drafts. No permissions are granted by default.",
     "title": "Policy rules",
@@ -337,6 +338,7 @@
     "invalidEffect": "Choose a valid effect.",
     "invalidActor": "Enter a valid actor ID.",
     "resource": {
+      "finance_cash_recovery": "Finance operation recovery",
       "agent": "Agent",
       "channel": "Channel",
       "project": "Project",
@@ -389,6 +391,7 @@
     "ruleApplies": "Applies to {{roles}} across {{scope}} · priority {{priority}}",
     "protectedDeleteBody": "Every organisation keeps this rule, so it comes back with the next update.",
     "ruleDeleteBody": "{{resource}}.{{action}} for {{roles}} will stop applying immediately.",
+    "financeCashReceiptScope": "Applies to the selected team. Receipt actions also require View. Edit lets people add and edit receipts, Create lets them record expenses, Link lets them match receipts to expenses, and Revoke lets them void receipts.",
     "financeNativeScope": "Applies to the selected team. Each action is independent; View is not required for other actions. No permissions are granted by default."
   },
   "rootPages": {

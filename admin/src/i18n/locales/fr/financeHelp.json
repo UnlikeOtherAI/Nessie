@@ -1,0 +1,392 @@
+{
+  "sections": {
+    "here": "Sur cette page",
+    "forms": "Les onglets du brouillon",
+    "upload": "Importer un relevé bancaire",
+    "reconcile": "Rapprocher et clôturer",
+    "export": "Export pour votre comptable",
+    "words": "Le sens des mots",
+    "notes": "Bon à savoir",
+    "where": "Où trouver quoi",
+    "access": "Accès et assistant"
+  },
+  "terms": {
+    "openRow": "Ouvrir une ligne",
+    "filters": "Filtres",
+    "links": "Liens",
+    "csv": "Format CSV",
+    "manual": "Rien ne s’enregistre tout seul",
+    "clientPayments": "Paiements des clients",
+    "clientPayment": "Le paiement d’un client",
+    "history": "Historique enregistré",
+    "czech": "Documents tchèques",
+    "draft": "Un brouillon n’est pas une facture",
+    "saving": "Enregistrement",
+    "creditAllocation": "Affecter un avoir",
+    "noMoney": "Aucun argent ne circule",
+    "lostResponse": "Réponse perdue",
+    "access": "Votre accès",
+    "assistant": "Assistant de page"
+  },
+  "common": {
+    "search": "Filtre la liste pendant la saisie. Les flèches sous la liste changent de page.",
+    "access": "Finances n’affiche que les données de cette équipe que vous pouvez lire. Si une page ou un bouton manque, votre accès ne l’inclut pas.",
+    "assistant": "L’assistant de page peut expliquer ces étapes et vous aider à trouver la page. Il ne peut pas lire les noms, montants ou fichiers affichés ici."
+  },
+  "home": {
+    "summary": "Soldes de trésorerie, sommes encore dues par les clients et accès à chaque tâche de Finances.",
+    "balances": "Soldes des comptes de trésorerie. « {{reports}} » ouvre les flux d’une période et l’export.",
+    "records": "Les lignes ouvrent « {{issuer}} », « {{invoices}} », « {{credits}} » et « {{settlements}} ».",
+    "outstanding": "Ce que les clients doivent sur les factures émises après encaissements et avoirs affectés, par devise.",
+    "more": "Les pages du livre de trésorerie, « {{drafts}} », « {{clients}} » et une démonstration avec des exemples."
+  },
+  "accounts": {
+    "summary": "Les comptes bancaires et de caisse de l’équipe et leurs soldes.",
+    "add": "Saisissez « {{name}} », « {{currency}} », « {{date}} » et « {{opening}} », puis « {{add}} ».",
+    "open": "Affiche le solde et les opérations du compte."
+  },
+  "accountLedger": {
+    "summary": "Un compte, son solde et ses opérations.",
+    "entry": "Entrée ou sortie sur ce compte : « {{date}} », « {{description}} » et « {{amount}} » (plus pour une entrée, moins pour une sortie).",
+    "transfer": "Saisissez « {{destination}} », « {{date}} » et « {{amount}} ». « {{received}} » apparaît si les devises diffèrent ; « {{fee}} » est facultatif.",
+    "manage": "« {{rename}} », « {{archive}} » ou « {{reactivate}} ». Terminez les planifications à venir avant d’archiver.",
+    "schedules": "Affiche les écritures planifiées de ce compte.",
+    "period": "Avec « {{through}} », limite la liste à une période et montre le solde à cette date."
+  },
+  "transactions": {
+    "summary": "Toutes les écritures des comptes de l’équipe.",
+    "entry": "Saisissez « {{account}} », « {{date}} », « {{description}} » et « {{amount}} » (plus pour une entrée, moins pour une sortie). « {{supplier}} » et « {{receipt}} » sont facultatifs.",
+    "transfer": "Choisissez « {{account}} » et « {{destination}} », puis « {{date}} » et « {{amount}} ». « {{received}} » apparaît si les devises diffèrent ; « {{fee}} » est facultatif.",
+    "templates": "Des informations enregistrées pour les écritures répétées.",
+    "filters": "« {{categories}} », « {{tags}} » et « {{search}} » restreignent la liste.",
+    "open": "Classer l’opération, lier un reçu ou l’annuler."
+  },
+  "transaction": {
+    "summary": "Une écriture et ce qui lui est lié.",
+    "classify": "Choisissez « {{assign}} » ou « {{split}} », ajoutez des étiquettes, puis « {{save}} ». « {{history}} » montre les versions précédentes.",
+    "findReceipt": "Proposé sur une sortie sans reçu. Lie un reçu de dépense enregistré, de même montant et devise, sans ajouter d’écriture.",
+    "reverse": "Ajoute une écriture inverse et conserve l’originale. Pour un virement, le bouton s’intitule « {{reverseTransfer}} ». Retirez d’abord un rapprochement dans « {{reconciliation}} » et rouvrez une période de relevé clôturée.",
+    "links": "Des boutons ouvrent le compte, l’autre côté d’un virement, le reçu ou la facture fournisseur."
+  },
+  "receipts": {
+    "summary": "Les reçus de dépenses : le fichier d’origine et l’état de comptabilisation.",
+    "add": "Choisissez « {{original}} » (PDF, JPEG ou PNG jusqu’à 5 Mio), puis saisissez « {{description}} », « {{date}} », « {{currency}} » et « {{amount}} ». « {{number}} » et « {{supplier}} » sont facultatifs.",
+    "suggestion": "Le formulaire présélectionne « {{skip}} ». Choisissez « {{suggest}} » pour demander une suggestion après l’enregistrement du reçu. Ouvrez le reçu enregistré pour vérifier et confirmer la catégorie.",
+    "open": "Comptabiliser la dépense, modifier, lier ou annuler le reçu.",
+    "clientPayments": "Ces reçus sont des dépenses. L’argent reçu des clients se saisit dans « {{settlements}} ».",
+    "unposted": "Enregistré, sans écriture pour l’instant.",
+    "posted": "Une écriture de dépense existe.",
+    "voided": "Conservé pour l’historique et inutilisable."
+  },
+  "receipt": {
+    "summary": "Un reçu de dépense avec son fichier d’origine et son historique.",
+    "post": "Choisissez un « {{account}} » dans la même devise et « {{paidDate}} ». Proposé tant que rien n’est comptabilisé et que les lignes éventuelles totalisent le montant du reçu.",
+    "match": "Lie une dépense déjà présente au lieu d’en créer une. « {{detach}} » retire le lien.",
+    "edit": "Corrige les informations tant qu’aucune dépense n’est comptabilisée.",
+    "void": "L’original est conservé. Une dépense comptabilisée reçoit aussi une écriture inverse. Retirez d’abord un rapprochement dans « {{reconciliation}} ».",
+    "lines": "Utilisez « {{add}} » ou « {{edit}} » pour saisir quantité, prix et taxe par ligne.",
+    "download": "Enregistre le fichier d’origine.",
+    "priceBasis": "Choisissez « {{inclusive}} » si le prix unitaire imprimé inclut la TVA ou « {{exclusive}} » si le prix est hors TVA. Renseignez « {{rate}} » si nécessaire.",
+    "category": "Si la suggestion convient, sélectionnez le bouton « Utiliser » suivi du nom de la catégorie. Pour choisir vous-même, ouvrez « {{choose}} » ou « {{another}} », puis sélectionnez « {{save}} ». La catégorie confirmée s’applique lors de la saisie ou de l’association de la dépense.",
+    "categorySuggest": "Lorsque cette option est disponible, elle lit l’original enregistré et propose une catégorie à confirmer. Utilisez « {{choose}} » pour choisir vous-même.",
+    "categoryRetry": "Si le modèle de l’équipe ne peut pas lire l’image ou si aucune suggestion ne convient, ouvrez « {{choose}} », choisissez une catégorie et sélectionnez « {{save}} ». Si l’équipe n’a aucune catégorie de dépenses, ouvrez « {{add}} » pour en créer une dans « {{preferences}} ».",
+    "categoryWhere": "Ouvrez le reçu enregistré dans « {{receipts}} ». Sous « {{category}} », utilisez « {{suggest}} » si cette option est disponible, ou choisissez vous-même une catégorie et confirmez avec « {{save}} ».",
+    "categoryChange": "Choisissez une autre catégorie, puis sélectionnez « {{save}} ». Si la dépense est répartie entre plusieurs catégories, ouvrez sa transaction et utilisez « {{edit}} »."
+  },
+  "suppliers": {
+    "summary": "Les personnes et entreprises que l’équipe paie.",
+    "add": "Saisissez « {{name}} » et, si utile, « {{reference}} ».",
+    "open": "Affiche les factures du fournisseur et le reste à payer."
+  },
+  "supplier": {
+    "summary": "Les factures d’un fournisseur et le reste à payer.",
+    "addBill": "Enregistre une facture : « {{reference}} », « {{issued}} », « {{due}} », « {{currency}} » et « {{amount}} ». « {{source}} » est facultatif.",
+    "open": "Ouvrez une facture pour « {{payment}} » ou « {{credit}} ».",
+    "outstanding": "Le montant impayé par devise."
+  },
+  "supplierBill": {
+    "summary": "Une facture fournisseur avec ses paiements et avoirs.",
+    "payment": "Pour un paiement déjà effectué, renseignez « {{reference}} ». Sous « {{source}} », choisissez « {{link}} » et sélectionnez l’écriture existante du livre de trésorerie. Si le paiement manque dans le livre, choisissez « {{new}} » et renseignez « {{date}} », « {{amount}} » et « {{account}} ».",
+    "credit": "Réduit la facture sans mouvement d’argent.",
+    "reversal": "À côté d’un paiement dans « {{activity}} ». Un motif est requis.",
+    "movement": "Affiche le paiement dans le livre de trésorerie."
+  },
+  "schedules": {
+    "summary": "Les écritures et virements attendus à dates fixes.",
+    "add": "Choisissez « {{kind}} » et « {{account}} », saisissez « {{amount}} » et la première « {{date}} », puis réglez « {{unit}} », « {{interval}} » et « {{ends}} ».",
+    "open": "Enregistrer, modifier, ignorer, suspendre ou annuler la planification.",
+    "manual": "Une échéance n’entre dans le livre de trésorerie que lorsque vous la vérifiez et l’enregistrez."
+  },
+  "schedule": {
+    "summary": "Une planification, ses prochaines dates et ce qui est enregistré.",
+    "post": "Proposé quand une date est échue. Vérifiez montant et libellé, puis enregistrez.",
+    "skip": "Passe à la date suivante sans rien enregistrer.",
+    "pause": "Retient les dates à venir. « {{resume}} » demande ensuite que faire des dates manquées.",
+    "edit": "Modifie uniquement les dates à venir.",
+    "cancel": "Supprime les dates à venir.",
+    "history": "Ouvrez une date enregistrée pour voir son opération."
+  },
+  "templates": {
+    "summary": "Des informations enregistrées pour des écritures répétées sans dates fixes.",
+    "add": "Saisissez « {{kind}} », « {{name}} », « {{account}} » et « {{description}} ». « {{amount}} », « {{supplier}} » et « {{category}} » sont facultatifs.",
+    "open": "Utiliser, modifier ou archiver le modèle."
+  },
+  "template": {
+    "title": "Modèle",
+    "summary": "Un ensemble enregistré d’informations d’opération.",
+    "use": "Ouvre une opération ou un virement prérempli. Rien n’est enregistré avant votre validation.",
+    "edit": "Modifie les informations enregistrées.",
+    "archive": "Masque le modèle de la liste. Les opérations enregistrées restent."
+  },
+  "reports": {
+    "summary": "Soldes et flux d’une période, et l’export pour votre comptable.",
+    "period": "Réglez « {{from}} », « {{through}} » et « {{currency}} », puis « {{apply}} ».",
+    "flow": "Choisissez une ligne de devise pour filtrer « {{sources}} ». Ouvrez une écriture source pour voir sa fiche.",
+    "flowType": "Limite les écritures sources à un type de flux.",
+    "missingRate": "Certaines écritures n’ont pas de taux de change. Ajoutez-le dans « {{preferences}} ».",
+    "freeze": "Dans « {{section}} ». Enregistre une copie figée de la période, à télécharger ensuite en « {{csv}} » ou « {{json}} ».",
+    "recent": "Les copies antérieures de la même période restent téléchargeables."
+  },
+  "preferences": {
+    "summary": "Réglages des rapports, taux de change, catégories et étiquettes.",
+    "settings": "Réglez « {{currency}} », « {{timeZone}} » et le début de l’exercice, puis « {{save}} ».",
+    "rate": "Saisissez un sens à une date avec sa source, puis « {{save}} ». Sur un taux choisi, utilisez « {{correct}} ».",
+    "conversion": "« {{preview}} » vérifie un montant avec les taux enregistrés.",
+    "categories": "Utilisez « {{addCategory}} », ou « {{addTag}} » sous « {{tags}} ». Vous pouvez les renommer ou les archiver ; un nom ouvre ses opérations."
+  },
+  "bank": {
+    "csv": "Un CSV UTF-8 avec les colonnes reference, date, description et amount. Dates au format AAAA-MM-JJ, point décimal, signe moins pour les sorties. 512 Ko et 1 000 lignes au maximum."
+  },
+  "reconciliation": {
+    "summary": "Contrôler le livre de trésorerie avec les relevés de l’équipe.",
+    "import": "Le bouton en haut de cette page. Choisissez « {{account}} », « {{endDate}} » et « {{closing}} », ajoutez « {{file}} » (ou « {{paste}} »), cliquez sur « {{review}} », puis « {{save}} ».",
+    "unmatched": "Ouvrez une ligne. Sous « {{candidates}} », choisissez une transaction non rapprochée de ce compte dont le montant et le signe correspondent. Confirmez avec « {{match}} ». Si aucune ne convient, effacez la recherche et essayez « {{combine}} ». S’il manque une écriture, utilisez « {{transactions}} ».",
+    "matched": "Ouvrez une ligne, utilisez « {{view}} » ou « {{unmatch}} », puis confirmez. Si son relevé est clôturé, ouvrez-le d’abord sous « {{statements}} », utilisez « {{reopen}} », indiquez un motif et confirmez. Si « {{reopen}} » n’est pas proposé, le relevé indique : « {{order}} »",
+    "statements": "Ouvrez le relevé. Rapprochez toutes les lignes et opérations jusqu’à la date de fin et ramenez « {{difference}} » à zéro. La date de fin doit être postérieure à celle du dernier relevé clôturé du compte. Sélectionnez « {{close}} », puis confirmez avec le même bouton."
+  },
+  "statementImport": {
+    "summary": "Importer un relevé bancaire. Rien n’est enregistré avant le dernier bouton.",
+    "account": "Le compte de trésorerie du relevé.",
+    "endDate": "Le dernier jour couvert par le relevé.",
+    "closing": "Le solde indiqué par la banque ce jour-là.",
+    "file": "Importez le CSV ou utilisez « {{paste}} ». Pour une période sans mouvement bancaire, incluez uniquement la ligne d’en-tête.",
+    "review": "Contrôle les lignes et marque chacune « {{new}} » ou « {{duplicate}} ». Corrigez les erreurs signalées dans le CSV et recommencez.",
+    "save": "Après « {{review}} », vous pouvez enregistrer un relevé avec de nouvelles lignes ou uniquement un en-tête valide. Pour un relevé sans mouvement, indiquez une nouvelle date de fin dans une période ouverte et le solde de clôture du relevé précédent. Pour le premier relevé, utilisez le solde d’ouverture du compte."
+  },
+  "statementLine": {
+    "summary": "Une ligne du relevé bancaire et les écritures de trésorerie qui lui sont rattachées.",
+    "candidates": "Seulement les opérations non rapprochées de ce compte au même montant, signe compris. Choisissez-en une et confirmez « {{match}} ».",
+    "find": "Recherche parmi ces opérations.",
+    "combine": "Sélectionnez au moins deux écritures non rapprochées du même compte et dans la même devise, par exemple un virement et ses frais. La somme de leurs montants signés doit correspondre à la ligne du relevé. Choisissez « {{confirm}} », puis confirmez.",
+    "missing": "Effacez la recherche et utilisez « {{combine}} » pour vérifier si les écritures existent déjà. Si une écriture manque, saisissez-la dans les transactions, puis revenez à la ligne du relevé.",
+    "groupRequest": "Pour une demande de rapprochement groupé, vérifiez les dates et les montants sous « {{before}} » et « {{after}} ». Choisissez « {{confirm}} » pour accepter la demande ou « {{decline}} » pour conserver le rapprochement actuel.",
+    "unmatch": "Sur une ligne rapprochée, choisissez-le et confirmez dans la boîte de dialogue. Si la ligne est verrouillée, ouvrez d’abord son relevé sous « {{statements}} », utilisez « {{reopen}} », indiquez un motif et confirmez. Si « {{reopen}} » n’est pas proposé, le relevé indique : « {{order}} »",
+    "statement": "Le bouton sous les détails de la ligne ouvre son relevé."
+  },
+  "statement": {
+    "summary": "Un relevé importé et sa concordance avec le livre de trésorerie.",
+    "balance": "Pour clôturer, rapprochez toutes les lignes et opérations jusqu’à la date de fin et ramenez « {{difference}} » à zéro.",
+    "close": "Proposé quand ces conditions sont remplies. Verrouille rapprochements et opérations jusqu’à la date de fin.",
+    "correct": "Modifie la date de fin ou le solde bancaire, avec un motif.",
+    "reopen": "Déverrouille une période clôturée, avec un motif. Si l’action n’est pas proposée, la page indique : « {{order}} »",
+    "lines": "Affiche les lignes de ce relevé qui restent à rapprocher.",
+    "download": "Enregistre le fichier tel qu’importé."
+  },
+  "issuer": {
+    "summary": "L’entreprise qui émet factures et avoirs, et sa numérotation.",
+    "identity": "Raison sociale et forme juridique, adresse et immatriculations.",
+    "tax": "Pays d’émission, devise, statut TVA et règles des documents.",
+    "save": "Enregistre une version. Des informations incomplètes peuvent être enregistrées, sans jamais autoriser à elles seules l’émission.",
+    "series": "Factures et avoirs exigent des séries distinctes. Utilisez « {{create}} » avec le premier numéro libre. Rien n’est émis.",
+    "recovery": "Si une réponse est perdue, vérifie le sort de la demande d’origine avant un nouvel essai."
+  },
+  "documents": {
+    "preparations": "Les documents numérotés, y compris ceux qui attendent encore l’émission.",
+    "clearFilter": "Proposé quand la liste est limitée à un client.",
+    "history": "Noms, adresses et montants sont ceux inscrits sur le document émis. Les données actuelles du client ne sont pas lues ici.",
+    "recovery": "Vérifie si la demande d’origine a été enregistrée. Ne modifie rien."
+  },
+  "invoices": {
+    "summary": "Les factures émises enregistrées dans Finances. Ouvrez-en une pour voir le reste dû.",
+    "open": "Affiche la facture, le montant dû, les litiges, l’avoir et le PDF.",
+    "outstanding": "Le total de la facture moins les encaissements et avoirs affectés."
+  },
+  "invoice": {
+    "summary": "Une facture émise et ce qui reste dû.",
+    "balance": "« {{payments}} », « {{credits}} » et « {{due}} ». Seules les affectations réduisent le dû.",
+    "payment": "Dans « {{settlements}} », utilisez « {{record}} », puis ouvrez cet encaissement et choisissez « {{allocate}} » pour cette facture.",
+    "dispute": "Dans « {{disputes}} » : montants contestés, date, motif et origine du signalement. « {{resolve}} » clôt le litige.",
+    "credit": "Prépare une correction de cette facture. « {{preparations}} » liste ses avoirs numérotés.",
+    "pdf": "« {{pdf}} » enregistre le document émis."
+  },
+  "credits": {
+    "summary": "Les avoirs émis. Ouvrez-en un pour voir la part utilisée.",
+    "open": "Affiche la correction, la facture d’origine, la part utilisée et le PDF.",
+    "meaning": "Il corrige une facture. L’émettre, l’affecter et rembourser sont des étapes distinctes."
+  },
+  "credit": {
+    "summary": "Un avoir émis et la part utilisée.",
+    "original": "Ouvre la facture corrigée.",
+    "balance": "« {{allocated}} », « {{refunds}} » et « {{available}} ». Un avoir inutilisé ne paie pas une facture.",
+    "pdf": "« {{pdf}} » enregistre le document émis.",
+    "allocation": "Sur l’avoir émis, choisissez « {{allocate}} » pour l’imputer à une facture. Si vous avez déjà remboursé la somme, choisissez « {{refund}} »."
+  },
+  "invoicePreparations": {
+    "summary": "Les factures numérotées en attente d’émission et celles déjà émises."
+  },
+  "creditPreparations": {
+    "summary": "Les avoirs numérotés en attente d’émission et ceux déjà émis."
+  },
+  "preparations": {
+    "open": "Télécharger ou envoyer le PDF, ajouter les preuves et finaliser l’émission.",
+    "prepared": "Le numéro est réservé. L’émission n’est pas encore enregistrée.",
+    "issued": "L’émission est enregistrée dans Finances."
+  },
+  "invoicePreparation": {
+    "title": "Préparation de facture",
+    "summary": "Une facture numérotée, avant et après l’émission."
+  },
+  "creditPreparation": {
+    "title": "Préparation d’avoir",
+    "summary": "Un avoir numéroté, avant et après l’émission."
+  },
+  "preparation": {
+    "download": "Enregistre le PDF numéroté.",
+    "email": "Proposé une fois le PDF téléchargé. Choisissez une boîte de l’équipe, puis « {{review}} » et « {{send}} ». L’envoi n’émet pas le document.",
+    "evidence": "Avec « {{choose}} », prenez sur un ticket la déclaration JSON qui consigne le sort du PDF, puis « {{record}} ». « {{template}} » fournit une déclaration vierge.",
+    "finalize": "Proposé quand les preuves requises sont enregistrées. « {{confirm}} » enregistre le document comme émis et n’envoie rien.",
+    "openIssued": "Après l’émission, ouvre le document émis.",
+    "czech": "Les documents tchèques exigent aussi d’abord les deux déclarations de responsabilité comptable."
+  },
+  "settlements": {
+    "summary": "L’argent reçu des clients et son affectation aux factures.",
+    "record": "Pour de l’argent déjà reçu. Utilisez « {{debtor}} », indiquez payeur, montant, devise et date, puis « {{evidence}} » : saisissez « {{reference}} » et « {{use}} ». Terminez avec « {{review}} » et « {{confirm}} ».",
+    "open": "Ouvrez un encaissement pour « {{allocate}} » ou saisir un remboursement.",
+    "refresh": "Lit les derniers encaissements enregistrés.",
+    "noMoney": "Finances enregistre de l’argent qui a déjà circulé. Il ne débite ni ne paie personne.",
+    "recovery": "Utilisez « {{recover}} » avant de réessayer. Aucun second enregistrement n’est créé."
+  },
+  "settlement": {
+    "summary": "Un encaissement : la part utilisée et les factures payées.",
+    "allocate": "Choisissez une facture du même débiteur, saisissez tout ou partie de la somme et la date, puis « {{review}} » et « {{confirm}} ». Le reste demeure disponible.",
+    "reverse": "À côté d’une affectation dans « {{list}} ». Annule toute l’affectation et exige un motif.",
+    "refund": "Pour de l’argent déjà remboursé. Donnez la référence bancaire dans « {{evidence}} ».",
+    "capacity": "Montant d’origine, part affectée ou remboursée et reste disponible.",
+    "history": "Montre la situation telle qu’elle était connue à une date antérieure."
+  },
+  "clients": {
+    "summary": "Choisissez un client pour voir ses informations, brouillons de factures et données financières.",
+    "type": "Bascule entre « {{businesses}} » et « {{people}} ».",
+    "search": "Saisissez une partie du nom du client.",
+    "open": "Choisissez la fiche exacte. Comparez l’identifiant quand des noms se répètent."
+  },
+  "client": {
+    "summary": "Les informations d’un client issues de Clients, avec ses données financières.",
+    "drafts": "Les brouillons de factures de ce client.",
+    "records": "Ouvre factures, avoirs ou encaissements limités à ce client.",
+    "outstanding": "Ce que ce client doit encore sur les factures émises.",
+    "open": "Les coordonnées se modifient là-bas."
+  },
+  "drafts": {
+    "summary": "Les brouillons de factures non émis.",
+    "add": "Commence un brouillon.",
+    "open": "Reprendre le brouillon, ou le lire si vous ne pouvez pas le modifier.",
+    "all": "Proposé quand la liste est limitée à un client.",
+    "notInvoice": "Un brouillon ne crée ni facture ni somme due. Les factures émises sont dans « {{invoices}} »."
+  },
+  "draft": {
+    "summary": "Tout ce qui figure sur une facture avant sa numérotation.",
+    "parties": "Utilisez « {{billTo}} », « {{payer}} » et « {{delivery}} ». « {{copy}} » reprend le nom actuel du client.",
+    "document": "Devise, dates prévues d’émission et d’échéance, conditions de paiement et informations de l’émetteur.",
+    "lines": "Utilisez « {{add}} », puis saisissez libellé, quantité, prix unitaire, remise et calcul de taxe.",
+    "files": "Avec « {{choose}} », prenez un fichier d’un ticket de cette équipe, prévisualisez-le, puis « {{link}} ».",
+    "saving": "Les changements s’enregistrent seuls dès que les champs requis sont valides. Si l’enregistrement s’arrête, suivez le message au-dessus du brouillon.",
+    "review": "Sur un brouillon enregistré. Parcourez les données, utilisez « {{check}} », puis « {{prepare}} » pour réserver un numéro. « {{preparations}} » les liste.",
+    "delete": "Dans le menu « {{actions}} » en haut du brouillon."
+  },
+  "map": {
+    "upload": "Importer un relevé bancaire",
+    "uploadWhere": "« {{reconciliation}} » → « {{action}} ».",
+    "reconcile": "Rapprocher et clôturer un relevé",
+    "reconcileWhere": "« {{reconciliation}} » : rapprochez sous « {{unmatched}} », clôturez sous « {{statements}} ».",
+    "unmatch": "Annuler un mauvais rapprochement",
+    "unmatchWhere": "« {{reconciliation}} » → « {{matched}} » → la ligne → « {{unmatch}} », puis confirmez. Si le relevé est clôturé, d’abord : « {{statements}} » → ce relevé → « {{reopen}} », motif, puis confirmez. Pas de « {{reopen}} » ? « {{order}} »",
+    "categorise": "Classer une opération",
+    "categoriseWhere": "« {{transactions}} » → opération → « {{edit}} », puis « {{save}} ».",
+    "money": "Saisir une entrée ou une sortie",
+    "moneyWhere": "« {{transactions}} » → « {{entry}} » ou « {{transfer}} ».",
+    "expense": "Ajouter un reçu de dépense",
+    "expenseWhere": "« {{receipts}} » → « {{add}} », puis « {{post}} » sur le reçu.",
+    "supplier": "Saisir et payer une facture fournisseur",
+    "supplierWhere": "« {{suppliers}} » → fournisseur → « {{bill}} » ; ouvrez la facture → « {{payment}} ».",
+    "repeat": "Répéter des écritures",
+    "repeatWhere": "« {{schedules}} » pour les écritures datées ; « {{templates}} » (depuis « {{transactions}} ») pour des informations réutilisables.",
+    "invoice": "Facturer un client",
+    "invoiceWhere": "Configurez « {{issuer}} », puis « {{drafts}} » → « {{add}} », et « {{review}} » sur le brouillon enregistré.",
+    "receivable": "Voir ce qu’un client doit",
+    "receivableWhere": "« {{invoices}} » → facture → « {{due}} ». L’accueil Finances en fait le total sous « {{outstanding}} ».",
+    "payment": "Saisir le paiement d’un client",
+    "paymentWhere": "« {{settlements}} » → « {{record}} », remplissez le formulaire, « {{review}} » → « {{confirm}} ». Ouvrez ensuite l’encaissement → « {{allocate}} » → « {{invoice}} », saisissez « {{amount}} » (tout ou partie) et la date → « {{review}} » → « {{confirm}} ».",
+    "export": "Export pour votre comptable",
+    "exportWhere": "« {{reports}} » : réglez les dates, « {{apply}} », « {{freeze}} », puis « {{csv}} » ou « {{json}} ».",
+    "pdf": "Obtenir ou envoyer le PDF d’une facture",
+    "pdfWhere": "Émise : « {{invoices}} » → facture → « {{pdf}} ». Avant émission : « {{preparations}} » → « {{download}} » ou « {{email}} ».",
+    "settings": "Catégories, devise et taux de change",
+    "settingsWhere": "« {{preferences}} »."
+  },
+  "unknown": {
+    "summary": "Cette adresse Finances ne correspond à aucune page de cette équipe. Rouvrez la fiche depuis le menu Finances."
+  },
+  "ledgerHelp": {
+    "summary": "Configurez les livres de l’équipe, gérez les comptes et comptabilisez les écritures.",
+    "setup": "Pour de nouveaux livres, renseignez « {{currency}} » et « {{date}} », puis configurez les livres.",
+    "chart": "Utilisez « {{add}} » pour créer un compte du grand livre. Sur la ligne du compte, sélectionnez « {{history}} » pour consulter ses écritures.",
+    "journals": "Utilisez « {{add}} » pour saisir un solde d’ouverture, une régularisation, un ajustement ou une écriture manuelle.",
+    "sourcesLink": "Vérifiez les enregistrements financiers sauvegardés et leur état de comptabilisation.",
+    "closeLink": "Vérifiez les livres avant de clôturer une période comptable.",
+    "accountSummary": "Ajoutez un compte du grand livre pour l’utiliser dans les lignes d’écriture.",
+    "account": "Renseignez « {{code}} » et « {{name}} », puis choisissez « {{type}} ». Si le code existe déjà, consultez le plan comptable avant d’utiliser un autre code.",
+    "historySummary": "Retrouvez les écritures comptabilisées et les autres opérations. Un lien vers un compte filtre la liste sur ce compte.",
+    "history": "Ouvrez une écriture depuis sa ligne. Utilisez « {{older}} » ou « {{first}} » pour parcourir la liste.",
+    "create": "Commencez une écriture en choisissant le type adapté à l’opération.",
+    "sourcesSummary": "Vérifiez les enregistrements financiers sauvegardés avant de les comptabiliser dans le grand livre.",
+    "sourceType": "Choisissez le type d’enregistrement à vérifier. Ouvrez un enregistrement comptabilisé avec « {{journal}} ».",
+    "postedLater": "Dans la vérification des sources d’un rapport daté, l’écriture a été comptabilisée après l’état sauvegardé de ce rapport.",
+    "review": "Si un taux de change manque, renseignez le taux exact à la date voulue dans « {{settings}} ». Si les enregistrements concernent le même paiement ou remboursement, vérifiez « {{counterpart}} » avant de comptabiliser. Pour les comptabiliser séparément, utilisez « {{separate}} » et indiquez un motif.",
+    "post": "Vérifiez « {{date}} » et « {{description}} ». Utilisez « {{line}} », puis renseignez « {{account}} » et « {{side}} » pour chaque ligne. Les totaux des débits et crédits doivent être égaux. Si la date est clôturée, choisissez une date d’une période ouverte.",
+    "closeSummary": "Avant de verrouiller une période, vérifiez les comptes et les enregistrements source.",
+    "beforeClose": "Vérifiez la période et cherchez les enregistrements en attente dans « {{sources}} » avant de clôturer.",
+    "close": "Renseignez « {{date}} » et « {{reason}} ». La clôture verrouille définitivement la date choisie et toutes les dates antérieures.",
+    "newSummary": "Saisissez une écriture équilibrée dans la devise comptable de l’équipe.",
+    "journalKind": "Choisissez le type d’écriture correspondant à l’opération.",
+    "journalSummary": "Consultez les comptes, dates, montants et liens enregistrés pour une écriture comptabilisée.",
+    "original": "Utilisez « {{reversal}} » pour ouvrir la contrepassation depuis l’écriture d’origine. Depuis la contrepassation, ouvrez l’écriture d’origine.",
+    "reverse": "Renseignez « {{date}} » dans une période ouverte et indiquez « {{reason}} ». La contrepassation inverse les lignes et conserve l’écriture d’origine dans l’historique.",
+    "where": "Dans Finances, ouvrez « {{ledger}} ». Utilisez « {{sources}} » pour les enregistrements sauvegardés ou « {{history}} » pour les écritures comptabilisées. Les modifications en attente figurent dans « {{approvals}} ».",
+    "approvalsLink": "Ouvrez une modification en attente pour lire les détails enregistrés avant de prendre une décision.",
+    "approvalSummary": "Vérifiez une modification du grand livre avant de l’approuver ou de la refuser.",
+    "approve": "Vérifiez les détails enregistrés, y compris les éventuelles lignes d’écriture, dates et données de clôture. Approuvez uniquement s’ils correspondent à votre intention.",
+    "decline": "Refusez la demande si les détails enregistrés doivent être modifiés.",
+    "viewSaved": "Après approbation, ouvrez ici l’enregistrement résultant dès qu’il est disponible.",
+    "approvalRetry": "Si la demande ne se charge pas, essayez de rouvrir la même vérification.",
+    "closeCoverage": "Utilisez « {{sources}} » pour vérifier les enregistrements non comptabilisés de tous les types de sources aux dates et à la position indiquées. Confirmez cette vérification avant la clôture si des enregistrements restent en attente.",
+    "priorPeriod": "Pour une source d’une période clôturée, utilisez « {{date}} » dans une période ouverte et renseignez le motif. L’ajustement conserve la date de la source et son taux enregistré."
+  },
+  "statementHelp": {
+    "summary": "Consultez une balance générale, un compte de résultat ou un bilan daté à partir des écritures comptabilisées dans le grand livre.",
+    "period": "Renseignez « {{from}} » et « {{until}} », puis appliquez la période. Un changement de dates ouvre la version actuelle de la nouvelle période.",
+    "trialBalance": "Vérifiez les soldes débiteurs et créditeurs à la fin de la période. Ouvrez la ligne d’un compte pour consulter ses écritures.",
+    "profitAndLoss": "Consultez les produits et charges de la période choisie. Ouvrez la ligne d’un compte pour consulter ses écritures.",
+    "balanceSheet": "Vérifiez les actifs, passifs et capitaux propres à la fin de la période. Ouvrez « {{prior}} » ou « {{period}} » pour retracer les résultats.",
+    "sources": "Ouvrez « {{review}} » avec les dates et la position des écritures du rapport. « {{later}} » signale les enregistrements comptabilisés après cette version.",
+    "pin": "Conservez les dates et la position des écritures dans le lien pour retrouver les mêmes chiffres après de nouvelles comptabilisations.",
+    "download": "Téléchargez la version affichée avec ce bouton ou « {{json}} ». En cas d’échec, utilisez de nouveau le bouton du même format.",
+    "activityTitle": "Activité du compte",
+    "activitySummary": "Vérifiez les écritures du compte sélectionné avec les dates et la position des écritures du rapport.",
+    "journal": "Ouvrez une ligne pour consulter son écriture à la même position enregistrée.",
+    "back": "Revenez à l’état avec les dates sélectionnées et la même position des écritures.",
+    "retry": "Si l’activité du compte est indisponible, essayez de recharger la même sélection.",
+    "switch": "Dans Rapports, sélectionnez cet onglet pour consulter les états issus des écritures comptabilisées.",
+    "where": "Ouvrez « {{reports}} » et choisissez « {{statements}} »."
+  }
+}

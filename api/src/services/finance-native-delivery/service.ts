@@ -5,6 +5,10 @@ import { ConnectedMailError, dispatchMailboxSendAction, listConnectedMailAccount
 import { FinanceDraftContentSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import type { FinanceNativeLegalRecordCommand } from '@nessie/schemas/finance-native-legal'
 import type { FinanceMailSelection, FinanceMailSend, FinanceMailStatus } from '@nessie/schemas/finance-native-legal'
+import type { FinanceMailProposalReceipt } from '@nessie/schemas/finance-native-legal'
+import { APPROVAL_ACTIONS } from '@nessie/schemas'
+import { z } from 'zod'
+import { FinanceMailSelectionSchema, FinanceMailStatusSchema } from '@nessie/schemas/finance-native-legal'
 import type { FileService } from '@nessie/runtime'
 import type { createFinanceClientService } from '../finance-clients/service.js'
 import { prepareFinanceNativeAccess, type PreparedFinanceNativeAccess } from '../finance-native-access.js'
@@ -14,15 +18,19 @@ import { financeNativeHash } from '../finance-native-core/index.js'
 import { lockFinanceNativeLedger } from '../finance-native-core/transaction.js'
 import { refuseLegal } from '../finance-native-legal/errors.js'
 import { prepareLegalCommandFromMailbox } from './evidence.js'
+import { isPairedFinanceHuman } from '../finance-paired-access.js'
+import type { FinanceProposalCommit } from '../finance-proposals.js'
+import { listGrantedMailboxes } from '../mcp-agent/mailbox-grants.js'
 import { insertMailAttempt, loadMailAttempt, loadMailReceipt, retainMailAcceptance, markMailDispatchAdmitted,
   type MailAttempt, type MailAttemptState } from './store.js'
 
 type Db = PrismaClient | Prisma.TransactionClient
+type MailApproval = { attemptId: string; commit: FinanceProposalCommit<FinanceMailProposalReceipt> }
 type Dependencies = {
   prisma: PrismaClient
   files: FileService
   clients: Pick<ReturnType<typeof createFinanceClientService>, 'resolve'>
-  artifacts: Pick<FinanceNativeArtifactService, 'open'>
+  artifacts: Pick<FinanceNativeArtifactService, 'open' | 'openPairedPdf'>
   mail: Pick<ConnectedMailDeps, 'encryptionSecret' | 'sendMailbox'>
   record: (actor: AuthorizedActionContext, command: FinanceNativeLegalRecordCommand) => Promise<unknown>
 }
@@ -38,6 +46,24 @@ const acceptsRetry = (attempt: MailAttemptState) =>
   attempt.actionState === 'ready' || attempt.actionState === null && !attempt.beganDispatch
 const isSending = (attempt: MailAttemptState) => attempt.actionState === 'dispatching' && attempt.claimedAt
   && Date.now() - attempt.claimedAt.getTime() <= MAILBOX_SEND_STALE_CLAIM_WINDOW_MS
+type AttemptDisplay = Omit<NonNullable<FinanceMailStatus['attempt']>, 'canRetry' | 'senderId'>
+const displayAttempt = (attempt: MailAttemptState): AttemptDisplay => ({
+  from: attempt.sender, to: attempt.recipient, subject: attempt.subject, body: attempt.body,
+  observedAt: attempt.observedAt?.toISOString() ?? null,
+  state: attempt.evidenceRecorded ? 'recorded' : attempt.observedAt ? 'accepted'
+    : isSending(attempt) ? 'sending' : acceptsRetry(attempt) ? 'ready' : 'unknown',
+})
+const FinanceMailAttemptReadSchema = FinanceMailSelectionSchema.extend({
+  attemptId: FinanceMailSelectionSchema.shape.documentId,
+  attachment: z.object({ filename: FinanceMailStatusSchema.shape.filename, sha256: z.string().regex(/^[0-9a-f]{64}$/),
+    format: z.literal('pdf'), documentVersion: z.literal(1) }).strict(),
+  attempt: FinanceMailStatusSchema.shape.attempt.unwrap().omit({ canRetry: true, senderId: true }),
+}).strict()
+const reservedMailProposal = (tx: Db, scope: ReturnType<typeof currentScope>, attemptId: string) =>
+  tx.approvalRequest.findFirst({ where: { organizationId: scope.organizationId, teamId: scope.teamId,
+    toolCallId: attemptId,
+    action: { in: [APPROVAL_ACTIONS.financeNativeSendInvoice, APPROVAL_ACTIONS.financeNativeSendCredit] },
+    OR: [{ status: 'approved' }, { status: 'pending', expiresAt: { gt: new Date() } }] }, select: { id: true } })
 const resource = (query: FinanceMailSelection) => query.documentKind === 'invoice' ? 'finance_invoice' : 'finance_credit'
 const accessFor = (db: PrismaClient, actor: AuthorizedActionContext, query: FinanceMailSelection) =>
   prepareFinanceNativeAccess(db, actor, { resourceType: resource(query), action: 'create' })
@@ -103,8 +129,11 @@ export function createFinanceNativeMailDelivery(deps: Dependencies) {
       .map(({ id, address }) => ({ id, address }))
   }
 
-  const read = async (actor: AuthorizedActionContext, query: FinanceMailSelection): Promise<FinanceMailStatus> => {
-    const access = await accessFor(db, actor, query)
+  const read = async (actor: AuthorizedActionContext, query: FinanceMailSelection,
+    pairedReview = false): Promise<FinanceMailStatus> => {
+    const access = pairedReview && isPairedFinanceHuman(actor)
+      ? await prepareFinanceNativeAccess(db, actor, { resourceType: resource(query), action: 'view' })
+      : await accessFor(db, actor, query)
     const view = await prepareFinanceNativeAccess(db, actor, { resourceType: resource(query), action: 'view' })
     await view.recheckDelivery(db)
     const current = await access.consume(db), scope = currentScope(current)
@@ -115,14 +144,12 @@ export function createFinanceNativeMailDelivery(deps: Dependencies) {
     }, select: { id: true } })
     if (!artifact) return refuseLegal('artifact_unavailable')
     const attempt = await loadMailAttempt(db, scope, query.ledgerId, query.documentId)
+    const held = attempt && await reservedMailProposal(db, scope, attempt.id)
     const { recipient, changed } = await resolveRecipient(current, document.content)
     const existing: FinanceMailStatus['attempt'] = attempt?.artifactId === query.artifactId ? {
-      from: attempt.sender, to: attempt.recipient, subject: attempt.subject, body: attempt.body,
+      ...displayAttempt(attempt),
       senderId: attempt.senderId,
-      state: attempt.evidenceRecorded ? 'recorded' : attempt.observedAt ? 'accepted'
-        : isSending(attempt) ? 'sending' : acceptsRetry(attempt) ? 'ready' : 'unknown',
-      observedAt: attempt.observedAt?.toISOString() ?? null,
-      canRetry: acceptsRetry(attempt) && attempt.senderUserId === scope.userId,
+      canRetry: !held && acceptsRetry(attempt) && attempt.senderUserId === scope.userId,
     } : null
     const block = attempt && !existing ? 'other_pdf'
       : document.legalFinalization || !isCurrentIssueDay(document.issueDate) ? 'issue_date'
@@ -140,6 +167,38 @@ export function createFinanceNativeMailDelivery(deps: Dependencies) {
       blocked: block, senders, attempt: existing }
   }
 
+  /** Read the bounded Finance copy only. Mailbox consent governs disclosure, with no provider fetch. */
+  const readPairedAttempt = async (actor: AuthorizedActionContext, query: FinanceMailSelection) => {
+    const resourceType = resource(query)
+    const view = await prepareFinanceNativeAccess(db, actor, { resourceType, action: 'view' })
+    const access = await prepareFinanceNativeAccess(db, actor, { resourceType, action: 'create' }, undefined,
+      { inspectDocumentDelivery: true })
+    const current = await access.consume(db), scope = currentScope(current)
+    const document = await loadPreparation(db, access, query)
+    const attempt = await loadMailAttempt(db, scope, query.ledgerId, query.documentId)
+    if (!attempt || attempt.artifactId !== query.artifactId) return refuseLegal('not_found')
+    const { recipient } = await resolveRecipient(current, document.content)
+    if (!recipient || recipient !== attempt.recipient
+      || financeNativeHash(document.economicDebtor) !== attempt.debtorHash)
+      return refuseLegal('source_unavailable')
+    const pdf = await deps.artifacts.openPairedPdf(current, { ledgerId: query.ledgerId, documentId: query.documentId,
+      artifactId: query.artifactId, kind: query.documentKind })
+    pdf.stream.destroy()
+    if (pdf.receipt.sha256 !== attempt.pdfSha256 || pdf.receipt.documentVersion !== 1)
+      return refuseLegal('artifact_unavailable')
+    await access.recheckDelivery(db)
+    await view.recheckDelivery(db)
+    const grants = await listGrantedMailboxes(db, current)
+    if (!grants.some(grant => grant.source === 'mailbox' && grant.scope === 'shared'
+      && grant.accountId === attempt.senderId && grant.address === attempt.sender))
+      return refuseLegal('source_unavailable')
+    const output = FinanceMailAttemptReadSchema.safeParse({ ...query, attemptId: attempt.id,
+      attachment: { filename: financeNativeArtifactFilename(document.number, 'pdf').filename,
+        sha256: pdf.receipt.sha256, format: 'pdf', documentVersion: pdf.receipt.documentVersion },
+      attempt: displayAttempt(attempt) })
+    return output.success ? output.data : refuseLegal('evidence_mismatch')
+  }
+
   const record = async (actor: AuthorizedActionContext, query: FinanceMailSelection): Promise<void> => {
     const access = await accessFor(db, actor, query)
     const current = await access.consume(db), scope = currentScope(current)
@@ -153,7 +212,8 @@ export function createFinanceNativeMailDelivery(deps: Dependencies) {
     await deps.record(current, command)
   }
 
-  const send = async (actor: AuthorizedActionContext, query: FinanceMailSelection, input: FinanceMailSend) => {
+  const send = async (actor: AuthorizedActionContext, query: FinanceMailSelection, input: FinanceMailSend,
+    approval?: MailApproval) => {
     const access = await accessFor(db, actor, query)
     const current = await access.consume(db), scope = currentScope(current)
     const document = await loadPreparation(db, access, query)
@@ -162,6 +222,7 @@ export function createFinanceNativeMailDelivery(deps: Dependencies) {
     if (!recipient || input.recipient !== recipient || input.subject !== document.number)
       return refuseLegal('evidence_mismatch')
     const previous = await loadMailAttempt(db, scope, query.ledgerId, query.documentId)
+    if (previous && approval && previous.id !== approval.attemptId) return refuseLegal('evidence_mismatch')
     if (previous && (previous.observedAt || !acceptsRetry(previous))) return
     const connection = await mailboxForActor(db, scope, input.senderId)
     if (connection.address !== input.sender || connection.address === recipient
@@ -193,6 +254,14 @@ export function createFinanceNativeMailDelivery(deps: Dependencies) {
       if (latest.legalFinalization || !isCurrentIssueDay(latest.issueDate)
         || await hasOtherDelivery(tx, query, latest.evidenceHash)) return refuseLegal('not_finalizable')
     }
+    const guardOriginalAttempt = async (tx: Prisma.TransactionClient, attempt: MailAttempt) => {
+      if (approval) {
+        if (attempt.id !== approval.attemptId) return refuseLegal('evidence_mismatch')
+        await approval.commit.check(tx, false)
+        return
+      }
+      if (await reservedMailProposal(tx, scope, attempt.id)) return refuseLegal('evidence_mismatch')
+    }
     const attempt = await db.$transaction(async tx => {
       await lockFinanceNativeLedger(tx, query.ledgerId)
       await access.lockForCommit(tx)
@@ -200,14 +269,21 @@ export function createFinanceNativeMailDelivery(deps: Dependencies) {
       await blockSend(tx)
       const prior = await loadMailAttempt(tx, scope, query.ledgerId, query.documentId)
       if (prior && !sameReviewedSend(prior, reviewed)) return refuseLegal('evidence_mismatch')
-      return prior ?? insertMailAttempt(tx, reviewed)
-    })
+      if (prior) { await guardOriginalAttempt(tx, prior); return prior }
+      if (approval) await approval.commit.check(tx, false)
+      return insertMailAttempt(tx, reviewed, approval?.attemptId)
+    }, approval ? { timeout: 30_000 } : undefined)
 
     try {
       await dispatchMailboxSendAction(db, { connection, organizationId: scope.organizationId,
         ownerUserId: scope.userId, clientRequestId: attempt.id,
         mail: { ...mail, idempotencyKey: attempt.id }, attachments,
-        retainAcceptance: (tx, acceptance) => retainMailAcceptance(tx, attempt.id, acceptance),
+        retainAcceptance: async (tx, acceptance) => {
+          await retainMailAcceptance(tx, attempt.id, acceptance)
+          await approval?.commit.complete(tx, { attemptId: attempt.id, documentId: attempt.documentId,
+            artifactId: attempt.artifactId, actionId: acceptance.actionId, pdfSha256: attempt.pdfSha256,
+            observedAt: acceptance.observedAt.toISOString(), outcome: 'smtp_accepted' })
+        },
       }, { ...deps.mail, authorizeDispatch: async run => {
         if ((await resolveRecipient(await access.consume(db), document.content)).recipient !== recipient)
           return refuseLegal('source_unavailable')
@@ -225,11 +301,15 @@ export function createFinanceNativeMailDelivery(deps: Dependencies) {
             smtpSecurity: connection.smtpSecurity, smtpHost: connection.smtpHost, smtpPort: connection.smtpPort,
           }, select: { id: true } })
           const staleAt = new Date(Date.now() - MAILBOX_SEND_STALE_CLAIM_WINDOW_MS)
-          if (!live || !await markMailDispatchAdmitted(tx, attempt, staleAt)) return refuseLegal('source_unavailable')
-        })
+          if (!live) return refuseLegal('source_unavailable')
+          await guardOriginalAttempt(tx, attempt)
+          if (!await markMailDispatchAdmitted(tx, attempt, staleAt)) return refuseLegal('source_unavailable')
+          await approval?.commit.dispatch?.(tx)
+        }, approval ? { timeout: 30_000 } : undefined)
         return run()
       } })
     } catch (error) {
+      if (approval?.commit.unknown) await db.$transaction(approval.commit.unknown)
       if (!(error instanceof ConnectedMailError) || ![
         'DELIVERY_UNKNOWN', 'NEEDS_REAUTHORIZATION', 'PROVIDER_FAILED', 'DELIVERY_REJECTED',
       ].includes(error.code)) throw error
@@ -240,7 +320,15 @@ export function createFinanceNativeMailDelivery(deps: Dependencies) {
     try { await record(actor, query) }
     catch { await access.recheckDelivery(db) }
   }
-  return { read, send, record }
+  return {
+    read: (actor: AuthorizedActionContext, query: FinanceMailSelection) => read(actor, query),
+    readPairedAttempt,
+    reviewProposal: async (actor: AuthorizedActionContext, query: FinanceMailSelection) => {
+      const { attempt, ...current } = await read(actor, query, true)
+      return { ...current, attempt: attempt && { state: attempt.state, observedAt: attempt.observedAt } }
+    },
+    send, record,
+  }
 }
 
 export type FinanceNativeMailDelivery = ReturnType<typeof createFinanceNativeMailDelivery>

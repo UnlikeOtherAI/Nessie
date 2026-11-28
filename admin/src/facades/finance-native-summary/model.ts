@@ -2,6 +2,7 @@ import { FINANCE_CURRENCY_PRECISION, FinanceMoneySchema, type FinanceCurrency,
   type FinanceNativeInvoiceBalance, type FinanceClientRef } from '@nessie/schemas'
 import { FinanceScheduleOutputSchema, type FinanceScheduleOutput } from '@nessie/schemas/finance-schedule'
 import { FinanceNativeDisputePrefixSchema } from '@nessie/schemas/finance-native-disputes'
+import type { FinanceNativeTransportContext } from '@nessie/schemas/finance-native-transport'
 import { sameFinanceReference } from '../finance-clients/model'
 
 export type NativeSummaryPoint = Readonly<{ ledgerId: string; organizationId: string; teamId: string;
@@ -9,6 +10,19 @@ export type NativeSummaryPoint = Readonly<{ ledgerId: string; organizationId: st
 export type NativeSummaryFilter = { basis: 'reviewed_association'; client: FinanceClientRef } | null
 export type NativeCurrencyBalance = { currency: FinanceCurrency; gross: string; activePayments: string;
   activeCredits: string; outstanding: string }
+export const canReadNativeSummary = (context: Pick<FinanceNativeTransportContext, 'admittedActions'>) =>
+  ['finance_invoice', 'finance_credit', 'finance_settlement'].every(resourceType =>
+    context.admittedActions.some(item => item.resourceType === resourceType && item.action === 'view'))
+export const summaryUnits = (amount: string, currency: FinanceCurrency) => {
+  const [whole = '', fraction = ''] = amount.split('.')
+  return BigInt(whole + fraction.padEnd(FINANCE_CURRENCY_PRECISION[currency], '0'))
+}
+export const summaryAmount = (units: bigint, currency: FinanceCurrency) => {
+  const precision = FINANCE_CURRENCY_PRECISION[currency]
+  const sign = units < 0n ? '-' : ''
+  const digits = (units < 0n ? -units : units).toString().padStart(precision + 1, '0')
+  return sign + (precision ? digits.slice(0, -precision) + '.' + digits.slice(-precision) : digits)
+}
 export const nativeSummaryFilter = (client?: FinanceClientRef): NativeSummaryFilter =>
   client ? { basis: 'reviewed_association', client } : null
 export const sameSummaryPoint = (a: NativeSummaryPoint, b: NativeSummaryPoint) =>
@@ -32,19 +46,14 @@ export const sumNativeBalances = (balances: readonly FinanceNativeInvoiceBalance
     for (const key of ['gross', 'activePayments', 'activeCredits', 'outstanding'] as const) {
       const money = FinanceMoneySchema.parse(balance[key])
       if (money.currency !== currency || money.amount.startsWith('-')) throw new Error('Invalid native balance')
-      const [whole = '', fraction = ''] = money.amount.split('.')
-      current[key] += BigInt(whole + fraction.padEnd(FINANCE_CURRENCY_PRECISION[currency], '0'))
+      current[key] += summaryUnits(money.amount, currency)
     }
     if (current.gross !== current.activePayments + current.activeCredits + current.outstanding)
       throw new Error('Native balances do not conserve principal')
     result.set(currency, current)
   }
   return [...result].sort(([a], [b]) => a.localeCompare(b)).map(([currency, amounts]) => {
-    const text = (units: bigint) => {
-      const precision = FINANCE_CURRENCY_PRECISION[currency]
-      const digits = units.toString().padStart(precision + 1, '0')
-      return precision ? digits.slice(0, -precision) + '.' + digits.slice(-precision) : digits
-    }
+    const text = (units: bigint) => summaryAmount(units, currency)
     return { currency, gross: text(amounts.gross), activePayments: text(amounts.activePayments),
       activeCredits: text(amounts.activeCredits), outstanding: text(amounts.outstanding) }
   })

@@ -92,7 +92,6 @@
           "when": "Hver mandag · 08.00",
           "chores": {
             "report": "Ugerapport til #leadership",
-            "invoices": "Rykke for ubetalte fakturaer",
             "roadmap": "Opdatere køreplansdokumentet"
           },
           "chip": "Færdig for uge 38 · næste kørsel om 7 dage"

@@ -3,9 +3,11 @@
     "title": "Darbas su komandos finansais",
     "text": [
       "Pasirinkite komandą ir pagrindinėje navigacijoje atidarykite <strong>Finansai</strong>. Kiekviena komanda turi savo įrašus. Jūsų prieigos teisės toje komandoje lemia, ką galite matyti ir keisti.",
-      "<strong>Demonstracija su pavyzdiniais įrašais</strong> – tai 547 ekranų apžvalga su išgalvotais duomenimis. Komandos kasos knygoje įrašote jau įvykusius pinigų judėjimus. Net ir pervedimo įrašas tik fiksuoja judėjimą jūsų apskaitos knygose."
+      "<strong>Demonstracija su pavyzdiniais įrašais</strong> – tai 547 ekranų apžvalga su išgalvotais duomenimis. Komandos kasos knygoje įrašote jau įvykusius pinigų judėjimus. Net ir pervedimo įrašas tik fiksuoja judėjimą jūsų apskaitos knygose.",
+      "Jei prijungta programa prašo pakeisti „Xero“ apskaitos knygų nuosavybę, atverkite <strong>Programos</strong> › <strong>Xero</strong> › <strong>Apžvalga</strong>. Pasirinkite komandos ryšį ir patikrinkite „Xero“ organizaciją, tada patvirtinkite arba atmeskite prašymą. „Nessie“ finansai veikia ir be „Xero“."
     ],
     "items": [
+      "<financeClientBalance>Patikrinkite kliento likutį</financeClientBalance>",
       "<financeAccounts>Peržiūrėti sąskaitas ir taisyti operacijas</financeAccounts>",
       "<financeCategories>Priskirkite operacijoms kategorijas ir žymas</financeCategories>",
       "<financeReceipts>Įkelti ir įregistruoti išlaidų kvitą</financeReceipts>",
@@ -25,25 +27,32 @@
     "steps": [
       "Atidarykite <strong>Finansai</strong> › <strong>Sąskaitos</strong> ir pasirinkite <strong>Pridėti sąskaitą</strong>. Įveskite jos pavadinimą, valiutą, atidarymo datą ir pradinį likutį. Naujiems įrašams naudokite aktyvią sąskaitą.",
       "Atidarykite sąskaitą, kad peržiūrėtumėte jos operacijas. Nustatykite <strong>Iki</strong>, kad matytumėte likutį pagal pasirinktą įrašo datą. Pasirinkite <strong>Tvarkyti sąskaitą</strong>, kad ją pervadintumėte, archyvuotumėte arba vėl aktyvuotumėte. Prieš archyvuodami, baikite likusius planus. Sąskaita išlaiko savo istoriją ir likutį.",
-      "Iš sąskaitos arba iš <strong>Operacijos</strong> atidarykite įrašą, kurį norite taisyti. Pirma pašalinkite banko išrašo atitikimą, o jei tai pervedimas, patikrinkite abi sąskaitas. Pasirinkite <strong>Storninti operaciją</strong> arba <strong>Storninti pervedimą</strong> ir įveskite datą bei priežastį. Pervedimo storno kompensuoja abu įrašus. Jei operacija atsirado iš kvito, atidarykite kvitą ir jį ištaisykite."
+      "Iš sąskaitos arba iš <strong>Operacijos</strong> atidarykite įrašą, kurį norite taisyti. Pirma pašalinkite banko išrašo atitikimą, o jei tai pervedimas, patikrinkite abi sąskaitas. Pasirinkite <strong>Storninti operaciją</strong> arba <strong>Storninti pervedimą</strong> ir įveskite datą bei priežastį. Pervedimo storno kompensuoja abu įrašus. Jei operacija atsirado iš kvito, atidarykite kvitą ir jį ištaisykite.",
+      "Prijungtų programų prašymus peržiūrėkite skiltyje <strong>Kasos knygos patvirtinimai</strong>.",
+      "Norėdami patikrinti išsaugotą operaciją, atverkite <strong>Finansai</strong> › <strong>Operacijos</strong> › <strong>Rasti finansinę operaciją</strong> ir įveskite pradinį operacijos raktą. Reikia pasirinktos komandos operacijų atkūrimo leidimo ir teisės peržiūrėti susijusį įrašą."
     ]
   },
   "financeCategories": {
     "title": "Priskirkite operacijoms kategorijas ir žymas",
     "steps": [
       "Atverkite <strong>Finansai</strong> › <strong>Nuostatos</strong>, kad pridėtumėte, pervadintumėte, archyvuotumėte ar atkurtumėte kategoriją ar žymą. Archyvuoti elementai lieka esamose operacijose ir nebegali būti priskiriami naujoms. Atverkite kategoriją ar žymą, kad pamatytumėte atitinkamas operacijas.",
-      "Skiltyje <strong>Operacijos</strong> atverkite įrašą, kad priskirtumėte kategorijas ir žymas. Norėdami jį paskirstyti tarp kategorijų, įveskite sumas, kurių suma lygi pradinei operacijos sumai su ženklu operacijos valiuta. Įraše saugoma šių pakeitimų istorija."
+      "Skiltyje <strong>Operacijos</strong> atverkite įrašą, kad priskirtumėte kategorijas ir žymas. Norėdami jį paskirstyti tarp kategorijų, įveskite sumas, kurių suma lygi pradinei operacijos sumai su ženklu operacijos valiuta. Įraše saugoma šių pakeitimų istorija.",
+      "Kategorijų ir žymų istorijoje rodomas kiekvieno naujo pakeitimo naudotojo ID."
     ]
   },
   "financeReceipts": {
     "title": "Įkelti ir įregistruoti išlaidų kvitą",
     "steps": [
-      "Atidarykite <strong>Finansai</strong> › <strong>Kvitai</strong>. Prireikus pridėkite tiekėją, tada pasirinkite <strong>Pridėti kvitą</strong> ir prikabinkite originalų PDF, JPEG arba PNG failą, iki 5 MiB. Įveskite kvite nurodytą sumą ir valiutą.",
+      "Atidarykite <strong>Finansai</strong> › <strong>Kvitai</strong>. Prireikus pridėkite tiekėją, tada pasirinkite <strong>Pridėti kvitą</strong> ir prikabinkite originalų PDF, JPEG arba PNG failą, iki 5 MiB. Įveskite kvite nurodytą sumą ir valiutą. Pasiūlymo galite paprašyti ir pridėdami kvitą.",
       "Atidarykite išsaugotą kvitą ir pasirinkite <strong>Įregistruoti išlaidas</strong>. Pasirinkite aktyvią sąskaitą kvito valiuta ir įveskite faktinę mokėjimo datą. Originalą galite atsisiųsti iš kvito.",
-      "Norėdami ištaisyti įregistruotą kvitą, pirma pašalinkite banko išrašo atitikimą iš jo operacijos. Atidarykite kvitą, pasirinkite <strong>Anuliuoti kvitą</strong> ir nurodykite priežastį bei korekcijos datą. Originalas ir korekcija lieka skiltyje <strong>Kvitų istorija</strong>."
+      "Norėdami ištaisyti įregistruotą kvitą, pirma pašalinkite banko išrašo atitikimą iš jo operacijos. Atidarykite kvitą, pasirinkite <strong>Anuliuoti kvitą</strong> ir nurodykite priežastį bei korekcijos datą. Originalas ir korekcija lieka skiltyje <strong>Kvitų istorija</strong>.",
+      "Prijungtų programų prašymus peržiūrėkite skiltyje <strong>Kasos knygos patvirtinimai</strong>."
     ],
     "after": [
-      "Norėdami detalizuoti neįregistruotą kvitą, atidarykite <strong>Eilutės</strong> ir pasirinkite <strong>Pridėti kvito eilutę</strong> arba <strong>Redaguoti eilutes</strong>. Prieš įrašydami ar susiedami kvitą, patikrinkite, ar eilutės sudaro išsaugotą kvito sumą. Jei tas pats failas jau buvo išsaugotas, pasirinkite <strong>Atidaryti išsaugotą kvitą</strong>, kad atidarytumėte originalą ir patikrintumėte jo duomenis."
+      "Administratorius gali atskirai suteikti teises pridėti ir taisyti kvitus, registruoti išlaidas ir anuliuoti kvitus. Jei Finansų skiltyje siūloma dar kartą atverti dublikatą, atveriamas jūsų įkeltas kvitas.",
+      "Norėdami detalizuoti neįregistruotą kvitą, atidarykite <strong>Eilutės</strong> ir pasirinkite <strong>Pridėti kvito eilutę</strong> arba <strong>Redaguoti eilutes</strong>. Prieš įrašydami ar susiedami kvitą, patikrinkite, ar eilutės sudaro išsaugotą kvito sumą. Jei tas pats failas jau buvo išsaugotas, pasirinkite <strong>Atidaryti išsaugotą kvitą</strong>, kad atidarytumėte originalą ir patikrintumėte jo duomenis.",
+      "Pasirinkite originalų failą, jei norite jį peržiūrėti arba atsisiųsti. Jei kvite nurodyta vieneto kaina apima PVM, pasirinkite kainą su PVM ir įveskite nurodytą kainą.",
+      "Pasirinkite <strong>Siūlyti kategoriją</strong>, kad komandos modelis pasiūlytų išlaidų kategoriją. Palyginkite pasiūlymą su originalu, tada jį priimkite arba pasirinkite kitą kategoriją. Kategorija pritaikoma išlaidoms, kai jas užregistruojate arba susiejate. Pirmiausia pridėkite išlaidų kategorijas skiltyje <strong>Finansai</strong> › <strong>Nuostatos</strong>. Jei failo perskaityti nepavyksta arba DI modelis nepasiekiamas, kategoriją pasirinkite patys."
     ]
   },
   "financeReceiptMatching": {
@@ -57,18 +66,27 @@
   "financeSupplierBills": {
     "title": "Sekite tiekėjų sąskaitas ir mokėjimus",
     "steps": [
+      "Tiekėjams tuo pačiu pavadinimu naudokite skirtingus nuorodos numerius.",
       "Atidarykite <strong>Finansai</strong> › <strong>Tiekėjai</strong>, pasirinkite tiekėją ir spustelėkite <strong>Išsaugoti sąskaitą</strong>. Įveskite sąskaitos duomenis ir išsaugokite. Norėdami išsaugoti originalą kartu su sąskaita, pasirinkite neįregistruotą <strong>Šaltinio kvitas</strong>, kurio suma ir valiuta sutampa. Jame turi būti nurodytas tas pats tiekėjas arba tiekėjo laukas turi būti tuščias. Atidarykite šaltinio kvitą, kad atsisiųstumėte originalą.",
       "Atidarykite išsaugotą sąskaitą skiltyje <strong>Tiekėjų sąskaitos</strong>. Norėdami sumažinti skolą, pasirinkite <strong>Įregistruoti tiekėjo kreditą</strong> ir įveskite kreditą, ne didesnį nei likusi neapmokėta suma. Jei pinigai jau sumokėti, pasirinkite <strong>Įregistruoti jau atliktą mokėjimą</strong> ir aktyvią sąskaitą sąskaitos valiuta. Galite įregistruoti dalinį mokėjimą. Išsaugojus pridedamas išeinančių pinigų įrašas.",
-      "Norėdami pataisyti mokėjimo įrašą, pirmiausia pašalinkite banko atitikmenį iš jo pinigų įrašo. Tiekėjo sąskaitoje pasirinkite <strong>Storninti mokėjimo įrašą</strong>, nurodykite priežastį ir naudokite datą atvirame laikotarpyje. Mokėjimas ir korekcija lieka sąskaitos istorijoje."
+      "Norėdami pataisyti mokėjimo įrašą, pirmiausia pašalinkite banko atitikmenį iš jo pinigų įrašo. Tiekėjo sąskaitoje pasirinkite <strong>Storninti mokėjimo įrašą</strong>, nurodykite priežastį ir naudokite datą atvirame laikotarpyje. Mokėjimas ir korekcija lieka sąskaitos istorijoje.",
+      "Norėdami pataisyti tiekėjo kreditinį dokumentą, <strong>atšaukite jo įrašą sąskaitos istorijoje</strong>. Prieš <strong>anuliuodami sąskaitą</strong>, atšaukite susietus mokėjimus ir kreditinius įrašus. Sąskaita, pirminis dokumentas ir istorija išsaugomi.",
+      "Kai prijungta programa pasiūlo pakeitimą, atidarykite tiekėjo įrašą arba sąskaitą. Patikrinkite sumas ir pinigų judėjimą, tada patvirtinkite arba atmeskite pasiūlymą.",
+      "Susiekite užregistruotą debeto operaciją su sąskaita. Atsiejus išsaugomas pradinis pinigų judėjimas."
     ]
   },
   "financeBank": {
     "title": "Suderinti banko išrašą",
     "steps": [
-      "Atidarykite <strong>Finansai</strong> › <strong>Banko išrašo suderinimas</strong> › <strong>Importuoti išrašą</strong>. Pasirinkite sąskaitą, įveskite išrašo pabaigos datą ir banko uždarymo likutį, tada prikabinkite originalų UTF-8 CSV failą.",
+      "Atidarykite <strong>Finansai</strong> › <strong>Banko išrašo suderinimas</strong> › <strong>Importuoti išrašą</strong>. Pasirinkite sąskaitą, įveskite išrašo pabaigos datą ir banko uždarymo likutį, tada prikabinkite originalų UTF-8 CSV failą. Taip pat galite atverti sąskaitą skiltyje <strong>Sąskaitos</strong> ir pasirinkti <strong>Banko išrašo suderinimas</strong>. Ta pati sąskaita lieka pasirinkta importuojant ir grįžus atgal.",
       "Naudokite stulpelius <code>reference,date,description,amount</code>, datas formatu <code>YYYY-MM-DD</code>, o sumas rašykite su dešimtainiu tašku. Teigiamos sumos žymi pinigų įplaukas, neigiamos – pinigų išmokas.",
+      "Laikotarpiui be banko operacijų įkelkite CSV failą, kuriame yra tik pirmiau nurodytos stulpelių antraštės. Įveskite atviro laikotarpio pabaigos datą, kuriai dar neišsaugotas šios sąskaitos išrašas. Įveskite ankstesnio išrašo galutinį likutį arba sąskaitos pradinį likutį, jei tai pirmasis išrašas. Pasirinkite <strong>Peržiūrėti importą</strong>, tada <strong>Importuoti išrašą</strong>.",
       "Pasirinkite <strong>Peržiūrėti importą</strong> ir patikrinkite negaliojančias, dublikuotas ar prieštaringas eilutes. Ištaisykite klaidas CSV faile ir pakartokite importą. Atidarykite neatitinkančią eilutę ir pasirinkite <strong>Susieti operaciją</strong> – tos pačios sąskaitos įrašą su tokia pačia suma su ženklu.",
-      "Pasirinkite <strong>Uždaryti išrašą</strong>, kai visos eilutės ir operacijos iki pabaigos datos susietos ir likučiai sutampa. Norėdami ką nors ištaisyti, naudokite <strong>Atidaryti išrašą iš naujo</strong> naujausiame uždarytame išraše ir nurodykite priežastį. Galite peržiūrėti jo istoriją ir atsisiųsti išsaugotą originalą."
+      "Jei vienoje banko išrašo eilutėje yra keli įrašai, pavyzdžiui, pervedimas ir jo mokestis, toje eilutėje pasirinkite <strong>Sujungti operacijas</strong>. Pasirinkite bent du tinkamus tos pačios sąskaitos įrašus ta pačia valiuta, kurių sumos su ženklais tiksliai sudaro eilutės sumą. Pasirinkite <strong>Susieti pasirinktas operacijas</strong> ir patvirtinkite.",
+      "Atidarykite programos užklausą naudodami nuorodą į atitinkamą išrašo eilutę. Palyginkite <strong>Prieš</strong> ir <strong>Po</strong>, kad patikrintumėte susijusių įrašų datas ir sumas. Užklausoje pasirinkite <strong>Susieti pasirinktas operacijas</strong>, kad ją patvirtintumėte.",
+      "Pasirinkite <strong>Uždaryti išrašą</strong>, kai visos eilutės ir operacijos iki pabaigos datos susietos ir likučiai sutampa. Norėdami ką nors ištaisyti, naudokite <strong>Atidaryti išrašą iš naujo</strong> naujausiame uždarytame išraše ir nurodykite priežastį. Galite peržiūrėti jo istoriją ir atsisiųsti išsaugotą originalą.",
+      "Atidarykite išrašo eilutę ir susiejimo istorijoje peržiūrėkite operacijas prieš pakeitimą ir po jo, naudotojo ID bei pakeitimo laiką.",
+      "Atidarykite prijungtos programos pasiūlymo nuorodą. Patikrinkite banko išrašo eilutes arba likučius, tada patvirtinkite arba atmeskite pakeitimą."
     ]
   },
   "financeTemplates": {
@@ -87,10 +105,12 @@
     "steps": [
       "Atidarykite <strong>Finansai</strong> › <strong>Planuojami įrašai</strong> › <strong>Naujas planas</strong>. Pasirinkite aktyvią sąskaitą ir įveskite teigiamą sumą pinigų įplaukoms arba neigiamą sumą pinigų išmokoms.",
       "Nustatykite dažnumą ir pirmąją datą. Planą galite baigti tam tikra data arba po nurodyto pasikartojimų skaičiaus. Prieš išsaugodami patikrinkite <strong>Artimiausi pasikartojimai</strong>.",
-      "Kai įrašas priklauso, pasirinkite <strong>Įregistruoti įrašą</strong> ir patvirtinkite faktinę sumą bei aprašymą, kad jis būtų įrašytas, arba pasirinkite <strong>Praleisti įrašą</strong>. Būsimus įrašus redaguokite, planą sustabdykite, atnaujinkite arba atšaukite naudodami plano valdiklius. Kai planą atnaujinate, pasirinkite, ar peržiūrėti praleistas datas, ar jas praleisti."
+      "Kai įrašas priklauso, pasirinkite <strong>Įregistruoti įrašą</strong> ir patvirtinkite faktinę sumą bei aprašymą, kad jis būtų įrašytas, arba pasirinkite <strong>Praleisti įrašą</strong>. Būsimus įrašus redaguokite, planą sustabdykite, atnaujinkite arba atšaukite naudodami plano valdiklius. Kai planą atnaujinate, pasirinkite, ar peržiūrėti praleistas datas, ar jas praleisti.",
+      "Susieta programa gali paprašyti užregistruoti įrašą, kurio terminas suėjo. Atidarykite grafiką iš prašymo ir prieš nuspręsdami patikrinkite datą, sąskaitas ir sumas. Iš įvykdyto prašymo galite atidaryti užregistruotą operaciją."
     ]
   },
   "financeCashReports": {
+    "text": ["Naujuose eksportuose pateikiami laikotarpio pradžios ir pabaigos pinigų likučiai. Atvirkštiniams įrašams taikomas pradinio įrašo dienos valiutos kursas. Gautinų sumų ataskaitinė riba nustatoma pagal ataskaitos laiko juostą."],
     "title": "Peržiūrėkite pinigų ataskaitas ir įšaldykite buhalterio eksportą",
     "steps": [
       "Skiltyje <strong>Finansai</strong> raskite <strong>Pinigų likučiai</strong> ir pasirinkite <strong>Ataskaitos</strong>. Nustatykite <strong>Nuo</strong> ir <strong>Iki</strong>, pasirinktinai pasirinkite ataskaitų valiutą ir spustelėkite <strong>Taikyti laikotarpį</strong>.",
@@ -101,6 +121,12 @@
     "after": [
       "Eksportuojami bankinių išrašų, kurie baigiasi pasirinktu laikotarpiu, duomenys ir nuorodos į jų originalus. Kai įmanoma, eksportas apima gautinas sumas ir tiekėjų sąskaitas iki pabaigos datos. Eksporte nurodomos visos skiltys, kurių nepavyko įtraukti. Norint atsisiųsti išsaugotą eksportą su gautinomis sumomis, reikia turėti prieigą prie tų įrašų.",
       "Komandai, turinčiai įrašytas gautinas sumas, prieš pridedant pinigų sąskaitą galima užšaldyti eksportą. Reikia leidimo peržiūrėti ir kurti kasos įrašus bei skaityti komandos gautinas sumas."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Apskaitos ataskaitos",
+    "text": [
+      "Atverkite Finansai → Ataskaitos → Apskaitos ataskaitos ir pasirinkite laikotarpį. Atverkite sąskaitą, kad pamatytumėte jos likutį sudarančius įrašus. Ataskaitose ir atsisiųstuose failuose pateikiami užregistruoti įrašai iki rodomo eilės numerio."
     ]
   },
   "financeReporting": {
@@ -118,10 +144,20 @@
       "Atidarykite išsaugotą juodraštį ir pasirinkite <strong>Peržiūrėti išsaugotą sąskaitą</strong>. Patikrinkite faktus ir pasirinkite <strong>Paruošti numeruotą dokumentą</strong>. Naudokite <strong>Atidaryti numeruotą paruošimą</strong> arba raskite jį skiltyje <strong>Paruošti dokumentai</strong>, tada pasirinkite <strong>Atsisiųsti fiksuotą PDF</strong>.",
       "Paruošime pasirinkite <strong>Susieti originalius įrodymus</strong> ir iš komandos bilieto, kurį galite skaityti, pasirinkite originalų JSON. Patikrinkite, ar jame įrašyta, kada gavėjui buvo išsiųstas tikslus PDF arba kada jis galėjo su juo susipažinti. Peržiūrėkite faktus ir pasirinkite <strong>Įrašyti šiuos įrodymus</strong>.",
       "Čekijos dokumentams, kuriems reikia deklaracijų, kiekvienas atsakingas asmuo gali pasirinkti <strong>Atsisiųsti mano deklaraciją</strong>, tada prie komandos bilieto prikabinti savo originalų JSON ir įrašyti savo patvirtinimą. Abi rolės apima dvi atskiras atsakomybes – už operaciją ir už apskaitos įrašą.",
-      "Kai reikalingi įrodymai įrašyti, pasirinkite <strong>Baigti išrašymą</strong> ir <strong>Patvirtinti išrašymą</strong>. Rezultatui patikrinti naudokite <strong>Atidaryti išrašytą dokumentą</strong>. Numeruotas paruošimas laikomas išrašytu, kai patvirtinate ir Nessie įrašo išrašymą."
+      "Kai reikalingi įrodymai įrašyti, pasirinkite <strong>Baigti išrašymą</strong> ir <strong>Patvirtinti išrašymą</strong>. Rezultatui patikrinti naudokite <strong>Atidaryti išrašytą dokumentą</strong>. Numeruotas paruošimas laikomas išrašytu, kai patvirtinate ir Nessie įrašo išrašymą.",
+      "Skiltyje „Finansai“ atidarykite išrašytą kreditinę sąskaitą. Priskirkite turimą kreditą sąskaitai arba užregistruokite jau grąžintą sumą."
     ],
     "after": [
       "Norėdami išsiųsti fiksuotą PDF failą el. paštu iš sunumeruoto paruošimo, dokumento išrašymo dieną (UTC) pasirinkite <strong>Siųsti PDF el. paštu</strong>. Pasirinkite komandai bendrą „Mail“ pašto dėžutę ir patikrinkite išsaugotą gavėją, PDF failą bei pranešimą. Pasirinkite <strong>Peržiūrėti el. laišką</strong>, tada – <strong>Siųsti el. laišką</strong>. Jei rezultatas neaiškus, pasirinkite <strong>Tikrinti siuntimo būseną</strong>. Pašto serverio priėmimas fiksuoja perdavimo įrodymą. Grįžkite į paruošimą ir patvirtinkite išrašymą."
+    ]
+  },
+  "financeClientBalance": {
+    "title": "Patikrinkite kliento likutį",
+    "text": [
+      "Atverkite <strong>Klientai</strong>, pasirinkite klientą ir atverkite <strong>Finansai</strong>.",
+      "<strong>Sąskaitų likutis</strong> rodo dar neapmokėtą išrašytų sąskaitų sumą. <strong>Grynasis likutis</strong> iš jos atima to paties skolininko užregistruotų įmokų ir kreditų likusias nepaskirstytas sumas. Kiekviena valiuta rodoma atskirai. Neigiamas grynasis likutis reiškia kreditą kliento naudai. Jei reikalingi įrašai neprieinami, grynasis likutis nerodomas.",
+      "Jei tas pats skolininkas turi neapmokėtą 120 GBP sąskaitą ir užregistruotą nepaskirstytą 50 GBP įmoką, sąskaitų likutis yra 120 GBP, o grynasis likutis – 70 GBP.",
+      "Pradelstas sumas rasite skiltyje <strong>Sutartiniai mokėjimo terminai</strong>. Jei registruotas sumas galima tik vienu būdu padalyti į ginčijamą ir neginčijamą dalis, neginčijama dalis, kurios mokėjimo terminas praėjo, rodoma kaip pradelsta. Jei galimi keli skirstymo būdai, likučio padalijimas lieka nenustatytas."
     ]
   },
   "financePayments": {
@@ -130,6 +166,7 @@
       "Atverkite <strong>Finansai</strong> › <strong>Užregistruoti gavimai ir grąžinimai</strong> ir pasirinkite <strong>Įrašyti gautus pinigus</strong>, jei pinigai jau gauti. Įveskite pirminį skolininką, sumą, valiutą ir datą bei nurodykite pradinį išrašą ar kvitą. Peržiūrėkite įrašą ir patvirtinkite jį.",
       "Atverkite kvitą ir pasirinkite <strong>Paskirstyti sąskaitai faktūrai</strong>. Pasirinkite išrašytą sąskaitą faktūrą ir sumą. Norėdami ištaisyti paskirstymą, pasirinkite <strong>Anuliuoti visą paskirstymą</strong>, o prireikus vėliau atlikite naują paskirstymą. Anksčiau grąžintoms sumoms iš nepaskirstytos sumos įrašyti naudokite <strong>Įrašyti stebimą grąžinimą</strong>.",
       "Skiltyje <strong>Sąskaitos faktūros</strong> atverkite išrašytą sąskaitą faktūrą. Pasirinkite <strong>Įrašyti ginčą</strong> ir nurodykite sumą, datą, priežastį bei šaltinį. Kai ginčas išspręstas, pasirinkite <strong>Išspręsti ginčą</strong> ir įrašykite sprendimo datą, priežastį bei šaltinį.",
+      "Skiltyje <strong>Finansai</strong> › <strong>Užregistruoti gavimai ir grąžinimai</strong> peržiūrėkite laukiančius prašymus užregistruoti gautus pinigus, priskirti įmoką arba kreditą sąskaitai, visiškai atšaukti priskyrimą arba užregistruoti jau atliktą pinigų grąžinimą. Patikrinkite skolininką, sumą ir datą, tada patvirtinkite arba atmeskite prašymą. Jei apskaitos įrašai pasikeitė, prašykite naujos peržiūros.",
       "<strong>Sutartinis grafikas</strong> skiltyje <strong>Finansai</strong> naudoja užregistruotas mokėjimo datas, paskirstymus ir ginčus, kad parodytų, kas mokėtina. Jame rodomos sutartos datos ir sumos."
     ]
   },
@@ -363,6 +400,13 @@
     ],
     "after": [
       "Žmonės, turintys prieigą skaityti veiklą, gali ją atidaryti be agentų tvarkymo valdiklių. Veiklos istorijoje nėra žinučių rašymo laukelio."
+    ]
+  },
+  "financeGeneralLedger": {
+    "title": "Didžioji knyga",
+    "text": [
+      "Atidarykite <strong>Finance › General ledger</strong> ir pasirinkite valiutą bei pradžios datą. Pridėkite sąskaitas ir tą dieną užregistruokite pradinius likučius. Prieš registruodami patikrinkite įrašus ir valiutų kursus, prireikus atšaukite įrašą atvirkštiniu įrašu ir uždarykite patikrintą laikotarpį.",
+      "Programų pasiūlymus peržiūrėkite didžiojoje knygoje. Prieš uždarydami laikotarpį patikrinkite neįregistruotus dokumentus, o vėlesnius koregavimus registruokite atvirame laikotarpyje."
     ]
   }
 }

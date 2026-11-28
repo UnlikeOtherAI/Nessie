@@ -197,6 +197,11 @@
       "title": "Sünkroonige dokumendid arvutiga",
       "summary": "Hoidke meeskonna dokumentide koopiat oma arvuti kaustas, sünkroonituna mõlemas suunas."
     },
+    "teamFinance": {
+      "navLabel": "Meeskonna rahandus",
+      "title": "Pidage meeskonna raamatupidamist Nessie Financega",
+      "summary": "Vaadake, kui palju klient veel võlgu on, leidke kulu juurde kuitt ja kontrollige raamatuid pangaväljavõttega."
+    },
     "sharedDocuments": {
       "navLabel": "Jagatud dokumendid",
       "title": "Jagatud dokumendid, millega teie agendid saavad töötada",

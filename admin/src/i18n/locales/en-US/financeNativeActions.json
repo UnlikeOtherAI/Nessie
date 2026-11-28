@@ -183,7 +183,6 @@
       "issued": "Issued"
     },
     "unavailable": "The preparation could not be opened. Check access to the original records and try again.",
-    "help": "Download the fixed PDF, link evidence of what happened outside Nessie, then confirm issuance when the required evidence is recorded.",
     "downloadPdf": "Download fixed PDF",
     "openIssued": "Open issued document",
     "finalize": "Finalize issuance",
@@ -226,6 +225,13 @@
     "occurredAt": "Observed at (UTC)",
     "plannedFor": "Planned for (UTC)",
     "retention": "Retention evidence",
+    "downloadOriginal": "Download original evidence",
+    "retentionReasons": {
+      "statutory_extension": "Statutory extension",
+      "legal_hold": "Legal hold",
+      "unpaid_cz_claim": "Unpaid Czech claim",
+      "cz_claim_settled": "Czech claim settled"
+    },
     "roles": {
       "transaction_responsible": "Responsible for the transaction",
       "accounting_entry_responsible": "Responsible for the accounting entry"

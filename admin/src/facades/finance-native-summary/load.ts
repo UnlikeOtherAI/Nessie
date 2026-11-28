@@ -1,9 +1,11 @@
 import type { FinanceNativeInvoiceBalance, FinanceNativeDocument } from '@nessie/schemas'
+import { ApiClientError } from '@nessie/client-core'
 import type { FinanceScheduleOutput } from '@nessie/schemas/finance-schedule'
 import { NativeSummaryInventorySchema, NativeSummaryBalanceReadSchema, NativeSummaryScheduleReadSchema } from './contracts'
 import { sameSummaryPoint, sameSummaryFilter, sumNativeBalances, admitNativeSchedule,
   type NativeSummaryPoint, type NativeSummaryFilter, type NativeCurrencyBalance } from './model'
 import { sameFinanceReference } from '../finance-clients/model'
+import { readNativeClientPosition, type NativeClientPosition, type NativeClientPositionTransport } from './client-position'
 
 export type NativeSummarySnapshot = Pick<NativeSummaryPoint, 'ledgerId' | 'throughSequence'
   | 'knownThrough' | 'effectiveThrough'>
@@ -12,9 +14,11 @@ export type NativeSummaryTransport = {
     filter: NativeSummaryFilter; limit: number; cursor?: string }) => Promise<unknown>
   getInvoiceBalance: (input: { snapshot: NativeSummarySnapshot; invoiceId: string }) => Promise<unknown>
   getSchedule: (input: { snapshot: NativeSummarySnapshot; filter: NativeSummaryFilter }) => Promise<unknown>
+  clientPosition?: NativeClientPositionTransport
 }
 export type NativeSummary = { point: NativeSummaryPoint; filter: NativeSummaryFilter;
   balances: NativeCurrencyBalance[]; invoiceIds: string[];
+  clientPosition?: NativeClientPosition;
   schedule: { state: 'read'; output: FinanceScheduleOutput } | { state: 'unavailable' } }
 export class NativeSummaryLimitError extends Error {}
 const snapshotInput = (point: NativeSummaryPoint) => ({ ledgerId: point.ledgerId,
@@ -116,5 +120,18 @@ export const loadFinanceNativeSummary = async (transport: NativeSummaryTransport
     }
     schedule = { state: 'read', output }
   } catch { ensureCurrent() }
-  return { point: fixedPoint, filter, balances: currencyBalances, invoiceIds, schedule }
+  const result = { point: fixedPoint, filter, balances: currencyBalances, invoiceIds, schedule }
+  if (!filter) return result
+  let clientPosition: NativeClientPosition = { state: 'unavailable' }
+  if (transport.clientPosition) {
+    try {
+      clientPosition = await readNativeClientPosition(transport.clientPosition, fixedPoint, snapshotInput(fixedPoint),
+        filter.client, documents, currencyBalances, ensureCurrent)
+    } catch (error) {
+      ensureCurrent()
+      if (error instanceof ApiClientError && (error.status === 401 || error.status === 403)) throw error
+    }
+  }
+  ensureCurrent()
+  return { ...result, clientPosition }
 }

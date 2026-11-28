@@ -709,6 +709,16 @@
     "failed": "No se pudo guardar el acceso."
   },
   "books": {
+    "requests": "Solicitudes de titularidad contable",
+    "reviewRequest": "Revisar solicitud",
+    "requestDeclare": "Declarar la titularidad de estos libros",
+    "requestRetire": "Dar de baja la titularidad de estos libros",
+    "requestStatus": {
+      "completed": "Completada",
+      "declined": "Rechazada",
+      "cancelled": "Cancelada",
+      "expired": "Caducada"
+    },
     "title": "Titularidad de la contabilidad",
     "explanation": "Reserve esta contabilidad de Xero para los registros de ventas del equipo seleccionado.",
     "connectFirst": "Conecta una cuenta de Xero y vuelve aquí para revisar su contabilidad.",

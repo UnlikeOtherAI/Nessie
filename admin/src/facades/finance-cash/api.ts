@@ -1,7 +1,7 @@
 import type { ApiClient } from '@nessie/client-core'
 import { ApiClientError } from '@nessie/client-core'
 import { FINANCE_STATEMENT_MAX_BYTES, FinanceCashPageSchema, FinanceCashResultSchema, FinanceCashStatementInputSchema,
-  FinanceCashStatementReviewSchema, type FinanceCashCommand,
+  FinanceCashStatementReviewSchema, FinanceCashSupplierConflictSchema, type FinanceCashCommand,
   type FinanceCashArea, type FinanceCashStatementInput } from '@nessie/schemas/finance-cash'
 import { z } from 'zod'
 import { readStored, removeStored, writeStored } from '../../lib/draft-storage'
@@ -19,6 +19,7 @@ export function useCashPage(
     const result = FinanceCashPageSchema.parse(await api.get('/api/finance/cash?' + params))
     if (result.organizationId !== admission.organizationId || result.teamId !== admission.teamId ||
       result.area !== area || result.page !== page ||
+      (area === 'reconciliation' && filters.accountId && result.selectedAccount?.id !== filters.accountId) ||
       (area === 'templates' && filters.templateId && (result.rows.length !== 1 || result.rows[0]?.id !== filters.templateId)) ||
       (area === 'schedules' && filters.scheduleId && (result.rows.length !== 1 || result.rows[0]?.id !== filters.scheduleId)) ||
       (area === 'transactions' && (filters.entryId ? result.selectedEntry?.id !== filters.entryId ||
@@ -32,8 +33,15 @@ export function useCashPage(
 export const submitCash = (api: ApiClient, command: FinanceCashCommand, canUse: () => boolean) =>
   submitCashOperation(api, '/api/finance/cash', 'cash', command, canUse)
 
-export async function submitCashOperation(api: ApiClient, path: string, operation: string,
+export function submitCashOperation(api: ApiClient, path: string, operation: string,
   command: object, canUse: () => boolean) {
+  return submitFinanceOperation(api, path, operation, command, canUse, value => FinanceCashResultSchema.parse(value))
+}
+
+export async function submitFinanceOperation<Result extends { key: string }>(
+  api: ApiClient, path: string, operation: string, command: object,
+  canUse: () => boolean, parse: (value: unknown) => Result,
+) {
   const scope = readTeamContentContext()
   return runInAdmittedTeamContent(scope, async () => {
     const input = path === '/api/finance/cash' ? command : [path, command]
@@ -44,9 +52,10 @@ export async function submitCashOperation(api: ApiClient, path: string, operatio
     const saved = z.string().uuid().safeParse(readStored(slot))
     const key = saved.success ? saved.data : crypto.randomUUID()
     if (!saved.success && !writeStored(slot, key)) throw new Error('storage')
-    const result = FinanceCashResultSchema.parse(await api.post(path, { key, command }))
+    const result = parse(await api.post(path, { key, command }))
     if (result.key !== key) throw new Error('unavailable')
-    if (!canUse()) throw new Error('unavailable')
+    // The write is saved. Page reads renew and retire while it is in flight; only a team change
+    // (checked by runInAdmittedTeamContent) discards the receipt.
     removeStored(slot)
     return result
   })
@@ -69,7 +78,7 @@ export async function reviewBankStatement(api: ApiClient, input: FinanceCashStat
   return runInAdmittedTeamContent(scope, async () => {
     if (!canUse()) throw new Error('unavailable')
     const result = FinanceCashStatementReviewSchema.parse(await api.post('/api/finance/cash/statements/review', input))
-    if (!canUse() || result.organizationId !== binding.organizationId || result.teamId !== binding.teamId
+    if (result.organizationId !== binding.organizationId || result.teamId !== binding.teamId
       || result.accountId !== input.accountId)
       throw new Error('unavailable')
     return result
@@ -79,9 +88,15 @@ export async function reviewBankStatement(api: ApiClient, input: FinanceCashStat
 export const cashErrorKey = (e: unknown) => {
   if (e instanceof ApiClientError) {
     if (e.code === 'FINANCE_CASH_DUPLICATE_RECEIPT') return 'duplicateReceipt'
+    if (e.code === 'FINANCE_CASH_DUPLICATE_SUPPLIER') return 'duplicateSupplier'
+    if (e.code === 'FINANCE_CASH_SUPPLIER_REFERENCE_CONFLICT') return 'supplierReferenceConflict'
     if (e.code === 'FINANCE_CASH_MATCHED_RECEIPT') return 'matchedReceipt'
     if (e.code === 'FINANCE_CASH_RECEIPT_LINE_TOTAL') return 'receiptLineTotal'
+    if (e.code === 'FINANCE_CASH_RECEIPT_UPGRADE_REQUIRED') return 'receiptLines.upgradeRequired'
     if (e.code === 'FINANCE_CASH_RECEIPT_CURRENCY') return 'receiptCurrency'
+    if (e.code === 'FINANCE_CASH_RECEIPT_FILE') return 'receiptFile'
+    if (e.code === 'STORAGE_QUOTA_EXCEEDED' || e.code === 'FINANCE_CASH_STORAGE_QUOTA') return 'storageQuota'
+    if (e.code === 'FINANCE_CASH_RECEIPT_CREDITS') return 'receiptCredits'
     if (e.status === 401 || e.status === 403) return 'denied'
     switch (e.code) {
       case 'FINANCE_CASH_CLOSED_PERIOD': return 'closedPeriod'
@@ -94,6 +109,18 @@ export const cashErrorKey = (e: unknown) => {
     if (e.status === 409 || e.status === 404) return 'conflict'
     if (e.status === 400 || e.status === 413) return 'invalid'
   }
+  if (e instanceof Error && e.message === 'receiptFile') return 'receiptFile'
   if (e instanceof z.ZodError || (e instanceof Error && e.message === 'invalid')) return 'invalid'
   return 'unavailable'
+}
+
+export function conflictingCashSupplier(
+  error: unknown, scope: { organizationId?: string | null; teamId?: string | null },
+) {
+  if (!(error instanceof ApiClientError)) return
+  const kind = cashErrorKey(error)
+  if (kind !== 'duplicateSupplier' && kind !== 'supplierReferenceConflict') return
+  const match = FinanceCashSupplierConflictSchema.safeParse(error.details)
+  if (match.success && scope.organizationId === match.data.organizationId && scope.teamId === match.data.teamId)
+    return match.data.supplierId
 }

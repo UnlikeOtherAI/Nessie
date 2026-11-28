@@ -3,9 +3,11 @@
     "title": "Ekip finanslarıyla çalışma",
     "text": [
       "Ekibinizi seçin ve ana gezinmede <strong>Finans</strong> bölümünü açın. Her ekibin kendi kayıtları vardır. Bu ekipteki erişiminiz, neleri görebileceğinizi ve değiştirebileceğinizi belirler.",
-      "<strong>Örnek kayıtlarla demo</strong>, kurgusal verilerle hazırlanmış 547 ekranlık bir turdur. Ekip kasa defterinde, zaten hareket etmiş parayı kaydedersiniz. Bir transfer kaydı bile yalnızca hareketi kendi defterlerinize işler."
+      "<strong>Örnek kayıtlarla demo</strong>, kurgusal verilerle hazırlanmış 547 ekranlık bir turdur. Ekip kasa defterinde, zaten hareket etmiş parayı kaydedersiniz. Bir transfer kaydı bile yalnızca hareketi kendi defterlerinize işler.",
+      "Bağlı bir program Xero hesap defterlerinin sahipliğini değiştirmeyi isterse <strong>Uygulamalar</strong> › <strong>Xero</strong> › <strong>Genel bakış</strong> yolunu açın. Ekibin bağlantısını seçip Xero kuruluşunu kontrol edin, ardından talebi onaylayın veya reddedin. Nessie Finans, Xero olmadan da çalışır."
     ],
     "items": [
+      "<financeClientBalance>Müşteri bakiyesini kontrol edin</financeClientBalance>",
       "<financeAccounts>Hesapları gözden geçirin ve işlemleri düzeltin</financeAccounts>",
       "<financeCategories>İşlemleri kategorilere ayırma ve etiketleme</financeCategories>",
       "<financeReceipts>Bir gider makbuzunu dosyalayın ve kaydedin</financeReceipts>",
@@ -25,25 +27,32 @@
     "steps": [
       "<strong>Finans</strong> › <strong>Hesaplar</strong> bölümünü açın ve <strong>Hesap ekle</strong> seçeneğini seçin. Hesabın adını, para birimini, açılış tarihini ve açılış bakiyesini girin. Yeni kayıtlar için etkin bir hesap kullanın.",
       "İşlemlerini gözden geçirmek için bir hesabı açın. Bu kayıt tarihindeki bakiyeyi görmek için <strong>Şu tarihe kadar</strong> alanını ayarlayın. Hesabı yeniden adlandırmak, arşivlemek veya yeniden etkinleştirmek için <strong>Hesabı yönet</strong> seçeneğini seçin. Arşivlemeden önce kalan planlı kayıtlarını sonlandırın. Hesap, geçmişini ve bakiyesini korur.",
-      "Hesaptan veya <strong>İşlemler</strong> bölümünden düzeltmek istediğiniz kaydı açın. Önce varsa banka ekstresi eşleşmesini kaldırın ve transfer olup olmadığını görmek için her iki hesabı kontrol edin. <strong>İşlemi ters kaydet</strong> veya <strong>Transferi ters kaydet</strong> seçeneğini seçin, tarihi ve nedeni girin. Transfer ters kaydı, iki kaydı da karşılıklı olarak dengeler. İşlem bir makbuzdan geldiyse, düzeltmek için makbuzu açın."
+      "Hesaptan veya <strong>İşlemler</strong> bölümünden düzeltmek istediğiniz kaydı açın. Önce varsa banka ekstresi eşleşmesini kaldırın ve transfer olup olmadığını görmek için her iki hesabı kontrol edin. <strong>İşlemi ters kaydet</strong> veya <strong>Transferi ters kaydet</strong> seçeneğini seçin, tarihi ve nedeni girin. Transfer ters kaydı, iki kaydı da karşılıklı olarak dengeler. İşlem bir makbuzdan geldiyse, düzeltmek için makbuzu açın.",
+      "Bağlı programların isteklerini <strong>Kasa defteri onayları</strong> bölümünde inceleyin.",
+      "Kaydedilmiş bir işlemi kontrol etmek için <strong>Finans</strong> › <strong>İşlemler</strong> › <strong>Finans işlemini bul</strong> bölümünü açıp orijinal işlem anahtarını girin. Seçili ekipte işlem kurtarma izniniz ve ilgili kaydı görüntüleme yetkiniz olmalıdır."
     ]
   },
   "financeCategories": {
     "title": "İşlemleri kategorilere ayırma ve etiketleme",
     "steps": [
       "<strong>Finans</strong> › <strong>Tercihler</strong> bölümünü açarak bir kategori veya etiketi ekleyebilir, yeniden adlandırabilir, arşivleyebilir ya da geri yükleyebilirsiniz. Arşivlenmiş öğeler mevcut işlemlerde kalır ve yeni atamalar için kullanılamaz. Eşleşen işlemleri görmek için bir kategori veya etiketi açın.",
-      "<strong>İşlemler</strong> bölümünde bir kayıt açarak kategori ve etiket atayın. Bir kaydı kategoriler arasında bölmek için, işlemin para birimindeki özgün işaretli tutarına toplamı eşit olacak tutarlar girin. Para girişi pozitif, para çıkışı negatif olarak gösterilir. Kayıt, bu değişikliklerin geçmişini tutar."
+      "<strong>İşlemler</strong> bölümünde bir kayıt açarak kategori ve etiket atayın. Bir kaydı kategoriler arasında bölmek için, işlemin para birimindeki özgün işaretli tutarına toplamı eşit olacak tutarlar girin. Para girişi pozitif, para çıkışı negatif olarak gösterilir. Kayıt, bu değişikliklerin geçmişini tutar.",
+      "Kategori ve etiket geçmişinde her yeni değişiklik için kullanıcı kimliği gösterilir."
     ]
   },
   "financeReceipts": {
     "title": "Bir gider makbuzunu dosyalayın ve kaydedin",
     "steps": [
-      "<strong>Finans</strong> › <strong>Makbuzlar</strong> bölümünü açın. Gerekirse tedarikçiyi ekleyin, ardından <strong>Makbuz ekle</strong> seçeneğini seçip özgün PDF, JPEG veya PNG dosyasını ekleyin (en fazla 5 MiB). Makbuzda gösterilen tutarı ve para birimini girin.",
+      "<strong>Finans</strong> › <strong>Makbuzlar</strong> bölümünü açın. Gerekirse tedarikçiyi ekleyin, ardından <strong>Makbuz ekle</strong> seçeneğini seçip özgün PDF, JPEG veya PNG dosyasını ekleyin (en fazla 5 MiB). Makbuzda gösterilen tutarı ve para birimini girin. Makbuzu eklerken de öneri isteyebilirsiniz.",
       "Kaydedilmiş makbuzu açın ve <strong>Gideri kaydet</strong> seçeneğini seçin. Makbuzun para birimindeki etkin bir hesabı seçin ve gerçek ödeme tarihini girin. Özgün dosyayı makbuzdan indirebilirsiniz.",
-      "Kaydedilmiş bir makbuzu düzeltmek için önce işlemindeki banka ekstresi eşleşmesini kaldırın. Makbuzu açın, <strong>Makbuzu geçersiz kıl</strong> seçeneğini seçin ve neden ile düzeltme tarihini girin. Özgün kayıt ve düzeltme, <strong>Makbuz geçmişi</strong> içinde kalır."
+      "Kaydedilmiş bir makbuzu düzeltmek için önce işlemindeki banka ekstresi eşleşmesini kaldırın. Makbuzu açın, <strong>Makbuzu geçersiz kıl</strong> seçeneğini seçin ve neden ile düzeltme tarihini girin. Özgün kayıt ve düzeltme, <strong>Makbuz geçmişi</strong> içinde kalır.",
+      "Bağlı programların isteklerini <strong>Kasa defteri onayları</strong> bölümünde inceleyin."
     ],
     "after": [
-      "Kaydedilmemiş bir makbuzu kalemlerine ayırmak için <strong>Kalemler</strong> bölümünü açın ve <strong>Makbuz kalemi ekle</strong> ya da <strong>Kalemleri düzenle</strong> seçeneğini seçin. Makbuzu kaydetmeden veya bağlamadan önce kalemlerin toplamının kaydedilmiş makbuz tutarına eşit olduğunu kontrol edin. Aynı dosya zaten saklanmışsa, özgün dosyayı açmak ve ayrıntılarını kontrol etmek için <strong>Saklanan makbuzu aç</strong> seçeneğini seçin."
+      "Bir yönetici makbuz ekleyip düzenleme, gider kaydetme ve makbuz iptal etme yetkilerini ayrı ayrı verebilir. Finans bir kopyayı yeniden açmayı önerirse sizin yüklediğiniz makbuz açılır.",
+      "Kaydedilmemiş bir makbuzu kalemlerine ayırmak için <strong>Kalemler</strong> bölümünü açın ve <strong>Makbuz kalemi ekle</strong> ya da <strong>Kalemleri düzenle</strong> seçeneğini seçin. Makbuzu kaydetmeden veya bağlamadan önce kalemlerin toplamının kaydedilmiş makbuz tutarına eşit olduğunu kontrol edin. Aynı dosya zaten saklanmışsa, özgün dosyayı açmak ve ayrıntılarını kontrol etmek için <strong>Saklanan makbuzu aç</strong> seçeneğini seçin.",
+      "Önizlemek veya indirmek için orijinal dosyayı seçin. Makbuzda yazılı birim fiyat KDV içeriyorsa KDV dahil seçeneğini belirleyip yazılı fiyatı girin.",
+      "Takımınızın modelinden bir gider kategorisi istemek için <strong>Kategori öner</strong> seçeneğini kullanın. Öneriyi asıl belgeyle karşılaştırın, ardından kabul edin veya başka bir kategori seçin. Kategori, gideri kaydettiğinizde veya bağladığınızda gidere uygulanır. Önce <strong>Finans</strong> › <strong>Tercihler</strong> bölümünden gider kategorileri ekleyin. Dosya okunamıyorsa veya kullanılabilir bir yapay zekâ modeli yoksa kategoriyi kendiniz seçin."
     ]
   },
   "financeReceiptMatching": {
@@ -57,18 +66,27 @@
   "financeSupplierBills": {
     "title": "Tedarikçi faturalarını ve ödemelerini izleyin",
     "steps": [
+      "Aynı ada sahip her tedarikçi için farklı bir referans kullanın.",
       "<strong>Finans</strong> › <strong>Tedarikçiler</strong> bölümünü açın, tedarikçiyi seçin ve <strong>Faturayı kaydet</strong> seçeneğini kullanın. Fatura ayrıntılarını girin ve kaydedin. Orijinali faturayla birlikte saklamak için, aynı tutar ve para birimine sahip, işlenmemiş bir <strong>Kaynak makbuz</strong> seçin. Bu makbuz aynı tedarikçiyi belirtmeli veya tedarikçi alanı boş olmalıdır. Orijinali indirmek için kaynak makbuzu açın.",
       "Kaydedilmiş faturayı <strong>Tedarikçi faturaları</strong> bölümünde açın. Ödemeniz gereken tutarı azaltmak için <strong>Tedarikçi kredisi kaydet</strong> seçeneğini seçin ve kalan tutarı aşmayacak bir kredi girin. Zaten ödediğiniz bir tutar için <strong>Yapılmış ödemeyi kaydet</strong> seçeneğini seçin ve faturanın para biriminde etkin bir hesap seçin. Kısmi ödeme de kaydedebilirsiniz. Kaydetme işlemi, çıkan bir nakit kaydı ekler.",
-      "Bir ödeme kaydını düzeltmek için önce nakit kaydındaki banka eşleşmesini kaldırın. Tedarikçi faturasında <strong>Ödeme kaydını ters çevir</strong> seçeneğini seçin, bir neden girin ve açık bir dönemdeki bir tarihi kullanın. Ödeme ve düzeltme, fatura geçmişinde kalır."
+      "Bir ödeme kaydını düzeltmek için önce nakit kaydındaki banka eşleşmesini kaldırın. Tedarikçi faturasında <strong>Ödeme kaydını ters çevir</strong> seçeneğini seçin, bir neden girin ve açık bir dönemdeki bir tarihi kullanın. Ödeme ve düzeltme, fatura geçmişinde kalır.",
+      "Tedarikçi alacak kaydını düzeltmek için <strong>fatura geçmişinde ilgili kaydı tersine çevirin</strong>. <strong>Faturayı iptal etmeden</strong> önce ilişkili ödemeleri ve alacak kayıtlarını tersine çevirin. Fatura, orijinal belge ve işlem geçmişi saklanır.",
+      "Bağlı bir program değişiklik önerdiğinde tedarikçiyi veya faturayı açın. Tutarları ve para hareketlerini kontrol ettikten sonra öneriyi onaylayın veya reddedin.",
+      "Kaydedilmiş para çıkışını faturaya bağlayın. Bağlantıyı kaldırdığınızda özgün işlem kaydı korunur."
     ]
   },
   "financeBank": {
     "title": "Bir banka ekstresinin mutabakatını yapın",
     "steps": [
-      "<strong>Finans</strong> › <strong>Banka mutabakatı</strong> › <strong>Ekstre içe aktar</strong> bölümünü açın. Hesabı seçin, ekstrenin bitiş tarihini ve bankanın kapanış bakiyesini girin, ardından özgün UTF-8 CSV dosyasını ekleyin.",
+      "<strong>Finans</strong> › <strong>Banka mutabakatı</strong> › <strong>Ekstre içe aktar</strong> bölümünü açın. Hesabı seçin, ekstrenin bitiş tarihini ve bankanın kapanış bakiyesini girin, ardından özgün UTF-8 CSV dosyasını ekleyin. Hesabı <strong>Hesaplar</strong> bölümünde açıp <strong>Banka mutabakatı</strong> seçeneğini de kullanabilirsiniz. İçe aktarma sırasında ve geri döndüğünüzde aynı hesap seçili kalır.",
       "<code>reference,date,description,amount</code> sütunlarını kullanın, tarihleri <code>YYYY-MM-DD</code> biçiminde yazın ve tutarları ondalık nokta ile girin. Giren para için pozitif, çıkan para için negatif tutarlar kullanın.",
+      "Hesapta hareket olmayan bir dönemi kaydetmek için yalnızca yukarıdaki sütun başlıklarını içeren bir CSV dosyası yükleyin. Açık dönem içinde, bu hesap için henüz ekstre kaydedilmemiş bir bitiş tarihi girin. Önceki ekstrenin kapanış bakiyesini, ilk ekstre içinse hesabın açılış bakiyesini girin. Önce <strong>İçe aktarımı gözden geçir</strong>, ardından <strong>Ekstre içe aktar</strong> seçeneğini seçin.",
       "<strong>İçe aktarımı gözden geçir</strong> seçeneğini seçin ve geçersiz, yinelenen veya çakışan satırları kontrol edin. CSV dosyasındaki hataları düzeltin ve içe aktarmayı yeniden deneyin. Eşleşmeyen bir satırı açın ve aynı hesaptaki, aynı işaretli tutara sahip bir kayıt için <strong>İşlemi eşleştir</strong> seçeneğini seçin.",
-      "Bitiş tarihine kadar tüm satırlar ve işlemler eşleşip bakiyeler uyuştuğunda <strong>Ekstreyi kapat</strong> seçeneğini seçin. Düzeltme yapmak için en son kapatılmış ekstrede <strong>Ekstreyi yeniden aç</strong> seçeneğini kullanın ve bir neden girin. Geçmişini inceleyebilir ve saklanan özgün dosyayı indirebilirsiniz."
+      "Tek bir ekstre satırı havale ve işlem ücreti gibi birden fazla kayıt içeriyorsa o satırda <strong>İşlemleri birleştir</strong> seçeneğini seçin. Aynı hesap ve para biriminde, artı veya eksi işaretleriyle toplandığında satırdaki tutara tam olarak eşit olan en az iki uygun kayıt seçin. <strong>Seçilen işlemleri eşleştir</strong> seçeneğini seçip onaylayın.",
+      "Programın isteğini ilgili ekstre satırının bağlantısından açın. Etkilenen kayıtların tarih ve tutarlarını kontrol etmek için <strong>Önce</strong> ile <strong>Sonra</strong> bölümlerini karşılaştırın. İsteği onaylamak için istekteki <strong>Seçilen işlemleri eşleştir</strong> seçeneğini seçin.",
+      "Bitiş tarihine kadar tüm satırlar ve işlemler eşleşip bakiyeler uyuştuğunda <strong>Ekstreyi kapat</strong> seçeneğini seçin. Düzeltme yapmak için en son kapatılmış ekstrede <strong>Ekstreyi yeniden aç</strong> seçeneğini kullanın ve bir neden girin. Geçmişini inceleyebilir ve saklanan özgün dosyayı indirebilirsiniz.",
+      "Ekstre satırını açın. Eşleştirme geçmişinde değişiklikten önceki ve sonraki işlemleri, kullanıcı kimliğini ve değişiklik zamanını inceleyin.",
+      "Bağlı programın gönderdiği öneri bağlantısını açın. Banka ekstresi satırlarını veya bakiyeleri kontrol edin, ardından değişikliği onaylayın ya da reddedin."
     ]
   },
   "financeTemplates": {
@@ -87,10 +105,12 @@
     "steps": [
       "<strong>Finans</strong> › <strong>Planlı kayıtlar</strong> › <strong>Yeni plan</strong> bölümünü açın. Etkin bir hesap seçin ve giren para için pozitif, çıkan para için negatif bir tutar girin.",
       "Sıklığı ve ilk tarihi ayarlayın. Planı bir tarihte veya belirli sayıda tekrardan sonra sonlandırabilirsiniz. Kaydetmeden önce <strong>Sonraki tekrarlar</strong> bölümünü kontrol edin.",
-      "Bir kayıt zamanı geldiğinde, kaydı işlemek için <strong>Kaydı işle</strong> seçeneğini seçin ve gerçek tutarı ve açıklamayı onaylayın. Kaydı atlamak için <strong>Kaydı atla</strong> seçeneğini seçin. Gelecekteki kayıtları düzenlemek, planı duraklatmak, sürdürmek veya iptal etmek için plan denetimlerini kullanın. Sürdürdüğünüzde, kaçırılan tarihleri gözden geçirmek mi yoksa atlamak mı istediğinizi seçin."
+      "Bir kayıt zamanı geldiğinde, kaydı işlemek için <strong>Kaydı işle</strong> seçeneğini seçin ve gerçek tutarı ve açıklamayı onaylayın. Kaydı atlamak için <strong>Kaydı atla</strong> seçeneğini seçin. Gelecekteki kayıtları düzenlemek, planı duraklatmak, sürdürmek veya iptal etmek için plan denetimlerini kullanın. Sürdürdüğünüzde, kaçırılan tarihleri gözden geçirmek mi yoksa atlamak mı istediğinizi seçin.",
+      "Bağlı bir uygulama sizden vadesi gelen bir kaydı işlemenizi isteyebilir. İstekten planı açın ve karar vermeden önce tarihi, hesapları ve tutarları kontrol edin. Tamamlanan istekten kaydedilen işlemi açabilirsiniz."
     ]
   },
   "financeCashReports": {
+    "text": ["Yeni dışa aktarımlar dönemin açılış ve kapanış nakit bakiyelerini içerir. Ters kayıtlar ilk kaydın tarihindeki döviz kurunu kullanır. Alacaklar için dönem sonu raporun saat dilimine göre belirlenir."],
     "title": "Nakit raporlarını gözden geçirin ve muhasebeci dışa aktarımını dondurun",
     "steps": [
       "<strong>Finans</strong> bölümünde <strong>Nakit bakiyeleri</strong> seçeneğini bulun ve <strong>Raporlar</strong> seçeneğini seçin. <strong>Başlangıç</strong> ve <strong>Bitiş</strong> tarihlerini ayarlayın, isterseniz bir raporlama para birimi seçin ve <strong>Dönemi uygula</strong> seçeneğini seçin.",
@@ -101,6 +121,12 @@
     "after": [
       "Dışa aktarım, seçilen dönemde sona eren banka ekstrelerinin ayrıntılarını ve bunların asıl nüshalarına bağlantıları içerir. Mevcut olduğunda, bitiş tarihine kadar olan alacakları ve tedarikçi faturalarını da kapsar. Dışa aktarım, dahil edilemeyen bölümleri listeler. Alacakları içeren kaydedilmiş bir dışa aktarımı indirmek için bu kayıtlara erişiminizin olması gerekir.",
       "Kayıtlı alacakları olan bir ekip için, bir nakit hesabı eklemeden önce bir dışa aktarımı dondurabilirsiniz. Nakit kayıtlarını görüntüleme ve oluşturma ile ekibin alacaklarını okuma iznine ihtiyacınız vardır."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Muhasebe tabloları",
+    "text": [
+      "Finans → Raporlar → Muhasebe tabloları bölümünü açıp dönemi seçin. Bakiyeyi oluşturan yevmiye kayıtlarını görmek için hesabı açın. Raporlar ve indirilen dosyalar, gösterilen sıra numarasına kadar deftere işlenen kayıtları içerir."
     ]
   },
   "financeReporting": {
@@ -118,10 +144,20 @@
       "Kaydedilmiş taslağı açın ve <strong>Kaydedilmiş faturayı gözden geçir</strong> seçeneğini seçin. Bilgileri kontrol edin ve <strong>Numaralı belge hazırla</strong> seçeneğini seçin. <strong>Numaralı hazırlığı aç</strong> seçeneğini kullanın veya <strong>Hazırlanan belgeler</strong> altında bulun, ardından <strong>Sabit PDF'i indir</strong> seçeneğini seçin.",
       "Hazırlama ekranında <strong>Özgün kanıtı bağla</strong> seçeneğini seçin ve okuyabildiğiniz bir ekip biletinden özgün JSON dosyasını seçin. Alıcının tam PDF'i ne zaman aldığını veya ne zaman erişebildiğini kaydettiğini kontrol edin. Bilgileri gözden geçirin ve <strong>Bu kanıtı kaydet</strong> seçeneğini seçin.",
       "Beyan gerektiren Çek belgeleri için her sorumlu kişi <strong>Beyanımı indir</strong> seçeneğini kullanabilir, ardından özgün JSON dosyasını bir ekip biletine ekleyip kendi onayını kaydedebilir. Bu iki rol, işlemden ve muhasebe kaydından doğan sorumluluğu ayrı ayrı karşılar.",
-      "Gerekli kanıt kaydedildiğinde <strong>Düzenlemeyi tamamla</strong> ve <strong>Düzenlemeyi onayla</strong> seçeneklerini seçin. Sonucu kontrol etmek için <strong>Düzenlenmiş belgeyi aç</strong> seçeneğini kullanın. Onayladıktan ve Nessie düzenlemeyi kaydettikten sonra numaralı hazırlık düzenlenmiş sayılır."
+      "Gerekli kanıt kaydedildiğinde <strong>Düzenlemeyi tamamla</strong> ve <strong>Düzenlemeyi onayla</strong> seçeneklerini seçin. Sonucu kontrol etmek için <strong>Düzenlenmiş belgeyi aç</strong> seçeneğini kullanın. Onayladıktan ve Nessie düzenlemeyi kaydettikten sonra numaralı hazırlık düzenlenmiş sayılır.",
+      "Finans’ta düzenlenmiş alacak dekontunu açın. Kullanılabilir alacağı bir faturaya uygulayın veya daha önce yapılmış bir iadeyi kaydedin."
     ],
     "after": [
       "Numaralandırılmış hazırlıktan sabitlenmiş PDF’i e-postayla göndermek için, belgenin düzenleme tarihinde (UTC) <strong>PDF’i e-postayla gönder</strong> seçeneğini seçin. Ekiple paylaşılan bir Mail posta kutusu seçin ve kayıtlı alıcıyı, PDF’i ve iletiyi kontrol edin. <strong>E-postayı gözden geçir</strong> seçeneğini, ardından <strong>E-postayı gönder</strong> seçeneğini seçin. Sonuç belirsizse <strong>Gönderim durumunu denetle</strong> seçeneğini seçin. Mail sunucusunun iletiyi kabul etmesi, iletim kanıtını kaydeder. Faturanın düzenlendiğini onaylamak için hazırlık ekranına dönün."
+    ]
+  },
+  "financeClientBalance": {
+    "title": "Müşteri bakiyesini kontrol edin",
+    "text": [
+      "<strong>Müşteriler</strong> bölümünü açın, müşteriyi seçin, ardından <strong>Finans</strong> bölümünü açın.",
+      "<strong>Fatura bakiyesi</strong>, düzenlenmiş faturalarda ödenmesi gereken kalan tutarı gösterir. <strong>Net bakiye</strong>, aynı borçlu için kayıtlı tahsilat ve alacaklardan kullanılabilir durumda olan, henüz mahsup edilmemiş tutarları düşer. Her para birimi ayrı gösterilir. Negatif net bakiye, müşteri lehine bir alacak olduğunu gösterir. Gerekli kayıtlar yoksa net bakiye gösterilmez.",
+      "Aynı borçlu için 120 GBP tutarında açık bir fatura ve 50 GBP tutarında kayıtlı, henüz mahsup edilmemiş bir tahsilat varsa fatura bakiyesi 120 GBP, net bakiye 70 GBP olur.",
+      "Vadesi geçen tutarları <strong>Sözleşmeye bağlı vadeler</strong> bölümünde görebilirsiniz. Kayıtlı tutarlar itirazlı ve itirazsız kısımlar arasında yalnızca tek bir ayrıma izin veriyorsa vadesi geçmiş itirazsız tutar gecikmiş olarak görünür. Birden fazla ayrım mümkünse kalan bakiyenin dağılımı belirsiz kalır."
     ]
   },
   "financePayments": {
@@ -130,6 +166,7 @@
       "<strong>Finans</strong> › <strong>Kaydedilen tahsilatlar ve iadeler</strong> bölümünde, zaten alınmış para için <strong>Alınan parayı kaydet</strong> seçeneğini seçin. Özgün borçluyu, tutarı, para birimini ve tarihi girin, ardından özgün ekstreyi veya makbuzu belirtin. Kaydı gözden geçirip onaylayın.",
       "Makbuzu açın ve <strong>Faturaya tahsis et</strong> seçeneğini seçin. Düzenlenmiş faturayı ve tutarı seçin. Bir tahsisi düzeltmek için <strong>Tüm tahsisi ters kayıtla iptal et</strong> seçeneğini seçin, gerekirse ardından yeni bir tahsis yapın. Uygulanmamış tutardan önce iade edilmiş para için <strong>Gözlemlenen iadeyi kaydet</strong> seçeneğini kullanın.",
       "<strong>Faturalar</strong> bölümünde düzenlenmiş bir faturayı açın. <strong>İtirazı kaydet</strong> seçeneğini seçin ve tutarı, tarihi, nedeni ve kaynağı girin. İtiraz sonuçlandığında <strong>İtirazı sonuçlandır</strong> seçeneğini seçin ve sonuçlanma tarihini, nedenini ve kaynağını kaydedin.",
+      "<strong>Finans</strong> › <strong>Kaydedilen tahsilatlar ve iadeler</strong> bölümünde alınan parayı kaydetme, faturaya ödeme veya alacak uygulama, mahsup işlemini tamamen geri alma ya da yapılmış bir iadeyi kaydetme yönündeki bekleyen talepleri inceleyin. Borçluyu, tutarı ve tarihi kontrol edin, ardından talebi onaylayın veya reddedin. Defter kayıtları değiştiyse yeni bir inceleme isteyin.",
       "<strong>Finans</strong> bölümündeki <strong>Sözleşme takvimi</strong>, neyin ödenmesi gerektiğini göstermek için kaydedilmiş vade tarihlerini, tahsisleri ve itirazları kullanır. Kararlaştırılmış tarihleri ve tutarları gösterir."
     ]
   },
@@ -363,6 +400,13 @@
     ],
     "after": [
       "kişiler ile erişim içiçinde read activity ebilir open it olmadan controls for managing ajanlar. The activity history has no mesaj composer."
+    ]
+  },
+  "financeGeneralLedger": {
+    "title": "Büyük defter",
+    "text": [
+      "<strong>Finance › General ledger</strong> bölümünü açın ve para birimini ve başlangıç tarihini seçin. Hesapları ekleyin ve açılış bakiyelerini bu tarihte kaydedin. Muhasebeleştirmeden önce kayıtları ve döviz kurlarını inceleyin, gerektiğinde ters kayıt yapın ve incelenen dönemi kapatın.",
+      "Program önerilerini genel defterde inceleyin. Kapanıştan önce kaydedilmemiş kaynak belgelerini kontrol edin ve sonradan gereken düzeltmeleri açık bir döneme kaydedin."
     ]
   }
 }

@@ -1,0 +1,32 @@
+{
+  "intro": "Um cliente paga parte de uma fatura e depois emite uma nota de crédito. Antes de enviar um lembrete, quanto ainda está em dívida? Abra a fatura em Finanças para ver o pagamento, a nota de crédito e o saldo que resulta.",
+  "rollout": "Finanças está em lançamento limitado. Se tiver acesso, selecione a sua equipa e abra Finanças. As suas permissões determinam quais os registos dessa equipa que pode ver e alterar.",
+  "example": {
+    "title": "Experimente uma fatura de exemplo",
+    "invoice": "Montante da fatura",
+    "entries": "Incluir no saldo",
+    "payment": "Pagamento recebido",
+    "credit": "Nota de crédito",
+    "balance": "Ainda em dívida"
+  },
+  "receipts": {
+    "title": "Encontre o recibo de uma despesa",
+    "text": "Um colega já registou um bilhete de comboio. Associe o recibo a essa despesa e o ficheiro original fica guardado com o lançamento. Se voltar a carregar um original que guardou, pode reabrir o recibo enquanto tiver acesso. Numa fatura de fornecedor paga em prestações, abra-a para ver cada pagamento e o montante que ainda falta pagar."
+  },
+  "bank": {
+    "title": "Feche as contas com o extrato bancário",
+    "text": "Importe o CSV do banco e concilie as suas linhas com as transações da conta de caixa. Quando os saldos coincidirem e todas as linhas estiverem registadas, pode fechar o extrato. Se mais tarde chegar uma correção, reabra-o com um motivo. O fecho anterior fica no histórico."
+  },
+  "accounting": {
+    "title": "Mapas contabilísticos",
+    "text": "Abra <strong>Finanças → Relatórios → Mapas contabilísticos</strong> e escolha um período. O balancete, a demonstração de resultados e o balanço incluem apenas lançamentos contabilizados. Escolha <strong>Manter esta versão na ligação</strong> ou descarregue-a em CSV ou JSON."
+  },
+  "schedules": {
+    "title": "Decida quando registar a renda do próximo mês",
+    "text": "Uma programação envia a renda para revisão na data de vencimento. Alguém da equipa verifica o lançamento e confirma-o antes de o saldo da conta mudar. Quando o período estiver pronto, guarde um relatório datado para o seu contabilista. Os valores mantêm-se iguais quando o descarregar novamente."
+  },
+  "start": {
+    "text": "Pode perguntar ao Assistente do Nessie como executar uma tarefa numa página de Finanças. O <guide>guia de Finanças da equipa</guide> explica os recibos, as contas, a conciliação e as programações.",
+    "cta": "Perguntar sobre o acesso a Finanças"
+  }
+}

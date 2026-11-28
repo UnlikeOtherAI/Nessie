@@ -150,7 +150,9 @@ export const PolicyPage = () => {
         <Dialog dismissDisabled={createRule.isPending} onClose={() => setCreateOpen(false)} open={createOpen} title={t('policy.createTitle')}>
               <form className="grid gap-3" onSubmit={handleCreate}>
                 {isNativeFinanceRule(newResourceType) ? <p className="text-sm text-[color:var(--tx2)]">
-                  {t('policy.financeNativeScope')}</p> : null}
+                  {t(newResourceType === 'finance_cash' ? 'policy.financeCashReceiptScope'
+                    : newResourceType === 'finance_cash_recovery' ? 'policy.financeCashRecoveryScope'
+                      : 'policy.financeNativeScope')}</p> : null}
                 {newResourceType === 'finance_draft' || newResourceType === 'finance_books' ? <p className="text-sm text-[color:var(--tx2)]">
                   {t(newResourceType === 'finance_books' ? 'policy.financeBooksScope' : 'policy.financeDraftScope')}</p> : null}
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

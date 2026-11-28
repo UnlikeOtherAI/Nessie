@@ -41,6 +41,7 @@ function ReportingPreferencesContent({ changePage, selection }: {
   selection: FinanceReportingQuery
 }) {
   const { t, i18n } = useTranslation('finance')
+  const { t: common } = useTranslation('common')
   const api = useApiClient()
   const query = useReportingPreferences(selection)
   const [saved, setSaved] = useState<'settings' | 'rate'>()
@@ -101,7 +102,7 @@ function ReportingPreferencesContent({ changePage, selection }: {
       setNotice(undefined)
       refetch()
     } catch (error) {
-      if (canUse()) setNotice({ form, text: cashErrorKey(error) })
+      setNotice({ form, text: cashErrorKey(error) })
     } finally { pending.current = false; setBusy(false) }
   }
   const convert = async (event: FormEvent<HTMLFormElement>) => {
@@ -172,7 +173,7 @@ function ReportingPreferencesContent({ changePage, selection }: {
         onChange={(id, value) => setRate({ ...rate, values: { ...rate.values, [id]: value } })}>
         {message('rate')}
         <button type="button" className="admin-button admin-button-secondary justify-self-start" disabled={busy}
-          onClick={() => { setRate(undefined); setNotice(undefined) }}>{t('cash.cancel')}</button>
+          onClick={() => { setRate(undefined); setNotice(undefined) }}>{common('cancel')}</button>
       </ReportingForm>}
     </section>
     <section className="grid gap-3">

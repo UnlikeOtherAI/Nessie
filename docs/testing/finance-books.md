@@ -16,12 +16,12 @@ current Finance invoice-read admission, reviewed provider-contact/client
 mappings, canonical economic obligations/aliases, and versioned component
 observations. getFinanceRecordsReadCapability() remains unavailable; it reports books ownership
 as not evaluated and names the four missing reader contracts. A saved
-declaration does not activate amounts, schedules, forecasts, issuing, delivery,
-payments or an agent tool. See [the read boundary](finance-records.md).
+declaration does not activate amounts, schedules, forecasts, issuing, delivery
+or payments. See [the read boundary](finance-records.md).
 
 ## Home and doorway
 
-Apps → Xero → About owns Books ownership. Its Review ownership action checks
+Apps → Xero → Overview owns Books ownership. Its Review ownership action checks
 the selected connection and actual provider books before showing the declaration.
 The existing Apps detail owns the single ScreenHeader, route-backed tabs and
 registry Back action. No additional page, navigation stack or Finance demo
@@ -65,11 +65,33 @@ facts and the one-team-only restriction; its final action is Confirm ownership.
 Only a live person may make a live declaration. Fixture declarations are synthetic evidence, not statements on a live person’s behalf.
 
 Private source labels and controls use data-nessie-private, including dialog
-bodies rendered through portals. They remain excluded from page-assistant
-observation pending exact source mapping. There is no agent read or declaration
-tool. The view has a maximum 30-second display lease, rechecks while visible,
-and discards controls when hidden, refocused, or when team/principal/session
-identity changes. Its query is ephemeral and outside persisted read projections.
+bodies rendered through portals. The view has a maximum 30-second display lease,
+rechecks while visible, and discards controls when hidden, refocused, or when
+team/principal/session identity changes. Its query is ephemeral and outside
+persisted read projections.
+
+## Paired program requests
+
+`nessie_finance_books_get` reads the selected team's shared Xero connection
+version and ownership generation. The caller supplies the connection ID shown
+to the person in Xero Overview. The paired read requires Finance read and Books
+View. The response is saved mapping metadata, without a provider tenant name,
+identifier, credential reference or provider request.
+
+`nessie_finance_books_propose` requires Finance read and write and the named
+person's current Books View and Admin. It stores an exact declare or retire
+request keyed by connection version and generation, and opens Apps → Xero →
+Overview for that connection. The person uses the same ownership review and
+current provider evidence as the ordinary flow, then confirms or declines.
+The provider preparation is person-specific and expires. Mapping, authority or
+provider changes can refuse confirmation. OAuth and account sharing remain in
+the Apps setup flow.
+
+The canonical ownership transaction commits the decision and correlated receipt
+with the change. `nessie_finance_proposal_get` recovers that receipt for the
+original program. Retrying a request with its original key returns the same
+proposal. The signed protocol test uses a synthetic Xero transport through the
+canonical sender and resolver. It makes no requests to a live Xero account.
 
 ## Authoritative source and its limits
 

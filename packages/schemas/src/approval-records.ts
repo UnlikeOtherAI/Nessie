@@ -45,8 +45,85 @@ export const APPROVAL_ACTIONS = {
    * presser (docs/standards/clients-records.md).
    */
   clientsRecordApply: 'clients.record.apply',
+  /** A connected program asks the named person to post an exact receipt. */
+  financeCashPostReceipt: 'finance.cash.post_receipt',
+  financeCashOpenAccount: 'finance.cash.open_account',
+  financeCashPostEntry: 'finance.cash.post_entry',
+  financeCashTransfer: 'finance.cash.transfer',
+  financeCashReverseEntry: 'finance.cash.reverse_entry',
+  financeCashVoidReceipt: 'finance.cash.void_receipt',
+  financeGeneralLedgerSetup: 'finance.general_ledger.setup',
+  financeGeneralLedgerAccount: 'finance.general_ledger.account',
+  financeGeneralLedgerPost: 'finance.general_ledger.post',
+  financeGeneralLedgerReverse: 'finance.general_ledger.reverse',
+  financeGeneralLedgerClose: 'finance.general_ledger.close',
+  financeBooksDeclare: 'finance.books.declare',
+  financeBooksRetire: 'finance.books.retire',
+  financePayableBill: 'finance.payable.bill',
+  financePayableCredit: 'finance.payable.credit',
+  financePayablePayment: 'finance.payable.payment',
+  financePayableReversal: 'finance.payable.reversal',
+  financePayableReverseCredit: 'finance.payable.reverse_credit',
+  financePayableVoidBill: 'finance.payable.void_bill',
+  /** A connected program asks the named person to record an exact due scheduled entry. */
+  financeCashPostScheduled: 'finance.cash.post_scheduled',
+  /** A connected program asks the named person to import or sign off an exact bank statement. */
+  financeCashStatement: 'finance.cash.statement',
+  financeCashMatchGroup: 'finance.cash.match_group',
+  financeNativeRecordSettlement: 'finance.native.settlement.record',
+  financeNativeConfigureIssuer: 'finance.native.issuer.configure',
+  financeNativeCreateSeries: 'finance.native.series.create',
+  financeNativeAllocate: 'finance.native.allocation.create',
+  financeNativeReverseAllocation: 'finance.native.allocation.reverse',
+  financeNativeRecordRefund: 'finance.native.refund.record',
+  financeNativeRecordDispute: 'finance.native.dispute.record',
+  financeNativeResolveDispute: 'finance.native.dispute.resolve',
+  financeNativeRemapInvoice: 'finance.native.association.remap',
+  financeNativeRemapCredit: 'finance.native.association.remap_credit',
+  financeNativePrepareInvoice: 'finance.native.invoice.prepare',
+  financeNativePrepareCredit: 'finance.native.credit.prepare',
+  financeNativeIssueInvoice: 'finance.native.invoice.issue',
+  financeNativeIssueCredit: 'finance.native.credit.issue',
+  financeNativeSendInvoice: 'finance.native.invoice.email.send',
+  financeNativeSendCredit: 'finance.native.credit.email.send',
+  financeNativeInvoiceAvailability: 'finance.native.invoice.availability.record',
+  financeNativeCreditAvailability: 'finance.native.credit.availability.record',
+  financeNativeInvoiceResponsibility: 'finance.native.invoice.responsibility.record',
+  financeNativeCreditResponsibility: 'finance.native.credit.responsibility.record',
+  financeNativeInvoiceRetention: 'finance.native.invoice.retention.extend',
+  financeNativeCreditRetention: 'finance.native.credit.retention.extend',
 } as const
 export type ApprovalAction = (typeof APPROVAL_ACTIONS)[keyof typeof APPROVAL_ACTIONS]
+
+/** Finance proposals complete inside their owning economic transaction. */
+export const FINANCE_PROPOSAL_APPROVAL_ACTIONS = [
+  APPROVAL_ACTIONS.financeCashPostReceipt, APPROVAL_ACTIONS.financeCashPostScheduled,
+  APPROVAL_ACTIONS.financeCashStatement, APPROVAL_ACTIONS.financeCashMatchGroup,
+  APPROVAL_ACTIONS.financeCashOpenAccount, APPROVAL_ACTIONS.financeCashPostEntry, APPROVAL_ACTIONS.financeCashTransfer,
+  APPROVAL_ACTIONS.financeCashReverseEntry, APPROVAL_ACTIONS.financeCashVoidReceipt,
+  APPROVAL_ACTIONS.financeGeneralLedgerSetup,
+  APPROVAL_ACTIONS.financeGeneralLedgerAccount, APPROVAL_ACTIONS.financeGeneralLedgerPost,
+  APPROVAL_ACTIONS.financeGeneralLedgerReverse, APPROVAL_ACTIONS.financeGeneralLedgerClose,
+  APPROVAL_ACTIONS.financeBooksDeclare, APPROVAL_ACTIONS.financeBooksRetire,
+  APPROVAL_ACTIONS.financePayableBill, APPROVAL_ACTIONS.financePayableCredit,
+  APPROVAL_ACTIONS.financePayablePayment, APPROVAL_ACTIONS.financePayableReversal,
+  APPROVAL_ACTIONS.financePayableReverseCredit, APPROVAL_ACTIONS.financePayableVoidBill,
+  APPROVAL_ACTIONS.financeNativeRecordSettlement, APPROVAL_ACTIONS.financeNativeConfigureIssuer,
+  APPROVAL_ACTIONS.financeNativeCreateSeries, APPROVAL_ACTIONS.financeNativeAllocate,
+  APPROVAL_ACTIONS.financeNativeReverseAllocation, APPROVAL_ACTIONS.financeNativeRecordRefund,
+  APPROVAL_ACTIONS.financeNativeRecordDispute, APPROVAL_ACTIONS.financeNativeResolveDispute,
+  APPROVAL_ACTIONS.financeNativeRemapInvoice, APPROVAL_ACTIONS.financeNativeRemapCredit,
+  APPROVAL_ACTIONS.financeNativePrepareInvoice,
+  APPROVAL_ACTIONS.financeNativePrepareCredit, APPROVAL_ACTIONS.financeNativeIssueInvoice,
+  APPROVAL_ACTIONS.financeNativeIssueCredit, APPROVAL_ACTIONS.financeNativeSendInvoice,
+  APPROVAL_ACTIONS.financeNativeSendCredit, APPROVAL_ACTIONS.financeNativeInvoiceAvailability,
+  APPROVAL_ACTIONS.financeNativeCreditAvailability, APPROVAL_ACTIONS.financeNativeInvoiceResponsibility,
+  APPROVAL_ACTIONS.financeNativeCreditResponsibility, APPROVAL_ACTIONS.financeNativeInvoiceRetention,
+  APPROVAL_ACTIONS.financeNativeCreditRetention,
+] as const
+export type FinanceProposalApprovalAction = (typeof FINANCE_PROPOSAL_APPROVAL_ACTIONS)[number]
+export const isFinanceProposalApprovalAction = (action: string): action is FinanceProposalApprovalAction =>
+  FINANCE_PROPOSAL_APPROVAL_ACTIONS.some(candidate => candidate === action)
 
 /** The same vocabulary as a zod schema, for the card metadata below. */
 export const APPROVAL_ACTION_VALUES = Object.values(APPROVAL_ACTIONS) as [
@@ -60,7 +137,8 @@ export const ApprovalActionSchema = z.enum(APPROVAL_ACTION_VALUES)
  * cases of the effect switch in `approval-effects.ts`.
  *
  * Every member of `APPROVAL_ACTIONS` belongs to exactly one of this set and
- * `EFFECT_FREE_APPROVAL_ACTIONS`; adding an action means choosing which, and
+ * `EFFECT_FREE_APPROVAL_ACTIONS`, or completes inline through the owning Finance
+ * transaction. Adding an action means choosing which, and
  * the schemas test for this file pins the partition so the two cannot drift.
  */
 export const APPROVAL_EFFECT_ACTIONS: readonly ApprovalAction[] = [

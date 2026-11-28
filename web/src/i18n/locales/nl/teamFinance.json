@@ -1,0 +1,32 @@
+{
+  "intro": "Een klant betaalt een deel van een factuur en daarna geef jij een creditnota uit. Hoeveel is er nog openstaand voordat je een herinnering stuurt? Open de factuur in Financiën om de betaling, de creditnota en het saldo dat overblijft te zien.",
+  "rollout": "Financiën is in beperkte uitrol. Als je toegang hebt, selecteer je je team en open je Financiën. Je rechten bepalen welke gegevens van dat team je kunt zien en wijzigen.",
+  "example": {
+    "title": "Probeer een voorbeeldfactuur",
+    "invoice": "Factuurbedrag",
+    "entries": "Meetellen in het saldo",
+    "payment": "Ontvangen betaling",
+    "credit": "Creditnota",
+    "balance": "Nog openstaand"
+  },
+  "receipts": {
+    "title": "Vind het bonnetje achter een uitgave",
+    "text": "Een collega heeft al een treinkaartje geregistreerd. Koppel het bonnetje aan die uitgave, dan blijft het oorspronkelijke bestand bij de boeking. Als je een origineel dat je zelf hebt opgeslagen opnieuw uploadt, kun je het bonnetje openen zolang je er toegang toe hebt. Voor een leveranciersfactuur die in termijnen wordt betaald, open je de factuur om elke betaling en het nog te betalen bedrag te zien."
+  },
+  "bank": {
+    "title": "Sluit de boeken af met het bankafschrift",
+    "text": "Importeer het csv-bestand van de bank en koppel de regels aan de transacties op je kasrekening. Als de saldi overeenkomen en alle regels zijn verwerkt, kun je het afschrift afsluiten. Komt er later een correctie binnen, heropen het dan met een reden. De eerdere afsluiting blijft in de geschiedenis staan."
+  },
+  "accounting": {
+    "title": "Boekhoudkundige overzichten",
+    "text": "Open <strong>Financiën → Rapporten → Boekhoudkundige overzichten</strong> en kies een periode. De proefbalans, winst-en-verliesrekening en balans bevatten alleen geboekte journaalposten. Kies <strong>Deze versie in de link bewaren</strong> of download de versie als CSV of JSON."
+  },
+  "schedules": {
+    "title": "Bepaal wanneer de huur van volgende maand wordt geboekt",
+    "text": "Een schema zet de huur op de vervaldatum klaar voor controle. Iemand uit het team controleert de boeking en bevestigt die voordat het rekeningsaldo verandert. Zodra de periode klaar is, sla je een gedateerd rapport op voor je accountant. De cijfers blijven gelijk als je het opnieuw downloadt."
+  },
+  "start": {
+    "text": "Je kunt de assistent van Nessie vanaf elke Financiën-pagina vragen hoe je een taak uitvoert. De <guide>teamgids voor Financiën</guide> loopt bonnetjes, rekeningen, afstemming en schema's door.",
+    "cta": "Vraag naar toegang tot Financiën"
+  }
+}

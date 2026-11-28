@@ -1,11 +1,12 @@
 import type { PrismaClient } from '@prisma/client'
-import type { ModelConfig } from '@nessie/config'
 import { reasoningEffortForAgentEffort, type AgentEffort } from '@nessie/schemas'
 import {
   createModelClient,
   isLedgerEndpoint,
   type LedgerAttribution,
   type LedgerIdentityService,
+  type ModelMessage,
+  type ModelProviderConfig,
 } from '@nessie/runtime'
 
 import { recordModelUsage } from './model-usage-recorder.js'
@@ -13,7 +14,7 @@ import { recordModelUsage } from './model-usage-recorder.js'
 /** One organisation-paid JSON call on an already-resolved model level. */
 export type OrganisationJsonCall = {
   attribution: LedgerAttribution
-  config: ModelConfig
+  config: ModelProviderConfig
   effort: AgentEffort
   ledgerIdentity: LedgerIdentityService | null
   logger: { warn: (bindings: unknown, message: string) => void }
@@ -22,9 +23,11 @@ export type OrganisationJsonCall = {
   provider: string
   systemComponent: string
   teamId: string
-  messages: Array<{ role: 'system' | 'user'; content: string }>
+  /** User turns may carry pictures when the resolved model reads them. */
+  messages: ModelMessage[]
   maxTokens: number
   temperature: number
+  signal?: AbortSignal
   /** Test seam; production always uses the egress-pinned runtime client. */
   createClient?: typeof createModelClient
 }
@@ -57,6 +60,7 @@ export const organisationChatJson = async (input: OrganisationJsonCall): Promise
       maxTokens: input.maxTokens,
       model: input.model,
       reasoningEffort: reasoningEffortForAgentEffort(input.effort),
+      signal: input.signal,
       temperature: input.temperature,
       usage: { ...input.attribution, systemComponent: input.systemComponent, teamId: input.teamId },
     })

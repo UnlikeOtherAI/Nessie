@@ -307,6 +307,7 @@
     }
   },
   "policy": {
+    "financeCashRecoveryScope": "Gilt für das ausgewählte Team. Mit der Leseberechtigung können Personen einen gespeicherten Vorgang anhand seines Schlüssels prüfen, wenn sie auch den zugehörigen Datensatz lesen dürfen.",
     "financeBooksScope": "Gilt für das ausgewählte Team. Die Einrichtung erfordert Anzeigen, Verwalten und einen separaten App-Zugriff.",
     "financeDraftScope": "Gilt für das ausgewählte Team. Jede Entwurfsaktion erfordert die Berechtigung Anzeigen; Entziehen erlaubt das Löschen von Entwürfen. Standardmäßig werden keine Berechtigungen erteilt.",
     "title": "Richtlinienregeln",
@@ -337,6 +338,7 @@
     "invalidEffect": "Wählen Sie eine gültige Wirkung.",
     "invalidActor": "Geben Sie eine gültige Akteur-ID ein.",
     "resource": {
+      "finance_cash_recovery": "Finanzvorgänge nachschlagen",
       "agent": "Agent",
       "channel": "Kanal",
       "project": "Projekt",
@@ -389,6 +391,7 @@
     "ruleApplies": "Gilt für {{roles}} in {{scope}} · Priorität {{priority}}",
     "protectedDeleteBody": "Diese Regel gilt in jeder Organisation und wird beim nächsten Update wiederhergestellt.",
     "ruleDeleteBody": "{{resource}}.{{action}} für {{roles}} wird sofort nicht mehr angewendet.",
+    "financeCashReceiptScope": "Gilt für das ausgewählte Team. Belegaktionen erfordern auch Ansehen. Mit Bearbeiten können Personen Belege hinzufügen und bearbeiten, mit Erstellen Ausgaben erfassen, mit Verknüpfen Belege Ausgaben zuordnen und mit Entziehen Belege stornieren.",
     "financeNativeScope": "Gilt für das ausgewählte Team. Jede Aktion hat eine eigene Berechtigung; Anzeigen ist für andere Aktionen nicht erforderlich. Standardmäßig werden keine Berechtigungen erteilt."
   },
   "rootPages": {

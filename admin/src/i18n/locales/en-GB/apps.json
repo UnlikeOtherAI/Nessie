@@ -709,6 +709,16 @@
     "failed": "Could not save the audience."
   },
   "books": {
+    "requests": "Ownership requests",
+    "reviewRequest": "Review request",
+    "requestDeclare": "Declare ownership for these books",
+    "requestRetire": "Retire ownership for these books",
+    "requestStatus": {
+      "completed": "Completed",
+      "declined": "Declined",
+      "cancelled": "Cancelled",
+      "expired": "Expired"
+    },
     "title": "Books ownership",
     "explanation": "Reserve these Xero books for the selected team’s sales records.",
     "connectFirst": "Connect a Xero account, then return here to review its books.",

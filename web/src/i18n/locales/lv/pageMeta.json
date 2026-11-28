@@ -197,6 +197,11 @@
       "title": "Sinhronizēt dokumentus ar datoru",
       "summary": "Glabājiet komandas dokumentu kopiju sava datora mapē un sinhronizējiet izmaiņas abos virzienos."
     },
+    "teamFinance": {
+      "navLabel": "Komandas finanses",
+      "title": "Veiciet komandas grāmatvedību ar Nessie Finance",
+      "summary": "Redziet, cik klients vēl parādā, atrodiet izdevumam piederošo čeku un salīdziniet grāmatas ar bankas izrakstu."
+    },
     "sharedDocuments": {
       "navLabel": "Koplietojamie dokumenti",
       "title": "Koplietojami dokumenti aģentu darbam",

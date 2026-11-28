@@ -63,9 +63,9 @@
       },
       "finance": {
         "label": "Fjármál",
-        "title": "Loka bókhaldinu án andvökunótta.",
-        "summary": "Vanskilareikningar innheimtir í hverri viku, í þínum tón.",
-        "stages": ["Athugun á mánudegi", "Finnur vanskil", "Semur áminningar", "Þú samþykkir", "Féð skilar sér"]
+        "title": "Farðu yfir gjaldfallna reikninga",
+        "summary": "Hengdu við útflutningsskrá úr Fjármálum til að fara yfir gjaldfallna reikninga og útbúa drög að áminningum.",
+        "stages": ["Hengdu skrána við", "Finnur vanskil", "Semur áminningar"]
       },
       "operations": {
         "label": "Rekstur",

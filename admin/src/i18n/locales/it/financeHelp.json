@@ -1,0 +1,392 @@
+{
+  "sections": {
+    "here": "In questa pagina",
+    "forms": "Le schede della bozza",
+    "upload": "Caricare un estratto conto",
+    "reconcile": "Abbinare e chiudere",
+    "export": "Esportazione per il commercialista",
+    "words": "Significato dei termini",
+    "notes": "Da sapere",
+    "where": "Dove si trova tutto",
+    "access": "Accesso e assistente"
+  },
+  "terms": {
+    "openRow": "Aprire una riga",
+    "filters": "Filtri",
+    "links": "Collegamenti",
+    "csv": "Formato CSV",
+    "manual": "Nulla si registra da solo",
+    "clientPayments": "Pagamenti dei clienti",
+    "clientPayment": "Il pagamento di un cliente",
+    "history": "Storico registrato",
+    "czech": "Documenti cechi",
+    "draft": "Una bozza non è una fattura",
+    "saving": "Salvataggio",
+    "creditAllocation": "Allocare una nota di credito",
+    "noMoney": "Non si muove denaro",
+    "lostResponse": "Risposta persa",
+    "access": "Il tuo accesso",
+    "assistant": "Assistente di pagina"
+  },
+  "common": {
+    "search": "Filtra l’elenco mentre scrivi. Le frecce sotto l’elenco cambiano pagina.",
+    "access": "Finanze mostra solo i dati di questo team che puoi leggere. Se manca una pagina o un pulsante, il tuo accesso non lo include.",
+    "assistant": "L’assistente di pagina può spiegare questi passaggi e aiutarti a trovare la pagina. Non può leggere nomi, importi o file mostrati qui."
+  },
+  "home": {
+    "summary": "Saldi di cassa, quanto devono ancora i clienti e l’accesso a ogni attività di Finanze.",
+    "balances": "Saldi dei conti di cassa. «{{reports}}» apre i flussi di un periodo e l’esportazione.",
+    "records": "Le righe aprono «{{issuer}}», «{{invoices}}», «{{credits}}» e «{{settlements}}».",
+    "outstanding": "Quanto devono i clienti sulle fatture emesse dopo incassi e note di credito allocati, per valuta.",
+    "more": "Le pagine del libro cassa, «{{drafts}}», «{{clients}}» e una dimostrazione con dati di esempio."
+  },
+  "accounts": {
+    "summary": "I conti bancari e di cassa del team e i loro saldi.",
+    "add": "Inserisci «{{name}}», «{{currency}}», «{{date}}» e «{{opening}}», poi «{{add}}».",
+    "open": "Mostra saldo e movimenti del conto."
+  },
+  "accountLedger": {
+    "summary": "Un conto, il suo saldo e i suoi movimenti.",
+    "entry": "Entrata o uscita su questo conto: «{{date}}», «{{description}}» e «{{amount}}» (più per le entrate, meno per le uscite).",
+    "transfer": "Inserisci «{{destination}}», «{{date}}» e «{{amount}}». «{{received}}» compare quando le valute differiscono; «{{fee}}» è facoltativo.",
+    "manage": "«{{rename}}», «{{archive}}» o «{{reactivate}}». Chiudi le pianificazioni in corso prima di archiviare.",
+    "schedules": "Mostra le registrazioni pianificate di questo conto.",
+    "period": "Insieme a «{{through}}», limita l’elenco a un periodo e mostra il saldo fino a quella data."
+  },
+  "transactions": {
+    "summary": "Tutte le registrazioni dei conti del team.",
+    "entry": "Inserisci «{{account}}», «{{date}}», «{{description}}» e «{{amount}}» (più per le entrate, meno per le uscite). «{{supplier}}» e «{{receipt}}» sono facoltativi.",
+    "transfer": "Scegli «{{account}}» e «{{destination}}», poi «{{date}}» e «{{amount}}». «{{received}}» compare quando le valute differiscono; «{{fee}}» è facoltativo.",
+    "templates": "Dati salvati per le registrazioni ricorrenti.",
+    "filters": "«{{categories}}», «{{tags}}» e «{{search}}» restringono l’elenco.",
+    "open": "Classificare il movimento, collegare una ricevuta o stornarlo."
+  },
+  "transaction": {
+    "summary": "Una registrazione e ciò che vi è collegato.",
+    "classify": "Scegli «{{assign}}» o «{{split}}», aggiungi i tag, poi «{{save}}». «{{history}}» mostra le versioni precedenti.",
+    "findReceipt": "Compare sulle uscite senza ricevuta. Collega una ricevuta di spesa salvata con stesso importo e valuta, senza aggiungere registrazioni.",
+    "reverse": "Aggiunge una registrazione opposta e conserva l’originale. Per un giroconto il pulsante è «{{reverseTransfer}}». Prima rimuovi l’abbinamento in «{{reconciliation}}» e riapri il periodo di estratto chiuso.",
+    "links": "I pulsanti aprono il conto, l’altro lato del giroconto, la ricevuta o la fattura fornitore."
+  },
+  "receipts": {
+    "summary": "Ricevute di spesa: il file originale e se la spesa è registrata.",
+    "add": "Scegli «{{original}}» (PDF, JPEG o PNG fino a 5 MiB), poi inserisci «{{description}}», «{{date}}», «{{currency}}» e «{{amount}}». «{{number}}» e «{{supplier}}» sono facoltativi.",
+    "suggestion": "Nel modulo è preselezionato «{{skip}}». Scegli «{{suggest}}» per richiedere un suggerimento dopo il salvataggio della ricevuta. Apri la ricevuta salvata per verificare e confermare la categoria.",
+    "open": "Registrare la spesa, modificare, collegare o annullare la ricevuta.",
+    "clientPayments": "Queste ricevute sono spese. Il denaro ricevuto dai clienti si registra in «{{settlements}}».",
+    "unposted": "Salvata, ancora senza registrazione.",
+    "posted": "Esiste una registrazione di spesa.",
+    "voided": "Conservata nello storico e non più utilizzabile."
+  },
+  "receipt": {
+    "summary": "Una ricevuta di spesa con file originale e storico.",
+    "post": "Scegli un «{{account}}» nella stessa valuta e «{{paidDate}}». Compare finché nulla è registrato e le eventuali righe corrispondono all’importo della ricevuta.",
+    "match": "Collega una spesa già presente invece di crearne una nuova. «{{detach}}» rimuove il collegamento.",
+    "edit": "Corregge i dati finché non c’è una spesa registrata.",
+    "void": "L’originale resta. Una spesa registrata riceve anche una registrazione opposta. Prima rimuovi l’abbinamento in «{{reconciliation}}».",
+    "lines": "Usa «{{add}}» o «{{edit}}» per inserire quantità, prezzo e imposta per riga.",
+    "download": "Salva il file originale.",
+    "priceBasis": "Scegli «{{inclusive}}» se il prezzo unitario stampato include l’IVA oppure «{{exclusive}}» se il prezzo è al netto dell’IVA. Indica «{{rate}}» quando richiesto.",
+    "category": "Se il suggerimento è adatto, seleziona il pulsante «Usa» con il nome della categoria. Per sceglierla a mano, apri «{{choose}}» o «{{another}}» e seleziona «{{save}}». La categoria confermata viene applicata quando registri o colleghi la spesa.",
+    "categorySuggest": "Quando disponibile, legge l’originale salvato e suggerisce una categoria da confermare. Usa «{{choose}}» per sceglierla tu.",
+    "categoryRetry": "Se il modello del team non legge l’immagine o nessun suggerimento è adatto, apri «{{choose}}», scegli una categoria e seleziona «{{save}}». Se il team non ha categorie di spesa, apri «{{add}}» per crearne una in «{{preferences}}».",
+    "categoryWhere": "Apri la ricevuta salvata in «{{receipts}}». In «{{category}}», usa «{{suggest}}» se disponibile, oppure scegli una categoria e conferma con «{{save}}».",
+    "categoryChange": "Scegli una nuova categoria e seleziona «{{save}}». Se la spesa è suddivisa tra più categorie, apri la sua transazione e usa «{{edit}}»."
+  },
+  "suppliers": {
+    "summary": "Le persone e le aziende che il team paga.",
+    "add": "Inserisci «{{name}}» e, se serve, «{{reference}}».",
+    "open": "Mostra le fatture del fornitore e quanto resta da pagare."
+  },
+  "supplier": {
+    "summary": "Le fatture di un fornitore e quanto resta da pagare.",
+    "addBill": "Registra una fattura: «{{reference}}», «{{issued}}», «{{due}}», «{{currency}}» e «{{amount}}». «{{source}}» è facoltativo.",
+    "open": "Apri una fattura per usare «{{payment}}» o «{{credit}}».",
+    "outstanding": "L’importo non pagato per valuta."
+  },
+  "supplierBill": {
+    "summary": "Una fattura fornitore con pagamenti e accrediti.",
+    "payment": "Per un pagamento già effettuato, inserisci «{{reference}}». In «{{source}}», scegli «{{link}}» e seleziona il movimento già presente nel libro cassa. Se il pagamento manca dal libro cassa, scegli «{{new}}» e inserisci «{{date}}», «{{amount}}» e «{{account}}».",
+    "credit": "Riduce la fattura senza muovere denaro.",
+    "reversal": "Accanto a un pagamento in «{{activity}}». Richiede un motivo.",
+    "movement": "Mostra il pagamento nel libro cassa."
+  },
+  "schedules": {
+    "summary": "Registrazioni e giroconti in scadenza a date fisse.",
+    "add": "Scegli «{{kind}}» e «{{account}}», inserisci «{{amount}}» e la prima «{{date}}», poi imposta «{{unit}}», «{{interval}}» e «{{ends}}».",
+    "open": "Registrare, modificare, saltare, sospendere o annullare la pianificazione.",
+    "manual": "Una scadenza entra nel libro cassa solo quando la controlli e la registri."
+  },
+  "schedule": {
+    "summary": "Una pianificazione, le prossime date e quanto già registrato.",
+    "post": "Compare quando una data è scaduta. Controlla importo e descrizione, poi registra.",
+    "skip": "Passa alla data successiva senza registrare.",
+    "pause": "Trattiene le date future. «{{resume}}» chiede poi cosa fare con quelle perse.",
+    "edit": "Modifica solo le date future.",
+    "cancel": "Rimuove le date future.",
+    "history": "Apri una data registrata per vedere il movimento."
+  },
+  "templates": {
+    "summary": "Dati salvati per registrazioni ricorrenti senza date fisse.",
+    "add": "Inserisci «{{kind}}», «{{name}}», «{{account}}» e «{{description}}». «{{amount}}», «{{supplier}}» e «{{category}}» sono facoltativi.",
+    "open": "Usare, modificare o archiviare il modello."
+  },
+  "template": {
+    "title": "Modello",
+    "summary": "Un insieme salvato di dati di transazione.",
+    "use": "Apre un movimento o un giroconto già compilato. Nulla è registrato finché non salvi.",
+    "edit": "Modifica i dati salvati.",
+    "archive": "Nasconde il modello dall’elenco. I movimenti registrati restano."
+  },
+  "reports": {
+    "summary": "Saldi e flussi di cassa di un periodo ed esportazione per il commercialista.",
+    "period": "Imposta «{{from}}», «{{through}}» e «{{currency}}», poi «{{apply}}».",
+    "flow": "Scegli la riga di una valuta per filtrare «{{sources}}». Apri una registrazione di origine per vederne la scheda.",
+    "flowType": "Limita le registrazioni di origine a un tipo di flusso.",
+    "missingRate": "Ad alcune registrazioni manca il cambio. Aggiungilo in «{{preferences}}».",
+    "freeze": "In «{{section}}». Salva una copia fissa del periodo, da scaricare poi come «{{csv}}» o «{{json}}».",
+    "recent": "Le copie precedenti dello stesso periodo si possono riscaricare."
+  },
+  "preferences": {
+    "summary": "Impostazioni dei report, tassi di cambio, categorie e tag.",
+    "settings": "Imposta «{{currency}}», «{{timeZone}}» e l’inizio dell’esercizio, poi «{{save}}».",
+    "rate": "Inserisci una direzione a una data con la fonte, poi «{{save}}». Su un cambio scelto puoi usare «{{correct}}».",
+    "conversion": "«{{preview}}» verifica un importo con i cambi salvati.",
+    "categories": "Usa «{{addCategory}}», oppure «{{addTag}}» in «{{tags}}». Puoi rinominarli o archiviarli; un nome apre i suoi movimenti."
+  },
+  "bank": {
+    "csv": "Un CSV UTF-8 con le colonne reference, date, description e amount. Date AAAA-MM-GG, punto decimale, segno meno per le uscite. Massimo 512 KB e 1.000 righe."
+  },
+  "reconciliation": {
+    "summary": "Controllare il libro cassa con gli estratti conto del team.",
+    "import": "Il pulsante in alto in questa pagina. Scegli «{{account}}», «{{endDate}}» e «{{closing}}», aggiungi «{{file}}» (o «{{paste}}»), premi «{{review}}», poi «{{save}}».",
+    "unmatched": "Apri una riga. In «{{candidates}}», scegli una transazione non abbinata del conto con lo stesso importo e segno e conferma con «{{match}}». Se nessuna corrisponde, cancella la ricerca e prova «{{combine}}». Se manca un movimento, usa «{{transactions}}».",
+    "matched": "Apri una riga, usa «{{view}}» o «{{unmatch}}» e conferma. Se il suo estratto è chiuso, aprilo prima in «{{statements}}», usa «{{reopen}}», indica un motivo e conferma. Se «{{reopen}}» non è disponibile, l’estratto indica: «{{order}}»",
+    "statements": "Apri l’estratto conto. Abbina tutte le righe e i movimenti fino alla data di fine e porta «{{difference}}» a zero. La data di fine deve essere successiva a quella dell’ultimo estratto chiuso per il conto. Seleziona «{{close}}» e conferma con lo stesso pulsante."
+  },
+  "statementImport": {
+    "summary": "Caricare un estratto conto. Nulla è salvato prima dell’ultimo pulsante.",
+    "account": "Il conto di cassa dell’estratto.",
+    "endDate": "L’ultimo giorno coperto dall’estratto.",
+    "closing": "Il saldo indicato dalla banca quel giorno.",
+    "file": "Carica il CSV o usa «{{paste}}». Per un periodo senza movimenti bancari, includi solo la riga di intestazione.",
+    "review": "Controlla le righe e segna ciascuna come «{{new}}» o «{{duplicate}}». Correggi gli errori nel CSV e verifica di nuovo.",
+    "save": "Dopo «{{review}}» puoi salvare un estratto conto con nuove righe o con la sola intestazione valida. Per un estratto conto senza movimenti, inserisci una nuova data finale in un periodo aperto e il saldo finale dell’estratto precedente. Per il primo estratto, usa il saldo iniziale del conto."
+  },
+  "statementLine": {
+    "summary": "Una riga dell’estratto conto e i movimenti di cassa abbinati.",
+    "candidates": "Solo movimenti non abbinati di questo conto con stesso importo e segno. Scegline uno e conferma «{{match}}».",
+    "find": "Cerca tra quei movimenti.",
+    "combine": "Seleziona almeno due movimenti non abbinati dello stesso conto e nella stessa valuta, ad esempio un bonifico e la sua commissione. La somma degli importi con il relativo segno deve coincidere con la riga dell’estratto. Scegli «{{confirm}}» e conferma.",
+    "missing": "Cancella la ricerca e usa «{{combine}}» per verificare se i movimenti sono già registrati. Se ne manca uno, registralo nelle transazioni e torna alla riga dell’estratto conto.",
+    "groupRequest": "Per una richiesta di abbinamento di più movimenti, verifica le date e gli importi in «{{before}}» e «{{after}}». Scegli «{{confirm}}» per accettare la richiesta o «{{decline}}» per mantenere l’abbinamento attuale.",
+    "unmatch": "Su una riga abbinata, sceglilo e conferma nella finestra. Se la riga è bloccata, apri prima il suo estratto in «{{statements}}», usa «{{reopen}}», indica un motivo e conferma. Se «{{reopen}}» non è disponibile, l’estratto indica: «{{order}}»",
+    "statement": "Il pulsante sotto i dati della riga apre il suo estratto."
+  },
+  "statement": {
+    "summary": "Un estratto importato e la sua corrispondenza con il libro cassa.",
+    "balance": "Per chiudere, abbina tutte le righe e i movimenti fino alla data finale e porta «{{difference}}» a zero.",
+    "close": "Compare quando le condizioni sono soddisfatte. Blocca abbinamenti e movimenti fino alla data finale.",
+    "correct": "Modifica la data finale o il saldo della banca, con un motivo.",
+    "reopen": "Sblocca un periodo chiuso, con un motivo. Se l’azione non è disponibile, la pagina indica: «{{order}}»",
+    "lines": "Mostra le righe di questo estratto ancora da abbinare.",
+    "download": "Salva il file come importato."
+  },
+  "issuer": {
+    "summary": "L’azienda che emette fatture e note di credito e la sua numerazione.",
+    "identity": "Ragione sociale e forma giuridica, indirizzo e registrazioni.",
+    "tax": "Paese di emissione, valuta, posizione IVA e regole dei documenti.",
+    "save": "Salva una versione. Si possono salvare dati incompleti, ma il salvataggio da solo non autorizza mai l’emissione.",
+    "series": "Fatture e note di credito richiedono serie separate. Usa «{{create}}» con il primo numero libero. Non emette nulla.",
+    "recovery": "Se una risposta è andata persa, verifica l’esito della richiesta originale prima di riprovare."
+  },
+  "documents": {
+    "preparations": "Documenti numerati, compresi quelli ancora da emettere.",
+    "clearFilter": "Compare quando l’elenco è limitato a un cliente.",
+    "history": "Nomi, indirizzi e importi sono quelli registrati sul documento emesso. Qui non si leggono i dati attuali del cliente.",
+    "recovery": "Verifica se la richiesta originale è stata registrata. Non modifica nulla."
+  },
+  "invoices": {
+    "summary": "Fatture emesse registrate in Finanze. Aprine una per vedere quanto è ancora dovuto.",
+    "open": "Mostra la fattura, l’importo dovuto, le contestazioni, l’accredito e il PDF.",
+    "outstanding": "Il totale della fattura meno incassi e note di credito allocati."
+  },
+  "invoice": {
+    "summary": "Una fattura emessa e quanto resta dovuto.",
+    "balance": "«{{payments}}», «{{credits}}» e «{{due}}». Solo le allocazioni riducono il dovuto.",
+    "payment": "In «{{settlements}}» usa «{{record}}», poi apri quell’incasso e scegli «{{allocate}}» per questa fattura.",
+    "dispute": "In «{{disputes}}»: importi contestati, data, motivo e dove è stato segnalato. «{{resolve}}» chiude la contestazione.",
+    "credit": "Prepara una correzione di questa fattura. «{{preparations}}» elenca le sue note di credito numerate.",
+    "pdf": "«{{pdf}}» salva il documento emesso."
+  },
+  "credits": {
+    "summary": "Note di credito emesse. Aprine una per vedere quanto è stato usato.",
+    "open": "Mostra la correzione, la fattura originale, il credito usato e il PDF.",
+    "meaning": "Corregge una fattura. Emetterla, allocarla e rimborsare denaro sono passaggi distinti."
+  },
+  "credit": {
+    "summary": "Una nota di credito emessa e quanto è stato usato.",
+    "original": "Apre la fattura corretta.",
+    "balance": "«{{allocated}}», «{{refunds}}» e «{{available}}». Un credito non usato non paga una fattura.",
+    "pdf": "«{{pdf}}» salva il documento emesso.",
+    "allocation": "Nella nota di credito emessa, scegli «{{allocate}}» per applicare il credito. Se hai già restituito il denaro, scegli «{{refund}}»."
+  },
+  "invoicePreparations": {
+    "summary": "Fatture numerate in attesa di emissione e quelle già emesse."
+  },
+  "creditPreparations": {
+    "summary": "Note di credito numerate in attesa di emissione e quelle già emesse."
+  },
+  "preparations": {
+    "open": "Scaricare o inviare il PDF, aggiungere prove e completare l’emissione.",
+    "prepared": "Il numero è riservato. L’emissione non è ancora registrata.",
+    "issued": "L’emissione è registrata in Finanze."
+  },
+  "invoicePreparation": {
+    "title": "Preparazione fattura",
+    "summary": "Una fattura numerata prima e dopo l’emissione."
+  },
+  "creditPreparation": {
+    "title": "Preparazione nota di credito",
+    "summary": "Una nota di credito numerata prima e dopo l’emissione."
+  },
+  "preparation": {
+    "download": "Salva il PDF numerato.",
+    "email": "Compare dopo il primo download del PDF. Scegli una casella del team, poi «{{review}}» e «{{send}}». L’invio non emette il documento.",
+    "evidence": "Con «{{choose}}» scegli da un ticket la dichiarazione JSON che registra cosa è successo al PDF, poi «{{record}}». «{{template}}» fornisce una dichiarazione vuota.",
+    "finalize": "Compare quando le prove richieste sono registrate. «{{confirm}}» registra il documento come emesso e non invia nulla.",
+    "openIssued": "Dopo l’emissione, apre il documento emesso.",
+    "czech": "I documenti cechi richiedono prima anche entrambe le dichiarazioni di responsabilità contabile."
+  },
+  "settlements": {
+    "summary": "Denaro ricevuto dai clienti e la sua allocazione alle fatture.",
+    "record": "Per denaro già ricevuto. Usa «{{debtor}}», indica chi ha pagato, importo, valuta e data, poi «{{evidence}}»: inserisci «{{reference}}» e «{{use}}». Concludi con «{{review}}» e «{{confirm}}».",
+    "open": "Apri un incasso per «{{allocate}}» o registrare un rimborso.",
+    "refresh": "Legge gli ultimi incassi registrati.",
+    "noMoney": "Finanze registra denaro già movimentato. Non addebita né paga nessuno.",
+    "recovery": "Usa «{{recover}}» prima di riprovare. Non crea un secondo record."
+  },
+  "settlement": {
+    "summary": "Un incasso: quanto è usato e quali fatture ha pagato.",
+    "allocate": "Scegli una fattura dello stesso debitore, inserisci tutto il denaro o una parte e la data, poi «{{review}}» e «{{confirm}}». Il denaro non usato resta disponibile.",
+    "reverse": "Accanto a un’allocazione in «{{list}}». Storna l’intera allocazione e richiede un motivo.",
+    "refund": "Per denaro già restituito. Indica il riferimento bancario in «{{evidence}}».",
+    "capacity": "Importo originale, quanto è allocato o rimborsato e quanto resta.",
+    "history": "Mostra la situazione com’era nota in un momento precedente."
+  },
+  "clients": {
+    "summary": "Scegli un cliente per vedere dati, bozze di fattura e record finanziari.",
+    "type": "Passa tra «{{businesses}}» e «{{people}}».",
+    "search": "Scrivi parte del nome del cliente.",
+    "open": "Scegli il record esatto. Confronta l’ID quando i nomi si ripetono."
+  },
+  "client": {
+    "summary": "I dati di un cliente da Clienti con i suoi record finanziari.",
+    "drafts": "Bozze di fattura di questo cliente.",
+    "records": "Apre fatture, note di credito o incassi limitati a questo cliente.",
+    "outstanding": "Quanto questo cliente deve ancora sulle fatture emesse.",
+    "open": "I dati di contatto si modificano lì."
+  },
+  "drafts": {
+    "summary": "Bozze di fattura non emesse.",
+    "add": "Avvia una bozza.",
+    "open": "Continuare la bozza, o leggerla se non puoi modificarla.",
+    "all": "Compare quando l’elenco è limitato a un cliente.",
+    "notInvoice": "Una bozza non crea fatture né importi dovuti. Le fatture emesse sono in «{{invoices}}»."
+  },
+  "draft": {
+    "summary": "Tutto ciò che va in una fattura prima della numerazione.",
+    "parties": "Usa «{{billTo}}», «{{payer}}» e «{{delivery}}». «{{copy}}» riprende il nome attuale del cliente.",
+    "document": "Valuta, date previste di emissione e scadenza, condizioni di pagamento e dati dell’emittente.",
+    "lines": "Usa «{{add}}», poi inserisci descrizione, quantità, prezzo unitario, sconto e calcolo dell’imposta.",
+    "files": "Con «{{choose}}» scegli un file da un ticket di questo team, vedi l’anteprima, poi «{{link}}».",
+    "saving": "Le modifiche si salvano da sole quando i campi obbligatori sono validi. Se il salvataggio si ferma, segui il messaggio sopra la bozza.",
+    "review": "Su una bozza salvata. Controlla i dati, usa «{{check}}», poi «{{prepare}}» per riservare un numero. «{{preparations}}» li elenca.",
+    "delete": "Si trova nel menu «{{actions}}» in alto nella bozza."
+  },
+  "map": {
+    "upload": "Caricare un estratto conto",
+    "uploadWhere": "«{{reconciliation}}» → «{{action}}».",
+    "reconcile": "Abbinare e chiudere un estratto",
+    "reconcileWhere": "«{{reconciliation}}»: abbina in «{{unmatched}}», chiudi in «{{statements}}».",
+    "unmatch": "Annullare un abbinamento errato",
+    "unmatchWhere": "«{{reconciliation}}» → «{{matched}}» → la riga → «{{unmatch}}» e conferma. Se l’estratto è chiuso, prima: «{{statements}}» → quell’estratto → «{{reopen}}», indica un motivo e conferma. Manca «{{reopen}}»? «{{order}}»",
+    "categorise": "Classificare un movimento",
+    "categoriseWhere": "«{{transactions}}» → movimento → «{{edit}}», poi «{{save}}».",
+    "money": "Registrare entrate o uscite",
+    "moneyWhere": "«{{transactions}}» → «{{entry}}» o «{{transfer}}».",
+    "expense": "Aggiungere una ricevuta di spesa",
+    "expenseWhere": "«{{receipts}}» → «{{add}}», poi «{{post}}» sulla ricevuta.",
+    "supplier": "Inserire e pagare una fattura fornitore",
+    "supplierWhere": "«{{suppliers}}» → fornitore → «{{bill}}»; apri la fattura → «{{payment}}».",
+    "repeat": "Ripetere registrazioni",
+    "repeatWhere": "«{{schedules}}» per registrazioni a data; «{{templates}}» (da «{{transactions}}») per dati riutilizzabili.",
+    "invoice": "Fatturare un cliente",
+    "invoiceWhere": "Configura «{{issuer}}», poi «{{drafts}}» → «{{add}}» e «{{review}}» sulla bozza salvata.",
+    "receivable": "Vedere quanto deve un cliente",
+    "receivableWhere": "«{{invoices}}» → fattura → «{{due}}». La pagina iniziale di Finanze lo somma come «{{outstanding}}».",
+    "payment": "Registrare il pagamento di un cliente",
+    "paymentWhere": "«{{settlements}}» → «{{record}}», compila il modulo, «{{review}}» → «{{confirm}}». Poi apri l’incasso → «{{allocate}}» → «{{invoice}}», inserisci «{{amount}}» (tutto o in parte) e la data → «{{review}}» → «{{confirm}}».",
+    "export": "Esportazione per il commercialista",
+    "exportWhere": "«{{reports}}»: imposta le date, «{{apply}}», «{{freeze}}», poi «{{csv}}» o «{{json}}».",
+    "pdf": "Ottenere o inviare il PDF di una fattura",
+    "pdfWhere": "Emessa: «{{invoices}}» → fattura → «{{pdf}}». Prima dell’emissione: «{{preparations}}» → «{{download}}» o «{{email}}».",
+    "settings": "Categorie, valuta e tassi di cambio",
+    "settingsWhere": "«{{preferences}}»."
+  },
+  "unknown": {
+    "summary": "Questo indirizzo di Finanze non corrisponde a nessuna pagina di questo team. Riapri il record dal menu Finanze."
+  },
+  "ledgerHelp": {
+    "summary": "Configura i libri del team, gestisci i conti e contabilizza le scritture.",
+    "setup": "Se i libri sono nuovi, seleziona «{{currency}}» e «{{date}}», quindi configura i libri.",
+    "chart": "Usa «{{add}}» per creare un conto del libro mastro. Nella riga del conto, scegli «{{history}}» per vedere le sue scritture.",
+    "journals": "Usa «{{add}}» per registrare un saldo iniziale, un rateo, una rettifica o una scrittura manuale.",
+    "sourcesLink": "Controlla i record finanziari salvati e il loro stato di contabilizzazione.",
+    "closeLink": "Controlla i libri prima di chiudere un periodo contabile.",
+    "accountSummary": "Aggiungi un conto del libro mastro da usare nelle righe delle scritture.",
+    "account": "Inserisci «{{code}}» e «{{name}}», quindi scegli «{{type}}». Se il codice esiste già, controlla il piano dei conti prima di usarne un altro.",
+    "historySummary": "Trova le scritture contabilizzate e le altre attività. Un collegamento a un conto limita l’elenco a quel conto.",
+    "history": "Apri una scrittura dalla sua riga. Usa «{{older}}» o «{{first}}» per scorrere l’elenco.",
+    "create": "Inizia con il tipo di scrittura adatto all’operazione da registrare.",
+    "sourcesSummary": "Controlla i record finanziari salvati prima di contabilizzarli nel libro mastro.",
+    "sourceType": "Scegli il tipo di record da controllare. Apri un record contabilizzato con «{{journal}}».",
+    "postedLater": "Nel controllo delle fonti di un report datato, indica una scrittura contabilizzata dopo la posizione salvata nel report.",
+    "review": "Se manca un tasso di cambio, registra il tasso esatto per quella data in «{{settings}}». Se i record riguardano lo stesso pagamento o rimborso, controlla «{{counterpart}}» prima di contabilizzare. Per contabilizzare separatamente, scegli «{{separate}}» e indica il motivo.",
+    "post": "Controlla «{{date}}» e «{{description}}». Usa «{{line}}» e imposta «{{account}}» e «{{side}}» per ogni riga. I totali in dare e in avere devono coincidere. Se la data è chiusa, scegli la data di un periodo aperto.",
+    "closeSummary": "Controlla i conti e i record di origine prima di bloccare un periodo.",
+    "beforeClose": "Controlla il periodo e cerca eventuali record in sospeso in «{{sources}}» prima di chiudere.",
+    "close": "Indica «{{date}}» e «{{reason}}». La chiusura blocca definitivamente la data scelta e tutte quelle precedenti.",
+    "newSummary": "Inserisci una scrittura in pareggio nella valuta contabile del team.",
+    "journalKind": "Scegli il tipo di scrittura adatto all’operazione.",
+    "journalSummary": "Consulta conti, date, importi e collegamenti salvati per una scrittura contabilizzata.",
+    "original": "Usa «{{reversal}}» per aprire lo storno dalla scrittura originale. Dallo storno, apri la scrittura originale.",
+    "reverse": "Indica «{{date}}» in un periodo aperto e specifica «{{reason}}». Lo storno contabilizza righe opposte e mantiene la scrittura originale nello storico.",
+    "where": "In Finanze, apri «{{ledger}}». Usa «{{sources}}» per i record salvati o «{{history}}» per le scritture contabilizzate. Trovi le modifiche in sospeso in «{{approvals}}».",
+    "approvalsLink": "Apri una modifica in sospeso per leggere i dettagli salvati prima di decidere.",
+    "approvalSummary": "Controlla una modifica salvata al libro mastro prima di approvarla o rifiutarla.",
+    "approve": "Controlla i dettagli salvati, comprese eventuali righe, date e copertura della chiusura. Approva solo se corrispondono all’operazione che vuoi eseguire.",
+    "decline": "Rifiuta la richiesta se occorre modificare i dettagli salvati.",
+    "viewSaved": "Dopo l’approvazione, apri qui il record risultante quando è disponibile.",
+    "approvalRetry": "Se la richiesta non si carica, prova a riaprire lo stesso esame.",
+    "closeCoverage": "Usa «{{sources}}» per controllare i record non contabilizzati di tutti i tipi di sorgente per le date e la posizione indicate. Se restano record non contabilizzati, conferma il controllo prima della chiusura.",
+    "priorPeriod": "Per una sorgente di un periodo chiuso, usa «{{date}}» in un periodo aperto e indica il motivo. La rettifica mantiene la data originale della sorgente e il suo tasso registrato."
+  },
+  "statementHelp": {
+    "summary": "Consulta un bilancio di verifica, un conto economico o uno stato patrimoniale datato a partire dalle scritture contabilizzate nel libro mastro.",
+    "period": "Imposta «{{from}}» e «{{until}}», quindi applica il periodo. La modifica delle date apre la versione corrente per il nuovo periodo.",
+    "trialBalance": "Controlla i saldi in dare e avere fino alla fine del periodo. Apri la riga di un conto per vederne i movimenti.",
+    "profitAndLoss": "Consulta ricavi e costi per il periodo selezionato. Apri la riga di un conto per vederne i movimenti.",
+    "balanceSheet": "Controlla attività, passività e patrimonio netto alla fine del periodo. Apri «{{prior}}» o «{{period}}» per risalire al risultato.",
+    "sources": "Apri «{{review}}» con le date e la posizione delle scritture del report. «{{later}}» indica un record contabilizzato dopo quella versione.",
+    "pin": "Conserva le date e la posizione delle scritture nel link per riprodurre le stesse cifre dopo ulteriori contabilizzazioni.",
+    "download": "Scarica la versione visualizzata con questo pulsante o «{{json}}». Se il download non riesce, usa di nuovo il pulsante dello stesso formato.",
+    "activityTitle": "Attività del conto",
+    "activitySummary": "Controlla i movimenti del conto selezionato usando le date e la posizione delle scritture del prospetto.",
+    "journal": "Apri la riga di un movimento per vedere la scrittura alla stessa posizione salvata.",
+    "back": "Torna al prospetto mantenendo le date selezionate e la posizione delle scritture.",
+    "retry": "Se l’attività del conto non è disponibile, riprova a caricare la stessa selezione.",
+    "switch": "Scegli questa scheda in Report per consultare i prospetti basati sulle scritture contabilizzate.",
+    "where": "Apri «{{reports}}» e scegli «{{statements}}»."
+  }
+}

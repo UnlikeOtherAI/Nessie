@@ -307,6 +307,7 @@
     }
   },
   "policy": {
+    "financeCashRecoveryScope": "Platí pro vybraný tým. Oprávnění Zobrazit umožňuje podle klíče dohledat uloženou operaci, pokud má uživatel přístup i k jejímu záznamu.",
     "financeBooksScope": "Platí pro vybraný tým. Nastavení účetnictví vyžaduje Zobrazení, Správu a samostatný přístup k aplikacím.",
     "financeDraftScope": "Platí pro vybraný tým. Každá akce s konceptem vyžaduje oprávnění Zobrazit; Odebrat umožňuje mazání konceptů. Ve výchozím stavu nejsou udělena žádná oprávnění.",
     "title": "Pravidla zásad",
@@ -337,6 +338,7 @@
     "invalidEffect": "Vyberte platný účinek.",
     "invalidActor": "Zadejte platné ID aktéra.",
     "resource": {
+      "finance_cash_recovery": "Dohledávání finančních operací",
       "agent": "Agent",
       "channel": "Kanál",
       "project": "Projekt",
@@ -389,6 +391,7 @@
     "ruleApplies": "Platí pro {{roles}} v rozsahu {{scope}} · priorita {{priority}}",
     "protectedDeleteBody": "Toto pravidlo má každá organizace a po příští aktualizaci se znovu obnoví.",
     "ruleDeleteBody": "Pravidlo {{resource}}.{{action}} pro {{roles}} se okamžitě přestane uplatňovat.",
+    "financeCashReceiptScope": "Platí pro vybraný tým. Akce s doklady vyžadují také oprávnění Zobrazit. Upravit umožňuje přidávat a upravovat doklady, Vytvořit zaúčtovat výdaje, Propojit přiřadit doklady k výdajům a Odebrat stornovat doklady.",
     "financeNativeScope": "Platí pro vybraný tým. Každá akce má samostatné oprávnění; pro ostatní akce není nutné oprávnění Zobrazit. Ve výchozím stavu nejsou udělena žádná oprávnění."
   },
   "rootPages": {

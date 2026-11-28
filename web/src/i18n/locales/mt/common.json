@@ -95,6 +95,9 @@
         "industries": {
           "label": "Setturi",
           "summary": "Kmamar tal-ħarba, ristoranti, arkitetti, bennejja, birreriji u oħrajn."
+        },
+        "teamFinance": {
+          "label": "Finanzi tat-tim"
         }
       }
     },
@@ -150,7 +153,8 @@
       "support": "Appoġġ tal-klijenti",
       "sharedDocuments": "Dokumenti kondiviżi",
       "employees": "Impjegati diġitali",
-      "industries": "Setturi"
+      "industries": "Setturi",
+      "teamFinance": "Finanzi tat-tim"
     },
     "documentation": {
       "title": "Dokumentazzjoni"

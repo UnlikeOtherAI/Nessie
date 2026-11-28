@@ -13,17 +13,16 @@ const accountDate = (q: FinanceCashQuery) => q.until ? cashDate(q.until) : undef
 async function accountRows(db: Prisma.TransactionClient, bookId: string,
   accounts: FinanceCashAccount[], through?: Date): Promise<FinanceCashRow[]> {
   if (!accounts.length) return []
-  const throughDate = through ? Prisma.sql`AND entry.booked_on <= ${through}::date` : Prisma.empty
-  const sums = await db.$queryRaw<{ id: string; balance: Prisma.Decimal }[]>`
+  // PostgreSQL numeric retains all minor units when the aggregate exceeds Decimal's arithmetic precision.
+  const totals = await db.$queryRaw<{ id: string; balance: Prisma.Decimal }[]>`
     SELECT account.id, account.opening + COALESCE(sum(entry.amount), 0) AS balance
     FROM finance_cash_accounts account
-    LEFT JOIN finance_cash_entries entry ON entry.book_id = account.book_id
-      AND entry.account_id = account.id ${throughDate}
+    LEFT JOIN finance_cash_entries entry ON entry.book_id = account.book_id AND entry.account_id = account.id
+      ${through ? Prisma.sql`AND entry.booked_on <= ${through}::date` : Prisma.empty}
     WHERE account.book_id = ${bookId}::uuid
-      AND account.id IN (${Prisma.join(accounts.map(({ id }) => Prisma.sql`${id}::uuid`))})
-    GROUP BY account.id
-  `
-  const balances = new Map(sums.map(({ id, balance }) => [id, balance]))
+      AND account.id IN (${Prisma.join(accounts.map(account => Prisma.sql`${account.id}::uuid`))})
+    GROUP BY account.id`
+  const balances = new Map(totals.map(({ id, balance }) => [id, balance]))
   return accounts.map(account => ({
     id: account.id, title: account.name, date: dayString(account.openedOn), archived: Boolean(account.archivedAt),
     opening: cashAmount(cashCurrency(account.currency), account.opening),
@@ -57,6 +56,7 @@ const movementLinks = {
   supplier: { select: { name: true } },
   reverses: { select: { receiptId: true, scheduleId: true } },
   payableAdjustment: { select: { bill: { select: { id: true, supplierId: true } } } },
+  payableAllocation: { select: { adjustment: { select: { bill: { select: { id: true, supplierId: true } } } } } },
 } as const
 
 async function movementRows(db: Prisma.TransactionClient, bookId: string,
@@ -92,8 +92,9 @@ async function movementRows(db: Prisma.TransactionClient, bookId: string,
       transferEntryId: row.transferKey ? other?.id : undefined,
       transferFeeId: row.transferKey ? fee?.id : undefined, transferFeeForId: row.transferFeeForId ?? undefined,
       reversesId: row.reversesId ?? undefined, reversedById: row.reversedBy?.id,
-      payableBill: row.payableAdjustment?.bill,
-      canReverse: !row.payableAdjustment && !receiptId && !row.reversesId && !row.reversedBy && !row.matchedLine
+      payableBill: row.payableAdjustment?.bill ?? row.payableAllocation?.adjustment.bill,
+      canReverse: !row.payableAdjustment && !row.payableAllocation
+        && !receiptId && !row.reversesId && !row.reversedBy && !row.matchedLine
         && (!key || Boolean(group?.length === 2 && other
           && !group.some(leg => leg.matchedLine || leg.reversedBy) && !fee?.matchedLine && !fee?.reversedBy)),
     }

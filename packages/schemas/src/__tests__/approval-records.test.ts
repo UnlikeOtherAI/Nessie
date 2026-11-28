@@ -7,6 +7,7 @@ import {
   APPROVAL_EFFECT_ACTIONS,
   ApprovalGateMetadataSchema,
   EFFECT_FREE_APPROVAL_ACTIONS,
+  FINANCE_PROPOSAL_APPROVAL_ACTIONS,
 } from '../approval-records.js'
 
 // The approval `action` was once free text spelled out per construction site,
@@ -14,17 +15,17 @@ import {
 // misspelled. The vocabulary is now closed, and these pin the rules the
 // dispatch relies on.
 
-test('every action belongs to exactly one of the effect and effect-free sets', () => {
-  const partition = [...APPROVAL_EFFECT_ACTIONS, ...EFFECT_FREE_APPROVAL_ACTIONS]
+test('every action has exactly one approval completion contract', () => {
+  const partition = [...APPROVAL_EFFECT_ACTIONS, ...EFFECT_FREE_APPROVAL_ACTIONS, ...FINANCE_PROPOSAL_APPROVAL_ACTIONS]
   assert.deepEqual(
     new Set(partition),
     new Set(APPROVAL_ACTION_VALUES),
-    'an action missing from both sets would fall into the loud unrecognised branch',
+    'an action outside these sets would have no registered completion path',
   )
   assert.equal(
     partition.length,
     new Set(partition).size,
-    'an action in both sets would be dispatched AND excused from dispatch',
+    'an action must have one completion path',
   )
 })
 

@@ -89,6 +89,9 @@
         "sharedDocuments": {
           "label": "Jagatud dokumendid"
         },
+        "teamFinance": {
+          "label": "Meeskonna rahandus"
+        },
         "employees": {
           "label": "Digitaalsed töötajad"
         },
@@ -149,6 +152,7 @@
       "agents": "AI-agendid",
       "support": "Klienditugi",
       "sharedDocuments": "Jagatud dokumendid",
+      "teamFinance": "Meeskonna rahandus",
       "employees": "Digitaalsed töötajad",
       "industries": "Tegevusalad"
     },

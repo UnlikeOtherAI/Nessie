@@ -28,6 +28,15 @@ test('a page with no text layer reads as empty, beside pages that have text', as
   assert.deepEqual(pdf.pages, ['', 'Signed copy', ''])
 })
 
+test('a scanned JPEG page is marked for recognition without a browser to decode it', async () => {
+  // pdf.js hands a JPEG to a browser `Image` unless told not to; in Node that
+  // threw outside any caller and ended the whole process.
+  const scan = buildPdf([null, 'Signed copy'], { 0: { width: 468, height: 648, jpeg: true } })
+  const pdf = await readPdfPages(scan, 40, true)
+  assert.deepEqual(pdf.pages, ['', 'Signed copy'])
+  assert.deepEqual(pdf.ocrPageIndexes, [0])
+})
+
 test('small PDFs read one after another each read as themselves', async () => {
   // Every one of these is under 4 KiB, so Node pools them; pdf.js's
   // in-process worker used to clone such a Buffer into the pool and read

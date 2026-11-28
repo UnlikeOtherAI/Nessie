@@ -3,9 +3,11 @@
     "title": "Práce s financemi týmu",
     "text": [
       "Vyberte svůj tým a v hlavní navigaci otevřete <strong>Finance</strong>. Každý tým má vlastní záznamy. Vaše přístupová práva v daném týmu určují, co můžete zobrazit a měnit.",
-      "<strong>Ukázka s příklady záznamů</strong> je prohlídka o 547 obrazovkách s fiktivními daty. Do týmové pokladní knihy zapisujete peněžní pohyby, které už proběhly. I zápis převodu zaznamenává pohyb pouze ve vašich účetních knihách."
+      "<strong>Ukázka s příklady záznamů</strong> je prohlídka o 547 obrazovkách s fiktivními daty. Do týmové pokladní knihy zapisujete peněžní pohyby, které už proběhly. I zápis převodu zaznamenává pohyb pouze ve vašich účetních knihách.",
+      "Pokud připojený program požádá o změnu správy účetnictví v Xeru, otevřete <strong>Aplikace</strong> › <strong>Xero</strong> › <strong>Přehled</strong>. Vyberte připojení týmu, zkontrolujte organizaci v Xeru a žádost potvrďte nebo zamítněte. Finance v Nessie fungují i bez Xera."
     ],
     "items": [
+      "<financeClientBalance>Zkontrolujte zůstatek klienta</financeClientBalance>",
       "<financeAccounts>Kontrola účtů a oprava transakcí</financeAccounts>",
       "<financeCategories>Zařazení a označení transakcí</financeCategories>",
       "<financeReceipts>Založení a zaúčtování výdajového dokladu</financeReceipts>",
@@ -25,25 +27,32 @@
     "steps": [
       "Otevřete <strong>Finance</strong> › <strong>Účty</strong> a zvolte <strong>Přidat účet</strong>. Zadejte jeho název, měnu, datum zahájení a počáteční zůstatek. Pro nové zápisy používejte aktivní účet.",
       "Otevřete účet a zkontrolujte jeho transakce. Nastavte <strong>Do</strong> a zobrazí se zůstatek k tomuto datu zaúčtování. Zvolte <strong>Spravovat účet</strong>, kde účet můžete přejmenovat, archivovat nebo znovu aktivovat. Před archivací ukončete zbývající plány opakovaných zápisů. Účet si zachovává historii i zůstatek.",
-      "Z účtu nebo ze sekce <strong>Transakce</strong> otevřete zápis, který chcete opravit. Nejprve zrušte případné spárování s výpisem a u převodu zkontrolujte oba účty. Zvolte <strong>Stornovat pohyb</strong> nebo <strong>Stornovat převod</strong>, zadejte datum a důvod. Storno převodu vyrovnává oba zápisy. Pokud transakce pochází z dokladu, opravte ji otevřením tohoto dokladu."
+      "Z účtu nebo ze sekce <strong>Transakce</strong> otevřete zápis, který chcete opravit. Nejprve zrušte případné spárování s výpisem a u převodu zkontrolujte oba účty. Zvolte <strong>Stornovat pohyb</strong> nebo <strong>Stornovat převod</strong>, zadejte datum a důvod. Storno převodu vyrovnává oba zápisy. Pokud transakce pochází z dokladu, opravte ji otevřením tohoto dokladu.",
+      "Požadavky připojených programů zkontrolujte v části <strong>Schvalování peněžních záznamů</strong>.",
+      "Uloženou operaci ověříte v nabídce <strong>Finance</strong> › <strong>Transakce</strong> › <strong>Vyhledat finanční operaci</strong>. Zadejte původní klíč operace. Potřebujete oprávnění k dohledávání operací ve vybraném týmu a k zobrazení příslušného záznamu."
     ]
   },
   "financeCategories": {
     "title": "Zařazení a označení transakcí",
     "steps": [
       "Otevřete <strong>Finance</strong> › <strong>Předvolby</strong>, kde můžete přidat, přejmenovat, archivovat nebo obnovit kategorii či štítek. Archivované položky zůstanou u stávajících transakcí, ale nelze je přiřadit k novým. Otevřete kategorii nebo štítek a zobrazí se odpovídající transakce.",
-      "Na stránce <strong>Transakce</strong> otevřete položku a přiřaďte jí kategorie a štítky. Chcete-li ji rozdělit mezi kategorie, zadejte částky, jejichž součet odpovídá původní částce včetně znaménka v měně transakce. Položka uchovává historii těchto změn."
+      "Na stránce <strong>Transakce</strong> otevřete položku a přiřaďte jí kategorie a štítky. Chcete-li ji rozdělit mezi kategorie, zadejte částky, jejichž součet odpovídá původní částce včetně znaménka v měně transakce. Položka uchovává historii těchto změn.",
+      "Historie kategorií a štítků zobrazuje ID uživatele u každé nové změny."
     ]
   },
   "financeReceipts": {
     "title": "Založení a zaúčtování výdajového dokladu",
     "steps": [
-      "Otevřete <strong>Finance</strong> › <strong>Účtenky</strong>. Je-li to potřeba, přidejte dodavatele, poté zvolte <strong>Přidat doklad</strong> a připojte originál ve formátu PDF, JPEG nebo PNG, nejvýše 5 MiB. Zadejte částku a měnu uvedenou na dokladu.",
+      "Otevřete <strong>Finance</strong> › <strong>Účtenky</strong>. Je-li to potřeba, přidejte dodavatele, poté zvolte <strong>Přidat doklad</strong> a připojte originál ve formátu PDF, JPEG nebo PNG, nejvýše 5 MiB. Zadejte částku a měnu uvedenou na dokladu. O návrh můžete požádat i při přidávání účtenky.",
       "Otevřete uložený doklad a zvolte <strong>Zaúčtovat výdaj</strong>. Vyberte aktivní účet v měně dokladu a zadejte skutečné datum platby. Originál si z dokladu můžete stáhnout.",
-      "Zaúčtovaný doklad opravíte tak, že nejprve zrušíte případné spárování s výpisem u jeho transakce. Otevřete doklad, zvolte <strong>Stornovat doklad</strong> a uveďte důvod a datum opravy. Původní záznam i oprava zůstanou v sekci <strong>Historie dokladu</strong>."
+      "Zaúčtovaný doklad opravíte tak, že nejprve zrušíte případné spárování s výpisem u jeho transakce. Otevřete doklad, zvolte <strong>Stornovat doklad</strong> a uveďte důvod a datum opravy. Původní záznam i oprava zůstanou v sekci <strong>Historie dokladu</strong>.",
+      "Požadavky připojených programů zkontrolujte v části <strong>Schvalování peněžních záznamů</strong>."
     ],
     "after": [
-      "Chcete-li rozepsat nezaúčtovanou účtenku na položky, otevřete <strong>Položky</strong> a zvolte <strong>Přidat položku účtenky</strong> nebo <strong>Upravit položky</strong>. Před zaúčtováním nebo propojením zkontrolujte, zda se položky sčítají na částku uložené účtenky. Pokud už byl stejný soubor uložen, zvolte <strong>Otevřít ponechanou účtenku</strong>, otevřete původní dokument a zkontrolujte jeho údaje."
+      "Správce může zvlášť udělit oprávnění k přidávání a úpravám dokladů, zaúčtování výdajů a stornování dokladů. Pokud Finance nabídnou otevření duplicitního dokladu, otevře se doklad, který jste nahráli vy.",
+      "Chcete-li rozepsat nezaúčtovanou účtenku na položky, otevřete <strong>Položky</strong> a zvolte <strong>Přidat položku účtenky</strong> nebo <strong>Upravit položky</strong>. Před zaúčtováním nebo propojením zkontrolujte, zda se položky sčítají na částku uložené účtenky. Pokud už byl stejný soubor uložen, zvolte <strong>Otevřít ponechanou účtenku</strong>, otevřete původní dokument a zkontrolujte jeho údaje.",
+      "Výběrem původního souboru jej zobrazíte nebo stáhnete. Pokud jednotková cena na účtence zahrnuje DPH, zvolte možnost Včetně DPH a zadejte uvedenou cenu.",
+      "Pomocí volby <strong>Navrhnout kategorii</strong> požádejte model svého týmu o návrh kategorie výdajů. Návrh porovnejte s originálem a pak ho přijměte, nebo vyberte jinou kategorii. Kategorie se použije u výdaje, až ho zaúčtujete nebo připojíte. Kategorie výdajů nejprve přidejte v nabídce <strong>Finance</strong> › <strong>Předvolby</strong>. Pokud soubor nelze přečíst nebo není k dispozici žádný model AI, vyberte kategorii sami."
     ]
   },
   "financeReceiptMatching": {
@@ -57,18 +66,27 @@
   "financeSupplierBills": {
     "title": "Sledování přijatých faktur a plateb",
     "steps": [
+      "Pro každého dodavatele se stejným názvem použijte odlišnou referenci.",
       "Otevřete <strong>Finance</strong> › <strong>Dodavatelé</strong>, zvolte dodavatele a použijte <strong>Uložit fakturu</strong>. Zadejte údaje faktury a uložte je. Chcete-li k faktuře uchovat originál, zvolte nezaúčtovaný <strong>Zdrojový doklad</strong> se stejnou částkou a měnou. Musí uvádět stejného dodavatele, nebo mít dodavatele prázdného. Originál si stáhnete tak, že otevřete zdrojový doklad.",
       "Otevřete uloženou fakturu v <strong>Přijaté faktury</strong>. Chcete-li snížit částku k úhradě, zvolte <strong>Zaznamenat dobropis dodavatele</strong> a zadejte dobropis nejvýše do výše nezaplacené částky. U částek, které jste již zaplatili, zvolte <strong>Zaznamenat provedenou platbu</strong> a vyberte aktivní účet v měně faktury. Můžete zaznamenat i částečnou platbu. Uložením se přidá odchozí peněžní pohyb.",
-      "Chcete-li opravit záznam o platbě, nejprve u jejího peněžního pohybu odstraňte případné párování s bankou. Na faktuře zvolte <strong>Stornovat záznam o platbě</strong>, zadejte důvod a použijte datum v otevřeném období. Platba i oprava zůstanou v historii faktury."
+      "Chcete-li opravit záznam o platbě, nejprve u jejího peněžního pohybu odstraňte případné párování s bankou. Na faktuře zvolte <strong>Stornovat záznam o platbě</strong>, zadejte důvod a použijte datum v otevřeném období. Platba i oprava zůstanou v historii faktury.",
+      "V historii faktury opravte dobropis volbou <strong>Stornovat dodavatelský dobropis</strong>. Před stornem faktury stornujte její platby a dobropisy. Pak zvolte <strong>Stornovat přijatou fakturu</strong>. Faktura, zdrojový doklad i historie zůstanou uložené.",
+      "Když připojený program navrhne změnu, otevřete dodavatele nebo fakturu. Zkontrolujte částky a pohyb peněz a návrh schvalte nebo zamítněte.",
+      "Připojte zaznamenaný odpis k faktuře. Odpojením se původní peněžní pohyb zachová."
     ]
   },
   "financeBank": {
     "title": "Párování bankovního výpisu",
     "steps": [
-      "Otevřete <strong>Finance</strong> › <strong>Párování výpisu</strong> › <strong>Importovat výpis</strong>. Zvolte účet, zadejte datum konce výpisu a závěrečný zůstatek banky a připojte originální soubor UTF-8 CSV.",
+      "Otevřete <strong>Finance</strong> › <strong>Párování výpisu</strong> › <strong>Importovat výpis</strong>. Zvolte účet, zadejte datum konce výpisu a závěrečný zůstatek banky a připojte originální soubor UTF-8 CSV. Účet můžete otevřít také v části <strong>Účty</strong> a pak zvolit <strong>Párování výpisu</strong>. Stejný účet zůstane vybraný při importu i po návratu zpět.",
       "Použijte sloupce <code>reference,date,description,amount</code>, data ve formátu <code>YYYY-MM-DD</code> a částky s desetinnou tečkou. Kladné částky používejte pro příjmy a záporné částky pro výdaje.",
+      "Období bez pohybů na účtu zaznamenáte nahráním souboru CSV, který obsahuje pouze uvedené názvy sloupců. Zadejte datum konce v otevřeném období, ke kterému pro tento účet ještě není uložený výpis. Zadejte konečný zůstatek předchozího výpisu. U prvního výpisu použijte počáteční zůstatek účtu. Zvolte <strong>Zkontrolovat import</strong> a potom <strong>Importovat výpis</strong>.",
       "Zvolte <strong>Zkontrolovat import</strong> a ověřte, zda nejsou neplatné, duplicitní nebo rozporné řádky. Chyby v CSV opravte a import znovu spusťte. Otevřete nespárovaný řádek a zvolte <strong>Spárovat transakci</strong> pro zápis na stejném účtu se stejnou částkou včetně znaménka.",
-      "Zvolte <strong>Uzavřít výpis</strong>, až budou všechny řádky a transakce do data konce výpisu spárovány a zůstatky budou souhlasit. Opravu provedete tak, že u posledního uzavřeného výpisu použijete <strong>Znovu otevřít výpis</strong> a uvedete důvod. Historii si můžete prohlédnout a stáhnout uložený originál."
+      "Pokud jeden řádek výpisu zahrnuje více zápisů, například převod a poplatek za něj, zvolte na daném řádku <strong>Spojit transakce</strong>. Vyberte alespoň dva způsobilé zápisy na stejném účtu ve stejné měně, jejichž částky se znaménky dávají přesně částku na výpisu. Zvolte <strong>Spárovat vybrané transakce</strong> a akci potvrďte.",
+      "Otevřete požadavek programu z odkazu na příslušný řádek výpisu. Porovnejte <strong>Před změnou</strong> a <strong>Po změně</strong> a zkontrolujte data a částky dotčených zápisů. V požadavku zvolte <strong>Spárovat vybrané transakce</strong>, čímž ho potvrdíte.",
+      "Zvolte <strong>Uzavřít výpis</strong>, až budou všechny řádky a transakce do data konce výpisu spárovány a zůstatky budou souhlasit. Opravu provedete tak, že u posledního uzavřeného výpisu použijete <strong>Znovu otevřít výpis</strong> a uvedete důvod. Historii si můžete prohlédnout a stáhnout uložený originál.",
+      "Otevřete řádek výpisu a v části Historie párování zkontrolujte transakce před změnou a po ní, ID uživatele a čas změny.",
+      "Otevřete odkaz na návrh z připojeného programu. Zkontrolujte položky výpisu nebo zůstatky a změnu schvalte nebo zamítněte."
     ]
   },
   "financeTemplates": {
@@ -87,10 +105,12 @@
     "steps": [
       "Otevřete <strong>Finance</strong> › <strong>Plánované zápisy</strong> › <strong>Nové plánování</strong>. Zvolte aktivní účet a zadejte kladnou částku pro příjem nebo zápornou částku pro výdaj.",
       "Nastavte četnost a první datum. Plánování můžete ukončit k určitému datu nebo po určitém počtu opakování. Před uložením zkontrolujte <strong>Nejbližší termíny</strong>.",
-      "Až nastane termín zápisu, zvolte <strong>Zaúčtovat pohyb</strong> a pro zaúčtování potvrďte skutečnou částku a popis, nebo zvolte <strong>Přeskočit pohyb</strong>. Pomocí ovládacích prvků plánování můžete upravovat budoucí zápisy, pozastavit, obnovit nebo zrušit plánování. Při obnovení zvolte, zda chcete zkontrolovat zmeškané termíny, nebo je přeskočit."
+      "Až nastane termín zápisu, zvolte <strong>Zaúčtovat pohyb</strong> a pro zaúčtování potvrďte skutečnou částku a popis, nebo zvolte <strong>Přeskočit pohyb</strong>. Pomocí ovládacích prvků plánování můžete upravovat budoucí zápisy, pozastavit, obnovit nebo zrušit plánování. Při obnovení zvolte, zda chcete zkontrolovat zmeškané termíny, nebo je přeskočit.",
+      "Připojená aplikace vás může požádat o zaúčtování splatné položky. Ze žádosti otevřete plán a před rozhodnutím zkontrolujte datum, účty a částky. Vyřízená žádost odkazuje na zaúčtovanou transakci."
     ]
   },
   "financeCashReports": {
+    "text": ["Nové exporty obsahují počáteční a konečné zůstatky za období. Storno používá směnný kurz k datu původního zápisu. Uzávěrka pohledávek se řídí časovým pásmem výkazu."],
     "title": "Kontrola peněžních přehledů a uložení exportu pro účetní",
     "steps": [
       "V části <strong>Finance</strong> najděte <strong>Zůstatky peněžních účtů</strong> a zvolte <strong>Přehledy</strong>. Nastavte <strong>Od</strong> a <strong>Do</strong>, volitelně zvolte měnu výkazu a vyberte <strong>Použít období</strong>.",
@@ -101,6 +121,12 @@
     "after": [
       "Export obsahuje podrobnosti o výpisech z bankovních účtů končících ve zvoleném období a odkazy na jejich originály. Pokud jsou k dispozici, zahrnuje také pohledávky a dodavatelské faktury až do koncového data. V exportu jsou uvedeny případné oddíly, které se nepodařilo zahrnout. Pro stažení uloženého exportu s pohledávkami potřebujete přístup k těmto záznamům.",
       "Pokud tým už eviduje pohledávky, můžete uložit pevnou kopii exportu ještě před přidáním peněžního účtu. Potřebujete oprávnění zobrazovat a vytvářet peněžní záznamy a číst pohledávky týmu."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Účetní výkazy",
+    "text": [
+      "Otevřete Finance → Přehledy → Účetní výkazy a vyberte období. Otevřete účet a zkontrolujte zápisy, ze kterých vychází jeho zůstatek. Výkazy i soubory ke stažení zahrnují zaúčtované zápisy do zobrazeného pořadového čísla."
     ]
   },
   "financeReporting": {
@@ -118,10 +144,20 @@
       "Otevřete uložený koncept a zvolte <strong>Zkontrolovat uloženou fakturu</strong>. Ověřte údaje a zvolte <strong>Připravit očíslovaný doklad</strong>. Použijte <strong>Otevřít očíslovaný doklad</strong> nebo najděte doklad v sekci <strong>Připravené doklady</strong>, a poté zvolte <strong>Stáhnout neměnné PDF</strong>.",
       "V přípravě zvolte <strong>Připojit původní důkaz</strong> a vyberte originální JSON z týmového tiketu, který můžete číst. Ověřte, že dokládá, kdy příjemce dostal k dispozici nebo mu byl odeslán právě tento soubor PDF. Zkontrolujte údaje a zvolte <strong>Uložit tento důkaz</strong>.",
       "U českých dokladů, které vyžadují prohlášení, si každá odpovědná osoba může zvolit <strong>Stáhnout moje prohlášení</strong>, poté připojit svůj originální JSON k týmovému tiketu a potvrdit převzetí své odpovědnosti. Jedna role odpovídá za účetní případ a druhá za jeho zaúčtování.",
-      "Jakmile je požadovaný důkaz zaznamenán, zvolte <strong>Dokončit vystavení</strong> a <strong>Potvrdit vystavení</strong>. Výsledek zkontrolujete pomocí <strong>Otevřít vystavený doklad</strong>. Očíslovaný doklad se považuje za vystavený po potvrzení, kdy Nessie vystavení zaznamená."
+      "Jakmile je požadovaný důkaz zaznamenán, zvolte <strong>Dokončit vystavení</strong> a <strong>Potvrdit vystavení</strong>. Výsledek zkontrolujete pomocí <strong>Otevřít vystavený doklad</strong>. Očíslovaný doklad se považuje za vystavený po potvrzení, kdy Nessie vystavení zaznamená.",
+      "Ve Financích otevřete vystavený dobropis. Dostupnou částku přiřaďte k faktuře nebo zaevidujte už provedenou vratku."
     ],
     "after": [
       "Chcete-li odeslat neměnné PDF z přípravy očíslovaného dokladu, zvolte v den vystavení (podle UTC) <strong>Odeslat PDF e-mailem</strong>. Vyberte poštovní schránku Mail sdílenou s týmem a zkontrolujte uloženého příjemce, PDF i zprávu. Zvolte <strong>Zkontrolovat e-mail</strong> a poté <strong>Odeslat e-mail</strong>. Pokud není výsledek jasný, zvolte <strong>Zkontrolovat stav odeslání</strong>. Jakmile poštovní server přijme zprávu, Nessie uloží doklad o odeslání. Vraťte se k připravenému dokladu a potvrďte vystavení."
+    ]
+  },
+  "financeClientBalance": {
+    "title": "Zkontrolujte zůstatek klienta",
+    "text": [
+      "Otevřete <strong>Klienti</strong>, vyberte klienta a otevřete <strong>Finance</strong>.",
+      "<strong>Zůstatek faktur</strong> ukazuje částku, která zbývá uhradit na vystavených fakturách. <strong>Čistý zůstatek</strong> od ní odečítá dostupné nepřiřazené částky z přijatých plateb a dobropisů stejného dlužníka. Každá měna se zobrazuje zvlášť. Záporný čistý zůstatek znamená, že má klient částku k dobru. Pokud nejsou potřebné záznamy dostupné, nelze zobrazit čistý zůstatek.",
+      "U otevřené faktury na 120 GBP a zaznamenané nepřiřazené platby 50 GBP pro stejného dlužníka je zůstatek faktur 120 GBP a čistý zůstatek 70 GBP.",
+      "Částky po splatnosti najdete v části <strong>Smluvní splatnosti</strong>. Pokud zaznamenané částky umožňují jediné rozdělení na spornou a nespornou část, nesporná část po datu splatnosti se zobrazí jako částka po splatnosti. Pokud připadá v úvahu více rozdělení, rozdělení zbývajícího zůstatku zůstává nejasné."
     ]
   },
   "financePayments": {
@@ -130,6 +166,7 @@
       "Na stránce <strong>Finance</strong> › <strong>Evidované příjmy a vratky</strong> zvolte <strong>Zaznamenat přijaté peníze</strong> u peněz, které už byly přijaty. Zadejte původního dlužníka, částku, měnu a datum a uveďte původní výpis nebo doklad o příjmu. Zkontrolujte záznam a potvrďte jej.",
       "Otevřete doklad o příjmu a zvolte <strong>Přiřadit k faktuře</strong>. Vyberte vystavenou fakturu a částku. Chcete-li opravit přiřazení, zvolte <strong>Zrušit celé přiřazení</strong> a případně proveďte nové přiřazení. Pro peníze vrácené dříve z nepřiřazené částky použijte <strong>Zaznamenat provedené vrácení</strong>.",
       "Na stránce <strong>Faktury</strong> otevřete vystavenou fakturu. Zvolte <strong>Zaznamenat spor</strong>, zadejte částku, datum, důvod a zdroj. Až bude spor vyřešen, zvolte <strong>Uzavřít spor</strong> a zaznamenejte datum vyřešení, důvod a zdroj.",
+      "V nabídce <strong>Finance</strong> › <strong>Evidované příjmy a vratky</strong> zkontrolujte čekající žádosti o zápis přijatých peněz, přiřazení platby nebo dobropisu k faktuře, úplné zrušení přiřazení nebo zápis již provedeného vrácení peněz. Ověřte dlužníka, částku a datum, pak žádost potvrďte nebo zamítněte. Pokud se účetní záznamy změnily, vyžádejte si novou kontrolu.",
       "Přehled <strong>Smluvní splatnosti</strong> na stránce <strong>Finance</strong> využívá zaznamenané splatnosti, přiřazení a spory k zobrazení toho, co je splatné. Zobrazuje dohodnuté termíny a částky."
     ]
   },
@@ -363,6 +400,13 @@
     ],
     "after": [
       "Lidé s přístupem ke čtení aktivity ji mohou otevřít bez ovládacích prvků pro správu agentů. Historie aktivity nemá editor zpráv."
+    ]
+  },
+  "financeGeneralLedger": {
+    "title": "Hlavní kniha",
+    "text": [
+      "Otevřete <strong>Finance › Hlavní kniha</strong> a vyberte měnu a první účetní den. Přidejte účty a k tomuto dni zaúčtujte počáteční zůstatky. Před zaúčtováním zkontrolujte uložené doklady a kurzy. Po kontrole období uzavřete a případný opravný zápis zaúčtujte do otevřeného období.",
+      "Návrhy programů kontrolujte v hlavní knize. Před uzávěrkou zkontrolujte nezaúčtované doklady a případné pozdější opravy zaúčtujte v otevřeném období."
     ]
   }
 }

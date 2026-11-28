@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useQueryClient } from '@tanstack/react-query'
 import type { FinanceCashReceiptDetail, FinanceCashRow } from '@nessie/schemas/finance-cash'
 import { useFinancePageAdmission } from '../../../../facades/finance-page-read'
 import { cashReceiptPath, duplicateCashReceipt } from '../../../../facades/finance-cash/receipts'
@@ -7,10 +8,13 @@ import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useApiClient } from '../../../../providers/ApiClientProvider'
 import { cashFormDefaults, cashFormModel, type CashAction, type CashValues } from '../../../../facades/finance-cash/form'
 import { cashTemplateValues } from '../../../../facades/finance-cash/template-presentation'
-import { cashCommand } from '../../../../facades/finance-cash/commands'
+import { cashCommand, InvalidReceiptFile, receiptFileError, type ReceiptFileError } from '../../../../facades/finance-cash/commands'
 import { scheduleFormContext, scheduleFormPreview, scheduleFormValues } from '../../../../facades/finance-cash/schedule-presentation'
 import { useCashLabels } from '../../../../facades/finance-cash/classification-api'
-import { cashErrorKey, submitCash } from '../../../../facades/finance-cash/api'
+import { cashErrorKey, conflictingCashSupplier, submitCash } from '../../../../facades/finance-cash/api'
+import { cashRecordPath } from '../../../../facades/finance-cash/presentation'
+import { startCashReceiptUploadSuggestion } from '../../../../facades/finance-cash/receipt-category'
+import { assertCurrentTeamContent, readTeamContentContext } from '../../../../lib/team-content-context'
 import { formatNativeSummaryAmount } from '../../../../facades/finance-native-summary/presentation'
 import { Input, Select, Textarea } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
@@ -28,6 +32,7 @@ export function CashForm({ action, selection, receipt, template, preferredCurren
   const { t, i18n } = useTranslation('finance')
   const { t: common } = useTranslation('common')
   const api = useApiClient()
+  const queryClient = useQueryClient()
   const scope = useFinancePageAdmission()
   const open = useOpenRoute()
   const fixedAccount = action === 'entry' || action === 'transfer' ? selection : undefined
@@ -51,6 +56,7 @@ export function CashForm({ action, selection, receipt, template, preferredCurren
       ...cashTemplateValues(defaults) }
   })
   const [file, setFile] = useState<File>()
+  const [fileError, setFileError] = useState<ReceiptFileError>()
   const [error, setError] = useState('')
   const [duplicate, setDuplicate] = useState<string>()
   const [busy, setBusy] = useState(false)
@@ -70,13 +76,25 @@ export function CashForm({ action, selection, receipt, template, preferredCurren
   const submit = async (event: FormEvent) => {
     event.preventDefault()
     if (pending.current || !canUse()) return
+    const uploadScope = readTeamContentContext()
     pending.current = true; setBusy(true); setError('')
     try {
       const command = await cashCommand(action, values, selection, file, receipt)
-      onSaved((await submitCash(api, command, canUse)).resultId)
+      assertCurrentTeamContent(uploadScope)
+      const { resultId } = await submitCash(api, command, canUse)
+      if (command.action === 'receipt' && values.suggestCategory === 'yes') {
+        startCashReceiptUploadSuggestion(queryClient, api, resultId, uploadScope)
+      }
+      onSaved(resultId)
     } catch (e) {
+      if (e instanceof InvalidReceiptFile) {
+        setFileError(e.reason)
+        return
+      }
       const problem = cashErrorKey(e)
-      setDuplicate(canUse() ? duplicateCashReceipt(e, scope) : undefined)
+      // Kept even when the page's short read lease renewed during the request: the id is
+      // the selected team's own answer, and opening it is admitted again at the press.
+      setDuplicate(action === 'supplier' ? conflictingCashSupplier(e, scope) : duplicateCashReceipt(e, scope))
       if (problem === 'conflict' || problem === 'matchedReceipt') onConflict?.()
       setError(problem)
     }
@@ -97,7 +115,6 @@ export function CashForm({ action, selection, receipt, template, preferredCurren
     <form onSubmit={e => { void submit(e) }} data-nessie-private>
       <fieldset disabled={busy} className="grid min-w-0 gap-4">
         {model.fields.map(f => f.control === 'record' ? <CashRecordPicker key={f.id === 'destination' ? f.id + (account?.id ?? '') : f.id} field={f}
-          accountId={f.id === 'entry' ? selection?.accountId : undefined}
           currency={action === 'postReceipt' ? receipt?.money.currency : undefined}
           selectedOption={f.id === 'supplier' ? receiptSupplier ?? option(supplier)
             : f.id === 'account' ? option(account) : f.id === 'destination' ? option(destination) : undefined}
@@ -110,11 +127,21 @@ export function CashForm({ action, selection, receipt, template, preferredCurren
             if (f.id === 'supplier') setSupplier(row)
             change(f.id, value)
           }} /> :
-          <FormField key={f.id} label={f.label} help={f.hint} required={f.required}>
-            {f.control === 'choice' ? <Select value={f.value} required={f.required} onChange={e => change(f.id, e.target.value)}>
-              <option value="">{t('cash.choose')}</option>{f.options.map(o => <option value={o.id} key={o.id}>{o.label}</option>)}
+          <FormField key={f.id} label={f.label} help={f.hint} required={f.required}
+            error={f.control === 'attachment' && fileError
+              ? t(fileError === 'oversized' ? 'cash.originalHint' : 'intakeFiles.' + fileError)
+              : undefined}>
+            {f.control === 'choice' ? <Select value={f.value} required={f.required}
+              disabled={f.id === 'suggestCategory' && (!file || Boolean(fileError))} onChange={e => change(f.id, e.target.value)}>
+              {f.id !== 'suggestCategory' ? <option value="">{t('cash.choose')}</option> : null}
+              {f.options.map(o => <option value={o.id} key={o.id}>{o.label}</option>)}
             </Select> : f.control === 'attachment' ? <Input type="file" accept="application/pdf,image/jpeg,image/png" required
-              onChange={e => { setFile(e.target.files?.[0]); setDuplicate(undefined); setError('') }} /> : f.control === 'statement' ?
+              onChange={e => {
+                const selected = e.target.files?.[0]
+                setFile(selected)
+                change('suggestCategory', 'no')
+                setFileError(selected ? receiptFileError(selected) : undefined)
+              }} /> : f.control === 'statement' ?
               <Textarea rows={6} value={f.value} required onChange={e => change(f.id, e.target.value)} /> :
               <Input type={f.control === 'calendar' ? 'date' : f.control === 'integer' ? 'number' : 'text'}
                 inputMode={f.control === 'decimal' ? 'decimal' : undefined} required={f.required} value={f.value}
@@ -127,11 +154,17 @@ export function CashForm({ action, selection, receipt, template, preferredCurren
         {labels.isError && model.fields.some(field => field.id === 'category') ?
           <p role="alert">{t('cash.' + cashErrorKey(labels.error))}</p> : null}
         {error ? <p role="alert">{t('cash.' + error)}</p> : null}
+        {busy && action === 'receipt' ? <p role="status">{common('saving')}</p> : null}
         <div className="flex flex-wrap gap-2">
           {error === 'duplicateReceipt' && duplicate ? <button type="button" className="admin-button admin-button-secondary"
             onClick={() => { if (canUse()) { onCancel(); void open(cashReceiptPath(duplicate)) } }}>
             {t('cash.receiptLines.openKept')}
           </button> : null}
+          {(error === 'duplicateSupplier' || error === 'supplierReferenceConflict') && duplicate ?
+            <button type="button" className="admin-button admin-button-secondary"
+              onClick={() => { if (canUse()) { onCancel(); void open(cashRecordPath('suppliers', duplicate)) } }}>
+              {t('cash.openExistingSupplier')}
+            </button> : null}
           <button type="submit" className="admin-button admin-button-primary" disabled={!canUse()}>{model.submitLabel}</button>
           <button type="button" className="admin-button admin-button-secondary" onClick={onCancel}>{common('cancel')}</button>
         </div>

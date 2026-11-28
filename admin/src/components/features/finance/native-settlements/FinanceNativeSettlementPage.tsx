@@ -11,8 +11,6 @@ import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { PageBody, Section } from '../../../shared/PageBody'
 import { Icon } from '../../../primitives/icons'
-import { FinanceHelpLayout } from '../FinanceHelpLayout'
-import { SettlementHelp } from './SettlementHelp'
 import { SettlementState } from './SettlementState'
 import { SettlementCapacity } from './SettlementCapacity'
 import { SettlementActionForm } from './SettlementActionForm'
@@ -31,7 +29,7 @@ export const FinanceNativeSettlementPage = ({ source: supplied }: { source?: Fin
   const admission = useFinancePageAdmission()
   const state = !source.success ? 'invalid' : !binding ? 'unavailable' : !admission.enabled ? 'authority'
     : context.isError ? 'unavailable' : !context.data ? 'pending' : null
-  return <FinanceHelpLayout screenId="native-settlement-detail" help={<SettlementHelp />}><div className="flex h-full min-h-0 min-w-0 flex-col" data-native-settlement-page>
+  return <div className="flex h-full min-h-0 min-w-0 flex-col" data-native-settlement-page>
     <ScreenHeader title={t(supplied?.kind === 'credit' ? 'creditSource' : 'receiptTitle')}
       leading={<Icon name="fileText" size="lg" />} wrapTitle
       onBack={() => { void open('/finance/live/settlements') }} />
@@ -40,8 +38,20 @@ export const FinanceNativeSettlementPage = ({ source: supplied }: { source?: Fin
         : source.success ? <SettlementDetail key={admission.identity + JSON.stringify(source.data)}
           source={source.data} context={context.data!} canUse={context.canUse} /> : null}
     </PageBody>
-  </div></FinanceHelpLayout>
+  </div>
 }
+
+export const FinanceNativeCreditSettlements = ({ creditId, ledgerId, canUse }: {
+  creditId: string; ledgerId: string; canUse: () => boolean
+}) => {
+  const context = useSettlementContext()
+  if (context.isError || (context.data && context.data.ledgerId !== ledgerId))
+    return <SettlementState state="unavailable" retry={context.refetch} />
+  if (!context.data) return <SettlementState state="pending" />
+  return <SettlementDetail source={{ kind: 'credit', creditId }} context={context.data}
+    canUse={() => canUse() && context.canUse()} />
+}
+
 const SettlementDetail = ({ source, context, canUse }: { source: FinanceNativeAllocationSource;
   context: SettlementContext; canUse: () => boolean
 }) => {
@@ -80,7 +90,8 @@ const SettlementDetail = ({ source, context, canUse }: { source: FinanceNativeAl
       && Boolean(binding.selectors.evidencePicker),
   }, t)
   return <div className="grid min-w-0 gap-6" data-nessie-private>
-    <ReceiptFacts model={model} canUse={active} />
+    {source.kind === 'settlement' ? <ReceiptFacts model={model} canUse={active} />
+      : <SettlementDebtor destination={model.debtor} canUse={active} />}
     <SettlementOutcome journal={journal} />
     <SettlementCapacity data={data} />
     {context.effects === 'unavailable' ? <SettlementState state="effectsUnavailable" /> : null}

@@ -4,23 +4,25 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { FINANCE_EXCHANGE_RATE_PAGE_SIZE, FinanceReportingPageSchema, type FinanceConversionRequest,
   type FinanceReportingCommand, type FinanceReportingQuery } from '@nessie/schemas/finance-reporting'
 import { FinanceCurrencySchema } from '@nessie/schemas/finance-money'
-import { FinanceNativeAccessError, prepareFinanceNativeAccess } from '../finance-native-access.js'
+import { isFinanceNativePermissionRefusal, prepareFinanceNativeAccess } from '../finance-native-access.js'
 import { FinanceCashError, cashDate } from '../finance-cash/values.js'
+import { recordCashMutation } from '../finance-cash/mutation-record.js'
 import { exchangeRateRecord, financeRateBook, loadFinanceRateBook } from './exchange.js'
 
 const resourceType = 'finance_cash'
 
 export async function readFinanceReporting(db: PrismaClient, actor: AuthorizedActionContext,
-  query: FinanceReportingQuery) {
+  query: FinanceReportingQuery, rateId?: string) {
   const access = await prepareFinanceNativeAccess(db, actor, { resourceType, action: 'view' })
   const { organizationId, teamId } = access
   const mayEdit = async () => {
     try {
-      const edit = await prepareFinanceNativeAccess(db, actor, { resourceType, action: 'create' })
+      const edit = await prepareFinanceNativeAccess(db, actor, { resourceType, action: 'create' },
+        undefined, { pairedPreparation: true })
       await edit.recheckDelivery(db)
       return true
     } catch (error) {
-      if (error instanceof FinanceNativeAccessError && ['policy_denied', 'approval_required'].includes(error.reason)) return false
+      if (isFinanceNativePermissionRefusal(error)) return false
       throw error
     }
   }
@@ -28,7 +30,7 @@ export async function readFinanceReporting(db: PrismaClient, actor: AuthorizedAc
     const canEdit = await mayEdit()
     return await db.$transaction(async tx => {
       const book = await tx.financeCashBook.findUnique({ where: { organizationId_teamId: { organizationId, teamId } } })
-      const where = { bookId: book?.id, fromCurrency: query.from, toCurrency: query.to,
+      const where = { bookId: book?.id, id: rateId, fromCurrency: query.from, toCurrency: query.to,
         effectiveOn: query.date ? cashDate(query.date) : undefined }
       const [total, rows] = book ? await Promise.all([tx.financeExchangeRate.count({ where }),
         tx.financeExchangeRate.findMany({ where, include: { supersededBy: { select: { id: true } } },
@@ -82,7 +84,8 @@ async function applyReportingCommand(tx: Prisma.TransactionClient,
 
 export async function saveFinanceReporting(db: PrismaClient, actor: AuthorizedActionContext,
   key: string, command: FinanceReportingCommand) {
-  const access = await prepareFinanceNativeAccess(db, actor, { resourceType, action: 'create' })
+  const access = await prepareFinanceNativeAccess(db, actor, { resourceType, action: 'create' },
+    undefined, { pairedPreparation: true })
   const { organizationId, teamId, sponsorUserId: actorId } = access
   const inputHash = createHash('sha256').update('finance-reporting:').update(JSON.stringify(command)).digest('hex')
   try {
@@ -96,7 +99,8 @@ export async function saveFinanceReporting(db: PrismaClient, actor: AuthorizedAc
       if (receipt && (receipt.inputHash !== inputHash || receipt.actorId !== actorId)) throw new FinanceCashError('conflict')
       const resultId = receipt?.resultId ?? await applyReportingCommand(tx, book, command)
       if (!receipt) {
-        await tx.financeCashMutation.create({ data: { bookId: book.id, key, actorId, inputHash, resultId } })
+        await recordCashMutation(tx, { bookId: book.id, key, actorId, inputHash, resultId },
+          'reporting.' + command.action, { kind: command.action === 'settings' ? 'settings' : 'rate', id: resultId })
       }
       await access.consume(tx)
       return { key, resultId }

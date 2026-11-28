@@ -5,7 +5,7 @@ import type { FinanceClientRef } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useFinancePageAdmission, useFinancePageRead } from '../finance-page-read'
 import { loadFinanceNativeSummary, NativeSummaryLimitError, type NativeSummaryTransport } from './load'
-import { nativeSummaryFilter } from './model'
+import { canReadNativeSummary, nativeSummaryFilter } from './model'
 
 export { FinanceNativeTransportContextSchema as NativeHomeContextSchema } from '@nessie/schemas/finance-native-transport'
 export type NativeHomeContext = FinanceNativeTransportContext
@@ -33,8 +33,7 @@ export const useFinanceNativeSummary = (
 ) => {
   const api = useApiClient()
   const data = context.data
-  const allowed = Boolean(data?.ledger && ['finance_invoice', 'finance_credit', 'finance_settlement'].every(resourceType =>
-    data.admittedActions.some(item => item.resourceType === resourceType && item.action === 'view')) && context.canUse())
+  const allowed = Boolean(data?.ledger && canReadNativeSummary(data) && context.canUse())
   const filter = nativeSummaryFilter(client)
   return useFinancePageRead(['native-summary', data, filter, Boolean(schedule)], async () => {
     if (!data?.ledger || !context.canUse()) throw new Error('Native Finance context unavailable')
@@ -42,6 +41,12 @@ export const useFinanceNativeSummary = (
       listInvoices: ({ kind: _kind, ...input }) => api.post(FINANCE_NATIVE_API_BASE + '/invoices/query', input),
       getInvoiceBalance: input => api.get(FINANCE_NATIVE_API_BASE + '/invoices/' + encodeURIComponent(input.invoiceId)
         + '/balance?' + nativeSnapshotQuery(input.snapshot)),
+      clientPosition: {
+        listDocuments: ({ kind, ...input }) => api.post(FINANCE_NATIVE_API_BASE
+          + (kind === 'invoice' ? '/invoices/query' : '/credits/query'), input),
+        listSettlements: input => api.post(FINANCE_NATIVE_API_BASE + '/settlements/query', input),
+        getCapacity: input => api.post(FINANCE_NATIVE_API_BASE + '/allocations/query', input),
+      },
       getSchedule: input => {
         if (!schedule || !hasNativeAction(data, { resourceType: 'finance_forecast', action: 'view' })
           || !hasNativeAction(data, { resourceType: 'finance_issuer', action: 'view' }))

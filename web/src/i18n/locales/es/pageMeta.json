@@ -132,6 +132,11 @@
       "title": "Contacto y bandeja de salida",
       "summary": "Envía un mensaje a toda una lista por SMS o correo y revisa los mensajes preparados por los agentes antes de enviarlos."
     },
+    "teamFinance": {
+      "navLabel": "Finanzas del equipo",
+      "title": "Lleve la contabilidad del equipo con Nessie Finanzas",
+      "summary": "Vea lo que un cliente todavía debe, encuentre el justificante de un gasto y compruebe los libros con un extracto bancario."
+    },
     "projectManagement": {
       "navLabel": "Gestión de proyectos",
       "title": "Gestión de proyectos con agentes en el tablero",

@@ -1,6 +1,9 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FinanceMailSendSchema, type FinanceMailSelection, type FinanceMailSend } from '@nessie/schemas/finance-native-legal'
+import { useSearchParams } from 'react-router-dom'
+import { FinanceNativeIdSchema } from '@nessie/schemas'
+import { FinanceMailProposalSchema, FinanceMailSendSchema, type FinanceMailSelection,
+  type FinanceMailSend } from '@nessie/schemas/finance-native-legal'
 import { createFinanceMailGateway } from '../../../../facades/finance-native-delivery/api'
 import { financeMailAction, reviewFinanceMail } from '../../../../facades/finance-native-delivery/model'
 import { useFinancePageAdmission, useFinancePageRead } from '../../../../facades/finance-page-read'
@@ -8,6 +11,8 @@ import { readTeamContentContext, runInTeamContent } from '../../../../lib/team-c
 import { useApiClient } from '../../../../providers/ApiClientProvider'
 import { Dialog } from '../../../shared/Dialog'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
+import { Section } from '../../../shared/PageBody'
+import { useFinanceProposalReview } from '../../../../facades/finance-proposals'
 
 type Props = {
   detail: { preparation: { target: Pick<FinanceMailSelection, 'documentId' | 'documentKind'> };
@@ -148,4 +153,57 @@ export function PreparationDelivery(props: Props) {
   const { identity } = useFinancePageAdmission()
   const { documentId } = props.detail.preparation.target
   return <DeliveryDialog key={JSON.stringify([identity, documentId, props.artifact.artifactId])} {...props} />
+}
+
+export function PreparationMailProposals({ detail, artifacts, canUse, onRecorded, onDownload }: Omit<Props, 'artifact'> & {
+  artifacts: Props['artifact'][]; onDownload: (artifactId: string) => void
+}) {
+  const { documentId, documentKind } = detail.preparation.target
+  const { ledgerId } = detail.preparedCommand
+  const { t, i18n } = useTranslation('financeNativeDelivery')
+  const { t: approval } = useTranslation('channels')
+  const { t: decision } = useTranslation('emailTriggerReplies')
+  const [params] = useSearchParams()
+  const id = FinanceNativeIdSchema.safeParse(params.get('mailProposal')).data?.toLowerCase()
+  const statuses = {
+    pending: approval('child.approvalGate.statusPending'), completed: t('state.accepted'),
+    declined: approval('child.approvalGate.statusRejected'), cancelled: approval('child.approvalGate.statusCancelled'),
+    expired: approval('child.approvalGate.statusExpired'), dispatching: t('state.sending'),
+    delivery_unknown: t('state.unknown'),
+  }
+  const proposals = useFinanceProposalReview({ key: ['native-mail-proposals', ledgerId, documentId],
+    listPath: `/api/finance/native/preparations/${documentId}/email/proposals?documentKind=${documentKind}`,
+    proposalId: id, schema: FinanceMailProposalSchema, matches: ({ review }) => review.selection.ledgerId === ledgerId
+      && review.selection.documentId === documentId && review.selection.documentKind === documentKind,
+    onCompleted: onRecorded,
+  })
+  if (!proposals.target && !proposals.data?.length) return null
+  const format = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })
+  return <Section title={t('title')}>
+    {proposals.failure || proposals.isError ? <p role="alert">{t('failed')}</p> : null}
+    {proposals.target && proposals.isLoading ? <p role="status">{t('working')}</p> : null}
+    {proposals.data?.map(row => {
+      const { message } = row.review
+      const exact = artifacts.find(artifact => artifact.artifactId === row.review.selection.artifactId
+        && artifact.sha256 === message.pdfSha256)
+      return <div key={row.id} className="grid gap-3" data-nessie-private>
+        <p role="status">{statuses[row.status]}</p>
+        <EnvelopeFacts facts={[
+          { label: t('from'), value: message.sender }, { label: t('to'), value: message.recipient },
+          { label: t('subject'), value: message.subject }, { label: t('message'), value: message.body },
+          ...(row.receipt ? [{ label: t('acceptedAt'), value: format.format(new Date(row.receipt.observedAt)) }] : []),
+        ]} />
+        {exact ? <button type="button" className={button + ' justify-self-start'} disabled={!proposals.canUse()}
+          onClick={() => onDownload(exact.artifactId)}>{t('attachment')}</button> : null}
+        {row.status === 'pending' ? <div className="flex gap-2 flex-wrap">
+          <button type="button" className="admin-button admin-button-primary min-h-11"
+            disabled={proposals.saving || !canUse() || !proposals.canUse() || !exact}
+            onClick={() => { void proposals.decide(row, 'approved') }}>{t('send')}</button>
+          <button type="button" className={button} disabled={proposals.saving || !proposals.canUse()}
+            onClick={() => { void proposals.decide(row, 'declined') }}>{decision('decline')}</button>
+        </div> : row.status === 'dispatching' || row.status === 'delivery_unknown' ?
+          <button type="button" className={button} onClick={proposals.refetch}>{t('check')}</button> : null}
+      </div>
+    })}
+  </Section>
 }

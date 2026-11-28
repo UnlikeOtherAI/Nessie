@@ -10,6 +10,7 @@ import { nativeReadIssuer } from '../finance-native-read-evidence.fixture.js'
 import { configureFinanceNativeIssuer, createFinanceNativeSeries } from '../../src/services/finance-native-core/index.js'
 import { FinanceNativeLegalStatementSchema } from '@nessie/schemas/finance-native-legal'
 import { FinanceDraftContentSchema } from '@nessie/schemas'
+import { loadConfig } from '@nessie/config'
 import { attributionFromActorContext, createFileService, getStorage } from '@nessie/runtime'
 import type { LivePersonDisplayResolver } from '@nessie/team-admin'
 import { createFinanceClientFixture } from '../finance-clients-fixture.js'
@@ -22,6 +23,7 @@ import { registerTaskAttachmentRoutes } from '../../src/routes/task-attachments.
 import { linkTaskAttachments } from '../../src/services/task-attachments.js'
 import { taskActorFromContext } from '../../src/services/task-labels.js'
 import { registerFinanceCashRoutes } from '../../src/routes/finance-cash.js'
+import { registerGeneralLedgerRoutes } from '../../src/routes/finance-general-ledger.js'
 import { registerFinanceClientRoutes } from '../../src/routes/finance-clients.js'
 import { registerFinanceDraftRoutes } from '../../src/routes/finance-drafts.js'
 import { financeReviewedFor } from '../../src/routes/finance-native-composition.js'
@@ -29,6 +31,7 @@ import { openFinanceJourneyMailbox, journeyRecipient } from './finance-journey-m
 import { registerFinanceNativeRoutes } from '../../src/routes/finance-native.js'
 import type { RouteDeps } from '../../src/routes/types.js'
 import { installJourneySession, journeyLifetime } from './finance-journey-session.js'
+import { installJourneyAssistant } from './finance-journey-assistant.js'
 
 const repo = fileURLToPath(new URL('../../..', import.meta.url))
 const loopback = '127.0.0.1'
@@ -87,9 +90,11 @@ const openFinanceJourney = async () => {
           email: 'operator@finance.fixture.invalid', avatarUrl: null, lifecycle: 'active' }]
       },
     }
-    const deps = { ...await installJourneySession(app, f, new Set([adminOrigin, browserOrigin])), fileService,
+    const session = await installJourneySession(app, f, new Set([adminOrigin, browserOrigin]))
+    // Receipt suggestions call whichever real model the environment names, and report none when it names none.
+    const deps = { ...session, config: { ...session.config, model: loadConfig().model }, fileService,
       ...createRequestHelpers(prisma, f.human.admission), humanAuthority: f.human.admission,
-      sharedModelClient: null, personDisplays } as RouteDeps
+      ledgerIdentity: null, sharedModelClient: null, personDisplays } as RouteDeps
     const draftService = createFinanceDraftService({ prisma, fileService, clients: f.service,
       crmEndpoint: f.serviceDeps.deepCrm.mcpUrl })
     registerFinanceClientRoutes(app, deps, f.service)
@@ -98,12 +103,16 @@ const openFinanceJourney = async () => {
       encryption: f.serviceDeps.encryptionKeyRing })
     const finance = financeReviewedFor(f.serviceDeps, fileService, mailbox.mail)
     registerFinanceNativeRoutes(app, deps, { reviewed: () => finance, delivery: () => finance.delivery })
-    registerFinanceCashRoutes(app, deps)
+    registerFinanceCashRoutes(app, deps, () => finance.settlements, () => finance.lifecycle,
+      () => finance.delivery, () => finance.association)
+    registerGeneralLedgerRoutes(app, deps)
     registerTaskRoutes(app, deps)
     registerTaskAttachmentRoutes(app, deps)
+    const assistant = process.env.FINANCE_JOURNEY_MODEL_ORIGIN ? await installJourneyAssistant(app, deps,
+      { f, browserOrigin, modelOrigin: process.env.FINANCE_JOURNEY_MODEL_ORIGIN, localPath }) : undefined
 
     const permissions = {
-      finance_cash: ['view', 'create', 'link'],
+      finance_cash: ['view', 'create', 'edit', 'link', 'revoke'],
       finance_draft: ['view', 'create', 'edit', 'revoke', 'admin'],
       finance_issuer: ['view', 'admin'],
       finance_invoice: ['view', 'create', 'edit', 'assign'],
@@ -177,7 +186,7 @@ const openFinanceJourney = async () => {
     await app.listen({ host: loopback, port: apiPort })
     const health = await fetch(`http://${loopback}:${apiPort}/api/health`, { signal: AbortSignal.timeout(3_000) })
     assert.equal(health.status, 200, 'Finance fixture failed its local health probe')
-    return { draftId, ledgerId, localPath, original, storeTicketFile, sender: mailbox.sender,
+    return { draftId, ledgerId, localPath, original, storeTicketFile, sender: mailbox.sender, assistant,
       startUrl: adminOrigin + '/api/finance-journey/start',
       browserUrl: browserOrigin + '/api/finance-journey/start', close }
   } catch (error) {
@@ -209,6 +218,7 @@ process.stdout.write('FINANCE_JOURNEY_READY ' + JSON.stringify({
   startUrl: journey.startUrl, browserUrl: journey.browserUrl, draftPath: '/finance/live/drafts/' + journey.draftId,
   ledgerId: journey.ledgerId, sender: journey.sender, recipient: journeyRecipient,
   original: journey.original, storage: journey.localPath,
+  ...(journey.assistant ? { assistant: journey.assistant } : {}),
 }) + '\n')
 await new Promise<void>(done => {
   process.once('SIGINT', done)

@@ -326,7 +326,7 @@ export const canAccessAttachment = async (
   },
 ): Promise<boolean> => {
   if (attachment.organizationId !== input.organizationId) return false
-  // A retained Finance output can only be downloaded through the document's current source ACLs.
+  // Retained Finance outputs and receipt or statement originals use their Finance source ACLs.
   if (attachment.uploaderId === null && !attachment.messageId && !attachment.emailMessageId
     && !attachment.commsMessageId && !attachment.taskId && !attachment.knowledgePageId && !attachment.executorCommandId
     && await isFinancePrivateAttachment(prisma, attachment.id)) return false

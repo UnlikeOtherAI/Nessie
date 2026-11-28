@@ -4,7 +4,8 @@ import type { SiteAgentFailure } from '../lib/site-agent-failure'
 import type { SiteAgentRailStore } from './site-agent-rail-store'
 
 export type SiteAgentMode = 'help' | 'chat' | 'page'
-export type SiteAgentChatMessage = { role: 'user' | 'assistant'; content: string; cards?: SiteAgentHostResourceReference[] }
+export type SiteAgentChatMessage = { role: 'user' | 'assistant'; content: string; cards?: SiteAgentHostResourceReference[];
+  source?: 'finance-help' }
 export type SiteAgentScreenshotPreview = { dataUrl: string; width: number; height: number }
 export type SiteAgentRail = { path: string; show: () => void; close: () => void; wide: boolean; open?: boolean }
 export type SiteAgentContextValue = {

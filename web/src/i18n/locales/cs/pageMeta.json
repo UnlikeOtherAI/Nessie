@@ -197,6 +197,11 @@
       "title": "Synchronizace dokumentů s počítačem",
       "summary": "Udržujte obousměrně synchronizovanou kopii týmových dokumentů ve složce na vlastním počítači."
     },
+    "teamFinance": {
+      "navLabel": "Finance týmu",
+      "title": "Veďte účetnictví týmu s Nessie Finance",
+      "summary": "Zjistěte, kolik vám zákazník ještě dluží, najděte účtenku k výdaji a zkontrolujte účetní záznamy proti bankovnímu výpisu."
+    },
     "sharedDocuments": {
       "navLabel": "Sdílené dokumenty",
       "title": "Sdílené dokumenty pro spolupráci s agenty",

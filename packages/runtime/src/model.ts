@@ -10,6 +10,7 @@ import type {
   InferenceService,
   ModelProviderConfig,
   NormalizedFinishReason,
+  ProviderImage,
   ProviderMessage,
 } from './inference/types.js'
 import type { LedgerAttribution, LedgerInvocation } from './ledger.js'
@@ -30,6 +31,8 @@ export {
 export type ModelMessage = {
   role: 'system' | 'user' | 'assistant'
   content: string
+  /** Pictures sent with a user turn. A caller checks `supportsVision` first: other connectors send the text alone. */
+  images?: ProviderImage[]
 }
 
 // When `usage` is set on a call, the client records the invocation(s) to the
@@ -46,6 +49,8 @@ export type ModelOptions = {
   promptCacheKey?: string
   // Sent to OpenAI-compatible providers as `reasoning_effort` when set.
   reasoningEffort?: ProviderReasoningEffort
+  /** Aborts the in-flight chat call. */
+  signal?: AbortSignal
   usage?: LedgerAttribution
 }
 
@@ -121,10 +126,9 @@ export interface ModelClient {
 }
 
 const toProviderMessages = (messages: ModelMessage[]): ProviderMessage[] =>
-  messages.map((message) => ({
-    content: message.content,
-    role: message.role,
-  }))
+  messages.map((message) => (message.role === 'user' && message.images?.length
+    ? { content: message.content, images: message.images, role: message.role }
+    : { content: message.content, role: message.role }))
 
 const recordUsageFromModel = (
   tracker: ModelUsageTracker,
@@ -245,6 +249,7 @@ export const createModelClient = (
       reasoningEffort: options?.reasoningEffort,
       responseFormat: options?.responseFormat,
       requestHeaders: headers,
+      signal: options?.signal,
       temperature: options?.temperature,
     })
 

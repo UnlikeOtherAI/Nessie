@@ -6,9 +6,10 @@ import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { cashBusinessDate, FinanceCashQuerySchema, type FinanceCashCommand, type FinanceCashArea } from '@nessie/schemas/finance-cash'
 import { inspectBankSource } from '../src/services/finance-cash/bank-import.js'
 import { saveFinanceCash, readFinanceCash } from '../src/services/finance-cash/service.js'
+import { readCashReceiptOriginal } from '../src/services/finance-cash/receipts.js'
+import { readBankStatementOriginal } from '../src/services/finance-cash/statement-read.js'
+import { createReceiptFiles } from './finance-cash-files.fixture.js'
 import { dayString, cashDate, nextCashDate } from '../src/services/finance-cash/values.js'
-import { readCashOriginal } from '../src/services/finance-cash/original.js'
-import { financeCashFileFixture } from './finance-cash-files.fixture.js'
 import { createPolicyRule } from '../src/services/policy-rules.js'
 import { backendPid, fenceGate, fenceTransactionBoundary, waitForFenceBlocker, waitForFenceEntry }
   from './finance-native-commit-fence.fixture.js'
@@ -28,9 +29,8 @@ test('monthly and yearly entries return to their original day after a short mont
 
 test('team cash book persists movements, matches and originals exactly once and isolates teams', {
   skip: !process.env.DATABASE_URL,
-}, async () => {
+}, async t => {
   const db = new PrismaClient()
-  const files = await financeCashFileFixture(db)
   const user = await db.user.create({ data: { superAdmin: true } })
   const org = await db.organization.create({ data: {} })
   const project = await db.project.create({ data: { organizationId: org.id, name: 'Cash book check' } })
@@ -39,14 +39,17 @@ test('team cash book persists movements, matches and originals exactly once and 
     const teamActor = async () => {
       const team = await db.team.create({ data: { projectId: project.id } })
       await db.teamMember.create({ data: { teamId: team.id, userId: user.id } })
-      for (const action of ['view', 'create', 'link'] as const) await createPolicyRule(db, {
+      for (const action of ['view', 'create', 'edit', 'link'] as const) await createPolicyRule(db, {
         organizationId: org.id, scope: 'team', scopeId: team.id, action, resourceType: 'finance_cash',
         effect: 'allow', createdBy: user.id, bindings: [{ actorType: 'user', actorId: user.id }] })
       return admitLocalFinanceHuman(db, AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: user.id },
         tenant: { organizationId: org.id, teamId: team.id }, actionContext: { requestId: randomUUID() } }))
     }
     const actor = await teamActor(), other = await teamActor()
-    const write = (cmd: FinanceCashCommand, key = randomUUID()) => saveFinanceCash(db, actor, key, cmd, files.service)
+    const receiptFiles = await createReceiptFiles(db)
+    t.after(receiptFiles.close)
+    const write = (cmd: FinanceCashCommand, key = randomUUID()) =>
+      saveFinanceCash(db, actor, key, cmd, receiptFiles.files)
     const inventory = (area: FinanceCashArea, viewer = actor, filters: Record<string, string> = {}) =>
       readFinanceCash(db, viewer, FinanceCashQuerySchema.parse({ ...filters, area }))
     assert.deepEqual((await inventory('accounts')).rows, [])
@@ -69,10 +72,12 @@ test('team cash book persists movements, matches and originals exactly once and 
     await assert.rejects(write(entry), { code: 'conflict' })
     await assert.rejects(write({ action: 'reverseEntry', entryId: movement.resultId, date: entry.date,
       description: 'Receipt-linked expense' }), { code: 'conflict' })
+    const scope = { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }
     const savedReceipt = await db.financeCashReceipt.findUniqueOrThrow({ where: { id: receipt.resultId } })
     assert.equal(savedReceipt.original, null)
     assert.ok(savedReceipt.originalAttachmentId)
-    assert.deepEqual(await readCashOriginal(files.service, org.id, savedReceipt, savedReceipt.originalSha256), original)
+    const kept = await readCashReceiptOriginal(db, scope, receipt.resultId, receiptFiles.files)
+    assert.deepEqual(kept.original, original)
     const transfer = await write({ action: 'transfer', accountId, destinationId: reserve, date: entry.date,
       description: 'Float', amount: '2.00' })
     const statement = { action: 'import', accountId, lines: [{ externalId: 'EXT-1', date: entry.date,
@@ -194,6 +199,8 @@ test('team cash book persists movements, matches and originals exactly once and 
     await assert.rejects(write({ action: 'statementImport', source: invalid }), { code: 'invalid' })
     const yenLines = await inventory('reconciliation', actor, { accountId: yen })
     assert.equal(yenLines.total, 0, 'The valid prefix of a bad CSV is never committed')
+    assert.deepEqual(yenLines.selectedAccount, { id: yen, title: 'Yen account', archived: false })
+    await assert.rejects(inventory('reconciliation', other, { accountId: yen }), { code: 'not_found' })
     assert.deepEqual((await review({ ...source,
       original: raw('2024-02-15,J-1,"Unfinished quote,-5'),
     })).review.issues, [{ code: 'syntax' }])
@@ -206,10 +213,10 @@ test('team cash book persists movements, matches and originals exactly once and 
     const stored = await db.financeCashStatement.findUniqueOrThrow({ where: { id: statementId } })
     assert.equal(stored.original, null)
     assert.ok(stored.originalAttachmentId)
+    const bankOriginal = await readBankStatementOriginal(db, scope, statementId, receiptFiles.files)
     const statementBytes = Buffer.from(originalStatement, 'base64')
-    assert.deepEqual(await readCashOriginal(files.service, org.id, stored, stored.contentHash), statementBytes)
-    assert.equal(await files.service.usageForScope({ organizationId: org.id, teamId: actor.tenant.teamId }),
-      BigInt(original.length + statementBytes.length))
+    assert.deepEqual(Buffer.from(bankOriginal.original), statementBytes)
+    assert.equal(await receiptFiles.files.usageForScope(scope), BigInt(original.length + statementBytes.length))
     const collision = { ...source, original: raw('2024-02-15,J-1,Altered,-5') }
     assert.deepEqual((await review(collision)).review.issues, [{ code: 'referenceConflict', row: 2 }])
     const read = (filters: object, viewer = actor) => readFinanceCash(db, viewer,
@@ -226,8 +233,10 @@ test('team cash book persists movements, matches and originals exactly once and 
     const close = { action: 'statementClose', statementId, expectedRevision: 1 } as const
     await assert.rejects(write(close), { code: 'conflict' })
     const yenMatch = { action: 'match', lineId: line.id, entryId: eligible.resultId, expectedEntryId: null } as const
-    await write(yenMatch)
-    assert.equal((await read({ statementView: 'matched', statementId })).rows[0]?.matchedEntry?.description, 'Printing')
+    const matchKey = randomUUID()
+    const [matched, replay] = await Promise.all([write(yenMatch, matchKey), write(yenMatch, matchKey)])
+    assert.deepEqual(matched, replay)
+    assert.equal((await read({ statementView: 'matched', statementId })).rows[0]?.matchedEntries?.[0]?.description, 'Printing')
     await assert.rejects(write(close), { code: 'conflict' })
     const statementView = async () => (await read({ statementView: 'statements', statementId })).rows[0]?.statement
     assert.equal((await statementView())?.difference, '-1')
@@ -255,50 +264,66 @@ test('team cash book persists movements, matches and originals exactly once and 
     assert.deepEqual(history?.map(event => [event.action, event.recordedBalance, event.reason]), [
       ['reopened', '95', 'Review the payment'], ['closed', '95', null], ['corrected', '95', 'Confirmed bank balance'],
     ])
-    await write(undoMatch)
+    const undoKey = randomUUID()
+    assert.equal((await write(undoMatch, undoKey)).resultId, line.id)
     assert.equal((await read({ statementView: 'unmatched', statementId })).total, 1)
+    const reconnected = new PrismaClient()
+    try {
+      const retryActor = await admitLocalFinanceHuman(reconnected, AuthorizedActionContextSchema.parse({
+        actor: { actorType: 'user', actorId: user.id }, tenant: actor.tenant,
+        actionContext: { requestId: randomUUID() },
+      }))
+      const query = FinanceCashQuerySchema.parse({ area: 'reconciliation', lineId: line.id, lineHistoryPage: 1 })
+      const retried = await saveFinanceCash(reconnected, retryActor, undoKey, undoMatch)
+      assert.deepEqual(retried, { key: undoKey, resultId: line.id })
+      const detail = (await readFinanceCash(reconnected, retryActor, query)).rows[0]
+      const posting = { id: eligible.resultId, description: 'Printing', date: yenEntry.date, currency: 'JPY', amount: '-5' }
+      assert.equal(detail?.matched, false)
+      assert.equal(detail?.matchHistory?.total, 2)
+      assert.deepEqual(detail?.matchHistory?.rows.map(({ at: _at, ...event }) => event), [
+        { key: undoKey, actorId: user.id, previousEntries: [posting], entries: [] },
+        { key: matchKey, actorId: user.id, previousEntries: [], entries: [posting] },
+      ])
+      assert.ok(detail!.matchHistory!.rows.every(event => Number.isFinite(Date.parse(event.at))))
+      assert.deepEqual((await readFinanceCash(reconnected, other, query)).rows, [])
+    } finally { await reconnected.$disconnect() }
+    await assert.rejects(db.financeCashBankMatchEvent.updateMany({
+      where: { lineId: line.id }, data: { actorId: randomUUID() },
+    }))
+    await assert.rejects(db.financeCashBankMatchEvent.deleteMany({ where: { lineId: line.id } }))
     const secondSchedule = await write({ action: 'schedule', accountId: reserve, description: 'Reserve fees', amount: '-1',
       date: '2024-01-31', interval: 1, unit: 'month', count: 2, endsOn: null })
     await write({ action: 'postScheduled', scheduleId: secondSchedule.resultId, expectedDate: '2024-01-31' })
     await checkScheduleLifecycle(db, actor, other, reserve, secondSchedule.resultId)
-    const kwd = (await write({ ...account, name: 'High-value KWD',
-      opening: { currency: 'KWD', amount: '999999999999999999.998' } })).resultId
-    await write({ action: 'entry', accountId: kwd, date: entry.date, description: 'Minor unit', amount: '0.001',
-      supplierId: null })
-    const kwdBalance = '999999999999999999.999'
-    assert.equal((await inventory('accounts', actor, { accountId: kwd })).rows[0]?.amount, kwdBalance)
-    assert.equal((await inventory('transactions', actor, { accountId: kwd })).selectedAccount?.amount, kwdBalance)
+    await checkCashBalancePrecision(db, actor)
     await checkCashWritePolicyFence(db, actor, accountId)
     await db.teamMember.deleteMany({ where: { teamId: actor.tenant.teamId, userId: user.id } })
     await assert.rejects(inventory('receipts'), { statusCode: 404 })
   } finally {
-    // The foreign keys intentionally retain accounting history until explicit teardown.
-    const book = { organizationId: org.id }
-    const bookIds = (await db.financeCashBook.findMany({ where: book, select: { id: true } })).map(b => b.id)
-    const byBook = { bookId: { in: bookIds } }
-    try {
-      await db.financeCashStatementLine.deleteMany({ where: byBook })
-      await db.financeCashStatementEvent.deleteMany({ where: { statement: byBook } })
-      await db.financeCashStatement.deleteMany({ where: byBook })
-      await db.financeCashEntry.deleteMany({
-        where: { ...byBook, reversesId: { not: null }, transferFeeForId: { not: null } },
-      })
-      await db.financeCashEntry.deleteMany({ where: { ...byBook, reversesId: { not: null } } })
-      await db.financeCashEntry.deleteMany({ where: { ...byBook, transferFeeForId: { not: null } } })
-      await db.financeCashEntry.deleteMany({ where: byBook })
-      await db.financeCashTemplate.deleteMany({ where: byBook })
-      await db.financeCashSchedule.deleteMany({ where: byBook })
-      await db.financeCashReceiptChange.deleteMany({ where: byBook })
-      await db.financeCashReceipt.deleteMany({ where: byBook })
-      await db.financeCashSupplier.deleteMany({ where: byBook })
-      await db.financeCashAccount.deleteMany({ where: byBook })
-      await db.financeCashMutation.deleteMany({ where: byBook })
-      await db.financeCashBook.deleteMany({ where: book })
-      await db.organization.delete({ where: { id: org.id } })
-      await db.user.delete({ where: { id: user.id } })
-    } finally { await db.$disconnect(); await files.close() }
+    // Match evidence is append-only and belongs to this test's synthetic organisation.
+    await db.$disconnect()
   }
 })
+
+async function checkCashBalancePrecision(db: PrismaClient, actor: Parameters<typeof saveFinanceCash>[1]) {
+  const write = (command: FinanceCashCommand) => saveFinanceCash(db, actor, randomUUID(), command)
+  const { resultId: accountId } = await write({ action: 'account', name: 'Kuwaiti dinar account',
+    date: '2024-01-01', opening: { amount: '0.001', currency: 'KWD' } })
+  const entry = { action: 'entry', accountId, date: '2024-01-10', description: 'Deposit',
+    amount: '499999999999999999.999', receiptId: null, supplierId: null } as const
+  await write(entry)
+  await write(entry)
+  await write({ ...entry, date: '2024-01-11', amount: '-0.001', description: 'Fee' })
+
+  const read = (area: FinanceCashArea, until: string) => readFinanceCash(db, actor,
+    FinanceCashQuerySchema.parse({ area, accountId, until }))
+  assert.equal((await read('accounts', '2023-12-31')).rows[0]?.amount, '0.000')
+  assert.equal((await read('accounts', '2024-01-09')).rows[0]?.amount, '0.001')
+  assert.equal((await read('accounts', '2024-01-10')).rows[0]?.amount, '999999999999999999.999')
+  assert.equal((await read('transactions', '2024-01-11')).selectedAccount?.amount, '999999999999999999.998')
+  assert.deepEqual((await read('reports', '2024-01-11')).rows.map(row => [row.incoming, row.outgoing, row.amount]),
+    [['999999999999999999.998', '0.001', '999999999999999999.997']])
+}
 
 async function checkScheduleLifecycle(db: PrismaClient, actor: Parameters<typeof saveFinanceCash>[1],
   other: Parameters<typeof saveFinanceCash>[1], accountId: string, scheduleId: string) {

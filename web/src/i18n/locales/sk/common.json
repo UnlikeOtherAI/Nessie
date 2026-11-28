@@ -89,6 +89,9 @@
         "sharedDocuments": {
           "label": "Zdieľané dokumenty"
         },
+        "teamFinance": {
+          "label": "Financie tímu"
+        },
         "employees": {
           "label": "Digitálni zamestnanci"
         },
@@ -149,6 +152,7 @@
       "agents": "AI agenti",
       "support": "Zákaznícka podpora",
       "sharedDocuments": "Zdieľané dokumenty",
+      "teamFinance": "Financie tímu",
       "employees": "Digitálni zamestnanci",
       "industries": "Odvetvia"
     },

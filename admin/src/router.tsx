@@ -286,12 +286,7 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
           { path: ':channelId' },
         ],
       },
-      {
-        path: '/projects',
-        element: lazyElement(ProjectsIndexPage, 'list'),
-      },
-      // Dev: the coding work running on the computers the reader can reach.
-      // The column beside these two screens is the section (DevSidebarNav).
+      { path: '/projects', element: lazyElement(ProjectsIndexPage, 'list') },
       { path: '/finance', element: lazyElement(FinancePage, 'list') },
       { path: '/finance/live/clients', element: lazyElement(FinancePage, 'list') },
       { path: '/finance/live/clients/:provider/:teamId/:bindingId/:objectId/:recordId',
@@ -299,6 +294,10 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
       { path: '/finance/live/drafts', element: lazyElement(FinancePage, 'list') },
       { path: '/finance/live/cash/:cashArea', element: lazyElement(FinancePage, 'list') },
       { path: '/finance/live/cash/:cashArea/:cashRecordId', element: lazyElement(FinancePage, 'detail') },
+      { path: '/finance/live/general-ledger', element: lazyElement(FinancePage, 'list') },
+      { path: '/finance/live/general-ledger/:ledgerArea', element: lazyElement(FinancePage, 'list') },
+      { path: '/finance/live/general-ledger/accounts/new', element: lazyElement(FinancePage, 'detail') },
+      { path: '/finance/live/general-ledger/journals/:journalId', element: lazyElement(FinancePage, 'detail') },
       { path: '/finance/live/drafts/:draftId', element: lazyElement(FinancePage, 'detail') },
       { path: '/finance/live', element: lazyElement(FinancePage, 'list') },
       { path: '/finance/live/issuer', element: lazyElement(FinancePage, 'detail') },
@@ -314,6 +313,7 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
       { path: '/finance/live/settlements/:settlementId', element: lazyElement(FinancePage, 'detail') },
       { path: '/finance/live/*', element: lazyElement(FinancePage, 'detail') },
       { path: '/finance/:screen', element: lazyElement(FinancePage, 'detail') },
+      // DevSidebarNav lists coding work on the computers the reader can reach.
       { path: '/dev/computers/:executorId', element: lazyElement(DevComputerPage, 'detail') },
       { path: '/dev/failing-ci', element: lazyElement(DevCiPage, 'detail') },
       { path: '/dev/dashboard', element: lazyElement(DevDashboardPage, 'detail') },
@@ -330,10 +330,7 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
       { path: '/projects/:projectId/docs/tables/import', element: lazyElement(TablesImportPage, 'detail') },
       { path: '/projects/:projectId/docs/tables/:tableId', element: lazyElement(TablePage, 'detail') },
       { path: '/projects/:projectId/docs/tables/:tableId/rows/:rowId', element: lazyElement(TableRowPage, 'detail') },
-      {
-        path: '/projects/directory',
-        element: lazyElement(ProjectDirectoryPage, 'list'),
-      },
+      { path: '/projects/directory', element: lazyElement(ProjectDirectoryPage, 'list') },
       {
         path: '/projects/:projectId',
         element: lazyElement(ProjectView, 'board'),

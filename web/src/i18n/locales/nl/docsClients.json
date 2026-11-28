@@ -3,9 +3,11 @@
     "title": "Werken met de financiën van het team",
     "text": [
       "Selecteer je team en open <strong>Financiën</strong> in de hoofdnavigatie. Elk team heeft eigen gegevens. Je toegang binnen dat team bepaalt wat je kunt zien en wijzigen.",
-      "De <strong>Demo met voorbeeldgegevens</strong> is een rondleiding van 547 schermen met fictieve gegevens. In het kasboek van het team leg je geld vast dat al is verplaatst. Ook een overboeking legt alleen de beweging in je administratie vast."
+      "De <strong>Demo met voorbeeldgegevens</strong> is een rondleiding van 547 schermen met fictieve gegevens. In het kasboek van het team leg je geld vast dat al is verplaatst. Ook een overboeking legt alleen de beweging in je administratie vast.",
+      "Als een gekoppeld programma vraagt om het eigendom van de boekhouding in Xero te wijzigen, open dan <strong>Apps</strong> › <strong>Xero</strong> › <strong>Overzicht</strong>. Selecteer de teamverbinding en controleer de Xero-organisatie. Bevestig of weiger vervolgens het verzoek. Nessie Financiën werkt ook zonder Xero."
     ],
     "items": [
+      "<financeClientBalance>Controleer het saldo van een klant</financeClientBalance>",
       "<financeAccounts>Rekeningen controleren en transacties corrigeren</financeAccounts>",
       "<financeCategories>Transacties categoriseren en labelen</financeCategories>",
       "<financeReceipts>Een uitgavenbon opslaan en boeken</financeReceipts>",
@@ -25,25 +27,32 @@
     "steps": [
       "Open <strong>Financiën</strong> › <strong>Rekeningen</strong> en kies <strong>Rekening toevoegen</strong>. Vul de naam, valuta, openingsdatum en het beginsaldo in. Gebruik voor nieuwe boekingen een actieve rekening.",
       "Open een rekening om de transacties te bekijken. Stel <strong>Tot en met</strong> in om het saldo op die boekingsdatum te zien. Kies <strong>Rekening beheren</strong> om de rekening te hernoemen, te archiveren of weer te activeren. Beëindig de resterende schema's voordat je archiveert. De rekening behoudt haar geschiedenis en saldo.",
-      "Open vanuit de rekening of via <strong>Transacties</strong> de boeking die je wilt corrigeren. Verwijder eerst een eventuele koppeling met een bankafschrift en controleer bij een overboeking beide rekeningen. Kies <strong>Transactie storneren</strong> of <strong>Overboeking storneren</strong> en vul de datum en reden in. Bij het storneren van een overboeking worden beide boekingen gecompenseerd. Komt de transactie uit een bon, open dan de bon om die te corrigeren."
+      "Open vanuit de rekening of via <strong>Transacties</strong> de boeking die je wilt corrigeren. Verwijder eerst een eventuele koppeling met een bankafschrift en controleer bij een overboeking beide rekeningen. Kies <strong>Transactie storneren</strong> of <strong>Overboeking storneren</strong> en vul de datum en reden in. Bij het storneren van een overboeking worden beide boekingen gecompenseerd. Komt de transactie uit een bon, open dan de bon om die te corrigeren.",
+      "Beoordeel aanvragen van gekoppelde programma’s onder <strong>Kasboekgoedkeuringen</strong>.",
+      "Open <strong>Financiën</strong> › <strong>Transacties</strong> › <strong>Financiële bewerking opzoeken</strong> en voer de oorspronkelijke bewerkingssleutel in. Je hebt in het geselecteerde team toestemming nodig voor herstel van bewerkingen en inzage in het bijbehorende record."
     ]
   },
   "financeCategories": {
     "title": "Transacties categoriseren en labelen",
     "steps": [
       "Open <strong>Financiën</strong> › <strong>Voorkeuren</strong> om een categorie of label toe te voegen, te hernoemen, te archiveren of te herstellen. Gearchiveerde items blijven gekoppeld aan bestaande transacties en zijn niet beschikbaar voor nieuwe toewijzingen. Open een categorie of label om de bijbehorende transacties te zien.",
-      "Open in <strong>Transacties</strong> een regel om categorieën en labels toe te wijzen. Om deze over categorieën te verdelen, voer je bedragen in die samen het oorspronkelijke bedrag met teken optellen (positief voor ontvangsten, negatief voor uitgaven) in de valuta van de transactie. De regel bewaart een geschiedenis van deze wijzigingen."
+      "Open in <strong>Transacties</strong> een regel om categorieën en labels toe te wijzen. Om deze over categorieën te verdelen, voer je bedragen in die samen het oorspronkelijke bedrag met teken optellen (positief voor ontvangsten, negatief voor uitgaven) in de valuta van de transactie. De regel bewaart een geschiedenis van deze wijzigingen.",
+      "De geschiedenis van categorieën en tags toont de gebruikers-ID bij elke nieuwe wijziging."
     ]
   },
   "financeReceipts": {
     "title": "Een uitgavenbon opslaan en boeken",
     "steps": [
-      "Open <strong>Financiën</strong> › <strong>Bonnen</strong>. Voeg indien nodig de leverancier toe, kies daarna <strong>Bon toevoegen</strong> en voeg het origineel als PDF, JPEG of PNG toe, tot 5 MiB. Vul het bedrag en de valuta in zoals die op de bon staan.",
+      "Open <strong>Financiën</strong> › <strong>Bonnen</strong>. Voeg indien nodig de leverancier toe, kies daarna <strong>Bon toevoegen</strong> en voeg het origineel als PDF, JPEG of PNG toe, tot 5 MiB. Vul het bedrag en de valuta in zoals die op de bon staan. Je kunt ook een suggestie vragen wanneer je de bon toevoegt.",
       "Open de opgeslagen bon en kies <strong>Uitgave boeken</strong>. Selecteer een actieve rekening in de valuta van de bon en vul de werkelijke betaaldatum in. Je kunt het origineel downloaden via de bon.",
-      "Om een geboekte bon te corrigeren, verwijder je eerst de koppeling met een bankafschriftregel bij de transactie. Open de bon, kies <strong>Bon ongeldig maken</strong> en geef een reden en correctiedatum op. Het origineel en de correctie blijven staan in de <strong>Bongeschiedenis</strong>."
+      "Om een geboekte bon te corrigeren, verwijder je eerst de koppeling met een bankafschriftregel bij de transactie. Open de bon, kies <strong>Bon ongeldig maken</strong> en geef een reden en correctiedatum op. Het origineel en de correctie blijven staan in de <strong>Bongeschiedenis</strong>.",
+      "Beoordeel aanvragen van gekoppelde programma’s onder <strong>Kasboekgoedkeuringen</strong>."
     ],
     "after": [
-      "Om een niet-geboekte bon uit te splitsen, open je <strong>Regels</strong> en kies je <strong>Bonregel toevoegen</strong> of <strong>Regels bewerken</strong>. Controleer of de regels optellen tot het bedrag van de opgeslagen bon voordat je de bon boekt of koppelt. Als hetzelfde bestand al is bewaard, kies je <strong>Bewaarde bon openen</strong> om het origineel te openen en de gegevens te controleren."
+      "Een beheerder kan afzonderlijke rechten geven voor het toevoegen en bewerken van bonnen, het boeken van uitgaven en het ongeldig maken van bonnen. Wanneer Financiën aanbiedt een duplicaat opnieuw te openen, wordt de bon geopend die je zelf hebt geüpload.",
+      "Om een niet-geboekte bon uit te splitsen, open je <strong>Regels</strong> en kies je <strong>Bonregel toevoegen</strong> of <strong>Regels bewerken</strong>. Controleer of de regels optellen tot het bedrag van de opgeslagen bon voordat je de bon boekt of koppelt. Als hetzelfde bestand al is bewaard, kies je <strong>Bewaarde bon openen</strong> om het origineel te openen en de gegevens te controleren.",
+      "Selecteer het oorspronkelijke bestand om het te bekijken of te downloaden. Als de afgedrukte eenheidsprijs btw bevat, kies je voor inclusief btw en voer je de afgedrukte prijs in.",
+      "Kies <strong>Categorie voorstellen</strong> om het model van je team om een uitgavencategorie te vragen. Vergelijk het voorstel met het origineel en accepteer het of kies een andere categorie. De categorie wordt op de uitgave toegepast wanneer u die boekt of koppelt. Voeg eerst uitgavencategorieën toe via <strong>Financiën</strong> › <strong>Voorkeuren</strong>. Kan het bestand niet worden gelezen of is er geen AI-model beschikbaar, kies dan zelf de categorie."
     ]
   },
   "financeReceiptMatching": {
@@ -57,18 +66,27 @@
   "financeSupplierBills": {
     "title": "Leverancierfacturen en betalingen bijhouden",
     "steps": [
+      "Gebruik een unieke referentie voor elke leverancier met dezelfde naam.",
       "Open <strong>Financiën</strong> › <strong>Leveranciers</strong>, kies de leverancier en gebruik <strong>Factuur opslaan</strong>. Vul de factuurgegevens in en sla op. Om het origineel bij de factuur te bewaren, kies je een niet-geboekte <strong>Bron-bon</strong> met hetzelfde bedrag en dezelfde valuta. Die moet dezelfde leverancier vermelden of de leverancier leeg laten. Open de bron-bon om het origineel te downloaden.",
       "Open de opgeslagen factuur in <strong>Leverancierfacturen</strong>. Om het bedrag dat je verschuldigd bent te verlagen, kies je <strong>Leveranciers-creditering registreren</strong> en vul je een creditering in tot het openstaande bedrag. Voor geld dat je al hebt betaald, kies je <strong>Reeds gedane betaling registreren</strong> en selecteer je een actieve rekening in de valuta van de factuur. Je kunt ook een gedeeltelijke betaling registreren. Bij opslaan wordt een uitgaande kasboeking toegevoegd.",
-      "Om een betalingsregistratie te corrigeren, verwijder je eerst de eventuele bankkoppeling van de kasboeking. Kies in de leverancierfactuur <strong>Betalingsregistratie tegenboeken</strong>, geef een reden op en gebruik een datum in een open periode. De betaling en de correctie blijven zichtbaar in de factuurgeschiedenis."
+      "Om een betalingsregistratie te corrigeren, verwijder je eerst de eventuele bankkoppeling van de kasboeking. Kies in de leverancierfactuur <strong>Betalingsregistratie tegenboeken</strong>, geef een reden op en gebruik een datum in een open periode. De betaling en de correctie blijven zichtbaar in de factuurgeschiedenis.",
+      "Corrigeer een leverancierscredit door <strong>deze in de factuurgeschiedenis terug te draaien</strong>. Draai de bijbehorende betalingen en crediteringen terug voordat je <strong>de factuur annuleert</strong>. De factuur, het originele bewijsstuk en de geschiedenis blijven bewaard.",
+      "Wanneer een gekoppeld programma een wijziging voorstelt, open je de leverancier of factuur. Controleer de bedragen en eventuele geldbewegingen en keur het voorstel goed of wijs het af.",
+      "Koppel een geboekte afschrijving aan de factuur. Bij het ontkoppelen blijft de oorspronkelijke boeking behouden."
     ]
   },
   "financeBank": {
     "title": "Een bankafschrift afstemmen",
     "steps": [
-      "Open <strong>Financiën</strong> › <strong>Bankafstemming</strong> › <strong>Afschrift importeren</strong>. Kies de rekening, vul de einddatum van het afschrift en het slotsaldo van de bank in, en voeg het originele UTF-8-CSV-bestand toe.",
+      "Open <strong>Financiën</strong> › <strong>Bankafstemming</strong> › <strong>Afschrift importeren</strong>. Kies de rekening, vul de einddatum van het afschrift en het slotsaldo van de bank in, en voeg het originele UTF-8-CSV-bestand toe. Je kunt de rekening ook openen onder <strong>Rekeningen</strong> en vervolgens <strong>Bankafstemming</strong> kiezen. Dezelfde rekening blijft geselecteerd tijdens het importeren en wanneer je teruggaat.",
       "Gebruik de kolommen <code>reference,date,description,amount</code>, datums in <code>YYYY-MM-DD</code> en bedragen met een decimaalpunt. Gebruik positieve bedragen voor inkomend geld en negatieve bedragen voor uitgaand geld.",
+      "Upload voor een periode zonder bankmutaties een CSV-bestand met alleen de bovenstaande kolomkoppen. Voer een einddatum in de open periode in waarvoor nog geen afschrift voor deze rekening is opgeslagen. Gebruik het eindsaldo van het vorige afschrift of het beginsaldo van de rekening als dit het eerste afschrift is. Kies <strong>Import controleren</strong> en daarna <strong>Afschrift importeren</strong>.",
       "Kies <strong>Import controleren</strong> en controleer ongeldige, dubbele of conflicterende regels. Corrigeer fouten in het CSV-bestand en probeer de import opnieuw. Open een niet-gekoppelde regel en kies <strong>Transactie koppelen</strong> voor een boeking op dezelfde rekening met hetzelfde bedrag en hetzelfde plus- of minteken.",
-      "Kies <strong>Afschrift afsluiten</strong> zodra alle regels en transacties tot en met de einddatum zijn gekoppeld en de saldi overeenkomen. Om te corrigeren, gebruik je <strong>Afschrift heropenen</strong> bij het laatst afgesloten afschrift en vul je een reden in. Je kunt de geschiedenis bekijken en het bewaarde origineel downloaden."
+      "Als één bankregel meerdere boekingen omvat, zoals een overboeking en de bijbehorende kosten, kies je op die regel <strong>Transacties combineren</strong>. Selecteer twee of meer geschikte boekingen op dezelfde rekening en in dezelfde valuta waarvan de bedragen met hun plus- of minteken precies optellen tot het bedrag op de regel. Kies <strong>Geselecteerde transacties koppelen</strong> en bevestig.",
+      "Open het verzoek van het programma via de link naar de betreffende afschriftregel. Vergelijk <strong>Voor</strong> en <strong>Na</strong> en controleer de datums en bedragen van de betrokken boekingen. Kies in het verzoek <strong>Geselecteerde transacties koppelen</strong> om het te bevestigen.",
+      "Kies <strong>Afschrift afsluiten</strong> zodra alle regels en transacties tot en met de einddatum zijn gekoppeld en de saldi overeenkomen. Om te corrigeren, gebruik je <strong>Afschrift heropenen</strong> bij het laatst afgesloten afschrift en vul je een reden in. Je kunt de geschiedenis bekijken en het bewaarde origineel downloaden.",
+      "Open een afschriftregel en bekijk in de koppelgeschiedenis de transacties vóór en na de wijziging, de gebruikers-ID en het tijdstip van de wijziging.",
+      "Open de link naar het voorstel van het gekoppelde programma. Controleer de afschriftregels of saldi en keur de wijziging daarna goed of wijs die af."
     ]
   },
   "financeTemplates": {
@@ -87,10 +105,12 @@
     "steps": [
       "Open <strong>Financiën</strong> › <strong>Geplande boekingen</strong> › <strong>Nieuw schema</strong>. Kies een actieve rekening en vul een positief bedrag in voor inkomend geld of een negatief bedrag voor uitgaand geld.",
       "Stel de frequentie en de eerste datum in. Je kunt het schema op een datum laten eindigen of na een aantal herhalingen. Controleer <strong>Volgende voorkomens</strong> voordat je opslaat.",
-      "Wanneer een boeking verschuldigd is, kies <strong>Boeking vastleggen</strong> en bevestig het werkelijke bedrag en de omschrijving om te boeken, of kies <strong>Boeking overslaan</strong>. Gebruik de schemabediening om toekomstige boekingen te wijzigen, het schema te pauzeren, te hervatten of te annuleren. Bij het hervatten kies je of gemiste data gecontroleerd of overgeslagen worden."
+      "Wanneer een boeking verschuldigd is, kies <strong>Boeking vastleggen</strong> en bevestig het werkelijke bedrag en de omschrijving om te boeken, of kies <strong>Boeking overslaan</strong>. Gebruik de schemabediening om toekomstige boekingen te wijzigen, het schema te pauzeren, te hervatten of te annuleren. Bij het hervatten kies je of gemiste data gecontroleerd of overgeslagen worden.",
+      "Een gekoppelde app kan je vragen een vervallen boeking vast te leggen. Open de planning vanuit het verzoek en controleer de datum, rekeningen en bedragen voordat je beslist. Via het voltooide verzoek open je de geboekte transactie."
     ]
   },
   "financeCashReports": {
+    "text": ["Nieuwe exports bevatten de begin- en eindsaldi van de periode. Tegenboekingen gebruiken de wisselkoers van de datum van de oorspronkelijke boeking. De afsluitgrens voor vorderingen volgt de tijdzone van het rapport."],
     "title": "Kasrapporten bekijken en een export voor de accountant vastleggen",
     "steps": [
       "Zoek in <strong>Financiën</strong> naar <strong>Kassaldi</strong> en kies <strong>Rapporten</strong>. Stel <strong>Van</strong> en <strong>Tot</strong> in, kies eventueel een rapportagevaluta en selecteer <strong>Periode toepassen</strong>.",
@@ -101,6 +121,12 @@
     "after": [
       "De export bevat details van bankafschriften die in de geselecteerde periode eindigen, met links naar de originelen. Indien beschikbaar bevat de export ook debiteuren en leveranciersfacturen tot en met de einddatum. In de export staat welke onderdelen niet konden worden opgenomen. Om een opgeslagen export met debiteuren te downloaden, heb je toegang nodig tot die gegevens.",
       "Heeft je team vorderingen op klanten vastgelegd, dan kun je een export vastzetten voordat je een kasrekening toevoegt. Je hebt rechten nodig om kasboekingen te bekijken en aan te maken en om de vorderingen van het team in te zien."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Boekhoudkundige overzichten",
+    "text": [
+      "Open Financiën → Rapporten → Boekhoudkundige overzichten en kies een periode. Open een rekening om de boekingen achter het saldo te bekijken. De rapporten en downloads bevatten geboekte posten tot en met het getoonde volgnummer."
     ]
   },
   "financeReporting": {
@@ -118,10 +144,20 @@
       "Open het opgeslagen concept en kies <strong>Opgeslagen factuur controleren</strong>. Controleer de gegevens en kies <strong>Genummerd document voorbereiden</strong>. Gebruik <strong>Genummerde voorbereiding openen</strong> of zoek die onder <strong>Voorbereide documenten</strong>, en kies daarna <strong>Vaste PDF downloaden</strong>.",
       "Kies bij de voorbereiding <strong>Origineel bewijs koppelen</strong> en selecteer het originele JSON-bestand uit een teamticket dat je kunt lezen. Controleer of het vastlegt wanneer de ontvanger de exacte PDF heeft ontvangen of er toegang toe had. Controleer de gegevens en kies <strong>Dit bewijs vastleggen</strong>.",
       "Voor Tsjechische documenten die verklaringen vereisen, kan elke verantwoordelijke persoon <strong>Mijn verklaring downloaden</strong> gebruiken. Daarna koppelt het eigen originele JSON-bestand aan een teamticket en legt de eigen acceptatie vast. De twee rollen dekken de verantwoordelijkheid voor de transactie en die voor de boeking in de administratie.",
-      "Wanneer het vereiste bewijs is vastgelegd, kies <strong>Uitgifte afronden</strong> en <strong>Uitgifte bevestigen</strong>. Gebruik <strong>Uitgegeven document openen</strong> om het resultaat te controleren. De genummerde voorbereiding geldt als uitgegeven zodra je bevestigt en Nessie de uitgifte vastlegt."
+      "Wanneer het vereiste bewijs is vastgelegd, kies <strong>Uitgifte afronden</strong> en <strong>Uitgifte bevestigen</strong>. Gebruik <strong>Uitgegeven document openen</strong> om het resultaat te controleren. De genummerde voorbereiding geldt als uitgegeven zodra je bevestigt en Nessie de uitgifte vastlegt.",
+      "Open in Financiën de uitgegeven creditnota. Wijs het beschikbare tegoed toe aan een factuur of registreer een terugbetaling die al is gedaan."
     ],
     "after": [
       "Om het vaste PDF-bestand uit de genummerde voorbereiding per e-mail te versturen, kies je <strong>PDF per e-mail versturen</strong> op de uitgiftedatum van het document (UTC). Selecteer een met het team gedeelde Mail-postbus en controleer de opgeslagen ontvanger, het PDF-bestand en het bericht. Kies <strong>E-mail controleren</strong> en daarna <strong>E-mail verzenden</strong>. Als het resultaat onduidelijk is, kies je <strong>Verzendstatus controleren</strong>. Acceptatie door de mailserver legt het bewijs van verzending vast. Keer terug naar de voorbereiding om de uitgifte te bevestigen."
+    ]
+  },
+  "financeClientBalance": {
+    "title": "Controleer het saldo van een klant",
+    "text": [
+      "Open <strong>Klanten</strong>, selecteer de klant en open <strong>Financiën</strong>.",
+      "Het <strong>Factuursaldo</strong> toont wat er nog openstaat op uitgereikte facturen. Het <strong>Nettosaldo</strong> trekt de beschikbare, nog niet toegewezen bedragen van geregistreerde ontvangsten en creditnota’s voor dezelfde debiteur af. Elke valuta wordt apart weergegeven. Een negatief nettosaldo is een tegoed voor de klant. Als de benodigde gegevens ontbreken, is het nettosaldo niet beschikbaar.",
+      "Met een openstaande factuur van 120 GBP en een geregistreerde, nog niet toegewezen ontvangst van 50 GBP voor dezelfde debiteur is het factuursaldo 120 GBP en het nettosaldo 70 GBP.",
+      "Bekijk achterstallige bedragen onder <strong>Contractuele vervaldata</strong>. Als de geregistreerde bedragen maar één verdeling toelaten tussen het betwiste en het onbetwiste deel, verschijnt het onbetwiste bedrag na de vervaldatum als achterstallig. Als er meerdere verdelingen mogelijk zijn, blijft de verdeling van het resterende saldo onbepaald."
     ]
   },
   "financePayments": {
@@ -130,6 +166,7 @@
       "Kies in <strong>Financiën</strong> › <strong>Geregistreerde ontvangsten en terugbetalingen</strong> de optie <strong>Ontvangen geld registreren</strong> voor geld dat al is ontvangen. Voer de oorspronkelijke debiteur, het bedrag, de valuta en de datum in, en geef het oorspronkelijke afschrift of ontvangstbewijs aan. Controleer de registratie en bevestig deze.",
       "Open het ontvangstbewijs en kies <strong>Toewijzen aan een factuur</strong>. Selecteer de uitgereikte factuur en het bedrag. Om een toewijzing te corrigeren, kies je <strong>Volledige toewijzing terugboeken</strong> en maak daarna indien nodig een nieuwe toewijzing. Gebruik <strong>Waargenomen terugbetaling registreren</strong> voor eerder teruggegeven geld uit het niet-toegewezen bedrag.",
       "Open een uitgereikte factuur onder <strong>Facturen</strong>. Kies <strong>Betwisting registreren</strong> en geef het bedrag, de datum, de reden en de bron op. Wanneer de betwisting is afgerond, kies je <strong>Betwisting afhandelen</strong> en registreer je de datum, reden en bron van de afhandeling.",
+      "Bekijk onder <strong>Financiën</strong> › <strong>Geregistreerde ontvangsten en terugbetalingen</strong> openstaande verzoeken om ontvangen geld te registreren, een betaling of credit aan een factuur toe te wijzen, een toewijzing volledig terug te draaien of een al uitgevoerde terugbetaling te registreren. Controleer de debiteur, het bedrag en de datum en bevestig of weiger het verzoek. Vraag om een nieuwe beoordeling als de boekingen zijn gewijzigd.",
       "Het <strong>Contractueel betalingsschema</strong> in <strong>Financiën</strong> gebruikt geregistreerde vervaldatums, toewijzingen en betwistingen om weer te geven wat verschuldigd is. Het toont de overeengekomen data en bedragen."
     ]
   },
@@ -363,6 +400,13 @@
     ],
     "after": [
       "Mensen met toegang om activiteit te lezen kunnen die openen zonder de bediening om agents te beheren. De activiteitgeschiedenis heeft geen berichtenvak."
+    ]
+  },
+  "financeGeneralLedger": {
+    "title": "Grootboek",
+    "text": [
+      "Open <strong>Finance › General ledger</strong> en kies de valuta en begindatum. Voeg rekeningen toe en boek de beginsaldi op die datum. Controleer opgeslagen records en wisselkoersen voordat je boekt, draai boekingen zo nodig terug en sluit de gecontroleerde periode af.",
+      "Beoordeel programmavoorstellen in het grootboek. Controleer vóór afsluiting welke brondocumenten nog niet zijn geboekt en verwerk latere correcties in een open periode."
     ]
   }
 }

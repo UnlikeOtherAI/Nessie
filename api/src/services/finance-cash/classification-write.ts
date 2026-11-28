@@ -5,6 +5,7 @@ import { FINANCE_CASH_LABEL_LIMIT, FinanceCashClassificationSnapshotSchema, fina
   type FinanceCashClassificationCommand, type FinanceCashLabelCommand } from '@nessie/schemas/finance-cash-classification'
 import { prepareFinanceNativeAccess } from '../finance-native-access.js'
 import { cashAmount, cashCurrency, FinanceCashError } from './values.js'
+import { recordCashMutation } from './mutation-record.js'
 
 type Db = Prisma.TransactionClient
 type Change = { label: FinanceCashLabelCommand } | { entryId: string; classification: FinanceCashClassificationCommand }
@@ -36,7 +37,7 @@ async function saveLabel(tx: Db, bookId: string, command: FinanceCashLabelComman
 }
 
 export async function saveClassification(
-  tx: Db, bookId: string, entryId: string, command: FinanceCashClassificationCommand,
+  tx: Db, bookId: string, entryId: string, command: FinanceCashClassificationCommand, actorId: string,
 ) {
   const entry = await tx.financeCashEntry.findUnique({ where: { bookId_id: { bookId, id: entryId } },
     select: { amount: true, transferKey: true, account: { select: { currency: true } },
@@ -79,13 +80,16 @@ export async function saveClassification(
     categoryIds: splits.map(part => part.categoryId), tagIds: tags.map(tag => tag.id) }
   await tx.financeCashClassification.upsert({ where: { bookId_entryId: { bookId, entryId } },
     create: { bookId, entryId, ...next }, update: next })
-  await tx.financeCashClassificationRevision.create({ data: { bookId, entryId, revision: next.revision, snapshot } })
+  await tx.financeCashClassificationRevision.create({
+    data: { bookId, entryId, revision: next.revision, snapshot, actorId },
+  })
   return entryId
 }
 
 export async function saveCashClassificationChange(db: PrismaClient, actor: AuthorizedActionContext,
   key: string, change: Change) {
-  const access = await prepareFinanceNativeAccess(db, actor, { resourceType: 'finance_cash', action: 'create' })
+  const access = await prepareFinanceNativeAccess(db, actor, { resourceType: 'finance_cash', action: 'create' },
+    undefined, { pairedPreparation: true })
   const { organizationId, teamId, sponsorUserId: actorId } = access
   const identity = { organizationId, teamId }
   const inputHash = createHash('sha256').update('cash-classification:').update(JSON.stringify(change)).digest('hex')
@@ -103,8 +107,10 @@ export async function saveCashClassificationChange(db: PrismaClient, actor: Auth
       const existing = await tx.financeCashMutation.findUnique({ where: { bookId_key: { bookId, key } } })
       if (existing && (existing.actorId !== actorId || existing.inputHash !== inputHash)) throw new FinanceCashError('conflict')
       const resultId = existing?.resultId ?? ('label' in change ? await saveLabel(tx, bookId, change.label)
-        : await saveClassification(tx, bookId, change.entryId, change.classification))
-      if (!existing) await tx.financeCashMutation.create({ data: { bookId, key, actorId, inputHash, resultId } })
+        : await saveClassification(tx, bookId, change.entryId, change.classification, actorId))
+      if (!existing) await recordCashMutation(tx, { bookId, key, actorId, inputHash, resultId },
+        'label' in change ? 'label.' + change.label.action : 'classification.save',
+        { kind: 'label' in change ? 'label' : 'entry', id: resultId })
       await access.consume(tx)
       return { key, resultId }
     }, { timeout: 30000 })

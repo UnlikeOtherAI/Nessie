@@ -271,6 +271,11 @@
       "navLabel": "Tacaíocht custaiméirí",
       "title": "Tacaíocht custaiméirí a fhreagraíonn as an méid a bhfuil ar eolas agat",
       "summary": "Gach cainéal custaiméara in aon bhosca isteach amháin. Freagraíonn gníomhaire as na doiciméid a roghnaigh tú, i dteanga an chustaiméara, agus tugann sé an comhrá do dhuine nuair nach bhfuil sé cinnte."
+    },
+    "teamFinance": {
+      "navLabel": "Airgeadas na foirne",
+      "title": "Coinnigh leabhair na foirne le hAirgeadas Nessie",
+      "summary": "Féach cad atá fós dlite ag custaiméir, faigh an admháil taobh thiar de chaiteachas, agus cuir na leabhair i gcomhréir le ráiteas bainc."
     }
   }
 }

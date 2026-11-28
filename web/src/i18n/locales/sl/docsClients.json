@@ -3,9 +3,11 @@
     "title": "Delo s financami ekipe",
     "text": [
       "Izberite ekipo in v glavni navigaciji odprite <strong>Finance</strong>. Vsaka ekipa ima svoje zapise. Vaš dostop v ekipi določa, kaj lahko vidite in spreminjate.",
-      "<strong>Demo s primeri zapisov</strong> je vodič z 547 zasloni in izmišljenimi podatki. V blagajniški knjigi ekipe beležite denar, ki se je že premaknil. Tudi vnos prenosa le beleži premik v vaših knjigah."
+      "<strong>Demo s primeri zapisov</strong> je vodič z 547 zasloni in izmišljenimi podatki. V blagajniški knjigi ekipe beležite denar, ki se je že premaknil. Tudi vnos prenosa le beleži premik v vaših knjigah.",
+      "Če povezani program zahteva spremembo lastništva poslovnih knjig v Xero, odprite <strong>Aplikacije</strong> › <strong>Xero</strong> › <strong>Pregled</strong>. Izberite povezavo ekipe, preverite organizacijo v Xero in zahtevo potrdite ali zavrnite. Finance v Nessie delujejo tudi brez Xero."
     ],
     "items": [
+      "<financeClientBalance>Preverite stanje stranke</financeClientBalance>",
       "<financeAccounts>Pregled računov in popravljanje transakcij</financeAccounts>",
       "<financeCategories>Razvrstite in označite transakcije</financeCategories>",
       "<financeReceipts>Vložitev in knjiženje potrdila o stroških</financeReceipts>",
@@ -25,25 +27,32 @@
     "steps": [
       "Odprite <strong>Finance</strong> › <strong>Računi</strong> in izberite <strong>Dodaj račun</strong>. Vnesite ime, valuto, datum začetka in začetno stanje. Za nove vnose uporabite aktiven račun.",
       "Odprite račun in si oglejte njegove transakcije. Nastavite <strong>Do</strong>, da vidite stanje na ta datum knjiženja. Izberite <strong>Upravljanje računa</strong>, da račun preimenujete, arhivirate ali ponovno aktivirate. Pred arhiviranjem zaključite preostale načrtovane vnose. Račun ohrani zgodovino in stanje.",
-      "Na računu ali v <strong>Transakcije</strong> odprite vnos, ki ga želite popraviti. Najprej odstranite morebitno ujemanje z bančnim izpiskom in pri prenosu preverite oba računa. Izberite <strong>Protiknjiži transakcijo</strong> ali <strong>Protiknjiži prenos</strong> ter vnesite datum in razlog. Protiknjižba prenosa izniči oba vnosa. Če transakcija izvira iz potrdila, ga za popravek odprite."
+      "Na računu ali v <strong>Transakcije</strong> odprite vnos, ki ga želite popraviti. Najprej odstranite morebitno ujemanje z bančnim izpiskom in pri prenosu preverite oba računa. Izberite <strong>Protiknjiži transakcijo</strong> ali <strong>Protiknjiži prenos</strong> ter vnesite datum in razlog. Protiknjižba prenosa izniči oba vnosa. Če transakcija izvira iz potrdila, ga za popravek odprite.",
+      "Zahteve povezanih programov preglejte v razdelku <strong>Odobritve blagajniške knjige</strong>.",
+      "Za preverjanje shranjene operacije odprite <strong>Finance</strong> › <strong>Transakcije</strong> › <strong>Poišči finančno operacijo</strong> in vnesite prvotni ključ. Potrebujete dovoljenje izbrane ekipe za obnovitev operacij in dovoljenje za ogled povezanega zapisa."
     ]
   },
   "financeCategories": {
     "title": "Razvrstite in označite transakcije",
     "steps": [
       "Odprite <strong>Finance</strong> › <strong>Nastavitve</strong>, da dodate, preimenujete, arhivirate ali obnovite kategorijo ali oznako. Arhivirani elementi ostanejo pri obstoječih transakcijah, pri novih dodelitvah pa niso na voljo. Odprite kategorijo ali oznako, da si ogledate ustrezne transakcije.",
-      "V <strong>Transakcije</strong> odprite postavko, da ji dodelite kategorije in oznake. Če jo želite razdeliti med kategorije, vnesite zneske, katerih vsota je enaka izvornemu predznačenemu znesku v valuti transakcije. Postavka hrani zgodovino teh sprememb."
+      "V <strong>Transakcije</strong> odprite postavko, da ji dodelite kategorije in oznake. Če jo želite razdeliti med kategorije, vnesite zneske, katerih vsota je enaka izvornemu predznačenemu znesku v valuti transakcije. Postavka hrani zgodovino teh sprememb.",
+      "V zgodovini kategorij in oznak je pri vsaki novi spremembi prikazan ID uporabnika."
     ]
   },
   "financeReceipts": {
     "title": "Vložitev in knjiženje potrdila o stroških",
     "steps": [
-      "Odprite <strong>Finance</strong> › <strong>Potrdila</strong>. Po potrebi dodajte dobavitelja, nato izberite <strong>Dodaj potrdilo</strong> in priložite izvirnik v formatu PDF, JPEG ali PNG, do 5 MiB. Vnesite znesek in valuto, navedeni na potrdilu.",
+      "Odprite <strong>Finance</strong> › <strong>Potrdila</strong>. Po potrebi dodajte dobavitelja, nato izberite <strong>Dodaj potrdilo</strong> in priložite izvirnik v formatu PDF, JPEG ali PNG, do 5 MiB. Vnesite znesek in valuto, navedeni na potrdilu. Predlog lahko zahtevate tudi ob dodajanju računa.",
       "Odprite shranjeno potrdilo in izberite <strong>Knjiži strošek</strong>. Izberite aktiven račun v valuti potrdila in vnesite dejanski datum plačila. Izvirnik lahko prenesete iz potrdila.",
-      "Za popravek knjiženega potrdila najprej odstranite morebitno ujemanje z bančnim izpiskom pri njegovi transakciji. Odprite potrdilo, izberite <strong>Razveljavi potrdilo</strong> ter navedite razlog in datum popravka. Izvirnik in popravek ostaneta v razdelku <strong>Zgodovina potrdil</strong>."
+      "Za popravek knjiženega potrdila najprej odstranite morebitno ujemanje z bančnim izpiskom pri njegovi transakciji. Odprite potrdilo, izberite <strong>Razveljavi potrdilo</strong> ter navedite razlog in datum popravka. Izvirnik in popravek ostaneta v razdelku <strong>Zgodovina potrdil</strong>.",
+      "Zahteve povezanih programov preglejte v razdelku <strong>Odobritve blagajniške knjige</strong>."
     ],
     "after": [
-      "Če želite razčleniti potrdilo, ki še ni knjiženo, odprite <strong>Postavke</strong> in izberite <strong>Dodaj postavko potrdila</strong> ali <strong>Uredi postavke</strong>. Preverite, ali se postavke seštejejo v znesek shranjenega potrdila, preden ga evidentirate ali povežete. Če je bila ista datoteka že shranjena, izberite <strong>Odpri shranjeno potrdilo</strong>, da odprete izvirnik in preverite njegove podatke."
+      "Skrbnik lahko ločeno dodeli dovoljenja za dodajanje in urejanje potrdil, knjiženje stroškov in razveljavitev potrdil. Če Finance ponudijo ponovno odpiranje dvojnika, odprejo potrdilo, ki ste ga naložili vi.",
+      "Če želite razčleniti potrdilo, ki še ni knjiženo, odprite <strong>Postavke</strong> in izberite <strong>Dodaj postavko potrdila</strong> ali <strong>Uredi postavke</strong>. Preverite, ali se postavke seštejejo v znesek shranjenega potrdila, preden ga evidentirate ali povežete. Če je bila ista datoteka že shranjena, izberite <strong>Odpri shranjeno potrdilo</strong>, da odprete izvirnik in preverite njegove podatke.",
+      "Izberite izvirno datoteko za predogled ali prenos. Če natisnjena cena na enoto vključuje DDV, izberite možnost s DDV in vnesite natisnjeno ceno.",
+      "Izberite <strong>Predlagaj kategorijo</strong>, da model vaše ekipe predlaga kategorijo izdatka. Predlog primerjajte z izvirnikom, nato ga sprejmite ali izberite drugo kategorijo. Kategorija se uporabi pri strošku, ko ga knjižite ali povežete. Najprej dodajte kategorije stroškov v razdelku <strong>Finance</strong> › <strong>Nastavitve</strong>. Če datoteke ni mogoče prebrati ali model UI ni na voljo, kategorijo izberite sami."
     ]
   },
   "financeReceiptMatching": {
@@ -57,18 +66,27 @@
   "financeSupplierBills": {
     "title": "Spremljajte račune dobaviteljev in plačila",
     "steps": [
+      "Za vsakega dobavitelja z enakim imenom uporabite drugo referenco.",
       "Odprite <strong>Finance</strong> › <strong>Dobavitelji</strong>, izberite dobavitelja in uporabite <strong>Shrani račun</strong>. Vnesite podatke o računu in shranite. Če želite izvirnik hraniti skupaj z računom, izberite neknjiženo <strong>Izvorno potrdilo</strong> z istim zneskom in valuto. Navajati mora istega dobavitelja ali imeti prazno polje dobavitelja. Če želite prenesti izvirnik, odprite izvorno potrdilo.",
       "Shranjeni račun odprite v <strong>Računi dobaviteljev</strong>. Če želite zmanjšati znesek, ki ga dolgujete, izberite <strong>Zabeleži dobropis dobavitelja</strong> in vnesite dobropis do višine neporavnanega zneska. Za denar, ki ste ga že plačali, izberite <strong>Zabeleži že izvedeno plačilo</strong> in izberite aktiven račun v valuti računa. Zabeležite lahko tudi delno plačilo. Shranjevanje doda odhodni denarni zapis.",
-      "Če želite popraviti zapis o plačilu, najprej odstranite morebitno bančno ujemanje z njegovim denarnim zapisom. Na računu dobavitelja izberite <strong>Storniraj zapis o plačilu</strong>, ki ustvari protiknjižbo. Vnesite razlog in uporabite datum v odprtem obdobju. Plačilo in popravek ostaneta v zgodovini računa."
+      "Če želite popraviti zapis o plačilu, najprej odstranite morebitno bančno ujemanje z njegovim denarnim zapisom. Na računu dobavitelja izberite <strong>Storniraj zapis o plačilu</strong>, ki ustvari protiknjižbo. Vnesite razlog in uporabite datum v odprtem obdobju. Plačilo in popravek ostaneta v zgodovini računa.",
+      "Za popravek dobaviteljevega dobropisa ga <strong>stornirajte v zgodovini računa</strong>. Pred <strong>razveljavitvijo računa</strong> stornirajte povezana plačila in dobropise. Račun, izvirno dokazilo in zgodovina ostanejo shranjeni.",
+      "Ko povezani program predlaga spremembo, odprite dobavitelja ali račun. Preverite zneske in morebitni denarni tok ter potrdite ali zavrnite predlog.",
+      "Povežite evidentirano bremenitev z računom. Odstranitev povezave ohrani prvotno knjižbo."
     ]
   },
   "financeBank": {
     "title": "Uskladitev bančnega izpiska",
     "steps": [
-      "Odprite <strong>Finance</strong> › <strong>Uskladitev z banko</strong> › <strong>Uvozi izpisek</strong>. Izberite račun, vnesite datum konca izpiska in bančno zaključno stanje ter priložite izvirno datoteko UTF-8 CSV.",
+      "Odprite <strong>Finance</strong> › <strong>Uskladitev z banko</strong> › <strong>Uvozi izpisek</strong>. Izberite račun, vnesite datum konca izpiska in bančno zaključno stanje ter priložite izvirno datoteko UTF-8 CSV. Račun lahko odprete tudi v razdelku <strong>Računi</strong> in izberete <strong>Uskladitev z banko</strong>. Isti račun ostane izbran med uvozom in ko se vrnete.",
       "Uporabite stolpce <code>reference,date,description,amount</code>, datume v obliki <code>YYYY-MM-DD</code> in zneske z decimalno piko. Pozitivni zneski označujejo prilive, negativni pa odlive denarja.",
+      "Za obdobje brez prometa na računu naložite datoteko CSV, ki vsebuje samo zgoraj navedene naslove stolpcev. Vnesite končni datum v odprtem obdobju, za katerega še ni shranjenega izpiska za ta račun. Vnesite končno stanje prejšnjega izpiska ali začetno stanje računa, če je to prvi izpisek. Izberite <strong>Preglej uvoz</strong> in nato <strong>Uvozi izpisek</strong>.",
       "Izberite <strong>Preglej uvoz</strong> in preverite neveljavne, podvojene ali nasprotujoče si vrstice. Napake v datoteki CSV popravite in uvoz ponovite. Odprite nepovezano postavko in izberite <strong>Poveži transakcijo</strong> za vnos na istem računu z enakim predznačenim zneskom.",
-      "Izberite <strong>Zaključi izpisek</strong>, ko so vse postavke in transakcije do datuma konca povezane ter se stanji ujemata. Za popravek uporabite <strong>Ponovno odpri izpisek</strong> pri zadnjem zaključenem izpisku in navedite razlog. Zgodovino si lahko ogledate in prenesete ohranjeni izvirnik."
+      "Če ena vrstica izpiska zajema več vnosov, na primer nakazilo in pripadajočo provizijo, v tej vrstici izberite <strong>Združi transakcije</strong>. Izberite vsaj dva ustrezna vnosa na istem računu in v isti valuti, katerih zneski s predznakom seštejejo natančno v znesek vrstice. Izberite <strong>Poveži izbrane transakcije</strong> in potrdite.",
+      "Odprite zahtevo programa prek povezave do zadevne vrstice izpiska. Primerjajte <strong>Pred spremembo</strong> in <strong>Po spremembi</strong>, da preverite datume in zneske zadevnih vnosov. Za potrditev zahteve v njej izberite <strong>Poveži izbrane transakcije</strong>.",
+      "Izberite <strong>Zaključi izpisek</strong>, ko so vse postavke in transakcije do datuma konca povezane ter se stanji ujemata. Za popravek uporabite <strong>Ponovno odpri izpisek</strong> pri zadnjem zaključenem izpisku in navedite razlog. Zgodovino si lahko ogledate in prenesete ohranjeni izvirnik.",
+      "Odprite vrstico izpiska in v zgodovini povezovanja preverite transakcije pred spremembo in po njej, ID uporabnika ter čas spremembe.",
+      "Odprite povezavo do predloga iz povezanega programa. Preverite postavke izpiska ali stanja, nato spremembo odobrite ali zavrnite."
     ]
   },
   "financeTemplates": {
@@ -87,10 +105,12 @@
     "steps": [
       "Odprite <strong>Finance</strong> › <strong>Načrtovani vnosi</strong> › <strong>Nov načrt</strong>. Izberite aktiven račun in vnesite pozitiven znesek za priliv ali negativen znesek za odliv denarja.",
       "Nastavite pogostost in prvi datum. Načrt lahko zaključite na določen datum ali po določenem številu ponovitev. Pred shranjevanjem preverite <strong>Naslednje ponovitve</strong>.",
-      "Ko je vnos zapadel, izberite <strong>Knjiži vnos</strong> in potrdite dejanski znesek ter opis za knjiženje ali izberite <strong>Preskoči vnos</strong>. Z nadzornimi elementi načrta uredite prihodnje vnose ter načrt začasno ustavite, nadaljujete ali prekličete. Ob nadaljevanju izberite, ali želite pregledati zamujene datume ali jih preskočiti."
+      "Ko je vnos zapadel, izberite <strong>Knjiži vnos</strong> in potrdite dejanski znesek ter opis za knjiženje ali izberite <strong>Preskoči vnos</strong>. Z nadzornimi elementi načrta uredite prihodnje vnose ter načrt začasno ustavite, nadaljujete ali prekličete. Ob nadaljevanju izberite, ali želite pregledati zamujene datume ali jih preskočiti.",
+      "Povezana aplikacija lahko zahteva knjiženje zapadle postavke. Iz zahteve odprite razpored in pred odločitvijo preverite datum, račune in zneske. Dokončana zahteva vsebuje povezavo do knjižene transakcije."
     ]
   },
   "financeCashReports": {
+    "text": ["Novi izvozi vključujejo začetno in končno stanje denarnih sredstev za obdobje. Storno uporabi menjalni tečaj z datuma prvotne knjižbe. Presečni čas za terjatve sledi časovnemu pasu poročila."],
     "title": "Pregled denarnih poročil in zamrznitev izvoza za računovodjo",
     "steps": [
       "V <strong>Finance</strong> poiščite <strong>Stanja na računih</strong> in izberite <strong>Poročila</strong>. Nastavite <strong>Od</strong> in <strong>Do</strong>, po želji izberite valuto poročanja in izberite <strong>Uporabi obdobje</strong>.",
@@ -101,6 +121,12 @@
     "after": [
       "Izvoz vključuje podrobnosti bančnih izpiskov, ki se končajo v izbranem obdobju, in povezave do njihovih izvirnikov. Vključuje terjatve in račune dobaviteljev do končnega datuma, kadar so na voljo. Izvoz navaja vse razdelke, ki jih ni bilo mogoče vključiti. Za prenos shranjenega izvoza s terjatvami potrebujete dostop do teh zapisov.",
       "Za ekipo z zabeleženimi terjatvami lahko izvoz zamrznete, preden dodate denarni račun. Potrebujete dovoljenje za ogled in ustvarjanje denarnih zapisov ter za branje terjatev ekipe."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Računovodski izkazi",
+    "text": [
+      "Odprite Finance → Poročila → Računovodski izkazi in izberite obdobje. Odprite konto za ogled knjižb, ki sestavljajo stanje. Izkazi in prenesene datoteke vključujejo knjižbe do prikazane zaporedne številke."
     ]
   },
   "financeReporting": {
@@ -118,10 +144,20 @@
       "Odprite shranjeni osnutek in izberite <strong>Pregled shranjenega računa</strong>. Preverite dejstva in izberite <strong>Pripravi oštevilčen dokument</strong>. Uporabite <strong>Odpri oštevilčeno pripravo</strong> ali jo poiščite pod <strong>Pripravljeni dokumenti</strong>, nato izberite <strong>Prenesi fiksni PDF</strong>.",
       "V pripravi izberite <strong>Poveži izvirni dokaz</strong> in izberite izvirni JSON iz ekipnega ticketa, ki ga lahko preberete. Preverite, ali beleži, kdaj je bil prejemniku poslan točno ta PDF oziroma kdaj mu je bil omogočen dostop do njega. Preglejte dejstva in izberite <strong>Zabeleži ta dokaz</strong>.",
       "Pri čeških dokumentih, ki zahtevajo izjave, lahko vsaka odgovorna oseba uporabi <strong>Prenesi mojo izjavo</strong>, nato pa priloži svoj izvirni JSON k ekipnemu ticketu in zabeleži lastno sprejetje. Ti dve vlogi zajemata dve ločeni odgovornosti: za transakcijo in za knjiženje.",
-      "Ko je zahtevani dokaz zabeležen, izberite <strong>Zaključi izdajo</strong> in <strong>Potrdi izdajo</strong>. Za preverbo rezultata uporabite <strong>Odpri izdani dokument</strong>. Oštevilčena priprava velja za izdano, ko potrdite izdajo in Nessie zabeleži izdajo."
+      "Ko je zahtevani dokaz zabeležen, izberite <strong>Zaključi izdajo</strong> in <strong>Potrdi izdajo</strong>. Za preverbo rezultata uporabite <strong>Odpri izdani dokument</strong>. Oštevilčena priprava velja za izdano, ko potrdite izdajo in Nessie zabeleži izdajo.",
+      "V Financah odprite izdani dobropis. Razpoložljivi znesek dodelite računu ali zabeležite že izvedeno vračilo."
     ],
     "after": [
       "Če želite popravljeni PDF poslati po e-pošti iz oštevilčene priprave, na datum izdaje dokumenta (UTC) izberite <strong>Pošlji PDF po e-pošti</strong>. Izberite poštni predal Mail, ki ga deli ekipa, in preverite shranjenega prejemnika, PDF in sporočilo. Izberite <strong>Preglej e-pošto</strong>, nato <strong>Pošlji e-pošto</strong>. Če izid ni jasen, izberite <strong>Preveri stanje pošiljanja</strong>. Sprejem na poštnem strežniku zabeleži dokaz o prenosu. Vrnite se na pripravo in potrdite izdajo."
+    ]
+  },
+  "financeClientBalance": {
+    "title": "Preverite stanje stranke",
+    "text": [
+      "Odprite <strong>Stranke</strong>, izberite stranko in odprite <strong>Finance</strong>.",
+      "<strong>Stanje računov</strong> prikazuje neporavnani znesek izdanih računov. <strong>Neto stanje</strong> odšteje razpoložljive še nerazporejene zneske evidentiranih prejemkov in dobropisov istega dolžnika. Vsaka valuta je prikazana posebej. Negativno neto stanje pomeni dobroimetje stranke. Če potrebni podatki niso na voljo, neto stanje ni na voljo.",
+      "Odprti račun za 120 GBP in evidentirano nerazporejeno plačilo 50 GBP za istega dolžnika pomenita stanje računov 120 GBP in neto stanje 70 GBP.",
+      "Zapadle zneske preverite v razdelku <strong>Pogodbeni roki plačila</strong>. Če evidentirani zneski dopuščajo samo eno delitev na sporni in nesporni del, je nesporni del, ki mu je rok plačila potekel, prikazan kot zapadel. Če je možnih več delitev, ostane delitev preostalega stanja nedoločena."
     ]
   },
   "financePayments": {
@@ -130,6 +166,7 @@
       "V <strong>Finance</strong> › <strong>Evidentirana prejemanja in vračila</strong> izberite <strong>Evidentiraj prejeta sredstva</strong> za denar, ki je že prejet. Vnesite prvotnega dolžnika, znesek, valuto in datum ter navedite prvotni izpisek ali potrdilo. Preglejte evidenco in jo potrdite.",
       "Odprite prejemek in izberite <strong>Dodeli računu</strong>. Izberite izdani račun in znesek. Za popravek dodelitve izberite <strong>Storniraj celotno dodelitev</strong>, ki ustvari protiknjižbo, nato pa po potrebi ustvarite novo dodelitev. Za prej vrnjena sredstva iz nedodeljenega zneska uporabite <strong>Evidentiraj ugotovljeno vračilo</strong>.",
       "Odprite izdani račun v <strong>Fakture</strong>. Izberite <strong>Evidentiraj spor</strong> in vnesite znesek, datum, razlog in vir. Ko je spor rešen, izberite <strong>Reši spor</strong> ter evidentirajte datum rešitve, razlog in vir.",
+      "V razdelku <strong>Finance</strong> › <strong>Evidentirana prejemanja in vračila</strong> preglejte čakajoče zahteve za evidentiranje prejetega denarja, razporeditev plačila ali dobropisa na račun, razveljavitev celotne razporeditve ali evidentiranje že opravljenega vračila. Preverite dolžnika, znesek in datum ter zahtevo potrdite ali zavrnite. Če so se knjigovodski zapisi spremenili, zahtevajte nov pregled.",
       "<strong>Pogodbeni razpored</strong> v <strong>Finance</strong> uporablja evidentirane datume zapadlosti, dodelitve in spore, da prikaže, kaj zapade v plačilo. Prikazuje dogovorjene datume in zneske."
     ]
   },
@@ -363,6 +400,13 @@
     ],
     "after": [
       "Ljudje z dostopom za branje dejavnosti jo lahko odprejo brez kontrolnikov za upravljanje agentov. Zgodovina dejavnosti nima urejevalnika sporočil."
+    ]
+  },
+  "financeGeneralLedger": {
+    "title": "Glavna knjiga",
+    "text": [
+      "Odprite <strong>Finance › General ledger</strong> ter izberite valuto in začetni datum. Dodajte konte in na ta datum knjižite začetna stanja. Pred knjiženjem preverite shranjene zapise in menjalne tečaje, po potrebi stornirajte knjižbe in zaključite pregledano obdobje.",
+      "Predloge programov preglejte v glavni knjigi. Pred zaprtjem preverite neknjižene listine in poznejše popravke knjižite v odprtem obdobju."
     ]
   }
 }

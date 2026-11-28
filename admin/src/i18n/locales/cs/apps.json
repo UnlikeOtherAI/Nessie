@@ -712,6 +712,16 @@
     "failed": "Přístup se nepodařilo uložit."
   },
   "books": {
+    "requests": "Žádosti o správu účetnictví",
+    "reviewRequest": "Zkontrolovat žádost",
+    "requestDeclare": "Potvrdit správu tohoto účetnictví",
+    "requestRetire": "Ukončit správu tohoto účetnictví",
+    "requestStatus": {
+      "completed": "Dokončeno",
+      "declined": "Zamítnuto",
+      "cancelled": "Zrušeno",
+      "expired": "Platnost vypršela"
+    },
     "title": "Vlastnictví účetnictví",
     "explanation": "Vyhraďte toto účetnictví Xero pro prodejní záznamy vybraného týmu.",
     "connectFirst": "Připojte účet Xero a poté se sem vraťte zkontrolovat jeho účetnictví.",

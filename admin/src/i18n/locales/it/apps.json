@@ -709,6 +709,16 @@
     "failed": "Impossibile salvare l’accesso."
   },
   "books": {
+    "requests": "Richieste di titolarità contabile",
+    "reviewRequest": "Esamina la richiesta",
+    "requestDeclare": "Dichiarare la titolarità di questi libri",
+    "requestRetire": "Revocare la titolarità di questi libri",
+    "requestStatus": {
+      "completed": "Completata",
+      "declined": "Rifiutata",
+      "cancelled": "Annullata",
+      "expired": "Scaduta"
+    },
     "title": "Titolarità della contabilità",
     "explanation": "Riserva questa contabilità Xero ai dati di vendita del team selezionato.",
     "connectFirst": "Collega un account Xero, poi torna qui per esaminare la sua contabilità.",

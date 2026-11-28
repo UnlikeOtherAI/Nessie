@@ -4,11 +4,13 @@ import { join } from 'node:path'
 import type { PrismaClient } from '@prisma/client'
 import { createFileService, getStorage } from '@nessie/runtime'
 
-export async function financeCashFileFixture(prisma: PrismaClient) {
-  const localPath = await mkdtemp(join(tmpdir(), 'nessie-cash-test-'))
+/** The ordinary FileService over a throwaway directory, where uploaded receipt originals go. */
+export const createReceiptFiles = async (prisma: PrismaClient) => {
+  const localPath = await mkdtemp(join(tmpdir(), 'nessie-receipts-'))
   const storage = getStorage({ provider: 'filesystem', localPath })
   return {
-    service: createFileService({ prisma, storage, maxUploadBytes: 5 * 1024 * 1024 }),
+    storage,
+    files: createFileService({ prisma, storage, maxUploadBytes: 10 * 1024 * 1024 }),
     close: () => rm(localPath, { recursive: true, force: true }),
   }
 }

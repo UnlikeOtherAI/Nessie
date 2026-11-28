@@ -13,7 +13,6 @@ import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { PageBody, PageFooter } from '../../../shared/PageBody'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { FinanceDataTable } from '../FinanceDataTable'
-import { FinanceHelpLayout } from '../FinanceHelpLayout'
 
 const names = pagedListParamNames('')
 const validCursor = (value: string) => value.length <= 4096 && /^[a-zA-Z0-9_-]+$/.test(value)
@@ -43,34 +42,32 @@ export function FinanceNativePreparationInventory({ ledgerId, kind, origin }: {
     rows: data?.preparations.map(item => ({ id: item.documentId,
       cells: [item.number, t('preparation.states.' + item.state)],
       openLabel: t('preparation.detailTitle', { number: item.number }) })) ?? [] }
-  return <FinanceHelpLayout screenId={'native-' + kind + '-preparation-inventory'} help={<p>{t('preparation.help')}</p>}>
-    <div className="flex h-full min-h-0 min-w-0 flex-col">
-      <ScreenHeader title={title} leading={<Icon name="fileText" size="lg" />} onBack={() => {
-        const target = origin && 'draftId' in origin ? '/finance/live/drafts/' + encodeURIComponent(origin.draftId)
-          : origin && 'originalInvoiceId' in origin ? nativeDocumentPath('invoice', origin.originalInvoiceId)
-            : nativeDocumentPath(kind)
-        void open(target)
-      }} />
-      <PageBody>
-        {!valid || query.isError ? <>
-          <p role="alert">{t('preparation.unavailable')}</p>
-          <button type="button" className="admin-button admin-button-secondary min-h-11" onClick={() => {
-            if (valid) query.refetch()
-            else setParams(current => firstPageParams(current, names))
-          }}>{t('reload')}</button>
-        </> : data ? <div data-nessie-private><FinanceDataTable model={table} onOpen={id => {
-          if (query.canUse()) void open(preparationPath(kind, id))
-        }} /></div> : <p role="status">{t('loading')}</p>}
-      </PageBody>
-      {data ? <PageFooter><PaginationFooter showPageSize={false} pageSize={size}
-        onPageSizeChange={() => undefined} page={page} canPrevious={page > 0} canNext={Boolean(data.nextCursor)}
-        pageCount={page + (data.nextCursor ? 2 : 1)} label={documents('onPage', { count: data.preparations.length })}
-        positionLabel={documents('page', { page: page + 1 })} onPageChange={next => {
-          if (!query.canUse() || Math.abs(page - next) !== 1) return
-          if (next > page && data.nextCursor) setParams(current => trailForwardParams(current, names,
-            { cursor: data.nextCursor!, page: next }))
-          else if (next < page) setParams(current => trailBackwardParams(current, names, page))
-        }} /></PageFooter> : null}
-    </div>
-  </FinanceHelpLayout>
+  return <div className="flex h-full min-h-0 min-w-0 flex-col">
+    <ScreenHeader title={title} leading={<Icon name="fileText" size="lg" />} onBack={() => {
+      const target = origin && 'draftId' in origin ? '/finance/live/drafts/' + encodeURIComponent(origin.draftId)
+        : origin && 'originalInvoiceId' in origin ? nativeDocumentPath('invoice', origin.originalInvoiceId)
+          : nativeDocumentPath(kind)
+      void open(target)
+    }} />
+    <PageBody>
+      {!valid || query.isError ? <>
+        <p role="alert">{t('preparation.unavailable')}</p>
+        <button type="button" className="admin-button admin-button-secondary min-h-11" onClick={() => {
+          if (valid) query.refetch()
+          else setParams(current => firstPageParams(current, names))
+        }}>{t('reload')}</button>
+      </> : data ? <div data-nessie-private><FinanceDataTable model={table} onOpen={id => {
+        if (query.canUse()) void open(preparationPath(kind, id))
+      }} /></div> : <p role="status">{t('loading')}</p>}
+    </PageBody>
+    {data ? <PageFooter><PaginationFooter showPageSize={false} pageSize={size}
+      onPageSizeChange={() => undefined} page={page} canPrevious={page > 0} canNext={Boolean(data.nextCursor)}
+      pageCount={page + (data.nextCursor ? 2 : 1)} label={documents('onPage', { count: data.preparations.length })}
+      positionLabel={documents('page', { page: page + 1 })} onPageChange={next => {
+        if (!query.canUse() || Math.abs(page - next) !== 1) return
+        if (next > page && data.nextCursor) setParams(current => trailForwardParams(current, names,
+          { cursor: data.nextCursor!, page: next }))
+        else if (next < page) setParams(current => trailBackwardParams(current, names, page))
+      }} /></PageFooter> : null}
+  </div>
 }
