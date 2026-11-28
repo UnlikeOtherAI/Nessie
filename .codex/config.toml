@@ -1,0 +1,3 @@
+[mcp_servers.gortex]
+command = "node"
+args = ["scripts/gortex.mjs", "mcp", "--tools", "search_symbols,get_symbol_source", "--tools-mode", "defer"]
