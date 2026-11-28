@@ -329,7 +329,10 @@
       "upgradeRequired": "Mettez Nessie à jour pour afficher ce reçu.",
       "unitPriceIncludingTax": "Prix unitaire TTC",
       "priceBasis": "Prix sur le reçu",
-      "price": { "exclusive": "Hors TVA", "inclusive": "TVA comprise" },
+      "price": {
+        "exclusive": "Hors TVA",
+        "inclusive": "TVA comprise"
+      },
       "taxTreatment": "Traitement fiscal",
       "rate": "Taux de taxe (%)",
       "total": "Total des lignes {{amount}}",
@@ -1750,6 +1753,52 @@
       "missing": "Cette pièce est indisponible dans l’équipe sélectionnée.",
       "unmapped": "Vérifiez la pièce et son taux enregistré avant de comptabiliser.",
       "unavailable": "Le grand livre est temporairement indisponible. Réessayez avec les mêmes informations."
+    }
+  },
+  "bankSettings": {
+    "tabs": {
+      "banks": "Connexions bancaires",
+      "reporting": "Rapports",
+      "labels": "Catégories et étiquettes",
+      "issuer": "Émetteur et numérotation",
+      "ledger": "Configuration du grand livre"
+    },
+    "settings": "Paramètres financiers",
+    "intro": "Choisissez un prestataire pour partager les soldes et les opérations en lecture seule avec les personnes qui ont accès au livre de caisse de cette équipe.",
+    "unavailable": "Ce prestataire est indisponible sur cette installation.",
+    "bank": "Banque",
+    "activity": "Opérations récentes (jusqu’à 100 sur 30 jours)",
+    "preparing": "Votre banque prépare les opérations. Actualisez les données plus tard.",
+    "noActivity": "Aucune opération récente.",
+    "pendingPayment": "En attente",
+    "asOf": "Dernière actualisation le {{date}}",
+    "resume": "Continuer auprès de la banque",
+    "check": "Vérifier la connexion",
+    "refresh": "Actualiser les données bancaires",
+    "disconnect": "Déconnecter",
+    "confirm": "Déconnecter cette banque met fin à l’accès et supprime ses soldes et opérations enregistrés pour cette équipe.",
+    "sandbox": "Environnement de test",
+    "waiting": "Votre banque n’a pas encore terminé la connexion.",
+    "retry": "L’action a échoué. Vérifiez la connexion et réessayez.",
+    "status": {
+      "pending": "En attente du consentement auprès de la banque",
+      "expired": "Lien de consentement expiré",
+      "exchanging": "Vérification du consentement",
+      "connected": "Connectée",
+      "disconnecting": "Déconnexion en cours"
+    },
+    "instructions": "Choisissez la banque et les comptes, autorisez l’accès en lecture seule et revenez ici. Utilisez Actualiser les données bancaires pour obtenir les dernières données disponibles.",
+    "start": {
+      "plaid": "Connecter une banque britannique avec Plaid",
+      "saltedge": "Connecter une banque avec Salt Edge"
+    },
+    "detail": {
+      "plaid": "Banques britanniques prises en charge par Plaid.",
+      "saltedge": "Choisissez le pays et la banque dans Salt Edge. Pour établir la connexion, Nessie communique votre adresse e-mail de connexion à Salt Edge."
+    },
+    "provider": {
+      "plaid": "Plaid",
+      "saltedge": "Salt Edge"
     }
   }
 }

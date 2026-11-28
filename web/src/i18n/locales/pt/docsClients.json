@@ -35,7 +35,7 @@
   "financeCategories": {
     "title": "Categorizar e etiquetar transações",
     "steps": [
-      "Abra <strong>Finanças</strong> › <strong>Preferências</strong> para adicionar, renomear, arquivar ou restaurar uma categoria ou etiqueta. Os itens arquivados mantêm-se nas transações existentes e deixam de estar disponíveis para novas atribuições. Abra uma categoria ou etiqueta para ver as transações correspondentes.",
+      "Abra <strong>Administração › Finanças</strong> › <strong>Categorias e etiquetas</strong> para adicionar, renomear, arquivar ou restaurar uma categoria ou etiqueta. Os itens arquivados mantêm-se nas transações existentes e deixam de estar disponíveis para novas atribuições. Abra uma categoria ou etiqueta para ver as transações correspondentes.",
       "Em <strong>Transações</strong>, abra um registo para atribuir categorias e etiquetas. Para o dividir entre categorias, introduza montantes cuja soma seja igual ao montante original com sinal, na moeda da transação. O registo mantém um histórico destas alterações.",
       "O histórico de categorias e etiquetas mostra o ID do utilizador para cada nova alteração."
     ]
@@ -78,6 +78,7 @@
   "financeBank": {
     "title": "Reconciliar um extrato bancário",
     "steps": [
+      "Abra <strong>Administração › Finanças › Ligações bancárias</strong> para ligar um banco do Reino Unido através da Plaid ou escolher um país e um banco através da Salt Edge. Autorize no banco o acesso de leitura aos saldos e aos movimentos.",
       "Abra <strong>Finanças</strong> › <strong>Reconciliação bancária</strong> › <strong>Importar extrato</strong>. Escolha a conta, introduza a data de fim do extrato e o saldo de fecho do banco, e anexe o CSV original em UTF-8. Também pode abrir a conta em <strong>Contas</strong> e escolher <strong>Reconciliação bancária</strong>. A mesma conta mantém-se selecionada durante a importação e quando volta atrás.",
       "Use as colunas <code>reference,date,description,amount</code>, datas em <code>YYYY-MM-DD</code> e valores com ponto decimal. Use valores positivos para entradas de dinheiro e valores negativos para saídas de dinheiro.",
       "Para um período sem movimentos bancários, carregue um CSV que contenha apenas os cabeçalhos de coluna acima. Indique uma data de fecho no período em aberto para a qual ainda não exista um extrato guardado para a conta. Introduza o saldo final do extrato anterior ou o saldo inicial da conta, se for o primeiro extrato. Escolha <strong>Rever importação</strong> e, em seguida, <strong>Importar extrato</strong>.",
@@ -110,7 +111,9 @@
     ]
   },
   "financeCashReports": {
-    "text": ["As novas exportações incluem os saldos de caixa no início e no fim do período. Os estornos usam a taxa de câmbio da data do lançamento original. O fecho de contas a receber segue o fuso horário do relatório."],
+    "text": [
+      "As novas exportações incluem os saldos de caixa no início e no fim do período. Os estornos usam a taxa de câmbio da data do lançamento original. O fecho de contas a receber segue o fuso horário do relatório."
+    ],
     "title": "Rever relatórios de caixa e bloquear uma exportação para o contabilista",
     "steps": [
       "Em <strong>Finanças</strong>, localize <strong>Saldos de caixa</strong> e escolha <strong>Relatórios</strong>. Defina <strong>De</strong> e <strong>Até</strong>, opcionalmente escolha uma moeda de reporte e selecione <strong>Aplicar período</strong>.",
@@ -132,15 +135,15 @@
   "financeReporting": {
     "title": "Definir preferências de reporte e taxas de câmbio",
     "steps": [
-      "Em <strong>Finanças</strong> › <strong>Preferências</strong>, defina uma moeda de reporte, um fuso horário e o início do ano financeiro.",
-      "Para guardar uma taxa de câmbio, escolha <strong>Adicionar taxa de câmbio</strong> em <strong>Preferências</strong>. Introduza as moedas de origem e de destino, a data da taxa, a taxa e a fonte. Utilize <strong>Corrigir taxa</strong> para substituir um valor guardado. As versões anteriores mantêm-se no histórico.",
+      "Em <strong>Administração › Finanças</strong> › <strong>Relatórios</strong>, defina uma moeda de reporte, um fuso horário e o início do ano financeiro.",
+      "Para guardar uma taxa de câmbio, escolha <strong>Adicionar taxa de câmbio</strong> em <strong>Relatórios</strong>. Introduza as moedas de origem e de destino, a data da taxa, a taxa e a fonte. Utilize <strong>Corrigir taxa</strong> para substituir um valor guardado. As versões anteriores mantêm-se no histórico.",
       "Utilize <strong>Pré-visualizar conversão</strong> para verificar um par de moedas, a data e o montante. A Nessie só converte quando existe uma taxa guardada que corresponda a esse sentido e data. O montante original e a moeda mantêm-se tal como foram registados."
     ]
   },
   "financeInvoices": {
     "title": "Preparar e emitir uma fatura ou nota de crédito",
     "steps": [
-      "Configure o <strong>Emitente e numeração</strong> em <strong>Finanças</strong>. Abra <strong>Rascunhos de faturas</strong>, escolha um cliente da equipa guardado a faturar, preencha o documento e guarde-o. Para preparar uma nota de crédito, abra a fatura emitida e escolha <strong>Rever nota de crédito</strong>.",
+      "Configure o <strong>Emitente e numeração</strong> em <strong>Administração › Finanças</strong>. Abra <strong>Rascunhos de faturas</strong>, escolha um cliente da equipa guardado a faturar, preencha o documento e guarde-o. Para preparar uma nota de crédito, abra a fatura emitida e escolha <strong>Rever nota de crédito</strong>.",
       "Abra o rascunho guardado e escolha <strong>Rever fatura guardada</strong>. Verifique os dados e escolha <strong>Preparar documento numerado</strong>. Use <strong>Abrir preparação numerada</strong> ou encontre-a em <strong>Documentos preparados</strong> e escolha <strong>Transferir PDF final</strong>.",
       "Na preparação, escolha <strong>Associar prova original</strong> e selecione o JSON original de um ticket da equipa a que tenha acesso. Verifique se regista quando o destinatário recebeu o PDF exato ou pôde aceder a ele. Reveja os dados e escolha <strong>Registar esta prova</strong>.",
       "Para os documentos checos que exigem declarações, cada pessoa responsável pode usar <strong>Transferir a minha declaração</strong>, depois anexar o seu JSON original a um ticket da equipa e registar a sua própria aceitação. As duas funções cobrem a responsabilidade pela transação e pelo lançamento contabilístico.",
@@ -405,7 +408,7 @@
   "financeGeneralLedger": {
     "title": "Razão geral",
     "text": [
-      "Abra <strong>Finance › General ledger</strong> e escolha a moeda e a data inicial. Adicione as contas e contabilize os saldos de abertura nessa data. Reveja os registos e as taxas de câmbio antes de contabilizar, estorne os lançamentos quando necessário e feche o período revisto.",
+      "Abra <strong>Administração › Finanças › Configuração do razão geral</strong> e escolha a moeda e a data inicial. Adicione aqui as contas. Em <strong>Finance › General ledger</strong>, contabilize os saldos de abertura com essa data. Reveja os registos e as taxas de câmbio antes de contabilizar, estorne os lançamentos quando necessário e feche o período revisto.",
       "Analise as propostas dos programas no razão geral. Verifique os documentos ainda não contabilizados antes do fecho e registe os ajustes posteriores num período aberto."
     ]
   }

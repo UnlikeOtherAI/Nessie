@@ -35,7 +35,7 @@
   "financeCategories": {
     "title": "Zařazení a označení transakcí",
     "steps": [
-      "Otevřete <strong>Finance</strong> › <strong>Předvolby</strong>, kde můžete přidat, přejmenovat, archivovat nebo obnovit kategorii či štítek. Archivované položky zůstanou u stávajících transakcí, ale nelze je přiřadit k novým. Otevřete kategorii nebo štítek a zobrazí se odpovídající transakce.",
+      "Otevřete <strong>Správa › Finance</strong> › <strong>Kategorie a štítky</strong>, kde můžete přidat, přejmenovat, archivovat nebo obnovit kategorii či štítek. Archivované položky zůstanou u stávajících transakcí, ale nelze je přiřadit k novým. Otevřete kategorii nebo štítek a zobrazí se odpovídající transakce.",
       "Na stránce <strong>Transakce</strong> otevřete položku a přiřaďte jí kategorie a štítky. Chcete-li ji rozdělit mezi kategorie, zadejte částky, jejichž součet odpovídá původní částce včetně znaménka v měně transakce. Položka uchovává historii těchto změn.",
       "Historie kategorií a štítků zobrazuje ID uživatele u každé nové změny."
     ]
@@ -78,6 +78,7 @@
   "financeBank": {
     "title": "Párování bankovního výpisu",
     "steps": [
+      "Otevřete <strong>Správa › Finance › Bankovní připojení</strong>. Britskou banku připojíte přes Plaid. V Salt Edge vyberte stát a banku. V bance schvalte přístup k zůstatkům a transakcím pouze pro čtení.",
       "Otevřete <strong>Finance</strong> › <strong>Párování výpisu</strong> › <strong>Importovat výpis</strong>. Zvolte účet, zadejte datum konce výpisu a závěrečný zůstatek banky a připojte originální soubor UTF-8 CSV. Účet můžete otevřít také v části <strong>Účty</strong> a pak zvolit <strong>Párování výpisu</strong>. Stejný účet zůstane vybraný při importu i po návratu zpět.",
       "Použijte sloupce <code>reference,date,description,amount</code>, data ve formátu <code>YYYY-MM-DD</code> a částky s desetinnou tečkou. Kladné částky používejte pro příjmy a záporné částky pro výdaje.",
       "Období bez pohybů na účtu zaznamenáte nahráním souboru CSV, který obsahuje pouze uvedené názvy sloupců. Zadejte datum konce v otevřeném období, ke kterému pro tento účet ještě není uložený výpis. Zadejte konečný zůstatek předchozího výpisu. U prvního výpisu použijte počáteční zůstatek účtu. Zvolte <strong>Zkontrolovat import</strong> a potom <strong>Importovat výpis</strong>.",
@@ -110,7 +111,9 @@
     ]
   },
   "financeCashReports": {
-    "text": ["Nové exporty obsahují počáteční a konečné zůstatky za období. Storno používá směnný kurz k datu původního zápisu. Uzávěrka pohledávek se řídí časovým pásmem výkazu."],
+    "text": [
+      "Nové exporty obsahují počáteční a konečné zůstatky za období. Storno používá směnný kurz k datu původního zápisu. Uzávěrka pohledávek se řídí časovým pásmem výkazu."
+    ],
     "title": "Kontrola peněžních přehledů a uložení exportu pro účetní",
     "steps": [
       "V části <strong>Finance</strong> najděte <strong>Zůstatky peněžních účtů</strong> a zvolte <strong>Přehledy</strong>. Nastavte <strong>Od</strong> a <strong>Do</strong>, volitelně zvolte měnu výkazu a vyberte <strong>Použít období</strong>.",
@@ -132,15 +135,15 @@
   "financeReporting": {
     "title": "Nastavení předvoleb přehledů a směnných kurzů",
     "steps": [
-      "V části <strong>Finance</strong> › <strong>Předvolby</strong> nastavte měnu výkazu, časové pásmo a začátek finančního roku.",
-      "Chcete-li uložit kurz přepočtu, na stránce <strong>Předvolby</strong> zvolte <strong>Přidat směnný kurz</strong>. Zadejte zdrojovou a cílovou měnu, datum kurzu, hodnotu kurzu a zdroj. Pomocí <strong>Opravit kurz</strong> nahradíte uloženou hodnotu. Její předchozí verze zůstanou v historii.",
+      "V části <strong>Správa › Finance</strong> › <strong>Výkaznictví</strong> nastavte měnu výkazu, časové pásmo a začátek finančního roku.",
+      "Chcete-li uložit kurz přepočtu, na stránce <strong>Výkaznictví</strong> zvolte <strong>Přidat směnný kurz</strong>. Zadejte zdrojovou a cílovou měnu, datum kurzu, hodnotu kurzu a zdroj. Pomocí <strong>Opravit kurz</strong> nahradíte uloženou hodnotu. Její předchozí verze zůstanou v historii.",
       "Pomocí <strong>Zobrazit náhled převodu</strong> ověřte měnový pár, datum a částku. Nessie provede přepočet pouze tehdy, když uložený kurz odpovídá tomuto směru a datu. Původní částka a měna zůstanou zachovány tak, jak byly zaznamenány."
     ]
   },
   "financeInvoices": {
     "title": "Příprava a vystavení faktury nebo opravného dokladu",
     "steps": [
-      "V sekci <strong>Finance</strong> nastavte <strong>Vystavovatel a číslování</strong>. Otevřete <strong>Koncepty faktur</strong>, vyberte z klientů týmu toho, kterému fakturujete, doplňte doklad a uložte jej. Opravný doklad připravíte tak, že otevřete vystavenou fakturu a zvolíte <strong>Zkontrolovat opravný doklad</strong>.",
+      "V sekci <strong>Správa › Finance</strong> nastavte <strong>Vystavovatel a číslování</strong>. Otevřete <strong>Koncepty faktur</strong>, vyberte z klientů týmu toho, kterému fakturujete, doplňte doklad a uložte jej. Opravný doklad připravíte tak, že otevřete vystavenou fakturu a zvolíte <strong>Zkontrolovat opravný doklad</strong>.",
       "Otevřete uložený koncept a zvolte <strong>Zkontrolovat uloženou fakturu</strong>. Ověřte údaje a zvolte <strong>Připravit očíslovaný doklad</strong>. Použijte <strong>Otevřít očíslovaný doklad</strong> nebo najděte doklad v sekci <strong>Připravené doklady</strong>, a poté zvolte <strong>Stáhnout neměnné PDF</strong>.",
       "V přípravě zvolte <strong>Připojit původní důkaz</strong> a vyberte originální JSON z týmového tiketu, který můžete číst. Ověřte, že dokládá, kdy příjemce dostal k dispozici nebo mu byl odeslán právě tento soubor PDF. Zkontrolujte údaje a zvolte <strong>Uložit tento důkaz</strong>.",
       "U českých dokladů, které vyžadují prohlášení, si každá odpovědná osoba může zvolit <strong>Stáhnout moje prohlášení</strong>, poté připojit svůj originální JSON k týmovému tiketu a potvrdit převzetí své odpovědnosti. Jedna role odpovídá za účetní případ a druhá za jeho zaúčtování.",
@@ -405,7 +408,7 @@
   "financeGeneralLedger": {
     "title": "Hlavní kniha",
     "text": [
-      "Otevřete <strong>Finance › Hlavní kniha</strong> a vyberte měnu a první účetní den. Přidejte účty a k tomuto dni zaúčtujte počáteční zůstatky. Před zaúčtováním zkontrolujte uložené doklady a kurzy. Po kontrole období uzavřete a případný opravný zápis zaúčtujte do otevřeného období.",
+      "Otevřete <strong>Správa › Finance › Nastavení hlavní knihy</strong> a vyberte měnu a první účetní den. Zde přidejte účty. V části <strong>Finance › Hlavní kniha</strong> zaúčtujte k tomuto dni počáteční zůstatky. Před zaúčtováním zkontrolujte uložené doklady a kurzy. Po kontrole období uzavřete a případný opravný zápis zaúčtujte do otevřeného období.",
       "Návrhy programů kontrolujte v hlavní knize. Před uzávěrkou zkontrolujte nezaúčtované doklady a případné pozdější opravy zaúčtujte v otevřeném období."
     ]
   }

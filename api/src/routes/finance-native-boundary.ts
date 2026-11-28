@@ -30,12 +30,13 @@ export const sendFinanceNativeTransportError = (reply: FastifyReply, error: unkn
   const { status, code } = financeNativeFailure(error)
   return sendApiError(reply, status, code, code)
 }
-const requestActor = (deps: RouteDeps, request: FastifyRequest, reply: FastifyReply, json: boolean) => {
+type MutationBody = boolean | 'empty'
+const requestActor = (deps: RouteDeps, request: FastifyRequest, reply: FastifyReply, json: MutationBody) => {
   reply.header('Cache-Control', 'private, no-store')
   reply.header('X-Content-Type-Options', 'nosniff')
   const source = deps.requireActorContext(request, reply)
   if (!source || !deps.requireUserActor(source, reply)) return null
-  if (json && !requireMailMutationRequest(request, reply, deps)) return null
+  if (json && !requireMailMutationRequest(request, reply, deps, { emptyBody: json === 'empty' })) return null
   return source
 }
 
@@ -47,7 +48,7 @@ const withFinanceResponse = async (reply: FastifyReply, work: () => Promise<unkn
 }
 
 export const createFinanceNativeRouteBoundary = (deps: RouteDeps) =>
-  (request: FastifyRequest, reply: FastifyReply, json: boolean,
+  (request: FastifyRequest, reply: FastifyReply, json: MutationBody,
     work: (actor: AuthorizedActionContext, protect: <T>(requirements: readonly FinanceNativeRequirement[],
       action: () => Promise<T>) => Promise<T>) => Promise<unknown>) => withFinanceResponse(reply, async () => {
     const source = requestActor(deps, request, reply, json)

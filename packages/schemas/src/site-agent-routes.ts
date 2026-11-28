@@ -48,6 +48,7 @@ export const SITE_AGENT_ROUTE_TEMPLATES = [
   "/projects/:projectId/docs/tables/import",
   "/projects/:projectId/docs/tables/:tableId",
   "/projects/:projectId/docs/tables/:tableId/rows/:rowId",
+  "/admin/finance",
   "/finance",
   "/finance/live",
   "/finance/live/clients",

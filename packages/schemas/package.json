@@ -108,6 +108,10 @@
       "types": "./src/finance-reporting.ts",
       "default": "./dist/finance-reporting.js"
     },
+    "./finance-bank-connections": {
+      "types": "./src/finance-bank-connections.ts",
+      "default": "./dist/finance-bank-connections.js"
+    },
     "./finance-cash": {
       "types": "./src/finance-cash.ts",
       "default": "./dist/finance-cash.js"

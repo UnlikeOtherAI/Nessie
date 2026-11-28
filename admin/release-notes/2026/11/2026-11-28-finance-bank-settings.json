@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Manage Finance settings and read-only bank connections",
+  "changes": [
+    "Open Admin → Finance to manage bank connections, reporting preferences, categories and tags, issuer numbering, and ledger setup for the selected team.",
+    "Where the provider is enabled, connect a supported UK bank through Plaid or choose a country and bank through Salt Edge. Review account balances and recent transactions with read-only bank consent."
+  ]
+}

@@ -38,8 +38,6 @@ const LiveFinanceMenu = ({ pathname }: { pathname: string }) => {
         label: t('drafts.title'), to: '/finance/live/drafts', leading: { icon: 'fileText' as const },
         selection: pathname.startsWith('/finance/live/drafts') ? 'current' as const : undefined }] : []),
       ...(actions ? ([
-        { id: 'issuer', allowed: hasNativeAction(actions, { resourceType: 'finance_issuer', action: 'view' })
-          || hasNativeAction(actions, { resourceType: 'finance_issuer', action: 'admin' }), icon: 'settings' as const },
         { id: 'invoices', allowed: hasNativeAction(actions, { resourceType: 'finance_invoice', action: 'view' }), icon: 'fileSpreadsheet' as const },
         { id: 'credits', allowed: hasNativeAction(actions, { resourceType: 'finance_credit', action: 'view' }), icon: 'fileText' as const },
         { id: 'settlements', allowed: hasNativeAction(actions, { resourceType: 'finance_settlement', action: 'view' }), icon: 'credits' as const },

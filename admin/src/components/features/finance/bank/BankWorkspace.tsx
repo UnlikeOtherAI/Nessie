@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 import { useCashPage } from '../../../../facades/finance-cash/api'
 import { bankListPath, bankRecordPath, bankTabs, bankWorkspaceModel } from '../../../../facades/finance-cash/bank-model'
+import { financeSettingsPath } from '../../../../navigation/finance-settings-paths'
 import { cashRecordPath } from '../../../../facades/finance-cash/presentation'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useTabParam } from '../../../../navigation/useTabParam'
@@ -59,10 +60,12 @@ export function BankWorkspace({ recordId }: { recordId?: string }) {
   return <div className="flex h-full min-h-0 min-w-0 flex-col" data-nessie-private>
     <ScreenHeader title={t(startImport ? 'cash.action.import' : 'cash.reconciliation')}
       subtitle={startImport ? undefined : data?.selectedAccount?.title} leading={<Icon name="credits" size="lg" />} onBack={back}
-      actions={!recordId && model && !data?.selectedAccount?.archived ? model.actions.map(action => ({
+      actions={!recordId && model ? [...(!data?.selectedAccount?.archived ? model.actions.map(action => ({
         ...action, primary: true, priority: 100,
         onSelect: () => { if (canImport()) void open(bankRecordPath('import', tab, accountId)) },
-      })) : []} />
+      })) : []), { id: 'bankConnections', label: t('bankSettings.tabs.banks'), priority: 80,
+        onSelect: () => { if (query.canUse()) void open(financeSettingsPath('banks')) },
+      }] : []} />
     <PageBody>
       {invalidAccount || recordId && !startImport ? <p role="alert">{t('bank.missing')}</p>
         : startImport ? <>

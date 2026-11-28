@@ -35,7 +35,7 @@
   "financeCategories": {
     "title": "Kategorizujte i označite transakcije",
     "steps": [
-      "Otvorite <strong>Finansije</strong> › <strong>Podešavanja</strong> da biste dodali, preimenovali, arhivirali ili vratili kategoriju ili oznaku. Arhivirane stavke ostaju na postojećim transakcijama i nisu dostupne za nove dodele. Otvorite kategoriju ili oznaku da biste videli odgovarajuće transakcije.",
+      "Otvorite <strong>Administracija › Finansije</strong> › <strong>Kategorije i oznake</strong> da biste dodali, preimenovali, arhivirali ili vratili kategoriju ili oznaku. Arhivirane stavke ostaju na postojećim transakcijama i nisu dostupne za nove dodele. Otvorite kategoriju ili oznaku da biste videli odgovarajuće transakcije.",
       "U odeljku <strong>Transakcije</strong> otvorite stavku da biste dodelili kategorije i oznake. Da biste je podelili između kategorija, unesite iznose čiji zbir odgovara originalnom iznosu sa predznakom transakcije u njenoj valuti. Stavka čuva istoriju ovih izmena.",
       "Istorija kategorija i oznaka prikazuje ID korisnika za svaku novu promenu."
     ]
@@ -78,6 +78,7 @@
   "financeBank": {
     "title": "Usklađivanje bankovnog izvoda",
     "steps": [
+      "Otvorite <strong>Administracija › Finansije › Bankovne veze</strong> da biste povezali britansku banku preko servisa Plaid ili izabrali zemlju i banku preko servisa Salt Edge. U banci odobrite pristup stanju i transakcijama samo za čitanje.",
       "Otvorite <strong>Finansije</strong> › <strong>Bankovno usklađivanje</strong> › <strong>Uvezi izvod</strong>. Izaberite račun, unesite datum završetka izvoda i zatvoreni saldo banke, i priložite originalnu CSV datoteku u kodiranju UTF-8. Račun možete otvoriti i u odeljku <strong>Računi</strong>, pa izabrati <strong>Bankovno usklađivanje</strong>. Isti račun ostaje izabran tokom uvoza i kada se vratite.",
       "Koristite kolone <code>reference,date,description,amount</code>, datume u formatu <code>YYYY-MM-DD</code> i iznose sa decimalnom tačkom. Koristite pozitivne iznose za priliv novca, a negativne za odliv novca.",
       "Za period bez prometa na računu otpremite CSV datoteku koja sadrži samo navedena zaglavlja kolona. Unesite datum završetka u otvorenom periodu za koji ne postoji sačuvan izvod za taj račun. Unesite završno stanje prethodnog izvoda ili početno stanje računa ako je ovo prvi izvod. Izaberite <strong>Pregledaj uvoz</strong>, a zatim <strong>Uvezi izvod</strong>.",
@@ -110,7 +111,9 @@
     ]
   },
   "financeCashReports": {
-    "text": ["Novi izvozi uključuju početno i završno stanje gotovine za period. Storno koristi kurs na datum prvobitnog knjiženja. Presek potraživanja prati vremensku zonu izveštaja."],
+    "text": [
+      "Novi izvozi uključuju početno i završno stanje gotovine za period. Storno koristi kurs na datum prvobitnog knjiženja. Presek potraživanja prati vremensku zonu izveštaja."
+    ],
     "title": "Pregledajte izveštaje o gotovini i zamrznite izvoz za računovođu",
     "steps": [
       "Na stranici <strong>Finansije</strong> pronađite <strong>Stanja gotovine</strong> i kliknite <strong>Izveštaji</strong>. Podesite <strong>Od</strong> i <strong>Do</strong>, po želji izaberite valutu izveštavanja i kliknite <strong>Primeni period</strong>.",
@@ -132,7 +135,7 @@
   "financeReporting": {
     "title": "Podesite postavke izveštavanja i kurseve",
     "steps": [
-      "Idite na <strong>Finansije</strong> › <strong>Postavke</strong> i podesite valutu izveštavanja, vremensku zonu i početak finansijske godine.",
+      "Idite na <strong>Administracija › Finansije</strong> › <strong>Izveštavanje</strong> i podesite valutu izveštavanja, vremensku zonu i početak finansijske godine.",
       "Da biste sačuvali kurs konverzije, izaberite <strong>Dodaj kurs</strong> u odeljku <strong>Podešavanja</strong>. Unesite izvornu i ciljnu valutu, datum kursa, kurs i izvor. Upotrebite <strong>Ispravi kurs</strong> da biste zamenili sačuvanu vrednost. Njene ranije verzije ostaju u istoriji.",
       "Upotrebite <strong>Pregledaj konverziju</strong> da proverite par valuta, datum i iznos. Nessie vrši konverziju samo kada sačuvani kurs odgovara tom smeru i datumu. Originalni iznos i valuta ostaju onakvi kakvi su evidentirani."
     ]
@@ -140,7 +143,7 @@
   "financeInvoices": {
     "title": "Priprema i izdavanje fakture ili knjižnog odobrenja",
     "steps": [
-      "Podesite <strong>Izdavalac i numeracija</strong> u <strong>Finansije</strong>. Otvorite <strong>Nacrti faktura</strong>, izaberite sačuvanog klijenta tima kome ćete fakturisati, popunite dokument i sačuvajte ga. Da pripremite knjižno odobrenje, otvorite izdatu fakturu i izaberite <strong>Pregledaj knjižno odobrenje</strong>.",
+      "Podesite <strong>Izdavalac i numeracija</strong> u <strong>Administracija › Finansije</strong>. Otvorite <strong>Nacrti faktura</strong>, izaberite sačuvanog klijenta tima kome ćete fakturisati, popunite dokument i sačuvajte ga. Da pripremite knjižno odobrenje, otvorite izdatu fakturu i izaberite <strong>Pregledaj knjižno odobrenje</strong>.",
       "Otvorite sačuvani nacrt i izaberite <strong>Pregledaj sačuvanu fakturu</strong>. Proverite činjenice i izaberite <strong>Pripremi numerisani dokument</strong>. Koristite <strong>Otvori pripremu numerisanog dokumenta</strong> ili ga pronađite pod <strong>Pripremljeni dokumenti</strong>, zatim izaberite <strong>Preuzmi fiksni PDF</strong>.",
       "U pripremi izaberite <strong>Poveži originalni dokaz</strong> i izaberite originalni JSON iz timskog tiketa koji možete da čitate. Proverite da on beleži kada je primaocu poslat tačan PDF ili kada je mogao da mu pristupi. Pregledajte činjenice i izaberite <strong>Evidentiraj ovaj dokaz</strong>.",
       "Za češke dokumente koji zahtevaju izjave, svaka odgovorna osoba može da izabere <strong>Preuzmi moju izjavu</strong>, zatim priloži svoj originalni JSON uz timski tiket i evidentira sopstveno prihvatanje. Ove dve uloge pokrivaju odgovornost za transakciju i odgovornost za knjiženje.",
@@ -405,7 +408,7 @@
   "financeGeneralLedger": {
     "title": "Главна књига",
     "text": [
-      "Отворите <strong>Finance › General ledger</strong> и изаберите валуту и датум почетка. Додајте рачуне и књижите почетна стања на тај датум. Проверите записе и курсеве пре књижења, по потреби сторнирајте записе и затворите прегледани период.",
+      "Отворите <strong>Administracija › Finansije › Podešavanje glavne knjige</strong> и изаберите валуту и датум почетка. Овде додајте рачуне. У одељку <strong>Finance › General ledger</strong> прокњижите почетна стања на тај датум. Проверите записе и курсеве пре књижења, по потреби сторнирајте записе и затворите прегледани период.",
       "Прегледајте предлоге програма у главној књизи. Пре затварања проверите непрокњижена документа и накнадне исправке евидентирајте у отвореном периоду."
     ]
   }

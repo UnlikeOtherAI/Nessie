@@ -35,7 +35,7 @@
   "financeCategories": {
     "title": "Kategorizoni dhe etiketoni transaksionet",
     "steps": [
-      "Hapni <strong>Financat</strong> › <strong>Preferencat</strong> për të shtuar, riemërtuar, arkivuar ose rikthyer një kategori ose etiketë. Elementët e arkivuar mbeten te transaksionet ekzistuese dhe nuk mund të caktohen për transaksione të reja. Hapni një kategori ose etiketë për të parë transaksionet përkatëse.",
+      "Hapni <strong>Administrimi › Financat</strong> › <strong>Kategoritë dhe etiketat</strong> për të shtuar, riemërtuar, arkivuar ose rikthyer një kategori ose etiketë. Elementët e arkivuar mbeten te transaksionet ekzistuese dhe nuk mund të caktohen për transaksione të reja. Hapni një kategori ose etiketë për të parë transaksionet përkatëse.",
       "Te <strong>Transaksionet</strong>, hapni një regjistrim për të caktuar kategoritë dhe etiketat. Për ta ndarë mes kategorive, shkruani shuma që mblidhen në shumën origjinale, duke ruajtur shenjën plus ose minus të transaksionit, në monedhën e transaksionit. Regjistrimi mban historikun e këtyre ndryshimeve.",
       "Historiku i kategorive dhe etiketave tregon ID-në e përdoruesit për çdo ndryshim të ri."
     ]
@@ -78,6 +78,7 @@
   "financeBank": {
     "title": "Rakordo një pasqyrë bankare",
     "steps": [
+      "Hapni <strong>Administrimi › Financat › Lidhjet bankare</strong> për të lidhur një bankë të Mbretërisë së Bashkuar përmes Plaid ose zgjidhni shtetin dhe bankën në Salt Edge. Në bankë, miratoni qasje vetëm për lexim te gjendjet dhe transaksionet.",
       "Hapni <strong>Financat</strong> › <strong>Rakordimi bankar</strong> › <strong>Importo pasqyrën</strong>. Zgjidhni llogarinë, shkruani datën e fundit të pasqyrës dhe gjendjen mbyllëse të bankës, dhe bashkëngjitni CSV-në origjinale UTF-8. Mund ta hapni llogarinë edhe nga <strong>Llogaritë</strong> dhe të zgjidhni <strong>Rakordimi bankar</strong>. E njëjta llogari mbetet e përzgjedhur gjatë importimit dhe kur ktheheni pas.",
       "Përdorni kolonat <code>reference,date,description,amount</code>, datat në formatin <code>YYYY-MM-DD</code> dhe shumat me pikë dhjetore. Përdorni shuma pozitive për para që hyjnë dhe shuma negative për para që dalin.",
       "Për një periudhë pa lëvizje bankare, ngarkoni një skedar CSV vetëm me titujt e kolonave të treguara më sipër. Vendosni një datë përfundimi brenda periudhës së hapur për të cilën nuk ka pasqyrë të ruajtur për këtë llogari. Vendosni gjendjen përfundimtare të pasqyrës së mëparshme ose gjendjen fillestare të llogarisë nëse është pasqyra e parë. Zgjidhni <strong>Shqyrto importin</strong> dhe pastaj <strong>Importo pasqyrën</strong>.",
@@ -110,7 +111,9 @@
     ]
   },
   "financeCashReports": {
-    "text": ["Eksportimet e reja përfshijnë gjendjet e parasë në fillim dhe në fund të periudhës. Regjistrimet anulluese përdorin kursin e këmbimit të datës së regjistrimit fillestar. Kufiri për llogaritë e arkëtueshme ndjek zonën orare të raportit."],
+    "text": [
+      "Eksportimet e reja përfshijnë gjendjet e parasë në fillim dhe në fund të periudhës. Regjistrimet anulluese përdorin kursin e këmbimit të datës së regjistrimit fillestar. Kufiri për llogaritë e arkëtueshme ndjek zonën orare të raportit."
+    ],
     "title": "Shqyrtoni raportet e arkës dhe ngrini eksportin për kontabilistin",
     "steps": [
       "Te <strong>Financat</strong>, gjeni <strong>Bilancet e arkës</strong> dhe zgjidhni <strong>Raportet</strong>. Caktoni <strong>Nga</strong> dhe <strong>Deri</strong>, zgjidhni opsionalisht një monedhë raportimi dhe zgjidhni <strong>Zbato periudhën</strong>.",
@@ -132,15 +135,15 @@
   "financeReporting": {
     "title": "Caktoni preferencat e raportimit dhe kurset e këmbimit",
     "steps": [
-      "Te <strong>Financat</strong> › <strong>Preferencat</strong>, caktoni një monedhë raportimi, zonën kohore dhe fillimin e vitit financiar.",
-      "Për të ruajtur një kurs këmbimi, zgjidhni <strong>Shto kurs këmbimi</strong> te <strong>Preferencat</strong>. Shkruani monedhën burimore dhe monedhën e synuar, datën e kursit, kursin dhe burimin. Përdorni <strong>Korrigjo kursin</strong> për të zëvendësuar një vlerë të ruajtur. Versionet e mëparshme mbeten në historik.",
+      "Te <strong>Administrimi › Financat</strong> › <strong>Raportimi</strong>, caktoni një monedhë raportimi, zonën kohore dhe fillimin e vitit financiar.",
+      "Për të ruajtur një kurs këmbimi, zgjidhni <strong>Shto kurs këmbimi</strong> te <strong>Raportimi</strong>. Shkruani monedhën burimore dhe monedhën e synuar, datën e kursit, kursin dhe burimin. Përdorni <strong>Korrigjo kursin</strong> për të zëvendësuar një vlerë të ruajtur. Versionet e mëparshme mbeten në historik.",
       "Përdorni <strong>Shiko paraprakisht konvertimin</strong> për të kontrolluar një çift monedhash, datë dhe shumë. Nessie konverton vetëm kur një kurs i ruajtur përputhet me atë drejtim dhe datë. Shuma origjinale dhe monedha mbeten ashtu si janë regjistruar."
     ]
   },
   "financeInvoices": {
     "title": "Përgatit dhe lësho një faturë ose shënim kredie",
     "steps": [
-      "Konfiguroni <strong>Lëshuesi dhe numërimi</strong> te <strong>Financat</strong>. Hapni <strong>Draftet e faturave</strong>, zgjidhni një klient të ruajtur të ekipit për ta faturuar, plotësoni dokumentin dhe ruajeni. Për të përgatitur një shënim kredie, hapni faturën e lëshuar dhe zgjidhni <strong>Shqyrto shënimin e kredisë</strong>.",
+      "Konfiguroni <strong>Lëshuesi dhe numërimi</strong> te <strong>Administrimi › Financat</strong>. Hapni <strong>Draftet e faturave</strong>, zgjidhni një klient të ruajtur të ekipit për ta faturuar, plotësoni dokumentin dhe ruajeni. Për të përgatitur një shënim kredie, hapni faturën e lëshuar dhe zgjidhni <strong>Shqyrto shënimin e kredisë</strong>.",
       "Hapni draftin e ruajtur dhe zgjidhni <strong>Shqyrto faturën e ruajtur</strong>. Kontrolloni faktet dhe zgjidhni <strong>Përgatit dokumentin e numërtuar</strong>. Përdorni <strong>Hap përgatitjen e numërtuar</strong> ose gjeni dokumentin te <strong>Dokumentet e përgatitura</strong>, pastaj zgjidhni <strong>Shkarko PDF-në e fiksuar</strong>.",
       "Te përgatitja, zgjidhni <strong>Lidh dëshminë origjinale</strong> dhe përzgjidhni JSON-in origjinal nga një biletë e ekipit që mund ta lexoni. Kontrolloni që ai regjistron kohën kur marrësit iu dërgua PDF-ja e saktë ose kur mund të hynte në të. Shqyrtoni faktet dhe zgjidhni <strong>Regjistro këtë dëshmi</strong>.",
       "Për dokumentet çeke që kërkojnë deklarata, çdo person përgjegjës mund të përdorë <strong>Shkarko deklaratën time</strong>, pastaj të bashkëngjisë JSON-in e tij origjinal te një biletë ekipi dhe të regjistrojë pranimin e vet. Dy rolet mbulojnë dy përgjegjësi të ndryshme: përgjegjësinë për transaksionin dhe përgjegjësinë për regjistrimin kontabël.",
@@ -405,7 +408,7 @@
   "financeGeneralLedger": {
     "title": "Libri i përgjithshëm",
     "text": [
-      "Hap <strong>Finance › General ledger</strong> dhe zgjidh monedhën dhe datën e fillimit. Shto llogaritë dhe regjistro gjendjet fillestare në atë datë. Kontrollo dokumentet dhe kurset para regjistrimit, anulo me regjistrim të kundërt kur duhet dhe mbyll periudhën e kontrolluar.",
+      "Hap <strong>Administrimi › Financat › Konfigurimi i librit të madh</strong> dhe zgjidh monedhën dhe datën e fillimit. Shto llogaritë këtu. Te <strong>Finance › General ledger</strong>, regjistro gjendjet fillestare për atë datë. Kontrollo dokumentet dhe kurset para regjistrimit, anulo me regjistrim të kundërt kur duhet dhe mbyll periudhën e kontrolluar.",
       "Shqyrtoni propozimet e programeve në librin kryesor. Para mbylljes kontrolloni dokumentet e paregjistruara dhe regjistroni rregullimet e mëvonshme në një periudhë të hapur."
     ]
   }

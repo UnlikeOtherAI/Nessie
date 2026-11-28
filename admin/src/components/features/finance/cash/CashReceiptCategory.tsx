@@ -1,3 +1,4 @@
+import { financeSettingsPath } from '../../../../navigation/finance-settings-paths'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { FinanceCashReceiptDetail } from '@nessie/schemas/finance-cash'
@@ -5,7 +6,6 @@ import { cashErrorKey, submitCash } from '../../../../facades/finance-cash/api'
 import { requestCashReceiptSuggestion, useCashReceiptCategory,
   useCashReceiptUploadSuggestion } from '../../../../facades/finance-cash/receipt-category'
 import { cashReceiptCategoryModel, cashReceiptSuggestionDue } from '../../../../facades/finance-cash/receipt-category-model'
-import { cashPagePath } from '../../../../facades/finance-cash/presentation'
 import { financeField } from '../../../../facades/finance-presentation'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useApiClient } from '../../../../providers/ApiClientProvider'
@@ -137,7 +137,7 @@ export function CashReceiptCategory({ id, receipt, canUse, onSaved }: {
         {!reading && canRetry ? <button type="button" className={secondary}
           onClick={() => { if (query.canUse()) void request(true) }}>{t('cash.receiptCategory.again')}</button> : null}
         {model.addCategories ? <button type="button" className={secondary}
-          onClick={() => { if (query.canUse()) void open(cashPagePath('preferences')) }}>
+          onClick={() => { if (query.canUse()) void open(financeSettingsPath('labels')) }}>
           {t('cash.receiptCategory.addCategories')}</button> : null}
       </div>}
     </div>

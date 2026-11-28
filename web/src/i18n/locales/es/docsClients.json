@@ -35,7 +35,7 @@
   "financeCategories": {
     "title": "Clasificar y etiquetar transacciones",
     "steps": [
-      "Abra <strong>Finanzas</strong> › <strong>Preferencias</strong> para añadir, renombrar, archivar o restaurar una categoría o etiqueta. Los elementos archivados permanecen en las transacciones existentes y no están disponibles para nuevas asignaciones. Abra una categoría o etiqueta para ver las transacciones correspondientes.",
+      "Abra <strong>Administración › Finanzas</strong> › <strong>Categorías y etiquetas</strong> para añadir, renombrar, archivar o restaurar una categoría o etiqueta. Los elementos archivados permanecen en las transacciones existentes y no están disponibles para nuevas asignaciones. Abra una categoría o etiqueta para ver las transacciones correspondientes.",
       "En <strong>Transacciones</strong>, abra un registro para asignarle categorías y etiquetas. Para repartirlo entre categorías, introduzca importes cuya suma sea igual al importe original con signo, en la moneda de la transacción. El registro conserva un historial de estos cambios.",
       "El historial de categorías y etiquetas muestra el ID de usuario de cada cambio nuevo."
     ]
@@ -78,6 +78,7 @@
   "financeBank": {
     "title": "Realizar la conciliación bancaria de un extracto",
     "steps": [
+      "Abre <strong>Administración › Finanzas › Conexiones bancarias</strong> para conectar un banco del Reino Unido con Plaid o elegir un país y un banco con Salt Edge. Autoriza en el banco el acceso de solo lectura a saldos y movimientos.",
       "Abra <strong>Finanzas</strong> › <strong>Conciliación bancaria</strong> › <strong>Importar extracto</strong>. Elija la cuenta, introduzca la fecha de cierre del extracto y el saldo final del banco, y adjunte el CSV original en UTF-8. También puedes abrir la cuenta en <strong>Cuentas</strong> y elegir <strong>Conciliación bancaria</strong>. La misma cuenta sigue seleccionada durante la importación y al volver atrás.",
       "Use las columnas <code>reference,date,description,amount</code>, con fechas en formato <code>YYYY-MM-DD</code> e importes con punto decimal. Use importes positivos para las entradas de dinero y negativos para las salidas.",
       "Para un período sin actividad bancaria, suba un CSV que solo contenga los encabezados indicados. Indique una fecha de cierre dentro del período abierto para la que todavía no haya un extracto guardado para esa cuenta. Introduzca el saldo final del extracto anterior o el saldo inicial de la cuenta si es su primer extracto. Elija <strong>Revisar importación</strong> y después <strong>Importar extracto</strong>.",
@@ -110,7 +111,9 @@
     ]
   },
   "financeCashReports": {
-    "text": ["Las nuevas exportaciones incluyen los saldos inicial y final del periodo. Las reversiones utilizan el tipo de cambio de la fecha del asiento original. El corte de las cuentas por cobrar sigue la zona horaria del informe."],
+    "text": [
+      "Las nuevas exportaciones incluyen los saldos inicial y final del periodo. Las reversiones utilizan el tipo de cambio de la fecha del asiento original. El corte de las cuentas por cobrar sigue la zona horaria del informe."
+    ],
     "title": "Revisar informes de tesorería y guardar una copia fija de la exportación para contabilidad",
     "steps": [
       "En <strong>Finanzas</strong>, busque <strong>Saldos de tesorería</strong> y elija <strong>Informes</strong>. Defina <strong>Desde</strong> y <strong>Hasta</strong>, elija opcionalmente una divisa de informe y seleccione <strong>Aplicar periodo</strong>.",
@@ -132,15 +135,15 @@
   "financeReporting": {
     "title": "Configurar preferencias de informes y tipos de cambio",
     "steps": [
-      "En <strong>Finanzas</strong> › <strong>Preferencias</strong>, defina una divisa de informes, la zona horaria y el inicio del ejercicio fiscal.",
-      "Para guardar un tipo de cambio, elija <strong>Añadir tipo de cambio</strong> en <strong>Preferencias</strong>. Introduzca las monedas de origen y de destino, la fecha del tipo, el tipo y la fuente. Use <strong>Corregir tipo de cambio</strong> para sustituir un valor guardado. Sus versiones anteriores se conservan en el historial.",
+      "En <strong>Administración › Finanzas</strong> › <strong>Informes</strong>, defina una divisa de informes, la zona horaria y el inicio del ejercicio fiscal.",
+      "Para guardar un tipo de cambio, elija <strong>Añadir tipo de cambio</strong> en <strong>Informes</strong>. Introduzca las monedas de origen y de destino, la fecha del tipo, el tipo y la fuente. Use <strong>Corregir tipo de cambio</strong> para sustituir un valor guardado. Sus versiones anteriores se conservan en el historial.",
       "Use <strong>Ver conversión</strong> para comprobar un par de monedas, una fecha y un importe. Nessie solo convierte cuando un tipo guardado coincide con esa dirección y fecha. El importe y la moneda originales se mantienen tal como se registraron."
     ]
   },
   "financeInvoices": {
     "title": "Preparar y emitir una factura o nota de crédito",
     "steps": [
-      "Configure <strong>Emisor y numeración</strong> en <strong>Finanzas</strong>. Abra <strong>Borradores de facturas</strong>, elija un cliente del equipo guardado al que facturar, complete el documento y guárdelo. Para preparar una nota de crédito, abra la factura emitida y elija <strong>Revisar la nota de crédito</strong>.",
+      "Configure <strong>Emisor y numeración</strong> en <strong>Administración › Finanzas</strong>. Abra <strong>Borradores de facturas</strong>, elija un cliente del equipo guardado al que facturar, complete el documento y guárdelo. Para preparar una nota de crédito, abra la factura emitida y elija <strong>Revisar la nota de crédito</strong>.",
       "Abra el borrador guardado y elija <strong>Revisar la factura guardada</strong>. Compruebe los datos y elija <strong>Preparar documento numerado</strong>. Use <strong>Abrir preparación numerada</strong> o búsquelo en <strong>Documentos preparados</strong> y, a continuación, elija <strong>Descargar PDF definitivo</strong>.",
       "En la preparación, elija <strong>Vincular evidencia original</strong> y seleccione el JSON original de un ticket del equipo que pueda leer. Compruebe que registra la fecha en que se envió al destinatario el PDF exacto o en que pudo acceder a él. Revise los datos y elija <strong>Registrar esta evidencia</strong>.",
       "En los documentos sujetos a la normativa checa que requieren declaraciones, cada persona responsable puede usar <strong>Descargar mi declaración</strong> y, después, adjuntar su JSON original a un ticket del equipo y registrar su propia aceptación. Las dos funciones cubren, por separado, la responsabilidad sobre la operación y la responsabilidad sobre el asiento contable.",
@@ -405,7 +408,7 @@
   "financeGeneralLedger": {
     "title": "Libro mayor",
     "text": [
-      "Abre <strong>Finanzas › Libro mayor</strong> y elige la moneda y la primera fecha contable. Añade las cuentas y contabiliza los saldos iniciales en esa fecha. Revisa los registros y los tipos de cambio antes de contabilizar. Tras la revisión, cierra el período y registra cualquier reversión en un período abierto.",
+      "Abre <strong>Administración › Finanzas › Configuración del libro mayor</strong> y elige la moneda y la primera fecha contable. Añade las cuentas aquí. En <strong>Finanzas › Libro mayor</strong>, contabiliza los saldos iniciales con esa fecha. Revisa los registros y los tipos de cambio antes de contabilizar. Tras la revisión, cierra el período y registra cualquier reversión en un período abierto.",
       "Revisa las propuestas de los programas en el libro mayor. Comprueba los registros sin contabilizar antes del cierre y contabiliza los ajustes posteriores en un período abierto."
     ]
   }
