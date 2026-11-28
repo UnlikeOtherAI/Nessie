@@ -78,7 +78,7 @@
   "financeBank": {
     "title": "Riconcilia un estratto conto bancario",
     "steps": [
-      "Apri <strong>Amministrazione › Finanze › Collegamenti bancari</strong> per collegare una banca del Regno Unito con Plaid oppure scegliere paese e banca con Salt Edge. Autorizza presso la banca l’accesso in sola lettura a saldi e movimenti.",
+      "In <strong>Amministrazione › Finanze › Collegamenti bancari</strong>, scegli Aggiungi il primo collegamento bancario. Cerca la banca in tutti i paesi supportati oppure scegli un paese per sfogliarne le banche. Seleziona la banca e autorizza l’accesso in sola lettura in finAPI. Al ritorno vedrai la banca e i suoi conti nella tabella.",
       "Apri <strong>Finanze</strong> › <strong>Riconciliazione bancaria</strong> › <strong>Importa estratto conto</strong>. Scegli il conto, inserisci la data di chiusura dell'estratto e il saldo di chiusura della banca, quindi allega il file CSV originale in UTF-8. Puoi anche aprire il conto in <strong>Conti</strong> e scegliere <strong>Riconciliazione bancaria</strong>. Lo stesso conto resta selezionato durante l’importazione e quando torni indietro.",
       "Usa le colonne <code>reference,date,description,amount</code>, date nel formato <code>YYYY-MM-DD</code> e importi con punto decimale. Usa importi positivi per le entrate e negativi per le uscite.",
       "Per un periodo senza movimenti bancari, carica un CSV con le sole intestazioni indicate sopra. Inserisci una data di chiusura nel periodo aperto per la quale non hai ancora salvato un estratto conto per quel conto. Inserisci il saldo finale dell’estratto precedente o il saldo iniziale del conto se è il primo estratto. Seleziona <strong>Verifica importazione</strong>, poi <strong>Importa estratto conto</strong>.",

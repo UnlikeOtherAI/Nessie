@@ -1765,7 +1765,7 @@
       "ledger": "Nastavení hlavní knihy"
     },
     "settings": "Nastavení financí",
-    "intro": "Vyberte poskytovatele. Lidé s přístupem k peněžnímu deníku tohoto týmu pak mohou zobrazit zůstatky a transakce pouze pro čtení.",
+    "intro": "Bankovní připojení umožňují týmu číst zůstatky a transakce.",
     "unavailable": "Tento poskytovatel není v této instalaci dostupný.",
     "bank": "Banka",
     "activity": "Poslední transakce (až 100 za 30 dní)",
@@ -1788,18 +1788,15 @@
       "connected": "Připojeno",
       "disconnecting": "Odpojuje se"
     },
-    "instructions": "Vyberte banku a účty, potvrďte přístup pouze pro čtení a vraťte se sem. Tlačítkem Obnovit bankovní údaje načtete poslední dostupné údaje.",
-    "start": {
-      "plaid": "Připojit britskou banku přes Plaid",
-      "saltedge": "Připojit banku přes Salt Edge"
-    },
-    "detail": {
-      "plaid": "Britské banky podporované službou Plaid.",
-      "saltedge": "V Salt Edge vyberte zemi a banku. Při vytváření spojení předá Nessie službě Salt Edge vaši přihlašovací e-mailovou adresu."
-    },
-    "provider": {
-      "plaid": "Plaid",
-      "saltedge": "Salt Edge"
-    }
+    "instructions": "Vyberte zemi nebo vyhledejte svou banku. Zvolte banku a ve finAPI schvalte přístup pouze pro čtení. Po návratu se účty zobrazí v tabulce.",
+    "first": "Přidat první bankovní připojení",
+    "add": "Přidat bankovní připojení",
+    "search": "Hledat země nebo banky",
+    "countries": "Země",
+    "allBanks": "Všechny banky",
+    "testBank": "Testovací banka",
+    "empty": "Zatím není připojena žádná banka.",
+    "accounts": "Připojené účty",
+    "state": "Stav"
   }
 }

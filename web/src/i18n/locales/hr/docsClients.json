@@ -78,7 +78,7 @@
   "financeBank": {
     "title": "Uskladite izvod banke",
     "steps": [
-      "Otvorite <strong>Administracija › Financije › Bankovne veze</strong> kako biste povezali britansku banku putem Plaida ili odabrali državu i banku putem Salt Edgea. U banci odobrite pristup stanjima i transakcijama samo za čitanje.",
+      "U <strong>Administracija › Financije › Bankovne veze</strong> dodajte prvu bankovnu vezu. Potražite banku u svim podržanim državama ili odaberite državu za prikaz njezinih banaka. Odaberite banku i u finAPI-ju odobrite pristup samo za čitanje. Nakon povratka tablica prikazuje banku i njezine račune.",
       "Otvorite <strong>Financije</strong> › <strong>Usklađivanje banke</strong> › <strong>Uvezi izvod</strong>. Odaberite račun, unesite datum završetka izvoda i zaključni saldo banke te priložite izvorni CSV u kodiranju UTF-8. Račun možete otvoriti i u odjeljku <strong>Računi</strong>, pa odabrati <strong>Usklađivanje banke</strong>. Isti račun ostaje odabran tijekom uvoza i kada se vratite.",
       "Koristite stupce <code>reference,date,description,amount</code>, datume u obliku <code>YYYY-MM-DD</code> i iznose s decimalnom točkom. Za uplate koristite pozitivne iznose, a za isplate negativne.",
       "Za razdoblje bez prometa na računu učitajte CSV datoteku koja sadrži samo navedena zaglavlja stupaca. Unesite datum završetka u otvorenom razdoblju za koji još nije spremljen izvod za taj račun. Unesite završno stanje prethodnog izvoda ili početno stanje računa ako je ovo prvi izvod. Odaberite <strong>Pregledaj uvoz</strong>, a zatim <strong>Uvezi izvod</strong>.",

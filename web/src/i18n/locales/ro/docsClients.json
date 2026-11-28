@@ -78,7 +78,7 @@
   "financeBank": {
     "title": "Reconciliați un extras bancar",
     "steps": [
-      "Deschideți <strong>Administrare › Finanțe › Conexiuni bancare</strong> pentru a conecta o bancă din Regatul Unit prin Plaid sau pentru a alege țara și banca prin Salt Edge. La bancă, aprobați accesul doar pentru citirea soldurilor și tranzacțiilor.",
+      "În <strong>Administrare › Finanțe › Conexiuni bancare</strong>, adăugați prima conexiune bancară. Căutați banca în toate țările acceptate sau alegeți o țară pentru a vedea băncile sale. Selectați banca și aprobați accesul doar pentru citire în finAPI. La întoarcere, banca și conturile sale vor apărea în tabel.",
       "Deschideți <strong>Finanțe</strong> › <strong>Reconciliere bancară</strong> › <strong>Import extras</strong>. Alegeți contul, introduceți data de sfârșit a extrasului și soldul de închidere al băncii, apoi atașați fișierul CSV original, în UTF-8. Poți deschide contul și din <strong>Conturi</strong>, apoi alege <strong>Reconciliere bancară</strong>. Același cont rămâne selectat în timpul importului și când revii.",
       "Folosiți coloanele <code>reference,date,description,amount</code>, datele în format <code>YYYY-MM-DD</code> și sumele cu punct zecimal. Folosiți sume pozitive pentru banii intrați și sume negative pentru banii ieșiți.",
       "Pentru o perioadă fără mișcări bancare, încarcă un fișier CSV care conține doar anteturile de coloană de mai sus. Introdu o dată de încheiere din perioada deschisă pentru care contul nu are deja un extras salvat. Introdu soldul final din extrasul anterior sau soldul inițial al contului, dacă acesta este primul extras. Alege <strong>Verifică importul</strong>, apoi <strong>Import extras</strong>.",

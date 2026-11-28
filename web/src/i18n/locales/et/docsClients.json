@@ -78,7 +78,7 @@
   "financeBank": {
     "title": "Pangaväljavõtte võrdlemine",
     "steps": [
-      "Ava <strong>Haldus › Rahandus › Pangaühendused</strong>, et ühendada Ühendkuningriigi pank Plaidi kaudu või valida Salt Edge’is riik ja pank. Anna pangas saldode ja tehingute lugemise luba.",
+      "Jaotises <strong>Haldus › Rahandus › Pangaühendused</strong> lisa esimene pangaühendus. Otsi panka kõigist toetatud riikidest või vali riik, et näha selle panku. Vali pank ja kinnita finAPI-s kirjutuskaitstud juurdepääs. Naastes näed tabelis panka ja selle kontosid.",
       "Avage <strong>Rahandus</strong> › <strong>Pangavõrdlus</strong> › <strong>Impordi väljavõte</strong>. Valige konto, sisestage väljavõtte lõppkuupäev ja panga lõppsaldo ning lisage originaal UTF-8 CSV-fail. Võid avada konto ka jaotises <strong>Kontod</strong> ning valida <strong>Pangavõrdlus</strong>. Sama konto jääb valituks nii importimisel kui ka tagasi liikudes.",
       "Kasutage veerge <code>reference,date,description,amount</code>, kuupäevi formaadis <code>YYYY-MM-DD</code> ning summasid kümnendpunktiga. Laekuva raha jaoks kasutage positiivseid summasid, väljamineva raha jaoks negatiivseid.",
       "Kui kontol perioodi jooksul liikumisi ei olnud, laadige üles CSV-fail, mis sisaldab ainult eespool nimetatud veerupäiseid. Sisestage avatud perioodi lõppkuupäev, mille kohta pole sellel kontol veel väljavõtet salvestatud. Sisestage eelmise väljavõtte lõppsaldo või esimese väljavõtte puhul konto algsaldo. Valige <strong>Vaata impordi üle</strong> ja seejärel <strong>Impordi väljavõte</strong>.",

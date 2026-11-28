@@ -78,7 +78,7 @@
   "financeBank": {
     "title": "Reconciliar um extrato bancário",
     "steps": [
-      "Abra <strong>Administração › Finanças › Ligações bancárias</strong> para ligar um banco do Reino Unido através da Plaid ou escolher um país e um banco através da Salt Edge. Autorize no banco o acesso de leitura aos saldos e aos movimentos.",
+      "Em <strong>Administração › Finanças › Ligações bancárias</strong>, adicione a primeira ligação bancária. Procure o banco em todos os países disponíveis ou escolha um país para ver os respetivos bancos. Selecione o banco e autorize o acesso só de leitura no finAPI. Ao regressar, verá o banco e as suas contas na tabela.",
       "Abra <strong>Finanças</strong> › <strong>Reconciliação bancária</strong> › <strong>Importar extrato</strong>. Escolha a conta, introduza a data de fim do extrato e o saldo de fecho do banco, e anexe o CSV original em UTF-8. Também pode abrir a conta em <strong>Contas</strong> e escolher <strong>Reconciliação bancária</strong>. A mesma conta mantém-se selecionada durante a importação e quando volta atrás.",
       "Use as colunas <code>reference,date,description,amount</code>, datas em <code>YYYY-MM-DD</code> e valores com ponto decimal. Use valores positivos para entradas de dinheiro e valores negativos para saídas de dinheiro.",
       "Para um período sem movimentos bancários, carregue um CSV que contenha apenas os cabeçalhos de coluna acima. Indique uma data de fecho no período em aberto para a qual ainda não exista um extrato guardado para a conta. Introduza o saldo final do extrato anterior ou o saldo inicial da conta, se for o primeiro extrato. Escolha <strong>Rever importação</strong> e, em seguida, <strong>Importar extrato</strong>.",

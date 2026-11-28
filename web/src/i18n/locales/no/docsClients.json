@@ -78,7 +78,7 @@
   "financeBank": {
     "title": "Avstem en kontoutskrift",
     "steps": [
-      "Åpne <strong>Administrasjon › Økonomi › Bankforbindelser</strong> for å koble til en britisk bank via Plaid eller velge land og bank via Salt Edge. Godkjenn lesetilgang til saldoer og transaksjoner hos banken.",
+      "Under <strong>Administrasjon › Økonomi › Bankforbindelser</strong> kan du legge til din første bankforbindelse. Søk etter banken i alle støttede land, eller velg et land for å se bankene der. Velg banken og godkjenn lesetilgang i finAPI. Når du kommer tilbake, vises banken og kontoene i tabellen.",
       "Åpne <strong>Økonomi</strong> › <strong>Bankavstemming</strong> › <strong>Importer kontoutskrift</strong>. Velg kontoen, skriv inn sluttdatoen for kontoutskriften og bankens utgående saldo, og legg ved originalfilen i UTF-8 CSV-format. Du kan også åpne kontoen under <strong>Kontoer</strong> og velge <strong>Bankavstemming</strong>. Den samme kontoen forblir valgt under importen og når du går tilbake.",
       "Bruk kolonnene <code>reference,date,description,amount</code>, datoer i formatet <code>YYYY-MM-DD</code> og beløp med desimalpunktum. Bruk positive beløp for innbetalinger og negative beløp for utbetalinger.",
       "For en periode uten bevegelser på kontoen laster du opp en CSV-fil med bare kolonneoverskriftene ovenfor. Legg inn en sluttdato i den åpne perioden som kontoen ikke allerede har en lagret utskrift for. Angi sluttsaldoen fra forrige kontoutskrift eller kontoens åpningssaldo hvis dette er den første utskriften. Velg <strong>Gjennomgå import</strong> og deretter <strong>Importer kontoutskrift</strong>.",

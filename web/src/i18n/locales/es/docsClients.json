@@ -78,7 +78,7 @@
   "financeBank": {
     "title": "Realizar la conciliación bancaria de un extracto",
     "steps": [
-      "Abre <strong>Administración › Finanzas › Conexiones bancarias</strong> para conectar un banco del Reino Unido con Plaid o elegir un país y un banco con Salt Edge. Autoriza en el banco el acceso de solo lectura a saldos y movimientos.",
+      "En <strong>Administración › Finanzas › Conexiones bancarias</strong>, selecciona Añadir tu primera conexión bancaria. Busca tu banco en todos los países disponibles o elige un país para ver sus bancos. Selecciona el banco y autoriza el acceso de solo lectura en finAPI. Al volver, verás el banco y sus cuentas en la tabla.",
       "Abra <strong>Finanzas</strong> › <strong>Conciliación bancaria</strong> › <strong>Importar extracto</strong>. Elija la cuenta, introduzca la fecha de cierre del extracto y el saldo final del banco, y adjunte el CSV original en UTF-8. También puedes abrir la cuenta en <strong>Cuentas</strong> y elegir <strong>Conciliación bancaria</strong>. La misma cuenta sigue seleccionada durante la importación y al volver atrás.",
       "Use las columnas <code>reference,date,description,amount</code>, con fechas en formato <code>YYYY-MM-DD</code> e importes con punto decimal. Use importes positivos para las entradas de dinero y negativos para las salidas.",
       "Para un período sin actividad bancaria, suba un CSV que solo contenga los encabezados indicados. Indique una fecha de cierre dentro del período abierto para la que todavía no haya un extracto guardado para esa cuenta. Introduzca el saldo final del extracto anterior o el saldo inicial de la cuenta si es su primer extracto. Elija <strong>Revisar importación</strong> y después <strong>Importar extracto</strong>.",

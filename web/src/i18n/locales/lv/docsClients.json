@@ -78,7 +78,7 @@
   "financeBank": {
     "title": "Saskaņot bankas izrakstu",
     "steps": [
-      "Atveriet <strong>Administrācija › Finanses › Banku savienojumi</strong>, lai pievienotu Apvienotās Karalistes banku ar Plaid vai izvēlētos valsti un banku ar Salt Edge. Bankā piešķiriet piekļuvi atlikumiem un darījumiem tikai lasīšanai.",
+      "Sadaļā <strong>Administrācija › Finanses › Banku savienojumi</strong> pievienojiet pirmo bankas savienojumu. Meklējiet banku visās atbalstītajās valstīs vai izvēlieties valsti, lai skatītu tās bankas. Atlasiet banku un finAPI apstipriniet tikai lasīšanas piekļuvi. Pēc atgriešanās tabulā būs redzama banka un tās konti.",
       "Atveriet <strong>Finanses</strong> › <strong>Bankas saskaņošana</strong> › <strong>Importēt izrakstu</strong>. Izvēlieties kontu, ievadiet izraksta beigu datumu un bankas noslēguma atlikumu un pievienojiet oriģinālo UTF-8 CSV failu. Varat arī sadaļā <strong>Konti</strong> atvērt kontu un izvēlēties <strong>Bankas saskaņošana</strong>. Tas pats konts paliek atlasīts gan importēšanas laikā, gan atgriežoties iepriekšējā skatā.",
       "Izmantojiet kolonnas <code>reference,date,description,amount</code>, datumus formātā <code>YYYY-MM-DD</code> un summas ar decimālpunktu. Ienākošajiem maksājumiem izmantojiet pozitīvas summas, bet izejošajiem — negatīvas.",
       "Lai reģistrētu periodu bez bankas darījumiem, augšupielādējiet CSV failu, kurā ir tikai iepriekš norādītie kolonnu virsraksti. Ievadiet beigu datumu atvērtā periodā, kuram šajā kontā vēl nav saglabāts izraksts. Ievadiet iepriekšējā izraksta beigu atlikumu vai konta sākuma atlikumu, ja šis ir pirmais izraksts. Izvēlieties <strong>Pārskatīt importu</strong>, tad <strong>Importēt izrakstu</strong>.",

@@ -78,7 +78,7 @@
   "financeBank": {
     "title": "Párování bankovního výpisu",
     "steps": [
-      "Otevřete <strong>Správa › Finance › Bankovní připojení</strong>. Britskou banku připojíte přes Plaid. V Salt Edge vyberte stát a banku. V bance schvalte přístup k zůstatkům a transakcím pouze pro čtení.",
+      "V <strong>Správa › Finance › Bankovní připojení</strong> zvolte Přidat první bankovní připojení. Vyhledejte banku ve všech podporovaných zemích nebo vyberte zemi a procházejte její banky. Zvolte banku a ve finAPI schvalte přístup pouze pro čtení. Po návratu uvidíte v tabulce banku a její účty.",
       "Otevřete <strong>Finance</strong> › <strong>Párování výpisu</strong> › <strong>Importovat výpis</strong>. Zvolte účet, zadejte datum konce výpisu a závěrečný zůstatek banky a připojte originální soubor UTF-8 CSV. Účet můžete otevřít také v části <strong>Účty</strong> a pak zvolit <strong>Párování výpisu</strong>. Stejný účet zůstane vybraný při importu i po návratu zpět.",
       "Použijte sloupce <code>reference,date,description,amount</code>, data ve formátu <code>YYYY-MM-DD</code> a částky s desetinnou tečkou. Kladné částky používejte pro příjmy a záporné částky pro výdaje.",
       "Období bez pohybů na účtu zaznamenáte nahráním souboru CSV, který obsahuje pouze uvedené názvy sloupců. Zadejte datum konce v otevřeném období, ke kterému pro tento účet ještě není uložený výpis. Zadejte konečný zůstatek předchozího výpisu. U prvního výpisu použijte počáteční zůstatek účtu. Zvolte <strong>Zkontrolovat import</strong> a potom <strong>Importovat výpis</strong>.",

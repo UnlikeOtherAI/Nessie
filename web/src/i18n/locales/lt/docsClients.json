@@ -78,7 +78,7 @@
   "financeBank": {
     "title": "Suderinti banko išrašą",
     "steps": [
-      "Atverkite <strong>Administravimas › Finansai › Bankų ryšiai</strong> ir prijunkite palaikomą JK banką per „Plaid“ arba pasirinkite šalį ir banką per „Salt Edge“. Banke suteikite leidimą tik skaityti likučius ir operacijas.",
+      "Skiltyje <strong>Administravimas › Finansai › Bankų ryšiai</strong> pridėkite pirmą banko ryšį. Ieškokite banko visose palaikomose šalyse arba pasirinkite šalį ir peržiūrėkite jos bankus. Pasirinkite banką ir „finAPI“ suteikite tik skaitymo prieigą. Grįžę lentelėje matysite banką ir jo sąskaitas.",
       "Atidarykite <strong>Finansai</strong> › <strong>Banko išrašo suderinimas</strong> › <strong>Importuoti išrašą</strong>. Pasirinkite sąskaitą, įveskite išrašo pabaigos datą ir banko uždarymo likutį, tada prikabinkite originalų UTF-8 CSV failą. Taip pat galite atverti sąskaitą skiltyje <strong>Sąskaitos</strong> ir pasirinkti <strong>Banko išrašo suderinimas</strong>. Ta pati sąskaita lieka pasirinkta importuojant ir grįžus atgal.",
       "Naudokite stulpelius <code>reference,date,description,amount</code>, datas formatu <code>YYYY-MM-DD</code>, o sumas rašykite su dešimtainiu tašku. Teigiamos sumos žymi pinigų įplaukas, neigiamos – pinigų išmokas.",
       "Laikotarpiui be banko operacijų įkelkite CSV failą, kuriame yra tik pirmiau nurodytos stulpelių antraštės. Įveskite atviro laikotarpio pabaigos datą, kuriai dar neišsaugotas šios sąskaitos išrašas. Įveskite ankstesnio išrašo galutinį likutį arba sąskaitos pradinį likutį, jei tai pirmasis išrašas. Pasirinkite <strong>Peržiūrėti importą</strong>, tada <strong>Importuoti išrašą</strong>.",

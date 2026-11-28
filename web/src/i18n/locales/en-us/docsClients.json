@@ -78,7 +78,7 @@
   "financeBank": {
     "title": "Reconcile a bank statement",
     "steps": [
-      "Open <strong>Admin › Finance › Bank connections</strong> to connect a supported UK bank with Plaid or choose a country and bank with Salt Edge. Approve read-only access to balances and transactions at your bank.",
+      "In <strong>Admin › Finance › Bank connections</strong>, select Add your first bank connection. Search for your bank across supported countries or pick a country to browse its banks. Select your bank and approve read-only access in finAPI. When you return, the table shows the bank and its accounts.",
       "Open <strong>Finance</strong> › <strong>Bank reconciliation</strong> › <strong>Import statement</strong>. Choose the account, enter the statement end date and the bank’s closing balance, and attach the original UTF-8 CSV. You can also open the account in <strong>Accounts</strong> and choose <strong>Bank reconciliation</strong>. The same account stays selected during import and when you go back.",
       "Use the columns <code>reference,date,description,amount</code>, dates in <code>YYYY-MM-DD</code>, and amounts with a decimal point. Use positive amounts for money in and negative amounts for money out.",
       "For a period with no bank activity, upload a CSV with only the column headings above. Enter an end date in the open period with no statement already saved for that account and date. Enter the previous statement’s closing balance, or the account’s opening balance for its first statement. Choose <strong>Review import</strong>, then <strong>Import statement</strong>.",
