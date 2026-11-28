@@ -197,6 +197,11 @@
       "title": "Synchronizuj dokumenty z komputerem",
       "summary": "Przechowuj kopię dokumentów zespołu w folderze na swoim komputerze i synchronizuj zmiany w obie strony."
     },
+    "teamFinance": {
+      "navLabel": "Finanse zespołu",
+      "title": "Prowadź księgi zespołu w Nessie Finance",
+      "summary": "Sprawdź, ile klient jeszcze jest winien, znajdź paragon do wydatku i porównaj księgi z wyciągiem bankowym."
+    },
     "sharedDocuments": {
       "navLabel": "Udostępnione dokumenty",
       "title": "Udostępnione dokumenty do wspólnej pracy z agentami",

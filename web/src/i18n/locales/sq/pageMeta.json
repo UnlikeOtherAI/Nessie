@@ -271,6 +271,11 @@
       "navLabel": "Mbështetja e klientëve",
       "title": "Mbështetje klientësh që përgjigjet nga ajo që dini",
       "summary": "Çdo kanal klientësh në një kuti hyrëse. Një agjent përgjigjet nga dokumentet që keni zgjedhur, në gjuhën e klientit, dhe ia kalon bisedën një personi kur nuk është i sigurt."
+    },
+    "teamFinance": {
+      "navLabel": "Financat e ekipit",
+      "title": "Mbani librat e ekipit me Nessie Finance",
+      "summary": "Shihni sa i detyrohet ende një klient, gjeni dëftesën pas një shpenzimi dhe kontrolloni librat me ekstraktin bankar."
     }
   }
 }

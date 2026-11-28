@@ -3,9 +3,11 @@
     "title": "Praca z finansami zespołu",
     "text": [
       "Wybierz zespół i otwórz <strong>Finanse</strong> w głównej nawigacji. Każdy zespół ma własne rekordy. Twój dostęp w tym zespole określa, co możesz zobaczyć i zmienić.",
-      "<strong>Demo z przykładowymi rekordami</strong> to przewodnik składający się z 547 ekranów z fikcyjnymi danymi. W księdze kasowej zespołu rejestrujesz pieniądze, które już się przemieściły. Nawet wpis przelewu odnotowuje jedynie przepływ w Twoich księgach."
+      "<strong>Demo z przykładowymi rekordami</strong> to przewodnik składający się z 547 ekranów z fikcyjnymi danymi. W księdze kasowej zespołu rejestrujesz pieniądze, które już się przemieściły. Nawet wpis przelewu odnotowuje jedynie przepływ w Twoich księgach.",
+      "Jeśli połączony program prosi o zmianę własności ksiąg w Xero, otwórz <strong>Aplikacje</strong> › <strong>Xero</strong> › <strong>Przegląd</strong>. Wybierz połączenie zespołu, sprawdź organizację w Xero, a następnie potwierdź lub odrzuć wniosek. Finanse Nessie działają także bez Xero."
     ],
     "items": [
+      "<financeClientBalance>Sprawdź saldo klienta</financeClientBalance>",
       "<financeAccounts>Przeglądanie kont i korygowanie transakcji</financeAccounts>",
       "<financeCategories>Kategoryzuj i oznaczaj transakcje</financeCategories>",
       "<financeReceipts>Rejestrowanie i księgowanie rachunku za wydatek</financeReceipts>",
@@ -25,25 +27,32 @@
     "steps": [
       "Otwórz <strong>Finanse</strong> › <strong>Konta</strong> i wybierz <strong>Dodaj konto</strong>. Wpisz nazwę, walutę, datę otwarcia i saldo początkowe. Do nowych wpisów używaj aktywnego konta.",
       "Otwórz konto, aby przejrzeć jego transakcje. Ustaw <strong>Do dnia</strong>, aby zobaczyć saldo na wskazaną datę księgowania. Wybierz <strong>Zarządzaj kontem</strong>, aby zmienić nazwę, zarchiwizować lub reaktywować konto. Przed archiwizacją zakończ pozostałe harmonogramy. Konto zachowuje historię i saldo.",
-      "Z poziomu konta lub z <strong>Transakcje</strong> otwórz wpis, który chcesz skorygować. Najpierw usuń ewentualne dopasowanie do wyciągu bankowego, a w przypadku przelewu sprawdź oba konta. Wybierz <strong>Storno transakcji</strong> lub <strong>Storno przelewu</strong> i wpisz datę oraz powód. Storno przelewu równoważy oba wpisy. Jeśli transakcja pochodzi z rachunku, otwórz rachunek, aby go poprawić."
+      "Z poziomu konta lub z <strong>Transakcje</strong> otwórz wpis, który chcesz skorygować. Najpierw usuń ewentualne dopasowanie do wyciągu bankowego, a w przypadku przelewu sprawdź oba konta. Wybierz <strong>Storno transakcji</strong> lub <strong>Storno przelewu</strong> i wpisz datę oraz powód. Storno przelewu równoważy oba wpisy. Jeśli transakcja pochodzi z rachunku, otwórz rachunek, aby go poprawić.",
+      "Przejrzyj wnioski połączonych programów w sekcji <strong>Zatwierdzenia księgi kasowej</strong>.",
+      "Aby sprawdzić zapisaną operację, otwórz <strong>Finanse</strong> › <strong>Transakcje</strong> › <strong>Wyszukaj operację finansową</strong> i wprowadź pierwotny klucz. Potrzebujesz uprawnienia do odzyskiwania operacji w wybranym zespole i dostępu do powiązanego rekordu."
     ]
   },
   "financeCategories": {
     "title": "Kategoryzuj i oznaczaj transakcje",
     "steps": [
       "Otwórz <strong>Finanse</strong> › <strong>Preferencje</strong>, aby dodać, zmienić nazwę, zarchiwizować lub przywrócić kategorię albo tag. Zarchiwizowane pozycje pozostają w istniejących transakcjach i nie są dostępne przy nowych przypisaniach. Otwórz kategorię lub tag, aby zobaczyć pasujące transakcje.",
-      "W sekcji <strong>Transakcje</strong> otwórz wpis, aby przypisać kategorie i tagi. Aby podzielić go między kategorie, wpisz kwoty, których suma równa się pierwotnej kwocie ze znakiem w walucie transakcji. Wpis zachowuje historię tych zmian."
+      "W sekcji <strong>Transakcje</strong> otwórz wpis, aby przypisać kategorie i tagi. Aby podzielić go między kategorie, wpisz kwoty, których suma równa się pierwotnej kwocie ze znakiem w walucie transakcji. Wpis zachowuje historię tych zmian.",
+      "Historia kategorii i tagów pokazuje identyfikator użytkownika przy każdej nowej zmianie."
     ]
   },
   "financeReceipts": {
     "title": "Rejestrowanie i księgowanie rachunku za wydatek",
     "steps": [
-      "Otwórz <strong>Finanse</strong> › <strong>Rachunki</strong>. W razie potrzeby dodaj dostawcę, następnie wybierz <strong>Dodaj rachunek</strong> i załącz oryginalny plik PDF, JPEG lub PNG o wielkości do 5 MiB. Wpisz kwotę i walutę podane na rachunku.",
+      "Otwórz <strong>Finanse</strong> › <strong>Rachunki</strong>. W razie potrzeby dodaj dostawcę, następnie wybierz <strong>Dodaj rachunek</strong> i załącz oryginalny plik PDF, JPEG lub PNG o wielkości do 5 MiB. Wpisz kwotę i walutę podane na rachunku. Możesz też poprosić o sugestię podczas dodawania paragonu.",
       "Otwórz zapisany rachunek i wybierz <strong>Zaksięguj wydatek</strong>. Wybierz aktywne konto w walucie rachunku i wpisz rzeczywistą datę płatności. Oryginał możesz pobrać z rachunku.",
-      "Aby poprawić zaksięgowany rachunek, najpierw usuń dopasowanie do wyciągu bankowego z jego transakcji. Otwórz rachunek, wybierz <strong>Unieważnij rachunek</strong> i podaj powód oraz datę korekty. Oryginał i korekta pozostają w <strong>Historia rachunków</strong>."
+      "Aby poprawić zaksięgowany rachunek, najpierw usuń dopasowanie do wyciągu bankowego z jego transakcji. Otwórz rachunek, wybierz <strong>Unieważnij rachunek</strong> i podaj powód oraz datę korekty. Oryginał i korekta pozostają w <strong>Historia rachunków</strong>.",
+      "Przejrzyj wnioski połączonych programów w sekcji <strong>Zatwierdzenia księgi kasowej</strong>."
     ],
     "after": [
-      "Aby rozbić na pozycje rachunek, który nie został zaksięgowany, otwórz <strong>Pozycje</strong> i wybierz <strong>Dodaj pozycję rachunku</strong> lub <strong>Edytuj pozycje</strong>. Przed zarejestrowaniem lub powiązaniem rachunku sprawdź, czy pozycje sumują się do zapisanej kwoty rachunku. Jeśli ten sam plik został już zachowany, wybierz <strong>Otwórz zachowany rachunek</strong>, aby otworzyć oryginał i sprawdzić jego dane."
+      "Administrator może przyznać osobne uprawnienia do dodawania i edytowania dowodów zakupu, księgowania wydatków oraz anulowania dowodów zakupu. Jeśli w Finansach pojawi się opcja ponownego otwarcia duplikatu, otworzy ona dowód zakupu przesłany przez Ciebie.",
+      "Aby rozbić na pozycje rachunek, który nie został zaksięgowany, otwórz <strong>Pozycje</strong> i wybierz <strong>Dodaj pozycję rachunku</strong> lub <strong>Edytuj pozycje</strong>. Przed zarejestrowaniem lub powiązaniem rachunku sprawdź, czy pozycje sumują się do zapisanej kwoty rachunku. Jeśli ten sam plik został już zachowany, wybierz <strong>Otwórz zachowany rachunek</strong>, aby otworzyć oryginał i sprawdzić jego dane.",
+      "Wybierz oryginalny plik, aby go wyświetlić lub pobrać. Jeśli wydrukowana cena jednostkowa zawiera VAT, wybierz cenę z VAT i wpisz cenę z paragonu.",
+      "Wybierz <strong>Zaproponuj kategorię</strong>, aby poprosić model zespołu o kategorię wydatku. Porównaj propozycję z oryginałem, a potem ją zaakceptuj albo wybierz inną kategorię. Kategoria zostaje przypisana do wydatku, gdy go zaksięgujesz lub powiążesz. Najpierw dodaj kategorie wydatków w <strong>Finanse</strong> › <strong>Preferencje</strong>. Jeśli pliku nie można odczytać lub żaden model AI nie jest dostępny, wybierz kategorię samodzielnie."
     ]
   },
   "financeReceiptMatching": {
@@ -57,18 +66,27 @@
   "financeSupplierBills": {
     "title": "Śledź faktury dostawców i płatności",
     "steps": [
+      "Użyj innego oznaczenia dla każdego dostawcy o tej samej nazwie.",
       "Otwórz <strong>Finanse</strong> › <strong>Dostawcy</strong>, wybierz dostawcę i kliknij <strong>Zapisz fakturę</strong>. Wprowadź dane faktury i zapisz. Aby zachować oryginał przy fakturze, wybierz niezaksięgowany <strong>Rachunek źródłowy</strong> o tej samej kwocie i walucie. Musi on wskazywać tego samego dostawcę lub mieć puste pole dostawcy. Otwórz rachunek źródłowy, aby pobrać oryginał.",
       "Otwórz zapisaną fakturę w sekcji <strong>Faktury dostawców</strong>. Aby zmniejszyć kwotę do zapłaty, wybierz <strong>Zarejestruj kredyt dostawcy</strong> i wpisz kredyt nie większy niż kwota pozostała do zapłaty. W przypadku środków, które już zapłaciłeś, wybierz <strong>Zarejestruj dokonaną płatność</strong> i wskaż aktywne konto w walucie faktury. Możesz zarejestrować płatność częściową. Zapisanie dodaje wychodzący wpis kasowy o ujemnej kwocie.",
-      "Aby poprawić zapis płatności, najpierw usuń dopasowanie do banku z jego wpisu kasowego. W fakturze dostawcy wybierz <strong>Storno wpisu płatności</strong>, podaj powód i użyj daty z otwartego okresu. Płatność i korekta pozostają w historii faktury."
+      "Aby poprawić zapis płatności, najpierw usuń dopasowanie do banku z jego wpisu kasowego. W fakturze dostawcy wybierz <strong>Storno wpisu płatności</strong>, podaj powód i użyj daty z otwartego okresu. Płatność i korekta pozostają w historii faktury.",
+      "Aby poprawić notę kredytową dostawcy, <strong>cofnij jej zapis w historii faktury</strong>. Przed <strong>anulowaniem faktury</strong> cofnij powiązane płatności i noty kredytowe. Faktura, dokument źródłowy i historia pozostają zapisane.",
+      "Gdy połączony program zaproponuje zmianę, otwórz dostawcę lub fakturę. Sprawdź kwoty i ewentualny przepływ pieniędzy, a następnie zatwierdź albo odrzuć propozycję.",
+      "Połącz zaksięgowane obciążenie z fakturą. Odłączenie zachowuje pierwotny zapis."
     ]
   },
   "financeBank": {
     "title": "Uzgadnianie wyciągu bankowego",
     "steps": [
-      "Otwórz <strong>Finanse</strong> › <strong>Uzgadnianie bankowe</strong> › <strong>Importuj wyciąg</strong>. Wybierz konto, wpisz datę końcową wyciągu oraz saldo końcowe banku i załącz oryginalny plik CSV w kodowaniu UTF-8.",
+      "Otwórz <strong>Finanse</strong> › <strong>Uzgadnianie bankowe</strong> › <strong>Importuj wyciąg</strong>. Wybierz konto, wpisz datę końcową wyciągu oraz saldo końcowe banku i załącz oryginalny plik CSV w kodowaniu UTF-8. Możesz też otworzyć konto w sekcji <strong>Konta</strong>, a potem wybrać <strong>Uzgadnianie bankowe</strong>. To samo konto pozostaje wybrane podczas importu i po powrocie.",
       "Użyj kolumn <code>reference,date,description,amount</code>, dat w formacie <code>YYYY-MM-DD</code> oraz kwot z kropką dziesiętną. Używaj dodatnich kwot dla wpływów i ujemnych kwot dla wypływów.",
+      "Aby zarejestrować okres bez operacji bankowych, prześlij plik CSV zawierający tylko wymienione wyżej nagłówki kolumn. Wpisz datę końcową w otwartym okresie, dla której nie zapisano jeszcze wyciągu z tego rachunku. Podaj saldo końcowe poprzedniego wyciągu lub saldo początkowe rachunku, jeśli jest to pierwszy wyciąg. Wybierz <strong>Sprawdź import</strong>, a następnie <strong>Importuj wyciąg</strong>.",
       "Wybierz <strong>Sprawdź import</strong> i zweryfikuj wiersze nieprawidłowe, zduplikowane lub sprzeczne. Popraw błędy w pliku CSV i ponów import. Otwórz niedopasowaną pozycję i wybierz <strong>Dopasuj transakcję</strong> dla wpisu na tym samym koncie o tej samej kwocie ze znakiem.",
-      "Wybierz <strong>Zamknij wyciąg</strong>, gdy wszystkie pozycje i transakcje do daty końcowej są dopasowane, a salda się zgadzają. Aby wprowadzić korektę, użyj <strong>Otwórz wyciąg ponownie</strong> na najnowszym zamkniętym wyciągu i podaj powód. Możesz przeglądać jego historię i pobrać zachowany oryginał."
+      "Jeśli jedna pozycja wyciągu obejmuje kilka zapisów, na przykład przelew i opłatę za niego, wybierz w tej pozycji <strong>Połącz transakcje</strong>. Wybierz co najmniej dwa pasujące zapisy na tym samym rachunku i w tej samej walucie, których kwoty z uwzględnieniem znaków sumują się dokładnie do kwoty pozycji. Wybierz <strong>Dopasuj wybrane transakcje</strong> i potwierdź.",
+      "Otwórz prośbę programu z linku do odpowiedniej pozycji wyciągu. Porównaj <strong>Przed</strong> i <strong>Po</strong>, aby sprawdzić daty i kwoty zapisów objętych zmianą. W prośbie wybierz <strong>Dopasuj wybrane transakcje</strong>, aby ją potwierdzić.",
+      "Wybierz <strong>Zamknij wyciąg</strong>, gdy wszystkie pozycje i transakcje do daty końcowej są dopasowane, a salda się zgadzają. Aby wprowadzić korektę, użyj <strong>Otwórz wyciąg ponownie</strong> na najnowszym zamkniętym wyciągu i podaj powód. Możesz przeglądać jego historię i pobrać zachowany oryginał.",
+      "Otwórz pozycję wyciągu i w historii dopasowań sprawdź transakcje przed zmianą i po niej, identyfikator użytkownika oraz czas zmiany.",
+      "Otwórz link do propozycji z połączonego programu. Sprawdź pozycje wyciągu lub salda, a następnie zatwierdź albo odrzuć zmianę."
     ]
   },
   "financeTemplates": {
@@ -87,10 +105,12 @@
     "steps": [
       "Otwórz <strong>Finanse</strong> › <strong>Zaplanowane wpisy</strong> › <strong>Nowy harmonogram</strong>. Wybierz aktywne konto i wpisz dodatnią kwotę dla wpływu lub ujemną kwotę dla wypływu.",
       "Ustaw częstotliwość i pierwszą datę. Harmonogram możesz zakończyć w określonym dniu lub po określonej liczbie wystąpień. Przed zapisaniem sprawdź <strong>Najbliższe wystąpienia</strong>.",
-      "Gdy wpis stanie się wymagalny, wybierz <strong>Zaksięguj wpis</strong> i potwierdź rzeczywistą kwotę oraz opis, aby go zaksięgować, albo wybierz <strong>Pomiń wpis</strong>. Za pomocą elementów sterujących harmonogramem edytujesz przyszłe wpisy, wstrzymujesz, wznawiasz lub anulujesz harmonogram. Przy wznowieniu wybierz, czy przejrzeć przegapione terminy, czy je pominąć."
+      "Gdy wpis stanie się wymagalny, wybierz <strong>Zaksięguj wpis</strong> i potwierdź rzeczywistą kwotę oraz opis, aby go zaksięgować, albo wybierz <strong>Pomiń wpis</strong>. Za pomocą elementów sterujących harmonogramem edytujesz przyszłe wpisy, wstrzymujesz, wznawiasz lub anulujesz harmonogram. Przy wznowieniu wybierz, czy przejrzeć przegapione terminy, czy je pominąć.",
+      "Połączona aplikacja może poprosić Cię o zaksięgowanie pozycji, której termin już nadszedł. Otwórz harmonogram z prośby i przed podjęciem decyzji sprawdź datę, konta i kwoty. Z ukończonej prośby możesz przejść do zaksięgowanej transakcji."
     ]
   },
   "financeCashReports": {
+    "text": ["Nowe eksporty zawierają salda środków pieniężnych na początek i koniec okresu. Zapisy odwracające stosują kurs z dnia pierwotnego zapisu. Moment odcięcia należności jest wyznaczany według strefy czasowej raportu."],
     "title": "Przeglądaj raporty kasowe i zamroź eksport dla księgowego",
     "steps": [
       "W sekcji <strong>Finanse</strong> znajdź <strong>Salda kasowe</strong> i wybierz <strong>Raporty</strong>. Ustaw <strong>Od</strong> i <strong>Do</strong>, opcjonalnie wybierz walutę raportowania, a następnie kliknij <strong>Zastosuj okres</strong>.",
@@ -101,6 +121,12 @@
     "after": [
       "Eksport zawiera szczegóły wyciągów bankowych kończących się w wybranym okresie oraz linki do ich oryginałów. Gdy dane są dostępne, obejmuje też należności i rachunki dostawców do daty końcowej. Eksport wymienia sekcje, których nie udało się uwzględnić. Aby pobrać zapisany eksport zawierający należności, potrzebujesz dostępu do tych rekordów.",
       "Dla zespołu z zapisanymi należnościami możesz zamrozić eksport przed dodaniem konta kasowego. Potrzebujesz uprawnień do przeglądania i tworzenia zapisów kasowych oraz do odczytu należności zespołu."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Zestawienia księgowe",
+    "text": [
+      "Otwórz Finanse → Raporty → Zestawienia księgowe i wybierz okres. Otwórz konto, aby zobaczyć zapisy składające się na jego saldo. Zestawienia i pobrane pliki obejmują zaksięgowane zapisy do wyświetlonego numeru włącznie."
     ]
   },
   "financeReporting": {
@@ -118,10 +144,20 @@
       "Otwórz zapisany szkic i wybierz <strong>Przejrzyj zapisaną fakturę</strong>. Sprawdź dane i wybierz <strong>Przygotuj dokument z numeracją</strong>. Użyj <strong>Otwórz przygotowanie z numeracją</strong> lub znajdź je w <strong>Przygotowane dokumenty</strong>, a następnie wybierz <strong>Pobierz zabezpieczony PDF</strong>.",
       "W przygotowaniu wybierz <strong>Dołącz oryginalny dowód</strong> i wskaż oryginalny JSON z wpisu zgłoszeniowego zespołu, który możesz odczytać. Sprawdź, czy zapisano, kiedy odbiorcy wysłano dokładny plik PDF lub kiedy mógł on uzyskać do niego dostęp. Przejrzyj dane i wybierz <strong>Zarejestruj ten dowód</strong>.",
       "W przypadku dokumentów czeskich wymagających oświadczeń każda odpowiedzialna osoba może wybrać <strong>Pobierz moje oświadczenie</strong>, a następnie dołączyć swój oryginalny JSON do zgłoszenia zespołu i zarejestrować własną akceptację. Obie role to dwa odrębne obowiązki: odpowiedzialność za transakcję oraz odpowiedzialność za zapis księgowy.",
-      "Gdy wymagane dowody są zarejestrowane, wybierz <strong>Zakończ wystawienie</strong>, a następnie <strong>Potwierdź wystawienie</strong>. Użyj <strong>Otwórz wystawiony dokument</strong>, aby sprawdzić wynik. Przygotowanie z numeracją uznaje się za wystawione po potwierdzeniu, a Nessie rejestruje wystawienie."
+      "Gdy wymagane dowody są zarejestrowane, wybierz <strong>Zakończ wystawienie</strong>, a następnie <strong>Potwierdź wystawienie</strong>. Użyj <strong>Otwórz wystawiony dokument</strong>, aby sprawdzić wynik. Przygotowanie z numeracją uznaje się za wystawione po potwierdzeniu, a Nessie rejestruje wystawienie.",
+      "W Finansach otwórz wystawioną notę kredytową. Przypisz dostępny kredyt do faktury lub zarejestruj dokonany już zwrot."
     ],
     "after": [
       "Aby wysłać ustalony plik PDF z numerowanego przygotowania e-mailem, wybierz <strong>Wyślij PDF e-mailem</strong> w dniu wystawienia dokumentu (UTC). Wybierz skrzynkę Mail udostępnioną zespołowi i sprawdź zapisanego odbiorcę, plik PDF oraz treść wiadomości. Wybierz <strong>Przejrzyj wiadomość</strong>, a następnie <strong>Wyślij wiadomość</strong>. Jeśli wynik jest niejasny, wybierz <strong>Sprawdź status wysyłki</strong>. Przyjęcie wiadomości przez serwer Mail zapisuje dowód przesłania. Wróć do przygotowania, aby potwierdzić wystawienie."
+    ]
+  },
+  "financeClientBalance": {
+    "title": "Sprawdź saldo klienta",
+    "text": [
+      "Otwórz <strong>Klienci</strong>, wybierz klienta, a potem otwórz <strong>Finanse</strong>.",
+      "<strong>Saldo faktur</strong> pokazuje kwotę pozostałą do zapłaty na wystawionych fakturach. <strong>Saldo netto</strong> odejmuje od niej dostępne, nierozliczone kwoty z zarejestrowanych wpłat i uznań tego samego dłużnika. Każda waluta jest wyświetlana oddzielnie. Ujemne saldo netto oznacza kwotę na korzyść klienta. Jeśli brakuje niezbędnych danych, saldo netto nie jest dostępne.",
+      "Otwarta faktura na 120 GBP i zarejestrowana nierozliczona wpłata 50 GBP tego samego dłużnika dają saldo faktur 120 GBP i saldo netto 70 GBP.",
+      "Zaległe kwoty znajdziesz w sekcji <strong>Umowne terminy płatności</strong>. Gdy zarejestrowane kwoty pozwalają tylko na jeden podział na część sporną i bezsporną, część bezsporna po terminie płatności jest wyświetlana jako zaległa. Jeśli możliwych jest kilka podziałów, podział pozostałego salda pozostaje nieustalony."
     ]
   },
   "financePayments": {
@@ -130,6 +166,7 @@
       "W sekcji <strong>Finanse</strong> › <strong>Zarejestrowane wpływy i zwroty</strong> wybierz <strong>Zarejestruj otrzymane środki</strong>, aby zarejestrować środki już otrzymane. Wpisz pierwotnego dłużnika, kwotę, walutę i datę oraz wskaż pierwotne zestawienie lub pokwitowanie. Sprawdź i potwierdź zapis.",
       "Otwórz pokwitowanie i wybierz <strong>Przypisz do faktury</strong>. Wybierz wystawioną fakturę i kwotę. Aby skorygować przypisanie, wybierz <strong>Storno całego przypisania</strong>, a następnie w razie potrzeby utwórz nowe przypisanie. Użyj <strong>Zarejestruj stwierdzony zwrot</strong>, aby zarejestrować wcześniej zwrócone środki z kwoty nieprzypisanej.",
       "Otwórz wystawioną fakturę w sekcji <strong>Faktury</strong>. Wybierz <strong>Zarejestruj spór</strong> i podaj kwotę, datę, przyczynę oraz źródło. Gdy spór zostanie rozstrzygnięty, wybierz <strong>Zakończ spór</strong> i zarejestruj datę rozstrzygnięcia, przyczynę oraz źródło.",
+      "W sekcji <strong>Finanse</strong> › <strong>Zarejestrowane wpływy i zwroty</strong> przejrzyj oczekujące wnioski o zarejestrowanie otrzymanych pieniędzy, zastosowanie wpłaty lub uznania do faktury, cofnięcie całego przypisania lub zarejestrowanie wykonanego już zwrotu. Sprawdź dłużnika, kwotę i datę, a następnie potwierdź lub odrzuć wniosek. Jeśli zapisy księgowe się zmieniły, poproś o ponowną weryfikację.",
       "<strong>Harmonogram umowny</strong> w sekcji <strong>Finanse</strong> wykorzystuje zarejestrowane terminy płatności, przypisania i spory, aby pokazać, co jest należne. Prezentuje uzgodnione daty i kwoty."
     ]
   },
@@ -363,6 +400,13 @@
     ],
     "after": [
       "Osoby z dostępem do odczytu aktywności mogą ją otworzyć bez kontrolerów zarządzania agentami. Historia aktywności nie ma kompozytora wiadomości."
+    ]
+  },
+  "financeGeneralLedger": {
+    "title": "Księga główna",
+    "text": [
+      "Otwórz <strong>Finance › General ledger</strong> i wybierz walutę oraz datę rozpoczęcia. Dodaj konta i zaksięguj salda otwarcia na ten dzień. Przed księgowaniem sprawdź zapisane dokumenty i kursy walut, w razie potrzeby odwróć zapisy i zamknij sprawdzony okres.",
+      "Przejrzyj propozycje programów w księdze głównej. Przed zamknięciem sprawdź niezaksięgowane dokumenty, a późniejsze korekty zaksięguj w otwartym okresie."
     ]
   }
 }

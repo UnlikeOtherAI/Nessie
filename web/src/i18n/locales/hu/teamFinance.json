@@ -1,0 +1,32 @@
+{
+  "intro": "Az ügyfél részben kifizeti a számlát, majd Ön helyesbítő számlát állít ki. Mennyi van még hátra, mielőtt emlékeztetőt küld? Nyissa meg a számlát a Pénzügyekben, és lássa a befizetést, a helyesbítő számlát és az ezek utáni egyenleget.",
+  "rollout": "A Pénzügyek korlátozott bevezetés alatt áll. Ha van hozzáférése, válassza ki csapatát, és nyissa meg a Pénzügyeket. Az Ön jogosultságai határozzák meg, hogy a csapat mely nyilvántartásait láthatja és módosíthatja.",
+  "example": {
+    "title": "Próbálja ki a mintaszámlát",
+    "invoice": "Számla összege",
+    "entries": "Beleszámít az egyenlegbe",
+    "payment": "Beérkezett befizetés",
+    "credit": "Helyesbítő számla",
+    "balance": "Még fizetendő"
+  },
+  "receipts": {
+    "title": "Keresse meg a kiadás bizonylatát",
+    "text": "Egy kolléga már rögzítette a vonatjegy árát. Kapcsolja hozzá a bizonylatot a kiadáshoz, és az eredeti fájl a tételnél marad. Ha újra feltölti a saját maga által mentett eredeti fájlt, addig nyithatja meg újra a bizonylatot, amíg van hozzá hozzáférése. Részletekben fizetett szállítói számla esetén nyissa meg a számlát, hogy lássa az egyes befizetéseket és a még hátralévő összeget."
+  },
+  "bank": {
+    "title": "Zárja le a könyveket a banki kivonat alapján",
+    "text": "Importálja a bank CSV-fájlját, és párosítsa a sorait a készpénzszámla tranzakcióival. Ha az egyenlegek egyeznek, és a sorok el vannak számolva, lezárhatja a kivonatot. Ha később javítás érkezik, indoklással nyissa meg újra. A korábbi lezárás megmarad az előzményekben."
+  },
+  "accounting": {
+    "title": "Számviteli kimutatások",
+    "text": "Nyissa meg a <strong>Pénzügy → Jelentések → Számviteli kimutatások</strong> nézetet, és válasszon időszakot. A főkönyvi kivonat, az eredménykimutatás és a mérleg csak könyvelt tételeket tartalmaz. Válassza a <strong>Verzió megőrzése a hivatkozásban</strong> lehetőséget, vagy töltse le a verziót CSV- vagy JSON-fájlként."
+  },
+  "schedules": {
+    "title": "Döntse el, mikor rögzítse a következő havi bérleti díjat",
+    "text": "Az ütemezés esedékességkor felülvizsgálatra küldi a bérleti díjat. Valaki a csapatból ellenőrzi és megerősíti a tételt, mielőtt a számla egyenlege változna. Ha az időszak kész, mentsen dátumozott jelentést a könyvelőjének. Újbóli letöltéskor az adatai ugyanazok maradnak."
+  },
+  "start": {
+    "text": "A Pénzügyek bármely oldaláról megkérdezheti a Nessie asszisztensét, hogyan végezzen el egy feladatot. A <guide>csapatpénzügyi útmutató</guide> végigvezeti a bizonylatokon, számlákon, egyeztetésen és ütemezéseken.",
+    "cta": "Kérdezzen a Pénzügyek hozzáféréséről"
+  }
+}

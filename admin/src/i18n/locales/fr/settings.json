@@ -845,7 +845,9 @@
       "agentsRead": "Lire les agents",
       "agentsWrite": "Créer et modifier des agents",
       "calendarRead": "Lire le calendrier",
-      "calendarWrite": "Modifier votre calendrier"
+      "calendarWrite": "Modifier votre calendrier",
+      "financeRead": "Lire les Finances",
+      "financeWrite": "Préparer les écritures financières"
     },
     "pair": "Associer un agent",
     "title": "Agents associés",
@@ -957,6 +959,14 @@
       "calendar_write": {
         "label": "Modifier votre calendrier",
         "detail": "Modifier vos horaires de travail, vos absences et ce que votre équipe voit de votre calendrier, et planifier des réunions dans votre calendrier. Les invités reçoivent des invitations. Désactivé tant que vous ne l’activez pas."
+      },
+      "finance_read": {
+        "label": "Lire les Finances",
+        "detail": "Voir le livre de caisse, les reçus, les relevés bancaires, les rapports, les brouillons de facture, les factures, les avoirs et les règlements de l’équipe sélectionnée selon vos droits Finances. Les données clients nécessitent aussi Lire Clients. Désactivé tant que vous ne l’activez pas."
+      },
+      "finance_write": {
+        "label": "Préparer les écritures financières",
+        "detail": "Enregistrer en votre nom des reçus, des fournisseurs, des catégories, des écritures planifiées, des rapprochements, des réglages et exports de rapports et des brouillons de facture. Vous seul comptabilisez l’argent, clôturez les relevés, émettez les factures et avoirs et les envoyez. Désactivé tant que vous ne l’activez pas."
       }
     },
     "revokedAt": "révoqué le {{date}}",

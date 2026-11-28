@@ -101,17 +101,12 @@
     "absent": "No committed receipt was found for that exact attempt. The original attempt is kept; retry is available only when recording is admitted.",
     "unknown": "The outcome is not known. The original attempt is retained; check its outcome before doing anything else.",
     "conflict": "The recorded history changed. Refresh it and review a new intent. The refused attempt remains in history.",
+    "capacity": "The amount is more than is available from this source or still due on the invoice. Check the amounts and review a new record. The refused attempt remains in history.",
     "source": "The original source or destination is unavailable or changed. Restore access and refresh; no replacement source was chosen.",
     "historical": "The historical position could not be admitted. Check the times and original evidence; no balance is assumed.",
     "effectsUnavailable": "Recording actions are unavailable for this ledger. Existing recorded history remains read-only.",
     "retentionUnavailable": "Attachment-backed recording is unavailable because the original source cannot yet be retained. Your selection is kept; no manual replacement was made.",
     "reviewUnavailable": "The current source facts could not be reviewed. Restore CRM/source access and review again. Your entries are retained."
-  },
-  "help": {
-    "title": "Receipts, credit and invoices",
-    "access": "Finance access decides which records and actions you can use. A CRM link supplies a party reference; it never grants Finance access.",
-    "flow": "First record the observed transaction, then allocate it explicitly. To correct an allocation, reverse it in full and review a new one. A refund records money already returned.",
-    "recovery": "If a response is lost, use Check original outcome. Recovery reads the original receipt without making another financial record."
   },
   "originalAttempt": "Original retained attempt",
   "readOnlyIntro": "Review recorded receipts and their allocation history.",

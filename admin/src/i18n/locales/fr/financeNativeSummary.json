@@ -14,7 +14,6 @@
   "clients": "Choisir un client",
   "demo": "Démo avec des exemples",
   "allFinance": "Voir tous les documents financiers",
-  "help": "Utilisez les comptes de trésorerie pour enregistrer les opérations et les justificatifs et effectuer le rapprochement bancaire. Pour émettre une facture, configurez l’émetteur et la numérotation, puis vérifiez un brouillon enregistré. Vous pouvez envoyer le document préparé depuis une boîte mail connectée. Enregistrez les paiements reçus et affectez-les aux factures.",
   "state": {
     "loading": "Lecture des documents financiers internes…",
     "noLedger": "Configurez l’émetteur et la numérotation pour émettre la première facture de cette équipe.",
@@ -24,6 +23,10 @@
     "invalid": "Ce lien financier ou son filtre client exact est invalide. Ouvrez Finances et sélectionnez à nouveau le document."
   },
   "coverage": "Historique des factures enregistrées dans Nessie uniquement. Les comptes externes et les encaissements non enregistrés ne sont pas évalués. Seuls les encaissements et avoirs affectés réduisent le solde.",
+  "invoiceBalance": "Solde des factures",
+  "netPosition": "Solde net",
+  "netBasis": "Le solde net déduit du solde des factures les encaissements et les avoirs non affectés de ce client. Un montant négatif indique un solde créditeur.",
+  "netUnavailable": "Le solde net est indisponible. Son calcul exige des données complètes pour le même débiteur.",
   "currency": "Devise",
   "outstanding": "Reste dû",
   "payments": "Encaissements affectés",

@@ -183,7 +183,6 @@
       "issued": "Ausgestellt"
     },
     "unavailable": "Die Vorbereitung konnte nicht geöffnet werden. Prüfen Sie den Zugriff auf die Originaldatensätze und versuchen Sie es erneut.",
-    "help": "Laden Sie die festgeschriebene PDF herunter, verknüpfen Sie den Nachweis für den tatsächlichen Vorgang außerhalb von Nessie und bestätigen Sie anschließend die Ausstellung.",
     "downloadPdf": "Festgeschriebene PDF herunterladen",
     "openIssued": "Ausgestellten Beleg öffnen",
     "finalize": "Ausstellung abschließen",
@@ -226,6 +225,13 @@
     "occurredAt": "Beobachtet um (UTC)",
     "plannedFor": "Geplant für (UTC)",
     "retention": "Aufbewahrungsnachweis",
+    "downloadOriginal": "Originalbeleg herunterladen",
+    "retentionReasons": {
+      "statutory_extension": "Gesetzliche Verlängerung",
+      "legal_hold": "Rechtliche Aufbewahrungssperre",
+      "unpaid_cz_claim": "Offene tschechische Forderung",
+      "cz_claim_settled": "Tschechische Forderung beglichen"
+    },
     "roles": {
       "transaction_responsible": "Für den Geschäftsvorfall verantwortlich",
       "accounting_entry_responsible": "Für die Buchung verantwortlich"

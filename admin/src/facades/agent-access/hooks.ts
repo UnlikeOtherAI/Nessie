@@ -36,6 +36,8 @@ export type AgentAccessScope =
   | 'calendar_read'
   | 'calendar_write'
   | 'mail_read'
+  | 'finance_read'
+  | 'finance_write'
 
 export type PendingAgentAuthorization = {
   clientName: string

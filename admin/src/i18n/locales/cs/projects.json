@@ -1134,7 +1134,8 @@
     "search": "Hledat úkoly…",
     "loading": "Načítání úkolů…",
     "error": "Úkoly se nepodařilo načíst.",
-    "closedEpic": "Tento epic je uzavřený, takže nepřijímá nové úkoly."
+    "closedEpic": "Tento epic je uzavřený, takže nepřijímá nové úkoly.",
+    "typeToSearch": "Pro vyhledávání napište alespoň dva znaky."
   },
   "taskHierarchy": {
     "parentNotFound": "Tento epic nemůže obsahovat tento úkol: možná už neexistuje, nebo ho nemůžete otevřít.",

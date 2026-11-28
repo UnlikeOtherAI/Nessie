@@ -271,6 +271,11 @@
       "navLabel": "Podpora strankam",
       "title": "Podpora strankam, ki odgovarja iz tistega, kar veste",
       "summary": "Vsi kanali za stranke v enem nabiralniku. Agent odgovarja iz dokumentov, ki ste jih izbrali, v jeziku stranke, in pogovor preda osebi, če ni prepričan."
+    },
+    "teamFinance": {
+      "navLabel": "Finance ekipe",
+      "title": "Vodite knjige ekipe z Nessie Finance",
+      "summary": "Poglejte, koliko stranka še dolguje, poiščite potrdilo za strošek in preverite knjige z bančnim izpiskom."
     }
   }
 }

@@ -95,6 +95,9 @@
         "industries": {
           "label": "업종",
           "summary": "방탈출, 음식점, 건축가, 건설사, 양조장 등."
+        },
+        "teamFinance": {
+          "label": "팀 재무"
         }
       }
     },
@@ -150,7 +153,8 @@
       "support": "고객 지원",
       "sharedDocuments": "공유 문서",
       "employees": "디지털 직원",
-      "industries": "업종"
+      "industries": "업종",
+      "teamFinance": "팀 재무"
     },
     "documentation": {
       "title": "문서"

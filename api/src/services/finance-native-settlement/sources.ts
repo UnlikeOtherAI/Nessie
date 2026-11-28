@@ -47,9 +47,10 @@ export class PreparedSettlementSources {
     Object.freeze(this)
   }
   static async prepare(deps: CrmProfileDeps, actor: AuthorizedActionContext,
-    command: FinanceNativeSettlementRecord, inputHash: string, runtime?: FinanceNativeRuntime) {
+    command: FinanceNativeSettlementRecord, inputHash: string, runtime?: FinanceNativeRuntime,
+    action: 'view' | 'create' = 'create') {
     const access = await prepareFinanceNativeAccess(deps.prisma, actor,
-      { resourceType: 'finance_settlement', action: 'create' }, runtime)
+      { resourceType: 'finance_settlement', action }, runtime)
     await access.recheckDelivery(deps.prisma)
     try {
       const current = await access.consume(deps.prisma)
@@ -97,4 +98,11 @@ export const reviewSettlementSources = async (deps: CrmProfileDeps, actor: Autho
   input: unknown, runtime?: FinanceNativeRuntime) => {
   const command = FinanceNativeSettlementRecordSchema.parse(input)
   return (await PreparedSettlementSources.prepare(deps, actor, command, '', runtime)).review()
+}
+
+export const reviewSettlementProposalSources = async (deps: CrmProfileDeps, actor: AuthorizedActionContext,
+  input: unknown) => {
+  const command = FinanceNativeSettlementRecordSchema.parse(input)
+  if (command.evidence.attachmentId !== null) return refuseSettlement('source_retention_unavailable')
+  return (await PreparedSettlementSources.prepare(deps, actor, command, '', undefined, 'view')).review()
 }

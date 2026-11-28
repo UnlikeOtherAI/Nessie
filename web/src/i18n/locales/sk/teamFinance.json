@@ -1,0 +1,32 @@
+{
+  "intro": "Zákazník zaplatí časť faktúry a vy potom vystavíte dobropis. Koľko treba ešte uhradiť, kým pošlete upomienku? Otvorte faktúru vo Financiách a uvidíte platbu, dobropis a zostatok, ktorý po nich zostáva.",
+  "rollout": "Financie sú v obmedzenom nasadení. Ak máte prístup, vyberte tím a otvorte Financie. Vaše oprávnenia určujú, ktoré záznamy daného tímu môžete vidieť a meniť.",
+  "example": {
+    "title": "Vyskúšajte ukážkovú faktúru",
+    "invoice": "Suma faktúry",
+    "entries": "Zahrnúť do zostatku",
+    "payment": "Prijatá platba",
+    "credit": "Dobropis",
+    "balance": "Zostáva uhradiť"
+  },
+  "receipts": {
+    "title": "Nájdite doklad k výdavku",
+    "text": "Kolega už zaznamenal cestovný lístok na vlak. Prepojte doklad s týmto výdavkom a pôvodný súbor zostane pri zázname. Ak znova nahráte originál, ktorý ste sami uložili, doklad môžete otvoriť, kým k nemu máte prístup. Pri dodávateľskej faktúre uhrádzanej na splátky otvorte faktúru a uvidíte každú platbu aj sumu, ktorá ešte zostáva."
+  },
+  "bank": {
+    "title": "Uzavrite účtovníctvo podľa bankového výpisu",
+    "text": "Importujte CSV súbor banky a spárujte jeho riadky s transakciami na vašom peňažnom účte. Keď sa zostatky zhodujú a riadky sú zaúčtované, výpis môžete uzavrieť. Ak príde neskôr oprava, znova ho otvorte s uvedením dôvodu. Predchádzajúce uzavretie zostane v histórii."
+  },
+  "accounting": {
+    "title": "Účtovné výkazy",
+    "text": "Otvorte <strong>Financie → Prehľady → Účtovné výkazy</strong> a vyberte obdobie. Obratová predvaha, výkaz ziskov a strát a súvaha zahŕňajú len zaúčtované zápisy. Vyberte <strong>Zachovať túto verziu v odkaze</strong> alebo ju stiahnite vo formáte CSV či JSON."
+  },
+  "schedules": {
+    "title": "Rozhodnite, kedy zaúčtovať budúcomesačný nájom",
+    "text": "Plán v deň splatnosti predloží nájom na kontrolu. Niekto z tímu záznam skontroluje a potvrdí, skôr ako sa zmení zostatok účtu. Keď je obdobie pripravené, uložte si datovaný výkaz pre účtovníka. Jeho údaje ostanú rovnaké, aj keď si ho stiahnete znova."
+  },
+  "start": {
+    "text": "Z ktorejkoľvek stránky Financií sa môžete opýtať asistenta Nessie, ako úlohu vykonať. <guide>Sprievodca financiami tímu</guide> prejde doklady, účty, párovanie výpisov a plány.",
+    "cta": "Opýtať sa na prístup k Financiám"
+  }
+}

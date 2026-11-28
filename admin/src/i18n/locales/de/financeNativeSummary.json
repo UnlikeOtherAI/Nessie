@@ -14,7 +14,6 @@
   "clients": "Kunden auswählen",
   "demo": "Demo mit Beispieldaten",
   "allFinance": "Alle Finanzbelege anzeigen",
-  "help": "Erfassen Sie Transaktionen und Belege auf Finanzkonten und gleichen Sie diese mit Kontoauszügen ab. Um eine Rechnung auszustellen, richten Sie den Aussteller und die Nummerierung ein und prüfen Sie den gespeicherten Entwurf. Sie können das vorbereitete Dokument über ein verbundenes Postfach senden. Erfassen Sie eingegangene Zahlungen und ordnen Sie diese den Rechnungen zu.",
   "state": {
     "loading": "Eigene Finanzbelege werden gelesen…",
     "noLedger": "Richten Sie den Rechnungsaussteller und die Nummerierung ein, um die erste Rechnung dieses Teams auszustellen.",
@@ -24,6 +23,10 @@
     "invalid": "Dieser Finanzlink oder sein genauer Kundenfilter ist ungültig. Öffnen Sie Finanzen und wählen Sie den Beleg erneut aus."
   },
   "coverage": "Nur die in Nessie erfasste Rechnungshistorie. Externe Bücher und nicht erfasste Zahlungseingänge werden nicht bewertet. Nur zugeordnete Zahlungseingänge und Gutschriften verringern den Saldo.",
+  "invoiceBalance": "Offener Rechnungsbetrag",
+  "netPosition": "Nettosaldo",
+  "netBasis": "Der Nettosaldo ergibt sich aus dem offenen Rechnungsbetrag abzüglich der noch nicht zugeordneten Zahlungseingänge und Gutschriften dieses Kunden. Ein negativer Betrag ist ein Guthaben.",
+  "netUnavailable": "Der Nettosaldo ist nicht verfügbar. Dafür sind vollständige Belege für denselben Schuldner erforderlich.",
   "currency": "Währung",
   "outstanding": "Noch offen",
   "payments": "Zugeordnete Zahlungseingänge",

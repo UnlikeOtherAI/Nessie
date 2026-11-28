@@ -5,14 +5,17 @@ import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { cashDate } from '@nessie/schemas/finance-cash'
-import { FinanceCashReportQuerySchema } from '@nessie/schemas/finance-cash-reports'
+import { FinanceCashExportSnapshotSchema, FinanceCashReportQuerySchema } from '@nessie/schemas/finance-cash-reports'
 import { cashExportCsv, cashCsvText } from '../src/services/finance-cash-reports/csv.js'
 import { cashExportDocument, freezeCashReport, readCashOverview, readCashReport,
   readFrozenCashReport } from '../src/services/finance-cash-reports/service.js'
+import { cashReportEffectiveThrough } from '../src/services/finance-cash-reports/sections.js'
 import { registerFinanceCashReportRoutes } from '../src/routes/finance-cash-reports.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { createPolicyRule, deletePolicyRule } from '../src/services/policy-rules.js'
 import { admitLocalFinanceHuman } from './finance-authority.fixture.js'
+import { fenceTransactionBoundary } from './finance-native-commit-fence.fixture.js'
+import { nativeReadDbAvailable, nativeReadFixture } from './finance-native-read.fixture.js'
 
 test('report selection rejects backwards periods and protects spreadsheet labels', () => {
   assert.equal(FinanceCashReportQuerySchema.safeParse({ since: '2024-01-01', until: '2023-12-31' }).success, false)
@@ -21,6 +24,48 @@ test('report selection rejects backwards periods and protects spreadsheet labels
     assert.equal(cashCsvText(label), "'" + label)
   }
   assert.equal(cashCsvText('Plain "quoted" pen'), 'Plain "quoted" pen')
+})
+
+test('receivables use the local end of the cash report date, including DST', () => {
+  const after = new Date('2026-11-03T00:00:00.000Z')
+  const spring = cashReportEffectiveThrough('2026-03-29', 'Europe/London', after)
+  assert.equal(spring, '2026-03-29T22:59:59.999Z')
+  assert.ok('2026-03-29T22:30:00.000Z' <= spring)
+  assert.ok('2026-03-29T23:00:00.000Z' > spring)
+  assert.equal(cashReportEffectiveThrough('2026-10-25', 'Europe/Prague', after), '2026-10-25T22:59:59.999Z')
+  assert.equal(cashReportEffectiveThrough('2026-03-29', 'UTC', after), '2026-03-29T23:59:59.999Z')
+  const during = new Date('2026-03-29T22:50:00.000Z')
+  assert.equal(cashReportEffectiveThrough('2026-03-29', 'Europe/London', during), during.toISOString())
+})
+
+test('cash export honours the native invoice and allocation business dates within a zoned cutoff', {
+  skip: !nativeReadDbAvailable,
+}, async t => {
+  const n = await nativeReadFixture(t)
+  const invoice = await n.invoice(undefined, 'record-1', 'GBP', '2026-01-05T22:30:00.000Z')
+  await n.invoice(undefined, 'record-1', 'GBP', '2026-01-05T23:30:00.000Z')
+  const payment = await n.settlement()
+  const applied = await n.allocate(invoice.id, payment.id, '25.00')
+  const reversed = await n.reverse(applied.id, '2026-01-06')
+  const later = await n.allocate(invoice.id, payment.id, '10.00', 'settlement', '2026-01-06')
+  const scope = { organizationId: n.f.org.id, teamId: n.f.team.id }
+  for (const action of ['view', 'create'] as const) {
+    await createPolicyRule(n.f.prisma, { organizationId: scope.organizationId, scope: 'team', scopeId: scope.teamId,
+      action, resourceType: 'finance_cash', effect: 'allow', createdBy: n.actor.actor.actorId,
+      bindings: [{ actorType: 'user', actorId: n.actor.actor.actorId }] })
+  }
+  const book = await n.f.prisma.financeCashBook.create({ data: { ...scope, reportingTimezone: 'Europe/Prague' } })
+  try {
+    const result = await freezeCashReport(n.f.prisma, n.actor, randomUUID(), { since: '2026-01-01', until: '2026-01-05' })
+    const snapshot = await readFrozenCashReport(n.f.prisma, scope, n.actor, result.resultId)
+    assert.equal(snapshot.receivables?.effectiveThrough, '2026-01-05T22:59:59.999Z')
+    assert.ok(applied.receipt.effectiveAt <= snapshot.receivables.effectiveThrough)
+    assert.ok(reversed.effectiveAt > snapshot.receivables.effectiveThrough)
+    assert.ok(later.receipt.effectiveAt > snapshot.receivables.effectiveThrough)
+    assert.deepEqual(snapshot.receivables.invoices.map(({ id, gross, payments, credits, outstanding }) =>
+      ({ id, gross, payments, credits, outstanding })),
+    [{ id: invoice.id, gross: '120.00', payments: '25.00', credits: '0.00', outstanding: '95.00' }])
+  } finally { await n.f.prisma.financeCashReportExport.deleteMany({ where: { bookId: book.id } }) }
 })
 
 test('complete cash reports, exact currency exclusions, frozen bytes and private history', {
@@ -35,7 +80,7 @@ test('complete cash reports, exact currency exclusions, frozen bytes and private
   const scope = { organizationId: org.id, teamId: team.id }
   const otherScope = { organizationId: org.id, teamId: otherTeam.id }
   const period = { since: '2024-02-01', until: '2024-02-29', currency: 'GBP' as const }
-  const book = await db.financeCashBook.create({ data: scope })
+  const book = await db.financeCashBook.create({ data: { ...scope, reportingTimezone: 'Europe/Prague' } })
   const otherBook = await db.financeCashBook.create({ data: otherScope })
   try {
     await db.organizationMember.create({ data: { organizationId: org.id, userId: user.id, role: 'member' } })
@@ -65,6 +110,8 @@ test('complete cash reports, exact currency exclusions, frozen bytes and private
       archivedAt: cashDate('2024-02-10') } })
     const euro = await db.financeCashAccount.create({ data: { ...base, name: 'Euro', opening: '1',
       currency: 'EUR' } })
+    const dollar = await db.financeCashAccount.create({ data: { ...base, name: 'Dollar', opening: '35',
+      openedOn: cashDate(period.since), currency: 'USD' } })
     await db.financeCashAccount.createMany({ data: [
       ...Array.from({ length: 26 }, (_, index) => ({ ...base, name: 'Account ' + index, opening: '1' })),
       { ...base, openedOn: cashDate('2024-03-01'), name: 'Future', opening: '10000' },
@@ -75,7 +122,11 @@ test('complete cash reports, exact currency exclusions, frozen bytes and private
       db.financeCashEntry.create({ data: { bookId: book.id, accountId, bookedOn: cashDate(date),
         description: 'Cash source', amount, ...values } })
     const prior = await entry(till.id, '2024-01-20', '5')
-    const compensation = await entry(till.id, '2024-02-02', '-5', { reversesId: prior.id })
+    const compensation = await entry(till.id, period.since, '-5', { reversesId: prior.id })
+    const originalFx = await entry(euro.id, '2024-01-20', '10')
+    const fxCompensation = await entry(euro.id, period.since, '-10', { reversesId: originalFx.id })
+    const noRateOriginal = await entry(euro.id, '2024-01-21', '4')
+    const noRateCompensation = await entry(euro.id, '2024-02-02', '-4', { reversesId: noRateOriginal.id })
     const key = randomUUID()
     await entry(till.id, '2024-02-04', '-2', { transferKey: key })
     await entry(reserve.id, '2024-02-04', '2', { transferKey: key })
@@ -86,23 +137,28 @@ test('complete cash reports, exact currency exclusions, frozen bytes and private
     }).flat() })
     await entry(till.id, '2024-02-05', '-2', { description: '  ="p,q"\nline' })
     await entry(euro.id, '2024-02-07', '3')
-    await entry(euro.id, '2024-02-08', '13')
-    await db.financeExchangeRate.create({ data: { bookId: book.id, fromCurrency: 'EUR', toCurrency: 'GBP',
-      effectiveOn: cashDate('2024-02-07'), rate: '0.5', source: 'Bank invoice', revision: 1 } })
+    await entry(euro.id, period.until, '13')
+    await entry(euro.id, '2024-03-01', '1000')
+    await db.financeExchangeRate.createMany({ data: [
+      ['2024-01-20', '0.8'], ['2024-02-01', '0.9'], ['2024-02-02', '0.9'], ['2024-02-07', '0.5'],
+    ].map(([date, rate]) => ({ bookId: book.id, fromCurrency: 'EUR', toCurrency: 'GBP',
+      effectiveOn: cashDate(date!), rate: rate!, source: 'Bank invoice', revision: 1 })) })
     const original = Buffer.from('statement')
     const importFile = await db.financeCashStatement.create({ data: {
       bookId: book.id, accountId: till.id, endOn: cashDate('2024-02-28'), closingAmount: '6', original,
       filename: 'test.csv', contentHash: createHash('sha256').update(original).digest('hex'), importedBy: user.id,
     } })
-    const overview = await readCashOverview(db, scope, cashDate('2024-02-29'))
-    assert.deepEqual(overview.balances, [{ currency: 'EUR', amount: '17.00' }, { currency: 'GBP', amount: '34.00' }])
+    const overview = await readCashOverview(db, scope, new Date('2024-02-28T23:30:00.000Z'))
+    assert.equal(overview.through, '2024-02-29')
+    assert.deepEqual(overview.balances, [{ currency: 'EUR', amount: '17.00' },
+      { currency: 'GBP', amount: '34.00' }, { currency: 'USD', amount: '35.00' }])
     const report = await readCashReport(db, actor, scope, period, { page: 1, flow: 'receipts', sourceCurrency: 'GBP' })
     assert.equal(report.total, 1)
     assert.equal(report.sources[0]?.id, compensation.id)
-    assert.deepEqual(report.totals, [{ currency: 'EUR', incoming: '16.00', outgoing: '0.00', net: '16.00' },
+    assert.deepEqual(report.totals, [{ currency: 'EUR', incoming: '2.00', outgoing: '0.00', net: '2.00' },
       { currency: 'GBP', incoming: '-5.00', outgoing: '2.00', net: '-7.00' }])
-    assert.deepEqual(report.reporting, { currency: 'GBP', incoming: '-3.50', outgoing: '2.00', net: '-5.50' })
-    assert.equal(report.excludedMissingRate, 1)
+    assert.deepEqual(report.reporting, { currency: 'GBP', incoming: '-11.50', outgoing: '2.00', net: '-13.50' })
+    assert.equal(report.excludedMissingRate, 2)
     const transfers = await readCashReport(db, actor, scope, period, { page: 21, flow: 'transfers' })
     assert.equal(transfers.total, 502)
     assert.equal(transfers.sources.length, 2)
@@ -116,12 +172,59 @@ test('complete cash reports, exact currency exclusions, frozen bytes and private
     await assert.rejects(readFrozenCashReport(db, scope, { ...actor,
       actor: { ...actor.actor, actorId: randomUUID() } }, first.resultId), { code: 'not_found' })
     const frozen = await readFrozenCashReport(db, scope, actor, first.resultId)
-    assert.equal(frozen.accounts.length, 29)
-    assert.equal(frozen.sources.length, 506)
+    assert.equal(frozen.version, 2)
+    assert.equal(frozen.accounts.length, 30)
+    assert.equal(frozen.sources.length, 508)
+    assert.equal(frozen.reportingTimezone, 'Europe/Prague')
+    assert.deepEqual(frozen.periodOpeningBalances, [
+      { currency: 'EUR', amount: '15.00' }, { currency: 'GBP', amount: '41.00' }, { currency: 'USD', amount: '0.00' },
+    ])
+    const fxReversal = frozen.sources.find(source => source.id === fxCompensation.id)
+    assert.equal(fxReversal?.date, period.since)
+    assert.equal(fxReversal?.reportAmount, '-8.00')
+    assert.equal(fxReversal?.rate?.date, '2024-01-20')
+    assert.equal(frozen.sources.find(source => source.id === noRateCompensation.id)?.exclusion, 'missing_rate')
+    assert.deepEqual(frozen.accounts.find(account => account.id === till.id), {
+      id: till.id, name: '=Till', openedOn: '2024-01-01', currency: 'GBP',
+      opening: '10.00', periodOpening: '15.00', balance: '-244.00',
+    })
+    assert.deepEqual(frozen.accounts.find(account => account.id === dollar.id), {
+      id: dollar.id, name: 'Dollar', openedOn: period.since, currency: 'USD',
+      opening: '35.00', periodOpening: '0.00', balance: '35.00',
+    })
     const document = cashExportDocument(frozen)
+    assert.equal(document.statements[0]?.closingAmount, '6.00')
+    assert.equal(document.statements[0]?.closed, false)
     assert.equal(document.statements[0]?.originalSource, '/api/finance/cash/statements/' + importFile.id + '/original')
     assert.equal(document.sources.find(item => item.id === compensation.id)?.originalSource, '/finance/live/cash/transactions/' + prior.id)
     const before = cashExportCsv(frozen)
+    assert.ok(before.startsWith('\ufeffrecord,'))
+    assert.match(before, /"period_opening_balance","2024-02-01","GBP","","","41\.00"/)
+    assert.match(before, /"account_period_opening","2024-02-01","GBP","'=Till","","15\.00"/)
+    assert.match(before, /"account_opening","2024-02-01","USD","Dollar","","35\.00"/)
+    assert.doesNotMatch(before, /"account_opening","2024-01-01"/)
+    const { periodOpeningBalances, reportingTimezone, accounts, ...legacySections } = frozen
+    assert.ok(periodOpeningBalances.length > 0)
+    assert.equal(reportingTimezone, 'Europe/Prague')
+    const legacy = FinanceCashExportSnapshotSchema.parse({ ...legacySections, version: 1,
+      accounts: accounts.map(({ periodOpening: _periodOpening, ...account }) => account) })
+    assert.deepEqual(Object.keys(cashExportDocument(legacy)), [
+      'organizationId', 'teamId', 'period', 'balances', 'totals', 'reporting', 'excludedMissingRate',
+      'excludedOutOfRange', 'version', 'savedAt', 'accounts', 'sources', 'receivables', 'statements',
+      'payables', 'excludedSections',
+    ])
+    const legacyCsv = cashExportCsv(legacy)
+    assert.ok(legacyCsv.startsWith('record,'))
+    assert.match(legacyCsv, /"account_opening","2024-01-01","GBP","'=Till","","10\.00"/)
+    assert.doesNotMatch(legacyCsv, /"account_period_opening"|"period_opening_balance"/)
+    assert.doesNotMatch(legacyCsv.split('\r\n')[0]!, /voided_on/)
+    const voidedBill = { id: randomUUID(), supplierId: randomUUID(), reference: 'B-104',
+      supplierName: 'Fixture supplier', currency: 'GBP' as const, issuedOn: period.since,
+      dueDate: period.until, amount: '25.00', outstanding: '0.00', receiptId: null, voidedOn: '2024-02-16' }
+    const withVoidedBill = cashExportCsv(FinanceCashExportSnapshotSchema.parse({ ...frozen, payables: [voidedBill] }))
+    assert.match(withVoidedBill.split('\r\n')[0]!, /,voided_on,rate_date$/)
+    assert.match(withVoidedBill.split('\r\n').find(row => row.startsWith('"supplier_bill"'))!,
+      /^"supplier_bill","2024-02-01","GBP","Fixture supplier","B-104","25\.00".*"0\.00".*,"2024-02-16",""$/)
     assert.ok(before.includes('"' + "'  =" + '""p,q""\nline"'))
     assert.ok(before.includes('"-5.00"'))
     await entry(till.id, '2024-02-27', '100')
@@ -135,25 +238,54 @@ test('complete cash reports, exact currency exclusions, frozen bytes and private
     assert.equal(csv.body, before)
     assert.deepEqual((await download(first.resultId, 'json')).json(), document)
     const nativeLedgerId = randomUUID()
-    await db.financeNativeLedger.create({ data: { id: nativeLedgerId, ...scope } })
     const grantReceivableReads = (teamId: string) =>
       Promise.all((['finance_invoice', 'finance_credit', 'finance_settlement'] as const).map(resourceType =>
         createPolicyRule(db, { organizationId: org.id, scope: 'team', scopeId: teamId,
           action: 'view', resourceType, effect: 'allow', createdBy: user.id,
           bindings: [{ actorType: 'user', actorId: user.id }] })))
     const permissions = await grantReceivableReads(team.id)
-    const richer = await app.inject({ method: 'POST', url: basePath + '/exports',
+    const saveExport = (exportKey: string) => app.inject({ method: 'POST', url: basePath + '/exports',
       headers: { origin: 'https://nessie.test', 'content-type': 'application/json' },
-      payload: { key: randomUUID(), command: period } })
+      payload: { key: exportKey, command: period } })
+    const noLedgerKey = randomUUID()
+    const noLedger = await saveExport(noLedgerKey)
+    assert.equal(noLedger.statusCode, 200, noLedger.body)
+    const noLedgerId = noLedger.json().data.resultId
+    const noLedgerDownload = await download(noLedgerId, 'json')
+    assert.equal(noLedgerDownload.statusCode, 200, noLedgerDownload.body.slice(0, 200))
+    assert.deepEqual(noLedgerDownload.json().excludedSections[0], { section: 'receivables', reason: 'no_native_ledger' })
+
+    await db.financeNativeLedger.create({ data: { id: nativeLedgerId, ...scope } })
+    const richerKey = randomUUID()
+    const richer = await saveExport(richerKey)
     assert.equal(richer.statusCode, 200, richer.body)
     const richerId = richer.json().data.resultId
+    assert.equal((await saveExport(richerKey)).json().data.resultId, richerId)
     const readable = await download(richerId, 'json')
     assert.equal(readable.statusCode, 200, readable.body.slice(0, 200))
     assert.equal(readable.json().receivables.ledgerId, nativeLedgerId)
-    await deletePolicyRule(db, permissions[0]!.id, org.id)
+    assert.equal(readable.json().receivables.effectiveThrough, '2024-02-29T22:59:59.999Z')
+    let revoked = false
+    const revokingDb = fenceTransactionBoundary(db, { afterCommit: async () => {
+      if (revoked) return
+      await deletePolicyRule(db, permissions[0]!.id, org.id)
+      revoked = true
+    } })
+    const heldHistory = await readCashReport(revokingDb, actor, scope, period, { page: 1 })
+    assert.equal(revoked, true)
+    assert.deepEqual(heldHistory.exports.map(item => item.id), [first.resultId])
     const denied = await download(richerId, 'json')
     assert.equal(denied.statusCode, 404, denied.body)
     assert.doesNotMatch(denied.body, new RegExp(nativeLedgerId))
+    assert.equal((await download(noLedgerId, 'json')).statusCode, 404)
+    for (const key of [richerKey, noLedgerKey]) {
+      const retry = await saveExport(key)
+      assert.equal(retry.statusCode, 404, retry.body)
+      assert.doesNotMatch(retry.body, new RegExp(richerId + '|' + noLedgerId))
+    }
+    const current = await readCashReport(db, actor, scope, period, { page: 1 })
+    assert.deepEqual(current.exports.map(item => item.id), [first.resultId])
+    assert.equal((await saveExport(freezeKey)).json().data.resultId, first.resultId)
     assert.equal((await download(first.resultId, 'csv')).body, before)
 
     const receivableTeam = await db.team.create({ data: { projectId: project.id } })

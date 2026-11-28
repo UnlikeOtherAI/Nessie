@@ -36,7 +36,29 @@ Open the reported `browserUrl` in an isolated Kelpie partition on dictator. The
 fixture uses only synthetic data. Keep its database and `.artifacts/finance-journey` originals for
 any failure investigation.
 
+## Page assistant with a local model
+
+Set `FINANCE_JOURNEY_MODEL_ORIGIN=http://127.0.0.1:18080` in the API shell to
+add the page assistant. The companion reads the loaded model from `/health` and
+registers the production pilot, frame and chat routes with the production
+decision client. Sign-in, team admission and Ledger billing are stand-ins.
+`FINANCE_JOURNEY_READY` then names the model and a turn log,
+`assistant-turns.jsonl`, in the run directory: the context and functions each
+turn gave the model, and what it called. The log holds the run's synthetic
+data only. Leave the variable unset to check Help when the assistant cannot
+connect. `FINANCE_JOURNEY_LANGUAGE` sets the signed-in person's interface
+language, for example `cs`. What the pages and the assistant should say is in
+[Finance page help](finance-page-help.md).
+
 ## Verify the browser flow
+
+At desktop and phone widths, open **Finance → Receipts** and add a synthetic
+receipt for 10.05 GBP. Open **Line items** and start a line. Save or discard
+the line changes before **Record expense** or **Find an existing expense**
+becomes available. Set **Standard VAT**, choose **Including VAT**, and enter
+a unit price of 10.05 and rate of 20%. Open the original file while editing,
+download it, and close the viewer. Save, reload, and check the 10.05 GBP
+line total and 1.68 GBP VAT.
 
 At desktop and phone widths, open Invoice drafts from Finance, resume Harbour
 Studio Ltd, and confirm the current Clients record resolves to Harbour Studio.
@@ -47,11 +69,18 @@ and reload to confirm the saved terms. The draft continues to show the saved
 bill-to name alongside the current
 CRM name.
 
-The supplementary local Chromium run performs these checks without installing
+The supplementary local Chromium run performs both checks without installing
 a mock browser API or intercepting any Finance response. Start the two servers
 above, then run `pnpm --filter @nessie/admin test:e2e:finance-journey`. On Maxis,
 set `CHROMIUM_PATH` to the local Chrome or Edge executable if Playwright Chromium
 is unavailable. Use a fresh fixture run to start with untouched terms.
+
+For a read-only desktop and phone keyboard pass, run
+`node admin/e2e/finance-journey/assistive-controls.mjs` with the same ports and
+browser executable. It checks the receipt file-input tab order and cancels the
+upload. It applies a report period and verifies one date form remains, focus
+stays on Apply period, the assistant mode stays in the URL, and Freeze export
+is reachable. The runner blocks and reports any Finance write attempt.
 
 ## Prepare, deliver and allocate
 

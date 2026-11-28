@@ -1,9 +1,10 @@
 import { isSmtpLegalSource } from './smtp-receipt.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext, FinanceNativeMutationResult } from '@nessie/schemas'
+import type { AuthorizedActionContext, FinanceNativeMutationResult, FinanceNativeReceipt } from '@nessie/schemas'
 import { FinanceNativeLegalFinalizeSchema, type FinanceNativeLegalTarget } from '@nessie/schemas/finance-native-legal'
 import { executeFinanceNativeMutation, financeNativeHash, type FinanceNativeTransaction } from '../finance-native-core/index.js'
 import type { FinanceNativeRuntime } from '../finance-native-access.js'
+import type { FinanceProposalCommit } from '../finance-proposals.js'
 import { canReadLegalSourceFile } from './source-access.js'
 import { financeDraftFileSource } from '../finance-drafts/files.js'
 import { loadOriginalInvoiceHistory, loadLegalFacts } from './storage.js'
@@ -26,7 +27,9 @@ export type FinanceNativeLegalFinalizationDependencies = FinanceNativeLegalDepen
  */
 export async function finalizeFinanceNativeLegalDocument(db: PrismaClient, actor: AuthorizedActionContext,
   input: unknown, dependencies: FinanceNativeLegalFinalizationDependencies,
-  runtime?: FinanceNativeRuntime): Promise<FinanceNativeMutationResult> {
+  runtime?: FinanceNativeRuntime,
+  approval?: FinanceProposalCommit<FinanceNativeReceipt>,
+): Promise<FinanceNativeMutationResult> {
   const command = FinanceNativeLegalFinalizeSchema.parse(input)
   const action = command.documentKind === 'invoice' ? 'invoice.issue' : 'credit.issue'
   return executeFinanceNativeMutation(db, actor, command, { action, schema: FinanceNativeLegalFinalizeSchema,
@@ -99,5 +102,5 @@ export async function finalizeFinanceNativeLegalDocument(db: PrismaClient, actor
             expectedLegalSequence: current.expectedLegalSequence },
           issueOccurredAt: new Date(issueOccurredAt) } })
       } }
-    } }, runtime)
+    } }, runtime, approval)
 }

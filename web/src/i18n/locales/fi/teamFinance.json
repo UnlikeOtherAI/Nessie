@@ -1,0 +1,32 @@
+{
+  "intro": "Asiakas maksaa osan laskusta, ja sen jälkeen lähetät hyvityslaskun. Paljonko on vielä maksamatta ennen muistutuksen lähettämistä? Avaa lasku Taloudessa nähdäksesi maksun, hyvityksen ja jäljelle jäävän saldon.",
+  "rollout": "Talous on rajoitetussa käyttöönotossa. Jos sinulla on käyttöoikeus, valitse tiimisi ja avaa Talous. Käyttöoikeutesi määräävät, mitä tiimin tietueita voit nähdä ja muuttaa.",
+  "example": {
+    "title": "Kokeile esimerkkilaskua",
+    "invoice": "Laskun summa",
+    "entries": "Sisällytä saldoon",
+    "payment": "Vastaanotettu maksu",
+    "credit": "Hyvityslasku",
+    "balance": "Maksamatta"
+  },
+  "receipts": {
+    "title": "Löydä kulun kuitti",
+    "text": "Kollega on jo kirjannut junalipun. Liitä kuitti kyseiseen kuluun, niin alkuperäinen tiedosto pysyy kirjauksen yhteydessä. Jos lataat itse tallentamasi alkuperäisen tiedoston uudelleen, voit avata kuitin niin kauan kuin sinulla on siihen käyttöoikeus. Jos toimittajalasku maksetaan erissä, avaa lasku nähdäksesi jokaisen maksun ja jäljellä olevan summan."
+  },
+  "bank": {
+    "title": "Sulje kirjanpito pankkitiliotteen mukaan",
+    "text": "Tuo pankin CSV-tiedosto ja yhdistä sen rivit käteistilisi tapahtumiin. Kun saldot täsmäävät ja kaikki rivit on kirjattu, voit sulkea tiliotteen. Jos myöhemmin tulee korjaus, avaa tiliote uudelleen ja kirjoita syy. Aiempi sulkeminen säilyy historiassa."
+  },
+  "accounting": {
+    "title": "Kirjanpitoraportit",
+    "text": "Avaa <strong>Talous → Raportit → Kirjanpitoraportit</strong> ja valitse ajanjakso. Koetase, tuloslaskelma ja tase sisältävät vain kirjanpitoon viedyt viennit. Valitse <strong>Säilytä tämä versio linkissä</strong> tai lataa versio CSV- tai JSON-tiedostona."
+  },
+  "schedules": {
+    "title": "Päätä, milloin ensi kuun vuokra kirjataan",
+    "text": "Aikataulu tuo vuokran tarkistettavaksi eräpäivänä. Tiimin jäsen tarkistaa kirjauksen ja vahvistaa sen ennen kuin tilin saldo muuttuu. Kun jakso on valmis, tallenna päiväyksellinen raportti kirjanpitäjällesi. Sen luvut pysyvät samoina, kun lataat raportin uudelleen."
+  },
+  "start": {
+    "text": "Voit kysyä Nessien avustajalta, miten tehtävä tehdään mistä tahansa Talous-sivulta. <guide>Tiimin Talous-opas</guide> käy läpi kuitit, tilit, täsmäytyksen ja aikataulut.",
+    "cta": "Kysy talouden käyttöoikeudesta"
+  }
+}

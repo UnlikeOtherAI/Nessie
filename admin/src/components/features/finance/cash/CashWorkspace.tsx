@@ -20,11 +20,13 @@ import { CashReceiptDetail } from './CashReceiptDetail'
 import { CashFacts } from './CashFacts'
 import { CashReportsWorkspace } from './CashReportsWorkspace'
 import { CashMovementDetail } from './CashMovementDetail'
+import { CashEffectProposals } from './CashEffectProposals'
 import { Icon } from '../../../primitives/icons'
 import type { PageHeaderAction } from '../../../shared/ResponsivePageHeader'
 import { PayableWorkspace } from '../payables/PayableWorkspace'
 import { CashLabelFilters } from './CashLabelFilters'
 import { CashLabelPreferences } from './CashLabelPreferences'
+import { cashRecoveryPath, useCashRecoveryCapability } from '../../../../facades/finance-cash/recovery'
 
 type Editor = { action: CashAction; selection?: FinanceCashRow }
 function CashPreferencesWorkspace() {
@@ -53,6 +55,7 @@ function CashInventory({ area, accountId }: { area: FinanceCashArea; accountId?:
   })
   const open = useOpenRoute()
   const data = query.data
+  const recovery = useCashRecoveryCapability(area === 'transactions' && !accountId)
   const model = data && cashWorkspaceModel(data, i18n.language, t)
   const account = data?.selectedAccount
   const accountModel = account && cashAccountModel(account, Boolean(data?.write), i18n.language, t, until || undefined)
@@ -70,14 +73,14 @@ function CashInventory({ area, accountId }: { area: FinanceCashArea; accountId?:
     setSelectedId(''); setParams(next, { replace: true })
   }
   const count = Math.ceil((data?.total ?? 0) / FINANCE_CASH_PAGE_SIZE)
-  const rowActions = area === 'accounts' || area === 'transactions' || area === 'receipts' || area === 'suppliers' || area === 'reconciliation' && data?.reconcile || area === 'schedules' && data?.write
+  const rowActions = area === 'accounts' || area === 'transactions' || area === 'receipts' || area === 'suppliers' || area === 'schedules' && data?.write
   const authorized = () => query.canUse() && Boolean(editor &&
-    (editor.action === 'import' || editor.action === 'match' ? data?.reconcile : data?.write))
+    (editor.action === 'import' ? data?.reconcile : data?.write))
+  // Called only for a saved command in the same team; the destination reads under its own admission.
   const finish = (id: string) => {
     const action = editor?.action
     setEditor(null)
     setSelectedId('')
-    if (!query.canUse()) return
     if (action === 'receipt') { void open(cashReceiptPath(id)); return }
     if (action === 'account') { void open(cashRecordPath('accounts', id)); return }
     if (action === 'entry' || action === 'transfer') { void open(cashRecordPath('transactions', id)); return }
@@ -93,6 +96,10 @@ function CashInventory({ area, accountId }: { area: FinanceCashArea; accountId?:
     id: 'templates', label: cashAreaLabel('templates', t), priority: 80,
     onSelect: () => { if (query.canUse()) void open(cashPagePath('templates')) },
   })
+  if (recovery.data?.available) headerActions.push({
+    id: 'operationLookup', label: t('cash.operationLookup'), priority: 25,
+    onSelect: () => { if (recovery.canUse()) void open(cashRecoveryPath) },
+  })
   if (accountModel?.management.length) {
     headerActions.push({ id: 'manageAccount', kind: 'menu', label: t('cash.manageAccount'), priority: 20,
       items: accountModel.management.map(action => ({ ...action, onSelect: () => start(action.id, account) })) })
@@ -101,6 +108,8 @@ function CashInventory({ area, accountId }: { area: FinanceCashArea; accountId?:
     <ScreenHeader title={accountModel?.title ?? cashAreaLabel(area, t)} onBack={() => { void open(accountId ? cashPagePath('accounts') : '/finance') }}
       leading={accountId ? <Icon name="credits" size="lg" /> : undefined} wrapTitle actions={editor ? [] : headerActions} />
     <PageBody>
+      {data && !editor && !accountId && (area === 'accounts' || area === 'transactions') &&
+        <CashEffectProposals target={area} canUse={query.canUse} canApprove={data.write} onCompleted={query.refetch} />}
       {editor && !query.isError ? <CashForm key={editor.action + (editor.selection?.id ?? '')} action={editor.action}
         selection={editor.selection} preferredCurrency={data?.preferredCurrency ?? null} canUse={authorized}
         onCancel={() => setEditor(null)} onSaved={finish} /> : null}
@@ -110,12 +119,13 @@ function CashInventory({ area, accountId }: { area: FinanceCashArea; accountId?:
           className="admin-button admin-button-secondary admin-button-wrap min-h-11 self-start"
           onClick={() => { if (query.canUse()) void open(link.id) }}>{link.label}</button>)}
       </> : null}
-      {!editor && !query.isError && (area === 'reports' || accountId ? <div className="flex flex-wrap gap-3">
-            <FormField label={t('cash.from')}><Input type="date" value={since} max={until || undefined}
-              onChange={e => update('since', e.target.value)} /></FormField>
-            <FormField label={t('cash.to')}><Input type="date" value={until} min={since || undefined}
-              onChange={e => update('until', e.target.value)} /></FormField>
-          </div> : null)}
+      {/* Kept while a read fails, so a rejected date range can be corrected where it was typed. */}
+      {!editor && (area === 'reports' || accountId) ? <div className="flex flex-wrap gap-3">
+        <FormField label={t('cash.from')}><Input type="date" value={since} max={until || undefined}
+          onChange={e => update('since', e.target.value)} /></FormField>
+        <FormField label={t('cash.to')}><Input type="date" value={until} min={since || undefined}
+          onChange={e => update('until', e.target.value)} /></FormField>
+      </div> : null}
       {!editor && area !== 'reports' ? <Input type="search"
         aria-label={t('cash.search')} placeholder={t('cash.search')} maxLength={160}
         value={search} onChange={e => update('search', e.target.value)} /> : null}
@@ -132,8 +142,6 @@ function CashInventory({ area, accountId }: { area: FinanceCashArea; accountId?:
               else { setSelectedId(id); setStatus('') }
             } : undefined} />
           {selected ? <div className="grid justify-items-start gap-2"><strong>{selected.title}</strong>
-            {area === 'reconciliation' && data.reconcile ? <button type="button" className="admin-button admin-button-secondary"
-              onClick={() => start('match', selected)}>{t('cash.action.' + (selected.entryId ? 'unmatch' : 'match'))}</button> : null}
             {area === 'schedules' && data.write && selected.nextDate ? <div className="flex flex-wrap gap-2">
               {(['postScheduled', 'stopSchedule'] as const).map(a => <button key={a} type="button" className="admin-button admin-button-secondary"
                 onClick={() => start(a, selected)}>{t('cash.action.' + a)}</button>)}</div> : null}

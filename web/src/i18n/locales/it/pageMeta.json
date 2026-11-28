@@ -132,6 +132,11 @@
       "title": "Contatti in uscita e posta in uscita",
       "summary": "Invia un messaggio a un’intera lista via SMS o email e controlla i messaggi preparati dagli agenti prima dell’invio."
     },
+    "teamFinance": {
+      "navLabel": "Finanze del team",
+      "title": "Tieni la contabilità del team con Nessie Finanze",
+      "summary": "Scopri cosa un cliente deve ancora pagare, trova il giustificativo di una spesa e verifica i conti con l’estratto conto bancario."
+    },
     "projectManagement": {
       "navLabel": "Gestione progetti",
       "title": "Gestione progetti con gli agenti sulla bacheca",

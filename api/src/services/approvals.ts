@@ -9,6 +9,7 @@ import {
   APPROVAL_ACTIONS,
   buildPage,
   decodeKeysetCursor,
+  isFinanceProposalApprovalAction,
   resolvePageLimit,
   type PaginationDirection,
 } from '@nessie/schemas'
@@ -158,6 +159,8 @@ export const resolveApprovalRequest = async (
   })
 
   if (!approval) return null
+  if (isFinanceProposalApprovalAction(approval.action))
+    return { error: 'FINANCE_REVIEW_REQUIRED' as const, approval: mapApprovalRequest(approval) }
   // A message to customers, one or a batch, is sent on a person's own press, never a paired program's.
   if (resolution === 'approved'
     && (approval.toolName === 'clients_reply' || approval.action === APPROVAL_ACTIONS.clientsBatchSend

@@ -322,10 +322,14 @@ test('the HTTP endpoint lists discovery and runner tools and returns selected sc
     sections: { id: string; title: string; summary: string; tools: { name: string; title: string }[] }[]
   }
   assert.deepEqual(sections.map(section => section.id), [
-    'projects', 'documents', 'agents', 'calendar', 'coding-sessions', 'website', 'mail', 'clients-inbox', 'clients-outbox',
-    'clients-people', 'clients-campaigns', 'clients-channels', 'clients-phone',
+    'projects', 'documents', 'agents', 'calendar', 'coding-sessions', 'finance', 'website', 'mail',
+    'clients-inbox', 'clients-outbox', 'clients-people', 'clients-campaigns', 'clients-channels', 'clients-phone',
   ])
   assert.ok(sections.every(section => section.title && section.summary))
+  const reports = await f.sectionTools({ tools: ['nessie_finance_report_export', 'nessie_finance_report_download'] })
+  assert.deepEqual(reports.map(({ name, effect }) => [name, effect]), [
+    ['nessie_finance_report_export', 'write'], ['nessie_finance_report_download', 'read'],
+  ])
   const projects = await f.sectionTools({ section: 'projects' })
   const named = await f.sectionTools({ tools: ['nessie_board_list', 'nessie_label_create'] })
   assert.deepEqual(named, ['nessie_board_list', 'nessie_label_create'].map(name => projects.find(tool => tool.name === name)))

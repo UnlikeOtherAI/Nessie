@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
-import { completeLedgerAttribution, type LedgerAttribution, type LedgerIdentityService } from '@nessie/runtime'
+import { completeLedgerAttribution, ProviderHttpError, type LedgerAttribution,
+  type LedgerIdentityService } from '@nessie/runtime'
 import { safeFetch, type PinnedFetch, type ResolveHost } from '@nessie/runtime/url-safety'
 import { z } from 'zod'
 import type { DocumentOcr } from './pdf-extraction.js'
@@ -16,6 +17,7 @@ export type DocumentOcrOptions = {
   ledgerIdentity: LedgerIdentityService | null | undefined
   toolCallId: string
   signal?: AbortSignal
+  beforeDispatch?: () => Promise<void>
   env?: NodeJS.ProcessEnv
   fetchImpl?: PinnedFetch
   resolveHost?: ResolveHost
@@ -75,6 +77,7 @@ export const createDocumentOcr = (options: DocumentOcrOptions): DocumentOcr => a
     if (!headers.has('x-nessie-context') || !headers.has('x-uoa-delegation')) {
       throw new Error('Document OCR requires signed user and team attribution.')
     }
+    await options.beforeDispatch?.()
     const timeout = AbortSignal.timeout(90_000)
     const response = await safeFetch(endpoint, {
       method: 'POST', headers, redirect: 'error',
@@ -88,6 +91,9 @@ export const createDocumentOcr = (options: DocumentOcrOptions): DocumentOcr => a
     }, { fetchImpl: options.fetchImpl, resolveHost: options.resolveHost, redirectPolicy: 'none' })
     if (!response.ok) {
       await response.body?.cancel()
+      if (response.status === 402) {
+        throw new ProviderHttpError('Document OCR credits unavailable.', { statusCode: 402, creditRefusal: 'ledger' })
+      }
       throw new Error(`Document OCR failed (HTTP ${response.status}); retry the document read.`)
     }
     const result = OcrResponse.parse(await responseJson(response))

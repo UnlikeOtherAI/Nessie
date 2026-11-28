@@ -271,6 +271,11 @@
       "navLabel": "Podrška kupcima",
       "title": "Podrška kupcima koja odgovara iz onoga što znate",
       "summary": "Svi kanali za kupce u jednom inboxu. Agent odgovara iz dokumenata koje ste izabrali, na jeziku kupca, a kada nije siguran, predaje razgovor osobi."
+    },
+    "teamFinance": {
+      "navLabel": "Finansije tima",
+      "title": "Vodite knjige tima uz Nessie Finance",
+      "summary": "Pogledajte koliko kupac još duguje, pronađite priznanicu za trošak i uskladite knjige sa bankovnim izvodom."
     }
   }
 }

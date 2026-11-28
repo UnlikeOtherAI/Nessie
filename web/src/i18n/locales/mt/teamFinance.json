@@ -1,0 +1,32 @@
+{
+  "intro": "Klijent iħallas parti minn fattura, imbagħad int toħroġ nota ta’ kreditu. Qabel tibgħat tfakkira, kemm għadu dovut? Iftaħ il-fattura fil-Finanzi biex tara l-ħlas, il-kreditu u l-bilanċ li jibqa’.",
+  "rollout": "Il-Finanzi qed jiġu introdotti b’mod limitat. Jekk għandek aċċess, agħżel it-tim tiegħek u iftaħ il-Finanzi. Il-permessi tiegħek jiddeterminaw liema rekords ta’ dak it-tim tista’ tara u tbiddel.",
+  "example": {
+    "title": "Ipprova fattura eżempju",
+    "invoice": "Ammont tal-fattura",
+    "entries": "Inkludi fil-bilanċ",
+    "payment": "Ħlas irċevut",
+    "credit": "Nota ta’ kreditu",
+    "balance": "Għadu dovut"
+  },
+  "receipts": {
+    "title": "Sib ir-riċevuta wara spiża",
+    "text": "Kollega diġà rreġistra biljett tal-ferrovija. Qabbel ir-riċevuta ma’ dik l-ispiża u l-fajl oriġinali jibqa’ mar-rekord. Jekk terġa’ ttella’ oriġinal li ssejvjajt inti stess, tista’ terġa’ tiftaħ l-irċevuta sakemm għad għandek aċċess għaliha. Għal fattura ta’ fornitur imħallsa f’xi rati, iftaħ il-fattura biex tara kull ħlas u l-ammont li jibqa’ għall-ħlas."
+  },
+  "bank": {
+    "title": "Agħlaq il-kotba kontra l-istqarija bankarja",
+    "text": "Importa l-CSV tal-bank u aqbel il-linji tiegħu mat-tranżazzjonijiet fil-kont tal-flus tiegħek. Meta l-bilanċi jaqblu u l-linji jkunu kontabilizzati, tista’ tagħlaq l-istqarija. Jekk tasal korrezzjoni aktar tard, erġa’ iftaħha b’raġuni. L-għeluq preċedenti jibqa’ fl-istorja."
+  },
+  "accounting": {
+    "title": "Rapporti tal-kontabbiltà",
+    "text": "Iftaħ <strong>Finanzi → Rapporti → Rapporti tal-kontabbiltà</strong> u agħżel perjodu. Il-bilanċ ta’ prova, il-kont tal-qligħ u t-telf u l-karta tal-bilanċ jinkludu biss l-entrati mdaħħla fil-kotba. Agħżel <strong>Żomm din il-verżjoni fil-link</strong> jew niżżilha bħala CSV jew JSON."
+  },
+  "schedules": {
+    "title": "Iddeċiedi meta tirreġistra l-kera tax-xahar li jmiss",
+    "text": "Skeda tqiegħed il-kera għar-reviżjoni fid-data tal-iskadenza tagħha. Xi ħadd fit-tim jiċċekkja r-rekord u jikkonferma qabel ma l-bilanċ tal-kont jinbidel. Meta l-perjodu jkun lest, aħfaż rapport datat għall-kontabilist tiegħek. Iċ-ċifri tiegħu jibqgħu l-istess meta tniżżlu mill-ġdid."
+  },
+  "start": {
+    "text": "Minn kwalunkwe paġna tal-Finanzi tista’ tistaqsi lill-Assistent ta’ Nessie kif twettaq kompitu. Il-<guide>gwida tal-finanzi tat-tim</guide> tispjega r-riċevuti, il-kontijiet, ir-rikonċiljazzjoni u l-iskedi.",
+    "cta": "Staqsi dwar l-aċċess għall-Finanzi"
+  }
+}

@@ -132,6 +132,11 @@
       "title": "Contactare și mesaje de trimis",
       "summary": "Trimite un mesaj unei liste întregi prin SMS sau email și verifică mesajele pregătite de agenți înainte de trimitere."
     },
+    "teamFinance": {
+      "navLabel": "Finanțele echipei",
+      "title": "Țineți evidența echipei cu Nessie Finanțe",
+      "summary": "Aflați ce mai datorează un client, găsiți chitanța unei cheltuieli și verificați registrele cu extrasul bancar."
+    },
     "projectManagement": {
       "navLabel": "Managementul proiectelor",
       "title": "Managementul proiectelor cu agenți pe tablă",

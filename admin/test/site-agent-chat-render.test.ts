@@ -63,6 +63,14 @@ test('site chat identifies both speakers and renders message contents as text', 
   assert.equal(document.querySelector('[role="log"]')?.getAttribute('aria-live'), 'polite')
 }))
 
+test('written Finance Help is visibly attributed to its source', async () => withChat(async ({ dom, draw }) => {
+  await draw({ messages: [{ role: 'assistant', source: 'finance-help', content: 'Choose **Freeze export**.' }] })
+  const guide = dom.window.document.querySelector('[data-site-agent-message-source="finance-help"]')
+  assert.equal(guide?.getAttribute('aria-label'), 'Finance Help')
+  assert.equal(guide?.querySelector('span')?.textContent, 'Finance Help')
+  assert.equal(guide?.querySelector('strong')?.textContent, 'Freeze export')
+}))
+
 test('site chat renders Markdown with lists, emphasis, code, links and tables', async () => withChat(async ({ dom, draw }) => {
   await draw({ messages: [{ role: 'user', content: '**Check stock**' }, { role: 'assistant', content: [
     '## Current stock', '**Five** units and *one* proposal.', '- First item\n- Second item',

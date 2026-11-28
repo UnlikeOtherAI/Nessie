@@ -183,7 +183,6 @@
       "issued": "Émis"
     },
     "unavailable": "Impossible d’ouvrir la préparation. Vérifiez l’accès aux enregistrements d’origine, puis réessayez.",
-    "help": "Téléchargez le PDF figé, liez la preuve des faits survenus hors de Nessie, puis confirmez l’émission une fois les preuves requises enregistrées.",
     "downloadPdf": "Télécharger le PDF figé",
     "openIssued": "Ouvrir le document émis",
     "finalize": "Finaliser l’émission",
@@ -226,6 +225,13 @@
     "occurredAt": "Observation à (UTC)",
     "plannedFor": "Prévu pour (UTC)",
     "retention": "Preuve de conservation",
+    "downloadOriginal": "Télécharger le justificatif original",
+    "retentionReasons": {
+      "statutory_extension": "Prolongation légale",
+      "legal_hold": "Gel de la destruction",
+      "unpaid_cz_claim": "Créance tchèque impayée",
+      "cz_claim_settled": "Créance tchèque réglée"
+    },
     "roles": {
       "transaction_responsible": "Responsable de l’opération",
       "accounting_entry_responsible": "Responsable de l’écriture comptable"

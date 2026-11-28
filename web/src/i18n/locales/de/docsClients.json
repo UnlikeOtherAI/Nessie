@@ -3,9 +3,11 @@
     "title": "Mit den Finanzen des Teams arbeiten",
     "text": [
       "Wählen Sie Ihr Team und öffnen Sie in der Hauptnavigation <strong>Finanzen</strong>. Jedes Team hat eigene Datensätze. Ihre Zugriffsrechte in diesem Team bestimmen, was Sie sehen und ändern können.",
-      "Die <strong>Demo mit Beispieldaten</strong> ist ein Rundgang mit 547 Bildschirmen und fiktiven Daten. Im Kassenbuch des Teams erfassen Sie Geldbewegungen, die bereits stattgefunden haben. Auch eine Umbuchung erfasst in Ihren Büchern lediglich die Bewegung."
+      "Die <strong>Demo mit Beispieldaten</strong> ist ein Rundgang mit 547 Bildschirmen und fiktiven Daten. Im Kassenbuch des Teams erfassen Sie Geldbewegungen, die bereits stattgefunden haben. Auch eine Umbuchung erfasst in Ihren Büchern lediglich die Bewegung.",
+      "Wenn ein verbundenes Programm eine Änderung der Buchführungsverantwortung in Xero anfragt, öffnen Sie <strong>Apps</strong> › <strong>Xero</strong> › <strong>Übersicht</strong>. Wählen Sie die Teamverbindung und prüfen Sie die Xero-Organisation. Bestätigen Sie die Anfrage oder lehnen Sie sie ab. Nessie Finanzen funktioniert auch ohne Xero."
     ],
     "items": [
+      "<financeClientBalance>Den Saldo eines Kunden prüfen</financeClientBalance>",
       "<financeAccounts>Konten prüfen und Buchungen korrigieren</financeAccounts>",
       "<financeCategories>Transaktionen kategorisieren und mit Tags versehen</financeCategories>",
       "<financeReceipts>Einen Ausgabenbeleg ablegen und verbuchen</financeReceipts>",
@@ -25,25 +27,32 @@
     "steps": [
       "Öffnen Sie <strong>Finanzen</strong> › <strong>Konten</strong> und wählen Sie <strong>Konto hinzufügen</strong>. Geben Sie Name, Währung, Eröffnungsdatum und Eröffnungssaldo ein. Verwenden Sie für neue Buchungen ein aktives Konto.",
       "Öffnen Sie ein Konto, um seine Transaktionen zu prüfen. Stellen Sie <strong>Bis</strong> ein, um den Saldo zum jeweiligen Buchungsdatum anzuzeigen. Wählen Sie <strong>Konto verwalten</strong>, um es umzubenennen, zu archivieren oder wieder zu aktivieren. Beenden Sie vor dem Archivieren alle verbleibenden Zeitpläne. Das Konto behält seinen Verlauf und seinen Saldo.",
-      "Öffnen Sie die gewünschte Buchung über das Konto oder über <strong>Transaktionen</strong> und korrigieren Sie sie. Heben Sie zuerst jede Zuordnung zu einem Kontoauszug auf und prüfen Sie bei einer Umbuchung beide Konten. Wählen Sie <strong>Buchung stornieren</strong> oder <strong>Umbuchung stornieren</strong> und geben Sie Datum und Grund ein. Die Stornierung einer Umbuchung gleicht beide Buchungen durch gegenläufige Einträge aus. Stammt die Transaktion aus einem Beleg, öffnen Sie den Beleg, um ihn zu korrigieren."
+      "Öffnen Sie die gewünschte Buchung über das Konto oder über <strong>Transaktionen</strong> und korrigieren Sie sie. Heben Sie zuerst jede Zuordnung zu einem Kontoauszug auf und prüfen Sie bei einer Umbuchung beide Konten. Wählen Sie <strong>Buchung stornieren</strong> oder <strong>Umbuchung stornieren</strong> und geben Sie Datum und Grund ein. Die Stornierung einer Umbuchung gleicht beide Buchungen durch gegenläufige Einträge aus. Stammt die Transaktion aus einem Beleg, öffnen Sie den Beleg, um ihn zu korrigieren.",
+      "Prüfen Sie Anfragen verbundener Programme unter <strong>Freigaben für das Kassenbuch</strong>.",
+      "Öffnen Sie <strong>Finanzen</strong> › <strong>Transaktionen</strong> › <strong>Finanzvorgang nachschlagen</strong> und geben Sie den ursprünglichen Vorgangsschlüssel ein. Sie brauchen die Berechtigung zum Nachschlagen im ausgewählten Team und Leserechte für den zugehörigen Datensatz."
     ]
   },
   "financeCategories": {
     "title": "Transaktionen kategorisieren und mit Tags versehen",
     "steps": [
       "Öffnen Sie <strong>Finanzen</strong> › <strong>Einstellungen</strong>, um eine Kategorie oder ein Tag hinzuzufügen, umzubenennen, zu archivieren oder wiederherzustellen. Archivierte Einträge bleiben bei bestehenden Transaktionen erhalten, können aber nicht mehr neu zugewiesen werden. Öffnen Sie eine Kategorie oder ein Tag, um die zugehörigen Transaktionen anzuzeigen.",
-      "Öffnen Sie unter <strong>Transaktionen</strong> einen Eintrag, um Kategorien und Tags zuzuweisen. Um ihn auf mehrere Kategorien aufzuteilen, geben Sie Beträge ein, die in der Währung der Transaktion in Summe dem ursprünglichen Betrag mit Vorzeichen entsprechen. Der Eintrag protokolliert diese Änderungen."
+      "Öffnen Sie unter <strong>Transaktionen</strong> einen Eintrag, um Kategorien und Tags zuzuweisen. Um ihn auf mehrere Kategorien aufzuteilen, geben Sie Beträge ein, die in der Währung der Transaktion in Summe dem ursprünglichen Betrag mit Vorzeichen entsprechen. Der Eintrag protokolliert diese Änderungen.",
+      "Der Verlauf der Kategorien und Tags zeigt die Benutzer-ID für jede neue Änderung."
     ]
   },
   "financeReceipts": {
     "title": "Einen Ausgabenbeleg ablegen und verbuchen",
     "steps": [
-      "Öffnen Sie <strong>Finanzen</strong> › <strong>Belege</strong>. Fügen Sie bei Bedarf den Lieferanten hinzu, wählen Sie dann <strong>Beleg hinzufügen</strong> und hängen Sie das Originaldokument als PDF, JPEG oder PNG mit bis zu 5 MiB an. Geben Sie den auf dem Beleg angegebenen Betrag und die Währung ein.",
+      "Öffnen Sie <strong>Finanzen</strong> › <strong>Belege</strong>. Fügen Sie bei Bedarf den Lieferanten hinzu, wählen Sie dann <strong>Beleg hinzufügen</strong> und hängen Sie das Originaldokument als PDF, JPEG oder PNG mit bis zu 5 MiB an. Geben Sie den auf dem Beleg angegebenen Betrag und die Währung ein. Sie können auch beim Hinzufügen des Belegs einen Vorschlag anfordern.",
       "Öffnen Sie den gespeicherten Beleg und wählen Sie <strong>Ausgabe erfassen</strong>. Wählen Sie ein aktives Konto in der Währung des Belegs und geben Sie das tatsächliche Zahlungsdatum ein. Das Original können Sie über den Beleg herunterladen.",
-      "Um einen verbuchten Beleg zu korrigieren, heben Sie zuerst jede Zuordnung zum Kontoauszug für die zugehörige Transaktion auf. Öffnen Sie den Beleg, wählen Sie <strong>Beleg stornieren</strong> und geben Sie einen Grund und das Korrekturdatum an. Das Original und die Korrektur bleiben im <strong>Belegverlauf</strong> erhalten."
+      "Um einen verbuchten Beleg zu korrigieren, heben Sie zuerst jede Zuordnung zum Kontoauszug für die zugehörige Transaktion auf. Öffnen Sie den Beleg, wählen Sie <strong>Beleg stornieren</strong> und geben Sie einen Grund und das Korrekturdatum an. Das Original und die Korrektur bleiben im <strong>Belegverlauf</strong> erhalten.",
+      "Prüfen Sie Anfragen verbundener Programme unter <strong>Freigaben für das Kassenbuch</strong>."
     ],
     "after": [
-      "Um einen nicht verbuchten Beleg aufzugliedern, öffnen Sie <strong>Positionen</strong> und wählen Sie <strong>Belegposition hinzufügen</strong> oder <strong>Positionen bearbeiten</strong>. Prüfen Sie, ob die Positionen den gespeicherten Belegbetrag ergeben, bevor Sie den Beleg erfassen oder verknüpfen. Wenn dieselbe Datei bereits aufbewahrt wurde, wählen Sie <strong>Beibehaltenen Beleg öffnen</strong>, um das Original zu öffnen und dessen Angaben zu prüfen."
+      "Die Administration kann getrennte Berechtigungen zum Hinzufügen und Bearbeiten von Belegen, zum Erfassen von Ausgaben und zum Stornieren von Belegen vergeben. Wenn Finanzen anbietet, einen doppelten Beleg erneut zu öffnen, öffnet sich der von Ihnen hochgeladene Beleg.",
+      "Um einen nicht verbuchten Beleg aufzugliedern, öffnen Sie <strong>Positionen</strong> und wählen Sie <strong>Belegposition hinzufügen</strong> oder <strong>Positionen bearbeiten</strong>. Prüfen Sie, ob die Positionen den gespeicherten Belegbetrag ergeben, bevor Sie den Beleg erfassen oder verknüpfen. Wenn dieselbe Datei bereits aufbewahrt wurde, wählen Sie <strong>Beibehaltenen Beleg öffnen</strong>, um das Original zu öffnen und dessen Angaben zu prüfen.",
+      "Wählen Sie die Originaldatei aus, um sie anzusehen oder herunterzuladen. Ist die Mehrwertsteuer im aufgedruckten Einzelpreis enthalten, wählen Sie Mit MwSt. und geben Sie diesen Preis ein.",
+      "Wählen Sie <strong>Kategorie vorschlagen</strong>, damit das Modell Ihres Teams eine Ausgabenkategorie vorschlägt. Vergleichen Sie den Vorschlag mit dem Original und übernehmen Sie ihn oder wählen Sie eine andere Kategorie. Die Kategorie wird übernommen, wenn Sie die Ausgabe erfassen oder verknüpfen. Legen Sie Ausgabenkategorien zuerst unter <strong>Finanzen</strong> › <strong>Einstellungen</strong> an. Kann die Datei nicht gelesen werden oder ist kein KI-Modell verfügbar, wählen Sie die Kategorie selbst."
     ]
   },
   "financeReceiptMatching": {
@@ -57,18 +66,27 @@
   "financeSupplierBills": {
     "title": "Lieferantenrechnungen und Zahlungen nachverfolgen",
     "steps": [
+      "Verwenden Sie für jeden Lieferanten mit demselben Namen eine eigene Referenz.",
       "Öffnen Sie <strong>Finanzen</strong> › <strong>Lieferanten</strong>, wählen Sie den Lieferanten und verwenden Sie <strong>Rechnung speichern</strong>. Geben Sie die Rechnungsdaten ein und speichern Sie. Um das Original zusammen mit der Rechnung aufzubewahren, wählen Sie einen nicht festgeschriebenen <strong>Ursprungsbeleg</strong> mit demselben Betrag und derselben Währung. Er muss denselben Lieferanten nennen oder ohne Lieferanten sein. Öffnen Sie den Ursprungsbeleg, um das Original herunterzuladen.",
       "Öffnen Sie die gespeicherte Rechnung unter <strong>Lieferantenrechnungen</strong>. Um den offenen Betrag zu verringern, wählen Sie <strong>Lieferantengutschrift erfassen</strong> und geben eine Gutschrift bis zur Höhe des offenen Betrags ein. Für bereits geleistete Zahlungen wählen Sie <strong>Bereits geleistete Zahlung erfassen</strong> und ein aktives Konto in der Währung der Rechnung. Sie können eine Teilzahlung erfassen. Beim Speichern wird eine ausgehende Kassenbuchung hinzugefügt.",
-      "Um eine Zahlungsbuchung zu korrigieren, entfernen Sie zuerst jede Bankzuordnung aus deren Kassenbuchung. Wählen Sie in der Lieferantenrechnung <strong>Zahlungsbuchung stornieren</strong>, geben Sie eine Begründung ein und verwenden Sie ein Datum in einem offenen Zeitraum. Zahlung und Korrektur bleiben im Verlauf der Rechnung erhalten."
+      "Um eine Zahlungsbuchung zu korrigieren, entfernen Sie zuerst jede Bankzuordnung aus deren Kassenbuchung. Wählen Sie in der Lieferantenrechnung <strong>Zahlungsbuchung stornieren</strong>, geben Sie eine Begründung ein und verwenden Sie ein Datum in einem offenen Zeitraum. Zahlung und Korrektur bleiben im Verlauf der Rechnung erhalten.",
+      "Korrigieren Sie eine Gutschrift im Rechnungsverlauf mit <strong>Lieferantengutschrift stornieren</strong>. Stornieren Sie vor der Rechnung alle zugehörigen Zahlungen und Gutschriften. Wählen Sie dann <strong>Lieferantenrechnung stornieren</strong>. Rechnung, Beleg und Verlauf bleiben erhalten.",
+      "Wenn ein verbundenes Programm eine Änderung vorschlägt, öffnen Sie den Lieferanten oder die Rechnung. Prüfen Sie die Beträge und die Kontobewegung und geben Sie den Vorschlag frei oder lehnen Sie ihn ab.",
+      "Verknüpfen Sie die erfasste Abbuchung mit der Rechnung. Beim Lösen der Verknüpfung bleibt die ursprüngliche Buchung erhalten."
     ]
   },
   "financeBank": {
     "title": "Einen Kontoauszug abgleichen",
     "steps": [
-      "Öffnen Sie <strong>Finanzen</strong> › <strong>Bankabgleich</strong> › <strong>Kontoauszug importieren</strong>. Wählen Sie das Konto, geben Sie das Enddatum des Auszugs und den Abschlusssaldo der Bank ein und hängen Sie die Originaldatei als UTF-8-CSV an.",
+      "Öffnen Sie <strong>Finanzen</strong> › <strong>Bankabgleich</strong> › <strong>Kontoauszug importieren</strong>. Wählen Sie das Konto, geben Sie das Enddatum des Auszugs und den Abschlusssaldo der Bank ein und hängen Sie die Originaldatei als UTF-8-CSV an. Sie können das Konto auch unter <strong>Konten</strong> öffnen und dann <strong>Bankabgleich</strong> wählen. Dasselbe Konto bleibt beim Import und beim Zurückgehen ausgewählt.",
       "Verwenden Sie die Spalten <code>reference,date,description,amount</code>, Datumsangaben im Format <code>YYYY-MM-DD</code> und Beträge mit Dezimalpunkt. Verwenden Sie positive Beträge für Zahlungseingänge und negative Beträge für Zahlungsausgänge.",
+      "Laden Sie für einen Zeitraum ohne Kontobewegungen eine CSV-Datei hoch, die nur die genannten Spaltenüberschriften enthält. Wählen Sie einen Stichtag im offenen Zeitraum, für den auf diesem Konto noch kein Auszug gespeichert ist. Geben Sie den Endsaldo des vorherigen Auszugs ein. Beim ersten Auszug verwenden Sie den Anfangssaldo des Kontos. Wählen Sie <strong>Import prüfen</strong> und anschließend <strong>Kontoauszug importieren</strong>.",
       "Wählen Sie <strong>Import prüfen</strong> und kontrollieren Sie ungültige, doppelte oder widersprüchliche Zeilen. Korrigieren Sie Fehler in der CSV-Datei und wiederholen Sie den Import. Öffnen Sie eine nicht zugeordnete Zeile und wählen Sie <strong>Buchung zuordnen</strong> für eine Buchung im selben Konto mit demselben vorzeichenbehafteten Betrag.",
-      "Wählen Sie <strong>Kontoauszug abschließen</strong>, sobald alle Zeilen und Transaktionen bis zum Enddatum zugeordnet sind und die Salden übereinstimmen. Für eine Korrektur verwenden Sie <strong>Kontoauszug erneut öffnen</strong> beim zuletzt abgeschlossenen Auszug und geben Sie einen Grund an. Sie können dessen Verlauf einsehen und das aufbewahrte Original herunterladen."
+      "Wenn eine Auszugszeile mehrere Buchungen zusammenfasst, etwa eine Überweisung und die zugehörige Gebühr, wählen Sie in der Zeile <strong>Buchungen kombinieren</strong>. Wählen Sie mindestens zwei passende Buchungen desselben Kontos in derselben Währung aus, deren Beträge mit Vorzeichen zusammen genau den Betrag der Zeile ergeben. Wählen Sie <strong>Ausgewählte Buchungen zuordnen</strong> und bestätigen Sie.",
+      "Öffnen Sie die Anfrage des Programms über den Link zur betreffenden Auszugszeile. Vergleichen Sie <strong>Vorher</strong> und <strong>Nachher</strong> und prüfen Sie Datum und Betrag der betroffenen Buchungen. Wählen Sie in der Anfrage <strong>Ausgewählte Buchungen zuordnen</strong>, um sie zu bestätigen.",
+      "Wählen Sie <strong>Kontoauszug abschließen</strong>, sobald alle Zeilen und Transaktionen bis zum Enddatum zugeordnet sind und die Salden übereinstimmen. Für eine Korrektur verwenden Sie <strong>Kontoauszug erneut öffnen</strong> beim zuletzt abgeschlossenen Auszug und geben Sie einen Grund an. Sie können dessen Verlauf einsehen und das aufbewahrte Original herunterladen.",
+      "Öffnen Sie eine Zeile des Kontoauszugs. Im Zuordnungsverlauf finden Sie die Transaktionen vor und nach der Änderung, die Benutzer-ID und den Änderungszeitpunkt.",
+      "Öffnen Sie den Link zum Vorschlag aus dem verbundenen Programm. Prüfen Sie die Buchungszeilen oder Salden und bestätigen Sie die Änderung oder lehnen Sie sie ab."
     ]
   },
   "financeTemplates": {
@@ -87,10 +105,12 @@
     "steps": [
       "Öffnen Sie <strong>Finanzen</strong> › <strong>Geplante Buchungen</strong> › <strong>Neuer Zeitplan</strong>. Wählen Sie ein aktives Konto und geben Sie für Zahlungseingänge einen positiven Betrag oder für Zahlungsausgänge einen negativen Betrag ein.",
       "Legen Sie Rhythmus und erstes Datum fest. Sie können den Zeitplan an einem Datum oder nach einer bestimmten Anzahl von Terminen enden lassen. Prüfen Sie vor dem Speichern <strong>Nächste Termine</strong>.",
-      "Wenn eine Buchung fällig ist, wählen Sie <strong>Buchung erfassen</strong> und bestätigen Sie den tatsächlichen Betrag und die Beschreibung, um sie zu verbuchen, oder wählen Sie <strong>Buchung überspringen</strong>. Mit den Steuerelementen des Zeitplans bearbeiten Sie künftige Buchungen, pausieren, fortsetzen oder den Zeitplan abbrechen. Beim Fortsetzen wählen Sie, ob verpasste Termine geprüft oder übersprungen werden sollen."
+      "Wenn eine Buchung fällig ist, wählen Sie <strong>Buchung erfassen</strong> und bestätigen Sie den tatsächlichen Betrag und die Beschreibung, um sie zu verbuchen, oder wählen Sie <strong>Buchung überspringen</strong>. Mit den Steuerelementen des Zeitplans bearbeiten Sie künftige Buchungen, pausieren, fortsetzen oder den Zeitplan abbrechen. Beim Fortsetzen wählen Sie, ob verpasste Termine geprüft oder übersprungen werden sollen.",
+      "Eine verbundene App kann Sie bitten, eine fällige Buchung zu erfassen. Öffnen Sie den Zeitplan aus der Anfrage und prüfen Sie Datum, Konten und Beträge vor Ihrer Entscheidung. Die abgeschlossene Anfrage verlinkt zur erfassten Transaktion."
     ]
   },
   "financeCashReports": {
+    "text": ["Neue Exporte enthalten Anfangs- und Schlussbestände für den Zeitraum. Stornos verwenden den Wechselkurs vom Datum der ursprünglichen Buchung. Der Stichtag für Forderungen richtet sich nach der Zeitzone des Berichts."],
     "title": "Kassenberichte prüfen und einen Export für die Buchhaltung festschreiben",
     "steps": [
       "Suchen Sie unter <strong>Finanzen</strong> die <strong>Kontostände</strong> und wählen Sie <strong>Berichte</strong>. Legen Sie <strong>Von</strong> und <strong>Bis</strong> fest, wählen Sie optional eine Berichtswährung und dann <strong>Zeitraum anwenden</strong>.",
@@ -101,6 +121,12 @@
     "after": [
       "Der Export enthält Details der Kontoauszüge, die im ausgewählten Zeitraum enden, sowie Links zu deren Originalen. Er umfasst Forderungen und Lieferantenrechnungen bis zum Enddatum, soweit verfügbar. Der Export listet alle Abschnitte auf, die nicht aufgenommen werden konnten. Um einen gespeicherten Export mit Forderungen herunterzuladen, benötigen Sie Zugriff auf diese Datensätze.",
       "Für ein Team mit erfassten Forderungen können Sie einen Export einfrieren, bevor Sie ein Kassenkonto hinzufügen. Sie benötigen die Berechtigung, Kassenbuchungen anzuzeigen und zu erstellen, und die Berechtigung, die Forderungen des Teams zu lesen."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Buchhaltungsberichte",
+    "text": [
+      "Öffne Finanzen → Berichte → Buchhaltungsberichte und wähle einen Zeitraum. Öffne ein Konto, um die Buchungen hinter dem Saldo zu sehen. Berichte und Downloads enthalten die Buchungen bis zur angezeigten Buchungsnummer."
     ]
   },
   "financeReporting": {
@@ -118,10 +144,20 @@
       "Öffnen Sie den gespeicherten Entwurf und wählen Sie <strong>Gespeicherte Rechnung prüfen</strong>. Kontrollieren Sie die Angaben und wählen Sie <strong>Nummerierten Beleg vorbereiten</strong>. Verwenden Sie <strong>Nummerierte Vorbereitung öffnen</strong> oder finden Sie den Beleg unter <strong>Vorbereitete Belege</strong> und wählen Sie <strong>Festgeschriebene PDF herunterladen</strong>.",
       "Wählen Sie in der Vorbereitung <strong>Originalnachweis verknüpfen</strong> und wählen Sie den originalen JSON-Nachweis aus einem Ticket des Teams, das Sie einsehen können. Prüfen Sie, ob er festhält, wann dem Empfänger das exakte PDF gesendet wurde oder wann er darauf zugreifen konnte. Kontrollieren Sie die Angaben und wählen Sie <strong>Diesen Nachweis erfassen</strong>.",
       "Bei tschechischen Dokumenten, die Erklärungen erfordern, kann jede verantwortliche Person <strong>Meine Erklärung herunterladen</strong> verwenden, ihre originale JSON-Datei an ein Team-Ticket anhängen und ihre eigene Annahme erfassen. Die beiden Rollen decken zwei getrennte Verantwortlichkeiten ab: die für den Geschäftsvorfall und die für die Buchung.",
-      "Wenn der erforderliche Nachweis erfasst ist, wählen Sie <strong>Ausstellung abschließen</strong> und <strong>Ausstellung bestätigen</strong>. Mit <strong>Ausgestellten Beleg öffnen</strong> prüfen Sie das Ergebnis. Die nummerierte Vorbereitung gilt als ausgestellt, sobald Sie bestätigen und Nessie die Ausstellung erfasst."
+      "Wenn der erforderliche Nachweis erfasst ist, wählen Sie <strong>Ausstellung abschließen</strong> und <strong>Ausstellung bestätigen</strong>. Mit <strong>Ausgestellten Beleg öffnen</strong> prüfen Sie das Ergebnis. Die nummerierte Vorbereitung gilt als ausgestellt, sobald Sie bestätigen und Nessie die Ausstellung erfasst.",
+      "Öffnen Sie in Finanzen die ausgestellte Gutschrift. Ordnen Sie den verfügbaren Betrag einer Rechnung zu oder erfassen Sie eine bereits erfolgte Rückzahlung."
     ],
     "after": [
       "Um die festgeschriebene PDF-Datei aus der nummerierten Vorbereitung per E-Mail zu versenden, wählen Sie am Ausstellungsdatum des Dokuments (UTC) <strong>PDF per E-Mail senden</strong>. Wählen Sie ein mit dem Team geteiltes Mail-Postfach aus und prüfen Sie den gespeicherten Empfänger, die PDF-Datei und die Nachricht. Wählen Sie <strong>E-Mail prüfen</strong> und danach <strong>E-Mail senden</strong>. Ist das Ergebnis unklar, wählen Sie <strong>Versandstatus prüfen</strong>. Die Annahme durch den Mailserver dokumentiert den Versandnachweis. Kehren Sie zur Vorbereitung zurück, um die Ausstellung zu bestätigen."
+    ]
+  },
+  "financeClientBalance": {
+    "title": "Den Saldo eines Kunden prüfen",
+    "text": [
+      "Öffnen Sie <strong>Kunden</strong>, wählen Sie den Kunden aus und öffnen Sie <strong>Finanzen</strong>.",
+      "Der <strong>Offene Rechnungsbetrag</strong> zeigt, wie viel auf ausgestellten Rechnungen noch offen ist. Der <strong>Nettosaldo</strong> zieht die verfügbaren, noch nicht zugeordneten Beträge aus Zahlungseingängen und Gutschriften desselben Schuldners ab. Jede Währung wird separat ausgewiesen. Ein negativer Nettosaldo ist ein Guthaben des Kunden. Fehlen die erforderlichen Belege, ist der Nettosaldo nicht verfügbar.",
+      "Bei einer offenen Rechnung über 120 GBP und einem erfassten, noch nicht zugeordneten Zahlungseingang von 50 GBP desselben Schuldners beträgt der offene Rechnungsbetrag 120 GBP und der Nettosaldo 70 GBP.",
+      "Überfällige Beträge finden Sie unter <strong>Vertragliche Fälligkeiten</strong>. Ergibt sich aus den erfassten Beträgen genau eine Aufteilung in einen strittigen und einen unstrittigen Teil, erscheint der unstrittige Betrag nach Ablauf der Zahlungsfrist als überfällig. Bei mehreren möglichen Aufteilungen bleibt die Aufteilung des Restbetrags ungeklärt."
     ]
   },
   "financePayments": {
@@ -130,6 +166,7 @@
       "Wählen Sie unter <strong>Finanzen</strong> › <strong>Erfasste Zahlungseingänge und Erstattungen</strong> die Option <strong>Eingegangenes Geld erfassen</strong> für bereits eingegangene Zahlungen. Geben Sie den ursprünglichen Schuldner, Betrag, Währung und Datum ein und vermerken Sie den zugrunde liegenden Kontoauszug oder Beleg. Prüfen und bestätigen Sie den Eintrag.",
       "Öffnen Sie den Zahlungseingang und wählen Sie <strong>Einer Rechnung zuordnen</strong>. Wählen Sie die ausgestellte Rechnung und den Betrag aus. Um eine Zuordnung zu korrigieren, wählen Sie <strong>Gesamte Zuordnung aufheben</strong> und legen Sie bei Bedarf eine neue Zuordnung an. Verwenden Sie <strong>Erfolgte Erstattung erfassen</strong> für bereits zurückgegebenes Geld aus dem nicht zugeordneten Betrag.",
       "Öffnen Sie unter <strong>Rechnungen</strong> eine ausgestellte Rechnung. Wählen Sie <strong>Streitfall erfassen</strong> und geben Sie Betrag, Datum, Grund und Quelle an. Wenn der Streitfall beigelegt ist, wählen Sie <strong>Streitfall abschließen</strong> und erfassen Sie das Auflösungsdatum, den Grund und die Quelle.",
+      "Prüfen Sie unter <strong>Finanzen</strong> › <strong>Erfasste Zahlungseingänge und Erstattungen</strong> offene Anfragen, um einen Zahlungseingang zu erfassen, eine Zahlung oder Gutschrift einer Rechnung zuzuordnen, eine Zuordnung vollständig rückgängig zu machen oder eine bereits erfolgte Rückzahlung zu erfassen. Prüfen Sie Schuldner, Betrag und Datum und bestätigen Sie die Anfrage oder lehnen Sie sie ab. Wenn sich die Buchungen geändert haben, fordern Sie eine neue Prüfung an.",
       "Unter <strong>Finanzen</strong> zeigt <strong>Vertragliche Fälligkeiten</strong> anhand der erfassten Fälligkeitstermine, Zuordnungen und Streitfälle an, was fällig ist. Dargestellt werden die vereinbarten Termine und Beträge."
     ]
   },
@@ -363,6 +400,13 @@
     ],
     "after": [
       "Personen mit Leseberechtigung für die Aktivität können sie ohne Verwaltungsoptionen für Agents öffnen. Im Aktivitätsverlauf gibt es kein Nachrichtenfeld."
+    ]
+  },
+  "financeGeneralLedger": {
+    "title": "Hauptbuch",
+    "text": [
+      "Öffnen Sie <strong>Finanzen › Hauptbuch</strong> und wählen Sie Währung und ersten Buchungstag. Legen Sie die Konten an und buchen Sie die Anfangsbestände zu diesem Datum. Prüfen Sie Belege und Kurse vor dem Buchen. Schließen Sie die geprüfte Periode ab und erfassen Sie nötige Stornos in einer offenen Periode.",
+      "Prüfen Sie Vorschläge von Programmen im Hauptbuch. Kontrollieren Sie vor dem Abschluss die noch nicht gebuchten Belege und erfassen Sie spätere Korrekturen in einer offenen Periode."
     ]
   }
 }

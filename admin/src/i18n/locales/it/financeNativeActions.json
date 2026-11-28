@@ -183,7 +183,6 @@
       "issued": "Emesso"
     },
     "unavailable": "Impossibile aprire la preparazione. Verifica l’accesso ai record originali e riprova.",
-    "help": "Scarica il PDF definitivo, collega la prova di ciò che è accaduto fuori da Nessie e conferma l’emissione dopo aver registrato le prove richieste.",
     "downloadPdf": "Scarica PDF definitivo",
     "openIssued": "Apri documento emesso",
     "finalize": "Completa emissione",
@@ -226,6 +225,13 @@
     "occurredAt": "Osservato il (UTC)",
     "plannedFor": "Previsto per (UTC)",
     "retention": "Prova di conservazione",
+    "downloadOriginal": "Scarica il giustificativo originale",
+    "retentionReasons": {
+      "statutory_extension": "Proroga di legge",
+      "legal_hold": "Blocco legale dell’eliminazione",
+      "unpaid_cz_claim": "Credito ceco non saldato",
+      "cz_claim_settled": "Credito ceco saldato"
+    },
     "roles": {
       "transaction_responsible": "Responsabile dell’operazione",
       "accounting_entry_responsible": "Responsabile della scrittura contabile"

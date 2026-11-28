@@ -6,6 +6,11 @@ Use the repository-pinned pnpm on Maxis after a bounded resource reservation. Ru
 | --- | --- |
 | test:finance-cash --filter=@nessie/api | PostgreSQL-backed accounts, transfers and reversals, [receipts and matching](../finance-cash-receipts.md), classification, supplier bills, [bank reconciliation](../finance-bank-reconciliation.md), [scheduled entries](../finance-cash-schedules.md), exchange rates and frozen period reports |
 | test:finance-cash --filter=@nessie/admin | Shared view models for scheduled entries, supplier bills and period reports |
+| test:finance-page-help --filter=@nessie/admin | Page-specific Help, translated control names, and page assistant routing and privacy |
+| test:finance-general-ledger --filter=@nessie/api | Balanced journals, hard cutoff, reversal, source deduplication, immutable audit, statement ties, and pinned account activity and downloads in PostgreSQL |
+| test:finance-schedule-approval --filter=@nessie/api | Scheduled posting through the paired MCP SDK and signed decision route, current grants, restart recovery and frozen exports |
+| test:finance-cash-recovery --filter=@nessie/api | Own-key readback through the MCP SDK and frozen exports through signed routes, including receivables grant withdrawal during audit delivery |
+| test:finance-cash-successor --filter=@nessie/api | Signed selected-team Access rules and a distinct successor using Finance routes and real MCP SDK, including opaque refusals and grant withdrawal |
 | test:finance-clients --filter=@nessie/schemas --filter=@nessie/api | Strict references; current native create-admission observations and adapters; immutable binding/namespace transitions and PostgreSQL races |
 | test:finance-drafts --filter=@nessie/schemas --filter=@nessie/api | Durable intent, current policy/reference/file fences, bounded source evidence, receipts, CAS, tombstones and PostgreSQL races |
 | test:finance-drafts --filter=@nessie/admin | Render-free exact draft input, provenance, restore scope and immutable attempt cases |
@@ -26,6 +31,7 @@ Use the repository-pinned pnpm on Maxis after a bounded resource reservation. Ru
 | test:finance-native-rules --filter=@nessie/schemas --filter=@nessie/api | Versioned GB/CZ particulars, exact supported VAT/rounding and full/partial credit refusals; pure admission only |
 | test:finance-native-ledger --filter=@nessie/schemas --filter=@nessie/api | Issuer, document and settlement contracts, with PostgreSQL checks for frozen documents, balances, operation receipts and competing writers |
 | test:finance-native-render --filter=@nessie/api | Local packaged-font native invoice/credit PDF and printable output, exact input, Unicode, pagination and content-isolation cases; integrated renderer; actual artifacts and delivery verification remain separate |
+| test:finance-mcp --filter=@nessie/schemas --filter=@nessie/api --filter=@nessie/admin | Paired-program Finance: intent boundaries, consent copy, tool sections and the SDK client journey over `/mcp` against PostgreSQL; see [Finance through MCP](../finance-mcp.md) |
 | test:finance-records --filter=@nessie/api | Structural unavailable boundary; no provider, financial population, amounts or schedule evidence |
 | test:finance-forecast-admission --filter=@nessie/schemas --filter=@nessie/api | Frozen evidence, exact cash metric/support/maturity/campaign checks; computed seeded statistical evidence; live admission, inference and promotion remain withheld |
 | test:finance-schedule --filter=@nessie/schemas --filter=@nessie/api | Point-in-time known/effective/sequence, exact per-currency schedule, coverage, scenarios and calendar; calculation only |

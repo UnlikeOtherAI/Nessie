@@ -101,17 +101,12 @@
     "absent": "Pro tento přesný pokus nebyl nalezen potvrzený záznam. Původní pokus je uchován; opakovat jej lze jen při povoleném zápisu.",
     "unknown": "Výsledek není znám. Původní pokus je uchován; před další akcí ověřte jeho výsledek.",
     "conflict": "Zaznamenaná historie se změnila. Obnovte ji a zkontrolujte nový záměr. Odmítnutý pokus zůstává v historii.",
+    "capacity": "Částka je vyšší než to, co je k dispozici ze zdroje nebo co zbývá uhradit na faktuře. Zkontrolujte částky a nový záznam. Odmítnutý pokus zůstává v historii.",
     "source": "Původní zdroj či cíl není dostupný nebo se změnil. Obnovte přístup a načtěte stav znovu; náhradní zdroj nebyl vybrán.",
     "historical": "Historický stav nelze uznat. Ověřte časy a původní podklady; žádný zůstatek se nepředpokládá.",
     "effectsUnavailable": "Zápisové akce nejsou pro tuto knihu dostupné. Existující historii lze pouze číst.",
     "retentionUnavailable": "Záznam podložený přílohou není dostupný, protože původní zdroj zatím nelze uchovat. Výběr zůstává zachován; nebyl nahrazen ručním podkladem.",
     "reviewUnavailable": "Aktuální zdrojové údaje se nepodařilo zkontrolovat. Obnovte přístup k CRM či zdroji a zkuste kontrolu znovu. Vaše údaje jsou uchovány."
-  },
-  "help": {
-    "title": "Příjmy, dobropisy a faktury",
-    "access": "Přístup k Financím určuje dostupné záznamy a akce. Propojení s CRM poskytuje odkaz na stranu obchodu; neopravňuje k Financím.",
-    "flow": "Nejdříve zaznamenejte skutečnou transakci a pak ji výslovně přiřaďte. Chybné přiřazení celé zrušte a zkontrolujte nové. Vrácení peněz zaznamenává již vrácenou částku.",
-    "recovery": "Při ztracené odpovědi použijte Ověřit původní výsledek. Obnova pouze čte původní potvrzení a nevytváří další finanční záznam."
   },
   "originalAttempt": "Původní uchovaný pokus",
   "readOnlyIntro": "Prohlédněte si zaznamenané příjmy a historii jejich přiřazení.",

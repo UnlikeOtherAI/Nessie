@@ -1,0 +1,32 @@
+{
+  "intro": "Një klient paguan një pjesë të faturës, pastaj ju lëshoni një shënim kreditimi. Para se të dërgoni një kujtesë, sa mbetet ende për t’u paguar? Hapni faturën te Financat për të parë pagesën, kreditimin dhe bilancin që mbetet.",
+  "rollout": "Financat janë në lansim të kufizuar. Nëse keni akses, zgjidhni ekipin tuaj dhe hapni Financat. Lejet tuaja përcaktojnë cilat regjistrime të atij ekipi mund t’i shihni dhe ndryshoni.",
+  "example": {
+    "title": "Provoni një faturë shembull",
+    "invoice": "Shuma e faturës",
+    "entries": "Përfshije në bilanc",
+    "payment": "Pagesa e marrë",
+    "credit": "Shënim kreditimi",
+    "balance": "Ende për t’u paguar"
+  },
+  "receipts": {
+    "title": "Gjeni dëftesën pas një shpenzimi",
+    "text": "Një kolegë ka regjistruar tashmë një biletë treni. Lidhni dëftesën me atë shpenzim dhe skedari origjinal qëndron me regjistrimin. Nëse ngarkoni përsëri një origjinal që e keni ruajtur vetë, mund ta rihapni dëftesën për sa kohë keni qasje në të. Për një faturë furnitori të paguar me këste, hapeni faturën për të parë çdo pagesë dhe shumën që mbetet për t’u paguar."
+  },
+  "bank": {
+    "title": "Mbyllni librat sipas ekstraktit bankar",
+    "text": "Importoni CSV-në e bankës dhe përputhni rreshtat e saj me transaksionet e llogarisë suaj të arkës. Kur bilancet përputhen dhe rreshtat janë kontabilizuar, mund ta mbyllni ekstraktin. Nëse më vonë vjen një korrigjim, rihapeni me arsye. Mbyllja e mëparshme mbetet në histori."
+  },
+  "accounting": {
+    "title": "Pasqyrat kontabël",
+    "text": "Hapni <strong>Financat → Raportet → Pasqyrat kontabël</strong> dhe zgjidhni periudhën. Bilanci provues, pasqyra e fitimit dhe humbjes dhe bilanci përfshijnë vetëm regjistrimet e kontabilizuara. Zgjidhni <strong>Mbajeni këtë version në lidhje</strong> ose shkarkojeni si CSV ose JSON."
+  },
+  "schedules": {
+    "title": "Vendosni kur të regjistroni qiranë e muajit të ardhshëm",
+    "text": "Një orar e çon qiranë për shqyrtim në datën e afatit. Dikush nga ekipi e kontrollon regjistrimin dhe e konfirmon përpara se të ndryshojë bilanci i llogarisë. Kur periudha është gati, ruani një raport të datuar për kontabilistin tuaj. Shifrat e tij mbeten të njëjta kur e shkarkoni sërish."
+  },
+  "start": {
+    "text": "Nga çdo faqe e Financave mund ta pyesni Asistentin e Nessie si të kryeni një detyrë. <guide>Udhëzuesi i financave të ekipit</guide> shpjegon dëftesat, llogaritë, përputhjen dhe oraret.",
+    "cta": "Pyetni për aksesin në Financat"
+  }
+}

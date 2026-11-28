@@ -95,6 +95,9 @@
         "industries": {
           "label": "Toimialat",
           "summary": "Pakohuoneet, ravintolat, arkkitehdit, rakentajat, panimot ja muut."
+        },
+        "teamFinance": {
+          "label": "Tiimin talous"
         }
       }
     },
@@ -150,7 +153,8 @@
       "support": "Asiakastuki",
       "sharedDocuments": "Jaetut dokumentit",
       "employees": "Digitaaliset työntekijät",
-      "industries": "Toimialat"
+      "industries": "Toimialat",
+      "teamFinance": "Tiimin talous"
     },
     "documentation": {
       "title": "Dokumentaatio"

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { isCreditsExhaustedError } from '@nessie/runtime'
 import { createDocumentOcr, DOCUMENT_OCR_MODEL } from '../src/documents/mistral-ocr.js'
 import type { DocumentOcrOptions } from '../src/documents/mistral-ocr.js'
 
@@ -79,4 +80,15 @@ test('large OCR selections are batched, with stable distinct dispatch IDs', asyn
   await ocr(Buffer.from('pdf'), pages)
   assert.notEqual(ids[0], ids[1])
   assert.equal(ids[0], ids[2])
+})
+
+test('the Ledger credit refusal is typed for retry and a late authority check runs before OCR', async () => {
+  let dispatches = 0
+  const fetchImpl = async () => { dispatches++; return new Response(null, { status: 402 }) }
+  await assert.rejects(createDocumentOcr(options({ fetchImpl,
+    beforeDispatch: async () => { throw new Error('authority retired') },
+  }))(Buffer.from('pdf'), [0]), /authority retired/)
+  assert.equal(dispatches, 0)
+  await assert.rejects(createDocumentOcr(options({ fetchImpl }))(Buffer.from('pdf'), [0]), isCreditsExhaustedError)
+  assert.equal(dispatches, 1)
 })

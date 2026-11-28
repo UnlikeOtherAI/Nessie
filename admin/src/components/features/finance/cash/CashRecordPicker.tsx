@@ -3,24 +3,25 @@ import { useTranslation } from 'react-i18next'
 import { FinanceCashAreaSchema, FINANCE_CASH_PAGE_SIZE, type FinanceCashRow } from '@nessie/schemas/finance-cash'
 import type { FinanceFormField, FinanceOption } from '../../../../lib/interface/catalogue.generated'
 import { cashErrorKey, useCashPage } from '../../../../facades/finance-cash/api'
+import { cashRecordOptionLabel } from '../../../../facades/finance-cash/presentation'
 import { Input, Select } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 
-export function CashRecordPicker({ field, onChange, accountId, currency, excludeId, selectedOption, disabled }: {
-  field: FinanceFormField; onChange: (value: string, row?: FinanceCashRow) => void; accountId?: string
+export function CashRecordPicker({ field, onChange, currency, excludeId, selectedOption, disabled }: {
+  field: FinanceFormField; onChange: (value: string, row?: FinanceCashRow) => void
   currency?: string; excludeId?: string; selectedOption?: FinanceOption; disabled?: boolean
 }) {
-  const { t } = useTranslation('finance')
+  const { t, i18n } = useTranslation('finance')
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
   const area = FinanceCashAreaSchema.parse(field.source)
   const query = useCashPage(area, page, search, {
-    ...(accountId && { accountId }),
     ...(area === 'accounts' && { activeOnly: 'true', ...(currency && { currency }) }),
   }, !disabled)
   const choices = query.data?.rows.filter(row => {
     if (row.id === excludeId) return false
+    if (area === 'receipts' && row.payableBill) return false
     if (area === 'receipts' && row.receiptStatus) return row.receiptStatus === 'unposted'
     return (area !== 'receipts' && area !== 'transactions') || (!row.matched && !row.reversedById)
   }) ?? []
@@ -38,8 +39,7 @@ export function CashRecordPicker({ field, onChange, accountId, currency, exclude
         }}>
         <option value="">{t('cash.choose')}</option>
         {retained ? <option value={retained.id}>{retained.label}</option> : null}
-        {choices.map(r => <option key={r.id} value={r.id}>{[r.title, r.date, r.amount && r.currency
-          ? r.amount + ' ' + r.currency : undefined].filter(Boolean).join(' · ')}</option>)}
+        {choices.map(r => <option key={r.id} value={r.id}>{cashRecordOptionLabel(r, i18n.language)}</option>)}
       </Select>
     </FormField>
     {query.isError ? <p role="alert">{t('cash.' + cashErrorKey(query.error))}</p> : null}

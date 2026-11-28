@@ -63,9 +63,9 @@
       },
       "finance": {
         "label": "Finanțe",
-        "title": "Închideți conturile fără nopți pierdute.",
-        "summary": "Facturile restante sunt urmărite săptămânal, pe tonul dvs.",
-        "stages": ["Verificare de luni", "Găsește restanțe", "Redactează mementouri", "Dvs. aprobați", "Intră banii"]
+        "title": "Verificați facturile restante",
+        "summary": "Atașați un fișier exportat din Finanțe pentru a verifica facturile restante și a redacta mementouri de plată.",
+        "stages": ["Atașați fișierul", "Găsește restanțe", "Redactează mementouri"]
       },
       "operations": {
         "label": "Operațiuni",

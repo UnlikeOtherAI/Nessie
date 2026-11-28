@@ -1,0 +1,32 @@
+{
+  "intro": "Klient tasub osa arvest ja teie väljastate kreeditarve. Kui palju on veel tasumata enne meeldetuletuse saatmist? Avage Rahanduses arve, et näha makset, kreeditarvet ja jääki, mis neist järele jääb.",
+  "rollout": "Rahandus on piiratud kasutuselevõtus. Kui teil on juurdepääs, valige oma meeskond ja avage Rahandus. Teie õigused määravad, milliseid selle meeskonna kirjeid saate näha ja muuta.",
+  "example": {
+    "title": "Proovige näidisarvet",
+    "invoice": "Arve summa",
+    "entries": "Arvesta jääki",
+    "payment": "Saadud makse",
+    "credit": "Kreeditarve",
+    "balance": "Veel tasumata"
+  },
+  "receipts": {
+    "title": "Leidke kulu juurde kuitt",
+    "text": "Kolleeg on juba üles kandnud rongipileti hinna. Seostage kuitt selle kuluga, ja algne fail jääb kirje juurde. Kui laadite enda salvestatud originaali uuesti üles, saate kviitungi avada seni, kuni teil on sellele juurdepääs. Osade kaupa tasutud tarnijaarve puhul avage arve, et näha iga makset ja veel tasumata summat."
+  },
+  "bank": {
+    "title": "Sulgege raamatud pangaväljavõtte järgi",
+    "text": "Importige panga CSV-fail ja sobitage selle read sularahakonto tehingutega. Kui saldod ühtivad ja read on arvestatud, võite väljavõtte sulgeda. Kui hiljem tuleb parandus, avage väljavõte põhjust märkides uuesti. Varasem sulgemine jääb ajalukku."
+  },
+  "accounting": {
+    "title": "Raamatupidamisaruanded",
+    "text": "Avage <strong>Finantsid → Aruanded → Raamatupidamisaruanded</strong> ja valige periood. Proovibilanss, kasumiaruanne ja bilanss sisaldavad ainult kirjendatud kandeid. Valige <strong>Säilita see versioon lingis</strong> või laadige versioon alla CSV- või JSON-failina."
+  },
+  "schedules": {
+    "title": "Otsustage, millal kanda sisse järgmise kuu üür",
+    "text": "Graafik suunab üüri tähtpäeval ülevaatusele. Meeskonna liige kontrollib kirjet ja kinnitab selle enne, kui konto saldo muutub. Kui periood on valmis, salvestage kuupäevaga aruanne oma raamatupidajale. Aruande andmed jäävad samaks, kui laadite selle uuesti alla."
+  },
+  "start": {
+    "text": "Igalt Rahanduse lehelt saate küsida Nessie assistendilt, kuidas ülesannet täita. <guide>Meeskonna rahanduse juhend</guide> juhatab teid läbi kuittide, kontode, võrdlemise ja graafikute.",
+    "cta": "Küsi Rahanduse juurdepääsu kohta"
+  }
+}

@@ -117,3 +117,7 @@ export type { FinanceNativeMutationResult, FinanceNativeSeriesCreate,
   FinanceNativeAssociationRemap } from './finance-native-ledger.js'
 export type { FinanceNativeSettlementRecord, FinanceNativeAllocationCreate,
   FinanceNativeAllocationReverse, FinanceNativeRefundRecord } from './finance-native-ledger-settlements.js'
+export { FinanceAssociationProposalCommandSchema, FinanceAssociationProposalReviewSchema,
+  FinanceDebtAdjustmentProposalSchema, FinanceDebtProposalTargetSchema, FinanceDisputeRecordProposalReviewSchema,
+  FinanceDisputeResolveProposalReviewSchema, FINANCE_ASSOCIATION_PROPOSAL_ACTIONS,
+  type FinanceDebtAdjustmentProposal } from './finance-native-debt-adjustments.js'

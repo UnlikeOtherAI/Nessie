@@ -271,6 +271,11 @@
       "navLabel": "Müşteri desteği",
       "title": "Bildiklerinizden yanıt veren müşteri desteği",
       "summary": "Her müşteri kanalı tek bir gelen kutusunda. Bir ajan, seçtiğiniz belgelerden müşterinin dilinde yanıt verir ve emin olmadığında konuşmayı bir kişiye devreder."
+    },
+    "teamFinance": {
+      "navLabel": "Ekip finansı",
+      "title": "Nessie Finance ile ekibinizin defterlerini tutun",
+      "summary": "Bir müşterinin hâlâ ne kadar borcu olduğunu görün, bir giderin arkasındaki fişi bulun ve defterleri banka ekstresiyle karşılaştırın."
     }
   }
 }

@@ -89,6 +89,9 @@
         "sharedDocuments": {
           "label": "Общие документы"
         },
+        "teamFinance": {
+          "label": "Финансы команды"
+        },
         "employees": {
           "label": "Цифровые сотрудники"
         },
@@ -149,6 +152,7 @@
       "agents": "ИИ-агенты",
       "support": "Поддержка клиентов",
       "sharedDocuments": "Общие документы",
+      "teamFinance": "Финансы команды",
       "employees": "Цифровые сотрудники",
       "industries": "Отрасли"
     },

@@ -27,6 +27,7 @@ import { CommunicationPage } from './communication'
 import { ConnectPage } from './connect'
 import { ContactPage } from './contact'
 import { CrmPage } from './crm'
+import { TeamFinancePage } from './team-finance'
 import {
   ChannelsGuidePage, ClientsGuidePage, CrmGuidePage, NewslettersGuidePage, OutreachGuidePage,
 } from './crm-guides'
@@ -131,6 +132,10 @@ const commonCopy = (key: keyof Catalogs['common']['pages']) =>
 const pageMetaCopy = (key: keyof Catalogs['pageMeta']['pages']) =>
   (get: CopyGetter): PageCopy => get('pageMeta').pages[key]
 
+function solutionArticle(path: string, key: Namespace & keyof Catalogs['pageMeta']['pages'], Component: ComponentType): Page {
+  return { Component, copy: pageMetaCopy(key), group: 'solutions', namespaces: [key], path }
+}
+
 export const pages: Page[] = [
   {
     // The result, for someone deciding whether to talk to us; `/sales` below
@@ -149,13 +154,8 @@ export const pages: Page[] = [
     namespaces: ['demos', 'sales', 'scenes'],
     path: '/sales',
   },
-  {
-    Component: CrmPage,
-    copy: pageMetaCopy('crm'),
-    group: 'solutions',
-    namespaces: ['crm'],
-    path: '/crm',
-  },
+  solutionArticle('/crm', 'crm', CrmPage),
+  solutionArticle('/team-finance', 'teamFinance', TeamFinancePage),
   {
     // The marketing area's page: agents with browsers in the team's social
     // accounts, and what Clients sends. `/browsers` has the mechanics.
@@ -202,34 +202,10 @@ export const pages: Page[] = [
     namespaces: ['agents', 'demos'],
     path: '/agents',
   },
-  {
-    Component: ProjectManagementPage,
-    copy: pageMetaCopy('projectManagement'),
-    group: 'solutions',
-    namespaces: ['projectManagement'],
-    path: '/project-management',
-  },
-  {
-    Component: SharedDocumentsPage,
-    copy: pageMetaCopy('sharedDocuments'),
-    group: 'solutions',
-    namespaces: ['sharedDocuments'],
-    path: '/shared-documents',
-  },
-  {
-    Component: DevelopmentPage,
-    copy: pageMetaCopy('development'),
-    group: 'solutions',
-    namespaces: ['development'],
-    path: '/development',
-  },
-  {
-    Component: LocalAiPage,
-    copy: pageMetaCopy('localAi'),
-    group: 'solutions',
-    namespaces: ['localAi'],
-    path: '/local-ai',
-  },
+  solutionArticle('/project-management', 'projectManagement', ProjectManagementPage),
+  solutionArticle('/shared-documents', 'sharedDocuments', SharedDocumentsPage),
+  solutionArticle('/development', 'development', DevelopmentPage),
+  solutionArticle('/local-ai', 'localAi', LocalAiPage),
   {
     Component: DictationPage,
     copy: pageMetaCopy('dictation'),

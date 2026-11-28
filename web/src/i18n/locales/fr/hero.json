@@ -63,9 +63,9 @@
       },
       "finance": {
         "label": "Finance",
-        "title": "Bouclez les comptes sans nuits blanches.",
-        "summary": "Les factures en retard relancées chaque semaine, sur votre ton.",
-        "stages": ["Contrôle du lundi", "Repère les retards", "Rédige les relances", "Vous approuvez", "L’argent rentre"]
+        "title": "Examinez les factures en retard",
+        "summary": "Joignez un export de Finance pour examiner les factures en retard et préparer des relances.",
+        "stages": ["Joignez l’export", "Repère les retards", "Rédige les relances"]
       },
       "operations": {
         "label": "Opérations",

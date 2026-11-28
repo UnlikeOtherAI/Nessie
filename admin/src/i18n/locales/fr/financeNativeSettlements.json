@@ -101,17 +101,12 @@
     "absent": "Aucun enregistrement confirmé n’a été trouvé pour cette tentative exacte. Elle est conservée ; un nouvel essai n’est possible que si l’enregistrement est admis.",
     "unknown": "Le résultat est inconnu. La tentative initiale est conservée ; vérifiez son résultat avant toute autre action.",
     "conflict": "L’historique enregistré a changé. Actualisez-le et vérifiez une nouvelle intention. La tentative refusée reste dans l’historique.",
+    "capacity": "Le montant dépasse ce qui est disponible depuis cette source ou ce qui reste dû sur la facture. Vérifiez les montants et un nouvel enregistrement. La tentative refusée reste dans l’historique.",
     "source": "La source ou destination initiale est indisponible ou a changé. Rétablissez l’accès et actualisez ; aucune source de remplacement n’a été choisie.",
     "historical": "La situation historique n’a pas pu être admise. Vérifiez les dates et les preuves initiales ; aucun solde n’est supposé.",
     "effectsUnavailable": "Les actions d’enregistrement sont indisponibles pour ce livre. L’historique existant reste en lecture seule.",
     "retentionUnavailable": "L’enregistrement avec pièce jointe est indisponible car la source initiale ne peut pas encore être conservée. Votre sélection est gardée ; aucune preuve manuelle ne l’a remplacée.",
     "reviewUnavailable": "Les faits actuels de la source n’ont pas pu être vérifiés. Rétablissez l’accès au CRM ou à la source et vérifiez à nouveau. Vos saisies sont conservées."
-  },
-  "help": {
-    "title": "Encaissements, avoirs et factures",
-    "access": "L’accès à Finance détermine les enregistrements et actions disponibles. Un lien CRM fournit une référence de partie ; il n’accorde aucun accès à Finance.",
-    "flow": "Enregistrez d’abord la transaction observée, puis affectez-la explicitement. Pour corriger une affectation, annulez-la intégralement et vérifiez-en une nouvelle. Un remboursement enregistre de l’argent déjà rendu.",
-    "recovery": "Si une réponse est perdue, utilisez Vérifier le résultat initial. La récupération lit le reçu initial sans créer un autre enregistrement financier."
   },
   "originalAttempt": "Tentative initiale conservée",
   "readOnlyIntro": "Consultez les encaissements enregistrés et l’historique de leurs affectations.",

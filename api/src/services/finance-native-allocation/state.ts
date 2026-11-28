@@ -7,8 +7,10 @@ import { FinanceNativeReadError, type FinanceNativeReadPoint } from '../finance-
 import { assertFinanceNativeCapacityHistory, type FinanceNativeCapacityChange } from './history.js'
 import { refuseAllocation as refuse } from './errors.js'
 
-/** Called after the kernel's ledger lock/replay check. No second transaction or refreshed actor. */
-export async function allocationReadPoint(context: FinanceNativeTransaction, expected: string) {
+export type AllocationContext = Pick<FinanceNativeTransaction, 'tx' | 'ledgerId' | 'organizationId' | 'teamId'>
+
+/** Canonical capacity inputs for both review and the locked ledger writer. */
+export async function allocationReadPoint(context: AllocationContext, expected: string) {
   const ledger = await context.tx.financeNativeLedger.findFirst({ where: { id: context.ledgerId,
     organizationId: context.organizationId, teamId: context.teamId }, select: { lastSequence: true } })
   if (!ledger) return refuse('source_not_found')
@@ -22,7 +24,7 @@ export async function allocationReadPoint(context: FinanceNativeTransaction, exp
     effectiveThrough: '9999-12-31T23:59:59.999Z' }
   return point
 }
-const anchors = (context: FinanceNativeTransaction, authority: FinanceEconomicAuthority) => {
+const anchors = (context: AllocationContext, authority: FinanceEconomicAuthority) => {
   const issuer = authority.issuer, ledger = authority.ledger
   if (issuer.organizationId !== context.organizationId || issuer.teamId !== context.teamId
     || ledger.kind !== 'native' || ledger.organizationId !== context.organizationId
@@ -37,7 +39,7 @@ async function nativeHistory<T>(work: () => Promise<T>): Promise<T> {
     throw error
   }
 }
-export async function sourceState(context: FinanceNativeTransaction, point: FinanceNativeReadPoint,
+export async function sourceState(context: AllocationContext, point: FinanceNativeReadPoint,
   source: FinanceNativeAllocationSource) {
   const state = await nativeHistory(() => readSourceCapacity(context.tx, point, source))
   anchors(context, state.compatibility.authority)
@@ -46,7 +48,7 @@ export async function sourceState(context: FinanceNativeTransaction, point: Fina
     return refuse('incompatible_scope')
   return state
 }
-export async function destinationState(context: FinanceNativeTransaction, point: FinanceNativeReadPoint,
+export async function destinationState(context: AllocationContext, point: FinanceNativeReadPoint,
   source: Awaited<ReturnType<typeof sourceState>>, invoiceId: string) {
   const destination = await nativeHistory(() => readInvoiceBalance(context.tx, point, invoiceId))
   anchors(context, destination.document.value.authority)
@@ -67,7 +69,7 @@ export function conserveDestination(state: Awaited<ReturnType<typeof destination
   assertFinanceNativeCapacityHistory(state.balance.gross, state.document.value.issueDate,
     state.allocations, [], pending)
 }
-export async function allocationState(context: FinanceNativeTransaction, point: FinanceNativeReadPoint,
+export async function allocationState(context: AllocationContext, point: FinanceNativeReadPoint,
   allocationId: string) {
   const row = await context.tx.financeNativeAllocation.findFirst({
     where: { ledgerId: context.ledgerId, id: allocationId }, select: {

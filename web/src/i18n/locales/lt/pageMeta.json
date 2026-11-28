@@ -197,6 +197,11 @@
       "title": "Sinchronizuoti dokumentus su kompiuteriu",
       "summary": "Laikykite komandos dokumentų kopiją savo kompiuterio aplanke ir sinchronizuokite pakeitimus abiem kryptimis."
     },
+    "teamFinance": {
+      "navLabel": "Komandos finansai",
+      "title": "Tvarkykite komandos apskaitą su Nessie Finance",
+      "summary": "Sužinokite, kiek klientas dar skolingas, raskite išlaidoms priklausantį kvitą ir sutikrinkite įrašus su banko išrašu."
+    },
     "sharedDocuments": {
       "navLabel": "Bendrinami dokumentai",
       "title": "Bendrinami dokumentai agentų darbui",

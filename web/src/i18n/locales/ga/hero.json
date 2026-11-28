@@ -63,9 +63,9 @@
       },
       "finance": {
         "label": "Airgeadas",
-        "title": "Dún na leabhair gan oícheanta déanacha.",
-        "summary": "Leantar na sonraisc atá thar téarma gach seachtain, i do ghlór féin.",
-        "stages": ["Seiceáil Dé Luain", "Aimsíonn sé na sonraisc thar téarma", "Ullmhaíonn sé meabhrúcháin", "Ceadaíonn tú", "Tagann an t-airgead isteach"]
+        "title": "Déan athbhreithniú ar shonraisc atá thar téarma",
+        "summary": "Ceangail comhad easpórtála ón rannóg Airgeadais chun sonraisc atá thar téarma a sheiceáil agus meabhrúcháin a dhréachtú.",
+        "stages": ["Ceangail an comhad", "Aimsíonn sé na sonraisc thar téarma", "Ullmhaíonn sé meabhrúcháin"]
       },
       "operations": {
         "label": "Oibríochtaí",

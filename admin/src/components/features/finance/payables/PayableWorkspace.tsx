@@ -17,6 +17,7 @@ import { FinanceDataTable } from '../FinanceDataTable'
 import { CashFacts } from '../cash/CashFacts'
 import type { PayableEditor } from '../../../../facades/finance-payables/form'
 import { PayableForm } from './PayableForm'
+import { PayableProposalReview } from './PayableProposalReview'
 
 export function PayableWorkspace({ supplierId }: { supplierId: string }) {
   const [params] = useSearchParams()
@@ -32,6 +33,8 @@ function PayableRecord({ supplierId, bill }: { supplierId: string; bill: string 
   const page = z.coerce.number().int().min(1).max(1000000).catch(1).parse(params.get('page'))
   const validBill = z.string().uuid().safeParse(bill)
   const billId = validBill.success ? validBill.data.toLowerCase() : undefined
+  const proposal = z.string().uuid().safeParse(params.get('proposal'))
+  const proposalId = proposal.success ? proposal.data.toLowerCase() : undefined
   const query = usePayablePage(supplierId, billId, page, !bill || validBill.success)
   const data = query.data
   const record = data?.selectedBill
@@ -45,12 +48,15 @@ function PayableRecord({ supplierId, bill }: { supplierId: string; bill: string 
   useLocalBack({ id: 'finance-payable-editor', active: Boolean(editor), label: common('cancel'),
     priority: LOCAL_BACK_PRIORITY.columnBase, onBack: () => setEditor(undefined) })
   const actions: PageHeaderAction[] | undefined = editor ? undefined : model?.workspace.actions.map(action => ({
-    ...action, priority: action.id === 'payment' ? 100 : 50, primary: action.id !== 'credit',
+    ...action, priority: action.id === 'payment' ? 100 : action.id === 'voidBill' ? 10 : 50,
+    primary: action.id === 'payment' || action.id === 'bill',
+    tone: action.id === 'voidBill' ? 'danger' : undefined,
     onSelect: () => {
       if (!query.canUse()) return
       setSaved(false)
       if (action.id === 'bill') setEditor({ action: 'bill' })
-      if (record && (action.id === 'payment' || action.id === 'credit')) setEditor({ action: action.id, bill: record })
+      if (record && (action.id === 'payment' || action.id === 'credit' || action.id === 'voidBill'))
+        setEditor({ action: action.id, bill: record })
     },
   }))
 
@@ -73,6 +79,8 @@ function PayableRecord({ supplierId, bill }: { supplierId: string; bill: string 
       {saved ? <p role="status">{t('cash.saved')}</p> : null}
       {model && !editor ? <>
         {model.facts.facts.length ? <CashFacts model={model.facts} /> : null}
+        {data ? <PayableProposalReview supplierId={supplierId} billId={billId} proposalId={proposalId}
+          write={data.write} onCompleted={query.refetch} /> : null}
         {model.source ? <button type="button" className="admin-button admin-button-secondary self-start"
           onClick={() => { if (query.canUse() && model.source) void open(model.source.path) }}>
           {model.source.label}
@@ -89,21 +97,20 @@ function PayableRecord({ supplierId, bill }: { supplierId: string; bill: string 
                 aria-label={t('payables.openMovement') + ' ' + item.label}
                 onClick={() => { if (query.canUse() && item.cashPath) void open(item.cashPath) }}>
                 {t('payables.openMovement')}</button> : null}
-              {item.canReverse ? <button type="button" className="admin-button admin-button-secondary"
-                aria-label={t('payables.reversal') + ' ' + item.label}
+              {item.reversal ? <button type="button" className="admin-button admin-button-secondary"
+                aria-label={t(item.allocation ? 'payables.detachDebit' : 'payables.' + item.reversal) + ' ' + item.label}
                 onClick={() => {
-                  if (!query.canUse()) return
+                  if (!query.canUse() || !item.reversal) return
                   setSaved(false)
-                  setEditor({ action: 'reversal', bill: record, adjustmentId: item.id })
-                }}>{t('payables.reversal')}</button> : null}
+                  setEditor({ action: item.reversal, bill: record, adjustmentId: item.id, allocation: item.allocation })
+                }}>{t(item.allocation ? 'payables.detachDebit' : 'payables.' + item.reversal)}</button> : null}
             </div>
           } : undefined} />
         </Section>
       </> : null}
-      {stale ? <p role="alert">{t('cash.conflict')}</p> : null}
       {editor ? <Section title={t('payables.' + editor.action)}>
         <PayableForm supplierId={supplierId} editor={editor} visible={Boolean(data)} canUse={canSubmit}
-          onConflict={query.refetch} onCancel={() => setEditor(undefined)} onSaved={id => {
+          stale={stale} onConflict={query.refetch} onCancel={() => setEditor(undefined)} onSaved={id => {
             setEditor(undefined)
             if (!query.canUse()) return
             if (!billId) { void open(payablePath(supplierId, id)); return }

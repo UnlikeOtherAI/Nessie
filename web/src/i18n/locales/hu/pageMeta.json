@@ -197,6 +197,11 @@
       "title": "Dokumentumok szinkronizálása a számítógépre",
       "summary": "Tartsa a csapata dokumentumainak másolatát a saját számítógépe egyik mappájában, kétirányú szinkronizálással."
     },
+    "teamFinance": {
+      "navLabel": "Csapatpénzügyek",
+      "title": "Vezesse csapata könyveit a Nessie Finance-szel",
+      "summary": "Nézze meg, mennyit tartozik még az ügyfél, keresse meg a kiadáshoz tartozó bizonylatot, és egyeztesse a könyveket a banki kivonattal."
+    },
     "sharedDocuments": {
       "navLabel": "Megosztott dokumentumok",
       "title": "Megosztott dokumentumok, amelyeken az ügynökei is dolgozhatnak",

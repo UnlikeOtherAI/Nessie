@@ -845,7 +845,9 @@
       "agentsRead": "Leggere gli agenti",
       "agentsWrite": "Creare e modificare agenti",
       "calendarRead": "Leggere il calendario",
-      "calendarWrite": "Modificare il tuo calendario"
+      "calendarWrite": "Modificare il tuo calendario",
+      "financeRead": "Leggere le Finanze",
+      "financeWrite": "Preparare registrazioni finanziarie"
     },
     "pair": "Associa un agente",
     "title": "Agenti associati",
@@ -957,6 +959,14 @@
       "calendar_write": {
         "label": "Modificare il tuo calendario",
         "detail": "Modificare il tuo orario di lavoro, le tue assenze e ciò che il team vede del tuo calendario, e pianificare riunioni nel tuo calendario. Gli invitati ricevono gli inviti. Disattivato finché non lo attivi."
+      },
+      "finance_read": {
+        "label": "Leggere le Finanze",
+        "detail": "Vedere il libro cassa, le ricevute, gli estratti conto, i report, le bozze di fattura, le fatture, le note di credito e gli incassi del team selezionato secondo le tue autorizzazioni Finanze. I dati dei clienti richiedono anche Leggere Clienti. Disattivato finché non lo attivi."
+      },
+      "finance_write": {
+        "label": "Preparare registrazioni finanziarie",
+        "detail": "Salvare a tuo nome ricevute, fornitori, categorie, movimenti pianificati, abbinamenti, impostazioni ed esportazioni dei report e bozze di fattura. Registrare denaro, chiudere gli estratti conto, emettere fatture e note di credito e inviarle resta a te. Disattivato finché non lo attivi."
       }
     },
     "revokedAt": "revocato il {{date}}",
