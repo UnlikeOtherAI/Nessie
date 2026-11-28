@@ -35,7 +35,7 @@
   "financeCategories": {
     "title": "Kategoryzuj i oznaczaj transakcje",
     "steps": [
-      "Otwórz <strong>Finanse</strong> › <strong>Preferencje</strong>, aby dodać, zmienić nazwę, zarchiwizować lub przywrócić kategorię albo tag. Zarchiwizowane pozycje pozostają w istniejących transakcjach i nie są dostępne przy nowych przypisaniach. Otwórz kategorię lub tag, aby zobaczyć pasujące transakcje.",
+      "Otwórz <strong>Administracja › Finanse</strong> › <strong>Kategorie i tagi</strong>, aby dodać, zmienić nazwę, zarchiwizować lub przywrócić kategorię albo tag. Zarchiwizowane pozycje pozostają w istniejących transakcjach i nie są dostępne przy nowych przypisaniach. Otwórz kategorię lub tag, aby zobaczyć pasujące transakcje.",
       "W sekcji <strong>Transakcje</strong> otwórz wpis, aby przypisać kategorie i tagi. Aby podzielić go między kategorie, wpisz kwoty, których suma równa się pierwotnej kwocie ze znakiem w walucie transakcji. Wpis zachowuje historię tych zmian.",
       "Historia kategorii i tagów pokazuje identyfikator użytkownika przy każdej nowej zmianie."
     ]
@@ -78,6 +78,7 @@
   "financeBank": {
     "title": "Uzgadnianie wyciągu bankowego",
     "steps": [
+      "Otwórz <strong>Administracja › Finanse › Połączenia bankowe</strong>, aby połączyć obsługiwany bank w Wielkiej Brytanii przez Plaid lub wybrać kraj i bank w Salt Edge. W banku zatwierdź dostęp tylko do odczytu sald i transakcji.",
       "Otwórz <strong>Finanse</strong> › <strong>Uzgadnianie bankowe</strong> › <strong>Importuj wyciąg</strong>. Wybierz konto, wpisz datę końcową wyciągu oraz saldo końcowe banku i załącz oryginalny plik CSV w kodowaniu UTF-8. Możesz też otworzyć konto w sekcji <strong>Konta</strong>, a potem wybrać <strong>Uzgadnianie bankowe</strong>. To samo konto pozostaje wybrane podczas importu i po powrocie.",
       "Użyj kolumn <code>reference,date,description,amount</code>, dat w formacie <code>YYYY-MM-DD</code> oraz kwot z kropką dziesiętną. Używaj dodatnich kwot dla wpływów i ujemnych kwot dla wypływów.",
       "Aby zarejestrować okres bez operacji bankowych, prześlij plik CSV zawierający tylko wymienione wyżej nagłówki kolumn. Wpisz datę końcową w otwartym okresie, dla której nie zapisano jeszcze wyciągu z tego rachunku. Podaj saldo końcowe poprzedniego wyciągu lub saldo początkowe rachunku, jeśli jest to pierwszy wyciąg. Wybierz <strong>Sprawdź import</strong>, a następnie <strong>Importuj wyciąg</strong>.",
@@ -110,7 +111,9 @@
     ]
   },
   "financeCashReports": {
-    "text": ["Nowe eksporty zawierają salda środków pieniężnych na początek i koniec okresu. Zapisy odwracające stosują kurs z dnia pierwotnego zapisu. Moment odcięcia należności jest wyznaczany według strefy czasowej raportu."],
+    "text": [
+      "Nowe eksporty zawierają salda środków pieniężnych na początek i koniec okresu. Zapisy odwracające stosują kurs z dnia pierwotnego zapisu. Moment odcięcia należności jest wyznaczany według strefy czasowej raportu."
+    ],
     "title": "Przeglądaj raporty kasowe i zamroź eksport dla księgowego",
     "steps": [
       "W sekcji <strong>Finanse</strong> znajdź <strong>Salda kasowe</strong> i wybierz <strong>Raporty</strong>. Ustaw <strong>Od</strong> i <strong>Do</strong>, opcjonalnie wybierz walutę raportowania, a następnie kliknij <strong>Zastosuj okres</strong>.",
@@ -132,15 +135,15 @@
   "financeReporting": {
     "title": "Ustaw preferencje raportowania i kursy walut",
     "steps": [
-      "W sekcji <strong>Finanse</strong> › <strong>Preferencje</strong> ustaw walutę raportowania, strefę czasową i początek roku finansowego.",
-      "Aby zapisać kurs przeliczeniowy, wybierz <strong>Dodaj kurs wymiany</strong> w sekcji <strong>Preferencje</strong>. Wpisz walutę źródłową i docelową, datę kursu, kurs oraz źródło. Użyj <strong>Skoryguj kurs</strong>, aby zastąpić zapisaną wartość. Jej wcześniejsze wersje pozostają w historii.",
+      "W sekcji <strong>Administracja › Finanse</strong> › <strong>Raportowanie</strong> ustaw walutę raportowania, strefę czasową i początek roku finansowego.",
+      "Aby zapisać kurs przeliczeniowy, wybierz <strong>Dodaj kurs wymiany</strong> w sekcji <strong>Raportowanie</strong>. Wpisz walutę źródłową i docelową, datę kursu, kurs oraz źródło. Użyj <strong>Skoryguj kurs</strong>, aby zastąpić zapisaną wartość. Jej wcześniejsze wersje pozostają w historii.",
       "Użyj <strong>Podgląd przeliczenia</strong>, aby sprawdzić parę walut, datę i kwotę. Nessie przelicza wyłącznie wtedy, gdy zapisany kurs pasuje do tego kierunku i daty. Pierwotna kwota i waluta pozostają takie, jak zarejestrowano."
     ]
   },
   "financeInvoices": {
     "title": "Przygotowanie i wystawienie faktury lub faktury korygującej",
     "steps": [
-      "Skonfiguruj <strong>Wystawca i numeracja</strong> w <strong>Finanse</strong>. Otwórz <strong>Szkice faktur</strong>, wybierz zapisanego klienta zespołu, któremu wystawiasz fakturę, uzupełnij dokument i zapisz go. Aby przygotować fakturę korygującą, otwórz wystawioną fakturę i wybierz <strong>Przejrzyj fakturę korygującą</strong>.",
+      "Skonfiguruj <strong>Wystawca i numeracja</strong> w <strong>Administracja › Finanse</strong>. Otwórz <strong>Szkice faktur</strong>, wybierz zapisanego klienta zespołu, któremu wystawiasz fakturę, uzupełnij dokument i zapisz go. Aby przygotować fakturę korygującą, otwórz wystawioną fakturę i wybierz <strong>Przejrzyj fakturę korygującą</strong>.",
       "Otwórz zapisany szkic i wybierz <strong>Przejrzyj zapisaną fakturę</strong>. Sprawdź dane i wybierz <strong>Przygotuj dokument z numeracją</strong>. Użyj <strong>Otwórz przygotowanie z numeracją</strong> lub znajdź je w <strong>Przygotowane dokumenty</strong>, a następnie wybierz <strong>Pobierz zabezpieczony PDF</strong>.",
       "W przygotowaniu wybierz <strong>Dołącz oryginalny dowód</strong> i wskaż oryginalny JSON z wpisu zgłoszeniowego zespołu, który możesz odczytać. Sprawdź, czy zapisano, kiedy odbiorcy wysłano dokładny plik PDF lub kiedy mógł on uzyskać do niego dostęp. Przejrzyj dane i wybierz <strong>Zarejestruj ten dowód</strong>.",
       "W przypadku dokumentów czeskich wymagających oświadczeń każda odpowiedzialna osoba może wybrać <strong>Pobierz moje oświadczenie</strong>, a następnie dołączyć swój oryginalny JSON do zgłoszenia zespołu i zarejestrować własną akceptację. Obie role to dwa odrębne obowiązki: odpowiedzialność za transakcję oraz odpowiedzialność za zapis księgowy.",
@@ -405,7 +408,7 @@
   "financeGeneralLedger": {
     "title": "Księga główna",
     "text": [
-      "Otwórz <strong>Finance › General ledger</strong> i wybierz walutę oraz datę rozpoczęcia. Dodaj konta i zaksięguj salda otwarcia na ten dzień. Przed księgowaniem sprawdź zapisane dokumenty i kursy walut, w razie potrzeby odwróć zapisy i zamknij sprawdzony okres.",
+      "Otwórz <strong>Administracja › Finanse › Konfiguracja księgi głównej</strong> i wybierz walutę oraz datę rozpoczęcia. Tutaj dodaj konta. W sekcji <strong>Finance › General ledger</strong> zaksięguj salda otwarcia na ten dzień. Przed księgowaniem sprawdź zapisane dokumenty i kursy walut, w razie potrzeby odwróć zapisy i zamknij sprawdzony okres.",
       "Przejrzyj propozycje programów w księdze głównej. Przed zamknięciem sprawdź niezaksięgowane dokumenty, a późniejsze korekty zaksięguj w otwartym okresie."
     ]
   }

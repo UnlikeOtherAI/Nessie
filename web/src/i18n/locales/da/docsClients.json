@@ -35,7 +35,7 @@
   "financeCategories": {
     "title": "Kategorisér og mærk transaktioner",
     "steps": [
-      "Åbn <strong>Økonomi</strong> › <strong>Indstillinger</strong> for at tilføje, omdøbe, arkivere eller gendanne en kategori eller et mærke. Arkiverede elementer forbliver på eksisterende transaktioner, men kan ikke længere tildeles nye transaktioner. Åbn en kategori eller et mærke for at se de tilsvarende transaktioner.",
+      "Åbn <strong>Administration › Økonomi</strong> › <strong>Kategorier og mærker</strong> for at tilføje, omdøbe, arkivere eller gendanne en kategori eller et mærke. Arkiverede elementer forbliver på eksisterende transaktioner, men kan ikke længere tildeles nye transaktioner. Åbn en kategori eller et mærke for at se de tilsvarende transaktioner.",
       "Under <strong>Transaktioner</strong> åbnes en post for at tildele kategorier og mærker. Hvis du vil fordele beløbet mellem kategorier, indtastes beløb, der tilsammen svarer til det oprindelige beløb med fortegn i transaktionens valuta. Posten gemmer en historik over disse ændringer.",
       "Historikken for kategorier og mærker viser bruger-id’et for hver ny ændring."
     ]
@@ -78,6 +78,7 @@
   "financeBank": {
     "title": "Afstem et kontoudtog",
     "steps": [
+      "Åbn <strong>Administration › Økonomi › Bankforbindelser</strong> for at forbinde en britisk bank via Plaid eller vælge land og bank via Salt Edge. Godkend læseadgang til saldi og transaktioner hos banken.",
       "Åbn <strong>Økonomi</strong> › <strong>Bankafstemning</strong> › <strong>Importér kontoudtog</strong>. Vælg konto, angiv kontoudtogets slutdato og bankens afsluttende saldo, og vedhæft den originale UTF-8-CSV-fil. Du kan også åbne kontoen under <strong>Konti</strong> og vælge <strong>Bankafstemning</strong>. Den samme konto forbliver valgt under importen, og når du går tilbage.",
       "Brug kolonnerne <code>reference,date,description,amount</code>, datoer i formatet <code>YYYY-MM-DD</code> og beløb med decimalpunktum. Brug positive beløb for penge ind og negative beløb for penge ud.",
       "For en periode uden bevægelser på kontoen skal du uploade en CSV-fil med kun de angivne kolonneoverskrifter. Angiv en slutdato i den åbne periode, som kontoen ikke allerede har et gemt kontoudtog for. Angiv slutsaldoen fra det forrige kontoudtog eller kontoens startsaldo, hvis det er det første udtog. Vælg <strong>Gennemgå import</strong> og derefter <strong>Importér kontoudtog</strong>.",
@@ -110,7 +111,9 @@
     ]
   },
   "financeCashReports": {
-    "text": ["Nye eksporter indeholder primo- og ultimosaldi for perioden. Tilbageførsler bruger kursen fra den oprindelige posterings dato. Tilgodehavender afgrænses efter rapportens tidszone."],
+    "text": [
+      "Nye eksporter indeholder primo- og ultimosaldi for perioden. Tilbageførsler bruger kursen fra den oprindelige posterings dato. Tilgodehavender afgrænses efter rapportens tidszone."
+    ],
     "title": "Gennemgå likviditetsrapporter og frys en eksport til revisor",
     "steps": [
       "Under <strong>Økonomi</strong> finder du <strong>Likvide saldi</strong> og vælger <strong>Rapporter</strong>. Angiv <strong>Fra</strong> og <strong>Til</strong>, vælg eventuelt en rapporteringsvaluta, og vælg <strong>Anvend periode</strong>.",
@@ -132,15 +135,15 @@
   "financeReporting": {
     "title": "Angiv rapporteringsindstillinger og valutakurser",
     "steps": [
-      "Under <strong>Økonomi</strong> › <strong>Indstillinger</strong> angiver du en rapporteringsvaluta, tidszone og start på regnskabsåret.",
-      "Hvis du vil gemme en valutakurs, vælges <strong>Tilføj valutakurs</strong> under <strong>Indstillinger</strong>. Indtast kildevaluta og målvaluta, kursdato, kurs og kilde. Brug <strong>Ret kurs</strong> til at erstatte en gemt værdi. Tidligere versioner bevares i historikken.",
+      "Under <strong>Administration › Økonomi</strong> › <strong>Rapportering</strong> angiver du en rapporteringsvaluta, tidszone og start på regnskabsåret.",
+      "Hvis du vil gemme en valutakurs, vælges <strong>Tilføj valutakurs</strong> under <strong>Rapportering</strong>. Indtast kildevaluta og målvaluta, kursdato, kurs og kilde. Brug <strong>Ret kurs</strong> til at erstatte en gemt værdi. Tidligere versioner bevares i historikken.",
       "Brug <strong>Forhåndsvis omregning</strong> til at kontrollere et valutapar, en dato og et beløb. Nessie omregner kun, når en gemt kurs matcher retningen og datoen. Det oprindelige beløb og den oprindelige valuta forbliver som registreret."
     ]
   },
   "financeInvoices": {
     "title": "Forbered og udsted en faktura eller kreditnota",
     "steps": [
-      "Opsæt <strong>Udsteder og nummerering</strong> under <strong>Økonomi</strong>. Åbn <strong>Fakturakladder</strong>, vælg en gemt teamkunde at fakturere, udfyld dokumentet og gem det. For at forberede en kreditnota skal du åbne den udstedte faktura og vælge <strong>Gennemgå kreditnota</strong>.",
+      "Opsæt <strong>Udsteder og nummerering</strong> under <strong>Administration › Økonomi</strong>. Åbn <strong>Fakturakladder</strong>, vælg en gemt teamkunde at fakturere, udfyld dokumentet og gem det. For at forberede en kreditnota skal du åbne den udstedte faktura og vælge <strong>Gennemgå kreditnota</strong>.",
       "Åbn den gemte kladde, og vælg <strong>Gennemgå gemt faktura</strong>. Kontrollér oplysningerne, og vælg <strong>Forbered nummereret dokument</strong>. Brug <strong>Åbn nummereret forberedelse</strong> eller find den under <strong>Forberedte dokumenter</strong>, og vælg derefter <strong>Hent fast PDF</strong>.",
       "I forberedelsen skal du vælge <strong>Knyt originalbevis</strong> og vælge den originale JSON-fil fra en teamticket, du har læseadgang til. Kontrollér, at den registrerer, hvornår modtageren blev sendt den nøjagtige PDF, eller fik adgang til den. Gennemgå oplysningerne, og vælg <strong>Registrér dette bevis</strong>.",
       "For tjekkiske dokumenter, der kræver erklæringer, kan hver ansvarlig person vælge <strong>Hent min erklæring</strong>, derefter vedhæfte deres originale JSON-fil til en teamticket og registrere deres egen accept. De to roller dækker to adskilte ansvarsområder: ansvaret for transaktionen og ansvaret for bogføringen.",
@@ -405,7 +408,7 @@
   "financeGeneralLedger": {
     "title": "Hovedbog",
     "text": [
-      "Åbn <strong>Finance › General ledger</strong>, og vælg valuta og startdato. Tilføj konti, og bogfør startsaldi på den dato. Gennemgå gemte poster og valutakurser, før du bogfører, tilbagefør efter behov, og luk perioden efter gennemgangen.",
+      "Åbn <strong>Administration › Økonomi › Opsætning af hovedbog</strong>, og vælg valuta og startdato. Tilføj kontiene her. Bogfør startsaldiene på den dato i <strong>Finance › General ledger</strong>. Gennemgå gemte poster og valutakurser, før du bogfører, tilbagefør efter behov, og luk perioden efter gennemgangen.",
       "Gennemgå forslag fra programmer i hovedbogen. Kontrollér ikke-bogførte bilag før lukning, og bogfør senere reguleringer i en åben periode."
     ]
   }

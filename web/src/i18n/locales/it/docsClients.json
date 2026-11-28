@@ -35,7 +35,7 @@
   "financeCategories": {
     "title": "Classificare le transazioni e assegnare tag",
     "steps": [
-      "Apri <strong>Finanze</strong> › <strong>Preferenze</strong> per aggiungere, rinominare, archiviare o ripristinare una categoria o un tag. Gli elementi archiviati restano nelle transazioni esistenti e non sono disponibili per nuove assegnazioni. Apri una categoria o un tag per visualizzare le transazioni corrispondenti.",
+      "Apri <strong>Amministrazione › Finanze</strong> › <strong>Categorie e tag</strong> per aggiungere, rinominare, archiviare o ripristinare una categoria o un tag. Gli elementi archiviati restano nelle transazioni esistenti e non sono disponibili per nuove assegnazioni. Apri una categoria o un tag per visualizzare le transazioni corrispondenti.",
       "In <strong>Transazioni</strong>, apri una voce per assegnare categorie e tag. Per suddividerla tra più categorie, inserisci importi la cui somma corrisponda all’importo originale con segno, nella valuta della transazione. La voce conserva una cronologia di queste modifiche.",
       "La cronologia di categorie e tag mostra l’ID utente di ogni nuova modifica."
     ]
@@ -78,6 +78,7 @@
   "financeBank": {
     "title": "Riconcilia un estratto conto bancario",
     "steps": [
+      "Apri <strong>Amministrazione › Finanze › Collegamenti bancari</strong> per collegare una banca del Regno Unito con Plaid oppure scegliere paese e banca con Salt Edge. Autorizza presso la banca l’accesso in sola lettura a saldi e movimenti.",
       "Apri <strong>Finanze</strong> › <strong>Riconciliazione bancaria</strong> › <strong>Importa estratto conto</strong>. Scegli il conto, inserisci la data di chiusura dell'estratto e il saldo di chiusura della banca, quindi allega il file CSV originale in UTF-8. Puoi anche aprire il conto in <strong>Conti</strong> e scegliere <strong>Riconciliazione bancaria</strong>. Lo stesso conto resta selezionato durante l’importazione e quando torni indietro.",
       "Usa le colonne <code>reference,date,description,amount</code>, date nel formato <code>YYYY-MM-DD</code> e importi con punto decimale. Usa importi positivi per le entrate e negativi per le uscite.",
       "Per un periodo senza movimenti bancari, carica un CSV con le sole intestazioni indicate sopra. Inserisci una data di chiusura nel periodo aperto per la quale non hai ancora salvato un estratto conto per quel conto. Inserisci il saldo finale dell’estratto precedente o il saldo iniziale del conto se è il primo estratto. Seleziona <strong>Verifica importazione</strong>, poi <strong>Importa estratto conto</strong>.",
@@ -110,7 +111,9 @@
     ]
   },
   "financeCashReports": {
-    "text": ["Le nuove esportazioni includono i saldi di cassa iniziale e finale del periodo. Gli storni usano il tasso di cambio alla data della scrittura originale. La data e l’ora limite per i crediti seguono il fuso orario del report."],
+    "text": [
+      "Le nuove esportazioni includono i saldi di cassa iniziale e finale del periodo. Gli storni usano il tasso di cambio alla data della scrittura originale. La data e l’ora limite per i crediti seguono il fuso orario del report."
+    ],
     "title": "Verificare i report di cassa e salvare un'esportazione per la contabilità",
     "steps": [
       "In <strong>Finanze</strong>, trova <strong>Saldi di cassa</strong> e scegli <strong>Report</strong>. Imposta <strong>Dal</strong> e <strong>Al</strong>, facoltativamente scegli una valuta di reporting e seleziona <strong>Applica periodo</strong>.",
@@ -132,15 +135,15 @@
   "financeReporting": {
     "title": "Impostare le preferenze dei report e i tassi di cambio",
     "steps": [
-      "In <strong>Finanze</strong> › <strong>Preferenze</strong>, imposta una valuta di reporting, il fuso orario e l'inizio dell'esercizio finanziario.",
-      "Per salvare un tasso di cambio, scegli <strong>Aggiungi tasso di cambio</strong> in <strong>Preferenze</strong>. Inserisci la valuta di origine e quella di destinazione, la data del tasso, il tasso e la fonte. Usa <strong>Correggi tasso</strong> per sostituire un valore salvato. Le versioni precedenti restano nella cronologia.",
+      "In <strong>Amministrazione › Finanze</strong> › <strong>Report</strong>, imposta una valuta di reporting, il fuso orario e l'inizio dell'esercizio finanziario.",
+      "Per salvare un tasso di cambio, scegli <strong>Aggiungi tasso di cambio</strong> in <strong>Report</strong>. Inserisci la valuta di origine e quella di destinazione, la data del tasso, il tasso e la fonte. Usa <strong>Correggi tasso</strong> per sostituire un valore salvato. Le versioni precedenti restano nella cronologia.",
       "Usa <strong>Mostra anteprima della conversione</strong> per verificare una coppia di valute, una data e un importo. Nessie converte solo quando un tasso salvato corrisponde a quella direzione e a quella data. L’importo e la valuta originali restano come registrati."
     ]
   },
   "financeInvoices": {
     "title": "Prepara ed emetti una fattura o una nota di credito",
     "steps": [
-      "Configura <strong>Emittente e numerazione</strong> in <strong>Finanze</strong>. Apri <strong>Bozze di fattura</strong>, scegli un cliente del team salvato a cui fatturare, compila il documento e salvalo. Per preparare una nota di credito, apri la fattura emessa e scegli <strong>Verifica la nota di credito</strong>.",
+      "Configura <strong>Emittente e numerazione</strong> in <strong>Amministrazione › Finanze</strong>. Apri <strong>Bozze di fattura</strong>, scegli un cliente del team salvato a cui fatturare, compila il documento e salvalo. Per preparare una nota di credito, apri la fattura emessa e scegli <strong>Verifica la nota di credito</strong>.",
       "Apri la bozza salvata e scegli <strong>Verifica la fattura salvata</strong>. Controlla i dati e scegli <strong>Prepara documento numerato</strong>. Usa <strong>Apri preparazione numerata</strong> oppure trovala in <strong>Documenti preparati</strong>, quindi scegli <strong>Scarica PDF definitivo</strong>.",
       "Nella preparazione, scegli <strong>Collega prova originale</strong> e seleziona il JSON originale da un ticket del team che puoi leggere. Verifica che registri quando il destinatario ha ricevuto esattamente il PDF o ha potuto accedervi. Controlla i dati e scegli <strong>Registra questa prova</strong>.",
       "Per i documenti cechi che richiedono dichiarazioni, ogni persona responsabile può usare <strong>Scarica la mia dichiarazione</strong>, poi allegare il proprio JSON originale a un ticket del team e registrare la propria accettazione. Le due responsabilità sono distinte: una copre l'operazione, l'altra la registrazione contabile.",
@@ -405,7 +408,7 @@
   "financeGeneralLedger": {
     "title": "Libro mastro",
     "text": [
-      "Apri <strong>Finanza › Libro mastro</strong> e scegli la valuta e la prima data contabile. Aggiungi i conti e contabilizza i saldi di apertura in quella data. Controlla i documenti e i tassi di cambio prima di contabilizzare. Dopo il controllo chiudi il periodo e registra eventuali storni in un periodo aperto.",
+      "Apri <strong>Amministrazione › Finanze › Configurazione della contabilità</strong> e scegli la valuta e la prima data contabile. Aggiungi qui i conti. In <strong>Finanza › Libro mastro</strong>, registra i saldi di apertura a quella data. Controlla i documenti e i tassi di cambio prima di contabilizzare. Dopo il controllo chiudi il periodo e registra eventuali storni in un periodo aperto.",
       "Esamina le proposte dei programmi nel libro mastro. Controlla i documenti non contabilizzati prima della chiusura e registra le rettifiche successive in un periodo aperto."
     ]
   }

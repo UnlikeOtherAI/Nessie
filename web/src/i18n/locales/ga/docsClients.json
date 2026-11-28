@@ -35,7 +35,7 @@
   "financeCategories": {
     "title": "Catagóiriú agus lipéadú idirbhearta",
     "steps": [
-      "Oscail <strong>Airgeadas</strong> › <strong>Sainroghanna</strong> chun catagóir nó lipéad a chur leis, a athainmniú, a chartlannú nó a athchóiriú. Fanann míreanna cartlannaithe ar idirbhearta atá ann cheana, ach níl siad ar fáil le haghaidh sannadh nua. Oscail catagóir nó lipéad chun na hidirbhearta comhoiriúnacha a fheiceáil.",
+      "Oscail <strong>Riarachán › Airgeadas</strong> › <strong>Catagóirí agus clibeanna</strong> chun catagóir nó lipéad a chur leis, a athainmniú, a chartlannú nó a athchóiriú. Fanann míreanna cartlannaithe ar idirbhearta atá ann cheana, ach níl siad ar fáil le haghaidh sannadh nua. Oscail catagóir nó lipéad chun na hidirbhearta comhoiriúnacha a fheiceáil.",
       "In <strong>Idirbhearta</strong>, oscail iontráil chun catagóirí agus lipéid a shannadh. Chun í a roinnt idir catagóirí, cuir isteach méideanna a bhfuil a suim comhionann leis an mbunmhéid agus a chomhartha móide nó lúide in airgeadra an idirbhirt. Coinníonn an iontráil stair na n-athruithe seo.",
       "Taispeánann stair na gcatagóirí agus na gclibeanna aitheantas an úsáideora do gach athrú nua."
     ]
@@ -78,6 +78,7 @@
   "financeBank": {
     "title": "Comhthreomhairigh ráiteas bainc",
     "steps": [
+      "Oscail <strong>Riarachán › Airgeadas › Naisc bhainc</strong> chun banc sa Ríocht Aontaithe a nascadh le Plaid nó chun tír agus banc a roghnú le Salt Edge. Tabhair cead inléite amháin ag do bhanc do na hiarmhéideanna agus na hidirbhearta.",
       "Oscail <strong>Airgeadas</strong> › <strong>Comhthreomhairiú bainc</strong> › <strong>Iompórtáil ráiteas</strong>. Roghnaigh an cuntas, cuir isteach dáta deiridh an ráitis agus iarmhéid dúnta an bhainc, agus ceangail an CSV UTF-8 bunaidh. Is féidir an cuntas a oscailt in <strong>Cuntais</strong> freisin agus <strong>Comhthreomhairiú bainc</strong> a roghnú. Fanann an cuntas céanna roghnaithe le linn an iompórtála agus nuair a théann tú ar ais.",
       "Úsáid na colúin <code>reference,date,description,amount</code>, dátaí i bhformáid <code>YYYY-MM-DD</code>, agus méideanna le pointe deachúil. Úsáid méideanna dearfacha le haghaidh airgid isteach agus méideanna diúltacha le haghaidh airgid amach.",
       "I gcás tréimhse gan aon ghluaiseacht bhainc, uaslódáil comhad CSV nach bhfuil ann ach na ceannteidil cholúin thuas. Cuir isteach dáta deiridh sa tréimhse oscailte nach bhfuil ráiteas sábháilte don chuntas sin air cheana. Cuir isteach iarmhéid deiridh an ráitis roimhe seo nó iarmhéid tosaigh an chuntais más é seo an chéad ráiteas. Roghnaigh <strong>Athbhreithnigh an iompórtáil</strong> agus ansin <strong>Iompórtáil ráiteas</strong>.",
@@ -110,7 +111,9 @@
     ]
   },
   "financeCashReports": {
-    "text": ["Cuimsíonn easpórtálacha nua iarmhéideanna airgid ag tús agus ag deireadh na tréimhse. Úsáideann aisiompuithe an ráta malairte ar dháta na buniontrála. Leanann scoithphointe na suimeanna infhaighte crios ama na tuairisce."],
+    "text": [
+      "Cuimsíonn easpórtálacha nua iarmhéideanna airgid ag tús agus ag deireadh na tréimhse. Úsáideann aisiompuithe an ráta malairte ar dháta na buniontrála. Leanann scoithphointe na suimeanna infhaighte crios ama na tuairisce."
+    ],
     "title": "Athbhreithnigh tuarascálacha airgid agus reoigh easpórtáil chuntasóra",
     "steps": [
       "I <strong>Airgeadas</strong>, aimsigh <strong>Iarmhéideanna airgid</strong> agus roghnaigh <strong>Tuairiscí</strong>. Socraigh <strong>Ó</strong> agus <strong>Go</strong>, roghnaigh airgeadra tuairiscithe más mian leat, agus roghnaigh <strong>Cuir an tréimhse i bhfeidhm</strong>.",
@@ -132,15 +135,15 @@
   "financeReporting": {
     "title": "Socraigh sainroghanna tuairiscithe agus rátaí malartaithe",
     "steps": [
-      "I <strong>Airgeadas</strong> › <strong>Sainroghanna</strong>, socraigh airgeadra tuairiscithe, crios ama agus tús na bliana airgeadais.",
-      "Chun ráta tiontaithe a shábháil, roghnaigh <strong>Cuir ráta malartaithe leis</strong> i <strong>Sainroghanna</strong>. Cuir isteach an airgeadra foinse agus an airgeadra sprice, dáta an rátaí, an ráta agus an fhoinse. Úsáid <strong>Ceartaigh an ráta</strong> chun luach sábháilte a athsholáthar. Coinnítear a leaganacha níos luaithe sa stair.",
+      "I <strong>Riarachán › Airgeadas</strong> › <strong>Tuairisciú</strong>, socraigh airgeadra tuairiscithe, crios ama agus tús na bliana airgeadais.",
+      "Chun ráta tiontaithe a shábháil, roghnaigh <strong>Cuir ráta malartaithe leis</strong> i <strong>Tuairisciú</strong>. Cuir isteach an airgeadra foinse agus an airgeadra sprice, dáta an rátaí, an ráta agus an fhoinse. Úsáid <strong>Ceartaigh an ráta</strong> chun luach sábháilte a athsholáthar. Coinnítear a leaganacha níos luaithe sa stair.",
       "Úsáid <strong>Réamhamharc ar thiontú</strong> chun péire airgeadraí, dáta agus méid a sheiceáil. Tiontaíonn Nessie ach nuair a mheaitseálann ráta sábháilte leis an treo sin agus leis an dáta sin. Fanann an méid agus an t-airgeadra bunaidh mar a taifeadadh iad."
     ]
   },
   "financeInvoices": {
     "title": "Ullmhaigh agus eisigh sonraisc nó nóta creidmheasa",
     "steps": [
-      "Socraigh <strong>Eisitheoir agus uimhrithe</strong> in <strong>Airgeadas</strong>. Oscail <strong>Dréachtsonraisc</strong>, roghnaigh cliant sábháilte foirne le bille a thabhairt dó, líon isteach an doiciméad agus sábháil é. Chun nóta creidmheasa a ullmhú, oscail an sonraisc eisithe agus roghnaigh <strong>Athbhreithnigh nóta creidmheasa</strong>.",
+      "Socraigh <strong>Eisitheoir agus uimhrithe</strong> in <strong>Riarachán › Airgeadas</strong>. Oscail <strong>Dréachtsonraisc</strong>, roghnaigh cliant sábháilte foirne le bille a thabhairt dó, líon isteach an doiciméad agus sábháil é. Chun nóta creidmheasa a ullmhú, oscail an sonraisc eisithe agus roghnaigh <strong>Athbhreithnigh nóta creidmheasa</strong>.",
       "Oscail an dréacht shábháilte agus roghnaigh <strong>Athbhreithnigh an sonrasc sábháilte</strong>. Seiceáil na fíricí agus roghnaigh <strong>Ullmhaigh doiciméad uimhrithe</strong>. Úsáid <strong>Oscail ullmhúchán uimhrithe</strong> nó faigh é faoi <strong>Doiciméid ullmhaithe</strong>, agus roghnaigh <strong>Íosluchtaigh PDF seasta</strong>.",
       "Sa ullmhúchán, roghnaigh <strong>Nasc an fhianaise bhunaidh</strong> agus roghnaigh an JSON bunaidh ó thicead foirne ar féidir leat a léamh. Seiceáil go dtaifeann sé nuair a seoladh an PDF beacht chuig an bhfaighteoir, nó nuair a bhí rochtain aige air. Athbhreithnigh na fíricí agus roghnaigh <strong>Taifead an fhianaise seo</strong>.",
       "Do dhoiciméid Seiceacha a éilíonn dearbhuithe, is féidir le gach duine atá freagrach <strong>Íosluchtaigh mo dhearbhú</strong> a úsáid, ansin ceangail a JSON bunaidh le ticead foirne agus taifead a nglacadh féin. Clúdaíonn an dá ról freagracht as an idirbheart agus as an iontráil chuntasaíochta.",
@@ -405,7 +408,7 @@
   "financeGeneralLedger": {
     "title": "Mórleabhar ginearálta",
     "text": [
-      "Oscail <strong>Finance › General ledger</strong> agus roghnaigh airgeadra agus dáta tosaithe. Cuir cuntais leis agus postáil na hiarmhéideanna tosaigh ar an dáta sin. Seiceáil na taifid agus na rátaí malairte sula bpostálann tú. Aisiompaigh iontrálacha de réir mar is gá agus dún an tréimhse a ndearnadh athbhreithniú uirthi.",
+      "Oscail <strong>Riarachán › Airgeadas › Socrú an mhórleabhair</strong> agus roghnaigh airgeadra agus dáta tosaithe. Cuir na cuntais leis anseo. In <strong>Finance › General ledger</strong>, breac na hiarmhéideanna tosaigh don dáta sin. Seiceáil na taifid agus na rátaí malairte sula bpostálann tú. Aisiompaigh iontrálacha de réir mar is gá agus dún an tréimhse a ndearnadh athbhreithniú uirthi.",
       "Déan athbhreithniú ar mholtaí ó chláir sa mhórleabhar ginearálta. Seiceáil taifid foinse nár postáladh roimh an dúnadh agus taifead aon choigeartú níos déanaí i dtréimhse oscailte."
     ]
   }

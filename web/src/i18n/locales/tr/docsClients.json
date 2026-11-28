@@ -35,7 +35,7 @@
   "financeCategories": {
     "title": "İşlemleri kategorilere ayırma ve etiketleme",
     "steps": [
-      "<strong>Finans</strong> › <strong>Tercihler</strong> bölümünü açarak bir kategori veya etiketi ekleyebilir, yeniden adlandırabilir, arşivleyebilir ya da geri yükleyebilirsiniz. Arşivlenmiş öğeler mevcut işlemlerde kalır ve yeni atamalar için kullanılamaz. Eşleşen işlemleri görmek için bir kategori veya etiketi açın.",
+      "<strong>Yönetim › Finans</strong> › <strong>Kategoriler ve etiketler</strong> bölümünü açarak bir kategori veya etiketi ekleyebilir, yeniden adlandırabilir, arşivleyebilir ya da geri yükleyebilirsiniz. Arşivlenmiş öğeler mevcut işlemlerde kalır ve yeni atamalar için kullanılamaz. Eşleşen işlemleri görmek için bir kategori veya etiketi açın.",
       "<strong>İşlemler</strong> bölümünde bir kayıt açarak kategori ve etiket atayın. Bir kaydı kategoriler arasında bölmek için, işlemin para birimindeki özgün işaretli tutarına toplamı eşit olacak tutarlar girin. Para girişi pozitif, para çıkışı negatif olarak gösterilir. Kayıt, bu değişikliklerin geçmişini tutar.",
       "Kategori ve etiket geçmişinde her yeni değişiklik için kullanıcı kimliği gösterilir."
     ]
@@ -78,6 +78,7 @@
   "financeBank": {
     "title": "Bir banka ekstresinin mutabakatını yapın",
     "steps": [
+      "<strong>Yönetim › Finans › Banka bağlantıları</strong> bölümünde Plaid ile desteklenen bir Birleşik Krallık bankasını bağlayabilir veya Salt Edge ile ülke ve banka seçebilirsiniz. Bankanızda bakiyelere ve işlemlere salt okunur erişimi onaylayın.",
       "<strong>Finans</strong> › <strong>Banka mutabakatı</strong> › <strong>Ekstre içe aktar</strong> bölümünü açın. Hesabı seçin, ekstrenin bitiş tarihini ve bankanın kapanış bakiyesini girin, ardından özgün UTF-8 CSV dosyasını ekleyin. Hesabı <strong>Hesaplar</strong> bölümünde açıp <strong>Banka mutabakatı</strong> seçeneğini de kullanabilirsiniz. İçe aktarma sırasında ve geri döndüğünüzde aynı hesap seçili kalır.",
       "<code>reference,date,description,amount</code> sütunlarını kullanın, tarihleri <code>YYYY-MM-DD</code> biçiminde yazın ve tutarları ondalık nokta ile girin. Giren para için pozitif, çıkan para için negatif tutarlar kullanın.",
       "Hesapta hareket olmayan bir dönemi kaydetmek için yalnızca yukarıdaki sütun başlıklarını içeren bir CSV dosyası yükleyin. Açık dönem içinde, bu hesap için henüz ekstre kaydedilmemiş bir bitiş tarihi girin. Önceki ekstrenin kapanış bakiyesini, ilk ekstre içinse hesabın açılış bakiyesini girin. Önce <strong>İçe aktarımı gözden geçir</strong>, ardından <strong>Ekstre içe aktar</strong> seçeneğini seçin.",
@@ -110,7 +111,9 @@
     ]
   },
   "financeCashReports": {
-    "text": ["Yeni dışa aktarımlar dönemin açılış ve kapanış nakit bakiyelerini içerir. Ters kayıtlar ilk kaydın tarihindeki döviz kurunu kullanır. Alacaklar için dönem sonu raporun saat dilimine göre belirlenir."],
+    "text": [
+      "Yeni dışa aktarımlar dönemin açılış ve kapanış nakit bakiyelerini içerir. Ters kayıtlar ilk kaydın tarihindeki döviz kurunu kullanır. Alacaklar için dönem sonu raporun saat dilimine göre belirlenir."
+    ],
     "title": "Nakit raporlarını gözden geçirin ve muhasebeci dışa aktarımını dondurun",
     "steps": [
       "<strong>Finans</strong> bölümünde <strong>Nakit bakiyeleri</strong> seçeneğini bulun ve <strong>Raporlar</strong> seçeneğini seçin. <strong>Başlangıç</strong> ve <strong>Bitiş</strong> tarihlerini ayarlayın, isterseniz bir raporlama para birimi seçin ve <strong>Dönemi uygula</strong> seçeneğini seçin.",
@@ -132,15 +135,15 @@
   "financeReporting": {
     "title": "Raporlama tercihlerini ve döviz kurlarını ayarlayın",
     "steps": [
-      "<strong>Finans</strong> › <strong>Tercihler</strong> bölümünde bir raporlama para birimi, saat dilimi ve mali yılın başlangıcını ayarlayın.",
-      "Bir kur kaydetmek için <strong>Tercihler</strong> bölümünde <strong>Kur ekle</strong> seçeneğini seçin. Kaynak ve hedef para birimlerini, kur tarihini, kuru ve kaynağı girin. Kaydedilmiş bir değeri değiştirmek için <strong>Kuru düzelt</strong> seçeneğini kullanın. Önceki sürümler geçmişte kalır.",
+      "<strong>Yönetim › Finans</strong> › <strong>Raporlama</strong> bölümünde bir raporlama para birimi, saat dilimi ve mali yılın başlangıcını ayarlayın.",
+      "Bir kur kaydetmek için <strong>Raporlama</strong> bölümünde <strong>Kur ekle</strong> seçeneğini seçin. Kaynak ve hedef para birimlerini, kur tarihini, kuru ve kaynağı girin. Kaydedilmiş bir değeri değiştirmek için <strong>Kuru düzelt</strong> seçeneğini kullanın. Önceki sürümler geçmişte kalır.",
       "Bir para birimi çiftini, tarihi ve tutarı kontrol etmek için <strong>Dönüşümü önizle</strong> seçeneğini kullanın. Nessie, dönüşümü yalnızca kayıtlı bir kur o yön ve tarih için eşleştiğinde yapar. Özgün tutar ve para birimi kaydedildiği gibi kalır."
     ]
   },
   "financeInvoices": {
     "title": "Bir fatura veya kredi notu hazırlayın ve düzenleyin",
     "steps": [
-      "<strong>Finans</strong> bölümünde <strong>Düzenleyen ve numaralandırma</strong> ayarlarını yapın. <strong>Fatura taslakları</strong> bölümünü açın, faturalandırılacak kayıtlı bir ekip müşterisi seçin, belgeyi doldurun ve kaydedin. Kredi notu hazırlamak için düzenlenmiş faturayı açın ve <strong>Kredi notunu gözden geçir</strong> seçeneğini seçin.",
+      "<strong>Yönetim › Finans</strong> bölümünde <strong>Düzenleyen ve numaralandırma</strong> ayarlarını yapın. <strong>Fatura taslakları</strong> bölümünü açın, faturalandırılacak kayıtlı bir ekip müşterisi seçin, belgeyi doldurun ve kaydedin. Kredi notu hazırlamak için düzenlenmiş faturayı açın ve <strong>Kredi notunu gözden geçir</strong> seçeneğini seçin.",
       "Kaydedilmiş taslağı açın ve <strong>Kaydedilmiş faturayı gözden geçir</strong> seçeneğini seçin. Bilgileri kontrol edin ve <strong>Numaralı belge hazırla</strong> seçeneğini seçin. <strong>Numaralı hazırlığı aç</strong> seçeneğini kullanın veya <strong>Hazırlanan belgeler</strong> altında bulun, ardından <strong>Sabit PDF'i indir</strong> seçeneğini seçin.",
       "Hazırlama ekranında <strong>Özgün kanıtı bağla</strong> seçeneğini seçin ve okuyabildiğiniz bir ekip biletinden özgün JSON dosyasını seçin. Alıcının tam PDF'i ne zaman aldığını veya ne zaman erişebildiğini kaydettiğini kontrol edin. Bilgileri gözden geçirin ve <strong>Bu kanıtı kaydet</strong> seçeneğini seçin.",
       "Beyan gerektiren Çek belgeleri için her sorumlu kişi <strong>Beyanımı indir</strong> seçeneğini kullanabilir, ardından özgün JSON dosyasını bir ekip biletine ekleyip kendi onayını kaydedebilir. Bu iki rol, işlemden ve muhasebe kaydından doğan sorumluluğu ayrı ayrı karşılar.",
@@ -405,7 +408,7 @@
   "financeGeneralLedger": {
     "title": "Büyük defter",
     "text": [
-      "<strong>Finance › General ledger</strong> bölümünü açın ve para birimini ve başlangıç tarihini seçin. Hesapları ekleyin ve açılış bakiyelerini bu tarihte kaydedin. Muhasebeleştirmeden önce kayıtları ve döviz kurlarını inceleyin, gerektiğinde ters kayıt yapın ve incelenen dönemi kapatın.",
+      "<strong>Yönetim › Finans › Defter ayarları</strong> bölümünü açın ve para birimini ve başlangıç tarihini seçin. Hesapları burada ekleyin. O tarihe ait açılış bakiyelerini <strong>Finance › General ledger</strong> bölümünde kaydedin. Muhasebeleştirmeden önce kayıtları ve döviz kurlarını inceleyin, gerektiğinde ters kayıt yapın ve incelenen dönemi kapatın.",
       "Program önerilerini genel defterde inceleyin. Kapanıştan önce kaydedilmemiş kaynak belgelerini kontrol edin ve sonradan gereken düzeltmeleri açık bir döneme kaydedin."
     ]
   }

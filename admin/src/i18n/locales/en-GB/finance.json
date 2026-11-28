@@ -329,7 +329,10 @@
       "upgradeRequired": "Update Nessie to view this receipt.",
       "unitPriceIncludingTax": "Unit price including VAT",
       "priceBasis": "Price on receipt",
-      "price": { "exclusive": "Before VAT", "inclusive": "Including VAT" },
+      "price": {
+        "exclusive": "Before VAT",
+        "inclusive": "Including VAT"
+      },
       "taxTreatment": "Tax treatment",
       "rate": "Tax rate (%)",
       "total": "Line total {{amount}}",
@@ -1750,6 +1753,52 @@
       "missing": "This record is unavailable in the selected team.",
       "unmapped": "Review the source and its recorded rate before posting.",
       "unavailable": "The ledger is temporarily unavailable. Retry with the same details."
+    }
+  },
+  "bankSettings": {
+    "tabs": {
+      "banks": "Bank connections",
+      "reporting": "Reporting",
+      "labels": "Categories and tags",
+      "issuer": "Issuer and numbering",
+      "ledger": "Ledger setup"
+    },
+    "settings": "Finance settings",
+    "intro": "Choose a provider to share read-only balances and transactions with people who can view this team’s cash book.",
+    "unavailable": "This provider is unavailable on this installation.",
+    "bank": "Bank",
+    "activity": "Recent transactions (up to 100 in 30 days)",
+    "preparing": "Your bank is preparing the transactions. Refresh later.",
+    "noActivity": "No recent transactions.",
+    "pendingPayment": "Pending",
+    "asOf": "Last refreshed {{date}}",
+    "resume": "Continue at bank",
+    "check": "Check connection",
+    "refresh": "Refresh bank data",
+    "disconnect": "Disconnect",
+    "confirm": "Disconnect this bank to stop access and remove its saved balances and transactions from this team.",
+    "sandbox": "Sandbox",
+    "waiting": "Your bank hasn’t finished the connection yet.",
+    "retry": "Couldn’t complete this action. Check the connection and try again.",
+    "status": {
+      "pending": "Awaiting bank consent",
+      "expired": "Consent link expired",
+      "exchanging": "Checking bank consent",
+      "connected": "Connected",
+      "disconnecting": "Disconnecting"
+    },
+    "instructions": "Select your bank and accounts, approve read-only access, then return here. Use Refresh bank data to see the latest available figures.",
+    "start": {
+      "plaid": "Connect a UK bank with Plaid",
+      "saltedge": "Connect a bank with Salt Edge"
+    },
+    "detail": {
+      "plaid": "UK banks supported by Plaid.",
+      "saltedge": "Choose the country and bank in Salt Edge. To open the connection, Nessie shares your sign-in email with Salt Edge."
+    },
+    "provider": {
+      "plaid": "Plaid",
+      "saltedge": "Salt Edge"
     }
   }
 }

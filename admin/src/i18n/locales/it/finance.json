@@ -329,7 +329,10 @@
       "upgradeRequired": "Aggiorna Nessie per visualizzare questa ricevuta.",
       "unitPriceIncludingTax": "Prezzo unitario IVA inclusa",
       "priceBasis": "Prezzo sulla ricevuta",
-      "price": { "exclusive": "IVA esclusa", "inclusive": "IVA inclusa" },
+      "price": {
+        "exclusive": "IVA esclusa",
+        "inclusive": "IVA inclusa"
+      },
       "taxTreatment": "Trattamento fiscale",
       "rate": "Aliquota (%)",
       "total": "Totale delle voci {{amount}}",
@@ -1750,6 +1753,52 @@
       "missing": "Il documento non è disponibile nel team selezionato.",
       "unmapped": "Controlla il documento e il tasso registrato prima di contabilizzare.",
       "unavailable": "Il libro mastro non è disponibile temporaneamente. Riprova con gli stessi dati."
+    }
+  },
+  "bankSettings": {
+    "tabs": {
+      "banks": "Collegamenti bancari",
+      "reporting": "Report",
+      "labels": "Categorie e tag",
+      "issuer": "Emittente e numerazione",
+      "ledger": "Configurazione della contabilità"
+    },
+    "settings": "Impostazioni finanziarie",
+    "intro": "Scegli un fornitore per condividere saldi e movimenti in sola lettura con chi può consultare il libro cassa di questo team.",
+    "unavailable": "Questo fornitore non è disponibile in questa installazione.",
+    "bank": "Banca",
+    "activity": "Movimenti recenti (fino a 100 in 30 giorni)",
+    "preparing": "La banca sta preparando i movimenti. Aggiorna i dati più tardi.",
+    "noActivity": "Nessun movimento recente.",
+    "pendingPayment": "In sospeso",
+    "asOf": "Ultimo aggiornamento {{date}}",
+    "resume": "Continua presso la banca",
+    "check": "Verifica collegamento",
+    "refresh": "Aggiorna dati bancari",
+    "disconnect": "Scollega",
+    "confirm": "Scollegando la banca interrompi l’accesso e rimuovi dal team i suoi saldi e movimenti salvati.",
+    "sandbox": "Ambiente di prova",
+    "waiting": "La banca non ha ancora completato il collegamento.",
+    "retry": "Impossibile completare l’azione. Verifica il collegamento e riprova.",
+    "status": {
+      "pending": "In attesa del consenso presso la banca",
+      "expired": "Link di consenso scaduto",
+      "exchanging": "Verifica del consenso",
+      "connected": "Collegata",
+      "disconnecting": "Scollegamento in corso"
+    },
+    "instructions": "Seleziona la banca e i conti, autorizza l’accesso in sola lettura e torna qui. Scegli Aggiorna dati bancari per vedere gli ultimi dati disponibili.",
+    "start": {
+      "plaid": "Collega una banca del Regno Unito con Plaid",
+      "saltedge": "Collega una banca con Salt Edge"
+    },
+    "detail": {
+      "plaid": "Banche del Regno Unito supportate da Plaid.",
+      "saltedge": "Scegli il paese e la banca in Salt Edge. Per stabilire la connessione, Nessie comunica a Salt Edge il tuo indirizzo email di accesso."
+    },
+    "provider": {
+      "plaid": "Plaid",
+      "saltedge": "Salt Edge"
     }
   }
 }

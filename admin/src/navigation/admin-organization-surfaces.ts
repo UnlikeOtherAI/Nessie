@@ -21,6 +21,11 @@ import {
 // further.
 export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] => [
   {
+    fillsViewport: true, depth: 1, parent: 'origin', parentOf: toAdmin,
+    intent: { state: ['section', 'tab', 'proposal', 'ratePage', 'rateFrom', 'rateTo', 'rateDate', 'add'], consume: ['bankReturn'] },
+    pattern: /^\/admin\/finance$/, root: adminRoot, section: 'admin', type: 'detail',
+  },
+  {
     fillsViewport: true, depth: 2, parentOf: toSuperUsers,
     intent: { state: ['category', 'cursor', 'direction', 'page', 'limit', 'trail', 'scope'] },
     pattern: /^\/admin\/advanced\/skills$/, root: adminRoot, section: 'admin', type: 'detail',

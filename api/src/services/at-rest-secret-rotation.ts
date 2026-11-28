@@ -1,6 +1,7 @@
 import { rotateCheckpointSecrets } from './checkpoint-secret-rotation.js'
 import { rotateBoardSourceEpochSecrets } from './board-source-secret-rotation.js'
 import { rotateTeamDatabaseSecrets } from './team-database-secret-rotation.js'
+import { rotateBankCredentials } from './finance-bank/rotation.js'
 import { packedReplacement, rotatePages, countsFor,
   type AtRestSecretRotationResult } from './at-rest-secret-rotation-core.js'
 export { AtRestSecretRotationError, type AtRestSecretRotationResult } from './at-rest-secret-rotation-core.js'
@@ -430,5 +431,6 @@ export const rotateDurableAtRestSecrets = async (
 
   await rotateCheckpointSecrets(prisma, encryption, result, { batchSize })
   await rotateTeamDatabaseSecrets(prisma, encryption, result, { batchSize })
+  await rotateBankCredentials(prisma, encryption, result, batchSize)
   return result
 }

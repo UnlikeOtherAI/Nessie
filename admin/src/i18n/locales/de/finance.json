@@ -329,7 +329,10 @@
       "upgradeRequired": "Aktualisieren Sie Nessie, um diesen Beleg anzuzeigen.",
       "unitPriceIncludingTax": "Einzelpreis einschließlich MwSt.",
       "priceBasis": "Preis auf dem Beleg",
-      "price": { "exclusive": "Ohne MwSt.", "inclusive": "Mit MwSt." },
+      "price": {
+        "exclusive": "Ohne MwSt.",
+        "inclusive": "Mit MwSt."
+      },
       "taxTreatment": "Steuerbehandlung",
       "rate": "Steuersatz (%)",
       "total": "Positionssumme {{amount}}",
@@ -1750,6 +1753,52 @@
       "missing": "Dieser Eintrag ist im ausgewählten Team nicht verfügbar.",
       "unmapped": "Prüfen Sie vor der Buchung den Beleg und seinen erfassten Wechselkurs.",
       "unavailable": "Das Hauptbuch ist vorübergehend nicht verfügbar. Versuchen Sie es mit denselben Angaben erneut."
+    }
+  },
+  "bankSettings": {
+    "tabs": {
+      "banks": "Bankverbindungen",
+      "reporting": "Berichtswesen",
+      "labels": "Kategorien und Tags",
+      "issuer": "Aussteller und Nummerierung",
+      "ledger": "Hauptbuch einrichten"
+    },
+    "settings": "Finanzeinstellungen",
+    "intro": "Wählen Sie einen Anbieter. Personen mit Zugriff auf das Kassenbuch dieses Teams können Kontostände und Umsätze einsehen. Der Bankzugriff ist schreibgeschützt.",
+    "unavailable": "Dieser Anbieter ist in dieser Installation nicht verfügbar.",
+    "bank": "Bank",
+    "activity": "Letzte Umsätze (bis zu 100 in 30 Tagen)",
+    "preparing": "Ihre Bank bereitet die Umsätze vor. Aktualisieren Sie die Daten später.",
+    "noActivity": "Keine neuen Umsätze.",
+    "pendingPayment": "Vorgemerkt",
+    "asOf": "Zuletzt aktualisiert am {{date}}",
+    "resume": "Bei der Bank fortfahren",
+    "check": "Verbindung prüfen",
+    "refresh": "Bankdaten aktualisieren",
+    "disconnect": "Trennen",
+    "confirm": "Beim Trennen endet der Zugriff. Gespeicherte Kontostände und Umsätze dieser Bank werden aus diesem Team entfernt.",
+    "sandbox": "Testumgebung",
+    "waiting": "Ihre Bank hat die Verbindung noch nicht abgeschlossen.",
+    "retry": "Die Aktion ist fehlgeschlagen. Prüfen Sie die Verbindung und versuchen Sie es erneut.",
+    "status": {
+      "pending": "Wartet auf Zustimmung bei der Bank",
+      "expired": "Einwilligungslink abgelaufen",
+      "exchanging": "Zustimmung wird geprüft",
+      "connected": "Verbunden",
+      "disconnecting": "Verbindung wird getrennt"
+    },
+    "instructions": "Wählen Sie Ihre Bank und die Konten, erlauben Sie den Lesezugriff und kehren Sie hierher zurück. Über Bankdaten aktualisieren sehen Sie die zuletzt verfügbaren Werte.",
+    "start": {
+      "plaid": "Britische Bank über Plaid verbinden",
+      "saltedge": "Bank über Salt Edge verbinden"
+    },
+    "detail": {
+      "plaid": "Britische Banken, die Plaid unterstützt.",
+      "saltedge": "Wählen Sie Land und Bank bei Salt Edge. Für die Verbindung übermittelt Nessie Ihre Anmelde-E-Mail-Adresse an Salt Edge."
+    },
+    "provider": {
+      "plaid": "Plaid",
+      "saltedge": "Salt Edge"
     }
   }
 }

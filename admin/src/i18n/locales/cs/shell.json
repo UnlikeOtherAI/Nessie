@@ -205,7 +205,8 @@
         "emailAddresses": "E-mailové adresy",
         "advanced": "Pokročilé",
         "superUsers": "Superuživatelé",
-        "appearance": "Vzhled"
+        "appearance": "Vzhled",
+        "finance": "Finance"
       },
       "agentsHome": {
         "storeDescription": "Procházejte a přidávejte agenty, které může váš tým používat.",
@@ -254,7 +255,8 @@
         "superModels": "Modely a úrovně",
         "modelProfiles": "Profily modelů",
         "cloudBrowsers": "Cloudové prohlížeče",
-        "safeguarding": "Ochrana osob"
+        "safeguarding": "Ochrana osob",
+        "finance": "Finance"
       },
       "moreInSection": "Další v této oblasti",
       "doorways": {

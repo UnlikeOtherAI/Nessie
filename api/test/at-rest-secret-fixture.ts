@@ -23,6 +23,7 @@ export const basePrisma = (
   commsMetaConnectSession: { findMany: emptyFindMany },
   commsMetaPageCredential: { findMany: emptyFindMany },
   executorCommand: { findMany: emptyFindMany },
+  financeBankConnection: { findMany: emptyFindMany },
   kelpieJob: { findMany: emptyFindMany },
   mailboxConnectionCredential: { findMany: emptyFindMany },
   mcpOAuthSecret: { findMany: emptyFindMany },

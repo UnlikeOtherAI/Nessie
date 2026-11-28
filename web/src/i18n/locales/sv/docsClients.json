@@ -35,7 +35,7 @@
   "financeCategories": {
     "title": "Kategorisera och tagga transaktioner",
     "steps": [
-      "Öppna <strong>Ekonomi</strong> › <strong>Inställningar</strong> för att lägga till, byta namn på, arkivera eller återställa en kategori eller tagg. Arkiverade poster finns kvar på befintliga transaktioner men kan inte tilldelas till nya. Öppna en kategori eller tagg för att se motsvarande transaktioner.",
+      "Öppna <strong>Administration › Ekonomi</strong> › <strong>Kategorier och taggar</strong> för att lägga till, byta namn på, arkivera eller återställa en kategori eller tagg. Arkiverade poster finns kvar på befintliga transaktioner men kan inte tilldelas till nya. Öppna en kategori eller tagg för att se motsvarande transaktioner.",
       "Under <strong>Transaktioner</strong> öppnar du en post för att tilldela kategorier och taggar. För att dela upp den mellan kategorier anger du belopp som summerar till det ursprungliga beloppet med tecken i transaktionens valuta. Posten sparar en historik över dessa ändringar.",
       "Historiken för kategorier och taggar visar användar-ID för varje ny ändring."
     ]
@@ -78,6 +78,7 @@
   "financeBank": {
     "title": "Avstämning av ett kontoutdrag",
     "steps": [
+      "Öppna <strong>Administration › Ekonomi › Bankanslutningar</strong> för att ansluta en brittisk bank via Plaid eller välja land och bank via Salt Edge. Godkänn läsåtkomst till saldon och transaktioner hos banken.",
       "Öppna <strong>Ekonomi</strong> › <strong>Bankavstämning</strong> › <strong>Importera kontoutdrag</strong>. Välj kontot, ange kontoutdragets slutdatum och bankens utgående saldo och bifoga originalet som UTF-8-CSV. Du kan också öppna kontot under <strong>Konton</strong> och välja <strong>Bankavstämning</strong>. Samma konto förblir valt under importen och när du går tillbaka.",
       "Använd kolumnerna <code>reference,date,description,amount</code>, datum i formatet <code>YYYY-MM-DD</code> och belopp med decimalpunkt. Använd positiva belopp för pengar in och negativa belopp för pengar ut.",
       "För en period utan kontohändelser laddar du upp en CSV-fil med bara kolumnrubrikerna ovan. Ange ett slutdatum i den öppna perioden som det ännu inte finns något sparat kontoutdrag för på det här kontot. Ange föregående kontoutdrags utgående saldo eller kontots ingående saldo om det är det första utdraget. Välj <strong>Granska import</strong> och sedan <strong>Importera kontoutdrag</strong>.",
@@ -110,7 +111,9 @@
     ]
   },
   "financeCashReports": {
-    "text": ["Nya exporter innehåller periodens ingående och utgående kassasaldo. Motbokningar använder växelkursen för den ursprungliga postens datum. Bryttiden för fordringar följer rapportens tidszon."],
+    "text": [
+      "Nya exporter innehåller periodens ingående och utgående kassasaldo. Motbokningar använder växelkursen för den ursprungliga postens datum. Bryttiden för fordringar följer rapportens tidszon."
+    ],
     "title": "Granska kassarapporter och frys en revisorsexport",
     "steps": [
       "Under <strong>Ekonomi</strong> hittar du <strong>Kassasaldon</strong> och väljer <strong>Rapporter</strong>. Ange <strong>Från</strong> och <strong>Till</strong>, välj eventuellt en rapporteringsvaluta och välj <strong>Tillämpa period</strong>.",
@@ -132,15 +135,15 @@
   "financeReporting": {
     "title": "Ange rapporteringsinställningar och valutakurser",
     "steps": [
-      "Under <strong>Ekonomi</strong> › <strong>Inställningar</strong> anger du en rapporteringsvaluta, tidszon och räkenskapsårets start.",
-      "För att spara en valutakurs väljer du <strong>Lägg till valutakurs</strong> under <strong>Inställningar</strong>. Ange käll- och målvaluta, kursdatum, kurs och källa. Använd <strong>Korrigera kurs</strong> för att ersätta ett sparat värde. Tidigare versioner finns kvar i historiken.",
+      "Under <strong>Administration › Ekonomi</strong> › <strong>Rapportering</strong> anger du en rapporteringsvaluta, tidszon och räkenskapsårets start.",
+      "För att spara en valutakurs väljer du <strong>Lägg till valutakurs</strong> under <strong>Rapportering</strong>. Ange käll- och målvaluta, kursdatum, kurs och källa. Använd <strong>Korrigera kurs</strong> för att ersätta ett sparat värde. Tidigare versioner finns kvar i historiken.",
       "Använd <strong>Förhandsgranska omräkning</strong> för att kontrollera ett valutapar, datum och belopp. Nessie räknar bara om när en sparad kurs motsvarar den riktningen och datumet. Ursprungligt belopp och valuta behålls som registrerade."
     ]
   },
   "financeInvoices": {
     "title": "Förbered och utfärda en faktura eller kreditfaktura",
     "steps": [
-      "Ställ in <strong>Utfärdare och numrering</strong> under <strong>Ekonomi</strong>. Öppna <strong>Fakturautkast</strong>, välj en sparad teamkund att fakturera, fyll i dokumentet och spara det. För att förbereda en kreditfaktura, öppna den utfärdade fakturan och välj <strong>Granska kreditfaktura</strong>.",
+      "Ställ in <strong>Utfärdare och numrering</strong> under <strong>Administration › Ekonomi</strong>. Öppna <strong>Fakturautkast</strong>, välj en sparad teamkund att fakturera, fyll i dokumentet och spara det. För att förbereda en kreditfaktura, öppna den utfärdade fakturan och välj <strong>Granska kreditfaktura</strong>.",
       "Öppna det sparade utkastet och välj <strong>Granska sparad faktura</strong>. Kontrollera uppgifterna och välj <strong>Förbered numrerat dokument</strong>. Använd <strong>Öppna numrerad förberedelse</strong> eller hitta den under <strong>Förberedda dokument</strong> och välj <strong>Ladda ner fast PDF</strong>.",
       "I förberedelsen väljer du <strong>Koppla originalbevis</strong> och väljer det ursprungliga JSON-underlaget från ett teamärende du har läsbehörighet till. Kontrollera att det visar när mottagaren fick exakt PDF-filen eller fick åtkomst till den. Granska uppgifterna och välj <strong>Registrera detta bevis</strong>.",
       "För tjeckiska dokument som kräver deklarationer kan varje ansvarig person använda <strong>Ladda ner min deklaration</strong>, bifoga sedan sitt originella JSON-underlag till ett teamärende och registrera sitt eget godkännande. De två rollerna omfattar två separata ansvarsområden: ansvaret för transaktionen och ansvaret för bokföringsposten.",
@@ -405,7 +408,7 @@
   "financeGeneralLedger": {
     "title": "Huvudbok",
     "text": [
-      "Öppna <strong>Finance › General ledger</strong> och välj valuta och startdatum. Lägg till konton och bokför ingående balanser på det datumet. Granska sparade poster och växelkurser före bokföring, återför vid behov och stäng den granskade perioden.",
+      "Öppna <strong>Administration › Ekonomi › Inställningar för huvudboken</strong> och välj valuta och startdatum. Lägg till kontona här. Bokför ingående balanser på det datumet under <strong>Finance › General ledger</strong>. Granska sparade poster och växelkurser före bokföring, återför vid behov och stäng den granskade perioden.",
       "Granska programmens förslag i huvudboken. Kontrollera obokförda underlag före stängning och bokför senare korrigeringar i en öppen period."
     ]
   }

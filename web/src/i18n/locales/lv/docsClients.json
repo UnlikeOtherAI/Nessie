@@ -35,7 +35,7 @@
   "financeCategories": {
     "title": "Darījumu kategorizēšana un atzīmēšana",
     "steps": [
-      "Atveriet <strong>Finanses</strong> › <strong>Iestatījumi</strong>, lai pievienotu, pārdēvētu, arhivētu vai atjaunotu kategoriju vai atzīmi. Arhivētie vienumi paliek esošajos darījumos un nav pieejami jaunām piešķiršanām. Atveriet kategoriju vai atzīmi, lai redzētu atbilstošos darījumus.",
+      "Atveriet <strong>Administrācija › Finanses</strong> › <strong>Kategorijas un atzīmes</strong>, lai pievienotu, pārdēvētu, arhivētu vai atjaunotu kategoriju vai atzīmi. Arhivētie vienumi paliek esošajos darījumos un nav pieejami jaunām piešķiršanām. Atveriet kategoriju vai atzīmi, lai redzētu atbilstošos darījumus.",
       "Sadaļā <strong>Darījumi</strong> atveriet ierakstu, lai piešķirtu kategorijas un atzīmes. Lai to sadalītu starp kategorijām, ievadiet summas, kuru kopsumma atbilst sākotnējai summai ar zīmi darījuma valūtā. Ierakstā tiek saglabāta šo izmaiņu vēsture.",
       "Kategoriju un birku vēsturē katrai jaunai izmaiņai ir redzams lietotāja ID."
     ]
@@ -78,6 +78,7 @@
   "financeBank": {
     "title": "Saskaņot bankas izrakstu",
     "steps": [
+      "Atveriet <strong>Administrācija › Finanses › Banku savienojumi</strong>, lai pievienotu Apvienotās Karalistes banku ar Plaid vai izvēlētos valsti un banku ar Salt Edge. Bankā piešķiriet piekļuvi atlikumiem un darījumiem tikai lasīšanai.",
       "Atveriet <strong>Finanses</strong> › <strong>Bankas saskaņošana</strong> › <strong>Importēt izrakstu</strong>. Izvēlieties kontu, ievadiet izraksta beigu datumu un bankas noslēguma atlikumu un pievienojiet oriģinālo UTF-8 CSV failu. Varat arī sadaļā <strong>Konti</strong> atvērt kontu un izvēlēties <strong>Bankas saskaņošana</strong>. Tas pats konts paliek atlasīts gan importēšanas laikā, gan atgriežoties iepriekšējā skatā.",
       "Izmantojiet kolonnas <code>reference,date,description,amount</code>, datumus formātā <code>YYYY-MM-DD</code> un summas ar decimālpunktu. Ienākošajiem maksājumiem izmantojiet pozitīvas summas, bet izejošajiem — negatīvas.",
       "Lai reģistrētu periodu bez bankas darījumiem, augšupielādējiet CSV failu, kurā ir tikai iepriekš norādītie kolonnu virsraksti. Ievadiet beigu datumu atvērtā periodā, kuram šajā kontā vēl nav saglabāts izraksts. Ievadiet iepriekšējā izraksta beigu atlikumu vai konta sākuma atlikumu, ja šis ir pirmais izraksts. Izvēlieties <strong>Pārskatīt importu</strong>, tad <strong>Importēt izrakstu</strong>.",
@@ -110,7 +111,9 @@
     ]
   },
   "financeCashReports": {
-    "text": ["Jaunajos eksportos ir iekļauts perioda sākuma un beigu naudas atlikums. Storno ierakstiem izmanto sākotnējā ieraksta datuma valūtas kursu. Debitoru parādu perioda beigas nosaka pārskata laika josla."],
+    "text": [
+      "Jaunajos eksportos ir iekļauts perioda sākuma un beigu naudas atlikums. Storno ierakstiem izmanto sākotnējā ieraksta datuma valūtas kursu. Debitoru parādu perioda beigas nosaka pārskata laika josla."
+    ],
     "title": "Pārskatiet naudas pārskatus un iesaldējiet grāmatveža eksportu",
     "steps": [
       "Sadaļā <strong>Finanses</strong> atrodiet <strong>Naudas atlikumi</strong> un izvēlieties <strong>Pārskati</strong>. Iestatiet <strong>No</strong> un <strong>Līdz</strong>, pēc izvēles izvēlieties pārskata valūtu un nospiediet <strong>Piemērot periodu</strong>.",
@@ -132,15 +135,15 @@
   "financeReporting": {
     "title": "Iestatiet pārskatu iestatījumus un valūtas kursus",
     "steps": [
-      "Sadaļā <strong>Finanses</strong> › <strong>Iestatījumi</strong> iestatiet pārskata valūtu, laika joslu un finanšu gada sākumu.",
-      "Lai saglabātu valūtas kursu, sadaļā <strong>Iestatījumi</strong> izvēlieties <strong>Pievienot valūtas kursu</strong>. Ievadiet avota un mērķa valūtu, kursa datumu, kursu un avotu. Lai aizstātu saglabāto vērtību, izmantojiet <strong>Labot kursu</strong>. Iepriekšējās versijas paliek vēsturē.",
+      "Sadaļā <strong>Administrācija › Finanses</strong> › <strong>Pārskati</strong> iestatiet pārskata valūtu, laika joslu un finanšu gada sākumu.",
+      "Lai saglabātu valūtas kursu, sadaļā <strong>Pārskati</strong> izvēlieties <strong>Pievienot valūtas kursu</strong>. Ievadiet avota un mērķa valūtu, kursa datumu, kursu un avotu. Lai aizstātu saglabāto vērtību, izmantojiet <strong>Labot kursu</strong>. Iepriekšējās versijas paliek vēsturē.",
       "Izmantojiet <strong>Priekšskatīt konvertāciju</strong>, lai pārbaudītu valūtu pāri, datumu un summu. Nessie konvertē tikai tad, ja saglabātais kurss atbilst šim virzienam un datumam. Sākotnējā summa un valūta paliek tādas, kādas ir reģistrētas."
     ]
   },
   "financeInvoices": {
     "title": "Sagatavot un izrakstīt rēķinu vai kredītrēķinu",
     "steps": [
-      "Sadaļā <strong>Finanses</strong> iestatiet <strong>Izdevējs un numurēšana</strong>. Atveriet <strong>Rēķinu melnraksti</strong>, izvēlieties saglabātu komandas klientu, kuram izrakstīt rēķinu, aizpildiet dokumentu un saglabājiet to. Lai sagatavotu kredītrēķinu, atveriet izrakstīto rēķinu un izvēlieties <strong>Pārskatīt kredītrēķinu</strong>.",
+      "Sadaļā <strong>Administrācija › Finanses</strong> iestatiet <strong>Izdevējs un numurēšana</strong>. Atveriet <strong>Rēķinu melnraksti</strong>, izvēlieties saglabātu komandas klientu, kuram izrakstīt rēķinu, aizpildiet dokumentu un saglabājiet to. Lai sagatavotu kredītrēķinu, atveriet izrakstīto rēķinu un izvēlieties <strong>Pārskatīt kredītrēķinu</strong>.",
       "Atveriet saglabāto melnrakstu un izvēlieties <strong>Pārskatīt saglabāto rēķinu</strong>. Pārbaudiet datus un izvēlieties <strong>Sagatavot numurētu dokumentu</strong>. Izmantojiet <strong>Atvērt numurēto sagatavi</strong> vai atrodiet to sadaļā <strong>Sagatavotie dokumenti</strong>, pēc tam izvēlieties <strong>Lejupielādēt fiksēto PDF</strong>.",
       "Sagatavē izvēlieties <strong>Saistīt oriģinālo pierādījumu</strong> un izvēlieties oriģinālo JSON no komandas biļetes, ko varat lasīt. Pārbaudiet, vai tajā ir norādīts, kad saņēmējam tieši šis PDF ir nosūtīts vai kad viņam tas bija pieejams. Pārskatiet datus un izvēlieties <strong>Reģistrēt šo pierādījumu</strong>.",
       "Čehijas dokumentiem, kuriem nepieciešamas deklarācijas, katra atbildīgā persona var izmantot <strong>Lejupielādēt manu deklarāciju</strong>, pēc tam pievienot savu oriģinālo JSON komandas biļetei un reģistrēt savu akceptu. Abas lomas aptver divus atsevišķus pienākumus: atbildību par darījumu un atbildību par grāmatvedības ierakstu.",
@@ -405,7 +408,7 @@
   "financeGeneralLedger": {
     "title": "Virsgrāmata",
     "text": [
-      "Atveriet <strong>Finance › General ledger</strong> un izvēlieties valūtu un sākuma datumu. Pievienojiet kontus un iegrāmatojiet sākuma atlikumus šajā datumā. Pārbaudiet saglabātos ierakstus un valūtas kursus pirms grāmatošanas, pēc vajadzības veiciet pretgrāmatojumu un slēdziet pārbaudīto periodu.",
+      "Atveriet <strong>Administrācija › Finanses › Virsgrāmatas iestatīšana</strong> un izvēlieties valūtu un sākuma datumu. Šeit pievienojiet kontus. Sadaļā <strong>Finance › General ledger</strong> iegrāmatojiet sākuma atlikumus šajā datumā. Pārbaudiet saglabātos ierakstus un valūtas kursus pirms grāmatošanas, pēc vajadzības veiciet pretgrāmatojumu un slēdziet pārbaudīto periodu.",
       "Programmu priekšlikumus pārskatiet virsgrāmatā. Pirms perioda slēgšanas pārbaudiet neiegrāmatotos dokumentus un vēlākus labojumus iegrāmatojiet atvērtā periodā."
     ]
   }
