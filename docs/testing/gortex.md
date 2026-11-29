@@ -10,7 +10,7 @@ node scripts/gortex.mjs version
 
 Start a new agent session from the repository root after setup. Claude Code may ask you to approve the project server named `gortex` on first use. The project MCP configurations for Codex and Claude advertise symbol search and source retrieval at startup. Discover further graph tools through `tools_search`, for example with `select:find_clones`. Search for a function by name with `fields="id,name"` and `format="json"`. Pass the matching ID to `get_symbol_source` with `context_lines=0` and `format="gcx"`. For an occasional shell lookup, run `node scripts/gortex.mjs query symbol inspectBankSource`. Gortex keeps the graph on the development machine. Its ordinary symbol index runs without an LLM account.
 
-File watching keeps the index current as you edit. Check indexing progress with `node scripts/gortex.mjs daemon status`. Add `--as-worktree` to `track` for an independent index of a linked checkout. The benchmark used this option. Before deleting an independently indexed worktree, run `node scripts/gortex.mjs untrack .` in it. Nessie checkouts on the same machine share the pinned executable under `~/.gortex/bin/nessie`. To use a checkout-local cache, set `NESSIE_GORTEX_CACHE` to the absolute path of its ignored `.gortex-tools` directory before installing and running the tool.
+File watching keeps the index current as you edit. Use `node scripts/gortex.mjs daemon status` in another terminal to see progress and `node scripts/gortex.mjs repos --json` to see the indexed revision. Add `--as-worktree` to `track` for an independent index of a linked checkout. The benchmark used this option. Before deleting an independently indexed worktree, run `node scripts/gortex.mjs untrack .` in it. If Gortex previews index rows for removal, review the paths and repeat with `--confirm` to remove them. Nessie checkouts on the same machine share the pinned executable under `~/.gortex/bin/nessie`. To use a checkout-local cache, set `NESSIE_GORTEX_CACHE` to the absolute path of its ignored `.gortex-tools` directory before installing and running the tool.
 
 ## Reproduce the token comparison
 
@@ -23,18 +23,27 @@ python scripts/bench-gortex.py --output .artifacts/gortex-gcx.json
 python scripts/bench-gortex.py --source-format json --output .artifacts/gortex-json.json
 ```
 
-The three ripgrep baselines read the defining file, consecutive 40-line excerpts starting at the declaration, or precisely the function body. The last models a reader who knows the exact ending line. Each count includes the initial declaration search. Gortex’s count includes both the symbol search and source response. Full definitions must match, ignoring indentation, line-number prefixes and the TypeScript export modifier.
+The three ripgrep baselines read the defining file, consecutive 40-line excerpts starting at the declaration, or precisely the function body. The last models a reader who knows the exact ending line. Each count includes the initial declaration search. The file-reuse total charges for each distinct file only once across the nine searches. Gortex’s count includes both the symbol search and source response. Full definitions must match, ignoring indentation, line-number prefixes and the TypeScript export modifier.
 
 ## Results on Nessie
 
-On Maxis, a 1,696-file index from revision `293dce0c6a` returned all nine complete definitions. Gortex with compact source used 5,669 output tokens. Locating each definition with ripgrep and reading the whole file used 17,694. Reading from the declaration in 40-line chunks used 5,623. Gortex saved 68.0% against the whole-file approach and used 46 more tokens than the targeted reads.
+On 29 November 2026, Maxis ran the repository’s configured MCP server against checkout `15b190e113` with Gortex `v0.64.11`. It returned 9 of nine complete definitions in compact GCX and 9 of nine in JSON. The table counts what a client receives while the daemon still attached warmup notices, including search results and any session notices.
 
 | Retrieval method | Output tokens for nine lookups |
 | --- | ---: |
-| Ripgrep and full files | 17,694 |
+| Ripgrep and full files on every lookup | 17,694 |
+| Ripgrep with each of seven files read once | 12,503 |
 | Ripgrep and 40-line reads | 5,623 |
-| Ripgrep with the ending lines supplied | 4,280 |
-| Gortex with GCX source | 5,669 |
-| Gortex with JSON source | 6,341 |
+| Ripgrep with exact ending lines supplied | 4,280 |
+| Gortex with GCX source | 7,876 |
+| Gortex with JSON source | 7,792 |
 
-The configured MCP server advertised 2,819 tokens of tool definitions and 905 tokens of instructions. A client that includes both in full pays that context cost at startup. These measurements cover known-name source lookups. They do not measure billed tokens across entire coding sessions.
+Gortex GCX used 55.5% fewer tokens than reading a full file on every lookup and 37.0% fewer than reading each file once. It used 40.1% more than opening targeted 40-line excerpts.
+
+The MCP handshake advertised 2,819 tokens of tool schemas and 869 tokens of instructions. If a client includes both once, the nine GCX lookups plus setup cost 11,564 tokens. Deferred loading and caching depend on the client.
+
+On this busy Maxis checkout, the first two-worker parse took 47 minutes 37 seconds for 26,276 files. The default daemon made complete symbols queryable about 2 hours 50 minutes after launch. Its SQLite store measured 5.2 GiB.
+
+A separate evaluation-server run with a 6 GiB shadow budget parsed 30,501 files, including initialized submodules. Its SQLite checkpoint exhausted its retry window before it served queries. The table uses the configured daemon.
+
+These measurements cover retrieval for known names. Measuring billed tokens or time spent on an end-to-end coding task requires data from the agent session.
