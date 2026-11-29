@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Wireframe links now open other packages in the same folder",
+  "changes": [
+    "When a wireframe link or menu entry points to a screen that lives in another wireframe package of the same folder, Nessie opens that package on the right screen instead of doing nothing. This lets a large prototype be split into several packages that still navigate as one."
+  ]
+}

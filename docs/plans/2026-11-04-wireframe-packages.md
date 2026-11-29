@@ -174,3 +174,20 @@ The `wireframe-authoring` platform skill is seeded as an unpublished draft with
 Available as its default mode. After ordinary Check content and Publish, its
 metadata is discoverable; bodies load only on demand. The designer enables the
 existing read-only skill tools. Permissions and explicit exclusions still apply.
+
+## Prototypes split across packages
+
+A package is bounded (128 files, 128 KiB per file, 2 MiB of text, 50,000 source
+nodes), so a large prototype is delivered as several packages in one folder, each
+with its own sitemap. Route ids stay unique across the siblings. When a link or
+menu entry names a route the open package does not own, the editor looks for it
+in the other packages of the same folder (same space, same parent, kind
+`package`), in folder order, and opens the first sibling whose sitemap holds the
+route on that route's page. The viewer keeps the address shape of the current
+route (Documents, Project Docs or a window) and replaces only the document, so a
+sibling is reached only by someone who can already open it. A route nobody owns
+does nothing, as before. Each sibling is read through the ordinary page read and
+cached for 30 seconds; nothing is stored or indexed across packages.
+
+`pnpm --filter @nessie/admin exec node scripts/run-tests.mjs unit test/wireframe-sibling-route.test.ts`
+covers route lookup and the sibling address.

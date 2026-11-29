@@ -15,6 +15,7 @@ import { WireframeFiles } from './WireframeFiles'
 import { wireframePages } from './wireframe-pages'
 import { componentPreview } from './component-preview'
 import { useWireframeFileRoute, wireframeFileTarget } from './file-route'
+import { useSiblingPackageRoute } from './useSiblingPackageRoute'
 import { useLocalBack } from '../../../../navigation/LocalBackContext'
 import { TabBar } from '../../../primitives/TabBar'
 import { QueryState } from '../../../shared/QueryState'
@@ -40,6 +41,7 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
   const present = usePanePresent(host)
   const { location, path: selectedPath, select: selectFile } = useWireframeFileRoute(page.id)
   const redirect = useRedirect()
+  const openSiblingRoute = useSiblingPackageRoute(page, location)
   const compact = useNavigationLayout() === 'single'
   const externalFiles = filesInMenu && !compact
   const [filesOpen, setFilesOpen] = useState(false)
@@ -122,10 +124,11 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
       const target = project?.routePages.get(event.data.routeId)
       const file = target ? project?.paths.get(target) : undefined
       if (file) selectFile(file)
+      else if (project && typeof event.data.routeId === 'string') void openSiblingRoute(event.data.routeId)
     }
     window.addEventListener('message', navigate)
     return () => window.removeEventListener('message', navigate)
-  }, [project, selectFile])
+  }, [project, selectFile, openSiblingRoute])
   useLocalBack({ active: chatOpen, id: 'overlay:wireframe-editor', label: t('wireframe.back'),
     onBack: () => setChatOpen(false), priority: 40 })
   return <div ref={setHost} className="h-full min-h-0" data-testid="wireframe-pane">
