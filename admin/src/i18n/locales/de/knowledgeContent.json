@@ -401,6 +401,8 @@
     "sharedStyle": "Dieser Stil gilt für alle, die das Wireframe ansehen.",
     "actionError": "Die Aktion ist fehlgeschlagen. Versuche es erneut.",
     "preview": "Anklickbares Wireframe",
+    "fullscreen": "Vollbild",
+    "exitFullscreen": "Vollbild beenden",
     "new": "Neues Wireframe",
     "home": "Startseite",
     "about": "Über uns",

@@ -401,6 +401,8 @@
     "sharedStyle": "Tento styl platí pro všechny, kdo model prohlížejí.",
     "actionError": "Akce se nezdařila. Zkuste to znovu.",
     "preview": "Klikatelný drátěný model",
+    "fullscreen": "Celá obrazovka",
+    "exitFullscreen": "Ukončit celou obrazovku",
     "new": "Nový drátěný model",
     "home": "Domů",
     "about": "O nás",

@@ -21,3 +21,16 @@ export const useWireframeFileRoute = (packageId: string) => {
   }, [location, open, packageId])
   return { location, path, select }
 }
+
+/** Fullscreen travels in the address, so it survives opening a sibling package. */
+export const isWireframeFullscreen = (search: string) => new URLSearchParams(search).get('wfFullscreen') === '1'
+
+export const wireframeFullscreenTarget = (
+  location: { pathname: string; search: string; hash: string }, on: boolean,
+) => {
+  const search = new URLSearchParams(location.search)
+  if (on) search.set('wfFullscreen', '1')
+  else search.delete('wfFullscreen')
+  const text = search.toString()
+  return { pathname: location.pathname, search: text ? `?${text}` : '', hash: location.hash }
+}
