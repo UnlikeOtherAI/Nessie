@@ -12,6 +12,7 @@ export const ticketEvidenceJourney = async ({ page, fixture, adminUrl, take, pri
   const chooseTicket = async () => {
     await open.click()
     await page.getByRole('button', { name: 'Choose a ticket', exact: true }).click()
+    await page.getByRole('dialog', { name: 'Choose a ticket' }).getByRole('textbox').fill('Supporting')
     await page.getByRole('option', { name: /Supporting work evidence/ }).click()
     await row(1).waitFor()
   }
@@ -61,10 +62,12 @@ export const ticketEvidenceJourney = async ({ page, fixture, adminUrl, take, pri
     assert.equal(fixture.evidenceByteReads.at(-1).linked, true)
     await inspectFinancePrivacy(page, privacySource, ['same-evidence.txt', evidenceFileBodies[n]])
     await take('evidence-reopened-exact-file-' + (n + 1), viewer)
-    const download = page.waitForEvent('download')
-    await viewer.getByRole('button', { name: 'Download', exact: true }).click()
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      viewer.getByRole('button', { name: 'Download same-evidence.txt', exact: true }).click(),
+    ])
     const chunks = []
-    for await (const chunk of await (await download).createReadStream()) chunks.push(chunk)
+    for await (const chunk of await download.createReadStream()) chunks.push(chunk)
     assert.equal(Buffer.concat(chunks).toString('utf8'), evidenceFileBodies[n])
     await page.keyboard.press('Escape'); await viewer.waitFor({ state: 'detached' })
     await saved(() => page.getByRole('button', { name: 'Remove link', exact: true }).click())
@@ -73,16 +76,22 @@ export const ticketEvidenceJourney = async ({ page, fixture, adminUrl, take, pri
   // The original human source is available from the picker, including projectless tickets.
   await chooseTicket()
   await page.getByRole('button', { name: 'Open source', exact: true }).click()
-  await page.locator('input[value="Supporting work evidence"]').waitFor()
+  const sourceTitle = page.locator('input[value="Supporting work evidence"]')
+  await sourceTitle.waitFor()
   assert.equal(fixture.rows.get(fixtureDraftId).content.evidence.length, 0)
-  await page.keyboard.press('Escape'); await row(1).waitFor()
+  await page.keyboard.press('Escape')
+  await sourceTitle.waitFor({ state: 'hidden' })
+  // Covering the draft can retire its old evidence selection. Use the editor's picker to select it again.
+  if (!await row(1).isVisible()) await chooseTicket()
+  await row(1).waitFor()
   await preview(1); fixture.holdEvidenceSelection()
   await link.click(); await fixture.waitForEvidenceSelection()
   await page.evaluate(() => {
     Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' })
     document.dispatchEvent(new Event('visibilitychange'))
   })
-  await page.getByRole('dialog').waitFor({ state: 'detached' })
+  await viewer.waitFor({ state: 'hidden' })
+  await page.getByRole('dialog', { name: 'Choose an existing file', exact: true }).waitFor({ state: 'hidden' })
   fixture.releaseEvidenceSelection()
   await page.evaluate(() => {
     Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' })
@@ -108,11 +117,12 @@ export const ticketEvidenceJourney = async ({ page, fixture, adminUrl, take, pri
   // A mismatched canonical holder cannot expose a filename or produce a link.
   fixture.mismatchEvidenceSource(true)
   await open.click(); await page.getByRole('button', { name: 'Choose a ticket', exact: true }).click()
+  await page.getByRole('dialog', { name: 'Choose a ticket' }).getByRole('textbox').fill('Supporting')
   await page.getByRole('option', { name: /Supporting work evidence/ }).click()
-  await page.getByText('Files could not be loaded.', { exact: true }).waitFor()
+  await page.getByText(/^Files could not be loaded\.(?:\s*Retry)?$/).waitFor()
   assert.equal(await row(0).count(), 0); assert.equal(await viewer.count(), 0)
   assert.equal(fixture.rows.get(fixtureDraftId).content.evidence.length, 0)
-  await take('evidence-source-mismatch', page.getByText('Files could not be loaded.', { exact: true }))
+  await take('evidence-source-mismatch', page.getByText(/^Files could not be loaded\.(?:\s*Retry)?$/))
   await page.keyboard.press('Escape'); fixture.mismatchEvidenceSource(false)
   // Independent original-source ACL withdrawal between directory and preview excludes the candidate.
   await chooseTicket(); fixture.denyEvidenceSource(true); await row(0).click()
@@ -120,8 +130,10 @@ export const ticketEvidenceJourney = async ({ page, fixture, adminUrl, take, pri
     { exact: true }).waitFor()
   assert.equal(await viewer.count(), 0)
   await page.evaluate(() => window.dispatchEvent(new Event('focus')))
-  await page.getByText('Files could not be loaded.', { exact: true }).waitFor()
-  assert.equal(await page.getByRole('button', { name: 'Open source', exact: true }).count(), 0)
+  // Renewal can retire the entire covered picker. In either state, the withdrawn file and source must be gone.
+  await row(0).waitFor({ state: 'detached' })
+  await page.getByRole('button', { name: 'Open source', exact: true }).waitFor({ state: 'detached' })
+  assert.equal(await viewer.count(), 0)
   await page.keyboard.press('Escape'); fixture.denyEvidenceSource(false)
   assert.equal(fixture.rows.get(fixtureDraftId).content.evidence.length, 0)
   assert.ok(fixture.evidenceByteReads.every(read => read.id && read.requestId && read.id !== evidenceTicketId))

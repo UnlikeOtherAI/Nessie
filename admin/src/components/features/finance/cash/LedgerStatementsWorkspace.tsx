@@ -109,7 +109,7 @@ function LedgerStatementDownloads({ report, canUse }: { report: FinanceLedgerSta
 function LedgerStatementView({ selection }: { selection: FinanceLedgerStatementQuery }) {
   const { t, i18n } = useTranslation('finance')
   const open = useOpenRoute()
-  const [statement, setStatement, , updateSearch] = useTabParam('statement', ledgerStatements, 'trial_balance')
+  const [statement, , , updateSearch] = useTabParam('statement', ledgerStatements, 'trial_balance')
   const query = useLedgerStatement(selection)
   const report = query.data?.statement
   if (query.isError) return <LedgerReadError retry={query.refetch} />
@@ -150,9 +150,6 @@ function LedgerStatementView({ selection }: { selection: FinanceLedgerStatementQ
         from: report.from, until: report.until, throughSequence: report.throughSequence,
       }).toString())
     }}>{t('ledgerStatements.sources')}</button>
-    <TabBar ariaLabel={t('ledgerStatements.title')} value={statement} onChange={setStatement}
-      items={ledgerStatements.filter(kind => kind !== 'earnings' || statement === kind)
-        .map(value => ({ value, label: ledgerStatementLabel(value, t) }))} />
     <FinanceDataTable model={model} canOpen={canOpen} onOpen={openAccount} />
     {selection.throughSequence === undefined && <button type="button" className={secondary + ' justify-self-start'}
       onClick={() => { if (query.canUse()) updateSearch(pin) }}>{t('ledgerStatements.pin')}</button>}
@@ -164,15 +161,8 @@ function LedgerStatementView({ selection }: { selection: FinanceLedgerStatementQ
 export function LedgerStatementsWorkspace({ through }: { through: string }) {
   const { t } = useTranslation('finance')
   const open = useOpenRoute()
-  const admission = useFinancePageAdmission()
   const [params, setParams] = useSearchParams()
-  const { key, dates, statement, activity } = ledgerStatementSelection(params, through)
-  const apply = (draft: LedgerPeriodDates) => {
-    const next = applyLedgerPeriod(params, draft)
-    if (!next) return false
-    setParams(next, { replace: true })
-    return true
-  }
+  const { statement, activity } = ledgerStatementSelection(params, through)
   const changePage = (page: number) => {
     const next = new URLSearchParams(params)
     next.set('activityPage', String(page))
@@ -183,8 +173,28 @@ export function LedgerStatementsWorkspace({ through }: { through: string }) {
     back={back} changePage={changePage} />
   return <>
     <p>{t('ledgerStatements.coverage')}</p>
-    <LedgerPeriodForm key={admission.identity} periodKey={key} selection={dates} onApply={apply} />
     {statement ? <LedgerStatementView selection={statement} />
       : <p role="alert">{t('cashReports.invalidPeriod')}</p>}
+  </>
+}
+
+export function LedgerReportFilters({ through }: { through: string }) {
+  const { t } = useTranslation('finance')
+  const [statement, setStatement] = useTabParam('statement', ledgerStatements, 'trial_balance')
+  const admission = useFinancePageAdmission()
+  const [params, setParams] = useSearchParams()
+  const { key, dates, activity } = ledgerStatementSelection(params, through)
+  const apply = (draft: LedgerPeriodDates) => {
+    const next = applyLedgerPeriod(params, draft)
+    if (!next) return false
+    setParams(next, { replace: true })
+    return true
+  }
+  if (activity) return null
+  return <>
+    <LedgerPeriodForm key={admission.identity} periodKey={key} selection={dates} onApply={apply} />
+    <TabBar role="radiogroup" ariaLabel={t('ledgerStatements.title')} value={statement} onChange={setStatement}
+      items={ledgerStatements.filter(kind => kind !== 'earnings' || statement === kind)
+        .map(value => ({ value, label: ledgerStatementLabel(value, t) }))} />
   </>
 }

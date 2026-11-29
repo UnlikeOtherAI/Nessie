@@ -9,7 +9,7 @@ import { readSettlementInventory, readSettlementInventoryLocation,
 import type { SettlementContext, SettlementFilter } from '../../../../facades/finance-native-settlements/contracts'
 import { useSettlementJournal } from '../../../../facades/finance-native-settlements/useSettlementJournal'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
-import { ScreenHeader } from '../../../shared/ScreenHeader'
+import { FinanceClientFilterHeader } from '../FinanceClientFilterHeader'
 import { PageBody, PageFooter } from '../../../shared/PageBody'
 import { FinanceDataTable } from '../FinanceDataTable'
 import { settlementInventoryPresentation, settlementPageSize } from '../../../../facades/finance-native-settlements/presentation'
@@ -26,12 +26,23 @@ export const FinanceNativeSettlementInventory = ({ filter = null }: { filter?: S
   const { t } = useTranslation('financeNativeSettlements')
   const binding = useSettlementBinding(); const context = useSettlementContext()
   const admission = useFinancePageAdmission(); const open = useOpenRoute()
+  const [, setParams] = useSearchParams()
   const validFilter = !filter || (filter.client.organizationId === admission.organizationId
     && filter.client.teamId === admission.teamId && filter.basis === 'economic_debtor')
   const state = !binding ? 'unavailable' : !admission.enabled ? 'authority' : !validFilter ? 'invalid'
     : context.isError ? 'unavailable' : !context.data ? 'pending' : null
   return <div className="flex h-full min-h-0 min-w-0 flex-col" data-native-settlement-inventory>
-    <ScreenHeader title={t('title')} leading={<Icon name="fileText" size="lg" />} wrapTitle
+    <FinanceClientFilterHeader available={admission.enabled && validFilter && Boolean(binding)} context={filter && !state ? <p>{t('filtered')}</p> : null}
+      applied={Boolean(filter)} onChoose={client => setParams(current => {
+        const next = writeSettlementInventoryLocation(current, [])
+        next.set('client', JSON.stringify(client))
+        return next
+      })} onClear={() => setParams(current => {
+        const next = writeSettlementInventoryLocation(current, [])
+        next.delete('client')
+        return next
+      })}
+      title={t('title')} leading={<Icon name="fileText" size="lg" />} wrapTitle
       onBack={() => { void open('/finance') }} />
     {state ? <PageBody><SettlementState state={state} retry={binding ? context.refetch : undefined} /></PageBody>
       : <Inventory key={admission.identity + context.data!.ledgerId + JSON.stringify(filter)}
@@ -76,7 +87,6 @@ const Inventory = ({ context, filter, canUse }: { context: SettlementContext; fi
     <PageBody className="[overflow-wrap:anywhere]">
       <p>{model.intro}</p>
       {context.effects === 'unavailable' ? <SettlementState state="effectsUnavailable" /> : null}
-      {model.filterNotice ? <p>{model.filterNotice}</p> : null}
       <div className="flex flex-wrap gap-3">
         {model.record ? <button type="button" className="admin-button admin-button-primary min-h-11"
           disabled={model.record.disabled} onClick={() => setRecording(value => !value)}>

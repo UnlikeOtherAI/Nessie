@@ -3,6 +3,7 @@
     "title": "Csapatpénzügyek kezelése",
     "text": [
       "Válassza ki a csapatot, majd nyissa meg a főnavigáció <strong>Pénzügyek</strong> menüpontját. Minden csapatnak saját nyilvántartásai vannak. A csapaton belüli hozzáférése határozza meg, mit láthat és módosíthat.",
+      "A kereséshez vagy a találatok szűkítéséhez nyissa meg a lista címe melletti szűrőket. Az ikonon látható szám az aktív szűrők számát jelzi.",
       "A <strong>Példaadatokkal rendelkező bemutató</strong> egy 547 képernyős körút fiktív adatokkal. A csapat pénztárkönyvében azt a pénzmozgást rögzíti, amely már megtörtént. Még az átutalási tétel is csak a mozgást rögzíti a saját könyveiben.",
       "Ha egy csatlakoztatott program módosítást kér a Xero könyvelés tulajdonjogában, nyissa meg az <strong>Alkalmazások</strong> › <strong>Xero</strong> › <strong>Áttekintés</strong> lapot. Válassza ki a csapat kapcsolatát, ellenőrizze a Xero-szervezetet, majd erősítse meg vagy utasítsa el a kérelmet. A Nessie pénzügyi része Xero nélkül is működik."
     ],

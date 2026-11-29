@@ -9,7 +9,7 @@ import { pagedListParamNames, trailForwardParams, trailBackwardParams, firstPage
 import { useApiClient } from '../../../../providers/ApiClientProvider'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { Icon } from '../../../primitives/icons'
-import { ScreenHeader } from '../../../shared/ScreenHeader'
+import { FinanceFilterHeader } from '../FinanceFilterHeader'
 import { PageBody, PageFooter } from '../../../shared/PageBody'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { FinanceDataTable } from '../FinanceDataTable'
@@ -34,6 +34,7 @@ export function FinanceNativePreparationInventory({ ledgerId, kind, origin }: {
       && trail.length === page - 1 && trail.every(validCursor))
   const query = useFinancePageRead(['native-preparations', ledgerId, kind, origin, cursor], () =>
     listPreparations(api, ledgerId, kind, origin, cursor, size), valid)
+  const { t: finance } = useTranslation('finance')
   const title = t('preparation.inventory')
   const data = query.data
   const table: FinanceTableModel = { title, emptyLabel: t('preparation.empty'),
@@ -43,7 +44,14 @@ export function FinanceNativePreparationInventory({ ledgerId, kind, origin }: {
       cells: [item.number, t('preparation.states.' + item.state)],
       openLabel: t('preparation.detailTitle', { number: item.number }) })) ?? [] }
   return <div className="flex h-full min-h-0 min-w-0 flex-col">
-    <ScreenHeader title={title} leading={<Icon name="fileText" size="lg" />} onBack={() => {
+    <FinanceFilterHeader count={Number(Boolean(origin))} filters={origin && <p>{'draftId' in origin
+      ? finance('drafts.title') : finance('menu.invoices')}: {'draftId' in origin ? origin.draftId : origin.originalInvoiceId}</p>}
+      onClear={() => setParams(current => {
+        const next = firstPageParams(current, names)
+        next.delete('draftId')
+        next.delete('originalInvoiceId')
+        return next
+      })} title={title} leading={<Icon name="fileText" size="lg" />} onBack={() => {
       const target = origin && 'draftId' in origin ? '/finance/live/drafts/' + encodeURIComponent(origin.draftId)
         : origin && 'originalInvoiceId' in origin ? nativeDocumentPath('invoice', origin.originalInvoiceId)
           : nativeDocumentPath(kind)

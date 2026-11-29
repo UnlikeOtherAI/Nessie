@@ -19,12 +19,13 @@ export type CrmRecordPickerControlProps = {
   objectLabel?: string
   searchLabel?: string
   empty?: ReactNode
+  layout?: (fields: ReactNode, results: ReactNode) => ReactNode
   navigable?: boolean
 }
 
 /** The one selector control; adapters own source reads, scope, pagination and exact selection. */
 export const CrmRecordPickerControl = ({ disabled, objectId, objects, onObjectChange,
-  search, onSearchChange, rows, status, pagination, objectLabel, searchLabel, empty, navigable
+  search, onSearchChange, rows, status, pagination, objectLabel, searchLabel, empty, navigable, layout
 }: CrmRecordPickerControlProps) => {
   const { t } = useTranslation('commsCrm')
   const objectControl = <Select aria-label={objectLabel ?? t('profiles.object')} disabled={disabled}
@@ -34,11 +35,12 @@ export const CrmRecordPickerControl = ({ disabled, objectId, objects, onObjectCh
   </Select>
   const searchControl = <Input aria-label={searchLabel ?? t('profiles.searchRecords')} disabled={disabled} type="search" value={search}
     onChange={event => onSearchChange(event.target.value)} placeholder={searchLabel ?? t('profiles.searchRecords')} />
-  return <div className="grid min-w-0 gap-3">
+  const fields = <>
     {objects.length > 1 || objectLabel ? objectLabel ? <FormField className="min-w-0" label={objectLabel}>
       {objectControl}</FormField> : objectControl : null}
-    {objectId ? <>
-      {searchLabel ? <FormField className="min-w-0" label={searchLabel}>{searchControl}</FormField> : searchControl}
+    {objectId && (searchLabel ? <FormField className="min-w-0" label={searchLabel}>{searchControl}</FormField> : searchControl)}
+  </>
+  const results = objectId ? <>
       <div aria-live="polite" aria-atomic="false">
         {status ?? (rows.length ? <RowList label={t('profiles.chooseRecord')}>
           {rows.map(row => <Row key={row.id} title={row.title} wrapTitle disabled={disabled}
@@ -50,6 +52,6 @@ export const CrmRecordPickerControl = ({ disabled, objectId, objects, onObjectCh
         </RowList> : <EmptyState>{empty ?? t('profiles.noRecords')}</EmptyState>)}
       </div>
       {!status ? pagination : null}
-    </> : null}
-  </div>
+  </> : null
+  return layout ? layout(fields, results) : <div className="grid min-w-0 gap-3">{fields}{results}</div>
 }

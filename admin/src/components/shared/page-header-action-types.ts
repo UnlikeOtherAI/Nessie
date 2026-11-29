@@ -57,6 +57,8 @@ type PageHeaderActionBase = {
   trailing?: boolean
   /** Web-only anchor for a pinned button; never serialized into the native bar. */
   buttonRef?: RefObject<HTMLButtonElement | null>
+  dialogPopup?: { id: string; open: boolean }
+  badge?: number
   compact?: boolean
   disabled?: boolean
   /** Keeps a stateful label from changing the action row's measured width. */

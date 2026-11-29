@@ -44,7 +44,8 @@ export function bankFixture() {
     if (req === 'GET' && url.pathname === '/api/mandatory-actions') return json([])
     if (!url.pathname.startsWith(base)) return fixture.respond(route, request)
     seen.push([req, url.pathname, Object.fromEntries(url.searchParams)])
-    if (req === 'GET' && (url.pathname === base + '/statement-import-proposals'
+    if (req === 'GET' && (url.pathname === base + '/effect-proposals' || url.pathname === base + '/statement-import-proposals'
+      || url.pathname === base + '/bank-lines/' + ids.line + '/proposals'
       || url.pathname === base + '/statements/' + ids.statement + '/proposals')) return json([])
     if (req === 'GET' && url.pathname === base + '/reports/overview')
       return json({ ...sameBook, through: date, balances: [{ currency: account.currency, amount: account.amount }] })

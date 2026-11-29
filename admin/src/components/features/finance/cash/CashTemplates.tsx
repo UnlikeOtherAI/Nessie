@@ -1,3 +1,4 @@
+import { FinanceFilterHeader } from '../FinanceFilterHeader'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -7,7 +8,6 @@ import { cashErrorKey, useCashPage } from '../../../../facades/finance-cash/api'
 import { cashAreaLabel, cashPagePath, cashRecordPath, cashWorkspaceModel } from '../../../../facades/finance-cash/presentation'
 import { cashTemplateDetail } from '../../../../facades/finance-cash/template-presentation'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
-import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { PageBody, PageFooter } from '../../../shared/PageBody'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { Input } from '../../../shared/FormControls'
@@ -38,7 +38,14 @@ export function CashTemplates({ recordId }: { recordId?: string }) {
   const options = detail?.actions ?? model?.actions ?? []
   const pageCount = Math.ceil((data?.total ?? 0) / FINANCE_CASH_PAGE_SIZE)
   const close = () => setEditor(null)
-  const update = (next: Record<string, string>) => setParams(next, { replace: true })
+  const update = (criteria: { search?: string; page?: string }) => setParams(current => {
+    const next = new URLSearchParams(current)
+    for (const key of ['search', 'page'] as const) {
+      if (criteria[key]) next.set(key, criteria[key])
+      else next.delete(key)
+    }
+    return next
+  }, { replace: true })
   // The server has confirmed the change; the next page authorises its own read.
   const save = (id: string) => {
     close()
@@ -48,7 +55,11 @@ export function CashTemplates({ recordId }: { recordId?: string }) {
     if (editor?.action === 'archiveTemplate') void open(cashPagePath('templates'))
   }
   return <div className="flex h-full min-h-0 min-w-0 flex-col" data-nessie-private data-finance-live="cash-templates">
-    <ScreenHeader title={title} leading={<Icon name="credits" size="lg" />}
+    <FinanceFilterHeader count={Number(Boolean(search))} onClear={() => update({})}
+      filters={!recordId && !editor ? <Input type="search" aria-label={t('cash.search')} placeholder={t('cash.search')}
+        maxLength={160} value={search}
+        onChange={event => update(event.target.value ? { search: event.target.value } : {})} /> : null}
+      title={title} leading={<Icon name="credits" size="lg" />}
       flowOwnsBack={Boolean(editor)} wrapTitle onBack={() => {
         if (editor) close()
         else void open(recordId ? cashPagePath('templates') : cashPagePath('transactions'))
@@ -73,13 +84,8 @@ export function CashTemplates({ recordId }: { recordId?: string }) {
         </div> : !data ? <p role="status">{t('cash.loading')}</p>
           : editor ? (allowed() ? null : <p role="alert">{t('cash.denied')}</p>)
             : detail ? <><CashFacts model={detail.facts} />{detail.status ? <p role="status">{detail.status}</p> : null}</>
-              : model ? <>
-                <Input type="search" aria-label={t('cash.search')} placeholder={t('cash.search')}
-                  maxLength={160} value={search}
-                  onChange={event => update(event.target.value ? { search: event.target.value } : {})} />
-                <FinanceDataTable model={{ ...model.table, emptyLabel: t(search ? 'cash.empty' : 'cash.template.empty') }}
-                  onOpen={id => { if (query.canUse()) void open(cashRecordPath('templates', id)) }} />
-              </> : null}
+              : model ? <FinanceDataTable model={{ ...model.table, emptyLabel: t(search ? 'cash.empty' : 'cash.template.empty') }}
+                  onOpen={id => { if (query.canUse()) void open(cashRecordPath('templates', id)) }} /> : null}
     </PageBody>
     {!editor && !recordId && pageCount > 1 ? <PageFooter><PaginationFooter page={page - 1}
       pageSize={FINANCE_CASH_PAGE_SIZE} pageCount={pageCount} label="" showPageSize={false}

@@ -91,6 +91,8 @@ export const createFinanceDraftFixture = () => {
         if (sourceDenied) return refuse(route, 404, 'TASK_NOT_FOUND')
         return answer(route, { attachments: sourceFiles })
       }
+      if (path === '/api/tasks/' + evidenceTicketId + '/work' && method === 'GET')
+        return answer(route, { records: [], lastSkip: null, history: [], viewerCanEditBoard: false })
       if (path === '/api/tasks/' + evidenceTicketId + '/comments' && method === 'GET')
         return answer(route, { comments: [], total: 0, nextCursor: null })
       if ((path === '/api/knowledge-base/tasks/' + evidenceTicketId + '/pages'

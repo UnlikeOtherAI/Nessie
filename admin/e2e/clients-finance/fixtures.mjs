@@ -82,6 +82,7 @@ export const createClientsFinanceFixture = () => {
     release: () => { delayed = null; release() },
     async respond(route, request) {
       const url = new URL(request.url()), pathname = url.pathname
+      if (pathname === '/api/mandatory-actions' && request.method() === 'GET') return json(route, [])
       if (pathname === '/api/auth/refresh') {
         if (!currentMe) throw new Error('Session must be read before renewal')
         currentMe = applyViewer(structuredClone(currentMe))

@@ -3,6 +3,7 @@
     "title": "Arbejd med teamets økonomi",
     "text": [
       "Vælg dit team, og åbn <strong>Økonomi</strong> i hovednavigationen. Hvert team har sine egne poster. Din adgang i teamet afgør, hvad du kan se og ændre.",
+      "Åbn filtrene ved listens titel for at søge eller indsnævre resultaterne. Tallet på ikonet viser antallet af aktive filtre.",
       "<strong>Demo med eksempelposter</strong> er en rundvisning på 547 skærmbilleder med fiktive data. I teamets kassebog registrerer du penge, der allerede er flyttet. Selv en overførselspostering registrerer blot bevægelsen i dine bøger.",
       "Hvis et tilsluttet program anmoder om at ændre ejerskabet af regnskabet i Xero, skal du åbne <strong>Apps</strong> › <strong>Xero</strong> › <strong>Oversigt</strong>. Vælg teamets forbindelse, kontrollér organisationen i Xero, og bekræft eller afvis anmodningen. Økonomi i Nessie fungerer også uden Xero."
     ],

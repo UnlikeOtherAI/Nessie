@@ -3,6 +3,7 @@
     "title": "Meeskonna rahanduse haldamine",
     "text": [
       "Valige oma meeskond ja avage peamenüüs <strong>Rahandus</strong>. Igal meeskonnal on oma kirjed. Teie juurdepääs selles meeskonnas määrab, mida saate näha ja muuta.",
+      "Otsimiseks või tulemuste piiramiseks avage loendi pealkirja kõrval filtrid. Ikoonil olev arv näitab aktiivsete filtrite arvu.",
       "<strong>Demo näidiskirjetega</strong> on 547 ekraani pikkune tutvustus väljamõeldud andmetega. Meeskonna kassaraamatus kandke raha, mis on juba liikunud. Isegi ülekande kanne kajastab liikumist ainult teie raamatutes.",
       "Kui ühendatud programm taotleb Xero raamatupidamise kuuluvuse muutmist, ava <strong>Rakendused</strong> › <strong>Xero</strong> › <strong>Ülevaade</strong>. Vali tiimi ühendus, kontrolli Xero organisatsiooni ning kinnita taotlus või lükka see tagasi. Nessie finantsid töötavad ka ilma Xerota."
     ],
