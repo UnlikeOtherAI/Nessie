@@ -35,7 +35,7 @@
   "financeCategories": {
     "title": "Kategorizacija i označavanje transakcija",
     "steps": [
-      "Otvorite <strong>Finansije</strong> › <strong>Postavke</strong> da dodate, preimenujete, arhivirate ili vratite kategoriju ili oznaku. Arhivirane stavke ostaju na postojećim transakcijama i nisu dostupne za nove dodjele. Otvorite kategoriju ili oznaku da vidite odgovarajuće transakcije.",
+      "Otvorite <strong>Administracija › Finansije</strong> › <strong>Kategorije i oznake</strong> da dodate, preimenujete, arhivirate ili vratite kategoriju ili oznaku. Arhivirane stavke ostaju na postojećim transakcijama i nisu dostupne za nove dodjele. Otvorite kategoriju ili oznaku da vidite odgovarajuće transakcije.",
       "Na stranici <strong>Transakcije</strong> otvorite stavku da dodijelite kategorije i oznake. Da podijelite iznos između kategorija, unesite iznose čiji zbir odgovara originalnom iznosu sa predznakom u valuti transakcije. Stavka čuva historiju ovih izmjena.",
       "Historija kategorija i oznaka prikazuje ID korisnika za svaku novu promjenu."
     ]
@@ -78,6 +78,7 @@
   "financeBank": {
     "title": "Usklađivanje bankovnog izvoda",
     "steps": [
+      "U <strong>Administracija › Finansije › Bankovne veze</strong> dodajte prvu bankovnu vezu. Potražite banku u svim podržanim državama ili odaberite državu da vidite njene banke. Odaberite banku i u finAPI-ju odobrite pristup samo za čitanje. Po povratku ćete u tabeli vidjeti banku i njene račune.",
       "Otvorite <strong>Finansije</strong> › <strong>Bankovno usklađivanje</strong> › <strong>Uvezi izvod</strong>. Odaberite račun, unesite datum završetka izvoda i zaključno stanje banke, te priložite originalni CSV u kodiranju UTF-8. Račun možete otvoriti i kroz <strong>Računi</strong>, a zatim odabrati <strong>Bankovno usklađivanje</strong>. Isti račun ostaje odabran tokom uvoza i kada se vratite.",
       "Koristite kolone <code>reference,date,description,amount</code>, datume u formatu <code>YYYY-MM-DD</code> i iznose s decimalnom tačkom. Za priliv novca koristite pozitivne iznose, a za odliv negativne.",
       "Za period bez bankovnog prometa učitajte CSV datoteku koja sadrži samo navedena zaglavlja kolona. Unesite datum završetka unutar otvorenog perioda za koji taj račun još nema sačuvan izvod. Unesite završno stanje prethodnog izvoda ili početno stanje računa ako je ovo njegov prvi izvod. Odaberite <strong>Pregledaj uvoz</strong>, a zatim <strong>Uvezi izvod</strong>.",
@@ -110,7 +111,9 @@
     ]
   },
   "financeCashReports": {
-    "text": ["Novi izvozi uključuju početno i završno stanje za period. Storno koristi kurs s datuma prvobitnog knjiženja. Presjek potraživanja prati vremensku zonu izvještaja."],
+    "text": [
+      "Novi izvozi uključuju početno i završno stanje za period. Storno koristi kurs s datuma prvobitnog knjiženja. Presjek potraživanja prati vremensku zonu izvještaja."
+    ],
     "title": "Pregledajte izvještaje o gotovini i zamrznite izvoz za računovođu",
     "steps": [
       "U <strong>Finansije</strong> pronađite <strong>Stanja gotovine</strong> i odaberite <strong>Izvještaji</strong>. Postavite <strong>Od</strong> i <strong>Do</strong>, po želji odaberite valutu izvještavanja i odaberite <strong>Primijeni period</strong>.",
@@ -132,15 +135,15 @@
   "financeReporting": {
     "title": "Postavite postavke izvještavanja i kurseve valuta",
     "steps": [
-      "U <strong>Finansije</strong> › <strong>Postavke</strong> postavite valutu izvještavanja, vremensku zonu i početak finansijske godine.",
-      "Da sačuvate kurs konverzije, odaberite <strong>Dodaj kurs</strong> na kartici <strong>Postavke</strong>. Unesite izvornu i ciljnu valutu, datum kursa, kurs i izvor. Koristite <strong>Ispravi kurs</strong> da zamijenite sačuvanu vrijednost. Ranije verzije ostaju u historiji.",
+      "U <strong>Administracija › Finansije</strong> › <strong>Izvještavanje</strong> postavite valutu izvještavanja, vremensku zonu i početak finansijske godine.",
+      "Da sačuvate kurs konverzije, odaberite <strong>Dodaj kurs</strong> na kartici <strong>Izvještavanje</strong>. Unesite izvornu i ciljnu valutu, datum kursa, kurs i izvor. Koristite <strong>Ispravi kurs</strong> da zamijenite sačuvanu vrijednost. Ranije verzije ostaju u historiji.",
       "Koristite <strong>Pregled konverzije</strong> da provjerite par valuta, datum i iznos. Nessie vrši konverziju samo kada sačuvani kurs odgovara tom smjeru i datumu. Originalni iznos i valuta ostaju kako su evidentirani."
     ]
   },
   "financeInvoices": {
     "title": "Priprema i izdavanje fakture ili knjižnog odobrenja",
     "steps": [
-      "U <strong>Finansije</strong> postavite <strong>Izdavalac i numeracija</strong>. Otvorite <strong>Nacrti faktura</strong>, odaberite sačuvanog klijenta tima kojem izdajete fakturu, popunite dokument i sačuvajte ga. Za pripremu knjižnog odobrenja otvorite izdanu fakturu i odaberite <strong>Pregledaj knjižno odobrenje</strong>.",
+      "U <strong>Administracija › Finansije</strong> postavite <strong>Izdavalac i numeracija</strong>. Otvorite <strong>Nacrti faktura</strong>, odaberite sačuvanog klijenta tima kojem izdajete fakturu, popunite dokument i sačuvajte ga. Za pripremu knjižnog odobrenja otvorite izdanu fakturu i odaberite <strong>Pregledaj knjižno odobrenje</strong>.",
       "Otvorite sačuvani nacrt i odaberite <strong>Pregledaj sačuvanu fakturu</strong>. Provjerite činjenice i odaberite <strong>Pripremi numerisani dokument</strong>. Koristite <strong>Otvori numerisanu pripremu</strong> ili je pronađite pod <strong>Pripremljeni dokumenti</strong>, zatim odaberite <strong>Preuzmi fiksni PDF</strong>.",
       "U pripremi odaberite <strong>Poveži originalni dokaz</strong> i izaberite originalni JSON iz timskog tiketa koji možete čitati. Provjerite da zapisuje kada je primaocu poslan tačan PDF ili kada mu je mogao pristupiti. Pregledajte činjenice i odaberite <strong>Evidentiraj ovaj dokaz</strong>.",
       "Za češke dokumente koji zahtijevaju izjave, svaka odgovorna osoba može koristiti <strong>Preuzmi moju izjavu</strong>, zatim priložiti svoj originalni JSON uz timski tiket i evidentirati vlastitu saglasnost. Dvije uloge odražavaju dvije odvojene obaveze: odgovornost za transakciju i odgovornost za računovodstveni unos.",
@@ -405,7 +408,7 @@
   "financeGeneralLedger": {
     "title": "Glavna knjiga",
     "text": [
-      "Otvorite <strong>Finance › General ledger</strong> i odaberite valutu i početni datum. Dodajte račune i unesite početna stanja na taj datum. Prije knjiženja provjerite sačuvane zapise i kurseve, po potrebi stornirajte knjiženja i zatvorite pregledani period.",
+      "Otvorite <strong>Administracija › Finansije › Postavke glavne knjige</strong> i odaberite valutu i početni datum. Ovdje dodajte račune. U <strong>Finance › General ledger</strong> proknjižite početna stanja na taj datum. Prije knjiženja provjerite sačuvane zapise i kurseve, po potrebi stornirajte knjiženja i zatvorite pregledani period.",
       "Pregledajte prijedloge programa u glavnoj knjizi. Provjerite neproknjižene dokumente prije zatvaranja i evidentirajte naknadnu ispravku u otvorenom periodu."
     ]
   }

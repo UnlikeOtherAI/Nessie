@@ -35,7 +35,7 @@
   "financeCategories": {
     "title": "Categoritzar i etiquetar transaccions",
     "steps": [
-      "Obriu <strong>Finances</strong> › <strong>Preferències</strong> per afegir, canviar el nom, arxivar o restaurar una categoria o etiqueta. Els elements arxivats es mantenen a les transaccions existents i no estan disponibles per a noves assignacions. Obriu una categoria o etiqueta per veure les transaccions corresponents.",
+      "Obriu <strong>Administració › Finances</strong> › <strong>Categories i etiquetes</strong> per afegir, canviar el nom, arxivar o restaurar una categoria o etiqueta. Els elements arxivats es mantenen a les transaccions existents i no estan disponibles per a noves assignacions. Obriu una categoria o etiqueta per veure les transaccions corresponents.",
       "A <strong>Transaccions</strong>, obriu una entrada per assignar-li categories i etiquetes. Per repartir-la entre categories, introduïu imports que sumin l’import original amb signe de la transacció, en la moneda de la transacció. L’entrada conserva un historial d’aquests canvis.",
       "L’historial de categories i etiquetes mostra l’ID d’usuari de cada canvi nou."
     ]
@@ -78,6 +78,7 @@
   "financeBank": {
     "title": "Concilia un extracte bancari",
     "steps": [
+      "A <strong>Administració › Finances › Connexions bancàries</strong>, afegiu la primera connexió bancària. Cerqueu el banc entre tots els països disponibles o trieu un país per veure’n els bancs. Seleccioneu el banc i autoritzeu l’accés de només lectura a finAPI. Quan torneu, la taula mostrarà el banc i els comptes.",
       "Obriu <strong>Finances</strong> › <strong>Conciliació bancària</strong> › <strong>Importa l’extracte</strong>. Trieu el compte, introduïu la data de final de l’extracte i el saldo de tancament del banc, i adjunteu el CSV original en UTF-8. També pots obrir el compte des de <strong>Comptes</strong> i triar <strong>Conciliació bancària</strong>. El mateix compte continua seleccionat durant la importació i quan tornes enrere.",
       "Utilitzeu les columnes <code>reference,date,description,amount</code>, les dates en format <code>YYYY-MM-DD</code> i els imports amb el punt com a separador decimal. Feu servir imports positius per als ingressos i imports negatius per a les despeses.",
       "Per registrar un període sense activitat bancària, pugeu un fitxer CSV que només contingui les capçaleres indicades. Introduïu una data de tancament del període obert per a la qual el compte encara no tingui cap extracte desat. Introduïu el saldo final de l’extracte anterior o el saldo inicial del compte si és el primer extracte. Trieu <strong>Revisa la importació</strong> i després <strong>Importa l’extracte</strong>.",
@@ -110,7 +111,9 @@
     ]
   },
   "financeCashReports": {
-    "text": ["Les exportacions noves inclouen els saldos inicial i final del període. Els assentaments de reversió utilitzen el tipus de canvi de la data de l’assentament original. El tall dels comptes a cobrar segueix la zona horària de l’informe."],
+    "text": [
+      "Les exportacions noves inclouen els saldos inicial i final del període. Els assentaments de reversió utilitzen el tipus de canvi de la data de l’assentament original. El tall dels comptes a cobrar segueix la zona horària de l’informe."
+    ],
     "title": "Revisar els informes de caixa i congelar una exportació per al comptable",
     "steps": [
       "A <strong>Finances</strong>, cerqueu <strong>Saldos de caixa</strong> i trieu <strong>Informes</strong>. Definiu <strong>Des de</strong> i <strong>Fins a</strong>, opcionalment trieu una moneda d’informe i seleccioneu <strong>Aplicar període</strong>.",
@@ -132,15 +135,15 @@
   "financeReporting": {
     "title": "Definir preferències d’informes i tipus de canvi",
     "steps": [
-      "A <strong>Finances</strong> › <strong>Preferències</strong>, definiu una moneda d’informe, la zona horària i l’inici de l’any financer.",
-      "Per desar un tipus de canvi, trieu <strong>Afegir tipus de canvi</strong> a <strong>Preferències</strong>. Introduïu les monedes d’origen i de destinació, la data del tipus, el tipus i la font. Utilitzeu <strong>Corregir tipus</strong> per substituir un valor desat. Les versions anteriors es mantenen a l’historial.",
+      "A <strong>Administració › Finances</strong> › <strong>Informes</strong>, definiu una moneda d’informe, la zona horària i l’inici de l’any financer.",
+      "Per desar un tipus de canvi, trieu <strong>Afegir tipus de canvi</strong> a <strong>Informes</strong>. Introduïu les monedes d’origen i de destinació, la data del tipus, el tipus i la font. Utilitzeu <strong>Corregir tipus</strong> per substituir un valor desat. Les versions anteriors es mantenen a l’historial.",
       "Utilitzeu <strong>Previsualitzar conversió</strong> per comprovar un parell de monedes, una data i un import. Nessie només converteix quan hi ha un tipus desat que coincideix amb aquesta direcció i data. L’import original i la moneda es mantenen tal com es van registrar."
     ]
   },
   "financeInvoices": {
     "title": "Prepara i emet una factura o una nota de crèdit",
     "steps": [
-      "Configureu <strong>Emissor i numeració</strong> a <strong>Finances</strong>. Obriu <strong>Esborranys de factures</strong>, trieu un client de l’equip desat per facturar-li, ompliu el document i deseu-lo. Per preparar una nota de crèdit, obriu la factura emesa i trieu <strong>Revisa la nota de crèdit</strong>.",
+      "Configureu <strong>Emissor i numeració</strong> a <strong>Administració › Finances</strong>. Obriu <strong>Esborranys de factures</strong>, trieu un client de l’equip desat per facturar-li, ompliu el document i deseu-lo. Per preparar una nota de crèdit, obriu la factura emesa i trieu <strong>Revisa la nota de crèdit</strong>.",
       "Obriu l’esborrany desat i trieu <strong>Revisa la factura desada</strong>. Comproveu les dades i trieu <strong>Prepara el document numerat</strong>. Utilitzeu <strong>Obre la preparació numerada</strong> o cerqueu-la a <strong>Documents preparats</strong>, i després trieu <strong>Descarrega el PDF definitiu</strong>.",
       "A la preparació, trieu <strong>Enllaça la prova original</strong> i seleccioneu el JSON original d’un ticket de l’equip que pugueu llegir. Comproveu que registra quan es va enviar al destinatari el PDF exacte o quan hi va poder accedir. Reviseu les dades i trieu <strong>Registra aquesta prova</strong>.",
       "Per als documents txecs que requereixen declaracions, cada persona responsable pot utilitzar <strong>Descarrega la meva declaració</strong> i, després, adjuntar el seu JSON original a un ticket de l’equip i registrar la seva pròpia acceptació. Els dos rols cobreixen responsabilitats diferents: la transacció i l’assentament comptable.",
@@ -405,7 +408,7 @@
   "financeGeneralLedger": {
     "title": "Llibre major",
     "text": [
-      "Obre <strong>Finance › General ledger</strong> i tria la moneda i la data inicial. Afegeix els comptes i registra els saldos d’obertura en aquella data. Revisa els registres i els tipus de canvi abans de comptabilitzar, reverteix els assentaments quan calgui i tanca el període revisat.",
+      "Obre <strong>Administració › Finances › Configuració del llibre major</strong> i tria la moneda i la data inicial. Afegeix els comptes aquí. A <strong>Finance › General ledger</strong>, registra els saldos d’obertura amb aquella data. Revisa els registres i els tipus de canvi abans de comptabilitzar, reverteix els assentaments quan calgui i tanca el període revisat.",
       "Revisa les propostes dels programes al llibre major. Comprova els documents pendents abans del tancament i registra els ajustos tardans en un període obert."
     ]
   }

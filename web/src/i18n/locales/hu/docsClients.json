@@ -35,7 +35,7 @@
   "financeCategories": {
     "title": "Tranzakciók kategorizálása és címkézése",
     "steps": [
-      "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Beállítások</strong> menüt kategória vagy címke hozzáadásához, átnevezéséhez, archiválásához vagy visszaállításához. Az archivált elemek a meglévő tranzakciókon maradnak, de új hozzárendelésre nem használhatók. Kategória vagy címke megnyitásával megtekintheti a hozzá tartozó tranzakciókat.",
+      "Nyissa meg a <strong>Adminisztráció › Pénzügyek</strong> › <strong>Kategóriák és címkék</strong> menüt kategória vagy címke hozzáadásához, átnevezéséhez, archiválásához vagy visszaállításához. Az archivált elemek a meglévő tranzakciókon maradnak, de új hozzárendelésre nem használhatók. Kategória vagy címke megnyitásával megtekintheti a hozzá tartozó tranzakciókat.",
       "A <strong>Tranzakciók</strong> menüben nyisson meg egy tételt kategóriák és címkék hozzárendeléséhez. Ha több kategória között szeretné felosztani, adjon meg olyan összegeket, amelyek a tranzakció pénznemében összesen kiadják az eredeti előjeles összeget. A tétel megőrzi ezeknek a módosításoknak az előzményeit.",
       "A kategória- és címkeelőzmények minden új módosításnál megjelenítik a felhasználói azonosítót."
     ]
@@ -78,6 +78,7 @@
   "financeBank": {
     "title": "Banki kivonat egyeztetése",
     "steps": [
+      "A(z) <strong>Adminisztráció › Pénzügyek › Bankkapcsolatok</strong> alatt adja hozzá az első bankkapcsolatát. Keressen bankot az összes támogatott országban, vagy válasszon országot a bankok listájához. Válassza ki a bankot, és engedélyezze a csak olvasási hozzáférést a finAPI-ban. Visszatéréskor a táblázatban láthatja a bankot és a számláit.",
       "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Banki egyeztetés</strong> › <strong>Kivonat importálása</strong> menüpontot. Válassza ki a számlát, adja meg a kivonat záródátumát és a bank záró egyenlegét, majd csatolja az eredeti UTF-8 kódolású CSV fájlt. A számlát a(z) <strong>Számlák</strong> szakaszból is megnyithatja, majd választhatja a(z) <strong>Banki egyeztetés</strong> lehetőséget. Importáláskor és visszalépéskor is ugyanaz a számla marad kiválasztva.",
       "A következő oszlopokat használja: <code>reference,date,description,amount</code>. A dátumok formátuma <code>YYYY-MM-DD</code> legyen, az összegekben pedig tizedespontot használjon. A pozitív összeg bejövő, a negatív összeg kimenő pénzt jelöl.",
       "Ha egy időszakban nem volt számlaforgalom, olyan CSV-fájlt töltsön fel, amely csak a fenti oszlopfejléceket tartalmazza. Adjon meg a nyitott időszakba eső zárónapot, amelyre még nincs mentett kivonat ennél a számlánál. Adja meg az előző kivonat záróegyenlegét, az első kivonatnál pedig a számla nyitóegyenlegét. Válassza az <strong>Importálás áttekintése</strong>, majd a(z) <strong>Kivonat importálása</strong> lehetőséget.",
@@ -110,7 +111,9 @@
     ]
   },
   "financeCashReports": {
-    "text": ["Az új exportok tartalmazzák az időszak nyitó és záró pénzegyenlegét. A sztornótételek az eredeti tétel dátumához tartozó árfolyamot használják. A követelések időbeli határát a jelentés időzónája adja meg."],
+    "text": [
+      "Az új exportok tartalmazzák az időszak nyitó és záró pénzegyenlegét. A sztornótételek az eredeti tétel dátumához tartozó árfolyamot használják. A követelések időbeli határát a jelentés időzónája adja meg."
+    ],
     "title": "Pénzforgalmi jelentések áttekintése és könyvelői export zárolása",
     "steps": [
       "A <strong>Pénzügyek</strong> menüben keresse meg a <strong>Pénzeszköz-egyenlegek</strong> részt, és válassza a <strong>Jelentések</strong> lehetőséget. Állítsa be a <strong>Kezdete</strong> és a <strong>Vége</strong> dátumot, szükség esetén válasszon jelentési pénznemet, majd válassza az <strong>Időszak alkalmazása</strong> lehetőséget.",
@@ -132,15 +135,15 @@
   "financeReporting": {
     "title": "Jelentési beállítások és árfolyamok megadása",
     "steps": [
-      "A <strong>Pénzügyek</strong> › <strong>Beállítások</strong> menüpontban adjon meg egy jelentési pénznemet, időzónát és a pénzügyi év kezdetét.",
-      "Árfolyam mentéséhez a <strong>Beállítások</strong> menüben válassza az <strong>Árfolyam hozzáadása</strong> gombot. Adja meg a forrás- és célpénznemet, az árfolyam dátumát, az árfolyamot és a forrást. A mentett érték cseréjéhez használja az <strong>Árfolyam javítása</strong> gombot. A korábbi verziók az előzményekben maradnak.",
+      "A <strong>Adminisztráció › Pénzügyek</strong> › <strong>Jelentések</strong> menüpontban adjon meg egy jelentési pénznemet, időzónát és a pénzügyi év kezdetét.",
+      "Árfolyam mentéséhez a <strong>Jelentések</strong> menüben válassza az <strong>Árfolyam hozzáadása</strong> gombot. Adja meg a forrás- és célpénznemet, az árfolyam dátumát, az árfolyamot és a forrást. A mentett érték cseréjéhez használja az <strong>Árfolyam javítása</strong> gombot. A korábbi verziók az előzményekben maradnak.",
       "Az <strong>Átváltás előnézete</strong> gombbal ellenőrizheti a pénznempárt, a dátumot és az összeget. A Nessie csak akkor váltja át az összeget, ha egy mentett árfolyam megfelel ennek az iránynak és dátumnak. Az eredeti összeg és pénznem a rögzített értéken marad."
     ]
   },
   "financeInvoices": {
     "title": "Számla vagy helyesbítő számla előkészítése és kibocsátása",
     "steps": [
-      "Állítsa be a <strong>Kibocsátó és számozás</strong> beállításait a <strong>Pénzügyek</strong> menüben. Nyissa meg a <strong>Számlatervezetek</strong> részt, válasszon egy mentett csapatügyfelet a számlázáshoz, töltse ki a dokumentumot, majd mentse. Helyesbítő számla készítéséhez nyissa meg a kibocsátott számlát, és válassza a <strong>Helyesbítő számla áttekintése</strong> lehetőséget.",
+      "Állítsa be a <strong>Kibocsátó és számozás</strong> beállításait a <strong>Adminisztráció › Pénzügyek</strong> menüben. Nyissa meg a <strong>Számlatervezetek</strong> részt, válasszon egy mentett csapatügyfelet a számlázáshoz, töltse ki a dokumentumot, majd mentse. Helyesbítő számla készítéséhez nyissa meg a kibocsátott számlát, és válassza a <strong>Helyesbítő számla áttekintése</strong> lehetőséget.",
       "Nyissa meg a mentett tervezetet, és válassza a <strong>Mentett számla áttekintése</strong> lehetőséget. Ellenőrizze az adatokat, majd válassza a <strong>Sorszámozott dokumentum előkészítése</strong> lehetőséget. Az előkészítést a <strong>Sorszámozott előkészítés megnyitása</strong> lehetőséggel nyitja meg, vagy az <strong>Előkészített dokumentumok</strong> között keresi meg, majd válassza a <strong>Rögzített PDF letöltése</strong> lehetőséget.",
       "Az előkészítésben válassza az <strong>Eredeti bizonyíték csatolása</strong> lehetőséget, és jelöljön ki egy olyan csapatjegyből származó eredeti JSON fájlt, amelyet olvasni tud. Ellenőrizze, hogy a fájl rögzíti, mikor küldték el a címzettnek a pontosan ezt a PDF-et, vagy mikor fért hozzá. Tekintse át az adatokat, majd válassza a <strong>Bizonyíték rögzítése</strong> lehetőséget.",
       "Azoknál a cseh dokumentumoknál, amelyekhez nyilatkozat szükséges, minden felelős személy letöltheti a saját nyilatkozatát a <strong>Nyilatkozatom letöltése</strong> lehetőséggel. Ezután csatolja az eredeti JSON fájlt egy csapatjegyhez, és rögzítse a saját elfogadását. A két szerep két külön felelősséget fed le: az ügylet, illetve a könyvelési tétel felelősségét.",
@@ -405,7 +408,7 @@
   "financeGeneralLedger": {
     "title": "Főkönyv",
     "text": [
-      "Nyissa meg a <strong>Finance › General ledger</strong> oldalt, és válassza ki a pénznemet és a kezdőnapot. Vegye fel a számlákat, és könyvelje a nyitóegyenlegeket erre a napra. Könyvelés előtt ellenőrizze a bizonylatokat és az árfolyamokat, szükség esetén sztornózzon, majd zárja le az ellenőrzött időszakot.",
+      "Nyissa meg a <strong>Adminisztráció › Pénzügyek › Főkönyvi beállítások</strong> oldalt, és válassza ki a pénznemet és a kezdőnapot. Itt adja hozzá a számlákat. A <strong>Finance › General ledger</strong> menüpontban könyvelje a nyitóegyenlegeket erre a dátumra. Könyvelés előtt ellenőrizze a bizonylatokat és az árfolyamokat, szükség esetén sztornózzon, majd zárja le az ellenőrzött időszakot.",
       "A főkönyvben nézze át a programok javaslatait. Zárás előtt ellenőrizze a még nem könyvelt bizonylatokat, és a későbbi korrekciókat nyitott időszakban könyvelje."
     ]
   }

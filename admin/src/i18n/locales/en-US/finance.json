@@ -329,7 +329,10 @@
       "upgradeRequired": "Update Nessie to view this receipt.",
       "unitPriceIncludingTax": "Unit price including VAT",
       "priceBasis": "Price on receipt",
-      "price": { "exclusive": "Before VAT", "inclusive": "Including VAT" },
+      "price": {
+        "exclusive": "Before VAT",
+        "inclusive": "Including VAT"
+      },
       "taxTreatment": "Tax treatment",
       "rate": "Tax rate (%)",
       "total": "Line total {{amount}}",
@@ -1751,5 +1754,48 @@
       "unmapped": "Review the source and its recorded rate before posting.",
       "unavailable": "The ledger is temporarily unavailable. Retry with the same details."
     }
+  },
+  "bankSettings": {
+    "tabs": {
+      "banks": "Bank connections",
+      "reporting": "Reporting",
+      "labels": "Categories and tags",
+      "issuer": "Issuer and numbering",
+      "ledger": "Ledger setup"
+    },
+    "settings": "Finance settings",
+    "intro": "Bank connections give this team read-only access to balances and transactions.",
+    "unavailable": "This provider is unavailable on this installation.",
+    "bank": "Bank",
+    "activity": "Recent transactions (up to 100 in 30 days)",
+    "preparing": "Your bank is preparing the transactions. Refresh later.",
+    "noActivity": "No recent transactions.",
+    "pendingPayment": "Pending",
+    "asOf": "Last refreshed {{date}}",
+    "resume": "Continue at bank",
+    "check": "Check connection",
+    "refresh": "Refresh bank data",
+    "disconnect": "Disconnect",
+    "confirm": "Disconnect this bank to stop access and remove its saved balances and transactions from this team.",
+    "sandbox": "Sandbox",
+    "waiting": "Your bank hasn’t finished the connection yet.",
+    "retry": "Couldn’t complete this action. Check the connection and try again.",
+    "status": {
+      "pending": "Awaiting bank consent",
+      "expired": "Consent link expired",
+      "exchanging": "Checking bank consent",
+      "connected": "Connected",
+      "disconnecting": "Disconnecting"
+    },
+    "instructions": "Choose a country or search for your bank. Select the bank and approve read-only access in finAPI. Your accounts will appear in the table when you return.",
+    "first": "Add your first bank connection",
+    "add": "Add bank connection",
+    "search": "Search countries or banks",
+    "countries": "Countries",
+    "allBanks": "All banks",
+    "testBank": "Test bank",
+    "empty": "No banks connected yet.",
+    "accounts": "Connected accounts",
+    "state": "Status"
   }
 }

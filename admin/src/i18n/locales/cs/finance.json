@@ -329,7 +329,10 @@
       "upgradeRequired": "Chcete-li zobrazit tuto účtenku, aktualizujte Nessie.",
       "unitPriceIncludingTax": "Jednotková cena včetně DPH",
       "priceBasis": "Cena na účtence",
-      "price": { "exclusive": "Bez DPH", "inclusive": "Včetně DPH" },
+      "price": {
+        "exclusive": "Bez DPH",
+        "inclusive": "Včetně DPH"
+      },
       "taxTreatment": "Režim zdanění",
       "rate": "Sazba daně (%)",
       "total": "Součet položek {{amount}}",
@@ -1752,5 +1755,48 @@
       "unmapped": "Před zaúčtováním zkontrolujte doklad a zadaný kurz.",
       "unavailable": "Hlavní kniha je dočasně nedostupná. Zkuste to znovu se stejnými údaji."
     }
+  },
+  "bankSettings": {
+    "tabs": {
+      "banks": "Bankovní připojení",
+      "reporting": "Výkaznictví",
+      "labels": "Kategorie a štítky",
+      "issuer": "Vystavitel a číslování",
+      "ledger": "Nastavení hlavní knihy"
+    },
+    "settings": "Nastavení financí",
+    "intro": "Bankovní připojení umožňují týmu číst zůstatky a transakce.",
+    "unavailable": "Tento poskytovatel není v této instalaci dostupný.",
+    "bank": "Banka",
+    "activity": "Poslední transakce (až 100 za 30 dní)",
+    "preparing": "Banka připravuje transakce. Obnovte údaje později.",
+    "noActivity": "Žádné nedávné transakce.",
+    "pendingPayment": "Čeká na zaúčtování",
+    "asOf": "Poslední aktualizace {{date}}",
+    "resume": "Pokračovat v bance",
+    "check": "Zkontrolovat připojení",
+    "refresh": "Obnovit bankovní údaje",
+    "disconnect": "Odpojit",
+    "confirm": "Odpojením banky ukončíte přístup a odstraníte její uložené zůstatky a transakce z tohoto týmu.",
+    "sandbox": "Testovací prostředí",
+    "waiting": "Banka zatím připojení nedokončila.",
+    "retry": "Akci se nepodařilo dokončit. Zkontrolujte připojení a zkuste to znovu.",
+    "status": {
+      "pending": "Čeká na souhlas v bance",
+      "expired": "Platnost odkazu vypršela",
+      "exchanging": "Ověřuje se souhlas",
+      "connected": "Připojeno",
+      "disconnecting": "Odpojuje se"
+    },
+    "instructions": "Vyberte zemi nebo vyhledejte svou banku. Zvolte banku a ve finAPI schvalte přístup pouze pro čtení. Po návratu se účty zobrazí v tabulce.",
+    "first": "Přidat první bankovní připojení",
+    "add": "Přidat bankovní připojení",
+    "search": "Hledat země nebo banky",
+    "countries": "Země",
+    "allBanks": "Všechny banky",
+    "testBank": "Testovací banka",
+    "empty": "Zatím není připojena žádná banka.",
+    "accounts": "Připojené účty",
+    "state": "Stav"
   }
 }

@@ -1,3 +1,4 @@
+import { financeSettingsPath } from '../../../../navigation/finance-settings-paths'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FinanceCashRecoveryKeySchema, type FinanceCashRecoveryReference } from '@nessie/schemas/finance-cash-recovery'
@@ -21,7 +22,7 @@ function recordPath(target: FinanceCashRecoveryReference['target']) {
     case 'bankLine': return cashRecordPath('reconciliation', id)
     case 'schedule': return cashRecordPath('schedules', id)
     case 'template': return cashRecordPath('templates', id)
-    case 'settings': return cashPagePath('preferences')
+    case 'settings': return financeSettingsPath('reporting')
   }
 }
 

@@ -1,3 +1,4 @@
+import { financeSettingsPath } from '../../../../navigation/finance-settings-paths'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useParams, useSearchParams } from 'react-router-dom'
@@ -15,7 +16,7 @@ import { PageBody } from '../../../shared/PageBody'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { Icon } from '../../../primitives/icons'
 import { TabBar } from '../../../primitives/TabBar'
-import { LedgerAccountForm, LedgerDrafts, LedgerJournalForm, LedgerPeriodForm, LedgerSetupForm,
+import { LedgerDrafts, LedgerJournalForm, LedgerPeriodForm,
   type Workspace } from './LedgerForms'
 import { LedgerProposals } from './LedgerProposals'
 
@@ -50,7 +51,7 @@ function LedgerChart({ workspace, canUse }: ActiveWorkspace) {
   const open = useOpenRoute()
   return <div className="grid gap-4">
     {workspace.canWrite && <button type="button" className={primary + ' justify-self-start'} onClick={() => {
-      if (canUse()) void open(generalLedgerPath + '/accounts/new')
+      if (canUse()) void open(financeSettingsPath('ledger', 'add=account'))
     }}>{t('ledger.addAccount')}</button>}
     <FinanceDataTable layout="auto" model={ledgerChartTable(workspace.accounts, t)} onOpen={id => {
       if (canUse()) void open(generalLedgerPath + '/history?accountId=' + id)
@@ -133,7 +134,7 @@ function LedgerSources({ workspace, canUse, selection, onChange }: ActiveWorkspa
     {pin && <p>{t('ledger.sourceReportPin', { sequence: pin })}</p>}
     {inventory.settings && <button type="button"
       className={secondary + ' justify-self-start'} onClick={() => {
-        if (sources.canUse()) void open('/finance/live/cash/preferences')
+        if (sources.canUse()) void open(financeSettingsPath('reporting'))
       }}>{t('reporting.settings')}</button>}
     <FinanceFieldControl field={ledgerSourceFilter(kind, t)} change={(_, value) => {
       onChange({ kind: GeneralLedgerSourceKindSchema.parse(value), after: null, selected: null })
@@ -204,13 +205,12 @@ export function GeneralLedgerWorkspace() {
   const [reverse, setReverse] = useState(false)
   const data = query.data
   const tab: LedgerTab = tabs.find(value => value === ledgerArea) ?? 'accounts'
-  const add = pathname.endsWith('/accounts/new')
   const newJournal = journalId === 'new'
-  const title = add ? 'addAccount' : newJournal ? 'newJournal' : journalId ? 'viewJournal' : 'title'
+  const title = newJournal ? 'newJournal' : journalId ? 'viewJournal' : 'title'
   const active = data?.book ? { workspace: { ...data, book: data.book }, canUse: query.canUse } : null
   const historySearch = ledgerHistoryParams(new URLSearchParams(search)).toString()
   const back = journalId ? generalLedgerPath + '/history' + (historySearch ? '?' + historySearch : '')
-    : add ? generalLedgerPath : '/finance'
+    : '/finance'
   const denied = <p role="status">{t('ledger.errors.denied')}</p>
   const showJournal = ({ id }: { id: string }) => { void open(journalPath(id)) }
   const openTab = (value: LedgerTab) => {
@@ -227,11 +227,10 @@ export function GeneralLedgerWorkspace() {
         {!data ? <ReadStatus error={query.error} retry={query.refetch} /> : !active ? <>
           <p>{t('ledger.setupHelp')}</p>
           {data.canWrite
-            ? <LedgerSetupForm today={data.today} canUse={query.canUse} onSaved={query.refetch} />
-            : denied}
-        </> : add ? (data.canWrite ? <LedgerAccountForm canUse={query.canUse}
-          onSaved={() => { void open(generalLedgerPath) }} /> : denied)
-          : newJournal ? (data.canWrite ? <LedgerJournalForm book={active.workspace.book} today={data.today}
+            ? <button type="button" className={secondary} onClick={() => {
+              if (query.canUse()) void open(financeSettingsPath('ledger'))
+            }}>{t('bankSettings.settings')}</button> : denied}
+        </> : newJournal ? (data.canWrite ? <LedgerJournalForm book={active.workspace.book} today={data.today}
             accounts={data.accounts} canUse={query.canUse} onSaved={showJournal} /> : denied)
           : journalId ? <LedgerJournal id={journalId} {...active} reverse={reverse}
             showReverse={() => setReverse(true)} /> : <div className="grid gap-4">

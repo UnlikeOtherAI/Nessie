@@ -1,3 +1,4 @@
+import { financeSettingsPath } from '../../../../navigation/finance-settings-paths'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
@@ -102,7 +103,7 @@ function CashReportResults({ period, selection, onFilter }: { period: FinanceRep
         {report.excludedMissingRate > 0 && <div className="grid gap-2">
           <p role="status">{t('cashReports.missingSummary', { count: report.excludedMissingRate })}</p>
           <button type="button" className={secondary + ' justify-self-start'}
-            onClick={() => { if (query.canUse()) void open(cashPagePath('preferences')) }}>
+            onClick={() => { if (query.canUse()) void open(financeSettingsPath('reporting')) }}>
             {cashAreaLabel('preferences', t)}
           </button>
         </div>}

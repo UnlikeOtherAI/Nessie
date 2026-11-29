@@ -1,5 +1,6 @@
 import { Flag, MapPin, MessageSquare, Phone, Smartphone, Ticket } from 'lucide-react'
 import { useState } from 'react'
+import { CountryFlag } from '../../shared/CountryFlag'
 import { useTranslation } from 'react-i18next'
 import type { CountryFeature } from '../../../facades/sms/country-choices'
 
@@ -9,12 +10,6 @@ const labelKeys = {
   calls: 'countryPicker.calls', sms: 'countryPicker.sms', mobile: 'countryPicker.mobile', local: 'countryPicker.local',
   national: 'countryPicker.national', 'toll-free': 'countryPicker.tollFree',
 } as const
-
-export const CountryFlag = ({ country }: { country: string }) => (
-  <span aria-hidden="true" className="sms-country-flag" data-country-flag={country}>
-    {String.fromCodePoint(...Array.from(country, (letter) => 0x1f1e6 + letter.charCodeAt(0) - 65))}
-  </span>
-)
 
 export const NumberCountryOption = ({ id, country, name, selected, active, keyboard, features, detail, onChoose }: {
   id: string; country: string; name: string; selected: boolean; active: boolean; keyboard: boolean

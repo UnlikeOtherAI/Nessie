@@ -10,7 +10,7 @@ export const FINANCE_HELP_PAGES = [
   'credits', 'credit', 'creditPreparations', 'creditPreparation', 'settlements', 'settlement',
   'ledger', 'ledgerProposal', 'ledgerAccount', 'ledgerHistory', 'ledgerSources', 'ledgerClose', 'ledgerNewJournal',
   'ledgerJournal',
-  'ledgerStatements', 'ledgerStatementActivity', 'unknown',
+  'bankConnections', 'ledgerStatements', 'ledgerStatementActivity', 'unknown',
 ] as const
 export type FinanceHelpPageId = typeof FINANCE_HELP_PAGES[number]
 
@@ -73,6 +73,15 @@ const ledgerPage = ([area, record, ...rest]: string[]): FinanceHelpPageId => {
  * ids, names and query values never become part of the help a program can read.
  */
 export const financeHelpPage = (pathname: string, search = ''): FinanceHelpPageId => {
+  if (pathname === '/admin/finance') {
+    switch (new URLSearchParams(search).get('section')) {
+      case 'issuer': return 'issuer'
+      case 'labels':
+      case 'reporting': return 'preferences'
+      case 'ledger': return 'ledgerAccount'
+      default: return 'bankConnections'
+    }
+  }
   const [root, live, section, ...rest] = pathname.split('/').filter(Boolean)
   if (root !== 'finance' || (live !== undefined && live !== 'live')) return 'unknown'
   if (!section) return 'home'

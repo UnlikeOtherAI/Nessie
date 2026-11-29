@@ -35,7 +35,7 @@
   "financeCategories": {
     "title": "Clasificați și etichetați tranzacțiile",
     "steps": [
-      "Deschideți <strong>Finanțe</strong> › <strong>Preferințe</strong> pentru a adăuga, redenumi, arhiva sau restaura o categorie ori o etichetă. Elementele arhivate rămân asociate tranzacțiilor existente, dar nu mai pot fi atribuite unor tranzacții noi. Deschideți o categorie sau o etichetă pentru a vedea tranzacțiile corespunzătoare.",
+      "Deschideți <strong>Administrare › Finanțe</strong> › <strong>Categorii și etichete</strong> pentru a adăuga, redenumi, arhiva sau restaura o categorie ori o etichetă. Elementele arhivate rămân asociate tranzacțiilor existente, dar nu mai pot fi atribuite unor tranzacții noi. Deschideți o categorie sau o etichetă pentru a vedea tranzacțiile corespunzătoare.",
       "În <strong>Tranzacții</strong>, deschideți o înregistrare pentru a atribui categorii și etichete. Pentru a o împărți între categorii, introduceți sume care, în moneda tranzacției, totalizează suma originală, cu semnul aferent. Înregistrarea păstrează istoricul acestor modificări.",
       "Istoricul categoriilor și etichetelor afișează ID-ul utilizatorului pentru fiecare modificare nouă."
     ]
@@ -78,6 +78,7 @@
   "financeBank": {
     "title": "Reconciliați un extras bancar",
     "steps": [
+      "În <strong>Administrare › Finanțe › Conexiuni bancare</strong>, adăugați prima conexiune bancară. Căutați banca în toate țările acceptate sau alegeți o țară pentru a vedea băncile sale. Selectați banca și aprobați accesul doar pentru citire în finAPI. La întoarcere, banca și conturile sale vor apărea în tabel.",
       "Deschideți <strong>Finanțe</strong> › <strong>Reconciliere bancară</strong> › <strong>Import extras</strong>. Alegeți contul, introduceți data de sfârșit a extrasului și soldul de închidere al băncii, apoi atașați fișierul CSV original, în UTF-8. Poți deschide contul și din <strong>Conturi</strong>, apoi alege <strong>Reconciliere bancară</strong>. Același cont rămâne selectat în timpul importului și când revii.",
       "Folosiți coloanele <code>reference,date,description,amount</code>, datele în format <code>YYYY-MM-DD</code> și sumele cu punct zecimal. Folosiți sume pozitive pentru banii intrați și sume negative pentru banii ieșiți.",
       "Pentru o perioadă fără mișcări bancare, încarcă un fișier CSV care conține doar anteturile de coloană de mai sus. Introdu o dată de încheiere din perioada deschisă pentru care contul nu are deja un extras salvat. Introdu soldul final din extrasul anterior sau soldul inițial al contului, dacă acesta este primul extras. Alege <strong>Verifică importul</strong>, apoi <strong>Import extras</strong>.",
@@ -110,7 +111,9 @@
     ]
   },
   "financeCashReports": {
-    "text": ["Exporturile noi includ soldurile de numerar la începutul și la sfârșitul perioadei. Stornările folosesc cursul de schimb de la data înregistrării inițiale. Limita de raportare a creanțelor urmează fusul orar al raportului."],
+    "text": [
+      "Exporturile noi includ soldurile de numerar la începutul și la sfârșitul perioadei. Stornările folosesc cursul de schimb de la data înregistrării inițiale. Limita de raportare a creanțelor urmează fusul orar al raportului."
+    ],
     "title": "Revizuiți rapoartele de numerar și înghețați un export pentru contabil",
     "steps": [
       "În <strong>Finanțe</strong>, găsiți <strong>Soldurile de numerar</strong> și alegeți <strong>Rapoarte</strong>. Setați <strong>De la</strong> și <strong>Până la</strong>, opțional alegeți o monedă de raportare și selectați <strong>Aplicați perioada</strong>.",
@@ -132,15 +135,15 @@
   "financeReporting": {
     "title": "Setați preferințele de raportare și cursurile de schimb",
     "steps": [
-      "În <strong>Finanțe</strong> › <strong>Preferințe</strong>, setați o monedă de raportare, un fus orar și începutul anului financiar.",
-      "Pentru a salva un curs de schimb, alegeți <strong>Adăugați cursul de schimb</strong> în <strong>Preferințe</strong>. Introduceți moneda sursă și cea țintă, data cursului, cursul și sursa. Folosiți <strong>Corectați cursul</strong> pentru a înlocui o valoare salvată. Versiunile anterioare rămân în istoric.",
+      "În <strong>Administrare › Finanțe</strong> › <strong>Raportare</strong>, setați o monedă de raportare, un fus orar și începutul anului financiar.",
+      "Pentru a salva un curs de schimb, alegeți <strong>Adăugați cursul de schimb</strong> în <strong>Raportare</strong>. Introduceți moneda sursă și cea țintă, data cursului, cursul și sursa. Folosiți <strong>Corectați cursul</strong> pentru a înlocui o valoare salvată. Versiunile anterioare rămân în istoric.",
       "Folosiți <strong>Previzualizați conversia</strong> pentru a verifica o pereche de monede, data și suma. Nessie convertește doar atunci când un curs salvat corespunde acelei direcții și datei. Suma originală și moneda rămân cele înregistrate."
     ]
   },
   "financeInvoices": {
     "title": "Pregătiți și emiteți o factură sau o notă de credit",
     "steps": [
-      "Configurați <strong>Emitent și numerotare</strong> în <strong>Finanțe</strong>. Deschideți <strong>Ciorne de facturi</strong>, alegeți un client salvat al echipei pentru facturare, completați documentul și salvați-l. Pentru a pregăti o notă de credit, deschideți factura emisă și alegeți <strong>Verifică nota de credit</strong>.",
+      "Configurați <strong>Emitent și numerotare</strong> în <strong>Administrare › Finanțe</strong>. Deschideți <strong>Ciorne de facturi</strong>, alegeți un client salvat al echipei pentru facturare, completați documentul și salvați-l. Pentru a pregăti o notă de credit, deschideți factura emisă și alegeți <strong>Verifică nota de credit</strong>.",
       "Deschideți ciorna salvată și alegeți <strong>Verifică factura salvată</strong>. Verificați datele și alegeți <strong>Pregătește documentul numerotat</strong>. Folosiți <strong>Deschide pregătirea numerotată</strong> sau căutați-o la <strong>Documente pregătite</strong>, apoi alegeți <strong>Descarcă PDF-ul fix</strong>.",
       "În pregătire, alegeți <strong>Asociază dovada originală</strong> și selectați JSON-ul original dintr-un tichet al echipei pe care îl puteți citi. Verificați că acesta înregistrează momentul în care destinatarul a primit exact PDF-ul sau a putut accesa documentul. Verificați datele și alegeți <strong>Înregistrează această dovadă</strong>.",
       "Pentru documentele cehe care necesită declarații, fiecare persoană responsabilă poate folosi <strong>Descarcă declarația mea</strong>, apoi poate atașa JSON-ul original la un tichet al echipei și își poate înregistra propria acceptare. Cele două roluri acoperă două obligații distincte: responsabilitatea pentru tranzacție și responsabilitatea pentru înregistrarea contabilă.",
@@ -405,7 +408,7 @@
   "financeGeneralLedger": {
     "title": "Registru contabil general",
     "text": [
-      "Deschide <strong>Finance › General ledger</strong> și alege moneda și data de început. Adaugă conturile și înregistrează soldurile inițiale la acea dată. Verifică documentele și cursurile de schimb înainte de înregistrare, stornează când e nevoie și închide perioada verificată.",
+      "Deschide <strong>Administrare › Finanțe › Configurarea registrului general</strong> și alege moneda și data de început. Adaugă conturile aici. În <strong>Finance › General ledger</strong>, înregistrează soldurile inițiale pentru acea dată. Verifică documentele și cursurile de schimb înainte de înregistrare, stornează când e nevoie și închide perioada verificată.",
       "Verifică propunerile programelor în registrul general. Verifică documentele neînregistrate înainte de închidere și înregistrează ajustările ulterioare într-o perioadă deschisă."
     ]
   }

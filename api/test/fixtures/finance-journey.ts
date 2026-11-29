@@ -92,7 +92,9 @@ const openFinanceJourney = async () => {
     }
     const session = await installJourneySession(app, f, new Set([adminOrigin, browserOrigin]))
     // Receipt suggestions call whichever real model the environment names, and report none when it names none.
-    const deps = { ...session, config: { ...session.config, model: loadConfig().model }, fileService,
+    const runtime = loadConfig()
+    const mode = process.env.NESSIE_MODE === 'local' ? runtime.mode : session.config.mode
+    const deps = { ...session, config: { ...session.config, model: runtime.model, mode }, fileService,
       ...createRequestHelpers(prisma, f.human.admission), humanAuthority: f.human.admission,
       ledgerIdentity: null, sharedModelClient: null, personDisplays } as RouteDeps
     const draftService = createFinanceDraftService({ prisma, fileService, clients: f.service,

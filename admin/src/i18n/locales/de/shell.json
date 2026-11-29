@@ -205,7 +205,8 @@
         "emailAddresses": "E-Mail-Adressen",
         "advanced": "Erweitert",
         "superUsers": "Superuser",
-        "appearance": "Erscheinungsbild"
+        "appearance": "Erscheinungsbild",
+        "finance": "Finanzen"
       },
       "agentsHome": {
         "storeDescription": "Durchsuchen und fügen Sie Agents hinzu, die Ihr Team verwenden kann.",
@@ -254,7 +255,8 @@
         "superModels": "Modelle und Stufen",
         "modelProfiles": "Modellprofile",
         "cloudBrowsers": "Cloud-Browser",
-        "safeguarding": "Schutz"
+        "safeguarding": "Schutz",
+        "finance": "Finanzen"
       },
       "moreInSection": "Weitere in diesem Bereich",
       "doorways": {

@@ -1,10 +1,10 @@
+import { financeSettingsPath } from '../../../../navigation/finance-settings-paths'
 import { useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cashErrorKey } from '../../../../facades/finance-cash/api'
 import { submitCashClassification, useCashClassification } from '../../../../facades/finance-cash/classification-api'
 import { classificationCommand, classificationDraft, classificationEditorModel, classificationGroups,
   type ClassificationDraft } from '../../../../facades/finance-cash/classification-model'
-import { cashPagePath } from '../../../../facades/finance-cash/presentation'
 import { useFinancePageAdmission } from '../../../../facades/finance-page-read'
 import type { FinanceFactGroup } from '../../../../lib/interface/catalogue.generated'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
@@ -143,7 +143,7 @@ function CashClassificationPanel({ entryId }: { entryId: string }) {
       {current ? <ClassificationFacts facts={current.facts} /> : null}
       {data.transfer ? <p className="text-sm text-[color:var(--tx2)]">{t('cashLabels.transferHelp')}</p> : null}
       {data.write && !usableLabels ? <button className={secondary + ' justify-self-start'} type="button"
-        onClick={() => { if (query.canUse()) void open(cashPagePath('preferences')) }}>{t('cashLabels.manage')}</button> : null}
+        onClick={() => { if (query.canUse()) void open(financeSettingsPath('labels')) }}>{t('cashLabels.manage')}</button> : null}
       {saved ? <p role="status">{t('cashLabels.savedClassification')}</p> : null}
     </>}
   </Section>

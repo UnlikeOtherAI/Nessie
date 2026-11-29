@@ -35,7 +35,7 @@
   "financeCategories": {
     "title": "Priskirkite operacijoms kategorijas ir žymas",
     "steps": [
-      "Atverkite <strong>Finansai</strong> › <strong>Nuostatos</strong>, kad pridėtumėte, pervadintumėte, archyvuotumėte ar atkurtumėte kategoriją ar žymą. Archyvuoti elementai lieka esamose operacijose ir nebegali būti priskiriami naujoms. Atverkite kategoriją ar žymą, kad pamatytumėte atitinkamas operacijas.",
+      "Atverkite <strong>Administravimas › Finansai</strong> › <strong>Kategorijos ir žymos</strong>, kad pridėtumėte, pervadintumėte, archyvuotumėte ar atkurtumėte kategoriją ar žymą. Archyvuoti elementai lieka esamose operacijose ir nebegali būti priskiriami naujoms. Atverkite kategoriją ar žymą, kad pamatytumėte atitinkamas operacijas.",
       "Skiltyje <strong>Operacijos</strong> atverkite įrašą, kad priskirtumėte kategorijas ir žymas. Norėdami jį paskirstyti tarp kategorijų, įveskite sumas, kurių suma lygi pradinei operacijos sumai su ženklu operacijos valiuta. Įraše saugoma šių pakeitimų istorija.",
       "Kategorijų ir žymų istorijoje rodomas kiekvieno naujo pakeitimo naudotojo ID."
     ]
@@ -78,6 +78,7 @@
   "financeBank": {
     "title": "Suderinti banko išrašą",
     "steps": [
+      "Skiltyje <strong>Administravimas › Finansai › Bankų ryšiai</strong> pridėkite pirmą banko ryšį. Ieškokite banko visose palaikomose šalyse arba pasirinkite šalį ir peržiūrėkite jos bankus. Pasirinkite banką ir „finAPI“ suteikite tik skaitymo prieigą. Grįžę lentelėje matysite banką ir jo sąskaitas.",
       "Atidarykite <strong>Finansai</strong> › <strong>Banko išrašo suderinimas</strong> › <strong>Importuoti išrašą</strong>. Pasirinkite sąskaitą, įveskite išrašo pabaigos datą ir banko uždarymo likutį, tada prikabinkite originalų UTF-8 CSV failą. Taip pat galite atverti sąskaitą skiltyje <strong>Sąskaitos</strong> ir pasirinkti <strong>Banko išrašo suderinimas</strong>. Ta pati sąskaita lieka pasirinkta importuojant ir grįžus atgal.",
       "Naudokite stulpelius <code>reference,date,description,amount</code>, datas formatu <code>YYYY-MM-DD</code>, o sumas rašykite su dešimtainiu tašku. Teigiamos sumos žymi pinigų įplaukas, neigiamos – pinigų išmokas.",
       "Laikotarpiui be banko operacijų įkelkite CSV failą, kuriame yra tik pirmiau nurodytos stulpelių antraštės. Įveskite atviro laikotarpio pabaigos datą, kuriai dar neišsaugotas šios sąskaitos išrašas. Įveskite ankstesnio išrašo galutinį likutį arba sąskaitos pradinį likutį, jei tai pirmasis išrašas. Pasirinkite <strong>Peržiūrėti importą</strong>, tada <strong>Importuoti išrašą</strong>.",
@@ -110,7 +111,9 @@
     ]
   },
   "financeCashReports": {
-    "text": ["Naujuose eksportuose pateikiami laikotarpio pradžios ir pabaigos pinigų likučiai. Atvirkštiniams įrašams taikomas pradinio įrašo dienos valiutos kursas. Gautinų sumų ataskaitinė riba nustatoma pagal ataskaitos laiko juostą."],
+    "text": [
+      "Naujuose eksportuose pateikiami laikotarpio pradžios ir pabaigos pinigų likučiai. Atvirkštiniams įrašams taikomas pradinio įrašo dienos valiutos kursas. Gautinų sumų ataskaitinė riba nustatoma pagal ataskaitos laiko juostą."
+    ],
     "title": "Peržiūrėkite pinigų ataskaitas ir įšaldykite buhalterio eksportą",
     "steps": [
       "Skiltyje <strong>Finansai</strong> raskite <strong>Pinigų likučiai</strong> ir pasirinkite <strong>Ataskaitos</strong>. Nustatykite <strong>Nuo</strong> ir <strong>Iki</strong>, pasirinktinai pasirinkite ataskaitų valiutą ir spustelėkite <strong>Taikyti laikotarpį</strong>.",
@@ -132,15 +135,15 @@
   "financeReporting": {
     "title": "Nustatykite ataskaitų nuostatas ir valiutų kursus",
     "steps": [
-      "Skiltyje <strong>Finansai</strong> › <strong>Nuostatos</strong> nustatykite ataskaitų valiutą, laiko juostą ir finansinių metų pradžią.",
-      "Norėdami išsaugoti valiutos keitimo kursą, skiltyje <strong>Nuostatos</strong> pasirinkite <strong>Pridėti valiutos kursą</strong>. Įveskite šaltinio ir tikslo valiutas, kurso datą, kursą ir kurso šaltinį. Išsaugotą reikšmę pakeiskite pasirinkdami <strong>Ištaisyti kursą</strong>. Ankstesnės jos versijos išlieka istorijoje.",
+      "Skiltyje <strong>Administravimas › Finansai</strong> › <strong>Ataskaitos</strong> nustatykite ataskaitų valiutą, laiko juostą ir finansinių metų pradžią.",
+      "Norėdami išsaugoti valiutos keitimo kursą, skiltyje <strong>Ataskaitos</strong> pasirinkite <strong>Pridėti valiutos kursą</strong>. Įveskite šaltinio ir tikslo valiutas, kurso datą, kursą ir kurso šaltinį. Išsaugotą reikšmę pakeiskite pasirinkdami <strong>Ištaisyti kursą</strong>. Ankstesnės jos versijos išlieka istorijoje.",
       "Naudokite <strong>Peržiūrėti konvertavimą</strong>, kad patikrintumėte valiutų porą, datą ir sumą. Nessie konvertuoja tik tada, kai išsaugotas kursas atitinka tą kryptį ir datą. Pradinė suma ir valiuta išlieka kaip įrašytos."
     ]
   },
   "financeInvoices": {
     "title": "Paruošti ir išrašyti sąskaitą faktūrą arba kreditinę sąskaitą",
     "steps": [
-      "Nustatykite <strong>Išdavėją ir numeravimą</strong> skiltyje <strong>Finansai</strong>. Atidarykite <strong>Sąskaitų juodraščiai</strong>, pasirinkite išsaugotą komandos klientą, kuriam norite išrašyti sąskaitą, užpildykite dokumentą ir jį išsaugokite. Norėdami paruošti kreditinę sąskaitą, atidarykite išrašytą sąskaitą faktūrą ir pasirinkite <strong>Peržiūrėti kreditinę sąskaitą</strong>.",
+      "Nustatykite <strong>Išdavėją ir numeravimą</strong> skiltyje <strong>Administravimas › Finansai</strong>. Atidarykite <strong>Sąskaitų juodraščiai</strong>, pasirinkite išsaugotą komandos klientą, kuriam norite išrašyti sąskaitą, užpildykite dokumentą ir jį išsaugokite. Norėdami paruošti kreditinę sąskaitą, atidarykite išrašytą sąskaitą faktūrą ir pasirinkite <strong>Peržiūrėti kreditinę sąskaitą</strong>.",
       "Atidarykite išsaugotą juodraštį ir pasirinkite <strong>Peržiūrėti išsaugotą sąskaitą</strong>. Patikrinkite faktus ir pasirinkite <strong>Paruošti numeruotą dokumentą</strong>. Naudokite <strong>Atidaryti numeruotą paruošimą</strong> arba raskite jį skiltyje <strong>Paruošti dokumentai</strong>, tada pasirinkite <strong>Atsisiųsti fiksuotą PDF</strong>.",
       "Paruošime pasirinkite <strong>Susieti originalius įrodymus</strong> ir iš komandos bilieto, kurį galite skaityti, pasirinkite originalų JSON. Patikrinkite, ar jame įrašyta, kada gavėjui buvo išsiųstas tikslus PDF arba kada jis galėjo su juo susipažinti. Peržiūrėkite faktus ir pasirinkite <strong>Įrašyti šiuos įrodymus</strong>.",
       "Čekijos dokumentams, kuriems reikia deklaracijų, kiekvienas atsakingas asmuo gali pasirinkti <strong>Atsisiųsti mano deklaraciją</strong>, tada prie komandos bilieto prikabinti savo originalų JSON ir įrašyti savo patvirtinimą. Abi rolės apima dvi atskiras atsakomybes – už operaciją ir už apskaitos įrašą.",
@@ -405,7 +408,7 @@
   "financeGeneralLedger": {
     "title": "Didžioji knyga",
     "text": [
-      "Atidarykite <strong>Finance › General ledger</strong> ir pasirinkite valiutą bei pradžios datą. Pridėkite sąskaitas ir tą dieną užregistruokite pradinius likučius. Prieš registruodami patikrinkite įrašus ir valiutų kursus, prireikus atšaukite įrašą atvirkštiniu įrašu ir uždarykite patikrintą laikotarpį.",
+      "Atidarykite <strong>Administravimas › Finansai › Didžiosios knygos sąranka</strong> ir pasirinkite valiutą bei pradžios datą. Čia pridėkite sąskaitas. Skiltyje <strong>Finance › General ledger</strong> užregistruokite tos dienos pradinius likučius. Prieš registruodami patikrinkite įrašus ir valiutų kursus, prireikus atšaukite įrašą atvirkštiniu įrašu ir uždarykite patikrintą laikotarpį.",
       "Programų pasiūlymus peržiūrėkite didžiojoje knygoje. Prieš uždarydami laikotarpį patikrinkite neįregistruotus dokumentus, o vėlesnius koregavimus registruokite atvirame laikotarpyje."
     ]
   }

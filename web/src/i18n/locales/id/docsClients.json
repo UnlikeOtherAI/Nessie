@@ -35,7 +35,7 @@
   "financeCategories": {
     "title": "Beri kategori dan tag pada transaksi",
     "steps": [
-      "Buka <strong>Keuangan</strong> › <strong>Preferensi</strong> untuk menambah, mengganti nama, mengarsipkan, atau memulihkan kategori atau tag. Item yang diarsipkan tetap ada pada transaksi yang sudah ada dan tidak dapat ditetapkan untuk transaksi baru. Buka kategori atau tag untuk melihat transaksi yang sesuai.",
+      "Buka <strong>Admin › Keuangan</strong> › <strong>Kategori dan tag</strong> untuk menambah, mengganti nama, mengarsipkan, atau memulihkan kategori atau tag. Item yang diarsipkan tetap ada pada transaksi yang sudah ada dan tidak dapat ditetapkan untuk transaksi baru. Buka kategori atau tag untuk melihat transaksi yang sesuai.",
       "Di <strong>Transaksi</strong>, buka entri untuk menetapkan kategori dan tag. Untuk membagi entri ke beberapa kategori, masukkan jumlah yang totalnya sama dengan jumlah bertanda asli dalam mata uang transaksi (positif untuk uang masuk, negatif untuk uang keluar). Entri ini menyimpan riwayat perubahan tersebut.",
       "Riwayat kategori dan tag menampilkan ID pengguna untuk setiap perubahan baru."
     ]
@@ -78,6 +78,7 @@
   "financeBank": {
     "title": "Rekonsiliasi rekening koran bank",
     "steps": [
+      "Di <strong>Admin › Keuangan › Koneksi bank</strong>, tambahkan koneksi bank pertama Anda. Cari bank di semua negara yang didukung atau pilih negara untuk melihat daftar banknya. Pilih bank dan izinkan akses hanya baca di finAPI. Saat Anda kembali, tabel akan menampilkan bank dan rekeningnya.",
       "Buka <strong>Keuangan</strong> › <strong>Rekonsiliasi bank</strong> › <strong>Impor rekening koran</strong>. Pilih akun, masukkan tanggal akhir rekening koran dan saldo penutup bank, lalu lampirkan berkas CSV UTF-8 asli. Anda juga bisa membuka rekening dari <strong>Akun</strong>, lalu memilih <strong>Rekonsiliasi bank</strong>. Rekening yang sama tetap dipilih selama impor dan saat Anda kembali.",
       "Gunakan kolom <code>reference,date,description,amount</code>, tanggal dalam format <code>YYYY-MM-DD</code>, dan jumlah dengan titik desimal. Gunakan nilai positif untuk uang masuk dan nilai negatif untuk uang keluar.",
       "Untuk periode tanpa aktivitas bank, unggah berkas CSV yang hanya berisi judul kolom di atas. Masukkan tanggal akhir dalam periode terbuka yang belum memiliki rekening koran tersimpan untuk akun itu. Masukkan saldo akhir rekening koran sebelumnya atau saldo awal akun jika ini rekening koran pertama. Pilih <strong>Tinjau impor</strong>, lalu <strong>Impor rekening koran</strong>.",
@@ -110,7 +111,9 @@
     ]
   },
   "financeCashReports": {
-    "text": ["Ekspor baru mencakup saldo kas awal dan akhir periode. Pembalikan memakai kurs pada tanggal entri awal. Batas waktu piutang mengikuti zona waktu laporan."],
+    "text": [
+      "Ekspor baru mencakup saldo kas awal dan akhir periode. Pembalikan memakai kurs pada tanggal entri awal. Batas waktu piutang mengikuti zona waktu laporan."
+    ],
     "title": "Tinjau laporan kas dan bekukan ekspor akuntan",
     "steps": [
       "Di <strong>Keuangan</strong>, temukan <strong>Saldo kas</strong> dan pilih <strong>Laporan</strong>. Atur <strong>Dari</strong> dan <strong>Hingga</strong>, pilih mata uang pelaporan secara opsional, lalu pilih <strong>Terapkan periode</strong>.",
@@ -132,15 +135,15 @@
   "financeReporting": {
     "title": "Atur preferensi pelaporan dan kurs valuta",
     "steps": [
-      "Di <strong>Keuangan</strong> › <strong>Preferensi</strong>, atur mata uang pelaporan, zona waktu, dan awal tahun keuangan.",
-      "Untuk menyimpan kurs konversi, pilih <strong>Tambahkan kurs</strong> di <strong>Preferensi</strong>. Masukkan mata uang sumber dan target, tanggal kurs, nilai kurs, serta sumbernya. Gunakan <strong>Koreksi kurs</strong> untuk mengganti nilai yang sudah disimpan. Versi sebelumnya tetap tersimpan dalam riwayat.",
+      "Di <strong>Admin › Keuangan</strong> › <strong>Pelaporan</strong>, atur mata uang pelaporan, zona waktu, dan awal tahun keuangan.",
+      "Untuk menyimpan kurs konversi, pilih <strong>Tambahkan kurs</strong> di <strong>Pelaporan</strong>. Masukkan mata uang sumber dan target, tanggal kurs, nilai kurs, serta sumbernya. Gunakan <strong>Koreksi kurs</strong> untuk mengganti nilai yang sudah disimpan. Versi sebelumnya tetap tersimpan dalam riwayat.",
       "Gunakan <strong>Pratinjau konversi</strong> untuk memeriksa pasangan mata uang, tanggal, dan jumlah. Nessie hanya melakukan konversi jika kurs tersimpan cocok dengan arah dan tanggal tersebut. Jumlah dan mata uang asli tetap seperti yang dicatat."
     ]
   },
   "financeInvoices": {
     "title": "Siapkan dan terbitkan faktur atau nota kredit",
     "steps": [
-      "Atur <strong>Penerbit dan penomoran</strong> di <strong>Keuangan</strong>. Buka <strong>Draf faktur</strong>, pilih klien tim yang tersimpan untuk ditagih, isi dokumen, lalu simpan. Untuk menyiapkan nota kredit, buka faktur yang sudah diterbitkan dan pilih <strong>Tinjau nota kredit</strong>.",
+      "Atur <strong>Penerbit dan penomoran</strong> di <strong>Admin › Keuangan</strong>. Buka <strong>Draf faktur</strong>, pilih klien tim yang tersimpan untuk ditagih, isi dokumen, lalu simpan. Untuk menyiapkan nota kredit, buka faktur yang sudah diterbitkan dan pilih <strong>Tinjau nota kredit</strong>.",
       "Buka draf yang tersimpan dan pilih <strong>Tinjau faktur tersimpan</strong>. Periksa faktanya lalu pilih <strong>Siapkan dokumen bernomor</strong>. Gunakan <strong>Buka persiapan bernomor</strong> atau temukan di <strong>Dokumen yang disiapkan</strong>, lalu pilih <strong>Unduh PDF tetap</strong>.",
       "Dalam persiapan, pilih <strong>Tautkan bukti asli</strong> dan pilih JSON asli dari tiket tim yang dapat Anda baca. Pastikan bukti tersebut mencatat kapan penerima dikirimi PDF yang persis sama atau dapat mengaksesnya. Tinjau faktanya lalu pilih <strong>Catat bukti ini</strong>.",
       "Untuk dokumen Ceko yang memerlukan pernyataan, setiap orang yang bertanggung jawab dapat menggunakan <strong>Unduh pernyataan saya</strong>, lalu melampirkan JSON asli mereka ke tiket tim dan mencatat persetujuan mereka sendiri. Kedua peran ini mencakup dua tanggung jawab yang berbeda: atas transaksi dan atas entri pembukuan.",
@@ -405,7 +408,7 @@
   "financeGeneralLedger": {
     "title": "Buku besar",
     "text": [
-      "Buka <strong>Finance › General ledger</strong>, lalu pilih mata uang dan tanggal awal. Tambahkan akun dan catat saldo awal pada tanggal itu. Tinjau catatan dan kurs sebelum membukukan, balik jurnal jika diperlukan, lalu tutup periode yang sudah diperiksa.",
+      "Buka <strong>Admin › Keuangan › Pengaturan buku besar</strong>, lalu pilih mata uang dan tanggal awal. Tambahkan akun di sini. Di <strong>Finance › General ledger</strong>, bukukan saldo awal untuk tanggal tersebut. Tinjau catatan dan kurs sebelum membukukan, balik jurnal jika diperlukan, lalu tutup periode yang sudah diperiksa.",
       "Tinjau usulan program di Buku besar. Periksa dokumen yang belum dibukukan sebelum menutup periode dan catat penyesuaian berikutnya dalam periode terbuka."
     ]
   }

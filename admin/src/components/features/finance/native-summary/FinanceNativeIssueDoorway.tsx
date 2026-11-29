@@ -1,3 +1,4 @@
+import { financeSettingsPath } from '../../../../navigation/finance-settings-paths'
 import { useSearchParams } from 'react-router-dom'
 import { FinanceNativeIdSchema } from '@nessie/schemas'
 import { FinanceNativeIssueAction } from '../native-actions'
@@ -27,7 +28,7 @@ export const FinanceNativeIssueDoorway = ({ draftId }: { draftId: string }) => {
         gateway={ports.issueGateway}
         beforeOpen={async () => { if (!context.canUse()) throw new Error('Retired Finance issue doorway') }}
         onRecorded={id => { if (context.canUse()) void open(preparationPath('invoice', id)) }}
-        onConfigureIssuer={() => { if (context.canUse()) void open('/finance/live/issuer') }} /> : null}
+        onConfigureIssuer={() => { if (context.canUse()) void open(financeSettingsPath('issuer')) }} /> : null}
       {canView ? <PreparationDoorway kind="invoice" origin={{ draftId }} canUse={context.canUse} /> : null}
     </div>
   </div>
