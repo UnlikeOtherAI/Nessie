@@ -17,8 +17,6 @@ its own scope. The per-feature focused gates and headless journeys are listed
 by area in [focused gates](../testing/focused-gates.md); a new gate is added
 there, not to `AGENTS.md`.
 
-Contributors comparing code-search tools can run the [Gortex token benchmark](../testing/gortex.md) on their checkout.
-
 Native compilation and installer verification require changes to the native
 component's source, packaging, build recipe or toolchain dependencies. An agent
 token-limit change, a new Turbo test task, a CI scope regression test or prose
