@@ -52,7 +52,7 @@ test('all existing Admin destinations appear once in the new content groups', ()
   const existingAdminPaths = [
     '/admin/agents', '/admin/agent-store', '/admin/site-agents', '/admin/apps', '/admin/computers', '/admin/automations',
     '/admin/overview', '/admin/people', '/admin/teams', '/admin/phone-numbers', '/admin/email-addresses',
-    '/admin/organisation',
+    '/admin/organisation', '/admin/finance',
     '/admin/models', '/admin/connections', '/admin/usage', '/admin/billing',
     '/admin/security', '/admin/advanced/tools', '/admin/advanced/super-users',
     '/admin/advanced/access-rules', '/admin/advanced/skills',

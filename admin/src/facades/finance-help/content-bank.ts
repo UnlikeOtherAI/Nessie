@@ -14,9 +14,13 @@ const combineLine = entry(fin('bank.combine'), 'statementLine.combine', { confir
 const closeStatement = entry(fin('bank.statements'), 'reconciliation.statements', { close: fin('bank.action.close'),
   difference: fin('bank.difference') })
 
-type BankHelpPage = Extract<FinanceHelpPageId, 'reconciliation' | 'statementImport' | 'statementLine' | 'statement'>
+type BankHelpPage = Extract<FinanceHelpPageId, 'bankConnections' | 'reconciliation' | 'statementImport' | 'statementLine' | 'statement'>
 
 export const bankHelp: Record<BankHelpPage, FinanceHelpPageContent> = {
+  bankConnections: { title: fin('bankSettings.tabs.banks'), summary: fin('bankSettings.intro'), groups: [
+    group('reconcile', [{ term: fin('bankSettings.first'), text: fin('bankSettings.instructions'), labels: {} },
+      { term: fin('bankSettings.disconnect'), text: fin('bankSettings.confirm'), labels: {} }]),
+  ] },
   reconciliation: { title: fin('cash.reconciliation'), summary: own('reconciliation.summary'), groups: [
     group('upload', [entry(importAction, 'reconciliation.import', importFields), csv]),
     group('reconcile', [

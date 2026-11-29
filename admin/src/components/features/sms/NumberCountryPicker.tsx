@@ -9,7 +9,8 @@ import { Icon } from '../../primitives/icons'
 import { Switch } from '../../primitives/Switch'
 import { Input } from '../../shared/FormControls'
 import { FormField } from '../../shared/FormField'
-import { CountryFlag, NumberCountryOption } from './NumberCountryOption'
+import { CountryFlag } from '../../shared/CountryFlag'
+import { NumberCountryOption } from './NumberCountryOption'
 import './country-picker.css'
 
 const pageSize = 6

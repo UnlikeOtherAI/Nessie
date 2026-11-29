@@ -33,6 +33,7 @@ import type { SettlementProposalPort } from '../services/finance-native-proposal
 import type { AssociationProposalPort } from '../services/finance-native-proposals/debt-adjustments.js'
 import { registerFinanceReceiptCategoryRoutes } from './finance-cash-receipt-category.js'
 import { registerFinanceBankProposalRoutes } from './finance-bank-proposals.js'
+import { registerFinanceBankConnections } from './finance-bank-connections.js'
 
 const base = '/api/finance/cash'
 const empty = z.object({}).strict()
@@ -55,6 +56,7 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps,
   registerFinanceProposalRoutes(app, deps, settlement, lifecycle, mail, association)
   registerFinanceReceiptCategoryRoutes(app, deps)
   registerFinanceBankProposalRoutes(app, deps)
+  registerFinanceBankConnections(app, deps)
   const run = createFinanceNativeRouteBoundary(deps)
   app.get(base, (request, reply) => run(request, reply, false, async actor => {
     const query = parse(FinanceCashQuerySchema, request.query, reply)

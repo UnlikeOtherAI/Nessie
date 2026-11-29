@@ -4,7 +4,7 @@ Use the repository-pinned pnpm on Maxis after a bounded resource reservation. Ru
 
 | Task and filters | Scope |
 | --- | --- |
-| test:finance-cash --filter=@nessie/api | PostgreSQL-backed accounts, transfers and reversals, [receipts and matching](../finance-cash-receipts.md), classification, supplier bills, [bank reconciliation](../finance-bank-reconciliation.md), [scheduled entries](../finance-cash-schedules.md), exchange rates and frozen period reports |
+| test:finance-cash --filter=@nessie/api | PostgreSQL-backed accounts, transfers and reversals, [receipts and matching](../finance-cash-receipts.md), classification, supplier bills, read-only bank consent, provider data and disconnection, [bank reconciliation](../finance-bank-reconciliation.md), [scheduled entries](../finance-cash-schedules.md), exchange rates and frozen period reports |
 | test:finance-cash --filter=@nessie/admin | Shared view models for scheduled entries, supplier bills and period reports |
 | test:finance-page-help --filter=@nessie/admin | Page-specific Help, translated control names, and page assistant routing and privacy |
 | test:finance-general-ledger --filter=@nessie/api | Balanced journals, hard cutoff, reversal, source deduplication, immutable audit, statement ties, and pinned account activity and downloads in PostgreSQL |

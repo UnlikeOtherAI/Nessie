@@ -35,7 +35,7 @@
   "financeCategories": {
     "title": "Razvrstite in označite transakcije",
     "steps": [
-      "Odprite <strong>Finance</strong> › <strong>Nastavitve</strong>, da dodate, preimenujete, arhivirate ali obnovite kategorijo ali oznako. Arhivirani elementi ostanejo pri obstoječih transakcijah, pri novih dodelitvah pa niso na voljo. Odprite kategorijo ali oznako, da si ogledate ustrezne transakcije.",
+      "Odprite <strong>Skrbništvo › Finance</strong> › <strong>Kategorije in oznake</strong>, da dodate, preimenujete, arhivirate ali obnovite kategorijo ali oznako. Arhivirani elementi ostanejo pri obstoječih transakcijah, pri novih dodelitvah pa niso na voljo. Odprite kategorijo ali oznako, da si ogledate ustrezne transakcije.",
       "V <strong>Transakcije</strong> odprite postavko, da ji dodelite kategorije in oznake. Če jo želite razdeliti med kategorije, vnesite zneske, katerih vsota je enaka izvornemu predznačenemu znesku v valuti transakcije. Postavka hrani zgodovino teh sprememb.",
       "V zgodovini kategorij in oznak je pri vsaki novi spremembi prikazan ID uporabnika."
     ]
@@ -78,6 +78,7 @@
   "financeBank": {
     "title": "Uskladitev bančnega izpiska",
     "steps": [
+      "V razdelku <strong>Skrbništvo › Finance › Bančne povezave</strong> dodajte prvo bančno povezavo. Poiščite banko v vseh podprtih državah ali izberite državo za pregled njenih bank. Izberite banko in v finAPI odobrite dostop samo za branje. Po vrnitvi bodo banka in njeni računi prikazani v tabeli.",
       "Odprite <strong>Finance</strong> › <strong>Uskladitev z banko</strong> › <strong>Uvozi izpisek</strong>. Izberite račun, vnesite datum konca izpiska in bančno zaključno stanje ter priložite izvirno datoteko UTF-8 CSV. Račun lahko odprete tudi v razdelku <strong>Računi</strong> in izberete <strong>Uskladitev z banko</strong>. Isti račun ostane izbran med uvozom in ko se vrnete.",
       "Uporabite stolpce <code>reference,date,description,amount</code>, datume v obliki <code>YYYY-MM-DD</code> in zneske z decimalno piko. Pozitivni zneski označujejo prilive, negativni pa odlive denarja.",
       "Za obdobje brez prometa na računu naložite datoteko CSV, ki vsebuje samo zgoraj navedene naslove stolpcev. Vnesite končni datum v odprtem obdobju, za katerega še ni shranjenega izpiska za ta račun. Vnesite končno stanje prejšnjega izpiska ali začetno stanje računa, če je to prvi izpisek. Izberite <strong>Preglej uvoz</strong> in nato <strong>Uvozi izpisek</strong>.",
@@ -110,7 +111,9 @@
     ]
   },
   "financeCashReports": {
-    "text": ["Novi izvozi vključujejo začetno in končno stanje denarnih sredstev za obdobje. Storno uporabi menjalni tečaj z datuma prvotne knjižbe. Presečni čas za terjatve sledi časovnemu pasu poročila."],
+    "text": [
+      "Novi izvozi vključujejo začetno in končno stanje denarnih sredstev za obdobje. Storno uporabi menjalni tečaj z datuma prvotne knjižbe. Presečni čas za terjatve sledi časovnemu pasu poročila."
+    ],
     "title": "Pregled denarnih poročil in zamrznitev izvoza za računovodjo",
     "steps": [
       "V <strong>Finance</strong> poiščite <strong>Stanja na računih</strong> in izberite <strong>Poročila</strong>. Nastavite <strong>Od</strong> in <strong>Do</strong>, po želji izberite valuto poročanja in izberite <strong>Uporabi obdobje</strong>.",
@@ -132,15 +135,15 @@
   "financeReporting": {
     "title": "Nastavitev nastavitev poročanja in tečajev",
     "steps": [
-      "V <strong>Finance</strong> › <strong>Nastavitve</strong> nastavite valuto poročanja, časovni pas in začetek poslovnega leta.",
-      "Če želite shraniti menjalni tečaj, v <strong>Nastavitve</strong> izberite <strong>Dodaj menjalni tečaj</strong>. Vnesite izvorno in ciljno valuto, datum tečaja, tečaj in vir. Z <strong>Popravi tečaj</strong> zamenjate shranjeno vrednost. Njene prejšnje različice ostanejo v zgodovini.",
+      "V <strong>Skrbništvo › Finance</strong> › <strong>Poročanje</strong> nastavite valuto poročanja, časovni pas in začetek poslovnega leta.",
+      "Če želite shraniti menjalni tečaj, v <strong>Poročanje</strong> izberite <strong>Dodaj menjalni tečaj</strong>. Vnesite izvorno in ciljno valuto, datum tečaja, tečaj in vir. Z <strong>Popravi tečaj</strong> zamenjate shranjeno vrednost. Njene prejšnje različice ostanejo v zgodovini.",
       "Z <strong>Predogled pretvorbe</strong> preverite valutni par, datum in znesek. Nessie pretvori le tedaj, ko se shranjeni tečaj ujema s to smerjo in datumom. Prvotni znesek in valuta ostaneta zabeležena tako, kot sta bila evidentirana."
     ]
   },
   "financeInvoices": {
     "title": "Priprava in izdaja računa ali dobropisa",
     "steps": [
-      "V <strong>Finance</strong> nastavite <strong>Izdajatelj in oštevilčenje</strong>. Odprite <strong>Osnutki računov</strong>, izberite shranjenega odjemalca ekipe, ki mu boste izstavili račun, izpolnite dokument in ga shranite. Za pripravo dobropisa odprite izdani račun in izberite <strong>Pregled dobropisa</strong>.",
+      "V <strong>Skrbništvo › Finance</strong> nastavite <strong>Izdajatelj in oštevilčenje</strong>. Odprite <strong>Osnutki računov</strong>, izberite shranjenega odjemalca ekipe, ki mu boste izstavili račun, izpolnite dokument in ga shranite. Za pripravo dobropisa odprite izdani račun in izberite <strong>Pregled dobropisa</strong>.",
       "Odprite shranjeni osnutek in izberite <strong>Pregled shranjenega računa</strong>. Preverite dejstva in izberite <strong>Pripravi oštevilčen dokument</strong>. Uporabite <strong>Odpri oštevilčeno pripravo</strong> ali jo poiščite pod <strong>Pripravljeni dokumenti</strong>, nato izberite <strong>Prenesi fiksni PDF</strong>.",
       "V pripravi izberite <strong>Poveži izvirni dokaz</strong> in izberite izvirni JSON iz ekipnega ticketa, ki ga lahko preberete. Preverite, ali beleži, kdaj je bil prejemniku poslan točno ta PDF oziroma kdaj mu je bil omogočen dostop do njega. Preglejte dejstva in izberite <strong>Zabeleži ta dokaz</strong>.",
       "Pri čeških dokumentih, ki zahtevajo izjave, lahko vsaka odgovorna oseba uporabi <strong>Prenesi mojo izjavo</strong>, nato pa priloži svoj izvirni JSON k ekipnemu ticketu in zabeleži lastno sprejetje. Ti dve vlogi zajemata dve ločeni odgovornosti: za transakcijo in za knjiženje.",
@@ -405,7 +408,7 @@
   "financeGeneralLedger": {
     "title": "Glavna knjiga",
     "text": [
-      "Odprite <strong>Finance › General ledger</strong> ter izberite valuto in začetni datum. Dodajte konte in na ta datum knjižite začetna stanja. Pred knjiženjem preverite shranjene zapise in menjalne tečaje, po potrebi stornirajte knjižbe in zaključite pregledano obdobje.",
+      "Odprite <strong>Skrbništvo › Finance › Nastavitve glavne knjige</strong> ter izberite valuto in začetni datum. Tukaj dodajte konte. V razdelku <strong>Finance › General ledger</strong> na ta datum knjižite začetna stanja. Pred knjiženjem preverite shranjene zapise in menjalne tečaje, po potrebi stornirajte knjižbe in zaključite pregledano obdobje.",
       "Predloge programov preglejte v glavni knjigi. Pred zaprtjem preverite neknjižene listine in poznejše popravke knjižite v odprtem obdobju."
     ]
   }

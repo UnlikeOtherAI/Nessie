@@ -35,7 +35,7 @@
   "financeCategories": {
     "title": "Kategoriser og merk transaksjoner",
     "steps": [
-      "Åpne <strong>Økonomi</strong> › <strong>Innstillinger</strong> for å legge til, gi nytt navn til, arkivere eller gjenopprette en kategori eller merkelapp. Arkiverte elementer forblir på eksisterende transaksjoner og kan ikke tilordnes på nytt. Åpne en kategori eller merkelapp for å se de tilhørende transaksjonene.",
+      "Åpne <strong>Administrasjon › Økonomi</strong> › <strong>Kategorier og etiketter</strong> for å legge til, gi nytt navn til, arkivere eller gjenopprette en kategori eller merkelapp. Arkiverte elementer forblir på eksisterende transaksjoner og kan ikke tilordnes på nytt. Åpne en kategori eller merkelapp for å se de tilhørende transaksjonene.",
       "Under <strong>Transaksjoner</strong> åpner du en post for å tilordne kategorier og merkelapper. For å fordele den på flere kategorier angir du beløp som summerer til det opprinnelige beløpet med fortegn i transaksjonens valuta. Posten beholder en historikk over disse endringene.",
       "Kategori- og tagghistorikken viser bruker-ID-en for hver nye endring."
     ]
@@ -78,6 +78,7 @@
   "financeBank": {
     "title": "Avstem en kontoutskrift",
     "steps": [
+      "Under <strong>Administrasjon › Økonomi › Bankforbindelser</strong> kan du legge til din første bankforbindelse. Søk etter banken i alle støttede land, eller velg et land for å se bankene der. Velg banken og godkjenn lesetilgang i finAPI. Når du kommer tilbake, vises banken og kontoene i tabellen.",
       "Åpne <strong>Økonomi</strong> › <strong>Bankavstemming</strong> › <strong>Importer kontoutskrift</strong>. Velg kontoen, skriv inn sluttdatoen for kontoutskriften og bankens utgående saldo, og legg ved originalfilen i UTF-8 CSV-format. Du kan også åpne kontoen under <strong>Kontoer</strong> og velge <strong>Bankavstemming</strong>. Den samme kontoen forblir valgt under importen og når du går tilbake.",
       "Bruk kolonnene <code>reference,date,description,amount</code>, datoer i formatet <code>YYYY-MM-DD</code> og beløp med desimalpunktum. Bruk positive beløp for innbetalinger og negative beløp for utbetalinger.",
       "For en periode uten bevegelser på kontoen laster du opp en CSV-fil med bare kolonneoverskriftene ovenfor. Legg inn en sluttdato i den åpne perioden som kontoen ikke allerede har en lagret utskrift for. Angi sluttsaldoen fra forrige kontoutskrift eller kontoens åpningssaldo hvis dette er den første utskriften. Velg <strong>Gjennomgå import</strong> og deretter <strong>Importer kontoutskrift</strong>.",
@@ -110,7 +111,9 @@
     ]
   },
   "financeCashReports": {
-    "text": ["Nye eksporter inneholder inngående og utgående kontantsaldo for perioden. Reverseringer bruker valutakursen på datoen for den opprinnelige posteringen. Skjæringstidspunktet for fordringer følger rapportens tidssone."],
+    "text": [
+      "Nye eksporter inneholder inngående og utgående kontantsaldo for perioden. Reverseringer bruker valutakursen på datoen for den opprinnelige posteringen. Skjæringstidspunktet for fordringer følger rapportens tidssone."
+    ],
     "title": "Gjennomgå kontantrapporter og lås en eksport til revisor",
     "steps": [
       "I <strong>Økonomi</strong> finner du <strong>Kontantsaldoer</strong> og velger <strong>Rapporter</strong>. Angi <strong>Fra</strong> og <strong>Til</strong>, velg eventuelt en rapporteringsvaluta, og velg <strong>Bruk periode</strong>.",
@@ -132,15 +135,15 @@
   "financeReporting": {
     "title": "Angi rapporteringsinnstillinger og valutakurser",
     "steps": [
-      "I <strong>Økonomi</strong> › <strong>Innstillinger</strong> angir du en rapporteringsvaluta, tidssone og starten på regnskapsåret.",
-      "For å lagre en valutakurs velger du <strong>Legg til valutakurs</strong> under <strong>Innstillinger</strong>. Angi kilde- og målvaluta, kursdato, kurs og kilde. Bruk <strong>Korriger kurs</strong> for å erstatte en lagret verdi. Tidligere versjoner beholdes i historikken.",
+      "I <strong>Administrasjon › Økonomi</strong> › <strong>Rapportering</strong> angir du en rapporteringsvaluta, tidssone og starten på regnskapsåret.",
+      "For å lagre en valutakurs velger du <strong>Legg til valutakurs</strong> under <strong>Rapportering</strong>. Angi kilde- og målvaluta, kursdato, kurs og kilde. Bruk <strong>Korriger kurs</strong> for å erstatte en lagret verdi. Tidligere versjoner beholdes i historikken.",
       "Bruk <strong>Forhåndsvis konvertering</strong> for å kontrollere et valutapar, en dato og et beløp. Nessie konverterer bare når en lagret kurs samsvarer med retningen og datoen. Opprinnelig beløp og valuta beholdes slik de ble registrert."
     ]
   },
   "financeInvoices": {
     "title": "Klargjør og utsted en faktura eller kreditnota",
     "steps": [
-      "Sett opp <strong>Utsteder og nummerering</strong> i <strong>Økonomi</strong>. Åpne <strong>Fakturautkast</strong>, velg en lagret teamkunde å fakturere, fyll ut dokumentet og lagre det. For å klargjøre en kreditnota åpner du den utstedte fakturaen og velger <strong>Gjennomgå kreditnota</strong>.",
+      "Sett opp <strong>Utsteder og nummerering</strong> i <strong>Administrasjon › Økonomi</strong>. Åpne <strong>Fakturautkast</strong>, velg en lagret teamkunde å fakturere, fyll ut dokumentet og lagre det. For å klargjøre en kreditnota åpner du den utstedte fakturaen og velger <strong>Gjennomgå kreditnota</strong>.",
       "Åpne det lagrede utkastet og velg <strong>Gjennomgå lagret faktura</strong>. Kontroller opplysningene og velg <strong>Klargjør nummerert dokument</strong>. Bruk <strong>Åpne nummerert klargjøring</strong> eller finn den under <strong>Klargjorte dokumenter</strong>, og velg deretter <strong>Last ned fast PDF</strong>.",
       "I klargjøringen velger du <strong>Koble til originalbevis</strong> og velger den originale JSON-filen fra en teamsak du kan lese. Kontroller at den registrerer når mottakeren fikk tilsendt den nøyaktige PDF-filen, eller når mottakeren fikk tilgang til den. Gå gjennom opplysningene og velg <strong>Registrer dette beviset</strong>.",
       "For tsjekkiske dokumenter som krever erklæringer, kan hver ansvarlige person bruke <strong>Last ned min erklæring</strong>. Deretter legger personen ved sin originale JSON-fil i en teamsak og registrerer sin egen aksept. De to rollene dekker to ulike ansvar: for transaksjonen og for regnskapsføringen.",
@@ -405,7 +408,7 @@
   "financeGeneralLedger": {
     "title": "Hovedbok",
     "text": [
-      "Åpne <strong>Finance › General ledger</strong>, og velg valuta og startdato. Legg til kontoer og bokfør inngående saldoer på den datoen. Kontroller lagrede poster og valutakurser før bokføring, reverser ved behov og lukk den gjennomgåtte perioden.",
+      "Åpne <strong>Administrasjon › Økonomi › Hovedbokoppsett</strong>, og velg valuta og startdato. Legg til kontoene her. Bokfør inngående saldoer på denne datoen under <strong>Finance › General ledger</strong>. Kontroller lagrede poster og valutakurser før bokføring, reverser ved behov og lukk den gjennomgåtte perioden.",
       "Gå gjennom forslag fra programmer i hovedboken. Kontroller ubokførte bilag før stenging, og bokfør senere korrigeringer i en åpen periode."
     ]
   }

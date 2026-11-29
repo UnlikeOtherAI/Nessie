@@ -35,7 +35,7 @@
   "financeCategories": {
     "title": "Categorize and tag transactions",
     "steps": [
-      "Open <strong>Finance</strong> › <strong>Preferences</strong> to add, rename, archive, or restore a category or tag. Archived items stay on existing transactions and are unavailable for new assignments. Open a category or tag to see the matching transactions.",
+      "Open <strong>Admin › Finance</strong> › <strong>Categories and tags</strong> to add, rename, archive, or restore a category or tag. Archived items stay on existing transactions and are unavailable for new assignments. Open a category or tag to see the matching transactions.",
       "In <strong>Transactions</strong>, open an entry to assign categories and tags. To split it between categories, enter amounts that add up to the original signed amount in the transaction’s currency. The entry keeps a history of these changes.",
       "Open the category and tag history to see the user ID for each new change."
     ]
@@ -78,6 +78,7 @@
   "financeBank": {
     "title": "Reconcile a bank statement",
     "steps": [
+      "In <strong>Admin › Finance › Bank connections</strong>, select Add your first bank connection. Search for your bank across supported countries or pick a country to browse its banks. Select your bank and approve read-only access in finAPI. When you return, the table shows the bank and its accounts.",
       "Open <strong>Finance</strong> › <strong>Bank reconciliation</strong> › <strong>Import statement</strong>. Choose the account, enter the statement end date and the bank’s closing balance, and attach the original UTF-8 CSV. You can also open the account in <strong>Accounts</strong> and choose <strong>Bank reconciliation</strong>. The same account stays selected during import and when you go back.",
       "Use the columns <code>reference,date,description,amount</code>, dates in <code>YYYY-MM-DD</code>, and amounts with a decimal point. Use positive amounts for money in and negative amounts for money out.",
       "For a period with no bank activity, upload a CSV with only the column headings above. Enter an end date in the open period with no statement already saved for that account and date. Enter the previous statement’s closing balance, or the account’s opening balance for its first statement. Choose <strong>Review import</strong>, then <strong>Import statement</strong>.",
@@ -110,7 +111,9 @@
     ]
   },
   "financeCashReports": {
-    "text": ["New exports include opening and closing cash balances for the period. Reversals use the exchange rate dated to the original entry. The receivables cutoff follows the reporting time zone."],
+    "text": [
+      "New exports include opening and closing cash balances for the period. Reversals use the exchange rate dated to the original entry. The receivables cutoff follows the reporting time zone."
+    ],
     "title": "Review cash reports and freeze an accountant export",
     "steps": [
       "In <strong>Finance</strong>, find <strong>Cash balances</strong> and choose <strong>Reports</strong>. Set <strong>From</strong> and <strong>Through</strong>, optionally choose a reporting currency, and select <strong>Apply period</strong>.",
@@ -132,15 +135,15 @@
   "financeReporting": {
     "title": "Set reporting preferences and exchange rates",
     "steps": [
-      "In <strong>Finance</strong> › <strong>Preferences</strong>, set a reporting currency, time zone, and fiscal year start.",
-      "To save a conversion rate, choose <strong>Add exchange rate</strong> in <strong>Preferences</strong>. Enter the source and target currencies, rate date, rate, and source. Use <strong>Correct rate</strong> to replace a saved value. Its earlier versions remain in history.",
+      "In <strong>Admin › Finance</strong> › <strong>Reporting</strong>, set a reporting currency, time zone, and fiscal year start.",
+      "To save a conversion rate, choose <strong>Add exchange rate</strong> in <strong>Reporting</strong>. Enter the source and target currencies, rate date, rate, and source. Use <strong>Correct rate</strong> to replace a saved value. Its earlier versions remain in history.",
       "Use <strong>Preview conversion</strong> to check a currency pair, date, and amount. Nessie converts only when a saved rate matches that direction and date. The original amount and currency remain as recorded."
     ]
   },
   "financeInvoices": {
     "title": "Prepare and issue an invoice or credit note",
     "steps": [
-      "Set up <strong>Issuer and numbering</strong> in <strong>Finance</strong>. Open <strong>Invoice drafts</strong>, choose a saved team client to bill, fill in the document and save it. To prepare a credit note, open the issued invoice and choose <strong>Review credit note</strong>.",
+      "Set up <strong>Issuer and numbering</strong> in <strong>Admin › Finance</strong>. Open <strong>Invoice drafts</strong>, choose a saved team client to bill, fill in the document and save it. To prepare a credit note, open the issued invoice and choose <strong>Review credit note</strong>.",
       "Open the saved draft and choose <strong>Review saved invoice</strong>. Check the facts and choose <strong>Prepare numbered document</strong>. Use <strong>Open numbered preparation</strong> or find it under <strong>Prepared documents</strong>, then choose <strong>Download fixed PDF</strong>.",
       "In the preparation, choose <strong>Link original evidence</strong> and select the original JSON from a team ticket you can read. Check that it records when the recipient was sent the exact PDF or could access it. Review the facts and choose <strong>Record this evidence</strong>.",
       "For Czech documents that require declarations, each responsible person can use <strong>Download my declaration</strong>, then attach their original JSON to a team ticket and record their own acceptance. The two roles cover responsibility for the transaction and for the accounting entry.",
@@ -405,7 +408,7 @@
   "financeGeneralLedger": {
     "title": "General ledger",
     "text": [
-      "Open <strong>Finance › General ledger</strong> and choose the book currency and first accounting date. Add the accounts and post the opening balances on that date. Use Source review to choose accounts and check dated exchange rates for saved Finance records. Open a journal to reverse it in an open period. Review the accounting reports and pending records before using Period close to lock dates.",
+      "Open <strong>Admin › Finance › Ledger setup</strong> and choose the book currency and first accounting date. Add the accounts here. In <strong>Finance › General ledger</strong>, post the opening balances for that date. Use Source review to choose accounts and check dated exchange rates for saved Finance records. Open a journal to reverse it in an open period. Review the accounting reports and pending records before using Period close to lock dates.",
       "Review requests from connected programs in General ledger. Check unposted sources before closing and record any later adjustment in an open period."
     ]
   }

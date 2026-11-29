@@ -15,7 +15,7 @@ import { FormField } from '../../../shared/FormField'
 import { Input } from '../../../shared/FormControls'
 import { FinanceDataTable } from '../FinanceDataTable'
 import { CashForm } from './CashForm'
-import { CashReportingPreferences } from './CashReportingPreferences'
+import { financeSettingsPath } from '../../../../navigation/finance-settings-paths'
 import { CashReceiptDetail } from './CashReceiptDetail'
 import { CashFacts } from './CashFacts'
 import { CashReportsWorkspace } from './CashReportsWorkspace'
@@ -25,19 +25,9 @@ import { Icon } from '../../../primitives/icons'
 import type { PageHeaderAction } from '../../../shared/ResponsivePageHeader'
 import { PayableWorkspace } from '../payables/PayableWorkspace'
 import { CashLabelFilters } from './CashLabelFilters'
-import { CashLabelPreferences } from './CashLabelPreferences'
 import { cashRecoveryPath, useCashRecoveryCapability } from '../../../../facades/finance-cash/recovery'
 
 type Editor = { action: CashAction; selection?: FinanceCashRow }
-function CashPreferencesWorkspace() {
-  const { t } = useTranslation('finance')
-  const open = useOpenRoute()
-  return <div className="flex h-full min-h-0 min-w-0 flex-col" data-nessie-private>
-    <ScreenHeader title={cashAreaLabel('preferences', t)} onBack={() => { void open('/finance') }} />
-    <PageBody><CashReportingPreferences /><CashLabelPreferences /></PageBody>
-  </div>
-}
-
 function CashInventory({ area, accountId }: { area: FinanceCashArea; accountId?: string }) {
   const { t, i18n } = useTranslation('finance')
   const [params, setParams] = useSearchParams()
@@ -92,6 +82,10 @@ function CashInventory({ area, accountId }: { area: FinanceCashArea; accountId?:
     id: a.id, label: a.label, priority: 100 - index, primary: index === 0,
     onSelect: () => start(a.id as CashAction, account),
   }))
+  if (area === 'accounts' && data) headerActions.push({
+    id: 'bankConnections', label: t('bankSettings.tabs.banks'), priority: 82,
+    onSelect: () => { if (query.canUse()) void open(financeSettingsPath('banks')) },
+  })
   if (area === 'transactions' && data && !accountId) headerActions.push({
     id: 'templates', label: cashAreaLabel('templates', t), priority: 80,
     onSelect: () => { if (query.canUse()) void open(cashPagePath('templates')) },
@@ -159,7 +153,6 @@ export function CashWorkspace({ area, recordId }: { area: FinanceCashArea; recor
   const { t } = useTranslation('finance')
   const open = useOpenRoute()
   if (!recordId && area === 'reports') return <CashReportsWorkspace />
-  if (!recordId && area === 'preferences') return <CashPreferencesWorkspace />
   if (!recordId) return <CashInventory area={area} />
   const record = z.string().uuid().safeParse(recordId)
   if (record.success && area === 'suppliers') return <PayableWorkspace supplierId={record.data.toLowerCase()} />

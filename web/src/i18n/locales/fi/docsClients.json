@@ -35,7 +35,7 @@
   "financeCategories": {
     "title": "Tapahtumien luokittelu ja tunnisteet",
     "steps": [
-      "Avaa <strong>Talous</strong> › <strong>Asetukset</strong>, jos haluat lisätä, nimetä uudelleen, arkistoida tai palauttaa luokan tai tunnisteen. Arkistoidut kohteet pysyvät olemassa olevissa tapahtumissa, mutta niitä ei voi enää liittää uusiin tapahtumiin. Avaa luokka tai tunniste nähdäksesi siihen liittyvät tapahtumat.",
+      "Avaa <strong>Ylläpito › Talous</strong> › <strong>Luokat ja tunnisteet</strong>, jos haluat lisätä, nimetä uudelleen, arkistoida tai palauttaa luokan tai tunnisteen. Arkistoidut kohteet pysyvät olemassa olevissa tapahtumissa, mutta niitä ei voi enää liittää uusiin tapahtumiin. Avaa luokka tai tunniste nähdäksesi siihen liittyvät tapahtumat.",
       "Avaa <strong>Tapahtumat</strong>-näkymässä merkintä liittääksesi siihen luokkia ja tunnisteita. Jos haluat jakaa merkinnän useiden luokkien kesken, syötä summat, jotka yhteensä vastaavat alkuperäistä etumerkillistä summaa tapahtuman valuutassa. Merkintä säilyttää historian näistä muutoksista.",
       "Luokka- ja tunnistehistoria näyttää jokaisen uuden muutoksen käyttäjätunnisteen."
     ]
@@ -78,6 +78,7 @@
   "financeBank": {
     "title": "Täsmäytä pankkitiliote",
     "steps": [
+      "Lisää ensimmäinen pankkiyhteytesi kohdassa <strong>Ylläpito › Talous › Pankkiyhteydet</strong>. Hae pankkia kaikista tuetuista maista tai valitse maa nähdäksesi sen pankit. Valitse pankki ja myönnä finAPIssa lukuoikeus. Kun palaat, näet pankin ja sen tilit taulukossa.",
       "Avaa <strong>Talous</strong> › <strong>Pankkitäsmäytys</strong> › <strong>Tuo tiliote</strong>. Valitse tili, anna tiliotteen loppupäivä ja pankin loppusaldo sekä liitä alkuperäinen UTF-8 CSV -tiedosto. Voit myös avata tilin kohdassa <strong>Tilit</strong> ja valita <strong>Pankkitäsmäytys</strong>. Sama tili pysyy valittuna tuonnin aikana ja kun palaat takaisin.",
       "Käytä sarakkeita <code>reference,date,description,amount</code>, päivämäärät muodossa <code>YYYY-MM-DD</code> ja summat desimaalipisteellä. Käytä positiivisia summia rahan tulolle ja negatiivisia summia rahan lähdölle.",
       "Jos tilillä ei ollut pankkitapahtumia, lataa CSV-tiedosto, jossa on vain edellä mainitut sarakeotsikot. Anna avoimelle kaudelle kuuluva päättymispäivä, jolle ei ole vielä tallennettu tämän tilin tiliotetta. Anna edellisen tiliotteen loppusaldo tai ensimmäiselle tiliotteelle tilin alkusaldo. Valitse <strong>Tarkista tuonti</strong> ja sitten <strong>Tuo tiliote</strong>.",
@@ -110,7 +111,9 @@
     ]
   },
   "financeCashReports": {
-    "text": ["Uudet viennit sisältävät kauden alku- ja loppusaldot. Vastakirjauksissa käytetään alkuperäisen kirjauksen päivämäärän vaihtokurssia. Myyntisaamisten katkaisussa noudatetaan raportin aikavyöhykettä."],
+    "text": [
+      "Uudet viennit sisältävät kauden alku- ja loppusaldot. Vastakirjauksissa käytetään alkuperäisen kirjauksen päivämäärän vaihtokurssia. Myyntisaamisten katkaisussa noudatetaan raportin aikavyöhykettä."
+    ],
     "title": "Tarkista kassaraportit ja lukitse kirjanpitäjän vienti",
     "steps": [
       "Avaa <strong>Talous</strong>-kohdasta <strong>Kassasaldot</strong> ja valitse <strong>Raportit</strong>. Aseta <strong>Alkaen</strong> ja <strong>Päättyen</strong>, valitse halutessasi raportointivaluutta ja valitse <strong>Käytä jaksoa</strong>.",
@@ -132,15 +135,15 @@
   "financeReporting": {
     "title": "Määritä raportointiasetukset ja valuuttakurssit",
     "steps": [
-      "Avaa <strong>Talous</strong> › <strong>Asetukset</strong> ja aseta raportointivaluutta, aikavyöhyke ja tilikauden alkamispäivä.",
-      "Tallentaaksesi valuuttakurssin, valitse <strong>Lisää valuuttakurssi</strong> kohdasta <strong>Asetukset</strong>. Syötä lähde- ja kohdevaluutta, kurssin päivämäärä, kurssi ja lähde. Korvaa tallennettu arvo valitsemalla <strong>Korjaa kurssi</strong>. Aiemmat versiot säilyvät historiassa.",
+      "Avaa <strong>Ylläpito › Talous</strong> › <strong>Raportointi</strong> ja aseta raportointivaluutta, aikavyöhyke ja tilikauden alkamispäivä.",
+      "Tallentaaksesi valuuttakurssin, valitse <strong>Lisää valuuttakurssi</strong> kohdasta <strong>Raportointi</strong>. Syötä lähde- ja kohdevaluutta, kurssin päivämäärä, kurssi ja lähde. Korvaa tallennettu arvo valitsemalla <strong>Korjaa kurssi</strong>. Aiemmat versiot säilyvät historiassa.",
       "Tarkista valuuttapari, päivämäärä ja summa valitsemalla <strong>Esikatsele muunnos</strong>. Nessie muuntaa summan vain, kun tallennettu kurssi vastaa tätä suuntaa ja päivämäärää. Alkuperäinen summa ja valuutta säilyvät kirjatussa muodossa."
     ]
   },
   "financeInvoices": {
     "title": "Valmistele ja anna lasku tai hyvityslasku",
     "steps": [
-      "Määritä <strong>Laskuttaja ja numerointi</strong> kohdassa <strong>Talous</strong>. Avaa <strong>Laskuluonnokset</strong>, valitse laskutettava tallennettu tiimin asiakas, täytä asiakirja ja tallenna se. Hyvityslaskun valmistelemiseksi avaa annettu lasku ja valitse <strong>Tarkista hyvityslasku</strong>.",
+      "Määritä <strong>Laskuttaja ja numerointi</strong> kohdassa <strong>Ylläpito › Talous</strong>. Avaa <strong>Laskuluonnokset</strong>, valitse laskutettava tallennettu tiimin asiakas, täytä asiakirja ja tallenna se. Hyvityslaskun valmistelemiseksi avaa annettu lasku ja valitse <strong>Tarkista hyvityslasku</strong>.",
       "Avaa tallennettu luonnos ja valitse <strong>Tarkista tallennettu lasku</strong>. Tarkista tiedot ja valitse <strong>Valmistele numeroitu asiakirja</strong>. Avaa se kohdasta <strong>Avaa numeroitu valmistelu</strong> tai etsi se kohdasta <strong>Valmistellut asiakirjat</strong> ja valitse sitten <strong>Lataa kiinteä PDF</strong>.",
       "Valmistelussa valitse <strong>Liitä alkuperäinen todiste</strong> ja valitse tiimin tiketistä, jonka voit lukea, alkuperäinen JSON-tiedosto. Tarkista, että se tallentaa ajankohdan, jolloin vastaanottajalle lähetettiin tarkka PDF tai jolloin hän pääsi siihen käsiksi. Tarkista tiedot ja valitse <strong>Kirjaa tämä todiste</strong>.",
       "Tšekin kirjanpitovelvoitteita koskevien asiakirjojen osalta kukin vastuuhenkilö voi valita <strong>Lataa oma vakuutus</strong>, liittää oman alkuperäisen JSON-tiedostonsa tiimin tiketiin ja kirjata oman hyväksyntänsä. Kaksi roolia kattavat kaksi erillistä vastuuta: liiketapahtumasta ja kirjanpitokirjauksesta.",
@@ -405,7 +408,7 @@
   "financeGeneralLedger": {
     "title": "Pääkirja",
     "text": [
-      "Avaa <strong>Finance › General ledger</strong> ja valitse valuutta ja aloituspäivä. Lisää tilit ja kirjaa alkusaldot tälle päivälle. Tarkista tallennetut tapahtumat ja valuuttakurssit ennen kirjaamista, tee tarvittaessa vastakirjaus ja sulje tarkastettu kausi.",
+      "Avaa <strong>Ylläpito › Talous › Pääkirjan asetukset</strong> ja valitse valuutta ja aloituspäivä. Lisää tilit tässä. Kirjaa alkusaldot kyseiselle päivälle kohdassa <strong>Finance › General ledger</strong>. Tarkista tallennetut tapahtumat ja valuuttakurssit ennen kirjaamista, tee tarvittaessa vastakirjaus ja sulje tarkastettu kausi.",
       "Tarkista ohjelmien ehdotukset pääkirjassa. Tarkista kirjaamattomat tositteet ennen sulkemista ja kirjaa myöhemmät oikaisut avoimelle kaudelle."
     ]
   }

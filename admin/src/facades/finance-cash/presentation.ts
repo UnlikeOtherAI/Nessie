@@ -4,7 +4,7 @@ import { formatNativeSummaryAmount } from '../finance-native-summary/presentatio
 import { bankListPath } from './bank-model'
 
 export type CashText = (key: string) => string
-export const cashAreas = ['accounts', 'transactions', 'receipts', 'suppliers', 'reconciliation', 'schedules', 'templates', 'reports', 'preferences'] as const
+export const cashAreas = ['accounts', 'transactions', 'receipts', 'suppliers', 'reconciliation', 'schedules', 'templates', 'reports'] as const
 const columns: Record<FinanceCashArea, (keyof FinanceCashRow)[]> = {
   accounts: ['title', 'date', 'amount', 'archived'],
   transactions: ['title', 'date', 'account', 'transferAccount', 'amount', 'kind', 'matched'],

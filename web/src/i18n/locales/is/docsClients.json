@@ -35,7 +35,7 @@
   "financeCategories": {
     "title": "Flokkið og merkið færslur",
     "steps": [
-      "Opnið <strong>Fjármál</strong> › <strong>Stillingar</strong> til að bæta við, endurnefna, geyma eða endurheimta flokk eða merki. Geymd atriði haldast á fyrirliggjandi færslum en er ekki hægt að úthluta á nýjar færslur. Opnið flokk eða merki til að sjá færslur sem tengjast því.",
+      "Opnið <strong>Stjórnun › Fjármál</strong> › <strong>Flokkar og merki</strong> til að bæta við, endurnefna, geyma eða endurheimta flokk eða merki. Geymd atriði haldast á fyrirliggjandi færslum en er ekki hægt að úthluta á nýjar færslur. Opnið flokk eða merki til að sjá færslur sem tengjast því.",
       "Í <strong>Færslur</strong> opnið þið færslu til að úthluta flokkum og merkjum. Til að skipta henni milli flokka skal slá inn fjárhæðir sem leggjast saman í upphaflegu fjárhæðina með sama formerki í gjaldmiðli færslunnar. Færslan heldur skrá yfir þessar breytingar.",
       "Ferill flokka og merkja sýnir auðkenni notandans fyrir hverja nýja breytingu."
     ]
@@ -78,6 +78,7 @@
   "financeBank": {
     "title": "Afstemma bankayfirlit",
     "steps": [
+      "Undir <strong>Stjórnun › Fjármál › Bankatengingar</strong> skaltu bæta við fyrstu bankatengingunni. Leitaðu að bankanum í öllum studdum löndum eða veldu land til að sjá banka þess. Veldu bankann og samþykktu lesaðgang í finAPI. Þegar þú kemur aftur birtast bankinn og reikningar hans í töflunni.",
       "Opnið <strong>Fjármál</strong> › <strong>Bankaafstemming</strong> › <strong>Flytja inn yfirlit</strong>. Veljið reikning, skráið lokadagsetningu yfirlitsins og lokastöðu bankans og hengið við upprunalega UTF-8 CSV-skrá. Þú getur líka opnað reikninginn undir <strong>Reikningar</strong> og valið <strong>Bankaafstemming</strong>. Sami reikningur er valinn meðan á innflutningi stendur og þegar þú ferð til baka.",
       "Notið dálkana <code>reference,date,description,amount</code>, dagsetningar á sniðinu <code>YYYY-MM-DD</code> og upphæðir með tugapunkti. Notið jákvæðar upphæðir fyrir peninga inn og neikvæðar upphæðir fyrir peninga út.",
       "Til að skrá tímabil án hreyfinga á bankareikningi skaltu hlaða upp CSV-skrá sem inniheldur aðeins dálkahausana hér að ofan. Sláðu inn lokadag innan opins tímabils sem ekki er þegar til vistað yfirlit fyrir á þessum reikningi. Sláðu inn lokastöðu fyrra yfirlits eða upphafsstöðu reikningsins ef þetta er fyrsta yfirlitið. Veldu <strong>Yfirfara innflutning</strong> og síðan <strong>Flytja inn yfirlit</strong>.",
@@ -110,7 +111,9 @@
     ]
   },
   "financeCashReports": {
-    "text": ["Nýr útflutningur inniheldur upphafs- og lokastöðu handbærs fjár á tímabilinu. Bakfærslur nota gengi á dagsetningu upphaflegu færslunnar. Viðmiðunartími krafna miðast við tímabelti skýrslunnar."],
+    "text": [
+      "Nýr útflutningur inniheldur upphafs- og lokastöðu handbærs fjár á tímabilinu. Bakfærslur nota gengi á dagsetningu upphaflegu færslunnar. Viðmiðunartími krafna miðast við tímabelti skýrslunnar."
+    ],
     "title": "Yfirfara sjóðskýrslur og frysta útflutning fyrir bókara",
     "steps": [
       "Í <strong>Fjármál</strong> finnið þið <strong>Sjóðsstaða</strong> og veljið <strong>Skýrslur</strong>. Stillið <strong>Frá</strong> og <strong>Til</strong>, veljið ef vill skýrslugjaldmiðil og veljið <strong>Beita tímabili</strong>.",
@@ -132,15 +135,15 @@
   "financeReporting": {
     "title": "Stilla skýrslustillingar og gengi",
     "steps": [
-      "Í <strong>Fjármál</strong> › <strong>Stillingar</strong>, stillið skýrslugjaldmiðil, tímabelti og upphaf reikningsárs.",
-      "Til að vista gengi skal velja <strong>Bæta við gengi</strong> í <strong>Stillingar</strong>. Slá inn uppruna- og markgjaldmiðil, gengisdagsetningu, gengi og heimild. Notið <strong>Leiðrétta gengi</strong> til að skipta út vistuðu gildi. Fyrri útgáfur haldast í sögu.",
+      "Í <strong>Stjórnun › Fjármál</strong> › <strong>Skýrslugerð</strong>, stillið skýrslugjaldmiðil, tímabelti og upphaf reikningsárs.",
+      "Til að vista gengi skal velja <strong>Bæta við gengi</strong> í <strong>Skýrslugerð</strong>. Slá inn uppruna- og markgjaldmiðil, gengisdagsetningu, gengi og heimild. Notið <strong>Leiðrétta gengi</strong> til að skipta út vistuðu gildi. Fyrri útgáfur haldast í sögu.",
       "Notið <strong>Forskoða umreikning</strong> til að athuga gjaldmiðlapar, dagsetningu og fjárhæð. Nessie umreiknar aðeins þegar vistað gengi passar við þessa stefnu og dagsetningu. Upphaflega fjárhæðin og gjaldmiðillinn haldast eins og þeir voru skráðir."
     ]
   },
   "financeInvoices": {
     "title": "Undirbúa og gefa út reikning eða kreditreikning",
     "steps": [
-      "Setjið upp <strong>Útgefandi og númerun</strong> í <strong>Fjármál</strong>. Opnið <strong>Reikningsdrög</strong>, veljið vistaðan viðskiptavin teymisins sem á að rukka, fyllið út skjalið og vistið það. Til að undirbúa kreditreikning skal opna útgefinn reikning og velja <strong>Yfirfara kreditreikning</strong>.",
+      "Setjið upp <strong>Útgefandi og númerun</strong> í <strong>Stjórnun › Fjármál</strong>. Opnið <strong>Reikningsdrög</strong>, veljið vistaðan viðskiptavin teymisins sem á að rukka, fyllið út skjalið og vistið það. Til að undirbúa kreditreikning skal opna útgefinn reikning og velja <strong>Yfirfara kreditreikning</strong>.",
       "Opnið vistuðu drögin og veljið <strong>Yfirfara vistaðan reikning</strong>. Athugið staðreyndirnar og veljið <strong>Undirbúa númerað skjal</strong>. Notið <strong>Opna númerað undirbúningsskjal</strong> eða finnið það undir <strong>Undirbúin skjöl</strong> og veljið síðan <strong>Sækja fast PDF</strong>.",
       "Í undirbúningnum veljið þið <strong>Tengja upprunaleg sönnunargögn</strong> og veljið upprunalegu JSON-skrána úr teymisbeiðni sem þið getið lesið. Gakktu úr skugga um að hún skrái hvenær viðtakandanum var send nákvæmlega þessi PDF-skrá eða hvenær hann gat nálgast hana. Yfirfarið staðreyndirnar og veljið <strong>Skrá þessi gögn</strong>.",
       "Fyrir tékknesk skjöl sem krefjast yfirlýsinga getur hver ábyrgðaraðili valið <strong>Sækja yfirlýsingu mína</strong>, hengt upprunalegu JSON-skrána sína við teymisbeiðni og skráð eigið samþykki. Þetta eru tvær aðskildar skyldur: önnur nær til ábyrgðar á viðskiptunum, hin til ábyrgðar á bókhaldsfærslunni.",
@@ -405,7 +408,7 @@
   "financeGeneralLedger": {
     "title": "Fjárhagsbók",
     "text": [
-      "Opnaðu <strong>Finance › General ledger</strong> og veldu gjaldmiðil og upphafsdag. Bættu við reikningum og bókaðu upphafsstöðu á þeim degi. Yfirfarðu færslur og gengi fyrir bókun, bakfærðu eftir þörfum og lokaðu yfirförnu tímabili.",
+      "Opnaðu <strong>Stjórnun › Fjármál › Uppsetning aðalbókar</strong> og veldu gjaldmiðil og upphafsdag. Bættu reikningunum við hér. Bókaðu upphafsstöðurnar á þeirri dagsetningu í <strong>Finance › General ledger</strong>. Yfirfarðu færslur og gengi fyrir bókun, bakfærðu eftir þörfum og lokaðu yfirförnu tímabili.",
       "Farðu yfir tillögur forrita í aðalbók. Yfirfarðu óbókuð fylgiskjöl fyrir lokun og bókaðu síðari leiðréttingar á opnu tímabili."
     ]
   }

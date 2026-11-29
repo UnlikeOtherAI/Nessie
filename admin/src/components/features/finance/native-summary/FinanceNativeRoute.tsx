@@ -1,7 +1,7 @@
+import { financeSettingsPath } from '../../../../navigation/finance-settings-paths'
 import { useMemo } from 'react'
 import { useLocation, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { FinanceNativeIssuerPage } from '../native-issuer'
 import { FinanceNativeDocumentInventory, FinanceNativeDocumentPage } from '../native-documents'
 import { DocumentDisputes } from '../native-documents/DocumentDisputes'
 import { FinanceNativeSettlementInventory, FinanceNativeSettlementPage } from '../native-settlements'
@@ -77,8 +77,6 @@ export const FinanceNativeRoute = () => {
     <PageBody><p role="status">{t('state.' + state)}</p></PageBody>
   </>
   if (!admission.enabled || invalid || !snapshotTimes.success) return missing(admission.enabled ? 'invalid' : 'denied')
-  if (pathname === '/finance/live/issuer') return ports.issuer
-    ? <FinanceNativeIssuerPage key={admission.identity} {...ports.issuer} /> : missing('unavailable')
   const client = filter.state === 'client' ? filter.client : undefined
   if (settlementList) return ports.settlementInventory
     ? <FinanceNativeSettlementInventory key={admission.identity + search}
@@ -118,7 +116,7 @@ export const FinanceNativeRoute = () => {
         invoiceId={action.document.id} gateway={ports.creditGateway}
         beforeOpen={async () => { if (!action.canUse() || !context.canUse()) throw new Error('Retired native credit doorway') }}
         onRecorded={id => { if (action.canUse() && context.canUse()) void open(preparationPath('credit', id)) }}
-        onConfigureIssuer={() => { if (action.canUse()) void open('/finance/live/issuer') }} /> : null}
+        onConfigureIssuer={() => { if (action.canUse()) void open(financeSettingsPath('issuer')) }} /> : null}
       {canViewCredit ? <PreparationDoorway kind="credit" origin={{ originalInvoiceId: action.document.id }}
         canUse={() => action.canUse() && context.canUse()} /> : null}
     </> : undefined} />

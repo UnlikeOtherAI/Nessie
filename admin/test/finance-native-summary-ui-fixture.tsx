@@ -90,7 +90,7 @@ export const mountNativeSummary = async (client = false, receipt = false) => {
       output.population.clientFilter = client ? summaryClient : null
       return { output, disputePrefix: state.complete ? summaryDisputePrefix() : null,
         coverage: { ...summaryCoverage(), disputes: state.complete ? 'complete' : 'unavailable' } }
-    } } }, h(FinanceNativeSummary, { reference: client ? summaryClient : undefined, home: !client }))
+    } } }, h(FinanceNativeSummary, { reference: client ? summaryClient : undefined }))
   const render = async (principal = me.user.id, teamId = me.context.teamId) => {
     const session = { me: { ...me, context: { ...me.context, teamId },
       user: { ...me.user, id: principal } } } as AuthSessionContextValue

@@ -1,0 +1,71 @@
+import { useLocation, useSearchParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { ConnectedFinanceNativeProvider } from '../../components/features/finance/native-summary/ConnectedFinanceNativeProvider'
+import { useFinanceNativeIntegration } from '../../components/features/finance/native-summary/integration'
+import { FinanceNativeIssuerPage } from '../../components/features/finance/native-issuer'
+import { FinanceLiveHelp } from '../../components/features/finance/help/FinanceLiveHelp'
+import { BankConnections } from '../../components/features/finance/bank/BankConnections'
+import { CashReportingPreferences } from '../../components/features/finance/cash/CashReportingPreferences'
+import { CashLabelPreferences } from '../../components/features/finance/cash/CashLabelPreferences'
+import { LedgerAccountForm, LedgerDrafts, LedgerSetupForm } from '../../components/features/finance/general-ledger/LedgerForms'
+import { useGeneralLedger } from '../../facades/finance-general-ledger'
+import { useFinancePageAdmission } from '../../facades/finance-page-read'
+import { financeSettingsTabs } from '../../navigation/finance-settings-paths'
+import { useTabParam } from '../../navigation/useTabParam'
+import { ScreenHeader } from '../../components/shared/ScreenHeader'
+import { PageBody } from '../../components/shared/PageBody'
+import { TabBar } from '../../components/primitives/TabBar'
+import { Icon } from '../../components/primitives/icons'
+
+function LedgerSettings() {
+  const { t } = useTranslation('finance')
+  const query = useGeneralLedger()
+  const [params, setParams] = useSearchParams()
+  const editing = params.get('add') === 'account'
+  const setEditing = (next: boolean) => setParams(current => {
+    const value = new URLSearchParams(current)
+    if (next) value.set('add', 'account')
+    else value.delete('add')
+    return value
+  }, { replace: true })
+  if (query.isError) return <p role="alert">{t('cash.unavailable')} <button type="button" onClick={query.refetch}>{t('cash.retry')}</button></p>
+  const data = query.data
+  if (!data || !query.canUse()) return <p role="status">{t('cash.loading')}</p>
+  return <LedgerDrafts>{data.book ? <section className="grid justify-items-start gap-3">
+    <dl><dt>{t('ledger.currency')}</dt><dd>{data.book.currency}</dd>
+      <dt>{t('ledger.opensOn')}</dt><dd>{data.book.opensOn}</dd></dl>
+    {data.canWrite && (editing ? <LedgerAccountForm canUse={query.canUse}
+      onSaved={() => { setEditing(false); query.refetch() }} />
+      : <button type="button" className="admin-button admin-button-secondary min-h-11" onClick={() => setEditing(true)}>{t('ledger.addAccount')}</button>)}
+  </section> : <><p>{t('ledger.setupHelp')}</p>{data.canWrite
+    ? <LedgerSetupForm today={data.today} canUse={query.canUse} onSaved={query.refetch} />
+    : <p>{t('ledger.errors.denied')}</p>}</>}</LedgerDrafts>
+}
+function SettingsContent() {
+  const { t } = useTranslation('finance')
+  const { issuer } = useFinanceNativeIntegration()
+  const { enabled, identity } = useFinancePageAdmission()
+  const { pathname } = useLocation()
+  const [section, setSection] = useTabParam('section', financeSettingsTabs, 'banks',
+    { clears: ['tab', 'ratePage', 'rateFrom', 'rateTo', 'rateDate', 'proposal', 'bankReturn', 'add'] })
+  return <div className="flex h-full min-h-0 min-w-0 flex-col" data-nessie-private>
+    <ScreenHeader title={t('title')} leading={<Icon name="settings" size="lg" />} />
+    <PageBody>{enabled ? <>
+      <TabBar ariaLabel={t('title')} value={section} touchTarget role="tablist" idPrefix="finance-settings" onChange={setSection}
+        items={financeSettingsTabs.map(value => ({ value, label: t('bankSettings.tabs.' + value) }))} />
+      <div key={identity + pathname + section} role="tabpanel" id={'finance-settings-tabpanel-' + section}
+        aria-labelledby={'finance-settings-tab-' + section} className="grid min-w-0 gap-4">
+        {section === 'banks' && <BankConnections />}
+        {section === 'reporting' && <CashReportingPreferences />}
+        {section === 'labels' && <CashLabelPreferences />}
+        {section === 'issuer' && <FinanceNativeIssuerPage {...issuer} embedded />}
+        {section === 'ledger' && <LedgerSettings />}
+      </div>
+    </> : <p role="status">{t('cash.denied')}</p>}</PageBody>
+  </div>
+}
+export function FinanceSettingsPage() {
+  return <ConnectedFinanceNativeProvider>
+    <FinanceLiveHelp><SettingsContent /></FinanceLiveHelp>
+  </ConnectedFinanceNativeProvider>
+}

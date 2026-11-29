@@ -35,7 +35,7 @@
   "financeCategories": {
     "title": "Ikkategorizza u ittikketta t-tranżazzjonijiet",
     "steps": [
-      "Iftaħ <strong>Finanzi</strong> › <strong>Preferenzi</strong> biex iżżid, tbiddel isem, tarkivja jew terġa' tirkupra kategorija jew tikketta. L-oġġetti mtarkivjati jibqgħu fuq it-tranżazzjonijiet eżistenti u ma jkunux disponibbli għal assenjazzjonijiet ġodda. Iftaħ kategorija jew tikketta biex tara t-tranżazzjonijiet korrispondenti.",
+      "Iftaħ <strong>Amministrazzjoni › Finanzi</strong> › <strong>Kategoriji u tikketti</strong> biex iżżid, tbiddel isem, tarkivja jew terġa' tirkupra kategorija jew tikketta. L-oġġetti mtarkivjati jibqgħu fuq it-tranżazzjonijiet eżistenti u ma jkunux disponibbli għal assenjazzjonijiet ġodda. Iftaħ kategorija jew tikketta biex tara t-tranżazzjonijiet korrispondenti.",
       "Fi <strong>Tranżazzjonijiet</strong>, iftaħ ir-rekord biex tassenja kategoriji u tikketti. Biex tqassam ir-rekord bejn kategoriji, daħħal ammonti li jammontaw sal-ammont oriġinali bis-sinjal tiegħu fil-munita tat-tranżazzjoni. Ir-rekord iżomm storja ta' dawn il-bidliet.",
       "L-istorja tal-kategoriji u t-tikketti turi l-ID tal-utent għal kull bidla ġdida."
     ]
@@ -78,6 +78,7 @@
   "financeBank": {
     "title": "Ikkonċilja dikjarazzjoni bankarja",
     "steps": [
+      "F’<strong>Amministrazzjoni › Finanzi › Konnessjonijiet bankarji</strong>, żid l-ewwel konnessjoni bankarja tiegħek. Fittex il-bank fil-pajjiżi kollha appoġġjati jew agħżel pajjiż biex tara l-banek tiegħu. Agħżel il-bank u approva l-aċċess għall-qari biss f’finAPI. Meta terġa’ lura, fit-tabella tara l-bank u l-kontijiet tiegħu.",
       "Iftaħ <strong>Finanzi</strong> › <strong>Konċiljazzjoni bankarja</strong> › <strong>Importa dikjarazzjoni</strong>. Agħżel il-kont, daħħal id-data tat-tmiem tad-dikjarazzjoni u l-bilanċ tal-għeluq tal-bank, u eħmeż il-CSV UTF-8 oriġinali. Tista’ wkoll tiftaħ il-kont minn <strong>Kontijiet</strong> u tagħżel <strong>Konċiljazzjoni bankarja</strong>. L-istess kont jibqa’ magħżul waqt l-importazzjoni u meta tmur lura.",
       "Uża l-kolonni <code>reference,date,description,amount</code>, id-dati fil-format <code>YYYY-MM-DD</code>, u ammonti b'punt deċimali. Uża ammonti pożittivi għal dħul u ammonti negattivi għal ħruġ.",
       "Għal perjodu mingħajr moviment fil-kont bankarju, tella’ fajl CSV li fih biss l-intestaturi tal-kolonni msemmija hawn fuq. Daħħal data tat-tmiem fil-perjodu miftuħ li għaliha għad m’hemmx dikjarazzjoni ssejvjata għal dan il-kont. Daħħal il-bilanċ tal-għeluq tad-dikjarazzjoni ta’ qabel, jew il-bilanċ tal-ftuħ tal-kont jekk din hi l-ewwel dikjarazzjoni. Agħżel <strong>Irrevedi l-importazzjoni</strong> u mbagħad <strong>Importa dikjarazzjoni</strong>.",
@@ -110,7 +111,9 @@
     ]
   },
   "financeCashReports": {
-    "text": ["L-esportazzjonijiet il-ġodda jinkludu l-bilanċ tal-flus fil-bidu u fit-tmiem tal-perjodu. Treġġigħ lura juża r-rata tal-kambju tad-data tal-entrata oriġinali. Il-limitu taż-żmien għar-riċevibbli jsegwi ż-żona tal-ħin tar-rapport."],
+    "text": [
+      "L-esportazzjonijiet il-ġodda jinkludu l-bilanċ tal-flus fil-bidu u fit-tmiem tal-perjodu. Treġġigħ lura juża r-rata tal-kambju tad-data tal-entrata oriġinali. Il-limitu taż-żmien għar-riċevibbli jsegwi ż-żona tal-ħin tar-rapport."
+    ],
     "title": "Irrevedi r-rapporti tal-flus u iffriża esportazzjoni għall-kontabbli",
     "steps": [
       "Fi <strong>Finanzi</strong>, sib <strong>Bilanċi tal-flus</strong> u agħżel <strong>Rapporti</strong>. Issettja <strong>Minn</strong> u <strong>Sa</strong>, agħżel munita tar-rapportar jekk trid, u agħżel <strong>Applika l-perjodu</strong>.",
@@ -132,15 +135,15 @@
   "financeReporting": {
     "title": "Issettja preferenzi tar-rapportar u r-rati tal-kambju",
     "steps": [
-      "Fi <strong>Finanzi</strong> › <strong>Preferenzi</strong>, issettja munita tar-rapportar, żona taż-żmien u l-bidu tas-sena finanzjarja.",
-      "Biex tissalva rata tal-kambju, agħżel <strong>Żid rata tal-kambju</strong> fi <strong>Preferenzi</strong>. Daħħal il-munitajiet tas-sors u tad-destinazzjoni, id-data tar-rata, ir-rata u s-sors. Uża <strong>Ikkoreġi r-rata</strong> biex tissostitwixxi valur salvat. Il-verżjonijiet preċedenti tiegħu jibqgħu fl-istorja.",
+      "Fi <strong>Amministrazzjoni › Finanzi</strong> › <strong>Rapportar</strong>, issettja munita tar-rapportar, żona taż-żmien u l-bidu tas-sena finanzjarja.",
+      "Biex tissalva rata tal-kambju, agħżel <strong>Żid rata tal-kambju</strong> fi <strong>Rapportar</strong>. Daħħal il-munitajiet tas-sors u tad-destinazzjoni, id-data tar-rata, ir-rata u s-sors. Uża <strong>Ikkoreġi r-rata</strong> biex tissostitwixxi valur salvat. Il-verżjonijiet preċedenti tiegħu jibqgħu fl-istorja.",
       "Uża <strong>Ara minn qabel il-konverżjoni</strong> biex tiċċekkja par ta' munitajiet, data u ammont. Nessie jikkonverti biss meta rata salvata taqbel mad-direzzjoni u mad-data. L-ammont oriġinali u l-munita oriġinali jibqgħu kif irreġistrati."
     ]
   },
   "financeInvoices": {
     "title": "Ħejji u oħroġ fattura jew nota ta' kreditu",
     "steps": [
-      "Issettja <strong>Emittent u numerazzjoni</strong> f'<strong>Finanzi</strong>. Iftaħ <strong>Abbozzi tal-fatturi</strong>, agħżel klijent tat-tim salvat li tfattura lilu, imla d-dokument u salvah. Biex tħejji nota ta' kreditu, iftaħ il-fattura maħruġa u agħżel <strong>Irrevedi n-nota ta' kreditu</strong>.",
+      "Issettja <strong>Emittent u numerazzjoni</strong> f'<strong>Amministrazzjoni › Finanzi</strong>. Iftaħ <strong>Abbozzi tal-fatturi</strong>, agħżel klijent tat-tim salvat li tfattura lilu, imla d-dokument u salvah. Biex tħejji nota ta' kreditu, iftaħ il-fattura maħruġa u agħżel <strong>Irrevedi n-nota ta' kreditu</strong>.",
       "Iftaħ l-abbozz salvat u agħżel <strong>Irrevedi l-fattura salvata</strong>. Iċċekkja l-fatti u agħżel <strong>Lesti d-dokument numerat</strong>. Uża <strong>Iftaħ il-preparazzjoni numerata</strong> jew sibha taħt <strong>Dokumenti preparati</strong>, imbagħad agħżel <strong>Niżżel il-PDF fiss</strong>.",
       "Fil-preparazzjoni, agħżel <strong>Irbot l-evidenza oriġinali</strong> u agħżel il-JSON oriġinali minn tiket tat-tim li tista' taqra. Iċċekkja li jirrekord meta d-destinatarju ngħata l-PDF eżatt jew seta' jaċċessah. Irrevedi l-fatti u agħżel <strong>Irrekord din l-evidenza</strong>.",
       "Għal dokumenti Ċeki li jeħtieġu dikjarazzjonijiet, kull persuna responsabbli tista' tuża <strong>Niżżel id-dikjarazzjoni tiegħi</strong>, imbagħad teħmeż il-JSON oriġinali tagħha ma' tiket tat-tim u tirrekord l-aċċettazzjoni tagħha stess. Iż-żewġ rwoli jkopru żewġ responsabbiltajiet distinti: waħda għat-tranżazzjoni u oħra għall-entrata kontabilistika.",
@@ -405,7 +408,7 @@
   "financeGeneralLedger": {
     "title": "Ktieb ġenerali",
     "text": [
-      "Iftaħ <strong>Finance › General ledger</strong> u agħżel il-munita u d-data tal-bidu. Żid il-kontijiet u rreġistra l-bilanċi tal-ftuħ f’dik id-data. Iċċekkja r-rekords u r-rati tal-kambju qabel tirreġistra, aqleb l-entrati meta jkun meħtieġ u agħlaq il-perjodu li tkun ivverifikajt.",
+      "Iftaħ <strong>Amministrazzjoni › Finanzi › Konfigurazzjoni tar-reġistru ġenerali</strong> u agħżel il-munita u d-data tal-bidu. Żid il-kontijiet hawn. F’<strong>Finance › General ledger</strong> irreġistra l-bilanċi tal-ftuħ għal dik id-data. Iċċekkja r-rekords u r-rati tal-kambju qabel tirreġistra, aqleb l-entrati meta jkun meħtieġ u agħlaq il-perjodu li tkun ivverifikajt.",
       "Irrevedi l-proposti tal-programmi fil-ktieb ġenerali. Iċċekkja d-dokumenti mhux irreġistrati qabel l-għeluq u rreġistra l-aġġustamenti sussegwenti f’perjodu miftuħ."
     ]
   }

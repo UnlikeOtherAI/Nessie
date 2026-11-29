@@ -19191,9 +19191,38 @@ model FinanceCashBook {
   preferencesRevision Int  @default(0) @map("preferences_revision")
   exchangeRates  FinanceExchangeRate[]
   reportExports  FinanceCashReportExport[]
+  bankConnections FinanceBankConnection[]
   labels         FinanceCashLabel[]
   @@unique([organizationId, teamId])
   @@map("finance_cash_books")
+}
+
+model FinanceBankConnection {
+  id           String @id @db.Uuid
+  bookId       String @map("book_id") @db.Uuid
+  actorId      String @map("actor_id") @db.Uuid
+  provider     String @default("plaid")
+  environment  String
+  status       String
+  credential   String?
+  institution  String?
+  snapshot     Json?
+  expiresAt    DateTime @map("expires_at")
+  refreshedAt  DateTime? @map("refreshed_at")
+  createdAt    DateTime @default(now()) @map("created_at")
+  book         FinanceCashBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  @@index([bookId, createdAt(sort: Desc)], map: "finance_bank_connections_book_idx")
+  @@map("finance_bank_connections")
+}
+
+model FinanceBankProviderCustomer {
+  providerScope String @map("provider_scope") @db.VarChar(100)
+  userId        String @map("user_id") @db.Uuid
+  customerId    String @map("customer_id") @db.VarChar(100)
+  credential    String?
+  @@id([providerScope, userId])
+  @@unique([providerScope, customerId], map: "finance_bank_customers_remote_key")
+  @@map("finance_bank_provider_customers")
 }
 
 model FinanceCashReportExport {

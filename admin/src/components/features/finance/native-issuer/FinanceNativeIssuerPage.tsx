@@ -15,7 +15,7 @@ import { IssuerSeries } from './IssuerSeries'
 import { IssuerProposals } from './IssuerProposals'
 
 const secondary = 'admin-button admin-button-secondary admin-button-wrap min-h-11 justify-self-start'
-const IssuerEditorPage = ({ gateway }: { gateway: FinanceNativeIssuerGateway }) => {
+const IssuerEditorPage = ({ gateway, embedded }: { gateway: FinanceNativeIssuerGateway; embedded?: boolean }) => {
   const { t } = useTranslation('financeNativeIssuer')
   const editor = useIssuerEditor(gateway)
   const open = useOpenRoute()
@@ -38,11 +38,7 @@ const IssuerEditorPage = ({ gateway }: { gateway: FinanceNativeIssuerGateway }) 
     Boolean(buffer.base?.commercialProfile?.ukTaxPointBasis?.evidenceReference), t)
   const { readNotice, intro, status, pending, retryStorage, rebase, current } = model
   const refresh = <button type="button" className={secondary} onClick={editor.refresh}>{model.refresh.label}</button>
-  return <div className="flex h-full min-h-0 min-w-0 flex-col" data-finance-native-issuer>
-    <ScreenHeader title={model.title} leading={<Icon name="organisation" size="lg" />} wrapTitle
-      onBack={() => { void open(model.back.path) }} />
-    <PageBody>
-      <div className="grid min-w-0 gap-6" data-nessie-private>
+  const content = <div className="grid min-w-0 gap-6" data-nessie-private data-finance-native-issuer>
         {actions?.view ? <IssuerProposals canConfigure={Boolean(editor.canConfigure)}
           canCreateSeries={Boolean(editor.canCreateSeries)} refresh={editor.refresh} /> : null}
         {intro ? <>
@@ -98,18 +94,22 @@ const IssuerEditorPage = ({ gateway }: { gateway: FinanceNativeIssuerGateway }) 
         </> : null}
         {readNotice ? <><p role={readNotice.alert ? 'alert' : 'status'}>{readNotice.message}</p>{refresh}</> : null}
       </div>
-    </PageBody>
+  return embedded ? content : <div className="flex h-full min-h-0 min-w-0 flex-col">
+    <ScreenHeader title={model.title} leading={<Icon name="organisation" size="lg" />} wrapTitle
+      onBack={() => { void open(model.back.path) }} />
+    <PageBody>{content}</PageBody>
   </div>
 }
 
-export const FinanceNativeIssuerPage = ({ gateway }: { gateway?: FinanceNativeIssuerGateway } = {}) => {
+type IssuerPageProps = { gateway?: FinanceNativeIssuerGateway; embedded?: boolean }
+export const FinanceNativeIssuerPage = ({ gateway, embedded }: IssuerPageProps = {}) => {
   const { t } = useTranslation('financeNativeIssuer')
   const admission = useFinancePageAdmission()
   const open = useOpenRoute()
-  if (!gateway || !admission.enabled) return <div className="flex h-full min-h-0 flex-col">
+  if (!gateway || !admission.enabled) return embedded ? <p role="status">{t('unavailable')}</p> : <div className="flex h-full min-h-0 flex-col">
     <ScreenHeader title={t('title')} leading={<Icon name="organisation" size="lg" />}
       onBack={() => { void open('/finance/live') }} />
     <PageBody><p role="status">{t('unavailable')}</p></PageBody>
   </div>
-  return <IssuerEditorPage key={admission.identity} gateway={gateway} />
+  return <IssuerEditorPage key={admission.identity} gateway={gateway} embedded={embedded} />
 }

@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { financeSettingsPath } from '../src/navigation/finance-settings-paths'
+import { financeHelpPage } from '../src/facades/finance-help/pages'
+import { isPrivateFinanceSiteAgentRoute } from '../src/lib/site-agent-page'
 import { bankProposalModel, bankSum, orderBankMatchEntries } from '../src/facades/finance-cash/bank-model'
 
 test('a combined bank match totals saved amounts exactly in each currency precision', () => {
@@ -34,4 +37,15 @@ test('a proposed statement change shows what approval would record', () => {
   const closing = bankProposalModel({ ...facts, action: 'statementClose' }, 'en-GB', t)
   assert.deepEqual(closing.facts.map(fact => fact.label), ['cash.account', 'bank.endDate', 'bank.closingAmount',
     'bank.recordedBalance', 'bank.difference'])
+})
+
+test('bank configuration and old issuer links resolve to private team Finance settings', () => {
+  assert.equal(financeSettingsPath('banks'), '/admin/finance')
+  assert.equal(financeSettingsPath('issuer', '?proposal=original'), '/admin/finance?proposal=original&section=issuer')
+  assert.equal(financeHelpPage('/admin/finance'), 'bankConnections')
+  assert.equal(isPrivateFinanceSiteAgentRoute('/admin/finance'), true)
+  assert.equal(isPrivateFinanceSiteAgentRoute('/admin/finance/'), true)
+  assert.equal(isPrivateFinanceSiteAgentRoute('/finance/live/cash/accounts'), true)
+  assert.equal(isPrivateFinanceSiteAgentRoute('/finance/receipts'), false)
+  assert.equal(isPrivateFinanceSiteAgentRoute('/admin/finance-other'), false)
 })

@@ -1,3 +1,4 @@
+import { financeSettingsRoot } from '../../../../navigation/finance-settings-paths'
 import { cashAreas, cashPagePath, cashAreaLabel } from '../../../../facades/finance-cash/presentation'
 import { useCashPage } from '../../../../facades/finance-cash/api'
 import { useTranslation } from 'react-i18next'
@@ -33,7 +34,7 @@ export const FinanceNativeHome = () => {
         <div className="contents" data-nessie-finance-navigation>
           {canOpenCash ? <RowList>{everydayCashAreas.map(cashRow)}</RowList> : null}
         </div>
-        <FinanceNativeSummary key={'native:' + admission.identity} home />
+        <FinanceNativeSummary key={'native:' + admission.identity} />
         <CashOverview key={'cash:' + admission.identity} />
         <div className="contents" data-nessie-finance-navigation>
           <RowList label={t('more')}>
@@ -46,6 +47,8 @@ export const FinanceNativeHome = () => {
               onClick={() => { if (drafts.canUse()) void open('/finance/live/drafts') }}
               trailing={<Icon name="chevronRight" size="sm" />} /> : null}
             <Row title={t('clients')} wrapTitle onClick={() => { void open('/finance/live/clients') }}
+              trailing={<Icon name="chevronRight" size="sm" />} />
+            <Row title={finance('bankSettings.settings')} wrapTitle onClick={() => { if (admission.enabled) void open(financeSettingsRoot) }}
               trailing={<Icon name="chevronRight" size="sm" />} />
             <Row title={t('demo')} wrapTitle onClick={() => { void open('/finance/overview') }}
               trailing={<Icon name="chevronRight" size="sm" />} />

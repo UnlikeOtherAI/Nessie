@@ -35,7 +35,7 @@
   "financeCategories": {
     "title": "Transacties categoriseren en labelen",
     "steps": [
-      "Open <strong>Financiën</strong> › <strong>Voorkeuren</strong> om een categorie of label toe te voegen, te hernoemen, te archiveren of te herstellen. Gearchiveerde items blijven gekoppeld aan bestaande transacties en zijn niet beschikbaar voor nieuwe toewijzingen. Open een categorie of label om de bijbehorende transacties te zien.",
+      "Open <strong>Beheer › Financiën</strong> › <strong>Categorieën en tags</strong> om een categorie of label toe te voegen, te hernoemen, te archiveren of te herstellen. Gearchiveerde items blijven gekoppeld aan bestaande transacties en zijn niet beschikbaar voor nieuwe toewijzingen. Open een categorie of label om de bijbehorende transacties te zien.",
       "Open in <strong>Transacties</strong> een regel om categorieën en labels toe te wijzen. Om deze over categorieën te verdelen, voer je bedragen in die samen het oorspronkelijke bedrag met teken optellen (positief voor ontvangsten, negatief voor uitgaven) in de valuta van de transactie. De regel bewaart een geschiedenis van deze wijzigingen.",
       "De geschiedenis van categorieën en tags toont de gebruikers-ID bij elke nieuwe wijziging."
     ]
@@ -78,6 +78,7 @@
   "financeBank": {
     "title": "Een bankafschrift afstemmen",
     "steps": [
+      "Voeg onder <strong>Beheer › Financiën › Bankverbindingen</strong> je eerste bankverbinding toe. Zoek je bank in alle ondersteunde landen of kies een land om de banken daar te bekijken. Selecteer de bank en geef in finAPI alleen-lezen toegang. Als je terugkomt, staan de bank en de rekeningen in de tabel.",
       "Open <strong>Financiën</strong> › <strong>Bankafstemming</strong> › <strong>Afschrift importeren</strong>. Kies de rekening, vul de einddatum van het afschrift en het slotsaldo van de bank in, en voeg het originele UTF-8-CSV-bestand toe. Je kunt de rekening ook openen onder <strong>Rekeningen</strong> en vervolgens <strong>Bankafstemming</strong> kiezen. Dezelfde rekening blijft geselecteerd tijdens het importeren en wanneer je teruggaat.",
       "Gebruik de kolommen <code>reference,date,description,amount</code>, datums in <code>YYYY-MM-DD</code> en bedragen met een decimaalpunt. Gebruik positieve bedragen voor inkomend geld en negatieve bedragen voor uitgaand geld.",
       "Upload voor een periode zonder bankmutaties een CSV-bestand met alleen de bovenstaande kolomkoppen. Voer een einddatum in de open periode in waarvoor nog geen afschrift voor deze rekening is opgeslagen. Gebruik het eindsaldo van het vorige afschrift of het beginsaldo van de rekening als dit het eerste afschrift is. Kies <strong>Import controleren</strong> en daarna <strong>Afschrift importeren</strong>.",
@@ -110,7 +111,9 @@
     ]
   },
   "financeCashReports": {
-    "text": ["Nieuwe exports bevatten de begin- en eindsaldi van de periode. Tegenboekingen gebruiken de wisselkoers van de datum van de oorspronkelijke boeking. De afsluitgrens voor vorderingen volgt de tijdzone van het rapport."],
+    "text": [
+      "Nieuwe exports bevatten de begin- en eindsaldi van de periode. Tegenboekingen gebruiken de wisselkoers van de datum van de oorspronkelijke boeking. De afsluitgrens voor vorderingen volgt de tijdzone van het rapport."
+    ],
     "title": "Kasrapporten bekijken en een export voor de accountant vastleggen",
     "steps": [
       "Zoek in <strong>Financiën</strong> naar <strong>Kassaldi</strong> en kies <strong>Rapporten</strong>. Stel <strong>Van</strong> en <strong>Tot</strong> in, kies eventueel een rapportagevaluta en selecteer <strong>Periode toepassen</strong>.",
@@ -132,15 +135,15 @@
   "financeReporting": {
     "title": "Rapportagevoorkeuren en wisselkoersen instellen",
     "steps": [
-      "Open in <strong>Financiën</strong> › <strong>Voorkeuren</strong> en stel een rapportagevaluta, tijdzone en begin van het boekjaar in.",
-      "Om een omrekeningskoers op te slaan, kies je in <strong>Voorkeuren</strong> de optie <strong>Wisselkoers toevoegen</strong>. Voer de bron- en doelvaluta, de koersdatum, de koers en de bron in. Gebruik <strong>Koers corrigeren</strong> om een opgeslagen waarde te vervangen. Eerdere versies blijven in de geschiedenis bewaard.",
+      "Open in <strong>Beheer › Financiën</strong> › <strong>Rapportage</strong> en stel een rapportagevaluta, tijdzone en begin van het boekjaar in.",
+      "Om een omrekeningskoers op te slaan, kies je in <strong>Rapportage</strong> de optie <strong>Wisselkoers toevoegen</strong>. Voer de bron- en doelvaluta, de koersdatum, de koers en de bron in. Gebruik <strong>Koers corrigeren</strong> om een opgeslagen waarde te vervangen. Eerdere versies blijven in de geschiedenis bewaard.",
       "Gebruik <strong>Omrekening voorvertonen</strong> om een valutapaar, een datum en een bedrag te controleren. Nessie rekent alleen om wanneer een opgeslagen koers overeenkomt met die richting en datum. Het oorspronkelijke bedrag en de valuta blijven zoals geregistreerd."
     ]
   },
   "financeInvoices": {
     "title": "Een factuur of creditnota voorbereiden en uitgeven",
     "steps": [
-      "Stel <strong>Uitgever en nummering</strong> in bij <strong>Financiën</strong>. Open <strong>Factuurconcepten</strong>, kies een opgeslagen klant van het team, vul het document in en sla het op. Om een creditnota voor te bereiden, open je de uitgegeven factuur en kies <strong>Creditnota controleren</strong>.",
+      "Stel <strong>Uitgever en nummering</strong> in bij <strong>Beheer › Financiën</strong>. Open <strong>Factuurconcepten</strong>, kies een opgeslagen klant van het team, vul het document in en sla het op. Om een creditnota voor te bereiden, open je de uitgegeven factuur en kies <strong>Creditnota controleren</strong>.",
       "Open het opgeslagen concept en kies <strong>Opgeslagen factuur controleren</strong>. Controleer de gegevens en kies <strong>Genummerd document voorbereiden</strong>. Gebruik <strong>Genummerde voorbereiding openen</strong> of zoek die onder <strong>Voorbereide documenten</strong>, en kies daarna <strong>Vaste PDF downloaden</strong>.",
       "Kies bij de voorbereiding <strong>Origineel bewijs koppelen</strong> en selecteer het originele JSON-bestand uit een teamticket dat je kunt lezen. Controleer of het vastlegt wanneer de ontvanger de exacte PDF heeft ontvangen of er toegang toe had. Controleer de gegevens en kies <strong>Dit bewijs vastleggen</strong>.",
       "Voor Tsjechische documenten die verklaringen vereisen, kan elke verantwoordelijke persoon <strong>Mijn verklaring downloaden</strong> gebruiken. Daarna koppelt het eigen originele JSON-bestand aan een teamticket en legt de eigen acceptatie vast. De twee rollen dekken de verantwoordelijkheid voor de transactie en die voor de boeking in de administratie.",
@@ -405,7 +408,7 @@
   "financeGeneralLedger": {
     "title": "Grootboek",
     "text": [
-      "Open <strong>Finance › General ledger</strong> en kies de valuta en begindatum. Voeg rekeningen toe en boek de beginsaldi op die datum. Controleer opgeslagen records en wisselkoersen voordat je boekt, draai boekingen zo nodig terug en sluit de gecontroleerde periode af.",
+      "Open <strong>Beheer › Financiën › Grootboekinstellingen</strong> en kies de valuta en begindatum. Voeg hier de rekeningen toe. Boek in <strong>Finance › General ledger</strong> de beginsaldi op die datum. Controleer opgeslagen records en wisselkoersen voordat je boekt, draai boekingen zo nodig terug en sluit de gecontroleerde periode af.",
       "Beoordeel programmavoorstellen in het grootboek. Controleer vóór afsluiting welke brondocumenten nog niet zijn geboekt en verwerk latere correcties in een open periode."
     ]
   }

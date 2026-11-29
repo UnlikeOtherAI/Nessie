@@ -60,7 +60,7 @@ export type AdminNavItem = {
 
 export type AdminNavGroupId =
   | 'agents' | 'workflows' | 'computers' | 'billing' | 'security' | 'connections'
-  | 'preferences' | 'appearance' | 'people' | 'models' | 'clients' | 'phoneNumbers' | 'emailAddresses'
+  | 'finance' | 'preferences' | 'appearance' | 'people' | 'models' | 'clients' | 'phoneNumbers' | 'emailAddresses'
   | 'advanced' | 'superUsers';
 
 export type AdminNavGroup = {
@@ -142,6 +142,10 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     items: [
       { path: '/admin/computers', label: 'Computers', leading: { icon: 'computer' } },
     ],
+  },
+  {
+    id: 'finance', heading: 'Finance', visibleTo: viewer => viewer.isSuperAdmin, leading: { icon: 'credits' },
+    items: [{ path: '/admin/finance', label: 'Finance', leading: { icon: 'credits' }, superuserOnly: true, visibleTo: viewer => viewer.isSuperAdmin, scopeHint: 'team' }],
   },
   {
     id: 'billing',
@@ -427,6 +431,7 @@ const ADMIN_NAV_ITEM_TRANSLATION_KEYS: Record<string, string> = {
   '/admin/connections': 'companyConnections',
   '/admin/keys': 'keys',
   '/admin/usage': 'operationsUsage',
+  '/admin/finance': 'finance',
   '/admin/billing': 'billing',
   '/admin/security': 'security',
   '/admin/advanced/tools': 'toolRegistry',

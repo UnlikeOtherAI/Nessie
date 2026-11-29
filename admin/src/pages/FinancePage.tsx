@@ -1,3 +1,4 @@
+import { FinanceSettingsRedirect } from '../navigation/FinanceSettingsRedirect'
 import { z } from 'zod'
 import { FinanceCashAreaSchema } from '@nessie/schemas/finance-cash'
 import { BankWorkspace } from '../components/features/finance/bank/BankWorkspace'
@@ -33,6 +34,9 @@ const FinancePageContent = () => {
   const { t } = useTranslation('finance')
   const admission = useFinanceClientAdmission()
   const open = useOpenRoute()
+  if (pathname === '/finance/live/issuer') return <FinanceSettingsRedirect section="issuer" />
+  if (pathname === '/finance/live/cash/preferences') return <FinanceSettingsRedirect section="reporting" />
+  if (pathname === generalLedgerPath + '/accounts/new') return <FinanceSettingsRedirect section="ledger" add="account" />
   if (pathname === '/finance' || pathname === '/finance/live') return <FinanceNativeHome />
   if (pathname === generalLedgerPath || pathname.startsWith(generalLedgerPath + '/'))
     return <GeneralLedgerWorkspace key={admission.identity + pathname + (pathname.endsWith('/sources') ? search : '')} />

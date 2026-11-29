@@ -35,7 +35,7 @@
   "financeCategories": {
     "title": "Tehingute kategoriseerimine ja märgendamine",
     "steps": [
-      "Ava <strong>Rahandus</strong> › <strong>Eelistused</strong>, et lisada, nimetada ümber, arhiveerida või taastada kategooria või silt. Arhiveeritud üksused jäävad olemasolevatele tehingutele alles, kuid neid ei saa uute määramiste jaoks kasutada. Ava kategooria või silt, et näha sellega seotud tehinguid.",
+      "Ava <strong>Haldus › Rahandus</strong> › <strong>Kategooriad ja sildid</strong>, et lisada, nimetada ümber, arhiveerida või taastada kategooria või silt. Arhiveeritud üksused jäävad olemasolevatele tehingutele alles, kuid neid ei saa uute määramiste jaoks kasutada. Ava kategooria või silt, et näha sellega seotud tehinguid.",
       "Ava <strong>Tehingud</strong> ja ava kirje, et määrata kategooriad ja sildid. Kui soovid tehingut kategooriate vahel jaotada, sisesta summad, mille kokkuvõte on võrdne tehingu valuutas algse märgiga summaga. Kirje säilitab nende muudatuste ajaloo.",
       "Kategooriate ja siltide ajalugu näitab iga uue muudatuse kasutaja ID-d."
     ]
@@ -78,6 +78,7 @@
   "financeBank": {
     "title": "Pangaväljavõtte võrdlemine",
     "steps": [
+      "Jaotises <strong>Haldus › Rahandus › Pangaühendused</strong> lisa esimene pangaühendus. Otsi panka kõigist toetatud riikidest või vali riik, et näha selle panku. Vali pank ja kinnita finAPI-s kirjutuskaitstud juurdepääs. Naastes näed tabelis panka ja selle kontosid.",
       "Avage <strong>Rahandus</strong> › <strong>Pangavõrdlus</strong> › <strong>Impordi väljavõte</strong>. Valige konto, sisestage väljavõtte lõppkuupäev ja panga lõppsaldo ning lisage originaal UTF-8 CSV-fail. Võid avada konto ka jaotises <strong>Kontod</strong> ning valida <strong>Pangavõrdlus</strong>. Sama konto jääb valituks nii importimisel kui ka tagasi liikudes.",
       "Kasutage veerge <code>reference,date,description,amount</code>, kuupäevi formaadis <code>YYYY-MM-DD</code> ning summasid kümnendpunktiga. Laekuva raha jaoks kasutage positiivseid summasid, väljamineva raha jaoks negatiivseid.",
       "Kui kontol perioodi jooksul liikumisi ei olnud, laadige üles CSV-fail, mis sisaldab ainult eespool nimetatud veerupäiseid. Sisestage avatud perioodi lõppkuupäev, mille kohta pole sellel kontol veel väljavõtet salvestatud. Sisestage eelmise väljavõtte lõppsaldo või esimese väljavõtte puhul konto algsaldo. Valige <strong>Vaata impordi üle</strong> ja seejärel <strong>Impordi väljavõte</strong>.",
@@ -110,7 +111,9 @@
     ]
   },
   "financeCashReports": {
-    "text": ["Uued ekspordid sisaldavad perioodi alg- ja lõppsaldot. Tühistamiskannetes kasutatakse algse kande kuupäeva vahetuskurssi. Nõuete arvestuspiir lähtub aruande ajavööndist."],
+    "text": [
+      "Uued ekspordid sisaldavad perioodi alg- ja lõppsaldot. Tühistamiskannetes kasutatakse algse kande kuupäeva vahetuskurssi. Nõuete arvestuspiir lähtub aruande ajavööndist."
+    ],
     "title": "Vaata kassaaruandeid ja külmuta raamatupidaja eksport",
     "steps": [
       "Jaotises <strong>Rahandus</strong> leidke <strong>Kassasaldod</strong> ja valige <strong>Aruanded</strong>. Määrake <strong>Alates</strong> ja <strong>Kuni</strong>, valige soovi korral aruandlusvaluuta ja valige <strong>Rakenda periood</strong>.",
@@ -132,15 +135,15 @@
   "financeReporting": {
     "title": "Määrake aruandluse eelistused ja vahetuskursid",
     "steps": [
-      "Avage <strong>Rahandus</strong> › <strong>Eelistused</strong> ja määrake aruandlusvaluuta, ajavöönd ning majandusaasta algus.",
-      "Vahetuskursi salvestamiseks vali jaotises <strong>Eelistused</strong> <strong>Lisa vahetuskurss</strong>. Sisesta lähte- ja sihtvaluuta, kursi kuupäev, kurss ja allikas. Salvestatud väärtuse asendamiseks kasuta nuppu <strong>Paranda kurssi</strong>. Varasemad versioonid jäävad ajalukku.",
+      "Avage <strong>Haldus › Rahandus</strong> › <strong>Aruandlus</strong> ja määrake aruandlusvaluuta, ajavöönd ning majandusaasta algus.",
+      "Vahetuskursi salvestamiseks vali jaotises <strong>Aruandlus</strong> <strong>Lisa vahetuskurss</strong>. Sisesta lähte- ja sihtvaluuta, kursi kuupäev, kurss ja allikas. Salvestatud väärtuse asendamiseks kasuta nuppu <strong>Paranda kurssi</strong>. Varasemad versioonid jäävad ajalukku.",
       "Valuutapaari, kuupäeva ja summa kontrollimiseks kasuta nuppu <strong>Eelvaata teisendust</strong>. Nessie teisendab ainult siis, kui salvestatud kurss vastab sellele suunale ja kuupäevale. Algne summa ja valuuta jäävad salvestatud kujul alles."
     ]
   },
   "financeInvoices": {
     "title": "Arve või kreeditarve koostamine ja väljastamine",
     "steps": [
-      "Seadistage <strong>Väljastaja ja numbrid</strong> jaotises <strong>Rahandus</strong>. Avage <strong>Arvete mustandid</strong>, valige arveldatav salvestatud meeskonnaklient, täitke dokument ja salvestage see. Kreeditarve koostamiseks avage väljastatud arve ja valige <strong>Vaata kreeditarve üle</strong>.",
+      "Seadistage <strong>Väljastaja ja numbrid</strong> jaotises <strong>Haldus › Rahandus</strong>. Avage <strong>Arvete mustandid</strong>, valige arveldatav salvestatud meeskonnaklient, täitke dokument ja salvestage see. Kreeditarve koostamiseks avage väljastatud arve ja valige <strong>Vaata kreeditarve üle</strong>.",
       "Avage salvestatud mustand ja valige <strong>Vaata salvestatud arve üle</strong>. Kontrollige andmeid ja valige <strong>Koosta nummerdatud dokument</strong>. Kasutage nuppu <strong>Ava nummerdatud koostamine</strong> või leidke see jaotisest <strong>Koostatud dokumendid</strong> ning valige <strong>Laadi alla fikseeritud PDF</strong>.",
       "Koostamisel valige <strong>Seosta originaaltõend</strong> ja valige originaal-JSON meeskonna tiketilt, mida saate lugeda. Kontrollige, et see salvestab, millal saaja sai täpse PDF-i kätte või sai sellele juurdepääsu. Vaadake andmed üle ja valige <strong>Salvesta see tõend</strong>.",
       "Tšehhi dokumentide puhul, mis nõuavad deklaratsioone, saab iga vastutav isik kasutada nuppu <strong>Laadi alla minu deklaratsioon</strong>, seejärel lisada oma originaal-JSON meeskonna tiketile ja salvestada oma kinnituse. Need kaks rolli hõlmavad eraldi vastutust nii tehingu kui ka raamatupidamiskande eest.",
@@ -405,7 +408,7 @@
   "financeGeneralLedger": {
     "title": "Pearaamat",
     "text": [
-      "Ava <strong>Finance › General ledger</strong> ning vali valuuta ja alguskuupäev. Lisa kontod ning kirjenda algsaldod selle kuupäevaga. Vaata salvestatud kanded ja vahetuskursid enne kirjendamist üle, vajadusel tühista kanne vastukandega ja sulge kontrollitud periood.",
+      "Ava <strong>Haldus › Rahandus › Pearaamatu seadistus</strong> ning vali valuuta ja alguskuupäev. Lisa kontod siin. Kirjenda avasaldod selle kuupäevaga vaates <strong>Finance › General ledger</strong>. Vaata salvestatud kanded ja vahetuskursid enne kirjendamist üle, vajadusel tühista kanne vastukandega ja sulge kontrollitud periood.",
       "Vaata programmide ettepanekud üle pearaamatus. Kontrolli enne sulgemist kirjendamata dokumente ja kirjenda hilisemad parandused avatud perioodil."
     ]
   }

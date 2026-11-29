@@ -35,7 +35,7 @@
   "financeCategories": {
     "title": "Catégoriser et étiqueter les transactions",
     "steps": [
-      "Ouvrez <strong>Finances</strong> › <strong>Préférences</strong> pour ajouter, renommer, archiver ou restaurer une catégorie ou une étiquette. Les éléments archivés restent attachés aux transactions existantes et ne peuvent plus être affectés à de nouvelles transactions. Ouvrez une catégorie ou une étiquette pour afficher les transactions correspondantes.",
+      "Ouvrez <strong>Administration › Finances</strong> › <strong>Catégories et étiquettes</strong> pour ajouter, renommer, archiver ou restaurer une catégorie ou une étiquette. Les éléments archivés restent attachés aux transactions existantes et ne peuvent plus être affectés à de nouvelles transactions. Ouvrez une catégorie ou une étiquette pour afficher les transactions correspondantes.",
       "Dans <strong>Transactions</strong>, ouvrez une écriture pour lui affecter des catégories et des étiquettes. Pour la répartir entre plusieurs catégories, saisissez des montants dont la somme correspond au montant d’origine, avec son signe, dans la devise de la transaction. L’écriture conserve un historique de ces modifications.",
       "L’historique des catégories et des étiquettes affiche l’ID utilisateur de chaque nouvelle modification."
     ]
@@ -78,6 +78,7 @@
   "financeBank": {
     "title": "Effectuer le rapprochement d’un relevé bancaire",
     "steps": [
+      "Dans <strong>Administration › Finances › Connexions bancaires</strong>, choisissez Ajouter votre première connexion bancaire. Recherchez votre banque dans tous les pays pris en charge ou choisissez un pays pour parcourir ses banques. Sélectionnez la banque et autorisez l’accès en lecture seule dans finAPI. À votre retour, le tableau affichera la banque et ses comptes.",
       "Ouvrez <strong>Finances</strong> › <strong>Rapprochement bancaire</strong> › <strong>Importer un relevé</strong>. Choisissez le compte, saisissez la date de fin du relevé et le solde de clôture de la banque, puis joignez le fichier CSV UTF-8 d’origine. Vous pouvez aussi ouvrir le compte dans <strong>Comptes</strong>, puis choisir <strong>Rapprochement bancaire</strong>. Le même compte reste sélectionné pendant l’importation et quand vous revenez en arrière.",
       "Utilisez les colonnes <code>reference,date,description,amount</code>, des dates au format <code>YYYY-MM-DD</code> et des montants avec un point décimal. Utilisez des montants positifs pour les encaissements et négatifs pour les décaissements.",
       "Pour une période sans mouvement bancaire, importez un fichier CSV qui contient uniquement les en-têtes de colonnes indiqués. Indiquez une date de fin dans la période ouverte pour laquelle aucun relevé de ce compte n’est déjà enregistré. Saisissez le solde de clôture du relevé précédent ou le solde d’ouverture du compte s’il s’agit de son premier relevé. Choisissez <strong>Vérifier l’import</strong>, puis <strong>Importer le relevé</strong>.",
@@ -110,7 +111,9 @@
     ]
   },
   "financeCashReports": {
-    "text": ["Les nouvelles exportations incluent les soldes de trésorerie d’ouverture et de clôture de la période. Les contrepassations utilisent le taux de change à la date de l’écriture d’origine. L’arrêté des créances suit le fuseau horaire du rapport."],
+    "text": [
+      "Les nouvelles exportations incluent les soldes de trésorerie d’ouverture et de clôture de la période. Les contrepassations utilisent le taux de change à la date de l’écriture d’origine. L’arrêté des créances suit le fuseau horaire du rapport."
+    ],
     "title": "Consulter les rapports de trésorerie et figer un export pour la comptabilité",
     "steps": [
       "Dans <strong>Finances</strong>, repérez <strong>Soldes de trésorerie</strong> et choisissez <strong>Rapports</strong>. Renseignez <strong>Du</strong> et <strong>Au</strong>, choisissez éventuellement une devise de reporting, puis sélectionnez <strong>Appliquer la période</strong>.",
@@ -132,15 +135,15 @@
   "financeReporting": {
     "title": "Définir les préférences de reporting et les taux de change",
     "steps": [
-      "Dans <strong>Finances</strong> › <strong>Préférences</strong>, définissez une devise de reporting, un fuseau horaire et le début de l’exercice financier.",
-      "Pour enregistrer un taux de change, choisissez <strong>Ajouter un taux de change</strong> dans <strong>Préférences</strong>. Saisissez les devises source et cible, la date du taux, le taux et la source. Utilisez <strong>Corriger le taux</strong> pour remplacer une valeur enregistrée. Ses versions antérieures restent consultables dans l’historique.",
+      "Dans <strong>Administration › Finances</strong> › <strong>Rapports</strong>, définissez une devise de reporting, un fuseau horaire et le début de l’exercice financier.",
+      "Pour enregistrer un taux de change, choisissez <strong>Ajouter un taux de change</strong> dans <strong>Rapports</strong>. Saisissez les devises source et cible, la date du taux, le taux et la source. Utilisez <strong>Corriger le taux</strong> pour remplacer une valeur enregistrée. Ses versions antérieures restent consultables dans l’historique.",
       "Utilisez <strong>Afficher la conversion</strong> pour vérifier une paire de devises, une date et un montant. Nessie ne convertit que lorsqu’un taux enregistré correspond à ce sens de conversion et à cette date. Le montant et la devise d’origine restent tels qu’enregistrés."
     ]
   },
   "financeInvoices": {
     "title": "Préparer et émettre une facture ou un avoir",
     "steps": [
-      "Configurez <strong>Émetteur et numérotation</strong> dans <strong>Finances</strong>. Ouvrez <strong>Brouillons de factures</strong>, choisissez un client d’équipe enregistré à facturer, complétez le document et enregistrez-le. Pour préparer un avoir, ouvrez la facture émise et choisissez <strong>Vérifier l’avoir</strong>.",
+      "Configurez <strong>Émetteur et numérotation</strong> dans <strong>Administration › Finances</strong>. Ouvrez <strong>Brouillons de factures</strong>, choisissez un client d’équipe enregistré à facturer, complétez le document et enregistrez-le. Pour préparer un avoir, ouvrez la facture émise et choisissez <strong>Vérifier l’avoir</strong>.",
       "Ouvrez le brouillon enregistré et choisissez <strong>Vérifier la facture enregistrée</strong>. Contrôlez les données et choisissez <strong>Préparer le document numéroté</strong>. Utilisez <strong>Ouvrir la préparation numérotée</strong> ou retrouvez-la dans <strong>Documents préparés</strong>, puis choisissez <strong>Télécharger le PDF figé</strong>.",
       "Dans la préparation, choisissez <strong>Lier une preuve d’origine</strong> et sélectionnez le fichier JSON d’origine issu d’un ticket d’équipe que vous pouvez consulter. Vérifiez qu’il consigne la date à laquelle le destinataire a reçu le PDF exact ou a pu y accéder. Contrôlez les données et choisissez <strong>Enregistrer cette preuve</strong>.",
       "Pour les documents tchèques soumis à des déclarations, chaque personne responsable peut utiliser <strong>Télécharger ma déclaration</strong>, puis joindre son fichier JSON d’origine à un ticket d’équipe et enregistrer sa propre acceptation. Les deux rôles couvrent deux responsabilités distinctes : celle de l’opération et celle de l’écriture comptable.",
@@ -405,7 +408,7 @@
   "financeGeneralLedger": {
     "title": "Grand livre",
     "text": [
-      "Ouvrez <strong>Finance › Grand livre</strong> et choisissez la monnaie et la première date comptable. Ajoutez les comptes et comptabilisez les soldes d’ouverture à cette date. Vérifiez les pièces et leurs taux avant de les comptabiliser. Après la vérification, clôturez la période. Effectuez toute contrepassation dans une période ouverte.",
+      "Ouvrez <strong>Administration › Finances › Configuration du grand livre</strong> et choisissez la monnaie et la première date comptable. Ajoutez les comptes ici. Dans <strong>Finance › Grand livre</strong>, comptabilisez les soldes d’ouverture à cette date. Vérifiez les pièces et leurs taux avant de les comptabiliser. Après la vérification, clôturez la période. Effectuez toute contrepassation dans une période ouverte.",
       "Examinez les propositions des programmes dans le grand livre. Vérifiez les pièces non comptabilisées avant la clôture et saisissez les ajustements ultérieurs dans une période ouverte."
     ]
   }
