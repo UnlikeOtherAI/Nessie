@@ -33,7 +33,6 @@ macos/**/xcshareddata/
 tmp/
 coverage/
 .artifacts/
-/.gortex-tools/
 /.claude/settings.local.json
 # Labelled captures of the sidebar menus: pictures, outlines and comparison
 # reports, written by admin/e2e/sidebar-menus and compared on the same machine.
