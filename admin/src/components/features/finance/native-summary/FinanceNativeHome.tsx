@@ -36,8 +36,10 @@ export const FinanceNativeHome = () => {
         </div>
         <FinanceNativeSummary key={'native:' + admission.identity} />
         <CashOverview key={'cash:' + admission.identity} />
-        <div className="contents" data-nessie-finance-navigation>
-          <RowList label={t('more')}>
+      </> : <p role="status">{t('state.denied')}</p>}
+      <div className="contents" data-nessie-finance-navigation>
+        <RowList label={t('more')}>
+          {admission.enabled && <>
             {canOpenCash ? <Row title={finance('ledger.title')} wrapTitle
               onClick={() => { if (cash.canUse()) void open(generalLedgerPath) }}
               trailing={<Icon name="chevronRight" size="sm" />} /> : null}
@@ -50,11 +52,11 @@ export const FinanceNativeHome = () => {
               trailing={<Icon name="chevronRight" size="sm" />} />
             <Row title={finance('bankSettings.settings')} wrapTitle onClick={() => { if (admission.enabled) void open(financeSettingsRoot) }}
               trailing={<Icon name="chevronRight" size="sm" />} />
-            <Row title={t('demo')} wrapTitle onClick={() => { void open('/finance/overview') }}
-              trailing={<Icon name="chevronRight" size="sm" />} />
-          </RowList>
-        </div>
-      </> : <p role="status">{t('state.denied')}</p>}
+          </>}
+          <Row title={t('demo')} wrapTitle onClick={() => { void open('/finance/overview') }}
+            trailing={<Icon name="chevronRight" size="sm" />} />
+        </RowList>
+      </div>
     </PageBody>
   </div>
 }

@@ -33,6 +33,7 @@
         "Appuyez sur <strong>Ajouter un projet</strong>, choisissez un projet et appuyez sur <strong>Ajouter un raccourci</strong> pour le mettre dans votre navigation. Utilisez le contrôle de suppression à côté du raccourci lorsque vous n’en avez plus besoin."
       ],
       "after": [
+        "Tous les membres d’une équipe de travail peuvent ouvrir <strong>Finances</strong> et <strong>Dev</strong> depuis le menu principal.",
         "Votre ordre et vos raccourcis sont enregistrés pour cette équipe et vous suivent sur les appareils."
       ]
     },

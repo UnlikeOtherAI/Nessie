@@ -33,6 +33,7 @@
         "Pritisnite <strong>Dodaj projekat</strong>, izaberite projekat i pritisnite <strong>Dodaj prečicu</strong> da ga stavite u navigaciju. Koristite kontrolu za uklanjanje pored prečice kada vam više nije potrebna."
       ],
       "after": [
+        "Svaki član radnog tima može otvoriti <strong>Finance</strong> i <strong>Dev</strong> iz glavnog menija.",
         "Vaš redoslijed i prečice čuvaju se za ovaj tim i prate vas na svim uređajima."
       ]
     },

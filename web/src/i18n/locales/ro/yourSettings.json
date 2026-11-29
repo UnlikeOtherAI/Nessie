@@ -33,6 +33,7 @@
         "Apăsați <strong>Add project</strong>, alegeți un proiect și apăsați <strong>Add shortcut</strong> pentru a-l pune în navigare. Utilizați comanda de eliminare de lângă comanda rapidă atunci când nu mai aveți nevoie de ea."
       ],
       "after": [
+        "Orice membru al unei echipe de lucru poate deschide secțiunile <strong>Finance</strong> și <strong>Dev</strong> din meniul principal.",
         "Comanda și comenzile rapide sunt salvate pentru această echipă și vă urmăresc pe toate dispozitivele."
       ]
     },

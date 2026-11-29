@@ -72,7 +72,7 @@ delivery.
 
 Navigation, overlays and Back use one framework, including Admin's Agents tabs and Workflows entry — read `docs/navigation/overview.md` first.
 It is the only way, and adding a second one is the defect Rule zero names.
-Finance and Dev superuser rollout flags and their focused checks follow [navigation](docs/navigation/overview.md#superuser-section-rollout).
+Finance and Dev section visibility and its focused checks follow [navigation](docs/navigation/overview.md#work-team-section-visibility).
 Route composition/action and browser-prerequisite gates run with `pnpm lint:navigation-surfaces`; person actions use `useOpenRoute` and automatic
 redirects use `useRedirect`, as defined in the navigation guide.
 

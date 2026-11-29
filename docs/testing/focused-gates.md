@@ -880,13 +880,13 @@ focused Turbo command, local browser journey and native verification scope.
 Retained T3 permission review uses the local-only `test:ui:retained-import`
 Turbo gate and genuine-human journey in [retained import review](retained-import-review.md).
 
-## Superuser section rollout
+## Work team section visibility
 
 `pnpm exec turbo run test:section-features --filter=@nessie/admin` checks the
-Finance/Dev flag decision (export `DATABASE_URL`; this gate has no database calls).
+work and family navigation (export `DATABASE_URL` for the local run).
 `pnpm --filter @nessie/admin test:e2e:section-features` runs locally and headlessly
 against the Finance entry fixture: member, owner, admin and superuser navigation,
-desktop and phone, native overflow and Clients doorway, and denied direct links.
+desktop and phone, native overflow and Clients doorway, and Finance and Dev deep links.
 Set `FINANCE_EVIDENCE_DIR` outside the worktree. The fixture mounts the real
 section gate and navigation controls; unrelated backend reads are synthetic.
 

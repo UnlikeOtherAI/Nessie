@@ -37,7 +37,7 @@ try {
           await page.getByRole('button', { name: 'Reorder Channels', exact: true }).waitFor();
           return table.locator('tbody tr td:first-child').allTextContents();
         };
-        assert.deepEqual(await names(), ['Channels', 'Clients', 'Projects', 'Docs', 'Admin', 'Search']);
+        assert.deepEqual(await names(), ['Channels', 'Clients', 'Finance', 'Projects', 'Dev', 'Docs', 'Admin', 'Search']);
         await screenshot('after-sections');
         await page.getByRole('button', { name: 'Move Clients up', exact: true }).click();
         await page.getByText('Saved', { exact: true }).waitFor();
@@ -65,8 +65,12 @@ try {
         await page.getByRole('button', { name: 'Reorder Website launch', exact: true }).waitFor();
         await page.getByText('Saved', { exact: true }).waitFor();
         const handle = page.getByRole('button', { name: 'Reorder Website launch', exact: true });
+        const shortcutPosition = (await names()).indexOf('Website launch');
+        assert.ok(shortcutPosition > 0);
         await handle.focus(); await page.keyboard.press('Space'); await page.waitForTimeout(200);
-        for(let index=0; index<6; index++) { await page.keyboard.press('ArrowUp'); await page.waitForTimeout(150); }
+        for (let index = 0; index < shortcutPosition; index++) {
+          await page.keyboard.press('ArrowUp'); await page.waitForTimeout(150);
+        }
         await page.keyboard.press('Space'); await page.waitForTimeout(200);
         await page.getByText('Saved', { exact: true }).waitFor();
         assert.equal((await names())[0], 'Website launch');
