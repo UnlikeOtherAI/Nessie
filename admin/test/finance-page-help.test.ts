@@ -22,6 +22,9 @@ const text = (locale: string) => i18n.getFixedT(locale) as unknown as FinanceHel
 /** Every live address a person can stand on, with the page whose help it must show. */
 const addresses: [path: string, search: string, page: FinanceHelpPageId][] = [
   ['/finance', '', 'home'], ['/finance/live', '', 'home'],
+  ['/admin/finance', '', 'bankConnections'], ['/admin/finance', '?section=banks', 'bankConnections'],
+  ['/admin/finance', '?section=reporting', 'preferences'], ['/admin/finance', '?section=labels', 'preferences'],
+  ['/admin/finance', '?section=issuer', 'issuer'], ['/admin/finance', '?section=ledger', 'ledgerAccount'],
   ['/finance/live/cash/accounts', '', 'accounts'],
   [`/finance/live/cash/accounts/${record}`, '', 'accountLedger'],
   ['/finance/live/cash/transactions', '?categoryId=' + record, 'transactions'],
