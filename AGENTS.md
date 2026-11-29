@@ -70,8 +70,7 @@ delivery.
 
 ## Navigation — one framework
 
-Navigation, overlays and Back use one framework, including Admin's Agents tabs
-and Workflows entry — read `docs/navigation/overview.md` first.
+Navigation, overlays and Back use one framework, including Admin's Agents tabs and Workflows entry — read `docs/navigation/overview.md` first.
 It is the only way, and adding a second one is the defect Rule zero names.
 Finance and Dev superuser rollout flags and their focused checks follow [navigation](docs/navigation/overview.md#superuser-section-rollout).
 Route composition/action and browser-prerequisite gates run with `pnpm lint:navigation-surfaces`; person actions use `useOpenRoute` and automatic
@@ -90,6 +89,7 @@ Bulk document selection, ZIP downloads, move/delete and their focused checks fol
 
 ## Workflow
 
+- Use Gortex (`get_symbol_source` in `gcx` format) for named symbols across files and `rg` with a short excerpt when you know the file. [Setup and benchmark](docs/testing/gortex.md)
 - Worktrees are mandatory. The main project checkout always stays on `main`; never edit it directly. Every task — and every parallel agent/CLI — works in its own git worktree under `.worktrees/` (gitignored), on a task-specific branch. Never reset, clean, or discard another worktree's or agent's work.
 - **Drafts are work in progress.** Every agent, including a sub-agent, may create a draft PR while implementation or testing is unfinished. Keep it draft until the required local verification, translations, documentation and screenshot evidence are complete. Earlier instructions that prohibit an agent from opening any PR do not prohibit a draft PR in Nessie.
 - **Hand off the PR at ready for review.** Once the required local checks and user-facing verification pass, open the PR ready for review or mark it ready with `gh pr ready`. Enable auto-merge when permitted, leave the PR linked, stop any active PR watch, and end the implementation turn. In T3 Code, stop the watch with `unwatch_pull_request`. The assigned integration owner handles hosted checks, review, and merge. Monitor after handoff only when the user explicitly asks for monitoring or assigns integration. A ready PR is available to any reviewer or integration owner, subject to the `orchestrator` ownership rule below. Required CI checks must pass and review findings must be resolved before merge.
