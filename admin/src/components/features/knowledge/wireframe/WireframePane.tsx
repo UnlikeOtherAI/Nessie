@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { useKnowledgePage, type KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
@@ -11,10 +12,14 @@ import { documentDisplayName } from '../../../../lib/document-name'
 import { isNativeShell } from '../../../../lib/tenant-navigation'
 import { useRedirect } from '../../../../navigation/redirect'
 import { useNavigationLayout } from '../../../../navigation/mobile-shell'
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
+import { holdNativeChromeSuspended } from '../../../../navigation/full-bleed-layers'
+import { OVERLAY_LAYER } from '../../../../navigation/overlay'
 import { WireframeFiles } from './WireframeFiles'
 import { wireframePages } from './wireframe-pages'
 import { componentPreview } from './component-preview'
-import { useWireframeFileRoute, wireframeFileTarget } from './file-route'
+import { isWireframeFullscreen, useWireframeFileRoute, wireframeFileTarget, wireframeFullscreenTarget } from './file-route'
+import { useSiblingPackageRoute } from './useSiblingPackageRoute'
 import { useLocalBack } from '../../../../navigation/LocalBackContext'
 import { TabBar } from '../../../primitives/TabBar'
 import { QueryState } from '../../../shared/QueryState'
@@ -40,6 +45,12 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
   const present = usePanePresent(host)
   const { location, path: selectedPath, select: selectFile } = useWireframeFileRoute(page.id)
   const redirect = useRedirect()
+  const openSiblingRoute = useSiblingPackageRoute(page, location)
+  const open = useOpenRoute()
+  const fullscreen = isWireframeFullscreen(location.search)
+  const setFullscreen = useCallback((on: boolean) => {
+    void open(wireframeFullscreenTarget(location, on), { replace: true, state: location.state })
+  }, [location, open])
   const compact = useNavigationLayout() === 'single'
   const externalFiles = filesInMenu && !compact
   const [filesOpen, setFilesOpen] = useState(false)
@@ -122,12 +133,47 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
       const target = project?.routePages.get(event.data.routeId)
       const file = target ? project?.paths.get(target) : undefined
       if (file) selectFile(file)
+      else if (project && typeof event.data.routeId === 'string') void openSiblingRoute(event.data.routeId)
     }
     window.addEventListener('message', navigate)
     return () => window.removeEventListener('message', navigate)
-  }, [project, selectFile])
+  }, [project, selectFile, openSiblingRoute])
+  const showFullscreen = fullscreen && Boolean(html)
+  useLocalBack({ active: showFullscreen, id: 'overlay:wireframe-fullscreen', label: t('wireframe.exitFullscreen'),
+    onBack: () => setFullscreen(false), priority: 45 })
+  useEffect(() => (showFullscreen ? holdNativeChromeSuspended() : undefined), [showFullscreen])
+  useEffect(() => {
+    if (!showFullscreen) return undefined
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || !event.isTrusted) return
+      event.preventDefault()
+      setFullscreen(false)
+    }
+    document.addEventListener('keydown', onKeyDown, true)
+    return () => document.removeEventListener('keydown', onKeyDown, true)
+  }, [showFullscreen, setFullscreen])
   useLocalBack({ active: chatOpen, id: 'overlay:wireframe-editor', label: t('wireframe.back'),
     onBack: () => setChatOpen(false), priority: 40 })
+  const previewFrame = <iframe key={`${path}:${query.data?.revision ?? query.data?.latestVersion?.id}`}
+    ref={iframe} title={t('wireframe.preview')} srcDoc={html} sandbox="allow-scripts"
+    className="min-h-0 w-full flex-1 border-0 bg-white" data-testid="wireframe-preview" />
+  if (showFullscreen) {
+    // Portalled to the body: the shell's stacks are transformed, which would confine `fixed` to the content area.
+    return <div ref={setHost} className="h-full min-h-0" data-testid="wireframe-pane">
+      {createPortal(<div className="fixed inset-0 flex flex-col bg-[color:var(--main)]"
+        data-testid="wireframe-fullscreen" style={{ zIndex: OVERLAY_LAYER.modal }}>
+        <div className="flex items-center gap-3 border-b border-[color:var(--sep)] px-3 py-2">
+          <button type="button" className="admin-button admin-button-secondary admin-button-compact"
+            onClick={() => setFullscreen(false)}>{t('wireframe.exitFullscreen')}</button>
+          <span className="min-w-0 flex-1 truncate text-sm" title={path}>
+            {pages.find(entry => entry.path === path)?.name ?? path?.slice(8)}
+          </span>
+          <PresenceStrip presence={presence} />
+        </div>
+        {previewFrame}
+      </div>, document.body)}
+    </div>
+  }
   return <div ref={setHost} className="h-full min-h-0" data-testid="wireframe-pane">
     <WorkspaceDrawer open={chatOpen && canChat} onClose={() => setChatOpen(false)} title={t('wireframe.chat')}
       drawer={chatOpen && canChat
@@ -138,6 +184,8 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
         actions={[
           ...(!externalFiles && compact ? [{ id: 'wireframe-files', label: t('wireframe.files'), icon: 'folder' as const,
             onSelect: () => setFilesOpen(true), priority: 0 }] : []),
+          ...(html ? [{ id: 'wireframe-fullscreen', label: t('wireframe.fullscreen'), icon: 'expand' as const,
+            onSelect: () => setFullscreen(true), priority: 0 }] : []),
           ...(canChat ? [{ id: 'wireframe-edit', label: t('wireframe.edit'), icon: 'message' as const,
             onSelect: () => setChatOpen(true), priority: 0 }] : []),
           { id: 'wireframe-download', label: t('wireframe.download'), icon: 'download', priority: 1, onSelect: () => {
@@ -167,9 +215,7 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
                   }} />
               </div>
               {actionError ? <p role="alert" className="px-3 py-2 text-sm text-[color:var(--danger-text)]">{t('wireframe.actionError')}</p> : null}
-              {html ? <iframe key={`${path}:${query.data?.revision ?? query.data?.latestVersion?.id}`}
-                ref={iframe} title={t('wireframe.preview')} srcDoc={html} sandbox="allow-scripts"
-                className="min-h-0 w-full flex-1 border-0 bg-white" data-testid="wireframe-preview" />
+              {html ? previewFrame
                 : <pre className="min-h-0 flex-1 overflow-auto p-4 text-sm" data-testid="wireframe-source">
                   {path ? project.content.files[path] : ''}</pre>}
             </>}
