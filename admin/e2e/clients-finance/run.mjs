@@ -95,6 +95,7 @@ try {
       const search = page.getByRole('searchbox')
       await page.getByRole('button').filter({ hasText: 'two@example.invalid' }).waitFor()
       const filtered = page.waitForResponse(response => new URL(response.url()).searchParams.get('query') === 'Live Harbour')
+      await page.getByRole('button', { name: /^Filters(?: \(\d+\))?$/ }).click()
       await search.fill('Live Harbour'); await filtered
       await page.getByRole('button').filter({ hasText: 'two@example.invalid' }).waitFor()
       const input = await search.elementHandle()

@@ -15,10 +15,10 @@ import { FinanceClientState } from '../live/FinanceClientState'
 type Ready = Extract<FinanceClientCapabilities, { state: 'ready' }>
 const partyChoices = { billTo: 'drafts.chooseBillTo', payer: 'drafts.choosePayer', deliveryContact: 'drafts.chooseDeliveryContact' } as const
 export const FinanceDraftClientPicker = ({ personOnly, slot, beforeCover, onSelect, onClose }: {
-  personOnly?: boolean; slot?: keyof typeof partyChoices; beforeCover: () => Promise<void>;
+  personOnly?: boolean
   onSelect: (client: FinanceClientRecord) => void;
   onClose: () => void
-}) => {
+} & ({ slot: 'filter'; beforeCover?: never } | { slot?: keyof typeof partyChoices; beforeCover: () => Promise<void> })) => {
   const { t } = useTranslation('finance')
   const admission = useFinanceClientAdmission()
   const capabilities = useFinanceClientCapabilities()
@@ -37,7 +37,7 @@ export const FinanceDraftClientPicker = ({ personOnly, slot, beforeCover, onSele
     && capabilities.data.binding.teamId === admission.teamId ? capabilities.data : null
   const fence = source ? JSON.stringify([source.binding, source.roles, source.provenance.authorityVersion,
     source.provenance.catalogSchemaVersion]) : ''
-  const createAdmission = useFinanceClientCreateAdmission(source, role)
+  const createAdmission = useFinanceClientCreateAdmission(beforeCover ? source : null, role)
   const capability = source?.roles.find(item => item.role === role)
   const page = useFinanceClientSearch({ authorityBindingId: source?.binding.authorityBindingId ?? '', role,
     query: search.trim() || undefined, cursor: cursors.at(-1), limit: 25 }, fence, capability?.state === 'ready')
@@ -68,7 +68,7 @@ export const FinanceDraftClientPicker = ({ personOnly, slot, beforeCover, onSele
             creating.roles, creating.provenance.authorityVersion, creating.provenance.catalogSchemaVersion]) })
       }} />
   }
-  return <Dialog title={t(partyChoices[slot ?? (personOnly ? 'deliveryContact' : 'billTo')])} onClose={onClose} open size="lg">
+  return <Dialog title={t(slot === 'filter' ? 'live.chooseAgain' : partyChoices[slot ?? (personOnly ? 'deliveryContact' : 'billTo')])} onClose={onClose} open size="lg">
     <div className="grid min-w-0 gap-4 [overflow-wrap:anywhere]" data-nessie-private>
       {storageError ? <p role="alert">{t('drafts.states.storage')}</p> : null}
       {candidate && source ? <ResolveSelection reference={candidate.reference} source={source}
@@ -101,7 +101,7 @@ export const FinanceDraftClientPicker = ({ personOnly, slot, beforeCover, onSele
             else if (page.data?.nextCursor) setCursors(value => [...value, page.data!.nextCursor!])
           }} /> : null,
       }} />}
-      {source && createAdmission.canCreate() && capabilities.canUse() ? <button type="button"
+      {beforeCover && source && createAdmission.canCreate() && capabilities.canUse() ? <button type="button"
         className="admin-button admin-button-secondary min-h-11" onClick={() => {
           if (!capabilities.canUse() || !createAdmission.canCreate()) return
           void beforeCover().then(() => {

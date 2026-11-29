@@ -235,11 +235,11 @@ export const ResponsivePageHeader = ({
     const menuId = `${menuIdPrefix}-${action.id}`
     return (
       <button
-        aria-controls={isMenu ? menuId : undefined}
-        aria-expanded={isMenu ? isOpen : undefined}
-        aria-haspopup={isMenu ? 'menu' : undefined}
+        aria-controls={isMenu ? menuId : action.dialogPopup?.open ? action.dialogPopup.id : undefined}
+        aria-expanded={isMenu ? isOpen : action.dialogPopup?.open}
+        aria-haspopup={isMenu ? 'menu' : action.dialogPopup ? 'dialog' : undefined}
         aria-label={action.accessibilityLabel ?? (action.compact ? action.label : undefined)}
-        aria-pressed={isMenu ? undefined : action.selected}
+        aria-pressed={isMenu || action.dialogPopup ? undefined : action.selected}
         className={actionClassName(action, isOpen)}
         // The screen's own actions, marked so a test can tell them from the
         // header chrome beside them — the overflow trigger and the account

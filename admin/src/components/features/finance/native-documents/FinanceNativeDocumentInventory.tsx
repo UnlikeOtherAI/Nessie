@@ -1,3 +1,4 @@
+import { FinanceClientFilterHeader } from '../FinanceClientFilterHeader'
 import type { ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -14,7 +15,6 @@ import { validPageSize } from '../../../../facades/pagination/page-size-preferen
 import { firstPageParams, pagedListParamNames, trailForwardParams, trailBackwardParams } from
   '../../../../facades/pagination/cursor-trail'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
-import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { PageBody, PageFooter } from '../../../shared/PageBody'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { FinanceDataTable } from '../FinanceDataTable'
@@ -53,16 +53,23 @@ export const FinanceNativeDocumentInventory = ({ reader, kind, snapshot,
   const liveCredit = kind === 'credit' && !snapshot.throughSequence && !snapshot.knownThrough && !snapshot.effectiveThrough
   const reset = () => setParams(current => firstPageParams(current, names))
   return <div className="flex h-full min-h-0 min-w-0 flex-col" data-finance-native-inventory={kind}>
-    <ScreenHeader title={t(kind + '.inventory')} leading={<Icon name="fileText" size="lg" />} wrapTitle
+    <FinanceClientFilterHeader available={admission.enabled} applied={Boolean(filter)}
+      onChoose={client => setParams(current => {
+        const next = firstPageParams(current, names)
+        next.set('client', JSON.stringify(client))
+        return next
+      })}
+      onClear={() => setParams(current => {
+        const next = firstPageParams(current, names)
+        next.delete('client')
+        return next
+      })} context={filter ? <>{filterContext}<p>{t('filters.' + filter.basis)}</p></> : null}
+      title={t(kind + '.inventory')} leading={<Icon name="fileText" size="lg" />} wrapTitle
       onBack={() => { void open('/finance') }} actions={preparations && query.canUse() ? [
         { id: 'preparations', label: actions('preparation.inventory'), priority: 10,
           onSelect: () => { if (query.canUse()) void open(preparationInventoryPath(kind)) } },
       ] : []} />
     <PageBody className="[overflow-wrap:anywhere]">
-      {filter ? filterContext : null}
-      <p>{t(filter ? 'filters.' + filter.basis : 'filters.all')}</p>
-      {filter ? <button type="button" className="admin-button admin-button-secondary admin-button-wrap min-h-11"
-        onClick={() => { void open(nativeDocumentPath(kind)) }}>{t('filters.clear')}</button> : null}
       {data ? <DocumentCoverage point={data.snapshot} /> : null}
       {state ? <DocumentState state={state} retry={state === 'invalidRoute' ? reset : query.refetch} /> : data ?
         <div data-nessie-private><FinanceDataTable model={nativeDocumentsTable(kind, data.page.documents,

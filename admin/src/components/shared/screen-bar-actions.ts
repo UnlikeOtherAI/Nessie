@@ -52,7 +52,7 @@ const toItem = (action: Exclude<PageHeaderAction, { kind: 'custom' }>): ScreenBa
     icon: action.icon ?? null,
     priority: action.priority, collapse: action.collapse ?? 'auto', primary: action.primary ?? false,
     disabled: action.disabled ?? false, selected: action.selected ?? action.pressed ?? false,
-    tone: action.tone ?? null, badge: null,
+    tone: action.tone ?? null, badge: action.badge ?? null,
   }
   switch (action.kind) {
     case 'menu': return { ...base, kind: 'menu', entries: action.items.map(toMenuEntry) }
@@ -96,7 +96,8 @@ export const toPublishedBar = (
 export const pageHeaderPresentation = (actions: PageHeaderAction[] = []) => ({
   customActions: actions.filter((action): action is Extract<PageHeaderAction, { kind: 'custom' }> => action.kind === 'custom'),
   presentation: Object.fromEntries(actions.map((action, order) => [action.id, {
-    buttonRef: action.buttonRef, compact: action.compact, trailing: action.trailing, fixedWidth: action.fixedWidth,
+    buttonRef: action.buttonRef, dialogPopup: action.dialogPopup, compact: action.compact,
+    trailing: action.trailing, fixedWidth: action.fixedWidth,
     menuStyle: action.kind === 'menu' ? action.menuStyle : undefined, order,
   }])),
 })

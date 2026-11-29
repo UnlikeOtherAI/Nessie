@@ -3,6 +3,7 @@
     "title": "Práca s financiami tímu",
     "text": [
       "Vyberte tím a v hlavnej navigácii otvorte <strong>Financie</strong>. Každý tím má vlastné záznamy. Vaše prístupové práva v danom tíme určujú, čo môžete vidieť a meniť.",
+      "Pri názve zoznamu otvorte filtre a vyhľadajte položku alebo zúžte výsledky. Číslo na ikone udáva počet aktívnych filtrov.",
       "<strong>Demo s príkladovými záznamami</strong> je prehliadka s 547 obrazovkami a fiktívnymi údajmi. V pokladničnej knihe tímu zaznamenávate peňažné pohyby, ktoré už prebehli. Aj záznam prevodu len zachytáva pohyb vo vašich účtovných knihách.",
       "Ak pripojený program požiada o zmenu správy účtovníctva v Xero, otvorte <strong>Aplikácie</strong> › <strong>Xero</strong> › <strong>Prehľad</strong>. Vyberte pripojenie tímu a skontrolujte organizáciu v Xero, potom žiadosť potvrďte alebo zamietnite. Financie v Nessie fungujú aj bez Xero."
     ],

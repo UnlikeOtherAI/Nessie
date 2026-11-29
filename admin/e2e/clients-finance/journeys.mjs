@@ -12,9 +12,9 @@ const unavailable = page => page.getByText('Finance records could not be read. T
 const clickDoorway = page => page.locator('[data-finance-live="home"]').getByRole('button',
   { name: 'Choose client', exact: true }).click()
 
-export const mainJourney = async ({ page, fixture, adminUrl, take }) => {
+export const mainJourney = async ({ page, fixture, adminUrl, take, width }) => {
   await page.goto(adminUrl + '/finance')
-  // The native home is the same real owning surface at phone and desktop widths.
+  if (width === 390) await page.locator('a[href="/finance/live"]:visible').click()
   await page.locator('[data-finance-live="home"]').getByRole('button', { name: 'Choose client', exact: true }).waitFor()
   const demoOverview = page.getByRole('link', { name: 'Overview', exact: true })
   if (await demoOverview.isVisible()) assert.equal(await demoOverview.getAttribute('aria-current'), null)
@@ -23,8 +23,10 @@ export const mainJourney = async ({ page, fixture, adminUrl, take }) => {
   const rows = page.getByRole('button').filter({ hasText: 'Live Harbour Studio' })
   await rows.nth(1).waitFor()
   const searched = page.waitForResponse(response => new URL(response.url()).searchParams.get('query') === 'Live Harbour')
+  await page.getByRole('button', { name: /^Filters(?: \(\d+\))?$/ }).click()
   await page.getByRole('searchbox').fill('Live Harbour')
   await searched
+  await page.keyboard.press('Escape')
   assert.equal(await rows.count(), 2)
   assert.ok((await rows.nth(1).innerText()).includes('two@example.invalid'))
   await take('live-clients-homonyms')
@@ -34,10 +36,12 @@ export const mainJourney = async ({ page, fixture, adminUrl, take }) => {
   assert.ok(page.url().endsWith('/obj-company/record-2'))
   await take('live-client-context')
   await page.goBack()
+  await page.getByRole('button', { name: /^Filters(?: \(\d+\))?$/ }).click()
   await page.getByRole('searchbox').waitFor()
   assert.equal(await page.getByRole('searchbox').inputValue(), 'Live Harbour')
+  await page.keyboard.press('Escape')
   await rows.nth(1).click(); await unavailable(page).waitFor()
-  assert.equal(await client(page).getByRole('button', { name: 'View drafts', exact: true }).count(), 1)
+  await client(page).getByRole('button', { name: 'View drafts', exact: true }).waitFor()
   assert.equal(await client(page).getByRole('button', { name: 'Client Finance', exact: true }).count(), 0)
   await client(page).getByRole('button', { name: 'View client in Clients', exact: true }).click()
   await page.waitForURL(url => url.pathname.startsWith('/comms/records/') && !url.searchParams.has('section'))
@@ -67,10 +71,10 @@ export const mainJourney = async ({ page, fixture, adminUrl, take }) => {
   const reads = fixture.calls.filter(call => call.pathname.endsWith('/resolve')).length
   await page.goto(adminUrl + '/finance/overview')
   await page.locator('[data-finance-screen="overview"]').waitFor()
-  await page.getByRole('button', { name: 'Reset mock data', exact: true }).click()
   assert.equal((await page.locator('body').innerText()).includes('Live Harbour Studio'), false)
   const serialized = await page.evaluate(async () => {
     const store = await import('/src/components/features/finance/mock-store.ts')
+    store.resetFinanceMock()
     let value
     store.updateFinanceMock(current => { value = JSON.stringify(current); return current })
     return value
@@ -94,7 +98,7 @@ export const failureJourney = async ({ page, fixture, adminUrl, take }) => {
     if (state === 'binding_changed') {
       await page.getByRole('button', { name: 'Open Customer records settings', exact: true }).waitFor()
       assert.equal(await page.getByRole('button', { name: 'Choose client', exact: true }).count(), 0)
-      assert.match(await page.locator('[role="alert"]').innerText(), /This team’s customer record source changed/)
+      assert.match(await page.locator('[data-finance-live="picker"]:visible').getByRole('alert').innerText(), /This team’s customer record source changed/)
     }
   }
   fixture.setCapabilitiesState(null); fixture.setPaging(true); fixture.expireNextCursor()
@@ -107,6 +111,7 @@ export const failureJourney = async ({ page, fixture, adminUrl, take }) => {
   await page.goto(adminUrl + '/finance/live/clients')
   await page.getByRole('button', { name: 'Next page', exact: true }).click()
   await page.getByText('two@example.invalid', { exact: false }).first().waitFor()
+  await page.getByRole('button', { name: /^Filters(?: \(\d+\))?$/ }).click()
   await page.getByRole('searchbox').fill('no permitted primary name')
   await page.getByText('No clients match your search. Try another name.', { exact: true }).waitFor()
   assert.equal(fixture.calls.filter(call => call.query.query === 'no permitted primary name').at(-1)?.query.cursor, undefined)
@@ -141,6 +146,7 @@ export const failureJourney = async ({ page, fixture, adminUrl, take }) => {
   await page.goto(adminUrl + fixture.path('business', 'record-1', fixture.binding.namespaceId))
   await page.getByText('This link uses a previous customer record source. Choose the client from the current source.', { exact: true }).waitFor()
   await page.getByRole('button', { name: 'Choose client', exact: true }).click()
+  await page.getByRole('button', { name: /^Filters(?: \(\d+\))?$/ }).click()
   await page.getByRole('searchbox', { name: 'Search clients', exact: true }).waitFor()
   await page.getByRole('button').filter({ hasText: 'two@example.invalid' }).waitFor()
   await page.goto(adminUrl + fixture.path('business', 'record-1', fixture.binding.namespaceId))

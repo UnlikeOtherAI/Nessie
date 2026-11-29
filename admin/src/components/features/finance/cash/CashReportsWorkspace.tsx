@@ -17,13 +17,13 @@ import {
 } from '../../../../facades/finance-cash-reports/model'
 import { PageBody, PageFooter } from '../../../shared/PageBody'
 import { TabBar } from '../../../primitives/TabBar'
-import { ScreenHeader } from '../../../shared/ScreenHeader'
+import { FinanceFilterHeader } from '../FinanceFilterHeader'
 import { FormField } from '../../../shared/FormField'
 import { Select } from '../../../shared/FormControls'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { FinanceDataTable } from '../FinanceDataTable'
 import { CashFacts } from './CashFacts'
-import { LedgerStatementsWorkspace } from './LedgerStatementsWorkspace'
+import { LedgerReportFilters, LedgerStatementsWorkspace } from './LedgerStatementsWorkspace'
 import { ReportingForm } from './ReportingForm'
 
 const secondary = 'admin-button admin-button-secondary admin-button-wrap min-h-11'
@@ -112,16 +112,6 @@ function CashReportResults({ period, selection, onFilter }: { period: FinanceRep
     </section>
     <section className="grid gap-3">
       <h2 className="text-base font-semibold">{model.sources.title}</h2>
-      <div className="flex flex-wrap gap-3">
-        <FormField label={t('cashReports.flow')}><Select value={selection.flow ?? ''} onChange={e => onFilter('flow', e.target.value)}>
-          <option value="">{t('cashReports.allEntries')}</option>
-          {reportFlows.map(flow => <option key={flow} value={flow}>{t('cashReports.' + flow)}</option>)}
-        </Select></FormField>
-        <FormField label={t('cash.currency')}><Select value={selection.sourceCurrency ?? ''} onChange={e => onFilter('sourceCurrency', e.target.value)}>
-          <option value="">{t('cashReports.originalCurrencies')}</option>
-          {cashReportCurrencyOptions.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
-        </Select></FormField>
-      </div>
       <FinanceDataTable model={model.sources} onOpen={path => { if (query.canUse()) void open(path) }} />
       {pageCount > 1 || report.page > 1 ? <PageFooter><PaginationFooter page={report.page - 1}
         pageSize={FINANCE_CASH_PAGE_SIZE} pageCount={pageCount} label="" showPageSize={false}
@@ -188,18 +178,29 @@ export function CashReportsWorkspace() {
   const period = active && {
     since: active.since, until: active.until, ...(active.currency && { currency: active.currency }),
   }
+  const onFilter = (key: string, value: string) => {
+    const next = new URLSearchParams(params)
+    if (key !== 'page') next.delete('page')
+    if (value) next.set(key, value)
+    else next.delete(key)
+    setParams(next, { replace: true })
+  }
   const periodKey = JSON.stringify(period)
   return <div className="flex h-full min-h-0 min-w-0 flex-col" data-nessie-private>
-    <ScreenHeader title={t('menu.reports')} onBack={() => { void open('/finance') }} />
-    <PageBody>
-      <TabBar ariaLabel={t('menu.reports')} value={view} onChange={setView} items={[
-        { value: 'cash', label: t('ledgerStatements.cash') },
-        { value: 'accounting', label: t('ledgerStatements.title') },
-      ]} />
-      {overview.isError ? <div><p role="alert">{t('cash.' + cashErrorKey(overview.error))}</p>
-        <button type="button" className={secondary} onClick={overview.refetch}>{t('cash.retry')}</button></div>
-        : view === 'accounting' && through ? <LedgerStatementsWorkspace through={through} />
-          : view === 'cash' && active && period ? <>
+    <FinanceFilterHeader count={[view !== 'cash', params.has(view === 'cash' ? 'since' : 'from') || params.has('until'),
+      params.has('currency'), params.has('sourceCurrency'), params.has('flow'), params.has('account'),
+      params.get('statement') && params.get('statement') !== 'trial_balance'].filter(Boolean).length}
+      onClear={() => {
+        const next = new URLSearchParams(params)
+        for (const key of ['view', ...filterParams]) next.delete(key)
+        setParams(next, { replace: true })
+      }} filters={<>
+        <TabBar role="radiogroup" ariaLabel={t('menu.reports')} value={view} onChange={setView} items={[
+          { value: 'cash', label: t('ledgerStatements.cash') },
+          { value: 'accounting', label: t('ledgerStatements.title') },
+        ]} />
+        {view === 'accounting' && through && <LedgerReportFilters through={through} />}
+        {view === 'cash' && active && <>
           <CashPeriodForm periodKey={periodKey} selection={active} onApply={value => {
             const next = new URLSearchParams(params)
             next.set('since', value.since)
@@ -209,13 +210,25 @@ export function CashReportsWorkspace() {
             for (const key of ['sourceCurrency', 'flow', 'page']) next.delete(key)
             setParams(next, { replace: true })
           }} />
-          <CashReportResults key={periodKey} period={period} selection={active} onFilter={(key, value) => {
-            const next = new URLSearchParams(params)
-            if (key !== 'page') next.delete('page')
-            if (value) next.set(key, value); else next.delete(key)
-            setParams(next, { replace: true })
-          }} />
-        </> : <p role="status">{t('cash.loading')}</p>}
+          <div className="flex flex-wrap gap-3">
+            <FormField label={t('cashReports.flow')}><Select value={active.flow ?? ''} onChange={e => onFilter('flow', e.target.value)}>
+              <option value="">{t('cashReports.allEntries')}</option>
+              {reportFlows.map(flow => <option key={flow} value={flow}>{t('cashReports.' + flow)}</option>)}
+            </Select></FormField>
+            <FormField label={t('cash.currency')}><Select value={active.sourceCurrency ?? ''} onChange={e => onFilter('sourceCurrency', e.target.value)}>
+              <option value="">{t('cashReports.originalCurrencies')}</option>
+              {cashReportCurrencyOptions.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
+            </Select></FormField>
+          </div>
+        </>}
+    </>} title={t('menu.reports')} onBack={() => { void open('/finance') }} />
+    <PageBody>
+      {overview.isError ? <div><p role="alert">{t('cash.' + cashErrorKey(overview.error))}</p>
+        <button type="button" className={secondary} onClick={overview.refetch}>{t('cash.retry')}</button></div>
+        : view === 'accounting' && through ? <LedgerStatementsWorkspace through={through} />
+          : view === 'cash' && active && period
+            ? <CashReportResults key={periodKey} period={period} selection={active} onFilter={onFilter} />
+            : <p role="status">{t('cash.loading')}</p>}
     </PageBody>
   </div>
 }

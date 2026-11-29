@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Filter live Finance lists from the title bar",
+  "changes": [
+    "Open Filters beside the page title to search and narrow a list. The number beside the icon shows how many criteria are active."
+  ]
+}

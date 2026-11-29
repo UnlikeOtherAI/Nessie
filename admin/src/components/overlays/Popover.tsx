@@ -54,6 +54,7 @@ type PopoverProps = {
   anchorOrigin?: boolean
   children: ReactNode
   className?: string
+  focusOnOpen?: boolean
   id?: string
   /** The accessible name; also what the Back control announces on `single`. */
   label: string
@@ -93,6 +94,7 @@ export const Popover = ({
   anchorOrigin = false,
   children,
   className,
+  focusOnOpen = false,
   id,
   label,
   layer,
@@ -135,14 +137,15 @@ export const Popover = ({
   const focusedOpen = useRef(false)
   useEffect(() => {
     if (!open) { focusedOpen.current = false; return }
-    if (effectiveLayer !== 'native' || !rectPlaced || focusedOpen.current) return
-    // The trigger is outside this document; focus the menu so Escape and
-    // keyboard actions belong to it, then yield to any blocking dialog.
-    panelRef.current?.querySelector<HTMLElement>(
-      'button:not(:disabled), a[href], select:not(:disabled), [tabindex="0"]',
-    )?.focus()
+    if ((!focusOnOpen && effectiveLayer !== 'native') || !rectPlaced || focusedOpen.current) return
+    // Wait until placement makes the panel visible before moving keyboard focus into it.
+    const selector = focusOnOpen
+      ? 'input:not(:disabled):not([type="hidden"]), select:not(:disabled), '
+        + 'button:not(:disabled):not([tabindex="-1"]), a[href], [tabindex="0"]'
+      : 'button:not(:disabled), a[href], select:not(:disabled), [tabindex="0"]'
+    panelRef.current?.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true })
     focusedOpen.current = true
-  }, [effectiveLayer, open, panelRef, rectPlaced])
+  }, [effectiveLayer, focusOnOpen, open, panelRef, rectPlaced])
 
   const measure = useCallback(() => {
     const panel = panelRef.current
