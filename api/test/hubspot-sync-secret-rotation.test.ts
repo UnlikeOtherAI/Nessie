@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { AT_REST_SECRET_PURPOSE, decryptWithKeyRing, encryptWithKeyRing } from '@nessie/runtime'
 import { rotateDurableAtRestSecrets } from '../src/services/at-rest-secret-rotation.js'
+import { basePrisma, emptyFindMany } from './at-rest-secret-fixture.js'
 
 test('both existing bearer and personal sync references retain their credential through at-rest rotation', async () => {
   const old = { activeVersion: 'old', keys: { old: 'prior-fixture-root', current: 'active-fixture-root' } }
@@ -10,13 +11,8 @@ test('both existing bearer and personal sync references retain their credential 
   const rows = ['secret_hubspot_sync_fixture', 'secret_hubspot_sync_personal_fixture'].map((ref) => ({
     ref, ...encryptWithKeyRing(old, AT_REST_SECRET_PURPOSE.mcpOauth, value),
   }))
-  const empty = { findMany: async () => [] }
   const prisma = {
-    boardSource: empty, boardSourceAuthorityEpoch: empty, boardSourceConnectionCredential: empty, cloudBrowser: empty,
-    commsConnectionCredential: empty, commsCustomerImportBatch: empty, commsMetaConnectSession: empty,
-    commsMetaPageCredential: empty, executorCommand: empty, mailboxConnectionCredential: empty,
-    productWebhookSecret: empty, uoaAssuranceCredential: empty, uoaSessionCredential: empty, kelpieJob: empty,
-    teamDatabase: empty, runCheckpoint: empty, runWorkerContext: empty,
+    ...basePrisma({ findMany: emptyFindMany }),
     $executeRaw: async () => 0,
     $transaction: async <T>(work: (tx: unknown) => Promise<T>) => work(prisma),
     mcpOAuthSecret: {
