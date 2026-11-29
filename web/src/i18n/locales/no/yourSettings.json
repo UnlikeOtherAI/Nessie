@@ -33,6 +33,7 @@
         "Trykk på <strong>Legg til prosjekt</strong>, velg et prosjekt og trykk på <strong>Legg til snarvei</strong> for å plassere det i navigasjonen. Bruk fjernkontrollen ved siden av snarveien når du ikke trenger den lenger."
       ],
       "after": [
+        "Alle i et arbeidsteam kan åpne <strong>Finance</strong> og <strong>Dev</strong> fra hovedmenyen.",
         "Rekkefølgen og snarveiene dine lagres for dette teamet og følger deg på tvers av enheter."
       ]
     },

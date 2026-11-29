@@ -220,22 +220,21 @@ unavailable state when no readings exist, and retained readings are marked stale
 Admin retains its
 existing machine-configuration routes.
 
-## Superuser section rollout
+<a id="superuser-section-rollout"></a>
+
+## Work team section visibility
 
 Personal section order and project shortcuts come from Appearance → Sections,
 with one per-user order for each selected team. The shared resolved list drives
 the desktop rail, browser/native tabs and overflow; entitlement gates still apply.
 See [Appearance navigation](../testing/appearance-navigation.md).
 
-Finance (`/finance`) and Computers/Dev (`/dev`) use the shared
-`section-feature-flags.ts` rollout policy. Both require the live platform
-`user.superAdmin` flag, independent of organisation role. The desktop rail,
-browser tabs and overflow, native overflow and Clients Finance doorway consume
-that same policy. The shell gates the whole section before mounting its lists,
-pages or phone navigation; denied deep links replace the route with Channels.
-Dev session toasts are mounted only for enabled viewers. Admin computer
-management and its server resource permissions are unchanged. These are UI
-rollout flags, not new API authorization rules.
+Every signed-in work team member can open Finance (`/finance`) and Dev (`/dev`)
+from the main navigation or a direct link. On phones, the section order
+determines which destinations appear under More. Older native shells also offer
+Finance from Clients. The Finance demo is available to work team members. Live
+Finance reads require pilot access and the relevant team grants. Dev shows the
+computers and sessions the person may access.
 
 Customer Credits and billing has one organisation home at `/admin/billing`, entered through current UOA manager capability or the in-context manager credit-shortage recovery. Personal Usage is no longer a member billing menu; retained deep links reach the same manager gate. Cycles and invoices are detail doorways and carry an explicit read-only mode when selected. Ordinary members use the nonfinancial Ask control in their work. See [organisation billing](../standards/organisation-billing.md).
 

@@ -33,6 +33,7 @@
         "Tryk på <strong>Tilføj projekt</strong>, vælg et projekt, og tryk på <strong>Tilføj genvej</strong> for at placere det i din navigation. Brug fjernkontrollen ved siden af genvejen, når du ikke længere har brug for den."
       ],
       "after": [
+        "Alle i et arbejdsteam kan åbne <strong>Finance</strong> og <strong>Dev</strong> fra hovedmenuen.",
         "Din rækkefølge og dine genveje gemmes for dette team og følger dig på tværs af enheder."
       ]
     },

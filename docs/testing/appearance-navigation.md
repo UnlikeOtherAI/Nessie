@@ -20,9 +20,9 @@ Add to sidebar/tab bar switch. Removing one never deletes the project.
 The account holds only product preferences: `navigationSections[teamId]` is an
 ordered list of section keys and `project:<uuid>` references. Each person has
 their own order in each team, shared across devices. No UOA-owned identity or
-membership data is copied. New sections append after saved choices; rollout
-gates still apply, and unavailable or archived projects do not render. Reordering
-retains hidden rollout sections while discarding unavailable project references.
+membership data is copied. New sections append after saved choices. Every work
+team member can order Finance and Dev. Unavailable or archived projects do not
+render, and reordering discards their references.
 
 `PATCH /api/auth/me/navigation-sections` requires the selected team id and a
 bounded unique order. It checks project access through the same selected-team
@@ -62,7 +62,7 @@ tests run in the same gate. Run the changed packages' lint and typechecks and
 Run `pnpm --filter @nessie/admin test:e2e:appearance` locally and headless on a
 free `NAV_E2E_ADMIN_PORT`. It covers desktop/phone tabs, pointer and keyboard
 ordering, saving/reload, save failure/retry, the project picker, shortcut removal,
-account/team boundaries, rollout sections, and browser/iOS/Android bridge shortcut
+account/team boundaries, Finance and Dev visibility, and browser/iOS/Android bridge shortcut
 reselection with browser Back. The ledger gate also covers replacement without a
 home predecessor, query/hash state and switching between project shortcuts.
 `admin/e2e/appearance/live.mjs` runs the actual settings doorway, PostgreSQL-backed

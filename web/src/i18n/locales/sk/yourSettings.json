@@ -33,6 +33,7 @@
         "Stlačte <strong>Pridať projekt</strong>, vyberte projekt a stlačte <strong>Pridať skratku</strong> a pridajte ho do navigácie. Keď skratku už nepotrebujete, použite ovládací prvok odstránenia vedľa nej."
       ],
       "after": [
+        "Každý člen pracovného tímu môže z hlavnej ponuky otvoriť sekcie <strong>Finance</strong> a <strong>Dev</strong>.",
         "Vaše poradie a skratky sa uložia pre tento tím a nasledujú vás medzi zariadeniami."
       ]
     },

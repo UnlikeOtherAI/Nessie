@@ -33,6 +33,7 @@
         "Pulsa <strong>Añadir proyecto</strong>, elige un proyecto y pulsa <strong>Añadir acceso directo</strong> para incorporarlo a tu navegación. Usa el control de eliminación junto al acceso directo cuando ya no lo necesites."
       ],
       "after": [
+        "Todos los miembros de un equipo de trabajo pueden abrir <strong>Finanzas</strong> y <strong>Dev</strong> desde el menú principal.",
         "Tu orden y tus accesos directos se guardan para este equipo y te siguen entre dispositivos."
       ]
     },

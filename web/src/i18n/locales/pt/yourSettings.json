@@ -33,6 +33,7 @@
         "Pressione <strong>Adicionar projeto</strong>, escolha um projeto e pressione <strong>Adicionar atalho</strong> para colocá-lo na navegação. Use o controle de remoção ao lado do atalho quando não precisar mais dele."
       ],
       "after": [
+        "Todos os membros de uma equipe de trabalho podem abrir <strong>Finance</strong> e <strong>Dev</strong> pelo menu principal.",
         "Sua ordem e seus atalhos são salvos para esta equipe e acompanham você entre os dispositivos."
       ]
     },

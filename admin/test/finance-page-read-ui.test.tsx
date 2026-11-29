@@ -11,7 +11,7 @@ import { z } from 'zod'
 import { makeMe } from '../e2e/live-entitlements/data'
 import { LedgerDrafts, LedgerSetupForm } from '../src/components/features/finance/general-ledger/LedgerForms'
 import { CashMovementDetail } from '../src/components/features/finance/cash/CashMovementDetail'
-import { LedgerStatementsWorkspace } from '../src/components/features/finance/cash/LedgerStatementsWorkspace'
+import { LedgerReportFilters, LedgerStatementsWorkspace } from '../src/components/features/finance/cash/LedgerStatementsWorkspace'
 import { useFinancePageRead } from '../src/facades/finance-page-read'
 import { useFinanceProposalReview } from '../src/facades/finance-proposals'
 import { activateTeamContent, retireTeamContent } from '../src/lib/team-content-context'
@@ -87,6 +87,7 @@ test('statement date drafts survive a slow refresh and reset on a team change', 
     const session = { me: { ...me, context: { ...me.context, teamId } } } as AuthSessionContextValue
     root.render(<MemoryRouter><ApiClientProvider client={client}>
       <QueryClientProvider client={queries}><AuthSessionContext.Provider value={session}>
+        <LedgerReportFilters through={through} />
         <LedgerStatementsWorkspace through={through} />
       </AuthSessionContext.Provider></QueryClientProvider>
     </ApiClientProvider></MemoryRouter>)

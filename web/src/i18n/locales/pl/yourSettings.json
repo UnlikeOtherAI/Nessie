@@ -33,6 +33,7 @@
         "Naciśnij <strong>Dodaj projekt</strong>, wybierz projekt i naciśnij <strong>Dodaj skrót</strong>, aby dodać go do nawigacji. Użyj kontrolki usuwania obok skrótu, gdy już go nie potrzebujesz."
       ],
       "after": [
+        "Każdy członek zespołu roboczego może otworzyć sekcje <strong>Finance</strong> i <strong>Dev</strong> z menu głównego.",
         "Twój układ i skróty są zapisane dla tego zespołu i podążają za Tobą na różnych urządzeniach."
       ]
     },
