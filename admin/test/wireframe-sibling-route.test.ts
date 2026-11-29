@@ -49,3 +49,9 @@ test('fullscreen is a flag in the address that other package parameters leave al
   assert.equal(off.search, '?wfPackage=p1&wfFile=a')
   assert.equal(wireframeFullscreenTarget({ ...base, search: '?wfFullscreen=1' }, false).search, '')
 })
+
+test('a package lists every route it names', async () => {
+  const { packageRouteIds } = await import('../src/components/features/knowledge/wireframe/sibling-route')
+  assert.deepEqual(packageRouteIds(files), ['zakazky'])
+  assert.deepEqual(packageRouteIds({}), [])
+})

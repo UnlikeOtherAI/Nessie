@@ -19,7 +19,7 @@ import { WireframeFiles } from './WireframeFiles'
 import { wireframePages } from './wireframe-pages'
 import { componentPreview } from './component-preview'
 import { isWireframeFullscreen, useWireframeFileRoute, wireframeFileTarget, wireframeFullscreenTarget } from './file-route'
-import { useSiblingPackageRoute } from './useSiblingPackageRoute'
+import { useSiblingPackages } from './useSiblingPackages'
 import { useLocalBack } from '../../../../navigation/LocalBackContext'
 import { TabBar } from '../../../primitives/TabBar'
 import { QueryState } from '../../../shared/QueryState'
@@ -45,7 +45,7 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
   const present = usePanePresent(host)
   const { location, path: selectedPath, select: selectFile } = useWireframeFileRoute(page.id)
   const redirect = useRedirect()
-  const openSiblingRoute = useSiblingPackageRoute(page, location)
+  const { routeIds: siblingRoutes, openRoute: openSiblingRoute } = useSiblingPackages(page, location)
   const open = useOpenRoute()
   const fullscreen = isWireframeFullscreen(location.search)
   const setFullscreen = useCallback((on: boolean) => {
@@ -63,9 +63,9 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
   const body = query.data?.latestVersion?.body
   const preview = useMemo(() => {
     if (!body) return null
-    try { return { project: renderWireframePackage(body), error: false } }
+    try { return { project: renderWireframePackage(body, siblingRoutes), error: false } }
     catch { return { project: null, error: true } }
-  }, [body])
+  }, [body, siblingRoutes])
   const project = preview?.project
   const pages = useMemo(() => project ? wireframePages(project.content.files) : [], [project])
   const path = selectedPath && project?.content.files[selectedPath] !== undefined

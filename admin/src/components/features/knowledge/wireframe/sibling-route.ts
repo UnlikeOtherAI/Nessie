@@ -3,13 +3,21 @@ import { parseYaml } from '@nessie/wireframes'
 const object = (value: unknown): Record<string, unknown> =>
   value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {}
 
-/** The file that renders a route of this package, or undefined when the route belongs elsewhere. */
-export const packageRouteFile = (files: Record<string, string>, routeId: string): string | undefined => {
+const sitemapRoutes = (files: Record<string, string>): Record<string, unknown>[] => {
   const source = files['content/sitemap.yaml']
-  if (!source) return undefined
+  if (!source) return []
   const sitemap = object(parseYaml(source, 'sitemap.yaml'))
   const routes = object(sitemap.sitemap).routes ?? sitemap.routes
-  const route = (Array.isArray(routes) ? routes : []).map(object).find(entry => entry.id === routeId)
+  return (Array.isArray(routes) ? routes : []).map(object)
+}
+
+/** Every route id a package names, which is what the engine needs to draw a link to it. */
+export const packageRouteIds = (files: Record<string, string>): string[] =>
+  sitemapRoutes(files).flatMap(route => typeof route.id === 'string' ? [route.id] : [])
+
+/** The file that renders a route of this package, or undefined when the route belongs elsewhere. */
+export const packageRouteFile = (files: Record<string, string>, routeId: string): string | undefined => {
+  const route = sitemapRoutes(files).find(entry => entry.id === routeId)
   const pageId = typeof route?.page === 'string' ? route.page : undefined
   if (!pageId) return undefined
   return Object.keys(files).find(path => path.startsWith('content/pages/')
