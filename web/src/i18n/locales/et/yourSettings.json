@@ -33,6 +33,7 @@
         "Vajuta <strong>Add project</strong>, vali projekt ja vajuta <strong>Add shortcut</strong>, et see navigeerimisse lisada. Kui otseteed enam ei vaja, kasuta selle kõrval eemaldamisjuhtnuppu."
       ],
       "after": [
+        "Iga töörühma liige saab peamenüüst avada jaotised <strong>Finance</strong> ja <strong>Dev</strong>.",
         "Sinu järjekord ja otseteed salvestatakse selle meeskonna jaoks ning need järgivad sind kõigis seadmetes."
       ]
     },

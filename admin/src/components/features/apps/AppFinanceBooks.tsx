@@ -5,7 +5,6 @@ import type { AppDetailRecord, FinanceBooksPreparation } from '@nessie/schemas'
 import { useOptionalAuthSession } from '../../../providers/AuthSessionProvider'
 import { useTeamContentContext } from '../../../providers/useTeamContentContext'
 import { useTeams } from '../../../facades/projects/hooks'
-import { sectionFeatureEnabled } from '../../../navigation/section-feature-flags'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useFinanceBooks, booksErrorKey } from '../../../facades/apps/finance-books-hooks'
 import { Section } from '../../shared/PageBody'
@@ -20,10 +19,9 @@ import { AppFinanceBooksProposals } from './AppFinanceBooksProposals'
 export const AppFinanceBooks = ({ app, onOpenAccounts, onOpenConnect }: {
   app: AppDetailRecord; onOpenAccounts: () => void; onOpenConnect: () => void
 }) => {
-  const session = useOptionalAuthSession()
-  const me = session?.me
+  const me = useOptionalAuthSession()?.me
   const context = useTeamContentContext()
-  if (app.slug !== 'xero' || !me?.context.teamId || !sectionFeatureEnabled('finance', { isSuperAdmin: Boolean(me.user.superAdmin) })) return null
+  if (app.slug !== 'xero' || !me?.context.teamId || me.user.superAdmin !== true) return null
   const identity = JSON.stringify([context.generation, me.user.id, me.session.sessionId,
     me.context.organizationId, me.context.teamId])
   return <BooksSetup app={app} identity={identity} key={identity} onOpenAccounts={onOpenAccounts}

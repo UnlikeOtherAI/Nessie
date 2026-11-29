@@ -33,6 +33,7 @@
         "Prem <strong>Afegeix un projecte</strong>, tria un projecte i prem <strong>Afegeix una drecera</strong> per posar-lo a la navegació. Fes servir el control d’eliminació que hi ha al costat de la drecera quan ja no la necessitis."
       ],
       "after": [
+        "Tots els membres d’un equip de treball poden obrir <strong>Finance</strong> i <strong>Dev</strong> des del menú principal.",
         "El teu ordre i les dreceres es desen per a aquest equip i et segueixen entre dispositius."
       ]
     },

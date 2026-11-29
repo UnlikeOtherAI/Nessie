@@ -67,11 +67,10 @@ The frontend-only Finance mock is reached from the native Clients menu on
 installed wrappers with fixed tabs. Its screen message uses their accepted
 Clients section while retaining the Finance path, title and Back action;
 wrappers advertising Finance receive its actual section. Browser and desktop
-navigation keep Finance immediately after Clients. Finance and Dev are visible
-only when the shared superuser section flag admits the reader. Native overflow
-filters those flags before listing destinations and excludes the wrapper’s four
-fixed tabs and the existing Clients-owned Finance doorway by identity; browser
-overflow slices its already-filtered tab list.
+navigation place Finance after Clients in the default order. Every work team
+member can open Finance and Dev. On fixed-tab wrappers, native overflow excludes
+the four fixed tabs and the Clients-owned Finance doorway by identity. Browser
+overflow uses the person's ordered tab list.
 An unsupported Finance list column retires the previous section's native
 creation controls instead of leaving them over the mock menu.
 While More is open on a phone, the hosted menu suspends the floating creation
@@ -669,22 +668,17 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   stays zero until the admin publishes an authorized Clients count.
   [Personal project shortcuts](../testing/project-shortcuts.md) extend the shared
   navigation with bounded project paths and inline pictures on current phone shells.
-  With no project shortcuts, the iPhone native tab bar has four direct destinations — Channels,
-  Clients, Projects and Knowledge — plus **More**. More opens a
-  web popover with Admin and Search; those choices select their original sections
-  through the same tab ledger; dismissing the popover preserves the current section.
-  When Admin or Search is active, More carries the selected indicator and the
-  two sections' combined attention count. This is the accepted native iPhone
-  overflow behavior. A UIKit-generated sixth-tab More list would be clipped
-  by this shell's tab-bar-height host around the persistent WebView. The iPad
-  keeps its separate native top-row presentation of all destinations.
-  Phone browsers expose all six destinations when the bottom bar has room
-  for their translated labels. `MobileTabBar` measures the widest label and
-  the available bar width; below that fit it shows the same four direct
-  destinations and **More** as iPhone. Both hosts render `TabNavigationMenu`
-  for Admin and Search, use the shared tab ledger and transient menu lane,
-  and dismiss the menu on navigation or resizing. More stays selected while
-  either overflow section is active. Clients is always a direct destination.
+  In a work team's default order, current iPhone shells show Channels, Clients,
+  Finance and Projects directly. **More** opens Dev, Docs, Admin and Search.
+  A saved section order determines which four appear first. Older installed
+  shells have fixed tabs and reach Finance from Clients and Dev from **More**.
+  More shows the selected indicator when an overflow section is active.
+  The iPad keeps its native top-row presentation of all destinations.
+  Phone browsers show all eight default destinations when the translated labels
+  fit. `MobileTabBar` measures the widest label against the available width.
+  When the bar collapses, it shows the first four items and **More**.
+  Both hosts use `TabNavigationMenu` and the shared tab ledger. Dismissing the
+  menu preserves the current section. Navigation and resizing close the menu.
   The headless `test:e2e:mobile-tabs` evaluation covers narrow/wide bars,
   translated fit, section switching, reselect, dismissal and the native bridge.
 - **`nessie:account.language` selects native wrapper copy.** The account

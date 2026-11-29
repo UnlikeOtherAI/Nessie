@@ -33,6 +33,7 @@
         "Paina <strong>Lisää projekti</strong>, valitse projekti ja paina <strong>Lisää pikakuvake</strong> lisätäksesi sen navigointiin. Käytä pikakuvakkeen vieressä olevaa poistoohjainta, kun et enää tarvitse sitä."
       ],
       "after": [
+        "Jokainen työtiimin jäsen voi avata päävalikosta osiot <strong>Finance</strong> ja <strong>Dev</strong>.",
         "Tilauksesi ja pikakuvakkeet tallennetaan tälle tiimille, ja ne seuraavat sinua eri laitteilla."
       ]
     },

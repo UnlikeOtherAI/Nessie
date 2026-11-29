@@ -33,6 +33,7 @@
         "按 <strong>Add project</strong>，选择项目并按 <strong>Add shortcut</strong> 将其加入导航。不再需要快捷方式时，使用旁边的移除控件。"
       ],
       "after": [
+        "工作团队的所有成员都可以从主导航打开 <strong>Finance</strong> 和 <strong>Dev</strong>。",
         "你的排序和快捷方式会为此团队保存，并在各设备间同步。"
       ]
     },

@@ -33,6 +33,7 @@
         "Paspauskite <strong>Pridėti projektą</strong>, pasirinkite projektą ir paspauskite <strong>Pridėti spartųjį klavišą</strong>, kad įtrauktumėte jį į navigaciją. Kai jo nebereikia, šalia sparčiojo klavišo naudokite pašalinimo valdiklį."
       ],
       "after": [
+        "Kiekvienas darbo komandos narys pagrindiniame meniu gali atidaryti skiltis <strong>Finance</strong> ir <strong>Dev</strong>.",
         "Jūsų tvarka ir spartieji klavišai išsaugomi šiai komandai ir seka jus visuose įrenginiuose."
       ]
     },

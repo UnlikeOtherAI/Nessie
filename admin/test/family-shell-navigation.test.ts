@@ -35,7 +35,7 @@ test('every family section is a tab root at its own /family address, owned by it
 })
 
 test('no work route is classified as a family section, and no family address as work', () => {
-  for (const path of ['/channels', '/projects', '/admin/agents', '/knowledge-base', '/search', '/settings/profile']) {
+  for (const path of ['/channels', '/projects', '/finance/live', '/dev/failing-ci', '/admin/agents', '/knowledge-base', '/search', '/settings/profile']) {
     assert.equal(isFamilySurfaceSection(matchSurface(path)?.surface.section), false, path)
   }
   assert.equal(matchSurface('/familyx'), null)
