@@ -27,7 +27,7 @@ The three ripgrep baselines read the defining file, consecutive 40-line excerpts
 
 ## Results on Nessie
 
-On 29 November 2026, Maxis ran the repository’s configured MCP server against checkout `15b190e113` with Gortex `v0.64.11`. It returned 9 of nine complete definitions in compact GCX and 9 of nine in JSON. The table counts what a client receives while the daemon still attached warmup notices, including search results and any session notices.
+On 29 November 2026, Maxis ran the repository’s configured MCP server against checkout `0096b6e88f` with Gortex `v0.64.11`. Both compact GCX and JSON returned all nine complete definitions. The table counts what a client receives after warmup, including search results and any session notices.
 
 | Retrieval method | Output tokens for nine lookups |
 | --- | ---: |
@@ -35,14 +35,16 @@ On 29 November 2026, Maxis ran the repository’s configured MCP server against 
 | Ripgrep with each of seven files read once | 12,503 |
 | Ripgrep and 40-line reads | 5,623 |
 | Ripgrep with exact ending lines supplied | 4,280 |
-| Gortex with GCX source | 7,876 |
-| Gortex with JSON source | 7,792 |
+| Gortex with GCX source | 5,845 |
+| Gortex with JSON source | 6,259 |
 
-Gortex GCX used 55.5% fewer tokens than reading a full file on every lookup and 37.0% fewer than reading each file once. It used 40.1% more than opening targeted 40-line excerpts.
+Gortex GCX used 67.0% fewer tokens than reading a full file on every lookup and 53.3% fewer than reading each file once. It used 3.9% more than opening targeted 40-line excerpts.
 
-The MCP handshake advertised 2,819 tokens of tool schemas and 869 tokens of instructions. If a client includes both once, the nine GCX lookups plus setup cost 11,564 tokens. Deferred loading and caching depend on the client.
+The MCP handshake advertised 2,835 tokens of tool schemas and 860 tokens of instructions. If a client includes both once, the nine GCX lookups plus setup cost 9,540 tokens. Deferred loading and caching depend on the client.
 
-On this busy Maxis checkout, the first two-worker parse took 47 minutes 37 seconds for 26,276 files. The default daemon made complete symbols queryable about 2 hours 50 minutes after launch. Its SQLite store measured 5.2 GiB.
+On this busy Maxis checkout, the first two-worker parse took 47 minutes 37 seconds for 26,276 files. The default daemon made complete symbols queryable about 2 hours 50 minutes after launch. Its SQLite store measured 5.2 GiB. The first queryable run, while Gortex was attaching warmup notices, used 7,876 GCX tokens for the same nine complete definitions.
+
+After restarting from the installed executable, the daemon reopened its saved graph and reported 28,453 files, 587,081 nodes and 2,320,539 edges. All nine searches in each format then ran without warmup notices.
 
 A separate evaluation-server run with a 6 GiB shadow budget parsed 30,501 files, including initialized submodules. Its SQLite checkpoint exhausted its retry window before it served queries. The table uses the configured daemon.
 
