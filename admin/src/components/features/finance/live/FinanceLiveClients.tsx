@@ -1,3 +1,6 @@
+import { FinanceFilterHeader } from '../FinanceFilterHeader'
+import { Icon } from '../../../primitives/icons'
+import { PageBody } from '../../../shared/PageBody'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useFinanceClientCapabilities, useFinanceClientSearch,
@@ -49,9 +52,15 @@ export const FinanceLiveClients = () => {
         : query.isError ? financeFailureState(query.error) : page && !matches ? 'source_changed' : !page ? 'pending' : null
   const canUse = () => capabilities.canUse() && query.canUse()
   const setCursors = (next: string[]) => setSelection({ fence, search, cursors: next })
-  return <div className="grid min-w-0 gap-3 [overflow-wrap:anywhere]" data-nessie-private>
-    <p>{t('live.searchHint')}</p>
-    <CrmRecordPicker control={{ objectId: role, disabled: !selection.fence,
+  return <div className="flex h-full min-h-0 min-w-0 flex-col" data-finance-live="picker">
+    <CrmRecordPicker control={{ layout: (fields, results) => <>
+      <FinanceFilterHeader title={t('live.chooseClient')} leading={<Icon name="credits" size="lg" />}
+        onBack={() => { void open('/finance') }}
+        filters={<><p>{t('live.searchHint')}</p>{fields}</>}
+        count={Number(role !== 'business') + Number(Boolean(search))}
+        onClear={() => { setSelection({ fence, search: '', cursors: [] }); setRole('business') }} />
+      <PageBody className="[overflow-wrap:anywhere]"><div data-nessie-private>{results}</div></PageBody>
+    </>, objectId: role, disabled: !selection.fence,
       objectLabel: t('live.recordType'), searchLabel: t('live.searchClients'), navigable: true,
       empty: t(search.trim() ? 'live.searchEmpty' : 'live.empty'),
       objects: [{ id: 'business', label: t('live.roles.business') }, { id: 'person', label: t('live.roles.person') }],

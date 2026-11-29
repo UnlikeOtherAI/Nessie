@@ -1,3 +1,4 @@
+import { FinanceFilterHeader } from '../FinanceFilterHeader'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { z } from 'zod'
@@ -99,7 +100,26 @@ function CashInventory({ area, accountId }: { area: FinanceCashArea; accountId?:
       items: accountModel.management.map(action => ({ ...action, onSelect: () => start(action.id, account) })) })
   }
   return <div className="flex h-full min-h-0 min-w-0 flex-col" data-nessie-private>
-    <ScreenHeader title={accountModel?.title ?? cashAreaLabel(area, t)} onBack={() => { void open(accountId ? cashPagePath('accounts') : '/finance') }}
+    <FinanceFilterHeader count={[search, since || until, categoryId, tagId, area === 'transactions' && schedule.success].filter(Boolean).length}
+      onClear={() => {
+        const next = new URLSearchParams(params)
+        for (const key of ['search', 'since', 'until', 'categoryId', 'tagId', 'schedule', 'page']) next.delete(key)
+        setSelectedId('')
+        setParams(next, { replace: true })
+      }} filters={editor ? null : <>
+        {(accountId || area === 'transactions' || since || until) ? <div className="flex flex-wrap gap-3">
+          <FormField label={t('cash.from')}><Input type="date" value={since} max={until || undefined}
+            onChange={e => update('since', e.target.value)} /></FormField>
+          <FormField label={t('cash.to')}><Input type="date" value={until} min={since || undefined}
+            onChange={e => update('until', e.target.value)} /></FormField>
+        </div> : null}
+        {area !== 'reports' ? <Input type="search"
+          aria-label={t('cash.search')} placeholder={t('cash.search')} maxLength={160}
+          value={search} onChange={e => update('search', e.target.value)} /> : null}
+        {area === 'transactions' ? <CashLabelFilters categoryId={categoryId} tagId={tagId} onChange={update} /> : null}
+        {area === 'transactions' && schedule.success && <p>{t('menu.schedules')}: {schedule.data}</p>}
+      </>}
+      title={accountModel?.title ?? cashAreaLabel(area, t)} onBack={() => { void open(accountId ? cashPagePath('accounts') : '/finance') }}
       leading={accountId ? <Icon name="credits" size="lg" /> : undefined} wrapTitle actions={editor ? [] : headerActions} />
     <PageBody>
       {data && !editor && !accountId && (area === 'accounts' || area === 'transactions') &&
@@ -113,17 +133,6 @@ function CashInventory({ area, accountId }: { area: FinanceCashArea; accountId?:
           className="admin-button admin-button-secondary admin-button-wrap min-h-11 self-start"
           onClick={() => { if (query.canUse()) void open(link.id) }}>{link.label}</button>)}
       </> : null}
-      {/* Kept while a read fails, so a rejected date range can be corrected where it was typed. */}
-      {!editor && (area === 'reports' || accountId) ? <div className="flex flex-wrap gap-3">
-        <FormField label={t('cash.from')}><Input type="date" value={since} max={until || undefined}
-          onChange={e => update('since', e.target.value)} /></FormField>
-        <FormField label={t('cash.to')}><Input type="date" value={until} min={since || undefined}
-          onChange={e => update('until', e.target.value)} /></FormField>
-      </div> : null}
-      {!editor && area !== 'reports' ? <Input type="search"
-        aria-label={t('cash.search')} placeholder={t('cash.search')} maxLength={160}
-        value={search} onChange={e => update('search', e.target.value)} /> : null}
-      {!editor && area === 'transactions' ? <CashLabelFilters categoryId={categoryId} tagId={tagId} onChange={update} /> : null}
       {query.isError ? <div><p role="alert">{t('cash.' + cashErrorKey(query.error))}</p>
         <button type="button" className="admin-button admin-button-secondary" onClick={query.refetch}>{t('cash.retry')}</button></div>
         : !data || !model ? <p role="status">{t('cash.loading')}</p> : !editor ? <>

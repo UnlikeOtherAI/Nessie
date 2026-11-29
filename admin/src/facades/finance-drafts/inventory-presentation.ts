@@ -31,10 +31,6 @@ export function draftInventoryPresentation(input: {
     back: financeDestination('back', title, '/finance'),
     intro: t('drafts.inventoryIntro'),
     create: !invalid && canCreate && active ? financeAction('new-finance-draft', t('drafts.new')) : null,
-    filterActions: filter || invalid ? [
-      financeDestination('clear', t('drafts.all'), '/finance/live/drafts'),
-      financeDestination('choose', t('live.chooseAgain'), '/finance/live/clients'),
-    ] : [],
     inventory: !state && page ? {
       table: financeDraftTable(page.drafts,
         t(filter ? 'drafts.emptyFiltered' : canCreate ? 'drafts.empty' : 'drafts.emptyReadOnly'), locale, t),

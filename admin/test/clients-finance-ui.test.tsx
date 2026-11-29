@@ -272,6 +272,8 @@ test('capability renewal retires rows while keeping focused picker controls and 
   const ui = await mount({ picker: true })
   try {
     ui.holdCapabilities(); await ui.render()
+    const filterButton = ui.dom.window.document.querySelector<HTMLButtonElement>('button[data-page-header-action="finance-filters"]:not([tabindex="-1"])')!
+    await act(async () => filterButton.click())
     const input = ui.dom.window.document.querySelector<HTMLInputElement>('input[type="search"]')!
     assert.equal(input.disabled, true, 'Initial search cannot race ahead of the first admitted source')
     ui.release(); await ui.waitFor(() => ui.text().includes('Permitted exact business'))

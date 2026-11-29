@@ -3,6 +3,7 @@
     "title": "Work with team finances",
     "text": [
       "Select your team and open <strong>Finance</strong> in the main navigation. Each team has its own records. Your access in that team determines what you can see and change.",
+      "Open Filters beside the list title to search or narrow the results. The number on the icon shows how many filters are active.",
       "The <strong>Demo with example records</strong> is a 547-screen tour with fictional data. In the team cash book, you record money that has already moved. Even a transfer entry only records the movement in your books.",
       "If a connected program requests a change to Xero books ownership, open <strong>Apps</strong> › <strong>Xero</strong> › <strong>Overview</strong>. Select the team connection and check the Xero organization, then confirm or decline the request. Native Nessie Finance works without Xero."
     ],
