@@ -3,6 +3,7 @@
     "title": "Rad sa finansijama tima",
     "text": [
       "Izaberite tim i otvorite <strong>Finansije</strong> u glavnoj navigaciji. Svaki tim ima sopstvene zapise. Vaš pristup u timu određuje šta možete da vidite i menjate.",
+      "Отворите филтере поред наслова листе да претражите или сузите резултате. Број на икони показује колико је филтера активно.",
       "<strong>Demo sa primernim zapisima</strong> je obilazak od 547 ekrana sa izmišljenim podacima. U blagajničkoj knjizi tima evidentirate novac koji se već pomerio. Čak i unos prenosa beleži kretanje samo u vašim knjigama.",
       "Ako povezani program zatraži promenu vlasništva nad poslovnim knjigama u Xeru, otvorite <strong>Aplikacije</strong> › <strong>Xero</strong> › <strong>Pregled</strong>. Izaberite vezu tima, proverite organizaciju u Xeru i potvrdite ili odbijte zahtev. Nessie finansije rade i bez Xera."
     ],

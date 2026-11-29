@@ -14,6 +14,8 @@ actual section. This is presentation only and adds no permission or data access.
 Unsupported Finance list-column messages retire the previous native controls so
 they cannot cover the mock menu.
 
+Track replacement of the example workflows in the [Finance catalogue retirement checklist](finance-catalogue-retirement.md).
+
 ## Scope and data
 
 The complete Finance wireframe inventory contains 547 desktop screens and 547

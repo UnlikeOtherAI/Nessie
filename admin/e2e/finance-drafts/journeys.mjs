@@ -86,8 +86,11 @@ export const storageAndReceiptJourney = async ({ page, fixture, adminUrl, take }
   await retry.waitFor()
   await take('local-storage-refusal', page.getByText(/This browser could not keep the recovery copy/))
   assert.equal(fixture.attempts.length, before)
-  await page.evaluate(() => { Storage.prototype.setItem = window.__draftSetItem })
   fixture.loseNextResponse()
+  // Keep storage unavailable until the retry itself so a background save cannot consume the simulated failure.
+  await retry.evaluate(button => button.addEventListener('click', () => {
+    Storage.prototype.setItem = window.__draftSetItem
+  }, { capture: true, once: true }))
   await retry.click()
   await page.getByText(/Finance could not complete the request/).waitFor()
   const attempt = fixture.attempts.at(-1)

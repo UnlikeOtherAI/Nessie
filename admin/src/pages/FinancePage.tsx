@@ -65,13 +65,14 @@ const FinancePageContent = () => {
     </div>
   const picker = pathname === '/finance/live/clients'
   const reference = financeRouteReference(params, admission.organizationId, admission.teamId)
+  if (picker && admission.enabled) return <FinanceLiveClients key={admission.identity} />
   const exact = pathname.startsWith('/finance/live/clients/') && pathname.split('/').length === 9
   return <div className="flex h-full min-h-0 min-w-0 flex-col" data-finance-live={picker ? 'picker' : 'context'}>
     <ScreenHeader title={t(picker ? 'live.chooseClient' : 'live.clientFinance')}
       leading={<Icon name="credits" size="lg" />}
       onBack={() => { void open(picker ? '/finance' : '/finance/live/clients') }} />
     <PageBody className="[overflow-wrap:anywhere]">
-      {!admission.enabled ? <p role="status">{t('live.unavailable')}</p> : picker ? <FinanceLiveClients key={admission.identity} />
+      {!admission.enabled ? <p role="status">{t('live.unavailable')}</p>
         : exact && reference ? <ClientFinanceContext key={JSON.stringify([admission.identity, reference])}
           reference={reference} /> : <FinanceClientState state="invalid_route" />}
     </PageBody>

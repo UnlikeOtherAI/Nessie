@@ -3,6 +3,7 @@
     "title": "Lucrul cu finanțele echipei",
     "text": [
       "Selectați echipa și deschideți <strong>Finanțe</strong> din navigarea principală. Fiecare echipă are propriile înregistrări. Accesul dumneavoastră în echipă determină ce puteți vedea și modifica.",
+      "Deschideți filtrele de lângă titlul listei pentru a căuta sau a restrânge rezultatele. Numărul de pe pictogramă arată câte filtre sunt active.",
       "<strong>Demo cu înregistrări de exemplu</strong> este un tur de 547 de ecrane cu date fictive. În registrul de casă al echipei înregistrați banii care au fost deja mișcați. Chiar și o înregistrare de transfer doar consemnează mișcarea în evidențele dumneavoastră.",
       "Dacă un program conectat cere schimbarea titularului registrelor Xero, deschide <strong>Aplicații</strong> › <strong>Xero</strong> › <strong>Prezentare generală</strong>. Alege conexiunea echipei, verifică organizația Xero și confirmă sau respinge cererea. Finanțele Nessie funcționează și fără Xero."
     ],

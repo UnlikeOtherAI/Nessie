@@ -3,6 +3,7 @@
     "title": "Lavorare con le finanze del team",
     "text": [
       "Seleziona il tuo team e apri <strong>Finanze</strong> nella navigazione principale. Ogni team ha i propri registri. I tuoi permessi nel team determinano cosa puoi vedere e modificare.",
+      "Apri i filtri accanto al titolo dell’elenco per cercare o restringere i risultati. Il numero sull’icona indica quanti filtri sono attivi.",
       "La <strong>Demo con dati di esempio</strong> è un percorso guidato di 547 schermate con dati fittizi. Nel libro di cassa del team registri il denaro già movimentato. Anche una registrazione di trasferimento documenta solo il movimento nei tuoi registri.",
       "Se un programma collegato chiede di modificare la titolarità dei libri in Xero, apri <strong>App</strong> › <strong>Xero</strong> › <strong>Panoramica</strong>. Seleziona la connessione del team e verifica l’organizzazione Xero, quindi conferma o rifiuta la richiesta. La finanza di Nessie funziona anche senza Xero."
     ],

@@ -3,6 +3,7 @@
     "title": "Ekip finanslarıyla çalışma",
     "text": [
       "Ekibinizi seçin ve ana gezinmede <strong>Finans</strong> bölümünü açın. Her ekibin kendi kayıtları vardır. Bu ekipteki erişiminiz, neleri görebileceğinizi ve değiştirebileceğinizi belirler.",
+      "Arama yapmak veya sonuçları daraltmak için liste başlığının yanındaki filtreleri açın. Simgedeki sayı etkin filtre sayısını gösterir.",
       "<strong>Örnek kayıtlarla demo</strong>, kurgusal verilerle hazırlanmış 547 ekranlık bir turdur. Ekip kasa defterinde, zaten hareket etmiş parayı kaydedersiniz. Bir transfer kaydı bile yalnızca hareketi kendi defterlerinize işler.",
       "Bağlı bir program Xero hesap defterlerinin sahipliğini değiştirmeyi isterse <strong>Uygulamalar</strong> › <strong>Xero</strong> › <strong>Genel bakış</strong> yolunu açın. Ekibin bağlantısını seçip Xero kuruluşunu kontrol edin, ardından talebi onaylayın veya reddedin. Nessie Finans, Xero olmadan da çalışır."
     ],

@@ -13,7 +13,9 @@ import { LedgerSourceReferences } from './LedgerSourceReferences'
 import { FinanceFacts } from '../FinanceCatalogue'
 import { FinanceFieldControl } from '../FinanceFieldControl'
 import { PageBody } from '../../../shared/PageBody'
-import { ScreenHeader } from '../../../shared/ScreenHeader'
+import { FormField } from '../../../shared/FormField'
+import { Input, Select } from '../../../shared/FormControls'
+import { FinanceFilterHeader } from '../FinanceFilterHeader'
 import { Icon } from '../../../primitives/icons'
 import { TabBar } from '../../../primitives/TabBar'
 import { LedgerDrafts, LedgerJournalForm, LedgerPeriodForm,
@@ -65,11 +67,9 @@ function LedgerHistory({ workspace, canUse }: ActiveWorkspace) {
   const [params, setParams] = useSearchParams()
   const query = ledgerHistoryParams(params)
   const history = useGeneralLedgerHistory(query.toString(), true)
-  const filter = workspace.accounts.find(account => account.id === params.get('accountId'))
   return <div className="grid gap-4">
     {workspace.canWrite && workspace.accounts.length >= 2 && <button type="button" className={primary + ' justify-self-start'}
       onClick={() => { if (canUse()) void open(generalLedgerPath + '/journals/new') }}>{t('ledger.newJournal')}</button>}
-    {filter && <p>{filter.code} · {filter.name}</p>}
     {history.data ? <>
       <FinanceDataTable layout="auto" model={ledgerHistoryTable(history.data.rows, i18n.language, t)}
         canOpen={(_id, row) => Boolean(row.openLabel)}
@@ -136,9 +136,6 @@ function LedgerSources({ workspace, canUse, selection, onChange }: ActiveWorkspa
       className={secondary + ' justify-self-start'} onClick={() => {
         if (sources.canUse()) void open(financeSettingsPath('reporting'))
       }}>{t('reporting.settings')}</button>}
-    <FinanceFieldControl field={ledgerSourceFilter(kind, t)} change={(_, value) => {
-      onChange({ kind: GeneralLedgerSourceKindSchema.parse(value), after: null, selected: null })
-    }} />
     {sources.data ? <>
       <FinanceDataTable model={inventory.model} expandable={false}
         canOpen={(_id, row) => Boolean(row.openLabel)}
@@ -195,7 +192,7 @@ function LedgerJournal({ id, workspace, canUse, reverse, showReverse }: ActiveWo
 export function GeneralLedgerWorkspace() {
   const { ledgerArea, journalId } = useParams()
   const { pathname, search } = useLocation()
-  const [params] = useSearchParams()
+  const [params, setParams] = useSearchParams()
   const { t } = useTranslation('finance')
   const open = useOpenRoute()
   const query = useGeneralLedger()
@@ -216,9 +213,42 @@ export function GeneralLedgerWorkspace() {
   const openTab = (value: LedgerTab) => {
     if (query.canUse()) void open(value === 'accounts' ? generalLedgerPath : generalLedgerPath + '/' + value)
   }
+  const updateHistoryFilter = (key: 'accountId' | 'from' | 'until', value: string) => {
+    setParams(current => {
+      const next = new URLSearchParams(current)
+      next.delete('before')
+      if (value) next.set(key, value)
+      else next.delete(key)
+      return next
+    }, { replace: true })
+  }
   return <LedgerDrafts>
     <div className="flex h-full min-h-0 min-w-0 flex-col" data-nessie-private>
-      <ScreenHeader title={t('ledger.' + title)} leading={<Icon name="credits" size="lg" />}
+      <FinanceFilterHeader filters={active && !journalId && tab === 'sources' && !sourceSelection.selected
+        ? <FinanceFieldControl field={ledgerSourceFilter(sourceSelection.kind, t)} change={(_, value) =>
+          setSourceSelection({ kind: GeneralLedgerSourceKindSchema.parse(value), after: null, selected: null })} />
+        : active && !journalId && tab === 'history' ? <>
+          <FormField label={t('cash.account')}><Select value={params.get('accountId') ?? ''}
+            onChange={event => updateHistoryFilter('accountId', event.target.value)}>
+            <option value="">{t('cashReports.allEntries')}</option>
+            {active.workspace.accounts.map(account =>
+              <option key={account.id} value={account.id}>{account.name}</option>)}
+          </Select></FormField>
+          <FormField label={t('cash.from')}><Input type="date" value={params.get('from') ?? ''}
+            max={params.get('until') ?? undefined} onChange={event => updateHistoryFilter('from', event.target.value)} /></FormField>
+          <FormField label={t('cash.to')}><Input type="date" value={params.get('until') ?? ''}
+            min={params.get('from') ?? undefined} onChange={event => updateHistoryFilter('until', event.target.value)} /></FormField>
+        </> : null}
+        count={tab === 'sources' ? Number(sourceSelection.kind !== 'cash_entry')
+          : Number(params.has('accountId')) + Number(params.has('from') || params.has('until'))}
+        onClear={() => {
+          if (tab === 'sources') setSourceSelection({ kind: 'cash_entry', after: null, selected: null })
+          else {
+            const next = new URLSearchParams(params)
+            for (const key of ['accountId', 'from', 'until', 'before']) next.delete(key)
+            setParams(next, { replace: true })
+          }
+        }} title={t('ledger.' + title)} leading={<Icon name="credits" size="lg" />}
         onBack={() => { void open(back) }} />
       <PageBody className="[overflow-wrap:anywhere]">
         {data && pathname === generalLedgerPath && <LedgerProposals proposalId={params.get('proposal') ?? undefined}

@@ -1,3 +1,4 @@
+import { FinanceFilterHeader } from '../FinanceFilterHeader'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -8,7 +9,6 @@ import type { CashAction } from '../../../../facades/finance-cash/form'
 import { cashAreaLabel } from '../../../../facades/finance-cash/presentation'
 import { cashSchedulePath, scheduleDetailModel, scheduleInventoryModel } from '../../../../facades/finance-cash/schedule-presentation'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
-import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { PageBody, PageFooter, Section } from '../../../shared/PageBody'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { Input } from '../../../shared/FormControls'
@@ -51,7 +51,18 @@ export function CashSchedules({ recordId }: { recordId?: string }) {
     if (path && query.canUse()) void open(path)
   }
   return <div className="flex h-full min-h-0 min-w-0 flex-col" data-nessie-private data-finance-live="cash-schedules">
-    <ScreenHeader title={cashAreaLabel('schedules', t)} flowOwnsBack={Boolean(editor)}
+    <FinanceFilterHeader count={[search, accountId].filter(Boolean).length} onClear={() => {
+        const next = new URLSearchParams(params)
+        for (const key of ['search', 'account', 'page']) next.delete(key)
+        setParams(next, { replace: true })
+      }}
+      filters={!recordId && !editor ? <>
+        {accountId && <p>{t('cash.account')}: {data?.selectedAccount?.title ?? accountId}</p>}
+        <Input type="search" aria-label={t('cash.search')}
+          placeholder={t('cash.search')} value={search} maxLength={160}
+          onChange={e => changeParam('search', e.target.value)} />
+      </> : null}
+      title={cashAreaLabel('schedules', t)} flowOwnsBack={Boolean(editor)}
       onBack={() => {
         if (editor) closeEditor()
         else void open(recordId ? cashSchedulePath() : '/finance')
@@ -61,9 +72,6 @@ export function CashSchedules({ recordId }: { recordId?: string }) {
           if (authorise()) { setEditor({ action: option.id as CashAction, selection: detail?.row }); setSaved(false) }
         } })) : []} />
     <PageBody className="[overflow-wrap:anywhere]">
-      {!recordId && !editor && !query.isError ? <Input type="search" aria-label={t('cash.search')}
-        placeholder={t('cash.search')} value={search} maxLength={160}
-        onChange={e => changeParam('search', e.target.value)} /> : null}
       {editor ? <CashForm key={editor.action} action={editor.action} selection={editor.selection}
         preferredCurrency={data?.preferredCurrency ?? null} canUse={authorise} visible={authorise()}
         onCancel={closeEditor}

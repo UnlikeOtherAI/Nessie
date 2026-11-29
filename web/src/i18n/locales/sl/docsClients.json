@@ -3,6 +3,7 @@
     "title": "Delo s financami ekipe",
     "text": [
       "Izberite ekipo in v glavni navigaciji odprite <strong>Finance</strong>. Vsaka ekipa ima svoje zapise. Vaš dostop v ekipi določa, kaj lahko vidite in spreminjate.",
+      "Za iskanje ali zožitev rezultatov odprite filtre ob naslovu seznama. Številka na ikoni prikazuje število aktivnih filtrov.",
       "<strong>Demo s primeri zapisov</strong> je vodič z 547 zasloni in izmišljenimi podatki. V blagajniški knjigi ekipe beležite denar, ki se je že premaknil. Tudi vnos prenosa le beleži premik v vaših knjigah.",
       "Če povezani program zahteva spremembo lastništva poslovnih knjig v Xero, odprite <strong>Aplikacije</strong> › <strong>Xero</strong> › <strong>Pregled</strong>. Izberite povezavo ekipe, preverite organizacijo v Xero in zahtevo potrdite ali zavrnite. Finance v Nessie delujejo tudi brez Xero."
     ],

@@ -57,7 +57,7 @@ try {
         effects: 'unavailable', customerAvailability: 'not_asserted' })
       if (url.pathname === '/api/finance/native/invoices/query') return reply({
         page: { documents: [], nextAfterId: null, coverage: 'exhausted', throughSequence: '0' },
-        snapshot: point, sourceIdentity: 'a'.repeat(64), filter: null, labels: 'historical_document_evidence',
+        snapshot: point, sourceIdentity: 'a'.repeat(64), filter: request.postDataJSON().filter ?? null, labels: 'historical_document_evidence',
         coverage: { basis: 'native_recorded_only', point, externalBooks: 'not_assessed', disputes: 'unavailable',
           principal: 'complete', payments: 'complete', credits: 'complete', associations: 'complete', refunds: 'complete' },
         nextCursor: null,
@@ -81,8 +81,18 @@ try {
         await home.getByRole('button', { name: 'Invoices', exact: true }).click()
         await page.waitForURL(url => url.pathname === '/finance/live/invoices')
         assert.equal(await page.locator('[data-finance-screen]').count(), 0, 'Native inventory must never use demo')
-        await page.goBack(); await home.waitFor()
+        await page.getByRole('button', { name: 'Filters', exact: true }).click()
+        await page.getByRole('dialog', { name: 'Filters' }).getByRole('button', { name: 'Choose client' }).click()
+        const picker = page.getByRole('dialog', { name: 'Choose client' })
+        await picker.getByRole('searchbox').fill('Live Harbour')
+        await picker.getByRole('button', { name: /two@example.invalid/ }).click()
+        await page.waitForURL(url => JSON.parse(url.searchParams.get('client'))?.nativeRecordId === 'record-2')
+        await page.getByRole('button', { name: 'Filters (1)', exact: true }).click()
+        await page.getByRole('dialog', { name: 'Filters' }).getByRole('button', { name: 'Clear filters' }).click()
+        await page.waitForURL(url => !url.searchParams.has('client'))
+        await openFinanceHome(page, width)
         await home.getByRole('button', { name: 'Choose client', exact: true }).click()
+        await page.getByRole('button', { name: /^Filters(?: \(\d+\))?$/ }).click()
         await page.getByRole('searchbox').waitFor()
       }
       assert.deepEqual(errors, [])
