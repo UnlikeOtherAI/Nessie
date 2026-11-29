@@ -401,6 +401,8 @@
     "sharedStyle": "Questo stile si applica a tutte le persone che visualizzano il wireframe.",
     "actionError": "L’azione non è riuscita. Riprova.",
     "preview": "Wireframe cliccabile",
+    "fullscreen": "Schermo intero",
+    "exitFullscreen": "Esci da schermo intero",
     "new": "Nuovo wireframe",
     "home": "Home",
     "about": "Informazioni",

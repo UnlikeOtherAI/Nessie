@@ -135,6 +135,33 @@ try {
       await aboutLink.click()
       await page.waitForURL(url => url.searchParams.get('wfFile') === 'content/pages/about.yaml')
       await preview(page).getByRole('heading', { name: 'About', exact: true }).waitFor()
+      const openFullscreen = async () => {
+        const button = page.getByRole('button', { name: 'Fullscreen', exact: true })
+        if (await button.isVisible()) await button.click()
+        else {
+          await page.getByRole('button', { name: 'More page actions', exact: true }).click()
+          await page.getByRole('menuitem', { name: 'Fullscreen', exact: true }).click()
+        }
+        await page.getByTestId('wireframe-fullscreen').waitFor()
+      }
+      await openFullscreen()
+      assert.equal(new URL(page.url()).searchParams.get('wfFullscreen'), '1')
+      await preview(page).getByRole('heading', { name: 'About', exact: true }).waitFor()
+      await capture('fullscreen')
+      await preview(page).getByRole('link', { name: 'Home', exact: true }).click()
+      await page.waitForURL(url => url.searchParams.get('wfFile') === 'content/pages/home.yaml')
+      assert.equal(new URL(page.url()).searchParams.get('wfFullscreen'), '1')
+      // Keys pressed inside the sandboxed preview stay in the preview; focus the bar first.
+      await page.getByTestId('wireframe-fullscreen').locator('span').first().click()
+      await page.keyboard.press('Escape')
+      await page.getByTestId('wireframe-fullscreen').waitFor({ state: 'detached' })
+      assert.equal(new URL(page.url()).searchParams.get('wfFullscreen'), null)
+      await openFullscreen()
+      await page.getByRole('button', { name: 'Exit fullscreen', exact: true }).click()
+      await page.getByTestId('wireframe-fullscreen').waitFor({ state: 'detached' })
+      await preview(page).getByRole('heading', { name: 'Home', exact: true }).waitFor()
+      await selectFile('content/pages/about.yaml')
+      await preview(page).getByRole('heading', { name: 'About', exact: true }).waitFor()
       const observerUrl = new URL(page.url()); observerUrl.searchParams.set('wfFile', 'content/pages/home.yaml')
       await observer.goto(observerUrl.href)
       await preview(observer).getByRole('heading', { name: 'Home', exact: true }).waitFor()
