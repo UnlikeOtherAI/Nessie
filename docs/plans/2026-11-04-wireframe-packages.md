@@ -191,3 +191,14 @@ cached for 30 seconds; nothing is stored or indexed across packages.
 
 `pnpm --filter @nessie/admin exec node scripts/run-tests.mjs unit test/wireframe-sibling-route.test.ts`
 covers route lookup and the sibling address.
+
+## Fullscreen
+
+An open package offers Fullscreen in its page actions. It covers the window with a
+bar holding Exit fullscreen, the current page name and the participant strip above
+the same clickable preview, so reading and clicking through a prototype uses the whole
+screen. The state is the `wfFullscreen=1` address parameter, replaced rather than
+pushed, so it survives following a link into a sibling package and a reload. Exit
+fullscreen, Escape (real key presses only) and the app's Back close it before they
+can leave the document; native chrome is suspended while it is open. The editing
+conversation, Files and the style switch return on exit.
