@@ -3,11 +3,29 @@ import { installPresenceFixture, documentId, feed } from '../collab-presence/fix
 import { documentListing, projectId, spaceId } from '../document-reader/fixtures.mjs'
 
 export { documentId, spaceId }
+export const siblingId = '99000000-0000-4000-8000-0000000000aa'
 const stamp = '2026-11-04T12:00:00.000Z'
 const agentId = '99000000-0000-4000-8000-000000000010'
 
+/** A second package in the same folder that owns the route `sklad`, as a prototype split in two does. */
+const siblingContent = () => {
+  const file = (body) => JSON.stringify({ specVersion: '1.1', ...body }, null, 2) + '\n'
+  return { formatVersion: 1, type: 'wireframe', settings: { mode: 'card' }, files: {
+    'content/manifest.yaml': file({ documentType: 'manifest', id: 'manifest', manifest: {
+      projectId: 'wireframe', name: 'Sklad', schemaVersion: '1.1' } }),
+    'content/sitemap.yaml': file({ documentType: 'sitemap', id: 'sitemap', defaultTemplate: 'main', routes: [
+      { id: 'sklad', path: '/sklad', page: 'sklad' }] }),
+    'content/templates.yaml': file({ documentType: 'templates', id: 'templates', templates: { main: {
+      layout: { type: 'stack', gap: 16, padding: 24 }, regions: [{ id: 'main', kind: 'slot' }] } } }),
+    'content/components.yaml': file({ documentType: 'components', id: 'components', components: {} }),
+    'content/pages/sklad.yaml': file({ documentType: 'page', id: 'sklad', page: { id: 'sklad', template: 'main',
+      viewport: { device: 'web', width: 960, height: 720 }, slots: [{ slotId: 'main', content: [
+        { id: 'sklad_heading', component: 'heading', props: { text: 'Sklad module', level: 1 } }] }] } }),
+  } }
+}
+
 export const createWireframeFixture = () => ({
-  page: null, pages: [], listings: [], posts: [], messages: [], conflictNext: false,
+  page: null, sibling: null, pages: [], listings: [], posts: [], messages: [], conflictNext: false,
   content: starterWireframe({ title: 'Website', home: 'Home', about: 'About', footer: 'Shared footer' }),
 })
 
@@ -24,6 +42,8 @@ export const installWireframeFixture = async (context, state,
   const original = documentFixture.listedPages.find(row => row.id === documentId)
   if (!state.page) state.page = { ...original, kind: 'package', title: 'Website', parentPageId: null,
     status: 'published', latestVersion: { ...original.latestVersion, body: JSON.stringify(state.content) } }
+  if (!state.sibling) state.sibling = { ...state.page, id: siblingId, title: 'Sklad', kind: 'package',
+    latestVersion: { ...state.page.latestVersion, body: JSON.stringify(siblingContent()) } }
   // A real empty folder entry point: creation must return and open the saved package.
   documentFixture.listedPages.splice(0)
   state.listings.push(documentFixture.listedPages)
@@ -50,10 +70,17 @@ export const installWireframeFixture = async (context, state,
       state.content = parseDocumentPackage(input.body)
       Object.assign(state.page, { title: input.title, parentPageId: input.parentPageId,
         latestVersion: { ...state.page.latestVersion, body: input.body } })
+      state.sibling.parentPageId = input.parentPageId
       for (const listing of state.listings) listing.push(state.page)
       return json(state.page)
     }
     if (path === `/api/knowledge-base/pages/${documentId}`) return json(state.page)
+    if (path === `/api/knowledge-base/pages/${siblingId}`) return json(state.sibling)
+    if (path === `/api/knowledge-base/directory/pages/${siblingId}`) return json({
+      page: documentListing([state.sibling])[0], listInSpace: true, shared: null,
+      home: { spaceId, spaceName: 'My Documents', rootKind: 'project', projectId,
+        projectName: 'Hotel operations', ownerAgentId: null, parentPath: [] },
+    })
     if (path === `/api/knowledge-base/directory/pages/${documentId}`) return json({
       page: documentListing([state.page])[0], listInSpace: true, shared: null,
       home: { spaceId, spaceName: 'My Documents', rootKind: 'project', projectId,

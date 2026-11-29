@@ -7,7 +7,7 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { feed, dropLanes, people, frame } from '../collab-presence/fixture.mjs'
 import { verifyWireframeMenuScopes } from './file-menu-scopes.mjs'
-import { createWireframeFixture, installWireframeFixture, publishPackage, documentId, spaceId } from './fixture.mjs'
+import { createWireframeFixture, installWireframeFixture, publishPackage, documentId, spaceId, siblingId } from './fixture.mjs'
 
 const output = process.env.WIREFRAME_EVIDENCE_DIR
 if (!output) throw new Error('Set WIREFRAME_EVIDENCE_DIR outside the checkout')
@@ -134,6 +134,28 @@ try {
       assert.equal(await aboutLink.getAttribute('href'), '#')
       await aboutLink.click()
       await page.waitForURL(url => url.searchParams.get('wfFile') === 'content/pages/about.yaml')
+      await preview(page).getByRole('heading', { name: 'About', exact: true }).waitFor()
+      // A menu entry for a route the sibling package owns is a link, and following it opens that package.
+      const home = JSON.parse(state.content.files['content/pages/home.yaml'])
+      home.page.slots[0].content.push({ id: 'home_menu', component: 'menu',
+        props: { items: [{ label: 'Open Sklad module', route: 'sklad' }] } })
+      state.content.files['content/pages/home.yaml'] = JSON.stringify(home)
+      state.page.latestVersion.body = JSON.stringify(state.content); state.page.revision++
+      state.pages.push(page)
+      await publishPackage(state)
+      for (const listing of state.listings) listing.push(state.sibling)
+      await page.reload()
+      await selectFile('content/pages/home.yaml')
+      const stockLink = preview(page).getByRole('link', { name: 'Open Sklad module', exact: true })
+      await stockLink.waitFor()
+      const beforeSibling = page.url()
+      await stockLink.click()
+      await page.waitForURL(url => url.pathname.endsWith(`/${siblingId}`))
+      await preview(page).getByRole('heading', { name: 'Sklad module', exact: true }).waitFor()
+      await page.goto(beforeSibling)
+      await preview(page).getByRole('heading', { name: 'Home', exact: true }).waitFor()
+      state.pages.pop()
+      await selectFile('content/pages/about.yaml')
       await preview(page).getByRole('heading', { name: 'About', exact: true }).waitFor()
       const openFullscreen = async () => {
         const button = page.getByRole('button', { name: 'Fullscreen', exact: true })

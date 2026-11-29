@@ -1,15 +1,18 @@
 import { extractAppStateDefaults, extractPageStateDefaults, parseProject, parseYaml, renderProject } from '@nessie/wireframes'
 import wireframeRuntimeUrl from '@nessie/wireframes/runtime.js?url'
 import { parseDocumentPackage } from '@nessie/schemas'
+import { STUB, withExternalRoutes } from './external-routes'
 
 const object = (value: unknown): Record<string, unknown> =>
   value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {}
 
-export const renderWireframePackage = (body: string) => {
+export const renderWireframePackage = (body: string, siblingRoutes: readonly string[] = []) => {
   const content = parseDocumentPackage(body)
   const files = Object.fromEntries(Object.entries(content.files).map(([path, source]) => [path.slice(8), source]))
   const parsed = parseProject(files)
-  const rendered = renderProject(files, { mode: content.settings.mode })
+  const stands = withExternalRoutes(files, parsed, siblingRoutes)
+  const rendered = renderProject(stands.files, { mode: content.settings.mode })
+  for (const id of stands.ids) rendered.pages.delete(STUB + id)
   const sitemap = object(parsed.documentMap.sitemap)
   const routes = object(sitemap.sitemap).routes ?? sitemap.routes
   const routePages = new Map<string, string>()
@@ -28,7 +31,7 @@ export const renderWireframePackage = (body: string) => {
     if (document.documentType === 'page' && typeof document.id === 'string') paths.set(document.id.trim(), path)
   }
   defaultPage ??= routePages.values().next().value ?? rendered.pages.keys().next().value
-  return { content, parsed, rendered, routePages, paths, defaultPage }
+  return { content, parsed, rendered, routePages, paths, defaultPage, siblingRoutes: new Set(stands.ids) }
 }
 
 export type RenderedWireframe = ReturnType<typeof renderWireframePackage>
@@ -48,7 +51,8 @@ export const wireframePreviewHtml = (project: RenderedWireframe, pageId: string)
   }
   // Engine navigation anchors stay keyboard reachable without exposing file or network URLs.
   for (const link of document.querySelectorAll('a[data-wf-route-target]')) {
-    if (project.routePages.has(link.getAttribute('data-wf-route-target') ?? '')) link.setAttribute('href', '#')
+    const target = link.getAttribute('data-wf-route-target') ?? ''
+    if (project.routePages.has(target) || project.siblingRoutes.has(target)) link.setAttribute('href', '#')
   }
   const runtimeUrl = new URL(wireframeRuntimeUrl, window.location.href).href
   const policy = document.createElement('meta')
@@ -61,7 +65,7 @@ export const wireframePreviewHtml = (project: RenderedWireframe, pageId: string)
   const script = document.createElement('script')
   const routeId = [...project.routePages].find(([, page]) => page === pageId)?.[0] ?? pageId
   document.documentElement.setAttribute('data-wireframe-context', JSON.stringify({ routeId,
-    routeTable: Object.fromEntries([...project.routePages.keys()].map(id => [id, '#'])),
+    routeTable: Object.fromEntries([...project.routePages.keys(), ...project.siblingRoutes].map(id => [id, '#'])),
     appStateDefaults: extractAppStateDefaults(project.parsed.documentMap),
     pageStateDefaults: extractPageStateDefaults(project.parsed.documentMap, pageId), platform: 'web',
   }))
