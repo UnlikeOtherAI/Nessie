@@ -1,5 +1,6 @@
 """Measure local code retrieval over Gortex MCP and ripgrep. Requires tiktoken and rg."""
 import argparse
+from collections import Counter
 import json
 from pathlib import Path
 import re
@@ -99,6 +100,10 @@ def returned_sources(parts, source_format):
     # GCX puts tab-separated fields in header order and escapes newlines, tabs and backslashes in source.
     escapes = {"n": "\n", "t": "\t", "r": "\r", "\\": "\\"}
     for part in parts:
+        # The daemon can wrap a GCX result in JSON to attach its warmup status.
+        if part.startswith("{"):
+            part = next((data["results"] for data in payloads([part])
+                         if isinstance(data.get("results"), str)), "")
         lines = part.splitlines()
         if not lines or not lines[0].startswith("GCX1 tool=get_symbol_source "):
             continue
@@ -138,7 +143,8 @@ def measure(session, name, path, source_format="json"):
     row = {"symbol": name, "path": path, "rg_file": references + tokens(content),
            "rg_40_lines": references + excerpts, "rg_exact": references + tokens(source)}
     found = session.tool("search_symbols", {"query": name, "limit": 3, "format": "json", "fields": "id,name"})
-    row.update(gortex=tokens("\n".join(found)), complete=False)
+    row.update(gortex=tokens("\n".join(found)), complete=False,
+               search_warming=any(data.get("warming", {}).get("warming") for data in payloads(found)))
     candidate = next((item for data in payloads(found) for item in data.get("results", [])
                       if item.get("name") == name and item.get("id")), None)
     if candidate:
@@ -175,6 +181,10 @@ def main():
             print(wire(row), flush=True)
         report["totals"] = {key: sum(row[key] for row in report["cases"]) for key in
                             ("rg_file", "rg_40_lines", "rg_exact", "gortex", "gortex_with_fallback", "complete")}
+        visits = Counter(row["path"] for row in report["cases"])
+        repeated = sum((count - 1) * tokens((ROOT / path).read_text(encoding="utf-8"))
+                       for path, count in visits.items() if count > 1)
+        report["totals"]["rg_reuse_files"] = report["totals"]["rg_file"] - repeated
         print(wire(report["totals"]), flush=True)
         if args.output:
             args.output.parent.mkdir(parents=True, exist_ok=True)
