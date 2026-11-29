@@ -33,6 +33,7 @@
         "Stiskněte <strong>Přidat projekt</strong>, vyberte projekt a stisknutím <strong>Přidat zkratku</strong> ho vložte do navigace. Když zkratku už nepotřebujete, použijte vedle ní ovládací prvek pro odebrání."
       ],
       "after": [
+        "Každý člen pracovního týmu může z hlavní nabídky otevřít sekce <strong>Finance</strong> a <strong>Vývoj</strong>.",
         "Vaše pořadí a zkratky se pro tento tým ukládají a následují vás napříč zařízeními."
       ]
     },

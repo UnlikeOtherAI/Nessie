@@ -33,6 +33,7 @@
         "Nospiediet <strong>Add project</strong>, izvēlieties projektu un nospiediet <strong>Add shortcut</strong>, lai to ievietotu navigācijā. Kad saīsne vairs nav vajadzīga, blakus tai izmantojiet noņemšanas vadīklu."
       ],
       "after": [
+        "Ikviens darba komandas dalībnieks galvenajā izvēlnē var atvērt sadaļas <strong>Finance</strong> un <strong>Dev</strong>.",
         "Jūsu secība un saīsnes tiek saglabātas šai komandai un seko jums starp ierīcēm."
       ]
     },

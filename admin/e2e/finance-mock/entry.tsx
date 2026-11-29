@@ -22,6 +22,7 @@ import { CommsSidebarNav } from '../../src/layouts/admin-shell/CommsSidebarNav'
 import { FinanceSidebarNav } from '../../src/layouts/admin-shell/FinanceSidebarNav'
 import { PhoneContextualRoot } from '../../src/layouts/admin-shell/PhoneContextualRoot'
 import { FinancePreviewPage as FinancePage } from '../../src/pages/FinancePreviewPage'
+import { FinanceNativeHome } from '../../src/components/features/finance/native-summary/FinanceNativeHome'
 import { ScreenHeader } from '../../src/components/shared/ScreenHeader'
 import { useViewport } from '../../src/hooks/useViewport'
 import { initializeLocalization } from '../../src/i18n/i18n'
@@ -74,7 +75,8 @@ const Entry = () => {
     {finance && !phone ? <div className="w-60 shrink-0"><FinanceSidebarNav /></div> : null}
     <main data-pathname={pathname} className="flex min-h-0 min-w-0 flex-1 flex-col pb-16 md:pb-0">
       {menu ? <PhoneContextualRoot><FinanceSidebarNav /></PhoneContextualRoot>
-        : finance ? <FinancePage /> : native ? <PhoneContextualRoot><CommsSidebarNav /></PhoneContextualRoot>
+        : pathname === '/finance/live' ? <FinanceNativeHome /> : finance ? <FinancePage />
+          : native ? <PhoneContextualRoot><CommsSidebarNav /></PhoneContextualRoot>
           : <ScreenHeader title={pathname.startsWith('/dev') ? 'Computers' : 'Clients'} />}
     </main>
     {phone && !native ? <MobileTabBar /> : null}

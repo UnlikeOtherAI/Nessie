@@ -33,6 +33,7 @@
         "Wählen Sie <strong>Projekt hinzufügen</strong>, wählen Sie ein Projekt aus und wählen Sie <strong>Verknüpfung hinzufügen</strong>, um es in Ihre Navigation aufzunehmen. Verwenden Sie das Steuerelement neben der Verknüpfung, um sie zu entfernen, wenn Sie sie nicht mehr benötigen."
       ],
       "after": [
+        "Alle Mitglieder eines Arbeitsteams können <strong>Finanzen</strong> und <strong>Dev</strong> über die Hauptnavigation öffnen.",
         "Ihre Reihenfolge und Verknüpfungen werden für dieses Team gespeichert und auf Ihren Geräten übernommen."
       ]
     },

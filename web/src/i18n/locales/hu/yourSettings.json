@@ -33,6 +33,7 @@
         "Nyomd meg a <strong>Projekt hozzáadása</strong> gombot, válassz ki egy projektet, majd a navigációhoz való hozzáadáshoz nyomd meg a <strong>Parancsikon hozzáadása</strong> gombot. Ha már nincs szükséged rá, használd a parancsikon melletti eltávolító vezérlőt."
       ],
       "after": [
+        "A munkacsoport minden tagja megnyithatja a főmenüből a <strong>Finance</strong> és a <strong>Dev</strong> részt.",
         "A sorrended és parancsikonjaid ennél a csapatnál mentésre kerülnek, és minden eszközön követnek."
       ]
     },

@@ -33,6 +33,7 @@
         "Tekan <strong>Tambah proyek</strong>, pilih proyek, lalu tekan <strong>Tambah pintasan</strong> untuk memasukkannya ke navigasi. Gunakan kontrol hapus di samping pintasan saat tidak lagi diperlukan."
       ],
       "after": [
+        "Setiap anggota tim kerja dapat membuka <strong>Finance</strong> dan <strong>Dev</strong> dari menu utama.",
         "Urutan dan pintasan Anda disimpan untuk tim ini dan mengikuti Anda di berbagai perangkat."
       ]
     },

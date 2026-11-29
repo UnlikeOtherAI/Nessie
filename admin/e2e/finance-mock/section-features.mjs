@@ -23,38 +23,51 @@ try {
       page.on('pageerror', error => { errors.push(String(error)); console.error(error) })
       page.on('console', message => { if (message.type() === 'error') console.error(message.text()) })
       const open = async (path = '/comms', native = false) => {
-        const query = new URLSearchParams({ role, super: superuser ? '1' : '0', path, native: native ? '1' : '0' })
+        const query = new URLSearchParams({ role: superuser ? 'member' : role,
+          super: superuser ? '1' : '0', path, native: native ? '1' : '0' })
         await page.goto(`${ADMIN_URL}/e2e/finance-mock/entry.html?${query}`, { timeout: 180_000 })
         await page.locator('main').waitFor({ timeout: 60_000 })
       }
       await open()
       const nav = page.getByRole('navigation', { name: 'Main navigation', exact: true })
       const finance = nav.getByRole(width === 1280 ? 'link' : 'button', { name: 'Finance', exact: true })
-      assert.equal(await finance.count(), superuser ? 1 : 0)
+      await finance.waitFor()
       if (width === 1280) {
-        assert.equal(await nav.getByRole('link', { name: 'Dev', exact: true }).count(), superuser ? 1 : 0)
+        await nav.getByRole('link', { name: 'Dev', exact: true }).click()
       } else {
-        const more = nav.getByRole('button', { name: 'More', exact: true })
-        await more.click()
-        const menu = page.getByRole('menu')
-        await menu.waitFor()
-        assert.equal(await menu.getByText('Dev', { exact: true }).count(), superuser ? 1 : 0)
-        if (!superuser) assert.equal(await menu.getByText('Finance', { exact: true }).count(), 0)
+        const dev = nav.getByRole('button', { name: 'Dev', exact: true })
+        if (await dev.isVisible()) await dev.click()
+        else {
+          await nav.getByRole('button', { name: 'More', exact: true }).click()
+          await page.getByRole('menuitem', { name: 'Dev', exact: true }).click()
+        }
       }
+      await page.locator('main[data-pathname="/dev"]').waitFor()
+      await finance.click()
+      await page.locator('main[data-pathname="/finance"]').waitFor()
       await page.screenshot({ path: resolve(output, `sections-${role}-${width}.png`), animations: 'disabled' })
+      if (!superuser) {
+        await open('/finance/live')
+        const home = page.locator('[data-finance-live="home"]')
+        await home.getByRole('status').filter({
+          hasText: 'Finance records are not available with your current access.',
+        }).waitFor()
+        assert.equal(await home.getByText('Choose client', { exact: true }).count(), 0)
+        await home.getByRole('button', { name: 'Demo with example records' }).click()
+        await page.locator('main[data-pathname="/finance/overview"]').waitFor()
+      }
       for (const path of ['/finance', '/finance/overview', '/dev', '/dev/computers/preview', '/dev/preview/session',
-        ...(!superuser ? ['/Finance/', '/DEV/computers/preview', '/%66inance', '/%64ev/preview/session'] : [])]) {
+        '/Finance/', '/DEV/computers/preview', '/%66inance', '/%64ev/preview/session']) {
         await open(path)
-        assert.equal(await page.locator('main').getAttribute('data-pathname'), superuser ? path : '/channels')
-        if (!superuser) assert.equal(await page.locator('[data-finance-screen]').count(), 0)
+        assert.equal(await page.locator('main').getAttribute('data-pathname'), path)
       }
       if (width === 390) {
         await open('/comms', true)
-        assert.equal(await page.locator('main').getByRole('link', { name: 'Finance', exact: true }).count(), superuser ? 1 : 0)
+        await page.locator('main').getByRole('link', { name: 'Finance', exact: true }).waitFor()
         await page.evaluate(() => window.__nessieToggleTabMenu())
         const menu = page.getByRole('menu')
         await menu.waitFor()
-        assert.equal(await menu.getByText('Dev', { exact: true }).count(), superuser ? 1 : 0)
+        await menu.getByRole('menuitem', { name: 'Dev', exact: true }).waitFor()
         assert.equal(await menu.getByText('Finance', { exact: true }).count(), 0)
         await page.screenshot({ path: resolve(output, `sections-native-${role}.png`), animations: 'disabled' })
       }

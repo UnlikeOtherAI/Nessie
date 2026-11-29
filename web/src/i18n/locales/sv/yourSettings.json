@@ -33,6 +33,7 @@
         "Tryck på <strong>Lägg till projekt</strong>, välj ett projekt och tryck på <strong>Lägg till genväg</strong> för att lägga det i navigationen. Använd borttagningskontrollen bredvid genvägen när du inte längre behöver den."
       ],
       "after": [
+        "Alla i ett arbetsteam kan öppna <strong>Finance</strong> och <strong>Dev</strong> från huvudmenyn.",
         "Din ordning och dina genvägar sparas för detta team och följer dig mellan enheter."
       ]
     },

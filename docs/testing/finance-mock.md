@@ -203,11 +203,10 @@ implementation with its own access, money and agent contracts.
 The contextual Finance menu control is translated. Page-top Switch team controls
 are omitted on desktop and phone; team selection remains in the shared shell.
 Fictional team names and imported financial screen copy remain authored data.
-The Finance and Dev sections are now behind the shared superuser rollout flags
-in `admin/src/navigation/section-feature-flags.ts`. Only the platform
-`user.superAdmin` flag enables them; organisation owners and admins without it
-do not see their doorways. Direct section links return to Channels before the
-section mounts. Production financial permissions remain a separate contract. The ordinary phone Finance-menu control
+Every work team member can reach Finance and Dev from the main navigation or
+a direct link. Members can explore the Finance demo. Live records require
+pilot access and the appropriate permissions for the selected team.
+The ordinary phone Finance-menu control
 uses Nessie's contextual root; authored menu screens stay in the review catalog.
 
 ## Local verification

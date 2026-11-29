@@ -26,7 +26,9 @@ export const verifyShortcutNavigation = async browser => {
           message.type === 'nessie:navigation-tabs' && message.tabs[0].id.startsWith('project:')))
         const tabs = await page.evaluate(() => window.__appearanceMessages.filter(message =>
           message.type === 'nessie:navigation-tabs').at(-1).tabs)
-        assert.deepEqual(tabs.map(tab => tab.id), fixture.preferences[0].navigationSections[fixture.teamId])
+        assert.deepEqual(tabs.map(tab => tab.id), [
+          ...fixture.preferences[0].navigationSections[fixture.teamId], 'finance', 'dev',
+        ])
         assert.equal(tabs[0].title, 'Website launch')
       }
       const root = `/projects/${fixture.projectId}`

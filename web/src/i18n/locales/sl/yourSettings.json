@@ -33,6 +33,7 @@
         "Pritisnite <strong>Dodaj projekt</strong>, izberite projekt in pritisnite <strong>Dodaj bližnjico</strong>, da ga dodate v navigacijo. Ko bližnjice ne potrebujete več, uporabite kontrolnik za odstranitev ob njej."
       ],
       "after": [
+        "Vsak član delovne ekipe lahko v glavnem meniju odpre razdelka <strong>Finance</strong> in <strong>Dev</strong>.",
         "Vaš vrstni red in bližnjice se shranijo za to ekipo in vas spremljajo med napravami."
       ]
     },

@@ -33,6 +33,7 @@
         "Pritisnite <strong>Dodaj projekt</strong>, odaberite projekt i pritisnite <strong>Dodaj prečac</strong> da biste ga stavili u navigaciju. Kada vam prečac više nije potreban, upotrijebite kontrolu za uklanjanje pokraj njega."
       ],
       "after": [
+        "Svaki član radnog tima može otvoriti <strong>Finance</strong> i <strong>Dev</strong> iz glavnog izbornika.",
         "Vaš redoslijed i prečaci spremaju se za ovaj tim i prate vas na svim uređajima."
       ]
     },

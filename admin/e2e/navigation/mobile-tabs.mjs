@@ -48,6 +48,9 @@ try {
   await warmAdmin(browser, '/comms')
   for (const locale of locales) {
     const { navigation: copy } = JSON.parse(await readFile(new URL(`../../src/i18n/locales/${locale}/shell.json`, import.meta.url)))
+    const sections = [
+      copy.channels, copy.comms, copy.finance, copy.projects, copy.dev, copy.knowledgeRail, copy.admin, copy.search,
+    ]
     const { context, page } = await createCommsPage(browser, navigationFixture(), 320, 844)
     await context.addInitScript((language) => localStorage.setItem('nessie.language', language), locale)
     const errors = []
@@ -70,7 +73,7 @@ try {
       }
       await more.waitFor()
       assert.deepEqual(await bar.locator(':scope > button').allTextContents(),
-        [copy.channels, copy.comms, copy.projects, copy.knowledgeRail, copy.more])
+        [...sections.slice(0, 4), copy.more])
       assert.equal(await bar.getByRole('button', { name: copy.comms, exact: true }).getAttribute('aria-current'), 'page')
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false)
 
@@ -78,7 +81,7 @@ try {
       await menu.waitFor()
       await assertMenuRowHeight(menu)
       assert.equal(await more.getAttribute('aria-expanded'), 'true')
-      assert.deepEqual(await menu.getByRole('menuitem').allTextContents(), [copy.admin, copy.search])
+      assert.deepEqual(await menu.getByRole('menuitem').allTextContents(), sections.slice(4))
       const menuBox = await menu.boundingBox()
       const barBox = await bar.boundingBox()
       assert.ok(menuBox && barBox && menuBox.y + menuBox.height <= barBox.y + 1, 'More opens above the bottom bar')
@@ -120,18 +123,17 @@ try {
         Math.ceil(Math.max(...items.map((item) => item.getBoundingClientRect().width)) * items.length))
       for (const width of [fit + 2, fit - 2, fit + 2, 740]) {
         await page.setViewportSize({ height: 844, width })
-        const expected = width >= fit ? 6 : 5
+        const expected = width >= fit ? sections.length : 5
         await page.waitForFunction((count) => document.querySelectorAll('.mobile-tabbar > button').length === count, expected)
         await page.waitForTimeout(150)
         assert.equal(await bar.locator(':scope > button').count(), expected, `${locale}/${width}: stable fit`)
       }
-      assert.deepEqual(await bar.locator(':scope > button').allTextContents(),
-        [copy.channels, copy.comms, copy.projects, copy.knowledgeRail, copy.admin, copy.search])
+      assert.deepEqual(await bar.locator(':scope > button').allTextContents(), sections)
       await bar.getByRole('button', { name: copy.admin, exact: true }).click()
       await page.waitForURL((url) => url.pathname === '/admin')
       await selected(copy.admin)
       assert.equal(await bar.getByRole('button', { name: copy.admin, exact: true }).getAttribute('aria-current'), 'page')
-      await screenshot(`${locale}-740-six-tabs.png`)
+      await screenshot(`${locale}-740-tabs.png`)
       await page.setViewportSize({ height: 844, width: 320 })
       await more.waitFor()
       await selected(copy.more)
@@ -145,9 +147,15 @@ try {
       if (locale === 'en-GB') {
         for (const [label, path] of [[copy.channels, '/channels'], [copy.projects, '/projects'],
           [copy.knowledgeRail, '/knowledge-base']]) {
-          await bar.getByRole('button', { name: label, exact: true }).click()
+          const tab = bar.getByRole('button', { name: label, exact: true })
+          const direct = await tab.isVisible()
+          if (direct) await tab.click()
+          else {
+            await more.click()
+            await menu.getByRole('menuitem', { name: label, exact: true }).click()
+          }
           await page.waitForURL((url) => url.pathname === path)
-          await selected(label)
+          await selected(direct ? label : copy.more)
         }
         await page.setViewportSize({ height: 844, width: 320 })
         await more.click()
@@ -201,7 +209,7 @@ try {
       const menu = page.getByRole('menu', { name: 'More', exact: true })
       await menu.waitFor()
       await page.waitForFunction(() => window.creationSuspensions.at(-1) === true)
-      assert.deepEqual(await menu.getByRole('menuitem').allTextContents(), ['Admin', 'Search'])
+      assert.deepEqual(await menu.getByRole('menuitem').allTextContents(), ['Dev', 'Admin', 'Search'])
       await assertMenuRowHeight(menu)
       await page.waitForTimeout(220)
       await page.screenshot({ path: join(output, `native-${platform}-more.png`) })

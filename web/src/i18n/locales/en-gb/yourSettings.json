@@ -33,6 +33,7 @@
         "Press <strong>Add project</strong>, choose a project and press <strong>Add shortcut</strong> to put it in your navigation. Use the remove control beside the shortcut when you no longer need it."
       ],
       "after": [
+        "Everyone in a work team can open <strong>Finance</strong> and <strong>Dev</strong> from the main navigation.",
         "Your order and shortcuts are saved for this team and follow you across devices."
       ]
     },
