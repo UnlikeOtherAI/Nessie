@@ -133,11 +133,13 @@ didn't connect" when the address comes back with `error`. Settings › Accounts
 passes nothing and keeps its behaviour.
 
 The server keeps `returnTo` only when it sits under the selected team's own
-app address (`api/src/routes/comms/return-address.ts`): the family address
-(`NESSIE_FAMILY_ORIGIN` + `/app`) for a family when the deployment has one,
-otherwise the admin's own origin (`NESSIE_ADMIN_PUBLIC_URL`, both loopback
-spellings locally). The origin must match exactly and the path must be the
-app's folder or inside it; credentials in the address are refused and a
+app address (`api/src/routes/comms/return-address.ts`). A family uses its
+family address (`NESSIE_FAMILY_ORIGIN` + `/app`) when configured. A work team
+can return to its registered `<organisation>.<base>/<team>` address, resolved
+from the selected team's UOA binding. The shared admin origin
+(`NESSIE_ADMIN_PUBLIC_URL`, both loopback spellings locally) continues to serve
+flows started in the shared admin. The origin must match exactly and the path
+must be the app's folder or inside it; credentials in the address are refused and a
 fragment is dropped. Anything else is `400 RETURN_ADDRESS_REFUSED` before a
 flow starts, so the callback is never an open redirect. The kept address rides
 in the flow's server-held state row; the callback adds the outcome's query to
