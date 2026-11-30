@@ -7,7 +7,7 @@ import { CommsConnectionStartRequestSchema, TEAM_INTERFACE_SETTING_KEY } from '@
 import {
   acceptedReturnUrl,
   consentReturnUrl,
-  teamAppAddresses,
+  resolveCommsReturnUrl,
 } from '../src/routes/comms/return-address.js'
 import { sendNativeConsentReturn } from '../src/routes/comms/native-consent-return.js'
 
@@ -77,25 +77,78 @@ test('the start request carries the return as a bounded URL, and nothing else ne
 })
 
 /** The team's one interface row, as `readTeamInterface` asks for it. */
-const db = (teamInterface: 'work' | 'family') => ({
+const db = (teamInterface: 'work' | 'family', externalTeamId: string | null = null) => ({
   scopedSetting: {
     findMany: async ({ where }: { where: { key: string; teamId: { in: string[] } } }) =>
       teamInterface === 'family' && where.key === TEAM_INTERFACE_SETTING_KEY
         ? where.teamId.in.map((teamId) => ({ teamId, value: 'family' })) : [],
   },
-}) as unknown as Parameters<typeof teamAppAddresses>[0]
+  team: {
+    findUnique: async ({ where }: { where: { id?: string; externalTeamId?: string } }) =>
+      where.id === 'team' || where.externalTeamId === externalTeamId ? { id: 'team', externalTeamId } : null,
+  },
+}) as unknown as Parameters<typeof resolveCommsReturnUrl>[0]['prisma']
+
+const config = { mode: 'hosted' }
 
 test('a family returns only to the family address; a work team to the admin\'s own', async () => {
   process.env.NESSIE_ADMIN_PUBLIC_URL = ADMIN
   process.env.NESSIE_FAMILY_ORIGIN = 'https://family.example.test'
-  assert.deepEqual(await teamAppAddresses(db('family'), { mode: 'hosted' }, 'team'), [FAMILY])
-  assert.deepEqual(await teamAppAddresses(db('work'), { mode: 'hosted' }, 'team'), [ADMIN])
-  // A family's return may not land on the shared admin, nor a work team's on the family address.
-  assert.equal(acceptedReturnUrl(`${ADMIN}/family/setup/email`, await teamAppAddresses(db('family'), { mode: 'hosted' }, 'team')), null)
-  assert.equal(acceptedReturnUrl(`${FAMILY}/family`, await teamAppAddresses(db('work'), { mode: 'hosted' }, 'team')), null)
+  const family = { prisma: db('family'), config }
+  const work = { prisma: db('work'), config }
+  assert.equal(await resolveCommsReturnUrl(family, 'team', `${FAMILY}/family/setup/email`), `${FAMILY}/family/setup/email`)
+  assert.equal(await resolveCommsReturnUrl(work, 'team', `${ADMIN}/settings/accounts`), `${ADMIN}/settings/accounts`)
+  assert.equal(await resolveCommsReturnUrl(family, 'team', `${ADMIN}/family/setup/email`), null)
+  assert.equal(await resolveCommsReturnUrl(work, 'team', `${FAMILY}/family`), null)
   // A deployment with no family address keeps a family on the admin's own address.
   delete process.env.NESSIE_FAMILY_ORIGIN
-  assert.deepEqual(await teamAppAddresses(db('family'), { mode: 'hosted' }, 'team'), [ADMIN])
+  assert.equal(await resolveCommsReturnUrl(family, 'team', `${ADMIN}/settings/accounts`), `${ADMIN}/settings/accounts`)
+})
+
+test('a hosted return may use the selected work team’s registered path', async (t) => {
+  t.mock.property(process, 'env', {
+    ...process.env,
+    NESSIE_ADMIN_PUBLIC_URL: ADMIN,
+    NESSIE_FAMILY_ORIGIN: 'https://family.example.test',
+    UOA_DOMAIN: 'nessie.example.test',
+    UOA_BASE_URL: 'https://identity.example.test',
+    UOA_CONFIG_URL: 'https://nessie.example.test/api/auth/sso/config',
+    UOA_JWKS_URL: 'https://identity.example.test/.well-known/jwks.json',
+    UOA_REDIRECT_URL: `${ADMIN}/login`,
+    UOA_CONFIG_JWT_KID: 'test-key',
+    UOA_CONFIG_JWT_PRIVATE_KEY_B64: Buffer.from('test-key').toString('base64'),
+    UOA_CLIENT_SECRET: 'test-secret',
+  })
+
+  const fetchAddress = t.mock.fn(async (url: URL) => {
+    assert.equal(url.pathname, '/domain/teams/uoa-design/address')
+    return Response.json({ org_slug: 'acme', team_slug: 'design' })
+  })
+  const deps = {
+    prisma: db('work', 'uoa-design'),
+    config,
+    teamHostBaseDomain: 'nessie.example.test',
+    rosterDeps: { fetchImpl: fetchAddress, resolveHost: async () => ['93.184.216.34'] },
+  }
+  const path = '/settings/google?reviewChannel=team'
+  const sharedReturn = `${ADMIN}${path}`
+  assert.equal(await resolveCommsReturnUrl(deps, 'team', sharedReturn), sharedReturn)
+  const teamReturn = `https://acme.nessie.example.test/design${path}`
+  assert.equal(await resolveCommsReturnUrl({ ...deps, prisma: db('family', 'uoa-design') }, 'team', teamReturn), null)
+  assert.equal(await resolveCommsReturnUrl({ ...deps, prisma: db('work') }, 'team', teamReturn), null)
+  assert.equal(fetchAddress.mock.callCount(), 0)
+
+  assert.equal(await resolveCommsReturnUrl(deps, 'team', teamReturn), teamReturn)
+  assert.equal(fetchAddress.mock.callCount(), 1)
+  assert.equal(consentReturnUrl(config, teamReturn, { connected: 'google' }), `${teamReturn}&connected=google`)
+  for (const refused of [
+    `https://acme.nessie.example.test/general${path}`,
+    `https://acme.nessie.example.test/designers${path}`,
+    `https://another.nessie.example.test/design${path}`,
+    `https://acme.nessie.example.test.evil.test/design${path}`,
+  ]) {
+    assert.equal(await resolveCommsReturnUrl(deps, 'team', refused), null)
+  }
 })
 
 test('the callback returns to the kept address with its outcome, else to Settings › Accounts', () => {
