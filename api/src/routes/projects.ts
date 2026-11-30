@@ -19,6 +19,7 @@ import {
 import { canAccessAttachment, isRelinkableAttachment } from '@nessie/dashboard'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
+import { listSelectedTeamPeople } from '../services/selected-team-people.js'
 import { registerProjectArchiveRoutes } from './project-archive.js'
 import { registerProjectReadRoutes } from './project-reads.js'
 import type { RouteDeps } from './types.js'
@@ -72,6 +73,29 @@ export const registerProjectRoutes = (
 
   registerProjectReadRoutes(app, deps)
   registerProjectArchiveRoutes(app, deps)
+
+  const isEligibleProjectMember = async (
+    actorContext: NonNullable<ReturnType<typeof requireActorContext>>,
+    userId: string,
+  ): Promise<boolean> => {
+    const organizationId = actorContext.tenant.organizationId
+    const organization = await prisma.organization.findUnique({
+      where: { id: organizationId },
+      select: { externalOrgId: true },
+    })
+    if (organization?.externalOrgId) {
+      const people = await listSelectedTeamPeople(prisma, {
+        identity: actorContext.actionContext.uoaIdentity,
+        organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
+      }, deps.uoaIdentityDirectory)
+      return people.some((person) => person.id === userId && !person.deactivatedAt)
+    }
+    const count = await prisma.organizationMember.count({
+      where: { deactivatedAt: null, organizationId, userId },
+    })
+    return count > 0
+  }
 
 
   app.get('/api/projects/:projectId/members', async (request, reply) => {
@@ -338,15 +362,11 @@ export const registerProjectRoutes = (
 
     // `userId` is raw request body. Confirm it is an active member of this
     // organisation so a foreign-tenant or deactivated id cannot be written into
-    // the membership table.
-    const targetIsOrgMember = await prisma.organizationMember.count({
-      where: {
-        deactivatedAt: null,
-        organizationId: actorContext.tenant.organizationId,
-        userId: body.userId,
-      },
-    })
-    if (targetIsOrgMember === 0) {
+    // the membership table. In a UOA-bound organisation UOA owns that
+    // membership: someone who has not signed in to Nessie yet has a principal
+    // reference but no local `OrganizationMember` row, so the check is the
+    // same current team directory the people picker offers.
+    if (!(await isEligibleProjectMember(actorContext, body.userId))) {
       sendApiError(reply, 404, 'USER_NOT_FOUND', 'User is not a member of this organization')
       return reply
     }
