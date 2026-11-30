@@ -15,6 +15,11 @@ export const sharedDocumentKeys = {
   content: (token: string, viewer: string) => ['shared-document', token, 'content', viewer] as const,
 }
 
+export const wireframeSiblingKeys = {
+  all: ['wireframe-siblings'] as const,
+  of: (pageId: string, siblingIds: readonly string[]) => ['wireframe-siblings', pageId, siblingIds] as const,
+}
+
 export const knowledgeKeys = {
   rootNavigation: ['knowledge-root', 'navigation'] as const,
   spaceNavigation: (id?: string) => ['knowledge-spaces', id ?? 'none', 'navigation'] as const,

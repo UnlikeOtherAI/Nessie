@@ -189,6 +189,12 @@ sibling is reached only by someone who can already open it. A route nobody owns
 does nothing, as before. Each sibling is read through the ordinary page read and
 cached for 30 seconds; nothing is stored or indexed across packages.
 
+The engine draws a menu entry, tab or breadcrumb as a link only for a route its own
+sitemap names; any other route is dead text. So the viewer reads the siblings' route
+ids first and renders the open package with an empty stand-in page for each
+(`external-routes.ts`; the stand-ins are dropped from the result), which makes those
+entries real links that then open the owning sibling.
+
 `pnpm --filter @nessie/admin exec node scripts/run-tests.mjs unit test/wireframe-sibling-route.test.ts`
 covers route lookup and the sibling address.
 
