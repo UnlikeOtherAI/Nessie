@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { parseDocumentPackage } from '@nessie/schemas'
 import { useApiClient } from '../../../../providers/ApiClientProvider'
 import { useKnowledgePages, type KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
-import { knowledgeKeys } from '../../../../facades/knowledge/keys'
+import { knowledgeKeys, wireframeSiblingKeys } from '../../../../facades/knowledge/keys'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { wireframeFileTarget } from './file-route'
 import { packageRouteFile, packageRouteIds, siblingDocumentPath } from './sibling-route'
@@ -26,7 +26,7 @@ export const useSiblingPackages = (page: KnowledgePageRecord,
     .filter(row => row.kind === 'package' && row.parentPageId === page.parentPageId && row.id !== page.id)
     .map(row => row.id), [summaries, page.id, page.parentPageId])
   const siblings = useQuery({
-    queryKey: ['wireframe-siblings', page.id, siblingIds], enabled: siblingIds.length > 0, staleTime: 30_000,
+    queryKey: wireframeSiblingKeys.of(page.id, siblingIds), enabled: siblingIds.length > 0, staleTime: 30_000,
     queryFn: async (): Promise<Sibling[]> => (await Promise.all(siblingIds.map(async id => {
       const record = await cache.fetchQuery({ queryKey: knowledgeKeys.page(id), staleTime: 30_000,
         queryFn: () => api.get<KnowledgePageRecord>(`/api/knowledge-base/pages/${id}`) })
