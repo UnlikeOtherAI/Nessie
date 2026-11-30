@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { waitForStackSettled } from '../navigation/lib/freeze.mjs'
 import { verifyTeamDoorways } from './team-doorways.mjs'
+import { verifyDesktopClients } from './desktop-clients.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { cookieName, label, recoveryFixture, teamA, tokenA, tokenB } from './fixtures.mjs'
@@ -11,8 +12,8 @@ import { ids } from '../read-cache/menu-fixture.mjs'
 
 const output = resolve(process.env.SELECTED_TEAM_RECOVERY_EVIDENCE_DIR ?? 'e2e/screenshots/selected-team-recovery')
 const phase = process.env.SELECTED_TEAM_RECOVERY_PHASE ?? 'all'
-assert(['all', 'doorways'].includes(phase), 'SELECTED_TEAM_RECOVERY_PHASE must be all or doorways')
-const scenarios = phase === 'doorways' ? ['doorways']
+assert(['all', 'doorways', 'desktop-links'].includes(phase), 'Unknown selected-team recovery phase')
+const scenarios = phase === 'desktop-links' ? [] : phase === 'doorways' ? ['doorways']
   : ['resume', 'startup', 'unavailable', 'forbidden', 'resource', 'generic401', 'doorways']
 const results = []
 const disk = (page) => page.evaluate(() => Object.keys(localStorage)
@@ -38,6 +39,17 @@ await assertFreshServersAvailable()
 const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 try {
+  if (phase !== 'doorways') {
+    for (const startup of ['launch', 'concurrent-open', 'failed-read']) {
+      const context = await browser.newContext({ viewport: { width: 1280, height: 900 } })
+      try {
+        await verifyDesktopClients(context, startup)
+        results.push({ viewport: 'macos', scenario: startup, passed: true })
+      } finally {
+        await context.close()
+      }
+    }
+  }
   for (const [name, viewport] of [['desktop', { width: 1280, height: 800 }], ['phone', { width: 390, height: 844 }]]) {
     for (const scenario of scenarios) {
       const fixture = recoveryFixture({ doorways: scenario === 'doorways' })
@@ -76,8 +88,8 @@ try {
         await row(page, ids.team).waitFor()
         await waitSavedB(page)
         // Valid member B is not silently narrowed to canonical source A.
-        const admittedB = await generation(page)
-        assert.equal(typeof admittedB, 'string', 'real admitted content generation must exist')
+        const admittedB = await (await page.waitForFunction(() =>
+          typeof window.__nessieContentGeneration === 'string' && window.__nessieContentGeneration)).jsonValue()
         const meResponse = waitCalls(page, fixture, (response) => response.url().endsWith('/api/auth/me') && response.status() === 200)
         await resume(page)
         await meResponse
