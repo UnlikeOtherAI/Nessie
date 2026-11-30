@@ -46,11 +46,29 @@ const roleOf = (userId: string) => (userId === orgAdminUserId ? 'admin' : 'membe
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
+const externalOrgId = `uoa-org-${suite}`
+const externalTeamId = `uoa-team-${suite}`
+const uoaSubOf = (userId: string) => `uoa-sub-${suite}-${userIds.indexOf(userId)}`
+
 const actorFor = (userId: string): AuthorizedActionContext => ({
   actor: { actorType: 'user', actorId: userId, roles: [roleOf(userId)] },
   tenant: { organizationId: parseOrganizationId(orgId), teamId: parseTeamId(teamId) },
-  actionContext: { requestId: `req-project-rights-${userId}`, teamId: parseTeamId(teamId) },
+  actionContext: {
+    requestId: `req-project-rights-${userId}`,
+    teamId: parseTeamId(teamId),
+    uoaIdentity: { organizationId: externalOrgId, teamId: externalTeamId },
+  } as AuthorizedActionContext['actionContext'],
 })
+
+// The selected UOA team's current directory, as UOA reports it once the
+// organisation is bound: everyone seeded, whether or not they signed in here.
+const uoaIdentityDirectory = {
+  listCurrent: async () => userIds.map((userId) => ({
+    displayName: `Project rights ${userIds.indexOf(userId)}`,
+    orgRole: roleOf(userId),
+    uoaSub: uoaSubOf(userId),
+  })),
+}
 
 const MEMBERSHIP_ROLES = ['owner', 'admin', 'member', 'viewer'] as const
 
@@ -67,6 +85,7 @@ const buildApp = async (prisma: PrismaClient) => {
   const deps = {
     prisma,
     personDisplays: createLivePersonDisplayResolver(),
+    uoaIdentityDirectory,
     MEMBERSHIP_ROLES,
     isProjectAccessibleToActor: helpers.isProjectAccessibleToActor,
     requireActorContext: (request: FastifyRequest, reply: FastifyReply) => {
@@ -159,8 +178,11 @@ const cleanup = async (prisma: PrismaClient) => {
 // Binds the seeded organisation and team to UOA, as sign-in materialisation
 // leaves them. `externalTeamId` makes `anchorProjectId` that team's anchor.
 const bindToUoa = async (prisma: PrismaClient) => {
-  await prisma.organization.update({ where: { id: orgId }, data: { externalOrgId: `uoa-org-${suite}` } })
-  await prisma.team.update({ where: { id: teamId }, data: { externalTeamId: `uoa-team-${suite}` } })
+  await prisma.organization.update({ where: { id: orgId }, data: { externalOrgId } })
+  await prisma.team.update({ where: { id: teamId }, data: { externalOrgId, externalTeamId } })
+  for (const userId of userIds) {
+    await prisma.user.update({ where: { id: userId }, data: { uoaSub: uoaSubOf(userId) } })
+  }
 }
 
 const withApp = async (run: (app: App, prisma: PrismaClient) => Promise<void>) => {
@@ -347,6 +369,9 @@ dbTest('in a UOA-bound organisation a project member still manages its members',
   await withApp(async (app, prisma) => {
     await bindToUoa(prisma)
     const projectId = await createProjectWithPeer(app, prisma)
+    // UOA lists the newcomer in the team, but they have never signed in to
+    // Nessie, so no local organisation membership row exists for them.
+    await prisma.organizationMember.deleteMany({ where: { organizationId: orgId, userId: newcomerUserId } })
 
     const added = await call(app, peerUserId, 'POST', `/api/projects/${projectId}/members`, {
       userId: newcomerUserId,
