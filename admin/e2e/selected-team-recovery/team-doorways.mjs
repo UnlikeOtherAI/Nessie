@@ -41,7 +41,7 @@ export const verifyTeamDoorways = async ({ page, fixture, name, shot }) => {
   await menu.getByRole('button', { name: 'Source A, Fixture organisation', exact: true }).click()
   await switched
   const call = fixture.calls.find((entry) => entry.path === '/api/auth/uoa/team')
-  assert.deepEqual(call.body, { organizationId: externalOrg, teamId: externalA })
+  assert.deepEqual(call.body, { organizationId: externalOrg, teamId: externalA, browserHandoff: true })
   assert.equal(fixture.calls.filter((entry) => entry.path === '/api/auth/switch-context').length, 0)
   await page.getByRole('button', { name: 'Switch team', exact: true }).filter({ visible: true }).waitFor()
   await page.getByRole('button', { name: 'Switch team', exact: true }).filter({ visible: true })

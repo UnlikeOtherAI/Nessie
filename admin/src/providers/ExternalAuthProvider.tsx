@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useEffectEvent,
   useMemo,
   useRef,
   useState,
@@ -162,7 +163,7 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
     })
   }, [hub])
 
-  const handleNativeUrl = useCallback(async (url: string): Promise<void> => {
+  const handleNativeUrl = useEffectEvent(async (url: string): Promise<void> => {
     if (receiveHostedLink(url)) return
     if (!isNativeConsentReturn(url, nativeConsentApp())) return hub.handleNativeUrl(url)
     if (sessionStateRef.current === 'loading') {
@@ -172,7 +173,7 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
     if (!result) return
     if (result.connected) requestNativeConsentRefresh()
     navigateWhenReady(result.path, result.retryReturnPath ? { consentReturnPath: result.retryReturnPath } : undefined)
-  }, [hub, navigateWhenReady, receiveHostedLink])
+  })
 
   const value = useMemo<ExternalAuthNavigation>(
     () => ({ handleWebLocation, registerNavigate }),
@@ -180,25 +181,34 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
   )
 
   useEffect(() => {
+    const receive = (url: string) => handleNativeUrl(url)
     if (isReactNativeWebView()) {
       const target = window as NativeCallbackWindow
-      target.__nessieExternalAuthCallback = handleNativeUrl
+      target.__nessieExternalAuthCallback = receive
       target.ReactNativeWebView?.postMessage(JSON.stringify({ type: 'nessie:external-auth-ready' }))
     }
 
     let disposed = false
     let unlisten: (() => void) | undefined
     if (isDesktopApp()) {
+      let receivedOpen = false
       void (async () => {
         const { getCurrent, onOpenUrl } = await import('@tauri-apps/plugin-deep-link')
+        if (disposed) return
+        const deliver = (urls: string[]) => {
+          if (!disposed) urls.forEach((url) => void receive(url).catch(() => undefined))
+        }
         unlisten = await onOpenUrl((urls) => {
-          urls.forEach((url) => void handleNativeUrl(url).catch(() => undefined))
+          receivedOpen = true
+          deliver(urls)
         })
         if (disposed) { unlisten(); return }
+        // Tauri retains its last URL. Read it at startup only, and give a
+        // newer OS open event precedence if it arrives during that read.
         const currentUrls = await getCurrent()
-        if (!disposed) currentUrls?.forEach((url) => void handleNativeUrl(url).catch(() => undefined))
+        if (!receivedOpen && currentUrls) deliver(currentUrls)
       })().catch(() => {
-        if (!disposed) setNotice('failed')
+        if (!disposed && !receivedOpen) setNotice('failed')
       })
     }
 
@@ -206,11 +216,11 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
       disposed = true
       unlisten?.()
       const target = window as NativeCallbackWindow
-      if (target.__nessieExternalAuthCallback === handleNativeUrl) {
+      if (target.__nessieExternalAuthCallback === receive) {
         delete target.__nessieExternalAuthCallback
       }
     }
-  }, [handleNativeUrl])
+  }, [])
 
   useEffect(() => {
     if (!notice && !linkUnavailable) return undefined
