@@ -1,6 +1,20 @@
 import assert from 'node:assert/strict'
 import { createOnboardingFixtures } from './fixtures.mjs'
 
+const openEmailDialog = async (page, adminUrl, scope) => {
+  await page.goto(`${adminUrl}/admin/email-addresses`, { timeout: 120_000 })
+  const add = page.getByRole('button', { name: scope === 'team' ? 'Add address' : 'Connect personal email', exact: true })
+  await add.waitFor({ timeout: 120_000 })
+  const hideHelp = page.getByRole('button', { name: 'Hide help', exact: true })
+  if (await hideHelp.isVisible()) await hideHelp.click()
+  await add.click()
+  if (scope === 'user') {
+    await page.getByRole('dialog', { name: 'Connect a mailbox' })
+      .getByRole('button', { name: /^Other email address/ }).click()
+  }
+  return page.getByRole('dialog', { name: 'Connect email' })
+}
+
 /** Exercise both real entry points; intercept consent before any real account is touched. */
 export const checkGoogleOnboarding = async ({ adminUrl, check, newPage, shot }) => {
   for (const width of [1280, 390]) {
@@ -14,14 +28,7 @@ export const checkGoogleOnboarding = async ({ adminUrl, check, newPage, shot }) 
             await page.route('https://accounts.google.com/**', (route) => route.fulfill({
               contentType: 'text/html', body: '<h1>Google consent destination</h1>',
             }))
-            await page.goto(`${adminUrl}${scope === 'team' ? '/admin/email-addresses' : '/settings/accounts'}`,
-              { timeout: 120_000 })
-            const add = page.getByRole('button', { name: scope === 'team' ? 'Add address' : 'Connect email', exact: true })
-            await add.waitFor({ timeout: 120_000 })
-            const hideHelp = page.getByRole('button', { name: 'Hide help', exact: true })
-            if (await hideHelp.isVisible()) await hideHelp.click()
-            await add.click()
-            const dialog = page.getByRole('dialog', { name: 'Connect email' })
+            const dialog = await openEmailDialog(page, adminUrl, scope)
             if (address) {
               await dialog.getByPlaceholder('name@company.com').fill(address)
               await dialog.getByRole('button', { name: 'Continue', exact: true }).click()
@@ -47,10 +54,7 @@ export const checkGoogleOnboarding = async ({ adminUrl, check, newPage, shot }) 
     const { close, page } = await newPage(fixture)
     try {
       await page.route('https://accounts.google.com/**', (route) => route.fulfill({ body: 'Google consent' }))
-      await page.goto(`${adminUrl}/admin/email-addresses`, { timeout: 120_000 })
-      await page.getByRole('button', { name: 'Hide help', exact: true }).click()
-      await page.getByRole('button', { name: 'Add address', exact: true }).click()
-      const dialog = page.getByRole('dialog', { name: 'Connect email' })
+      const dialog = await openEmailDialog(page, adminUrl, 'team')
       await dialog.getByPlaceholder('name@company.com').fill('unfinished-address')
       await dialog.getByRole('button', { name: 'Google', exact: true }).click()
       await dialog.getByText('Connection wasn’t completed. Please try again.', { exact: true }).waitFor()

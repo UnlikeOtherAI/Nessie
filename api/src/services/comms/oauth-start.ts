@@ -22,7 +22,8 @@ import {
   resolveStartCapabilities,
 } from '../../routes/comms/oauth-config.js'
 import { GmailTransferError, recipientTransfer, transferMailCapabilities } from '../../routes/comms/gmail-transfer.js'
-import { acceptedReturnUrl, teamAppAddresses } from '../../routes/comms/return-address.js'
+import { resolveCommsReturnUrl } from '../../routes/comms/return-address.js'
+import { UoaRosterUnavailableError } from '../uoa-org-roster.js'
 import { CommsChannelError } from './channel-error.js'
 
 const OAUTH_STATE_TTL_MS = 10 * 60 * 1000
@@ -57,9 +58,11 @@ export type CommsOAuthStatePayload = {
 }
 
 export const startCommsOAuth = async (
-  { prisma, config }: Pick<RouteDeps, 'prisma' | 'config'>, actorContext: AuthorizedActionContext,
+  deps: Pick<RouteDeps, 'prisma' | 'config'> & Partial<Pick<RouteDeps, 'teamHostBaseDomain'>>,
+  actorContext: AuthorizedActionContext,
   provider: CommsProvider, body: CommsConnectionStartRequest, publicOrigin: () => string,
 ) => {
+  const { prisma, config } = deps
   const oauthConfig = getCommsOAuthConfig(provider, {
     slackPostingEnabled: config.integrations.slackPostingEnabled,
   })
@@ -134,11 +137,17 @@ export const startCommsOAuth = async (
   if (!isSelectedTeam(actorContext.tenant.teamId)) {
     throw new CommsChannelError(409, 'TEAM_REQUIRED', 'Choose a team before connecting an account.')
   }
-  const returnTo = body.returnTo
-    ? acceptedReturnUrl(body.returnTo, await teamAppAddresses(prisma, config, teamId))
-    : null
-  if (body.returnTo && !returnTo) {
-    throw new CommsChannelError(400, 'RETURN_ADDRESS_REFUSED', 'A sign-in can return only to an address of this team’s own app.')
+  let returnTo: string | null = null
+  if (body.returnTo) {
+    try {
+      returnTo = await resolveCommsReturnUrl(deps, teamId, body.returnTo)
+    } catch (error) {
+      if (!(error instanceof UoaRosterUnavailableError)) throw error
+      throw new CommsChannelError(503, 'UOA_AUTHORIZATION_UNAVAILABLE', 'This address could not be verified. Please retry.')
+    }
+    if (!returnTo) {
+      throw new CommsChannelError(400, 'RETURN_ADDRESS_REFUSED', 'A sign-in can return only to an address of this team’s own app.')
+    }
   }
   if (body.connectionId) {
     const row = await prisma.commsConnection.findFirst({

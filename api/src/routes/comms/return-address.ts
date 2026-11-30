@@ -3,6 +3,8 @@ import { readTeamInterface } from '@nessie/team-admin'
 
 import { interfaceAppUrl } from '../../lib/family-origin.js'
 import { localAdminOrigins } from '../../lib/local-admin.js'
+import { resolveTeamAppUrl } from '../../services/team-app-address.js'
+import type { UoaRosterDeps } from '../../services/uoa-org-roster.js'
 import { commsAdminBaseUrl } from './oauth-config.js'
 
 /**
@@ -17,18 +19,32 @@ import { commsAdminBaseUrl } from './oauth-config.js'
  * else is refused before a consent flow starts.
  */
 
-/** The addresses the selected team's app is opened at; a return must sit under one of them. */
-export const teamAppAddresses = async (
-  db: Pick<PrismaClient, 'scopedSetting'>,
-  config: { mode: string },
+/** Resolve a return against the shared app or the selected team's registered app address. */
+export const resolveCommsReturnUrl = async (
+  deps: {
+    prisma: Pick<PrismaClient, 'scopedSetting' | 'team'>
+    config: { mode: string }
+    teamHostBaseDomain?: string | undefined
+    rosterDeps?: UoaRosterDeps
+  },
   teamId: string,
-): Promise<string[]> => {
+  returnTo: string,
+): Promise<string | null> => {
+  const { prisma, config, teamHostBaseDomain } = deps
+  const teamInterface = await readTeamInterface(prisma, teamId)
   // A family's app is the family address and nothing else, once the deployment has one.
-  const family = (await readTeamInterface(db, teamId)) === 'family' ? interfaceAppUrl('family') : null
-  if (family) return [family]
+  const family = teamInterface === 'family' ? interfaceAppUrl('family') : null
+  if (family) return acceptedReturnUrl(returnTo, [family])
+
   const admin = commsAdminBaseUrl(config)
   const addresses = config.mode === 'local' ? [admin, ...localAdminOrigins()] : [admin]
-  return [...new Set(addresses.filter(Boolean))]
+  const sharedReturn = acceptedReturnUrl(returnTo, addresses)
+  if (sharedReturn || teamInterface !== 'work' || !teamHostBaseDomain) return sharedReturn
+
+  const team = await prisma.team.findUnique({ where: { id: teamId }, select: { externalTeamId: true } })
+  if (!team?.externalTeamId) return null
+  const teamAddress = await resolveTeamAppUrl({ ...deps, teamHostBaseDomain }, team.externalTeamId)
+  return teamAddress ? acceptedReturnUrl(returnTo, [teamAddress]) : null
 }
 
 /**
