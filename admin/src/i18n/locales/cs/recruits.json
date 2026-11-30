@@ -28,6 +28,10 @@
     "firstMessageSent": "Nessie za vás poslal první zprávu a požádal ho, aby s vámi prošel své poznámky."
   },
   "recruit": {
+    "advertising": {
+      "name": "Reklamní agent",
+      "summary": "Spravuje kampaně klienta, kterého vyberete v AdGoes.live."
+    },
     "salesDirector": {
       "name": "Obchodní ředitel",
       "summary": "Hledá pro firmu práci a pomáhá ji získat. Pracuje z konverzace projektu a z vašich kanálů v Klientech.",
@@ -118,5 +122,74 @@
       "done": "Posílá e-maily lidem, kteří si je zapnou",
       "ask": "Požádejte vlastníka nebo správce týmu, aby mu dovolil posílat e-maily"
     }
+  },
+  "advertising": {
+    "writeApproval": "Každou změnu musíte schválit.",
+    "read": "Čte údaje dostupné vašemu účtu.",
+    "exact": "Před schválením zkontrolujte klienta a přesné znění změn níže.",
+    "spend": "Tato akce může čerpat peníze z vybraného reklamního účtu. Před schválením zkontrolujte účet, denní rozpočet, měnu a časové pásmo.",
+    "operations": {
+      "adgoes_workspace_get": "Zobrazit pracovní prostor",
+      "adgoes_projects_list": "Vypsat klienty",
+      "adgoes_provider_capabilities": "Zobrazit možnosti poskytovatelů",
+      "adgoes_project_get": "Zobrazit profil klienta",
+      "adgoes_campaigns_list": "Vypsat kampaně",
+      "adgoes_campaign_get": "Zobrazit kampaň",
+      "adgoes_settings_get": "Zobrazit nastavení kampaně",
+      "adgoes_budget_history": "Zobrazit historii rozpočtu",
+      "adgoes_ads_list": "Vypsat reklamy",
+      "adgoes_ad_get": "Zobrazit reklamu",
+      "adgoes_targeting_get": "Zobrazit cílení",
+      "adgoes_launch_readiness": "Ověřit připravenost ke spuštění",
+      "adgoes_report_performance": "Zobrazit výsledky",
+      "adgoes_platform_accounts_list": "Vypsat propojené reklamní účty",
+      "adgoes_deployment_get": "Zobrazit záznam o nasazení",
+      "adgoes_project_create": "Vytvořit klienta",
+      "adgoes_project_update": "Upravit profil klienta",
+      "adgoes_campaign_create": "Vytvořit koncept kampaně s nulovým rozpočtem",
+      "adgoes_campaign_update": "Upravit zadání kampaně",
+      "adgoes_settings_update": "Změnit rozpočet a nastavení konceptu",
+      "adgoes_ad_create": "Vytvořit koncept reklamy",
+      "adgoes_creative_update": "Nahradit obsah reklamy",
+      "adgoes_targeting_set": "Nahradit cílení kampaně",
+      "adgoes_targeting_approve": "Schválit cílení",
+      "adgoes_ad_review": "Zaznamenat posouzení reklamy",
+      "adgoes_platform_account_connect": "Zahájit autorizaci reklamního účtu",
+      "adgoes_platform_account_disconnect": "Odpojit reklamní účet",
+      "adgoes_deploy_paused_ad": "Nasadit pozastavenou reklamu",
+      "adgoes_deployment_refresh": "Aktualizovat záznam o nasazení",
+      "adgoes_deployment_set_status": "Změnit stav zobrazování reklamy",
+      "adgoes_deployment_update_budget": "Změnit denní rozpočet u poskytovatele",
+      "adgoes_ad_performance": "Zobrazit výkon reklamy",
+      "adgoes_budget_ledger": "Zobrazit rozpočtové transakce",
+      "adgoes_budget_export": "Exportovat rozpočtové transakce",
+      "adgoes_audit_decisions_list": "Vypsat auditovaná rozhodnutí",
+      "adgoes_audit_decision_get": "Zobrazit auditované rozhodnutí",
+      "adgoes_alerts_list": "Vypsat upozornění",
+      "adgoes_replacement_targeting_get": "Zobrazit cílení náhradní reklamy",
+      "adgoes_alert_acknowledge": "Potvrdit upozornění",
+      "adgoes_replacement_create": "Vytvořit návrh náhradní reklamy",
+      "adgoes_replacement_targeting_set": "Upravit cílení náhradní reklamy",
+      "adgoes_replacement_targeting_approve": "Schválit cílení náhradní reklamy",
+      "adgoes_provider_options": "Vyhledat možnosti poskytovatele",
+      "adgoes_deployment_market_check": "Ověřit způsobilost na trhu",
+      "adgoes_assets_list": "Zobrazit seznam podkladů",
+      "adgoes_asset_get": "Zobrazit reklamní podklad",
+      "adgoes_asset_upload_begin": "Požádat o nahrání souboru"
+    },
+    "terms": {
+      "client": "Klient",
+      "account": "Reklamní účet",
+      "daily": "Denní rozpočet",
+      "maximum": "Maximální částka za celé období",
+      "zone": "Časové pásmo",
+      "start": "Začátek",
+      "end": "Konec",
+      "status": "Nový stav",
+      "creative": "Posuzovaná podoba reklamy",
+      "targeting": "Výsledné cílení",
+      "asset": "Vybraný podklad"
+    },
+    "openAssets": "Otevřít podklady klienta"
   }
 }

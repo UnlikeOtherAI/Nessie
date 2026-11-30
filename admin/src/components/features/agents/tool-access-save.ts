@@ -1,5 +1,5 @@
 import { ApiClientError } from '@nessie/client-core'
-import { AGENT_TOOL_POLICY_BATCH_LIMIT } from '@nessie/schemas'
+import { advertisingOperation, AGENT_TOOL_POLICY_BATCH_LIMIT } from '@nessie/schemas'
 
 import {
   buildToolPolicy,
@@ -209,6 +209,17 @@ export const toolAccessChanges = (
   const policyChanged = sortedPolicy(nextPolicy) !== sortedPolicy(buildToolPolicy(ordinary, drawnHave))
   if (builtinExplicit.length === 0 && deepCrmExplicit.length === 0 && !policyChanged) return null
   return { builtinExplicit, deepCrmExplicit, policy: policyChanged ? nextPolicy : null }
+}
+
+export function advertisingPolicySave(options: ToolAccessOptions, want: ToolAccessState, have: ToolAccessState) {
+  const ordinary = ordinaryToolOptions(options.tools, options.deepCrm).filter(option => !advertisingOperation(option.key))
+  const before = buildToolPolicy(ordinary, drawnToolState(options, have))
+  const after = buildToolPolicy(ordinary, drawnToolState(options, want))
+  const advertisingToolChanges = Object.fromEntries(options.tools
+    .filter(option => advertisingOperation(option.key) && (want.tools[option.key] ?? true) !== (have.tools[option.key] ?? true))
+    .map(option => [option.key, want.tools[option.key] ?? true]))
+  return { ...(sortedPolicy(before) !== sortedPolicy(after) ? { toolPolicy: after } : {}),
+    ...(Object.keys(advertisingToolChanges).length ? { advertisingToolChanges } : {}) }
 }
 
 /**

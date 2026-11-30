@@ -1,3 +1,5 @@
+import { ADVERTISING_OPERATIONS } from '@nessie/schemas'
+import type { DesignerToolOption } from '../../../facades/designer/tool-catalog'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AgentRecord } from '../../../lib/api-client'
@@ -45,13 +47,30 @@ type AgentAvailableToolsProps = {
   editable?: boolean
 }
 
+const useAgentAccessCatalog = (agent: AgentRecord, admin: boolean) => {
+  const catalog = useDesignerToolCatalog(admin, admin)
+  const { t } = useTranslation('recruits')
+  const advertising = agent.recruitKey === 'advertising-agent'
+  return useMemo(() => {
+    if (!advertising) return { ...catalog, advertising }
+    const tools = ADVERTISING_OPERATIONS.map(({ name, write }): DesignerToolOption => ({
+      key: name, label: t('advertising.operations.' + name), code: name, group: 'AdGoes.live',
+      description: t(write ? 'advertising.writeApproval' : 'advertising.read'),
+      kind: 'mcp', defaultEnabled: true, allowMode: false,
+    }))
+    return { ...catalog, advertising, options: [...catalog.options.filter(tool => tool.kind === 'builtin'), ...tools],
+      groups: [...catalog.groups.filter(group => group.tools.some(tool => tool.kind === 'builtin')),
+        { id: 'adgoes', name: 'AdGoes.live', tools }] }
+  }, [advertising, catalog, t])
+}
+
 const AgentToolsEditor = ({ agent }: { agent: AgentRecord }) => {
   const { t } = useTranslation('agents')
   const isOrganizationAdmin = useIsOrganizationAdmin()
   // Owners and admins see the protected rows too: they are the ones who grant
   // them, through the registry writer, never the generic agent write.
-  const toolCatalog = useDesignerToolCatalog(isOrganizationAdmin, isOrganizationAdmin)
-  const deepCrm = useDeepCrmToolSections(agent.id)
+  const toolCatalog = useAgentAccessCatalog(agent, isOrganizationAdmin)
+  const deepCrm = useDeepCrmToolSections(toolCatalog.advertising ? null : agent.id)
   const access = useToolAccessAutosave({
     agent,
     catalogReady: !toolCatalog.isLoading && !deepCrm.isLoading,
@@ -185,10 +204,10 @@ const AgentToolsEditor = ({ agent }: { agent: AgentRecord }) => {
  * catalogue from the one the owner was editing.
  */
 const AgentToolsReadOnly = ({ agent }: { agent: AgentRecord }) => {
-  const toolCatalog = useDesignerToolCatalog(false)
+  const toolCatalog = useAgentAccessCatalog(agent, false)
   // The DeepCRM agent-tools route admits ordinary agents and the PA, whose
   // own renderer is below. Built-in specialists use their actual tool policy.
-  const deepCrm = useDeepCrmToolSections(agent.systemManaged ? null : agent.id)
+  const deepCrm = useDeepCrmToolSections(agent.systemManaged || toolCatalog.advertising ? null : agent.id)
 
   return (
     <ToolPicker

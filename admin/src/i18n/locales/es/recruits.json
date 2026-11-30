@@ -26,6 +26,10 @@
     "firstMessageSent": "Nessie envió en su nombre su primer mensaje, pidiéndole que repase sus notas con usted."
   },
   "recruit": {
+    "advertising": {
+      "name": "Agente de publicidad",
+      "summary": "Gestiona las campañas del cliente que selecciones en AdGoes.live."
+    },
     "salesDirector": {
       "name": "Director de ventas",
       "summary": "Busca trabajo para la empresa y ayuda a conseguirlo. Trabaja desde la conversación de un proyecto y tus canales de Clientes.",
@@ -116,5 +120,74 @@
       "done": "Envía correos a quienes los activaron",
       "ask": "Pide a un propietario o administrador del equipo que le permita enviar correos"
     }
+  },
+  "advertising": {
+    "writeApproval": "Cada cambio requiere tu aprobación.",
+    "read": "Lee los datos a los que tiene acceso tu cuenta.",
+    "exact": "Antes de aprobar, revisa el cliente y los cambios exactos que aparecen abajo.",
+    "spend": "Esta acción puede generar gastos en la cuenta publicitaria seleccionada. Antes de aprobar, comprueba la cuenta, el presupuesto diario, la moneda y la zona horaria.",
+    "operations": {
+      "adgoes_workspace_get": "Ver el espacio de trabajo",
+      "adgoes_projects_list": "Listar clientes",
+      "adgoes_provider_capabilities": "Ver las funciones de los proveedores",
+      "adgoes_project_get": "Ver el perfil del cliente",
+      "adgoes_campaigns_list": "Listar campañas",
+      "adgoes_campaign_get": "Ver la campaña",
+      "adgoes_settings_get": "Ver los ajustes de la campaña",
+      "adgoes_budget_history": "Ver el historial del presupuesto",
+      "adgoes_ads_list": "Listar anuncios",
+      "adgoes_ad_get": "Ver el anuncio",
+      "adgoes_targeting_get": "Ver la segmentación",
+      "adgoes_launch_readiness": "Comprobar si se puede lanzar",
+      "adgoes_report_performance": "Ver el rendimiento",
+      "adgoes_platform_accounts_list": "Listar cuentas publicitarias conectadas",
+      "adgoes_deployment_get": "Ver el registro de publicación",
+      "adgoes_project_create": "Crear un cliente",
+      "adgoes_project_update": "Editar el perfil del cliente",
+      "adgoes_campaign_create": "Crear un borrador de campaña con presupuesto cero",
+      "adgoes_campaign_update": "Editar el plan de campaña",
+      "adgoes_settings_update": "Cambiar el presupuesto y los ajustes del borrador",
+      "adgoes_ad_create": "Crear un borrador de anuncio",
+      "adgoes_creative_update": "Sustituir el contenido del anuncio",
+      "adgoes_targeting_set": "Sustituir la segmentación",
+      "adgoes_targeting_approve": "Aprobar la segmentación",
+      "adgoes_ad_review": "Registrar la revisión del anuncio",
+      "adgoes_platform_account_connect": "Iniciar la autorización de la cuenta publicitaria",
+      "adgoes_platform_account_disconnect": "Desconectar la cuenta publicitaria",
+      "adgoes_deploy_paused_ad": "Publicar un anuncio en pausa",
+      "adgoes_deployment_refresh": "Actualizar el registro de publicación",
+      "adgoes_deployment_set_status": "Cambiar el estado de difusión",
+      "adgoes_deployment_update_budget": "Cambiar el presupuesto diario en el proveedor",
+      "adgoes_ad_performance": "Ver el rendimiento del anuncio",
+      "adgoes_budget_ledger": "Ver los movimientos presupuestarios",
+      "adgoes_budget_export": "Exportar los movimientos presupuestarios",
+      "adgoes_audit_decisions_list": "Listar las decisiones de auditoría",
+      "adgoes_audit_decision_get": "Ver una decisión de auditoría",
+      "adgoes_alerts_list": "Listar las alertas",
+      "adgoes_replacement_targeting_get": "Ver la segmentación del anuncio de reemplazo",
+      "adgoes_alert_acknowledge": "Acusar recibo de una alerta",
+      "adgoes_replacement_create": "Crear un borrador de reemplazo",
+      "adgoes_replacement_targeting_set": "Editar la segmentación del reemplazo",
+      "adgoes_replacement_targeting_approve": "Aprobar la segmentación del reemplazo",
+      "adgoes_provider_options": "Buscar opciones del proveedor",
+      "adgoes_deployment_market_check": "Comprobar la disponibilidad en el mercado",
+      "adgoes_assets_list": "Ver los recursos creativos",
+      "adgoes_asset_get": "Ver un recurso creativo",
+      "adgoes_asset_upload_begin": "Solicitar la subida de un archivo"
+    },
+    "terms": {
+      "client": "Cliente",
+      "account": "Cuenta publicitaria",
+      "daily": "Presupuesto diario",
+      "maximum": "Importe máximo para todo el período",
+      "zone": "Zona horaria",
+      "start": "Inicio",
+      "end": "Fin",
+      "status": "Nuevo estado",
+      "creative": "Contenido del anuncio para revisión",
+      "targeting": "Segmentación efectiva",
+      "asset": "Recurso seleccionado"
+    },
+    "openAssets": "Abrir los recursos del cliente"
   }
 }

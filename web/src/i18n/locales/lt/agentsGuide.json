@@ -56,6 +56,7 @@
     "note": "Įmontuoti įrankiai įjungti, nebent jų išjungiate; prijungtos programėlės ir apsaugoti įrankiai išjungti."
   },
   "hire": {
+    "advertising": "Agentų parduotuvėje pasamdykite reklamos agentą ir atverkite pokalbį. Paklauskite, kuriuos klientus komanda gali pasiekti jums prisijungus per „UnlikeOtherAI“. Prieš klausdami apie kampaniją pasirinkite klientą. Prieš patvirtindami pakeitimą patikrinkite paskyrą, sumą ir datas. Jei rezultatas neaiškus, prieš bandydami dar kartą paprašykite patikrinti kampaniją. Prieš kurdami pristabdytą reklamą patikrinkite išsaugotą turinį, taikomus auditorijos nustatymus ir didžiausią viso laikotarpio kainą. „Amazon“ reklamai patikrinkite produktą, kainos pasiūlymą ir taikinį. Norėdami įkelti vaizdą ar vaizdo įrašą, atverkite kliento medžiagą iš patvirtintos užklausos.",
     "title": "Pasamdykite Nessie teikiamą agentą",
     "intro": "Nessie teikia agentus, sukurtus vienam darbui. Pirmasis yra <strong>Pardavimų direktorius</strong>: jis ieško darbo verslui ir padeda jį laimėti pagal Nessie pardavimų metodą. Pasamdytas jis įtraukiamas į jūsų komandą kaip bendras agentas, kurį valdote jūs. Jo instrukcijas, modelį ir įrankius keičiate taip pat, kaip bet kurio savo sukurto agento.",
     "steps": [

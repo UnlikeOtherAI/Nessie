@@ -30,6 +30,22 @@ export const applyToolStandingConsent = async (input: {
         approvalActionType: undefined as string | undefined, policyRuleId: undefined as string | undefined,
         reason: 'approval_required' as const }
     }
+    const adWrite = auth.mcpEntries?.find(entry => entry.exposedName === toolName && entry.advertisingApproverId)
+    if (adWrite && !verifiedApprovalId && (rawPolicyDecision.allowed || rawPolicyDecision.reason === 'approval_required')) {
+      structuralApprover = adWrite.advertisingApproverId ?? null
+      structuralContext = { advertisingOperation: toolName, contentPreview: true,
+        advertisingSpend: toolName === 'adgoes_deployment_set_status' && args.status === 'ACTIVE'
+          || toolName === 'adgoes_deployment_update_budget',
+        advertisingClient: args.projectId ?? args.name, advertisingAccount: args.accountId, advertisingPlatform: args.platform,
+        advertisingDailyBudget: args.expectedDailyBudget ?? args.dailyBudget,
+        advertisingCurrency: args.expectedCurrency, advertisingTimeZone: args.expectedTimeZone,
+        advertisingStart: args.expectedStartAt ?? args.startAt, advertisingEnd: args.expectedEndAt ?? args.endAt,
+        advertisingMaximum: args.expectedMaximumAmount, advertisingStatus: args.status,
+        inputSummary: JSON.stringify(args, null, 2) }
+      return { ...rawPolicyDecision, allowed: false as const,
+        approvalActionType: undefined as string | undefined, policyRuleId: undefined as string | undefined,
+        reason: 'approval_required' as const }
+    }
     // An API app operation whose stored first-party effect is `write` commits
     // a change at its vendor, so the person approves each exact call whatever
     // the agent's policy or review mode says (docs/standards/api-apps.md).

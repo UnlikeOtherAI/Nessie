@@ -61,6 +61,7 @@ const RECRUIT_PORTRAITS: Record<NessieRecruitKey, RecruitPortraits> = {
     },
     kind: 'per-style',
   },
+  'advertising-agent': { kind: 'one', preset: 'friendly-professionals', backgroundColor: '#FFFFFF' },
   atlas: FAMILY_HELPER_PORTRAIT,
   atom: FAMILY_HELPER_PORTRAIT,
   basil: FAMILY_HELPER_PORTRAIT,

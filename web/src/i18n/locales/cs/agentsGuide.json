@@ -56,6 +56,7 @@
     "note": "Vestavěné nástroje jsou zapnuté, dokud je nevypnete; připojené aplikace a chráněné nástroje jsou vypnuté."
   },
   "hire": {
+    "advertising": "V obchodě s agenty najměte Reklamního agenta a otevřete s ním konverzaci. Zeptejte se, ke kterým klientům má váš tým přístup přes přihlášení UnlikeOtherAI. Vyberte klienta a pak se ptejte na kampaň. Před schválením změny zkontrolujte účet, částku a termíny. Pokud výsledek není jasný, před dalším pokusem požádejte agenta o kontrolu kampaně. Před vytvořením pozastavené reklamy zkontrolujte uložený obsah, výsledné cílení a maximální výdaje za celé období. U reklamy na Amazonu zkontrolujte produkt, nabídku a cíl. Chcete-li nahrát obrázek nebo video, otevřete podklady klienta ze schválené žádosti.",
     "title": "Najměte agenta od Nessie",
     "intro": "Nessie nabízí agenty vytvořené pro jednu práci. Prvním je <strong>Obchodní ředitel</strong>: hledá pro firmu práci a pomáhá ji získat podle obchodní metody Nessie. Po najmutí se přidá do vašeho týmu jako sdílený agent, který vlastníte. Jeho pokyny, model a nástroje měníte stejně jako u agenta, kterého jste vytvořili sami.",
     "steps": [

@@ -26,6 +26,10 @@
     "firstMessageSent": "Nessie sent its first message for you, asking it to go through its notes with you."
   },
   "recruit": {
+    "advertising": {
+      "name": "Advertising Agent",
+      "summary": "Manages campaigns for the client you select in AdGoes.live."
+    },
     "salesDirector": {
       "name": "Sales Director",
       "summary": "Finds work for the business and helps win it. Works from a project's conversation and your Clients channels.",
@@ -116,5 +120,74 @@
       "done": "Emails the people who switched its emails on",
       "ask": "Ask a team owner or admin to let it send emails"
     }
+  },
+  "advertising": {
+    "writeApproval": "Requires your approval for each change.",
+    "read": "Reads data your account can access.",
+    "exact": "Review the client and exact changes below before approving.",
+    "spend": "This can spend money on the selected ad account. Check the account, daily budget, currency and time zone before approving.",
+    "operations": {
+      "adgoes_workspace_get": "View workspace",
+      "adgoes_projects_list": "List clients",
+      "adgoes_provider_capabilities": "View provider capabilities",
+      "adgoes_project_get": "View client profile",
+      "adgoes_campaigns_list": "List campaigns",
+      "adgoes_campaign_get": "View campaign",
+      "adgoes_settings_get": "View campaign settings",
+      "adgoes_budget_history": "View budget history",
+      "adgoes_ads_list": "List ads",
+      "adgoes_ad_get": "View ad",
+      "adgoes_targeting_get": "View targeting",
+      "adgoes_launch_readiness": "Check launch readiness",
+      "adgoes_report_performance": "View performance",
+      "adgoes_platform_accounts_list": "List connected ad accounts",
+      "adgoes_deployment_get": "View deployment receipt",
+      "adgoes_project_create": "Create a client",
+      "adgoes_project_update": "Update the client profile",
+      "adgoes_campaign_create": "Create a zero-budget draft campaign",
+      "adgoes_campaign_update": "Edit the campaign brief",
+      "adgoes_settings_update": "Change draft budget and settings",
+      "adgoes_ad_create": "Create a draft ad",
+      "adgoes_creative_update": "Replace the ad creative",
+      "adgoes_targeting_set": "Replace campaign targeting",
+      "adgoes_targeting_approve": "Approve targeting",
+      "adgoes_ad_review": "Record an ad review",
+      "adgoes_platform_account_connect": "Start ad account authorization",
+      "adgoes_platform_account_disconnect": "Disconnect an ad account",
+      "adgoes_deploy_paused_ad": "Deploy a paused ad",
+      "adgoes_deployment_refresh": "Refresh the deployment receipt",
+      "adgoes_deployment_set_status": "Change ad delivery status",
+      "adgoes_deployment_update_budget": "Change the provider’s daily budget",
+      "adgoes_ad_performance": "View ad performance",
+      "adgoes_budget_ledger": "View budget transactions",
+      "adgoes_budget_export": "Export budget transactions",
+      "adgoes_audit_decisions_list": "List audit decisions",
+      "adgoes_audit_decision_get": "View an audit decision",
+      "adgoes_alerts_list": "List alerts",
+      "adgoes_replacement_targeting_get": "View replacement targeting",
+      "adgoes_alert_acknowledge": "Acknowledge an alert",
+      "adgoes_replacement_create": "Create a replacement draft",
+      "adgoes_replacement_targeting_set": "Edit replacement targeting",
+      "adgoes_replacement_targeting_approve": "Approve replacement targeting",
+      "adgoes_provider_options": "Find provider options",
+      "adgoes_deployment_market_check": "Check market eligibility",
+      "adgoes_assets_list": "List creative assets",
+      "adgoes_asset_get": "View a creative asset",
+      "adgoes_asset_upload_begin": "Request a file upload"
+    },
+    "terms": {
+      "client": "Client",
+      "account": "Ad account",
+      "daily": "Daily budget",
+      "maximum": "Lifetime maximum",
+      "zone": "Time zone",
+      "start": "Start",
+      "end": "End",
+      "status": "New status",
+      "creative": "Creative for review",
+      "targeting": "Effective targeting",
+      "asset": "Selected asset"
+    },
+    "openAssets": "Open client assets"
   }
 }
