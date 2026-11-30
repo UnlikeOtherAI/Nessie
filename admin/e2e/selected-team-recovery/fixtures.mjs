@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { menuSavedReadFixture, ids } from '../read-cache/menu-fixture.mjs'
+import { channels, menuSavedReadFixture, ids } from '../read-cache/menu-fixture.mjs'
 
 export const teamA = '22222222-2222-4222-8222-222222222222'
 // Structural scope hints match real bearer claims; only HTTP/provider success admits content.
@@ -61,6 +61,27 @@ export const recoveryFixture = ({ doorways = false } = {}) => {
     const call = { method: request.method(), path, team, cursor: url.searchParams.get('cursor'), settled: false }
     calls.push(call)
     const json = (data) => { call.settled = true; return route.fulfill({ json: { data } }) }
+    if (request.method() === 'GET') {
+      if (path === '/api/mandatory-actions' || path === '/api/agents/retired-identities') return json([])
+      if (path === '/api/channels/locked') return json([])
+      if (channels.some(channel => path === `/api/channels/${channel.id}/supervision`)) {
+        return json({ readableBySupervisors: false, guidanceForYou: false })
+      }
+      if (channels.some(channel => path === `/api/threads/${channel.defaultThreadId}/waiting-card`)) {
+        return json({ card: null })
+      }
+      if (path === `/api/teams/${team}/archive/access`) return json({ visible: false, canArchive: false })
+      if (path === '/api/billing/access') return json({
+        schema_version: 1, generated_at: at,
+        subject: { product: 'nessie', organisation_id: ids.org, team_id: team, user_id: ids.user },
+        can_manage_billing: false, access: { allowed: true, status: 'paid', deadline: null },
+        consumables: { available: true },
+      })
+    }
+    if (doorways && path === '/api/auth/session' && request.method() === 'POST'
+      && request.postDataJSON()?.expectedTeam?.teamId === externalA) {
+      return error(route, 409, 'TEAM_SESSION_OWN_TEAM')
+    }
     if (path === '/api/brand/logo' && request.method() === 'GET') return error(route, 404, 'BRAND_LOGO_NOT_FOUND')
     if (path === '/api/auth/me' && request.method() === 'GET') {
       if (denied && team !== teamA) return error(route, 401, generic401 ? undefined : 'REFRESH_REAUTH_REQUIRED')
