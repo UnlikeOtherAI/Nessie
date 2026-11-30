@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Add anyone in your team to a project, even before they first sign in",
+  "changes": [
+    "Project Settings › People can now add a teammate who has not signed in to Nessie yet. Before, Add failed with \"Could not save the project changes\" for anyone your sign-in provider listed but Nessie had not seen."
+  ]
+}
