@@ -108,6 +108,7 @@ export const useUpdateAgent = () => {
       voiceName?: string | null
       speakingStyle?: string | null
       toolPolicy?: Record<string, boolean>
+      advertisingToolChanges?: Record<string, boolean>
       /** Seals the instructions version an autosave sitting left open (docs/standards/agent-documents.md). */
       instructionsVersion?: true
     }) => {

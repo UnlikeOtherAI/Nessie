@@ -360,6 +360,7 @@ export const mapAgentRecord = (agent: {
   effort: AgentEffort
   agentKind: 'personal_assistant' | 'shared'
   systemManaged: boolean
+  recruitKey?: string | null
   systemSlug?: string | null
   visibility: 'private' | 'team'
   homeChannelId?: string
@@ -408,6 +409,7 @@ export const mapAgentRecord = (agent: {
     owner,
     agentKind: agent.agentKind,
     systemManaged: agent.systemManaged,
+    ...(agent.recruitKey ? { recruitKey: agent.recruitKey } : {}),
     systemSlug: agent.systemSlug ?? null,
     // Present only when true, so an ordinary agent's payload is unchanged.
     ...(isDmAddressableAgent(agent) ? { dmAddressable: true } : {}),

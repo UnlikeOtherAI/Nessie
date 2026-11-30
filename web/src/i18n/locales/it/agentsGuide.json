@@ -56,6 +56,7 @@
     "note": "Gli strumenti integrati sono attivi finché non li disattivi; le app collegate e gli strumenti protetti partono disattivati."
   },
   "hire": {
+    "advertising": "Assumi l’agente pubblicitario nel negozio degli agenti e apri la conversazione. Chiedi a quali clienti può accedere il tuo team con il tuo account UnlikeOtherAI. Seleziona il cliente prima di chiedere informazioni su una campagna. Verifica conto, importo e date prima di approvare una modifica. Se l’esito è incerto, chiedi di controllare la campagna prima di riprovare. Prima di creare un annuncio in pausa, verifica il contenuto salvato, il targeting effettivo e la spesa massima per l’intero periodo. Per Amazon, controlla il prodotto, l’offerta e il target. Per caricare un’immagine o un video, apri le risorse del cliente dalla richiesta approvata.",
     "title": "Assumere un agente fornito da Nessie",
     "intro": "Nessie fornisce agenti fatti per un solo lavoro. Il primo è il <strong>Direttore commerciale</strong>: trova lavoro per l’azienda e aiuta a ottenerlo, seguendo il metodo di vendita di Nessie. Assumerlo lo aggiunge al tuo team come agente condiviso di cui sei responsabile. Ne modifichi le istruzioni, il modello e gli strumenti come per qualsiasi agente che hai creato.",
     "steps": [

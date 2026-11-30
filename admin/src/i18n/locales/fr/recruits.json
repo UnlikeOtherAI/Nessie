@@ -26,6 +26,10 @@
     "firstMessageSent": "Nessie a envoyé en votre nom son premier message, lui demandant de parcourir ses notes avec vous."
   },
   "recruit": {
+    "advertising": {
+      "name": "Agent publicitaire",
+      "summary": "Gère les campagnes du client que vous sélectionnez dans AdGoes.live."
+    },
     "salesDirector": {
       "name": "Directeur commercial",
       "summary": "Trouve du travail pour l’entreprise et aide à le remporter. Travaille depuis la conversation d’un projet et vos canaux Clients.",
@@ -116,5 +120,74 @@
       "done": "Envoie des e-mails à ceux qui les ont activés",
       "ask": "Demandez à un propriétaire ou administrateur de l’équipe de lui permettre d’envoyer des e-mails"
     }
+  },
+  "advertising": {
+    "writeApproval": "Chaque modification nécessite votre accord.",
+    "read": "Consulte les données accessibles à votre compte.",
+    "exact": "Avant d’approuver, vérifiez le client et le détail des modifications ci-dessous.",
+    "spend": "Cette action peut entraîner des dépenses sur le compte publicitaire sélectionné. Vérifiez le compte, le budget quotidien, la devise et le fuseau horaire avant de l’approuver.",
+    "operations": {
+      "adgoes_workspace_get": "Afficher l’espace de travail",
+      "adgoes_projects_list": "Lister les clients",
+      "adgoes_provider_capabilities": "Afficher les fonctions des plateformes",
+      "adgoes_project_get": "Afficher la fiche client",
+      "adgoes_campaigns_list": "Lister les campagnes",
+      "adgoes_campaign_get": "Afficher la campagne",
+      "adgoes_settings_get": "Afficher les paramètres de la campagne",
+      "adgoes_budget_history": "Afficher l’historique du budget",
+      "adgoes_ads_list": "Lister les annonces",
+      "adgoes_ad_get": "Afficher l’annonce",
+      "adgoes_targeting_get": "Afficher le ciblage",
+      "adgoes_launch_readiness": "Vérifier les conditions de lancement",
+      "adgoes_report_performance": "Afficher les performances",
+      "adgoes_platform_accounts_list": "Lister les comptes publicitaires connectés",
+      "adgoes_deployment_get": "Afficher le reçu de déploiement",
+      "adgoes_project_create": "Créer un client",
+      "adgoes_project_update": "Modifier la fiche client",
+      "adgoes_campaign_create": "Créer un brouillon de campagne à budget nul",
+      "adgoes_campaign_update": "Modifier le brief de campagne",
+      "adgoes_settings_update": "Modifier le budget et les paramètres du brouillon",
+      "adgoes_ad_create": "Créer un brouillon d’annonce",
+      "adgoes_creative_update": "Remplacer le contenu de l’annonce",
+      "adgoes_targeting_set": "Remplacer le ciblage de la campagne",
+      "adgoes_targeting_approve": "Approuver le ciblage",
+      "adgoes_ad_review": "Enregistrer la décision sur l’annonce",
+      "adgoes_platform_account_connect": "Lancer l’autorisation du compte publicitaire",
+      "adgoes_platform_account_disconnect": "Déconnecter le compte publicitaire",
+      "adgoes_deploy_paused_ad": "Déployer une annonce en pause",
+      "adgoes_deployment_refresh": "Actualiser le reçu de déploiement",
+      "adgoes_deployment_set_status": "Modifier le statut de diffusion",
+      "adgoes_deployment_update_budget": "Modifier le budget quotidien sur la plateforme",
+      "adgoes_ad_performance": "Consulter les performances de l’annonce",
+      "adgoes_budget_ledger": "Consulter les écritures budgétaires",
+      "adgoes_budget_export": "Exporter les écritures budgétaires",
+      "adgoes_audit_decisions_list": "Lister les décisions du journal d’audit",
+      "adgoes_audit_decision_get": "Consulter une décision du journal d’audit",
+      "adgoes_alerts_list": "Lister les alertes",
+      "adgoes_replacement_targeting_get": "Consulter le ciblage de l’annonce de remplacement",
+      "adgoes_alert_acknowledge": "Accuser réception d’une alerte",
+      "adgoes_replacement_create": "Créer une annonce de remplacement en brouillon",
+      "adgoes_replacement_targeting_set": "Modifier le ciblage de l’annonce de remplacement",
+      "adgoes_replacement_targeting_approve": "Approuver le ciblage de l’annonce de remplacement",
+      "adgoes_provider_options": "Rechercher les options du fournisseur",
+      "adgoes_deployment_market_check": "Vérifier l’éligibilité sur le marché",
+      "adgoes_assets_list": "Lister les ressources créatives",
+      "adgoes_asset_get": "Consulter une ressource créative",
+      "adgoes_asset_upload_begin": "Demander le dépôt d’un fichier"
+    },
+    "terms": {
+      "client": "Client",
+      "account": "Compte publicitaire",
+      "daily": "Budget quotidien",
+      "maximum": "Plafond sur toute la période",
+      "zone": "Fuseau horaire",
+      "start": "Début",
+      "end": "Fin",
+      "status": "Nouveau statut",
+      "creative": "Création publicitaire à vérifier",
+      "targeting": "Ciblage effectif",
+      "asset": "Ressource sélectionnée"
+    },
+    "openAssets": "Ouvrir les ressources du client"
   }
 }

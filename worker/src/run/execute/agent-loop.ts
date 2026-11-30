@@ -333,7 +333,7 @@ export const runExecutionAgentLoop = async (
     const inlineResult = await executeInlineWorker(toolName, args, boundedSignal, toolCallId)
     if (inlineResult) return inlineResult
     if (mcpExposedNames.has(toolName)) {
-      return input.mcpToolset.dispatch(toolName, args, toolCallId, boundedSignal)
+      return input.mcpToolset.dispatch(toolName, args, toolCallId, boundedSignal, authorization.approvedAdvertisingWrite)
     }
     if (localPrograms.calls.has(toolName)) {
       const call = localPrograms.calls.get(toolName)!

@@ -56,6 +56,7 @@
     "note": "Innbyggð verkfæri eru kveikt nema þú slökkvir á þeim; tengd forrit og varin verkfæri eru slökkt í upphafi."
   },
   "hire": {
+    "advertising": "Ráddu auglýsingafulltrúann í umboðsmannaversluninni og opnaðu samtalið. Spurðu hvaða viðskiptavinum teymið þitt hefur aðgang að með UnlikeOtherAI-innskráningunni þinni. Veldu viðskiptavin áður en þú spyrð um herferð. Athugaðu reikning, upphæð og dagsetningar áður en þú samþykkir breytingu. Ef niðurstaðan er óljós skaltu biðja um athugun á herferðinni áður en þú reynir aftur. Áður en þú býrð til auglýsingu í bið skaltu athuga vistað efni, virka markhópsstillingu og hámarkskostnað fyrir allt tímabilið. Fyrir Amazon skaltu athuga vöruna, tilboðið og markmiðið. Til að hlaða upp mynd eða myndskeiði skaltu opna efni viðskiptavinarins úr samþykktu beiðninni.",
     "title": "Ráða umboðsmann sem Nessie býður",
     "intro": "Nessie býður umboðsmenn sem eru gerðir fyrir eitt verk. Sá fyrsti er <strong>Sölustjórinn</strong>: Hann finnur verkefni fyrir fyrirtækið og hjálpar til við að landa þeim eftir söluaðferð Nessie. Þegar þú ræður hann kemur hann inn í teymið þitt sem sameiginlegur umboðsmaður sem þú átt. Þú breytir fyrirmælum hans, líkani og verkfærum eins og hjá hverjum umboðsmanni sem þú bjóst sjálf(ur) til.",
     "steps": [

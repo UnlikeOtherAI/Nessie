@@ -35,11 +35,14 @@ export const resumeRunFromApproval = (
   resumeParkedApprovalRun(prisma, approvalId, {
     action: APPROVAL_ACTIONS.toolInvoke,
     statuses: ['approved'],
-  }, (approval) => ({
+  }, (approval, frozen) => ({
     actorContextExtra: {
       approval: { approvalId: approval.id, approvalProof: approval.continuationToken },
     },
     cardStatus: 'approved',
+    ...(approval.toolName?.startsWith('adgoes_') ? { preparedToolCalls: [{
+      toolName: approval.toolName, toolCallId: 'approval:' + approval.id, arguments: frozen.args,
+    }] } : {}),
   }), humanAuthority)
 
 /** The person who pressed a DeepCRM card, whose sign-in the continuation is signed with. */

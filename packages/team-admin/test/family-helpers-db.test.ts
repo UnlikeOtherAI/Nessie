@@ -38,7 +38,7 @@ const withPublishedSkills = async (prisma: PrismaClient, run: () => Promise<void
     slug: `family-${categoryId}` } })
   const undo: Array<() => Promise<void>> = []
   try {
-    for (const slug of NESSIE_RECRUITS.flatMap((recruit) => [recruit.skillSlug, ...recruit.pageSkillSlugs])) {
+    for (const slug of NESSIE_RECRUITS.flatMap((recruit) => recruit.skillSlug ? [recruit.skillSlug, ...recruit.pageSkillSlugs] : recruit.pageSkillSlugs)) {
       const existing = await prisma.platformSkill.findUnique({ where: { slug } })
       const skill = existing ?? await prisma.platformSkill.create({ data: {
         categoryId, description: 'Method', name: slug, slug,
@@ -90,7 +90,7 @@ const withFamily = (label: string, run: (prisma: PrismaClient, seed: PublisherSe
 dbTest('a work team is offered the work recruits and a family the family helpers, with who each is for', async () => {
   await withFamily('family-shelf', async (prisma, seed) => {
     const work = await listNessieRecruits(prisma, seed.actor(seed.owner.id, 'member', seed.teamA.id))
-    assert.deepEqual(work.recruits.map((recruit) => recruit.key), ['sales-director'])
+    assert.deepEqual(work.recruits.map((recruit) => recruit.key), ['sales-director', 'advertising-agent'])
     assert.equal(work.recruits[0]?.offeredTo, 'adults')
     assert.equal(work.recruits[0]?.minimumAge, null)
 

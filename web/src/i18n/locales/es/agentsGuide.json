@@ -56,6 +56,7 @@
     "note": "Las herramientas integradas están activas salvo que las desactives; las aplicaciones conectadas y las herramientas protegidas están desactivadas."
   },
   "hire": {
+    "advertising": "Contrata al agente de publicidad en la tienda de agentes y abre su conversación. Pregunta a qué clientes tiene acceso tu equipo con tu sesión de UnlikeOtherAI. Elige el cliente antes de consultar una campaña. Revisa la cuenta, el importe y las fechas antes de aprobar un cambio. Si el resultado no está claro, pide que compruebe la campaña antes de repetir la operación. Antes de crear un anuncio en pausa, compruebe el contenido guardado, la segmentación efectiva y el coste máximo del período. Para Amazon, compruebe el producto, la puja y el objetivo. Para subir una imagen o un vídeo, abre los recursos del cliente desde la solicitud aprobada.",
     "title": "Contratar un agente que ofrece Nessie",
     "intro": "Nessie ofrece agentes hechos para un solo trabajo. El primero es el <strong>Director de ventas</strong>: busca trabajo para la empresa y ayuda a conseguirlo, siguiendo el método de ventas de Nessie. Al contratarlo se añade a tu equipo como un agente compartido del que eres responsable. Cambias sus instrucciones, su modelo y sus herramientas igual que los de cualquier agente que hayas creado.",
     "steps": [

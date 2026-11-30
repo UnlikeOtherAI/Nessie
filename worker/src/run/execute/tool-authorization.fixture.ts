@@ -7,6 +7,7 @@ import {
   parseOrganizationId,
   parseProjectId,
   parseTeamId,
+  parseUserId,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 import type { Pool } from 'pg'
@@ -124,7 +125,12 @@ const fakePrisma = (): FakePrisma => {
         Object.entries(where).every(([key, value]) => approval[key] === value),
       ) ?? null,
     findMany: async () => [],
-    updateMany: async () => ({ count: 1 }),
+    updateMany: async ({ where, data }: { where: Record<string, unknown>; data: Record<string, unknown> }) => {
+      const row = state.approvalRequests.find(approval => Object.entries(where).every(([key, value]) => approval[key] === value))
+      if (!row) return { count: 0 }
+      Object.assign(row, data)
+      return { count: 1 }
+    },
   }
   const admission = createContextAdmissionFixture({ runId: RUN_ID, agentId: AGENT_ID, userId: USER_ID,
     organizationId: ORG_ID, teamId: TEAM_ID, channelId: CHANNEL_ID, projectId: PROJECT_ID,
@@ -250,6 +256,7 @@ const quietGuard = () => ({
 export type LoopHarness = {
   catalogRequests: string[]
   dispatchedMcp: string[]
+  approvedMcp: Array<{ args: Record<string, unknown>; approved?: boolean }>
   dispatchedExecutor: string[]
   executorTimeoutLookups: string[]
   fake: FakePrisma
@@ -269,6 +276,11 @@ export const runLoop = async (input: {
   mcpTools?: Record<string, AgenticToolResult>
   /** MCP names whose stored first-party effect is `write` (API app operations). */
   firstPartyWriteMcpNames?: readonly string[]
+  advertisingWriteNames?: readonly string[]
+  advertisingContinuation?: { approval: Record<string, unknown>; args: Record<string, unknown> }
+  readAdvertisingReview?: (args: Record<string, unknown>, toolCallId: string) => Promise<Record<string, unknown> | null>
+  verifyAdvertisingReceipt?: (args: Record<string, unknown>, toolCallId: string) => Promise<boolean>
+  specialistAssignment?: boolean
   personalMcpOwnerUserId?: string
   executorCatalog?: ExecutorMcpCatalogAnswer
   executorTools?: Record<string, AgenticToolResult>
@@ -288,6 +300,18 @@ export const runLoop = async (input: {
   if (input.privateConversation) {
     context.consumedSources.addPrivateConversationSource({ sourceChannelId: CHANNEL_ID, sourceAuthorUserId: USER_ID })
   }
+  const requester = actorContext()
+  if (input.specialistAssignment) {
+    requester.actionContext.purpose = 'agent.specialist_delegation'
+    requester.actionContext.effectiveUserId = parseUserId(USER_ID)
+  }
+  const continued = input.advertisingContinuation
+  if (continued) {
+    const parent = 'e1111111-1111-4111-8111-111111111111'
+    fake.approvalRequests.push({ ...continued.approval, runId: parent, proofConsumedAt: null, status: 'approved' })
+    await fake.prisma.run.update({ where: { id: RUN_ID }, data: { continuationOfRunId: parent } })
+    requester.approval = { approvalId: String(continued.approval.id), approvalProof: String(continued.approval.continuationToken) }
+  }
   const wsEvents: PublishedWsEvent[] = []
   if (input.restricted) {
     context.consumedSources.add({
@@ -299,6 +323,7 @@ export const runLoop = async (input: {
     fake.setRules(input.rules)
   }
   const dispatchedMcp: string[] = []
+  const approvedMcp: Array<{ args: Record<string, unknown>; approved?: boolean }> = []
   const dispatchedExecutor: string[] = []
   const executorTimeoutLookups: string[] = []
   const catalogRequests: string[] = []
@@ -310,8 +335,10 @@ export const runLoop = async (input: {
       originalToolName: name, title: name, connectorLabel: 'Test connector', description: `${name} description`,
       personalCredentialOwnerUserId: input.personalMcpOwnerUserId,
       inputSchema: { properties: {}, type: 'object' }, scopeType: 'organization', scopeId: 'org-1',
+      ...(input.advertisingWriteNames?.includes(name) ? { advertisingApproverId: USER_ID, verifyAdvertisingReceipt: input.verifyAdvertisingReceipt, readAdvertisingReview: input.readAdvertisingReview } : {}),
       ...(input.firstPartyWriteMcpNames?.includes(name) ? { firstPartyWrite: true } : {}) })),
-    dispatch: async (name: string) => {
+    dispatch: async (name: string, args: Record<string, unknown>, _id: string, _signal: AbortSignal, approved?: boolean) => {
+      approvedMcp.push({ args, approved })
       dispatchedMcp.push(name)
       return mcpEntries[name]
     },
@@ -396,7 +423,8 @@ export const runLoop = async (input: {
     registerExecutorFence(RUN_ID, EXECUTOR_TOKEN)
     return runExecutionAgentLoop(
     deps(fake, wsEvents),
-    { actorContext: await prepareLocalFixtureActor(fake.prisma, actorContext()), messageId: 'msg-1' } as never,
+    { actorContext: await prepareLocalFixtureActor(fake.prisma, requester), interactive: false, messageId: 'msg-1',
+      ...(continued ? { preparedToolCalls: [{ toolName: input.toolName, toolCallId: 'approval:one', arguments: continued.args }] } : {}) } as never,
     context,
     {
       allowedToolIds: new Set([builtinName, 'delegate']),
@@ -423,6 +451,7 @@ export const runLoop = async (input: {
         consumeStreamedFlag: () => false,
         runMain: async () => {
           mainTurn += 1
+          if (continued) return finalTurn()
           return mainTurn === 1
             ? toolCallTurn('tool_catalog', { action: 'load', operationIds: [
                 input.toolName.startsWith('default.') ? input.toolName.slice(8) : input.toolName,
@@ -467,7 +496,7 @@ export const runLoop = async (input: {
   return {
     catalogRequests,
     dispatchedExecutor,
-    dispatchedMcp,
+    dispatchedMcp, approvedMcp,
     executorTimeoutLookups,
     fake,
     invocationSink,

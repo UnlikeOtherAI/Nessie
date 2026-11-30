@@ -245,7 +245,7 @@ export const createToolApprovalRequest = async (
           ? 'Approval is required before replying to a customer.'
           : input.reason ?? `Tool ${input.toolName} requires approval before it can run.`,
       requiredApproverUserId:
-        exactPublication || STRUCTURALLY_APPROVAL_GATED_TOOL_IDS.has(input.toolName)
+        input.toolName.startsWith('adgoes_') || exactPublication || STRUCTURALLY_APPROVAL_GATED_TOOL_IDS.has(input.toolName)
           ? input.requiredApproverUserId
             ?? input.actorContext.actionContext.effectiveUserId
             ?? null

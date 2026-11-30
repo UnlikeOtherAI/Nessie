@@ -26,6 +26,10 @@
     "firstMessageSent": "Nessie ha inviato per te il suo primo messaggio, chiedendogli di rivedere con te le sue note."
   },
   "recruit": {
+    "advertising": {
+      "name": "Agente pubblicitario",
+      "summary": "Gestisce le campagne del cliente che selezioni in AdGoes.live."
+    },
     "salesDirector": {
       "name": "Direttore commerciale",
       "summary": "Trova lavoro per l’azienda e aiuta a ottenerlo. Lavora dalla conversazione di un progetto e dai tuoi canali Clienti.",
@@ -116,5 +120,74 @@
       "done": "Invia email a chi le ha attivate",
       "ask": "Chiedi a un proprietario o amministratore del team di permettergli di inviare email"
     }
+  },
+  "advertising": {
+    "writeApproval": "Ogni modifica richiede la tua approvazione.",
+    "read": "Legge i dati accessibili al tuo account.",
+    "exact": "Prima di approvare, verifica il cliente e le modifiche esatte riportate qui sotto.",
+    "spend": "Questa operazione può comportare spese per l’account pubblicitario selezionato. Prima di approvare, verifica l’account, il budget giornaliero, la valuta e il fuso orario.",
+    "operations": {
+      "adgoes_workspace_get": "Visualizza lo spazio di lavoro",
+      "adgoes_projects_list": "Elenca i clienti",
+      "adgoes_provider_capabilities": "Visualizza le funzioni dei fornitori",
+      "adgoes_project_get": "Visualizza il profilo del cliente",
+      "adgoes_campaigns_list": "Elenca le campagne",
+      "adgoes_campaign_get": "Visualizza la campagna",
+      "adgoes_settings_get": "Visualizza le impostazioni della campagna",
+      "adgoes_budget_history": "Visualizza la cronologia del budget",
+      "adgoes_ads_list": "Elenca gli annunci",
+      "adgoes_ad_get": "Visualizza l’annuncio",
+      "adgoes_targeting_get": "Visualizza il targeting",
+      "adgoes_launch_readiness": "Verifica i requisiti per il lancio",
+      "adgoes_report_performance": "Visualizza i risultati",
+      "adgoes_platform_accounts_list": "Elenca gli account pubblicitari collegati",
+      "adgoes_deployment_get": "Visualizza la ricevuta di pubblicazione",
+      "adgoes_project_create": "Crea un cliente",
+      "adgoes_project_update": "Modifica il profilo del cliente",
+      "adgoes_campaign_create": "Crea una bozza di campagna con budget zero",
+      "adgoes_campaign_update": "Modifica il brief della campagna",
+      "adgoes_settings_update": "Modifica il budget e le impostazioni della bozza",
+      "adgoes_ad_create": "Crea una bozza di annuncio",
+      "adgoes_creative_update": "Sostituisci il contenuto dell’annuncio",
+      "adgoes_targeting_set": "Sostituisci il targeting della campagna",
+      "adgoes_targeting_approve": "Approva il targeting",
+      "adgoes_ad_review": "Registra la revisione dell’annuncio",
+      "adgoes_platform_account_connect": "Avvia l’autorizzazione dell’account pubblicitario",
+      "adgoes_platform_account_disconnect": "Scollega l’account pubblicitario",
+      "adgoes_deploy_paused_ad": "Pubblica un annuncio in pausa",
+      "adgoes_deployment_refresh": "Aggiorna la ricevuta di pubblicazione",
+      "adgoes_deployment_set_status": "Modifica lo stato di erogazione",
+      "adgoes_deployment_update_budget": "Modifica il budget giornaliero presso il fornitore",
+      "adgoes_ad_performance": "Visualizza il rendimento dell’annuncio",
+      "adgoes_budget_ledger": "Visualizza i movimenti di budget",
+      "adgoes_budget_export": "Esporta i movimenti di budget",
+      "adgoes_audit_decisions_list": "Elenca le decisioni registrate",
+      "adgoes_audit_decision_get": "Visualizza una decisione registrata",
+      "adgoes_alerts_list": "Elenca gli avvisi",
+      "adgoes_replacement_targeting_get": "Visualizza il targeting dell’annuncio sostitutivo",
+      "adgoes_alert_acknowledge": "Conferma la ricezione di un avviso",
+      "adgoes_replacement_create": "Crea una bozza sostitutiva",
+      "adgoes_replacement_targeting_set": "Modifica il targeting dell’annuncio sostitutivo",
+      "adgoes_replacement_targeting_approve": "Approva il targeting dell’annuncio sostitutivo",
+      "adgoes_provider_options": "Cerca le opzioni del fornitore",
+      "adgoes_deployment_market_check": "Verifica l’idoneità per il mercato",
+      "adgoes_assets_list": "Elenca le risorse creative",
+      "adgoes_asset_get": "Visualizza una risorsa creativa",
+      "adgoes_asset_upload_begin": "Richiedi il caricamento di un file"
+    },
+    "terms": {
+      "client": "Cliente",
+      "account": "Account pubblicitario",
+      "daily": "Budget giornaliero",
+      "maximum": "Importo massimo per l’intera durata",
+      "zone": "Fuso orario",
+      "start": "Inizio",
+      "end": "Fine",
+      "status": "Nuovo stato",
+      "creative": "Contenuto pubblicitario da verificare",
+      "targeting": "Targeting effettivo",
+      "asset": "Risorsa selezionata"
+    },
+    "openAssets": "Apri le risorse del cliente"
   }
 }

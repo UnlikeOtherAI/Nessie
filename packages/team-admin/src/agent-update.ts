@@ -38,7 +38,9 @@ import { resolveAgentActorEntitlements, prepareDerivedActorHumanAuthority } from
 import { prepareTeamMembershipSnapshot } from './team-membership-snapshot.js'
 import {
   acquireAgentToolPolicyLock,
+  mergeAdvertisingAgentToolPolicy,
   mergeGenericAgentToolPolicy,
+  AgentToolPolicyError, AGENT_TOOL_POLICY_ERROR_CODES,
 } from './agent-tool-policy-core.js'
 import { agentOwnerPrincipalSelect, mapAgentRecord } from './agent-record.js'
 import { activateLocalInferenceBinding } from './local-inference-binding-activation.js'
@@ -105,6 +107,7 @@ export type UpdateAgentRecordInput = {
   delegationMode?: 'act_as_requesting_user' | 'none'
   organizationId: string
   toolPolicy?: Record<string, boolean>
+  advertisingToolChanges?: Record<string, boolean>
 }
 
 export const updateAgentRecord = async (
@@ -243,13 +246,15 @@ export const updateAgentRecord = async (
       throw new Error('PERSONAL_ASSISTANT_UPDATE_REQUIRES_BOOTSTRAP')
     }
 
-    const toolPolicy = input.toolPolicy === undefined
-      ? existing.toolPolicy
-      : await mergeGenericAgentToolPolicy(
-          tx,
-          existing.toolPolicy,
-          input.toolPolicy,
-        )
+    if (input.advertisingToolChanges && existing.recruitKey !== 'advertising-agent') {
+      throw new AgentToolPolicyError(AGENT_TOOL_POLICY_ERROR_CODES.PROTECTED_INPUT, 'Select a hired Advertising Agent.')
+    }
+    let toolPolicy = existing.toolPolicy
+    if (input.toolPolicy || input.advertisingToolChanges) {
+      toolPolicy = existing.recruitKey === 'advertising-agent'
+        ? await mergeAdvertisingAgentToolPolicy(tx, existing.toolPolicy, input.toolPolicy, input.advertisingToolChanges)
+        : await mergeGenericAgentToolPolicy(tx, existing.toolPolicy, input.toolPolicy)
+    }
 
     let localBinding: { id: string; modelName: string; provider: 'local/ollama' | 'executor/chatgpt' } | null = null
     if (transfersLocalInferenceOwnership && input.localInferenceBindingId !== undefined) {

@@ -13,6 +13,7 @@ export type ResumeApprovalResult =
   | { kind: ResumeFailure }
 
 type ResumedApprovalRow = {
+  toolName: string | null
   continuationToken: string
   id: string
   resolutionNote: string | null
@@ -56,6 +57,7 @@ export const resumeParkedApprovalRun = async (
         where: { action: select.action, id: approvalId, status: { in: select.statuses } },
         select: {
           continuationToken: true,
+          toolName: true,
           id: true,
           organizationId: true,
           resolutionNote: true,
