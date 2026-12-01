@@ -32,13 +32,6 @@ func reachCount(_ key: String, _ count: Int) -> String {
   return reachText(key + form, ["count": String(count)])
 }
 
-extension ChatValue {
-  var reachObject: [String: ChatValue] {
-    if case let .object(values) = self { return values }
-    return [:]
-  }
-}
-
 let reachRoot = "/api/comms/outreach"
 let reachHome = "/comms/outreach"
 let reachBox = "/comms/outbox"

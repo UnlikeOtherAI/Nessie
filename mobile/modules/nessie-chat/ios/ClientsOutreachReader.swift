@@ -53,7 +53,7 @@ struct ReachReader: View {
               if let value = conflict?[key], !value.text.isEmpty { Text(value.text) }
             }
             if status == "to_review" && item["canChange"].yes {
-              Button(reachText("b.history.reapply")) { draft = conflict ?? draft; conflict = nil; error = "" }
+              Button(reachText("b.history.reapply")) { edit.reapply(); error = "" }
             }
             Button(reachText("b.history.discard")) { conflict = nil; error = "" }
           }

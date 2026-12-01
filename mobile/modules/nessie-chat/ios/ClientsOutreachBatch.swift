@@ -75,10 +75,12 @@ struct ReachBatch: View {
     }.disabled(busy)
     .navigationTitle(batch.label.isEmpty ? reachText("r.home.title") : batch.label)
     .task { await load() }.refreshable { await load() }
-    .task(id: status) {
-      guard status == "sending" else { return }
+    .task(id: [status, batch["scheduledFor"].text]) {
+      guard ["approved", "sending"].contains(status) else { return }
       while !Task.isCancelled {
-        do { try await Task.sleep(nanoseconds: 4_000_000_000) } catch { return }
+        let dueIn = reachDate(batch["scheduledFor"].text)?.timeIntervalSinceNow ?? 0
+        let interval = status == "approved" ? min(30, max(4, dueIn)) : 4
+        do { try await Task.sleep(for: .seconds(interval)) } catch { return }
         await load()
       }
     }
