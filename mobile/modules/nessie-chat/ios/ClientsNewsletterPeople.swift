@@ -44,7 +44,9 @@ struct NewsletterPeople: View {
             Button(newsletterText("forms.remove.confirm"), role: .destructive) { removing = row }
           } else {
             ForEach(["opens","clicks"], id: \.self) { LabeledContent(newsletterText("recipients." + $0), value: row[$0].count.formatted()) }
-            if !row["failure"].text.isEmpty { Text(row["failure"].text) }
+            if row["outcome"].text == "failed", !row["failure"].text.isEmpty {
+              Text(failureMessage(row["failure"].text))
+            }
             if !row["lastActivityAt"].text.isEmpty { LabeledContent(newsletterText("recipients.lastActivity"), value: newsletterDate(row["lastActivityAt"].text)) }
             if row["bounce"] != .null { Text(newsletterText("recipients.bounce." + row["bounce"].text)) }
             if row["unsubscribe"] != .null {
@@ -81,6 +83,14 @@ struct NewsletterPeople: View {
     guard parts.allSatisfy({ !$0.isEmpty && $0 != "." && $0 != ".." }), ["deepcrm","hubspot"].contains(parts[0]) else { return nil }
     let safe = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-._~"))
     return "/comms/customers/" + parts.compactMap { $0.addingPercentEncoding(withAllowedCharacters: safe) }.joined(separator: "/")
+  }
+  private func failureMessage(_ code: String) -> String {
+    switch code {
+    case "NEWSLETTER_ADDRESS_INVALID": return newsletterText("recipients.failures.addressInvalid")
+    case "NEWSLETTER_CONNECTION_LOST": return newsletterText("recipients.failures.connectionLost")
+    case "NEWSLETTER_OUTCOME_UNKNOWN": return newsletterText("recipients.failures.outcomeUnknown")
+    default: return code
+    }
   }
   private func load(more: Bool) async {
     guard !busy else { return }

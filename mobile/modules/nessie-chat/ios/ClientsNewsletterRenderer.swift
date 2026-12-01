@@ -85,7 +85,7 @@ struct ClientsOfflinePreview: UIViewRepresentable {
   func updateUIView(_ web: WKWebView, context: Context) {
     guard context.coordinator.source != html else { return }
     context.coordinator.source = html
-    let policy = #"<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">"#
+    let policy = #"<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">"#
     let source: String
     if let start = html.range(of: "<head>", options: .caseInsensitive) {
       source = String(html[..<start.upperBound]) + policy + String(html[start.upperBound...])

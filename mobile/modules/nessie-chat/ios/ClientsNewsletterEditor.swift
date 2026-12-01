@@ -251,7 +251,8 @@ struct NewsletterEditor: View {
         pages: store.records["pictures"]?.items ?? [], sent: sent)
       try Task.checkCancellation()
       for (key, value) in images { context[key] = value }
-      preview = try ClientsOfflineRenderer.call("email", [document.newsletterJSON,context]).toString()
+      let html = try ClientsOfflineRenderer.call("email", [document.newsletterJSON,context]).toString() ?? ""
+      preview = try await NewsletterPreviewAssets.embed(in:html, style:document["root"]["props"], origin:store.api.adminOrigin)
       return true
     } catch { if !Task.isCancelled { store.error = error.localizedDescription }; return false }
   }
