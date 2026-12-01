@@ -1,0 +1,78 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+
+export async function checkMailbox({ read, request, state }) {
+  const folders = await read('/api/accounts/mailbox%3Amailbox-1/mail-automation')
+  const folder = folders.folders.find(row => row.name === 'Studio reviews').id
+  const query = '?folder=' + encodeURIComponent(folder)
+  const mailbox = '/api/mail/accounts/mailbox/mailbox-1'
+  assert.ok(!(await read(mailbox + '/threads')).items.some(row => row.subject === 'November colour proof'))
+  const listing = await read(mailbox + '/threads' + query)
+  const thread = mailbox + '/threads/' + listing.items[0].id
+  assert.equal(listing.items[0].unread, true)
+  assert.equal((await request(thread)).status, 404)
+  const message = (await read(thread + query)).messages[0]
+  assert.equal(message.replyTo, 'proofs@example.test')
+  assert.equal(message.subject, 'November colour proof')
+  const attachment = message.attachments[0]
+  assert.equal((await request(attachment.downloadPath.split('?')[0])).status, 404)
+  const preview = await request(attachment.downloadPath)
+  assert.equal(preview.headers.get('content-type'), 'text/plain')
+  const bytes = await preview.arrayBuffer()
+  assert.equal(bytes.byteLength, attachment.sizeBytes)
+  assert.equal(new TextDecoder().decode(bytes), 'The studio approved the printed proof.')
+  const mark = ids => request(thread + '/read', 'POST', { folder, messageIds: ids })
+  assert.equal((await mark(['another-message'])).status, 400)
+  assert.equal((await mark([message.id])).status, 200)
+  assert.equal((await read(mailbox + '/threads' + query)).items[0].unread, false)
+  assert.equal((await state()).previews, 1)
+  assert.equal((await request(mailbox + '/send', 'POST', {})).status, 403)
+}
+
+export async function checkDirectory({ read, request }, teamId) {
+  const endpoint = '/api/comms/crm-records/objects'
+  const directory = endpoint + '?teamId=' + teamId + '&role=location&limit=25&query=Q'
+  const first = await read(directory)
+  assert.equal(first.records.length, 25)
+  assert.equal(first.records[0].displayName, 'Quay studio 01')
+  const cursor = '&cursor=' + encodeURIComponent(first.nextCursor)
+  assert.equal((await request(directory.replace('query=Q', 'query=Inland') + cursor)).status, 400)
+  const second = await read(directory + cursor)
+  assert.deepEqual(second.records.map(row => row.displayName), ['Quay studio 26'])
+  assert.equal(second.nextCursor, null)
+  const row = second.records[0]
+  const record = await read(endpoint + '/' + row.provider + '/' + teamId + '/objects/' + row.objectId + '/records/' + row.id)
+  assert.equal(record.record.id, row.id)
+  assert.equal(record.schema.objectId, row.objectId)
+  const links = await read('/api/comms/contact-assignments?' + new URLSearchParams({
+    teamId, provider: row.provider, kind: 'location', objectId: row.objectId, recordId: row.id,
+  }))
+  const person = (await read('/api/comms/contacts/' + links.identities[0].contactId)).contact
+  assert.equal(person.label, 'Casey Morgan')
+  assert.equal(person.identities[0].assignment.recordId, row.id)
+  assert.deepEqual((await read(directory + cursor)).records, second.records)
+}
+
+export async function checkOutbox({ read, request, control, state }) {
+  const list = '/api/comms/outbox/items'
+  assert.equal((await read('/api/comms/outbox/summary')).counts.to_review, 1)
+  assert.deepEqual((await read(list + '?view=sent')).items, [])
+  const item = (await read(list + '?view=to_review')).items[0]
+  const path = list + '/' + item.id
+  const original = await read(path)
+  const editSession = randomUUID()
+  const message = { body: original.message.body + ' Follow up.' }
+  const patch = revision => request(path, 'PATCH', { expectedRevision: revision, message,
+    editSession, idempotencyKey: randomUUID() })
+  await control('advance-outbox')
+  assert.equal((await patch(original.revision)).status, 409)
+  const concurrent = await read(path)
+  assert.equal(concurrent.message.body, 'The artwork changed.')
+  assert.equal(concurrent.revision, original.revision + 1)
+  assert.equal((await patch(concurrent.revision)).status, 200)
+  const saved = await read(path)
+  assert.deepEqual(saved.message, message)
+  assert.equal(saved.revision, concurrent.revision + 1)
+  assert.equal((await state()).staleWrites, 1)
+  assert.equal((await request(path + '/send', 'POST', {})).status, 403)
+}

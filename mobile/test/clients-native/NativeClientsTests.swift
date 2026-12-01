@@ -22,7 +22,15 @@ final class NativeClientsTests: XCTestCase {
         NSPredicate(format: "identifier BEGINSWITH %@", "nessie.interface.menu.")
     ).firstMatch }
 
-    private struct FixtureState: Decodable { let marker: String; let replies: Int; let denied: Bool }
+    private struct FixtureState: Decodable {
+        let marker: String
+        let replies: Int
+        let denied: Bool
+        let markedRead: Bool
+        let previews: Int
+        let staleWrites: Int
+        let outboxBody: String
+    }
 
     private func fixture(_ action: String? = nil) throws -> FixtureState {
         var request = URLRequest(url: URL(string: "http://127.0.0.1:6517/__clients-fixture")!)
@@ -178,6 +186,121 @@ final class NativeClientsTests: XCTestCase {
     func testConnectedMailbox() {
         open("Alex work")
         _ = content("Launch checklist", in: nativePage())
+    }
+
+    func testMailboxFolderAttachmentAndReply() throws {
+        open("Operations inbox")
+        let folder = nativePage().buttons["Inbox"].firstMatch
+        XCTAssertTrue(folder.waitForExistence(timeout: 10))
+        folder.tap()
+        let reviews = app.buttons["Studio reviews"].firstMatch
+        XCTAssertTrue(reviews.waitForExistence(timeout: 10))
+        reviews.tap()
+        content("November colour proof", in: nativePage()).tap()
+        _ = content("Please review the proof.", in: nativePage())
+        let file = page.buttons["studio-proof.txt"].firstMatch
+        reveal(file, in: page)
+        file.tap()
+        let done = app.buttons.matching(NSPredicate(format: "label == 'Done' OR label == 'Close'")).firstMatch
+        XCTAssertTrue(done.waitForExistence(timeout: 15), app.debugDescription)
+        XCTAssertGreaterThan(try fixture().previews, 0)
+        done.tap()
+        let reply = nativePage().buttons["Reply"].firstMatch
+        reveal(reply, in: page)
+        reply.tap()
+        _ = content("proofs@example.test", in: nativePage())
+        _ = content("Re: November colour proof", in: page)
+        XCTAssertTrue(try fixture().markedRead)
+        let body = page.textViews.firstMatch
+        reveal(body, in: page)
+        body.tap()
+        body.typeText("Please adjust the blue.")
+        let attach = page.buttons["Add attachment"].firstMatch
+        reveal(attach, in: page)
+        attach.tap()
+        let cancel = app.buttons.matching(NSPredicate(format: "label == 'Cancel' OR label == 'Close'")).firstMatch
+        XCTAssertTrue(cancel.waitForExistence(timeout: 15), app.debugDescription)
+        cancel.tap()
+        _ = content("Please adjust the blue.", in: nativePage())
+    }
+
+    func testNewMailboxCompose() {
+        open("Operations inbox")
+        _ = content("Launch checklist", in: nativePage())
+        let compose = app.buttons["New email"].firstMatch
+        XCTAssertTrue(compose.waitForExistence(timeout: 10), app.debugDescription)
+        compose.tap()
+        let subject = nativePage().textFields["Subject"].firstMatch
+        XCTAssertTrue(subject.waitForExistence(timeout: 10))
+        subject.tap()
+        subject.typeText("Studio draft")
+        let send = page.buttons["Send email"].firstMatch
+        reveal(send, in: page)
+        XCTAssertFalse(send.isEnabled, "An empty recipient and message must keep Send disabled.")
+    }
+
+    private func back() {
+        let back = app.buttons.matching(NSPredicate(format:
+            "identifier == 'BackButton' OR label ==[c] 'Back' OR label BEGINSWITH[c] 'Back to '"
+        )).firstMatch
+        if back.waitForExistence(timeout: 3) { back.tap() }
+        else {
+            let edge = app.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.45))
+            edge.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.45)))
+        }
+    }
+
+    func testLocationSearchPageAndRelatedContactBack() {
+        open("Locations")
+        let search = nativePage().textFields["Search records"].firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 10))
+        search.tap()
+        search.typeText("Q")
+        let next = page.buttons["Next"].firstMatch
+        reveal(next, in: page)
+        next.tap()
+        let location = content("Quay studio 26", in: nativePage())
+        location.tap()
+        let contact = nativePage().buttons["casey@acme.example"].firstMatch
+        reveal(contact, in: page)
+        contact.tap()
+        _ = content("Launch checklist", in: nativePage())
+        back()
+        reveal(nativePage().buttons["casey@acme.example"].firstMatch, in: page)
+        back()
+        _ = content("Quay studio 26", in: nativePage())
+        XCTAssertEqual(search.value as? String, "Q", app.debugDescription)
+        XCTAssertFalse(named("Quay studio 01", in: page).exists)
+        let lastPage = page.buttons["Next"].firstMatch
+        XCTAssertTrue(lastPage.exists)
+        XCTAssertFalse(lastPage.isEnabled)
+    }
+
+    func testOutboxReapplyAfterConflictingEdit() throws {
+        open("To review")
+        content("Studio proofreader", in: nativePage()).tap()
+        _ = content("Check the proof.", in: nativePage())
+        let field = page.textViews.firstMatch.exists ? page.textViews.firstMatch : page.textFields.firstMatch
+        XCTAssertEqual(field.value as? String, "Check the proof.")
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        field.typeText(" Follow up.")
+        XCTAssertEqual(field.value as? String, "Check the proof. Follow up.")
+        _ = try fixture("advance-outbox")
+        let save = page.buttons["Save"].firstMatch
+        reveal(save, in: page)
+        save.tap()
+        _ = content("The artwork changed.", in: nativePage())
+        let reapply = page.buttons["Reapply my changes"].firstMatch
+        reveal(reapply, in: page)
+        reapply.tap()
+        _ = content("Check the proof. Follow up.", in: nativePage())
+        reveal(save, in: page)
+        save.tap()
+        let saved = NSPredicate { _, _ in !save.exists }
+        XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: saved, evaluatedWith: app)], timeout: 10), .completed)
+        let state = try fixture()
+        XCTAssertEqual(state.staleWrites, 1)
+        XCTAssertEqual(state.outboxBody, "Check the proof. Follow up.")
     }
 
     func testNewsletterSettings() {

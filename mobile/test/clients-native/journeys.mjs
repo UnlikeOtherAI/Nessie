@@ -1,0 +1,106 @@
+import { createProfileFixture } from '../../../admin/e2e/crm-records/profile-fixture.mjs'
+
+const dated = '2026-11-04T10:30:00.000Z'
+const folder = 'Studio reviews'
+const mail = '/api/mail/accounts/mailbox/mailbox-1'
+const thread = mail + '/threads/studio-proof'
+const attachment = thread + '/messages/studio-message/attachments/0'
+const bytes = 'The studio approved the printed proof.'
+const outbox = '/api/comms/outbox/items'
+const draftID = 'a0000000-0000-4000-8000-000000000001'
+
+export function createClientJourneys() {
+  const base = createProfileFixture('hubspot')
+  base.add('location', 'inland', { name: 'Inland studio' })
+  for (let i = 1; i <= 26; i++) {
+    base.add('location', 'quay-' + i, { name: 'Quay studio ' + String(i).padStart(2, '0') })
+  }
+  let markedRead = false
+  let previews = 0
+  let staleWrites = 0
+  let item = { id: draftID, requestId: null, requestTitle: null, endpointId: base.ids.endpoint, channel: 'sms',
+    status: 'to_review', revision: 1, recipient: { name: 'Studio proofreader', address: '+447700900123', seed: draftID },
+    agent: null, from: '+447700900120', preparedAt: dated, reason: '', findings: [], evidence: [],
+    message: { body: 'Check the proof.' }, agentMessage: null, rewritten: false, canSend: false, canChange: true }
+  const advance = () => { item = { ...item, revision: item.revision + 1, message: { body: 'The artwork changed.' } } }
+  async function handle(route, request, shared) {
+    const { pathname, searchParams: params } = new URL(request.url())
+    const method = request.method()
+    const json = data => route.fulfill({ json: { data } })
+    const error = (status, code) => route.fulfill({ status, json: { error: { code, message: code } } })
+    if (pathname === '/api/comms/crm-records/objects' && params.get('role') === 'location') {
+      if (params.get('teamId') !== base.ids.team) return error(403, 'CRM_SCOPE_NOT_FOUND')
+      const limit = Number(params.get('limit') ?? 25)
+      const cursor = params.get('cursor')
+      const scope = [params.get('query') ?? '', limit].join(':')
+      const start = cursor ? Number(cursor.split(':').at(-1)) : 0
+      if (![10, 25, 50, 100].includes(limit) || (cursor && (cursor !== scope + ':' + start
+        || !Number.isInteger(start) || start < 1))) return error(400, 'INVALID_CURSOR')
+      return shared(data => {
+        const rows = params.get('recordState') === 'deleted' ? [] : data.records
+        const nextCursor = start + limit < rows.length ? scope + ':' + (start + limit) : null
+        return { records: rows.slice(start, start + limit), scopes: [{ teamId: base.ids.team, status: 'ready', nextCursor }], nextCursor }
+      })
+    }
+    if (pathname === '/api/comms/contact-assignments' && params.get('teamId') === base.ids.team
+      && params.get('provider') === 'hubspot' && params.get('kind') === 'location'
+      && params.get('objectId') === base.objects.location && params.get('recordId') === 'quay-26') {
+      return json({ identities: [{ id: base.ids.identity, contactId: base.ids.contact, provider: 'email',
+        senderKey: 'casey@acme.example', senderLabel: 'Casey Morgan' }] })
+    }
+    if (pathname === '/api/comms/contacts/' + base.ids.contact && method === 'GET') return shared(data => ({
+      ...data, contact: { ...data.contact, identities: data.contact.identities.map(identity => ({
+        ...identity, assignment: { provider: 'hubspot', kind: 'location', objectId: base.objects.location,
+          recordId: 'quay-26', status: 'ready', label: 'Quay studio 26' },
+      })) },
+    }))
+    if (decodeURIComponent(pathname) === '/api/accounts/mailbox:mailbox-1/mail-automation') return json({
+      canManage: true, defaultAction: 'inherit', folderActions: {}, agents: [],
+      folders: ['INBOX', folder].map(id => ({ id, name: id, excluded: false })),
+    })
+    if (pathname === mail + '/threads' && params.has('folder') && params.get('folder') !== 'INBOX') return json({
+      items: params.get('folder') === folder ? [{ id: 'studio-proof', subject: 'November colour proof',
+        from: 'Casey <casey@example.test>', snippet: bytes, unread: !markedRead, receivedAt: dated,
+        messageCount: 1, hasAttachments: true }] : [],
+    })
+    if (pathname === thread + '/read' && method === 'POST') {
+      const body = request.postDataJSON()
+      if (body.folder !== folder || JSON.stringify(body.messageIds) !== '["studio-message"]') return error(400, 'INVALID_READ')
+      markedRead = true
+      return json({ markedRead: true })
+    }
+    if (pathname === thread || pathname === attachment) {
+      if (params.get('folder') !== folder || method !== 'GET') return error(404, 'NOT_FOUND')
+      if (pathname === attachment) {
+        previews++
+        return route.fulfill({ contentType: 'text/plain', body: bytes })
+      }
+      return json({ id: 'studio-proof', earlierMessagesMayExist: false, messages: [{
+        id: 'studio-message', threadId: 'studio-proof', messageId: '<proof@example.test>', inReplyTo: null,
+        from: 'Casey <casey@example.test>', replyTo: 'proofs@example.test', to: ['inbox@team.example'], cc: [],
+        subject: 'November colour proof', body: 'Please review the proof.', bodyFormat: 'text', receivedAt: dated,
+        blockedRemoteContent: false, attachments: [{ filename: 'studio-proof.txt', contentType: 'text/plain',
+          sizeBytes: Buffer.byteLength(bytes), downloadPath: attachment + '?folder=' + encodeURIComponent(folder) }],
+      }] })
+    }
+    if (pathname === mail + '/send') return error(403, 'FIXTURE_SEND_DISABLED')
+    if (pathname === '/api/comms/outbox/summary') return shared(data => ({ ...data, counts: { ...data.counts, to_review: 1 } }))
+    if (pathname === outbox) return json({ truncated: false, items: params.get('view') === 'to_review'
+      && !params.has('conversationId') ? [item] : [] })
+    if (pathname === outbox + '/' + draftID) {
+      if (method === 'GET') return json(item)
+      if (method !== 'PATCH') return error(405, 'METHOD_NOT_ALLOWED')
+      const input = request.postDataJSON()
+      if (input.expectedRevision !== item.revision) {
+        staleWrites++
+        return error(409, 'OUTBOX_REVISION_CONFLICT')
+      }
+      if (typeof input.message?.body !== 'string' || !input.editSession || !input.idempotencyKey) return error(400, 'INVALID_EDIT')
+      item = { ...item, revision: item.revision + 1, message: { body: input.message.body } }
+      return json(item)
+    }
+    if (pathname.startsWith(outbox + '/' + draftID + '/')) return error(403, 'FIXTURE_ACTION_DISABLED')
+    return false
+  }
+  return { base, advance, state: () => ({ markedRead, previews, staleWrites, outboxBody: item.message.body }), handle }
+}
