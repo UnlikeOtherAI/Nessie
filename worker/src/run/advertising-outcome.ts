@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util'
-import { campaignMatches } from './advertising-campaign.js'
+import { campaignMatches, reviewedCampaign } from './advertising-campaign.js'
 import { advertisingTimestamp } from './advertising-receipt.js'
 
 export type Fields = Record<string, unknown>
@@ -50,6 +50,10 @@ export async function confirmedAdvertisingEdit(name: string, args: Fields, recei
       const saved = await read('adgoes_campaign_get', { projectId, campaignId: selected })
       if (!sameRow(saved, receipt, 'updated_at') || saved.project_id !== projectId ||
           !equalFields(saved, receipt, Object.keys(receipt))) return false
+      if (name === 'adgoes_campaign_update' &&
+          !(advertisingTimestamp(saved.updated_at) > advertisingTimestamp(args.expectedUpdatedAt))) return false
+      if (name === 'adgoes_campaign_update' && (args.budget !== undefined || args.estimation_snapshot !== undefined) &&
+          !reviewedCampaign(args, priorCampaign)) return false
       return campaignMatches(args, receipt, name === 'adgoes_campaign_create', priorCampaign)
     }
     case 'adgoes_settings_update': {

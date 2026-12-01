@@ -2,19 +2,41 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { runLoop } from './tool-authorization.fixture.js'
 import { normalizeAdvertisingArguments } from '../advertising-arguments.js'
+import { reviewedCampaign } from '../advertising-campaign.js'
 import { autoReviewRule, suspendedApproval } from './tool-authorization.assertions.js'
 
-test('a change for one advertising client needs its human even when automatic review would allow it', async () => {
+test('a campaign edit binds the reviewed revision to the original human even when automatic review allows it', async () => {
   const name = 'adgoes_campaign_update'
-  const args = { projectId: 'client-a', campaignId: 'spring', budget: 40 }
-  const harness = await runLoop({ toolName: name, toolArgs: args, advertisingWriteNames: [name],
+  const revision = '2026-11-30T12:00:00.000Z'
+  const scope = { projectId: 'client-a', campaignId: 'spring' }
+  const row = { project_id: scope.projectId, id: scope.campaignId, status: 'DRAFT', updated_at: revision }
+  const input = { toolName: name, advertisingWriteNames: [name],
     mcpTools: { [name]: { inputSummary: name, success: true, output: 'changed' } },
-    rules: [autoReviewRule(name)], reviewer: 'allow' })
-  assert.deepEqual(harness.dispatchedMcp, [])
-  assert.equal(suspendedApproval(harness.result, name), 'approval-1')
-  const [approval] = harness.fake.approvalRequests
-  assert.ok(approval?.requiredApproverUserId)
-  assert.deepEqual(JSON.parse((approval.context as { inputSummary: string }).inputSummary), args)
+    rules: [autoReviewRule(name)], reviewer: 'allow' as const,
+    readAdvertisingReview: async (args: Record<string, unknown>) => reviewedCampaign(args, row)
+      ? { advertisingCampaignRevision: row.updated_at } : null }
+  for (const edit of [{ valueProposition: 'Approved brief' },
+    { estimation_snapshot: { scenarios: { base: 20 }, confidence: { score: 75, level: 'high' } } }]) {
+    row.updated_at = revision
+    const args = { ...scope, ...edit, expectedUpdatedAt: revision }
+    const parked = await runLoop({ ...input, toolArgs: args })
+    assert.deepEqual(parked.approvedMcp, [])
+    assert.equal(suspendedApproval(parked.result, name), 'approval-1')
+    const approval = parked.fake.approvalRequests[0]!
+    assert.ok(approval.requiredApproverUserId)
+    assert.deepEqual(JSON.parse((approval.context as { inputSummary: string }).inputSummary), args)
+    assert.deepEqual((approval.resumeState as { args: unknown }).args, args)
+    const allowed = await runLoop({ ...input, toolArgs: args, advertisingContinuation: { approval, args } })
+    assert.deepEqual(allowed.approvedMcp, [{ args, approved: true }])
+    row.updated_at = '2026-11-30T12:00:00.001Z'
+    const stale = await runLoop({ ...input, toolArgs: args, advertisingContinuation: { approval, args } })
+    assert.deepEqual(stale.approvedMcp, [])
+    assert.equal(stale.fake.approvalRequests[0]?.proofConsumedAt, null)
+    const fresh = await runLoop({ ...input, toolArgs: args })
+    assert.deepEqual(fresh.fake.approvalRequests, [])
+    const missing = await runLoop({ ...input, toolArgs: { ...scope, ...edit } })
+    assert.deepEqual(missing.fake.approvalRequests, [])
+  }
 })
 
 test('specialist assignment approves its frozen client, account and cost before one continuation dispatch', async () => {

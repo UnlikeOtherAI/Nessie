@@ -12,7 +12,7 @@ test('controller discovery, reads and writes bind the actual RPC, client, args a
     privateKeyPem: key.privateKey.export({ type: 'pkcs8', format: 'pem' }).toString() }
   const identity = { subject: 'person', tokenVersion: 1, organizationId: 'org', teamId: 'team' }
   const provenance = { agentId: 'ad-agent', runId: 'run', toolCallId: 'one', requestId: 'human-request' }
-  const args = { projectId: 'chosen', campaignId: 'ad', budget: 20 }
+  const args = { projectId: 'chosen', campaignId: 'ad', budget: 20, expectedUpdatedAt: '2026-11-01T12:00:00.000Z' }
   const claims: Array<Record<string, unknown>> = []
   const token = 'header.' + Buffer.from(JSON.stringify({ jti: 'delegation', tv: 1 })).toString('base64url') + '.sig'
   let exchangeCompleted = false
@@ -44,6 +44,7 @@ test('controller discovery, reads and writes bind the actual RPC, client, args a
       body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) })
   await post('tools/list')
   await assert.rejects(post('tools/call', { name: tool, arguments: { ...args, projectId: 'other' } }))
+  await assert.rejects(post('tools/call', { name: tool, arguments: { ...args, expectedUpdatedAt: '2026-11-02T12:00:00.000Z' } }))
   await post('tools/call', { name: tool, arguments: args })
   await assert.rejects(post('tools/call', { name: tool, arguments: args }))
   await assert.rejects(signed('https://other.example/mcp', { method: 'POST', body: '{}' }))

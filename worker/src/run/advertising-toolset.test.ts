@@ -33,9 +33,10 @@ test('a durable specialist discovers only enabled operations and rechecks the se
   const expected = ['adgoes_platform_accounts_list', 'adgoes_deployment_get', 'adgoes_provider_capabilities', 'adgoes_ad_get', 'adgoes_deployment_set_status', 'adgoes_deploy_paused_ad', 'adgoes_budget_ledger',
     'adgoes_asset_upload_begin', 'adgoes_asset_get', 'adgoes_assets_list', 'adgoes_creative_update',
     'adgoes_platform_account_connect', 'adgoes_team_alerts_list', 'adgoes_team_alert_acknowledge',
-    'adgoes_team_audit_decisions_list', 'adgoes_team_audit_decision_get']
+    'adgoes_team_audit_decisions_list', 'adgoes_team_audit_decision_get', 'adgoes_campaign_update', 'adgoes_campaign_get']
   const methods: string[] = []
   const projectId = randomUUID(), campaignId = randomUUID(), adId = randomUUID()
+  const campaign = { project_id: projectId, id: campaignId, updated_at: '2026-11-30T12:00:00.000Z', status: 'DRAFT' }
   const receipt = { status: 'PAUSED', variant_id: adId, daily_budget: '5.50', maximum_amount: '11', billing_days: 2,
     account_id: 'acct', platform: 'META', currency: 'EUR', time_zone: 'Europe/Prague', updated_at: '2026-11-30T14:00:00Z',
     start_at: '2026-12-01T12:00:00Z', end_at: '2026-12-02T14:00:00Z' }
@@ -71,6 +72,13 @@ test('a durable specialist discovers only enabled operations and rechecks the se
       return new Response(null, { status: 202 })
     }
     if (method === 'tools/call') submitted = params
+    if (method === 'tools/call' && params.name === 'adgoes_campaign_update') {
+      const signed = new Headers(init?.headers).get('X-Nessie-Context')!.split('.')[1]!
+      const bound = JSON.parse(Buffer.from(signed, 'base64url').toString())
+      assert.equal(bound.approved, true)
+      assert.equal(bound.args_sha256, deepCrmArgumentsSha256(params.arguments))
+      return new Response(null, { status: 409 })
+    }
     if (method === 'tools/call' && params.name === 'adgoes_deployment_set_status' && params.arguments.platform === 'amazon') {
       return conflictMode === 'http' ? new Response(null, { status: 409 }) : Response.json({ jsonrpc: '2.0', id,
         result: { isError: true, content: [{ type: 'text', text: 'Review the current provider budget policy, possible overdelivery and reservation' }] } })
@@ -96,6 +104,7 @@ test('a durable specialist discovers only enabled operations and rechecks the se
     const tools = [...expected, 'adgoes_project_get', 'adgoes_unknown'].map(name => ({ name,
       inputSchema: { type: 'object' }, annotations: { readOnlyHint: !['adgoes_deploy_paused_ad', 'adgoes_deployment_set_status'].includes(name) } }))
     const values: Record<string, unknown> = {
+      adgoes_campaign_get: campaign,
       adgoes_ad_get: creative, adgoes_project_get: { id: projectId }, adgoes_platform_accounts_list: [account],
       adgoes_asset_get: asset, adgoes_assets_list: [asset], adgoes_asset_upload_begin: uploadResponse,
       adgoes_platform_account_connect: { authorizationUrl: authorize },
@@ -115,6 +124,17 @@ test('a durable specialist discovers only enabled operations and rechecks the se
       Response.json({ org: { org_id: proof.organizationId, org_role: 'member', teams: [proof.teamId] } })) as never } }
   const set = await advertisingToolset(deps, context, payload, network)
   assert.deepEqual(set.entries.map(row => row.exposedName).sort(), [...expected].sort())
+  const campaignReview = set.entries.find(row => row.exposedName === 'adgoes_campaign_update')!.readAdvertisingReview!
+  const briefEdit = { projectId, campaignId, expectedUpdatedAt: campaign.updated_at, valueProposition: 'New brief' }
+  assert.deepEqual(await campaignReview(briefEdit, 'campaign-review'), { advertisingCampaignRevision: campaign.updated_at })
+  assert.deepEqual(submitted, { name: 'adgoes_campaign_get', arguments: { projectId, campaignId } })
+  assert.equal(await campaignReview({ ...briefEdit, projectId: randomUUID() }, 'wrong-client'), null)
+  campaign.updated_at = '2026-11-30T12:00:00.001Z'
+  assert.equal(await campaignReview(briefEdit, 'stale-brief'), null)
+  const stale = await set.dispatch('adgoes_campaign_update', briefEdit, 'raced-campaign', undefined, true)
+  assert.equal(stale.success, false)
+  assert.match(stale.output, /current campaign revision/)
+  assert.deepEqual(submitted, { name: 'adgoes_campaign_update', arguments: briefEdit })
   const ack = 'adgoes_team_alert_acknowledge'
   const ackArgs = { alertId: teamAlert.id }
   const entry = set.entries.find(row => row.exposedName === ack)!

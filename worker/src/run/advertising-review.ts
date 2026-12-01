@@ -1,4 +1,5 @@
-import { averageDailyPlatform, needsAverageBudgetTerms } from './advertising-budget.js'
+import { advertisingBudgetReviewAgain, averageDailyPlatform, needsAverageBudgetTerms } from './advertising-budget.js'
+import { campaignReviewAgain } from './advertising-campaign.js'
 import { normalizeAdvertisingArguments } from './advertising-arguments.js'
 import { publicAdvertisingCreative } from './advertising-assets.js'
 import { advertisingTimestamp } from './advertising-receipt.js'
@@ -15,6 +16,11 @@ export function advertisingDeliveryDates(args: Fields, scheduleTimeZone: unknown
 }
 
 export const needsAdvertisingCreative = (name: string) => name === 'adgoes_deploy_paused_ad' || name === 'adgoes_ad_review'
+export function advertisingReviewFailure(name: string, args: Fields) {
+  if (name === 'adgoes_campaign_update') return campaignReviewAgain
+  return needsAverageBudgetTerms(name, args) ? advertisingBudgetReviewAgain
+    : 'The client, creative, targeting or asset details could not be verified for this approval. Read their current state and try again.'
+}
 export function bindAdvertisingReservation(args: Fields, review: Fields | null | undefined, continuation: boolean) {
   const amount = review?.advertisingReservation ?? review?.advertisingMaximum
   const mustMatch = continuation || args.expectedReservationAmount !== undefined
@@ -24,7 +30,7 @@ export function bindAdvertisingReservation(args: Fields, review: Fields | null |
 }
 
 export const needsAdvertisingReview = (name: string, args: Fields) => needsAdvertisingCreative(name) ||
-  name === 'adgoes_team_alert_acknowledge' ||
+  name === 'adgoes_team_alert_acknowledge' || name === 'adgoes_campaign_update' ||
   name === 'adgoes_asset_upload_begin' || name === 'adgoes_platform_account_connect' || name === 'adgoes_targeting_approve' ||
   name === 'adgoes_replacement_targeting_approve' || needsAverageBudgetTerms(name, args) || (name === 'adgoes_ad_create' || name === 'adgoes_creative_update') && args.creativeAssetId != null
 const object = (value: unknown): value is Fields => Boolean(value && typeof value === 'object' && !Array.isArray(value))
