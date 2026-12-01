@@ -74,27 +74,29 @@ function amount(value: unknown) {
   if (typeof value !== 'number' && !(typeof value === 'string' && /^\d+(?:\.\d+)?$/u.test(value))) return null
   return Number.isFinite(Number(value)) && Number(value) >= 0 ? new Prisma.Decimal(value) : null
 }
-const sameAmount = (value: unknown, expected: number) =>
-  Number.isFinite(expected) && amount(value)?.eq(new Prisma.Decimal(expected).toDecimalPlaces(6)) === true
+const sameAmount = (value: unknown, expected: number | Prisma.Decimal) =>
+  amount(value)?.eq(new Prisma.Decimal(expected).toDecimalPlaces(6)) === true
 
 function budgetMatches(args: Fields, saved: Fields, creating: boolean, prior?: Fields) {
   if (args.guardrails !== undefined || creating) {
     const limit = amount(args.guardrails ?? 0)
     const budget = amount(args.budget ?? (creating ? 0 : saved.initial_budget))
-    if (!limit || !budget || !sameAmount(saved.hard_limit, Number(limit.isZero() ? budget : limit))) return false
+    if (!limit || !budget) return false
+    const cap = limit.isZero() ? budget : limit
+    if (!sameAmount(saved.hard_limit, creating ? Number(cap) : cap)) return false
   }
   if (args.budget === undefined && !creating) return true
   const budget = amount(args.budget ?? 0)
-  if (!budget || !sameAmount(saved.initial_budget, Number(budget))) return false
+  if (!budget || !sameAmount(saved.initial_budget, creating ? Number(budget) : budget)) return false
   if (creating) return sameAmount(saved.remaining_budget, Number(budget)) &&
     sameAmount(saved.daily_budget, Number(budget) / 30)
   const initial = amount(prior?.initial_budget)
   const remaining = amount(prior?.remaining_budget)
   const daily = amount(prior?.daily_budget)
   if (!initial || !remaining || !daily) return false
-  const spent = Math.max(0, Number(initial) - Number(remaining))
-  return sameAmount(saved.remaining_budget, args.reset_spent ? Number(budget) : Math.max(0, Number(budget) - spent)) &&
-    sameAmount(saved.daily_budget, args.recompute_daily || daily.isZero() ? Number(budget) / 30 : Number(daily))
+  const revisedBalance = args.reset_spent ? budget : Prisma.Decimal.max(0, remaining.plus(budget.minus(initial)))
+  return sameAmount(saved.remaining_budget, revisedBalance) &&
+    sameAmount(saved.daily_budget, args.recompute_daily || daily.isZero() ? budget.div(30) : daily)
 }
 
 function snapshotMatches(input: unknown, row: unknown, campaignId: unknown, prior?: Fields) {
