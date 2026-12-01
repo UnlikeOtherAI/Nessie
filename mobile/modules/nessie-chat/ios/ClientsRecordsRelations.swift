@@ -17,25 +17,14 @@ struct RecordsRelations: View {
   let role: String
   let address: RecordsAddress
   let navigate: (String) -> Void
-  init(api: ChatAPI, scope: RecordsScope, schema: ChatValue, catalog: ChatValue, record: ChatValue,
-    section: String, role: String, address: RecordsAddress, navigate: @escaping (String) -> Void) {
-    self.api = api; self.scope = scope; self.schema = schema; self.catalog = catalog
-    self.record = record; self.section = section; self.role = role; self.address = address; self.navigate = navigate
-    let relationship = address["relationship"]
-    let expected = scope.object + ":" + record.id + ":" + relationship + ":false"
-    let cursor = address["related_scope"] == expected ? address["related_cursor"] : ""
-    _cursor = State(initialValue: cursor)
-    _previous = State(initialValue: cursor.isEmpty ? [] : [""] + address.query.filter { $0.name == "related_trail" }.compactMap(\.value))
-    _limit = State(initialValue: [10,25,50,100].contains(Int(address["related_limit"]) ?? 0) ? Int(address["related_limit"])! : 25)
-  }
-  @State private var selection = ""
   @State private var target: ChatValue = .null
   @State private var picker = false
   @State private var createRole: String?
   @State private var page: ChatValue = .null
-  @State private var cursor = ""
-  @State private var previous: [String] = []
-  @State private var limit = 25
+  private var paging: RecordsPaging {
+    let identity = [scope.object,record.id,chosen?.id ?? "","false"].joined(separator: ":")
+    return RecordsPaging(address: address, prefix: "related_", scope: identity)
+  }
   @State private var result: ChatValue = .null
   @State private var busy = false
   @State private var error = ""
@@ -63,7 +52,7 @@ struct RecordsRelations: View {
     }
   }
   private var chosen: RecordsRelation? {
-    choices.first { $0.id == (selection.isEmpty ? address["relationship"] : selection) } ?? choices.first
+    choices.first { $0.id == address["relationship"] } ?? choices.first
   }
   private var field: ChatValue {
     schema["fields"].items.first { $0["relationId"].text == chosen?.relation.id ||
@@ -84,7 +73,7 @@ struct RecordsRelations: View {
   }
   private var pagePath: String {
     recordsURL(base, ["relationId":chosen?.relation.id ?? "", "relationDirection":chosen?.direction ?? "from",
-      "history":"false", "cursor":cursor, "limit":String(limit)])
+      "history":"false", "cursor":paging.cursor, "limit":String(paging.limit)])
   }
   private var creations: [String] {
     let all: [String]
@@ -109,7 +98,7 @@ struct RecordsRelations: View {
         RecordsOutcome(result: result, confirm: { await change("continue", reference: .null) }, cancel: { result = .null })
       }
       if let chosen {
-        Picker(recordsText("profiles.relationship"), selection: Binding(get: { chosen.id }, set: { selection = $0 })) {
+        Picker(recordsText("profiles.relationship"), selection: Binding(get: { chosen.id }, set: { navigate(paging.filtering(["relationship":$0])) })) {
           ForEach(choices) { c in
             Text(c.relation.label + " · " + recordsText(c.direction == "from" ? "profiles.outgoing" : "profiles.incoming")).tag(c.id)
           }
@@ -127,7 +116,7 @@ struct RecordsRelations: View {
             }
           }.buttonStyle(.borderless)
         }
-        RecordsPager(cursor: $cursor, previous: $previous, limit: $limit, next: page["nextCursor"].text)
+        RecordsPager(paging: paging, next: page["nextCursor"].text, navigate: navigate)
         if editable && result == .null {
           Button(target.label.isEmpty ? recordsText("profiles.chooseRecord") : target.label) { picker = true }
           if target != .null {
@@ -165,7 +154,7 @@ struct RecordsRelations: View {
           }
       }
     }
-    .onChange(of: [selection,String(limit)]) { _, _ in target = .null; cursor = ""; previous = [] }
+    .onChange(of: chosen?.id) { _, _ in target = .null; picker = false }
     .task(id: pagePath) { await load() }
   }
   @MainActor private func load() async {

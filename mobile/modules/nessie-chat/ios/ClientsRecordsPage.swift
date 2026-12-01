@@ -45,18 +45,20 @@ struct RecordsScope {
   }
 }
 
-struct RecordsAddress {
-  let parts: [String]
-  let query: [URLQueryItem]
-  init(_ route: String) {
-    let url = URLComponents(string: route)
-    parts = (url?.percentEncodedPath ?? "").split(separator: "/").map {
-      String($0).removingPercentEncoding ?? ""
-    }
-    query = url?.queryItems ?? []
+struct RecordsNavigation {
+  let address: RecordsAddress
+  let navigate: (String) -> Void
+}
+
+private struct RecordsNavigationKey: EnvironmentKey {
+  static let defaultValue: RecordsNavigation? = nil
+}
+
+extension EnvironmentValues {
+  var recordsNavigation: RecordsNavigation? {
+    get { self[RecordsNavigationKey.self] }
+    set { self[RecordsNavigationKey.self] = newValue }
   }
-  subscript(_ n: Int) -> String { parts.indices.contains(n) ? parts[n] : "" }
-  subscript(_ key: String) -> String { query.first { $0.name == key }?.value ?? "" }
 }
 
 struct ClientsRecordsPage: View {
@@ -64,8 +66,10 @@ struct ClientsRecordsPage: View {
   let route: String
   let navigate: (String) -> Void
   var body: some View {
-    RecordsScreen(api: api, address: RecordsAddress(route), navigate: navigate)
-      .id(api.generation + "|" + api.teamID + "|" + route)
+    let address = RecordsAddress(route)
+    RecordsScreen(api: api, address: address, navigate: navigate)
+      .environment(\.recordsNavigation, RecordsNavigation(address: address, navigate: navigate))
+      .id(api.generation + "|" + api.teamID + "|" + address.path)
   }
 }
 
@@ -123,7 +127,7 @@ private struct RecordsScreen: View {
           address: address, navigate: navigate).navigationTitle(title)
       }
     }
-    .task { await load() }
+    .task(id: fixed ? address[3] : address["team"]) { await load() }
   }
 
   @MainActor private func load() async {
@@ -177,35 +181,20 @@ struct RecordsDirectory: View {
   let location: Bool
   let address: RecordsAddress
   let navigate: (String) -> Void
-  @State private var search: String
-  @State private var state: String
-  @State private var cursor: String
-  @State private var previous: [String]
-  @State private var limit: Int
+  private var search: String { address["q"] }
+  private var state: String { address["state"] == "deleted" ? "deleted" : "active" }
+  private var paging: RecordsPaging {
+    RecordsPaging(address: address, prefix: "", scope: scope.team,
+      legacyTeamLink: !address["team"].isEmpty || !address[3].isEmpty)
+  }
   @State private var page: ChatValue = .null
   @State private var error = ""
   @State private var creating = false
   @State private var schemas: [String: ChatValue] = [:]
 
-  init(api: ChatAPI, scope: RecordsScope, catalog: ChatValue, location: Bool,
-    address: RecordsAddress, navigate: @escaping (String) -> Void) {
-    self.api = api
-    self.scope = scope
-    self.catalog = catalog
-    self.location = location
-    self.address = address
-    self.navigate = navigate
-    _search = State(initialValue: address["q"])
-    _state = State(initialValue: address["state"] == "deleted" ? "deleted" : "active")
-    let scopeMatches = address["scope"] == scope.team || (!address["team"].isEmpty && address["scope"].isEmpty)
-    let cursor = scopeMatches ? address["cursor"] : ""
-    _cursor = State(initialValue: cursor)
-    _previous = State(initialValue: cursor.isEmpty ? [] : [""] + address.query.filter { $0.name == "trail" }.compactMap(\.value))
-    _limit = State(initialValue: [10,25,50,100].contains(Int(address["limit"]) ?? 0) ? Int(address["limit"])! : 25)
-  }
   private var path: String {
     recordsURL("/api/comms/crm-records/" + scope.kind, ["teamId":scope.team, "objectId":scope.object,
-      "role":location ? "location" : "", "query":search, "recordState":state, "limit":String(limit), "cursor":cursor])
+      "role":location ? "location" : "", "query":search, "recordState":state, "limit":String(paging.limit), "cursor":paging.cursor])
   }
   private var createScope: RecordsScope {
     location ? scope.forObject(catalog["mapping"]["objects"]["location"].text) : scope
@@ -215,8 +204,8 @@ struct RecordsDirectory: View {
   }
   var body: some View {
     List {
-      TextField(recordsText("profiles.searchRecords"), text: $search).textFieldStyle(.roundedBorder)
-      Picker(recordsText("recordLifecycle.show"), selection: $state) {
+      TextField(recordsText("profiles.searchRecords"), text: Binding(get: { search }, set: { navigate(paging.filtering(["q":$0])) })).textFieldStyle(.roundedBorder)
+      Picker(recordsText("recordLifecycle.show"), selection: Binding(get: { state }, set: { navigate(paging.filtering(["state":$0])) })) {
         Text(recordsText("recordLifecycle.active")).tag("active")
         Text(recordsText("recordLifecycle.deleted")).tag("deleted")
       }.pickerStyle(.segmented)
@@ -246,10 +235,9 @@ struct RecordsDirectory: View {
             }
           }
         }
-        RecordsPager(cursor: $cursor, previous: $previous, limit: $limit, next: page["nextCursor"].text)
+        RecordsPager(paging: paging, next: page["nextCursor"].text, navigate: navigate)
       }
     }
-    .onChange(of: [search,state,String(limit)]) { _, _ in cursor = ""; previous = [] }
     .task(id: path) { await load() }
     .sheet(isPresented: $creating, onDismiss: { Task { await load() } }) {
       RecordsForm(api: api, scope: createScope, catalog: catalog, record: .null, suppliedSchema: .null,
@@ -299,19 +287,18 @@ struct RecordsDirectory: View {
 }
 
 struct RecordsPager: View {
-  @Binding var cursor: String
-  @Binding var previous: [String]
-  @Binding var limit: Int
+  let paging: RecordsPaging
   let next: String
+  let navigate: (String) -> Void
   var body: some View {
     HStack {
-      Button { cursor = previous.popLast() ?? "" } label: {
+      Button { navigate(paging.backward()) } label: {
         Image(systemName: "chevron.left")
-      }.disabled(previous.isEmpty).accessibilityLabel(recordsText("previous"))
-      Picker(recordsText("pageSize"), selection: $limit) {
+      }.disabled(paging.page == 0).accessibilityLabel(recordsText("previous"))
+      Picker(recordsText("pageSize"), selection: Binding(get: { paging.limit }, set: { navigate(paging.resizing($0)) })) {
         ForEach([10,25,50,100], id: \.self) { Text(String($0)).tag($0) }
       }.pickerStyle(.menu)
-      Button { previous.append(cursor); cursor = next } label: {
+      Button { navigate(paging.forward(next)) } label: {
         Image(systemName: "chevron.right")
       }.disabled(next.isEmpty).accessibilityLabel(recordsText("next"))
     }.buttonStyle(.borderless)

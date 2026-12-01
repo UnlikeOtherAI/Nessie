@@ -107,35 +107,31 @@ struct RecordsTasks: View {
   let recordID: String
   let address: RecordsAddress
   let navigate: (String) -> Void
-  @State private var assignee: String
-  @State private var state: String
+  private var assignee: String { address["assignee"].isEmpty ? "all" : address["assignee"] }
+  private var state: String { ["history","overdue"].contains(address["state"]) ? address["state"] : "open" }
   @State private var people: [ChatValue] = []
   @State private var page: ChatValue = .null
   @State private var error = ""
-  @State private var cursor: String
-  @State private var previous: [String]
-  @State private var limit = 25
-  init(api: ChatAPI, scope: RecordsScope, recordID: String, address: RecordsAddress, navigate: @escaping (String) -> Void) {
-    self.api = api; self.scope = scope; self.recordID = recordID; self.address = address; self.navigate = navigate
-    _assignee = State(initialValue: address["assignee"].isEmpty ? "all" : address["assignee"])
-    _state = State(initialValue: ["history","overdue"].contains(address["state"]) ? address["state"] : "open")
-    _cursor = State(initialValue: address["cursor"])
-    _previous = State(initialValue: address["cursor"].isEmpty ? [] : [""] + address.query.filter { $0.name == "trail" }.compactMap(\.value))
+  private var paging: RecordsPaging {
+    let identity = [api.userID,api.drafts.scope.organization,api.teamID].joined(separator: ":")
+    let parameters = [("assignee",assignee),("state",state),("provider",scope.provider),("objectId",scope.object),("recordId",recordID)]
+    let query = parameters.map { $0.0 + "=" + RecordsAddress.formEncoded($0.1) }.joined(separator: "&")
+    return RecordsPaging(address: address, prefix: "", scope: identity + ":" + query)
   }
   private var reference: [String: String] {
     ["provider":scope.provider, "objectId":scope.object, "recordId":recordID]
   }
   private var path: String {
-    recordsURL("/api/comms/tasks", reference.merging(["assignee":assignee,"state":state,"cursor":cursor,"limit":String(limit)]) { _,v in v })
+    recordsURL("/api/comms/tasks", reference.merging(["assignee":assignee,"state":state,"cursor":paging.cursor,"limit":String(paging.limit)]) { _,v in v })
   }
   var body: some View {
     Section {
-      Picker(recordsText("tasks.assignee"), selection: $assignee) {
+      Picker(recordsText("tasks.assignee"), selection: Binding(get: { assignee }, set: { navigate(paging.filtering(["assignee":$0])) })) {
         Text(recordsText("tasks.everyone")).tag("all")
         Text(recordsText("tasks.mine")).tag("me")
         ForEach(people,id: \.id) { Text($0.label).tag($0.id) }
       }
-      Picker(recordsText("tasks.show"), selection: $state) {
+      Picker(recordsText("tasks.show"), selection: Binding(get: { state }, set: { navigate(paging.filtering(["state":$0])) })) {
         ForEach(["open","overdue","history"],id: \.self) { Text(recordsText("tasks." + $0)).tag($0) }
       }
       Button(recordsText("tasks.add")) {
@@ -153,9 +149,8 @@ struct RecordsTasks: View {
           }
         }
       }
-      RecordsPager(cursor: $cursor, previous: $previous, limit: $limit, next: page["meta"]["nextCursor"].text)
+      RecordsPager(paging: paging, next: page["meta"]["nextCursor"].text, navigate: navigate)
     }
-    .onChange(of: [state,assignee,String(limit)]) { _, _ in cursor = ""; previous = [] }
     .task(id: path) { await load() }
     .task { do { people = try await api.get("/api/comms/tasks/people").items }
       catch { if !Task.isCancelled { self.error = recordsError(error) } } }

@@ -6,7 +6,7 @@ struct RecordsPerson: View {
   let record: ChatValue
   let schema: ChatValue
   let overview: Bool
-  let newNote: Bool
+  let address: RecordsAddress
   let select: (String) -> Void
   let navigate: (String) -> Void
   @State private var timeline: [ChatValue] = []
@@ -42,7 +42,12 @@ struct RecordsPerson: View {
         }
         Button(recordsText("personJournal.allFollowUps")) { select("tasks") }
       }
-      Button(recordsText("personJournal.addNote")) { entry = "note" }
+      Button(recordsText("personJournal.addNote")) {
+        if overview {
+          let timeline = RecordsAddress(address.section("timeline", default: "overview"))
+          navigate(timeline.updating(["entry":"note"]))
+        } else { entry = "note" }
+      }
       if !overview { Button(recordsText("personJournal.logInteraction")) { entry = "call" } }
       if loading { ProgressView() }
       else if timeline.isEmpty && error.isEmpty { Text(recordsText("personJournal.empty")) }
@@ -69,7 +74,12 @@ struct RecordsPerson: View {
       }
     }
     .disabled(loading)
-    .task { if newNote { entry = "note" }; await load() }
+    .task { await load() }
+    .onChange(of: address["entry"], initial: true) { _, intent in
+      guard !overview, intent == "note" else { return }
+      entry = "note"
+      navigate(address.updating([:], removing: ["entry"]))
+    }
     .sheet(isPresented: Binding(get: { !entry.isEmpty }, set: { if !$0 { entry = "" } })) {
       RecordsJournalForm(api: api, schema: schema, path: base, kind: entry) {
         entry = ""
