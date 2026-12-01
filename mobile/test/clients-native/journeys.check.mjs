@@ -1,6 +1,36 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
+export async function checkFirstEmail({ read, request, control, state }) {
+  const send = body => request('/api/comms/email/conversations', 'POST', body)
+  const { marker } = await state()
+  assert.equal((await send({})).status, 403)
+  await control('arm-first-email-' + marker)
+  const endpoint = (await read('/api/comms/endpoints')).endpoints.find(row => row.id === marker)
+  assert.equal(endpoint.address, 'proof-' + marker + '@example.invalid')
+  const message = { endpointId: endpoint.id, to: 'proof@recipient.invalid', subject: 'Studio proof',
+    body: 'Fixture first email ' + marker, attachmentIds: [], idempotencyKey: randomUUID() }
+  assert.equal((await send({ ...message, body: 'Without fixture marker' })).status, 409)
+  const lost = await send(message)
+  assert.equal(lost.status, 503)
+  const lostBody = await lost.json()
+  assert.equal(lostBody.error.code, 'DELIVERY_UNKNOWN')
+  assert.equal(lostBody.data, undefined)
+  assert.equal((await send(message)).status, 404)
+  await control('restore-first-email-' + marker)
+  for (const changed of [{ idempotencyKey: randomUUID() }, { subject: 'Another proof' }]) {
+    assert.equal((await send({ ...message, ...changed })).status, 409)
+  }
+  const recovered = await send(message)
+  assert.equal(recovered.status, 200)
+  const { data } = await recovered.json()
+  assert.equal(data.deliveryState, 'sent')
+  assert.ok(data.messageId && data.conversationId)
+  assert.deepEqual((await state()).firstEmail, {
+    attempts: 3, refused: 1, mismatches: 3, originalKey: message.idempotencyKey,
+  })
+}
+
 export async function checkMailbox({ read, request, state }) {
   const folders = await read('/api/accounts/mailbox%3Amailbox-1/mail-automation')
   const folder = folders.folders.find(row => row.name === 'Studio reviews').id

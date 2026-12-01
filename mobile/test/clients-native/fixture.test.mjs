@@ -5,7 +5,7 @@ import { createServer } from 'node:http'
 import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
-import { checkDirectory, checkMailbox, checkOutbox } from './journeys.check.mjs'
+import { checkDirectory, checkFirstEmail, checkMailbox, checkOutbox } from './journeys.check.mjs'
 
 test('signed-in Clients fixture serves the real shell and API on one loopback origin', { timeout: 30000 }, async t => {
   const assets = createServer((request, response) => {
@@ -36,9 +36,11 @@ test('signed-in Clients fixture serves the real shell and API on one loopback or
     assert.equal(result.status, 200, path)
     return (await result.json()).data
   }
-  const control = async action => (await fetch(origin + '/__clients-fixture', {
-    method: 'POST', headers: { 'x-clients-fixture': action },
-  })).json()
+  const control = async action => {
+    const response = await fetch(origin + '/__clients-fixture', { method: 'POST', headers: { 'x-clients-fixture': action } })
+    assert.equal(response.status, 200, action)
+    return response.json()
+  }
   assert.equal((await fetch(origin + '/api/auth/me')).status, 401)
   const me = await read('/api/auth/me')
   assert.equal(me.memberships[0].projects[0].teams[0].teamId, me.context.teamId)
@@ -76,4 +78,5 @@ test('signed-in Clients fixture serves the real shell and API on one loopback or
   await t.test('folder-scoped read receipt, reply address and attachment bytes', () => checkMailbox(http))
   await t.test('CRM search cursor and related contact stay scoped to the chosen location', () => checkDirectory(http, me.context.teamId))
   await t.test('stale Outbox edit requires reapplying against the new revision', () => checkOutbox(http))
+  await t.test('first email status recovers only the original payload and key after sender revocation', () => checkFirstEmail(http))
 })
