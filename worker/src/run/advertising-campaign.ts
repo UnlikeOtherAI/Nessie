@@ -5,6 +5,16 @@ import { advertisingTimestamp } from './advertising-receipt.js'
 type Fields = Record<string, unknown>
 const object = (v: unknown): v is Fields => Boolean(v && typeof v === 'object' && !Array.isArray(v))
 const trim = (v: unknown) => typeof v === 'string' ? v.trim() : undefined
+export const campaignReviewAgain = 'Read the current campaign revision and ask the original requester to review a new approval.'
+export function reviewedCampaign(args: Fields, row: unknown) {
+  const expected = advertisingTimestamp(args.expectedUpdatedAt)
+  if (!object(row) || !Number.isFinite(expected) || advertisingTimestamp(row.updated_at) !== expected ||
+      !trim(args.campaignId) || !trim(args.projectId) ||
+      row.id !== args.campaignId || row.project_id !== args.projectId ||
+      (row.status !== 'DRAFT' && row.status !== 'REVIEW')) return null
+  return row
+}
+
 const regionNames = new Intl.DisplayNames('en-GB', { type: 'region', fallback: 'none' })
 // AdGoes accepts its product country labels and aliases alongside CLDR names and ISO codes.
 const marketLabels: Record<string, string[]> = {

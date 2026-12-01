@@ -228,12 +228,15 @@ test('targeting approvals show exact criteria and reject another campaign or a s
 })
 
 const campaignScope = { projectId: 'client', campaignId: 'campaign' }
+const approvedCampaignRevision = '2026-03-25T09:59:59.999Z'
 const campaignRow = { id: campaignScope.campaignId, project_id: campaignScope.projectId,
-  updated_at: receipt.updated_at }
+  updated_at: receipt.updated_at, status: 'DRAFT' }
 type CampaignFields = Record<string, unknown>
 function confirmCampaign(proposed: CampaignFields, acknowledged: CampaignFields, observed = acknowledged,
   prior?: CampaignFields, name = 'adgoes_campaign_update') {
-  return confirmedAdvertisingEdit(name, { ...campaignScope, ...proposed }, acknowledged, async (tool, input) => {
+  const args = { ...campaignScope, ...(name === 'adgoes_campaign_update' && { expectedUpdatedAt: approvedCampaignRevision }),
+    ...proposed }
+  return confirmedAdvertisingEdit(name, args, acknowledged, async (tool, input) => {
     assert.equal(tool, 'adgoes_campaign_get')
     assert.deepEqual(input, campaignScope)
     return observed
@@ -245,6 +248,7 @@ test('receipt and scoped readback of the unchanged campaign cannot confirm the a
   const old = { ...campaignRow, value_proposition: 'Original brief' }
   const changed = { ...old, value_proposition: 'Approved disposable draft brief' }
   assert.equal(await confirmCampaign(approved, old), false)
+  assert.equal(await confirmCampaign({ ...approved, expectedUpdatedAt: receipt.updated_at }, changed), false)
   assert.equal(await confirmCampaign(approved, changed, old), false)
   assert.equal(await confirmCampaign(approved, changed, { ...changed, updated_at: '2027-01-01T01:00:00Z' }), false)
   assert.equal(await confirmCampaign(approved, changed, { ...changed, project_id: 'other' }), false)
@@ -276,7 +280,7 @@ test('canonical campaign names, destination, markets, targeting and platform all
 })
 
 test('campaign budget checks preserve prior spent and daily values or apply the approved reset', async () => {
-  const prior = { ...campaignRow, initial_budget: '90', remaining_budget: '75', daily_budget: '3' }
+  const prior = { ...campaignRow, updated_at: approvedCampaignRevision, initial_budget: '90', remaining_budget: '75', daily_budget: '3' }
   const saved = { ...campaignRow, initial_budget: '100', remaining_budget: '85', daily_budget: '3',
     hard_limit: '100', budget_currency: 'EUR' }
   const budget = { budget: '100.00', guardrails: 0, budget_currency: 'EUR' }
@@ -303,9 +307,12 @@ test('an approved estimate requires a new snapshot with matching canonical conte
   const snapshot = { id: 'estimate-2', campaign_id: 'campaign', created_at: receipt.updated_at, scenarios: estimate.scenarios,
     confidence_score: 95, confidence_level: 'HIGH', source_mix: {}, country_scores: estimate.country_breakdown,
     unit_economics: {}, assumptions: { trial: true, basis: 'Local fixture', ramp_up_warning: null }, is_launch_baseline: true }
-  const previous = { ...campaignRow, latest_estimation_snapshot: { ...snapshot, id: 'estimate-1' } }
+  const previous = { ...campaignRow, updated_at: approvedCampaignRevision, latest_estimation_snapshot: { ...snapshot, id: 'estimate-1' } }
   const saved = { ...campaignRow, latest_estimation_snapshot: snapshot }
   assert.equal(await confirmCampaign(input, saved, saved, previous), true)
+  assert.equal(await confirmCampaign(input, saved, saved, { ...previous, updated_at: saved.updated_at }), false)
+  const staleRevision = { ...saved, updated_at: approvedCampaignRevision }
+  assert.equal(await confirmCampaign(input, staleRevision, staleRevision, previous), false)
   assert.equal(await confirmCampaign(input, previous, previous, previous), false)
   assert.equal(await confirmCampaign(input, saved, previous, previous), false)
   assert.equal(await confirmCampaign(input, campaignRow, saved, previous), false)
@@ -326,7 +333,7 @@ test('readback checks object identity, affected fields and terminal state', asyn
     settings, async () => settings), false)
   const savedCampaign = { id: args.campaignId, project_id: args.projectId, initial_budget: 300,
     hard_limit: 500, updated_at: receipt.updated_at }
-  assert.equal(await confirmedAdvertisingEdit('adgoes_campaign_update', { ...args, guardrails: 400 },
+  assert.equal(await confirmedAdvertisingEdit('adgoes_campaign_update', { ...args, expectedUpdatedAt: approvedCampaignRevision, guardrails: 400 },
     savedCampaign, async () => savedCampaign), false)
   const row = { sourceAdId: 'source', targetingStatus: 'DRAFT', targeting: { market: 'CZ' },
     targetingUpdatedAt: receipt.updated_at }

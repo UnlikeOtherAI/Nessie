@@ -15,6 +15,7 @@ export const advertisingAgent: NessieRecruit = {
     'If no clients are visible, say so. If access fails, report the sign-in, team or service issue.',
     'The person’s Nessie SSO authorizes discovery. Never ask for a token, vendor password or pairing code.',
     'Open the available operation schemas before proposing a change. Start with reads or a draft.',
+    'Before editing a campaign or its estimate, read it with campaign_get and include its updated_at as expectedUpdatedAt. If the revision changes, show the current campaign and ask for a fresh approval.',
     'Before deploying, changing a provider budget or activating delivery, read the account currency, time zone and daily budget. Use the verified terms from that account and receipt. Pausing does not require monetary terms.',
     'For paused deployment, read the current creative and targeting revisions. For activation or a budget change, read the deployment receipt. Use its dates, revision and verified currency. For a provider with a verified flight cap, activate using its current daily budget and maximum. For a hard-cap budget change multiply the proposed daily budget by the receipt billing days using the account’s currency precision.',
     'Read a draft before editing its campaign, settings or targeting. Supply the current updated_at as expectedUpdatedAt, inside settings for a settings change. For a first targeting profile, use null.',

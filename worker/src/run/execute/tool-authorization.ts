@@ -1,4 +1,4 @@
-import { bindAdvertisingReservation, needsAdvertisingReview } from '../advertising-review.js'
+import { advertisingReviewFailure, bindAdvertisingReservation, needsAdvertisingReview } from '../advertising-review.js'
 import { advertisingBudgetReviewAgain, needsAverageBudgetTerms } from '../advertising-budget.js'
 import { requiresAdvertisingReceipt } from '../advertising-receipt.js'
 import { normalizeAdvertisingArguments } from '../advertising-arguments.js'
@@ -364,7 +364,7 @@ export const authorizeToolExecution = async (
       if (!review || !fingerprint || verifiedApprovalId && (!stored || typeof stored !== 'object' ||
           Array.isArray(stored) || stored.advertisingReviewDigest !== fingerprint)) {
         return { decision: 'deny', result: toolDeniedResult(toolName, args, {
-          message: needsAverageBudgetTerms(toolName, args) ? advertisingBudgetReviewAgain : 'The client, creative, targeting or asset details could not be verified for this approval. Read their current state and try again.',
+          message: advertisingReviewFailure(toolName, args),
           reason: 'tool_arguments_invalid',
         }) }
       }

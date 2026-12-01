@@ -18,6 +18,8 @@ Each signed request names the MCP method. Tool invocations additionally bind the
 
 ## Acceptance
 
+For a campaign brief or estimate, read the selected campaign and propose its exact `updated_at` as `expectedUpdatedAt`. Compare it with the expanded approval arguments. If another editor changes the campaign before the requester approves, Nessie must ask for a new review. A confirmed edit has a later revision and the approved field values on an independent read. An estimate also has a new snapshot ID.
+
 In the Advertising Agent conversation, ask for team alerts or audit decisions without selecting a client. Open a decision by its ID, or ask to acknowledge a specific alert. Review the alert and its campaign in the approval card. The agent checks that the selected alert is resolved in the same team after approval. Client alert and audit questions still use the selected project.
 
 For a paused deployment, compare the reservation in the approval with the daily budget multiplied by the number of account-local delivery days. A flight covering the entire 25-hour day when clocks fall back has one billing day. The approved request and the signed controller call carry the same `expectedReservationAmount`. A changed account, budget or amount requires a new approval.
