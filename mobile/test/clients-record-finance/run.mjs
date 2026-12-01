@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -20,10 +20,8 @@ assert.match(page, /onDisappear \{ visible = false; handoff = nil; reset\(\) \}/
 if (!process.argv.includes('--source-only')) {
   const dir = mkdtempSync(join(tmpdir(), 'client-finance-race-'))
   try {
-    const wire = join(dir, 'ChatWire.swift')
+    const wire = fileURLToPath(new URL('ChatWire.swift', ios))
     const executable = join(dir, process.platform === 'win32' ? 'regression.exe' : 'regression')
-    writeFileSync(wire, '#if canImport(FoundationNetworking)\nimport FoundationNetworking\n#endif\n'
-      + readFileSync(new URL('ChatWire.swift', ios), 'utf8'))
     execFileSync('swiftc', ['-parse-as-library', '-swift-version', '5', wire,
       ...['Access', 'Summary', 'Schedule'].map(name => fileURLToPath(new URL('ClientsRecordFinance' + name + '.swift', ios))),
       fileURLToPath(new URL('main.swift', import.meta.url)),
