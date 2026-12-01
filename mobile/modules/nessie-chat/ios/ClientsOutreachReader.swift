@@ -1,0 +1,263 @@
+import SwiftUI
+
+struct ReachReader: View {
+  let api: ChatAPI
+  let id: String
+  let parameters: [String: String]
+  let navigate: (String) -> Void
+  @State private var item = ChatValue.null
+  @State private var draft: [String: ChatValue] = [:]
+  @State private var conflict: [String: ChatValue]?
+  @State private var senders: [ChatValue] = []
+  @State private var media = ChatValue.null
+  @State private var checkedWords: String?
+  @State private var mediaError = ""
+  @State private var mediaAttempt = 0
+  @State private var others = 0
+  @State private var note = ""
+  @State private var every = false
+  @State private var date = Date().addingTimeInterval(3600)
+  @State private var panel = ""
+  @State private var error = ""
+  @State private var busy = false
+  @State private var session = UUID()
+  var path: String { "/api/comms/outbox/items/" + id }
+  var status: String { item["status"].text }
+  var email: Bool { item["channel"].text == "email" }
+  var editable: Bool { status == "to_review" && item["canChange"].yes && conflict == nil }
+  var dirty: Bool { draft != item["message"].reachObject }
+  var from: String { draft["senderEndpointId"]?.text ?? item["endpointId"].text }
+  var senderAllowed: Bool {
+    email && item["agent"] != .null ? senders.contains { $0.id == from } : item["canSend"].yes
+  }
+  var validForSend: Bool {
+    guard item["staleFollowupConversationId"] == .null && !(draft["body"]?.text ?? "").isEmpty else { return false }
+    return !email || (!(draft["subject"]?.text ?? "").isEmpty && checkedWords == draft["body"]?.text
+      && media != .null && media["refusals"].items.isEmpty)
+  }
+  func field(_ key: String, _ fallback: String = "") -> Binding<String> {
+    Binding(get: { draft[key]?.text ?? fallback }, set: { draft[key] = .string($0) })
+  }
+  var body: some View {
+    List {
+      if !error.isEmpty { ReachFailure(message: error) { Task { await reload() } } }
+      if item != .null {
+        notices
+        Section(reachText("b.message.label")) { editor }
+        if conflict != nil {
+          Section(reachText("b.history.local")) {
+            Text(reachText("b.history.compare"))
+            ForEach(["to", "cc", "subject", "body"], id: \.self) { key in
+              if let value = conflict?[key], !value.text.isEmpty { Text(value.text) }
+            }
+            if status == "to_review" && item["canChange"].yes {
+              Button(reachText("b.history.reapply")) { draft = conflict ?? draft; conflict = nil; error = "" }
+            }
+            Button(reachText("b.history.discard")) { conflict = nil; error = "" }
+          }
+        }
+        actions
+        if item["contentVersion"].count > 1 || ["scheduled", "sending", "sent"].contains(status) {
+          ReachVersions(api: api, path: path).id(item["revision"].count)
+        }
+        if !item["reason"].text.isEmpty || !item["evidence"].items.isEmpty {
+          DisclosureGroup(reachText("b.brief.title")) {
+            Text(item["reason"].text)
+            ForEach(item["findings"].items, id: \.self) { Text($0["text"].text) }
+            ForEach(item["evidence"].items, id: \.id) { evidence in
+              let href = evidence["href"].text
+              if href.hasPrefix("/") && !href.hasPrefix("//") { Button(evidence.label) { navigate(href) } }
+              else if let url = URL(string: href), url.scheme == "https" { Link(evidence.label, destination: url) }
+              if !evidence["detail"].text.isEmpty { Text(evidence["detail"].text).font(.caption) }
+            }
+          }
+        }
+      } else if error.isEmpty { ProgressView() }
+    }.disabled(busy).navigationTitle(item["recipient"].label.isEmpty ? reachText("b.reader.title") : item["recipient"].label)
+    .task {
+      await reload()
+      while !Task.isCancelled {
+        do { try await Task.sleep(nanoseconds: status == "sending" ? 4_000_000_000 : 30_000_000_000) } catch { return }
+        if !busy && panel.isEmpty && !dirty && conflict == nil { await reload() }
+      }
+    }
+    .task(id: [draft["body"]?.text ?? "", "\(email)", "\(mediaAttempt)", status]) { await checkMedia() }
+  }
+
+  @ViewBuilder private var notices: some View {
+    Text(status == "sending" ? reachText("b.notice.sending") : reachText("b.views." + status))
+    if !item["canChange"].yes { Text(reachText("b.notice.readOnly")) }
+    if let date = reachDate(item["scheduled"]["at"].text), status == "scheduled" {
+      Text(reachText("b.notice.scheduledReadOnly", ["when": date.formatted(), "by": item["scheduled"]["by"].text]))
+    }
+    if let date = reachDate(item["suggestedSendAt"].text), date > Date(), editable {
+      Text(reachText("b.notice.suggested", ["when": date.formatted(), "agent": item["agent"].label]))
+    }
+    if !item["sentBack"]["note"].text.isEmpty { Text(item["sentBack"]["note"].text) }
+    if status == "to_review" && item["failure"] != .null { Text(reachText("b.failure." + item["failure"]["code"].text)) }
+    if item["staleFollowupConversationId"] != .null { Text(reachText("b.followup.stale")) }
+    let target = item["staleFollowupConversationId"] != .null ? item["staleFollowupConversationId"] : item["sent"]["conversationId"]
+    if !target.text.isEmpty { Button(reachText("b.notice.openConversation")) { navigate("/comms/conversations/" + target.text) } }
+    if status == "sent" && email {
+      Text(reachText("b.tracking." + (item["deliveryReport"].text.isEmpty ? "sent" : item["deliveryReport"].text)))
+      if let opened = reachDate(item["firstOpenedAt"].text) { Text(reachText("b.tracking.loaded", ["time": opened.formatted()])) }
+      else { Text(reachText(item["pixelIssued"].yes ? "b.tracking.pending" : "b.tracking.off")) }
+    }
+  }
+
+  @ViewBuilder private var editor: some View {
+    let addressable = editable && email && item["requestId"] != .null
+    if addressable {
+      Picker(reachText("b.brief.from"), selection: field("senderEndpointId", from)) {
+        if !senders.contains(where: { $0.id == from }) { Text(item["from"].text).tag(from) }
+        ForEach(senders, id: \.id) { Text($0["address"].text).tag($0.id) }
+      }
+      TextField(reachText("b.brief.to"), text: field("to", item["recipient"]["address"].text)).keyboardType(.emailAddress)
+        .textInputAutocapitalization(.never)
+      TextField(reachText("b.brief.cc"), text: field("cc")).keyboardType(.emailAddress).textInputAutocapitalization(.never)
+    } else {
+      LabeledContent(reachText("b.brief.from"), value: senders.first { $0.id == from }?["address"].text ?? item["from"].text)
+      LabeledContent(reachText("b.brief.to"), value: draft["to"]?.text ?? item["recipient"]["address"].text)
+      if let cc = draft["cc"]?.text, !cc.isEmpty { LabeledContent(reachText("b.brief.cc"), value: cc) }
+    }
+    if editable {
+      if email { TextField(reachText("b.message.subject"), text: field("subject")) }
+      TextField(reachText("b.message.body"), text: field("body"), axis: .vertical).lineLimit(4...20)
+      if email {
+        ReachMedia(api: api, words: field("body"))
+        Toggle(reachText("b.tracking.label"), isOn: Binding(get: {
+          item["trackingAllowed"] != .flag(false) && draft["trackOpens"] != .flag(false)
+        }, set: { draft["trackOpens"] = .flag($0) })).disabled(item["trackingAllowed"] == .flag(false))
+        if item["trackingDisabledBy"].text == "team" {
+          Button(reachText("b.tracking.teamOff")) { navigate("/comms/email-tracking") }
+        } else if item["trackingDisabledBy"].text == "server" { Text(reachText("b.tracking.serverOff")) }
+      }
+      if item["agentMessage"] != .null && draft != item["agentMessage"].reachObject {
+        Button(reachText("b.message.restore")) { draft = item["agentMessage"].reachObject }
+      }
+      if dirty { Button(reachText("t.variant.save")) { perform("save") } }
+    } else {
+      if let subject = draft["subject"]?.text, !subject.isEmpty { Text(subject).bold() }
+      Text(draft["body"]?.text ?? "").textSelection(.enabled)
+    }
+    if !mediaError.isEmpty { ReachFailure(message: mediaError) { mediaAttempt += 1 } }
+    if email && (status == "to_review" || status == "scheduled"),
+      let sender = senders.first(where: { $0.id == from }) {
+      ReachSignature(api: api, endpoint: sender, navigate: navigate).id(sender.id)
+    }
+    ForEach(media["documents"].items, id: \.self) { doc in
+      LabeledContent(doc.label, value: reachText("share." + doc["state"].text))
+    }
+    if !media["refusals"].items.isEmpty { Text(reachText("b.failure.media")).foregroundStyle(.red) }
+  }
+
+  @ViewBuilder private var actions: some View {
+    if item["canChange"].yes && conflict == nil {
+      if status == "with_agent" || status == "skipped" {
+        Button(reachText(status == "skipped" ? "b.actions.restore" : "b.actions.takeBack")) { perform("restore") }
+      }
+      if editable {
+        Button(reachText("b.actions.skip")) { perform("skip") }
+        if item["agent"] != .null {
+          DisclosureGroup(reachText("b.actions.sendBack"), isExpanded: expanded("note")) {
+            TextField(reachText("b.sendBack.note"), text: $note, axis: .vertical)
+            if others > 0 {
+              Toggle(reachText(others == 1 ? "b.sendBack.every_one" : "b.sendBack.every_other", ["count": "\(others)"]), isOn: $every)
+            }
+            Button(reachText("b.sendBack.submit")) { perform("send-back") }
+              .disabled(note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+          }
+        }
+        if senderAllowed {
+          DisclosureGroup(reachText("b.actions.schedule"), isExpanded: expanded("schedule")) {
+            DatePicker(reachText("b.schedule.when"), selection: $date)
+            Button(reachText("b.schedule.confirm")) { perform("schedule") }
+              .disabled(!validForSend || date <= Date() || date.timeIntervalSinceNow > 90 * 86400)
+          }
+        }
+      }
+      if status == "scheduled" { Button(reachText("b.actions.unschedule")) { perform("unschedule") } }
+      if editable || status == "scheduled" {
+        if senderAllowed {
+          Button(reachText(status == "scheduled" ? "b.actions.sendNow" : email ? "b.actions.sendEmail" : "b.actions.sendSms")) {
+            perform("send")
+          }.disabled(!validForSend)
+        } else { Text(reachText("b.notice.cannotSend", ["from": item["from"].text])) }
+      }
+    }
+  }
+
+  private func expanded(_ key: String) -> Binding<Bool> {
+    Binding(get: { panel == key }, set: { panel = $0 ? key : "" })
+  }
+  @MainActor private func reload() async {
+    do {
+      let latest = try await api.get(path)
+      var endpoints: [ChatValue] = []
+      if latest["channel"].text == "email" {
+        endpoints = try await api.get("/api/comms/endpoints")["endpoints"].items.filter { $0["provider"].text == "email" && $0["canReply"].yes }
+      }
+      if busy || (latest["canChange"].yes && latest["revision"].count < item["revision"].count) { return }
+      if dirty && item != .null && latest["revision"] != item["revision"] && latest["canChange"].yes { conflict = draft }
+      if !latest["canChange"].yes { conflict = nil }
+      if !dirty || latest["revision"] != item["revision"] || !latest["canChange"].yes { draft = latest["message"].reachObject }
+      item = latest; senders = endpoints; error = ""
+      if panel.isEmpty, let suggested = reachDate(item["suggestedSendAt"].text), suggested > Date() { date = suggested }
+      if latest["requestId"] != .null && latest["agent"] != .null {
+        let request = try? await api.get("/api/comms/outbox/requests/" + latest["requestId"].text)
+        others = max(0, (request?["counts"]["to_review"].count ?? 0) - 1)
+      }
+    } catch { if !Task.isCancelled { item = .null; draft = [:]; conflict = nil; self.error = error.localizedDescription } }
+  }
+  @MainActor private func checkMedia() async {
+    media = .null; mediaError = ""; checkedWords = nil
+    guard email && ["scheduled", "to_review"].contains(status) else { return }
+    do {
+      try await Task.sleep(nanoseconds: 250_000_000)
+      let words = draft["body"]?.text ?? ""
+      let result = try await api.get("/api/email-media/check", "POST", ["body": words])
+      try Task.checkCancellation()
+      media = result; checkedWords = words
+    } catch { if !Task.isCancelled { mediaError = error.localizedDescription } }
+  }
+  private func perform(_ action: String) {
+    guard !busy && item["canChange"].yes else { return }
+    busy = true
+    Task {
+      defer { busy = false }
+      do {
+        let message: [String: Any] = draft.reduce(into: [:]) { values, entry in
+          switch entry.value {
+          case .string(let s): values[entry.key] = s
+          case .flag(let b): values[entry.key] = b
+          default: break
+          }
+        }
+        if dirty {
+          let saved = try await api.get(path, "PATCH", ["expectedRevision": item["revision"].count,
+            "message": message, "editSession": session.uuidString, "idempotencyKey": UUID().uuidString])
+          item = saved; draft = saved["message"].reachObject
+        }
+        error = ""
+        guard action != "save" else { return }
+        var input: [String: Any] = ["expectedRevision": item["revision"].count]
+        if ["send", "schedule"].contains(action) { input["message"] = message }
+        if action == "schedule" { input["sendAt"] = ISO8601DateFormatter().string(from: date) }
+        if action == "send-back" { input["note"] = note; input["everyWaiting"] = every && others > 0 }
+        let result = try await api.get(path + "/" + action, "POST", input)
+        item = result; draft = result["message"].reachObject; panel = ""; note = ""
+        if ["send", "schedule", "skip", "send-back"].contains(action) {
+          var criteria = reachCriteria(parameters)
+          if action == "send-back" && every { criteria["view"] = "with_agent" }
+          let next = try? await api.get(reachURL("/api/comms/outbox/items", criteria))
+          let nextID = next?["items"].items.first { $0.id != id }?.id
+          navigate(reachURL(reachBox + (nextID.map { "/" + $0 } ?? ""), criteria))
+        }
+      } catch {
+        busy = false
+        await reload()
+        self.error = error.localizedDescription
+      }
+    }
+  }
+}
