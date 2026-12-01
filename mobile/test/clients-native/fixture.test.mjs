@@ -5,6 +5,7 @@ import { createServer } from 'node:http'
 import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
+import { checkDirectory, checkMailbox, checkOutbox } from './journeys.check.mjs'
 
 test('signed-in Clients fixture serves the real shell and API on one loopback origin', { timeout: 30000 }, async t => {
   const assets = createServer((request, response) => {
@@ -68,4 +69,11 @@ test('signed-in Clients fixture serves the real shell and API on one loopback or
   assert.equal((await read('/api/comms/newsletter/settings')).postalAddress, 'Studio House')
   assert.equal((await read('/api/comms/outbox/lifecycle')).stages[1].label, 'Waiting for a reply')
   assert.equal((await read('/api/mail/accounts/gmail/gmail-1/threads')).items[0].subject, 'Launch checklist')
+  const http = { read, control, state: async () => (await fetch(origin + '/__clients-fixture')).json(),
+    request: (path, method = 'GET', body) => fetch(origin + path, {
+      method, headers: { authorization, 'content-type': 'application/json' }, body: JSON.stringify(body),
+    }) }
+  await t.test('folder-scoped read receipt, reply address and attachment bytes', () => checkMailbox(http))
+  await t.test('CRM search cursor and related contact stay scoped to the chosen location', () => checkDirectory(http, me.context.teamId))
+  await t.test('stale Outbox edit requires reapplying against the new revision', () => checkOutbox(http))
 })

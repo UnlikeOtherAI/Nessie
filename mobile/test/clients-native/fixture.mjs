@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { createCommsFixtures } from '../../../admin/e2e/comms/fixtures.mjs'
+import { createClientJourneys } from './journeys.mjs'
 
 const timestamp = '2026-11-04T10:30:00.000Z'
 const form = {
@@ -12,28 +12,31 @@ const form = {
 }
 
 export function createNativeClientsFixture() {
-  let base = createCommsFixtures()
+  let journeys = createClientJourneys()
   let marker = randomUUID()
   let denied = false
   let replies = 0
   const control = (method, action) => {
     if (method === 'POST' && action === 'reset') {
-      base = createCommsFixtures()
+      journeys = createClientJourneys()
       marker = randomUUID()
       denied = false
       replies = 0
     } else if (method === 'POST' && ['deny-forms', 'allow-forms'].includes(action)) {
       denied = action === 'deny-forms'
+    } else if (method === 'POST' && action === 'advance-outbox') {
+      journeys.advance()
     } else if (method !== 'GET') return { status: 400, data: {} }
-    return { status: 200, data: { marker, replies, denied } }
+    return { status: 200, data: { marker, replies, denied, ...journeys.state() } }
   }
   const respond = async (route, request) => {
     const { pathname, searchParams } = new URL(request.url())
     const method = request.method()
+    const { base } = journeys
     const { ids } = base
     const json = data => route.fulfill({ json: { data } })
     const error = (status, code, message) => route.fulfill({ status, json: { error: { code, message } } })
-    const isProtected = pathname === '/api/auth/me' || /^\/api\/(comms|calendars?|mail)(\/|$)/.test(pathname)
+    const isProtected = pathname === '/api/auth/me' || /^\/api\/(accounts|comms|calendars?|mail)(\/|$)/.test(pathname)
     if (isProtected && request.headers().authorization !== 'Bearer connected-mail-e2e-token') {
       return error(401, 'UNAUTHORIZED', 'Fixture sign-in required')
     }
@@ -41,6 +44,7 @@ export function createNativeClientsFixture() {
       const { data } = JSON.parse(options.body)
       return json(transform(data))
     } }, request)
+    if (await journeys.handle(route, request, shared) !== false) return
     if (pathname === '/api/auth/me') return shared(me => {
       const { teamId, organizationId, projectId } = me.context
       return { ...me, context: { ...me.context, teamInterface: 'work' },
