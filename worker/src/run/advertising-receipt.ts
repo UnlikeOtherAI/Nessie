@@ -63,14 +63,13 @@ export function advertisingReceiptMatches(name: string, args: Args, receipt: Arg
   const expectedMax = typeof requested === 'number' ? amount(requested) : null
   if (typeof days !== 'number' || !Number.isSafeInteger(days) || days < 1 ||
       advertisingTimestamp(receipt.end_at) <= advertisingTimestamp(receipt.start_at) ||
-      !currentDaily?.gt(0) || !currentMax?.gt(0) || !expectedMax?.gt(0) ||
-      !currentMax.eq(currentDaily.mul(days).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP))) return false
+      !currentDaily?.gt(0) || !currentMax?.gt(0) || !expectedMax?.gt(0)) return false
   if (name === 'adgoes_deployment_set_status') {
     return args.status === 'ACTIVE' && typeof args.expectedDailyBudget === 'number' &&
       currentDaily.eq(args.expectedDailyBudget) && expectedMax.eq(currentMax)
   }
   return name === 'adgoes_deployment_update_budget' && typeof args.dailyBudget === 'number' &&
-    expectedMax.eq(new Prisma.Decimal(args.dailyBudget).mul(days).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP))
+    expectedMax.eq(new Prisma.Decimal(args.dailyBudget).mul(days))
 }
 
 export const advertisingDeploymentWrite = (name: string) => [
@@ -102,7 +101,7 @@ export function completeDeploymentReceipt(name: string, args: Args, receipt: Arg
   if (typeof days !== 'number' || !Number.isSafeInteger(days) || days < 1 ||
       advertisingTimestamp(receipt.end_at) <= advertisingTimestamp(receipt.start_at) || !daily?.gt(0) ||
       !stored?.eq(daily) || !cap?.gt(0)) return false
-  const calculated = daily.mul(days).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP)
+  const calculated = daily.mul(days)
   if (deploy) return typeof args.expectedReservationAmount === 'number' && cap.eq(args.expectedReservationAmount) && cap.eq(calculated) &&
     (args.platform !== 'meta' || Boolean(receipt.creative_id)) && (args.platform !== 'amazon' || Boolean(receipt.target_id)) &&
     advertisingTimestamp(receipt.ad_revision) === advertisingTimestamp(args.expectedAdUpdatedAt) &&
