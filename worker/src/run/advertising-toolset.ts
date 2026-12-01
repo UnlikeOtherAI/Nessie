@@ -11,7 +11,7 @@ import { confirmedAdvertisingEdit, selectedTeamAlert } from './advertising-outco
 import { advertisingBudgetReviewAgain, budgetTermsConflict, needsAverageBudgetTerms, verifiedAverageBudgetTerms } from './advertising-budget.js'
 import { advertisingCreativeReview, advertisingDeliveryDates,
   advertisingTargetingReview, needsAdvertisingCreative } from './advertising-review.js'
-import { advertisingReceipt, advertisingResult, advertisingReceiptMatches, advertisingDeploymentWrite, completeDeploymentReceipt } from './advertising-receipt.js'
+import { advertisingReceipt, advertisingResult, advertisingReceiptMatches, advertisingDeploymentWrite, advertisingTimestamp, completeDeploymentReceipt } from './advertising-receipt.js'
 import { ADGOES_MCP, advertisingFetch } from './advertising-transport.js'
 import type { RunContext, ExecutionDependencies } from './execute/types.js'
 import { blocksPrivateMcpDestination } from './mcp-private-destination.js'
@@ -111,6 +111,19 @@ export async function advertisingToolset(deps: ExecutionDependencies, context: R
     try {
       signal?.throwIfAborted()
       const frozen = normalizeAdvertisingArguments(args, name)
+      let priorCampaign: Record<string, unknown> | undefined
+      if (name === 'adgoes_campaign_update' && (frozen.budget !== undefined || frozen.estimation_snapshot !== undefined)) {
+        const { projectId, campaignId } = frozen
+        const prior = await dispatch('adgoes_campaign_get', { projectId, campaignId }, toolCallId + '/before', signal)
+        const row = prior.success && advertisingReceipt(prior.output)
+        const revision = row ? advertisingTimestamp(row.updated_at) : NaN
+        if (!row || row.id !== campaignId || row.project_id !== projectId || !Number.isFinite(revision) ||
+            frozen.expectedUpdatedAt !== undefined && revision !== advertisingTimestamp(frozen.expectedUpdatedAt) ||
+            frozen.estimation_snapshot !== undefined && !Object.hasOwn(row, 'latest_estimation_snapshot')) {
+          return failure('Read the current campaign before changing its budget or estimate.')
+        }
+        priorCampaign = row
+      }
       if (name === 'adgoes_deploy_paused_ad') {
         const account = await reviewedAccount(frozen, toolCallId)
         const reservation = advertisingDeploymentReservation(frozen, account?.scheduleTimeZone ?? account?.timeZone)
@@ -180,7 +193,7 @@ export async function advertisingToolset(deps: ExecutionDependencies, context: R
           }
           return failure('Deployment outcome is unresolved. Read the receipt before retrying. Receipt: ' + output)
         }
-        if (!receipt || !await confirmedAdvertisingEdit(name, frozen, receipt, read)) {
+        if (!receipt || !await confirmedAdvertisingEdit(name, frozen, receipt, read, priorCampaign)) {
           return failure('AdGoes.live did not confirm the change on readback. Receipt: ' + output)
         }
       }

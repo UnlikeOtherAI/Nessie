@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from 'node:util'
+import { campaignMatches } from './advertising-campaign.js'
 import { advertisingTimestamp } from './advertising-receipt.js'
 
 export type Fields = Record<string, unknown>
@@ -20,7 +21,8 @@ export function selectedTeamAlert(raw: unknown, alertId: unknown, resolved: bool
 }
 
 /** Read the affected object independently under the same subject, scope and operation policy. */
-export async function confirmedAdvertisingEdit(name: string, args: Fields, receipt: Fields, read: AdvertisingRead) {
+export async function confirmedAdvertisingEdit(name: string, args: Fields, receipt: Fields, read: AdvertisingRead,
+  priorCampaign?: Fields) {
   const { projectId, campaignId, adId } = args
   const campaign = { projectId, campaignId }
   const ad = { ...campaign, adId }
@@ -48,11 +50,7 @@ export async function confirmedAdvertisingEdit(name: string, args: Fields, recei
       const saved = await read('adgoes_campaign_get', { projectId, campaignId: selected })
       if (!sameRow(saved, receipt, 'updated_at') || saved.project_id !== projectId ||
           !equalFields(saved, receipt, Object.keys(receipt))) return false
-      const limit = Number(args.guardrails) || Number(saved.initial_budget)
-      return (name !== 'adgoes_campaign_create' || saved.status === 'DRAFT') &&
-        (args.budget === undefined || Number(saved.initial_budget) === Number(args.budget)) &&
-        (args.guardrails === undefined || Number(saved.hard_limit) === limit) &&
-        (args.budget_currency === undefined || saved.budget_currency === args.budget_currency)
+      return campaignMatches(args, receipt, name === 'adgoes_campaign_create', priorCampaign)
     }
     case 'adgoes_settings_update': {
       if (!revision(receipt.updated_at) || !fields(args.settings)) return false
