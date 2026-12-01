@@ -1,3 +1,4 @@
+import QuickLook
 import SwiftUI
 import UniformTypeIdentifiers
 import WebKit
@@ -13,6 +14,7 @@ struct ClientsMailThread: View {
   let api: ChatAPI
   let account: ChatValue
   let route: ClientsMailRoute
+  @Environment(\.scenePhase) private var scenePhase
   let thread: String
   let revision: Int
   let navigate: (String) -> Void
@@ -44,7 +46,8 @@ struct ClientsMailThread: View {
       }
     }
     .navigationTitle(conversation?["messages"].items.first?["subject"].text.nonEmpty ?? mailText("mail.conversation"))
-    .task(id: [revision, retry]) {
+    .task(id: [revision, retry, scenePhase == .active ? 1 : 0]) {
+      guard scenePhase == .active else { return }
       error = nil
       var opened = false
       do {
@@ -123,7 +126,13 @@ private struct ClientsMailMessage: View {
   @State private var revealedBody: String?
   private var reveal: Bool { revealedBody == message["body"].text }
   @State private var height: CGFloat = 120
-  @State private var download: ChatValue?
+  private struct OpenAttachment: Hashable {
+    let file: ChatValue
+    let preview: Bool
+  }
+  @State private var download: OpenAttachment?
+  @State private var previewURL: URL?
+  @State private var previewFolder: URL?
   @State private var document: ClientsMailFile?
   @State private var filename = ""
   @State private var exporting = false
@@ -135,6 +144,11 @@ private struct ClientsMailMessage: View {
     }
     .buttonStyle(.borderless)
     .task(id: download) { await downloadAttachment() }
+    .quickLookPreview($previewURL)
+    .onChange(of: previewURL) { previous, current in
+      if previous != nil && current == nil { removePreview() }
+    }
+    .onDisappear(perform: removePreview)
     .fileExporter(isPresented: $exporting, document: document, contentType: .data, defaultFilename: filename) { result in
       document = nil
       if case .failure(let problem) = result { error = problem.localizedDescription }
@@ -160,25 +174,50 @@ private struct ClientsMailMessage: View {
         .frame(height: height)
     } else { Text(verbatim: message["body"].text).textSelection(.enabled) }
     ForEach(Array(message["attachments"].items.enumerated()), id: \.offset) { _, file in
-      Button { download = file } label: {
+      Button { download = OpenAttachment(file: file, preview: true) } label: {
         Label(file["filename"].text, systemImage: "paperclip")
-      }.disabled(download != nil || !file["downloadPath"].text.hasPrefix(route.endpoint + "/threads/"))
+      }
+      .contextMenu {
+        Button(mailText("preview")) { download = OpenAttachment(file: file, preview: true) }
+        Button(mailText("download")) { download = OpenAttachment(file: file, preview: false) }
+      }
+      .disabled(download != nil || !file["downloadPath"].text.hasPrefix(route.endpoint + "/threads/"))
     }
     if download != nil { ProgressView() }
     if let error { Text(error).foregroundStyle(.red) }
   }
   @MainActor private func downloadAttachment() async {
-    guard let file = download else { return }
-    defer { download = nil }
+    guard let download else { return }
+    let file = download.file
+    defer { self.download = nil }
+    guard file["downloadPath"].text.hasPrefix(route.endpoint + "/threads/") else { return }
     error = nil
     do {
       let data = try await api.bytes(file["downloadPath"].text)
       guard !Task.isCancelled, api.isActive else { return }
       let name = (file["filename"].text as NSString).lastPathComponent
       filename = ["", ".", ".."].contains(name) ? "attachment" : name
-      document = ClientsMailFile(data)
-      exporting = true
-    } catch { if !Task.isCancelled { self.error = error.localizedDescription } }
+      if download.preview {
+        removePreview()
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        previewFolder = folder
+        let url = folder.appendingPathComponent(filename)
+        try data.write(to: url, options: [.atomic, .completeFileProtection])
+        previewURL = url
+      } else {
+        document = ClientsMailFile(data)
+        exporting = true
+      }
+    } catch {
+      removePreview()
+      if !Task.isCancelled { self.error = error.localizedDescription }
+    }
+  }
+  private func removePreview() {
+    guard let folder = previewFolder else { return }
+    try? FileManager.default.removeItem(at: folder)
+    previewFolder = nil
   }
 }
 

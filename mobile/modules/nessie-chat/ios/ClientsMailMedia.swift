@@ -1,3 +1,4 @@
+import AVFoundation
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -125,15 +126,42 @@ struct ClientsMailMedia: View {
     guard !busy, UUID(uuidString: row.id) != nil, UUID(uuidString: row["home"]["spaceId"].text) != nil else { return }
     let path = "/documents/" + row["home"]["spaceId"].text + "/" + row.id
     if kind == .document { complete("[" + label(row["title"].text) + "](" + path + ")"); return }
-    if kind == .video {
-      target = path; targetName = row["title"].text; return
-    }
-    busy = true; defer { busy = false }
+    busy = true
+    defer { busy = false }
     do {
       let page = try await api.get("/api/knowledge-base/pages/" + row.id)
       let version = page[page["publishedReadOnly"].yes ? "publishedVersion" : "latestVersion"]
-      picture(version["attachmentId"].text, title: row["title"].text)
-    } catch { self.error = error.localizedDescription }
+      let attachmentID = version["attachmentId"].text
+      if kind == .video {
+        let size = Int(row["sizeBytes"].text) ?? row["sizeBytes"].count
+        guard size > 0, size <= 32 * 1024 * 1024, UUID(uuidString: attachmentID) != nil else {
+          target = path; targetName = row["title"].text; return
+        }
+        let bytes = try await api.bytes("/api/attachments/" + attachmentID)
+        guard bytes.count <= 32 * 1024 * 1024 else { throw CocoaError(.fileReadTooLarge) }
+        let jpeg = try await Self.still(bytes, mime: row["mime"].text)
+        let file = try await api.upload(jpeg, name: "video.jpg", mime: "image/jpeg")
+        picture(file.id, title: row["title"].text, href: path)
+      } else { picture(attachmentID, title: row["title"].text) }
+    } catch {
+      if kind == .video { target = path; targetName = row["title"].text }
+      else { self.error = error.localizedDescription }
+    }
+  }
+  private static func still(_ data: Data, mime: String) async throws -> Data {
+    let type = UTType(mimeType: mime)?.preferredFilenameExtension ?? "mp4"
+    let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathExtension(type)
+    defer { try? FileManager.default.removeItem(at: url) }
+    try data.write(to: url, options: [.atomic, .completeFileProtection])
+    let asset = AVURLAsset(url: url)
+    let duration = try await asset.load(.duration)
+    let generator = AVAssetImageGenerator(asset: asset)
+    generator.appliesPreferredTrackTransform = true
+    generator.maximumSize = CGSize(width: 1200, height: 1200)
+    let time = CMTime(seconds: min(1, max(0, duration.seconds / 2)), preferredTimescale: 600)
+    let (image, _) = try await generator.image(at: time)
+    guard let jpeg = UIImage(cgImage: image).jpegData(compressionQuality: 0.85) else { throw CocoaError(.fileReadCorruptFile) }
+    return jpeg
   }
   @MainActor private func preview() async {
     guard !busy else { return }
@@ -164,6 +192,7 @@ struct ClientsMailMedia: View {
         error = mailText("media.pictureFormat"); return
       }
       let data = try Data(contentsOf: url, options: .mappedIfSafe)
+      guard data.count <= 10 * 1024 * 1024 else { error = mailText("media.pictureFormat"); return }
       let file = try await api.upload(data, name: url.lastPathComponent, mime: mime)
       picture(file.id, title: target == nil ? url.deletingPathExtension().lastPathComponent : targetName, href: target)
     } catch { self.error = error.localizedDescription }

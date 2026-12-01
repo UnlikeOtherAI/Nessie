@@ -108,7 +108,11 @@ struct ClientsMailCompose: View {
         recipient("compose.cc", $form.cc)
         recipient("compose.bcc", $form.bcc)
         TextField(mailText("compose.subject"), text: $form.subject)
-        TextField(mailText("compose.message"), text: $form.message, axis: .vertical).lineLimit(5...16)
+        if gmail {
+          TextField(mailText("compose.message"), text: $form.message, axis: .vertical).lineLimit(5...16)
+        } else {
+          ClientsMailEditor(text: $form.message)
+        }
         if !gmail {
           Menu(mailText("media.insert")) {
             ForEach(ClientsMailInsert.allCases) { kind in Button(kind.title) { insert = kind } }
@@ -321,6 +325,7 @@ struct ClientsMailCompose: View {
         throw ChatFailure(message: mailText("filesTooLarge"))
       }
       let data = try Data(contentsOf: url, options: .mappedIfSafe)
+      guard data.count <= limit - retainedBytes else { throw ChatFailure(message: mailText("filesTooLarge")) }
       let file = try await api.upload(data, name: url.lastPathComponent,
         mime: UTType(filenameExtension: url.pathExtension)?.preferredMIMEType ?? "application/octet-stream")
       guard api.isActive, UUID(uuidString: file.id) != nil else { throw URLError(.badServerResponse) }

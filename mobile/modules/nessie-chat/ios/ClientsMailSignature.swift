@@ -56,7 +56,7 @@ struct ClientsMailSignature: View {
         async let summary = api.get("/api/email-signature")
         async let choices = api.get("/api/email-signature/catalog")
         (overview, catalog) = try await (summary, choices)
-        guard !Task.isCancelled else { return }
+        guard !Task.isCancelled, configured else { return }
         settings = try await api.get(path)
         async let fields = api.get("/api/email-signature/values/" + ClientsMailRoute.encode(api.userID))
         async let person = api.get("/api/auth/me")
