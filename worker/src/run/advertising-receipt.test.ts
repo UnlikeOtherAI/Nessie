@@ -67,7 +67,7 @@ test('partial and failed provider receipts never confirm a deployment write', ()
 
 test('a LinkedIn ad can be verified directly under its paused provider campaign', async () => {
   const started = Date.now()
-  const change = { ...args, platform: 'linkedin', expectedAdUpdatedAt: receipt.updated_at,
+  const change = { ...args, platform: 'linkedin', expectedAdUpdatedAt: receipt.updated_at, expectedReservationAmount: 30.75,
     expectedTargetingUpdatedAt: receipt.updated_at, dailyBudget: 10.25,
     startAt: receipt.start_at, endAt: receipt.end_at }
   const observed = { version: 1, operation: 'deploy_paused', projectId: args.projectId, campaignId: args.campaignId,
@@ -83,6 +83,7 @@ test('a LinkedIn ad can be verified directly under its paused provider campaign'
   const accounts = [{ platform: 'LINKEDIN', accountId: args.accountId, timeZone: receipt.time_zone, currency: receipt.currency }]
   assert.equal((await verifiedDeploymentObservation(tool, change, row, started,
     async name => name === 'adgoes_platform_accounts_list' ? accounts : row))?.complete, true)
+  assert.equal(completeDeploymentReceipt(tool, { ...change, expectedReservationAmount: 20.5 }, row), false)
   assert.equal(completeDeploymentReceipt(tool, { ...change, platform: 'microsoft' }, { ...row, platform: 'MICROSOFT' }),
     false)
 })
@@ -111,6 +112,7 @@ test('paused deployment binds the saved ad revision, effective market targeting,
   assert.equal(advertisingCreativeReview(name, { ...deploy, platform: 'amazon' }, { ...amazon, effectiveTargeting: {} }, receipt.time_zone), null)
   const newYork = { ...deploy, expectedTimeZone: 'America/New_York', startAt: '2026-11-01T04:00:00Z', endAt: '2026-11-02T05:00:00Z' }
   assert.equal(advertisingCreativeReview(name, newYork, ad, 'America/New_York')?.advertisingMaximum, 2.5)
+  assert.equal(advertisingCreativeReview(name, { ...newYork, expectedReservationAmount: 5 }, ad, 'America/New_York'), null)
   assert.equal(advertisingCreativeReview(name, newYork, ad, 'unknown'), null)
   const acrossMidnight = { ...newYork, startAt: '2026-11-02T04:59:00Z', endAt: '2026-11-02T05:01:00Z' }
   assert.equal(advertisingCreativeReview(name, acrossMidnight, ad, 'America/New_York')?.advertisingMaximum, 5)

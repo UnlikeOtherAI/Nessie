@@ -87,11 +87,17 @@ test('the paused deployment card freezes the actual creative and targeting and r
   const approval = pending.fake.approvalRequests[0]!
   const card = approval.context as Record<string, unknown>
   for (const [key, value] of Object.entries(review)) assert.deepEqual(card[key], value)
-  assert.deepEqual((approval.resumeState as { args: unknown }).args, args)
-  const resumed = await runLoop({ ...input, advertisingContinuation: { approval, args } })
-  assert.deepEqual(resumed.approvedMcp, [{ args, approved: true }])
+  const frozen = { ...args, expectedReservationAmount: review.advertisingReservation }
+  assert.deepEqual((approval.resumeState as { args: unknown }).args, frozen)
+  assert.deepEqual(JSON.parse(String(card.inputSummary)), frozen)
+  const resumed = await runLoop({ ...input, advertisingContinuation: { approval, args: frozen } })
+  assert.deepEqual(resumed.approvedMcp, [{ args: frozen, approved: true }])
+  const wrong = await runLoop({ ...input, toolArgs: { ...args, expectedReservationAmount: 50 } })
+  assert.deepEqual(wrong.fake.approvalRequests, [])
+  const missing = await runLoop({ ...input, advertisingContinuation: { approval, args } })
+  assert.deepEqual(missing.approvedMcp, [])
   const changed = await runLoop({ ...input, readAdvertisingReview: async () => ({ ...review, advertisingCreative: { id: 'other' } }),
-    advertisingContinuation: { approval, args } })
+    advertisingContinuation: { approval, args: frozen } })
   assert.deepEqual(changed.approvedMcp, [])
   const unavailable = await runLoop({ ...input, readAdvertisingReview: async () => null })
   assert.deepEqual(unavailable.fake.approvalRequests, [])

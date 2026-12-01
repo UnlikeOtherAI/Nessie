@@ -6,7 +6,7 @@ import { advertisingOperation, advertisingOperationAllowed, matchesActorAuthorit
 import { normalizeAdvertisingArguments } from './advertising-arguments.js'
 import { containsPrivateAssetTransfer, isAdvertisingAssetTool, publicAdvertisingAssetResult, publicAdvertisingCreative } from './advertising-assets.js'
 import { verifiedDeploymentObservation } from './advertising-observation.js'
-import { reviewedAdvertisingAccount } from './advertising-schedule.js'
+import { advertisingDeploymentReservation, reviewedAdvertisingAccount } from './advertising-schedule.js'
 import { confirmedAdvertisingEdit, selectedTeamAlert } from './advertising-outcome.js'
 import { verifiedAverageBudgetTerms } from './advertising-budget.js'
 import { advertisingCreativeReview, advertisingDeliveryDates,
@@ -110,6 +110,13 @@ export async function advertisingToolset(deps: ExecutionDependencies, context: R
     try {
       signal?.throwIfAborted()
       const frozen = normalizeAdvertisingArguments(args, name)
+      if (name === 'adgoes_deploy_paused_ad') {
+        const account = await reviewedAccount(frozen, toolCallId)
+        const reservation = advertisingDeploymentReservation(frozen, account?.scheduleTimeZone ?? account?.timeZone)
+        if (!reservation || frozen.expectedReservationAmount !== reservation.amount) {
+          return failure('Confirm the current account-local reservation before deploying.')
+        }
+      }
       const { id } = await connect(manager, toolCallId,
         { tool: name, args: frozen, approved: write && approved === true })
       const startedAt = Date.now()

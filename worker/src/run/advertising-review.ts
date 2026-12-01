@@ -1,9 +1,8 @@
 import { averageDailyPlatform, needsAverageBudgetTerms } from './advertising-budget.js'
-import { Prisma } from '@prisma/client'
 import { normalizeAdvertisingArguments } from './advertising-arguments.js'
 import { publicAdvertisingCreative } from './advertising-assets.js'
 import { advertisingTimestamp } from './advertising-receipt.js'
-import { advertisingSchedule } from './advertising-schedule.js'
+import { advertisingDeploymentReservation, advertisingSchedule } from './advertising-schedule.js'
 
 type Fields = Record<string, unknown>
 
@@ -53,15 +52,13 @@ export function advertisingCreativeReview(name: string, args: Fields, ad: Fields
     review.advertisingTargeting = { revision: ad.targetingUpdatedAt, criteria: ad.effectiveTargeting }
   }
   if (deploy) {
-    const schedule = advertisingSchedule(args.startAt, args.endAt, scheduleTimeZone)
-    if (ad.status !== 'APPROVED' || args.platform !== ad.platform.toLowerCase() ||
-        !schedule || typeof args.dailyBudget !== 'number' || args.dailyBudget <= 0) return null
-    const maximum = new Prisma.Decimal(args.dailyBudget).mul(schedule.billingDays)
-      .toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP)
-    if (maximum.lte(0) || !Number.isSafeInteger(maximum.mul(100).toNumber())) return null
-    if (averageDailyPlatform(args.platform)) review.advertisingReservation = maximum.toNumber()
-    else review.advertisingMaximum = maximum.toNumber()
-    if (averageDailyPlatform(args.platform)) review.advertisingDeliveryDates = schedule.range
+    const reservation = advertisingDeploymentReservation(args, scheduleTimeZone)
+    if (ad.status !== 'APPROVED' || args.platform !== ad.platform.toLowerCase() || !reservation ||
+        args.expectedReservationAmount !== undefined && args.expectedReservationAmount !== reservation.amount) return null
+    if (averageDailyPlatform(args.platform)) {
+      review.advertisingReservation = reservation.amount
+      review.advertisingDeliveryDates = reservation.range
+    } else review.advertisingMaximum = reservation.amount
     review.advertisingStatus = 'PAUSED'
   }
   return normalizeAdvertisingArguments(review)

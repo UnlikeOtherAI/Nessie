@@ -103,7 +103,7 @@ export function completeDeploymentReceipt(name: string, args: Args, receipt: Arg
       advertisingTimestamp(receipt.end_at) <= advertisingTimestamp(receipt.start_at) || !daily?.gt(0) ||
       !stored?.eq(daily) || !cap?.gt(0)) return false
   const calculated = daily.mul(days).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP)
-  if (deploy) return cap.eq(calculated) &&
+  if (deploy) return typeof args.expectedReservationAmount === 'number' && cap.eq(args.expectedReservationAmount) && cap.eq(calculated) &&
     (args.platform !== 'meta' || Boolean(receipt.creative_id)) && (args.platform !== 'amazon' || Boolean(receipt.target_id)) &&
     advertisingTimestamp(receipt.ad_revision) === advertisingTimestamp(args.expectedAdUpdatedAt) &&
     advertisingTimestamp(receipt.targeting_revision) === advertisingTimestamp(args.expectedTargetingUpdatedAt)
