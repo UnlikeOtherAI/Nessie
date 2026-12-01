@@ -3,7 +3,8 @@ export type { UiLanguage } from './identity.js'
 export type { NewsletterBrand } from './newsletter.js'
 export type { NewsletterStockIndustry, NewsletterStockSlot } from './newsletter-stock.js'
 export type {
-  NewsletterAuthoredBlockInput, NewsletterAuthoredCardInput, NewsletterAuthoredColumnsInput, NewsletterAuthoredLeafInput,
+  NewsletterAuthoredBlockInput, NewsletterAuthoredCardInput,
+  NewsletterAuthoredColumnsInput, NewsletterAuthoredLeafInput,
 } from './newsletter-designer-authored.js'
 import { NEWSLETTER_LIMITS } from './newsletter.js'
 import {
