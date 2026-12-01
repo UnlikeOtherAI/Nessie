@@ -6,6 +6,7 @@ import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 import { checkDirectory, checkFirstEmail, checkMailbox, checkOutbox } from './journeys.check.mjs'
+import { checkActivity, checkNewsletterDraft, checkRecordTask } from './families.check.mjs'
 
 test('signed-in Clients fixture serves the real shell and API on one loopback origin', { timeout: 30000 }, async t => {
   const assets = createServer((request, response) => {
@@ -78,5 +79,8 @@ test('signed-in Clients fixture serves the real shell and API on one loopback or
   await t.test('folder-scoped read receipt, reply address and attachment bytes', () => checkMailbox(http))
   await t.test('CRM search cursor and related contact stay scoped to the chosen location', () => checkDirectory(http, me.context.teamId))
   await t.test('stale Outbox edit requires reapplying against the new revision', () => checkOutbox(http))
+  await t.test('read-only account opens its scoped activity and reply transcript', () => checkActivity(http))
+  await t.test('linked task creation and schedule history stay with the selected record', () => checkRecordTask(http, me.context.teamId, me.user.id))
+  await t.test('newsletter draft accepts only current-revision content', () => checkNewsletterDraft(http))
   await t.test('first email status recovers only the original payload and key after sender revocation', () => checkFirstEmail(http))
 })
