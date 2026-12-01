@@ -7,7 +7,7 @@ import { subscribeNativeChromeSuspended } from '../../navigation/full-bleed-laye
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
 
 /** SwiftUI takes the visible page body. Web dialogs and the pinned sidebar keep their own area. */
-export function NativeClientsColumn({ onDenied }: { onDenied: () => void }) {
+export function NativeClientsColumn({ onDenied, viewKey }: { onDenied: () => void; viewKey: string }) {
   const [mounted, setMounted] = useState(false)
   const fallback = useRef(onDenied)
   useLayoutEffect(() => { fallback.current = onDenied })
@@ -28,7 +28,7 @@ export function NativeClientsColumn({ onDenied }: { onDenied: () => void }) {
       const target = window as Window & { __nessieNativeChatEpoch?: number; ReactNativeWebView?: { postMessage(s: string): void } }
       const epoch = target.__nessieNativeChatEpoch
       if (!epoch || !scope.key || scope.signal.aborted) return
-      const message = JSON.stringify({ type: 'nessie:chat-preview', epoch, clientsColumn: { key: location.key,
+      const message = JSON.stringify({ type: 'nessie:chat-preview', epoch, clientsColumn: { key: viewKey,
         generation: scope.generation, bounds } })
       if (message !== signature) target.ReactNativeWebView?.postMessage(message)
       signature = message
@@ -50,9 +50,9 @@ export function NativeClientsColumn({ onDenied }: { onDenied: () => void }) {
       window.removeEventListener('transitionend', schedule, true)
       send(null)
     }
-  }, [location.key, scope])
+  }, [viewKey, scope])
   return <div className="h-full w-full" ref={root}>
-    <NativePhoneChat path={location.pathname} clients onDenied={onDenied} onMounted={() => setMounted(true)} />
+    <NativePhoneChat path={location.pathname} clientsKey={viewKey} onDenied={onDenied} onMounted={() => setMounted(true)} />
     {!mounted && <Skeleton variant="detail" />}
   </div>
 }

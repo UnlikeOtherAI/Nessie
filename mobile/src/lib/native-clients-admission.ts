@@ -1,5 +1,5 @@
-type Destination = { key: string; address: string; generation: string; kind: string }
-type Grant = { owner: string; routeKey?: string; generation: string; path: string; revision?: number }
+type Destination = { key: string; address: string; generation: string; kind: string; viewKey?: string }
+type Grant = { owner: string; viewKey?: string; routeKey?: string; generation: string; path: string; revision?: number }
 
 /** One document epoch. Only the latest ledger publication can issue or renew an owner. */
 export class ClientsAdmission {
@@ -42,9 +42,12 @@ export class ClientsAdmission {
       || this.retired.has(location.generation)) return false
     const previous = this.location
     if (revision === this.revision) return previous?.key === location.key && previous.address === location.address
-      && previous.generation === location.generation && previous.kind === location.kind
+      && previous.generation === location.generation && previous.kind === location.kind && previous.viewKey === location.viewKey
     if (previous && previous.generation !== location.generation) this.retireScope(previous.generation, true)
-    if (this.owner && (!previous || location.key !== previous.key || location.address !== previous.address
+    const sameView = previous && location.viewKey && previous.viewKey === location.viewKey
+      && previous.kind === location.kind && previous.generation === location.generation
+      && previous.address.split(/[?#]/, 1)[0] === location.address.split(/[?#]/, 1)[0]
+    if (this.owner && !sameView && (!previous || location.key !== previous.key || location.address !== previous.address
       || location.kind !== previous.kind)) this.retireOwner(this.owner)
     this.revision = revision
     this.location = location
@@ -55,14 +58,14 @@ export class ClientsAdmission {
     const route = this.location
     if (this.closed || !route || (route.kind !== 'clients' && route.kind !== 'clients-column')
       || grant.revision !== this.revision || grant.routeKey !== route.key || grant.path !== route.address
-      || grant.generation !== route.generation || this.retired.has(grant.owner)
+      || grant.generation !== route.generation || grant.viewKey !== route.viewKey || this.retired.has(grant.owner)
       || (this.owner !== undefined && this.owner !== grant.owner)) return false
     this.owner = grant.owner
     return true
   }
 
-  action(owner: string) {
-    return !this.closed && owner === this.owner && this.location
+  action(owner: string, revision: number | undefined) {
+    return revision === this.revision && !this.closed && owner === this.owner && this.location
       ? { generation: this.location.generation, routeKey: this.location.key,
         address: this.location.address, revision: this.revision } : null
   }

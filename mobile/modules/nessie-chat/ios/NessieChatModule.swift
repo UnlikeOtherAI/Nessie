@@ -11,7 +11,7 @@ private final class ChatSessions: ObservableObject {
   func admit(_ grant: [String: String], origin: String) {
     guard let owner = grant["owner"] else { return }
     if grant["surface"] == "clients" {
-      guard let route = grant["path"], ClientsPageRoute(route) != nil else { return }
+      guard let location = ChatAPI.ClientsLocation(grant), ClientsPageRoute(location.address) != nil else { return }
     }
     if let existing = sessions[owner] {
       existing.renew(grant, origin)
@@ -155,24 +155,37 @@ extension EnvironmentValues {
   }
 }
 
+private typealias ClientsAction = (_ id: String, _ value: String, _ revision: Int) -> Void
+
+private struct NativeClientsBody: View {
+  @ObservedObject var api: ChatAPI
+  let send: ClientsAction
+  var body: some View {
+    if let location = api.clientsLocation {
+      ClientsPage(api: api, route: location.address, navigate: { send("navigate", $0, location.revision) })
+        .onChange(of: location.revision, initial: true) { _, revision in
+          api.authorizationFailed = { send("renew", "", revision) }
+          send("clients-mounted", "", revision)
+        }
+    }
+  }
+}
+
 private struct NativeDestination: View {
   @ObservedObject var registry = ChatSessions.shared
   let owner: String
+  let clientsAction: ClientsAction
   let action: (String, String) -> Void
   var body: some View {
     if let api = registry.sessions[owner], api.path == "/channels-home" {
       ChannelsHomeView(api: api, action: action).id(owner)
-    } else if let api = registry.sessions[owner], ClientsPageRoute(api.path) != nil {
+    } else if let api = registry.sessions[owner], api.clientsLocation != nil {
       NavigationStack {
-        ClientsPage(api: api, route: api.path, navigate: { action("navigate", $0) })
+        NativeClientsBody(api: api, send: clientsAction)
           .navigationBarTitleDisplayMode(.inline)
           .toolbar(.visible, for: .navigationBar)
       }
       .id(owner)
-      .onAppear {
-        api.authorizationFailed = { action("renew", "") }
-        action("clients-mounted", "")
-      }
     } else if let api = registry.sessions[owner] {
       ChatWorkspace(api: api, action: action)
         .environment(\.channelSectionAction, { action("channel-section", $0) })
@@ -207,6 +220,7 @@ private struct PhoneNavigationView: View {
   @State private var pages: [String: ChatAPI] = [:]
   @State private var path: [String] = []
   @State private var pendingBack: String?
+  let clientsAction: (String, String, String, Int) -> Void
   let send: (String, String, String, Int?) -> Void
 
   private func update(_ route: PhoneDestination?, sessions: [String: ChatAPI]) {
@@ -234,17 +248,17 @@ private struct PhoneNavigationView: View {
       return
     }
     guard let owner = route.owner, let api = sessions[owner], api.generation == route.generation,
-      api.path == route.address else { return }
+      api.presentationPath == route.address else { return }
     pendingBack = nil
     // A semantic Back may replace a deep link. Reuse its already-rendered parent in either case.
-    let seen = path.lastIndex { $0 == route.key || pages[$0]?.path == route.address }
+    let seen = path.lastIndex { $0 == route.key || pages[$0]?.presentationPath == route.address }
     let key = seen.map { path[$0] } ?? route.key
     if seen == nil && !api.readyForPresentation && route.kind != "clients" { return }
     if pages[key] !== api { pages[key] = api }
     if path.last == key { return }
     let next: [String]
     if let seen { next = Array(path.prefix(through: seen)) }
-    else if let last = path.last, pages[last]?.path == route.parent { next = path + [key] }
+    else if let last = path.last, pages[last]?.presentationPath == route.parent { next = path + [key] }
     else { next = [key] }
     let outgoing = path.last
     withAnimation(reduceMotion ? nil : .default) { path = next }
@@ -256,6 +270,13 @@ private struct PhoneNavigationView: View {
     NavigationStack(path: Binding(get: { path }, set: { next in
       guard next.count < path.count, pendingBack == nil, let route = state.destination,
         let owner = route.owner else { return }
+      if route.kind == "clients" {
+        // Wait for the shell's accepted Back. A replaced query can retire this gesture in flight.
+        guard let key = path.last, let shown = pages[key], shown === registry.sessions[owner],
+          let location = shown.clientsLocation, location.address == route.address else { return }
+        clientsAction(owner, "back", "", location.revision)
+        return
+      }
       pendingBack = route.key
       path.removeLast()
       send(owner, "back", "", nil)
@@ -274,12 +295,11 @@ private struct PhoneNavigationView: View {
       .background(NativeChatStatusInkObserver())
       .toolbar(.hidden, for: .navigationBar)
       .navigationDestination(for: String.self) { key in
-        if let api = pages[key], ClientsPageRoute(api.path) == nil || registry.sessions[api.owner] === api {
+        if let api = pages[key], api.clientsLocation == nil || registry.sessions[api.owner] === api {
           let action: ChatAction = { id, value in send(api.owner, id, value, nil) }
           Group {
-            if ClientsPageRoute(api.path) != nil {
-              ClientsPage(api: api, route: api.path, navigate: { action("navigate", $0) }).id(api.owner)
-                .onAppear { action("clients-mounted", "") }
+            if api.clientsLocation != nil {
+              NativeClientsBody(api: api) { clientsAction(api.owner, $0, $1, $2) }.id(api.owner)
             } else {
               NativeChatPage(api: api, path: api.path, action: action)
             }
@@ -288,14 +308,16 @@ private struct PhoneNavigationView: View {
             .environment(\.openMessagePresenter, { action("present-message", $0) })
             .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: palette.clearance) }
             .toolbar(.visible, for: .navigationBar)
-            .onAppear { api.authorizationFailed = { action("renew", "") } }
+            .onAppear {
+              if api.clientsLocation == nil { api.authorizationFailed = { action("renew", "") } }
+            }
         }
       }
     }
     .accessibilityIdentifier("nessie.interface.navigation")
     .task(id: registry.sessions[state.destination?.owner ?? ""]?.owner) {
       guard let route = state.destination, route.kind == "chat", let owner = route.owner, let api = registry.sessions[owner],
-        !path.contains(where: { pages[$0]?.path == route.address }), !api.readyForPresentation else { return }
+        !path.contains(where: { pages[$0]?.presentationPath == route.address }), !api.readyForPresentation else { return }
       api.authorizationFailed = { send(owner, "renew", "", nil) }
       // A slow connection still opens a cancellable native screen. Its loader shares this request.
       let reveal = Task { @MainActor in
@@ -520,8 +542,11 @@ final class ChatSurfaceView: ExpoView {
       }))
       return
     }
+    let emitClients: (String, String, String, Int) -> Void = { [weak self] owner, id, value, revision in
+      self?.onAction(["owner": owner, "id": id, "value": value, "clientsRevision": revision])
+    }
     if owner == "navigation" {
-      host.rootView = AnyView(LocalizedChatRoot(palette: palette, content: PhoneNavigationView(state: navigation) {
+      host.rootView = AnyView(LocalizedChatRoot(palette: palette, content: PhoneNavigationView(state: navigation, clientsAction: emitClients) {
         [weak self] owner, id, value, revision in
         var event: [String: Any] = ["owner": owner, "id": id, "value": value]
         if let revision { event["columnRevision"] = revision }
@@ -543,7 +568,7 @@ final class ChatSurfaceView: ExpoView {
       return
     }
     host.rootView = AnyView(
-      LocalizedChatRoot(palette: palette, content: NativeDestination(owner: owner) { [weak self] id, value in
+      LocalizedChatRoot(palette: palette, content: NativeDestination(owner: owner, clientsAction: { emitClients(owner, $0, $1, $2) }) { [weak self] id, value in
         self?.onAction(["owner": owner, "id": id, "value": value])
       }))
   }

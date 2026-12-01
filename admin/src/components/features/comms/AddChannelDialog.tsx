@@ -14,9 +14,8 @@ import { useSmsStatus } from '../../../facades/sms/hooks'
 import { SmsConnectForm } from './SmsConnectForm'
 import { ChannelAudiencePicker, type ClientsChannelAudience } from './ChannelAudiencePicker'
 import { MailboxConnectionForm } from '../mailbox-connections/MailboxConnectionForm'
-import { connectedMailSettingsPath } from '../../../facades/mail/settings-path'
+import { connectedMailSettingsPath, teamGoogleReviewUrl } from '../../../facades/mail/settings-path'
 import { useSessionTeam } from '../../../facades/projects/hooks'
-import { appDocumentPath } from '../../../lib/team-path'
 import { WebsiteChatCreateForm } from './website-chat/WebsiteChatCreateForm'
 
 /**
@@ -105,7 +104,7 @@ export const AddChannelDialog = ({
 
   if (open && (emailStep === 'personal' || emailStep === 'team')) {
     return <MailboxConnectionForm scope="user" startOpen onClose={close}
-      googleReturnTo={emailStep === 'team' ? new URL(appDocumentPath('/settings/google?reviewChannel=team'), window.location.origin).href : undefined}
+      googleReturnTo={emailStep === 'team' ? teamGoogleReviewUrl() : undefined}
       onConnected={(account) => {
         const settings = connectedMailSettingsPath({ id: account.id, scope: 'personal', source: 'mailbox' })
         void navigate(emailStep === 'team' ? settings + '?reviewChannel=team' : settings)

@@ -271,6 +271,14 @@ const AuthenticatedAdminShellLayout = () => {
     required: billingAccess.required, allowed: billingAccess.data?.access.allowed, failed: billingAccess.isError,
   }, needsIntro ? introDecision : 'ready') : 'web';
   const showNativeClients = clientsMode === 'native';
+  const previousClientsView = useRef<{ key: string; pathname: string; locationKey: string } | null>(null);
+  const previous = previousClientsView.current;
+  const clientsViewKey = previous?.pathname === location.pathname
+    && (previous.locationKey === location.key || navigationType === 'REPLACE') ? previous.key : location.key;
+  useLayoutEffect(() => {
+    previousClientsView.current = showNativeClients
+      ? { key: clientsViewKey, pathname: location.pathname, locationKey: location.key } : null;
+  }, [showNativeClients, clientsViewKey, location.pathname, location.key]);
   const nativeChatRoute = phoneLayout && isNativePhoneChatRoute(shell.pathname);
   const showNativeChat = nativeChatRoute
     && canPresentNativeChatLocation(shell.pathname, location, navigationType, webChatPath.current);
@@ -397,7 +405,7 @@ const AuthenticatedAdminShellLayout = () => {
   // column is its own navigation stack: a detail → nested push slides inside
   // this column with the detail retained beneath, exactly as on a phone.
   const clientsPage = showNativeClients
-    ? <NativeClientsColumn key={location.key} onDenied={() => setDeniedClientsKey(location.key)} />
+    ? <NativeClientsColumn key={clientsViewKey} viewKey={clientsViewKey} onDenied={() => setDeniedClientsKey(location.key)} />
     : clientsMode === 'loading' ? <Skeleton variant="detail" /> : null;
   const mainContent = phoneLayout ? (
     <main
@@ -486,7 +494,7 @@ const AuthenticatedAdminShellLayout = () => {
             <ShellStateProvider value={shellState}>
                 {phoneLayout && supportsNativeChat() && readNativeShellInfo()?.channelsHome === 1 &&
                   <NativePhoneChat path="/channels-home" logout={shell.logoutAndRedirect} />}
-                {(supportsNativeChat() || clientsAvailable) && <NativePhoneDestination
+                {(supportsNativeChat() || clientsAvailable) && <NativePhoneDestination viewKey={showNativeClients ? clientsViewKey : undefined}
                   kind={showNativeClients ? (phoneLayout ? 'clients' : 'clients-column') :
                     showNativeChat ? 'chat' : phoneRootUsesListAsPage && supportsNativeChat() ? 'menu' : 'web'} />}
                 <SiteAgentFallbackRail />

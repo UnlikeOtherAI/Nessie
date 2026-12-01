@@ -8,7 +8,8 @@ import { getBaseUrl } from '../../lib/api-client'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useFocusMode } from '../../providers/FocusModeProvider'
 import { teamsFromMe } from '../../lib/teams'
-import { currentAppFolder, sharedBrowserOrigin } from '../../lib/team-path'
+import { teamGoogleReviewUrl } from '../../facades/mail/settings-path'
+import { currentAppFolder, currentTeamPath, sharedBrowserOrigin } from '../../lib/team-path'
 import { useTeamSelect } from './useTeamSelect'
 import { holdNativeInterfaceForeground } from '../../navigation/native-interface-foreground'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
@@ -42,7 +43,7 @@ const post = (data: object) => {
 }
 
 // Publish the ledger decision separately from a screen's short-lived credential or menu commands.
-export function NativePhoneDestination({ kind }: { kind: 'menu' | 'chat' | 'clients' | 'clients-column' | 'web' }) {
+export function NativePhoneDestination({ kind, viewKey }: { viewKey?: string; kind: 'menu' | 'chat' | 'clients' | 'clients-column' | 'web' }) {
   const location = useLocation()
   const navigation = usePhoneNavigation()
   const scope = useSyncExternalStore(subscribeTeamContent, readTeamContentContext, readTeamContentContext)
@@ -51,7 +52,7 @@ export function NativePhoneDestination({ kind }: { kind: 'menu' | 'chat' | 'clie
   const address = location.pathname + location.search + location.hash
   useLayoutEffect(() => {
     if (!(supportsNativeChat() || supportsNativeClients()) || !scope.key || !isCurrentTeamContent(scope)) return
-    const destination = { kind, key: location.key, address, parent, generation: scope.generation }
+    const destination = { kind, viewKey, key: location.key, address, parent, generation: scope.generation }
     const revision = ++nextRevision
     const publish = () => {
       clientsPublication = kind.startsWith('clients') ? { revision, ...destination } : undefined
@@ -67,7 +68,7 @@ export function NativePhoneDestination({ kind }: { kind: 'menu' | 'chat' | 'clie
       window.removeEventListener('nessie:native-chat-ready', publish)
       scope.signal.removeEventListener('abort', clear)
     }
-  }, [scope, location.key, address, kind, parent])
+  }, [scope, location.key, address, kind, parent, viewKey])
   useLayoutEffect(() => () => {
     if (supportsNativeChat() || supportsNativeClients()) post({ retireScope: scope.generation, detach: !scope.signal.aborted })
   }, [scope])
@@ -76,8 +77,8 @@ export function NativePhoneDestination({ kind }: { kind: 'menu' | 'chat' | 'clie
 
 // Mounted instead of the phone's React route. The installed app owns the screen,
 // its API reads, mutations and stream. The signed-in shell owns renewal and navigation.
-export function NativePhoneChat({ path, close, logout, openAccountInWeb, clients, onDenied, onMounted }: {
-  clients?: boolean; onDenied?: () => void; onMounted?: () => void
+export function NativePhoneChat({ path, close, logout, openAccountInWeb, clientsKey, onDenied, onMounted }: {
+  clientsKey?: string; onDenied?: () => void; onMounted?: () => void
   path: string; close?: () => void; logout?: () => void; openAccountInWeb?: () => void
 }) {
   const [sections, setSections] = useState('')
@@ -92,15 +93,16 @@ export function NativePhoneChat({ path, close, logout, openAccountInWeb, clients
   // the underlying location. Its own close handler still owns dismissal.
   const routeKey = !home && isRoute ? location.key : path
   const routeAddress = isRoute ? location.pathname + location.search + location.hash : undefined
-  const grantPath = clients && routeAddress ? routeAddress : path
+  const clients = clientsKey !== undefined
+  const ownerKey = clientsKey ?? routeKey
   const supportsSurface = clients ? supportsNativeClients : supportsNativeChat
   const teams = teamsFromMe(me, 'work')
   const { select } = useTeamSelect({ activeTeamId: me?.context.teamId ?? null, onDone: close ?? (() => {}) })
-  const current = useRef({ sections, open, close, logout, refreshAccessToken, navigation, routeKey,
+  const current = useRef({ sections, open, close, logout, refreshAccessToken, navigation, ownerKey, routeKey,
     routeAddress, routeState: location.state, token, openAccountInWeb, onDenied, onMounted,
     listSignedInAccounts, switchAccount, select, teams, toggleFocusMode, updating })
   useLayoutEffect(() => {
-    current.current = { sections, open, close, logout, refreshAccessToken, navigation, routeKey,
+    current.current = { sections, open, close, logout, refreshAccessToken, navigation, ownerKey, routeKey,
       routeAddress, routeState: location.state, token, openAccountInWeb, onDenied, onMounted,
     listSignedInAccounts, switchAccount, select, teams, toggleFocusMode, updating }
   })
@@ -123,7 +125,7 @@ export function NativePhoneChat({ path, close, logout, openAccountInWeb, clients
     }
     let retired = false
     let backPending = false
-    const isCurrentOwner = () => !retired && current.current.routeKey === routeKey
+    const isCurrentOwner = () => !retired && current.current.ownerKey === ownerKey
       && isCurrentTeamContent(scope) && supportsSurface()
     const retire = () => {
       if (retired) return
@@ -133,7 +135,7 @@ export function NativePhoneChat({ path, close, logout, openAccountInWeb, clients
     }
     const act = (e: Event) => {
       const { open, close, logout, refreshAccessToken, listSignedInAccounts, switchAccount,
-        navigation, routeAddress, routeState, openAccountInWeb, select, teams } = current.current
+        navigation, routeKey, routeAddress, routeState, openAccountInWeb, select, teams } = current.current
       const info = (e as CustomEvent<{ owner: string; id: string; value: string; revision?: number
         epoch?: number; routeKey?: string; address?: string; generation?: string }>).detail
       if (!isCurrentOwner() || info?.owner !== owner) return
@@ -220,7 +222,8 @@ export function NativePhoneChat({ path, close, logout, openAccountInWeb, clients
       }
       if (info.id === 'renew' && sessionMode === 'renewable') {
         void refreshAccessToken().catch(() => {
-          if (isCurrentOwner()) {
+          if (isCurrentOwner() && (!clients || (info.revision === clientsPublication?.revision
+            && routeKey === current.current.routeKey))) {
             post({ owner, routeKey, retire: true, denied: true })
             current.current.onDenied?.()
           }
@@ -239,10 +242,12 @@ export function NativePhoneChat({ path, close, logout, openAccountInWeb, clients
     window.addEventListener('nessie:native-chat-navigation', act)
     scope.signal.addEventListener('abort', retire, { once: true })
     sendToken.current = credential => {
+      const { routeKey, routeAddress } = current.current
+      const grantPath = clients ? routeAddress : path
       if (clients && (!clientsPublication || clientsPublication.key !== routeKey
         || clientsPublication.address !== grantPath || clientsPublication.generation !== scope.generation)) return
-      if (isCurrentOwner()) post({ owner, path: grantPath, ...(clients && { surface: 'clients',
-        revision: clientsPublication?.revision }), routeKey, generation: scope.generation, token: credential,
+      if (isCurrentOwner()) post({ owner, path: grantPath, ...(clients && { surface: 'clients', viewKey: ownerKey,
+        teamGoogleReviewURL: teamGoogleReviewUrl(), routeBase: currentTeamPath(), revision: clientsPublication?.revision }), routeKey, generation: scope.generation, token: credential,
         userId, organizationId, teamId, apiOrigin, sections: current.current.sections,
         messageLinkEntry: new URL(currentAppFolder() + '/login', sharedBrowserOrigin() ?? window.location.origin).href,
         teams: JSON.stringify(current.current.teams.map(({ teamId: id, label, avatarImageUrl: image }) =>
@@ -263,7 +268,7 @@ export function NativePhoneChat({ path, close, logout, openAccountInWeb, clients
       scope.signal.removeEventListener('abort', retire)
       retire()
     }
-  }, [path, grantPath, clients, supportsSurface, routeKey, isRoute, signedIn, userId, teamId, organizationId, sessionMode, home, scope])
+  }, [path, clients, supportsSurface, ownerKey, isRoute, signedIn, userId, teamId, organizationId, sessionMode, home, scope])
   useEffect(() => {
     if (token) sendToken.current?.(token)
   }, [path, routeKey, token, userId, teamId, organizationId, sessionMode, sections])

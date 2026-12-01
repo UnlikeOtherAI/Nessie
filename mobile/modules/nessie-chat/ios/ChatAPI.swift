@@ -19,7 +19,22 @@ final class ChatAPI: ObservableObject {
   let teams: [ChatValue]
   private let teamDirectoryJSON: String
   let owner: String
+  struct ClientsLocation: Equatable {
+    let address: String
+    let revision: Int
+
+    init?(_ grant: [String: String]) {
+      guard grant["surface"] == "clients", let address = grant["path"],
+        let revision = Int(grant["clientsRevision"] ?? ""), revision > 0 else { return nil }
+      self.address = address
+      self.revision = revision
+    }
+
+    var pathname: Substring? { address.split(whereSeparator: { $0 == "?" || $0 == "#" }).first }
+  }
+  @Published private(set) var clientsLocation: ClientsLocation?
   let path: String
+  var presentationPath: String { clientsLocation?.address ?? path }
   let userID: String
   let teamID: String
   private let organizationID: String
@@ -27,6 +42,7 @@ final class ChatAPI: ObservableObject {
   let generation: String
   let endpoint: URL
   let adminOrigin: URL?
+  let teamGoogleReviewURL: URL?
   let drafts: ChatDrafts
   private let credentialLock = NSLock()
   private var token: String
@@ -47,6 +63,7 @@ final class ChatAPI: ObservableObject {
     self.teams =
       (try? JSONDecoder().decode([ChatValue].self, from: Data(teamDirectoryJSON.utf8))) ?? []
     self.owner = owner
+    self.clientsLocation = ClientsLocation(grant)
     self.path = path
     self.userID = user
     self.teamID = team
@@ -56,6 +73,7 @@ final class ChatAPI: ObservableObject {
     self.generation = generation
     self.organizationID = organization
     self.messageLinkEntry = grant["messageLinkEntry"].flatMap(URL.init(string:))
+    self.teamGoogleReviewURL = grant["teamGoogleReviewURL"].flatMap(URL.init(string:))
     self.adminOrigin = grant["adminOrigin"].flatMap(URL.init(string:))
     self.endpoint = origin
     self.token = token
@@ -92,16 +110,22 @@ final class ChatAPI: ObservableObject {
   }
   func renew(_ grant: [String: String], _ origin: String) {
     guard grant["generation"] == generation, grant["teamId"] == teamID, grant["userId"] == userID,
-      grant["organizationId"] == drafts.scope.organization, grant["path"] == path,
+      grant["organizationId"] == drafts.scope.organization,
       URL(string: origin) == endpoint, let replacement = grant["token"],
       !replacement.isEmpty
     else { return }
+    let location = ClientsLocation(grant)
+    if let current = clientsLocation {
+      guard let location, location.pathname == current.pathname,
+        location.revision > current.revision || location == current else { return }
+    } else if location != nil || grant["path"] != path { return }
     let next = Self.sectionModel(grant)
     if next != sections { sections = next }
     credentialLock.lock()
     let changed = !token.isEmpty && token != replacement
     if changed { token = replacement }
     credentialLock.unlock()
+    if location != clientsLocation { clientsLocation = location }
     if changed {
       for child in children.allObjects { child.replaceToken(replacement) }
       credentialRevision += 1
@@ -112,9 +136,11 @@ final class ChatAPI: ObservableObject {
     credentialLock.lock()
     defer { credentialLock.unlock() }
     guard !token.isEmpty else { return nil }
-    let grant = ["owner": owner, "path": path, "generation": generation, "userId": userID,
+    var grant = ["owner": owner, "path": path, "generation": generation, "userId": userID,
       "teamId": teamID, "organizationId": organizationID, "token": token,
       "messageLinkEntry": messageLinkEntry?.absoluteString ?? "", "teams": teamDirectoryJSON]
+    grant["teamGoogleReviewURL"] = teamGoogleReviewURL?.absoluteString
+    grant["adminOrigin"] = adminOrigin?.absoluteString
     guard let page = ChatAPI(grant, endpoint.absoluteString, drafts: drafts) else { return nil }
     page.authorizationFailed = { [weak self] in self?.authorizationFailed?() }
     children.add(page)
@@ -145,6 +171,7 @@ final class ChatAPI: ObservableObject {
   }
 
   func retire() {
+    authorizationFailed = nil
     preparation?.cancel()
     for page in children.allObjects { page.retire() }
     children.removeAllObjects()

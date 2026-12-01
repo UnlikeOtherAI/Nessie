@@ -1,7 +1,7 @@
 import { requireNativeViewManager } from 'expo-modules-core'
 import type { ViewProps } from 'react-native'
 
-export type NativeChatAction = { owner: string; id: string; value: string; columnRevision?: number; revision?: number; epoch?: number; generation?: string; routeKey?: string; address?: string }
+export type NativeChatAction = { owner: string; id: string; value: string; columnRevision?: number; revision?: number; clientsRevision?: number; epoch?: number; generation?: string; routeKey?: string; address?: string }
 export type NativeChatViewProps = ViewProps & {
   owner: string
   teamPicker?: string

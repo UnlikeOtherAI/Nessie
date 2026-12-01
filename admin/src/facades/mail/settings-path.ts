@@ -1,4 +1,9 @@
+import { appDocumentPath } from '../../lib/team-path'
 import type { ConnectedMailSource } from '@nessie/schemas'
+
+/** OAuth returns to the selected team's review on the current document's origin. */
+export const teamGoogleReviewUrl = (): string =>
+  new URL(appDocumentPath('/settings/google?reviewChannel=team'), window.location.origin).href
 
 export type MailSettingsTarget = {
   id: string
