@@ -55,7 +55,7 @@
     "after": [
       "Stranica prikazuje <strong>Uživo na …</strong> kada se balončić učita na vašem sajtu. Poruke stižu u inbox Klijenata.",
       "У одељку <strong>Show on</strong> изаберите мобилни телефон, таблет и/или рачунар. На почетку су изабране све три опције; поништите све изборе да бисте свуда сакрили ћаскање. Одлучује ширина прегледача: телефон испод 768 px, таблет 768–1023 px, рачунар од 1024 px. Преглед изгледа остаје видљив.",
-      "Sve na stranici za dizajn čuva se dok to menjate. Da biste kasnije promenili razgovor, otvorite ga iz <strong>Kanala</strong> ili pritisnite <strong>Podešavanja kanala</strong> u prijemnom sandučetu kada prikazuje samo taj razgovor.",
+      "Na iPhone uređaju nakon izmene teksta dodirnite <strong>Save</strong>. U veb-aplikaciji izmene se čuvaju automatski. Da biste kasnije promenili razgovor, otvorite ga iz <strong>Kanala</strong> ili pritisnite <strong>Podešavanja kanala</strong> u prijemnom sandučetu kada prikazuje samo taj razgovor.",
       "Da biste uklonili balončić sa svog sajta, isključite <strong>Prikaži na sajtu</strong> pod <strong>Postavite ga na svoj sajt</strong>. Nestaje za nekoliko minuta, a razgovori ostaju u inboxu.",
       "Dok posetiocima ne odgovara nijedan agent, status stranice kaže <strong>Posetiocima još ne odgovara nijedan agent</strong>, a svaki razgovor u inboxu obrađuje vaš tim."
     ],
@@ -176,7 +176,7 @@
     "steps": [
       "Otvorite stranicu kanala i pronađite agenta pod <strong>Agenti</strong>. Kod razgovora na sajtu nalazi se u koraku <strong>Ko odgovara</strong>.",
       "Dajte mu <strong>Nacrti na odobrenje</strong> ili <strong>Odgovara automatski</strong>, a kod imejla <strong>Nacrt</strong>. Ispod uloge pojavljuje se polje.",
-      "Napišite uputstva. Čuvaju se dok pišete."
+      "Na iPhone uređaju nakon izmene teksta dodirnite <strong>Save</strong>. U veb-aplikaciji izmene se čuvaju automatski."
     ],
     "after": [
       "Agent ih dobija svaki put kada na ovaj kanal stigne poruka kupca, odvojeno od onoga što je kupac napisao. Nigde drugde ih ne dobija.",

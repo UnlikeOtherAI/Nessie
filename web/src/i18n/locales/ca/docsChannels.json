@@ -55,7 +55,7 @@
     "after": [
       "La pàgina mostra <strong>En línia a …</strong> quan la bombolla es carrega a la teva web. Els missatges arriben a la safata de Clients.",
       "A <strong>Show on</strong>, selecciona mòbil, tauleta i/o ordinador. Inicialment estan seleccionades les tres opcions; desmarca-les totes per amagar el xat a tot arreu. Es fa servir l’amplada del navegador: mòbil per sota de 768 px, tauleta de 768 a 1023 px i ordinador a partir de 1024 px. La previsualització del disseny continua visible.",
-      "Tot el que hi ha a la pàgina de disseny es desa a mesura que ho canvieu. Per canviar el xat més endavant, cal obrir-lo des de <strong>Canals</strong>, o prémer <strong>Configuració del canal</strong> a la safata d'entrada quan només mostra aquest xat.",
+      "A l’iPhone, toca <strong>Save</strong> després d’editar el text. A l’aplicació web, els canvis es desen automàticament. Per canviar el xat més endavant, cal obrir-lo des de <strong>Canals</strong>, o prémer <strong>Configuració del canal</strong> a la safata d'entrada quan només mostra aquest xat.",
       "Per treure la bombolla de la teva web, cal desactivar <strong>Mostra-ho a la teva web</strong> a <strong>Posa-ho a la teva web</strong>. Desapareix en pocs minuts i les converses es queden a la safata d'entrada.",
       "Mentre cap agent no respon els visitants, l'estat de la pàgina diu <strong>Cap agent respon encara els visitants</strong>, i el teu equip respon cada xat a la safata d'entrada."
     ],
@@ -176,7 +176,7 @@
     "steps": [
       "Obre la pàgina del canal i troba l'agent a <strong>Agents</strong>. En un xat web, és al pas <strong>Qui respon</strong>.",
       "Dona-li <strong>Esborranys per aprovar</strong> o <strong>Respon automàticament</strong>, o <strong>Esborrany</strong> al correu. La caixa apareix sota el rol.",
-      "Escriu les instruccions. Es desen mentre escrius."
+      "A l’iPhone, toca <strong>Save</strong> després d’editar el text. A l’aplicació web, els canvis es desen automàticament."
     ],
     "after": [
       "L'agent les rep cada vegada que arriba un missatge d'un client en aquest canal, separades del que ha escrit el client. No li arriben enlloc més.",

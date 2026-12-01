@@ -55,7 +55,7 @@
     "after": [
       "The page shows <strong>Live on …</strong> once the bubble loads on your site. Messages arrive in the Clients inbox.",
       "Under <strong>Show on</strong>, select Mobile, Tablet and/or Desktop. All three start selected; clear all three to hide the chat everywhere. The choice follows browser width: mobile below 768 px, tablet 768–1023 px, desktop from 1024 px. The design preview stays visible.",
-      "Everything on the design page saves as you change it. To change the chat later, open it from <strong>Channels</strong>, or press <strong>Channel settings</strong> in the inbox while it shows only that chat.",
+      "On iPhone, tap <strong>Save</strong> after editing text. In the web app, changes save automatically. To change the chat later, open it from <strong>Channels</strong>, or press <strong>Channel settings</strong> in the inbox while it shows only that chat.",
       "To take the bubble off your website, turn off <strong>Show on your website</strong> in <strong>Put it on your website</strong>. It disappears within a few minutes, and its conversations stay in the inbox.",
       "While no agent answers visitors, the page’s status says <strong>No agent answers visitors yet</strong>, and your team answers every chat in the inbox."
     ],
@@ -176,7 +176,7 @@
     "steps": [
       "Open the channel’s page and find the agent under <strong>Agents</strong>. On a website chat, it is in the <strong>Who answers</strong> step.",
       "Give it <strong>Drafts for approval</strong> or <strong>Replies automatically</strong>, or <strong>Draft</strong> on email. The box appears under the role.",
-      "Write the instructions. They save as you type."
+      "On iPhone, tap <strong>Save</strong> after editing text. In the web app, changes save automatically."
     ],
     "after": [
       "The agent gets them each time a customer’s message arrives on this channel, kept apart from what the customer wrote. They do not reach it anywhere else.",

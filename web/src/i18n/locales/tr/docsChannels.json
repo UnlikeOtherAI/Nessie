@@ -55,7 +55,7 @@
     "after": [
       "Balon sitenizde yüklendiğinde sayfa <strong>Şurada canlı …</strong> yazar. Mesajlar Clients gelen kutusuna düşer.",
       "<strong>Show on</strong> altında telefon, tablet ve/veya masaüstünü seçin. Başlangıçta üçü de seçilidir; sohbeti her yerde gizlemek için tüm seçimleri kaldırın. Tarayıcı genişliği esas alınır: telefon 768 px altı, tablet 768–1023 px, masaüstü 1024 px ve üzeri. Tasarım önizlemesi görünür kalır.",
-      "Tasarım sayfasındaki her şey değiştirdikçe kaydedilir. Sohbeti daha sonra değiştirmek için <strong>Kanallar</strong>’dan açın ya da yalnızca bu sohbet görünürken gelen kutusunda <strong>Kanal ayarları</strong>’na basın.",
+      "iPhone’da metni düzenledikten sonra <strong>Save</strong> düğmesine dokunun. Web uygulamasında değişiklikler otomatik olarak kaydedilir. Sohbeti daha sonra değiştirmek için <strong>Kanallar</strong>’dan açın ya da yalnızca bu sohbet görünürken gelen kutusunda <strong>Kanal ayarları</strong>’na basın.",
       "Balonu web sitenizden kaldırmak için <strong>Web sitenizde yayınlayın</strong> altındaki <strong>Web sitenizde göster</strong> seçeneğini kapatın. Birkaç dakika içinde kaybolur, konuşmaları ise gelen kutusunda kalır.",
       "Ziyaretçilere yanıt veren bir ajan olmadığı sürece sayfanın durumu <strong>No agent answers visitors yet</strong> der ve ekibiniz her sohbeti gelen kutusunda yanıtlar."
     ],
@@ -176,7 +176,7 @@
     "steps": [
       "Kanalın sayfasını açın ve ajanı <strong>Ajanlar</strong> altında bulun. Bir web sitesi sohbetinde <strong>Kim yanıtlar</strong> adımındadır.",
       "Ona <strong>Onay için taslaklar</strong> veya <strong>Otomatik yanıtlar</strong> rolünü, e-postada ise <strong>Taslak</strong> rolünü verin. Kutu rolün altında görünür.",
-      "Talimatları yazın. Yazdıkça kaydedilir."
+      "iPhone’da metni düzenledikten sonra <strong>Save</strong> düğmesine dokunun. Web uygulamasında değişiklikler otomatik olarak kaydedilir."
     ],
     "after": [
       "Ajan bunları bu kanala her müşteri iletisi geldiğinde, müşterinin yazdığından ayrı olarak alır. Başka hiçbir yerde ona ulaşmazlar.",

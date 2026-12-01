@@ -55,7 +55,7 @@
     "after": [
       "Stran prikaže <strong>V živo na …</strong>, ko se mehurček naloži na vašem spletnem mestu. Sporočila prispejo v nabiralnik Clients.",
       "V razdelku <strong>Show on</strong> izberite telefon, tablico in/ali računalnik. Na začetku so izbrane vse tri možnosti; počistite vse izbire, da skrijete klepet povsod. Odloča širina brskalnika: telefon pod 768 px, tablica 768–1023 px, računalnik od 1024 px. Predogled videza ostane viden.",
-      "Vse, kar spremenite na strani za oblikovanje, se shrani sproti. Da klepet pozneje spremenite, ga odprite iz <strong>Kanali</strong> ali pritisnite <strong>Nastavitve kanala</strong> v nabiralniku, ko prikazuje samo ta klepet.",
+      "V iPhonu po urejanju besedila tapnite <strong>Save</strong>. V spletni aplikaciji se spremembe shranijo samodejno. Da klepet pozneje spremenite, ga odprite iz <strong>Kanali</strong> ali pritisnite <strong>Nastavitve kanala</strong> v nabiralniku, ko prikazuje samo ta klepet.",
       "Če želite mehurček odstraniti s svojega spletnega mesta, v razdelku <strong>Postavite na svoje spletno mesto</strong> izklopite <strong>Prikaži na svojem spletnem mestu</strong>. Izgine v nekaj minutah, njegovi pogovori pa ostanejo v nabiralniku.",
       "Dokler obiskovalcem ne odgovarja noben agent, stanje strani pravi <strong>Obiskovalcem še ne odgovarja noben agent</strong>, vsak klepet pa v nabiralniku obravnava vaša ekipa."
     ],
@@ -176,7 +176,7 @@
     "steps": [
       "Odprite stran kanala in poiščite agenta pod <strong>Agenti</strong>. Pri klepetu na spletnem mestu je v koraku <strong>Kdo odgovarja</strong>.",
       "Dajte mu <strong>Osnutki za odobritev</strong> ali <strong>Samodejno odgovarja</strong>, pri e-pošti <strong>Osnutek</strong>. Pod vlogo se prikaže polje.",
-      "Napišite navodila. Shranjujejo se sproti."
+      "V iPhonu po urejanju besedila tapnite <strong>Save</strong>. V spletni aplikaciji se spremembe shranijo samodejno."
     ],
     "after": [
       "Agent jih dobi vsakič, ko na ta kanal prispe stranki sporočilo, ločeno od tega, kar je napisala stranka. Nikjer drugje jih ne dobi.",

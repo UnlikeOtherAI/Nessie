@@ -55,7 +55,7 @@
     "after": [
       "Siden viser <strong>Live på …</strong>, når boblen er indlæst på din side. Beskeder kommer ind i Clients-indbakken.",
       "Vælg mobil, tablet og/eller computer under <strong>Show on</strong>. Alle tre er valgt fra starten; fjern alle markeringer for at skjule chatten overalt. Det afhænger af browserens bredde: mobil under 768 px, tablet 768–1023 px, computer fra 1024 px. Forhåndsvisningen af designet forbliver synlig.",
-      "Alt på designsiden gemmes, mens du ændrer det. Du kan ændre chatten senere ved at åbne den under <strong>Kanaler</strong> eller trykke på <strong>Kanalindstillinger</strong> i indbakken, når den kun viser den chat.",
+      "Tryk på <strong>Save</strong> på iPhone, når du har redigeret teksten. I webappen gemmes ændringerne automatisk. Du kan ændre chatten senere ved at åbne den under <strong>Kanaler</strong> eller trykke på <strong>Kanalindstillinger</strong> i indbakken, når den kun viser den chat.",
       "Vil du fjerne boblen fra din hjemmeside, slår du <strong>Vis på din hjemmeside</strong> fra under <strong>Sæt den på din hjemmeside</strong>. Den forsvinder i løbet af få minutter, og samtalerne bliver liggende i indbakken.",
       "Så længe ingen agent svarer besøgende, siger sidens status <strong>Ingen agent svarer endnu besøgende</strong>, og dit team besvarer hver chat i indbakken."
     ],
@@ -176,7 +176,7 @@
     "steps": [
       "Åbn kanalens side og find agenten under <strong>Agenter</strong>. På et website-chat er den i trinnet <strong>Hvem svarer</strong>.",
       "Giv den <strong>Udkast til godkendelse</strong> eller <strong>Svarer automatisk</strong>, eller <strong>Udkast</strong> på mail. Feltet vises under rollen.",
-      "Skriv instruktionerne. De gemmes, mens du skriver."
+      "Tryk på <strong>Save</strong> på iPhone, når du har redigeret teksten. I webappen gemmes ændringerne automatisk."
     ],
     "after": [
       "Agenten får dem, hver gang en kundes besked kommer ind på denne kanal, holdt adskilt fra det, kunden skrev. De når den ikke andre steder.",

@@ -55,7 +55,7 @@
     "after": [
       "La página muestra <strong>En directo en …</strong> cuando el globo se carga en tu sitio. Los mensajes llegan a la bandeja de Clientes.",
       "En <strong>Mostrar en</strong>, selecciona Móvil, Tableta u Ordenador. Las tres opciones están seleccionadas inicialmente; desmárcalas todas para ocultar el chat en todas partes. Se usa el ancho del navegador: móvil por debajo de 768 px, tableta de 768 a 1023 px y ordenador desde 1024 px. La vista previa del diseño sigue visible.",
-      "Todo lo de la página de diseño se guarda a medida que lo cambia. Para cambiar el chat más adelante, ábralo desde <strong>Canales</strong> o pulse <strong>Configuración del canal</strong> en la bandeja de entrada cuando solo muestre ese chat.",
+      "En el iPhone, pulse <strong>Guardar</strong> después de editar el texto. En la aplicación web, los cambios se guardan automáticamente. Para cambiar el chat más adelante, ábralo desde <strong>Canales</strong> o pulse <strong>Configuración del canal</strong> en la bandeja de entrada cuando solo muestre ese chat.",
       "Para quitar el globo de tu web, desactiva <strong>Mostrar en tu sitio web</strong> en <strong>Ponlo en tu web</strong>. Desaparece en pocos minutos y sus conversaciones se quedan en la bandeja de entrada.",
       "Mientras ningún agente responde a los visitantes, el estado de la página dice <strong>Ningún agente responde todavía a los visitantes</strong>, y tu equipo responde todos los chats en la bandeja de entrada."
     ],
@@ -176,7 +176,7 @@
     "steps": [
       "Abre la página del canal y busca al agente en <strong>Agentes</strong>. En un chat web está en el paso <strong>Quién responde</strong>.",
       "Dale <strong>Borradores para aprobar</strong> o <strong>Responde automáticamente</strong>, o <strong>Borrador</strong> en el correo. El cuadro aparece bajo el rol.",
-      "Escribe las instrucciones. Se guardan mientras escribes."
+      "En el iPhone, pulse <strong>Guardar</strong> después de editar el texto. En la aplicación web, los cambios se guardan automáticamente."
     ],
     "after": [
       "El agente las recibe cada vez que llega un mensaje de un cliente a este canal, separadas de lo que escribió el cliente. No le llegan en ningún otro sitio.",

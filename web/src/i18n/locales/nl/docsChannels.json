@@ -55,7 +55,7 @@
     "after": [
       "De pagina toont <strong>Live op …</strong> zodra de bubbel op je site is geladen. Berichten komen in de Clients-inbox terecht.",
       "Selecteer onder <strong>Show on</strong> mobiel, tablet en/of desktop. Standaard zijn alle drie geselecteerd; vink ze allemaal uit om de chat overal te verbergen. De browserbreedte bepaalt de groep: mobiel onder 768 px, tablet 768–1023 px, desktop vanaf 1024 px. Het ontwerpvoorbeeld blijft zichtbaar.",
-      "Alles op de ontwerppagina wordt opgeslagen terwijl u het wijzigt. Om de chat later te wijzigen, opent u die via <strong>Kanalen</strong> of drukt u in de inbox op <strong>Kanaalinstellingen</strong> wanneer alleen die chat wordt getoond.",
+      "Tik op de iPhone na het bewerken van de tekst op <strong>Save</strong>. In de webapp worden wijzigingen automatisch opgeslagen. Om de chat later te wijzigen, opent u die via <strong>Kanalen</strong> of drukt u in de inbox op <strong>Kanaalinstellingen</strong> wanneer alleen die chat wordt getoond.",
       "Om de bubbel van je site te halen, zet je onder <strong>Zet het op je website</strong> de schakelaar <strong>Tonen op je website</strong> uit. De bubbel verdwijnt binnen enkele minuten en de gesprekken blijven in de inbox staan.",
       "Zolang geen agent bezoekers beantwoordt, zegt de status van de pagina <strong>Nog geen agent beantwoordt bezoekers</strong> en beantwoordt je team elke chat in de Inbox."
     ],
@@ -176,7 +176,7 @@
     "steps": [
       "Open de pagina van het kanaal en zoek de agent onder <strong>Agents</strong>. Bij een websitechat staat hij in de stap <strong>Wie antwoordt</strong>.",
       "Geef hem <strong>Concepten ter goedkeuring</strong> of <strong>Antwoordt automatisch</strong>, of bij e-mail <strong>Concept</strong>. Het vak verschijnt onder de rol.",
-      "Schrijf de instructies. Ze worden opgeslagen terwijl je typt."
+      "Tik op de iPhone na het bewerken van de tekst op <strong>Save</strong>. In de webapp worden wijzigingen automatisch opgeslagen."
     ],
     "after": [
       "De agent krijgt ze telkens als er een bericht van een klant op dit kanaal binnenkomt, gescheiden van wat de klant schreef. Nergens anders bereiken ze hem.",

@@ -55,7 +55,7 @@
     "after": [
       "Lehel ilmub <strong>Elav …</strong>, kui mull on sinu lehel laetud. Sõnumid jõuavad Klientide postkasti.",
       "Valige jaotises <strong>Show on</strong> mobiil, tahvelarvuti ja/või arvuti. Alguses on valitud kõik kolm; kõigi valikute tühistamisel peidetakse vestlus kõikjal. Valik sõltub brauseri laiusest: mobiil alla 768 px, tahvelarvuti 768–1023 px, arvuti alates 1024 px. Kujunduse eelvaade jääb nähtavaks.",
-      "Kõik kujundusleheküljel tehtud muudatused salvestatakse kohe. Vestlust saab hiljem muuta, kui avate selle jaotisest <strong>Kanalid</strong> või vajutate sisendkaustas nuppu <strong>Kanali seaded</strong>, kui seal kuvatakse ainult see vestlus.",
+      "iPhone’is puudutage pärast teksti muutmist nuppu <strong>Save</strong>. Veebirakenduses salvestatakse muudatused automaatselt. Vestlust saab hiljem muuta, kui avate selle jaotisest <strong>Kanalid</strong> või vajutate sisendkaustas nuppu <strong>Kanali seaded</strong>, kui seal kuvatakse ainult see vestlus.",
       "Mulli eemaldamiseks oma veebilehelt lülitage jaotises <strong>Pane see oma veebilehele</strong> välja <strong>Näita oma veebilehel</strong>. Mull kaob mõne minuti jooksul ja selle vestlused jäävad postkasti.",
       "Kuni ükski agent külastajatele ei vasta, ütleb lehe olek <strong>Ükski agent ei vasta külastajatele veel</strong> ja sinu meeskond vastab igale vestlusele postkastis."
     ],
@@ -176,7 +176,7 @@
     "steps": [
       "Ava kanali leht ja leia agent jaotisest <strong>Agendid</strong>. Veebivestluses on ta sammus <strong>Kes vastavad</strong>.",
       "Anna talle <strong>Mustandid kinnitamiseks</strong> või <strong>Vastab automaatselt</strong>, e-posti puhul <strong>Mustand</strong>. Väli ilmub rolli alla.",
-      "Kirjuta juhised. Need salvestuvad kirjutamise ajal."
+      "iPhone’is puudutage pärast teksti muutmist nuppu <strong>Save</strong>. Veebirakenduses salvestatakse muudatused automaatselt."
     ],
     "after": [
       "Agent saab need iga kord, kui sellesse kanalisse saabub kliendi sõnum, kliendi kirjutatust eraldi. Mujal need temani ei jõua.",

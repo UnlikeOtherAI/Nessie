@@ -1,7 +1,10 @@
 {
   "schema": 1,
-  "title": "Use the Clients dashboard and task list on iPhone",
+  "title": "Work with clients on iPhone",
   "changes": [
-    "From Clients on iPhone, open Dashboard for an overview or Tasks to review follow-ups. Pull down on the task list to refresh it."
+    "From Clients on iPhone, open Dashboard for an overview or Tasks to review follow-ups. Pull down on the task list to refresh it.",
+    "Reply to a conversation in Inbox, or open a contact and edit their record.",
+    "Read and send mail from a connected mailbox. Open Calendars to review your schedule or add an event.",
+    "Review outreach messages in Outbox, edit newsletters and update the fields on a contact form."
   ]
 }

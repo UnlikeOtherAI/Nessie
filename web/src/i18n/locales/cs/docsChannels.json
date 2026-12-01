@@ -55,7 +55,7 @@
     "after": [
       "Stránka ukáže <strong>Živě na …</strong>, jakmile se bublina na vašem webu načte. Zprávy přicházejí do schránky Klientů.",
       "V části <strong>Zobrazit na</strong> vyberte, zda se chat zobrazí na mobilu, tabletu či počítači. Můžete vybrat více možností. Na začátku jsou vybrané všechny tři; když zrušíte výběr všech tří, chat se nikde nezobrazí. Rozhoduje šířka okna prohlížeče: mobil pod 768 px, tablet 768–1023 px, počítač od 1024 px. Náhled vzhledu zůstává viditelný.",
-      "Vše na stránce návrhu se ukládá, jak to měníte. Chat můžete později změnit tak, že jej otevřete v <strong>Kanálech</strong> nebo stisknete <strong>Nastavení kanálu</strong> v doručené poště, když zobrazuje pouze tento chat.",
+      "Na iPhonu po úpravě textu klepněte na <strong>Uložit</strong>. Ve webové aplikaci se změny ukládají automaticky. Chat můžete později změnit tak, že jej otevřete v <strong>Kanálech</strong> nebo stisknete <strong>Nastavení kanálu</strong> v doručené poště, když zobrazuje pouze tento chat.",
       "Chcete-li bublinu z webu odebrat, vypněte v části <strong>Umístěte na svůj web</strong> přepínač <strong>Zobrazit na webu</strong>. Zmizí během několika minut a její konverzace zůstanou v doručené poště.",
       "Dokud návštěvníkům neodpovídá žádný agent, stav stránky říká <strong>Návštěvníkům zatím neodpovídá žádný agent</strong> a každý chat zodpovídá váš tým v doručené poště."
     ],
@@ -176,7 +176,7 @@
     "steps": [
       "Otevřete stránku kanálu a najděte agenta v části <strong>Agenti</strong>. U chatu na webu je v kroku <strong>Kdo odpovídá</strong>.",
       "Dejte mu <strong>Koncepty ke schválení</strong> nebo <strong>Odpovídá automaticky</strong>, u e-mailu <strong>Koncept</strong>. Pod rolí se objeví pole.",
-      "Napište pokyny. Ukládají se, jak píšete."
+      "Na iPhonu po úpravě textu klepněte na <strong>Uložit</strong>. Ve webové aplikaci se změny ukládají automaticky."
     ],
     "after": [
       "Agent je dostane pokaždé, když na tento kanál přijde zpráva zákazníka, odděleně od toho, co zákazník napsal. Nikde jinde je nedostane.",

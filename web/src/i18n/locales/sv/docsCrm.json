@@ -47,7 +47,7 @@
   "record": {
     "title": "Arbeta med en persons post",
     "text": [
-      "Öppna någon från <strong>Personer</strong>. <strong>Översikt</strong> visar vem de är, deras uppföljningar, den senaste anteckningen och deras relationer. <strong>Tidslinje</strong> är historiken: tryck på <strong>Lägg till anteckning</strong>, eller <strong>Logga kontakt</strong> för ett samtal, möte eller e-post. <strong>Konversationer</strong> listar varje konversation med dem över kanalerna, och <strong>Detaljer</strong> innehåller deras fält.",
+      "Öppna någon från <strong>Personer</strong>. <strong>Översikt</strong> visar vem de är, deras uppföljningar, den senaste anteckningen och deras relationer. <strong>Tidslinje</strong> är historiken: tryck på <strong>Lägg till anteckning</strong>, eller <strong>Logga kontakt</strong> för ett samtal, möte eller e-post. <strong>Konversationer</strong> listar varje konversation med dem över kanalerna, och <strong>Detaljer</strong> innehåller deras fält. Tryck på <strong>Edit</strong> på iPhone, ändra fälten och tryck på <strong>Save</strong>.",
       "Tryck på <strong>Lägg till uppföljning</strong> för något som ska göras senare. Det visas i <strong>Klienter</strong> › <strong>Uppgifter</strong>."
     ],
     "figure": {

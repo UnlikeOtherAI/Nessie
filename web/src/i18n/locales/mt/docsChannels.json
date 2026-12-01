@@ -55,7 +55,7 @@
     "after": [
       "Il-paġna turi <strong>Live fuq …</strong> ladarba l-bużżula titgħabba fuq is-sit tiegħek. Il-messaġġi jaslu fl-inbox tal-Clients.",
       "Taħt <strong>Show on</strong>, agħżel mowbajl, tablet u/jew kompjuter. Fil-bidu jkunu magħżula t-tlieta; neħħi l-għażliet kollha biex taħbi ċ-chat kullimkien. L-għażla tiddependi mill-wisa’ tal-browser: mowbajl taħt 768 px, tablet 768–1023 px, kompjuter minn 1024 px. Il-previżjoni tad-disinn tibqa’ tidher.",
-      "Kollox fil-paġna tad-disinn jiġi salvat hekk kif tibdel. Biex tbiddel iċ-chat aktar tard, iftaħ minn <strong>Kanali</strong>, jew agħfas <strong>Impostazzjonijiet tal-kanal</strong> fil-inbox meta juri biss dak iċ-chat.",
+      "Fuq iPhone, agħfas <strong>Save</strong> wara li teditja t-test. Fl-app tal-web, il-bidliet jiġu salvati awtomatikament. Biex tbiddel iċ-chat aktar tard, iftaħ minn <strong>Kanali</strong>, jew agħfas <strong>Impostazzjonijiet tal-kanal</strong> fil-inbox meta juri biss dak iċ-chat.",
       "Biex tneħħi l-bużżula mill-websajt tiegħek, itfi <strong>Uri fuq il-websajt tiegħek</strong> taħt <strong>Poġġiha fuq il-websajt tiegħek</strong>. Tisparixxi f'ftit minuti, u l-konversazzjonijiet tagħha jibqgħu fl-inbox.",
       "Sakemm l-ebda aġent ma jwieġeb lill-viżitaturi, l-istatus tal-paġna jgħid <strong>L-ebda aġent għadu ma jwieġeb lill-viżitaturi</strong>, u t-tim tiegħek iwieġeb kull chat fl-Inbox."
     ],
@@ -176,7 +176,7 @@
     "steps": [
       "Iftaħ il-paġna tal-kanal u sib l-aġent taħt <strong>Aġenti</strong>. Fuq chat tas-sit, jinsab fil-pass <strong>Min iwieġeb</strong>.",
       "Agħtih <strong>Abbozzi għall-approvazzjoni</strong> jew <strong>Iwieġeb awtomatikament</strong>, jew <strong>Abbozz</strong> fuq l-email. Il-kaxxa tidher taħt ir-rwol.",
-      "Ikteb l-istruzzjonijiet. Jinħażnu hekk kif tikteb."
+      "Fuq iPhone, agħfas <strong>Save</strong> wara li teditja t-test. Fl-app tal-web, il-bidliet jiġu salvati awtomatikament."
     ],
     "after": [
       "L-aġent jirċevihom kull darba li jasal messaġġ ta’ klijent fuq dan il-kanal, separati minn dak li kiteb il-klijent. Ma jaslulux imkien ieħor.",

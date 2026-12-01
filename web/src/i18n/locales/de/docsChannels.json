@@ -55,7 +55,7 @@
     "after": [
       "Die Seite zeigt <strong>Live auf …</strong>, sobald die Blase auf Ihrer Website geladen wird. Nachrichten erscheinen im Clients-Posteingang.",
       "Wählen Sie unter <strong>Anzeigen auf</strong> Mobilgerät, Tablet und/oder Desktop. Anfangs sind alle drei ausgewählt; deaktivieren Sie alle, um den Chat überall auszublenden. Entscheidend ist die Browserbreite: Mobilgerät unter 768 px, Tablet 768–1023 px, Desktop ab 1024 px. Die Gestaltungsvorschau bleibt sichtbar.",
-      "Alles auf der Designseite wird beim Ändern sofort gespeichert. Um den Chat später zu ändern, öffnen Sie ihn unter <strong>Kanäle</strong> oder drücken Sie im Posteingang auf <strong>Kanaleinstellungen</strong>, solange dort nur dieser Chat angezeigt wird.",
+      "Tippen Sie auf dem iPhone nach dem Bearbeiten des Textes auf <strong>Speichern</strong>. In der Web-App werden Änderungen automatisch gespeichert. Um den Chat später zu ändern, öffnen Sie ihn unter <strong>Kanäle</strong> oder drücken Sie im Posteingang auf <strong>Kanaleinstellungen</strong>, solange dort nur dieser Chat angezeigt wird.",
       "Um die Blase von Ihrer Website zu entfernen, schalten Sie unter <strong>Auf Ihre Website setzen</strong> den Schalter <strong>Auf Ihrer Website anzeigen</strong> aus. Sie verschwindet innerhalb weniger Minuten, und ihre Unterhaltungen bleiben im Posteingang.",
       "Solange kein Agent Besuchern antwortet, sagt der Status der Seite <strong>Noch beantwortet kein Agent die Besucher</strong>, und Ihr Team beantwortet jeden Chat im Posteingang."
     ],
@@ -176,7 +176,7 @@
     "steps": [
       "Öffnen Sie die Seite des Kanals und suchen Sie den Agenten unter <strong>Agenten</strong>. Bei einem Website-Chat finden Sie ihn im Schritt <strong>Wer antwortet</strong>.",
       "Geben Sie ihm <strong>Entwürfe zur Freigabe</strong> oder <strong>Antwortet automatisch</strong>, bei E-Mail <strong>Entwurf</strong>. Das Feld erscheint unter der Rolle.",
-      "Schreiben Sie die Anweisungen. Sie werden beim Tippen gespeichert."
+      "Tippen Sie auf dem iPhone nach dem Bearbeiten des Textes auf <strong>Speichern</strong>. In der Web-App werden Änderungen automatisch gespeichert."
     ],
     "after": [
       "Der Agent erhält sie jedes Mal, wenn auf diesem Kanal eine Kundennachricht eintrifft, getrennt von dem, was der Kunde geschrieben hat. Anderswo erreichen sie ihn nicht.",

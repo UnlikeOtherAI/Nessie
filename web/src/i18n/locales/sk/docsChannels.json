@@ -55,7 +55,7 @@
     "after": [
       "Stránka zobrazí <strong>Živé na …</strong>, keď sa bublina načíta na vašej stránke. Správy prichádzajú do schránky Clients.",
       "V časti <strong>Show on</strong> vyberte mobil, tablet alebo počítač. Na začiatku sú vybrané všetky tri možnosti; zrušením všetkých skryjete chat všade. Rozhoduje šírka okna prehliadača: mobil pod 768 px, tablet 768–1023 px, počítač od 1024 px. Náhľad vzhľadu zostáva viditeľný.",
-      "Všetko na stránke dizajnu sa ukladá počas zmeny. Chat môžete neskôr zmeniť tak, že ho otvoríte v sekcii <strong>Kanály</strong> alebo stlačíte <strong>Nastavenia kanála</strong> v doručenej pošte, keď zobrazuje iba tento chat.",
+      "Na iPhone po úprave textu klepnite na <strong>Save</strong>. Vo webovej aplikácii sa zmeny ukladajú automaticky. Chat môžete neskôr zmeniť tak, že ho otvoríte v sekcii <strong>Kanály</strong> alebo stlačíte <strong>Nastavenia kanála</strong> v doručenej pošte, keď zobrazuje iba tento chat.",
       "Ak chcete bublinu zo svojej webovej stránky odstrániť, vypnite v časti <strong>Umiestnite to na svoju webovú stránku</strong> prepínač <strong>Zobraziť na svojej stránke</strong>. Zmizne počas niekoľkých minút a jej konverzácie zostanú v schránke.",
       "Kým návštevníkom neodpovedá žiadny agent, stav stránky hovorí <strong>Návštevníkom zatiaľ neodpovedá žiadny agent</strong> a každý chat vybavuje váš tím v doručenej pošte."
     ],
@@ -176,7 +176,7 @@
     "steps": [
       "Otvorte stránku kanála a nájdite agenta v časti <strong>Agenti</strong>. Pri chate na webe je v kroku <strong>Kto odpovedá</strong>.",
       "Dajte mu <strong>Návrhy na schválenie</strong> alebo <strong>Odpovedá automaticky</strong>, pri e-maile <strong>Návrh</strong>. Pod rolou sa zobrazí pole.",
-      "Napíšte pokyny. Ukladajú sa, ako píšete."
+      "Na iPhone po úprave textu klepnite na <strong>Save</strong>. Vo webovej aplikácii sa zmeny ukladajú automaticky."
     ],
     "after": [
       "Agent ich dostane zakaždým, keď na tento kanál príde správa zákazníka, oddelene od toho, čo zákazník napísal. Nikde inde ich nedostane.",

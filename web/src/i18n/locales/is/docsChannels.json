@@ -55,7 +55,7 @@
     "after": [
       "Síðan sýnir <strong>Í loftinu á …</strong> þegar bólan hefur hlaðist á síðuna þína. Skilaboð berast í pósthólf Viðskiptavina.",
       "Veldu síma, spjaldtölvu og/eða tölvu undir <strong>Show on</strong>. Allir þrír valkostirnir eru valdir í upphafi; afveldu þá alla til að fela spjallið alls staðar. Val fer eftir breidd vafrans: sími undir 768 px, spjaldtölva 768–1023 px, tölva frá 1024 px. Forskoðun útlitsins helst sýnileg.",
-      "Allt á hönnunarsíðunni vistast jafnóðum og þú breytir því. Til að breyta spjallinu síðar, opnaðu það úr <strong>Rásum</strong>, eða ýttu á <strong>Stillingar rásar</strong> í pósthólfinu þegar það sýnir aðeins þetta spjall.",
+      "Á iPhone skaltu ýta á <strong>Save</strong> eftir að þú breytir textanum. Í vefforritinu vistast breytingar sjálfkrafa. Til að breyta spjallinu síðar, opnaðu það úr <strong>Rásum</strong>, eða ýttu á <strong>Stillingar rásar</strong> í pósthólfinu þegar það sýnir aðeins þetta spjall.",
       "Til að taka bóluna af vefsíðunni þinni slekkurðu á <strong>Sýna á vefsíðunni þinni</strong> undir <strong>Settu það á vefsíðuna þína</strong>. Hún hverfur innan nokkurra mínútna og samtölin haldast í pósthólfinu.",
       "Meðan enginn umboðsmaður svarar gestum segir staða síðunnar <strong>Enginn umboðsmaður svarar gestum ennþá</strong>, og teymið þitt svarar öllum spjöllum í Pósthólfinu."
     ],
@@ -176,7 +176,7 @@
     "steps": [
       "Opnaðu síðu rásarinnar og finndu umboðsmanninn undir <strong>Umboðsmenn</strong>. Í vefspjalli er hann í skrefinu <strong>Hver svarar</strong>.",
       "Gefðu honum <strong>Drög til samþykkis</strong> eða <strong>Svarar sjálfkrafa</strong>, eða <strong>Drög</strong> á tölvupósti. Reiturinn birtist undir hlutverkinu.",
-      "Skrifaðu fyrirmælin. Þau vistast um leið og þú skrifar."
+      "Á iPhone skaltu ýta á <strong>Save</strong> eftir að þú breytir textanum. Í vefforritinu vistast breytingar sjálfkrafa."
     ],
     "after": [
       "Umboðsmaðurinn fær þau í hvert sinn sem skilaboð frá viðskiptavini berast á þessari rás, aðskilin frá því sem viðskiptavinurinn skrifaði. Annars staðar ná þau ekki til hans.",

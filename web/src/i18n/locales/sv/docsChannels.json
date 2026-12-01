@@ -55,7 +55,7 @@
     "after": [
       "Sidan visar <strong>Live på …</strong> när bubblan har laddats på din webbplats. Meddelanden kommer in i Clients-inkorgen.",
       "Välj mobil, surfplatta och/eller dator under <strong>Show on</strong>. Alla tre är valda från början; avmarkera alla för att dölja chatten överallt. Valet följer webbläsarens bredd: mobil under 768 px, surfplatta 768–1023 px, dator från 1024 px. Förhandsvisningen av utseendet förblir synlig.",
-      "Allt på designsidan sparas medan du ändrar det. Om du vill ändra chatten senare öppnar du den under <strong>Kanaler</strong>, eller trycker på <strong>Kanalinställningar</strong> i inkorgen när den bara visar den chatten.",
+      "Tryck på <strong>Save</strong> på iPhone när du har redigerat texten. I webbappen sparas ändringarna automatiskt. Om du vill ändra chatten senare öppnar du den under <strong>Kanaler</strong>, eller trycker på <strong>Kanalinställningar</strong> i inkorgen när den bara visar den chatten.",
       "Om du vill ta bort bubblan från din webbplats stänger du av <strong>Visa på din webbplats</strong> under <strong>Sätt den på din webbplats</strong>. Den försvinner inom några minuter, och dess konversationer finns kvar i inkorgen.",
       "Så länge ingen agent svarar besökare står det i sidans status <strong>Ingen agent svarar besökare ännu</strong>, och ditt team besvarar varje chatt i inkorgen."
     ],
@@ -176,7 +176,7 @@
     "steps": [
       "Öppna kanalens sida och hitta agenten under <strong>Agenter</strong>. På en webbplatschatt finns den i steget <strong>Vem svarar</strong>.",
       "Ge den <strong>Utkast för godkännande</strong> eller <strong>Svarar automatiskt</strong>, eller <strong>Utkast</strong> på e-post. Rutan visas under rollen.",
-      "Skriv instruktionerna. De sparas medan du skriver."
+      "Tryck på <strong>Save</strong> på iPhone när du har redigerat texten. I webbappen sparas ändringarna automatiskt."
     ],
     "after": [
       "Agenten får dem varje gång en kunds meddelande kommer in på den här kanalen, hållna isär från det kunden skrev. Någon annanstans når de den inte.",

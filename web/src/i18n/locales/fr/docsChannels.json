@@ -55,7 +55,7 @@
     "after": [
       "La page affiche <strong>En ligne sur …</strong> une fois que la bulle se charge sur votre site. Les messages arrivent dans la boîte de réception Clients.",
       "Sous <strong>Afficher sur</strong>, choisissez Mobile, Tablette et/ou Ordinateur. Les trois options sont cochées au départ ; décochez-les toutes pour masquer le chat partout. Le choix suit la largeur du navigateur : mobile sous 768 px, tablette de 768 à 1023 px, ordinateur à partir de 1024 px. L’aperçu du design reste visible.",
-      "Tout ce qui est modifié sur la page de conception est enregistré au fur et à mesure. Pour modifier le chat plus tard, ouvrez-le depuis <strong>Canaux</strong>, ou appuyez sur <strong>Paramètres du canal</strong> dans la boîte de réception lorsqu'elle n'affiche que ce chat.",
+      "Sur iPhone, touchez <strong>Enregistrer</strong> après avoir modifié le texte. Dans l’application web, les modifications sont enregistrées automatiquement. Pour modifier le chat plus tard, ouvrez-le depuis <strong>Canaux</strong>, ou appuyez sur <strong>Paramètres du canal</strong> dans la boîte de réception lorsqu'elle n'affiche que ce chat.",
       "Pour retirer la bulle de votre site, désactivez <strong>Afficher sur votre site</strong> dans <strong>Installez-le sur votre site web</strong>. Elle disparaît en quelques minutes, et ses conversations restent dans la boîte de réception.",
       "Tant qu’aucun agent ne répond aux visiteurs, l’état de la page indique <strong>Aucun agent ne répond encore aux visiteurs</strong>, et votre équipe répond à chaque chat dans la boîte de réception."
     ],
@@ -176,7 +176,7 @@
     "steps": [
       "Ouvrez la page du canal et trouvez l’agent sous <strong>Agents</strong>. Sur un chat de site web, il se trouve à l’étape <strong>Qui répond</strong>.",
       "Donnez-lui <strong>Brouillons à approuver</strong> ou <strong>Répond automatiquement</strong>, ou <strong>Brouillon</strong> pour l’e-mail. La zone apparaît sous le rôle.",
-      "Écrivez les instructions. Elles s’enregistrent au fur et à mesure."
+      "Sur iPhone, touchez <strong>Enregistrer</strong> après avoir modifié le texte. Dans l’application web, les modifications sont enregistrées automatiquement."
     ],
     "after": [
       "L’agent les reçoit chaque fois qu’un message de client arrive sur ce canal, séparées de ce que le client a écrit. Elles ne lui parviennent nulle part ailleurs.",

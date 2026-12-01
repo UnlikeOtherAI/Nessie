@@ -55,7 +55,7 @@
     "after": [
       "Sivu näyttää <strong>Käynnissä …</strong>, kun kupla latautuu sivustollesi. Viestit saapuvat Clients-postilaatikkoon.",
       "Valitse kohdassa <strong>Show on</strong> puhelin, tabletti ja/tai tietokone. Kaikki kolme ovat aluksi valittuina; poista kaikki valinnat piilottaaksesi chatin kaikkialla. Valinta perustuu selaimen leveyteen: puhelin alle 768 px, tabletti 768–1023 px, tietokone vähintään 1024 px. Ulkoasun esikatselu pysyy näkyvissä.",
-      "Kaikki suunnittelusivulla tekemäsi muutokset tallentuvat heti. Voit muuttaa chattia myöhemmin avaamalla sen kohdasta <strong>Kanavat</strong> tai painamalla saapuneet-näkymässä <strong>Kanavan asetukset</strong> -painiketta, kun se näyttää vain tämän chatin.",
+      "Napauta iPhonessa tekstin muokkauksen jälkeen <strong>Save</strong>. Verkkosovellus tallentaa muutokset automaattisesti. Voit muuttaa chattia myöhemmin avaamalla sen kohdasta <strong>Kanavat</strong> tai painamalla saapuneet-näkymässä <strong>Kanavan asetukset</strong> -painiketta, kun se näyttää vain tämän chatin.",
       "Kuplan poistamiseksi verkkosivultasi poista kohdassa <strong>Laita verkkosivullesi</strong> käytöstä <strong>Näytä verkkosivullasi</strong>. Kupla katoaa muutamassa minuutissa, ja sen keskustelut jäävät postilaatikkoon.",
       "Niin kauan kuin mikään agentti ei vastaa kävijöille, sivun tila sanoo <strong>Mikään agentti ei vielä vastaa kävijöille</strong>, ja tiimisi vastaa jokaiseen chattiin postilaatikossa."
     ],
@@ -176,7 +176,7 @@
     "steps": [
       "Avaa kanavan sivu ja etsi agentti kohdasta <strong>Agentit</strong>. Verkkosivuchatissa se on vaiheessa <strong>Kuka vastaa</strong>.",
       "Anna sille <strong>Luonnokset hyväksyttäväksi</strong> tai <strong>Vastaa automaattisesti</strong>, tai sähköpostissa <strong>Luonnos</strong>. Kenttä ilmestyy roolin alle.",
-      "Kirjoita ohjeet. Ne tallentuvat kirjoittaessasi."
+      "Napauta iPhonessa tekstin muokkauksen jälkeen <strong>Save</strong>. Verkkosovellus tallentaa muutokset automaattisesti."
     ],
     "after": [
       "Agentti saa ne aina, kun asiakkaan viesti saapuu tälle kanavalle, erillään siitä, mitä asiakas kirjoitti. Muualla ne eivät tavoita sitä.",
