@@ -126,7 +126,8 @@ const fakePrisma = (): FakePrisma => {
       ) ?? null,
     findMany: async () => [],
     updateMany: async ({ where, data }: { where: Record<string, unknown>; data: Record<string, unknown> }) => {
-      const row = state.approvalRequests.find(approval => Object.entries(where).every(([key, value]) => approval[key] === value))
+      const row = state.approvalRequests.find(approval =>
+        Object.entries(where).every(([key, value]) => approval[key] === value))
       if (!row) return { count: 0 }
       Object.assign(row, data)
       return { count: 1 }
@@ -310,7 +311,8 @@ export const runLoop = async (input: {
     const parent = 'e1111111-1111-4111-8111-111111111111'
     fake.approvalRequests.push({ ...continued.approval, runId: parent, proofConsumedAt: null, status: 'approved' })
     await fake.prisma.run.update({ where: { id: RUN_ID }, data: { continuationOfRunId: parent } })
-    requester.approval = { approvalId: String(continued.approval.id), approvalProof: String(continued.approval.continuationToken) }
+    requester.approval = { approvalId: String(continued.approval.id),
+      approvalProof: String(continued.approval.continuationToken) }
   }
   const wsEvents: PublishedWsEvent[] = []
   if (input.restricted) {
@@ -335,9 +337,12 @@ export const runLoop = async (input: {
       originalToolName: name, title: name, connectorLabel: 'Test connector', description: `${name} description`,
       personalCredentialOwnerUserId: input.personalMcpOwnerUserId,
       inputSchema: { properties: {}, type: 'object' }, scopeType: 'organization', scopeId: 'org-1',
-      ...(input.advertisingWriteNames?.includes(name) ? { advertisingApproverId: USER_ID, verifyAdvertisingReceipt: input.verifyAdvertisingReceipt, readAdvertisingReview: input.readAdvertisingReview } : {}),
+      ...(input.advertisingWriteNames?.includes(name) ? { advertisingApproverId: USER_ID,
+        verifyAdvertisingReceipt: input.verifyAdvertisingReceipt,
+        readAdvertisingReview: input.readAdvertisingReview } : {}),
       ...(input.firstPartyWriteMcpNames?.includes(name) ? { firstPartyWrite: true } : {}) })),
-    dispatch: async (name: string, args: Record<string, unknown>, _id: string, _signal: AbortSignal, approved?: boolean) => {
+    dispatch: async (name: string, args: Record<string, unknown>, _id: string, _signal: AbortSignal,
+      approved?: boolean) => {
       approvedMcp.push({ args, approved })
       dispatchedMcp.push(name)
       return mcpEntries[name]

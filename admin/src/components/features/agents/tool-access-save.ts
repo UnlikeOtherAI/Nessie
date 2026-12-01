@@ -212,11 +212,13 @@ export const toolAccessChanges = (
 }
 
 export function advertisingPolicySave(options: ToolAccessOptions, want: ToolAccessState, have: ToolAccessState) {
-  const ordinary = ordinaryToolOptions(options.tools, options.deepCrm).filter(option => !advertisingOperation(option.key))
+  const ordinary = ordinaryToolOptions(options.tools, options.deepCrm)
+    .filter(option => !advertisingOperation(option.key))
   const before = buildToolPolicy(ordinary, drawnToolState(options, have))
   const after = buildToolPolicy(ordinary, drawnToolState(options, want))
   const advertisingToolChanges = Object.fromEntries(options.tools
-    .filter(option => advertisingOperation(option.key) && (want.tools[option.key] ?? true) !== (have.tools[option.key] ?? true))
+    .filter(option => advertisingOperation(option.key) &&
+      (want.tools[option.key] ?? true) !== (have.tools[option.key] ?? true))
     .map(option => [option.key, want.tools[option.key] ?? true]))
   return { ...(sortedPolicy(before) !== sortedPolicy(after) ? { toolPolicy: after } : {}),
     ...(Object.keys(advertisingToolChanges).length ? { advertisingToolChanges } : {}) }

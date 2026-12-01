@@ -36,7 +36,8 @@ export const applyToolStandingConsent = async (input: {
       structuralContext = { advertisingOperation: toolName, contentPreview: true,
         advertisingSpend: toolName === 'adgoes_deployment_set_status' && args.status === 'ACTIVE'
           || toolName === 'adgoes_deployment_update_budget',
-        advertisingClient: args.projectId ?? args.name, advertisingAccount: args.accountId, advertisingPlatform: args.platform,
+        advertisingClient: args.projectId ?? args.name,
+        advertisingAccount: args.accountId, advertisingPlatform: args.platform,
         advertisingDailyBudget: args.expectedDailyBudget ?? args.dailyBudget,
         advertisingCurrency: args.expectedCurrency, advertisingTimeZone: args.expectedTimeZone,
         advertisingStart: args.expectedStartAt ?? args.startAt, advertisingEnd: args.expectedEndAt ?? args.endAt,

@@ -13,18 +13,26 @@ test('a durable specialist discovers only enabled operations and rechecks the se
   const requester = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: user, roles: ['member'] },
     tenant: { organizationId: org, teamId: team }, actionContext: { requestId: 'assignment', purpose: 'agent.specialist_delegation',
       effectiveUserId: user, uoaIdentity: proof } })
-  const context = { originalHumanActor: captureActorAuthorityReference(requester), assertHumanAuthority: async () => undefined,
-    agent: { id: agent, teamId: team }, channel: { organizationId: org, owningTeamId: team }, run: { id: randomUUID() } } as unknown as RunContext
+  const context = { originalHumanActor: captureActorAuthorityReference(requester),
+    assertHumanAuthority: async () => undefined,
+    agent: { id: agent, teamId: team }, channel: { organizationId: org, owningTeamId: team },
+    run: { id: randomUUID() } } as unknown as RunContext
   const payload = { actorContext: requester, interactive: false } as RunExecuteJobPayload
   const policy: Record<string, boolean> = { adgoes_project_get: false }
   let admitted = true
-  const deps = { prisma: { agent: { findFirst: async () => ({ toolPolicy: policy }) },
+  let savedHandoff: unknown
+  const authorizedRow = { advertisingHandoffOwner: user, advertisingHandoffProjectId: '' }
+  const deps = { prisma: {
+    approvalRequest: { findFirst: async () => ({ context: authorizedRow }),
+      updateMany: async (input: unknown) => { savedHandoff = input; return { count: 1 } } },
+    agent: { findFirst: async () => ({ toolPolicy: policy }) },
     team: { findFirst: async () => ({ externalOrgId: proof.organizationId, externalTeamId: proof.teamId }),
       findMany: async () => admitted ? [{ id: team }] : [] },
     organization: { findUnique: async () => ({ externalOrgId: proof.organizationId }) },
     user: { findUnique: async () => ({ uoaSub: user }) } }, uoaAssuranceResolver: async () => 'scoped-test-reference' } as unknown as ExecutionDependencies
   const expected = ['adgoes_platform_accounts_list', 'adgoes_deployment_get', 'adgoes_provider_capabilities', 'adgoes_ad_get', 'adgoes_deployment_set_status', 'adgoes_deploy_paused_ad', 'adgoes_budget_ledger',
-    'adgoes_asset_upload_begin', 'adgoes_asset_get', 'adgoes_assets_list', 'adgoes_creative_update']
+    'adgoes_asset_upload_begin', 'adgoes_asset_get', 'adgoes_assets_list', 'adgoes_creative_update',
+    'adgoes_platform_account_connect']
   const methods: string[] = []
   const projectId = randomUUID(), campaignId = randomUUID(), adId = randomUUID()
   const receipt = { status: 'PAUSED', variant_id: adId, daily_budget: '5.50', maximum_amount: '11', billing_days: 2,
@@ -32,7 +40,8 @@ test('a durable specialist discovers only enabled operations and rechecks the se
     start_at: '2026-12-01T12:00:00Z', end_at: '2026-12-02T14:00:00Z' }
   const activation = { projectId, campaignId, adId, platform: 'meta', accountId: 'acct', status: 'ACTIVE', confirm: true,
     expectedCurrency: 'EUR', expectedTimeZone: 'Europe/Prague', expectedDailyBudget: 5.5,
-    expectedStartAt: receipt.start_at, expectedEndAt: receipt.end_at, expectedMaximumAmount: 11, expectedUpdatedAt: receipt.updated_at }
+    expectedStartAt: receipt.start_at, expectedEndAt: receipt.end_at,
+    expectedMaximumAmount: 11, expectedUpdatedAt: receipt.updated_at }
   const account = { platform: 'META', accountId: 'acct', currency: 'EUR', timeZone: 'Europe/Prague' }
   let revokeAfterInitialized = false
   let submitted: unknown
@@ -43,6 +52,7 @@ test('a durable specialist discovers only enabled operations and rechecks the se
   const asset = { id: assetId, name: 'spring.jpg', kind: 'IMAGE', mimeType: 'image/jpeg', sha256: 'f'.repeat(64),
     size: 1024, width: 50, height: 40, createdAt: receipt.updated_at }
   let uploadResponse: Record<string, unknown> = { kind: 'human_upload', url: 'https://app.adgoes.live/assets?projectId=' + projectId }
+  const authorize = 'https://provider.example/authorize?state=test'
   const send: typeof safeFetch = async (url, init) => {
     if (String(url) !== ADGOES_MCP) {
       const token = 'test.' + Buffer.from(JSON.stringify({ jti: 'proof', tv: 2 })).toString('base64url') + '.sig'
@@ -60,6 +70,7 @@ test('a durable specialist discovers only enabled operations and rechecks the se
     const values: Record<string, unknown> = {
       adgoes_ad_get: creative, adgoes_project_get: { id: projectId }, adgoes_platform_accounts_list: [account],
       adgoes_asset_get: asset, adgoes_assets_list: [asset], adgoes_asset_upload_begin: uploadResponse,
+      adgoes_platform_account_connect: { authorizationUrl: authorize },
     }
     const result = method === 'initialize' ? { protocolVersion: '2025-06-18', serverInfo: { name: 'adgoes', version: '1' }, capabilities: { tools: {} } }
       : method === 'tools/list' ? { tools } : { content: [{ type: 'text', text: JSON.stringify(values[params?.name] ?? receipt) }] }
@@ -106,13 +117,24 @@ test('a durable specialist discovers only enabled operations and rechecks the se
   delete policy.adgoes_project_get
   const refreshed = await advertisingToolset(deps, context, payload, network)
   const clientReview = refreshed.entries.find(entry => entry.exposedName === 'adgoes_asset_upload_begin')!.readAdvertisingReview!
-  assert.deepEqual(await clientReview(file, 'verify-client'), { advertisingUploadProjectId: projectId, advertisingUploadOwner: user })
+  assert.deepEqual(await clientReview(file, 'verify-client'), { advertisingHandoffProjectId: projectId, advertisingHandoffOwner: user })
   assert.equal(await clientReview({ ...file, projectId: randomUUID() }, 'wrong-client'), null)
+  assert.equal(savedHandoff, undefined)
+  assert.equal((await refreshed.dispatch('adgoes_asset_upload_begin', file, 'unbound', undefined, true)).success, false)
+  payload.actorContext.approval = { approvalId: randomUUID(), approvalProof: 'test-proof' }
+  authorizedRow.advertisingHandoffProjectId = projectId
   const handoff = await refreshed.dispatch('adgoes_asset_upload_begin', file, 'upload', undefined, true)
   assert.deepEqual(JSON.parse(handoff.output), { pendingHumanUpload: true })
+  assert.match(JSON.stringify(savedHandoff), /"advertisingUploadReady":true/)
+  const accountArgs = { projectId, accountId: 'acct', platform: 'meta' }
+  const connection = await refreshed.dispatch('adgoes_platform_account_connect', accountArgs, 'connect', undefined, true)
+  assert.deepEqual(JSON.parse(connection.output), { awaitingProviderAuthorization: true })
+  assert.ok(JSON.stringify(savedHandoff).includes(authorize))
+  savedHandoff = undefined
   uploadResponse = { ...uploadResponse, headers: { Authorization: 'Bearer private' } }
   const rejectedHandoff = await refreshed.dispatch('adgoes_asset_upload_begin', file, 'private-upload', undefined, true)
   assert.equal(rejectedHandoff.success, false)
+  assert.equal(savedHandoff, undefined)
   assert.doesNotMatch(rejectedHandoff.output, /Bearer|https:/)
   const attach = refreshed.entries.find(entry => entry.exposedName === 'adgoes_creative_update')!.readAdvertisingReview!
   assert.deepEqual(await attach({ projectId, creativeAssetId: assetId }, 'attach'), { advertisingAsset: asset })

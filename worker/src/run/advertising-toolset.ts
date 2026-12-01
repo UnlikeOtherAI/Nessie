@@ -1,11 +1,15 @@
+import { recordAdvertisingHandoff } from './advertising-upload.js'
 import { McpAuthError, McpClientManager, type McpToolDescriptor } from '@nessie/mcp-client'
 import { loadUoaDelegatedIdentitySettings, resolveDeepCrmPerson, resolveLiveEntitlementDecision,
   type UoaDelegatedIdentitySettings, type UoaOrgRequestDeps, type safeFetch } from '@nessie/runtime'
 import { advertisingOperation, advertisingOperationAllowed, matchesActorAuthorityReference, type RunExecuteJobPayload } from '@nessie/schemas'
 import { normalizeAdvertisingArguments } from './advertising-arguments.js'
 import { containsPrivateAssetTransfer, isAdvertisingAssetTool, publicAdvertisingAssetResult, publicAdvertisingCreative } from './advertising-assets.js'
-import { advertisingCreativeReview, needsAdvertisingCreative } from './advertising-review.js'
-import { advertisingReceipt, advertisingResult, advertisingReceiptMatches, confirmedAdvertisingDeployment } from './advertising-receipt.js'
+import { verifiedDeploymentObservation } from './advertising-observation.js'
+import { confirmedAdvertisingEdit } from './advertising-outcome.js'
+import { verifiedAverageBudgetTerms } from './advertising-budget.js'
+import { advertisingCreativeReview, advertisingTargetingReview, needsAdvertisingCreative } from './advertising-review.js'
+import { advertisingReceipt, advertisingResult, advertisingReceiptMatches, advertisingDeploymentWrite, completeDeploymentReceipt } from './advertising-receipt.js'
 import { ADGOES_MCP, advertisingFetch } from './advertising-transport.js'
 import type { RunContext, ExecutionDependencies } from './execute/types.js'
 import { blocksPrivateMcpDestination } from './mcp-private-destination.js'
@@ -38,13 +42,16 @@ export async function advertisingToolset(deps: ExecutionDependencies, context: R
     if (!context.assertHumanAuthority) return null
     await context.assertHumanAuthority()
     if (!matchesActorAuthorityReference(actor, payload.actorContext)) return null
-    const team = await deps.prisma.team.findFirst({ where: { id: teamId, project: { organizationId: actor.tenant.organizationId } },
+    const team = await deps.prisma.team.findFirst({
+      where: { id: teamId, project: { organizationId: actor.tenant.organizationId } },
       select: { externalOrgId: true, externalTeamId: true } })
     if (!team?.externalOrgId || !team.externalTeamId) return null
-    const resolved = resolveDeepCrmPerson(actor, { externalOrgId: team.externalOrgId, externalTeamId: team.externalTeamId })
+    const resolved = resolveDeepCrmPerson(actor, {
+      externalOrgId: team.externalOrgId, externalTeamId: team.externalTeamId })
     if (!('person' in resolved)) return null
     const access = await resolveLiveEntitlementDecision(deps.prisma, { organizationId: actor.tenant.organizationId,
-      userId, uoaIdentity: actor.actionContext.uoaIdentity }, { ...network.membership, settings, assuranceResolver: deps.uoaAssuranceResolver })
+      userId, uoaIdentity: actor.actionContext.uoaIdentity },
+    { ...network.membership, settings, assuranceResolver: deps.uoaAssuranceResolver })
     if (access.status !== 'allowed' || access.entitlements.kind !== 'uoa' || !access.entitlements.teamIds.includes(teamId)) return null
     const agent = await deps.prisma.agent.findFirst({ where: { id: context.agent.id,
       teamId, organizationId: actor.tenant.organizationId, recruitKey: 'advertising-agent', deletedAt: null },
@@ -52,14 +59,16 @@ export async function advertisingToolset(deps: ExecutionDependencies, context: R
     if (!agent || toolName && !advertisingOperationAllowed(toolName, agent.toolPolicy)) return null
     return { identity: resolved.person.identity, policy: agent.toolPolicy }
   }
-  const connect = async (manager: McpClientManager, toolCallId: string, call?: { tool: string; args: Record<string, unknown>; approved: boolean }) => {
+  const connect = async (manager: McpClientManager, toolCallId: string,
+    call?: { tool: string; args: Record<string, unknown>; approved: boolean }) => {
     const access = await admit(call?.tool)
     if (!access || !settings) throw new Error('Advertising access is unavailable.')
     const id = await manager.open({ transport: 'http', url: ADGOES_MCP, fetchImpl: advertisingFetch({
       assertCallAllowed: async name => {
         if (!await admit(name)) throw new Error('Advertising access changed before submission.')
       },
-      identity: access.identity, send: network.send, settings: { ...settings, assuranceResolver: deps.uoaAssuranceResolver },
+      identity: access.identity, send: network.send,
+      settings: { ...settings, assuranceResolver: deps.uoaAssuranceResolver },
       provenance: { agentId: context.agent.id, runId: context.run.id, toolCallId,
         requestId: payload.actorContext.actionContext.requestId }, call,
     }) })
@@ -96,14 +105,33 @@ export async function advertisingToolset(deps: ExecutionDependencies, context: R
     try {
       signal?.throwIfAborted()
       const frozen = normalizeAdvertisingArguments(args, name)
-      const { id } = await connect(manager, toolCallId, { tool: name, args: frozen, approved: write && approved === true })
+      const { id } = await connect(manager, toolCallId,
+        { tool: name, args: frozen, approved: write && approved === true })
+      const startedAt = Date.now()
       const result = await manager.callTool(id, name, frozen, { abort: signal, timeoutMs: 20000 })
       context.consumedSources?.add({ scopeType: 'user', scopeId: userId! })
-      const output = JSON.stringify(result.structuredContent ?? result.content)
+      let output = JSON.stringify(result.structuredContent ?? result.content)
+      if (name === 'adgoes_platform_account_connect') {
+        const envelope = advertisingReceipt(output)
+        const resultUrl = !result.isError && result.resultType !== 'input_required' &&
+          envelope && Object.keys(envelope).length === 1 && envelope.authorizationUrl
+        if (typeof resultUrl !== 'string') return failure('AdGoes.live did not confirm the authorization request.')
+        const url = new URL(resultUrl)
+        if (url.protocol !== 'https:' || url.username || url.password ||
+            !await recordAdvertisingHandoff(deps, context, payload, frozen, resultUrl)) {
+          return failure('The provider authorization link could not be delivered to the original requester.')
+        }
+        return { success: true, inputSummary: name, output: JSON.stringify({ awaitingProviderAuthorization: true }) }
+      }
       if (isAdvertisingAssetTool(name)) {
         const safe = !result.isError && result.resultType !== 'input_required'
           ? publicAdvertisingAssetResult(name, frozen, advertisingResult(output)) : null
-        return safe && !containsPrivateAssetTransfer(JSON.stringify(safe)) ? { success: true, output: JSON.stringify(safe), inputSummary: name }
+        if (safe && name === 'adgoes_asset_upload_begin') {
+          const ready = await recordAdvertisingHandoff(deps, context, payload, frozen)
+          if (!ready) return failure('The verified upload handoff could not be saved to the original approval.')
+        }
+        return safe && !containsPrivateAssetTransfer(JSON.stringify(safe))
+          ? { success: true, output: JSON.stringify(safe), inputSummary: name }
           : failure('AdGoes.live did not confirm the asset request.')
       }
       if (result.resultType === 'input_required') return failure('AdGoes.live still needs input. Completion is unconfirmed.')
@@ -113,15 +141,30 @@ export async function advertisingToolset(deps: ExecutionDependencies, context: R
           : Array.isArray(raw) ? raw.map(publicAdvertisingCreative) : null
         if (!safe || Array.isArray(safe) && safe.some(item => !item)) return failure('The saved creative is unavailable.')
         const publicOutput = JSON.stringify(safe)
-        return containsPrivateAssetTransfer(publicOutput) ? failure('AdGoes.live returned private asset delivery data.')
-          : { success: true, output: publicOutput, inputSummary: name }
+        output = publicOutput
       }
       if (containsPrivateAssetTransfer(output)) return failure('AdGoes.live returned private asset delivery data.')
       if (write && !result.isError && !result.structuredContent && !result.content.length) {
         return failure('AdGoes.live returned no receipt. Read back its state before retrying.')
       }
-      if (write && !result.isError && !confirmedAdvertisingDeployment(name, frozen, output)) {
-        return failure('Deployment outcome is unresolved. Read the receipt before retrying. Receipt: ' + output)
+      if (write && !result.isError) {
+        const read = async (toolName: string, input: Record<string, unknown>) => {
+          const state = await dispatch(toolName, input, toolCallId + '/readback', signal)
+          return state.success ? advertisingResult(state.output) : null
+        }
+        const receipt = advertisingReceipt(output)
+        if (advertisingDeploymentWrite(name)) {
+          if (receipt && completeDeploymentReceipt(name, frozen, receipt)) {
+            const observation = await verifiedDeploymentObservation(name, frozen, receipt, startedAt, read)
+            if (observation) {
+              return { success: observation.complete, output: JSON.stringify(observation), inputSummary: name }
+            }
+          }
+          return failure('Deployment outcome is unresolved. Read the receipt before retrying. Receipt: ' + output)
+        }
+        if (!receipt || !await confirmedAdvertisingEdit(name, frozen, receipt, read)) {
+          return failure('AdGoes.live did not confirm the change on readback. Receipt: ' + output)
+        }
       }
       return { success: !result.isError, output, inputSummary: name }
     } catch (error) {
@@ -142,13 +185,32 @@ export async function advertisingToolset(deps: ExecutionDependencies, context: R
     connectorLabel: 'AdGoes.live', scopeType: userId ? 'user' : 'organization', scopeId: userId ?? context.channel.organizationId,
     personalCredentialOwnerUserId: userId ?? null,
     title: tool.title ?? tool.name, description: tool.description ?? tool.name, inputSchema: tool.inputSchema,
-    ...(needsAdvertisingCreative(tool.name) || ['adgoes_ad_create', 'adgoes_creative_update', 'adgoes_asset_upload_begin'].includes(tool.name) ? {
+    ...(needsAdvertisingCreative(tool.name) || ['adgoes_ad_create', 'adgoes_creative_update', 'adgoes_asset_upload_begin',
+      'adgoes_targeting_approve', 'adgoes_replacement_targeting_approve', 'adgoes_platform_account_connect',
+      'adgoes_deployment_set_status', 'adgoes_deployment_update_budget'].includes(tool.name) ? {
       readAdvertisingReview: async (args: Record<string, unknown>, toolCallId: string) => {
         const { projectId, campaignId, adId } = args
-        if (tool.name === 'adgoes_asset_upload_begin') {
+        if (tool.name === 'adgoes_deployment_set_status' || tool.name === 'adgoes_deployment_update_budget') {
+          const outcome = await dispatch('adgoes_deployment_budget_terms', { projectId, campaignId, adId,
+            platform: args.platform, accountId: args.accountId,
+            ...(tool.name === 'adgoes_deployment_update_budget' ? { dailyBudget: args.dailyBudget } : {}),
+          }, toolCallId + '/terms')
+          const verified = outcome.success &&
+            verifiedAverageBudgetTerms(tool.name, args, advertisingReceipt(outcome.output)?.terms)
+          return verified
+            ? { advertisingBudgetTerms: verified, advertisingReservation: verified.localReservationAmount } : null
+        }
+        if (tool.name === 'adgoes_targeting_approve' || tool.name === 'adgoes_replacement_targeting_approve') {
+          const replacement = tool.name === 'adgoes_replacement_targeting_approve'
+          const criteria = await dispatch(replacement ? 'adgoes_replacement_targeting_get' : 'adgoes_targeting_get',
+            { projectId, campaignId, ...(replacement ? { adId } : {}) }, toolCallId + '/targeting')
+          return criteria.success
+            ? advertisingTargetingReview(tool.name, args, advertisingReceipt(criteria.output)) : null
+        }
+        if (tool.name === 'adgoes_asset_upload_begin' || tool.name === 'adgoes_platform_account_connect') {
           const client = await dispatch('adgoes_project_get', { projectId }, toolCallId + '/client')
           return client.success && advertisingReceipt(client.output)?.id === projectId
-            ? { advertisingUploadProjectId: projectId, advertisingUploadOwner: userId } : null
+            ? { advertisingHandoffProjectId: projectId, advertisingHandoffOwner: userId } : null
         }
         if (tool.name === 'adgoes_ad_create' || tool.name === 'adgoes_creative_update') {
           const asset = await dispatch('adgoes_asset_get', { projectId, assetId: args.creativeAssetId }, toolCallId + '/asset')

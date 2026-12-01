@@ -238,7 +238,7 @@ export const createToolApprovalRequest = async (
       lockKey: `tool-invoke:${input.context.channel.organizationId}:${input.context.agent.id}`,
       matches: (pending) => pending.toolCallId === input.toolCallId,
       projectId: input.context.channel.projectId,
-      teamId: input.context.channel.teamId,
+      teamId: input.toolName.startsWith('adgoes_') ? input.context.channel.owningTeamId : input.context.channel.teamId,
       reason: input.toolName === 'mailbox_send'
         ? 'Approval is required before sending from a connected mailbox.'
         : input.toolName === CLIENTS_REPLY_TOOL_ID

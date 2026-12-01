@@ -37,7 +37,8 @@ test('controller discovery, reads and writes bind the actual RPC, client, args a
     return Response.json({})
   }
   const tool = 'adgoes_campaign_update'
-  const signed = advertisingFetch({ settings, identity, provenance, send, assertCallAllowed: async () => undefined, call: { tool, args, approved: true } })
+  const signed = advertisingFetch({ settings, identity, provenance, send,
+    assertCallAllowed: async () => undefined, call: { tool, args, approved: true } })
   const post = (method: string, params?: unknown) => signed(ADGOES_MCP,
     { method: 'POST', headers: { Authorization: 'Bearer never-forward', Cookie: 'session=never-forward' },
       body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) })

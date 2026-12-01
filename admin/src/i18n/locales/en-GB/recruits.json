@@ -144,7 +144,7 @@
       "adgoes_deployment_get": "View deployment receipt",
       "adgoes_project_create": "Create a client",
       "adgoes_project_update": "Update the client profile",
-      "adgoes_campaign_create": "Create a zero-budget draft campaign",
+      "adgoes_campaign_create": "Create a draft campaign",
       "adgoes_campaign_update": "Edit the campaign brief",
       "adgoes_settings_update": "Change draft budget and settings",
       "adgoes_ad_create": "Create a draft ad",
@@ -173,7 +173,8 @@
       "adgoes_deployment_market_check": "Check market eligibility",
       "adgoes_assets_list": "List creative assets",
       "adgoes_asset_get": "View a creative asset",
-      "adgoes_asset_upload_begin": "Request a file upload"
+      "adgoes_asset_upload_begin": "Request a file upload",
+      "adgoes_deployment_budget_terms": "Read provider budget terms"
     },
     "terms": {
       "client": "Client",
@@ -186,8 +187,16 @@
       "status": "New status",
       "creative": "Creative for review",
       "targeting": "Effective targeting",
-      "asset": "Selected asset"
+      "asset": "Selected asset",
+      "reservation": "Local reservation",
+      "providerTerms": "Provider budget terms"
     },
-    "openAssets": "Open client assets"
+    "openAssets": "Open client assets",
+    "openProvider": "Continue to the provider",
+    "averageDaily": "The provider uses an average daily budget. The local reservation covers the schedule. The provider has no verified lifetime spending cap.",
+    "amazonDelivery": "Amazon can use unspent budget to spend up to {{percent}}% more on a day. Its calendar-month limit uses the average daily budget and the number of days in the month.",
+    "microsoftDelivery": "Microsoft can spend more on high-traffic days. The account has no verified daily overdelivery percentage. The monthly target uses calendar days and changes when the budget is edited.",
+    "monthlyLimit": "Verified billing-period limit: {{amount}} {{currency}}.",
+    "monthlyUnknown": "The provider has not verified a billing-period limit for this account."
   }
 }

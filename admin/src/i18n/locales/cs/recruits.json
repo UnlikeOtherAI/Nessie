@@ -146,7 +146,7 @@
       "adgoes_deployment_get": "Zobrazit záznam o nasazení",
       "adgoes_project_create": "Vytvořit klienta",
       "adgoes_project_update": "Upravit profil klienta",
-      "adgoes_campaign_create": "Vytvořit koncept kampaně s nulovým rozpočtem",
+      "adgoes_campaign_create": "Vytvořit návrh kampaně",
       "adgoes_campaign_update": "Upravit zadání kampaně",
       "adgoes_settings_update": "Změnit rozpočet a nastavení konceptu",
       "adgoes_ad_create": "Vytvořit koncept reklamy",
@@ -175,7 +175,8 @@
       "adgoes_deployment_market_check": "Ověřit způsobilost na trhu",
       "adgoes_assets_list": "Zobrazit seznam podkladů",
       "adgoes_asset_get": "Zobrazit reklamní podklad",
-      "adgoes_asset_upload_begin": "Požádat o nahrání souboru"
+      "adgoes_asset_upload_begin": "Požádat o nahrání souboru",
+      "adgoes_deployment_budget_terms": "Načíst rozpočtové podmínky poskytovatele"
     },
     "terms": {
       "client": "Klient",
@@ -188,8 +189,16 @@
       "status": "Nový stav",
       "creative": "Posuzovaná podoba reklamy",
       "targeting": "Výsledné cílení",
-      "asset": "Vybraný podklad"
+      "asset": "Vybraný podklad",
+      "reservation": "Místní rezervace",
+      "providerTerms": "Rozpočtové podmínky poskytovatele"
     },
-    "openAssets": "Otevřít podklady klienta"
+    "openAssets": "Otevřít podklady klienta",
+    "openProvider": "Pokračovat k poskytovateli",
+    "averageDaily": "Poskytovatel používá průměrný denní rozpočet. Místní rezervace pokrývá naplánované období. Poskytovatel nepotvrdil pevný limit útraty za celé období.",
+    "amazonDelivery": "Amazon může využít nevyčerpaný rozpočet a za den utratit až o {{percent}} % více. Měsíční limit vychází z průměrného denního rozpočtu a počtu dní v kalendářním měsíci.",
+    "microsoftDelivery": "Microsoft může ve dnech s vyšší návštěvností utratit více. Pro účet není ověřeno maximální procento denního překročení. Měsíční cíl se počítá podle kalendářních dní a mění se při úpravě rozpočtu.",
+    "monthlyLimit": "Ověřený limit za zúčtovací období činí {{amount}} {{currency}}.",
+    "monthlyUnknown": "Poskytovatel pro tento účet nepotvrdil limit za zúčtovací období."
   }
 }

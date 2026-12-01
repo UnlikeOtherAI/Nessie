@@ -26,11 +26,13 @@ export function advertisingFetch(input: {
     // Streamable HTTP may attempt the optional server event stream.
     if (init?.method === 'GET') return new Response(null, { status: 405 })
     if (init?.method !== 'POST' || typeof init.body !== 'string') throw new Error('Unsupported advertising request.')
-    const rpc = JSON.parse(init.body) as { method: string; params?: { name?: string; arguments?: Record<string, unknown> } }
+    const rpc = JSON.parse(init.body) as { method: string;
+      params?: { name?: string; arguments?: Record<string, unknown> } }
     const invoke = rpc.method === 'tools/call'
     if (invoke) {
       if (sentCall || !call || rpc.params?.name !== call.tool
-        || deepCrmArgumentsSha256(normalizeAdvertisingArguments(rpc.params.arguments ?? {})) !== deepCrmArgumentsSha256(call.args)) {
+        || deepCrmArgumentsSha256(normalizeAdvertisingArguments(rpc.params.arguments ?? {}))
+          !== deepCrmArgumentsSha256(call.args)) {
         throw new Error('Advertising call changed or was already sent.')
       }
       sentCall = true
@@ -40,7 +42,8 @@ export function advertisingFetch(input: {
     const now = Math.floor(Date.now() / 1000)
     const subjectToken = await createUoaSubjectAssertion(settings, identity, settings.authBaseUrl + '/auth/token', now)
     const delegation = await exchangeUoaDelegation(settings,
-      (exchangeUrl, request) => send(exchangeUrl, { ...request, signal: AbortSignal.timeout(10000) }, { maxRedirects: 0 }),
+      (exchangeUrl, request) => send(exchangeUrl, { ...request, signal: AbortSignal.timeout(10000) },
+        { maxRedirects: 0 }),
       { subjectToken, scope: 'ai.invoke', audience: ADGOES_ORIGIN, tokenVersion: identity.tokenVersion,
         nowSeconds: now, fallbackTtlSeconds: 120 })
     const payload = delegation.token.split('.')[1]

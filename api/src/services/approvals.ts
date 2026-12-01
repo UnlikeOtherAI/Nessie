@@ -134,7 +134,9 @@ export const getApprovalRequest = async (
     },
     include: { ticketCommentPublication: { select: { state: true, commentId: true } } },
   })
-  return approval ? mapApprovalRequest(withTicketPublicationStatus(approval)) : null
+  const personId = actorContext.actor.actorType === 'user' && !actorContext.actionContext.agentCredentialId &&
+    !actorContext.actionContext.machinePurpose ? actorContext.actor.actorId : undefined
+  return approval ? mapApprovalRequest(withTicketPublicationStatus(approval), personId) : null
 }
 
 export const resolveApprovalRequest = async (

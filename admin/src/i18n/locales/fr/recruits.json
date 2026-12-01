@@ -144,7 +144,7 @@
       "adgoes_deployment_get": "Afficher le reçu de déploiement",
       "adgoes_project_create": "Créer un client",
       "adgoes_project_update": "Modifier la fiche client",
-      "adgoes_campaign_create": "Créer un brouillon de campagne à budget nul",
+      "adgoes_campaign_create": "Créer une campagne en brouillon",
       "adgoes_campaign_update": "Modifier le brief de campagne",
       "adgoes_settings_update": "Modifier le budget et les paramètres du brouillon",
       "adgoes_ad_create": "Créer un brouillon d’annonce",
@@ -173,7 +173,8 @@
       "adgoes_deployment_market_check": "Vérifier l’éligibilité sur le marché",
       "adgoes_assets_list": "Lister les ressources créatives",
       "adgoes_asset_get": "Consulter une ressource créative",
-      "adgoes_asset_upload_begin": "Demander le dépôt d’un fichier"
+      "adgoes_asset_upload_begin": "Demander le dépôt d’un fichier",
+      "adgoes_deployment_budget_terms": "Lire les conditions budgétaires du fournisseur"
     },
     "terms": {
       "client": "Client",
@@ -186,8 +187,16 @@
       "status": "Nouveau statut",
       "creative": "Création publicitaire à vérifier",
       "targeting": "Ciblage effectif",
-      "asset": "Ressource sélectionnée"
+      "asset": "Ressource sélectionnée",
+      "reservation": "Montant réservé localement",
+      "providerTerms": "Conditions budgétaires du fournisseur"
     },
-    "openAssets": "Ouvrir les ressources du client"
+    "openAssets": "Ouvrir les ressources du client",
+    "openProvider": "Continuer chez le fournisseur",
+    "averageDaily": "Le fournisseur utilise un budget quotidien moyen. La réserve locale couvre la période prévue. Le fournisseur ne garantit aucun plafond de dépenses pour toute la campagne.",
+    "amazonDelivery": "Amazon peut utiliser le budget non dépensé et dépasser le budget d’une journée de {{percent}} % au maximum. Le plafond mensuel dépend du budget quotidien moyen et du nombre de jours du mois civil.",
+    "microsoftDelivery": "Microsoft peut dépenser davantage les jours de forte affluence. Aucun pourcentage maximal de dépassement quotidien n’est confirmé pour ce compte. L’objectif mensuel dépend des jours civils et change lors d’une modification du budget.",
+    "monthlyLimit": "Plafond vérifié pour la période de facturation : {{amount}} {{currency}}.",
+    "monthlyUnknown": "Le fournisseur n’a confirmé aucun plafond par période de facturation pour ce compte."
   }
 }

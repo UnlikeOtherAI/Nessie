@@ -1,3 +1,5 @@
+import { needsAverageBudgetTerms, verifiedAverageBudgetTerms } from './advertising-budget.js'
+
 // Normalize before the approval hash, the human preview and the MCP wire digest.
 // Object.fromEntries preserves own '__proto__' keys, as JSON.parse does.
 const normalizeValue = (value: unknown): unknown => {
@@ -18,6 +20,10 @@ export const normalizeAdvertisingArguments = (args: Record<string, unknown>, too
       typeof frozen.size !== 'number' || !Number.isSafeInteger(frozen.size) || frozen.size <= 0 ||
       typeof frozen.sha256 !== 'string' || !/^[\da-f]{64}$/iu.test(frozen.sha256))) {
     throw new Error('Specify the client, filename, media type, size and SHA-256 checksum.')
+  }
+  if (tool && needsAverageBudgetTerms(tool, frozen) &&
+      !verifiedAverageBudgetTerms(tool, frozen, frozen.expectedBudgetTerms)) {
+    throw new Error('Read the exact verified provider budget terms for this client, account and campaign first.')
   }
   const activate = tool === 'adgoes_deployment_set_status' && frozen.status === 'ACTIVE'
   if (activate || tool === 'adgoes_deploy_paused_ad' || tool === 'adgoes_deployment_update_budget') {

@@ -43,7 +43,8 @@ export const readRecruitSkillPublication = (
   recruit: Pick<NessieRecruit, 'pageSkillSlugs' | 'skillSlug'>,
 ): Promise<RecruitSkillPublication> =>
   // In reading order: the index first, then its pages.
-  readSkillPublication(prisma, recruit.skillSlug ? [recruit.skillSlug, ...recruit.pageSkillSlugs] : recruit.pageSkillSlugs, recruit.skillSlug)
+  readSkillPublication(prisma,
+    recruit.skillSlug ? [recruit.skillSlug, ...recruit.pageSkillSlugs] : recruit.pageSkillSlugs, recruit.skillSlug)
 
 /** A package can be hired only while every agent in it can read its method. */
 export const readPackageSkillPublication = (

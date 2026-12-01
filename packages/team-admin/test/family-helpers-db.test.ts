@@ -38,7 +38,9 @@ const withPublishedSkills = async (prisma: PrismaClient, run: () => Promise<void
     slug: `family-${categoryId}` } })
   const undo: Array<() => Promise<void>> = []
   try {
-    for (const slug of NESSIE_RECRUITS.flatMap((recruit) => recruit.skillSlug ? [recruit.skillSlug, ...recruit.pageSkillSlugs] : recruit.pageSkillSlugs)) {
+    const skills = NESSIE_RECRUITS.flatMap(recruit =>
+      recruit.skillSlug ? [recruit.skillSlug, ...recruit.pageSkillSlugs] : recruit.pageSkillSlugs)
+    for (const slug of skills) {
       const existing = await prisma.platformSkill.findUnique({ where: { slug } })
       const skill = existing ?? await prisma.platformSkill.create({ data: {
         categoryId, description: 'Method', name: slug, slug,

@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { advertisingBudgetSource, verifiedAverageBudgetTerms } from './advertising-budget.js'
+import { confirmedAdvertisingEdit } from './advertising-outcome.js'
+import { verifiedAdvertisingReport, verifiedDeploymentObservation } from './advertising-observation.js'
 import { publicAdvertisingAssetResult, containsPrivateAssetTransfer, publicAdvertisingCreative } from './advertising-assets.js'
-import { advertisingCreativeReview } from './advertising-review.js'
-import { advertisingReceiptMatches, confirmedAdvertisingDeployment } from './advertising-receipt.js'
+import { advertisingCreativeReview, advertisingTargetingReview } from './advertising-review.js'
+import { advertisingReceiptMatches, completeDeploymentReceipt } from './advertising-receipt.js'
 
 const receipt = { variant_id: 'ad', account_id: 'acct', platform: 'META', status: 'PAUSED', billing_days: 3,
   start_at: '2026-03-27T19:00:00Z', end_at: '2026-03-29T20:00:00Z', updated_at: '2026-03-25T10:00:00Z',
@@ -14,7 +17,8 @@ const args = { projectId: 'client', campaignId: 'campaign', adId: 'ad', accountI
 test('activation seals the stored maximum and daily rate; a changed rate seals the proposed maximum across UTC billing days', () => {
   const activate = 'adgoes_deployment_set_status', update = 'adgoes_deployment_update_budget'
   assert.equal(advertisingReceiptMatches(activate, args, receipt), true)
-  assert.equal(advertisingReceiptMatches(update, { ...args, dailyBudget: 13.25, expectedMaximumAmount: 39.75 }, receipt), true)
+  const proposed = { ...args, dailyBudget: 13.25, expectedMaximumAmount: 39.75 }
+  assert.equal(advertisingReceiptMatches(update, proposed, receipt), true)
   assert.equal(advertisingReceiptMatches(update, { ...args, dailyBudget: 13.25 }, receipt), false)
   for (const changed of [{ billing_days: 2 }, { updated_at: receipt.end_at }, { start_at: receipt.updated_at },
     { end_at: receipt.start_at }, { currency: 'USD' }, { time_zone: 'UTC' }, { account_id: 'different' },
@@ -25,10 +29,10 @@ test('activation seals the stored maximum and daily rate; a changed rate seals t
 
 test('partial and failed provider receipts never confirm a deployment write', () => {
   for (const status of ['CREATING', 'ACTIVATING', 'PAUSING', 'UPDATING_BUDGET', 'NEEDS_RECONCILIATION', 'REJECTED', 'unknown']) {
-    assert.equal(confirmedAdvertisingDeployment('adgoes_deployment_refresh', args, JSON.stringify({ ...receipt, status })), false)
+    assert.equal(completeDeploymentReceipt('adgoes_deployment_refresh', args, { ...receipt, status }), false)
   }
-  assert.equal(confirmedAdvertisingDeployment('adgoes_deployment_set_status', args, JSON.stringify(receipt)), false)
-  assert.equal(confirmedAdvertisingDeployment('adgoes_deploy_paused_ad', args, JSON.stringify(receipt)), true)
+  assert.equal(completeDeploymentReceipt('adgoes_deployment_set_status', args, receipt), false)
+  assert.equal(completeDeploymentReceipt('adgoes_deploy_paused_ad', args, receipt), false)
 })
 
 test('paused deployment binds the saved ad revision, effective market targeting, asset and schedule ceiling', () => {
@@ -77,4 +81,121 @@ test('asset reads and handoffs project approved metadata and never expose transf
   const preview = advertisingCreativeReview('adgoes_ad_review', reviewArgs, { ...ad, creativeAsset: privateResult })
   assert.deepEqual(preview?.advertisingAsset, asset)
   assert.equal(containsPrivateAssetTransfer(JSON.stringify(preview)), false)
+})
+
+test('Amazon and Microsoft average terms pin the verified account policy, reservation and exact offer', () => {
+  const native = { ...receipt, campaign_id: 'external', platform: 'AMAZON', budget_mode: 'PROVIDER_AVERAGE_DAILY',
+    local_reservation_amount: receipt.maximum_amount, maximum_amount: null }
+  const offer = { version: 1, mode: 'PROVIDER_AVERAGE_DAILY', policyId: 'AMAZON_SP_DAILY_V1',
+    sourceUrl: advertisingBudgetSource.amazon, billingPeriod: 'CALENDAR_MONTH',
+    aggregateRule: 'AVERAGE_DAILY_TIMES_DAYS_IN_MONTH', platform: 'amazon', accountId: args.accountId,
+    providerCampaignId: native.campaign_id, receiptRevision: native.updated_at, startAt: native.start_at,
+    endAt: native.end_at, currentDailyBudget: 10.25, dailyBudget: 10.25, currency: 'EUR', timeZone: args.expectedTimeZone,
+    overdelivery: { basis: 'UNUSED_DAILY_BUDGET', maximumAdditionalPercent: 25 },
+    verifiedBillingPeriodLimit: null, providerFlightHardCap: null, localReservationAmount: 30.75 }
+  const base = { ...args, expectedMaximumAmount: undefined }
+  const activate = 'adgoes_deployment_set_status'
+  const change = { ...base, platform: 'amazon', expectedBudgetTerms: offer }
+  assert.deepEqual(verifiedAverageBudgetTerms(activate, change, offer), offer)
+  assert.equal(advertisingReceiptMatches(activate, change, native), true)
+  assert.equal(advertisingReceiptMatches(activate, change, { ...native, maximum_amount: '30.75' }), false)
+  for (const stale of [{ accountId: 'other' }, { providerCampaignId: 'elsewhere' }, { localReservationAmount: 100 },
+    { overdelivery: { basis: 'UNUSED_DAILY_BUDGET', maximumAdditionalPercent: 100 } }, { receiptRevision: native.end_at }]) {
+    assert.equal(verifiedAverageBudgetTerms(activate, change, { ...offer, ...stale }), null)
+  }
+  assert.equal(verifiedAverageBudgetTerms(activate, { ...change, expectedMaximumAmount: 30.75 }, offer), null)
+  assert.equal(advertisingReceiptMatches(activate, change, { ...native, campaign_id: 'other' }), false)
+  const microsoft = { ...offer, platform: 'microsoft', sourceUrl: advertisingBudgetSource.microsoft, policyId: 'MICROSOFT_SEARCH_DAILY_STANDARD_V1',
+    aggregateRule: 'CALENDAR_MONTH_DAYS_RECALCULATED_ON_EDIT',
+    overdelivery: { basis: 'VARIABLE_DAILY_TRAFFIC', maximumAdditionalPercent: null } }
+  assert.deepEqual(verifiedAverageBudgetTerms(activate, { ...base, platform: 'microsoft', expectedBudgetTerms: microsoft },
+    microsoft), microsoft)
+})
+
+test('a native budget edit keeps the authorised offer and confirms the newly observed daily rate', async () => {
+  const now = new Date().toISOString()
+  const approved = { version: 1, mode: 'PROVIDER_AVERAGE_DAILY', platform: 'microsoft',
+    policyId: 'MICROSOFT_SEARCH_DAILY_STANDARD_V1', sourceUrl: advertisingBudgetSource.microsoft,
+    accountId: args.accountId, providerCampaignId: 'provider', receiptRevision: receipt.updated_at,
+    currentDailyBudget: 10.25, dailyBudget: 12, currency: 'EUR', timeZone: receipt.time_zone,
+    startAt: receipt.start_at, endAt: receipt.end_at, billingPeriod: 'CALENDAR_MONTH',
+    aggregateRule: 'CALENDAR_MONTH_DAYS_RECALCULATED_ON_EDIT', verifiedBillingPeriodLimit: null,
+    providerFlightHardCap: null, localReservationAmount: 36,
+    overdelivery: { basis: 'VARIABLE_DAILY_TRAFFIC', maximumAdditionalPercent: null } }
+  const change = { ...args, expectedMaximumAmount: undefined, platform: 'microsoft', expectedBudgetTerms: approved,
+    dailyBudget: 12 }
+  const terms = { dailyBudget: 12, currency: 'EUR', timeZone: receipt.time_zone, startAt: receipt.start_at,
+    endAt: receipt.end_at, maximumAmount: null, localReservationAmount: 36,
+    nativeBudgetTerms: { ...approved, currentDailyBudget: 12 } }
+  const evidence = { version: 1, operation: 'update_budget', observedAt: now, projectId: args.projectId,
+    campaignId: args.campaignId, adId: args.adId, platform: change.platform, accountId: args.accountId,
+    providerCampaignId: 'provider', providerGroupId: 'group', externalAdId: 'provider-ad',
+    parentState: 'PAUSED', groupState: 'PAUSED', adState: 'PAUSED', terms }
+  const result = { ...receipt, platform: 'MICROSOFT', daily_budget: '12', maximum_amount: null,
+    local_reservation_amount: '36', provider_budget_terms: approved, budget_mode: 'PROVIDER_AVERAGE_DAILY',
+    updated_at: now, campaign_id: 'provider', ad_set_id: 'group', external_ad_id: 'provider-ad', operationEvidence: evidence }
+  const verify = (row: typeof result) => verifiedDeploymentObservation('adgoes_deployment_update_budget', change, row,
+    Date.parse(now), async () => row)
+  assert.equal((await verify(result))?.complete, true)
+  assert.equal(await verify({ ...result, operationEvidence: { ...evidence,
+    terms: { ...terms, nativeBudgetTerms: approved } } }), null)
+  assert.equal(await verify({ ...result, operationEvidence: { ...evidence, groupState: 'ACTIVE' } }), null)
+})
+
+test('targeting approvals show exact criteria and reject another campaign or a stale replacement', () => {
+  const campaign = { id: 'criteria', campaign_id: 'campaign', status: 'generated', updated_at: receipt.updated_at,
+    global_defaults: { age: 25 }, country_overrides: { GB: { language: 'en' } }, platform_overrides: {} }
+  const approval = advertisingTargetingReview('adgoes_targeting_approve', args, campaign)
+  assert.deepEqual(approval?.advertisingTargeting, { id: campaign.id, revision: campaign.updated_at, criteria: {
+    global_defaults: campaign.global_defaults, platform_overrides: campaign.platform_overrides,
+    country_overrides: campaign.country_overrides } })
+  assert.equal(advertisingTargetingReview('adgoes_targeting_approve', args, { ...campaign, campaign_id: 'other' }), null)
+  const replacement = { sourceAdId: 'prior', targeting: { keyword: 'spring' }, targetingUpdatedAt: receipt.updated_at }
+  assert.equal(advertisingTargetingReview('adgoes_replacement_targeting_approve', args, replacement), null)
+  assert.ok(advertisingTargetingReview('adgoes_replacement_targeting_approve',
+    { ...args, expectedTargetingUpdatedAt: receipt.updated_at }, replacement))
+})
+
+test('readback checks object identity, affected fields and terminal state', async () => {
+  const project = { id: 'client', name: 'Spring' }
+  const confirmed = (saved: unknown) => confirmedAdvertisingEdit('adgoes_project_update',
+    { projectId: 'client', name: 'Spring' }, project, async () => saved)
+  assert.equal(await confirmed(project), true)
+  assert.equal(await confirmed({ ...project, id: 'other' }), false)
+  assert.equal(await confirmed({ ...project, name: 'Winter' }), false)
+  assert.equal(await confirmed(null), false)
+  const row = { sourceAdId: 'source', targetingStatus: 'DRAFT', targeting: { market: 'CZ' },
+    targetingUpdatedAt: receipt.updated_at }
+  assert.equal(await confirmedAdvertisingEdit('adgoes_replacement_targeting_approve', args, row, async () => row), false)
+  assert.equal(await confirmedAdvertisingEdit('adgoes_platform_account_disconnect', args, { disconnected: true },
+    async () => [{ platform: 'META', accountId: 'acct' }]), false)
+})
+
+test('a refresh requires a fresh independent provider observation for this resource and reporting date', async () => {
+  const since = Date.now() - 1000, observedAt = new Date().toISOString()
+  const snapshot = { ...receipt, status: 'ACTIVE', campaign_id: 'provider-campaign', external_ad_id: 'provider-ad',
+    ad_set_id: 'group', operationEvidence: { version: 1, operation: 'refresh', projectId: args.projectId,
+      campaignId: args.campaignId, adId: args.adId, platform: args.platform, accountId: args.accountId,
+      providerCampaignId: 'provider-campaign', externalAdId: 'provider-ad', providerGroupId: 'group',
+      parentState: 'PAUSED', groupState: null, adState: null, effectiveAdState: 'PAUSED', observedAt } }
+  const read = async () => snapshot
+  const name = 'adgoes_deployment_refresh'
+  assert.equal(await verifiedDeploymentObservation(name, args, snapshot, Date.now() + 1000, read), null)
+  const fresh = await verifiedDeploymentObservation(name, args, snapshot, since, read)
+  assert.equal(fresh?.providerObservation.effectiveAdState, 'PAUSED')
+  assert.equal(await verifiedDeploymentObservation(name, args, snapshot, since, async () => ({
+    ...snapshot, external_ad_id: 'other' })), null)
+  const reportArgs = { ...args, reportDate: '2026-11-29' }
+  const empty = { state: 'EMPTY', observedAt, records: [], date: reportArgs.reportDate,
+    reportingDayBasis: 'ACCOUNT_LOCAL', reportingTimeZone: receipt.time_zone }
+  const dated = { ...snapshot, operationEvidence: { ...snapshot.operationEvidence, report: {
+    date: empty.date, state: empty.state, dayBasis: empty.reportingDayBasis, reportingTimeZone: empty.reportingTimeZone,
+  } } }
+  const verifyReport = (result: typeof empty) => verifiedDeploymentObservation(name, reportArgs, dated, since,
+    async tool => tool === 'adgoes_deployment_get' ? dated : result)
+  assert.equal((await verifyReport(empty))?.complete, true)
+  assert.equal(await verifyReport({ ...empty, observedAt: new Date(since).toISOString() }), null)
+  assert.deepEqual(verifiedAdvertisingReport(reportArgs, snapshot, empty, since), empty)
+  assert.equal(verifiedAdvertisingReport(reportArgs, snapshot, { ...empty, state: 'UNAVAILABLE' }, since), null)
+  assert.equal(verifiedAdvertisingReport(reportArgs, snapshot, { ...empty, state: 'OBSERVED' }, since), null)
 })

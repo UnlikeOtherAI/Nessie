@@ -182,6 +182,10 @@ test('an advertising switch sends only that changed operation, including explici
     ({ key, label: key, description: key, group: 'Tools', kind: 'mcp' as const, defaultEnabled: true, allowMode: false }))
   const have = { deepCrm: {}, tools: { adgoes_campaign_update: false } }
   const want = { deepCrm: {}, tools: { ...have.tools, adgoes_deployment_get: false } }
-  assert.deepEqual(advertisingPolicySave({ deepCrm: [], tools }, want, have), { advertisingToolChanges: { adgoes_deployment_get: false } })
-  assert.deepEqual(advertisingPolicySave({ deepCrm: [], tools }, have, want), { advertisingToolChanges: { adgoes_deployment_get: true } })
+  assert.deepEqual(advertisingPolicySave({ deepCrm: [], tools }, want, have), {
+    advertisingToolChanges: { adgoes_deployment_get: false },
+  })
+  assert.deepEqual(advertisingPolicySave({ deepCrm: [], tools }, have, want), {
+    advertisingToolChanges: { adgoes_deployment_get: true },
+  })
 })
