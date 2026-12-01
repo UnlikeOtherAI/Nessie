@@ -54,13 +54,6 @@ final class ChatSeeds: @unchecked Sendable {
     }
   }
 
-  /// The name a conversation is opened under before anything has loaded.
-  func title(_ generation: String, path: String) -> String? {
-    guard let directory = directory(generation) else { return nil }
-    let identity = ChatPageIdentity(path: path, directory: directory)
-    return identity.channel == nil && !["/threads", "/unread-messages"].contains(path) ? nil : identity.title
-  }
-
   func clear(_ generation: String? = nil) {
     lock.lock()
     defer { lock.unlock() }
