@@ -1,0 +1,175 @@
+import Foundation
+
+func calendarText(_ key: String, _ values: [String: String] = [:]) -> String {
+  values.reduce(ClientsText(key, "ClientsCalendar")) {
+    $0.replacingOccurrences(of: "{{" + $1.key + "}}", with: $1.value)
+  }
+}
+
+func calendarName(_ calendar: ChatValue) -> String {
+  calendar["kind"].text == "person" ? calendarText("nessie.kind.person") : calendar.label
+}
+
+func calendarPerson(_ person: ChatValue) -> String {
+  if person["self"].yes { return calendarText("you") }
+  return person.label.isEmpty ? calendarText("unknownUser") : person.label
+}
+
+enum ClientsCalendarClock {
+  static var local: Calendar {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = .current
+    return calendar
+  }
+  static let weekdays = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+  static func add(_ days: Int, to day: Date) -> Date {
+    local.date(byAdding: .day, value: days, to: day) ?? day
+  }
+  static func dayKey(_ date: Date) -> String {
+    let parts = local.dateComponents([.year, .month, .day], from: date)
+    return String(format: "%04d-%02d-%02d", parts.year!, parts.month!, parts.day!)
+  }
+  static func date(_ text: String) -> Date? {
+    if text.count == 10 {
+      let parts = text.split(separator: "-").compactMap { Int($0) }
+      guard parts.count == 3,
+        let result = local.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2])),
+        dayKey(result) == text else { return nil }
+      return result
+    }
+    return (try? Date.ISO8601FormatStyle(includingFractionalSeconds: true).parse(text))
+      ?? (try? Date.ISO8601FormatStyle().parse(text))
+  }
+  static func range(_ value: ChatValue) -> Range<Date>? {
+    guard let start = date(value["start"].text), let end = date(value["end"].text),
+      end > start else { return nil }
+    return start..<end
+  }
+  static func times(_ range: Range<Date>) -> String {
+    DateIntervalFormatter.localizedString(from: range.lowerBound, to: range.upperBound,
+      dateStyle: .short, timeStyle: .short)
+  }
+  static func roundedNow(_ seconds: Double) -> Date {
+    Date(timeIntervalSince1970: ceil(Date().timeIntervalSince1970 / seconds) * seconds)
+  }
+  static func dayRange(_ day: Date) -> Range<Date> {
+    day..<add(1, to: day)
+  }
+
+  /// Working intervals expressed in the worker's zone and clipped to the viewer's range.
+  static func working(_ hours: ChatValue, within range: Range<Date>) -> [Range<Date>] {
+    guard hours != .null, let zone = TimeZone(identifier: hours["timeZone"].text) else { return [] }
+    var calendar = local
+    calendar.timeZone = zone
+    var day = calendar.startOfDay(for: range.lowerBound)
+    var result: [Range<Date>] = []
+    while day < range.upperBound {
+      let key = weekdays[(calendar.component(.weekday, from: day) + 5) % 7]
+      let hours = hours["days"][key]
+      func instant(_ key: String) -> Date? {
+        let parts = hours[key].text.split(separator: ":").compactMap { Int($0) }
+        guard parts.count == 2 else { return nil }
+        return calendar.date(bySettingHour: parts[0], minute: parts[1], second: 0, of: day)
+      }
+      if let start = instant("start"), let end = instant("end"),
+        max(start, range.lowerBound) < min(end, range.upperBound) {
+        result.append(max(start, range.lowerBound)..<min(end, range.upperBound))
+      }
+      guard let next = calendar.date(byAdding: .day, value: 1, to: day), next > day else { break }
+      day = next
+    }
+    return result
+  }
+
+  static func free(_ people: [ChatValue], fallback: ChatValue, range: Range<Date>, minutes: Int) -> [Range<Date>] {
+    let known = people.filter { $0["calendar"].text == "connected" }
+    let start = max(roundedNow(900), range.lowerBound)
+    guard !known.isEmpty, start < range.upperBound else { return [] }
+    var slots = [start..<range.upperBound]
+    for person in known {
+      let hours = person["workingHours"] == .null ? fallback : person["workingHours"]
+      if hours != .null {
+        let intervals = working(hours, within: range)
+        slots = slots.flatMap { slot in intervals.filter { $0.overlaps(slot) }.map { $0.clamped(to: slot) } }
+      }
+      let taken = person["timeOff"].items + person["events"].items.filter { !$0["free"].yes }
+      for block in taken.compactMap(Self.range) {
+        slots = slots.flatMap { slot -> [Range<Date>] in
+          guard slot.overlaps(block) else { return [slot] }
+          var left: [Range<Date>] = []
+          if block.lowerBound > slot.lowerBound { left.append(slot.lowerBound..<block.lowerBound) }
+          if block.upperBound < slot.upperBound { left.append(block.upperBound..<slot.upperBound) }
+          return left
+        }
+      }
+    }
+    return Array(slots.filter { $0.upperBound.timeIntervalSince($0.lowerBound) >= Double(minutes * 60) }.prefix(50))
+  }
+
+  static func status(_ person: ChatValue, now: Date) -> String? {
+    let connected = person["calendar"].text == "connected"
+    let events = connected ? person["events"].items : []
+    let off = person["timeOff"].items
+    func until(_ key: String, _ instant: Date) -> String {
+      let time = instant.formatted(date: local.isDate(instant, inSameDayAs: now) ? .omitted : .abbreviated, time: .shortened)
+      return calendarText(key, ["time": time])
+    }
+    func covering(_ blocks: [Range<Date>]) -> Date? {
+      var end = now
+      for block in blocks.sorted(by: { $0.lowerBound < $1.lowerBound }) {
+        if block.lowerBound > end { break }
+        end = max(end, block.upperBound)
+      }
+      return end > now ? end : nil
+    }
+    let away = (off + events.filter { $0["away"].yes }).compactMap(range)
+    if let end = covering(away) { return until("now.awayUntil", end) }
+    guard connected else { return nil }
+    let busy = (off + events.filter { !$0["free"].yes }).compactMap(range)
+    if let end = covering(busy) { return until("now.busyUntil", end) }
+    let hours = person["workingHours"]
+    let next = busy.map(\.lowerBound).filter { $0 > now }.min()
+    if hours != .null {
+      let upcoming = working(hours, within: now..<add(8, to: now))
+      guard let first = upcoming.first else { return calendarText("notWorking") }
+      if first.lowerBound > now { return until("now.notWorkingUntil", first.lowerBound) }
+      return until("now.freeUntil", min(next ?? first.upperBound, first.upperBound))
+    }
+    if let next, local.isDate(next, inSameDayAs: now) { return until("now.freeUntil", next) }
+    return calendarText("now.freeToday")
+  }
+}
+
+struct ClientsCalendarAddress {
+  let route: String
+  private var items: [URLQueryItem] { URLComponents(string: route)?.queryItems ?? [] }
+  subscript(_ name: String) -> String? { items.first { $0.name == name }?.value }
+  var week: Bool { self["view"] == "week" }
+  var minutes: Int { [30, 120].contains(Int(self["length"] ?? "") ?? 0) ? Int(self["length"]!)! : 60 }
+  var day: Date { ClientsCalendarClock.local.startOfDay(for: self["day"].flatMap(ClientsCalendarClock.date) ?? Date()) }
+  var monday: Date { ClientsCalendarClock.add(-((ClientsCalendarClock.local.component(.weekday, from: day) + 5) % 7), to: day) }
+  var days: [Date] { week ? (0..<7).map { ClientsCalendarClock.add($0, to: monday) } : [day] }
+  var range: Range<Date> { days[0]..<ClientsCalendarClock.add(1, to: days.last!) }
+  var people: [String] {
+    var seen = Set<String>()
+    return (self["people"] ?? "").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces).lowercased() }
+      .filter { UUID(uuidString: $0) != nil && seen.insert($0).inserted }
+  }
+  func changing(_ changes: [String: String?]) -> String {
+    var next = URLComponents()
+    next.path = "/calendar"
+    let updated = items.filter { !changes.keys.contains($0.name) } + changes.sorted { $0.key < $1.key }.compactMap { key, value in
+      value.map { URLQueryItem(name: key, value: $0) }
+    }
+    next.queryItems = updated.isEmpty ? nil : updated
+    return next.string ?? "/calendar"
+  }
+  var request: String {
+    var query = URLComponents()
+    query.path = "/api/calendar/team-week"
+    query.queryItems = [.init(name: "from", value: range.lowerBound.ISO8601Format()),
+                        .init(name: "to", value: range.upperBound.ISO8601Format())]
+    if !people.isEmpty { query.queryItems?.append(.init(name: "people", value: people.joined(separator: ","))) }
+    return query.string!
+  }
+}

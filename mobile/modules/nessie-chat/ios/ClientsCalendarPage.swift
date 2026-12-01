@@ -1,0 +1,202 @@
+import SwiftUI
+
+struct ClientsCalendarPage: View {
+  let api: ChatAPI
+  let route: String
+  let navigate: (String) -> Void
+  @Environment(\.scenePhase) private var phase
+  @State private var week: ChatValue = .null
+  @State private var accounts: [ChatValue] = []
+  @State private var ownHours: ChatValue = .null
+  @State private var loaded = ""
+  @State private var problem: String?
+  @State private var revision = 0
+  @State private var draft: ClientsCalendarDraft?
+  @State private var detail: ChatValue?
+  @State private var consumed = false
+  @State private var invited: Int?
+  @State private var now = Date()
+  private var address: ClientsCalendarAddress { .init(route: route) }
+  private var calendars: [ChatValue] { week["calendars"].items }
+  private var roster: [ChatValue] { week["roster"].items }
+  private var people: [ChatValue] { week["people"].items }
+  private var focused: ChatValue? { calendars.first { $0.id == address["calendar"] } }
+  private var account: ChatValue? { accounts.first { $0.id == address["account"] } }
+  private var slots: [Range<Date>] {
+    ClientsCalendarClock.free(people, fallback: ownHours, range: address.range, minutes: address.minutes)
+  }
+
+  var body: some View {
+    List {
+      controls
+      if let problem {
+        Text(problem).foregroundStyle(.red)
+        Button(calendarText("tryAgain")) { revision += 1 }
+      } else if loaded != address.request {
+        ProgressView(calendarText("loading"))
+      } else {
+        if let invited {
+          HStack {
+            Text(calendarText("schedule.createdAlone"))
+            if invited > 0 { Label(String(invited), systemImage: "envelope") }
+          }
+        }
+        let available = slots
+        ForEach(address.days, id: \.self) { day in
+          ClientsCalendarDay(day: day, now: now, people: people, calendars: calendars, focused: focused, slots: available,
+            openPerson: { update(["view": "week", "people": $0["userId"].text]) },
+            openEvent: open, addEvent: { add($0, on: day) }, meeting: { schedule($0) })
+        }
+        ownAccountSection
+        ClientsCalendarAvailability(api: api) { revision += 1 }
+        ClientsCalendarManagement(api: api, calendars: calendars, hasProvider: !accounts.isEmpty,
+          add: { add($0, on: address.day) }, focus: { update(["calendar": $0.id, "account": nil, "people": nil, "view": "week"]) },
+          changed: { revision += 1 })
+      }
+    }
+    .navigationTitle(calendarText("title"))
+    .refreshable { await load() }
+    .task(id: route + "#" + String(revision)) { await load() }
+    .onChange(of: phase) { _, value in if value == .active { revision += 1 } }
+    .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { now = $0 }
+    .sheet(item: $draft, onDismiss: clearSchedule) { draft in
+      ClientsCalendarEventEditor(api: api, draft: draft, calendars: calendars.filter { $0["canChange"].yes },
+        people: draft.meeting ? people : roster, saved: { count in
+          invited = count
+          self.draft = nil
+          revision += 1
+        }, accounts: { consumed = false; self.draft = nil; navigate("/settings/accounts?tab=mail") })
+    }
+    .sheet(isPresented: Binding(get: { detail != nil }, set: { if !$0 { detail = nil } })) {
+      if let detail { ClientsCalendarDetails(event: detail, people: roster, visible: people) }
+    }
+  }
+
+  private var controls: some View {
+    Section {
+      Picker(calendarText("view.label"), selection: Binding(get: { address.week }, set: { update(["view": $0 ? "week" : nil]) })) {
+        Text(calendarText("view.day")).tag(false)
+        Text(calendarText("view.week")).tag(true)
+      }.pickerStyle(.segmented)
+      HStack {
+        Button { step(-1) } label: { Image(systemName: "chevron.left") }
+          .accessibilityLabel(calendarText(address.week ? "previousWeek" : "previousDay"))
+        Spacer()
+        DatePicker(calendarText("view.label"), selection: Binding(get: { address.day }, set: selectDay), displayedComponents: .date)
+          .labelsHidden()
+        Spacer()
+        Button { step(1) } label: { Image(systemName: "chevron.right") }
+          .accessibilityLabel(calendarText(address.week ? "nextWeek" : "nextDay"))
+      }.buttonStyle(.borderless)
+      if !address.week {
+        HStack {
+          ForEach(0..<7, id: \.self) { offset in
+            let day = ClientsCalendarClock.add(offset, to: address.monday)
+            Button { selectDay(day) } label: {
+              VStack {
+                Text(day.formatted(.dateTime.weekday(.narrow))).font(.caption)
+                Text(day.formatted(.dateTime.day()))
+              }.frame(maxWidth: .infinity)
+                .foregroundStyle(day == address.day ? Color.accentColor : .primary)
+            }.accessibilityLabel(day.formatted(date: .complete, time: .omitted))
+          }
+        }.buttonStyle(.borderless)
+      }
+      if !address.range.contains(now) { Button(calendarText("today")) { selectDay(now) } }
+      if loaded == address.request {
+        Picker(calendarText("freeTime.length"), selection: Binding(get: { address.minutes }, set: {
+          update(["length": $0 == 60 ? nil : String($0)])
+        })) {
+          ForEach([30, 60, 120], id: \.self) { Text(calendarText("freeTime.minutes." + String($0))).tag($0) }
+        }
+        if !roster.isEmpty {
+          Menu {
+            Button(calendarText("people.showEveryone")) { update(["people": nil]) }
+            ForEach(roster, id: \.self) { person in
+              let id = person["userId"].text
+              let selected = address.people.isEmpty || address.people.contains(id)
+              Button {
+                var ids = Set(address.people.isEmpty ? roster.map { $0["userId"].text } : address.people)
+                if selected { ids.remove(id) } else { ids.insert(id) }
+                update(["people": ids.count == roster.count || ids.isEmpty ? nil : ids.sorted().joined(separator: ",")])
+              } label: {
+                if selected { Label(calendarPerson(person), systemImage: "checkmark") } else { Text(calendarPerson(person)) }
+              }
+            }
+          } label: {
+            HStack {
+              Text(calendarText("people.label"))
+              Spacer()
+              Text(address.people.isEmpty ? calendarText("people.everyone") : String(people.count))
+            }
+          }
+        }
+        if let focused { Text(calendarName(focused)).font(.headline) }
+        else if let account { Text(account["account"].text).font(.headline) }
+        if focused != nil || account != nil {
+          Button(calendarText("nessie.showAll")) {
+            if address["account"] != nil { update(["account": nil, "view": nil, "people": nil, "calendar": nil]) }
+            else { update(["calendar": nil]) }
+          }
+        }
+        if let focused, focused["canChange"].yes { Button(calendarText("nessie.addEvent")) { add(focused, on: address.day) } }
+        Button(calendarText("schedule.open")) { schedule(slots.first?.lowerBound) }
+      }
+    }
+  }
+  private var ownAccountSection: some View {
+    let connections = people.first { $0["self"].yes }?["connections"].items ?? []
+    let rows = accounts.map { account in connections.first { $0.id == account.id } ?? account }
+    return ClientsCalendarConnections(api: api, accounts: rows, openAccount: { account in
+      update(["account": account.id, "view": "week", "people": api.userID, "calendar": nil])
+    }, changed: { revision += 1 })
+  }
+  private func update(_ values: [String: String?]) { navigate(address.changing(values)) }
+  private func selectDay(_ date: Date) {
+    update(["day": ClientsCalendarClock.local.isDateInToday(date) ? nil : ClientsCalendarClock.dayKey(date)])
+  }
+  private func step(_ direction: Int) { selectDay(ClientsCalendarClock.add(direction * (address.week ? 7 : 1), to: address.day)) }
+  private func add(_ calendar: ChatValue, on day: Date) {
+    let start = ClientsCalendarClock.local.isDateInToday(day) ? ClientsCalendarClock.roundedNow(3600)
+      : ClientsCalendarClock.local.date(bySettingHour: 9, minute: 0, second: 0, of: day) ?? day
+    draft = .init(calendar: calendar, start: start, end: start.addingTimeInterval(Double(address.minutes * 60)))
+  }
+  private func open(_ event: ChatValue, _ calendar: ChatValue?) {
+    if let calendar, calendar["canChange"].yes, let range = ClientsCalendarClock.range(event) {
+      draft = .init(calendar: calendar, event: event, start: range.lowerBound, end: range.upperBound)
+    } else { detail = event }
+  }
+  private func schedule(_ slot: Date?, guests: String = "") {
+    let start = slot ?? ClientsCalendarClock.roundedNow(3600)
+    invited = nil
+    draft = .init(start: start, end: start.addingTimeInterval(Double(address.minutes * 60)), guests: guests)
+  }
+  private func clearSchedule() {
+    guard consumed, address["schedule"] == "1" else { return }
+    update(["schedule": nil, "guest": nil])
+  }
+  @MainActor private func load() async {
+    let request = address.request
+    problem = nil
+    do {
+      async let directory = api.get("/api/calendars")
+      async let read = api.get(request)
+      async let settings = api.get("/api/settings/scoped?scope=user&keys=person.workingHours")
+      let (result, list) = try await (read, directory)
+      let hours = try? await settings
+      try Task.checkCancellation()
+      guard api.isActive else { return }
+      week = result
+      accounts = list["accounts"].items
+      ownHours = hours?["settings"].items.first?["value"] ?? .null
+      loaded = request
+      if address["schedule"] != "1" { consumed = false }
+      else if !consumed {
+        consumed = true
+        schedule(slots.first?.lowerBound, guests: address["guest"] ?? "")
+      }
+    } catch {
+      if !Task.isCancelled && api.isActive { problem = error.localizedDescription }
+    }
+  }
+}
