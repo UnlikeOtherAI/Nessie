@@ -109,9 +109,10 @@ private struct NewsletterPerformance: View {
       $0["status"].text == "sent" && (range == "all" || $0["sentAt"].text >= from)
     }.sorted { $0["sentAt"].text < $1["sentAt"].text }
   }
-  private func delivered(_ row: ChatValue) -> Int { max(0, row["counts"]["sent"].count - row["counts"]["bounced"].count) }
+  private func metrics(_ row: ChatValue) -> NewsletterMetrics { NewsletterMetrics(counts:row["counts"]) }
+  private func delivered(_ row: ChatValue) -> Int { metrics(row).delivered }
   private func rate(_ row: ChatValue, _ field: String) -> Double {
-    Double(row["counts"][field].count) / Double(max(1, delivered(row)))
+    metrics(row).rate(field)
   }
   var body: some View {
     NewsletterChoices(title: "performance.rangeLabel", value: range,
@@ -120,14 +121,20 @@ private struct NewsletterPerformance: View {
       }
     if sent.isEmpty { Text(newsletterText("performance.empty")) }
     else {
-      let reached = sent.filter { delivered($0) > 0 }
       ForEach(["opened","clicked"], id: \.self) { field in
-        let average = reached.reduce(0) { $0 + rate($1, field) } / Double(max(1, reached.count))
+        let average = NewsletterMetrics.average(field, in:sent)
         LabeledContent(newsletterText(field == "opened" ? "performance.avgOpened" : "performance.avgClicked"),
                        value: average.formatted(.percent.precision(.fractionLength(1))))
+        Text(field == "opened" ? newsletterText("performance.sentCount", ["count":sent.count.formatted()])
+          : newsletterText("performance.ofDelivered", ["count":sent.reduce(0) { $0 + delivered($1) }.formatted()]))
       }
       LabeledContent(newsletterText("performance.unsubscribed"),
-        value: sent.reduce(0) { $0 + $1["counts"]["unsubscribedAll"].count + $1["counts"]["unsubscribedList"].count }.formatted())
+        value:sent.reduce(0) { $0 + metrics($1).left }.formatted())
+      Text(newsletterText("performance.unsubscribedDetail",
+        ["rate":NewsletterMetrics.average("unsubscribed", in:sent).formatted(.percent.precision(.fractionLength(1)))]))
+      if let most = sent.max(by: { metrics($0).left < metrics($1).left }), metrics(most).left > 0 {
+        Text(newsletterText("performance.standsOut", ["count":metrics(most).left.formatted(), "left":most.label]))
+      }
       Section(newsletterText("performance.trend")) {
         Chart {
           ForEach(sent, id: \.id) { campaign in
@@ -146,8 +153,23 @@ private struct NewsletterPerformance: View {
         }.frame(height: 190)
       }
       Section(newsletterText("performance.ranked")) {
+        let avgOpen = NewsletterMetrics.average("opened", in:sent)
+        let avgClick = NewsletterMetrics.average("clicked", in:sent)
         ForEach(sent.sorted { rate($0,"opened") > rate($1,"opened") }, id: \.id) { row in
-          Button { store.openItem(row.id) } label: { LabeledContent(row.label, value: rate(row,"opened").formatted(.percent)) }
+          Button { store.openItem(row.id) } label: {
+            VStack(alignment:.leading) {
+              Text(row.label)
+              let list = store.rows("lists").first { $0.id == row["listId"].text }?.label ?? ""
+              Text([newsletterDate(row["sentAt"].text),list].filter { !$0.isEmpty }.joined(separator:" · ")).font(.caption)
+              ForEach(["opened","clicked"], id:\.self) { key in
+                let comparison = metrics(row).comparison(key, with:key == "opened" ? avgOpen : avgClick)
+                let percent = rate(row,key).formatted(.percent.precision(.fractionLength(1)))
+                LabeledContent(newsletterText("table." + key), value:comparison == "typical" ? percent
+                  : percent + " · " + newsletterText(comparison == "above" ? "performance.above" : "performance.below"))
+              }
+              LabeledContent(newsletterText("table.left"), value:metrics(row).left.formatted())
+            }
+          }
         }
       }
     }
