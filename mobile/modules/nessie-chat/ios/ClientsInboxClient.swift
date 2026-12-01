@@ -3,16 +3,24 @@ import SwiftUI
 struct ClientsInboxClient: View {
   let api: ChatAPI
   let conversation: ChatValue
+  let lastActive: Date?
+  let epoch: Int
+  let query: [String: String]
   let navigate: (String) -> Void
+  let refresh: () async -> Void
   @State private var detail = ChatValue.null
   @State private var selected = ""
   @State private var assigning = ChatValue.null
+  @State private var authority = ChatValue.null
+  @State private var matchAction = ""
   @State private var snapshot = ChatValue.null
+  @State private var openedIntent = false
   @State private var stage = ChatValue.null
   @State private var error = ""
   @State private var busy = false
   private var summary: ChatValue { conversation["contact"] }
   private var contact: ChatValue { detail["status"].text == "ready" ? detail["contact"] : summary }
+  private var canAct: Bool { detail["status"].text == "ready" && contact["canAct"].yes && contact["teamId"].text == api.teamID }
   private var streams: [ChatValue] { conversation["streams"].items }
   private var eligible: [ChatValue] { streams.filter { ["email", "sms"].contains($0["provider"].text) } }
   private var stream: ChatValue { eligible.first { $0.id == selected } ?? eligible.first ?? .null }
@@ -21,7 +29,10 @@ struct ClientsInboxClient: View {
 
   var body: some View {
     Section(inboxText("crm.context.title")) {
-      if summary == .null { Text(inboxText("crm.context.unknownSender")) }
+      if summary == .null {
+        Text(inboxText("crm.context.unknownSender"))
+        if let lastActive { Text(inboxFormat("reader.lastActive", ["time": lastActive.formatted(.relative(presentation: .named))])).font(.caption) }
+      }
       else {
         Text(contact.label).font(.headline)
         let link = contact["recordLink"]
@@ -37,15 +48,33 @@ struct ClientsInboxClient: View {
           Text(inboxText("crm.context.alsoOn").replacingOccurrences(of: "{{channels}}",
             with: providers.map { inboxText("providers." + $0.text) }.formatted(.list(type: .and))))
         }
+        if link == .null && canAct && authority != .null {
+          Button(inboxText("crm.assignment.assign")) { matchAction = "link" }
+          Button(inboxText("createPerson")) { matchAction = "create" }
+        }
+        if let lastSeen = lastActive {
+          Text(inboxFormat("reader.lastActive", ["time": lastSeen.formatted(.relative(presentation: .named))])).font(.caption)
+        }
         if link != .null {
+          let provider = inboxText(key["provider"].text == "hubspot" ? "crm.settings.hubSpot" : "crm.settings.deepCrm")
           LabeledContent(inboxText("crm.contact.record"), value: link["status"].text == "ready" ? link["record"]["displayName"].text :
             (link["status"].text == "restricted" ? inboxText("crm.contact.restricted") :
-              inboxText("crm.contact.unavailable").replacingOccurrences(of: "{{provider}}", with: key["provider"].text)))
+              inboxText("crm.contact.unavailable").replacingOccurrences(of: "{{provider}}", with: provider)))
+          if link["status"].text == "ready" {
+            Text([link["record"]["companyLabel"].text, link["record"]["lifecycle"].text, provider].filter { !$0.isEmpty }.joined(separator: " · ")).font(.caption)
+          }
         }
       }
-    }.task(id: summary.id) { await readContact() }
+    }.task(id: epoch) { await readContact() }
+    .sheet(isPresented: Binding(get: { !matchAction.isEmpty }, set: { if !$0 { matchAction = "" } })) {
+      if matchAction == "create" {
+        ContactsRecordEditor(api: api, authority: authority, contact: contact, close: closeMatch)
+      } else {
+        ContactsMatch(api: api, contact: contact, authority: authority, identity: .null, action: matchAction, close: closeMatch)
+      }
+    }
     .sheet(isPresented: Binding(get: { assigning != .null }, set: { if !$0 { assigning = .null } })) {
-      ClientsInboxAssignment(api: api, contact: snapshot, identity: assigning, completed: { await readContact() })
+      ClientsInboxAssignment(api: api, contact: snapshot, identity: assigning, completed: { await refresh(); await readContact() })
     }
     Section(inboxText("crm.assignment.addresses")) {
       ForEach(streams, id: \.id) { stream in
@@ -53,10 +82,11 @@ struct ClientsInboxClient: View {
         VStack(alignment: .leading) {
           Text(identity?["senderKey"].text ?? stream["customerAddress"].text)
           if let identity {
-            if !identity["assignment"]["label"].text.isEmpty {
-              Text(identity["assignment"]["label"].text).font(.caption)
-            }
-            if contact["canAct"].yes {
+            let assignment = identity["assignment"]
+            let label = assignment["status"].text == "ready" ? assignment["label"].text : ""
+            Text(label.isEmpty ? inboxText(assignment == .null ? "crm.assignment.unassigned" :
+              assignment["status"].text == "restricted" ? "crm.assignment.restricted" : "crm.assignment.unavailable") : label).font(.caption)
+            if canAct {
               Button(inboxText(identity["assignment"] == .null ? "crm.assignment.assign" : "crm.assignment.change")) {
                 snapshot = contact
                 assigning = identity
@@ -72,9 +102,9 @@ struct ClientsInboxClient: View {
           ? (suggestion["other"].id == summary.id ? suggestion["contact"].label : suggestion["other"].label)
           : suggestion["record"]["displayName"].text)
         Button(inboxText("crm.suggestions.review")) {
-          navigate(inboxPath(home, suggestion["kind"].text == "merge" ? ["review": suggestion.id] : ["link": "1"]))
-        }
-        if suggestion["canAct"].yes {
+          matchAction = suggestion["kind"].text == "merge" ? "review:" + suggestion.id : "link"
+        }.disabled(!canAct || !suggestion["canAct"].yes || authority == .null)
+        if canAct && suggestion["canAct"].yes {
           Button(inboxText(suggestion["kind"].text == "merge" ? "crm.suggestions.notSame" : "crm.suggestions.notThem")) {
             Task {
               do {
@@ -102,7 +132,7 @@ struct ClientsInboxClient: View {
             }
           }.disabled(busy)
         }
-      }.task(id: stream.id) { await readStage() }
+      }.task(id: [stream.id, String(epoch)]) { await readStage() }
     }
     if !error.isEmpty {
       Text(error).foregroundStyle(.red)
@@ -111,10 +141,33 @@ struct ClientsInboxClient: View {
 
   }
 
+  private func closeMatch(_ path: String?) {
+    matchAction = ""
+    Task { await refresh(); await readContact() }
+    if let path { navigate(path) }
+  }
   @MainActor private func readContact() async {
     guard !summary.id.isEmpty else { return }
-    do { detail = try await api.get("/api/comms/contacts/" + inboxSegment(summary.id)) }
-    catch { if !Task.isCancelled { self.error = error.localizedDescription } }
+    do {
+      let latest = try await api.get("/api/comms/contacts/" + inboxSegment(summary.id))
+      try Task.checkCancellation()
+      detail = latest
+      guard contact["teamId"].text == api.teamID else { detail = .null; authority = .null; return }
+      let response = try await api.get("/api/comms/crm-authorities")
+      try Task.checkCancellation()
+      authority = response["authorities"].items.first { $0["teamId"].text == api.teamID } ?? .null
+      if !openedIntent, canAct, authority != .null {
+        openedIntent = true
+        if let identity = contact["identities"].items.first(where: { $0.id == query["assign"] }) {
+          snapshot = contact
+          assigning = identity
+        } else if let suggestion = contact["suggestions"].items.first(where: { $0.id == query["review"] && $0["canAct"].yes }) {
+          matchAction = suggestion["kind"].text == "merge" ? "review:" + suggestion.id : "link"
+        } else if query["link"] == "1" { matchAction = "link" }
+        else if query["create"] == "person" { matchAction = "create" }
+      }
+    }
+    catch { if !Task.isCancelled { if inboxAccessLost(error) { detail = .null; authority = .null }; self.error = error.localizedDescription } }
   }
   @MainActor private func readStage() async {
     guard !stream.id.isEmpty else { return }

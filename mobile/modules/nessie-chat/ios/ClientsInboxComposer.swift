@@ -17,6 +17,8 @@ import UniformTypeIdentifiers
   var retryKey: UUID?
   var templateFields: Set<String> = []
   var sending = false
+  var messageID = ""
+  var needsEdit = false
 }
 
 @MainActor struct ClientsInboxComposer: View {
@@ -32,13 +34,22 @@ import UniformTypeIdentifiers
   @State private var savedReplies = false
   @State private var templates = false
   @State private var emailDraft = ChatValue.null
-  @State private var emailBody = ""
   @State private var reviewing = false
   @State private var typingStream = ""
   @State private var typingAt = Date.distantPast
+  @State private var receipt: InboxSendReceipt?
+  @State private var creditRefused = false
+  @State private var creditUnconfirmed = false
+  @State private var repairEndpoint = ""
+  @State private var emailReady = true
+  @State private var plainMedia = InboxEmailMediaReview()
+  @State private var reviewKey = UUID()
+  @State private var reviewStore: InboxSendReceipt?
+  @State private var confirmRegenerate = false
   private var delivery: InboxDelivery { .forConversation(conversation.id, in: api.drafts) }
   @State private var error = ""
   @State private var status = ""
+  private var activeReview: Bool { !stream.id.isEmpty && !isNote && emailDraft["streamId"].text == stream.id && reviewStore != nil }
   private var pending: [String: Any]? {
     get { delivery.body }
     nonmutating set { delivery.body = newValue }
@@ -95,8 +106,11 @@ import UniformTypeIdentifiers
           "time": closes.formatted(date: .omitted, time: .shortened)])).font(.caption)
       }
       if !isNote && stream["provider"].text == "sms" { Text(inboxSmsEstimate(writing.text)).font(.caption) }
-      TextField(inboxText(isNote ? "reader.notePlaceholder" : "reader.replyPlaceholder"), text: $writing.text, axis: .vertical)
+      TextField(inboxText(isNote ? "reader.notePlaceholder" : "reader.replyPlaceholder"), text: Binding(get: { writing.text }, set: { writing.text = $0; signalTyping() }), axis: .vertical)
         .lineLimit(1...5).textFieldStyle(.roundedBorder).disabled(busy || pending != nil)
+      if !isNote && stream["provider"].text == "email" {
+        ClientsInboxMediaDisclosure(api: api, media: plainMedia, message: writing.text)
+      }
       if !isNote {
         ForEach(writing.attachments, id: \.id) { file in
           Button { writing.attachments.removeAll { $0.id == file.id } } label: {
@@ -130,14 +144,35 @@ import UniformTypeIdentifiers
         Button(inboxText(delivery.preparingOutbox ? "outbox.followup.retry" : pending != nil ? "reader.checkDelivery" : isNote ? "reader.addNote" : "composer.send")) {
           Task { await send() }
         }.buttonStyle(.borderedProminent)
-          .disabled(busy || (pending == nil && ((writing.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+          .disabled(pending == nil && !isNote && stream["provider"].text == "email" && !plainMedia.allowed(writing.text))
+          .disabled(receipt == nil || delivery.needsEdit || delivery.sending || busy || (pending == nil && ((writing.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             && (isNote || writing.attachments.isEmpty)) || (!isNote && latest(stream).id.isEmpty))))
       }
       if !error.isEmpty { Text(error).font(.caption).foregroundStyle(.red) }
+      if receipt == nil { Button(inboxText("tickets.retry")) { restore() } }
+      if !repairEndpoint.isEmpty { Button(inboxText("reader.openChannel")) { navigate("/comms/accounts/" + inboxSegment(repairEndpoint)) } }
+      if creditRefused { ClientsInboxFunding(api: api, unconfirmed: creditUnconfirmed) }
+      if delivery.needsEdit {
+        Button(inboxText("reader.retryFailed")) {
+          delivery.needsEdit = false
+          delivery.retryKey = UUID()
+          if activeReview { reviewKey = UUID(); persistReview() }
+          status = ""
+          error = ""
+        }
+      }
       if !status.isEmpty { Text(status).font(.caption) }
     }
     .padding().background(.regularMaterial)
-    .onChange(of: [writing.text, stream.id, isNote ? "note" : "reply"]) { _, _ in signalTyping() }
+    .onAppear { restore() }
+    .task(id: [stream.id, isNote ? "note" : "reply"]) { await readReview() }
+    .onChange(of: writing.text) { _, _ in editedReview() }
+    .onChange(of: writing.attachments) { _, _ in editedReview() }
+    .onChange(of: messages) { _, fresh in reconcile(fresh) }
+    .onChange(of: [stream.id, isNote ? "note" : "reply"]) { _, _ in signalTyping(stop: true) }
+    .task(id: [writing.text, stream.id, isNote ? "note" : "reply"]) {
+      await plainMedia.load(api: api, body: !isNote && stream["provider"].text == "email" ? writing.text : "")
+    }
     .onDisappear { signalTyping(stop: true) }
     .sheet(isPresented: $reviewing) {
       NavigationStack {
@@ -145,12 +180,26 @@ import UniformTypeIdentifiers
           LabeledContent(inboxText("newEmail.from"), value: emailDraft["mailboxAddress"].text)
           LabeledContent(inboxText("mail.to"), value: emailDraft["to"].items.map(\.text).joined(separator: ", "))
           LabeledContent(inboxText("newEmail.subject"), value: emailDraft["subject"].text)
-          TextField(inboxText("newEmail.message"), text: $emailBody, axis: .vertical)
+          ClientsInboxEmailEditor(api: api, message: $writing.text, files: $writing.attachments, ready: $emailReady, media: plainMedia)
+            .disabled(pending != nil)
+          ForEach(["cc", "bcc"], id: \.self) { field in
+            if !emailDraft[field].items.isEmpty {
+              LabeledContent(inboxText(field == "cc" ? "mail.cc" : "mail.bcc"), value: emailDraft[field].items.map(\.text).joined(separator: ", "))
+            }
+          }
+          if let account = endpoints.first(where: { $0.id == stream["endpointId"].text }) {
+            ClientsInboxSignature(api: api, endpoint: account, navigate: { path in reviewing = false; navigate(path) })
+          }
           if !error.isEmpty { Text(error).foregroundStyle(.red) }
           Button(inboxText(pending == nil ? "composer.send" : "reader.checkDelivery")) { Task { await send(prepared: true) } }
-            .disabled(emailBody.isEmpty || busy)
+            .disabled((writing.text.isEmpty && writing.attachments.isEmpty) || busy || (pending == nil && (!emailReady || !plainMedia.allowed(writing.text))))
+          Button(inboxText("tickets.draftAgain")) { confirmRegenerate = true }.disabled(pending != nil)
         }.disabled(busy).interactiveDismissDisabled(busy)
         .navigationTitle(inboxText("composer.emailDraft"))
+        .alert(inboxText("tickets.replaceTitle"), isPresented: $confirmRegenerate) {
+          Button(inboxText("tickets.cancel"), role: .cancel) {}
+          Button(inboxText("tickets.replace")) { Task { await prepareEmail(regenerate: true) } }
+        } message: { Text(inboxText("tickets.replaceBody")) }
         .toolbar { Button(inboxText("close")) { reviewing = false }.disabled(busy) }
       }
     }
@@ -181,6 +230,47 @@ import UniformTypeIdentifiers
       }
     }
   }
+  private func restore() {
+    do {
+      let store = try InboxSendReceipt(api, lane: "reply", id: conversation.id)
+      if pending == nil, let saved = try store.read() {
+        delivery.preparingOutbox = saved.lane == "outbox"
+        delivery.messageID = saved.message
+        pending = saved.body
+        if draft.attachments.isEmpty { draft.attachments = saved.files }
+        if draft.text.isEmpty {
+          let original = saved.body["translationSource"] as? [String: Any]
+          let outbox = saved.body["message"] as? [String: Any]
+          draft.text = (original?["body"] as? String) ?? (saved.body["body"] as? String) ?? (outbox?["body"] as? String) ?? ""
+        }
+        status = inboxText(delivery.preparingOutbox ? "outbox.followup.unknown" : "reader.deliveryUnknown")
+      }
+      receipt = store
+      reconcile(messages)
+    } catch { receipt = nil; self.error = error.localizedDescription }
+  }
+  private func reconcile(_ fresh: [ChatValue]) {
+    guard pending != nil && !delivery.sending, !delivery.messageID.isEmpty,
+      let message = fresh.first(where: { $0.id == delivery.messageID }),
+      ["sent", "failed"].contains(message["deliveryState"].text) else { return }
+    do { try settle(message["deliveryState"].text) } catch { self.error = error.localizedDescription }
+  }
+  private func settle(_ state: String) throws {
+    let writing = draft
+    if state == "sent", pending?["composeMode"] as? String == "draft", let streamID = pending?["streamId"] as? String {
+      try InboxSendReceipt(api, lane: "email-review", id: conversation.id + "/" + streamID).clear()
+      reviewing = false
+      emailDraft = .null
+      reviewStore = nil
+    }
+    try receipt?.clear()
+    pending = nil
+    delivery.messageID = ""
+    delivery.needsEdit = state == "failed"
+    delivery.retryKey = nil
+    status = inboxText("reader.delivery." + state)
+    if state == "sent" { writing.clear(); delivery.templateFields = []; reviewing = false }
+  }
   private func signalTyping(stop: Bool = false) {
     let now = Date()
     let allowed = !stop && !isNote && pending == nil && !draft.text.isEmpty && ["facebook", "instagram"].contains(stream["provider"].text)
@@ -204,22 +294,72 @@ import UniformTypeIdentifiers
      stream["customerAddress"].text].filter { !$0.isEmpty }.joined(separator: " → ")
   }
 
-  @MainActor private func prepareEmail() async {
+  private func editedReview() {
+    guard activeReview, pending == nil, !busy else { return }
+    reviewKey = UUID()
+    persistReview()
+  }
+
+  private func persistReview() {
+    guard activeReview, let reviewStore else { return }
+    do {
+      var header: [String: Any] = [:]
+      for field in ["streamId", "inReplyToMessageId", "mailboxAddress", "subject"] { header[field] = emailDraft[field].text }
+      for field in ["expectedRevision", "expectedSendFenceRevision"] { header[field] = emailDraft[field].count }
+      for field in ["to", "cc", "bcc"] { header[field] = emailDraft[field].items.map(\.text) }
+      try reviewStore.save(["idempotencyKey": reviewKey.uuidString, "body": draft.text, "header": header,
+        "files": draft.attachments.map { ["id": $0.id, "filename": $0["filename"].text] }], lane: "review")
+    } catch { self.error = error.localizedDescription }
+  }
+
+  @MainActor private func readReview() async {
+    guard pending == nil else { return }
+    emailDraft = .null
+    reviewStore = nil
+    guard !isNote, stream["provider"].text == "email" else { return }
+    do {
+      let store = try InboxSendReceipt(api, lane: "email-review", id: conversation.id + "/" + stream.id)
+      try restoreReview(store)
+    } catch { self.error = error.localizedDescription }
+  }
+
+  @discardableResult private func restoreReview(_ store: InboxSendReceipt) throws -> Bool {
+    guard let saved = try store.read(), let header = saved.body["header"] as? [String: Any] else { return false }
+    let model = try JSONDecoder().decode(ChatValue.self, from: JSONSerialization.data(withJSONObject: header))
+    guard model["streamId"].text == stream.id else { throw CocoaError(.fileReadCorruptFile) }
+    let files = try JSONDecoder().decode([ChatValue].self, from: JSONSerialization.data(withJSONObject: saved.body["files"] ?? []))
+    emailDraft = model
+    reviewStore = store
+    draft.text = saved.body["body"] as? String ?? ""
+    draft.attachments = files
+    reviewKey = UUID(uuidString: saved.body["idempotencyKey"] as? String ?? "") ?? UUID()
+    return true
+  }
+
+  @MainActor private func prepareEmail(regenerate: Bool = false) async {
     guard !busy else { return }
     busy = true
     defer { busy = false }
     do {
-      emailDraft = try await api.get(base + "/email-draft", "POST", ["streamId": stream.id,
-        "inReplyToMessageId": latest(stream).id, "expectedRevision": conversation["revision"].count,
-        "expectedSendFenceRevision": conversation["sendFenceRevision"].count, "body": draft.text])
-      emailBody = emailDraft["body"].text
+      let store = try InboxSendReceipt(api, lane: "email-review", id: conversation.id + "/" + stream.id)
+      reviewStore = store
+      let restored = regenerate ? false : try restoreReview(store)
+      if !restored {
+        emailDraft = try await api.get(base + "/email-draft", "POST", ["streamId": stream.id,
+          "inReplyToMessageId": latest(stream).id, "expectedRevision": conversation["revision"].count,
+          "expectedSendFenceRevision": conversation["sendFenceRevision"].count, "body": draft.text])
+        draft.text = emailDraft["body"].text
+        reviewKey = UUID()
+      }
       error = ""
       reviewing = true
+      persistReview()
     } catch { self.error = error.localizedDescription }
   }
 
-  @MainActor private func send(outbox: Bool = false, prepared: Bool = false) async {
-    guard !busy && !delivery.sending else { return }
+  @MainActor private func send(outbox: Bool = false, prepared explicitReview: Bool = false) async {
+    let prepared = !outbox && (explicitReview || activeReview)
+    guard !busy && !delivery.sending, let receipt else { return }
     delivery.sending = true
     defer { delivery.sending = false }
     let writing = draft
@@ -227,7 +367,7 @@ import UniformTypeIdentifiers
     defer { busy = false }
     error = ""
     status = ""
-    let body = (prepared ? emailBody : writing.text).trimmingCharacters(in: .whitespacesAndNewlines)
+    let body = writing.text.trimmingCharacters(in: .whitespacesAndNewlines)
     do {
       if isNote && pending == nil && !prepared {
         guard !body.isEmpty else { return }
@@ -247,12 +387,13 @@ import UniformTypeIdentifiers
             "expectedSendFenceRevision": conversation["sendFenceRevision"].count, "inReplyToMessageId": anchor,
             "idempotencyKey": (delivery.retryKey ?? writing.messageKey).uuidString]
           if prepared {
+            payload["composeMode"] = "draft"
+            payload["idempotencyKey"] = reviewKey.uuidString
             for field in ["streamId", "inReplyToMessageId"] { payload[field] = emailDraft[field].text }
             for field in ["expectedRevision", "expectedSendFenceRevision"] { payload[field] = emailDraft[field].count }
           }
           if outbox {
             payload["message"] = ["body": body]
-            delivery.preparingOutbox = true
           } else {
             let outgoing: (body: String, source: [String: String]?)
             if prepared { outgoing = (body, nil) } else { outgoing = try await translated(body, anchor: anchor) }
@@ -262,11 +403,16 @@ import UniformTypeIdentifiers
             payload["body"] = outgoing.body
             payload["translationSource"] = outgoing.source
             payload["attachmentIds"] = writing.attachments.map(\.id)
+            if stream["provider"].text == "email" { try await plainMedia.validate(api: api, body: outgoing.body, reviewedBody: writing.text) }
           }
+          try receipt.save(payload, lane: outbox ? "outbox" : "reply", files: writing.attachments)
+          delivery.preparingOutbox = outbox
           pending = payload
+          signalTyping(stop: true)
         }
         if delivery.preparingOutbox {
           let result = try await api.get(base + "/outbox-drafts", "POST", payload)
+          try receipt.clear()
           delivery.preparingOutbox = false
           pending = nil
           delivery.retryKey = nil
@@ -277,14 +423,36 @@ import UniformTypeIdentifiers
         let result = try await api.get(base + "/replies", "POST", payload)
         let state = result["deliveryState"].text
         status = inboxText("reader.delivery." + state)
-        if state == "sent" { pending = nil; delivery.retryKey = nil; writing.clear(); reviewing = false }
-        if state == "failed" { pending = nil; delivery.retryKey = UUID() }
+        delivery.messageID = result["messageId"].text
+        if state == "sent" || state == "failed" { try settle(state) }
+        else { try receipt.save(payload, lane: "reply", messageID: delivery.messageID, files: writing.attachments) }
       }
       await refresh()
     } catch {
-      // A definite API refusal allows a corrected submission. A lost response keeps its exact request for replay.
-      if error is ChatFailure { pending = nil; delivery.preparingOutbox = false }
       self.error = error.localizedDescription
+      if let problem = error as? ChatFailure, pending != nil {
+        let code = problem.code ?? ""
+        let definite = (400..<500).contains(problem.status ?? 0) && code != "DELIVERY_UNKNOWN"
+        creditUnconfirmed = stream["provider"].text == "sms" && ["PREPAID_UNAVAILABLE", "UOA_BILLING_UNCONFIGURED"].contains(code)
+        creditRefused = (problem.status == 402 && code == "BILLING_SMS_INSUFFICIENT_CREDITS") || creditUnconfirmed
+        let known = ["EMAIL_THREADING_UNAVAILABLE": "threadingUnavailable", "REPLY_WINDOW_CLOSED": "windowClosed",
+          "MESSAGE_TOO_LONG": "tooLong", "CHANNEL_NEEDS_RECONNECTING": "needsReconnecting", "RECIPIENT_UNAVAILABLE": "recipientUnavailable",
+          "REPLY_UNAVAILABLE": "replyUnavailable", "SEND_KEY_REUSED": "replyChanged", "ATTACHMENTS_UNAVAILABLE": "filesUnavailable",
+          "ATTACHMENTS_TOO_LARGE": "filesTooLarge", "ATTACHMENTS_UNSUPPORTED": "filesUnsupported"]
+        if let key = known[code] { self.error = inboxText("reader." + key) }
+        else if problem.status == 409 { self.error = inboxText("reader.replyChanged") }
+        if ["CHANNEL_NEEDS_RECONNECTING", "REPLY_UNAVAILABLE"].contains(code) { repairEndpoint = stream["endpointId"].text }
+        if delivery.messageID.isEmpty && (definite || known[code] != nil || creditRefused) {
+          do {
+            try receipt.clear()
+            delivery.needsEdit = problem.status == 422 || ["CHANNEL_NEEDS_RECONNECTING", "RECIPIENT_UNAVAILABLE"].contains(code)
+            delivery.preparingOutbox = false
+            pending = nil
+            delivery.retryKey = UUID()
+          } catch { self.error = error.localizedDescription }
+        }
+      }
+      if pending != nil { status = inboxText(delivery.preparingOutbox ? "outbox.followup.unknown" : "reader.deliveryUnknown") }
       await refresh()
     }
   }

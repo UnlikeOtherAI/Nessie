@@ -21,6 +21,7 @@ struct ClientsInboxSender: View {
   @State private var selected: [String] = []
   @State private var busy = false
   @State private var error = ""
+  @State private var receipt: InboxSendReceipt?
   @State private var requestKey = UUID()
   @State private var pending: [String: Any]?
   private var base: String { "/api/comms/conversations/" + inboxSegment(id) + "/sender" }
@@ -63,11 +64,16 @@ struct ClientsInboxSender: View {
       if !error.isEmpty { Text(error).foregroundStyle(.red); Button(inboxText("tickets.retry")) { Task { await read() } } }
     }
     .navigationTitle(page["sources"].items.first?["customerLabel"].text ?? inboxText("reader.title"))
-    .refreshable { await read() }.task { await read() }
+    .refreshable { await read() }
+    .modifier(ClientsInboxLive(api: api, key: sender, interval: 10, refresh: { await read() }))
+    .onAppear { restore() }
     .safeAreaInset(edge: .bottom) {
       if page != .null {
         VStack(alignment: .leading) {
-          if let target {
+          if pending != nil {
+            Text(draft.text).lineLimit(3)
+            Button(inboxText("sender.retry")) { Task { await request(.null) } }.disabled(busy)
+          } else if let target {
             Text(inboxText("sender.askAgent").replacingOccurrences(of: "{{agent}}", with: target["agent"]["name"].text))
             Text(inboxText(selected.isEmpty ? "sender.all" : "sender.selected")
               .replacingOccurrences(of: "{{count}}", with: String(selected.isEmpty ? page["emailCount"].count : selected.count)))
@@ -75,7 +81,7 @@ struct ClientsInboxSender: View {
             TextField(inboxText("sender.instructions"), text: $writing.text, axis: .vertical)
               .textFieldStyle(.roundedBorder).disabled(busy || pending != nil)
             Button(inboxText(pending == nil ? "sender.prepare" : "sender.retry")) { Task { await request(target) } }
-              .disabled(busy || writing.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+              .disabled(busy || receipt == nil || writing.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
           } else { Text(inboxText("sender.noAgent")).font(.footnote) }
         }.padding().background(.regularMaterial)
       }
@@ -94,7 +100,7 @@ struct ClientsInboxSender: View {
           })).disabled(busy || pending != nil || (selected.count >= 200 && !selected.contains(message.id)))
       } else { Text(conversation["topic"].text).font(.caption) }
       ClientsInboxMessage(api: api, base: "/api/comms/conversations/" + inboxSegment(conversation.id),
-        message: message, translation: .null)
+        message: message, provider: stream?["provider"].text ?? conversation["provider"].text, translation: .null)
       Button(inboxText("sender.openConversation")) {
         var next = query
         next.removeValue(forKey: "sender")
@@ -112,48 +118,96 @@ struct ClientsInboxSender: View {
     if more { args["before"] = cursor }
     do {
       if more && cursor.isEmpty { try await readActivities(more: true); return }
-      let result = try await api.get(inboxPath(base, args))
-      if !more { page = result; sources = [:] }
-      for source in result["sources"].items { sources[source.id] = source }
+      let count = more ? 0 : messages.count
       var unique = [String: ChatValue]()
+      var nextSources = more ? sources : [:]
       if more { for message in messages { unique[message.id] = message } }
-      for message in result["messages"].items { unique[message.id] = message }
+      var following = ""
+      var first = true
+      var visited = Set<String>()
+      repeat {
+        let result = try await api.get(inboxPath(base, args))
+        try Task.checkCancellation()
+        if first && !more { page = result }
+        first = false
+        for source in result["sources"].items { nextSources[source.id] = source }
+        for message in result["messages"].items { unique[message.id] = message }
+        following = result["nextCursor"].text
+        args["before"] = following
+      } while unique.count < count && !following.isEmpty && visited.insert(following).inserted
+      sources = nextSources
       messages = unique.values.sorted { ($0["occurredAt"].text, $0.id) < ($1["occurredAt"].text, $1.id) }
-      cursor = result["nextCursor"].text
+      cursor = following
       if !more && pending == nil { selected.removeAll { unique[$0] == nil } }
       try await readActivities(more: more)
       error = ""
-    } catch { self.error = error.localizedDescription }
+    } catch {
+      guard !Task.isCancelled else { return }
+      if inboxAccessLost(error) { page = .null; messages = []; activityMessages = []; sources = [:]; cursor = ""; activityCursors = [:] }
+      self.error = error.localizedDescription
+    }
   }
   @MainActor private func readActivities(more: Bool) async throws {
     var unique: [String: ChatValue] = [:]
-    if more { for item in activityMessages { unique[item.id] = item } }
+    var nextCursors: [String: String] = [:]
     for activity in page["activities"].items {
       let thread = activity["threadId"].text
-      if more && activityCursors[thread] == nil { continue }
-      let result = try await ChatTranscriptPage.read(api, thread: thread, root: nil, before: more ? activityCursors[thread] : nil)
-      for item in result.messages where item["role"].text != "system" { unique[item.id] = item }
-      activityCursors[thread] = result.cursor
+      let old = activityMessages.filter { $0["threadId"].text == thread }
+      var collected = more ? Dictionary(uniqueKeysWithValues: old.map { ($0.id, $0) }) : [:]
+      var before = more ? activityCursors[thread] : nil
+      var visited = Set<String>()
+      if !more || before != nil {
+        repeat {
+          let result = try await ChatTranscriptPage.read(api, thread: thread, root: nil, before: before)
+          try Task.checkCancellation()
+          for item in result.messages where item["role"].text != "system" { collected[item.id] = item }
+          before = result.cursor
+        } while !more && collected.count < old.count && before.map({ visited.insert($0).inserted }) == true
+      }
+      nextCursors[thread] = before
+      unique.merge(collected) { _, fresh in fresh }
     }
+    activityCursors = nextCursors
     activityMessages = Array(unique.values)
   }
+  private func restore() {
+    do {
+      let store = try InboxSendReceipt(api, lane: "sender", id: [id, sender, query["endpoint"] ?? ""].joined(separator: "/"))
+      if let saved = try store.read() {
+        draft.text = saved.body["content"] as? String ?? ""
+        selected = (saved.body["selection"] as? [String: Any])?["messageIds"] as? [String] ?? []
+        pending = saved.body
+      }
+      receipt = store
+    } catch { self.error = error.localizedDescription }
+  }
+
   @MainActor private func request(_ target: ChatValue) async {
-    guard !busy else { return }
+    guard !busy, let receipt else { return }
     busy = true
     var selection: [String: Any] = ["kind": selected.isEmpty ? "all" : "selected"]
     if !selected.isEmpty { selection["messageIds"] = selected }
     var body: [String: Any] = ["clientMessageId": requestKey.uuidString, "agentEndpointId": target["endpointId"].text,
       "content": draft.text, "selection": selection]
     body["endpointId"] = query["endpoint"]
-    pending = pending ?? body
+    body = pending ?? body
     do {
+      try receipt.save(body, lane: "sender")
+      pending = body
       try await api.get(inboxPath(base + "/request", ["identityId": sender]), "POST", pending)
+      try receipt.clear()
       draft.clear()
       selected.removeAll()
       pending = nil
       requestKey = UUID()
       busy = false
       await read()
-    } catch { self.error = error.localizedDescription; busy = false }
+    } catch {
+      self.error = error.localizedDescription
+      if let failure = error as? ChatFailure, (400..<500).contains(failure.status ?? 0) {
+        do { try receipt.clear(); pending = nil; requestKey = UUID() } catch { self.error = error.localizedDescription }
+      }
+      busy = false
+    }
   }
 }

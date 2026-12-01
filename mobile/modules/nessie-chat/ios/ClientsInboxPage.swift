@@ -57,6 +57,7 @@ private struct ClientsInboxQueue: View {
   @State private var cursor = ""
   @State private var search = ""
   @State private var composing = false
+  @State private var request = UUID()
   @State private var loading = false
   @State private var error = ""
   @State private var loaded = false
@@ -116,8 +117,9 @@ private struct ClientsInboxQueue: View {
             }
             Text(row["conversationCount"].count > 1 ? inboxFormat("sender.conversations", ["count": String(row["conversationCount"].count)]) : row["topic"].text).lineLimit(1)
             let latest = row["latestMessage"]
-            if !latest["preview"].text.isEmpty { Text(latest["preview"].text).font(.subheadline).foregroundStyle(.secondary).lineLimit(2) }
-            else if !latest["attachment"].text.isEmpty { Label(inboxText("attachments." + latest["attachment"].text), systemImage: "paperclip") }
+            ClientsInboxReceipt(delivery: row["latestDelivery"], provider: row["provider"].text, sent: latest["occurredAt"].text)
+            if !latest["attachment"].text.isEmpty { Label(inboxText("attachments." + latest["attachment"].text), systemImage: "paperclip") }
+            else if !latest["preview"].text.isEmpty { Text(latest["preview"].text).font(.subheadline).foregroundStyle(.secondary).lineLimit(2) }
             if row["unreadCount"].count > 0 {
               Text(inboxFormat("queue.unread", ["count": String(row["unreadCount"].count)])).font(.caption).bold()
             }
@@ -130,10 +132,8 @@ private struct ClientsInboxQueue: View {
     }
     .navigationTitle(inboxText("views.label"))
     .refreshable { await refresh() }
-    .task(id: sort) {
-      search = query["search"] ?? ""
-      await refresh()
-    }
+    .onAppear { search = query["search"] ?? "" }
+    .modifier(ClientsInboxLive(api: api, key: sort, interval: 15, refresh: { await refresh() }))
     .sheet(isPresented: $composing) { ClientsInboxNew(api: api, senders: senders, navigate: navigate) }
   }
 
@@ -190,8 +190,10 @@ private struct ClientsInboxQueue: View {
   }
 
   @MainActor private func load(more: Bool = false) async {
+    let generation = UUID()
+    request = generation
     loading = true
-    defer { loading = false }
+    defer { if request == generation { loading = false } }
     var args = ["view": view, "sort": sort]
     if state != "all" { args["state"] = state }
     if query["lifecycle"] == nil { args["groupBy"] = "sender" }
@@ -201,16 +203,33 @@ private struct ClientsInboxQueue: View {
     }
     if more { args["cursor"] = cursor }
     do {
-      let page = try await api.get(inboxPath("/api/comms/conversations", args))
-      try Task.checkCancellation()
-      let previous = more ? rows : []
-      let ids = Set(previous.map(\.id))
-      rows = previous + page["conversations"].items.filter { !ids.contains($0.id) }
-      cursor = page["nextCursor"].text
+      let visibleCount = more ? 0 : rows.count
+      var next = more ? rows : []
+      var ids = Set(next.map(\.id))
+      var cursors = Set<String>()
+      var following = ""
+      repeat {
+        let page = try await api.get(inboxPath("/api/comms/conversations", args))
+        try Task.checkCancellation()
+        guard generation == request else { return }
+        next += page["conversations"].items.filter { ids.insert($0.id).inserted }
+        following = page["nextCursor"].text
+        args["cursor"] = following
+      } while next.count < visibleCount && !following.isEmpty && cursors.insert(following).inserted
+      rows = next
+      cursor = following
       loaded = true
       error = ""
-    } catch { if !Task.isCancelled { self.error = error.localizedDescription } }
+    } catch {
+      guard !Task.isCancelled, request == generation else { return }
+      if inboxAccessLost(error) { rows = []; endpoints = nil; cursor = "" }
+      self.error = error.localizedDescription
+    }
   }
+}
+
+func inboxAccessLost(_ error: Error) -> Bool {
+  [401, 403, 404].contains((error as? ChatFailure)?.status ?? 0)
 }
 
 extension String {
