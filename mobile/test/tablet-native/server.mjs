@@ -6,16 +6,18 @@ import { resolve, sep, extname, delimiter } from 'node:path'
 import { createTabletNavigationFixtures } from '../../../admin/e2e/navigation/tablet-sidebar-fixtures.mjs'
 import { createAppearanceFixture } from '../../../admin/e2e/appearance/fixtures.mjs'
 import { createProjectIconsFixture } from '../../../admin/e2e/appearance/project-icons-fixture.mjs'
-import { createProjectShortcutFixtures, ids } from '../../../admin/e2e/navigation/project-shortcut-fixtures.mjs'
+import { createNativeClientsFixture } from '../clients-native/fixture.mjs'
 
+const clients = process.env.CLIENTS_NATIVE_FIXTURE === '1'
 const projectIcons = process.env.PROJECT_ICONS_NATIVE_FIXTURE === '1'
 const appearance = process.env.APPEARANCE_NATIVE_FIXTURE === '1' || projectIcons
-const projectShortcuts = process.env.TABLET_NATIVE_PROJECT_SHORTCUTS === '1'
-const fixtures = projectIcons ? await createProjectIconsFixture()
-  : projectShortcuts ? createProjectShortcutFixtures({ pinned: [ids.project],
+const projectShortcuts = !clients && process.env.TABLET_NATIVE_PROJECT_SHORTCUTS === '1'
+  ? await import('../../../admin/e2e/navigation/project-shortcut-fixtures.mjs') : null
+const fixtures = clients ? createNativeClientsFixture() : projectIcons ? await createProjectIconsFixture()
+  : projectShortcuts ? projectShortcuts.createProjectShortcutFixtures({ pinned: [projectShortcuts.ids.project],
   identity: process.env.TABLET_NATIVE_PROJECT_IDENTITY === 'emoji' ? 'emoji' : 'image' })
   : appearance ? await createAppearanceFixture() : createTabletNavigationFixtures()
-if (appearance && !projectIcons) fixtures.preferences[0].navigationSections = { [fixtures.teamId]: ['admin', 'channels', 'comms'] }
+if (!clients && appearance && !projectIcons) fixtures.preferences[0].navigationSections = { [fixtures.teamId]: ['admin', 'channels', 'comms'] }
 const recentRequests = []
 const clientStates = []
 const clientErrors = []
@@ -24,8 +26,8 @@ const staticRoot = process.env.TABLET_NATIVE_ADMIN_DIST ? resolve(process.env.TA
 const archiveRoots = (process.env.TABLET_NATIVE_ARCHIVE_DIRS || '').split(delimiter).filter(Boolean).map(path => resolve(path))
 const port = Number(process.env.TABLET_NATIVE_PORT || 6517)
 const bootstrap = '<script>localStorage.setItem("nessie.admin.token","connected-mail-e2e-token");'
-  + `if(location.pathname==="/")history.replaceState(null,"",${JSON.stringify(projectShortcuts
-    ? `/projects/${ids.project}/settings` : appearance ? '/settings/appearance?tab=sections' : '/admin/agents')});`
+  + `if(location.pathname==="/")history.replaceState(null,"",${JSON.stringify(clients ? '/comms' : projectShortcuts
+    ? `/projects/${projectShortcuts.ids.project}/settings` : appearance ? '/settings/appearance?tab=sections' : '/admin/agents')});`
   + 'const report=console.error.bind(console);console.error=(...args)=>{report(...args);'
   + 'fetch("/__tablet-state",{method:"POST",body:JSON.stringify({error:args.map(a=>a?.stack||String(a)).join(" ").slice(0,4000)})})};'
   + 'window.addEventListener("unhandledrejection",e=>fetch("/__tablet-state",{method:"POST",body:JSON.stringify({rejection:String(e.reason)})}));'
@@ -40,6 +42,12 @@ const bootstrap = '<script>localStorage.setItem("nessie.admin.token","connected-
 const server = createServer(async (incoming, response) => {
   try {
     const url = new URL(incoming.url || '/', `http://${incoming.headers.host}`)
+    if (clients && url.pathname === '/__clients-fixture') {
+      const result = fixtures.control(incoming.method, incoming.headers['x-clients-fixture'])
+      response.writeHead(result.status, { 'content-type': 'application/json', 'cache-control': 'no-store' })
+      response.end(JSON.stringify(result.data))
+      return
+    }
     if (url.pathname === '/__tablet-state') {
       if (incoming.method === 'POST') {
         const chunks = []
@@ -102,7 +110,10 @@ const server = createServer(async (incoming, response) => {
       response.end(inject ? bytes.toString('utf8').replace('</head>', bootstrap + '</head>') : bytes)
       return
     }
-    const upstream = await fetch(new URL(url.pathname + url.search, vite))
+    const asset = new URL(vite)
+    asset.pathname = url.pathname
+    asset.search = url.search
+    const upstream = await fetch(asset)
     const headers = Object.fromEntries([...upstream.headers].filter(([name]) =>
       !['content-length', 'content-encoding', 'transfer-encoding'].includes(name)))
     response.writeHead(upstream.status, headers)
@@ -115,4 +126,5 @@ const server = createServer(async (incoming, response) => {
     response.end('Native tablet fixture failed')
   }
 })
-server.listen(port, '0.0.0.0', () => console.log(`Native tablet fixture: http://0.0.0.0:${port}`))
+const host = clients ? '127.0.0.1' : '0.0.0.0'
+server.listen(port, host, () => console.log(`Native tablet fixture: http://${host}:${server.address().port}`))

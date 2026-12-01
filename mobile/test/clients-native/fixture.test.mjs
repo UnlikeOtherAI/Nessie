@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
+import { once } from 'node:events'
+import { createServer } from 'node:http'
+import { createInterface } from 'node:readline'
+import { fileURLToPath } from 'node:url'
+import test from 'node:test'
+
+test('signed-in Clients fixture serves the real shell and API on one loopback origin', { timeout: 30000 }, async t => {
+  const assets = createServer((request, response) => {
+    assert.equal(request.url, '/')
+    response.writeHead(200, { 'content-type': 'text/html' }).end('<html><head></head></html>')
+  })
+  assets.listen(0, '127.0.0.1')
+  await once(assets, 'listening')
+  t.after(() => assets.close())
+  const child = spawn(process.execPath, [fileURLToPath(new URL('../tablet-native/server.mjs', import.meta.url))], {
+    env: { ...process.env, CLIENTS_NATIVE_FIXTURE: '1', TABLET_NATIVE_PORT: '0', TABLET_NATIVE_ADMIN_DIST: '',
+      TABLET_NATIVE_VITE_URL: 'http://127.0.0.1:' + assets.address().port },
+    stdio: ['ignore', 'pipe', 'inherit'],
+  })
+  t.after(() => child.kill())
+  const lines = createInterface({ input: child.stdout })
+  const [line] = await Promise.race([once(lines, 'line'), once(child, 'exit').then(([code]) => {
+    throw new Error('Fixture exited with ' + code)
+  })])
+  const origin = /^Native tablet fixture: (http:\/\/127\.0\.0\.1:\d+)$/.exec(line)?.[1]
+  assert.ok(origin)
+  const shell = await (await fetch(origin)).text()
+  assert.match(shell, /nessie\.admin\.token/)
+  assert.match(shell, /replaceState\(null,"","\/comms"\)/)
+  const authorization = 'Bearer connected-mail-e2e-token'
+  const read = async path => {
+    const result = await fetch(origin + path, { headers: { authorization } })
+    assert.equal(result.status, 200, path)
+    return (await result.json()).data
+  }
+  const control = async action => (await fetch(origin + '/__clients-fixture', {
+    method: 'POST', headers: { 'x-clients-fixture': action },
+  })).json()
+  assert.equal((await fetch(origin + '/api/auth/me')).status, 401)
+  const me = await read('/api/auth/me')
+  assert.equal(me.memberships[0].projects[0].teams[0].teamId, me.context.teamId)
+  assert.ok(me.user.preferences.navigationSections[me.context.teamId].includes('comms'))
+  const { marker } = await control('reset')
+  const queue = await read('/api/comms/overview/queue')
+  const inbox = await read('/api/comms/conversations')
+  assert.ok(inbox.conversations.some(row => row.id === queue.rows[0].id))
+  const path = '/api/comms/conversations/' + queue.rows[0].id
+  const reader = await read(path)
+  const latest = reader.messages.find(row => row.body === 'Fixture receipt ' + marker)
+  const reply = { expectedRevision: reader.conversation.revision, expectedSendFenceRevision: reader.conversation.sendFenceRevision,
+    streamId: latest.streamId, inReplyToMessageId: latest.id, body: 'Fixture reply ' + marker, idempotencyKey: crypto.randomUUID() }
+  const send = (input, headers = { authorization }) => fetch(origin + path + '/replies', {
+    method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(input),
+  })
+  assert.equal((await send(reply, {})).status, 401)
+  assert.equal((await send({ ...reply, expectedRevision: 99 })).status, 409)
+  assert.equal((await send(reply)).status, 200)
+  assert.equal((await read(path)).messages.filter(row => row.body === reply.body).length, 1)
+  assert.equal((await send(reply)).status, 409)
+  assert.equal((await control('deny-forms')).replies, 1)
+  assert.equal((await fetch(origin + '/api/comms/contact-forms', { headers: { authorization } })).status, 403)
+  await control('allow-forms')
+  assert.equal((await read('/api/comms/contact-forms')).forms[0].name, 'Studio enquiries')
+  assert.equal((await read('/api/comms/contacts')).rows[0].record.displayName, 'Casey Morgan')
+  assert.equal((await read('/api/calendar/team-week?from=2026-11-02&to=2026-11-09')).people[0].userId, me.user.id)
+  assert.equal((await read('/api/comms/newsletter/settings')).postalAddress, 'Studio House')
+  assert.equal((await read('/api/comms/outbox/lifecycle')).stages[1].label, 'Waiting for a reply')
+  assert.equal((await read('/api/mail/accounts/gmail/gmail-1/threads')).items[0].subject, 'Launch checklist')
+})
