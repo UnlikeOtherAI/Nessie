@@ -19,7 +19,7 @@ export const requireChannelPublicOrigin = (context: McpToolContext): string => {
   return context.publicOrigin
 }
 
-/** A change runs as the person with their authority prepared (`withClientsPerson`); a read as the connection's actor. */
+/** A change runs as the person with their authority prepared (`withClientsPerson`); a read as the connection actor. */
 export const withChannelManagement = async <T>(
   context: McpToolContext,
   scope: 'clients_read' | 'clients_write',
