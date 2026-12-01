@@ -6,13 +6,13 @@ import type { ExecutionDependencies, RunContext } from './execute/types.js'
 export async function recordAdvertisingHandoff(deps: ExecutionDependencies, context: RunContext,
   payload: RunExecuteJobPayload, args: Record<string, unknown>, authorizationUrl?: string) {
   const actor = context.originalHumanActor?.actor
-  const approvalId = payload.actorContext.approval?.approvalId
-  if (!approvalId || actor?.actorType !== 'user' || !context.channel.owningTeamId) return false
+  const { approvalId, approvalProof } = payload.actorContext.approval ?? {}
+  if (!approvalId || !approvalProof || actor?.actorType !== 'user' || !context.channel.owningTeamId) return false
   const toolName = authorizationUrl ? 'adgoes_platform_account_connect' : 'adgoes_asset_upload_begin'
   const where = { id: approvalId, organizationId: context.channel.organizationId, agentId: context.agent.id,
     requiredApproverUserId: actor.actorId, resolverId: actor.actorId, teamId: context.channel.owningTeamId,
     status: 'approved' as const, toolName, proofConsumedAt: { not: null },
-    continuationToken: payload.actorContext.approval?.approvalProof,
+    continuationToken: approvalProof,
     resumeState: { path: ['args'], equals: args as Prisma.InputJsonObject } }
   const row = await deps.prisma.approvalRequest.findFirst({ where, select: { context: true } })
   if (!row?.context || Array.isArray(row.context) || typeof row.context !== 'object' ||

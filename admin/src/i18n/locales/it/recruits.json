@@ -189,6 +189,8 @@
       "targeting": "Targeting effettivo",
       "asset": "Risorsa selezionata",
       "reservation": "Importo riservato localmente",
+      "exclusiveEnd": "Fine (esclusa)",
+      "deliveryDates": "Date di pubblicazione (estremi inclusi)",
       "providerTerms": "Condizioni di budget del fornitore"
     },
     "openAssets": "Apri le risorse del cliente",

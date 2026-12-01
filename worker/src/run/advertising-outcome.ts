@@ -40,14 +40,20 @@ export async function confirmedAdvertisingEdit(name: string, args: Fields, recei
       const selected = name === 'adgoes_campaign_create' ? receipt.id : campaignId
       if (!id(selected) || selected !== receipt.id || receipt.project_id !== projectId) return false
       const saved = await read('adgoes_campaign_get', { projectId, campaignId: selected })
-      return sameRow(saved, receipt, 'updated_at') && saved.project_id === projectId &&
-        (name !== 'adgoes_campaign_create' || saved.status === 'DRAFT') && equalFields(saved, receipt, Object.keys(receipt))
+      if (!sameRow(saved, receipt, 'updated_at') || saved.project_id !== projectId ||
+          !equalFields(saved, receipt, Object.keys(receipt))) return false
+      const limit = Number(args.guardrails) || Number(saved.initial_budget)
+      return (name !== 'adgoes_campaign_create' || saved.status === 'DRAFT') &&
+        (args.budget === undefined || Number(saved.initial_budget) === Number(args.budget)) &&
+        (args.guardrails === undefined || Number(saved.hard_limit) === limit) &&
+        (args.budget_currency === undefined || saved.budget_currency === args.budget_currency)
     }
     case 'adgoes_settings_update': {
       if (!revision(receipt.updated_at) || !fields(args.settings)) return false
       const saved = await read('adgoes_settings_get', campaign)
+      const keys = inputFields(args.settings, ['expectedUpdatedAt'])
       return fields(saved) && saved.updated_at === receipt.updated_at &&
-        equalFields(saved, receipt, inputFields(args.settings, ['expectedUpdatedAt']))
+        equalFields(saved, receipt, keys) && equalFields(saved, args.settings, keys)
     }
     case 'adgoes_ad_create':
     case 'adgoes_creative_update':
@@ -58,7 +64,7 @@ export async function confirmedAdvertisingEdit(name: string, args: Fields, recei
       if (!fields(saved) || saved.id !== selected || !revision(saved.updatedAt)) return false
       if (name === 'adgoes_ad_review') return saved.status === args.decision && receipt.status === args.decision &&
         saved.creativeAssetId === receipt.creativeAssetId
-      return sameRow(saved, receipt, 'updatedAt') &&
+      return sameRow(saved, receipt, 'updatedAt') && saved.status === 'PENDING' &&
         equalFields(saved, receipt, inputFields(args, ['projectId', 'campaignId', 'adId', 'expectedUpdatedAt']))
     }
     case 'adgoes_targeting_set':

@@ -1,5 +1,6 @@
 import { normalizeAdvertisingArguments } from './advertising-arguments.js'
 import { randomUUID } from 'node:crypto'
+import type { McpHttpSpec } from '@nessie/mcp-client'
 import { createUoaSubjectAssertion, deepCrmArgumentsSha256, exchangeUoaDelegation,
   safeFetch, signWithUoaConfigKey, type UoaDelegatedIdentitySettings,
   type UoaSubjectAssertionIdentity } from '@nessie/runtime'
@@ -17,7 +18,7 @@ export function advertisingFetch(input: {
   assertCallAllowed: (name: string) => Promise<void>
   call?: AdCall
   send?: typeof safeFetch
-}): typeof fetch {
+}): NonNullable<McpHttpSpec['fetchImpl']> {
   const { identity, settings, call, provenance, send = safeFetch } = input
   let sentCall = false
   return async (target, init) => {

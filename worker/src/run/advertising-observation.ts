@@ -18,7 +18,7 @@ export function verifiedAdvertisingReport(args: Fields, receipt: Fields, raw: un
   const row: unknown = raw.records[0]
   if (!fields(row) || row.date !== args.reportDate || row.ad_id !== args.adId || row.campaign_id !== args.campaignId ||
       row.ad_external_id !== receipt.external_ad_id || row.account_id !== args.accountId ||
-      row.platform !== receipt.platform || row.currency !== receipt.currency || !fresh(row.observed_at, since) ||
+      row.platform !== receipt.platform || row.currency !== receipt.currency || row.observed_at !== raw.observedAt ||
       row.reporting_day_basis !== raw.reportingDayBasis || row.reporting_time_zone !== raw.reportingTimeZone ||
       !['impressions', 'clicks', 'spend', 'conversions'].some(key => typeof row[key] === 'number' && Number.isFinite(row[key]))) {
     return null
@@ -92,5 +92,6 @@ function observedSpendTerms(args: Fields, saved: Fields, terms: unknown, operati
   if (!fields(args.expectedBudgetTerms) || !isDeepStrictEqual(saved.provider_budget_terms, args.expectedBudgetTerms)) {
     return false
   }
-  return isDeepStrictEqual(terms.nativeBudgetTerms, { ...args.expectedBudgetTerms, currentDailyBudget: terms.dailyBudget })
+  const observedTerms = { ...args.expectedBudgetTerms, currentDailyBudget: terms.dailyBudget }
+  return isDeepStrictEqual(terms.nativeBudgetTerms, observedTerms)
 }

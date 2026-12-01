@@ -189,6 +189,8 @@
       "targeting": "Ciblage effectif",
       "asset": "Ressource sélectionnée",
       "reservation": "Montant réservé localement",
+      "exclusiveEnd": "Fin (exclue)",
+      "deliveryDates": "Dates de diffusion (incluses)",
       "providerTerms": "Conditions budgétaires du fournisseur"
     },
     "openAssets": "Ouvrir les ressources du client",

@@ -189,6 +189,8 @@
       "targeting": "Effective targeting",
       "asset": "Selected asset",
       "reservation": "Local reservation",
+      "exclusiveEnd": "End (exclusive)",
+      "deliveryDates": "Delivery dates (inclusive)",
       "providerTerms": "Provider budget terms"
     },
     "openAssets": "Open client assets",

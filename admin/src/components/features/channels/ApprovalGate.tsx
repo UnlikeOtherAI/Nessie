@@ -310,7 +310,10 @@ export const ApprovalGate = ({
             ? [context['advertisingMaximum'], context['advertisingCurrency']].join(' ') : ''],
           ['reservation', typeof context['advertisingReservation'] === 'number'
             ? [context['advertisingReservation'], context['advertisingCurrency']].join(' ') : ''],
-          ['zone', context['advertisingTimeZone']], ['start', context['advertisingStart']], ['end', context['advertisingEnd']],
+          ['zone', context['advertisingTimeZone']], ['start', context['advertisingStart']],
+          [context['advertisingPlatform'] === 'amazon' || context['advertisingPlatform'] === 'microsoft'
+            ? 'exclusiveEnd' : 'end', context['advertisingEnd']],
+          ['deliveryDates', context['advertisingDeliveryDates']],
           ['status', context['advertisingStatus']],
         ] as const).map(([key, value]) => typeof value === 'string' && value ? <div key={key}>
           <dt className="inline font-semibold">{recruits('advertising.terms.' + key)} </dt><dd className="inline">{value}</dd>
