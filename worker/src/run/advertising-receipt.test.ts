@@ -300,6 +300,29 @@ test('campaign budget checks preserve prior spent and daily values or apply the 
   assert.equal(await confirmCampaign(budget, created, created, undefined, 'adgoes_campaign_create'), true)
 })
 
+test('a budget edit preserves credited balance to six decimal places unless the requester approves a reset', async () => {
+  const original = { ...campaignRow, updated_at: approvedCampaignRevision, initial_budget: '90', remaining_budget: '110', daily_budget: '3' }
+  const raised = { ...campaignRow, initial_budget: '100', remaining_budget: '120', daily_budget: '3' }
+  assert.equal(await confirmCampaign({ budget: '100' }, raised, raised, original), true)
+  const lostCredit = { ...raised, remaining_budget: '100' }
+  assert.equal(await confirmCampaign({ budget: '100' }, lostCredit, lostCredit, original), false)
+  const prior = { ...campaignRow, updated_at: approvedCampaignRevision, initial_budget: '900000000000.000001',
+    remaining_budget: '900000000025.000003', daily_budget: '30000000000.000011' }
+  const edit = { budget: '900000000010.123456', guardrails: '900000000100.654321' }
+  const credited = { ...campaignRow, initial_budget: edit.budget, remaining_budget: '900000000035.123458',
+    daily_budget: prior.daily_budget, hard_limit: edit.guardrails }
+  const clipped = { ...credited, remaining_budget: edit.budget }
+  assert.equal(await confirmCampaign(edit, credited, credited, prior), true)
+  assert.equal(await confirmCampaign(edit, clipped, clipped, prior), false)
+  assert.equal(await confirmCampaign({ ...edit, reset_spent: true }, clipped, clipped, prior), true)
+  assert.equal(await confirmCampaign({ ...edit, reset_spent: true }, credited, credited, prior), false)
+  const recomputed = { ...credited, daily_budget: '30000000000.337449' }
+  assert.equal(await confirmCampaign({ ...edit, recompute_daily: true }, recomputed, recomputed, prior), true)
+  const exhausted = { ...campaignRow, initial_budget: '10', remaining_budget: '0', daily_budget: '2' }
+  const depleted = { ...prior, initial_budget: '50', remaining_budget: '5', daily_budget: '2' }
+  assert.equal(await confirmCampaign({ budget: '10' }, exhausted, exhausted, depleted), true)
+})
+
 test('an approved estimate requires a new snapshot with matching canonical contents on both reads', async () => {
   const estimate = { scenarios: { base: 25 }, confidence: { score: 94.5, level: 'high', basis: 'Local fixture' },
     country_breakdown: [{ country: 'GB' }], assumptions: { trial: true }, is_launch_baseline: true }
