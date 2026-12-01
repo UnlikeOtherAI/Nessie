@@ -156,3 +156,37 @@ runDatabaseTest('a call the person stopped or paused closes its time, so the Con
     } finally { await prisma.$disconnect() }
   }
 })
+
+runDatabaseTest('a failed built-in read settles its known usage and leaves the run able to continue', async () => {
+  const prisma = new PrismaClient()
+  let organizationId: string | undefined
+  try {
+    const org = await prisma.organization.create({ data: { name: `tool-read-failure-${randomUUID()}` } })
+    organizationId = org.id
+    const project = await prisma.project.create({ data: { organizationId: org.id, name: 'read-failure' } })
+    const team = await prisma.team.create({ data: { projectId: project.id, name: 'read-failure' } })
+    const channel = await prisma.channel.create({ data: { organizationId: org.id, projectId: project.id,
+      teamId: team.id, label: 'read-failure', slug: randomUUID() } })
+    const thread = await prisma.thread.create({ data: { channelId: channel.id } })
+    const agent = await prisma.agent.create({ data: { organizationId: org.id, name: 'read-failure' } })
+    const root = await prisma.run.create({ data: { threadId: thread.id, agentId: agent.id,
+      status: 'running', goalBudgetState: initialGoalBudget() } })
+    const failure = new Error('working-context page unavailable')
+    await assert.rejects(runRootBudgetedTool(prisma, { rootRunId: root.id, runId: root.id,
+      toolCallId: 'context-view', toolName: 'context_view', knownUsageOnFailure: true },
+    async () => { throw failure }), error => error === failure)
+    const state = (await prisma.run.findUniqueOrThrow({ where: { id: root.id } })).goalBudgetState as unknown as {
+      reservations: Array<{ invocationId: string; state: string; toolCalls: number }>
+    }
+    const read = state.reservations.find(row => row.invocationId === `tool:${root.id}:context-view`)
+    assert.equal(read?.state, 'confirmed', 'a failed read cost one known call, not an unknown liability')
+    assert.equal(await runRootBudgetedTool(prisma, { rootRunId: root.id, runId: root.id, toolCallId: 'next' },
+      async () => 'next'), 'next')
+    await reserveRootInference(prisma, { rootRunId: root.id, invocationId: randomUUID(), inputTokens: 1,
+      maxOutputTokens: 10 })
+  } finally {
+    try {
+      if (organizationId) await prisma.organization.delete({ where: { id: organizationId } })
+    } finally { await prisma.$disconnect() }
+  }
+})

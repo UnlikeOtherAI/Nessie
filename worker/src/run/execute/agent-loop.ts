@@ -42,7 +42,7 @@ import { fileServiceFor } from '../file-service.js'
 import { createToolImageInference } from './tool-image-inference.js'
 import { createToolProgressDescriber } from './tool-progress.js'
 import { noteWorkActivity } from '../work-idle.js'
-import { createToolEffectLedger, externalDispatchPredicate } from './tool-effect-ledger.js'
+import { createToolEffectLedger, externalDispatchPredicate, toolCallNeedsEffectRecord } from './tool-effect-ledger.js'
 import {
   claimPreparedCardCall, isClaimedPreparedCall, preparedLoopInput, recordPreparedCardOutcome,
 } from './prepared-card-call.js'
@@ -278,6 +278,10 @@ export const runExecutionAgentLoop = async (
     }, work),
   })
 
+  // A call that leaves Nessie: an MCP server's tool, a connector, a computer's program.
+  const isExternalDispatch = (name: string): boolean => localPrograms.calls.has(name)
+    || externalDispatchPredicate({ executorToolset: input.executorToolset, mcpView })(name)
+
   const executeAuthorizedTool = async (
     toolName: string,
     args: Record<string, unknown>,
@@ -291,6 +295,7 @@ export const runExecutionAgentLoop = async (
       activeMs: input.executorToolset.timeoutMsFor(
         localProgramTimingName(toolName, args, localPrograms.calls)),
       orchestration: isInlineWorkerTool(toolName),
+      knownUsageOnFailure: !toolCallNeedsEffectRecord(normalizeToolName(toolName), isExternalDispatch),
     }, async (boundedSignal, expiresBy) => {
       boundedSignal.throwIfAborted()
       await revalidateInvestigation(deps, payload, context)
@@ -392,10 +397,7 @@ export const runExecutionAgentLoop = async (
     ? gateExplicitGoalDispatch(deps.prisma, context.run.id, mainDispatch, normalizeToolName)
     : mainDispatch
   const effects = createToolEffectLedger(deps.prisma, {
-    isExternalDispatch: (name) => localPrograms.calls.has(name) || externalDispatchPredicate({
-      executorToolset: input.executorToolset,
-      mcpView,
-    })(name),
+    isExternalDispatch,
     normalizeToolName,
     runId: context.run.id,
   }, dispatch)
