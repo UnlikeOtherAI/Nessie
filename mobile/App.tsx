@@ -40,7 +40,7 @@ import { getIphoneTabBarHostHeight } from './src/lib/iphone-tab-bar'
 import { nativeTeamPickerAvailable, useNativeTeamPicker } from './src/components/NativeTeamPicker'
 import { androidDockGeometry } from './src/lib/android-tablet-dock'
 import {
-  chatApiOrigin, chatPreviewEnabled, nativeChatPalette, useNativeChatPreview,
+  chatApiOrigin, chatPreviewEnabled, nativeClientsEnabled, nativeChatPalette, useNativeChatPreview,
 } from './src/components/NativeChatPreview'
 import {
   nativeChannelsHomeEnabled, nativeMoreEnabled, onNativeMore, presentNativeMore,
@@ -267,7 +267,7 @@ const Shell = (): React.JSX.Element => {
   // layout without relying on a reload.
   useEffect(() => {
     runScript(nativeShellInfoScript({
-      channelsHome: nativeChannelsHomeEnabled, teamPicker: nativeTeamPickerAvailable, chatPreview: chatPreviewEnabled && nativeFormFactor !== 'tablet', chatApiOrigin,
+      clientsPages: nativeClientsEnabled, channelsHome: nativeChannelsHomeEnabled, teamPicker: nativeTeamPickerAvailable, chatPreview: chatPreviewEnabled && nativeFormFactor !== 'tablet', chatApiOrigin,
       appIcon,
       bottomInset: insets.bottom,
       clientId: pushSurfaceClientId.current,
@@ -490,7 +490,7 @@ const Shell = (): React.JSX.Element => {
       noteBackState: phoneBack.noteBackState,
       noteTransientMenu: active => {
         phoneBack.noteTransientMenu(active)
-        if (chatPreviewEnabled && isNativeFileExportSource(event.nativeEvent.url, ADMIN_URL)) {
+        if ((chatPreviewEnabled || nativeClientsEnabled) && isNativeFileExportSource(event.nativeEvent.url, ADMIN_URL)) {
           chatPreview.setWebMenuOpen(active && !msg.nativePicker)
         }
       },
@@ -593,6 +593,7 @@ const Shell = (): React.JSX.Element => {
         display.keyboardOpen ? 0 : Platform.OS === 'android'
           ? display.insets.bottom + androidDockGeometry(display.androidLandscape).contentClearance
           : getIphoneTabBarHostHeight(display.insets.bottom), theme, stack, header,
+        nativeMoreOpen || teamPicker.open || presentation.creationSuspended,
       )}
       renderNativeSheets={chatPreview.renderSheets}
       navigationTabs={navigationTabs} blurTargetRef={blurTargetRef} currentPath={currentPath}

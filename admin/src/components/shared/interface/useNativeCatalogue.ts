@@ -4,7 +4,7 @@ import { nativeChromeSuspended, subscribeNativeChromeSuspended } from '../../../
 import { siteAgentPageRoots } from '../../../lib/site-agent-page'
 import { isCurrentTeamContent, readTeamContentContext, subscribeTeamContent } from '../../../lib/team-content-context'
 
-function catalogueFrame(root: HTMLElement) {
+export function catalogueFrame(root: HTMLElement) {
   const box = root.getBoundingClientRect()
   if (nativeChromeSuspended() || !root.isConnected || root.closest('[inert],[hidden],[aria-hidden="true"]') || box.width <= 0 || box.height <= 0
     || box.top < -1 || box.left < -1 || box.right > innerWidth + 1 || box.bottom > innerHeight + 1) return null
@@ -21,7 +21,7 @@ function catalogueFrame(root: HTMLElement) {
 // has one observer, regardless of how many controls participate in native presentation.
 const observers = new Set<() => void>()
 let documentObserver: MutationObserver | undefined
-function observeDocument(schedule: () => void) {
+export function observeDocument(schedule: () => void) {
   observers.add(schedule)
   if (!documentObserver) {
     documentObserver = new MutationObserver(() => { for (const listener of observers) listener() })

@@ -17,4 +17,6 @@ test('the Expo grant contains only the admitted Swift string fields', () => {
     token: 'fixture', teamId: 'team', organizationId: 'org', teams: '[]', messageLinkEntry: 'https://admin.test/login' }
   assert.deepEqual(nativeChatGrant({ ...fields, epoch: 1, apiOrigin: 'https://api.test' }), fields)
   assert.equal(nativeChatGrant({ ...fields, generation: 1 }), undefined)
+  const clients = { ...fields, surface: 'clients', path: '/comms/customers?list=a&view=people' }
+  assert.deepEqual(nativeChatGrant({ ...clients, adminOrigin: 'https://untrusted.example' }), clients)
 })

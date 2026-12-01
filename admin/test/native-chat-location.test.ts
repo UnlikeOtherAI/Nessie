@@ -1,6 +1,27 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { canPresentNativeChatLocation } from '../src/layouts/admin-shell/native-chat-location'
+import { isNativeClientsPage, clientsPresentation, replacesClientsLocation } from '../src/layouts/admin-shell/native-clients-location'
+
+test('Clients owns the registered work pages and leaves the menu and unrelated surfaces to their owners', () => {
+  for (const path of ['/comms/inbox', '/comms/accounts/connect', '/comms/customers/id', '/comms/sales-lifecycle',
+    '/mail', '/mail/agent/a/threads/b', '/calendar']) assert.equal(isNativeClientsPage(path), true, path)
+  for (const path of ['/comms', '/comms/', '/comms/missing', '/mail/missing', '/admin/agents/a/mailbox',
+    '/app/calendar', '/projects/p/calendar', '/finance', '/channels', '/login']) {
+    assert.equal(isNativeClientsPage(path), false, path)
+  }
+})
+
+test('native startup waits for the selected team’s introduction and required billing decision', () => {
+  assert.equal(clientsPresentation({ required: true, failed: false }, 'ready'), 'loading')
+  assert.equal(clientsPresentation({ required: true, failed: true }, 'ready'), 'web')
+  assert.equal(clientsPresentation({ required: true, allowed: false, failed: false }, 'ready'), 'web')
+  assert.equal(clientsPresentation({ required: false, failed: false }, 'pending'), 'loading')
+  assert.equal(clientsPresentation({ required: false, failed: false }, 'web'), 'web')
+  assert.equal(clientsPresentation({ required: true, allowed: true, failed: false }, 'ready'), 'native')
+  assert.equal(replacesClientsLocation('/calendar', '/calendar?view=week'), true)
+  assert.equal(replacesClientsLocation('/comms/tasks', '/comms/tasks/id?edit=1'), false)
+})
 
 const location = { pathname: '/channels/room/threads/thread', search: '', hash: '' }
 const native = (changes: Partial<typeof location> & { state?: unknown } = {},

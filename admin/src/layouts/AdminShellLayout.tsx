@@ -1,4 +1,7 @@
 import { readNativeShellInfo } from '../lib/native-shell'
+import { Skeleton } from '../components/primitives/Skeleton'
+import { NativeClientsColumn } from './admin-shell/NativeClientsColumn'
+import { clientsPresentation, isNativeClientsPage } from './admin-shell/native-clients-location'
 import { canPresentNativeChatLocation } from './admin-shell/native-chat-location'
 import { NativePhoneChat, isNativePhoneChatRoute, NativePhoneDestination } from './admin-shell/NativePhoneChat'
 import { useBillingAccess } from '../facades/billing/access'
@@ -27,7 +30,7 @@ import { KnowledgeProviderDoorway, ShellKnowledgeProvider } from './admin-shell/
 import { lazyDoorway, preloadWhenIdle } from '../hooks/lazy-doorway';
 import { preloadConversationScreenCode } from '../navigation/screen-code';
 import { isDesktopApp } from '../lib/desktop';
-import { supportsNativeChat, isReactNativeWebView, nativeTeamInterface } from '../lib/native-shell';
+import { supportsNativeChat, supportsNativeClients, isReactNativeWebView, nativeTeamInterface } from '../lib/native-shell';
 import { NativeTeamEntry } from './admin-shell/NativeTeamEntry';
 import {
   useMobileLayout,
@@ -51,7 +54,7 @@ import { MobileNavDrawer } from './admin-shell/MobileNavDrawer';
 import { LocalBackProvider } from '../navigation/LocalBackContext';
 import { signInContinuationState } from '../navigation/sign-in-continuation';
 import { MobileTabBar } from './admin-shell/MobileTabBar';
-import { ClientsIntroGate } from './admin-shell/ClientsIntroGate';
+import { ClientsIntroGate, type ClientsIntroDecision } from './admin-shell/ClientsIntroGate';
 import { PhoneNavigationViewport } from './admin-shell/PhoneNavigationViewport';
 import { useAppViewport } from '../navigation/app-viewport';
 import { SeededRoute, useShellRoutes } from '../navigation/SeededRoute';
@@ -258,6 +261,16 @@ const AuthenticatedAdminShellLayout = () => {
   const navigationLayout = useNavigationLayout();
   const shellRoutes = useShellRoutes(AdminShellLayout);
   const phoneLayout = navigationLayout === 'single';
+  const [deniedClientsKey, setDeniedClientsKey] = useState<string | null>(null);
+  const [introDecision, setIntroDecision] = useState<ClientsIntroDecision>('pending');
+  const clientsAvailable = supportsNativeClients();
+  const clientsCandidate = clientsAvailable && sectionFeatures.enabled('comms')
+    && deniedClientsKey !== location.key && isNativeClientsPage(location.pathname);
+  const needsIntro = location.pathname.startsWith('/comms/') && (shell.isCommsRoute || clientsCandidate);
+  const clientsMode = clientsCandidate ? clientsPresentation({
+    required: billingAccess.required, allowed: billingAccess.data?.access.allowed, failed: billingAccess.isError,
+  }, needsIntro ? introDecision : 'ready') : 'web';
+  const showNativeClients = clientsMode === 'native';
   const nativeChatRoute = phoneLayout && isNativePhoneChatRoute(shell.pathname);
   const showNativeChat = nativeChatRoute
     && canPresentNativeChatLocation(shell.pathname, location, navigationType, webChatPath.current);
@@ -383,6 +396,9 @@ const AuthenticatedAdminShellLayout = () => {
   // On `split` the pinned list column is the section's root, and the detail
   // column is its own navigation stack: a detail → nested push slides inside
   // this column with the detail retained beneath, exactly as on a phone.
+  const clientsPage = showNativeClients
+    ? <NativeClientsColumn key={location.key} onDenied={() => setDeniedClientsKey(location.key)} />
+    : clientsMode === 'loading' ? <Skeleton variant="detail" /> : null;
   const mainContent = phoneLayout ? (
     <main
       className="min-w-0 flex-1 overflow-clip bg-[color:var(--main)]"
@@ -397,9 +413,10 @@ const AuthenticatedAdminShellLayout = () => {
       id={SHELL_MAIN_ID}
       tabIndex={-1}
     >
-      <PhoneNavigationViewport layout="split" pathname={shell.pathname} seed={seedScreen}>
-        {outlet}
-      </PhoneNavigationViewport>
+      {clientsPage ?? (
+        <PhoneNavigationViewport layout="split" pathname={shell.pathname} seed={seedScreen}>
+          {outlet}
+        </PhoneNavigationViewport>)}
     </main>
   );
 
@@ -411,9 +428,10 @@ const AuthenticatedAdminShellLayout = () => {
     ? rootListElement
     : mainContent;
 
+  const phoneNativeContent = clientsPage ?? (showNativeChat
+    ? <NativePhoneChat path={shell.pathname} logout={shell.logoutAndRedirect} /> : null);
   const contentRegion = phoneLayout ? (
-    showNativeChat ? <NativePhoneChat path={shell.pathname} logout={shell.logoutAndRedirect} /> :
-    <>
+    phoneNativeContent ?? <>
       {!phoneRootUsesListAsPage ? (
         <MobileNavDrawer onClose={shell.closeMobileDrawer} open={shell.mobileDrawerOpen}>
           {drawerNavElement}
@@ -468,8 +486,9 @@ const AuthenticatedAdminShellLayout = () => {
             <ShellStateProvider value={shellState}>
                 {phoneLayout && supportsNativeChat() && readNativeShellInfo()?.channelsHome === 1 &&
                   <NativePhoneChat path="/channels-home" logout={shell.logoutAndRedirect} />}
-                {supportsNativeChat() && <NativePhoneDestination
-                  kind={showNativeChat ? 'chat' : phoneRootUsesListAsPage ? 'menu' : 'web'} />}
+                {(supportsNativeChat() || clientsAvailable) && <NativePhoneDestination
+                  kind={showNativeClients ? (phoneLayout ? 'clients' : 'clients-column') :
+                    showNativeChat ? 'chat' : phoneRootUsesListAsPage && supportsNativeChat() ? 'menu' : 'web'} />}
                 <SiteAgentFallbackRail />
                 {nativeShell ? <NativeScreenBarMenu key={`${me?.user.id}:${me?.context.teamId}`} /> : null}
                 {nativePhoneApp ? <><NativeTabMenu /><NativeProjectShortcuts /></> : null}
@@ -518,7 +537,8 @@ const AuthenticatedAdminShellLayout = () => {
                 {/* Clients is behind its introduction until the trial is started
                     (ClientsIntroGate): one gate for every /comms route. Mail is a
                     person's own connected mailbox and stays open to them. */}
-                {shell.isCommsRoute && shell.pathname.startsWith('/comms') ? <ClientsIntroGate /> : null}
+                {(shell.isCommsRoute && shell.pathname.startsWith('/comms')) || needsIntro
+                  ? <ClientsIntroGate onDecision={setIntroDecision} /> : null}
                 {(tabletToolbar || (!tabletSidebar && (nativeIPadApp || nativePhoneApp))) && <TeamSwitcher variant="native-bridge" />}
                 {(tabletToolbar || (!tabletSidebar && (nativeIPadApp || nativePhoneApp))) ? (
                   <UserMenuTrigger

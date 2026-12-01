@@ -2,19 +2,20 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { StyleSheet } from 'react-native'
 import { requireOptionalNativeModule } from 'expo-modules-core'
 import { type NativeChatAction } from '../../modules/nessie-chat'
-import { getChatModule, getChatScreen } from '../../modules/nessie-chat/platform'
+import { getChatModule, getChatScreen, getClientsModule } from '../../modules/nessie-chat/platform'
 import type { NativeLocale } from '../i18n/native'
 import { isNativeFileExportSource } from '../lib/native-file-export'
 import type { NativeShellPresentation } from './native-shell-presentation'
 import { nativeChatApiOrigin, nativeChatGrant } from '../lib/native-chat-origin'
 import { ADMIN_URL, APP_VARIANT } from '../app-variant'
+import { ClientsAdmission } from '../lib/native-clients-admission'
 import { nativeReadableForeground } from '../lib/native-readable-foreground'
 
 type ColumnBounds = { left: number; top: number; width: number; height: number }
 type Destination = {
-  generation: string; key: string; address: string; parent: string | null; kind: 'chat' | 'menu' | 'web'
+  generation: string; key: string; address: string; parent: string | null; kind: 'chat' | 'menu' | 'clients' | 'clients-column' | 'web'
 }
-type Admission = { owner: string; path: string; generation: string; routeKey?: string }
+type Admission = { clients?: boolean; owner: string; path: string; generation: string; routeKey?: string }
 type Column = {
   generation?: string; routeKey?: string; kind: 'panel' | 'menu'; owner: string; epoch: number
   revision: number; json: string; bounds: ColumnBounds
@@ -24,10 +25,13 @@ type Grant = {
   owner: string; path: string; generation: string; userId: string; token: string
   teamId: string; organizationId: string; apiOrigin: string
 }
-const chatModule = (__DEV__ || process.env.EXPO_PUBLIC_RELEASE_CHANNEL === 'direct')
+const previewModule = (__DEV__ || process.env.EXPO_PUBLIC_RELEASE_CHANNEL === 'direct')
   && APP_VARIANT.id === 'nessie' && process.env.EXPO_PUBLIC_NATIVE_CHAT_PREVIEW === '1' ? getChatModule() : null
+const clientsModule = APP_VARIANT.id === 'nessie' ? getClientsModule() : null
+const chatModule = previewModule ?? (clientsModule?.clientsPagesVersion === 1 ? clientsModule : null)
 export const chatApiOrigin = nativeChatApiOrigin(ADMIN_URL, process.env.EXPO_PUBLIC_CHAT_API_ORIGIN)
-export const chatPreviewEnabled = Boolean(chatModule && chatApiOrigin)
+export const chatPreviewEnabled = Boolean(previewModule && chatApiOrigin)
+export const nativeClientsEnabled = clientsModule?.clientsPagesVersion === 1 && Boolean(chatApiOrigin)
 const presentsCreation = (path: string) => path === '/channels/new' || path === '/compose/channel' || path === '/compose/project'
 const presentsSheet = (path: string) => path === '/account-menu' || presentsCreation(path)
 const Screen = chatModule ? getChatScreen() : null
@@ -63,17 +67,22 @@ export function useNativeChatPreview(
   }, [])
   const [admissions, setScreens] = useState<Admission[]>([])
   const [destination, setDestination] = useState<Destination | null>(null)
+  const [mountedClientOwner, setMountedClientOwner] = useState<string | null>(null)
+  const [clientsColumn, setClientsColumn] = useState<{
+    key: string; generation: string; bounds: ColumnBounds; visible: boolean
+  } | null>(null)
   const [columns, setColumns] = useState<Column[]>([])
   const [webMenuOpen, setWebMenuOpen] = useState(false)
   const [creationOwner, setCreationOwner] = useState<string | null>(null)
   // The outgoing native scene remains mounted while the next menu obtains its command owner.
   const drawnScope = useRef<string | undefined>(undefined)
   const unavailableMenus = useRef(new Set<string>())
+  const [clientsSession] = useState(() => ({ ledger: new ClientsAdmission(owner => chatModule?.retire(owner)) }))
   const nextEpoch = useRef(0)
   const epoch = useRef<number | undefined>(undefined)
   const revisions = useRef(new Map<string, number>())
   const documentReady = (source: string) => {
-    if (!chatPreviewEnabled || !isNativeFileExportSource(source, ADMIN_URL)) return
+    if ((!chatPreviewEnabled && !nativeClientsEnabled) || !isNativeFileExportSource(source, ADMIN_URL)) return
     const current = epoch.current ?? ++nextEpoch.current
     epoch.current = current
     const notifyReady = "window.dispatchEvent(new Event('nessie:native-chat-ready'));"
@@ -81,14 +90,16 @@ export function useNativeChatPreview(
   }
   const retire = useCallback(() => {
     epoch.current = undefined
+    clientsSession.ledger = new ClientsAdmission(owner => chatModule?.retire(owner))
     revisions.current.clear()
     drawnScope.current = undefined
     unavailableMenus.current.clear()
     setCreationOwner(null)
-    chatModule?.retire(''); setScreens([]); setColumns([]); setDestination(null); setWebMenuOpen(false)
-  }, [])
+    setMountedClientOwner(null)
+    chatModule?.retire(''); setClientsColumn(null); setScreens([]); setColumns([]); setDestination(null); setWebMenuOpen(false)
+  }, [clientsSession])
   const receiveColumn = (raw: unknown, source: string) => {
-    if (!chatModule || !isNativeFileExportSource(source, ADMIN_URL) || !raw || typeof raw !== 'object') return
+    if (!previewModule || !isNativeFileExportSource(source, ADMIN_URL) || !raw || typeof raw !== 'object') return
     const { type, owner, epoch: sourceEpoch, retire: remove, bounds, model, revision,
       generation, routeKey, departing } = raw as {
       type?: string; owner: string; generation?: string; routeKey?: string; epoch?: number
@@ -119,25 +130,43 @@ export function useNativeChatPreview(
   const receive = (raw: unknown, source: string) => {
     if (!chatModule || !isNativeFileExportSource(source, ADMIN_URL) || !raw || typeof raw !== 'object') return
     const data = raw as Grant & {
-      epoch?: number; destination?: Destination; routeKey?: string
+      epoch?: number; destination?: Destination; routeKey?: string; surface?: string; revision?: number; detach?: boolean
+      clientsColumn?: { key: string; generation: string; bounds: ColumnBounds | null }
       retireScope?: string; retire?: boolean; denied?: boolean; accounts?: unknown[]
     }
     if (!epoch.current || data.epoch !== epoch.current) return
+    if (data.clientsColumn && nativeClientsEnabled) {
+      const { key, generation, bounds } = data.clientsColumn
+      if (typeof key !== 'string' || typeof generation !== 'string') return
+      if (bounds === null) {
+        setClientsColumn(current => current?.key === key && current.generation === generation
+          ? { ...current, visible: false } : current)
+      } else if (bounds && [bounds.top, bounds.left, bounds.width, bounds.height].every(
+        value => Number.isFinite(value) && value >= -1 && value <= 16384,
+      ) && bounds.width > 0 && bounds.height > 0) setClientsColumn({ key, generation, bounds, visible: true })
+      return
+    }
     if (data.destination) {
       const next = data.destination
-      if (['menu', 'chat', 'web'].includes(next.kind) && typeof next.generation === 'string'
+      const allowed = next.kind === 'web' || (chatPreviewEnabled && (next.kind === 'chat' || next.kind === 'menu'))
+        || (nativeClientsEnabled && (next.kind === 'clients' || next.kind === 'clients-column'))
+      if (allowed && typeof next.generation === 'string'
         && typeof next.key === 'string' && typeof next.address === 'string' && next.address.startsWith('/')
         && (next.parent === null || typeof next.parent === 'string')) {
+        if ((data.revision !== undefined || next.kind.startsWith('clients'))
+          && !clientsSession.ledger.publish(next, data.revision)) return
         if (next.kind === 'web' || drawnScope.current !== next.generation) drawnScope.current = undefined
         for (const key of unavailableMenus.current) if (key !== next.key) unavailableMenus.current.delete(key)
-        setDestination(next)
+        setDestination(next.kind === 'web' && !chatPreviewEnabled ? null : next)
       }
       return
     }
     if (typeof data.retireScope === 'string' && data.retireScope.length > 0) {
       const scope = data.retireScope
+      clientsSession.ledger.retireScope(scope, !data.detach)
       if (drawnScope.current === scope) drawnScope.current = undefined
       unavailableMenus.current.clear()
+      setClientsColumn(current => current?.generation === scope ? null : current)
       chatModule.retireScope(scope)
       setScreens(current => current.filter(screen => screen.generation !== scope))
       setColumns(current => current.filter(column => column.generation !== scope))
@@ -147,27 +176,42 @@ export function useNativeChatPreview(
     if (typeof data.owner !== 'string' || !/^[a-fA-F0-9-]{36}$/.test(data.owner)) return
     if (Array.isArray(data.accounts)) { chatModule.accounts(data.owner, JSON.stringify(data.accounts)); return }
     if (data.retire) {
+      clientsSession.ledger.retireOwner(data.owner)
       if (data.denied) setDestination(current => current?.key === data.routeKey ? null : current)
       chatModule.retire(data.owner)
       setScreens(prev => prev.filter(item => item.owner !== data.owner))
     } else if (chatApiOrigin && data.apiOrigin === chatApiOrigin) {
+      if (data.surface === 'clients' ? !nativeClientsEnabled : !chatPreviewEnabled) return
       const grant = nativeChatGrant(data)
       if (!grant) return
-      if (data.path !== '/channels-home' && !presentsSheet(data.path)) drawnScope.current = data.generation
+      if (data.surface === 'clients' && !clientsSession.ledger.admit(data)) return
+      if (data.surface === 'clients' && !clientsModule?.supportsClientsPage?.(data.path)) {
+        const identity = clientsSession.ledger.action(data.owner)
+        if (identity) sendAction({ ...identity, epoch: data.epoch, owner: data.owner, id: 'unsupported-clients-page', value: '' })
+        return
+      }
+      // The public site can differ from the API. Only the installed app chooses it.
+      if (data.surface === 'clients') grant.adminOrigin = new URL(ADMIN_URL).origin
+      if (data.surface !== 'clients' && data.path !== '/channels-home' && !presentsSheet(data.path)) drawnScope.current = data.generation
       chatModule.admit(grant, chatApiOrigin)
-      const screen = { owner: data.owner, path: data.path, routeKey: data.routeKey, generation: data.generation }
+      const screen = { clients: data.surface === 'clients', owner: data.owner, path: data.path, routeKey: data.routeKey, generation: data.generation }
       setScreens(prev => [...prev.filter(item => item.owner !== data.owner), screen])
     }
   }
   const home = admissions.find(item => item.path === '/channels-home' && item.generation === destination?.generation)
   const screens = admissions.filter(item => item.path !== '/channels-home')
+  const page = destination && screens.find(screen => screen.routeKey === destination.key
+    && screen.generation === destination.generation && screen.path === destination.address && !presentsSheet(screen.path))
   const sheets = screens.filter(item => presentsSheet(item.path))
   const nativeSheetOpen = sheets.length > 0
   const overlayOpen = webMenuOpen || nativeSheetOpen
   const homeShowing = Boolean(home && destination?.kind === 'menu' && destination.address === '/channels'
     && !webMenuOpen)
   const nativeChannelsRoot = Boolean(home && creationOwner === home.owner)
-  const active = destination ? destination.kind === 'chat' : screens.some(screen => !presentsSheet(screen.path))
+  const currentColumn = clientsColumn && destination && clientsColumn.key === destination.key
+    && clientsColumn.generation === destination.generation ? clientsColumn : null
+  const active = destination ? destination.kind === 'chat' || (destination.kind === 'clients' && Boolean(page?.clients && page.owner === mountedClientOwner && currentColumn?.visible))
+    : screens.some(screen => !screen.clients && !presentsSheet(screen.path))
   const menu = destination?.kind === 'menu' ? columns.find(column => column.kind === 'menu'
       && column.generation === destination.generation && column.routeKey === destination.key) : undefined
   const preparingMenu = destination?.kind === 'menu' && drawnScope.current === destination.generation
@@ -200,13 +244,20 @@ export function useNativeChatPreview(
         else sendAction(nativeEvent)
       }} />
   }
-  const render = (bottom: number, theme: NativeShellPresentation, stackLayer: boolean, header: number) => {
+  const render = (bottom: number, theme: NativeShellPresentation, stackLayer: boolean, header: number,
+    shellCovered: boolean) => {
     if (!Screen) return null
-    const palette = nativeChatPalette(theme, bottom, locale)
-    const page = screens.find(screen => screen.routeKey === destination?.key
-      && screen.generation === destination?.generation
-      && !presentsSheet(screen.path))
+    const palette = { ...nativeChatPalette(theme, bottom, locale),
+      clientsPageVisible: String(Boolean(currentColumn?.visible && !webMenuOpen && !shellCovered)) }
     const send = ({ nativeEvent }: { nativeEvent: NativeChatAction }) => {
+      if (page?.clients && page.owner === nativeEvent.owner) {
+        const identity = clientsSession.ledger.action(nativeEvent.owner)
+        if (identity && (nativeEvent.id === 'clients-mounted' || (!webMenuOpen && !shellCovered && currentColumn?.visible))) {
+          if (nativeEvent.id === 'clients-mounted') setMountedClientOwner(page.owner)
+          sendAction({ ...nativeEvent, ...identity, epoch: epoch.current })
+        }
+        return
+      }
       if (webMenuOpen) return
       const column = columns.find(item => nativeEvent.owner === item.kind + '/' + item.owner)
       if (column) {
@@ -215,9 +266,16 @@ export function useNativeChatPreview(
           to: nativeEvent.value || undefined }
         const name = 'nessie:' + column.kind + (nativeEvent.id === 'presented' ? '-presented' : '-command')
         runScript(`window.dispatchEvent(new CustomEvent('${name}',{detail:${JSON.stringify(detail)}}))`)
-      } else if (screens.some(screen => screen.owner === nativeEvent.owner)) {
+      } else if (screens.some(screen => !screen.clients && screen.owner === nativeEvent.owner)) {
         sendAction(nativeEvent)
       }
+    }
+    if (destination?.kind === 'clients-column') {
+      if (stackLayer || !page || !currentColumn) return null
+      const visible = currentColumn.visible && !webMenuOpen && mountedClientOwner === page.owner
+      return <Screen key={page.owner} owner={page.owner} palette={palette}
+        pointerEvents={visible ? 'auto' : 'none'} accessibilityElementsHidden={!visible}
+        style={[{ position: 'absolute', ...currentColumn.bounds }, !visible && styles.covered]} onAction={send} />
     }
     if (stackLayer && destination) {
       return <>
@@ -236,7 +294,7 @@ export function useNativeChatPreview(
           {...(column.kind === 'panel' ? { panel: column.json } : { column: column.json })}
           palette={palette} style={{ position: 'absolute', ...column.bounds }} onAction={send} />
       ))}
-      {!destination && screens.filter(item => !presentsSheet(item.path)).map(({ owner }) => (
+      {!destination && screens.filter(item => !item.clients && !presentsSheet(item.path)).map(({ owner }) => (
         <Screen key={owner} owner={owner} palette={palette}
           accessibilityElementsHidden={webMenuOpen} pointerEvents={webMenuOpen ? 'none' : 'auto'}
           style={[StyleSheet.absoluteFill, webMenuOpen && styles.covered]}
@@ -248,7 +306,7 @@ export function useNativeChatPreview(
   // resize dismisses the section switcher, including the tap that just opened it.
   return { receiveColumn, documentReady, active, homeShowing, nativeChannelsRoot, nativeSheetOpen,
     overlayOpen, renderHome, renderSheets,
-    stableFrame: Boolean(destination), coversWeb,
+    stableFrame: Boolean(destination && destination.kind !== 'clients-column'), coversWeb,
     receive, render, retire, setWebMenuOpen }
 }
 /** The colours, pictures and language every native chat surface draws with. */

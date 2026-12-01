@@ -30,7 +30,7 @@ import {
 import { AndroidTabletTabBar } from './AndroidTabletTabBar'
 import { DUO_TAB_RAIL_GAP, DUO_TAB_RAIL_WIDTH, DuoNativeTabRail } from './DuoNativeTabRail'
 import { IpadNativeChrome } from './IpadNativeChrome'
-import { chatPreviewEnabled } from './NativeChatPreview'
+import { chatPreviewEnabled, nativeClientsEnabled } from './NativeChatPreview'
 import { NativeCreationMenu } from './NativeCreationMenu'
 import { NativeLaunchArtwork } from './NativeLaunchArtwork'
 import { IphoneNativeTabBar } from './IphoneNativeTabBar'
@@ -222,7 +222,7 @@ export const NativeShellFrame = ({
 
   const barStyle = statusBarStyleForNativeBackdrop(hasNativeStatusBackdrop, nativeStatusBackdropIsDark, statusBarStyle)
   useEffect(() => {
-    if (!chatPreviewEnabled || (initialLoadPending && !nativeHome) || !hasNativeStatusBackdrop) return
+    if (!(chatPreviewEnabled || (nativeClientsEnabled && nativeChatActive)) || (initialLoadPending && !nativeHome) || !hasNativeStatusBackdrop) return
     // UIKit can restore its default ink when a sheet or navigation controller leaves.
     // RN deduplicates identical StatusBar props, even across that handoff.
     const restore = () => setStatusBarStyle(barStyle, false)

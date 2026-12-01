@@ -26,6 +26,7 @@ final class ChatAPI: ObservableObject {
   private let messageLinkEntry: URL?
   let generation: String
   let endpoint: URL
+  let adminOrigin: URL?
   let drafts: ChatDrafts
   private let credentialLock = NSLock()
   private var token: String
@@ -55,6 +56,7 @@ final class ChatAPI: ObservableObject {
     self.generation = generation
     self.organizationID = organization
     self.messageLinkEntry = grant["messageLinkEntry"].flatMap(URL.init(string:))
+    self.adminOrigin = grant["adminOrigin"].flatMap(URL.init(string:))
     self.endpoint = origin
     self.token = token
     let config = URLSessionConfiguration.ephemeral

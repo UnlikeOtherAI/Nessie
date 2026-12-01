@@ -1,5 +1,5 @@
 import { useOpenRoute } from '../../navigation/useOpenRoute'
-import { Suspense, useEffect, useState } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useState } from 'react'
 
 
 import { rememberTrialStarted, shouldIntroduce, trialStarted } from '../../facades/comms/clients-setup-state'
@@ -22,7 +22,8 @@ const ClientsIntroDialog = lazyDoorway(() => import('../../components/features/c
  * none; only Start opens the section. The decision is made once, when the
  * reads first land, so a channel added later does not close it mid-sentence.
  */
-export const ClientsIntroGate = () => {
+export type ClientsIntroDecision = 'pending' | 'ready' | 'web'
+export const ClientsIntroGate = ({ onDecision }: { onDecision?: (decision: ClientsIntroDecision) => void }) => {
   const navigate = useOpenRoute()
   const navigation = usePhoneNavigation()
   const endpointsQuery = useCommsEndpoints()
@@ -41,6 +42,12 @@ export const ClientsIntroGate = () => {
     // Decided once, when the reads first land.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [intro, loaded])
+
+  useLayoutEffect(() => {
+    onDecision?.(intro === 'started' || intro === 'unneeded' ? 'ready'
+      : endpointsQuery.isError && intro === 'undecided' ? 'web' : 'pending')
+    return () => onDecision?.('pending')
+  }, [intro, endpointsQuery.isError, onDecision])
 
   const start = () => {
     rememberTrialStarted()
