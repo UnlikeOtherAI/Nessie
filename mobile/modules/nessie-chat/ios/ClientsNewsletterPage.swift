@@ -217,7 +217,7 @@ private struct NewsletterScreen: View {
     .alert(store.error ?? store.notice ?? "", isPresented: Binding(
       get: { store.error != nil || store.notice != nil },
       set: { if !$0 { store.error = nil; store.notice = nil } }
-    )) { Button(L("OK")) { } }
+    )) { Button(L("Dismiss")) { } }
   }
 }
 
