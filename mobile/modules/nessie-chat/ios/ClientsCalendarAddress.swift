@@ -45,9 +45,11 @@ enum ClientsCalendarClock {
       end > start else { return nil }
     return start..<end
   }
-  static func times(_ range: Range<Date>) -> String {
-    DateIntervalFormatter.localizedString(from: range.lowerBound, to: range.upperBound,
-      dateStyle: .short, timeStyle: .short)
+  static func times(_ range: Range<Date>, includingDate: Bool = true) -> String {
+    let formatter = DateIntervalFormatter()
+    formatter.dateStyle = includingDate ? .short : .none
+    formatter.timeStyle = .short
+    return formatter.string(from: range.lowerBound, to: range.upperBound)
   }
   static func roundedNow(_ seconds: Double) -> Date {
     Date(timeIntervalSince1970: ceil(Date().timeIntervalSince1970 / seconds) * seconds)

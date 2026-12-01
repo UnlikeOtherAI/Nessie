@@ -86,7 +86,7 @@ struct ClientsCalendarDay: View {
   }
   private func onDay(_ event: ChatValue) -> Bool { ClientsCalendarClock.range(event)?.overlaps(range) == true }
   private func time(_ interval: Range<Date>) -> String {
-    DateIntervalFormatter.localizedString(from: interval.lowerBound, to: interval.upperBound, dateStyle: .none, timeStyle: .short)
+    ClientsCalendarClock.times(interval, includingDate: false)
   }
   private func eventRows(_ events: [ChatValue], calendar: ChatValue?) -> some View {
     ForEach(events.filter(onDay).sorted { $0["start"].text < $1["start"].text }, id: \.self) { event in
