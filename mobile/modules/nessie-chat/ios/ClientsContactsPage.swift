@@ -1,0 +1,374 @@
+import SwiftUI
+
+func contactsText(_ key: String) -> String { ClientsText(key, "ClientsContacts") }
+
+func contactsID(_ value: String) -> String {
+  value.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
+}
+
+func contactsURL(_ path: String, _ query: [String: String]) -> String {
+  let items = query.filter { !$0.value.isEmpty }.sorted { $0.key < $1.key }
+  return items.isEmpty ? path : path + "?" + items.map { contactsID($0.key) + "=" + contactsID($0.value) }.joined(separator: "&")
+}
+
+struct ContactsRoute {
+  let address: RecordsAddress
+  var path: String { address.path }
+  var parts: [String] { Array(address.parts.dropFirst(2)) }
+  var trail: [String] { address.query.filter { $0.name == "trail" }.compactMap(\.value) }
+  init(_ route: String) { address = RecordsAddress(route) }
+  subscript(_ key: String) -> String { address[key] }
+  func updating(_ values: [String: String], paging: Bool = false) -> String {
+    address.updating(values, removing:paging ? [] : ["cursor","page","direction","trail"])
+  }
+  func pageURL(_ page: Int, cursor: String, direction: String = "", trail: [String] = []) -> String {
+    address.updating(["cursor":cursor,"page":page == 0 ? "" : String(page),"direction":direction], removing:["trail"],
+      append:trail.map { URLQueryItem(name:"trail",value:$0) })
+  }
+}
+
+func personRoute(_ key: ChatValue, team: String? = nil) -> String {
+  "/comms/customers/" + [key["provider"].text, team ?? key["teamId"].text, key["recordId"].text].map(contactsID).joined(separator: "/")
+}
+
+struct ClientsContactsPage: View {
+  let api: ChatAPI
+  let route: String
+  let navigate: (String) -> Void
+  var body: some View {
+    let location = ContactsRoute(route)
+    Group {
+      switch location.parts.count {
+      case 0: ContactsDirectory(api: api, location: location, navigate: navigate)
+      case 1: ContactsPerson(api: api, location: location, navigate: navigate)
+      case 3: ClientsRecordsPage(api: api, route: route, navigate: navigate)
+      default: Text(contactsText("contacts.unavailable")).navigationTitle(contactsText("contacts.title"))
+      }
+    }.id(api.generation + "|" + api.teamID + "|" + (location.parts.count == 3 ? location.path : route))
+  }
+}
+
+struct ContactsDirectory: View {
+  let api: ChatAPI
+  let location: ContactsRoute
+  let navigate: (String) -> Void
+  @State private var result: ChatValue = .null
+  @State private var authorities: ChatValue = .null
+  @State private var lists: [ChatValue] = []
+  @State private var stages: [ChatValue] = []
+  @State private var endpoints: [ChatValue] = []
+  @State private var preview: [ChatValue] = []
+  @State private var suggestions: [ChatValue] = []
+  @State private var search = ""
+  @State private var error = ""
+  @State private var editingList = ""
+  @State private var member: ChatValue = .null
+  @State private var name = ""
+  @State private var deleteList = false
+  @State private var createPerson = false
+  @State private var importing = false
+  @State private var personObject = ""
+  @State private var busy = false
+
+  var view: String { ["unlinked", "suggestions"].contains(location["view"]) ? location["view"] : "people" }
+  var list: String { view == "people" ? location["list"] : "" }
+  var authority: ChatValue? { authorities["authorities"].items.first { $0["teamId"].text == api.teamID } }
+  var team: String { api.teamID }
+  var title: String {
+    if !list.isEmpty { return lists.first { $0.id == list }?.label ?? contactsText("lists.title") }
+    return contactsText(view == "people" ? "contacts.title" : view == "unlinked" ? "unlinked.title" : "suggestions.title")
+  }
+  func update(_ changes: [String: String]) { navigate(location.updating(changes)) }
+  func segment(_ value: String, list: String = "") {
+    navigate(contactsURL("/comms/customers", ["view": value, "list": list]))
+  }
+  var body: some View {
+    List {
+      Menu(title) {
+        Button(contactsText("contacts.title")) { segment("people") }
+        Button(contactsText("unlinked.title")) { segment("unlinked") }
+        Button(contactsText("suggestions.title")) { segment("suggestions") }
+        ForEach(lists, id: \.id) { row in Button(row.label) { segment("people", list: row.id) } }
+      }
+      if list.isEmpty {
+        if view != "suggestions" {
+          TextField(contactsText("contacts.search"), text: $search)
+            .submitLabel(.search).onSubmit { update(["q": search.trimmingCharacters(in: .whitespaces)]) }
+        }
+        filters
+      } else if lists.contains(where: { $0.id == list }) {
+        Menu(contactsText("lists.title")) {
+          Button(contactsText("lists.rename.label")) { name = title; editingList = "rename" }
+          Button(contactsText("newsletter.door.sendToList"), action: { navigate(contactsURL("/comms/newsletter", ["new":"1","list":list])) })
+          Button(contactsText("outreach.doorways.messageList"), action: { navigate(contactsURL("/comms/outreach", ["new":"1","list":list])) })
+          Button(contactsText("newsletter.door.signupForm")) { navigate(contactsURL("/comms/newsletter", ["tab":"forms","newForm":"1","list":list])) }
+          Button(contactsText("lists.delete.action"), role: .destructive) { deleteList = true }
+        }
+      }
+      if result == .null && error.isEmpty { ProgressView() }
+      if !error.isEmpty {
+        Text(error).foregroundStyle(.red)
+        Button(contactsText("contacts.retry")) { Task { await load() } }
+      }
+      if !preview.isEmpty {
+        Section(contactsText("unlinked.title")) {
+          ForEach(preview, id: \.id) { row in contactRow(row) }
+          Button(contactsText("suggestions.viewAll")) { update(["view":"unlinked"]) }
+        }
+      }
+      ForEach(result["rows"].items, id: \.self) { row in
+        if view == "suggestions" { suggestion(row) } else { contactRow(row) }
+      }
+      if result != .null && result["rows"].items.isEmpty {
+        Text(contactsText(view == "suggestions" ? "suggestions.empty" : !list.isEmpty ? "lists.empty" : view == "unlinked" && location["q"].isEmpty ? "unlinked.empty" : "contacts.noMatch"))
+      }
+      paging
+      if !result["rows"].items.isEmpty {
+        Picker(contactsText("common.pagination.itemsPerPage"),selection:Binding(get:{ Int(location["limit"]) ?? 25 },set:{ update(["limit":String($0)]) })) {
+          ForEach([10,25,50,100],id:\.self) { Text(String($0)).tag($0) }
+        }
+      }
+    }
+    .navigationTitle(title)
+    .toolbar {
+      if view != "suggestions" {
+        Menu {
+          if let authority {
+            Button(contactsText("unlinked.create")) { createPerson = true }
+            Button(contactsText("add.title")) { importing = true }
+            Button(contactsText("fields.title")) { navigate(contactsURL("/comms/fields/contacts", ["team":team])) }
+            if !personObject.isEmpty {
+              Button(contactsText("recordLifecycle.deleted")) { navigate("/comms/objects/" + [authority["provider"].text,api.teamID,personObject].map(contactsID).joined(separator:"/") + "?state=deleted") }
+            }
+          }
+          Button(contactsText("lists.new.title")) { member = .null; name = ""; editingList = "new" }
+        } label: { Image(systemName: "plus").accessibilityLabel(contactsText("lists.new.title") + ", " + contactsText("unlinked.create")) }
+      }
+    }
+    .disabled(busy)
+    .refreshable { await load() }
+    .task {
+      if !location["team"].isEmpty && location["team"] != team {
+        navigate(location.updating(["team":"","stage":"","endpoint":"","list":"","importId":"","pauseImport":"","review":"","add":""]))
+        return
+      }
+      search = location["q"]
+      await load()
+      importing = authority != nil && (location["add"] == "1" || (!location["importId"].isEmpty && location["pauseImport"] != "1"))
+      if view == "suggestions", let selected = result["rows"].items.first(where:{ $0.id == location["review"] }) {
+        navigate(contactsURL("/comms/customers/" + contactsID(selected["contact"].id), selected["kind"].text == "merge" ? ["review":selected.id] : ["link":"1"]))
+      }
+    }
+    .sheet(isPresented: $createPerson) {
+      if let authority {
+        ContactsRecordEditor(api: api, authority: authority, contact: .null, listID: list) { route in
+          createPerson = false
+          if let route { navigate(route) }
+        }
+      }
+    }
+    .sheet(isPresented: $importing) {
+      ContactsImport(api: api, location: location, lists: lists, authority:authority ?? .null) { route in
+        importing = false
+        if route != location.updating([:], paging: true) { navigate(route) }
+      }
+    }
+    .alert(contactsText(editingList == "new" ? "lists.new.title" : "lists.rename.label"), isPresented: Binding(get: { !editingList.isEmpty }, set: { if !$0 { editingList = "" } })) {
+      TextField(contactsText("lists.new.name"), text: $name)
+      Button(contactsText("fields.cancel"), role: .cancel) {}
+      Button(contactsText("fields.save")) {
+        let new = editingList == "new"
+        run {
+          let saved = try await api.get("/api/comms/contact-lists" + (new ? "" : "/" + contactsID(list)), new ? "POST" : "PATCH", ["name": name])
+          if new && member != .null {
+            lists.append(saved)
+            try await api.get("/api/comms/contact-lists/" + contactsID(saved.id) + "/members", "POST", ["recordIds":[member["recordId"].text]])
+            member = .null
+          }
+          segment("people", list: saved.id)
+        }
+      }.disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+    }
+    .confirmationDialog(contactsText("lists.delete.body"), isPresented: $deleteList, titleVisibility: .visible) {
+      Button(contactsText("lists.delete.confirm"), role: .destructive) {
+        run { try await api.get("/api/comms/contact-lists/" + contactsID(list), "DELETE", ["delete": true]); segment("people") }
+      }
+    }
+  }
+  @ViewBuilder var filters: some View {
+    if view == "suggestions" {
+      Picker(contactsText("suggestions.tabs.label"), selection: Binding(get: { location["status"] == "dismissed" ? "dismissed" : "open" }, set: { update(["status":$0]) })) {
+        Text(contactsText("suggestions.tabs.open")).tag("open")
+        Text(contactsText("suggestions.tabs.dismissed")).tag("dismissed")
+      }.pickerStyle(.segmented)
+    } else {
+      if view == "people" && !stages.isEmpty {
+        Menu(stages.first { $0["key"].text == location["stage"] }?.label ?? contactsText("lifecycle.all")) {
+          Button(contactsText("lifecycle.all")) { update(["stage":""]) }
+          ForEach(stages, id: \.self) { row in Button(row.label) { update(["stage":row["key"].text, "team":team]) } }
+        }
+      }
+      if !endpoints.isEmpty {
+        Menu(endpoints.first { $0.id == location["endpoint"] }?.label ?? contactsText("contacts.columns.channels")) {
+          Button(contactsText("contacts.columns.channels")) { update(["endpoint":""]) }
+          ForEach(endpoints, id: \.id) { row in Button(row.label) { update(["endpoint":row.id]) } }
+        }
+      }
+      if view == "unlinked" || authority == nil {
+        Picker(contactsText("contacts.sort.label"), selection: Binding(get: { location["sort"] == "name" ? "name" : "lastSeen" }, set: { update(["sort":$0]) })) {
+          Text(contactsText("contacts.sort.lastSeen")).tag("lastSeen")
+          Text(contactsText("contacts.sort.name")).tag("name")
+        }
+      }
+    }
+  }
+  @ViewBuilder func contactRow(_ row: ChatValue) -> some View {
+    let record = row["record"]
+    let key = record != .null ? record["key"] : row["kind"].text == "missing" ? row["key"] : row["recordLink"]["key"]
+    let target = record != .null || row["recordLink"]["status"].text == "ready" ? personRoute(key) : "/comms/customers/" + contactsID(row.id)
+    HStack {
+      if row["kind"].text != "missing" {
+        ContactsPhoto(api:api, name:record != .null ? record.label : row.label, path:row["pictureUrl"].text)
+      }
+      Button {
+        navigate(target)
+      } label: {
+        VStack(alignment: .leading) {
+          Text(record != .null ? record.label : row["kind"].text == "missing" ? contactsText("contacts.unavailable") : row.label)
+          let detail = [row["email"].text, row["phone"].text, record["emails"].items.first?.text ?? "", record["phones"].items.first?.text ?? "", record["lifecycle"].text, row["lifecycle"].text].filter { !$0.isEmpty }
+          if !detail.isEmpty { Text(detail.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary) }
+          if let match = suggestions.first(where:{ $0["contact"].id == row.id && $0["kind"].text == "link" }) {
+            Text(contactsText("assignment.suggested") + " · " + match["record"].label).font(.caption)
+          }
+        }
+      }.disabled(row["kind"].text == "missing")
+      Spacer()
+      if row["openConversations"].count > 0 {
+        Button(String(row["openConversations"].count)) { navigate(contactsURL("/comms/inbox", ["view":"all","contact":row.id])) }
+          .accessibilityLabel(contactsText("contacts.openConversations").replacingOccurrences(of:"{{count}}",with:String(row["openConversations"].count)))
+      }
+      if !key["recordId"].text.isEmpty {
+        Menu {
+          if !list.isEmpty {
+            Button(contactsText("lists.remove"), role: .destructive) { membership(list, key, false) }
+          } else {
+            ForEach(lists, id: \.id) { group in Button(group.label) { membership(group.id, key, true) } }
+            Button(contactsText("lists.new.title")) { member = key; name = ""; editingList = "new" }
+          }
+        } label: { Image(systemName: "list.bullet").accessibilityLabel(contactsText("lists.addOne.action")) }
+      } else if row["kind"].text == "contact" && authority != nil {
+        Menu {
+          Button(contactsText("unlinked.create")) { navigate(target + "?create=person") }
+          Button(contactsText("unlinked.link")) { navigate(target + "?link=1") }
+        } label: { Image(systemName: "ellipsis.circle").accessibilityLabel(contactsText("contact.title")) }
+      }
+    }.buttonStyle(.borderless)
+  }
+  func membership(_ id: String, _ key: ChatValue, _ add: Bool) {
+    run {
+      try await api.get("/api/comms/contact-lists/" + contactsID(id) + "/members", add ? "POST" : "DELETE", ["recordIds":[key["recordId"].text]])
+      await load()
+    }
+  }
+  func suggestion(_ row: ChatValue) -> some View {
+    VStack(alignment: .leading) {
+      Text([row["contact"].label, row["other"].label, row["record"].label].filter { !$0.isEmpty }.joined(separator: " · "))
+      HStack {
+        if location["status"] != "dismissed" {
+          Button(contactsText("suggestions.review")) {
+            navigate(contactsURL("/comms/customers/" + contactsID(row["contact"].id), row["kind"].text == "merge" ? ["review":row.id] : ["link":"1"]))
+          }
+        }
+        let action = location["status"] == "dismissed" ? "reopen" : "dismiss"
+        Button(contactsText(action == "reopen" ? "suggestions.reopen" : "suggestions.notSame")) {
+          run {
+            try await api.get("/api/comms/contact-suggestions/" + contactsID(row.id) + "/" + action, "POST", [action:true])
+            await load()
+          }
+        }.disabled(!row["canAct"].yes)
+      }
+    }.buttonStyle(.borderless)
+  }
+  var page: Int { max(0, Int(location["page"]) ?? 0) }
+  @ViewBuilder var paging: some View {
+    let meta = result["meta"]
+    let forwardOnly = list.isEmpty && view == "people"
+    let previous = forwardOnly || view == "suggestions" ? page > 0 : !meta["prevCursor"].text.isEmpty
+    let next = view == "suggestions" ? page + 1 < result["pageCount"].count : meta["hasMore"].yes && !meta["nextCursor"].text.isEmpty
+    if previous || next {
+      HStack {
+        Button(contactsText("common.pagination.previous")) {
+          if forwardOnly && location.trail.count != page - 1 { navigate(location.pageURL(0, cursor:"")) }
+          else { navigate(location.pageURL(max(0,page-1), cursor: forwardOnly ? location.trail.last ?? "" : meta["prevCursor"].text, direction: forwardOnly || view == "suggestions" ? "" : "backward", trail:Array(location.trail.dropLast()))) }
+        }.disabled(!previous)
+        Spacer()
+        Button(contactsText("common.pagination.next")) {
+          let trail = forwardOnly && !location["cursor"].isEmpty ? location.trail + [location["cursor"]] : []
+          navigate(location.pageURL(page+1, cursor:meta["nextCursor"].text, trail:trail))
+        }.disabled(!next)
+      }.buttonStyle(.borderless)
+    }
+  }
+  @MainActor func run(_ operation: @escaping @MainActor () async throws -> Void) {
+    guard !busy else { return }
+    busy = true
+    Task { defer { busy = false }; do { try await operation() } catch { self.error = error.localizedDescription } }
+  }
+  @MainActor func load() async {
+    error = ""; result = .null; preview = []; suggestions = []; authorities = .null; lists = []; stages = []; endpoints = []; personObject = ""
+    do {
+      var query = ["teamId":team, "limit":location["limit"].isEmpty ? "25" : location["limit"]]
+      if view == "suggestions" {
+        query["status"] = location["status"] == "dismissed" ? "dismissed" : "open"
+        query["page"] = String(page + 1)
+        result = try await api.get(contactsURL("/api/comms/contact-suggestions", query))
+      } else {
+        if list.isEmpty {
+          query.merge(["view":view,"q":location["q"],"endpointId":location["endpoint"],"sort":location["sort"] == "name" ? "name" : "","stage":view == "people" ? location["stage"] : ""]) { _, v in v }
+          if view == "people" && !location["stage"].isEmpty { query["teamId"] = team }
+        } else { query["teamId"] = nil; query["listId"] = list }
+        query["cursor"] = location["cursor"]
+        query["direction"] = location["direction"]
+        result = try await api.get(contactsURL("/api/comms/contacts", query))
+      }
+      authorities = try await api.get("/api/comms/crm-authorities")
+      if let authority {
+        let catalog = try? await api.get("/api/comms/crm-profiles/" + contactsID(authority["provider"].text) + "/" + contactsID(api.teamID) + "/catalog")
+        personObject = catalog?["objects"].items.first { $0["key"].text == "person" }?.id ?? ""
+      }
+      lists = try await api.get("/api/comms/contact-lists")["lists"].items
+      if list.isEmpty && view != "suggestions" {
+        endpoints = try await api.get("/api/comms/endpoints")["endpoints"].items.filter { $0["teamId"].text == team }
+        if view == "people" {
+          stages = try await api.get(contactsURL("/api/comms/overview/stages", ["teamId":team]))["stages"].items
+          if location["stage"].isEmpty && authorities["authorities"].items.contains(where: { $0["teamId"].text == team }) {
+            preview = try await api.get(contactsURL("/api/comms/contacts", ["view":"unlinked","limit":"5","teamId":team,"q":location["q"],"endpointId":location["endpoint"]]))["rows"].items
+          }
+        }
+        if (view == "unlinked" ? result["rows"].items : preview).contains(where:{ $0["hasOpenSuggestion"].yes }) {
+          suggestions = try await api.get(contactsURL("/api/comms/contact-suggestions",["teamId":team,"status":"open","limit":"100","page":"1"]))["rows"].items
+        }
+      }
+    } catch { if !Task.isCancelled { self.error = error.localizedDescription } }
+  }
+}
+
+private struct ContactsPhoto: View {
+  let api: ChatAPI
+  let name: String
+  let path: String
+  @State private var photo: UIImage?
+  var body: some View {
+    ZStack {
+      Circle().fill(.quaternary)
+      if let photo { Image(uiImage:photo).resizable().scaledToFill() }
+      else { Text(name.split(whereSeparator:\.isWhitespace).prefix(2).compactMap(\.first).map(String.init).joined()).font(.caption.bold()) }
+    }
+    .frame(width:36,height:36).clipShape(Circle()).accessibilityHidden(true)
+    .task(id:path) {
+      photo = nil
+      guard path.hasPrefix("/api/"), let bytes = try? await api.bytes(path), !Task.isCancelled else { return }
+      photo = UIImage(data:bytes)
+    }
+  }
+}
