@@ -130,6 +130,9 @@ test('a cross-org reauthorization lands in the freshly materialized TARGET org',
   // first-entry branch), rather than the source link being reused cross-org.
   assert.equal(spy.calls.includes('organization.create'), true)
   assert.equal(spy.calls.includes('productAccountLink.create'), true)
+  // The other first-party links follow the committed recovery, so agents in
+  // the new organisation can reach Ledger at once.
+  assert.equal(spy.calls.indexOf('productAccountLink.sync') > spy.calls.indexOf('productAccountLink.create'), true)
   assertNoEmailIdentityTraffic(spy)
 })
 
