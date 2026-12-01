@@ -218,21 +218,29 @@ struct ClientsMailCompose: View {
     }
     .task(id: attempt) { await load() }
     .task(id: [form.message, String(attempt), loaded ? "1" : "0"]) {
-      guard loaded, receipt.state == "draft", needsMedia else { return }
-      let checked = form.message
-      mediaError = false
-      do {
-        try await Task.sleep(for: .milliseconds(350))
-        let result = try await api.get("/api/email-media/check", "POST", ["body": checked])
-        try Task.checkCancellation()
-        media = result
-        mediaBody = checked
-      } catch { if !Task.isCancelled { media = nil; mediaError = true; error = mailText("media.checkFailed") } }
+      await checkMessageMedia()
     }
     .task(id: [receipt.state, String(attempt), loaded ? "ready" : "loading"]) {
       if loaded && ["sending", "dispatching", "updating", "checking"].contains(receipt.state) {
         await observeStatus()
       }
+    }
+  }
+  @MainActor private func checkMessageMedia() async {
+    guard loaded, receipt.state == "draft", needsMedia else { return }
+    let checked = form.message
+    mediaError = false
+    do {
+      try await Task.sleep(for: .milliseconds(350))
+      let result = try await api.get("/api/email-media/check", "POST", ["body": checked])
+      try Task.checkCancellation()
+      media = result
+      mediaBody = checked
+    } catch {
+      guard !Task.isCancelled else { return }
+      media = nil
+      mediaError = true
+      self.error = mailText("media.checkFailed")
     }
   }
   private func recipient(_ key: String, _ field: Binding<String>) -> some View {
