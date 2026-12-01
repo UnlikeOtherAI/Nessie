@@ -49,19 +49,19 @@ type AgentAvailableToolsProps = {
 
 const useAgentAccessCatalog = (agent: AgentRecord, admin: boolean) => {
   const catalog = useDesignerToolCatalog(admin, admin)
-  const { t } = useTranslation('recruits')
+  const { t: recruits } = useTranslation('recruits')
   const advertising = agent.recruitKey === 'advertising-agent'
   return useMemo(() => {
     if (!advertising) return { ...catalog, advertising }
     const tools = ADVERTISING_OPERATIONS.map(({ name, write }): DesignerToolOption => ({
-      key: name, label: t('advertising.operations.' + name), code: name, group: 'AdGoes.live',
-      description: t(write ? 'advertising.writeApproval' : 'advertising.read'),
+      key: name, label: recruits('advertising.operations.' + name), code: name, group: 'AdGoes.live',
+      description: recruits(write ? 'advertising.writeApproval' : 'advertising.read'),
       kind: 'mcp', defaultEnabled: true, allowMode: false,
     }))
     return { ...catalog, advertising, options: [...catalog.options.filter(tool => tool.kind === 'builtin'), ...tools],
       groups: [...catalog.groups.filter(group => group.tools.some(tool => tool.kind === 'builtin')),
         { id: 'adgoes', name: 'AdGoes.live', tools }] }
-  }, [advertising, catalog, t])
+  }, [advertising, catalog, recruits])
 }
 
 const AgentToolsEditor = ({ agent }: { agent: AgentRecord }) => {

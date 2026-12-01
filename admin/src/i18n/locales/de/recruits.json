@@ -144,7 +144,7 @@
       "adgoes_deployment_get": "Bereitstellungsbeleg ansehen",
       "adgoes_project_create": "Kunden anlegen",
       "adgoes_project_update": "Kundenprofil bearbeiten",
-      "adgoes_campaign_create": "Kampagnenentwurf ohne Budget anlegen",
+      "adgoes_campaign_create": "Kampagnenentwurf erstellen",
       "adgoes_campaign_update": "Kampagnenbriefing bearbeiten",
       "adgoes_settings_update": "Budget und Einstellungen des Entwurfs ändern",
       "adgoes_ad_create": "Anzeigenentwurf erstellen",
@@ -173,7 +173,8 @@
       "adgoes_deployment_market_check": "Marktzulassung prüfen",
       "adgoes_assets_list": "Werbematerialien auflisten",
       "adgoes_asset_get": "Werbematerial ansehen",
-      "adgoes_asset_upload_begin": "Dateiupload anfordern"
+      "adgoes_asset_upload_begin": "Dateiupload anfordern",
+      "adgoes_deployment_budget_terms": "Budgetbedingungen des Anbieters lesen"
     },
     "terms": {
       "client": "Kunde",
@@ -186,8 +187,16 @@
       "status": "Neuer Status",
       "creative": "Anzeigeninhalt zur Prüfung",
       "targeting": "Wirksame Zielgruppeneinstellungen",
-      "asset": "Ausgewähltes Werbematerial"
+      "asset": "Ausgewähltes Werbematerial",
+      "reservation": "Lokal reservierter Betrag",
+      "providerTerms": "Budgetbedingungen des Anbieters"
     },
-    "openAssets": "Werbematerialien des Kunden öffnen"
+    "openAssets": "Werbematerialien des Kunden öffnen",
+    "openProvider": "Beim Anbieter fortfahren",
+    "averageDaily": "Der Anbieter verwendet ein durchschnittliches Tagesbudget. Der lokal reservierte Betrag gilt für den geplanten Zeitraum. Der Anbieter bestätigt keine feste Ausgabenobergrenze für die gesamte Laufzeit.",
+    "amazonDelivery": "Amazon kann ungenutztes Budget einsetzen und an einem Tag bis zu {{percent}} % mehr ausgeben. Der Monatsgrenzwert beruht auf dem durchschnittlichen Tagesbudget und den Tagen im Kalendermonat.",
+    "microsoftDelivery": "Microsoft kann an besucherstarken Tagen mehr ausgeben. Für dieses Konto ist kein maximaler Prozentsatz der täglichen Überschreitung bestätigt. Das Monatsziel richtet sich nach den Kalendertagen und ändert sich bei einer Budgetänderung.",
+    "monthlyLimit": "Bestätigter Grenzwert im Abrechnungszeitraum: {{amount}} {{currency}}.",
+    "monthlyUnknown": "Der Anbieter hat für dieses Konto keinen Grenzwert im Abrechnungszeitraum bestätigt."
   }
 }

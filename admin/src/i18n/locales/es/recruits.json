@@ -144,7 +144,7 @@
       "adgoes_deployment_get": "Ver el registro de publicación",
       "adgoes_project_create": "Crear un cliente",
       "adgoes_project_update": "Editar el perfil del cliente",
-      "adgoes_campaign_create": "Crear un borrador de campaña con presupuesto cero",
+      "adgoes_campaign_create": "Crear un borrador de campaña",
       "adgoes_campaign_update": "Editar el plan de campaña",
       "adgoes_settings_update": "Cambiar el presupuesto y los ajustes del borrador",
       "adgoes_ad_create": "Crear un borrador de anuncio",
@@ -173,7 +173,8 @@
       "adgoes_deployment_market_check": "Comprobar la disponibilidad en el mercado",
       "adgoes_assets_list": "Ver los recursos creativos",
       "adgoes_asset_get": "Ver un recurso creativo",
-      "adgoes_asset_upload_begin": "Solicitar la subida de un archivo"
+      "adgoes_asset_upload_begin": "Solicitar la subida de un archivo",
+      "adgoes_deployment_budget_terms": "Consultar las condiciones presupuestarias del proveedor"
     },
     "terms": {
       "client": "Cliente",
@@ -186,8 +187,16 @@
       "status": "Nuevo estado",
       "creative": "Contenido del anuncio para revisión",
       "targeting": "Segmentación efectiva",
-      "asset": "Recurso seleccionado"
+      "asset": "Recurso seleccionado",
+      "reservation": "Importe reservado localmente",
+      "providerTerms": "Condiciones presupuestarias del proveedor"
     },
-    "openAssets": "Abrir los recursos del cliente"
+    "openAssets": "Abrir los recursos del cliente",
+    "openProvider": "Continuar con el proveedor",
+    "averageDaily": "El proveedor utiliza un presupuesto diario medio. La reserva local cubre el período programado. El proveedor no ha verificado un límite de gasto para toda la campaña.",
+    "amazonDelivery": "Amazon puede usar el presupuesto sobrante para gastar hasta un {{percent}} % más en un día. El límite mensual se calcula a partir del presupuesto diario medio y los días del mes natural.",
+    "microsoftDelivery": "Microsoft puede gastar más los días de mayor tráfico. La cuenta carece de un porcentaje máximo diario de exceso verificado. El objetivo mensual se calcula según los días naturales y cambia al editar el presupuesto.",
+    "monthlyLimit": "Límite verificado del período de facturación: {{amount}} {{currency}}.",
+    "monthlyUnknown": "El proveedor no ha verificado un límite de facturación para esta cuenta."
   }
 }

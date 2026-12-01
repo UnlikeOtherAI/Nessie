@@ -4,7 +4,7 @@ const clientReads = ['project_get', 'campaigns_list', 'campaign_get', 'settings_
   'ads_list', 'ad_get', 'targeting_get', 'launch_readiness', 'report_performance',
   'platform_accounts_list', 'deployment_get', 'ad_performance', 'budget_ledger', 'budget_export',
   'audit_decisions_list', 'audit_decision_get', 'alerts_list', 'replacement_targeting_get',
-  'provider_options', 'deployment_market_check', 'assets_list', 'asset_get']
+  'provider_options', 'deployment_market_check', 'deployment_budget_terms', 'assets_list', 'asset_get']
 const clientWrites = ['project_update', 'campaign_create', 'campaign_update', 'settings_update',
   'ad_create', 'creative_update', 'targeting_set', 'targeting_approve', 'ad_review',
   'platform_account_connect', 'platform_account_disconnect', 'deploy_paused_ad', 'deployment_refresh',

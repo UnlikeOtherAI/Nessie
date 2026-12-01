@@ -1,3 +1,4 @@
+import { averageDailyPlatform, needsAverageBudgetTerms, verifiedAverageBudgetTerms } from './advertising-budget.js'
 import { Prisma } from '@prisma/client'
 
 type Args = Record<string, unknown>
@@ -30,18 +31,32 @@ const amount = (value: unknown) =>
   (typeof value === 'number' && Number.isFinite(value) || typeof value === 'string' && /^\d+(?:\.\d+)?$/u.test(value))
     ? new Prisma.Decimal(value) : null
 
+/** Average-daily receipts expose only a local reservation. A provider maximum would misstate the terms. */
+export function advertisingReservation(platform: unknown, receipt: Args) {
+  if (!averageDailyPlatform(platform)) return amount(receipt.maximum_amount)
+  if (receipt.budget_mode !== 'PROVIDER_AVERAGE_DAILY' || receipt.maximum_amount !== null) return null
+  return amount(receipt.local_reservation_amount)
+}
+
 /** The receipt read used the exact signed project/campaign/ad. Pin its account, revision, schedule and reservation. */
 export function advertisingReceiptMatches(name: string, args: Args, receipt: Args | null) {
-  if (!receipt || receipt.status !== 'PAUSED' ||
+  if (!receipt || receipt.superseded_by_id || receipt.status !== 'PAUSED' ||
       ![args.projectId, args.campaignId, args.adId, args.accountId].every(id => typeof id === 'string' && id.length > 0) ||
       receipt.variant_id !== args.adId ||
       typeof args.platform !== 'string' || args.platform.toUpperCase() !== receipt.platform ||
       args.accountId !== receipt.account_id || args.expectedCurrency !== receipt.currency ||
-      args.expectedTimeZone !== receipt.time_zone || advertisingTimestamp(args.expectedUpdatedAt) !== advertisingTimestamp(receipt.updated_at) ||
-      advertisingTimestamp(args.expectedStartAt) !== advertisingTimestamp(receipt.start_at) || advertisingTimestamp(args.expectedEndAt) !== advertisingTimestamp(receipt.end_at)) return false
+      args.expectedTimeZone !== receipt.time_zone ||
+      advertisingTimestamp(args.expectedUpdatedAt) !== advertisingTimestamp(receipt.updated_at) ||
+      advertisingTimestamp(args.expectedStartAt) !== advertisingTimestamp(receipt.start_at) ||
+      advertisingTimestamp(args.expectedEndAt) !== advertisingTimestamp(receipt.end_at)) return false
   const days = Math.ceil((advertisingTimestamp(receipt.end_at) - advertisingTimestamp(receipt.start_at)) / 86_400_000)
-  const currentDaily = amount(receipt.daily_budget), currentMax = amount(receipt.maximum_amount)
-  const expectedMax = typeof args.expectedMaximumAmount === 'number' ? amount(args.expectedMaximumAmount) : null
+  const currentDaily = amount(receipt.daily_budget), currentMax = advertisingReservation(args.platform, receipt)
+  const average = needsAverageBudgetTerms(name, args)
+  const policy = average ? verifiedAverageBudgetTerms(name, args, args.expectedBudgetTerms) : null
+  if (average && (!policy || policy.providerCampaignId !== receipt.campaign_id ||
+      !currentDaily?.eq(policy.currentDailyBudget))) return false
+  const requested = average ? policy?.localReservationAmount : args.expectedMaximumAmount
+  const expectedMax = typeof requested === 'number' ? amount(requested) : null
   if (!Number.isSafeInteger(days) || days < 1 || days !== receipt.billing_days ||
       !currentDaily?.gt(0) || !currentMax?.gt(0) || !expectedMax?.gt(0)) return false
   if (name === 'adgoes_deployment_set_status') {
@@ -52,14 +67,40 @@ export function advertisingReceiptMatches(name: string, args: Args, receipt: Arg
     expectedMax.eq(new Prisma.Decimal(args.dailyBudget).mul(days).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP))
 }
 
-/** A controller may return a durable partial receipt with a successful JSON-RPC envelope. */
-export function confirmedAdvertisingDeployment(name: string, args: Args, output: string) {
-  if (!['adgoes_deploy_paused_ad', 'adgoes_deployment_set_status', 'adgoes_deployment_update_budget',
-    'adgoes_deployment_refresh'].includes(name)) return true
-  const receipt = advertisingReceipt(output)
-  if (!receipt || receipt.variant_id !== args.adId || receipt.account_id !== args.accountId ||
-      typeof args.platform !== 'string' || args.platform.toUpperCase() !== receipt.platform) return false
-  if (name === 'adgoes_deployment_set_status') return (args.status === 'ACTIVE' || args.status === 'PAUSED') && receipt.status === args.status
-  if (name === 'adgoes_deployment_refresh') return receipt.status === 'ACTIVE' || receipt.status === 'PAUSED'
-  return receipt.status === 'PAUSED'
+export const advertisingDeploymentWrite = (name: string) => [
+  'adgoes_deploy_paused_ad', 'adgoes_deployment_set_status', 'adgoes_deployment_update_budget', 'adgoes_deployment_refresh',
+].includes(name)
+
+export function completeDeploymentReceipt(name: string, args: Args, receipt: Args | null) {
+  if (!receipt || receipt.superseded_by_id ||
+      receipt.variant_id !== args.adId || receipt.account_id !== args.accountId ||
+      typeof args.platform !== 'string' || args.platform.toUpperCase() !== receipt.platform ||
+      ![receipt.campaign_id, receipt.external_ad_id].every(value => typeof value === 'string' && value.trim()) ||
+      !Number.isFinite(advertisingTimestamp(receipt.updated_at))) return false
+  if (!['ACTIVE', 'PAUSED'].includes(String(receipt.status))) return false
+  if (name === 'adgoes_deployment_refresh') return true
+  if (name === 'adgoes_deployment_set_status' && receipt.status !== args.status) return false
+  if (name === 'adgoes_deployment_set_status' && args.status === 'PAUSED') return true
+  const deploy = name === 'adgoes_deploy_paused_ad'
+  if ((deploy || name === 'adgoes_deployment_update_budget') && receipt.status !== 'PAUSED') return false
+  if (receipt.currency !== args.expectedCurrency || receipt.time_zone !== args.expectedTimeZone ||
+      advertisingTimestamp(receipt.start_at) !== advertisingTimestamp(deploy ? args.startAt : args.expectedStartAt) ||
+      advertisingTimestamp(receipt.end_at) !== advertisingTimestamp(deploy ? args.endAt : args.expectedEndAt)) {
+    return false
+  }
+  const days = Math.ceil((advertisingTimestamp(receipt.end_at) - advertisingTimestamp(receipt.start_at)) / 86_400_000)
+  const daily = amount(name === 'adgoes_deployment_set_status' ? args.expectedDailyBudget : args.dailyBudget)
+  const stored = amount(receipt.daily_budget), cap = advertisingReservation(args.platform, receipt)
+  if (days !== receipt.billing_days || !Number.isSafeInteger(days) || days < 1 || !daily?.gt(0) ||
+      !stored?.eq(daily) || !cap?.gt(0)) return false
+  const calculated = daily.mul(days).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP)
+  if (deploy) return cap.eq(calculated) && typeof receipt.ad_set_id === 'string' && Boolean(receipt.ad_set_id) &&
+    (args.platform !== 'meta' || Boolean(receipt.creative_id)) && (args.platform !== 'amazon' || Boolean(receipt.target_id)) &&
+    advertisingTimestamp(receipt.ad_revision) === advertisingTimestamp(args.expectedAdUpdatedAt) &&
+    advertisingTimestamp(receipt.targeting_revision) === advertisingTimestamp(args.expectedTargetingUpdatedAt)
+  const policy = needsAverageBudgetTerms(name, args)
+    ? verifiedAverageBudgetTerms(name, args, args.expectedBudgetTerms) : null
+  const maximum = policy ? policy.localReservationAmount : args.expectedMaximumAmount
+  return typeof maximum === 'number' && cap.eq(maximum) && (!policy || policy.providerCampaignId === receipt.campaign_id) &&
+    (name !== 'adgoes_deployment_update_budget' || cap.eq(calculated))
 }

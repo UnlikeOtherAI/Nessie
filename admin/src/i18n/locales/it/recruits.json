@@ -144,7 +144,7 @@
       "adgoes_deployment_get": "Visualizza la ricevuta di pubblicazione",
       "adgoes_project_create": "Crea un cliente",
       "adgoes_project_update": "Modifica il profilo del cliente",
-      "adgoes_campaign_create": "Crea una bozza di campagna con budget zero",
+      "adgoes_campaign_create": "Crea una campagna in bozza",
       "adgoes_campaign_update": "Modifica il brief della campagna",
       "adgoes_settings_update": "Modifica il budget e le impostazioni della bozza",
       "adgoes_ad_create": "Crea una bozza di annuncio",
@@ -173,7 +173,8 @@
       "adgoes_deployment_market_check": "Verifica l’idoneità per il mercato",
       "adgoes_assets_list": "Elenca le risorse creative",
       "adgoes_asset_get": "Visualizza una risorsa creativa",
-      "adgoes_asset_upload_begin": "Richiedi il caricamento di un file"
+      "adgoes_asset_upload_begin": "Richiedi il caricamento di un file",
+      "adgoes_deployment_budget_terms": "Leggi le condizioni di budget del fornitore"
     },
     "terms": {
       "client": "Cliente",
@@ -186,8 +187,16 @@
       "status": "Nuovo stato",
       "creative": "Contenuto pubblicitario da verificare",
       "targeting": "Targeting effettivo",
-      "asset": "Risorsa selezionata"
+      "asset": "Risorsa selezionata",
+      "reservation": "Importo riservato localmente",
+      "providerTerms": "Condizioni di budget del fornitore"
     },
-    "openAssets": "Apri le risorse del cliente"
+    "openAssets": "Apri le risorse del cliente",
+    "openProvider": "Continua sul sito del fornitore",
+    "averageDaily": "Il fornitore applica un budget giornaliero medio. La riserva locale copre il periodo programmato. Il fornitore non ha verificato un tetto di spesa per l’intera campagna.",
+    "amazonDelivery": "Amazon può usare il budget non speso per spendere fino al {{percent}}% in più in un giorno. Il limite mensile si basa sul budget giornaliero medio e sui giorni del mese di calendario.",
+    "microsoftDelivery": "Microsoft può spendere di più nei giorni di traffico intenso. Per questo account non è verificata una percentuale massima di superamento giornaliero. L’obiettivo mensile dipende dai giorni di calendario e cambia quando si modifica il budget.",
+    "monthlyLimit": "Limite verificato del periodo di fatturazione: {{amount}} {{currency}}.",
+    "monthlyUnknown": "Il fornitore non ha verificato un limite per periodo di fatturazione per questo account."
   }
 }
