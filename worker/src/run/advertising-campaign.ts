@@ -30,12 +30,15 @@ function marketsMatch(input: unknown, result: unknown) {
   if (!wanted || !Array.isArray(result)) return false
   const labels = new Map<string, string>()
   for (const code of result) {
-    if (typeof code !== 'string' || !/^[A-Z]{2}$/u.test(code)) return false
+    if (typeof code !== 'string' || !/^[A-Z]{2}$/u.test(code) || new Intl.Locale('und-' + code).region !== code) return false
     const display = regionNames.of(code)
     if (!display) return false
-    for (const label of [code, display, ...(marketLabels[code] ?? [])]) labels.set(normalizeLabel(label), code)
+    for (const label of [display, ...(marketLabels[code] ?? [])]) labels.set(normalizeLabel(label), code)
   }
-  const codes = wanted.map(item => labels.get(normalizeLabel(item)))
+  const codes = wanted.map(item => {
+    const code = item.trim().toUpperCase()
+    return result.includes(code) ? code : labels.get(normalizeLabel(item))
+  })
   return codes.every(Boolean) && isDeepStrictEqual([...new Set(codes)], result)
 }
 function weightsMatch(args: Fields, saved: Fields) {
