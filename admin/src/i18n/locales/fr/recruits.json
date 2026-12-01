@@ -180,6 +180,8 @@
       "adgoes_asset_upload_begin": "Demander le dépôt d’un fichier",
       "adgoes_deployment_budget_terms": "Lire les conditions budgétaires du fournisseur"
     },
+    "amazonPolicySource": "Règles de budget quotidien d’Amazon Ads",
+    "microsoftPolicySource": "Règles de budget de Microsoft Advertising",
     "terms": {
       "alert": "Alerte",
       "campaign": "Campagne",

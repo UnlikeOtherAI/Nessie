@@ -25,6 +25,18 @@ export const ADVERTISING_OPERATIONS: readonly AdvertisingOperation[] = [
 
 export const advertisingOperation = (name: string) => ADVERTISING_OPERATIONS.find(op => op.name === name)
 
+export const advertisingBudgetSource = {
+  amazon: 'https://advertising.amazon.com/resources/whats-new/sponsored-ads-daily-budgeting-policy-and-options',
+  microsoft: 'https://learn.microsoft.com/en-us/advertising/guides/budget-bid-strategies?view=bingads-13',
+} as const
+
+export function advertisingPolicySource(platform: unknown, policyId: unknown, sourceUrl: unknown) {
+  if (platform !== 'amazon' && platform !== 'microsoft') return null
+  const expected = platform === 'amazon' ? 'AMAZON_SP_DAILY_V1' : 'MICROSOFT_SEARCH_DAILY_STANDARD_V1'
+  const official = advertisingBudgetSource[platform]
+  return policyId === expected && sourceUrl === official ? official : null
+}
+
 export const advertisingOperationAllowed = (name: string, policy: unknown): boolean =>
   Boolean(advertisingOperation(name)) && (policy == null ||
     (typeof policy === 'object' && !Array.isArray(policy) && (Reflect.get(policy, name) ?? true) === true))

@@ -8,7 +8,7 @@ import { containsPrivateAssetTransfer, isAdvertisingAssetTool, publicAdvertising
 import { verifiedDeploymentObservation } from './advertising-observation.js'
 import { advertisingDeploymentReservation, reviewedAdvertisingAccount } from './advertising-schedule.js'
 import { confirmedAdvertisingEdit, selectedTeamAlert } from './advertising-outcome.js'
-import { verifiedAverageBudgetTerms } from './advertising-budget.js'
+import { advertisingBudgetReviewAgain, budgetTermsConflict, needsAverageBudgetTerms, verifiedAverageBudgetTerms } from './advertising-budget.js'
 import { advertisingCreativeReview, advertisingDeliveryDates,
   advertisingTargetingReview, needsAdvertisingCreative } from './advertising-review.js'
 import { advertisingReceipt, advertisingResult, advertisingReceiptMatches, advertisingDeploymentWrite, completeDeploymentReceipt } from './advertising-receipt.js'
@@ -62,14 +62,14 @@ export async function advertisingToolset(deps: ExecutionDependencies, context: R
     return { identity: resolved.person.identity, policy: agent.toolPolicy }
   }
   const connect = async (manager: McpClientManager, toolCallId: string,
-    call?: { tool: string; args: Record<string, unknown>; approved: boolean }) => {
+    call?: { tool: string; args: Record<string, unknown>; approved: boolean }, onConflict?: () => void) => {
     const access = await admit(call?.tool)
     if (!access || !settings) throw new Error('Advertising access is unavailable.')
     const id = await manager.open({ transport: 'http', url: ADGOES_MCP, fetchImpl: advertisingFetch({
       assertCallAllowed: async name => {
         if (!await admit(name)) throw new Error('Advertising access changed before submission.')
       },
-      identity: access.identity, send: network.send,
+      identity: access.identity, send: network.send, onConflict,
       settings: { ...settings, assuranceResolver: deps.uoaAssuranceResolver },
       provenance: { agentId: context.agent.id, runId: context.run.id, toolCallId,
         requestId: payload.actorContext.actionContext.requestId }, call,
@@ -107,6 +107,7 @@ export async function advertisingToolset(deps: ExecutionDependencies, context: R
       return failure('This conversation contains private material from another person.')
     }
     const manager = new McpClientManager()
+    let termsConflict = false
     try {
       signal?.throwIfAborted()
       const frozen = normalizeAdvertisingArguments(args, name)
@@ -118,9 +119,14 @@ export async function advertisingToolset(deps: ExecutionDependencies, context: R
         }
       }
       const { id } = await connect(manager, toolCallId,
-        { tool: name, args: frozen, approved: write && approved === true })
+        { tool: name, args: frozen, approved: write && approved === true },
+        () => { termsConflict = needsAverageBudgetTerms(name, frozen) })
       const startedAt = Date.now()
       const result = await manager.callTool(id, name, frozen, { abort: signal, timeoutMs: 20000 })
+      if (termsConflict || result.isError && needsAverageBudgetTerms(name, frozen) &&
+          budgetTermsConflict(result.content)) {
+        return failure(advertisingBudgetReviewAgain)
+      }
       context.consumedSources?.add({ scopeType: 'user', scopeId: userId! })
       let output = JSON.stringify(result.structuredContent ?? result.content)
       if (name === 'adgoes_platform_account_connect') {
@@ -180,6 +186,7 @@ export async function advertisingToolset(deps: ExecutionDependencies, context: R
       }
       return { success: !result.isError, output, inputSummary: name }
     } catch (error) {
+      if (termsConflict) return failure(advertisingBudgetReviewAgain)
       if (error instanceof McpAuthError) return failure('AdGoes.live refused access. Check your current team.')
       return failure(write ? 'AdGoes.live did not confirm the change. Read back its state before retrying.'
         : 'Advertising access or the requested operation is unavailable.')

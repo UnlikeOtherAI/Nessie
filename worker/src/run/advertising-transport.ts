@@ -17,6 +17,7 @@ export function advertisingFetch(input: {
   provenance: { requestId: string; agentId: string; runId: string; toolCallId: string }
   assertCallAllowed: (name: string) => Promise<void>
   call?: AdCall
+  onConflict?: () => void
   send?: typeof safeFetch
 }): NonNullable<McpHttpSpec['fetchImpl']> {
   const { identity, settings, call, provenance, send = safeFetch } = input
@@ -63,6 +64,8 @@ export function advertisingFetch(input: {
         ...(call.approved ? { approved: true } : {}) } : {}),
     }))
     if (invoke && call) await input.assertCallAllowed(call.tool)
-    return send(url, { ...init, headers }, { maxRedirects: 0 })
+    const response = await send(url, { ...init, headers }, { maxRedirects: 0 })
+    if (invoke && response.status === 409) input.onConflict?.()
+    return response
   }
 }

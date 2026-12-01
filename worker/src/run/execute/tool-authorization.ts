@@ -1,4 +1,5 @@
 import { bindAdvertisingReservation, needsAdvertisingReview } from '../advertising-review.js'
+import { advertisingBudgetReviewAgain, needsAverageBudgetTerms } from '../advertising-budget.js'
 import { requiresAdvertisingReceipt } from '../advertising-receipt.js'
 import { normalizeAdvertisingArguments } from '../advertising-arguments.js'
 import { auditDenial } from './tool-authorization-audit.js'
@@ -298,12 +299,10 @@ export const authorizeToolExecution = async (
   if (fileTool?.advertisingApproverId && toolName === 'adgoes_deploy_paused_ad') {
     deploymentReview = await fileTool.readAdvertisingReview?.(args, toolCallId)
     const bound = bindAdvertisingReservation(args, deploymentReview, Boolean(toolActorContext.approval))
-    if (!bound) {
-      return { decision: 'deny', result: toolDeniedResult(toolName, args, {
-        message: 'Confirm the reservation for the selected account, daily budget and delivery dates.',
-        reason: 'tool_arguments_invalid',
-      }) }
-    }
+    if (!bound) return { decision: 'deny', result: toolDeniedResult(toolName, args, {
+      message: 'Confirm the reservation for the selected account, daily budget and delivery dates.',
+      reason: 'tool_arguments_invalid',
+    }) }
     args = bound
   }
   const resumedGmail = toolName === 'gmail_draft_send'
@@ -350,7 +349,7 @@ export const authorizeToolExecution = async (
     && (verifiedApprovalId ? auth.consumeApprovalProof !== false : auth.maySuspendForApproval)) {
     if (requiresAdvertisingReceipt(toolName, args) && !await fileTool.verifyAdvertisingReceipt?.(args, toolCallId)) {
       return { decision: 'deny', result: toolDeniedResult(toolName, args, {
-        message: 'Read the current deployment receipt and review its account, revision, schedule and spending limits.',
+        message: needsAverageBudgetTerms(toolName, args) ? advertisingBudgetReviewAgain : 'Read the current deployment receipt and review its account, revision, schedule and spending limits.',
         reason: 'tool_arguments_invalid',
       }) }
     }
@@ -365,7 +364,7 @@ export const authorizeToolExecution = async (
       if (!review || !fingerprint || verifiedApprovalId && (!stored || typeof stored !== 'object' ||
           Array.isArray(stored) || stored.advertisingReviewDigest !== fingerprint)) {
         return { decision: 'deny', result: toolDeniedResult(toolName, args, {
-          message: 'The client, creative, targeting or asset details could not be verified for this approval. Read their current state and try again.',
+          message: needsAverageBudgetTerms(toolName, args) ? advertisingBudgetReviewAgain : 'The client, creative, targeting or asset details could not be verified for this approval. Read their current state and try again.',
           reason: 'tool_arguments_invalid',
         }) }
       }

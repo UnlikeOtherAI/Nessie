@@ -73,6 +73,16 @@ test('controller discovery, reads and writes bind the actual RPC, client, args a
   assert.equal(change.projectId, args.projectId)
   assert.equal(change.args_sha256, deepCrmArgumentsSha256(args))
   assert.notEqual(change.jti, list.jti)
+  let conflict = false
+  const changed = advertisingFetch({ settings, identity, provenance, call: { tool, args, approved: true },
+    assertCallAllowed: async () => undefined, onConflict: () => { conflict = true },
+    send: async (url, options, policy) => String(url) === ADGOES_MCP ? new Response(null, { status: 409 }) :
+      send(url, options, policy) })
+  const rejected = await changed(ADGOES_MCP, { method: 'POST', body: JSON.stringify({
+    jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: tool, arguments: args },
+  }) })
+  assert.equal(rejected.status, 409)
+  assert.equal(conflict, true)
 })
 
 test('only known, advertised reads can run without exact approval', () => {

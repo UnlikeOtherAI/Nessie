@@ -180,6 +180,8 @@
       "adgoes_asset_upload_begin": "Richiedi il caricamento di un file",
       "adgoes_deployment_budget_terms": "Leggi le condizioni di budget del fornitore"
     },
+    "amazonPolicySource": "Regole sul budget giornaliero di Amazon Ads",
+    "microsoftPolicySource": "Regole sul budget di Microsoft Advertising",
     "terms": {
       "alert": "Avviso",
       "campaign": "Campagna",
