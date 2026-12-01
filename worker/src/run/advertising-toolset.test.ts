@@ -32,7 +32,8 @@ test('a durable specialist discovers only enabled operations and rechecks the se
     user: { findUnique: async () => ({ uoaSub: user }) } }, uoaAssuranceResolver: async () => 'scoped-test-reference' } as unknown as ExecutionDependencies
   const expected = ['adgoes_platform_accounts_list', 'adgoes_deployment_get', 'adgoes_provider_capabilities', 'adgoes_ad_get', 'adgoes_deployment_set_status', 'adgoes_deploy_paused_ad', 'adgoes_budget_ledger',
     'adgoes_asset_upload_begin', 'adgoes_asset_get', 'adgoes_assets_list', 'adgoes_creative_update',
-    'adgoes_platform_account_connect']
+    'adgoes_platform_account_connect', 'adgoes_team_alerts_list', 'adgoes_team_alert_acknowledge',
+    'adgoes_team_audit_decisions_list', 'adgoes_team_audit_decision_get']
   const methods: string[] = []
   const projectId = randomUUID(), campaignId = randomUUID(), adId = randomUUID()
   const receipt = { status: 'PAUSED', variant_id: adId, daily_budget: '5.50', maximum_amount: '11', billing_days: 2,
@@ -53,6 +54,9 @@ test('a durable specialist discovers only enabled operations and rechecks the se
     size: 1024, width: 50, height: 40, createdAt: receipt.updated_at }
   let uploadResponse: Record<string, unknown> = { kind: 'human_upload', url: 'https://app.adgoes.live/assets?projectId=' + projectId }
   const authorize = 'https://provider.example/authorize?state=test'
+  const teamAlert = { id: randomUUID(), project_id: projectId, campaign_id: campaignId, title: 'Review delivery',
+    is_resolved: false }
+  const decision = { id: randomUUID(), campaign_id: campaignId }
   const send: typeof safeFetch = async (url, init) => {
     if (String(url) !== ADGOES_MCP) {
       const token = 'test.' + Buffer.from(JSON.stringify({ jti: 'proof', tv: 2 })).toString('base64url') + '.sig'
@@ -65,12 +69,26 @@ test('a durable specialist discovers only enabled operations and rechecks the se
       return new Response(null, { status: 202 })
     }
     if (method === 'tools/call') submitted = params
+    if (method === 'tools/call' && params.name.startsWith('adgoes_team_')) {
+      const signed = new Headers(init?.headers).get('X-Nessie-Context')!.split('.')[1]!
+      const bound = JSON.parse(Buffer.from(signed, 'base64url').toString())
+      assert.equal(bound.sub, proof.subject)
+      assert.equal(bound.orgId, proof.organizationId)
+      assert.equal(bound.teamId, proof.teamId)
+      assert.equal(bound.projectId, undefined)
+      assert.equal(bound.tool, params.name)
+      assert.equal(bound.approved, params.name === 'adgoes_team_alert_acknowledge' ? true : undefined)
+      if (bound.approved) teamAlert.is_resolved = true
+    }
     const tools = [...expected, 'adgoes_project_get', 'adgoes_unknown'].map(name => ({ name,
       inputSchema: { type: 'object' }, annotations: { readOnlyHint: !['adgoes_deploy_paused_ad', 'adgoes_deployment_set_status'].includes(name) } }))
     const values: Record<string, unknown> = {
       adgoes_ad_get: creative, adgoes_project_get: { id: projectId }, adgoes_platform_accounts_list: [account],
       adgoes_asset_get: asset, adgoes_assets_list: [asset], adgoes_asset_upload_begin: uploadResponse,
       adgoes_platform_account_connect: { authorizationUrl: authorize },
+      adgoes_team_alerts_list: { alerts: [teamAlert] },
+      adgoes_team_alert_acknowledge: { id: teamAlert.id, is_resolved: true, resolved_at: new Date().toISOString() },
+      adgoes_team_audit_decisions_list: { decisions: [decision] }, adgoes_team_audit_decision_get: decision,
     }
     const result = method === 'initialize' ? { protocolVersion: '2025-06-18', serverInfo: { name: 'adgoes', version: '1' }, capabilities: { tools: {} } }
       : method === 'tools/list' ? { tools } : { content: [{ type: 'text', text: JSON.stringify(values[params?.name] ?? receipt) }] }
@@ -84,6 +102,25 @@ test('a durable specialist discovers only enabled operations and rechecks the se
       Response.json({ org: { org_id: proof.organizationId, org_role: 'member', teams: [proof.teamId] } })) as never } }
   const set = await advertisingToolset(deps, context, payload, network)
   assert.deepEqual(set.entries.map(row => row.exposedName).sort(), [...expected].sort())
+  const ack = 'adgoes_team_alert_acknowledge'
+  const ackArgs = { alertId: teamAlert.id }
+  const entry = set.entries.find(row => row.exposedName === ack)!
+  assert.equal(entry.advertisingApproverId, user)
+  assert.equal((await set.dispatch(ack, ackArgs, 'unapproved')).success, false)
+  const audit = 'adgoes_team_audit_decision_get'
+  for (const scoped of [ack, audit, 'adgoes_team_alerts_list', 'adgoes_team_audit_decisions_list']) {
+    assert.equal((await set.dispatch(scoped, { projectId }, 'escape', undefined, true)).success, false)
+  }
+  assert.match((await set.dispatch('adgoes_team_audit_decisions_list', {}, 'team-audit')).output, new RegExp(decision.id))
+  assert.equal((await set.dispatch(audit, { decisionId: decision.id }, 'team-decision')).success, true)
+  assert.deepEqual(submitted, { name: audit, arguments: { decisionId: decision.id } })
+  policy[audit] = false
+  assert.equal((await set.dispatch(audit, { decisionId: decision.id }, 'revoked-team-decision')).success, false)
+  delete policy[audit]
+  assert.deepEqual(await entry.readAdvertisingReview!(ackArgs, 'alert-review'), {
+    advertisingAlert: teamAlert.title, advertisingClient: projectId, advertisingCampaign: campaignId })
+  assert.equal((await set.dispatch(ack, ackArgs, 'approved-alert', undefined, true)).success, true)
+  assert.deepEqual(submitted, { name: 'adgoes_team_alerts_list', arguments: { alertId: teamAlert.id, is_resolved: 'true' } })
   const activationEntry = set.entries.find(row => row.exposedName === 'adgoes_deployment_set_status')!
   assert.equal(activationEntry.advertisingApproverId, user)
   const verify = activationEntry.verifyAdvertisingReceipt!

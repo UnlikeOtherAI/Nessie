@@ -33,7 +33,11 @@ const amount = (value: unknown) =>
 
 /** Average-daily receipts expose only a local reservation. A provider maximum would misstate the terms. */
 export function advertisingReservation(platform: unknown, receipt: Args) {
-  if (!averageDailyPlatform(platform)) return amount(receipt.maximum_amount)
+  if (!averageDailyPlatform(platform)) {
+    const maximum = amount(receipt.maximum_amount)
+    if (!maximum || receipt.local_reservation_amount === undefined) return maximum
+    return amount(receipt.local_reservation_amount)?.eq(maximum) ? maximum : null
+  }
   if (receipt.budget_mode !== 'PROVIDER_AVERAGE_DAILY' || receipt.maximum_amount !== null) return null
   return amount(receipt.local_reservation_amount)
 }
@@ -49,7 +53,7 @@ export function advertisingReceiptMatches(name: string, args: Args, receipt: Arg
       advertisingTimestamp(args.expectedUpdatedAt) !== advertisingTimestamp(receipt.updated_at) ||
       advertisingTimestamp(args.expectedStartAt) !== advertisingTimestamp(receipt.start_at) ||
       advertisingTimestamp(args.expectedEndAt) !== advertisingTimestamp(receipt.end_at)) return false
-  const days = Math.ceil((advertisingTimestamp(receipt.end_at) - advertisingTimestamp(receipt.start_at)) / 86_400_000)
+  const days = receipt.billing_days
   const currentDaily = amount(receipt.daily_budget), currentMax = advertisingReservation(args.platform, receipt)
   const average = needsAverageBudgetTerms(name, args)
   const policy = average ? verifiedAverageBudgetTerms(name, args, args.expectedBudgetTerms) : null
@@ -57,8 +61,10 @@ export function advertisingReceiptMatches(name: string, args: Args, receipt: Arg
       !currentDaily?.eq(policy.currentDailyBudget))) return false
   const requested = average ? policy?.localReservationAmount : args.expectedMaximumAmount
   const expectedMax = typeof requested === 'number' ? amount(requested) : null
-  if (!Number.isSafeInteger(days) || days < 1 || days !== receipt.billing_days ||
-      !currentDaily?.gt(0) || !currentMax?.gt(0) || !expectedMax?.gt(0)) return false
+  if (typeof days !== 'number' || !Number.isSafeInteger(days) || days < 1 ||
+      advertisingTimestamp(receipt.end_at) <= advertisingTimestamp(receipt.start_at) ||
+      !currentDaily?.gt(0) || !currentMax?.gt(0) || !expectedMax?.gt(0) ||
+      !currentMax.eq(currentDaily.mul(days).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP))) return false
   if (name === 'adgoes_deployment_set_status') {
     return args.status === 'ACTIVE' && typeof args.expectedDailyBudget === 'number' &&
       currentDaily.eq(args.expectedDailyBudget) && expectedMax.eq(currentMax)
@@ -90,10 +96,11 @@ export function completeDeploymentReceipt(name: string, args: Args, receipt: Arg
       advertisingTimestamp(receipt.end_at) !== advertisingTimestamp(deploy ? args.endAt : args.expectedEndAt)) {
     return false
   }
-  const days = Math.ceil((advertisingTimestamp(receipt.end_at) - advertisingTimestamp(receipt.start_at)) / 86_400_000)
+  const days = receipt.billing_days
   const daily = amount(name === 'adgoes_deployment_set_status' ? args.expectedDailyBudget : args.dailyBudget)
   const stored = amount(receipt.daily_budget), cap = advertisingReservation(args.platform, receipt)
-  if (days !== receipt.billing_days || !Number.isSafeInteger(days) || days < 1 || !daily?.gt(0) ||
+  if (typeof days !== 'number' || !Number.isSafeInteger(days) || days < 1 ||
+      advertisingTimestamp(receipt.end_at) <= advertisingTimestamp(receipt.start_at) || !daily?.gt(0) ||
       !stored?.eq(daily) || !cap?.gt(0)) return false
   const calculated = daily.mul(days).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP)
   if (deploy) return cap.eq(calculated) &&

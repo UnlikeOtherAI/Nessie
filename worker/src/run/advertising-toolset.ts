@@ -6,7 +6,8 @@ import { advertisingOperation, advertisingOperationAllowed, matchesActorAuthorit
 import { normalizeAdvertisingArguments } from './advertising-arguments.js'
 import { containsPrivateAssetTransfer, isAdvertisingAssetTool, publicAdvertisingAssetResult, publicAdvertisingCreative } from './advertising-assets.js'
 import { verifiedDeploymentObservation } from './advertising-observation.js'
-import { confirmedAdvertisingEdit } from './advertising-outcome.js'
+import { reviewedAdvertisingAccount } from './advertising-schedule.js'
+import { confirmedAdvertisingEdit, selectedTeamAlert } from './advertising-outcome.js'
 import { verifiedAverageBudgetTerms } from './advertising-budget.js'
 import { advertisingCreativeReview, advertisingDeliveryDates,
   advertisingTargetingReview, needsAdvertisingCreative } from './advertising-review.js'
@@ -96,7 +97,10 @@ export async function advertisingToolset(deps: ExecutionDependencies, context: R
     if (!tool || !toolCallId) return failure(unavailable)
     const write = advertisingWrite(tool)
     if (write && !approved) return failure('This change needs the original person to approve its exact arguments.')
-    if (advertisingOperation(name)?.scope === 'project' && (typeof args.projectId !== 'string' || !args.projectId)) {
+    const scope = advertisingOperation(name)?.scope
+    if (scope === 'workspace' && ['projectId', 'project_id', 'teamId', 'team_id', 'organizationId', 'organization_id']
+      .some(key => Object.hasOwn(args, key))) return failure('This operation uses the original requester’s selected team.')
+    if (scope === 'project' && (typeof args.projectId !== 'string' || !args.projectId)) {
       return failure('Select the AdGoes.live client by its project ID.')
     }
     if (blocksPrivateMcpDestination({ agentKind: 'shared', consumedSources: context.consumedSources, ownerUserId: userId })) {
@@ -177,9 +181,7 @@ export async function advertisingToolset(deps: ExecutionDependencies, context: R
   const reviewedAccount = async (args: Record<string, unknown>, toolCallId: string) => {
     const accounts = await dispatch('adgoes_platform_accounts_list', { projectId: args.projectId }, toolCallId + '/account')
     const rows = accounts.success && advertisingResult(accounts.output)
-    return Array.isArray(rows) ? rows.find(account => account && typeof account.platform === 'string' &&
-      account.platform.toLowerCase() === args.platform && account.accountId === args.accountId &&
-      account.currency === args.expectedCurrency && account.timeZone === args.expectedTimeZone) : null
+    return reviewedAdvertisingAccount(rows, args)
   }
   const entry = (tool: McpToolDescriptor): McpToolEntry => ({
     exposedName: tool.name, originalToolName: tool.name, registryEntryId: tool.name, instanceId: 'adgoes',
@@ -188,9 +190,18 @@ export async function advertisingToolset(deps: ExecutionDependencies, context: R
     title: tool.title ?? tool.name, description: tool.description ?? tool.name, inputSchema: tool.inputSchema,
     ...(needsAdvertisingCreative(tool.name) || ['adgoes_ad_create', 'adgoes_creative_update', 'adgoes_asset_upload_begin',
       'adgoes_targeting_approve', 'adgoes_replacement_targeting_approve', 'adgoes_platform_account_connect',
+      'adgoes_team_alert_acknowledge',
       'adgoes_deployment_set_status', 'adgoes_deployment_update_budget'].includes(tool.name) ? {
       readAdvertisingReview: async (args: Record<string, unknown>, toolCallId: string) => {
         const { projectId, campaignId, adId } = args
+        if (tool.name === 'adgoes_team_alert_acknowledge') {
+          const result = await dispatch('adgoes_team_alerts_list', { alertId: args.alertId, is_resolved: 'false' },
+            toolCallId + '/alert')
+          const alert = result.success && selectedTeamAlert(advertisingResult(result.output), args.alertId, false)
+          if (!alert || typeof alert.title !== 'string' || !alert.title.trim()) return null
+          return { advertisingAlert: alert.title, advertisingClient: alert.project_id ?? null,
+            advertisingCampaign: alert.campaign_id ?? null }
+        }
         if (tool.name === 'adgoes_deployment_set_status' || tool.name === 'adgoes_deployment_update_budget') {
           const account = await reviewedAccount(args, toolCallId)
           if (!account) return null
@@ -225,8 +236,8 @@ export async function advertisingToolset(deps: ExecutionDependencies, context: R
         const account = deploy ? await reviewedAccount(args, toolCallId) : null
         if (deploy && !account) return null
         const detail = await dispatch('adgoes_ad_get', { projectId, campaignId, adId }, toolCallId + '/creative')
-        const review = detail.success && advertisingCreativeReview(tool.name, args, advertisingReceipt(detail.output))
-        return review ? { ...review, ...advertisingDeliveryDates(args, account?.scheduleTimeZone) } : null
+        return detail.success ? advertisingCreativeReview(tool.name, args, advertisingReceipt(detail.output),
+          account?.scheduleTimeZone ?? account?.timeZone) : null
       },
     } : {}),
     ...(['adgoes_deployment_set_status', 'adgoes_deployment_update_budget'].includes(tool.name) ? {

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { normalizeAdvertisingArguments } from './advertising-arguments.js'
 import { advertisingBudgetSource, verifiedAverageBudgetTerms } from './advertising-budget.js'
 import { confirmedAdvertisingEdit } from './advertising-outcome.js'
 import { verifiedAdvertisingReport, verifiedDeploymentObservation } from './advertising-observation.js'
@@ -14,6 +15,26 @@ const args = { projectId: 'client', campaignId: 'campaign', adId: 'ad', accountI
   expectedCurrency: 'EUR', expectedTimeZone: 'Europe/Prague', expectedStartAt: receipt.start_at, expectedEndAt: receipt.end_at,
   expectedUpdatedAt: receipt.updated_at, expectedMaximumAmount: 30.75, status: 'ACTIVE', expectedDailyBudget: 10.25 }
 
+test('a team acknowledgment requires one resolved alert matching the exact approved ID', async () => {
+  const alertId = 'f0c79b34-9555-438a-af64-e8504b36d1a3'
+  const acknowledged = { id: alertId, is_resolved: true, resolved_at: receipt.updated_at }
+  const name = 'adgoes_team_alert_acknowledge'
+  assert.deepEqual(normalizeAdvertisingArguments({ alertId }, name), { alertId })
+  assert.throws(() => normalizeAdvertisingArguments({ alertId, projectId: 'some-project' }, name))
+  assert.throws(() => normalizeAdvertisingArguments({ alertId: 'all' }, name))
+  const verify = (result: unknown, saved = acknowledged) =>
+    confirmedAdvertisingEdit(name, { alertId }, saved, async (tool, input) => {
+      assert.equal(tool, 'adgoes_team_alerts_list')
+      assert.deepEqual(input, { alertId, is_resolved: 'true' })
+      return result
+    })
+  assert.equal(await verify({ alerts: [acknowledged] }), true)
+  for (const alerts of [[], [acknowledged, acknowledged], [{ ...acknowledged, id: 'other' }],
+    [{ ...acknowledged, is_resolved: false }]]) assert.equal(await verify({ alerts }), false)
+  assert.equal(await verify({ alerts: [acknowledged] }, { ...acknowledged, id: 'other' }), false)
+  assert.equal(await verify({ alerts: [acknowledged] }, { ...acknowledged, resolved_at: '' }), false)
+})
+
 test('native delivery dates use the verified schedule zone and exclude the final midnight across DST', () => {
   const input = { platform: 'microsoft', expectedTimeZone: 'EasternTimeUSCanada',
     expectedStartAt: '2026-03-07T05:00:00Z', expectedEndAt: '2026-03-10T04:00:00Z' }
@@ -23,7 +44,7 @@ test('native delivery dates use the verified schedule zone and exclude the final
   assert.deepEqual(advertisingDeliveryDates(input, null), {})
 })
 
-test('activation seals the stored maximum and daily rate; a changed rate seals the proposed maximum across UTC billing days', () => {
+test('activation seals the stored maximum and daily rate; edits use the receipt’s billing days', () => {
   const activate = 'adgoes_deployment_set_status', update = 'adgoes_deployment_update_budget'
   assert.equal(advertisingReceiptMatches(activate, args, receipt), true)
   const proposed = { ...args, dailyBudget: 13.25, expectedMaximumAmount: 39.75 }
@@ -59,7 +80,9 @@ test('a LinkedIn ad can be verified directly under its paused provider campaign'
     external_ad_id: 'provider-ad', ad_revision: receipt.updated_at, targeting_revision: receipt.updated_at,
     operationEvidence: observed }
   const tool = 'adgoes_deploy_paused_ad'
-  assert.equal((await verifiedDeploymentObservation(tool, change, row, started, async () => row))?.complete, true)
+  const accounts = [{ platform: 'LINKEDIN', accountId: args.accountId, timeZone: receipt.time_zone, currency: receipt.currency }]
+  assert.equal((await verifiedDeploymentObservation(tool, change, row, started,
+    async name => name === 'adgoes_platform_accounts_list' ? accounts : row))?.complete, true)
   assert.equal(completeDeploymentReceipt(tool, { ...change, platform: 'microsoft' }, { ...row, platform: 'MICROSOFT' }),
     false)
 })
@@ -71,7 +94,7 @@ test('paused deployment binds the saved ad revision, effective market targeting,
   const ad = { id: 'ad', status: 'APPROVED', platform: 'META', country_code: 'CZ', language: 'cs', updatedAt: receipt.updated_at,
     headlines: ['Spring'], image_url: 'https://assets.example/one.jpg', effectiveTargeting: { country: 'CZ' },
     targetingStatus: 'APPROVED', targetingUpdatedAt: receipt.updated_at }
-  const review = advertisingCreativeReview(name, deploy, ad)
+  const review = advertisingCreativeReview(name, deploy, ad, receipt.time_zone)
   assert.ok(review)
   assert.equal(review.advertisingMaximum, 7.5)
   assert.equal(review.advertisingStatus, 'PAUSED')
@@ -79,13 +102,25 @@ test('paused deployment binds the saved ad revision, effective market targeting,
   assert.deepEqual(review.advertisingTargeting, { revision: receipt.updated_at, criteria: ad.effectiveTargeting })
   for (const change of [{ id: 'other' }, { targetingStatus: 'DRAFT' }, { status: 'REJECTED' },
     { platform: 'AMAZON' }, { updatedAt: receipt.start_at }, { targetingUpdatedAt: receipt.start_at }]) {
-    assert.equal(advertisingCreativeReview(name, deploy, { ...ad, ...change }), null)
+    assert.equal(advertisingCreativeReview(name, deploy, { ...ad, ...change }, receipt.time_zone), null)
   }
   const amazon = { ...ad, platform: 'AMAZON', effectiveTargeting: { amazon: { productIdType: 'ASIN', productId: 'B123456789',
     bid: 0.75, target: { kind: 'product', asin: 'B987654321' } } } }
-  assert.deepEqual(advertisingCreativeReview(name, { ...deploy, platform: 'amazon' }, amazon)?.advertisingTargeting,
+  assert.deepEqual(advertisingCreativeReview(name, { ...deploy, platform: 'amazon' }, amazon, receipt.time_zone)?.advertisingTargeting,
     { revision: receipt.updated_at, criteria: amazon.effectiveTargeting })
-  assert.equal(advertisingCreativeReview(name, { ...deploy, platform: 'amazon' }, { ...amazon, effectiveTargeting: {} }), null)
+  assert.equal(advertisingCreativeReview(name, { ...deploy, platform: 'amazon' }, { ...amazon, effectiveTargeting: {} }, receipt.time_zone), null)
+  const newYork = { ...deploy, expectedTimeZone: 'America/New_York', startAt: '2026-11-01T04:00:00Z', endAt: '2026-11-02T05:00:00Z' }
+  assert.equal(advertisingCreativeReview(name, newYork, ad, 'America/New_York')?.advertisingMaximum, 2.5)
+  assert.equal(advertisingCreativeReview(name, newYork, ad, 'unknown'), null)
+  const acrossMidnight = { ...newYork, startAt: '2026-11-02T04:59:00Z', endAt: '2026-11-02T05:01:00Z' }
+  assert.equal(advertisingCreativeReview(name, acrossMidnight, ad, 'America/New_York')?.advertisingMaximum, 5)
+  const stored = { ...receipt, time_zone: newYork.expectedTimeZone, start_at: newYork.startAt, end_at: newYork.endAt,
+    billing_days: 1, maximum_amount: 10.25, local_reservation_amount: 10.25 }
+  const next = { ...args, expectedTimeZone: stored.time_zone, expectedStartAt: stored.start_at,
+    expectedEndAt: stored.end_at, expectedMaximumAmount: 10.25 }
+  assert.equal(advertisingReceiptMatches('adgoes_deployment_set_status', next, stored), true)
+  assert.equal(advertisingReceiptMatches('adgoes_deployment_update_budget', { ...next, dailyBudget: 12, expectedMaximumAmount: 12 }, stored), true)
+  assert.equal(advertisingReceiptMatches('adgoes_deployment_set_status', next, { ...stored, local_reservation_amount: 20.5 }), false)
 })
 
 test('asset reads and handoffs project approved metadata and never expose transfer credentials', () => {
@@ -229,6 +264,13 @@ test('a refresh requires a fresh independent provider observation for this resou
   } } }
   const verifyReport = (result: typeof empty) => verifiedDeploymentObservation(name, reportArgs, dated, since,
     async tool => tool === 'adgoes_deployment_get' ? dated : result)
+  const pending = { ...snapshot, operationEvidence: { ...snapshot.operationEvidence, report: { date: empty.date, state: 'PENDING' } } }
+  const outcome = await verifiedDeploymentObservation(name, reportArgs, pending, since, async tool => {
+    assert.equal(tool, 'adgoes_deployment_get')
+    return pending
+  })
+  assert.deepEqual(outcome, { controllerReceipt: pending, providerObservation: pending.operationEvidence,
+    report: pending.operationEvidence.report, complete: false, retryable: true })
   assert.equal((await verifyReport(empty))?.complete, true)
   assert.equal(await verifyReport({ ...empty, observedAt: new Date(since).toISOString() }), null)
   assert.deepEqual(verifiedAdvertisingReport(reportArgs, snapshot, empty, since), empty)

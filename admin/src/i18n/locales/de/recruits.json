@@ -127,6 +127,10 @@
     "exact": "Prüfen Sie vor der Freigabe den Kunden und die genauen Änderungen unten.",
     "spend": "Dadurch können Kosten auf dem gewählten Werbekonto entstehen. Prüfen Sie Konto, Tagesbudget, Währung und Zeitzone vor der Freigabe.",
     "operations": {
+      "adgoes_team_alerts_list": "Teamwarnungen auflisten",
+      "adgoes_team_alert_acknowledge": "Eine Teamwarnung bestätigen",
+      "adgoes_team_audit_decisions_list": "Entscheidungen im Team-Auditprotokoll auflisten",
+      "adgoes_team_audit_decision_get": "Eine Entscheidung im Team-Auditprotokoll ansehen",
       "adgoes_workspace_get": "Arbeitsbereich anzeigen",
       "adgoes_projects_list": "Kunden auflisten",
       "adgoes_provider_capabilities": "Anbieterfunktionen anzeigen",
@@ -177,6 +181,8 @@
       "adgoes_deployment_budget_terms": "Budgetbedingungen des Anbieters lesen"
     },
     "terms": {
+      "alert": "Warnung",
+      "campaign": "Kampagne",
       "client": "Kunde",
       "account": "Werbekonto",
       "daily": "Tagesbudget",

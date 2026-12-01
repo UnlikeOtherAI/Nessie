@@ -127,6 +127,10 @@
     "exact": "Review the client and exact changes below before approving.",
     "spend": "This can spend money on the selected ad account. Check the account, daily budget, currency and time zone before approving.",
     "operations": {
+      "adgoes_team_alerts_list": "List team alerts",
+      "adgoes_team_alert_acknowledge": "Acknowledge a team alert",
+      "adgoes_team_audit_decisions_list": "List team audit decisions",
+      "adgoes_team_audit_decision_get": "View a team audit decision",
       "adgoes_workspace_get": "View workspace",
       "adgoes_projects_list": "List clients",
       "adgoes_provider_capabilities": "View provider capabilities",
@@ -177,6 +181,8 @@
       "adgoes_deployment_budget_terms": "Read provider budget terms"
     },
     "terms": {
+      "alert": "Alert",
+      "campaign": "Campaign",
       "client": "Client",
       "account": "Ad account",
       "daily": "Daily budget",

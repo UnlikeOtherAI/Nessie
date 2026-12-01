@@ -13,7 +13,13 @@ const sameRow = (actual: unknown, receipt: Fields, revisionKey: string): actual 
   actual[revisionKey] === receipt[revisionKey]
 const inputFields = (args: Fields, skip: readonly string[]) => Object.keys(args).filter(key => !skip.includes(key))
 
-/** Read the affected object independently under the same project, subject and operation policy. */
+export function selectedTeamAlert(raw: unknown, alertId: unknown, resolved: boolean) {
+  if (!id(alertId) || !fields(raw) || !Array.isArray(raw.alerts) || raw.alerts.length !== 1) return null
+  const row: unknown = raw.alerts[0]
+  return fields(row) && row.id === alertId && row.is_resolved === resolved ? row : null
+}
+
+/** Read the affected object independently under the same subject, scope and operation policy. */
 export async function confirmedAdvertisingEdit(name: string, args: Fields, receipt: Fields, read: AdvertisingRead) {
   const { projectId, campaignId, adId } = args
   const campaign = { projectId, campaignId }
@@ -90,6 +96,11 @@ export async function confirmedAdvertisingEdit(name: string, args: Fields, recei
         (name === 'adgoes_replacement_targeting_set'
           ? saved.targetingStatus === 'DRAFT' && isDeepStrictEqual(saved.targeting, args.targeting)
           : saved.targetingStatus === 'APPROVED')
+    }
+    case 'adgoes_team_alert_acknowledge': {
+      if (receipt.id !== args.alertId || receipt.is_resolved !== true || !revision(receipt.resolved_at)) return false
+      const rows = await read('adgoes_team_alerts_list', { alertId: args.alertId, is_resolved: 'true' })
+      return Boolean(selectedTeamAlert(rows, args.alertId, true))
     }
     case 'adgoes_alert_acknowledge': {
       if (receipt.id !== args.alertId || receipt.is_resolved !== true || !revision(receipt.resolved_at)) return false
