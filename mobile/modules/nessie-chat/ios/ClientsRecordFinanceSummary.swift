@@ -101,8 +101,7 @@ extension ClientsFinanceRead {
     return result
   }
 
-  func summary(_ client: ClientsFinanceClient, context: ChatValue, canSchedule: Bool) async throws -> ClientsFinanceSummary {
-    let ledgerId = context["ledger"].id
+  func summary(_ client: ClientsFinanceClient, ledgerId: String, canSchedule: Bool) async throws -> ClientsFinanceSummary {
     let invoices = try await inventory("invoice", client: client, ledgerId: ledgerId, basis: "reviewed_association")
     let point = invoices.point
     var totals = [String: ClientsFinanceBalance]()
@@ -128,12 +127,17 @@ extension ClientsFinanceRead {
     }
     let net: [String: Decimal]?
     do { net = try await netPosition(client, invoices: invoices, totals: totals) }
-    catch is ClientsFinanceProblem {
+    catch ClientsFinanceProblem.unavailable {
       // These extra inventories establish debtor net position independently of reviewed invoice balances.
       try check()
       net = nil
     }
-    let schedule = canSchedule ? try? await self.schedule(client, invoices: invoices, totals: totals) : nil
+    var schedule: [ClientsFinanceScheduleGroup]?
+    if canSchedule {
+      do { schedule = try await self.schedule(client, invoices: invoices, totals: totals) }
+      catch ClientsFinanceProblem.unavailable {}
+      catch is ChatFailure {}
+    }
     try check()
     return .init(point: point, balances: totals, net: net, schedule: schedule)
   }
