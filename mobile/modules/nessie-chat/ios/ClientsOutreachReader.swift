@@ -122,8 +122,8 @@ struct ReachReader: View {
     }
     if editable {
       if email { TextField(reachText("b.message.subject"), text: field("subject")) }
-      TextField(reachText("b.message.body"), text: field("body"), axis: .vertical).lineLimit(4...20)
       if email {
+        ReachRichEditor(words: field("body"), title: reachText("b.message.body"))
         ReachMedia(api: api, words: field("body"))
         Toggle(reachText("b.tracking.label"), isOn: Binding(get: {
           item["trackingAllowed"] != .flag(false) && draft["trackOpens"] != .flag(false)
@@ -131,14 +131,15 @@ struct ReachReader: View {
         if item["trackingDisabledBy"].text == "team" {
           Button(reachText("b.tracking.teamOff")) { navigate("/comms/email-tracking") }
         } else if item["trackingDisabledBy"].text == "server" { Text(reachText("b.tracking.serverOff")) }
-      }
+      } else { TextField(reachText("b.message.body"), text: field("body"), axis: .vertical).lineLimit(4...20) }
       if item["agentMessage"] != .null && draft != item["agentMessage"].reachObject {
         Button(reachText("b.message.restore")) { draft = item["agentMessage"].reachObject }
       }
       if dirty { Button(reachText("t.variant.save")) { perform("save") } }
     } else {
       if let subject = draft["subject"]?.text, !subject.isEmpty { Text(subject).bold() }
-      Text(draft["body"]?.text ?? "").textSelection(.enabled)
+      if email { ReachReadEmail(api: api, words: draft["body"]?.text ?? "") }
+      else { Text(draft["body"]?.text ?? "").textSelection(.enabled) }
     }
     if !mediaError.isEmpty { ReachFailure(message: mediaError) { mediaAttempt += 1 } }
     if email && (status == "to_review" || status == "scheduled"),

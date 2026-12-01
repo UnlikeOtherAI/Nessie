@@ -79,8 +79,10 @@ struct ReachBatchForm: View {
         }
         if template.isEmpty && channel != "whatsapp" {
           if channel == "email" { TextField(reachText("r.message.subject"), text: $subject) }
-          TextField(reachText("r.message.body"), text: $words, axis: .vertical).lineLimit(3...12)
-          if channel == "email" { ReachMedia(api: api, words: $words) }
+          if channel == "email" {
+            ReachRichEditor(words: $words, title: reachText("r.message.body"))
+            ReachMedia(api: api, words: $words)
+          } else { TextField(reachText("r.message.body"), text: $words, axis: .vertical).lineLimit(3...12) }
         }
         if !keys.isEmpty {
           Section(reachText("r.setup.fields")) {

@@ -92,7 +92,8 @@ struct ReachTemplate: View {
         let latest = !variants.contains { $0["language"].text == language && $0["revision"].count > row["revision"].count }
         DisclosureGroup {
           if !row["subject"].text.isEmpty { Text(row["subject"].text).bold() }
-          Text(row["body"].text)
+          if channel == "email" { ReachReadEmail(api: api, words: row["body"].text) }
+          else { Text(row["body"].text) }
           if !row["rejectionReason"].text.isEmpty { Text(reachText("t.grid.rejected", ["reason": row["rejectionReason"].text])) }
           if !latest { Text(reachText("t.grid.stillSending")) }
           if latest && rights.writer {
@@ -173,8 +174,10 @@ private struct ReachWording: View {
       case .edit:
         ReachLanguage(title: reachText("t.variant.language"), value: $language).disabled(!action.variant.id.isEmpty)
         if action.channel == "email" { TextField(reachText("t.variant.subject"), text: $subject) }
-        TextField(reachText("t.variant.body"), text: $words, axis: .vertical).lineLimit(3...12)
-        if action.channel == "email" { ReachMedia(api: api, words: $words) }
+        if action.channel == "email" {
+          ReachRichEditor(words: $words, title: reachText("t.variant.body"))
+          ReachMedia(api: api, words: $words)
+        } else { TextField(reachText("t.variant.body"), text: $words, axis: .vertical).lineLimit(3...12) }
         let keys = ["first_name", "name"] + template["mergeFields"].items.map { $0["key"].text }
         Text(reachText("t.variant.fieldsHelp", ["fields": keys.map { "{{" + $0 + "}}" }.joined(separator: ", ")]))
           .font(.footnote)
