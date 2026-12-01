@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct ContactsPerson: View {
+  @Environment(\.scenePhase) private var scenePhase
   let api: ChatAPI
   let location: ContactsRoute
   let navigate: (String) -> Void
@@ -59,7 +60,6 @@ struct ContactsPerson: View {
         }.pickerStyle(.segmented)
         if history {
           ContactsHistory(contact: person)
-
         } else { ContactsConversations(api: api, id: id, navigate: navigate) }
       }
     }
@@ -72,6 +72,12 @@ struct ContactsPerson: View {
       else if location["link"] == "1" && person["recordLink"] == .null && person["canAct"].yes { action = "link" }
       else if location["create"] == "person" && person["recordLink"] == .null && person["canAct"].yes && authority != .null { action = "create" }
       else if let item = person["identities"].items.first(where: { $0.id == location["assign"] }) { identity = item; action = "assign" }
+    }
+    .task(id:scenePhase) {
+      while scenePhase == .active && api.isActive {
+        do { try await Task.sleep(nanoseconds:10_000_000_000) } catch { return }
+        if action.isEmpty && !busy && confirm.isEmpty { await load() }
+      }
     }
     .sheet(isPresented: Binding(get: { !action.isEmpty && person != .null }, set: { if !$0 { action = "" } })) {
       if action == "create" && authority != .null && person["canAct"].yes {

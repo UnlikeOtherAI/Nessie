@@ -49,6 +49,8 @@ struct ClientsContactsPage: View {
 }
 
 struct ContactsDirectory: View {
+  @Environment(\.scenePhase) private var scenePhase
+  @State private var readVersion = 0
   let api: ChatAPI
   let location: ContactsRoute
   let navigate: (String) -> Void
@@ -157,6 +159,12 @@ struct ContactsDirectory: View {
       importing = authority != nil && (location["add"] == "1" || (!location["importId"].isEmpty && location["pauseImport"] != "1"))
       if view == "suggestions", let selected = result["rows"].items.first(where:{ $0.id == location["review"] }) {
         navigate(contactsURL("/comms/customers/" + contactsID(selected["contact"].id), selected["kind"].text == "merge" ? ["review":selected.id] : ["link":"1"]))
+      }
+    }
+    .task(id:scenePhase) {
+      while scenePhase == .active && api.isActive {
+        do { try await Task.sleep(nanoseconds:15_000_000_000) } catch { return }
+        if canPoll { await poll() }
       }
     }
     .sheet(isPresented: $createPerson) {
@@ -314,23 +322,47 @@ struct ContactsDirectory: View {
     busy = true
     Task { defer { busy = false }; do { try await operation() } catch { self.error = error.localizedDescription } }
   }
+  func readDirectory() async throws -> ChatValue {
+    var query = ["teamId":team, "limit":location["limit"].isEmpty ? "25" : location["limit"]]
+    if view == "suggestions" {
+      query["status"] = location["status"] == "dismissed" ? "dismissed" : "open"
+      query["page"] = String(page + 1)
+      return try await api.get(contactsURL("/api/comms/contact-suggestions", query))
+    } else {
+      if list.isEmpty {
+        query.merge(["view":view,"q":location["q"],"endpointId":location["endpoint"],"sort":location["sort"] == "name" ? "name" : "","stage":view == "people" ? location["stage"] : ""]) { _, v in v }
+      } else { query["teamId"] = nil; query["listId"] = list }
+      query["cursor"] = location["cursor"]
+      query["direction"] = location["direction"]
+      return try await api.get(contactsURL("/api/comms/contacts", query))
+    }
+  }
+  var canPoll: Bool {
+    scenePhase == .active && api.isActive && !busy && editingList.isEmpty && !createPerson && !importing && !deleteList &&
+      (location["team"].isEmpty || location["team"] == api.teamID)
+  }
+  @MainActor func poll() async {
+    let version = readVersion
+    do {
+      let rows = try await readDirectory()
+      try Task.checkCancellation()
+      guard canPoll && version == readVersion else { return }
+      if result == .null { error = "" }
+      result = rows
+      if !preview.isEmpty || view == "people" && list.isEmpty && location["stage"].isEmpty && authority != nil {
+        let fresh = try await api.get(contactsURL("/api/comms/contacts", ["view":"unlinked","limit":"5","teamId":team,"q":location["q"],"endpointId":location["endpoint"]]))
+        try Task.checkCancellation()
+        if canPoll && version == readVersion { preview = fresh["rows"].items }
+      }
+    } catch {
+      if !Task.isCancelled && canPoll && version == readVersion { result = .null; preview = []; suggestions = []; self.error = error.localizedDescription }
+    }
+  }
   @MainActor func load() async {
     error = ""; result = .null; preview = []; suggestions = []; authorities = .null; lists = []; stages = []; endpoints = []; personObject = ""
     do {
-      var query = ["teamId":team, "limit":location["limit"].isEmpty ? "25" : location["limit"]]
-      if view == "suggestions" {
-        query["status"] = location["status"] == "dismissed" ? "dismissed" : "open"
-        query["page"] = String(page + 1)
-        result = try await api.get(contactsURL("/api/comms/contact-suggestions", query))
-      } else {
-        if list.isEmpty {
-          query.merge(["view":view,"q":location["q"],"endpointId":location["endpoint"],"sort":location["sort"] == "name" ? "name" : "","stage":view == "people" ? location["stage"] : ""]) { _, v in v }
-          if view == "people" && !location["stage"].isEmpty { query["teamId"] = team }
-        } else { query["teamId"] = nil; query["listId"] = list }
-        query["cursor"] = location["cursor"]
-        query["direction"] = location["direction"]
-        result = try await api.get(contactsURL("/api/comms/contacts", query))
-      }
+      readVersion += 1
+      result = try await readDirectory()
       authorities = try await api.get("/api/comms/crm-authorities")
       if let authority {
         let catalog = try? await api.get("/api/comms/crm-profiles/" + contactsID(authority["provider"].text) + "/" + contactsID(api.teamID) + "/catalog")
