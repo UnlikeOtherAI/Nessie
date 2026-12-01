@@ -22,6 +22,9 @@ The toolbar appears with the loaded menu. Opening Channels without a network
 connection shows its offline state. Reconnecting retries the home or session read.
 
 A pushed conversation uses the same navigation bar, so nothing is swapped mid-push.
+So does a web page: the home, its conversations and every page of the web app
+are screens of one system navigation controller
+([the native stack](../navigation/native-stack.md)).
 
 Rows are single tap targets: a conversation row opens it, a project row and a
 section header open and close (the chevron sits right after the title). Only
@@ -51,8 +54,11 @@ tab bar follows, and the order is saved with `PATCH /api/auth/me/navigation-sect
    refetches on `message.new`, `message.reply`, `thread.read`, `directory.updated`,
    `agent.updated`, `alert.created`, `alert.read`. It also refetches when the app
    becomes active.
-4. **Navigation**. One `NavigationStack` owns the home and every pushed
-   conversation (`NativeChatPage` with a `ChatAPI` admitted by the same team grant).
+4. **Navigation**. The phone's `UINavigationController` (`PhoneStackHost`) owns
+   the home, every conversation pushed from it (`NativeChatPage` with a
+   `ChatAPI` admitted by the same team grant) and every web page above them.
+   A conversation opens from what the home already read: its name, star and
+   menu are in the bar before the push.
 5. **Shell**. Tab selections use the existing document’s navigation ledger.
    Older hosted admin versions continue to draw the available section menu.
 

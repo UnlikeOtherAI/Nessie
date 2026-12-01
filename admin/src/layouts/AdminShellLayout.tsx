@@ -28,6 +28,7 @@ import { lazyDoorway, preloadWhenIdle } from '../hooks/lazy-doorway';
 import { preloadConversationScreenCode } from '../navigation/screen-code';
 import { isDesktopApp } from '../lib/desktop';
 import { supportsNativeChat, isReactNativeWebView, nativeTeamInterface } from '../lib/native-shell';
+import { useNativeStack } from '../navigation/native-stack';
 import { NativeTeamEntry } from './admin-shell/NativeTeamEntry';
 import {
   useMobileLayout,
@@ -264,6 +265,16 @@ const AuthenticatedAdminShellLayout = () => {
   useLayoutEffect(() => {
     webChatPath.current = nativeChatRoute && !showNativeChat ? location.pathname : null;
   }, [location.key, location.pathname, nativeChatRoute, showNativeChat]);
+  // On an installed shell's own navigation stack a native conversation is
+  // pushed over the web screen it was opened from, so that screen stays
+  // mounted beneath it. A conversation the app starts on has nothing beneath.
+  const nativeStack = useNativeStack() && phoneLayout;
+  const webStackMounted = useRef(false);
+  const keepWebStack = nativeStack && showNativeChat && webStackMounted.current;
+  useLayoutEffect(() => {
+    if (!phoneLayout) webStackMounted.current = false;
+    else if (!showNativeChat) webStackMounted.current = true;
+  }, [phoneLayout, showNativeChat]);
   const nativeShell = isReactNativeWebView();
   // The Tauri window takes the same chrome palette: it paints the empty frame a
   // reload leaves behind, and macOS draws its titlebar furniture in it.
@@ -412,9 +423,10 @@ const AuthenticatedAdminShellLayout = () => {
     : mainContent;
 
   const contentRegion = phoneLayout ? (
-    showNativeChat ? <NativePhoneChat path={shell.pathname} logout={shell.logoutAndRedirect} /> :
+    showNativeChat && !keepWebStack ? <NativePhoneChat path={shell.pathname} logout={shell.logoutAndRedirect} /> :
     <>
-      {!phoneRootUsesListAsPage ? (
+      {showNativeChat ? <NativePhoneChat path={shell.pathname} logout={shell.logoutAndRedirect} /> : null}
+      {!phoneRootUsesListAsPage && !showNativeChat ? (
         <MobileNavDrawer onClose={shell.closeMobileDrawer} open={shell.mobileDrawerOpen}>
           {drawerNavElement}
         </MobileNavDrawer>
@@ -427,7 +439,7 @@ const AuthenticatedAdminShellLayout = () => {
         and rendering them outside the stack was itself the defect — they lost
         every retained screen beneath them.
       */}
-      <PhoneNavigationViewport pathname={shell.pathname} seed={seedScreen}>
+      <PhoneNavigationViewport frozen={showNativeChat} pathname={shell.pathname} seed={seedScreen}>
         {phonePageContent}
       </PhoneNavigationViewport>
     </>

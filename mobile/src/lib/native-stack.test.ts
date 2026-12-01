@@ -1,0 +1,115 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { SCREEN_BAR_ICONS, type ScreenBar, type ScreenBarItem } from '@nessie/screen-bar'
+import {
+  nativeStackBar, nativeStackTopIsList, parseNativeStackMessage, parseNativeStackTop,
+} from './native-stack'
+import { SCREEN_BAR_SF_SYMBOLS } from './native-stack-symbols'
+
+const item = (id: string, over: Partial<ScreenBarItem> = {}): ScreenBarItem => ({
+  id, label: id, accessibilityLabel: null, icon: 'search', priority: 0, collapse: 'auto', primary: false,
+  disabled: false, selected: false, tone: null, badge: null, kind: 'button', submit: false, ...over,
+} as ScreenBarItem)
+
+const bar = (over: Partial<ScreenBar> = {}): ScreenBar => ({
+  title: 'Board', subtitle: null, leading: { kind: 'back', label: 'Back to Projects' }, items: [], ...over,
+})
+
+test('every screen-bar icon has a system symbol', () => {
+  assert.deepEqual(Object.keys(SCREEN_BAR_SF_SYMBOLS).sort(), Object.keys(SCREEN_BAR_ICONS).sort())
+  for (const symbol of Object.values(SCREEN_BAR_SF_SYMBOLS)) assert.match(symbol, /^[a-z0-9]+(\.[a-z0-9]+)*$/)
+})
+
+test('a bar keeps its title, its Back and the controls that fit, in the page\'s order', () => {
+  const resolved = nativeStackBar(bar({
+    subtitle: 'Sprint 4',
+    items: [item('filter', { icon: 'filter' }), item('share', { icon: 'share' })],
+  }), 393)
+  assert.equal(resolved.title, 'Board')
+  assert.equal(resolved.subtitle, 'Sprint 4')
+  assert.equal(resolved.leading, 'back')
+  assert.equal(resolved.leadingLabel, 'Back to Projects')
+  assert.deepEqual(resolved.items.map(entry => [entry.id, entry.symbol]), [
+    ['filter', 'line.3.horizontal.decrease.circle'], ['share', 'square.and.arrow.up'],
+  ])
+  assert.deepEqual(resolved.overflow, [])
+})
+
+test('controls that do not fit fold into More, and a badge survives the fold', () => {
+  const resolved = nativeStackBar(bar({
+    items: [
+      item('a'), item('b'), item('c'),
+      item('alerts', { icon: 'notifications', badge: 3 }),
+    ],
+  }), 320)
+  assert.ok(resolved.overflow.length > 0, 'a narrow bar overflows')
+  assert.equal(resolved.items.length + resolved.overflow.length, 4, 'nothing is dropped')
+  const alerts = [...resolved.items, ...resolved.overflow].find(entry => entry.id === 'alerts')
+  assert.equal(alerts?.badge, 3)
+})
+
+test('a menu carries its entries, with separators and notes kept', () => {
+  const resolved = nativeStackBar(bar({
+    items: [item('more', {
+      kind: 'menu', icon: 'ellipsis',
+      entries: [
+        { kind: 'item', id: 'rename', label: 'Rename', icon: 'pencil', checked: null, checkbox: false,
+          disabled: false, detail: null, href: null, external: false },
+        { kind: 'separator', id: 'line' },
+        { kind: 'note', id: 'note', label: 'Only owners can delete' },
+      ],
+    } as Partial<ScreenBarItem>)],
+  }), 393)
+  assert.deepEqual(resolved.items[0]?.entries, [
+    { kind: 'item', id: 'rename', label: 'Rename', symbol: 'pencil', checked: null, disabled: false, detail: null },
+    { kind: 'separator', id: 'line' },
+    { kind: 'note', id: 'note', label: 'Only owners can delete' },
+  ])
+})
+
+test('a toggle reports its state and a danger tone is kept', () => {
+  const resolved = nativeStackBar(bar({
+    items: [item('mute', { kind: 'toggle', checked: true } as Partial<ScreenBarItem>),
+      item('delete', { tone: 'danger', icon: 'trash' })],
+  }), 430)
+  assert.equal(resolved.items.find(entry => entry.id === 'mute')?.checked, true)
+  assert.equal(resolved.items.find(entry => entry.id === 'delete')?.danger, true)
+})
+
+test('a root bar hands its title lane to the team', () => {
+  const resolved = nativeStackBar(bar({ leading: { kind: 'team', label: 'Switch team' } }), 393)
+  assert.equal(resolved.leading, 'team')
+  assert.equal(resolved.leadingLabel, 'Switch team')
+})
+
+test('the page\'s layer messages are translated, and anything else is refused', () => {
+  assert.deepEqual(
+    parseNativeStackMessage({ type: 'nessie:stack-change', id: 4, direction: 'forward', from: 'a:0:x', to: 'a:1:y' }),
+    { t: 'change', id: 4, direction: 'forward', from: 'a:0:x', to: 'a:1:y' })
+  assert.deepEqual(parseNativeStackMessage({ type: 'nessie:stack-painted', id: 4 }), { t: 'painted', id: 4 })
+  assert.deepEqual(parseNativeStackMessage({ type: 'nessie:stack-painted', key: 'k1' }), { t: 'painted', key: 'k1' })
+  assert.deepEqual(
+    parseNativeStackMessage({ type: 'nessie:stack-state', layerKey: 'a:1:y', swipeBack: true }),
+    { t: 'state', layerKey: 'a:1:y', swipeBack: true })
+  assert.deepEqual(
+    parseNativeStackMessage({ type: 'nessie:stack-state', layerKey: 'a:1:y' }),
+    { t: 'state', layerKey: 'a:1:y', swipeBack: false })
+  for (const refused of [
+    null, 'nessie:stack-change', { type: 'nessie:screen' },
+    { type: 'nessie:stack-change', id: 0, direction: 'forward', from: 'a', to: 'b' },
+    { type: 'nessie:stack-change', id: 1, direction: 'sideways', from: 'a', to: 'b' },
+    { type: 'nessie:stack-change', id: 1, direction: 'back', from: '', to: 'b' },
+    { type: 'nessie:stack-painted' }, { type: 'nessie:stack-state', layerKey: '' },
+  ]) assert.equal(parseNativeStackMessage(refused), null)
+})
+
+test('the stack says what is on top, and a list is told apart from a page', () => {
+  assert.deepEqual(parseNativeStackTop('{"kind":"chat","depth":1,"bar":true}'), { kind: 'chat', depth: 1, bar: true })
+  assert.equal(parseNativeStackTop('{"kind":"sheet","depth":1,"bar":true}'), null)
+  assert.equal(parseNativeStackTop('{"kind":"web","depth":-1,"bar":true}'), null)
+  assert.equal(parseNativeStackTop('not json'), null)
+  assert.equal(nativeStackTopIsList({ kind: 'home', depth: 0, bar: true }), true)
+  assert.equal(nativeStackTopIsList({ kind: 'menu', depth: 0, bar: true }), true)
+  assert.equal(nativeStackTopIsList({ kind: 'chat', depth: 1, bar: true }), false)
+  assert.equal(nativeStackTopIsList({ kind: 'web', depth: 1, bar: true }), false)
+})
