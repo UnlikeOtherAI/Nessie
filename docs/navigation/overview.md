@@ -51,6 +51,8 @@ means section 7, wherever it now lives.
 - [Deep links, cold starts and screen headers](deep-links-and-headers.md) — §8
   Deep links and cold starts, §9 Screen headers.
 - [The native shell contract](native-shell.md) — §10 Native shell contract.
+- [The native stack](native-stack.md) — the iPhone's one system navigation
+  stack, where a web page is a pushed screen.
 - [Verification, the settle, and interruption](verification-and-settle.md) —
   §11 Verification, §12 Focus, announcement and scroll, §13 Interruption and
   visibility.

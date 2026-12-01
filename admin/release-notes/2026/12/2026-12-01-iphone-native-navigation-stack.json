@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "One navigation stack on the iPhone preview app",
+  "changes": [
+    "The iPhone preview app (built with the native Channels preview switched on) now draws every screen in one system navigation stack with one top bar. A web page is pushed, popped and swiped back like a native screen. The store app, Android and tablets are unchanged.",
+    "The top bar keeps one appearance for every screen, so its buttons no longer arrive pale and then darken.",
+    "A conversation opens under its own name, with its star and menu already in the bar and the messages from the last visit in place, instead of a \"Messages\" title and a spinner.",
+    "The selected tab stays readable over a conversation: the tab bar is tinted for the screen on top."
+  ]
+}

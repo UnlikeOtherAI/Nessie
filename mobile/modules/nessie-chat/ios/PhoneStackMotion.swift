@@ -1,0 +1,248 @@
+import SwiftUI
+import UIKit
+
+/// How the phone's navigation stack moves: UIKit's push, pop and edge swipe, the live
+/// document following the screen on top, and the tab and overlay cases around them.
+extension PhoneStackHost {
+  // MARK: - The stack
+
+  func replaceRoot(_ root: UIViewController) {
+    show([root], animated: false, fade: !navigation.viewControllers.isEmpty)
+  }
+
+  /// Make `next` the stack. The motion is UIKit's: a push when it grows by one, a pop when
+  /// it shrinks, a dissolve when a tab replaces another.
+  func show(_ next: [UIViewController], animated: Bool, fade: Bool = false) {
+    guard !next.isEmpty else { return }
+    let previous = screens
+    screens = next
+    for case let home as HomeScreenController in previous where !next.contains(where: { $0 === home }) {
+      home.dispose()
+    }
+    if navigation.viewControllers.elementsEqual(next, by: { $0 === $1 }) {
+      pending = nil
+      settle()
+      return
+    }
+    // The document is leaving the screen it shows on: that screen keeps its picture.
+    if let live = keeper.host, live === navigation.viewControllers.last, next.last !== live, !live.frozen {
+      live.freeze(keeper.picture())
+    }
+    if navigation.transitionCoordinator != nil {
+      pending = Pending(screens: next, animated: animated, fade: fade)
+      return
+    }
+    apply(next, animated: animated, fade: fade)
+  }
+
+  func apply(_ next: [UIViewController], animated: Bool, fade: Bool) {
+    let current = navigation.viewControllers
+    let visible = animated && surface?.window != nil
+    if fade, surface?.window != nil, !UIAccessibility.isReduceMotionEnabled {
+      UIView.transition(
+        with: navigation.view, duration: 0.2, options: [.transitionCrossDissolve, .allowUserInteraction],
+        animations: { self.navigation.setViewControllers(next, animated: false) }, completion: nil)
+    } else if next.count == current.count + 1, zip(current, next).allSatisfy({ $0 === $1 }), let top = next.last {
+      navigation.pushViewController(top, animated: visible)
+    } else if next.count < current.count, zip(next, current).allSatisfy({ $0 === $1 }), let top = next.last {
+      navigation.popToViewController(top, animated: visible)
+    } else {
+      navigation.setViewControllers(next, animated: visible)
+    }
+    settle()
+  }
+
+  /// Pop from `top` to a stack whose last screen was not beneath it yet.
+  func popOnto(_ next: [UIViewController], from top: UIViewController) {
+    guard navigation.transitionCoordinator == nil, surface?.window != nil else {
+      show(next, animated: false)
+      return
+    }
+    if keeper.host === top, let web = top as? WebScreenController, !web.frozen { web.freeze(keeper.picture()) }
+    screens = next
+    navigation.setViewControllers(next + [top], animated: false)
+    navigation.popToViewController(next[next.count - 1], animated: true)
+    settle()
+  }
+
+  /// After the stack changed: the document, the bars, and what the shell's chrome is told.
+  func settle() {
+    settleLive()
+    refreshBars()
+    showRegions()
+    let top = screens.last
+    if let home {
+      let onTop = top === home && !overlayOpen
+      if home.homeNavigation.isTop != onTop { home.homeNavigation.isTop = onTop }
+      // A conversation that left the stack gives up its session.
+      home.store.released(keeping: screens.compactMap { screen in
+        (screen as? ChatScreenController).flatMap { $0.homeOwned ? $0.path : nil }
+      })
+    }
+    if #available(iOS 26.0, *) {
+      // A swipe from anywhere leaves a native screen. A page scrolls sideways itself, so only its edge does.
+      let anywhere: UIGestureRecognizer? = navigation.interactiveContentPopGestureRecognizer
+      anywhere?.isEnabled = !(top is WebScreenController) && !overlayOpen
+    }
+    let kind = route == nil ? "none" : top is HomeScreenController ? "home" : top is MenuScreenController ? "menu"
+      : top is ChatScreenController ? "chat" : "web"
+    let state = "{\"kind\":\"" + kind + "\",\"depth\":" + String(max(0, screens.count - 1))
+      + ",\"bar\":" + (route == nil ? "false" : "true") + "}"
+    if state != reported {
+      reported = state
+      send("stack", "state", state, nil)
+    }
+    NativeChatStatusInk.refresh?()
+  }
+
+  /// The live document shows in the web screen on top. Beneath a native screen it stays where
+  /// it was while that screen is still in the stack, and is otherwise kept out of sight.
+  func settleLive() {
+    guard keeper.webView != nil else { return }
+    let actual = navigation.viewControllers
+    if overlayOpen, !(actual.last is WebScreenController) {
+      presentOverlay()
+      return
+    }
+    dismissOverlay()
+    if let top = actual.last as? WebScreenController {
+      if keeper.host !== top || keeper.webView?.superview !== top.content {
+        keeper.attach(to: top)
+        if top.wait == nil { top.reveal() }
+      }
+    } else if let host = keeper.host, actual.contains(where: { $0 === host }) {
+      if keeper.webView?.superview !== host.content { keeper.attach(to: host) }
+    } else if keeper.webView?.superview !== keeper.parking {
+      keeper.park()
+    }
+  }
+
+  /// A control the page placed inside its screen shows in the web screen that carries the live page.
+  func showRegions() {
+    let live = (navigation.viewControllers.last as? WebScreenController).flatMap { keeper.host === $0 ? $0 : nil }
+    let key = route?.key
+    let wanted = route?.kind == "web" && !overlayOpen
+      ? regions.filter { $0.value.routeKey == nil || $0.value.routeKey == key } : [:]
+    for case let web as WebScreenController in screens {
+      web.show(regions: web === live ? wanted : [:], palette: palette) { [weak self] owner, id, value, revision in
+        self?.send(owner, id, value, revision)
+      }
+    }
+  }
+
+  func refreshBars() {
+    for (index, screen) in screens.enumerated() {
+      let root = index == 0
+      if let web = screen as? WebScreenController {
+        // A screen keeps the bar it had while the page has nothing newer for it.
+        guard let key = web.layerKey, let bar = bars[key], bar != web.bar || web.barIsRoot != root else { continue }
+        web.bar = bar
+        web.barIsRoot = root
+        StackBarBuilder.apply(bar, to: web, root: root, palette: palette, actions: actions(key))
+      } else if let menu = screen as? MenuScreenController {
+        guard let key = menu.layerKey, let bar = bars[key], bar != menu.bar || menu.barIsRoot != root else { continue }
+        menu.bar = bar
+        menu.barIsRoot = root
+        StackBarBuilder.apply(bar, to: menu, root: root, palette: palette, actions: actions(key))
+      }
+    }
+  }
+
+  func actions(_ key: String) -> StackBarActions {
+    StackBarActions(
+      perform: { [weak self] id, entry in
+        self?.keeper.call("__nessieScreenBarAction", entry.map { [key, id, $0] } ?? [key, id])
+      },
+      back: { [weak self] in self?.keeper.call("__nessieScreenBarBack", [key]) })
+  }
+
+  // MARK: - UIKit
+
+  func navigationController(_ controller: UINavigationController, didShow shown: UIViewController, animated: Bool) {
+    let actual = controller.viewControllers
+    if let pending {
+      // What was decided while UIKit was still moving.
+      self.pending = nil
+      if !actual.elementsEqual(pending.screens, by: { $0 === $1 }) {
+        apply(pending.screens, animated: pending.animated, fade: pending.fade)
+        return
+      }
+    } else if actual.count < screens.count, zip(actual, screens).allSatisfy({ $0 === $1 }) {
+      personPopped(from: actual)
+    }
+    settle()
+  }
+
+  /// The person went back with the system's own gesture or Back control.
+  func personPopped(from actual: [UIViewController]) {
+    let removed = Array(screens[actual.count...])
+    screens = actual
+    let top = actual.last
+    // A web screen the person returns to keeps its picture until the page has caught up.
+    if let web = top as? WebScreenController, removed.contains(where: { $0 is WebScreenController }) {
+      web.hold(until: .any)
+    }
+    if removed.count == 1, removed[0] is WebScreenController {
+      keeper.call("__nessieNativeBack", [])
+    } else if removed.count == 1, let chat = removed[0] as? ChatScreenController, let key = chat.ledgerKey {
+      pendingBackKey = key
+      send(chat.api.owner, "back", "", nil)
+    } else if removed.contains(where: { $0 is WebScreenController || ($0 as? ChatScreenController)?.homeOwned == false }) {
+      // Several screens at once: the page goes to where the person now stands.
+      let address = (top as? WebScreenController)?.address ?? (top as? ChatScreenController)?.path
+        ?? (top as? MenuScreenController)?.address ?? "/channels"
+      keeper.call("__nessieNavigate", [address])
+    }
+    // A conversation may have been starred or read; the home shows it on return.
+    if let home, removed.contains(where: { ($0 as? ChatScreenController)?.homeOwned == true }) {
+      home.store.scheduleReload(after: .zero)
+    }
+  }
+
+  func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
+    guard navigation.viewControllers.count > 1, navigation.transitionCoordinator == nil, !overlayOpen else {
+      return false
+    }
+    guard let web = navigation.viewControllers.last as? WebScreenController else { return true }
+    // Only the edge leaves a page: its own content scrolls sideways, and its Back can refuse.
+    guard recognizer === navigation.interactivePopGestureRecognizer, web.wait == nil else { return false }
+    return web.layerKey.flatMap { swipeBack[$0] } == true
+  }
+
+  // MARK: - Tabs and overlays
+
+  func tab(reselect: Bool) {
+    guard reselect else {
+      tabSwitchAt = Date()
+      return
+    }
+    // The page returns its own screens to the section's list; the home's conversations are native.
+    if let home, screens.count > 1, screens.allSatisfy({ $0 === home || ($0 as? ChatScreenController)?.homeOwned == true }) {
+      show([home], animated: true)
+    }
+  }
+
+  /// A dialog or menu the page opened while a native screen is on top shows over that screen.
+  func setOverlay(_ open: Bool) {
+    guard overlayOpen != open else { return }
+    overlayOpen = open
+    navigation.navigationBar.isUserInteractionEnabled = !open
+    settle()
+  }
+
+  func presentOverlay() {
+    guard let web = keeper.webView, web.superview !== overlay else { return }
+    layoutOverlay()
+    overlay.alpha = 0
+    overlay.isHidden = false
+    overlay.insertSubview(web, at: 0)
+    overlay.hosted = web
+    UIView.animate(withDuration: 0.15) { self.overlay.alpha = 1 }
+  }
+
+  func dismissOverlay() {
+    guard !overlay.isHidden else { return }
+    overlay.hosted = nil
+    overlay.isHidden = true
+  }
+}

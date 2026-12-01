@@ -1,0 +1,262 @@
+import SwiftUI
+import UIKit
+
+/// A web screen's bar as the shell resolved it for the system navigation bar: the
+/// shared screen-bar descriptor with its symbols chosen and its overflow decided
+/// (`mobile/src/lib/native-stack.ts`).
+struct StackBar: Decodable, Equatable {
+  struct Entry: Decodable, Equatable {
+    let kind: String
+    let id: String
+    let label: String?
+    let symbol: String?
+    let checked: Bool?
+    let disabled: Bool?
+    let detail: String?
+  }
+
+  struct Item: Decodable, Equatable {
+    let id: String
+    let kind: String
+    let label: String
+    let symbol: String?
+    let primary: Bool
+    let disabled: Bool
+    let selected: Bool
+    let checked: Bool
+    let danger: Bool
+    let badge: Int
+    let entries: [Entry]
+  }
+
+  let title: String
+  let subtitle: String?
+  let leading: String?
+  let leadingLabel: String?
+  let items: [Item]
+  let overflow: [Item]
+}
+
+/// What a bar's controls do. The page keeps every handler; the bar names what was pressed.
+struct StackBarActions {
+  let perform: (_ id: String, _ entry: String?) -> Void
+  let back: () -> Void
+}
+
+/// A bar control drawn by SwiftUI keeps its hosting controller alive with the item.
+private final class HostedBarItem: UIBarButtonItem {
+  var host: UIViewController?
+}
+
+@MainActor
+enum StackBarBuilder {
+  /// Draw `bar` in `screen`'s navigation item. `root` is the bottom of the stack, where the
+  /// system offers no Back of its own.
+  static func apply(
+    _ bar: StackBar?, to screen: UIViewController, root: Bool, palette: ChatPalette, actions: StackBarActions
+  ) {
+    let item = screen.navigationItem
+    item.backButtonDisplayMode = .minimal
+    guard let bar else {
+      item.title = nil
+      item.titleView = nil
+      item.leftBarButtonItem = nil
+      item.rightBarButtonItems = nil
+      item.backAction = nil
+      item.hidesBackButton = root
+      return
+    }
+    let team = bar.leading == "team"
+    // A team leading owns the title lane; the page keeps the screen's accessible heading.
+    title(team ? "" : bar.title, subtitle: team ? nil : bar.subtitle, on: item, palette: palette)
+    item.backAction = nil
+    item.leftBarButtonItem = nil
+    item.hidesBackButton = true
+    if team {
+      item.leftBarButtonItem = teamItem(label: bar.leadingLabel, palette: palette) { actions.perform("team", "16") }
+    } else if bar.leading == "back" {
+      if root {
+        let back = UIBarButtonItem(
+          title: nil, image: UIImage(systemName: "chevron.backward"),
+          primaryAction: UIAction { _ in actions.back() }, menu: nil)
+        back.accessibilityLabel = bar.leadingLabel
+        item.leftBarButtonItem = back
+      } else {
+        // The system's own Back control, running the page's Back rather than a blind pop.
+        item.hidesBackButton = false
+        item.backAction = UIAction { _ in actions.back() }
+      }
+    }
+    var trailing = bar.items.filter { $0.kind != "account" && $0.kind != "focus" }.map { control($0, palette, actions) }
+    if !bar.overflow.isEmpty { trailing.append(more(bar.overflow, actions)) }
+    trailing += bar.items.filter { $0.kind == "focus" }.map { control($0, palette, actions) }
+    trailing += bar.items.filter { $0.kind == "account" }.map { control($0, palette, actions) }
+    // UIKit lists the trailing-most control first.
+    item.rightBarButtonItems = trailing.reversed()
+  }
+
+  private static func title(_ title: String, subtitle: String?, on item: UINavigationItem, palette: ChatPalette) {
+    item.title = title
+    if #available(iOS 26.0, *) {
+      item.subtitle = subtitle
+      item.titleView = nil
+      return
+    }
+    guard let subtitle, !subtitle.isEmpty else {
+      item.titleView = nil
+      return
+    }
+    let ink = UIColor(palette.railInk)
+    let heading = UILabel()
+    heading.text = title
+    heading.font = .preferredFont(forTextStyle: .headline)
+    heading.textColor = ink
+    let detail = UILabel()
+    detail.text = subtitle
+    detail.font = .preferredFont(forTextStyle: .caption1)
+    detail.textColor = ink.withAlphaComponent(0.75)
+    let stack = UIStackView(arrangedSubviews: [heading, detail])
+    stack.axis = .vertical
+    stack.alignment = .center
+    stack.isAccessibilityElement = true
+    stack.accessibilityTraits = .header
+    stack.accessibilityLabel = title + ", " + subtitle
+    item.titleView = stack
+  }
+
+  private static func image(_ symbol: String?) -> UIImage? {
+    symbol.flatMap { UIImage(systemName: $0) }
+  }
+
+  private static func control(_ item: StackBar.Item, _ palette: ChatPalette, _ actions: StackBarActions) -> UIBarButtonItem {
+    let label = item.badge > 0 ? item.label + ", " + String(item.badge) : item.label
+    if item.kind == "account" {
+      let button = accountItem(label: item.label, palette: palette) { actions.perform(item.id, nil) }
+      button.isEnabled = !item.disabled
+      return button
+    }
+    let button: UIBarButtonItem
+    if item.kind == "menu" {
+      let glyph = image(item.symbol)
+      button = UIBarButtonItem(
+        title: glyph == nil ? item.label : nil, image: glyph, primaryAction: nil,
+        menu: menu(item.entries, owner: item.id, actions))
+    } else {
+      let symbol = item.kind == "focus" ? (item.checked ? "moon.fill" : "moon") : item.symbol
+      let glyph = image(symbol)
+      button = UIBarButtonItem(
+        title: glyph == nil ? item.label : nil, image: glyph,
+        primaryAction: UIAction { _ in actions.perform(item.id, nil) }, menu: nil)
+      button.isSelected = item.selected || (item.kind == "toggle" && item.checked)
+      if item.primary && glyph == nil { button.style = .done }
+    }
+    button.isEnabled = !item.disabled
+    button.accessibilityLabel = label
+    if item.kind == "focus" { button.accessibilityValue = L(item.checked ? "On" : "Off") }
+    if item.danger { button.tintColor = UIColor(palette.danger) }
+    if #available(iOS 26.0, *), item.badge > 0 { button.badge = .count(item.badge) }
+    return button
+  }
+
+  /// The page's menu, drawn as the system's: separators become groups, notes become quiet rows.
+  private static func menu(_ entries: [StackBar.Entry], owner: String, _ actions: StackBarActions) -> UIMenu {
+    var groups: [[UIMenuElement]] = [[]]
+    for entry in entries {
+      switch entry.kind {
+      case "separator":
+        groups.append([])
+      case "note":
+        groups[groups.count - 1].append(UIAction(title: entry.label ?? "", attributes: .disabled) { _ in })
+      default:
+        let id = entry.id
+        let action = UIAction(
+          title: entry.label ?? "", image: image(entry.symbol),
+          attributes: entry.disabled == true ? .disabled : [],
+          state: entry.checked == true ? .on : .off
+        ) { _ in actions.perform(owner, id) }
+        if let detail = entry.detail, !detail.isEmpty { action.subtitle = detail }
+        groups[groups.count - 1].append(action)
+      }
+    }
+    let filled = groups.filter { !$0.isEmpty }
+    if filled.count <= 1 { return UIMenu(children: filled.first ?? []) }
+    return UIMenu(children: filled.map { UIMenu(options: .displayInline, children: $0) })
+  }
+
+  /// Controls that did not fit keep their order and their own behaviour inside More.
+  private static func more(_ items: [StackBar.Item], _ actions: StackBarActions) -> UIBarButtonItem {
+    let children: [UIMenuElement] = items.map { item in
+      if item.kind == "menu" {
+        return UIMenu(title: item.label, image: image(item.symbol), children: menu(item.entries, owner: item.id, actions).children)
+      }
+      let action = UIAction(
+        title: item.label, image: image(item.symbol), attributes: item.disabled ? .disabled : [],
+        state: item.checked || item.selected ? .on : .off
+      ) { _ in actions.perform(item.id, nil) }
+      if item.badge > 0 { action.subtitle = String(item.badge) }
+      return action
+    }
+    let button = UIBarButtonItem(
+      title: nil, image: UIImage(systemName: "ellipsis"), primaryAction: nil, menu: UIMenu(children: children))
+    let waiting = items.reduce(0) { $0 + $1.badge }
+    button.accessibilityLabel = L("More actions")
+    if waiting > 0 {
+      button.accessibilityValue = String(waiting)
+      if #available(iOS 26.0, *) { button.badge = .count(waiting) }
+    }
+    return button
+  }
+
+  private static func hosted<Content: View>(_ content: Content, palette: ChatPalette) -> HostedBarItem {
+    let host = UIHostingController(rootView: LocalizedChatRoot(palette: palette, content: content))
+    host.view.backgroundColor = .clear
+    host.sizingOptions = .intrinsicContentSize
+    let item = HostedBarItem(customView: host.view)
+    item.host = host
+    // The team mark and the account picture are whole controls, not glyphs on shared glass.
+    if #available(iOS 26.0, *) { item.hidesSharedBackground = true }
+    return item
+  }
+
+  private static func teamItem(label: String?, palette: ChatPalette, open: @escaping () -> Void) -> UIBarButtonItem {
+    let item = hosted(StackTeamControl(open: open), palette: palette)
+    item.accessibilityLabel = label
+    return item
+  }
+
+  private static func accountItem(label: String, palette: ChatPalette, open: @escaping () -> Void) -> UIBarButtonItem {
+    let item = hosted(StackAccountControl(label: label, open: open), palette: palette)
+    item.accessibilityLabel = label
+    return item
+  }
+}
+
+/// The team switcher, as the Channels home draws it, from the identity the shell publishes.
+private struct StackTeamControl: View {
+  @EnvironmentObject private var palette: ChatPalette
+  let open: () -> Void
+
+  var body: some View {
+    ChannelsTeamButton(
+      name: palette.values["teamName"] ?? "", photo: palette.values["teamPhoto"] ?? "",
+      availableWidth: 190, open: open)
+  }
+}
+
+private struct StackAccountControl: View {
+  @EnvironmentObject private var palette: ChatPalette
+  let label: String
+  let open: () -> Void
+
+  var body: some View {
+    Button(action: open) {
+      ChatAvatar(
+        name: palette.values["userName"] ?? label, photo: palette.values["userPhoto"] ?? "", size: 36,
+        background: palette.accent, foreground: palette.onAccent, border: palette.rail,
+        presence: palette.values["presence"], round: true
+      ).drawingGroup()
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel(label)
+  }
+}
