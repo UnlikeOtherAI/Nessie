@@ -42,7 +42,8 @@ export class ClientsAdmission {
       || this.retired.has(location.generation)) return false
     const previous = this.location
     if (revision === this.revision) return previous?.key === location.key && previous.address === location.address
-      && previous.generation === location.generation && previous.kind === location.kind && previous.viewKey === location.viewKey
+      && previous.generation === location.generation && previous.kind === location.kind
+      && previous.viewKey === location.viewKey
     if (previous && previous.generation !== location.generation) this.retireScope(previous.generation, true)
     const sameView = previous && location.viewKey && previous.viewKey === location.viewKey
       && previous.kind === location.kind && previous.generation === location.generation

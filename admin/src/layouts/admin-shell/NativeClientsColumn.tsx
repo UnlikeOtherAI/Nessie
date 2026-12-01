@@ -25,7 +25,10 @@ export function NativeClientsColumn({ onDenied, viewKey }: { onDenied: () => voi
     let frame = 0
     let signature: string | undefined
     const send = (bounds: ReturnType<typeof catalogueFrame>) => {
-      const target = window as Window & { __nessieNativeChatEpoch?: number; ReactNativeWebView?: { postMessage(s: string): void } }
+      const target = window as Window & {
+        __nessieNativeChatEpoch?: number
+        ReactNativeWebView?: { postMessage(s: string): void }
+      }
       const epoch = target.__nessieNativeChatEpoch
       if (!epoch || !scope.key || scope.signal.aborted) return
       const message = JSON.stringify({ type: 'nessie:chat-preview', epoch, clientsColumn: { key: viewKey,
@@ -52,7 +55,8 @@ export function NativeClientsColumn({ onDenied, viewKey }: { onDenied: () => voi
     }
   }, [viewKey, scope])
   return <div className="h-full w-full" ref={root}>
-    <NativePhoneChat path={location.pathname} clientsKey={viewKey} onDenied={onDenied} onMounted={() => setMounted(true)} />
+    <NativePhoneChat path={location.pathname} clientsKey={viewKey}
+      onDenied={onDenied} onMounted={() => setMounted(true)} />
     {!mounted && <Skeleton variant="detail" />}
   </div>
 }

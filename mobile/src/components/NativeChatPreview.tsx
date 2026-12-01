@@ -13,9 +13,12 @@ import { nativeReadableForeground } from '../lib/native-readable-foreground'
 
 type ColumnBounds = { left: number; top: number; width: number; height: number }
 type Destination = {
-  viewKey?: string; generation: string; key: string; address: string; parent: string | null; kind: 'chat' | 'menu' | 'clients' | 'clients-column' | 'web'
+  viewKey?: string; generation: string; key: string; address: string; parent: string | null
+  kind: 'chat' | 'menu' | 'clients' | 'clients-column' | 'web'
 }
-type Admission = { viewKey?: string; clients?: boolean; owner: string; path: string; generation: string; routeKey?: string }
+type Admission = {
+  viewKey?: string; clients?: boolean; owner: string; path: string; generation: string; routeKey?: string
+}
 type Column = {
   generation?: string; routeKey?: string; kind: 'panel' | 'menu'; owner: string; epoch: number
   revision: number; json: string; bounds: ColumnBounds
@@ -96,7 +99,8 @@ export function useNativeChatPreview(
     unavailableMenus.current.clear()
     setCreationOwner(null)
     setMountedClientOwner(null)
-    chatModule?.retire(''); setClientsColumn(null); setScreens([]); setColumns([]); setDestination(null); setWebMenuOpen(false)
+    chatModule?.retire('')
+    setClientsColumn(null); setScreens([]); setColumns([]); setDestination(null); setWebMenuOpen(false)
   }, [clientsSession])
   const receiveColumn = (raw: unknown, source: string) => {
     if (!previewModule || !isNativeFileExportSource(source, ADMIN_URL) || !raw || typeof raw !== 'object') return
@@ -130,7 +134,8 @@ export function useNativeChatPreview(
   const receive = (raw: unknown, source: string) => {
     if (!chatModule || !isNativeFileExportSource(source, ADMIN_URL) || !raw || typeof raw !== 'object') return
     const data = raw as Grant & {
-      epoch?: number; destination?: Destination; routeKey?: string; teamGoogleReviewURL?: string; routeBase?: string; surface?: string; viewKey?: string; revision?: number; detach?: boolean
+      epoch?: number; destination?: Destination; routeKey?: string; teamGoogleReviewURL?: string; routeBase?: string
+      surface?: string; viewKey?: string; revision?: number; detach?: boolean
       clientsColumn?: { key: string; generation: string; bounds: ColumnBounds | null }
       retireScope?: string; retire?: boolean; denied?: boolean; accounts?: unknown[]
     }
@@ -187,25 +192,35 @@ export function useNativeChatPreview(
       if (data.surface === 'clients' && !clientsSession.ledger.admit(data)) return
       if (data.surface === 'clients' && !clientsModule?.supportsClientsPage?.(data.path)) {
         const identity = clientsSession.ledger.action(data.owner, data.revision)
-        if (identity) sendAction({ ...identity, epoch: data.epoch, owner: data.owner, id: 'unsupported-clients-page', value: '' })
+        if (identity) sendAction({
+          ...identity, epoch: data.epoch, owner: data.owner, id: 'unsupported-clients-page', value: '',
+        })
         return
       }
       // The public site can differ from the API. Only the installed app chooses it.
       if (data.surface === 'clients') {
         grant.adminOrigin = new URL(ADMIN_URL).origin
         grant.clientsRevision = String(data.revision)
-        const returnTo = nativeTeamGoogleReviewURL(data.teamGoogleReviewURL, data.routeBase, source, ADMIN_URL, data.path)
+        const returnTo = nativeTeamGoogleReviewURL(
+          data.teamGoogleReviewURL, data.routeBase, source, ADMIN_URL, data.path,
+        )
         if (returnTo) grant.teamGoogleReviewURL = returnTo
       }
-      if (data.surface !== 'clients' && data.path !== '/channels-home' && !presentsSheet(data.path)) drawnScope.current = data.generation
+      if (data.surface !== 'clients' && data.path !== '/channels-home' && !presentsSheet(data.path)) {
+        drawnScope.current = data.generation
+      }
       chatModule.admit(grant, chatApiOrigin)
-      const screen = { viewKey: data.surface === 'clients' ? data.viewKey : undefined, clients: data.surface === 'clients', owner: data.owner, path: data.path, routeKey: data.routeKey, generation: data.generation }
+      const screen = {
+        viewKey: data.surface === 'clients' ? data.viewKey : undefined, clients: data.surface === 'clients',
+        owner: data.owner, path: data.path, routeKey: data.routeKey, generation: data.generation,
+      }
       setScreens(prev => [...prev.filter(item => item.owner !== data.owner), screen])
     }
   }
   const home = admissions.find(item => item.path === '/channels-home' && item.generation === destination?.generation)
   const screens = admissions.filter(item => item.path !== '/channels-home')
-  const page = destination && screens.find(screen => screen.generation === destination.generation && !presentsSheet(screen.path)
+  const page = destination && screens.find(screen => screen.generation === destination.generation
+    && !presentsSheet(screen.path)
     && (screen.clients && destination.viewKey ? screen.viewKey === destination.viewKey
       : screen.routeKey === destination.key && screen.path === destination.address))
   const sheets = screens.filter(item => presentsSheet(item.path))
@@ -216,7 +231,8 @@ export function useNativeChatPreview(
   const nativeChannelsRoot = Boolean(home && creationOwner === home.owner)
   const currentColumn = clientsColumn && destination && clientsColumn.key === destination.viewKey
     && clientsColumn.generation === destination.generation ? clientsColumn : null
-  const active = destination ? destination.kind === 'chat' || (destination.kind === 'clients' && Boolean(page?.clients && page.owner === mountedClientOwner && currentColumn?.visible))
+  const active = destination ? destination.kind === 'chat' || (destination.kind === 'clients'
+    && Boolean(page?.clients && page.owner === mountedClientOwner && currentColumn?.visible))
     : screens.some(screen => !screen.clients && !presentsSheet(screen.path))
   const menu = destination?.kind === 'menu' ? columns.find(column => column.kind === 'menu'
       && column.generation === destination.generation && column.routeKey === destination.key) : undefined
@@ -253,12 +269,13 @@ export function useNativeChatPreview(
   const render = (bottom: number, theme: NativeShellPresentation, stackLayer: boolean, header: number,
     shellCovered: boolean) => {
     if (!Screen) return null
-    const palette = { ...nativeChatPalette(theme, bottom, locale),
-      clientsPageVisible: String(Boolean(currentColumn?.visible && page?.owner === mountedClientOwner && !webMenuOpen && !shellCovered)) }
+    const clientsVisible = Boolean(currentColumn?.visible && page?.owner === mountedClientOwner
+      && !webMenuOpen && !shellCovered)
+    const palette = { ...nativeChatPalette(theme, bottom, locale), clientsPageVisible: String(clientsVisible) }
     const send = ({ nativeEvent }: { nativeEvent: NativeChatAction }) => {
       if (page?.clients && page.owner === nativeEvent.owner) {
         const identity = clientsSession.ledger.action(nativeEvent.owner, nativeEvent.clientsRevision)
-        if (identity && (nativeEvent.id === 'clients-mounted' || (!webMenuOpen && !shellCovered && currentColumn?.visible))) {
+        if (identity && (nativeEvent.id === 'clients-mounted' || clientsVisible)) {
           if (nativeEvent.id === 'clients-mounted') setMountedClientOwner(page.owner)
           sendAction({ ...nativeEvent, ...identity, epoch: epoch.current })
         }
@@ -278,10 +295,9 @@ export function useNativeChatPreview(
     }
     if (destination?.kind === 'clients-column') {
       if (stackLayer || !page || !currentColumn) return null
-      const visible = currentColumn.visible && !webMenuOpen && !shellCovered && mountedClientOwner === page.owner
       return <Screen key={page.owner} owner={page.owner} palette={palette}
-        pointerEvents={visible ? 'auto' : 'none'} accessibilityElementsHidden={!visible}
-        style={[{ position: 'absolute', ...currentColumn.bounds }, !visible && styles.covered]} onAction={send} />
+        pointerEvents={clientsVisible ? 'auto' : 'none'} accessibilityElementsHidden={!clientsVisible}
+        style={[{ position: 'absolute', ...currentColumn.bounds }, !clientsVisible && styles.covered]} onAction={send} />
     }
     if (stackLayer && destination) {
       // A first mount needs a drawable web page frame. Keep the web loading/fallback path until then.

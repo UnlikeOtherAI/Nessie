@@ -222,7 +222,8 @@ export const NativeShellFrame = ({
 
   const barStyle = statusBarStyleForNativeBackdrop(hasNativeStatusBackdrop, nativeStatusBackdropIsDark, statusBarStyle)
   useEffect(() => {
-    if (!(chatPreviewEnabled || (nativeClientsEnabled && nativeChatActive)) || (initialLoadPending && !nativeHome) || !hasNativeStatusBackdrop) return
+    if (!(chatPreviewEnabled || (nativeClientsEnabled && nativeChatActive))
+      || (initialLoadPending && !nativeHome) || !hasNativeStatusBackdrop) return
     // UIKit can restore its default ink when a sheet or navigation controller leaves.
     // RN deduplicates identical StatusBar props, even across that handoff.
     const restore = () => setStatusBarStyle(barStyle, false)

@@ -43,7 +43,9 @@ const post = (data: object) => {
 }
 
 // Publish the ledger decision separately from a screen's short-lived credential or menu commands.
-export function NativePhoneDestination({ kind, viewKey }: { viewKey?: string; kind: 'menu' | 'chat' | 'clients' | 'clients-column' | 'web' }) {
+export function NativePhoneDestination({ kind, viewKey }: {
+  viewKey?: string; kind: 'menu' | 'chat' | 'clients' | 'clients-column' | 'web'
+}) {
   const location = useLocation()
   const navigation = usePhoneNavigation()
   const scope = useSyncExternalStore(subscribeTeamContent, readTeamContentContext, readTeamContentContext)
@@ -70,7 +72,9 @@ export function NativePhoneDestination({ kind, viewKey }: { viewKey?: string; ki
     }
   }, [scope, location.key, address, kind, parent, viewKey])
   useLayoutEffect(() => () => {
-    if (supportsNativeChat() || supportsNativeClients()) post({ retireScope: scope.generation, detach: !scope.signal.aborted })
+    if (supportsNativeChat() || supportsNativeClients()) {
+      post({ retireScope: scope.generation, detach: !scope.signal.aborted })
+    }
   }, [scope])
   return null
 }
@@ -231,8 +235,9 @@ export function NativePhoneChat({ path, close, logout, openAccountInWeb, clients
       }
       if (info.id === 'navigate' && info.value !== routeAddress
         && /^\/(?!\/)/.test(info.value) && !/[\\\u0000-\u001f]/.test(info.value)) {
-        if (clients && replacesClientsLocation(path, info.value)) void open(info.value, { replace: true, state: routeState })
-        else if (path === '/channels/new') void open(info.value, { replace: true })
+        if (clients && replacesClientsLocation(path, info.value)) {
+          void open(info.value, { replace: true, state: routeState })
+        } else if (path === '/channels/new') void open(info.value, { replace: true })
         else {
           close?.()
           void open(info.value, isRoute ? { state: { interfaceChatOriginKey: routeKey } } : undefined)
@@ -246,8 +251,10 @@ export function NativePhoneChat({ path, close, logout, openAccountInWeb, clients
       const grantPath = clients ? routeAddress : path
       if (clients && (!clientsPublication || clientsPublication.key !== routeKey
         || clientsPublication.address !== grantPath || clientsPublication.generation !== scope.generation)) return
-      if (isCurrentOwner()) post({ owner, path: grantPath, ...(clients && { surface: 'clients', viewKey: ownerKey,
-        teamGoogleReviewURL: teamGoogleReviewUrl(), routeBase: currentTeamPath(), revision: clientsPublication?.revision }), routeKey, generation: scope.generation, token: credential,
+      if (isCurrentOwner()) post({ owner, path: grantPath, ...(clients && {
+        surface: 'clients', viewKey: ownerKey, teamGoogleReviewURL: teamGoogleReviewUrl(),
+        routeBase: currentTeamPath(), revision: clientsPublication?.revision,
+      }), routeKey, generation: scope.generation, token: credential,
         userId, organizationId, teamId, apiOrigin, sections: current.current.sections,
         messageLinkEntry: new URL(currentAppFolder() + '/login', sharedBrowserOrigin() ?? window.location.origin).href,
         teams: JSON.stringify(current.current.teams.map(({ teamId: id, label, avatarImageUrl: image }) =>
@@ -268,7 +275,8 @@ export function NativePhoneChat({ path, close, logout, openAccountInWeb, clients
       scope.signal.removeEventListener('abort', retire)
       retire()
     }
-  }, [path, clients, supportsSurface, ownerKey, isRoute, signedIn, userId, teamId, organizationId, sessionMode, home, scope])
+  }, [path, clients, supportsSurface, ownerKey, isRoute, signedIn, userId, teamId,
+    organizationId, sessionMode, home, scope])
   useEffect(() => {
     if (token) sendToken.current?.(token)
   }, [path, routeKey, token, userId, teamId, organizationId, sessionMode, sections])
