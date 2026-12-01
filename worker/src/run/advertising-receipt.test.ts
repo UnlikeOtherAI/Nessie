@@ -50,7 +50,7 @@ test('activation seals the stored maximum and daily rate; edits use the receiptâ
   const proposed = { ...args, dailyBudget: 13.25, expectedMaximumAmount: 39.75 }
   assert.equal(advertisingReceiptMatches(update, proposed, receipt), true)
   assert.equal(advertisingReceiptMatches(update, { ...args, dailyBudget: 13.25 }, receipt), false)
-  for (const changed of [{ billing_days: 2 }, { updated_at: receipt.end_at }, { start_at: receipt.updated_at },
+  for (const changed of [{ billing_days: 0 }, { updated_at: receipt.end_at }, { start_at: receipt.updated_at },
     { end_at: receipt.start_at }, { currency: 'USD' }, { time_zone: 'UTC' }, { account_id: 'different' },
     { platform: 'GOOGLE' }, { daily_budget: '13.25' }, { maximum_amount: '30.74' }, { variant_id: 'other' }]) {
     assert.equal(advertisingReceiptMatches(activate, args, { ...receipt, ...changed }), false)
@@ -112,6 +112,8 @@ test('paused deployment binds the saved ad revision, effective market targeting,
   assert.equal(advertisingCreativeReview(name, { ...deploy, platform: 'amazon' }, { ...amazon, effectiveTargeting: {} }, receipt.time_zone), null)
   const newYork = { ...deploy, expectedTimeZone: 'America/New_York', startAt: '2026-11-01T04:00:00Z', endAt: '2026-11-02T05:00:00Z' }
   assert.equal(advertisingCreativeReview(name, newYork, ad, 'America/New_York')?.advertisingMaximum, 2.5)
+  assert.equal(advertisingCreativeReview(name, { ...newYork, platform: 'google', dailyBudget: 2.341, expectedCurrency: 'KWD' },
+    { ...ad, platform: 'GOOGLE' }, 'America/New_York')?.advertisingMaximum, 2.341)
   assert.equal(advertisingCreativeReview(name, { ...newYork, expectedReservationAmount: 5 }, ad, 'America/New_York'), null)
   assert.equal(advertisingCreativeReview(name, newYork, ad, 'unknown'), null)
   const acrossMidnight = { ...newYork, startAt: '2026-11-02T04:59:00Z', endAt: '2026-11-02T05:01:00Z' }

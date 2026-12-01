@@ -25,8 +25,8 @@ export function advertisingSchedule(startAt: unknown, endAt: unknown, timeZone: 
 export function advertisingDeploymentReservation(args: Record<string, unknown>, timeZone: unknown) {
   const schedule = advertisingSchedule(args.startAt, args.endAt, timeZone)
   if (!schedule || typeof args.dailyBudget !== 'number' || !Number.isFinite(args.dailyBudget) || args.dailyBudget <= 0) return null
-  const amount = new Prisma.Decimal(args.dailyBudget).mul(schedule.billingDays)
-    .toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP)
-  if (amount.lte(0) || !Number.isSafeInteger(amount.mul(100).toNumber())) return null
-  return { ...schedule, amount: amount.toNumber() }
+  const total = new Prisma.Decimal(args.dailyBudget).mul(schedule.billingDays)
+  const amount = total.toNumber()
+  if (!Number.isFinite(amount) || amount <= 0 || !total.eq(amount)) return null
+  return { ...schedule, amount }
 }
