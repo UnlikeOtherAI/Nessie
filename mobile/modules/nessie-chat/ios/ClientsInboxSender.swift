@@ -1,0 +1,159 @@
+import SwiftUI
+
+struct ClientsInboxSender: View {
+  let api: ChatAPI
+  let id: String
+  let sender: String
+  let query: [String: String]
+  let navigate: (String) -> Void
+  @State private var page = ChatValue.null
+  @State private var messages: [ChatValue] = []
+  @State private var sources: [String: ChatValue] = [:]
+  @State private var cursor = ""
+  @State private var activityMessages: [ChatValue] = []
+  @State private var activityCursors: [String: String] = [:]
+  private var timeline: [ChatValue] {
+    (messages + activityMessages).sorted { (time($0), $0.id) < (time($1), $1.id) }
+  }
+  private func time(_ message: ChatValue) -> String {
+    message["occurredAt"].text.isEmpty ? message["createdAt"].text : message["occurredAt"].text
+  }
+  @State private var selected: [String] = []
+  @State private var busy = false
+  @State private var error = ""
+  @State private var requestKey = UUID()
+  @State private var pending: [String: Any]?
+  private var base: String { "/api/comms/conversations/" + inboxSegment(id) + "/sender" }
+  private var draft: ChatComposerDraft { api.drafts.composer(channel: "clients:sender:" + sender, thread: query["endpoint"]) }
+  private var target: ChatValue? {
+    let targets = page["replyTargets"].items
+    if let first = selected.first, let message = messages.first(where: { $0.id == first }),
+      let stream = sources[message["conversationId"].text]?["streams"].items.first(where: { $0.id == message["streamId"].text }) {
+      return targets.first { $0["endpointId"].text == stream["endpointId"].text }
+    }
+    if let endpoint = query["endpoint"] { return targets.first { $0["endpointId"].text == endpoint } }
+    return targets.first { $0["endpointId"].text == page["sources"].items.first?["endpointId"].text } ?? targets.first
+  }
+  var body: some View {
+    @Bindable var writing = draft
+    List {
+      if page == .null && error.isEmpty { ProgressView() }
+      if !cursor.isEmpty || !activityCursors.isEmpty {
+        Button(inboxText("reader.earlierMessages")) { Task { await read(more: true) } }.disabled(busy)
+      }
+      ForEach(timeline, id: \.id) { message in
+        if message["conversationId"].text.isEmpty {
+          if let activity = page["activities"].items.first(where: { $0["threadId"].text == message["threadId"].text }) {
+            if message["restricted"].yes { Text(L("Restricted message")) }
+            else if message["deletedAt"] != .null { Text(L("Message deleted")) }
+            else {
+              Text(message["content"].text).textSelection(.enabled)
+              ChatCards(channel: .object(["id": activity["channelId"]]), api: api, message: message, navigate: navigate)
+            }
+          }
+        } else {
+          sourceMessage(message)
+        }
+      }
+      ForEach(page["activities"].items, id: \.self) { activity in
+        Button(inboxText("agentLine.activity")) {
+          navigate("/channels/" + inboxSegment(activity["channelId"].text) + "/threads/" + inboxSegment(activity["threadId"].text))
+        }
+      }
+      if !error.isEmpty { Text(error).foregroundStyle(.red); Button(inboxText("tickets.retry")) { Task { await read() } } }
+    }
+    .navigationTitle(page["sources"].items.first?["customerLabel"].text ?? inboxText("reader.title"))
+    .refreshable { await read() }.task { await read() }
+    .safeAreaInset(edge: .bottom) {
+      if page != .null {
+        VStack(alignment: .leading) {
+          if let target {
+            Text(inboxText("sender.askAgent").replacingOccurrences(of: "{{agent}}", with: target["agent"]["name"].text))
+            Text(inboxText(selected.isEmpty ? "sender.all" : "sender.selected")
+              .replacingOccurrences(of: "{{count}}", with: String(selected.isEmpty ? page["emailCount"].count : selected.count)))
+              .font(.caption)
+            TextField(inboxText("sender.instructions"), text: $writing.text, axis: .vertical)
+              .textFieldStyle(.roundedBorder).disabled(busy || pending != nil)
+            Button(inboxText(pending == nil ? "sender.prepare" : "sender.retry")) { Task { await request(target) } }
+              .disabled(busy || writing.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+          } else { Text(inboxText("sender.noAgent")).font(.footnote) }
+        }.padding().background(.regularMaterial)
+      }
+    }
+  }
+  @ViewBuilder private func sourceMessage(_ message: ChatValue) -> some View {
+    let conversation = sources[message["conversationId"].text] ?? .null
+    let stream = conversation["streams"].items.first { $0.id == message["streamId"].text }
+    VStack(alignment: .leading, spacing: 8) {
+      if message["kind"].text == "inbound" && !message["deletedByCustomer"].yes && conversation["permissions"]["canNote"].yes {
+        Toggle(stream?["subject"].text ?? conversation["topic"].text, isOn: Binding(
+          get: { selected.contains(message.id) }, set: { checked in
+            selected.removeAll { $0 == message.id }
+            if checked { selected.append(message.id) }
+            requestKey = UUID()
+          })).disabled(busy || pending != nil || (selected.count >= 200 && !selected.contains(message.id)))
+      } else { Text(conversation["topic"].text).font(.caption) }
+      ClientsInboxMessage(api: api, base: "/api/comms/conversations/" + inboxSegment(conversation.id),
+        message: message, translation: .null)
+      Button(inboxText("sender.openConversation")) {
+        var next = query
+        next.removeValue(forKey: "sender")
+        navigate(inboxPath("/comms/conversations/" + inboxSegment(conversation.id), next))
+      }.buttonStyle(.borderless)
+    }
+  }
+
+  @MainActor private func read(more: Bool = false) async {
+    guard !busy else { return }
+    busy = true
+    defer { busy = false }
+    var args = ["identityId": sender]
+    args["endpointId"] = query["endpoint"]
+    if more { args["before"] = cursor }
+    do {
+      if more && cursor.isEmpty { try await readActivities(more: true); return }
+      let result = try await api.get(inboxPath(base, args))
+      if !more { page = result; sources = [:] }
+      for source in result["sources"].items { sources[source.id] = source }
+      var unique = [String: ChatValue]()
+      if more { for message in messages { unique[message.id] = message } }
+      for message in result["messages"].items { unique[message.id] = message }
+      messages = unique.values.sorted { ($0["occurredAt"].text, $0.id) < ($1["occurredAt"].text, $1.id) }
+      cursor = result["nextCursor"].text
+      if !more && pending == nil { selected.removeAll { unique[$0] == nil } }
+      try await readActivities(more: more)
+      error = ""
+    } catch { self.error = error.localizedDescription }
+  }
+  @MainActor private func readActivities(more: Bool) async throws {
+    var unique: [String: ChatValue] = [:]
+    if more { for item in activityMessages { unique[item.id] = item } }
+    for activity in page["activities"].items {
+      let thread = activity["threadId"].text
+      if more && activityCursors[thread] == nil { continue }
+      let result = try await ChatTranscriptPage.read(api, thread: thread, root: nil, before: more ? activityCursors[thread] : nil)
+      for item in result.messages where item["role"].text != "system" { unique[item.id] = item }
+      activityCursors[thread] = result.cursor
+    }
+    activityMessages = Array(unique.values)
+  }
+  @MainActor private func request(_ target: ChatValue) async {
+    guard !busy else { return }
+    busy = true
+    var selection: [String: Any] = ["kind": selected.isEmpty ? "all" : "selected"]
+    if !selected.isEmpty { selection["messageIds"] = selected }
+    var body: [String: Any] = ["clientMessageId": requestKey.uuidString, "agentEndpointId": target["endpointId"].text,
+      "content": draft.text, "selection": selection]
+    body["endpointId"] = query["endpoint"]
+    pending = pending ?? body
+    do {
+      try await api.get(inboxPath(base + "/request", ["identityId": sender]), "POST", pending)
+      draft.clear()
+      selected.removeAll()
+      pending = nil
+      requestKey = UUID()
+      busy = false
+      await read()
+    } catch { self.error = error.localizedDescription; busy = false }
+  }
+}
