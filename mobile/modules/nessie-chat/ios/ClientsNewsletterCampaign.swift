@@ -117,43 +117,36 @@ struct NewsletterCampaign: View {
     let data = store.records["report"] ?? .null
     let auth = store.records["authorization"] ?? .null
     if status == "sending" {
+      Text(newsletterText("status.sentSoFar", ["sent":counts["sent"].count.formatted(), "total":counts["recipients"].count.formatted()]))
       ProgressView(value: Double(counts["sent"].count + counts["failed"].count), total: Double(max(1, counts["recipients"].count)))
       if auth["status"].text == "required" {
         Text(newsletterText("resume.required"))
         Button(newsletterText("resume.action")) { action = .resume }
           .disabled(auth["pendingRecipients"].count == 0 || auth["deliveryInProgress"].yes || campaign["sender"] == .null)
       } else if auth["status"].text != "active" { Text(newsletterText("resume.unavailable")) }
-      if campaign["paused"] != .null { Text(newsletterText("status.pausedUntil", ["when":newsletterDate(campaign["paused"]["until"].text)])) }
+      if auth["status"].text == "active", campaign["paused"] != .null {
+        Text(newsletterText("report.paused." + campaign["paused"]["reason"].text, ["when":newsletterDate(campaign["paused"]["until"].text)]))
+        if campaign["paused"]["reason"].text == "senderUnavailable" {
+          Button(newsletterText("setup.noSenderLink")) { store.open("/admin/email-addresses") }
+        }
+      }
     } else {
+      let metrics = NewsletterMetrics(counts:counts)
+      let finished = newsletterInstant(campaign["completedAt"].text) ?? newsletterInstant(campaign["sentAt"].text)
+      let justSent = counts["opened"].count == 0 && counts["clicked"].count == 0 && metrics.left == 0
+        && (finished.map { Date().timeIntervalSince($0) < 86_400 } ?? false)
       Text(newsletterText("report.sentLine", ["when":newsletterDate(campaign["sentAt"].text), "list":listName,
                                                "count":counts["recipients"].count.formatted()]))
-      LabeledContent(newsletterText("report.delivered"), value: max(0,counts["sent"].count-counts["bounced"].count).formatted())
-      ForEach(["opened","clicked","bounced"], id: \.self) {
-        LabeledContent(newsletterText("outcomes." + $0), value: counts[$0].count.formatted())
-      }
-      LabeledContent(newsletterText("outcomes.unsubscribed"), value: (counts["unsubscribedList"].count + counts["unsubscribedAll"].count).formatted())
+      engagement(metrics, justSent:justSent)
+      LabeledContent(newsletterText("report.delivered"), value:newsletterText("report.deliveredValue",
+        ["count":metrics.delivered.formatted(), "total":counts["recipients"].count.formatted()]))
       if counts["failed"].count > 0 { LabeledContent(newsletterText("report.failed"), value:counts["failed"].count.formatted()) }
       if case .object(let reasons) = data["skipped"] {
         ForEach(reasons.keys.sorted(), id: \.self) { reason in
           if let count = reasons[reason]?.count, count > 0 { Text(newsletterText("skipped." + reason, ["count":count.formatted()])) }
         }
       }
-      Section(newsletterText("report.firstDay")) {
-        Chart {
-          ForEach(data["firstDay"].items, id: \.self) { hour in
-            ForEach(["opens","clicks"], id: \.self) { metric in
-              LineMark(x: .value(newsletterText("report.afterSending"), hour["hour"].count),
-                       y: .value(newsletterText("report." + metric), hour[metric].count))
-                .foregroundStyle(by: .value(newsletterText("table.status"), newsletterText("report." + metric)))
-            }
-          }
-        }.frame(height: 160)
-      }
-      Section(newsletterText("report.links")) {
-        ForEach(data["links"].items, id: \.self) { link in
-          LabeledContent(link["label"].text.isEmpty ? link["url"].text : link["label"].text, value: link["clicksTotal"].count.formatted())
-        }
-      }
+      activity(data, justSent:justSent)
       if case .object(let reasons) = data["unsubscribeReasons"], !reasons.isEmpty {
         Section(newsletterText("report.reasons")) {
           ForEach(reasons.keys.sorted(), id: \.self) { key in
@@ -166,10 +159,10 @@ struct NewsletterCampaign: View {
       let id = [campaign["agentId"],follow["byList"][campaign["listId"].text],follow["defaultAgentId"]].first { !$0.text.isEmpty }
       if let agent = store.rows("agents").first(where: { $0["id"] == id }) {
         Text(newsletterText("report.followUpLine", ["name":agent.label]))
-      }
-      if chat != .null {
-        Button(newsletterText("report.openConversation")) { store.open("/channels/" + chat["channelId"].text + "/threads/" + chat["threadId"].text) }
-      }
+        if chat != .null {
+          Button(newsletterText("report.openConversation", ["name":agent.label])) { store.open("/channels/" + chat["channelId"].text + "/threads/" + chat["threadId"].text) }
+        } else { Text(newsletterText("report.notToldYet")) }
+      } else { Text(newsletterText("report.noFollowUp")) }
       let audience = data["resendAudience"]
       if audience["newPeople"].count + audience["unopened"].count > 0 {
         Button(newsletterText("actions.resend")) { action = .resend }
@@ -178,6 +171,49 @@ struct NewsletterCampaign: View {
       if !children.isEmpty {
         Section(newsletterText("report.resends")) {
           ForEach(children, id: \.id) { child in Button(child.label) { store.openItem(child.id) } }
+        }
+      }
+    }
+  }
+  @ViewBuilder private func engagement(_ metrics: NewsletterMetrics, justSent: Bool) -> some View {
+    let counts = metrics.counts
+    if justSent { Text(newsletterText("report.justSent")) }
+    else {
+      ForEach(["opened","clicked"], id: \.self) { metric in
+        let average = NewsletterMetrics.average(metric, in:store.rows("campaigns"))
+        LabeledContent(newsletterText("outcomes." + metric), value:metrics.rate(metric).formatted(.percent.precision(.fractionLength(1))))
+        Text(newsletterText("report." + metrics.comparison(metric, with:average), ["average":average.formatted(.percent.precision(.fractionLength(1)))]))
+      }
+      LabeledContent(newsletterText("outcomes.bounced"), value:counts["bounced"].count.formatted())
+      Text(newsletterText("report.bouncedDetail", ["rate":metrics.rate("bounced").formatted(.percent.precision(.fractionLength(1)))]))
+      LabeledContent(newsletterText("outcomes.unsubscribed"), value:metrics.left.formatted())
+      Text(newsletterText(metrics.left == 0 ? "report.nobodyLeft" : "report.leftDetail",
+        ["fromList":counts["unsubscribedList"].count.formatted(), "all":counts["unsubscribedAll"].count.formatted()]))
+    }
+  }
+  @ViewBuilder private func activity(_ data: ChatValue, justSent: Bool) -> some View {
+    if !justSent {
+      Section(newsletterText("report.firstDay")) {
+        Chart {
+          ForEach(data["firstDay"].items, id: \.self) { hour in
+            ForEach(["opens","clicks"], id: \.self) { metric in
+              LineMark(x: .value(newsletterText("report.afterSending"), hour["hour"].count),
+                       y: .value(newsletterText("report." + metric), hour[metric].count))
+                .foregroundStyle(by: .value(newsletterText("table.status"), newsletterText("report." + metric)))
+            }
+          }
+        }.frame(height: 160)
+      }
+    }
+    if !data["links"].items.isEmpty {
+      Section(newsletterText("report.links")) {
+        ForEach(data["links"].items, id: \.self) { link in
+          VStack(alignment:.leading) {
+            if !link["label"].text.isEmpty { Text(link["label"].text) }
+            Text(link["url"].text)
+            LabeledContent(newsletterText("report.peopleClicked"), value:link["clickedUnique"].count.formatted())
+            LabeledContent(newsletterText("report.totalClicks"), value:link["clicksTotal"].count.formatted())
+          }
         }
       }
     }

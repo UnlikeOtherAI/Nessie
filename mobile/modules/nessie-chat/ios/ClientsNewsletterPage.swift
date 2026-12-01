@@ -19,11 +19,14 @@ func newsletterText(_ key: String, _ replacements: [String: String] = [:]) -> St
   }
 }
 
-func newsletterDate(_ value: String) -> String {
+func newsletterInstant(_ value: String) -> Date? {
   let parser = ISO8601DateFormatter()
   parser.formatOptions = [.withInternetDateTime,.withFractionalSeconds]
-  let date = parser.date(from:value) ?? ISO8601DateFormatter().date(from:value)
-  return date?.formatted(date:.abbreviated,time:.shortened) ?? value
+  return parser.date(from:value) ?? ISO8601DateFormatter().date(from:value)
+}
+
+func newsletterDate(_ value: String) -> String {
+  newsletterInstant(value)?.formatted(date:.abbreviated,time:.shortened) ?? value
 }
 
 extension ChatValue {

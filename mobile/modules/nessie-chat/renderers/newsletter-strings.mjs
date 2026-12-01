@@ -11,7 +11,7 @@ const groups = ['status', 'outcomes', 'reasons', 'home.filters', 'home.titles', 
   'forms.tabs', 'forms.setup.look.styles', 'forms.signups.states', 'forms.signups.filters', 'forms.signups.flags',
   'forms.signups.blocked', 'recipients.filters', 'performance.range', 'builder.fields', 'builder.choices',
   'builder.blocks', 'builder.placeholders', 'builder.style', 'builder.richText', 'builder.pictures.slots',
-  'recipients.bounce', 'recipients.scope', 'recipients.failures', 'settings.subscriberAlerts', 'settings.challenge.providers',
+  'recipients.bounce', 'recipients.scope', 'recipients.failures', 'settings.subscriberAlerts', 'settings.challenge.providers', 'report.paused',
   'designs.industries', 'designs.brand.places', 'layouts.names', 'templates.names', 'templates.copy', 'skipped', 'setup.steps']
 const strings = {}
 const unconfirmed = { 'en-US': '{{count}} without confirmed consent', 'en-GB': '{{count}} without confirmed consent',
@@ -30,6 +30,7 @@ for (const lang of ['en-GB', 'en-US', 'cs', 'de', 'es', 'fr', 'it', 'en']) {
       if (typeof value !== 'string') { flatten(value, key); continue }
       const base = key.replace(/_(one|few|other|many|zero|two)$/, '')
       if (literalKeys.has(base) || groups.some(group => key.startsWith(group + '.'))
+          || ['report.typical', 'report.above', 'report.below', 'table.opened', 'table.clicked'].includes(key)
           || /^(send|duplicate|resend|schedule|resume)\.(confirm|title)$/.test(base)
           || ['forms.signups.empty', 'forms.signups.search', 'forms.signups.filterLabel',
             'recipients.empty', 'recipients.search', 'recipients.filterLabel', 'layouts.copy.caption', 'layouts.copy.itemHeading'].includes(key)) {
