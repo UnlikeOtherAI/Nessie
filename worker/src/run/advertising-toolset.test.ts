@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { generateKeyPairSync, randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { AuthorizedActionContextSchema, captureActorAuthorityReference, type RunExecuteJobPayload } from '@nessie/schemas'
-import type { safeFetch } from '@nessie/runtime'
+import { deepCrmArgumentsSha256, type safeFetch } from '@nessie/runtime'
 import { advertisingToolset } from './advertising-toolset.js'
 import type { ExecutionDependencies, RunContext } from './execute/types.js'
 import { ADGOES_MCP } from './advertising-transport.js'
@@ -57,6 +57,7 @@ test('a durable specialist discovers only enabled operations and rechecks the se
   const teamAlert = { id: randomUUID(), project_id: projectId, campaign_id: campaignId, title: 'Review delivery',
     is_resolved: false }
   const decision = { id: randomUUID(), campaign_id: campaignId }
+  const signedReservations: number[] = []
   const send: typeof safeFetch = async (url, init) => {
     if (String(url) !== ADGOES_MCP) {
       const token = 'test.' + Buffer.from(JSON.stringify({ jti: 'proof', tv: 2 })).toString('base64url') + '.sig'
@@ -69,6 +70,13 @@ test('a durable specialist discovers only enabled operations and rechecks the se
       return new Response(null, { status: 202 })
     }
     if (method === 'tools/call') submitted = params
+    if (method === 'tools/call' && params.name === 'adgoes_deploy_paused_ad') {
+      const signed = new Headers(init?.headers).get('X-Nessie-Context')!.split('.')[1]!
+      const bound = JSON.parse(Buffer.from(signed, 'base64url').toString())
+      assert.equal(bound.approved, true)
+      assert.equal(bound.args_sha256, deepCrmArgumentsSha256(params.arguments))
+      signedReservations.push(params.arguments.expectedReservationAmount)
+    }
     if (method === 'tools/call' && params.name.startsWith('adgoes_team_')) {
       const signed = new Headers(init?.headers).get('X-Nessie-Context')!.split('.')[1]!
       const bound = JSON.parse(Buffer.from(signed, 'base64url').toString())
@@ -143,6 +151,13 @@ test('a durable specialist discovers only enabled operations and rechecks the se
     expectedAdUpdatedAt: creative.updatedAt, expectedTargetingUpdatedAt: creative.targetingUpdatedAt }
   assert.equal((await review(proposed, 'verify-ad'))?.advertisingMaximum, 20)
   assert.deepEqual(submitted, { name: 'adgoes_ad_get', arguments: { projectId, campaignId, adId } })
+  assert.equal((await set.dispatch('adgoes_deploy_paused_ad', { ...proposed, expectedReservationAmount: 99 },
+    'wrong-reservation', undefined, true)).success, false)
+  assert.deepEqual(submitted, { name: 'adgoes_platform_accounts_list', arguments: { projectId } })
+  assert.deepEqual(signedReservations, [])
+  await set.dispatch('adgoes_deploy_paused_ad', { ...proposed, expectedReservationAmount: 20 },
+    'signed-reservation', undefined, true)
+  assert.deepEqual(signedReservations, [20])
   account.currency = 'USD'
   assert.equal(await review(proposed, 'changed-account'), null)
   account.currency = 'EUR'

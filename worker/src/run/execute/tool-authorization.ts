@@ -294,6 +294,20 @@ export const authorizeToolExecution = async (
     ? await resolveHostedEmailSend(prisma, context, toolActorContext, args, toolCallId, auth.resumeState?.messageId)
     : undefined
   if (hostedEmailSend) args = hostedEmailSend.args
+  let deploymentReview: Record<string, unknown> | null | undefined
+  if (fileTool?.advertisingApproverId && toolName === 'adgoes_deploy_paused_ad') {
+    deploymentReview = await fileTool.readAdvertisingReview?.(args, toolCallId)
+    const amount = deploymentReview?.advertisingReservation ?? deploymentReview?.advertisingMaximum
+    const mustMatch = Boolean(toolActorContext.approval) || args.expectedReservationAmount !== undefined
+    if (typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0 ||
+        mustMatch && args.expectedReservationAmount !== amount) {
+      return { decision: 'deny', result: toolDeniedResult(toolName, args, {
+        message: 'Confirm the reservation for the selected account, daily budget and delivery dates.',
+        reason: 'tool_arguments_invalid',
+      }) }
+    }
+    args = normalizeAdvertisingArguments({ ...args, expectedReservationAmount: amount }, toolName)
+  }
   const resumedGmail = toolName === 'gmail_draft_send'
     ? await resolveFrozenGmailSendApproval(prisma, context, toolActorContext, args)
     : null
@@ -343,7 +357,7 @@ export const authorizeToolExecution = async (
       }) }
     }
     if (needsAdvertisingReview(toolName, args)) {
-      const review = await fileTool.readAdvertisingReview?.(args, toolCallId)
+      const review = deploymentReview ?? await fileTool.readAdvertisingReview?.(args, toolCallId)
       const fingerprint = review && deepCrmArgumentsSha256({ args, review })
       const approved = verifiedApprovalId ? await prisma.approvalRequest.findFirst({
         where: { id: verifiedApprovalId, organizationId: context.channel.organizationId, agentId: context.agent.id,
