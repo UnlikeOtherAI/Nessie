@@ -267,6 +267,8 @@ test('canonical campaign names, destination, markets, targeting and platform all
   assert.equal(await confirmCampaign({ destinationUrl: null, industry: '', goal: 'Awareness' },
     { ...saved, destination_url: null, industry: null, goal_type: 'SUBSCRIPTION_START' }), true)
   assert.equal(await confirmCampaign({ markets: '["Congo (DRC)", "CZ", "Czechia"]' }, { ...saved, markets: ['CD', 'CZ'] }), true)
+  assert.equal(await confirmCampaign({ markets: 'UK' }, { ...saved, markets: ['UK'] }), false)
+  assert.equal(await confirmCampaign({ markets: 'UK' }, { ...saved, markets: ['GB'] }), true)
   const weights = { reddit: 25, google: 75, linkedin: 0 }
   assert.equal(await confirmCampaign({ platformWeights: weights, platforms: 'google,reddit' },
     { ...saved, platform_weights: weights }), true)
