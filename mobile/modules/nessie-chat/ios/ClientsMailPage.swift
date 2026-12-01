@@ -37,14 +37,19 @@ struct ClientsMailRoute {
 }
 
 struct ClientsMailPage: View {
+  @Environment(\.nativeClientsPageVisible) private var pageVisible
   let api: ChatAPI
   let route: String
   let navigate: (String) -> Void
   var body: some View {
     let destination = ClientsMailRoute(route)
     let identity = destination.parts.count == 3 ? destination.path(destination.base) : route
-    ClientsMailScreen(api: api, route: destination, navigate: navigate)
-      .id(identity).id(ObjectIdentifier(api))
+    if pageVisible {
+      ClientsMailScreen(api: api, route: destination, navigate: navigate)
+        .id(identity).id(ObjectIdentifier(api))
+    } else {
+      Color.clear.navigationTitle(mailText("mail.mail"))
+    }
   }
 }
 
@@ -53,6 +58,7 @@ private struct ClientsMailScreen: View {
   let route: ClientsMailRoute
   let navigate: (String) -> Void
   @Environment(\.scenePhase) private var phase
+  @State private var connecting = false
   @State private var accounts: [ChatValue]?
   @State private var error: String?
   @State private var revision = 0
@@ -92,7 +98,7 @@ private struct ClientsMailScreen: View {
                 }
               }
             }
-            Button(mailText("mail.connectOwn")) { navigate("/settings/accounts?tab=mail") }
+            Button(mailText("mail.connectOwn")) { connecting = true }
             if !accounts.isEmpty { programs }
           }
         } else if let account {
@@ -124,6 +130,11 @@ private struct ClientsMailScreen: View {
           if account["canRead"].yes { programs }
         } label: { Image(systemName: "ellipsis.circle") }
       }
+    }
+    .confirmationDialog(mailText("connect.question"), isPresented: $connecting, titleVisibility: .visible) {
+      Button(mailText("mail.provider.gmail")) { navigate("/settings/google") }
+      Button(mailText("connect.other")) { navigate("/settings/accounts?tab=mail") }
+      Button(mailText("setup.cancel"), role: .cancel) {}
     }
     .task(id: revision) { await reload() }
     .onChange(of: phase) { _, value in if value == .active { revision += 1 } }
