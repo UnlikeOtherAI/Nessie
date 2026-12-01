@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { generateKeyPairSync, randomUUID } from 'node:crypto'
 import test from 'node:test'
-import { AuthorizedActionContextSchema, captureActorAuthorityReference, type RunExecuteJobPayload } from '@nessie/schemas'
+import { advertisingBudgetSource, AuthorizedActionContextSchema, captureActorAuthorityReference, type RunExecuteJobPayload } from '@nessie/schemas'
 import { deepCrmArgumentsSha256, type safeFetch } from '@nessie/runtime'
 import { advertisingToolset } from './advertising-toolset.js'
 import type { ExecutionDependencies, RunContext } from './execute/types.js'
@@ -58,6 +58,7 @@ test('a durable specialist discovers only enabled operations and rechecks the se
     is_resolved: false }
   const decision = { id: randomUUID(), campaign_id: campaignId }
   const signedReservations: number[] = []
+  let conflictMode: 'http' | 'tool' = 'http'
   const send: typeof safeFetch = async (url, init) => {
     if (String(url) !== ADGOES_MCP) {
       const token = 'test.' + Buffer.from(JSON.stringify({ jti: 'proof', tv: 2 })).toString('base64url') + '.sig'
@@ -70,6 +71,10 @@ test('a durable specialist discovers only enabled operations and rechecks the se
       return new Response(null, { status: 202 })
     }
     if (method === 'tools/call') submitted = params
+    if (method === 'tools/call' && params.name === 'adgoes_deployment_set_status' && params.arguments.platform === 'amazon') {
+      return conflictMode === 'http' ? new Response(null, { status: 409 }) : Response.json({ jsonrpc: '2.0', id,
+        result: { isError: true, content: [{ type: 'text', text: 'Review the current provider budget policy, possible overdelivery and reservation' }] } })
+    }
     if (method === 'tools/call' && params.name === 'adgoes_deploy_paused_ad') {
       const signed = new Headers(init?.headers).get('X-Nessie-Context')!.split('.')[1]!
       const bound = JSON.parse(Buffer.from(signed, 'base64url').toString())
@@ -130,6 +135,22 @@ test('a durable specialist discovers only enabled operations and rechecks the se
   assert.equal((await set.dispatch(ack, ackArgs, 'approved-alert', undefined, true)).success, true)
   assert.deepEqual(submitted, { name: 'adgoes_team_alerts_list', arguments: { alertId: teamAlert.id, is_resolved: 'true' } })
   const activationEntry = set.entries.find(row => row.exposedName === 'adgoes_deployment_set_status')!
+  const { expectedMaximumAmount: reservation, ...native } = activation
+  const offer = { version: 1, mode: 'PROVIDER_AVERAGE_DAILY', policyId: 'AMAZON_SP_DAILY_V1',
+    platform: 'amazon', accountId: native.accountId, providerCampaignId: 'provider-ad', receiptRevision: native.expectedUpdatedAt,
+    currentDailyBudget: native.expectedDailyBudget, dailyBudget: native.expectedDailyBudget,
+    currency: native.expectedCurrency, timeZone: native.expectedTimeZone,
+    startAt: native.expectedStartAt, endAt: native.expectedEndAt,
+    billingPeriod: 'CALENDAR_MONTH', aggregateRule: 'AVERAGE_DAILY_TIMES_DAYS_IN_MONTH', verifiedBillingPeriodLimit: null,
+    providerFlightHardCap: null, localReservationAmount: reservation, sourceUrl: advertisingBudgetSource.amazon,
+    overdelivery: { basis: 'UNUSED_DAILY_BUDGET', maximumAdditionalPercent: 25 } }
+  for (const mode of ['http', 'tool'] as const) {
+    conflictMode = mode
+    const rejected = await set.dispatch('adgoes_deployment_set_status', { ...native, platform: 'amazon',
+      expectedBudgetTerms: offer }, 'terms-conflict', undefined, true)
+    assert.equal(rejected.success, false)
+    assert.match(rejected.output, /original requester to review a new approval/)
+  }
   assert.equal(activationEntry.advertisingApproverId, user)
   const verify = activationEntry.verifyAdvertisingReceipt!
   assert.equal(await verify(activation, 'consent'), true)

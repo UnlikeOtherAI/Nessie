@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { normalizeAdvertisingArguments } from './advertising-arguments.js'
-import { advertisingBudgetSource, verifiedAverageBudgetTerms } from './advertising-budget.js'
+import { advertisingBudgetSource } from '@nessie/schemas'
+import { budgetTermsConflict, verifiedAverageBudgetTerms } from './advertising-budget.js'
 import { confirmedAdvertisingEdit } from './advertising-outcome.js'
 import { verifiedAdvertisingReport, verifiedDeploymentObservation } from './advertising-observation.js'
 import { publicAdvertisingAssetResult, containsPrivateAssetTransfer, publicAdvertisingCreative } from './advertising-assets.js'
@@ -152,6 +153,8 @@ test('asset reads and handoffs project approved metadata and never expose transf
 })
 
 test('Amazon and Microsoft average terms pin the verified account policy, reservation and exact offer', () => {
+  assert.equal(budgetTermsConflict([{ type: 'text', text: 'Review the current provider budget policy, possible overdelivery and reservation' }]), true)
+  assert.equal(budgetTermsConflict([{ type: 'text', text: 'Account unavailable' }, null, {}]), false)
   const native = { ...receipt, campaign_id: 'external', platform: 'AMAZON', budget_mode: 'PROVIDER_AVERAGE_DAILY',
     local_reservation_amount: receipt.maximum_amount, maximum_amount: null }
   const offer = { version: 1, mode: 'PROVIDER_AVERAGE_DAILY', policyId: 'AMAZON_SP_DAILY_V1',

@@ -180,6 +180,8 @@
       "adgoes_asset_upload_begin": "Request a file upload",
       "adgoes_deployment_budget_terms": "Read provider budget terms"
     },
+    "amazonPolicySource": "Amazon Ads daily budget policy",
+    "microsoftPolicySource": "Microsoft Advertising budget policy",
     "terms": {
       "alert": "Alert",
       "campaign": "Campaign",

@@ -21,6 +21,7 @@ import {
 } from '../../../facades/approvals/gate-hooks'
 import { useToasts } from '../../../providers/ToastProvider'
 import { MailboxSendApprovalPreview } from './MailboxSendApprovalPreview'
+import { AdvertisingApprovalTerms } from './AdvertisingApprovalTerms'
 import { TicketPublicationApprovalPreview } from './TicketPublicationApprovalPreview'
 import type { ApprovalGateMetadata } from '@nessie/schemas'
 import { ActorName, useActorNames } from '../../shared/ActorName'
@@ -83,9 +84,6 @@ const readString = (
   const value = context?.[key]
   return typeof value === 'string' && value.length > 0 ? value : null
 }
-
-const objectValue = (value: unknown): Record<string, unknown> | null =>
-  value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : null
 
 /**
  * The in-thread doorway for a suspended tool gate. Approval data is never
@@ -228,8 +226,6 @@ export const ApprovalGate = ({
     context?.['advertisingUploadReady'] === true &&
     Boolean(me?.user.id && readString(context, 'advertisingHandoffOwner') === me.user.id) &&
     uploadClient && /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/iu.test(uploadClient)
-  const terms = objectValue(context?.['advertisingBudgetTerms'])
-  const overdelivery = objectValue(terms?.['overdelivery'])
   const providerAuthorization = advertising === 'adgoes_platform_account_connect' && approval.data?.status === 'approved' &&
     me?.user.id && readString(context, 'advertisingHandoffOwner') === me.user.id
     ? readString(context, 'advertisingAuthorizationUrl') : null
@@ -300,35 +296,7 @@ export const ApprovalGate = ({
           {audience}
         </p>
       ) : null}
-      {advertising && context ? <dl className="mt-2 grid gap-1 text-sm">
-        {([
-          ['client', context['advertisingClient']],
-          ['alert', context['advertisingAlert']], ['campaign', context['advertisingCampaign']],
-          ['account', [context['advertisingPlatform'], context['advertisingAccount']].filter(Boolean).join(' / ')],
-          ['daily', typeof context['advertisingDailyBudget'] === 'number'
-            ? [context['advertisingDailyBudget'], context['advertisingCurrency']].filter(value => value != null).join(' ') : ''],
-          ['maximum', typeof context['advertisingMaximum'] === 'number'
-            ? [context['advertisingMaximum'], context['advertisingCurrency']].join(' ') : ''],
-          ['reservation', typeof context['advertisingReservation'] === 'number'
-            ? [context['advertisingReservation'], context['advertisingCurrency']].join(' ') : ''],
-          ['zone', context['advertisingTimeZone']], ['start', context['advertisingStart']],
-          [context['advertisingPlatform'] === 'amazon' || context['advertisingPlatform'] === 'microsoft'
-            ? 'exclusiveEnd' : 'end', context['advertisingEnd']],
-          ['deliveryDates', context['advertisingDeliveryDates']],
-          ['status', context['advertisingStatus']],
-        ] as const).map(([key, value]) => typeof value === 'string' && value ? <div key={key}>
-          <dt className="inline font-semibold">{recruits('advertising.terms.' + key)} </dt><dd className="inline">{value}</dd>
-        </div> : null)}
-      </dl> : null}
-      {terms ? <div className="mt-2 space-y-1 text-sm">
-        <p>{recruits('advertising.averageDaily')}</p>
-        <p>{terms['platform'] === 'amazon' ? recruits('advertising.amazonDelivery', {
-          percent: overdelivery?.['maximumAdditionalPercent'],
-        }) : recruits('advertising.microsoftDelivery')}</p>
-        <p>{typeof terms['verifiedBillingPeriodLimit'] === 'number' ? recruits('advertising.monthlyLimit', {
-          amount: terms['verifiedBillingPeriodLimit'], currency: terms['currency'],
-        }) : recruits('advertising.monthlyUnknown')}</p>
-      </div> : null}
+      {advertising && context ? <AdvertisingApprovalTerms context={context} /> : null}
       {advertising && context ? ([
         ['creative', context['advertisingCreative']], ['targeting', context['advertisingTargeting']], ['asset', context['advertisingAsset']],
         ['providerTerms', context['advertisingBudgetTerms']],

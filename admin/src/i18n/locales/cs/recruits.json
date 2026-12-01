@@ -182,6 +182,8 @@
       "adgoes_asset_upload_begin": "Požádat o nahrání souboru",
       "adgoes_deployment_budget_terms": "Načíst rozpočtové podmínky poskytovatele"
     },
+    "amazonPolicySource": "Pravidla denního rozpočtu Amazon Ads",
+    "microsoftPolicySource": "Pravidla rozpočtu Microsoft Advertising",
     "terms": {
       "alert": "Upozornění",
       "campaign": "Kampaň",
