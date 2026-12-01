@@ -50,6 +50,17 @@ for (const lang of ['en-GB', 'en-US', 'cs', 'de', 'es', 'fr', 'it', 'en']) {
     it: ['Salvare le modifiche prima di uscire?', 'Ignora modifiche', 'Scegli un’immagine PNG, JPEG, GIF o WebP fino a 25 MiB.'],
   }[tag]
   for (const [i, key] of ['unsaved', 'discard', 'pictureLimit'].entries()) add('native.' + key, extra[i])
+  const status = {
+    'en-GB': ['Check campaign status', 'The campaign status could not be confirmed. Check it before continuing.'],
+    'en-US': ['Check campaign status', 'The campaign status could not be confirmed. Check it before continuing.'],
+    cs: ['Zkontrolovat stav kampaně', 'Stav kampaně se nepodařilo ověřit. Před pokračováním ho zkontrolujte.'],
+    de: ['Kampagnenstatus prüfen', 'Der Kampagnenstatus konnte nicht bestätigt werden. Prüfe ihn, bevor du fortfährst.'],
+    es: ['Comprobar el estado de la campaña', 'No se pudo confirmar el estado de la campaña. Compruébalo antes de continuar.'],
+    fr: ['Vérifier l’état de la campagne', 'L’état de la campagne n’a pas pu être confirmé. Vérifiez-le avant de continuer.'],
+    it: ['Verifica lo stato della campagna', 'Non è stato possibile confermare lo stato della campagna. Verificalo prima di continuare.'],
+  }[tag]
+  add('native.checkStatus', status[0])
+  add('native.statusUnknown', status[1])
   add('skipped.notConfirmed', unconfirmed[tag])
 }
 // A category used by one language (e.g. Czech "few") still resolves if the

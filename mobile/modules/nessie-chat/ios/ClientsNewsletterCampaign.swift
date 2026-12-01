@@ -201,8 +201,12 @@ struct NewsletterCampaignAction: View {
   @State private var error = ""
   @State private var busy = false
   @State private var attempt = 0
+  @State private var statusVerified = false
+  @State private var statusUnavailable = false
   private var resolving: Bool { action == .send || action == .schedule }
+  private var delivers: Bool { resolving || action == .resume }
   private var ready: Bool {
+    guard !delivers || statusVerified else { return false }
     switch action {
     case .send, .schedule: return audience["state"].text == "ready" && audience["recipients"].count > 0 && (action == .send || date > Date())
     case .resume: return authorization["status"].text == "required" && authorization["pendingRecipients"].count > 0
@@ -214,7 +218,12 @@ struct NewsletterCampaignAction: View {
   var body: some View {
     NavigationStack {
       Form {
-        if resolving {
+        if delivers && !statusVerified {
+          if statusUnavailable {
+            Text(newsletterText("native.statusUnknown"))
+            Button(newsletterText("native.checkStatus")) { attempt += 1 }
+          } else { ProgressView() }
+        } else if resolving {
           if audience["state"].text != "ready" {
             Text(newsletterText(audience == .null ? "audience.starting" : "audience.reading",
               ["looked":audience["looked"].count.formatted(), "total":audience["total"].count.formatted()]))
@@ -248,22 +257,24 @@ struct NewsletterCampaignAction: View {
         } else { TextField(newsletterText("new.name"), text: $value) }
         if !error.isEmpty {
           Text(error).foregroundStyle(.red)
-          if resolving { Button(newsletterText("actions.retry")) { attempt += 1 } }
+          if resolving && statusVerified { Button(newsletterText("actions.retry")) { attempt += 1 } }
         }
-        Button(newsletterText(action == .resend ? "resend.keepDraft" : action.rawValue + ".confirm",
-          ["count":audience["recipients"].count.formatted()])) { submit() }.disabled(!ready)
+        if !delivers || statusVerified {
+          Button(newsletterText(action == .resend ? "resend.keepDraft" : action.rawValue + ".confirm",
+            ["count":audience["recipients"].count.formatted()])) { submit() }.disabled(!ready)
+        }
       }.disabled(busy).interactiveDismissDisabled(busy)
       .navigationTitle(newsletterText(action.rawValue + ".title"))
       .toolbar { Button(newsletterText("actions.cancel")) { dismiss() }.disabled(busy) }
       .onAppear {
-        authorization = store.records["authorization"] ?? .null
         value = action == .duplicate ? String(newsletterText("duplicate.defaultName", ["name":campaign.label]).prefix(120))
           : newsletterText("resend.subjectPrefill", ["subject":campaign["subject"].text])
       }
       .task(id: attempt) {
-        guard resolving else { return }
+        guard delivers else { return }
         audience = .null
         error = ""
+        guard await checkStatus(), resolving else { return }
         var restart = true
         do {
           repeat {
@@ -275,6 +286,40 @@ struct NewsletterCampaignAction: View {
           } while audience["state"].text == "resolving"
         } catch { if !Task.isCancelled { self.error = error.localizedDescription } }
       }
+    }
+  }
+  /// A missing reply might follow a committed send. Only these GETs can unlock a new confirmation.
+  private func checkStatus() async -> Bool {
+    statusVerified = false
+    statusUnavailable = false
+    do {
+      let latest = try await store.api.get(base)
+      try Task.checkCancellation()
+      guard latest.id == campaign.id else { throw ChatFailure(message: newsletterText("native.statusUnknown")) }
+      let status = latest["status"].text
+      guard ["draft","scheduled","sending","sent"].contains(status) else {
+        throw ChatFailure(message: newsletterText("native.statusUnknown"))
+      }
+      if action == .resume && status == "sending" {
+        let auth = try await store.api.get(base + "/send-authorization")
+        try Task.checkCancellation()
+        guard ["active","required"].contains(auth["status"].text) else {
+          throw ChatFailure(message: newsletterText("resume.unavailable"))
+        }
+        authorization = auth
+        store.records["authorization"] = auth
+      }
+      store.records["item"] = latest
+      if resolving ? status != "draft" : (status != "sending" || authorization["status"].text == "active") {
+        dismiss()
+        await store.refresh()
+        return false
+      }
+      statusVerified = true
+      return true
+    } catch {
+      if !Task.isCancelled { statusUnavailable = true; self.error = error.localizedDescription }
+      return false
     }
   }
   private func submit() {
@@ -305,7 +350,10 @@ struct NewsletterCampaignAction: View {
         else { await store.refresh() }
       } catch {
         self.error = error.localizedDescription
-        if resolving { audience = .null }
+        if delivers {
+          audience = .null
+          _ = await checkStatus()
+        }
       }
     }
   }
