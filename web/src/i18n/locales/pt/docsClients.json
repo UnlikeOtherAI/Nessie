@@ -183,7 +183,7 @@
   "where": {
     "title": "Onde o encontrar",
     "items": [
-      "Carregue em <strong>Clientes</strong> na navegação principal. Abre-se no <strong>Painel</strong>.",
+      "No computador, abra <strong>Clients</strong> para ver o <strong>Dashboard</strong>. No iPhone, toque em <strong>Clients</strong> na barra de separadores ou em <strong>More</strong> e escolha uma página no menu.",
       "Abra <strong>Calendars</strong> logo acima de <strong>Outbox</strong>. A secção está fechada por predefinição e guarda a sua escolha neste dispositivo.",
       "O menu de Clientes tem a <strong>Caixa de entrada</strong> com <strong>Todas</strong>, <strong>Minhas</strong> e <strong>Não atribuídas</strong>, depois uma linha por canal em <strong>Contas</strong> e uma por fase em <strong>Ciclo de vida</strong>. Os seus canais pessoais estão marcados com <strong>Só você</strong>, e o + ao lado de <strong>Caixa de entrada</strong> abre <strong>Adicionar canal</strong>.",
       "<strong>Tarefas</strong>, no topo do menu, lista os seguimentos que a sua equipa tem de fazer.",
@@ -312,7 +312,7 @@
   "tasks": {
     "title": "Acompanhe os seguimentos em Tarefas",
     "text": [
-      "<strong>Tarefas</strong> lista as ações que a sua equipa prometeu a um cliente: ligar de volta na sexta-feira, enviar o orçamento. Acrescente uma a partir do registo de uma pessoa ou de uma empresa com <strong>Próximos passos</strong> ou <strong>Adicionar seguimento</strong>. Filtre por <strong>Atribuído a</strong> e por <strong>Mostrar</strong> — <strong>Abertas</strong>, <strong>Em atraso</strong> ou <strong>Histórico</strong> — e abra uma tarefa para <strong>Marcar como concluída</strong>, escolher uma nova data ou definir um lembrete."
+      "<strong>Tarefas</strong> lista as ações que a sua equipa prometeu a um cliente: ligar de volta na sexta-feira, enviar o orçamento. Acrescente uma a partir do registo de uma pessoa ou de uma empresa com <strong>Próximos passos</strong> ou <strong>Adicionar seguimento</strong>. Filtre por <strong>Atribuído a</strong> e por <strong>Mostrar</strong> — <strong>Abertas</strong>, <strong>Em atraso</strong> ou <strong>Histórico</strong> — e abra uma tarefa para <strong>Marcar como concluída</strong>, escolher uma nova data ou definir um lembrete. No iPhone, arraste a lista de tarefas para baixo para a atualizar."
     ]
   },
   "tickets": {

@@ -183,7 +183,7 @@
   "where": {
     "title": "Kde to najdete",
     "items": [
-      "Stiskněte <strong>Klienti</strong> v hlavní navigaci. Otevře se na <strong>Přehledu</strong>.",
+      "Na počítači otevřete sekci <strong>Klienti</strong>. Zobrazí se <strong>Přehled</strong>. Na iPhonu klepněte na <strong>Klienti</strong> na liště karet nebo v nabídce <strong>Více</strong> a pak vyberte stránku.",
       "Otevřete <strong>Kalendáře</strong> přímo nad sekcí <strong>K odeslání</strong>. Sekce je ve výchozím stavu sbalená a na tomto zařízení si pamatuje vaši volbu.",
       "Menu Klientů má <strong>Doručené</strong> s <strong>Vše</strong>, <strong>Moje</strong> a <strong>Nepřiřazené</strong>, pak jeden řádek na kanál pod <strong>Účty</strong> a jeden na fázi v sekci <strong>Životní cyklus</strong>. Vaše osobní kanály jsou označené <strong>Jen vy</strong> a znaménko + vedle <strong>Doručené</strong> otevře <strong>Přidat kanál</strong>.",
       "<strong>Úkoly</strong> nahoře v menu vypisují navazující kroky, které má tým udělat.",
@@ -312,7 +312,7 @@
   "tasks": {
     "title": "Hlídejte navazující kroky v Úkolech",
     "text": [
-      "<strong>Úkoly</strong> vypisují věci, které tým zákazníkovi slíbil: zavolat v pátek, poslat nabídku. Přidáte je ze záznamu osoby nebo firmy tlačítkem <strong>Další kroky</strong> nebo <strong>Přidat navazující krok</strong>. Filtrujte podle <strong>Přiřazeno</strong> a <strong>Zobrazit</strong> — <strong>Otevřené</strong>, <strong>Po termínu</strong> nebo <strong>Historie</strong> — a úkol otevřete, abyste ho <strong>Označili jako hotový</strong>, zvolili nové datum nebo nastavili připomínku."
+      "<strong>Úkoly</strong> vypisují věci, které tým zákazníkovi slíbil: zavolat v pátek, poslat nabídku. Přidáte je ze záznamu osoby nebo firmy tlačítkem <strong>Další kroky</strong> nebo <strong>Přidat navazující krok</strong>. Filtrujte podle <strong>Přiřazeno</strong> a <strong>Zobrazit</strong> — <strong>Otevřené</strong>, <strong>Po termínu</strong> nebo <strong>Historie</strong> — a úkol otevřete, abyste ho <strong>Označili jako hotový</strong>, zvolili nové datum nebo nastavili připomínku. Na iPhonu seznam úkolů obnovíte potažením dolů."
     ]
   },
   "tickets": {

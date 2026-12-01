@@ -183,7 +183,7 @@
   "where": {
     "title": "Wo Sie es finden",
     "items": [
-      "Drücken Sie in der Hauptnavigation auf <strong>Clients</strong>. Es öffnet sich auf dem <strong>Dashboard</strong>.",
+      "Öffnen Sie am Computer <strong>Klienten</strong>, um zur <strong>Übersicht</strong> zu gelangen. Tippen Sie auf dem iPhone in der Tableiste oder unter <strong>Mehr</strong> auf <strong>Klienten</strong> und wählen Sie eine Seite aus dem Menü.",
       "Öffnen Sie <strong>Kalender</strong> direkt über <strong>Postausgang</strong>. Der Bereich ist standardmäßig eingeklappt und merkt sich Ihre Auswahl auf diesem Gerät.",
       "Das Menü Clients enthält <strong>Posteingang</strong> mit <strong>Alle</strong>, <strong>Meine</strong> und <strong>Nicht zugewiesen</strong>, darunter eine Zeile pro Kanal unter <strong>Konten</strong> und eine pro Phase unter <strong>Lebenszyklus</strong>. Ihre persönlichen Kanäle sind mit <strong>Nur Sie</strong> markiert, und das + neben <strong>Posteingang</strong> öffnet <strong>Kanal hinzufügen</strong>.",
       "<strong>Aufgaben</strong>, oben im Menü, listet die Nachfassaktionen auf, die Ihr Team erledigen muss.",
@@ -312,7 +312,7 @@
   "tasks": {
     "title": "Nachfassaktionen unter Aufgaben im Blick behalten",
     "text": [
-      "<strong>Aufgaben</strong> listet die Zusagen auf, die Ihr Team einem Kunden gemacht hat: am Freitag zurückrufen, das Angebot senden. Fügen Sie eine aus dem Datensatz einer Person oder eines Unternehmens mit <strong>Nächste Schritte</strong> oder <strong>Nachfassen hinzufügen</strong> hinzu. Filtern Sie nach <strong>Zugewiesen an</strong> und <strong>Anzeigen</strong> – <strong>Offen</strong>, <strong>Überfällig</strong> oder <strong>Verlauf</strong> – und öffnen Sie eine Aufgabe, um sie <strong>als erledigt markieren</strong>, ein neues Datum zu wählen oder eine Erinnerung zu setzen."
+      "<strong>Aufgaben</strong> listet die Zusagen auf, die Ihr Team einem Kunden gemacht hat: am Freitag zurückrufen, das Angebot senden. Fügen Sie eine aus dem Datensatz einer Person oder eines Unternehmens mit <strong>Nächste Schritte</strong> oder <strong>Nachfassen hinzufügen</strong> hinzu. Filtern Sie nach <strong>Zugewiesen an</strong> und <strong>Anzeigen</strong> – <strong>Offen</strong>, <strong>Überfällig</strong> oder <strong>Verlauf</strong> – und öffnen Sie eine Aufgabe, um sie <strong>als erledigt markieren</strong>, ein neues Datum zu wählen oder eine Erinnerung zu setzen. Ziehen Sie auf dem iPhone die Aufgabenliste nach unten, um sie zu aktualisieren."
     ]
   },
   "tickets": {

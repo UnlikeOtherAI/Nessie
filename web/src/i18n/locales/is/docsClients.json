@@ -183,7 +183,7 @@
   "where": {
     "title": "Hvar þetta er",
     "items": [
-      "Ýttu á <strong>Viðskiptavini</strong> í aðalleiðsögninni. Hann opnast á <strong>Yfirliti</strong>.",
+      "Opnaðu <strong>Clients</strong> í tölvunni til að sjá <strong>Dashboard</strong>. Á iPhone skaltu ýta á <strong>Clients</strong> á flipastikunni eða undir <strong>More</strong> og velja síðan síðu úr valmyndinni.",
       "Opnaðu <strong>Calendars</strong> beint fyrir ofan <strong>Outbox</strong>. Hlutinn er sjálfgefinn samanbrotinn og man valið þitt í þessu tæki.",
       "Valmynd Viðskiptavina hefur <strong>Pósthólf</strong> með <strong>Allt</strong>, <strong>Mín</strong> og <strong>Úthlutað ekki</strong>, síðan eina línu fyrir hverja rás undir <strong>Reikningar</strong> og eina fyrir hvert stig undir <strong>Lífsferill</strong>. Persónulegu rásirnar þínar eru merktar <strong>Aðeins þú</strong> og hnappurinn + við hliðina á <strong>Pósthólf</strong> opnar <strong>Bæta við rás</strong>.",
       "<strong>Verkefni</strong>, efst í valmyndinni, listar eftirfylgni sem teymið þitt þarf að sinna.",
@@ -312,7 +312,7 @@
   "tasks": {
     "title": "Haltu utan um eftirfylgni í Verkefnum",
     "text": [
-      "<strong>Verkefni</strong> listar aðgerðirnar sem teymið þitt lofaði viðskiptavini: hringja til baka á föstudag, senda tilboðið. Bættu einni við úr skrá einstaklings eða fyrirtækis með <strong>Næstu skref</strong> eða <strong>Bæta við eftirfylgni</strong>. Sía eftir <strong>Úthlutað til</strong> og <strong>Sýna</strong> — <strong>Opið</strong>, <strong>Á tíma</strong> eða <strong>Saga</strong> — og opnaðu verkefni til að <strong>Merkja lokið</strong>, velja nýja dagsetningu eða setja áminningu."
+      "<strong>Verkefni</strong> listar aðgerðirnar sem teymið þitt lofaði viðskiptavini: hringja til baka á föstudag, senda tilboðið. Bættu einni við úr skrá einstaklings eða fyrirtækis með <strong>Næstu skref</strong> eða <strong>Bæta við eftirfylgni</strong>. Sía eftir <strong>Úthlutað til</strong> og <strong>Sýna</strong> — <strong>Opið</strong>, <strong>Á tíma</strong> eða <strong>Saga</strong> — og opnaðu verkefni til að <strong>Merkja lokið</strong>, velja nýja dagsetningu eða setja áminningu. Strjúktu niður á verkefnalistanum á iPhone til að uppfæra hann."
     ]
   },
   "tickets": {

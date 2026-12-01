@@ -183,7 +183,7 @@
   "where": {
     "title": "Slik finner du den",
     "items": [
-      "Trykk på <strong>Clients</strong> i hovednavigasjonen. Den åpnes på <strong>Dashbord</strong>.",
+      "Åpne <strong>Clients</strong> på datamaskinen for å se <strong>Dashboard</strong>. På iPhone trykker du på <strong>Clients</strong> i fanelinjen eller under <strong>More</strong> og velger deretter en side fra menyen.",
       "Åpne <strong>Calendars</strong> rett over <strong>Outbox</strong>. Delen er sammenfoldet som standard og husker valget ditt på denne enheten.",
       "Clients-menyen har <strong>Innboks</strong> med <strong>Alle</strong>, <strong>Mine</strong> og <strong>Ikke tildelt</strong>, deretter én rad per kanal under <strong>Kontoer</strong> og én per trinn under <strong>Livssyklus</strong>. De personlige kanalene dine er merket med <strong>Bare deg</strong>, og plusstegnet ved siden av <strong>Innboks</strong> åpner <strong>Legg til kanal</strong>.",
       "<strong>Oppgaver</strong>, øverst i menyen, lister oppfølgingene teamet ditt må gjøre.",
@@ -312,7 +312,7 @@
   "tasks": {
     "title": "Hold oversikt over oppfølginger i Oppgaver",
     "text": [
-      "<strong>Oppgaver</strong> lister det teamet lovet en kunde: ring tilbake på fredag, send tilbudet. Legg til en fra en persons eller virksomhets post med <strong>Neste steg</strong> eller <strong>Legg til oppfølging</strong>. Filtrer etter <strong>Tildelt</strong> og <strong>Vis</strong> – <strong>Åpen</strong>, <strong>Forfalt</strong> eller <strong>Historikk</strong> – og åpne en oppgave for å <strong>Merk som ferdig</strong>, velge en ny dato eller sette en påminnelse."
+      "<strong>Oppgaver</strong> lister det teamet lovet en kunde: ring tilbake på fredag, send tilbudet. Legg til en fra en persons eller virksomhets post med <strong>Neste steg</strong> eller <strong>Legg til oppfølging</strong>. Filtrer etter <strong>Tildelt</strong> og <strong>Vis</strong> – <strong>Åpen</strong>, <strong>Forfalt</strong> eller <strong>Historikk</strong> – og åpne en oppgave for å <strong>Merk som ferdig</strong>, velge en ny dato eller sette en påminnelse. Trekk oppgavelisten ned på iPhone for å oppdatere den."
     ]
   },
   "tickets": {

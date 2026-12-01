@@ -183,7 +183,7 @@
   "where": {
     "title": "On trobar-ho",
     "items": [
-      "Prem <strong>Clients</strong> a la navegació principal. S'obre al <strong>Tauler</strong>.",
+      "A l’ordinador, obre <strong>Clients</strong> per veure el <strong>Dashboard</strong>. A l’iPhone, toca <strong>Clients</strong> a la barra de pestanyes o dins de <strong>More</strong> i tria una pàgina del menú.",
       "Obriu <strong>Calendars</strong> just a sobre de <strong>Outbox</strong>. La secció està plegada per defecte i recorda la vostra tria en aquest dispositiu.",
       "El menú de Clients té <strong>Safata d'entrada</strong> amb <strong>Totes</strong>, <strong>Les meves</strong> i <strong>Sense assignar</strong>, després una fila per canal sota <strong>Comptes</strong> i una per etapa sota <strong>Cicle de vida</strong>. Els teus canals personals estan marcats amb <strong>Només tu</strong>, i el + al costat de <strong>Safata d'entrada</strong> obre <strong>Afegeix un canal</strong>.",
       "<strong>Tasques</strong>, a la part superior del menú, enumera els seguiments que ha de fer el teu equip.",
@@ -312,7 +312,7 @@
   "tasks": {
     "title": "Fes el seguiment dels seguiments a Tasques",
     "text": [
-      "<strong>Tasques</strong> enumera les accions que el teu equip ha promès a un client: tornar a trucar el divendres, enviar el pressupost. Afegeix-ne una des del registre d'una persona o d'una empresa amb <strong>Propers passos</strong> o <strong>Afegeix un seguiment</strong>. Filtra per <strong>Assignat a</strong> i <strong>Mostra</strong> —<strong>Obertes</strong>, <strong>Vençudes</strong> o <strong>Historial</strong>— i obre una tasca per <strong>Marca com a feta</strong>, triar una data nova o posar-hi un recordatori."
+      "<strong>Tasques</strong> enumera les accions que el teu equip ha promès a un client: tornar a trucar el divendres, enviar el pressupost. Afegeix-ne una des del registre d'una persona o d'una empresa amb <strong>Propers passos</strong> o <strong>Afegeix un seguiment</strong>. Filtra per <strong>Assignat a</strong> i <strong>Mostra</strong> —<strong>Obertes</strong>, <strong>Vençudes</strong> o <strong>Historial</strong>— i obre una tasca per <strong>Marca com a feta</strong>, triar una data nova o posar-hi un recordatori. A l’iPhone, arrossega la llista de tasques cap avall per actualitzar-la."
     ]
   },
   "tickets": {

@@ -183,7 +183,7 @@
   "where": {
     "title": "Gdzie to znaleźć",
     "items": [
-      "Naciśnij <strong>Clients</strong> w głównej nawigacji. Otwiera się na <strong>Pulpicie</strong>.",
+      "Na komputerze otwórz <strong>Clients</strong>, aby zobaczyć <strong>Dashboard</strong>. Na iPhonie stuknij <strong>Clients</strong> na pasku kart lub w menu <strong>More</strong>, a następnie wybierz stronę z menu.",
       "Otwórz sekcję <strong>Calendars</strong> tuż nad <strong>Outbox</strong>. Sekcja jest domyślnie zwinięta i zapamiętuje Twój wybór na tym urządzeniu.",
       "Menu Clients ma <strong>Skrzynkę</strong> z <strong>Wszystkie</strong>, <strong>Moje</strong> i <strong>Nieprzydzielone</strong>, a potem jeden wiersz na kanał w sekcji <strong>Konta</strong> oraz jeden na etap w sekcji <strong>Cykl życia</strong>. Twoje osobiste kanały są oznaczone jako <strong>Tylko ty</strong>, a znak + obok <strong>Skrzynka</strong> otwiera <strong>Dodaj kanał</strong>.",
       "<strong>Zadania</strong>, na górze menu, wymienia kontakty, które twój zespół ma obsłużyć.",
@@ -312,7 +312,7 @@
   "tasks": {
     "title": "Pilnuj ustaleń w Zadaniach",
     "text": [
-      "<strong>Zadania</strong> wymieniają działania, które zespół obiecał klientowi: oddzwonić w piątek, wysłać wycenę. Dodaj jedno z rekordu osoby lub firmy przez <strong>Następne kroki</strong> albo <strong>Dodaj kolejne działanie</strong>. Filtruj według <strong>Przypisane do</strong> i <strong>Pokaż</strong> — <strong>Otwarte</strong>, <strong>Zaległe</strong> lub <strong>Historia</strong> — a po otwarciu zadania naciśnij <strong>Oznacz jako zrobione</strong>, wybierz nową datę albo ustaw przypomnienie."
+      "<strong>Zadania</strong> wymieniają działania, które zespół obiecał klientowi: oddzwonić w piątek, wysłać wycenę. Dodaj jedno z rekordu osoby lub firmy przez <strong>Następne kroki</strong> albo <strong>Dodaj kolejne działanie</strong>. Filtruj według <strong>Przypisane do</strong> i <strong>Pokaż</strong> — <strong>Otwarte</strong>, <strong>Zaległe</strong> lub <strong>Historia</strong> — a po otwarciu zadania naciśnij <strong>Oznacz jako zrobione</strong>, wybierz nową datę albo ustaw przypomnienie. Na iPhonie przeciągnij listę zadań w dół, aby ją odświeżyć."
     ]
   },
   "tickets": {

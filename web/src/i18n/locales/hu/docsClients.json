@@ -183,7 +183,7 @@
   "where": {
     "title": "Hol találja",
     "items": [
-      "Nyomja meg a <strong>Clients</strong> gombot a fő navigációban. Az <strong>Irányítópulton</strong> nyílik meg.",
+      "Számítógépen a <strong>Clients</strong> megnyitásakor a <strong>Dashboard</strong> jelenik meg. iPhone-on koppintson a <strong>Clients</strong> lehetőségre a lapsávban vagy a <strong>More</strong> menüben, majd válasszon egy oldalt.",
       "Nyissa meg a <strong>Calendars</strong> részt közvetlenül az <strong>Outbox</strong> felett. A rész alapból össze van csukva, és ezen az eszközön megjegyzi a választását.",
       "A Clients menüben a <strong>Postafiók</strong> alatt az <strong>Összes</strong>, a <strong>Saját</strong> és a <strong>Hozzárendelés nélküli</strong> lehetőség van; utána a <strong>Fiókok</strong> alatt csatornánként egy sor, az <strong>Életciklus</strong> alatt pedig szakaszonként egy. A személyes csatornák <strong>Csak Ön</strong> jelzéssel vannak megjelölve, a <strong>Postafiók</strong> melletti + gombbal pedig megnyílik a <strong>Csatorna hozzáadása</strong>.",
       "A <strong>Feladatok</strong>, a menü tetején, a csapat által elvégzendő utánkövetéseket sorolja fel.",
@@ -312,7 +312,7 @@
   "tasks": {
     "title": "Az utánkövetések nyomon követése a Feladatokban",
     "text": [
-      "A <strong>Feladatok</strong> listázza azokat a teendőket, amelyeket csapata ígért az ügyfélnek: pénteken visszahívás, az árajánlat elküldése. Egy személy vagy vállalkozás nyilvántartásából a <strong>Következő lépések</strong> vagy az <strong>Utánkövetés hozzáadása</strong> gombbal adhat hozzá egyet. Szűrjön a <strong>Hozzárendelve</strong> mezővel és a <strong>Megjelenítés</strong> mezővel — <strong>Nyitott</strong>, <strong>Lejárt</strong> vagy <strong>Előzmények</strong> —, egy feladatot megnyitva pedig a <strong>Kész jelölése</strong> gombbal jelölheti késznek, új dátumot választhat, vagy emlékeztetőt állíthat be."
+      "A <strong>Feladatok</strong> listázza azokat a teendőket, amelyeket csapata ígért az ügyfélnek: pénteken visszahívás, az árajánlat elküldése. Egy személy vagy vállalkozás nyilvántartásából a <strong>Következő lépések</strong> vagy az <strong>Utánkövetés hozzáadása</strong> gombbal adhat hozzá egyet. Szűrjön a <strong>Hozzárendelve</strong> mezővel és a <strong>Megjelenítés</strong> mezővel — <strong>Nyitott</strong>, <strong>Lejárt</strong> vagy <strong>Előzmények</strong> —, egy feladatot megnyitva pedig a <strong>Kész jelölése</strong> gombbal jelölheti késznek, új dátumot választhat, vagy emlékeztetőt állíthat be. iPhone-on a frissítéshez húzza lefelé a feladatlistát."
     ]
   },
   "tickets": {

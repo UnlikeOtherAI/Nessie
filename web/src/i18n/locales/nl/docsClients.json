@@ -183,7 +183,7 @@
   "where": {
     "title": "Waar je het vindt",
     "items": [
-      "Druk in de hoofdnavigatie op <strong>Clients</strong>. Het opent op het <strong>Dashboard</strong>.",
+      "Open op de computer <strong>Clients</strong> om het <strong>Dashboard</strong> te bekijken. Tik op de iPhone op <strong>Clients</strong> in de tabbladbalk of onder <strong>More</strong> en kies een pagina uit het menu.",
       "Open <strong>Calendars</strong> direct boven <strong>Outbox</strong>. De sectie is standaard ingeklapt en onthoudt je keuze op dit apparaat.",
       "Het menu Clients heeft <strong>Inbox</strong> met <strong>Alle</strong>, <strong>Mijn</strong> en <strong>Niet toegewezen</strong>, daarna één rij per kanaal onder <strong>Accounts</strong> en één per fase onder <strong>Levensfase</strong>. Je persoonlijke kanalen zijn gemarkeerd met <strong>Alleen jij</strong>, en de + naast <strong>Inbox</strong> opent <strong>Kanaal toevoegen</strong>.",
       "<strong>Taken</strong>, bovenaan het menu, toont de vervolgacties die je team moet doen.",
@@ -312,7 +312,7 @@
   "tasks": {
     "title": "Vervolgacties bijhouden in Taken",
     "text": [
-      "<strong>Taken</strong> toont de acties die je team een klant heeft beloofd: vrijdag terugbellen, de offerte sturen. Voeg er een toe vanuit het record van een persoon of bedrijf met <strong>Vervolgstappen</strong> of <strong>Vervolgactie toevoegen</strong>. Filter op <strong>Toegewezen aan</strong> en <strong>Tonen</strong> — <strong>Open</strong>, <strong>Verlopen</strong> of <strong>Geschiedenis</strong> — en open een taak om die als <strong>Gereed markeren</strong>, een nieuwe datum te kiezen of een herinnering in te stellen."
+      "<strong>Taken</strong> toont de acties die je team een klant heeft beloofd: vrijdag terugbellen, de offerte sturen. Voeg er een toe vanuit het record van een persoon of bedrijf met <strong>Vervolgstappen</strong> of <strong>Vervolgactie toevoegen</strong>. Filter op <strong>Toegewezen aan</strong> en <strong>Tonen</strong> — <strong>Open</strong>, <strong>Verlopen</strong> of <strong>Geschiedenis</strong> — en open een taak om die als <strong>Gereed markeren</strong>, een nieuwe datum te kiezen of een herinnering in te stellen. Trek op de iPhone de takenlijst omlaag om deze te vernieuwen."
     ]
   },
   "tickets": {

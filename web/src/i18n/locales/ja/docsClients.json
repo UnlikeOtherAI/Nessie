@@ -183,7 +183,7 @@
   "where": {
     "title": "場所",
     "items": [
-      "メインのナビゲーションで<strong>Clients</strong>を押します。最初に<strong>ダッシュボード</strong>が開きます。",
+      "パソコンで<strong>Clients</strong>を開くと、<strong>Dashboard</strong>が表示されます。iPhoneでは、タブバーまたは<strong>More</strong>にある<strong>Clients</strong>をタップして、メニューからページを選びます。",
       "<strong>Outbox</strong> のすぐ上にある <strong>Calendars</strong> を開きます。このセクションは初期状態では折りたたまれており、開閉の設定はこのデバイスに保存されます。",
       "Clientsメニューには、<strong>受信トレイ</strong>の下に<strong>すべて</strong>、<strong>自分のもの</strong>、<strong>未割り当て</strong>があります。<strong>アカウント</strong>の下には各チャンネルの行、<strong>ライフサイクル</strong>の下には各段階の行が表示されます。個人用チャンネルには<strong>自分のみ</strong>と表示され、<strong>受信トレイ</strong>の横の +（プラス）から<strong>チャンネルを追加</strong>を開けます。",
       "メニューの上部にある<strong>タスク</strong>には、チームが対応すべきフォローアップが一覧表示されます。",
@@ -312,7 +312,7 @@
   "tasks": {
     "title": "タスクでフォローアップを管理する",
     "text": [
-      "<strong>タスク</strong>には、チームがお客様に約束した対応の一覧が表示されます。例えば、金曜日に折り返す、見積書を送る、などです。個人や法人の記録から、<strong>次のステップ</strong>または<strong>フォローアップを追加</strong>で追加します。<strong>担当</strong>で絞り込み、<strong>表示</strong>で<strong>開く</strong>、<strong>期限切れ</strong>、<strong>履歴</strong>のいずれかを選びます。タスクを開き、<strong>完了にする</strong>を押すか、新しい日付を選ぶか、リマインダーを設定します。"
+      "<strong>タスク</strong>には、チームがお客様に約束した対応の一覧が表示されます。例えば、金曜日に折り返す、見積書を送る、などです。個人や法人の記録から、<strong>次のステップ</strong>または<strong>フォローアップを追加</strong>で追加します。<strong>担当</strong>で絞り込み、<strong>表示</strong>で<strong>開く</strong>、<strong>期限切れ</strong>、<strong>履歴</strong>のいずれかを選びます。タスクを開き、<strong>完了にする</strong>を押すか、新しい日付を選ぶか、リマインダーを設定します。iPhoneでは、タスクリストを下に引くと更新できます。"
     ]
   },
   "tickets": {

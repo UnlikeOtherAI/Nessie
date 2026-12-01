@@ -183,7 +183,7 @@
   "where": {
     "title": "Ku ta gjeni",
     "items": [
-      "Shtypni <strong>Klientët</strong> në navigimin kryesor. Hapet te <strong>Paneli</strong>.",
+      "Në kompjuter, hapni <strong>Clients</strong> për të parë <strong>Dashboard</strong>. Në iPhone, prekni <strong>Clients</strong> në shiritin e skedave ose te <strong>More</strong>, pastaj zgjidhni një faqe nga menyja.",
       "Hapni <strong>Calendars</strong> menjëherë mbi <strong>Outbox</strong>. Seksioni është i palosur si parazgjedhje dhe e mban mend zgjedhjen tuaj në këtë pajisje.",
       "Menuja e Klientëve ka <strong>Kutinë hyrëse</strong> me <strong>Të gjitha</strong>, <strong>Të mijat</strong> dhe <strong>Të pacaktuara</strong>, pastaj një rresht për çdo kanal nën <strong>Llogaritë</strong> dhe një për çdo fazë nën <strong>Ciklin e jetës</strong>. Kanalet personale shënohen me <strong>Vetëm ju</strong>, dhe shenja + pranë <strong>Kutisë hyrëse</strong> hap <strong>Shto kanal</strong>.",
       "<strong>Detyrat</strong>, në krye të menusë, liston ndjekjet që ekipi juaj duhet t’i bëjë.",
@@ -312,7 +312,7 @@
   "tasks": {
     "title": "Mbani gjurmën e ndjekjeve te Detyrat",
     "text": [
-      "<strong>Detyrat</strong> liston veprimet që ekipi juaj i premtoi një klienti: të kthehet në telefon të premten, të dërgohet oferta. Shtoni një të tillë nga regjistri i një personi ose biznesi me <strong>Hapat e radhës</strong> ose <strong>Shto ndjekje</strong>. Filtroni sipas <strong>Caktuar te</strong> dhe <strong>Shfaq</strong> — <strong>Të hapura</strong>, <strong>Me vonesë</strong> ose <strong>Historiku</strong> — dhe hapni një detyrë për të <strong>Shënuar si të kryer</strong>, zgjedhur një datë të re ose vendosur një kujtesë."
+      "<strong>Detyrat</strong> liston veprimet që ekipi juaj i premtoi një klienti: të kthehet në telefon të premten, të dërgohet oferta. Shtoni një të tillë nga regjistri i një personi ose biznesi me <strong>Hapat e radhës</strong> ose <strong>Shto ndjekje</strong>. Filtroni sipas <strong>Caktuar te</strong> dhe <strong>Shfaq</strong> — <strong>Të hapura</strong>, <strong>Me vonesë</strong> ose <strong>Historiku</strong> — dhe hapni një detyrë për të <strong>Shënuar si të kryer</strong>, zgjedhur një datë të re ose vendosur një kujtesë. Në iPhone, tërhiqeni listën e detyrave poshtë për ta rifreskuar."
     ]
   },
   "tickets": {

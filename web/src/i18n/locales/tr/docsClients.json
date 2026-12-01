@@ -183,7 +183,7 @@
   "where": {
     "title": "Nerede bulunur",
     "items": [
-      "Ana gezinmede <strong>Clients</strong>’a basın. <strong>Gösterge paneli</strong>’nde açılır.",
+      "Bilgisayarda <strong>Dashboard</strong> sayfasını görmek için <strong>Clients</strong> bölümünü açın. iPhone’da sekme çubuğunda veya <strong>More</strong> altında <strong>Clients</strong> seçeneğine dokunun, ardından menüden bir sayfa seçin.",
       "<strong>Outbox</strong> bölümünün hemen üzerindeki <strong>Calendars</strong> bölümünü açın. Bölüm varsayılan olarak kapalıdır ve bu cihazdaki seçiminizi hatırlar.",
       "Clients menüsünde <strong>Gelen kutusu</strong> altında <strong>Tümü</strong>, <strong>Benim</strong> ve <strong>Atanmamış</strong> bulunur; ardından <strong>Hesaplar</strong> altında her kanal için bir satır ve <strong>Yaşam döngüsü</strong> altında her aşama için bir satır. Kişisel kanallarınız <strong>Yalnızca siz</strong> olarak işaretlenir ve <strong>Gelen kutusu</strong>’nun yanındaki + simgesi <strong>Kanal ekle</strong>’yi açar.",
       "Menünün üstündeki <strong>Görevler</strong>, ekibinizin yapması gereken takipleri listeler.",
@@ -312,7 +312,7 @@
   "tasks": {
     "title": "Takipleri Görevler’de izleyin",
     "text": [
-      "<strong>Görevler</strong>, ekibinizin bir müşteriye verdiği eylemleri listeler: Cuma günü geri aramak, teklifi göndermek. Bir kişinin ya da işletmenin kaydından <strong>Sonraki adımlar</strong> ya da <strong>Takip ekle</strong> ile bir tane ekleyin. <strong>Atanan</strong> ve <strong>Göster</strong> ile süzün — <strong>Açık</strong>, <strong>Gecikmiş</strong> ya da <strong>Geçmiş</strong> — ve bir görevi açarak <strong>Tamamlandı olarak işaretle</strong>, yeni bir tarih seçin ya da bir hatırlatıcı kurun."
+      "<strong>Görevler</strong>, ekibinizin bir müşteriye verdiği eylemleri listeler: Cuma günü geri aramak, teklifi göndermek. Bir kişinin ya da işletmenin kaydından <strong>Sonraki adımlar</strong> ya da <strong>Takip ekle</strong> ile bir tane ekleyin. <strong>Atanan</strong> ve <strong>Göster</strong> ile süzün — <strong>Açık</strong>, <strong>Gecikmiş</strong> ya da <strong>Geçmiş</strong> — ve bir görevi açarak <strong>Tamamlandı olarak işaretle</strong>, yeni bir tarih seçin ya da bir hatırlatıcı kurun. iPhone’da görev listesini yenilemek için listeyi aşağı çekin."
     ]
   },
   "tickets": {

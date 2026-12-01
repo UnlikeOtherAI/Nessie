@@ -183,7 +183,7 @@
   "where": {
     "title": "Dove trovarlo",
     "items": [
-      "Premi <strong>Clienti</strong> nella navigazione principale. Si apre sulla <strong>Dashboard</strong>.",
+      "Sul computer, apri <strong>Clienti</strong> per vedere la <strong>Panoramica</strong>. Su iPhone, tocca <strong>Clienti</strong> nella barra dei pannelli o sotto <strong>Altro</strong>, poi scegli una pagina dal menu.",
       "Apri <strong>Calendari</strong>, subito sopra <strong>Posta in uscita</strong>. La sezione è chiusa per impostazione predefinita e ricorda la tua scelta su questo dispositivo.",
       "Il menu Clienti ha <strong>Posta in arrivo</strong> con <strong>Tutte</strong>, <strong>Mie</strong> e <strong>Non assegnate</strong>, poi una riga per canale sotto <strong>Account</strong> e una per fase sotto <strong>Ciclo di vita</strong>. I tuoi canali personali sono contrassegnati con <strong>Solo tu</strong>, e il + accanto a <strong>Posta in arrivo</strong> apre <strong>Aggiungi canale</strong>.",
       "<strong>Attività</strong>, in cima al menu, elenca i seguiti che il tuo team deve fare.",
@@ -312,7 +312,7 @@
   "tasks": {
     "title": "Tenere traccia dei seguiti in Attività",
     "text": [
-      "<strong>Attività</strong> elenca le azioni che il tuo team ha promesso a un cliente: richiamare venerdì, inviare il preventivo. Aggiungine una dalla scheda di una persona o di un’azienda con <strong>Prossimi passi</strong> o <strong>Aggiungi seguito</strong>. Filtra per <strong>Assegnato a</strong> e <strong>Mostra</strong> — <strong>Aperte</strong>, <strong>Scadute</strong> o <strong>Cronologia</strong> — e apri un’attività per <strong>Segna come fatta</strong>, scegliere una nuova data o impostare un promemoria."
+      "<strong>Attività</strong> elenca le azioni che il tuo team ha promesso a un cliente: richiamare venerdì, inviare il preventivo. Aggiungine una dalla scheda di una persona o di un’azienda con <strong>Prossimi passi</strong> o <strong>Aggiungi seguito</strong>. Filtra per <strong>Assegnato a</strong> e <strong>Mostra</strong> — <strong>Aperte</strong>, <strong>Scadute</strong> o <strong>Cronologia</strong> — e apri un’attività per <strong>Segna come fatta</strong>, scegliere una nuova data o impostare un promemoria. Su iPhone, trascina verso il basso l’elenco delle attività per aggiornarlo."
     ]
   },
   "tickets": {

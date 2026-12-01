@@ -183,7 +183,7 @@
   "where": {
     "title": "Unde îl găsiți",
     "items": [
-      "Apăsați <strong>Clienți</strong> în navigarea principală. Se deschide pe <strong>Tablou de bord</strong>.",
+      "Pe computer, deschideți <strong>Clients</strong> pentru a vedea <strong>Dashboard</strong>. Pe iPhone, atingeți <strong>Clients</strong> în bara de file sau în <strong>More</strong>, apoi alegeți o pagină din meniu.",
       "Deschideți <strong>Calendars</strong>, chiar deasupra secțiunii <strong>Outbox</strong>. Secțiunea este restrânsă implicit și reține alegerea dvs. pe acest dispozitiv.",
       "Meniul Clienți are <strong>Căsuța de intrare</strong> cu <strong>Toate</strong>, <strong>Ale mele</strong> și <strong>Neatribuit</strong>, apoi câte un rând pentru fiecare canal sub <strong>Conturi</strong> și câte unul pentru fiecare etapă sub <strong>Ciclu de viață</strong>. Canalele dvs. personale sunt marcate cu <strong>Doar dvs.</strong>, iar semnul + de lângă <strong>Căsuța de intrare</strong> deschide <strong>Adăugați canal</strong>.",
       "<strong>Sarcini</strong>, în partea de sus a meniului, listează urmăririle pe care trebuie să le facă echipa dvs.",
@@ -312,7 +312,7 @@
   "tasks": {
     "title": "Țineți evidența urmăririlor în Sarcini",
     "text": [
-      "<strong>Sarcini</strong> listează acțiunile pe care echipa dvs. le-a promis unui client: să sune înapoi vineri, să trimită oferta. Adăugați una din fișa unei persoane sau a unei firme cu <strong>Pașii următori</strong> sau <strong>Adăugați urmărire</strong>. Filtrați după <strong>Atribuit către</strong> și <strong>Afișați</strong> — <strong>Deschide</strong>, <strong>Întârziat</strong> sau <strong>Istoric</strong> — și deschideți o sarcină ca să <strong>Marchează ca gata</strong>, alegeți o dată nouă sau puneți un memento."
+      "<strong>Sarcini</strong> listează acțiunile pe care echipa dvs. le-a promis unui client: să sune înapoi vineri, să trimită oferta. Adăugați una din fișa unei persoane sau a unei firme cu <strong>Pașii următori</strong> sau <strong>Adăugați urmărire</strong>. Filtrați după <strong>Atribuit către</strong> și <strong>Afișați</strong> — <strong>Deschide</strong>, <strong>Întârziat</strong> sau <strong>Istoric</strong> — și deschideți o sarcină ca să <strong>Marchează ca gata</strong>, alegeți o dată nouă sau puneți un memento. Pe iPhone, trageți în jos lista de sarcini pentru a o actualiza."
     ]
   },
   "tickets": {

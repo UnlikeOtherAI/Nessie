@@ -183,7 +183,7 @@
   "where": {
     "title": "Cá bhfaighear é",
     "items": [
-      "Brúigh <strong>Clients</strong> sa phríomhnascleanúint. Osclaíonn sé ar an <strong>Dashboard</strong>.",
+      "Ar ríomhaire, oscail <strong>Clients</strong> chun <strong>Dashboard</strong> a fheiceáil. Ar iPhone, tapáil <strong>Clients</strong> ar bharra na gcluaisíní nó faoi <strong>More</strong>, ansin roghnaigh leathanach ón roghchlár.",
       "Oscail <strong>Calendars</strong> díreach os cionn <strong>Outbox</strong>. Bíonn an rannán fillte de réir réamhshocraithe agus cuimhníonn sé ar do rogha ar an ngléas seo.",
       "Tá <strong>Bosca isteach</strong> sa roghchlár Clients le <strong>Gach</strong>, <strong>Liomsa</strong> agus <strong>Neamhshannta</strong>, agus ansin líne amháin do gach cainéal faoi <strong>Cuntais</strong> agus ceann amháin do gach céim faoi <strong>Saolré</strong>. Tá do chainéil phearsanta marcáilte <strong>Tusa amháin</strong>, agus oscann an + in aice le <strong>Bosca isteach</strong> <strong>Cuir cainéal leis</strong>.",
       "Liostálann <strong>Tascanna</strong>, ag barr an roghchláir, na leanúintí a chaithfidh d’fhoireann a dhéanamh.",
@@ -312,7 +312,7 @@
   "tasks": {
     "title": "Coinnigh súil ar leanúintí i dTascanna",
     "text": [
-      "Liostálann <strong>Tascanna</strong> na gníomhartha a gheall d’fhoireann do chustaiméir: glao ar ais Dé hAoine, an luachan a sheoladh. Cuir ceann leis ó thaifead duine nó gnólachta le <strong>Chéad chéimeanna eile</strong> nó <strong>Cuir leanúint leis</strong>. Scagaigh de réir <strong>Sannta do</strong> agus <strong>Taispeáin</strong> — <strong>Oscailte</strong>, <strong>Thar am</strong> nó <strong>Stair</strong> — agus oscail tasc chun <strong>Marcáil déanta</strong>, dáta nua a roghnú nó meabhrúchán a shocrú."
+      "Liostálann <strong>Tascanna</strong> na gníomhartha a gheall d’fhoireann do chustaiméir: glao ar ais Dé hAoine, an luachan a sheoladh. Cuir ceann leis ó thaifead duine nó gnólachta le <strong>Chéad chéimeanna eile</strong> nó <strong>Cuir leanúint leis</strong>. Scagaigh de réir <strong>Sannta do</strong> agus <strong>Taispeáin</strong> — <strong>Oscailte</strong>, <strong>Thar am</strong> nó <strong>Stair</strong> — agus oscail tasc chun <strong>Marcáil déanta</strong>, dáta nua a roghnú nó meabhrúchán a shocrú. Ar iPhone, tarraing an liosta tascanna anuas chun é a athnuachan."
     ]
   },
   "tickets": {

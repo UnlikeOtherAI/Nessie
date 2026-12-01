@@ -183,7 +183,7 @@
   "where": {
     "title": "Mistä sen löytää",
     "items": [
-      "Paina päävalikon <strong>Clients</strong>-kohtaa. Se avautuu <strong>Yleiskatsaukseen</strong>.",
+      "Avaa tietokoneella <strong>Clients</strong>, niin näet näkymän <strong>Dashboard</strong>. Napauta iPhonessa välilehtipalkin tai <strong>More</strong>-valikon kohtaa <strong>Clients</strong> ja valitse sitten valikosta sivu.",
       "Avaa <strong>Calendars</strong> heti <strong>Outbox</strong>-osion yläpuolelta. Osio on oletuksena supistettu ja muistaa valintasi tällä laitteella.",
       "Clients-valikossa on <strong>Postilaatikko</strong>, jossa ovat <strong>Kaikki</strong>, <strong>Minun</strong> ja <strong>Kohdistamattomat</strong>, sitten yksi rivi kullekin kanavalle kohdassa <strong>Tilit</strong> ja yksi kullekin vaiheelle kohdassa <strong>Elinkaari</strong>. Henkilökohtaiset kanavasi on merkitty <strong>Vain sinä</strong>, ja <strong>Postilaatikko</strong>-kohdan vieressä oleva + avaa kohdan <strong>Lisää kanava</strong>.",
       "<strong>Tehtävät</strong>, valikon yläreunassa, listaa tiimisi seurantatehtävät.",
@@ -312,7 +312,7 @@
   "tasks": {
     "title": "Pidä kirjaa seurannoista Tehtävissä",
     "text": [
-      "<strong>Tehtävät</strong> listaa toimet, jotka tiimisi lupasi asiakkaalle: soita takaisin perjantaina, lähetä tarjous. Lisää tehtävä henkilön tai yrityksen tietueelta kohdilla <strong>Seuraavat askeleet</strong> tai <strong>Lisää seuranta</strong>. Suodata kohdalla <strong>Vastuuhenkilö</strong> ja <strong>Näytä</strong> — <strong>Avoimet</strong>, <strong>Myöhässä</strong> tai <strong>Historia</strong> — ja avaa tehtävä merkitäksesi sen <strong>Valmiiksi</strong>, valitaksesi uuden päivämäärän tai asettaaksesi muistutuksen."
+      "<strong>Tehtävät</strong> listaa toimet, jotka tiimisi lupasi asiakkaalle: soita takaisin perjantaina, lähetä tarjous. Lisää tehtävä henkilön tai yrityksen tietueelta kohdilla <strong>Seuraavat askeleet</strong> tai <strong>Lisää seuranta</strong>. Suodata kohdalla <strong>Vastuuhenkilö</strong> ja <strong>Näytä</strong> — <strong>Avoimet</strong>, <strong>Myöhässä</strong> tai <strong>Historia</strong> — ja avaa tehtävä merkitäksesi sen <strong>Valmiiksi</strong>, valitaksesi uuden päivämäärän tai asettaaksesi muistutuksen. Päivitä tehtäväluettelo iPhonessa vetämällä sitä alaspäin."
     ]
   },
   "tickets": {
