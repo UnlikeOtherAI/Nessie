@@ -76,7 +76,7 @@ test('the paused deployment card freezes the actual creative and targeting and r
   const args = { projectId: 'client', adId: 'ad', campaignId: 'campaign', platform: 'amazon', accountId: 'retail',
     expectedCurrency: 'EUR', expectedTimeZone: 'Europe/Prague', expectedAdUpdatedAt: '2026-11-01T15:00:00Z',
     expectedTargetingUpdatedAt: '2026-11-01T16:00:00Z', dailyBudget: 12.5, startAt: '2026-12-05T00:00:00Z', endAt: '2026-12-07T00:00:00Z' }
-  const review = { advertisingStatus: 'PAUSED', advertisingMaximum: 25, advertisingCreative: { id: 'ad', platform: 'AMAZON' },
+  const review = { advertisingStatus: 'PAUSED', advertisingReservation: 25, advertisingCreative: { id: 'ad', platform: 'AMAZON' },
     advertisingTargeting: { revision: args.expectedTargetingUpdatedAt, criteria: { amazon: {
       productIdType: 'SKU', productId: 'BLUE-MUG', bid: 0.5, target: { kind: 'keyword', keyword: 'blue mug', matchType: 'EXACT' },
     } } } }

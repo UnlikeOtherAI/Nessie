@@ -6,6 +6,21 @@ import { advertisingTimestamp } from './advertising-receipt.js'
 
 type Fields = Record<string, unknown>
 
+/** The end instant is exclusive. The last serving day is the local date immediately before it. */
+export function advertisingDeliveryDates(args: Fields, scheduleTimeZone: unknown): Fields {
+  if (!averageDailyPlatform(args.platform) || typeof scheduleTimeZone !== 'string' || !scheduleTimeZone) return {}
+  const start = advertisingTimestamp(args.expectedStartAt ?? args.startAt)
+  const end = advertisingTimestamp(args.expectedEndAt ?? args.endAt)
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return {}
+  try {
+    const date = new Intl.DateTimeFormat('en-CA', {
+      timeZone: scheduleTimeZone, year: 'numeric', month: '2-digit', day: '2-digit',
+    })
+    const range = date.format(start) + ' – ' + date.format(end - 1)
+    return { advertisingDeliveryDates: range + ' (' + scheduleTimeZone + ')' }
+  } catch { return {} }
+}
+
 export const needsAdvertisingCreative = (name: string) => name === 'adgoes_deploy_paused_ad' || name === 'adgoes_ad_review'
 export const needsAdvertisingReview = (name: string, args: Fields) => needsAdvertisingCreative(name) ||
   name === 'adgoes_asset_upload_begin' || name === 'adgoes_platform_account_connect' || name === 'adgoes_targeting_approve' ||

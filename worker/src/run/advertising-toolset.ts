@@ -8,7 +8,8 @@ import { containsPrivateAssetTransfer, isAdvertisingAssetTool, publicAdvertising
 import { verifiedDeploymentObservation } from './advertising-observation.js'
 import { confirmedAdvertisingEdit } from './advertising-outcome.js'
 import { verifiedAverageBudgetTerms } from './advertising-budget.js'
-import { advertisingCreativeReview, advertisingTargetingReview, needsAdvertisingCreative } from './advertising-review.js'
+import { advertisingCreativeReview, advertisingDeliveryDates,
+  advertisingTargetingReview, needsAdvertisingCreative } from './advertising-review.js'
 import { advertisingReceipt, advertisingResult, advertisingReceiptMatches, advertisingDeploymentWrite, completeDeploymentReceipt } from './advertising-receipt.js'
 import { ADGOES_MCP, advertisingFetch } from './advertising-transport.js'
 import type { RunContext, ExecutionDependencies } from './execute/types.js'
@@ -173,12 +174,12 @@ export async function advertisingToolset(deps: ExecutionDependencies, context: R
         : 'Advertising access or the requested operation is unavailable.')
     } finally { await manager.closeAll() }
   }
-  const accountTermsMatch = async (args: Record<string, unknown>, toolCallId: string) => {
+  const reviewedAccount = async (args: Record<string, unknown>, toolCallId: string) => {
     const accounts = await dispatch('adgoes_platform_accounts_list', { projectId: args.projectId }, toolCallId + '/account')
     const rows = accounts.success && advertisingResult(accounts.output)
-    return Array.isArray(rows) && rows.some(account => account && typeof account.platform === 'string' &&
+    return Array.isArray(rows) ? rows.find(account => account && typeof account.platform === 'string' &&
       account.platform.toLowerCase() === args.platform && account.accountId === args.accountId &&
-      account.currency === args.expectedCurrency && account.timeZone === args.expectedTimeZone)
+      account.currency === args.expectedCurrency && account.timeZone === args.expectedTimeZone) : null
   }
   const entry = (tool: McpToolDescriptor): McpToolEntry => ({
     exposedName: tool.name, originalToolName: tool.name, registryEntryId: tool.name, instanceId: 'adgoes',
@@ -191,6 +192,8 @@ export async function advertisingToolset(deps: ExecutionDependencies, context: R
       readAdvertisingReview: async (args: Record<string, unknown>, toolCallId: string) => {
         const { projectId, campaignId, adId } = args
         if (tool.name === 'adgoes_deployment_set_status' || tool.name === 'adgoes_deployment_update_budget') {
+          const account = await reviewedAccount(args, toolCallId)
+          if (!account) return null
           const outcome = await dispatch('adgoes_deployment_budget_terms', { projectId, campaignId, adId,
             platform: args.platform, accountId: args.accountId,
             ...(tool.name === 'adgoes_deployment_update_budget' ? { dailyBudget: args.dailyBudget } : {}),
@@ -198,7 +201,8 @@ export async function advertisingToolset(deps: ExecutionDependencies, context: R
           const verified = outcome.success &&
             verifiedAverageBudgetTerms(tool.name, args, advertisingReceipt(outcome.output)?.terms)
           return verified
-            ? { advertisingBudgetTerms: verified, advertisingReservation: verified.localReservationAmount } : null
+            ? { advertisingBudgetTerms: verified, advertisingReservation: verified.localReservationAmount,
+              ...advertisingDeliveryDates(args, account.scheduleTimeZone) } : null
         }
         if (tool.name === 'adgoes_targeting_approve' || tool.name === 'adgoes_replacement_targeting_approve') {
           const replacement = tool.name === 'adgoes_replacement_targeting_approve'
@@ -217,15 +221,18 @@ export async function advertisingToolset(deps: ExecutionDependencies, context: R
           const metadata = asset.success && advertisingReceipt(asset.output)
           return metadata ? { advertisingAsset: metadata } : null
         }
-        if (tool.name === 'adgoes_deploy_paused_ad' && !await accountTermsMatch(args, toolCallId)) return null
+        const deploy = tool.name === 'adgoes_deploy_paused_ad'
+        const account = deploy ? await reviewedAccount(args, toolCallId) : null
+        if (deploy && !account) return null
         const detail = await dispatch('adgoes_ad_get', { projectId, campaignId, adId }, toolCallId + '/creative')
-        return detail.success ? advertisingCreativeReview(tool.name, args, advertisingReceipt(detail.output)) : null
+        const review = detail.success && advertisingCreativeReview(tool.name, args, advertisingReceipt(detail.output))
+        return review ? { ...review, ...advertisingDeliveryDates(args, account?.scheduleTimeZone) } : null
       },
     } : {}),
     ...(['adgoes_deployment_set_status', 'adgoes_deployment_update_budget'].includes(tool.name) ? {
       verifyAdvertisingReceipt: async (args: Record<string, unknown>, toolCallId: string) => {
         const { projectId, campaignId, adId } = args
-        if (!await accountTermsMatch(args, toolCallId)) return false
+        if (!await reviewedAccount(args, toolCallId)) return false
         const receipt = await dispatch('adgoes_deployment_get', { projectId, campaignId, adId }, toolCallId + '/receipt')
         return receipt.success && advertisingReceiptMatches(tool.name, args, advertisingReceipt(receipt.output))
       },

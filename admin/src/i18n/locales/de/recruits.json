@@ -189,6 +189,8 @@
       "targeting": "Wirksame Zielgruppeneinstellungen",
       "asset": "Ausgewähltes Werbematerial",
       "reservation": "Lokal reservierter Betrag",
+      "exclusiveEnd": "Ende (ausschließlich)",
+      "deliveryDates": "Auslieferungstage (einschließlich)",
       "providerTerms": "Budgetbedingungen des Anbieters"
     },
     "openAssets": "Werbematerialien des Kunden öffnen",

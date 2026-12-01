@@ -4,7 +4,7 @@ import { advertisingBudgetSource, verifiedAverageBudgetTerms } from './advertisi
 import { confirmedAdvertisingEdit } from './advertising-outcome.js'
 import { verifiedAdvertisingReport, verifiedDeploymentObservation } from './advertising-observation.js'
 import { publicAdvertisingAssetResult, containsPrivateAssetTransfer, publicAdvertisingCreative } from './advertising-assets.js'
-import { advertisingCreativeReview, advertisingTargetingReview } from './advertising-review.js'
+import { advertisingCreativeReview, advertisingDeliveryDates, advertisingTargetingReview } from './advertising-review.js'
 import { advertisingReceiptMatches, completeDeploymentReceipt } from './advertising-receipt.js'
 
 const receipt = { variant_id: 'ad', account_id: 'acct', platform: 'META', status: 'PAUSED', billing_days: 3,
@@ -13,6 +13,15 @@ const receipt = { variant_id: 'ad', account_id: 'acct', platform: 'META', status
 const args = { projectId: 'client', campaignId: 'campaign', adId: 'ad', accountId: 'acct', platform: 'meta',
   expectedCurrency: 'EUR', expectedTimeZone: 'Europe/Prague', expectedStartAt: receipt.start_at, expectedEndAt: receipt.end_at,
   expectedUpdatedAt: receipt.updated_at, expectedMaximumAmount: 30.75, status: 'ACTIVE', expectedDailyBudget: 10.25 }
+
+test('native delivery dates use the verified schedule zone and exclude the final midnight across DST', () => {
+  const input = { platform: 'microsoft', expectedTimeZone: 'EasternTimeUSCanada',
+    expectedStartAt: '2026-03-07T05:00:00Z', expectedEndAt: '2026-03-10T04:00:00Z' }
+  assert.deepEqual(advertisingDeliveryDates(input, 'America/New_York'), {
+    advertisingDeliveryDates: '2026-03-07 – 2026-03-09 (America/New_York)' })
+  assert.deepEqual(advertisingDeliveryDates(input, 'EasternTimeUSCanada'), {})
+  assert.deepEqual(advertisingDeliveryDates(input, null), {})
+})
 
 test('activation seals the stored maximum and daily rate; a changed rate seals the proposed maximum across UTC billing days', () => {
   const activate = 'adgoes_deployment_set_status', update = 'adgoes_deployment_update_budget'
@@ -33,6 +42,26 @@ test('partial and failed provider receipts never confirm a deployment write', ()
   }
   assert.equal(completeDeploymentReceipt('adgoes_deployment_set_status', args, receipt), false)
   assert.equal(completeDeploymentReceipt('adgoes_deploy_paused_ad', args, receipt), false)
+})
+
+test('a LinkedIn ad can be verified directly under its paused provider campaign', async () => {
+  const started = Date.now()
+  const change = { ...args, platform: 'linkedin', expectedAdUpdatedAt: receipt.updated_at,
+    expectedTargetingUpdatedAt: receipt.updated_at, dailyBudget: 10.25,
+    startAt: receipt.start_at, endAt: receipt.end_at }
+  const observed = { version: 1, operation: 'deploy_paused', projectId: args.projectId, campaignId: args.campaignId,
+    adId: args.adId, platform: change.platform, accountId: args.accountId, providerCampaignId: 'provider',
+    providerGroupId: null, externalAdId: 'provider-ad', observedAt: new Date(started).toISOString(),
+    parentState: 'PAUSED', groupState: null, adState: 'PAUSED', terms: { currency: receipt.currency,
+      timeZone: receipt.time_zone, dailyBudget: change.dailyBudget, startAt: change.startAt, endAt: change.endAt,
+      maximumAmount: 30.75, localReservationAmount: 30.75 } }
+  const row = { ...receipt, platform: 'LINKEDIN', campaign_id: 'provider', ad_set_id: null,
+    external_ad_id: 'provider-ad', ad_revision: receipt.updated_at, targeting_revision: receipt.updated_at,
+    operationEvidence: observed }
+  const tool = 'adgoes_deploy_paused_ad'
+  assert.equal((await verifiedDeploymentObservation(tool, change, row, started, async () => row))?.complete, true)
+  assert.equal(completeDeploymentReceipt(tool, { ...change, platform: 'microsoft' }, { ...row, platform: 'MICROSOFT' }),
+    false)
 })
 
 test('paused deployment binds the saved ad revision, effective market targeting, asset and schedule ceiling', () => {
@@ -164,6 +193,13 @@ test('readback checks object identity, affected fields and terminal state', asyn
   assert.equal(await confirmed({ ...project, id: 'other' }), false)
   assert.equal(await confirmed({ ...project, name: 'Winter' }), false)
   assert.equal(await confirmed(null), false)
+  const settings = { daily_budget: 15, updated_at: receipt.updated_at }
+  assert.equal(await confirmedAdvertisingEdit('adgoes_settings_update', { ...args, settings: { daily_budget: 20 } },
+    settings, async () => settings), false)
+  const savedCampaign = { id: args.campaignId, project_id: args.projectId, initial_budget: 300,
+    hard_limit: 500, updated_at: receipt.updated_at }
+  assert.equal(await confirmedAdvertisingEdit('adgoes_campaign_update', { ...args, guardrails: 400 },
+    savedCampaign, async () => savedCampaign), false)
   const row = { sourceAdId: 'source', targetingStatus: 'DRAFT', targeting: { market: 'CZ' },
     targetingUpdatedAt: receipt.updated_at }
   assert.equal(await confirmedAdvertisingEdit('adgoes_replacement_targeting_approve', args, row, async () => row), false)

@@ -191,6 +191,8 @@
       "targeting": "Výsledné cílení",
       "asset": "Vybraný podklad",
       "reservation": "Místní rezervace",
+      "exclusiveEnd": "Konec (nezahrnuje se)",
+      "deliveryDates": "Dny zobrazování (včetně)",
       "providerTerms": "Rozpočtové podmínky poskytovatele"
     },
     "openAssets": "Otevřít podklady klienta",

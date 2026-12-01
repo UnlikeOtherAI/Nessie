@@ -77,7 +77,9 @@ export function completeDeploymentReceipt(name: string, args: Args, receipt: Arg
       typeof args.platform !== 'string' || args.platform.toUpperCase() !== receipt.platform ||
       ![receipt.campaign_id, receipt.external_ad_id].every(value => typeof value === 'string' && value.trim()) ||
       !Number.isFinite(advertisingTimestamp(receipt.updated_at))) return false
-  if (!['ACTIVE', 'PAUSED'].includes(String(receipt.status))) return false
+  const validGroup = args.platform === 'linkedin' ? receipt.ad_set_id === null
+    : typeof receipt.ad_set_id === 'string' && Boolean(receipt.ad_set_id.trim())
+  if (!validGroup || !['ACTIVE', 'PAUSED'].includes(String(receipt.status))) return false
   if (name === 'adgoes_deployment_refresh') return true
   if (name === 'adgoes_deployment_set_status' && receipt.status !== args.status) return false
   if (name === 'adgoes_deployment_set_status' && args.status === 'PAUSED') return true
@@ -94,7 +96,7 @@ export function completeDeploymentReceipt(name: string, args: Args, receipt: Arg
   if (days !== receipt.billing_days || !Number.isSafeInteger(days) || days < 1 || !daily?.gt(0) ||
       !stored?.eq(daily) || !cap?.gt(0)) return false
   const calculated = daily.mul(days).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP)
-  if (deploy) return cap.eq(calculated) && typeof receipt.ad_set_id === 'string' && Boolean(receipt.ad_set_id) &&
+  if (deploy) return cap.eq(calculated) &&
     (args.platform !== 'meta' || Boolean(receipt.creative_id)) && (args.platform !== 'amazon' || Boolean(receipt.target_id)) &&
     advertisingTimestamp(receipt.ad_revision) === advertisingTimestamp(args.expectedAdUpdatedAt) &&
     advertisingTimestamp(receipt.targeting_revision) === advertisingTimestamp(args.expectedTargetingUpdatedAt)

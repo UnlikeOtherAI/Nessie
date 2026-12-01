@@ -189,6 +189,8 @@
       "targeting": "Segmentación efectiva",
       "asset": "Recurso seleccionado",
       "reservation": "Importe reservado localmente",
+      "exclusiveEnd": "Fin (excluido)",
+      "deliveryDates": "Fechas de publicación (ambas incluidas)",
       "providerTerms": "Condiciones presupuestarias del proveedor"
     },
     "openAssets": "Abrir los recursos del cliente",
