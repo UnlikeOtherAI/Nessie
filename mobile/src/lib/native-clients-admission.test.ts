@@ -39,7 +39,9 @@ test('replacing a query retains the page owner while fencing old keystrokes and 
   assert.equal(ledger.action(grant.owner, 1), null)
   assert.equal(ledger.admit({ ...grant, routeKey: route.key, path: route.address, revision: 1 }), false)
   assert.ok(ledger.admit({ ...grant, routeKey: filtered.key, path: filtered.address, revision: 2 }))
-  assert.deepEqual(ledger.action(grant.owner, 2), { routeKey: filtered.key, address: filtered.address, generation: 'g', revision: 2 })
+  assert.deepEqual(ledger.action(grant.owner, 2), {
+    routeKey: filtered.key, address: filtered.address, generation: 'g', revision: 2,
+  })
   assert.ok(ledger.publish({ ...filtered, viewKey: 'different-entry', key: 'different-entry' }, 3))
   assert.deepEqual(released, ['owner'])
 })

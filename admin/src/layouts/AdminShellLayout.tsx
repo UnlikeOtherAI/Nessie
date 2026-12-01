@@ -405,7 +405,8 @@ const AuthenticatedAdminShellLayout = () => {
   // column is its own navigation stack: a detail → nested push slides inside
   // this column with the detail retained beneath, exactly as on a phone.
   const clientsPage = showNativeClients
-    ? <NativeClientsColumn key={clientsViewKey} viewKey={clientsViewKey} onDenied={() => setDeniedClientsKey(location.key)} />
+    ? <NativeClientsColumn key={clientsViewKey} viewKey={clientsViewKey}
+        onDenied={() => setDeniedClientsKey(location.key)} />
     : clientsMode === 'loading' ? <Skeleton variant="detail" /> : null;
   const mainContent = phoneLayout ? (
     <main
@@ -494,7 +495,8 @@ const AuthenticatedAdminShellLayout = () => {
             <ShellStateProvider value={shellState}>
                 {phoneLayout && supportsNativeChat() && readNativeShellInfo()?.channelsHome === 1 &&
                   <NativePhoneChat path="/channels-home" logout={shell.logoutAndRedirect} />}
-                {(supportsNativeChat() || clientsAvailable) && <NativePhoneDestination viewKey={showNativeClients ? clientsViewKey : undefined}
+                {(supportsNativeChat() || clientsAvailable) && <NativePhoneDestination
+                  viewKey={showNativeClients ? clientsViewKey : undefined}
                   kind={showNativeClients ? (phoneLayout ? 'clients' : 'clients-column') :
                     showNativeChat ? 'chat' : phoneRootUsesListAsPage && supportsNativeChat() ? 'menu' : 'web'} />}
                 <SiteAgentFallbackRail />
