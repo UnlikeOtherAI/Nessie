@@ -1,0 +1,97 @@
+import { randomUUID } from 'node:crypto'
+import { createCommsFixtures } from '../../../admin/e2e/comms/fixtures.mjs'
+
+const timestamp = '2026-11-04T10:30:00.000Z'
+const form = {
+  blocked: null, buttonLabel: 'Send', challenge: false, channel: true, counts: { total: 0, unread: 0 },
+  createdAt: timestamp, description: 'Contact our studio', id: 'c0000000-0000-4000-8000-000000000001',
+  fields: [{ help: '', kind: 'email', label: 'Email', options: [], propertyKey: 'email', required: true, tag: 'EMAIL' }],
+  installation: null, language: 'en-GB', listId: '50000000-0000-4000-8000-000000000001',
+  name: 'Studio enquiries', notify: null, redirectUrl: null, style: 'classic', successMessage: '',
+  title: 'Contact the studio', updatedAt: timestamp,
+}
+
+export function createNativeClientsFixture() {
+  let base = createCommsFixtures()
+  let marker = randomUUID()
+  let denied = false
+  let replies = 0
+  const control = (method, action) => {
+    if (method === 'POST' && action === 'reset') {
+      base = createCommsFixtures()
+      marker = randomUUID()
+      denied = false
+      replies = 0
+    } else if (method === 'POST' && ['deny-forms', 'allow-forms'].includes(action)) {
+      denied = action === 'deny-forms'
+    } else if (method !== 'GET') return { status: 400, data: {} }
+    return { status: 200, data: { marker, replies, denied } }
+  }
+  const respond = async (route, request) => {
+    const { pathname, searchParams } = new URL(request.url())
+    const method = request.method()
+    const { ids } = base
+    const json = data => route.fulfill({ json: { data } })
+    const error = (status, code, message) => route.fulfill({ status, json: { error: { code, message } } })
+    const isProtected = pathname === '/api/auth/me' || /^\/api\/(comms|calendars?|mail)(\/|$)/.test(pathname)
+    if (isProtected && request.headers().authorization !== 'Bearer connected-mail-e2e-token') {
+      return error(401, 'UNAUTHORIZED', 'Fixture sign-in required')
+    }
+    const shared = async transform => base.respond({ fulfill: options => {
+      const { data } = JSON.parse(options.body)
+      return json(transform(data))
+    } }, request)
+    if (pathname === '/api/auth/me') return shared(me => {
+      const { teamId, organizationId, projectId } = me.context
+      return { ...me, context: { ...me.context, teamInterface: 'work' },
+        user: { ...me.user, preferences: { navigationSections: { [teamId]: ['comms', 'channels', 'admin'] } } },
+        memberships: [{ organizationId, organizationName: 'Example Studio', role: 'owner',
+          projects: [{ projectId, projectName: 'Launch', teams: [{ teamId, teamName: 'Support', interface: 'work' }] }] }] }
+    })
+    if (pathname === '/api/statuses') return json([])
+    if (pathname === '/api/comms/outbox/lifecycle' && method === 'GET') return json({
+      canManage: true, version: 1, stages: [
+        { key: 'uncontacted', label: 'New enquiry', instruction: 'The team has not reached out.',
+          mark: 'uncontacted', color: '#829b9e' },
+        { key: 'cold', label: 'Waiting for a reply', instruction: 'The team has sent an introduction.',
+          mark: 'cold', color: '#598ead' },
+      ],
+    })
+    if (pathname === '/api/calendar/team-week' && method === 'GET') {
+      const roster = [{ userId: ids.user, displayName: 'Alex Example', self: true, colour: null },
+        { userId: ids.colleague, displayName: 'Sofia Rossi', self: false, colour: null }]
+      return json({ from: searchParams.get('from'), to: searchParams.get('to'), roster,
+        people: roster.map(person => ({ ...person, sharing: 'busy', calendar: 'not_connected', events: [],
+          workingHours: null, timeOff: [] })), items: [], calendars: [] })
+    }
+    if (pathname === '/api/comms/contact-forms' && method === 'GET') return denied
+      ? error(403, 'FORBIDDEN', 'Access to contact forms was denied') : json({ forms: [form] })
+    if (pathname === '/api/comms/contact-lists' && method === 'GET') return json({
+      lists: [{ id: form.listId, name: form.name, count: 0, consentRequired: true, createdAt: timestamp }],
+    })
+    if (pathname === '/api/comms/newsletter/settings' && method === 'GET') return json({
+      brand: { industry: null, ownPictures: {}, socialLinks: [] }, challenge: null, followUp: { byList: {}, defaultAgentId: null },
+      picturesFolder: null, postalAddress: 'Studio House',
+    })
+    if (method === 'GET' && ['/api/comms/newsletter/agents', '/api/comms/newsletter/subscriber-alerts/agents'].includes(pathname)) return json({ agents: [] })
+    if (method === 'GET' && pathname === '/api/comms/newsletter/senders') return json({ senders: [] })
+    if (method === 'GET' && pathname === '/api/comms/newsletter/subscriber-alerts') return json({
+      agentId: null, channel: 'off', cadence: 'daily', timezone: 'Europe/London', agentUnavailable: false, emailUnavailable: false,
+    })
+    const reader = '/api/comms/conversations/' + ids.conversation
+    if (pathname === reader && method === 'GET') return shared(data => ({
+      ...data, messages: data.messages.map(row => row.id === ids.inbound
+        ? { ...row, body: 'Fixture receipt ' + marker } : row),
+    }))
+    if (pathname === reader + '/replies' && method === 'POST') {
+      const body = request.postDataJSON()
+      if (body.streamId !== ids.stream || body.inReplyToMessageId !== ids.inbound
+        || body.expectedSendFenceRevision !== 1 || body.expectedRevision !== 1 + replies
+        || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(body.idempotencyKey ?? '')
+        || body.body !== 'Fixture reply ' + marker) return error(409, 'STALE_REPLY', 'Reply does not match this fixture')
+      replies++
+    }
+    return base.respond(route, request)
+  }
+  return { control, respond }
+}
