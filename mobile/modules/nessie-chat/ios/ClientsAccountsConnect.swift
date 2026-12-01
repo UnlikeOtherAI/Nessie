@@ -45,17 +45,16 @@ struct AccountsAdd: View {
   let navigate: (String) -> Void
   @Environment(\.dismiss) private var dismiss
   @StateObject private var action = AccountsAction()
-  @State private var mailbox = ""
   @State private var name = ""
   @State private var domain = ""
   @State private var audience = "personal"
 
-  private func connect(_ path: String, _ payload: [String: Any], key: String = "endpointId") {
+  private func connect(_ path: String, _ payload: [String: Any]) {
     action.run {
       let result = try await api.get(path, "POST", payload)
       try Task.checkCancellation()
-      guard UUID(uuidString: result[key].text) != nil else { throw URLError(.cannotParseResponse) }
-      navigate(accountsHome + "/" + result[key].text)
+      guard UUID(uuidString: result["endpointId"].text) != nil else { throw URLError(.cannotParseResponse) }
+      navigate(accountsHome + "/" + result["endpointId"].text)
     }
   }
 
@@ -75,20 +74,9 @@ struct AccountsAdd: View {
           }.disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || name.count > 80)
         }
         Section(accountsText("accounts.add.mailbox")) {
-          if !mailboxes.isEmpty {
-            Picker(accountsText("accounts.add.mailboxLabel"), selection: $mailbox) {
-              Text(accountsText("accounts.chooseMailbox")).tag("")
-              ForEach(mailboxes, id: \.id) { box in
-                Text(accountsText("accounts.add.mailboxOption", ["label": box.label, "address": box["address"].text])).tag(box.id)
-              }
-            }
-            if let box = mailboxes.first(where: { $0.id == mailbox }), box["clientsOnly"].yes {
-              Text(accountsText("mail.emailAddresses.wizard.restrictedClientsLead", ["address": box["address"].text]))
-            } else { Text(accountsText("accounts.enrollConsequence")) }
-            Button(accountsText("accounts.enroll")) { connect(accountsAPI, ["mailboxConnectionId": mailbox], key: "id") }
-              .disabled(mailbox.isEmpty)
+          NavigationLink(accountsText("accounts.add.mailboxConnect")) {
+            AccountsMail(api: api, mailboxes: mailboxes, navigate: navigate)
           }
-          Button(accountsText("accounts.add.mailboxConnect")) { navigate("/settings/accounts?tab=mail") }
         }
         Section(accountsText("accounts.add.whatsapp")) {
           AccountsLoad(load: { try await api.get("/api/comms/whatsapp/status") }) { status in
