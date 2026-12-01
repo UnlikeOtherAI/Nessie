@@ -6,8 +6,12 @@ struct ClientsInboxReader: View {
   let client: Bool
   let query: [String: String]
   let navigate: (String) -> Void
+  @Environment(\.scenePhase) private var phase
+  @State private var contextEpoch = 0
+  @State private var readGeneration = UUID()
   @State private var detail = ChatValue.null
   @State private var endpoints: [ChatValue] = []
+  @State private var firstDeliveries: [String: String] = [:]
   @State private var people: [ChatValue] = []
   @State private var earlier: [ChatValue] = []
   @State private var cursor = ""
@@ -40,18 +44,26 @@ struct ClientsInboxReader: View {
       if conversation == .null && error.isEmpty { ProgressView() }
       if conversation != .null {
         if client {
-          ClientsInboxClient(api: api, conversation: conversation, navigate: navigate)
+          ClientsInboxClient(api: api, conversation: conversation, lastActive: lastActive, epoch: contextEpoch, query: query, navigate: navigate, refresh: { await reload() })
         } else {
           header
+          ForEach(endpoints.filter { endpoint in
+            firstDeliveries[endpoint.id] != nil
+          }, id: \.id) { endpoint in
+            ClientsInboxFirstDelivery(api: api, endpoint: endpoint, state: firstDeliveries[endpoint.id] ?? "",
+              navigate: navigate, refresh: { await reload() })
+          }
           Section {
             if !cursor.isEmpty {
               Button(inboxText("reader.earlierMessages")) { Task { await loadEarlier() } }.disabled(busy)
             }
             if messages.isEmpty { Text(inboxText("reader.noMessages")) }
             ForEach(messages, id: \.id) { message in
-              ClientsInboxMessage(api: api, base: base, message: message, translation: translation)
+              ClientsInboxMessage(api: api, base: base, message: message,
+                provider: conversation["streams"].items.first { $0.id == message["streamId"].text }?["provider"].text ?? conversation["provider"].text,
+                translation: translation)
                 .contextMenu { actions(message) }
-              ClientsInboxAnnotations(api: api, base: base, message: message, services: services, records: records,
+              ClientsInboxAnnotations(api: api, base: base, message: message, contact: conversation["contact"], services: services, records: records,
                 suggestions: suggestions["suggestions"].items, navigate: navigate, reload: { await reload() })
             }
           }
@@ -66,13 +78,7 @@ struct ClientsInboxReader: View {
           navigate: navigate, refresh: { await reload() })
       }
     }
-    .task {
-      await reload()
-      while !Task.isCancelled {
-        do { try await Task.sleep(nanoseconds: 10_000_000_000) } catch { return }
-        if !busy { await reload() }
-      }
-    }
+    .modifier(ClientsInboxLive(api: api, key: id, interval: 10, refresh: { if !busy { await reload() } }))
     .refreshable { await reload() }
     .sheet(isPresented: Binding(get: { ticketAnchor != nil }, set: { if !$0 { ticketAnchor = nil } })) {
       ClientsInboxTicket(api: api, base: base, anchor: ticketAnchor ?? "", close: {
@@ -211,6 +217,8 @@ struct ClientsInboxReader: View {
     }
   }
   @MainActor private func reload() async {
+    let generation = UUID()
+    readGeneration = generation
     do {
       let value: ChatValue
       do { value = try await api.get(base) }
@@ -219,11 +227,21 @@ struct ClientsInboxReader: View {
         throw error
       }
       try Task.checkCancellation()
+      guard generation == readGeneration else { return }
       detail = value
+      if client { contextEpoch += 1 }
       error = ""
       if earlier.isEmpty { cursor = value["nextMessagesCursor"].text }
       if !client {
         endpoints = try await api.get("/api/comms/endpoints")["endpoints"].items
+        var first: [String: String] = [:]
+        for endpoint in endpoints where ["email", "sms"].contains(endpoint["provider"].text) && endpoint["canReply"].yes && conversation["streams"].items.contains(where: { $0["endpointId"].text == endpoint.id }) {
+          do {
+            let state = try ClientsInboxFirstDelivery.reconcile(api: api, id: id, endpoint: endpoint, messages: messages)
+            if !state.isEmpty { first[endpoint.id] = state }
+          } catch { self.error = error.localizedDescription }
+        }
+        firstDeliveries = first
         if permissions["canAssign"].yes {
           people = try await api.get(inboxPath("/api/comms/assignees", ["conversationId": id]))["assignees"].items
         }
@@ -239,11 +257,10 @@ struct ClientsInboxReader: View {
         if conversation["audience"].text != "personal" {
           suggestions = try await api.get(base + "/crm-suggestions")
         }
-        if permissions["canReply"].yes, let inbound = messages.last(where: { $0["kind"].text == "inbound" }),
+        if phase == .active, !Task.isCancelled, permissions["canReply"].yes, let inbound = messages.last(where: { $0["kind"].text == "inbound" }),
           seen != inbound.id, let stream = conversation["streams"].items.first(where: { $0.id == inbound["streamId"].text }),
           ["facebook", "instagram"].contains(stream["provider"].text) {
-          seen = inbound.id
-          _ = try? await api.get(base + "/seen", "POST", ["messageId": inbound.id])
+          if (try? await api.get(base + "/seen", "POST", ["messageId": inbound.id])) != nil { seen = inbound.id }
         }
       }
     } catch {

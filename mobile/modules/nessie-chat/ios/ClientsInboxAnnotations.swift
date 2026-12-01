@@ -10,6 +10,7 @@ struct ClientsInboxAnnotations: View {
   let api: ChatAPI
   let base: String
   let message: ChatValue
+  let contact: ChatValue
   let services: [ChatValue]
   let records: ChatValue
   let suggestions: [ChatValue]
@@ -46,7 +47,7 @@ struct ClientsInboxAnnotations: View {
       }
     }
     ForEach(suggestions.filter { $0["messageId"].text == message.id && $0["status"].text != "cancelled" }, id: \.id) { item in
-      ClientsInboxSuggestion(api: api, item: item, reload: reload)
+      ClientsInboxSuggestion(api: api, item: item, contact: contact, reload: reload)
     }
     if !error.isEmpty { Text(error).foregroundStyle(.red) }
   }
@@ -90,7 +91,9 @@ struct ClientsInboxAnnotations: View {
 private struct ClientsInboxSuggestion: View {
   let api: ChatAPI
   let item: ChatValue
+  let contact: ChatValue
   let reload: () async -> Void
+  @State private var picking = false
   @State private var name = ""
   @State private var confirmation = ChatValue.null
   @State private var error = ""
@@ -106,7 +109,13 @@ private struct ClientsInboxSuggestion: View {
         if current != .null {
           Text(current["message"].text)
           Button(inboxText("crmSuggestions.confirm")) { act("confirm", continuation: current["continuation"].text) }
-        } else if item["canAct"].yes && item["actionReason"].text != "needs_target" {
+        } else if item["actionReason"].text == "needs_target" {
+          Button(inboxText("crmSuggestions.someoneElse")) { picking = true }
+            .sheet(isPresented: $picking) {
+              ClientsInboxAssignment(api: api, contact: contact == .null ? .object(["teamId": .string(api.teamID)]) : contact,
+                identity: .null, completed: {}, suggestion: item, choose: { target in act("create", target: target) })
+            }
+        } else if item["canAct"].yes {
           if item["actionReason"].text == "needs_name" { TextField(inboxText("crmSuggestions.nameLabel"), text: $name) }
           Button(item["targetDisplayName"].text.isEmpty ? inboxText("crmSuggestions.add") :
             inboxFormat("crmSuggestions.addTo", ["name": item["targetDisplayName"].text])) { act("create") }
@@ -119,13 +128,14 @@ private struct ClientsInboxSuggestion: View {
       if !error.isEmpty { Text(error).foregroundStyle(.red) }
     }.buttonStyle(.borderless).disabled(busy)
   }
-  private func act(_ action: String, continuation: String = "") {
+  private func act(_ action: String, continuation: String = "", target: [String: String]? = nil) {
     guard !busy else { return }
     busy = true
     Task {
       defer { busy = false }
       let confirm = action == "confirm"
       var body: [String: Any] = confirm ? ["continuation": continuation, "confirmed": true] : ["action": action]
+      body["target"] = target
       if action == "create" && item["kind"].text == "person" {
         body["name"] = item["actionReason"].text == "needs_name" ? name : item["displayName"].text
       }

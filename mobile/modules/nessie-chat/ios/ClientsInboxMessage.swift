@@ -5,6 +5,7 @@ struct ClientsInboxMessage: View {
   let api: ChatAPI
   let base: String
   let message: ChatValue
+  let provider: String
   let translation: ChatValue
   @State private var translated = ""
   @State private var original = false
@@ -43,8 +44,19 @@ struct ClientsInboxMessage: View {
           }
         }
       }
-      if !message["deliveryState"].text.isEmpty {
-        Text(inboxText("reader.delivery." + message["deliveryState"].text)).font(.caption)
+      if message["kind"].text == "outbound" {
+        ClientsInboxReceipt(delivery: message, provider: provider, sent: message["occurredAt"].text)
+        if message["deliveryState"].text == "failed" {
+          let failure = message["deliveryErrorCode"].text
+          if ["NEEDS_REAUTHORIZATION", "WINDOW_CLOSED", "RECIPIENT_UNAVAILABLE", "RATE_LIMITED", "PROVIDER_REJECTED"].contains(failure) {
+            Text(inboxFormat("messages.deliveryError." + failure, ["provider": inboxText("providers." + provider)])).foregroundStyle(.red)
+          }
+          if provider == "sms", ["PREPAID_UNAVAILABLE", "BILLING_SMS_INSUFFICIENT_CREDITS"].contains(failure) {
+            let unconfirmed = failure == "PREPAID_UNAVAILABLE"
+            Text(inboxText(unconfirmed ? "billing.recovery.smsBillingNotSent" : "billing.recovery.smsCreditsNotSent"))
+            ClientsInboxFunding(api: api, unconfirmed: unconfirmed)
+          }
+        }
       }
       if !error.isEmpty { Text(error).foregroundStyle(.red).font(.caption) }
     }
@@ -92,6 +104,28 @@ struct ClientsInboxMessage: View {
   private func clean() {
     if let directory { try? FileManager.default.removeItem(at: directory) }
     directory = nil
+  }
+}
+
+struct ClientsInboxReceipt: View {
+  let delivery: ChatValue
+  let provider: String
+  let sent: String
+  var body: some View {
+    let state = delivery["deliveryState"].text
+    if !state.isEmpty {
+      let read = delivery["readAt"].text
+      let delivered = delivery["deliveredAt"].text
+      if state == "sent" {
+        let key = !read.isEmpty ? "reader.delivery.readAt" : !delivered.isEmpty ? "reader.delivery.deliveredAt" :
+          provider == "email" ? "reader.delivery.sentNoReceipt" : "reader.delivery.sentAt"
+        let date = inboxDate(!read.isEmpty ? read : !delivered.isEmpty ? delivered : sent)
+        let time = date.map { $0.formatted(date: Calendar.current.isDateInToday($0) ? .omitted : .abbreviated, time: .shortened) } ?? ""
+        Label(inboxFormat(key, ["time": time]), systemImage: read.isEmpty ? "checkmark" : "eye").font(.caption)
+      } else {
+        Label(inboxText("reader.delivery." + state), systemImage: ["pending", "dispatching"].contains(state) ? "clock" : "exclamationmark.circle").font(.caption)
+      }
+    }
   }
 }
 
