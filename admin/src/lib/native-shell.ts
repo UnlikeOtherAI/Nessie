@@ -23,6 +23,7 @@ export type NativeShellInfo = {
   channelPanels?: 1
   menuColumns?: 1
   chatApiOrigin?: string
+  clientsPages?: 1
   chatPreview?: 2
   projectShortcuts?: boolean
   navigationTabs?: boolean
@@ -97,7 +98,14 @@ export const readNativeShellInfo = (): NativeShellInfo | null => {
 
 /** Only hand chat to a build admitted to the same API as the signed-in admin. */
 export const supportsNativeChat = (info = readNativeShellInfo()): boolean => {
-  if (info?.chatPreview !== 2 || !info.chatApiOrigin) return false
+  return info?.chatPreview === 2 && matchesNativeApi(info)
+}
+
+export const supportsNativeClients = (info = readNativeShellInfo()): boolean =>
+  info?.platform === 'ios' && info.app === 'nessie' && info.clientsPages === 1 && matchesNativeApi(info)
+
+const matchesNativeApi = (info: NativeShellInfo): boolean => {
+  if (!info.chatApiOrigin) return false
   try {
     const api = new URL(getBaseUrl() || window.location.origin, window.location.origin)
     return api.href === info.chatApiOrigin + '/'

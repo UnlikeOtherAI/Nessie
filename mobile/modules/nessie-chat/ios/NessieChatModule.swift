@@ -10,6 +10,9 @@ private final class ChatSessions: ObservableObject {
 
   func admit(_ grant: [String: String], origin: String) {
     guard let owner = grant["owner"] else { return }
+    if grant["surface"] == "clients" {
+      guard let route = grant["path"], ClientsPageRoute(route) != nil else { return }
+    }
     if let existing = sessions[owner] {
       existing.renew(grant, origin)
     } else if let api = ChatAPI(grant, origin, drafts: drafts) {
@@ -43,6 +46,8 @@ public final class NessieChatModule: Module {
       guard let admin = URL(string: site), let api = URL(string: origin) else { return }
       await NativeSessionUpgrade.prepare(admin: admin, api: api)
     }
+    Constant("clientsPagesVersion") { 1 }
+    Function("supportsClientsPage") { (route: String) -> Bool in ClientsPageRoute(route) != nil }
     Constant("sharedChannelsHomeVersion") { 1 }
     Constant("teamPickerVersion") { 1 }
     Function("admit") { (grant: [String: String], origin: String) in
@@ -127,10 +132,18 @@ public final class NessieChatModule: Module {
 private struct OpenMessagePresenter: EnvironmentKey {
   static let defaultValue: (String) -> Void = { _ in }
 }
+private struct NativeClientsPageVisible: EnvironmentKey {
+  static let defaultValue = false
+}
 private struct ChannelSectionAction: EnvironmentKey {
   static let defaultValue: (String) -> Void = { _ in }
 }
 extension EnvironmentValues {
+  var nativeClientsPageVisible: Bool {
+    get { self[NativeClientsPageVisible.self] }
+    set { self[NativeClientsPageVisible.self] = newValue }
+  }
+
   var channelSectionAction: (String) -> Void {
     get { self[ChannelSectionAction.self] }
     set { self[ChannelSectionAction.self] = newValue }
@@ -149,6 +162,17 @@ private struct NativeDestination: View {
   var body: some View {
     if let api = registry.sessions[owner], api.path == "/channels-home" {
       ChannelsHomeView(api: api, action: action).id(owner)
+    } else if let api = registry.sessions[owner], ClientsPageRoute(api.path) != nil {
+      NavigationStack {
+        ClientsPage(api: api, route: api.path, navigate: { action("navigate", $0) })
+          .navigationBarTitleDisplayMode(.inline)
+          .toolbar(.visible, for: .navigationBar)
+      }
+      .id(owner)
+      .onAppear {
+        api.authorizationFailed = { action("renew", "") }
+        action("clients-mounted", "")
+      }
     } else if let api = registry.sessions[owner] {
       ChatWorkspace(api: api, action: action)
         .environment(\.channelSectionAction, { action("channel-section", $0) })
@@ -215,7 +239,7 @@ private struct PhoneNavigationView: View {
     // A semantic Back may replace a deep link. Reuse its already-rendered parent in either case.
     let seen = path.lastIndex { $0 == route.key || pages[$0]?.path == route.address }
     let key = seen.map { path[$0] } ?? route.key
-    if seen == nil && !api.readyForPresentation { return }
+    if seen == nil && !api.readyForPresentation && route.kind != "clients" { return }
     if pages[key] !== api { pages[key] = api }
     if path.last == key { return }
     let next: [String]
@@ -250,9 +274,16 @@ private struct PhoneNavigationView: View {
       .background(NativeChatStatusInkObserver())
       .toolbar(.hidden, for: .navigationBar)
       .navigationDestination(for: String.self) { key in
-        if let api = pages[key] {
+        if let api = pages[key], ClientsPageRoute(api.path) == nil || registry.sessions[api.owner] === api {
           let action: ChatAction = { id, value in send(api.owner, id, value, nil) }
-          NativeChatPage(api: api, path: api.path, action: action)
+          Group {
+            if ClientsPageRoute(api.path) != nil {
+              ClientsPage(api: api, route: api.path, navigate: { action("navigate", $0) }).id(api.owner)
+                .onAppear { action("clients-mounted", "") }
+            } else {
+              NativeChatPage(api: api, path: api.path, action: action)
+            }
+          }
             .environment(\.channelSectionAction, { action("channel-section", $0) })
             .environment(\.openMessagePresenter, { action("present-message", $0) })
             .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: palette.clearance) }
@@ -263,7 +294,7 @@ private struct PhoneNavigationView: View {
     }
     .accessibilityIdentifier("nessie.interface.navigation")
     .task(id: registry.sessions[state.destination?.owner ?? ""]?.owner) {
-      guard let route = state.destination, let owner = route.owner, let api = registry.sessions[owner],
+      guard let route = state.destination, route.kind == "chat", let owner = route.owner, let api = registry.sessions[owner],
         !path.contains(where: { pages[$0]?.path == route.address }), !api.readyForPresentation else { return }
       api.authorizationFailed = { send(owner, "renew", "", nil) }
       // A slow connection still opens a cancellable native screen. Its loader shares this request.
@@ -292,6 +323,7 @@ private struct LocalizedChatRoot<Content: View>: View {
 
   var body: some View {
     content.environmentObject(palette)
+      .environment(\.nativeClientsPageVisible, palette.values["clientsPageVisible"] == "true")
       .environment(\.colorScheme, palette.contentScheme)
       .environment(\.locale, Locale(identifier: palette.values["language"] ?? "en-GB"))
   }

@@ -1,6 +1,6 @@
 import { nativeChannelsHomeEnabled } from './NativeChannelsHome'
 import { nativeTeamPickerAvailable } from './NativeTeamPicker'
-import { chatApiOrigin, chatPreviewEnabled } from './NativeChatPreview'
+import { chatApiOrigin, chatPreviewEnabled, nativeClientsEnabled } from './NativeChatPreview'
 import { useRef, type RefObject } from 'react'
 import { View } from 'react-native'
 import { nativeAdminCacheMessage, nativeAdminDocumentSource, respondToPreviewBlock } from '../../modules/nessie-admin-cache'
@@ -86,7 +86,7 @@ export const MobileAdminWebView = ({
     appIcon,
     bottomInset,
     clientId: pushSurfaceClientId,
-    channelsHome: nativeChannelsHomeEnabled, teamPicker: nativeTeamPickerAvailable, chatPreview: chatPreviewEnabled && formFactor !== 'tablet', chatApiOrigin,
+    clientsPages: nativeClientsEnabled, channelsHome: nativeChannelsHomeEnabled, teamPicker: nativeTeamPickerAvailable, chatPreview: chatPreviewEnabled && formFactor !== 'tablet', chatApiOrigin,
     formFactor,
     sideTabs,
     pendingPushPath,
