@@ -6,5 +6,6 @@
     "Connected AI apps can read just the two revision values a CRM write needs instead of the whole object schema.",
     "Adding an email channel and setting or removing a channel's agent from a connected AI app no longer fails with \"not found\" in UnlikeOtherAI organisations.",
     "A team agent that is not in any public channel is now offered as a Clients channel agent to its owner in UnlikeOtherAI organisations."
-  ]
+  ],
+  "pullRequest": 1943
 }
