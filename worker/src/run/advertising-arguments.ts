@@ -1,4 +1,7 @@
+import { z } from 'zod'
 import { needsAverageBudgetTerms, verifiedAverageBudgetTerms } from './advertising-budget.js'
+
+const teamAlertAcknowledgment = z.object({ alertId: z.string().uuid() }).strict()
 
 // Normalize before the approval hash, the human preview and the MCP wire digest.
 // Object.fromEntries preserves own '__proto__' keys, as JSON.parse does.
@@ -12,6 +15,9 @@ const normalizeValue = (value: unknown): unknown => {
 
 export const normalizeAdvertisingArguments = (args: Record<string, unknown>, tool?: string) => {
   const frozen = normalizeObject(args)
+  if (tool === 'adgoes_team_alert_acknowledge' && !teamAlertAcknowledgment.safeParse(frozen).success) {
+    throw new Error('Select one team alert by its ID.')
+  }
   if (tool === 'adgoes_asset_upload_begin' && (
       !Object.keys(frozen).every(key => ['projectId', 'name', 'mimeType', 'size', 'sha256'].includes(key)) ||
       typeof frozen.projectId !== 'string' || typeof frozen.name !== 'string' || !frozen.name.trim() ||

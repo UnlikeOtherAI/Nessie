@@ -127,6 +127,10 @@
     "exact": "Prima di approvare, verifica il cliente e le modifiche esatte riportate qui sotto.",
     "spend": "Questa operazione può comportare spese per l’account pubblicitario selezionato. Prima di approvare, verifica l’account, il budget giornaliero, la valuta e il fuso orario.",
     "operations": {
+      "adgoes_team_alerts_list": "Elenca gli avvisi del team",
+      "adgoes_team_alert_acknowledge": "Conferma la presa visione di un avviso del team",
+      "adgoes_team_audit_decisions_list": "Elenca le decisioni nel registro di audit del team",
+      "adgoes_team_audit_decision_get": "Visualizza una decisione nel registro di audit del team",
       "adgoes_workspace_get": "Visualizza lo spazio di lavoro",
       "adgoes_projects_list": "Elenca i clienti",
       "adgoes_provider_capabilities": "Visualizza le funzioni dei fornitori",
@@ -177,6 +181,8 @@
       "adgoes_deployment_budget_terms": "Leggi le condizioni di budget del fornitore"
     },
     "terms": {
+      "alert": "Avviso",
+      "campaign": "Campagna",
       "client": "Cliente",
       "account": "Account pubblicitario",
       "daily": "Budget giornaliero",

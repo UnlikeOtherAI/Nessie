@@ -129,6 +129,10 @@
     "exact": "Před schválením zkontrolujte klienta a přesné znění změn níže.",
     "spend": "Tato akce může čerpat peníze z vybraného reklamního účtu. Před schválením zkontrolujte účet, denní rozpočet, měnu a časové pásmo.",
     "operations": {
+      "adgoes_team_alerts_list": "Vypsat upozornění týmu",
+      "adgoes_team_alert_acknowledge": "Potvrdit upozornění týmu",
+      "adgoes_team_audit_decisions_list": "Vypsat rozhodnutí v auditním záznamu týmu",
+      "adgoes_team_audit_decision_get": "Zobrazit rozhodnutí v auditním záznamu týmu",
       "adgoes_workspace_get": "Zobrazit pracovní prostor",
       "adgoes_projects_list": "Vypsat klienty",
       "adgoes_provider_capabilities": "Zobrazit možnosti poskytovatelů",
@@ -179,6 +183,8 @@
       "adgoes_deployment_budget_terms": "Načíst rozpočtové podmínky poskytovatele"
     },
     "terms": {
+      "alert": "Upozornění",
+      "campaign": "Kampaň",
       "client": "Klient",
       "account": "Reklamní účet",
       "daily": "Denní rozpočet",

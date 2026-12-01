@@ -127,6 +127,10 @@
     "exact": "Antes de aprobar, revisa el cliente y los cambios exactos que aparecen abajo.",
     "spend": "Esta acción puede generar gastos en la cuenta publicitaria seleccionada. Antes de aprobar, comprueba la cuenta, el presupuesto diario, la moneda y la zona horaria.",
     "operations": {
+      "adgoes_team_alerts_list": "Enumerar las alertas del equipo",
+      "adgoes_team_alert_acknowledge": "Confirmar una alerta del equipo",
+      "adgoes_team_audit_decisions_list": "Enumerar las decisiones del registro de auditoría del equipo",
+      "adgoes_team_audit_decision_get": "Ver una decisión del registro de auditoría del equipo",
       "adgoes_workspace_get": "Ver el espacio de trabajo",
       "adgoes_projects_list": "Listar clientes",
       "adgoes_provider_capabilities": "Ver las funciones de los proveedores",
@@ -177,6 +181,8 @@
       "adgoes_deployment_budget_terms": "Consultar las condiciones presupuestarias del proveedor"
     },
     "terms": {
+      "alert": "Alerta",
+      "campaign": "Campaña",
       "client": "Cliente",
       "account": "Cuenta publicitaria",
       "daily": "Presupuesto diario",

@@ -1,5 +1,6 @@
 // Nessie grants known AdGoes operations per hired agent. Discovery determines live availability.
 const sharedReads = ['workspace_get', 'projects_list', 'provider_capabilities']
+const workspaceReads = ['team_alerts_list', 'team_audit_decisions_list', 'team_audit_decision_get']
 const clientReads = ['project_get', 'campaigns_list', 'campaign_get', 'settings_get', 'budget_history',
   'ads_list', 'ad_get', 'targeting_get', 'launch_readiness', 'report_performance',
   'platform_accounts_list', 'deployment_get', 'ad_performance', 'budget_ledger', 'budget_export',
@@ -18,7 +19,8 @@ const operations = (names: string[], scope: AdvertisingOperation['scope'], write
 
 export const ADVERTISING_OPERATIONS: readonly AdvertisingOperation[] = [
   ...operations(sharedReads, 'both', false), ...operations(clientReads, 'project', false),
-  ...operations(['project_create'], 'workspace', true), ...operations(clientWrites, 'project', true),
+  ...operations(workspaceReads, 'workspace', false),
+  ...operations(['project_create', 'team_alert_acknowledge'], 'workspace', true), ...operations(clientWrites, 'project', true),
 ]
 
 export const advertisingOperation = (name: string) => ADVERTISING_OPERATIONS.find(op => op.name === name)

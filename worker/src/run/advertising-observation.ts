@@ -2,6 +2,7 @@ import { isDeepStrictEqual } from 'node:util'
 import { averageDailyPlatform, verifiedAverageBudgetTerms } from './advertising-budget.js'
 import { advertisingReservation, advertisingTimestamp, completeDeploymentReceipt } from './advertising-receipt.js'
 import { fields, id, type AdvertisingRead, type Fields } from './advertising-outcome.js'
+import { advertisingSchedule, reviewedAdvertisingAccount } from './advertising-schedule.js'
 
 const fresh = (value: unknown, since: number) => {
   const observed = advertisingTimestamp(value)
@@ -33,9 +34,15 @@ export async function verifiedDeploymentObservation(name: string, args: Fields, 
   if (!fields(saved) || !completeDeploymentReceipt(name, args, saved)) return null
   const keys = ['variant_id', 'campaign_id', 'ad_set_id', 'creative_id', 'external_ad_id', 'budget_id', 'target_id',
     'platform', 'account_id', 'status', 'updated_at', 'start_at', 'end_at', 'currency', 'time_zone', 'daily_budget',
-    'maximum_amount', 'local_reservation_amount', 'provider_budget_terms', 'budget_mode',
+    'maximum_amount', 'local_reservation_amount', 'provider_budget_terms', 'budget_mode', 'billing_days',
     'ad_revision', 'targeting_revision', 'operationEvidence']
   if (!keys.every(key => isDeepStrictEqual(saved[key], receipt[key]))) return null
+  if (name === 'adgoes_deploy_paused_ad') {
+    const accounts = await read('adgoes_platform_accounts_list', { projectId })
+    const account = reviewedAdvertisingAccount(accounts, args)
+    const schedule = advertisingSchedule(args.startAt, args.endAt, account?.scheduleTimeZone ?? account?.timeZone)
+    if (!schedule || schedule.billingDays !== saved.billing_days) return null
+  }
   const evidence = saved.operationEvidence
   const operation = name === 'adgoes_deploy_paused_ad' ? 'deploy_paused'
     : name === 'adgoes_deployment_refresh' ? 'refresh' : name === 'adgoes_deployment_update_budget' ? 'update_budget'
@@ -59,6 +66,7 @@ export async function verifiedDeploymentObservation(name: string, args: Fields, 
   if (operation === 'refresh' && args.reportDate !== undefined) {
     const report = evidence.report
     if (!fields(report) || report.date !== args.reportDate) return null
+    if (report.state === 'PENDING') return { ...summary, report, complete: false, retryable: true }
     if (report.state === 'UNAVAILABLE') return { ...summary, report, complete: false }
     const raw = await read('adgoes_ad_performance', { projectId, campaignId, adId, date: args.reportDate })
     const observed = verifiedAdvertisingReport(args, saved, raw, since)

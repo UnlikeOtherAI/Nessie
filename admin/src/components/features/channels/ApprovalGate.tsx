@@ -303,6 +303,7 @@ export const ApprovalGate = ({
       {advertising && context ? <dl className="mt-2 grid gap-1 text-sm">
         {([
           ['client', context['advertisingClient']],
+          ['alert', context['advertisingAlert']], ['campaign', context['advertisingCampaign']],
           ['account', [context['advertisingPlatform'], context['advertisingAccount']].filter(Boolean).join(' / ')],
           ['daily', typeof context['advertisingDailyBudget'] === 'number'
             ? [context['advertisingDailyBudget'], context['advertisingCurrency']].filter(value => value != null).join(' ') : ''],
