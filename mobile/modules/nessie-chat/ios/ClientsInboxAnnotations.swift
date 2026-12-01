@@ -47,7 +47,7 @@ struct ClientsInboxAnnotations: View {
       }
     }
     ForEach(suggestions.filter { $0["messageId"].text == message.id && $0["status"].text != "cancelled" }, id: \.id) { item in
-      ClientsInboxSuggestion(api: api, item: item, contact: contact, reload: reload)
+      ClientsInboxSuggestion(api: api, base: base, item: item, contact: contact, navigate: navigate, reload: reload)
     }
     if !error.isEmpty { Text(error).foregroundStyle(.red) }
   }
@@ -90,8 +90,10 @@ struct ClientsInboxAnnotations: View {
 
 private struct ClientsInboxSuggestion: View {
   let api: ChatAPI
+  let base: String
   let item: ChatValue
   let contact: ChatValue
+  let navigate: (String) -> Void
   let reload: () async -> Void
   @State private var picking = false
   @State private var name = ""
@@ -103,9 +105,17 @@ private struct ClientsInboxSuggestion: View {
     let current = confirmation == .null ? item["confirmation"] : confirmation
     VStack(alignment: .leading) {
       if item["status"].text == "created" { Text(inboxFormat("crmSuggestions.added", ["name": label])) }
-      else if item["status"].text == "unknown" { Text(inboxFormat("crmSuggestions.notConfirmed", ["name": label])) }
+      else if item["status"].text == "unknown" {
+        Text(inboxFormat("crmSuggestions.notConfirmed", ["name": label]))
+        let kind = item["kind"].text
+        Button(inboxText(["business", "location"].contains(kind) ? "crmSuggestions.openRecords" : "crmSuggestions.findPerson")) {
+          navigate(kind == "business" ? "/comms/businesses" : kind == "location" ? "/comms/locations" :
+            inboxPath("/comms/customers", ["view": "people", "q": label]))
+        }
+      }
       else {
         Text(label)
+        Text(description).font(.caption)
         if current != .null {
           Text(current["message"].text)
           Button(inboxText("crmSuggestions.confirm")) { act("confirm", continuation: current["continuation"].text) }
@@ -120,6 +130,23 @@ private struct ClientsInboxSuggestion: View {
           Button(item["targetDisplayName"].text.isEmpty ? inboxText("crmSuggestions.add") :
             inboxFormat("crmSuggestions.addTo", ["name": item["targetDisplayName"].text])) { act("create") }
             .disabled(item["actionReason"].text == "needs_name" && name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        } else {
+          let reason = item["actionReason"].text
+          let key = ["crm_not_configured": "crmNotConfigured", "unsupported": "unsupported",
+            "confirmation_pending": "confirmationPending", "crm_changed": "crmChanged",
+            "identity_lookup_unavailable": "lookupUnavailable", "identity_in_progress": "inProgress"][reason] ?? "noAccess"
+          Text(inboxText("crmSuggestions.reason." + key)).font(.caption)
+          if ["crm_changed", "identity_lookup_unavailable", "identity_in_progress"].contains(reason) {
+            Button(inboxText("crmSuggestions.recheck")) {
+              Task {
+                guard !busy else { return }
+                busy = true
+                defer { busy = false }
+                do { try await api.get(base + "/crm-suggestions/retry", "POST", ["messageId": item["messageId"].text]); await reload() }
+                catch { self.error = error.localizedDescription }
+              }
+            }
+          }
         }
         if item["canCancel"].yes {
           Button(inboxFormat("crmSuggestions.dismiss", ["name": label])) { act("cancel") }
@@ -128,6 +155,24 @@ private struct ClientsInboxSuggestion: View {
       if !error.isEmpty { Text(error).foregroundStyle(.red) }
     }.buttonStyle(.borderless).disabled(busy)
   }
+  private var description: String {
+    let company = item["companyName"].text
+    let reason = item["actionReason"].text
+    switch item["kind"].text {
+    case "person":
+      if item["sourceKind"].text == "cc" { return inboxText("crmSuggestions.describe.cc") }
+      if ["identity_lookup_unavailable", "identity_in_progress"].contains(reason) { return inboxText("crmSuggestions.describe.possiblePerson") }
+      return company.isEmpty ? inboxText("crmSuggestions.describe.person") : inboxFormat("crmSuggestions.describe.personAt", ["company": company])
+    case "business": return inboxText("crmSuggestions.describe.business")
+    case "location": return company.isEmpty ? inboxText("crmSuggestions.describe.location") : inboxFormat("crmSuggestions.describe.locationFor", ["company": company])
+    default:
+      let kind = !item["values"]["phone"].text.isEmpty ? "Phone" : !item["values"]["email"].text.isEmpty ? "Email" : "Other"
+      let owner = item["targetDisplayName"].text
+      let prefix = !owner.isEmpty ? "owner" : reason == "needs_target" ? "whose" : "new"
+      return inboxFormat("crmSuggestions.describe." + prefix + kind, ["name": owner])
+    }
+  }
+
   private func act(_ action: String, continuation: String = "", target: [String: String]? = nil) {
     guard !busy else { return }
     busy = true

@@ -169,6 +169,7 @@ import UniformTypeIdentifiers
     .onChange(of: writing.text) { _, _ in editedReview() }
     .onChange(of: writing.attachments) { _, _ in editedReview() }
     .onChange(of: messages) { _, fresh in reconcile(fresh) }
+    .onChange(of: delivery.sending) { _, sending in if !sending { reconcile(messages) } }
     .onChange(of: [stream.id, isNote ? "note" : "reply"]) { _, _ in signalTyping(stop: true) }
     .task(id: [writing.text, stream.id, isNote ? "note" : "reply"]) {
       await plainMedia.load(api: api, body: !isNote && stream["provider"].text == "email" ? writing.text : "")

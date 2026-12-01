@@ -128,7 +128,7 @@ struct ClientsInboxClient: View {
             get: { stage["stage"].text }, set: { key in Task { await updateStage(key) } })) {
             if stage["stage"].text.isEmpty { Text("—").tag("") }
             ForEach(stage["stages"].items, id: \.self) { item in
-              Text(item["label"].text).tag(item["key"].text)
+              Text(stageLabel(item)).tag(item["key"].text)
             }
           }.disabled(busy)
         }
@@ -139,6 +139,13 @@ struct ClientsInboxClient: View {
       Button(inboxText("tickets.retry")) { Task { error = ""; await readContact(); await readStage() } }
     }
 
+  }
+
+  private func stageLabel(_ item: ChatValue) -> String {
+    let defaults = ["uncontacted": "Uncontacted", "cold": "Contacted · Cold", "prospect": "Prospect",
+      "client": "Client", "rejected": "Rejected", "cancelled": "Cancelled", "other": "Other"]
+    let key = item["key"].text
+    return defaults[key] == item["label"].text ? inboxText("outbox.sales.marks." + key) : item["label"].text
   }
 
   private func closeMatch(_ path: String?) {
