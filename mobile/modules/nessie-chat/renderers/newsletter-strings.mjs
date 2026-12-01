@@ -73,5 +73,8 @@ for (const [key, row] of Object.entries(strings)) {
   }
 }
 const lines = Object.keys(strings).sort().map(key => '    ' + JSON.stringify(key) + ': ' + JSON.stringify(strings[key]))
-writeFileSync(resolve(ios, 'ClientsNewsletter.xcstrings'), '{\n  "sourceLanguage": "en",\n  "strings": {\n'
-  + lines.join(',\n') + '\n  },\n  "version": "1.0"\n}\n')
+const file = resolve(ios, 'ClientsNewsletter.xcstrings')
+const contents = '{\n  "sourceLanguage": "en",\n  "strings": {\n' + lines.join(',\n') + '\n  },\n  "version": "1.0"\n}\n'
+if (process.argv.includes('--check')) {
+  if (readFileSync(file,'utf8').replaceAll('\r\n','\n') !== contents) throw new Error('Stale newsletter strings: ' + file)
+} else { writeFileSync(file, contents) }

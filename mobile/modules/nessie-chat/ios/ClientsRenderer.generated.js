@@ -7435,6 +7435,874 @@ var ClientsRenderer = (function (exports) {
             unsubscribeUrl: null
         })))();
 
+    const CHOICES = /* @__PURE__ */ (() => ({
+        align: NEWSLETTER_ALIGNS,
+        badgeShape: NEWSLETTER_BADGE_SHAPES,
+        buttonLook: NEWSLETTER_BUTTON_LOOKS,
+        buttonShape: NEWSLETTER_BUTTON_SHAPES,
+        buttonWidth: NEWSLETTER_BUTTON_WIDTHS,
+        cardRadius: NEWSLETTER_CARD_RADII,
+        columnLayout: NEWSLETTER_COLUMN_LAYOUTS,
+        corners: NEWSLETTER_PICTURE_CORNERS,
+        dividerWidth: NEWSLETTER_DIVIDER_WIDTHS,
+        faqLook: NEWSLETTER_FAQ_LOOKS,
+        galleryLayout: NEWSLETTER_GALLERY_LAYOUTS,
+        gridPhone: NEWSLETTER_GRID_PHONE,
+        heroHeight: NEWSLETTER_HERO_HEIGHTS,
+        heroShade: NEWSLETTER_HERO_SHADES,
+        level: NEWSLETTER_HEADING_LEVELS,
+        menuSeparator: NEWSLETTER_MENU_SEPARATORS,
+        network: NEWSLETTER_SOCIAL_NETWORKS,
+        padding: NEWSLETTER_PADDINGS,
+        perRow: [
+            2,
+            3,
+            4
+        ],
+        phoneColumns: NEWSLETTER_PHONE_COLUMNS,
+        pictureWidth: NEWSLETTER_PICTURE_WIDTHS,
+        quoteAlign: NEWSLETTER_QUOTE_ALIGNS,
+        sectionShape: NEWSLETTER_SECTION_SHAPES,
+        sideLayout: NEWSLETTER_SIDE_LAYOUTS,
+        size: NEWSLETTER_SIZES,
+        socialShape: NEWSLETTER_SOCIAL_SHAPES,
+        socialTone: NEWSLETTER_SOCIAL_TONES,
+        stars: [
+            1,
+            2,
+            3,
+            4,
+            5
+        ],
+        stepMarker: NEWSLETTER_STEP_MARKERS,
+        tableLook: NEWSLETTER_TABLE_LOOKS,
+        valign: NEWSLETTER_VALIGNS
+    }))();
+    const text = /* @__PURE__ */ (() => ((key, label, max, extra = {})=>({
+            key,
+            kind: 'text',
+            label,
+            max,
+            shown: true,
+            ...extra
+        })))();
+    const lines = /* @__PURE__ */ (() => ((key, label, max)=>({
+            key,
+            kind: 'lines',
+            label,
+            max,
+            shown: true
+        })))();
+    const link = /* @__PURE__ */ (() => ((key, label = 'link')=>({
+            key,
+            kind: 'link',
+            label
+        })))();
+    const alt = /* @__PURE__ */ (() => (()=>({
+            key: 'alt',
+            kind: 'text',
+            label: 'alt',
+            max: NEWSLETTER_EMAIL_LIMITS.pictureAltCharacters
+        })))();
+    const choice = /* @__PURE__ */ (() => ((key, list, extra = {})=>({
+            key,
+            kind: 'choice',
+            label: extra.label ?? key,
+            list,
+            shown: true,
+            ...extra,
+            optional: extra.fallback !== undefined
+        })))();
+    const automatic = /* @__PURE__ */ (() => ((key, list, label = key)=>({
+            key,
+            kind: 'choice',
+            label,
+            list,
+            optional: true,
+            shown: true
+        })))();
+    const colour = /* @__PURE__ */ (() => ((key, label = key, automaticToo = true)=>({
+            automatic: automaticToo,
+            key,
+            kind: 'colour',
+            label,
+            shown: true
+        })))();
+    const yesno = /* @__PURE__ */ (() => ((key, label = key)=>({
+            key,
+            kind: 'yesno',
+            label,
+            shown: true
+        })))();
+    const picture = /* @__PURE__ */ (() => (()=>({
+            key: 'picture',
+            kind: 'picture',
+            label: 'picture'
+        })))();
+    const align = /* @__PURE__ */ (() => (choice('align', 'align')))();
+    const size = /* @__PURE__ */ (() => (choice('size', 'size', {
+        fallback: 'md'
+    })))();
+    const SALE_ITEM = /* @__PURE__ */ (() => ([
+        picture(),
+        alt(),
+        text('name', 'productName', 160),
+        text('price', 'price', 24),
+        text('was', 'was', 24),
+        lines('text', 'description', 300),
+        text('buttonLabel', 'buttonLabel', 120),
+        link('buttonUrl', 'buttonUrl')
+    ]))();
+    const BLOCK_SETTINGS = /* @__PURE__ */ (() => ({
+        Logo: [
+            choice('size', 'size'),
+            align
+        ],
+        Heading: [
+            text('text', 'heading', NEWSLETTER_EMAIL_LIMITS.headingCharacters, {
+                inline: true
+            }),
+            choice('level', 'level'),
+            align,
+            colour('color')
+        ],
+        Text: [
+            {
+                key: 'html',
+                kind: 'richtext',
+                label: 'text',
+                shown: true
+            },
+            size,
+            yesno('quiet'),
+            colour('color')
+        ],
+        Picture: [
+            picture(),
+            alt(),
+            link('link'),
+            choice('width', 'pictureWidth', {
+                label: 'width'
+            }),
+            automatic('corners', 'corners'),
+            align
+        ],
+        Button: [
+            text('label', 'buttonLabel', NEWSLETTER_EMAIL_LIMITS.buttonLabelCharacters, {
+                inline: true
+            }),
+            link('url', 'buttonUrl'),
+            choice('look', 'buttonLook', {
+                fallback: 'filled',
+                label: 'look'
+            }),
+            size,
+            choice('width', 'buttonWidth', {
+                fallback: 'auto',
+                label: 'buttonWidth'
+            }),
+            align,
+            colour('color')
+        ],
+        Social: [
+            {
+                item: [
+                    choice('network', 'network'),
+                    link('url', 'profileUrl')
+                ],
+                key: 'links',
+                kind: 'list',
+                label: 'socialLinks',
+                max: NEWSLETTER_EMAIL_LIMITS.socialLinks,
+                shown: true,
+                summary: 'network'
+            },
+            choice('iconShape', 'socialShape', {
+                fallback: 'plain',
+                label: 'iconShape'
+            }),
+            size,
+            choice('tone', 'socialTone', {
+                fallback: 'auto'
+            }),
+            align
+        ],
+        Divider: [
+            choice('thickness', 'size', {
+                fallback: 'sm',
+                label: 'thickness'
+            }),
+            choice('width', 'dividerWidth', {
+                fallback: 'full',
+                label: 'length'
+            }),
+            choice('align', 'align', {
+                fallback: 'center'
+            }),
+            colour('color')
+        ],
+        Spacer: [
+            choice('height', 'size', {
+                label: 'height'
+            })
+        ],
+        Section: [
+            colour('background', 'bandColour', false),
+            choice('shape', 'sectionShape', {
+                fallback: 'band',
+                label: 'shape'
+            }),
+            choice('padding', 'padding', {
+                fallback: 'md',
+                label: 'space'
+            }),
+            colour('border', 'border')
+        ],
+        Card: [
+            colour('background', 'cardBackground'),
+            colour('border', 'border'),
+            choice('padding', 'padding', {
+                fallback: 'md',
+                label: 'space'
+            }),
+            choice('radius', 'cardRadius', {
+                fallback: 'md',
+                label: 'corners'
+            })
+        ],
+        Columns: [
+            choice('layout', 'columnLayout', {
+                label: 'columnLayout'
+            }),
+            choice('valign', 'valign', {
+                fallback: 'top'
+            }),
+            choice('phone', 'phoneColumns', {
+                fallback: 'stack',
+                label: 'phone'
+            }),
+            yesno('flip'),
+            colour('cellBackground'),
+            colour('cellBorder')
+        ],
+        Hero: [
+            picture(),
+            alt(),
+            text('eyebrow', 'eyebrow', 60),
+            text('heading', 'heading', 300),
+            lines('text', 'text', 600),
+            text('buttonLabel', 'buttonLabel', 120),
+            link('buttonUrl', 'buttonUrl'),
+            choice('height', 'heroHeight', {
+                label: 'height'
+            }),
+            choice('position', 'valign', {
+                fallback: 'middle',
+                label: 'position'
+            }),
+            choice('shade', 'heroShade', {
+                label: 'shade'
+            }),
+            choice('strength', 'size', {
+                fallback: 'md',
+                label: 'strength'
+            }),
+            align
+        ],
+        Quote: [
+            lines('text', 'quotation', 1000),
+            text('name', 'name', 120),
+            text('role', 'role', 160),
+            picture(),
+            choice('align', 'quoteAlign'),
+            size,
+            colour('background', 'boxColour'),
+            colour('markColor')
+        ],
+        Person: [
+            picture(),
+            text('name', 'name', 120),
+            text('role', 'role', 160),
+            lines('text', 'text', 600),
+            choice('layout', 'sideLayout', {
+                label: 'arrangement'
+            }),
+            size,
+            align
+        ],
+        Stat: [
+            text('value', 'number', 24),
+            text('label', 'counts', 120),
+            size,
+            align,
+            colour('color')
+        ],
+        Badge: [
+            text('text', 'badgeText', 60),
+            choice('look', 'buttonLook', {
+                fallback: 'filled',
+                label: 'look'
+            }),
+            choice('shape', 'badgeShape', {
+                fallback: 'pill',
+                label: 'shape'
+            }),
+            align,
+            colour('color')
+        ],
+        Menu: [
+            {
+                item: [
+                    text('label', 'linkLabel', 60),
+                    link('url', 'link')
+                ],
+                key: 'links',
+                kind: 'list',
+                label: 'menuLinks',
+                max: NEWSLETTER_ELEMENT_LIMITS.menuLinks,
+                shown: true,
+                summary: 'label'
+            },
+            choice('separator', 'menuSeparator', {
+                fallback: 'dot',
+                label: 'separator'
+            }),
+            size,
+            align,
+            colour('color')
+        ],
+        Steps: [
+            {
+                item: [
+                    text('title', 'stepTitle', 160),
+                    lines('text', 'stepText', 600)
+                ],
+                key: 'items',
+                kind: 'list',
+                label: 'steps',
+                max: NEWSLETTER_ELEMENT_LIMITS.stepsItems,
+                shown: true,
+                summary: 'title'
+            },
+            choice('marker', 'stepMarker', {
+                label: 'marker'
+            }),
+            colour('color')
+        ],
+        Table: [
+            {
+                item: [
+                    text('label', 'headerLabel', 120),
+                    text('value', 'headerValue', 120)
+                ],
+                key: 'header',
+                kind: 'pair',
+                label: 'header',
+                shown: true
+            },
+            {
+                item: [
+                    text('label', 'rowLabel', 200),
+                    text('note', 'rowNote', 200),
+                    text('value', 'rowValue', 120)
+                ],
+                key: 'rows',
+                kind: 'list',
+                label: 'rows',
+                max: NEWSLETTER_ELEMENT_LIMITS.tableRows,
+                shown: true,
+                summary: 'label'
+            },
+            choice('look', 'tableLook', {
+                fallback: 'lines',
+                label: 'look'
+            }),
+            yesno('total')
+        ],
+        Coupon: [
+            text('title', 'title', 160),
+            text('code', 'code', 40),
+            lines('note', 'note', 300),
+            align,
+            colour('background', 'boxColour'),
+            colour('color')
+        ],
+        Rating: [
+            choice('stars', 'stars'),
+            text('text', 'ratingText', 300),
+            size,
+            align,
+            colour('color')
+        ],
+        Event: [
+            text('day', 'day', 4),
+            text('month', 'month', 12),
+            text('title', 'title', 200),
+            lines('details', 'details', 600),
+            colour('color')
+        ],
+        Gallery: [
+            {
+                item: [
+                    picture(),
+                    alt(),
+                    link('link')
+                ],
+                key: 'pictures',
+                kind: 'list',
+                label: 'pictures',
+                max: NEWSLETTER_ELEMENT_LIMITS.galleryPictures,
+                summary: 'alt'
+            },
+            choice('layout', 'galleryLayout', {
+                label: 'arrangement'
+            }),
+            choice('corners', 'corners', {
+                fallback: 'rounded'
+            })
+        ],
+        Video: [
+            picture(),
+            alt(),
+            link('url', 'filmUrl'),
+            text('caption', 'caption', 200),
+            choice('corners', 'corners', {
+                fallback: 'rounded'
+            })
+        ],
+        Feature: [
+            text('icon', 'symbol', 8),
+            text('title', 'title', 160),
+            lines('text', 'text', 600),
+            choice('layout', 'sideLayout', {
+                label: 'arrangement'
+            }),
+            align,
+            colour('color')
+        ],
+        Progress: [
+            text('label', 'progressLabel', 160),
+            {
+                key: 'value',
+                kind: 'number',
+                label: 'percent',
+                max: 100,
+                min: 0,
+                shown: true
+            },
+            text('caption', 'caption', 200),
+            colour('color')
+        ],
+        Faq: [
+            {
+                item: [
+                    text('question', 'question', 300),
+                    lines('answer', 'answer', 1000)
+                ],
+                key: 'items',
+                kind: 'list',
+                label: 'questions',
+                max: NEWSLETTER_ELEMENT_LIMITS.faqItems,
+                shown: true,
+                summary: 'question'
+            },
+            choice('look', 'faqLook', {
+                fallback: 'lines',
+                label: 'look'
+            })
+        ],
+        Price: [
+            text('amount', 'price', 24),
+            text('was', 'was', 24),
+            text('note', 'priceNote', 120),
+            size,
+            align,
+            colour('color')
+        ],
+        Pricing: [
+            {
+                item: [
+                    text('name', 'planName', 60),
+                    text('price', 'price', 24),
+                    text('period', 'period', 40),
+                    lines('features', 'features', 600),
+                    text('buttonLabel', 'buttonLabel', 120),
+                    link('buttonUrl', 'buttonUrl'),
+                    yesno('featured')
+                ],
+                key: 'plans',
+                kind: 'list',
+                label: 'plans',
+                max: NEWSLETTER_ELEMENT_LIMITS.pricingPlans,
+                shown: true,
+                summary: 'name'
+            },
+            colour('color')
+        ],
+        Product: [
+            ...SALE_ITEM,
+            choice('layout', 'sideLayout', {
+                label: 'arrangement'
+            }),
+            choice('look', 'buttonLook', {
+                fallback: 'filled',
+                label: 'look'
+            }),
+            colour('background', 'cardBackground')
+        ],
+        Products: [
+            {
+                item: SALE_ITEM,
+                key: 'items',
+                kind: 'list',
+                label: 'products',
+                max: NEWSLETTER_ELEMENT_LIMITS.productItems,
+                shown: true,
+                summary: 'name'
+            },
+            choice('perRow', 'perRow'),
+            choice('phone', 'gridPhone', {
+                fallback: 'stack',
+                label: 'phone'
+            }),
+            choice('look', 'buttonLook', {
+                fallback: 'filled',
+                label: 'look'
+            }),
+            colour('background', 'cardBackground')
+        ]
+    }))();
+
+    const LAYOUT_IDS = /* @__PURE__ */ (() => ([
+        'oneColumn',
+        'oneColumnBanded',
+        'oneTwo',
+        'oneTwoBanded',
+        'oneTwoOne',
+        'oneThree',
+        'oneThreeBanded',
+        'oneThreeOne',
+        'sideBySide'
+    ]))();
+    const paragraph$2 = /* @__PURE__ */ (() => ((text, align)=>`<p${align ? ` style="text-align: ${align};"` : ''}>${escapeNewsletterHtml(text)}</p>`))();
+    const layoutDocument = /* @__PURE__ */ (() => ((id, words)=>{
+        const fresh = (type, patch = {})=>{
+            const block = newNewsletterBlock(type, words);
+            return {
+                ...block,
+                props: {
+                    ...block.props,
+                    ...patch
+                }
+            };
+        };
+        const logo = ()=>fresh('Logo', {
+                align: 'center'
+            });
+        const title = ()=>fresh('Heading', {
+                align: 'center'
+            });
+        const intro = ()=>fresh('Text', {
+                html: paragraph$2(words.text, 'center')
+            });
+        const text = ()=>fresh('Text');
+        const picture = ()=>fresh('Picture');
+        const button = (align = 'center')=>fresh('Button', {
+                align
+            });
+        const itemHeading = ()=>fresh('Heading', {
+                level: 'h2',
+                text: words.itemHeading
+            });
+        const caption = ()=>fresh('Text', {
+                html: paragraph$2(words.itemCaption)
+            });
+        const item = (withButton)=>[
+                picture(),
+                itemHeading(),
+                caption(),
+                ...withButton ? [
+                    button('left')
+                ] : []
+            ];
+        const row = (layout, ...columns)=>{
+            const [left = [], second = [], third] = columns;
+            return fresh('Columns', {
+                layout,
+                left,
+                middle: third ? second : [],
+                right: third ?? second
+            });
+        };
+        const band = (...blocks)=>fresh('Section', {
+                blocks
+            });
+        const opening = ()=>[
+                logo(),
+                title(),
+                intro()
+            ];
+        const content = (()=>{
+            switch(id){
+                case 'oneColumn':
+                    return [
+                        ...opening(),
+                        picture(),
+                        text(),
+                        button()
+                    ];
+                case 'oneColumnBanded':
+                    return [
+                        band(...opening()),
+                        picture(),
+                        text(),
+                        button(),
+                        band(caption())
+                    ];
+                case 'oneTwo':
+                    return [
+                        ...opening(),
+                        picture(),
+                        row('equal', item(true), item(true))
+                    ];
+                case 'oneTwoBanded':
+                    return [
+                        band(...opening()),
+                        picture(),
+                        text(),
+                        band(row('equal', item(true), item(true)))
+                    ];
+                case 'oneTwoOne':
+                    return [
+                        ...opening(),
+                        picture(),
+                        row('equal', item(false), item(false)),
+                        text(),
+                        button()
+                    ];
+                case 'oneThree':
+                    return [
+                        ...opening(),
+                        picture(),
+                        row('thirds', item(false), item(false), item(false))
+                    ];
+                case 'oneThreeBanded':
+                    return [
+                        band(...opening()),
+                        picture(),
+                        band(row('thirds', item(false), item(false), item(false))),
+                        text(),
+                        button()
+                    ];
+                case 'oneThreeOne':
+                    {
+                        const small = ()=>[
+                                picture(),
+                                caption()
+                            ];
+                        return [
+                            ...opening(),
+                            row('thirds', small(), small(), small()),
+                            text(),
+                            button()
+                        ];
+                    }
+                case 'sideBySide':
+                    {
+                        const words = ()=>[
+                                itemHeading(),
+                                caption(),
+                                button('left')
+                            ];
+                        return [
+                            ...opening(),
+                            row('equal', [
+                                picture()
+                            ], words()),
+                            row('equal', words(), [
+                                picture()
+                            ]),
+                            row('equal', [
+                                picture()
+                            ], words())
+                        ];
+                    }
+            }
+        })();
+        return {
+            content,
+            root: {
+                props: {
+                    ...NEWSLETTER_DEFAULT_STYLE
+                }
+            }
+        };
+    }))();
+
+    const PRESET_IDS = /* @__PURE__ */ (() => ([
+        'announcement',
+        'event',
+        'productUpdate',
+        'monthlyDigest',
+        'plainLetter'
+    ]))();
+    const paragraph$1 = /* @__PURE__ */ (() => ((text, align)=>`<p${align ? ` style="text-align: ${align};"` : ''}>${escapeNewsletterHtml(text)}</p>`))();
+    const presetDocument = /* @__PURE__ */ (() => ((id, copy, placeholders)=>{
+        const words = copy[id];
+        const make = (type, patch = {})=>{
+            const fresh = newNewsletterBlock(type, placeholders);
+            return {
+                props: {
+                    ...fresh.props,
+                    ...patch
+                },
+                type: fresh.type
+            };
+        };
+        const leaf = (type, patch = {})=>make(type, patch);
+        const style = {
+            ...NEWSLETTER_DEFAULT_STYLE
+        };
+        const button = words.button ?? placeholders.button;
+        switch(id){
+            case 'announcement':
+                return {
+                    content: [
+                        make('Logo'),
+                        make('Heading', {
+                            align: 'center',
+                            text: words.heading
+                        }),
+                        make('Picture'),
+                        make('Text', {
+                            html: paragraph$1(words.body, 'center')
+                        }),
+                        make('Button', {
+                            label: button
+                        })
+                    ],
+                    root: {
+                        props: style
+                    }
+                };
+            case 'event':
+                return {
+                    content: [
+                        make('Logo'),
+                        make('Picture'),
+                        make('Heading', {
+                            text: words.heading
+                        }),
+                        make('Text', {
+                            html: paragraph$1(words.body)
+                        }),
+                        make('Columns', {
+                            layout: 'wideLeft',
+                            left: [
+                                leaf('Heading', {
+                                    level: 'h2',
+                                    text: words.second ?? ''
+                                })
+                            ],
+                            right: [
+                                leaf('Button', {
+                                    align: 'left',
+                                    label: button
+                                })
+                            ]
+                        })
+                    ],
+                    root: {
+                        props: {
+                            ...style,
+                            accentColor: '#0f766e'
+                        }
+                    }
+                };
+            case 'productUpdate':
+                return {
+                    content: [
+                        make('Logo'),
+                        make('Heading', {
+                            text: words.heading
+                        }),
+                        make('Text', {
+                            html: paragraph$1(words.body)
+                        }),
+                        make('Columns', {
+                            left: [
+                                leaf('Picture')
+                            ],
+                            right: [
+                                leaf('Heading', {
+                                    level: 'h2',
+                                    text: words.second ?? ''
+                                }),
+                                leaf('Button', {
+                                    align: 'left',
+                                    label: button
+                                })
+                            ]
+                        })
+                    ],
+                    root: {
+                        props: style
+                    }
+                };
+            case 'monthlyDigest':
+                return {
+                    content: [
+                        make('Logo'),
+                        make('Heading', {
+                            text: words.heading
+                        }),
+                        make('Text', {
+                            html: paragraph$1(words.body)
+                        }),
+                        make('Divider'),
+                        make('Heading', {
+                            level: 'h2',
+                            text: words.second ?? ''
+                        }),
+                        make('Text', {
+                            html: paragraph$1(placeholders.text)
+                        }),
+                        make('Divider'),
+                        make('Button', {
+                            align: 'left',
+                            label: button
+                        })
+                    ],
+                    root: {
+                        props: {
+                            ...style,
+                            accentColor: '#b45309',
+                            fontFamily: 'Merriweather'
+                        }
+                    }
+                };
+            case 'plainLetter':
+                return {
+                    content: [
+                        make('Text', {
+                            html: [
+                                words.heading,
+                                words.body,
+                                words.second ?? ''
+                            ].filter(Boolean).map((line)=>paragraph$1(line)).join('')
+                        })
+                    ],
+                    root: {
+                        props: {
+                            ...style,
+                            backgroundColor: '#ffffff',
+                            fontFamily: 'Source Serif 4'
+                        }
+                    }
+                };
+        }
+    }))();
+
     const BULLET = /* @__PURE__ */ (() => (/^\s*[-*•]\s+(.*)$/))();
     const NUMBER = /* @__PURE__ */ (() => (/^\s*(\d{1,3})[.)]\s+(.*)$/))();
     const QUOTE = /* @__PURE__ */ (() => (/^\s*>\s?(.*)$/))();
@@ -7505,7 +8373,7 @@ var ClientsRenderer = (function (exports) {
         });
         return marks(held).replace(HELD_LINK, (_whole, index)=>links[Number(index)] ?? '');
     }))();
-    const paragraph$2 = /* @__PURE__ */ (() => ((lines, align)=>`<p${align && align !== 'left' ? ` style="text-align: ${align}"` : ''}>${lines.map(inline).join('<br>')}</p>`))();
+    const paragraph = /* @__PURE__ */ (() => ((lines, align)=>`<p${align && align !== 'left' ? ` style="text-align: ${align}"` : ''}>${lines.map(inline).join('<br>')}</p>`))();
     const items = /* @__PURE__ */ (() => ((lines)=>lines.map((line)=>`<li>${inline(line.text)}</li>`).join('')))();
     const newsletterMarkupToHtml = /* @__PURE__ */ (() => ((markup, align)=>{
         const groups = [];
@@ -7529,8 +8397,8 @@ var ClientsRenderer = (function (exports) {
             const words = group.lines.map((line)=>line.text);
             if (group.kind === 'bullet') return `<ul>${items(group.lines)}</ul>`;
             if (group.kind === 'number') return `<ol>${items(group.lines)}</ol>`;
-            if (group.kind === 'quote') return `<blockquote>${paragraph$2(words, undefined)}</blockquote>`;
-            return paragraph$2(words, align);
+            if (group.kind === 'quote') return `<blockquote>${paragraph(words, undefined)}</blockquote>`;
+            return paragraph(words, align);
         }).join('');
     }))();
 
@@ -8281,874 +9149,6 @@ var ClientsRenderer = (function (exports) {
             previewText: words.previewText,
             subject: words.subject
         };
-    }))();
-
-    const CHOICES = /* @__PURE__ */ (() => ({
-        align: NEWSLETTER_ALIGNS,
-        badgeShape: NEWSLETTER_BADGE_SHAPES,
-        buttonLook: NEWSLETTER_BUTTON_LOOKS,
-        buttonShape: NEWSLETTER_BUTTON_SHAPES,
-        buttonWidth: NEWSLETTER_BUTTON_WIDTHS,
-        cardRadius: NEWSLETTER_CARD_RADII,
-        columnLayout: NEWSLETTER_COLUMN_LAYOUTS,
-        corners: NEWSLETTER_PICTURE_CORNERS,
-        dividerWidth: NEWSLETTER_DIVIDER_WIDTHS,
-        faqLook: NEWSLETTER_FAQ_LOOKS,
-        galleryLayout: NEWSLETTER_GALLERY_LAYOUTS,
-        gridPhone: NEWSLETTER_GRID_PHONE,
-        heroHeight: NEWSLETTER_HERO_HEIGHTS,
-        heroShade: NEWSLETTER_HERO_SHADES,
-        level: NEWSLETTER_HEADING_LEVELS,
-        menuSeparator: NEWSLETTER_MENU_SEPARATORS,
-        network: NEWSLETTER_SOCIAL_NETWORKS,
-        padding: NEWSLETTER_PADDINGS,
-        perRow: [
-            2,
-            3,
-            4
-        ],
-        phoneColumns: NEWSLETTER_PHONE_COLUMNS,
-        pictureWidth: NEWSLETTER_PICTURE_WIDTHS,
-        quoteAlign: NEWSLETTER_QUOTE_ALIGNS,
-        sectionShape: NEWSLETTER_SECTION_SHAPES,
-        sideLayout: NEWSLETTER_SIDE_LAYOUTS,
-        size: NEWSLETTER_SIZES,
-        socialShape: NEWSLETTER_SOCIAL_SHAPES,
-        socialTone: NEWSLETTER_SOCIAL_TONES,
-        stars: [
-            1,
-            2,
-            3,
-            4,
-            5
-        ],
-        stepMarker: NEWSLETTER_STEP_MARKERS,
-        tableLook: NEWSLETTER_TABLE_LOOKS,
-        valign: NEWSLETTER_VALIGNS
-    }))();
-    const text = /* @__PURE__ */ (() => ((key, label, max, extra = {})=>({
-            key,
-            kind: 'text',
-            label,
-            max,
-            shown: true,
-            ...extra
-        })))();
-    const lines = /* @__PURE__ */ (() => ((key, label, max)=>({
-            key,
-            kind: 'lines',
-            label,
-            max,
-            shown: true
-        })))();
-    const link = /* @__PURE__ */ (() => ((key, label = 'link')=>({
-            key,
-            kind: 'link',
-            label
-        })))();
-    const alt = /* @__PURE__ */ (() => (()=>({
-            key: 'alt',
-            kind: 'text',
-            label: 'alt',
-            max: NEWSLETTER_EMAIL_LIMITS.pictureAltCharacters
-        })))();
-    const choice = /* @__PURE__ */ (() => ((key, list, extra = {})=>({
-            key,
-            kind: 'choice',
-            label: extra.label ?? key,
-            list,
-            shown: true,
-            ...extra,
-            optional: extra.fallback !== undefined
-        })))();
-    const automatic = /* @__PURE__ */ (() => ((key, list, label = key)=>({
-            key,
-            kind: 'choice',
-            label,
-            list,
-            optional: true,
-            shown: true
-        })))();
-    const colour = /* @__PURE__ */ (() => ((key, label = key, automaticToo = true)=>({
-            automatic: automaticToo,
-            key,
-            kind: 'colour',
-            label,
-            shown: true
-        })))();
-    const yesno = /* @__PURE__ */ (() => ((key, label = key)=>({
-            key,
-            kind: 'yesno',
-            label,
-            shown: true
-        })))();
-    const picture = /* @__PURE__ */ (() => (()=>({
-            key: 'picture',
-            kind: 'picture',
-            label: 'picture'
-        })))();
-    const align = /* @__PURE__ */ (() => (choice('align', 'align')))();
-    const size = /* @__PURE__ */ (() => (choice('size', 'size', {
-        fallback: 'md'
-    })))();
-    const SALE_ITEM = /* @__PURE__ */ (() => ([
-        picture(),
-        alt(),
-        text('name', 'productName', 160),
-        text('price', 'price', 24),
-        text('was', 'was', 24),
-        lines('text', 'description', 300),
-        text('buttonLabel', 'buttonLabel', 120),
-        link('buttonUrl', 'buttonUrl')
-    ]))();
-    const BLOCK_SETTINGS = /* @__PURE__ */ (() => ({
-        Logo: [
-            choice('size', 'size'),
-            align
-        ],
-        Heading: [
-            text('text', 'heading', NEWSLETTER_EMAIL_LIMITS.headingCharacters, {
-                inline: true
-            }),
-            choice('level', 'level'),
-            align,
-            colour('color')
-        ],
-        Text: [
-            {
-                key: 'html',
-                kind: 'richtext',
-                label: 'text',
-                shown: true
-            },
-            size,
-            yesno('quiet'),
-            colour('color')
-        ],
-        Picture: [
-            picture(),
-            alt(),
-            link('link'),
-            choice('width', 'pictureWidth', {
-                label: 'width'
-            }),
-            automatic('corners', 'corners'),
-            align
-        ],
-        Button: [
-            text('label', 'buttonLabel', NEWSLETTER_EMAIL_LIMITS.buttonLabelCharacters, {
-                inline: true
-            }),
-            link('url', 'buttonUrl'),
-            choice('look', 'buttonLook', {
-                fallback: 'filled',
-                label: 'look'
-            }),
-            size,
-            choice('width', 'buttonWidth', {
-                fallback: 'auto',
-                label: 'buttonWidth'
-            }),
-            align,
-            colour('color')
-        ],
-        Social: [
-            {
-                item: [
-                    choice('network', 'network'),
-                    link('url', 'profileUrl')
-                ],
-                key: 'links',
-                kind: 'list',
-                label: 'socialLinks',
-                max: NEWSLETTER_EMAIL_LIMITS.socialLinks,
-                shown: true,
-                summary: 'network'
-            },
-            choice('iconShape', 'socialShape', {
-                fallback: 'plain',
-                label: 'iconShape'
-            }),
-            size,
-            choice('tone', 'socialTone', {
-                fallback: 'auto'
-            }),
-            align
-        ],
-        Divider: [
-            choice('thickness', 'size', {
-                fallback: 'sm',
-                label: 'thickness'
-            }),
-            choice('width', 'dividerWidth', {
-                fallback: 'full',
-                label: 'length'
-            }),
-            choice('align', 'align', {
-                fallback: 'center'
-            }),
-            colour('color')
-        ],
-        Spacer: [
-            choice('height', 'size', {
-                label: 'height'
-            })
-        ],
-        Section: [
-            colour('background', 'bandColour', false),
-            choice('shape', 'sectionShape', {
-                fallback: 'band',
-                label: 'shape'
-            }),
-            choice('padding', 'padding', {
-                fallback: 'md',
-                label: 'space'
-            }),
-            colour('border', 'border')
-        ],
-        Card: [
-            colour('background', 'cardBackground'),
-            colour('border', 'border'),
-            choice('padding', 'padding', {
-                fallback: 'md',
-                label: 'space'
-            }),
-            choice('radius', 'cardRadius', {
-                fallback: 'md',
-                label: 'corners'
-            })
-        ],
-        Columns: [
-            choice('layout', 'columnLayout', {
-                label: 'columnLayout'
-            }),
-            choice('valign', 'valign', {
-                fallback: 'top'
-            }),
-            choice('phone', 'phoneColumns', {
-                fallback: 'stack',
-                label: 'phone'
-            }),
-            yesno('flip'),
-            colour('cellBackground'),
-            colour('cellBorder')
-        ],
-        Hero: [
-            picture(),
-            alt(),
-            text('eyebrow', 'eyebrow', 60),
-            text('heading', 'heading', 300),
-            lines('text', 'text', 600),
-            text('buttonLabel', 'buttonLabel', 120),
-            link('buttonUrl', 'buttonUrl'),
-            choice('height', 'heroHeight', {
-                label: 'height'
-            }),
-            choice('position', 'valign', {
-                fallback: 'middle',
-                label: 'position'
-            }),
-            choice('shade', 'heroShade', {
-                label: 'shade'
-            }),
-            choice('strength', 'size', {
-                fallback: 'md',
-                label: 'strength'
-            }),
-            align
-        ],
-        Quote: [
-            lines('text', 'quotation', 1000),
-            text('name', 'name', 120),
-            text('role', 'role', 160),
-            picture(),
-            choice('align', 'quoteAlign'),
-            size,
-            colour('background', 'boxColour'),
-            colour('markColor')
-        ],
-        Person: [
-            picture(),
-            text('name', 'name', 120),
-            text('role', 'role', 160),
-            lines('text', 'text', 600),
-            choice('layout', 'sideLayout', {
-                label: 'arrangement'
-            }),
-            size,
-            align
-        ],
-        Stat: [
-            text('value', 'number', 24),
-            text('label', 'counts', 120),
-            size,
-            align,
-            colour('color')
-        ],
-        Badge: [
-            text('text', 'badgeText', 60),
-            choice('look', 'buttonLook', {
-                fallback: 'filled',
-                label: 'look'
-            }),
-            choice('shape', 'badgeShape', {
-                fallback: 'pill',
-                label: 'shape'
-            }),
-            align,
-            colour('color')
-        ],
-        Menu: [
-            {
-                item: [
-                    text('label', 'linkLabel', 60),
-                    link('url', 'link')
-                ],
-                key: 'links',
-                kind: 'list',
-                label: 'menuLinks',
-                max: NEWSLETTER_ELEMENT_LIMITS.menuLinks,
-                shown: true,
-                summary: 'label'
-            },
-            choice('separator', 'menuSeparator', {
-                fallback: 'dot',
-                label: 'separator'
-            }),
-            size,
-            align,
-            colour('color')
-        ],
-        Steps: [
-            {
-                item: [
-                    text('title', 'stepTitle', 160),
-                    lines('text', 'stepText', 600)
-                ],
-                key: 'items',
-                kind: 'list',
-                label: 'steps',
-                max: NEWSLETTER_ELEMENT_LIMITS.stepsItems,
-                shown: true,
-                summary: 'title'
-            },
-            choice('marker', 'stepMarker', {
-                label: 'marker'
-            }),
-            colour('color')
-        ],
-        Table: [
-            {
-                item: [
-                    text('label', 'headerLabel', 120),
-                    text('value', 'headerValue', 120)
-                ],
-                key: 'header',
-                kind: 'pair',
-                label: 'header',
-                shown: true
-            },
-            {
-                item: [
-                    text('label', 'rowLabel', 200),
-                    text('note', 'rowNote', 200),
-                    text('value', 'rowValue', 120)
-                ],
-                key: 'rows',
-                kind: 'list',
-                label: 'rows',
-                max: NEWSLETTER_ELEMENT_LIMITS.tableRows,
-                shown: true,
-                summary: 'label'
-            },
-            choice('look', 'tableLook', {
-                fallback: 'lines',
-                label: 'look'
-            }),
-            yesno('total')
-        ],
-        Coupon: [
-            text('title', 'title', 160),
-            text('code', 'code', 40),
-            lines('note', 'note', 300),
-            align,
-            colour('background', 'boxColour'),
-            colour('color')
-        ],
-        Rating: [
-            choice('stars', 'stars'),
-            text('text', 'ratingText', 300),
-            size,
-            align,
-            colour('color')
-        ],
-        Event: [
-            text('day', 'day', 4),
-            text('month', 'month', 12),
-            text('title', 'title', 200),
-            lines('details', 'details', 600),
-            colour('color')
-        ],
-        Gallery: [
-            {
-                item: [
-                    picture(),
-                    alt(),
-                    link('link')
-                ],
-                key: 'pictures',
-                kind: 'list',
-                label: 'pictures',
-                max: NEWSLETTER_ELEMENT_LIMITS.galleryPictures,
-                summary: 'alt'
-            },
-            choice('layout', 'galleryLayout', {
-                label: 'arrangement'
-            }),
-            choice('corners', 'corners', {
-                fallback: 'rounded'
-            })
-        ],
-        Video: [
-            picture(),
-            alt(),
-            link('url', 'filmUrl'),
-            text('caption', 'caption', 200),
-            choice('corners', 'corners', {
-                fallback: 'rounded'
-            })
-        ],
-        Feature: [
-            text('icon', 'symbol', 8),
-            text('title', 'title', 160),
-            lines('text', 'text', 600),
-            choice('layout', 'sideLayout', {
-                label: 'arrangement'
-            }),
-            align,
-            colour('color')
-        ],
-        Progress: [
-            text('label', 'progressLabel', 160),
-            {
-                key: 'value',
-                kind: 'number',
-                label: 'percent',
-                max: 100,
-                min: 0,
-                shown: true
-            },
-            text('caption', 'caption', 200),
-            colour('color')
-        ],
-        Faq: [
-            {
-                item: [
-                    text('question', 'question', 300),
-                    lines('answer', 'answer', 1000)
-                ],
-                key: 'items',
-                kind: 'list',
-                label: 'questions',
-                max: NEWSLETTER_ELEMENT_LIMITS.faqItems,
-                shown: true,
-                summary: 'question'
-            },
-            choice('look', 'faqLook', {
-                fallback: 'lines',
-                label: 'look'
-            })
-        ],
-        Price: [
-            text('amount', 'price', 24),
-            text('was', 'was', 24),
-            text('note', 'priceNote', 120),
-            size,
-            align,
-            colour('color')
-        ],
-        Pricing: [
-            {
-                item: [
-                    text('name', 'planName', 60),
-                    text('price', 'price', 24),
-                    text('period', 'period', 40),
-                    lines('features', 'features', 600),
-                    text('buttonLabel', 'buttonLabel', 120),
-                    link('buttonUrl', 'buttonUrl'),
-                    yesno('featured')
-                ],
-                key: 'plans',
-                kind: 'list',
-                label: 'plans',
-                max: NEWSLETTER_ELEMENT_LIMITS.pricingPlans,
-                shown: true,
-                summary: 'name'
-            },
-            colour('color')
-        ],
-        Product: [
-            ...SALE_ITEM,
-            choice('layout', 'sideLayout', {
-                label: 'arrangement'
-            }),
-            choice('look', 'buttonLook', {
-                fallback: 'filled',
-                label: 'look'
-            }),
-            colour('background', 'cardBackground')
-        ],
-        Products: [
-            {
-                item: SALE_ITEM,
-                key: 'items',
-                kind: 'list',
-                label: 'products',
-                max: NEWSLETTER_ELEMENT_LIMITS.productItems,
-                shown: true,
-                summary: 'name'
-            },
-            choice('perRow', 'perRow'),
-            choice('phone', 'gridPhone', {
-                fallback: 'stack',
-                label: 'phone'
-            }),
-            choice('look', 'buttonLook', {
-                fallback: 'filled',
-                label: 'look'
-            }),
-            colour('background', 'cardBackground')
-        ]
-    }))();
-
-    const LAYOUT_IDS = /* @__PURE__ */ (() => ([
-        'oneColumn',
-        'oneColumnBanded',
-        'oneTwo',
-        'oneTwoBanded',
-        'oneTwoOne',
-        'oneThree',
-        'oneThreeBanded',
-        'oneThreeOne',
-        'sideBySide'
-    ]))();
-    const paragraph$1 = /* @__PURE__ */ (() => ((text, align)=>`<p${align ? ` style="text-align: ${align};"` : ''}>${escapeNewsletterHtml(text)}</p>`))();
-    const layoutDocument = /* @__PURE__ */ (() => ((id, words)=>{
-        const fresh = (type, patch = {})=>{
-            const block = newNewsletterBlock(type, words);
-            return {
-                ...block,
-                props: {
-                    ...block.props,
-                    ...patch
-                }
-            };
-        };
-        const logo = ()=>fresh('Logo', {
-                align: 'center'
-            });
-        const title = ()=>fresh('Heading', {
-                align: 'center'
-            });
-        const intro = ()=>fresh('Text', {
-                html: paragraph$1(words.text, 'center')
-            });
-        const text = ()=>fresh('Text');
-        const picture = ()=>fresh('Picture');
-        const button = (align = 'center')=>fresh('Button', {
-                align
-            });
-        const itemHeading = ()=>fresh('Heading', {
-                level: 'h2',
-                text: words.itemHeading
-            });
-        const caption = ()=>fresh('Text', {
-                html: paragraph$1(words.itemCaption)
-            });
-        const item = (withButton)=>[
-                picture(),
-                itemHeading(),
-                caption(),
-                ...withButton ? [
-                    button('left')
-                ] : []
-            ];
-        const row = (layout, ...columns)=>{
-            const [left = [], second = [], third] = columns;
-            return fresh('Columns', {
-                layout,
-                left,
-                middle: third ? second : [],
-                right: third ?? second
-            });
-        };
-        const band = (...blocks)=>fresh('Section', {
-                blocks
-            });
-        const opening = ()=>[
-                logo(),
-                title(),
-                intro()
-            ];
-        const content = (()=>{
-            switch(id){
-                case 'oneColumn':
-                    return [
-                        ...opening(),
-                        picture(),
-                        text(),
-                        button()
-                    ];
-                case 'oneColumnBanded':
-                    return [
-                        band(...opening()),
-                        picture(),
-                        text(),
-                        button(),
-                        band(caption())
-                    ];
-                case 'oneTwo':
-                    return [
-                        ...opening(),
-                        picture(),
-                        row('equal', item(true), item(true))
-                    ];
-                case 'oneTwoBanded':
-                    return [
-                        band(...opening()),
-                        picture(),
-                        text(),
-                        band(row('equal', item(true), item(true)))
-                    ];
-                case 'oneTwoOne':
-                    return [
-                        ...opening(),
-                        picture(),
-                        row('equal', item(false), item(false)),
-                        text(),
-                        button()
-                    ];
-                case 'oneThree':
-                    return [
-                        ...opening(),
-                        picture(),
-                        row('thirds', item(false), item(false), item(false))
-                    ];
-                case 'oneThreeBanded':
-                    return [
-                        band(...opening()),
-                        picture(),
-                        band(row('thirds', item(false), item(false), item(false))),
-                        text(),
-                        button()
-                    ];
-                case 'oneThreeOne':
-                    {
-                        const small = ()=>[
-                                picture(),
-                                caption()
-                            ];
-                        return [
-                            ...opening(),
-                            row('thirds', small(), small(), small()),
-                            text(),
-                            button()
-                        ];
-                    }
-                case 'sideBySide':
-                    {
-                        const words = ()=>[
-                                itemHeading(),
-                                caption(),
-                                button('left')
-                            ];
-                        return [
-                            ...opening(),
-                            row('equal', [
-                                picture()
-                            ], words()),
-                            row('equal', words(), [
-                                picture()
-                            ]),
-                            row('equal', [
-                                picture()
-                            ], words())
-                        ];
-                    }
-            }
-        })();
-        return {
-            content,
-            root: {
-                props: {
-                    ...NEWSLETTER_DEFAULT_STYLE
-                }
-            }
-        };
-    }))();
-
-    const PRESET_IDS = /* @__PURE__ */ (() => ([
-        'announcement',
-        'event',
-        'productUpdate',
-        'monthlyDigest',
-        'plainLetter'
-    ]))();
-    const paragraph = /* @__PURE__ */ (() => ((text, align)=>`<p${align ? ` style="text-align: ${align};"` : ''}>${escapeNewsletterHtml(text)}</p>`))();
-    const presetDocument = /* @__PURE__ */ (() => ((id, copy, placeholders)=>{
-        const words = copy[id];
-        const make = (type, patch = {})=>{
-            const fresh = newNewsletterBlock(type, placeholders);
-            return {
-                props: {
-                    ...fresh.props,
-                    ...patch
-                },
-                type: fresh.type
-            };
-        };
-        const leaf = (type, patch = {})=>make(type, patch);
-        const style = {
-            ...NEWSLETTER_DEFAULT_STYLE
-        };
-        const button = words.button ?? placeholders.button;
-        switch(id){
-            case 'announcement':
-                return {
-                    content: [
-                        make('Logo'),
-                        make('Heading', {
-                            align: 'center',
-                            text: words.heading
-                        }),
-                        make('Picture'),
-                        make('Text', {
-                            html: paragraph(words.body, 'center')
-                        }),
-                        make('Button', {
-                            label: button
-                        })
-                    ],
-                    root: {
-                        props: style
-                    }
-                };
-            case 'event':
-                return {
-                    content: [
-                        make('Logo'),
-                        make('Picture'),
-                        make('Heading', {
-                            text: words.heading
-                        }),
-                        make('Text', {
-                            html: paragraph(words.body)
-                        }),
-                        make('Columns', {
-                            layout: 'wideLeft',
-                            left: [
-                                leaf('Heading', {
-                                    level: 'h2',
-                                    text: words.second ?? ''
-                                })
-                            ],
-                            right: [
-                                leaf('Button', {
-                                    align: 'left',
-                                    label: button
-                                })
-                            ]
-                        })
-                    ],
-                    root: {
-                        props: {
-                            ...style,
-                            accentColor: '#0f766e'
-                        }
-                    }
-                };
-            case 'productUpdate':
-                return {
-                    content: [
-                        make('Logo'),
-                        make('Heading', {
-                            text: words.heading
-                        }),
-                        make('Text', {
-                            html: paragraph(words.body)
-                        }),
-                        make('Columns', {
-                            left: [
-                                leaf('Picture')
-                            ],
-                            right: [
-                                leaf('Heading', {
-                                    level: 'h2',
-                                    text: words.second ?? ''
-                                }),
-                                leaf('Button', {
-                                    align: 'left',
-                                    label: button
-                                })
-                            ]
-                        })
-                    ],
-                    root: {
-                        props: style
-                    }
-                };
-            case 'monthlyDigest':
-                return {
-                    content: [
-                        make('Logo'),
-                        make('Heading', {
-                            text: words.heading
-                        }),
-                        make('Text', {
-                            html: paragraph(words.body)
-                        }),
-                        make('Divider'),
-                        make('Heading', {
-                            level: 'h2',
-                            text: words.second ?? ''
-                        }),
-                        make('Text', {
-                            html: paragraph(placeholders.text)
-                        }),
-                        make('Divider'),
-                        make('Button', {
-                            align: 'left',
-                            label: button
-                        })
-                    ],
-                    root: {
-                        props: {
-                            ...style,
-                            accentColor: '#b45309',
-                            fontFamily: 'Merriweather'
-                        }
-                    }
-                };
-            case 'plainLetter':
-                return {
-                    content: [
-                        make('Text', {
-                            html: [
-                                words.heading,
-                                words.body,
-                                words.second ?? ''
-                            ].filter(Boolean).map((line)=>paragraph(line)).join('')
-                        })
-                    ],
-                    root: {
-                        props: {
-                            ...style,
-                            backgroundColor: '#ffffff',
-                            fontFamily: 'Source Serif 4'
-                        }
-                    }
-                };
-        }
     }))();
 
     var d0 = defineNewsletterDesign({

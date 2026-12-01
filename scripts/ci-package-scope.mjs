@@ -1,6 +1,15 @@
 // Explicit package selectors keep Turbo configuration files out of change
 // detection. Turbo still owns dependency expansion and task prerequisites.
 import { posix } from 'node:path'
+import { readFileSync } from 'node:fs'
+
+const rendererSources = new Set(JSON.parse(readFileSync(
+  new URL('../mobile/modules/nessie-chat/renderers/inputs.generated.json', import.meta.url), 'utf8',
+)))
+
+export const isClientsRendererInput = file => rendererSources.has(file)
+  || /^packages\/newsletter-designs\/src\/catalogue\/[^/]+\.ts$/.test(file)
+  || /^admin\/src\/i18n\/locales\/(?:cs|de|en-GB|en-US|es|fr|it)\/(?:common|commsNewsletter)\.json$/.test(file)
 
 export const packageScopeForFiles = (files, readFile) => {
   // Every ordinary test task declares api/prisma/** as an input, including
@@ -15,6 +24,7 @@ export const packageScopeForFiles = (files, readFile) => {
     && posix.matchesGlob(directory, pattern)) && !patterns.some(pattern => pattern.startsWith('!')
     && posix.matchesGlob(directory, pattern.slice(1)))
   const packages = new Set()
+  if (files.some(isClientsRendererInput)) packages.add('@nessie/mobile')
   // The WebView and phone app share this native-owned wire contract and its cancellation helper.
   if (files.some(file => ['native/dictation/contract.ts', 'native/dictation/transcription.ts'].includes(file))) {
     packages.add('@nessie/admin')

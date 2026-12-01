@@ -1,4 +1,4 @@
-import { defineNewsletterDesign, type NewsletterAuthoredBlockInput, type NewsletterStockSlot } from '@nessie/schemas'
+import { defineNewsletterDesign, type NewsletterAuthoredBlockInput, type NewsletterStockSlot } from '@nessie/schemas/newsletter-design'
 
 /**
  * Five links worth reading: a strong header band with the week and a line on

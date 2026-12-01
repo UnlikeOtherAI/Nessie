@@ -1,4 +1,4 @@
-import { defineNewsletterDesign, type NewsletterAuthoredLeafInput } from '@nessie/schemas'
+import { defineNewsletterDesign, type NewsletterAuthoredLeafInput } from '@nessie/schemas/newsletter-design'
 
 /**
  * An appeal that starts with one person rather than a cause: their story and

@@ -38,7 +38,7 @@ import { fileURLToPath } from 'node:url';
 import { EXECUTOR_PACKAGE_INPUTS, filterNativeInputs, isOtherPlatformInput,
   isTestInput, isTurboConfiguration, KELPIE_WINDOWS_INPUTS, NATIVE_CONFIG_FILES } from './native-build-inputs.mjs';
 
-import { packageScopeForFiles } from './ci-package-scope.mjs';
+import { isClientsRendererInput, packageScopeForFiles } from './ci-package-scope.mjs';
 import { expandExecutorChanges, readRepositoryFile } from './executor-source.mjs';
 
 // Root-level paths that no package directory owns. A change to any of them
@@ -298,7 +298,7 @@ function run() {
       'worker-db': scopes.test_worker, executors: scopes.test_executors,
       other: scopes.test_other })[process.env.CI_TEST_GROUP] ? '1' : '',
     turbo_scope: decision.full || decision.workspaceFull ? ''
-      : decision.executorSourceChanged || files.some(isTurboConfiguration)
+      : decision.executorSourceChanged || files.some(isTurboConfiguration) || files.some(isClientsRendererInput)
       ? packageScopeForFiles(files.filter(file => !isTurboConfiguration(file) && !isDocs(file)),
         file => readAfter(file) ?? readBefore(file))
       : '--affected',

@@ -1,4 +1,4 @@
-import { defineNewsletterDesign, type NewsletterAuthoredLeafInput } from '@nessie/schemas'
+import { defineNewsletterDesign, type NewsletterAuthoredLeafInput } from '@nessie/schemas/newsletter-design'
 
 /**
  * A calm, unhurried letter for a salon, spa or practice: a reflection on the
