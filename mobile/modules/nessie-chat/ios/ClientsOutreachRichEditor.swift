@@ -4,8 +4,15 @@ import UIKit
 struct ReachReadEmail: View {
   let api: ChatAPI
   let words: String
+  @Environment(\.reachDocumentNavigation) private var navigate
   var body: some View {
     Text(AttributedString(ReachMarkdown(words).rendered)).textSelection(.enabled)
+      .environment(\.openURL, OpenURLAction { url in
+        if url.scheme == "nessie-document", reachLink(url.path) == url {
+          navigate(url.path); return .handled
+        }
+        return reachLink(url.absoluteString) == nil ? .discarded : .systemAction
+      })
     ReachPictures(api: api, words: .constant(words), editable: false)
   }
 }
@@ -66,6 +73,7 @@ struct ReachRichEditor: View {
   @Published var pending = ""
   private var requestedSelection: NSRange?
   private var applying = false
+  private var keyboardEdit: (range: NSRange, text: String)?
 
   func bind(_ text: String, to view: UITextView) {
     self.view = view
@@ -77,11 +85,17 @@ struct ReachRichEditor: View {
     let selection = range ?? model.sourceRange(view.selectedRange)
     let next = ReachMarkdown(source)
     applying = true
+    keyboardEdit = nil
     model = next
     view.attributedText = next.rendered
     let lo = next.displayOffset(selection.location), hi = next.displayOffset(NSMaxRange(selection))
     view.selectedRange = NSRange(location: lo, length: max(0, hi - lo))
     applying = false
+  }
+
+  func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
+    keyboardEdit = (range, text)
+    return true
   }
 
   func textViewDidChange(_ textView: UITextView) {
@@ -92,23 +106,15 @@ struct ReachRichEditor: View {
     let same = zip(old, new).prefix { $0 == $1 }.count
     let oldTail = old.dropFirst(same), newTail = new.dropFirst(same)
     let end = zip(oldTail.reversed(), newTail.reversed()).prefix { $0 == $1 }.count
-    let visibleEdit = NSRange(location: old.prefix(same).utf16.count, length: oldTail.dropLast(end).utf16.count)
-    var replacement = String(newTail.dropLast(end))
-    var sourceEdit = model.sourceRange(visibleEdit)
-    if replacement.isEmpty {
-      // Removing all the text of a link or emphasis removes its delimiters and target as well.
-      for span in model.spans where sourceEdit.location <= span.content.location &&
-        NSMaxRange(sourceEdit) >= NSMaxRange(span.content) {
-        sourceEdit = NSUnionRange(sourceEdit, span.outer)
-      }
+    var visibleEdit = NSRange(location: old.prefix(same).utf16.count, length: oldTail.dropLast(end).utf16.count)
+    var input = String(newTail.dropLast(end))
+    if let edit = keyboardEdit, NSMaxRange(edit.range) <= (old as NSString).length,
+      (old as NSString).replacingCharacters(in: edit.range, with: edit.text) == new {
+      visibleEdit = edit.range; input = edit.text
     }
-    var caret = sourceEdit.location + replacement.utf16.count
-    if !pending.isEmpty && !replacement.isEmpty, let wrap = markers(pending) {
-      replacement = wrap + replacement + wrap
-      caret += wrap.utf16.count
-      pending = ""
-    }
-    replace(sourceEdit, with: replacement, selection: NSRange(location: caret, length: 0))
+    let change = model.literalEdit(visibleEdit, input: input, marker: markers(pending))
+    if !input.isEmpty { pending = "" }
+    replace(change.range, with: change.text, selection: NSRange(location: change.caret, length: 0))
   }
 
   func rememberSelection() { requestedSelection = view?.selectedRange }
@@ -120,10 +126,7 @@ struct ReachRichEditor: View {
   }
   func allowed(_ href: String) -> Bool {
     if href.isEmpty { return !linkDestination.isEmpty }
-    guard !href.contains(where: { $0.isWhitespace || "<>\\".contains($0) }) else { return false }
-    if href.hasPrefix("/") { return !href.hasPrefix("//") }
-    guard let url = URL(string: href), let scheme = url.scheme?.lowercased() else { return false }
-    return ["http", "https", "mailto", "tel"].contains(scheme)
+    return reachLink(href) != nil
   }
   private func markers(_ kind: String) -> String? {
     switch kind {

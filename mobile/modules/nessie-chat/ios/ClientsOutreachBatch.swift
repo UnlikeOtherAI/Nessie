@@ -8,6 +8,8 @@ struct ReachBatch: View {
   @State private var rights = ReachRights()
   @State private var editing = false
   @State private var reviewing = false
+  @State private var deliveryRead = 0
+  @State private var loadRequest = UUID()
   @State private var cancelling = false
   @State private var busy = false
   @State private var error = ""
@@ -66,7 +68,8 @@ struct ReachBatch: View {
             let count = batch["counts"][state].count
             Text(reachCount("r.delivery.tally." + state, count))
           }
-          ReachRecipients(api: api, path: path, navigate: navigate)
+          if batch["counts"]["unknown"].count > 0 { Text(reachText("r.delivery.unknownExplained")).font(.footnote) }
+          ReachRecipients(api: api, path: path, refresh: deliveryRead, navigate: navigate)
         }
       } else if error.isEmpty { ProgressView() }
     }.disabled(busy)
@@ -100,12 +103,22 @@ struct ReachBatch: View {
     }
   }
   @MainActor private func load() async {
+    let request = UUID()
+    loadRequest = request
     do {
       async let detail = api.get(path)
       async let access = ReachRights.read(api)
-      (batch, rights) = try await (detail, access)
+      let (current, permissions) = try await (detail, access)
+      guard loadRequest == request && !Task.isCancelled else { return }
+      rights = permissions
+      if current["revision"].count >= batch["revision"].count { batch = current }
+      deliveryRead += 1
       error = ""
-    } catch { if !Task.isCancelled { batch = .null; self.error = error.localizedDescription } }
+    } catch {
+      guard loadRequest == request && !Task.isCancelled else { return }
+      if ReachOutboxEdit.denied(error) || !api.isActive { batch = .null; rights = ReachRights() }
+      self.error = error.localizedDescription
+    }
   }
   @MainActor private func act(_ action: String) async {
     guard !busy else { return }
@@ -181,15 +194,28 @@ struct ReachReview: View {
       error = ""; preview = .null
       var restart = true
       do {
+        let authoritative = try await api.get(path)
+        try Task.checkCancellation()
+        guard ["draft", "proposed"].contains(authoritative["status"].text) else { sent(authoritative); return }
+        let clock = ContinuousClock()
+        let deadline = clock.now.advanced(by: .seconds(300))
+        var stalled = 0, previous = ChatValue.null
         while !Task.isCancelled {
           let result = try await api.get(path + "/review", "POST", restart ? ["restart": true] : [:])
           try Task.checkCancellation()
-          progress = result["batch"]["audienceProgress"]
+          let latest = result["batch"]
+          guard ["draft", "proposed"].contains(latest["status"].text) else { sent(latest); return }
+          progress = latest["audienceProgress"]
           if result["preview"] != .null {
+            guard !latest.id.isEmpty, result["preview"]["batchId"].text == latest.id,
+              case .number = latest["revision"] else { throw URLError(.cannotParseResponse) }
             revision = result["batch"]["revision"].count
             preview = result["preview"]
             break
           }
+          stalled = progress == previous ? stalled + 1 : 0
+          guard stalled < 20 && clock.now < deadline else { throw URLError(.timedOut) }
+          previous = progress
           restart = false
           try await Task.sleep(nanoseconds: 250_000_000)
         }
@@ -201,13 +227,19 @@ struct ReachReview: View {
     sending = true
     defer { sending = false }
     do { sent(try await api.get(path + "/send", "POST", ["expectedRevision": revision])) }
-    catch { preview = .null; self.error = error.localizedDescription }
+    catch {
+      preview = .null
+      let failure = error.localizedDescription
+      if let latest = try? await api.get(path), !["draft", "proposed"].contains(latest["status"].text) { sent(latest) }
+      else { self.error = failure }
+    }
   }
 }
 
 struct ReachRecipients: View {
   let api: ChatAPI
   let path: String
+  let refresh: Int
   let navigate: (String) -> Void
   @State private var query = ""
   @State private var state = ""
@@ -215,7 +247,10 @@ struct ReachRecipients: View {
   @State private var cursor = ""
   @State private var error = ""
   @State private var reading = UUID()
+  @State private var pageCount = 1
+  @State private var lastFilter: [String] = []
   @State private var busy = false
+  @State private var refreshQueued = false
   var body: some View {
     Section(reachText("r.recipients.title")) {
       TextField(reachText("r.recipients.search"), text: $query)
@@ -233,6 +268,7 @@ struct ReachRecipients: View {
           VStack(alignment: .leading) {
             Text(row.label + " · " + row["address"].text)
             Text(reachText("r.recipientStates." + row["state"].text) + " · " + row["language"].text)
+            if row["state"].text == "unknown" { Text(reachText("r.recipients.unknownDetail")).font(.caption) }
             if row["skipReason"] != .null { Text(reachText("r.skipReasons." + row["skipReason"].text)) }
             if row["failure"] != .null { Text(reachText("r.recipients.failedWith", ["code": row["failure"].text])) }
           }
@@ -241,18 +277,37 @@ struct ReachRecipients: View {
       if busy { ProgressView() }
       if !cursor.isEmpty { Button(reachText("r.recipients.more")) { Task { await load(more: true) } }.disabled(busy) }
     }.task(id: [query, state]) { await load() }
+    .onChange(of: refresh) { _, _ in
+      if busy { refreshQueued = true }
+      else { Task { await load() } }
+    }
   }
   @MainActor private func load(more: Bool = false) async {
     if more && busy { return }
     let request = UUID()
     reading = request; busy = true
-    if !more { rows = []; cursor = "" }
-    defer { if reading == request { busy = false } }
+    let filter = [query, state]
+    if filter != lastFilter { rows = []; cursor = ""; pageCount = 1; lastFilter = filter }
+    defer {
+      if reading == request {
+        busy = false
+        if refreshQueued && !Task.isCancelled {
+          refreshQueued = false
+          Task { await load() }
+        }
+      }
+    }
     do {
-      let page = try await api.get(reachURL(path + "/recipients", ["q": query, "state": state, "cursor": more ? cursor : ""]))
-      guard reading == request && !Task.isCancelled else { return }
-      rows += page["rows"].items
-      cursor = page["meta"]["nextCursor"].text; error = ""
+      var next = more ? cursor : "", refreshed = more ? rows : [], loaded = more ? pageCount : 0
+      for _ in 0..<(more ? 1 : pageCount) {
+        let page = try await api.get(reachURL(path + "/recipients", ["q": filter[0], "state": filter[1], "cursor": next]))
+        guard reading == request && !Task.isCancelled else { return }
+        var seen = Set(refreshed.map(\.id))
+        refreshed += page["rows"].items.filter { seen.insert($0.id).inserted }
+        next = page["meta"]["nextCursor"].text; loaded += 1
+        if next.isEmpty { break }
+      }
+      rows = refreshed; pageCount = loaded; cursor = next; error = ""
     } catch { if reading == request && !Task.isCancelled { self.error = error.localizedDescription } }
   }
 }
