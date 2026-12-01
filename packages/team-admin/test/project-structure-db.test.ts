@@ -277,6 +277,66 @@ runDatabaseTest('an unauthorised member cannot create a project or its dependent
   assert.equal(await prisma.board.count({ where: { project: forbiddenProject } }), 0)
 })
 
+runDatabaseTest('a bound organisation decides project creation from UnlikeOtherAI, with no local rows', async (t) => {
+  const prisma = new PrismaClient()
+  const suffix = randomUUID()
+  const creator = await prisma.user.create({
+    data: { displayName: 'Creator', email: `structure-bound-${suffix}@example.test` },
+  })
+  const organization = await prisma.organization.create({
+    data: { name: `structure-bound-${suffix}`, externalOrgId: `org-${suffix}` },
+  })
+  const anchorProject = await prisma.project.create({
+    data: { name: `structure-bound-anchor-${suffix}`, organizationId: organization.id },
+  })
+  const team = await prisma.team.create({
+    data: {
+      externalOrgId: organization.externalOrgId,
+      externalTeamId: `team-${suffix}`,
+      name: `structure-bound-team-${suffix}`,
+      projectId: anchorProject.id,
+    },
+  })
+  t.after(async () => {
+    await prisma.organization.deleteMany({ where: { id: organization.id } })
+    await prisma.user.deleteMany({ where: { id: creator.id } })
+    await prisma.$disconnect()
+  })
+  const base = {
+    organizationId: organization.id,
+    selectedTeamId: team.id,
+    teamId: team.id,
+    userId: creator.id,
+  }
+  const live = (teamIds: string[], organizationRole = 'member') => ({
+    kind: 'uoa' as const, organizationId: organization.id, organizationRole,
+    teamIds, teamRoles: {}, userId: creator.id,
+  })
+
+  // No OrganizationMember or TeamMember row exists, as for every person in a
+  // bound organisation since UnlikeOtherAI became its membership authority.
+  assert.equal(await prisma.organizationMember.count({ where: { organizationId: organization.id } }), 0)
+  await assert.rejects(createProjectForUser(prisma, { ...base, name: 'No proof' }),
+    /not allowed to create a project in that team/)
+  await assert.rejects(createProjectForUser(prisma, {
+    ...base, name: 'Other team', resolveLiveEntitlements: async () => live([]),
+  }), /not allowed to create a project in that team/)
+  await assert.rejects(createProjectForUser(prisma, {
+    ...base, name: 'Someone else', resolveLiveEntitlements: async () => ({ ...live([team.id]), userId: randomUUID() }),
+  }), /not allowed to create a project in that team/)
+
+  const asMember = await createProjectForUser(prisma, {
+    ...base, name: 'Sales', resolveLiveEntitlements: async () => live([team.id]),
+  })
+  const asOwner = await createProjectForUser(prisma, {
+    ...base, name: 'Events', resolveLiveEntitlements: async () => live([], 'owner'),
+  })
+  for (const project of [asMember, asOwner]) {
+    const members = await prisma.projectMember.findMany({ where: { projectId: project.id }, select: { userId: true } })
+    assert.deepEqual(members.map((member) => member.userId), [creator.id])
+  }
+})
+
 runDatabaseTest('createTeamForUser refuses a cross-organisation project', async (t) => {
   const prisma = new PrismaClient()
   const seeded = await seed(prisma)
