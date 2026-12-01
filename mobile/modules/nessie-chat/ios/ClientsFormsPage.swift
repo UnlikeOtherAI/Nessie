@@ -213,7 +213,7 @@ private struct ClientsFormsDetail: View {
   let id: String
   let query: [URLQueryItem]
   let navigate: (String) -> Void
-  @State private var form: ChatValue?
+  @State private var detail = ClientsFormsDetailState()
   @State private var problem: String?
   @State private var deleting = false
   @State private var busy = false
@@ -228,7 +228,7 @@ private struct ClientsFormsDetail: View {
       if let problem {
         ClientsFormsProblem(message: problem) { Task { await reload() } }
       }
-      if let form {
+      if let form = detail.form {
         ClientsFormsStatus(form: form)
         Picker(formsText("tabsLabel"), selection: Binding(get: { tab }, set: { next in
           navigate(base + (next == "form" ? "" : "?tab=" + next))
@@ -239,15 +239,17 @@ private struct ClientsFormsDetail: View {
         case "embed":
           ClientsFormsPublication(api: api, form: form, previewOnly: false, navigate: navigate)
         case "messages":
-          ClientsFormsMessages(api: api, form: form, query: query, navigate: navigate, refreshCounts: reload)
+          ClientsFormsMessages(api: api, form: form, query: query, navigate: navigate) { counts in
+            if !busy { detail.updateSubmissionCounts(counts) }
+          }
         default:
-          ClientsFormsEditor(api: api, form: form, navigate: navigate) { self.form = $0 }
+          ClientsFormsEditor(api: api, form: form, navigate: navigate, patchForm: save)
         }
       } else if problem == nil { ProgressView(formsText("loadingOne")) }
     }
-    .navigationTitle(form?["name"].text ?? formsText("title"))
+    .navigationTitle(detail.form?["name"].text ?? formsText("title"))
     .toolbar {
-      if form != nil {
+      if detail.form != nil {
         Menu {
           if let url = api.adminOrigin?.appendingPathComponent("contact").appendingPathComponent(id) {
             Link(formsText("openPage"), destination: url)
@@ -258,22 +260,36 @@ private struct ClientsFormsDetail: View {
     }
     .disabled(busy)
     .task { await reload() }
-    .alert(formsString("delete.title", "name", form?["name"].text ?? ""), isPresented: $deleting) {
+    .alert(formsString("delete.title", "name", detail.form?["name"].text ?? ""), isPresented: $deleting) {
       Button(formsText("actions.cancel"), role: .cancel) {}
       Button(formsText("actions.delete"), role: .destructive) { Task { await remove() } }
     } message: { Text(formsText("delete.body")) }
   }
   private func reload() async {
+    guard !busy else { return }
+    let request = detail.beginRequest()
     do {
       let result = try await api.get(formsAPI + "/" + id)
       try Task.checkCancellation()
-      form = result
+      guard request == detail.generation, api.isActive else { return }
+      detail.apply(result, for: request)
       problem = nil
-    } catch { if !Task.isCancelled { problem = error.localizedDescription } }
+    } catch { if !Task.isCancelled && request == detail.generation { problem = error.localizedDescription } }
+  }
+  private func save(_ patch: [String: Any]) async throws {
+    guard !busy else { throw CancellationError() }
+    busy = true
+    defer { busy = false }
+    let request = detail.beginRequest()
+    let result = try await api.get(formsAPI + "/" + id, "PATCH", patch)
+    guard api.isActive else { throw CancellationError() }
+    detail.apply(result, for: request)
+    problem = nil
   }
   private func remove() async {
     guard !busy else { return }
     busy = true
+    _ = detail.beginRequest()
     defer { busy = false }
     do {
       try await api.get(formsAPI + "/" + id, "DELETE", ["delete": true])

@@ -4,11 +4,13 @@ struct ClientsFormsEditor: View {
   let api: ChatAPI
   let form: ChatValue
   let navigate: (String) -> Void
-  let updated: (ChatValue) -> Void
+  let patchForm: ([String: Any]) async throws -> Void
   @State private var lists: [ChatValue] = []
   @State private var senders: [ChatValue] = []
   @State private var properties: [ChatValue] = []
-  @State private var provider = false
+  @State private var provider: Bool?
+  @State private var protectionProblem: String?
+  @State private var protectionAttempt = 0
   @State private var ready = false
   @State private var loadProblem: String?
   @State private var problem: String?
@@ -79,9 +81,13 @@ struct ClientsFormsEditor: View {
       }
     }
     Section(formsText("protection.title")) {
-      if provider { Toggle(formsText("protection.challenge"), isOn: toggle("challenge")) }
-      else { Button(formsText("protection.noProvider")) { navigate("/comms/newsletter?tab=settings") } }
-    }
+      if let provider {
+        if provider { Toggle(formsText("protection.challenge"), isOn: toggle("challenge")) }
+        else { Button(formsText("protection.noProvider")) { navigate("/comms/newsletter?tab=settings") } }
+      } else if let protectionProblem {
+        ClientsFormsProblem(message: protectionProblem) { protectionAttempt += 1 }
+      } else { ProgressView(formsText("setup.loading")) }
+    }.task(id: protectionAttempt) { await loadProtection() }
     Section {
       if !form["redirectUrl"].text.isEmpty {
         Button(formsText("setup.after.page")) { mutate(["redirectUrl": NSNull()]) }
@@ -113,21 +119,27 @@ struct ClientsFormsEditor: View {
     busy = true
     problem = nil
     defer { busy = false }
-    let result = try await api.get(formsAPI + "/" + form.id, "PATCH", patch)
-    if api.isActive { updated(result) }
+    try await patchForm(patch)
+  }
+  private func loadProtection() async {
+    guard provider == nil else { return }
+    protectionProblem = nil
+    do {
+      let challenge = try await clientsFormsChallenge(api)
+      try Task.checkCancellation()
+      provider = challenge != .null
+    } catch { if !Task.isCancelled { protectionProblem = error.localizedDescription } }
   }
   private func load() async {
     do {
       async let listData = api.get("/api/comms/contact-lists")
       async let senderData = api.get("/api/comms/newsletter/senders")
       async let propertyData = api.get("/api/comms/newsletter/forms/properties")
-      async let settings = api.get("/api/comms/newsletter/settings")
-      let support = try await (listData, senderData, propertyData, settings)
+      let support = try await (listData, senderData, propertyData)
       try Task.checkCancellation()
       lists = support.0["lists"].items
       senders = support.1["senders"].items
       properties = support.2["properties"].items
-      provider = support.3["challenge"] != .null
       loadProblem = nil
       ready = true
     } catch { if !Task.isCancelled { loadProblem = error.localizedDescription } }
