@@ -593,7 +593,7 @@ const Shell = (): React.JSX.Element => {
         display.keyboardOpen ? 0 : Platform.OS === 'android'
           ? display.insets.bottom + androidDockGeometry(display.androidLandscape).contentClearance
           : getIphoneTabBarHostHeight(display.insets.bottom), theme, stack, header,
-        nativeMoreOpen || teamPicker.open || presentation.creationSuspended,
+        nativeMoreOpen || teamPicker.open || chatPreview.nativeSheetOpen || presentation.creationSuspended,
       )}
       renderNativeSheets={chatPreview.renderSheets}
       navigationTabs={navigationTabs} blurTargetRef={blurTargetRef} currentPath={currentPath}

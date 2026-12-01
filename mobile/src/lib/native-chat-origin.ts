@@ -26,3 +26,20 @@ export function nativeChatGrant(payload: Record<string, unknown>): Record<string
   }
   return grant
 }
+
+/** Accept only the team's Google review route on this installed site's admitted document. */
+export function nativeTeamGoogleReviewURL(candidate: unknown, routeBase: unknown, source: string,
+  installedSite: string, route: string): string | undefined {
+  if (typeof candidate !== 'string' || typeof routeBase !== 'string'
+    || (routeBase !== '' && !/^\/[a-z0-9_-]+$/i.test(routeBase))) return undefined
+  try {
+    const document = new URL(source)
+    if (document.origin !== new URL(installedSite).origin || document.username || document.password) return undefined
+    if (routeBase && document.pathname !== routeBase && !document.pathname.startsWith(routeBase + '/')) return undefined
+    const pathname = route.split(/[?#]/, 1)[0]
+    if (!routeBase && document.pathname !== '/' && document.pathname !== pathname) return undefined
+    if (pathname && document.pathname.endsWith(pathname) && document.pathname !== routeBase + pathname) return undefined
+    const expected = new URL(routeBase + '/settings/google?reviewChannel=team', document.origin).href
+    return candidate === expected ? expected : undefined
+  } catch { return undefined }
+}
