@@ -63,12 +63,22 @@ const loadUserViewer = async (
     return deniedUserViewer(userId)
   }
   const uoa = liveEntitlements.kind === 'uoa'
-  const [team, memberships, visibleAgentIds, localMembership] = await Promise.all([
+  // A project that mirrors a UnlikeOtherAI team has that team's members as its
+  // members, and no local rows for them (projects.ts refuses to write any).
+  // Live membership of the team is membership of its project.
+  const mirroredTeamIds = uoa ? liveEntitlements.teamIds.filter((id) => id === teamId) : []
+  const [team, memberships, mirrored, visibleAgentIds, localMembership] = await Promise.all([
     loadViewerTeam(prisma, organizationId, teamId),
     prisma.projectMember.findMany({
       select: { projectId: true },
       where: { userId, project: { organizationId } },
     }),
+    mirroredTeamIds.length === 0
+      ? Promise.resolve([])
+      : prisma.team.findMany({
+          select: { projectId: true },
+          where: { id: { in: mirroredTeamIds }, externalTeamId: { not: null }, project: { organizationId } },
+        }),
     listVisibleAgentIdsForUser(prisma, {
       organizationId,
       teamId,
@@ -92,7 +102,7 @@ const loadUserViewer = async (
     organizationRole: uoa ? liveEntitlements.organizationRole : localMembership?.role ?? null,
     uoaMembershipVerified: uoa,
     userId,
-    projectIds: new Set(memberships.map((m) => m.projectId)),
+    projectIds: new Set([...memberships.map((m) => m.projectId), ...mirrored.map((t) => t.projectId)]),
     visibleAgentIds: new Set(visibleAgentIds),
   }
 }

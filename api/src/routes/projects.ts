@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
+import { resolveLiveEntitlements } from '@nessie/runtime'
 import {
   createProjectForUser,
   deleteProject,
@@ -19,6 +20,7 @@ import {
 import { canAccessAttachment, isRelinkableAttachment } from '@nessie/dashboard'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
+import { requestUoaReadOf } from '../services/request-uoa-read.js'
 import { listSelectedTeamPeople } from '../services/selected-team-people.js'
 import { registerProjectArchiveRoutes } from './project-archive.js'
 import { registerProjectReadRoutes } from './project-reads.js'
@@ -153,9 +155,18 @@ export const registerProjectRoutes = (
 
     // The same function the `project_create` tool calls: the creator's
     // membership row and the default board columns are written in one place.
+    // A bound organisation keeps no local membership rows: UnlikeOtherAI's
+    // live answer is who may create here (`createProjectForUser`).
+    const liveEntitlements = () => resolveLiveEntitlements(prisma, {
+      organizationId: actorContext.tenant.organizationId,
+      userId: actorContext.actor.actorId,
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
+      uoaReadScope: requestUoaReadOf(actorContext),
+    }, deps.uoaReadDeps)
     let project
     try {
       project = await createProjectForUser(prisma, {
+        resolveLiveEntitlements: liveEntitlements,
         name: body.data.name,
         organizationId: actorContext.tenant.organizationId,
         selectedTeamId: selectedTeamIdOf(actorContext.tenant),
