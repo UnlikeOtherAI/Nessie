@@ -55,7 +55,7 @@
     "after": [
       "Faqja shfaq <strong>Aktiv në …</strong> pasi flluska ngarkohet në faqen tuaj. Mesazhet arrijnë në kutinë hyrëse të Klientëve.",
       "Te <strong>Show on</strong>, zgjidhni telefon, tablet dhe/ose kompjuter. Fillimisht janë zgjedhur të tre; hiqni të gjitha shenjat për ta fshehur bisedën kudo. Zgjedhja varet nga gjerësia e shfletuesit: telefon nën 768 px, tablet 768–1023 px, kompjuter nga 1024 px. Pamja paraprake e dizajnit mbetet e dukshme.",
-      "Gjithçka në faqen e dizajnit ruhet ndërsa e ndryshoni. Për ta ndryshuar bisedën më vonë, hapeni nga <strong>Kanalet</strong>, ose shtypni <strong>Cilësimet e kanalit</strong> në inbox kur shfaq vetëm këtë bisedë.",
+      "Në iPhone, pasi të redaktoni tekstin, prekni <strong>Save</strong>. Në aplikacionin në ueb, ndryshimet ruhen automatikisht. Për ta ndryshuar bisedën më vonë, hapeni nga <strong>Kanalet</strong>, ose shtypni <strong>Cilësimet e kanalit</strong> në inbox kur shfaq vetëm këtë bisedë.",
       "Për ta hequr flluskën nga faqja juaj, çaktivizoni <strong>Shfaq në faqen tuaj</strong> te <strong>Vendoseni në faqen tuaj</strong>. Zhduket brenda pak minutash dhe bisedat e saj mbeten në kutinë hyrëse.",
       "Sa kohë asnjë agjent nuk u përgjigjet vizitorëve, statusi i faqes thotë <strong>No agent answers visitors yet</strong>, dhe ekipi juaj u përgjigjet të gjitha bisedave në kutinë hyrëse."
     ],
@@ -176,7 +176,7 @@
     "steps": [
       "Hapni faqen e kanalit dhe gjeni agjentin te <strong>Agjentët</strong>. Në një bisedë në faqe interneti është te hapi <strong>Kush përgjigjet</strong>.",
       "Jepini <strong>Drafte për miratim</strong> ose <strong>Përgjigjet automatikisht</strong>, ose <strong>Draft</strong> te emaili. Kutia shfaqet nën rol.",
-      "Shkruani udhëzimet. Ruhen ndërsa shkruani."
+      "Në iPhone, pasi të redaktoni tekstin, prekni <strong>Save</strong>. Në aplikacionin në ueb, ndryshimet ruhen automatikisht."
     ],
     "after": [
       "Agjenti i merr sa herë që mbërrin një mesazh klienti në këtë kanal, të ndara nga ajo që shkroi klienti. Nuk i arrijnë askund tjetër.",

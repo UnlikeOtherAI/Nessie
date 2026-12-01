@@ -47,7 +47,7 @@
   "record": {
     "title": "Munka egy személy nyilvántartásán",
     "text": [
-      "Nyisson meg valakit a <strong>Személyek</strong> közül. Az <strong>Áttekintés</strong> mutatja, kicsoda, mik az utánkövetései, a legutóbbi jegyzete és a kapcsolatai. Az <strong>Idővonal</strong> az előzmények: nyomja meg a <strong>Jegyzet hozzáadása</strong> gombot, vagy a <strong>Kapcsolatfelvétel rögzítése</strong> gombot hívásnál, találkozónál vagy e-mailnél. A <strong>Beszélgetések</strong> minden vele folytatott beszélgetést felsorol a csatornákon át, a <strong>Részletek</strong> pedig a mezőit tartalmazza.",
+      "Nyisson meg valakit a <strong>Személyek</strong> közül. Az <strong>Áttekintés</strong> mutatja, kicsoda, mik az utánkövetései, a legutóbbi jegyzete és a kapcsolatai. Az <strong>Idővonal</strong> az előzmények: nyomja meg a <strong>Jegyzet hozzáadása</strong> gombot, vagy a <strong>Kapcsolatfelvétel rögzítése</strong> gombot hívásnál, találkozónál vagy e-mailnél. A <strong>Beszélgetések</strong> minden vele folytatott beszélgetést felsorol a csatornákon át, a <strong>Részletek</strong> pedig a mezőit tartalmazza. iPhone-on koppintson az <strong>Edit</strong> gombra, módosítsa a mezőket, majd koppintson a <strong>Save</strong> gombra.",
       "Nyomd meg az <strong>Utánkövetés hozzáadása</strong> gombot egy későbbi teendőhöz. Ez az <strong>Ügyfelek</strong> › <strong>Feladatok</strong> alatt jelenik meg."
     ],
     "figure": {

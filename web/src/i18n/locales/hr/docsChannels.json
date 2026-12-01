@@ -55,7 +55,7 @@
     "after": [
       "Stranica prikazuje <strong>Uživo na …</strong> kad se balončić učita na vašoj stranici. Poruke stižu u sandučić Clients.",
       "U odjeljku <strong>Show on</strong> odaberite mobitel, tablet i/ili računalo. U početku su odabrane sve tri mogućnosti; poništite sve odabire da biste svugdje sakrili chat. Odlučuje širina preglednika: mobitel ispod 768 px, tablet 768–1023 px, računalo od 1024 px. Pregled izgleda ostaje vidljiv.",
-      "Sve na stranici za dizajn sprema se dok to mijenjate. Da biste kasnije promijenili chat, otvorite ga iz <strong>Kanala</strong> ili pritisnite <strong>Postavke kanala</strong> u pristigloj pošti kad prikazuje samo taj chat.",
+      "Na iPhoneu dodirnite <strong>Save</strong> nakon uređivanja teksta. U web-aplikaciji promjene se spremaju automatski. Da biste kasnije promijenili chat, otvorite ga iz <strong>Kanala</strong> ili pritisnite <strong>Postavke kanala</strong> u pristigloj pošti kad prikazuje samo taj chat.",
       "Da biste uklonili balončić sa svoje web-stranice, isključite <strong>Prikaži na svojoj web-stranici</strong> pod <strong>Postavite na svoju web-stranicu</strong>. Nestaje za nekoliko minuta, a razgovori ostaju u sandučiću.",
       "Dok posjetiteljima ne odgovara nijedan agent, status stranice kaže <strong>Posjetiteljima još ne odgovara nijedan agent</strong>, a svaki chat u pristigloj pošti obrađuje vaš tim."
     ],
@@ -176,7 +176,7 @@
     "steps": [
       "Otvorite stranicu kanala i pronađite agenta pod <strong>Agenti</strong>. Kod chata na web-stranici nalazi se u koraku <strong>Tko odgovara</strong>.",
       "Dajte mu <strong>Nacrti za odobrenje</strong> ili <strong>Odgovara automatski</strong>, a kod e-pošte <strong>Nacrt</strong>. Ispod uloge pojavljuje se polje.",
-      "Napišite upute. Spremaju se dok pišete."
+      "Na iPhoneu dodirnite <strong>Save</strong> nakon uređivanja teksta. U web-aplikaciji promjene se spremaju automatski."
     ],
     "after": [
       "Agent ih dobiva svaki put kad na ovaj kanal stigne poruka kupca, odvojeno od onoga što je kupac napisao. Nigdje drugdje ih ne dobiva.",

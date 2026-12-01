@@ -55,7 +55,7 @@
     "after": [
       "Halaman menampilkan <strong>Aktif di …</strong> setelah gelembung dimuat di situs Anda. Pesan masuk ke kotak masuk Klien.",
       "Di <strong>Show on</strong>, pilih ponsel, tablet, dan/atau desktop. Ketiganya dipilih secara bawaan; hapus semua centang untuk menyembunyikan chat di mana pun. Pilihan mengikuti lebar browser: ponsel di bawah 768 px, tablet 768–1023 px, desktop mulai 1024 px. Pratinjau desain tetap terlihat.",
-      "Semua yang ada di halaman desain tersimpan saat Anda mengubahnya. Untuk mengubah obrolan nanti, buka dari <strong>Saluran</strong>, atau tekan <strong>Pengaturan saluran</strong> di kotak masuk saat hanya menampilkan obrolan itu.",
+      "Di iPhone, ketuk <strong>Save</strong> setelah mengedit teks. Di aplikasi web, perubahan tersimpan secara otomatis. Untuk mengubah obrolan nanti, buka dari <strong>Saluran</strong>, atau tekan <strong>Pengaturan saluran</strong> di kotak masuk saat hanya menampilkan obrolan itu.",
       "Untuk menghapus gelembung dari situs web Anda, matikan <strong>Tampilkan di situs web Anda</strong> di <strong>Pasang di situs web Anda</strong>. Gelembung hilang dalam beberapa menit, dan percakapannya tetap ada di kotak masuk.",
       "Selama tidak ada agen yang menjawab pengunjung, status halaman menyebut <strong>Belum ada agen yang menjawab pengunjung</strong>, dan tim Anda menjawab setiap obrolan di kotak masuk."
     ],
@@ -176,7 +176,7 @@
     "steps": [
       "Buka halaman saluran dan temukan agen di bawah <strong>Agen</strong>. Pada obrolan situs web, ada di langkah <strong>Siapa yang menjawab</strong>.",
       "Beri ia <strong>Draf untuk persetujuan</strong> atau <strong>Membalas otomatis</strong>, atau <strong>Draf</strong> pada email. Kotak muncul di bawah peran.",
-      "Tulis instruksinya. Instruksi tersimpan saat Anda mengetik."
+      "Di iPhone, ketuk <strong>Save</strong> setelah mengedit teks. Di aplikasi web, perubahan tersimpan secara otomatis."
     ],
     "after": [
       "Agen menerimanya setiap kali pesan pelanggan masuk di saluran ini, terpisah dari yang ditulis pelanggan. Instruksi itu tidak sampai kepadanya di tempat lain.",

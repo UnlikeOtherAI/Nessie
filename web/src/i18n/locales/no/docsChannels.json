@@ -55,7 +55,7 @@
     "after": [
       "Siden viser <strong>Live på …</strong> når boblen er lastet inn på nettstedet ditt. Meldinger kommer inn i Clients-innboksen.",
       "Velg mobil, nettbrett og/eller datamaskin under <strong>Show on</strong>. Alle tre er valgt fra starten; fjern alle avkrysningene for å skjule chatten overalt. Valget følger nettleserens bredde: mobil under 768 px, nettbrett 768–1023 px, datamaskin fra 1024 px. Forhåndsvisningen av utseendet forblir synlig.",
-      "Alt på designsiden lagres etter hvert som du endrer det. Hvis du vil endre chatten senere, åpner du den fra <strong>Kanaler</strong>, eller trykker på <strong>Kanalinnstillinger</strong> i innboksen når den bare viser denne chatten.",
+      "Trykk på <strong>Save</strong> på iPhone etter at du har endret teksten. I nettappen lagres endringene automatisk. Hvis du vil endre chatten senere, åpner du den fra <strong>Kanaler</strong>, eller trykker på <strong>Kanalinnstillinger</strong> i innboksen når den bare viser denne chatten.",
       "For å fjerne boblen fra nettsiden din, slå av <strong>Vis på nettsiden din</strong> under <strong>Legg den på nettsiden din</strong>. Den forsvinner i løpet av noen minutter, og samtalene blir i innboksen.",
       "Så lenge ingen agent svarer besøkende, sier statusen på siden <strong>Ingen agent svarer besøkende ennå</strong>, og teamet ditt besvarer hver chat i innboksen."
     ],
@@ -176,7 +176,7 @@
     "steps": [
       "Åpne kanalens side og finn agenten under <strong>Agenter</strong>. På en nettsidechat er den i trinnet <strong>Hvem svarer</strong>.",
       "Gi den <strong>Utkast til godkjenning</strong> eller <strong>Svarer automatisk</strong>, eller <strong>Utkast</strong> på e-post. Boksen vises under rollen.",
-      "Skriv instruksjonene. De lagres mens du skriver."
+      "Trykk på <strong>Save</strong> på iPhone etter at du har endret teksten. I nettappen lagres endringene automatisk."
     ],
     "after": [
       "Agenten får dem hver gang en kundes melding kommer inn på denne kanalen, holdt adskilt fra det kunden skrev. Andre steder når de den ikke.",

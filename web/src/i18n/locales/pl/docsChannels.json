@@ -55,7 +55,7 @@
     "after": [
       "Strona pokazuje <strong>Na żywo od …</strong>, gdy dymek wczyta się na twojej stronie. Wiadomości trafiają do skrzynki Clients.",
       "W sekcji <strong>Show on</strong> wybierz telefon, tablet lub komputer. Początkowo zaznaczone są wszystkie trzy opcje; odznacz je wszystkie, aby wszędzie ukryć czat. Decyduje szerokość przeglądarki: telefon poniżej 768 px, tablet 768–1023 px, komputer od 1024 px. Podgląd wyglądu pozostaje widoczny.",
-      "Wszystko na stronie projektu zapisuje się na bieżąco podczas zmian. Aby zmienić czat później, otwórz go w <strong>Kanałach</strong> lub naciśnij <strong>Ustawienia kanału</strong> w skrzynce odbiorczej, gdy wyświetla tylko ten czat.",
+      "Na iPhonie po edycji tekstu stuknij <strong>Save</strong>. W aplikacji internetowej zmiany zapisują się automatycznie. Aby zmienić czat później, otwórz go w <strong>Kanałach</strong> lub naciśnij <strong>Ustawienia kanału</strong> w skrzynce odbiorczej, gdy wyświetla tylko ten czat.",
       "Aby usunąć dymek ze swojej strony, wyłącz w sekcji <strong>Umieść na swojej stronie</strong> przełącznik <strong>Pokaż na swojej stronie</strong>. Zniknie w ciągu kilku minut, a jego rozmowy pozostaną w skrzynce.",
       "Dopóki żaden agent nie odpowiada odwiedzającym, stan strony mówi <strong>Żaden agent jeszcze nie odpowiada odwiedzającym</strong>, a każdym czatem zajmuje się twój zespół w skrzynce odbiorczej."
     ],
@@ -176,7 +176,7 @@
     "steps": [
       "Otwórz stronę kanału i znajdź agenta w sekcji <strong>Agenci</strong>. W czacie na stronie jest w kroku <strong>Kto odpowiada</strong>.",
       "Daj mu <strong>Szkice do zatwierdzenia</strong> albo <strong>Odpowiada automatycznie</strong>, w e-mailu <strong>Szkic</strong>. Pod rolą pojawi się pole.",
-      "Napisz instrukcje. Zapisują się w trakcie pisania."
+      "Na iPhonie po edycji tekstu stuknij <strong>Save</strong>. W aplikacji internetowej zmiany zapisują się automatycznie."
     ],
     "after": [
       "Agent dostaje je za każdym razem, gdy na ten kanał przychodzi wiadomość klienta, oddzielnie od tego, co napisał klient. Nigdzie indziej ich nie dostaje.",

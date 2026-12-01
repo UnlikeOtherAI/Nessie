@@ -55,7 +55,7 @@
     "after": [
       "Az oldal <strong>Élőben itt: …</strong> feliratot mutat, amint a buborék betöltődik a webhelyén. Az üzenetek a Clients postafiókjába érkeznek.",
       "A <strong>Show on</strong> résznél válassza ki a mobilt, a táblagépet és/vagy az asztali gépet. Kezdetben mindhárom ki van jelölve; az összes kijelölés törlésével mindenhol elrejtheti a csevegést. A böngésző szélessége dönt: mobil 768 px alatt, táblagép 768–1023 px, asztali gép 1024 px-től. A megjelenés előnézete látható marad.",
-      "A tervezőoldalon minden változtatás azonnal mentődik. A csevegést később a <strong>Csatornák</strong> menüből nyithatja meg, vagy a beérkezett üzenetek nézetben, ha csak ez a csevegés látszik, nyomja meg a <strong>Csatorna beállításai</strong> gombot.",
+      "iPhone-on a szöveg szerkesztése után koppintson a <strong>Save</strong> gombra. A webalkalmazás automatikusan menti a módosításokat. A csevegést később a <strong>Csatornák</strong> menüből nyithatja meg, vagy a beérkezett üzenetek nézetben, ha csak ez a csevegés látszik, nyomja meg a <strong>Csatorna beállításai</strong> gombot.",
       "A buborék weboldalról való eltávolításához kapcsolja ki a <strong>Megjelenítés a weboldalon</strong> kapcsolót a <strong>Helyezze el a weboldalán</strong> részben. Néhány percen belül eltűnik, a beszélgetései pedig megmaradnak a postafiókban.",
       "Amíg egyetlen ügynök sem válaszol a látogatóknak, az oldal állapota ezt mondja: <strong>No agent answers visitors yet</strong>, és a csapata minden csevegésre a postafiókban válaszol."
     ],
@@ -176,7 +176,7 @@
     "steps": [
       "Nyissa meg a csatorna oldalát, és keresse meg az ügynököt az <strong>Ügynökök</strong> alatt. Weboldali csevegésnél a <strong>Ki válaszol</strong> lépésben van.",
       "Adja neki a <strong>Piszkozatok jóváhagyásra</strong> vagy az <strong>Automatikusan válaszol</strong> szerepkört, e-mailnél pedig a <strong>Piszkozat</strong> szerepkört. A mező a szerepkör alatt jelenik meg.",
-      "Írja meg az utasításokat. Gépelés közben mentődnek."
+      "iPhone-on a szöveg szerkesztése után koppintson a <strong>Save</strong> gombra. A webalkalmazás automatikusan menti a módosításokat."
     ],
     "after": [
       "Az ügynök minden alkalommal megkapja őket, amikor ügyfélüzenet érkezik erre a csatornára, az ügyfél szövegétől elkülönítve. Máshol nem jutnak el hozzá.",

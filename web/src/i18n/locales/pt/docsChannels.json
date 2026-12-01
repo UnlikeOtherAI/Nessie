@@ -55,7 +55,7 @@
     "after": [
       "A página mostra <strong>Em direto em …</strong> assim que o balão carrega no seu site. As mensagens chegam à caixa de entrada de Clientes.",
       "Em <strong>Show on</strong>, selecione telemóvel, tablet e/ou computador. As três opções estão inicialmente selecionadas; desmarque todas para ocultar o chat em todo o lado. A escolha segue a largura do navegador: telemóvel abaixo de 768 px, tablet entre 768 e 1023 px, computador a partir de 1024 px. A pré-visualização do design continua visível.",
-      "Tudo o que está na página de design é guardado à medida que é alterado. Para mudar o chat mais tarde, abra-o em <strong>Canais</strong> ou carregue em <strong>Definições do canal</strong> na caixa de entrada quando mostrar apenas esse chat.",
+      "No iPhone, toque em <strong>Save</strong> depois de editar o texto. Na aplicação web, as alterações são guardadas automaticamente. Para mudar o chat mais tarde, abra-o em <strong>Canais</strong> ou carregue em <strong>Definições do canal</strong> na caixa de entrada quando mostrar apenas esse chat.",
       "Para retirar o balão do seu site, desative <strong>Mostrar no seu site</strong> em <strong>Coloque-o no seu site</strong>. Desaparece em poucos minutos, e as conversas continuam na caixa de entrada.",
       "Enquanto nenhum agente responde aos visitantes, o estado da página diz <strong>Nenhum agente responde ainda aos visitantes</strong>, e a sua equipa responde a todos os chats na caixa de entrada."
     ],
@@ -176,7 +176,7 @@
     "steps": [
       "Abra a página do canal e encontre o agente em <strong>Agentes</strong>. Num chat do site, está no passo <strong>Quem responde</strong>.",
       "Dê-lhe <strong>Rascunhos para aprovação</strong> ou <strong>Responde automaticamente</strong>, ou <strong>Rascunho</strong> no email. A caixa aparece por baixo da função.",
-      "Escreva as instruções. Guardam-se à medida que escreve."
+      "No iPhone, toque em <strong>Save</strong> depois de editar o texto. Na aplicação web, as alterações são guardadas automaticamente."
     ],
     "after": [
       "O agente recebe-as sempre que chega uma mensagem de um cliente a este canal, separadas do que o cliente escreveu. Não lhe chegam em mais lado nenhum.",
