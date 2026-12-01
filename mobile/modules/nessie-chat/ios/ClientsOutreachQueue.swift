@@ -78,7 +78,10 @@ struct ReachQueue: View {
           (criteria["mine"] != nil ? "mine" : criteria["unsent"] != nil ? "unsent" : criteria["lifecycle"] != nil ? "lifecycle" : view)))
       }
       ForEach(rows, id: \.id) { row in
-        Button { navigate(reachURL(reachBox + "/" + row.id, criteria)) } label: {
+        Button {
+          ReachOutboxSession.scoped(api).remember(rows.map(\.id), criteria: criteria)
+          navigate(reachURL(reachBox + "/" + row.id, criteria))
+        } label: {
           VStack(alignment: .leading) {
             Text(row["recipient"]["name"].text)
             let preview = row["message"]["subject"].text

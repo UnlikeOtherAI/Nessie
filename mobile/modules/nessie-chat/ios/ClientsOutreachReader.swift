@@ -5,9 +5,11 @@ struct ReachReader: View {
   let id: String
   let parameters: [String: String]
   let navigate: (String) -> Void
-  @State private var item = ChatValue.null
-  @State private var draft: [String: ChatValue] = [:]
-  @State private var conflict: [String: ChatValue]?
+  @Bindable var edit: ReachOutboxEdit
+  @State private var admitted = false
+  private var item: ChatValue { edit.item }
+  private var draft: [String: ChatValue] { get { edit.draft } nonmutating set { edit.draft = newValue } }
+  private var conflict: [String: ChatValue]? { get { edit.conflict } nonmutating set { edit.conflict = newValue } }
   @State private var senders: [ChatValue] = []
   @State private var media = ChatValue.null
   @State private var checkedWords: String?
@@ -16,11 +18,11 @@ struct ReachReader: View {
   @State private var others = 0
   @State private var note = ""
   @State private var every = false
-  @State private var date = Date().addingTimeInterval(3600)
+  private var date: Date { edit.date }
   @State private var panel = ""
   @State private var error = ""
   @State private var busy = false
-  @State private var session = UUID()
+  @State private var latestRead = UUID()
   var path: String { "/api/comms/outbox/items/" + id }
   var status: String { item["status"].text }
   var email: Bool { item["channel"].text == "email" }
@@ -41,7 +43,7 @@ struct ReachReader: View {
   var body: some View {
     List {
       if !error.isEmpty { ReachFailure(message: error) { Task { await reload() } } }
-      if item != .null {
+      if admitted && item != .null {
         notices
         Section(reachText("b.message.label")) { editor }
         if conflict != nil {
@@ -73,15 +75,20 @@ struct ReachReader: View {
           }
         }
       } else if error.isEmpty { ProgressView() }
-    }.disabled(busy).navigationTitle(item["recipient"].label.isEmpty ? reachText("b.reader.title") : item["recipient"].label)
+    }.disabled(busy).navigationTitle(!admitted || item["recipient"].label.isEmpty ? reachText("b.reader.title") : item["recipient"].label)
     .task {
       await reload()
+      await ReachOutboxSession.scoped(api).resolveDoorway(api, criteria: reachCriteria(parameters))
       while !Task.isCancelled {
         do { try await Task.sleep(nanoseconds: status == "sending" ? 4_000_000_000 : 30_000_000_000) } catch { return }
-        if !busy && panel.isEmpty && !dirty && conflict == nil { await reload() }
+        if !busy { await reload() }
       }
     }
-    .task(id: [draft["body"]?.text ?? "", "\(email)", "\(mediaAttempt)", status]) { await checkMedia() }
+    .refreshable { await reload() }
+    .onDisappear {
+      if edit.dirty && !busy { Task { try? await edit.flush(api, path: path) } }
+    }
+    .task(id: [draft["body"]?.text ?? "", "\(email)", "\(admitted)", "\(mediaAttempt)", status]) { await checkMedia() }
   }
 
   @ViewBuilder private var notices: some View {
@@ -171,7 +178,7 @@ struct ReachReader: View {
         }
         if senderAllowed {
           DisclosureGroup(reachText("b.actions.schedule"), isExpanded: expanded("schedule")) {
-            DatePicker(reachText("b.schedule.when"), selection: $date)
+            DatePicker(reachText("b.schedule.when"), selection: $edit.date)
             Button(reachText("b.schedule.confirm")) { perform("schedule") }
               .disabled(!validForSend || date <= Date() || date.timeIntervalSinceNow > 90 * 86400)
           }
@@ -192,27 +199,37 @@ struct ReachReader: View {
     Binding(get: { panel == key }, set: { panel = $0 ? key : "" })
   }
   @MainActor private func reload() async {
+    let read = UUID()
+    latestRead = read
     do {
       let latest = try await api.get(path)
-      var endpoints: [ChatValue] = []
+      try Task.checkCancellation()
+      guard read == latestRead && !busy && api.isActive else { return }
+      edit.accept(latest); admitted = true; error = ""
       if latest["channel"].text == "email" {
-        endpoints = try await api.get("/api/comms/endpoints")["endpoints"].items.filter { $0["provider"].text == "email" && $0["canReply"].yes }
+        do {
+          let endpoints = try await api.get("/api/comms/endpoints")["endpoints"].items
+          guard read == latestRead && !Task.isCancelled else { return }
+          senders = endpoints.filter { $0["provider"].text == "email" && $0["canReply"].yes }
+        } catch {
+          guard read == latestRead && !Task.isCancelled else { return }
+          senders = []; self.error = error.localizedDescription
+        }
       }
-      if busy || (latest["canChange"].yes && latest["revision"].count < item["revision"].count) { return }
-      if dirty && item != .null && latest["revision"] != item["revision"] && latest["canChange"].yes { conflict = draft }
-      if !latest["canChange"].yes { conflict = nil }
-      if !dirty || latest["revision"] != item["revision"] || !latest["canChange"].yes { draft = latest["message"].reachObject }
-      item = latest; senders = endpoints; error = ""
-      if panel.isEmpty, let suggested = reachDate(item["suggestedSendAt"].text), suggested > Date() { date = suggested }
       if latest["requestId"] != .null && latest["agent"] != .null {
         let request = try? await api.get("/api/comms/outbox/requests/" + latest["requestId"].text)
+        guard read == latestRead && !Task.isCancelled else { return }
         others = max(0, (request?["counts"]["to_review"].count ?? 0) - 1)
       }
-    } catch { if !Task.isCancelled { item = .null; draft = [:]; conflict = nil; self.error = error.localizedDescription } }
+    } catch {
+      guard read == latestRead && !Task.isCancelled else { return }
+      if ReachOutboxEdit.denied(error) || !api.isActive { edit.clear(); admitted = false; senders = [] }
+      self.error = error.localizedDescription
+    }
   }
   @MainActor private func checkMedia() async {
     media = .null; mediaError = ""; checkedWords = nil
-    guard email && ["scheduled", "to_review"].contains(status) else { return }
+    guard admitted && email && ["scheduled", "to_review"].contains(status) else { return }
     do {
       try await Task.sleep(nanoseconds: 250_000_000)
       let words = draft["body"]?.text ?? ""
@@ -227,18 +244,13 @@ struct ReachReader: View {
     Task {
       defer { busy = false }
       do {
-        let message: [String: Any] = draft.reduce(into: [:]) { values, entry in
-          switch entry.value {
-          case .string(let s): values[entry.key] = s
-          case .flag(let b): values[entry.key] = b
-          default: break
-          }
+        let approved = draft
+        let saved = try await edit.flush(api, path: path)
+        guard conflict == nil && !dirty && item["canChange"].yes && saved.id == id
+          && item["revision"] == saved["revision"] && draft == approved else {
+          error = reachText("b.problem.conflict"); return
         }
-        if dirty {
-          let saved = try await api.get(path, "PATCH", ["expectedRevision": item["revision"].count,
-            "message": message, "editSession": session.uuidString, "idempotencyKey": UUID().uuidString])
-          item = saved; draft = saved["message"].reachObject
-        }
+        let message = ReachOutboxEdit.payload(draft)
         error = ""
         guard action != "save" else { return }
         var input: [String: Any] = ["expectedRevision": item["revision"].count]
@@ -246,13 +258,20 @@ struct ReachReader: View {
         if action == "schedule" { input["sendAt"] = ISO8601DateFormatter().string(from: date) }
         if action == "send-back" { input["note"] = note; input["everyWaiting"] = every && others > 0 }
         let result = try await api.get(path + "/" + action, "POST", input)
-        item = result; draft = result["message"].reachObject; panel = ""; note = ""
-        if ["send", "schedule", "skip", "send-back"].contains(action) {
+        edit.accept(result); panel = ""; note = ""
+        if action == "unschedule" {
           var criteria = reachCriteria(parameters)
-          if action == "send-back" && every { criteria["view"] = "with_agent" }
-          let next = try? await api.get(reachURL("/api/comms/outbox/items", criteria))
-          let nextID = next?["items"].items.first { $0.id != id }?.id
-          navigate(reachURL(reachBox + (nextID.map { "/" + $0 } ?? ""), criteria))
+          criteria["view"] = "to_review"; criteria.removeValue(forKey: "delivery")
+          navigate(reachURL(reachBox + "/" + id, criteria))
+        } else if ["send", "schedule", "skip", "send-back"].contains(action) {
+          var criteria = reachCriteria(parameters)
+          if action == "send-back" && (input["everyWaiting"] as? Bool == true) {
+            criteria["view"] = "with_agent"; criteria.removeValue(forKey: "delivery")
+            navigate(reachURL(reachBox, criteria))
+          } else {
+            let next = ReachOutboxSession.scoped(api).adjacent(id, criteria: criteria)
+            navigate(reachURL(reachBox + (next.map { "/" + $0 } ?? ""), criteria))
+          }
         }
       } catch {
         busy = false

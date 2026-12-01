@@ -1,5 +1,15 @@
 import SwiftUI
 
+private struct ReachDocumentNavigation: EnvironmentKey {
+  static let defaultValue: (String) -> Void = { _ in }
+}
+extension EnvironmentValues {
+  var reachDocumentNavigation: (String) -> Void {
+    get { self[ReachDocumentNavigation.self] }
+    set { self[ReachDocumentNavigation.self] = newValue }
+  }
+}
+
 func reachText(_ key: String, _ values: [String: String] = [:]) -> String {
   values.reduce(ClientsText(key, "ClientsOutreach")) { text, pair in
     text.replacingOccurrences(of: "{{" + pair.key + "}}", with: pair.value)
@@ -101,13 +111,13 @@ struct ClientsOutreachPage: View {
         ReachHome(api: api, parameters: query, navigate: navigate)
       } else if let id = segments.last, UUID(uuidString: id) != nil {
         switch Array(segments.dropLast()) {
-        case ["comms", "outbox"]: ReachReader(api: api, id: id, parameters: query, navigate: navigate)
+        case ["comms", "outbox"]: ReachReader(api: api, id: id, parameters: query, navigate: navigate, edit: ReachOutboxSession.scoped(api).edit(id))
         case ["comms", "outreach", "batches"]: ReachBatch(api: api, id: id, navigate: navigate)
         case ["comms", "outreach", "templates"]: ReachTemplate(api: api, id: id)
         default: Text(reachText("r.batch.notFound"))
         }
       } else { Text(reachText("r.batch.notFound")) }
-    }.id(route)
+    }.environment(\.reachDocumentNavigation, navigate).id(route).id(ObjectIdentifier(api.drafts))
   }
 }
 
