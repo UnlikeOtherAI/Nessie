@@ -111,7 +111,8 @@ final class NativeClientsTests: ClientsFixtureCase {
         if let expand {
             let group = named(expand, in: root)
             reveal(group, in: root)
-            if !named(row, in: root).exists { group.tap() }
+            let state = (group.value as? String ?? "").lowercased()
+            if state.contains("collapsed") || (!state.contains("expanded") && !named(row, in: root).exists) { group.tap() }
         }
         let item = named(row, in: root)
         reveal(item, in: root)
@@ -399,6 +400,101 @@ final class NativeClientsTests: ClientsFixtureCase {
     func testNewsletterSettings() {
         open("Settings")
         _ = content("Studio House", in: nativePage())
+    }
+
+    func testReadOnlyAccountActivityAndReply() {
+        open("Studio archive", expand: "Accounts")
+        let settings = nativePage().buttons["Channel settings"].firstMatch
+        reveal(settings, in: page)
+        settings.tap()
+        _ = content("archive@example.invalid", in: nativePage())
+        _ = content("Read only", in: page)
+        let activity = page.buttons["Open agent activity"].firstMatch
+        reveal(activity, in: page)
+        XCTAssertFalse(page.buttons["Activate sending"].exists)
+        XCTAssertFalse(page.buttons["Disconnect channel"].exists)
+        XCTAssertFalse(page.buttons["Sync now"].exists)
+        activity.tap()
+        content("November print review", in: nativePage()).tap()
+        _ = content("The proof was checked.", in: nativePage())
+        let replies = page.buttons["1 reply"].firstMatch
+        reveal(replies, in: page)
+        replies.tap()
+        _ = content("The printed colours matched.", in: nativePage())
+        XCTAssertFalse(page.textViews.firstMatch.exists)
+        XCTAssertFalse(page.textFields.firstMatch.exists)
+    }
+
+    func testCreateAndRescheduleRecordTask() {
+        open("Locations")
+        content("Inland studio", in: nativePage()).tap()
+        let sections = named("Record sections", in: nativePage())
+        reveal(sections, in: page)
+        sections.tap()
+        app.buttons["Next steps"].firstMatch.tap()
+        let add = page.buttons["Add next step"].firstMatch
+        reveal(add, in: page)
+        add.tap()
+        let title = nativePage().textFields["Next step"].firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: 10))
+        title.tap()
+        title.typeText("Approve the colours")
+        reveal(add, in: page)
+        add.tap()
+        _ = content("Approve the colours", in: nativePage())
+        let reschedule = page.buttons["Choose a new date"].firstMatch
+        reveal(reschedule, in: page)
+        reschedule.tap()
+        let reminder = page.switches["Set a reminder"].firstMatch
+        reveal(reminder, in: page)
+        XCTAssertEqual(reminder.value as? String, "1")
+        reminder.tap()
+        let reason = named("Reason (optional)", in: page)
+        reveal(reason, in: page)
+        reason.tap()
+        reason.typeText("Printed proof received")
+        let save = page.buttons["Save date"].firstMatch
+        reveal(save, in: page)
+        save.tap()
+        _ = content("Printed proof received", in: nativePage())
+        _ = content("Date changed", in: page)
+        let record = page.buttons["Inland studio"].firstMatch
+        for _ in 0..<8 {
+            if record.exists && record.isHittable { break }
+            page.swipeDown()
+        }
+        record.tap()
+        _ = content("Inland studio", in: nativePage())
+        named("Record sections", in: page).tap()
+        app.buttons["Next steps"].firstMatch.tap()
+        _ = content("Approve the colours", in: nativePage())
+    }
+
+    func testNewsletterDraftHeadingPersistsAndRenders() {
+        open("Campaigns", expand: "Newsletter")
+        content("Studio print notes", in: nativePage()).tap()
+        let edit = page.buttons["Edit the email"].firstMatch
+        reveal(edit, in: nativePage())
+        edit.tap()
+        let heading = page.buttons["Heading"].firstMatch
+        reveal(heading, in: nativePage())
+        heading.tap()
+        let field = page.descendants(matching: .any).matching(NSPredicate(format: "value == %@", "Studio proofs")).firstMatch
+        reveal(field, in: page)
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        field.typeText(" approved")
+        let done = page.buttons["Done"].firstMatch
+        reveal(done, in: page)
+        done.tap()
+        reveal(edit, in: nativePage())
+        edit.tap()
+        let preview = nativePage().buttons["Preview"].firstMatch
+        reveal(preview, in: page)
+        preview.tap()
+        XCTAssertTrue(app.navigationBars["Preview"].waitForExistence(timeout: 20), app.debugDescription)
+        let rendered = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Studio proofs approved")).firstMatch
+        XCTAssertTrue(rendered.waitForExistence(timeout: 15) && rendered.isHittable, app.debugDescription)
+        XCTAssertTrue(app.buttons["Phone"].firstMatch.exists && app.buttons["Desktop"].firstMatch.exists)
     }
 
     func testSalesLifecycleSettings() {

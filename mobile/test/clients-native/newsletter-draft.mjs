@@ -1,0 +1,36 @@
+import { isDeepStrictEqual } from 'node:util'
+
+export function createNewsletterDraft() {
+  const home = '/api/comms/newsletter/campaigns'
+  const id = 'c0000000-0000-4000-8000-000000000003'
+  const path = home + '/' + id
+  const at = '2026-11-04T10:30:00.000Z'
+  const summary = { id, name: 'Studio print notes', status: 'draft', hasContent: true, subject: 'Print notes',
+    previewText: '', fromName: 'Example Studio', agentId: null, sender: null, listId: null, counts: null,
+    createdAt: at, updatedAt: at, sentAt: null, scheduledFor: null, completedAt: null, paused: null, resend: null, contentRevision: 1 }
+  const content = { root: { props: { accentColor: '#4f46e5', backgroundColor: '#f3f4f6', fontFamily: 'Inter', textColor: '#1f2937' } },
+    content: [{ type: 'Heading', props: { id: 'Heading-studio', align: 'left', level: 'h1', text: 'Studio proofs' } }] }
+  return (route, request) => {
+    const { pathname } = new URL(request.url())
+    if (pathname !== home && !pathname.startsWith(home + '/')) return false
+    const json = data => route.fulfill({ json: { data } })
+    const error = (status, code) => route.fulfill({ status, json: { error: { code, message: code } } })
+    const row = () => ({ ...summary, content, sendContext: null })
+    const method = request.method()
+    if (method === 'GET' && pathname === home) return json({ campaigns: [summary] })
+    if (method === 'GET' && pathname === path) return json(row())
+    if (method === 'PUT' && pathname === path + '/content') {
+      const input = request.postDataJSON()
+      if (input?.baseRevision !== summary.contentRevision) return error(409, 'NEWSLETTER_CONTENT_CONFLICT')
+      // This journey changes one heading. Refuse an unrelated block or changed style.
+      const heading = input.content?.content?.[0]?.props?.text
+      const block = content.content[0]
+      if (typeof heading !== 'string' || !isDeepStrictEqual(input.content, { root: content.root,
+        content: [{ ...block, props: { ...block.props, text: heading } }] })) return error(400, 'INVALID_CONTENT')
+      block.props.text = heading
+      summary.updatedAt = new Date().toISOString()
+      return json({ contentRevision: ++summary.contentRevision })
+    }
+    return error(method === 'GET' ? 404 : 403, method === 'GET' ? 'NOT_FOUND' : 'FIXTURE_ACTION_DISABLED')
+  }
+}

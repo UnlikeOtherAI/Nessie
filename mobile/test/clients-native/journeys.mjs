@@ -1,4 +1,7 @@
 import { createProfileFixture } from '../../../admin/e2e/crm-records/profile-fixture.mjs'
+import { accountActivity } from './account-activity.mjs'
+import { createNewsletterDraft } from './newsletter-draft.mjs'
+import { createRecordTask } from './record-task.mjs'
 
 const dated = '2026-11-04T10:30:00.000Z'
 const folder = 'Studio reviews'
@@ -11,6 +14,8 @@ const draftID = 'a0000000-0000-4000-8000-000000000001'
 
 export function createClientJourneys() {
   const base = createProfileFixture('hubspot')
+  const recordTask = createRecordTask(base)
+  const newsletter = createNewsletterDraft()
   base.add('location', 'inland', { name: 'Inland studio' })
   for (let i = 1; i <= 26; i++) {
     base.add('location', 'quay-' + i, { name: 'Quay studio ' + String(i).padStart(2, '0') })
@@ -24,6 +29,8 @@ export function createClientJourneys() {
     message: { body: 'Check the proof.' }, agentMessage: null, rewritten: false, canSend: false, canChange: true }
   const advance = () => { item = { ...item, revision: item.revision + 1, message: { body: 'The artwork changed.' } } }
   async function handle(route, request, shared) {
+    if (await accountActivity(route, request, base, shared) !== false) return
+    if (recordTask(route, request) !== false || newsletter(route, request) !== false) return
     const { pathname, searchParams: params } = new URL(request.url())
     const method = request.method()
     const json = data => route.fulfill({ json: { data } })

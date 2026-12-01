@@ -39,7 +39,7 @@ export function createNativeClientsFixture() {
     const { ids } = base
     const json = data => route.fulfill({ json: { data } })
     const error = (status, code, message) => route.fulfill({ status, json: { error: { code, message } } })
-    const isProtected = pathname === '/api/auth/me' || /^\/api\/(accounts|comms|calendars?|mail)(\/|$)/.test(pathname)
+    const isProtected = pathname === '/api/auth/me' || /^\/api\/(accounts|comms|calendars?|mail|threads)(\/|$)/.test(pathname)
     if (isProtected && request.headers().authorization !== 'Bearer connected-mail-e2e-token') {
       return error(401, 'UNAUTHORIZED', 'Fixture sign-in required')
     }
