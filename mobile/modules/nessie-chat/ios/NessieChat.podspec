@@ -13,7 +13,7 @@ Pod::Spec.new do |s|
   s.swift_version = '5.9'
   s.static_framework = true
   s.source_files = '**/*.swift'
-  s.resource_bundles = { "NessieChatStrings" => ["NativeChat.xcstrings", "Emoji.json", "Emoji-LICENSE.txt"] }
+  s.resource_bundles = { "NessieChatStrings" => ["NativeChat.xcstrings", "ClientsNewsletter.xcstrings", "ClientsRenderer.generated.js", "Emoji.json", "Emoji-LICENSE.txt"] }
   # A2UI v0.12.0+swift, including its v1.0 Basic catalogue renderer.
   spm_dependency(s, url: a2ui.fetch('url'),
     requirement: { kind: 'revision', revision: a2ui.fetch('plugin').fetch('fingerprint') },

@@ -1,0 +1,253 @@
+import SwiftUI
+import Charts
+
+struct NewsletterHome: View {
+  @ObservedObject var store: NewsletterStore
+  @State private var create = false
+  @State private var created = false
+  @State private var readIntent = false
+  @State private var duplicate: ChatValue?
+  @State private var deletion: ChatValue?
+  @State private var query = ""
+  private var tab: String { store.location.query("tab", "campaigns") }
+  private var isForm: Bool { store.location.query("newForm") == "1" || (store.location.query("new") != "1" && tab == "forms") }
+  var body: some View {
+    List {
+      newsletterTabs(store, [("campaigns","home.title"), ("performance","home.titles.performance"),
+                             ("forms","home.titles.forms"), ("settings","home.titles.settings")], "campaigns")
+      switch tab {
+      case "settings": NewsletterSettings(store: store)
+      case "performance": NewsletterPerformance(store: store)
+      case "forms":
+        Button(newsletterText("forms.newForm")) { create = true }
+        if store.rows("forms").isEmpty { Text(newsletterText("forms.firstTime.body")) }
+        ForEach(store.rows("forms"), id: \.id) { row in
+          Button { store.openItem(row.id, form: true) } label: {
+            VStack(alignment: .leading) {
+              Text(row.label)
+              Text(newsletterText(row["blocked"] == .null ? "forms.status.open" : "forms.status.blocked")).font(.caption)
+            }
+          }.contextMenu { Button(newsletterText("actions.delete"), role: .destructive) { deletion = row } }
+        }
+      default:
+        Button(newsletterText("home.newCampaign")) { create = true }
+        if store.rows("campaigns").isEmpty { Text(newsletterText("home.firstTime.body")) }
+        else {
+          TextField(newsletterText("home.search"), text: $query)
+            .onSubmit { store.open(store.location.setting("q", query)) }
+          NewsletterChoices(title: "home.filterLabel", value: store.location.query("status", "all"),
+            options: ["all","draft","scheduled","sent"].map { ($0, newsletterText("home.filters." + $0)) }) {
+              store.open(store.location.setting("status", $0))
+            }
+          if campaigns.isEmpty { Text(newsletterText("home.noMatch")) }
+          ForEach(campaigns, id: \.id) { row in
+            Button { store.openItem(row.id) } label: {
+              VStack(alignment: .leading) {
+                Text(row.label)
+                Text(newsletterText("status." + row["status"].text)).font(.caption)
+                if !row["subject"].text.isEmpty { Text(row["subject"].text).foregroundStyle(.secondary) }
+              }
+            }.contextMenu {
+              Button(newsletterText("actions.duplicate")) { duplicate = row }
+              if row["status"].text == "draft" {
+                Button(newsletterText("actions.delete"), role: .destructive) { deletion = row }
+              }
+            }
+          }
+        }
+      }
+    }
+    .refreshable { await store.refresh() }
+    .onAppear {
+      query = store.location.query("q")
+      if !readIntent {
+        readIntent = true
+        create = store.location.query("new") == "1" || store.location.query("newForm") == "1"
+      }
+    }
+    .sheet(isPresented: $create, onDismiss: {
+      if !created && (store.location.query("new") == "1" || store.location.query("newForm") == "1") {
+        store.open(store.location.setting("list", ""))
+      }
+    }) { NewsletterCreate(store: store, form: isForm) { created = true } }
+    .sheet(isPresented: Binding(get: { duplicate != nil }, set: { if !$0 { duplicate = nil } })) {
+      if let duplicate { NewsletterCampaignAction(store: store, action: .duplicate, listName: "", source: duplicate) }
+    }
+    .confirmationDialog(newsletterText(tab == "forms" ? "forms.delete.title" : "delete.title",
+      ["name":deletion?.label ?? ""]), isPresented: Binding(get: { deletion != nil }, set: { if !$0 { deletion = nil } }),
+      titleVisibility: .visible, presenting: deletion) { row in
+      Button(newsletterText("actions.delete"), role: .destructive) {
+        store.perform {
+          try await store.api.get(newsletterAPI + (tab == "forms" ? "/forms/" : "/campaigns/") + row.id, "DELETE", ["delete":true])
+          await store.refresh()
+        }
+      }
+    } message: { _ in Text(newsletterText(tab == "forms" ? "forms.delete.body" : "delete.body")) }
+  }
+
+  private var campaigns: [ChatValue] {
+    let filter = store.location.query("status", "all")
+    let needle = query.trimmingCharacters(in: .whitespacesAndNewlines)
+    func moment(_ row: ChatValue) -> String {
+      ["sentAt","scheduledFor","updatedAt"].map { row[$0].text }.first { !$0.isEmpty } ?? ""
+    }
+    return store.rows("campaigns").filter { row in
+      let status = row["status"].text
+      return (filter == "all" || status == filter || (status == "sending" && filter == "sent"))
+        && (needle.isEmpty || [row.label, row["subject"].text].contains { $0.localizedCaseInsensitiveContains(needle) })
+    }.sorted { moment($0) == moment($1) ? $0.id < $1.id : moment($0) > moment($1) }
+  }
+}
+
+private struct NewsletterPerformance: View {
+  @ObservedObject var store: NewsletterStore
+  private var range: String { store.location.query("range", "12m") }
+  private var sent: [ChatValue] {
+    let days = range == "3m" ? 92 : 366
+    let from = ISO8601DateFormatter().string(from: Date().addingTimeInterval(-Double(days) * 86400))
+    return store.rows("campaigns").filter {
+      $0["status"].text == "sent" && (range == "all" || $0["sentAt"].text >= from)
+    }.sorted { $0["sentAt"].text < $1["sentAt"].text }
+  }
+  private func delivered(_ row: ChatValue) -> Int { max(0, row["counts"]["sent"].count - row["counts"]["bounced"].count) }
+  private func rate(_ row: ChatValue, _ field: String) -> Double {
+    Double(row["counts"][field].count) / Double(max(1, delivered(row)))
+  }
+  var body: some View {
+    NewsletterChoices(title: "performance.rangeLabel", value: range,
+      options: ["3m","12m","all"].map { ($0, newsletterText("performance.range." + $0)) }) {
+        store.open(store.location.setting("range", $0))
+      }
+    if sent.isEmpty { Text(newsletterText("performance.empty")) }
+    else {
+      let reached = sent.filter { delivered($0) > 0 }
+      ForEach(["opened","clicked"], id: \.self) { field in
+        let average = reached.reduce(0) { $0 + rate($1, field) } / Double(max(1, reached.count))
+        LabeledContent(newsletterText(field == "opened" ? "performance.avgOpened" : "performance.avgClicked"),
+                       value: average.formatted(.percent.precision(.fractionLength(1))))
+      }
+      LabeledContent(newsletterText("performance.unsubscribed"),
+        value: sent.reduce(0) { $0 + $1["counts"]["unsubscribedAll"].count + $1["counts"]["unsubscribedList"].count }.formatted())
+      Section(newsletterText("performance.trend")) {
+        Chart {
+          ForEach(sent, id: \.id) { campaign in
+            ForEach(["opened", "clicked"], id: \.self) { field in
+              LineMark(x: .value(newsletterText("table.campaign"), campaign["sentAt"].text.prefix(10).description),
+                       y: .value(newsletterText("performance.ofDelivered", ["count": delivered(campaign).formatted()]), rate(campaign, field)))
+                .foregroundStyle(by: .value(newsletterText("table.status"), newsletterText("performance." + field)))
+                .symbol(.circle)
+            }
+          }
+        }.chartYAxis {
+          AxisMarks { value in
+            AxisGridLine()
+            AxisValueLabel { if let rate = value.as(Double.self) { Text(rate, format: .percent) } }
+          }
+        }.frame(height: 190)
+      }
+      Section(newsletterText("performance.ranked")) {
+        ForEach(sent.sorted { rate($0,"opened") > rate($1,"opened") }, id: \.id) { row in
+          Button { store.openItem(row.id) } label: { LabeledContent(row.label, value: rate(row,"opened").formatted(.percent)) }
+        }
+      }
+    }
+  }
+}
+
+private struct NewsletterCreate: View {
+  @ObservedObject var store: NewsletterStore
+  let form: Bool
+  let didCreate: () -> Void
+  @Environment(\.dismiss) private var dismiss
+  @State private var name = ""
+  @State private var list = ""
+  @State private var start = NewsletterStartSelection()
+  @State private var brand: ChatValue = .null
+  @State private var deleting: ChatValue?
+  @State private var language = newsletterText("native.languageCode")
+  @State private var templates: [ChatValue] = []
+  @State private var pending = false
+  @State private var error = ""
+  var body: some View {
+    NavigationStack {
+      Form {
+        TextField(newsletterText("new.name"), text: $name)
+        NewsletterChoices(title: form ? "forms.new.list" : "new.list", value: list,
+          options: [("", newsletterText(form ? "forms.new.ownListUnnamed" : "new.listLater"))]
+            + store.rows("lists").map { ($0.id, $0.label) }) { list = $0 }
+        if form {
+          NewsletterLanguage(value: language) { language = $0 }
+        } else {
+          NewsletterStartPicker(store: store, selection: $start, templates: templates, campaigns: store.rows("campaigns"),
+                                brand: brand) { deleting = $0 }
+        }
+        if !error.isEmpty { Text(error).foregroundStyle(.red) }
+        Button(newsletterText(form ? "forms.new.create" : "new.create")) {
+          guard !pending else { return }
+          pending = true
+          Task {
+            defer { pending = false }
+            do {
+              var body: [String: Any] = ["name": name.trimmingCharacters(in: .whitespacesAndNewlines), "listId": newsletterNullable(list)]
+              var meta: [String:String] = [:]
+              if form { body["language"] = language }
+              else if let draft = try start.materialize(brand: brand) {
+                body["start"] = ["kind":"content", "content":draft.content.newsletterJSON]
+                meta = draft.meta
+              }
+              else if start.source.hasPrefix("t/") { body["start"] = ["kind":"template", "templateId":String(start.source.dropFirst(2))] }
+              else if start.source.hasPrefix("c/") { body["start"] = ["kind":"campaign", "campaignId":String(start.source.dropFirst(2))] }
+              else { body["start"] = ["kind":"blank"] }
+              let row = try await store.api.get(newsletterAPI + (form ? "/forms" : "/campaigns"), "POST", body)
+              if !meta.isEmpty {
+                do { try await store.api.get(newsletterAPI + "/campaigns/" + row.id, "PATCH", meta) }
+                catch { store.notice = error.localizedDescription }
+              }
+              didCreate()
+              dismiss()
+              store.openItem(row.id, form: form)
+            } catch { self.error = error.localizedDescription }
+          }
+        }.disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || name.count > 120)
+      }.disabled(pending).interactiveDismissDisabled(pending)
+      .navigationTitle(newsletterText(form ? "forms.new.title" : "new.title"))
+      .toolbar { Button(newsletterText("actions.cancel")) { dismiss() }.disabled(pending) }
+      .task {
+        let selected = store.location.query("list")
+        if store.rows("lists").contains(where: { $0.id == selected }) { list = selected }
+        if !form {
+          do {
+            templates = try await store.api.get(newsletterAPI + "/templates")["templates"].items
+            brand = try await store.api.get(newsletterAPI + "/settings")["brand"]
+          }
+          catch { self.error = error.localizedDescription }
+        }
+      }
+      .confirmationDialog(newsletterText("template.deleteTitle", ["name":deleting?.label ?? ""]),
+        isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+        titleVisibility: .visible, presenting: deleting) { target in
+          Button(newsletterText("actions.delete"), role: .destructive) {
+            pending = true
+            Task {
+              defer { pending = false }
+              do {
+                try await store.api.get(newsletterAPI + "/templates/" + target.id, "DELETE", ["delete":true])
+                templates.removeAll { $0.id == target.id }
+                start = NewsletterStartSelection()
+              } catch { self.error = error.localizedDescription }
+            }
+          }
+        } message: { _ in Text(newsletterText("template.deleteBody")) }
+    }
+  }
+}
+
+struct NewsletterLanguage: View {
+  let value: String
+  let select: (String) -> Void
+  var body: some View {
+    NewsletterChoices(title: "forms.new.language", value: value, options: newsletterLanguages.map {
+      ($0, Locale(identifier: $0).localizedString(forIdentifier: $0) ?? $0)
+    }, select: select)
+  }
+}
