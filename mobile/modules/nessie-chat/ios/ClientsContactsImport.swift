@@ -26,6 +26,8 @@ struct ContactsImport: View {
   @State private var session = ""
   @State private var authorized = false
   @State private var people: [ChatValue] = []
+  @State private var findPerson = ""
+  @State private var onlyProblems = false
   @State private var included: Set<Int> = []
   @State private var list = ""
   @State private var map: [Int:String] = [:]
@@ -270,12 +272,21 @@ struct ContactsImport: View {
     }.disabled(busy)
   }
   @ViewBuilder var review: some View {
-    Picker(contactsText("add.list.label"), selection:$list) {
-      Text(contactsText("add.list.none")).tag("")
-      ForEach(lists,id:\.id) { Text($0.label).tag($0.id) }
-    }
+    ContactsDestinationList(api:api, lists:lists, selected:$list,busy:$busy).disabled(busy)
     Button(contactsText("add.review.columnsChangeLabel")) { mapping = true }
-    ForEach(people,id:\.self) { row in
+    TextField(contactsText("add.review.search"),text:$findPerson)
+    if people.contains(where:{ $0["issue"] != .null }) {
+      Toggle(contactsText("add.review.problems").replacingOccurrences(of:"{{shown}}",with:String(people.filter { $0["issue"] != .null }.count)),isOn:$onlyProblems)
+    }
+    HStack {
+      Button(contactsText("add.review.tickAll")) { included = Set(people.filter { $0["issue"] == .null }.map { $0["ordinal"].count }) }
+      Spacer()
+      Button(contactsText("add.review.untickAll")) { included.removeAll() }
+    }.disabled(busy).buttonStyle(.borderless)
+    ForEach(people.filter { person in
+      (!onlyProblems || person["issue"] != .null) && (findPerson.isEmpty ||
+        ([person.label] + person["details"].items.map(\.text)).joined(separator:" ").localizedCaseInsensitiveContains(findPerson))
+    },id:\.self) { row in
       let ordinal = row["ordinal"].count
       Toggle(isOn:Binding(get:{ included.contains(ordinal) },set:{ yes in if yes { included.insert(ordinal) } else { included.remove(ordinal) } })) {
         VStack(alignment:.leading) {

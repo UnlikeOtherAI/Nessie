@@ -15,6 +15,7 @@ struct ContactsRecordEditor: View {
   @State private var error = ""
   @State private var created = ""
   @State private var busy = false
+  @State private var creatingList = false
   var scope: RecordsScope {
     RecordsScope(kind:"contacts", provider:authority["provider"].text, team:authority["teamId"].text, object:schema["objectId"].text)
   }
@@ -33,12 +34,11 @@ struct ContactsRecordEditor: View {
             created = id
             Task { await finish() }
           }
+          .disabled(creatingList)
           .safeAreaInset(edge:.bottom) {
-            if contact == .null && !lists.isEmpty {
-              Picker(contactsText("add.list.label"),selection:$selectedList) {
-                Text(contactsText("add.list.none")).tag("")
-                ForEach(lists,id:\.id) { Text($0.label).tag($0.id) }
-              }.padding(.horizontal).frame(maxWidth:.infinity).background(.bar)
+            if contact == .null {
+              ContactsDestinationList(api:api,lists:lists,selected:$selectedList,busy:$creatingList)
+                .padding(.horizontal).frame(maxWidth:.infinity).background(.bar)
             }
           }
       } else {
@@ -92,5 +92,42 @@ struct ContactsRecordEditor: View {
         "target":["kind":"person","provider":schema["provider"].text,"objectId":schema["objectId"].text,"recordId":id]])
     }
     throw ChatFailure(message: contactsText("assignment.changedElsewhere"))
+  }
+}
+
+struct ContactsDestinationList: View {
+  let api: ChatAPI
+  let lists: [ChatValue]
+  @Binding var selected: String
+  @Binding var busy: Bool
+  @State private var added: [ChatValue] = []
+  @State private var name = ""
+  @State private var asking = false
+  @State private var error = ""
+  var body: some View {
+    let rows = lists + added.filter { new in !lists.contains { $0.id == new.id } }
+    VStack(alignment:.leading) {
+      Menu {
+        Button(contactsText("add.list.none")) { selected = "" }
+        ForEach(rows,id:\.id) { row in Button(row.label) { selected = row.id } }
+        Button(contactsText("lists.new.title")) { name = ""; asking = true }
+      } label: {
+        LabeledContent(contactsText("add.list.label"),value:rows.first { $0.id == selected }?.label ?? contactsText("add.list.none"))
+      }.disabled(busy)
+      if !error.isEmpty { Text(error).foregroundStyle(.red) }
+    }.alert(contactsText("lists.new.title"),isPresented:$asking) {
+      TextField(contactsText("lists.new.name"),text:$name)
+      Button(contactsText("fields.cancel"),role:.cancel) {}
+      Button(contactsText("lists.new.submit")) {
+        busy = true; error = ""
+        Task {
+          defer { busy = false }
+          do {
+            let row = try await api.get("/api/comms/contact-lists","POST",["name":name.trimmingCharacters(in:.whitespacesAndNewlines)])
+            added.append(row); selected = row.id
+          } catch { self.error = error.localizedDescription }
+        }
+      }.disabled(name.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty || name.count > 120)
+    }
   }
 }
