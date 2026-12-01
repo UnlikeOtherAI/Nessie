@@ -82,6 +82,13 @@ import Observation
     guard let status = (error as? ChatFailure)?.status else { return false }
     return [401, 403, 404].contains(status)
   }
+  func reapply() {
+    guard let conflict, item["canChange"].yes, item["status"].text == "to_review" else { return }
+    draft = conflict
+    self.conflict = nil
+    retryMessage = nil
+    session = UUID()
+  }
   static func payload(_ draft: [String: ChatValue]) -> [String: Any] {
     draft.reduce(into: [:]) { values, entry in
       switch entry.value {
@@ -95,6 +102,7 @@ import Observation
     while let pending { _ = try await pending.value }
     guard dirty && conflict == nil && item["canChange"].yes && item["status"].text == "to_review" else { return item }
     let words = draft, revision = item["revision"].count, owner = generation
+    let write = ReachOutboxWrite(original: item, submitted: words)
     if retryMessage != words || retryRevision != revision {
       key = UUID(); retryMessage = words; retryRevision = revision
     }
@@ -105,11 +113,12 @@ import Observation
       do {
         let latest = try await api.get(path, "PATCH", input)
         guard generation == owner && api.isActive else { throw CancellationError() }
-        if latest["revision"].count >= item["revision"].count {
-          if draft == words { draft = latest["message"].reachObject }
-          item = latest
-        }
-        return latest
+        let result = try write.reconcile(latest, current: item, draft: draft, conflict: conflict)
+        if !result.item["canChange"].yes { clear() }
+        item = result.item
+        draft = result.draft
+        conflict = result.conflict
+        return result.item
       } catch {
         if generation == owner && Self.denied(error) { clear() }
         throw error
