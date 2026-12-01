@@ -19,7 +19,7 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 test('the bounded CRM surface exposes typed product actions without native forwarding or approval bypass', () => {
   const tools = clientsCrmTools()
-  assert.equal(tools.length, 22)
+  assert.equal(tools.length, 25)
   assert.ok(tools.every(tool => !/tool_call/u.test(tool.name)))
   const confirmation = tools.find(tool => tool.name === 'nessie_clients_crm_record_confirm')!
   assert.deepEqual(Object.keys(confirmation.inputSchema).sort(), ['confirmation', 'kind', 'objectId'])
@@ -130,7 +130,7 @@ dbTest('public MCP edits typed records with team, scope and version checks', asy
   const { call } = await connect(['clients_read', 'clients_write'])
   const recordTools = nessieMcpTools().filter(tool => tool.name.startsWith('nessie_clients_crm_'))
     .filter(tool => !tool.name.startsWith('nessie_clients_crm_suggestion_'))
-  assert.equal(recordTools.length, 33)
+  assert.equal(recordTools.length, 36)
   const selected = { kind: 'businesses', objectId: 'company-object' }
   const schema = (await call('schema_get', selected)).payload
   assert.notEqual(redactDetectedSecrets(schemaVersion), schemaVersion, 'raw fingerprints reproduce the live mask')

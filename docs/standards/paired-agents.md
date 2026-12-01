@@ -117,7 +117,8 @@ intrinsic expiry. See the transaction grant ABI in the coding-session guide.
 ## CRM records and fields
 
 The bounded `nessie_clients_crm_*` tools adapt the Clients CRM application
-services: catalogue and object schema; record search/read/create/update; field
+services: catalogue, object schema and its write revisions alone; record
+search/read/create/update and bulk upsert with its task read; field
 define/edit/archive; object definition; relationship list/write/pending; native
 timeline/context and note/interaction writes. Values follow each object's live
 schema, including structured opening hours and custom fields. DeepCRM remains
@@ -442,7 +443,13 @@ conversation note, claim and update routes and tools share
 - Clients channel tools read sync health and permissions with `clients_read`.
   People who can see a channel can also read its agent activity. `clients_write`
   covers email enrollment, sync, access changes, handover and disconnection
-  within the user's current channel authority. Provider
+  within the user's current channel authority. Each of these changes, and an
+  agent set or removed, first prepares the person's live UOA authority
+  (`withClientsPerson`), as the browser request does: the selected-team MCP
+  actor is rebuilt without it, and a change that saves its authorizer (the
+  channel monitor, an agent's grantor) otherwise read as not found. Agent
+  candidates count the person's own team agents only once UOA confirms their
+  membership (`uoaMembershipVerified`). Provider
   consent and mailbox passwords stay with the person.
   [Channel management](clients-mailbox-enrollment.md#mcp), [Meta and channel agents](clients-meta-channels.md#mcp), [mailbox sign-in](connected-mailboxes.md#mcp).
 - Paired agents manage [SMS numbers and prepaid credit](../plans/clients-sms-implementation.md#running-an-sms-number-over-mcp)

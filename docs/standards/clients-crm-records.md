@@ -676,12 +676,50 @@ controls or raw native reference identifiers.
 | `nessie_clients_crm_record_get` | `clients_read` | Read the record and its revisions. Set `includeDeleted: true` to read a deleted record or verify the outcome of a lifecycle change. |
 | `nessie_clients_crm_record_delete` | `clients_write` | Soft-delete an active record with `confirmed: true` and its current authority, schema and record versions. |
 | `nessie_clients_crm_record_restore` | `clients_write` | Restore a deleted record with `confirmed: true` and its current authority, schema and record versions. |
+| `nessie_clients_crm_revisions_get` | `clients_read` | Read only the authority and schema revisions a write needs. |
+| `nessie_clients_crm_records_bulk_upsert` | `clients_write` | Queue 1–10,000 rows matched on a unique field as one write. |
+| `nessie_clients_crm_records_bulk_status_get` | `clients_read` | Read a bulk upsert's task and, once completed, its per-row result. |
 
 A person can use `nessie_clients_crm_record_confirm` to answer a sealed native
 confirmation. Use `nessie_clients_crm_decision_answer` for a native decision
 returned by `nessie_clients_crm_decision_list`. If the provider only returns a
 blocked approval state, review it in the CRM. For a lost delete or restore
 response, read the record with `includeDeleted: true` to check its state.
+
+### Write revisions and bulk upsert
+
+Every record write moves the team's `authorityVersion` on, so a writer needs
+fresh revisions before each write. `nessie_clients_crm_revisions_get` (REST
+`GET …/revisions`) returns only `authorityVersion` and the object's
+`schemaVersion`, with its team, provider, object and authority ids; the object
+schema stays the read for fields and value rules.
+
+`nessie_clients_crm_records_bulk_upsert` (REST `POST …/records/bulk-upsert`)
+queues 1–10,000 rows of one object (at most 8 MiB of values) as DeepCRM's
+`crm_records_bulk_assert`, upserting on one `matchField`: a unique, writable,
+single-value field that every row carries. It is one write under one
+authority/schema revision: the same team visibility, authority lock, revision
+checks and `clients_write` scope as a record create, and it moves the revision
+on once. Only a person acting directly may run it; an agent actor and a HubSpot
+team are refused (`CRM_UNAUTHORIZED`, `CRM_BULK_UNSUPPORTED`). Every row is
+checked against the live schema and the profile rules before anything is sent;
+the first refused row names its `rowIndex` and nothing reaches the CRM.
+Linked-record (reference) fields are refused in bulk
+(`CRM_BULK_REFERENCE_UNSUPPORTED`), because each linked record needs its own
+visibility check; link them with `nessie_clients_crm_relation_write`. DeepCRM's
+native policy then decides each row. The UUID `idempotencyKey` replays the
+same task for an identical body; a changed body under that key is
+`CRM_BULK_ATTEMPT_CHANGED`. The audit entry
+(`comms.crm.records_bulk_upserted`) names the task, row count, match field and
+field keys, never values.
+
+`nessie_clients_crm_records_bulk_status_get` (REST
+`GET …/records/bulk-upsert/:taskId`) reads the task as the same person
+(`tasks/get`, then `tasks/result` once completed, signed as a human request with
+no tool binding): created and updated counts, `failedCount` and up to 500
+failed rows by index. DeepCRM answers a task outside the team as not found
+(`CRM_TASK_NOT_FOUND`). DeepCRM has no bulk update by native record id, so a
+bulk change to existing records matches them on a unique field.
 
 ### Human approval limit
 

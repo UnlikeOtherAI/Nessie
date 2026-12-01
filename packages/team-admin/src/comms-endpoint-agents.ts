@@ -344,7 +344,13 @@ export const listCommsEndpointAgents = async (
  */
 export const listCommsEndpointAgentCandidates = async (
   prisma: PrismaClient,
-  input: { organizationId: string; endpointId: string; teamId: string | null; viewerUserId: string },
+  input: { organizationId: string; endpointId: string; teamId: string | null; viewerUserId: string
+    /**
+     * UOA, not a local OrganizationMember row, proved the viewer active in this team. Without it a
+     * UOA person's own team agents pass only through a channel binding, so in an organisation made
+     * after the UOA membership cutover an unbound team agent was never offered.
+     */
+    uoaMembershipVerified: boolean },
 ): Promise<CommsEndpointAgentCandidates> => {
   const endpoint = await prisma.commsEndpoint.findFirst({
     where: { id: input.endpointId, organizationId: input.organizationId },
@@ -365,6 +371,7 @@ export const listCommsEndpointAgentCandidates = async (
           organizationId: input.organizationId,
           teamId: input.teamId,
           userId: input.viewerUserId,
+          uoaMembershipVerified: input.uoaMembershipVerified,
         }),
         {
           visibility: 'team',

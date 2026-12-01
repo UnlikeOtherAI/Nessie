@@ -1,6 +1,6 @@
 import { ClientProfileMappingSchema, type CrmRecordKind } from '@nessie/schemas'
 import type { SecretResolver } from '@nessie/mcp-manage'
-import { createDeepCrmHumanCall } from '@nessie/mcp-manage'
+import { createDeepCrmHumanCall, createDeepCrmHumanTaskCall } from '@nessie/mcp-manage'
 import type { CustomerViewer, DeepCrmConnection } from '../customer-provider-resolution.js'
 import { CustomerProviderError, type CustomerAuthority } from '@nessie/team-admin'
 import { createDeepCrmAuthorityProvider } from './deepcrm-authority.js'
@@ -38,4 +38,11 @@ export const resolveCrmRecordProvider = async (input: CrmProviderResolution & {
     throw new CrmRecordError(404, 'CRM_OBJECT_NOT_FOUND')
   }
   return provider.record(objectId)
+}
+
+/** The person's reads of a DeepCRM Task (a bulk upsert) under this team's authority. */
+export const resolveCrmTaskCall = (input: Pick<CrmProviderResolution, 'authority' | 'viewer' | 'deepCrm'>) => {
+  if (input.authority.provider !== 'deepcrm') throw new CrmRecordError(409, 'CRM_BULK_UNSUPPORTED')
+  return createDeepCrmHumanTaskCall({ viewer: input.viewer, connection: input.deepCrm,
+    team: { externalOrgId: input.authority.externalOrgId, externalTeamId: input.authority.externalTeamId } })
 }

@@ -108,6 +108,8 @@ export type ActingMember = {
   /** The run's team (`resolveRunTeamId`): every project and channel read stays inside it. */
   teamId: string
   userId: string
+  /** UOA, not a local membership row, proved this person active in the team just now. */
+  uoaMembershipVerified?: true
 }
 
 /**
@@ -200,7 +202,7 @@ export const resolveLiveActingMember = async (
   return {
     actorContext: derived.actorContext,
     isOrganizationAdmin: isAdminRole(live.organizationRole),
-    organizationId, role: live.organizationRole, teamId, userId,
+    organizationId, role: live.organizationRole, teamId, userId, uoaMembershipVerified: true,
   }
 }
 
