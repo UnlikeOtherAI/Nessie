@@ -88,3 +88,36 @@ dbTest('project folders listed for a live organisation manager are readable with
   }
   assert.equal(await prisma.projectMember.count({ where: { projectId: unjoined.id, userId: user.id } }), 0)
 })
+
+dbTest('a live member of a bound team reaches the project that mirrors it, with no local rows', async (t) => {
+  const prisma = new PrismaClient()
+  const suffix = randomUUID()
+  const organization = await prisma.organization.create({
+    data: { name: `mirrored-${suffix}`, externalOrgId: `org-${suffix}` },
+  })
+  const user = await prisma.user.create({ data: { email: `mirrored-${suffix}@test.local` } })
+  t.after(async () => {
+    await prisma.organization.delete({ where: { id: organization.id } })
+    await prisma.user.delete({ where: { id: user.id } })
+    await prisma.$disconnect()
+  })
+  const general = await prisma.project.create({ data: { organizationId: organization.id, name: 'General' } })
+  const team = await prisma.team.create({ data: {
+    externalOrgId: organization.externalOrgId, externalTeamId: `team-${suffix}`,
+    name: 'Mirrored team', projectId: general.id,
+  } })
+  const sibling = await prisma.project.create({ data: {
+    organizationId: organization.id, teamId: team.id, name: 'Sibling', visibility: 'protected',
+  } })
+  const viewerFor = (teamIds: string[]) => loadSpaceViewer(prisma, organization.id,
+    { actorType: 'user', actorId: user.id }, { teamId: team.id, liveEntitlements: {
+      kind: 'uoa', organizationId: organization.id, organizationRole: 'member', userId: user.id,
+      teamIds, teamRoles: Object.fromEntries(teamIds.map(id => [id, 'member'])),
+    } })
+
+  const member = await viewerFor([team.id])
+  assert.equal(member.projectIds.has(general.id), true, 'the team project is the team')
+  assert.equal(member.projectIds.has(sibling.id), false, 'other projects of the team still need joining')
+  const removed = await viewerFor([])
+  assert.equal(removed.projectIds.has(general.id), false, 'UnlikeOtherAI removing the person ends it at once')
+})

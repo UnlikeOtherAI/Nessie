@@ -9,6 +9,7 @@ import {
 } from '@nessie/team-admin'
 import { z } from 'zod'
 
+import { resolveRunLiveEntitlements } from '../run-live-authority.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { requireOrganizationAdminMember } from './access.js'
 import { resolveOperatorAwareMember } from './project-operator.js'
@@ -155,9 +156,18 @@ export const runProjectCreateTool = async (
   const { member } = await resolveOperatorAwareMember(context, 'project_create')
   const teamId = args.teamId ?? member.teamId
 
+  // A bound organisation keeps no local membership rows: UnlikeOtherAI's
+  // live answer is who may create here (`createProjectForUser`).
+  const liveEntitlements = () => resolveRunLiveEntitlements(context.prisma, {
+    organizationId: member.organizationId,
+    userId: member.userId,
+    actorContext: context.actorContext,
+    uoaIdentity: context.actorContext.actionContext.uoaIdentity,
+  })
   let project
   try {
     project = await createProjectForUser(context.prisma, {
+      resolveLiveEntitlements: liveEntitlements,
       name: args.name,
       organizationId: member.organizationId,
       selectedTeamId: member.teamId,

@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { projectContentReadLevel } from '@nessie/runtime'
+import { projectContentReadLevel, type LiveEntitlements } from '@nessie/runtime'
 import { projectInTeamWhere } from '@nessie/db'
 import {
   isAdminRole,
@@ -280,6 +280,13 @@ export const createProjectForUser = async (
     teamId: string
     userId: string
     visibility?: 'public' | 'protected'
+    /**
+     * The caller's live authority. Required in an organisation bound to
+     * UnlikeOtherAI, which owns its membership and keeps no local
+     * `OrganizationMember` or `TeamMember` row (team-principal.ts); without
+     * it a bound organisation refuses every creator. Asked only then.
+     */
+    resolveLiveEntitlements?: () => Promise<LiveEntitlements>
   },
 ): Promise<ProjectRecord> => {
   const name = requireName(input.name, 'Project')
@@ -297,6 +304,24 @@ export const createProjectForUser = async (
     select: { id: true },
   })
   if (!team) throw new ProjectValidationError('Team not found in this organization')
+  const organization = await prisma.organization.findUnique({
+    where: { id: input.organizationId }, select: { externalOrgId: true },
+  })
+  if (organization?.externalOrgId) {
+    // Any member of the organisation may create a project (resource-authority.ts
+    // rule 1), in a team they are in, or in any team as an owner or admin:
+    // the same rule as below, read from UnlikeOtherAI's live answer.
+    const live = await input.resolveLiveEntitlements?.()
+    const allowed = live?.kind === 'uoa'
+      && live.organizationId === input.organizationId
+      && live.userId === input.userId
+      && (live.teamIds.includes(team.id) || isAdminRole(live.organizationRole))
+    if (!allowed) throw new ProjectValidationError('You are not allowed to create a project in that team')
+    const project = await prisma.$transaction((tx) => createProjectInTransaction(tx, {
+      name, organizationId: input.organizationId, teamId: team.id, visibility, memberUserIds: [input.userId],
+    }))
+    return mapProjectRecord(project)
+  }
   const [teamMember, organizationMember] = await Promise.all([
     prisma.teamMember.findUnique({
       where: { teamId_userId: { teamId: team.id, userId: input.userId } },
