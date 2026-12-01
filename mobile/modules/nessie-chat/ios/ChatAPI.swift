@@ -201,10 +201,13 @@ final class ChatAPI: ObservableObject {
     }
     guard (200..<300).contains(response.statusCode) else {
       let body = try? JSONDecoder().decode(ChatValue.self, from: data)
-      let detail = body?["error"]["message"].text
+      let error = body?["error"]
+      let detail = error?["message"].text
+      let code = error?["code"].text
       throw ChatFailure(
         message: detail.flatMap { $0.isEmpty ? nil : $0 }
-          ?? HTTPURLResponse.localizedString(forStatusCode: response.statusCode))
+          ?? HTTPURLResponse.localizedString(forStatusCode: response.statusCode),
+        code: code.flatMap { $0.isEmpty ? nil : $0 }, details: error?["details"] ?? .null, status: response.statusCode)
     }
   }
   func page(_ path: String, _ method: String = "GET", _ body: [String: Any]? = nil) async throws
@@ -239,11 +242,33 @@ final class ChatAPI: ObservableObject {
     try check(response)
     return data
   }
-  func upload(_ bytes: Data, name: String, mime: String) async throws -> ChatValue {
+
+  func activitySocket() throws -> URLSessionWebSocketTask {
+    var request = try self.request("/api/activity", "GET")
+    guard let source = request.url,
+      var components = URLComponents(url: source, resolvingAgainstBaseURL: false)
+    else { throw URLError(.badURL) }
+    components.scheme = source.scheme == "https" ? "wss" : "ws"
+    guard let socketURL = components.url else { throw URLError(.badURL) }
+    request.url = socketURL
+    request.timeoutInterval = 10
+    return session.webSocketTask(with: request)
+  }
+
+  func postEventStream(_ path: String, _ body: [String: Any]) async throws -> URLSession.AsyncBytes {
+    var req = try request(path, "POST")
+    req.setValue("text/event-stream", forHTTPHeaderField: "Accept")
+    req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+    req.httpBody = try JSONSerialization.data(withJSONObject: body)
+    let (bytes, response) = try await session.bytes(for: req)
+    try check(response)
+    return bytes
+  }
+  func upload(_ bytes: Data, name: String, mime: String, path: String = "/api/uploads") async throws -> ChatValue {
     let boundary = UUID().uuidString
     let name = name.components(separatedBy: CharacterSet(charactersIn: "\"\\\r\n")).joined(
       separator: "_")
-    var req = try request("/api/uploads", "POST")
+    var req = try request(path, "POST")
     req.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
     var data = Data(
       "--\(boundary)\r\nContent-Disposition: form-data; name=\"file\"; filename=\"\(name)\"\r\nContent-Type: \(mime)\r\n\r\n"

@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 /// Card fields are extensible. Keep their wire representation until each native
 /// component decodes the fields it owns, including the presenter's action gate.
@@ -77,5 +80,8 @@ final class ChatRedirects: NSObject, URLSessionTaskDelegate, @unchecked Sendable
 
 struct ChatFailure: LocalizedError {
   let message: String
+  var code: String?
+  var details: ChatValue = .null
+  var status: Int?
   var errorDescription: String? { message }
 }

@@ -17,9 +17,10 @@ struct WorkSuggestions: View {
       if !review.isEmpty {
         Section(workText("merge.title")) {
           if let suggestion = rows.first(where: { $0.id == review }), suggestion["other"] != .null {
-            WorkMerge(api: api, suggestion: suggestion) {
+            WorkMerge(api: api, suggestion: suggestion) { pendingCRM in
               revision += 1
-              navigate(route.updating(["review":""]))
+              if let pendingCRM { navigate("/comms/customers/" + workSegment(pendingCRM)) }
+              else { navigate(route.updating(["review":""])) }
             }.id(review)
           } else { Text(workText("merge.gone")) }
           Button(workText("common.back")) { navigate(route.updating(["review":""])) }
@@ -77,7 +78,7 @@ private struct WorkEvidence: View {
 private struct WorkMerge: View {
   let api: ChatAPI
   let suggestion: ChatValue
-  let finished: () -> Void
+  let finished: (String?) -> Void
   @State private var chosen = ""
   @State private var record = "survivor"
   @State private var mergeRecords: Bool?
@@ -151,9 +152,18 @@ private struct WorkMerge: View {
     saving = Task { @MainActor in
       defer { saving = nil }
       do {
-        try await api.get("/api/comms/contacts/" + workSegment(id) + "/merge", "POST", body)
-        if api.isActive && !Task.isCancelled { finished() }
-      } catch { if !Task.isCancelled { failed = true } }
+        let result = try await api.get("/api/comms/contacts/" + workSegment(id) + "/merge", "POST", body)
+        guard api.isActive, !Task.isCancelled else { return }
+        let pending = ["approval_required", "failed", "denied"].contains(result["crm"]["state"].text)
+        finished(pending ? id : nil)
+      } catch {
+        guard api.isActive, !Task.isCancelled else { return }
+        if let failure = error as? ChatFailure, failure.details["survivorId"].text == id {
+          if failure.code == "CRM_APPROVAL_REQUIRED" { finished(id); return }
+          if failure.code == "CONTACT_MERGED" { finished(nil); return }
+        }
+        failed = true
+      }
     }
   }
 }

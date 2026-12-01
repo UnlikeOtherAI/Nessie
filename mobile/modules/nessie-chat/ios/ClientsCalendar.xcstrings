@@ -1,6 +1,184 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "The meeting is on your calendar and %lld guests were invited.": {
+      "localizations": {
+        "cs": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Schůzka je ve vašem kalendáři a pozvali jsme %lld hosta."
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Schůzka je ve vašem kalendáři a pozvali jsme %lld hosty."
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Schůzka je ve vašem kalendáři a pozvali jsme %lld hosta."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Schůzka je ve vašem kalendáři a pozvali jsme %lld hostů."
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Der Termin steht in Ihrem Kalender, und %lld Gast wurde eingeladen."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Der Termin steht in Ihrem Kalender, und %lld Gäste wurden eingeladen."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "The meeting is on your calendar and %lld guest was invited."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "The meeting is on your calendar and %lld guests were invited."
+                }
+              }
+            }
+          }
+        },
+        "en-GB": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "The meeting is on your calendar and %lld guest was invited."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "The meeting is on your calendar and %lld guests were invited."
+                }
+              }
+            }
+          }
+        },
+        "en-US": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "The meeting is on your calendar and %lld guest was invited."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "The meeting is on your calendar and %lld guests were invited."
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "La reunión está en tu calendario y se invitó a %lld invitado."
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "La reunión está en tu calendario y se invitó a %lld invitados."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "La reunión está en tu calendario y se invitó a %lld invitados."
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "La réunion est dans votre calendrier et %lld invité a été convié."
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "La réunion est dans votre calendrier et %lld invités ont été conviés."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "La réunion est dans votre calendrier et %lld invités ont été conviés."
+                }
+              }
+            }
+          }
+        },
+        "it": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "La riunione è nel tuo calendario ed è stato invitato %lld invitato."
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "La riunione è nel tuo calendario e sono stati invitati %lld invitati."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "La riunione è nel tuo calendario e sono stati invitati %lld invitati."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "allDay": {
       "localizations": {
         "cs": {
@@ -6185,6 +6363,214 @@
           "stringUnit": {
             "state": "translated",
             "value": "{{account}} non può essere letto in questo momento. Tornerà visibile appena possibile."
+          }
+        }
+      }
+    },
+    "schedule.refusal.not_connected": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abyste odsud mohli naplánovat schůzku, připojte kalendář."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbinden Sie einen Kalender, um von hier aus einen Termin zu planen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect a calendar to schedule a meeting from here."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect a calendar to schedule a meeting from here."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect a calendar to schedule a meeting from here."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conecta un calendario para programar una reunión desde aquí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connectez un calendrier pour planifier une réunion d’ici."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collega un calendario per pianificare una riunione da qui."
+          }
+        }
+      }
+    },
+    "schedule.refusal.needs_permission": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Váš kalendář je připojený jen pro čtení. Nejdřív v něm povolte změny."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihr Kalender ist nur zum Lesen verbunden. Erlauben Sie zuerst Änderungen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your calendar is connected for reading only. Allow changes to it first."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your calendar is connected for reading only. Allow changes to it first."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your calendar is connected for reading only. Allow changes to it first."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu calendario está conectado solo para lectura. Permite primero los cambios."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre calendrier est connecté en lecture seule. Autorisez d’abord les modifications."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo calendario è collegato in sola lettura. Consenti prima le modifiche."
+          }
+        }
+      }
+    },
+    "schedule.refusal.needs_reauthorization": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ke kalendáři se musíte znovu přihlásit."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bei Ihrem Kalender müssen Sie sich erneut anmelden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your calendar needs you to sign in again."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your calendar needs you to sign in again."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your calendar needs you to sign in again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tienes que volver a iniciar sesión en tu calendario."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous devez vous reconnecter à votre calendrier."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devi accedere di nuovo al tuo calendario."
+          }
+        }
+      }
+    },
+    "schedule.refusal.ambiguous": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máte připojených víc kalendářů. Odpojte ten, který nechcete, a zkuste to znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie haben mehr als einen Kalender verbunden. Trennen Sie den, den Sie nicht möchten, und versuchen Sie es erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You have more than one calendar connected. Disconnect the one you do not want, then try again."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You have more than one calendar connected. Disconnect the one you do not want, then try again."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You have more than one calendar connected. Disconnect the one you do not want, then try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tienes más de un calendario conectado. Desconecta el que no quieras y vuelve a intentarlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous avez plusieurs calendriers connectés. Déconnectez celui dont vous ne voulez pas, puis réessayez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hai più di un calendario collegato. Scollega quello che non vuoi, poi riprova."
           }
         }
       }

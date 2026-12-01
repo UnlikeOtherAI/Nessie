@@ -31,6 +31,7 @@ struct ClientsCalendarEventEditor: View {
   @State private var addresses: [String: String] = [:]
   @State private var guestText: String?
   @State private var problem: String?
+  @State private var refusal: String?
   @State private var busy = false
   @State private var loadingGuests: Bool
   @State private var confirming = false
@@ -120,7 +121,10 @@ struct ClientsCalendarEventEditor: View {
         }
         if let problem {
           Text(problem).foregroundStyle(.red)
-          if draft.meeting { Button(calendarText("schedule.openAccounts"), action: accounts) }
+        }
+        if let refusal {
+          Text(calendarText("schedule.refusal." + refusal)).foregroundStyle(.red)
+          Button(calendarText("schedule.openAccounts"), action: accounts)
         }
         Button(calendarText(draft.meeting ? "schedule.create" : "nessie.event.save")) { submit() }
           .disabled(loadingGuests || title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || until <= from)
@@ -174,6 +178,8 @@ struct ClientsCalendarEventEditor: View {
   private func submit(removing: Bool = false) {
     guard !busy else { return }
     busy = true
+    problem = nil
+    refusal = nil
     Task { @MainActor in
       defer { busy = false }
       do {
@@ -199,7 +205,13 @@ struct ClientsCalendarEventEditor: View {
         guard api.isActive else { return }
         saved(invited)
       } catch {
-        problem = draft.meeting ? error.localizedDescription + "\n" + calendarText("schedule.failed") : error.localizedDescription
+        guard api.isActive, !Task.isCancelled else { return }
+        if draft.meeting, let failure = error as? ChatFailure, failure.code == "CALENDAR_NOT_WRITABLE",
+          ["not_connected", "needs_permission", "needs_reauthorization", "ambiguous"].contains(failure.details["reason"].text) {
+          refusal = failure.details["reason"].text
+        } else {
+          problem = draft.meeting ? calendarText("schedule.failed") : error.localizedDescription
+        }
       }
     }
   }

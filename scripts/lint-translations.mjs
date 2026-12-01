@@ -369,8 +369,8 @@ export async function checkNativeCatalogs(catalogRoot, label, { advanced = false
   return errors;
 }
 
-/** Verify a Swift string catalogue whose keys are looked up with the local L helper. */
-export async function checkAppleStringCatalog(file, label, { advanced = false } = {}) {
+/** Verify the translations and format arguments in an Apple string catalogue. */
+export async function checkAppleStringCatalog(file, label, { advanced = false, checkChatKeys = true } = {}) {
   let catalogue;
   try {
     catalogue = JSON.parse(await readFile(file, 'utf8'));
@@ -388,6 +388,7 @@ export async function checkAppleStringCatalog(file, label, { advanced = false } 
     .sort();
 
   for (const [key, entry] of Object.entries(strings)) {
+    const source = checkChatKeys ? key : entry.localizations?.[sourceLanguage]?.stringUnit?.value ?? key;
     for (const locale of [sourceLanguage, ...LOCALES]) {
       const address = `${label}/${locale}: ${key}`;
       const localization = entry.localizations?.[locale];
@@ -399,15 +400,17 @@ export async function checkAppleStringCatalog(file, label, { advanced = false } 
       for (const unit of units) {
         if (unit?.state !== 'translated' || typeof unit.value !== 'string' || !unit.value.trim()) {
           errors.push(`${address} is missing a translation`);
-        } else if (JSON.stringify(placeholders(unit.value)) !== JSON.stringify(placeholders(key))) {
+        } else if (JSON.stringify(placeholders(unit.value)) !== JSON.stringify(placeholders(source))
+          || JSON.stringify(interpolationTokens(unit.value)) !== JSON.stringify(interpolationTokens(source))) {
           errors.push(`${address} format placeholders differ`);
-        } else if (advanced && !locale.startsWith('en') && untranslatedSentence(key, unit.value)) {
+        } else if (advanced && !locale.startsWith('en') && untranslatedSentence(source, unit.value)) {
           errors.push(`${address} is still the English sentence`);
         }
       }
     }
   }
 
+  if (!checkChatKeys) return errors;
   for (const name of await readdir(dirname(file))) {
     if (!name.endsWith('.swift')) continue;
     const swift = await readFile(join(dirname(file), name), 'utf8');
@@ -416,6 +419,20 @@ export async function checkAppleStringCatalog(file, label, { advanced = false } 
     }
   }
   return errors;
+}
+
+export async function checkClientsStringCatalogs(directory, options = {}) {
+  const files = await readdir(directory);
+  const catalogs = new Set(files.filter((file) => file.startsWith('Clients') && file.endsWith('.xcstrings')));
+  for (const file of files.filter((name) => name.endsWith('.swift'))) {
+    const source = await readFile(join(directory, file), 'utf8');
+    for (const [, table] of source.matchAll(/\bClientsText\([^,\n]+,\s*"(Clients\w+)"\s*\)/g)) {
+      catalogs.add(`${table}.xcstrings`);
+    }
+  }
+  const results = await Promise.all([...catalogs].map((file) =>
+    checkAppleStringCatalog(join(directory, file), `mobile/${file}`, { ...options, checkChatKeys: false })));
+  return results.flat();
 }
 
 /** Validate all supported Windows installer resources and Czech NSIS custom strings. */
@@ -619,12 +636,14 @@ export async function checkWebCatalogs(localesRoot, codes, { advanced = false, s
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const root = process.cwd();
   const advanced = process.argv.includes('--advanced');
+  const chatResources = join(root, 'mobile/modules/nessie-chat/ios');
   const errors = [
     ...await checkTranslations(join(root, 'admin/src/i18n'), join(root, 'admin/src'), { advanced }),
     ...await checkNativeCatalogs(join(root, 'mobile/src/i18n/locales'), 'mobile', { advanced }),
     ...await checkAppleStringCatalog(
-      join(root, 'mobile/modules/nessie-chat/ios/NativeChat.xcstrings'), 'mobile/NativeChat.xcstrings', { advanced },
+      join(chatResources, 'NativeChat.xcstrings'), 'mobile/NativeChat.xcstrings', { advanced },
     ),
+    ...await checkClientsStringCatalogs(chatResources, { advanced }),
     ...await checkNativeCatalogs(join(root, 'desktop/src-tauri/locales'), 'desktop', { advanced }),
     ...await checkDictationCatalogs(root, LOCALES, { untranslated: advanced ? untranslatedSentence : undefined }),
     ...await checkWindowsInstallerLocales(

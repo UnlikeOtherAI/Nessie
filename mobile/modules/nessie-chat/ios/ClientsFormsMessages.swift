@@ -24,7 +24,15 @@ struct ClientsFormsMessages: View {
     let value = query.first { $0.name == "show" }?.value ?? ""
     return filters.contains(value) ? value : "all"
   }
-  private var search: String { query.first { $0.name == "q" }?.value ?? "" }
+  private var search: String { boundedSearch(query.first { $0.name == "q" }?.value ?? "") }
+
+  private func boundedSearch(_ text: String) -> String {
+    var length = 0
+    return String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix { character in
+      length += String(character).utf16.count
+      return length <= 200
+    })
+  }
   private var path: String { formsAPI + "/" + form.id + "/submissions" }
 
   var body: some View {
@@ -79,7 +87,7 @@ struct ClientsFormsMessages: View {
   }
 
   private func setQuery(_ value: String, _ text: String) {
-    let text = String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(200))
+    let text = boundedSearch(text)
     guard value != filter || text != search else { return }
     var route = "/comms/contact-forms/" + form.id + "?tab=messages"
     if value != "all" { route += "&show=" + value }

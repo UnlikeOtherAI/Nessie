@@ -16,6 +16,14 @@ The iPhone uses a SwiftUI navigation stack. Android uses a Fragment stack for th
 
 Headings keep their translated catalogue labels for accessibility. Each renderer uppercases the visible group heading and preserves the casing of project, channel and person names. The native shell reads the navigation and work-surface palettes separately so a theme can put dark menus beside a light conversation. Folder and channel marks use the surrounding ink. Uploaded images and emoji keep their artwork.
 
+## Clients on iOS
+
+The installed iOS app advertises `clientsPagesVersion` independently of the chat preview. The existing Clients menu, tab bar, and iPad sidebar open registered pages in the hosted navigation ledger. On iPhone the SwiftUI page occupies the destination. On iPad it occupies the content column beside the sidebar. Connected mail and the team calendar use the same handoff. Finance keeps its own section.
+
+The hosted shell checks the selected team, feature access, billing and introduction state before offering a page. Swift confirms the current destination before taking over. Unsupported routes and failed admission use the hosted page. The installed app chooses the API origin, and leaving the admitted scope retires its credentials. Page actions go through the same navigation history as the web UI.
+
+The [simulator journey](../mobile/test/clients-native/NativeClientsTests.swift) exercises the Clients menu against synthetic team data, including a reply and a failed form read followed by Retry.
+
 ## A screen implementation
 
 [unread-message.json](screens/unread-message.json) binds title, preview, timestamp and unread badge to fields and declares an open-conversation action. Each client builds the model from the viewer's unread response. The preview for a deleted or restricted message comes from the relevant translated placeholder. The row renders a catalogue title, preview and the configured accessories. The caller binds the authorized message destination when building the row. The agent conversation list uses the same component catalogue for its title, latest preview and unread count. The conversation screen declares positions for tabs, transcript and composer. Text editing, selecting attachments, audio capture, streaming and cancellation still belong to the feature implementation.

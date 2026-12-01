@@ -17,8 +17,8 @@ struct ChatLocalization {
     locale.localizedString(forIdentifier: language) ?? language
   }
 
-  func text(_ key: String) -> String {
-    strings.localizedString(forKey: key, value: key, table: "NativeChat")
+  func text(_ key: String, table: String = "NativeChat") -> String {
+    strings.localizedString(forKey: key, value: key, table: table)
   }
 
   func replies(_ count: Int) -> String {

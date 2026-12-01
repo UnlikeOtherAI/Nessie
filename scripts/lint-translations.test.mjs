@@ -6,7 +6,7 @@ import test from 'node:test';
 
 import {
   checkAppleStringCatalog, checkNativeCatalogs, checkRustNativeKeys, checkTranslations, checkWebCatalogs, checkWindowsInstallerLocales, LOCALES,
-  webLocaleCodes,
+  checkClientsStringCatalogs, webLocaleCodes,
 } from './lint-translations.mjs';
 
 async function fixture(t, { catalogs = {}, source = "const { t } = useTranslation('accountMenu'); t('greeting', { name });" } = {}) {
@@ -211,6 +211,13 @@ test('checks Swift string catalogue coverage, placeholder types and literal sour
   assert.ok(errors.some((error) => error.includes('it: %lld replies is missing a translation')));
   assert.ok(errors.some((error) => error.includes('de: %lld replies format placeholders differ')));
   assert.ok(errors.some((error) => error.includes('Sample.swift uses missing key Missing button')));
+});
+
+test('a SwiftUI Clients page requires its referenced string table', async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), 'nessie-clients-i18n-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  await writeFile(join(directory, 'ClientsInbox.swift'), 'func inbox(_ key: String) -> String { ClientsText(key, "ClientsInbox") }');
+  assert.deepEqual(await checkClientsStringCatalogs(directory), ['mobile/ClientsInbox.xcstrings: missing catalog']);
 });
 
 test('checks Windows installer locale files and required Czech NSIS strings', async (t) => {

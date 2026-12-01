@@ -12,6 +12,7 @@ struct RecordsDetail: View {
   @State private var error = ""
   @State private var finance = false
   @State private var contacts: [ChatValue] = []
+  @State private var selectedContactID = ""
   @State private var contactError = ""
   @State private var fallback: ChatValue = .null
   @State private var editing = false
@@ -116,9 +117,20 @@ struct RecordsDetail: View {
           RecordsPerson(api: api, scope: bound, record: record, schema: schema, overview: selected == "overview",
             address: address, select: selectPanel,
             navigate: navigate).id(selected)
-        } else if ["conversations","history"].contains(selected), let contact = contacts.first {
+        } else if ["conversations","history"].contains(selected),
+          let contact = contacts.first(where: { $0.id == selectedContactID }) ?? contacts.first {
+          if contacts.count > 1 {
+            Picker(recordsText("profiles.roles.person"), selection: Binding(
+              get: { contact.id }, set: { selectedContactID = $0 }
+            )) {
+              ForEach(contacts, id: \.id) { row in
+                Text(row.label.isEmpty ? row["identities"].items.first?["senderKey"].text ?? row.id : row.label).tag(row.id)
+              }
+            }
+          }
           ContactsLinkedSection(api: api, contact: contact, authority: authority, section: selected,
             navigate: navigate, refresh: { Task { await loadContacts() } })
+            .id(contact.id + ":" + selected)
         } else if selected == "finance", finance {
           ClientsRecordFinance(api: api, provider: scope.provider, teamId: scope.team,
             authorityId: schema["authorityId"].text, role: role, objectId: object, recordId: record.id, navigate: navigate)

@@ -5,10 +5,12 @@ struct ClientsCalendarPage: View {
   let route: String
   let navigate: (String) -> Void
   @Environment(\.scenePhase) private var phase
+  @Environment(\.locale) private var locale
   @State private var week: ChatValue = .null
   @State private var accounts: [ChatValue] = []
   @State private var ownHours: ChatValue = .null
   @State private var loaded = ""
+  @State private var loadID = UUID()
   @State private var problem: String?
   @State private var revision = 0
   @State private var draft: ClientsCalendarDraft?
@@ -36,10 +38,8 @@ struct ClientsCalendarPage: View {
         ProgressView(calendarText("loading"))
       } else {
         if let invited {
-          HStack {
-            Text(calendarText("schedule.createdAlone"))
-            if invited > 0 { Label(String(invited), systemImage: "envelope") }
-          }
+          Text(invited == 0 ? calendarText("schedule.createdAlone") : String(
+            format: calendarText("The meeting is on your calendar and %lld guests were invited."), locale: locale, Int64(invited)))
         }
         let available = slots
         ForEach(address.days, id: \.self) { day in
@@ -176,6 +176,8 @@ struct ClientsCalendarPage: View {
     update(["schedule": nil, "guest": nil])
   }
   @MainActor private func load() async {
+    let id = UUID()
+    loadID = id
     let request = address.request
     problem = nil
     do {
@@ -185,7 +187,7 @@ struct ClientsCalendarPage: View {
       let (result, list) = try await (read, directory)
       let hours = try? await settings
       try Task.checkCancellation()
-      guard api.isActive else { return }
+      guard loadID == id, api.isActive else { return }
       week = result
       accounts = list["accounts"].items
       ownHours = hours?["settings"].items.first?["value"] ?? .null
@@ -196,7 +198,7 @@ struct ClientsCalendarPage: View {
         schedule(slots.first?.lowerBound, guests: address["guest"] ?? "")
       }
     } catch {
-      if !Task.isCancelled && api.isActive { problem = error.localizedDescription }
+      if loadID == id && !Task.isCancelled && api.isActive { problem = error.localizedDescription }
     }
   }
 }

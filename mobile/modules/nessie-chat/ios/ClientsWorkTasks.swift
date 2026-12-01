@@ -21,7 +21,9 @@ struct WorkTasks: View {
     return ["10","25","50","100"].contains(size) ? size : "25"
   }
   private var scope: String {
-    "\(api.userID):\(api.drafts.scope.organization):\(api.teamID):assignee=\(assignee)&state=\(state)"
+    let filters = [assignee, state, limit] + referenceFields.map { route.value($0) }
+    return ([api.userID, api.drafts.scope.organization, api.teamID] + filters)
+      .map(workSegment).joined(separator: ":")
   }
   private var cursor: String { route.value("scope") == scope ? route.value("cursor") : "" }
   private var page: Int { cursor.isEmpty ? 0 : min(1_000_000, max(1, Int(route.value("page")) ?? 1)) }

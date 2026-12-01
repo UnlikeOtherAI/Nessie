@@ -160,23 +160,33 @@ private struct SettingsSpaceReplies: View {
       } }
     }
   }
+  @State private var searchGeneration = UUID()
+
   private func search(more: Bool) async {
     let filter = query, generation = refresh
     var body: [String: Any] = ["spaceId": space.id, "labels": ["comms-saved-reply"], "mode": "keyword", "limit": 50]
     if more {
       guard !searching, !cursor.isEmpty else { return }
       body["cursor"] = cursor
-    } else { pages = []; cursor = "" }
+    } else {
+      searchGeneration = UUID()
+      pages = []
+      cursor = ""
+    }
+    let request = searchGeneration
+    let requestedCursor = cursor
     if !filter.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { body["query"] = filter.trimmingCharacters(in: .whitespacesAndNewlines) }
     searching = true
     searchError = ""
     do {
       let response = try await api.page("/api/knowledge-base/search", "POST", body)
-      guard !Task.isCancelled, query == filter, refresh == generation else { return }
+      guard api.isActive, !Task.isCancelled, query == filter, refresh == generation,
+        request == searchGeneration, requestedCursor == cursor else { return }
       pages += response["data"].items.map { $0["page"] }.filter { $0["kind"].text == "document" }
       cursor = response["meta"]["nextCursor"].text
     } catch {
-      guard !Task.isCancelled, query == filter, refresh == generation else { return }
+      guard api.isActive, !Task.isCancelled, query == filter, refresh == generation,
+        request == searchGeneration, requestedCursor == cursor else { return }
       searchError = error.localizedDescription
     }
     searching = false

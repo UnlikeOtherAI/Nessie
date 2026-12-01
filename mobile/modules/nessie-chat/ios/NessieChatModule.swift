@@ -595,6 +595,10 @@ func L(_ key: String) -> String {
   localizedChat.withLock { $0.text(key) }
 }
 
+func ClientsText(_ key: String, _ table: String) -> String {
+  localizedChat.withLock { $0.text(key, table: table) }
+}
+
 func repliesLabel(_ count: Int) -> String {
   localizedChat.withLock { $0.replies(count) }
 }
