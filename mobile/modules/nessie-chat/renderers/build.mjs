@@ -28,7 +28,8 @@ export async function buildClientsRenderer({ check = false } = {}) {
   } })
   try {
     const { output: chunks } = await build.generate(output)
-    const artifacts = [[bundle, chunks[0].code], [inputs, JSON.stringify(sources, null, 2) + '\n']]
+    // Rollup preserves newlines from the JavaScript entry, including CRLF from Windows checkouts.
+    const artifacts = [[bundle, chunks[0].code.replaceAll('\r\n', '\n')], [inputs, JSON.stringify(sources, null, 2) + '\n']]
     for (const [file, contents] of artifacts) {
       if (check) {
         if ((await readFile(file, 'utf8')).replaceAll('\r\n','\n') !== contents) {
