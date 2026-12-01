@@ -15,6 +15,14 @@ export function advertisingDeliveryDates(args: Fields, scheduleTimeZone: unknown
 }
 
 export const needsAdvertisingCreative = (name: string) => name === 'adgoes_deploy_paused_ad' || name === 'adgoes_ad_review'
+export function bindAdvertisingReservation(args: Fields, review: Fields | null | undefined, continuation: boolean) {
+  const amount = review?.advertisingReservation ?? review?.advertisingMaximum
+  const mustMatch = continuation || args.expectedReservationAmount !== undefined
+  if (typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0 ||
+      mustMatch && args.expectedReservationAmount !== amount) return null
+  return normalizeAdvertisingArguments({ ...args, expectedReservationAmount: amount }, 'adgoes_deploy_paused_ad')
+}
+
 export const needsAdvertisingReview = (name: string, args: Fields) => needsAdvertisingCreative(name) ||
   name === 'adgoes_team_alert_acknowledge' ||
   name === 'adgoes_asset_upload_begin' || name === 'adgoes_platform_account_connect' || name === 'adgoes_targeting_approve' ||
@@ -53,8 +61,9 @@ export function advertisingCreativeReview(name: string, args: Fields, ad: Fields
   }
   if (deploy) {
     const reservation = advertisingDeploymentReservation(args, scheduleTimeZone)
-    if (ad.status !== 'APPROVED' || args.platform !== ad.platform.toLowerCase() || !reservation ||
-        args.expectedReservationAmount !== undefined && args.expectedReservationAmount !== reservation.amount) return null
+    if (ad.status !== 'APPROVED' || args.platform !== ad.platform.toLowerCase() || !reservation) return null
+    const expected = args.expectedReservationAmount
+    if (expected !== undefined && expected !== reservation.amount) return null
     if (averageDailyPlatform(args.platform)) {
       review.advertisingReservation = reservation.amount
       review.advertisingDeliveryDates = reservation.range

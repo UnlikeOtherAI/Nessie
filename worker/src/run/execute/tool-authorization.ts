@@ -1,4 +1,4 @@
-import { needsAdvertisingReview } from '../advertising-review.js'
+import { bindAdvertisingReservation, needsAdvertisingReview } from '../advertising-review.js'
 import { requiresAdvertisingReceipt } from '../advertising-receipt.js'
 import { normalizeAdvertisingArguments } from '../advertising-arguments.js'
 import { auditDenial } from './tool-authorization-audit.js'
@@ -297,16 +297,14 @@ export const authorizeToolExecution = async (
   let deploymentReview: Record<string, unknown> | null | undefined
   if (fileTool?.advertisingApproverId && toolName === 'adgoes_deploy_paused_ad') {
     deploymentReview = await fileTool.readAdvertisingReview?.(args, toolCallId)
-    const amount = deploymentReview?.advertisingReservation ?? deploymentReview?.advertisingMaximum
-    const mustMatch = Boolean(toolActorContext.approval) || args.expectedReservationAmount !== undefined
-    if (typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0 ||
-        mustMatch && args.expectedReservationAmount !== amount) {
+    const bound = bindAdvertisingReservation(args, deploymentReview, Boolean(toolActorContext.approval))
+    if (!bound) {
       return { decision: 'deny', result: toolDeniedResult(toolName, args, {
         message: 'Confirm the reservation for the selected account, daily budget and delivery dates.',
         reason: 'tool_arguments_invalid',
       }) }
     }
-    args = normalizeAdvertisingArguments({ ...args, expectedReservationAmount: amount }, toolName)
+    args = bound
   }
   const resumedGmail = toolName === 'gmail_draft_send'
     ? await resolveFrozenGmailSendApproval(prisma, context, toolActorContext, args)
