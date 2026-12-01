@@ -91,7 +91,14 @@ struct AccountsChannel: View {
         }
         incoming
         if provider == "whatsapp" {
-          Button(accountsText("templates.channelLine.open")) { navigate("/comms/outreach?tab=templates") }
+          // Templates belong to the selected team. Match WhatsAppTemplatesLine's
+          // channel-filtered read and its Templates tab destination.
+          AccountsLoad(load: { (try? await api.get("/api/comms/outreach/templates?channel=whatsapp")) ?? .null }) { result in
+            if result != .null {
+              if result["templates"].items.isEmpty { Text(accountsText("templates.channelLine.none")) }
+              Button(accountsText("templates.channelLine.open")) { navigate("/comms/outreach?tab=templates") }
+            }
+          }
         }
         if meta && live && manage {
           Section(accountsText("accounts.replies.title")) {
