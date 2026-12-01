@@ -6,5 +6,6 @@
     "The top bar keeps one appearance for every screen, so its buttons no longer arrive pale and then darken.",
     "A conversation opens under its own name, with its star and menu already in the bar and the messages from the last visit in place, instead of a \"Messages\" title and a spinner.",
     "The selected tab stays readable over a conversation: the tab bar is tinted for the screen on top."
-  ]
+  ],
+  "pullRequest": 1942
 }
