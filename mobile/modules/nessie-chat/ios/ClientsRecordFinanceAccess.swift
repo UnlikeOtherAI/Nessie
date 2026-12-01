@@ -44,6 +44,11 @@ struct ClientsFinanceRead {
   }
 
   func read(_ path: String, _ body: [String: Any]? = nil) async throws -> ChatValue {
+    try await pilot()
+    return try await request(path, body)
+  }
+
+  private func request(_ path: String, _ body: [String: Any]? = nil) async throws -> ChatValue {
     try check()
     let result = try await api.get(path, body == nil ? "GET" : "POST", body)
     try check()
@@ -55,7 +60,7 @@ struct ClientsFinanceRead {
       [organization, record.teamId, record.authorityId].allSatisfy({ UUID(uuidString: $0) != nil }),
       [record.objectId, record.recordId].allSatisfy(Self.safeIdentifier)
     else { throw ClientsFinanceProblem.changed }
-    let me = try await read("/api/auth/me")
+    let me = try await request("/api/auth/me")
     guard !api.userID.isEmpty, me["user"].id == api.userID, me["user"]["superAdmin"].yes,
       selected(me["context"]) else { throw ClientsFinanceProblem.denied }
   }
@@ -86,7 +91,6 @@ struct ClientsFinanceRead {
   }
 
   func client(previousBinding: ChatValue?) async throws -> ClientsFinanceClient {
-    try await pilot()
     let capabilities = try await read("/api/finance/clients/capabilities")
     let binding = capabilities["binding"]
     let roles = capabilities["roles"].items.filter { $0["role"].text == record.role }
@@ -122,18 +126,62 @@ struct ClientsFinanceRead {
       let text = value.text.isEmpty ? value.items.map(\.text).filter { !$0.isEmpty }.joined(separator: ", ") : value.text
       return text.isEmpty ? nil : ClientsFinanceContact(label: field["label"].text, value: text)
     }
-    return ClientsFinanceClient(binding: binding, reference: reference, name: client["displayName"].text, contacts: contacts)
+    return ClientsFinanceClient(binding: binding, reference: reference, role: role,
+      authorityVersion: provenance["authorityVersion"].text, catalogVersion: provenance["catalogSchemaVersion"].text,
+      recordVersion: client["recordVersion"], name: client["displayName"].text, contacts: contacts)
+  }
+
+  func permissions() async throws -> ClientsFinancePermissions {
+    let draft: ChatValue?
+    do {
+      let value = try await read("/api/finance/drafts/capabilities")
+      guard selected(value), value["contractVersion"] == .number(1),
+        ["create", "edit", "revoke"].allSatisfy({ if case .flag = value["actions"][$0] { return true }; return false })
+      else { throw ClientsFinanceProblem.changed }
+      draft = value
+    } catch is ChatFailure {
+      // The native ledger and the draft list have independent entitlements.
+      draft = nil
+    }
+    let context = try await read("/api/finance/native/context")
+    guard selected(context), context["contractVersion"] == .number(1),
+      context["effects"].text == "unavailable", context["customerAvailability"].text == "not_asserted",
+      case .array(let actions) = context["admittedActions"], case .object(let fields) = context,
+      fields["ledger"] == ChatValue.null || UUID(uuidString: context["ledger"].id) != nil
+    else { throw ClientsFinanceProblem.changed }
+    return .init(drafts: draft, ledger: context["ledger"], actions: Set(actions))
+  }
+
+  /// Re-read the entitlements and resolve the original record again at the moment the result or
+  /// destination will be used. Observation timestamps vary even when the source versions match.
+  func revalidate(_ original: ClientsFinanceClient, permissions expected: ClientsFinancePermissions) async throws {
+    guard try await permissions() == expected,
+      try await client(previousBinding: original.binding) == original else { throw ClientsFinanceProblem.changed }
+    try await pilot()
   }
 }
 
-struct ClientsFinanceContact {
+struct ClientsFinancePermissions: Equatable {
+  let drafts: ChatValue?
+  let ledger: ChatValue
+  let actions: Set<ChatValue>
+  var canView: Set<String> {
+    Set(actions.filter { $0["action"].text == "view" }.map { $0["resourceType"].text })
+  }
+}
+
+struct ClientsFinanceContact: Equatable {
   let label: String
   let value: String
 }
 
-struct ClientsFinanceClient {
+struct ClientsFinanceClient: Equatable {
   let binding: ChatValue
   let reference: [String: String]
+  let role: ChatValue
+  let authorityVersion: String
+  let catalogVersion: String
+  let recordVersion: ChatValue
   let name: String
   let contacts: [ClientsFinanceContact]
 
@@ -149,7 +197,9 @@ struct ClientsFinanceClient {
   }
 
   func inventoryPath(_ destination: String) throws -> String {
-    let json = try JSONEncoder().encode(reference)
+    let encoder = JSONEncoder()
+    encoder.outputFormatting = [.sortedKeys]
+    let json = try encoder.encode(reference)
     return ClientsFinanceRead.query("/finance/live/" + destination, ["client": String(decoding: json, as: UTF8.self)])
   }
 }

@@ -43,6 +43,13 @@ private struct FinanceDestination: Identifiable {
   var id: String { key }
 }
 
+private struct FinanceHandoff {
+  let path: String
+  let lease: ClientsFinanceRead
+  let client: ClientsFinanceClient
+  let permissions: ClientsFinancePermissions
+}
+
 private struct ClientsRecordFinancePage: View {
   let api: ChatAPI
   let record: ClientsFinanceRecord
@@ -54,10 +61,13 @@ private struct ClientsRecordFinancePage: View {
   @State private var notice: String?
   @State private var retry = 0
   @State private var lease: ClientsFinanceRead?
+  @State private var permissions: ClientsFinancePermissions?
+  @State private var handoff: FinanceHandoff?
   @State private var visible = false
   @Environment(\.locale) private var locale
 
   private func reset() {
+    permissions = nil
     lease = nil
     client = nil
     destinations = []
@@ -66,49 +76,63 @@ private struct ClientsRecordFinancePage: View {
   }
 
   @MainActor private func refresh() async {
+    if let handoff {
+      self.handoff = nil
+      do {
+        try await handoff.lease.revalidate(handoff.client, permissions: handoff.permissions)
+        try handoff.lease.check()
+        guard visible else { return }
+        navigate(handoff.path)
+      } catch {
+        guard visible, !Task.isCancelled else { return }
+        reset()
+        notice = (error as? ClientsFinanceProblem)?.key ?? "state.unavailable"
+      }
+      return
+    }
+
     while !Task.isCancelled {
       reset()
       let read = ClientsFinanceRead(api, record)
       do {
         let resolved = try await read.client(previousBinding: binding)
-        try read.check()
         binding = resolved.binding
-        lease = read
-        client = resolved
-        destinations = [.init(key: "live.openFinance", path: resolved.financePath)]
-        if let drafts = try? await read.read("/api/finance/drafts/capabilities"),
-          read.selected(drafts), drafts["contractVersion"] == .number(1),
-          ["create", "edit", "revoke"].allSatisfy({ if case .flag = drafts["actions"][$0] { return true }; return false }) {
-          try read.check()
-          destinations.append(.init(key: "drafts.clientDrafts", path: resolved.draftsPath))
+        let rights = try await read.permissions()
+        var links = [FinanceDestination(key: "live.openFinance", path: resolved.financePath)]
+        if rights.drafts != nil { links.append(.init(key: "drafts.clientDrafts", path: resolved.draftsPath)) }
+        for (kind, path) in [("finance_invoice", "invoices"), ("finance_credit", "credits"), ("finance_settlement", "settlements")]
+          where rights.canView.contains(kind) {
+          links.append(.init(key: path, path: try resolved.inventoryPath(path)))
         }
 
-        let context = try await read.read("/api/finance/native/context")
-        guard read.selected(context), context["contractVersion"] == .number(1),
-          context["effects"].text == "unavailable", context["customerAvailability"].text == "not_asserted",
-          case .array(let actions) = context["admittedActions"] else { throw ClientsFinanceProblem.changed }
-        let canView = Set(actions.filter { $0["action"].text == "view" }.map { $0["resourceType"].text })
-        for (kind, path) in [("finance_invoice", "invoices"), ("finance_credit", "credits"), ("finance_settlement", "settlements")]
-          where canView.contains(kind) {
-          destinations.append(.init(key: path, path: try resolved.inventoryPath(path)))
+        var message: String?
+        var result: ClientsFinanceSummary?
+        if rights.actions.isEmpty { message = "state.denied" }
+        else if rights.ledger == .null { message = "state.noLedger" }
+        else if !rights.canView.isSuperset(of: ["finance_invoice", "finance_credit", "finance_settlement"]) {
+          message = "state.denied"
+        } else {
+          do {
+            result = try await read.summary(resolved, ledgerId: rights.ledger.id,
+              canSchedule: rights.canView.isSuperset(of: ["finance_forecast", "finance_issuer"]))
+          } catch ClientsFinanceProblem.tooMany { message = "state.tooMany" }
+          catch ClientsFinanceProblem.unavailable { message = "state.unavailable" }
+          catch is ChatFailure { message = "state.unavailable" }
         }
-        if actions.isEmpty { notice = "state.denied" }
-        else if case .object(let envelope) = context, envelope["ledger"] == ChatValue.null { notice = "state.noLedger" }
-        else if !canView.isSuperset(of: ["finance_invoice", "finance_credit", "finance_settlement"]) { notice = "state.denied" }
-        else {
-          guard UUID(uuidString: context["ledger"].id) != nil else { throw ClientsFinanceProblem.changed }
-          let result = try await read.summary(resolved, context: context,
-            canSchedule: canView.isSuperset(of: ["finance_forecast", "finance_issuer"]))
-          try read.check()
-          summary = result
-        }
+        try await read.revalidate(resolved, permissions: rights)
+        try read.check()
+        guard visible else { return }
+        permissions = rights
+        lease = read
+        client = resolved
+        destinations = links
+        notice = message
+        summary = result
       } catch {
-        guard !Task.isCancelled else { return }
-        let problem = error as? ClientsFinanceProblem
-        if problem == .changed || !api.isActive || ProcessInfo.processInfo.systemUptime >= read.expires {
-          reset()
-        }
-        notice = problem?.key ?? "state.unavailable"
+        guard visible, !Task.isCancelled else { return }
+        reset()
+        notice = (error as? ClientsFinanceProblem)?.key ?? "state.unavailable"
+        return
       }
       let delay = max(0, read.expires - 5 - ProcessInfo.processInfo.systemUptime)
       do { try await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000)) } catch { return }
@@ -128,8 +152,11 @@ private struct ClientsRecordFinancePage: View {
         }
         ForEach(destinations) { link in
           Button {
-            guard visible, (try? lease.check()) != nil else { return }
-            navigate(link.path)
+            guard visible, let permissions, self.lease?.expires == lease.expires,
+              (try? lease.check()) != nil else { return }
+            handoff = FinanceHandoff(path: link.path, lease: lease, client: client, permissions: permissions)
+            reset()
+            retry += 1
           } label: {
             HStack {
               Text(verbatim: financeText(link.key))
@@ -142,20 +169,13 @@ private struct ClientsRecordFinancePage: View {
       }
       if let notice {
         Text(verbatim: financeText(notice))
-        if notice == "live.states.source_changed" {
-          Button(financeText("live.openClient")) {
-            guard visible, api.isActive, api.teamID == record.teamId else { return }
-            navigate("/comms/records/" + [record.provider, record.teamId, record.objectId, record.recordId]
-              .map(ClientsFinanceRead.escaped).joined(separator: "/"))
-          }
-        }
         Button(financeText("retry")) { reset(); retry += 1 }
       } else if summary == nil {
         ProgressView(financeText("state.loading"))
       }
     }
     .onAppear { visible = true }
-    .onDisappear { visible = false; reset() }
+    .onDisappear { visible = false; handoff = nil; reset() }
     .task(id: retry) { await refresh() }
     // A slow optional ledger read must never extend the life of an already visible name or link.
     .task(id: lease?.expires) {
