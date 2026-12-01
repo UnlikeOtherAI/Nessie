@@ -522,3 +522,24 @@ test('a primary-redacted native record uses only its permitted ID as the derived
   assert.equal(selected.displayName, raw.id)
   assert.equal(JSON.stringify([listed, selected]).includes('Hidden primary name'), false)
 })
+
+test('DeepCRM bulk upsert sends rows as one native bulk assert and reads its task back', async () => {
+  const calls: Array<{ tool: string; args: Record<string, unknown> }> = []
+  let answer: McpToolResult = ok({ task: { taskId: 'task-1', status: 'working', ttl: null,
+    createdAt: '2026-12-01T10:00:00.000Z', lastUpdatedAt: '2026-12-01T10:00:00.000Z', pollInterval: 1500 } })
+  const provider = createDeepCrmRecordProvider({ objectType: 'person', protectedFields: [],
+    call: async (tool, args) => { calls.push({ tool, args }); return answer } })
+  const input = { matchField: 'email', rows: [{ name: 'Ada', email: 'ada@example.test' }],
+    idempotencyKey: 'bulk-attempt-key', reason: 'Import from the old CRM' }
+  assert.deepEqual(await provider.bulkUpsert!(input), { taskId: 'task-1', status: 'working',
+    createdAt: '2026-12-01T10:00:00.000Z', lastUpdatedAt: '2026-12-01T10:00:00.000Z', pollIntervalMs: 1500 })
+  assert.deepEqual(calls, [{ tool: 'crm_records_bulk_assert', args: { object_type: 'person', match_attribute: 'email',
+    rows: [{ data: { name: 'Ada', email: 'ada@example.test' } }], idempotency_key: 'bulk-attempt-key',
+    reason: 'Import from the old CRM' } }])
+  for (const [code, expected] of [['IDEMPOTENCY_MISMATCH', 'CRM_BULK_ATTEMPT_CHANGED'],
+    ['LIMIT_EXCEEDED', 'CRM_BULK_TOO_LARGE'], ['VALIDATION_FAILED', 'CRM_FIELD_VALUE_INVALID'],
+    ['POLICY_DENIED', 'CRM_UNAUTHORIZED']]) {
+    answer = { isError: true, content: [], structuredContent: { code } } as McpToolResult
+    await assert.rejects(provider.bulkUpsert!(input), (error: unknown) => (error as { code?: string }).code === expected)
+  }
+})

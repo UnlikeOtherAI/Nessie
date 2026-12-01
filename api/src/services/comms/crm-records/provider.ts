@@ -3,6 +3,7 @@ import type { McpToolCallContinuation } from '@nessie/mcp-client'
 import {
   clientFieldValueEditable,
   clientFieldValueValid,
+  type CrmBulkTask,
   type CrmField,
   type CrmFieldDefinition,
   type CrmRecord,
@@ -13,6 +14,8 @@ export class CrmRecordError extends Error {
     public readonly status: number,
     public readonly code: string,
     public readonly createAttemptState?: 'not_applied',
+    /** The bulk row that was refused before anything was sent. */
+    public readonly rowIndex?: number,
   ) {
     super(code)
   }
@@ -56,6 +59,9 @@ export type CrmRecordProvider = {
   defineField(field: CrmFieldDefinition): Promise<CrmProviderMutation>
   updateField(field: CrmFieldDefinition, optionsChanged?: boolean): Promise<CrmProviderMutation>
   archiveField(key: string): Promise<CrmProviderMutation>
+  /** Queue an upsert of many rows matched by one unique field; absent where the CRM has no bulk write. */
+  bulkUpsert?(input: { matchField: string; rows: Record<string, unknown>[]; idempotencyKey: string;
+    reason?: string }): Promise<CrmBulkTask>
   continue?(
     tool: string,
     args: Record<string, unknown>,

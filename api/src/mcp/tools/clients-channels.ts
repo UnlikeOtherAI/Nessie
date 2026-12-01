@@ -1,5 +1,6 @@
 import {
   CommsEndpointDisconnectInputSchema, CommsEndpointEnrollInputSchema, CommsEndpointRepliesInputSchema,
+  type AuthorizedActionContext,
 } from '@nessie/schemas'
 import { z } from 'zod'
 import { PublicOriginConfigError } from '../../lib/public-origin.js'
@@ -9,6 +10,7 @@ import { disconnectChannel, setChannelReplies } from '../../services/comms/chann
 import { CLIENTS_UNAVAILABLE, clientsCall, type McpChannelManagement } from '../clients-runtime.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
+import { withClientsPerson } from './clients-person.js'
 
 export const endpointId = z.string().uuid().describe('A channel id from nessie_clients_channel_list.')
 
@@ -17,14 +19,18 @@ export const requireChannelPublicOrigin = (context: McpToolContext): string => {
   return context.publicOrigin
 }
 
+/** A change runs as the person with their authority prepared (`withClientsPerson`); a read as the connection's actor. */
 export const withChannelManagement = async <T>(
   context: McpToolContext,
   scope: 'clients_read' | 'clients_write',
-  work: (runtime: McpChannelManagement) => Promise<T>,
+  work: (runtime: McpChannelManagement, actor: AuthorizedActionContext) => Promise<T>,
 ) => {
   requireScope(context.scopes, scope)
   const runtime = context.clients?.channelManagement
-  return runtime ? clientsCall(() => work(runtime)) : CLIENTS_UNAVAILABLE
+  if (!runtime) return CLIENTS_UNAVAILABLE
+  return clientsCall(async () => scope === 'clients_write'
+    ? await withClientsPerson(context, actor => work(runtime, actor))
+    : await work(runtime, context.actorContext))
 }
 
 export const clientsChannelTools = (): McpToolDefinition[] => [
@@ -54,16 +60,16 @@ export const clientsChannelTools = (): McpToolDefinition[] => [
     inputSchema: CommsEndpointEnrollInputSchema.shape,
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_write')
-      return clientsCall(() => enrollClientsChannel(context.prisma, context.actorContext,
-        CommsEndpointEnrollInputSchema.parse(input)))
+      return clientsCall(() => withClientsPerson(context, actor => enrollClientsChannel(context.prisma, actor,
+        CommsEndpointEnrollInputSchema.parse(input))))
     },
   },
   {
     name: 'nessie_clients_channel_sync', title: 'Sync a Clients channel', effect: 'write', openWorld: true,
     description: 'Sync incoming messages on a channel you manage. Set history to true for mailbox history. Meta sync queues recent conversations.',
     inputSchema: { endpointId, ...SyncInputSchema.shape },
-    run: (context, input) => withChannelManagement(context, 'clients_write', ({ sync }) =>
-      sync(context.actorContext, endpointId.parse(input.endpointId),
+    run: (context, input) => withChannelManagement(context, 'clients_write', ({ sync }, actor) =>
+      sync(actor, endpointId.parse(input.endpointId),
         SyncInputSchema.parse({ history: input.history }))),
   },
   {
@@ -72,19 +78,19 @@ export const clientsChannelTools = (): McpToolDefinition[] => [
     inputSchema: { endpointId, ...CommsEndpointRepliesInputSchema.shape },
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_write')
-      return clientsCall(() => setChannelReplies(
-        context.prisma, context.actorContext, endpointId.parse(input.endpointId),
+      return clientsCall(() => withClientsPerson(context, actor => setChannelReplies(
+        context.prisma, actor, endpointId.parse(input.endpointId),
         CommsEndpointRepliesInputSchema.shape.enabled.parse(input.enabled),
-      ))
+      )))
     },
   },
   {
     name: 'nessie_clients_channel_disconnect', title: 'Disconnect a Clients channel', effect: 'delete', openWorld: true,
     description: 'Disconnect a Clients-only email, Facebook or Instagram channel you manage. Set confirm to true to disconnect it.',
     inputSchema: { endpointId, ...CommsEndpointDisconnectInputSchema.shape },
-    run: (context, input) => withChannelManagement(context, 'clients_write', ({ deps, meta }) => {
+    run: (context, input) => withChannelManagement(context, 'clients_write', ({ deps, meta }, actor) => {
       CommsEndpointDisconnectInputSchema.parse({ confirm: input.confirm })
-      return disconnectChannel(context.prisma, context.actorContext, endpointId.parse(input.endpointId), {
+      return disconnectChannel(context.prisma, actor, endpointId.parse(input.endpointId), {
         encryptionSecret: deps.encryptionKeyRing, client: meta?.client ?? null,
       })
     }),

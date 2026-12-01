@@ -17,7 +17,7 @@ export const clientsMailboxConnectTools = (): McpToolDefinition[] => [
     effect: 'write', openWorld: true,
     description: 'For a personal Google or Microsoft mailbox, give the person the provider consent address and then call nessie_clients_mailbox_connect_result_get. For a Clients-only or IMAP/SMTP mailbox, send the person to the secure form.',
     inputSchema: { provider, loginHint: CommsConnectionStartRequestSchema.shape.loginHint },
-    run: (context, input) => withChannelManagement(context, 'clients_write', async ({ deps }) => {
+    run: (context, input) => withChannelManagement(context, 'clients_write', async ({ deps }, actor) => {
       const selectedProvider = provider.parse(input.provider)
       if (selectedProvider === 'imap_smtp') {
         const origin = commsAdminBaseUrl(deps.config)
@@ -30,7 +30,7 @@ export const clientsMailboxConnectTools = (): McpToolDefinition[] => [
         loginHint: input.loginHint,
         ...(selectedProvider === 'google' ? { capabilities: ['gmail.read', 'gmail.compose', 'gmail.send', 'gmail.modify'] } : {}),
       })
-      return startCommsOAuth(deps, context.actorContext, selectedProvider, body,
+      return startCommsOAuth(deps, actor, selectedProvider, body,
         () => requireChannelPublicOrigin(context))
     }),
   },

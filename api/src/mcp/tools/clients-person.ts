@@ -16,3 +16,15 @@ Promise<{ actor: AuthorizedActionContext } | { code: string; error: string }> =>
   }
   return prepared.actorContext ? { actor: prepared.actorContext } : NOT_IN_CLIENTS
 }
+
+/**
+ * Run a Clients change as the person with their authority prepared, as the browser request is.
+ * The MCP actor is rebuilt for the selected team without that proof, so a change that saves who
+ * authorized it (a channel's monitor, an agent's grantor, a mailbox consent) was refused as not
+ * found in a UOA organisation.
+ */
+export const withClientsPerson = async <T>(context: McpToolContext,
+  work: (actor: AuthorizedActionContext) => Promise<T>): Promise<T | { code: string; error: string }> => {
+  const admitted = await admitClientsPerson(context)
+  return 'actor' in admitted ? work(admitted.actor) : admitted
+}

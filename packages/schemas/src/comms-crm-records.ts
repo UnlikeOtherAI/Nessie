@@ -132,6 +132,52 @@ export const CrmMutationResultSchema = z.discriminatedUnion('state', [
 export const CrmContinuationSchema = z
   .object({ continuation: z.string().min(1).max(100_000), confirmed: z.literal(true) })
   .strict()
+/** The revisions a write is judged against, without the object's fields (`nessie_clients_crm_revisions_get`). */
+export const CrmRevisionsSchema = z.object({
+  teamId: z.string(),
+  provider: z.enum(['deepcrm', 'hubspot']),
+  objectId: z.string(),
+  objectType: z.string(),
+  authorityId: z.string(),
+  authorityVersion: z.string(),
+  schemaVersion: z.string(),
+}).strict()
+/** DeepCRM's own bulk assert limit (`crm_records_bulk_assert`): 1–10,000 rows of one object type. */
+export const CRM_BULK_UPSERT_MAX_ROWS = 10_000
+/** The serialized rows a bulk upsert may carry, below DeepCRM's 10 MiB request limit. */
+export const CRM_BULK_UPSERT_MAX_BYTES = 8 * 1024 * 1024
+const CrmBulkValuesSchema = z.record(z.unknown())
+  .refine((values) => Object.keys(values).length > 0 && Object.keys(values).length <= 200,
+    'Each row names 1–200 fields.')
+export const CrmBulkUpsertSchema = CrmWriteScopeSchema.extend({
+  matchField: z.string().min(1).max(200)
+    .describe('A unique, writable single-value field key every row carries. A row whose value matches an existing '
+      + 'record updates it; any other row creates a record.'),
+  rows: z.array(CrmBulkValuesSchema).min(1).max(CRM_BULK_UPSERT_MAX_ROWS)
+    .describe('1–10,000 rows of field values keyed by field key, as for a record create.'),
+  idempotencyKey: z.string().uuid()
+    .describe('Stable UUID for this exact upsert. Reuse it with the identical body after a lost response.'),
+  reason: z.string().trim().min(1).max(500).optional().describe('Why the change is made; kept in the CRM history.'),
+}).strict()
+export const CrmBulkTaskSchema = z.object({
+  taskId: z.string(),
+  status: z.enum(['working', 'input_required', 'completed', 'failed', 'cancelled']),
+  createdAt: z.string(),
+  lastUpdatedAt: z.string(),
+  pollIntervalMs: z.number().int().positive().optional(),
+  statusMessage: z.string().optional(),
+}).strict()
+/** At most this many failed rows are returned; `failedCount` is the full number. */
+export const CRM_BULK_FAILURES_SHOWN = 500
+export const CrmBulkResultSchema = z.object({
+  created: z.number().int().nonnegative(),
+  updated: z.number().int().nonnegative(),
+  failedCount: z.number().int().nonnegative(),
+  failed: z.array(z.object({ index: z.number().int().nonnegative(), code: z.string(), message: z.string() })),
+}).strict()
+export const CrmBulkUpsertResultSchema = z.object({ task: CrmBulkTaskSchema, result: CrmBulkResultSchema.nullable() })
+  .strict()
+export const CrmBulkTaskParamsSchema = CrmScopeParamsSchema.extend({ taskId: z.string().uuid() })
 export type CrmRecordKind = z.infer<typeof CrmRecordKindSchema>
 export type CrmField = z.infer<typeof CrmFieldSchema>
 export type CrmFieldDefinition = z.infer<typeof CrmFieldDefinitionSchema>
@@ -140,3 +186,8 @@ export type CrmRecordDetail = z.infer<typeof CrmRecordDetailSchema>
 export type CrmObject = z.infer<typeof CrmObjectSchema>
 export type CrmMutationResult = z.infer<typeof CrmMutationResultSchema>
 export type CrmRecordWrite = z.infer<typeof CrmRecordWriteSchema>
+export type CrmRevisions = z.infer<typeof CrmRevisionsSchema>
+export type CrmBulkUpsert = z.infer<typeof CrmBulkUpsertSchema>
+export type CrmBulkTask = z.infer<typeof CrmBulkTaskSchema>
+export type CrmBulkResult = z.infer<typeof CrmBulkResultSchema>
+export type CrmBulkUpsertResult = z.infer<typeof CrmBulkUpsertResultSchema>
