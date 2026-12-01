@@ -183,7 +183,7 @@
   "where": {
     "title": "Di mana menemukannya",
     "items": [
-      "Tekan <strong>Klien</strong> di navigasi utama. Halaman ini terbuka di <strong>Dasbor</strong>.",
+      "Di komputer, buka <strong>Clients</strong> untuk melihat <strong>Dashboard</strong>. Di iPhone, ketuk <strong>Clients</strong> di bilah tab atau di dalam <strong>More</strong>, lalu pilih halaman dari menu.",
       "Buka <strong>Calendars</strong> tepat di atas <strong>Outbox</strong>. Bagian ini tertutup secara default dan mengingat pilihan Anda di perangkat ini.",
       "Menu Klien memiliki <strong>Kotak masuk</strong> dengan <strong>Semua</strong>, <strong>Milik saya</strong>, dan <strong>Belum ditugaskan</strong>, lalu satu baris per saluran di bawah <strong>Akun</strong> dan satu baris per tahap di bawah <strong>Siklus hidup</strong>. Saluran pribadi Anda ditandai <strong>Hanya Anda</strong>, dan tombol + di samping <strong>Kotak masuk</strong> membuka <strong>Tambah saluran</strong>.",
       "<strong>Tugas</strong>, di bagian atas menu, mencantumkan tindak lanjut yang harus dikerjakan tim Anda.",
@@ -312,7 +312,7 @@
   "tasks": {
     "title": "Pantau tindak lanjut di Tugas",
     "text": [
-      "<strong>Tugas</strong> mencantumkan tindakan yang dijanjikan tim Anda kepada pelanggan: menelepon kembali hari Jumat, mengirim penawaran. Tambahkan dari catatan orang atau bisnis dengan <strong>Langkah berikutnya</strong> atau <strong>Tambah tindak lanjut</strong>. Filter dengan <strong>Ditugaskan kepada</strong> dan <strong>Tampilkan</strong> — <strong>Terbuka</strong>, <strong>Terlambat</strong>, atau <strong>Riwayat</strong> — dan buka sebuah tugas untuk <strong>Tandai selesai</strong>, memilih tanggal baru, atau mengatur pengingat."
+      "<strong>Tugas</strong> mencantumkan tindakan yang dijanjikan tim Anda kepada pelanggan: menelepon kembali hari Jumat, mengirim penawaran. Tambahkan dari catatan orang atau bisnis dengan <strong>Langkah berikutnya</strong> atau <strong>Tambah tindak lanjut</strong>. Filter dengan <strong>Ditugaskan kepada</strong> dan <strong>Tampilkan</strong> — <strong>Terbuka</strong>, <strong>Terlambat</strong>, atau <strong>Riwayat</strong> — dan buka sebuah tugas untuk <strong>Tandai selesai</strong>, memilih tanggal baru, atau mengatur pengingat. Di iPhone, tarik daftar tugas ke bawah untuk memuatnya kembali."
     ]
   },
   "tickets": {

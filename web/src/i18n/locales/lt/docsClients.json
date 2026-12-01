@@ -183,7 +183,7 @@
   "where": {
     "title": "Kur tai rasti",
     "items": [
-      "Paspauskite <strong>Klientai</strong> pagrindinėje navigacijoje. Atsidaro <strong>Skydelis</strong>.",
+      "Kompiuteryje atverkite <strong>Clients</strong> ir pamatysite <strong>Dashboard</strong>. „iPhone“ skirtukų juostoje arba meniu <strong>More</strong> palieskite <strong>Clients</strong>, tada iš meniu pasirinkite puslapį.",
       "Atverkite <strong>Calendars</strong> tiesiai virš <strong>Outbox</strong>. Pagal numatytuosius nustatymus skiltis sutraukta ir šiame įrenginyje įsimena jūsų pasirinkimą.",
       "Klientų meniu yra <strong>Gautieji</strong> su <strong>Visi</strong>, <strong>Mano</strong> ir <strong>Nepriskirti</strong>, tada po vieną eilutę kiekvienam kanalui skiltyje <strong>Paskyros</strong> ir po vieną kiekvienam etapui skiltyje <strong>Gyvavimo ciklas</strong>. Jūsų asmeniniai kanalai pažymėti <strong>Tik jums</strong>, o šalia <strong>Gautieji</strong> esantis + atveria <strong>Pridėti kanalą</strong>.",
       "<strong>Užduotys</strong> meniu viršuje išvardija tolesnius veiksmus, kuriuos jūsų komanda turi atlikti.",
@@ -312,7 +312,7 @@
   "tasks": {
     "title": "Sekite tolesnius veiksmus Užduotyse",
     "text": [
-      "<strong>Užduotys</strong> išvardija veiksmus, kuriuos jūsų komanda pažadėjo klientui: perskambinti penktadienį, išsiųsti pasiūlymą. Pridėkite vieną iš asmens ar įmonės įrašo su <strong>Tolesni veiksmai</strong> ar <strong>Pridėti tolesnį veiksmą</strong>. Filtruokite pagal <strong>Priskirta</strong> ir <strong>Rodyti</strong> — <strong>Atviros</strong>, <strong>Pradelstos</strong> ar <strong>Istorija</strong> — ir atverkite užduotį, kad <strong>Pažymėti atlikta</strong>, pasirinktumėte naują datą ar nustatytumėte priminimą."
+      "<strong>Užduotys</strong> išvardija veiksmus, kuriuos jūsų komanda pažadėjo klientui: perskambinti penktadienį, išsiųsti pasiūlymą. Pridėkite vieną iš asmens ar įmonės įrašo su <strong>Tolesni veiksmai</strong> ar <strong>Pridėti tolesnį veiksmą</strong>. Filtruokite pagal <strong>Priskirta</strong> ir <strong>Rodyti</strong> — <strong>Atviros</strong>, <strong>Pradelstos</strong> ar <strong>Istorija</strong> — ir atverkite užduotį, kad <strong>Pažymėti atlikta</strong>, pasirinktumėte naują datą ar nustatytumėte priminimą. „iPhone“ užduočių sąrašą atnaujinsite patraukę jį žemyn."
     ]
   },
   "tickets": {

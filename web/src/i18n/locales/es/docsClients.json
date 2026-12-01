@@ -183,7 +183,7 @@
   "where": {
     "title": "Dónde encontrarlo",
     "items": [
-      "Pulsa <strong>Clientes</strong> en la navegación principal. Se abre en el <strong>Panel</strong>.",
+      "En el ordenador, abre <strong>Clientes</strong> para ver el <strong>Panel</strong>. En el iPhone, toca <strong>Clientes</strong> en la barra de pestañas o en <strong>Más</strong> y elige una página del menú.",
       "Abre <strong>Calendarios</strong>, justo encima de <strong>Bandeja de salida</strong>. La sección está contraída de forma predeterminada y recuerda tu elección en este dispositivo.",
       "El menú de Clientes tiene <strong>Bandeja de entrada</strong> con <strong>Todas</strong>, <strong>Mías</strong> y <strong>Sin asignar</strong>, luego una fila por canal bajo <strong>Cuentas</strong> y una por fase bajo <strong>Ciclo de vida</strong>. Tus canales personales aparecen marcados con <strong>Solo tú</strong>, y el + junto a <strong>Bandeja de entrada</strong> abre <strong>Añadir canal</strong>.",
       "<strong>Tareas</strong>, en la parte superior del menú, enumera los seguimientos que tiene que hacer tu equipo.",
@@ -312,7 +312,7 @@
   "tasks": {
     "title": "Lleva el control de los seguimientos en Tareas",
     "text": [
-      "<strong>Tareas</strong> enumera las acciones que tu equipo prometió a un cliente: llamar el viernes, enviar el presupuesto. Añade una desde el registro de una persona o de una empresa con <strong>Próximos pasos</strong> o <strong>Añadir seguimiento</strong>. Filtra por <strong>Asignado a</strong> y <strong>Mostrar</strong> —<strong>Abiertas</strong>, <strong>Vencidas</strong> o <strong>Historial</strong>— y abre una tarea para <strong>Marcar como hecha</strong>, elegir una nueva fecha o fijar un recordatorio."
+      "<strong>Tareas</strong> enumera las acciones que tu equipo prometió a un cliente: llamar el viernes, enviar el presupuesto. Añade una desde el registro de una persona o de una empresa con <strong>Próximos pasos</strong> o <strong>Añadir seguimiento</strong>. Filtra por <strong>Asignado a</strong> y <strong>Mostrar</strong> —<strong>Abiertas</strong>, <strong>Vencidas</strong> o <strong>Historial</strong>— y abre una tarea para <strong>Marcar como hecha</strong>, elegir una nueva fecha o fijar un recordatorio. En el iPhone, desliza la lista de tareas hacia abajo para actualizarla."
     ]
   },
   "tickets": {

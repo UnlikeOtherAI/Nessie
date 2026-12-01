@@ -183,7 +183,7 @@
   "where": {
     "title": "Gdje ga pronaći",
     "items": [
-      "Pritisnite <strong>Klijenti</strong> u glavnoj navigaciji. Otvara se na <strong>Kontrolnoj tabli</strong>.",
+      "Na računaru otvorite <strong>Clients</strong> da biste vidjeli <strong>Dashboard</strong>. Na iPhoneu dodirnite <strong>Clients</strong> na traci s karticama ili pod <strong>More</strong>, pa izaberite stranicu iz menija.",
       "Otvorite <strong>Calendars</strong> odmah iznad <strong>Outbox</strong>. Odjeljak je u početku skupljen i pamti vaš izbor na ovom uređaju.",
       "Meni Klijenti ima <strong>Sanduče</strong> sa <strong>Sve</strong>, <strong>Moje</strong> i <strong>Nedodijeljeno</strong>, zatim jedan red po kanalu pod <strong>Nalozi</strong> i jedan po fazi u sekciji <strong>Životni ciklus</strong>. Vaši lični kanali označeni su sa <strong>Samo vi</strong>, a znak + pored <strong>Sanduče</strong> otvara <strong>Dodaj kanal</strong>.",
       "<strong>Zadaci</strong>, pri vrhu menija, navodi praćenja koja vaš tim treba da obavi.",
@@ -312,7 +312,7 @@
   "tasks": {
     "title": "Pratite praćenja u Zadacima",
     "text": [
-      "<strong>Zadaci</strong> navode radnje koje je vaš tim obećao kupcu: nazvati u petak, poslati ponudu. Dodajte jednu iz zapisa osobe ili firme s <strong>Sljedeći koraci</strong> ili <strong>Dodaj praćenje</strong>. Filtrirajte po <strong>Dodijeljeno</strong> i <strong>Prikaži</strong> — <strong>Otvoreno</strong>, <strong>Kasni</strong> ili <strong>Historija</strong> — i otvorite zadatak da <strong>Označite završeno</strong>, izaberete novi datum ili postavite podsjetnik."
+      "<strong>Zadaci</strong> navode radnje koje je vaš tim obećao kupcu: nazvati u petak, poslati ponudu. Dodajte jednu iz zapisa osobe ili firme s <strong>Sljedeći koraci</strong> ili <strong>Dodaj praćenje</strong>. Filtrirajte po <strong>Dodijeljeno</strong> i <strong>Prikaži</strong> — <strong>Otvoreno</strong>, <strong>Kasni</strong> ili <strong>Historija</strong> — i otvorite zadatak da <strong>Označite završeno</strong>, izaberete novi datum ili postavite podsjetnik. Na iPhoneu povucite listu zadataka prema dolje da je osvježite."
     ]
   },
   "tickets": {

@@ -183,7 +183,7 @@
   "where": {
     "title": "在哪里找到它",
     "items": [
-      "在主导航中按下<strong>客户</strong>。它会打开<strong>仪表盘</strong>。",
+      "在电脑上打开<strong>Clients</strong>即可看到<strong>Dashboard</strong>。在 iPhone 上，轻点标签栏中或<strong>More</strong>下的<strong>Clients</strong>，然后从菜单中选择页面。",
       "打开 <strong>Outbox</strong> 正上方的 <strong>Calendars</strong>。此区块默认折叠，并会在这台设备上记住你的选择。",
       "“客户”菜单中有<strong>收件箱</strong>，下设<strong>全部</strong>、<strong>我的</strong>和<strong>未指派</strong>；<strong>账户</strong>下每个渠道各占一行；<strong>生命周期</strong>下每个阶段各占一行。你的个人渠道标有<strong>只有你</strong>，<strong>收件箱</strong>旁边的 + 会打开<strong>添加渠道</strong>。",
       "位于菜单顶部的<strong>任务</strong>列出了你的团队需要完成的跟进事项。",
@@ -312,7 +312,7 @@
   "tasks": {
     "title": "在任务中跟踪跟进事项",
     "text": [
-      "<strong>任务</strong>列出了你的团队向客户作出的承诺：周五回电、发送报价。可以从某位个人或某家企业的记录中，使用<strong>下一步</strong>或<strong>添加跟进</strong>来添加任务。通过<strong>指派给</strong>进行筛选，并通过<strong>显示</strong>——<strong>未完成</strong>、<strong>已逾期</strong>或<strong>历史</strong>——进行切换；打开某项任务即可<strong>标记为完成</strong>、选择新的日期或设置提醒。"
+      "<strong>任务</strong>列出了你的团队向客户作出的承诺：周五回电、发送报价。可以从某位个人或某家企业的记录中，使用<strong>下一步</strong>或<strong>添加跟进</strong>来添加任务。通过<strong>指派给</strong>进行筛选，并通过<strong>显示</strong>——<strong>未完成</strong>、<strong>已逾期</strong>或<strong>历史</strong>——进行切换；打开某项任务即可<strong>标记为完成</strong>、选择新的日期或设置提醒。在 iPhone 上，下拉任务列表即可刷新。"
     ]
   },
   "tickets": {

@@ -183,7 +183,7 @@
   "where": {
     "title": "Kde to nájdete",
     "items": [
-      "Stlačte <strong>Clients</strong> v hlavnej navigácii. Otvorí sa na <strong>Dashboarde</strong>.",
+      "Na počítači otvorte <strong>Clients</strong> a zobrazí sa <strong>Dashboard</strong>. Na iPhone klepnite na <strong>Clients</strong> na lište kariet alebo v ponuke <strong>More</strong> a potom z ponuky vyberte stránku.",
       "Otvorte sekciu <strong>Calendars</strong> priamo nad <strong>Outbox</strong>. Sekcia je predvolene zbalená a na tomto zariadení si pamätá vašu voľbu.",
       "Ponuka Clients má <strong>Schránku</strong> so <strong>Všetko</strong>, <strong>Moje</strong> a <strong>Nepriradené</strong>, potom jeden riadok pre každý kanál pod <strong>Účty</strong> a jeden pre každú fázu pod <strong>Životným cyklom</strong>. Osobné kanály sú označené <strong>Iba vy</strong> a znamienko + vedľa <strong>Schránky</strong> otvára <strong>Pridať kanál</strong>.",
       "<strong>Úlohy</strong> v hornej časti ponuky vypisuje nadväzujúce kroky, ktoré musí váš tím urobiť.",
@@ -312,7 +312,7 @@
   "tasks": {
     "title": "Sledujte nadväzujúce kroky v Úlohách",
     "text": [
-      "<strong>Úlohy</strong> vypisujú úkony, ktoré váš tím sľúbil zákazníkovi: zavolať späť v piatok, poslať cenovú ponuku. Pridajte ju zo záznamu osoby alebo firmy cez <strong>Ďalšie kroky</strong> alebo <strong>Pridať nadväzujúci krok</strong>. Filtrujte podľa <strong>Pridelené</strong> a <strong>Zobraziť</strong> — <strong>Otvorené</strong>, <strong>Po termíne</strong> alebo <strong>História</strong> — a otvorte úlohu, aby ste ju mohli <strong>Označiť ako hotovú</strong>, vybrať nový dátum alebo nastaviť pripomienku."
+      "<strong>Úlohy</strong> vypisujú úkony, ktoré váš tím sľúbil zákazníkovi: zavolať späť v piatok, poslať cenovú ponuku. Pridajte ju zo záznamu osoby alebo firmy cez <strong>Ďalšie kroky</strong> alebo <strong>Pridať nadväzujúci krok</strong>. Filtrujte podľa <strong>Pridelené</strong> a <strong>Zobraziť</strong> — <strong>Otvorené</strong>, <strong>Po termíne</strong> alebo <strong>História</strong> — a otvorte úlohu, aby ste ju mohli <strong>Označiť ako hotovú</strong>, vybrať nový dátum alebo nastaviť pripomienku. Na iPhone obnovíte zoznam úloh potiahnutím nadol."
     ]
   },
   "tickets": {

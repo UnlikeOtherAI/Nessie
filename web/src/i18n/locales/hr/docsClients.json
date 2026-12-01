@@ -183,7 +183,7 @@
   "where": {
     "title": "Gdje ga pronaći",
     "items": [
-      "Pritisnite <strong>Clients</strong> u glavnoj navigaciji. Otvara se na <strong>Nadzorna ploča</strong>.",
+      "Na računalu otvorite <strong>Clients</strong> da biste vidjeli <strong>Dashboard</strong>. Na iPhoneu dodirnite <strong>Clients</strong> na traci s karticama ili pod <strong>More</strong>, a zatim odaberite stranicu iz izbornika.",
       "Otvorite <strong>Calendars</strong> odmah iznad <strong>Outbox</strong>. Odjeljak je prema zadanim postavkama sklopljen i pamti vaš odabir na ovom uređaju.",
       "Izbornik Clients ima <strong>Sandučić</strong> s <strong>Sve</strong>, <strong>Moji</strong> i <strong>Nedodijeljeno</strong>, zatim po jedan redak za svaki kanal pod <strong>Računi</strong> i po jedan za svaku fazu pod <strong>Životni ciklus</strong>. Vaši osobni kanali označeni su s <strong>Samo vi</strong>, a gumb + pored <strong>Sandučić</strong> otvara <strong>Dodaj kanal</strong>.",
       "<strong>Zadaci</strong>, na vrhu izbornika, popisuje naknadne radnje koje vaš tim treba obaviti.",
@@ -312,7 +312,7 @@
   "tasks": {
     "title": "Pratite naknadne radnje u Tasks",
     "text": [
-      "<strong>Zadaci</strong> popisuju radnje koje je vaš tim obećao kupcu: nazvati u petak, poslati ponudu. Dodajte jednu iz zapisa osobe ili tvrtke pomoću <strong>Sljedeći koraci</strong> ili <strong>Dodaj praćenje</strong>. Filtrirajte po <strong>Dodijeljeno</strong> i <strong>Prikaži</strong> — <strong>Otvoreno</strong>, <strong>Kasni</strong> ili <strong>Povijest</strong> — i otvorite zadatak da ga označite s <strong>Označi kao gotovo</strong>, odaberete novi datum ili postavite podsjetnik."
+      "<strong>Zadaci</strong> popisuju radnje koje je vaš tim obećao kupcu: nazvati u petak, poslati ponudu. Dodajte jednu iz zapisa osobe ili tvrtke pomoću <strong>Sljedeći koraci</strong> ili <strong>Dodaj praćenje</strong>. Filtrirajte po <strong>Dodijeljeno</strong> i <strong>Prikaži</strong> — <strong>Otvoreno</strong>, <strong>Kasni</strong> ili <strong>Povijest</strong> — i otvorite zadatak da ga označite s <strong>Označi kao gotovo</strong>, odaberete novi datum ili postavite podsjetnik. Na iPhoneu povucite popis zadataka prema dolje da biste ga osvježili."
     ]
   },
   "tickets": {

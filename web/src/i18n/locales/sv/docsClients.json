@@ -183,7 +183,7 @@
   "where": {
     "title": "Så hittar du det",
     "items": [
-      "Tryck på <strong>Clients</strong> i huvudnavigeringen. Den öppnas på <strong>Översikt</strong>.",
+      "Öppna <strong>Clients</strong> på datorn för att se <strong>Dashboard</strong>. På iPhone trycker du på <strong>Clients</strong> i flikraden eller under <strong>More</strong> och väljer sedan en sida i menyn.",
       "Öppna <strong>Calendars</strong> precis ovanför <strong>Outbox</strong>. Avsnittet är hopfällt från början och kommer ihåg ditt val på den här enheten.",
       "Clients-menyn har <strong>Inkorg</strong> med <strong>Alla</strong>, <strong>Mina</strong> och <strong>Ej tilldelade</strong>, sedan en rad per kanal under <strong>Konton</strong> och en per steg under <strong>Livscykel</strong>. Dina personliga kanaler är markerade med <strong>Endast du</strong>, och plustecknet bredvid <strong>Inkorg</strong> öppnar <strong>Lägg till kanal</strong>.",
       "<strong>Uppgifter</strong>, överst i menyn, listar de uppföljningar ditt team måste göra.",
@@ -312,7 +312,7 @@
   "tasks": {
     "title": "Håll koll på uppföljningar i Uppgifter",
     "text": [
-      "<strong>Uppgifter</strong> listar de åtgärder ditt team lovat en kund: ring tillbaka på fredag, skicka offerten. Lägg till en från en persons eller ett företags post med <strong>Nästa steg</strong> eller <strong>Lägg till uppföljning</strong>. Filtrera med <strong>Tilldelad till</strong> och <strong>Visa</strong> — <strong>Öppna</strong>, <strong>Försenade</strong> eller <strong>Historik</strong> — och öppna en uppgift för att <strong>Markera som klar</strong>, välja ett nytt datum eller sätta en påminnelse."
+      "<strong>Uppgifter</strong> listar de åtgärder ditt team lovat en kund: ring tillbaka på fredag, skicka offerten. Lägg till en från en persons eller ett företags post med <strong>Nästa steg</strong> eller <strong>Lägg till uppföljning</strong>. Filtrera med <strong>Tilldelad till</strong> och <strong>Visa</strong> — <strong>Öppna</strong>, <strong>Försenade</strong> eller <strong>Historik</strong> — och öppna en uppgift för att <strong>Markera som klar</strong>, välja ett nytt datum eller sätta en påminnelse. Dra nedåt i uppgiftslistan på iPhone för att uppdatera den."
     ]
   },
   "tickets": {

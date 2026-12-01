@@ -183,7 +183,7 @@
   "where": {
     "title": "Kust seda leida",
     "items": [
-      "Vajuta põhinavigatsioonis <strong>Kliendid</strong>. See avaneb vahekaardil <strong>Ülevaade</strong>.",
+      "Arvutis valige <strong>Clients</strong>, et avada <strong>Dashboard</strong>. iPhone’is puudutage vahekaardiribal või menüüs <strong>More</strong> valikut <strong>Clients</strong> ja valige menüüst leht.",
       "Ava <strong>Calendars</strong> otse jaotise <strong>Outbox</strong> kohal. Jaotis on vaikimisi suletud ja jätab sinu valiku selles seadmes meelde.",
       "Klientide menüüs on <strong>Postkast</strong> koos valikutega <strong>Kõik</strong>, <strong>Minu</strong> ja <strong>Määramata</strong>, seejärel iga kanali kohta üks rida jaotises <strong>Kontod</strong> ning iga etapi kohta üks rida jaotises <strong>Elutsükkel</strong>. Sinu isiklikud kanalid on märgitud sõnadega <strong>Ainult sina</strong> ja nupp + <strong>Postkasti</strong> kõrval avab <strong>Lisa kanal</strong>.",
       "<strong>Ülesanded</strong> menüü ülaosas loetleb järelkontaktid, mida sinu meeskond peab tegema.",
@@ -312,7 +312,7 @@
   "tasks": {
     "title": "Hoia järelkontaktid jaotises Ülesanded",
     "text": [
-      "<strong>Ülesanded</strong> loetleb toimingud, mille sinu meeskond on kliendile lubanud: helista reede tagasi, saada pakkumine. Lisa üks inimese või ettevõtte kirjelt nupuga <strong>Järgmised sammud</strong> või <strong>Lisa järelkontakt</strong>. Filtreeri <strong>Määratud</strong> järgi ja <strong>Näita</strong> — <strong>Avatud</strong>, <strong>Tähtaja ületanud</strong> või <strong>Ajalugu</strong> — ning ava ülesanne, et <strong>Märgi tehtuks</strong>, vali uus kuupäev või seadista meeldetuletus."
+      "<strong>Ülesanded</strong> loetleb toimingud, mille sinu meeskond on kliendile lubanud: helista reede tagasi, saada pakkumine. Lisa üks inimese või ettevõtte kirjelt nupuga <strong>Järgmised sammud</strong> või <strong>Lisa järelkontakt</strong>. Filtreeri <strong>Määratud</strong> järgi ja <strong>Näita</strong> — <strong>Avatud</strong>, <strong>Tähtaja ületanud</strong> või <strong>Ajalugu</strong> — ning ava ülesanne, et <strong>Märgi tehtuks</strong>, vali uus kuupäev või seadista meeldetuletus. iPhone’is tõmmake ülesannete loendit värskendamiseks alla."
     ]
   },
   "tickets": {

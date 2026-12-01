@@ -183,7 +183,7 @@
   "where": {
     "title": "Kur to atrast",
     "items": [
-      "Nospiediet <strong>Klienti</strong> galvenajā navigācijā. Tas atveras <strong>Pārskatā</strong>.",
+      "Datorā atveriet <strong>Clients</strong>, lai skatītu <strong>Dashboard</strong>. iPhone tālrunī pieskarieties <strong>Clients</strong> ciļņu joslā vai izvēlnē <strong>More</strong>, pēc tam izvēlnē atlasiet lapu.",
       "Atveriet <strong>Calendars</strong> tieši virs <strong>Outbox</strong>. Pēc noklusējuma sadaļa ir sakļauta un šajā ierīcē atceras jūsu izvēli.",
       "Klientu izvēlnē <strong>Iesūtne</strong> ir <strong>Visi</strong>, <strong>Mani</strong> un <strong>Nepiešķirtie</strong>; pēc tam viena rinda katram kanālam zem <strong>Konti</strong> un viena katram posmam zem <strong>Dzīves cikls</strong>. Jūsu personīgie kanāli ir atzīmēti ar <strong>Tikai jums</strong>, un + blakus <strong>Iesūtne</strong> atver <strong>Pievienot kanālu</strong>.",
       "<strong>Uzdevumi</strong> izvēlnes augšdaļā uzskaita turpmākos soļus, kas jāveic jūsu komandai.",
@@ -312,7 +312,7 @@
   "tasks": {
     "title": "Sekojiet turpmākajiem soļiem sadaļā Uzdevumi",
     "text": [
-      "<strong>Uzdevumi</strong> uzskaita darbības, ko jūsu komanda apsolīja klientam: piezvanīt piektdien, nosūtīt piedāvājumu. Pievienojiet vienu no personas vai uzņēmuma ieraksta ar <strong>Nākamie soļi</strong> vai <strong>Pievienot turpmāko soli</strong>. Filtrējiet pēc <strong>Piešķirts</strong> un <strong>Rādīt</strong> — <strong>Atvērts</strong>, <strong>Nokavēts</strong> vai <strong>Vēsture</strong> — un atveriet uzdevumu, lai <strong>Atzīmēt kā pabeigtu</strong>, izvēlētos jaunu datumu vai iestatītu atgādinājumu."
+      "<strong>Uzdevumi</strong> uzskaita darbības, ko jūsu komanda apsolīja klientam: piezvanīt piektdien, nosūtīt piedāvājumu. Pievienojiet vienu no personas vai uzņēmuma ieraksta ar <strong>Nākamie soļi</strong> vai <strong>Pievienot turpmāko soli</strong>. Filtrējiet pēc <strong>Piešķirts</strong> un <strong>Rādīt</strong> — <strong>Atvērts</strong>, <strong>Nokavēts</strong> vai <strong>Vēsture</strong> — un atveriet uzdevumu, lai <strong>Atzīmēt kā pabeigtu</strong>, izvēlētos jaunu datumu vai iestatītu atgādinājumu. Lai iPhone tālrunī atsvaidzinātu uzdevumu sarakstu, pavelciet to uz leju."
     ]
   },
   "tickets": {

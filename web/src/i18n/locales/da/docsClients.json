@@ -183,7 +183,7 @@
   "where": {
     "title": "Sådan finder du det",
     "items": [
-      "Tryk på <strong>Clients</strong> i hovednavigationen. Den åbner på <strong>Dashboard</strong>.",
+      "Åbn <strong>Clients</strong> på computeren for at se <strong>Dashboard</strong>. På iPhone skal du trykke på <strong>Clients</strong> i fanelinjen eller under <strong>More</strong> og derefter vælge en side i menuen.",
       "Åbn <strong>Calendars</strong> lige over <strong>Outbox</strong>. Afsnittet er som udgangspunkt foldet sammen og husker dit valg på denne enhed.",
       "Clients-menuen har <strong>Indbakke</strong> med <strong>Alle</strong>, <strong>Mine</strong> og <strong>Ikke tildelt</strong>, derefter én række pr. kanal under <strong>Konti</strong> og én pr. trin under <strong>Livscyklus</strong>. Dine personlige kanaler er markeret med <strong>Kun dig</strong>, og + ved siden af <strong>Indbakke</strong> åbner <strong>Tilføj kanal</strong>.",
       "<strong>Opgaver</strong>, øverst i menuen, lister de opfølgninger, dit team skal lave.",
@@ -312,7 +312,7 @@
   "tasks": {
     "title": "Hold styr på opfølgninger i Opgaver",
     "text": [
-      "<strong>Opgaver</strong> lister de handlinger, dit team har lovet en kunde: ring tilbage fredag, send tilbuddet. Tilføj en fra en persons eller virksomheds post med <strong>Næste skridt</strong> eller <strong>Tilføj opfølgning</strong>. Filtrér efter <strong>Tildelt til</strong> og <strong>Vis</strong> — <strong>Åbne</strong>, <strong>Forfaldne</strong> eller <strong>Historik</strong> — og åbn en opgave for at <strong>Markér som udført</strong>, vælge en ny dato eller sætte en påmindelse."
+      "<strong>Opgaver</strong> lister de handlinger, dit team har lovet en kunde: ring tilbage fredag, send tilbuddet. Tilføj en fra en persons eller virksomheds post med <strong>Næste skridt</strong> eller <strong>Tilføj opfølgning</strong>. Filtrér efter <strong>Tildelt til</strong> og <strong>Vis</strong> — <strong>Åbne</strong>, <strong>Forfaldne</strong> eller <strong>Historik</strong> — og åbn en opgave for at <strong>Markér som udført</strong>, vælge en ny dato eller sætte en påmindelse. Træk ned i opgavelisten på iPhone for at opdatere den."
     ]
   },
   "tickets": {

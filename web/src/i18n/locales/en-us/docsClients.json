@@ -183,7 +183,7 @@
   "where": {
     "title": "Where to find it",
     "items": [
-      "Press <strong>Clients</strong> in the main navigation. It opens on the <strong>Dashboard</strong>.",
+      "On a computer, open <strong>Clients</strong> to see the <strong>Dashboard</strong>. On iPhone, tap <strong>Clients</strong> in the tab bar or under <strong>More</strong>, then choose a page from the menu.",
       "Open <strong>Calendars</strong> directly above <strong>Outbox</strong>. The section starts collapsed and remembers your choice on this device.",
       "The Clients menu has <strong>Inbox</strong> with <strong>All</strong>, <strong>Mine</strong> and <strong>Unassigned</strong>, then one row per channel under <strong>Accounts</strong> and one per stage under <strong>Lifecycle</strong>. Your personal channels are marked <strong>Only you</strong>, and the + beside <strong>Inbox</strong> opens <strong>Add channel</strong>.",
       "<strong>Tasks</strong>, at the top of the menu, lists the follow-ups your team has to do.",
@@ -312,7 +312,7 @@
   "tasks": {
     "title": "Keep track of follow-ups in Tasks",
     "text": [
-      "<strong>Tasks</strong> lists the actions your team promised a customer: call back on Friday, send the quote. Add one from a person's or business's record with <strong>Next steps</strong> or <strong>Add follow-up</strong>. Filter by <strong>Assigned to</strong> and <strong>Show</strong> — <strong>Open</strong>, <strong>Overdue</strong> or <strong>History</strong> — and open a task to <strong>Mark done</strong>, choose a new date or set a reminder."
+      "<strong>Tasks</strong> lists the actions your team promised a customer: call back on Friday, send the quote. Add one from a person's or business's record with <strong>Next steps</strong> or <strong>Add follow-up</strong>. Filter by <strong>Assigned to</strong> and <strong>Show</strong> — <strong>Open</strong>, <strong>Overdue</strong> or <strong>History</strong> — and open a task to <strong>Mark done</strong>, choose a new date or set a reminder. On iPhone, pull down on the task list to refresh it."
     ]
   },
   "tickets": {
