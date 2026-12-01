@@ -5,7 +5,7 @@ struct ClientsFormsMessages: View {
   let form: ChatValue
   let query: [URLQueryItem]
   let navigate: (String) -> Void
-  let refreshCounts: () async -> Void
+  let updateCounts: (ChatValue) -> Void
   @State private var draft = ""
   @State private var rows: [ChatValue]?
   @State private var meta: ChatValue = .null
@@ -70,7 +70,7 @@ struct ClientsFormsMessages: View {
       draft = search
       await page(more: false)
     }
-    .sheet(item: $active, onDismiss: { revision += 1; Task { await refreshCounts() } }) { opened in
+    .sheet(item: $active, onDismiss: { revision += 1 }) { opened in
       ClientsFormsMessage(api: api, form: form, row: opened.row) { route in
         active = nil
         navigate(route)
@@ -111,6 +111,7 @@ struct ClientsFormsMessages: View {
       let priorIDs = Set(previous.map(\.id))
       rows = previous + result["submissions"].items.filter { !priorIDs.contains($0.id) }
       meta = result["meta"]
+      if !more { updateCounts(meta["counts"]) }
     } catch { if key == request && !Task.isCancelled { problem = error.localizedDescription } }
   }
 }

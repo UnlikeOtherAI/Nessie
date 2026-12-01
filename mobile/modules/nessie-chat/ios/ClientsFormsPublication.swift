@@ -1,6 +1,20 @@
 import SwiftUI
 import UIKit
 
+/// Only an explicit null means the team has no provider. A failed or incomplete
+/// settings read cannot enable edits or generate an unprotected embed.
+func clientsFormsChallenge(_ api: ChatAPI) async throws -> ChatValue {
+  let settings = try await api.get("/api/comms/newsletter/settings")
+  guard case .object(let object) = settings, let challenge = object["challenge"] else {
+    throw ChatFailure(message: formsText("loadFailedOne"))
+  }
+  if challenge == .null { return .null }
+  guard ["turnstile", "hcaptcha"].contains(challenge["provider"].text), !challenge["siteKey"].text.isEmpty else {
+    throw ChatFailure(message: formsText("loadFailedOne"))
+  }
+  return .object(["provider": challenge["provider"], "siteKey": challenge["siteKey"]])
+}
+
 struct ClientsFormsPublication: View {
   let api: ChatAPI
   let form: ChatValue
@@ -75,10 +89,7 @@ struct ClientsFormsPublication: View {
       guard let adminOrigin = api.adminOrigin else { throw ChatFailure(message: formsText("loadFailedOne")) }
       var challenge: ChatValue = .null
       if form["challenge"].yes {
-        let settings = try await api.get("/api/comms/newsletter/settings")["challenge"]
-        if settings != .null {
-          challenge = .object(["provider": settings["provider"], "siteKey": settings["siteKey"]])
-        }
+        challenge = try await clientsFormsChallenge(api)
       }
       let fields = form["fields"].items.compactMap { field -> ChatValue? in
         guard case .object(var values) = field else { return nil }
