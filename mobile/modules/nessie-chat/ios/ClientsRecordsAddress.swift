@@ -8,7 +8,9 @@ struct RecordsAddress {
   init(_ route: String) {
     var url = URLComponents(string: route)
     // URLSearchParams writes spaces as + and a literal + as %2B.
-    url?.percentEncodedQuery = url?.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%20")
+    if let query = url?.percentEncodedQuery {
+      url?.percentEncodedQuery = query.replacingOccurrences(of: "+", with: "%20")
+    }
     path = url?.percentEncodedPath ?? ""
     parts = path.split(separator: "/").map { String($0).removingPercentEncoding ?? "" }
     query = url?.queryItems ?? []
