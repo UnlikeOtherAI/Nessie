@@ -1,6 +1,6 @@
 import { nativeChannelsHomeEnabled } from './NativeChannelsHome'
 import { nativeTeamPickerAvailable } from './NativeTeamPicker'
-import { chatApiOrigin, chatPreviewEnabled } from './NativeChatPreview'
+import { chatApiOrigin, chatPreviewEnabled, nativeStackEnabled } from './NativeChatPreview'
 import { useRef, type RefObject } from 'react'
 import { View } from 'react-native'
 import { nativeAdminCacheMessage, nativeAdminDocumentSource, respondToPreviewBlock } from '../../modules/nessie-admin-cache'
@@ -23,6 +23,7 @@ import { isNativeFileExportAvailable } from '../lib/native-file-storage'
 import { ADMIN_URL, APP_VARIANT, AUTH_CALLBACK_URL } from '../app-variant'
 import { adminOwnsOrigin } from '../lib/variant-identity'
 import { NATIVE_BACK_FORWARD_GESTURES } from '../lib/webview-back-gesture'
+import { NATIVE_STACK_WEBVIEW_ID } from '../lib/native-stack'
 
 type Props = {
   chatActive?: boolean
@@ -87,6 +88,7 @@ export const MobileAdminWebView = ({
     bottomInset,
     clientId: pushSurfaceClientId,
     channelsHome: nativeChannelsHomeEnabled, teamPicker: nativeTeamPickerAvailable, chatPreview: chatPreviewEnabled && formFactor !== 'tablet', chatApiOrigin,
+    nativeStack: nativeStackEnabled && formFactor === 'phone',
     formFactor,
     sideTabs,
     pendingPushPath,
@@ -182,6 +184,8 @@ export const MobileAdminWebView = ({
       style={{ flex: 1, backgroundColor }}
     />
   )
-  return <View style={{ flex: 1 }} collapsable={false} accessibilityElementsHidden={chatActive}
+  // The native stack finds the document by this name and shows it inside its own web screens.
+  return <View style={{ flex: 1 }} collapsable={false} testID={NATIVE_STACK_WEBVIEW_ID}
+    accessibilityElementsHidden={chatActive}
     importantForAccessibility={chatActive ? 'no-hide-descendants' : 'auto'}>{webView}</View>
 }

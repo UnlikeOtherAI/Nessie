@@ -77,7 +77,7 @@ Route composition/action and browser-prerequisite gates run with `pnpm lint:navi
 redirects use `useRedirect`, as defined in the navigation guide.
 
 Screen bars share the `@nessie/screen-bar` descriptor across web and native
-renderers; read [the native shell contract](docs/navigation/native-shell.md)
+renderers; read [the native shell contract](docs/navigation/native-shell.md) and, for the iPhone's one system stack with web pages as pushed screens, [the native stack](docs/navigation/native-stack.md)
 before changing their data, publishers, actions or layout.
 Tablet native chrome, the compatible Android Gradle pin and local-only simulator/HTTP fixture follow [tablet navigation verification](docs/testing/tablet-sidebar-navigation.md).
 Appearance must resolve before screen data and first content paint; focused recovery and native avatar checks follow [startup appearance](docs/testing/startup-appearance.md).
