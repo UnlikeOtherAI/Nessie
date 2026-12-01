@@ -10,7 +10,6 @@ struct RecordsDetail: View {
   let navigate: (String) -> Void
   @State private var detail: ChatValue = .null
   @State private var error = ""
-  @State private var panel = ""
   @State private var finance = false
   @State private var contacts: [ChatValue] = []
   @State private var contactError = ""
@@ -49,7 +48,7 @@ struct RecordsDetail: View {
     return p + (finance ? ["finance"] : []) + ["relationships"]
   }
   private var selected: String {
-    let target = panel.isEmpty ? address["section"] : panel
+    let target = address["section"]
     return panels.contains(target) ? target : panels[0]
   }
   var body: some View {
@@ -66,7 +65,7 @@ struct RecordsDetail: View {
       else {
         if deleted { Text(recordsText("recordLifecycle.deletedHelp")) }
         else {
-          Picker(recordsText("profiles.sections"), selection: Binding(get: { selected }, set: { panel = $0 })) {
+          Picker(recordsText("profiles.sections"), selection: Binding(get: { selected }, set: selectPanel)) {
             ForEach(panels, id: \.self) {
               Text(panelLabel($0)).tag($0)
             }
@@ -115,7 +114,7 @@ struct RecordsDetail: View {
           }
         } else if ["timeline","overview"].contains(selected) {
           RecordsPerson(api: api, scope: bound, record: record, schema: schema, overview: selected == "overview",
-            newNote: selected == "timeline" && address["entry"] == "note", select: { panel = $0 },
+            address: address, select: selectPanel,
             navigate: navigate).id(selected)
         } else if ["conversations","history"].contains(selected), let contact = contacts.first {
           ContactsLinkedSection(api: api, contact: contact, authority: authority, section: selected,
@@ -144,6 +143,27 @@ struct RecordsDetail: View {
     }
     .navigationTitle(selected == "finance" ? recordsText("finance") : record.label.isEmpty ? recordsText("detail.title") : record.label)
     .task { await load() }
+    .sheet(isPresented: Binding(get: { contactIntent != nil }, set: { if !$0 { closeContactIntent() } })) {
+      if let intent = contactIntent {
+        if intent.action == "chooseIdentity" {
+          NavigationStack {
+            List(intent.contact["identities"].items, id: \.id) { row in
+              Button(row["senderKey"].text) {
+                navigate(address.updating(["assign":row.id], removing: ["link"]))
+              }
+            }
+            .navigationTitle(recordsText("assignment.chooseTitle"))
+            .toolbar { Button(recordsText("fields.cancel")) { closeContactIntent() } }
+          }
+        } else {
+          ContactsMatch(api: api, contact: intent.contact, authority: authority, identity: intent.identity,
+            action: intent.action) { path in
+              closeContactIntent()
+              if path != nil { Task { await loadContacts() } }
+            }.id([intent.action,intent.contact.id,intent.identity.id])
+        }
+      }
+    }
     .sheet(isPresented: $editing) {
       RecordsForm(api: api, scope: bound, catalog: catalog, record: record, suppliedSchema: schema,
         title: record.label) { _, _ in editing = false; Task { await load() } }
@@ -183,6 +203,33 @@ struct RecordsDetail: View {
         }
       }
     }
+  }
+  private var contactIntent: (contact: ChatValue, identity: ChatValue, action: String)? {
+    guard !deleted, role == "person", let first = contacts.first else { return nil }
+    let review = address["review"]
+    if !review.isEmpty {
+      return (first,.null,review == "choose" ? "merge" : "review:" + review)
+    }
+    let id = address["assign"]
+    guard !id.isEmpty || address["link"] == "1" else { return nil }
+    if id.isEmpty || id == "choose" {
+      if first["identities"].items.count == 1, let only = first["identities"].items.first {
+        return (first,only,"assign")
+      }
+      return (first,.null,"chooseIdentity")
+    }
+    for contact in contacts {
+      if let identity = contact["identities"].items.first(where: { $0.id == id }) {
+        return (contact,identity,"assign")
+      }
+    }
+    return nil
+  }
+  private func closeContactIntent() {
+    navigate(address.updating([:], removing: ["assign","link","review"]))
+  }
+  private func selectPanel(_ next: String) {
+    if next != selected { navigate(address.section(next, default: panels[0])) }
   }
   private func panelLabel(_ panel: String) -> String {
     switch panel {

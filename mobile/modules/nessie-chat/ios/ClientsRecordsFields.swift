@@ -10,7 +10,7 @@ struct RecordsField: View {
   var body: some View {
     if field["multiple"].yes {
       ForEach(value.items.indices, id: \.self) { i in
-        RecordsScalar(api: api, scope: scope, catalog: catalog, field: field, value: Binding(
+        RecordsScalar(api: api, scope: scope, catalog: catalog, field: field, pickerID: "\(field["key"].text):\(i)", value: Binding(
           get: { value.items.indices.contains(i) ? value.items[i] : .null },
           set: { replacement in
             var items = value.items
@@ -23,7 +23,7 @@ struct RecordsField: View {
       }
       Button(recordsText("fields.addAnother")) { value = .array(value.items + [.null]) }
     } else {
-      RecordsScalar(api: api, scope: scope, catalog: catalog, field: field, value: $value)
+      RecordsScalar(api: api, scope: scope, catalog: catalog, field: field, pickerID: field["key"].text, value: $value)
     }
   }
 }
@@ -33,6 +33,7 @@ private struct RecordsScalar: View {
   let scope: RecordsScope
   let catalog: ChatValue
   let field: ChatValue
+  let pickerID: String
   @Binding var value: ChatValue
   @State private var picking = false
   private var type: String { field["type"].text }
@@ -65,7 +66,7 @@ private struct RecordsScalar: View {
       Button(value.label.isEmpty ? recordsText("profiles.chooseRecord") : value.label) { picking = true }
         .sheet(isPresented: $picking) {
           RecordsPicker(api: api, scope: scope, catalog: catalog,
-            allowed: field["targetObjectIds"].items.map(\.text)) { reference in
+            pickerID: pickerID, allowed: field["targetObjectIds"].items.map(\.text)) { reference in
             value = reference
             picking = false
           }
@@ -135,29 +136,53 @@ struct RecordsPicker: View {
   let api: ChatAPI
   let scope: RecordsScope
   let catalog: ChatValue
+  var pickerID = "relationship"
   let allowed: [String]
   let choose: (ChatValue) -> Void
   @Environment(\.dismiss) private var dismiss
-  @State private var selection = ""
-  @State private var search = ""
+  @Environment(\.recordsNavigation) private var navigation
+  // Also used by creation forms hosted outside the Clients record routes.
+  @State private var localRoute = "/"
   @State private var page: ChatValue = .null
-  @State private var cursor = ""
-  @State private var previous: [String] = []
-  @State private var limit = 25
   @State private var error = ""
+  private var address: RecordsAddress { navigation?.address ?? RecordsAddress(localRoute) }
   private var objects: [ChatValue] { catalog["objects"].items.filter { allowed.contains($0.id) } }
-  private var objectID: String { selection.isEmpty ? objects.first?.id ?? "" : selection }
+  private func pickerScope(_ object: String, _ search: String) -> String {
+    [scope.team,pickerID,object,search].joined(separator: ":")
+  }
+  private var saved: (object: String, search: String)? {
+    let saved = address["reference_scope"]
+    // Match an allowed object in this field's own scope before accepting its cursor.
+    for id in objects.map(\.id).sorted(by: { $0.count > $1.count }) + [""] {
+      let prefix = pickerScope(id, "")
+      if saved.hasPrefix(prefix) { return (id,String(saved.dropFirst(prefix.count))) }
+    }
+    return nil
+  }
+  private var objectID: String { saved?.object ?? (objects.count == 1 ? objects[0].id : "") }
+  private var search: String { saved?.search ?? "" }
+  private var paging: RecordsPaging {
+    RecordsPaging(address: address, prefix: "reference_", scope: pickerScope(objectID, search))
+  }
+  private func navigate(_ route: String) {
+    if let navigation { navigation.navigate(route) }
+    else { localRoute = route }
+  }
+  private func change(object: String, search: String) {
+    navigate(paging.filtering(["reference_scope":pickerScope(object, search)]))
+  }
   private var path: String {
     recordsURL("/api/comms/crm-records/objects", ["teamId":scope.team,"objectId":objectID,
-      "query":search,"cursor":cursor,"limit":String(limit)])
+      "query":search,"cursor":paging.cursor,"limit":String(paging.limit)])
   }
   var body: some View {
     NavigationStack {
       List {
-        Picker(recordsText("profiles.object"), selection: Binding(get: { objectID }, set: { selection = $0 })) {
+        Picker(recordsText("profiles.object"), selection: Binding(get: { objectID }, set: { change(object: $0, search: search) })) {
+          if objects.count != 1 { Text(recordsText("profiles.chooseObject")).tag("") }
           ForEach(objects, id: \.id) { Text($0.label).tag($0.id) }
         }
-        TextField(recordsText("profiles.searchRecords"), text: $search)
+        TextField(recordsText("profiles.searchRecords"), text: Binding(get: { search }, set: { change(object: objectID, search: $0) }))
         if !error.isEmpty { RecordsProblem(message: error, retry: { await load() }) }
         else if page == .null && !objectID.isEmpty { ProgressView() }
         else if page["records"].items.isEmpty { Text(recordsText("profiles.noMatch")) }
@@ -169,10 +194,9 @@ struct RecordsPicker: View {
           let name = item["redactedKeys"].items.contains(nameField) ? item.id : item.label
           Button(name) { choose(.object(["objectId":item["objectId"], "recordId":item["id"], "displayName":.string(name)])) }
         }
-        RecordsPager(cursor: $cursor, previous: $previous, limit: $limit, next: page["nextCursor"].text)
+        RecordsPager(paging: paging, next: page["nextCursor"].text, navigate: navigate)
       }.navigationTitle(recordsText("profiles.chooseRecord"))
       .toolbar { Button(recordsText("fields.cancel")) { dismiss() } }
-      .onChange(of: [search,selection,String(limit)]) { _, _ in cursor = ""; previous = [] }
       .task(id: path) { await load() }
     }
   }
