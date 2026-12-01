@@ -34,7 +34,8 @@ struct ReachBatch: View {
           }
           if !batch["body"].text.isEmpty {
             if !batch["subject"].text.isEmpty { Text(batch["subject"].text).bold() }
-            Text(batch["body"].text)
+            if batch["channel"].text == "email" { ReachReadEmail(api: api, words: batch["body"].text) }
+            else { Text(batch["body"].text) }
           }
           if !batch["templateId"].text.isEmpty {
             Button(reachText("r.message.template")) { navigate(reachHome + "/templates/" + batch["templateId"].text) }
@@ -152,7 +153,8 @@ struct ReachReview: View {
             if entry["sample"] == .null { Text(reachText("c.noSample")) }
             else {
               if !entry["sample"]["subject"].text.isEmpty { Text(entry["sample"]["subject"].text).bold() }
-              Text(entry["sample"]["body"].text)
+              if preview["channel"].text == "email" { ReachReadEmail(api: api, words: entry["sample"]["body"].text) }
+              else { Text(entry["sample"]["body"].text) }
             }
           }
         }
