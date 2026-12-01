@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { createFirstEmail } from './first-email.mjs'
 import { createClientJourneys } from './journeys.mjs'
 
 const timestamp = '2026-11-04T10:30:00.000Z'
@@ -14,20 +15,22 @@ const form = {
 export function createNativeClientsFixture() {
   let journeys = createClientJourneys()
   let marker = randomUUID()
+  let firstEmail = createFirstEmail(marker, journeys.base.ids)
   let denied = false
   let replies = 0
   const control = (method, action) => {
     if (method === 'POST' && action === 'reset') {
       journeys = createClientJourneys()
       marker = randomUUID()
+      firstEmail = createFirstEmail(marker, journeys.base.ids)
       denied = false
       replies = 0
     } else if (method === 'POST' && ['deny-forms', 'allow-forms'].includes(action)) {
       denied = action === 'deny-forms'
     } else if (method === 'POST' && action === 'advance-outbox') {
       journeys.advance()
-    } else if (method !== 'GET') return { status: 400, data: {} }
-    return { status: 200, data: { marker, replies, denied, ...journeys.state() } }
+    } else if (method !== 'GET' && !(method === 'POST' && firstEmail.control(action))) return { status: 400, data: {} }
+    return { status: 200, data: { marker, replies, denied, firstEmail: firstEmail.state(), ...journeys.state() } }
   }
   const respond = async (route, request) => {
     const { pathname, searchParams } = new URL(request.url())
@@ -44,6 +47,9 @@ export function createNativeClientsFixture() {
       const { data } = JSON.parse(options.body)
       return json(transform(data))
     } }, request)
+    if (pathname === '/api/comms/email/conversations') return method === 'POST'
+      ? firstEmail.post(request.postDataJSON(), json, error) : error(405, 'METHOD_NOT_ALLOWED', 'POST required')
+    if (firstEmail.active() && pathname === '/api/comms/endpoints' && method === 'GET') return shared(firstEmail.endpoints)
     if (await journeys.handle(route, request, shared) !== false) return
     if (pathname === '/api/auth/me') return shared(me => {
       const { teamId, organizationId, projectId } = me.context

@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 
 // On the fixture host, serve the matching admin bundle (built with VITE_API_BASE_URL unset):
@@ -14,15 +15,20 @@ import XCTest
 // For the base, append -only-testing:NativeTabletTests/NativeClientsTests/testBeforeDashboard
 // and -only-testing:NativeTabletTests/NativeClientsTests/testBeforeInbox. For the candidate use the same
 // selectors with -skip-testing: instead. Each screenshot is an attachment in that revision's result bundle.
-final class NativeClientsTests: XCTestCase {
-    private let app = XCUIApplication(bundleIdentifier: "com.unlikeotherai.nessie")
-    private let pageID = "nessie.clients.page"
-    private var page: XCUIElement { app.descendants(matching: .any)[pageID].firstMatch }
-    private var menu: XCUIElement { app.descendants(matching: .any).matching(
-        NSPredicate(format: "identifier BEGINSWITH %@", "nessie.interface.menu.")
-    ).firstMatch }
+// On a landscape iPad use the same runner and select only NativeClientsPadTests/testBeforeSplitDashboard
+// or NativeClientsPadTests/testSplitDashboard under NativeTabletTests, with a separate result bundle per revision.
+class ClientsFixtureCase: XCTestCase {
+    fileprivate let app = XCUIApplication(bundleIdentifier: "com.unlikeotherai.nessie")
+    fileprivate let pageID = "nessie.clients.page"
+    fileprivate var page: XCUIElement { app.descendants(matching: .any)[pageID].firstMatch }
 
-    private struct FixtureState: Decodable {
+    fileprivate struct FixtureState: Decodable {
+        struct FirstEmail: Decodable {
+            let attempts: Int
+            let refused: Int
+            let mismatches: Int
+            let originalKey: String?
+        }
         let marker: String
         let replies: Int
         let denied: Bool
@@ -30,9 +36,10 @@ final class NativeClientsTests: XCTestCase {
         let previews: Int
         let staleWrites: Int
         let outboxBody: String
+        let firstEmail: FirstEmail
     }
 
-    private func fixture(_ action: String? = nil) throws -> FixtureState {
+    fileprivate func fixture(_ action: String? = nil) throws -> FixtureState {
         var request = URLRequest(url: URL(string: "http://127.0.0.1:6517/__clients-fixture")!)
         request.cachePolicy = .reloadIgnoringLocalCacheData
         if let action {
@@ -55,13 +62,31 @@ final class NativeClientsTests: XCTestCase {
         return try XCTUnwrap(result).get()
     }
 
-    override func setUpWithError() throws {
+    fileprivate func launchFixture(_ orientation: UIDeviceOrientation) throws {
         continueAfterFailure = false
         app.terminate()
         _ = try fixture("reset")
-        XCUIDevice.shared.orientation = .portrait
-        app.launchArguments = ["-AppleLanguages", "(en-GB)", "-AppleLocale", "en_GB"]
+        XCUIDevice.shared.orientation = orientation
+        app.launchArguments = ["-AppleLanguages", "(en-GB)", "-AppleLocale", "en_GB", "-AppleInterfaceStyle", "Light"]
         app.launch()
+    }
+
+    fileprivate func capture(_ name: String) {
+        let image = XCTAttachment(screenshot: app.screenshot())
+        image.name = name
+        image.lifetime = .keepAlways
+        add(image)
+    }
+}
+
+final class NativeClientsTests: ClientsFixtureCase {
+    private var menu: XCUIElement { app.descendants(matching: .any).matching(
+        NSPredicate(format: "identifier BEGINSWITH %@", "nessie.interface.menu.")
+    ).firstMatch }
+
+    override func setUpWithError() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .phone, "Requires iPhone")
+        try launchFixture(.portrait)
     }
 
     private func named(_ label: String, in root: XCUIElement) -> XCUIElement {
@@ -114,13 +139,6 @@ final class NativeClientsTests: XCTestCase {
         return element
     }
 
-    private func capture(_ name: String) {
-        let image = XCTAttachment(screenshot: app.screenshot())
-        image.name = name
-        image.lifetime = .keepAlways
-        add(image)
-    }
-
     func testBeforeDashboard() {
         open("Dashboard")
         _ = content("Casey Morgan", in: app.webViews.firstMatch)
@@ -166,6 +184,81 @@ final class NativeClientsTests: XCTestCase {
         XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: cleared, evaluatedWith: input)], timeout: 15), .completed)
         _ = content(reply, in: nativePage())
         XCTAssertEqual(try fixture().replies, 1)
+    }
+
+    func testFirstEmailUnknownAfterSenderRevocation() throws {
+        let marker = try fixture().marker
+        _ = try fixture("arm-first-email-" + marker)
+        open("All")
+        let newMessage = nativePage().buttons["New message"].firstMatch
+        XCTAssertTrue(newMessage.waitForExistence(timeout: 15))
+        newMessage.tap()
+        XCTAssertTrue(app.navigationBars["New message"].waitForExistence(timeout: 10))
+        // Only the armed loopback server can display this sender for the current reset.
+        _ = content("proof-" + marker + "@example.invalid", in: app)
+        let to = app.textFields["Email address"].firstMatch
+        let subject = app.textFields["Subject"].firstMatch
+        let body = app.textViews["Message"].firstMatch
+        for (field, text) in [(to, "proof@recipient.invalid"), (subject, "Studio proof"), (body, "Fixture first email " + marker)] {
+            reveal(field, in: app)
+            field.tap()
+            field.typeText(text)
+            XCTAssertEqual(field.value as? String, text)
+        }
+        let send = app.buttons["Send"].firstMatch
+        reveal(send, in: app)
+        XCTAssertTrue(send.isEnabled)
+        send.tap()
+        let check = app.buttons["Check delivery"].firstMatch
+        func waitForCheck() {
+            reveal(check, in: app)
+            let ready = NSPredicate { _, _ in check.exists && check.isEnabled && check.isHittable }
+            XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: ready, evaluatedWith: app)], timeout: 15), .completed)
+        }
+        func assertLocked() {
+            for _ in 0..<8 {
+                if to.exists && to.isHittable { break }
+                app.swipeDown()
+            }
+            XCTAssertTrue(to.exists && subject.exists)
+            XCTAssertEqual(to.value as? String, "proof@recipient.invalid")
+            XCTAssertEqual(subject.value as? String, "Studio proof")
+            XCTAssertFalse(to.isEnabled)
+            XCTAssertFalse(subject.isEnabled)
+            XCTAssertFalse(send.exists)
+        }
+        waitForCheck()
+        let lost = try fixture().firstEmail
+        let key = try XCTUnwrap(lost.originalKey)
+        XCTAssertEqual(lost.attempts, 1)
+        assertLocked()
+        reveal(check, in: app)
+        check.tap()
+        _ = content("Delivery is unconfirmed", in: app)
+        waitForCheck()
+        let revoked = try fixture().firstEmail
+        XCTAssertEqual(revoked.attempts, 2)
+        XCTAssertEqual(revoked.refused, 1)
+        XCTAssertEqual(revoked.originalKey, key)
+        assertLocked()
+
+        // Reopen from the real Inbox so the final check must read the saved receipt.
+        _ = try fixture("restore-first-email-" + marker)
+        app.terminate()
+        app.launch()
+        if !newMessage.waitForExistence(timeout: 5) { open("All") }
+        XCTAssertTrue(newMessage.waitForExistence(timeout: 15))
+        newMessage.tap()
+        _ = content("proof-" + marker + "@example.invalid", in: app)
+        waitForCheck()
+        assertLocked()
+        reveal(check, in: app)
+        check.tap()
+        _ = content("Fixture receipt " + marker, in: nativePage())
+        let recovered = try fixture().firstEmail
+        XCTAssertEqual(recovered.attempts, 3)
+        XCTAssertEqual(recovered.originalKey, key)
+        XCTAssertEqual(recovered.mismatches, 0)
     }
 
     func testContacts() {
@@ -326,5 +419,58 @@ final class NativeClientsTests: XCTestCase {
         _ = try fixture("allow-forms")
         retry.tap()
         _ = content("Studio enquiries", in: nativePage())
+    }
+}
+
+final class NativeClientsPadTests: ClientsFixtureCase {
+    private var web: XCUIElement { app.webViews.firstMatch }
+    private var clients: XCUIElement { web.links["Clients"].firstMatch }
+    private var dashboard: XCUIElement { web.links["Dashboard"].firstMatch }
+
+    override func setUpWithError() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "Requires iPad")
+        try launchFixture(.landscapeLeft)
+        let landscape = NSPredicate { [self] _, _ in app.frame.width > app.frame.height }
+        XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: landscape, evaluatedWith: app)], timeout: 20), .completed)
+        XCTAssertTrue(clients.waitForExistence(timeout: 90), app.debugDescription)
+        clients.tap()
+        XCTAssertTrue(dashboard.waitForExistence(timeout: 15), app.debugDescription)
+        XCTAssertGreaterThan(dashboard.frame.midX, clients.frame.midX)
+        dashboard.tap()
+    }
+
+    private func showQueueRow(_ row: XCUIElement) {
+        _ = row.waitForExistence(timeout: 10)
+        // Scroll the detail column without disturbing either navigation column.
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.8))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.45))
+        for _ in 0..<12 {
+            if row.exists && row.isHittable { break }
+            start.press(forDuration: 0.05, thenDragTo: end)
+        }
+        XCTAssertTrue(row.exists && row.isHittable, app.debugDescription)
+        XCTAssertTrue(clients.isHittable && dashboard.isHittable, app.debugDescription)
+        XCTAssertGreaterThan(row.frame.midX, dashboard.frame.maxX)
+    }
+
+    func testBeforeSplitDashboard() {
+        let row = web.links.matching(NSPredicate(format: "label CONTAINS %@", "Casey Morgan")).firstMatch
+        showQueueRow(row)
+        XCTAssertFalse(page.exists)
+        capture("clients-dashboard-ipad-landscape-before")
+    }
+
+    func testSplitDashboard() throws {
+        XCTAssertTrue(page.waitForExistence(timeout: 20), app.debugDescription)
+        XCTAssertFalse(web.descendants(matching: .any)[pageID].exists)
+        let row = page.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Casey Morgan")).firstMatch
+        showQueueRow(row)
+        capture("clients-dashboard-ipad-landscape-after")
+        row.tap()
+        let receipt = "Fixture receipt " + (try fixture().marker)
+        let message = page.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", receipt)).firstMatch
+        showQueueRow(message)
+        dashboard.tap()
+        showQueueRow(row)
     }
 }
