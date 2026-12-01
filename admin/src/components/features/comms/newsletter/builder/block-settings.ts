@@ -31,7 +31,7 @@ import {
   NEWSLETTER_TABLE_LOOKS,
   NEWSLETTER_VALIGNS,
   type NewsletterBlockType,
-} from '@nessie/schemas'
+} from '@nessie/schemas/newsletter-email'
 
 /**
  * Every block's settings, declared once: what each one is called, what kind of

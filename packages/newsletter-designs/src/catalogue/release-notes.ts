@@ -2,7 +2,7 @@ import {
   defineNewsletterDesign,
   type NewsletterAuthoredColumnsInput,
   type NewsletterAuthoredLeafInput,
-} from '@nessie/schemas'
+} from '@nessie/schemas/newsletter-design'
 
 /**
  * A software team's product update: what is new, improved and fixed, each

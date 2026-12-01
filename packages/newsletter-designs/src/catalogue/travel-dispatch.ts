@@ -2,7 +2,7 @@ import {
   defineNewsletterDesign,
   type NewsletterAuthoredColumnsInput,
   type NewsletterAuthoredLeafInput,
-} from '@nessie/schemas'
+} from '@nessie/schemas/newsletter-design'
 
 /**
  * A travel business's weekly letter: one destination told large, three trips

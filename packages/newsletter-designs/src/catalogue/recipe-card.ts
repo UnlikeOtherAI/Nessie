@@ -1,4 +1,4 @@
-import { defineNewsletterDesign, type NewsletterAuthoredLeafInput } from '@nessie/schemas'
+import { defineNewsletterDesign, type NewsletterAuthoredLeafInput } from '@nessie/schemas/newsletter-design'
 
 /**
  * One recipe, set out the way a cook reads it: the dish and what it takes,

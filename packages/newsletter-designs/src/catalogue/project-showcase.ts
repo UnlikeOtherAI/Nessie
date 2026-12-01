@@ -1,4 +1,4 @@
-import { defineNewsletterDesign, type NewsletterAuthoredLeafInput } from '@nessie/schemas'
+import { defineNewsletterDesign, type NewsletterAuthoredLeafInput } from '@nessie/schemas/newsletter-design'
 
 /**
  * One finished project, shown the way a builder or a studio would walk a

@@ -5,7 +5,7 @@ import {
   type NewsletterDesignEmail,
   type NewsletterStockIndustry,
   type UiLanguage,
-} from '@nessie/schemas'
+} from '@nessie/schemas/newsletter-design'
 
 /**
  * What a person has chosen of a design before starting from it: which of its

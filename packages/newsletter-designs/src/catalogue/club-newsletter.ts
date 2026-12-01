@@ -1,4 +1,4 @@
-import { defineNewsletterDesign, type NewsletterAuthoredBlockInput } from '@nessie/schemas'
+import { defineNewsletterDesign, type NewsletterAuthoredBlockInput } from '@nessie/schemas/newsletter-design'
 
 /**
  * A sports or social club's letter to its members: the next match up top,

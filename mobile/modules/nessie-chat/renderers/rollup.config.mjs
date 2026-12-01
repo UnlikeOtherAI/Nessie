@@ -1,5 +1,5 @@
 // With the workspace dependencies installed, run from the repository root:
-// npm exec --package=rollup@4.60.1 -- rollup -c mobile/modules/nessie-chat/renderers/rollup.config.mjs
+// pnpm --filter @nessie/mobile run generate:clients-renderer
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { stripTypeScriptTypes } from 'node:module'
@@ -10,6 +10,7 @@ const here = dirname(fileURLToPath(import.meta.url))
 const schemas = resolve(here, '../../../../packages/schemas/src')
 const designDir = resolve(schemas, '../../newsletter-designs/src/catalogue')
 const requireSchema = createRequire(resolve(schemas, '../package.json'))
+const publicModules = JSON.parse(readFileSync(resolve(schemas, '../package.json'), 'utf8')).exports
 const zodRoot = dirname(requireSchema.resolve('zod/package.json'))
 export default {
   input: resolve(here, 'clients-renderer.mjs'),
@@ -21,7 +22,12 @@ export default {
     name: 'offline-rendering-sources',
     resolveId(source, importer) {
       if (!importer) return source
-      if (source === 'native-design-catalogue' || source === '@nessie/schemas') return '\0' + source
+      if (source === 'native-design-catalogue') return '\0' + source
+      if (source.startsWith('@nessie/schemas/')) {
+        const target = publicModules['./' + source.slice('@nessie/schemas/'.length)]?.types
+        if (!target) throw new Error('Missing schema subpath: ' + source)
+        return resolve(schemas, '..', target)
+      }
       if (source === 'zod') return resolve(zodRoot, 'index.js')
       if (source.startsWith('/') || /^[A-Z]:[\\/]/i.test(source)) return source
       if (!source.startsWith('.')) return { id: source, external: true, moduleSideEffects: false }
@@ -31,10 +37,6 @@ export default {
       return null
     },
     load(id) {
-      if (id === '\0@nessie/schemas') {
-        return ['newsletter-email', 'newsletter-design'].map(name =>
-          'export * from ' + JSON.stringify(resolve(schemas, name + '.ts'))).join('\n')
-      }
       if (id === '\0native-design-catalogue') {
         const names = readdirSync(designDir).filter(name => name.endsWith('.ts')).sort()
         return names.map((name, index) => 'import d' + index + ' from ' + JSON.stringify(resolve(designDir, name)))
