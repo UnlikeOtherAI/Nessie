@@ -5,6 +5,7 @@ func mailText(_ key: String) -> String { ClientsText(key, "ClientsMail") }
 struct ClientsMailRoute {
   let parts: [String]
   let query: [String: String]
+  let ambiguous: Bool
   init(_ route: String) {
     var components = URLComponents(string: route)
     if let encoded = components?.percentEncodedQuery {
@@ -13,6 +14,8 @@ struct ClientsMailRoute {
     parts = (components?.percentEncodedPath ?? "").split(separator: "/").map {
       String($0).removingPercentEncoding ?? ""
     }
+    let names = (components?.queryItems ?? []).map(\.name)
+    ambiguous = Set(names).count != names.count || (components?.queryItems ?? []).contains { $0.value == nil }
     query = Dictionary((components?.queryItems ?? []).compactMap { item in
       item.value.map { (item.name, $0) }
     }, uniquingKeysWith: { first, _ in first })
@@ -148,7 +151,7 @@ private struct ClientsMailScreen: View {
             guard event == "mail.changed", route.parts.count == 1 ||
               (change["accountId"].text == route.accountID && change["source"].text == route.source) else { return }
             if change["accessEnded"].yes {
-              ClientsMailCompose.forgetForms(api: api, accountID: change["accountId"].text)
+              ClientsMailCompose.forgetForms(api: api, source: change["source"].text, accountID: change["accountId"].text)
               accounts = nil
             }
             revision += 1
@@ -173,6 +176,12 @@ private struct ClientsMailScreen: View {
     do {
       let rows = try await api.get("/api/mail/accounts")
       guard !Task.isCancelled, api.isActive, request == id else { return }
+      guard case .array = rows else { throw URLError(.badServerResponse) }
+      if route.isCompose, !rows.items.contains(where: {
+        $0.id == route.accountID && $0["source"].text == route.source && $0["canCompose"].yes
+      }) {
+        ClientsMailCompose.forgetForms(api: api, source: route.source, accountID: route.accountID)
+      }
       accounts = rows.items
       error = nil
     } catch {

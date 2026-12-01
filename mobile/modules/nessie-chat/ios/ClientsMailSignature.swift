@@ -5,6 +5,7 @@ struct ClientsMailSignature: View {
   let account: ChatValue
   @Binding var included: Bool?
   let navigate: (String) -> Void
+  var allowsOverride = true
   @State private var catalog: ChatValue = .null
   @State private var overview: ChatValue = .null
   @State private var settings: ChatValue = .null
@@ -35,9 +36,11 @@ struct ClientsMailSignature: View {
         }
       }
       if configured && settings != .null {
-        if settings["enabled"].yes || included == true {
-          Toggle(mailText("signature"), isOn: Binding(get: { included ?? settings["enabled"].yes }, set: { included = $0 }))
-          if included ?? settings["enabled"].yes { preview }
+        if settings["enabled"].yes || (allowsOverride && included == true) {
+          if allowsOverride {
+            Toggle(mailText("signature"), isOn: Binding(get: { included ?? settings["enabled"].yes }, set: { included = $0 }))
+          }
+          if (allowsOverride ? included : nil) ?? settings["enabled"].yes { preview }
         } else if settings["canManage"].yes {
           Button(mailText("sig.compose.turnOn")) { Task { await enable() } }
         }
