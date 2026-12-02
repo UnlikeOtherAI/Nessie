@@ -1,6 +1,6 @@
 import { ExecutorError, listVisibleExecutors } from '@nessie/executor-manage'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
-import { findEntitledAgent, stripProtectedAgentToolPolicy } from '@nessie/team-admin'
+import { findEntitledAgent } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { listExecutorAgentAccess } from '../../services/executor-management-reads.js'
@@ -45,7 +45,8 @@ const grants = z.array(z.object({
   .describe('Explicit-grant tools, all or nothing. Only an organisation owner or admin may grant them.')
 
 type ToolState = 'allowed' | 'refused' | 'default'
-const stateOf = (value: boolean | undefined): ToolState => value === undefined ? 'default' : value ? 'allowed' : 'refused'
+const stateOf = (value: boolean | undefined): ToolState =>
+  value === undefined ? 'default' : value ? 'allowed' : 'refused'
 
 /** The registry rows a person may grant from Access: everything but a computer's own logical tools. */
 const grantableRegistry = async (context: McpToolContext, organizationId: string) => {
@@ -137,12 +138,10 @@ export const agentAccessTools = (): McpToolDefinition[] => [
         return { code: 'VALIDATION_ERROR', error: 'Provide tools, grants or browser to change.' }
       }
       if (entries.length > 0) await runtime.setToolGrants(actor, id, entries)
-      if (ordinary !== undefined) {
-        const agent = await findEntitledAgent(context.prisma, id, entitlementScope(actor))
-        if (!agent) return NOT_FOUND
-        // The PUT replaces the ordinary policy and keeps the stored explicit grants itself.
-        const current = await stripProtectedAgentToolPolicy(context.prisma, agent.toolPolicy ?? {})
-        if (!await runtime.update(actor, id, { toolPolicy: { ...current, ...ordinary } })) return NOT_FOUND
+      // Only the named keys: the agent PUT's function sets them on the row it locks and keeps every other key,
+      // so two programs switching different tools at once never undo each other.
+      if (ordinary !== undefined && !await runtime.update(actor, id, { toolPolicyChanges: ordinary })) {
+        return NOT_FOUND
       }
       return { saved: true, access: await accessOf(context, actor, id) }
     }),
