@@ -7,14 +7,18 @@ import { personalSmsRunAuthorized } from './personal-sms-run-authority.js'
 
 const input = { receiptId: 'receipt', receivedAt: new Date(), organizationId: 'org', teamId: 'team',
   numberId: 'number', allocationId: 'allocation', agentId: 'agent', channelId: 'channel', threadId: 'thread',
-  messageId: 'message', ownerUserId: '11111111-1111-4111-8111-111111111111', grantorUserId: 'payer', projectId: null, delegateRevision: 'revision' }
+  messageId: 'message', ownerUserId: '11111111-1111-4111-8111-111111111111', grantorUserId: 'payer', projectId: null, delegateRevision: 'revision', delegateId: 'delegate', endpointId: 'endpoint' }
 const fake = (saved: Record<string, unknown>, status = 'running', consumedByRunId: string | null = null) => {
   let starts = 0
   const db = {
     organization: { findUnique: async () => ({ externalOrgId: 'external-org' }) },
     team: { findFirst: async () => ({ externalOrgId: 'external-org', externalTeamId: 'external-team' }) },
     productAccountLink: { findUnique: async () => ({ status: 'linked', uoaSub: 'subject', uoaTokenVersion: 2 }) },
-    smsOperation: { findUnique: async () => ({ input: saved }) },
+    smsOperation: { findUnique: async () => saved.runId ? { input: saved } : null },
+    smsAllocation: { findFirst: async () => ({ id: input.allocationId }) },
+    commsEndpointAgentAccess: { findFirst: async () => ({
+      personalSmsTrigger: { id: 'trigger', enabled: false, status: 'paused' },
+    }) },
     run: { findUniqueOrThrow: async () => ({ status, checkpoint: { consumedByRunId } }), create: async () => { starts++; throw new Error('unexpected') } },
     $executeRaw: async () => 1,
     $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn(db),
@@ -34,6 +38,13 @@ test('changing the responder or grant revision cannot adopt the original owner r
     await assert.rejects(personalSmsOwnerRunReply(db.prisma, input), { code: 'PERSONAL_SMS_BINDING_CHANGED' })
     assert.equal(db.starts(), 0)
   }
+})
+
+test('a paused owner SMS trigger cannot launch a fresh paid run', async () => {
+  const db = fake({})
+  await assert.rejects(personalSmsOwnerRunReply(db.prisma, { ...input, delegateRevision: new Date().toISOString() }),
+    { code: 'PERSONAL_SMS_BINDING_CHANGED' })
+  assert.equal(db.starts(), 0)
 })
 
 test('expired owner SMS cannot restart inference or dispatch a delayed private reply', async () => {

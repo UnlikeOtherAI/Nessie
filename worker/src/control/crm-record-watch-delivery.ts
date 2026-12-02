@@ -10,7 +10,7 @@ import { crmWatchNotice } from './crm-record-watch-copy.js'
 
 export const deliverCrmRecordWatch = async (tx: Prisma.TransactionClient, input: {
   watch: CommsCrmRecordWatch; actor?: AuthorizedActionContext; deliveryId: string;
-  summary: string; eventIds: string[]; structure: boolean; health?: boolean;
+  triggerId?: string; summary: string; eventIds: string[]; structure: boolean; health?: boolean;
 }): Promise<void> => {
   const { watch } = input
   const agent = watch.target === 'me'
@@ -39,6 +39,7 @@ export const deliverCrmRecordWatch = async (tx: Prisma.TransactionClient, input:
     })
     return
   }
+  if (!input.triggerId) throw new Error('CRM_WATCH_TRIGGER_UNAVAILABLE')
   if (!input.actor) throw new Error('CRM_WATCH_IDENTITY_REQUIRED')
   // Give an agent a reference, not the human's private field values. Its own
   // DeepCRM tool read still applies both the human and agent policy.
@@ -59,8 +60,10 @@ export const deliverCrmRecordWatch = async (tx: Prisma.TransactionClient, input:
     uoaIdentity: input.actor.actionContext.uoaIdentity,
     authorizerOrigin: input.actor.actionContext.authorizerOrigin })
   const claim = await claimThreadRunOrPend(tx, { agentId: agent.id, threadId: home.threadId,
-    pending: { actorContext: actor, channelId: home.channelId, messageId: kickoff.id, interactive: false } })
+    pending: { actorContext: actor, channelId: home.channelId, messageId: kickoff.id, interactive: false,
+      triggerId: input.triggerId, triggerDeliveryId: input.deliveryId } })
   if (claim === 'claimed') await startAgentRun(tx, { actorContext: actor, agentId: agent.id,
     channelId: home.channelId, messageId: kickoff.id, organizationId: watch.organizationId,
-    purpose: 'Review a watched CRM update', threadId: home.threadId })
+    purpose: 'Review a watched CRM update', threadId: home.threadId,
+    triggerId: input.triggerId, triggerDeliveryId: input.deliveryId })
 }
