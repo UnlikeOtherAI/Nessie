@@ -31,11 +31,15 @@ const uuid = () => crypto.randomUUID()
 
 const approval = { id: approvalId, content: 'Publish the meeting notes?', createdAt: '2026-11-25T10:01:00Z' }
 const update = { id: updateId, content: 'Project update', createdAt: '2026-11-25T10:00:00Z' }
+const general = channels.find(room => room.id === ids.general)
+const futureId = '00000001-0000-4000-8000-000000000401'
+const future = { id: futureId, threadId: general.defaultThreadId, channelId: general.id, role: 'assistant',
+  content: 'A newer Nessie sent a card this app cannot draw yet.', createdAt: '2026-11-25T10:02:00Z' }
 let server
 let base
 
 before(async () => {
-  const chat = createSidebarChat({ seeds: [approval, update] })
+  const chat = createSidebarChat({ seeds: new Map([[thread, [approval, update]], [general.defaultThreadId, [future]]]) })
   server = createServer(async (req, res) => {
     let body = ''
     for await (const chunk of req) body += chunk
@@ -146,6 +150,17 @@ describe('messages', () => {
     assert.deepEqual(named.json.data.message.metadata.mentions.agentIds, [ids.cto])
     const inRoom = await call('POST', messages(ctoRoom.defaultThreadId), product, { content: 'In the room' })
     assert.equal(inRoom.json.data.message.threadId, ctoRoom.defaultThreadId)
+  })
+})
+
+describe('General', () => {
+  it('holds its one seeded message, readable by id, and Watercooler does not', async () => {
+    const read = await list(messages(general.defaultThreadId))
+    assert.deepEqual(read.map(item => item.id), [futureId])
+    const one = (await call('GET', messages(general.defaultThreadId) + '/' + futureId, product)).json.data.message
+    assert.equal(one.id, futureId)
+    assert.ok(!(await list(messages())).some(item => item.id === futureId))
+    assert.deepEqual(await list(messages(general.defaultThreadId), billing), [])
   })
 })
 

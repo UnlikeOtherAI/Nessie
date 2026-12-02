@@ -327,22 +327,22 @@ export function createNativeChatDemo({ viewer, threads, seeds, now = () => new D
 }
 
 /**
- * The demo's chat: the viewer is the Product team's person, the writable threads are Watercooler and the
+ * The demo's chat: the viewer is the Product team's person, the writable threads are Watercooler, General and the
  * CTO's room with its conversations (the only threads with an agent, so the only place Set goal works),
- * and `seeds` are the messages that exist before anyone writes.
+ * and `seeds` (`Map<threadId, message[]>`) are the messages that exist before anyone writes.
  */
 export function createSidebarChat({ seeds, now }) {
-  const room = channels.find(item => item.id === ids.watercooler)
+  const rooms = [ids.watercooler, ids.general].map(roomId => channels.find(item => item.id === roomId))
   const cto = channels.find(item => item.id === ids.ctoDm)
   const agentThread = { channelId: cto.id, agentIds: [ids.cto] }
   return createNativeChatDemo({
     viewer: { id: me.user.id, displayName: me.user.displayName, teamId: ids.team },
     threads: new Map([
-      [room.defaultThreadId, { channelId: room.id, agentIds: [] }],
+      ...rooms.map(room => [room.defaultThreadId, { channelId: room.id, agentIds: [] }]),
       [cto.defaultThreadId, agentThread],
       ...Array.from({ length: 20 }, (_, index) => [conversationId(ids.cto, index), agentThread]),
     ]),
-    seeds: new Map([[room.defaultThreadId, seeds]]),
+    seeds,
     now,
   })
 }

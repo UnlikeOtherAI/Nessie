@@ -8,6 +8,8 @@ import { createSidebarChat } from './native-chat-demo.mjs'
 const channel = channels.find(room => room.id === ids.watercooler)
 const thread = channel.defaultThreadId
 const messagesPath = '/api/threads/' + thread + '/messages'
+// The message in General that names an unknown component: open it at `?message=` on its thread.
+const FUTURE_MESSAGE_ID = '00000001-0000-4000-8000-000000000401'
 const basic = 'https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json'
 const gate = {
   approvalId: '00000001-0000-4000-8000-000000000303', action: 'knowledge.page.publish', status: 'pending',
@@ -19,8 +21,9 @@ const result = {
       { id: 'summary', component: 'Text', text: { '@path': '/summary' } },
     ], dataModel: { summary: 'The native A2UI card rendered.' } },
 }
-function message(id, content, component, metadata, createdAt) {
-  return { id, channelId: channel.id, threadId: thread, role: 'assistant', agentId: ids.cto,
+function message(id, content, component, metadata, createdAt, room = channel) {
+  const thread = room.defaultThreadId
+  return { id, channelId: room.id, threadId: thread, role: 'assistant', agentId: ids.cto,
     content, createdAt, attachmentCount: 0, metadata, chatSurface: { version: '1.0', createSurface: {
       catalogId: 'nessie.works:chat/v1', surfaceId: 'message/' + id,
       components: [
@@ -42,7 +45,13 @@ const update = message('00000001-0000-4000-8000-000000000301', 'Project update',
   'IntegrationResults', { uiCards: [result] }, '2026-11-25T10:00:00Z')
 // What the phone writes while a person uses the demo: sends, replies, goals and DeepWater plans. It is the
 // Product team's alone; the Billing team gets the API's answer for a thread or research it cannot see.
-const chat = createSidebarChat({ seeds: [approval, update] })
+// General holds one card from a component this phone has no name for. Its graph is well formed, so the
+// phone offers Open conversation; the web's catalog does not know the name either and reads the message
+// as its text. Watercooler is untouched, so captures of it stay matched.
+const general = channels.find(room => room.id === ids.general)
+const future = message(FUTURE_MESSAGE_ID, 'A newer Nessie sent a card this app cannot draw yet.', 'FutureWidget', {},
+  '2026-11-25T10:02:00Z', general)
+const chat = createSidebarChat({ seeds: new Map([[thread, [approval, update]], [general.defaultThreadId, [future]]]) })
 // Two real membership rows exercise the same session rotation used by a local installation.
 const teamNames = new Map([[ids.team, 'Product'], [ids.billingTeam, 'Billing']])
 const invite = { inviteId: 'design-invite', teamId: 'design', organizationId: ids.org,
