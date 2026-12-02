@@ -75,6 +75,18 @@ private struct MenuEntryContents: View {
     "book": "book", "bot": "bolt", "checklist": "checklist", "database": "cylinder", "phone": "phone",
     "message": "bubble.left", "sliders": "slider.horizontal.3",
   ]
+  /// Whether the person is around, or the computer an agent runs on answers. A person who is
+  /// away from the app and a state nobody knows are a quiet ring, never a colour.
+  @ViewBuilder private var presenceDot: some View {
+    if let state = entry.presence {
+      let quiet = state == "offline" || state == "unknown"
+      Circle().fill(quiet ? palette.list : palette.presence(state))
+        .frame(width: 9, height: 9)
+        .overlay(Circle().stroke(quiet ? palette.muted : palette.list, lineWidth: 1.5))
+        .offset(x: 2, y: 2)
+        .accessibilityHidden(true)
+    }
+  }
   var body: some View {
     HStack(spacing: 8) {
       ForEach(MenuRowContentSlot.allCases, id: \.self) { slot in
@@ -82,8 +94,10 @@ private struct MenuEntryContents: View {
         case .leading:
           if let glyph = entry.glyph {
             ChatAvatar(name: entry.title, photo: entry.avatar ?? "", glyph: glyph, size: 26, background: .clear, foreground: palette.ink)
+              .overlay(alignment: .bottomTrailing) { presenceDot }
           } else if let icon = entry.icon, let symbol = Self.symbols[icon] {
             Image(systemName: symbol).frame(width: 24).accessibilityHidden(true)
+              .overlay(alignment: .bottomTrailing) { presenceDot }
           }
         case .title:
           VStack(alignment: .leading, spacing: 2) {
@@ -156,7 +170,11 @@ private struct MenuColumnEntry: View {
   }
   private var accessibilityState: String {
     let expansion = entry.expanded.map { L($0 ? "Expanded" : "Collapsed") }
-    let details = [entry.hint, entry.countLabel ?? entry.count, entry.unreadLabel ?? entry.unread,
+    let presence: String? = entry.presence.flatMap {
+      $0 == "online" ? L("Online") : $0 == "away" ? L("Away")
+        : $0 == "offline" || $0 == "unavailable" ? L("Offline") : nil
+    }
+    let details = [entry.hint, presence, entry.countLabel ?? entry.count, entry.unreadLabel ?? entry.unread,
       entry.badgeLabel ?? entry.badge, expansion].compactMap { $0 }
     return (details + (entry.accessories ?? []).map(\.label)).joined(separator: ", ")
   }

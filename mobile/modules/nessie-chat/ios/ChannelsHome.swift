@@ -30,6 +30,40 @@ struct ChannelsHomeData {
   var attention: ChatValue = .null
   var threadsUnread = 0
   var presence: [String: ChatValue] = [:]
+  /// Whether the computer a local agent runs on answers now, by agent. Read beside the menu,
+  /// one agent at a time, as the web's `AgentAvailability` does: an ordinary agent has no entry.
+  var availability: [String: Availability] = [:]
+
+  struct Availability: Equatable {
+    let state: String
+    let until: Date
+  }
+
+  /// An agent that runs on a person's computer rather than with a hosted provider.
+  static func runsLocally(_ agent: ChatValue) -> Bool {
+    let provider = agent["provider"].text
+    return provider == "local/ollama" || provider == "executor/chatgpt"
+      || !agent["localInferenceBindingId"].text.isEmpty
+  }
+
+  /// The agents whose rows may carry a readiness dot: the local ones, and the built-in ones a
+  /// person may have pointed at their own computer.
+  var availabilityCandidates: [ChatValue] {
+    var seen = Set<String>()
+    return (agents + [assistant["agent"]]).filter {
+      !$0.id.isEmpty && (Self.runsLocally($0) || $0["systemManaged"].yes) && seen.insert($0.id).inserted
+    }
+  }
+
+  static func readAvailability(of agent: ChatValue, _ api: ChatAPI) async -> Availability? {
+    guard let value = try? await api.get("/api/agents/" + agent.id + "/availability") else { return nil }
+    // A built-in agent has a dot only once it runs on somebody's computer.
+    guard runsLocally(agent) || !value["inference"]["provider"].text.isEmpty else { return nil }
+    guard let until = chatDate(value["validUntil"].text) else {
+      return Availability(state: "unknown", until: .distantFuture)
+    }
+    return Availability(state: value["availability"].text, until: until)
+  }
 
   static func read(_ api: ChatAPI) async throws -> Self {
     async let me = api.get("/api/auth/me")
@@ -200,7 +234,8 @@ extension ChannelsHomeData {
     }
     func row(_ id: String, title: String, depth: Int, icon: String? = nil, avatar: String? = nil,
       glyph: String? = nil, unread count: Int = 0, emphasized: Bool = false, hint: String? = nil,
-      accessories: [MenuAccessory]? = nil, to destination: Destination?, disclosure: Bool? = nil) -> MenuEntry
+      accessories: [MenuAccessory]? = nil, presence: String? = nil, to destination: Destination?,
+      disclosure: Bool? = nil) -> MenuEntry
     {
       // A row is one tap target: it opens, or a group row opens and closes.
       var commands: [MenuCommand] = []
@@ -217,13 +252,14 @@ extension ChannelsHomeData {
       return MenuEntry(id: id, kind: "row", depth: depth, title: title, hint: hint, count: nil, countLabel: nil,
         unread: text, unreadLabel: label, badge: nil, badgeLabel: nil, icon: icon, avatar: avatar, glyph: glyph,
         expanded: disclosure, selected: nil, ancestor: nil, emphasized: emphasized ? true : nil,
-        starred: nil, accessories: accessories, commands: commands, reorder: nil, reorderGroup: nil)
+        starred: nil, presence: presence, accessories: accessories, commands: commands, reorder: nil,
+        reorderGroup: nil)
     }
     func note(_ id: String, _ text: String, depth: Int) -> MenuEntry {
       MenuEntry(id: id, kind: "note", depth: depth, title: text, hint: nil, count: nil, countLabel: nil, unread: nil,
         unreadLabel: nil, badge: nil, badgeLabel: nil, icon: nil, avatar: nil, glyph: nil, expanded: nil,
-        selected: nil, ancestor: nil, emphasized: nil, starred: nil, accessories: nil, commands: [], reorder: nil,
-        reorderGroup: nil)
+        selected: nil, ancestor: nil, emphasized: nil, starred: nil, presence: nil, accessories: nil, commands: [],
+        reorder: nil, reorderGroup: nil)
     }
     func roomRow(_ room: ChatValue, prefix: String = "", depth: Int) -> MenuEntry {
       let locked = room["visibility"].text == "protected" || room["visibility"].text == "private"
@@ -269,6 +305,7 @@ extension ChannelsHomeData {
         hint: person.id == viewerID ? L("you") : nil,
         accessories: emoji.isEmpty ? nil : [MenuAccessory(label: status?["statusLabel"].text.nilIfEmpty ?? emoji,
           text: emoji, icon: nil, warning: nil, progress: nil)],
+        presence: status?["state"].text.nilIfEmpty ?? "offline",
         to: room.map { Destination.path("/channels/" + $0.id) } ?? Destination.person(userID: person.id))
     }
     func agentName(_ agent: ChatValue) -> String { agent["displayName"].text.nilIfEmpty ?? agent["name"].text }
@@ -277,12 +314,20 @@ extension ChannelsHomeData {
       let photo = agent["avatarUrl"].text
       return photo.hasPrefix("https://") ? (nil, photo, "") : ("bot", nil, nil)
     }
+    /// The dot on an agent that runs on a computer: whether that computer answers now. Red when
+    /// it does not, as on the web; an agent with a hosted model has none.
+    func agentPresence(_ agent: ChatValue) -> String? {
+      guard let known = availability[agent.id] else { return Self.runsLocally(agent) ? "unknown" : nil }
+      guard known.until > now else { return "unknown" }
+      return known.state == "online" ? "online" : known.state == "offline" ? "unavailable" : "unknown"
+    }
     func agentRow(_ room: ChatValue, prefix: String = "") -> MenuEntry? {
       if let agent = agents.first(where: { $0["channelIds"].items.contains(.string(room.id)) }) {
         let title = agentName(agent)
         let picture = agentPicture(agent)
         return row(prefix + "agent:" + agent.id, title: title, depth: 1, icon: picture.icon, avatar: picture.avatar,
-          glyph: picture.glyph, unread: unread(room), to: .path("/channels/" + room.id))
+          glyph: picture.glyph, unread: unread(room), presence: agentPresence(agent),
+          to: .path("/channels/" + room.id))
       }
       guard kind(room) == "external_agent" || kind(room) == "system_agent" else { return nil }
       return row(prefix + "agent:" + room.id, title: room["label"].text, depth: 1, icon: "bot", unread: unread(room),
@@ -297,6 +342,7 @@ extension ChannelsHomeData {
       let title = L("Personal Assistant")
       return row(prefix + "assistant", title: title, depth: 1, icon: picture.icon, avatar: picture.avatar,
         glyph: picture.glyph, unread: unread(assistantRoom),
+        presence: assistantAgent.id.isEmpty ? nil : agentPresence(assistantAgent),
         to: assistantRoom.map { Destination.path("/channels/" + $0.id) } ?? Destination.assistant)
     }
     func header(_ id: String, _ title: String, unread count: Int, icon: String?, create: (String, String)?)
@@ -313,8 +359,8 @@ extension ChannelsHomeData {
       }
       return MenuEntry(id: id, kind: "header", depth: 0, title: title, hint: nil, count: nil, countLabel: nil,
         unread: text, unreadLabel: label, badge: nil, badgeLabel: nil, icon: icon, avatar: nil, glyph: nil,
-        expanded: open, selected: nil, ancestor: nil, emphasized: nil, starred: nil, accessories: nil,
-        commands: commands, reorder: nil, reorderGroup: nil)
+        expanded: open, selected: nil, ancestor: nil, emphasized: nil, starred: nil, presence: nil,
+        accessories: nil, commands: commands, reorder: nil, reorderGroup: nil)
     }
     func section(_ id: String, _ title: String, unread count: Int, icon: String? = nil,
       create: (String, String)? = nil, rows: [MenuEntry])
@@ -375,6 +421,7 @@ extension ChannelsHomeData {
           let picture = agentPicture(agent)
           starredOrder.append(.rows([row("starred:agent:" + agent.id, title: agentName(agent), depth: 1,
             icon: picture.icon, avatar: picture.avatar, glyph: picture.glyph, unread: unread(room),
+            presence: agentPresence(agent),
             to: room.map { Destination.path("/channels/" + $0.id) } ?? Destination.path("/agents/" + agent.id))]))
         }
       default:
