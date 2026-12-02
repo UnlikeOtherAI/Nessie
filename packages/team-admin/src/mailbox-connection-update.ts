@@ -230,7 +230,9 @@ export const updateMailboxConnection = async (
     if (proved && input.password !== undefined) {
       const sealed = {
         keyVersion: toEncryptionKeyRing(options.encryptionSecret).activeVersion,
-        secretCiphertext: sealSecret(options.encryptionSecret, proved.password, AT_REST_SECRET_PURPOSE.mailboxCredential),
+        secretCiphertext: sealSecret(
+          options.encryptionSecret, proved.password, AT_REST_SECRET_PURPOSE.mailboxCredential,
+        ),
       }
       await tx.mailboxConnectionCredential.upsert({
         create: { connectionId: connection.id, ...sealed }, update: sealed, where: { connectionId: connection.id },
