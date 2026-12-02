@@ -78,6 +78,9 @@ final class ChannelsHomeStore: ObservableObject {
       data = fresh
       problem = nil
       compose()
+      // A conversation opened from this list starts from what the list already read.
+      ChatSeeds.shared.remember(ChatDirectory(home: fresh), generation: api.generation)
+      ChatSeeds.shared.remember(favorites: fresh.favorites, generation: api.generation)
     } catch is CancellationError {
     } catch {
       guard api.isActive, !Task.isCancelled else { return }
@@ -173,6 +176,19 @@ final class ChannelsHomeStore: ObservableObject {
     }
   }
 
+  /// The conversation with a person, when the list already holds its room.
+  func knownDirectMessage(with user: String) -> String? {
+    data?.channels.first {
+      $0["type"].text == "dm" && $0["dmUserId"].text == user && $0["systemChannelType"].text.isEmpty
+        && !$0["isGroupDm"].yes
+    }.map { "/channels/" + $0.id }
+  }
+
+  var knownAssistantRoom: String? {
+    let room = data?.assistant["channel"].id ?? ""
+    return room.isEmpty ? nil : "/channels/" + room
+  }
+
   /// Open a person's conversation, creating the DM the first time.
   func directMessage(with user: String) async -> String? {
     guard api.isActive else { return nil }
@@ -200,25 +216,29 @@ struct ChannelsRoute: Hashable {
   let path: String
 }
 
-/// The Channels tab: the team bar, the menu and every conversation opened from it,
-/// all in one navigation stack with one system navigation bar.
+/// What the Channels home asks of the navigation stack that hosts it. The stack owns
+/// every screen above the home, so the home only says which conversation to open.
+final class ChannelsHomeNavigation: ObservableObject {
+  /// False while a conversation or a page covers the home.
+  @Published var isTop = true
+  var open: (String) -> Void = { _ in }
+  /// What a sheet opened from the home asks for, in a conversation's own vocabulary.
+  var conversation: (String, String) -> Void = { _, _ in }
+}
+
+/// The Channels tab's root: the team bar and the menu. The phone's navigation stack
+/// hosts it and pushes every conversation opened from it.
 struct ChannelsHomeView: View {
   @EnvironmentObject private var palette: ChatPalette
   @ObservedObject var api: ChatAPI
-  @StateObject private var store: ChannelsHomeStore
-  @State private var path: [ChannelsRoute] = []
+  @ObservedObject var store: ChannelsHomeStore
+  @ObservedObject var navigation: ChannelsHomeNavigation
   @State private var account = false
   @Environment(\.displayScale) private var displayScale
   @State private var width: CGFloat = 0
   @State private var trailingWidth: CGFloat = 0
   @State private var offline = false
   let action: (String, String) -> Void
-
-  init(api: ChatAPI, action: @escaping (String, String) -> Void) {
-    self.api = api
-    self.action = action
-    _store = StateObject(wrappedValue: ChannelsHomeStore(api: api))
-  }
 
   private var bar: ChannelsHomeData.Bar { store.data?.bar ?? .init() }
 
@@ -235,78 +255,50 @@ struct ChannelsHomeView: View {
     }
     return bar.userPhoto
   }
-  private var creationAvailable: Bool { api.isActive && store.menu != nil && path.isEmpty && !account }
+  private var creationAvailable: Bool { api.isActive && store.menu != nil && navigation.isTop && !account }
 
   var body: some View {
-    NavigationStack(path: $path) {
-      home
-        .background(NativeChatStatusInkObserver())
-        .navigationTitle("")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(palette.rail, for: .navigationBar)
-        .toolbarBackground(.visible, for: .navigationBar)
-        .toolbarColorScheme(palette.railScheme, for: .navigationBar)
-        .toolbar { if api.isActive { homeBar } }
-        .navigationDestination(for: ChannelsRoute.self) { route in
-          if let api = store.page(route.path) {
-            let send: ChatAction = { id, value in handle(id, value) }
-            NativeChatPage(api: api, path: route.path, action: send)
-              .environment(\.channelSectionAction, { send("channel-section", $0) })
-              .environment(\.openMessagePresenter, { send("present-message", $0) })
-              .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: palette.clearance) }
-              .onAppear { store.visited(route.path) }
-          }
+    home
+      .background(NativeChatStatusInkObserver())
+      .navigationTitle("")
+      .navigationBarTitleDisplayMode(.inline)
+      .toolbar { if api.isActive { homeBar } }
+      .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+      .tint(palette.railInk)
+      .accessibilityIdentifier("nessie.channels.home")
+      .sheet(isPresented: $account, onDismiss: { action("status-ink", "") }) {
+        ChatAccountMenu(api: api, action: { id, value in
+            // The menu asks for other accounts when it opens; only leaving it closes it.
+            if id != "accounts" && id != "switch-account" { account = false }
+            navigation.conversation(id, value)
+          }, close: { account = false })
+          .background(NativeChatStatusInkObserver())
+      }
+      .onChange(of: palette.focused, initial: true) { _, enabled in store.focused = enabled }
+      .onChange(of: api.credentialRevision) { _, _ in
+        if store.problem != nil { store.scheduleReload(after: .zero) }
+      }
+      .onChange(of: creationAvailable, initial: true) { _, available in
+        action("creation-available", available ? "true" : "false")
+      }
+      .task {
+        let monitor = NWPathMonitor()
+        let (updates, continuation) = AsyncStream<Bool>.makeStream(bufferingPolicy: .bufferingNewest(1))
+        monitor.pathUpdateHandler = { continuation.yield($0.status == .unsatisfied) }
+        monitor.start(queue: DispatchQueue(label: "works.nessie.channels.connectivity"))
+        defer {
+          monitor.cancel()
+          continuation.finish()
         }
-    }
-    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-    .tint(palette.railInk)
-    .accessibilityIdentifier("nessie.channels.home")
-    .sheet(isPresented: $account, onDismiss: { action("status-ink", "") }) {
-      ChatAccountMenu(api: api, action: { id, value in
-          // The menu asks for other accounts when it opens; only leaving it closes it.
-          if id != "accounts" && id != "switch-account" { account = false }
-          handle(id, value)
-        }, close: { account = false })
-        .background(NativeChatStatusInkObserver())
-    }
-    .task {
-      api.authorizationFailed = { action("renew", "") }
-      await store.start()
-    }
-    .onChange(of: palette.focused, initial: true) { _, enabled in store.focused = enabled }
-    .onChange(of: api.credentialRevision) { _, _ in
-      if store.problem != nil { store.scheduleReload(after: .zero) }
-    }
-    .onChange(of: creationAvailable, initial: true) { _, available in
-      action("creation-available", available ? "true" : "false")
-    }
-    .onDisappear {
-      action("creation-available", "false")
-      store.stop()
-    }
-    .task {
-      let monitor = NWPathMonitor()
-      let (updates, continuation) = AsyncStream<Bool>.makeStream(bufferingPolicy: .bufferingNewest(1))
-      monitor.pathUpdateHandler = { continuation.yield($0.status == .unsatisfied) }
-      monitor.start(queue: DispatchQueue(label: "works.nessie.channels.connectivity"))
-      defer {
-        monitor.cancel()
-        continuation.finish()
+        for await disconnected in updates {
+          let reconnected = offline && !disconnected
+          offline = disconnected
+          if reconnected { store.scheduleReload(after: .zero) }
+        }
       }
-      for await disconnected in updates {
-        let reconnected = offline && !disconnected
-        offline = disconnected
-        if reconnected { store.scheduleReload(after: .zero) }
+      .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+        store.scheduleReload(after: .zero)
       }
-    }
-    .onChange(of: path) { old, next in
-      store.released(keeping: next.map(\.path))
-      // A conversation may have been starred or read; the home shows it on return.
-      if next.count < old.count { store.scheduleReload(after: .zero) }
-    }
-    .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
-      store.scheduleReload(after: .zero)
-    }
   }
 
   @ViewBuilder private var home: some View {
@@ -358,7 +350,7 @@ struct ChannelsHomeView: View {
           Menu {
             Menu {
               ForEach(store.recents, id: \.id) { recent in
-                Button(recent.title, systemImage: "number") { path = [ChannelsRoute(path: "/channels/" + recent.id)] }
+                Button(recent.title, systemImage: "number") { navigation.open("/channels/" + recent.id) }
               }
             } label: { Label(L("Recent channels"), systemImage: "clock.arrow.circlepath") }
             Button { action("present-web", "/alerts") } label: {
@@ -440,42 +432,17 @@ struct ChannelsHomeView: View {
     }
   }
 
+  /// A room the home already lists opens at once; only a first conversation waits for its room.
   private func open(_ destination: ChannelsHomeData.Destination) {
     switch destination {
     case .path(let target):
-      path = [ChannelsRoute(path: target)]
+      navigation.open(target)
     case .person(let user):
-      Task { if let target = await store.directMessage(with: user) { path = [ChannelsRoute(path: target)] } }
+      if let known = store.knownDirectMessage(with: user) { navigation.open(known) }
+      else { Task { if let target = await store.directMessage(with: user) { navigation.open(target) } } }
     case .assistant:
-      Task { if let target = await store.assistantRoom() { path = [ChannelsRoute(path: target)] } }
-    }
-  }
-
-  /// What a conversation asks of its host. Anything not native yet opens in the web tab.
-  private func handle(_ id: String, _ value: String) {
-    switch id {
-    case "navigate":
-      guard value.hasPrefix("/") else { return }
-      if ChannelsRoute.isNative(value) {
-        // A link from a room, thread or inbox is a push even when its URL is in another room.
-        guard path.last?.path != value else { return }
-        path.append(ChannelsRoute(path: value))
-      } else {
-        action("present-web", value)
-      }
-    case "back", "close":
-      if !path.isEmpty { path.removeLast() }
-    case "present-web":
-      action(id, value.isEmpty ? (path.last?.path ?? "/channels") : value)
-    case "present-message":
-      // channel/thread/root/message: open that conversation natively.
-      let parts = value.split(separator: "/").map(String.init)
-      guard parts.count == 4, parts.allSatisfy({ UUID(uuidString: $0) != nil }) else { return }
-      let room = "/channels/" + parts[0] + "/threads/" + parts[1]
-      path.append(ChannelsRoute(path: parts[2] == parts[3] ? room : room + "/replies/" + parts[2]))
-    default:
-      // Sections, sheets and anything else that is still a web screen.
-      action(id, value)
+      if let known = store.knownAssistantRoom { navigation.open(known) }
+      else { Task { if let target = await store.assistantRoom() { navigation.open(target) } } }
     }
   }
 }

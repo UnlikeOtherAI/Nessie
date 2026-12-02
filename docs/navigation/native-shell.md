@@ -53,6 +53,12 @@ boundaries; the native app must also compile when its module dependencies change
 
 ### Navigation and native chrome
 
+An iPhone build that advertises `nativeStack: 1` draws every phone screen, web
+pages included, in one system navigation controller with one bar. It replaces
+the React Native screen bar and the page's own stack motion on that build; read
+[the native stack](native-stack.md) for its messages and its Back rules. The
+rest of this chapter describes every other shell.
+
 Android WebView sends a load-start event when the admin calls `pushState` or
 `replaceState`. The pinned WebView patch marks those history notifications.
 The shell retires native menu owners and chat grants when a document loads or

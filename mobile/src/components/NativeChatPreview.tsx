@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { StyleSheet } from 'react-native'
+import { Platform, StyleSheet } from 'react-native'
 import { requireOptionalNativeModule } from 'expo-modules-core'
 import { type NativeChatAction } from '../../modules/nessie-chat'
 import { getChatModule, getChatScreen } from '../../modules/nessie-chat/platform'
@@ -9,6 +9,9 @@ import type { NativeShellPresentation } from './native-shell-presentation'
 import { nativeChatApiOrigin, nativeChatGrant } from '../lib/native-chat-origin'
 import { ADMIN_URL, APP_VARIANT } from '../app-variant'
 import { nativeReadableForeground } from '../lib/native-readable-foreground'
+import {
+  NATIVE_STACK_IDLE, parseNativeStackTop, type NativeStackMessage, type NativeStackTop,
+} from '../lib/native-stack'
 
 type ColumnBounds = { left: number; top: number; width: number; height: number }
 type Destination = {
@@ -28,6 +31,16 @@ const chatModule = (__DEV__ || process.env.EXPO_PUBLIC_RELEASE_CHANNEL === 'dire
   && APP_VARIANT.id === 'nessie' && process.env.EXPO_PUBLIC_NATIVE_CHAT_PREVIEW === '1' ? getChatModule() : null
 export const chatApiOrigin = nativeChatApiOrigin(ADMIN_URL, process.env.EXPO_PUBLIC_CHAT_API_ORIGIN)
 export const chatPreviewEnabled = Boolean(chatModule && chatApiOrigin)
+/**
+ * The iPhone presents every screen, web ones included, in one system navigation
+ * stack (modules/nessie-chat/ios/PhoneStack.swift). The stack reduces the page's
+ * messages itself, so they are handed to it one by one in the order they came.
+ */
+export const nativeStackEnabled = chatPreviewEnabled && Platform.OS === 'ios'
+  && chatModule?.phoneStackVersion === 1 && typeof chatModule.stackMessage === 'function'
+export const sendNativeStack = (message: NativeStackMessage): void => {
+  if (nativeStackEnabled) chatModule?.stackMessage?.(JSON.stringify(message))
+}
 const presentsCreation = (path: string) => path === '/channels/new' || path === '/compose/channel' || path === '/compose/project'
 const presentsSheet = (path: string) => path === '/account-menu' || presentsCreation(path)
 const Screen = chatModule ? getChatScreen() : null
@@ -66,6 +79,7 @@ export function useNativeChatPreview(
   const [columns, setColumns] = useState<Column[]>([])
   const [webMenuOpen, setWebMenuOpen] = useState(false)
   const [creationOwner, setCreationOwner] = useState<string | null>(null)
+  const [stackTop, setStackTop] = useState<NativeStackTop>(NATIVE_STACK_IDLE)
   // The outgoing native scene remains mounted while the next menu obtains its command owner.
   const drawnScope = useRef<string | undefined>(undefined)
   const unavailableMenus = useRef(new Set<string>())
@@ -85,6 +99,7 @@ export function useNativeChatPreview(
     drawnScope.current = undefined
     unavailableMenus.current.clear()
     setCreationOwner(null)
+    sendNativeStack({ t: 'reset' })
     chatModule?.retire(''); setScreens([]); setColumns([]); setDestination(null); setWebMenuOpen(false)
   }, [])
   const receiveColumn = (raw: unknown, source: string) => {
@@ -105,6 +120,7 @@ export function useNativeChatPreview(
       return Number.isFinite(value) && value >= -1 && value <= 16384
     }) || !Array.isArray(kind === 'panel' ? model?.controls : model?.entries)) {
       if (kind === 'menu' && routeKey && !departing) unavailableMenus.current.add(routeKey)
+      sendNativeStack({ t: 'regionGone', owner })
       setColumns(current => current.filter(column => column.owner !== owner))
       return
     }
@@ -112,6 +128,9 @@ export function useNativeChatPreview(
       unavailableMenus.current.delete(routeKey)
       drawnScope.current = generation
     }
+    if (kind === 'panel') sendNativeStack({ t: 'panel', owner, revision, bounds, panel: model })
+    else if (routeKey && generation) sendNativeStack({ t: 'menu', owner, generation, routeKey, revision, model, bounds })
+    else sendNativeStack({ t: 'column', owner, revision, model, bounds })
     const column: Column = { kind, owner, generation, routeKey, epoch: sourceEpoch, revision, bounds,
       json: JSON.stringify({ model, revision }) }
     setColumns(current => [...current.filter(other => other.owner !== owner), column])
@@ -130,6 +149,8 @@ export function useNativeChatPreview(
         && (next.parent === null || typeof next.parent === 'string')) {
         if (next.kind === 'web' || drawnScope.current !== next.generation) drawnScope.current = undefined
         for (const key of unavailableMenus.current) if (key !== next.key) unavailableMenus.current.delete(key)
+        sendNativeStack({ t: 'destination', kind: next.kind, key: next.key, address: next.address,
+          parent: next.parent, generation: next.generation })
         setDestination(next)
       }
       return
@@ -138,6 +159,7 @@ export function useNativeChatPreview(
       const scope = data.retireScope
       if (drawnScope.current === scope) drawnScope.current = undefined
       unavailableMenus.current.clear()
+      sendNativeStack({ t: 'retireScope', generation: scope })
       chatModule.retireScope(scope)
       setScreens(current => current.filter(screen => screen.generation !== scope))
       setColumns(current => current.filter(column => column.generation !== scope))
@@ -148,6 +170,7 @@ export function useNativeChatPreview(
     if (Array.isArray(data.accounts)) { chatModule.accounts(data.owner, JSON.stringify(data.accounts)); return }
     if (data.retire) {
       if (data.denied) setDestination(current => current?.key === data.routeKey ? null : current)
+      sendNativeStack({ t: 'retire', owner: data.owner })
       chatModule.retire(data.owner)
       setScreens(prev => prev.filter(item => item.owner !== data.owner))
     } else if (chatApiOrigin && data.apiOrigin === chatApiOrigin) {
@@ -155,6 +178,12 @@ export function useNativeChatPreview(
       if (!grant) return
       if (data.path !== '/channels-home' && !presentsSheet(data.path)) drawnScope.current = data.generation
       chatModule.admit(grant, chatApiOrigin)
+      // The grant first: the stack looks a conversation's session up by the owner it is told here.
+      if (data.path === '/channels-home') sendNativeStack({ t: 'home', owner: data.owner, generation: data.generation })
+      else if (!presentsSheet(data.path)) {
+        sendNativeStack({ t: 'admit', owner: data.owner, path: data.path,
+          routeKey: typeof data.routeKey === 'string' ? data.routeKey : null, generation: data.generation })
+      }
       const screen = { owner: data.owner, path: data.path, routeKey: data.routeKey, generation: data.generation }
       setScreens(prev => [...prev.filter(item => item.owner !== data.owner), screen])
     }
@@ -184,20 +213,53 @@ export function useNativeChatPreview(
         if (nativeEvent.owner === owner) sendAction(nativeEvent)
       }} />)
   }
+  /** What the Channels home asks of the shell; anything else is the page's to answer. */
+  const homeAction = (nativeEvent: NativeChatAction, owner: string) => {
+    if (nativeEvent.id === 'team-picker') runScript('window.__nessieToggleTeamMenu?.(16)')
+    else if (nativeEvent.id === 'create' && ['project', 'channel', 'message'].includes(nativeEvent.value)) {
+      runScript(`window.__nessieCreateFromPhoneMenu?.(${JSON.stringify(nativeEvent.value)})`)
+    } else if (nativeEvent.id === 'creation-available') {
+      if (nativeEvent.value === 'true') setCreationOwner(owner)
+      else setCreationOwner(current => current === owner ? null : current)
+    } else if (nativeEvent.id === 'status-ink') refreshStatusInk()
+    else sendAction(nativeEvent)
+  }
+  const send = ({ nativeEvent }: { nativeEvent: NativeChatAction }) => {
+    if (webMenuOpen) return
+    const column = columns.find(item => nativeEvent.owner === item.kind + '/' + item.owner)
+    if (column) {
+      if (nativeEvent.columnRevision !== column.revision) return
+      const detail = { owner: column.owner, epoch: column.epoch, revision: column.revision, id: nativeEvent.id,
+        to: nativeEvent.value || undefined }
+      const name = 'nessie:' + column.kind + (nativeEvent.id === 'presented' ? '-presented' : '-command')
+      runScript(`window.dispatchEvent(new CustomEvent('${name}',{detail:${JSON.stringify(detail)}}))`)
+    } else if (screens.some(screen => screen.owner === nativeEvent.owner)) {
+      sendAction(nativeEvent)
+    }
+  }
   const renderHome = (theme: NativeShellPresentation, bottom: number, creationClearance: number) => {
     if (!Screen || !home) return null
     return <Screen key={home.owner} owner={home.owner}
       palette={{ ...nativeChatPalette(theme, bottom, locale), creationClearance: String(creationClearance) }}
       style={StyleSheet.absoluteFill} onAction={({ nativeEvent }) => {
-        if (nativeEvent.owner !== home.owner) return
-        if (nativeEvent.id === 'team-picker') runScript('window.__nessieToggleTeamMenu?.(16)')
-        else if (nativeEvent.id === 'create' && ['project', 'channel', 'message'].includes(nativeEvent.value)) {
-          runScript(`window.__nessieCreateFromPhoneMenu?.(${JSON.stringify(nativeEvent.value)})`)
-        } else if (nativeEvent.id === 'creation-available') {
-          if (nativeEvent.value === 'true') setCreationOwner(home.owner)
-          else setCreationOwner(current => current === home.owner ? null : current)
-        } else if (nativeEvent.id === 'status-ink') refreshStatusInk()
-        else sendAction(nativeEvent)
+        if (nativeEvent.owner === home.owner) homeAction(nativeEvent, home.owner)
+      }} />
+  }
+  /** The iPhone's navigation stack: one view, for as long as the shell is on screen. */
+  const renderStack = (theme: NativeShellPresentation, bottom: number, creationClearance: number) => {
+    if (!Screen || !nativeStackEnabled) return null
+    return <Screen owner="stack"
+      palette={{ ...nativeChatPalette(theme, bottom, locale), creationClearance: String(creationClearance) }}
+      style={StyleSheet.absoluteFill} onAction={({ nativeEvent }) => {
+        if (nativeEvent.owner === 'stack') {
+          const top = nativeEvent.id === 'state' ? parseNativeStackTop(nativeEvent.value) : null
+          if (top) setStackTop(current => current.kind === top.kind && current.depth === top.depth
+            && current.bar === top.bar ? current : top)
+          return
+        }
+        const owner = admissions.find(item => item.path === '/channels-home' && item.owner === nativeEvent.owner)
+        if (owner) homeAction(nativeEvent, owner.owner)
+        else send({ nativeEvent })
       }} />
   }
   const render = (bottom: number, theme: NativeShellPresentation, stackLayer: boolean, header: number) => {
@@ -206,20 +268,8 @@ export function useNativeChatPreview(
     const page = screens.find(screen => screen.routeKey === destination?.key
       && screen.generation === destination?.generation
       && !presentsSheet(screen.path))
-    const send = ({ nativeEvent }: { nativeEvent: NativeChatAction }) => {
-      if (webMenuOpen) return
-      const column = columns.find(item => nativeEvent.owner === item.kind + '/' + item.owner)
-      if (column) {
-        if (nativeEvent.columnRevision !== column.revision) return
-        const detail = { owner: column.owner, epoch: column.epoch, revision: column.revision, id: nativeEvent.id,
-          to: nativeEvent.value || undefined }
-        const name = 'nessie:' + column.kind + (nativeEvent.id === 'presented' ? '-presented' : '-command')
-        runScript(`window.dispatchEvent(new CustomEvent('${name}',{detail:${JSON.stringify(detail)}}))`)
-      } else if (screens.some(screen => screen.owner === nativeEvent.owner)) {
-        sendAction(nativeEvent)
-      }
-    }
-    if (stackLayer && destination) {
+    // The iPhone draws every destination in its navigation stack; this view is Android's.
+    if (stackLayer && destination && Platform.OS !== 'ios') {
       return <>
         <Screen key={destination.generation} owner="navigation" palette={palette}
           navigation={JSON.stringify({ ...destination, owner: page?.owner ?? null,
@@ -244,10 +294,13 @@ export function useNativeChatPreview(
       ))}
     </>
   }
+  // A dialog or menu the page opened while a native screen is on top shows over that screen.
+  // A native page or sheet also suspends the page's chrome, so it is not counted as one.
+  const webOverlay = (suspended: boolean) => webMenuOpen || (suspended && screens.length === 0)
   // Keep the frame geometry stable while a web popover covers chat. A WebView
   // resize dismisses the section switcher, including the tap that just opened it.
   return { receiveColumn, documentReady, active, homeShowing, nativeChannelsRoot, nativeSheetOpen,
-    overlayOpen, renderHome, renderSheets,
+    overlayOpen, renderHome, renderSheets, renderStack, stackTop, webOverlay,
     stableFrame: Boolean(destination), coversWeb,
     receive, render, retire, setWebMenuOpen }
 }
@@ -268,6 +321,7 @@ export const nativeChatPalette = (theme: NativeShellPresentation, bottom: number
     accent: theme.accent, onAccent: nativeReadableForeground(theme.accent, theme.phoneOnAccent, ink),
     teamContextId: theme.teamContextId ?? '', photoUserId: theme.nativeAccount.userId ?? '',
     teamPhoto: theme.teamAvatarUrl ?? '', userPhoto: theme.nativeAccount.avatarUrl ?? '',
+    teamName: theme.teamName ?? '', userName: theme.nativeAccount.name ?? '',
     presence: theme.nativeAccount.presence, focus: String(theme.nativeAccount.focusModeEnabled),
     clearance: String(bottom), language: locale,
   }

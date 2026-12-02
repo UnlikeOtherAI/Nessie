@@ -125,12 +125,13 @@ final class ChatAPI: ObservableObject {
     defer { credentialLock.unlock() }
     if !token.isEmpty && !replacement.isEmpty { token = replacement }
   }
-  @MainActor func preparePage() async throws -> ChatDirectory {
+  /// `transcript: false` when the page is already on screen and its conversation reads its own messages.
+  @MainActor func preparePage(transcript: Bool = true) async throws -> ChatDirectory {
     if let preparedDirectory { return preparedDirectory }
     if let preparation { return try await preparation.value }
     let task = Task { () throws -> ChatDirectory in
       let directory = try await ChatDirectory.read(self)
-      if let target = directory.transcript(at: path) {
+      if transcript, let target = directory.transcript(at: path) {
         preparedTranscript = try await ChatTranscriptPage.read(self, thread: target.thread, root: target.root)
       }
       try Task.checkCancellation()
