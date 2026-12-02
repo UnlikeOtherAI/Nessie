@@ -128,7 +128,8 @@ export const executePersonalSmsReply = async (deps: {
       organizationId: endpoint.organizationId, teamId: endpoint.teamId, numberId: allocation.numberId,
       allocationId: allocation.id, agentId: agent.id, channelId: home.id, threadId: thread.id,
       messageId: inbound.id, ownerUserId: home.ownerUserId, grantorUserId: delegate.grantedByUserId,
-      projectId: home.projectId, delegateRevision: delegate.updatedAt.toISOString() })
+      projectId: home.projectId, delegateId: delegate.id, endpointId: endpoint.id,
+      delegateRevision: delegate.updatedAt.toISOString() })
   }
   if (!answer) {
     const now = Date.now()

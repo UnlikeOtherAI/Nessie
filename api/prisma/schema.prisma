@@ -6167,6 +6167,10 @@ model RunThreadPendingMessage {
 model AgentTrigger {
   personalInferenceAuthorization Json? @map("personal_inference_authorization")
   personalInferenceAuthorizationRevision Int @default(0) @map("personal_inference_authorization_revision")
+  personalSmsAccessId      String?                   @unique @map("personal_sms_access_id") @db.Uuid
+  personalSmsAccess        CommsEndpointAgentAccess? @relation(fields: [personalSmsAccessId], references: [id], onDelete: Cascade)
+  crmWatchId               String?                   @unique @map("crm_watch_id") @db.Uuid
+  crmWatch                 CommsCrmRecordWatch?       @relation(fields: [crmWatchId], references: [id], onDelete: Cascade)
   id                       String                    @id @default(uuid()) @db.Uuid
   agentId                  String?                   @map("agent_id") @db.Uuid
   workflowInstallationId   String?                   @map("workflow_installation_id") @db.Uuid
@@ -16041,6 +16045,8 @@ model CommsEndpointAgentAccess {
   /// Composite so a row cannot name an agent from another tenant.
   agent        Agent         @relation(fields: [organizationId, agentId], references: [organizationId, id], onDelete: Cascade)
 
+  personalSmsTrigger AgentTrigger?
+
   @@unique([endpointId, agentId])
   @@index([organizationId, agentId])
   @@map("comms_endpoint_agent_access")
@@ -18732,6 +18738,7 @@ model CommsCrmRecordWatch {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade, map: "crm_record_watch_user_fk")
   authority CommsCrmAuthority @relation(fields: [authorityId], references: [id], onDelete: Cascade, map: "crm_record_watch_authority_fk")
   agent Agent? @relation(fields: [agentId], references: [id], onDelete: SetNull, map: "crm_record_watch_agent_fk")
+  trigger AgentTrigger?
   deliveries CommsCrmWatchDelivery[]
   @@unique([userId, authorityId, objectId, recordId], map: "crm_record_watch_owner_record_key")
   @@index([enabled, nextCheckAt], map: "crm_record_watch_due_idx")
