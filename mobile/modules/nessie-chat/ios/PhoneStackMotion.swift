@@ -138,7 +138,9 @@ extension PhoneStackHost {
         guard let key = web.layerKey, let bar = bars[key], bar != web.bar || web.barIsRoot != root else { continue }
         web.bar = bar
         web.barIsRoot = root
-        StackBarBuilder.apply(bar, to: web, root: root, palette: palette, actions: actions(key))
+        // Beside a list column the floor has nowhere to go back to: the list is the way out.
+        let leads = pad == nil || layerDepth(key) != 0
+        StackBarBuilder.apply(bar, to: web, root: root, rootBack: leads, palette: palette, actions: actions(key))
       } else if let menu = screen as? MenuScreenController {
         guard let key = menu.layerKey, let bar = bars[key], bar != menu.bar || menu.barIsRoot != root else { continue }
         menu.bar = bar
@@ -227,6 +229,7 @@ extension PhoneStackHost {
     guard overlayOpen != open else { return }
     overlayOpen = open
     navigation.navigationBar.isUserInteractionEnabled = !open
+    pad?.setEnabled(!open)
     settle()
   }
 

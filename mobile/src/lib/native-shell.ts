@@ -12,7 +12,10 @@ export type NativeShellInfo = {
   teamPicker?: boolean
   channelsHome?: boolean
   chatPreview?: boolean
-  /** This build presents every phone screen in one system navigation stack. */
+  /**
+   * This build presents the page's screens in a system navigation stack: all
+   * of them on a phone, the detail beside its own list column on an iPad.
+   */
   nativeStack?: boolean
   appIcon: AppIconVariant | null
   bottomInset: number
@@ -57,12 +60,16 @@ export const createNativePushSurfaceClientId = (): string => {
 // The hosted admin projects a screen onto an older installed shell's last
 // accepted section. Publish this build's actual tab set before web content
 // loads so it can send `comms` directly to shells that have the sixth tab.
-export const nativeShellInfoScript = (info: NativeShellInfo): string => `
+export const nativeShellInfoScript = (info: NativeShellInfo): string => {
+  // An iPad that draws its own sections and list column needs neither the page's rail nor its toolbar.
+  const padStack = info.nativeStack === true && info.formFactor === 'ipad'
+  const sidebar = !padStack && (info.formFactor === 'ipad' || info.formFactor === 'tablet')
+  return `
 window.__nessieLocalDictation = true;
 window.__nessieNativeDictationControls = true;
 window.__nessieNativeShell = { ${info.nativeStack ? 'nativeStack: 1, ' : ''}${info.channelsHome ? 'channelsHome: 1, ' : ''}${info.teamPicker ? 'teamPicker: 1, ' : ''}${info.chatPreview ? `chatPreview: 2, menuColumns: 1, channelPanels: 1, chatApiOrigin: ${JSON.stringify(info.chatApiOrigin)}, ` : ''}appIcon: ${JSON.stringify(info.appIcon !== null)}, ${info.sideTabs ? 'sideTabs: true, ' : ''}bottomInset: ${
   JSON.stringify(info.bottomInset)
-}, tabletToolbar: ${JSON.stringify(info.formFactor === 'ipad' || info.formFactor === 'tablet')}, navigation: ${JSON.stringify(info.formFactor === 'ipad' || info.formFactor === 'tablet' ? 'sidebar' : 'tabs')}, platform: ${JSON.stringify(info.platform)}, formFactor: ${JSON.stringify(info.formFactor)}, voiceCall: false, scopedVoiceCall: ${JSON.stringify(info.voiceCall)}, connectorAuthorizationAcknowledgement: ${JSON.stringify(info.connectorAuthorizationAcknowledgement)}, fileExport: ${JSON.stringify(info.fileExport)}, authCallbackUrl: ${JSON.stringify(info.authCallbackUrl)}, app: ${JSON.stringify(info.app)}, consentReturn: true, linkShare: true, projectShortcuts: true, navigationTabs: true, screenSections: ${JSON.stringify(SCREEN_SECTIONS)} };
+}, tabletToolbar: ${JSON.stringify(sidebar)}, navigation: ${JSON.stringify(sidebar ? 'sidebar' : 'tabs')}, platform: ${JSON.stringify(info.platform)}, formFactor: ${JSON.stringify(info.formFactor)}, voiceCall: false, scopedVoiceCall: ${JSON.stringify(info.voiceCall)}, connectorAuthorizationAcknowledgement: ${JSON.stringify(info.connectorAuthorizationAcknowledgement)}, fileExport: ${JSON.stringify(info.fileExport)}, authCallbackUrl: ${JSON.stringify(info.authCallbackUrl)}, app: ${JSON.stringify(info.app)}, consentReturn: true, linkShare: true, projectShortcuts: true, navigationTabs: true, screenSections: ${JSON.stringify(SCREEN_SECTIONS)} };
 window.__nessieNativeAppForeground = true;
 ${info.appIcon ? `window.__nessieNativeAppIcon = ${JSON.stringify(info.appIcon)};` : ''}
 window.__nessiePushSurfaceClientId = ${JSON.stringify(info.clientId)};
@@ -75,6 +82,7 @@ ${info.pendingPushPath ? `try {
 } catch (e) {}` : ''}
 true;
 `
+}
 
 // While the keyboard is up the WebView frame ends at its top edge, above the
 // tab bar and the home indicator, so there is nothing left to clear — keeping

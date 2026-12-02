@@ -6,8 +6,11 @@ import UIKit
 struct StackMessage: Decodable {
   let t: String
   let kind, key, address, parent, generation, owner, path, routeKey, layerKey, direction, from, to: String?
-  let id, revision: Int?
-  let swipeBack, open, reselect: Bool?
+  let section, selected, current, creationLabel: String?
+  let id, revision, depth: Int?
+  let swipeBack, open, reselect, own: Bool?
+  let items: [StackSection]?
+  let creation: [StackCreation]?
   let model: MenuColumn?
   let panel: ChannelPanel?
   let bounds: StackBounds?
@@ -19,9 +22,10 @@ struct StackBounds: Decodable {
   var frame: CGRect { CGRect(x: left, y: top, width: width, height: height) }
 }
 
-/// The phone's one navigation stack: a system navigation controller that every screen is
-/// pushed on, native or web. The page still decides where a route leads; this decides what
-/// that looks like, with the system's own bar, push, pop and edge swipe.
+/// The app's navigation stack: a system navigation controller that every screen is pushed
+/// on, native or web. The page still decides where a route leads; this decides what that
+/// looks like, with the system's own bar, push, pop and edge swipe. On an iPhone it is the
+/// whole screen. On an iPad it is the detail beside the list column (`PadColumns`).
 ///
 /// A web screen is a screen like any other. The one live document shows inside the web
 /// screen on top; a web screen beneath keeps a picture of itself. Before the page changes
@@ -32,6 +36,8 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
   struct Route {
     let kind, key, address, generation: String
     let parent: String?
+    /// How deep the screen sits in the page's own stack: 0 is the floor beside a list column.
+    var depth = 0
   }
   struct Admission { let path, generation: String; let routeKey: String? }
   struct Menu { let owner, generation, routeKey: String; let revision: Int; let model: MenuColumn }
@@ -39,6 +45,8 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
 
   static weak var current: PhoneStackHost?
   static var backlog: [String] = []
+  /// The layer the page publishes the shell's own controls under (`SHELL_LAYER_KEY`).
+  static let shellLayer = "shell"
 
   /// Messages can arrive before React has mounted the stack's view.
   static func receive(_ json: String) {
@@ -54,6 +62,10 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
   let send: (_ owner: String, _ id: String, _ value: String, _ revision: Int?) -> Void
   let keeper = WebViewKeeper()
   let overlay = WebContainerView()
+  /// The iPad's sections and list column; nil on an iPhone, where the stack is the whole screen.
+  var pad: PadColumns?
+  /// What the surface holds: the stack itself, or the two columns it is one of.
+  var container: UIViewController { pad?.split ?? navigation }
   var paletteObservation: AnyCancellable?
   var adoption: Timer?
 
@@ -88,10 +100,23 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     super.init()
     keeper.parking.isUserInteractionEnabled = false
     keeper.parking.accessibilityElementsHidden = true
-    surface.addSubview(keeper.parking)
     navigation.delegate = self
     navigation.view.backgroundColor = .clear
-    surface.addSubview(navigation.view)
+    if UIDevice.current.userInterfaceIdiom == .pad {
+      let columns = PadColumns(
+        detail: navigation, palette: palette,
+        shell: { [weak self] id, value in self?.send("stack", id, value, nil) },
+        command: { [weak self] owner, revision, id, value in self?.send("menu/" + owner, id, value, revision) })
+      columns.shellActions = actions(Self.shellLayer)
+      pad = columns
+      // Out of sight the document keeps the detail column's size, so nothing in it is laid out twice.
+      keeper.parking.frame = navigation.view.bounds
+      keeper.parking.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+      navigation.view.insertSubview(keeper.parking, at: 0)
+    } else {
+      surface.addSubview(keeper.parking)
+    }
+    surface.addSubview(container.view)
     overlay.isHidden = true
     overlay.clipsToBounds = true
     surface.addSubview(overlay)
@@ -110,9 +135,10 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
   // MARK: - Hosting
 
   func attach(to parent: UIViewController?) {
-    guard navigation.parent == nil, let parent else { return }
-    parent.addChild(navigation)
-    navigation.didMove(toParent: parent)
+    guard container.parent == nil, let parent else { return }
+    parent.addChild(container)
+    container.didMove(toParent: parent)
+    pad?.attached(to: parent)
     adoptWeb()
     // React creates the WebView in its own time, and again after a reload of the shell:
     // the sign-in page has no message of its own that would prompt a look for it.
@@ -129,22 +155,28 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     adoption?.invalidate()
     adoption = nil
     keeper.release()
-    navigation.willMove(toParent: nil)
-    navigation.removeFromParent()
+    container.willMove(toParent: nil)
+    container.removeFromParent()
   }
 
   func layout(_ bounds: CGRect) {
-    if navigation.view.frame != bounds { navigation.view.frame = bounds }
-    if keeper.parking.frame != bounds { keeper.parking.frame = bounds }
+    if let pad {
+      pad.layout(bounds)
+    } else {
+      if navigation.view.frame != bounds { navigation.view.frame = bounds }
+      if keeper.parking.frame != bounds { keeper.parking.frame = bounds }
+    }
     layoutOverlay()
     adoptWeb()
   }
 
+  /// A dialog the page opened covers the stack's own column, beneath its bar.
   func layoutOverlay() {
     guard let surface else { return }
+    let column = navigation.view.convert(navigation.view.bounds, to: surface)
     let top = navigation.isNavigationBarHidden
       ? surface.safeAreaInsets.top : navigation.navigationBar.convert(navigation.navigationBar.bounds, to: surface).maxY
-    let frame = CGRect(x: 0, y: top, width: surface.bounds.width, height: max(0, surface.bounds.height - top))
+    let frame = CGRect(x: column.minX, y: top, width: column.width, height: max(0, surface.bounds.height - top))
     if overlay.frame != frame { overlay.frame = frame }
   }
 
@@ -162,13 +194,15 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     appearance.backgroundColor = rail
     appearance.shadowColor = .clear
     appearance.titleTextAttributes = [.foregroundColor: ink]
-    let bar = navigation.navigationBar
-    bar.standardAppearance = appearance
-    bar.scrollEdgeAppearance = appearance
-    bar.compactAppearance = appearance
-    bar.tintColor = ink
-    // One appearance for every screen: a control never arrives in one colour and settles in another.
-    bar.overrideUserInterfaceStyle = palette.railScheme == .dark ? .dark : .light
+    for bar in [navigation.navigationBar, pad?.list.navigationBar].compactMap({ $0 }) {
+      bar.standardAppearance = appearance
+      bar.scrollEdgeAppearance = appearance
+      bar.compactAppearance = appearance
+      bar.tintColor = ink
+      // One appearance for every screen: a control never arrives in one colour and settles in another.
+      bar.overrideUserInterfaceStyle = palette.railScheme == .dark ? .dark : .light
+    }
+    pad?.paletteChanged()
     let surface = UIColor(palette.surface)
     for case let web as WebScreenController in screens { web.surface = surface }
     overlay.backgroundColor = surface
@@ -197,7 +231,13 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     case "menu":
       guard let owner = message.owner, let generation = message.generation, let key = message.routeKey,
         let revision = message.revision, let model = message.model else { return }
-      menus[key] = Menu(owner: owner, generation: generation, routeKey: key, revision: revision, model: model)
+      let menu = Menu(owner: owner, generation: generation, routeKey: key, revision: revision, model: model)
+      if let pad, message.own == true {
+        // The section's own list: the iPad draws it in the list column, not inside the page.
+        pad.show(menu)
+        return
+      }
+      menus[key] = menu
       if let bounds = message.bounds {
         regions[owner] = StackRegion(
           frame: bounds.frame, content: .menu(MenuColumnSnapshot(revision: revision, model: model)), routeKey: key)
@@ -231,6 +271,7 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
         waiter.perform()
         waiter.cancel()
       }
+      if key == Self.shellLayer { pad?.setShell(bar: message.bar) }
       refreshBars()
     case "change":
       guard let id = message.id, let direction = message.direction, let to = message.to else { return }
@@ -243,6 +284,13 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
       stands(on: key)
     case "overlay": setOverlay(message.open == true)
     case "tab": tab(reselect: message.reselect == true)
+    case "list": pad?.setList(section: message.section)
+    case "sections":
+      let next = PadColumns.Sections(
+        items: message.items ?? [], selected: message.selected, current: message.current,
+        creation: message.creation ?? [], creationLabel: message.creationLabel ?? "")
+      PadColumns.remembered = next
+      pad?.show(next)
     default: break
     }
   }
@@ -264,6 +312,7 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     webPush = nil
     for waiter in barWaiters.values { waiter.cancel() }
     barWaiters = [:]
+    pad?.reset()
     navigation.setNavigationBarHidden(true, animated: false)
     let root = (screens.count == 1 ? screens.first as? WebScreenController : nil) ?? webScreen(layer: nil, title: nil)
     root.layerKey = nil
@@ -289,13 +338,20 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
       if kind != "chat" { layer = nil }
       if pendingBackKey != key { pendingBackKey = nil }
     }
-    route = Route(kind: kind, key: key, address: address, generation: generation, parent: message.parent)
+    route = Route(
+      kind: kind, key: key, address: address, generation: generation, parent: message.parent,
+      depth: max(0, message.depth ?? 0))
     if navigation.isNavigationBarHidden { navigation.setNavigationBarHidden(false, animated: false) }
+    pad?.routed()
     reconcile()
   }
 
   func reconcile() {
     guard let route, pendingBackKey != route.key else { return }
+    if pad != nil, route.kind != "menu" {
+      reconcileDetail(route)
+      return
+    }
     switch route.kind {
     case "menu": reconcileMenu(route)
     case "chat": reconcileChat(route)

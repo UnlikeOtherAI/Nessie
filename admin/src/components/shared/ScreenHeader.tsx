@@ -179,8 +179,16 @@ export const ScreenHeader = ({
     leading: root ? { kind: 'team', label: shell.teamLabel }
       : effectiveBack ? { kind: 'back', label: effectiveBack.label } : null,
   }, rootShell)
-  const barOwner = useScreenBar(published, { active: active && (!singleLayoutOnly || single) })
-  const nativeBarDrawsHeader = nativeBar && active && barLayerKey !== null
+  // Beside an iPad shell's bar a panel is a second pane of the screen, not a
+  // screen over it, so it keeps its own header. A section page that draws its
+  // chrome inline on a wide layout still names the screen in that bar.
+  const paneBesideScreen = nativeBar && !single && role === 'panel'
+  const namesWideScreen = nativeBar && !single && singleLayoutOnly
+  const barOwner = useScreenBar(
+    namesWideScreen ? { ...published, bar: { ...published.bar, items: [] } } : published,
+    { active: active && (!singleLayoutOnly || single || namesWideScreen) && !paneBesideScreen },
+  )
+  const nativeBarDrawsHeader = nativeBar && active && barLayerKey !== null && !paneBesideScreen
 
   const customActions = (actions ?? []).filter(
     (action): action is PageHeaderCustomAction => action.kind === 'custom',

@@ -1,14 +1,18 @@
-// The native stack handoff: an installed iPhone shell that advertises
-// `nativeStack` draws every screen in one system navigation controller, and a
-// web screen is one more screen in it. The shell owns the motion between two
-// screens, so the page never slides its own layers there. Instead it holds the
-// outgoing layer on screen, tells the shell which layer follows, and swaps
-// only when the shell says it has taken its picture of the outgoing one.
+// The native stack handoff: an installed shell that advertises `nativeStack`
+// draws every screen in a system navigation controller, and a web screen is
+// one more screen in it. The shell owns the motion between two screens, so the
+// page never slides its own layers there. Instead it holds the outgoing layer
+// on screen, tells the shell which layer follows, and swaps only when the
+// shell says it has taken its picture of the outgoing one.
+//
+// An iPhone has one such stack. An iPad draws the section's list in a column
+// of its own and keeps this stack for the detail beside it: the page stays in
+// its two-column layout there, with its own list column out of sight.
 //
 // Rulebook: docs/navigation/native-shell.md → "Native stack".
 
-import { useSyncExternalStore } from 'react'
-import { NATIVE_SHELL_INFO_EVENT, supportsNativeStack } from '../lib/native-shell'
+import { useEffect, useSyncExternalStore } from 'react'
+import { NATIVE_SHELL_INFO_EVENT, nativeStackForm, supportsNativeStack } from '../lib/native-shell'
 
 export type NativeStackChange = {
   direction: 'back' | 'forward'
@@ -90,6 +94,29 @@ const serverSnapshot = (): boolean => false
 /** True while the installed shell presents this page's screens in its own stack. */
 export const useNativeStack = (): boolean =>
   useSyncExternalStore(subscribeShellInfo, supportsNativeStack, serverSnapshot)
+
+const padStack = (): boolean => nativeStackForm() === 'pad'
+
+/** True on an iPad whose shell draws the list column and the detail stack itself. */
+export const useNativePadStack = (): boolean =>
+  useSyncExternalStore(subscribeShellInfo, padStack, serverSnapshot)
+
+/**
+ * Whether the section the page stands in has a list of its own, and which
+ * section that is. The iPad's list column shows it, or returns to the sections
+ * when there is none (Documents, whose first column is its own browser).
+ * `undefined` is every other shell: nothing is published.
+ */
+export const useNativeStackList = (section: string | null | undefined): void => {
+  useEffect(() => {
+    if (section === undefined) return undefined
+    const publish = (): void => post({ type: 'nessie:stack-list', section })
+    publish()
+    // A shell that mounted its stack after the page did asks for everything again.
+    window.addEventListener('nessie:native-chat-ready', publish)
+    return () => window.removeEventListener('nessie:native-chat-ready', publish)
+  }, [section])
+}
 
 // Test-only: forget every change the page is still holding.
 export const __resetNativeStack = (): void => {

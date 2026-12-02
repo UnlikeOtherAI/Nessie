@@ -50,6 +50,7 @@ public final class NessieChatModule: Module {
     Constant("teamPickerVersion") { 1 }
     // One system navigation stack for every phone screen, web ones included (PhoneStack.swift).
     Constant("phoneStackVersion") { 1 }
+    Constant("padStackVersion") { 1 }
     Function("stackMessage") { (json: String) in
       DispatchQueue.main.async { PhoneStackHost.receive(json) }
     }

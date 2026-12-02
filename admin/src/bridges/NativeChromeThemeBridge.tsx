@@ -93,7 +93,7 @@ export const NativeChromeThemeBridge = () => {
       // palette posted while no list is mounted leaves the last one in place.
       const list = document.querySelector(NATIVE_LIST_SURFACE_SELECTOR)
       const listPalette = list ? readNativeListPalette(getComputedStyle(list))
-        : (iosPhone || shellInfo?.platform === 'android') && supportsNativeChat(shellInfo) ? {
+        : (iosPhone || ipad || shellInfo?.platform === 'android') && supportsNativeChat(shellInfo) ? {
           listSurface: palette.getPropertyValue('--sb').trim(),
           listText: chrome.text,
           listTextMuted: chrome.textMuted,

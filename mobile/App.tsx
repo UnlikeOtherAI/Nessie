@@ -42,13 +42,17 @@ import { androidDockGeometry } from './src/lib/android-tablet-dock'
 import {
   chatApiOrigin, chatPreviewEnabled, nativeChatPalette, nativeStackEnabled, sendNativeStack, useNativeChatPreview,
 } from './src/components/NativeChatPreview'
-import { nativeStackBar, parseNativeStackMessage } from './src/lib/native-stack'
-import { parseScreenBarMessage } from '@nessie/screen-bar'
+import {
+  isNativeCreationAction, nativeStackBar, nativeStackSections, PAD_DETAIL_BAR_SLOTS, PAD_LIST_BAR_SLOTS,
+  parseNativeStackMessage,
+} from './src/lib/native-stack'
+import { parseScreenBarMessage, SHELL_LAYER_KEY } from '@nessie/screen-bar'
 import {
   nativeChannelsHomeEnabled, nativeMoreEnabled, onNativeMore, presentNativeMore,
   updateNativeMorePalette, useSharedSessionReady,
 } from './src/components/NativeChannelsHome'
 import { NATIVE_MORE_TAB_INDEX } from './src/lib/compact-native-tab-navigation'
+import { navigationTabIndex } from './src/lib/navigation-tabs'
 import {
   recallNativeTabs, recallNativeTheme, rememberNativeTabs, rememberNativeTheme,
 } from './src/lib/native-theme-memory'
@@ -189,12 +193,23 @@ const Shell = (): React.JSX.Element => {
     if (nativeMoreEnabled) updateNativeMorePalette(morePalette)
   }, [morePalette])
   const chatPreview = useNativeChatPreview(runScript, nativeLocale, refreshStatusInk)
-  // One system navigation stack draws every phone screen; a wider layout keeps the page's own.
-  const phoneStack = nativeStackEnabled && nativeFormFactor === 'phone'
-  const stackOverlay = phoneStack && chatPreview.webOverlay(presentation.creationSuspended)
+  // One system navigation stack draws every phone screen. An iPad has the sections and a
+  // section's list in a column of its own beside that stack. Other layouts keep the page's own.
+  const padStack = nativeStackEnabled && nativeFormFactor === 'ipad'
+  const nativeStack = (nativeStackEnabled && nativeFormFactor === 'phone') || padStack
+  const stackOverlay = nativeStack && chatPreview.webOverlay(presentation.creationSuspended)
   useEffect(() => {
-    if (phoneStack) sendNativeStack({ t: 'overlay', open: stackOverlay })
-  }, [phoneStack, stackOverlay])
+    if (nativeStack) sendNativeStack({ t: 'overlay', open: stackOverlay })
+  }, [nativeStack, stackOverlay])
+  useEffect(() => {
+    if (padStack) {
+      sendNativeStack(nativeStackSections(
+        navigationTabs, index, { section: lastKnownScreen.section, path: currentPath },
+        presentation.attentionBadges, nativeCopy, presentation.creationOffersTicket,
+      ))
+    }
+  }, [currentPath, index, lastKnownScreen.section, nativeCopy, navigationTabs, padStack,
+    presentation.attentionBadges, presentation.creationOffersTicket])
   useEffect(() => {
     if (!nativeChannelsHomeEnabled) return
     let active = true
@@ -275,8 +290,9 @@ const Shell = (): React.JSX.Element => {
   // layout without relying on a reload.
   useEffect(() => {
     runScript(nativeShellInfoScript({
-      channelsHome: nativeChannelsHomeEnabled, teamPicker: nativeTeamPickerAvailable, chatPreview: chatPreviewEnabled && nativeFormFactor !== 'tablet', chatApiOrigin,
-      nativeStack: nativeStackEnabled && nativeFormFactor === 'phone',
+      channelsHome: nativeChannelsHomeEnabled && nativeFormFactor !== 'ipad', teamPicker: nativeTeamPickerAvailable,
+      chatPreview: chatPreviewEnabled && nativeFormFactor !== 'tablet', chatApiOrigin,
+      nativeStack: nativeStack,
       appIcon,
       bottomInset: insets.bottom,
       clientId: pushSurfaceClientId.current,
@@ -290,7 +306,7 @@ const Shell = (): React.JSX.Element => {
       authCallbackUrl: AUTH_CALLBACK_URL,
       app: APP_VARIANT.id,
     }))
-  }, [appIcon, insets.bottom, nativeFormFactor, pendingPushPath, runScript, sideTabs])
+  }, [appIcon, insets.bottom, nativeFormFactor, pendingPushPath, nativeStack, runScript, sideTabs])
   const sourceUri = bootRecovery.reloadNonce === 0
     ? ADMIN_URL
     : (() => {
@@ -438,8 +454,8 @@ const Shell = (): React.JSX.Element => {
       chatPreview.receive(msg, event.nativeEvent.url)
       return
     }
-    if (phoneStack && isNativeFileExportSource(event.nativeEvent.url, ADMIN_URL)) {
-      // The iPhone's navigation stack hears the page's layer changes and bars in the order they came.
+    if (nativeStack && isNativeFileExportSource(event.nativeEvent.url, ADMIN_URL)) {
+      // The navigation stack hears the page's layer changes and bars in the order they came.
       const layer = parseNativeStackMessage(msg)
       if (layer) {
         sendNativeStack(layer)
@@ -447,8 +463,9 @@ const Shell = (): React.JSX.Element => {
       }
       const bar = msg?.type === 'nessie:screen-bar' ? parseScreenBarMessage(msg) : null
       if (bar?.layerKey) {
+        const slots = !padStack ? undefined : bar.layerKey === SHELL_LAYER_KEY ? PAD_LIST_BAR_SLOTS : PAD_DETAIL_BAR_SLOTS
         sendNativeStack({ t: 'bar', layerKey: bar.layerKey,
-          bar: bar.bar ? nativeStackBar(bar.bar, display.windowWidth) : null })
+          bar: bar.bar ? nativeStackBar(bar.bar, display.windowWidth, slots) : null })
       }
     }
     if (typeof msg?.type === 'string' && msg.type.startsWith('nessie:voice-call-')) {
@@ -579,7 +596,7 @@ const Shell = (): React.JSX.Element => {
 
   const onIndexChange = (next: number): void => {
     // A tab the person chose replaces the stack; the one they are on returns it to its list.
-    if (phoneStack) sendNativeStack({ t: 'tab', key: navigationTabs[next]?.key ?? '', reselect: next === index })
+    if (nativeStack) sendNativeStack({ t: 'tab', key: navigationTabs[next]?.key ?? '', reselect: next === index })
     changeTabIndex(next)
   }
   const changeTabIndex = (next: number): void => applyNativeTabIndexChange({
@@ -603,13 +620,25 @@ const Shell = (): React.JSX.Element => {
     loadInShell: (targetUrl) => runScript(`window.location.assign(${JSON.stringify(targetUrl)})`),
   })
 
-  const stackBottom = display.keyboardOpen ? 0 : getIphoneTabBarHostHeight(display.insets.bottom)
+  // An iPad has no tab bar over the stack; its screens end at the window's own floor.
+  const stackBottom = display.keyboardOpen || padStack ? 0 : getIphoneTabBarHostHeight(display.insets.bottom)
+  /** What the iPad's own column asks of the shell. */
+  const onStackShell = (id: string, value: string): void => {
+    if (id === 'section') {
+      const next = navigationTabs.findIndex(tab => tab.key === value)
+      // The section the page already stands in only shows its list again; nothing navigates.
+      const standing = navigationTabs[navigationTabIndex(navigationTabs, lastKnownScreen.section, currentPath)]?.key
+      if (next >= 0 && !(next === index && standing === value)) onIndexChange(next)
+    } else if (id === 'create' && isNativeCreationAction(value)) nativeActions.createFromNativeMenu(value)
+  }
   return (
     <>
     <NativeShellFrame nativeChatActive={chatPreview.active} stableChatFrame={chatPreview.stableFrame}
-      nativeStack={phoneStack ? {
+      nativeStack={nativeStack ? {
         top: chatPreview.stackTop,
-        render: (theme, creationClearance) => chatPreview.renderStack(theme, stackBottom, creationClearance),
+        render: (theme, creationClearance) => chatPreview.renderStack(
+          theme, stackBottom, creationClearance, onStackShell,
+        ),
       } : undefined}
       recovery={connectionRecoveryVisible ? (
         <NativeConnectionRecovery copy={nativeCopy.connection} onRetry={bootRecovery.fullRefreshWebView}
@@ -618,7 +647,7 @@ const Shell = (): React.JSX.Element => {
       onMore={nativeMoreEnabled ? () => presentNativeMore(
         navigationTabs, index, NATIVE_MORE_TAB_INDEX, morePalette,
       ) : undefined}
-      renderNativeHome={!phoneStack && chatPreview.homeShowing
+      renderNativeHome={!nativeStack && chatPreview.homeShowing
         && (!presentation.creationSuspended || chatPreview.nativeSheetOpen)
         && !connectionRecoveryVisible
         && navigationTabs[index]?.key === 'channels' ? (theme, creationClearance) => chatPreview.renderHome(theme,
@@ -639,7 +668,7 @@ const Shell = (): React.JSX.Element => {
       lastKnownScreen={lastKnownScreen} nativeActions={nativeActions} nativeCopy={nativeCopy}
       onIndexChange={onIndexChange} onScreenBarTransitionEnd={onScreenBarTransitionEnd}
       presentation={presentation} runScript={runScript} screenBarState={screenBarState}>
-        <MobileAdminWebView chatActive={phoneStack
+        <MobileAdminWebView chatActive={nativeStack
           ? chatPreview.stackTop.kind !== 'web' && chatPreview.stackTop.kind !== 'none' : chatPreview.coversWeb}
           appIcon={appIcon}
           backgroundColor={presentation.background}

@@ -107,12 +107,17 @@ export const supportsNativeChat = (info = readNativeShellInfo()): boolean => {
 }
 
 /**
- * The shell owns the motion between screens and draws the one navigation bar;
+ * The shell owns the motion between screens and draws the navigation bars;
  * the page hands each screen over instead of sliding its own layers
- * (`navigation/native-stack.ts`).
+ * (`navigation/native-stack.ts`). A phone has one stack for everything. An
+ * iPad has the section's list in a column of its own and a stack beside it.
  */
-export const supportsNativeStack = (info = readNativeShellInfo()): boolean =>
-  info?.nativeStack === 1 && info.formFactor === 'phone' && supportsNativeChat(info)
+export const nativeStackForm = (info = readNativeShellInfo()): 'phone' | 'pad' | null => {
+  if (info?.nativeStack !== 1 || !supportsNativeChat(info)) return null
+  return info.formFactor === 'phone' ? 'phone' : info.formFactor === 'ipad' ? 'pad' : null
+}
+
+export const supportsNativeStack = (info = readNativeShellInfo()): boolean => nativeStackForm(info) !== null
 
 /**
  * The interface app an installed app is: Nessie Family is the family
