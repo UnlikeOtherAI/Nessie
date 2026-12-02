@@ -1,4 +1,5 @@
-import { BASIC_CATALOG_ID, inspectIntegrationUiCards, readIntegrationUiCards } from './basic-chat-surface.js'
+import { BASIC_CATALOG_ID, inspectIntegrationUiCards,
+  readBasicChatTextFallbacks, readIntegrationUiCards } from './basic-chat-surface.js'
 import { CHAT_CATALOG_ID, catalogDiscovery, chatCatalogPaths, catalogDefinitions } from './chat-catalog.js'
 export { AGENT_CARD_CATALOG_ID, CHAT_CATALOG_ID, catalogDiscovery, chatCatalogPaths, catalogDefinitions } from './chat-catalog.js'
 import { AgentCardMessageMetadataSchema } from './agent-card-message-schema.js'
@@ -23,10 +24,13 @@ import { TicketWorkThreadEventSchema } from './ticket-work-thread.js'
 import { readVoiceCallRecord } from './voice.js'
 import { WorkflowPreviewMessageMetadataSchema } from './workflow-preview.js'
 import { readWebSearchCard } from './web-search-card.js'
+import { ChatCardTextPresentationSchema } from './chat-card-text-presentation.js'
 import { chatComponentMessageParts as messageParts, chatComponentCardKinds as cardKinds,
-  readChatComponentPlan, readChatComponents, type ChatComponentName, type ChatSurface } from './chat-surface-wire.js'
+  CHAT_CARD_TEXT_COMPONENT, readChatComponentPlan, readChatComponents,
+  type ChatComponentName, type ChatSurface } from './chat-surface-wire.js'
 
-export { ChatSurfaceSchema, readChatComponents, type ChatComponentName, type ChatSurface } from './chat-surface-wire.js'
+export { CHAT_CARD_TEXT_COMPONENT, ChatSurfaceSchema, readChatComponents,
+  type ChatComponentName, type ChatSurface } from './chat-surface-wire.js'
 
 const entries = Object.entries(messageParts)
 const isRecord = (v: unknown): v is Record<string, unknown> =>
@@ -37,6 +41,7 @@ function carriesComponent(
 ): boolean {
   switch (name) {
     case 'IntegrationResults': return readIntegrationUiCards(metadata).length > 0
+      || (role === 'assistant' && readBasicChatTextFallbacks(metadata).length > 0)
     case 'DashboardWidgets': return readMessageEmbedIds(metadata).length > 0
     case 'AgentCard': return AgentCardMessageMetadataSchema.shape.agentCard.safeParse(metadata.agentCard).success
     case 'Tickets': return !!readTaskListPresentation(metadata)
@@ -93,7 +98,10 @@ function messageComponents(metadata: unknown, role?: string): ChatComponentName[
 export function createChatSurface(
   messageId: string, metadata: unknown, threadId: string, role?: string,
 ): ChatSurface | undefined {
-  const children = messageComponents(metadata, role)
+  const visual = messageComponents(metadata, role)
+  const needsText = !visual.length && role === 'assistant' && isRecord(metadata)
+    && ChatCardTextPresentationSchema.safeParse(metadata.cardTextPresentation).success
+  const children = needsText ? [CHAT_CARD_TEXT_COMPONENT] : visual
   if (!children.length) return
   return {
     version: '1.0',

@@ -113,6 +113,7 @@
     "test:local-cli-engines": "node --test --test-concurrency=1 --import tsx test/local-cli-host-db.test.ts test/local-cli-selection-db.test.ts test/mailbox-discovery-rate-limit.test.ts",
     "test:system-tool-feedback": "node --test --test-concurrency=1 --import tsx test/system-tool-feedback.test.ts test/voice-tool-catalog.test.ts test/voice-call-record.test.ts",
     "test:conversation-actions": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/agent-failure-notices.test.ts test/trigger-config-identity.test.ts test/approval-resume.test.ts",
+    "test:thread-card-text": "node --test --test-concurrency=1 --import tsx test/thread-card-text.test.ts",
     "test:soft-budgets": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/voice-tool-catalog.test.ts test/voice-conversation-routes.test.ts test/voice-billing-context.test.ts test/voice-ledger-relay.test.ts",
     "test:kelpie": "node --test --test-concurrency=1 --import tsx test/kelpie-*.test.ts test/auth-uoa-directory.test.ts test/at-rest-secret-rotation.test.ts test/hubspot-sync-secret-rotation.test.ts",
     "test:linear-managed": "node --test --test-concurrency=1 --import tsx test/mcp-managed-board-writes-db.test.ts test/linear-board-setup-routes-db.test.ts",

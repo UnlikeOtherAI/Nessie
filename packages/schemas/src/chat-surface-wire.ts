@@ -41,6 +41,9 @@ export const chatComponentCardKinds = {
   allowed_by_rule: 'RuleReceipt',
 } as const
 
+/** A message has a display-only projection and no corresponding visual component. */
+export const CHAT_CARD_TEXT_COMPONENT = 'CardTextPresentation' as const
+
 export type ChatComponentName = typeof chatComponentMessageParts[keyof typeof chatComponentMessageParts]
   | typeof chatComponentCardKinds[keyof typeof chatComponentCardKinds]
 const names = new Set<string>([...Object.values(chatComponentMessageParts), ...Object.values(chatComponentCardKinds)])
@@ -48,7 +51,9 @@ const isChatComponentName = (value: unknown): value is ChatComponentName => type
 const nameSchema = z.custom<ChatComponentName>(isChatComponentName)
 const sourceBinding = z.object({ '@path': z.literal('/source') }).strict()
 const componentId = z.string().regex(/^[\p{XID_Start}_][\p{XID_Continue}]*$/u)
-const childNode = z.object({ id: componentId, component: nameSchema, source: sourceBinding }).strict()
+const childNode = z.object({
+  id: componentId, component: nameSchema.or(z.literal(CHAT_CARD_TEXT_COMPONENT)), source: sourceBinding,
+}).strict()
 const columnNode = z.object({
   id: z.literal('root'), component: z.literal('Column'), '@catalogId': z.literal(BASIC_CATALOG_ID),
   children: z.array(componentId).max(names.size),
